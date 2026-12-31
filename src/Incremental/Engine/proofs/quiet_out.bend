@@ -26,6 +26,8 @@ import ../../../Compiler/Native/proofs/same.bend as Same
 import ../core.bend as Co
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/shared/proofs/registry.bend as G2
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -218,15 +220,15 @@ def edits.keep(es: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, e: T(En.
     case Con{Be.Edit{+i, _, _}, +rest}:
       edits.keep(rest, Con{i, r}, h, Po.homes.tail(i, r, h, e))
 
-def edits.in.if(b: Bool, +i: Nt.Home, +o: Maybe<&2, Ob.Obj>, +p: Maybe<&2, Ob.Obj>, +rest: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, eb: {Cmp.is_eq(Hm.Home.cmp(h, i)) == b : Bool}, e: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited.if(b, Be.Edit{i, o, p}, E.Edited(rest, h)))),
-  ih: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited(rest, h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h)):
+def edits.in.if(b: Bool, +i: Nt.Home, +o: Maybe<&2, Ob.Obj>, +p: Maybe<&2, Ob.Obj>, +rest: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, eb: {Cmp.is_eq(Hm.Home.cmp(h, i)) == b : Bool}, e: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, Tu.Edited.if(Ob.Obj, b, Be.Edit{i, o, p}, Tu.Edited(Ob.Obj, rest, h)))),
+  ih: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, Tu.Edited(Ob.Obj, rest, h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h)):
   match b:
     case True{}:
       edits.keep(rest, Con{i, r}, h, Po.homes.head(i, r, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Hm.Home.cmp(h, i), eb)) : T(Nt.Home.is_eq(_, h)); Same.home.refl(h))))
     case False{}:
       ih(e)
 
-def edits.in(es: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, e: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited(es, h)))) -> T(En.Homes.are_in(En.Edits.homes(es, r), h)):
+def edits.in(es: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, e: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, Tu.Edited(Ob.Obj, es, h)))) -> T(En.Homes.are_in(En.Edits.homes(es, r), h)):
   match es:
     case Nil{}:
       K.ff(T(En.Homes.are_in(r, h)), e)
@@ -253,16 +255,16 @@ def start.good() -> Good(En.Moves{Co.Picked.empty(), Nil{}}):
   St.good.empty()
 
 # FACT: a home that stays has no edit
-def quiet.edit(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}) -> {E.Edited(es, Nt.Home.def{s, k}) == None{} : E.Edit()}:
+def quiet.edit(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}) -> {Tu.Edited(Ob.Obj, es, Nt.Home.def{s, k}) == None{} : Maybe<&2, Be.Edit<Ob.Obj>>}:
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +m = En.Puts.moves(ps, us, En.Funcs.moves(Lk.Edits.cuts(es), us, En.Moves{Co.Picked.empty(), Nil{}}))
-  none.of(Be.Edit<Ob.Obj>, E.Edited(es, h), E.not.by(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited(es, h)), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.r(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), edits.in(es, os, h, e))), n)))
+  none.of(Be.Edit<Ob.Obj>, Tu.Edited(Ob.Obj, es, h), G2.not.by(Maybe.is_some(&2, Be.Edit<Ob.Obj>, Tu.Edited(Ob.Obj, es, h)), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.r(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), edits.in(es, os, h, e))), n)))
 
 # FACT: and it is not odd
 def quiet.odd(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}) -> {En.Homes.are_in(os, Nt.Home.def{s, k}) == False{} : Bool}:
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +m = En.Puts.moves(ps, us, En.Funcs.moves(Lk.Edits.cuts(es), us, En.Moves{Co.Picked.empty(), Nil{}}))
-  E.not.by(En.Homes.are_in(os, h), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.r(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), edits.keep(es, os, h, e))), n))
+  G2.not.by(En.Homes.are_in(os, h), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.r(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), edits.keep(es, os, h, e))), n))
 
 # FACT: a function that it can name was not cut
 def quiet.cut(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}, +j: Nt.Home, +w: Nat, +c: Ob.Body, +a: T(Near(j, w, us, s, k))) ->
@@ -271,7 +273,7 @@ def quiet.cut(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Use
   +m0 = {En.Moves{Co.Picked.empty(), Nil{}} : En.Moves}
   +m1 = En.Funcs.moves(Lk.Edits.cuts(es), us, m0)
   +m = En.Puts.moves(ps, us, m1)
-  none.of(Lk.Func, E.In(Lk.Edits.cuts(es), F.Fn(j, w, c)), E.not.by(Maybe.is_some(&2, Lk.Func, E.In(Lk.Edits.cuts(es), F.Fn(j, w, c))), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.l(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h),
+  none.of(Lk.Func, E.In(Lk.Edits.cuts(es), F.Fn(j, w, c)), G2.not.by(Maybe.is_some(&2, Lk.Func, E.In(Lk.Edits.cuts(es), F.Fn(j, w, c))), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.l(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h),
     puts.keep(ps, us, m1, s, k, funcs.in(Lk.Edits.cuts(es), us, m0, s, k, j, w, c, start.good(), a, e)))), n)))
 
 # FACT: and it got no new number
@@ -281,5 +283,5 @@ def quiet.put(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Use
   +m0 = {En.Moves{Co.Picked.empty(), Nil{}} : En.Moves}
   +m1 = En.Funcs.moves(Lk.Edits.cuts(es), us, m0)
   +m = En.Puts.moves(ps, us, m1)
-  none.of(U32, Me.Last(ps, F.Fn(j, w, c)), E.not.by(Maybe.is_some(&2, U32, Me.Last(ps, F.Fn(j, w, c))), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.l(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h),
+  none.of(U32, Me.Last(ps, F.Fn(j, w, c)), G2.not.by(Maybe.is_some(&2, U32, Me.Last(ps, F.Fn(j, w, c))), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.l(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h),
     puts.in(ps, us, m1, s, k, j, w, c, funcs.good(Lk.Edits.cuts(es), us, m0, start.good()), a, e))), n)))

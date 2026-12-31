@@ -1,26 +1,20 @@
 # The engine: the parts of the incremental law
 # ============================================
 #
-# Law 1 (spec.bend) follows from these laws (proof.bend). They do not rest on each other:
+# Law 1 (spec.bend) follows from these laws and from those of the linker (link_laws.bend).
+# They do not rest on each other:
 #
-#   A  one_module                a program has one module, whatever the turns were
-#   B  the_host_has_the_module   what a turn does not send is as it was
 #   C  a_compile_is_a_turn       a compile links the program of its book
 #      a_move_keeps_the_turns    and a load or an edit keeps this so
-#      the_plain_program         the same without the optimizer
 #      a_fresh_program_is_new    a fresh compile has each home once
 #
-# A and B are about the linker, C is about the engine. C follows from these:
+# These speak of the engine alone. They follow from these:
 #
 #   D  the tables                the engine has what a fresh compile of its book makes
 #   E  one_program               homes that the start reaches, and that miss none, are one set
 #      the_fresh_program, the_walked_program, a_tested_program
 #                                each compile finds such homes
 #      the_search_only_asks      what the search proposes needs no proof: it is tested
-#
-# and A and B from what a program is after any turns:
-#
-#   F  the_turns_*               its homes, objects, labels, pages and numbers
 
 import Base
 import ../../../Targets/Wasm/tuning.bend as Tune
@@ -51,32 +45,11 @@ import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ./told.bend as Tt
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
-
-# A. One module for a program
-# ---------------------------
-
-# LAW: after any turns the module is that of the homes and the runtime alone. None{} when it
-# is too large
-law one_module:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for right: Tn.Right(ts)
-  for fair: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts))
-  {Lk.Linked.module(Tn.Turns.linked(Con{t, ts})) == Lk.Linked.module(Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))) : Maybe<&2, Bytes()>}
-
-# B. The host has it
-# ------------------
-
-# LAW: after any turns the pieces of the host are the module, whatever it had before (ps)
-law the_host_has_the_module:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for right: Tn.Right(Con{t, ts})
-  for +ps: List<&2, Lk.Piece>
-  {Sp.Host.join(Tn.Turns.pieces(Con{t, ts}, ps)) == Lk.Linked.bytes(Tn.Turns.linked(Con{t, ts})) : Bytes()}
 
 # C. The engine
 # -------------
@@ -151,17 +124,18 @@ def Table(hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg(Ob.Obj)) -> Data:
     case Hm.Homes{+cs, +vs, +ts}:
       K.P2(Only(cs, Nt.Side.call{}, Hm.Homes{cs, vs, ts}, g), K.P2(Only(vs, Nt.Side.value{}, Hm.Homes{cs, vs, ts}, g), Only(ts, Nt.Side.tree{}, Hm.Homes{cs, vs, ts}, g)))
 
-# the engine st, whose last program is la, had these turns since it made one from nothing
-def Kept.in(ts: Tn.Turns(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> Data:
+# the engine st, whose last program is la, had these turns since it made one from nothing. rt:
+# the runtime that it was opened with
+def Kept.in(ts: Tn.Turns(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +rt: Ob.Obj) -> Data:
   match ts:
     case Nil{}:
       {En.Last.rank(la) == 0n : Nat}
     case Con{+t, +rest}:
-      K.P2({En.Last.linked(la) == Tn.Turns.linked(Con{t, rest}) : Lk.Linked}, K.P2(Tn.Right(Con{t, rest}), K.P2(Tn.Odd(Tn.Turns.homes(Con{t, rest}), En.Last.odd(la)),
-        K.P2({En.Last.start(la) == Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}) : List<&2, Nt.Home>}, K.P2(St.Good(En.Last.changes(la)), K.P2(Table(En.Last.homes(la), Tn.Turns.homes(Con{t, rest})), Stay(Tn.Turns.homes(Con{t, rest}), la, st)))))))
+      K.P2({En.Last.linked(la) == Tt.Linked(Con{t, rest}, rt) : Lk.Linked}, K.P2(Tt.Right(Con{t, rest}, rt), K.P2(Tt.Told(Con{t, rest}, rt), K.P2({En.Last.odd(la) == Tt.Odd(Con{t, rest}, rt) : List<&2, Nt.Home>},
+        K.P2({En.Last.start(la) == Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}) : List<&2, Nt.Home>}, K.P2(St.Good(En.Last.changes(la)), K.P2(Table(En.Last.homes(la), Tn.Turns.homes(Con{t, rest})), Stay(Tn.Turns.homes(Con{t, rest}), la, st))))))))
 
 def Kept(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ts: Tn.Turns()) -> Data:
-  Kept.in(ts, En.Engine.last(Op.run(h, n)), Op.run(h, n))
+  Kept.in(ts, En.Engine.last(Op.run(h, n)), Op.run(h, n), Op.Seed.runtime(Ob.Obj, n))
 
 # LAW: a load or an edit keeps the turns
 law a_move_keeps_the_turns:
@@ -222,16 +196,17 @@ def Compiled.start(k: Nat, +st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) 
 
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
-def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn, +us: Tn.Turns()) -> Data:
-  K.P2({st == En.Engine.with(Op.run(g, n), la) : En.Engine}, K.P2({Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, K.P2(After(us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>},
-    K.P2({ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, K.P2(E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), K.P2(Tn.Chosen(t, us), K.P2(Tn.Right(us),
-      K.P2({Tn.Turn.runtime(t) == Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == Fresh.homes(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : G.Reg(Ob.Obj)},
+def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn(), +us: Tn.Turns()) -> Data:
+  +rt = Op.Seed.runtime(Ob.Obj, n)
+  K.P2({st == En.Engine.with(Op.run(g, n), la) : En.Engine}, K.P2({Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, K.P2(After(us, ts), K.P2({qs == Tu.Out.patches(Lk.Linked, Lk.Patch, Tt.Out(t, us, rt)) : List<&2, Lk.Patch>},
+    K.P2({ok == Tu.Out.fits(Lk.Linked, Lk.Patch, Tt.Out(t, us, rt)) : Bool}, K.P2(Tt.Asked(t, us, rt), K.P2(Tt.Right(us, rt), K.P2(Tt.Told(Con{t, us}, rt),
+      K.P2({Tn.Turn.runtime(t) == Start(rt, Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == Fresh.homes(rt, Op.Seed.fuel(Ob.Obj, n), ds) : G.Reg(Ob.Obj)},
         K.P2(Asked(n, h, ds, g), Unless(Bool.not(ok), Kept(n, Con{Op.Op.last{False{}, la}, g}, Con{t, us})))))))))))))
 
 def Ends(c: Tried(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
   match c:
     case Co.Compiled{+qs, +st, +ok}:
-      Sigma<&2, &2, Op.Ops(Ob.Obj, Lk.Linked), g => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Tn.Turn, t => Sigma<&2, &2, Tn.Turns(), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
+      Sigma<&2, &2, Op.Ops(Ob.Obj, Lk.Linked), g => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Tn.Turn(), t => Sigma<&2, &2, Tn.Turns(), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
 
 # LAW: a compile is one turn more, or the first one of a program from nothing. The program
 # has the homes that a fresh compile of the book has
@@ -244,25 +219,12 @@ law a_compile_is_a_turn:
   for kept: Kept(n, h, ts)
   Ends(En.Engine.try(Op.run(h, n)), n, h, ds, ts)
 
-# the program of the engine st without the optimizer is this step from nothing
-def Plain(+st: En.Engine, +n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +es: List<&2, Be.Edit<Ob.Obj>>) -> Data:
-  K.P2({Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))) == Lk.Linked.step(Lk.Linked.empty(), Start(Op.Seed.runtime(Ob.Obj, n), 0n, ds), es) : Lk.Step},
-    K.P2(E.Fair(es, Nil{}), {G.Reg.edits(Ob.Obj, es, Nil{}) == Fresh.homes(Op.Seed.runtime(Ob.Obj, n), 0n, ds) : G.Reg(Ob.Obj)}))
-
-# LAW: without the optimizer an engine makes the program of a fresh compile too
-law the_plain_program:
-  for +n: Op.Seed<Ob.Obj>
-  for +h: Op.Ops(Ob.Obj, Lk.Linked)
-  for +ds: List<&2, Bk.Def>
-  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
-  Sigma<&2, &2, List<&2, Be.Edit<Ob.Obj>>, es => Plain(Op.run(h, n), n, ds, es)>
-
 # LAW: a fresh compile has each home once
 law a_fresh_program_is_new:
   for +rt: Ob.Obj
   for +f: Nat
   for +ds: List<&2, Bk.Def>
-  E.Fair(Book.edits(Start(rt, f, ds), Op.Fresh.book(f, ds)), Nil{})
+  Tu.Fair(Ob.Obj, Book.edits(Start(rt, f, ds), Op.Fresh.book(f, ds)), Nil{})
 
 # D. The tables of the engine
 # ---------------------------
@@ -321,7 +283,7 @@ law the_users:
   for +i: Nt.Home
   for +o: Ob.Obj
   for has: {En.Engine.object(i, Op.run(h, n)) == Some{o} : Maybe<&2, Ob.Obj>}
-  Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(i), En.Engine.users(Op.run(h, n)))
+  Tt.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(i), En.Engine.users(Op.run(h, n)))
 
 # LAW: the engine keeps the object that it was asked for
 law an_object_is_kept:
@@ -428,7 +390,7 @@ def Engine.walk(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ss: List<&2
 def Walked(+w: Wk.Walk<En.Engine, Ob.Obj>, +as: List<&2, Nt.Home>, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>) -> Data:
   +g = G.Reg.edits(Ob.Obj, Walk.edits(En.Engine, w), Nil{})
   +st = Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n)
-  K.P2({Walk.state(Ob.Obj, En.Engine, w) == st : En.Engine}, K.P2(E.Fair(Walk.edits(En.Engine, w), Nil{}), K.P2(Program(g, Walk.table(Ob.Obj, En.Engine, w), ss, Op.Seed.fuel(Ob.Obj, n), ds), Had(g, st))))
+  K.P2({Walk.state(Ob.Obj, En.Engine, w) == st : En.Engine}, K.P2(Tu.Fair(Ob.Obj, Walk.edits(En.Engine, w), Nil{}), K.P2(Program(g, Walk.table(Ob.Obj, En.Engine, w), ss, Op.Seed.fuel(Ob.Obj, n), ds), Had(g, st))))
 
 # LAW: an engine that starts from nothing finds it too, and only asks for objects
 law the_walked_program:
@@ -455,7 +417,7 @@ def Looked(-O: Data, -L: Data, +la: Co.Last<O, L>, +js: List<&2, Nt.Home>) -> Li
 def Tested(+us: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +ts: Tn.Turns(), +f: Nat, +ds: List<&2, Bk.Def>, +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> Data:
   +es = En.Edits.of(us, En.Last.homes(la), hs, En.Last.changes(la), Nil{})
   +g = G.Reg.edits(Ob.Obj, es, Tn.Turns.homes(ts))
-  K.P2(E.Fair(es, Tn.Turns.homes(ts)), K.P2(Program(g, hs, ss, f, ds), K.P2(Tn.Odd(g, En.Edits.odd(es, En.Last.odd(la))), Stay(g, Co.Last{l, hs, k, ss, os, Co.Picked.empty()}, st))))
+  K.P2(Tu.Fair(Ob.Obj, es, Tn.Turns.homes(ts)), K.P2(Program(g, hs, ss, f, ds), Stay(g, Co.Last{l, hs, k, ss, os, Co.Picked.empty()}, st)))
 
 # LAW: whatever the search proposes (js, ps), it is the program when it passes the test
 law a_tested_program:
@@ -463,7 +425,7 @@ law a_tested_program:
   for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
   for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
-  for +t: Tn.Turn
+  for +t: Tn.Turn()
   for +ts: Tn.Turns()
   for kept: Kept(n, h, Con{t, ts})
   for +as: List<&2, Nt.Home>
@@ -478,97 +440,3 @@ law a_tested_program:
   Tested(Looked(Ob.Obj, Lk.Linked, En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(Ob.Obj, Lk.Linked, En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), ss,
     En.Engine.last(Op.run(h, n)), Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n), Con{t, ts}, Op.Seed.fuel(Ob.Obj, n), ds, l, k, os)
 
-# F. After any turns
-# ------------------
-#
-# The turn t comes after turns ts that are right. Its own program can be too large
-
-def Comes(+t: Tn.Turn, +ts: Tn.Turns()) -> Data:
-  K.P2(Tn.Right(ts), E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)))
-
-# the program l has fewer than 2^27 functions
-def Few(+l: Lk.Linked) -> Data:
-  {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}
-
-# the program of these homes from nothing
-def Alone(+t: Tn.Turn, +ts: Tn.Turns()) -> Lk.Linked:
-  Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))
-
-# LAW: the homes are in their order
-law the_turns_order:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  G.Is(Ob.Obj, Tn.Turns.homes(Con{t, ts}))
-
-# LAW: each of them is there once, and none is the runtime
-law the_turns_new:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  {Nb.Parts.are_new(Tn.Turns.homes(Con{t, ts}), [Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}]) == True{} : Bool}
-
-# LAW: from nothing they make the same homes
-law the_turns_homes:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  {Sa.Homes.of(Tn.Turns.homes(Con{t, ts})) == Tn.Turns.homes(Con{t, ts}) : G.Reg(Ob.Obj)}
-
-# LAW: the program has the runtime of the last turn
-law the_turns_runtime:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  {Lk.Linked.runtime(Tn.Turns.linked(Con{t, ts})) == Tn.Turn.runtime(t) : Ob.Obj}
-
-# LAW: it has the object of each home
-law the_turns_objects:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  for +h: Nt.Home
-  for side: {E.Def.is(h) == True{} : Bool}
-  {Me.Its(Lk.Linked.members(Tn.Turns.linked(Con{t, ts})), h) == G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}
-
-# LAW: it has as many functions as they have
-law the_turns_count:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  {Lk.Linked.count(Tn.Turns.linked(Con{t, ts})) == Sa.Count(Tn.Turns.homes(Con{t, ts})) : Nat}
-
-# LAW: the labels with the bits c are those of the homes and the runtime
-law the_turns_labels:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  for +c: U32
-  {Lb.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), c) == Lb.Labels.at(Lk.Linked.labels(Alone(t, ts)), c) : List<&2, Lb.Use>}
-
-# LAW: and so are those that are not the first with their bits
-law the_turns_others:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  {Lb.Labels.others(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lb.Labels.others(Lk.Linked.labels(Alone(t, ts))) : List<&2, List<&2, Word(8n)>>}
-
-# LAW: the pages are those of the homes
-law the_turns_pages:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  for few: Few(Tn.Turns.linked(Con{t, ts}))
-  Sa.Paged(Lk.Pages.depth(), Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts}))
-
-# LAW: each function has the number of its slot; 0 when the program does not have it
-law the_turns_numbers:
-  for +t: Tn.Turn
-  for +ts: Tn.Turns()
-  for comes: Comes(t, ts)
-  for few: Few(Tn.Turns.linked(Con{t, ts}))
-  for +h: Nt.Home
-  for side: {E.Def.is(h) == True{} : Bool}
-  for +u: Nat
-  for low: {N.fits(32n, u) == True{} : Bool}
-  for +b: Ob.Body
-  {Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, u) == Sa.Where(Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)) : U32}

@@ -19,6 +19,7 @@ import ../../../Targets/shared/proofs/label_cells.bend as L
 import ../../../Targets/shared/proofs/label_laws.bend as Ll
 import ./laws.bend as La
 import ../../../Shared/proofs/numop.bend as Q
+import ../../../Targets/shared/proofs/registry.bend as G
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -99,7 +100,7 @@ def fit.first(us: L.Uses(), +c: U32, +k: Name(), h: L.Fit(c, us), +n: {U32.is_eq
       {==}
     case Con{Lb.Use{+j, _}, _}:
       (a, _) = h
-      E.not.by(Sd.Name.is_eq(j, k), q => (%Np.u32.refl(c) : {_ == False{} : Bool}; (%a : {U32.is_eq(_, c) == False{} : Bool}; (%Equal.sym(Name(), j, k, Np.name.eq(j, k, q)) : {U32.is_eq(L.Cell(_), c) == False{} : Bool}; n) : {U32.is_eq(L.Cell(j), c) == False{} : Bool}) : {U32.is_eq(c, c) == False{} : Bool}))
+      G.not.by(Sd.Name.is_eq(j, k), q => (%Np.u32.refl(c) : {_ == False{} : Bool}; (%a : {U32.is_eq(_, c) == False{} : Bool}; (%Equal.sym(Name(), j, k, Np.name.eq(j, k, q)) : {U32.is_eq(L.Cell(_), c) == False{} : Bool}; n) : {U32.is_eq(L.Cell(j), c) == False{} : Bool}) : {U32.is_eq(c, c) == False{} : Bool}))
 
 # with any bits c
 def first.any(b: Bool, +x: L.Ops(), +y: L.Ops(), +c: U32, +k: Name(), +eb: {U32.is_eq(L.Cell(k), c) == b : Bool}, +e: {Lb.Labels.others(L.Run(x)) == Lb.Labels.others(L.Run(y)) : L.Names()}, ux: Used(x, k), uy: Used(y, k)) ->

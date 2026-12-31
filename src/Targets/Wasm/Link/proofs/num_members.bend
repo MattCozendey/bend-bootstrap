@@ -36,6 +36,7 @@ import ./num_new.bend as Ne
 import ../../../shared/parts.bend as Pt
 import ../../../shared/backend.bend as Be
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/turns.bend as Tu
 
 # The number of a function in a program
 # -------------------------------------
@@ -198,7 +199,7 @@ def part.fine(p: Lk.Part, +k: U32, +x: U32, +ts: Re.Slots(), h: Pu.Fine(ts)) -> 
       Pu.slots.fine(Lk.Slots.or(Lk.Part.old(Lk.Part{j, i, ss}, Lk.Part{k, x, ts})), ts, x, Nil{}, h, Unit{})
 
 # w2, w1: where the function is after the step and before it
-def step.num.if(w2: Re.Where(), +l: Re.Where(), +w1: Re.Where(), +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +ms: Me.Members(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(Ob.Obj, g), +s: Ol.Small(g), +f: E.Fair(es, g),
+def step.num.if(w2: Re.Where(), +l: Re.Where(), +w1: Re.Where(), +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +ms: Me.Members(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(Ob.Obj, g), +s: Ol.Small(g), +f: Tu.Fair(Ob.Obj, es, g),
   r: Re.Rel(l, w2, w1), old: {Me.Num(ms, h, u) == Number(w1) : U32},
   no: {w2 == None{} : Re.Where()} -> {St.Fun(G.Reg.edits(Ob.Obj, es, g), h, u) == None{} : E.One()}, yes: {St.Fun(G.Reg.edits(Ob.Obj, es, g), h, u) == None{} : E.One()} -> {w2 == None{} : Re.Where()}, was: {St.Fun(g, h, u) == None{} : E.One()} -> {w1 == None{} : Re.Where()}) ->
   {Me.Got(G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, g), h), l, Me.Num(Ol.Now(es, ms), h, u)) == Number(w2) : U32}:
@@ -216,7 +217,7 @@ def small.of(+g: G.Reg(Ob.Obj), +n: Nat, e: {n == St.Count(g) : Nat}, h: {N.fits
   h
 
 # FACT: each function has the number of its slot after a step, when it had it before
-def step.num(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
+def step.num(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
   +so: {N.fits(Nu.n27(), Lk.Linked.count(o)) == True{} : Bool}, +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool},
   +oo: {Me.Its(Lk.Linked.members(o), h) == G.Get(Ob.Obj, g, h) : Maybe<&2, Ob.Obj>}, +on: {Me.Num(Lk.Linked.members(o), h, u) == Number(Nums(deep, o, F.Fn(h, u, c0))) : U32}) ->
   {Me.Num(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), h, u) == Number(Nums(deep, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), F.Fn(h, u, c0))) : U32}:
@@ -314,7 +315,7 @@ def step.fine(+deep: Nat, +t: Lk.Pages, +b: U32, +c: U32, +y: Lk.Layout, +v: Lk.
     part.fine(Lk.Part{U32.inc(b), Lk.Layout.at(y, b), Pu.Over(t)}, U32.inc(c), Lk.Layout.at(v, c), Pu.Over(x), Pu.over.fine(deep, x, U32.to_nat(c), v, Pa.right.good(deep, g2, c, v, x, r2), tf)))
 
 # FACT: each home has its object after a step, when it had it before
-def step.obj(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +dp: Hs.Deep(deep), +d: Ol.Def(h), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
+def step.obj(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +dp: Hs.Deep(deep), +d: Ol.Def(h), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
   +so: {N.fits(Nu.n27(), Lk.Linked.count(o)) == True{} : Bool}, +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}, +oo: {Me.Its(Lk.Linked.members(o), h) == G.Get(Ob.Obj, g, h) : Maybe<&2, Ob.Obj>}) ->
   {Me.Its(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), h) == G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, g), h) : Maybe<&2, Ob.Obj>}:
   match o:
@@ -465,7 +466,7 @@ def as.maybe(-a: Maybe<&2, Ob.Obj>, -b: Maybe<&2, Ob.Obj>, h: {a == b : Maybe<&2
   h
 
 # FACT: each home has its object in the program of the homes ps
-def member.obj(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}) ->
+def member.obj(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {Tu.Home.is_def(h) == True{} : Bool}) ->
   {Lk.Member.obj(Hm.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))) == Nb.Parts.find(ps, h) : Maybe<&2, Ob.Obj>}:
   as.maybe(Lk.Member.obj(Hm.Homes.get(Lk.Member, h, Lk.Linked.members(Nb.Parts.linked(rt, ps)))), Nb.Parts.find(ps, h), member.got(rt, ps, h, new, fits, d))
 
@@ -477,7 +478,7 @@ def num.of(h: Nt.Home, -l: Lk.Linked, -u: Nat, d: Ol.Def(h)) -> {Me.Num(Lk.Linke
       K.ff({Me.Num(Lk.Linked.members(l), Nt.Home.rt{}, u) == Nb.Num.fn(l, Nt.Home.rt{}, u) : U32}, d)
 
 # FACT: each function has the number of its slot in the program of the homes ps
-def parts.number(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +u: Nat, +b: Ob.Body, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}, +hu: {N.fits(Nu.n32(), u) == True{} : Bool}) ->
+def parts.number(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +u: Nat, +b: Ob.Body, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {Tu.Home.is_def(h) == True{} : Bool}, +hu: {N.fits(Nu.n32(), u) == True{} : Bool}) ->
   {Nb.Num.fn(Nb.Parts.linked(rt, ps), h, u) == St.Where(Nb.Parts.linked(rt, ps), F.Fn(h, u, b)) : U32}:
   +l = Nb.Parts.linked(rt, ps)
   +z = F.Fn(h, u, b)

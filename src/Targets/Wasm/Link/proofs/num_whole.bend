@@ -35,6 +35,8 @@ import ./num_many.bend as Mn
 import ./num_known.bend as Kn
 import ./num_module.bend as M
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/turns.bend as Tu
+import ../../../shared/backend.bend as Be
 
 # how many numbers the runtime has
 def End(+l: Lk.Linked) -> Nat:
@@ -339,7 +341,7 @@ def short.fn(+i: U32, h: Nt.Home, u: Nat, a: U32, m: Nat, +ms: Hm.Homes<Lk.Membe
       {==}
     case Nt.Home.def{+s, +k} +v:
       K.ff({Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(Nt.Home.def{s, k}, v, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat},
-        Equal.cong(Nt.Home, Bool, x => Bool.not(E.Def.is(x)), Nt.Home.def{s, k}, Nt.Home.rt{}, e))
+        Equal.cong(Nt.Home, Bool, x => Bool.not(Tu.Home.is_def(x)), Nt.Home.def{s, k}, Nt.Home.rt{}, e))
 
 def rt.size(ss: L.Ss(), +i: U32, +ms: Hm.Homes<Lk.Member>, h: C.Slots.All(ss, f => {F.H(f) == Nt.Home.rt{} : Nt.Home})) -> {Lk.Slots.short.size(ss, i, ms) == L.Exact(ss, i) : Nat}:
   match ss:

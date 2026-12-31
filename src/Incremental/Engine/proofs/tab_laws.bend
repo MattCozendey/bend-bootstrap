@@ -33,6 +33,7 @@ import ./tab_fresh.bend as Fr
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
+import ./told.bend as Tt
 
 # Defs and the start
 # ------------------
@@ -147,7 +148,7 @@ def obj.defs(o: Ob.Obj) -> All.defs(Ob.Obj.homes(o, Nil{})):
       table.defs(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})),
         table.defs(vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), table.defs(ts, Nt.Side.tree{}, Nil{}, Unit{})))
 
-def uses.all(hs: List<&2, Nt.Home>, +h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<Ob.Obj>, +k: List<&2, Word(8n)>, +d: All.defs(hs), +u: Oj.Homed(hs, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)))) -> Tn.Uses(hs, k, Eg.Engine.users(Op.run(h, n))):
+def uses.all(hs: List<&2, Nt.Home>, +h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<Ob.Obj>, +k: List<&2, Word(8n)>, +d: All.defs(hs), +u: Oj.Homed(hs, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)))) -> Tt.Uses(hs, k, Eg.Engine.users(Op.run(h, n))):
   match hs:
     case Nil{}:
       Unit{}
@@ -155,7 +156,7 @@ def uses.all(hs: List<&2, Nt.Home>, +h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<O
       Tuple{Hi.users.ok(h, n, k, j, K.p2.fst(St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k))), u)),
         uses.all(rest, h, n, k, d, K.p2.snd(St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k))), u))}
     case Con{Nt.Home.rt{}, +rest}:
-      K.ff(Tn.Uses(Con{Nt.Home.rt{}, rest}, k, Eg.Engine.users(Op.run(h, n))), d)
+      K.ff(Tt.Uses(Con{Nt.Home.rt{}, rest}, k, Eg.Engine.users(Op.run(h, n))), d)
 
 def no.obj(-T: Type, -o: Ob.Obj, e: {None{} == Some{o} : Maybe<&2, Ob.Obj>}) -> T:
   Empty.absurd(T, (%e : (m => Bool.pick(Type, Maybe.is_some(&2, Ob.Obj, m), Empty, Unit))(_); Unit{} : Empty))
@@ -178,7 +179,7 @@ def La.the_users(n, h, i, o, has):
     case Nt.Home.def{+s, +k}:
       uses.all(Ob.Obj.homes(o, Nil{}), h, n, k, obj.defs(o), homed.of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), s), Hi.Made(Op.run(h, n), s, k), Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), Oj.objects.ok(h, n, k, s), o, has))
     case Nt.Home.rt{}:
-      no.obj(Tn.Uses(Ob.Obj.homes(o, Nil{}), Nil{}, Eg.Engine.users(Op.run(h, n))), o, has)
+      no.obj(Tt.Uses(Ob.Obj.homes(o, Nil{}), Nil{}, Eg.Engine.users(Op.run(h, n))), o, has)
 
 # Requests
 # --------

@@ -28,6 +28,7 @@ import ../../../Targets/shared/walk.bend as Wk
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../core.bend as Co
 import ../../../Targets/shared/parts.bend as Pt
+import ./told.bend as Tt
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -65,7 +66,7 @@ def homes.case(+i: Nt.Home, +rest: List<&2, Nt.Home>, +h: Nt.Home, -G: Data, e: 
   left: T(Nt.Home.is_eq(i, h)) -> G, right: T(En.Homes.are_in(rest, h)) -> G) -> G:
   Bo.or.case(Nt.Home.is_eq(i, h), En.Homes.are_in(rest, h), G, homes.open(i, rest, h, e), left, right)
 
-def uses.at(js: List<&2, Nt.Home>, +k: Name(), +us: Tn.Users(), +j: Nt.Home, u: Tn.Uses(js, k, us), e: T(En.Homes.are_in(js, j))) -> T(Co.Names.has(Co.Home.users(j, us), k)):
+def uses.at(js: List<&2, Nt.Home>, +k: Name(), +us: Tn.Users(), +j: Nt.Home, u: Tt.Uses(js, k, us), e: T(En.Homes.are_in(js, j))) -> T(Co.Names.has(Co.Home.users(j, us), k)):
   match js u:
     case Nil{} _:
       K.ff(T(Co.Names.has(Co.Home.users(j, us), k)), e)

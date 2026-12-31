@@ -22,6 +22,7 @@ import ./num_made.bend as Mk
 import ../../../../Shared/proofs/order.bend as Ord
 import ../../../shared/backend.bend as Be
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/turns.bend as Tu
 
 # A tree without pages
 # --------------------
@@ -110,7 +111,7 @@ def turned(+deep: Nat, +g: G.Reg(Ob.Obj), +n: Nat, +y: Lk.Layout, +z: Lk.Layout,
   (turn(Nat.is_eq(n, 0n), deep, n, y, z, t, {==}, h, Pa.right.good(deep, g, Wide(n), y, t, r)), (Pa.right.sound(deep, g, Wide(n), y, t, r), Pa.right.whole(deep, g, Wide(n), y, t, r)))
 
 # FACT: after a step the pages are those of the homes after the edits
-def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +dp: Hs.Deep(deep), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
+def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +dp: Hs.Deep(deep), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g), st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
   +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) -> St.Paged(deep, G.Reg.edits(Ob.Obj, es, g), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:

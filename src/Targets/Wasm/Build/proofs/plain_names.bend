@@ -27,6 +27,8 @@ import ./plain_sum.bend as Ps
 import ./plain_size.bend as Sz
 import ../../../shared/parts.bend as Pt
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/turns.bend as Tu
+import ../../../shared/backend.bend as Be
 
 # Digits
 # ------
@@ -158,7 +160,7 @@ def Defs(ps: List<&2, Nb.Part>) -> Data:
     case Nil{}:
       Unit
     case Con{Pt.Part{h, _}, rest}:
-      K.P2({E.Def.is(h) == True{} : Bool}, Defs(rest))
+      K.P2({Tu.Home.is_def(h) == True{} : Bool}, Defs(rest))
 
 # the functions after the first one
 def late(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat) -> {Nat.is_le(Ps.Fs(~Named, F.Fns.of(bs, Nt.Home.def{s, k}, 1n+u, Nil{})), Nat.mul(Nu.n48(), List.length(&2, Ob.Body, bs))) == True{} : Bool}:
@@ -178,7 +180,7 @@ def home.of(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {Nat.
       +n = List.length(&2, Word(8n), k)
       Li.lin([x, List.length(&2, Ob.Body, rest), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{Nu.n48(), Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{2n}}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nu.n48(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{2n}}}, {==}, (late(rest, s, k, 0n), {==}))
 
-def home(h: Nt.Home, +o: Ob.Obj, d: {E.Def.is(h) == True{} : Bool}) -> {Nat.is_le(Ps.Home(~Named, h, o), Nat.add(Nat.mul(Nu.n48(), Lk.Obj.count(o)), Long(h))) == True{} : Bool}:
+def home(h: Nt.Home, +o: Ob.Obj, d: {Tu.Home.is_def(h) == True{} : Bool}) -> {Nat.is_le(Ps.Home(~Named, h, o), Nat.add(Nat.mul(Nu.n48(), Lk.Obj.count(o)), Long(h))) == True{} : Bool}:
   match h:
     case Nt.Home.def{+s, +k}:
       %E.count.len(o) : {Nat.is_le(Ps.Home(~Named, Nt.Home.def{s, k}, o), Nat.add(Nat.mul(Nu.n48(), _), 12n+List.length(&2, Word(8n), k))) == True{} : Bool}

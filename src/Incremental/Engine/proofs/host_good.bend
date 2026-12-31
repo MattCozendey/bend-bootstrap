@@ -25,6 +25,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as Nu
 import ./turns.bend as Tn
 import ./laws.bend as Lw
+import ./link_laws.bend as Li
 import ./host_fns.bend as Fn
 import ./host_nums.bend as M
 import ./host_turn.bend as T
@@ -33,6 +34,8 @@ import ./all_laws.bend as Al
 import ./all_homes.bend as Ah
 import ../../../Targets/shared/parts.bend as Pt
 import ../../../Shared/proofs/nums.bend as Nms
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/shared/backend.bend as Be
 
 # A right program
 # ---------------
@@ -135,28 +138,28 @@ def member(m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +u: Nat, +b: Ob.Body, e: {Fn.
 # Turns
 # -----
 
-def right.fair(+t: Tn.Turn, +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)):
-  K.p2.fst(E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)), K.P2({Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}, K.P2(Tn.Chosen(t, ts), Tn.Right(ts))), r)
+def right.fair(+t: Tn.Turn(), +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(ts)):
+  K.p2.fst(Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(ts)), K.P2({Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}, K.P2(Tn.Chosen(t, ts), Tn.Right(ts))), r)
 
-def right.rest(+t: Tn.Turn, +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> K.P2({Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}, K.P2(Tn.Chosen(t, ts), Tn.Right(ts))):
-  K.p2.snd(E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)), K.P2({Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}, K.P2(Tn.Chosen(t, ts), Tn.Right(ts))), r)
+def right.rest(+t: Tn.Turn(), +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> K.P2({Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}, K.P2(Tn.Chosen(t, ts), Tn.Right(ts))):
+  K.p2.snd(Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(ts)), K.P2({Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}, K.P2(Tn.Chosen(t, ts), Tn.Right(ts))), r)
 
-def right.fits(+t: Tn.Turn, +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> {Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}:
+def right.fits(+t: Tn.Turn(), +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> {Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}:
   K.p2.fst({Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}, K.P2(Tn.Chosen(t, ts), Tn.Right(ts)), right.rest(t, ts, r))
 
-def right.more(+t: Tn.Turn, +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> K.P2(Tn.Chosen(t, ts), Tn.Right(ts)):
+def right.more(+t: Tn.Turn(), +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> K.P2(Tn.Chosen(t, ts), Tn.Right(ts)):
   K.p2.snd({Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}, K.P2(Tn.Chosen(t, ts), Tn.Right(ts)), right.rest(t, ts, r))
 
-def right.chosen(+t: Tn.Turn, +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> Tn.Chosen(t, ts):
+def right.chosen(+t: Tn.Turn(), +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> Tn.Chosen(t, ts):
   K.p2.fst(Tn.Chosen(t, ts), Tn.Right(ts), right.more(t, ts, r))
 
-def right.before(+t: Tn.Turn, +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> Tn.Right(ts):
+def right.before(+t: Tn.Turn(), +ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> Tn.Right(ts):
   K.p2.snd(Tn.Chosen(t, ts), Tn.Right(ts), right.more(t, ts, r))
 
-def comes(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Lw.Comes(t, ts):
+def comes(+t: Tn.Turn(), +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Li.Comes(t, ts):
   (right.before(t, ts, r), right.fair(t, ts, r))
 
-def few(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Lw.Few(Tn.Turns.linked(Con{t, ts})):
+def few(+t: Tn.Turn(), +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Li.Few(Tn.Turns.linked(Con{t, ts})):
   Fi.fits.count(Tn.Turns.linked(Con{t, ts}), right.fits(t, ts, r))
 
 # the number of a function by the parts, with pages of the depth deep
@@ -165,15 +168,15 @@ def where.deep(+deep: Nat, +ed: T.Is(deep), +l: Lk.Linked, +z: Lk.Func) -> {Sa.W
   Equal.sym(U32, Maybe.default(&2, U32, Sa.Parts.where(W.All(Lk.Pages.depth(), l), z), 0), Sa.Where(l, z), Fl.where.is(l, z))
 
 # FACT: the program after a turn is a right one
-def good.of(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts})) -> Good(deep, Tn.Turns.linked(Con{t, ts}), Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts})):
+def good.of(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts})) -> Good(deep, Tn.Turns.linked(Con{t, ts}), Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts})):
   +c = comes(t, ts, r)
   +f = right.fits(t, ts, r)
-  (Lw.the_turns_runtime(t, ts), ((%ed : Hs.Deep(_); Hs.deep()), ((%ed : Sa.Paged(_, Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})); Lw.the_turns_pages(t, ts, c, few(t, ts, r))), ((%ed : W.Fits(_, Tn.Turns.linked(Con{t, ts})); W.few(Tn.Turns.linked(Con{t, ts}), f)), (f,
-    (Lw.the_turns_new(t, ts, c), Lw.the_turns_homes(t, ts, c)))))))
+  (Li.the_turns_runtime(t, ts), ((%ed : Hs.Deep(_); Hs.deep()), ((%ed : Sa.Paged(_, Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})); Li.the_turns_pages(t, ts, c, few(t, ts, r))), ((%ed : W.Fits(_, Tn.Turns.linked(Con{t, ts})); W.few(Tn.Turns.linked(Con{t, ts}), f)), (f,
+    (Li.the_turns_new(t, ts, c), Li.the_turns_homes(t, ts, c)))))))
 
-def number.of(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +d: {E.Def.is(h) == True{} : Bool}, +u: Nat, +b: Ob.Body, low: {Nu.fits(Nms.n32(), u) == True{} : Bool}) -> Number(deep, Tn.Turns.linked(Con{t, ts}), h, u, b):
+def number.of(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +d: {Tu.Home.is_def(h) == True{} : Bool}, +u: Nat, +b: Ob.Body, low: {Nu.fits(Nms.n32(), u) == True{} : Bool}) -> Number(deep, Tn.Turns.linked(Con{t, ts}), h, u, b):
   Equal.trans(U32, Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, u), Sa.Where(Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)), Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, Tn.Turns.linked(Con{t, ts})), F.Fn(h, u, b)), 0),
-    Lw.the_turns_numbers(t, ts, comes(t, ts, r), few(t, ts, r), h, d, u, low, b), where.deep(deep, ed, Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)))
+    Li.the_turns_numbers(t, ts, comes(t, ts, r), few(t, ts, r), h, d, u, low, b), where.deep(deep, ed, Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)))
 
 # the object of the home h, which has a function in the program
 def Obj.is(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
@@ -186,14 +189,14 @@ def obj.of(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +s: Nt.Side, +k: List<&2, Word(8n)>
       (o, (Equal.trans(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, g, Nt.Home.def{s, k}), Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}), G.Get(Ob.Obj, g, Nt.Home.def{s, k}), e), a), w))
 
 # FACT: what a function of a home in the program is
-def its.obj(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, e: Fn.Is(Tn.Turns.linked(Con{t, ts}), Nt.Home.def{s, k}, u, b)) -> Obj.is(Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}, u, b):
+def its.obj(+t: Tn.Turn(), +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, e: Fn.Is(Tn.Turns.linked(Con{t, ts}), Nt.Home.def{s, k}, u, b)) -> Obj.is(Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}, u, b):
   +l = Tn.Turns.linked(Con{t, ts})
-  obj.of(l, Tn.Turns.homes(Con{t, ts}), s, k, u, b, Lw.the_turns_objects(t, ts, comes(t, ts, r), Nt.Home.def{s, k}, {==}), member(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l, u, b, e))
+  obj.of(l, Tn.Turns.homes(Con{t, ts}), s, k, u, b, Li.the_turns_objects(t, ts, comes(t, ts, r), Nt.Home.def{s, k}, {==}), member(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l, u, b, e))
 
 def FnAt(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
   {M.At(Slots(deep, l), U32.to_nat(Fn.Num(l, h, u))) == M.Fun(h, u, b) : Maybe<&2, Nb.Slot>}
 
-def def.of(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, o: Obj.is(Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}, u, b)) -> FnAt(deep, Tn.Turns.linked(Con{t, ts}), Nt.Home.def{s, k}, u, b):
+def def.of(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, o: Obj.is(Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}, u, b)) -> FnAt(deep, Tn.Turns.linked(Con{t, ts}), Nt.Home.def{s, k}, u, b):
   match o:
     case Tuple{+o0, Tuple{+e, Tuple{+fn, Tuple{en, _}}}}:
       +l = Tn.Turns.linked(Con{t, ts})
@@ -203,7 +206,7 @@ def def.of(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Rig
         number.of(t, ts, deep, ed, r, Nt.Home.def{s, k}, {==}, u, b, Fl.number.small(deep, l, Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}, o0, u, b, g.fits(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), g), g.paged(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), g), e, fn)))
 
 # FACT: a function of the program is in the slot at its number
-def fn.at(h: Nt.Home, +t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +u: Nat, +b: Ob.Body, e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> FnAt(deep, Tn.Turns.linked(Con{t, ts}), h, u, b):
+def fn.at(h: Nt.Home, +t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +u: Nat, +b: Ob.Body, e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> FnAt(deep, Tn.Turns.linked(Con{t, ts}), h, u, b):
   match h:
     case Nt.Home.rt{}:
       rt.at(deep, Tn.Turns.linked(Con{t, ts}), Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), good.of(t, ts, deep, ed, r), u, b, e)

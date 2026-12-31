@@ -31,6 +31,7 @@ import ../../../Targets/Wasm/Link/proofs/fn_laws.bend as Fl
 import ../../../Shared/proofs/kit.bend as K
 import ./turns.bend as Tn
 import ./laws.bend as Lw
+import ./link_laws.bend as Li
 import ./host_at.bend as A
 import ./host_looks.bend as L
 import ./host_sent.bend as S
@@ -39,6 +40,8 @@ import ./host_nums.bend as M
 import ./host_turn.bend as T
 import ./host_good.bend as Gd
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/shared/backend.bend as Be
 
 # After the runtime
 # -----------------
@@ -75,19 +78,19 @@ def First(+l: Lk.Linked) -> L.Slots():
   Lk.Runtime.slots(Lk.Linked.runtime(l))
 
 # a home of g is the home of a def
-def side(h: Nt.Home, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +o: Ob.Obj, +nw: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +ho: {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}, e: {G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> {E.Def.is(h) == True{} : Bool}:
+def side(h: Nt.Home, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +o: Ob.Obj, +nw: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +ho: {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}, e: {G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> {Tu.Home.is_def(h) == True{} : Bool}:
   match h:
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
-      Kn.some.no({E.Def.is(Nt.Home.rt{}) == True{} : Bool}, Ob.Obj, o, Equal.trans(Maybe<&2, Ob.Obj>, None{}, Nb.Parts.find(g, Nt.Home.rt{}), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, Nb.Parts.find(g, Nt.Home.rt{}), None{}, Nw.gone(g, Nw.Rt(rt), Nt.Home.rt{}, {==}, nw)),
+      Kn.some.no({Tu.Home.is_def(Nt.Home.rt{}) == True{} : Bool}, Ob.Obj, o, Equal.trans(Maybe<&2, Ob.Obj>, None{}, Nb.Parts.find(g, Nt.Home.rt{}), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, Nb.Parts.find(g, Nt.Home.rt{}), None{}, Nw.gone(g, Nw.Rt(rt), Nt.Home.rt{}, {==}, nw)),
         (%Nw.get(g, rt, Nt.Home.rt{}, nw) : {_ == Some{o} : Maybe<&2, Ob.Obj>}; (%Equal.sym(G.Reg(Ob.Obj), Sa.Homes.of(g), g, ho) : {G.Get(Ob.Obj, _, Nt.Home.rt{}) == Some{o} : Maybe<&2, Ob.Obj>}; e))))
 
 # the number of a function that is j slots after the runtime
 def Behind(+deep: Nat, +l: Lk.Linked, +g: G.Reg(Ob.Obj), +j: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
-  K.P2(M.Has(g, h, u, b), K.P2({E.Def.is(h) == True{} : Bool}, {Sa.Parts.where(W.All(deep, l), F.Fn(h, u, b)) == Some{N.U(Nat.add(N.Len(First(l)), j))} : Maybe<&2, U32>}))
+  K.P2(M.Has(g, h, u, b), K.P2({Tu.Home.is_def(h) == True{} : Bool}, {Sa.Parts.where(W.All(deep, l), F.Fn(h, u, b)) == Some{N.U(Nat.add(N.Len(First(l)), j))} : Maybe<&2, U32>}))
 
-def behind.def(+g: G.Reg(Ob.Obj), +rt: Ob.Obj, +h: Nt.Home, +u: Nat, +b: Ob.Body, +nw: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +ho: {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}, i: M.Has(g, h, u, b)) -> {E.Def.is(h) == True{} : Bool}:
+def behind.def(+g: G.Reg(Ob.Obj), +rt: Ob.Obj, +h: Nt.Home, +u: Nat, +b: Ob.Body, +nw: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +ho: {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}, i: M.Has(g, h, u, b)) -> {Tu.Home.is_def(h) == True{} : Bool}:
   match i:
     case Tuple{+o, Tuple{e, _}}:
       side(h, g, rt, o, nw, ho, e)
@@ -139,7 +142,7 @@ def default.some(+m: Maybe<&2, U32>, +x: U32, e: {m == Some{x} : Maybe<&2, U32>}
   %Equal.sym(Maybe<&2, U32>, m, Some{x}, e) : {Maybe.default(&2, U32, _, 0) == x : U32}
   {==}
 
-def def.runs(h: Nt.Home, +t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +j: Nat, +u: Nat, +b: Ob.Body, i: Behind(deep, Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), j, h, u, b)) -> Runs(Tn.Turns.linked(Con{t, ts}), h, u, b, N.U(Nat.add(N.Len(First(Tn.Turns.linked(Con{t, ts}))), j))):
+def def.runs(h: Nt.Home, +t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +j: Nat, +u: Nat, +b: Ob.Body, i: Behind(deep, Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), j, h, u, b)) -> Runs(Tn.Turns.linked(Con{t, ts}), h, u, b, N.U(Nat.add(N.Len(First(Tn.Turns.linked(Con{t, ts}))), j))):
   match h i:
     case Nt.Home.rt{} Tuple{_, Tuple{d, _}}:
       K.ff(Runs(Tn.Turns.linked(Con{t, ts}), Nt.Home.rt{}, u, b, N.U(Nat.add(N.Len(First(Tn.Turns.linked(Con{t, ts}))), j))), d)
@@ -147,11 +150,11 @@ def def.runs(h: Nt.Home, +t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(dee
       +l = Tn.Turns.linked(Con{t, ts})
       +h0 = {Nt.Home.def{s, k} : Nt.Home}
       +ok = Gd.good.of(t, ts, deep, ed, r)
-      member.of(Hm.Homes.get(Lk.Member, h0, Lk.Linked.members(l)), l, o, u, b, N.U(Nat.add(N.Len(First(l)), j)), Equal.trans(Maybe<&2, Ob.Obj>, Me.Its(Lk.Linked.members(l), h0), G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h0), Some{o}, Lw.the_turns_objects(t, ts, Gd.comes(t, ts, r), h0, {==}), e), fn,
+      member.of(Hm.Homes.get(Lk.Member, h0, Lk.Linked.members(l)), l, o, u, b, N.U(Nat.add(N.Len(First(l)), j)), Equal.trans(Maybe<&2, Ob.Obj>, Me.Its(Lk.Linked.members(l), h0), G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h0), Some{o}, Li.the_turns_objects(t, ts, Gd.comes(t, ts, r), h0, {==}), e), fn,
         Equal.trans(U32, Nb.Num.fn(l, h0, u), Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), F.Fn(h0, u, b)), 0), N.U(Nat.add(N.Len(First(l)), j)),
           Gd.number.of(t, ts, deep, ed, r, h0, {==}, u, b, Fl.number.small(deep, l, Tn.Turns.homes(Con{t, ts}), h0, o, u, b, Gd.g.fits(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), ok), Gd.g.paged(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), ok), e, fn)), default.some(Sa.Parts.where(W.All(deep, l), F.Fn(h0, u, b)), N.U(Nat.add(N.Len(First(l)), j)), w)))
 
-def slot.cut(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +g: {M.At(Gd.Slots(deep, Tn.Turns.linked(Con{t, ts})), k) == M.Fun(h, u, b) : Maybe<&2, Nb.Slot>},
+def slot.cut(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +g: {M.At(Gd.Slots(deep, Tn.Turns.linked(Con{t, ts})), k) == M.Fun(h, u, b) : Maybe<&2, Nb.Slot>},
   d: Either<&2, &2, {Nat.is_lt(k, N.Len(First(Tn.Turns.linked(Con{t, ts})))) == True{} : Bool}, {Nat.add(N.Len(First(Tn.Turns.linked(Con{t, ts}))), Nat.sub(k, N.Len(First(Tn.Turns.linked(Con{t, ts}))))) == k : Nat}>) -> Runs(Tn.Turns.linked(Con{t, ts}), h, u, b, N.U(k)):
   match d:
     case Inl{lt}:
@@ -163,14 +166,14 @@ def slot.cut(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.R
       def.runs(h, t, ts, deep, ed, r, j, u, b, behind(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), j, h, u, b, Gd.good.of(t, ts, deep, ed, r), M.past.get(First(l), Nb.Parts.slots(W.Tail(deep, l)), k, h, u, b, e, g)))
 
 # FACT: a function in a slot is one of the program, at this number
-def slot.is(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +g: {M.At(Gd.Slots(deep, Tn.Turns.linked(Con{t, ts})), k) == M.Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Runs(Tn.Turns.linked(Con{t, ts}), h, u, b, N.U(k)):
+def slot.is(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +g: {M.At(Gd.Slots(deep, Tn.Turns.linked(Con{t, ts})), k) == M.Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Runs(Tn.Turns.linked(Con{t, ts}), h, u, b, N.U(k)):
   slot.cut(t, ts, deep, ed, r, k, h, u, b, g, M.cut(Nat.is_lt(k, N.Len(First(Tn.Turns.linked(Con{t, ts})))), k, N.Len(First(Tn.Turns.linked(Con{t, ts}))), {==}))
 
 # Numbers
 # -------
 
 # FACT: the number of a function is not free
-def not.free(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +u: Nat, +b: Ob.Body, +e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> S.NotFree(W.All(deep, Tn.Turns.linked(Con{t, ts})), Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u)):
+def not.free(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +u: Nat, +b: Ob.Body, +e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> S.NotFree(W.All(deep, Tn.Turns.linked(Con{t, ts})), Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u)):
   +l = Tn.Turns.linked(Con{t, ts})
   +ok = Gd.good.of(t, ts, deep, ed, r)
   M.not.free(W.All(deep, l), Fn.Num(l, h, u), h, u, b, Gd.good.chain(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), ok), Gd.good.total(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), ok), Gd.fn.at(h, t, ts, deep, ed, r, u, b, e))
@@ -187,7 +190,7 @@ def when.by(b: Bool, -p: Data, f: {b == True{} : Bool} -> p) -> A.When(b, p):
       Unit{}
 
 # a free number has no function
-def free.fn(-G: Type, +t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, z: M.FreeIn(W.All(deep, Tn.Turns.linked(Con{t, ts})), x), +h: Nt.Home, +u: Nat, +b: Ob.Body, +e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b), ex: {x == Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u) : U32}) -> G:
+def free.fn(-G: Type, +t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, z: M.FreeIn(W.All(deep, Tn.Turns.linked(Con{t, ts})), x), +h: Nt.Home, +u: Nat, +b: Ob.Body, +e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b), ex: {x == Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u) : U32}) -> G:
   match z:
     case Tuple{+p, Tuple{i, f}}:
       K.ft(G, Equal.trans(Bool, True{}, S.Part.frees(p, Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u)), False{}, (%ex : {True{} == S.Part.frees(p, _) : Bool}; Equal.sym(Bool, S.Part.frees(p, x), True{}, f)), S.not.free.in(W.All(deep, Tn.Turns.linked(Con{t, ts})), p, Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u), i, not.free(t, ts, deep, ed, r, h, u, b, e))))
@@ -201,12 +204,12 @@ def one.body(+l: Lk.Linked, +h: Nt.Home, +i: Nt.Home, +u: Nat, +v: Nat, +b: Ob.B
       {==}
 
 # two functions with one number are one function
-def same.bytes(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +i: Nt.Home, +u: Nat, +v: Nat, +b: Ob.Body, +c: Ob.Body, +e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b), +f: Fn.Is(Tn.Turns.linked(Con{t, ts}), i, v, c), s: {Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u) == Fn.Num(Tn.Turns.linked(Con{t, ts}), i, v) : U32}) -> {Fn.Bytes(Tn.Turns.linked(Con{t, ts}), h, b) == Fn.Bytes(Tn.Turns.linked(Con{t, ts}), i, c) : A.Bs()}:
+def same.bytes(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +i: Nt.Home, +u: Nat, +v: Nat, +b: Ob.Body, +c: Ob.Body, +e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b), +f: Fn.Is(Tn.Turns.linked(Con{t, ts}), i, v, c), s: {Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u) == Fn.Num(Tn.Turns.linked(Con{t, ts}), i, v) : U32}) -> {Fn.Bytes(Tn.Turns.linked(Con{t, ts}), h, b) == Fn.Bytes(Tn.Turns.linked(Con{t, ts}), i, c) : A.Bs()}:
   +l = Tn.Turns.linked(Con{t, ts})
   one.body(l, h, i, u, v, b, c, Fl.one.slot(Gd.Slots(deep, l), Fn.Num(l, h, u), Fn.Num(l, i, v), h, i, u, v, b, c, Gd.fn.at(h, t, ts, deep, ed, r, u, b, e), Gd.fn.at(i, t, ts, deep, ed, r, v, c, f), s), e, f)
 
 # what a function with the number x gives
-def key.one(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, +w: A.Bs(), k: Key(deep, Tn.Turns.linked(Con{t, ts}), x, w), +h: Nt.Home, +u: Nat, +b: Ob.Body, +e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b), ex: {x == Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u) : U32}) -> {Fn.Bytes(Tn.Turns.linked(Con{t, ts}), h, b) == w : A.Bs()}:
+def key.one(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, +w: A.Bs(), k: Key(deep, Tn.Turns.linked(Con{t, ts}), x, w), +h: Nt.Home, +u: Nat, +b: Ob.Body, +e: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b), ex: {x == Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u) : U32}) -> {Fn.Bytes(Tn.Turns.linked(Con{t, ts}), h, b) == w : A.Bs()}:
   match k:
     case Inl{z}:
       free.fn({Fn.Bytes(Tn.Turns.linked(Con{t, ts}), h, b) == w : A.Bs()}, t, ts, deep, ed, r, x, z, h, u, b, e, ex)
@@ -214,7 +217,7 @@ def key.one(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Ri
       Equal.trans(A.Bs(), Fn.Bytes(Tn.Turns.linked(Con{t, ts}), h, b), Fn.Bytes(Tn.Turns.linked(Con{t, ts}), i, c), w, same.bytes(t, ts, deep, ed, r, h, i, u, v, b, c, e, f, Equal.sym(U32, Fn.Num(Tn.Turns.linked(Con{t, ts}), i, v), Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u), Equal.trans(U32, Fn.Num(Tn.Turns.linked(Con{t, ts}), i, v), x, Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u), en, ex))), eb)
 
 # the functions of the home h from the number u on
-def key.bodies(bs: Fn.Bodies(), +t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, +w: A.Bs(), +k: Key(deep, Tn.Turns.linked(Con{t, ts}), x, w), +h: Nt.Home, +u: Nat, +e: {Kn.Past(Fn.Code.bodies(Lk.Home.code(h, Tn.Turns.linked(Con{t, ts}))), u) == bs : Fn.Bodies()}) ->
+def key.bodies(bs: Fn.Bodies(), +t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, +w: A.Bs(), +k: Key(deep, Tn.Turns.linked(Con{t, ts}), x, w), +h: Nt.Home, +u: Nat, +e: {Kn.Past(Fn.Code.bodies(Lk.Home.code(h, Tn.Turns.linked(Con{t, ts}))), u) == bs : Fn.Bodies()}) ->
   Fn.Bodies.give(bs, u, Fn.Code.numbers(Lk.Home.code(h, Tn.Turns.linked(Con{t, ts}))), Fn.Code.rows(Lk.Home.code(h, Tn.Turns.linked(Con{t, ts}))), x, w):
   match bs:
     case Nil{}:
@@ -231,7 +234,7 @@ def code.give(c: Lk.Code, +x: U32, +w: A.Bs(), g: Fn.Bodies.give(Fn.Code.bodies(
       g
 
 # FACT: whatever homes go out, their patches give the bytes w for x
-def key.gives(hs: Fn.Homes(), +t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, +w: A.Bs(), +k: Key(deep, Tn.Turns.linked(Con{t, ts}), x, w)) -> Fn.Homes.give(hs, Tn.Turns.linked(Con{t, ts}), x, w):
+def key.gives(hs: Fn.Homes(), +t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, +w: A.Bs(), +k: Key(deep, Tn.Turns.linked(Con{t, ts}), x, w)) -> Fn.Homes.give(hs, Tn.Turns.linked(Con{t, ts}), x, w):
   match hs:
     case Nil{}:
       Unit{}

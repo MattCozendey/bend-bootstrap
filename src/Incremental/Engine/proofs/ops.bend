@@ -55,7 +55,7 @@ def Got.state(-R: Data, -O: Data, -L: Data, g: Wk.Got<Co.Engine<R, O, L>, O>) ->
 def run(h: Ops(Ob.Obj, Lk.Linked), +n: Seed<Ob.Obj>) -> En.Engine:
   match h:
     case Nil{}:
-      En.Engine.open(Seed.runtime(Ob.Obj, n), Seed.fuel(Ob.Obj, n))
+      Co.Engine.open(Ob.Obj, Ob.Obj, Lk.Linked, Seed.runtime(Ob.Obj, n), En.Link.none(Seed.runtime(Ob.Obj, n)), Seed.fuel(Ob.Obj, n))
     case Con{Op.move{m}, rest}:
       Mv.Move.run(m, run(rest, n))
     case Con{Op.made{s, k}, rest}:

@@ -25,6 +25,7 @@ import ../../../shared/parts.bend as Pt
 import ../../../shared/backend.bend as Be
 import ../../../shared/homes.bend as Hm
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/turns.bend as Tu
 
 def Parts() -> Data:
   List<&2, Nb.Part>
@@ -63,13 +64,13 @@ def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +qs: Parts(), eb: {Cmp.is_eq(Hm.Hom
       {==}
 
 # h, which is there already, has no edit and is not found among the new ones
-def once(ps: Parts(), +qs: Parts(), +h: Nt.Home, +a: Among(qs, h), +n: New(ps, qs)) -> {E.Edited(Nb.Parts.edits(ps), h) == None{} : E.Edit()}:
+def once(ps: Parts(), +qs: Parts(), +h: Nt.Home, +a: Among(qs, h), +n: New(ps, qs)) -> {Tu.Edited(Ob.Obj, Nb.Parts.edits(ps), h) == None{} : Maybe<&2, Be.Edit<Ob.Obj>>}:
   match ps:
     case Nil{}:
       {==}
     case Con{Pt.Part{+i, +o}, +rest}:
       %Equal.sym(Bool, Cmp.is_eq(Hm.Home.cmp(h, i)), False{}, apart(Cmp.is_eq(Hm.Home.cmp(h, i)), h, i, qs, {==}, a, new.head(i, o, rest, qs, n))) :
-        {E.Edited.if(_, Be.Edit{i, None{}, Some{o}}, E.Edited(Nb.Parts.edits(rest), h)) == None{} : E.Edit()}
+        {Tu.Edited.if(Ob.Obj, _, Be.Edit{i, None{}, Some{o}}, Tu.Edited(Ob.Obj, Nb.Parts.edits(rest), h)) == None{} : Maybe<&2, Be.Edit<Ob.Obj>>}
       once(rest, Con{Pt.Part{i, o}, qs}, h, among.more(Nb.Home.is_eq(h, i), o, Nb.Parts.find(qs, h), a), new.rest(i, o, rest, qs, n))
 
 def gone(ps: Parts(), +qs: Parts(), +h: Nt.Home, +a: Among(qs, h), +n: New(ps, qs)) -> {Nb.Parts.find(ps, h) == None{} : Maybe<&2, Ob.Obj>}:
@@ -81,7 +82,7 @@ def gone(ps: Parts(), +qs: Parts(), +h: Nt.Home, +a: Among(qs, h), +n: New(ps, q
         {Nb.Parts.find.if(_, o, u => Nb.Parts.find(rest, h)) == None{} : Maybe<&2, Ob.Obj>}
       gone(rest, Con{Pt.Part{i, o}, qs}, h, among.more(Nb.Home.is_eq(h, i), o, Nb.Parts.find(qs, h), a), new.rest(i, o, rest, qs, n))
 
-def def.of(h: Nt.Home, +qs: Parts(), a: Among(qs, Nt.Home.rt{}), n: {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)) == False{} : Bool}) -> {E.Def.is(h) == True{} : Bool}:
+def def.of(h: Nt.Home, +qs: Parts(), a: Among(qs, Nt.Home.rt{}), n: {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)) == False{} : Bool}) -> {Tu.Home.is_def(h) == True{} : Bool}:
   match h:
     case Nt.Home.def{_, _}:
       {==}
@@ -89,7 +90,7 @@ def def.of(h: Nt.Home, +qs: Parts(), a: Among(qs, Nt.Home.rt{}), n: {Maybe.is_so
       Equal.trans(Bool, False{}, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, Nt.Home.rt{})), True{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, Nt.Home.rt{})), False{}, n), a)
 
 # FACT: the edits are edits of the empty program
-def fair(ps: Parts(), +qs: Parts(), +a: Among(qs, Nt.Home.rt{}), +n: New(ps, qs)) -> E.Fair(Nb.Parts.edits(ps), Nil{}):
+def fair(ps: Parts(), +qs: Parts(), +a: Among(qs, Nt.Home.rt{}), +n: New(ps, qs)) -> Tu.Fair(Ob.Obj, Nb.Parts.edits(ps), Nil{}):
   match ps:
     case Nil{}:
       Unit{}
@@ -106,7 +107,7 @@ def after.if(b: Bool, +h: Nt.Home, +i: Nt.Home, +o: Ob.Obj, +m: Maybe<&2, Ob.Obj
       %Equal.sym(Cmp, Hm.Home.cmp(h, i), EQ{}, Wo.is_eq.cmp(Hm.Home.cmp(h, i), eb)) : {S.At(Ob.Obj, _, Some{o}, m) == Some{o} : Maybe<&2, Ob.Obj>}
       {==}
     case False{}:
-      %Equal.sym(Maybe<&2, Ob.Obj>, S.At(Ob.Obj, Hm.Home.cmp(h, i), Some{o}, m), m, E.at.no(Ob.Obj, Hm.Home.cmp(h, i), Some{o}, m, eb)) : {E.First(Ob.Obj, f, _) == E.First(Ob.Obj, f, m) : Maybe<&2, Ob.Obj>}
+      %Equal.sym(Maybe<&2, Ob.Obj>, S.At(Ob.Obj, Hm.Home.cmp(h, i), Some{o}, m), m, G.at.no(Ob.Obj, Hm.Home.cmp(h, i), Some{o}, m, eb)) : {E.First(Ob.Obj, f, _) == E.First(Ob.Obj, f, m) : Maybe<&2, Ob.Obj>}
       {==}
 
 def after.find(ps: Parts(), +qs: Parts(), +h: Nt.Home, +m: Maybe<&2, Ob.Obj>, +n: New(ps, qs)) -> {G.After(Ob.Obj, Nb.Parts.edits(ps), h, m) == E.First(Ob.Obj, Nb.Parts.find(ps, h), m) : Maybe<&2, Ob.Obj>}:

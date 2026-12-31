@@ -19,6 +19,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./ops.bend as Op
 import ./laws.bend as La
+import ./link_laws.bend as Li
 import ./turn_lock.bend as Lo
 # the proof of a law that is used here
 import ./prog_one.bend as Po
@@ -26,8 +27,9 @@ import ./prog_laws.bend as Pl
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/proofs/turns.bend as Tu
 
-def fair.of(-w: Wk.Walk<En.Engine, Ob.Obj>, -n: Op.Seed<Ob.Obj>, -h: Op.Ops(Ob.Obj, Lk.Linked), -ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, h, ds, ss)>) -> E.Fair(La.Walk.edits(En.Engine, w), Nil{}):
+def fair.of(-w: Wk.Walk<En.Engine, Ob.Obj>, -n: Op.Seed<Ob.Obj>, -h: Op.Ops(Ob.Obj, Lk.Linked), -ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, h, ds, ss)>) -> Tu.Fair(Ob.Obj, La.Walk.edits(En.Engine, w), Nil{}):
   (_, r1) = q
   (_, r2) = r1
   (r, _) = r2
@@ -45,8 +47,8 @@ def walked(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo.
   La.the_walked_program(Lo.Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s), Lo.Src.ops(Ob.Obj, Ob.Obj, Lk.Linked, s), ds, Lo.fits.same(Ob.Obj, Ob.Obj, Lk.Linked, s, ds, f), ss)
 
 # FACT: the program of the book of s has each home once
-def fair(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +ss: List<&2, Nt.Home>) -> E.Fair(La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}):
-  %Lo.edits.same(s, ds, f, ss) : E.Fair(_, Nil{})
+def fair(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +ss: List<&2, Nt.Home>) -> Tu.Fair(Ob.Obj, La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}):
+  %Lo.edits.same(s, ds, f, ss) : Tu.Fair(Ob.Obj, _, Nil{})
   fair.of(Lo.Src.engine(s, ss), Lo.Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s), Lo.Src.ops(Ob.Obj, Ob.Obj, Lk.Linked, s), ds, ss, walked(s, ds, f, ss))
 
 # FACT: it is the program of the book ds
@@ -79,7 +81,7 @@ def La.the_fresh_program(rt, f, ds):
   program(Lo.Src.fresh{f, rt, ds}, ds, {==}, ss, f, {==})
 
 def La.a_fresh_program_is_new(rt, f, ds):
-  %fresh.edits(f, rt, ds, La.Start(rt, f, ds)) : E.Fair(_, Nil{})
+  %fresh.edits(f, rt, ds, La.Start(rt, f, ds)) : Tu.Fair(Ob.Obj, _, Nil{})
   fair(Lo.Src.fresh{f, rt, ds}, ds, {==}, Ob.Obj.homes(La.Start(rt, f, ds), Nil{}))
 
 # Without the optimizer
@@ -142,7 +144,7 @@ def plain.step(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +q: Ob.Obj, +
   %bare.walk(n, h, Ob.Obj.homes(Rt(rt, kn), Nil{})) : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), Rt(rt, kn), La.Walk.edits(Bd.Book, _)) : Lk.Step}
   Equal.trans(Lk.Step, Bui.Book.step(rt, dt, kn), Bui.Walk.step(w, Rt(rt, kn)), Lk.Linked.step(Lk.Linked.empty(), Rt(rt, kn), La.Walk.edits(Bd.Book, w)), book.step(rt, dt, kn), step.of(w, Rt(rt, kn)))
 
-def La.the_plain_program(n, h, ds, same):
+def Li.the_plain_program(n, h, ds, same):
   +e = {same : Op.Same(Ob.Obj, Lk.Linked, ds, h)}
   +q = La.Start(Op.Seed.runtime(Ob.Obj, n), 0n, ds)
   (La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.bare{n, h}, Ob.Obj.homes(q, Nil{}))),

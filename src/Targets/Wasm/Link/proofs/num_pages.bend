@@ -29,6 +29,7 @@ import ../../../shared/parts.bend as Pt
 import ../../../shared/backend.bend as Be
 import ../../../shared/homes.bend as Hm
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/turns.bend as Tu
 
 # Things of a sorted list
 # -----------------------
@@ -379,7 +380,7 @@ def not.self(x: Bool, e: {x == Bool.not(x) : Bool}) -> {True{} == False{} : Bool
       Equal.sym(Bool, False{}, True{}, e)
 
 def differ(+a: Nat, +b: Nat, +p: Nat, +x: Bool, ea: {Nat.is_eq(a, p) == x : Bool}, eb: {Nat.is_eq(b, p) == Bool.not(x) : Bool}) -> {Nat.is_eq(a, b) == False{} : Bool}:
-  E.not.by(Nat.is_eq(a, b), e => not.self(x, Equal.trans(Bool, x, Nat.is_eq(a, p), Bool.not(x), Equal.sym(Bool, Nat.is_eq(a, p), x, ea), (%Equal.sym(Nat, a, b, K.eq.nat(a, b, e)) : {Nat.is_eq(_, p) == Bool.not(x) : Bool}; eb))))
+  G.not.by(Nat.is_eq(a, b), e => not.self(x, Equal.trans(Bool, x, Nat.is_eq(a, p), Bool.not(x), Equal.sym(Bool, Nat.is_eq(a, p), x, ea), (%Equal.sym(Nat, a, b, K.eq.nat(a, b, e)) : {Nat.is_eq(_, p) == Bool.not(x) : Bool}; eb))))
 
 def moves(bb: Bool, bc: Bool, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +p: Nat, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w),
   eb: {M.At(deep, b, p, F.Fn(h, u, c0)) == bb : Bool}, ec: {M.At(deep, c, p, F.Fn(h, u, c0)) == bc : Bool}) -> M.Moves(bb, bc, St.Fun(g, h, u), E.In(Lk.Pages.moving(U32.is_lt(b, c), w, c, deep), F.Fn(h, u, c0))):
@@ -514,7 +515,7 @@ def news.table(o: Maybe<&2, Ob.Obj>, q: Maybe<&2, Ob.Obj>, +ab: Bool, +ac: Bool,
           late.there(Nat.is_lt(u, Lk.Obj.count(q0)), E.Of(Some{o0}, h, u), (%E.count.len(q0) : {Nat.is_lt(u, _) == True{} : Bool}; get.there(Ob.Body, Lk.Obj.bodies(q0), u, x)))))
 
 # the function z before and after the step, by the edit of its home
-def says.table(m: E.Edit(), +ab: Bool, +ac: Bool, +mv: E.One(), +g: G.Reg(Ob.Obj), +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +u: Nat, +c0: Ob.Body, gi: G.Is(Ob.Obj, g), w: M.Was(mv, St.Fun(g, h, u)), v: M.Moves(ab, ac, St.Fun(g, h, u), mv), s: E.Says(es, g, h, u, c0, m)) ->
+def says.table(m: Maybe<&2, Be.Edit<Ob.Obj>>, +ab: Bool, +ac: Bool, +mv: E.One(), +g: G.Reg(Ob.Obj), +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +u: Nat, +c0: Ob.Body, gi: G.Is(Ob.Obj, g), w: M.Was(mv, St.Fun(g, h, u)), v: M.Moves(ab, ac, St.Fun(g, h, u), mv), s: E.Says(es, g, h, u, c0, m)) ->
   {M.G4(ab, ac, mv, St.Fun(g, h, u), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), E.In(Lk.Edits.sets(es), F.Fn(h, u, c0))) == M.Same(Lk.Func, ac, St.Fun(G.Reg.edits(Ob.Obj, es, g), h, u), None{}) : E.One()}:
   match m:
     case None{}:
@@ -551,7 +552,7 @@ def moving.now(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +
 
 # FACT: what one finds in the page p after the step
 def new.find(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +p: Nat, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}, +hc: {Nat.is_lt(p, U32.to_nat(c)) == True{} : Bool},
-  +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g)) ->
+  +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g)) ->
   {M.Fs.find(R.Fs(deep, New(deep, b, c, y, w, es), p), F.Fn(h, u, c0)) == M.Same(Lk.Func, M.At(deep, c, p, F.Fn(h, u, c0)), St.Fun(G.Reg.edits(Ob.Obj, es, g), h, u), None{}) : E.One()}:
   +mv = Lk.Pages.moving(U32.is_lt(b, c), w, c, deep)
   +x = X4(deep, b, c, mv, Lk.Edits.cuts(es), Lk.Edits.sets(es))
@@ -565,7 +566,7 @@ def new.find(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w:
       M.Same(Lk.Func, M.At(deep, c, p, F.Fn(h, u, c0)), St.Fun(G.Reg.edits(Ob.Obj, es, g), h, u), None{}),
       got(deep, b, c, mv, Lk.Edits.cuts(es), Lk.Edits.sets(es), p, F.Fn(h, u, c0), M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)), St.Fun(g, h, u), dp, hp,
         old.find(deep, g, b, w, p, h, u, c0, dp, hp, right.sound(deep, g, b, y, w, r), right.whole(deep, g, b, y, w, r))),
-      says.table(E.Edited(es, h), M.At(deep, b, p, F.Fn(h, u, c0)), M.At(deep, c, p, F.Fn(h, u, c0)), E.In(mv, F.Fn(h, u, c0)), g, es, h, u, c0, gi,
+      says.table(Tu.Edited(Ob.Obj, es, h), M.At(deep, b, p, F.Fn(h, u, c0)), M.At(deep, c, p, F.Fn(h, u, c0)), E.In(mv, F.Fn(h, u, c0)), g, es, h, u, c0, gi,
         was(E.In(mv, F.Fn(h, u, c0)), mv, g, h, u, c0, moving.now(deep, g, b, c, y, w, r), {==}),
         moves(M.At(deep, b, p, F.Fn(h, u, c0)), M.At(deep, c, p, F.Fn(h, u, c0)), deep, g, b, c, y, w, p, h, u, c0, dp, r, {==}, {==}),
         E.says(es, g, h, u, c0, fr))))
@@ -700,7 +701,7 @@ def at.its(-deep: Nat, -g: G.Reg(Ob.Obj), -b: U32, -p: Nat, -fs: F.Fns(), h: At0
 
 # each function of the new page p is one of the program
 def new.its(xs: F.Fns(), +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +p: Nat, +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}, +hc: {Nat.is_lt(p, U32.to_nat(c)) == True{} : Bool},
-  +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), +ho: Owns(xs), hs: S.All(Lk.Func, xs, x => S.Has(~Lk.Func, ~Lk.Func.cmp, R.Fs(deep, New(deep, b, c, y, w, es), p), x))) -> S.All(Lk.Func, xs, f => St.Its(deep, G.Reg.edits(Ob.Obj, es, g), c, p, f)):
+  +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g), +ho: Owns(xs), hs: S.All(Lk.Func, xs, x => S.Has(~Lk.Func, ~Lk.Func.cmp, R.Fs(deep, New(deep, b, c, y, w, es), p), x))) -> S.All(Lk.Func, xs, f => St.Its(deep, G.Reg.edits(Ob.Obj, es, g), c, p, f)):
   match xs:
     case Nil{}:
       Unit{}
@@ -719,7 +720,7 @@ def new.its(xs: F.Fns(), +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk
 
 # a page that is there
 def new.here(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +p: Nat, +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}, +hc: {Nat.is_lt(p, U32.to_nat(c)) == True{} : Bool},
-  +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g)) -> At0(deep, G.Reg.edits(Ob.Obj, es, g), c, p, R.Fs(deep, New(deep, b, c, y, w, es), p)):
+  +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g)) -> At0(deep, G.Reg.edits(Ob.Obj, es, g), c, p, R.Fs(deep, New(deep, b, c, y, w, es), p)):
   +mv = Lk.Pages.moving(U32.is_lt(b, c), w, c, deep)
   +x = X4(deep, b, c, mv, Lk.Edits.cuts(es), Lk.Edits.sets(es))
   +np = new.page(deep, b, c, y, w, es, p, hc)
@@ -738,7 +739,7 @@ def new.good(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w:
   R.change.good(deep, w, Lk.Changes.range(deep, U32.to_nat(b), U32.to_nat(c), x), U32.to_nat(b), U32.to_nat(c), 0n, y, deep, M.few(deep, dp), right.good(deep, g, b, y, w, r), R.range.cover(deep, U32.to_nat(b), U32.to_nat(c), x, M.few(deep, dp)))
 
 def new.if(m: Bool, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +p: Nat, +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}, em: {Nat.is_lt(p, U32.to_nat(c)) == m : Bool},
-  +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g)) -> At0(deep, G.Reg.edits(Ob.Obj, es, g), c, p, R.Fs(deep, New(deep, b, c, y, w, es), p)):
+  +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g)) -> At0(deep, G.Reg.edits(Ob.Obj, es, g), c, p, R.Fs(deep, New(deep, b, c, y, w, es), p)):
   match m:
     case True{}:
       new.here(deep, g, b, c, y, w, es, p, dp, hp, em, r, gi, fr)
@@ -748,7 +749,7 @@ def new.if(m: Bool, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layo
       (Unit{}, Unit{})
 
 # FACT: each page after the step has functions of the program only, its own ones
-def new.at(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +p: Nat, +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}, +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g)) ->
+def new.at(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +p: Nat, +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}, +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g)) ->
   At0(deep, G.Reg.edits(Ob.Obj, es, g), c, p, R.Fs(deep, New(deep, b, c, y, w, es), p)):
   new.if(Nat.is_lt(p, U32.to_nat(c)), deep, g, b, c, y, w, es, p, dp, hp, {==}, r, gi, fr)
 
@@ -852,7 +853,7 @@ def place.add(ws: List<&2, Bool>, +d: Nat, +x: Nat, +q: Nat) -> {Place(ws, d, Na
       place.add(rest, 1n+d, Nat.add(R.Two(d), x), q)
 
 # FACT: the tree after the step has functions of the program only
-def new.sound(d: Nat, +ws: List<&2, Bool>, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +e: {Whole.depth(ws, d) == deep : Nat}, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g)) ->
+def new.sound(d: Nat, +ws: List<&2, Bool>, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +e: {Whole.depth(ws, d) == deep : Nat}, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g)) ->
   St.Sound(d, deep, G.Reg.edits(Ob.Obj, es, g), c, Place(ws, d, 0n), Down(ws, New(deep, b, c, y, w, es))):
   match d:
     case 0n:
@@ -876,7 +877,7 @@ def Room(+g: G.Reg(Ob.Obj), +c: U32) -> Data:
   {Bool.or(Nat.is_eq(St.Count(g), 0n), U32.is_lt(0, c)) == True{} : Bool}
 
 # the function u of the home h is in its page
-def new.has(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), +hc: {U32.is_lt(0, c) == True{} : Bool},
+def new.has(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g), +hc: {U32.is_lt(0, c) == True{} : Bool},
   e: {St.Fun(G.Reg.edits(Ob.Obj, es, g), h, u) == Some{F.Fn(h, u, c0)} : E.One()}) -> In0(deep, c, New(deep, b, c, y, w, es), F.Fn(h, u, c0)):
   +p = St.Page.of(deep, c, F.Fn(h, u, c0))
   %Equal.sym(E.One(), M.Fs.find(R.Fs(deep, New(deep, b, c, y, w, es), p), F.Fn(h, u, c0)), M.Same(Lk.Func, M.At(deep, c, p, F.Fn(h, u, c0)), St.Fun(G.Reg.edits(Ob.Obj, es, g), h, u), None{}),
@@ -917,7 +918,7 @@ def back.get(pre: List<&2, Ob.Body>, +bs: List<&2, Ob.Body>, +j: Nat) -> {List.g
       back.get(rest, Con{b, bs}, 1n+j)
 
 # the functions of the home h, whose object is o, from the number of pre on
-def new.home(bs: List<&2, Ob.Body>, +pre: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), +hc: {U32.is_lt(0, c) == True{} : Bool},
+def new.home(bs: List<&2, Ob.Body>, +pre: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g), +hc: {U32.is_lt(0, c) == True{} : Bool},
   +eo: {G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, g), h) == Some{o} : Maybe<&2, Ob.Obj>}, +eb: {Lk.Obj.bodies(o) == Back(pre, bs) : List<&2, Ob.Body>}) ->
   S.All(Lk.Func, F.Fns.of(bs, h, List.length(&2, Ob.Body, pre), Nil{}), f => In0(deep, c, New(deep, b, c, y, w, es), f)):
   match bs:
@@ -933,7 +934,7 @@ def new.home(bs: List<&2, Ob.Body>, +pre: List<&2, Ob.Body>, +deep: Nat, +g: G.R
        new.home(rest, Con{x, pre}, deep, g, b, c, y, w, es, h, o, dp, r, gi, fr, hc, eo, eb))
 
 # the functions of a home need a page
-def home.room(bs: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +n: Nat, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g),
+def home.room(bs: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +n: Nat, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g),
   +eo: {G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, g), h) == Some{o} : Maybe<&2, Ob.Obj>}, +eb: {Lk.Obj.bodies(o) == bs : List<&2, Ob.Body>}, rm: {Bool.or(Nat.is_eq(Nat.add(Lk.Obj.count(o), n), 0n), U32.is_lt(0, c)) == True{} : Bool}) ->
   S.All(Lk.Func, F.Fns.of(bs, h, 0n, Nil{}), f => In0(deep, c, New(deep, b, c, y, w, es), f)):
   match bs:
@@ -945,7 +946,7 @@ def home.room(bs: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c:
           (%E.count.len(o) : {_ == 1n+List.length(&2, Ob.Body, rest) : Nat}; Equal.cong(List<&2, Ob.Body>, Nat, l => List.length(&2, Ob.Body, l), Lk.Obj.bodies(o), Con{x, rest}, eb)), rm), eo, eb)
 
 # FACT: all functions of the program are in the tree after the step
-def new.whole(gs: G.Reg(Ob.Obj), +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g),
+def new.whole(gs: G.Reg(Ob.Obj), +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g),
   hs: S.All(Nb.Part, gs, x => G.Has(Ob.Obj, G.Reg.edits(Ob.Obj, es, g), x)), +rm: Room(gs, c)) -> St.Whole(gs, deep, c, New(deep, b, c, y, w, es)):
   match gs:
     case Nil{}:
@@ -957,7 +958,7 @@ def new.whole(gs: G.Reg(Ob.Obj), +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32
        new.whole(rest, deep, g, b, c, y, w, es, dp, r, gi, fr, hr, room.tail(Lk.Obj.count(o), St.Count(rest), U32.is_lt(0, c), rm)))
 
 # FACT: the tree after the step is the one of the program after the step
-def new.right(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), +rm: Room(G.Reg.edits(Ob.Obj, es, g), c)) ->
+def new.right(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Be.Edit<Ob.Obj>>, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g), +rm: Room(G.Reg.edits(Ob.Obj, es, g), c)) ->
   Right(deep, G.Reg.edits(Ob.Obj, es, g), c, y, New(deep, b, c, y, w, es)):
   (new.good(deep, g, b, c, y, w, es, dp, r),
    (new.sound(deep, Nil{}, deep, g, b, c, y, w, es, {==}, dp, r, gi, fr),

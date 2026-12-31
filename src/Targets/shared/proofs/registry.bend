@@ -16,6 +16,25 @@ import ../parts.bend as Pt
 import ./home_order.bend as O
 import ./label_sorted.bend as S
 
+# Not equal
+# ---------
+
+def at.no(-A: Data, c: Cmp, -x: Maybe<&2, A>, -m: Maybe<&2, A>, h: {Cmp.is_eq(c) == False{} : Bool}) -> {S.At(A, c, x, m) == m : Maybe<&2, A>}:
+  match c:
+    case LT{}:
+      {==}
+    case EQ{}:
+      K.ft({x == m : Maybe<&2, A>}, h)
+    case GT{}:
+      {==}
+
+def not.by(b: Bool, h: {b == True{} : Bool} -> {True{} == False{} : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      h({==})
+    case False{}:
+      {==}
+
 # Homes in their order
 # --------------------
 

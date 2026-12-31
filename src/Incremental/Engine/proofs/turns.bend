@@ -18,38 +18,35 @@ import ../spec.bend as Sp
 import ../../../Targets/shared/backend.bend as Be
 import ../core.bend as Co
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ./told.bend as Tt
 
 def Users() -> Data:
-  Nm.Trie<List<&2, List<&2, Word(8n)>>>
+  Tu.Users()
 
 # rt: the runtime of the program, with its start; es: its homes that are not what they were;
 # us: the users of each name; os: the homes that name hidden functions of others
-type Turn is Data:
-  Turn{rt: Ob.Obj, es: List<&2, Be.Edit<Ob.Obj>>, us: Users(), os: List<&2, Nt.Home>}
+def Turn() -> Data:
+  Tu.Turn<Ob.Obj, Ob.Obj>
 
-def Turn.runtime(t: Turn) -> Ob.Obj:
-  match t:
-    case Turn{rt, _, _, _}:
-      rt
+def Turn.runtime(t: Turn()) -> Ob.Obj:
+  Tu.Turn.runtime(Ob.Obj, Ob.Obj, t)
 
-def Turn.edits(t: Turn) -> List<&2, Be.Edit<Ob.Obj>>:
-  match t:
-    case Turn{_, es, _, _}:
-      es
+def Turn.edits(t: Turn()) -> List<&2, Be.Edit<Ob.Obj>>:
+  Tu.Turn.edits(Ob.Obj, Ob.Obj, t)
 
-def Turn.users(t: Turn) -> Users():
-  match t:
-    case Turn{_, _, us, _}:
-      us
+def Turn.users(t: Turn()) -> Users():
+  Tu.Turn.users(Ob.Obj, Ob.Obj, t)
 
-def Turn.odd(t: Turn) -> List<&2, Nt.Home>:
+# the homes that name hidden functions of others, after this turn
+def Turn.odd(t: Turn()) -> List<&2, Nt.Home>:
   match t:
-    case Turn{_, _, _, os}:
-      os
+    case Tu.Turn{_, es, _, os}:
+      En.Edits.odd(es, os)
 
 # the last turn first
 def Turns() -> Data:
-  List<&2, Turn>
+  Tu.Turns(Ob.Obj, Ob.Obj)
 
 # the program after the turns
 def Turns.linked(ts: Turns()) -> Lk.Linked:
@@ -61,18 +58,17 @@ def Turns.linked(ts: Turns()) -> Lk.Linked:
 
 # its homes with their objects, in their order
 def Turns.homes(ts: Turns()) -> G.Reg(Ob.Obj):
-  match ts:
-    case Nil{}:
-      Nil{}
-    case Con{t, rest}:
-      G.Reg.edits(Ob.Obj, Turn.edits(t), Turns.homes(rest))
+  Tu.Turns.homes(Ob.Obj, Ob.Obj, ts)
 
 # the turn t after the turns ts
-def Turn.step(+t: Turn, ts: Turns()) -> Lk.Step:
+def Turn.step(+t: Turn(), ts: Turns()) -> Lk.Step:
   Lk.Linked.step(Turns.linked(ts), Turn.runtime(t), Turn.edits(t))
 
+def Step.patches(+s: Lk.Step, us: Users(), os: List<&2, Nt.Home>) -> List<&2, Lk.Patch>:
+  Lk.Step.patches(s, En.Step.homes(s, us, os))
+
 # what the host gets
-def Turn.patches(+t: Turn, ts: Turns()) -> List<&2, Lk.Patch>:
+def Turn.patches(+t: Turn(), ts: Turns()) -> List<&2, Lk.Patch>:
   +s = Turn.step(t, ts)
   Lk.Step.patches(s, En.Step.homes(s, Turn.users(t), Turn.odd(t)))
 
@@ -87,22 +83,6 @@ def Turns.pieces(ts: Turns(), ps: List<&2, Lk.Piece>) -> List<&2, Lk.Piece>:
 # Turns that are right
 # --------------------
 
-# the name k is among the users of each of hs
-def Uses(hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +us: Users()) -> Data:
-  match hs:
-    case Nil{}:
-      Unit
-    case Con{i, rest}:
-      K.P2({Co.Names.has(Co.Home.users(i, us), k) == True{} : Bool}, Uses(rest, k, us))
-
-# each home is among the users of the homes that its object names
-def Used(g: G.Reg(Ob.Obj), +us: Users()) -> Data:
-  match g:
-    case Nil{}:
-      Unit
-    case Con{Pt.Part{h, o}, rest}:
-      K.P2(Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us), Used(rest, us))
-
 # each home names no hidden function of another one, or it is among os
 def Odd(g: G.Reg(Ob.Obj), +os: List<&2, Nt.Home>) -> Data:
   match g:
@@ -112,12 +92,12 @@ def Odd(g: G.Reg(Ob.Obj), +os: List<&2, Nt.Home>) -> Data:
       K.P2({Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, Odd(rest, os))
 
 # what the choice of the homes that go out rests on. The first turn sends all of them
-def Chosen(+t: Turn, +ts: Turns()) -> Data:
+def Chosen(+t: Turn(), +ts: Turns()) -> Data:
   match ts:
     case Nil{}:
       Unit
     case Con{+u, +rest}:
-      K.P2(Used(Turns.homes(Con{t, Con{u, rest}}), Turn.users(t)), Odd(Turns.homes(Con{t, Con{u, rest}}), Turn.odd(t)))
+      K.P2(Tt.Used(Turns.homes(Con{t, Con{u, rest}}), Turn.users(t)), Odd(Turns.homes(Con{t, Con{u, rest}}), Turn.odd(t)))
 
 # each edit has the object that its home had, each program fits into a module, and the
 # users are right
@@ -126,4 +106,4 @@ def Right(ts: Turns()) -> Data:
     case Nil{}:
       Unit
     case Con{+t, +rest}:
-      K.P2(E.Fair(Turn.edits(t), Turns.homes(rest)), K.P2({Lk.Linked.fits(Turns.linked(Con{t, rest})) == True{} : Bool}, K.P2(Chosen(t, rest), Right(rest))))
+      K.P2(Tu.Fair(Ob.Obj, Turn.edits(t), Turns.homes(rest)), K.P2({Lk.Linked.fits(Turns.linked(Con{t, rest})) == True{} : Bool}, K.P2(Chosen(t, rest), Right(rest))))

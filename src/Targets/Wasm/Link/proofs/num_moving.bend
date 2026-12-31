@@ -20,6 +20,7 @@ import ./num_moves.bend as M
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/registry.bend as G2
 
 def Is.some(m: E.One()) -> Bool:
   Maybe.is_some(&2, Lk.Func, m)
@@ -95,7 +96,7 @@ def in.or(m: Bool, t: Bool, -G: Type, +f: Lk.Func, +rest: F.Fns(), +z: Lk.Func, 
     case False{} True{}:
       b(et)
     case False{} False{}:
-      K.ft(G, (%first.or(E.In(rest, z), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), h, (%Equal.sym(E.One(), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), None{}, E.at.no(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}, et)) : {Is.some(_) == False{} : Bool}; {==})) : {_ == False{} : Bool}; em))
+      K.ft(G, (%first.or(E.In(rest, z), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), h, (%Equal.sym(E.One(), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), None{}, G2.at.no(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}, et)) : {Is.some(_) == False{} : Bool}; {==})) : {_ == False{} : Bool}; em))
 
 def here(+f: Lk.Func, +more: F.Fns(), +z: Lk.Func, g: {Cmp.is_eq(Lk.Func.cmp(z, f)) == True{} : Bool}) -> Has(Con{f, more}, z):
   first.r(E.In(more, z), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}),

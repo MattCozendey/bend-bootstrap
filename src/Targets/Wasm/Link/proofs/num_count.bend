@@ -17,6 +17,7 @@ import ../../../../Shared/proofs/order.bend as Ord
 import ../../../shared/parts.bend as Pt
 import ../../../shared/backend.bend as Be
 import ../../../shared/homes.bend as Hm
+import ../../../shared/proofs/turns.bend as Tu
 
 def three(+a: Nat, +b: Nat, +c: Nat) -> {Nat.add(Nat.add(a, b), c) == Nat.add(Nat.add(c, b), a) : Nat}:
   Equal.trans(Nat, Nat.add(Nat.add(a, b), c), Nat.add(c, Nat.add(a, b)), Nat.add(Nat.add(c, b), a), K.add.comm(Nat.add(a, b), c),
@@ -96,7 +97,7 @@ def eq.flip(+h: Nt.Home, +i: Nt.Home, e: {Cmp.is_eq(Hm.Home.cmp(h, i)) == False{
   flip.not(Hm.Home.cmp(h, i), e)
 
 # FACT: the other edits are still edits of the program
-def fair.put(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +p: Maybe<&2, Ob.Obj>, +gi: G.Is(Ob.Obj, g), f: E.Fair(es, g), +q: {E.Edited(es, h) == None{} : E.Edit()}) -> E.Fair(es, G.Reg.put(Ob.Obj, g, h, p)):
+def fair.put(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +p: Maybe<&2, Ob.Obj>, +gi: G.Is(Ob.Obj, g), f: Tu.Fair(Ob.Obj, es, g), +q: {Tu.Edited(Ob.Obj, es, h) == None{} : Maybe<&2, Be.Edit<Ob.Obj>>}) -> Tu.Fair(Ob.Obj, es, G.Reg.put(Ob.Obj, g, h, p)):
   match es:
     case Nil{}:
       Unit{}
@@ -104,13 +105,13 @@ def fair.put(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +p: 
       (d, f1) = f
       (old, f2) = f1
       (once, more) = f2
-      +ne = eq.flip(h, i, E.none.l(Cmp.is_eq(Hm.Home.cmp(h, i)), Be.Edit{i, o, r}, E.Edited(rest, h), q))
+      +ne = eq.flip(h, i, Tu.none.l(Ob.Obj, Cmp.is_eq(Hm.Home.cmp(h, i)), Be.Edit{i, o, r}, Tu.Edited(Ob.Obj, rest, h), q))
       (d, (Equal.trans(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, G.Reg.put(Ob.Obj, g, h, p), i), S.At(Ob.Obj, Hm.Home.cmp(i, h), p, G.Get(Ob.Obj, g, i)), o, G.get.put(Ob.Obj, p, g, h, i, gi),
-             Equal.trans(Maybe<&2, Ob.Obj>, S.At(Ob.Obj, Hm.Home.cmp(i, h), p, G.Get(Ob.Obj, g, i)), G.Get(Ob.Obj, g, i), o, E.at.no(Ob.Obj, Hm.Home.cmp(i, h), p, G.Get(Ob.Obj, g, i), ne), old)),
-           (once, fair.put(rest, g, h, p, gi, more, E.none.r(Cmp.is_eq(Hm.Home.cmp(h, i)), Be.Edit{i, o, r}, E.Edited(rest, h), q)))))
+             Equal.trans(Maybe<&2, Ob.Obj>, S.At(Ob.Obj, Hm.Home.cmp(i, h), p, G.Get(Ob.Obj, g, i)), G.Get(Ob.Obj, g, i), o, G.at.no(Ob.Obj, Hm.Home.cmp(i, h), p, G.Get(Ob.Obj, g, i), ne), old)),
+           (once, fair.put(rest, g, h, p, gi, more, Tu.none.r(Ob.Obj, Cmp.is_eq(Hm.Home.cmp(h, i)), Be.Edit{i, o, r}, Tu.Edited(Ob.Obj, rest, h), q)))))
 
 # FACT: how many functions there are after some edits
-def edits.count(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +n: Nat, +gi: G.Is(Ob.Obj, g), f: E.Fair(es, g), en: {n == St.Count(g) : Nat}) -> {Lk.Edits.count(es, n) == St.Count(G.Reg.edits(Ob.Obj, es, g)) : Nat}:
+def edits.count(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +n: Nat, +gi: G.Is(Ob.Obj, g), f: Tu.Fair(Ob.Obj, es, g), en: {n == St.Count(g) : Nat}) -> {Lk.Edits.count(es, n) == St.Count(G.Reg.edits(Ob.Obj, es, g)) : Nat}:
   match es:
     case Nil{}:
       en

@@ -13,6 +13,8 @@ import ../impl.bend as En
 import ./turns.bend as Tn
 import ./host_fns.bend as Fn
 import ./host_turn.bend as T
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/shared/backend.bend as Be
 
 # the function v of the home h, which is b after the turn t, was in the program before it
 def Stays(+l: Lk.Linked, +o: Lk.Linked, +h: Nt.Home, +v: Nat, +b: Ob.Body) -> Data:
@@ -20,8 +22,8 @@ def Stays(+l: Lk.Linked, +o: Lk.Linked, +h: Nt.Home, +v: Nat, +b: Ob.Body) -> Da
 
 # LAW: for a turn t after u and ts whose step starts from the program before it (kept)
 law a_quiet_home_stays:
-  for +t: Tn.Turn
-  for +u: Tn.Turn
+  for +t: Tn.Turn()
+  for +u: Tn.Turn()
   for +ts: Tn.Turns()
   for +deep: Nat
   for +ed: T.Is(deep)

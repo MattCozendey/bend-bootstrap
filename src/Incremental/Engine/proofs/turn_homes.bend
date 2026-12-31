@@ -18,36 +18,38 @@ import ../../../Targets/Wasm/Link/proofs/num_again.bend as Ag
 import ../../../Shared/proofs/kit.bend as K
 import ./turns.bend as Tn
 import ./laws.bend as La
+import ./link_laws.bend as Li
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/proofs/turns.bend as Tu
 
 # Turns that are right
 # --------------------
 
-def right.fair(-t: Tn.Turn, -ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)):
+def right.fair(-t: Tn.Turn(), -ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(ts)):
   (a, _) = r
   a
 
-def right.fits(-t: Tn.Turn, -ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> {Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}:
+def right.fits(-t: Tn.Turn(), -ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> {Lk.Linked.fits(Tn.Turns.linked(Con{t, ts})) == True{} : Bool}:
   (_, r1) = r
   (a, _) = r1
   a
 
-def right.rest(-t: Tn.Turn, -ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> Tn.Right(ts):
+def right.rest(-t: Tn.Turn(), -ts: Tn.Turns(), r: Tn.Right(Con{t, ts})) -> Tn.Right(ts):
   (_, r1) = r
   (_, r2) = r1
   (_, a) = r2
   a
 
-def comes.right(-t: Tn.Turn, -ts: Tn.Turns(), c: La.Comes(t, ts)) -> Tn.Right(ts):
+def comes.right(-t: Tn.Turn(), -ts: Tn.Turns(), c: Li.Comes(t, ts)) -> Tn.Right(ts):
   (a, _) = c
   a
 
-def comes.fair(-t: Tn.Turn, -ts: Tn.Turns(), c: La.Comes(t, ts)) -> E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)):
+def comes.fair(-t: Tn.Turn(), -ts: Tn.Turns(), c: Li.Comes(t, ts)) -> Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(ts)):
   (_, a) = c
   a
 
 # FACT: each of the turns comes after those before it
-def right.comes(-t: Tn.Turn, -ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> La.Comes(t, ts):
+def right.comes(-t: Tn.Turn(), -ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Li.Comes(t, ts):
   (right.rest(t, ts, r), right.fair(t, ts, r))
 
 # Homes in their order
@@ -60,7 +62,7 @@ def turns.is(ts: Tn.Turns()) -> G.Is(Ob.Obj, Tn.Turns.homes(ts)):
     case Con{+t, +rest}:
       G.edits.is(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(rest), turns.is(rest))
 
-def next.homed(+t: Tn.Turn, +ts: Tn.Turns(), f: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)), h: Ag.Homed(Tn.Turns.homes(ts))) -> Ag.Homed(Tn.Turns.homes(Con{t, ts})):
+def next.homed(+t: Tn.Turn(), +ts: Tn.Turns(), f: Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(ts)), h: Ag.Homed(Tn.Turns.homes(ts))) -> Ag.Homed(Tn.Turns.homes(Con{t, ts})):
   Ag.edits.homed(Tn.Turn.edits(t), Tn.Turns.homes(ts), Tn.Turns.homes(ts), f, h)
 
 def turns.homed(ts: Tn.Turns(), +r: Tn.Right(ts)) -> Ag.Homed(Tn.Turns.homes(ts)):
@@ -110,11 +112,11 @@ def step.runtime(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> 
   again.runtime(Lk.Step.keeps(s), s, d, rt, if.runtime(Mk.Starts(l, rt, es), l, Lk.Linked.edited(l, rt, es), es, d, rt, edited.runtime(l, rt, es)))
 
 # LAW
-def La.the_turns_runtime(t, ts):
+def Li.the_turns_runtime(t, ts):
   step.runtime(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))
 
 # LAW
-def La.the_turns_order(t, ts, comes):
+def Li.the_turns_order(t, ts, comes):
   turns.is(Con{t, ts})
 
 # Objects
@@ -132,7 +134,7 @@ def on.its(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: N
       Ag.numbers.obj(Lk.Linked.puts(o, Lk.Linked.with(l, Lk.Linked.pages(o), cs, deep), cs, deep), h, ms)
 
 # the objects after some edits, before the numbers
-def edited.its(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +d: Ol.Def(h), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), e: {Its(o, h) == G.Get(Ob.Obj, g, h) : Maybe<&2, Ob.Obj>}) -> {Its(Lk.Linked.edited(o, rt, es), h) == G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, g), h) : Maybe<&2, Ob.Obj>}:
+def edited.its(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +d: Ol.Def(h), +gi: G.Is(Ob.Obj, g), +fr: Tu.Fair(Ob.Obj, es, g), e: {Its(o, h) == G.Get(Ob.Obj, g, h) : Maybe<&2, Ob.Obj>}) -> {Its(Lk.Linked.edited(o, rt, es), h) == G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, g), h) : Maybe<&2, Ob.Obj>}:
   match o:
     case Lk.Linked{_, +ms, _, _, _}:
       Ag.now.obj(es, g, ms, h, d, gi, fr, e)
@@ -143,7 +145,7 @@ def anew.its(+m: Lk.Linked, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.S
   +ms = Lk.Linked.members(m)
   Equal.trans(Maybe<&2, Ob.Obj>, Its(Lk.Step.linked(Mk.Anew(m, deep)), h), Its(Lk.Linked.edited(Lk.Linked.empty(), Lk.Linked.runtime(m), es), h), Its(m, h), on.its(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), Lk.Linked.runtime(m), es), es, deep, h),
     Equal.trans(Maybe<&2, Ob.Obj>, Its(Lk.Linked.edited(Lk.Linked.empty(), Lk.Linked.runtime(m), es), h), G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, Nil{}), h), Its(m, h),
-      edited.its(Lk.Linked.empty(), Lk.Linked.runtime(m), es, Nil{}, h, d, Unit{}, (%Ag.again.is(m) : E.Fair(_, Nil{}); Ag.again.fair(ms)), Mb.empty.obj(h)),
+      edited.its(Lk.Linked.empty(), Lk.Linked.runtime(m), es, Nil{}, h, d, Unit{}, (%Ag.again.is(m) : Tu.Fair(Ob.Obj, _, Nil{}); Ag.again.fair(ms)), Mb.empty.obj(h)),
       (%Ag.again.is(m) : {G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, _, Nil{}), h) == Its(m, h) : Maybe<&2, Ob.Obj>}; Ag.again.get(ms, h, d))))
 
 def if.its(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Step.linked(Lk.Step.if(b, l, m, es, deep)), h) == Its(m, h) : Maybe<&2, Ob.Obj>}:
@@ -168,11 +170,11 @@ def step.its(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.
   %Equal.sym(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(s), s, dp), Mk.step.is(l, rt, es)) : {Its(Lk.Step.linked(_), h) == Its(m, h) : Maybe<&2, Ob.Obj>}
   Equal.trans(Maybe<&2, Ob.Obj>, Its(Lk.Step.linked(Lk.Step.again(Lk.Step.keeps(s), s, dp)), h), Its(Lk.Step.linked(s), h), Its(m, h), again.its(Lk.Step.keeps(s), s, dp, h, d), if.its(Mk.Starts(l, rt, es), l, m, es, dp, h, d))
 
-def next.its(+t: Tn.Turn, +ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h), +f: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)), e: {Its(Tn.Turns.linked(ts), h) == G.Get(Ob.Obj, Tn.Turns.homes(ts), h) : Maybe<&2, Ob.Obj>}) ->
+def next.its(+t: Tn.Turn(), +ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h), +f: Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(ts)), e: {Its(Tn.Turns.linked(ts), h) == G.Get(Ob.Obj, Tn.Turns.homes(ts), h) : Maybe<&2, Ob.Obj>}) ->
   {Its(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h) == G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}:
   edited.its(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.homes(ts), h, d, turns.is(ts), f, e)
 
-def turn.its(+t: Tn.Turn, +ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Tn.Turns.linked(Con{t, ts}), h) == Its(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h) : Maybe<&2, Ob.Obj>}:
+def turn.its(+t: Tn.Turn(), +ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Tn.Turns.linked(Con{t, ts}), h) == Its(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h) : Maybe<&2, Ob.Obj>}:
   step.its(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), h, d)
 
 def turns.its(ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h), +r: Tn.Right(ts)) -> {Its(Tn.Turns.linked(ts), h) == G.Get(Ob.Obj, Tn.Turns.homes(ts), h) : Maybe<&2, Ob.Obj>}:
@@ -184,14 +186,14 @@ def turns.its(ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h), +r: Tn.Right(ts)) -> {
         next.its(t, rest, h, d, right.fair(t, rest, r), turns.its(rest, h, d, right.rest(t, rest, r))))
 
 # FACT: the objects after the edits of a turn, before the look at the layout and the names
-def comes.its(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h) == G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}:
+def comes.its(+t: Tn.Turn(), +ts: Tn.Turns(), +c: Li.Comes(t, ts), +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h) == G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}:
   next.its(t, ts, h, d, comes.fair(t, ts, c), turns.its(ts, h, d, comes.right(t, ts, c)))
 
-def comes.objects(+t: Tn.Turn, +ts: Tn.Turns(), +comes: La.Comes(t, ts), +h: Nt.Home, +side: Ol.Def(h)) -> {Its(Tn.Turns.linked(Con{t, ts}), h) == G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}:
+def comes.objects(+t: Tn.Turn(), +ts: Tn.Turns(), +comes: Li.Comes(t, ts), +h: Nt.Home, +side: Ol.Def(h)) -> {Its(Tn.Turns.linked(Con{t, ts}), h) == G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}:
   Equal.trans(Maybe<&2, Ob.Obj>, Its(Tn.Turns.linked(Con{t, ts}), h), Its(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h), G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h), turn.its(t, ts, h, side), comes.its(t, ts, comes, h, side))
 
 # LAW
-def La.the_turns_objects(t, ts, comes, h, side):
+def Li.the_turns_objects(t, ts, comes, h, side):
   comes.objects(t, ts, comes, h, side)
 
 # A program that is made again
@@ -199,7 +201,7 @@ def La.the_turns_objects(t, ts, comes, h, side):
 
 # what a turn rests on, and a depth
 def Ctx() -> Data:
-  Sigma<&2, &2, Tn.Turn, t => Sigma<&2, &2, Tn.Turns(), ts => K.P2(La.Comes(t, ts), Nat)>>
+  Sigma<&2, &2, Tn.Turn(), t => Sigma<&2, &2, Tn.Turns(), ts => K.P2(Li.Comes(t, ts), Nat)>>
 
 def Ctx.homes(x: Ctx()) -> G.Reg(Ob.Obj):
   (+t, y) = x
@@ -207,11 +209,11 @@ def Ctx.homes(x: Ctx()) -> G.Reg(Ob.Obj):
   Tn.Turns.homes(Con{t, ts})
 
 # the program after the edits of the turn, before the look at the layout
-def Edited(+t: Tn.Turn, +ts: Tn.Turns()) -> Lk.Linked:
+def Edited(+t: Tn.Turn(), +ts: Tn.Turns()) -> Lk.Linked:
   Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))
 
 # with its pages, before the look at the names
-def Stepped(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat) -> Lk.Linked:
+def Stepped(+t: Tn.Turn(), +ts: Tn.Turns(), +deep: Nat) -> Lk.Linked:
   Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Edited(t, ts), Tn.Turn.edits(t), deep))
 
 def anew.get(+m: Lk.Linked, +h: Nt.Home, +d: Ol.Def(h)) -> {G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, Mk.Again(m), Nil{}), h) == Its(m, h) : Maybe<&2, Ob.Obj>}:
@@ -223,18 +225,18 @@ def anew.homed(+m: Lk.Linked) -> Ag.Homed(G.Reg.edits(Ob.Obj, Mk.Again(m), Nil{}
   Ag.edits.homed(Ag.Again(Lk.Linked.members(m)), Nil{}, Nil{}, Ag.again.fair(Lk.Linked.members(m)), Unit{})
 
 # FACT: the edits that make a program again are edits of no program
-def anew.fair(+m: Lk.Linked) -> E.Fair(Mk.Again(m), Nil{}):
-  %Ag.again.is(m) : E.Fair(_, Nil{})
+def anew.fair(+m: Lk.Linked) -> Tu.Fair(Ob.Obj, Mk.Again(m), Nil{}):
+  %Ag.again.is(m) : Tu.Fair(Ob.Obj, _, Nil{})
   Ag.again.fair(Lk.Linked.members(m))
 
 def anew.is(+m: Lk.Linked) -> G.Is(Ob.Obj, G.Reg.edits(Ob.Obj, Mk.Again(m), Nil{})):
   G.edits.is(Ob.Obj, Mk.Again(m), Nil{}, Unit{})
 
-def comes.homed(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts)) -> Ag.Homed(Tn.Turns.homes(Con{t, ts})):
+def comes.homed(+t: Tn.Turn(), +ts: Tn.Turns(), +c: Li.Comes(t, ts)) -> Ag.Homed(Tn.Turns.homes(Con{t, ts})):
   next.homed(t, ts, comes.fair(t, ts, c), turns.homed(ts, comes.right(t, ts, c)))
 
 # m has the objects of the turn, so it is made again with its homes
-def anew.same(+m: Lk.Linked, +t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +h: Nt.Home, +d: Ol.Def(h), e: {Its(m, h) == Its(Edited(t, ts), h) : Maybe<&2, Ob.Obj>}) -> {G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, Mk.Again(m), Nil{}), h) == G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}:
+def anew.same(+m: Lk.Linked, +t: Tn.Turn(), +ts: Tn.Turns(), +c: Li.Comes(t, ts), +h: Nt.Home, +d: Ol.Def(h), e: {Its(m, h) == Its(Edited(t, ts), h) : Maybe<&2, Ob.Obj>}) -> {G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, Mk.Again(m), Nil{}), h) == G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}:
   Equal.trans(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, Mk.Again(m), Nil{}), h), Its(m, h), G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h), anew.get(m, h, d),
     Equal.trans(Maybe<&2, Ob.Obj>, Its(m, h), Its(Edited(t, ts), h), G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h), e, comes.its(t, ts, c, h, d)))
 
@@ -253,7 +255,7 @@ def edited.back(+x: Ctx(), +h: Nt.Home, +d: Ol.Def(h)) -> {G.Get(Ob.Obj, Ctx.hom
   Equal.sym(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, Ctx.edited(x), h), G.Get(Ob.Obj, Ctx.homes(x), h), edited.same(x, h, d))
 
 # FACT: when the layout is another one, the program is made again with its homes
-def again.edited(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts)) -> {G.Reg.edits(Ob.Obj, Mk.Again(Edited(t, ts)), Nil{}) == Tn.Turns.homes(Con{t, ts}) : G.Reg(Ob.Obj)}:
+def again.edited(+t: Tn.Turn(), +ts: Tn.Turns(), +c: Li.Comes(t, ts)) -> {G.Reg.edits(Ob.Obj, Mk.Again(Edited(t, ts)), Nil{}) == Tn.Turns.homes(Con{t, ts}) : G.Reg(Ob.Obj)}:
   Ag.homes.same(~Ctx(), ~Ctx.edited, ~Ctx.homes, ~edited.same, ~edited.back, (t, (ts, (c, 0n))), anew.is(Edited(t, ts)), turns.is(Con{t, ts}), anew.homed(Edited(t, ts)), comes.homed(t, ts, c))
 
 def Ctx.stepped(x: Ctx()) -> G.Reg(Ob.Obj):
@@ -272,5 +274,5 @@ def stepped.back(+x: Ctx(), +h: Nt.Home, +d: Ol.Def(h)) -> {G.Get(Ob.Obj, Ctx.ho
   Equal.sym(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, Ctx.stepped(x), h), G.Get(Ob.Obj, Ctx.homes(x), h), stepped.same(x, h, d))
 
 # FACT: when the names do not stay, too
-def again.stepped(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +deep: Nat) -> {G.Reg.edits(Ob.Obj, Mk.Again(Stepped(t, ts, deep)), Nil{}) == Tn.Turns.homes(Con{t, ts}) : G.Reg(Ob.Obj)}:
+def again.stepped(+t: Tn.Turn(), +ts: Tn.Turns(), +c: Li.Comes(t, ts), +deep: Nat) -> {G.Reg.edits(Ob.Obj, Mk.Again(Stepped(t, ts, deep)), Nil{}) == Tn.Turns.homes(Con{t, ts}) : G.Reg(Ob.Obj)}:
   Ag.homes.same(~Ctx(), ~Ctx.stepped, ~Ctx.homes, ~stepped.same, ~stepped.back, (t, (ts, (c, deep))), anew.is(Stepped(t, ts, deep)), turns.is(Con{t, ts}), anew.homed(Stepped(t, ts, deep)), comes.homed(t, ts, c))

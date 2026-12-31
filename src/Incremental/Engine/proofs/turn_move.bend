@@ -29,6 +29,7 @@ import ./tab_laws.bend as Ta
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/parts.bend as Pt
+import ./told.bend as Tt
 # the proof of a law that is used here
 
 def Name() -> Data:
@@ -236,7 +237,7 @@ def stay(g: G.Reg(Ob.Obj), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +
 # Turns
 # -----
 
-def kept(ts: Tn.Turns(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +m: Mv.Move, +a: Alike(Ob.Obj, Lk.Linked, En.Engine.last(New(n, h, m)), En.Engine.last(Old(n, h))), k: La.Kept.in(ts, En.Engine.last(Old(n, h)), Old(n, h))) -> La.Kept.in(ts, En.Engine.last(New(n, h, m)), New(n, h, m)):
+def kept(ts: Tn.Turns(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +m: Mv.Move, +a: Alike(Ob.Obj, Lk.Linked, En.Engine.last(New(n, h, m)), En.Engine.last(Old(n, h))), k: La.Kept.in(ts, En.Engine.last(Old(n, h)), Old(n, h), Op.Seed.runtime(Ob.Obj, n))) -> La.Kept.in(ts, En.Engine.last(New(n, h, m)), New(n, h, m), Op.Seed.runtime(Ob.Obj, n)):
   match ts:
     case Nil{}:
       (_, r1) = a
@@ -250,16 +251,17 @@ def kept(ts: Tn.Turns(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +m:
       (es, eo) = r3
       (k1, q1) = k
       (k2, q2) = q1
-      (k3, q3) = q2
+      (kt, qt) = q2
+      (k3, q3) = qt
       (k4, q4) = q3
       (kg, q5) = q4
       (k5, k6) = q5
       +ts0 = {Con{t, rest} : Tn.Turns()}
       +la = En.Engine.last(Old(n, h))
       +lb = En.Engine.last(New(n, h, m))
-      (Equal.trans(Lk.Linked, En.Last.linked(lb), En.Last.linked(la), Tn.Turns.linked(ts0), el, k1), (k2,
-        ((%Equal.sym(List<&2, Nt.Home>, En.Last.odd(lb), En.Last.odd(la), eo) : Tn.Odd(Tn.Turns.homes(ts0), _); k3), (Equal.trans(List<&2, Nt.Home>, En.Last.start(lb), En.Last.start(la), Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}), es, k4),
-          (moved.good(Ob.Obj, Lk.Linked, lb, la, last.moved(n, h, m), kg), ((%Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, En.Last.homes(lb), En.Last.homes(la), eh) : La.Table(_, Tn.Turns.homes(ts0)); k5), stay(Tn.Turns.homes(ts0), n, h, m, a, k6)))))))
+      (Equal.trans(Lk.Linked, En.Last.linked(lb), En.Last.linked(la), Tt.Linked(ts0, Op.Seed.runtime(Ob.Obj, n)), el, k1), (k2, (kt,
+        (Equal.trans(List<&2, Nt.Home>, En.Last.odd(lb), En.Last.odd(la), Tt.Odd(ts0, Op.Seed.runtime(Ob.Obj, n)), eo, k3), (Equal.trans(List<&2, Nt.Home>, En.Last.start(lb), En.Last.start(la), Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}), es, k4),
+          (moved.good(Ob.Obj, Lk.Linked, lb, la, last.moved(n, h, m), kg), ((%Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, En.Last.homes(lb), En.Last.homes(la), eh) : La.Table(_, Tn.Turns.homes(ts0)); k5), stay(Tn.Turns.homes(ts0), n, h, m, a, k6))))))))
 
 def La.a_move_keeps_the_turns(n, h, m, ts, k):
   kept(ts, n, h, m, moved.alike(Ob.Obj, Lk.Linked, En.Engine.last(New(n, h, m)), En.Engine.last(Old(n, h)), last.moved(n, h, m)), k)

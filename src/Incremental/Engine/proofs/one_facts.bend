@@ -29,11 +29,14 @@ import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ./turns.bend as Tn
 import ./laws.bend as Lw
+import ./link_laws.bend as Li
 import ./turn_homes.bend as Th
 import ./all_laws.bend as Al
 import ./one_tries.bend as Ot
 import ./one_numbers.bend as Nu
 import ../../../Shared/proofs/nums.bend as Nms
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/shared/backend.bend as Be
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -44,7 +47,7 @@ def Find(+l: Lk.Linked, +s: Nt.Side, +a: U32, +k: Name()) -> Maybe<&2, Lk.Member
 
 # turns made the program l, and it has the homes g and the runtime rt
 def Made(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj) -> Data:
-  Sigma<&2, &2, Tn.Turn, t => Sigma<&2, &2, Tn.Turns(), ts => K.P2({l == Tn.Turns.linked(Con{t, ts}) : Lk.Linked}, K.P2({g == Tn.Turns.homes(Con{t, ts}) : G.Reg(Ob.Obj)}, K.P2({rt == Tn.Turn.runtime(t) : Ob.Obj}, K.P2(Lw.Comes(t, ts), Lw.Few(l)))))>>
+  Sigma<&2, &2, Tn.Turn(), t => Sigma<&2, &2, Tn.Turns(), ts => K.P2({l == Tn.Turns.linked(Con{t, ts}) : Lk.Linked}, K.P2({g == Tn.Turns.homes(Con{t, ts}) : G.Reg(Ob.Obj)}, K.P2({rt == Tn.Turn.runtime(t) : Ob.Obj}, K.P2(Li.Comes(t, ts), Li.Few(l)))))>>
 
 def Twins(+l: Lk.Linked, +m: Lk.Linked) -> Data:
   Sigma<&2, &2, G.Reg(Ob.Obj), g => Sigma<&2, &2, Ob.Obj, rt => K.P2(Made(l, g, rt), Made(m, g, rt))>>
@@ -57,36 +60,36 @@ def made.runtime(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt
     case Tuple{+t, Tuple{+ts, Tuple{+el, Tuple{+eg, Tuple{+er, Tuple{+co, fe}}}}}}:
       %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : {Lk.Linked.runtime(_) == rt : Ob.Obj}
       %Equal.sym(Ob.Obj, rt, Tn.Turn.runtime(t), er) : {Lk.Linked.runtime(Tn.Turns.linked(Con{t, ts})) == _ : Ob.Obj}
-      Lw.the_turns_runtime(t, ts)
+      Li.the_turns_runtime(t, ts)
 
 def made.count(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt)) -> {Lk.Linked.count(l) == Sa.Count(g) : Nat}:
   match h:
     case Tuple{+t, Tuple{+ts, Tuple{+el, Tuple{+eg, Tuple{+er, Tuple{+co, fe}}}}}}:
       %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : {Lk.Linked.count(_) == Sa.Count(g) : Nat}
       %Equal.sym(G.Reg(Ob.Obj), g, Tn.Turns.homes(Con{t, ts}), eg) : {Lk.Linked.count(Tn.Turns.linked(Con{t, ts})) == Sa.Count(_) : Nat}
-      Lw.the_turns_count(t, ts, co)
+      Li.the_turns_count(t, ts, co)
 
 def made.pages(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt)) -> Sa.Paged(Lk.Pages.depth(), g, l):
   match h:
     case Tuple{+t, Tuple{+ts, Tuple{+el, Tuple{+eg, Tuple{+er, Tuple{+co, fe}}}}}}:
-      +few = {(%el : Lw.Few(_); fe) : Lw.Few(Tn.Turns.linked(Con{t, ts}))}
+      +few = {(%el : Li.Few(_); fe) : Li.Few(Tn.Turns.linked(Con{t, ts}))}
       %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : Sa.Paged(Lk.Pages.depth(), g, _)
       %Equal.sym(G.Reg(Ob.Obj), g, Tn.Turns.homes(Con{t, ts}), eg) : Sa.Paged(Lk.Pages.depth(), _, Tn.Turns.linked(Con{t, ts}))
-      Lw.the_turns_pages(t, ts, co, few)
+      Li.the_turns_pages(t, ts, co, few)
 
-def made.object(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt), +i: Nt.Home, d: {E.Def.is(i) == True{} : Bool}) -> {Me.Its(Lk.Linked.members(l), i) == G.Get(Ob.Obj, g, i) : Maybe<&2, Ob.Obj>}:
+def made.object(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt), +i: Nt.Home, d: {Tu.Home.is_def(i) == True{} : Bool}) -> {Me.Its(Lk.Linked.members(l), i) == G.Get(Ob.Obj, g, i) : Maybe<&2, Ob.Obj>}:
   match h:
     case Tuple{+t, Tuple{+ts, Tuple{+el, Tuple{+eg, Tuple{+er, Tuple{+co, fe}}}}}}:
       %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : {Me.Its(Lk.Linked.members(_), i) == G.Get(Ob.Obj, g, i) : Maybe<&2, Ob.Obj>}
       %Equal.sym(G.Reg(Ob.Obj), g, Tn.Turns.homes(Con{t, ts}), eg) : {Me.Its(Lk.Linked.members(Tn.Turns.linked(Con{t, ts})), i) == G.Get(Ob.Obj, _, i) : Maybe<&2, Ob.Obj>}
-      Lw.the_turns_objects(t, ts, co, i, d)
+      Li.the_turns_objects(t, ts, co, i, d)
 
-def made.number(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt), +i: Nt.Home, d: {E.Def.is(i) == True{} : Bool}, +u: Nat, low: {N.fits(Nms.n32(), u) == True{} : Bool}, +b: Ob.Body) -> {Nb.Num.fn(l, i, u) == Sa.Where(l, F.Fn(i, u, b)) : U32}:
+def made.number(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt), +i: Nt.Home, d: {Tu.Home.is_def(i) == True{} : Bool}, +u: Nat, low: {N.fits(Nms.n32(), u) == True{} : Bool}, +b: Ob.Body) -> {Nb.Num.fn(l, i, u) == Sa.Where(l, F.Fn(i, u, b)) : U32}:
   match h:
     case Tuple{+t, Tuple{+ts, Tuple{+el, Tuple{+eg, Tuple{+er, Tuple{+co, fe}}}}}}:
-      +few = {(%el : Lw.Few(_); fe) : Lw.Few(Tn.Turns.linked(Con{t, ts}))}
+      +few = {(%el : Li.Few(_); fe) : Li.Few(Tn.Turns.linked(Con{t, ts}))}
       %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : {Nb.Num.fn(_, i, u) == Sa.Where(_, F.Fn(i, u, b)) : U32}
-      Lw.the_turns_numbers(t, ts, co, few, i, d, u, low, b)
+      Li.the_turns_numbers(t, ts, co, few, i, d, u, low, b)
 
 def made.at(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt), +c: U32) -> {Lb.Labels.at(Lk.Linked.labels(l), c) == Lb.Labels.at(Lk.Linked.labels(Nb.Parts.linked(rt, g)), c) : List<&2, Lb.Use>}:
   match h:
@@ -94,7 +97,7 @@ def made.at(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt), +c
       %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : {Lb.Labels.at(Lk.Linked.labels(_), c) == Lb.Labels.at(Lk.Linked.labels(Nb.Parts.linked(rt, g)), c) : List<&2, Lb.Use>}
       %Equal.sym(Ob.Obj, rt, Tn.Turn.runtime(t), er) : {Lb.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), c) == Lb.Labels.at(Lk.Linked.labels(Nb.Parts.linked(_, g)), c) : List<&2, Lb.Use>}
       %Equal.sym(G.Reg(Ob.Obj), g, Tn.Turns.homes(Con{t, ts}), eg) : {Lb.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), c) == Lb.Labels.at(Lk.Linked.labels(Nb.Parts.linked(Tn.Turn.runtime(t), _)), c) : List<&2, Lb.Use>}
-      Lw.the_turns_labels(t, ts, co, c)
+      Li.the_turns_labels(t, ts, co, c)
 
 def made.others(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt)) -> {Lb.Labels.others(Lk.Linked.labels(l)) == Lb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, g))) : List<&2, Name()>}:
   match h:
@@ -102,7 +105,7 @@ def made.others(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt)
       %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{t, ts}), el) : {Lb.Labels.others(Lk.Linked.labels(_)) == Lb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, g))) : List<&2, Name()>}
       %Equal.sym(Ob.Obj, rt, Tn.Turn.runtime(t), er) : {Lb.Labels.others(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(_, g))) : List<&2, Name()>}
       %Equal.sym(G.Reg(Ob.Obj), g, Tn.Turns.homes(Con{t, ts}), eg) : {Lb.Labels.others(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(Tn.Turn.runtime(t), _))) : List<&2, Name()>}
-      Lw.the_turns_others(t, ts, co)
+      Li.the_turns_others(t, ts, co)
 
 def made.hashes(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, h: Made(l, g, rt)) -> Ot.All(Lk.Linked.members(l)):
   match h:

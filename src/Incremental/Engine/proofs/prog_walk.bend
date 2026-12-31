@@ -11,7 +11,6 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/shared/homes.bend as Hm
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
@@ -21,7 +20,6 @@ import ../../../Targets/shared/proofs/walk_homes.bend as H
 import ../../../Targets/shared/proofs/walk_step.bend as S
 import ../../../Targets/shared/proofs/walk_ok.bend as O
 import ../../../Targets/shared/proofs/walk_book.bend as Swb
-import ../../../Targets/Wasm/Build/proofs/walk_book.bend as Wb
 import ../../../Targets/Wasm/Build/proofs/walk_obj.bend as Wo
 import ../impl.bend as En
 import ./prog_one.bend as Po
@@ -34,6 +32,7 @@ import ../../../Targets/shared/walk.bend as Wk
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Targets/shared/parts.bend as Pt
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/proofs/turns.bend as Tu
 
 # Objects
 # -------
@@ -290,24 +289,37 @@ def reached.all(gs: G.Reg(Ob.Obj), +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, 
 # The program
 # -----------
 
+# the edits of the homes of the items, in their table
+def edits.same(qs: List<&2, H.Item<Ob.Obj>>, +all: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Be.Edit<Ob.Obj>>, f: Swb.Found(Ob.Obj, qs, all)) -> {Be.Edits.new(Ob.Obj, H.Items.homes(Ob.Obj, qs), H.Items.table(Ob.Obj, all), r) == I.Items.edits(Ob.Obj, qs, r) : List<&2, Be.Edit<Ob.Obj>>}:
+  match qs:
+    case Nil{}:
+      {==}
+    case Con{H.Item{+s, +k, Wk.Seen{+o, +j, +p}}, +rest}:
+      (a, b) = f
+      +h = {Nt.Home.def{s, k} : Nt.Home}
+      +e = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), H.Items.find(Ob.Obj, all, h), Some{Wk.Seen{o, j, p}}, H.table.find(Ob.Obj, all, h), a) : {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)) == Some{Wk.Seen{o, j, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
+      %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), Some{Wk.Seen{o, j, p}}, e) :
+        {Be.Edits.new(Ob.Obj, H.Items.homes(Ob.Obj, rest), H.Items.table(Ob.Obj, all), Con{Be.Edit{h, None{}, Wk.Seen.obj(Ob.Obj, _)}, r}) == I.Items.edits(Ob.Obj, rest, Con{Be.Edit{h, None{}, Some{o}}, r}) : List<&2, Be.Edit<Ob.Obj>>}
+      edits.same(rest, all, Con{Be.Edit{h, None{}, Some{o}}, r}, b)
+
 def edits.are(+ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, obj), e1: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}, e3: {ts == H.Items.homes(Ob.Obj, qs) : List<&2, Nt.Home>}) ->
-  {Bui.Edits.new(ts, hs, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Be.Edit<Ob.Obj>>}:
-  %Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : {Bui.Edits.new(ts, _, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Be.Edit<Ob.Obj>>}
-  %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(Ob.Obj, qs), e3) : {Bui.Edits.new(_, H.Items.table(Ob.Obj, qs), Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Be.Edit<Ob.Obj>>}
-  Wb.edits.all(qs, Swb.found.all(Ob.Obj, Bui.Obj.homes, qs, ss, obj, ok))
+  {Bui.Edits.new(ts, hs, Nil{}) == I.Items.edits(Ob.Obj, qs, Nil{}) : List<&2, Be.Edit<Ob.Obj>>}:
+  %Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : {Bui.Edits.new(ts, _, Nil{}) == I.Items.edits(Ob.Obj, qs, Nil{}) : List<&2, Be.Edit<Ob.Obj>>}
+  %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(Ob.Obj, qs), e3) : {Bui.Edits.new(_, H.Items.table(Ob.Obj, qs), Nil{}) == I.Items.edits(Ob.Obj, qs, Nil{}) : List<&2, Be.Edit<Ob.Obj>>}
+  edits.same(qs, qs, Nil{}, Swb.found.all(Ob.Obj, Bui.Obj.homes, qs, ss, obj, ok))
 
 def found.of(+ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, +ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => La.Object(f, ds, g)), cs: S.Covers(Ob.Obj, ss, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)),
   cl: S.Closed(Ob.Obj, Bui.Obj.homes, qs, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)), +e1: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}, e3: {ts == H.Items.homes(Ob.Obj, qs) : List<&2, Nt.Home>}) ->
-  K.P2(E.Fair(Bui.Edits.new(ts, hs, Nil{}), Nil{}), K.P2({G.Reg.edits(Ob.Obj, Bui.Edits.new(ts, hs, Nil{}), Nil{}) == I.Reg(qs) : G.Reg(Ob.Obj)}, La.Program(I.Reg(qs), hs, ss, f, ds))):
-  %Equal.sym(List<&2, Be.Edit<Ob.Obj>>, Bui.Edits.new(ts, hs, Nil{}), Nb.Parts.edits(Wb.Items.parts(qs, Nil{})), edits.are(ts, hs, qs, ss, g => La.Object(f, ds, g), ok, e1, e3)) :
-    K.P2(E.Fair(_, Nil{}), K.P2({G.Reg.edits(Ob.Obj, _, Nil{}) == I.Reg(qs) : G.Reg(Ob.Obj)}, La.Program(I.Reg(qs), hs, ss, f, ds)))
+  K.P2(Tu.Fair(Ob.Obj, Bui.Edits.new(ts, hs, Nil{}), Nil{}), K.P2({G.Reg.edits(Ob.Obj, Bui.Edits.new(ts, hs, Nil{}), Nil{}) == I.Reg(qs) : G.Reg(Ob.Obj)}, La.Program(I.Reg(qs), hs, ss, f, ds))):
+  %Equal.sym(List<&2, Be.Edit<Ob.Obj>>, Bui.Edits.new(ts, hs, Nil{}), I.Items.edits(Ob.Obj, qs, Nil{}), edits.are(ts, hs, qs, ss, g => La.Object(f, ds, g), ok, e1, e3)) :
+    K.P2(Tu.Fair(Ob.Obj, _, Nil{}), K.P2({G.Reg.edits(Ob.Obj, _, Nil{}) == I.Reg(qs) : G.Reg(Ob.Obj)}, La.Program(I.Reg(qs), hs, ss, f, ds)))
   (I.fair(qs, ss, g => La.Object(f, ds, g), ok), (I.reg.edits(qs, Nil{}), (I.reg.is(qs), (table.of(hs, qs, e1), (there.all(ss, qs, f, ds, cs),
     (%Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : La.Reached(I.Reg(qs), I.Reg(qs), _, ss, f, ds); reached.all(I.Reg(qs), qs, ss, f, ds, ok, cl, I.gets(qs))))))))
 
 # FACT: the edits of a walk with the items qs are fair, they give the program of qs, and this
 # is the program of the book ds
 def found(-X: Data, w: Wk.Walk<X, Ob.Obj>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, -J: X -> List<&2, H.Item<Ob.Obj>> -> Data, +qs: List<&2, H.Item<Ob.Obj>>, h: O.Ended(Ob.Obj, Bui.Obj.homes, X, w, ss, g => La.Object(f, ds, g), J, qs)) ->
-  K.P2(E.Fair(La.Walk.edits(X, w), Nil{}), K.P2({G.Reg.edits(Ob.Obj, La.Walk.edits(X, w), Nil{}) == I.Reg(qs) : G.Reg(Ob.Obj)}, La.Program(I.Reg(qs), La.Walk.table(Ob.Obj, X, w), ss, f, ds))):
+  K.P2(Tu.Fair(Ob.Obj, La.Walk.edits(X, w), Nil{}), K.P2({G.Reg.edits(Ob.Obj, La.Walk.edits(X, w), Nil{}) == I.Reg(qs) : G.Reg(Ob.Obj)}, La.Program(I.Reg(qs), La.Walk.table(Ob.Obj, X, w), ss, f, ds))):
   match w:
     case Wk.Walk{+ns, +hs, +k, +ts, +st}:
       (e1, (_, (e3, (_, (ok, (cs, cl)))))) = h

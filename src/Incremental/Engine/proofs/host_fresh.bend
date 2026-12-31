@@ -23,17 +23,18 @@ import ./host_fns.bend as Fn
 import ./host_turn.bend as T
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/shared/proofs/turns.bend as Tu
 
 # the step of the turn t starts from nothing, with edits of no program
-def Fresh(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns()) -> Data:
-  Sigma<&2, &2, Ob.Obj, rt => Sigma<&2, &2, List<&2, Be.Edit<Ob.Obj>>, es => K.P2(T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), E.Fair(es, Nil{}))>>
+def Fresh(+deep: Nat, +t: Tn.Turn(), +ts: Tn.Turns()) -> Data:
+  Sigma<&2, &2, Ob.Obj, rt => Sigma<&2, &2, List<&2, Be.Edit<Ob.Obj>>, es => K.P2(T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), Tu.Fair(Ob.Obj, es, Nil{}))>>
 
-def fresh.made(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), m: T.Made(deep, t, ts)) -> Fresh(deep, t, ts):
+def fresh.made(+deep: Nat, +t: Tn.Turn(), +ts: Tn.Turns(), m: T.Made(deep, t, ts)) -> Fresh(deep, t, ts):
   match m:
     case Tuple{+m0, g}:
       (Lk.Linked.runtime(m0), (Mk.Again(m0), (g, Ag.again.fair(Lk.Linked.members(m0)))))
 
-def kept.goes(-deep: Nat, -t: Tn.Turn, -ts: Tn.Turns(), k: T.Kept(deep, t, ts)) -> T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)):
+def kept.goes(-deep: Nat, -t: Tn.Turn(), -ts: Tn.Turns(), k: T.Kept(deep, t, ts)) -> T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)):
   (_, w) = k
   (_, g) = w
   g
@@ -42,7 +43,7 @@ def nil.is() -> {Tn.Turns.linked(Nil{}) == Lk.Linked.empty() : Lk.Linked}:
   {==}
 
 # the first turn
-def fresh.first(+deep: Nat, +t: Tn.Turn, k: T.Kept(deep, t, Nil{}), f: E.Fair(Tn.Turn.edits(t), Nil{})) -> Fresh(deep, t, Nil{}):
+def fresh.first(+deep: Nat, +t: Tn.Turn(), k: T.Kept(deep, t, Nil{}), f: Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Nil{})) -> Fresh(deep, t, Nil{}):
   (Tn.Turn.runtime(t), (Tn.Turn.edits(t), ((%nil.is() : T.Goes(deep, t, Nil{}, _, Tn.Turn.runtime(t), Tn.Turn.edits(t)); kept.goes(deep, t, Nil{}, k)), f)))
 
 # The homes that go out
@@ -88,7 +89,7 @@ def with.members(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +cs:
       {==}
 
 # FACT: the object of a home after a step from nothing
-def fresh.obj(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, f: E.Fair(es, Nil{}), +h: Nt.Home, +d: Ol.Def(h)) -> {Me.Its(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, es), es, deep))), h) == G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, Nil{}), h) : Maybe<&2, Ob.Obj>}:
+def fresh.obj(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, f: Tu.Fair(Ob.Obj, es, Nil{}), +h: Nt.Home, +d: Ol.Def(h)) -> {Me.Its(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, es), es, deep))), h) == G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, Nil{}), h) : Maybe<&2, Ob.Obj>}:
   +o = Lk.Linked.empty()
   +ps = T.Ps(o, rt, es, deep)
   %T.on.linked(o, rt, es, deep) : {Me.Its(Lk.Linked.members(_), h) == G.Get(Ob.Obj, G.Reg.edits(Ob.Obj, es, Nil{}), h) : Maybe<&2, Ob.Obj>}
@@ -101,7 +102,7 @@ def fresh.homes(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +us: Tn
   {==}
 
 # the home h with the object o is among those that go out
-def step.goes(+s: Lk.Step, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +us: Tn.Users(), +os: Fn.Homes(), +g: {s == Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, es), es, deep) : Lk.Step}, f: E.Fair(es, Nil{}), +h: Nt.Home, +d: Ol.Def(h), +o: Ob.Obj, e: {Me.Its(Lk.Linked.members(Lk.Step.linked(s)), h) == Some{o} : Maybe<&2, Ob.Obj>}) ->
+def step.goes(+s: Lk.Step, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +us: Tn.Users(), +os: Fn.Homes(), +g: {s == Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, es), es, deep) : Lk.Step}, f: Tu.Fair(Ob.Obj, es, Nil{}), +h: Nt.Home, +d: Ol.Def(h), +o: Ob.Obj, e: {Me.Its(Lk.Linked.members(Lk.Step.linked(s)), h) == Some{o} : Maybe<&2, Ob.Obj>}) ->
   Fn.Mem(En.Step.homes(s, us, os), h):
   %Equal.sym(Lk.Step, s, Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, es), es, deep), g) : Fn.Mem(En.Step.homes(_, us, os), h)
   %fresh.homes(rt, es, deep, us, os) : Fn.Mem(_, h)

@@ -36,6 +36,8 @@ import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/shared/backend.bend as Be
 
 # What the engine is asked for
 # ----------------------------
@@ -191,7 +193,7 @@ def asked.of(w: Wk.Walk<En.Engine, Ob.Obj>, -n: Op.Seed<Ob.Obj>, -h: Op.Ops(Ob.O
       a
 
 def walked.with(+w: Wk.Walk<En.Engine, Ob.Obj>, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +qs: List<&2, H.Item<Ob.Obj>>, a: Asked(n, h, La.Walk.state(Ob.Obj, En.Engine, w), qs),
-  f: K.P2(E.Fair(La.Walk.edits(En.Engine, w), Nil{}), K.P2({G.Reg.edits(Ob.Obj, La.Walk.edits(En.Engine, w), Nil{}) == I.Reg(qs) : G.Reg(Ob.Obj)}, La.Program(I.Reg(qs), La.Walk.table(Ob.Obj, En.Engine, w), ss, Op.Seed.fuel(Ob.Obj, n), ds)))) ->
+  f: K.P2(Tu.Fair(Ob.Obj, La.Walk.edits(En.Engine, w), Nil{}), K.P2({G.Reg.edits(Ob.Obj, La.Walk.edits(En.Engine, w), Nil{}) == I.Reg(qs) : G.Reg(Ob.Obj)}, La.Program(I.Reg(qs), La.Walk.table(Ob.Obj, En.Engine, w), ss, Op.Seed.fuel(Ob.Obj, n), ds)))) ->
   Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, h, ds, ss)>:
   (+as, (e, i)) = a
   (fr, (eg, pr)) = f

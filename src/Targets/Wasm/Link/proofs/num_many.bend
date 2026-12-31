@@ -375,7 +375,7 @@ def page.no(fs: Fns(), +deep: Nat, -g: G.Reg(Ob.Obj), +b: U32, +a: Nat, +z: Lk.F
     case Con{+f, +rest}:
       (hf, hr) = h
       +ef = its.page(deep, g, b, a, f, hf)
-      Equal.trans(Nat, Of(Con{f, rest}, z), Of(rest, z), 0n, of.skip(z, f, rest, E.not.by(Is(z, f), e =>
+      Equal.trans(Nat, Of(Con{f, rest}, z), Of(rest, z), 0n, of.skip(z, f, rest, G.not.by(Is(z, f), e =>
           (%K.eq.refl(a) : {_ == False{} : Bool};
            (%Equal.trans(Nat, Zp(deep, b, z), St.Page.of(deep, b, f), a, Pg.page.eq(deep, b, z, f, Wo.is_eq.cmp(Lk.Func.cmp(z, f), e)), ef) : {Nat.is_eq(_, a) == False{} : Bool}; ne) : {True{} == False{} : Bool}))), page.no(rest, deep, g, b, a, z, hr, ne))
 
@@ -391,7 +391,7 @@ def below(d: Nat, +deep: Nat, -g: G.Reg(Ob.Obj), +b: U32, +a: Nat, +t: Lk.Pages,
         below(e, deep, g, b, Nat.add(a, R.Two(e)), Lk.Pages.hi(t), z, K.lt.le.lt(Zp(deep, b, z), a, Nat.add(a, R.Two(e)), h, K.le.add(a, R.Two(e))), r))
 
 def after.no(+a: Nat, +p: Nat, h: {Nat.is_le(Nat.add(a, 1n), p) == True{} : Bool}) -> {Nat.is_eq(p, a) == False{} : Bool}:
-  E.not.by(Nat.is_eq(p, a), e => Equal.trans(Bool, True{}, Nat.is_le(1n+a, a), False{}, (%K.eq.nat(p, a, e) : {True{} == Nat.is_le(1n+a, _) : Bool};
+  G.not.by(Nat.is_eq(p, a), e => Equal.trans(Bool, True{}, Nat.is_le(1n+a, a), False{}, (%K.eq.nat(p, a, e) : {True{} == Nat.is_le(1n+a, _) : Bool};
     Equal.sym(Bool, Nat.is_le(1n+a, p), True{}, (%K.add.comm(a, 1n) : {Nat.is_le(_, p) == True{} : Bool}; h))), T.succ.not(a)))
 
 # it is after the last one

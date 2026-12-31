@@ -22,6 +22,7 @@ import ./all_on.bend as On
 import ../../../Targets/shared/parts.bend as Pt
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/shared/proofs/turns.bend as Tu
 
 # How many objects use a name
 # ---------------------------
@@ -122,7 +123,7 @@ def one.users(+c: Nat, +u: Nat, +v: Nat, +m: Nat, +n: Nat, e: {Nat.add(v, m) == 
      K.add.comm(Nat.add(c, u), n)))
 
 # the uses after some edits, when there are c more than the homes have
-def edits.users(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +r: La.Ops(), +c: Nat, +k: La.Name(), +gi: G.Is(Ob.Obj, g), f: E.Fair(es, g), +en: {La.Count(r, k) == Nat.add(c, Users(g, k)) : Nat}) -> {La.Count(Edits.ops(es, r), k) == Nat.add(c, Users(G.Reg.edits(Ob.Obj, es, g), k)) : Nat}:
+def edits.users(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +r: La.Ops(), +c: Nat, +k: La.Name(), +gi: G.Is(Ob.Obj, g), f: Tu.Fair(Ob.Obj, es, g), +en: {La.Count(r, k) == Nat.add(c, Users(g, k)) : Nat}) -> {La.Count(Edits.ops(es, r), k) == Nat.add(c, Users(G.Reg.edits(Ob.Obj, es, g), k)) : Nat}:
   match es:
     case Nil{}:
       en
@@ -187,7 +188,7 @@ def agree.at(+a: La.Ops(), +b: La.Ops(), +k: La.Name(), g: La.Agree(a, b)) -> {L
 def Step.ops(+old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), a: La.Ops()) -> La.Ops():
   La.Fewer(Ob.Place, Lk.Obj.labels(old), La.More(Ob.Place, Lk.Obj.labels(rt), Edits.ops(es, a)))
 
-def step.users(+old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a: La.Ops(), +k: La.Name(), +gi: G.Is(Ob.Obj, g), f: E.Fair(es, g), ag: La.Agree(a, Fi.Program.ops(old, g))) ->
+def step.users(+old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a: La.Ops(), +k: La.Name(), +gi: G.Is(Ob.Obj, g), f: Tu.Fair(Ob.Obj, es, g), ag: La.Agree(a, Fi.Program.ops(old, g))) ->
   {La.Count(Step.ops(old, rt, es, a), k) == La.Count(Fi.Program.ops(rt, G.Reg.edits(Ob.Obj, es, g)), k) : Nat}:
   +g2 = G.Reg.edits(Ob.Obj, es, g)
   +u = Users(g2, k)
@@ -204,7 +205,7 @@ def step.users(+old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a
          K.add.assoc(Uses(rt, k), u, Uses(old, k)))),
       Equal.sym(Nat, La.Count(Fi.Program.ops(rt, g2), k), Nat.add(Uses(rt, k), u), program.users(rt, g2, k))))
 
-def step.half(ks: La.Names(), +old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a: La.Ops(), +gi: G.Is(Ob.Obj, g), +f: E.Fair(es, g), +ag: La.Agree(a, Fi.Program.ops(old, g))) ->
+def step.half(ks: La.Names(), +old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a: La.Ops(), +gi: G.Is(Ob.Obj, g), +f: Tu.Fair(Ob.Obj, es, g), +ag: La.Agree(a, Fi.Program.ops(old, g))) ->
   S.All(La.Name(), ks, k => {La.Count(Step.ops(old, rt, es, a), k) == La.Count(Fi.Program.ops(rt, G.Reg.edits(Ob.Obj, es, g)), k) : Nat}):
   match ks:
     case Nil{}:
@@ -212,7 +213,7 @@ def step.half(ks: La.Names(), +old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.
     case Con{+k, +rest}:
       (step.users(old, rt, es, g, a, k, gi, f, ag), step.half(rest, old, rt, es, g, a, gi, f, ag))
 
-def step.back(ks: La.Names(), +old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a: La.Ops(), +gi: G.Is(Ob.Obj, g), +f: E.Fair(es, g), +ag: La.Agree(a, Fi.Program.ops(old, g))) ->
+def step.back(ks: La.Names(), +old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a: La.Ops(), +gi: G.Is(Ob.Obj, g), +f: Tu.Fair(Ob.Obj, es, g), +ag: La.Agree(a, Fi.Program.ops(old, g))) ->
   S.All(La.Name(), ks, k => {La.Count(Fi.Program.ops(rt, G.Reg.edits(Ob.Obj, es, g)), k) == La.Count(Step.ops(old, rt, es, a), k) : Nat}):
   match ks:
     case Nil{}:
@@ -220,7 +221,7 @@ def step.back(ks: La.Names(), +old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.
     case Con{+k, +rest}:
       (Equal.sym(Nat, La.Count(Step.ops(old, rt, es, a), k), La.Count(Fi.Program.ops(rt, G.Reg.edits(Ob.Obj, es, g)), k), step.users(old, rt, es, g, a, k, gi, f, ag)), step.back(rest, old, rt, es, g, a, gi, f, ag))
 
-def step.agree(+old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a: La.Ops(), +gi: G.Is(Ob.Obj, g), +f: E.Fair(es, g), +ag: La.Agree(a, Fi.Program.ops(old, g))) -> La.Agree(Step.ops(old, rt, es, a), Fi.Program.ops(rt, G.Reg.edits(Ob.Obj, es, g))):
+def step.agree(+old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(Ob.Obj), +a: La.Ops(), +gi: G.Is(Ob.Obj, g), +f: Tu.Fair(Ob.Obj, es, g), +ag: La.Agree(a, Fi.Program.ops(old, g))) -> La.Agree(Step.ops(old, rt, es, a), Fi.Program.ops(rt, G.Reg.edits(Ob.Obj, es, g))):
   (step.half(La.Of(Step.ops(old, rt, es, a)), old, rt, es, g, a, gi, f, ag), step.back(La.Of(Fi.Program.ops(rt, G.Reg.edits(Ob.Obj, es, g))), old, rt, es, g, a, gi, f, ag))
 
 # the labels of the program l are those of the homes g and of its runtime
@@ -242,7 +243,7 @@ def step.run(+o: Lk.Linked, +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, +a: La.Ops
      Equal.sym(Lb.Labels, y, Lb.Labels.less(Ob.Place, Lk.Obj.labels(old), La.Run(x)), La.run.less(Ob.Place, Lk.Obj.labels(old), x))))
 
 # FACT: and so they are after one step
-def step.fine(+o: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, gi: G.Is(Ob.Obj, g), f: E.Fair(es, g), h: Fine(g, o)) -> Fine(G.Reg.edits(Ob.Obj, es, g), On.On(o, rt, es, deep)):
+def step.fine(+o: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, gi: G.Is(Ob.Obj, g), f: Tu.Fair(Ob.Obj, es, g), h: Fine(g, o)) -> Fine(G.Reg.edits(Ob.Obj, es, g), On.On(o, rt, es, deep)):
   (+a, h1) = h
   (e, ag) = h1
   (Step.ops(Lk.Linked.runtime(o), rt, es, a), (step.run(o, rt, es, deep, a, e),
@@ -259,7 +260,7 @@ def new.fine(+deep: Nat, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +l: Lk.Linked, n: On.Ne
   %eg : Fine(_, On.On(Lk.Linked.empty(), rt, fs, deep))
   step.fine(Lk.Linked.empty(), Nil{}, rt, fs, deep, Unit{}, f, empty.fine())
 
-def way.fine(+deep: Nat, +o: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +es: On.Edits(), +l: Lk.Linked, w: On.Way(deep, o, g, rt, es, l), gi: G.Is(Ob.Obj, g), f: E.Fair(es, g), h: Fine(g, o)) -> Fine(G.Reg.edits(Ob.Obj, es, g), l):
+def way.fine(+deep: Nat, +o: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +es: On.Edits(), +l: Lk.Linked, w: On.Way(deep, o, g, rt, es, l), gi: G.Is(Ob.Obj, g), f: Tu.Fair(Ob.Obj, es, g), h: Fine(g, o)) -> Fine(G.Reg.edits(Ob.Obj, es, g), l):
   match w:
     case Inl{v}:
       (_, el) = v

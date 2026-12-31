@@ -20,6 +20,8 @@ import ./host_at.bend as A
 import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_fns.bend as Fn
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/shared/backend.bend as Be
 
 def Bs() -> Data:
   A.Bs()
@@ -124,7 +126,7 @@ def rt.digits(h: Nt.Home, u: Nat, -a: U32, -ms: Hm.Homes<Lk.Member>, e: {h == Nt
     case Nt.Home.def{_, _} 0n:
       {==}
     case Nt.Home.def{+s, +k} 1n++v:
-      K.ff({Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) == None{} : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, True{}, False{}, Equal.cong(Nt.Home, Bool, x => E.Def.is(x), Nt.Home.def{s, k}, Nt.Home.rt{}, e)))
+      K.ff({Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) == None{} : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, True{}, False{}, Equal.cong(Nt.Home, Bool, x => Tu.Home.is_def(x), Nt.Home.def{s, k}, Nt.Home.rt{}, e)))
 
 # FACT: these have their full names in both styles
 def rt.short(ss: L.Slots(), +i: U32, +ms: Hm.Homes<Lk.Member>, a: Rts(ss)) -> {Lk.Slots.short(ss, i, ms, Nil{}) == Lk.Slots.names(ss, i, Nil{}) : Bs()}:

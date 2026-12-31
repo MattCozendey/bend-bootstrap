@@ -1,7 +1,7 @@
 # The engine: the homes after any turns, from nothing
 # ===================================================
 #
-# The homes are in their order (La.the_turns_order), and each is a side of a def. So each is
+# The homes are in their order (Li.the_turns_order), and each is a side of a def. So each is
 # there once, and from nothing they come to the same places (part F of laws.bend).
 
 import Base
@@ -15,6 +15,7 @@ import ../../../Targets/Wasm/Link/proofs/num_members.bend as Mb
 import ../../../Targets/Wasm/Link/proofs/num_again.bend as Ag
 import ./turns.bend as Tn
 import ./laws.bend as La
+import ./link_laws.bend as Li
 import ./turn_homes.bend as Th
 import ../../../Shared/proofs/order.bend as Ord
 import ../../../Targets/shared/parts.bend as Pt
@@ -69,8 +70,8 @@ def apart.rt(ps: Parts(), +o: Ob.Obj, d: Ag.Homed(ps)) -> Apart(ps, [Pt.Part{Nt.
       (find.more(Nb.Home.is_eq(G.home(Ob.Obj, y), Nt.Home.rt{}), o, None{}, Mb.def.not.rt(G.home(Ob.Obj, y), dy), {==}), apart.rt(rest, o, dr))
 
 # LAW
-def La.the_turns_new(t, ts, comes):
-  +c = {comes : La.Comes(t, ts)}
+def Li.the_turns_new(t, ts, comes):
+  +c = {comes : Li.Comes(t, ts)}
   new(Tn.Turns.homes(Con{t, ts}), [Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}], Th.turns.is(Con{t, ts}),
     apart.rt(Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), Th.next.homed(t, ts, Th.comes.fair(t, ts, c), Th.turns.homed(ts, Th.comes.right(t, ts, c)))))
 
@@ -149,5 +150,5 @@ def under.nil(qs: Parts()) -> Under(Nil{}, qs):
       (Unit{}, under.nil(rest))
 
 # LAW
-def La.the_turns_homes(t, ts, comes):
+def Li.the_turns_homes(t, ts, comes):
   edits.end(Tn.Turns.homes(Con{t, ts}), Nil{}, Th.turns.is(Con{t, ts}), under.nil(Tn.Turns.homes(Con{t, ts})))
