@@ -113,6 +113,7 @@ import ./Targets/Pair/proofs/link/alone_link.bend as PairAloneProof
 import ./Targets/Pair/proofs/link/alone_died.bend as PairDiedAloneProof
 import ./Targets/Pair/proofs/link/falls_whole.bend as PairTurnsFallProof
 import ./Targets/Pair/proofs/link/goes_word.bend as PairWordProof
+import ./Targets/Pair/proofs/link/solo_waits.bend as PairSoloProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase

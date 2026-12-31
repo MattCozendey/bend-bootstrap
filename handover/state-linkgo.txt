@@ -26,3 +26,8 @@ STATE (newest last)
    So the third way of End.law (the turns got less) comes at most Sz.turns times in a row. falls, falls_row and falls_step have the pieces (Falls: each call has no more turns than before).
  NO CHOICE LEFT AND THE WORD OF THE USER (wip/spirv 56bbaf2e, takes = []): goes_word.bend (Word.law): main waits for the user, is idle, and the word is there => main starts. Between the row and its start clean and the start of role two do not touch its side (Quiet of rows.bend).
  CAP AND BUFFERS: nothing of the coordinator or the hosts has a buffer of cap bytes. A row goes to the host as a list of parts with their own sizes (low.bend Tabs.input, raw.ts part/run); the machine adds them up and makes room by that sum, or ends with out_of_memory (Wasm thread.ts, Spirv machine.rs status 1).
+ THE FACTS THAT spirv NEEDS (Told.goes_on, Act.goes_on of proofs/top_facts.bend at 8f6cce31), said of the link alone, since that file is not in this branch:
+   solo.bend: Solo: no call is with the outside or from there, no word and no drop there. Then the message has no entry and no note (message).
+   solo_goes.bend (Told.law, for is_last True and False): the message is a request, or go; after go the next act takes main, or wakes a call c, and main runs after wake c, clean, start of two, start of one. Never a wait.
+   solo_waits.bend (Waits.law): its premise Waits out of the clauses of inv.bend.
+   OPEN: that a step keeps Solo when all places are two; the premise Owns out of the clauses (parts lists of main's offers, clause names); the bridge from N.Both to L.Link, and that the read of a request finds its bytes.
