@@ -21,6 +21,7 @@ import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_val.bend as Sv
 import ../../../Shared/f32.bend as F32
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The second operand
 # ------------------
@@ -47,7 +48,7 @@ def rel.bit.hit(+i: Nat, +c: Bool, +q: Word(i), y: Nt.Number) -> {Nt.Rel.run(Nt.
 
 def rel.bit.none(+x: Nt.Number, y: Nt.Number, +z: Nt.Number, +b: Bool,
   hn: @+n: Nat -> {Nt.Rel.run(Nt.Rel.bit{}, x, Nt.Number.nat{n}) == None{} : Maybe<&2, Bool>},
-  hu: @+q: Word(32n) -> {Nt.Rel.run(Nt.Rel.bit{}, x, Nt.Number.u32{U32{q}}) == None{} : Maybe<&2, Bool>},
+  hu: @+q: Word(Nu.n32()) -> {Nt.Rel.run(Nt.Rel.bit{}, x, Nt.Number.u32{U32{q}}) == None{} : Maybe<&2, Bool>},
   hw: @+j: Nat -> @+w: Word(j) -> {Nt.Rel.run(Nt.Rel.bit{}, x, Nt.Number.word{j, w}) == None{} : Maybe<&2, Bool>},
   e: {Nt.Rel.run(Nt.Rel.bit{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Nt.Rel.run(Nt.Rel.bit{}, x, z) == Some{b} : Maybe<&2, Bool>}:
   match y:
@@ -143,7 +144,7 @@ def test.rel(v: Fl.Val, +r: Nt.Rel, +w: Fl.Val, +a: Sv.Ad, +c: Sv.Ad, +b: Bool, 
 
 # the same for an operation on one number
 
-def one.flo(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, -y: Maybe<&2, Word(32n)>, -z: Maybe<&2, Word(32n)>, +u: Nt.Number, h: {two == False{} : Bool}, e: {Nt.Flo.number(two, o, x, y) == Some{u} : Maybe<&2, Nt.Number>}) -> {Nt.Flo.number(two, o, x, z) == Some{u} : Maybe<&2, Nt.Number>}:
+def one.flo(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(Nu.n32())>, -y: Maybe<&2, Word(Nu.n32())>, -z: Maybe<&2, Word(Nu.n32())>, +u: Nt.Number, h: {two == False{} : Bool}, e: {Nt.Flo.number(two, o, x, y) == Some{u} : Maybe<&2, Nt.Number>}) -> {Nt.Flo.number(two, o, x, z) == Some{u} : Maybe<&2, Nt.Number>}:
   match two x:
     case True{} +x0: K.ft({Nt.Flo.number(True{}, o, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, h)
     case False{} Some{_}: e
@@ -152,9 +153,9 @@ def one.flo(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, -y: Maybe<&2, Word(
 def one.prim.at(p: Nt.Prim, +x: Nt.Number, -y: Nt.Number, -z: Nt.Number, +u: Nt.Number,
   one: {Nt.Prim.is_two(p) == False{} : Bool},
   e: {Nt.Prim.run(p, x, y) == Some{u} : Maybe<&2, Nt.Number>},
-  eq: {Nv.prim.sees(Maybe<&2, Nt.Number>, Nv.prim.mask_f(29n, Maybe<&2, Nt.Number>, q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, y)), q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z)))) == Nv.prim.sees(Maybe<&2, Nt.Number>, Nv.prim.def_f(Maybe<&2, Nt.Number>, q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z)))) : Nt.Prim -> Maybe<&2, Nt.Number> -> Type}) ->
+  eq: {Nv.prim.sees(Maybe<&2, Nt.Number>, Nv.prim.mask_f(Nu.n29(), Maybe<&2, Nt.Number>, q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, y)), q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z)))) == Nv.prim.sees(Maybe<&2, Nt.Number>, Nv.prim.def_f(Maybe<&2, Nt.Number>, q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z)))) : Nt.Prim -> Maybe<&2, Nt.Number> -> Type}) ->
   {Nt.Prim.run(p, x, z) == Some{u} : Maybe<&2, Nt.Number>}:
-  Nv.prim.at.f(29n, Maybe<&2, Nt.Number>, p,
+  Nv.prim.at.f(Nu.n29(), Maybe<&2, Nt.Number>, p,
     q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, y)),
     q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z)),
     q => r => {Nt.Prim.is_two(q) == False{} : Bool} -> {r == Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, y)) : Maybe<&2, Nt.Number>} -> {Nt.Prim.run(q, x, y) == Some{u} : Maybe<&2, Nt.Number>} -> {Nt.Prim.run(q, x, z) == Some{u} : Maybe<&2, Nt.Number>},

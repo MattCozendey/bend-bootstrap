@@ -7,6 +7,7 @@ import ./numop.bend as Q
 import ./word.bend as W
 import ./num.bend as N
 import ../order.bend as Ord
+import ./nums.bend as Nu
 
 def cmp.lt.le(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_le(c) == True{} : Bool}:
   match c:
@@ -23,7 +24,7 @@ def lt.le(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_le
 def u32.eq(a: U32, b: U32, h: {U32.cmp(a, b) == EQ{} : Cmp}) -> {a == b : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      Equal.cong(Word(32n), U32, w => U32{w}, x, y, W.eq.word(32n, x, y, h))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, x, y, W.eq.word(Nu.n32(), x, y, h))
 
 def le.trans.of(+a: U32, +b: U32, +c: U32, d: Cmp, e: {U32.cmp(a, b) == d : Cmp}, h: {Cmp.is_le(d) == True{} : Bool}, g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_le(a, c) == True{} : Bool}:
   match d:
@@ -66,8 +67,8 @@ def pick.le(b: Bool) -> {Cmp.is_le(Bool.pick(Cmp, b, EQ{}, LT{})) == True{} : Bo
 def never.le(a: U32) -> {U32.is_le(a, Ord.Page.never()) == True{} : Bool}:
   match a:
     case U32{+x}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, W.ones(32n)), Bool.pick(Cmp, N.full(32n, x), EQ{}, LT{}), Q.lt.ones(32n, x)) : {Cmp.is_le(_) == True{} : Bool}
-      pick.le(N.full(32n, x))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), x, W.ones(Nu.n32())), Bool.pick(Cmp, N.full(Nu.n32(), x), EQ{}, LT{}), Q.lt.ones(Nu.n32(), x)) : {Cmp.is_le(_) == True{} : Bool}
+      pick.le(N.full(Nu.n32(), x))
 
 # Minimum and flip
 # ----------------
@@ -214,14 +215,14 @@ def word.trans(n: Nat, a: Word(n), b: Word(n), c: Word(n), h: {Word.cmp(n, a, b)
 def u32.refl(a: U32) -> {U32.cmp(a, a) == EQ{} : Cmp}:
   match a:
     case U32{+x}:
-      W.cmp.same(32n, x)
+      W.cmp.same(Nu.n32(), x)
 
 def u32.flip(a: U32, b: U32) -> {U32.cmp(b, a) == flip(U32.cmp(a, b)) : Cmp}:
   match a b:
     case U32{x} U32{y}:
-      word.flip(32n, x, y)
+      word.flip(Nu.n32(), x, y)
 
 def u32.trans(a: U32, b: U32, c: U32, h: {U32.cmp(a, b) == LT{} : Cmp}, g: {U32.cmp(b, c) == LT{} : Cmp}) -> {U32.cmp(a, c) == LT{} : Cmp}:
   match a b c:
     case U32{x} U32{y} U32{z}:
-      word.trans(32n, x, y, z, h, g)
+      word.trans(Nu.n32(), x, y, z, h, g)

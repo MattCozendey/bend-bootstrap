@@ -26,6 +26,7 @@ import ./num_hash.bend as Hs
 import ./num_moving.bend as V
 import ./num_pages.bend as Pg
 import ./num_tiles.bend as Ti
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Fns() -> Data:
   List<&2, Lk.Func>
@@ -406,7 +407,7 @@ def above(d: Nat, +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +z: L
         above(e, deep, g, b, Nat.add(a, x), Lk.Pages.hi(t), z, (%Equal.sym(Nat, Nat.add(Nat.add(a, x), x), Nat.add(a, Nat.add(x, x)), K.add.assoc(a, x, x)) : {Nat.is_le(_, Zp(deep, b, z)) == True{} : Bool}; k), r))
 
 # the page of z is there, at the place q
-def one.if(c: Bool, +e: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q: Nat, +z: Lk.Func, +hd: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +ec: {Nat.is_lt(q, Lk.Pages.half(e)) == c : Bool}, +ep: {Zp(deep, b, z) == Nat.add(a, q) : Nat},
+def one.if(c: Bool, +e: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q: Nat, +z: Lk.Func, +hd: {Nat.is_le(1n+e, Nu.n32()) == True{} : Bool}, +ec: {Nat.is_lt(q, Lk.Pages.half(e)) == c : Bool}, +ep: {Zp(deep, b, z) == Nat.add(a, q) : Nat},
   s: St.Sound(1n+e, deep, g, b, a, t), o: {Of(Lk.Pages.funcs(Bool.pick(Lk.Pages, c, R.Leaf(e, Lk.Pages.lo(t), q), R.Leaf(e, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(e))))), z) == 1n : Nat},
   il: {c == True{} : Bool} -> {Of(R.Fs(e, Lk.Pages.lo(t), q), z) == 1n : Nat} -> St.Sound(e, deep, g, b, a, Lk.Pages.lo(t)) -> {Of(Ti.Flat(e, Lk.Pages.lo(t)), z) == 1n : Nat},
   ih: {c == False{} : Bool} -> {Of(R.Fs(e, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(e))), z) == 1n : Nat} -> St.Sound(e, deep, g, b, Nat.add(a, R.Two(e)), Lk.Pages.hi(t)) -> {Of(Ti.Flat(e, Lk.Pages.hi(t)), z) == 1n : Nat}) ->
@@ -424,13 +425,13 @@ def one.if(c: Bool, +e: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat, +t: Lk.P
           K.le.mono(a, R.Two(e), q, K.lt.not(q, R.Two(e), (%R.half.two(e, hd) : {Nat.is_lt(q, _) == False{} : Bool}; ec)))), l),
         ih({==}, o, r))
 
-def one(d: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q: Nat, +z: Lk.Func, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, +ep: {Zp(deep, b, z) == Nat.add(a, q) : Nat}, s: St.Sound(d, deep, g, b, a, t),
+def one(d: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q: Nat, +z: Lk.Func, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, +ep: {Zp(deep, b, z) == Nat.add(a, q) : Nat}, s: St.Sound(d, deep, g, b, a, t),
   o: {Of(R.Fs(d, t, q), z) == 1n : Nat}) -> {Of(Ti.Flat(d, t), z) == 1n : Nat}:
   match d:
     case 0n:
       o
     case 1n++e:
-      +k = R.le.pred(e, 32n, hd)
+      +k = R.le.pred(e, Nu.n32(), hd)
       one.if(Nat.is_lt(q, Lk.Pages.half(e)), e, deep, g, b, a, t, q, z, hd, {==}, ep, s, o,
         c => p => l => one(e, deep, g, b, a, Lk.Pages.lo(t), q, z, k, (%R.half.two(e, hd) : {Nat.is_lt(q, _) == True{} : Bool}; c), ep, l, p),
         +c => p => r => one(e, deep, g, b, Nat.add(a, R.Two(e)), Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(e)), z, k, R.rest.lt(e, q, hd, c, hq),
@@ -443,7 +444,7 @@ def there(-deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, +fs: Fns(), +z: Lk.Func, a:
 # FACT: a function of the homes is once in the pages
 def pages.once(+deep: Nat, +g: G.Reg(), +b: U32, +w: Lk.Pages, +z: Lk.Func, +dp: Hs.Deep(deep), +s: St.Sound(deep, deep, g, b, 0n, w), hw: St.Whole(g, deep, b, w), n: Pg.Now(g, z)) -> {Of(Ti.Flat(deep, w), z) == 1n : Nat}:
   +p = Zp(deep, b, z)
-  +hd = R.le.pred(deep, 32n, Hs.deep.few(deep, dp))
+  +hd = R.le.pred(deep, Nu.n32(), Hs.deep.few(deep, dp))
   +hp = Hs.page.small(deep, Lk.Func.x(z), b, dp)
   one(deep, deep, g, b, 0n, w, p, z, hd, hp, {==}, s,
     there(deep, g, b, p, R.Fs(deep, w, p), z, Pg.sound.at(deep, deep, g, b, 0n, w, p, hd, hp, s), Pg.each(g, F.H(z), F.U(z), z, f => Pg.In0(deep, b, w, f), Pg.whole.each(g, deep, b, w, hw), Pg.now.is(z, g, n))))

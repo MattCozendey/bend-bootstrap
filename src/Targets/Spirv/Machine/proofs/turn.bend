@@ -20,6 +20,7 @@ import ../impl.bend as Ma
 import ./ks.bend as Ks
 import ./checks.bend as Ck
 import ./start.bend as St
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # A lane that runs the machine alone
 # ==================================
@@ -31,13 +32,13 @@ def Zero() -> U32:
 
 # the lane with the number a before its first step, where the shader sees the number lane
 def Start(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers, turns: Nat) -> Ln.Lane:
-  W.Start(Ck.Fix(a, lane, more, t), 28n, S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns)
+  W.Start(Ck.Fix(a, lane, more, t), Nu.n28(), S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns)
 
 def parts() -> {Ma.Machine.shader() == Sh.Shader{Ma.Vars.count(), Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader())} : Sh.Shader}:
   {==}
 
 def fix.def(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) ->
-  {Ck.Fix(a, lane, more, t) == F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t} : F.Fix}:
+  {Ck.Fix(a, lane, more, t) == F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t} : F.Fix}:
   St.fix.open(a, lane, more, t)
 
 def fix.c.of(+c: Ln.Code, +a: U32, +w: Nat, +cl: Mm.Clock, +ids: Sh.Ids, +l: U32, +ss: List<&2, U32>, +nx: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) ->
@@ -64,32 +65,32 @@ def fix.a(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {F.Fi
   {==}
 
 def fix.c(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {F.Fix.c(Ck.Fix(a, lane, more, t)) == Ck.Code() : Ln.Code}:
-  Equal.trans(Ln.Code, F.Fix.c(Ck.Fix(a, lane, more, t)), F.Fix.c(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}), Ck.Code(),
-    Equal.cong(F.Fix, Ln.Code, f => F.Fix.c(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, fix.def(a, lane, more, t)),
-    fix.c.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t))
+  Equal.trans(Ln.Code, F.Fix.c(Ck.Fix(a, lane, more, t)), F.Fix.c(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}), Ck.Code(),
+    Equal.cong(F.Fix, Ln.Code, f => F.Fix.c(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, fix.def(a, lane, more, t)),
+    fix.c.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t))
 
 def fix.ids(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {F.Fix.ids(Ck.Fix(a, lane, more, t)) == Ck.Ids() : Sh.Ids}:
-  Equal.trans(Sh.Ids, F.Fix.ids(Ck.Fix(a, lane, more, t)), F.Fix.ids(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}), Ck.Ids(),
-    Equal.cong(F.Fix, Sh.Ids, f => F.Fix.ids(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, fix.def(a, lane, more, t)),
-    fix.ids.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t))
+  Equal.trans(Sh.Ids, F.Fix.ids(Ck.Fix(a, lane, more, t)), F.Fix.ids(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}), Ck.Ids(),
+    Equal.cong(F.Fix, Sh.Ids, f => F.Fix.ids(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, fix.def(a, lane, more, t)),
+    fix.ids.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t))
 
-def fix.ss(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {S.Made.ss(28n, Ck.First()) == F.Fix.ss(Ck.Fix(a, lane, more, t)) : List<&2, U32>}:
-  Equal.trans(List<&2, U32>, S.Made.ss(28n, Ck.First()), F.Fix.ss(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}), F.Fix.ss(Ck.Fix(a, lane, more, t)),
-    fix.ss.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t),
-    Equal.cong(F.Fix, List<&2, U32>, f => F.Fix.ss(f), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, Ck.Fix(a, lane, more, t),
-      Equal.sym(F.Fix, Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, fix.def(a, lane, more, t))))
+def fix.ss(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {S.Made.ss(Nu.n28(), Ck.First()) == F.Fix.ss(Ck.Fix(a, lane, more, t)) : List<&2, U32>}:
+  Equal.trans(List<&2, U32>, S.Made.ss(Nu.n28(), Ck.First()), F.Fix.ss(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}), F.Fix.ss(Ck.Fix(a, lane, more, t)),
+    fix.ss.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t),
+    Equal.cong(F.Fix, List<&2, U32>, f => F.Fix.ss(f), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, Ck.Fix(a, lane, more, t),
+      Equal.sym(F.Fix, Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, fix.def(a, lane, more, t))))
 
-def fix.nx(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {S.Made.nx(28n, Ck.First()) == F.Fix.nx(Ck.Fix(a, lane, more, t)) : U32}:
-  Equal.trans(U32, S.Made.nx(28n, Ck.First()), F.Fix.nx(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}), F.Fix.nx(Ck.Fix(a, lane, more, t)),
-    fix.nx.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t),
-    Equal.cong(F.Fix, U32, f => F.Fix.nx(f), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, Ck.Fix(a, lane, more, t),
-      Equal.sym(F.Fix, Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, fix.def(a, lane, more, t))))
+def fix.nx(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {S.Made.nx(Nu.n28(), Ck.First()) == F.Fix.nx(Ck.Fix(a, lane, more, t)) : U32}:
+  Equal.trans(U32, S.Made.nx(Nu.n28(), Ck.First()), F.Fix.nx(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}), F.Fix.nx(Ck.Fix(a, lane, more, t)),
+    fix.nx.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t),
+    Equal.cong(F.Fix, U32, f => F.Fix.nx(f), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, Ck.Fix(a, lane, more, t),
+      Equal.sym(F.Fix, Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, fix.def(a, lane, more, t))))
 
 def fix.me(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {Mm.Self{a, 0n, Mm.Clock.new()} == F.Fix.me(Ck.Fix(a, lane, more, t)) : Mm.Self}:
-  Equal.trans(Mm.Self, Mm.Self{a, 0n, Mm.Clock.new()}, F.Fix.me(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}), F.Fix.me(Ck.Fix(a, lane, more, t)),
-    fix.me.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t),
-    Equal.cong(F.Fix, Mm.Self, f => F.Fix.me(f), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, Ck.Fix(a, lane, more, t),
-      Equal.sym(F.Fix, Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, fix.def(a, lane, more, t))))
+  Equal.trans(Mm.Self, Mm.Self{a, 0n, Mm.Clock.new()}, F.Fix.me(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}), F.Fix.me(Ck.Fix(a, lane, more, t)),
+    fix.me.of(Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t),
+    Equal.cong(F.Fix, Mm.Self, f => F.Fix.me(f), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, Ck.Fix(a, lane, more, t),
+      Equal.sym(F.Fix, Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, fix.def(a, lane, more, t))))
 
 def fix.t(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {F.Fix.t(Ck.Fix(a, lane, more, t)) == t : Mm.Buffers}:
   {==}
@@ -98,7 +99,7 @@ def fix.lane(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {F
   {==}
 
 def start.eq(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers, +turns: Nat) ->
-  {Start(a, lane, more, t, turns) == W.Start(Ck.Fix(a, lane, more, t), 28n, S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns) : Ln.Lane}:
+  {Start(a, lane, more, t, turns) == W.Start(Ck.Fix(a, lane, more, t), Nu.n28(), S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns) : Ln.Lane}:
   {==}
 
 def zero.is() -> {Zero() == 18 : U32}:
@@ -126,7 +127,7 @@ def var0.eq(-u: Unit) -> {Sh.Ids.var(Ck.Ids(), 0) == St.Var0() : U32}:
     Equal.sym(U32, St.Var0(), 92, var0.is()))
 
 def Vals0() -> F.Vals():
-  S.Made.vals(28n, 92, Ck.First(), Tr.Tree.none{})
+  S.Made.vals(Nu.n28(), 92, Ck.First(), Tr.Tree.none{})
 
 def st.vals.is() -> {St.Vals() == Vals0() : F.Vals()}:
   {==}
@@ -134,15 +135,15 @@ def st.vals.is() -> {St.Vals() == Vals0() : F.Vals()}:
 def w.vals.def(n: Nat, +id: U32, +nx: U32) -> {W.Vals(n, id, nx) == S.Made.vals(n, id, nx, Tr.Tree.none{}) : F.Vals()}:
   {==}
 
-def vals0.def() -> {S.Made.vals(28n, 92, Ck.First(), Tr.Tree.none{}) == Vals0() : F.Vals()}:
+def vals0.def() -> {S.Made.vals(Nu.n28(), 92, Ck.First(), Tr.Tree.none{}) == Vals0() : F.Vals()}:
   {==}
 
-def vals.eq(-u: Unit) -> {W.Vals(28n, St.Var0(), Ck.First()) == St.Vals() : F.Vals()}:
-  Equal.trans(F.Vals(), W.Vals(28n, St.Var0(), Ck.First()), S.Made.vals(28n, St.Var0(), Ck.First(), Tr.Tree.none{}), St.Vals(),
-    w.vals.def(28n, St.Var0(), Ck.First()),
-    Equal.trans(F.Vals(), S.Made.vals(28n, St.Var0(), Ck.First(), Tr.Tree.none{}), S.Made.vals(28n, 92, Ck.First(), Tr.Tree.none{}), St.Vals(),
-      Equal.cong(U32, F.Vals(), id => S.Made.vals(28n, id, Ck.First(), Tr.Tree.none{}), St.Var0(), 92, var0.is()),
-      Equal.trans(F.Vals(), S.Made.vals(28n, 92, Ck.First(), Tr.Tree.none{}), Vals0(), St.Vals(),
+def vals.eq(-u: Unit) -> {W.Vals(Nu.n28(), St.Var0(), Ck.First()) == St.Vals() : F.Vals()}:
+  Equal.trans(F.Vals(), W.Vals(Nu.n28(), St.Var0(), Ck.First()), S.Made.vals(Nu.n28(), St.Var0(), Ck.First(), Tr.Tree.none{}), St.Vals(),
+    w.vals.def(Nu.n28(), St.Var0(), Ck.First()),
+    Equal.trans(F.Vals(), S.Made.vals(Nu.n28(), St.Var0(), Ck.First(), Tr.Tree.none{}), S.Made.vals(Nu.n28(), 92, Ck.First(), Tr.Tree.none{}), St.Vals(),
+      Equal.cong(U32, F.Vals(), id => S.Made.vals(Nu.n28(), id, Ck.First(), Tr.Tree.none{}), St.Var0(), 92, var0.is()),
+      Equal.trans(F.Vals(), S.Made.vals(Nu.n28(), 92, Ck.First(), Tr.Tree.none{}), Vals0(), St.Vals(),
         vals0.def(),
         Equal.sym(F.Vals(), St.Vals(), Vals0(), st.vals.is()))))
 
@@ -297,7 +298,7 @@ def input.eq(+lane: U32, +more: List<&2, Sx.Val>) -> {Tr.Tree.set(Sx.Val, Tr.Tre
 def first.eq() -> {1073741824 == Ck.First() : U32}:
   {==}
 
-def vars.count.eq() -> {U32.to_nat(Ma.Vars.count()) == 28n : Nat}:
+def vars.count.eq() -> {U32.to_nat(Ma.Vars.count()) == Nu.n28() : Nat}:
   {==}
 
 def start.lane.eq(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers, +turns: Nat) ->
@@ -313,10 +314,10 @@ def start.lane.eq(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers, 
         Tt.Vars.clear(U32.to_nat(Ma.Vars.count()), Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0),
           Tt.Tail.code(S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())))),
       Tt.Tail.end(S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())), None{}, turns},
-    W.Start(Ck.Fix(a, lane, more, t), 28n, S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns),
+    W.Start(Ck.Fix(a, lane, more, t), Nu.n28(), S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns),
     Start(a, lane, more, t, turns),
     lane.start.match(Mm.Self{a, 0n, Mm.Clock.new()}, Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, St.Number(lane, more)), St.Input(lane, more),
-      1073741824, Ck.First(), Ck.Label(), U32.to_nat(Ma.Vars.count()), 28n, Sh.Ids.var(Ck.Ids(), 0), St.Var0(), Sh.Ids.const(Ck.Ids(), 0), Zero(),
+      1073741824, Ck.First(), Ck.Label(), U32.to_nat(Ma.Vars.count()), Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), St.Var0(), Sh.Ids.const(Ck.Ids(), 0), Zero(),
       S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()),
       S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()),
       turns, Ck.Fix(a, lane, more, t),
@@ -326,7 +327,7 @@ def start.lane.eq(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers, 
         Ck.Ids(), F.Fix.ids(Ck.Fix(a, lane, more, t)),
         Equal.sym(Sh.Ids, F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Ids(), fix.ids(a, lane, more, t)))),
     Equal.sym(Ln.Lane, Start(a, lane, more, t, turns),
-      W.Start(Ck.Fix(a, lane, more, t), 28n, S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns),
+      W.Start(Ck.Fix(a, lane, more, t), Nu.n28(), S.Shader.first(Ck.A(Ma.Machine.shader()), F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns),
       start.eq(a, lane, more, t, turns)))
 
 def start.call(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers, +turns: Nat) ->
@@ -449,15 +450,15 @@ def globals.of(+f: F.Fix, +v1: F.Vals(), +v2: F.Vals(), +ids: Sh.Ids, +ss: List<
     (%es : F.Vars(_, 0, f, v2); hv)),
    (hb, hi))
 
-def globals(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> F.Globals(Ck.Fix(a, lane, more, t), W.Vals(28n, St.Var0(), Ck.First())):
-  globals.of(Ck.Fix(a, lane, more, t), W.Vals(28n, St.Var0(), Ck.First()), St.Vals(), Ck.Ids(), S.Made.ss(28n, Ck.First()),
+def globals(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> F.Globals(Ck.Fix(a, lane, more, t), W.Vals(Nu.n28(), St.Var0(), Ck.First())):
+  globals.of(Ck.Fix(a, lane, more, t), W.Vals(Nu.n28(), St.Var0(), Ck.First()), St.Vals(), Ck.Ids(), S.Made.ss(Nu.n28(), Ck.First()),
     vals.eq(Unit{}), fix.ids(a, lane, more, t), fix.ss(a, lane, more, t),
     St.consts(a, lane, more, t), St.vars(a, lane, more, t), St.bufs(a, lane, more, t), St.input(a, lane, more, t))
 
-def seen(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> X.Seen(Ck.Fix(a, lane, more, t), S.Zeros(U32.to_nat(Ma.Vars.count())), W.Clear(28n, Ck.First(), St.Input(lane, more))):
+def seen(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> X.Seen(Ck.Fix(a, lane, more, t), S.Zeros(U32.to_nat(Ma.Vars.count())), W.Clear(Nu.n28(), Ck.First(), St.Input(lane, more))):
   (St.slots(lane, more), St.number(lane, more))
 
-def made.eq(+lane: U32, +more: List<&2, Sx.Val>) -> {S.Made.vt(28n, Ck.First(), St.Input(lane, more)) == St.Made(lane, more) : F.Vals()}:
+def made.eq(+lane: U32, +more: List<&2, Sx.Val>) -> {S.Made.vt(Nu.n28(), Ck.First(), St.Input(lane, more)) == St.Made(lane, more) : F.Vals()}:
   {==}
 
 def ready.eq(+ss: List<&2, U32>, +id: U32, +f: F.Fix, +v1: F.Vals(), +v2: F.Vals(), +vt1: F.Vals(), +vt2: F.Vals(),
@@ -466,10 +467,10 @@ def ready.eq(+ss: List<&2, U32>, +id: U32, +f: F.Fix, +v1: F.Vals(), +v2: F.Vals
   %Equal.sym(F.Vals(), vt1, vt2, evt) : S.Ready(ss, id, f, v2, _)
   h
 
-def ready(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> S.Ready(S.Made.ss(28n, Ck.First()), St.Var0(), Ck.Fix(a, lane, more, t), W.Vals(28n, St.Var0(), Ck.First()), S.Made.vt(28n, Ck.First(), St.Input(lane, more))):
-  ready.eq(S.Made.ss(28n, Ck.First()), St.Var0(), Ck.Fix(a, lane, more, t),
-    W.Vals(28n, St.Var0(), Ck.First()), St.Vals(),
-    S.Made.vt(28n, Ck.First(), St.Input(lane, more)), St.Made(lane, more),
+def ready(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> S.Ready(S.Made.ss(Nu.n28(), Ck.First()), St.Var0(), Ck.Fix(a, lane, more, t), W.Vals(Nu.n28(), St.Var0(), Ck.First()), S.Made.vt(Nu.n28(), Ck.First(), St.Input(lane, more))):
+  ready.eq(S.Made.ss(Nu.n28(), Ck.First()), St.Var0(), Ck.Fix(a, lane, more, t),
+    W.Vals(Nu.n28(), St.Var0(), Ck.First()), St.Vals(),
+    S.Made.vt(Nu.n28(), Ck.First(), St.Input(lane, more)), St.Made(lane, more),
     vals.eq(Unit{}), made.eq(lane, more), St.ready(a, lane, more, t))
 
 def has.eq(+f: F.Fix, +v1: F.Vals(), +v2: F.Vals(), +x1: U32, +x2: U32, +w: Sx.Val,
@@ -478,8 +479,8 @@ def has.eq(+f: F.Fix, +v1: F.Vals(), +v2: F.Vals(), +x1: U32, +x2: U32, +w: Sx.V
   %Equal.sym(U32, x1, x2, ex) : F.Has(f, v2, _, w)
   h
 
-def zero(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> F.Has(Ck.Fix(a, lane, more, t), W.Vals(28n, St.Var0(), Ck.First()), Zero(), Sp.Lit(0)):
-  has.eq(Ck.Fix(a, lane, more, t), W.Vals(28n, St.Var0(), Ck.First()), St.Vals(), Zero(), Sh.Ids.const(Ck.Ids(), 0), Sp.Lit(0),
+def zero(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> F.Has(Ck.Fix(a, lane, more, t), W.Vals(Nu.n28(), St.Var0(), Ck.First()), Zero(), Sp.Lit(0)):
+  has.eq(Ck.Fix(a, lane, more, t), W.Vals(Nu.n28(), St.Var0(), Ck.First()), St.Vals(), Zero(), Sh.Ids.const(Ck.Ids(), 0), Sp.Lit(0),
     vals.eq(Unit{}), zero.eq(Unit{}), St.zero(a, lane, more, t))
 
 # the steps after the variables are made and cleared, when the loop ends in k turns
@@ -495,23 +496,23 @@ def cost.eq(+k: Nat) -> {Cost(k) == S.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.
 # LAW: the lane ends, and leaves the buffers that the shader's meaning gives
 def lone(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +k: Nat, +m: Mm.Buffers, +s: Me.St, +left: Nat, +bs: Mm.Buffers, h: {S.Shader.run(Ma.Machine.shader(), k, lane, m) == Some{s} : Maybe<&2, Me.St>},
   +mem: E.Mem(a, bs, m), +le: L.Le(Cost(k), left)) ->
-  L.Goes(Nat.add(28n, Nat.add(28n, Cost(k))), Ck.Code(), C.St.bs(s), Start(a, lane, more, C.St.bs(s), Nat.add(28n, Nat.add(28n, left))), bs):
+  L.Goes(Nat.add(Nu.n28(), Nat.add(Nu.n28(), Cost(k))), Ck.Code(), C.St.bs(s), Start(a, lane, more, C.St.bs(s), Nat.add(Nu.n28(), Nat.add(Nu.n28(), left))), bs):
   +t = C.St.bs(s)
   +f = Ck.Fix(a, lane, more, t)
   +sa = Ck.A(Ma.Machine.shader())
   +st = Ck.T(Ma.Machine.shader())
   +sb = Ck.B(Ma.Machine.shader())
   +sc = Ck.Z(Ma.Machine.shader())
-  +turns = Nat.add(28n, Nat.add(28n, left))
+  +turns = Nat.add(Nu.n28(), Nat.add(Nu.n28(), left))
   %Equal.sym(Nat, Cost(k), S.Shader.cost(sa, st, sb, sc, k), cost.eq(k)) :
-    L.Goes(Nat.add(28n, Nat.add(28n, _)), Ck.Code(), t, Start(a, lane, more, t, turns), bs)
+    L.Goes(Nat.add(Nu.n28(), Nat.add(Nu.n28(), _)), Ck.Code(), t, Start(a, lane, more, t, turns), bs)
   %fix.c(a, lane, more, t) :
-    L.Goes(Nat.add(28n, Nat.add(28n, S.Shader.cost(sa, st, sb, sc, k))), _, t, Start(a, lane, more, t, turns), bs)
+    L.Goes(Nat.add(Nu.n28(), Nat.add(Nu.n28(), S.Shader.cost(sa, st, sb, sc, k))), _, t, Start(a, lane, more, t, turns), bs)
   %fix.t(a, lane, more, t) :
-    L.Goes(Nat.add(28n, Nat.add(28n, S.Shader.cost(sa, st, sb, sc, k))), F.Fix.c(f), _, Start(a, lane, more, t, turns), bs)
-  %Equal.sym(Ln.Lane, Start(a, lane, more, t, turns), W.Start(f, 28n, S.Shader.first(sa, F.Fix.ids(f), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns), start.eq(a, lane, more, t, turns)) :
-    L.Goes(Nat.add(28n, Nat.add(28n, S.Shader.cost(sa, st, sb, sc, k))), F.Fix.c(f), F.Fix.t(f), _, bs)
-  W.whole(Ma.Vars.count(), sa, st, sb, sc, 28n, f, Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), k, m, s, left, bs,
+    L.Goes(Nat.add(Nu.n28(), Nat.add(Nu.n28(), S.Shader.cost(sa, st, sb, sc, k))), F.Fix.c(f), _, Start(a, lane, more, t, turns), bs)
+  %Equal.sym(Ln.Lane, Start(a, lane, more, t, turns), W.Start(f, Nu.n28(), S.Shader.first(sa, F.Fix.ids(f), Ck.Label()), Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), turns), start.eq(a, lane, more, t, turns)) :
+    L.Goes(Nat.add(Nu.n28(), Nat.add(Nu.n28(), S.Shader.cost(sa, st, sb, sc, k))), F.Fix.c(f), F.Fix.t(f), _, bs)
+  W.whole(Ma.Vars.count(), sa, st, sb, sc, Nu.n28(), f, Ck.Label(), St.Var0(), Zero(), Ck.First(), St.Input(lane, more), k, m, s, left, bs,
     yes.of(S.Shader.ok(sa, st, sb, sc, f, Ck.Label()), Ck.ok(a, lane, more, t)), placed(a, lane, more, t),
     fix.ss(a, lane, more, t), fix.nx(a, lane, more, t), globals(a, lane, more, t), seen(a, lane, more, t), ready(a, lane, more, t), zero(a, lane, more, t),
     (%parts() : {S.Shader.run(_, k, F.Fix.lane(f), m) == Some{s} : Maybe<&2, Me.St>};

@@ -13,6 +13,7 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/eight.bend as Ei
 import ../../Link/impl.bend as Lk
 import ../../Build/proofs/status_code.bend as Sc
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # One byte more
 # -------------
@@ -40,57 +41,57 @@ def sleb.step(+k: Nat, +x: U32, +n: Nat, h: {Nat.is_le(Sc.Sleb.room(k, 0, Lb.Leb
 def Low(+w: Nat, +k: Nat, x: Word(w)) -> Word(Nat.add(w, k)):
   Sd.Word.pad(w, k, x)
 
-def low7(w: Word(7n)) -> {Nat.is_le(Lk.Uleb.room(U32{Low(7n, 25n, w)}), 1n) == True{} : Bool}:
+def low7(w: Word(7n)) -> {Nat.is_le(Lk.Uleb.room(U32{Low(7n, Nu.n25(), w)}), 1n) == True{} : Bool}:
   match w:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}:
       {==}
 
-def low14(w: Word(14n)) -> {Nat.is_le(Lk.Uleb.room(U32{Low(14n, 18n, w)}), 2n) == True{} : Bool}:
+def low14(w: Word(14n)) -> {Nat.is_le(Lk.Uleb.room(U32{Low(14n, Nu.n18(), w)}), 2n) == True{} : Bool}:
   match w:
     case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WNil{}}}}}}}}}}}}}}}:
-      uleb.step(4n, U32{Low(14n, 18n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WNil{}}}}}}}}}}}}}}})}, 1n, {==})
+      uleb.step(4n, U32{Low(14n, Nu.n18(), WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WNil{}}}}}}}}}}}}}}})}, 1n, {==})
 
-def low13(w: Word(13n)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(13n, 19n, w)}), 2n) == True{} : Bool}:
+def low13(w: Word(13n)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(13n, Nu.n19(), w)}), 2n) == True{} : Bool}:
   match w:
     case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WNil{}}}}}}}}}}}}}}:
-      sleb.step(9n, U32{Low(13n, 19n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WNil{}}}}}}}}}}}}}})}, 1n, {==})
+      sleb.step(9n, U32{Low(13n, Nu.n19(), WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WNil{}}}}}}}}}}}}}})}, 1n, {==})
 
-def low20(w: Word(20n)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(20n, 12n, w)}), 3n) == True{} : Bool}:
+def low20(w: Word(Nu.n20())) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(Nu.n20(), 12n, w)}), 3n) == True{} : Bool}:
   match w:
     case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WNil{}}}}}}}}}}}}}}}}}}}}}:
-      +x = {U32{Low(20n, 12n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WNil{}}}}}}}}}}}}}}}}}}}}})} : U32}
+      +x = {U32{Low(Nu.n20(), 12n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WNil{}}}}}}}}}}}}}}}}}}}}})} : U32}
       sleb.step(9n, x, 2n, sleb.step(8n, Lb.Leb.next(0, x), 1n, {==}))
 
-def low21(w: Word(21n)) -> {Nat.is_le(Lk.Uleb.room(U32{Low(21n, 11n, w)}), 3n) == True{} : Bool}:
+def low21(w: Word(Nu.n21())) -> {Nat.is_le(Lk.Uleb.room(U32{Low(Nu.n21(), 11n, w)}), 3n) == True{} : Bool}:
   match w:
     case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WNil{}}}}}}}}}}}}}}}}}}}}}}:
-      +x = {U32{Low(21n, 11n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WNil{}}}}}}}}}}}}}}}}}}}}}})} : U32}
+      +x = {U32{Low(Nu.n21(), 11n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WNil{}}}}}}}}}}}}}}}}}}}}}})} : U32}
       uleb.step(4n, x, 2n, uleb.step(3n, U32.shrn(x, 7n), 1n, {==}))
 
-def low27(w: Word(27n)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(27n, 5n, w)}), 4n) == True{} : Bool}:
+def low27(w: Word(Nu.n27())) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(Nu.n27(), 5n, w)}), 4n) == True{} : Bool}:
   match w:
     case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      +x = {U32{Low(27n, 5n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}})} : U32}
+      +x = {U32{Low(Nu.n27(), 5n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}})} : U32}
       sleb.step(9n, x, 3n, sleb.step(8n, Lb.Leb.next(0, x), 2n, sleb.step(7n, Lb.Leb.next(0, Lb.Leb.next(0, x)), 1n, {==})))
 
 # the number n, as Emit has it
-def bits7(+n: Nat, +f: {N.fits(7n, n) == True{} : Bool}) -> {U32{Low(7n, 25n, N.from(7n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(7n, 25n, N.from(7n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(7n, 25n, N.from(7n, n)), N.from(32n, n), N.pad(n, 7n, 25n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
+def bits7(+n: Nat, +f: {N.fits(7n, n) == True{} : Bool}) -> {U32{Low(7n, Nu.n25(), N.from(7n, n))} == U32.from_nat(n) : U32}:
+  Equal.trans(U32, U32{Low(7n, Nu.n25(), N.from(7n, n))}, U32{N.from(Nu.n32(), n)}, U32.from_nat(n), Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Low(7n, Nu.n25(), N.from(7n, n)), N.from(Nu.n32(), n), N.pad(n, 7n, Nu.n25(), f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)))
 
-def bits14(+n: Nat, +f: {N.fits(14n, n) == True{} : Bool}) -> {U32{Low(14n, 18n, N.from(14n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(14n, 18n, N.from(14n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(14n, 18n, N.from(14n, n)), N.from(32n, n), N.pad(n, 14n, 18n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
+def bits14(+n: Nat, +f: {N.fits(14n, n) == True{} : Bool}) -> {U32{Low(14n, Nu.n18(), N.from(14n, n))} == U32.from_nat(n) : U32}:
+  Equal.trans(U32, U32{Low(14n, Nu.n18(), N.from(14n, n))}, U32{N.from(Nu.n32(), n)}, U32.from_nat(n), Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Low(14n, Nu.n18(), N.from(14n, n)), N.from(Nu.n32(), n), N.pad(n, 14n, Nu.n18(), f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)))
 
-def bits21(+n: Nat, +f: {N.fits(21n, n) == True{} : Bool}) -> {U32{Low(21n, 11n, N.from(21n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(21n, 11n, N.from(21n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(21n, 11n, N.from(21n, n)), N.from(32n, n), N.pad(n, 21n, 11n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
+def bits21(+n: Nat, +f: {N.fits(Nu.n21(), n) == True{} : Bool}) -> {U32{Low(Nu.n21(), 11n, N.from(Nu.n21(), n))} == U32.from_nat(n) : U32}:
+  Equal.trans(U32, U32{Low(Nu.n21(), 11n, N.from(Nu.n21(), n))}, U32{N.from(Nu.n32(), n)}, U32.from_nat(n), Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Low(Nu.n21(), 11n, N.from(Nu.n21(), n)), N.from(Nu.n32(), n), N.pad(n, Nu.n21(), 11n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)))
 
-def bits13(+n: Nat, +f: {N.fits(13n, n) == True{} : Bool}) -> {U32{Low(13n, 19n, N.from(13n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(13n, 19n, N.from(13n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(13n, 19n, N.from(13n, n)), N.from(32n, n), N.pad(n, 13n, 19n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
+def bits13(+n: Nat, +f: {N.fits(13n, n) == True{} : Bool}) -> {U32{Low(13n, Nu.n19(), N.from(13n, n))} == U32.from_nat(n) : U32}:
+  Equal.trans(U32, U32{Low(13n, Nu.n19(), N.from(13n, n))}, U32{N.from(Nu.n32(), n)}, U32.from_nat(n), Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Low(13n, Nu.n19(), N.from(13n, n)), N.from(Nu.n32(), n), N.pad(n, 13n, Nu.n19(), f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)))
 
-def bits20(+n: Nat, +f: {N.fits(20n, n) == True{} : Bool}) -> {U32{Low(20n, 12n, N.from(20n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(20n, 12n, N.from(20n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(20n, 12n, N.from(20n, n)), N.from(32n, n), N.pad(n, 20n, 12n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
+def bits20(+n: Nat, +f: {N.fits(Nu.n20(), n) == True{} : Bool}) -> {U32{Low(Nu.n20(), 12n, N.from(Nu.n20(), n))} == U32.from_nat(n) : U32}:
+  Equal.trans(U32, U32{Low(Nu.n20(), 12n, N.from(Nu.n20(), n))}, U32{N.from(Nu.n32(), n)}, U32.from_nat(n), Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Low(Nu.n20(), 12n, N.from(Nu.n20(), n)), N.from(Nu.n32(), n), N.pad(n, Nu.n20(), 12n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)))
 
-def bits27(+n: Nat, +f: {N.fits(27n, n) == True{} : Bool}) -> {U32{Low(27n, 5n, N.from(27n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(27n, 5n, N.from(27n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(27n, 5n, N.from(27n, n)), N.from(32n, n), N.pad(n, 27n, 5n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
+def bits27(+n: Nat, +f: {N.fits(Nu.n27(), n) == True{} : Bool}) -> {U32{Low(Nu.n27(), 5n, N.from(Nu.n27(), n))} == U32.from_nat(n) : U32}:
+  Equal.trans(U32, U32{Low(Nu.n27(), 5n, N.from(Nu.n27(), n))}, U32{N.from(Nu.n32(), n)}, U32.from_nat(n), Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Low(Nu.n27(), 5n, N.from(Nu.n27(), n)), N.from(Nu.n32(), n), N.pad(n, Nu.n27(), 5n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)))
 
 # Naturals
 # --------
@@ -104,35 +105,35 @@ def room14(+n: Nat, +f: {N.fits(14n, n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb
   %bits14(n, f) : {Nat.is_le(Lk.Uleb.room(_), 2n) == True{} : Bool}
   low14(N.from(14n, n))
 
-def room21(+n: Nat, +f: {N.fits(21n, n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(n)), 3n) == True{} : Bool}:
+def room21(+n: Nat, +f: {N.fits(Nu.n21(), n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(n)), 3n) == True{} : Bool}:
   %bits21(n, f) : {Nat.is_le(Lk.Uleb.room(_), 3n) == True{} : Bool}
-  low21(N.from(21n, n))
+  low21(N.from(Nu.n21(), n))
 
 def signed13(+n: Nat, +f: {N.fits(13n, n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(n)), 2n) == True{} : Bool}:
   %bits13(n, f) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 2n) == True{} : Bool}
   low13(N.from(13n, n))
 
-def signed20(+n: Nat, +f: {N.fits(20n, n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(n)), 3n) == True{} : Bool}:
+def signed20(+n: Nat, +f: {N.fits(Nu.n20(), n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(n)), 3n) == True{} : Bool}:
   %bits20(n, f) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 3n) == True{} : Bool}
-  low20(N.from(20n, n))
+  low20(N.from(Nu.n20(), n))
 
-def signed27(+n: Nat, +f: {N.fits(27n, n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(n)), 4n) == True{} : Bool}:
+def signed27(+n: Nat, +f: {N.fits(Nu.n27(), n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(n)), 4n) == True{} : Bool}:
   %bits27(n, f) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 4n) == True{} : Bool}
-  low27(N.from(27n, n))
+  low27(N.from(Nu.n27(), n))
 
 # 8 times n, as the two halves of a constant
-def eight.of(+n: Nat, +m: Nat, p: K.P2({U32.shrn(U32.from_nat(n), 29n) == 0 : U32}, {U32.shln(U32.from_nat(n), 3n) == U32.from_nat(Q.times2(3n, n)) : U32}), h: {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(Q.times2(3n, n))), m) == True{} : Bool}) ->
-  {Nat.is_le(Sc.Sleb.room(10n, U32.shrn(U32.from_nat(n), 29n), U32.shln(U32.from_nat(n), 3n)), m) == True{} : Bool}:
+def eight.of(+n: Nat, +m: Nat, p: K.P2({U32.shrn(U32.from_nat(n), Nu.n29()) == 0 : U32}, {U32.shln(U32.from_nat(n), 3n) == U32.from_nat(Q.times2(3n, n)) : U32}), h: {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(Q.times2(3n, n))), m) == True{} : Bool}) ->
+  {Nat.is_le(Sc.Sleb.room(10n, U32.shrn(U32.from_nat(n), Nu.n29()), U32.shln(U32.from_nat(n), 3n)), m) == True{} : Bool}:
   (z, y) = p
-  %Equal.sym(U32, U32.shrn(U32.from_nat(n), 29n), 0, z) : {Nat.is_le(Sc.Sleb.room(10n, _, U32.shln(U32.from_nat(n), 3n)), m) == True{} : Bool}
+  %Equal.sym(U32, U32.shrn(U32.from_nat(n), Nu.n29()), 0, z) : {Nat.is_le(Sc.Sleb.room(10n, _, U32.shln(U32.from_nat(n), 3n)), m) == True{} : Bool}
   %Equal.sym(U32, U32.shln(U32.from_nat(n), 3n), U32.from_nat(Q.times2(3n, n)), y) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), m) == True{} : Bool}
   h
 
-def eight20(+n: Nat, +f: {N.fits(20n, Q.times2(3n, n)) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, U32.shrn(U32.from_nat(n), 29n), U32.shln(U32.from_nat(n), 3n)), 3n) == True{} : Bool}:
-  eight.of(n, 3n, Ei.small(n, N.fits.more(20n, 12n, Q.times2(3n, n), f)), signed20(Q.times2(3n, n), f))
+def eight20(+n: Nat, +f: {N.fits(Nu.n20(), Q.times2(3n, n)) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, U32.shrn(U32.from_nat(n), Nu.n29()), U32.shln(U32.from_nat(n), 3n)), 3n) == True{} : Bool}:
+  eight.of(n, 3n, Ei.small(n, N.fits.more(Nu.n20(), 12n, Q.times2(3n, n), f)), signed20(Q.times2(3n, n), f))
 
-def eight27(+n: Nat, +f: {N.fits(27n, Q.times2(3n, n)) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, U32.shrn(U32.from_nat(n), 29n), U32.shln(U32.from_nat(n), 3n)), 4n) == True{} : Bool}:
-  eight.of(n, 4n, Ei.small(n, N.fits.more(27n, 5n, Q.times2(3n, n), f)), signed27(Q.times2(3n, n), f))
+def eight27(+n: Nat, +f: {N.fits(Nu.n27(), Q.times2(3n, n)) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, U32.shrn(U32.from_nat(n), Nu.n29()), U32.shln(U32.from_nat(n), 3n)), 4n) == True{} : Bool}:
+  eight.of(n, 4n, Ei.small(n, N.fits.more(Nu.n27(), 5n, Q.times2(3n, n), f)), signed27(Q.times2(3n, n), f))
 
 # Numbers of 32 bits
 # ------------------

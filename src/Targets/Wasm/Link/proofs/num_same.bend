@@ -18,6 +18,7 @@ import ./num_moves.bend as M
 import ./num_moving.bend as V
 import ./num_state.bend as St
 import ./num_pages.bend as Pa
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def also.one(+f: Lk.Func, +deep: Nat, +g: G.Reg(), +c: U32, +w: Lk.Pages, +p: Nat, h: St.Its(deep, g, c, p, f), hw: St.Whole(g, deep, c, w)) -> S.Has(~Lk.Func, ~Lk.Func.cmp, R.Fs(deep, w, p), f):
   (_, h1) = h
@@ -44,7 +45,7 @@ def way.funcs(+ws: List<&2, Bool>, +deep: Nat, +w: Lk.Pages, +e: {Pa.Whole.depth
   %e : {Lk.Pages.funcs(Pa.Down(ws, w)) == R.Fs(_, w, Pa.Place(ws, 0n, 0n)) : F.Fns()}
   Equal.sym(F.Fns(), R.Fs(Pa.Whole.depth(ws, 0n), w, Pa.Place(ws, 0n, 0n)), Lk.Pages.funcs(Pa.Down(ws, w)),
     Equal.cong(Lk.Pages, F.Fns(), t => Lk.Pages.funcs(t), R.Leaf(Pa.Whole.depth(ws, 0n), w, Pa.Place(ws, 0n, 0n)), Pa.Down(ws, w),
-      Pa.way.leaf(ws, 0n, w, 0n, (%Equal.sym(Nat, Pa.Whole.depth(ws, 0n), deep, e) : {Nat.is_le(_, 32n) == True{} : Bool}; M.few(deep, dp)), {==})))
+      Pa.way.leaf(ws, 0n, w, 0n, (%Equal.sym(Nat, Pa.Whole.depth(ws, 0n), deep, e) : {Nat.is_le(_, Nu.n32()) == True{} : Bool}; M.few(deep, dp)), {==})))
 
 def way.lt(+ws: List<&2, Bool>, +deep: Nat, +e: {Pa.Whole.depth(ws, 0n) == deep : Nat}) -> {Nat.is_lt(Pa.Place(ws, 0n, 0n), R.Two(deep)) == True{} : Bool}:
   %e : {Nat.is_lt(Pa.Place(ws, 0n, 0n), R.Two(_)) == True{} : Bool}

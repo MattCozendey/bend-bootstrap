@@ -28,6 +28,7 @@ import ./name_pair.bend as N
 import ./name_tab.bend as Tb
 import ../../Code/proofs/view.bend as Vc
 import ../../Flow/proofs/view.bend as Vf
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Live pairs of K
 # ---------------
@@ -325,8 +326,8 @@ def imm.parts(v0: Fl.Val, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.
     case Fl.Val.nat{+n}: nat.parts(n, t, s, x, env, r, h, v, e)
     case Fl.Val.word{+n, +w}: word.parts(n, w, t, s, x, env, r, h, v, e)
     case Fl.Val.u32{U32{+w}}:
-      fields.is(Nt.Name.u32(), [Dr.Sym.imm{Fl.Val.word{32n, w}}], t, s, x, env, r, h, D.K.one(D.K.word(32n, w)), {==}, K.and.i(Ks.Val.is_term(D.K.word(32n, w)), True{}, Vd.word.term(32n, w), {==}),
-        K.and.i(Ks.Val.is_clean(D.K.word(32n, w)), True{}, Vd.word.clean(32n, w), {==}), v, e)
+      fields.is(Nt.Name.u32(), [Dr.Sym.imm{Fl.Val.word{Nu.n32(), w}}], t, s, x, env, r, h, D.K.one(D.K.word(Nu.n32(), w)), {==}, K.and.i(Ks.Val.is_term(D.K.word(Nu.n32(), w)), True{}, Vd.word.term(Nu.n32(), w), {==}),
+        K.and.i(Ks.Val.is_clean(D.K.word(Nu.n32(), w)), True{}, Vd.word.clean(Nu.n32(), w), {==}), v, e)
     case Fl.Val.tup{_, _, _}: K.no.use(A.Parts.is(Dr.Parts.no{}, s, x, env, r, v), v, e)
     case Fl.Val.odd{_}: K.no.use(A.Parts.is(Dr.Parts.no{}, s, x, env, r, v), v, e)
     case Fl.Val.con{_, _}: K.no.use(A.Parts.is(Dr.Parts.no{}, s, x, env, r, v), v, e)

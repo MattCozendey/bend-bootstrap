@@ -25,6 +25,7 @@ import ./tag.bend as Tg
 import ./flat.bend as Ft
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -72,7 +73,7 @@ def Lw(+n: Nu.Nums, w: Nt.Wd) -> U32:
 def Held(+n: Nu.Nums, t: Nt.Cell) -> Data:
   match t:
     case Nt.Cell.ctor{+k, +m}:
-      K.P2(Nu.Used(n, k), K.P2({Nat.is_lt(0n, m) == True{} : Bool}, {Nat.is_lt(m, 16n) == True{} : Bool}))
+      K.P2(Nu.Used(n, k), K.P2({Nat.is_lt(0n, m) == True{} : Bool}, {Nat.is_lt(m, Nms.n16()) == True{} : Bool}))
     case _:
       Unit
 
@@ -87,7 +88,7 @@ def Sound(+n: Nu.Nums, w: Nt.Wd) -> Data:
     case Nt.Wd.lab{+k}:
       Nu.Used(n, k)
     case Nt.Wd.hdr{+m, _}:
-      {N.fits(18n, m) == True{} : Bool}
+      {N.fits(Nms.n18(), m) == True{} : Bool}
     # bytes of the host are not a word that a code makes, and neither is the memory of arrays
     case Nt.Wd.raw{_}:
       {False{} == True{} : Bool}
@@ -101,7 +102,7 @@ def Ok(+n: Nu.Nums, +w: Nt.Wd) -> Data:
   K.P2({Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Sound(n, w))
 
 # the bytes bs are those of the word v from the byte i on
-def Bytes(bs: Bs(), +i: Nat, +v: Word(64n)) -> Data:
+def Bytes(bs: Bs(), +i: Nat, +v: Word(Nms.n64())) -> Data:
   match bs:
     case Nil{}:
       Unit
@@ -122,7 +123,7 @@ def Is(+n: Nu.Nums, w: Nt.Wd, +hi: U32, +lo: U32) -> Data:
 
 # a word that a code makes, with its own halves
 def own(+n: Nu.Nums, w: Nt.Wd, h: Ok(n, w)) -> Is(n, w, Hi(n, w), Lw(n, w)):
-  Nv.wd.at.f2(18n, 20n, Type, w, x => Is(n, x, Hi(n, x), Lw(n, x)), x => Whole(n, x, Hi(n, x), Lw(n, x)),
+  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Type, w, x => Is(n, x, Hi(n, x), Lw(n, x)), x => Whole(n, x, Hi(n, x), Lw(n, x)),
     x => T => Ok(n, x) -> T, _ => ok => (ok, ({==}, {==})), {==},
     _ => _ => _ => Unit{},
     +bs => ok => K.ff(Is(n, Nt.Wd.raw{bs}, Hi(n, Nt.Wd.raw{bs}), Lw(n, Nt.Wd.raw{bs})), K.p2.snd({Nt.Wd.fit(Nt.Wd.raw{bs}) == Some{Nt.Wd.raw{bs}} : Maybe<&2, Nt.Wd>}, {False{} == True{} : Bool}, ok)))(h)

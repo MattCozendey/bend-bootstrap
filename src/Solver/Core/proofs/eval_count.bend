@@ -24,6 +24,7 @@ import ./eval_ask.bend as As
 import ./eval_pair.bend as Pr
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nms
 
 # The rule of U32.from_nat
 # ========================
@@ -102,8 +103,8 @@ def one_eq(b: Bool) -> {U32.is_eq(Bool.to_u32(b), 1) == b : Bool}:
       {==}
 
 def low_bit(+n: Nat) -> {U321.Bit(U.U(n)) == Q.odd(n) : Bool}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U321.Bit(_) == Q.odd(n) : Bool}
-  %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {U321.Bit(U32{_}) == Q.odd(n) : Bool}
+  %Equal.sym(U32, U.U(n), U32{N.from(Nms.n32(), n)}, N.u32.from(n)) : {U321.Bit(_) == Q.odd(n) : Bool}
+  %Equal.sym(Word(Nms.n32()), N.from(Nms.n32(), n), WCon{Q.odd(n), N.from(Nms.n31(), Q.half(n))}, Q.from.half(n, Nms.n31())) : {U321.Bit(U32{_}) == Q.odd(n) : Bool}
   {==}
 
 def odd_bit(+n: Nat) -> {U32.is_eq(U32.and(U.U(n), 1), 1) == Q.odd(n) : Bool}:
@@ -136,7 +137,7 @@ def bits_nil(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Che
   Pr.pair(c, w, m, ok, hc, S.Lab.wnil(), S.Lab.unit(), W, K.Kt.end(), W, K.Kt.end(), wnil_is(c, w, l), unit_is(c, w, l), {==}, {==}, Pr.yes(m, W), Pr.yes(m, K.Kt.end()))
 
 def bits_of(
-  -c: St.Ctx, -w: Mg.Rows, n: Nat, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(32n, j)), +f: U32, +t: U32,
+  -c: St.Ctx, -w: Mg.Rows, n: Nat, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(Nms.n32(), j)), +f: U32, +t: U32,
   +bf: Bit<c, w, m, f, K.Kt.bit(False{})>, +bt: Bit<c, w, m, t, K.Kt.bit(True{})>
 ) -> J.Gives(c, w, m, K.Kt.word(n, j), E.Bits.of(n, St.st(m), k, f, t)):
   match n:
@@ -148,26 +149,26 @@ def bits_of(
          %Equal.sym(Bool, U32.is_eq(U32.and(U.U(j), 1), 1), Q.odd(j), odd_bit(j)) : Bit<c, w, m, Bool.pick(U32, _, t, f), K.Kt.bit(Q.odd(j))>;
          bit_pick(Q.odd(j), c, w, m, f, t, bf, bt)),
         K.Kt.word(p, Q.half(j)), E.Bits.of(p, St.st(m), U32.shr(k), f, t),
-        bits_of(c, w, p, m, ok, hc, l, U32.shr(k), Q.half(j), (%Equal.sym(U32, k, U.U(j), ek) : {U32.shr(_) == U.U(Q.half(j)) : U32}; U321.shr.half(j, hj)), Q.half.fits(j, 31n, hj), f, t, bf, bt))
+        bits_of(c, w, p, m, ok, hc, l, U32.shr(k), Q.half(j), (%Equal.sym(U32, k, U.U(j), ek) : {U32.shr(_) == U.U(Q.half(j)) : U32}; U321.shr.half(j, hj)), Q.half.fits(j, Nms.n31(), hj), f, t, bf, bt))
 
 def bit_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, +T: Bk.Term, -X: Bk.Term, pt: St.Is(c, w, t, T), tt: Sl.Tight(T), qt: St.May<m, {T == X : Bk.Term}>) -> Bit<c, w, m, t, X>:
   Bit{T, pt, tt, qt}
 
-def word_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(32n, j)), +f: U32, bf: Bit<c, w, m, f, K.Kt.bit(False{})>, -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(True{}), r)) ->
-  J.Gives(c, w, m, K.Kt.word(32n, j), E.Word.true(r, k, f)):
+def word_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(Nms.n32(), j)), +f: U32, bf: Bit<c, w, m, f, K.Kt.bit(False{})>, -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(True{}), r)) ->
+  J.Gives(c, w, m, K.Kt.word(Nms.n32(), j), E.Word.true(r, k, f)):
   match g:
     case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
-      %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.word(32n, j), E.Word.true(_, k, f))
-      J.ran_later(c, w, m, w2, m2, E.Bits.of(32n, St.st(m2), k, f, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(32n, j) : Bk.Term}, la,
-        bits_of(c, w2, 32n, m2, ok, hc, l, k, j, ek, hj, f, t, bit_later(c, w, m, w2, m2, f, K.Kt.bit(False{}), la, bf), bit_of(c, w2, m2, t, T, K.Kt.bit(True{}), pt, tt, qt)))
+      %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.word(Nms.n32(), j), E.Word.true(_, k, f))
+      J.ran_later(c, w, m, w2, m2, E.Bits.of(Nms.n32(), St.st(m2), k, f, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(Nms.n32(), j) : Bk.Term}, la,
+        bits_of(c, w2, Nms.n32(), m2, ok, hc, l, k, j, ek, hj, f, t, bit_later(c, w, m, w2, m2, f, K.Kt.bit(False{}), la, bf), bit_of(c, w2, m2, t, T, K.Kt.bit(True{}), pt, tt, qt)))
 
-def word_false(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(32n, j)), -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(False{}), r)) ->
-  J.Gives(c, w, m, K.Kt.word(32n, j), E.Word.false(r, k)):
+def word_false(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(Nms.n32(), j)), -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(False{}), r)) ->
+  J.Gives(c, w, m, K.Kt.word(Nms.n32(), j), E.Word.false(r, k)):
   match g:
     case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
-      %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.word(32n, j), E.Word.false(_, k))
+      %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.word(Nms.n32(), j), E.Word.false(_, k))
       +L = {Bk.Term.Lab{Cn.Tru()} : Bk.Term}
-      J.ran_later(c, w, m, w2, m2, E.Word.true(S.Mk.tup(St.st(m2), 1, S.Lab.true(), S.Lab.unit()), k, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(32n, j) : Bk.Term}, la,
+      J.ran_later(c, w, m, w2, m2, E.Word.true(S.Mk.tup(St.st(m2), 1, S.Lab.true(), S.Lab.unit()), k, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(Nms.n32(), j) : Bk.Term}, la,
         word_true(c, w2, m2, hc, l, k, j, ek, hj, t, bit_of(c, w2, m2, t, T, K.Kt.bit(False{}), pt, tt, qt), S.Mk.tup(St.st(m2), 1, S.Lab.true(), S.Lab.unit()),
           Pr.pair(c, w2, m2, ok, hc, S.Lab.true(), S.Lab.unit(), L, K.Kt.end(), L, K.Kt.end(), true_is(c, w2, l), unit_is(c, w2, l), {==}, {==}, Pr.yes(m2, L), Pr.yes(m2, K.Kt.end()))))
 
@@ -190,10 +191,10 @@ def word_end(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.C
         word_lab(c, w2, m2, hc, l, K.Kt.pair(X, K.Kt.end()), S.Mk.tup(St.st(m2), 1, t, S.Lab.unit()),
           Pr.pair(c, w2, m2, ok, hc, t, S.Lab.unit(), T, K.Kt.end(), X, K.Kt.end(), pt, unit_is(c, w2, l), tt, {==}, qt, Pr.yes(m2, K.Kt.end()))))
 
-def word_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(32n, j))) -> J.Gives(c, w, m, K.Kt.u32(j), E.Word.of(St.st(m), k)):
+def word_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(Nms.n32(), j))) -> J.Gives(c, w, m, K.Kt.u32(j), E.Word.of(St.st(m), k)):
   +l = labs(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
   +L = {Bk.Term.Lab{Cn.Fal()} : Bk.Term}
-  word_end(c, w, m, hc, l, K.Kt.word(32n, j), E.Word.false(S.Mk.tup(St.st(m), 1, S.Lab.false(), S.Lab.unit()), k),
+  word_end(c, w, m, hc, l, K.Kt.word(Nms.n32(), j), E.Word.false(S.Mk.tup(St.st(m), 1, S.Lab.false(), S.Lab.unit()), k),
     word_false(c, w, m, hc, l, k, j, ek, hj, S.Mk.tup(St.st(m), 1, S.Lab.false(), S.Lab.unit()),
       Pr.pair(c, w, m, ok, hc, S.Lab.false(), S.Lab.unit(), L, K.Kt.end(), L, K.Kt.end(), false_is(c, w, l), unit_is(c, w, l), {==}, {==}, Pr.yes(m, L), Pr.yes(m, K.Kt.end()))))
 
@@ -249,23 +250,23 @@ def kw(n: Nat, +j: Nat) -> {K.Kt.word(n, j) == Kw(n, N.from(n, j)) : Bk.Term}:
       %Equal.sym(Bk.Term, K.Kt.word(p, Q.half(j)), Kw(p, N.from(p, Q.half(j))), kw(p, Q.half(j))) : {K.Kt.pair(Bk.Term.Lab{K.Nm([87, 67, 111, 110])}, K.Kt.pair(K.Kt.bit(Q.odd(j)), K.Kt.pair(_, K.Kt.end()))) == Kw(1n+p, WCon{Q.odd(j), N.from(p, Q.half(j))}) : Bk.Term}
       {==}
 
-def Wd32(u: U32) -> Word(32n):
+def Wd32(u: U32) -> Word(Nms.n32()):
   match u:
     case U32{x}:
       x
 
-def same_u(+n: Nat, +k: U32, ek: {k == U32.from_nat(n) : U32}) -> {N.from(32n, U32.to_nat(k)) == N.from(32n, n) : Word(32n)}:
+def same_u(+n: Nat, +k: U32, ek: {k == U32.from_nat(n) : U32}) -> {N.from(Nms.n32(), U32.to_nat(k)) == N.from(Nms.n32(), n) : Word(Nms.n32())}:
   +a = U32.to_nat(k)
-  +e: {U32{N.from(32n, a)} == U32{N.from(32n, n)} : U32} = (%N.u32.from(a) : {_ == U32{N.from(32n, n)} : U32}; %N.u32.from(n) : {U32.from_nat(a) == _ : U32}; %Fa.u_at(k, a, {==}) : {_ == U32.from_nat(n) : U32}; ek)
-  Equal.cong(U32, Word(32n), u => Wd32(u), U32{N.from(32n, a)}, U32{N.from(32n, n)}, e)
+  +e: {U32{N.from(Nms.n32(), a)} == U32{N.from(Nms.n32(), n)} : U32} = (%N.u32.from(a) : {_ == U32{N.from(Nms.n32(), n)} : U32}; %N.u32.from(n) : {U32.from_nat(a) == _ : U32}; %Fa.u_at(k, a, {==}) : {_ == U32.from_nat(n) : U32}; ek)
+  Equal.cong(U32, Word(Nms.n32()), u => Wd32(u), U32{N.from(Nms.n32(), a)}, U32{N.from(Nms.n32(), n)}, e)
 
 # the literal of k is the one of n
 def u32_mod(+n: Nat, +k: U32, ek: {k == U32.from_nat(n) : U32}) -> {K.Kt.u32(U32.to_nat(k)) == K.Kt.u32(n) : Bk.Term}:
   +a = U32.to_nat(k)
   +L = {Bk.Term.Lab{K.Nm([85, 51, 50])} : Bk.Term}
-  %Equal.sym(Bk.Term, K.Kt.word(32n, a), Kw(32n, N.from(32n, a)), kw(32n, a)) : {K.Kt.pair(L, K.Kt.pair(_, K.Kt.end())) == K.Kt.u32(n) : Bk.Term}
-  %Equal.sym(Bk.Term, K.Kt.word(32n, n), Kw(32n, N.from(32n, n)), kw(32n, n)) : {K.Kt.pair(L, K.Kt.pair(Kw(32n, N.from(32n, a)), K.Kt.end())) == K.Kt.pair(L, K.Kt.pair(_, K.Kt.end())) : Bk.Term}
-  %Equal.sym(Word(32n), N.from(32n, a), N.from(32n, n), same_u(n, k, ek)) : {K.Kt.pair(L, K.Kt.pair(Kw(32n, _), K.Kt.end())) == K.Kt.pair(L, K.Kt.pair(Kw(32n, N.from(32n, n)), K.Kt.end())) : Bk.Term}
+  %Equal.sym(Bk.Term, K.Kt.word(Nms.n32(), a), Kw(Nms.n32(), N.from(Nms.n32(), a)), kw(Nms.n32(), a)) : {K.Kt.pair(L, K.Kt.pair(_, K.Kt.end())) == K.Kt.u32(n) : Bk.Term}
+  %Equal.sym(Bk.Term, K.Kt.word(Nms.n32(), n), Kw(Nms.n32(), N.from(Nms.n32(), n)), kw(Nms.n32(), n)) : {K.Kt.pair(L, K.Kt.pair(Kw(Nms.n32(), N.from(Nms.n32(), a)), K.Kt.end())) == K.Kt.pair(L, K.Kt.pair(_, K.Kt.end())) : Bk.Term}
+  %Equal.sym(Word(Nms.n32()), N.from(Nms.n32(), a), N.from(Nms.n32(), n), same_u(n, k, ek)) : {K.Kt.pair(L, K.Kt.pair(Kw(Nms.n32(), _), K.Kt.end())) == K.Kt.pair(L, K.Kt.pair(Kw(Nms.n32(), N.from(Nms.n32(), n)), K.Kt.end())) : Bk.Term}
   {==}
 
 # The whole number
@@ -418,7 +419,7 @@ def wbodies(-c: St.Ctx, bs: J.WNats<c>, h: Bodies2(c)) -> Cn.WBodies<St.Ctx.ds(c
 # The word of n bits
 # ------------------
 
-def wd_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +n: Nat, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(32n, j)), +f: U32, bf: Bit<c, w, m, f, K.Kt.bit(False{})>, -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(True{}), r)) ->
+def wd_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +n: Nat, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(Nms.n32(), j)), +f: U32, bf: Bit<c, w, m, f, K.Kt.bit(False{})>, -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(True{}), r)) ->
   J.Gives(c, w, m, K.Kt.word(n, j), E.Wd.true(r, n, k, f)):
   match g:
     case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
@@ -426,7 +427,7 @@ def wd_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ct
       J.ran_later(c, w, m, w2, m2, E.Bits.of(n, St.st(m2), k, f, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(n, j) : Bk.Term}, la,
         bits_of(c, w2, n, m2, ok, hc, l, k, j, ek, hj, f, t, bit_later(c, w, m, w2, m2, f, K.Kt.bit(False{}), la, bf), bit_of(c, w2, m2, t, T, K.Kt.bit(True{}), pt, tt, qt)))
 
-def wd_false(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +n: Nat, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(32n, j)), -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(False{}), r)) ->
+def wd_false(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +n: Nat, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(Nms.n32(), j)), -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(False{}), r)) ->
   J.Gives(c, w, m, K.Kt.word(n, j), E.Wd.false(r, n, k)):
   match g:
     case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
@@ -436,7 +437,7 @@ def wd_false(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.C
         wd_true(c, w2, m2, hc, l, n, k, j, ek, hj, t, bit_of(c, w2, m2, t, T, K.Kt.bit(False{}), pt, tt, qt), S.Mk.tup(St.st(m2), 1, S.Lab.true(), S.Lab.unit()),
           Pr.pair(c, w2, m2, ok, hc, S.Lab.true(), S.Lab.unit(), L, K.Kt.end(), L, K.Kt.end(), true_is(c, w2, l), unit_is(c, w2, l), {==}, {==}, Pr.yes(m2, L), Pr.yes(m2, K.Kt.end()))))
 
-def wd_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +n: Nat, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(32n, j))) -> J.Gives(c, w, m, K.Kt.word(n, j), E.Wd.of(St.st(m), n, k)):
+def wd_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +n: Nat, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: Bo.True(N.fits(Nms.n32(), j))) -> J.Gives(c, w, m, K.Kt.word(n, j), E.Wd.of(St.st(m), n, k)):
   +l = labs(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
   +L = {Bk.Term.Lab{Cn.Fal()} : Bk.Term}
   wd_false(c, w, m, hc, l, n, k, j, ek, hj, S.Mk.tup(St.st(m), 1, S.Lab.false(), S.Lab.unit()),

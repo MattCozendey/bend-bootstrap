@@ -22,6 +22,7 @@ import ../impl.bend as Lk
 import ../edit.bend as Ed
 import ./edit.bend as J
 import ./trail.bend as Tr
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Listed(+l: Lb.Labels, +k: La.Name()) -> Data:
   {Ll.Is(l, k) == Bool.not(La.Mem(Lb.Labels.others(l), k)) : Bool}
@@ -164,7 +165,7 @@ def reuse(+i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Lab
 def clean.slot(+i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>,
   +h: Tr.Trail<Tr.Slots{p, t, Nil{}}, Tr.Slots{q, u, js}>, eq: {Lb.Labels.others(l) == Lb.Labels.others(r) : La.Names()},
   old: Old(Ed.Places.count(p), 0n, sl, p, t, l), b: Uses(Ed.Bodies.get(u, i), r),
-  f: {N.fits(32n, Ed.Places.count(q)) == True{} : Bool}, hi: {Nat.is_lt(i, Ed.Places.count(q)) == True{} : Bool},
+  f: {N.fits(Nu.n32(), Ed.Places.count(q)) == True{} : Bool}, hi: {Nat.is_lt(i, Ed.Places.count(q)) == True{} : Bool},
   dirty: Bool, e: {J.InDirty(js, i) == dirty : Bool}) ->
   J.CleanSlot(dirty, i, sl, u, q, r):
   match dirty:
@@ -178,7 +179,7 @@ def clean.slot(+i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: L
 def clean.match(n: Nat, +i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>,
   +h: Tr.Trail<Tr.Slots{p, t, Nil{}}, Tr.Slots{q, u, js}>, +eq: {Lb.Labels.others(l) == Lb.Labels.others(r) : La.Names()},
   +old: Old(Ed.Places.count(p), 0n, sl, p, t, l), a: Accounted(n, i, u, r),
-  +f: {N.fits(32n, Ed.Places.count(q)) == True{} : Bool}, +end: {Nat.add(i, n) == Ed.Places.count(q) : Nat}) ->
+  +f: {N.fits(Nu.n32(), Ed.Places.count(q)) == True{} : Bool}, +end: {Nat.add(i, n) == Ed.Places.count(q) : Nat}) ->
   J.CleanMatch(n, i, js, sl, u, q, r):
   match n a:
     case 0n _: Unit{}

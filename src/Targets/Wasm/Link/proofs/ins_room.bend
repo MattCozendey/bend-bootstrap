@@ -25,20 +25,21 @@ import ../../../../Book/impl.bend as Bk
 import ./new_mem.bend as Nm
 import ./new_args.bend as Ar
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Numbers
 # -------
 
-def more.bits(-n: Nat, h: {N.fits(Nat.add(13n, 19n), n) == True{} : Bool}) -> {N.fits(32n, n) == True{} : Bool}:
+def more.bits(-n: Nat, h: {N.fits(Nat.add(13n, Nms.n19()), n) == True{} : Bool}) -> {N.fits(Nms.n32(), n) == True{} : Bool}:
   h
 
-def few.bits(-n: Nat, h: {N.fits(Nat.add(16n, 3n), n) == True{} : Bool}) -> {N.fits(19n, n) == True{} : Bool}:
+def few.bits(-n: Nat, h: {N.fits(Nat.add(Nms.n16(), 3n), n) == True{} : Bool}) -> {N.fits(Nms.n19(), n) == True{} : Bool}:
   h
 
 # a memory has at most 2^29 words
-def words.fit(+pages: Nat, +few: A.Few(pages)) -> {N.fits(32n, A.Pages.words(pages)) == True{} : Bool}:
-  %Equal.sym(Nat, A.Pages.words(pages), Q.times2(13n, pages), A.pages.words(pages)) : {N.fits(32n, _) == True{} : Bool}
-  more.bits(Q.times2(13n, pages), Dou.fits.times2(13n, 19n, pages, N.fits.le(19n, pages, Q.times2(16n, 1n), (%A.most() : {Nat.is_le(pages, _) == True{} : Bool}; A.few.le(pages, few) : {Nat.is_le(pages, Q.times2(16n, 1n)) == True{} : Bool}), few.bits(Q.times2(16n, 1n), Dou.fits.times2(16n, 3n, 1n, {==})))))
+def words.fit(+pages: Nat, +few: A.Few(pages)) -> {N.fits(Nms.n32(), A.Pages.words(pages)) == True{} : Bool}:
+  %Equal.sym(Nat, A.Pages.words(pages), Q.times2(13n, pages), A.pages.words(pages)) : {N.fits(Nms.n32(), _) == True{} : Bool}
+  more.bits(Q.times2(13n, pages), Dou.fits.times2(13n, Nms.n19(), pages, N.fits.le(Nms.n19(), pages, Q.times2(Nms.n16(), 1n), (%A.most() : {Nat.is_le(pages, _) == True{} : Bool}; A.few.le(pages, few) : {Nat.is_le(pages, Q.times2(Nms.n16(), 1n)) == True{} : Bool}), few.bits(Q.times2(Nms.n16(), 1n), Dou.fits.times2(Nms.n16(), 3n, 1n, {==})))))
 
 # the room of a memory, as Native counts it
 def words.same(+pages: Nat) -> {Nat.mul(pages, Nt.Page.words()) == A.Pages.words(pages) : Nat}:
@@ -80,7 +81,7 @@ def rest.has(+b: Nat, +a: Nat, +pages: Nat, +pa: {Nat.is_lt(0n, a) == True{} : B
 # ---------------
 
 # the local has the address a, and the register is j words after it
-def hold.make(j: Nat, +a: Nat, +h: Nat, +ls: Pc.Values(), -n: Nu.Nums, +f: {N.fits(32n, Nat.add(j, a)) == True{} : Bool}, +fa: {N.fits(32n, a) == True{} : Bool}, +pa: {Nat.is_lt(0n, a) == True{} : Bool}, +at: Sa.At(ls, h, Ps.Value(Op.Ah(a), Op.Al(a)))) -> Sa.Hold.of(j, Nt.Wd.adr{Nat.add(j, a)}, h, ls, n):
+def hold.make(j: Nat, +a: Nat, +h: Nat, +ls: Pc.Values(), -n: Nu.Nums, +f: {N.fits(Nms.n32(), Nat.add(j, a)) == True{} : Bool}, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +pa: {Nat.is_lt(0n, a) == True{} : Bool}, +at: Sa.At(ls, h, Ps.Value(Op.Ah(a), Op.Al(a)))) -> Sa.Hold.of(j, Nt.Wd.adr{Nat.add(j, a)}, h, ls, n):
   match j:
     case 0n:
       (Op.Ah(a), (Op.Al(a), (at, Sr.adr.ok(n, a, fa))))
@@ -90,9 +91,9 @@ def hold.make(j: Nat, +a: Nat, +h: Nat, +ls: Pc.Values(), -n: Nu.Nums, +f: {N.fi
 # what the local for the register hp says: the address a is in it, and the register is at the
 # address b, i words after a
 def View(+j: U32, +k0: U32, +b: Nat, +ls: Pc.Values()) -> Data:
-  Sigma<&2, &2, Nat, i => Sigma<&2, &2, Nat, a => K.P2({Nat.add(i, a) == b : Nat}, K.P2({k0 == Ar.Off(i) : U32}, K.P2(Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), K.P2({N.fits(32n, a) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool}))))>>
+  Sigma<&2, &2, Nat, i => Sigma<&2, &2, Nat, a => K.P2({Nat.add(i, a) == b : Nat}, K.P2({k0 == Ar.Off(i) : U32}, K.P2(Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), K.P2({N.fits(Nms.n32(), a) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool}))))>>
 
-def view.at(+a: Nat, +ls: Pc.Values(), +j: U32, -n: Nu.Nums, +hi: U32, +lo: U32, +e: Sa.At(ls, U32.to_nat(j), Ps.Value(hi, lo)), r: Re.Is(n, Nt.Wd.adr{a}, hi, lo)) -> K.P2(Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), {N.fits(32n, a) == True{} : Bool}):
+def view.at(+a: Nat, +ls: Pc.Values(), +j: U32, -n: Nu.Nums, +hi: U32, +lo: U32, +e: Sa.At(ls, U32.to_nat(j), Ps.Value(hi, lo)), r: Re.Is(n, Nt.Wd.adr{a}, hi, lo)) -> K.P2(Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), {N.fits(Nms.n32(), a) == True{} : Bool}):
   (+ok, q) = r
   (eh, el) = q
   ((%eh : Sa.At(ls, U32.to_nat(j), Ps.Value(_, Op.Al(a))); %el : Sa.At(ls, U32.to_nat(j), Ps.Value(hi, _)); e : Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a)))), Cm.adr.fits(a, n, ok))
@@ -104,7 +105,7 @@ def adr.of(w: Nt.Wd) -> Nat:
     case _:
       0n
 
-def first(-a: Nat, -ls: Pc.Values(), -j: U32, h: K.P2(Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), {N.fits(32n, a) == True{} : Bool}), p: {Nat.is_lt(0n, a) == True{} : Bool}) -> K.P2(Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), K.P2({N.fits(32n, a) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})):
+def first(-a: Nat, -ls: Pc.Values(), -j: U32, h: K.P2(Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), {N.fits(Nms.n32(), a) == True{} : Bool}), p: {Nat.is_lt(0n, a) == True{} : Bool}) -> K.P2(Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), K.P2({N.fits(Nms.n32(), a) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})):
   (x, y) = h
   (x, (y, p))
 
@@ -139,7 +140,7 @@ def zero.right(c: Nat, +i: Nat, e: {Nat.add(c, i) == 0n : Nat}) -> {i == 0n : Na
       K.zero.succ({i == 0n : Nat}, Nat.add(p, i), Equal.sym(Nat, 1n+Nat.add(p, i), 0n, e))
 
 # only a cell of no words leaves the register in the local
-def when.next(q: Nat, +i: Nat, +k: U32, +k0: U32, -p: Data, +ek: {k == Ar.Off(q) : U32}, +e0: {k0 == Ar.Off(i) : U32}, +f: {N.fits(32n, Q.times2(3n, q)) == True{} : Bool}, ei: {q == 0n : Nat} -> {i == 0n : Nat}, h: Sa.When(U32.is_zero(k0), p)) -> Sa.When(U32.is_zero(k), p):
+def when.next(q: Nat, +i: Nat, +k: U32, +k0: U32, -p: Data, +ek: {k == Ar.Off(q) : U32}, +e0: {k0 == Ar.Off(i) : U32}, +f: {N.fits(Nms.n32(), Q.times2(3n, q)) == True{} : Bool}, ei: {q == 0n : Nat} -> {i == 0n : Nat}, h: Sa.When(U32.is_zero(k0), p)) -> Sa.When(U32.is_zero(k), p):
   match q:
     case 0n:
       %Equal.sym(U32, k, 0, ek) : Sa.When(U32.is_zero(_), p)
@@ -150,14 +151,14 @@ def when.next(q: Nat, +i: Nat, +k: U32, +k0: U32, -p: Data, +ek: {k == Ar.Off(q)
       Unit{}
 
 # the register after the new cell of c words
-def hold.next(+j: U32, +k0: U32, +c: Nat, +l: Nat, +i: Nat, +a: Nat, +pages: Nat, +ls: Pc.Values(), -x: Sx.Wasm.Value, -n: Nu.Nums, +few: A.Few(pages), +ec: {l == c : Nat}, +ek: {k0 == Ar.Off(i) : U32}, +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +fa: {N.fits(32n, a) == True{} : Bool}, +pa: {Nat.is_lt(0n, a) == True{} : Bool},
+def hold.next(+j: U32, +k0: U32, +c: Nat, +l: Nat, +i: Nat, +a: Nat, +pages: Nat, +ls: Pc.Values(), -x: Sx.Wasm.Value, -n: Nu.Nums, +few: A.Few(pages), +ec: {l == c : Nat}, +ek: {k0 == Ar.Off(i) : U32}, +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +pa: {Nat.is_lt(0n, a) == True{} : Bool},
   +bd: {Nat.is_le(Nat.add(c, Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, hw: Sa.When(U32.is_zero(k0), Sa.At(ls, U32.to_nat(j), x))) -> Sa.Hold(Em.Hp.past(Em.Hp.local{j, k0}, l), Nt.Wd.adr{Nat.add(c, Nat.add(i, a))}, x, ls, n):
   +q = Nat.add(c, i)
   +eq = {K.add.assoc(c, i, a) : {Nat.add(Nat.add(c, i), a) == Nat.add(c, Nat.add(i, a)) : Nat}}
   +be = {(%Equal.sym(Nat, Nat.add(q, a), Nat.add(c, Nat.add(i, a)), eq) : {Nat.is_le(_, A.Pages.words(pages)) == True{} : Bool}; bd : {Nat.is_le(Nat.add(q, a), A.Pages.words(pages)) == True{} : Bool}) : {Nat.is_le(Nat.add(q, a), A.Pages.words(pages)) == True{} : Bool}}
-  +f8 = {Ms.has.fits(pages, q, few, rest.has(q, a, pages, pa, be)) : {N.fits(32n, Q.times2(3n, q)) == True{} : Bool}}
+  +f8 = {Ms.has.fits(pages, q, few, rest.has(q, a, pages, pa, be)) : {N.fits(Nms.n32(), Q.times2(3n, q)) == True{} : Bool}}
   +e8 = {A.times2.add(3n, c, i) : {Q.times2(3n, Nat.add(c, i)) == Nat.add(Q.times2(3n, c), Q.times2(3n, i)) : Nat}}
-  +fc = {N.fits.add(32n, Q.times2(3n, c), Q.times2(3n, i), (%e8 : {N.fits(32n, _) == True{} : Bool}; f8 : {N.fits(32n, Nat.add(Q.times2(3n, c), Q.times2(3n, i))) == True{} : Bool})) : {N.fits(32n, Q.times2(3n, c)) == True{} : Bool}}
+  +fc = {N.fits.add(Nms.n32(), Q.times2(3n, c), Q.times2(3n, i), (%e8 : {N.fits(Nms.n32(), _) == True{} : Bool}; f8 : {N.fits(Nms.n32(), Nat.add(Q.times2(3n, c), Q.times2(3n, i))) == True{} : Bool})) : {N.fits(Nms.n32(), Q.times2(3n, c)) == True{} : Bool}}
   %eq : Sa.Hold(Em.Hp.past(Em.Hp.local{j, k0}, l), Nt.Wd.adr{_}, x, ls, n)
   +ek2 = {(%Equal.sym(Nat, l, c, ec) : {U32.add(k0, Em.Eight(_)) == Ar.Off(q) : U32};
       %Equal.sym(U32, k0, Ar.Off(i), ek) : {U32.add(_, Em.Eight(c)) == Ar.Off(q) : U32};
@@ -165,4 +166,4 @@ def hold.next(+j: U32, +k0: U32, +c: Nat, +l: Nat, +i: Nat, +a: Nat, +pages: Nat
       Equal.trans(U32, U32.add(Ar.Off(i), Ar.Off(c)), U.U(Nat.add(Q.times2(3n, i), Q.times2(3n, c))), Ar.Off(q), U.add(Q.times2(3n, i), Q.times2(3n, c)),
         Equal.cong(Nat, U32, y => U.U(y), Nat.add(Q.times2(3n, i), Q.times2(3n, c)), Q.times2(3n, q), Equal.trans(Nat, Nat.add(Q.times2(3n, i), Q.times2(3n, c)), Nat.add(Q.times2(3n, c), Q.times2(3n, i)), Q.times2(3n, q), K.add.comm(Q.times2(3n, i), Q.times2(3n, c)), Equal.sym(Nat, Q.times2(3n, q), Nat.add(Q.times2(3n, c), Q.times2(3n, i)), e8))))
       : {U32.add(k0, Em.Eight(l)) == Ar.Off(q) : U32}) : {U32.add(k0, Em.Eight(l)) == Ar.Off(q) : U32}}
-  (when.next(q, i, U32.add(k0, Em.Eight(l)), k0, Sa.At(ls, U32.to_nat(j), x), ek2, ek, f8, e => zero.right(c, i, e), hw), (q, (ek2, (f8, hold.make(q, a, U32.to_nat(j), ls, n, N.fits.le(32n, Nat.add(q, a), A.Pages.words(pages), be, words.fit(pages, few)), fa, pa, at)))))
+  (when.next(q, i, U32.add(k0, Em.Eight(l)), k0, Sa.At(ls, U32.to_nat(j), x), ek2, ek, f8, e => zero.right(c, i, e), hw), (q, (ek2, (f8, hold.make(q, a, U32.to_nat(j), ls, n, N.fits.le(Nms.n32(), Nat.add(q, a), A.Pages.words(pages), be, words.fit(pages, few)), fa, pa, at)))))

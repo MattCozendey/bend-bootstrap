@@ -17,6 +17,7 @@ import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Flow/impl.bend as Fl
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Codes
 # -----
@@ -66,7 +67,7 @@ def Twin.cost(stored: Bool) -> Nat:
     case True{}:
       6n
     case False{}:
-      38n
+      Nu.n38()
 
 def Code.cost(c: Cd.Code, near: Bool) -> Nat:
   match c near:
@@ -91,9 +92,9 @@ def Code.cost(c: Cd.Code, near: Bool) -> Nat:
     case Cd.Code.pap{_, _, _, d} _:
       2n+Code.cost(d, False{})
     case Cd.Code.split{_, _, d} _:
-      Nat.add(32n, Code.cost(d, False{}))
+      Nat.add(Nu.n32(), Code.cost(d, False{}))
     case Cd.Code.unpair{_, d} _:
-      Nat.add(32n, Code.cost(d, False{}))
+      Nat.add(Nu.n32(), Code.cost(d, False{}))
     case Cd.Code.data{_, d} _:
       Code.cost(d, False{})
     case Cd.Code.rfl{_, d} _:
@@ -103,7 +104,7 @@ def Code.cost(c: Cd.Code, near: Bool) -> Nat:
     case Cd.Code.more{_, h, m} _:
       Nat.max(Code.cost(h, False{}), Code.cost(m, False{}))
     case Cd.Code.case{_, k, r, h, m} _:
-      Nat.add(24n, Nat.max(Nat.add(Fl.Arm.room(k, r), Code.cost(h, False{})), Code.cost(m, False{})))
+      Nat.add(Nu.n24(), Nat.max(Nat.add(Fl.Arm.room(k, r), Code.cost(h, False{})), Code.cost(m, False{})))
     case Cd.Code.cut{Con{_, Con{_, Con{_, Nil{}}}}, d} _:
       Code.cost(d, True{})
     case Cd.Code.cut{_, d} _:
@@ -129,25 +130,25 @@ def Lam.spare(t: Bk.Term) -> Nat:
 def Term.words(t: Bk.Term) -> Nat:
   match t:
     case Bk.Term.Var{i}:
-      Nat.add(28n, Nat.mul(8n, i))
+      Nat.add(Nu.n28(), Nat.mul(8n, i))
     case Bk.Term.Ann{x, _}:
-      Nat.add(16n, Term.words(x))
+      Nat.add(Nu.n16(), Term.words(x))
     case Bk.Term.Let{_, v, f}:
-      Nat.add(16n, Nat.add(Term.words(v), Term.words(f)))
+      Nat.add(Nu.n16(), Nat.add(Term.words(v), Term.words(f)))
     case Bk.Term.Min{a, b}:
-      Nat.add(16n, Nat.add(Term.words(a), Term.words(b)))
+      Nat.add(Nu.n16(), Nat.add(Term.words(a), Term.words(b)))
     case Bk.Term.Lam{_, f}:
-      Nat.add(24n, Term.words(f))
+      Nat.add(Nu.n24(), Term.words(f))
     case Bk.Term.App{_, f, x}:
-      Nat.add(28n, Nat.add(Term.words(f), Term.words(x)))
+      Nat.add(Nu.n28(), Nat.add(Term.words(f), Term.words(x)))
     case Bk.Term.Tup{_, a, b}:
-      Nat.add(16n, Nat.add(Term.words(a), Term.words(b)))
+      Nat.add(Nu.n16(), Nat.add(Term.words(a), Term.words(b)))
     case Bk.Term.Prj{h}:
-      Nat.add(16n, Term.words(h))
+      Nat.add(Nu.n16(), Term.words(h))
     case Bk.Term.Mat{_, +h, m}:
-      Nat.add(30n, Nat.add(Nat.add(Lam.spare(h), Term.words(h)), Term.words(m)))
+      Nat.add(Nu.n30(), Nat.add(Nat.add(Lam.spare(h), Term.words(h)), Term.words(m)))
     case Bk.Term.Rwt{e, _, f}:
-      Nat.add(16n, Nat.add(Term.words(e), Term.words(f)))
+      Nat.add(Nu.n16(), Nat.add(Term.words(e), Term.words(f)))
     case _:
       8n
 
@@ -155,11 +156,11 @@ def Term.words(t: Bk.Term) -> Nat:
 def Pend.words(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>) -> Nat:
   match ds me:
     case Con{Nv.Pend.two{_}, _} _:
-      43n
+      Nu.n43()
     case Con{_, _} _:
-      27n
+      Nu.n27()
     case Nil{} Some{_}:
-      27n
+      Nu.n27()
     case Nil{} None{}:
       0n
 

@@ -30,6 +30,7 @@ import ./solver_told.bend as To
 import ./read_letter.bend as Rl
 import ../../../Shared/proofs/u32.bend as U321
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # What a run tells of a question that rests on no hole
 # ====================================================
@@ -559,7 +560,7 @@ def byte_there(bs: Ctx.Name(), j: Nat, h: Bo.True(Nat.is_lt(j, List.length(&2, W
     case Con{_, rest} 1n+p:
       byte_there(rest, p, h)
 
-def calm_at(+n: Sl.Sizes, +ds: Ctx.Defs(), +ks: Ctx.Names(), +j: Nat, +no: Bo.False(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, ds)))), +hf: Bo.True(Nu.fits(32n, j)), a: Sp.Every(V.Why, Pa.Heard.why(V.Core.heard(n, ds)), w => Calm(ks, w)),
+def calm_at(+n: Sl.Sizes, +ds: Ctx.Defs(), +ks: Ctx.Names(), +j: Nat, +no: Bo.False(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, ds)))), +hf: Bo.True(Nu.fits(Nms.n32(), j)), a: Sp.Every(V.Why, Pa.Heard.why(V.Core.heard(n, ds)), w => Calm(ks, w)),
   x: There<Bk.Def, List.get(&2, Bk.Def, ds, j)>, y: There<Word(8n), La.Bytes.at(V.Core.letters(n, ds), j)>) -> When(False{}, n, ds, ks, j):
   match x y:
     case There{+d, +ed} There{+b, +eb}:
@@ -568,10 +569,10 @@ def calm_at(+n: Sl.Sizes, +ds: Ctx.Defs(), +ks: Ctx.Names(), +j: Nat, +no: Bo.Fa
       when_if(Th.Names.has(ks, La.Def.name(d)), b, calm_one(V.Byte.is_one(b), b, Th.Names.has(ks, La.Def.name(d)), {==},
         z => Pa.heard_at(ds, V.Core.letters(n, ds), j, w => Calm(ks, w), 0n, Nil{}, True{}, d, b, ed, eb, z, hf, a), Th.Names.has(ks, La.Def.name(d)), {==}))
 
-def fits_lt(+j: Nat, +m: Nat, h: Bo.True(Nat.is_lt(j, m)), hf: Bo.True(Nu.fits(32n, m))) -> Bo.True(Nu.fits(32n, j)):
-  Nu.fits.le(32n, j, m, K.lt.weak(j, m, h), hf)
+def fits_lt(+j: Nat, +m: Nat, h: Bo.True(Nat.is_lt(j, m)), hf: Bo.True(Nu.fits(Nms.n32(), m))) -> Bo.True(Nu.fits(Nms.n32(), j)):
+  Nu.fits.le(Nms.n32(), j, m, K.lt.weak(j, m, h), hf)
 
-def calm_to(m: Nat, +n: Sl.Sizes, +ds: Ctx.Defs(), +ks: Ctx.Names(), +le: Bo.True(Nat.is_le(m, List.length(&2, Bk.Def, ds))), +no: Bo.False(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, ds)))), +hf: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds))),
+def calm_to(m: Nat, +n: Sl.Sizes, +ds: Ctx.Defs(), +ks: Ctx.Names(), +le: Bo.True(Nat.is_le(m, List.length(&2, Bk.Def, ds))), +no: Bo.False(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, ds)))), +hf: Bo.True(Nu.fits(Nms.n32(), List.length(&2, Bk.Def, ds))),
   +el: {List.length(&2, Word(8n), V.Core.letters(n, ds)) == List.length(&2, Bk.Def, ds) : Nat}, +a: Sp.Every(V.Why, Pa.Heard.why(V.Core.heard(n, ds)), w => Calm(ks, w))) -> Sl.Letters(False{}, n, ds, ks, m):
   match m:
     case 0n:
@@ -581,14 +582,14 @@ def calm_to(m: Nat, +n: Sl.Sizes, +ds: Ctx.Defs(), +ks: Ctx.Names(), +le: Bo.Tru
       Tuple{calm_at(n, ds, ks, p, no, fits_lt(p, List.length(&2, Bk.Def, ds), lt, hf), a, def_there(ds, p, lt), byte_there(V.Core.letters(n, ds), p, (%Equal.sym(Nat, List.length(&2, Word(8n), V.Core.letters(n, ds)), List.length(&2, Bk.Def, ds), el) : Bo.True(Nat.is_lt(p, _)); lt))),
         calm_to(p, n, ds, ks, K.lt.weak(p, List.length(&2, Bk.Def, ds), lt), no, hf, el, a)}
 
-def some_fits(+m: Nat, +hf: Bo.True(Nu.fits(32n, 1n+m)), b: Bool, +e: {U32.is_zero(U32.from_nat(1n+m)) == b : Bool}) -> Bo.False(b):
+def some_fits(+m: Nat, +hf: Bo.True(Nu.fits(Nms.n32(), 1n+m)), b: Bool, +e: {U32.is_zero(U32.from_nat(1n+m)) == b : Bool}) -> Bo.False(b):
   match b:
     case True{}:
       Equal.cong(Nat, Bool, z => To.is_none(z), 0n, 1n+m, Equal.trans(Nat, 0n, U32.to_nat(U32.from_nat(1n+m)), 1n+m, (%Equal.sym(U32, U32.from_nat(1n+m), 0, Q.eq.of(U32.from_nat(1n+m), 0, e)) : {0n == U32.to_nat(_) : Nat}; {==}), U321.to.from(1n+m, hf)))
     case False{}:
       {==}
 
-def letters_calm(+n: Sl.Sizes, ds: Ctx.Defs(), +ks: Ctx.Names(), +hf: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds))), +a: Sp.Every(V.Why, Pa.Heard.why(V.Core.heard(n, ds)), w => Calm(ks, w))) -> Sl.Letters(False{}, n, ds, ks, List.length(&2, Bk.Def, ds)):
+def letters_calm(+n: Sl.Sizes, ds: Ctx.Defs(), +ks: Ctx.Names(), +hf: Bo.True(Nu.fits(Nms.n32(), List.length(&2, Bk.Def, ds))), +a: Sp.Every(V.Why, Pa.Heard.why(V.Core.heard(n, ds)), w => Calm(ks, w))) -> Sl.Letters(False{}, n, ds, ks, List.length(&2, Bk.Def, ds)):
   match ds:
     case Nil{}:
       Unit{}

@@ -23,6 +23,7 @@ import ./kwj.bend as Kj
 import ./flds.bend as Fl
 import ./flds2.bend as F2
 import ./kwm.bend as Km
+import ../../../Shared/proofs/nums.bend as Nu
 
 def flen.llen(fs: List<&2, Pd.FI>, -sg: Nm.Trie<Nv.Sig>) -> {N3.llen(Pd.fvs(sg, fs)) == Pd.flen(fs) : Nat}:
   match fs:
@@ -126,13 +127,13 @@ def k.mat.cs(dr: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2
 # All arguments
 # -------------
 
-def mode.eq(-few: Bool, +n: Nat, -t: Bool, -rest: List<&2, Nv.Pend>, -mf: Maybe<&2, Nat>, em: {mf == Some{n} : Maybe<&2, Nat>}, ew: {Nat.is_lt(n, 16n) == few : Bool}) ->
+def mode.eq(-few: Bool, +n: Nat, -t: Bool, -rest: List<&2, Nv.Pend>, -mf: Maybe<&2, Nat>, em: {mf == Some{n} : Maybe<&2, Nat>}, ew: {Nat.is_lt(n, Nu.n16()) == few : Bool}) ->
   {Nv.Mat.mode(Con{Nv.Pend.two{t}, rest}, mf) == Nv.Mat.mode.case(few, n) : Nv.Mode}:
   %Equal.sym(Maybe<&2, Nat>, mf, Some{n}, em) : {Nv.Mat.mode(Con{Nv.Pend.two{t}, rest}, _) == Nv.Mat.mode.case(few, n) : Nv.Mode}
-  %ew : {Nv.Mat.mode.case(Nat.is_lt(n, 16n), n) == Nv.Mat.mode.case(_, n) : Nv.Mode}
+  %ew : {Nv.Mat.mode.case(Nat.is_lt(n, Nu.n16()), n) == Nv.Mat.mode.case(_, n) : Nv.Mode}
   {==}
 
-def k.mat.some(few: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +b: Gh.G, +xs: List<&2, Pd.AI>, +n: Nat, +ew: {Nat.is_lt(n, 16n) == few : Bool},
+def k.mat.some(few: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +b: Gh.G, +xs: List<&2, Pd.AI>, +n: Nat, +ew: {Nat.is_lt(n, Nu.n16()) == few : Bool},
   +em: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>}, +hs: Gh.we(es, ds), +hp: Pd.POk(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds), +hb: Pd.IOk(Nv.Me.tree(me), t, q, b, ds), +hr: Pd.XOk(Pd.cat(xs, Y), Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}),
   fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}, w):
   match few:
@@ -151,7 +152,7 @@ def k.mat.two(mf: Maybe<&2, Nat>, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +
       Km.k.mat.tw(Cd.Quan.is_dead(r), ds, sg, kd, me, Z, Y, kf, F, w, es, k, h, m, t, q, r, a, b, xs, G2.lv(a, sg, ds, hw), (%Equal.sym(Maybe<&2, Nat>, Nv.Mat.fields(h), None{}, em) : {Nv.Mat.mode(Con{Nv.Pend.two{t}, Pd.sdx(xs)}, _) == Nv.Mode.two{} : Nv.Mode}; {==}), hs, hq, {==}, (hv, hw), hr, hl, fh, fm)
     case Some{+n}:
       ((+hv, +hw), +hb, +hr) = h3
-      k.mat.some(Nat.is_lt(n, 16n), ds, sg, kd, me, Z, Y, kf, F, w, es, k, h, m, t, q, r, a, b, xs, n, {==}, em, hs, hp, hq, (hv, hw), hb, hr, hl, fh, fm)
+      k.mat.some(Nat.is_lt(n, Nu.n16()), ds, sg, kd, me, Z, Y, kf, F, w, es, k, h, m, t, q, r, a, b, xs, n, {==}, em, hs, hp, hq, (hv, hw), hb, hr, hl, fh, fm)
 
 def fit.zero.go(n: Nat, -m: Bk.Term, -k: List<&2, Word(8n)>, -G: Type, h: K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == 1n+n : Nat}))) -> G:
   (_, _, e) = h

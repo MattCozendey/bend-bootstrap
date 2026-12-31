@@ -27,6 +27,7 @@ import ./code_kit.bend as Ki
 import ./call_does.bend as Do
 import ./call_calc.bend as Ca
 import ./view_dr.bend as Vd
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A number
 # --------
@@ -146,7 +147,7 @@ def case.pick(~limits: Cfg.Limits, so: Dr.Sort, +i: Nat, +at: Maybe<&2, Fl.Atom>
     case Dr.Sort.any{}: look.ok(~limits, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, Dr.Ent{at, Dr.Node.pick{r0, a0, b0, x0, y0}, Dr.Sort.any{}, up}, ke, {==}, k, l, h1, m1, kk)
     case Dr.Sort.free{}: look.ok(~limits, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, Dr.Ent{at, Dr.Node.pick{r0, a0, b0, x0, y0}, Dr.Sort.free{}, up}, ke, {==}, k, l, h1, m1, kk)
 
-def case.nam(~limits: Cfg.Limits, +i: Nat, +at: Maybe<&2, Fl.Atom>, nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +ke: R.EntOk(Dr.Ent{at, nd, so, up}, x, i, env, r, v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, 16n)), +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
+def case.nam(~limits: Cfg.Limits, +i: Nat, +at: Maybe<&2, Fl.Atom>, nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +ke: R.EntOk(Dr.Ent{at, nd, so, up}, x, i, env, r, v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, Nu.n16())), +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
   R.Act.is(Dr.St.case.of(~limits, Dr.Look.nam{i, Dr.Ent{at, nd, so, up}}, Sp.at(c, e, fs, t, o), k, l, h1, m1, e, t), x, env):
   match nd:
     case Dr.Node.ctor{+j, +as}:
@@ -195,7 +196,7 @@ def case.nam(~limits: Cfg.Limits, +i: Nat, +at: Maybe<&2, Fl.Atom>, nd: Dr.Node,
     case Dr.Node.prim{+p0, +a0, +b0}:
       case.num_or(~limits, so, i, at, Dr.Node.prim{p0, a0, b0}, up, c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, g, ke, k, l, h1, m1, s1 => Dr.St.look(~limits, Nt.Special.of(k), Dr.Ent{at, Dr.Node.prim{p0, a0, b0}, s1, up}, Sp.at(c, e, fs, t, o), i), {==}, {==}, {==}, _ => {==}, s1 => ke0 => look.ok(~limits, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, Dr.Ent{at, Dr.Node.prim{p0, a0, b0}, s1, up}, ke0, {==}, k, l, h1, m1, kk))
 
-def case.of(~limits: Cfg.Limits, lk: Dr.Look, -s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, hl: T.Look.is(lk, s, x, env, r, v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, 16n)), +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
+def case.of(~limits: Cfg.Limits, lk: Dr.Look, -s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, hl: T.Look.is(lk, s, x, env, r, v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, Nu.n16())), +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
   R.Act.is(Dr.St.case.of(~limits, lk, Sp.at(c, e, fs, t, o), k, l, h1, m1, e, t), x, env):
   match lk:
     case Dr.Look.imm{+u}: Kn.const.ok(u, c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, hl, kk)

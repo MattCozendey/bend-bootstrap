@@ -21,6 +21,7 @@ import ../../Flow/proofs/view.bend as Fv
 import ../impl.bend as Fa
 # the law run.sane is filled in this file
 import ../../Drive/proofs/run_sane.bend as Rs
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Codes that are stuck
 # --------------------
@@ -28,15 +29,15 @@ import ../../Drive/proofs/run_sane.bend as Rs
 # Flat writes no instruction before a code that is stuck.
 
 def with.use(d: Fl.Code, -f: Fl.Code -> Fl.Code, -P: Fl.Code -> Type, a: @e: {d == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{}), b: P(f(d))) -> P(Fa.Code.with(d, f)):
-  Fv.code.at.f(23n, Fl.Code, d, u => Fa.Code.with(u, f), u => f(u),
+  Fv.code.at.f(Nu.n23(), Fl.Code, d, u => Fa.Code.with(u, f), u => f(u),
     u => r => (@e: {u == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{})) -> P(f(u)) -> P(r),
     _ => _ => go => go, {==}, stop => _ => stop({==}))(a, b)
 
 def or.use(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -P: Fl.Code -> Type, a: @e: {c == Fl.Code.stuck{} : Fl.Code} -> @e2: {d == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{}), b: P(f(c, d))) -> P(Fa.Code.or(c, d, f)):
-  Fv.code.at.f(23n, Fl.Code, c, u => Fa.Code.or(u, d, f), u => f(u, d),
+  Fv.code.at.f(Nu.n23(), Fl.Code, c, u => Fa.Code.or(u, d, f), u => f(u, d),
     u => r => (@e: {u == Fl.Code.stuck{} : Fl.Code} -> @e2: {d == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{})) -> P(f(u, d)) -> P(r),
     _ => _ => go => go, {==},
-    Fv.code.at.f(23n, Fl.Code, d, v => Fa.Code.or(Fl.Code.stuck{}, v, f), v => f(Fl.Code.stuck{}, v),
+    Fv.code.at.f(Nu.n23(), Fl.Code, d, v => Fa.Code.or(Fl.Code.stuck{}, v, f), v => f(Fl.Code.stuck{}, v),
       v => r => (@e: {Fl.Code.stuck{} == Fl.Code.stuck{} : Fl.Code} -> @e2: {v == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{})) -> P(f(Fl.Code.stuck{}, v)) -> P(r),
       _ => _ => go => go, {==}, stop => _ => stop({==}, {==})))(a, b)
 

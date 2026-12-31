@@ -29,6 +29,7 @@ import ./read_new.bend as Nw
 import ./read_on.bend as Ro
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A new book
 # ==========
@@ -216,7 +217,7 @@ def start_of(-r: R.Reader, -d: Nat, -dn: Nat, t: Rt.Tk<Some{Con{Bk.Item.term{Kt.
 # The state before the first token
 # --------------------------------
 
-def five(names: Nat, h: Bo.True(Nat.is_le(26n, P.Pow(names)))) -> Bo.True(Nat.is_le(5n, names)):
+def five(names: Nat, h: Bo.True(Nat.is_le(Nu.n26(), P.Pow(names)))) -> Bo.True(Nat.is_le(5n, names)):
   match names:
     case 0n:
       h
@@ -254,7 +255,7 @@ def first_on(-r: S.St & U32, +rows: Nat, +names: Nat, +n: Da.NM, +l: Se.Lts, tb:
       %Equal.sym(Array<U32>, Array.new(U32, names, 0), Ar.arr(U32, Ar.Fill(U32, names, 0)), Nw.array_new(U32, names, 0)) : Rt.Tk<Some{Nil{}}, R.Reader{St.st(m), Da.na(n), Nil{}, _, 0, False{}}, rows, names, None{}>
       Rt.Tk.on{Nil{}, {==}, Rt.On{Rr.N0(), Nil{}, w, m, n, l, Nil{}, Ar.Fill(U32, names, 0), 0, {==}, Rt.Env{ok, tb, fd, pl, {==}, {==}, fi, {==}, Unit{}}, Ar.Both{{==}, {==}}}}
 
-def first_tk(+rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, 24n)), hb: Bo.True(Nat.is_le(book, 24n)), hs: Bo.False(Nat.is_eq(book, 12n)), hn: Bo.True(Nat.is_le(names, 24n)),
+def first_tk(+rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)), hn: Bo.True(Nat.is_le(names, Nu.n24())),
   -ns: R.Names, f: Rf.First<names, ns>) -> Rt.Tk<Some{Nil{}}, C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names), rows, names, None{}>:
   match f:
     case Rf.First.no{+n, e, z}:
@@ -267,27 +268,27 @@ def first_tk(+rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, 2
 def core_of(-s: Kn.Start, +rows: Nat, +names: Nat, b: Begun<s, rows, names>) -> Ro.Read<Nil{}, C.Core.start(s, U32.shln(1, rows), rows)>:
   match b:
     case Begun.over{r2, +known, o, e}:
-      +us = Ar.Fill(U32, C.Places.near(rows, 18n), 0)
+      +us = Ar.Fill(U32, C.Places.near(rows, Nu.n18()), 0)
       %Equal.sym(Kn.Start, s, Kn.Start{r2, known}, e) : Ro.Read<Nil{}, C.Core.start(_, U32.shln(1, rows), rows)>
-      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, 18n), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, 18n), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
+      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, Nu.n18()), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, Nu.n18()), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
       Ro.Read.shut{Sh.shut_of(r2, us, U32.shln(1, rows), known, o)}
     case Begun.on{r2, +known, o, e}:
-      +us = Ar.Fill(U32, C.Places.near(rows, 18n), 0)
+      +us = Ar.Fill(U32, C.Places.near(rows, Nu.n18()), 0)
       %Equal.sym(Kn.Start, s, Kn.Start{r2, known}, e) : Ro.Read<Nil{}, C.Core.start(_, U32.shln(1, rows), rows)>
-      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, 18n), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, 18n), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
-      Ro.Read.on{Ro.Reading{Nil{}, {==}, {==}, Nil{}, {==}, rows, names, r2, known, us, U32.shln(1, rows), o, Nw.shln_u(rows), P.Uses{C.Places.near(rows, 18n), K.le.trans(C.Places.near(rows, 18n), 18n, 24n, Mx.min.r(rows, 18n), {==}), Nw.fill_full(U32, C.Places.near(rows, 18n), 0)}, {==}}}
+      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, Nu.n18()), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, Nu.n18()), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
+      Ro.Read.on{Ro.Reading{Nil{}, {==}, {==}, Nil{}, {==}, rows, names, r2, known, us, U32.shln(1, rows), o, Nw.shln_u(rows), P.Uses{C.Places.near(rows, Nu.n18()), K.le.trans(C.Places.near(rows, Nu.n18()), Nu.n18(), Nu.n24(), Mx.min.r(rows, Nu.n18()), {==}), Nw.fill_full(U32, C.Places.near(rows, Nu.n18()), 0)}, {==}}}
 
 def start_new(-r: R.Reader, +d: Nat, +dn: Nat, t: Rt.Tk<Some{Nil{}}, r, d, dn, None{}>) -> Begun<Kn.Start.new(r), d, dn>:
   start_of(Kn.Reader.tokens(Kn.Known.dm(), Kn.Reader.tokens(Kn.Known.go(), Kn.Reader.tokens(Kn.Known.wnat(), Kn.Reader.tokens(Kn.Known.wzero(), Kn.Reader.nats(r))))), d, dn,
     dbodies(Kn.Reader.tokens(Kn.Known.wnat(), Kn.Reader.tokens(Kn.Known.wzero(), Kn.Reader.nats(r))), d, dn, wbodies(Kn.Reader.nats(r), d, dn, bodies(Kn.Reader.sums(r), d, dn, sums(r, d, dn, t)))))
 
-def start_ns(+rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, 24n)), hb: Bo.True(Nat.is_le(book, 24n)), hs: Bo.False(Nat.is_eq(book, 12n)), +hn: Bo.True(Nat.is_le(names, 24n)), -ns: R.Names, f: Rf.First<names, ns>) ->
+def start_ns(+rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)), +hn: Bo.True(Nat.is_le(names, Nu.n24())), -ns: R.Names, f: Rf.First<names, ns>) ->
   Ro.Read<Nil{}, C.Core.start(Kn.Start.new(C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names)), U32.shln(1, rows), rows)>:
   core_of(Kn.Start.new(C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names)), rows, names, start_new(C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names), rows, names, first_tk(rows, book, names, hr, hb, hs, hn, ns, f)))
 
 # a new book. The sizes are 2^24 at most, and the finder of the book is not the small one
 def start(+rows: Nat, +book: Nat, +names: Nat, +letters: Nat,
-  +hr: Bo.True(Nat.is_le(rows, 24n)), hb: Bo.True(Nat.is_le(book, 24n)), hs: Bo.False(Nat.is_eq(book, 12n)),
-  +hn: Bo.True(Nat.is_le(names, 24n)), hl: Bo.True(Nat.is_le(letters, 24n))
+  +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)),
+  +hn: Bo.True(Nat.is_le(names, Nu.n24())), hl: Bo.True(Nat.is_le(letters, Nu.n24()))
 ) -> Ro.Read<Nil{}, C.Core.new(rows, book, names, letters)>:
   start_ns(rows, book, names, hr, hb, hs, hn, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names)), Rf.first(letters, names, hl, hn))

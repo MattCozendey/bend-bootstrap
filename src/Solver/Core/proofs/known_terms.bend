@@ -3,6 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/numop.bend as Q
 import ./meaning.bend as Mg
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The bodies with a fast rule
 # ===========================
@@ -49,7 +50,7 @@ def Kt.nat() -> Bk.Term:
 
 # U32.inc
 def Kt.inc() -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Nm([85, 51, 50]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([85, 51, 50])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 105, 110, 99])}, Mg.Sucs(32n, Nm([83, 117, 99, 99]), Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}})}, Bk.Term.Var{0n}}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}
+  Bk.Term.Prj{Bk.Term.Mat{Nm([85, 51, 50]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([85, 51, 50])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 105, 110, 99])}, Mg.Sucs(Nu.n32(), Nm([83, 117, 99, 99]), Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}})}, Bk.Term.Var{0n}}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}
 
 # Word.inc
 def Kt.step() -> Bk.Term:
@@ -96,4 +97,4 @@ def Kt.word(n: Nat, +k: Nat) -> Bk.Term:
       Kt.pair(Bk.Term.Lab{Nm([87, 67, 111, 110])}, Kt.pair(Kt.bit(Q.odd(k)), Kt.pair(Kt.word(p, Q.half(k)), Kt.end())))
 
 def Kt.u32(k: Nat) -> Bk.Term:
-  Kt.pair(Bk.Term.Lab{Nm([85, 51, 50])}, Kt.pair(Kt.word(32n, k), Kt.end()))
+  Kt.pair(Bk.Term.Lab{Nm([85, 51, 50])}, Kt.pair(Kt.word(Nu.n32(), k), Kt.end()))

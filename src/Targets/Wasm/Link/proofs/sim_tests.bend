@@ -29,6 +29,7 @@ import ./sim_test2.bend as Su
 import ./sim_ctor.bend as Sc
 import ./uses.bend as Us
 import ../../../../Compiler/Native/proofs/view.bend as Nv
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # All tests
 # ---------
@@ -57,7 +58,7 @@ def mid.bits(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, 
 
 def mid(o: Nt.Test, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), g: Us.Knows(Em.Test.mid(o, 0, Nil{}), Pc.Pl.n(p)),
   +e: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> Pc.Runs(p, Em.Test.mid(o, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(o, x, hx, lx), st}):
-  Nv.test.at.f(19n, Type, o,
+  Nv.test.at.f(Nms.n19(), Type, o,
     t => Us.Knows(Em.Test.mid(t, 0, Nil{}), Pc.Pl.n(p)) -> {Nt.Test.run(t, x, y) == Some{b} : Maybe<&2, Bool>} -> Pc.Runs(p, Em.Test.mid(t, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Mid(t, x, hx, lx), st}),
     t => Us.Knows(Nil{}, Pc.Pl.n(p)) -> {Nt.Test.run(t, x, y) == Some{b} : Maybe<&2, Bool>} -> Pc.Runs(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Fg.El.w{hx, lx}, st}),
     _ => T => T, _ => _ => _ => Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l),

@@ -21,6 +21,7 @@ import ./arr_ops.bend as Ao
 import ./arr_look.bend as Al
 import ./arr_get.bend as Ag
 import ./arr_shape.bend as Ash
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Rt.array.cell
 # -------------
@@ -181,7 +182,7 @@ def made.if(-ok: Bool, -d: Bool, +t: Nt.Cell, +w: List<&2, Nt.Wd>, +r: Nat, +h: 
   %Equal.sym(Bool, Nt.Cell.is_data(t, w), True{}, Equal.trans(Bool, Nt.Cell.is_data(t, w), d, True{}, da, g)) : {Nt.Made{Nt.Wd.ptr{t, _, h, True{}}, St(Nt.Mem.put(w, m, h), Nat.add(Nv.Wds.length(w), h), gs, pages, max, oks)} == Nt.Made{Nt.Wd.ptr{t, True{}, h, True{}}, St(Nt.Mem.put(w, m, h), Nat.add(Nv.Wds.length(w), h), gs, pages, max, oks)} : Nt.Made}
   {==}
 
-def fits.ctor(+u: List<&2, Word(8n)>, +r: Nat, +n: Nat, w: List<&2, Nt.Wd>) -> {(Nat.is_eq(r, n) && Nat.is_lt(0n, n) && Nat.is_lt(n, 16n) && Nt.Wd.all_flagged(w)) == Nt.Cell.fits(Nt.Cell.ctor{u, r}, n, w) : Bool}:
+def fits.ctor(+u: List<&2, Word(8n)>, +r: Nat, +n: Nat, w: List<&2, Nt.Wd>) -> {(Nat.is_eq(r, n) && Nat.is_lt(0n, n) && Nat.is_lt(n, Nu.n16()) && Nt.Wd.all_flagged(w)) == Nt.Cell.fits(Nt.Cell.ctor{u, r}, n, w) : Bool}:
   match w:
     case Nil{}:
       {==}
@@ -239,10 +240,10 @@ def cell.made(+u: List<&2, Word(8n)>, +w: List<&2, Nt.Wd>, +r: Nat, +h: Nat, +m:
   made.if(Nat.is_lt(Nt.Flat.at(), h) && Nat.is_le(Nat.add(n, h), Words(pages)) && Nt.Cell.fits(Nt.Cell.ctor{u, r}, n, w), Nt.Wd.all_data(w), Nt.Cell.ctor{u, r}, w, r, h, m, gs, pages, max, oks,
     and.yes(Nat.is_lt(Nt.Flat.at(), h) && Nat.is_le(Nat.add(n, h), Words(pages)), Nt.Cell.fits(Nt.Cell.ctor{u, r}, n, w),
       and.yes(Nat.is_lt(Nt.Flat.at(), h), Nat.is_le(Nat.add(n, h), Words(pages)), K.le.lt(1n, h, lo), (%back : Sp.Le(Nat.add(_, h), Words(pages)); room)),
-      (%fits.ctor(u, r, n, w) : {_ == True{} : Bool}; and.yes(Nat.is_eq(r, n) && Nat.is_lt(0n, n) && Nat.is_lt(n, 16n), Nt.Wd.all_flagged(w),
-        and.yes(Nat.is_eq(r, n) && Nat.is_lt(0n, n), Nat.is_lt(n, 16n),
+      (%fits.ctor(u, r, n, w) : {_ == True{} : Bool}; and.yes(Nat.is_eq(r, n) && Nat.is_lt(0n, n) && Nat.is_lt(n, Nu.n16()), Nt.Wd.all_flagged(w),
+        and.yes(Nat.is_eq(r, n) && Nat.is_lt(0n, n), Nat.is_lt(n, Nu.n16()),
           and.yes(Nat.is_eq(r, n), Nat.is_lt(0n, n), (%back : {Nat.is_eq(r, _) == True{} : Bool}; K.eq.refl(r)), (%back : {Nat.is_lt(0n, _) == True{} : Bool}; K.le.lt(0n, r, one))),
-          (%back : {Nat.is_lt(_, 16n) == True{} : Bool}; K.le.lt(r, 16n, L.lin([r], L.P{L.C{1n}, L.V{0n}}, L.C{16n}, [L.F{L.V{0n}, L.C{8n}}], (most, Unit{}), {==})))),
+          (%back : {Nat.is_lt(_, Nu.n16()) == True{} : Bool}; K.le.lt(r, Nu.n16(), L.lin([r], L.P{L.C{1n}, L.V{0n}}, L.C{Nu.n16()}, [L.F{L.V{0n}, L.C{8n}}], (most, Unit{}), {==})))),
         L.snd({Nt.Wd.all_data(w) == True{} : Bool}, {Nt.Wd.all_flagged(w) == True{} : Bool}, all)))),
     L.fst({Nt.Wd.all_data(w) == True{} : Bool}, {Nt.Wd.all_flagged(w) == True{} : Bool}, all), len, data.ctor(u, r, w))
 

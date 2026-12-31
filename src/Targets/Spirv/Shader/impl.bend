@@ -61,7 +61,7 @@ def Ks.with(ks: List<&2, U32>, +x: U32) -> List<&2, U32>:
     case Nil{}:
       [x]
     case Con{+k, +rest}:
-      Bool.pick(List<&2, U32>, U32.is_eq(k, x), Con{k, rest}, Con{k, Ks.with(rest, x)})
+      Bool.pick(Unit -> List<&2, U32>, U32.is_eq(k, x), u => Con{k, rest}, u => Con{k, Ks.with(rest, x)})(Unit{})
 
 def Exp.ks(e: Exp, ks: List<&2, U32>) -> List<&2, U32>:
   match e:
@@ -111,8 +111,8 @@ def Ks.id(ks: List<&2, U32>, x: U32, +n: U32) -> U32:
   match ks x:
     case Nil{} _:
       n
-    case Con{k, rest} +y:
-      Bool.pick(U32, U32.is_eq(k, y), n, Ks.id(rest, y, U32.inc(n)))
+    case Con{k, +rest} +y:
+      Bool.pick(Unit -> U32, U32.is_eq(k, y), u => n, u => Ks.id(rest, y, U32.inc(n)))(Unit{})
 
 def Ids.const(ids: Ids, x: U32) -> U32:
   match ids:

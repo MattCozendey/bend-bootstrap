@@ -26,18 +26,19 @@ import ./sim_makes.bend as Mk
 import ./sim_rkit.bend as Rk
 import ./sim_take.bend as Tk
 import ./sim_dispatch.bend as Dp
+import ../../../Shared/proofs/nums.bend as Nu
 
 # the words of the call of f with x are among those of Rt.call
-def words(d0: Bool, +a: Gc.Tree, +b: Gc.Tree, +k: Gc.Tree, +w: Nt.Wd) -> Gc.Le(Gc.Tree.words(Gc.Tree.con{a, Gc.Tree.con{b, Re.Flag.trees(d0, k)}}), Nat.add(17n, Gc.Tree.words(Gc.Tree.con{Gc.Tree.leaf{w}, Gc.Tree.con{a, Re.Pair.trees(b, k)}}))):
+def words(d0: Bool, +a: Gc.Tree, +b: Gc.Tree, +k: Gc.Tree, +w: Nt.Wd) -> Gc.Le(Gc.Tree.words(Gc.Tree.con{a, Gc.Tree.con{b, Re.Flag.trees(d0, k)}}), Nat.add(Nu.n17(), Gc.Tree.words(Gc.Tree.con{Gc.Tree.leaf{w}, Gc.Tree.con{a, Re.Pair.trees(b, k)}}))):
   match d0:
     case False{}:
-      Sh.le.up(17n, Gc.Tree.words(Gc.Tree.con{a, Re.Pair.trees(b, k)}))
+      Sh.le.up(Nu.n17(), Gc.Tree.words(Gc.Tree.con{a, Re.Pair.trees(b, k)}))
     case True{}:
-      Sh.le.up(17n, Gc.Tree.words(Gc.Tree.con{a, Re.Pair.trees(b, k)}))
+      Sh.le.up(Nu.n17(), Gc.Tree.words(Gc.Tree.con{a, Re.Pair.trees(b, k)}))
 
 # LAW: the call c goes over into the call of the value v with u, or both are stuck
 def applied(v: Fl.Val, +x: Ss.Fix, +n: Nat, +c: Ss.Call, +d0: Bool, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +r: Nt.Res, +s: Nt.State, +step: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.app(Ss.Fix.bs(x), d0, v, u, fs) : Fl.Step}, +one: {Rd.Call.rank(c) == 1n : Nat},
-  +less: Gc.Le(Gc.Tree.words(Gc.Tree.con{Re.Tree.of(v), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d0, Re.Frames.tree(fs))}}), Nat.add(17n, Rd.Call.words(c))), a: Mk.Applied(v, x, n, d0, u, fs, r, s)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
+  +less: Gc.Le(Gc.Tree.words(Gc.Tree.con{Re.Tree.of(v), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d0, Re.Frames.tree(fs))}}), Nat.add(Nu.n17(), Rd.Call.words(c))), a: Mk.Applied(v, x, n, d0, u, fs, r, s)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   match v:
     case Fl.Val.lab{+k1}:
       Rk.halt(x, n, c, r, s, step, a)

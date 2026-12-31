@@ -15,6 +15,7 @@ import ./kit.bend as Fk
 import ./cost.bend as C
 import ../../Flow/proofs/view.bend as Fv
 import ../../Code/proofs/view.bend as CdView
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -372,7 +373,7 @@ def three(x1: Fl.Atom, y1: Fl.Atom, x2: Fl.Atom, y2: Fl.Atom, x3: Fl.Atom, y3: F
 # a split of a, three lists, and a code c that needs a pair
 def twin.code(c: Fl.Code, +q: Bool, +a: Fl.Atom, +m: Nat, +x1: Fl.Atom, +y1: Fl.Atom, +x2: Fl.Atom, +y2: Fl.Atom, +x3: Fl.Atom, +y3: Fl.Atom, +k: Nat, h: Needs(c, m, 5n), w: {Nat.is_le(Fl.Code.room(c), k) == True{} : Bool}) ->
   {Nat.is_le(Fl.Code.room(Fa.Code.with(Fa.Code.with(Fa.Code.with(Fa.Code.with(c, d => Fl.Code.op{Fl.Op.con{x3, y3}, d}), d => Fl.Code.op{Fl.Op.con{x2, y2}, d}), d => Fl.Code.op{Fl.Op.con{x1, y1}, d}), d => Fa.Split.code(q, a, m, d))), Nat.add(6n, k)) == True{} : Bool}:
-  Fv.code.at.f(23n, K.P2(Fl.Code, Bool), c,
+  Fv.code.at.f(Nu.n23(), K.P2(Fl.Code, Bool), c,
     z => (Fa.Code.with(Fa.Code.with(Fa.Code.with(Fa.Code.with(z, d => Fl.Code.op{Fl.Op.con{x3, y3}, d}), d => Fl.Code.op{Fl.Op.con{x2, y2}, d}), d => Fl.Code.op{Fl.Op.con{x1, y1}, d}), d => Fa.Split.code(q, a, m, d)), Bool.or(Code.is_stuck(z), Fa.Code.needs_pair(z, m, 5n))),
     z => (Fa.Split.code.if(Fa.Code.needs_pair(z, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, z)), Fa.Code.needs_pair(z, m, 5n)),
     z => p => Ok(K.p2.snd(Fl.Code, Bool, p)) -> {Nat.is_le(Fl.Code.room(z), k) == True{} : Bool} -> {Nat.is_le(Fl.Code.room(K.p2.fst(Fl.Code, Bool, p)), Nat.add(6n, k)) == True{} : Bool},
@@ -423,7 +424,7 @@ def loc.eq(a: Cd.Atom, +i: Nat, h: Ok(C.Atom.is_loc(a, i))) -> {a == Cd.Atom.loc
 # the code d, with the level m as its value 3
 def takes.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +b: Fa.Sym, +c: Fa.Sym, +m: Nat, +t: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, e: Ok(C.Code.takes(d))) ->
   Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n):
-  CdView.code.at.f4(14n, 15n, 18n, 23n, Bool, d, C.Code.takes, _ => False{},
+  CdView.code.at.f4(14n, 15n, Nu.n18(), Nu.n23(), Bool, d, C.Code.takes, _ => False{},
     x => b0 => Ok(b0) -> Flat.needs(Fa.Code.flat(x, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n),
     +x => hf => K.ff(Flat.needs(Fa.Code.flat(x, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), hf),
     {==},
@@ -442,7 +443,7 @@ def takes.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +b: 
 # the code d, with the level m as the head of its value 1
 def front.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +i: Nat, +m: Nat, +t: Fa.Sym, +c: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, e: Ok(C.Code.is_front(d))) ->
   Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n):
-  CdView.code.at2(13n, 23n, d, C.Code.is_front,
+  CdView.code.at2(13n, Nu.n23(), d, C.Code.is_front,
     x => Flat.needs(Fa.Code.flat(x, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e, {==},
     +a0 => +d2 => +e0 =>
       %Equal.sym(Cd.Atom, a0, Cd.Atom.loc{1n}, loc.eq(a0, 1n, K.and.l(C.Atom.is_loc(a0, 1n), C.Code.takes(d2), e0))) : Flat.needs(Fa.Code.flat(Cd.Code.open{_, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n)
@@ -456,16 +457,16 @@ def front.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +i: 
 def Cut(x: Cd.Atom, y: Cd.Atom, z: Cd.Atom, d: Cd.Code) -> Cd.Code:
   Cd.Code.cut{[x, y, z], d}
 
-def split.le(b: Bool, -q: Bool, -a: Fl.Atom, +d: Fl.Code, +k: Nat, h: {Nat.is_le(Fl.Code.room(d), k) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Split.code.if(b, q, a, d)), Nat.add(32n, k)) == True{} : Bool}:
+def split.le(b: Bool, -q: Bool, -a: Fl.Atom, +d: Fl.Code, +k: Nat, h: {Nat.is_le(Fl.Code.room(d), k) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Split.code.if(b, q, a, d)), Nat.add(Nu.n32(), k)) == True{} : Bool}:
   match b:
     case True{}:
-      K.le.trans(Fl.Code.room(d), k, Nat.add(32n, k), h, K.le.right(32n, k))
+      K.le.trans(Fl.Code.room(d), k, Nat.add(Nu.n32(), k), h, K.le.right(Nu.n32(), k))
     case False{}:
       h
 
 def split3.rm(+q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +a9: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
   b: Lows(bs, most), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) ->
-  Rm(Fa.Code.flat(Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cut(x, a9, y, d)}}}}, Fa.Place{h, ns}, env, n, bs, u), Nat.add(38n, k), most):
+  Rm(Fa.Code.flat(Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cut(x, a9, y, d)}}}}, Fa.Place{h, ns}, env, n, bs, u), Nat.add(Nu.n38(), k), most):
   +o = {Fa.Place{h, ns} : Fa.Place}
   +e1 = Fa.Env.levels(2n, n, env)
   +e2 = Fa.Env.push(e1, Fa.Sym.list{2n+n, Fa.Env.sym(e1, x1), Fa.Env.sym(e1, y1)})
@@ -474,8 +475,8 @@ def split3.rm(+q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, 
   +c3 = {Cd.Code.con{a5, a8, Cut(x, a9, y, d)} : Cd.Code}
   +c2 = {Cd.Code.con{x2, y2, c3} : Cd.Code}
   +c1 = {Cd.Code.con{x1, y1, c2} : Cd.Code}
-  Fk.apart.any(z => Rm(z, Nat.add(38n, k), most), Fa.Atom.flat(env, a3), bs, u, z => Fa.Flat.with(Fa.Code.flat(c1, o, e1, 2n+n, bs, u), d2 => Fa.Split.code(q, Fa.Atom.flat(env, a3), n, d2)), ({==}, b),
-    with.rm(Fa.Code.flat(c1, o, e1, 2n+n, bs, u), d2 => Fa.Split.code(q, Fa.Atom.flat(env, a3), n, d2), Nat.add(6n, k), Nat.add(38n, k), most,
+  Fk.apart.any(z => Rm(z, Nat.add(Nu.n38(), k), most), Fa.Atom.flat(env, a3), bs, u, z => Fa.Flat.with(Fa.Code.flat(c1, o, e1, 2n+n, bs, u), d2 => Fa.Split.code(q, Fa.Atom.flat(env, a3), n, d2)), ({==}, b),
+    with.rm(Fa.Code.flat(c1, o, e1, 2n+n, bs, u), d2 => Fa.Split.code(q, Fa.Atom.flat(env, a3), n, d2), Nat.add(6n, k), Nat.add(Nu.n38(), k), most,
       with.rm(Fa.Code.flat(c2, o, e2, 3n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e1, x1), Fa.Atom.flat(e1, y1)}, d2}, Nat.add(4n, k), Nat.add(6n, k), most,
         with.rm(Fa.Code.flat(c3, o, e3, 4n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e2, x2), Fa.Atom.flat(e2, y2)}, d2}, Nat.add(2n, k), Nat.add(4n, k), most,
           with.rm(Fa.Code.flat(Cut(x, a9, y, d), o, e4, 5n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e3, a5), Fa.Atom.flat(e3, a8)}, d2}, k, Nat.add(2n, k), most,
@@ -516,10 +517,10 @@ def yes.rm(+q: Bool, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a8
         free.core(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, Fa.Sym.atom{a}, s2, loc(n), loc(1n+n), 2n+n, bs, u, k, most, b, f, ih), +c => w => w)
 
 def no.rm(+a1: Cd.Atom, +q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +a9: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
-  +b: Lows(bs, most), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) -> Rm(Fa.Code.flat(Twin(a1, q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(38n, k), most):
+  +b: Lows(bs, most), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) -> Rm(Fa.Code.flat(Twin(a1, q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(Nu.n38(), k), most):
   +c = {Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cut(x, a9, y, d)}}}} : Cd.Code}
   +e = near(s0, s1, s2)
-  open.rm(Fa.Env.sym(e, a1), n, s => t => n2 => Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(e, s), t), n2, bs, u), Nat.add(38n, k), most,
+  open.rm(Fa.Env.sym(e, a1), n, s => t => n2 => Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(e, s), t), n2, bs, u), Nat.add(Nu.n38(), k), most,
     +s => +t => +n2 => split3.rm(q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d, h, ns, Fa.Env.push(Fa.Env.push(e, s), t), n2, bs, u, k, most, b, ih))
 
 def twin.rm(v: Bool, +a1: Cd.Atom, +q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +a9: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
@@ -561,7 +562,7 @@ def open.far(+a: Cd.Atom, d: Cd.Code) -> {C.Code.cost(Cd.Code.open{a, d}, False{
     +q1 => +a3 => +d1 => CdView.code.at.f(9n, Nat, d1, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, x}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, x}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, x}, False{}) : Nat}, +x => {==}, {==},
       +x1 => +y1 => +d2 => CdView.code.at.f(9n, Nat, d2, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, False{}) : Nat}, +x => {==}, {==},
         +x2 => +y2 => +d3 => CdView.code.at.f(9n, Nat, d3, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, False{}) : Nat}, +x => {==}, {==},
-          +a5 => +a8 => +d4 => CdView.code.at.f(21n, Nat, d4, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, False{}) : Nat}, +x => {==}, {==},
+          +a5 => +a8 => +d4 => CdView.code.at.f(Nu.n21(), Nat, d4, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, False{}) : Nat}, +x => {==}, {==},
             +zs => +d5 => open.far.zs(a, q1, a3, x1, y1, x2, y2, a5, a8, zs, d5))))))
 
 # what is known of the environment of a code: it is right after a cut of three values, or
@@ -644,7 +645,7 @@ def open.near.rm(+a: Cd.Atom, d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s
         +x => ih => other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, False{}), most, ih), {==},
         +x2 => +y2 => +d3 => CdView.code.at.f(9n, Type, d3, x => OpenGoal(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, h, ns, s0, s1, s2, n, bs, u, most), x => OpenDef(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, h, ns, s0, s1, s2, n, bs, u, most), x => T => T,
           +x => ih => other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, False{}), most, ih), {==},
-          +a5 => +a8 => +d4 => CdView.code.at.f(21n, Type, d4, x => OpenGoal(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, h, ns, s0, s1, s2, n, bs, u, most), x => OpenDef(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, h, ns, s0, s1, s2, n, bs, u, most), x => T => T,
+          +a5 => +a8 => +d4 => CdView.code.at.f(Nu.n21(), Type, d4, x => OpenGoal(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, h, ns, s0, s1, s2, n, bs, u, most), x => OpenDef(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, h, ns, s0, s1, s2, n, bs, u, most), x => T => T,
             +x => ih => other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, False{}), most, ih), {==},
             +zs => +d5 => open.near.zs(a, q1, a3, x1, y1, x2, y2, a5, a8, zs, d5, h, ns, s0, s1, s2, n, bs, u, most, b))))))
 
@@ -716,12 +717,12 @@ def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, +n: Nat,
     case Cd.Code.split{+q, +a, +d} Mode.rm{+v}:
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(2n, n, View.env(v)), 2n+n, bs, u)
       +k = C.Code.cost(d, False{})
-      Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2)), ({==}, b),
-        with.rm(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2), k, Nat.add(32n, k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(2n, n, View.env(v))}}, 2n+n, bs, u, most, l, b, Unit{}), +c2 => x => split.le(Fa.Code.needs_pair(c2, n, 8n), q, Fa.Atom.flat(View.env(v), a), c2, k, x)))
+      Fk.apart.any(z => Rm(z, Nat.add(Nu.n32(), k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2)), ({==}, b),
+        with.rm(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2), k, Nat.add(Nu.n32(), k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(2n, n, View.env(v))}}, 2n+n, bs, u, most, l, b, Unit{}), +c2 => x => split.le(Fa.Code.needs_pair(c2, n, 8n), q, Fa.Atom.flat(View.env(v), a), c2, k, x)))
     case Cd.Code.unpair{+a, +d} Mode.rm{+v}:
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(3n, n, View.env(v)), 3n+n, bs, u)
       +k = C.Code.cost(d, False{})
-      Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}), ({==}, b), with.rm(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}, k, Nat.add(32n, k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(3n, n, View.env(v))}}, 3n+n, bs, u, most, l, b, Unit{}), +c2 => x => x))
+      Fk.apart.any(z => Rm(z, Nat.add(Nu.n32(), k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}), ({==}, b), with.rm(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}, k, Nat.add(Nu.n32(), k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(3n, n, View.env(v))}}, 3n+n, bs, u, most, l, b, Unit{}), +c2 => x => x))
     case Cd.Code.data{+a, +d} Mode.rm{+v}:
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, View.env(v), n, bs, u)
       +k = C.Code.cost(d, False{})
@@ -759,8 +760,8 @@ def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, +n: Nat,
       +k2 = C.Code.cost(c2, False{})
       +x0 = Fl.Arm.room(j, i)
       +m0 = Nat.max(Nat.add(x0, k1), k2)
-      Fk.apart.any(z => Rm(z, Nat.add(24n, m0), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}), ({==}, b),
-        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}, k1, k2, Nat.add(24n, m0), most, flat.rm.go(c1, h, ns, Mode.rm{View.any{Fa.Env.levels(i, 1n+n, View.env(v))}}, Nat.add(i, 1n+n), bs, u, most, l1, b, Unit{}), +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, 1n+n, bs2, u2, most, l2, z, Unit{}),
+      Fk.apart.any(z => Rm(z, Nat.add(Nu.n24(), m0), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}), ({==}, b),
+        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}, k1, k2, Nat.add(Nu.n24(), m0), most, flat.rm.go(c1, h, ns, Mode.rm{View.any{Fa.Env.levels(i, 1n+n, View.env(v))}}, Nat.add(i, 1n+n), bs, u, most, l1, b, Unit{}), +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, 1n+n, bs2, u2, most, l2, z, Unit{}),
           +ch => +cm => x => z => max.two(Nat.add(x0, Fl.Code.room(ch)), Fl.Code.room(cm), Nat.add(x0, k1), k2, K.le.mono(x0, Fl.Code.room(ch), k1, x), z)))
     case Cd.Code.cut{Nil{}, +d} Mode.rm{+v}:
       flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut(Nil{}, View.env(v), Lv.Levels.none(Fa.Sym))}}, n, bs, u, most, l, b, Unit{})

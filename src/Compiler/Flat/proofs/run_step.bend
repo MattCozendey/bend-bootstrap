@@ -42,6 +42,7 @@ import ./run_step_lit.bend as Lt
 import ./run_step_sites.bend as Si
 import ./run_step_case.bend as Cs
 import ./run_step_parts.bend as Sp
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The levels
 # ----------
@@ -338,7 +339,7 @@ def code.go(~limits: Cfg.Limits, c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +real: N.Rea
       shs.use(K.Atoms.shs(as, R.Cx.defs(x), Re.Lvs.shs(ls)), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.cut{as, d}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.held.of(K.Atoms.shs(as, R.Cx.defs(x), Re.Lvs.shs(ls)), vs => K.Kd(d, R.Cx.defs(x), vs, g), Sp.part.kd(Cd.Code.cut{as, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), ss => ea =>
         Ls.cut.right(as, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Atoms.lvs(ls, as), n, u), p, x, ls, n, g, ss, ea, n0, q, env, fs, hr, h2 => code.go(~limits, d, p, x, real, h, ns, facts, Ps.Atoms.lvs(ls, as), n, u, g, Sp.cut.part(as, d, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, h2)))
     case Cd.Code.case{+a1, +k, +r0, +h1, +m1}:
-      two.use(K.True(Nat.is_lt(r0, 16n)), K.Apart(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.P2(K.Kd(h1, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(r0)), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g))), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.case{a1, k, r0, h1, m1}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.part.kd(Cd.Code.case{a1, k, r0, h1, m1}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), few => ap =>
+      two.use(K.True(Nat.is_lt(r0, Nu.n16())), K.Apart(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.P2(K.Kd(h1, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(r0)), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g))), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.case{a1, k, r0, h1, m1}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.part.kd(Cd.Code.case{a1, k, r0, h1, m1}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), few => ap =>
         Cs.case.right(Facts(~limits, p, x, ns), facts, a1, k, r0, h1, m1, C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), p, x, ls, n, g, apart.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.P2(K.Kd(h1, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(r0)), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g)), ap), few, n0, q, env, fs, hr,
           f => lo => env2 => h2 => code.go(~limits, h1, p, x, real, h, ns, f, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u, g, Sp.case.first(a1, k, r0, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2),
           f => lo => env2 => h2 => code.go(~limits, m1, p, x, real, h, ns, f, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u), g, Sp.case.second(a1, k, r0, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2)))

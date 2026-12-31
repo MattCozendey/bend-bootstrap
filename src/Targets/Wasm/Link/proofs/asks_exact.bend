@@ -16,6 +16,7 @@ import ./rel.bend as Re
 import ./special.bend as Sp
 import ./ctors.bend as Ct
 import ./asks_count.bend as Co
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def and.first(a: Bool, -b: Bool, h: {a == False{} : Bool}) -> {False{} == Bool.and(a, b) : Bool}:
   match a:
@@ -84,7 +85,7 @@ def exact.by(x: Nt.Wd, +m: Mode, +j: Tb.Key(), +i: Nat, -y: Nt.Wd, -b: Bool, +n:
   h1: @+c: Nat -> {Some{Bool.and(Sd.Name.is_eq(Nt.Name.succ(), j), Nat.is_eq(i, 1n))} == Some{b} : Maybe<&2, Bool>} -> {Mode.g(m, Nt.Wd.nat{1n+c}) == b : Bool},
   h2: {Some{Bool.and(Sd.Name.is_eq(Pg.Program.name.wnil(), j), Nat.is_eq(i, 0n))} == Some{b} : Maybe<&2, Bool>} -> {Mode.g(m, Nt.Wd.word{0n, WNil{}}) == b : Bool},
   h3: @+c: Nat -> @+b0: Bool -> @+w: Word(c) -> {Some{Bool.and(Sd.Name.is_eq(Pg.Program.name.wcon(), j), Nat.is_eq(i, 2n))} == Some{b} : Maybe<&2, Bool>} -> {Mode.g(m, Nt.Wd.word{1n+c, WCon{b0, w}}) == b : Bool},
-  h4: @+w: Word(32n) -> {Some{Bool.and(Sd.Name.is_eq(Nt.Name.u32(), j), Nat.is_eq(i, 1n))} == Some{b} : Maybe<&2, Bool>} -> {Mode.g(m, Nt.Wd.u32{w}) == b : Bool}) -> {Mode.g(m, x) == b : Bool}:
+  h4: @+w: Word(Nms.n32()) -> {Some{Bool.and(Sd.Name.is_eq(Nt.Name.u32(), j), Nat.is_eq(i, 1n))} == Some{b} : Maybe<&2, Bool>} -> {Mode.g(m, Nt.Wd.u32{w}) == b : Bool}) -> {Mode.g(m, x) == b : Bool}:
   match x o e:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +u} o0 e0: h_ptr(k, c, d, a, u, o0, e0)
     case Nt.Wd.ctor{+k} _ e0: h_ctor(k, e0)

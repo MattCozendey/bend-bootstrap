@@ -17,6 +17,7 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ./mem.bend as M
 import ./memw.bend as Mw
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Doubles
 # -------
@@ -51,7 +52,7 @@ def mul.times2(k: Nat, +p: Nat) -> {Nat.mul(p, Q.times2(k, 1n)) == Q.times2(k, p
 
 # the words of p pages
 def Pages.words(p: Nat) -> Nat:
-  Nat.mul(p, 8192n)
+  Nat.mul(p, Nu.n8192())
 
 # the memory of p pages has the word j
 def Has(p: Nat, j: Nat) -> Data:
@@ -77,8 +78,8 @@ def pages.words(+p: Nat) -> {Pages.words(p) == Q.times2(13n, p) : Nat}:
   mul.times2(13n, p)
 
 # as many pages as a memory may have
-def pages.fit(+p: Nat, +h: Few(p)) -> {N.fits(32n, p) == True{} : Bool}:
-  N.fits.le(32n, p, U32.to_nat(65536), few.le(p, h), Dou.fits.u32(65536))
+def pages.fit(+p: Nat, +h: Few(p)) -> {N.fits(Nu.n32(), p) == True{} : Bool}:
+  N.fits.le(Nu.n32(), p, U32.to_nat(65536), few.le(p, h), Dou.fits.u32(65536))
 
 # In bounds
 # ---------
@@ -94,92 +95,92 @@ def zeros(k: Nat, +w: Nat, +n: Nat) -> {Sd.Word.cat(k, w, Word.zero(k), N.from(w
       W.con.eq(Nat.add(p, w), False{}, Sd.Word.cat(p, w, Word.zero(p), N.from(w, n)), N.from(Nat.add(p, w), Q.times2(p, n)), zeros(p, w, n))
 
 # k bytes from the address x + y on are in the memory of p pages
-def inside(+p: Nat, +x: Nat, +y: Nat, +k: Nat, +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, x) == True{} : Bool}, +hy: {N.fits(64n, y) == True{} : Bool}, +hk: {N.fits(64n, k) == True{} : Bool},
-  +h: {Nat.is_le(Nat.add(Nat.add(x, y), k), Q.times2(16n, p)) == True{} : Bool}) ->
-  {Mm.Wasm.Mem.fits(N.from(64n, p), Word.add(80n, Mm.Wasm.Mem.wide(N.from(64n, x)), Mm.Wasm.Mem.wide(N.from(64n, y))), N.from(64n, k)) == True{} : Bool}:
-  +fb = Dou.fits.times2(16n, 64n, p, hp)
-  %Equal.sym(Word(80n), Mm.Wasm.Mem.wide(N.from(64n, x)), N.from(80n, x), N.pad(x, 64n, 16n, hx)) :
-    {Cmp.is_le(Word.cmp(80n, Word.add(80n, Word.add(80n, _, Mm.Wasm.Mem.wide(N.from(64n, y))), Mm.Wasm.Mem.wide(N.from(64n, k))), Mm.Wasm.Mem.size_bytes(N.from(64n, p)))) == True{} : Bool}
-  %Equal.sym(Word(80n), Mm.Wasm.Mem.wide(N.from(64n, y)), N.from(80n, y), N.pad(y, 64n, 16n, hy)) :
-    {Cmp.is_le(Word.cmp(80n, Word.add(80n, Word.add(80n, N.from(80n, x), _), Mm.Wasm.Mem.wide(N.from(64n, k))), Mm.Wasm.Mem.size_bytes(N.from(64n, p)))) == True{} : Bool}
-  %Equal.sym(Word(80n), Mm.Wasm.Mem.wide(N.from(64n, k)), N.from(80n, k), N.pad(k, 64n, 16n, hk)) :
-    {Cmp.is_le(Word.cmp(80n, Word.add(80n, Word.add(80n, N.from(80n, x), N.from(80n, y)), _), Mm.Wasm.Mem.size_bytes(N.from(64n, p)))) == True{} : Bool}
-  %Equal.sym(Word(80n), Word.add(80n, N.from(80n, x), N.from(80n, y)), N.from(80n, Nat.add(x, y)), N.add(x, y, 80n)) :
-    {Cmp.is_le(Word.cmp(80n, Word.add(80n, _, N.from(80n, k)), Mm.Wasm.Mem.size_bytes(N.from(64n, p)))) == True{} : Bool}
-  %Equal.sym(Word(80n), Word.add(80n, N.from(80n, Nat.add(x, y)), N.from(80n, k)), N.from(80n, Nat.add(Nat.add(x, y), k)), N.add(Nat.add(x, y), k, 80n)) :
-    {Cmp.is_le(Word.cmp(80n, _, Mm.Wasm.Mem.size_bytes(N.from(64n, p)))) == True{} : Bool}
-  %Equal.sym(Word(80n), Mm.Wasm.Mem.size_bytes(N.from(64n, p)), N.from(80n, Q.times2(16n, p)), zeros(16n, 64n, p)) :
-    {Cmp.is_le(Word.cmp(80n, N.from(80n, Nat.add(Nat.add(x, y), k)), _)) == True{} : Bool}
-  %Equal.sym(Cmp, Word.cmp(80n, N.from(80n, Nat.add(Nat.add(x, y), k)), N.from(80n, Q.times2(16n, p))), Nat.cmp(Nat.add(Nat.add(x, y), k), Q.times2(16n, p)),
-    Q.cmp(80n, Nat.add(Nat.add(x, y), k), Q.times2(16n, p), N.fits.le(80n, Nat.add(Nat.add(x, y), k), Q.times2(16n, p), h, fb), fb)) :
+def inside(+p: Nat, +x: Nat, +y: Nat, +k: Nat, +hp: {N.fits(Nu.n64(), p) == True{} : Bool}, +hx: {N.fits(Nu.n64(), x) == True{} : Bool}, +hy: {N.fits(Nu.n64(), y) == True{} : Bool}, +hk: {N.fits(Nu.n64(), k) == True{} : Bool},
+  +h: {Nat.is_le(Nat.add(Nat.add(x, y), k), Q.times2(Nu.n16(), p)) == True{} : Bool}) ->
+  {Mm.Wasm.Mem.fits(N.from(Nu.n64(), p), Word.add(Nu.n80(), Mm.Wasm.Mem.wide(N.from(Nu.n64(), x)), Mm.Wasm.Mem.wide(N.from(Nu.n64(), y))), N.from(Nu.n64(), k)) == True{} : Bool}:
+  +fb = Dou.fits.times2(Nu.n16(), Nu.n64(), p, hp)
+  %Equal.sym(Word(Nu.n80()), Mm.Wasm.Mem.wide(N.from(Nu.n64(), x)), N.from(Nu.n80(), x), N.pad(x, Nu.n64(), Nu.n16(), hx)) :
+    {Cmp.is_le(Word.cmp(Nu.n80(), Word.add(Nu.n80(), Word.add(Nu.n80(), _, Mm.Wasm.Mem.wide(N.from(Nu.n64(), y))), Mm.Wasm.Mem.wide(N.from(Nu.n64(), k))), Mm.Wasm.Mem.size_bytes(N.from(Nu.n64(), p)))) == True{} : Bool}
+  %Equal.sym(Word(Nu.n80()), Mm.Wasm.Mem.wide(N.from(Nu.n64(), y)), N.from(Nu.n80(), y), N.pad(y, Nu.n64(), Nu.n16(), hy)) :
+    {Cmp.is_le(Word.cmp(Nu.n80(), Word.add(Nu.n80(), Word.add(Nu.n80(), N.from(Nu.n80(), x), _), Mm.Wasm.Mem.wide(N.from(Nu.n64(), k))), Mm.Wasm.Mem.size_bytes(N.from(Nu.n64(), p)))) == True{} : Bool}
+  %Equal.sym(Word(Nu.n80()), Mm.Wasm.Mem.wide(N.from(Nu.n64(), k)), N.from(Nu.n80(), k), N.pad(k, Nu.n64(), Nu.n16(), hk)) :
+    {Cmp.is_le(Word.cmp(Nu.n80(), Word.add(Nu.n80(), Word.add(Nu.n80(), N.from(Nu.n80(), x), N.from(Nu.n80(), y)), _), Mm.Wasm.Mem.size_bytes(N.from(Nu.n64(), p)))) == True{} : Bool}
+  %Equal.sym(Word(Nu.n80()), Word.add(Nu.n80(), N.from(Nu.n80(), x), N.from(Nu.n80(), y)), N.from(Nu.n80(), Nat.add(x, y)), N.add(x, y, Nu.n80())) :
+    {Cmp.is_le(Word.cmp(Nu.n80(), Word.add(Nu.n80(), _, N.from(Nu.n80(), k)), Mm.Wasm.Mem.size_bytes(N.from(Nu.n64(), p)))) == True{} : Bool}
+  %Equal.sym(Word(Nu.n80()), Word.add(Nu.n80(), N.from(Nu.n80(), Nat.add(x, y)), N.from(Nu.n80(), k)), N.from(Nu.n80(), Nat.add(Nat.add(x, y), k)), N.add(Nat.add(x, y), k, Nu.n80())) :
+    {Cmp.is_le(Word.cmp(Nu.n80(), _, Mm.Wasm.Mem.size_bytes(N.from(Nu.n64(), p)))) == True{} : Bool}
+  %Equal.sym(Word(Nu.n80()), Mm.Wasm.Mem.size_bytes(N.from(Nu.n64(), p)), N.from(Nu.n80(), Q.times2(Nu.n16(), p)), zeros(Nu.n16(), Nu.n64(), p)) :
+    {Cmp.is_le(Word.cmp(Nu.n80(), N.from(Nu.n80(), Nat.add(Nat.add(x, y), k)), _)) == True{} : Bool}
+  %Equal.sym(Cmp, Word.cmp(Nu.n80(), N.from(Nu.n80(), Nat.add(Nat.add(x, y), k)), N.from(Nu.n80(), Q.times2(Nu.n16(), p))), Nat.cmp(Nat.add(Nat.add(x, y), k), Q.times2(Nu.n16(), p)),
+    Q.cmp(Nu.n80(), Nat.add(Nat.add(x, y), k), Q.times2(Nu.n16(), p), N.fits.le(Nu.n80(), Nat.add(Nat.add(x, y), k), Q.times2(Nu.n16(), p), h, fb), fb)) :
     {Cmp.is_le(_) == True{} : Bool}
   h
 
 # Words
 # -----
 
-def Mem.word(j: Nat, +m: Mm.Wasm.Bytes()) -> Word(64n):
-  Mw.Mem.at(N.from(29n, j), m)
+def Mem.word(j: Nat, +m: Mm.Wasm.Bytes()) -> Word(Nu.n64()):
+  Mw.Mem.at(N.from(Nu.n29(), j), m)
 
-def Mem.set(j: Nat, m: Mm.Wasm.Bytes(), v: Word(64n)) -> Mm.Wasm.Bytes():
-  Mw.Mem.put(N.from(29n, j), m, v)
+def Mem.set(j: Nat, m: Mm.Wasm.Bytes(), v: Word(Nu.n64())) -> Mm.Wasm.Bytes():
+  Mw.Mem.put(N.from(Nu.n29(), j), m, v)
 
 # the address of the byte b0 + 2 b1 + 4 b2 of the word j
 def Addr(b0: Bool, b1: Bool, b2: Bool, j: Nat) -> Nat:
   Q.bit(b0, Q.bit(b1, Q.bit(b2, j)))
 
-def addr.bits(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat) -> {Sd.Word.low(32n, 32n, N.from(64n, Addr(b0, b1, b2, j))) == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}:
-  %Equal.sym(Word(32n), Sd.Word.low(32n, 32n, N.from(64n, Addr(b0, b1, b2, j))), N.from(32n, Addr(b0, b1, b2, j)), N.low(Addr(b0, b1, b2, j), 32n, 32n)) : {_ == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}
-  %Equal.sym(Word(32n), N.from(32n, Addr(b0, b1, b2, j)), WCon{b0, N.from(31n, Q.bit(b1, Q.bit(b2, j)))}, Q.from.bit(b0, Q.bit(b1, Q.bit(b2, j)), 31n)) : {_ == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}
-  %Equal.sym(Word(31n), N.from(31n, Q.bit(b1, Q.bit(b2, j))), WCon{b1, N.from(30n, Q.bit(b2, j))}, Q.from.bit(b1, Q.bit(b2, j), 30n)) : {WCon{b0, _} == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}
-  %Equal.sym(Word(30n), N.from(30n, Q.bit(b2, j)), WCon{b2, N.from(29n, j)}, Q.from.bit(b2, j, 29n)) : {WCon{b0, WCon{b1, _}} == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}
+def addr.bits(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat) -> {Sd.Word.low(Nu.n32(), Nu.n32(), N.from(Nu.n64(), Addr(b0, b1, b2, j))) == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}:
+  %Equal.sym(Word(Nu.n32()), Sd.Word.low(Nu.n32(), Nu.n32(), N.from(Nu.n64(), Addr(b0, b1, b2, j))), N.from(Nu.n32(), Addr(b0, b1, b2, j)), N.low(Addr(b0, b1, b2, j), Nu.n32(), Nu.n32())) : {_ == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}
+  %Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), Addr(b0, b1, b2, j)), WCon{b0, N.from(Nu.n31(), Q.bit(b1, Q.bit(b2, j)))}, Q.from.bit(b0, Q.bit(b1, Q.bit(b2, j)), Nu.n31())) : {_ == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}
+  %Equal.sym(Word(Nu.n31()), N.from(Nu.n31(), Q.bit(b1, Q.bit(b2, j))), WCon{b1, N.from(Nu.n30(), Q.bit(b2, j))}, Q.from.bit(b1, Q.bit(b2, j), Nu.n30())) : {WCon{b0, _} == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}
+  %Equal.sym(Word(Nu.n30()), N.from(Nu.n30(), Q.bit(b2, j)), WCon{b2, N.from(Nu.n29(), j)}, Q.from.bit(b2, j, Nu.n29())) : {WCon{b0, WCon{b1, _}} == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}
   {==}
 
 # 8x + 8i is 8(x + i)
-def sum(+x: Nat, +i: Nat) -> {Word.add(64n, N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i))) == N.from(64n, Q.times2(3n, Nat.add(x, i))) : Word(64n)}:
+def sum(+x: Nat, +i: Nat) -> {Word.add(Nu.n64(), N.from(Nu.n64(), Q.times2(3n, x)), N.from(Nu.n64(), Q.times2(3n, i))) == N.from(Nu.n64(), Q.times2(3n, Nat.add(x, i))) : Word(Nu.n64())}:
   %Equal.sym(Nat, Q.times2(3n, Nat.add(x, i)), Nat.add(Q.times2(3n, x), Q.times2(3n, i)), times2.add(3n, x, i)) :
-    {Word.add(64n, N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i))) == N.from(64n, _) : Word(64n)}
-  N.add(Q.times2(3n, x), Q.times2(3n, i), 64n)
+    {Word.add(Nu.n64(), N.from(Nu.n64(), Q.times2(3n, x)), N.from(Nu.n64(), Q.times2(3n, i))) == N.from(Nu.n64(), _) : Word(Nu.n64())}
+  N.add(Q.times2(3n, x), Q.times2(3n, i), Nu.n64())
 
 # the words of p pages end before their last byte
-def bound.up(+j: Nat, +p: Nat, h: Has(p, j)) -> {Nat.is_le(Q.times2(3n, 1n+j), Q.times2(16n, p)) == True{} : Bool}:
-  %Equal.sym(Nat, Q.times2(16n, p), Q.times2(3n, Q.times2(13n, p)), times2.twice(13n, 3n, p)) : {Nat.is_le(Q.times2(3n, 1n+j), _) == True{} : Bool}
+def bound.up(+j: Nat, +p: Nat, h: Has(p, j)) -> {Nat.is_le(Q.times2(3n, 1n+j), Q.times2(Nu.n16(), p)) == True{} : Bool}:
+  %Equal.sym(Nat, Q.times2(Nu.n16(), p), Q.times2(3n, Q.times2(13n, p)), times2.twice(13n, 3n, p)) : {Nat.is_le(Q.times2(3n, 1n+j), _) == True{} : Bool}
   Dou.times2.le(3n, 1n+j, Q.times2(13n, p), (%pages.words(p) : {Nat.is_le(1n+j, _) == True{} : Bool}; K.lt.le(j, Pages.words(p), has.lt(p, j, h)) : {Nat.is_le(1n+j, Q.times2(13n, p)) == True{} : Bool}))
 
 def bound.word(+x: Nat, +i: Nat, +p: Nat, h: Has(p, Nat.add(x, i))) ->
-  {Nat.is_le(Nat.add(Nat.add(Q.times2(3n, x), Q.times2(3n, i)), 8n), Q.times2(16n, p)) == True{} : Bool}:
-  %times2.add(3n, x, i) : {Nat.is_le(Nat.add(_, 8n), Q.times2(16n, p)) == True{} : Bool}
-  %times2.add(3n, Nat.add(x, i), 1n) : {Nat.is_le(_, Q.times2(16n, p)) == True{} : Bool}
-  %K.add.comm(1n, Nat.add(x, i)) : {Nat.is_le(Q.times2(3n, _), Q.times2(16n, p)) == True{} : Bool}
+  {Nat.is_le(Nat.add(Nat.add(Q.times2(3n, x), Q.times2(3n, i)), 8n), Q.times2(Nu.n16(), p)) == True{} : Bool}:
+  %times2.add(3n, x, i) : {Nat.is_le(Nat.add(_, 8n), Q.times2(Nu.n16(), p)) == True{} : Bool}
+  %times2.add(3n, Nat.add(x, i), 1n) : {Nat.is_le(_, Q.times2(Nu.n16(), p)) == True{} : Bool}
+  %K.add.comm(1n, Nat.add(x, i)) : {Nat.is_le(Q.times2(3n, _), Q.times2(Nu.n16(), p)) == True{} : Bool}
   bound.up(Nat.add(x, i), p, h)
 
 # a memory of p pages
 def Pages(p: Nat, m: Mm.Wasm.Bytes()) -> Mm.Wasm.Mem:
-  Mm.Wasm.Mem{False{}, N.from(64n, p), None{}, m}
+  Mm.Wasm.Mem{False{}, N.from(Nu.n64(), p), None{}, m}
 
-def load.word(+x: Nat, +i: Nat, +p: Nat, +m: Mm.Wasm.Bytes(), +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, Q.times2(3n, x)) == True{} : Bool}, +hi: {N.fits(64n, Q.times2(3n, i)) == True{} : Bool},
+def load.word(+x: Nat, +i: Nat, +p: Nat, +m: Mm.Wasm.Bytes(), +hp: {N.fits(Nu.n64(), p) == True{} : Bool}, +hx: {N.fits(Nu.n64(), Q.times2(3n, x)) == True{} : Bool}, +hi: {N.fits(Nu.n64(), Q.times2(3n, i)) == True{} : Bool},
   +h: Has(p, Nat.add(x, i))) ->
-  {Mm.Wasm.Mem.load(8n, Pages(p, m), N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i))) == Some{Mem.word(Nat.add(x, i), m)} : Maybe<&2, Word(64n)>}:
+  {Mm.Wasm.Mem.load(8n, Pages(p, m), N.from(Nu.n64(), Q.times2(3n, x)), N.from(Nu.n64(), Q.times2(3n, i))) == Some{Mem.word(Nat.add(x, i), m)} : Maybe<&2, Word(Nu.n64())>}:
   +j = Nat.add(x, i)
-  +a = N.from(64n, Q.times2(3n, j))
-  %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(64n, p), Word.add(80n, Mm.Wasm.Mem.wide(N.from(64n, Q.times2(3n, x))), Mm.Wasm.Mem.wide(N.from(64n, Q.times2(3n, i)))), N.from(64n, 8n)), True{},
+  +a = N.from(Nu.n64(), Q.times2(3n, j))
+  %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(Nu.n64(), p), Word.add(Nu.n80(), Mm.Wasm.Mem.wide(N.from(Nu.n64(), Q.times2(3n, x))), Mm.Wasm.Mem.wide(N.from(Nu.n64(), Q.times2(3n, i)))), N.from(Nu.n64(), 8n)), True{},
     inside(p, Q.times2(3n, x), Q.times2(3n, i), 8n, hp, hx, hi, {==}, bound.word(x, i, p, h))) :
-    {Mm.Wasm.Mem.load.if(_, 8n, False{}, m, Word.add(64n, N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i)))) == Some{Mem.word(j, m)} : Maybe<&2, Word(64n)>}
-  %Equal.sym(Word(64n), Word.add(64n, N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i))), a, sum(x, i)) : {Some{Mm.Wasm.Bytes.read(8n, False{}, m, _)} == Some{Mem.word(j, m)} : Maybe<&2, Word(64n)>}
-  %Equal.sym(Word(64n), Mm.Wasm.Bytes.read(8n, False{}, m, a), M.Tree.read(8n, Sd.Word.low(32n, 32n, a), m), M.read.eq(8n, a, m)) : {Some{_} == Some{Mem.word(j, m)} : Maybe<&2, Word(64n)>}
-  Equal.cong(Word(32n), Maybe<&2, Word(64n)>, w => Some{M.Tree.read(8n, w, m)}, Sd.Word.low(32n, 32n, a), Mw.addr(False{}, False{}, False{}, N.from(29n, j)), addr.bits(False{}, False{}, False{}, j))
+    {Mm.Wasm.Mem.load.if(_, 8n, False{}, m, Word.add(Nu.n64(), N.from(Nu.n64(), Q.times2(3n, x)), N.from(Nu.n64(), Q.times2(3n, i)))) == Some{Mem.word(j, m)} : Maybe<&2, Word(Nu.n64())>}
+  %Equal.sym(Word(Nu.n64()), Word.add(Nu.n64(), N.from(Nu.n64(), Q.times2(3n, x)), N.from(Nu.n64(), Q.times2(3n, i))), a, sum(x, i)) : {Some{Mm.Wasm.Bytes.read(8n, False{}, m, _)} == Some{Mem.word(j, m)} : Maybe<&2, Word(Nu.n64())>}
+  %Equal.sym(Word(Nu.n64()), Mm.Wasm.Bytes.read(8n, False{}, m, a), M.Tree.read(8n, Sd.Word.low(Nu.n32(), Nu.n32(), a), m), M.read.eq(8n, a, m)) : {Some{_} == Some{Mem.word(j, m)} : Maybe<&2, Word(Nu.n64())>}
+  Equal.cong(Word(Nu.n32()), Maybe<&2, Word(Nu.n64())>, w => Some{M.Tree.read(8n, w, m)}, Sd.Word.low(Nu.n32(), Nu.n32(), a), Mw.addr(False{}, False{}, False{}, N.from(Nu.n29(), j)), addr.bits(False{}, False{}, False{}, j))
 
-def store.word(+x: Nat, +i: Nat, +p: Nat, +m: Mm.Wasm.Bytes(), +v: Word(64n), +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, Q.times2(3n, x)) == True{} : Bool}, +hi: {N.fits(64n, Q.times2(3n, i)) == True{} : Bool},
+def store.word(+x: Nat, +i: Nat, +p: Nat, +m: Mm.Wasm.Bytes(), +v: Word(Nu.n64()), +hp: {N.fits(Nu.n64(), p) == True{} : Bool}, +hx: {N.fits(Nu.n64(), Q.times2(3n, x)) == True{} : Bool}, +hi: {N.fits(Nu.n64(), Q.times2(3n, i)) == True{} : Bool},
   +h: Has(p, Nat.add(x, i))) ->
-  {Mm.Wasm.Mem.store(8n, Pages(p, m), N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i)), v) == Some{Pages(p, Mem.set(Nat.add(x, i), m, v))} : Maybe<&2, Mm.Wasm.Mem>}:
+  {Mm.Wasm.Mem.store(8n, Pages(p, m), N.from(Nu.n64(), Q.times2(3n, x)), N.from(Nu.n64(), Q.times2(3n, i)), v) == Some{Pages(p, Mem.set(Nat.add(x, i), m, v))} : Maybe<&2, Mm.Wasm.Mem>}:
   +j = Nat.add(x, i)
-  +a = N.from(64n, Q.times2(3n, j))
-  %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(64n, p), Word.add(80n, Mm.Wasm.Mem.wide(N.from(64n, Q.times2(3n, x))), Mm.Wasm.Mem.wide(N.from(64n, Q.times2(3n, i)))), N.from(64n, 8n)), True{},
+  +a = N.from(Nu.n64(), Q.times2(3n, j))
+  %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(Nu.n64(), p), Word.add(Nu.n80(), Mm.Wasm.Mem.wide(N.from(Nu.n64(), Q.times2(3n, x))), Mm.Wasm.Mem.wide(N.from(Nu.n64(), Q.times2(3n, i)))), N.from(Nu.n64(), 8n)), True{},
     inside(p, Q.times2(3n, x), Q.times2(3n, i), 8n, hp, hx, hi, {==}, bound.word(x, i, p, h))) :
-    {Mm.Wasm.Mem.store.if(_, 8n, False{}, N.from(64n, p), None{}, m, Word.add(64n, N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i))), v) == Some{Pages(p, Mem.set(j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
-  %Equal.sym(Word(64n), Word.add(64n, N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i))), a, sum(x, i)) : {Some{Pages(p, Mm.Wasm.Bytes.write(8n, False{}, _, m, v))} == Some{Pages(p, Mem.set(j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
-  %Equal.sym(Mm.Wasm.Bytes(), Mm.Wasm.Bytes.write(8n, False{}, a, m, v), M.Tree.write(8n, Sd.Word.low(32n, 32n, a), m, v), M.write.eq(8n, a, m, v)) : {Some{Pages(p, _)} == Some{Pages(p, Mem.set(j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
-  Equal.cong(Word(32n), Maybe<&2, Mm.Wasm.Mem>, w => Some{Pages(p, M.Tree.write(8n, w, m, v))}, Sd.Word.low(32n, 32n, a), Mw.addr(False{}, False{}, False{}, N.from(29n, j)), addr.bits(False{}, False{}, False{}, j))
+    {Mm.Wasm.Mem.store.if(_, 8n, False{}, N.from(Nu.n64(), p), None{}, m, Word.add(Nu.n64(), N.from(Nu.n64(), Q.times2(3n, x)), N.from(Nu.n64(), Q.times2(3n, i))), v) == Some{Pages(p, Mem.set(j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
+  %Equal.sym(Word(Nu.n64()), Word.add(Nu.n64(), N.from(Nu.n64(), Q.times2(3n, x)), N.from(Nu.n64(), Q.times2(3n, i))), a, sum(x, i)) : {Some{Pages(p, Mm.Wasm.Bytes.write(8n, False{}, _, m, v))} == Some{Pages(p, Mem.set(j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
+  %Equal.sym(Mm.Wasm.Bytes(), Mm.Wasm.Bytes.write(8n, False{}, a, m, v), M.Tree.write(8n, Sd.Word.low(Nu.n32(), Nu.n32(), a), m, v), M.write.eq(8n, a, m, v)) : {Some{Pages(p, _)} == Some{Pages(p, Mem.set(j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
+  Equal.cong(Word(Nu.n32()), Maybe<&2, Mm.Wasm.Mem>, w => Some{Pages(p, M.Tree.write(8n, w, m, v))}, Sd.Word.low(Nu.n32(), Nu.n32(), a), Mw.addr(False{}, False{}, False{}, N.from(Nu.n29(), j)), addr.bits(False{}, False{}, False{}, j))
 
 # Bytes
 # -----
@@ -189,7 +190,7 @@ def Mem.byte(b0: Bool, b1: Bool, b2: Bool, j: Nat, +m: Mm.Wasm.Bytes()) -> Word(
   Mw.nth(Mw.place(b0, b1, b2), 8n, Mem.word(j, m))
 
 def Mem.byte.set(b0: Bool, b1: Bool, b2: Bool, j: Nat, +m: Mm.Wasm.Bytes(), b: Word(8n)) -> Mm.Wasm.Bytes():
-  Mw.Mem.byte(b0, b1, b2, N.from(29n, j), m, b)
+  Mw.Mem.byte(b0, b1, b2, N.from(Nu.n29(), j), m, b)
 
 def bit.up(b: Bool, +n: Nat, +k: Nat, +h: {Nat.is_le(1n+n, k) == True{} : Bool}) -> {Nat.is_le(1n+Q.bit(b, n), Nat.double(k)) == True{} : Bool}:
   match b:
@@ -199,10 +200,10 @@ def bit.up(b: Bool, +n: Nat, +k: Nat, +h: {Nat.is_le(1n+n, k) == True{} : Bool})
       Dou.times2.le(1n, 1n+n, k, h)
 
 def bound.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, h: Has(p, j)) ->
-  {Nat.is_le(Nat.add(Nat.add(Addr(b0, b1, b2, j), 0n), 1n), Q.times2(16n, p)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.add(Addr(b0, b1, b2, j), 0n), Addr(b0, b1, b2, j), K.add.zero(Addr(b0, b1, b2, j))) : {Nat.is_le(Nat.add(_, 1n), Q.times2(16n, p)) == True{} : Bool}
-  %K.add.comm(1n, Addr(b0, b1, b2, j)) : {Nat.is_le(_, Q.times2(16n, p)) == True{} : Bool}
-  K.le.trans(1n+Addr(b0, b1, b2, j), Q.times2(3n, 1n+j), Q.times2(16n, p),
+  {Nat.is_le(Nat.add(Nat.add(Addr(b0, b1, b2, j), 0n), 1n), Q.times2(Nu.n16(), p)) == True{} : Bool}:
+  %Equal.sym(Nat, Nat.add(Addr(b0, b1, b2, j), 0n), Addr(b0, b1, b2, j), K.add.zero(Addr(b0, b1, b2, j))) : {Nat.is_le(Nat.add(_, 1n), Q.times2(Nu.n16(), p)) == True{} : Bool}
+  %K.add.comm(1n, Addr(b0, b1, b2, j)) : {Nat.is_le(_, Q.times2(Nu.n16(), p)) == True{} : Bool}
+  K.le.trans(1n+Addr(b0, b1, b2, j), Q.times2(3n, 1n+j), Q.times2(Nu.n16(), p),
     bit.up(b0, Q.bit(b1, Q.bit(b2, j)), Nat.double(Nat.double(1n+j)), bit.up(b1, Q.bit(b2, j), Nat.double(1n+j), bit.up(b2, j, 1n+j, K.le.refl(j)))), bound.up(j, p, h))
 
 def alone(b: Word(8n)) -> {Sd.Word.cat(8n, 0n, b, WNil{}) == b : Word(8n)}:
@@ -215,33 +216,33 @@ def alone.low(b: Word(8n)) -> {Sd.Word.low(8n, 0n, b) == b : Word(8n)}:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
 
-def sum.zero(+n: Nat) -> {Word.add(64n, N.from(64n, n), N.from(64n, 0n)) == N.from(64n, n) : Word(64n)}:
-  W.adc.zero(64n, N.from(64n, n))
+def sum.zero(+n: Nat) -> {Word.add(Nu.n64(), N.from(Nu.n64(), n), N.from(Nu.n64(), 0n)) == N.from(Nu.n64(), n) : Word(Nu.n64())}:
+  W.adc.zero(Nu.n64(), N.from(Nu.n64(), n))
 
-def load.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, +m: Mm.Wasm.Bytes(), +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, Addr(b0, b1, b2, j)) == True{} : Bool},
+def load.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, +m: Mm.Wasm.Bytes(), +hp: {N.fits(Nu.n64(), p) == True{} : Bool}, +hx: {N.fits(Nu.n64(), Addr(b0, b1, b2, j)) == True{} : Bool},
   +h: Has(p, j)) ->
-  {Mm.Wasm.Mem.load(1n, Pages(p, m), N.from(64n, Addr(b0, b1, b2, j)), N.from(64n, 0n)) == Some{Mem.byte(b0, b1, b2, j, m)} : Maybe<&2, Word(8n)>}:
-  +a = N.from(64n, Addr(b0, b1, b2, j))
-  %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(64n, p), Word.add(80n, Mm.Wasm.Mem.wide(a), Mm.Wasm.Mem.wide(N.from(64n, 0n))), N.from(64n, 1n)), True{},
+  {Mm.Wasm.Mem.load(1n, Pages(p, m), N.from(Nu.n64(), Addr(b0, b1, b2, j)), N.from(Nu.n64(), 0n)) == Some{Mem.byte(b0, b1, b2, j, m)} : Maybe<&2, Word(8n)>}:
+  +a = N.from(Nu.n64(), Addr(b0, b1, b2, j))
+  %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(Nu.n64(), p), Word.add(Nu.n80(), Mm.Wasm.Mem.wide(a), Mm.Wasm.Mem.wide(N.from(Nu.n64(), 0n))), N.from(Nu.n64(), 1n)), True{},
     inside(p, Addr(b0, b1, b2, j), 0n, 1n, hp, hx, {==}, {==}, bound.byte(b0, b1, b2, j, p, h))) :
-    {Mm.Wasm.Mem.load.if(_, 1n, False{}, m, Word.add(64n, a, N.from(64n, 0n))) == Some{Mem.byte(b0, b1, b2, j, m)} : Maybe<&2, Word(8n)>}
-  %Equal.sym(Word(64n), Word.add(64n, a, N.from(64n, 0n)), a, sum.zero(Addr(b0, b1, b2, j))) : {Some{Mm.Wasm.Bytes.read(1n, False{}, m, _)} == Some{Mem.byte(b0, b1, b2, j, m)} : Maybe<&2, Word(8n)>}
-  %Equal.sym(Word(8n), Mem.byte(b0, b1, b2, j, m), M.Tree.get(32n, Mw.addr(b0, b1, b2, N.from(29n, j)), m), Mw.get.nth(b0, b1, b2, N.from(29n, j), m)) : {Some{Mm.Wasm.Bytes.read(1n, False{}, m, a)} == Some{_} : Maybe<&2, Word(8n)>}
-  %addr.bits(b0, b1, b2, j) : {Some{Mm.Wasm.Bytes.read(1n, False{}, m, a)} == Some{M.Tree.get(32n, _, m)} : Maybe<&2, Word(8n)>}
-  %M.get.eq(32n, 32n, a, m) : {Some{Mm.Wasm.Bytes.read(1n, False{}, m, a)} == Some{_} : Maybe<&2, Word(8n)>}
-  Equal.cong(Word(8n), Maybe<&2, Word(8n)>, w => Some{w}, Sd.Word.cat(8n, 0n, Mm.Wasm.Bytes.get.go(32n, 32n, a, m), WNil{}), Mm.Wasm.Bytes.get.go(32n, 32n, a, m), alone(Mm.Wasm.Bytes.get.go(32n, 32n, a, m)))
+    {Mm.Wasm.Mem.load.if(_, 1n, False{}, m, Word.add(Nu.n64(), a, N.from(Nu.n64(), 0n))) == Some{Mem.byte(b0, b1, b2, j, m)} : Maybe<&2, Word(8n)>}
+  %Equal.sym(Word(Nu.n64()), Word.add(Nu.n64(), a, N.from(Nu.n64(), 0n)), a, sum.zero(Addr(b0, b1, b2, j))) : {Some{Mm.Wasm.Bytes.read(1n, False{}, m, _)} == Some{Mem.byte(b0, b1, b2, j, m)} : Maybe<&2, Word(8n)>}
+  %Equal.sym(Word(8n), Mem.byte(b0, b1, b2, j, m), M.Tree.get(Nu.n32(), Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)), m), Mw.get.nth(b0, b1, b2, N.from(Nu.n29(), j), m)) : {Some{Mm.Wasm.Bytes.read(1n, False{}, m, a)} == Some{_} : Maybe<&2, Word(8n)>}
+  %addr.bits(b0, b1, b2, j) : {Some{Mm.Wasm.Bytes.read(1n, False{}, m, a)} == Some{M.Tree.get(Nu.n32(), _, m)} : Maybe<&2, Word(8n)>}
+  %M.get.eq(Nu.n32(), Nu.n32(), a, m) : {Some{Mm.Wasm.Bytes.read(1n, False{}, m, a)} == Some{_} : Maybe<&2, Word(8n)>}
+  Equal.cong(Word(8n), Maybe<&2, Word(8n)>, w => Some{w}, Sd.Word.cat(8n, 0n, Mm.Wasm.Bytes.get.go(Nu.n32(), Nu.n32(), a, m), WNil{}), Mm.Wasm.Bytes.get.go(Nu.n32(), Nu.n32(), a, m), alone(Mm.Wasm.Bytes.get.go(Nu.n32(), Nu.n32(), a, m)))
 
-def store.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, +m: Mm.Wasm.Bytes(), +v: Word(8n), +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, Addr(b0, b1, b2, j)) == True{} : Bool},
+def store.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, +m: Mm.Wasm.Bytes(), +v: Word(8n), +hp: {N.fits(Nu.n64(), p) == True{} : Bool}, +hx: {N.fits(Nu.n64(), Addr(b0, b1, b2, j)) == True{} : Bool},
   +h: Has(p, j)) ->
-  {Mm.Wasm.Mem.store(1n, Pages(p, m), N.from(64n, Addr(b0, b1, b2, j)), N.from(64n, 0n), v) == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}:
-  +a = N.from(64n, Addr(b0, b1, b2, j))
-  %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(64n, p), Word.add(80n, Mm.Wasm.Mem.wide(a), Mm.Wasm.Mem.wide(N.from(64n, 0n))), N.from(64n, 1n)), True{},
+  {Mm.Wasm.Mem.store(1n, Pages(p, m), N.from(Nu.n64(), Addr(b0, b1, b2, j)), N.from(Nu.n64(), 0n), v) == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}:
+  +a = N.from(Nu.n64(), Addr(b0, b1, b2, j))
+  %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(Nu.n64(), p), Word.add(Nu.n80(), Mm.Wasm.Mem.wide(a), Mm.Wasm.Mem.wide(N.from(Nu.n64(), 0n))), N.from(Nu.n64(), 1n)), True{},
     inside(p, Addr(b0, b1, b2, j), 0n, 1n, hp, hx, {==}, {==}, bound.byte(b0, b1, b2, j, p, h))) :
-    {Mm.Wasm.Mem.store.if(_, 1n, False{}, N.from(64n, p), None{}, m, Word.add(64n, a, N.from(64n, 0n)), v) == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
-  %Equal.sym(Word(64n), Word.add(64n, a, N.from(64n, 0n)), a, sum.zero(Addr(b0, b1, b2, j))) : {Some{Pages(p, Mm.Wasm.Bytes.write(1n, False{}, _, m, v))} == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
-  %Equal.sym(Mm.Wasm.Bytes(), Mm.Wasm.Bytes.write(1n, False{}, a, m, v), M.Tree.write(1n, Sd.Word.low(32n, 32n, a), m, v), M.write.eq(1n, a, m, v)) : {Some{Pages(p, _)} == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
-  %Equal.sym(Word(8n), Sd.Word.low(8n, 0n, v), v, alone.low(v)) : {Some{Pages(p, M.Tree.set(32n, Sd.Word.low(32n, 32n, a), m, _))} == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
-  Equal.cong(Word(32n), Maybe<&2, Mm.Wasm.Mem>, w => Some{Pages(p, M.Tree.set(32n, w, m, v))}, Sd.Word.low(32n, 32n, a), Mw.addr(b0, b1, b2, N.from(29n, j)), addr.bits(b0, b1, b2, j))
+    {Mm.Wasm.Mem.store.if(_, 1n, False{}, N.from(Nu.n64(), p), None{}, m, Word.add(Nu.n64(), a, N.from(Nu.n64(), 0n)), v) == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
+  %Equal.sym(Word(Nu.n64()), Word.add(Nu.n64(), a, N.from(Nu.n64(), 0n)), a, sum.zero(Addr(b0, b1, b2, j))) : {Some{Pages(p, Mm.Wasm.Bytes.write(1n, False{}, _, m, v))} == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
+  %Equal.sym(Mm.Wasm.Bytes(), Mm.Wasm.Bytes.write(1n, False{}, a, m, v), M.Tree.write(1n, Sd.Word.low(Nu.n32(), Nu.n32(), a), m, v), M.write.eq(1n, a, m, v)) : {Some{Pages(p, _)} == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
+  %Equal.sym(Word(8n), Sd.Word.low(8n, 0n, v), v, alone.low(v)) : {Some{Pages(p, M.Tree.set(Nu.n32(), Sd.Word.low(Nu.n32(), Nu.n32(), a), m, _))} == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}
+  Equal.cong(Word(Nu.n32()), Maybe<&2, Mm.Wasm.Mem>, w => Some{Pages(p, M.Tree.set(Nu.n32(), w, m, v))}, Sd.Word.low(Nu.n32(), Nu.n32(), a), Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)), addr.bits(b0, b1, b2, j))
 
 def fits.lt(w: Nat, +n: Nat, +h: {Nat.is_lt(n, Q.times2(w, 1n)) == True{} : Bool}) -> {N.fits(w, n) == True{} : Bool}:
   match w:
@@ -264,41 +265,41 @@ def index.of(+k: Nat, +j: Nat, +p: Nat, +h: Has(p, j), +l: {Nat.is_le(p, Q.times
      : {Nat.is_le(Pages.words(p), Q.times2(Nat.add(k, 13n), 1n)) == True{} : Bool})))
 
 # 2^16 n, for any n: the checker never counts to it
-def shifted(+n: Nat, -c: Word(32n), e: {c == Sd.Word.cat(16n, 16n, Word.zero(16n), N.from(16n, n)) : Word(32n)}) -> {c == N.from(32n, Q.times2(16n, n)) : Word(32n)}:
-  Equal.trans(Word(32n), c, Sd.Word.cat(16n, 16n, Word.zero(16n), N.from(16n, n)), N.from(32n, Q.times2(16n, n)), e, zeros(16n, 16n, n))
+def shifted(+n: Nat, -c: Word(Nu.n32()), e: {c == Sd.Word.cat(Nu.n16(), Nu.n16(), Word.zero(Nu.n16()), N.from(Nu.n16(), n)) : Word(Nu.n32())}) -> {c == N.from(Nu.n32(), Q.times2(Nu.n16(), n)) : Word(Nu.n32())}:
+  Equal.trans(Word(Nu.n32()), c, Sd.Word.cat(Nu.n16(), Nu.n16(), Word.zero(Nu.n16()), N.from(Nu.n16(), n)), N.from(Nu.n32(), Q.times2(Nu.n16(), n)), e, zeros(Nu.n16(), Nu.n16(), n))
 
-def shifted.fits(+n: Nat, h: {N.fits(16n, n) == True{} : Bool}) -> {N.fits(32n, Q.times2(16n, n)) == True{} : Bool}:
-  Dou.fits.times2(16n, 16n, n, h)
+def shifted.fits(+n: Nat, h: {N.fits(Nu.n16(), n) == True{} : Bool}) -> {N.fits(Nu.n32(), Q.times2(Nu.n16(), n)) == True{} : Bool}:
+  Dou.fits.times2(Nu.n16(), Nu.n16(), n, h)
 
-def most.word(+n: Nat, e: {H.bits(65536) == N.from(32n, n) : Word(32n)}) -> {65536 == U32{N.from(32n, n)} : U32}:
-  Equal.cong(Word(32n), U32, w => U32{w}, H.bits(65536), N.from(32n, n), e)
+def most.word(+n: Nat, e: {H.bits(65536) == N.from(Nu.n32(), n) : Word(Nu.n32())}) -> {65536 == U32{N.from(Nu.n32(), n)} : U32}:
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, H.bits(65536), N.from(Nu.n32(), n), e)
 
 # the most pages of a memory
-def most() -> {U32.to_nat(65536) == Q.times2(16n, 1n) : Nat}:
-  Equal.trans(Nat, U32.to_nat(65536), U32.to_nat(U32{N.from(32n, Q.times2(16n, 1n))}), Q.times2(16n, 1n),
-    Equal.cong(U32, Nat, u => U32.to_nat(u), 65536, U32{N.from(32n, Q.times2(16n, 1n))}, most.word(Q.times2(16n, 1n), shifted(1n, H.bits(65536), {==}))),
-    Dou.u32.number(Q.times2(16n, 1n), shifted.fits(1n, {==})))
+def most() -> {U32.to_nat(65536) == Q.times2(Nu.n16(), 1n) : Nat}:
+  Equal.trans(Nat, U32.to_nat(65536), U32.to_nat(U32{N.from(Nu.n32(), Q.times2(Nu.n16(), 1n))}), Q.times2(Nu.n16(), 1n),
+    Equal.cong(U32, Nat, u => U32.to_nat(u), 65536, U32{N.from(Nu.n32(), Q.times2(Nu.n16(), 1n))}, most.word(Q.times2(Nu.n16(), 1n), shifted(1n, H.bits(65536), {==}))),
+    Dou.u32.number(Q.times2(Nu.n16(), 1n), shifted.fits(1n, {==})))
 
 # the index of a word of a memory has 29 bits
-def index.fits(+j: Nat, +p: Nat, +h: Has(p, j), +l: Few(p)) -> {N.fits(29n, j) == True{} : Bool}:
-  index.of(16n, j, p, h, (%most() : {Nat.is_le(p, _) == True{} : Bool}; few.le(p, l) : {Nat.is_le(p, Q.times2(16n, 1n)) == True{} : Bool}))
+def index.fits(+j: Nat, +p: Nat, +h: Has(p, j), +l: Few(p)) -> {N.fits(Nu.n29(), j) == True{} : Bool}:
+  index.of(Nu.n16(), j, p, h, (%most() : {Nat.is_le(p, _) == True{} : Bool}; few.le(p, l) : {Nat.is_le(p, Q.times2(Nu.n16(), 1n)) == True{} : Bool}))
 
 # two indices, two words
-def other(+i: Nat, +j: Nat, +hi: {N.fits(29n, i) == True{} : Bool}, +hj: {N.fits(29n, j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) -> M.Other(29n, N.from(29n, j), N.from(29n, i)):
-  %Equal.sym(Cmp, Word.cmp(29n, N.from(29n, j), N.from(29n, i)), Nat.cmp(j, i), Q.cmp(29n, j, i, hj, hi)) : {Cmp.is_eq(_) == False{} : Bool}
+def other(+i: Nat, +j: Nat, +hi: {N.fits(Nu.n29(), i) == True{} : Bool}, +hj: {N.fits(Nu.n29(), j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) -> M.Other(Nu.n29(), N.from(Nu.n29(), j), N.from(Nu.n29(), i)):
+  %Equal.sym(Cmp, Word.cmp(Nu.n29(), N.from(Nu.n29(), j), N.from(Nu.n29(), i)), Nat.cmp(j, i), Q.cmp(Nu.n29(), j, i, hj, hi)) : {Cmp.is_eq(_) == False{} : Bool}
   h
 
-def word.set(+j: Nat, +m: Mm.Wasm.Bytes(), +v: Word(64n)) -> {Mem.word(j, Mem.set(j, m, v)) == v : Word(64n)}:
-  Mw.at.put(N.from(29n, j), m, v)
+def word.set(+j: Nat, +m: Mm.Wasm.Bytes(), +v: Word(Nu.n64())) -> {Mem.word(j, Mem.set(j, m, v)) == v : Word(Nu.n64())}:
+  Mw.at.put(N.from(Nu.n29(), j), m, v)
 
-def word.other(+i: Nat, +j: Nat, +m: Mm.Wasm.Bytes(), +v: Word(64n), +hi: {N.fits(29n, i) == True{} : Bool}, +hj: {N.fits(29n, j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) ->
-  {Mem.word(i, Mem.set(j, m, v)) == Mem.word(i, m) : Word(64n)}:
-  Mw.at.other(N.from(29n, i), N.from(29n, j), m, v, other(i, j, hi, hj, h))
+def word.other(+i: Nat, +j: Nat, +m: Mm.Wasm.Bytes(), +v: Word(Nu.n64()), +hi: {N.fits(Nu.n29(), i) == True{} : Bool}, +hj: {N.fits(Nu.n29(), j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) ->
+  {Mem.word(i, Mem.set(j, m, v)) == Mem.word(i, m) : Word(Nu.n64())}:
+  Mw.at.other(N.from(Nu.n29(), i), N.from(Nu.n29(), j), m, v, other(i, j, hi, hj, h))
 
 def word.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +m: Mm.Wasm.Bytes(), +b: Word(8n)) ->
-  {Mem.word(j, Mem.byte.set(b0, b1, b2, j, m, b)) == Mw.nth.put(Mw.place(b0, b1, b2), 8n, Mem.word(j, m), b) : Word(64n)}:
-  Mw.at.byte(b0, b1, b2, N.from(29n, j), m, b)
+  {Mem.word(j, Mem.byte.set(b0, b1, b2, j, m, b)) == Mw.nth.put(Mw.place(b0, b1, b2), 8n, Mem.word(j, m), b) : Word(Nu.n64())}:
+  Mw.at.byte(b0, b1, b2, N.from(Nu.n29(), j), m, b)
 
-def word.byte.other(+b0: Bool, +b1: Bool, +b2: Bool, +i: Nat, +j: Nat, +m: Mm.Wasm.Bytes(), +b: Word(8n), +hi: {N.fits(29n, i) == True{} : Bool}, +hj: {N.fits(29n, j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) ->
-  {Mem.word(i, Mem.byte.set(b0, b1, b2, j, m, b)) == Mem.word(i, m) : Word(64n)}:
-  Mw.at.byte.other(b0, b1, b2, N.from(29n, i), N.from(29n, j), m, b, other(i, j, hi, hj, h))
+def word.byte.other(+b0: Bool, +b1: Bool, +b2: Bool, +i: Nat, +j: Nat, +m: Mm.Wasm.Bytes(), +b: Word(8n), +hi: {N.fits(Nu.n29(), i) == True{} : Bool}, +hj: {N.fits(Nu.n29(), j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) ->
+  {Mem.word(i, Mem.byte.set(b0, b1, b2, j, m, b)) == Mem.word(i, m) : Word(Nu.n64())}:
+  Mw.at.byte.other(b0, b1, b2, N.from(Nu.n29(), i), N.from(Nu.n29(), j), m, b, other(i, j, hi, hj, h))

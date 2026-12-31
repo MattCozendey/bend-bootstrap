@@ -13,6 +13,7 @@ import ./read_on.bend as Ro
 import ./read_start.bend as Rs
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The reader
 # ==========
@@ -41,8 +42,8 @@ def shape(-bs: Ctx.Name(), -c: C.Core, h: Reading(bs, c)) -> As.Shape<c>:
 
 # a new book. The sizes are 2^24 at most, and the finder of the book is not the small one
 def start(+rows: Nat, +book: Nat, +names: Nat, +letters: Nat,
-  +hr: Bo.True(Nat.is_le(rows, 24n)), hb: Bo.True(Nat.is_le(book, 24n)), hs: Bo.False(Nat.is_eq(book, 12n)),
-  +hn: Bo.True(Nat.is_le(names, 24n)), hl: Bo.True(Nat.is_le(letters, 24n))
+  +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)),
+  +hn: Bo.True(Nat.is_le(names, Nu.n24())), hl: Bo.True(Nat.is_le(letters, Nu.n24()))
 ) -> Read<Nil{}, C.Core.new(rows, book, names, letters)>:
   read_as(Nil{}, C.Core.new(rows, book, names, letters), Rs.start(rows, book, names, letters, hr, hb, hs, hn, hl))
 

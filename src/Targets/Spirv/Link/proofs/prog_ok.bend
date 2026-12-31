@@ -24,6 +24,7 @@ import ../impl.bend as Lk
 import ../spec.bend as Ls
 import ./rel.bend as Re
 import ./nums.bend as Nu
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Program.code unpacking and Places.distinct <-> DistinctKeys
 # ===========================================================
@@ -160,15 +161,15 @@ def bodies.top.locals(bs: List<&2, Cd.Body>, +m: Nat) -> BodiesLocalsLe(bs, Lk.B
        bodies.top.locals(rest, Nat.max(k, m)))
 
 # 24-bit U32 -> N.fits(24n, U32.to_nat(x)) without unary Nat unfolding
-def pad24.fits(+w: Word(24n)) -> {N.fits(24n, U32.to_nat(U32{Wp.Pad24(w)})) == True{} : Bool}:
-  %W.pad.cat(24n, 8n, w) : {N.fits(24n, N.to(32n, _)) == True{} : Bool}
-  %Equal.sym(Nat, N.to(32n, Sd.Word.pad(24n, 8n, w)), N.to(24n, w), N.to.pad(24n, 8n, w)) : {N.fits(24n, _) == True{} : Bool}
-  Do.fits.to(24n, w)
+def pad24.fits(+w: Word(Nms.n24())) -> {N.fits(Nms.n24(), U32.to_nat(U32{Wp.Pad24(w)})) == True{} : Bool}:
+  %W.pad.cat(Nms.n24(), 8n, w) : {N.fits(Nms.n24(), N.to(Nms.n32(), _)) == True{} : Bool}
+  %Equal.sym(Nat, N.to(Nms.n32(), Sd.Word.pad(Nms.n24(), 8n, w)), N.to(Nms.n24(), w), N.to.pad(Nms.n24(), 8n, w)) : {N.fits(Nms.n24(), _) == True{} : Bool}
+  Do.fits.to(Nms.n24(), w)
 
 # LAW: x < 2^24 implies N.fits(24n, U32.to_nat(x)) == True
-def lt24.fits(+x: U32, h: {U32.is_lt(x, 16777216) == True{} : Bool}) -> {N.fits(24n, U32.to_nat(x)) == True{} : Bool}:
-  %Equal.sym(U32, x, U32{Wp.Pad24(Sd.Word.low(24n, 8n, H.bits(x)))}, Wp.lt24.pad(x, h)) : {N.fits(24n, U32.to_nat(_)) == True{} : Bool}
-  pad24.fits(Sd.Word.low(24n, 8n, H.bits(x)))
+def lt24.fits(+x: U32, h: {U32.is_lt(x, 16777216) == True{} : Bool}) -> {N.fits(Nms.n24(), U32.to_nat(x)) == True{} : Bool}:
+  %Equal.sym(U32, x, U32{Wp.Pad24(Sd.Word.low(Nms.n24(), 8n, H.bits(x)))}, Wp.lt24.pad(x, h)) : {N.fits(Nms.n24(), U32.to_nat(_)) == True{} : Bool}
+  pad24.fits(Sd.Word.low(Nms.n24(), 8n, H.bits(x)))
 
 def Cap(+most: U32) -> U32:
   Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
@@ -208,8 +209,8 @@ def cap.le.most(+most: U32) -> Li.Le(U32.to_nat(Cap(most)), U32.to_nat(most)):
   cap.le.most.gen(most, 16777215, 16777216, {==})
 
 # LAW: top <= Cap(most) implies N.fits(24n, top) == True
-def top.fits24(+top: Nat, +most: U32, +hle: Li.Le(top, U32.to_nat(Cap(most)))) -> {N.fits(24n, top) == True{} : Bool}:
-  N.fits.le(24n, top, U32.to_nat(Cap(most)), hle, lt24.fits(Cap(most), cap.lt24(most)))
+def top.fits24(+top: Nat, +most: U32, +hle: Li.Le(top, U32.to_nat(Cap(most)))) -> {N.fits(Nms.n24(), top) == True{} : Bool}:
+  N.fits.le(Nms.n24(), top, U32.to_nat(Cap(most)), hle, lt24.fits(Cap(most), cap.lt24(most)))
 
 # 3. Unpacking Lk.Bodies.code, Lk.Program.code.with, Lk.Program.code.box, Lk.Program.code
 # ---------------------------------------------------------------------------------------
@@ -332,7 +333,7 @@ def ProgOkOf(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +li
   +ls = Lk.Labels.of(all_bs, Lb.Labels.none())
   K.P2(Li.Le(8n, top),
     K.P2(BodiesLocalsLe(bs, top),
-      K.P2({N.fits(24n, top) == True{} : Bool},
+      K.P2({N.fits(Nms.n24(), top) == True{} : Bool},
         K.P2(Li.Le(top, U32.to_nat(most)),
             K.P2({Lk.Labels.fit(ls) == True{} : Bool},
               K.P2(Nu.DistinctKeys(all_bs),

@@ -10,6 +10,7 @@ import ../../Emit/impl.bend as Em
 import ../../../../Compiler/Flat/proofs/few_names.bend as N
 import ./few_object.bend as O
 import ../../../../Compiler/Flat/proofs/few_emit.bend as Few
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Is() -> Data:
   List<&2, Em.Instr>
@@ -80,7 +81,7 @@ def wd.by(wk: WdK, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> WdK.d(wk, ps,
     case WdK.plain{}: _ => g
 
 def wd(w: Nt.Wd, -ps: Is(), -xs: N.Keys(), h: Few.Wd.only(w, xs), g: O.Only(ps, xs)) -> O.Only(Em.Wd.put(w, ps), xs):
-  Nv.wd.at.f(99n, Type, w, z => Few.Wd.only(z, xs) -> O.Only(Em.Wd.put(z, ps), xs), z => WdK.d(WdK.of(z), ps, xs), _ => T => T, z => wd.by(WdK.of(z), ps, xs, g), {==}, Unit{})(h)
+  Nv.wd.at.f(Nu.n99(), Type, w, z => Few.Wd.only(z, xs) -> O.Only(Em.Wd.put(z, ps), xs), z => WdK.d(WdK.of(z), ps, xs), _ => T => T, z => wd.by(WdK.of(z), ps, xs, g), {==}, Unit{})(h)
 
 # Constructors
 # ------------
@@ -162,7 +163,7 @@ def field(s: Nt.Special, +i: Nat, -t: U32, -ps: Is(), -xs: N.Keys(), h: Few.Fiel
 # -----
 
 def mid(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Few.Test.only(o, xs), g: O.Only(ps, xs)) -> O.Only(Em.Test.mid(o, t, ps), xs):
-  Nv.test.at.f(19n, Type, o, q => O.Only(Em.Test.mid(q, t, ps), xs), _ => O.Only(ps, xs), q => T => Few.Test.only(q, xs) -> T, _ => _ => g, {==}, h0 => K.ff(O.Only(Em.Test.mid(Nt.Test.bits{}, t, ps), xs), h0))(h)
+  Nv.test.at.f(Nu.n19(), Type, o, q => O.Only(Em.Test.mid(q, t, ps), xs), _ => O.Only(ps, xs), q => T => Few.Test.only(q, xs) -> T, _ => _ => g, {==}, h0 => K.ff(O.Only(Em.Test.mid(Nt.Test.bits{}, t, ps), xs), h0))(h)
 
 type TFinK is Data:
   TFinK.ctor{k: N.Key()}
@@ -210,7 +211,7 @@ def fin.by(tk: TFinK, -t: U32, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> T
     case TFinK.plain{}: _ => g
 
 def fin(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Few.Test.only(o, xs), g: O.Only(ps, xs)) -> O.Only(Em.Test.fin(o, t, ps), xs):
-  Nv.test.at.f(99n, Type, o, q => Few.Test.only(q, xs) -> O.Only(Em.Test.fin(q, t, ps), xs), q => TFinK.d(TFinK.of(q), t, ps, xs), _ => T => T, q => fin.by(TFinK.of(q), t, ps, xs, g), {==}, Unit{})(h)
+  Nv.test.at.f(Nu.n99(), Type, o, q => Few.Test.only(q, xs) -> O.Only(Em.Test.fin(q, t, ps), xs), q => TFinK.d(TFinK.of(q), t, ps, xs), _ => T => T, q => fin.by(TFinK.of(q), t, ps, xs, g), {==}, Unit{})(h)
 
 def second(two: Bool, -y: Is() -> Is(), -ps: Is(), -xs: N.Keys(), h: O.Only(ps, xs) -> O.Only(y(ps), xs), g: O.Only(ps, xs)) -> O.Only(Em.Second.put(two, y, ps), xs):
   match two:
@@ -303,7 +304,7 @@ def exp(e: Nt.Exp, +at: Em.At, +ps: Is(), +xs: N.Keys(), +h: Few.Exp.only(e, xs)
       exp(x, at, Em.Field.put(Nt.Special.of(k), i, t, ps), xs, b, field(Nt.Special.of(k), i, t, ps, xs, a, g))
     case Nt.Exp.byte{+x, +y}: K.ff(O.Only(Em.Exp.put(Nt.Exp.byte{x, y}, at, ps), xs), h)
     case Nt.Exp.op{+o, +x, +y}:
-      Nv.op.at.f(99n, Type, o,
+      Nv.op.at.f(Nu.n99(), Type, o,
         q => Few.Exp.only(Nt.Exp.op{q, x, y}, xs) -> O.Only(Em.Exp.put(Nt.Exp.op{q, x, y}, at, ps), xs),
         q => OpK.d(OpK.of(q), x, y, at, ps, xs),
         _ => T => T,
@@ -332,7 +333,7 @@ def flags(es: List<&2, Nt.Exp>, +h: U32, +i: U32, -ps: Is(), -xs: N.Keys(), g: O
   match es:
     case Nil{}: g
     case Con{+e, +rest}:
-      Nv.exp.at.f(99n, Type, e, e0 => O.Only(Em.Flags.put(Con{e0, rest}, h, i, ps), xs), _ => O.Only(Em.Flags.put(rest, h, U32.add(i, 8), ps), xs), _ => T => T, _ => flags(rest, h, U32.add(i, 8), ps, xs, g), {==}, Unit{})
+      Nv.exp.at.f(Nu.n99(), Type, e, e0 => O.Only(Em.Flags.put(Con{e0, rest}, h, i, ps), xs), _ => O.Only(Em.Flags.put(rest, h, U32.add(i, 8), ps), xs), _ => T => T, _ => flags(rest, h, U32.add(i, 8), ps, xs, g), {==}, Unit{})
 
 def flags.pair(q: Bk.Quan, es: List<&2, Nt.Exp>, +h: U32, +i: U32, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> O.Only(Em.Flags.of(Nt.Cell.pair{q}, es, h, i, ps), xs):
   match q es:

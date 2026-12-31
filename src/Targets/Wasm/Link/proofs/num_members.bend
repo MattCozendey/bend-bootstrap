@@ -33,6 +33,7 @@ import ./num_made.bend as Mk
 import ./num_step.bend as Sp
 import ./num_first.bend as Fi
 import ./num_new.bend as Ne
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The number of a function in a program
 # -------------------------------------
@@ -208,13 +209,13 @@ def step.num.if(w2: Re.Where(), +l: Re.Where(), +w1: Re.Where(), +es: List<&2, L
       close.some(l, m, w1, G.Get(G.Reg.edits(es, g), h), h, u, Me.Num(Ol.Now(es, ms), h, u), r, i,
         Equal.trans(U32, Me.Num(Ol.Now(es, ms), h, u), Me.Num(ms, h, u), Number(w1), Ol.old.stays(es, g, ms, h, u, c0, d, hu, gi, s, f, i), old))
 
-def small.of(+g: G.Reg(), +n: Nat, e: {n == St.Count(g) : Nat}, h: {N.fits(27n, n) == True{} : Bool}) -> Ol.Small(g):
-  %e : {N.fits(27n, _) == True{} : Bool}
+def small.of(+g: G.Reg(), +n: Nat, e: {n == St.Count(g) : Nat}, h: {N.fits(Nu.n27(), n) == True{} : Bool}) -> Ol.Small(g):
+  %e : {N.fits(Nu.n27(), _) == True{} : Bool}
   h
 
 # FACT: each function has the number of its slot after a step, when it had it before
 def step.num(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
-  +so: {N.fits(27n, Lk.Linked.count(o)) == True{} : Bool}, +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool},
+  +so: {N.fits(Nu.n27(), Lk.Linked.count(o)) == True{} : Bool}, +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool},
   +oo: {Me.Its(Lk.Linked.members(o), h) == G.Get(g, h) : G.Obj()}, +on: {Me.Num(Lk.Linked.members(o), h, u) == Number(Nums(deep, o, F.Fn(h, u, c0))) : U32}) ->
   {Me.Num(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), h, u) == Number(Nums(deep, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), F.Fn(h, u, c0))) : U32}:
   match o:
@@ -312,7 +313,7 @@ def step.fine(+deep: Nat, +t: Lk.Pages, +b: U32, +c: U32, +y: Lk.Layout, +v: Lk.
 
 # FACT: each home has its object after a step, when it had it before
 def step.obj(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +dp: Hs.Deep(deep), +d: Ol.Def(h), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
-  +so: {N.fits(27n, Lk.Linked.count(o)) == True{} : Bool}, +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}, +oo: {Me.Its(Lk.Linked.members(o), h) == G.Get(g, h) : G.Obj()}) ->
+  +so: {N.fits(Nu.n27(), Lk.Linked.count(o)) == True{} : Bool}, +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}, +oo: {Me.Its(Lk.Linked.members(o), h) == G.Get(g, h) : G.Obj()}) ->
   {Me.Its(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), h) == G.Get(G.Reg.edits(es, g), h) : G.Obj()}:
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
@@ -434,11 +435,11 @@ def linked.from(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Nb.Parts.linked(rt, ps)
   Equal.trans(Lk.Linked, Nb.Parts.linked(rt, ps), Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())), From(rt, ps, Lk.Pages.depth()), Mk.parts(rt, ps), from.is(rt, ps, Lk.Pages.depth()))
 
 def Fresh(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> Data:
-  {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)))) == True{} : Bool}
+  {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)))) == True{} : Bool}
 
 def fresh.of(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}) -> Fresh(rt, ps):
-  %Ne.step.count(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()) : {N.fits(27n, _) == True{} : Bool}
-  %Mk.parts(rt, ps) : {N.fits(27n, Lk.Linked.count(_)) == True{} : Bool}
+  %Ne.step.count(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()) : {N.fits(Nu.n27(), _) == True{} : Bool}
+  %Mk.parts(rt, ps) : {N.fits(Nu.n27(), Lk.Linked.count(_)) == True{} : Bool}
   Fi.fits.count(Nb.Parts.linked(rt, ps), fits)
 
 def from.obj(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +deep: Nat, +h: Nt.Home, +dp: Hs.Deep(deep), +new: Ne.New(ps, Ne.Rt(rt)), +few: Fresh(rt, ps), +d: Ol.Def(h)) -> {Me.Its(Lk.Linked.members(From(rt, ps, deep)), h) == Nb.Parts.find(ps, h) : G.Obj()}:
@@ -474,7 +475,7 @@ def num.of(h: Nt.Home, -l: Lk.Linked, -u: Nat, d: Ol.Def(h)) -> {Me.Num(Lk.Linke
       K.ff({Me.Num(Lk.Linked.members(l), Nt.Home.rt{}, u) == Nb.Num.fn(l, Nt.Home.rt{}, u) : U32}, d)
 
 # FACT: each function has the number of its slot in the program of the homes ps
-def parts.number(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +u: Nat, +b: Ob.Body, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}, +hu: {N.fits(32n, u) == True{} : Bool}) ->
+def parts.number(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +u: Nat, +b: Ob.Body, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}, +hu: {N.fits(Nu.n32(), u) == True{} : Bool}) ->
   {Nb.Num.fn(Nb.Parts.linked(rt, ps), h, u) == St.Where(Nb.Parts.linked(rt, ps), F.Fn(h, u, b)) : U32}:
   +l = Nb.Parts.linked(rt, ps)
   +z = F.Fn(h, u, b)

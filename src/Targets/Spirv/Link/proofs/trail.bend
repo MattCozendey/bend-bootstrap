@@ -20,6 +20,7 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../edit.bend as Ed
 import ./edit.bend as J
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The index is stable across writes
 # ----------------------------------
@@ -151,15 +152,15 @@ def valid.puts(-old: Slots, xs: List<&2, Rl.Fragment>, +names: Nm.Trie<Nat>, +d:
 
 def Bounded(s: Slots) -> Type:
   match s:
-    case Slots{p, _, js}: {N.fits(32n, Ed.Places.count(p)) == True{} : Bool} -> J.dirty.all_fit(js)
+    case Slots{p, _, js}: {N.fits(Nu.n32(), Ed.Places.count(p)) == True{} : Bool} -> J.dirty.all_fit(js)
 
-def fits.index(+i: Nat, +c: Nat, h: {Nat.is_lt(i, c) == True{} : Bool}, f: {N.fits(32n, c) == True{} : Bool}) ->
-  {N.fits(32n, i) == True{} : Bool}:
-  N.fits.le(32n, i, c, K.lt.weak(i, c, h), f)
+def fits.index(+i: Nat, +c: Nat, h: {Nat.is_lt(i, c) == True{} : Bool}, f: {N.fits(Nu.n32(), c) == True{} : Bool}) ->
+  {N.fits(Nu.n32(), i) == True{} : Bool}:
+  N.fits.le(Nu.n32(), i, c, K.lt.weak(i, c, h), f)
 
 def fits.before(+p: Pl.Places, +k: Pn.Key(), +n: U32, idx: Indexed(p),
-  f: {N.fits(32n, Ed.Places.count(Pl.Places.add(p, k, n))) == True{} : Bool}) -> {N.fits(32n, Ed.Places.count(p)) == True{} : Bool}:
-  N.fits.pred(32n, Ed.Places.count(p), (%count.add(p, k, n, idx) : {N.fits(32n, _) == True{} : Bool}; f))
+  f: {N.fits(Nu.n32(), Ed.Places.count(Pl.Places.add(p, k, n))) == True{} : Bool}) -> {N.fits(Nu.n32(), Ed.Places.count(p)) == True{} : Bool}:
+  N.fits.pred(Nu.n32(), Ed.Places.count(p), (%count.add(p, k, n, idx) : {N.fits(Nu.n32(), _) == True{} : Bool}; f))
 
 def bounded(-old: Slots, -s: Slots, h: Trail<old, s>) -> Bounded(s):
   match h:
@@ -183,11 +184,11 @@ def Had(s: Slots, +i: Nat, b: Maybe<&2, Cd.Body>) -> Data:
 def Clean(old: Slots, s: Slots, +i: Nat) -> Type:
   match s:
     case Slots{+p, t, js}:
-      {N.fits(32n, Ed.Places.count(p)) == True{} : Bool} -> {Nat.is_lt(i, Ed.Places.count(p)) == True{} : Bool} ->
+      {N.fits(Nu.n32(), Ed.Places.count(p)) == True{} : Bool} -> {Nat.is_lt(i, Ed.Places.count(p)) == True{} : Bool} ->
       {J.InDirty(js, i) == False{} : Bool} -> Had(old, i, Ed.Bodies.get(t, i))
 
 def had.other(-old: Slots, +i: Nat, +t: Ed.Bodies.Tree(), +j: Nat, +b: Maybe<&2, Cd.Body>,
-  fi: {N.fits(32n, i) == True{} : Bool}, fj: {N.fits(32n, j) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool},
+  fi: {N.fits(Nu.n32(), i) == True{} : Bool}, fj: {N.fits(Nu.n32(), j) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool},
   h: Had(old, i, Ed.Bodies.get(t, i))) -> Had(old, i, Ed.Bodies.get(Ed.Bodies.set(t, j, b), i)):
   %Equal.sym(Maybe<&2, Cd.Body>, Ed.Bodies.get(Ed.Bodies.set(t, j, b), i), Ed.Bodies.get(t, i), J.bodies.get.other(t, i, j, b, J.nat.ne.u32(i, j, fi, fj, ne))) : Had(old, i, _)
   h

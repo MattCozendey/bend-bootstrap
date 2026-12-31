@@ -18,6 +18,7 @@ import ../../Model/shared/valid.bend as Vd
 import ./nums.bend as Nu
 import ./adds.bend as Ad
 import ../../../../Compiler/Native/proofs/same.bend as Sam
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Names of functions
 # ------------------
@@ -89,7 +90,7 @@ def Below(fs: List<&2, Nt.Fun>, +w: Nat) -> Bool:
 
 # w: the module has the types of the functions of fewer than w words
 def Types(+c: Ad.Cx, +w: Nat) -> Data:
-  K.P2({Cn.ts(Ad.Cx.cn(c)) == Mp.Types(w) : List<&2, It.Ty>}, {N.fits(32n, 2n+w) == True{} : Bool})
+  K.P2({Cn.ts(Ad.Cx.cn(c)) == Mp.Types(w) : List<&2, It.Ty>}, {N.fits(Nms.n32(), 2n+w) == True{} : Bool})
 
 def words.at(w: Nat, n: Nat, +i: Nat, h: {Nat.is_lt(n, w) == True{} : Bool}) -> {List.get(&2, It.Ty, Mp.Types.words(w, i), n) == Some{It.Ty{Nat.add(n, i), True{}}} : Maybe<&2, It.Ty>}:
   match w n:
@@ -102,9 +103,9 @@ def words.at(w: Nat, n: Nat, +i: Nat, h: {Nat.is_lt(n, w) == True{} : Bool}) -> 
       words.at(p, m, 1n+i, h)
 
 def type.nat(+n: Nat) -> {Em.Type.words(n) == U32.from_nat(2n+n) : U32}:
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.add(2, _) == U32.from_nat(2n+n) : U32}
-  %Equal.sym(U32, U32.from_nat(2n+n), U32{N.from(32n, 2n+n)}, N.u32.from(2n+n)) : {U32.add(2, U32{N.from(32n, n)}) == _ : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, Word.add(32n, N.from(32n, 2n), N.from(32n, n)), N.from(32n, 2n+n), N.add(2n, n, 32n))
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(Nms.n32(), n)}, N.u32.from(n)) : {U32.add(2, _) == U32.from_nat(2n+n) : U32}
+  %Equal.sym(U32, U32.from_nat(2n+n), U32{N.from(Nms.n32(), 2n+n)}, N.u32.from(2n+n)) : {U32.add(2, U32{N.from(Nms.n32(), n)}) == _ : U32}
+  Equal.cong(Word(Nms.n32()), U32, x => U32{x}, Word.add(Nms.n32(), N.from(Nms.n32(), 2n), N.from(Nms.n32(), n)), N.from(Nms.n32(), 2n+n), N.add(2n, n, Nms.n32()))
 
 def cn.type(n: V.Cn, +t: U32) -> {V.Cn.type(n, t) == Vd.Wasm.at(It.Ty, Cn.ts(n), t) : Maybe<&2, It.Ty>}:
   match n:
@@ -118,7 +119,7 @@ def type.at(+c: Ad.Cx, +w: Nat, +n: Nat, h: Types(c, w), +e: {Nat.is_lt(n, w) ==
   %Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(Ad.Cx.cn(c), U32.from_nat(2n+n)), Vd.Wasm.at(It.Ty, Cn.ts(Ad.Cx.cn(c)), U32.from_nat(2n+n)), cn.type(Ad.Cx.cn(c), U32.from_nat(2n+n))) : {_ == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}
   %Equal.sym(List<&2, It.Ty>, Cn.ts(Ad.Cx.cn(c)), Mp.Types(w), ht) : {Vd.Wasm.at(It.Ty, _, U32.from_nat(2n+n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}
   Equal.trans(Maybe<&2, It.Ty>, Vd.Wasm.at(It.Ty, Mp.Types(w), U32.from_nat(2n+n)), List.get(&2, It.Ty, Mp.Types.words(w, 0n), n), Some{It.Ty{n, True{}}},
-    I.vat(It.Ty, Mp.Types(w), 2n+n, N.fits.le(32n, 2n+n, 2n+w, K.lt.weak(n, w, e), hw)),
+    I.vat(It.Ty, Mp.Types(w), 2n+n, N.fits.le(Nms.n32(), 2n+n, 2n+w, K.lt.weak(n, w, e), hw)),
     (%K.add.zero(n) : {List.get(&2, It.Ty, Mp.Types.words(w, 0n), n) == Some{It.Ty{_, True{}}} : Maybe<&2, It.Ty>}; words.at(w, n, 0n, e) : {List.get(&2, It.Ty, Mp.Types.words(w, 0n), n) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}))
 
 def takes.if(a: Bool, b: Bool, -G: Data, h: {Bool.or(a, b) == True{} : Bool}, f: {a == True{} : Bool} -> G, g: {b == True{} : Bool} -> G) -> G:

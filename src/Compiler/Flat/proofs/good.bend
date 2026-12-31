@@ -18,6 +18,7 @@ import ../impl.bend as Fa
 import ./plain.bend as Pl
 import ./const.bend as Co
 import ./kit.bend as Fk
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -582,7 +583,7 @@ def or.nice(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code 
 def way.fits(w: Fl.Way, +n: Nat, h: Ok(Nat.is_le(n, 4n))) -> Ok(Fl.Way.fits(w, n)):
   match w:
     case Fl.Way.run{}:
-      K.le.trans(n, 4n, 39n, h, {==})
+      K.le.trans(n, 4n, Nu.n39(), h, {==})
     case Fl.Way.fun{_}:
       held.way(n, h)
     case Fl.Way.exp{}:

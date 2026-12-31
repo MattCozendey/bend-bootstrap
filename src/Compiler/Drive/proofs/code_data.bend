@@ -23,6 +23,7 @@ import ./code_sym.bend as Sy
 import ./tab_names.bend as Tn
 import ../../Code/proofs/view.bend as Cv
 import ./view_dr.bend as Dv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Lists
 # -----
@@ -189,20 +190,20 @@ def ent.dig(e: Dr.Ent, +i: Nat, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val,
   match e:
     case Dr.Ent{+at, +nd, Dr.Sort.data{}, +up}:
       (_, (_, (_, (s, _)))) = h
-      Dv.node.at.f(16n, Dr.Dig, nd, u => Dr.Ent.dig(i, Dr.Ent{at, u, Dr.Sort.data{}, up}), _ => Dr.Dig.more{Nil{}},
+      Dv.node.at.f(Nu.n16(), Dr.Dig, nd, u => Dr.Ent.dig(i, Dr.Ent{at, u, Dr.Sort.data{}, up}), _ => Dr.Dig.more{Nil{}},
         _ => d => Dig.is(d, R.Cx.defs(x), r, Cd.Val.is_data(v)), _ => sort.data(R.Cx.defs(x), r, v, s), {==}, Unit{})
     case Dr.Ent{+at, +nd, Dr.Sort.num{+u0}, +up}:
       (_, (_, (_, (s, _)))) = h
-      Dv.node.at.f(16n, Dr.Dig, nd, u => Dr.Ent.dig(i, Dr.Ent{at, u, Dr.Sort.num{u0}, up}), _ => Dr.Dig.more{Nil{}},
+      Dv.node.at.f(Nu.n16(), Dr.Dig, nd, u => Dr.Ent.dig(i, Dr.Ent{at, u, Dr.Sort.num{u0}, up}), _ => Dr.Dig.more{Nil{}},
         _ => d => Dig.is(d, R.Cx.defs(x), r, Cd.Val.is_data(v)), _ => sort.num(u0, at, x, i, env, R.Cx.defs(x), r, v, s), {==}, Unit{})
     case Dr.Ent{+at, +nd, Dr.Sort.any{}, +up}:
       (_, (_, (n0, _))) = h
-      Dv.node.at.f(16n, Dr.Dig, nd, u => Dr.Ent.dig(i, Dr.Ent{at, u, Dr.Sort.any{}, up}), u => Dr.Ent.dig(i, Dr.Ent{None{}, u, Dr.Sort.any{}, None{}}),
+      Dv.node.at.f(Nu.n16(), Dr.Dig, nd, u => Dr.Ent.dig(i, Dr.Ent{at, u, Dr.Sort.any{}, up}), u => Dr.Ent.dig(i, Dr.Ent{None{}, u, Dr.Sort.any{}, None{}}),
         u => d => R.Known(u, R.Cx.env(x), env, r, v) -> Dig.is(d, R.Cx.defs(x), r, Cd.Val.is_data(v)),
         u => k0 => node.dig(u, i, x, env, r, v, w0, k0), {==}, Unit{})(n0)
     case Dr.Ent{+at, +nd, Dr.Sort.free{}, +up}:
       (_, (_, (n0, _))) = h
-      Dv.node.at.f(16n, Dr.Dig, nd, u => Dr.Ent.dig(i, Dr.Ent{at, u, Dr.Sort.free{}, up}), u => Dr.Ent.dig(i, Dr.Ent{None{}, u, Dr.Sort.any{}, None{}}),
+      Dv.node.at.f(Nu.n16(), Dr.Dig, nd, u => Dr.Ent.dig(i, Dr.Ent{at, u, Dr.Sort.free{}, up}), u => Dr.Ent.dig(i, Dr.Ent{None{}, u, Dr.Sort.any{}, None{}}),
         u => d => R.Known(u, R.Cx.env(x), env, r, v) -> Dig.is(d, R.Cx.defs(x), r, Cd.Val.is_data(v)),
         u => k0 => node.dig(u, i, x, env, r, v, w0, k0), {==}, Unit{})(n0)
 

@@ -31,6 +31,7 @@ import ../../Facts/proofs/groups.bend as Gr
 import ../../Facts/proofs/bridge.bend as Br
 import ../impl.bend as Bd
 import ./whole_bytes.bend as B
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What the solver's answer gives
 # ------------------------------
@@ -193,7 +194,7 @@ def main.ends(b: Bool, +q: Bk.Quan, +A: Bk.Term, +C: Bk.Term, +out: List<&2, Bk.
         (%Equal.sym(Bool, F.Term.is_list(C), True{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, F.Type.bytes())} : Maybe<&2, Bk.Def>}; {==}), hn), hw}
     case False{}:
       +es = F.Used.book(Bk.Term.All{q, A, C}, out)
-      +bk = Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{})
+      +bk = Fo.Book.reach(Nu.n256(), Fo.Term.refs(C, Nil{}), es, Nil{})
       +hha = K.and.r(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Fo.Type.form(bk, C)), F.Ask.is_type(bk, Fo.Type.form(bk, C))), hw)
       Main.session{q, C,
         start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, C), (%Equal.sym(Bool, F.Term.is_list(C), False{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, C)} : Maybe<&2, Bk.Def>}; {==}), hn),

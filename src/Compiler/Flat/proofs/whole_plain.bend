@@ -33,6 +33,7 @@ import ./bytes.bend as By
 import ./few_names.bend as Fn
 import ./few_select.bend as Fs2
 import ./few_flat.bend as Ff
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Whole wrapper
 # -------------
@@ -205,13 +206,13 @@ def pairs.whole(v: Cd.Val) -> {C.Val.pairs(Cd.Val.whole(v)) == C.Val.pairs(v) : 
     case Cd.Val.con{_, _}: {==}
 
 def takes.whole(c: Cd.Code) -> {C.Code.takes(Cd.Code.whole(c)) == C.Code.takes(c) : Bool}:
-  Cv.code.at.f4(14n, 15n, 18n, 23n, K.P2(Bool, Bool), c,
+  Cv.code.at.f4(14n, 15n, Nu.n18(), Nu.n23(), K.P2(Bool, Bool), c,
     u => (C.Code.takes(Cd.Code.whole(u)), C.Code.takes(u)), _ => (False{}, False{}),
     _ => r => p2.eq(Bool, r), _ => {==}, {==},
     +_ => +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => +_ => +_ => {==}, {==})
 
 def front.whole(c: Cd.Code) -> {C.Code.is_front(Cd.Code.whole(c)) == C.Code.is_front(c) : Bool}:
-  Cv.code.at.f2(13n, 23n, K.P2(Bool, Bool), c,
+  Cv.code.at.f2(13n, Nu.n23(), K.P2(Bool, Bool), c,
     u => (C.Code.is_front(Cd.Code.whole(u)), C.Code.is_front(u)), _ => (False{}, False{}),
     _ => r => p2.eq(Bool, r), _ => {==}, {==},
     +u => +d => Equal.cong(Bool, Bool, b => C.Atom.is_loc(u, 1n) && b, C.Code.takes(Cd.Code.whole(d)), C.Code.takes(d), takes.whole(d)),
@@ -225,7 +226,7 @@ def is_ret.whole(c: Cd.Code) -> {By.Code.is_ret(Cd.Code.whole(c)) == By.Code.is_
 def block.cost.whole(c: Cd.Code, +env: List<&2, By.Know>, +nw: Nat, +k: Nat, +x: Nat, +m: Nat, +y: Nat) ->
   {By.Block.cost(Cd.Code.whole(c), env, nw, k, x, m, y) == By.Block.cost(c, env, nw, k, x, m, y) : Nat}:
   +fc = By.Fun.cost(nw, x, m, y)
-  Cv.code.at.f4(4n, 20n, 3n, 9n, K.P2(Nat, Nat), c,
+  Cv.code.at.f4(4n, Nu.n20(), 3n, 9n, K.P2(Nat, Nat), c,
     u => (By.Block.cost(Cd.Code.whole(u), env, nw, k, x, m, y), By.Block.cost(u, env, nw, k, x, m, y)),
     _ => (fc, fc), _ => r => p2.eq(Nat, r), _ => {==}, {==},
     +_ => +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==},
@@ -234,11 +235,11 @@ def block.cost.whole(c: Cd.Code, +env: List<&2, By.Know>, +nw: Nat, +k: Nat, +x:
         u => (By.Block.cost(Cd.Code.whole(Cd.Code.con{a1, a2, u}), env, nw, k, x, m, y), By.Block.cost(Cd.Code.con{a1, a2, u}, env, nw, k, x, m, y)),
         _ => (fc, fc), _ => r => p2.eq(Nat, r), _ => {==}, {==},
         +a3 => +a4 => +d2 =>
-          Cv.code.at.f(21n, K.P2(Nat, Nat), d2,
+          Cv.code.at.f(Nu.n21(), K.P2(Nat, Nat), d2,
             u => (By.Block.cost(Cd.Code.whole(Cd.Code.con{a1, a2, Cd.Code.con{a3, a4, u}}), env, nw, k, x, m, y), By.Block.cost(Cd.Code.con{a1, a2, Cd.Code.con{a3, a4, u}}, env, nw, k, x, m, y)),
             _ => (fc, fc), _ => r => p2.eq(Nat, r), _ => {==}, {==},
             +as => +d3 =>
-              Cv.code.at.f(23n, K.P2(Nat, Nat), d3,
+              Cv.code.at.f(Nu.n23(), K.P2(Nat, Nat), d3,
                 u => (By.Block.cost(Cd.Code.whole(Cd.Code.con{a1, a2, Cd.Code.con{a3, a4, Cd.Code.cut{as, u}}}), env, nw, k, x, m, y), By.Block.cost(Cd.Code.con{a1, a2, Cd.Code.con{a3, a4, Cd.Code.cut{as, u}}}, env, nw, k, x, m, y)),
                 _ => (fc, fc), _ => r => p2.eq(Nat, r), _ => {==}, {==}, {==}))))
 
@@ -431,7 +432,7 @@ def cost.open.cut.twin(near: Bool, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom, +c1: C
         {Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && _), C.Code.cost(Cd.Code.whole(d5), True{})) == Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d5)), C.Code.cost(d5, True{})) : Nat}
       Equal.cong(Nat, Nat, z => Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d5)), z), C.Code.cost(Cd.Code.whole(d5), True{}), C.Code.cost(d5, True{}), ht)
     case False{}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d5), True{}), C.Code.cost(d5, True{}), ht)
+      Equal.cong(Nat, Nat, z => Nat.add(Nu.n32(), 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d5), True{}), C.Code.cost(d5, True{}), ht)
 
 def cost.open.cut.as(+near: Bool, as: List<&2, Cd.Atom>, +d: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom, +c1: Cd.Atom, +c2: Cd.Atom, +c3: Cd.Atom, +c4: Cd.Atom, +a5: Cd.Atom, +c5: Cd.Atom, +p: Nat,
   hd: {Nat.is_le(Code.depth(d), p) == True{} : Bool}, ih: CostIH(p)) ->
@@ -439,23 +440,23 @@ def cost.open.cut.as(+near: Bool, as: List<&2, Cd.Atom>, +d: Cd.Code, +a1: Cd.At
    C.Code.cost(Cd.Code.open{a1, Cd.Code.split{qd, a3, Cd.Code.con{c1, c2, Cd.Code.con{c3, c4, Cd.Code.con{a5, c5, Cd.Code.cut{as, d}}}}}}, near) : Nat}:
   match as:
     case Con{+u0, Con{+a9, Con{+u2, Nil{}}}}: cost.open.cut.twin(near, a1, qd, a3, c1, c2, c3, c4, a5, c5, u0, a9, u2, d, ih(d, True{}, hd))
-    case Nil{}: Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
-    case Con{_, Nil{}}: Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
-    case Con{_, Con{_, Nil{}}}: Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
-    case Con{_, Con{_, Con{_, Con{_, _}}}}: Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
+    case Nil{}: Equal.cong(Nat, Nat, z => Nat.add(Nu.n32(), 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
+    case Con{_, Nil{}}: Equal.cong(Nat, Nat, z => Nat.add(Nu.n32(), 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
+    case Con{_, Con{_, Nil{}}}: Equal.cong(Nat, Nat, z => Nat.add(Nu.n32(), 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
+    case Con{_, Con{_, Con{_, Con{_, _}}}}: Equal.cong(Nat, Nat, z => Nat.add(Nu.n32(), 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
 
 def cost.open.true(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +p: Nat,
   hd: {Nat.is_le(Code.depth(c), p) == True{} : Bool}, ih: CostIH(p)) ->
   {C.Code.cost(Cd.Code.whole(Cd.Code.open{a1, c}), near) == C.Code.cost(Cd.Code.open{a1, c}, near) : Nat}:
   by.open1(14n, near, c, p, u => Cd.Code.open{a1, u}, z => z, hd, ih, {==},
     +qd => +a3 => +d1 => hd1 => ih1 =>
-      by.open1(9n, near, d1, p, u => Cd.Code.open{a1, Cd.Code.split{qd, a3, u}}, z => Nat.add(32n, z), le.drop(Code.depth(d1), p, hd1), ih1, {==},
+      by.open1(9n, near, d1, p, u => Cd.Code.open{a1, Cd.Code.split{qd, a3, u}}, z => Nat.add(Nu.n32(), z), le.drop(Code.depth(d1), p, hd1), ih1, {==},
         +c1 => +c2 => +d2 => hd2 => ih2 =>
-          by.open1(9n, near, d2, p, u => Cd.Code.open{a1, Cd.Code.split{qd, a3, Cd.Code.con{c1, c2, u}}}, z => Nat.add(32n, 2n+z), le.drop(Code.depth(d2), p, hd2), ih2, {==},
+          by.open1(9n, near, d2, p, u => Cd.Code.open{a1, Cd.Code.split{qd, a3, Cd.Code.con{c1, c2, u}}}, z => Nat.add(Nu.n32(), 2n+z), le.drop(Code.depth(d2), p, hd2), ih2, {==},
             +c3 => +c4 => +d3 => hd3 => ih3 =>
-              by.open1(9n, near, d3, p, u => Cd.Code.open{a1, Cd.Code.split{qd, a3, Cd.Code.con{c1, c2, Cd.Code.con{c3, c4, u}}}}, z => Nat.add(32n, 2n+2n+z), le.drop(Code.depth(d3), p, hd3), ih3, {==},
+              by.open1(9n, near, d3, p, u => Cd.Code.open{a1, Cd.Code.split{qd, a3, Cd.Code.con{c1, c2, Cd.Code.con{c3, c4, u}}}}, z => Nat.add(Nu.n32(), 2n+2n+z), le.drop(Code.depth(d3), p, hd3), ih3, {==},
                 +a5 => +c5 => +d4 => hd4 => ih4 =>
-                  by.open1(21n, near, d4, p, u => Cd.Code.open{a1, Cd.Code.split{qd, a3, Cd.Code.con{c1, c2, Cd.Code.con{c3, c4, Cd.Code.con{a5, c5, u}}}}}, z => Nat.add(32n, 2n+2n+2n+z), le.drop(Code.depth(d4), p, hd4), ih4, {==},
+                  by.open1(Nu.n21(), near, d4, p, u => Cd.Code.open{a1, Cd.Code.split{qd, a3, Cd.Code.con{c1, c2, Cd.Code.con{c3, c4, Cd.Code.con{a5, c5, u}}}}}, z => Nat.add(Nu.n32(), 2n+2n+2n+z), le.drop(Code.depth(d4), p, hd4), ih4, {==},
                     +as => +d5 => hd5 => ih5 => cost.open.cut.as(near, as, d5, a1, qd, a3, c1, c2, c3, c4, a5, c5, p, le.drop(Code.depth(d5), p, hd5), ih5))))))
 
 def cost.go.k1(k: Cv.Code.K1, +n: Bool, +p: Nat, +d: Cd.Code, hd: {Nat.is_le(Code.depth(Cv.Code.K1.code(k, d)), 1n+p) == True{} : Bool}, ih: CostIH(p)) ->
@@ -465,8 +466,8 @@ def cost.go.k1(k: Cv.Code.K1, +n: Bool, +p: Nat, +d: Cd.Code, hd: {Nat.is_le(Cod
     case Cv.CK1.tup{_, _, _}: Equal.cong(Nat, Nat, z => 2n+z, C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
     case Cv.CK1.con{_, _}: Equal.cong(Nat, Nat, z => 2n+z, C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
     case Cv.CK1.pap{_, _, _}: Equal.cong(Nat, Nat, z => 2n+z, C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
-    case Cv.CK1.split{_, _}: Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
-    case Cv.CK1.unpair{_}: Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
+    case Cv.CK1.split{_, _}: Equal.cong(Nat, Nat, z => Nat.add(Nu.n32(), z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
+    case Cv.CK1.unpair{_}: Equal.cong(Nat, Nat, z => Nat.add(Nu.n32(), z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, hd))
     case Cv.CK1.data{_}: ih(d, False{}, hd)
     case Cv.CK1.rfl{_}: ih(d, False{}, hd)
     case Cv.CK1.cut{as}:
@@ -488,8 +489,8 @@ def cost.go.k2(k: Cv.Code.K2, +n: Bool, +p: Nat, +a: Cd.Code, +b: Cd.Code, +hd: 
       %Equal.sym(Nat, C.Code.cost(Cd.Code.whole(a), False{}), C.Code.cost(a, False{}), iha(a, False{}, le.max.l(Code.depth(a), Code.depth(b), p, hd))) : {Nat.max(_, C.Code.cost(Cd.Code.whole(b), False{})) == Nat.max(C.Code.cost(a, False{}), C.Code.cost(b, False{})) : Nat}
       Equal.cong(Nat, Nat, z => Nat.max(C.Code.cost(a, False{}), z), C.Code.cost(Cd.Code.whole(b), False{}), C.Code.cost(b, False{}), ihb(b, False{}, le.max.r(Code.depth(a), Code.depth(b), p, hd)))
     case Cv.CK2.case{_, +j, +r}:
-      %Equal.sym(Nat, C.Code.cost(Cd.Code.whole(a), False{}), C.Code.cost(a, False{}), iha(a, False{}, le.max.l(Code.depth(a), Code.depth(b), p, hd))) : {Nat.add(24n, Nat.max(Nat.add(Fl.Arm.room(j, r), _), C.Code.cost(Cd.Code.whole(b), False{}))) == Nat.add(24n, Nat.max(Nat.add(Fl.Arm.room(j, r), C.Code.cost(a, False{})), C.Code.cost(b, False{}))) : Nat}
-      Equal.cong(Nat, Nat, z => Nat.add(24n, Nat.max(Nat.add(Fl.Arm.room(j, r), C.Code.cost(a, False{})), z)), C.Code.cost(Cd.Code.whole(b), False{}), C.Code.cost(b, False{}), ihb(b, False{}, le.max.r(Code.depth(a), Code.depth(b), p, hd)))
+      %Equal.sym(Nat, C.Code.cost(Cd.Code.whole(a), False{}), C.Code.cost(a, False{}), iha(a, False{}, le.max.l(Code.depth(a), Code.depth(b), p, hd))) : {Nat.add(Nu.n24(), Nat.max(Nat.add(Fl.Arm.room(j, r), _), C.Code.cost(Cd.Code.whole(b), False{}))) == Nat.add(Nu.n24(), Nat.max(Nat.add(Fl.Arm.room(j, r), C.Code.cost(a, False{})), C.Code.cost(b, False{}))) : Nat}
+      Equal.cong(Nat, Nat, z => Nat.add(Nu.n24(), Nat.max(Nat.add(Fl.Arm.room(j, r), C.Code.cost(a, False{})), z)), C.Code.cost(Cd.Code.whole(b), False{}), C.Code.cost(b, False{}), ihb(b, False{}, le.max.r(Code.depth(a), Code.depth(b), p, hd)))
 
 def cost.go.blk(k: Cv.Code.Blk, +n: Bool, +p: Nat, +fn: Cd.Code, +d: Cd.Code, hd: {Nat.is_le(Code.depth(Cv.Code.Blk.code(k, fn, d)), 1n+p) == True{} : Bool}, ih: CostIH(p)) ->
   {C.Code.cost(Cd.Code.whole(Cv.Code.Blk.code(k, fn, d)), n) == C.Code.cost(Cv.Code.Blk.code(k, fn, d), n) : Nat}:
@@ -578,7 +579,7 @@ def asks.with(fd: Bool, d: Cd.Def, +most: Nat, h: Pr.Def.asks(d, most)) -> Pr.De
       (a, b) = h
       ((%Equal.sym(Nat, C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), cost.whole(c, False{})) : {Nat.is_le(_, most) == True{} : Bool}; a), under.whole(c, most, b))
 
-def plain.low(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.Def, +most: Nat, +hm: {Nat.is_le(Nat.add(128n, C.Term.words(Pl.Def.term(d))), most) == True{} : Bool}) ->
+def plain.low(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.Def, +most: Nat, +hm: {Nat.is_le(Nat.add(Nu.n128(), C.Term.words(Pl.Def.term(d))), most) == True{} : Bool}) ->
   A.Lows(Blocks(fd, s, sg, ns, d), most):
   match d:
     case Bk.Def{+k, _, +v, _}:
@@ -586,7 +587,7 @@ def plain.low(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info
       +g = Nv.Sig.of(takes, Nv.Term.arity(v))
       +c = Nv.Def.code.of(g, sg, k, v)
       Pr.side.low(s, Def.with(fd, c), Fc.Def.args(takes, v), ns, most, asks.with(fd, c, most, Pr.def.asks(g, sg, k, v, most, hm)), Si.args.few(takes, v),
-        Li.lin([C.Term.words(v), most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.k{76n}, Li.Ex.v{1n}, {==}, (hm, {==})))
+        Li.lin([C.Term.words(v), most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n128()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.k{Nu.n76()}, Li.Ex.v{1n}, {==}, (hm, {==})))
 
 def room(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) ->
   {Nat.is_le(Fs.Blocks.room(Blocks(fd, s, sg, ns, d)), Pl.Room.bound(d)) == True{} : Bool}:
@@ -724,7 +725,7 @@ def code.only.whole(c: Cd.Code, +xs: Fn.Keys(), h: Ff.Code.only(c, xs)) -> Ff.Co
 def lit.cost.whole(v: Cd.Val, +r: Nat, +o: Nat) -> {By.Lit.cost(Cd.Val.whole(v), r, o) == By.Lit.cost(v, r, o) : Nat}:
   match v:
     case Cd.Val.tup{_, +a, +b}:
-      +p = Nat.add(53n, Nat.add(Nat.mul(6n, r), Nat.mul(4n, o)))
+      +p = Nat.add(Nu.n53(), Nat.add(Nat.mul(6n, r), Nat.mul(4n, o)))
       K.cong2(Nat, Nat, Nat, x => y => Nat.add(p, Nat.add(x, y)),
         By.Lit.cost(Cd.Val.whole(a), r, o), By.Lit.cost(a, r, o),
         By.Lit.cost(Cd.Val.whole(b), r, o), By.Lit.cost(b, r, o),
@@ -791,11 +792,11 @@ def bytes.cost.whole(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, By.Know>, +k: 
     case Cd.Code.call{_, _}: {==}
     case Cd.Code.jump{_}: {==}
     case Cd.Code.min{_, _}: {==}
-    case Cd.Code.lit{+v}: Equal.cong(Nat, Nat, z => Nat.add(Nat.add(21n, Nat.add(r, o)), Nat.add(Nat.mul(2n, k), z)), By.Lit.cost(Cd.Val.whole(v), r, o), By.Lit.cost(v, r, o), lit.cost.whole(v, r, o))
+    case Cd.Code.lit{+v}: Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Nu.n21(), Nat.add(r, o)), Nat.add(Nat.mul(2n, k), z)), By.Lit.cost(Cd.Val.whole(v), r, o), By.Lit.cost(v, r, o), lit.cost.whole(v, r, o))
     case Cd.Code.push{+f, +as, +d}:
       +xs = By.Atoms.know(as, env)
       +fe = By.Caps.know(xs, [By.Know.at{2n}])
-      +base = Nat.add(27n, Nat.add(Nat.mul(4n, r), Nat.mul(2n, o)))
+      +base = Nat.add(Nu.n27(), Nat.add(Nat.mul(4n, r), Nat.mul(2n, o)))
       Equal.cong(Nat, Nat, z => Nat.add(base, Nat.add(k, z)),
         Nat.add(By.Caps.cost(xs, r, o), Nat.add(By.Block.cost(Cd.Code.whole(f), fe, 2n, 6n, By.Code.cost(Cd.Code.whole(f), 1n, 2n, fe, 6n, False{}), By.Code.cost(Cd.Code.whole(f), 2n, 3n, fe, 6n, False{}), By.Code.cost(Cd.Code.whole(f), 5n, 5n, fe, 6n, False{})), By.Code.cost(Cd.Code.whole(d), r, o, env, 1n+r, True{}))),
         Nat.add(By.Caps.cost(xs, r, o), Nat.add(By.Block.cost(f, fe, 2n, 6n, By.Code.cost(f, 1n, 2n, fe, 6n, False{}), By.Code.cost(f, 2n, 3n, fe, 6n, False{}), By.Code.cost(f, 5n, 5n, fe, 6n, False{})), By.Code.cost(d, r, o, env, 1n+r, True{}))),
@@ -811,9 +812,9 @@ def bytes.cost.whole(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, By.Know>, +k: 
       +n = By.Caps.count(xs)
       blk.bytes.eq(By.Hold.cost(n, r, o, xs), f, d, fe, 2n, 2n, r, o, By.Env.with(env, [By.Hold.know(n, r)]), k, By.Hold.late(n, late), bytes.cost.whole(f, 1n, 2n, fe, 2n, False{}), bytes.cost.whole(f, 2n, 3n, fe, 2n, False{}), bytes.cost.whole(f, 5n, 5n, fe, 2n, False{}), bytes.cost.whole(d, r, o, By.Env.with(env, [By.Hold.know(n, r)]), k, By.Hold.late(n, late)))
     case Cd.Code.pap{_, _, +a, +d}:
-      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(27n, Nat.add(Nat.mul(4n, r), Nat.mul(2n, o))), Nat.add(By.Atom.price(a, env, r), z)), By.Code.cost(Cd.Code.whole(d), r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}), bytes.cost.whole(d, r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}))
+      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Nu.n27(), Nat.add(Nat.mul(4n, r), Nat.mul(2n, o))), Nat.add(By.Atom.price(a, env, r), z)), By.Code.cost(Cd.Code.whole(d), r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}), bytes.cost.whole(d, r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}))
     case Cd.Code.tup{_, +a, +b, +d}:
-      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(37n, Nat.add(Nat.mul(6n, r), Nat.mul(4n, o))), Nat.add(By.Atom.price(a, env, r), Nat.add(By.Atom.price(b, env, r), z))), By.Code.cost(Cd.Code.whole(d), r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}), bytes.cost.whole(d, r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}))
+      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Nu.n37(), Nat.add(Nat.mul(6n, r), Nat.mul(4n, o))), Nat.add(By.Atom.price(a, env, r), Nat.add(By.Atom.price(b, env, r), z))), By.Code.cost(Cd.Code.whole(d), r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}), bytes.cost.whole(d, r, o, By.Env.with(env, [By.Know.loc(r)]), k, True{}))
     case Cd.Code.con{+a, +b, +d}:
       +env2 = By.Env.with(env, [By.Know.list{By.Atom.know(a, env), By.Atom.know(b, env)}])
       Equal.cong(Nat, Nat, z => Nat.add(Nat.add(6n, Nat.mul(2n, r)), Nat.add(By.Late(late, r, o), Nat.add(By.Atom.price(a, env, r), Nat.add(By.Atom.price(b, env, r), z)))), By.Code.cost(Cd.Code.whole(d), r, o, env2, k, False{}), By.Code.cost(d, r, o, env2, k, False{}), bytes.cost.whole(d, r, o, env2, k, False{}))
@@ -821,10 +822,10 @@ def bytes.cost.whole(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, By.Know>, +k: 
       open.cost.cong(By.Atom.know(a, env), r, o, late, x => y => l => By.Code.cost(Cd.Code.whole(d), r, o, By.Env.with(env, [x, y]), k, l), x => y => l => By.Code.cost(d, r, o, By.Env.with(env, [x, y]), k, l), +x => +y => +l => bytes.cost.whole(d, r, o, By.Env.with(env, [x, y]), k, l))
     case Cd.Code.split{_, +a, +d}:
       +env2 = By.Env.with(env, [By.Know.load(r), By.Know.load(r)])
-      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(46n, Nat.mul(5n, r)), Nat.add(Nat.mul(3n, By.Atom.price(a, env, r)), z)), By.Code.cost(Cd.Code.whole(d), r, o, env2, k, False{}), By.Code.cost(d, r, o, env2, k, False{}), bytes.cost.whole(d, r, o, env2, k, False{}))
+      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Nu.n46(), Nat.mul(5n, r)), Nat.add(Nat.mul(3n, By.Atom.price(a, env, r)), z)), By.Code.cost(Cd.Code.whole(d), r, o, env2, k, False{}), By.Code.cost(d, r, o, env2, k, False{}), bytes.cost.whole(d, r, o, env2, k, False{}))
     case Cd.Code.unpair{+a, +d}:
       +env2 = By.Env.with(env, [By.Know.loc(r), By.Know.load(r), By.Know.load(r)])
-      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(58n, Nat.mul(6n, r)), Nat.add(Nat.mul(3n, By.Atom.price(a, env, r)), z)), By.Code.cost(Cd.Code.whole(d), r, o, env2, k, False{}), By.Code.cost(d, r, o, env2, k, False{}), bytes.cost.whole(d, r, o, env2, k, False{}))
+      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Nu.n58(), Nat.mul(6n, r)), Nat.add(Nat.mul(3n, By.Atom.price(a, env, r)), z)), By.Code.cost(Cd.Code.whole(d), r, o, env2, k, False{}), By.Code.cost(d, r, o, env2, k, False{}), bytes.cost.whole(d, r, o, env2, k, False{}))
     case Cd.Code.data{+a, +d}:
       Equal.cong(Nat, Nat, z => Nat.add(13n, Nat.add(By.Late(late, r, o), Nat.add(By.Atom.price(a, env, r), z))), By.Code.cost(Cd.Code.whole(d), r, o, env, k, late), By.Code.cost(d, r, o, env, k, late), bytes.cost.whole(d, r, o, env, k, late))
     case Cd.Code.rfl{+a, +d}:
@@ -837,7 +838,7 @@ def bytes.cost.whole(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, By.Know>, +k: 
       Equal.cong(Nat, Nat, z => By.More.cost(By.Atom.know(a, env), r, By.Code.cost(h, r, o, env, k, late), z), By.Code.cost(Cd.Code.whole(m), r, o, env, k, late), By.Code.cost(m, r, o, env, k, late), bytes.cost.whole(m, r, o, env, k, late))
     case Cd.Code.case{+a, +j, +n, +h, +m}:
       +env2 = By.Env.with(env, By.Loads.know(n, r))
-      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(96n, Nat.mul(10n, r)), Nat.add(Nat.mul(3n, By.Atom.price(a, env, r)), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), n, r), By.Tree.cost(Sl.Tree.named(j))), z))),
+      Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Nu.n96(), Nat.mul(10n, r)), Nat.add(Nat.mul(3n, By.Atom.price(a, env, r)), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), n, r), By.Tree.cost(Sl.Tree.named(j))), z))),
         Nat.add(By.Code.cost(Cd.Code.whole(h), r, o, env2, k, False{}), By.Code.cost(Cd.Code.whole(m), r, o, env, k, False{})),
         Nat.add(By.Code.cost(h, r, o, env2, k, False{}), By.Code.cost(m, r, o, env, k, False{})),
         add2.eq(By.Code.cost(Cd.Code.whole(h), r, o, env2, k, False{}), By.Code.cost(h, r, o, env2, k, False{}), By.Code.cost(Cd.Code.whole(m), r, o, env, k, False{}), By.Code.cost(m, r, o, env, k, False{}), bytes.cost.whole(h, r, o, env2, k, False{}), bytes.cost.whole(m, r, o, env, k, False{})))
@@ -866,7 +867,7 @@ def slim.k1(+u: Unit, +k: Cv.Code.K1, +d: Cd.Code, ih: By.Slim(d) -> By.Slim(Cd.
 
 def slim.k2(+u: Unit, +k: Cv.Code.K2, +a: Cd.Code, +b: Cd.Code, iha: By.Slim(a) -> By.Slim(Cd.Code.whole(a)), ihb: By.Slim(b) -> By.Slim(Cd.Code.whole(b)), h0: By.Slim(Cv.Code.K2.code(k, a, b))) -> By.Slim(Cd.Code.whole(Cv.Code.K2.code(k, a, b))):
   match k:
-    case Cv.CK2.case{_, _, +n}: Cv.p3_map(By.Ok(Nat.is_lt(n, 16n)), By.Slim(a), By.Slim(b), By.Ok(Nat.is_lt(n, 16n)), By.Slim(Cd.Code.whole(a)), By.Slim(Cd.Code.whole(b)), z => z, iha, ihb, h0)
+    case Cv.CK2.case{_, _, +n}: Cv.p3_map(By.Ok(Nat.is_lt(n, Nu.n16())), By.Slim(a), By.Slim(b), By.Ok(Nat.is_lt(n, Nu.n16())), By.Slim(Cd.Code.whole(a)), By.Slim(Cd.Code.whole(b)), z => z, iha, ihb, h0)
     case Cv.CK2.mat{_, _}: Cv.p2_map(By.Slim(a), By.Slim(b), By.Slim(Cd.Code.whole(a)), By.Slim(Cd.Code.whole(b)), iha, ihb, h0)
     case Cv.CK2.more{_}: Cv.p2_map(By.Slim(a), By.Slim(b), By.Slim(Cd.Code.whole(a)), By.Slim(Cd.Code.whole(b)), iha, ihb, h0)
 
