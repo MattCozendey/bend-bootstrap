@@ -96,7 +96,7 @@ def Made(+v: Mm.Buffers, +two: Nat, +b: Nat, +a: Nat, +fw: U32, +from: Nt.Wd, +t
 def held.start(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +v: Mm.Buffers, +c: Ss.Call, +b: Nat, +e: Hp.Eng, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +a: Nat, +fw: U32, +ws: H.Mem(), +tb: Gc.Le(top, b), +wide: Gc.Le(Nat.add(Rt.Layout.spare(N.Prog.layout(g)), Rt.Layout.old(N.Prog.layout(g))), b), some: {U32.is_eq(S.Bytes(b), 0) == False{} : Bool},
   t: Ss.Here.tight(q, Ss.Here{m, Gc.Regs{Rt.Layout.start(N.Prog.layout(g)), Rt.Layout.lim(N.Prog.layout(g)), from, to, top, full, end, next}, e, Nil{}, olds}),
   al: Ss.Here.all(Ss.Here{m, Gc.Regs{Rt.Layout.start(N.Prog.layout(g)), Rt.Layout.lim(N.Prog.layout(g)), from, to, top, full, end, next}, e, Nil{}, olds}, Ss.Call.trees(c), ws),
-  cm: Comes(N.Prog.nums(g), N.Prog.layout(g), m, c, top, a, fw, ws), st: Made(v, N.Prog.two(g), b, a, fw, from, to, top, full), none: H.Flat.none(m), en: N.Check.ends(v, to, full, end)) -> E.Held(g, q, m, v, c, b):
+  cm: Comes(N.Prog.nums(g), N.Prog.layout(g), m, c, top, a, fw, ws), st: Made(v, N.Prog.two(g), b, a, fw, from, to, top, full), none: H.Flat.none(m), en: N.Check.ends(v, end)) -> E.Held(g, q, m, v, c, b):
   match g t al cm st:
     case N.Prog{_, +n, +y, _, +two, _} t0 a0 Tuple{pl, Tuple{wm, Tuple{go, Tuple{lo, +hi}}}} Tuple{l0, Tuple{l1, Tuple{l2, Tuple{l3, Tuple{l4, Tuple{l5, l6}}}}}}:
       (Ss.Here{m, Gc.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), from, to, top, full, end, next}, e, Nil{}, olds}, (a, (fw, (ws,
