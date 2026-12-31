@@ -39,7 +39,7 @@ def Passed(+r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +rs: Nc.Rows(), +t: Ro.Talk,
       Gc.And(Sa.Main.runs(r, run, p, Sa.Now.call{c}, rs2, t, o, ws, h), {Sa.Rows.mines(rs2) == Sa.Rows.mines(rs) : List<&2, Th.Mine>})))))))))))
 
 def On(+r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +n0: Sa.Now, +rs: Nc.Rows(), +t: Ro.Talk, +k: Nat, +n: Nat, +e: Nt.Res) -> Type:
-  Either<Sp.Main.goes(r, run, t, Sp.Runs.far(p, n0, rs), 1n, n, e), Passed(r, run, p, rs, t, k, n, e)>
+  Either<Sp.Main.goes(r, run, t, Sp.Runs.far(p, n0, rs), 1n, n, e), Passed(r, run, p, rs, t, k, n, e) & Th.Mines.right(run, Sa.Rows.mines(rs))>
 
 def rank.over(c: Ss.Call, +fs: M.Fs(), h: Nc.Go.done(c)) -> {Rd.Call.rank(L.Call.over(c, fs)) == Rd.Call.rank(c) : Nat}:
   match c:
@@ -94,13 +94,13 @@ def split(d0: Ss.Call, +r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +n0: Sa.Now, +rs
       Inl{(p, (Sa.Now.give{v}, (rs0, (o, (ws, (h, (m, (er, (fu, (later(p, n0, rs, Sa.Now.give{v}, rs0, (%Equal.sym(Nat, Sp.Now.stage(n0, rs), 2n, two) : Gc.Lt(_, Sp.Now.stage(Sa.Now.give{v}, rs0)); give.stage(v, rs0))),
         (w, (Unit{}, (%Equal.sym(List<&2, Th.Mine>, Sa.Rows.mines(rs0), Sa.Rows.mines(rs), em) : Th.Mines.right(run, _); mr)))))))))))))}
     case Ss.Call.block{+f, +y, +vs, +js}:
-      Inr{(Ss.Call.block{f, y, vs, Nil{}}, (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (l, (Unit{}, (er, (fu, (w, Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em))))))))))))}
+      Inr{((Ss.Call.block{f, y, vs, Nil{}}, (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (l, (Unit{}, (er, (fu, (w, Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em)))))))))))), mr)}
     case Ss.Call.eval{+v, +js}:
-      Inr{(Ss.Call.eval{v, Nil{}}, (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (l, (Unit{}, (er, (fu, (w, Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em))))))))))))}
+      Inr{((Ss.Call.eval{v, Nil{}}, (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (l, (Unit{}, (er, (fu, (w, Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em)))))))))))), mr)}
     case Ss.Call.apply{+t1, +f, +xs, +js}:
-      Inr{(Ss.Call.apply{t1, f, xs, Nil{}}, (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (l, (Unit{}, (er, (fu, (w, Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em))))))))))))}
+      Inr{((Ss.Call.apply{t1, f, xs, Nil{}}, (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (l, (Unit{}, (er, (fu, (w, Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em)))))))))))), mr)}
     case Ss.Call.call{+t1, +q1, +f, +y, +js}:
-      Inr{(Ss.Call.call{t1, q1, f, y, Nil{}}, (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (l, (Unit{}, (er, (fu, (w, Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em))))))))))))}
+      Inr{((Ss.Call.call{t1, q1, f, y, Nil{}}, (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (l, (Unit{}, (er, (fu, (w, Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em)))))))))))), mr)}
 
 # FACT
 def passes(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +p: Sa.Place, +n0: Sa.Now, +rs: Nc.Rows(), +t: Ro.Talk, +h0: Ss.Here, +fits: Sc.Fits(Si.Count(x), s), +ic: Sp.Now.is_call(n0, rs), r0: Nc.Runs(x, gs, b, s, cs, q, run, p, n0, rs, t, h0), mr: Th.Mines.right(run, Sa.Rows.mines(rs)),

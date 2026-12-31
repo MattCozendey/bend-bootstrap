@@ -171,3 +171,6 @@ MAIN.OFFERS (done, bcc98a06b): main_offers.bend `offers` (wasm: `wasm.offers`), 
   Ms.Main.built without Cuts.named is too weak: with us = Nil no name has a function, and Offer.at asks one. The track built changes it.
   Below: offer_held.bend (Cuts.at, Held.fine), stick_or.bend (code with a cut comes to its push, or sticks, or is wrong), rows_wrong.bend (role wrong, then the source too).
 MAIN.GOES (done): main_next_call.bend `goes`, main_passes.bend `passes`, source_call.bend `Passes`. The track workroom uses them in main_block.bend.
+MAIN.BLOCK.LAW (done by the track workroom, ecd177ac7, merged here): main_block_done.bend wasm and spirv, no premise. Judged again on this tree: small book 39741 of 39741.
+  main_block.bend uses main_offers.bend of this track. src/main.bend is the version of workroom: it loads main_block_done.bend, and that one reaches the files above.
+  The joint book (roles.sh) does not pass the front end here: nesting of templates over 64 at call_arith.bend, from main_here.bend or work_stuck.bend on. The track workroom uses the front end of wip/w35.

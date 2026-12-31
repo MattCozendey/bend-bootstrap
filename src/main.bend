@@ -297,6 +297,7 @@ import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
+import ./Targets/Wasm/proofs/role_plain.bend as RoleWasmPlainProof
 import ./Targets/Wasm/proofs/role_module.bend as RoleWasmProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
@@ -310,6 +311,7 @@ import ./Targets/shared/roles/proofs/role_form.bend as RolesForm
 import ./Compiler/Naive/proofs/good.bend as NaiveGood
 import ./Targets/Pair/proofs/prog_ok.bend as PairProgOk
 import ./Targets/shared/roles/proofs/work_row_law.bend as RolesWorkRowLaw
+import ./Compiler/Drive/proofs/live_gift.bend as DriveLiveGift
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
@@ -358,12 +360,7 @@ import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
-import ./Targets/shared/roles/proofs/rows_wrong.bend as RolesRowsWrong
-import ./Targets/shared/roles/proofs/main_next_call.bend as RolesMainNextCall
-import ./Targets/shared/roles/proofs/main_passes.bend as RolesMainPasses
-import ./Targets/shared/roles/proofs/stick_or.bend as RolesStickOr
-import ./Targets/shared/roles/proofs/offer_held.bend as RolesOfferHeld
-import ./Targets/shared/roles/proofs/main_offers.bend as RolesMainOffers
+import ./Targets/shared/roles/proofs/main_block_done.bend as RolesMainBlockDone
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
