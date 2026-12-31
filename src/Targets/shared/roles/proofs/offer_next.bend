@@ -45,6 +45,7 @@ import ./talk_held.bend as Th
 import ./talk_offer.bend as To
 import ./state.bend as Sa
 import ./steps.bend as St
+import ./now_placed.bend as Np
 import ./keep_state.bend as Ks
 import ./off_state.bend as Of
 import ./offer_state.bend as Ot
@@ -98,7 +99,7 @@ def goes.next(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.Lay
   +runs: Sa.Main.runs(Sa.Role{Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, gs, b, Sl.Slots{a, c}, cs, q}, Ro.Run{q, y2, i2, us2}, Sa.Place{pt, pm, pk, pj, pu, pa}, Sa.Now.call{e}, Con{Sa.Row{Fl.Frame{fk, vs}, None{}}, rs}, Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, Ss.Go.jump{Ss.Call.fn(e)}, ws, Ss.Here{m, r, ge, new, old}), +mb: T.Mem(), +r1: Gc.Regs, +i: Hp.Eng, +new2: Lv.Spots(), +old2: Lv.Spots(), +live2: Hp.Live(y, Gc.Lim.none{}, max, r1, i, new2, old2), +spans: Sa.Spans.at(Ss.Here{mb, r1, i, new2, old2}), +same: Bs.Same.below(Rt.Layout.start(y), m, mb), +keeps: Ah.Keeps(m, new, old, mb, new2, old2), +room: Gc.Le(Gc.Regs.hp(r1), Hp.Regs.lim(r1)), +d: Nat, +dm: Gc.Le(d, Oo.Far()),
   +bd: Nat, +fu: Nat, +z: Nt.Res, +f: Nat, +ez: {z == Gc.Wd.run(f, Nt.Wd.hdr{2n+n, Ss.Call.fn(e)}, ws, R.St(Oo.Mem(pays, mb, r1, d), Oo.Regs(pays, r1, d), i), gs) : Nt.Res}, +fuel: St.Fuel(bd, fu, f), right: Th.Mines.right(Ro.Run{q, y2, i2, us2}, Sa.Rows.mines(rs))) -> St.Main.goes(Sa.Role{Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, gs, b, Sl.Slots{a, c}, cs, q}, Ro.Run{q, y2, i2, us2}, Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, St.Offers.far(Sa.Place{pt, pm, pk, pj, pu, pa}), bd, fu, z):
   (Sa.Place{pt, pm, pk, pj, pu, pa}, (Sa.Now.call{e}, (Con{Sa.Row{Fl.Frame{fk, vs}, None{}}, rs}, (Ss.Go.goto{Nt.Wd.hdr{2n+n, Ss.Call.fn(e)}}, (ws, (Ss.Here{Oo.Mem(pays, mb, r1, d), Oo.Regs(pays, r1, d), i, new2, old2}, (f, (ez, (fuel, (Inr{({==}, Inr{({==}, {==})})}, (
-    Of.off.runs(y, Gc.Lim.none{}, max, st, ps, gs, b, a, c, cs, q, front, pays, pf, Ro.Run{q, y2, i2, us2}, Sa.Place{pt, pm, pk, pj, pu, pa}, e, Con{Sa.Row{Fl.Frame{fk, vs}, None{}}, rs}, Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, ws, 2n+n, d, dm, m, r, ge, new, old, mb, r1, i, new2, old2, live2, room, spans, same, keeps, runs), right)))))))))))
+    Of.off.runs(y, Gc.Lim.none{}, max, st, ps, gs, b, a, c, cs, q, front, pays, pf, Ro.Run{q, y2, i2, us2}, Sa.Place{pt, pm, pk, pj, pu, pa}, e, Con{Sa.Row{Fl.Frame{fk, vs}, None{}}, rs}, Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, ws, 2n+n, d, dm, m, r, ge, new, old, mb, r1, i, new2, old2, live2, room, spans, same, keeps, runs), (Np.placed.ends(e, Con{Sa.Row{Fl.Frame{fk, vs}, None{}}, rs}, ends), right))))))))))))
 
 # The message
 # -----------
