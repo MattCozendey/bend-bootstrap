@@ -16,8 +16,20 @@ THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
         the variables at the start: B/lanes_code_says.bend 346, B/lanes_first_vars.bend 734. The entries: B/lanes_seen_entries.bend 907, B/lanes_heard.bend 347 (Ready), B/lanes_marks_shown.bend 660 (the marks, for any lane)
         the tasks: B/lanes_give.bend 984 (Tasks.give), lanes_lists 801, lanes_lined 784 (Lines), lanes_counted 1858 (Law), lanes_counted_proof 2399 (counted), the last one only with handover/now-reached.patch on lanes_now.bend
         generators: mk_lanes_owner_pass.py, mk_lanes_owner_done.py
-  next  (1) the premises of lanes_owner_done from Decides and N.Within. (2) Knows and Watches at the end. (3) Open after Save.code: lanes_rest_*.bend of wip/lanesproof with the lane 0 and the words of B/lanes_owner_writes.bend, but boards and root from
-        `counted`. Their zones do not have the words 0, 3, 4 of control, which the pass writes when it asks the host again. (4) Went, Since, Question.open. First merge the last commit of wip/lanescells, when the supervisor names it.
+        THE WHOLE PASS WITH THE SAVE, ONE LAW: B/lanes_owner_opens.bend 3530 (at): from one list of variables (Start), Given, and what the lane reads of its 8 entries (Seens) to the run, the variables, Save.code and all written words. Under it
+          lanes_owner_ends 3517, lanes_owner_done 3151 (now also Piece, Allowed, Wish: Ow.Others), lanes_owner_last 1454 (now also the run of Top), lanes_owner_saved 2081, lanes_first_saves 1144, lanes_first_ends 622; real 3432
+        KNOWS AND WATCHES: B/lanes_first_knows.bend 1644 (knows.of; carry: what the pass keeps), lanes_first_watches 1731 (watched), lanes_first_known 681 (Fixed.code, Words.code), lanes_first_stays 624 (stay, looked). On the text of lanes_lane.bend
+          of this base: Phase.code, Stops and Aged of simrow 5010fe701 are to be added
+        which words stay: B/lanes_first_words.bend 692, M/writes_split.bend 235 and B/lanes_owner_steps.bend 717 (the words 0, 3, 4 of control last). B/lanes_boarded 1788, lanes_stage_once 1159 (Boarded, any lane)
+        FOR lanes_rest*.bend OF wip/lanesproof (these two do not compile here before the merge; judged on a trial merge with ebcdacc22): B/lanes_first_zones.bend 676 (from: the written words are in zones; Links: the words behind the machine),
+          B/lanes_first_step.bend 713 (step: Re.Step with the same cells, for l = 0)
+        renamed: lanes_stays is lanes_code_says, lanes_marked is lanes_marks_shown (other branches have other files of the old names)
+        generators, in this order: mk_lanes_owner_last, _done, _real, _ends, _opens
+  next  WAIT FOR THE ONE BASE of the supervisor, merge it once, judge all files again. Then
+        (1) the premises Given and Seens from Decides and N.Within. The state is on the buffers after Kept.code, the pass on those before: lanes_kept_back.bend of wip/simspirv (slot, shared, word) goes from one to the other; lanes_left_given.bend of
+        wip/lanesboard reads M.Fits. (2) Open after Save.code: `counted` of lanes_counted_proof.bend first (the lane 0 had its turn, on the same buffers), then step, then the laws of the single clauses (those with Links.boards, tasks, records, cells,
+        lanes). Rest.law as a whole does not fit: Links has words of Told.links, and the mode changes in Mode.asked. To prove anew for the lane 0: Echo.now, Root.now, Check.now, the epoch and mode words, New.now, Asked.now, the own task.
+        (3) the words 0, 3, 4 with Near of wip/simrow. (4) Went, Since, Question.open.
   found Decides missed a clause: the variables of Group.start (Fail 0 ..); repaired by simrow (d42c1d5b). In Mode.asked the state says nothing of At.many and At.less, which the real Went needs; the supervisor has it.
 
 Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.
