@@ -9,3 +9,10 @@ RULES OF THIS PART
  Files of your own beside S or T (or where the thing you prove stands), with a name that says what they prove; import the last one of your files in src/main.bend.
  Six other sessions prove the other parts at the same time; the names are in handover/lemmas.txt under WHO. Before you prove a fact outside your part, look there who has it, and ask that session.
  The lanes are not used by the product yet, so no law of today changes. No review sweep, no question to the owner.
+
+STATE (2026-12-31, by lanescells)
+ C1 done: Build/proofs/lanes_holds.bend (what a word holds), lanes_apart.bend (what one lane writes changes nothing for the others). Statements: handover/c1-statements.txt.
+ C6, C7 at the level of S.Cells done: lanes_pieces.bend (P.change: a lane changes its memory in free places), lanes_show.bend (Show), lanes_fresh.bend (Nursery.next, Pieces.start), lanes_clean.bend (Clean, Fresh). Statements: handover/c6-statements.txt.
+ Each file: bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME, a few seconds. tools/check.ts gives no book for them (main.fine~memory): the whole book judges them.
+ OPEN: that the code of ../../Machine/group.bend computes these functions on S.Space (stop repairs Nursery.next, Settle, Roomy and the room of the records first); C5.
+ Traps: a list in a local binding needs its type, {[..] : H.Spots()}; a type in a local binding is refused; the result of a call cannot be taken apart, use L.fst and L.snd.

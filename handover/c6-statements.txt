@@ -9,9 +9,9 @@ Space.clean(y, k, s)  Clean           Space.fresh(y, k, o, a, e)  Fresh, in a pi
 (k: Slack())
 
 C6
-show.fine    the cells of the lane end at h, the new notes ns (records, what a lane left, a parked place) lie from h to hp
+show.small, show.room: the cells of the lane end at h, the new notes ns (records, what a lane left, a parked place) lie from h to p; in its nursery, or in a room of the old space
              -> Cells.fine(shown, notes, ss) but for ns -> Cells.fine(Show.of(lay, shown), ns ++ notes, Lanes.put(ss, l, Space.show s))
-next.fine    no cell in the lane, top + n <= e, and e = end, or the lane is the last one (Last) -> Cells.fine -> Cells.fine with Space.next
+next.fine (in the memory that the lane has), next.last (the lane is the last one, its memory gets longer): no cell in the lane, n + top <= e -> Cells.fine -> Cells.fine with a nursery of n words at top
 pieces.fine  one lane, which is the last one, top <= b, pieces of p words each from b on -> Cells.fine with each piece as a note, and Space.move
 settle.fine  = next.fine, or nothing changes
 C7
