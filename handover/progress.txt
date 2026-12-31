@@ -59,7 +59,8 @@ OPEN  Went in Lane.law (lanescells and the owners of D1, D2, D5, D8, D9), the nu
 WENT IS WRITTEN: Build/proofs/lanes_went.bend. It compiles on the state text of wip/lanescells 32cec4ed6 (767 of 767, definitions only), NOT on this branch, whose lanes_now.bend is older. Nothing imports it yet.
  Better than the text above: the weight of a job is 3^r with r from Flow (ends_above.bend). The calls beside of all offers of one task are separate stretches of what the task has left, so their weights together are at most that of the task:
  a task with 1 or more steps may bring any new offers. The bound of Work is 3^N, and a stop makes it 0.
- j, the turns since the call of the first lane, must be visible in the state: Within(.., j, ..), as j of N.Walk. most: a bound for the turns of one call.
+ r: the turns that the first lane still has in its call, up to the next one (proposal of lanescells: a def Left(t, a, r, bs) beside Within). At the start of a call r is the whole call, not 0; a collection that calls the same function
+ again is a part of the call; 0 only for a first lane without work. The bound r <= most belongs to Left.
 CHECKED ON REAL RUNS: 130 runs, 57,000 dispatches of wip/stop 820b205e8, with a trace of the words of the first lane: the parts Off, Pages, Class, Less never rise within a turn; Short never falls back while the program is parked;
  no dispatch is without a turn or a change of Place or Hand, but for the first ones of a program, before control has the slices of the lanes. One case to know: a parked lane may take a job and end it in one dispatch, so At.idle stays: Jobs.fell holds then.
  For the turns before the slices are there (Wait.shader and the first words of control) the number of the first module counts, not this one.

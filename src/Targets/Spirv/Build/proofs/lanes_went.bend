@@ -2,7 +2,8 @@
 # ===========================
 #
 # UNFINISHED: definitions only, for Lane.law of lanes_main.bend. That the state is there again after a dispatch does not say that a run of dispatches ends: the same state could come for ever. Went says what moved, so that the number of
-# handover/progress.txt falls. j: the turns that the first lane did since its call, as in N.Walk. most: no call takes more turns.
+# handover/progress.txt falls. r: the turns that the first lane still has in its call, up to the next one. At the start of a call this is the whole call, and it is 0 only for a first lane without work. A collection that calls the same
+# function again is a part of the call.
 #
 # The parts of the number, the one that counts most first. All but Own and Jobs are functions of the state (Before, Place, After):
 #   Live    1, and 0 when the program is at its value
@@ -11,7 +12,7 @@
 #   Own     steps of Flow of the first task, which is the program
 #   Mode, Short, Waits    a stop, what the first lane asked the host for, and whether it has parked the program
 #   Jobs    the other tasks, and the offers that nobody has yet (Free). lanes_jobs.bend gives them a weight
-#   Hand, Turns    what a parked first lane does; the turns of its call
+#   Hand, Turns    what a parked first lane does; the turns that its call still has
 # Each lane but the first one leaves all of them but Jobs, and there it adds nothing.
 
 import Base
@@ -132,8 +133,8 @@ def Hand.of(a: S.All, +idle: Nat) -> Nat:
       Hands(S.Tasks.rest(ts), idle)
 
 # those after Jobs
-def After(+two: Nat, +most: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers) -> Nats():
-  [Hand.of(a, At(two, bs, G.At.idle())), Nat.sub(most, j)]
+def After(+two: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers) -> Nats():
+  [Hand.of(a, At(two, bs, G.At.idle())), r]
 
 # Jobs
 # ----
@@ -249,19 +250,19 @@ def Lex(xs: Nats(), ys: Nats(), more: Data) -> Data:
       No()
 
 # the first lane
-def First.went(+bl: S.Blocks(), +two: Nat, +most: Nat, +n: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
-  Lex(Before(two, a, bs), Before(two, b, u), Gc.Alt(Gc.Le(1n, n), Lex(Place(two, a, bs), Place(two, b, u), Gc.Alt(Jobs.fell(bl, a, b), Lex(After(two, most, a, j, bs), After(two, most, b, i, u), No())))))
+def First.went(+bl: S.Blocks(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
+  Lex(Before(two, a, bs), Before(two, b, u), Gc.Alt(Gc.Le(1n, n), Lex(Place(two, a, bs), Place(two, b, u), Gc.Alt(Jobs.fell(bl, a, b), Lex(After(two, a, r, bs), After(two, b, q, u), No())))))
 
 # any other lane
-def Other.went(+two: Nat, +most: Nat, +n: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
-  Gc.And({n == 0n : Nat}, Gc.And({Before(two, a, bs) == Before(two, b, u) : Nats()}, Gc.And({Place(two, a, bs) == Place(two, b, u) : Nats()}, {After(two, most, a, j, bs) == After(two, most, b, i, u) : Nats()})))
+def Other.went(+two: Nat, +n: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
+  Gc.And({n == 0n : Nat}, Gc.And({Before(two, a, bs) == Before(two, b, u) : Nats()}, Gc.And({Place(two, a, bs) == Place(two, b, u) : Nats()}, {After(two, a, r, bs) == After(two, b, q, u) : Nats()})))
 
-def Lane.went(l: Nat, +bl: S.Blocks(), +two: Nat, +most: Nat, +n: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+def Lane.went(l: Nat, +bl: S.Blocks(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
   match l:
     case 0n:
-      First.went(bl, two, most, n, a, j, bs, b, i, u)
+      First.went(bl, two, n, a, r, bs, b, q, u)
     case 1n+_:
-      Other.went(two, most, n, a, j, bs, b, i, u)
+      Other.went(two, n, a, r, bs, b, q, u)
 
 # the program itself went on by n steps
 def Root.went(ts: Tasks(), us: Tasks(), +bl: S.Blocks(), +had: Nats(), +had1: Nats(), +n: Nat) -> Data:
@@ -279,10 +280,10 @@ def Back.went(+two: Nat, a: S.All, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers) -
     case _:
       No()
 
-# WHAT THE LANE l DID: from the ghost a, with the first lane j turns after its call, and the buffers bs, to b, i and u
-def Went(t: N.Turn, +most: Nat, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+# WHAT THE LANE l DID: from the ghost a, with r turns of the first lane left in its call, and the buffers bs, to b, q and u
+def Went(t: N.Turn, +l: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
   match t:
     case N.Turn{+g, _, _, _, _, _}:
       Gc.Alt(Gc.And({l == 0n : Nat}, Back.went(N.Prog.two(g), a, bs, b, u)),
         Hp.Ex(Nat, n => Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a), Had(b), n), Gc.And(Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a), Had(a), Had(b)),
-          Lane.went(l, N.Prog.blocks(g), N.Prog.two(g), most, n, a, j, bs, b, i, u)))))
+          Lane.went(l, N.Prog.blocks(g), N.Prog.two(g), n, a, r, bs, b, q, u)))))
