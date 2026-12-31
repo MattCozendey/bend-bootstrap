@@ -54,6 +54,14 @@ def Owned(cs: Ps.Calls(), os: Ps.Outs()) -> Data:
     case Con{_, rest} Con{None{}, more}: Owned(rest, more)
     case _ _: Unit
 
+# FACT: the blocks say so
+def owned(cs: Ps.Calls(), os: Ps.Outs(), +m: T.Mem(), +bn: B.Names, +end: Nat, h: Ps.Blocks(cs, os, m, bn, end)) -> Owned(cs, os):
+  match cs os h:
+    case Con{Ps.Call{_, +x, _}, +rest} Con{Some{Ps.Block{+p, +bs}}, +more} Tuple{Tuple{_, Tuple{_, own}}, h2}: (own, owned(rest, more, m, bn, end, h2))
+    case Con{_, +rest} Con{None{}, +more} h2: owned(rest, more, m, bn, end, h2)
+    case Nil{} _ _: Unit{}
+    case Con{_, _} Nil{} _: Unit{}
+
 # The table after the entries
 # ---------------------------
 
@@ -117,7 +125,7 @@ def End(+g: Hp.Eng) -> Nat:
 def reads.go(cs: Ps.Calls(), os: Ps.Outs(), +k: Nat, +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +bn: B.Names, +prog: Nt.Program, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, h: Ps.Blocks(cs, os, m, bn, End(g))) -> {Read(Ents(cs, os, k), bn, At(prog, m, r, g), Some{Ro.Sent{sent, lent}}) == Some{Put(cs, os, k, sent, lent)} : Maybe<&2, Ro.Sent>}:
   match cs os h:
     case Nil{} _ _: {==}
-    case Con{Ps.Call{+t, +x, +w}, +rest} Con{Some{Ps.Block{+p, +bs}}, +more} Tuple{Tuple{Tuple{+hw, +hi}, +hb}, +h2}:
+    case Con{Ps.Call{+t, +x, +w}, +rest} Con{Some{Ps.Block{+p, +bs}}, +more} Tuple{Tuple{Tuple{+hw, +hi}, Tuple{+hb, _}}, +h2}:
       Equal.trans(Maybe<&2, Ro.Sent>, Read(Con{Ps.Entry(p, bs, k), Ents(rest, more, 1n+k)}, bn, At(prog, m, r, g), Some{Ro.Sent{sent, lent}}), Read(Ents(rest, more, 1n+k), bn, At(prog, m, r, g), Some{Ro.Sent{Ro.Table.put(~B.Item, sent, Key(k), Item(x)), Con{Spot(p, bs), lent}}}),
         Some{Put(rest, more, 1n+k, Ro.Table.put(~B.Item, sent, Key(k), Item(x)), Con{Spot(p, bs), lent})},
         Rc.entry.read(Ents(rest, more, 1n+k), bn, At(prog, m, r, g), sent, lent, Nat.mul(8n, p), By.len(bs), Key(k), bs, Item(x), Rc.cell.read(bs, p, prog, m, r, g, hw, hi), K.eq.refl(By.len(bs)), hb),

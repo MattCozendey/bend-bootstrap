@@ -45,7 +45,7 @@ def Inv(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +b0: Nat, +new: Lv.Spots(), +old: 
   +n = Mf.len(Mb.Notes.nums(ns))
   +i = Mf.len(Mb.Entries.nums(es))
   Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r0, end), g, new, old), Gc.And(Mf.Words(Row(ns, es), m, h), Gc.And(Gc.And({Nat.add(n, h) == mid : Nat}, {Nat.add(i, mid) == e : Nat}), Gc.And(Gc.And(Gc.Le(Nat.add(1n+Cost(ds, 3n), q0), h), Gc.Le(Nat.add(Cost(ds, 5n), e), b0)),
-    Gc.And({Nat.add(j, b0) == p : Nat}, Gc.And(Mb.Entries.fits(es), Gc.And(Gc.And(Gc.Le(Nat.add(Cost(ds, 8n), 1n+Nat.add(n, i)), Pe.Fields()), Gc.Le(Nat.add(Cost(ds, 1n), k), 64n)), Gc.And(Gc.And(Gc.Le(p, end), Sb.Space(y, l, max, Nat.add(Cost(ds, Pw.V()), Nat.add(Pw.Want(), p)))),
+    Gc.And({Nat.add(j, b0) == p : Nat}, Gc.And(Mb.Entries.fits(es), Gc.And(Gc.And(Gc.Le(Nat.add(Cost(ds, 8n), 1n+Nat.add(n, i)), Pe.Fields()), Gc.Le(Nat.add(Cost(ds, 1n), k), 64n)), Gc.And(Gc.And(Gc.And(Gc.Le(p, end), Gc.Le(Gc.Regs.end(r0), end)), Sb.Space(y, l, max, Nat.add(Cost(ds, Pw.V()), Nat.add(Pw.Want(), p)))),
       Ps.Done(ds, m, new, old, q0, w)))))))))
 
 # Sums
@@ -72,7 +72,7 @@ def space.ready(+c: Nat, +v: Nat, +want: Nat, +w: Nat, +p: Nat, +h: Gc.Le(w, v))
 def none.next(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b0: Nat, +new: Lv.Spots(), +old: Lv.Spots(), +r0: Gc.Regs, +fit: Gc.Regs.fit(y, r0, new, old), +t: U32, +rest: Ps.Calls(), +ns: List<&2, Ro.Note>, +es: List<&2, Ro.Entry>, +k: Nat, +j: Nat, +h: Nat, +e: Nat, +p: Nat, +mid: Nat, +w: Nt.Wd, +m: T.Mem(), +mb: T.Mem(), +end: Nat, +g: Hp.Eng,
   +live: Hp.Live(y, l, max, Hp.Regs.ended(r0, end), g, new, old), +sb: S.Same.below(p, m, mb), +kb: Ah.Keeps(m, new, old, mb, new, old), +ws: Mf.Words(Row(ns, es), m, 3n+h), +eh: {Nat.add(Mf.len(Mb.Notes.nums(ns)), 3n+h) == mid : Nat}, +eg: {Nat.add(Mf.len(Mb.Entries.nums(es)), mid) == e : Nat},
   +hh: Gc.Le(Nat.add(4n+Cost(rest, 3n), Hp.Regs.free(y, r0)), 3n+h), +he: Gc.Le(Nat.add(5n+Cost(rest, 5n), e), b0), +eb: {Nat.add(j, b0) == p : Nat}, +fe: Mb.Entries.fits(es), +hc: Gc.Le(Nat.add(8n+Cost(rest, 8n), 1n+Nat.add(Mf.len(Mb.Notes.nums(ns)), Mf.len(Mb.Entries.nums(es)))), Pe.Fields()), +hk: Gc.Le(Nat.add(1n+Cost(rest, 1n), k), 64n),
-  +pe: Gc.Le(p, end), +sp: Sb.Space(y, l, max, Nat.add(Nat.add(Pw.V(), Cost(rest, Pw.V())), Nat.add(Pw.Want(), p))), +done: Ps.Done(rest, m, new, old, Hp.Regs.free(y, r0), w)) ->
+  +up: Gc.Le(Gc.Regs.end(r0), end), +pe: Gc.Le(p, end), +sp: Sb.Space(y, l, max, Nat.add(Nat.add(Pw.V(), Cost(rest, Pw.V())), Nat.add(Pw.Want(), p))), +done: Ps.Done(rest, m, new, old, Hp.Regs.free(y, r0), w)) ->
   Gc.And(Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.none{t}, ns}, es, k, j, 1n+h, e, p, mid, w, Pp.None.mem(mb, 1n+h, t), end, g), Gc.And(Ps.Kept(j, b0, m, Pp.None.mem(mb, 1n+h, t)), Ps.Stays(Hp.Regs.free(y, r0), m, new, old, Pp.None.mem(mb, 1n+h, t)))):
   +q0 = Hp.Regs.free(y, r0)
   +n = Mf.len(Mb.Notes.nums(ns))
@@ -97,7 +97,7 @@ def none.next(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b
   ((live, (Pd.words.front(nums, row, mb, 1n+h, 3n+h, {==}, wb), (((%eh : {Nat.add(2n+n, 1n+h) == _ : Nat}; L.ring([n, h], L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, {==}, {==})), eg),
       ((L.lin([c, q0, h], L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.P{L.C{4n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.V{2n}}}], (hh, Unit{}), {==}), K.le.trans(Nat.add(Cost(rest, 5n), e), Nat.add(5n+Cost(rest, 5n), e), b0, L.le.up(5n, Nat.add(Cost(rest, 5n), e)), he)), (eb, (fe,
         ((L.lin([Cost(rest, 8n), n, i, Pe.Fields()], L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.P{L.C{2n}, L.V{1n}}, L.V{2n}}}}, L.V{3n}, [L.F{L.P{L.P{L.C{8n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}], (hc, Unit{}), {==}), K.le.trans(Nat.add(Cost(rest, 1n), k), 1n+Nat.add(Cost(rest, 1n), k), 64n, L.le.up(1n, Nat.add(Cost(rest, 1n), k)), hk)),
-          ((pe, space.less(y, l, max, Nat.add(Cost(rest, Pw.V()), Nat.add(Pw.Want(), p)), Nat.add(Nat.add(Pw.V(), Cost(rest, Pw.V())), Nat.add(Pw.Want(), p)), space.none(Cost(rest, Pw.V()), Pw.V(), Nat.add(Pw.Want(), p)), sp)), Ps.done.keep(rest, m, m2, new, old, q0, w, sq, kp, done))))))))),
+          (((pe, up), space.less(y, l, max, Nat.add(Cost(rest, Pw.V()), Nat.add(Pw.Want(), p)), Nat.add(Nat.add(Pw.V(), Cost(rest, Pw.V())), Nat.add(Pw.Want(), p)), space.none(Cost(rest, Pw.V()), Pw.V(), Nat.add(Pw.Want(), p)), sp)), Ps.done.keep(rest, m, m2, new, old, q0, w, sq, kp, done))))))))),
     (Equal.trans(T.Mem(), Hp.Mem.words(j, m2, b0), Hp.Mem.words(j, mb, b0), Hp.Mem.words(j, m, b0), Me.put.high(vs, j, mb, 1n+h, b0, K.le.trans(3n+h, e, b0, h3, eb0)), Om.below.part(j, b0, p, m, mb, L.le.eq(Nat.add(j, b0), p, eb), sb)), (kp, sq)))
 
 # With one
@@ -142,7 +142,7 @@ def ready.next(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +
   +live: Hp.Live(y, l, max, Hp.Regs.ended(r0, end), g, new, old), +sb: S.Same.below(p, m, mb), +kb: Ah.Keeps(m, new, old, mb, new, old), +ws: Mf.Words(Row(ns, es), m, 3n+h), +eh: {Nat.add(Mf.len(Mb.Notes.nums(ns)), 3n+h) == mid : Nat}, +eg: {Nat.add(Mf.len(Mb.Entries.nums(es)), mid) == e : Nat},
   +hh: Gc.Le(Nat.add(4n+Cost(rest, 3n), Hp.Regs.free(y, r0)), 3n+h), +he: Gc.Le(Nat.add(5n+Cost(rest, 5n), e), b0), +eb: {Nat.add(j, b0) == p : Nat}, +fe: Mb.Entries.fits(es), +hc: Gc.Le(Nat.add(8n+Cost(rest, 8n), 1n+Nat.add(Mf.len(Mb.Notes.nums(ns)), Mf.len(Mb.Entries.nums(es)))), Pe.Fields()), +hk: Gc.Le(Nat.add(1n+Cost(rest, 1n), k), 64n),
   +sp: Sb.Space(y, l, max, Nat.add(Nat.add(Pw.V(), Cost(rest, Pw.V())), Nat.add(Pw.Want(), p))), +done: Ps.Done(rest, m, new, old, Hp.Regs.free(y, r0), w),
-  +bs: Fs.Bytes(), +c: Nat, +ec: {Nt.Byte.words(By.len(bs)) == c : Nat}, +cv: Gc.Le(c, Pw.V()), +pe: Gc.Le(Nat.add(c, p), end), +f8: {Nt.Nat.fits(Nat.mul(8n, p)) == True{} : Bool}, +fl: {Nt.Nat.fits(By.len(bs)) == True{} : Bool}, +wb: By.words(bs, mb, p)) ->
+  +bs: Fs.Bytes(), +c: Nat, +ec: {Nt.Byte.words(By.len(bs)) == c : Nat}, +cv: Gc.Le(c, Pw.V()), +up: Gc.Le(Gc.Regs.end(r0), end), +pe: Gc.Le(Nat.add(c, p), end), +f8: {Nt.Nat.fits(Nat.mul(8n, p)) == True{} : Bool}, +fl: {Nt.Nat.fits(By.len(bs)) == True{} : Bool}, +wb: By.words(bs, mb, p)) ->
   Gc.And(Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.ready{t, U32.from_nat(k)}, ns}, List.append(&2, Ro.Entry, es, [Ps.Entry(p, bs, k)]), 1n+k, Nat.add(c, j), h, 5n+e, Nat.add(c, p), mid, w, Pp.Ready.mem(mb, h, e, t, p, By.len(bs), k), end, g),
     Gc.And(Gc.And(Ps.Kept(j, b0, m, Pp.Ready.mem(mb, h, e, t, p, By.len(bs), k)), Ps.Stays(Hp.Regs.free(y, r0), m, new, old, Pp.Ready.mem(mb, h, e, t, p, By.len(bs), k))), By.words(bs, Pp.Ready.mem(mb, h, e, t, p, By.len(bs), k), p))):
   +q0 = Hp.Regs.free(y, r0)
@@ -190,7 +190,7 @@ def ready.next(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +
           (((%Equal.sym(Nat, Mf.len(Mb.Entries.nums(List.append(&2, Ro.Entry, es, [Ps.Entry(p, bs, k)]))), 5n+i, el) : Gc.Le(Nat.add(c8, 1n+Nat.add(3n+n, _)), Pe.Fields());
                 L.lin([c8, n, i, Pe.Fields()], L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.P{L.C{3n}, L.V{1n}}, L.P{L.C{5n}, L.V{2n}}}}}, L.V{3n}, [L.F{L.P{L.P{L.C{8n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}], (hc, Unit{}), {==})),
               L.lin([c1, k], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.C{64n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{64n}}], (hk, Unit{}), {==})),
-            ((pe, space.less(y, l, max, Nat.add(cw, Nat.add(Pw.Want(), Nat.add(c, p))), Nat.add(Nat.add(Pw.V(), cw), Nat.add(Pw.Want(), p)), space.ready(cw, Pw.V(), Pw.Want(), c, p, cv), sp)), Ps.done.keep(rest, m, m2, new, old, q0, w, sq, kp, done))))))))),
+            (((pe, up), space.less(y, l, max, Nat.add(cw, Nat.add(Pw.Want(), Nat.add(c, p))), Nat.add(Nat.add(Pw.V(), cw), Nat.add(Pw.Want(), p)), space.ready(cw, Pw.V(), Pw.Want(), c, p, cv), sp)), Ps.done.keep(rest, m, m2, new, old, q0, w, sq, kp, done))))))))),
     ((Equal.trans(T.Mem(), Hp.Mem.words(j, m2, b0), Hp.Mem.words(j, mc, b0), Hp.Mem.words(j, m, b0), Me.put.high(vb, j, mc, e, b0, e5),
         Equal.trans(T.Mem(), Hp.Mem.words(j, mc, b0), Hp.Mem.words(j, mb, b0), Hp.Mem.words(j, m, b0), Me.put.high(va, j, mb, h, b0, K.le.trans(3n+h, e, b0, h3, eb0)), Om.below.part(j, b0, p, m, mb, L.le.eq(Nat.add(j, b0), p, eb), sb))), (kp, sq)),
       Equal.trans(T.Mem(), Hp.Mem.words(z, m2, p), Hp.Mem.words(z, mc, p), Nt.Bytes.words(bs), Me.put.high(vb, z, mc, e, p, K.le.trans(5n+e, b0, p, e5, bp)),

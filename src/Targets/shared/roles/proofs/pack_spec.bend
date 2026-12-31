@@ -138,4 +138,4 @@ def Packs(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +bn: B.Names, +ds: Calls(), +k: 
   Gc.Alt(Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, Hp.Ex(Nt.State, s => {run == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res})),
     Hp.Ex(Outs(), os => Hp.Ex(Hp.Eng, i => Hp.Ex(Nat, end => Hp.Ex(T.Mem(), n => Hp.Ex(Nat, z => Gc.And({run == Nt.Res.ret{Nt.Status.more(), R.St(Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), Hp.Regs.ended(r, end), i)} : Nt.Res},
       Gc.And(Sb.Says(Tell(ds, os, k, ns, es), R.St(Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), Hp.Regs.ended(r, end), i)), Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), i, new, old),
-        Gc.And(Blocks(ds, os, Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), bn, end), Gc.And(Gc.Le(Nat.add(j, b), end), Gc.And(Kept(j, b, m, n), Stays(Hp.Regs.free(y, r), m, new, old, n)))))))))))))
+        Gc.And(Blocks(ds, os, Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), bn, end), Gc.And(Gc.And(Gc.Le(Nat.add(j, b), end), Gc.Le(Gc.Regs.end(r), end)), Gc.And(Kept(j, b, m, n), Stays(Hp.Regs.free(y, r), m, new, old, n)))))))))))))
