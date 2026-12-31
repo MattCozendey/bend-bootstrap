@@ -99,7 +99,7 @@ def frame.below(+E: D.Env, +g: Nt.Fn, +f: Cd.Code, +ms: List<&2, Ps.Lv>, +l: Boo
 # ------
 
 def push.go(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +d: Fl.Code, +site: Nt.Fn, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +eg: {Ps.Code.gives(f) == g : Bool}, o: Owned(R.Cx.env(x), site, Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)),
-  +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)), e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.push{f, as, c2}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat},
+  +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)), +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.push{f, as, c2}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat},
   +b0: N.Below(R.Cx.env(x), g, fs, kf), +X: Cd.Val, eX: {Cd.Atom.vals(R.Cx.defs(x), xs, as) == Some{X} : Maybe<&2, Cd.Val>}, h: He.All(Ps.Atoms.lvs(ls, as), R.Cx.env(x), env, X),
   +V: Fl.Val, eV: {Fl.Atom.vals(env, C.Held.atoms(Ps.Atoms.lvs(ls, as))) == Some{V} : Maybe<&2, Fl.Val>}, dV: R.Is(D.Val.den(R.Cx.env(x), V), He.Take(Ps.Atoms.lvs(ls, as), X)),
   k: @+fs2: List<&2, Fl.Frame> -> @here: C.Here(c2, ls, n, Ps.Code.gives(c2), x, n0, env, fs2) -> N.Runs(p, x, n0, q, Fl.State{d, env, fs2})) ->
@@ -113,7 +113,7 @@ def push.go(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +d: Fl.Code, +sit
     frame.below(R.Cx.env(x), site, f, ms, Ps.Code.gives(c2), Ps.Code.gives(f), env, X, V, fs, kf, o, h, dV, (%Equal.sym(Bool, Ps.Code.gives(f), g, eg) : N.Below(R.Cx.env(x), _, fs, kf); b0)))) : N.Runs(p, x, n0, q, Fl.State{d, env, fs2})}
   Sk.with.runs(d, c => Fl.Code.push{site, cs, c}, p, x, n0, q, env, fs, env, fs2, h2,
     Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.push{site, cs, d}, env, fs}, Fl.State{d, env, fs2},
-      Equal.cong(Maybe<&2, Fl.Val>, Fl.Step, z => Fl.Step.with(z, vs => Fl.Step.next{Fl.State{d, env, Con{Fl.Frame{site, vs}, fs}}}), Fl.Atom.vals(env, cs), Some{V}, eV), {==}, h2), z => Kt.stands.of(R.Cx.env(x), g, fs, kf, b0))
+      Equal.cong(Maybe<&2, Fl.Val>, Fl.Step, z => Fl.Step.with(z, vs => Fl.Step.next{Fl.State{d, env, Con{Fl.Frame{site, vs}, fs}}}), Fl.Atom.vals(env, cs), Some{V}, eV), {==}, h2), z => Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.push{f, as, c2}, xs, kf, e)))
 
 def vals.use.at(-as: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val, -Y: Cd.Val, a: He.Vals(as, E, env, Y), -G: Type, f: @+V: Fl.Val -> @+b: {Fl.Atom.vals(env, as) == Some{V} : Maybe<&2, Fl.Val>} -> @+d: R.Is(D.Val.den(E, V), Y) -> G) -> G:
   (+V, (b, d)) = a

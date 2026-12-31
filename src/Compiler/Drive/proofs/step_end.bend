@@ -184,7 +184,7 @@ def app.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +d: Bool, +env: 
     Ap.app.right(p, x, has, f, y, d, fs, u, v, kf, n, q, at.names(x, p, env, a, f, u, e, he, ia), at.den(x, env, a, f, u, e), at.den(x, env, c, y, v, i), tv, b, g))
 
 def app.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +d: Bool, +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.app{d, a, c}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.app{d, a, c}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.app{d, a, c}, env, fs}), p, x, n, q):
-  (+u, (+v, (+kf, ((du, tu), ((dv, tv), (b, g)))))) = r
+  (+u, (+v, (+kf, ((du, tu), ((dv, tv), (b, (g, _))))))) = r
   app.goes(p, x, has, d, env, a, c, fs, u, v, kf, n, q, h, tu, tv, b, g, at.of(x, env, a, u, du), at.of(x, env, c, v, dv))
 
 def apply.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N.Real(x), +t: Bool, +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.apply{t, a, c}, env, fs, x, p), +tu: R.True(Ks.Val.is_term(u)), ts: R.True(Ks.Val.are_terms(v)), b: N.Below(R.Cx.env(x), False{}, fs, kf),
@@ -202,7 +202,7 @@ def apply.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N.Real(x
     Al.apply.right(p, x, has, real, t, f, y, fs, u, v, kf, n, q, at.names(x, p, env, a, f, u, e, he, ia), hf, at.den(x, env, a, f, u, e), at.den(x, env, c, y, v, i), tu, ts, b, g))
 
 def apply.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N.Real(x), +t: Bool, +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.apply{t, a, c}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.apply{t, a, c}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.apply{t, a, c}, env, fs}), p, x, n, q):
-  (+u, (+v, (+kf, ((du, tu), (dv, (ts, (b, g))))))) = r
+  (+u, (+v, (+kf, ((du, tu), (dv, (ts, (b, (g, _)))))))) = r
   apply.goes(p, x, has, real, t, env, a, c, fs, u, v, kf, n, q, h, tu, ts, b, g, at.of(x, env, a, u, du), at.of(x, env, c, v, dv))
 
 def min.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.min{a, c}, env, fs, x, p), +tu: R.True(Ks.Val.is_term(u)), tv: R.True(Ks.Val.is_term(v)), b: N.Below(R.Cx.env(x), False{}, fs, kf),
@@ -220,7 +220,7 @@ def min.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a
     Mi.min.right(f, y, p, x, has, fs, u, v, kf, n, q, hf, at.den(x, env, a, f, u, e), at.den(x, env, c, y, v, i), b, g))
 
 def min.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.min{a, c}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.min{a, c}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.min{a, c}, env, fs}), p, x, n, q):
-  (+u, (+v, (+kf, ((du, tu), ((dv, tv), (b, g)))))) = r
+  (+u, (+v, (+kf, ((du, tu), ((dv, tv), (b, (g, _))))))) = r
   min.goes(p, x, has, env, a, c, fs, u, v, kf, n, q, h, tu, tv, b, g, at.of(x, env, a, u, du), at.of(x, env, c, v, dv))
 
 # another block

@@ -217,7 +217,7 @@ def mat.case.miss(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, 
 # the rest of the pair is no list of n fields
 def mat.case.none(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hd: {Cd.Quan.is_dead(rq) == False{} : Bool}, e: {Sd.Name.is_eq(j, k) == True{} : Bool}, ef: {Cd.Val.fields(n, b) == None{} : Maybe<&2, Cd.Val>}) ->
-  N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}, fs, Cd.Step.stuck{}):
+  N.KS(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}, fs):
   match h m:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       +ds = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
@@ -226,9 +226,9 @@ def mat.case.none(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, 
       +X = case.env(Z, E, pr, r)
       +c1 = case.c1(me, n, t, rest, sh, ch, sm)
       +c2 = case.c2(me, t, rest, sh, sm, cm)
-      K.kr.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), Cd.Step.stuck{},
+      K.kh.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), fs,
         (0n, {==}),
-        (1n, case.step(Z, rq, j, b, k, n, c1, c2, E, r, fs, kd, True{}, None{}, Cd.Step.stuck{}, hd, e, ef, {==})))
+        K.dead.one(kd, Cd.State{Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs}, case.one(Z, rq, j, b, k, n, c1, c2, E, r, fs, kd, True{}, None{}, Cd.Step.stuck{}, hd, e, ef, {==}), {==}))
 
 def case.bad(rq: Bk.Quan, l: Bool, +a: Cd.Val, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +c1: Cd.Code, +c2: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>,
   el: {M.is_lab(a) == l : Bool}, g: {Bool.or(Cd.Quan.is_dead(rq), Bool.not(l)) == True{} : Bool}) ->
@@ -248,7 +248,7 @@ def case.bad(rq: Bk.Quan, l: Bool, +a: Cd.Val, +b: Cd.Val, +k: List<&2, Word(8n)
 # the first component is dead, or no label
 def mat.case.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +a: Cd.Val, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   g: {Bool.or(Cd.Quan.is_dead(rq), Bool.not(M.is_lab(a))) == True{} : Bool}) ->
-  N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs, Cd.Step.stuck{}):
+  N.KS(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs):
   match h m:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       +ds = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
@@ -257,9 +257,9 @@ def mat.case.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan,
       +X = case.env(Z, E, pr, r)
       +c1 = case.c1(me, n, t, rest, sh, ch, sm)
       +c2 = case.c2(me, t, rest, sh, sm, cm)
-      K.kr.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), Cd.Step.stuck{},
+      K.kh.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), fs,
         (0n, {==}),
-        (1n, K.one(kd, Cd.State{Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs}, Cd.Step.stuck{}, case.bad(rq, M.is_lab(a), a, b, k, n, c1, c2, X, fs, {==}, g), {==})))
+        K.dead.one(kd, Cd.State{Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs}, case.bad(rq, M.is_lab(a), a, b, k, n, c1, c2, X, fs, {==}, g), {==}))
 
 # the label () that ends the fields is no entry of the list
 def mat.unit(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->

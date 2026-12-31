@@ -129,13 +129,13 @@ def Stack.top(E: D.Env, fs: List<&2, Fl.Frame>) -> Bool:
     case Con{Fl.Frame{f, _}, _}:
       Fn.waits(E, f)
 
-# fs are frames of K, whatever they take
-def Stands(-E: D.Env, -fs: List<&2, Fl.Frame>) -> Data:
-  Sigma<&2, &2, List<&2, Cd.Frame>, kf => Below(E, Stack.top(E, fs), fs, kf)>
+# fs are frames that K had, whatever they take
+def Stands(-x: R.Cx, -fs: List<&2, Fl.Frame>) -> Data:
+  Sigma<&2, &2, List<&2, Cd.Frame>, kf => R.P2(Below(R.Cx.env(x), Stack.top(R.Cx.env(x), fs), fs, kf), R.Made(x, kf))>
 
 # K is stuck, and the frames fs of the program are right
 def Halts(-x: R.Cx, -fs: List<&2, Fl.Frame>) -> Data:
-  R.P2(R.Stuck(x), Stands(R.Cx.env(x), fs))
+  R.P2(R.Stuck(x), Stands(x, fs))
 
 # Starts
 # ------
@@ -249,16 +249,16 @@ def End.right(e: Fl.State, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
             R.P3(Term(x, env, a, u), Below(R.Cx.env(x), False{}, fs, kf), Gets(x, n, Cd.Step.eval(u, kf), 0n, R.Hands(u, kf)))>>
         case Fl.Code.app{d, f, a}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-            R.P4(Term(x, env, f, u), Term(x, env, a, v), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+            R.P5(Term(x, env, f, u), Term(x, env, a, v), Below(R.Cx.env(x), False{}, fs, kf),
+              Gets(x, n, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), R.Had(x, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), kf))>>>
         case Fl.Code.apply{t, f, a}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-            R.P5(Term(x, env, f, u), R.Atom.is(R.Cx.env(x), env, a, v), R.True(Ks.Val.are_terms(v)), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+            R.P6(Term(x, env, f, u), R.Atom.is(R.Cx.env(x), env, a, v), R.True(Ks.Val.are_terms(v)), Below(R.Cx.env(x), False{}, fs, kf),
+              Gets(x, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), R.Had(x, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), kf))>>>
         case Fl.Code.min{a, b}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-            R.P4(Term(x, env, a, u), Term(x, env, b, v), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+            R.P5(Term(x, env, a, u), Term(x, env, b, v), Below(R.Cx.env(x), False{}, fs, kf),
+              Gets(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), R.Had(x, Cd.Step.min(u, v, kf), kf))>>>
         case Fl.Code.jump{g, as}:
           Sigma<&2, &2, Fl.Val, vs => R.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(g, Fl.Way.run{}, x, n, q, vs, fs))>
         # an instruction that is stuck, where K is stuck too
