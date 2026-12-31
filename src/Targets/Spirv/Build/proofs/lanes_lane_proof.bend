@@ -225,6 +225,10 @@ def run.then(+n: U32, +k: Nat, +vs: List<&2, U32>, +bs: Mm.Buffers, x: Me.St, y:
       %Equal.sym(Maybe<&2, Me.St>, Lo.Loop.run(k, Pa.Test(), Pa.Pass(), n, us, cs), Some{Me.St{ws, ds}}, e2) : {Me.St.then(_, ws => bs => Me.Code.run(L.End(), n, 0, 0, ws, bs)) == Some{z} : Maybe<&2, Me.St>}
       e3
 
+# no dispatch has more than 64 lanes
+def Few(+h: L.Here) -> Data:
+  Gc.Le(L.Here.w0(h), N.Lanes.most())
+
 def Began(+h: L.Here, +x: Me.St) -> Data:
   {Me.Code.run(Pa.Start(), L.Here.n(h), 0, 0, M.Vars(L.Here.d(h)), L.Here.bs(h)) == Some{x} : Maybe<&2, Me.St>}
 
@@ -236,10 +240,10 @@ def rested(+h: L.Here, +x: Me.St, +y: Me.St, +e: Began(h, x), +e2: {Loop(M.Disp.
     case (+z, (+e3, r)):
       (z, (run.then(L.Here.n(h), M.Disp.k(L.Here.d(h)), M.Vars(L.Here.d(h)), L.Here.bs(h), x, y, z, e, e2, e3), r))
 
-def after(+h: L.Here, +x: Me.St, end: L.End.law(), +i: In(h), +e: Began(h, x), o: Sigma<&2, &1, Me.St, y => {Loop(M.Disp.k(L.Here.d(h)), L.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & L.Saved(True{}, h, y)>) -> Whole(h):
+def after(+h: L.Here, +x: Me.St, end: L.End.law(), +i: In(h), +w: Few(h), +e: Began(h, x), o: Sigma<&2, &1, Me.St, y => {Loop(M.Disp.k(L.Here.d(h)), L.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & L.Saved(True{}, h, y)>) -> Whole(h):
   match o:
     case (+y, (+e2, r)):
-      rested(h, x, y, e, e2, end(h)(y)(i)(r))
+      rested(h, x, y, e, e2, end(h)(y)(i)(w)(r))
 
 def append(a: Nat, +b: Nat, +n: U32, +x: Me.St, +y: Me.St, +z: Me.St, +p: L.Passes(a, n, x, y), +q: L.Passes(b, n, y, z)) -> L.Passes(Nat.add(a, b), n, x, z):
   match a p:
@@ -281,18 +285,18 @@ def decides(+h: L.Here, +y: Me.St, laws: L.Decide.laws(), right: M.Right(L.Here.
 def Fits(+h: L.Here) -> Data:
   M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), L.Here.bs(h))
 
-def from.start(+h: L.Here, end: L.End.law(), decide: L.Decide.laws(), back: L.Back.law(), turns: L.Turn.copies(1n+M.Disp.k(L.Here.d(h))), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: In(h), +f: Fits(h),
+def from.start(+h: L.Here, end: L.End.law(), decide: L.Decide.laws(), back: L.Back.law(), turns: L.Turn.copies(1n+M.Disp.k(L.Here.d(h))), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: In(h), +w: Few(h), +f: Fits(h),
   o: Sigma<&2, &1, Me.St, x => Began(h, x) & Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => L.Passes(j, L.Here.n(h), x, y) & L.Decides(h, y)>>>) -> Whole(h):
   match turns rights o:
     case Tuple{one, laws} Tuple{r1, Tuple{r2, Tuple{r3, rights}}} Tuple{+x, Tuple{+e, Tuple{+j, Tuple{+y, Tuple{+ps, g}}}}}:
-      after(h, x, end, i, e, ended(M.Disp.k(L.Here.d(h)), h, x, +g => fits.ends(L.Here.t(h), L.Here.d(h), L.Here.l(h), L.Here.bs(h), x, f, e, g),
+      after(h, x, end, i, w, e, ended(M.Disp.k(L.Here.d(h)), h, x, +g => fits.ends(L.Here.t(h), L.Here.d(h), L.Here.l(h), L.Here.bs(h), x, f, e, g),
         walk(M.Disp.k(L.Here.d(h)), h, x, laws, rights, i, begins(h, x, one, r3, i, decided(h, j, x, y, ps, back, r2, i, decides(h, y, decide, r1, i, g))))))
 
-def lane.at(+h: L.Here, laws: Laws(M.Disp.k(L.Here.d(h))), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: In(h), +f: Fits(h), +y: M.Ready(L.Here.l(h), L.Here.two(h), L.Here.bs(h)), mid: L.Before(h, L.Here.bs(h))) -> Whole(h):
+def lane.at(+h: L.Here, laws: Laws(M.Disp.k(L.Here.d(h))), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: In(h), +w: Few(h), +f: Fits(h), +y: M.Ready(L.Here.l(h), L.Here.two(h), L.Here.bs(h)), mid: L.Before(h, L.Here.bs(h))) -> Whole(h):
   match laws:
     case (start, (end, (decide, (back, turns)))):
-      from.start(h, end, decide, back, turns, rights, i, f, start(h)(i)(f)(y)(mid))
+      from.start(h, end, decide, back, turns, rights, i, w, f, start(h)(i)(f)(y)(mid))
 
 # THE JOIN
 def lane(laws: @+k: Nat -> Laws(k)) -> L.Lane.law():
-  +h => rights => +i => +f => +y => mid => lane.at(h, laws(M.Disp.k(L.Here.d(h))), rights, i, f, y, mid)
+  +h => rights => +i => +w => +f => +y => mid => lane.at(h, laws(M.Disp.k(L.Here.d(h))), rights, i, w, f, y, mid)

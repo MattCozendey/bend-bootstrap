@@ -98,7 +98,7 @@ def More.vars(+w: Bo.Who) -> List<&2, Kn.Var>:
     Kn.Var{Gr.J(), Bo.None()}, Kn.Var{Gr.T(), Bo.None()}, Kn.Var{Gr.T2(), Bo.None()}, Kn.Var{Gr.U0(), Bo.None()}]
 
 def More.cells(+w: Bo.Who) -> List<&2, Kn.Cell>:
-  Bo.Joined([Bo.At(6, Bo.None()), Bo.At(7, Bo.None()), Bo.At(8, Bo.None()), Bo.At(9, Bo.None()), Bo.At(10, Bo.None()), Bo.Rel(44, Bo.None()), Bo.Rel(48, Bo.Num([0, 1]))], Bo.Work(w))
+  Bo.Joined(Bo.Stop(w), Bo.Joined([Bo.At(6, Bo.None()), Bo.At(7, Bo.None()), Bo.At(8, Bo.None()), Bo.At(9, Bo.None()), Bo.At(10, Bo.None()), Bo.Rel(44, Bo.None()), Bo.Rel(48, Bo.Num([0, 1]))], Bo.Work(w)))
 
 # Facts
 # -----
@@ -237,7 +237,7 @@ def joined.r(xs: List<&2, Kn.Cell>, +ys: List<&2, Kn.Cell>, +m: Mm.Buffers, +ss:
     case Con{Kn.Cell{+ks, +d, +f}, +rest} Tuple{_, more}:
       joined.r(rest, ys, m, ss, more)
 
-def cells.last(w: Bo.Who, +m: Mm.Buffers, +ss: Us(), h: Kn.Cells.hold(More.cells(w), m, ss), g: Kn.Cells.hold(Bo.Kept(), m, ss)) -> Kn.Cells.hold(Bo.Joined([Bo.At(6, Bo.None()), Bo.At(7, Bo.None()), Bo.At(8, Bo.None()), Bo.At(9, Bo.None()), Bo.At(10, Bo.None()), Bo.Rel(44, Bo.None()), Bo.Rel(48, Bo.Num([0, 1]))], Bo.Joined(Bo.Work(w), Bo.Kept())), m, ss):
+def cells.last(w: Bo.Who, +m: Mm.Buffers, +ss: Us(), h: Kn.Cells.hold(More.cells(w), m, ss), g: Kn.Cells.hold(Bo.Kept(), m, ss)) -> Kn.Cells.hold(Bo.Joined(Bo.Stop(w), Bo.Joined([Bo.At(6, Bo.None()), Bo.At(7, Bo.None()), Bo.At(8, Bo.None()), Bo.At(9, Bo.None()), Bo.At(10, Bo.None()), Bo.Rel(44, Bo.None()), Bo.Rel(48, Bo.Num([0, 1]))], Bo.Joined(Bo.Work(w), Bo.Kept()))), m, ss):
   match w:
     case Bo.Who.first{}:
       joined(More.cells(Bo.Who.first{}), Bo.Kept(), m, ss, h, g)

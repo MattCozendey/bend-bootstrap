@@ -153,6 +153,9 @@ def first.lt(+two: Nat, +p: Nat, +hp: Gc.Le(1n+p, 128n)) -> {Nat.is_lt(p, Sl.Sli
 def link(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +q: Nat, +x: U32, +s: Sim(b, r, two, v, u), +hq: Gc.Le(1n+q, 128n), +nl: {Is.link(r, q) == False{} : Bool}, h: S.Link.is(v, two, Gr.U(q), x)) -> S.Link.is(u, two, Gr.U(q), x):
   link.at(b, r, two, v, u, q, x, s, hq, loose.no(b, Is.link(r, q), nl), h)
 
+def control.at(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +p: Nat, +x: U32, +s: Sim(b, r, two, v, u), +hp: Gc.Le(1n+p, 128n), +nl: {b && Is.loose(r, Sl.Slice.links(two), p) == False{} : Bool}, h: S.Control.is(v, Gr.U(p), x)) -> S.Control.is(u, Gr.U(p), x):
+  Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), Some{x}, same(b, r, two, v, u, p, first.lt(two, p, hp), nl, s), h)
+
 # a word of the machine stays
 def control(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +p: Nat, +x: U32, +s: Sim(b, r, two, v, u), +hp: Gc.Le(1n+p, 128n), +nl: {Is.loose(r, Sl.Slice.links(two), p) == False{} : Bool}, h: S.Control.is(v, Gr.U(p), x)) -> S.Control.is(u, Gr.U(p), x):
   Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), Some{x}, same(b, r, two, v, u, p, first.lt(two, p, hp), loose.no(b, Is.loose(r, Sl.Slice.links(two), p), nl), s), h)

@@ -175,11 +175,19 @@ def Who.place(w: Who) -> Kn.Fact:
 def Machine() -> List<&2, Kn.Var>:
   [Kn.Var{Ma.Pc(), Sym(3)}, Kn.Var{Ma.Fp(), Sym(4)}, Kn.Var{Ma.Alt(), Sym(5)}, Kn.Var{Ma.Sp(), Sym(6)}, Kn.Var{Ma.Acc(), Sym(7)}, Kn.Var{Gr.Rel(), Sym(1)}, Kn.Var{Gr.On(), Num([1])}]
 
+# the word 0 of the slice says why a lane stops. 6: a wrong jump. A lane at the work of an offer has failed then, and drops it
+def Stop(w: Who) -> List<&2, Kn.Cell>:
+  match w:
+    case Who.first{}:
+      Nil{}
+    case _:
+      [At(0, Num([0, 1, 2, 3, 4, 5]))]
+
 # the last turn of the dispatch was
 def Env.last(+w: Who) -> Kn.Env:
   Kn.Env{Joined.vars(Machine(), [Kn.Var{Ma.Two(), Sym(18)}, Kn.Var{Gr.Fail(), Num([0])}, Kn.Var{Gr.Bank(), Num([0, 1])}, Kn.Var{Gr.Me(), Who.me(w)}, Kn.Var{Gr.Base(), Who.base(w)}, Kn.Var{Gr.Fc(), Num([0, 1, 2, 3, 4, 5, 6, 7, 8])},
     Kn.Var{Gr.J(), None()}, Kn.Var{Gr.T(), None()}, Kn.Var{Gr.T2(), None()}, Kn.Var{Gr.U0(), None()}]),
-    Joined([At(6, None()), At(7, None()), At(8, None()), At(9, None()), At(10, None()), Rel(44, None()), Rel(48, Num([0, 1]))], Joined(Work(w), Kept()))}
+    Joined(Stop(w), Joined([At(6, None()), At(7, None()), At(8, None()), At(9, None()), At(10, None()), Rel(44, None()), Rel(48, Num([0, 1]))], Joined(Work(w), Kept())))}
 
 # the dispatch is over
 def Cells.over(+w: Who) -> List<&2, Kn.Cell>:
@@ -228,14 +236,26 @@ def Env.turn(+w: Who) -> Kn.Env:
 # The solver computes them
 # ------------------------
 
-def end(w: Who) -> Yes(Le.Code.leads(Gr.Group.end(), Env.last(w), Kn.Env{Nil{}, Cells.over(w)}, Fars(w), Side.end(w))):
+def Ends(+w: Who) -> Data:
+  Yes(Le.Code.leads(Gr.Group.end(), Env.last(w), Kn.Env{Nil{}, Cells.over(w)}, Fars(w), Side.end(w)))
+
+def end.first() -> Ends(Who.first{}):
+  {==}
+
+def end.aside() -> Ends(Who.aside{}):
+  {==}
+
+def end.helper() -> Ends(Who.helper{}):
+  {==}
+
+def end(w: Who) -> Ends(w):
   match w:
     case Who.first{}:
-      {==}
+      end.first()
     case Who.aside{}:
-      {==}
+      end.aside()
     case Who.helper{}:
-      {==}
+      end.helper()
 
 def start.first() -> Yes(Le.Code.leads(Gr.Group.start(), Env.new(Who.first{}, 0, 0, 0), Env.loop(Who.first{}, [1, 9]), Fars(Who.first{}), Side.start(Who.first{}, 0, 0))):
   {==}
