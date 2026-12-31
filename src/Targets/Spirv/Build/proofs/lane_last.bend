@@ -5,6 +5,9 @@
 # (../../../../Compiler/Select/proofs/own/last_runs.bend). FACT ends: the run of Rt.done ends the turn as Flow says, or there is no more memory, or it needs more steps than Ds.Done.steps.
 
 import Base
+import ../../../../Compiler/Select/proofs/turn_spec.bend as Ts
+import ../../../../Compiler/Select/proofs/turn_free.bend as Fr
+import ../../../../Compiler/Select/proofs/own/frame.bend as Fm
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -91,7 +94,7 @@ def live.of(-A: Data, -B: Data, -C: Data, a: Gc.And(A, C), b: B) -> Gc.And(Gc.An
 def live(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +low: Gc.Le(Nu.n24(), w), +st: Gc.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), +pa: Dp.Past(ks), +side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs)) ->
   Ls.Here.live(Lane(q, ks, w, m, g, low, st, pa), Lr.Bare(y, max), Ss.Here{m, r, g, new, old}):
   +l = Lane(q, ks, w, m, g, low, st, pa)
-  live.of(Ow.Live(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, r, g, new, old), Ls.Ending(l, max, r, g), Ow.Flats(Ls.own(l), m, max), He.into(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs, Nil{}, Nil{}, side), side.ends(y, max, q, us, ks, w, x, m, r, g, new, old, zs, side))
+  live.of(Ow.Live(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, r, g, new, old), Ls.Ending(l, max, r, g), Ow.Flats(Ls.own(l), m, max), He.into(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs, Nil{}, Nil{}, 0n, Ts.Turn.frame(), side), side.ends(y, max, q, us, ks, w, x, m, r, g, new, old, zs, side))
 
 def fits(-y: Rt.Layout, -max: Nat, -q: R.Places, -us: Words(), -ks: Spots(), -w: Nat, -x: Nat, -m: Words(), -r: Gc.Regs, -g: Hp.Eng, -new: Spots(), -old: Spots(), -zs: Gc.Tree, side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs)) ->
   Gc.And(Lc.Fits(y, q, r, new, old), Gc.Regs.room(r, 0n)):
@@ -127,7 +130,7 @@ def ends.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Na
     case Tuple{+pq, Tuple{+st, +be}} Con{+u, Con{+v0, Nil{}}} Tuple{+a, _}:
       +l = Lane(q, ks, w, m, g, low, st, pa)
       (st, (pa, Lr.ends(l, y, fine, wide, max, us, pq, fs, linked, n, v, good, m, r, g, new, old, live(y, max, q, us, ks, w, x, m, r, g, new, old, zs, low, st, pa, side), Ls.Free(l, r, y),
-        frame(y, fine, max, l, m, r, g, new, old, be, fits(y, max, q, us, ks, w, x, m, r, g, new, old, zs, side)), u, v0, a)))
+        frame(y, fine, max, l, m, r, g, new, old, be, fits(y, max, q, us, ks, w, x, m, r, g, new, old, zs, side)), u, v0, Fm.marked(Re.Tree.of(v), m, new, old, ks, 0n, Ts.Turn.frame(), u, Fr.free(v, False{}), a))))
 
 # FACT ends
 def ends(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +low: Gc.Le(Nu.n24(), w), +side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs),

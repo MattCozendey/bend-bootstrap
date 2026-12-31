@@ -45,7 +45,7 @@ def Len(+i: List<&2, Word(8n)>) -> Nat:
 
 # the lane l, whose memory is m now, with the registers r at the start and us behind them
 def Now(+l: Ls.Lane(), +r: Gc.Regs, +pg: Nat, +us: Words(), +m: Words()) -> Ow.Own:
-  Ow.Own.lane{Ls.q(l), Ls.ks(l), Ls.ens(l), r, m, us, Ls.ts(l), pg}
+  Ow.Own.lane{Ls.q(l), Ls.ks(l), Ls.ens(l), r, m, us, Ls.ts(l), pg, 0n, Ts.Turn.frame()}
 
 def Here.now(+l: Ls.Lane(), +r: Gc.Regs, +pg: Nat, +us: Words(), h: Ss.Here) -> Ow.Own:
   match h:
@@ -83,7 +83,7 @@ def opens(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +st
   Lo.Opens(Here.now(l, r0, pg, us, h), fs, h, Ss.Fix{y, No(), max, st, ps}, f, i, p, Leg.run(p, Ts.Turn.code(), [w], SsQ.Here.state(Here.now(l, r0, pg, us, h), h), fs)):
   match h b:
     case Ss.Here{+m, +r, +g, +new, +old} Tuple{_, Tuple{_, Tuple{hn, Tuple{hw, Tuple{hk, _}}}}}:
-      Lo.opens(Now(l, r0, pg, us, m), fs, f, Ss.Fix{y, No(), max, st, ps}, (fine, Unit{}), p, i, Ss.Here{m, r, g, new, old}, live, good, hn, w, hw, hk)
+      Lo.opens(Now(l, r0, pg, us, m), {==}, fs, f, Ss.Fix{y, No(), max, st, ps}, (fine, Unit{}), p, i, Ss.Here{m, r, g, new, old}, live, good, hn, w, hw, hk)
 
 def first.of(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +us: Words(), +fs: List<&2, Nt.Fun>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +a: Nat, +fl: Nt.Wd, +few: Ri.Flat(fl, max),
   s: Bw.Goes(Lr.With.deep(l, r, Hp.Eng.pages(g), us), y, No(), max, fl, Op.Next.tree(f), i, fs, 2n+Len(i), p => Ts.Turn.run(p, a, Len(i), Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g), fs), Tb.Run.code(), Tb.Run.locals(a, Len(i)), Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g))) -> First(l, Ss.Fix{y, No(), max, st, ps}, us, fs, m, r, g, f, i, a):

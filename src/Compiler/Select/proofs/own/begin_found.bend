@@ -70,7 +70,7 @@ def Rest(o: Ow.Own, +m: Words()) -> Data:
   match o:
     case Ow.Own.all{}:
       Unit
-    case Ow.Own.lane{_, +ks, _, _, +m0, _, +ts, _}:
+    case Ow.Own.lane{_, +ks, _, _, +m0, _, +ts, _, _, _}:
       Gc.And(Hp.Spots.same(ks, m0, m), Hp.Spots.same(ts, m0, m))
 
 # and the word of the flat arrays is fl
@@ -81,7 +81,7 @@ def rest.next(o: Ow.Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(),
   match o k h:
     case Ow.Own.all{} _ _:
       Unit{}
-    case Ow.Own.lane{_, +ks, _, _, +m0, _, +ts, _} Tuple{Tuple{_, Tuple{Tuple{s, _}, _}}, Tuple{s2, _}} Tuple{t, t2}:
+    case Ow.Own.lane{_, +ks, _, _, +m0, _, +ts, _, _, _} Tuple{Tuple{_, Tuple{Tuple{s, _}, _}}, Tuple{s2, _}} Tuple{t, t2}:
       (Kp.same.trans(ks, m0, m, n, t, s), Kp.same.trans(ts, m0, m, n, t2, s2))
 
 def since.next(+o: Ow.Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2: Spots(), +old2: Spots(), k: Ow.Keeps(o, m, new, old, n, new2, old2), +fl: Nt.Wd, e: {Nt.Mem.get(n, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, h: Since(o, m, fl)) -> Since(o, n, fl):
@@ -92,7 +92,7 @@ def rest.bottom(o: Ow.Own, d: Dp.Is.deep(o), +m: Words(), h: Rest(o, m)) -> Rest
   match o d h:
     case Ow.Own.all{} _ _:
       Unit{}
-    case Ow.Own.lane{_, +ks, _, _, +m0, _, +ts, _} Tuple{_, Tuple{a, b}} Tuple{t, t2}:
+    case Ow.Own.lane{_, +ks, _, _, +m0, _, +ts, _, _, _} Tuple{_, Tuple{a, Tuple{b, _}}} Tuple{t, t2}:
       +n = Tb.Bottom.put(m)
       (Kp.same.trans(ks, m0, m, n, t, Wr.same.put(ks, m, Tb.Bottom.words(), Rt.Bottom.frame(), Fm.past.apart(ks, a))), Kp.same.trans(ts, m0, m, n, t2, Wr.same.put(ts, m, Tb.Bottom.words(), Rt.Bottom.frame(), Fm.past.apart(ts, b))))
 
@@ -110,5 +110,5 @@ def since.flats(o: Ow.Own, +m: Words(), +max: Nat, h: Ow.Flats(o, m, max)) -> Si
   match o h:
     case Ow.Own.all{} _:
       ({==}, Unit{})
-    case Ow.Own.lane{_, _, _, _, _, _, _, _} Tuple{_, Tuple{Tuple{a, _}, Tuple{b, _}}}:
+    case Ow.Own.lane{_, _, _, _, _, _, _, _, _, _} Tuple{_, Tuple{Tuple{a, _}, Tuple{b, _}}}:
       ({==}, (a, b))

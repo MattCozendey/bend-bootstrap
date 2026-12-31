@@ -1,25 +1,25 @@
 # ctor_open.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own_done.py
 
 import Base
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../rel.bend as Re
 import ../../../Flow/impl.bend as Fl
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../sim_spec.bend as Ss
+import ../rel.bend as Re
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ./sim_spec.bend as SsQ
 import ../sim_val.bend as Sv
 import ../ctor_open.bend as Me9
 import ../../../Flow/proofs/view.bend as Fv
-import ../sim_seen.bend as Sk
 import ../../impl.bend as Sl
-import ../sim_arm.bend as Sm
-import ../../../Runtime/proofs/gc_lin.bend as L
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../Runtime/proofs/gc_ops.bend as O
+import ../sim_seen.bend as Sk
 import ../rt_fields.bend as Rf
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../Runtime/proofs/gc_lin.bend as L
+import ../sim_arm.bend as Sm
+import ../../../Runtime/proofs/gc_ops.bend as O
 import ./sim_arm.bend as SmQ
 import ../../../../Shared/shared.bend as Sd
 import ./sim_heap.bend as ShQ

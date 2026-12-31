@@ -22,6 +22,7 @@ import ../../../../Compiler/Select/proofs/turn_spec.bend as Ts
 import ../../../../Compiler/Select/proofs/turn_begin.bend as Tb
 import ../../../../Compiler/Select/proofs/run_open.bend as Op
 import ../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
+import ../../../../Compiler/Select/proofs/own/frames_good.bend as SgQ
 import ../../../../Compiler/Select/proofs/own/deep.bend as Dp
 import ../../../../Compiler/Select/proofs/own/last.bend as Ls
 import ../../../../Compiler/Select/proofs/own/last_runs.bend as Lr
@@ -66,7 +67,7 @@ def First(+T: Dw.Begin, +l: Ls.Lane(), +x: Ss.Fix, +us: Words(), +r: Gc.Regs, +p
   Gc.Alt(Gc.And({Fl.State.step(Ss.Fix.bs(x), Fs.Turn.start(f, i)) == Fl.Step.stuck{} : Fl.Step}, Hp.Ex(Nt.State, s => Dw.Last(T, Nt.Status.none(), s))),
     Hp.Ex(Ss.Call, c => Hp.Ex(Nat, q => Hp.Ex(Words(), ws => Hp.Ex(Ss.Here, h => Hp.Ex(Ss.Here, h1 => Gc.And({Fl.State.step(Ss.Fix.bs(x), Fs.Turn.start(f, i)) == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step},
       Gc.And(There(T, q, Ss.Call.fn(c), ws, SsQ.Here.state(Lf.Here.now(l, r, pg, us, h), h1)), Gc.And(Lf.Here.rest(Lr.With(l, r, pg, us), h),
-        Gc.And(SsQ.Here.tight(Lf.Here.now(l, r, pg, us, h), x, h1), Gc.And(SsQ.Here.all(Lf.Here.now(l, r, pg, us, h), h1, Ss.Call.trees(c), ws), Ss.T(Ss.Call.is_good(c)))))))))))))
+        Gc.And(SsQ.Here.tight(Lf.Here.now(l, r, pg, us, h), x, h1), Gc.And(SsQ.Here.all(Lf.Here.now(l, r, pg, us, h), h1, Ss.Call.trees(c), ws), Ss.T(SgQ.Call.good(Lf.Here.now(l, r, pg, us, h), c)))))))))))))
 
 def now.state(+l: Ls.Lane(), +r: Gc.Regs, +pg: Nat, +us: Words(), h: Ss.Here) -> {SsQ.Here.state(Lr.With(l, r, pg, us), h) == SsQ.Here.state(Lf.Here.now(l, r, pg, us, h), h) : Nt.State}:
   match h:
@@ -103,7 +104,7 @@ def end.stop(a: Dw.Begin, +q: Nat, +f: Nt.Fn, +ws: Words(), +s: Nt.State, h: End
 
 def called(+T: Dw.Begin, +l: Ls.Lane(), +x: Ss.Fix, +us: Words(), +fs: Funs(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, +rest: Lf.Here.rest(Lr.With(l, r, Hp.Eng.pages(g), us), h), +c: Ss.Call, +step: {Fl.State.step(Ss.Fix.bs(x), Fs.Turn.start(f, i)) == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step},
   +q: Nat, +eq: {1n == 1n+q : Nat}, +o: Ss.Go, +ws: Words(), +h1: Ss.Here, +er: {Leg.run(1n, Ts.Turn.code(), [w], SsQ.Here.state(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), h), fs) == Ss9Q.Go.leg(q, o, ws, SsQ.Here.state(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), h1)) : Nt.Res}, +names: {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>},
-  +tight: SsQ.Here.tight(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), x, h1), +all: SsQ.Here.all(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), h1, Ss.Call.trees(c), ws), +good: Ss.T(Ss.Call.is_good(c)), has: Nx.Has(fs, Ss.Call.fn(c), ws),
+  +tight: SsQ.Here.tight(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), x, h1), +all: SsQ.Here.all(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), h1, Ss.Call.trees(c), ws), +good: Ss.T(SgQ.Call.good(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), c)), has: Nx.Has(fs, Ss.Call.fn(c), ws),
   pass: (@+p: Nat -> @+g2: P.Stop -> P.Passes(p, Ts.Turn.code(), [w], SsQ.Here.state(Lr.With(l, r, Hp.Eng.pages(g), us), h), fs, g2) -> P.Passes(Nat.add(Lf.Steps(i), p), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(i)), Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g), fs, g2)),
   go: Goes(T, i, a, Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g), fs)) -> First(T, l, x, us, r, Hp.Eng.pages(g), f, i):
   (+b, code) = has

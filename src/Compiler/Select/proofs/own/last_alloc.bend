@@ -31,6 +31,11 @@ import ../../../Runtime/proofs/lane_alloc.bend as La
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp
 import ./last.bend as Ls
+import ../../../Runtime/proofs/lane_own.bend as Lo
+import ./frame.bend as Fm
+import ../turn_free.bend as Fr
+import ../turn_spec.bend as Ts
+import ../../../Runtime/proofs/lane_marked_own.bend as Mw
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -105,12 +110,12 @@ def holds.of(+max: Nat, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +f: Nt.W
   (Inr{(es, (Ah.dir.in(m, es, max, most, fl), (z, (Ah.kept.rep(max, most, f, ds, es, x, y, z, pure, flat, rep, sims), s))))}, (es, fl))
 
 def goes.of(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +m0: Words(), +r0: Gc.Regs, +g0: Hp.Eng, +new0: Spots(), +old0: Spots(), +live: Ls.Live(l, y, No(), max, r0, g0, new0, old0), +em: {Hp.Eng.max(g0) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m0, max), +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m0, Nt.Flat.at()), ds, max),
-  +x: Gc.Tree, +z: Gc.Tree, +pure: Ak.Pure(x), +rep: A.Rep(ds, x, z), +bs: List<&2, Word(8n)>, +a: Nat, +t: Nt.State, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +old: Spots(), h: La.Goes(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, a, t, m, r, g, old)) -> Goes(l, y, max, us, g0, x, bs, a, t, m, r, g, old):
+  +x: Gc.Tree, +z: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), +rep: A.Rep(ds, x, z), +bs: List<&2, Word(8n)>, +a: Nat, +t: Nt.State, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +old: Spots(), h: La.Goes(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, a, t, m, r, g, old)) -> Goes(l, y, max, us, g0, x, bs, a, t, m, r, g, old):
   (wr, ((+fit, (+pg, (+en, +gr))), ((+z2, (sees, +kept)), ((words, (room, (low, four))), st)))) = h
   +k2 = {(%em : Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), _, ds, z, z2); kept) : Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), max, ds, z, z2)}
-  +ho = {holds.of(max, most, Nt.Mem.get(m0, Nt.Flat.at()), ds, x, z, z2, pure, flat, rep, Ls.ks(l), m, old, Gc.Regs.next(r), sees, k2) : Gc.And(Ow.Holds(Ls.own(l), x, m, Nil{}, old, Gc.Regs.next(r)), Ah.Flats(m, max))}
+  +ho = {holds.of(max, most, Nt.Mem.get(m0, Nt.Flat.at()), ds, x, z, z2, pure, flat, rep, Ls.ks(l), m, old, Gc.Regs.next(r), sees, k2) : Gc.And(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max))}
   +lv = {live.later(l, y, max, r0, g0, new0, old0, live, r, g, Nil{}, old, fit, pg, en, gr) : Ls.Live(l, y, No(), max, r, g, Nil{}, old)}
-  (wr, ((Ls.block(l, y, No(), max, r, g, Nil{}, old, lv), (L.fst(Ow.Holds(Ls.own(l), x, m, Nil{}, old, Gc.Regs.next(r)), Ah.Flats(m, max), ho), ({==}, (words, (room, (low, (join(l, m0, m, max, L.snd(Ow.Holds(Ls.own(l), x, m, Nil{}, old, Gc.Regs.next(r)), Ah.Flats(m, max), ho), stays(l, m0, max, flats), st), four))))))), (lv, gr)))
+  (wr, ((Ls.block(l, y, No(), max, r, g, Nil{}, old, lv), (Fm.marked(x, m, Nil{}, old, Ls.ks(l), 0n, Ts.Turn.frame(), Gc.Regs.next(r), no, L.fst(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max), ho)), ({==}, (words, (room, (low, (join(l, m0, m, max, L.snd(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max), ho), stays(l, m0, max, flats), st), four))))))), (lv, gr)))
 
 # The lemma
 # ---------
@@ -135,25 +140,25 @@ def opened(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, 
   ends(l, y, max, us, fs, m0, r0, g0, x, z, ds, bs, em, f, e, i, run)
 
 def with.tree(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), given: Given(l, y, us, fs, w, g), +live: Ls.Live(l, y, No(), max, r, g, new, old), +em: {Hp.Eng.max(g) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m, max),
-  +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), +x: Gc.Tree, +z: Gc.Tree, +pure: Ak.Pure(x), +rep: A.Rep(ds, x, z), +sees: Shw.Sees.at(z, m, new, old, Ls.ks(l), Gc.At.word{Gc.Regs.next(r)}), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
+  +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), +x: Gc.Tree, +z: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), +rep: A.Rep(ds, x, z), +sees: Shw.Sees.at(z, m, new, old, Ls.ks(l), Gc.At.word{Gc.Regs.next(r)}), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
   (fine, (wide, (linked, (place, sp)))) = given
   +ens = {(%Equal.sym(Nat, Hp.Eng.max(g), max, em) : Gc.Le(Nat.mul(_, Nt.Page.words()), Ls.ens(l)); Ls.within(l, y, No(), max, r, g, new, old, live)) : Gc.Le(G.Most(g), Ls.ens(l))}
-  opened(l, y, max, us, fs, m, r, g, x, z, ds, bs, em, +a => +t => +m2 => +r2 => +g2 => +old2 => h => goes.of(l, y, max, us, m, r, g, new, old, live, em, most, flats, ds, flat, x, z, pure, rep, bs, a, t, m2, r2, g2, old2, h),
+  opened(l, y, max, us, fs, m, r, g, x, z, ds, bs, em, +a => +t => +m2 => +r2 => +g2 => +old2 => h => goes.of(l, y, max, us, m, r, g, new, old, live, em, most, flats, ds, flat, x, z, pure, no, rep, bs, a, t, m2, r2, g2, old2, h),
     La.alloc(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, fs, w, m, r, g, new, old, z, ds, bs, (fine, (wide, (linked, (place, apart.less(y, Ls.q(l), Ls.ts(l), Ls.ens(l), G.Most(g), ens, Ls.lane.other(l, y, No(), max, r, g, new, old, live)))))),
     (Ls.lane.fits(l, y, No(), max, r, g, new, old, live), ((Ls.end.eq(l, y, No(), max, r, g, new, old, live), (Ls.engine(l, y, No(), max, r, g, new, old, live), sp)), (sees, ((%Equal.sym(Nat, Hp.Eng.max(g), max, em) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, _); flat), Ak.rep.valid(ds, x, z, pure, rep)))))))
 
 def by.tree(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +given: Given(l, y, us, fs, w, g), +live: Ls.Live(l, y, No(), max, r, g, new, old), +em: {Hp.Eng.max(g) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m, max),
-  fl: Ah.Flats(m, max), +x: Gc.Tree, +pure: Ak.Pure(x), h: Ow.Holds(Ls.own(l), x, m, new, old, Gc.Regs.next(r)), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
+  fl: Ah.Flats(m, max), +x: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), h: Lo.Holds(x, m, new, old, Ls.ks(l), Gc.Regs.next(r)), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
   (+ds, +flat) = fl
   match h:
     case Inl{+p}:
-      with.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, ds, flat, x, x, pure, Ah.rep.refl(ds, x), p, bs)
+      with.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, ds, flat, x, x, pure, no, Ah.rep.refl(ds, x), p, bs)
     case Inr{Tuple{+es, Tuple{dir, Tuple{+z, Tuple{+rep, +p}}}}}:
-      with.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, es, Ah.arrays.same(m, max, most, ds, es, flat, dir), x, z, pure, rep, p, bs)
+      with.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, es, Ah.arrays.same(m, max, most, ds, es, flat, dir), x, z, pure, no, rep, p, bs)
 
 # LEMMA allocs
 def allocs(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +given: Given(l, y, us, fs, w, g), +live: Ls.Live(l, y, No(), max, r, g, new, old), +flats: Ow.Flats(Ls.own(l), m, max),
-  +x: Gc.Tree, +pure: Ak.Pure(x), h: Ow.Holds(Ls.own(l), x, m, new, old, Gc.Regs.next(r)), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
+  +x: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), h: Ow.Holds(Ls.own(l), x, m, new, old, Gc.Regs.next(r)), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
   +em = {Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, r, g, new, old, Ls.block(l, y, No(), max, r, g, new, old, live)) : {Hp.Eng.max(g) == max : Nat}}
   +most = {(%em : Gc.Le(_, U32.to_nat(Gc.Pages.most())); L.snd(Gc.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), Gc.Le(Hp.Eng.max(g), U32.to_nat(Gc.Pages.most())), Ls.eng.most(g, Ls.engine(l, y, No(), max, r, g, new, old, live)))) : Gc.Le(max, U32.to_nat(Gc.Pages.most()))}
-  by.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, Ow.flats.arr(Ls.own(l), m, max, flats), x, pure, h, bs)
+  by.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, Ow.flats.arr(Ls.own(l), m, max, flats), x, pure, no, Mw.plain(x, m, new, old, Ls.ks(l), 0n, Ts.Turn.frame(), Gc.Regs.next(r), h), bs)

@@ -100,6 +100,9 @@ DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (
      own/begin_walk.bend 1817: what the run passes from Rt.turn on, it passes from Rt.run on.
    Judged on wip/workroom b72411f2d (the one base of the link) with lanesorder 8d6aacbed, lanescells 4864bf752 and lanesflow db756295a merged; conflicts only in lanes_halt_trees.bend, own.py, own_leg.py. That link allows the registers of a
    lane (up to 24, and 12 to 23 in the code), so hole 1 of turnsend's state is closed. That a real program for lanes has the premises pe and H.Comes is not shown. The versions for the older link (8 registers): 24e575164.
+  WHICH Own THE FILES own/*, lane_open, lane_first, lane_last AND THE THREE WAYS FIT: the newest commit is for the Own of wip/lanesflow 0016b6050 (dp frames that wait, the lowest is the word wb; also c96b24700); 61e26fcc2 is for db756295a.
+   Mine is dp = 0 with wb = Turn.frame(): the frame known by its word is the bottom one, and Is.deep asks that. Judged with 0016b6050 in the tree of 3: lane_done_way 11064, lane_alloc_way 11411, lane_run_way 9588, lane_last 4417, lane_first 2896,
+   lane_open 1794, last_alloc 4739, last_runs 4476, last_read 3593, begin_walk 1872, frame 720, own_done_ends 4171, 0 refused. FACT first now gives the goodness that Block.law asks for (Call.good of own/frames_good.bend).
   4 Done.law. What is left between the ways and the Road of lanes_boots.bend:
      a from the state of the lanes (N.Works.now at Call.done) to Side of lane_here.bend and H.Comes; and back, from the first call to B.Arrives.
      b from steps of host/walk.bend (Hw.Walk: turns of Ma.Turn and gaps) to turns of the first lane in a group (Road.at), for each change that Near allows between two of them: the ways are for answers that are known at the start (gs), and

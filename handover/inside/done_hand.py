@@ -77,9 +77,9 @@ OVER={
  ('done_ends','keep.state'): lambda t: t.replace('Hp.set.next(m, r, g, w)','Le.keep.state(own9, m, r, g, w)'),
  ('done_ends','keep.live'): lambda t: t.replace('Hp.next(y, q, max, r, g, new, old, ','Le.keep.live(own9, y, q, max, r, g, new, old, '),
  ('done_ends','free.exp'): lambda t: t.replace('Hp.free(y, layout, q, max, m, r, g, new, old, ','Le.exp(own9, y, layout, q, max, m, r, g, new, old, '),
- ('turn_input','byte.made'): lambda t: t.replace('(Inl{({==}, {==})}, (hw','(Ow.leaf.holds(Dp9.own(own9), Nt.Wd.word{8n, x}, m, new, old, {==}), (hw'),
+ ('turn_input','byte.made'): lambda t: t.replace('(Inl{({==}, {==})}, (hw','(Ow.leaf.holds(Dp9.own(own9), Nt.Wd.word{8n, x}, m, new, old, {==}), (hw').replace('(hw, Unit{})), ({==}','(hw, Unit{})), Unit{}, ({==}'),
  ('turn_begin','start.ready'): lambda t: line(line(t,'  +ls = '),'  +stay = ','  +stay = Fm.apart(own9, y, fine, q, max, r, g, new, old, live, m)\n').replace(call(t,'FrN.stays(own9,'),'Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz)')
-    .replace('bottom.holds(own9, m, new, old)','Fm.bottom(Dp9.own(own9), m, new, old)').replace('(Inl{({==}, {==})}, ({==}','(Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==}'),
+    .replace('bottom.holds(own9, m, new, old)','Fm.bottom(own9, m, new, old)').replace('(Inl{({==}, {==})}, ({==}','(Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==}'),
 }
 drop|={('turn_free','stays'),('turn_begin','past.of'),('turn_begin','bottom.holds')}
 drop|={('done_spec','ends')}|{('done_ends',n) for n in ('past.free','call.goal','Ds.ends')}

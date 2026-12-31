@@ -19,10 +19,17 @@ for n in ('Opens','opens.same','first','called','later.word','later.code','later
     b=b.replace(f'def {n}(',f'def @@{n}({p}, '); b=re.sub(r'(?<![\w.@])'+re.escape(n)+r'\(',lambda m:f'{n}({c}, ',b); b=b.replace('@@','')
 b=re.sub(r'h: Opens\(o, gs, h, x, f, i, n, q\)','a: Opens(o, gs, h, x, f, i, n, q)',b)
 b=b.replace(': Opens(o, gs, h, x, f, i, n, _)\n  h',': Opens(o, gs, h, x, f, i, n, _)\n  a')
+# a lane also asks that no frame of a call is one that waited: Least
+b=b.replace('+o: Ow.Own, ','+o: Ow.Own, +ls: Ss.T(SgQ.Least(o, 1n)), ')
+for n in ('opens.same','first','called','later.word','later.code','later.at','later','none','opens'): b=re.sub(r'(?<![\w.])'+re.escape(n)+r'\(o, gs',f'{n}(o, ls, gs',b)
+b=b.replace('def Opens(+o: Ow.Own, +ls: Ss.T(SgQ.Least(o, 1n)), ','def Opens(+o: Ow.Own, ').replace('def reg.next(+o: Ow.Own, +ls: Ss.T(SgQ.Least(o, 1n)), ','def reg.next(+o: Ow.Own, ')
+i=b.index('def first('); j=b.index('+good = ',i); k=b.index('\n',j); g=b[j:k]
+b=b[:k]+'\n  '+g.replace('+good = ','+gq = ').replace('True{}, ','SgQ.Least(o, 1n), ',1).replace('{==}), {==}) : Ss.T(Ss.Call.is_good(','{==}), ls) : Ss.T(SgQ.Call.good(o, ')+b[k:].replace('holds, hk), good)','holds, hk), gq)',1)
+b=b.replace('Op.bytes.good(i), {==}, Ts.Turn.frame()','Op.bytes.good(i), ls, Ts.Turn.frame()')
 P='../../../../Compiler/'; Q=P+'Select/proofs/'
 im=[('../../../../Shared/proofs/kit.bend','K'),(P+'Native/impl.bend','Nt'),(P+'Native/proofs/leg.bend','Leg'),(P+'Flow/impl.bend','Fl'),(P+'Flow/spec.bend','Fs'),(P+'Select/impl.bend','Sl'),(P+'Runtime/impl.bend','Rt'),(P+'Runtime/proofs/gc_spec.bend','Gc'),
  (P+'Runtime/proofs/gc_heap.bend','Hp'),(P+'Runtime/proofs/own_heap.bend','Ow'),(Q+'rel.bend','Re'),(Q+'sim_spec.bend','Ss'),(Q+'sim_val.bend','Sv'),(Q+'sim_pt.bend','Sp'),(Q+'sim_round.bend','Rd'),(Q+'sim_words.bend','Wo'),(Q+'turn_spec.bend','Ts'),(Q+'run_open.bend','Op'),
- (Q+'own/sim_spec.bend','SsQ'),(Q+'own/sim_env.bend','SeQ'),(Q+'own/sim_call.bend','ScQ'),(Q+'own/sim_op.bend','SoQ'),(Q+'own/sim_take.bend','TkQ'),(Q+'own/sim_val.bend','SvQ'),('../../../shared/roles/proofs/closed.bend','Cl'),('./lane/sim_makes.bend','MkQ'),('./lane/leg_test.bend','LtQ')]
+ (Q+'own/sim_spec.bend','SsQ'),(Q+'own/frames_good.bend','SgQ'),(Q+'own/sim_env.bend','SeQ'),(Q+'own/sim_call.bend','ScQ'),(Q+'own/sim_op.bend','SoQ'),(Q+'own/sim_take.bend','TkQ'),(Q+'own/sim_val.bend','SvQ'),('../../../shared/roles/proofs/closed.bend','Cl'),('./lane/sim_makes.bend','MkQ'),('./lane/leg_test.bend','LtQ')]
 head='''# The first call of a turn, for a lane
 # ====================================
 #
