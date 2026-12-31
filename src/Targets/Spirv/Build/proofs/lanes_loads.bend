@@ -117,3 +117,23 @@ def code.is(k: Nat, +i: Nat, +ar: U32, +lo: Gc.Le(Nat.add(k, 1n+i), 1000n)) -> {
         {Con{Moves(1n+i), Con{Cd.Instr{Ma.Op.arg_two{}, Cd.Ref.cell{0n, i}, Cd.Ref.local{2n}, 0, Cd.Word32.k{U32.from_nat(i)}}, _}} == Code(2n+j, i, ar) : List<&2, Cd.Instr>}
       {==}
 
+# What the turns need, and leave as it was
+# ----------------------------------------
+#
+# The call is one deep. The first frame of this depth has the two locals of the function, and the words of the call go to the second one, which is the frame of the next function
+
+def F(+tp: Nat) -> Nat:
+  Fr.Fp(1n, tp, False{})
+
+def A(+tp: Nat) -> Nat:
+  Fr.Fp(1n, tp, True{})
+
+# the words of the call: ar words from the word a on
+def Words(+m: H.Mem(), +a: Nat, +ar: U32) -> H.Mem():
+  Hp.Mem.words(U32.to_nat(ar), m, a)
+
+# a: where these words are; fw: the place of the next function, which has ar of them; hf: the high half of its name. s and m: the memory of the lane
+def Keep(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +v: Mm.Buffers) -> Data:
+  Gc.And(Fr.Room(v, tp), Gc.And(S.Control.is(v, 0, 0), Gc.And({Me.Read(v, 0, Ls.At(F(tp))) == Some{Cd.Low8(a)} : Maybe<&2, U32>}, Gc.And(W.Holds(v, 0, Ls.At(1n+F(tp)), fw, hf), Gc.And(Fe.At(v, 3, fw, ar), Gc.And(Ls.Words(Words(m, a, ar), nn, v, 1, a),
+    Gc.And(S.Space.at(nn, v, s), Gc.And(S.Control.is(v, 23, 0), Gc.And(S.Control.is(v, 27, 0), Gc.And(S.Arrays.at(0n, nn, v, m, s), Lw.Words(m, nn, ms, v, 1, 0n)))))))))))
+
