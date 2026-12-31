@@ -151,25 +151,3 @@ def Tree.release(~X: Data, drops: List<&2, Nat>, t: Tr.Tree<Maybe<&2, X>>) -> Tr
       t
     case Con{a, rest}:
       Tree.release(~X, rest, Tree.erase(~X, t, a))
-
-# Shutdown stops only the slots which are still running. The host joins
-# each unmap before destroying its stores. It ignores the pending answers.
-def Ports.cancel(p: Maybe<&2, H.Port>, k: Nat, ps: H.Ports()) -> Maybe<&2, H.Ports()>:
-  match p:
-    case Some{H.Port.running{_}}:
-      H.Ports.stop(ps, k)
-    case _:
-      Some{ps}
-
-def Ports.walk(xs: H.Ports(), +at: Nat, +by: Nat, state: Maybe<&2, H.Ports()>) -> Maybe<&2, H.Ports()>:
-  match xs state:
-    case Tr.Tree.none{} final:
-      final
-    case Tr.Tree.node{p, l, r} Some{ps}:
-      +d = Nat.add(by, by)
-      Ports.walk(r, Nat.add(at, d), d, Ports.walk(l, Nat.add(at, by), d, Ports.cancel(p, at, ps)))
-    case _ None{}:
-      None{}
-
-def Ports.stop(+ps: H.Ports()) -> Bool:
-  Maybe.is_some(&2, H.Ports(), Ports.walk(ps, 0n, 1n, Some{ps}))

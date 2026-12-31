@@ -119,8 +119,7 @@ def observe.end(~X: Data, +e: E(~X), a: H.Answer, ps: H.Ports(),
 def observe(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, result: H.Response<H.Host<E(~X), X>>) -> O.Outcome:
   match result:
     case H.Response{H.Host{+e, +ps, xs}, a}:
-      Bool.pick(O.Outcome, C.Ports.stop(ps), observe.end(~X, e, a, ps,
-        owner => b => n => H.Host.read(~X, xs, read, x => size => local(~X, e, x, size), owner, b, n)), O.Outcome.unsupported{})
+      observe.end(~X, e, a, ps, owner => b => n => H.Host.read(~X, xs, read, x => size => local(~X, e, x, size), owner, b, n))
 
 def run(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive: E(~X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
