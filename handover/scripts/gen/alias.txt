@@ -124,3 +124,15 @@ Kd9 ./told_kids.bend
 Tl9 ./told_law.bend
 Gr9 ./grows.bend
 No9 ./told_notes.bend
+Be9 ./below.bend
+Br9 ./below_row.bend
+Fg9 ./flags.bend
+Gm9 ./grows_more.bend
+Pp9 ./pair_parts.bend
+Ck9 ./pair_calm.bend
+Rk9 ./roles.bend
+Fm9 ./flags_more.bend
+Ph9 ./pair_heap.bend
+Sw9 ./says_law.bend
+Ps9 ./pair_state.bend
+Sp9 ./pair_say.bend

@@ -18,7 +18,96 @@ import ./rows.bend as R
 import ./line.bend as Ln
 import ./supply.bend as Su
 import ./says_law.bend as Sl
+import ./sizes.bend as Sz
+import ./dues.bend as Du
 
+# What the pair owes
+# ------------------
+
+# all: the due of the pair, one, two: those of its roles. cap: about the most bytes that the pair says at once
+type Dues is Data:
+  Dues{all: Ro.Due, one: Ro.Due, two: Ro.Due, cap: Nat}
+
+def Dues.all(d: Dues) -> Ro.Due:
+  match d:
+    case Dues{x, _, _, _}:
+      x
+
+def Dues.one(d: Dues) -> Ro.Due:
+  match d:
+    case Dues{_, x, _, _}:
+      x
+
+def Dues.two(d: Dues) -> Ro.Due:
+  match d:
+    case Dues{_, _, x, _}:
+      x
+
+def Dues.cap(d: Dues) -> Nat:
+  match d:
+    case Dues{_, _, _, x}:
+      x
+
+def Le(-a: Nat, -b: Nat) -> Data:
+  {Nat.is_le(a, b) == True{} : Bool}
+
+# a row of n bytes is one that the due counts on
+def Fits(d: Ro.Due, -n: Nat) -> Data:
+  match d:
+    case Ro.Due{True{}, _, long, _}:
+      Le(n, long)
+    case Ro.Due{False{}, _, _, _}:
+      Unit
+
+# Due.is_met of role.bend, as a value that can be used again
+def Met(d: Ro.Due, -f: Nat, -n: Nat) -> Data:
+  match d:
+    case Ro.Due{True{}, fuel, long, _}:
+      {Nat.is_le(fuel, f) && Nat.is_le(n, long) == True{} : Bool}
+    case Ro.Due{False{}, _, _, _}:
+      Unit
+
+# a role is due when the pair is. Then it has enough fuel, and its rows can be as long as the pair makes them
+def Covers.role(all: Ro.Due, d: Ro.Due, +cap: Nat) -> Data:
+  match all d:
+    case Ro.Due{False{}, _, _, _} Ro.Due{False{}, _, _, _}:
+      Unit
+    case Ro.Due{True{}, f, long, _} Ro.Due{True{}, g, most, _}:
+      K.P2(Le(g, f), Le(Du.Long(cap, long), most))
+    case Ro.Due{True{}, _, _, _} Ro.Due{False{}, _, _, _}:
+      Empty
+    case Ro.Due{False{}, _, _, _} Ro.Due{True{}, _, _, _}:
+      Empty
+
+# a message of the pair is not longer than its due allows
+def Covers.said(all: Ro.Due, one: Ro.Due, +cap: Nat) -> Data:
+  match all one:
+    case Ro.Due{True{}, _, _, most} Ro.Due{True{}, _, _, n}:
+      Le(Du.Said(cap, n), most)
+    case _ _:
+      Unit
+
+def Covers(d: Dues) -> Data:
+  match d:
+    case Dues{+all, +one, +two, +cap}:
+      K.P2(Covers.role(all, one, cap), K.P2(Covers.role(all, two, cap), Covers.said(all, one, cap)))
+
+# the word of the user came in a row that the pair counts on, and what waits to be said was in one message of role one
+def Small.of(all: Ro.Due, one: Ro.Due, -cap: Nat, +l: L.Link) -> Data:
+  match all one:
+    case Ro.Due{True{}, _, +long, _} Ro.Due{True{}, _, _, +most}:
+      K.P2({L.Link.cap(l) == cap : Nat}, K.P2(Le(Sz.Word.size(L.Side.user(L.Link.side(l, L.Who.one{}))), long), K.P2(Le(Sz.Ask.size(L.Link.ask(l)), most), Le(Sz.named(l), most))))
+    case _ _:
+      Unit
+
+def Small(d: Dues, +l: L.Link) -> Data:
+  match d:
+    case Dues{+all, +one, _, +cap}:
+      Small.of(all, one, cap, l)
+
+# The link and the talks
+# ----------------------
+#
 # f: l0 is the link, t the talk of the outside, names and b the heap, main whether the pair is main, and the rest are ghosts. a, b: the talks of the roles
 
 # a role that lives waits as its talk says, or runs
