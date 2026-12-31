@@ -1067,7 +1067,7 @@ def Before() -> Sh.Code:
       Sh.Code.if{Ma.And(is_goto, Ma.Eq(Ma.XH(), K(1920))), Ma.Let(Goes(), K(0), Collected()),
         Seq(When(Ma.And(is_goto, Ma.And(V(On()), Ma.Eq(V(KL()), K(Bottom.bytes())))), When(Ma.Eq(Sh.Exp.at{1, K(U32.shrn(Bottom.bytes(), 2n))}, Ma.X()), Seq(When(Ma.Eq(V(Mode()), K(Mode.off())), Mode.put(Mode.none(), Ma.End())), When(Ma.Ne(M(K(At.ground())), K(0)), Ma.Let(Wish(), K(2), Ma.Let(Ent(), K(0), Ma.Let(Join(), K(0), Tops()))))))),
           Seq(When(IsFrame(V(KH())), Sh.Code.if{Ma.And(Ma.Shr(V(Late.var()), 1), Ma.Ne(V(Ma.Left()), K(0))), Learn(), Sh.Code.if{Ma.And(is_goto, Ma.Eq(Sh.Exp.at{1, Ma.Shr(V(KL()), 2)}, Ma.X())), Back(), Under(), Ma.End()}, Ma.End()}),
-          When(Ma.And(V(Goes()), Ma.Lt(Changed(), V(Late.var()))), Late()))), Ma.End()}))))
+          When(Ma.And(V(Goes()), Ma.Lt(Changed(), Ma.And(V(Late.var()), K(1)))), Late()))), Ma.End()}))))
 
 # whether to stop the other lanes now. A lane that is in F, before the call beside, soon is not
 def Due() -> Sh.Exp:
