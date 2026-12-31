@@ -201,7 +201,7 @@ def same.op(+o: Sh.Bin, +a: Sh.Exp, +b: Sh.Exp, +n: U32, +vs: Vs(), +bs: Mm.Buff
   %Equal.sym(Mu(), Me.Exp.eval(b, n, ws, cs), Me.Exp.eval(b, n, vs, bs), hb) : {Maybe.bind(&2, U32, U32, Me.Exp.eval(a, n, vs, bs), +c => Maybe.bind(&2, U32, U32, _, d => Me.Bin.eval(o, c, d))) == Me.Exp.eval(Sh.Exp.op{o, a, b}, n, vs, bs) : Mu()}
   {==}
 
-# it has neither ones nor pick
+# it has no ones
 def Easy(e: Sh.Exp) -> Bool:
   match e:
     case Sh.Exp.k{_}:
@@ -214,10 +214,17 @@ def Easy(e: Sh.Exp) -> Bool:
       Easy(x)
     case Sh.Exp.ones{_}:
       False{}
-    case Sh.Exp.pick{_, _, _}:
-      False{}
+    case Sh.Exp.pick{t, x, y}:
+      Easy(t) && (Easy(x) && Easy(y))
     case Sh.Exp.lane{}:
       True{}
+
+def same.pick(+t: Sh.Exp, +a: Sh.Exp, +b: Sh.Exp, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, ht: Same(t, n, vs, bs, ws, cs), ha: Same(a, n, vs, bs, ws, cs), hb: Same(b, n, vs, bs, ws, cs)) -> Same(Sh.Exp.pick{t, a, b}, n, vs, bs, ws, cs):
+  +end = {Me.Exp.eval(Sh.Exp.pick{t, a, b}, n, vs, bs) : Mu()}
+  %Equal.sym(Mu(), Me.Exp.eval(t, n, ws, cs), Me.Exp.eval(t, n, vs, bs), ht) : {Maybe.bind(&2, U32, U32, _, +c => Maybe.bind(&2, U32, U32, Me.Exp.eval(a, n, ws, cs), +d => Maybe.bind(&2, U32, U32, Me.Exp.eval(b, n, ws, cs), q => Some{Me.Pick(c, d, q)}))) == end : Mu()}
+  %Equal.sym(Mu(), Me.Exp.eval(a, n, ws, cs), Me.Exp.eval(a, n, vs, bs), ha) : {Maybe.bind(&2, U32, U32, Me.Exp.eval(t, n, vs, bs), +c => Maybe.bind(&2, U32, U32, _, +d => Maybe.bind(&2, U32, U32, Me.Exp.eval(b, n, ws, cs), q => Some{Me.Pick(c, d, q)}))) == end : Mu()}
+  %Equal.sym(Mu(), Me.Exp.eval(b, n, ws, cs), Me.Exp.eval(b, n, vs, bs), hb) : {Maybe.bind(&2, U32, U32, Me.Exp.eval(t, n, vs, bs), +c => Maybe.bind(&2, U32, U32, Me.Exp.eval(a, n, vs, bs), +d => Maybe.bind(&2, U32, U32, _, q => Some{Me.Pick(c, d, q)}))) == end : Mu()}
+  {==}
 
 # LEMMA
 def same(e: Sh.Exp, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +js: Vs(), +r: Le.Room(vs), +j: J.Sets(vs, ws, js), +f: Le.Yes(Far(e, js)), +y: Le.Yes(Easy(e)), rd: Reads(e, n, vs, bs, cs)) -> Same(e, n, vs, bs, ws, cs):
@@ -233,8 +240,11 @@ def same(e: Sh.Exp, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buff
       w
     case Sh.Exp.ones{+a} _:
       K.ff(Same(Sh.Exp.ones{a}, n, vs, bs, ws, cs), y)
-    case Sh.Exp.pick{+t, +a, +b} _:
-      K.ff(Same(Sh.Exp.pick{t, a, b}, n, vs, bs, ws, cs), y)
+    case Sh.Exp.pick{+t, +a, +b} Tuple{rt, Tuple{ra, rb}}:
+      +f2 = {K.and.r(Far(t, js), Far(a, js) && Far(b, js), f) : Le.Yes(Far(a, js) && Far(b, js))}
+      +y2 = {K.and.r(Easy(t), Easy(a) && Easy(b), y) : Le.Yes(Easy(a) && Easy(b))}
+      same.pick(t, a, b, n, vs, bs, ws, cs, same(t, n, vs, bs, ws, cs, js, r, j, K.and.l(Far(t, js), Far(a, js) && Far(b, js), f), K.and.l(Easy(t), Easy(a) && Easy(b), y), rt),
+        same(a, n, vs, bs, ws, cs, js, r, j, K.and.l(Far(a, js), Far(b, js), f2), K.and.l(Easy(a), Easy(b), y2), ra), same(b, n, vs, bs, ws, cs, js, r, j, K.and.r(Far(a, js), Far(b, js), f2), K.and.r(Easy(a), Easy(b), y2), rb))
     case Sh.Exp.lane{} _:
       {==}
 

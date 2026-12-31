@@ -189,7 +189,7 @@ def Few(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, 
 
 # LEMMA: a value for the frame that waits for a call beside too. The lane keeps its entries, and goes on in the frame of the last one
 def joins(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: U32, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +ws0: List<&2, U32>, +u0: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space,
-  la: Lane(vs, v, bs, start, size, w, ws0, u0), rd: Read(5n, m, vs, v, xs, bs), pl: Few(own, es, ns, vs, v, xs, n, ms, two, cs, s)) -> Pt.Closed(Jt.Mid(), own, es, ns, True{}, vs, v, Nil{}, T.D(xs, Ma.XL()), T.D(xs, Ma.PE()), T.D(xs, Ma.Alt()), T.D(xs, Ma.Fp()), n, ms, two, cs, s):
+  la: Lane(vs, v, bs, start, size, w, ws0, u0), rd: Read(5n, m, vs, v, xs, bs), pl: Few(own, es, ns, vs, v, xs, n, ms, two, cs, s)) -> Pt.Closed(Jt.Mid(), own, es, ns, True{}, vs, v, Nil{}, T.D(xs, Ma.XL()), T.D(xs, Ma.YL()), T.D(xs, Ma.YHi()), T.D(xs, Ma.PE()), T.D(xs, Ma.Alt()), T.D(xs, Ma.Fp()), n, ms, two, cs, s):
   match la rd pl:
     case Tuple{Tuple{+l, +se}, Tuple{Tuple{+hw, Tuple{_, Tuple{_, +ag}}}, _}} Tuple{Tuple{+hd, +jx}, Tuple{Tuple{Tuple{+re, +wa}, Tuple{+p1, Tuple{Tuple{+g, Tuple{Tuple{+hm, +gn}, +mk}}, +q}}}, +su}} Tuple{+t, Tuple{+h8, +sl}}:
       +r = {T.room(xs, Jo.long.sets(vs, xs, Pt.Head.vars(), l, jx)) : Le.Room(xs)}

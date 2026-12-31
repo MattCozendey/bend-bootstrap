@@ -25,6 +25,7 @@ import ../../Machine/proofs/stores.bend as St
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/floats/numbers.bend as Fn
 import ./lanes_state.bend as S
+import ./lanes_now.bend as Nw
 import ./lanes_jumps.bend as J
 import ./lanes_steps.bend as T
 import ./lanes_lane.bend as L
@@ -87,18 +88,21 @@ def wants(l: Nat, +tw: Nat, +x: Me.St, +y: Me.St, +js: Vs(), +r: Le.Room(C.St.vs
     case 1n+_ Tuple{_, Tuple{_, Tuple{+n3, Tuple{_, Tuple{+n5, _}}}}} _ Tuple{a, b}:
       (var(x, y, js, G.Wish(), 0, r, j, n3, a), var(x, y, js, G.Flat(), 0, r, j, n5, b))
 
-# the marks of the turn after it
-def Ends(+y: Me.St) -> Data:
-  Gc.And(L.Var(y, G.Fail(), 0), Gc.And(L.Var(y, G.Goes(), 0), L.Var(y, G.Again(), 0)))
+# the marks of the turn after it, and what the lane knows besides: ./lanes_ends_on.bend gives it for the turns that write one value
+def Ends(+h: L.Here, +y: Me.St) -> Data:
+  +l = L.Here.l(h)
+  +n = L.Here.n(h)
+  +t = L.Here.t(h)
+  Gc.And(L.Var(y, G.Fail(), 0), Gc.And(L.Var(y, G.Goes(), 0), Gc.And(L.Var(y, G.Again(), 0), Gc.And(L.Learns(y), Gc.And(Nw.Lane.link(C.St.bs(y), L.Here.two(h), l, G.At.epoch(), L.Turn.e(t)), Gc.And(L.Stays(L.Phase.code(), n, y), Gc.And(L.Stops(l, L.Turn.e(t)), Gc.And(L.Sound(n, y), L.Alone(l, L.Here.two(h), C.St.bs(y))))))))))
 
-def merge(+h: L.Here, +y: Me.St, a: Gc.And(L.Known(h, y), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), y)), b: L.Wants(L.Here.l(h), L.Here.two(h), y), c: Ends(y)) -> L.Knows(h, y):
+def merge(+h: L.Here, +y: Me.St, a: Gc.And(L.Known(h, y), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), y)), b: L.Wants(L.Here.l(h), L.Here.two(h), y), c: Ends(h, y)) -> L.Knows(h, y):
   match a:
     case Tuple{k, lo}:
       (k, (lo, (b, c)))
 
 # LEMMA
 def knows(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +js: Vs(), +r: Le.Room(vs), +r2: Le.Room(ws), +j: J.Sets(vs, ws, js), +f: Fn.Fits(Nat.add(Nat.mul(L.Here.l(h), Ko.Size(L.Here.two(h))), Ko.Size(L.Here.two(h)))), +fr: Le.Yes(Ko.Free(Ko.Codes(), js)), n: Nos(Wants.vars(), js), +hr: S.Vars.has(vs, G.Rel(), Ko.Rel(L.Here.two(h))), +hb: Ko.Banked(vs),
-  +e: Ko.Left(L.Here.l(h), L.Here.two(h), v, w), ak: Asks(L.Here.l(h), L.Here.two(h), bs, cs), +p: Ko.Passed(L.Here.l(h), L.Here.two(h), vs, bs, ws, cs, v, w), en: Ends(Me.St{ws, cs}), k: L.Knows(h, Me.St{vs, bs})) -> L.Knows(h, Me.St{ws, cs}):
+  +e: Ko.Left(L.Here.l(h), L.Here.two(h), v, w), ak: Asks(L.Here.l(h), L.Here.two(h), bs, cs), +p: Ko.Passed(L.Here.l(h), L.Here.two(h), vs, bs, ws, cs, v, w), en: Ends(h, Me.St{ws, cs}), k: L.Knows(h, Me.St{vs, bs})) -> L.Knows(h, Me.St{ws, cs}):
   match k:
     case Tuple{a, Tuple{b, Tuple{c, _}}}:
       merge(h, Me.St{ws, cs}, Ko.known(h, vs, bs, ws, cs, v, w, js, r, r2, j, f, fr, hr, hb, e, p, a, b), wants(L.Here.l(h), L.Here.two(h), Me.St{vs, bs}, Me.St{ws, cs}, js, r, j, n, ak, c), en)
