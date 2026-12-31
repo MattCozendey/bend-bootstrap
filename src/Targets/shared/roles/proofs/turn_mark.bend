@@ -15,6 +15,7 @@ import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ../../../../Compiler/Runtime/proofs/gc_free.bend as Fr
+import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_cells.bend as Ce
 import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah

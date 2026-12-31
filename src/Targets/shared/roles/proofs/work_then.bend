@@ -357,7 +357,8 @@ def first.least(+m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +ls: Ws(), +x: Nat, +h33: {Nt
       least.run(c, x)), least.small(c, x, {==})))
 
 def made.sum(+k: Nat, +s: Nat, +hp: Nat, +end: Nat, +sm: Small(k), +le: Gc.Le(s, hp), +he: Gc.Le(hp, end)) -> Gc.Le(Nat.add(s, k), Nat.add(U32.to_nat(Gc.Ask.most()), Nat.add(end, end))):
-  Ft.near.sum(s, k, U32.to_nat(Gc.Ask.most()), end, sm, he)
+  %K.add.comm(k, s) : Gc.Le(_, Nat.add(U32.to_nat(Gc.Ask.most()), Nat.add(end, end)))
+  Ft.near.sum(k, s, U32.to_nat(Gc.Ask.most()), end, Ft.ask.le(k, sm), K.le.trans(s, hp, end, le, he))
 
 def made.exp(+m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +ls: Ws(), +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +le: Gc.Le(40n, end), +he: Gc.Le(Gc.Regs.hp(r), end), +k: Nat, +h38: {Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}, +sm: Small(k), +a: Nat, +h39: {Nt.Mem.get(m, 39n) == Nt.Wd.adr{a} : Nt.Wd}, +la: Gc.Le(a, Gc.Regs.hp(r))) ->
   {Nt.State.exp(Cr.St(m, r, g), Wo.Exp.made(), ls) == Some{Nt.Wd.num{Nat.add(Nat.sub(Gc.Regs.hp(r), a), k)}} : Maybe<&2, Nt.Wd>}:
