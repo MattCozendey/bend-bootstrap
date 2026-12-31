@@ -9,12 +9,10 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/bittree.bend as Bt
 import ../../../Shared/ctrl.bend as Ct
-import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../shared/backend.bend as Be
 import ../../shared/homes.bend as Hm
-import ../../shared/walk.bend as Wk
 import ../Code/impl.bend as Cd
 import ../Build/impl.bend as Bui
 import ./impl.bend as Lk
@@ -366,21 +364,70 @@ def Objects.edit(es: List<&2, Be.Edit<List<&2, Cd.Body>>>, hs: Objects()) -> Obj
     case Con{Be.Edit{h, _, next}, rest}:
       Objects.edit(rest, Hm.Homes.set(List<&2, Cd.Body>, h, next, hs))
 
-def Objects.get(+hs: Objects(), h: Nt.Home) -> Wk.Got<Objects(), List<&2, Cd.Body>>:
-  Wk.Got{Maybe.map(&2, List<&2, Cd.Body>, Wk.Out<List<&2, Cd.Body>>,
-    bs => Wk.Out{bs, None{}, Nil{}}, Hm.Homes.get(List<&2, Cd.Body>, h, hs)), hs}
+# the homes that the words ws call, the last one first, then r
+def Words.calls(ws: List<&2, Cd.Word32>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+  match ws:
+    case Nil{}:
+      r
+    case Con{Cd.Word32.fn{Nt.Fn.def{s, k, _}}, rest}:
+      Words.calls(rest, Con{Nt.Home.def{s, k}, r})
+    case Con{_, rest}:
+      Words.calls(rest, r)
 
-def Objects.order(w: Wk.Walk<Objects(), List<&2, Cd.Body>>, r: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
+def Bodies.calls(bs: List<&2, Cd.Body>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+  match bs:
+    case Nil{}:
+      r
+    case Con{Cd.Body{_, _, _, ws}, rest}:
+      Bodies.calls(rest, Words.calls(ws, r))
+
+# A walk takes each object out of hs when it comes to it. So hs itself says what is still to come, and nothing can come twice.
+type Rest is Data:
+  Rest{ns: List<&2, Nt.Home>, hs: Objects(), bs: List<&2, Cd.Body>}
+
+def Rest.take(o: Maybe<&2, List<&2, Cd.Body>>, h: Nt.Home, w: Rest) -> Rest:
+  match o w:
+    case Some{+os} Rest{ns, hs, bs}:
+      Rest{Bodies.calls(os, ns), Hm.Homes.set(List<&2, Cd.Body>, h, None{}, hs), List.append(&2, Cd.Body, os, bs)}
+    case None{} w0:
+      w0
+
+def Rest.round(js: List<&2, Nt.Home>, w: Rest) -> Rest:
+  match js w:
+    case Nil{} w0:
+      w0
+    case Con{+h, rest} Rest{ns, +hs, bs}:
+      Rest.round(rest, Rest.take(Hm.Homes.get(List<&2, Cd.Body>, h, hs), h, Rest{ns, hs, bs}))
+
+def Rest.go(n: Nat, w: Rest) -> Rest:
+  match n w:
+    case 1n+m Rest{Con{h, ns}, hs, bs}:
+      Rest.go(m, Rest.round(Con{h, ns}, Rest{Nil{}, hs, bs}))
+    case _ w0:
+      w0
+
+def Objects.trie(t: Nm.Trie<List<&2, Cd.Body>>, r: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
+  match t:
+    case Nm.Trie.empty{}:
+      r
+    case Nm.Trie.node{_, _, o, lo, hi}:
+      List.append(&2, Cd.Body, Maybe.default(&2, List<&2, Cd.Body>, o, Nil{}), Objects.trie(lo, Objects.trie(hi, r)))
+
+# all functions of hs, then r
+def Objects.all(hs: Objects(), r: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
+  match hs:
+    case Hm.Homes{cs, vs, ts}:
+      Objects.trie(cs, Objects.trie(vs, Objects.trie(ts, r)))
+
+def Rest.all(w: Rest) -> List<&2, Cd.Body>:
   match w:
-    case Wk.Walk{_, hs, _, ts, _}:
-      Bui.Homes.bodies(ts, hs, r)
+    case Rest{_, hs, bs}:
+      Objects.all(hs, bs)
 
-# A round before the last reaches at least one new nonempty object.
-# Reuse the fresh walk over the cached objects, without compiling them.
-def Objects.fresh(hs: Objects(), count: Nat, +r: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
-  Objects.order(Wk.Walk.go(~Objects(), ~List<&2, Cd.Body>, ~Bui.Bodies.homes, ~(s => h => Objects.get(s, h)),
-    1n+count, Wk.Walk{Bd.Homes.wants(Bui.Bodies.homes(r), None{}, Nil{}),
-      Hm.Homes.none(Wk.Seen<List<&2, Cd.Body>>), 0n, Nil{}, hs}), r)
+# All functions of hs, then r, in the order of a fresh walk: a round before the last reaches at least one new nonempty object.
+# What no walk reaches comes first. So a pack never loses an object, whatever the walk does.
+def Objects.pack(hs: Objects(), count: Nat, +r: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
+  Rest.all(Rest.go(1n+count, Rest{Bodies.calls(r, Nil{}), hs, r}))
 
 # Edits.new visits a fresh walk in reverse. Prepending each object restores
 # its original order and puts the runtime and the start at the end.
@@ -469,7 +516,7 @@ def Update.finish(d: Relocation, +b: Lk.Box, +start: List<&2, Cd.Body>, +hs: Obj
       +pack = Size.pack(Table.size(t), b, count) ||
         Bool.not(Nat.is_eq(Maybe.default(&2, Nat, Nm.Trie.get(Nat, Lk.Fn.key(Lk.Fn.boot()), names), 1n), 0n))
       Ct.If(~Update, pack,
-        u => Update.pack(b, start, hs, Objects.fresh(hs, count, List.append(&2, Cd.Body, rt, start))),
+        u => Update.pack(b, start, hs, Objects.pack(hs, count, List.append(&2, Cd.Body, rt, start))),
         u => Update.of(Relocation{Store{names, cs, t, count}, js}, start, hs, False{}, old))
 
 def Update.boot(d: Relocation, +b: Lk.Box, start: List<&2, Cd.Body>, hs: Objects(), old: Nat, rt: List<&2, Cd.Body>, +top: Nat) -> Update:
