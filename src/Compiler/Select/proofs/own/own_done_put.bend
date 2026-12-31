@@ -2,12 +2,11 @@
 
 import Base
 import ../done_put.bend as Me9
-import ../../../Runtime/impl.bend as Rt
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ./deep.bend as Dp9
 import ./last.bend as Ls
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Shared/proofs/kit.bend as K
@@ -17,15 +16,14 @@ import ./sim_spec.bend as SsQ
 import ../sim_spec.bend as Ss
 import ./rt_fields.bend as RfQ
 import ../sim_run.bend as Sr
-import ../rt_kit.bend as Rk
 import ../../../Runtime/proofs/gc_mem.bend as M
+import ../rt_kit.bend as Rk
 import ./own_done_later.bend as DlN
 import ../done_later.bend as Dl
 import ../turn_bytes.bend as By
-import ./sim_heap.bend as ShQ
+import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Flow/spec.bend as Fs
 import ../../../Flow/impl.bend as Fl
-import ../../../Runtime/proofs/arr_hold.bend as Ah
 
 def to.fits(+own9: Ls.Lane(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Live(own9, y, q, max, r, g, new, old), +p: Nat, +two: Gc.Le(p, Nat.add(Gc.Regs.end(r), Gc.Regs.end(r)))) -> {Nt.Nat.fits(1n+p) == True{} : Bool}:
   Ls.near.live(own9, y, q, max, r, g, new, old, live, 1n+p,

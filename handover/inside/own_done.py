@@ -83,6 +83,7 @@ for f in files:
             if h in imp: used.setdefault(h,imp[h])
         used['Ow']=RP+'own_heap.bend'; used['Dp9']=OUT+'deep.bend'
         if 'Lr.' in t: used['Lr']=OUT+'last_read.bend'
+        if 'Fm.' in t: used['Fm']=OUT+'frame.bend'
         if 'Lk.' in t: used['Lk']=OUT+'last_ask.bend'
         if 'Le.' in t: used['Le']=OUT+'last_code.bend'
         if 'Lg.' in t: used['Lg']=OUT+'last_grow.bend'
@@ -93,6 +94,7 @@ for f in files:
     g=OUT+'own_'+os.path.basename(f)
     s=f'# {os.path.basename(f)}, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own_done.py\n\nimport Base\n'
     for a_,q in used.items():
+        if not re.search(r'(?<![\w.])'+a_+r'\.','\n'.join(body)): continue
         p=os.path.relpath(q,OUT); s+=f'import {p if p.startswith(".") else "./"+p} as {a_}\n'
     s+='\n'+'\n'.join(body); total+=len(body); size+=len(s)
     open(g,'w').write(s)

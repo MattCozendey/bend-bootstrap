@@ -1,5 +1,5 @@
 # for own_done.py: the files to start from, and the lemmas that need more than the parameter
-FILES=['byte','ctor_open','strict','strict_fields','done_byte','done_later','done_slot','done_put','done_read','done_bytes','done_parts','done_grow','done_loop','done_ask','done_cases','done_goal','done_ends']
+FILES=['byte','ctor_open','strict','strict_fields','done_byte','done_later','done_slot','done_put','done_read','done_bytes','done_parts','done_grow','done_loop','done_ask','done_cases','done_goal','done_ends','turn_input','turn_begin']
 LAST=[('done_later','Here.free'),'done_later','done_slot','done_put','done_grow','done_loop','done_goal','done_ends',('done_spec','Ended'),('done_spec','ends')]
 # they look at a place of the lane
 MORE=[('done_later','Here.free')]
@@ -12,7 +12,7 @@ def lift(t):
         for m in reversed(list(re.finditer(r'(?<![\w.])\w+N\.'+re.escape(n)+r'\(Ls\.deep\(own9\), ',t))):
             t=t[:m.start()]+'Lr.'+{'goes':'byte.goes'}.get(n,n)+'(own9, '+t[m.end():]
     return t
-NEW={('gc_ensure','Ensure'):'Ls.Ensure',('arr_hold','load.at'):'Dp9.load.at'}
+NEW={('arr_hold','Input.is'):'Dp9.Input.is',('gc_ensure','Ensure'):'Ls.Ensure',('arr_hold','load.at'):'Dp9.load.at'}
 HL='y, layout, q, max, r, g, new, old, live0'
 def cut(t,a,b):
     # without the text from a on, up to b
@@ -77,6 +77,10 @@ OVER={
  ('done_ends','keep.state'): lambda t: t.replace('Hp.set.next(m, r, g, w)','Le.keep.state(own9, m, r, g, w)'),
  ('done_ends','keep.live'): lambda t: t.replace('Hp.next(y, q, max, r, g, new, old, ','Le.keep.live(own9, y, q, max, r, g, new, old, '),
  ('done_ends','free.exp'): lambda t: t.replace('Hp.free(y, layout, q, max, m, r, g, new, old, ','Le.exp(own9, y, layout, q, max, m, r, g, new, old, '),
+ ('turn_input','byte.made'): lambda t: t.replace('(Inl{({==}, {==})}, (hw','(Ow.leaf.holds(Dp9.own(own9), Nt.Wd.word{8n, x}, m, new, old, {==}), (hw'),
+ ('turn_begin','start.ready'): lambda t: line(line(t,'  +ls = '),'  +stay = ','  +stay = Fm.apart(own9, y, fine, q, max, r, g, new, old, live, m)\n').replace(call(t,'FrN.stays(own9,'),'Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz)')
+    .replace('bottom.holds(own9, m, new, old)','Fm.bottom(Dp9.own(own9), m, new, old)').replace('(Inl{({==}, {==})}, ({==}','(Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==}'),
 }
+drop|={('turn_free','stays'),('turn_begin','past.of'),('turn_begin','bottom.holds')}
 drop|={('done_spec','ends')}|{('done_ends',n) for n in ('past.free','call.goal','Ds.ends')}
 drop|={('strict_fields','hp.low'),('strict_fields','cells.low'),('done_put','free.two'),('done_slot','zero.keeps')}|{('done_grow',n) for n in ('ensure.code','ensure.any','Grows','ensure.grows','ensure.named','need.room')}

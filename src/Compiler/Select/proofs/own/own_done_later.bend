@@ -1,19 +1,17 @@
 # done_later.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own_done.py
 
 import Base
-import ../sim_spec.bend as Ss
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ./deep.bend as Dp9
 import ./last.bend as Ls
 import ./own_done_spec.bend as DsN
 import ../done_later.bend as Me9
 import ../done_spec.bend as Ds
 import ./sim_spec.bend as SsQ
 import ../turn_bytes.bend as By
-import ./own_sim_heap.bend as ShN
 
 def Later(+own9: Ls.Lane(), h: Ss.Here, +k: Ss.Here) -> Data:
   match h:

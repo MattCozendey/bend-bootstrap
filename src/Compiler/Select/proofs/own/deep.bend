@@ -131,3 +131,13 @@ def load.at(+o: Ow.Own, xs: Sp.Tree, +m: Ow.Words(), +new: Spots(), +old: Spots(
       Empty.absurd(Ow.Holds(o, x, m, new, old, Nt.Mem.get(m, Nat.add(i, a))), h0)
     case Sp.Tree.cell{_, _, _} h0 +i _:
       Empty.absurd(Ow.Holds(o, x, m, new, old, Nt.Mem.get(m, Nat.add(i, a))), h0)
+
+# arr_hold.bend, Input.is, when there is memory
+def Input.is(+o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +a: Nat, e: Hp.Turned) -> Data:
+  match e:
+    case Hp.Turned.goes{ws, +m, +r, +g, +new, +old}:
+      +b = List.length(&2, Word(8n), bs)
+      Sp.And(Ow.Live(o, y, q, max, r, g, new, old), Sp.And(Ow.Holds(o, x, m, new, old, Sp.Regs.next(r)), Sp.And({ws == [Nt.Wd.adr{a}] : List<&2, Nt.Wd>},
+        Sp.And({Hp.Mem.words(Nt.Byte.words(b), m, a) == Nt.Bytes.words(bs) : List<&2, Nt.Wd>}, Sp.And(Sp.Regs.room(r, Nat.add(b, b)), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), a), Sp.Regs.hp(r)), Sp.And(Ow.Flats(o, m, max), Sp.Le(4n, a))))))))
+    case Hp.Turned.full{_}:
+      Empty

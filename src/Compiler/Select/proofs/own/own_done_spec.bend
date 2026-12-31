@@ -1,18 +1,18 @@
 # done_spec.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own_done.py
 
 import Base
-import ../sim_spec.bend as Ss
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
-import ../../../Flow/impl.bend as Fl
 import ../rel.bend as Re
+import ../../../Flow/impl.bend as Fl
 import ./sim_spec.bend as SsQ
 import ../done_spec.bend as Me9
-import ../../../Runtime/impl.bend as Rt
 import ../sim_val.bend as Sv
+import ../../../Runtime/impl.bend as Rt
 import ../../../Flow/spec.bend as Fs
 import ./last.bend as Ls
 

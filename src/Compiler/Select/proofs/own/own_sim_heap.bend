@@ -2,13 +2,12 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../sim_spec.bend as Ss
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
-import ../sim_heap.bend as Me9
 
 def flats.top(+own9: Dp9.Deep(), x: Ss.Fix, -m: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, live: SsQ.Here.live(Dp9.own(own9), x, Ss.Here{m, r, g, new, old})) -> Ow.Flats(Dp9.own(own9), m, Hp.Eng.max(g)):
   match x live:
