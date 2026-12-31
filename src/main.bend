@@ -126,6 +126,7 @@ import ./Compiler/Runtime/proofs/lane_real_asked.bend as LaneRealAsked
 import ./Targets/Spirv/Machine/proofs/passes_start.bend as LanePasses
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_outside.bend as LanesOutside
+import ./Targets/Spirv/Build/proofs/lanes_park.bend as LanesPark
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
