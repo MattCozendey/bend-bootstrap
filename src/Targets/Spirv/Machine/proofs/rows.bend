@@ -299,3 +299,31 @@ def row(c: Sh.Code, +n: U32, +us: L.Sets(), +vs: List<&2, U32>, +cs: St.Stores()
     case Sh.Code.case{+a, +d}:
       none({Me.Code.run(Sh.Code.case{a, d}, n, 0, 0, L.Puts(us, vs), St.After(cs, bs)) == Some{State(e, vs, bs)} : Maybe<&2, Me.St>}, e, h)
 
+
+# A question
+# ----------
+
+def then.end(m: Maybe<&2, Me.St>) -> {Me.St.then(m, ws => ds => Some{Me.St{ws, ds}}) == m : Maybe<&2, Me.St>}:
+  match m:
+    case None{}:
+      {==}
+    case Some{Me.St{_, _}}:
+      {==}
+
+# whether the answer x to the question t is yes: then a runs, else b, and d comes after it
+def ask(q: Bool, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +us: L.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +x: U32, +r: L.Room(vs), +g: L.Yes(L.Sets.ok(us)), +k: St.There(cs, bs), h: {Ev(t, n, us, vs, cs, bs) == Some{x} : Maybe<&2, U32>}, e: {U32.is_ne(x, 0) == q : Bool}) ->
+    {Me.Code.run(Sh.Code.if{t, a, b, d}, n, 0, 0, L.Puts(us, vs), St.After(cs, bs)) ==
+      Me.St.then(Bool.pick(Maybe<&2, Me.St>, q, Me.Code.run(a, n, 0, 0, L.Puts(us, vs), St.After(cs, bs)), Me.Code.run(b, n, 0, 0, L.Puts(us, vs), St.After(cs, bs))), ws => ds => Me.Code.run(d, n, 0, 0, ws, ds)) : Maybe<&2, Me.St>}:
+  +vz = L.Puts(us, vs)
+  +bz = St.After(cs, bs)
+  %e : {Me.Code.run(Sh.Code.if{t, a, b, d}, n, 0, 0, vz, bz) == Me.St.then(Bool.pick(Maybe<&2, Me.St>, _, Me.Code.run(a, n, 0, 0, vz, bz), Me.Code.run(b, n, 0, 0, vz, bz)), ws => ds => Me.Code.run(d, n, 0, 0, ws, ds)) : Maybe<&2, Me.St>}
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(t, n, vz, bz), Some{x}, Equal.trans(Maybe<&2, U32>, Me.Exp.eval(t, n, vz, bz), Ev(t, n, us, vs, cs, bs), Some{x}, ev(t, n, us, vs, cs, bs, r, g, k), h)) :
+    {Maybe.bind(&2, U32, Me.St, _, y => Me.St.then(Bool.pick(Maybe<&2, Me.St>, U32.is_ne(y, 0), Me.Code.run(a, n, 0, 0, vz, bz), Me.Code.run(b, n, 0, 0, vz, bz)), ws => ds => Me.Code.run(d, n, 0, 0, ws, ds))) ==
+      Me.St.then(Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), Me.Code.run(a, n, 0, 0, vz, bz), Me.Code.run(b, n, 0, 0, vz, bz)), ws => ds => Me.Code.run(d, n, 0, 0, ws, ds)) : Maybe<&2, Me.St>}
+  {==}
+
+# after a run of a that ends in e
+def step(+a: Sh.Code, +d: Sh.Code, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +ws: List<&2, U32>, +ds: Mm.Buffers, h: {Me.Code.run(a, n, 0, 0, vs, bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}) ->
+    {Me.St.then(Me.Code.run(a, n, 0, 0, vs, bs), us => cs => Me.Code.run(d, n, 0, 0, us, cs)) == Me.Code.run(d, n, 0, 0, ws, ds) : Maybe<&2, Me.St>}:
+  %Equal.sym(Maybe<&2, Me.St>, Me.Code.run(a, n, 0, 0, vs, bs), Some{Me.St{ws, ds}}, h) : {Me.St.then(_, us => cs => Me.Code.run(d, n, 0, 0, us, cs)) == Me.Code.run(d, n, 0, 0, ws, ds) : Maybe<&2, Me.St>}
+  {==}
