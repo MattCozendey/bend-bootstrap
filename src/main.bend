@@ -670,6 +670,8 @@ import ./Targets/Spirv/Build/proofs/seen_col/plain_gc_more.bend as SeenColPlainG
 import ./Targets/Spirv/Build/proofs/seen_col/all.bend as SpirvAll
 import ./Targets/Spirv/Machine/proofs/lane_open.bend as MachineLaneOpen
 import ./Targets/Spirv/Machine/proofs/operand_memory.bend as MachineOperandMemory
+import ./Targets/Spirv/Build/proofs/lanes_link.bend as SpirvLanesLink
+import ./Targets/Spirv/Build/proofs/lanes_turns_real.bend as SpirvLanesTurnsReal
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

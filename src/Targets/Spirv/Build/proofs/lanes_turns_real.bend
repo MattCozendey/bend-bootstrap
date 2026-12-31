@@ -14,7 +14,7 @@ import ../../Link/proofs/rel.bend as Lr
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_block.bend as Bl
-import ./lanes_turns.bend as Tu
+import ./lanes_turns_way.bend as Tu
 import ./lanes_follow.bend as Fo
 import ./lanes_real_offer.bend as Ro
 import ./lanes_arrives_real.bend as Re
