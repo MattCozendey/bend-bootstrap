@@ -79,3 +79,7 @@ FILES OF OTHER TRACKS THAT THIS ONE CHANGED, for the review at the end (no law c
 
 HOW TO CHECK FAST: from the root, `bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/hoist_run` (3 s). It takes only the defs that the file reaches, with the proofs of laws.
  tools/check.ts cannot judge hoist_run.bend by itself: "no term was found for the type of .. main.fine~memory". The whole book has to.
+
+PART A, THE SKELETON (statements only, no proofs)
+  src/Targets/Spirv/Build/proofs/lanes_rest.bend says what each file is for. Step is the premise of all laws. lanes_rest_all.bend joins: Rest.law (all but the lane l), then Fill.law (the owner's two clauses).
+  Not known yet: whether the premises Recs.known and Ids.noted follow from the state. The states with Halts.at (stop, off) are not in it.
