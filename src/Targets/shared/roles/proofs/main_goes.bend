@@ -414,3 +414,43 @@ def act.made(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps:
   (kw, (gw, (d, (act.words(y, q, max, ds, ps, fine, a, c, in, ss, xs, m, r, g, new, old, h, b, gs, fa, found, js, vals, f, gt, kt, few, hw, kw, gw, ek, eg, made, d, hd, ed, e30, u,
       Mc.args.load(js, 2n, Ss.Fix{y, q, max, ds, ps}, fine, h4, l4, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{3n+n, f}}, Gc.Tree.con{gt, Re.Trees.append(js, One(kt))}}, One(kt), w, as, hw4, Rt.L(0n), loc.zero(h4, w, [Nt.Wd.num{n}, j]), {==}, vals, Rt.L(2n), j, Se.exp.loc(h4, 2n, as, j, {==}), jt, hj)),
     act.stays(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, kw, gw, Join.trees(b, kt, gt), made, room, d, hd, ed, k, hk, e38)))))
+
+def join.shape(+b: Nat, +kw: Nt.Wd, +gw: Nt.Wd) -> Hp.Cell.shape(Nt.Cell.frame{}, Join.words(b, kw, gw)):
+  ({==}, ({==}, {==}))
+
+def act.offered.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +layout: Gc.Layout.fine(y), +fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps}), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(),
+  +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +gs: R.Funs(), +fa: Name(gs, Ma.Fun.act(b)), +found: Name(gs, Ma.Fun.resume(b)), +js: Gc.Tree, +vals: Mc.Values(js), +f: Nt.Fn, +gt: Gc.Tree, +kt: Gc.Tree, +few: Gc.Le(1n+Gc.Tree.count(js), Ma.Args.most()),
+  +hw: Ah.Holds(Kept(3n+Gc.Tree.count(js), f, gt, js, kt), m, new, old, Mk.Regs.next(r)), +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)), +e30: {Nt.Mem.get(m, 30n) == Nt.Wd.num{1n} : Nt.Wd}, +u: Nat,
+  loose: Mm.Loose(m), pk: Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(R.St(Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), r, g), Mc.Exp.last(Rt.L(0n)), [Mk.Regs.next(r)]) == Some{v} : Maybe<&2, Nt.Wd>}, Ah.Holds(kt, Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), new, old, v))),
+  pg: Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(R.St(Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), r, g), Nt.Exp.load{Rt.L(0n), 1n}, [Mk.Regs.next(r)]) == Some{v} : Maybe<&2, Nt.Wd>}, Ah.Holds(gt, Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), new, old, v)))) ->
+  Acted(u, b, y, q, max, a, c, ss, xs, m, r, g, new, old, gs, Nt.Wd.hdr{3n+Gc.Tree.count(js), f}, Re.Trees.append(js, One(St.Kept.tree(Nt.Wd.hdr{3n, Nt.Fn.rt{Ma.Code.join(b)}}, Re.Pair.trees(kt, gt))))):
+  match loose pk pg:
+    case Tuple{+d, Tuple{+cc, Tuple{+k, Tuple{Tuple{+ed, +hd}, Tuple{_, Tuple{+e38, +hk}}}}}} Tuple{+kw, Tuple{+ek, +hkw}} Tuple{+gw, Tuple{+eg, +hgw}}:
+      +m1 = {Nt.Wds.set(m, 30n, Nt.Wd.num{0n}) : T.Mem()}
+      act.made(y, q, max, ds, ps, fine, a, c, in, ss, xs, m, r, g, new, old, h, b, gs, fa, found, js, vals, f, gt, kt, few, hw, kw, gw, ek, eg,
+        Ke.cell.stand(y, layout, q, max, a, c, ss, xs, m1, r, g, new, old, in, Ke.low.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, in, h, 30n, Nt.Wd.num{0n}, low.rest()), Nt.Cell.frame{}, Join.words(b, kw, gw), Join.trees(b, kt, gt),
+          (Inl{({==}, {==})}, (hkw, (hgw, Unit{}))), join.shape(b, kw, gw), room), room, d, hd, ed, k, hk, e38, e30, u)
+
+def fix.layout(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -ds: List<&2, Fl.Block>, -ps: List<&2, Fs.Part>, fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps})) -> Gc.Layout.fine(y):
+  (h, _) = fine
+  h
+
+def last.at(js: Gc.Tree, +f: Nt.Fn, +gt: Gc.Tree, +kt: Gc.Tree) -> {Hp.Tree.at(Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{3n+Gc.Tree.count(js), f}}, Gc.Tree.con{gt, Re.Trees.append(js, One(kt))}}, 2n+Gc.Tree.count(js)) == Some{kt} : Maybe<&2, Gc.Tree>}:
+  Mc.append.at(js, kt)
+
+# FACT: Fun.act with a call that waits, in 2 steps
+def act.offered(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps}), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(),
+  +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +gs: R.Funs(), +fa: Name(gs, Ma.Fun.act(b)), +found: Name(gs, Ma.Fun.resume(b)), +js: Gc.Tree, +vals: Mc.Values(js), +f: Nt.Fn, +gt: Gc.Tree, +vg: Ss.T(Sh.Is.value(gt)), +kt: Gc.Tree, +vk: Ss.T(Sh.Is.value(kt)), +few: Gc.Le(1n+Gc.Tree.count(js), Ma.Args.most()),
+  +hw: Ah.Holds(Kept(3n+Gc.Tree.count(js), f, gt, js, kt), m, new, old, Mk.Regs.next(r)), +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)), +e30: {Nt.Mem.get(m, 30n) == Nt.Wd.num{1n} : Nt.Wd}, +loose: Mm.Loose(m), +u: Nat) ->
+  Acted(u, b, y, q, max, a, c, ss, xs, m, r, g, new, old, gs, Nt.Wd.hdr{3n+Gc.Tree.count(js), f}, Re.Trees.append(js, One(St.Kept.tree(Nt.Wd.hdr{3n, Nt.Fn.rt{Ma.Code.join(b)}}, Re.Pair.trees(kt, gt))))):
+  +m1 = {Nt.Wds.set(m, 30n, Nt.Wd.num{0n}) : T.Mem()}
+  +n = Gc.Tree.count(js)
+  +x = {Ss.Fix{y, q, max, ds, ps} : Ss.Fix}
+  +h1 = {Ss.Here{m1, r, g, new, old} : Ss.Here}
+  +w = Mk.Regs.next(r)
+  +zw = {Gc.Tree.con{gt, Re.Trees.append(js, One(kt))} : Gc.Tree}
+  +l1 = {here.live(y, q, max, ds, ps, a, c, ss, xs, m1, r, g, new, old, Ke.low.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, in, h, 30n, Nt.Wd.num{0n}, low.rest())) : Ss.Here.live(x, h1)}
+  +hw1 = {Ah.keep(Kept(3n+n, f, gt, js, kt), m, new, old, m1, new, old, Ke.low.keeps(y, q, max, a, c, m, r, g, new, old, in, Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h), 30n, Nt.Wd.num{0n}, low.rest()), w, hw) : Ah.Holds(Kept(3n+n, f, gt, js, kt), m1, new, old, w)}
+  act.offered.of(y, q, max, ds, ps, fix.layout(y, q, max, ds, ps, fine), fine, a, c, in, ss, xs, m, r, g, new, old, h, b, gs, fa, found, js, vals, f, gt, kt, few, hw, room, e30, u, loose,
+    Mc.last.exp(x, fine, h1, l1, 2n+n, f, zw, w, [w], hw1, Rt.L(0n), loc.zero(h1, w, Nil{}), Sg.fits.less(3n+n, 27n, few3(n, few), {==}), kt, last.at(js, f, gt, kt), vk),
+    Sh.load(x, fine, h1, l1, Nt.Cell.frame{}, {==}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{3n+n, f}}, zw}, w, hw1, 1n, gt, {==}, vg, Rt.L(0n), [w], loc.zero(h1, w, Nil{})))
