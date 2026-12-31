@@ -39,6 +39,8 @@ FOURTH TASK, Main.step.law:
  main_step_law  Wasm.step.law, Spirv.step.law: Main.step.law at the bound of ends_law.bend, for any steps ~bk of Main.block.law. PREMISES (Open, n times): Main.block.law and Turns.live. All
                 other laws are filled in. Small book with their real proofs (ceb87dcc) 44,364 of 44,364 defs; it needs the front end of wip/engine 78ac8ac8 (front.sh, FRONT=) and its src/Front/short.ts.
  MERGED for it: simoutput f2e9dd79, turnsend 4f0f01d3, sim a519953b, built 96ed3810, rolemsg c7643f08, codec 88479471. Repairs: Bytes.exact in end_main and done_law, Now.is_placed in cut_hook.
+ main_both      wasm.of, wasm, spirv: Main.law for both targets, from Main.block.law and Turns.live alone (03827ecf). Small book 44,978 of 44,978 defs. Stocks is a recursion on n when both are closed defs.
+ WHOLE BOOK: ceb87dcc does not compile (goes_slot slot.map has no use); a1d5069a imports role_plain.bend for it, and its run has not ended yet.
  d81ea460 has no whole-book verdict: the old front end is out of memory there.
 
 FOR THE JOIN with a role.bend that has Bytes.exact (wip/rolecall e7315959): git apply handover/simrow_exact.patch (main_pulse, main_chain). In a copy of that tree main_pulse is 1,707 of 1,707 defs.
