@@ -52,9 +52,9 @@ const MODES = ["rounds", "given", "taken"] as const;
 
 const getBytes = (...numbers: readonly number[]): Bytes => new Uint8Array(Uint32Array.from(numbers).buffer);
 
-const getNext = (x: number): number => (Math.imul(x, 1664525) + 1) >>> 0;
+export const getNext = (x: number): number => (Math.imul(x, 1664525) + 1) >>> 0;
 
-const getMix = (a: number, b: number): number => (Math.imul(a, 2654435761) + b) >>> 0;
+export const getMix = (a: number, b: number): number => (Math.imul(a, 2654435761) + b) >>> 0;
 
 const getStirred = (steps: number, x: number): number => Array.from({ length: steps }).reduce<number>(getNext, x);
 

@@ -13,13 +13,14 @@ import { basename, dirname, join, resolve } from "node:path";
 import { stop } from "../../../Compiler/bench/programs.ts";
 import { getArgs, getOutcome as getHostOutcome, REPO, run, runModule, SEED } from "../../../Shared/shared.ts";
 import { getBook, getDefs } from "../../../Solver/scripts/bytes.ts";
-import { type Case, type End, type Built, getBuilt, getLeast, getSpirvCompiler, getSpirvHost, getWasm, getWorkCase, getWrong } from "../../shared/tests/gates.ts";
+import { type Case, type End, type Built, getBuilt, getLeast, getMix, getNext, getSpirvCompiler, getSpirvHost, getWasm, getWorkCase, getWrong } from "../../shared/tests/gates.ts";
 import { getSpirvMachine } from "../../Spirv/Model/host.ts";
 import { getWasmMachine } from "../../Wasm/Model/host.ts";
 import { chooseAll, type Choice, getListed } from "../Model/choice.ts";
 import type { Bytes, End as Stop, Machine } from "../Model/machine.ts";
 import { getOutcome, type Outcome } from "../Model/raw.ts";
 import { COPY, getCoordinator, getPacketed, getScripted, HALT, OPEN, PART, RUN, type Seen, WAIT } from "./coordinator.ts";
+import { getManyCoordinator, getPlaced, type Work } from "./many.ts";
 import { getFailing, getFixed, getLimited } from "./modules.ts";
 
 // types
@@ -28,6 +29,7 @@ import { getFailing, getFixed, getLimited } from "./modules.ts";
 type Session = { readonly said: readonly string[]; readonly end: Outcome | Stop };
 
 type Roles = {
+  readonly coordinate?: (coordinator: Machine) => Machine;
   readonly main?: () => Machine;
   readonly helper?: () => Machine;
   readonly ordinary?: () => Machine;
@@ -37,8 +39,9 @@ type Roles = {
   readonly responses?: number;
 };
 
-// delivered: how many results main must have used, when that is known. replays: any when both ways are right
-type Want = { readonly delivered?: number; readonly falls?: string; readonly replays?: number | "any"; readonly session?: Session };
+// delivered: how many results main must have used, when that is known. ended: how many coordinators ended without a result, so that
+// the ordinary program ran in their place. replays: any when both ways are right
+type Want = { readonly delivered?: number; readonly falls?: string; readonly replays?: number | "any"; readonly ended?: number; readonly session?: Session };
 
 // constants
 
@@ -51,6 +54,8 @@ const TWO = "def one() -> U32:\n  2\n";
 
 const ROUNDS_FILE = join(REPO, "src/Targets/Pair/tests/progs/rounds.bend");
 const SPLIT_FILE = join(REPO, "src/Targets/Pair/tests/progs/split.bend");
+const MANY_FILE = join(REPO, "src/Targets/Pair/tests/progs/many.bend");
+const MANY = 1000;
 const ROUNDS = 3;
 const CALL_DEPTH = 3;
 const LEAVES = 2 ** CALL_DEPTH;
@@ -172,6 +177,7 @@ if (rightLeaves !== ROUNDS * 2 * LEAVES || right.said.length !== ROUNDS) stop(`t
 
 const runPair = (label: string, roles: Roles, want: Want): void => {
   const {
+    coordinate = (coordinator: Machine) => coordinator,
     main = () => getWasmMachine(splitModule),
     helper: getHelper = () => getGpu(),
     ordinary = () => getWasmMachine(roundsModule),
@@ -181,8 +187,10 @@ const runPair = (label: string, roles: Roles, want: Want): void => {
   } = roles;
   const seen: Seen = { started: 0, delivered: 0, falls: [], replays: 0 };
   const { said, ask } = getUser(responses);
+  let ended = 0;
   const end = getOutcome({
-    coordinator: () => getCoordinator({ helpers: ROUNDS, isPatient }, seen),
+    coordinator: () => coordinate(getCoordinator({ helpers: ROUNDS, isPatient }, seen)),
+    onFall: () => (ended += 1),
     roles: [() => getPacketed(main()), ...Array.from({ length: ROUNDS }, () => getHelper)],
     ordinary,
     input,
@@ -195,11 +203,12 @@ const runPair = (label: string, roles: Roles, want: Want): void => {
   const isRight =
     said.join() === session.said.join() &&
     end.kind === session.end.kind &&
-    (end.kind !== "halt" || (mix === rightMix && delivered === (seen.replays > 0 ? 0 : seen.delivered))) &&
+    (end.kind !== "halt" || (mix === rightMix && delivered === (seen.replays + ended > 0 ? 0 : seen.delivered))) &&
     (want.delivered ?? seen.delivered) === seen.delivered &&
     (falls ?? seen.falls.join()) === seen.falls.join() &&
-    (replays === "any" || seen.replays === replays);
-  check(label, isRight, `${end.kind}, ${seen.started} calls started, ${seen.delivered} delivered, falls: ${seen.falls.join() || "none"}, replays ${seen.replays}`);
+    (replays === "any" || seen.replays === replays) &&
+    ended === (want.ended ?? 0);
+  check(label, isRight, `${end.kind}, ${seen.started} calls started, ${seen.delivered} delivered, falls: ${seen.falls.join() || "none"}, replays ${seen.replays}, ends of the coordinator ${ended}`);
 };
 
 // each list of offers
@@ -231,6 +240,9 @@ runPair(
   { main: () => getWasmMachine(JUNK), ordinary: () => getFixed([{ kind: "reply", bytes: Uint8Array.of(1) }, { kind: "reply", bytes: Uint8Array.of(2) }, { kind: "no_result" }]) },
   { replays: 1, session: { said: ["01", "02"], end: { kind: "no_result" } } },
 );
+// in the middle of the run, after a request to the user
+runPair("a coordinator without memory", { coordinate: (coordinator) => getFailing(coordinator, 6, full) }, { ended: 1 });
+runPair("a coordinator without memory at its start", { coordinate: (coordinator) => getFailing(coordinator, 0, full) }, { ended: 1 });
 runPair("a user that leaves", { responses: 1 }, { session: getAlone(getWasmMachine(roundsModule), input, 1) });
 
 // copies: the first request of rounds.bend, found in the first pages that have it, stays the same while the machine goes on
@@ -252,6 +264,35 @@ const getCopied = (getMachine: () => Machine, at: number, size: number): Uint8Ar
   const copy = Buffer.from(getCopied(getMachine, at, request.length));
   check(`a copy from ${name}`, at >= 0 && copy.equals(request), `${copy.length} bytes from ${at}`);
 });
+
+// many calls in one step (many.bend). Steps and requests must be those of a few calls, and a step of the helper must take fewer
+// dispatches than it has calls. most: how many calls the helper gets in a step
+const many = getSessionBuilt(work, compiler, MANY_FILE);
+const [manyModule, manyProgram] = [getModule(many.wasm), getModule(many.spirv)];
+const getMany = (count: number, most: number): Work & { readonly isRight: boolean; readonly dispatches: number } => {
+  const done: Work = { steps: [0, 0], requests: 0 };
+  const helperMachine = getSpirvMachine(manyProgram, { device, maxPages: 0, lose: -1 });
+  const end = getOutcome({
+    coordinator: () => getManyCoordinator(most, done),
+    roles: [() => getPlaced(getWasmMachine(manyModule)), () => getPlaced(helperMachine)],
+    ordinary: () => getFixed([]),
+    input: new Uint8Array(Uint32Array.of(count, Number(seedArg)).buffer),
+    ask: () => undefined,
+    choose: chooseAll,
+  });
+  const sum = Array.from({ length: count }, (_, k) => k + 1).reduce((all, t) => (all + getMix(t, getNext(getMix(Number(seedArg), t)))) >>> 0, 0);
+  const isRight = end.kind === "halt" && Buffer.from(end.bytes).equals(Buffer.from(Uint32Array.of(sum).buffer));
+  return { ...done, isRight, dispatches: helperMachine.getDispatches() };
+};
+const few = getMany(10, 10);
+const all = getMany(MANY, MANY);
+[few, all].forEach(({ isRight, steps, requests, dispatches }, k) =>
+  check(
+    `${[10, MANY][k]} calls in one step`,
+    isRight && steps.join() === "2,1" && requests === 3 && dispatches < MANY,
+    `steps of main and helper ${steps.join(" and ")}, ${requests} requests, ${dispatches} dispatches`,
+  ),
+);
 
 console.log(`${cases} cases of a pair on ${device || "the first device"}; ${failures.length} failures`);
 failures.forEach((line) => console.error(line));

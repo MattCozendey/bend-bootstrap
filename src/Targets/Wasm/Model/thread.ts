@@ -58,7 +58,8 @@ const getTurn = ({ memory, alloc, run }: Exports): Kind => {
     numbers[FROM] = from;
     numbers[SIZE] = length;
   }
-  return status < RUN_ENDS ? ENDS[status]! : "unsupported";
+  if (status >= RUN_ENDS) throw Error(`the module gives the unknown status ${status}`);
+  return ENDS[status]!;
 };
 
 const tryTurn = (exports: Exports): Kind => {
@@ -67,9 +68,8 @@ const tryTurn = (exports: Exports): Kind => {
   } catch (error) {
     if (error instanceof WebAssembly.RuntimeError) return "trap";
     if (error instanceof RangeError) return "out_of_stack";
-    // the host waits for an end, so a fault of this file is a wrong one
     console.error(error);
-    return "unsupported";
+    return "fault";
   }
 };
 
