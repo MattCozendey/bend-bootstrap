@@ -25,9 +25,15 @@ STATE 2026-12-31, THE PARTS OF LANE.LAW (M = src/Targets/Spirv/Machine/proofs, B
      own record are in the memory.
  D9  Park. M/park_away.bend `away` (5269): Park and all passes of the way out. M/park_home.bend `home` (5448, 5537 after the merge): all passes of the way back, with Clean and Top. In both the other lanes may write between the passes
      what they want but the slice, the parked place and the sizes (park_among.bend, Others). A lane that is alone: take the same buffers for Others.
- learns  M/learn_step.bend (5371), M/learn_walk.bend (5413) `steps`: m steps of the walk go m frames down. KF counts the forks; the second time those with a number below 24 become entries (All.noted).
+ learns  THE WALK IS DONE, on the state. B/lanes_learns.bend `learned` (2609 found, 0 refused, by handover/tools/ask2.sh): the lane is at the frame l, h of the jump, whose word holds the frames f on fs, and tracks nothing. After m passes
+     of G.Learn.pass and the last one it Tracks (J.Tracks of B/lanes_jumps.bend) the lowest 24 forks of its stack, or none when its turns ended first. Stage 0, mode none, Room.now, Noted.fine for the call c, only its list is written.
+     The parts: M/learn_step, learn_walk, learn_pass (words); B/lanes_chain (a word that holds frames points to the first one, and so on to the bottom frame); B/lanes_stack (the same in the buffer: Ls.Stack); B/lanes_few (a stack has
+     no more frames than the memory has words, so the count fits); B/lanes_learned (the memory with the entries); B/lanes_learn_cut (the turns ended first: 24 blank words); B/lanes_learn_top (Learn.end with Top).
+     M/pass_slice.bend `lifted`: a late pass (Learn or Park) that is proven on the view of a lane is the pass on its slice.
 OPEN, in this order
- 1. learns: a whole pass (four steps, then the question), all passes, Learn.end with Top. Top of park_top.bend is proven for 8 entries, the walk finds up to 24: the bound there has to go to 24. Then on the slice (lemma `slice` of
-    M/slice.bend), and Turn.law(Deed.learns{}) of B/lanes_lane.bend (wip/simrow).
- 2. Park as one law with Park.look: packet has Look.law (B/lanes_park.bend). Its Has.all of Back.law is the first premise of `home` (Returning). Then Back.law and Turn.law(Deed.parks{}) of B/lanes_lane.bend, by Saved of lanes_lane_end.bend.
- 3. src/main.bend does not import start_all, end_means, park_away, park_home, learn_walk yet. Then the whole book.
+ 1. Turn.law(Deed.learns{}): a) the turn that begins the walk, as a whole pass on the slice: Before.learns.law of wip/workroom is about G.Before; b) `learned` on the slice, pass by pass; c) THE JUMP COMES AGAIN, in the next pass. It always
+    does, also with no turn left: Group.turn does a turn and then sets Run to 0. So the law ends behind this jump, at the start of the next call d. There the state can say it: N.Lane.goes says what the lane noted since its call, and the frames
+    that Learn found were there before the call. In the middle, between walk and jump, no Saved holds. For c the lemma about a jump has to begin at J.Tracks in the memory as it is now, and not at Works.
+ 2. Park as one law with Park.look: packet has Look.law (B/lanes_park.bend). Its Has.all of Back.law is the first premise of `home` (Returning). Then Back.law and Turn.law(Deed.parks{}) of B/lanes_lane.bend.
+    e <= 8 at Park: Fc <= 8 always, and Ent = Fc in F (Join is not 0). Asked in 36 runs, never false.
+ 3. The whole book (the supervisor judges the joined tree).

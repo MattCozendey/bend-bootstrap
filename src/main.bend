@@ -457,6 +457,12 @@ import ./Targets/Spirv/Build/proofs/lanes_joined.bend as SpirvLanesJoined
 import ./Targets/Spirv/Build/proofs/lanes_past.bend as SpirvLanesPast
 import ./Targets/Spirv/Build/proofs/lanes_back.bend as SpirvLanesBack
 import ./Targets/Spirv/Build/proofs/lanes_popped.bend as SpirvLanesPopped
+import ./Targets/Spirv/Machine/proofs/start_all.bend as LaneStartAll
+import ./Targets/Spirv/Machine/proofs/end_means.bend as LaneEndMeans
+import ./Targets/Spirv/Machine/proofs/park_home.bend as LaneParkHome
+import ./Targets/Spirv/Machine/proofs/park_away.bend as LaneParkAway
+import ./Targets/Spirv/Machine/proofs/pass_slice.bend as LanePassSlice
+import ./Targets/Spirv/Build/proofs/lanes_learns.bend as SpirvLanesLearns
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/live_laws.bend as RolesLiveLaws
