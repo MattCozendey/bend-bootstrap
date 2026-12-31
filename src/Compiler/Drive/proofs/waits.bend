@@ -43,6 +43,14 @@ def two.no(-G: Type, -m: MS(), a: {m == Some{Ki.Sort.list{}} : MS()}, b: {m == S
 def none.no(-G: Type, -k: Ki.Sort, a: {None{} == Some{k} : MS()}) -> G:
   K.ff(G, (%a : {False{} == is_some(_) : Bool}; {==}))
 
+def fst(-A: Data, -B: Data, h: R.P2(A, B)) -> A:
+  (a, _) = h
+  a
+
+def snd(-A: Data, -B: Data, h: R.P2(A, B)) -> B:
+  (_, b) = h
+  b
+
 # Levels
 # ------
 
@@ -255,3 +263,260 @@ def term.waits(c: Cd.Code, +kd: List<&2, Cd.Def>, +ks: List<&2, Ki.Sort>, -r: Ki
       {==}
     case Cd.Code.stuck{}:
       {==}
+
+# States
+# ------
+
+# the values of the list v
+def Val.count(v: Cd.Val) -> Nat:
+  match v:
+    case Cd.Val.con{_, b}:
+      1n+Val.count(b)
+    case _:
+      0n
+
+# the first of the frames fs waits for a list
+def Top.waits(fs: List<&2, Cd.Frame>) -> Bool:
+  match fs:
+    case Con{Cd.Frame{f, vs}, _}:
+      Dr.List.waits(f, Val.count(vs))
+    case Nil{}:
+      False{}
+
+# the code c is one instruction, which gives the value of a term
+def Code.is_end(c: Cd.Code) -> Bool:
+  match c:
+    case Cd.Code.lit{_}:
+      True{}
+    case Cd.Code.eval{_}:
+      True{}
+    case Cd.Code.app{_, _, _}:
+      True{}
+    case Cd.Code.apply{_, _, _}:
+      True{}
+    case Cd.Code.call{_, _}:
+      True{}
+    case Cd.Code.jump{_}:
+      True{}
+    case Cd.Code.min{_, _}:
+      True{}
+    case _:
+      False{}
+
+def Tops(c: Cd.Code, fs: List<&2, Cd.Frame>) -> Bool:
+  Bool.or(Bool.not(Code.is_end(c)), Bool.not(Top.waits(fs)))
+
+# no value of the environment e, from the level l on, is a term where the code c waits for a list
+def Fits(+c: Cd.Code, e: Cd.Val, +l: Nat) -> Bool:
+  match e:
+    case Cd.Val.con{v, rest}:
+      Bool.and(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(Ks.Val.is_term(v))), Fits(c, rest, 1n+l))
+    case _:
+      True{}
+
+def State.takes(s: Cd.State) -> Bool:
+  match s:
+    case Cd.State{+c, e, fs}:
+      Bool.and(Tops(c, fs), Fits(c, e, 0n))
+
+def end.term(c: Cd.Code, -kd: List<&2, Cd.Def>, -ks: List<&2, Ki.Sort>, -r: Ki.Sort, h: Ki.Kd(c, kd, ks, r), e: {Code.is_end(c) == True{} : Bool}) -> Ki.Term(r):
+  match c:
+    case Cd.Code.lit{_}:
+      (_, t) = h
+      t
+    case Cd.Code.eval{_}:
+      (_, t) = h
+      t
+    case Cd.Code.app{_, _, _}:
+      (_, (_, t)) = h
+      t
+    case Cd.Code.apply{_, _, _}:
+      (_, (_, t)) = h
+      t
+    case Cd.Code.call{_, _}:
+      (_, t) = h
+      t
+    case Cd.Code.jump{_}:
+      h
+    case Cd.Code.min{_, _}:
+      (_, (_, t)) = h
+      t
+    case Cd.Code.ret{_}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.push{_, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.tup{_, _, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.con{_, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.clo{_, _, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.exp{_, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.pap{_, _, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.open{_, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.split{_, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.unpair{_, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.data{_, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.mat{_, _, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.case{_, _, _, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.rfl{_, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.cut{_, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.more{_, _, _}:
+      K.ff(Ki.Term(r), e)
+    case Cd.Code.stuck{}:
+      K.ff(Ki.Term(r), e)
+
+def env.count(v: Cd.Val, ks: List<&2, Ki.Sort>, -kd: List<&2, Cd.Def>, w: Ki.Wf(v, kd, Ki.Shape.env{ks})) -> {Val.count(v) == List.length(&2, Ki.Sort, ks) : Nat}:
+  match v ks:
+    case Cd.Val.nil{} Nil{}:
+      {==}
+    case Cd.Val.con{_, +b} Con{_, +rest}:
+      (_, k) = w
+      Equal.cong(Nat, Nat, z => 1n+z, Val.count(b), List.length(&2, Ki.Sort, rest), env.count(b, rest, kd, k))
+    case Cd.Val.nil{} Con{_, _}:
+      Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
+    case Cd.Val.con{_, +b} Nil{}:
+      Empty.absurd({1n+Val.count(b) == 0n : Nat}, w)
+    case Cd.Val.lab{_} _:
+      Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
+    case Cd.Val.rfl{} _:
+      Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
+    case Cd.Val.opq{} _:
+      Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
+    case Cd.Val.tup{_, _, _} _:
+      Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
+    case Cd.Val.fun{_, _, _} _:
+      Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
+    case Cd.Val.exp{_, _} _:
+      Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
+    case Cd.Val.pap{_, _, _} _:
+      Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
+
+# a frame that waits for a term, as the kinds say, does not wait for a list
+def top.term(fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, h: Ki.Fr(fs, kd, Ki.Sort.term{})) -> No(Top.waits(fs)):
+  match fs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Frame{+f, +vs}, _}:
+      (+ks, (+k, (w, (g, _)))) = h
+      %Equal.sym(Nat, Val.count(vs), List.length(&2, Ki.Sort, ks), env.count(vs, ks, kd, w)) : No(Dr.List.waits(f, _))
+      term.waits(f, kd, Ki.Sorts.snoc(ks, Ki.Sort.term{}), k, List.length(&2, Ki.Sort, ks), g, at.last(ks, Ki.Sort.term{}))
+
+def tops.of(b: Bool, +c: Cd.Code, +fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, -ks: List<&2, Ki.Sort>, -r: Ki.Sort, e: {Code.is_end(c) == b : Bool}, h: Ki.Kd(c, kd, ks, r), g: Ki.Fr(fs, kd, r)) -> R.True(Bool.or(Bool.not(b), Bool.not(Top.waits(fs)))):
+  match b:
+    case True{}:
+      %Equal.sym(Bool, Top.waits(fs), False{}, top.term(fs, kd, (%Equal.sym(Ki.Sort, Ki.Sort.term{}, r, end.term(c, kd, ks, r, h, e)) : Ki.Fr(fs, kd, _); g))) : R.True(Bool.or(False{}, Bool.not(_)))
+      {==}
+    case False{}:
+      {==}
+
+def val.list(v: Cd.Val, -kd: List<&2, Cd.Def>, w: Ki.Wf(v, kd, Ki.Shape.one{Ki.Sort.list{}})) -> No(Ks.Val.is_term(v)):
+  match v:
+    case Cd.Val.nil{}:
+      {==}
+    case Cd.Val.con{_, _}:
+      {==}
+    case Cd.Val.lab{_}:
+      Empty.absurd(No(True{}), w)
+    case Cd.Val.rfl{}:
+      Empty.absurd(No(True{}), w)
+    case Cd.Val.opq{}:
+      Empty.absurd(No(True{}), w)
+    case Cd.Val.tup{_, _, _}:
+      Empty.absurd(No(True{}), w)
+    case Cd.Val.fun{_, _, _}:
+      Empty.absurd(No(True{}), w)
+    case Cd.Val.exp{_, _}:
+      Empty.absurd(No(True{}), w)
+    case Cd.Val.pap{_, _, _}:
+      Empty.absurd(No(True{}), w)
+
+def or.t(a: Bool) -> R.True(Bool.or(a, True{})):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def one.fits(k: Ki.Sort, +c: Cd.Code, +v: Cd.Val, +l: Nat, +kd: List<&2, Cd.Def>, +ks: List<&2, Ki.Sort>, -r: Ki.Sort, h: Ki.Kd(c, kd, ks, r), w: Ki.Wf(v, kd, Ki.Shape.one{k}), a: {Ki.Sorts.at(ks, l) == Some{k} : MS()}) ->
+  R.True(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(Ks.Val.is_term(v)))):
+  match k:
+    case Ki.Sort.term{}:
+      %Equal.sym(Bool, Dr.List.waits(c, l), False{}, term.waits(c, kd, ks, r, l, h, a)) : R.True(Bool.or(Bool.not(_), Bool.not(Ks.Val.is_term(v))))
+      {==}
+    case Ki.Sort.list{}:
+      %Equal.sym(Bool, Ks.Val.is_term(v), False{}, val.list(v, kd, w)) : R.True(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(_)))
+      or.t(Bool.not(Dr.List.waits(c, l)))
+
+# js are the sorts ks from the level l on
+def Levels(-js: List<&2, Ki.Sort>, l: Nat, ks: List<&2, Ki.Sort>) -> Data:
+  match l ks:
+    case 0n ks0:
+      {ks0 == js : List<&2, Ki.Sort>}
+    case 1n+p Con{_, rest}:
+      Levels(js, p, rest)
+    case 1n+_ Nil{}:
+      Empty
+
+def levels.head(-k: Ki.Sort, -more: List<&2, Ki.Sort>, ks: List<&2, Ki.Sort>, l: Nat, h: Levels(Con{k, more}, l, ks)) -> {Ki.Sorts.at(ks, l) == Some{k} : MS()}:
+  match ks l:
+    case +ks0 0n:
+      %Equal.sym(List<&2, Ki.Sort>, ks0, Con{k, more}, h) : {Ki.Sorts.at(_, 0n) == Some{k} : MS()}
+      {==}
+    case Con{_, +rest} 1n+(+p):
+      levels.head(k, more, rest, p, h)
+    case Nil{} 1n+(+p):
+      Empty.absurd({Ki.Sorts.at(Nil{}, 1n+p) == Some{k} : MS()}, h)
+
+def levels.tail(-k: Ki.Sort, +more: List<&2, Ki.Sort>, ks: List<&2, Ki.Sort>, l: Nat, h: Levels(Con{k, more}, l, ks)) -> Levels(more, 1n+l, ks):
+  match ks l:
+    case +ks0 0n:
+      %Equal.sym(List<&2, Ki.Sort>, ks0, Con{k, more}, h) : Levels(more, 1n, _)
+      {==}
+    case Con{_, +rest} 1n+(+p):
+      levels.tail(k, more, rest, p, h)
+    case Nil{} 1n+(+p):
+      Empty.absurd(Levels(more, 2n+p, Nil{}), h)
+
+# js: the sorts of the values of e, which are those from the level l on
+def fits.of(e: Cd.Val, js: List<&2, Ki.Sort>, +c: Cd.Code, +l: Nat, +kd: List<&2, Cd.Def>, +ks: List<&2, Ki.Sort>, -r: Ki.Sort, +h: Ki.Kd(c, kd, ks, r), w: Ki.Wf(e, kd, Ki.Shape.env{js}),
+  +at: Levels(js, l, ks)) -> R.True(Fits(c, e, l)):
+  match e js:
+    case Cd.Val.con{+v, +rest} Con{+k, +more}:
+      (w1, w2) = w
+      K.and.i(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(Ks.Val.is_term(v))), Fits(c, rest, 1n+l), one.fits(k, c, v, l, kd, ks, r, h, w1, levels.head(k, more, ks, l, at)), fits.of(rest, more, c, 1n+l, kd, ks, r, h, w2, levels.tail(k, more, ks, l, at)))
+    case Cd.Val.con{+v, +rest} Nil{}:
+      Empty.absurd(R.True(Fits(c, Cd.Val.con{v, rest}, l)), w)
+    case Cd.Val.nil{} _:
+      {==}
+    case Cd.Val.lab{_} _:
+      {==}
+    case Cd.Val.rfl{} _:
+      {==}
+    case Cd.Val.opq{} _:
+      {==}
+    case Cd.Val.tup{_, _, _} _:
+      {==}
+    case Cd.Val.fun{_, _, _} _:
+      {==}
+    case Cd.Val.exp{_, _} _:
+      {==}
+    case Cd.Val.pap{_, _, _} _:
+      {==}
+
+def takes.of(s: Cd.State, +kd: List<&2, Cd.Def>, w: Ki.Ws(s, kd)) -> R.True(State.takes(s)):
+  match s:
+    case Cd.State{+c, +e, +fs}:
+      (+ks, (+r, (a, (+b, d)))) = w
+      K.and.i(Tops(c, fs), Fits(c, e, 0n), tops.of(Code.is_end(c), c, fs, kd, ks, r, {==}, b, d),
+        fits.of(e, ks, c, 0n, kd, ks, r, b, a, {==}))

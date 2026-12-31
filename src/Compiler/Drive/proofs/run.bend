@@ -17,6 +17,8 @@ import ../../Code/proofs/whole.bend as W
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
 import ../../Naive/turns.bend as Nu
+import ../../Naive/proofs/way.bend as Wy
+import ../../Code/proofs/kinds.bend as Ki
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -45,11 +47,22 @@ def Turn.start.if(+fd: Bool, k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: Lis
 def Turn.start(k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: List<&2, Word(8n)>) -> Cd.Step:
   Turn.start.if(Bw.Book.found(ds), k, ds, i)
 
-# the run of x is a turn of a session with its book
+# the step s, as K does it with the code of the whole book (fd)
+def Step.with(fd: Bool, s: Cd.Step) -> Cd.Step:
+  match fd:
+    case True{}:
+      W.Step.whole(s)
+    case False{}:
+      s
+
+# K runs with types from the step s (../../Naive/proofs/way.bend), and each value there has a kind
+def Typed(+ds: List<&2, Bk.Def>, -s: Cd.Step) -> Data:
+  R.P2(Wy.Nx<ds, s>, Ki.Wp(s, Nv.Book.code(ds)))
+
+# the run of x starts with types: it is a turn of a session with its book (run_turn.bend: turn.real), or it
+# goes on from a frame of such a run
 def Real(+x: R.Cx) -> Data:
-  Sigma<&2, &2, List<&2, List<&2, Word(8n)>>, js => Sigma<&2, &2, Maybe<&2, Cd.Val>, k => Sigma<&2, &2, List<&2, Word(8n)>, i =>
-    R.P3(Nu.Waits(js, k, D.Env.book(R.Cx.env(x))), {R.Cx.at(x, 0n) == Turn.start(k, D.Env.book(R.Cx.env(x)), i) : Cd.Step},
-      {R.Cx.words(x) == Nu.Start.words(k, i) : Nat})>>>
+  Sigma<&2, &2, Cd.Step, s => R.P2(Typed(D.Env.book(R.Cx.env(x)), s), {R.Cx.at(x, 0n) == Step.with(Bw.Book.found(D.Env.book(R.Cx.env(x))), s) : Cd.Step})>
 
 # Lists
 # -----
