@@ -8,6 +8,7 @@ out=['\n'.join(im)+'''
 import ../../Machine/proofs/late_text.bend as X
 import ../../Machine/proofs/late.bend as La
 import ./lanes_adopt.bend as Da
+import ./lanes_ends.bend as En
 
 # The first lane takes the value of a late entry, in the words of the state
 # ===========================================================================
@@ -53,30 +54,6 @@ def Late.none.law() -> Type:
 
 # Their proofs
 # ------------
-
-# a run has one end
-def Kept(+bs: Mm.Buffers, +cs: Mm.Buffers, +j: U32) -> Data:
-  Gc.And({Me.Read(cs, 0, j) == Me.Read(bs, 0, j) : Maybe<&2, U32>}, {W.Size(cs, 0) == W.Size(bs, 0) : Maybe<&2, U32>})
-
-def Bs.of(+bs: Mm.Buffers, m: Maybe<&2, Me.St>) -> Mm.Buffers:
-  match m:
-    case Some{Me.St{_, cs}}:
-      cs
-    case None{}:
-      bs
-
-def kept.of(z: R.State, +m: Maybe<&2, Me.St>, +vs: List<&2, U32>, +fs: V.Facts(), +bs: Mm.Buffers, +rs: Ar.Areas(), +s: U32, +j: U32, +cs: Mm.Buffers, e: {m == Some{Me.St{L.Puts(V.Un(R.State.us(z), rs), vs), cs}} : Maybe<&2, Me.St>}, q: R.Ends(m, z, vs, fs, bs, rs, s, 0, j)) -> Kept(bs, cs, j):
-  match z e q:
-    case R.State{+us, _} e Tuple{+ds, (run, (_, (_, k)))}:
-      +ws = L.Puts(V.Un(us, rs), vs)
-      %Equal.cong(Maybe<&2, Me.St>, Mm.Buffers, z => Bs.of(bs, z), Some{Me.St{ws, ds}}, Some{Me.St{ws, cs}}, Equal.trans(Maybe<&2, Me.St>, Some{Me.St{ws, ds}}, m, Some{Me.St{ws, cs}}, Equal.sym(Maybe<&2, Me.St>, m, Some{Me.St{ws, ds}}, run), e)) : Kept(bs, _, j)
-      k
-
-def open(z: R.State, +m: Maybe<&2, Me.St>, +vs: List<&2, U32>, +fs: V.Facts(), +bs: Mm.Buffers, +rs: Ar.Areas(), +s: U32, +i: U32, +j: U32, q: R.Ends(m, z, vs, fs, bs, rs, s, i, j)) ->
-  Hp.Ex(Mm.Buffers, cs => Gc.And({m == Some{Me.St{L.Puts(V.Un(R.State.us(z), rs), vs), cs}} : Maybe<&2, Me.St>}, Gc.And(V.All(R.State.ps(z), rs, s, cs), {Me.Read(cs, i, j) == Me.Read(bs, i, j) : Maybe<&2, U32>}))):
-  match z q:
-    case R.State{_, _} Tuple{+cs, (run, ((_, (_, (_, al))), (_, (k, _))))}:
-      (cs, (run, (al, k)))
 
 ''']
 w=out.append
@@ -137,7 +114,7 @@ for f in range(8):
 ''')
   Z=f'R.State{{{SETS(f)}, {words(f,NEW)}}}'
   ENDS=lambda i,j:f'R.Ends({RUN}, {Z}, vs, X.Facts({ST}, fc, ready, own), bs, {RS}, {ST}, {i}, {j})'
-  w(f'''def both.n{f}({B}, +cs: Mm.Buffers, +sm: Sw.Small(two), +lf: Li.Le(Nat.add(Nat.double(fp), 4n), Sl.Slice.size(two)), +he: V.Holds(1n, 47, e, {RS}, {ST}, bs), +vw: S.View.of(bs, l, two, v), +al: V.All({words(f,NEW)}, {RS}, {ST}, cs), k: Kept(bs, cs, {a47})) ->
+  w(f'''def both.n{f}({B}, +cs: Mm.Buffers, +sm: Sw.Small(two), +lf: Li.Le(Nat.add(Nat.double(fp), 4n), Sl.Slice.size(two)), +he: V.Holds(1n, 47, e, {RS}, {ST}, bs), +vw: S.View.of(bs, l, two, v), +al: V.All({words(f,NEW)}, {RS}, {ST}, cs), k: En.Kept(bs, cs, {a47})) ->
     Went(cs, two, l, fp, g, kl, kh, gh, e, {WS}):
   match k:
     case Tuple{{+kr, +ks}}:
@@ -147,7 +124,7 @@ def ended.n{f}({B}, +sm: Sw.Small(two), +lf: Li.Le(Nat.add(Nat.double(fp), 4n), 
     q: Hp.Ex(Mm.Buffers, cs => Gc.And({{{RUN} == Some{{Me.St{{L.Puts(V.Un({SETS(f)}, {RS}), vs), cs}}}} : Maybe<&2, Me.St>}}, Gc.And(V.All({words(f,NEW)}, {RS}, {ST}, cs), {{Me.Read(cs, i, j) == Me.Read(bs, i, j) : Maybe<&2, U32>}})))) -> {RES(WS,f)}:
   match q:
     case (+cs, (+run, (+al, +kj))):
-      (cs, (run, (both.n{f}({A}, cs, sm, lf, he, vw, al, kept.of({Z}, {RUN}, vs, X.Facts({ST}, fc, ready, own), bs, {RS}, {ST}, {a47}, cs, run, e47)), kj)))
+      (cs, (run, (both.n{f}({A}, cs, sm, lf, he, vw, al, En.kept.of({Z}, {RUN}, vs, X.Facts({ST}, fc, ready, own), bs, {RS}, {ST}, {a47}, cs, run, e47)), kj)))
 
 ''')
   # the run
@@ -173,7 +150,7 @@ def ended.n{f}({B}, +sm: Sw.Small(two), +lf: Li.Le(Nat.add(Nat.double(fp), 4n), 
     case Tuple{{+v4, +v5}} Tuple{{+ga, +gb}} Tuple{{+xa, (+xb, (+xc, (+xd, (+fa, (+fb, (+fc0, +fd))))))}} {epat}:
       +al = {{{tup(hold+["Unit{}"])} : V.All({words(f,OLD)}, {RS}, {ST}, bs)}}
       ended.n{f}({A}, sm, lf, Ln.holds(bs, two, l, Ln.Halves(two), v, 47n, e, Ln.halves(two), sm, vw, ep, {{==}}), vw, {call(0,a47,f"Ln.misses({words(f,OLD)}, 47, {RS}, {ST}, fi, {{==}}, {{==}}, {{==}})")},
-        open({Z}, {RUN}, vs, X.Facts({ST}, fc, ready, own), bs, {RS}, {ST}, i, j, {call("i","j","mi")}))
+        En.open({Z}, {RUN}, vs, X.Facts({ST}, fc, ready, own), bs, {RS}, {ST}, i, j, {call("i","j","mi")}))
 
 ''')
 # any list
