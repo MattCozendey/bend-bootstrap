@@ -122,16 +122,17 @@ def Ends(q: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step) -> Data:
     case None{}:
       Unit
 
-def Cap(q: Maybe<&2, Nat>, +z: X.Fixed) -> Maybe<&2, Nat>:
+# the rank before the first call of this turn: one more than at the call
+def Start(q: Maybe<&2, Nat>, +z: X.Fixed) -> Maybe<&2, Nat>:
   match q:
     case Some{+b}:
-      Some{X.Cap(z, b)}
+      Some{1n+X.Cap(z, b)}
     case None{}:
       None{}
 
-# the first call of the turn at s came in the dispatch: now all lanes work. The rank is at most the one of a turn that begins
+# the first call of the turn at s came in the dispatch, and the first lane went on: now all lanes work, or the turn is even over
 def Begun(+z: X.Fixed, +s: Fl.Step, +r: U32, +w: Nat, +u: Mm.Buffers) -> Type:
-  @+q: Maybe<&2, Nat> -> Ends(q, z, s) -> Sigma<U32, e => X.Work(z, X.Turn.of(z, s, r, e, w), u, Cap(q, z)) & Gc.And(Epoch.few(e), Gc.And(X.Asked(X.Fixed.two(z), X.Run.free(X.Fixed.run(z)), u), X.Room(X.Run.free(X.Fixed.run(z)), X.Turn.of(z, s, r, e, w), u)))>
+  @+q: Maybe<&2, Nat> -> Ends(q, z, s) -> Sigma<U32, e => Epoch.few(e) & Left(z, X.Turn.of(z, s, r, e, w), Start(q, z), u)>
 
 # it did not come yet, and fewer steps are left, or it came
 def Booted(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +k: Nat, +o: Br.Says, +xs: X.Bs(), +u: Mm.Buffers) -> Type:
