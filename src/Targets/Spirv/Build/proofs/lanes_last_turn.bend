@@ -38,7 +38,7 @@ import ./lanes_control.bend as Co
 import ./lanes_joins.bend as Jo
 import ./lanes_pops.bend as Po
 import ./lanes_turn_end.bend as Te
-import ./lanes_given.bend as Gi
+import ./lanes_pops_given.bend as Gi
 import ./lanes_bottom.bend as Bo
 import ./lanes_goto.bend as Go
 import ./lanes_last_run.bend as La
