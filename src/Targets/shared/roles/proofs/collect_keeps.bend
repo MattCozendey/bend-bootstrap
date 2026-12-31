@@ -93,14 +93,14 @@ def spans.of(+y: Rt.Layout, r: Sp.Regs, +cs: Ch.Spots(), +w: Nt.Wd, h: Rm.Topped
 
 # the n words at b are in the old space, which no new cell has: they are before Reg.hp, or past the end of the room
 def Past(+y: Rt.Layout, +r: Sp.Regs, +n: Nat, +b: Nat) -> Data:
-  Sp.Alt(Sp.Le(Nat.add(n, b), Sp.Regs.hp(r)), Sp.Le(Hp.Regs.most(y, r), b))
+  Sp.And(Sp.Le(Rt.Layout.old(y), b), Sp.Alt(Sp.Le(Nat.add(n, b), Sp.Regs.hp(r)), Sp.Le(Hp.Regs.most(y, r), b)))
 
 def past.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +cs: Ch.Spots(), +n: Nat, +k: Nat, +b: Nat, +nk: Sp.Le(n, k), h: Rm.Topped(y, r, cs), +top: Sp.Le(Nat.add(k, b), Rm.Top(r)), +ob: Sp.Le(Rt.Layout.old(y), b)) -> Past(y, r, n, b):
   match r h top:
     case Sp.Regs{+hp, +lim, +from, +to, +tp, _, _, _} Tuple{_, Inl{+e}} _:
-      Inr{(%Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : Sp.Le(Nat.add(Rt.Layout.spare(y), _), b); (%Equal.sym(Nat, Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), Wr.lim.eq(y, fine)) : Sp.Le(_, b); ob))}
+      (ob, Inr{(%Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : Sp.Le(Nat.add(Rt.Layout.spare(y), _), b); (%Equal.sym(Nat, Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), Wr.lim.eq(y, fine)) : Sp.Le(_, b); ob))})
     case Sp.Regs{+hp, +lim, +from, +to, +tp, _, _, _} Tuple{_, Inr{+th}} +top:
-      Inl{L.lin([n, k, b, tp, hp], L.P{L.V{0n}, L.V{2n}}, L.V{4n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (nk, (top, (th, Unit{}))), {==})}
+      (ob, Inl{L.lin([n, k, b, tp, hp], L.P{L.V{0n}, L.V{2n}}, L.V{4n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (nk, (top, (th, Unit{}))), {==})})
 
 # the role goes on with the memory m, the registers r and w in Reg.next; its words are at b
 def New(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat) -> Data:
