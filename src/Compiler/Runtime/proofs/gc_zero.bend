@@ -184,3 +184,44 @@ def fun.dies(d: Nt.Fun, +p: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&
       %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : {Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), c => Nt.Ins.run(p, c, ws, s, fs)) == Nt.Res.more{} : Nt.Res}
       %Equal.sym(Bool, Nat.is_eq(n, Nv.Wds.length(ws)), True{}, len) : {Nt.Res.code(Nt.Fun.code.if(_, c), c => Nt.Ins.run(p, c, ws, s, fs)) == Nt.Res.more{} : Nt.Res}
       dies(c, p, ws, s, fs, h)
+
+# code of words, tests, cells and jumps only
+def Ins.plain(c: Nt.Ins) -> Bool:
+  match c:
+    case Nt.Ins.let{_, d}: Ins.plain(d)
+    case Nt.Ins.if{_, _, _, h, m}: Ins.plain(h) && Ins.plain(m)
+    case Nt.Ins.cell{_, _, d}: Ins.plain(d)
+    case Nt.Ins.store{_, _, _, d}: Ins.plain(d)
+    case Nt.Ins.set{_, _, d}: Ins.plain(d)
+    case Nt.Ins.call{_, _, _}: True{}
+    case Nt.Ins.jump{_, _}: True{}
+    case Nt.Ins.goto{_, _}: True{}
+    case Nt.Ins.fix{_, _, _, _, _, _, _}: False{}
+    case Nt.Ins.put{_, _, _, _}: False{}
+    case Nt.Ins.grow{_, _}: False{}
+    case Nt.Ins.ret{_}: False{}
+    case Nt.Ins.trap{}: False{}
+    case Nt.Ins.flat_get{_, _}: False{}
+    case Nt.Ins.flat_set{_, _, _}: False{}
+    case Nt.Ins.flat_grow{_, _}: False{}
+
+# LEMMA: what Does says with some steps, Dies says with none
+def none.dies(c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, go: {Ins.plain(c) == True{} : Bool}, h: Do.Does(c, q, ls, s, fs, r)) -> Dies(c, 0n, ls, s, fs):
+  match c go h:
+    case Nt.Ins.let{+e, +d} go Tuple{+w, Tuple{g, k}}: (w, (g, none.dies(d, q, Nt.Wds.snoc(ls, w), s, fs, r, go, k)))
+    case Nt.Ins.if{+o, +x, +y, +a, +b} go Inl{Tuple{g, k}}: Inl{(g, none.dies(a, q, ls, s, fs, r, K.and.l(Ins.plain(a), Ins.plain(b), go), k))}
+    case Nt.Ins.if{+o, +x, +y, +a, +b} go Inr{Tuple{g, k}}: Inr{(g, none.dies(b, q, ls, s, fs, r, K.and.r(Ins.plain(a), Ins.plain(b), go), k))}
+    case Nt.Ins.cell{+t, +es, +d} go Tuple{+ws, Tuple{+w, Tuple{+u, Tuple{g1, Tuple{g2, k}}}}}: (ws, (w, (u, (g1, (g2, none.dies(d, q, Nt.Wds.snoc(ls, w), u, fs, r, go, k))))))
+    case Nt.Ins.store{+a, +i, +e, +d} go Tuple{+b, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, Tuple{g3, k}}}}}}: (b, (w, (t, (g1, (g2, (g3, none.dies(d, q, ls, t, fs, r, go, k)))))))
+    case Nt.Ins.set{+i, +e, +d} go Tuple{+w, Tuple{g, k}}: (w, (g, none.dies(d, q, ls, Nt.State.set(s, i, w), fs, r, go, k)))
+    case Nt.Ins.call{+u, +es, +d} go _: Unit{}
+    case Nt.Ins.jump{+f, +es} go _: {==}
+    case Nt.Ins.goto{+i, +es} go _: {==}
+    case Nt.Ins.fix{+a1, +a2, +a3, +a4, +a5, +a6, +a7} go _: K.ft(Empty, Equal.sym(Bool, False{}, True{}, go))
+    case Nt.Ins.put{+a1, +a2, +a3, +a4} go _: K.ft(Empty, Equal.sym(Bool, False{}, True{}, go))
+    case Nt.Ins.grow{+a1, +a2} go _: K.ft(Empty, Equal.sym(Bool, False{}, True{}, go))
+    case Nt.Ins.ret{+a1} go _: K.ft(Empty, Equal.sym(Bool, False{}, True{}, go))
+    case Nt.Ins.trap{} go _: K.ft(Empty, Equal.sym(Bool, False{}, True{}, go))
+    case Nt.Ins.flat_get{+a1, +a2} go _: K.ft(Empty, Equal.sym(Bool, False{}, True{}, go))
+    case Nt.Ins.flat_set{+a1, +a2, +a3} go _: K.ft(Empty, Equal.sym(Bool, False{}, True{}, go))
+    case Nt.Ins.flat_grow{+a1, +a2} go _: K.ft(Empty, Equal.sym(Bool, False{}, True{}, go))

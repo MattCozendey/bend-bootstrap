@@ -27,6 +27,8 @@ import ../../../../Compiler/Select/proofs/sim_good.bend as Sg
 import ../slots.bend as Sl2
 import ../main.bend as Ma
 import ../pays.bend as Py
+import ../../../../Compiler/Runtime/proofs/gc_zero.bend as Dz
+import ../../../../Compiler/Runtime/proofs/gc_steps.bend as Gst
 import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./slots_free.bend as Fe
@@ -133,6 +135,25 @@ def settle.enter(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke
       (26n, (Nt.Wd.num{n}, (R.St(Less.mem(m, n), r, g), ({==}, (less.exp(hh, ls4, n, few, Ke.low.load(y, q, max, a, c, m, r, g, new, old, in, live, 26n, Nt.Wd.num{1n+n}, Mg.low.ticket(), e26, ls4)),
         (Ke.low.store(y, q, max, a, c, m, r, g, new, old, in, live, 26n, Nt.Wd.num{n}, Mg.low.ticket()), go)))))))))))
 
+# FACT: and with p steps that are too few after them
+def settle.short(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +pays: Py.Pays, +gs: R.Funs(), +found: Mg.Name(gs, Ma.Fun.settle(b, pays, Sl2.Slots{a, c})),
+  +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +t: Nat, +w: Nt.Wd, +at: {T.At(xs, Last(n)) == Some{T.Full{t, w}} : T.Slot()}, +v: Nt.Wd, +j: Nt.Wd, +p: Nat,
+  go: Dz.Dies(Settle.rest(b, pays), p, Locs(v, j, Last(n), t), R.St(Less.mem(m, n), r, g), gs)) -> {Gc.Fn.run(p, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}:
+  +live = {Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Hp.Live(y, q, max, r, g, new, old)}
+  +tb = {Ke.tb.raw(ss, xs, m, new, old, a, c, Ke.st.table(y, q, max, a, c, ss, xs, m, r, g, new, old, h)) : T.Table(xs, m, a, c)}
+  +i = {Last(n) : Nat}
+  +hh = {Ss.Here{m, r, g, new, old} : Ss.Here}
+  +ls3 = {[v, j, Nt.Wd.num{i}] : T.Mem()}
+  +ls4 = {Locs(v, j, i, t) : T.Mem()}
+  Dz.fun.dies(Ma.Fun.settle(b, pays, Sl2.Slots{a, c}), p, [v, j], R.St(m, r, g), gs, found, {==}, (Nt.Wd.num{i}, (last.exp(hh, [v, j], n, few, Ke.low.load(y, q, max, a, c, m, r, g, new, old, in, live, 26n, Nt.Wd.num{1n+n}, Mg.low.ticket(), e26, [v, j])),
+    (Nt.Wd.num{1n+t}, ((%at : R.Num(m, r, g, ls3, Sl2.Slot.state(Sl2.Slots{a, c}, Rt.L(2n)), T.Slot.state(_)); R.state.exp(xs, m, r, g, a, c, Gc.Regs.end(r), Ke.place(y, q, max, a, c, r, g, new, old, in, live), ls3, Rt.L(2n), i, tb, {==})),
+      (26n, (Nt.Wd.num{n}, (R.St(Less.mem(m, n), r, g), ({==}, (less.exp(hh, ls4, n, few, Ke.low.load(y, q, max, a, c, m, r, g, new, old, in, live, 26n, Nt.Wd.num{1n+n}, Mg.low.ticket(), e26, ls4)),
+        (Ke.low.store(y, q, max, a, c, m, r, g, new, old, in, live, 26n, Nt.Wd.num{n}, Mg.low.ticket()), go)))))))))))
+
+# too few steps for Slots.free
+def Short(+u: Nat, +c: Nat, +z: Nt.Res) -> Data:
+  Gc.And({z == Nt.Res.more{} : Nt.Res}, Gc.Lt(u, 2n+c))
+
 # the heap after Dist.set
 def Aim.here(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +n: Nat, +k: Nat) -> Ss.Here:
   Ss.Here{Mm.Aim.mem(m, r, n, k), Mm.Mark.regs(r, n), g, new, old}
@@ -156,17 +177,21 @@ def value.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.S
   +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +w: Nt.Wd, +at: {T.At(xs, Last(n)) == Some{T.Full{2n, w}} : T.Slot()}, +v: Nt.Wd, +j: Nt.Wd, +u: Nat, +vt: Gc.Tree, +kt: Gc.Tree, +f: Nt.Fn,
   +hv: Ss.Here.holds(Aim.here(Less.mem(m, n), r, g, new, old, Py.Pays.work(pays), Ma.Offer.words()), vt, v), +ec: {Nt.State.exp(Ss.Here.state(Aim.here(Less.mem(m, n), r, g, new, old, Py.Pays.work(pays), Ma.Offer.words())), Nt.Exp.load{Rt.L(1n), 2n}, Locs(v, j, Last(n), 2n)) == Some{Nt.Wd.fun{f}} : Maybe<&2, Nt.Wd>},
   k: Hp.Ex(Nt.Wd, w => Gc.And({Nt.State.exp(Ss.Here.state(Aim.here(Less.mem(m, n), r, g, new, old, Py.Pays.work(pays), Ma.Offer.words())), Nt.Exp.load{Rt.L(1n), 1n}, Locs(v, j, Last(n), 2n)) == Some{w} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(Aim.here(Less.mem(m, n), r, g, new, old, Py.Pays.work(pays), Ma.Offer.words()), kt, w)))) ->
-  Settled(u, Nt.Wd.fun{f}, v, vt, kt, Aim.here(Less.mem(m, n), r, g, new, old, Py.Pays.work(pays), Ma.Offer.words()), gs, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs)):
+  Gc.And({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}, Settled(u, Nt.Wd.fun{f}, v, vt, kt, Aim.here(Less.mem(m, n), r, g, new, old, Py.Pays.work(pays), Ma.Offer.words()), gs, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs))):
   match k:
     case Tuple{+kw, Tuple{+ek, +hk}}:
       +m1 = {Less.mem(m, n) : T.Mem()}
       +hh = {Aim.here(m1, r, g, new, old, Py.Pays.work(pays), Ma.Offer.words()) : Ss.Here}
       +ls = {Locs(v, j, Last(n), 2n) : T.Mem()}
       +z = {Gc.Wd.run(u, Nt.Wd.fun{f}, [v, kw], Ss.Here.state(hh), gs) : Nt.Res}
+      (settle.short(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, gs, found, n, few, e26, 2n, w, at, v, j, 0n,
+        Inl{(R.test.of(m1, r, g, ls, Nt.Test.eq{}, Rt.L(3n), Rt.N(3n), 3n, 3n, True{}, {==}, {==}, {==}), Dz.none.dies(Ma.Dist.good(pays, Nt.Ins.goto{Nt.Exp.load{Rt.L(1n), 2n}, [Rt.L(0n), Nt.Exp.load{Rt.L(1n), 1n}]}), u, ls, R.St(m1, r, g), gs, z, {==},
+          Mm.good.does(y, q, max, a, c, m1, r, g, new, old, in, Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h), pays, hp, Nt.Ins.goto{Nt.Exp.load{Rt.L(1n), 2n}, [Rt.L(0n), Nt.Exp.load{Rt.L(1n), 1n}]}, u, ls, gs, z,
+            ([v, kw], (Nt.Wd.fun{f}, (two.exps(hh, Rt.L(0n), Nt.Exp.load{Rt.L(1n), 1n}, ls, v, kw, Mg.loc.zero(hh, v, [j, Nt.Wd.num{Last(n)}, Nt.Wd.num{3n}]), ek), (ec, {==})))))))}),
       (kw, (settle.enter(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, gs, found, n, few, e26, 2n, w, at, v, j, u, z,
         Inl{(R.test.of(m1, r, g, ls, Nt.Test.eq{}, Rt.L(3n), Rt.N(3n), 3n, 3n, True{}, {==}, {==}, {==}),
           Mm.good.does(y, q, max, a, c, m1, r, g, new, old, in, Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h), pays, hp, Nt.Ins.goto{Nt.Exp.load{Rt.L(1n), 2n}, [Rt.L(0n), Nt.Exp.load{Rt.L(1n), 1n}]}, u, ls, gs, z,
-            ([v, kw], (Nt.Wd.fun{f}, (two.exps(hh, Rt.L(0n), Nt.Exp.load{Rt.L(1n), 1n}, ls, v, kw, Mg.loc.zero(hh, v, [j, Nt.Wd.num{Last(n)}, Nt.Wd.num{3n}]), ek), (ec, {==}))))))}), pair.all(hh, vt, kt, v, kw, hv, hk)))
+            ([v, kw], (Nt.Wd.fun{f}, (two.exps(hh, Rt.L(0n), Nt.Exp.load{Rt.L(1n), 1n}, ls, v, kw, Mg.loc.zero(hh, v, [j, Nt.Wd.num{Last(n)}, Nt.Wd.num{3n}]), ek), (ec, {==}))))))}), pair.all(hh, vt, kt, v, kw, hv, hk))))
 
 # what holds in a memory holds after these words
 def aim.holds(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +n: Nat, +k: Nat, +z: Gc.Tree, +w: Nt.Wd, +h: Ah.Holds(z, m, new, old, w)) -> Ss.Here.holds(Aim.here(m, r, g, new, old, n, k), z, w):
@@ -176,7 +201,7 @@ def aim.holds(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Sl
 def settle.value(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps}), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old),
   +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +gs: R.Funs(), +found: Mg.Name(gs, Ma.Fun.settle(b, pays, Sl2.Slots{a, c})), +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +w: Nt.Wd, +at: {T.At(xs, Last(n)) == Some{T.Full{2n, w}} : T.Slot()},
   +v: Nt.Wd, +j: Nt.Wd, +u: Nat, +vt: Gc.Tree, +fs: List<&2, Fl.Frame>, +f: Nt.Fn, +hv: Ah.Holds(vt, m, new, old, v), +hj: Ah.Holds(Join.tree(b, f, Re.Frames.tree(fs)), m, new, old, j)) ->
-  Settled(u, Nt.Wd.fun{f}, v, vt, Re.Frames.tree(fs), Aim.here(Less.mem(m, n), r, g, new, old, Py.Pays.work(pays), Ma.Offer.words()), gs, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs)):
+  Gc.And({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}, Settled(u, Nt.Wd.fun{f}, v, vt, Re.Frames.tree(fs), Aim.here(Less.mem(m, n), r, g, new, old, Py.Pays.work(pays), Ma.Offer.words()), gs, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs))):
   +m1 = {Less.mem(m, n) : T.Mem()}
   +k1 = Py.Pays.work(pays)
   +k2 = Ma.Offer.words()
@@ -205,25 +230,44 @@ def Local.here(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.
 def Slots.linked(+b: Nat, +a: Nat, +c: Nat, +gs: R.Funs()) -> Data:
   Gc.And({Nt.Fun.find(gs, Nt.Fn.rt{Sl2.Code.free(Ma.Code.slots(b))}) == Some{Sl2.Fun.free(Ma.Code.slots(b), Sl2.Slots{a, c})} : Maybe<&2, Nt.Fun>}, {Nt.Fun.find(gs, Nt.Fn.rt{Sl2.Code.trim(Ma.Code.slots(b))}) == Some{Sl2.Fun.trim(Ma.Code.slots(b), Sl2.Slots{a, c})} : Maybe<&2, Nt.Fun>})
 
-# FACT: Slot.free in the middle of a code, for the slot i that the expression e gives
-def free.does(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +gs: R.Funs(), linked: Slots.linked(b, a, c, gs),
-  +e: Nt.Exp, +i: Nat, +ls: T.Mem(), +he: R.Num(m, r, g, ls, e, i), +d: Nt.Ins, +u: Nat, +steps: Gc.Le(2n+c, u), +z: Nt.Res, go: Do.Does(d, u, Nt.Wds.snoc(ls, Nt.Wd.num{0n}), R.St(Fe.Free.mem(Ke.Is.in(xs, i), xs, m, a, c, i), r, g), gs, z)) ->
-  Do.Does(Sl2.Slot.free(Ma.Code.slots(b), e, d), u, ls, R.St(m, r, g), gs, z):
+def Free.ran(+xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +b: Nat, +gs: R.Funs(), +i: Nat, +u: Nat) -> Data:
+  {Gc.Fn.run(u, Nt.Fn.rt{Sl2.Code.free(Ma.Code.slots(b))}, [Nt.Wd.num{i}], R.St(m, r, g), gs) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(Fe.Free.mem(Ke.Is.in(xs, i), xs, m, a, c, i), r, g)} : Nt.Res}
+
+def Free.later(+xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +b: Nat, +gs: R.Funs(), +i: Nat, +u: Nat) -> Data:
+  Gc.Alt(Free.ran(xs, m, r, g, a, c, b, gs, i, u), Short(u, c, Gc.Fn.run(u, Nt.Fn.rt{Sl2.Code.free(Ma.Code.slots(b))}, [Nt.Wd.num{i}], R.St(m, r, g), gs)))
+
+# FACT: the slot i is free then, or there were too few steps
+def free.later(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +gs: R.Funs(), linked: Slots.linked(b, a, c, gs), +i: Nat, +u: Nat) ->
+  Free.later(xs, m, r, g, a, c, b, gs, i, u):
   match linked:
     case Tuple{+ff, +ft}:
       +tb = {Ke.st.table(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Th.Table(ss, xs, m, new, old, a, c)}
-      ([Nt.Wd.num{i}], (Nt.Wd.num{0n}, (R.St(Fe.Free.mem(Ke.Is.in(xs, i), xs, m, a, c, i), r, g), (Sc.exps.one(Ss.Here{m, r, g, new, old}, e, ls, Nt.Wd.num{i}, he),
-        (Fe.free.run(Ke.Is.in(xs, i), u, Ma.Code.slots(b), xs, m, r, g, a, c, Gc.Regs.end(r), Ke.place(y, q, max, a, c, r, g, new, old, in, Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h)), gs, ff, ft, i, {==}, Ke.tb.raw(ss, xs, m, new, old, a, c, tb),
-          K.le.trans(2n+T.Len(xs), 2n+c, u, Ke.tb.few(ss, xs, m, new, old, a, c, tb), steps)), go)))))
+      Gst.later(u, 2n+c, Nt.Fn.rt{Sl2.Code.free(Ma.Code.slots(b))}, [Nt.Wd.num{i}], R.St(m, r, g), gs, Nt.Wd.num{0n}, R.St(Fe.Free.mem(Ke.Is.in(xs, i), xs, m, a, c, i), r, g),
+        Fe.free.run(Ke.Is.in(xs, i), 2n+c, Ma.Code.slots(b), xs, m, r, g, a, c, Gc.Regs.end(r), Ke.place(y, q, max, a, c, r, g, new, old, in, Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h)), gs, ff, ft, i, {==}, Ke.tb.raw(ss, xs, m, new, old, a, c, tb), Ke.tb.few(ss, xs, m, new, old, a, c, tb)))
+
+# FACT: Slot.free in the middle of a code, for the slot i that the expression e gives
+def free.does(+xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +a: Nat, +c: Nat, +b: Nat, +gs: R.Funs(), +e: Nt.Exp, +i: Nat, +ls: T.Mem(), +he: R.Num(m, r, g, ls, e, i), +d: Nt.Ins, +u: Nat, +ran: Free.ran(xs, m, r, g, a, c, b, gs, i, u), +z: Nt.Res,
+  go: Do.Does(d, u, Nt.Wds.snoc(ls, Nt.Wd.num{0n}), R.St(Fe.Free.mem(Ke.Is.in(xs, i), xs, m, a, c, i), r, g), gs, z)) -> Do.Does(Sl2.Slot.free(Ma.Code.slots(b), e, d), u, ls, R.St(m, r, g), gs, z):
+  ([Nt.Wd.num{i}], (Nt.Wd.num{0n}, (R.St(Fe.Free.mem(Ke.Is.in(xs, i), xs, m, a, c, i), r, g), (Sc.exps.one(Ss.Here{m, r, g, new, old}, e, ls, Nt.Wd.num{i}, he), (ran, go)))))
+
+def free.dies(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +b: Nat, +gs: R.Funs(), +e: Nt.Exp, +i: Nat, +ls: T.Mem(), +he: R.Num(m, r, g, ls, e, i), +d: Nt.Ins, +u: Nat, +no: {Gc.Fn.run(u, Nt.Fn.rt{Sl2.Code.free(Ma.Code.slots(b))}, [Nt.Wd.num{i}], R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}) ->
+  Dz.Dies(Sl2.Slot.free(Ma.Code.slots(b), e, d), 1n+u, ls, R.St(m, r, g), gs):
+  ([Nt.Wd.num{i}], (Sc.exps.one(Ss.Here{m, r, g, new, old}, e, ls, Nt.Wd.num{i}, he), no))
 
 def local.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +gs: R.Funs(), +found: Mg.Name(gs, Ma.Fun.settle(b, pays, Sl2.Slots{a, c})), +linked: Slots.linked(b, a, c, gs),
-  +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +w: Nt.Wd, +at: {T.At(xs, Last(n)) == Some{T.Full{1n, w}} : T.Slot()}, +v: Nt.Wd, +j: Nt.Wd, +u: Nat, +steps: Gc.Le(2n+c, u), +vt: Gc.Tree, +kt: Gc.Tree, +hdr: Nt.Wd, +d: Nat, +hd: Mm.Small(d), +ed: {Nt.Mem.get(Free.mem(m, xs, a, c, n), 25n) == Nt.Wd.num{d} : Nt.Wd},
+  +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +w: Nt.Wd, +at: {T.At(xs, Last(n)) == Some{T.Full{1n, w}} : T.Slot()}, +v: Nt.Wd, +j: Nt.Wd, +u: Nat, +vt: Gc.Tree, +kt: Gc.Tree, +hdr: Nt.Wd, +d: Nat, +hd: Mm.Small(d), +ed: {Nt.Mem.get(Free.mem(m, xs, a, c, n), 25n) == Nt.Wd.num{d} : Nt.Wd},
   +hv: Ss.Here.holds(Local.here(m, r, g, new, old, xs, a, c, n, pays, d), vt, v),
   head: @+kw: Nt.Wd -> {Nt.State.exp(Ss.Here.state(Local.here(m, r, g, new, old, xs, a, c, n, pays, d)), Nt.Exp.load{Rt.L(1n), 1n}, [v, j, Nt.Wd.num{Last(n)}, Nt.Wd.num{2n}, Nt.Wd.num{0n}]) == Some{kw} : Maybe<&2, Nt.Wd>} -> Ss.Here.holds(Local.here(m, r, g, new, old, xs, a, c, n, pays, d), kt, kw) -> {Nt.State.exp(Ss.Here.state(Local.here(m, r, g, new, old, xs, a, c, n, pays, d)), Nt.Exp.load{Nt.Exp.load{Rt.L(1n), 1n}, 0n}, [v, j, Nt.Wd.num{Last(n)}, Nt.Wd.num{2n}, Nt.Wd.num{0n}]) == Some{hdr} : Maybe<&2, Nt.Wd>},
-  k: Hp.Ex(Nt.Wd, w => Gc.And({Nt.State.exp(Ss.Here.state(Local.here(m, r, g, new, old, xs, a, c, n, pays, d)), Nt.Exp.load{Rt.L(1n), 1n}, [v, j, Nt.Wd.num{Last(n)}, Nt.Wd.num{2n}, Nt.Wd.num{0n}]) == Some{w} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(Local.here(m, r, g, new, old, xs, a, c, n, pays, d), kt, w)))) ->
-  Settled(u, hdr, v, vt, kt, Local.here(m, r, g, new, old, xs, a, c, n, pays, d), gs, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs)):
-  match k:
-    case Tuple{+kw, Tuple{+ek, +hk}}:
+  la: Free.later(xs, Less.mem(m, n), r, g, a, c, b, gs, Last(n), u), k: Hp.Ex(Nt.Wd, w => Gc.And({Nt.State.exp(Ss.Here.state(Local.here(m, r, g, new, old, xs, a, c, n, pays, d)), Nt.Exp.load{Rt.L(1n), 1n}, [v, j, Nt.Wd.num{Last(n)}, Nt.Wd.num{2n}, Nt.Wd.num{0n}]) == Some{w} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(Local.here(m, r, g, new, old, xs, a, c, n, pays, d), kt, w)))) ->
+  Gc.Alt(Short(u, c, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs)), Settled(u, hdr, v, vt, kt, Local.here(m, r, g, new, old, xs, a, c, n, pays, d), gs, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs))):
+  match la k:
+    case Inr{Tuple{+no, +lt}} _:
+      +m1 = {Less.mem(m, n) : T.Mem()}
+      +ls = {Locs(v, j, Last(n), 1n) : T.Mem()}
+      Inl{(settle.short(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, gs, found, n, few, e26, 1n, w, at, v, j, 1n+u,
+        Inr{(R.test.of(m1, r, g, ls, Nt.Test.eq{}, Rt.L(3n), Rt.N(3n), 2n, 3n, False{}, {==}, {==}, {==}), Inl{(R.test.of(m1, r, g, ls, Nt.Test.eq{}, Rt.L(3n), Rt.N(2n), 2n, 2n, True{}, {==}, {==}, {==}),
+          free.dies(m1, r, g, new, old, b, gs, Rt.L(2n), Last(n), ls, {==}, Ma.Dist.bad(pays, Nt.Ins.goto{Nt.Exp.load{Nt.Exp.load{Rt.L(1n), 1n}, 0n}, [Rt.L(0n), Nt.Exp.load{Rt.L(1n), 1n}]}), u, no))})}), lt)}
+    case Inl{+ran} Tuple{+kw, Tuple{+ek, +hk}}:
       +m1 = {Less.mem(m, n) : T.Mem()}
       +hh = {Local.here(m, r, g, new, old, xs, a, c, n, pays, d) : Ss.Here}
       +ls = {Locs(v, j, Last(n), 1n) : T.Mem()}
@@ -231,11 +275,11 @@ def local.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.S
       +z = {Gc.Wd.run(u, hdr, [v, kw], Ss.Here.state(hh), gs) : Nt.Res}
       +fe = {Nt.Exp.load{Rt.L(1n), 1n} : Nt.Exp}
       +goto = {Nt.Ins.goto{Nt.Exp.load{fe, 0n}, [Rt.L(0n), fe]} : Nt.Ins}
-      (kw, (settle.enter(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, gs, found, n, few, e26, 1n, w, at, v, j, u, z,
+      Inr{(kw, (settle.enter(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, gs, found, n, few, e26, 1n, w, at, v, j, u, z,
         Inr{(R.test.of(m1, r, g, ls, Nt.Test.eq{}, Rt.L(3n), Rt.N(3n), 2n, 3n, False{}, {==}, {==}, {==}), Inl{(R.test.of(m1, r, g, ls, Nt.Test.eq{}, Rt.L(3n), Rt.N(2n), 2n, 2n, True{}, {==}, {==}, {==}),
-          free.does(y, q, max, a, c, in, ss, xs, m1, r, g, new, old, less.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, in, h, n), b, gs, linked, Rt.L(2n), Last(n), ls, {==}, Ma.Dist.bad(pays, goto), u, steps, z,
+          free.does(xs, m1, r, g, new, old, a, c, b, gs, Rt.L(2n), Last(n), ls, {==}, Ma.Dist.bad(pays, goto), u, ran, z,
             Mm.bad.does(y, q, max, a, c, Free.mem(m, xs, a, c, n), r, g, new, old, in, Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h), pays, hp, d, hd, ed, goto, u, ls5, gs, z,
-              ([v, kw], (hdr, (two.exps(hh, Rt.L(0n), fe, ls5, v, kw, Mg.loc.zero(hh, v, [j, Nt.Wd.num{Last(n)}, Nt.Wd.num{2n}, Nt.Wd.num{0n}]), ek), (head(kw, ek, hk), {==})))))) )}) }), pair.all(hh, vt, kt, v, kw, hv, hk)))
+              ([v, kw], (hdr, (two.exps(hh, Rt.L(0n), fe, ls5, v, kw, Mg.loc.zero(hh, v, [j, Nt.Wd.num{Last(n)}, Nt.Wd.num{2n}, Nt.Wd.num{0n}]), ek), (head(kw, ek, hk), {==})))))) )}) }), pair.all(hh, vt, kt, v, kw, hv, hk)))}
 
 # the slots without that of the last offer
 def Free.seens(+ss: Th.Seens(), +xs: T.Slots(), +n: Nat) -> Th.Seens():
@@ -254,8 +298,8 @@ def free.word(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Sl
 # FACT: Fun.settle for an offer that main runs itself: the frame goes on
 def settle.local(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps}), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old),
   +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +gs: R.Funs(), +found: Mg.Name(gs, Ma.Fun.settle(b, pays, Sl2.Slots{a, c})), +linked: Slots.linked(b, a, c, gs), +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +w: Nt.Wd, +at: {T.At(xs, Last(n)) == Some{T.Full{1n, w}} : T.Slot()},
-  +v: Nt.Wd, +j: Nt.Wd, +u: Nat, +steps: Gc.Le(2n+c, u), +vt: Gc.Tree, +f: Nt.Fn, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, +cut: Nt.Fn, +hv: Ah.Holds(vt, m, new, old, v), +hj: Ah.Holds(Join.tree(b, cut, Re.Frames.tree(Con{Fl.Frame{f, vs}, rest})), m, new, old, j), +d: Nat, +hd: Mm.Small(d), +ed: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}) ->
-  Settled(u, Nt.Wd.hdr{2n+Fl.Val.length(vs), f}, v, vt, Re.Frames.tree(Con{Fl.Frame{f, vs}, rest}), Local.here(m, r, g, new, old, xs, a, c, n, pays, d), gs, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs)):
+  +v: Nt.Wd, +j: Nt.Wd, +u: Nat, +vt: Gc.Tree, +f: Nt.Fn, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, +cut: Nt.Fn, +hv: Ah.Holds(vt, m, new, old, v), +hj: Ah.Holds(Join.tree(b, cut, Re.Frames.tree(Con{Fl.Frame{f, vs}, rest})), m, new, old, j), +d: Nat, +hd: Mm.Small(d), +ed: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}) ->
+  Gc.Alt(Short(u, c, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs)), Settled(u, Nt.Wd.hdr{2n+Fl.Val.length(vs), f}, v, vt, Re.Frames.tree(Con{Fl.Frame{f, vs}, rest}), Local.here(m, r, g, new, old, xs, a, c, n, pays, d), gs, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs))):
   +fs = {Con{Fl.Frame{f, vs}, rest} : List<&2, Fl.Frame>}
   +m1 = {Less.mem(m, n) : T.Mem()}
   +m2 = {Free.mem(m, xs, a, c, n) : T.Mem()}
@@ -271,8 +315,17 @@ def settle.local(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, 
   +k = {Ah.keeps.trans(m, new, old, m1, new, old, m2, new, old, less.keeps(y, q, max, a, c, m, r, g, new, old, in, live, n), L.fst(Ah.Keeps(m1, new, old, m2, new, old), Ke.Stand(y, q, max, a, c, Free.seens(ss, xs, n), Free.slots(xs, n), m2, r, g, new, old), both)) : Ah.Keeps(m, new, old, m2, new, old)}
   +hj2 = {aim.holds(y, q, max, a, c, in, m2, r, g, new, old, live, k1, k2, jt, j, Ah.keep(jt, m, new, old, m2, new, old, k, j, hj)) : Ss.Here.holds(hh, jt, j)}
   +l2 = {Mg.here.live(y, q, max, ds, ps, a, c, Free.seens(ss, xs, n), Free.slots(xs, n), Mm.Aim.mem(m2, r, k1, k2), Mm.Mark.regs(r, k1), g, new, old, Mm.aim.stand(y, q, max, a, c, Free.seens(ss, xs, n), Free.slots(xs, n), m2, r, g, new, old, in, s2, k1, k2)) : Ss.Here.live(x, hh)}
-  local.goes(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, hp, gs, found, linked, n, few, e26, w, at, v, j, u, steps, vt, Re.Frames.tree(fs), Nt.Wd.hdr{2n+Fl.Val.length(vs), f}, d, hd,
+  local.goes(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, hp, gs, found, linked, n, few, e26, w, at, v, j, u, vt, Re.Frames.tree(fs), Nt.Wd.hdr{2n+Fl.Val.length(vs), f}, d, hd,
     Equal.trans(Nt.Wd, Nt.Mem.get(m2, 25n), Nt.Mem.get(m1, 25n), Nt.Wd.num{d}, free.word(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, n, 25n, Mg.low.dist()), Equal.trans(Nt.Wd, Nt.Mem.get(m1, 25n), Nt.Mem.get(m, 25n), Nt.Wd.num{d}, Me.get.other(m, 26n, 25n, Nt.Wd.num{n}, {==}), ed)),
     aim.holds(y, q, max, a, c, in, m2, r, g, new, old, live, k1, k2, vt, v, Ah.keep(vt, m, new, old, m2, new, old, k, v, hv)),
     +kw => +ek => +hk => Mc.head.exp(x, fine, hh, l2, 2n+Fl.Val.length(vs), f, Gc.Tree.con{Re.Frames.tree(rest), Re.Val.tree(vs, True{})}, kw, ls, hk, Nt.Exp.load{Rt.L(1n), 1n}, ek),
+    free.later(y, q, max, a, c, in, ss, xs, m1, r, g, new, old, less.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, in, h, n), b, gs, linked, Last(n), u),
     join.frame(x, fine, hh, l2, b, cut, fs, j, hj2, ls, Se.exp.loc(hh, 1n, ls, j, {==})))
+
+# with no steps
+def local.none(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +pays: Py.Pays, +gs: R.Funs(), +found: Mg.Name(gs, Ma.Fun.settle(b, pays, Sl2.Slots{a, c})),
+  +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +w: Nt.Wd, +at: {T.At(xs, Last(n)) == Some{T.Full{1n, w}} : T.Slot()}, +v: Nt.Wd, +j: Nt.Wd) -> {Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.settle(b)}, [v, j], R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}:
+  +m1 = {Less.mem(m, n) : T.Mem()}
+  +ls = {Locs(v, j, Last(n), 1n) : T.Mem()}
+  settle.short(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, gs, found, n, few, e26, 1n, w, at, v, j, 0n,
+    Inr{(R.test.of(m1, r, g, ls, Nt.Test.eq{}, Rt.L(3n), Rt.N(3n), 2n, 3n, False{}, {==}, {==}, {==}), Inl{(R.test.of(m1, r, g, ls, Nt.Test.eq{}, Rt.L(3n), Rt.N(2n), 2n, 2n, True{}, {==}, {==}, {==}), Unit{})})})
