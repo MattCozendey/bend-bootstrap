@@ -252,7 +252,28 @@ def names.of(n: Nm.Seen, h: Seen.has(n)) -> Gc.Le(1n, Ns.Names.count(Nm.Names.of
     case Nm.Seen{+ls, +gs, +fs} h:
       one(ls, Nil{}, h)
 
+def all(ks: Names(), +s: Keys(), w: Has(s)) -> Has(Nm.Keys.all(ks, s)):
+  match ks:
+    case Nil{}:
+      w
+    case Con{+k, +rest}:
+      all(rest, Nm.Keys.add(k, s), add(k, s))
+
+def Some(ks: Names()) -> Data:
+  match ks:
+    case Nil{}:
+      Empty
+    case Con{_, _}:
+      Unit
+
+def all.some(ks: Names(), +s: Keys(), h: Some(ks)) -> Has(Nm.Keys.all(ks, s)):
+  match ks h:
+    case Nil{} h:
+      Empty.absurd(Has(s), h)
+    case Con{+k, +rest} _:
+      all(rest, Nm.Keys.add(k, s), add(k, s))
+
 # FACT
 def prog(+p: Fs.Prog) -> Gc.Le(1n, Ns.Names.count(Nm.Prog.names(p))):
   +n = {Nm.Seen{Nm.Keys.all(Nm.Labels.known(), Nn.Trie.empty{}), Nn.Trie.empty{}, Nil{}} : Nm.Seen}
-  names.of(Nm.Seen.blocks(Fs.Prog.blocks(p), n), blocks(Fs.Prog.blocks(p), n, {==}))
+  names.of(Nm.Seen.blocks(Fs.Prog.blocks(p), n), blocks(Fs.Prog.blocks(p), n, all.some(Nm.Labels.known(), Nn.Trie.empty{}, Unit{})))

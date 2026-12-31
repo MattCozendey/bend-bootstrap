@@ -8,13 +8,22 @@ import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/double.bend as Db
 import ../../../../Shared/proofs/sums.bend as Su
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../Pair/tuning.bend as Tu
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_layout.bend as Gl
+import ../../../../Compiler/Select/proofs/layout.bend as Lm
+import ../../../../Compiler/Select/proofs/valid.bend as V
+import ../../../../Compiler/Runtime/proofs/gc_num.bend as Mu
+import ../collect.bend as Co
+import ../slots.bend as Ss
 import ../pays.bend as Py
 import ./valid_fine.bend as F
+import ./field_write.bend as Fw
 
 def Pow(k: Nat) -> Nat:
   match k:
@@ -67,3 +76,82 @@ def most() -> F.Fits(Py.Pays.most(Tu.pays())):
 # FACT: the number of the test of Collect.then (worker.bend)
 def made() -> F.Fits(1073741824n):
   fits.of(1073741824n, Nat.add(Nat.add(6n, 12n), 12n), 1n, {==}, product(Nat.add(6n, 12n), 12n, 262144n, 4096n, product(6n, 12n, 64n, 4096n, {==}, {==}), {==}))
+
+# The numbers of a role
+# ---------------------
+
+# a def with + parameters, since the kernel evaluates each of those once
+def Sum(+d: U32, +w: U32) -> Bool:
+  Gl.Sum.fits(d, w)
+
+# the size of the slots
+def Size() -> U32:
+  U32.shl(Ss.Slots.count())
+
+# three sums of the layout y with the slots of a role
+def Rest(y: Rt.Layout) -> Data:
+  match y:
+    case Rt.Layout{+a, +n, +p, _, _, _, _, _}:
+      K.P2(V.T(Sum(U32.add(a, Size()), U32.sub(n, Size()))), K.P2(V.T(Sum(U32.add(a, Size()), U32.shrn(U32.sub(U32.sub(n, Size()), p), 1n))), V.T(Sum(a, Ss.Slots.count()))))
+
+def word(+w: U32) -> F.Fits(U32.to_nat(w)):
+  Ft.fits.of(U32.to_nat(w), Db.fits.u32(w))
+
+def two(+a: U32, +b: U32, +h: V.T(Gl.Sum.fits(a, b))) -> F.Fits(Nat.add(U32.to_nat(a), U32.to_nat(b))):
+  %Gl.sum(a, b, U32.to_nat(a), U32.to_nat(b), h, {==}, {==}) : F.Fits(_)
+  word(U32.add(a, b))
+
+# FACT: Fine of valid_fine.bend for a role in the layout y. Its numbers are words, or sums of two
+def fine(y: Rt.Layout, h: Rest(y)) -> F.Fine(Ss.Layout.role(y), Ss.Slots.of(y)):
+  match y h:
+    case Rt.Layout{+a, +n, +p, +s, +g, +w, +i, +x} Tuple{+old, Tuple{half, slots}}:
+      +c = U32.add(a, Size())
+      +m = U32.sub(n, Size())
+      ((word(c), (Fw.fits.less(Nat.sub(Nat.add(U32.to_nat(c), U32.to_nat(m)), U32.to_nat(p)), Nat.add(U32.to_nat(c), U32.to_nat(m)), K.sub.le(Nat.add(U32.to_nat(c), U32.to_nat(m)), U32.to_nat(p)), two(c, m, old)),
+        (word(p), (two(c, m, old), (word(i), (two(c, U32.shrn(U32.sub(m, p), 1n), half), word(U32.shrn(m, 4n)))))))), (word(a), (two(a, Ss.Slots.count(), slots), word(Ss.Slots.count()))))
+
+# The sums of a layout
+# --------------------
+
+# Times.fits with the multiple t of a that it has come to, so that the kernel does not make each one from the start
+def Up(n: Nat, +a: U32, +t: U32) -> Bool:
+  match n:
+    case 0n: True{}
+    case 1n+p: Bool.not(H.carry(a, t)) && Up(p, a, U32.add(a, t))
+
+def up(n: Nat, +a: U32, +k: Nat, +h: V.T(Up(n, a, Mu.Times(k, a))), g: V.T(Mu.Times.fits(k, a))) -> V.T(Mu.Times.fits(Nat.add(n, k), a)):
+  match n h:
+    case 0n _: g
+    case 1n+(+p) +h:
+      +c = Bool.not(H.carry(a, Mu.Times(k, a)))
+      %K.add.succ(p, k) : V.T(Mu.Times.fits(_, a))
+      up(p, a, 1n+k, K.and.r(c, Up(p, a, Mu.Times(1n+k, a)), h), K.and.i(c, Mu.Times.fits(k, a), K.and.l(c, Up(p, a, Mu.Times(1n+k, a)), h), g))
+
+def times(+n: Nat, +a: U32, h: V.T(Up(n, a, Mu.Times(0n, a)))) -> V.T(Mu.Times.fits(n, a)):
+  %K.add.zero(n) : V.T(Mu.Times.fits(_, a))
+  up(n, a, 0n, h, {==})
+
+def Sums(y: Rt.Layout) -> Data:
+  match y:
+    case Rt.Layout{+a, +b, _, +d, _, +f, _, +extra}: K.P2(V.T(Sum(a, b)), K.P2(V.T(Sum(d, U32.add(a, b))), V.T(Up(Nat.mul(1n+extra, U32.to_nat(f)), 8192, Mu.Times(0n, 8192)))))
+
+def sums(y: Rt.Layout, h: Sums(y)) -> V.T(Lm.Layout.sums(y)):
+  match y h:
+    case Rt.Layout{+a, +b, _, +d, _, +f, _, +extra} Tuple{p, Tuple{q, r}}:
+      K.and.i(Gl.Sum.fits(a, b), Gl.Sum.fits(d, U32.add(a, b)) && Mu.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192), p,
+        K.and.i(Gl.Sum.fits(d, U32.add(a, b)), Mu.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192), q, times(Nat.mul(1n+extra, U32.to_nat(f)), 8192, r)))
+
+def fits(+y: Rt.Layout, h: Sums(y), g: V.T(Gl.Again.test(y, 4294967295))) -> V.T(Lm.Layout.fits(y)):
+  K.and.i(Lm.Layout.sums(y), Gl.Again.test(y, 4294967295), sums(y, h), g)
+
+# The layout of a target as a template argument
+# ---------------------------------------------
+
+# a template puts the layout itself in the place of its name. With these the kernel compares the two layouts, and does not run the tests again
+def fits.at(~memory: Rt.Layout, +y: Rt.Layout, +e: {y == memory : Rt.Layout}, h: V.T(Lm.Layout.fits(Ss.Layout.role(y)))) -> V.T(Lm.Layout.fits(Ss.Layout.role(memory))):
+  %e : V.T(Lm.Layout.fits(Ss.Layout.role(_)))
+  h
+
+def fine.at(~memory: Rt.Layout, +y: Rt.Layout, +e: {y == memory : Rt.Layout}, h: F.Fine(Ss.Layout.role(y), Ss.Slots.of(y))) -> F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)):
+  %e : F.Fine(Ss.Layout.role(_), Ss.Slots.of(_))
+  h

@@ -59,9 +59,6 @@ import ./Targets/shared/roles/proofs/field_write.bend as RoleFieldProof
 import ./Targets/Spirv/Build/group.bend as LaneBuild
 import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
 import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
-import ./Targets/Spirv/Build/proofs/hoist_run.bend as HoistProof
-import ./Targets/Spirv/Build/proofs/hoist_words.bend as HoistWordsProof
-import ./Targets/Spirv/Build/proofs/framed_book.bend as FramedBookProof
 import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
 import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof
 import ./Targets/Spirv/Machine/proofs/wait_host.bend as LaneWaitProof
@@ -127,8 +124,11 @@ import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
 import ./Compiler/Runtime/proofs/lane_gather.bend as LaneGather
 import ./Compiler/Runtime/proofs/lane_real_collect.bend as LaneRealCollect
 import ./Compiler/Runtime/proofs/lane_outside.bend as LaneOutside
+import ./Compiler/Runtime/proofs/lane_own.bend as LaneOwn
+import ./Compiler/Runtime/proofs/lane_paged.bend as LanePaged
 import ./Compiler/Runtime/proofs/lane_due.bend as LaneDue
 import ./Compiler/Runtime/proofs/lane_real_asked.bend as LaneRealAsked
+import ./Compiler/Runtime/proofs/lane_real_stop.bend as LaneRealStop
 import ./Targets/Spirv/Machine/proofs/passes_start.bend as LanePasses
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_outside.bend as LanesOutside
@@ -140,6 +140,7 @@ import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
 import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
 import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
 import ./Targets/Spirv/Build/proofs/lanes_open.bend as LanesOpen
+import ./Targets/Spirv/Build/proofs/lanes_board_real.bend as LanesBoardReal
 import ./Targets/Spirv/Build/proofs/lanes_say.bend as LanesSay
 import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
 import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
@@ -168,6 +169,7 @@ import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
+import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
@@ -295,6 +297,7 @@ import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
+import ./Targets/Wasm/proofs/role_plain.bend as RoleWasmPlainProof
 import ./Targets/Wasm/proofs/role_module.bend as RoleWasmProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
