@@ -19,6 +19,7 @@ import ../../Machine/proofs/stores.bend as St
 import ../../Machine/proofs/rows.bend as Ro
 import ./lanes_clean_code.bend as Cc
 import ./lanes_steps_known.bend as Kn
+import ./lanes_show_slack.bend as Sk
 
 # What the lane knows
 # -------------------
@@ -67,18 +68,21 @@ def bytes(+c: Kn.At, +me: U32, +rel: U32, +cl: U32, +nd: U32, +sh: U32, +z: U32,
     Kn.op(c, Sh.Bin.shr{}, G.K(U32.shln(G.Nursery(), 3n)), Ma.And(G.M(G.K(G.At.class())), G.K(31)), U32.shln(G.Nursery(), 3n), U32.and(cl, 31), z, const(c, U32.shln(G.Nursery(), 3n)),
       Kn.op(c, Sh.Bin.and{}, G.M(G.K(G.At.class())), G.K(31), cl, 31, U32.and(cl, 31), link(c, rel, G.At.class(), cl, er, h1, const(c, G.At.class())), const(c, 31), {==}), hz))
 
-# little is left of the nursery that ends at lm, from a on. nb: the bytes of a nursery
+# little is left of the nursery that ends at lm, from a on. nb: the bytes of a nursery. a may be up to 512 bytes behind lm
 def Tight(+lm: U32, +a: U32, +nb: U32) -> Bool:
-  U32.is_lt(lm, U32.add(a, O.Right(nb, 2n)))
+  U32.is_lt(U32.sub(U32.add(lm, 512), a), U32.add(O.Right(nb, 2n), 512))
 
 def tight(+c: Kn.At, +e: Sh.Exp, +a: U32, +lm: U32, +nb: U32, hl: Kn.Reads(c, 0, 50, lm), ha: Kn.Ev(c, e, a), hb: Kn.Ev(c, G.Nursery.bytes(), nb)) -> Kn.Ev(c, G.Cramped(e), Me.Bit(Tight(lm, a, nb))):
-  Kn.op(c, Sh.Bin.lt{}, G.Reg(50), Ma.Add(e, Ma.Shr(G.Nursery.bytes(), 2)), lm, U32.add(a, O.Right(nb, 2n)), Me.Bit(Tight(lm, a, nb)), reg(c, 50, lm, hl),
-    Kn.op(c, Sh.Bin.add{}, e, Ma.Shr(G.Nursery.bytes(), 2), a, O.Right(nb, 2n), U32.add(a, O.Right(nb, 2n)), ha, Kn.op(c, Sh.Bin.shr{}, G.Nursery.bytes(), G.K(2), nb, 2, O.Right(nb, 2n), hb, const(c, 2), {==}), {==}), {==})
+  +x = U32.sub(U32.add(lm, 512), a)
+  +y = U32.add(O.Right(nb, 2n), 512)
+  Kn.op(c, Sh.Bin.lt{}, Ma.Sub(Ma.Add(G.Reg(50), G.K(512)), e), Ma.Add(Ma.Shr(G.Nursery.bytes(), 2), G.K(512)), x, y, Me.Bit(Tight(lm, a, nb)),
+    Kn.op(c, Sh.Bin.sub{}, Ma.Add(G.Reg(50), G.K(512)), e, U32.add(lm, 512), a, x, Kn.op(c, Sh.Bin.add{}, G.Reg(50), G.K(512), lm, 512, U32.add(lm, 512), reg(c, 50, lm, hl), const(c, 512), {==}), ha, {==}),
+    Kn.op(c, Sh.Bin.add{}, Ma.Shr(G.Nursery.bytes(), 2), G.K(512), O.Right(nb, 2n), 512, y, Kn.op(c, Sh.Bin.shr{}, G.Nursery.bytes(), G.K(2), nb, 2, O.Right(nb, 2n), hb, const(c, 2), {==}), const(c, 512), {==}), {==})
 
 # the memory has room for another nursery at o. en: where the memory of the lane ends; al: how many pages there are. For the first lane this is asked of the pages nd that a stop needed as the dispatch began, and of
 # the memory of now
 def Fits(+me: U32, +o: U32, +en: U32, +nd: U32, +al: U32, +nb: U32) -> Bool:
-  Bool.pick(Bool, U32.is_ne(me, 0), U32.is_lt(U32.add(o, O.Left(nb, 1n)), en), Bool.and(U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al), U32.is_lt(U32.add(O.Right(o, 16n), O.Right(nb, 15n)), al)))
+  Bool.pick(Bool, U32.is_ne(me, 0), U32.is_lt(O.Left(nb, 1n), U32.sub(en, o)), Bool.and(U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al), U32.is_lt(U32.add(O.Right(o, 16n), O.Right(nb, 15n)), al)))
 
 def and.bits(a: Bool, b: Bool) -> {Me.Bin.eval(Sh.Bin.and{}, Me.Bit(a), Me.Bit(b)) == Some{Me.Bit(Bool.and(a, b))} : Maybe<&2, U32>}:
   match a b:
@@ -100,16 +104,16 @@ def pages(+c: Kn.At, +e: Sh.Exp, +x: U32, +nb: U32, +al: U32, he: Kn.Ev(c, e, x)
 def fits(+c: Kn.At, +me: U32, +rel: U32, +cl: U32, +nd: U32, +sh: U32, +o: U32, +en: U32, +al: U32, +nb: U32, +h: Links(c, me, rel, cl, nd, sh), +hb: Kn.Ev(c, G.Nursery.bytes(), nb), +ho: Kn.Reads(c, 0, 24, o), he: Kn.Reads(c, 0, 28, en), +ha: Kn.Reads(c, 0, 34, al)) ->
   Kn.Ev(c, G.Nursery.fits(), Me.Bit(Fits(me, o, en, nd, al, nb))):
   (em, (er, (_, (hn, _)))) = h
-  +a = U32.is_lt(U32.add(o, O.Left(nb, 1n)), en)
+  +a = U32.is_lt(O.Left(nb, 1n), U32.sub(en, o))
   +x = U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al)
   +y = U32.is_lt(U32.add(O.Right(o, 16n), O.Right(nb, 15n)), al)
   +b = Bool.and(x, y)
   +n1 = Ma.Lt(Ma.Add(G.M(G.K(G.At.need())), Ma.Shr(G.Nursery.bytes(), 15)), G.Reg(G.Pages.all()))
   +n2 = Ma.Lt(Ma.Add(Ma.Shr(G.Reg(24), 16), Ma.Shr(G.Nursery.bytes(), 15)), G.Reg(G.Pages.all()))
   %Kn.pick.bit(U32.is_ne(me, 0), a, b) : Kn.Ev(c, G.Nursery.fits(), _)
-  Kn.pick(c, G.V(G.Me()), Ma.Lt(Ma.Add(G.Reg(24), Ma.Shl(G.Nursery.bytes(), 1)), G.Reg(28)), Ma.And(n1, n2), me, Me.Bit(a), Me.Bit(b), em,
-    Kn.op(c, Sh.Bin.lt{}, Ma.Add(G.Reg(24), Ma.Shl(G.Nursery.bytes(), 1)), G.Reg(28), U32.add(o, O.Left(nb, 1n)), en, Me.Bit(a),
-      Kn.op(c, Sh.Bin.add{}, G.Reg(24), Ma.Shl(G.Nursery.bytes(), 1), o, O.Left(nb, 1n), U32.add(o, O.Left(nb, 1n)), reg(c, 24, o, ho), Kn.op(c, Sh.Bin.shl{}, G.Nursery.bytes(), G.K(1), nb, 1, O.Left(nb, 1n), hb, const(c, 1), {==}), {==}), reg(c, 28, en, he), {==}),
+  Kn.pick(c, G.V(G.Me()), Ma.Lt(Ma.Shl(G.Nursery.bytes(), 1), Ma.Sub(G.Reg(28), G.Reg(24))), Ma.And(n1, n2), me, Me.Bit(a), Me.Bit(b), em,
+    Kn.op(c, Sh.Bin.lt{}, Ma.Shl(G.Nursery.bytes(), 1), Ma.Sub(G.Reg(28), G.Reg(24)), O.Left(nb, 1n), U32.sub(en, o), Me.Bit(a), Kn.op(c, Sh.Bin.shl{}, G.Nursery.bytes(), G.K(1), nb, 1, O.Left(nb, 1n), hb, const(c, 1), {==}),
+      Kn.op(c, Sh.Bin.sub{}, G.Reg(28), G.Reg(24), en, o, U32.sub(en, o), reg(c, 28, en, he), reg(c, 24, o, ho), {==}), {==}),
     Kn.op(c, Sh.Bin.and{}, n1, n2, Me.Bit(x), Me.Bit(y), Me.Bit(b), pages(c, G.M(G.K(G.At.need())), nd, nb, al, link(c, rel, G.At.need(), nd, er, hn, const(c, G.At.need())), hb, ha),
       pages(c, Ma.Shr(G.Reg(24), 16), O.Right(o, 16n), nb, al, Kn.op(c, Sh.Bin.shr{}, G.Reg(24), G.K(16), o, 16, O.Right(o, 16n), reg(c, 24, o, ho), const(c, 16), {==}), hb, ha), and.bits(x, y)))
 
@@ -117,7 +121,7 @@ def fits(+c: Kn.At, +me: U32, +rel: U32, +cl: U32, +nd: U32, +sh: U32, +o: U32, 
 # ---------------------------
 
 def Places(+bs: Mm.Buffers, +rel: U32) -> Data:
-  K.P2(K.P2(W.In(bs, 0, 16), K.P2(W.In(bs, 0, 18), K.P2(W.In(bs, 0, 20), K.P2(W.In(bs, 0, 22), K.P2(W.In(bs, 0, 24), W.In(bs, 0, 26)))))),
+  K.P2(K.P2(W.In(bs, 0, 16), K.P2(W.In(bs, 0, 18), K.P2(W.In(bs, 0, 20), K.P2(W.In(bs, 0, 22), K.P2(W.In(bs, 0, 24), K.P2(W.In(bs, 0, 26), K.P2(W.In(bs, 0, 23), W.In(bs, 0, 27)))))))),
     K.P2(K.P2(W.In(bs, 0, 28), K.P2(W.In(bs, 0, 32), K.P2(W.In(bs, 0, 40), K.P2(W.In(bs, 0, 42), K.P2(W.In(bs, 0, 50), W.In(bs, 0, 56)))))), K.P2(W.In(bs, 0, U32.add(rel, G.At.full())), W.In(bs, 0, U32.add(rel, G.At.short())))))
 
 def there.over(ps: St.Stores(), +cs: St.Stores(), +bs: Mm.Buffers, h: St.There(ps, bs), g: St.There(cs, bs)) -> St.There(Kn.Over(ps, cs), bs):
@@ -176,22 +180,37 @@ def moves(b: Bool, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores()
 # Froze
 # -----
 
+# what is written, with the old space at o
+def Frozen(+o: U32, cs: St.Stores()) -> St.Stores():
+  Con{St.Store{0, 27, Sk.Carry(o)}, Con{St.Store{0, 26, U32.add(o, Cc.Slack8())}, Con{St.Store{0, 23, Sk.Carry(o)}, Con{St.Store{0, 22, U32.add(o, Cc.Slack8())}, Con{St.Store{0, 24, o}, Con{St.Store{0, 20, o}, Con{St.Store{0, 56, o}, Con{St.Store{0, 42, o}, cs}}}}}}}}
+
+def Freeze.rest() -> Sh.Code:
+  Ma.Put(0, G.K(G.Reg.old()), G.V(G.T()), Ma.Put(0, G.K(G.Reg.slide()), G.V(G.T()), Ma.Put(0, G.K(20), G.V(G.T()), Ma.Put(0, G.K(24), G.V(G.T()), Ma.Let(G.T(), Ma.Add(G.V(G.T()), G.K(Cc.Slack8())), G.Ends.put(G.V(G.T()), Ma.Lt(G.V(G.T()), G.K(Cc.Slack8())), Ma.End()))))))
+
 # the nursery starts at p, and the old space at o
 def Froze(+p: U32, +o: U32) -> St.Stores():
-  Cc.Frozen(o, [St.Store{0, 40, p}])
+  Frozen(o, [St.Store{0, 40, p}])
 
 def froze.places(+bs: Mm.Buffers, +rel: U32, +p: U32, +o: U32, h: Places(bs, rel)) -> St.There(Froze(p, o), bs):
-  ((_, (_, (i20, (i22, (i24, i26))))), ((_, (_, (i40, (i42, (_, i56))))), _)) = h
-  (i26, (i22, (i24, (i20, (i56, (i42, (i40, Unit{})))))))
+  ((_, (_, (i20, (i22, (i24, (i26, (i23, i27))))))), ((_, (_, (i40, (i42, (_, i56))))), _)) = h
+  (i27, (i26, (i23, (i22, (i24, (i20, (i56, (i42, (i40, Unit{})))))))))
 
-def freeze(+n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +e: Sh.Exp, +o: U32, f: Kn.Fine(Kn.At{n, us, vs, cs, bs}), t: St.There(Cc.Frozen(o, Nil{}), bs), h: Kn.Ev(Kn.At{n, us, vs, cs, bs}, e, o)) ->
-  Kn.Does(G.Freeze(e), Kn.At{n, us, vs, cs, bs}, Kn.At{n, Cc.Frozen.vars(o, us), vs, Cc.Frozen(o, cs), bs}):
+def freeze.run(+e: Sh.Exp, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +o: U32, +r: Le.Room(vs), +g: Le.Yes(Le.Sets.ok(us)), +t: St.There(Frozen(o, cs), bs), h: {Ro.Ev(e, n, us, vs, cs, bs) == Some{o} : Maybe<&2, U32>}) ->
+  {Me.Code.run(G.Freeze(e), n, 0, 0, Le.Puts(us, vs), St.After(cs, bs)) == Some{Me.St{Le.Puts(Cc.Frozen.vars(o, us), vs), St.After(Frozen(o, cs), bs)}} : Maybe<&2, Me.St>}:
+  (_, (_, (_, (_, (_, (_, (_, (_, +t0)))))))) = t
+  Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Freeze(e), n, 0, 0, Le.Puts(us, vs), St.After(cs, bs)), Me.Code.run(Freeze.rest(), n, 0, 0, Le.Puts(Con{Le.Known{G.T(), o}, us}, vs), St.After(cs, bs)),
+    Some{Me.St{Le.Puts(Cc.Frozen.vars(o, us), vs), St.After(Frozen(o, cs), bs)}},
+    Ro.set(G.T(), e, Freeze.rest(), n, us, vs, cs, bs, o, r, g, t0, h),
+    Ro.row(Freeze.rest(), n, Con{Le.Known{G.T(), o}, us}, vs, cs, bs, Ro.Env{Cc.Frozen.vars(o, us), Frozen(o, cs)}, r, g, {==}, t, {==}))
+
+def freeze(+n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +e: Sh.Exp, +o: U32, f: Kn.Fine(Kn.At{n, us, vs, cs, bs}), t: St.There(Frozen(o, Nil{}), bs), h: Kn.Ev(Kn.At{n, us, vs, cs, bs}, e, o)) ->
+  Kn.Does(G.Freeze(e), Kn.At{n, us, vs, cs, bs}, Kn.At{n, Cc.Frozen.vars(o, us), vs, Frozen(o, cs), bs}):
   (r, (g, t0)) = f
-  Cc.freeze(e, n, us, vs, cs, bs, o, r, g, there.over(Cc.Frozen(o, Nil{}), cs, bs, t, t0), h)
+  freeze.run(e, n, us, vs, cs, bs, o, r, g, there.over(Frozen(o, Nil{}), cs, bs, t, t0), h)
 
-def frozen.places(+bs: Mm.Buffers, +rel: U32, +o: U32, h: Places(bs, rel)) -> St.There(Cc.Frozen(o, Nil{}), bs):
-  ((_, (_, (i20, (i22, (i24, i26))))), ((_, (_, (_, (i42, (_, i56))))), _)) = h
-  (i26, (i22, (i24, (i20, (i56, (i42, Unit{}))))))
+def frozen.places(+bs: Mm.Buffers, +rel: U32, +o: U32, h: Places(bs, rel)) -> St.There(Frozen(o, Nil{}), bs):
+  ((_, (_, (i20, (i22, (i24, (i26, (i23, i27))))))), ((_, (_, (_, (i42, (_, i56))))), _)) = h
+  (i27, (i26, (i23, (i22, (i24, (i20, (i56, (i42, Unit{}))))))))
 
 # Nexts
 # -----
@@ -214,7 +233,7 @@ def New(+o: U32, +u: U32) -> St.Stores():
 def Nexts(q: Bool, g: Bool, +o: U32, +u: U32) -> St.Stores():
   match q:
     case True{}:
-      Cc.Frozen(u, Kn.Over(Grows(g, Up(u)), New(o, u)))
+      Frozen(u, Kn.Over(Grows(g, Up(u)), New(o, u)))
     case False{}:
       Nil{}
 
@@ -239,7 +258,7 @@ def new.places(+bs: Mm.Buffers, +rel: U32, +o: U32, +u: U32, h: Places(bs, rel))
 def nexts.places(q: Bool, +g: Bool, +bs: Mm.Buffers, +rel: U32, +o: U32, +u: U32, +h: Places(bs, rel)) -> St.There(Nexts(q, g, o, u), bs):
   match q:
     case True{}:
-      there.over(Cc.Frozen(u, Nil{}), Kn.Over(Grows(g, Up(u)), New(o, u)), bs, frozen.places(bs, rel, u, h), there.over(Grows(g, Up(u)), New(o, u), bs, grows.places(g, bs, rel, Up(u), h), new.places(bs, rel, o, u, h)))
+      there.over(Frozen(u, Nil{}), Kn.Over(Grows(g, Up(u)), New(o, u)), bs, frozen.places(bs, rel, u, h), there.over(Grows(g, Up(u)), New(o, u), bs, grows.places(g, bs, rel, Up(u), h), new.places(bs, rel, o, u, h)))
     case False{}:
       Unit{}
 
@@ -274,10 +293,10 @@ def Takes(+me: U32, +p: U32, +lm: U32, +o: U32, +en: U32, +nd: U32, +al: U32, +n
   Bool.and(Tight(lm, p, nb), Fits(me, o, en, nd, al, nb))
 
 def next.end(+g: Bool, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +rel: U32, +o: U32, +u: U32, +en: U32, +f: Kn.Fine(Kn.At{n, us, vs, cs, bs}), +pl: Places(bs, rel), +hu: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.U0()), u),
-  +h28: Kn.Reads(Kn.At{n, us, vs, cs, bs}, 0, 28, en), +e: {U32.is_lt(en, u) == g : Bool}) -> Kn.Does(Next.code(), Kn.At{n, us, vs, cs, bs}, Kn.At{n, Cc.Frozen.vars(u, us), vs, Cc.Frozen(u, Kn.Over(Grows(g, Up(u)), cs)), bs}):
+  +h28: Kn.Reads(Kn.At{n, us, vs, cs, bs}, 0, 28, en), +e: {U32.is_lt(en, u) == g : Bool}) -> Kn.Does(Next.code(), Kn.At{n, us, vs, cs, bs}, Kn.At{n, Cc.Frozen.vars(u, us), vs, Frozen(u, Kn.Over(Grows(g, Up(u)), cs)), bs}):
   (r, (gg, t)) = f
   +cs1 = Kn.Over(Grows(g, Up(u)), cs)
-  Kn.seq(G.When(Ma.Lt(G.Reg(28), G.V(G.U0())), Grow.puts()), G.Freeze(G.V(G.U0())), n, vs, bs, us, cs, us, cs1, Kn.At{n, Cc.Frozen.vars(u, us), vs, Cc.Frozen(u, cs1), bs}, grows(g, n, us, vs, cs, bs, rel, u, en, f, pl, hu, h28, e),
+  Kn.seq(G.When(Ma.Lt(G.Reg(28), G.V(G.U0())), Grow.puts()), G.Freeze(G.V(G.U0())), n, vs, bs, us, cs, us, cs1, Kn.At{n, Cc.Frozen.vars(u, us), vs, Frozen(u, cs1), bs}, grows(g, n, us, vs, cs, bs, rel, u, en, f, pl, hu, h28, e),
     freeze(n, us, vs, cs1, bs, G.V(G.U0()), u, (r, (gg, there.over(Grows(g, Up(u)), cs, bs, grows.places(g, bs, rel, Up(u), pl), t))), frozen.places(bs, rel, u, pl), hu))
 
 def next.puts(+g: Bool, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +rel: U32, +o: U32, +u: U32, +en: U32, +f: Kn.Fine(Kn.At{n, us, vs, cs, bs}), +pl: Places(bs, rel), +hu: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.U0()), u),
@@ -300,7 +319,7 @@ def next.puts(+g: Bool, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Sto
       Kn.put(c3, 0, G.K(50), Ma.Sub(G.V(G.U0()), G.K(512)), d4, 50, l, z, f3, {==}, Kn.op(c3, Sh.Bin.sub{}, G.V(G.U0()), G.K(512), u, 512, l, hu, {==}, {==}), i50,
         Kn.put(c4, 0, G.K(18), Ma.Sub(G.V(G.U0()), G.K(512)), Next.code(), 18, l, z, f4, {==}, Kn.op(c4, Sh.Bin.sub{}, G.V(G.U0()), G.K(512), u, 512, l, hu, {==}, {==}), i18,
           (%Equal.sym(St.Stores(), Kn.Over(Kn.Over(Grows(g, Up(u)), New(o, u)), cs), Kn.Over(Grows(g, Up(u)), Kn.Over(New(o, u), cs)), Kn.over.two(Grows(g, Up(u)), New(o, u), cs)) :
-            Kn.Does(Next.code(), Kn.At{n, us, vs, Kn.Over(New(o, u), cs), bs}, Kn.At{n, Cc.Frozen.vars(u, us), vs, Cc.Frozen(u, _), bs});
+            Kn.Does(Next.code(), Kn.At{n, us, vs, Kn.Over(New(o, u), cs), bs}, Kn.At{n, Cc.Frozen.vars(u, us), vs, Frozen(u, _), bs});
             next.end(g, n, us, vs, Kn.Over(New(o, u), cs), bs, rel, o, u, en, f5, pl, hu, h28, e))))))
 
 def nexts(q: Bool, +g: Bool, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +me: U32, +rel: U32, +cl: U32, +nd: U32, +sh: U32, +z: U32, +p: U32, +lm: U32, +o: U32, +en: U32, +al: U32, +f: Kn.Fine(Kn.At{n, us, vs, cs, bs}), +pl: Places(bs, rel),
@@ -609,7 +628,7 @@ def show(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool,
   +r1 = moves.regs(b, cs, bs, hp, x, tp, en, ud, al, st, lm, eb, hr)
   +cs2 = {Con{St.Store{0, 40, p}, cs1} : St.Stores()}
   +f2 = Kn.fine.put(c1, 0, 40, p, f1, i40)
-  +cs3 = Cc.Frozen(o, cs2)
+  +cs3 = Frozen(o, cs2)
   +us3 = Cc.Frozen.vars(o, us)
   +zz = {Kn.At{n, Shown.vars(b, q, hp, tp, Bytes(me, z), us), vs, Shown(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, Bytes(me, z), cs), bs} : Kn.At}
   +l1 = links.over(n, us, us, vs, Moves(b, hp, st, lm), cs, bs, me, rel, cl, nd, sh, fa, moves.low(b, hp, st, lm), em, er, hl)

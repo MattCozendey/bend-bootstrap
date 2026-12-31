@@ -20,6 +20,7 @@ import ../../Machine/proofs/rows.bend as Ro
 import ./lanes_clean_code.bend as Cc
 import ./lanes_steps_known.bend as Kn
 import ./lanes_show_code.bend as Sc
+import ./lanes_show_slack.bend as Sk
 import ./lanes_state.bend as S
 import ./lanes_show.bend as Shw
 import ./lanes_make_places.bend as Mp
@@ -62,7 +63,7 @@ def one.not(+a: U32, +i: U32, h: {U32.is_le(64, a) == True{} : Bool}, l: {U32.is
 
 # without the two writes of a memory that gets longer
 def no.grow(+o: U32, +u: U32, +i: U32, +h: {St.Not(Sc.Nexts(True{}, True{}, 0, 0), 0, i) == True{} : Bool}) -> {St.Not(Sc.Nexts(True{}, False{}, o, u), 0, i) == True{} : Bool}:
-  +f = Cc.Frozen(0, Nil{})
+  +f = Sc.Frozen(0, Nil{})
   +g = Sc.Grows(True{}, 0)
   +w = Sc.New(0, 0)
   +a = K.and.l(St.Not(f, 0, i), St.Not(Kn.Over(g, w), 0, i), (%not.two(f, Kn.Over(g, w), i) : {_ == True{} : Bool}; h))
@@ -126,23 +127,24 @@ def shown.there(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0
 # The old space after it
 # ----------------------
 
-# the four registers of an old space that starts at o
+# the registers of an old space that starts at o, with both halves of to and full
 def Old(+cs: St.Stores(), +bs: Mm.Buffers, +o: U32) -> Data:
-  K.P2(K.P2(Sc.Now(cs, bs, 20, o), Sc.Now(cs, bs, 42, o)), K.P2(Sc.Now(cs, bs, 22, U32.add(o, Cc.Slack8())), Sc.Now(cs, bs, 26, U32.add(o, Cc.Slack8()))))
+  K.P2(K.P2(Sc.Now(cs, bs, 20, o), Sc.Now(cs, bs, 42, o)), K.P2(K.P2(Sc.Now(cs, bs, 22, U32.add(o, Cc.Slack8())), Sc.Now(cs, bs, 26, U32.add(o, Cc.Slack8()))), K.P2(Sc.Now(cs, bs, 23, Sk.Carry(o)), Sc.Now(cs, bs, 27, Sk.Carry(o)))))
 
 def nexts.old(q: Bool, g: Bool, +cs: St.Stores(), +bs: Mm.Buffers, +o: U32, +u: U32, h: Old(cs, bs, o)) -> Old(Kn.Over(Sc.Nexts(q, g, o, u), cs), bs, Bool.pick(U32, q, u, o)):
   match q g:
     case False{} _:
       h
     case True{} True{}:
-      (({==}, {==}), ({==}, {==}))
+      (({==}, {==}), (({==}, {==}), ({==}, {==})))
     case True{} False{}:
-      (({==}, {==}), ({==}, {==}))
+      (({==}, {==}), (({==}, {==}), ({==}, {==})))
 
 def old.under(+t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +rel: U32, +cs: St.Stores(), +bs: Mm.Buffers, +o: U32, +f: Sc.Beyond(rel), h: Old(cs, bs, o)) -> Old(Kn.Over(Sc.Shorts(t, m, b3, b0, rel), cs), bs, o):
-  ((a, b), (c, d)) = h
+  ((a, b), ((c, d), (i, j))) = h
+  +z = Sk.Carry(o)
   +y = U32.add(o, Cc.Slack8())
-  ((Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 20, o, f, {==}, a), Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 42, o, f, {==}, b)), (Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 22, y, f, {==}, c), Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 26, y, f, {==}, d)))
+  ((Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 20, o, f, {==}, a), Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 42, o, f, {==}, b)), ((Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 22, y, f, {==}, c), Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 26, y, f, {==}, d)), (Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 23, z, f, {==}, i), Sc.shorts.under(t, m, b3, b0, rel, cs, bs, 27, z, f, {==}, j))))
 
 def shown.old(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +rel: U32, +hp: U32, +tp: U32, +st: U32, +lm: U32, +nb: U32, +cs: St.Stores(), +bs: Mm.Buffers, +f: Sc.Beyond(rel)) ->
   Old(Sc.Shown(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs), bs, Bool.pick(U32, q, U32.add(Sc.Free(b, tp, hp), nb), Sc.Free(b, tp, hp))):
@@ -150,7 +152,7 @@ def shown.old(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: 
   +o = Sc.Free(b, tp, hp)
   +u = U32.add(o, nb)
   +c2 = Kn.Over(Sc.Froze(p, o), Kn.Over(Sc.Moves(b, hp, st, lm), cs))
-  old.under(t, m, b3, b0, rel, Kn.Over(Sc.Nexts(q, g, o, u), c2), bs, Bool.pick(U32, q, u, o), f, nexts.old(q, g, c2, bs, o, u, (({==}, {==}), ({==}, {==}))))
+  old.under(t, m, b3, b0, rel, Kn.Over(Sc.Nexts(q, g, o, u), c2), bs, Bool.pick(U32, q, u, o), f, nexts.old(q, g, c2, bs, o, u, (({==}, {==}), (({==}, {==}), ({==}, {==})))))
 
 # The numbers
 # -----------
@@ -263,7 +265,7 @@ def regs(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool,
 # --------------------
 
 def Highs(+cs: St.Stores(), +bs: Mm.Buffers) -> Data:
-  K.P2(K.P2(Sc.Now(cs, bs, 17, 0), K.P2(Sc.Now(cs, bs, 19, 0), K.P2(Sc.Now(cs, bs, 21, 0), K.P2(Sc.Now(cs, bs, 23, 0), K.P2(Sc.Now(cs, bs, 25, 0), Sc.Now(cs, bs, 27, 0)))))),
+  K.P2(K.P2(Sc.Now(cs, bs, 17, 0), K.P2(Sc.Now(cs, bs, 19, 0), K.P2(Sc.Now(cs, bs, 21, 0), Sc.Now(cs, bs, 25, 0)))),
     K.P2(Sc.Now(cs, bs, 29, 0), K.P2(Sc.Now(cs, bs, 41, 0), K.P2(Sc.Now(cs, bs, 43, 0), K.P2(Sc.Now(cs, bs, 51, 0), Sc.Now(cs, bs, 55, 0))))))
 
 # the high halves of the registers, the place of the watched frames, and the two words that Show leaves as they are
@@ -272,65 +274,29 @@ def Rest(+n: Lr.Nums, +cs: St.Stores(), +bs: Mm.Buffers, +base: Nat, +next: Nt.W
 
 # all addresses have 32 bits as bytes
 def Nears(+t: Nat, +a: Nat, +l: Nat, +base: Nat, +o: Nat, +e: Nat) -> Data:
-  K.P2(Mn.Near(a), K.P2(Mn.Near(l), K.P2(Mn.Near(base), K.P2(Mn.Near(o), K.P2(Mn.Near(e), Mn.Fits(Mn.T(3n, t)))))))
+  K.P2(Mn.Near(a), K.P2(Mn.Near(l), K.P2(Mn.Near(base), K.P2(Mn.Near(o), Mn.Near(e)))))
 
-# the place t of the registers to and full, as Freeze writes it: the slack behind o, or a smaller one when the sum has more than 32 bits (./lanes_slack.bend)
-def Slack(+t: Nat, +o: Nat) -> Data:
-  {U32.add(S.Bytes(o), Cc.Slack8()) == S.Bytes(t) : U32}
-
-def slack(+o: Nat) -> Slack(Nat.add(U32.to_nat(G.Slack()), o), o):
-  Mn.grows(o)
-
-# the number of the word n in 4 GB
-def Around(+n: Nat) -> Nat:
-  N.to(Nu.n29(), N.from(Nu.n29(), n))
-
-def three(+n: Nat) -> {N.from(Nu.n32(), Mn.T(3n, n)) == WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), n)}}} : Word(Nu.n32())}:
-  +a = {Nat.double(n) : Nat}
-  +b = {Nat.double(a) : Nat}
-  %Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), Nat.double(b)), WCon{False{}, N.from(Nu.n31(), b)}, No.from.double(b, Nu.n31())) : {_ == WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), n)}}} : Word(Nu.n32())}
-  %Equal.sym(Word(Nu.n31()), N.from(Nu.n31(), b), WCon{False{}, N.from(Nu.n30(), a)}, No.from.double(a, Nu.n30())) : {WCon{False{}, _} == WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), n)}}} : Word(Nu.n32())}
-  %Equal.sym(Word(Nu.n30()), N.from(Nu.n30(), a), WCon{False{}, N.from(Nu.n29(), n)}, No.from.double(n, Nu.n29())) : {WCon{False{}, WCon{False{}, _}} == WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), n)}}} : Word(Nu.n32())}
-  {==}
-
-def around(+n: Nat) -> {S.Bytes(Around(n)) == S.Bytes(n) : U32}:
-  +c = {N.from(Nu.n29(), n) : Word(Nu.n29())}
-  Equal.trans(U32, S.Bytes(Around(n)), Gr.U(Mn.T(3n, Around(n))), S.Bytes(n), Mn.bytes(Around(n)), Equal.trans(U32, Gr.U(Mn.T(3n, Around(n))), Gr.U(Mn.T(3n, n)), S.Bytes(n),
-    Equal.cong(Word(Nu.n32()), U32, w => U32{w}, N.from(Nu.n32(), Mn.T(3n, Around(n))), N.from(Nu.n32(), Mn.T(3n, n)), Equal.trans(Word(Nu.n32()), N.from(Nu.n32(), Mn.T(3n, Around(n))), WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), Around(n))}}}, N.from(Nu.n32(), Mn.T(3n, n)), three(Around(n)),
-      (%Equal.sym(Word(Nu.n29()), N.from(Nu.n29(), Around(n)), c, No.inc.to(Nu.n29(), c)) : {WCon{False{}, WCon{False{}, WCon{False{}, _}}} == N.from(Nu.n32(), Mn.T(3n, n)) : Word(Nu.n32())}; Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), Mn.T(3n, n)), WCon{False{}, WCon{False{}, WCon{False{}, c}}}, three(n))))),
-    Equal.sym(U32, S.Bytes(n), Gr.U(Mn.T(3n, n)), Mn.bytes(n))))
-
-# LEMMA: there always is such a place, and its address in bytes has 32 bits
+# the place t of the registers to and full, as Freeze writes it: the slack behind o (./lanes_show_slack.bend)
 def Slacked(+o: Nat) -> Nat:
-  Around(Nat.add(U32.to_nat(G.Slack()), o))
-
-def slacked(+o: Nat) -> Slack(Slacked(o), o):
-  Equal.trans(U32, U32.add(S.Bytes(o), Cc.Slack8()), S.Bytes(Nat.add(U32.to_nat(G.Slack()), o)), S.Bytes(Slacked(o)), slack(o), Equal.sym(U32, S.Bytes(Slacked(o)), S.Bytes(Nat.add(U32.to_nat(G.Slack()), o)), around(Nat.add(U32.to_nat(G.Slack()), o))))
-
-def slacked.fits(+o: Nat) -> Mn.Fits(Mn.T(3n, Slacked(o))):
-  +n = Nat.add(U32.to_nat(G.Slack()), o)
-  +f = N.eq.fits(Nu.n29(), Around(n), Equal.cong(Word(Nu.n29()), Nat, w => N.to(Nu.n29(), w), N.from(Nu.n29(), Around(n)), N.from(Nu.n29(), n), No.inc.to(Nu.n29(), N.from(Nu.n29(), n))))
-  No.fits.double(Nat.double(Nat.double(Around(n))), Nu.n31(), No.fits.double(Nat.double(Around(n)), Nu.n30(), No.fits.double(Around(n), Nu.n29(), f)))
-
-# as has of ./lanes_make_places.bend, for each address with 32 bits
-def has(+n: Lr.Nums, +a: Nat, +cs: Mm.Buffers, +i: Nat, +f: Mn.Fits(Mn.T(3n, a)), x: {Me.Read(cs, 0, Ls.At(i)) == Some{S.Bytes(a)} : Maybe<&2, U32>}, y: {Me.Read(cs, 0, U32.add(Ls.At(i), 1)) == Some{0} : Maybe<&2, U32>}) -> Ls.Has(n, Nt.Wd.adr{a}, cs, 0, i):
-  (Cd.Low8(a), (0, (Ce.adr.is.zero.hi(n, a, f), ((%Equal.sym(U32, Cd.Low8(a), S.Bytes(a), Mp.low8(a)) : {Me.Read(cs, 0, Ls.At(i)) == Some{_} : Maybe<&2, U32>}; x), y))))
+  Sk.Place(o)
 
 # the words of a memory with no cell are those of its registers
-def space(+n: Lr.Nums, +t9: Nat, +cs: St.Stores(), +bs: Mm.Buffers, +a: Nat, +l: Nat, +base: Nat, +o: Nat, +e: Nat, +ud: U32, +al: U32, +next: Nt.Wd, +t: St.There(cs, bs), +sk: Slack(t9, o), ne: Nears(t9, a, l, base, o, e), hr: Sc.Regs(cs, bs, S.Bytes(a), S.Bytes(l), S.Bytes(o), S.Bytes(e), ud, al, S.Bytes(a), S.Bytes(l)),
+def space(+n: Lr.Nums, +t9: Nat, +cs: St.Stores(), +bs: Mm.Buffers, +a: Nat, +l: Nat, +base: Nat, +o: Nat, +e: Nat, +ud: U32, +al: U32, +next: Nt.Wd, +t: St.There(cs, bs), +sk: {Slacked(o) == t9 : Nat}, ne: Nears(t9, a, l, base, o, e), hr: Sc.Regs(cs, bs, S.Bytes(a), S.Bytes(l), S.Bytes(o), S.Bytes(e), ud, al, S.Bytes(a), S.Bytes(l)),
   ho: Old(cs, bs, S.Bytes(o)), re: Rest(n, cs, bs, base, next)) -> S.Space.at(n, St.After(cs, bs), Shw.Space.slack(t9, a, l, base, o, e, next)):
-  (+n1, (+n2, (+n3, (+n4, (+n5, +n6))))) = ne
+  (+n1, (+n2, (+n3, (+n4, +n5)))) = ne
   ((r16, (r18, (r24, r28))), (_, (r40, r50))) = hr
-  ((r20, r42), (r22, r26)) = ho
-  ((((h17, (h19, (h21, (h23, (h25, h27))))), (h29, (h41, (h43, (h51, h55))))), r54), (nx, ze)) = re
+  ((r20, r42), ((r22, r26), (r23, r27))) = ho
+  ((((h17, (h19, (h21, h25))), (h29, (h41, (h43, (h51, h55))))), r54), (nx, ze)) = re
   +ds = St.After(cs, bs)
-  +y = S.Bytes(t9)
+  +y = U32.add(S.Bytes(o), Cc.Slack8())
+  +z = Sk.Carry(S.Bytes(o))
+  +ha = {(%sk : Lr.Is(n, Nt.Wd.adr{_}, y, z); Sk.adr(n, o, n4)) : Lr.Is(n, Nt.Wd.adr{t9}, y, z)}
   ((Mp.has(n, a, ds, 8n, n1, Cc.now(cs, bs, 16, S.Bytes(a), t, r16), Cc.now(cs, bs, 17, 0, t, h17)),
     (Mp.has(n, l, ds, 9n, n2, Cc.now(cs, bs, 18, S.Bytes(l), t, r18), Cc.now(cs, bs, 19, 0, t, h19)),
     (Mp.has(n, o, ds, 10n, n4, Cc.now(cs, bs, 20, S.Bytes(o), t, r20), Cc.now(cs, bs, 21, 0, t, h21)),
-    (has(n, t9, ds, 11n, n6, Cc.now(cs, bs, 22, y, t, (%sk : Sc.Now(cs, bs, 22, _); r22)), Cc.now(cs, bs, 23, 0, t, h23)),
+    ((y, (z, (ha, (Cc.now(cs, bs, 22, y, t, r22), Cc.now(cs, bs, 23, z, t, r23))))),
     (Mp.has(n, o, ds, 12n, n4, Cc.now(cs, bs, 24, S.Bytes(o), t, r24), Cc.now(cs, bs, 25, 0, t, h25)),
-    (has(n, t9, ds, 13n, n6, Cc.now(cs, bs, 26, y, t, (%sk : Sc.Now(cs, bs, 26, _); r26)), Cc.now(cs, bs, 27, 0, t, h27)),
+    ((y, (z, (ha, (Cc.now(cs, bs, 26, y, t, r26), Cc.now(cs, bs, 27, z, t, r27))))),
     (Mp.has(n, e, ds, 14n, n5, Cc.now(cs, bs, 28, S.Bytes(e), t, r28), Cc.now(cs, bs, 29, 0, t, h29)),
     (nx, Unit{})))))))),
     (Mp.has(n, a, ds, 20n, n1, Cc.now(cs, bs, 40, S.Bytes(a), t, r40), Cc.now(cs, bs, 41, 0, t, h41)),
@@ -353,9 +319,9 @@ def same(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool,
     Equal.sym(Maybe<&2, U32>, Me.Read(St.After(cs, bs), 0, i), St.Get(cs, bs, 0, i), St.get(cs, bs, 0, i, t0))))
 
 def rest(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +rel: U32, +hp: U32, +tp: U32, +st: U32, +lm: U32, +nb: U32, +cs: St.Stores(), +bs: Mm.Buffers, +n: Lr.Nums, +base: Nat, +next: Nt.Wd, +f: Sc.Beyond(rel), +t0: St.There(cs, bs), +t1: St.There(Sc.Shown(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs), bs), h: Rest(n, cs, bs, base, next)) -> Rest(n, Sc.Shown(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs), bs, base, next):
-  ((((h17, (h19, (h21, (h23, (h25, h27))))), (h29, (h41, (h43, (h51, h55))))), r54), (nx, ze)) = h
+  ((((h17, (h19, (h21, h25))), (h29, (h41, (h43, (h51, h55))))), r54), (nx, ze)) = h
   +ds = St.After(Sc.Shown(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs), bs)
-  ((((keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 17, 0, {==}, {==}, {==}, {==}, f, h17), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 19, 0, {==}, {==}, {==}, {==}, f, h19), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 21, 0, {==}, {==}, {==}, {==}, f, h21), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 23, 0, {==}, {==}, {==}, {==}, f, h23), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 25, 0, {==}, {==}, {==}, {==}, f, h25), keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 27, 0, {==}, {==}, {==}, {==}, f, h27)))))), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 29, 0, {==}, {==}, {==}, {==}, f, h29), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 41, 0, {==}, {==}, {==}, {==}, f, h41), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 43, 0, {==}, {==}, {==}, {==}, f, h43), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 51, 0, {==}, {==}, {==}, {==}, f, h51), keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 55, 0, {==}, {==}, {==}, {==}, f, h55)))))), keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 54, S.Bytes(base), {==}, {==}, {==}, {==}, f, r54)),
+  ((((keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 17, 0, {==}, {==}, {==}, {==}, f, h17), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 19, 0, {==}, {==}, {==}, {==}, f, h19), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 21, 0, {==}, {==}, {==}, {==}, f, h21), keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 25, 0, {==}, {==}, {==}, {==}, f, h25)))), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 29, 0, {==}, {==}, {==}, {==}, f, h29), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 41, 0, {==}, {==}, {==}, {==}, f, h41), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 43, 0, {==}, {==}, {==}, {==}, f, h43), (keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 51, 0, {==}, {==}, {==}, {==}, f, h51), keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 55, 0, {==}, {==}, {==}, {==}, f, h55)))))), keep(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 54, S.Bytes(base), {==}, {==}, {==}, {==}, f, r54)),
     (Mp.stays(n, next, St.After(cs, bs), ds, 15n, same(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 30, (({==}, {==}), ({==}, {==})), f, t0, t1), same(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 31, (({==}, {==}), ({==}, {==})), f, t0, t1), nx),
       Mp.stays(n, Nt.Wd.num{0n}, St.After(cs, bs), ds, 22n, same(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 44, (({==}, {==}), ({==}, {==})), f, t0, t1), same(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs, bs, 45, (({==}, {==}), ({==}, {==})), f, t0, t1), ze)))
 
@@ -365,7 +331,7 @@ def top.is(+b: Bool, +np: Nat, +hp: Nat, +tp: Nat, +nb: U32, +e: {nb == S.Bytes(
 
 # LAW: Show leaves the memory with no cell in the registers
 def show.at(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +n: Lr.Nums, +t9: Nat, +rel: U32, +cs: St.Stores(), +bs: Mm.Buffers, +hp: Nat, +x: U32, +tp: Nat, +en: Nat, +pu: Nat, +al: U32, +st: Nat, +lm: Nat, +base: Nat, +np: Nat, +nb: U32, +next: Nt.Wd, +enb: {nb == S.Bytes(Mn.W(np)) : U32},
-  +e: {U32.is_eq(x, S.Bytes(lm)) == b : Bool}, +f: Sc.Beyond(rel), +pl: Sc.Places(bs, rel), +t0: St.There(cs, bs), +near: Need(q, Far(np, At(b, tp, hp))), +big: Gc.Le(64n, Far(np, At(b, tp, hp))), h: Sc.Regs(cs, bs, S.Bytes(hp), x, S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm)), re: Rest(n, cs, bs, base, next), +sk: Slack(t9, Top(b, q, hp, tp, np)),
+  +e: {U32.is_eq(x, S.Bytes(lm)) == b : Bool}, +f: Sc.Beyond(rel), +pl: Sc.Places(bs, rel), +t0: St.There(cs, bs), +near: Need(q, Far(np, At(b, tp, hp))), +big: Gc.Le(64n, Far(np, At(b, tp, hp))), h: Sc.Regs(cs, bs, S.Bytes(hp), x, S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm)), re: Rest(n, cs, bs, base, next), +sk: {Slacked(Top(b, q, hp, tp, np)) == t9 : Nat},
   ne: Nears(t9, Start(b, q, hp, st, tp), Lim(b, q, hp, tp, lm, np), base, Top(b, q, hp, tp, np), End(b, q, g, hp, tp, en, np))) ->
   S.Space.at(n, St.After(Sc.Shown(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), Showed(b, q, g, t9, hp, st, lm, tp, en, base, np, next)):
   +ds = Sc.Shown(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs)
