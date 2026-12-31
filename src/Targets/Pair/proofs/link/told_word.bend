@@ -123,10 +123,19 @@ def now.talks(+y: R.Fix, n: S.Now(y)) -> Ta.Talks(R.Fix.l0(y), R.Fix.d(y), R.Fix
     case Tuple{_, Tuple{_, Tuple{t, _}}}:
       t
 
+def now.blocks(+y: R.Fix, n: S.Now(y)) -> Bl.Blocks(R.Fix.l0(y), R.mean(y)):
+  match n:
+    case Tuple{_, Tuple{b, _}}:
+      b
+
 def now.awake(+y: R.Fix, n: S.Now(y)) -> R.Awake(R.Fix.l0(y), R.Fix.w(y)):
   match n:
     case Tuple{_, Tuple{_, Tuple{_, a}}}:
       a
+
+# what may be wrong for the time being: w waits for nothing
+def X0(+y: R.Fix) -> I.X:
+  St.Mid.x(S.mid(y), Nil{})
 
 # The word that a call is dropped
 # -------------------------------
