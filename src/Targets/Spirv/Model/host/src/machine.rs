@@ -150,13 +150,28 @@ impl Host {
 
     /// Records commands, and waits for their end.
     unsafe fn submit(&self, f: impl FnOnce(&ash::Device, vk::CommandBuffer)) -> R<()> {
+        self.submit_for(1_500_000_000, f)
+    }
+
+    /// Runs the module of the pipeline on no lane at all. A driver may build a module only when it first runs, and that can take longer than
+    /// a dispatch may: here it has the time, and it touches no word. A GPU has built it before, so it does nothing.
+    unsafe fn warm(&self, pipe: vk::Pipeline) -> R<()> {
+        self.submit_for(120_000_000_000, |d, cb| {
+            d.cmd_bind_pipeline(cb, vk::PipelineBindPoint::COMPUTE, pipe);
+            d.cmd_bind_descriptor_sets(cb, vk::PipelineBindPoint::COMPUTE, self.v.layout, 0, &[self.set], &[]);
+            d.cmd_dispatch(cb, 0, 1, 1);
+        })
+    }
+
+    /// Records commands, and waits for their end for so many nanoseconds.
+    unsafe fn submit_for(&self, limit: u64, f: impl FnOnce(&ash::Device, vk::CommandBuffer)) -> R<()> {
         let d = &self.v.g.d;
         e("begin", d.begin_command_buffer(self.cb, &vk::CommandBufferBeginInfo::default().flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT)))?;
         f(d, self.cb);
         e("end", d.end_command_buffer(self.cb))?;
         e("submit", d.queue_submit(self.v.g.q, &[vk::SubmitInfo::default().command_buffers(&[self.cb])], self.fence))?;
         // a dispatch that does not end is an error of the tool, and never an outcome
-        e("the driver did not end the dispatch in time", d.wait_for_fences(&[self.fence], true, 1_500_000_000))?;
+        e("the driver did not end the dispatch in time", d.wait_for_fences(&[self.fence], true, limit))?;
         e("reset", d.reset_fences(&[self.fence]))
     }
 
@@ -414,7 +429,10 @@ impl Machine {
         let look = |v: &Device| v.builds.lock().unwrap()[k];
         if let Build::Idle = look(&self.h.v) { self.h.v.start(k, std::mem::take(&mut self.later[k]))? }
         let now = look(&self.h.v);
-        if let Build::Done(Ok(p)) = now { self.pipes[k] = Some(p) }
+        if let Build::Done(Ok(p)) = now {
+            self.h.warm(p)?;
+            self.pipes[k] = Some(p)
+        }
         Ok(now)
     }
 

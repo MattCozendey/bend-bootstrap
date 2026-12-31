@@ -240,8 +240,8 @@ def rest.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2,
       +frame = L.fst(Dl.Frame(x, h, a, z), Dl.Here.bytes(h, a, bs), L.snd(Ss.Here.live(x, h), Gc.And(Dl.Frame(x, h, a, z), Dl.Here.bytes(h, a, bs)), ready))
       byte.goal(x, fine, n, a, z, st1, bs, v, w, w4, f0, f1, w5, w6, h, ready, need, eb, good1, L.fst(Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), Gc.Le(1n+Gc.Tree.words(Re.Tree.of(f1)), Gc.Tree.words(Re.Tree.of(v))), bounds), L.snd(Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), Gc.Le(1n+Gc.Tree.words(Re.Tree.of(f1)), Gc.Tree.words(Re.Tree.of(v))), bounds), two, prev,
         Rf.Runs(x, n, Dy.Byte.ins(Dg.Put.code()), Seven(w, a, By.len(bs), st1, w4, w5, w6), h),
-        Dy.goes(x, fine, h, live, Dl.frame.spare(x, h, a, z, frame), f0, Sg.and.l(Fl.Val.is_term(f0), Re.Val.is_good(f0, Re.Place.value{}), good0), Sg.and.r(Fl.Val.is_term(f0), Re.Val.is_good(f0, Re.Place.value{}), good0), a, Dl.frame.past(x, h, a, z, frame),
-          Nt.Byte.words(By.len(bs)), n, Dg.Put.code(), Seven(w, a, By.len(bs), st1, w4, w5, w6), w5, one, Rk.exp.loc(h, 5n, Seven(w, a, By.len(bs), st1, w4, w5, w6), w5, {==}), Sv.tree.word(Re.Tree.of(f0), h, w5, Sp.tree.value(f0), one)))
+        Dy.goes(x, fine, h, live, Dl.frame.spare(x, h, a, z, frame), f0, Sg.and.l(Fl.Val.is_term(f0), Re.Val.is_good(f0, Re.Place.value{}), good0), Sg.and.r(Fl.Val.is_term(f0), Re.Val.is_good(f0, Re.Place.value{}), good0), a, Nt.Byte.words(By.len(bs)), Ds.past.apart(h, a, Nt.Byte.words(By.len(bs)), Dl.frame.past(x, h, a, z, frame)),
+          n, Dg.Put.code(), Seven(w, a, By.len(bs), st1, w4, w5, w6), w5, one, Rk.exp.loc(h, 5n, Seven(w, a, By.len(bs), st1, w4, w5, w6), w5, {==}), Sv.tree.word(Re.Tree.of(f0), h, w5, Sp.tree.value(f0), one)))
 
 def first.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +bs: List<&2, Word(8n)>, +v: Fl.Val, +w: Nt.Wd, +w4: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +h: Ss.Here, +ready: Dn.Ready(x, h, a, z, bs), +need: Dg.Need(Ss.Fix.q(x), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v)))), +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Ds.Val.byte(f0), Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>}, +field0: Dp.Field(f0, v), +field1: Dp.Field(f1, v), +opn: Co.Opened(h, Dr.Val.read(v), w4),
   +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(Dr.Val.read(v))), Pg.Program.name.con())), +at1: {Fl.Val.at(Sm.Val.fields(Dr.Val.read(v)), 1n) == Some{f1} : Maybe<&2, Fl.Val>}, prev: Prev(x, a, z, st1, n), s: Loads(x, n, 0n, Rest.code(), Dz.Args(w, a, By.len(bs), st1, w4), h, f0)) -> Dn.Goal(x, z, st1, bs, v, n, Rf.Runs(x, n, Con.code(), Dz.Args(w, a, By.len(bs), st1, w4), h)):
@@ -312,8 +312,8 @@ def round(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2, Gc.
   +frame = L.fst(Dl.Frame(x, h, a, z), Dl.Here.bytes(h, a, bs), L.snd(Ss.Here.live(x, h), Gc.And(Dl.Frame(x, h, a, z), Dl.Here.bytes(h, a, bs)), ready))
   %Equal.sym(Nt.Res, Ss.Helper.run(x, n, Rt.Rt.output(), P.Next(w, a, By.len(bs), st1), h), Rf.Runs(x, n, Out.code(), P.Next(w, a, By.len(bs), st1), h), out.run(x, n, h, w, a, By.len(bs), st1)) : Dn.Goal(x, z, st1, bs, v, n, _)
   open.goal(x, fine, n, a, z, st1, bs, v, w, good, h, ready, need, prev, Rf.Runs(x, n, Out.code(), P.Next(w, a, By.len(bs), st1), h),
-    Co.open.run(x, fine, h, live, Dl.frame.spare(x, h, a, z, frame), v, Sg.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), Sg.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), w, holds, a, Dl.frame.past(x, h, a, z, frame),
-      Nt.Byte.words(By.len(bs)), n, Rt.L(0n), Read.code(), P.Next(w, a, By.len(bs), st1), Rk.exp.loc(h, 0n, P.Next(w, a, By.len(bs), st1), w, {==})))
+    Co.open.run(x, fine, h, live, Dl.frame.spare(x, h, a, z, frame), v, Sg.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), Sg.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), w, holds, a, Nt.Byte.words(By.len(bs)), Ds.past.apart(h, a, Nt.Byte.words(By.len(bs)), Dl.frame.past(x, h, a, z, frame)),
+      n, Rt.L(0n), Read.code(), P.Next(w, a, By.len(bs), st1), Rk.exp.loc(h, 0n, P.Next(w, a, By.len(bs), st1), w, {==})))
 
 def loop(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd) -> Loop(x, a, z, st1, n):
   match n:

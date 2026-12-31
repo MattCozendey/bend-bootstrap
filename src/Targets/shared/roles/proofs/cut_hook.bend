@@ -166,7 +166,7 @@ def far.more(p: St.Place, +m: Nat, +w: Fl.Val, +g: Fl.Frame, +rs: List<&2, St.Ro
 def goes.of(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: St.Place, +m: Nat, +w: Fl.Val, +g: Fl.Frame, +rs: List<&2, St.Row>, +u: Nat, +big: Nat, +n: Nat, +z: Nt.Res, +fu: Sb.Fuel(big, n, u),
   h: Mr.Main.goes(St.Role{x, gs, b, s, cs, q}, run, Pu.Place.more(p, 1n+m), St.Now.give{w}, Con{St.Row{g, None{}}, rs}, t, u, z), mr: Th.Mines.right(run, St.Rows.mines(rs))) -> Sb.Main.goes(St.Role{x, gs, b, s, cs, q}, run, t, Sb.Cuts.far(p), big, n, z):
   (+o, (+ws, (+k, (+e, (+runs, _))))) = h
-  (Pu.Place.more(p, 1n+m), (St.Now.give{w}, (Con{St.Row{g, None{}}, rs}, (o, (ws, (k, (u, (e, (fu, (far.more(p, m, w, g, rs), (runs, mr)))))))))))
+  (Pu.Place.more(p, 1n+m), (St.Now.give{w}, (Con{St.Row{g, None{}}, rs}, (o, (ws, (k, (u, (e, (fu, (far.more(p, m, w, g, rs), (runs, (Unit{}, mr))))))))))))
 
 def next.few(+names: B.Names, +r: St.Role, +run: Ro.Run, +t: Ro.Talk, +a: Sb.Far, +big: Nat, +n: Nat, +z: Nt.Res, +e: {z == Nt.Res.more{} : Nt.Res}, +lt: Gc.Lt(n, big)) -> Sb.Main.next(names, r, run, t, a, big, n, z):
   Inl{Inl{Inr{(e, lt)}}}

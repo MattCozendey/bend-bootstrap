@@ -173,7 +173,7 @@ def funs.same(r: Sa.Role) -> {Wr.Role.funs(r) == Me.Role.funs(r) : Funs()}:
       {==}
 
 def collects(+y0: Rt.Layout, +r: Sa.Role, +ra: Wr.Role.asks(y0, r), +fine: Fine(r), +t: Ro.Talk, +us: Wd.Us(), +k: U32, +o: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: Wd.Calls(), +vs: Wd.Vals(), +qs: Th.Nexts(), +g: Ss.Go, +ws: Ws(), +h: Ss.Here,
-  +few: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), 40n), +w: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), +a: Nat, +la: Gc.Le(Nat.add(42n, 1n+a), U32.to_nat(Gc.Ask.most())), +small: Gc.Le(1n+a, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins, +found: Funs.has(r, c, 1n+a, c0),
+  +few: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), 40n), +w: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), +a: Nat, +la: Gc.Le(1n+a, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins, +found: Funs.has(r, c, 1n+a, c0),
   n: Nat, +e: Nt.Res, q: Asks(n, e, Gc.Tree.count(Ss.Call.trees(c)), 1n+a, Ss.Call.fn(c), ws, Ss.Here.state(h), Me.Role.funs(r))) -> Enters(r, t, us, k, o, i, c, ds, vs, qs, 1n+a, c0, 1n+Wr.Steps(r), n, e):
   match n q:
     case 0n q:
@@ -181,25 +181,24 @@ def collects(+y0: Rt.Layout, +r: Sa.Role, +ra: Wr.Role.asks(y0, r), +fine: Fine(
     case 1n+(+p) q:
       %Equal.sym(Nt.Res, e, Gc.Fn.run(p, Nt.Fn.rt{Sl.Rt.collect(Gc.Tree.count(Ss.Call.trees(c)))}, Cl.Ls(ws, 1n+a, Ss.Call.fn(c)), Ss.Here.state(h), Me.Role.funs(r)), q) : Enters(r, t, us, k, o, i, c, ds, vs, qs, 1n+a, c0, 1n+Wr.Steps(r), 1n+p, _)
       %funs.same(r) : Enters(r, t, us, k, o, i, c, ds, vs, qs, 1n+a, c0, 1n+Wr.Steps(r), 1n+p, Gc.Fn.run(p, Nt.Fn.rt{Sl.Rt.collect(Gc.Tree.count(Ss.Call.trees(c)))}, Cl.Ls(ws, 1n+a, Ss.Call.fn(c)), Ss.Here.state(h), _))
-      asked(r, fine, t, us, k, o, i, c, ds, vs, qs, 1n+a, small, c0, found, Wr.Steps(r), p, Gc.Fn.run(p, Nt.Fn.rt{Sl.Rt.collect(Gc.Tree.count(Ss.Call.trees(c)))}, Cl.Ls(ws, 1n+a, Ss.Call.fn(c)), Ss.Here.state(h), Wr.Role.funs(r)),
+      asked(r, fine, t, us, k, o, i, c, ds, vs, qs, 1n+a, la, c0, found, Wr.Steps(r), p, Gc.Fn.run(p, Nt.Fn.rt{Sl.Rt.collect(Gc.Tree.count(Ss.Call.trees(c)))}, Cl.Ls(ws, 1n+a, Ss.Call.fn(c)), Ss.Here.state(h), Wr.Role.funs(r)),
         Br.asks(y0, r, ra, t, us, k, o, i, c, ds, vs, qs, g, ws, h, few, w, 1n+a, la, p))
 
 def gated(+y0: Rt.Layout, +r: Sa.Role, +ra: Wr.Role.asks(y0, r), +fine: Fine(r), +t: Ro.Talk, +us: Wd.Us(), +k: U32, +o: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: Wd.Calls(), +vs: Wd.Vals(), +qs: Th.Nexts(), +g: Ss.Go, +ws: Ws(), +h: Ss.Here,
-  +few: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), 40n), +w: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), +a: Nat, +la: Gc.Le(Nat.add(42n, 1n+a), U32.to_nat(Gc.Ask.most())), +small: Gc.Le(1n+a, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins, +found: Funs.has(r, c, 1n+a, c0),
+  +few: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), 40n), +w: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), +a: Nat, +la: Gc.Le(1n+a, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins, +found: Funs.has(r, c, 1n+a, c0),
   +n: Nat, z: Or.asks(r, c, g, ws, h, a, n)) -> Enters(r, t, us, k, o, i, c, ds, vs, qs, 1n+a, c0, 1n+Wr.Steps(r), n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r))):
   match z:
     case Inl{+room}:
-      now(r, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, w, 1n+a, small, c0, found, 1n+Wr.Steps(r), n, room)
+      now(r, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, w, 1n+a, la, c0, found, 1n+Wr.Steps(r), n, room)
     case Inr{q}:
-      collects(y0, r, ra, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, few, w, a, la, small, c0, found, n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)), q)
+      collects(y0, r, ra, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, few, w, a, la, c0, found, n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)), q)
 
 # FACT: the function of c runs its code with the room, or the stretch ends
 def enter(+y0: Rt.Layout, +r: Sa.Role, +ra: Wr.Role.asks(y0, r), +fine: Fine(r), +t: Ro.Talk, +us: Wd.Us(), +k: U32, +o: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: Wd.Calls(), +vs: Wd.Vals(), +qs: Th.Nexts(), +g: Ss.Go, +ws: Ws(), +h: Ss.Here,
-  +few: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), 40n), +w: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), m0: Nat, +la: Gc.Le(Nat.add(42n, m0), U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins, +found: Funs.has(r, c, m0, c0), +n: Nat) ->
+  +few: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), 40n), +w: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), m0: Nat, +la: Gc.Le(m0, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins, +found: Funs.has(r, c, m0, c0), +n: Nat) ->
   Enters(r, t, us, k, o, i, c, ds, vs, qs, m0, c0, 1n+Wr.Steps(r), n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r))):
   match m0:
     case 0n:
       now(r, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, w, 0n, {==}, c0, found, 1n+Wr.Steps(r), n, tight.of(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h, w))
     case 1n+(+a):
-      +small = K.le.trans(1n+a, Nat.add(42n, 1n+a), U32.to_nat(Gc.Ask.most()), K.le.right(42n, 1n+a), la)
-      gated(y0, r, ra, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, few, w, a, la, small, c0, found, n, role.asks(r, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, w, a, small, c0, found, n))
+      gated(y0, r, ra, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, few, w, a, la, c0, found, n, role.asks(r, fine, t, us, k, o, i, c, ds, vs, qs, g, ws, h, w, a, la, c0, found, n))

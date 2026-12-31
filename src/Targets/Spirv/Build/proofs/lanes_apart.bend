@@ -4,8 +4,7 @@
 # A lane writes only in some places ls: its spans (S.Space.spans), or more, when it gets more memory at its end. When these are
 # apart from the cells that another lane holds and from the shown ones, all words of that lane hold what they held.
 #
-# What a lane did to the memory is the list of its writes: this is Data, so it can be used for each cell, which a function from
-# addresses to equalities cannot.
+# What a lane did to the memory is the list of its writes, S.Wrote.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -22,36 +21,6 @@ import ./lanes_holds.bend as H
 # Writes
 # ------
 
-type Put is Data:
-  Put{a: Nat, w: Nt.Wd}
-
-# m after the writes vs
-def Puts.on(vs: List<&2, Put>, m: H.Mem()) -> H.Mem():
-  match vs:
-    case Nil{}:
-      m
-    case Con{Put{a, w}, rest}:
-      Puts.on(rest, Nt.Wds.set(m, a, w))
-
-# the n words from a on are in one of the places ps
-def In(ps: H.Spots(), +a: Nat, +n: Nat) -> Data:
-  match ps:
-    case Nil{}:
-      Empty
-    case Con{Gc.Spot{+x, +k}, rest}:
-      Gc.Alt(Gc.And(Gc.Le(x, a), Gc.Le(Nat.add(n, a), Nat.add(k, x))), In(rest, a, n))
-
-def Puts.in(vs: List<&2, Put>, +ls: H.Spots()) -> Data:
-  match vs:
-    case Nil{}:
-      Unit
-    case Con{Put{+a, _}, rest}:
-      Gc.And(In(ls, a, 1n), Puts.in(rest, ls))
-
-# k is m after some writes in the places ls
-def Wrote(+m: H.Mem(), +k: H.Mem(), +ls: H.Spots()) -> Data:
-  Hp.Ex(List<&2, Put>, vs => Gc.And({k == Puts.on(vs, m) : H.Mem()}, Puts.in(vs, ls)))
-
 # each of the places ps is apart from each one of ls
 def Apart(ps: H.Spots(), +ls: H.Spots()) -> Data:
   match ps:
@@ -60,7 +29,7 @@ def Apart(ps: H.Spots(), +ls: H.Spots()) -> Data:
     case Con{Gc.Spot{+a, +n}, rest}:
       Gc.And(Hp.Spots.apart(ls, a, n), Apart(rest, ls))
 
-def in.apart(ls: H.Spots(), +a: Nat, +b: Nat, +n: Nat, h: Hp.Spots.apart(ls, b, n), g: In(ls, a, 1n)) -> Gc.Alt(Gc.Le(Nat.add(n, b), a), Gc.Le(1n+a, b)):
+def in.apart(ls: H.Spots(), +a: Nat, +b: Nat, +n: Nat, h: Hp.Spots.apart(ls, b, n), g: S.In(ls, a, 1n)) -> Gc.Alt(Gc.Le(Nat.add(n, b), a), Gc.Le(1n+a, b)):
   match ls h g:
     case Nil{} _ e:
       match e:
@@ -79,15 +48,15 @@ def set.same(+m: H.Mem(), +a: Nat, +w: Nt.Wd, +b: Nat, +n: Nat, h: Gc.Alt(Gc.Le(
       M.words.high(n, m, a, w, b, c)
 
 # LAW: writes in ls do not change a word that is apart from ls
-def puts.same(vs: List<&2, Put>, +m: H.Mem(), +ls: H.Spots(), +b: Nat, +n: Nat, +h: Hp.Spots.apart(ls, b, n), g: Puts.in(vs, ls)) -> {Hp.Mem.words(n, Puts.on(vs, m), b) == Hp.Mem.words(n, m, b) : List<&2, Nt.Wd>}:
+def puts.same(vs: List<&2, S.Put>, +m: H.Mem(), +ls: H.Spots(), +b: Nat, +n: Nat, +h: Hp.Spots.apart(ls, b, n), g: S.Puts.in(vs, ls)) -> {Hp.Mem.words(n, S.Puts.on(vs, m), b) == Hp.Mem.words(n, m, b) : List<&2, Nt.Wd>}:
   match vs g:
     case Nil{} _:
       {==}
-    case Con{Put{+a, +w}, +rest} Tuple{p, t}:
-      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n, Puts.on(rest, Nt.Wds.set(m, a, w)), b), Hp.Mem.words(n, Nt.Wds.set(m, a, w), b), Hp.Mem.words(n, m, b),
+    case Con{S.Put{+a, +w}, +rest} Tuple{p, t}:
+      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n, S.Puts.on(rest, Nt.Wds.set(m, a, w)), b), Hp.Mem.words(n, Nt.Wds.set(m, a, w), b), Hp.Mem.words(n, m, b),
         puts.same(rest, Nt.Wds.set(m, a, w), ls, b, n, h, t), set.same(m, a, w, b, n, in.apart(ls, a, b, n, h, p)))
 
-def puts.spots(ps: H.Spots(), +vs: List<&2, Put>, +m: H.Mem(), +ls: H.Spots(), h: Apart(ps, ls), +g: Puts.in(vs, ls)) -> Hp.Spots.same(ps, m, Puts.on(vs, m)):
+def puts.spots(ps: H.Spots(), +vs: List<&2, S.Put>, +m: H.Mem(), +ls: H.Spots(), h: Apart(ps, ls), +g: S.Puts.in(vs, ls)) -> Hp.Spots.same(ps, m, S.Puts.on(vs, m)):
   match ps h:
     case Nil{} _:
       Unit{}
@@ -95,31 +64,31 @@ def puts.spots(ps: H.Spots(), +vs: List<&2, Put>, +m: H.Mem(), +ls: H.Spots(), h
       (puts.same(vs, m, ls, b, n, a, g), puts.spots(rest, vs, m, ls, t, g))
 
 # one list of writes after another
-def puts.app(vs: List<&2, Put>, +us: List<&2, Put>, +m: H.Mem()) -> {Puts.on(List.append(&2, Put, vs, us), m) == Puts.on(us, Puts.on(vs, m)) : H.Mem()}:
+def puts.app(vs: List<&2, S.Put>, +us: List<&2, S.Put>, +m: H.Mem()) -> {S.Puts.on(List.append(&2, S.Put, vs, us), m) == S.Puts.on(us, S.Puts.on(vs, m)) : H.Mem()}:
   match vs:
     case Nil{}:
       {==}
-    case Con{Put{+a, +w}, rest}:
+    case Con{S.Put{+a, +w}, rest}:
       puts.app(rest, us, Nt.Wds.set(m, a, w))
 
-def puts.in.app(vs: List<&2, Put>, +us: List<&2, Put>, +ls: H.Spots(), h: Puts.in(vs, ls), g: Puts.in(us, ls)) -> Puts.in(List.append(&2, Put, vs, us), ls):
+def puts.in.app(vs: List<&2, S.Put>, +us: List<&2, S.Put>, +ls: H.Spots(), h: S.Puts.in(vs, ls), g: S.Puts.in(us, ls)) -> S.Puts.in(List.append(&2, S.Put, vs, us), ls):
   match vs h:
     case Nil{} _:
       g
-    case Con{Put{_, _}, rest} Tuple{a, t}:
+    case Con{S.Put{_, _}, rest} Tuple{a, t}:
       (a, puts.in.app(rest, us, ls, t, g))
 
-def wrote.refl(+m: H.Mem(), +ls: H.Spots()) -> Wrote(m, m, ls):
+def wrote.refl(+m: H.Mem(), +ls: H.Spots()) -> S.Wrote(m, m, ls):
   (Nil{}, ({==}, Unit{}))
 
-def wrote.one(+m: H.Mem(), +a: Nat, +w: Nt.Wd, +ls: H.Spots(), h: In(ls, a, 1n)) -> Wrote(m, Nt.Wds.set(m, a, w), ls):
-  ([Put{a, w}], ({==}, (h, Unit{})))
+def wrote.one(+m: H.Mem(), +a: Nat, +w: Nt.Wd, +ls: H.Spots(), h: S.In(ls, a, 1n)) -> S.Wrote(m, Nt.Wds.set(m, a, w), ls):
+  ([S.Put{a, w}], ({==}, (h, Unit{})))
 
-def wrote.trans(+m: H.Mem(), +k: H.Mem(), +o: H.Mem(), +ls: H.Spots(), h: Wrote(m, k, ls), g: Wrote(k, o, ls)) -> Wrote(m, o, ls):
+def wrote.trans(+m: H.Mem(), +k: H.Mem(), +o: H.Mem(), +ls: H.Spots(), h: S.Wrote(m, k, ls), g: S.Wrote(k, o, ls)) -> S.Wrote(m, o, ls):
   (+vs, (+e, a)) = h
   (+us, (+f, b)) = g
-  (List.append(&2, Put, vs, us), (Equal.trans(H.Mem(), o, Puts.on(us, k), Puts.on(List.append(&2, Put, vs, us), m), f,
-    (%Equal.sym(H.Mem(), k, Puts.on(vs, m), e) : {Puts.on(us, _) == Puts.on(List.append(&2, Put, vs, us), m) : H.Mem()}; Equal.sym(H.Mem(), Puts.on(List.append(&2, Put, vs, us), m), Puts.on(us, Puts.on(vs, m)), puts.app(vs, us, m)))),
+  (List.append(&2, S.Put, vs, us), (Equal.trans(H.Mem(), o, S.Puts.on(us, k), S.Puts.on(List.append(&2, S.Put, vs, us), m), f,
+    (%Equal.sym(H.Mem(), k, S.Puts.on(vs, m), e) : {S.Puts.on(us, _) == S.Puts.on(List.append(&2, S.Put, vs, us), m) : H.Mem()}; Equal.sym(H.Mem(), S.Puts.on(List.append(&2, S.Put, vs, us), m), S.Puts.on(us, S.Puts.on(vs, m)), puts.app(vs, us, m)))),
     puts.in.app(vs, us, ls, a, b)))
 
 # Cells in a span
@@ -209,7 +178,7 @@ def inside(+y: Rt.Layout, s: S.Space, h: S.Space.fit(y, s)) ->
   match s h:
     case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inl{Tuple{_, Tuple{fit, Tuple{+near, Tuple{Tuple{_, Tuple{_, aged}}, +far}}}}}}:
       (within.up(new, start, hp, Nat.add(Rt.Layout.spare(y), lim), near, fit.within(new, start, hp, fit)), within.up(olds, old, top, end, far, aged.within(olds, old, top, Gc.Wd.place(from), aged)))
-    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inr{Tuple{_, Tuple{+e, Tuple{Tuple{_, Tuple{_, aged}}, Tuple{+near, +far}}}}}}:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{+e, Tuple{Tuple{_, Tuple{_, aged}}, Tuple{+near, +far}}}}}}}}:
       ((%Equal.sym(H.Spots(), new, Nil{}, e) : Within(_, start, Nat.add(Rt.Layout.spare(y), lim)); Unit{}),
         within.up(olds, old, hp, end, K.le.trans(hp, Nat.add(Rt.Layout.spare(y), l), end, near, far), aged.within(olds, old, hp, Gc.Wd.place(from), aged)))
 
@@ -371,11 +340,24 @@ def two(ss: List<&2, S.Lane>, +y: Rt.Layout, +l: Nat, +h: Nat, +sl: S.Space, +sh
       +r = are.app(S.Space.spans(y, s0), S.Spaces.spans(rest, y), are)
       two.pick(Nat.is_eq(k, l), Nat.is_eq(k, h), rest, y, l, h, s0, sl, sh, both.no(Nat.is_eq(k, l), Nat.is_eq(k, h), k, l, h, ne, {==}, {==}), el, eh, L.snd(S.Yes(S.Spots.are_apart(S.Spaces.spans(rest, y))), Apart(S.Space.spans(y, s0), S.Spaces.spans(rest, y)), r), e => f => two(rest, y, l, h, sl, sh, ne, e, f, L.fst(S.Yes(S.Spots.are_apart(S.Spaces.spans(rest, y))), Apart(S.Space.spans(y, s0), S.Spaces.spans(rest, y)), r)))
 
+# what S.Cells.fine says of the places
+def places(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) ->
+  Gc.And(S.Yes(S.Spots.are_apart(app(shown, app(notes, S.Spaces.spans(ss, y))))), Hp.Spots.apart(app(shown, app(notes, S.Spaces.spans(ss, y))), 0n, 4n)):
+  (_, (_, +are)) = fine
+  +ls = app(shown, app(notes, S.Spaces.spans(ss, y)))
+  (K.and.r(S.Spots.miss(ls, S.Low.words()), S.Spots.are_apart(ls), are), miss.apart(ls, 0n, 4n, K.and.l(S.Spots.miss(ls, S.Low.words()), S.Spots.are_apart(ls), are)))
+
+def places.are(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> S.Yes(S.Spots.are_apart(app(shown, app(notes, S.Spaces.spans(ss, y))))):
+  L.fst(S.Yes(S.Spots.are_apart(app(shown, app(notes, S.Spaces.spans(ss, y))))), Hp.Spots.apart(app(shown, app(notes, S.Spaces.spans(ss, y))), 0n, 4n), places(y, m, shown, notes, ss, fine))
+
+def places.low(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Hp.Spots.apart(app(shown, app(notes, S.Spaces.spans(ss, y))), 0n, 4n):
+  L.snd(S.Yes(S.Spots.are_apart(app(shown, app(notes, S.Spaces.spans(ss, y))))), Hp.Spots.apart(app(shown, app(notes, S.Spaces.spans(ss, y))), 0n, 4n), places(y, m, shown, notes, ss, fine))
+
 # LAW: each word of the memory has one lane that may write it. The spans of the lane l are apart from what is shown, from the notes, and from the
 # spans of any other lane h
 def alone(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +h: Nat, +sl: S.Space, +sh: S.Space, ne: {Nat.is_eq(l, h) == False{} : Bool}, +el: Of(ss, l, sl), eh: Of(ss, h, sh),
   fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Gc.And(Apart(shown, S.Space.spans(y, sl)), Gc.And(Apart(notes, S.Space.spans(y, sl)), Other(y, sl, sh))):
-  (_, +are) = fine
+  +are = places.are(y, m, shown, notes, ss, fine)
   +all = S.Spaces.spans(ss, y)
   +r = are.app(shown, app(notes, all), are)
   +q = are.app(notes, all, L.fst(S.Yes(S.Spots.are_apart(app(notes, all))), Apart(shown, app(notes, all)), r))
@@ -414,7 +396,7 @@ def spans.cells(+y: Rt.Layout, +s: S.Space, +ls: H.Spots(), fit: S.Space.fit(y, 
     apart.within(Lay.old(S.Space.lay(s)), Space.old(s), Space.end(s), Nat.sub(Space.end(s), Space.old(s)), ls, end.up(Space.old(s), Space.end(s)), spans.old(y, s, ls, h), L.snd(Within(Lay.new(S.Space.lay(s)), Space.start(s), Space.near(y, s)), Within(Lay.old(S.Space.lay(s)), Space.old(s), Space.end(s)), r)))
 
 def keeps.of(+m: H.Mem(), y: S.Lay, +shown: H.Spots(), +shown2: H.Spots(), +ls: H.Spots(), a: Gc.And(Apart(Lay.new(y), ls), Apart(Lay.old(y), ls)), b: Apart(shown, ls), low: Hp.Spots.apart(ls, Rt.Bottom.frame(), 2n), more: Hp.Spots.more(shown, shown2),
-  +vs: List<&2, Put>, +g: Puts.in(vs, ls)) -> H.Keeps(m, y, shown, Puts.on(vs, m), y, shown2):
+  +vs: List<&2, S.Put>, +g: S.Puts.in(vs, ls)) -> H.Keeps(m, y, shown, S.Puts.on(vs, m), y, shown2):
   match y a:
     case S.Lay{+new, +old} Tuple{an, ao}:
       ((puts.spots(new, vs, m, ls, an, g), (puts.spots(old, vs, m, ls, ao, g), (Kp.more.refl(new), (Kp.more.refl(old), puts.same(vs, m, ls, Rt.Bottom.frame(), 2n, low, g))))), (puts.spots(shown, vs, m, ls, b, g), more))
@@ -422,14 +404,14 @@ def keeps.of(+m: H.Mem(), y: S.Lay, +shown: H.Spots(), +shown2: H.Spots(), +ls: 
 # LAW: a lane writes in the places ls, which are apart from the spans of the lane with the memory s, from what is shown and from the bottom frame, and shows more. Then
 # each word of that lane, and each shown one, holds what it held: lanes_holds.bend, keep and keep.plain
 def others(+y: Rt.Layout, +s: S.Space, +m: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +shown2: H.Spots(), +ls: H.Spots(), fit: S.Space.fit(y, s), a: Apart(S.Space.spans(y, s), ls), b: Apart(shown, ls), low: Hp.Spots.apart(ls, Rt.Bottom.frame(), 2n),
-  more: Hp.Spots.more(shown, shown2), w: Wrote(m, k, ls)) -> H.Keeps(m, S.Space.lay(s), shown, k, S.Space.lay(s), shown2):
+  more: Hp.Spots.more(shown, shown2), w: S.Wrote(m, k, ls)) -> H.Keeps(m, S.Space.lay(s), shown, k, S.Space.lay(s), shown2):
   (+vs, (e, g)) = w
-  %Equal.sym(H.Mem(), k, Puts.on(vs, m), e) : H.Keeps(m, S.Space.lay(s), shown, _, S.Space.lay(s), shown2)
+  %Equal.sym(H.Mem(), k, S.Puts.on(vs, m), e) : H.Keeps(m, S.Space.lay(s), shown, _, S.Space.lay(s), shown2)
   keeps.of(m, S.Space.lay(s), shown, shown2, ls, spans.cells(y, s, ls, fit, a), b, low, more, vs, g)
 
 # LAW: what the lane l writes in its spans changes nothing that the lane h holds, also when l shows its own cells y1 in the same dispatch
 def others.lane(+y: Rt.Layout, +m: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +h: Nat, +sl: S.Space, +sh: S.Space, +y1: S.Lay, ne: {Nat.is_eq(l, h) == False{} : Bool}, +el: Of(ss, l, sl), eh: Of(ss, h, sh),
-  +fit: S.Space.fit(y, sh), +low: Hp.Spots.apart(S.Space.spans(y, sl), Rt.Bottom.frame(), 2n), fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +w: Wrote(m, k, S.Space.spans(y, sl))) ->
+  +fit: S.Space.fit(y, sh), +low: Hp.Spots.apart(S.Space.spans(y, sl), Rt.Bottom.frame(), 2n), fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +w: S.Wrote(m, k, S.Space.spans(y, sl))) ->
   Gc.And(H.Keeps(m, S.Space.lay(sh), shown, k, S.Space.lay(sh), shown), H.Keeps(m, S.Space.lay(sh), shown, k, S.Space.lay(sh), H.Show.of(y1, shown))):
   +sp = S.Space.spans(y, sl)
   +r = alone(y, m, shown, notes, ss, l, h, sl, sh, ne, el, eh, fine)
