@@ -129,13 +129,21 @@ def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, 
     case _ _:
       Empty
 
-# WITHIN k STEPS a Way begins, and then the registers are all there, or the first module comes to the next first call with the word still 0, or the run ends
+# control has a slice for each lane, and the counts behind them, as Fits of ./lanes_main.bend asks
+def Sliced(+two: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(v, 0) == Some{n} : Maybe<&2, U32>}, Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(n))))
+
+# The program has got the pages for the lanes, so a Way begins: on what the first lane sees of v, its slice
+def Begins(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+  Gc.And(B.Count.zero(v), Sliced(N.Prog.two(g), v)) & (@+w: Mm.Buffers -> S.View.of(v, 0n, N.Prog.two(g), w) -> Way(k, d, g, fx, s, keep, o, xs, z, w))
+
+# WITHIN k STEPS a Way begins, or the first module comes to the next first call with the word still 0, or the run ends. v: the buffers as they are, and not a slice of them: control may be shorter than one slice at the start of the program
 def Early(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      Either<(B.Count.zero(v) & Way(1n+p, d, g, fx, s, keep, o, xs, z, v)), (S.Control.is(v, G.Wait.wide(), 0) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
+      Either<Begins(1n+p, d, g, fx, s, keep, o, xs, z, v), (Gc.And(S.Control.is(v, G.Wait.wide(), 0), B.Placed(z)) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
         Early.at(keep2 => o2 => ys => y => w => Early(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o)))>
 
 # The start of the lanes
