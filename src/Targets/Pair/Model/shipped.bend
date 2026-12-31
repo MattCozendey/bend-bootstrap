@@ -23,9 +23,9 @@ def run(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) 
 def run.stopped(g: Nat, n: Nat, o: Oc.Outcome, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
   Raw.Raw.session(~I.X, ~drive, ~I.read, ~I.restore, ~F.Cut<St.State>, ~(k => x => F.Cut.next(~St.State, ~St.step, k, x)), g, F.Cut{n, o, St.start()}, p, vs)
 
-# the inputs of the module in its run, and what it says to them
-def heard(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> List<&2, T.Bytes()>:
-  F.heard(~I.X, ~drive, ~I.read, ~I.restore, ~Mo.Module, ~Mo.Module.next, g, m, p, vs)
+# the inputs of the steps in their run when nothing stops them, and what a module says to them
+def heard(g: Nat, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> List<&2, T.Bytes()>:
+  F.heard(~I.X, ~drive, ~I.read, ~I.restore, ~St.State, ~St.step, g, St.start(), p, vs)
 
 def says(as: List<&2, T.Bytes()>, m: Mo.Module) -> List<&2, F.Said>:
   F.talk(~Mo.Module, ~Mo.Module.next, as, m)
@@ -46,13 +46,13 @@ def steps(as: List<&2, T.Bytes()>) -> List<&2, F.Said>:
 
 # how many inputs the module answers before it stops without a result, these inputs, and how it stops
 def count(g: Nat, +m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Nat:
-  F.Cut.count(says(heard(g, m, p, vs), m))
+  F.Cut.count(says(heard(g, p, vs), m))
 
 def stop(g: Nat, +m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
-  F.Cut.last(says(heard(g, m, p, vs), m))
+  F.Cut.last(says(heard(g, p, vs), m))
 
 def answered(+g: Nat, +m: Mo.Module, +p: Raw.Raw.Plan<I.X>, +vs: List<&2, Raw.Raw.Seen>) -> List<&2, T.Bytes()>:
-  List.take(&2, T.Bytes(), heard(g, m, p, vs), count(g, m, p, vs))
+  List.take(&2, T.Bytes(), heard(g, p, vs), count(g, m, p, vs))
 
 # what a program says that ends so
 def asks(qs: List<&2, T.Bytes()>, end: List<&2, F.Said>) -> List<&2, F.Said>:
@@ -65,6 +65,11 @@ def words(o: Oc.Outcome) -> List<&2, F.Said>:
     case Oc.Outcome.halt{qs, bs}: asks(qs, [F.Said.ends{Oc.Outcome.halt{Nil{}, bs}}])
     case Oc.Outcome.yield{qs}: asks(qs, Nil{})
     case _: Nil{}
+
+def is_done(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.not_done{}: False{}
+    case _: True{}
 
 def is_trace(o: Oc.Outcome) -> Bool:
   match o:
@@ -108,6 +113,20 @@ law answers_are_a_trace:
   for +rs: List<&2, T.Bytes()>
   for +hears: {answered(g, Mo.Module.new{f, w, e}, p, vs) == Con{i, rs} : List<&2, T.Bytes()>}
   {is_trace(W.Wasm.run_session(f, w, i, rs, e)) == True{} : Bool}
+
+# LAW, a module whose fuel is enough for all inputs of the steps does not stop the pair by its fuel
+law enough_fuel_does_not_stop:
+  for +g: Nat
+  for +f: Nat
+  for +w: T.Bytes()
+  for +e: W.Wasm.Engine
+  for +p: Raw.Raw.Plan<I.X>
+  for +vs: List<&2, Raw.Raw.Seen>
+  for +i: T.Bytes()
+  for +rs: List<&2, T.Bytes()>
+  for +hears: {heard(g, p, vs) == Con{i, rs} : List<&2, T.Bytes()>}
+  for +done: {is_done(W.Wasm.run_session(f, w, i, rs, e)) == True{} : Bool}
+  {is_done(stop(g, Mo.Module.new{f, w, e}, p, vs)) == True{} : Bool}
 
 # LAW, a step gives a request, or a result of bytes and no requests with it
 law a_step_asks_or_ends:

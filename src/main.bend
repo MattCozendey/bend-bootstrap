@@ -43,6 +43,7 @@ import ./Targets/Pair/proofs/partner.bend as OfferProof
 import ./Targets/Pair/Model/proofs/small.bend as PairHostProof
 import ./Targets/Pair/proofs/real.bend as PairStorageProof
 import ./Targets/Pair/Model/proofs/shipped.bend as PairModuleProof
+import ./Targets/Pair/Model/proofs/target.bend as PairTargetProof
 import ./Targets/Pair/proofs/low_ops.bend as PairLowProof
 import ./Targets/Pair/proofs/low_small.bend as PairLoopProof
 import ./Targets/Pair/proofs/low_limit.bend as PairFallProof
