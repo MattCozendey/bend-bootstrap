@@ -1,9 +1,9 @@
-TRACK lanesboard, branch wip/lanesboard, 31 December 21:08 UTC, on the base for all 2415c22c4 of wip/lanesbase (merged in 9aea9b69a).
+TRACK lanesboard, branch wip/lanesboard, 31 December 21:15 UTC, on the base for all 2415c22c4 of wip/lanesbase (merged in 9aea9b69a).
 All files: src/Targets/Spirv/Build/proofs unless said. Counts are small books, our own solver, 0 refused. The whole book is not judged.
 
 GOAL
  Decide.law(Way.leaves) (lanes_lane.bend): a lane that said that it leaves (link 17 = 4) decides: it waits on, is free, or works again. lanes_left_law.bend proves it from two open laws:
-   Reads.law  what the lane reads, in one of three outcomes (waits, rests, works), follows from the state (Seen = the data half of Decides)
+   Reads.law  PROVEN from two named premises (`reads` of lanes_left_read_law.bend, 5796). What the lane reads, in one of three outcomes (waits, rests, works), follows from the state (Seen = the data half of Decides)
    After.law  the state right after the pass is Saved, and the lane has the epoch of this dispatch
  After these: Turn.law(says), Turn.law(adopts), Turn.law(leaves) of lanes_lane.bend, and the half of Start.law on the state.
 
@@ -12,20 +12,24 @@ DONE for Reads.law (judged again on 2415c22c4)
  The premises of the runs for each outcome: lanes_left_reads 1616 (waits, rests, works); lanes_left_outcome 1892 (works, gone: which outcome, by the two records); lanes_left_watch 1208 (what Top reads); lanes_left_owned 1167; lanes_left_found 1139
  Memory before and after Kept.code is the same, word by word: lanes_kept_same 562, lanes_left_moves 933, lanes_left_starts 1199
  Boards: lanes_left_board 1287, lanes_left_boards 488. The host: lanes_left_given 556. Variables: lanes_left_facts 1275, lanes_lane_sets 1103. Records: lanes_noted 817, lanes_note_areas 848, lanes_told_entries 1054
- Which task: lanes_left_which 2057 (us: all tasks, or all but the first one when the first lane has stopped the others)
+ Which task: lanes_left_which 2054 (us: all tasks, or all but the first one when the first lane has stopped the others)
  lanes_top_phase 990: right after Top Phase.code changes nothing (new clause of Knows), for any lane with entries
 
-All files above hold on the base, also lanes_left_law 5151, lanes_left_decided 1763, lanes_left_shared 2700, lanes_left_offers 2011, lanes_left_state 1455.
+All files above hold on the base, also lanes_left_law 5151, lanes_left_decided 1763, lanes_left_shared 2699, lanes_left_offers 2008, lanes_left_state 1455, lanes_left_which 2054, lanes_left_records 2195, lanes_left_join 3330.
+ Reads.law, whole: lanes_left_read_law.bend. `leaves` there is Decide.law(Way.leaves) from the two premises and After.law.
+
+NAMED PREMISES (true of real states, missing in the text of the state; lanescells is told)
+ Regs.law of lanes_left_state.bend: a lane that leaves has the registers start and base of its space in v (wanted in N.Lane.leaves)
+ Owed.law of lanes_left_records.bend: while a lane has still to write 2 into the word 2 + bank of a record (N.Echo.waits), that word is 0, 2 or 3 (wanted in N.Word.comes or N.Said.now)
 
 OPEN
- Reads.law and After.law, see NEXT.
-NAMED PREMISE of works: Regs.law of lanes_left_state.bend, the registers start and base of a lane that leaves. lanescells owns the clause (asked for N.Lane.leaves).
+ After.law of lanes_left_law.bend: the state right after the pass is Saved, the lane has the epoch, and no wrong jump is behind it.
 
 NEXT
- 1 Write lanes_left_join.bend. From N.Mid.on.far and N.Mid.off.far to Shared of lanes_left_shared.bend (us = all tasks, or their rest); N.Mid.stop.far is impossible by lanes_left_which.which with no tasks. Then `firsts` and `boards` of
-   lanes_left_shared, `which`, lanes_left_state (there, gone), and `works` or `gone` of lanes_left_outcome: this is Reads.law. The words 2 and 3 of the record are 0, 2 or 3 by N.Records.quiet and N.Saids.now. The own record is a note by N.Noted(Numbers).
-   Outcomes are said of the memory cs after Kept.code: M.Whole(cs, 1) comes by lanes_kept_same.size
- 2 After.law: Rest.law and Fill.law (lanesproof, on the base), `saved`, `quiet` (lanes_save_keeps, lanes_save_quiet), `sizes` (lanes_sizes_on), `quiet`, `tail` of lanes_lane_quiet (lanesmajor 18d88da2c).
+ 1 After.law. Three ends of the pass, each with what it writes: Lr.None.after of left_rests.bend (free or still waiting), X2.Left of work_whole_text.bend (rests), Lg and `again` (works; Top writes two words of the watched frames).
+   Use Rest.law and Fill.law (lanesproof, on the base), `saved`, `quiet` (lanes_save_keeps, lanes_save_quiet), `sizes` (lanes_sizes_on), `quiet`, `tail` of lanes_lane_quiet (lanesmajor 18d88da2c).
+ 2 Turn.law(says), Turn.law(leaves), Turn.law(adopts) of lanes_lane.bend
+ 3 The half of Start.law on the state.
 
 TRAPS
  match takes the parameters in the order of the binders, once, before each local binding. `case _` does not open a value: write the cases out. A local name that is also a def called in the same body gives "an application past its head's known type".
