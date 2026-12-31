@@ -101,6 +101,7 @@ import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
+import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Targets/Spirv/Machine/proofs/together_try.bend as LanesInEachOrder
 import ./Targets/Spirv/Machine/proofs/touched.bend as LanesTouched

@@ -51,13 +51,23 @@ def Wide(+n: Nat) -> Nat:
 def Passes(+turns: U32, +two: Nat) -> Nat:
   Nat.add(U32.to_nat(turns), Nat.add(16n, Nat.double(two)))
 
-# what the host puts there: no answer is waited for, control has a slice for each lane that there can be and the counts, and the loop has passes enough
+# what the host puts there: control has a slice for each lane that there can be and the counts, and the loop has passes enough
 def Fits(d: Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers) -> Data:
   match d:
     case Disp{+n, +size, +k}:
       Gc.And({w == Wide(n) : Nat}, Gc.And(Gc.And(Gc.Le(1n, w), Gc.And(Gc.Le(w, n), {Nu.fits(Nm.n32(), n) == True{} : Bool})), Gc.And({W.Size(bs, 0) == Some{size} : Maybe<&2, U32>},
         Gc.And(Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(size)), Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>},
           Hp.Ex(U32, t => Gc.And(S.Control.is(bs, 2, t), Gc.Le(Passes(t, two), k))))))))
+
+# The host has answered what the last dispatch asked: no question is open, and when that was for more memory, the word 4 says how many pages there are now
+def Answered(+two: Nat, +bs: Mm.Buffers) -> Data:
+  Gc.And(S.Control.is(bs, 0, 0), Hp.Ex(U32, m => Hp.Ex(U32, q => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), q),
+    Gc.Alt(Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(q, 2) == False{} : Bool}),
+      Hp.Ex(U32, p => Gc.And(S.Control.is(bs, 4, p), {W.Size(bs, 1) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>}))))))))
+
+# the lane l is not the first one, or the host has answered. The others ask for nothing
+def Ready(+l: Nat, +two: Nat, +bs: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.Le(1n, l), Answered(two, bs))
 
 # the variables that the dispatch gives each lane
 def Vars(d: Disp) -> List<&2, U32>:
@@ -97,11 +107,11 @@ def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type
   Sigma<&2, &1, Me.St, x => {Run(d, l, bs) == Some{x} : Maybe<&2, Me.St>} & N.Mid(t, 1n+l, w0, T.St.buffers(x)) & Fits(d, Turn.two(t), Turn.w(t), T.St.buffers(x))>
 
 def Lane.law() -> Type:
-  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
+  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Ready(l, Turn.two(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
 
 # each lane that is alone comes to its end: the premise of M1 is for the buffers before the first lane
 def Alone.law() -> Type:
-  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Gc.Le(1n+l, Disp.n(d)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> N.Within(t, 0n, w0, a, bs) -> S.Yes(Maybe.is_some(&2, Me.St, Run(d, l, bs)))
+  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Gc.Le(1n+l, Disp.n(d)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Answered(Turn.two(t), bs) -> N.Within(t, 0n, w0, a, bs) -> S.Yes(Maybe.is_some(&2, Me.St, Run(d, l, bs)))
 
 # a lane that takes no part changes nothing
 def Rest.law() -> Type:
@@ -121,15 +131,15 @@ def Turn.last(t: N.Turn, +w0: Nat) -> N.Turn:
 
 # the marks of the model are gone between two dispatches: nothing of the state is about them
 def Open.law() -> Type:
-  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> Fits(d, Turn.two(t), Turn.w(t), bs) -> N.State(Turn.last(t, w0), bs) ->
-    N.Mid(t, 0n, w0, Mm.Buffers.settle(bs)) & Fits(d, Turn.two(t), Turn.w(t), Mm.Buffers.settle(bs))
+  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Answered(Turn.two(t), bs) -> N.State(Turn.last(t, w0), bs) ->
+    N.Mid(t, 0n, w0, Mm.Buffers.settle(bs)) & Fits(d, Turn.two(t), Turn.w(t), Mm.Buffers.settle(bs)) & Answered(Turn.two(t), Mm.Buffers.settle(bs))
 
 def Close.law() -> Type:
   @+t: N.Turn -> @+w0: Nat -> @+bs: Mm.Buffers -> N.Mid(t, Turn.w(t), w0, bs) -> Sigma<U32, e => N.State(Turn.next(t, e), bs)>
 
 # what all lanes touch, from the buffers before the first one on
 def Apart.law() -> Type:
-  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Fits(d, Turn.two(t), Turn.w(t), bs) -> N.Within(t, 0n, w0, a, bs) -> Or.Apart(Tl.Touches.of(Disp.n(d), 0n, G.Group.shader(), Vars(d), Disp.k(d), bs))
+  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Answered(Turn.two(t), bs) -> N.Within(t, 0n, w0, a, bs) -> Or.Apart(Tl.Touches.of(Disp.n(d), 0n, G.Group.shader(), Vars(d), Disp.k(d), bs))
 
 # the lanes ls of the model have the code c of the shader. r: the most steps of one
 def Module.go(w: Nat, +l: Nat, ls: Od.Lanes(), +d: Disp, +c: Ln.Code, +r: Nat, +bs: Mm.Buffers) -> Type:
@@ -151,7 +161,7 @@ def Starts(+d: Disp, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +bs: Mm.Buffers) -> 
 # A DISPATCH KEEPS THE STATE: whatever the order of the steps of its lanes, it ends, and leaves the state of all lanes for the same turn of the program
 def X1.law() -> Type:
   @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
-    N.State(Turn.last(t, w0), bs) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
+    N.State(Turn.last(t, w0), bs) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Answered(Turn.two(t), bs) -> Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
       Sigma<Mm.Buffers, u => Od.Done(Nat.mul(Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e => N.State(Turn.next(t, e), u)>>
 
 # a law that is used for each lane comes as many times: a function can be used once
