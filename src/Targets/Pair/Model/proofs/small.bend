@@ -97,6 +97,7 @@ def uses() -> Unit:
   forbidden = Re.forbidden.is_last(~Unit, ~next, ~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external)
   launched = Co.collect.is_launch(~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external)
   runs = Co.launch.runs(~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external)
+  hidden = Co.results.are_hidden(~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external)
   view = V.view.stays(~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, ~Any, ~Any, ~sized, ~grows, ~keeps, ~holds, ~back)
   region = V.region.stays(~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, ~Any, ~Any, ~sized, ~grows, ~keeps, ~holds, ~back, ~private)
   range = V.range.reads(~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, ~Any, ~Any, ~sized, ~grows, ~keeps, ~holds, ~back)
