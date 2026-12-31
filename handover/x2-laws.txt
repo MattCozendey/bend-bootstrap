@@ -1,5 +1,5 @@
 X2 AND THE FOUR LAWS OF A PROGRAM WITH LANES. Track link3, 2026-12-31, on wip/lanesbase 2134c3811. B = src/Targets/Spirv/Build/proofs.
-PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 28,320 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
+PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 28,386 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
 WHAT THIS MEANS: the laws of the tracks fit together as they are written there. It does NOT mean that they are true: each premise is a statement, and stand-ins are Unit or 0.
 
 THE FILES, from the leaves up
@@ -30,7 +30,8 @@ THE PREMISES OF right, WITH THEIR OWNERS
   First.law, First.host.law, First.start.law    the first module, also when it stays alone for ever    lanesorder, lanesslice
   Fit.law                  (lanes_x2_laws.bend) with the memory of the law an input that STARTS A TURN has fewer than 2^32 bytes    codec; a fact of numbers
  Stand-ins that are left, all in lanes_x2.bend but the last one. The proofs do not look inside them
-  First           the state of the first module at any point of the session                       lanesorder (Solo), lanesslice (first)
+  Early           in First: before control has its slices. It says only that Wait.wide is 0; that a Way begins when the slices come is missing    lanesorder
+                  (First itself has its text: how the rest ends if the module never changes, Rest.one, from the theorem of today; and where the program is: Early, Ahead = Solo, Behind = the premises of `first`)
   Rank, Cap       how many dispatches until the turn is over                                    simrole
   Room            Unit in the end: its clause goes into N.State (lanes_memory.bend First)          codec, lanescells
   Lives           the live words of a session are at most l, and a function asks for at most m   codec
