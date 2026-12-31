@@ -101,6 +101,8 @@ import ./Targets/Pair/proofs/link/entries.bend as PairEntriesProof
 import ./Targets/Pair/proofs/link/notes.bend as PairNotesProof
 import ./Targets/Pair/proofs/link/roots2.bend as PairRootsOutProof
 import ./Targets/Pair/proofs/link/starts.bend as PairStartsProof
+import ./Targets/Pair/proofs/live_fair.bend as PairLiveFairProof
+import ./Targets/Pair/proofs/link/pair_try.bend as PairStepProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
