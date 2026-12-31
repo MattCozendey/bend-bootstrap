@@ -530,6 +530,7 @@ import ./Targets/Spirv/Build/proofs/lanes_enter_again_real.bend as LanesEnterAga
 import ./Targets/Spirv/Build/proofs/lanes_enter_first_real.bend as LanesEnterFirstReal
 import ./Compiler/Select/proofs/own/all.bend as SelectOwnAll
 import ./Targets/Spirv/Build/proofs/lane_law.bend as SpirvLaneLaw
+import ./Targets/Spirv/Build/proofs/lane_law_shown.bend as SpirvLaneLawShown
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
