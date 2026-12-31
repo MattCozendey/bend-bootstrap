@@ -56,6 +56,12 @@ def wasm(z1: Wasm.All(), z2: Wasm.All(), z3: Wasm.All(), z4: Wasm.All()) -> R.Wa
     Pr.wasm(m, a, b, M.Book.prog(n, ds), p, ds, read, wasm.need(n, p, ds, read, few, a, b, e, h, z1), wasm.need(n, p, ds, read, few, a, b, e, h, z2),
       wasm.need(n, p, ds, read, few, a, b, e, h, z3), wasm.need(n, p, ds, read, few, a, b, e, h, z4))
 
+# LAW: the same for each ordinary module w that is right for p
+def wasm.any(z1: Wasm.All(), z2: Wasm.All(), z3: Wasm.All(), z4: Wasm.All()) -> R.Wasm.is_right.any():
+  +n => +p => +ds => +read => +few => +w => rights => +a => +b => +e => +h =>
+    Pr.wasm.any(w, a, b, M.Book.prog(n, ds), p, ds, read, wasm.need(n, p, ds, read, few, a, b, e, h, z1), wasm.need(n, p, ds, read, few, a, b, e, h, z2),
+      wasm.need(n, p, ds, read, few, a, b, e, h, z3), wasm.need(n, p, ds, read, few, a, b, e, h, z4), rights)
+
 # The helper on SPIR-V
 # --------------------
 
@@ -92,3 +98,9 @@ def spirv(z1: Spirv.All(), z2: Spirv.All(), z3: Spirv.All(), z4: Spirv.All()) ->
   +n => +p => +ds => +read => +few => +m => +a => +b => +e => +h =>
     Pr.spirv(m, a, b, M.Book.prog(n, ds), p, ds, read, spirv.need(n, p, ds, read, few, a, b, e, h, z1), spirv.need(n, p, ds, read, few, a, b, e, h, z2),
       spirv.need(n, p, ds, read, few, a, b, e, h, z3), spirv.need(n, p, ds, read, few, a, b, e, h, z4))
+
+# LAW: the same for each ordinary module w that is right for p
+def spirv.any(z1: Spirv.All(), z2: Spirv.All(), z3: Spirv.All(), z4: Spirv.All()) -> R.Spirv.is_right.any():
+  +n => +p => +ds => +read => +few => +w => rights => +a => +b => +e => +h =>
+    Pr.spirv.any(w, a, b, M.Book.prog(n, ds), p, ds, read, spirv.need(n, p, ds, read, few, a, b, e, h, z1), spirv.need(n, p, ds, read, few, a, b, e, h, z2),
+      spirv.need(n, p, ds, read, few, a, b, e, h, z3), spirv.need(n, p, ds, read, few, a, b, e, h, z4), rights)

@@ -23,10 +23,14 @@ C5, ENOUGH MEMORY WITH MANY LANES, AND WHAT Host.law NEEDS. Track codec, 2026-12
 3. WHAT E STILL NEEDS, against the state of wip/lanescells c12aada3d (lanes_now.bend). Read, not judged here
    HAS A TEXT THERE  E2 (state): Check.now. ground = 0 when there is no checkpoint; else ground = b, the words of the checkpoint are those of a tight state h of the call, and all lanes have their memory from b on (Check.kept, Spaces.past).
                      m = 0: Halted.at says that the word behind the words of the call is 0, 0. So a stop that asks for words is refused by the solver, when Lane.law is proven with this text.
-   NO TEXT YET       E1 (state): with ground = 0 the registers of the first lane have Gc.Lim.fits for a bound w of the live words of the program, and so has h of Check.at. Ss.Here.tight does not say it (it is about places, not about need).
-                     w comes from run_memory.bend for each state of Flow. It must be in the state, or a second clause beside it, as only the first lane has it, and only while it runs the program itself.
-                     E3 (step): a dispatch that leaves the status 5 has ground = 0 before it and after it (Asked of G).
-                     E4: from E1, Spirv.need <= memory and an open driver, no request of the first lane with ground = 0 is refused. gc_kept.bend has it for one lane (collect, enter, alloc from any state with Heap and Lim.fits).
+   CORRECTED         Here.tight DOES say Lim.fits: it has Hp.Live, with the limit q of the turn (Ss.Fix in N.Turn). So the checkpoint of Check.at has its limit already. An older text of this note said the opposite.
+   E1 (state)        TEXT: First(q, ck, r) of Build/proofs/lanes_memory.bend: without a checkpoint the registers r of the first lane have the limit of q; with one there is nothing to say.
+                     Its place: lanes_now.bend, where the first lane has its Space s at a call (Call.at with l = 0 of the task that runs), with r of s. lanescells owns that text. Not after the call: in a collection the registers do not have it.
+                     q is Lim.none for any driver, and Lim.most for one that is open and has Spirv.need. X2 takes the turn with the q of its driver.
+                     PROVEN: first.back (after Back.go it holds, from the checkpoint; 347 of 347). Runtime/proofs/lane_limits.bend, 403 of 403: back; ended (after the last stop of a turn, when at most 40 + l words live); never.
+   E4 (no refusal)   PROVEN for a collection: End.full of lane_collect.bend is only there without a limit (lane_limits.bend never). It asks for the places of one lane (Lm.Alone) and at most 24 watched frames more.
+                     OPEN: that a stop ends with at most 40 + l words in the old space, as ended needs it (lane_stopped.bend speaks without a limit); and Rt.alloc for the input, at the end of a turn.
+   E3 (step)         simoutput, with E2.
    E says nothing of progress: after Back.go the turn runs again from the checkpoint, once in a turn, so the number of P must fall there (Mode.off before the steps of Flow).
 
 4. Host.law: PROVEN for the status 0, 3 and 4. Build/proofs/lanes_host.bend, 1000 of 1000.
