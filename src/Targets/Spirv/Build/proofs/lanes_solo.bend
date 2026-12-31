@@ -6,7 +6,7 @@
 #   Way        at each step the turn is one of either module. After one of ../../Machine/impl.bend it is a Way again; after one of the lanes it is a Road, since no program goes back to the first module
 #   switch     a Way, and only words that are 0 behind the machines, give Boots at the start of the first dispatch with many lanes
 # A Way begins when control has a slice for each lane. Before that the start of the program asks for pages of control itself, which Way does not allow, and Wait.wide is still 0, so the module does not change.
-# Open: that there is a Way once control has the slices, and that a dispatch of the first module keeps it.
+# lanes_solo_host.bend: an answer of the host keeps a Way. Open: that there is a Way once control has the slices, and that a dispatch of the first module keeps it.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
