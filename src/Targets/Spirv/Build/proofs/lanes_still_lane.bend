@@ -376,10 +376,10 @@ def adr(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat, 
 
 def regs(+n: Lr.Nums, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +w: Nt.Wd, +s: Q.Sim(b, r, two, v, u), h: Cc.Idle(n, v, start, lim, base, old, end, w)) -> Cc.Idle(n, u, start, lim, base, old, end, w):
   match h:
-    case ((a1, (a2, (a3, (a4, a5)))), (h1, (h2, (r1, (r2, (r3, (r4, (r5, r6)))))))):
+    case ((a1, (a2, (a3, (a4, a5)))), (h1, (h2, (r1, (r2, (r3, r5)))))):
       ((adr(b, r, two, v, u, 20n, 40n, start, {==}, {==}, s, {==}, {==}, {==}, a1), (adr(b, r, two, v, u, 25n, 50n, lim, {==}, {==}, s, {==}, {==}, {==}, a2), (adr(b, r, two, v, u, 27n, 54n, base, {==}, {==}, s, {==}, {==}, {==}, a3), (adr(b, r, two, v, u, 21n, 42n, old, {==}, {==}, s, {==}, {==}, {==}, a4), adr(b, r, two, v, u, 14n, 28n, end, {==}, {==}, s, {==}, {==}, {==}, a5))))),
         (has(n, w, b, r, two, v, u, 15n, 30n, {==}, {==}, s, {==}, {==}, {==}, h1), (has(n, Nt.Wd.num{0n}, b, r, two, v, u, 22n, 44n, {==}, {==}, s, {==}, {==}, {==}, h2),
-          (Q.control(b, r, two, v, u, 17n, 0, s, {==}, {==}, r1), (Q.control(b, r, two, v, u, 19n, 0, s, {==}, {==}, r2), (Q.control(b, r, two, v, u, 21n, 0, s, {==}, {==}, r3), (Q.control(b, r, two, v, u, 23n, 0, s, {==}, {==}, r4), (Q.control(b, r, two, v, u, 25n, 0, s, {==}, {==}, r5), Q.control(b, r, two, v, u, 27n, 0, s, {==}, {==}, r6)))))))))
+          (Q.control(b, r, two, v, u, 17n, 0, s, {==}, {==}, r1), (Q.control(b, r, two, v, u, 19n, 0, s, {==}, {==}, r2), (Q.control(b, r, two, v, u, 21n, 0, s, {==}, {==}, r3), Q.control(b, r, two, v, u, 25n, 0, s, {==}, {==}, r5)))))))
 
 def idle(+n: Lr.Nums, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, x: S.Space, +s: Q.Sim(b, r, two, v, u), h: N.Space.idle(n, v, x)) -> N.Space.idle(n, u, x):
   match x h:

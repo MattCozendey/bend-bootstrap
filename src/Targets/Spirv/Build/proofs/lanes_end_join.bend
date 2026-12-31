@@ -182,7 +182,7 @@ def helped(+i: Nat, +two: Nat, +r: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, +y
       helped.half(i, two, r, w, vs, bs, yb, us, ds, q, en, jo, rd, cs, hi, Et.small(two, yb, g), wh, va, Re.helper(i, two, Bool.not(r), w, vs, bs, yb, us, ds, q, en, jo, rd, cs, x, hi, g, y))
 
 # the bank that the lane read, from each kind of state
-def banks.open(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, h: Lane.Open(N.Turn{g, q, s, r, e, w}, l, w0, a, yb)) -> N.Banks.now(yb, N.Prog.two(g), r, l, w):
+def banks.open(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, h: Lane.Open.far(ix, N.Turn{g, q, s, r, e, w}, l, w0, a, yb)) -> N.Banks.now(yb, N.Prog.two(g), r, l, w):
   match h:
     case Tuple{Tuple{Inl{Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, x}}}}}}}}}, _}, _}:
       x
@@ -191,7 +191,7 @@ def banks.open(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +
     case Tuple{Tuple{Inr{Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}}}}}}, _}, _}:
       x
 
-def epoch.open(+t: N.Turn, +i: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, h: Lane.Open(t, 1n+i, w0, a, yb)) -> N.Lane.link(yb, N.Turn.two(t), 1n+i, G.At.epoch(), Lane.Turn.e(t)):
+def epoch.open(+ix: Maybe<&2, N.Far>, +t: N.Turn, +i: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, h: Lane.Open.far(ix, t, 1n+i, w0, a, yb)) -> N.Lane.link(yb, N.Turn.two(t), 1n+i, G.At.epoch(), Lane.Turn.e(t)):
   match h:
     case (_, (x, _)):
       x

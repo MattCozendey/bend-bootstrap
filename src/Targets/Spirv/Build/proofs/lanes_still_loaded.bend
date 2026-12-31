@@ -73,8 +73,8 @@ def shared(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, n: A.
 
 def loaded.of(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r1: U32, +e: U32, +w: Nat, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), sh: Sc.Shared.same(cs, bs), h: N.Loaded(N.Turn{g, q, s, r1, e, w}, bs)) -> N.Loaded(N.Turn{g, q, s, r1, e, w}, cs):
   match g n sh h:
-    case N.Prog{+ps, +k, +y, +top, +two, +ms} +n Tuple{e1, Tuple{_, +e3}} Tuple{a, Tuple{c, Tuple{d, t}}}:
-      (a, (program(q, ps, k, y, top, two, ms, bs, cs, e3, c), (counted(l, r, two, bs, cs, n, e1, d), table(k, bs, cs, e3, t))))
+    case N.Prog{+ps, +k, +y, +top, +two, +ms} +n Tuple{e1, Tuple{_, +e3}} Tuple{a, Tuple{c, Tuple{d, Tuple{t, o}}}}:
+      (a, (program(q, ps, k, y, top, two, ms, bs, cs, e3, c), (counted(l, r, two, bs, cs, n, e1, d), (table(k, bs, cs, e3, t), o))))
 
 # THE PROGRAM STAYS
 def loaded(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r1: U32, +e: U32, +w: Nat, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), h: N.Loaded(N.Turn{g, q, s, r1, e, w}, bs)) -> N.Loaded(N.Turn{g, q, s, r1, e, w}, cs):
