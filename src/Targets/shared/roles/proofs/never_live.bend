@@ -57,6 +57,7 @@ import ../../../../Compiler/Native/proofs/same_run.bend as Sm
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ./cut_sticks.bend as Cy
+import ./cut_first.bend as Cf
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -79,8 +80,8 @@ type Ask is Data:
   Ask.wrong{n: Nat}
   # does it push the frame g with vs after n steps?
   Ask.push{n: Nat, g: Nt.Fn, as: List<&2, Fl.Atom>, c: Fl.Code, e: Fl.Val, vs: Fl.Val, fs: List<&2, Fl.Frame>}
-  # does it push this frame before a call beside, and m steps later v comes back to it?
-  Ask.back{n: Nat, g: Nt.Fn, as: List<&2, Fl.Atom>, c: Fl.Code, e: Fl.Val, vs: Fl.Val, fs: List<&2, Fl.Frame>, hs: Nc.Holes(), m: Nat, v: Fl.Val}
+  # does it push this frame, which a block with a cut pushes first, and return v to it m steps later, with ret a and the values u?
+  Ask.back{n: Nat, g: Nt.Fn, as: List<&2, Fl.Atom>, c: Fl.Code, e: Fl.Val, vs: Fl.Val, fs: List<&2, Fl.Frame>, m: Nat, a: Fl.Atom, u: Fl.Val, v: Fl.Val}
 
 def When(kd: Bool, b: Bool) -> Data:
   match kd:
@@ -89,12 +90,12 @@ def When(kd: Bool, b: Bool) -> Data:
     case False{}:
       Unit
 
-# what the answer says besides the value: with kd, a frame has terms and lists of terms, and a term comes back from a call beside
+# what the answer says besides the value: with kd, a frame has terms and lists of terms, and a term comes back from the call of a cut
 def Says(+kd: Bool, a: Ask) -> Data:
   match a:
     case Ask.push{_, _, _, _, _, vs, _}:
       When(kd, Sa.Levels.are_kinds(vs))
-    case Ask.back{_, _, _, _, _, _, _, _, _, v}:
+    case Ask.back{_, _, _, _, _, _, _, _, _, _, v}:
       When(kd, Fl.Val.is_term(v))
     case Ask.wrong{_}:
       T(False{})
@@ -103,7 +104,7 @@ def Ask.frames(a: Ask) -> Ac.Fs():
   match a:
     case Ask.push{_, g, _, _, _, vs, fs}:
       Con{Fl.Frame{g, vs}, fs}
-    case Ask.back{_, g, _, _, _, vs, fs, _, _, _}:
+    case Ask.back{_, g, _, _, _, vs, fs, _, _, _, _}:
       Con{Fl.Frame{g, vs}, fs}
     case Ask.wrong{_}:
       Nil{}
@@ -118,8 +119,9 @@ def Asks(+kd: Bool, +bs: M.Bs(), +s: Fl.Step, a: Ask) -> Data:
       {Fl.State.run(n, bs, s) == Fl.Step.wrong{} : Fl.Step}
     case Ask.push{+n, +g, +as, +c, +e, +vs, +fs}:
       Asks.push(bs, s, n, g, as, c, e, vs, fs)
-    case Ask.back{+n, +g, +as, +c, +e, +vs, +fs, +hs, +m, +v}:
-      K.P2(T(kd), K.P2(Asks.push(bs, s, n, g, as, c, e, vs, fs), K.P2(T(Nc.Reads.is_beside(Nc.Code.scan(c, Fl.Val.length(e), hs, Nil{}))), {Fl.State.run(m, bs, Wa.St(c, e, Con{Fl.Frame{g, vs}, fs})) == Fl.Step.ret(bs, v, Con{Fl.Frame{g, vs}, fs}) : Fl.Step})))
+    case Ask.back{+n, +g, +as, +c, +e, +vs, +fs, +m, +a2, +u, +v}:
+      K.P2(T(kd), K.P2(Asks.push(bs, s, n, g, as, c, e, vs, fs), K.P2(Cf.Offers(bs, g),
+        K.P2({Fl.State.run(m, bs, Wa.St(c, e, Con{Fl.Frame{g, vs}, fs})) == Wa.St(Fl.Code.ret{a2}, u, Con{Fl.Frame{g, vs}, fs}) : Fl.Step}, {Fl.Atom.val(u, a2) == Some{v} : A.MV()}))))
 
 # the answer to a question that holds: it is a push, and the frame gets the value y
 def Live(+kd: Bool, d: Nat, +bs: M.Bs(), +s: Fl.Step) -> Type:
