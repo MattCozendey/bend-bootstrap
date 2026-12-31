@@ -5,6 +5,7 @@
   "packageManager": "bun@1.5.0",
   "scripts": {
     "bend": "bun bend/bend2/main.ts",
+    "solvercheck": "bun tools/check.ts",
     "synth": "bun tools/bend-synth/synth.ts",
     "preflight": "bun tools/bend-synth/preflight.ts",
     "chkdefs": "sh -c 'ulimit -s 1953125; BUN_JSC_maxPerThreadStackUsage=2000000000 exec bun tools/bend-synth/chkdefs.ts \"$@\"' --",
