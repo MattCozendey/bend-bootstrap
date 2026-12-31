@@ -3,6 +3,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Shader/proofs/exp.bend as X
+import ../../Shader/proofs/loop.bend as Lo
 
 # How many steps a lane takes
 # ===========================
@@ -38,3 +39,15 @@ def Code.took(c: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.
       On.word(Me.Exp.eval(e, n, vs, m), +x => X.Exp.cost(e, 1n+Code.took(cs, n, x, 0, vs, m, On.state(Me.Code.run(cs, n, x, 0, vs, m), +ws => +ds => Code.took(d, n, k, i, ws, ds, r)))))
     case Sh.Code.case{+a, +cs}:
       Bool.pick(Nat, U32.is_eq(i, k), Code.took(a, n, k, i, vs, m, 1n+r), Code.took(cs, n, k, U32.inc(i), vs, m, r))
+
+# the loop with the test t and the code b, for k turns at most
+def Loop.took(k: Nat, +t: Sh.Exp, +b: Sh.Code, +n: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat) -> Nat:
+  match k:
+    case 0n: On.word(Me.Exp.eval(t, n, vs, m), +x => X.Exp.cost(t, 2n+Bool.pick(Nat, U32.is_ne(x, 0), 0n, r)))
+    case 1n+p:
+      On.word(Me.Exp.eval(t, n, vs, m), +x => X.Exp.cost(t, 2n+Bool.pick(Nat, U32.is_ne(x, 0),
+        Code.took(b, n, 0, 0, vs, m, 2n+On.state(Me.Code.run(b, n, 0, 0, vs, m), +ws => +ds => Loop.took(p, t, b, n, ws, ds, r))), r)))
+
+# the code a, the loop, and the code c
+def Shader.took(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +k: Nat, +n: U32, +vs: List<&2, U32>, +m: Mm.Buffers) -> Nat:
+  Code.took(a, n, 0, 0, vs, m, 1n+On.state(Me.Code.run(a, n, 0, 0, vs, m), +us => +cs => Loop.took(k, t, b, n, us, cs, On.state(Lo.Loop.run(k, t, b, n, us, cs), +ws => +ds => Code.took(c, n, 0, 0, ws, ds, 1n)))))
