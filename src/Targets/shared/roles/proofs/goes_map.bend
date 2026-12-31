@@ -1,8 +1,9 @@
 # A machine that does what another one does is as right as that one
 # =================================================================
 #
-# X is the machine of a target, and Y a simpler one. rel says that a state of X stands for a state of Y. When each step of X is that
-# of Y (Steps), and X has the bytes that Y has (Reads), then a role that is right on Y is right on X.
+# X is the machine of a target, and Y a simpler one. rel(on)(due)(fx)(fy)(long) says that a state of X stands for a state of Y. When each
+# step of X is that of Y (~steps of goes.map), and X has the bytes that Y has (~reads), then a role that is right on Y is right on X.
+# on: the machine made a step before. Only then it has a memory that others can read. long: how many bytes a row has at most when the role is due.
 # LEMMA goes.map: this. LEMMA goes.quits: a machine that gives up in its first step is right, whatever Y does.
 #
 # X may give up where Y goes on, and with no bound on the fuel it may come short. Y may be driven with other fuel: fx is the fuel that a step
@@ -60,19 +61,6 @@ def Pulse.same(-X: Data, -Y: Data, rel: X -> Y -> Data, due: Bool, y: Maybe<&2, 
 
 def Live.none() -> H.Live:
   H.Live{0n, Tr.Tree.none{}, Tr.Tree.none{}}
-
-# long: how many bytes a row has at most when the role is due. rel: whether a state of X stands for a state of Y, for due, fx, fy and long
-def Steps(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~drive_x: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
-  ~drive_y: H.Live -> Bool -> Nat -> Y -> T.Bytes() -> Maybe<&2, H.Pulse<Y>>) -> Type:
-  @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) ->
-    @+live: H.Live -> @+mapped: Bool -> Ro.Live.is_fair(live, Nil{}) -> {mapped == False{} : Bool} ->
-    @+f: Nat -> @+bs: T.Bytes() -> @+most: Nat -> Ro.Due.is_met(Ro.Due{due, fx, long, most}, f, Ro.size(bs)) ->
-    Sigma<Nat, g => Ro.Due.is_met(Ro.Due{due, fy, long, most}, g, Ro.size(bs)) &
-      Pulse.same(X, Y, a => b => rel(due)(fx)(fy)(long)(a)(b), due, drive_y(Live.none())(False{})(g)(y)(bs), drive_x(live)(mapped)(f)(x)(bs))>
-
-def Reads(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>) -> Type:
-  @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) ->
-    @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>}
 
 # Nothing to protect
 # ------------------
@@ -184,8 +172,8 @@ def entry.map(~X: Data, ~Y: Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes(
       %Equal.sym(Maybe<&2, Ro.Blocks()>, cx, Some{d}, same(d)({==})) : {Ro.Entries.read(~X, ~read_x, rest, ns, x, Ro.Sent.with(lent, _)) == Some{s} : Maybe<&2, Ro.Sent>}
       ih(Ro.Sent{d, lent})(h)
 
-def entries.map(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
-  +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, es: List<&2, Ro.Entry>, +ns: B.Names, +x: X, +y: Y, +w: rel(due)(fx)(fy)(long)(x)(y), +u: Ro.Sent, +s: Ro.Sent,
+def entries.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
+  +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, es: List<&2, Ro.Entry>, +ns: B.Names, +x: X, +y: Y, +w: rel(True{})(due)(fx)(fy)(long)(x)(y), +u: Ro.Sent, +s: Ro.Sent,
   h: {Ro.Entries.read(~Y, ~read_y, es, ns, y, Some{u}) == Some{s} : Maybe<&2, Ro.Sent>}) -> {Ro.Entries.read(~X, ~read_x, es, ns, x, Some{u}) == Some{s} : Maybe<&2, Ro.Sent>}:
   match es u:
     case Nil{} _: h
@@ -200,16 +188,16 @@ def next.map(t: Ro.Talk, s: Ro.Sent, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k
   match t s:
     case Ro.Talk{+got, _, _, +wait, +open, +work, +rest, +asked} Ro.Sent{+sent, +lent}: k(Ro.Talk{got, sent, lent, wait, open, work, rest, asked})(h)
 
-def last.map(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
-  +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, l: Ro.Last, +r: Ro.Run, +main: Bool, +x: X, +y: Y, +w: rel(due)(fx)(fy)(long)(x)(y), +t: Ro.Talk, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k: @+v: Ro.Talk -> p(v) -> q(v),
+def last.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
+  +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, l: Ro.Last, +r: Ro.Run, +main: Bool, +x: X, +y: Y, +w: rel(True{})(due)(fx)(fy)(long)(x)(y), +t: Ro.Talk, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k: @+v: Ro.Talk -> p(v) -> q(v),
   h: Ro.Last.is_right(~Y, ~read_y, l, r, main, y, t, p)) -> Ro.Last.is_right(~X, ~read_x, l, r, main, x, t, q):
   match l:
     case Ro.Last.go{}: k(t)(h)
     case Ro.Last.ask{Ro.Spot{+a, +n}}: ask.map(r, main, t, read_x(x)(a)(n), read_y(y)(a)(n), +bs => g => reads(due)(fx)(fy)(long)(x)(y)(w)(a)(n)(bs)(g), p, q, k, h)
     case Ro.Last.wait{+ts}: wait.map(ts, t, p, q, k, h)
 
-def tell.map(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
-  +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, w: Ro.Tell, +r: Ro.Run, +main: Bool, +ns: B.Names, +x: X, +y: Y, +rl: rel(due)(fx)(fy)(long)(x)(y), +t: Ro.Talk, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k: @+v: Ro.Talk -> p(v) -> q(v),
+def tell.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
+  +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, w: Ro.Tell, +r: Ro.Run, +main: Bool, +ns: B.Names, +x: X, +y: Y, +rl: rel(True{})(due)(fx)(fy)(long)(x)(y), +t: Ro.Talk, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k: @+v: Ro.Talk -> p(v) -> q(v),
   h: Ro.Tell.is_right(~Y, ~read_y, w, r, main, ns, y, t, p)) -> Ro.Tell.is_right(~X, ~read_x, w, r, main, ns, x, t, q):
   match w:
     case Ro.Tell{+es, +notes, +last}:
@@ -260,10 +248,10 @@ def late.no(-G: Type, +o: Oc.Outcome, +r: Ro.Run, +main: Bool, +due: Bool, +t: R
 # Steps
 # -----
 
-def pulse.map(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
+def pulse.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
   +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +most: Nat, my: Maybe<&2, H.Pulse<Y>>, mx: Maybe<&2, H.Pulse<X>>, +r: Ro.Run, +main: Bool, +ns: B.Names, +t: Ro.Talk, -p: Y -> Ro.Talk -> Type, -q: X -> Ro.Talk -> Type,
-  k: @+a: X -> @+b: Y -> @+w: rel(due)(fx)(fy)(long)(a)(b) -> @+v: Ro.Talk -> p(b)(v) -> q(a)(v),
-  s: Pulse.same(X, Y, a => b => rel(due)(fx)(fy)(long)(a)(b), due, my, mx), h: Ro.Pulse.is_right(~Y, ~read_y, my, r, main, Ro.Due{due, fy, long, most}, ns, t, p)) -> Ro.Pulse.is_right(~X, ~read_x, mx, r, main, Ro.Due{due, fx, long, most}, ns, t, q):
+  k: @+a: X -> @+b: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(a)(b) -> @+v: Ro.Talk -> p(b)(v) -> q(a)(v),
+  s: Pulse.same(X, Y, a => b => rel(True{})(due)(fx)(fy)(long)(a)(b), due, my, mx), h: Ro.Pulse.is_right(~Y, ~read_y, my, r, main, Ro.Due{due, fy, long, most}, ns, t, p)) -> Ro.Pulse.is_right(~X, ~read_x, mx, r, main, Ro.Due{due, fx, long, most}, ns, t, q):
   match my mx:
     case None{} +m0: Empty.absurd(Ro.Pulse.is_right(~X, ~read_x, m0, r, main, Ro.Due{due, fx, long, most}, ns, t, q), h)
     case Some{H.Pulse.end{_, +o}} Some{H.Pulse.end{+a, +e}}:
@@ -286,20 +274,20 @@ def pulse.map(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> D
     case Some{H.Pulse.reply{_, _}} None{}: s
 
 # z: the step of X, against Y's with the fuel g
-def step.map(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
+def step.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},
   +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +most: Nat, +mx: Maybe<&2, H.Pulse<X>>, my: Nat -> Maybe<&2, H.Pulse<Y>>, -met: Nat -> Type, +r: Ro.Run, +main: Bool, +ns: B.Names, +t: Ro.Talk, -p: Y -> Ro.Talk -> Type, -q: X -> Ro.Talk -> Type,
-  k: @+a: X -> @+b: Y -> @+w: rel(due)(fx)(fy)(long)(a)(b) -> @+v: Ro.Talk -> p(b)(v) -> q(a)(v),
-  z: Sigma<Nat, g => met(g) & Pulse.same(X, Y, a => b => rel(due)(fx)(fy)(long)(a)(b), due, my(g), mx)>, h: @+g: Nat -> met(g) -> Ro.Pulse.is_right(~Y, ~read_y, my(g), r, main, Ro.Due{due, fy, long, most}, ns, t, p)) ->
+  k: @+a: X -> @+b: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(a)(b) -> @+v: Ro.Talk -> p(b)(v) -> q(a)(v),
+  z: Sigma<Nat, g => met(g) & Pulse.same(X, Y, a => b => rel(True{})(due)(fx)(fy)(long)(a)(b), due, my(g), mx)>, h: @+g: Nat -> met(g) -> Ro.Pulse.is_right(~Y, ~read_y, my(g), r, main, Ro.Due{due, fy, long, most}, ns, t, p)) ->
   Ro.Pulse.is_right(~X, ~read_x, mx, r, main, Ro.Due{due, fx, long, most}, ns, t, q):
   (+g, z1) = z
   (z2, z3) = z1
   pulse.map(~X, ~Y, ~rel, ~read_x, ~read_y, ~reads, due, fx, fy, long, most, my(g), mx, r, main, ns, t, p, q, k, z3, h(g)(z2))
 
 # LEMMA
-def goes.map(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+def goes.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_x: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~drive_y: H.Live -> Bool -> Nat -> Y -> T.Bytes() -> Maybe<&2, H.Pulse<Y>>,
-  ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>}, ~steps: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(due)(fx)(fy)(long)(x)(y) -> @+live: H.Live -> @+mapped: Bool -> Ro.Live.is_fair(live, Nil{}) -> {mapped == False{} : Bool} -> @+f: Nat -> @+bs: T.Bytes() -> @+most: Nat -> Ro.Due.is_met(Ro.Due{due, fx, long, most}, f, Ro.size(bs)) -> Sigma<Nat, g => Ro.Due.is_met(Ro.Due{due, fy, long, most}, g, Ro.size(bs)) & Pulse.same(X, Y, a => b => rel(due)(fx)(fy)(long)(a)(b), due, drive_y(Live.none())(False{})(g)(y)(bs), drive_x(live)(mapped)(f)(x)(bs))>,
-  n: Nat, +r: Ro.Run, +main: Bool, +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +most: Nat, +ns: B.Names, +x: X, +y: Y, +w: rel(due)(fx)(fy)(long)(x)(y), +t: Ro.Talk,
+  ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>}, ~steps: @+on: Bool -> @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(on)(due)(fx)(fy)(long)(x)(y) -> @+live: H.Live -> @+mapped: Bool -> Ro.Live.is_fair(live, Nil{}) -> {mapped == False{} : Bool} -> @+f: Nat -> @+bs: T.Bytes() -> @+most: Nat -> Ro.Due.is_met(Ro.Due{due, fx, long, most}, f, Ro.size(bs)) -> Sigma<Nat, g => Ro.Due.is_met(Ro.Due{due, fy, long, most}, g, Ro.size(bs)) & Pulse.same(X, Y, a => b => rel(True{})(due)(fx)(fy)(long)(a)(b), due, drive_y(Live.none())(False{})(g)(y)(bs), drive_x(live)(mapped)(f)(x)(bs))>,
+  n: Nat, +r: Ro.Run, +main: Bool, +on: Bool, +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +most: Nat, +ns: B.Names, +x: X, +y: Y, +w: rel(on)(due)(fx)(fy)(long)(x)(y), +t: Ro.Talk,
   h: Ro.Role.goes(~Y, ~read_y, ~drive_y, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fy, long, most}, ns, y, t)) -> Ro.Role.goes(~X, ~read_x, ~drive_x, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fx, long, most}, ns, x, t):
   match n:
     case 0n: h
@@ -307,8 +295,8 @@ def goes.map(~X: Data, ~Y: Data, ~rel: Bool -> Nat -> Nat -> Nat -> X -> Y -> Da
       +f => +live => +mapped => +ss => +u => +cs => +heard => claims => met => fair => far =>
         step.map(~X, ~Y, ~rel, ~read_x, ~read_y, ~reads, due, fx, fy, long, most, drive_x(live)(mapped)(f)(x)(Ro.Says.bytes(ss)), g => drive_y(Live.none())(False{})(g)(y)(Ro.Says.bytes(ss)), g => Ro.Due.is_met(Ro.Due{due, fy, long, most}, g, Ro.size(Ro.Says.bytes(ss))), r, main, ns, u,
           b => v => Ro.Role.goes(~Y, ~read_y, ~drive_y, ~R.Reach.never{}, ~R.Reach.never{}, m, r, main, Ro.Due{due, fy, long, most}, ns, b, v), a => v => Ro.Role.goes(~X, ~read_x, ~drive_x, ~R.Reach.never{}, ~R.Reach.never{}, m, r, main, Ro.Due{due, fx, long, most}, ns, a, v),
-          +a => +b => +w1 => +v => j => goes.map(~X, ~Y, ~rel, ~read_x, ~read_y, ~drive_x, ~drive_y, ~reads, ~steps, m, r, main, due, fx, fy, long, most, ns, a, b, w1, v, j),
-          steps(due)(fx)(fy)(long)(x)(y)(w)(live)(mapped)(fair)(far)(f)(Ro.Says.bytes(ss))(most)(met),
+          +a => +b => +w1 => +v => j => goes.map(~X, ~Y, ~rel, ~read_x, ~read_y, ~drive_x, ~drive_y, ~reads, ~steps, m, r, main, True{}, due, fx, fy, long, most, ns, a, b, w1, v, j),
+          steps(on)(due)(fx)(fy)(long)(x)(y)(w)(live)(mapped)(fair)(far)(f)(Ro.Says.bytes(ss))(most)(met),
           +g => met2 => h(g)(Live.none())(False{})(ss)(u)(cs)(heard)(claims)(met2)(none.fair(Nil{}))({==}))
 
 # A machine that gives up
