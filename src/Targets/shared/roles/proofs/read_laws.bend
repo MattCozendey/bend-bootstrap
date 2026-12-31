@@ -1,7 +1,5 @@
-# roles: the laws on blocks that are still open
-# =============================================
-#
-# Our own solver takes no file that imports an open law. So these are apart from block_spec.bend until they are proven.
+# roles: the laws on the reader of a block
+# ========================================
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt

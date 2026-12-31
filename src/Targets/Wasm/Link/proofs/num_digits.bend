@@ -266,8 +266,11 @@ def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(Nu.n3
       %Equal.sym(List<&2, U32>, Lk.Bits.digits(p, U32.from_nat(m)), Nb.Digits.of(m), bits(p, m, Q.fits.half(n, p, h), Q.half.fits(n, Nu.n31(), g))) : {Lk.Digits.twice(_, Q.odd(n)) == Nb.Digits.of(n) : List<&2, U32>}
       Equal.trans(List<&2, U32>, Lk.Digits.twice(Nb.Digits.of(m), Q.odd(n)), Nb.Digits.of(Q.bit(Q.odd(n), m)), Nb.Digits.of(n), double(m, Q.odd(n)), Equal.cong(Nat, List<&2, U32>, i => Nb.Digits.of(i), Q.bit(Q.odd(n), m), n, Q.halves(n)))
 
+def n32.is() -> {Nu.n32() == 32n : Nat}:
+  {==}
+
 # LAW: the digits by doubling are the digits by counting
-def digits(+x: U32) -> {Lk.Bits.digits(Nu.n32(), x) == Nb.Digits.of(U32.to_nat(x)) : List<&2, U32>}:
+def digits(+x: U32) -> {Lk.Bits.digits(32n, x) == Nb.Digits.of(U32.to_nat(x)) : List<&2, U32>}:
   +n = U32.to_nat(x)
   +f = Dou.fits.u32(x)
-  Equal.trans(List<&2, U32>, Lk.Bits.digits(Nu.n32(), x), Lk.Bits.digits(Nu.n32(), U32.from_nat(n)), Nb.Digits.of(n), Equal.cong(U32, List<&2, U32>, y => Lk.Bits.digits(Nu.n32(), y), x, U32.from_nat(n), Equal.sym(U32, U32.from_nat(n), x, Na.from.to(x))), bits(Nu.n32(), n, f, f))
+  Equal.trans(List<&2, U32>, Lk.Bits.digits(32n, x), Lk.Bits.digits(32n, U32.from_nat(n)), Nb.Digits.of(n), Equal.cong(U32, List<&2, U32>, y => Lk.Bits.digits(32n, y), x, U32.from_nat(n), Equal.sym(U32, U32.from_nat(n), x, Na.from.to(x))), (%n32.is() : {Lk.Bits.digits(_, U32.from_nat(n)) == Nb.Digits.of(n) : List<&2, U32>}; bits(Nu.n32(), n, f, f)))

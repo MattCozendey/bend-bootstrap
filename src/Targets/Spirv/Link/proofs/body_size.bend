@@ -114,6 +114,34 @@ def weigh.wd(w: Nt.Wd) -> {Weigh(Cd.Wd.ref(w)) == 2n : Nat}:
       {==}
     case Nt.Wd.nil{}:
       {==}
+    case Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.raw{_}:
+      {==}
 
 # the weight of n registers before code of the weight w
 def Fill(n: Nat, w: Nat) -> Nat:
@@ -145,7 +173,7 @@ def fill.weight(ws: List<&2, Nt.Wd>, +i: U32, +o: Cd.Out) -> {Weight.out(Lk.Regs
 def Asked(b: Bool, +n: U32, +p: U32, +r: Cd.Out) -> Cd.Out:
   Bool.pick(Cd.Out, b, Lk.Pages.ask(0, U32.sub(n, 1), n, H.Asks(p, r)), H.Asks(p, r))
 
-def Small(b: Bool, w: Nat) -> Nat:
+def Small(b: Bool, +w: Nat) -> Nat:
   Bool.pick(Nat, b, Nat.add(14n, w), w)
 
 # the second request has the weight 14, and the other requests 48

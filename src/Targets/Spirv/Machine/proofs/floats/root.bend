@@ -136,9 +136,13 @@ def run.n(+n: Nat, +o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +
             +y2 => St.ends(o, m, xl, xh, yl, yh, xl, u, w, fs, fe, fm, r, St.pick.yes(U32.is_eq(xl, 2139095040), xl, Root.num(n, xl), r, y2, e2)),
             +y2 => run.num(n, 16777216, o, m, xl, xh, yl, yh, u, w, fs, fe, fm, r, St.pick.no(U32.is_eq(xl, 2139095040), xl, Root.num(n, xl), r, y2, e2)))))
 
+def root.is() -> {Root.code(Nms.n25()) == Ma.Float.root() : Sh.Code}:
+  {==}
+
 def run.of(+n: Nat, +hn: {Nms.n25() == n : Nat}, +o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +r: U32,
   go: @+n: Nat -> {Nms.n25() == n : Nat} -> {Root(n, xl) == r : U32}) ->
   St.Ends(o, m, r, R.Run(Ma.Float.root(), 0, 0, St.V(o, xl, xh, yl, yh, xl, u, w, fs, fe, fm), m)):
+  %root.is() : St.Ends(o, m, r, R.Run(_, 0, 0, St.V(o, xl, xh, yl, yh, xl, u, w, fs, fe, fm), m))
   %Equal.sym(Nat, Nms.n25(), n, hn) : St.Ends(o, m, r, R.Run(Root.code(_), 0, 0, St.V(o, xl, xh, yl, yh, xl, u, w, fs, fe, fm), m))
   run.n(n, o, m, xl, xh, yl, yh, u, w, fs, fe, fm, r, go(n)(hn))
 

@@ -69,8 +69,7 @@ def free(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Home
   match z:
     case Tuple{+q, Tuple{+i, +f}}:
       +os = St.Olds(deep, o, l, fo, vo)
-      free.res(deep, o, l, cs, hs, ps, os, x, Se.low.fills(deep, o, l, cs, hs, x, g), k,
-        S.from.fill(St.Looks(deep, o, l, cs), Lk.Linked.naming(l), St.Fns(o, l, hs), W.All(deep, l), os, q, x, f, St.from(deep, o, l, cs, fo, vo, e, q, i), fair(deep, o, l, cs, fo, vo, e, h)))
+      free.res(deep, o, l, cs, hs, ps, os, x, Se.low.fills(deep, o, l, cs, hs, x, g), k, S.from.fill(St.Looks(deep, o, l, cs), Lk.Linked.naming(l), St.Fns(o, l, hs), W.All(deep, l), os, q, x, f, St.from(deep, o, l, cs, fo, vo, e, q, i), fair(deep, o, l, cs, fo, vo, e, h)))
 
 # Functions
 # ---------
