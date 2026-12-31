@@ -435,10 +435,10 @@ def Parts.role(~limits: Cfg.Limits, ps: List<&2, Fs.Part>, +u: Nat, +r: Role) ->
       +cs = Cu.Blocks.cuts(bs, u, Cu.End.value{})
       Home.role(h, Sl.Home.funs(~limits, bs), cs, r, Parts.role(~limits, rest, Nat.add(List.length(&2, Cu.Cut, cs), u), r))
 
-def Homes.parts(~limits: Cfg.Limits, h: Homes, answer: Nt.Fun) -> List<&2, Nt.Part>:
+def Homes.parts(h: Homes, answer: Nt.Fun) -> List<&2, Nt.Part>:
   match h:
     case Homes{hs, bs}:
-      Cu.Homes.role(~limits, hs, bs, answer)
+      Cu.Homes.role(hs, bs, answer)
 
 # the runtime with the functions of a role in place of those that a program starts with and ends with
 def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout) -> List<&2, Nt.Fun>:
@@ -466,7 +466,7 @@ def Role.funs(+b: Nat, +y: Rt.Layout, +s: Ss.Slots, collect: List<&2, Nt.Fun>, +
 def Main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, +blocks: List<&2, Nt.Fun>) -> Rup.Source:
   +y = Ss.Layout.role(memory)
   Rup.Source{Runtime.role(Co.Runtime.funs(~(n => 0n), ~(u => n => a => Co.Go.on(u, n, a)), Code.collect(b), memory), b, y),
-    List.append(&2, Nt.Fun, st, Role.funs(b, y, Ss.Slots.of(memory), Co.Collect.funs(Code.collect(b), memory), blocks)), Homes.parts(~limits, Parts.role(~limits, ps, 0n, Role{b, List.length(&2, Nt.Fun, blocks), ns}), Fun.answer(b, Ss.Slots.of(memory)))}
+    List.append(&2, Nt.Fun, st, Role.funs(b, y, Ss.Slots.of(memory), Co.Collect.funs(Code.collect(b), memory), blocks)), Homes.parts(Parts.role(~limits, ps, 0n, Role{b, List.length(&2, Nt.Fun, blocks), ns}), Fun.answer(b, Ss.Slots.of(memory)))}
 
 def Main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
   match few:
