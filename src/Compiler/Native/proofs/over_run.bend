@@ -3,7 +3,8 @@
 #
 # FACT step: a step on the frames js goes the same with the frames gs below them. When it would end with a value, this value goes to gs. FACT run: the same
 # for a run. Only one case is left out: a last value on no frames that is no term, since a frame below can take a list. FACT split: a step on js with the
-# frame f below ends with a value for f, or the frames stay above f.
+# frame f below ends with a value for f, or the frames stay above f. FACT last: a step ends with a value only on no frames, and only a ret, an eval, an apply or
+# a min does.
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -609,6 +610,451 @@ def run(n: Nat, +bs: Bs(), t: Fl.Step, +gs: Fs(), +u: Fl.State, +e: {Fl.State.ru
     case 1n+(+m) Fl.Step.wrong{}:
       ends.not(Comes(1n+m, bs, Fl.Step.wrong{}, gs, u), 1n+m, bs, Fl.Step.wrong{}, u, {==}, e)
 
+# The last step
+# -------------
+
+def is_done(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.done{_}:
+      True{}
+    case _:
+      False{}
+
+def is_nil(js: Fs()) -> Bool:
+  match js:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+# the instructions that can give a value to the frames
+def Is.end(c: Fl.Code) -> Bool:
+  match c:
+    case Fl.Code.ret{_}:
+      True{}
+    case Fl.Code.eval{_}:
+      True{}
+    case Fl.Code.apply{_, _, _}:
+      True{}
+    case Fl.Code.min{_, _}:
+      True{}
+    case _:
+      False{}
+
+# the step s is an end with a value only if z holds
+def Only(z: Bool, s: Fl.Step) -> Data:
+  A.T(Bool.or(Bool.not(is_done(s)), z))
+
+def start.last(ok: Bool, -c: Fl.Code, -vs: Fl.Val, -js: Fs(), -z: Bool) -> Only(z, Fl.Step.start(ok, c, vs, js)):
+  match ok:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def enter.last(a: Maybe<&2, Fl.Block>, +w: Fl.Way, +vs: Fl.Val, -js: Fs(), -z: Bool) -> Only(z, Fl.Step.enter(a, w, vs, js)):
+  match a:
+    case Some{Fl.Block{_, +w2, +n, +c}}:
+      start.last(Fl.Way.is_eq(w2, w) && Nat.is_eq(n, Fl.Val.length(vs)), c, vs, js, z)
+    case None{}:
+      {==}
+
+def same.last(same: Bool, +ok: Bool, -c: Fl.Code, -vs: Fl.Val, -js: Fs(), -z: Bool) -> Only(z, Fl.Step.app.if(same, ok, c, vs, js)):
+  match same:
+    case True{}:
+      start.last(ok, c, vs, js, z)
+    case False{}:
+      {==}
+
+def fun.last(a: Maybe<&2, Fl.Block>, +d: Bool, +vs: Fl.Val, -js: Fs(), -z: Bool) -> Only(z, Fl.Step.app.enter(a, d, vs, js)):
+  match a:
+    case Some{Fl.Block{_, Fl.Way.fun{+d2}, +n, +c}}:
+      same.last(Nt.Bool.is_eq(d, d2), Nat.is_eq(n, Fl.Val.length(vs)), c, vs, js, z)
+    case Some{Fl.Block{_, Fl.Way.run{}, _, _}}:
+      {==}
+    case Some{Fl.Block{_, Fl.Way.exp{}, _, _}}:
+      {==}
+    case Some{Fl.Block{_, Fl.Way.frame{}, _, _}}:
+      {==}
+    case None{}:
+      {==}
+
+def app.last(+bs: Bs(), +d: Bool, f: Fl.Val, +x: Fl.Val, -js: Fs(), -z: Bool) -> Only(z, Fl.Step.app(bs, d, f, x, js)):
+  match f:
+    case Fl.Val.fun{+h, +vs}:
+      fun.last(Fl.Block.find(bs, h), d, Fl.Val.con{x, vs}, js, z)
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      {==}
+
+def back.last(+bs: Bs(), +v: Fl.Val, js: Fs()) -> Only(is_nil(js), Fl.Step.ret(bs, v, js)):
+  match js:
+    case Nil{}:
+      {==}
+    case Con{Fl.Frame{+f, +vs}, +rest}:
+      enter.last(Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.con{v, vs}, rest, False{})
+
+def pair.last(dead: Bool, -q: Bk.Quan, -a: Fl.Val, -b: Fl.Val, -js: Fs(), -z: Bool) -> Only(z, Fl.Step.eval.pair(dead, q, a, b, js)):
+  match dead:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def two.last(t: Maybe<&2, Fl.Two>, +bs: Bs(), +v: Fl.Val, +js: Fs()) -> Only(is_nil(js), Fl.Step.eval.two(bs, t, v, js)):
+  match t:
+    case Some{Fl.Two{+q, +a, +b}}:
+      pair.last(Cd.Quan.is_dead(q), q, a, b, js, is_nil(js))
+    case None{}:
+      back.last(bs, v, js)
+
+def eval.last(data: Bool, +bs: Bs(), v: Fl.Val, +js: Fs()) -> Only(is_nil(js), Fl.Step.eval.if(data, bs, v, js)):
+  match data v:
+    case True{} +v0:
+      back.last(bs, v0, js)
+    case False{} Fl.Val.exp{+f, +vs}:
+      enter.last(Fl.Block.find(bs, f), Fl.Way.exp{}, vs, js, is_nil(js))
+    case False{} Fl.Val.lab{+x0}:
+      two.last(Fl.Val.two(Fl.Val.lab{x0}), bs, Fl.Val.lab{x0}, js)
+    case False{} Fl.Val.rfl{}:
+      two.last(Fl.Val.two(Fl.Val.rfl{}), bs, Fl.Val.rfl{}, js)
+    case False{} Fl.Val.opq{}:
+      two.last(Fl.Val.two(Fl.Val.opq{}), bs, Fl.Val.opq{}, js)
+    case False{} Fl.Val.tup{+x0, +x1, +x2}:
+      two.last(Fl.Val.two(Fl.Val.tup{x0, x1, x2}), bs, Fl.Val.tup{x0, x1, x2}, js)
+    case False{} Fl.Val.ctor{+x0, +x1}:
+      two.last(Fl.Val.two(Fl.Val.ctor{x0, x1}), bs, Fl.Val.ctor{x0, x1}, js)
+    case False{} Fl.Val.nat{+x0}:
+      two.last(Fl.Val.two(Fl.Val.nat{x0}), bs, Fl.Val.nat{x0}, js)
+    case False{} Fl.Val.u32{+x0}:
+      two.last(Fl.Val.two(Fl.Val.u32{x0}), bs, Fl.Val.u32{x0}, js)
+    case False{} Fl.Val.word{+x0, +x1}:
+      two.last(Fl.Val.two(Fl.Val.word{x0, x1}), bs, Fl.Val.word{x0, x1}, js)
+    case False{} Fl.Val.odd{+x0}:
+      two.last(Fl.Val.two(Fl.Val.odd{x0}), bs, Fl.Val.odd{x0}, js)
+    case False{} Fl.Val.fun{+x0, +x1}:
+      two.last(Fl.Val.two(Fl.Val.fun{x0, x1}), bs, Fl.Val.fun{x0, x1}, js)
+    case False{} Fl.Val.nil{}:
+      two.last(Fl.Val.two(Fl.Val.nil{}), bs, Fl.Val.nil{}, js)
+    case False{} Fl.Val.con{+x0, +x1}:
+      two.last(Fl.Val.two(Fl.Val.con{x0, x1}), bs, Fl.Val.con{x0, x1}, js)
+
+def dead.last(dead: Bool, t: Bool, +bs: Bs(), +f: Fl.Val, +x: Fl.Val, -js: Fs(), -z: Bool) -> Only(z, Fl.Step.apply.if(dead, t, bs, f, x, js)):
+  match dead t:
+    case True{} True{}:
+      app.last(bs, True{}, f, x, js, z)
+    case True{} False{}:
+      app.last(bs, True{}, f, x, js, z)
+    case False{} False{}:
+      app.last(bs, False{}, f, x, js, z)
+    case False{} True{}:
+      {==}
+
+def lab.last(+bs: Bs(), +t: Bool, +f: Fl.Val, +q: List<&2, Word(8n)>, y: Fl.Val, +js: Fs(), -z: Bool) -> Only(z, Fl.Step.apply(bs, t, f, Fl.Val.con{Fl.Val.lab{q}, y}, js)):
+  match y:
+    case Fl.Val.con{+x, +rest}:
+      dead.last(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, bs, f, x, Fl.Step.apply.rest(t, rest, js), z)
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+
+def con.last(+bs: Bs(), +t: Bool, +f: Fl.Val, a: Fl.Val, +y: Fl.Val, +js: Fs(), -z: Bool) -> Only(z, Fl.Step.apply(bs, t, f, Fl.Val.con{a, y}, js)):
+  match a:
+    case Fl.Val.lab{+q}:
+      lab.last(bs, t, f, q, y, js, z)
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      {==}
+
+def apply.last(+bs: Bs(), +t: Bool, +f: Fl.Val, xs: Fl.Val, +js: Fs()) -> Only(is_nil(js), Fl.Step.apply(bs, t, f, xs, js)):
+  match xs:
+    case Fl.Val.nil{}:
+      back.last(bs, f, js)
+    case Fl.Val.con{+a, +y}:
+      con.last(bs, t, f, a, y, js, is_nil(js))
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+
+def meet.last(m: Maybe<Bk.Term>, +bs: Bs(), +js: Fs()) -> Only(is_nil(js), Fl.Step.min.of(m, bs, js)):
+  match m:
+    case Some{Bk.Term.Lab{+k}}:
+      back.last(bs, Fl.Val.lab{k}, js)
+    case Some{Bk.Term.Var{_}}:
+      {==}
+    case Some{Bk.Term.Ref{_}}:
+      {==}
+    case Some{Bk.Term.Ann{_, _}}:
+      {==}
+    case Some{Bk.Term.Let{_, _, _}}:
+      {==}
+    case Some{Bk.Term.Typ{_}}:
+      {==}
+    case Some{Bk.Term.Min{_, _}}:
+      {==}
+    case Some{Bk.Term.All{_, _, _}}:
+      {==}
+    case Some{Bk.Term.Lam{_, _}}:
+      {==}
+    case Some{Bk.Term.App{_, _, _}}:
+      {==}
+    case Some{Bk.Term.Sig{_, _, _}}:
+      {==}
+    case Some{Bk.Term.Tup{_, _, _}}:
+      {==}
+    case Some{Bk.Term.Prj{_}}:
+      {==}
+    case Some{Bk.Term.Enu{_}}:
+      {==}
+    case Some{Bk.Term.Mat{_, _, _}}:
+      {==}
+    case Some{Bk.Term.Efq{}}:
+      {==}
+    case Some{Bk.Term.Eql{_, _, _}}:
+      {==}
+    case Some{Bk.Term.Rfl{}}:
+      {==}
+    case Some{Bk.Term.Rwt{_, _, _}}:
+      {==}
+    case None{}:
+      {==}
+
+def label.last(+i: List<&2, Word(8n)>, b: Fl.Val, +bs: Bs(), +js: Fs()) -> Only(is_nil(js), Fl.Step.min(Fl.Val.lab{i}, b, bs, js)):
+  match b:
+    case Fl.Val.lab{+j}:
+      meet.last(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), bs, js)
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      {==}
+
+def min.last(a: Fl.Val, +b: Fl.Val, +bs: Bs(), +js: Fs()) -> Only(is_nil(js), Fl.Step.min(a, b, bs, js)):
+  match a:
+    case Fl.Val.lab{+i}:
+      label.last(i, b, bs, js)
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      {==}
+
+def with.last(m: Maybe<&2, Fl.Val>, -k: Fl.Val -> Fl.Step, -z: Bool, h: @+v: Fl.Val -> Only(z, k(v))) -> Only(z, Fl.Step.with(m, k)):
+  match m:
+    case Some{+v}:
+      h(v)
+    case None{}:
+      {==}
+
+def with2.last(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -k: Fl.Val -> Fl.Val -> Fl.Step, -z: Bool, h: @+v: Fl.Val -> @+w: Fl.Val -> Only(z, k(v)(w))) -> Only(z, Fl.Step.with2(m, n, k)):
+  match m n:
+    case Some{+v} Some{+w}:
+      h(v, w)
+    case Some{_} None{}:
+      {==}
+    case None{} Some{_}:
+      {==}
+    case None{} None{}:
+      {==}
+
+def gate.last(b: Bool, +bs: Bs(), +s: Fl.State, -z: Bool, h: Only(z, Fl.State.step.of(bs, s))) -> Only(z, Fl.State.step.if(b, bs, s)):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def act.last(o: Ac.Act, -e: Fl.Val, -js: Fs(), -z: Bool) -> Only(z, Ac.Act.step(o, e, js)):
+  match o:
+    case Ac.Act.stay{_}:
+      {==}
+    case Ac.Act.bind{_, _}:
+      {==}
+    case Ac.Act.stuck{}:
+      {==}
+    case Ac.Act.wrong{}:
+      {==}
+
+def inner.last(+bs: Bs(), +c: Fl.Code, +e: Fl.Val, +js: Fs(), +t: A.T(Ac.Head(c, Nil{})), -z: Bool) -> Only(z, Fl.State.step(bs, Fl.State{c, e, js})):
+  %Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, e, js}), Ac.Act.step(Wa.Does(bs, c, Nil{}, e, t), e, js), Wa.does(bs, c, Nil{}, e, t, Wa.Does(bs, c, Nil{}, e, t), {==}, e, A.same.refl(Nil{}, e), js)) : Only(z, _)
+  act.last(Wa.Does(bs, c, Nil{}, e, t), e, js, z)
+
+# c can end with a value on the frames js
+def Quits(c: Fl.Code, js: Fs()) -> Bool:
+  Bool.and(Is.end(c), is_nil(js))
+
+# FACT: only an instruction of Is.end on no frames ends the run with a value
+def last(c: Fl.Code, +bs: Bs(), +e: Fl.Val, +js: Fs()) -> Only(Quits(c, js), Fl.State.step(bs, Fl.State{c, e, js})):
+  match c:
+    case Fl.Code.ret{+a}:
+      gate.last(Fl.State.is_fine(Fl.State{Fl.Code.ret{a}, e, js}), bs, Fl.State{Fl.Code.ret{a}, e, js}, is_nil(js), with.last(Fl.Atom.val(e, a), v => Fl.Step.ret(bs, v, js), is_nil(js), +v => back.last(bs, v, js)))
+    case Fl.Code.eval{+a}:
+      gate.last(Fl.Atom.is_term(e, a), bs, Fl.State{Fl.Code.eval{a}, e, js}, is_nil(js), with.last(Fl.Atom.val(e, a), v => Fl.Step.eval(bs, v, js), is_nil(js), +v => eval.last(Fl.Val.is_data(v), bs, v, js)))
+    case Fl.Code.apply{+t, +f, +p}:
+      gate.last(Fl.Atom.is_term(e, f), bs, Fl.State{Fl.Code.apply{t, f, p}, e, js}, is_nil(js), with2.last(Fl.Atom.val(e, f), Fl.Atom.val(e, p), h => xs => Fl.Step.apply(bs, t, h, xs, js), is_nil(js), +h => +xs => apply.last(bs, t, h, xs, js)))
+    case Fl.Code.min{+a, +b}:
+      gate.last(Fl.Atom.is_term(e, a) && Fl.Atom.is_term(e, b), bs, Fl.State{Fl.Code.min{a, b}, e, js}, is_nil(js), with2.last(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Step.min(x, y, bs, js), is_nil(js), +x => +y => min.last(x, y, bs, js)))
+    case Fl.Code.app{+d, +f, +x}:
+      gate.last(Fl.Atom.is_term(e, f), bs, Fl.State{Fl.Code.app{d, f, x}, e, js}, False{}, with2.last(Fl.Atom.val(e, f), Fl.Atom.val(e, x), h => y => Fl.Step.app(bs, d, h, y, js), False{}, +h => +y => app.last(bs, d, h, y, js, False{})))
+    case Fl.Code.jump{+f, +as}:
+      with.last(Fl.Atom.vals(e, as), vs => Fl.Step.enter(Fl.Block.find(bs, f), Fl.Way.run{}, vs, js), False{}, +vs => enter.last(Fl.Block.find(bs, f), Fl.Way.run{}, vs, js, False{}))
+    case Fl.Code.push{+f, +as, +d}:
+      with.last(Fl.Atom.vals(e, as), vs => Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{f, vs}, js}}}, False{}, +vs => {==})
+    case Fl.Code.stuck{}:
+      {==}
+    case Fl.Code.op{+a, +b}:
+      inner.last(bs, Fl.Code.op{a, b}, e, js, first(A.T(Ac.Head(Fl.Code.op{a, b}, Nil{})), Ac.Sees(b, Nil{}), Oc.sees.nil(Fl.Code.op{a, b})), False{})
+    case Fl.Code.open{+a, +b}:
+      inner.last(bs, Fl.Code.open{a, b}, e, js, first(A.T(Ac.Head(Fl.Code.open{a, b}, Nil{})), Ac.Sees(b, Nil{}), Oc.sees.nil(Fl.Code.open{a, b})), False{})
+    case Fl.Code.split{+a, +b, +d}:
+      inner.last(bs, Fl.Code.split{a, b, d}, e, js, first(A.T(Ac.Head(Fl.Code.split{a, b, d}, Nil{})), Ac.Sees(d, Nil{}), Oc.sees.nil(Fl.Code.split{a, b, d})), False{})
+    case Fl.Code.unpair{+a, +b}:
+      inner.last(bs, Fl.Code.unpair{a, b}, e, js, first(A.T(Ac.Head(Fl.Code.unpair{a, b}, Nil{})), Ac.Sees(b, Nil{}), Oc.sees.nil(Fl.Code.unpair{a, b})), False{})
+    case Fl.Code.pair{+a, +b, +d}:
+      inner.last(bs, Fl.Code.pair{a, b, d}, e, js, first(A.T(Ac.Head(Fl.Code.pair{a, b, d}, Nil{})), Ac.Sees(d, Nil{}), Oc.sees.nil(Fl.Code.pair{a, b, d})), False{})
+    case Fl.Code.data{+a, +b}:
+      inner.last(bs, Fl.Code.data{a, b}, e, js, first(A.T(Ac.Head(Fl.Code.data{a, b}, Nil{})), Ac.Sees(b, Nil{}), Oc.sees.nil(Fl.Code.data{a, b})), False{})
+    case Fl.Code.rfl{+a, +b}:
+      inner.last(bs, Fl.Code.rfl{a, b}, e, js, first(A.T(Ac.Head(Fl.Code.rfl{a, b}, Nil{})), Ac.Sees(b, Nil{}), Oc.sees.nil(Fl.Code.rfl{a, b})), False{})
+    case Fl.Code.mat{+a, +b, +d, +g}:
+      inner.last(bs, Fl.Code.mat{a, b, d, g}, e, js, first(A.T(Ac.Head(Fl.Code.mat{a, b, d, g}, Nil{})), K.P2(Ac.Sees(d, Nil{}), Ac.Sees(g, Nil{})), Oc.sees.nil(Fl.Code.mat{a, b, d, g})), False{})
+    case Fl.Code.norm{+a, +b}:
+      inner.last(bs, Fl.Code.norm{a, b}, e, js, first(A.T(Ac.Head(Fl.Code.norm{a, b}, Nil{})), Ac.Sees(b, Nil{}), Oc.sees.nil(Fl.Code.norm{a, b})), False{})
+    case Fl.Code.more{+a, +b, +d}:
+      inner.last(bs, Fl.Code.more{a, b, d}, e, js, first(A.T(Ac.Head(Fl.Code.more{a, b, d}, Nil{})), K.P2(Ac.Sees(b, Nil{}), Ac.Sees(d, Nil{})), Oc.sees.nil(Fl.Code.more{a, b, d})), False{})
+    case Fl.Code.arm{+a, +b, +d, +g, +h, +m}:
+      inner.last(bs, Fl.Code.arm{a, b, d, g, h, m}, e, js, first(A.T(Ac.Head(Fl.Code.arm{a, b, d, g, h, m}, Nil{})), K.P2(Ac.Sees(g, Nil{}), K.P2(Ac.Sees(h, Nil{}), Ac.Sees(m, Nil{}))), Oc.sees.nil(Fl.Code.arm{a, b, d, g, h, m})), False{})
+    case Fl.Code.num{+a, +b, +d, +g}:
+      inner.last(bs, Fl.Code.num{a, b, d, g}, e, js, first(A.T(Ac.Head(Fl.Code.num{a, b, d, g}, Nil{})), K.P2(Ac.Sees(d, Nil{}), Ac.Sees(g, Nil{})), Oc.sees.nil(Fl.Code.num{a, b, d, g})), False{})
+    case Fl.Code.test{+a, +b, +d, +g, +h}:
+      inner.last(bs, Fl.Code.test{a, b, d, g, h}, e, js, first(A.T(Ac.Head(Fl.Code.test{a, b, d, g, h}, Nil{})), K.P2(Ac.Sees(g, Nil{}), Ac.Sees(h, Nil{})), Oc.sees.nil(Fl.Code.test{a, b, d, g, h})), False{})
+    case Fl.Code.len{+a, +b, +d}:
+      inner.last(bs, Fl.Code.len{a, b, d}, e, js, first(A.T(Ac.Head(Fl.Code.len{a, b, d}, Nil{})), K.P2(Ac.Sees(b, Nil{}), Ac.Sees(d, Nil{})), Oc.sees.nil(Fl.Code.len{a, b, d})), False{})
+    case Fl.Code.at{+a, +b, +d, +g, +h}:
+      inner.last(bs, Fl.Code.at{a, b, d, g, h}, e, js, first(A.T(Ac.Head(Fl.Code.at{a, b, d, g, h}, Nil{})), K.P2(Ac.Sees(g, Nil{}), Ac.Sees(h, Nil{})), Oc.sees.nil(Fl.Code.at{a, b, d, g, h})), False{})
+    case Fl.Code.put{+a, +b, +d, +g, +h, +m}:
+      inner.last(bs, Fl.Code.put{a, b, d, g, h, m}, e, js, first(A.T(Ac.Head(Fl.Code.put{a, b, d, g, h, m}, Nil{})), K.P2(Ac.Sees(h, Nil{}), Ac.Sees(m, Nil{})), Oc.sees.nil(Fl.Code.put{a, b, d, g, h, m})), False{})
+
 # A frame below
 # -------------
 
@@ -638,34 +1084,34 @@ def Above(r: Fl.Step, +gs: Fs()) -> Data:
 def Gets(+bs: Bs(), +r: Fl.Step, +gs: Fs()) -> Data:
   A.Ex(Fl.Val, v => {r == Fl.Step.ret(bs, v, gs) : Fl.Step})
 
-# the step r gives a value to gs, or it stays above them
-def Splits(+bs: Bs(), +r: Fl.Step, +gs: Fs()) -> Data:
-  Alt(Gets(bs, r, gs), Above(r, gs))
+# the step r gives a value to gs, and then z holds, or it stays above them
+def Splits(+bs: Bs(), +z: Bool, +r: Fl.Step, +gs: Fs()) -> Data:
+  Alt(K.P2(A.T(z), Gets(bs, r, gs)), Above(r, gs))
 
-def over.splits(t: Fl.Step, +bs: Bs(), +gs: Fs()) -> Splits(bs, Over(bs, t, gs), gs):
+def over.splits(t: Fl.Step, +bs: Bs(), +z: Bool, +gs: Fs(), +q: Only(z, t)) -> Splits(bs, z, Over(bs, t, gs), gs):
   match t:
     case Fl.Step.next{Fl.State{+c, +e, +js}}:
       (False{}, (js, {==}))
     case Fl.Step.done{+v}:
-      (True{}, (v, {==}))
+      (True{}, (q, (v, {==})))
     case Fl.Step.stuck{}:
       (False{}, Unit{})
     case Fl.Step.wrong{}:
       (False{}, Unit{})
 
-def goes.splits(+bs: Bs(), +c: Fl.Code, +e: Fl.Val, +js: Fs(), +gs: Fs(), h: {Fl.State.step(bs, Fl.State{c, e, On(js, gs)}) == Over(bs, Fl.State.step(bs, Fl.State{c, e, js}), gs) : Fl.Step}) -> Splits(bs, Fl.State.step(bs, Fl.State{c, e, On(js, gs)}), gs):
-  %Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, e, On(js, gs)}), Over(bs, Fl.State.step(bs, Fl.State{c, e, js}), gs), h) : Splits(bs, _, gs)
-  over.splits(Fl.State.step(bs, Fl.State{c, e, js}), bs, gs)
+def goes.splits(+bs: Bs(), +c: Fl.Code, +e: Fl.Val, +js: Fs(), +gs: Fs(), h: {Fl.State.step(bs, Fl.State{c, e, On(js, gs)}) == Over(bs, Fl.State.step(bs, Fl.State{c, e, js}), gs) : Fl.Step}) -> Splits(bs, Quits(c, js), Fl.State.step(bs, Fl.State{c, e, On(js, gs)}), gs):
+  %Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, e, On(js, gs)}), Over(bs, Fl.State.step(bs, Fl.State{c, e, js}), gs), h) : Splits(bs, Quits(c, js), _, gs)
+  over.splits(Fl.State.step(bs, Fl.State{c, e, js}), bs, Quits(c, js), gs, last(c, bs, e, js))
 
-def last.splits(m: Maybe<&2, Fl.Val>, +bs: Bs(), +gs: Fs()) -> Splits(bs, Fl.Step.with(m, v => Fl.Step.ret(bs, v, gs)), gs):
+def last.splits(m: Maybe<&2, Fl.Val>, +bs: Bs(), +gs: Fs()) -> Splits(bs, True{}, Fl.Step.with(m, v => Fl.Step.ret(bs, v, gs)), gs):
   match m:
     case Some{+v}:
-      (True{}, (v, {==}))
+      (True{}, ({==}, (v, {==})))
     case None{}:
       (False{}, Unit{})
 
 # FACT
-def split(c: Fl.Code, +bs: Bs(), +e: Fl.Val, js: Fs(), +f: Fl.Frame, +fs: Fs()) -> Splits(bs, Fl.State.step(bs, Fl.State{c, e, On(js, Con{f, fs})}), Con{f, fs}):
+def split(c: Fl.Code, +bs: Bs(), +e: Fl.Val, js: Fs(), +f: Fl.Frame, +fs: Fs()) -> Splits(bs, Quits(c, js), Fl.State.step(bs, Fl.State{c, e, On(js, Con{f, fs})}), Con{f, fs}):
   match c js:
     case Fl.Code.ret{+a} Nil{}:
       last.splits(Fl.Atom.val(e, a), bs, Con{f, fs})
