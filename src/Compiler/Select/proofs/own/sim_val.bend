@@ -4,8 +4,8 @@ import Base
 import ./sim_spec.bend as SsQ
 import ../sim_val.bend as Me9
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Native/impl.bend as Nt
 import ../sim_spec.bend as Ss
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Shared/proofs/kit.bend as K

@@ -79,16 +79,16 @@ def size(ws: List<&2, Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +c: U32, h: Lows(ws
       (w, h3) = h2
       Equal.trans(Maybe<&2, U32>, W.Size(m2, c), W.Size(d, c), W.Size(m, c), size(rest, d, m2, c, h3), W.size(m, 0, i, x, d, c, w))
 
-# Control has a page
-# ------------------
+# Control has more than the words of the host
+# -------------------------------------------
 
 def Big(+m: Mm.Buffers) -> Data:
-  Sigma<&2, &2, U32, n => K.P2({W.Size(m, 0) == Some{n} : Maybe<&2, U32>}, Yes(U32.is_lt(16383, n)))>
+  Sigma<&2, &2, U32, n => K.P2({W.Size(m, 0) == Some{n} : Maybe<&2, U32>}, Yes(U32.is_lt(127, n)))>
 
-def big.in(+m: Mm.Buffers, +i: U32, h: Big(m), +l: Yes(U32.is_lt(i, 16383))) -> W.In(m, 0, i):
+def big.in(+m: Mm.Buffers, +i: U32, h: Big(m), +l: Yes(U32.is_lt(i, 127))) -> W.In(m, 0, i):
   (+n, h1) = h
   (e, +g) = h1
-  (n, (e, K.and.i(U32.is_lt(i, 1073741824), U32.is_lt(i, n), Q.lt.trans(i, 16383, 1073741824, l, {==}), Q.lt.trans(i, 16383, n, l, g))))
+  (n, (e, K.and.i(U32.is_lt(i, 1073741824), U32.is_lt(i, n), Q.lt.trans(i, 127, 1073741824, l, {==}), Q.lt.trans(i, 127, n, l, g))))
 
 def big.move(+m: Mm.Buffers, +m2: Mm.Buffers, h: Big(m), e: {W.Size(m2, 0) == W.Size(m, 0) : Maybe<&2, U32>}) -> Big(m2):
   (+n, h1) = h
@@ -144,5 +144,5 @@ def wrote.of(+m: Mm.Buffers, +i: U32, +x: U32, c: W.Can(m, 0, i, x)) -> Re.Wrote
   %Equal.sym(Mm.Buffers, Sv.Spirv.with_control(m, i, x), m2, with.of(Mm.Buffers.at(m, 0), m, i, x, m2, e)) : Re.Wrote(m, i, x, _)
   e
 
-def wrote(+m: Mm.Buffers, +i: U32, +x: U32, h: Big(m), l: Yes(U32.is_lt(i, 16383))) -> Re.Wrote(m, i, x, Sv.Spirv.with_control(m, i, x)):
+def wrote(+m: Mm.Buffers, +i: U32, +x: U32, h: Big(m), l: Yes(U32.is_lt(i, 127))) -> Re.Wrote(m, i, x, Sv.Spirv.with_control(m, i, x)):
   wrote.of(m, i, x, W.can(m, 0, i, x, big.in(m, i, h, l)))
