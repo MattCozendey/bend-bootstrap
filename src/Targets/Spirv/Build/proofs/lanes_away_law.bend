@@ -72,13 +72,13 @@ def After(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers) -> Type:
 def works(+h: La.Here, +ys: Xs(), +cs: Mm.Buffers, +a: L.Has.all(Rows(0), ys), +lt: Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)), +wa: La.Wants(La.Here.l(h), La.Here.two(h), Me.St{ys, cs}),
     +tp: {T.Code(G.Top(), La.Here.n(h), ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, +r: L.Room(ys), +sp: Ag.Still(G.Group.slice(La.Phase.code()), La.Here.n(h), ys, cs), s: Now(True{}, h, Me.St{ys, cs})) -> La.Works(h, Me.St{ys, cs}):
   match a s:
-    case Tuple{+st, Tuple{+ru, Tuple{+fa, Tuple{+go, Tuple{+ag, _}}}}} Tuple{Tuple{+st1, +al}, Tuple{Tuple{+ep, +so}, Tuple{Tuple{+kn, +lo}, more}}}:
-      ((st, (ru, ((kn, (lo, (wa, (fa, (go, (ag, (Ll.learns(Me.St{ys, cs}, lt), (ep, (sp, (st1, (so, al))))))))))), Ll.watches(La.Here.n(h), ys, cs, r, tp)))), ((kn, lo), more))
+    case Tuple{+st, Tuple{+ru, Tuple{+fa, Tuple{+go, Tuple{+ag, _}}}}} Tuple{Tuple{+st1, +al}, Tuple{Tuple{+ep, Tuple{+so, be}}, Tuple{Tuple{+kn, +lo}, more}}}:
+      ((st, (ru, ((kn, (lo, (wa, (fa, (go, (ag, (Ll.learns(Me.St{ys, cs}, lt), (ep, (sp, (st1, (so, al))))))))))), (Ll.watches(La.Here.n(h), ys, cs, r, tp), Ll.busy(h, Me.St{ys, cs}, st, be))))), ((kn, lo), more))
 
 def backs(+h: La.Here, +ys: Xs(), +cs: Mm.Buffers, +a: L.Has.all(Rows(11), ys), +lt: Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)), +wa: La.Wants(La.Here.l(h), La.Here.two(h), Me.St{ys, cs}),
     +l0: {La.Here.l(h) == 0n : Nat}, +ch: Bt.Vars.has(ys, G.CH(), 0), +sp: Ag.Still(G.Group.slice(La.Phase.code()), La.Here.n(h), ys, cs), s: Now(True{}, h, Me.St{ys, cs})) -> La.Backs(h, Me.St{ys, cs}):
   match a s:
-    case Tuple{+st, Tuple{+ru, Tuple{+fa, Tuple{+go, Tuple{+ag, _}}}}} Tuple{Tuple{+st1, +al}, Tuple{Tuple{+ep, +so}, Tuple{Tuple{+kn, +lo}, more}}}:
+    case Tuple{+st, Tuple{+ru, Tuple{+fa, Tuple{+go, Tuple{+ag, _}}}}} Tuple{Tuple{+st1, +al}, Tuple{Tuple{+ep, Tuple{+so, _}}, Tuple{Tuple{+kn, +lo}, more}}}:
       ((l0, (st, (ch, (ru, (kn, (lo, (wa, (fa, (go, (ag, (Ll.learns(Me.St{ys, cs}, lt), (ep, (sp, (st1, (so, al))))))))))))))), ((kn, lo), more))
 
 def run.of(+stage: U32, +ys: Xs(), a: L.Has.all(Rows(stage), ys)) -> Bt.Vars.has(ys, Ma.Run(), 1):
