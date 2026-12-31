@@ -26,29 +26,49 @@ import ./lanes_main.bend as M
 # Runs
 # ----
 
-# which lane, in which dispatch. As in Lane.law
+# Which lane, in which dispatch, and where it began: a is what the lanes did, the first lane was j turns after its call, and bs are the buffers. most: no call takes more turns
 type Here is Data:
-  Here{t: N.Turn, d: M.Disp, l: Nat, w0: Nat}
+  Here{t: N.Turn, d: M.Disp, l: Nat, w0: Nat, most: Nat, a: S.All, j: Nat, bs: Mm.Buffers}
 
 def Here.t(h: Here) -> N.Turn:
   match h:
-    case Here{t, _, _, _}:
-      t
+    case Here{x, _, _, _, _, _, _, _}:
+      x
 
 def Here.d(h: Here) -> M.Disp:
   match h:
-    case Here{_, d, _, _}:
-      d
+    case Here{_, x, _, _, _, _, _, _}:
+      x
 
 def Here.l(h: Here) -> Nat:
   match h:
-    case Here{_, _, l, _}:
-      l
+    case Here{_, _, x, _, _, _, _, _}:
+      x
 
 def Here.w0(h: Here) -> Nat:
   match h:
-    case Here{_, _, _, w}:
-      w
+    case Here{_, _, _, x, _, _, _, _}:
+      x
+
+def Here.most(h: Here) -> Nat:
+  match h:
+    case Here{_, _, _, _, x, _, _, _}:
+      x
+
+def Here.a(h: Here) -> S.All:
+  match h:
+    case Here{_, _, _, _, _, x, _, _}:
+      x
+
+def Here.j(h: Here) -> Nat:
+  match h:
+    case Here{_, _, _, _, _, _, x, _}:
+      x
+
+def Here.bs(h: Here) -> Mm.Buffers:
+  match h:
+    case Here{_, _, _, _, _, _, _, x}:
+      x
 
 def Here.n(h: Here) -> U32:
   Gr.U(Here.l(h))
@@ -100,9 +120,30 @@ def End() -> Sh.Code:
 # The state
 # ---------
 
+# STAND-IN for a text of simrole and lanescells: the first lane is j turns after its call, as in N.Walk
+def Since(+t: N.Turn, +a: S.All, +j: Nat, +bs: Mm.Buffers) -> Data:
+  Unit
+
+# STAND-IN for Went of lanes_went.bend (wip/simrole 49629d62d), with its arguments: what the lane l did, from a, j and bs to b, i and u. The first lane made some progress. Another one left all that counts as it was
+def Went(+t: N.Turn, +most: Nat, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+  Unit
+
+# before its first turn the first lane made no progress yet: then it is as another lane, which left all as it was
+def Went.now(moved: Bool, +t: N.Turn, +most: Nat, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+  match moved:
+    case True{}:
+      Went(t, most, l, a, j, bs, b, i, u)
+    case False{}:
+      Gc.Alt(Went(t, most, l, a, j, bs, b, i, u), Went(t, most, 1n+l, a, j, bs, b, i, u))
+
+# THE STATE AFTER THE LANE, in the buffers u: what the lanes do now, how far the first one is, and what this one did
+def After(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
+  Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(Here.t(h), b) & Gc.And(N.Within(Here.t(h), 1n+Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
+    Gc.And(Since(Here.t(h), b, i, u), Went.now(moved, Here.t(h), Here.most(h), Here.l(h), Here.a(h), Here.j(h), Here.bs(h), b, i, u))))>>
+
 # WHEN THE LANE ENDS HERE, this is the state after it
-def Rests(+h: Here, +x: Me.St) -> Type:
-  Sigma<&2, &1, Me.St, y => {Run(End(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & N.Mid(Here.t(h), 1n+Here.l(h), Here.w0(h), C.St.bs(y)) & M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), C.St.bs(y))>
+def Rests(moved: Bool, +h: Here, +x: Me.St) -> Type:
+  Sigma<&2, &1, Me.St, y => {Run(End(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & After(moved, h, C.St.bs(y))>
 
 # the variables that no code changes after the first one, as Group.wide and Group.start of ../../Machine/group.bend set them
 def Fixed.code() -> Sh.Code:
@@ -152,26 +193,17 @@ def Watches(+n: U32, +x: Me.St) -> Data:
 def Knows(+h: Here, +x: Me.St) -> Data:
   Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Var(x, G.Again(), 0))))))
 
-# STAND-IN for a text of lanesorder (lanes_boots.bend): the first lane has not gone on with the next turn of the program. After its last call the program may ask how long the next input is, and N.State still holds then,
-# as the answer changes only words of control. When this input is empty, the lane goes on to the first call of the next turn with no other question, and soon it has a state that is none of this turn. Without this
-# premise Lane.law is false there
-def Unsaid(+t: N.Turn, +l: Nat, +bs: Mm.Buffers) -> Data:
-  Unit
-
-def Here.unsaid(+h: Here, +x: Me.St) -> Data:
-  Unsaid(Here.t(h), Here.l(h), C.St.bs(x))
-
 # THE LANE DOES ITS TURNS
 def Works(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Here.unsaid(h, x), Gc.And(Knows(h, x), Watches(Here.n(h), x))))) & Rests(h, x)
+  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Watches(Here.n(h), x)))) & Rests(False{}, h, x)
 
 # THE LANE IS DONE
 def Over(+h: Here, +x: Me.St) -> Type:
-  Stopped(Here.n(h), x) & Rests(h, x)
+  Stopped(Here.n(h), x) & Rests(True{}, h, x)
 
 # THE FIRST LANE GOES BACK TO ITS PLACE. It has read no word of it yet, and when it ended here it would be away still
 def Backs(+h: Here, +x: Me.St) -> Type:
-  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Here.unsaid(h, x), Known(h, x)))))) & Rests(h, x)
+  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Known(h, x))))) & Rests(False{}, h, x)
 
 # Before the turns
 # ----------------
@@ -219,10 +251,14 @@ def Turn.e(t: N.Turn) -> U32:
     case N.Turn{_, _, _, _, e, _}:
       e
 
+# the state after the lanes before this one, in the buffers u
+def Before(+h: Here, +u: Mm.Buffers) -> Type:
+  N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within(Here.t(h), Here.l(h), Here.w0(h), Here.a(h), u), Since(Here.t(h), Here.a(h), Here.j(h), u))
+
 # THE LANE DECIDES. The state is still the one after l lanes, and now this lane knows the epoch
 def Decides(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Gc.And(Var(x, G.Stage(), 9), Gc.And(Var(x, Ma.Run(), 1), Here.unsaid(h, x))), Gc.And(Known(h, x), Gc.And(Loaded(h, x), Gc.And(Boarded(h, x), Gc.And(Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))),
-    Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), C.St.bs(x)), M.Ready(Here.l(h), Here.two(h), C.St.bs(x))))))))) & N.Mid(Here.t(h), Here.l(h), Here.w0(h), C.St.bs(x))
+  Gc.And(Gc.And(Var(x, G.Stage(), 9), Var(x, Ma.Run(), 1)), Gc.And(Known(h, x), Gc.And(Loaded(h, x), Gc.And(Boarded(h, x), Gc.And(Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))),
+    Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), C.St.bs(x)), M.Ready(Here.l(h), Here.two(h), C.St.bs(x))))))))) & Before(h, C.St.bs(x))
 
 # The laws
 # --------
@@ -239,8 +275,8 @@ def Goes(+h: Here, +x: Me.St) -> Type:
 
 # LAW, open. The first code, and the passes that read the board
 def Start.law() -> Type:
-  @+h: Here -> @+bs: Mm.Buffers -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), bs) -> M.Ready(Here.l(h), Here.two(h), bs) -> Unsaid(Here.t(h), Here.l(h), bs) -> N.Mid(Here.t(h), Here.l(h), Here.w0(h), bs) ->
-    Sigma<&2, &1, Me.St, x => {Me.Code.run(Pa.Start(), Here.n(h), 0, 0, M.Vars(Here.d(h)), bs) == Some{x} : Maybe<&2, Me.St>} & Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Passes(j, Here.n(h), x, y) & Decides(h, y)>>>
+  @+h: Here -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), Here.bs(h)) -> M.Ready(Here.l(h), Here.two(h), Here.bs(h)) -> Before(h, Here.bs(h)) ->
+    Sigma<&2, &1, Me.St, x => {Me.Code.run(Pa.Start(), Here.n(h), 0, 0, M.Vars(Here.d(h)), Here.bs(h)) == Some{x} : Maybe<&2, Me.St>} & Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Passes(j, Here.n(h), x, y) & Decides(h, y)>>>
 
 # What the lane does in the pass in which it decides. The tests are those of Work.start of ../../Machine/group.bend, in their order
 type Way is Data:
@@ -339,6 +375,8 @@ type Deed is Data:
   Deed.parks{}
   # the call beside: the lane runs it itself, or its entry goes away
   Deed.beside{}
+  # the first lane walks down the stack, to see which forks are there: Learn, with its passes
+  Deed.learns{}
   # the value of a call that the first lane runs itself came from another lane
   Deed.lates{}
   # the first lane stops the others
@@ -401,7 +439,7 @@ def Deed.jump(+n: U32, +x: Me.St, +y: Me.St) -> Deed:
 def Deed.after(+n: U32, +x: Me.St, +y: Me.St, +z: Me.St) -> Deed:
   +on = Is(Ma.And(Ma.Ne(G.V(G.Goes()), G.K(0)), Ma.Eq(G.Changed(), G.K(0))), n, z)
   Deed.pick(on && Is(G.Due(), n, z), Deed.halts{}, Deed.pick(on && Is(G.Soon(), n, z), Deed.pick(Is(G.Bare(), n, z), Deed.wants{}, Deed.shows{}),
-    Deed.pick(Is(G.V(G.Late.var()), n, x) && Bool.not(Is(G.V(G.Late.var()), n, y)), Deed.lates{}, Deed.jump(n, x, y))))
+    Deed.pick(Is(Ma.Eq(G.V(G.Stage()), G.K(12)), n, y), Deed.learns{}, Deed.pick(Is(G.V(G.Late.var()), n, x) && Bool.not(Is(G.V(G.Late.var()), n, y)), Deed.lates{}, Deed.jump(n, x, y)))))
 
 def Deed.keyed(+n: U32, +x: Me.St, +y: Me.St) -> Deed:
   Deed.after(n, x, y, From(Does(Op.code(), n, y), y))
@@ -437,7 +475,7 @@ def Decide.laws() -> Type:
 def Turn.laws() -> Type:
   Turn.law(Deed.fails{}) & Turn.law(Deed.plain{}) & Turn.law(Deed.arrays{}) & Turn.law(Deed.bulk{}) & Turn.law(Deed.pushes{}) & Turn.law(Deed.asks{}) & Turn.law(Deed.again{}) & Turn.law(Deed.returns{}) &
     Turn.law(Deed.inner{}) & Turn.law(Deed.collected{}) & Turn.law(Deed.last{}) & Turn.law(Deed.calls{}) & Turn.law(Deed.notes{}) & Turn.law(Deed.skips{}) & Turn.law(Deed.joins{}) & Turn.law(Deed.says{}) &
-      Turn.law(Deed.adopts{}) & Turn.law(Deed.pops{}) & Turn.law(Deed.gets{}) & Turn.law(Deed.leaves{}) & Turn.law(Deed.parks{}) & Turn.law(Deed.beside{}) & Turn.law(Deed.lates{}) & Turn.law(Deed.halts{}) &
+      Turn.law(Deed.adopts{}) & Turn.law(Deed.pops{}) & Turn.law(Deed.gets{}) & Turn.law(Deed.leaves{}) & Turn.law(Deed.parks{}) & Turn.law(Deed.beside{}) & Turn.law(Deed.learns{}) & Turn.law(Deed.lates{}) & Turn.law(Deed.halts{}) &
         Turn.law(Deed.wants{}) & Turn.law(Deed.shows{})
 
 def Turn.copies(k: Nat) -> Type:
@@ -455,6 +493,8 @@ def Rights(k: Nat, +t: N.Turn) -> Type:
     case 1n+p:
       M.Right(t) & Rights(p, t)
 
-# Lane.law of lanes_main.bend, with two changes. The state is one of this turn (Unsaid). And the fact Right is a function, and a lane uses it at each jump: so it comes once for each pass that the loop may have, and three times more
+# Lane.law of lanes_main.bend, with two changes. The fact Right is a function, and a lane uses it at each jump: so it comes once for each pass that the loop may have, and three times more. And what the lane did is said
+# (Went), so the state before and after has names
 def Lane.law() -> Type:
-  @+t: N.Turn -> @+d: M.Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Rights(3n+M.Disp.k(d), t) -> Gc.Le(1n+l, M.Turn.w(t)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs) -> M.Ready(l, M.Turn.two(t), bs) -> Unsaid(t, l, bs) -> N.Mid(t, l, w0, bs) -> M.Lane.after(t, d, l, w0, bs)
+  @+h: Here -> Rights(3n+M.Disp.k(Here.d(h)), Here.t(h)) -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), Here.bs(h)) -> M.Ready(Here.l(h), Here.two(h), Here.bs(h)) -> Before(h, Here.bs(h)) ->
+    Sigma<&2, &1, Me.St, x => {M.Run(Here.d(h), Here.l(h), Here.bs(h)) == Some{x} : Maybe<&2, Me.St>} & After(True{}, h, C.St.bs(x))>
