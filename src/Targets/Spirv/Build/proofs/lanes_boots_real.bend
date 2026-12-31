@@ -42,7 +42,7 @@ def Two() -> Nat:
 
 def Spots() -> List<&2, Jr.Spot>:
   [Jr.Spot{0, 6}, Jr.Spot{2, 499}, Jr.Spot{3, 1350}, Jr.Spot{4, 1350}, Jr.Spot{6, 316}, Jr.Spot{7, 64}, Jr.Spot{8, 113}, Jr.Spot{10, 4294967295},
-    Jr.Spot{11, 10}, Jr.Spot{12, 1}, Jr.Spot{13, 19005515}, Jr.Spot{14, 217089}, Jr.Spot{15, 63}, Jr.Spot{16, 1719936}, Jr.Spot{18, 2104832}, Jr.Spot{20, 2105344},
+    Jr.Spot{11, 10}, Jr.Spot{12, 1}, Jr.Spot{13, 19005516}, Jr.Spot{14, 217089}, Jr.Spot{15, 63}, Jr.Spot{16, 1719936}, Jr.Spot{18, 2104832}, Jr.Spot{20, 2105344},
     Jr.Spot{22, 3591840}, Jr.Spot{24, 2746144}, Jr.Spot{26, 3110736}, Jr.Spot{28, 42008576}, Jr.Spot{30, 2105352}, Jr.Spot{31, 1376}, Jr.Spot{32, 641}, Jr.Spot{34, 644},
     Jr.Spot{36, 1}, Jr.Spot{38, 1}, Jr.Spot{40, 8192}, Jr.Spot{42, 2105344}, Jr.Spot{50, 2104832}, Jr.Spot{52, 1}, Jr.Spot{54, 8192}, Jr.Spot{56, 2105344},
     Jr.Spot{64, 276}, Jr.Spot{65, 64}, Jr.Spot{66, 38177}, Jr.Spot{67, 211}, Jr.Spot{68, 34183}, Jr.Spot{69, 309}, Jr.Spot{128, 1}, Jr.Spot{130, 8192},
@@ -60,23 +60,23 @@ def Spots() -> List<&2, Jr.Spot>:
     Jr.Spot{522, 520}, Jr.Spot{526, 3110736}, Jr.Spot{532, 524288}, Jr.Spot{538, 40092}, Jr.Spot{540, 3591840}, Jr.Spot{542, 65536}, Jr.Spot{618, 2426080}, Jr.Spot{620, 5},
     Jr.Spot{622, 26}, Jr.Spot{624, 3110736}, Jr.Spot{626, 2105344}, Jr.Spot{628, 3591840}, Jr.Spot{634, 524594}, Jr.Spot{716, 2746144}, Jr.Spot{718, 2426080}, Jr.Spot{720, 5},
     Jr.Spot{722, 1}, Jr.Spot{724, 2746216}, Jr.Spot{814, 2426152}, Jr.Spot{816, 2746216}, Jr.Spot{818, 1}, Jr.Spot{3287, 7}, Jr.Spot{3311, 1}, Jr.Spot{3312, 1},
-    Jr.Spot{3314, 1}, Jr.Spot{3315, 1}, Jr.Spot{3318, 33}, Jr.Spot{3319, 7}, Jr.Spot{3322, 2105352}, Jr.Spot{3323, 22361}, Jr.Spot{3324, 2105344}, Jr.Spot{3325, 2630296},
-    Jr.Spot{3326, 2106056}, Jr.Spot{3327, 2629640}, Jr.Spot{3328, 31522816}, Jr.Spot{3329, 5}, Jr.Spot{3346, 8}, Jr.Spot{3347, 8}, Jr.Spot{3357, 1}, Jr.Spot{3358, 1},
-    Jr.Spot{3359, 1}, Jr.Spot{3365, 526}, Jr.Spot{3370, 8}, Jr.Spot{3371, 8}, Jr.Spot{3372, 8}, Jr.Spot{3373, 65536}, Jr.Spot{3374, 31522816}, Jr.Spot{3378, 65536},
-    Jr.Spot{3379, 31522816}, Jr.Spot{3384, 31522816}, Jr.Spot{3385, 1}, Jr.Spot{3390, 712}, Jr.Spot{3398, 22664}, Jr.Spot{3399, 162}, Jr.Spot{3400, 211}, Jr.Spot{3401, 1},
-    Jr.Spot{3402, 4294967295}, Jr.Spot{3408, 2170928}, Jr.Spot{3410, 2432512}, Jr.Spot{3412, 2433024}, Jr.Spot{3414, 2957312}, Jr.Spot{3416, 2433024}, Jr.Spot{3418, 2957312}, Jr.Spot{3420, 6356992},
-    Jr.Spot{3432, 2170928}, Jr.Spot{3434, 2433024}, Jr.Spot{3442, 2432512}, Jr.Spot{3446, 2170880}, Jr.Spot{3448, 2433024}, Jr.Spot{3717, 2064}, Jr.Spot{3718, 2105432}, Jr.Spot{3719, 756360690},
-    Jr.Spot{3720, 932739453}, Jr.Spot{3721, 2192}, Jr.Spot{3722, 2170880}, Jr.Spot{3723, 1632}, Jr.Spot{3724, 2170912}, Jr.Spot{3725, 961885426}, Jr.Spot{3726, 24589}, Jr.Spot{3727, 34690},
-    Jr.Spot{3728, 2258115692}, Jr.Spot{3729, 2192}, Jr.Spot{3814, 2170912}, Jr.Spot{3815, 961885426}, Jr.Spot{3816, 2105432}, Jr.Spot{3817, 756360690}, Jr.Spot{3818, 2258115692}, Jr.Spot{3819, 2192},
-    Jr.Spot{3820, 2170880}, Jr.Spot{3821, 1632}, Jr.Spot{3823, 2064}, Jr.Spot{3824, 932739452}, Jr.Spot{3825, 2192}, Jr.Spot{3826, 932739453}, Jr.Spot{3827, 2192}, Jr.Spot{6679, 7},
-    Jr.Spot{6703, 1}, Jr.Spot{6704, 1}, Jr.Spot{6720, 31522816}, Jr.Spot{6721, 3}, Jr.Spot{6742, 1}, Jr.Spot{6758, 31522816}, Jr.Spot{6761, 2}, Jr.Spot{6765, 65536},
-    Jr.Spot{6770, 65536}, Jr.Spot{6791, 64}, Jr.Spot{6792, 113}, Jr.Spot{6794, 4294967295}, Jr.Spot{10071, 6}, Jr.Spot{10095, 1}, Jr.Spot{10096, 1}, Jr.Spot{10157, 65536},
-    Jr.Spot{10162, 65536}, Jr.Spot{10183, 64}, Jr.Spot{10184, 113}, Jr.Spot{10186, 4294967295}, Jr.Spot{13463, 6}, Jr.Spot{13487, 1}, Jr.Spot{13488, 1}, Jr.Spot{13549, 65536},
-    Jr.Spot{13554, 65536}, Jr.Spot{13575, 64}, Jr.Spot{13576, 113}, Jr.Spot{13578, 4294967295}, Jr.Spot{16855, 4}, Jr.Spot{16879, 1}, Jr.Spot{16880, 1}, Jr.Spot{16941, 65536},
-    Jr.Spot{16946, 65536}, Jr.Spot{16967, 64}, Jr.Spot{16968, 113}, Jr.Spot{16970, 4294967295}, Jr.Spot{20247, 4}, Jr.Spot{20271, 1}, Jr.Spot{20272, 1}, Jr.Spot{20333, 65536},
-    Jr.Spot{20338, 65536}, Jr.Spot{20359, 64}, Jr.Spot{20360, 113}, Jr.Spot{20362, 4294967295}, Jr.Spot{23639, 4}, Jr.Spot{23663, 1}, Jr.Spot{23664, 1}, Jr.Spot{23725, 65536},
-    Jr.Spot{23730, 65536}, Jr.Spot{23751, 64}, Jr.Spot{23752, 113}, Jr.Spot{23754, 4294967295}, Jr.Spot{27031, 4}, Jr.Spot{27055, 1}, Jr.Spot{27056, 1}, Jr.Spot{27117, 65536},
-    Jr.Spot{27122, 65536}]
+    Jr.Spot{3313, 2}, Jr.Spot{3314, 1}, Jr.Spot{3315, 1}, Jr.Spot{3318, 33}, Jr.Spot{3319, 7}, Jr.Spot{3322, 2105352}, Jr.Spot{3323, 22361}, Jr.Spot{3324, 2105344},
+    Jr.Spot{3325, 2630296}, Jr.Spot{3326, 2106056}, Jr.Spot{3327, 2629640}, Jr.Spot{3328, 31522816}, Jr.Spot{3329, 5}, Jr.Spot{3346, 8}, Jr.Spot{3347, 8}, Jr.Spot{3357, 1},
+    Jr.Spot{3358, 1}, Jr.Spot{3359, 1}, Jr.Spot{3365, 526}, Jr.Spot{3370, 8}, Jr.Spot{3371, 8}, Jr.Spot{3372, 8}, Jr.Spot{3373, 65536}, Jr.Spot{3374, 31522816},
+    Jr.Spot{3378, 65536}, Jr.Spot{3379, 31522816}, Jr.Spot{3384, 31522816}, Jr.Spot{3385, 1}, Jr.Spot{3390, 712}, Jr.Spot{3398, 22664}, Jr.Spot{3399, 162}, Jr.Spot{3400, 211},
+    Jr.Spot{3401, 1}, Jr.Spot{3402, 4294967295}, Jr.Spot{3408, 2170928}, Jr.Spot{3410, 2432512}, Jr.Spot{3412, 2433024}, Jr.Spot{3414, 2957312}, Jr.Spot{3416, 2433024}, Jr.Spot{3418, 2957312},
+    Jr.Spot{3420, 6356992}, Jr.Spot{3432, 2170928}, Jr.Spot{3434, 2433024}, Jr.Spot{3442, 2432512}, Jr.Spot{3446, 2170880}, Jr.Spot{3448, 2433024}, Jr.Spot{3717, 2064}, Jr.Spot{3718, 2105432},
+    Jr.Spot{3719, 756360690}, Jr.Spot{3720, 932739453}, Jr.Spot{3721, 2192}, Jr.Spot{3722, 2170880}, Jr.Spot{3723, 1632}, Jr.Spot{3724, 2170912}, Jr.Spot{3725, 961885426}, Jr.Spot{3726, 24589},
+    Jr.Spot{3727, 34690}, Jr.Spot{3728, 2258115692}, Jr.Spot{3729, 2192}, Jr.Spot{3814, 2170912}, Jr.Spot{3815, 961885426}, Jr.Spot{3816, 2105432}, Jr.Spot{3817, 756360690}, Jr.Spot{3818, 2258115692},
+    Jr.Spot{3819, 2192}, Jr.Spot{3820, 2170880}, Jr.Spot{3821, 1632}, Jr.Spot{3823, 2064}, Jr.Spot{3824, 932739452}, Jr.Spot{3825, 2192}, Jr.Spot{3826, 932739453}, Jr.Spot{3827, 2192},
+    Jr.Spot{6679, 7}, Jr.Spot{6703, 1}, Jr.Spot{6704, 1}, Jr.Spot{6720, 31522816}, Jr.Spot{6721, 3}, Jr.Spot{6742, 1}, Jr.Spot{6758, 31522816}, Jr.Spot{6761, 2},
+    Jr.Spot{6765, 65536}, Jr.Spot{6770, 65536}, Jr.Spot{6791, 64}, Jr.Spot{6792, 113}, Jr.Spot{6794, 4294967295}, Jr.Spot{10071, 6}, Jr.Spot{10095, 1}, Jr.Spot{10096, 1},
+    Jr.Spot{10157, 65536}, Jr.Spot{10162, 65536}, Jr.Spot{10183, 64}, Jr.Spot{10184, 113}, Jr.Spot{10186, 4294967295}, Jr.Spot{13463, 6}, Jr.Spot{13487, 1}, Jr.Spot{13488, 1},
+    Jr.Spot{13549, 65536}, Jr.Spot{13554, 65536}, Jr.Spot{13575, 64}, Jr.Spot{13576, 113}, Jr.Spot{13578, 4294967295}, Jr.Spot{16855, 4}, Jr.Spot{16879, 1}, Jr.Spot{16880, 1},
+    Jr.Spot{16941, 65536}, Jr.Spot{16946, 65536}, Jr.Spot{16967, 64}, Jr.Spot{16968, 113}, Jr.Spot{16970, 4294967295}, Jr.Spot{20247, 4}, Jr.Spot{20271, 1}, Jr.Spot{20272, 1},
+    Jr.Spot{20333, 65536}, Jr.Spot{20338, 65536}, Jr.Spot{20359, 64}, Jr.Spot{20360, 113}, Jr.Spot{20362, 4294967295}, Jr.Spot{23639, 4}, Jr.Spot{23663, 1}, Jr.Spot{23664, 1},
+    Jr.Spot{23725, 65536}, Jr.Spot{23730, 65536}, Jr.Spot{23751, 64}, Jr.Spot{23752, 113}, Jr.Spot{23754, 4294967295}, Jr.Spot{27031, 4}, Jr.Spot{27055, 1}, Jr.Spot{27056, 1},
+    Jr.Spot{27117, 65536}, Jr.Spot{27122, 65536}]
 
 def Size() -> U32:
   229376
@@ -154,11 +154,18 @@ def Low(+l: Nat) -> Data:
   Gc.Le(1n+l, 64n)
 
 def Rested(+l: Nat) -> Data:
-  Sigma<&2, &2, Mm.Buffers, v => Gc.And(S.View.of(Bs(), l, Two(), v), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, Two(), G.At.epoch(), x), S.Yes(U32.is_lt(x, 1)))>, A.Made(v, Two(), 1)), Gc.And(S.Link.is(v, Two(), G.At.epoch(), 1), A.Rests(v, Two(), 1))))>
+  Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(Bs(), l, Two(), v), N.Status.right(v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, Two(), G.At.epoch(), x), S.Yes(U32.is_lt(x, 1)))>, A.Made(v, Two(), 1)), Gc.And(S.Link.is(v, Two(), G.At.epoch(), 1), A.Rests(v, Two(), 1))))>
+
+# the status of the lane is 0
+def Zero(+l: Nat) -> Bool:
+  Is(U32.add(Start(l), Gr.U(0n)), 0)
+
+def calm(+l: Nat, +hl: Low(l), h: Yes(Zero(l))) -> N.Status.right(V(l)):
+  (0, (at(l, 0n, 0, hl, {==}, h), {==}))
 
 # a lane of the last dispatch. m: the word 86
-def young(+l: Nat, +m: U32, +hl: Low(l), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2))) -> Rested(l):
-  (V(l), (view(l, hl), Inr{(link(l, 47n, 1, hl, {==}, a), (link(l, 104n, 0, hl, {==}, b), (link(l, 17n, 0, hl, {==}, c), (m, (link(l, 86n, m, hl, {==}, d), e)))))}))
+def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2))) -> Rested(l):
+  (V(l), ((view(l, hl), calm(l, hl, hs)), Inr{(link(l, 47n, 1, hl, {==}, a), (link(l, 104n, 0, hl, {==}, b), ((link(l, 17n, 0, hl, {==}, c), (link(l, 44n, 0, hl, {==}, c4), link(l, 45n, 0, hl, {==}, c5))), (m, (link(l, 86n, m, hl, {==}, d), e)))))}))
 
 # a lane that has never been there
 def Old(+l: Nat) -> Bool:
@@ -169,22 +176,23 @@ def Olds(n: Nat) -> Bool:
     case 0n:
       True{}
     case 1n++p:
-      Old(8n+p) && Olds(p)
+      (Old(8n+p) && Zero(8n+p)) && Olds(p)
 
-def old(+l: Nat, +h: Yes(Old(l))) -> Rested(l):
+def old(+l: Nat, +h0: Yes(Old(l) && Zero(l))) -> Rested(l):
+  +h = K.and.l(Old(l), Zero(l), h0)
   +hl = K.and.l(Nat.is_le(1n+l, 64n), T(l, 47n, 0) && (T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1))), h)
   +h1 = K.and.r(Nat.is_le(1n+l, 64n), T(l, 47n, 0) && (T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1))), h)
   +h2 = K.and.r(T(l, 47n, 0), T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1)), h1)
-  (V(l), (view(l, hl), Inl{((0, (link(l, 47n, 0, hl, {==}, K.and.l(T(l, 47n, 0), T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1)), h1)), {==})),
+  (V(l), ((view(l, hl), calm(l, hl, K.and.r(Old(l), Zero(l), h0))), Inl{((0, (link(l, 47n, 0, hl, {==}, K.and.l(T(l, 47n, 0), T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1)), h1)), {==})),
     (0, (link(l, 86n, 0, hl, {==}, K.and.l(T(l, 86n, 0), T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1), h2)), {==})))}))
 
 def quiet(n: Nat, +h: Yes(Olds(n))) -> A.Quiet(Nat.add(n, 7n), Two(), 1, Bs()):
   match n:
     case 0n:
-      (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}),
-        (young(3n, 0, {==}, {==}, {==}, {==}, {==}, {==}), (young(2n, 0, {==}, {==}, {==}, {==}, {==}, {==}), (young(1n, 1, {==}, {==}, {==}, {==}, {==}, {==}), Unit{})))))))
+      (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
+        (young(3n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(2n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(1n, 1, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Unit{})))))))
     case 1n++p:
-      ((%K.add.comm(7n, p) : Rested(1n+_); old(8n+p, K.and.l(Old(8n+p), Olds(p), h))), quiet(p, K.and.r(Old(8n+p), Olds(p), h)))
+      ((%K.add.comm(7n, p) : Rested(1n+_); old(8n+p, K.and.l(Old(8n+p) && Zero(8n+p), Olds(p), h))), quiet(p, K.and.r(Old(8n+p) && Zero(8n+p), Olds(p), h)))
 
 def board(+l: Nat, +hl: Low(l), e: Yes(T(l, 114n, 65536))) -> N.Board.quiet(Bs(), Two(), 1, 1, l):
   (V(l), (view(l, hl), (65536, (link(l, 114n, 65536, hl, {==}, e), Inr{({==}, {==})}))))
@@ -219,7 +227,7 @@ def banks(n: Nat, +h: Yes(Olds(n))) -> N.Banks.next(Nat.add(n, 7n), Bs(), Two(),
       (bank(7n, 1, 0, {==}, {==}, {==}, {==}), (bank(6n, 1, 0, {==}, {==}, {==}, {==}), (bank(5n, 1, 0, {==}, {==}, {==}, {==}), (bank(4n, 1, 0, {==}, {==}, {==}, {==}),
         (bank(3n, 1, 0, {==}, {==}, {==}, {==}), (bank(2n, 1, 0, {==}, {==}, {==}, {==}), (bank(1n, 1, 0, {==}, {==}, {==}, {==}), Unit{})))))))
     case 1n++p:
-      ((%K.add.comm(7n, p) : S.Bank.of(Bs(), Two(), N.Bank.next(1, 8n, 8n, 1n+_), 1n+_); %next(p) : S.Bank.of(Bs(), Two(), _, 8n+p); bank.old(8n+p, K.and.l(Old(8n+p), Olds(p), h))), banks(p, K.and.r(Old(8n+p), Olds(p), h)))
+      ((%K.add.comm(7n, p) : S.Bank.of(Bs(), Two(), N.Bank.next(1, 8n, 8n, 1n+_), 1n+_); %next(p) : S.Bank.of(Bs(), Two(), _, 8n+p); bank.old(8n+p, K.and.l(Old(8n+p), Zero(8n+p), K.and.l(Old(8n+p) && Zero(8n+p), Olds(p), h)))), banks(p, K.and.r(Old(8n+p) && Zero(8n+p), Olds(p), h)))
 
 # The state
 # ---------
@@ -232,7 +240,7 @@ def Turn(+s: Fl.Step) -> N.Turn:
   N.Turn{Prog(), Lo.Fix(), s, 1, 1, 8n}
 
 def Driver() -> B.Driver:
-  B.Driver{True{}, 4096}
+  B.Driver{4096}
 
 def Ended() -> B.Says:
   B.Says.gives{Fs.Turn.none{}}
@@ -244,7 +252,7 @@ def olds() -> Yes(Olds(56n)):
   {==}
 
 def rest() -> A.Rest(Prog(), 1, 1, 8n, Bs()):
-  (((fits(), {==}), (quiet(56n, olds()), boards())), ((first(51, 1, {==}), (Inl{{==}}, first(53, 0, {==}))), ({==}, (first(48, 1, {==}), banks(56n, olds())))))
+  (((fits(), {==}), (quiet(56n, olds()), boards())), ((first(51, 1, {==}), (Inr{first(83, 8, {==})}, first(53, 0, {==}))), ({==}, (first(48, 1, {==}), banks(56n, olds())))))
 
 def reg(+p: Nat, +x: U32, +hp: Yes(Nat.is_lt(p, 3392n)), e: Yes(Is(U32.add(Start(0n), Gr.U(p)), x))) -> S.Control.is(V(0n), Gr.U(p), x):
   at(0n, p, x, {==}, hp, e)
@@ -254,7 +262,7 @@ def zero(+c: Nat, +hc: Yes(Nat.is_lt(c, 128n)), e: Yes(T(0n, c, 0))) -> S.Link.i
 
 def root.quiet() -> B.Root.quiet(Two(), 1, V(0n)):
   ((zero(17n, {==}, {==}), (zero(20n, {==}, {==}), (zero(21n, {==}, {==}), (zero(44n, {==}, {==}), zero(45n, {==}, {==}))))),
-    ((zero(119n, {==}, {==}), (zero(49n, {==}, {==}), (link(0n, 47n, 1, {==}, {==}, {==}), {==}))), ((0, (zero(100n, {==}, {==}), {==})), (zero(124n, {==}, {==}), (zero(125n, {==}, {==}), zero(127n, {==}, {==}))))))
+    ((zero(119n, {==}, {==}), ((2, (link(0n, 49n, 2, {==}, {==}, {==}), Inl{{==}})), (link(0n, 47n, 1, {==}, {==}, {==}), {==}))), ((0, (zero(100n, {==}, {==}), {==})), (zero(124n, {==}, {==}), (zero(125n, {==}, {==}), zero(127n, {==}, {==}))))))
 
 def memory.at() -> {Mm.Buffers.at(V(0n), 1) == Mm.Buffers.at(Bs(), 1) : Maybe<&2, Mm.Buffer>}:
   H.memory.same(V(0n), Bs(), Two(), view(0n, {==}))
@@ -280,7 +288,7 @@ def road(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z
 
 def root.of(+d: B.Driver, +g: N.Prog, +s: Fl.Step, +e: U32, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, w: S.View.of(cs, 0n, N.Prog.two(g), v), c: S.Cpu.saved(z, v), q: B.Root.quiet(N.Prog.two(g), e, v), m: B.Memory(v), k: B.Count.zero(v),
   short: S.Link.is(v, N.Prog.two(g), G.At.short(), 0), asks: S.Link.is(v, N.Prog.two(g), G.At.asks(), 0), +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0)) -> B.Root(False{}, 1n, d, g, s, e, Ended(), xs, cs):
-  (v, (z, ((w, (c, (q, (m, k)))), Inl{(((0, (short, {==})), (6, (six, (Inr{five}, (0, (asks, Inl{{==}})))))), road(d, g, Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0)), s, xs, z, v, six))})))
+  (v, (z, ((w, (c, (q, (m, k)))), Inl{(((0, (short, {==})), (6, (six, (Inr{five}, (0, (asks, Inl{({==}, {==})})))))), road(d, g, Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0)), s, xs, z, v, six))})))
 
 def saved() -> S.Cpu.saved(Cpu(), V(0n)):
   (reg(6n, 316, {==}, {==}), (reg(7n, 64, {==}, {==}), (reg(8n, 113, {==}, {==}), (reg(9n, 0, {==}, {==}), reg(10n, 4294967295, {==}, {==})))))
@@ -292,6 +300,6 @@ def root(+s: Fl.Step, +xs: Md.Bytes()) -> B.Root(False{}, 1n, Driver(), Prog(), 
 def state(+s: Fl.Step, +xs: Md.Bytes()) -> B.Boots(False{}, 1n, Driver(), Ended(), Turn(s), xs, Bs()):
   (root(s, xs), A.rest.to(Turn(s), Prog(), 1, 1, 8n, Bs(), rest()))
 
-# ALL PREMISES OF Host.law HOLD TOGETHER, for each answer x of the driver: the law asks for these three
-def premises(+s: Fl.Step, +xs: Md.Bytes(), +x: Nat) -> Gc.And(S.Yes(U32.is_lt(B.Driver.most(Driver()), 65536)), B.Driver.gives(Driver(), Some{x})) & B.Boots(False{}, 1n, Driver(), Ended(), Turn(s), xs, Bs()):
-  (({==}, Inr{{==}}), state(s, xs))
+# ALL PREMISES OF Host.law HOLD TOGETHER: the law asks for these two
+def premises(+s: Fl.Step, +xs: Md.Bytes()) -> S.Yes(U32.is_lt(B.Driver.most(Driver()), 65536)) & B.Boots(False{}, 1n, Driver(), Ended(), Turn(s), xs, Bs()):
+  ({==}, state(s, xs))

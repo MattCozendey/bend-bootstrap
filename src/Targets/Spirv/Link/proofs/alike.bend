@@ -121,6 +121,8 @@ def call.like(+top: Nat, +d: Nat, c: Fr.Saved, +ps: Pl.Places, +ls: Lb.Labels, +
   match c h:
     case Fr.Saved{_, +bank, +vs} Tuple{h0, Tuple{h1, h2}}:
       (h0, (h1, words.like(vs, ps, ls, ms, m2, e, m, 0, Fr.Fp(d, top, bank), h2)))
+    case Fr.Floor{} _:
+      Unit{}
 
 def calls.like(cs: List<&2, Fr.Saved>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m2: Re.Marks(), +e: Like(ms, m2), +m: Mm.Buffers,
   h: Fr.Calls(cs, Re.Nums{ps, ls, ms}, top, m)) -> Fr.Calls(cs, Re.Nums{ps, ls, m2}, top, m):
@@ -164,7 +166,7 @@ def out.like(o: Cd.Out, +g: Nt.Fn, +k: Nat, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.L
   match o h:
     case Cd.Out{+c, +top, +xs} Tuple{+at, Tuple{hp, hc}}:
       (at, (hp, (%Equal.sym(Re.Marks(), Re.Marks.at(Re.Marks.at(ms, f), g), Re.Marks.at(ms, g), at.at(ms, f, g)) :
-        De.Code(De.Link.words(Re.Body.here(Re.Nums{ps, ls, _}, Ly.Body.ws(Cd.Out.body(Re.Out.here(Re.Nums{ps, ls, _}, Cd.Out{c, top, xs}), g, k))), Re.Nums{ps, ls, _}, Nil{}), m, at); hc)))
+        Ly.Codes(g, Re.Nums{ps, ls, _}, m, at, Re.Body.here(Re.Nums{ps, ls, _}, Ly.Body.ws(Cd.Out.body(Re.Out.here(Re.Nums{ps, ls, _}, Cd.Out{c, top, xs}), g, k)))); hc)))
 
 def fun.like(x: Nt.Fun, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ly.BodyIn(Re.Nums{ps, ls, ms}, m, Ly.Fun.here(Re.Nums{ps, ls, ms}, x))) ->
   Ly.BodyIn(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, Ly.Fun.here(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, x)):

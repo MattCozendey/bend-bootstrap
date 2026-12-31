@@ -63,7 +63,7 @@ def Yes(b: Bool) -> Data:
 # --------
 
 def E0() -> Sh.Code:
-  G.Group.slice(G.Group.end())
+  Pd.Rest(1n, G.Group.slice(G.Group.end()))
 
 def Quits() -> Sh.Code:
   Ps.First(E0())

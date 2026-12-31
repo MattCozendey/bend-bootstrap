@@ -117,8 +117,8 @@ def End.is(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: 
       Sp.And(Space(y, q, lq, ks, w, x, m, r, g, Nil{}, cs, vs, ys, fs), Sp.And(Sp.Regs.room(r, a), Sp.And(En.Grown(g0, g), Sp.And(Sh.Stays(ks, m0, m),
         Sp.And(Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), Hp.Eng.max(g0), ds, Li.Tree.app(xs, Keep(x, xs, zs)), Li.Tree.app(ys, fs)),
           Hp.Ex(Gw.Steps(), ss => Sp.And(Went.all(xs, ss, m0, ws, m, vs), Gw.Went.at(Keep(x, xs, zs), ss, m0, Sp.At.list{1n+w}, m, Sp.At.list{1n+w}))))))))
-    case End.full{_, _, +g}:
-      Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g0, g)))
+    case End.full{+m, _, +g}:
+      Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.And(En.Stopped(y, g0, g), Sh.Stays(ks, m0, m))))
 
 def Collect(+k: Nat, +n: Nat, +ws: Words(), +a: Nat, +f: Nt.Fn, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +us: Words(), +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp.Fn.run(k, Nt.Fn.rt{Sel.Rt.collect(n)}, Lc.Ls(ws, a, f, Nil{}), Lm.St(m, r, g, us), fs)
