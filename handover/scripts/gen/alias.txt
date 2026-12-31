@@ -123,3 +123,5 @@ Nk ./new_block.bend
 Sb ./block_said.bend
 Rc0 ./row_cut.bend
 Pt9 ./parts_said.bend
+Fk ./fork_rest.bend
+Na9 ../../../../Shared/proofs/nat.bend
