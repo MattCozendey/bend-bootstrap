@@ -11,6 +11,7 @@ import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/host/model.bend as Md
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
@@ -66,7 +67,7 @@ def given.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +x: May
 def pages.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: B.Road.pages(P, d, o, xs, z, u)) -> B.Road.pages(Q, d, o, xs, z, u):
   +x => gives => given.on(P, Q, c, d, x, o, xs, z, u, h(x)(gives))
 
-def first.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: Either<B.Arrives(g, s, z, u), B.Road.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>) -> Either<B.Arrives(g, s, z, u), B.Road.turn(Q, N.Prog.two(g), B.Says.has{}, xs, z, u)>:
+def first.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: Either<B.Arrives(g, fx, s, z, u), B.Road.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>) -> Either<B.Arrives(g, fx, s, z, u), B.Road.turn(Q, N.Prog.two(g), B.Says.has{}, xs, z, u)>:
   match h:
     case Inl{a}:
       Inl{a}
@@ -77,12 +78,12 @@ def asked.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +req: List<&2, Word(8
   (said, p) = h
   (said, c(False{})(B.Says.wants{})(xs)(z)(B.Served(u))(p))
 
-def at.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says, h: B.Road.at(P, d, g, s, xs, z, u, q, o)) -> B.Road.at(Q, d, g, s, xs, z, u, q, o):
+def at.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says, h: B.Road.at(P, d, g, fx, s, xs, z, u, q, o)) -> B.Road.at(Q, d, g, fx, s, xs, z, u, q, o):
   match q o:
     case 0n B.Says.wants{}:
       turn.on(P, Q, c, N.Prog.two(g), B.Says.wants{}, xs, z, u, h)
     case 0n B.Says.has{}:
-      first.on(P, Q, c, g, s, xs, z, u, h)
+      first.on(P, Q, c, g, fx, s, xs, z, u, h)
     case 0n B.Says.gives{Fs.Turn.halt{+out}}:
       turn.on(P, Q, c, N.Prog.two(g), B.Says.gives{Fs.Turn.halt{out}}, xs, z, u, h)
     case 0n B.Says.gives{Fs.Turn.ask{+req, +f}}:
@@ -193,8 +194,8 @@ def at.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +g: N.Prog
       h
 
 # a road of k steps, for each start
-def Roads(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> B.Later():
-  keep => o => xs => z => v => B.Road(k, d, g, s, keep, o, xs, z, v)
+def Roads(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> B.Later():
+  keep => o => xs => z => v => B.Road(k, d, g, fx, s, keep, o, xs, z, v)
 
 # Stretches
 # ---------
@@ -202,28 +203,28 @@ def Roads(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> B.Later():
 # A part of a road: within k steps the lane comes to Q, whatever changes between two of them, or the turn is over on the way (Road.at). So a road is made of parts, each with its own reason
 
 # one step more before P
-def Ahead(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  B.Placed(z) & (@+u: Mm.Buffers -> B.Near(keep, N.Prog.two(g), v, u) -> B.Road.at(P, d, g, s, xs, z, u, B.Status(u), o))
+def Ahead(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+  B.Placed(z) & (@+u: Mm.Buffers -> B.Near(keep, N.Prog.two(g), v, u) -> B.Road.at(P, d, g, fx, s, xs, z, u, B.Status(u), o))
 
-def ahead.at(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, h: Ahead(P, d, g, s, keep, o, xs, z, v)) -> Ahead(Q, d, g, s, keep, o, xs, z, v):
+def ahead.at(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, h: Ahead(P, d, g, fx, s, keep, o, xs, z, v)) -> Ahead(Q, d, g, fx, s, keep, o, xs, z, v):
   (placed, goes) = h
-  (placed, +u => near => at.on(P, Q, c, d, g, s, xs, z, u, B.Status(u), o, goes(u)(near)))
+  (placed, +u => near => at.on(P, Q, c, d, g, fx, s, xs, z, u, B.Status(u), o, goes(u)(near)))
 
-def Aheads(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> B.Later():
-  keep => o => xs => z => v => Ahead(P, d, g, s, keep, o, xs, z, v)
+def Aheads(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> B.Later():
+  keep => o => xs => z => v => Ahead(P, d, g, fx, s, keep, o, xs, z, v)
 
-def ahead.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Carry(Aheads(P, d, g, s), Aheads(Q, d, g, s)):
-  +keep => +o => +xs => +z => +v => h => ahead.at(P, Q, c, d, g, s, keep, o, xs, z, v, h)
+def ahead.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> Carry(Aheads(P, d, g, fx, s), Aheads(Q, d, g, fx, s)):
+  +keep => +o => +xs => +z => +v => h => ahead.at(P, Q, c, d, g, fx, s, keep, o, xs, z, v, h)
 
-def Stretch(k: Nat, -Q: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+def Stretch(k: Nat, -Q: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Either<Q(keep)(o)(xs)(z)(v), Empty>
     case 1n+p:
-      Either<Q(keep)(o)(xs)(z)(v), Ahead(keep2 => o2 => ys => y => w => Stretch(p, Q, d, g, s, keep2, o2, ys, y, w), d, g, s, keep, o, xs, z, v)>
+      Either<Q(keep)(o)(xs)(z)(v), Ahead(keep2 => o2 => ys => y => w => Stretch(p, Q, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, keep, o, xs, z, v)>
 
-def Stretches(+k: Nat, -Q: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> B.Later():
-  keep => o => xs => z => v => Stretch(k, Q, d, g, s, keep, o, xs, z, v)
+def Stretches(+k: Nat, -Q: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> B.Later():
+  keep => o => xs => z => v => Stretch(k, Q, d, g, fx, s, keep, o, xs, z, v)
 
 def stretch.step(-P: B.Later(), -Q: B.Later(), -A: B.Later(), -C: B.Later(), +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, c: Carry(P, Q), a: Carry(A, C), h: Either<P(keep)(o)(xs)(z)(v), A(keep)(o)(xs)(z)(v)>) -> Either<Q(keep)(o)(xs)(z)(v), C(keep)(o)(xs)(z)(v)>:
   match h:
@@ -241,20 +242,20 @@ def stretch.join(-P: B.Later(), -Q: B.Later(), -A: B.Later(), +keep: Bool, +o: B
       a(keep)(o)(xs)(z)(v)(y)
 
 # LAW longer
-def longer(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Carry(Roads(k, d, g, s), Roads(1n+k, d, g, s)):
+def longer(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> Carry(Roads(k, d, g, fx, s), Roads(1n+k, d, g, fx, s)):
   match k:
     case 0n:
-      +keep => +o => +xs => +z => +v => h => Empty.absurd(Roads(1n, d, g, s)(keep)(o)(xs)(z)(v), h)
+      +keep => +o => +xs => +z => +v => h => Empty.absurd(Roads(1n, d, g, fx, s)(keep)(o)(xs)(z)(v), h)
     case 1n+p:
-      ahead.on(Roads(p, d, g, s), Roads(1n+p, d, g, s), longer(p, d, g, s), d, g, s)
+      ahead.on(Roads(p, d, g, fx, s), Roads(1n+p, d, g, fx, s), longer(p, d, g, fx, s), d, g, fx, s)
 
 # LAW longer.by
-def longer.by(n: Nat, +k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Carry(Roads(k, d, g, s), Roads(Nat.add(n, k), d, g, s)):
+def longer.by(n: Nat, +k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> Carry(Roads(k, d, g, fx, s), Roads(Nat.add(n, k), d, g, fx, s)):
   match n:
     case 0n:
       +keep => +o => +xs => +z => +v => h => h
     case 1n++p:
-      +keep => +o => +xs => +z => +v => h => longer(Nat.add(p, k), d, g, s)(keep)(o)(xs)(z)(v)(longer.by(p, k, d, g, s)(keep)(o)(xs)(z)(v)(h))
+      +keep => +o => +xs => +z => +v => h => longer(Nat.add(p, k), d, g, fx, s)(keep)(o)(xs)(z)(v)(longer.by(p, k, d, g, fx, s)(keep)(o)(xs)(z)(v)(h))
 
 def nothing(-Q: B.Later()) -> Carry(keep => o => xs => z => v => Empty, Q):
   +keep => +o => +xs => +z => +v => h => Empty.absurd(Q(keep)(o)(xs)(z)(v), h)
@@ -268,23 +269,23 @@ def Carries(k: Nat, -P: B.Later(), -Q: B.Later()) -> Type:
       Carry(P, Q) & Carries(p, P, Q)
 
 # LAW stretch.on: with another end
-def stretch.on(k: Nat, -P: B.Later(), -Q: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, c: Carries(k, P, Q)) -> Carry(Stretches(k, P, d, g, s), Stretches(k, Q, d, g, s)):
+def stretch.on(k: Nat, -P: B.Later(), -Q: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, c: Carries(k, P, Q)) -> Carry(Stretches(k, P, d, g, fx, s), Stretches(k, Q, d, g, fx, s)):
   match k c:
     case 0n c0:
       +keep => +o => +xs => +z => +v => h => stretch.step(P, Q, keep => o => xs => z => v => Empty, keep => o => xs => z => v => Empty, keep, o, xs, z, v, c0, nothing(keep => o => xs => z => v => Empty), h)
     case 1n++p Tuple{c0, rest}:
-      +keep => +o => +xs => +z => +v => h => stretch.step(P, Q, Aheads(Stretches(p, P, d, g, s), d, g, s), Aheads(Stretches(p, Q, d, g, s), d, g, s), keep, o, xs, z, v, c0,
-        ahead.on(Stretches(p, P, d, g, s), Stretches(p, Q, d, g, s), stretch.on(p, P, Q, d, g, s, rest), d, g, s), h)
+      +keep => +o => +xs => +z => +v => h => stretch.step(P, Q, Aheads(Stretches(p, P, d, g, fx, s), d, g, fx, s), Aheads(Stretches(p, Q, d, g, fx, s), d, g, fx, s), keep, o, xs, z, v, c0,
+        ahead.on(Stretches(p, P, d, g, fx, s), Stretches(p, Q, d, g, fx, s), stretch.on(p, P, Q, d, g, fx, s, rest), d, g, fx, s), h)
 
 # LAW road.on: a road goes on where a stretch ends
-def road.on(k: Nat, -Q: B.Later(), +n: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, c: Carries(k, Q, Roads(n, d, g, s))) -> Carry(Stretches(k, Q, d, g, s), Roads(Nat.add(k, n), d, g, s)):
+def road.on(k: Nat, -Q: B.Later(), +n: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, c: Carries(k, Q, Roads(n, d, g, fx, s))) -> Carry(Stretches(k, Q, d, g, fx, s), Roads(Nat.add(k, n), d, g, fx, s)):
   match k c:
     case 0n c0:
-      +keep => +o => +xs => +z => +v => h => stretch.join(Q, Roads(n, d, g, s), keep => o => xs => z => v => Empty, keep, o, xs, z, v, c0, nothing(Roads(n, d, g, s)), h)
+      +keep => +o => +xs => +z => +v => h => stretch.join(Q, Roads(n, d, g, fx, s), keep => o => xs => z => v => Empty, keep, o, xs, z, v, c0, nothing(Roads(n, d, g, fx, s)), h)
     case 1n++p Tuple{c0, rest}:
-      +keep => +o => +xs => +z => +v => h => stretch.join(Q, Roads(1n+Nat.add(p, n), d, g, s), Aheads(Stretches(p, Q, d, g, s), d, g, s), keep, o, xs, z, v,
-        +keep2 => +o2 => +ys => +y => +w => q => longer.by(1n+p, n, d, g, s)(keep2)(o2)(ys)(y)(w)(c0(keep2)(o2)(ys)(y)(w)(q)),
-        ahead.on(Stretches(p, Q, d, g, s), Roads(Nat.add(p, n), d, g, s), road.on(p, Q, n, d, g, s, rest), d, g, s), h)
+      +keep => +o => +xs => +z => +v => h => stretch.join(Q, Roads(1n+Nat.add(p, n), d, g, fx, s), Aheads(Stretches(p, Q, d, g, fx, s), d, g, fx, s), keep, o, xs, z, v,
+        +keep2 => +o2 => +ys => +y => +w => q => longer.by(1n+p, n, d, g, fx, s)(keep2)(o2)(ys)(y)(w)(c0(keep2)(o2)(ys)(y)(w)(q)),
+        ahead.on(Stretches(p, Q, d, g, fx, s), Roads(Nat.add(p, n), d, g, fx, s), road.on(p, Q, n, d, g, fx, s, rest), d, g, fx, s), h)
 
 # A road from an invariant
 # ------------------------
@@ -294,24 +295,24 @@ def road.on(k: Nat, -Q: B.Later(), +n: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Ste
 def Invariant() -> Type:
   Nat -> B.Later()
 
-def Keeps(-I: Invariant(), +k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Type:
-  Carry(I(1n+k), Aheads(I(k), d, g, s))
+def Keeps(-I: Invariant(), +k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> Type:
+  Carry(I(1n+k), Aheads(I(k), d, g, fx, s))
 
 def Ends(-I: Invariant()) -> Type:
   @+keep: Bool -> @+o: B.Says -> @+xs: Md.Bytes() -> @+z: S.Cpu -> @+v: Mm.Buffers -> I(0n)(keep)(o)(xs)(z)(v) -> Empty
 
 # each of the last k steps keeps it
-def Kept(-I: Invariant(), k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Type:
+def Kept(-I: Invariant(), k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> Type:
   match k:
     case 0n:
       Ends(I)
     case 1n++p:
-      Keeps(I, p, d, g, s) & Kept(I, p, d, g, s)
+      Keeps(I, p, d, g, fx, s) & Kept(I, p, d, g, fx, s)
 
 # LAW road
-def road(-I: Invariant(), k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, h: Kept(I, k, d, g, s)) -> Carry(I(k), Roads(k, d, g, s)):
+def road(-I: Invariant(), k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, h: Kept(I, k, d, g, fx, s)) -> Carry(I(k), Roads(k, d, g, fx, s)):
   match k h:
     case 0n ends:
-      +keep => +o => +xs => +z => +v => i => Empty.absurd(Roads(0n, d, g, s)(keep)(o)(xs)(z)(v), ends(keep)(o)(xs)(z)(v)(i))
+      +keep => +o => +xs => +z => +v => i => Empty.absurd(Roads(0n, d, g, fx, s)(keep)(o)(xs)(z)(v), ends(keep)(o)(xs)(z)(v)(i))
     case 1n++p Tuple{step, rest}:
-      +keep => +o => +xs => +z => +v => i => ahead.at(I(p), Roads(p, d, g, s), road(I, p, d, g, s, rest), d, g, s, keep, o, xs, z, v, step(keep)(o)(xs)(z)(v)(i))
+      +keep => +o => +xs => +z => +v => i => ahead.at(I(p), Roads(p, d, g, fx, s), road(I, p, d, g, fx, s, rest), d, g, fx, s, keep, o, xs, z, v, step(keep)(o)(xs)(z)(v)(i))

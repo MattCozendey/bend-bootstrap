@@ -84,7 +84,9 @@ DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (
   So all of the turn's end and of the next start is proven in Native, with either text of Done.law. What is left is the machine.
  THE TEXT OF DONE.LAW was false for a last value Do{[], k} where k is no function (the next turn is stuck). lanesorder repaired it (7aa519579: Road.at and Host.fits have the case Stuck for 6 after the input).
   src/Targets/Spirv/Build/proofs/lanes_done_stuck.bend (1758): the smallest such value, and that the road ends there now. That the machine says 6 there was read from the code, not run.
- THE TREE to judge on: lanesorder 7aa519579, then merge lanescells 8ea9217cb, lanesflow db756295a and turnsend 6b4165ccb. Conflicts only in handover/inside/own.py and own_leg.py (take those of lanesflow) and src/main.bend (any side). Then
+ WHICH lanes_road.bend FITS: it follows the text of Road in lanes_boots.bend, and a pair that does not match stops the whole build with "an application past its head's known type". b7920e3ee for the text of lanesorder 6b6b908d2;
+  445cfc6d1 for 763a6352b to 7aa519579; the newest one for 2d7f5c56b and later (Road and Arrives take the Fix behind g): 1812 on 8d6aacbed, lanes_done_stuck 1807. Take both files together.
+ THE TREE on which the ways were judged: lanesorder 7aa519579, then merge lanescells 8ea9217cb, lanesflow db756295a and turnsend 6b4165ccb. Conflicts only in handover/inside/own.py and own_leg.py (take those of lanesflow) and src/main.bend (any side). Then
   my files from this branch by path. There: lanes_road 1763, lanes_done_steps 925, lane_last 4358, lane_first 2786, 0 refused. That tree is not pushed: a merge into this branch conflicts in 30 files that have nothing to do with it.
  OPEN, in this order
   1 (done) Rt.alloc, Rt.run and Rt.input. The first call after them is Rt.start or an application: Block.law.

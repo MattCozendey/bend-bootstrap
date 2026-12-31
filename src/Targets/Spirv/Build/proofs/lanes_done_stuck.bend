@@ -34,6 +34,6 @@ def good() -> {Ss.Call.is_good(Ss.Call.done{Value()}) == True{} : Bool}:
 def stuck(+bs: List<&2, Fl.Block>, +i: List<&2, Word(8n)>, +xs: Md.Bytes(), +s: Fl.Step) -> {Fl.State.run(1n, bs, B.Start.next(Fs.Step.turn(Fl.Step.done{Value()}), Con{i, xs}, s)) == Fl.Step.stuck{} : Fl.Step}:
   {==}
 
-def road(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +i: List<&2, Word(8n)>, +xs: Md.Bytes(), +ys: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) ->
-  B.Road.at(P, d, g, B.Start.next(Fs.Step.turn(Fl.Step.done{Value()}), Con{i, xs}, s), ys, z, u, 6n, B.Says.has{}):
+def road(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +i: List<&2, Word(8n)>, +xs: Md.Bytes(), +ys: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) ->
+  B.Road.at(P, d, g, fx, B.Start.next(Fs.Step.turn(Fl.Step.done{Value()}), Con{i, xs}, s), ys, z, u, 6n, B.Says.has{}):
   (1n, stuck(N.Prog.blocks(g), i, xs, s))
