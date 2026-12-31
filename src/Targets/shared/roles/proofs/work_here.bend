@@ -2,8 +2,8 @@
 # ==========================================================
 #
 # helper_step.bend has Work.step.law with the number of steps.bend, which says nothing. Here it is with the bound of ends_law.bend, for which Ends.law is
-# proven, with the laws of the stretches (work_all.bend) and with what the program of a helper is (built.bend). LEMMA step: the law of one step. LEMMAS wasm,
-# spirv: Work.law of both targets, from Turns.live of never_live.bend with the kinds alone.
+# proven, with the laws of the stretches (work_all.bend) and with what the program of a helper is (built.bend). LEMMA step: the law of one step. FACTS wasm,
+# spirv: Work.law of both targets.
 
 import Base
 import ../../../Pair/role.bend as Ro
@@ -30,10 +30,6 @@ def Steps(+r: Sa.Role) -> Nat -> Nat -> Nat:
 def Most(+r: Sa.Role) -> Nat:
   Si.Big(Si.Max(r))
 
-# Turns.live as often as asked
-def Stock() -> Type:
-  @+n: Nat -> Al.Facts(n)
-
 def first.of(+q: Nat, h: No.Copies(~Tune.layout(), ~Tune.limits(), ~Al.All, ~Al.Enter, 1n, q)) -> Gi.Laws(~Tune.layout(), ~Tune.limits(), ~Al.All, ~Al.Enter, q):
   (a, _) = h
   a
@@ -47,28 +43,22 @@ def paid(due: Ro.Due, +r: Sa.Role, run: Ro.Run, +long: Nat, +f: Nat, h: Sp.Work.
     case Ro.Due{True{}, _, _, +m} Ro.Run{+q, +p, +i, +rs} Tuple{+big, Tuple{+good, Tuple{+ns, Tuple{+tr, Tuple{+e, +le}}}}}: (big, (Bound()(q)(p)(i)(rs)(good)(ns)(tr)(e), (le, En.ends.wasm()(q)(p)(i)(rs)(good)(ns)(tr)(e))))
 
 # LEMMA
-def step(one: Stock(), two: Stock()) -> Wl.Law(~Bound(), ~Steps, ~Most):
+def step() -> Wl.Law(~Bound(), ~Steps, ~Most):
   +src => +max => +names => +r => +run => +of => +t => +st => state => +ss => +u => +cs => +hear => hold => +due => +f => pays =>
-    St.step(~Tune.layout(), ~Tune.limits(), ~Al.All, ~Al.Enter, +q => first.of(q, Al.source(one)(q)(1n)), Al.source(two), src, max, names, r, run, of, t, st, state, ss, u, cs, hear, hold, due, f, paid(due, r, run, Ro.size(Ro.Says.bytes(ss)), f, pays))
+    St.step(~Tune.layout(), ~Tune.limits(), ~Al.All, ~Al.Enter, +q => first.of(q, Al.source(q, 1n)), +q => +n => Al.source(q, n), src, max, names, r, run, of, t, st, state, ss, u, cs, hear, hold, due, f, paid(due, r, run, Ro.size(Ro.Says.bytes(ss)), f, pays))
 
 # All steps
 # ---------
 
-# for n steps. When Turns.live is a closed def, this is a recursion on n
-def Stocks(n: Nat) -> Type:
+def steps(n: Nat) -> Wl.Many(~Bound(), ~Steps, ~Most, n):
   match n:
-    case 0n: Unit
-    case 1n+m: Stock() & Stock() & Stocks(m)
+    case 0n: Unit{}
+    case 1n+m: (step(), steps(m))
 
-def steps(n: Nat, h: Stocks(n)) -> Wl.Many(~Bound(), ~Steps, ~Most, n):
-  match n h:
-    case 0n _: Unit{}
-    case 1n+m Tuple{a, Tuple{b, c}}: (step(a, b), steps(m, c))
+# FACT
+def wasm() -> Sp.Work.law(~Tune.layout(), ~Tune.limits()):
+  Wl.helper(~Bound(), ~Steps, ~Most, +n => steps(n), +n => steps(n), Bu.worker.wasm(), Bu.worker.wasm())
 
-# LEMMA
-def wasm(one: @+n: Nat -> Stocks(n), two: @+n: Nat -> Stocks(n)) -> Sp.Work.law(~Tune.layout(), ~Tune.limits()):
-  Wl.helper(~Bound(), ~Steps, ~Most, +n => steps(n, one(n)), +n => steps(n, two(n)), Bu.worker.wasm(), Bu.worker.wasm())
-
-# LEMMA
-def spirv(one: @+n: Nat -> Stocks(n), two: @+n: Nat -> Stocks(n)) -> Sp.Work.law(~Spirv.layout(), ~Spirv.limits()):
-  Wl.spirv(wasm(one, two))
+# FACT
+def spirv() -> Sp.Work.law(~Spirv.layout(), ~Spirv.limits()):
+  Wl.spirv(wasm())

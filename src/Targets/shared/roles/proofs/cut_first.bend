@@ -51,6 +51,11 @@ def Beside.fn(b: Nc.Beside) -> Nt.Fn:
     case Nc.Beside{_, _, _, Fl.Frame{g, _}, _, _}:
       g
 
+# g is the frame that some block with a cut pushes first
+def Offers(+bs: Bs(), +g: Nt.Fn) -> Data:
+  A.Ex(Nt.Fn, f => A.Ex(Nat, n => A.Ex(Fl.Code, c => A.Ex(Fl.Code, r =>
+    K.P2({Fl.Block.find(bs, f) == Some{Fl.Block{f, Fl.Way.frame{}, n, c}} : Maybe<&2, Fl.Block>}, K.P2({Cu.Code.cut(c, n, [0n], Cu.End.call{}) == Some{r} : F.MC()}, {Push.of(c) == Some{g} : Maybe<&2, Nt.Fn>}))))))
+
 def First(+c: Fl.Code, +b: Nc.Beside) -> Data:
   {Push.of(c) == Some{Beside.fn(b)} : Maybe<&2, Nt.Fn>}
 
@@ -207,3 +212,21 @@ def found(k: Nat, +bs: Bs(), +c: Fl.Code, +h0: Nc.Holes(), +hs: Nc.Holes(), +v: 
       K.none.some(Nc.Beside, First(c, b), b, h)
     case 1n+(+m):
       code.found(c, m, bs, h0, hs, v, c2, e, b, js, u, q, h, +d => +i0 => +ks => +w => +r => +u2 => q2 => h2 => found(m, bs, d, i0, ks, w, r, e, b, js, u2, q2, h2))
+
+# The frame of a place
+# --------------------
+
+def start(ok: Bool, +k: Nat, +bs: Bs(), +n: Nat, +c: Fl.Code, +hs: Nc.Holes(), +v: Fl.Val, +r: Fl.Code, +b: Nc.Beside, +u: Q.In([0n], hs), +q: {Nat.is_eq(n, Fl.Val.length(v)) == ok : Bool},
+  +t: {Cu.Code.cut(c, n, [0n], Cu.End.call{}) == Some{r} : F.MC()}, h: {Nc.Beside.find(k, bs, Fl.Step.start(ok, c, v, Nil{}), hs) == Some{b} : Wa.MB()}) -> First(c, b):
+  match ok:
+    case True{}:
+      found(k, bs, c, [0n], hs, v, r, Cu.End.call{}, b, Nil{}, u, (%K.eq.nat(n, Fl.Val.length(v), q) : {Cu.Code.cut(c, _, [0n], Cu.End.call{}) == Some{r} : F.MC()}; t), h)
+    case False{}:
+      Wa.not.found(First(c, b), Nc.Beside.find(k, bs, Fl.Step.wrong{}, hs), Nc.Beside.find(k, bs, Fl.Step.wrong{}, hs), b, {==}, Wa.find.wrong(k, bs, hs), h)
+
+# FACT: b comes after the frame f, whose block has a cut
+def offers(+k: Nat, +bs: Bs(), +f: Nt.Fn, +n: Nat, +c: Fl.Code, +r: Fl.Code, +vs: Fl.Val, +x: Fl.Val, +hs: Nc.Holes(), +b: Nc.Beside, u: Q.In([0n], hs),
+  +d: {Fl.Block.find(bs, f) == Some{Fl.Block{f, Fl.Way.frame{}, n, c}} : Maybe<&2, Fl.Block>}, +t: {Cu.Code.cut(c, n, [0n], Cu.End.call{}) == Some{r} : F.MC()}, h: {Nc.Beside.find(k, bs, Fl.Step.ret(bs, x, [Fl.Frame{f, vs}]), hs) == Some{b} : Wa.MB()}) ->
+  Offers(bs, Beside.fn(b)):
+  (f, (n, (c, (r, (d, (t, start(Nat.is_eq(n, Fl.Val.length(Fl.Val.con{x, vs})), k, bs, n, c, hs, Fl.Val.con{x, vs}, r, b, u, {==}, t,
+    (%d : {Nc.Beside.find(k, bs, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{x, vs}, Nil{}), hs) == Some{b} : Wa.MB()}; h))))))))

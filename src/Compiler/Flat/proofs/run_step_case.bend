@@ -154,8 +154,8 @@ def two.steps(+hc: Fl.Code, +mc: Fl.Code, +k: List<&2, Word(8n)>, +r0: Nat, +j0:
   +bs = Fs.Prog.blocks(p)
   Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.norm{Fl.Atom.loc{j0}, c}, env, fs}, Fl.State{c, env1, fs},
     Equal.trans(Fl.Step, Fl.State.step(bs, Fl.State{Fl.Code.norm{Fl.Atom.loc{j0}, c}, env, fs}), Fl.Step.bind(Fl.Val.norm(u), c, env, fs), Fl.Step.next{Fl.State{c, env1, fs}}, Ap.norm.step(Fl.Atom.loc{j0}, c, env, fs, bs, u, e2, tu),
-      Equal.cong(Maybe<&2, Fl.Val>, Fl.Step, z => Fl.Step.bind(z, c, env, fs), Fl.Val.norm(u), Some{w}, ew)), {==},
-    Sk.quiet(p, x, n0, q, Fl.State{c, env1, fs}, s2, Equal.trans(Fl.Step, Fl.State.step(bs, Fl.State{c, env1, fs}), Fl.Step.arm(w, k, r0, hc, Fl.Code.stuck{}, mc, env1, fs), Fl.Step.next{s2}, arm.step(w, k, r0, hc, mc, env1, n, fs, bs, Ap.last.at(env, w, n, s)), ea), {==}, h))
+      Equal.cong(Maybe<&2, Fl.Val>, Fl.Step, z => Fl.Step.bind(z, c, env, fs), Fl.Val.norm(u), Some{w}, ew)), {==}, {==},
+    Sk.quiet(p, x, n0, q, Fl.State{c, env1, fs}, s2, Equal.trans(Fl.Step, Fl.State.step(bs, Fl.State{c, env1, fs}), Fl.Step.arm(w, k, r0, hc, Fl.Code.stuck{}, mc, env1, fs), Fl.Step.next{s2}, arm.step(w, k, r0, hc, mc, env1, n, fs, bs, Ap.last.at(env, w, n, s)), ea), {==}, {==}, h))
 
 # The three ways
 # --------------
