@@ -29,7 +29,7 @@ struct Resident(Option<Machine>);
 unsafe impl Send for Resident {}
 
 /// open: whether there is a device, when that is known. next: the step to do. bytes: what the last step gave, or why it failed.
-struct State { open: Option<bool>, busy: bool, over: bool, next: Option<Parts>, status: u32, bytes: Vec<u8>, machine: Resident }
+struct State { open: Option<bool>, busy: bool, over: bool, next: Option<Parts>, status: u32, bytes: Vec<u8>, dispatches: u64, machine: Resident }
 
 pub struct Slot { state: Arc<(Mutex<State>, Condvar)>, over: Arc<AtomicBool>, thread: Option<std::thread::JoinHandle<()>> }
 
@@ -74,6 +74,7 @@ unsafe fn serve(state: &(Mutex<State>, Condvar), over: Arc<AtomicBool>, o: Optio
         if end.0 != REQUEST { fault.get_or_insert_with(|| end.clone()); }
         let mut s = lock.lock().unwrap();
         (s.status, s.bytes) = end;
+        s.dispatches = machine.as_ref().map_or(0, |m| m.tally.dispatches);
     }
     if let Some(m) = machine { m.free() }
 }
@@ -91,7 +92,7 @@ pub unsafe extern "C" fn spv_new(program: *const u8, size: u64, device: *const u
         ..Options::default()
     };
     let program = bytes(program, size);
-    let state = Arc::new((Mutex::new(State { open: None, busy: true, over: false, next: None, status: READY, bytes: vec![], machine: Resident(None) }), Condvar::new()));
+    let state = Arc::new((Mutex::new(State { open: None, busy: true, over: false, next: None, status: READY, bytes: vec![], dispatches: 0, machine: Resident(None) }), Condvar::new()));
     let (its, over) = (state.clone(), Arc::new(AtomicBool::new(false)));
     let its_over = over.clone();
     Box::into_raw(Box::new(Slot { state, over, thread: Some(std::thread::spawn(move || serve(&its, its_over, o, program))) }))
@@ -122,13 +123,14 @@ pub unsafe extern "C" fn spv_is_done(slot: &Slot, limit: u64) -> bool {
 }
 
 /// Waits for the end of the step, and gives how it ended. to: gets the address and the number of the bytes that it gave, which
-/// stay until the next step.
+/// stay until the next step, and how many dispatches the machine did so far.
 #[no_mangle]
 pub unsafe extern "C" fn spv_wait(slot: &Slot, to: *mut u64) -> u32 {
     let (lock, bell) = &*slot.state;
     let s = bell.wait_while(lock.lock().unwrap(), |s| s.busy).unwrap();
     *to = s.bytes.as_ptr() as u64;
     *to.add(1) = s.bytes.len() as u64;
+    *to.add(2) = s.dispatches;
     s.status
 }
 
