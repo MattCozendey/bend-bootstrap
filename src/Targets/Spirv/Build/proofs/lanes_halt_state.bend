@@ -136,14 +136,14 @@ def hear(+bu: Mm.Buffers, +two: Nat, +mo: U32, +rest: Lanes(), +notes: Spots(), 
 # the words of the slice that matter, by the values that Halt reads
 def Links(q: Hr.Vals, +bu: Mm.Buffers, +two: Nat, +mo: U32, +rest: Lanes(), +notes: Spots(), +p: U32, +b: Nat, +hn: Nat, +c0: U32) -> Data:
   match q:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st}:
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st}:
       Gc.And(Gc.And({la == 0 : U32}, {gd == S.Bytes(b) : U32}), Gc.And(Gc.And({ho == S.Bytes(hn) : U32}, {cl == c0 : U32}), Hear(bu, two, mo, rest, notes, p, c0, many, ud, aw)))
 
 def links(q: Hr.Vals, +bu: Mm.Buffers, +two: Nat, +mo: U32, +rest: Lanes(), +notes: Spots(), +p: U32, +n1: U32, +c: U32, +b: Nat, +hn: Nat, +c0: U32, +al: V.All(Hr.Before(q), Ln.Areas(Ln.Halves(two)), 0, bu), +l0: S.Link.is(bu, two, G.At.last(), 0), +lg: S.Link.is(bu, two, G.At.ground(), S.Bytes(b)), +lh: S.Link.is(bu, two, G.At.hole(), S.Bytes(hn)), +lc: S.Link.is(bu, two, G.At.class(), c0), +pa: N.Pieces.are(bu, two, mo, p, n1, c),
   h: Hp.Ex(List<&2, Nat>, us => Hp.Ex(U32, used => Hp.Ex(U32, a1 => Ht.Heard(bu, two, mo, rest, notes, p, n1, c, us, used, a1))))) -> Links(q, bu, two, mo, rest, notes, p, b, hn, c0):
   match q al:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +a0:
-      +ps = {Y.Words(la, gd, ho, many, ud, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st) : V.Cells()}
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +a0:
+      +ps = {Y.Words(la, gd, ho, many, ud, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st) : V.Cells()}
       ((Hg0.link.same(bu, two, G.At.last(), la, 0, Hx.link.find(ps, bu, two, 127n, la, a0, {==}), l0), Hg0.link.same(bu, two, G.At.ground(), gd, S.Bytes(b), Hx.link.find(ps, bu, two, 124n, gd, a0, {==}), lg)),
         ((Hg0.link.same(bu, two, G.At.hole(), ho, S.Bytes(hn), Hx.link.find(ps, bu, two, 125n, ho, a0, {==}), lh), Hg0.link.same(bu, two, G.At.class(), cl, c0, Hx.link.find(ps, bu, two, 100n, cl, a0, {==}), lc)),
           hear(bu, two, mo, rest, notes, p, n1, c, c0, many, ud, aw, Hx.link.find(ps, bu, two, 55n, many, a0, {==}), lc, Hx.link.find(ps, bu, two, 80n, ud, a0, {==}), Hx.link.find(ps, bu, two, 84n, aw, a0, {==}), pa, h)))
@@ -154,7 +154,7 @@ def Read(+q: Hr.Vals, +rest: Lanes(), +notes: Spots(), +p: U32, +mo: U32, +pc: U
 
 def reads(q: Hr.Vals, +bu: Mm.Buffers, +two: Nat, +mo: U32, +rest: Lanes(), +notes: Spots(), +p: U32, +pc: U32, +b: Nat, +hn: Nat, +c0: U32, +hc: Mn.Class(c0), +pe: {pc == Pt.Piece.of(c0) : U32}, +nz: {U32.is_eq(S.Bytes(b), 0) == False{} : Bool}, h: Links(q, bu, two, mo, rest, notes, p, b, hn, c0)) -> Read(q, rest, notes, p, mo, pc, b, hn, c0):
   match q h:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} Tuple{Tuple{+e0, +eg}, Tuple{Tuple{+eh, +ec}, Tuple{+us, Tuple{+pu, +to}}}}:
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} Tuple{Tuple{+e0, +eg}, Tuple{Tuple{+eh, +ec}, Tuple{+us, Tuple{+pu, +to}}}}:
       (us, (pu, ((eg, (%Equal.sym(U32, gd, S.Bytes(b), eg) : {U32.is_ne(_, 0) == True{} : Bool}; Equal.cong(Bool, Bool, t => Bool.not(t), U32.is_eq(S.Bytes(b), 0), False{}, nz))), (eh, ((ec, pe), (hc, (to, (%Equal.sym(U32, la, 0, e0) : {U32.is_eq(_, 1) == False{} : Bool}; {==}))))))))
 
 # All together
@@ -208,8 +208,8 @@ def with.check(+y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest:
 
 def class.read(q: Hr.Vals, +bu: Mm.Buffers, +two: Nat, +al: V.All(Hr.Before(q), Ln.Areas(Ln.Halves(two)), 0, bu)) -> S.Link.is(bu, two, G.At.class(), Hx.Class(q)):
   match q al:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +a0:
-      Hx.link.find(Y.Words(la, gd, ho, many, ud, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st), bu, two, 100n, cl, a0, {==})
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +a0:
+      Hx.link.find(Y.Words(la, gd, ho, many, ud, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st), bu, two, 100n, cl, a0, {==})
 
 # LEMMA: THE WAY INTO A STOP, FROM THE STATE. q: what Halt reads, vs: its variables; pc: the pages of a piece, as the class gives them. The lane may be in any mode with a checkpoint
 def halts(+y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +bk: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +two: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +bu: Mm.Buffers, +mo: U32, +p: U32, +n1: U32, +c: U32, +q: Hr.Vals, +vs: List<&2, U32>, +n: U32, +pc: U32, +wi: U32, +la: Laid(y), +rr: Hr.Ready(q, vs, bu, two, n, 0, mo, pc, wi), +ep: {pc == Pt.Piece.of(Hx.Class(q)) : U32}, h: Here(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, bk, nn, tp, two, ms, fx, k, d, ws, xs, bu, mo, p, n1, c)) -> Halts(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, bk, nn, tp, two, ms, fx, k, d, ws, xs, bu, mo, p, n1, c, q, vs, n, pc, wi):

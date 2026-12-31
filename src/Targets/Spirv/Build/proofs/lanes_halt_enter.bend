@@ -59,7 +59,7 @@ def Lanes() -> Data:
 # the words of the machine that Halt reads: the checkpoint ends at b, the hole has hn words, the pieces are of the class c and use us pages, and the word of the last stop is not 1
 def Reads(q: Hr.Vals, +mo: U32, +pc: U32, +b: Nat, +hn: Nat, +us: List<&2, Nat>, +c: U32) -> Data:
   match q:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st}:
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st}:
       Gc.And(Gc.And({gd == S.Bytes(b) : U32}, {U32.is_ne(gd, 0) == True{} : Bool}), Gc.And({ho == S.Bytes(hn) : U32}, Gc.And(Gc.And({cl == c : U32}, {pc == Pt.Piece.of(c) : U32}),
         Gc.And(Mn.Class(c), Gc.And(Hn.Told(U32.is_eq(mo, G.Mode.many()), us, many, c, Me.Pick(aw, U32.mul(many, Pt.Piece.of(c)), ud)), {U32.is_eq(la, 1) == False{} : Bool})))))
 
@@ -85,19 +85,19 @@ def Enters(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: U32,
 
 def known(q: Hr.Vals, +mo: U32, +pc: U32, +hp: Nat, +l: Nat, +top: Nat, +start: Nat, +lim: Nat, +b: Nat, +hn: Nat, +us: List<&2, Nat>, +c: U32, +few: Hn.Few(us, N.Piece.pages(c)), va: Hr0.Vals.are(q, hp, l, top, start, lim), h: Reads(q, mo, pc, b, hn, us, c)) -> Hd.Known(q, mo, pc, hp, l, top, start, lim, b, hn, us, c):
   match q va h:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} v0 Tuple{a, Tuple{x, Tuple{y, Tuple{z, Tuple{t, _}}}}}:
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} v0 Tuple{a, Tuple{x, Tuple{y, Tuple{z, Tuple{t, _}}}}}:
       (v0, (a, (x, (y, (z, (few, t))))))
 
 def not.last(q: Hr.Vals, +mo: U32, +pc: U32, +b: Nat, +hn: Nat, +us: List<&2, Nat>, +c: U32, h: Reads(q, mo, pc, b, hn, us, c)) -> {U32.is_eq(Hd.Last.is(q), 1) == False{} : Bool}:
   match q h:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, e}}}}}:
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, e}}}}}:
       e
 
 # some word that Halt does not write
 def some.miss(q: Hr.Vals, +two: Nat, +sm: Sw.Small(two)) -> R.Miss(Hr.Before(q), Ln.Areas(Ln.Halves(two)), 0, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), 0, 0n, 17)):
   match q:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st}:
-      Mw.misses(Hr.Before(Hr.Vals{la, gd, ho, many, ud, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st}), 0n, 17, Ln.Areas(Ln.Halves(two)), Ln.fine(two, sm), {==}, {==}, {==})
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st}:
+      Mw.misses(Hr.Before(Hr.Vals{la, gd, ho, many, ud, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st}), 0n, 17, Ln.Areas(Ln.Halves(two)), Ln.fine(two, sm), {==}, {==}, {==})
 
 def number.fits(+g: Nat, +h: Mn.Near(g)) -> Mn.Fits(g):
   Ei.small.fits(g, Hn.bytes.fits(g, h))
@@ -123,7 +123,7 @@ def Classed(+q: Hr.Vals, +c: U32) -> Data:
 
 def classed(q: Hr.Vals, +mo: U32, +pc: U32, +b: Nat, +hn: Nat, +us: List<&2, Nat>, +c: U32, h: Reads(q, mo, pc, b, hn, us, c)) -> Classed(q, c):
   match q h:
-    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} Tuple{_, Tuple{_, Tuple{Tuple{e, _}, Tuple{l, _}}}}:
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} Tuple{_, Tuple{_, Tuple{Tuple{e, _}, Tuple{l, _}}}}:
       (e, class.lt(c, l))
 
 # where the cells go in a stop that is not the last one

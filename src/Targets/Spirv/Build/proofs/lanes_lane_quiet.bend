@@ -27,6 +27,7 @@ import ../../Machine/proofs/pass_end.bend as Pe
 import ../../Machine/proofs/pass_far.bend as Pf
 import ../../Machine/proofs/passes.bend as Pa
 import ../../Machine/proofs/passes_count.bend as Pc
+import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
@@ -123,12 +124,18 @@ def bank(+r: U32, h: {U32.is_lt(r, 2) == True{} : Bool}) -> Bank(r):
   %Br.bit.of(r, h) : Bank(_)
   bank.bit(U32.is_eq(r, 1))
 
+# 64 slices fit in the buffer
+def many.fits(+two: Nat, +size: Nat, +fs: {Nu.fits(Nm.n30(), size) == True{} : Bool}, +le: Gc.Le(Nat.mul(64n, Sl.Slice.size(two)), size)) -> Gc.And(Pc.Fits(Nat.mul(64n, Sl.Slice.size(two))), Sw.Small(two)):
+  +g = Nu.fits.le(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two)), size, le, fs)
+  +one = Nu.fits.le(Nm.n30(), Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), En.one.many(two), g)
+  (Nu.fits.more(Nm.n30(), 2n, Nat.mul(64n, Sl.Slice.size(two)), g), (Nu.fits.more(Nm.n30(), 2n, Sl.Slice.size(two), one), one))
+
 # the numbers of the lane, from the buffers when it has saved its words
 def sized(+l: Nat, +two: Nat, +w: Nat, d: M.Disp, +bs: Mm.Buffers, +us: Mm.Buffers, +hl: Gc.Le(1n+l, w), +hw: Gc.Le(w, 64n), +e: {Mm.Buffers.at(us, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}, f: M.Fits(d, two, w, us)) -> En.Sized(l, two, bs):
   match d f:
     case M.Disp{+n, +size, +k} Tuple{_, Tuple{_, Tuple{Tuple{_, +fs}, Tuple{+le, Tuple{+h3, _}}}}}:
       (K.le.trans(1n+l, w, 64n, hl, hw), (Equal.trans(Maybe<&2, U32>, Me.Read(bs, 3, 4), Me.Read(us, 3, 4), Some{Gr.U(two)}, Pe.buf.read(us, bs, 3, 4, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(us, 3), Mm.Buffers.at(bs, 3), e)), h3),
-        Pf.fits.below(Nat.mul(64n, Sl.Slice.size(two)), U32.to_nat(size), Nu.fits.more(Nm.n30(), 2n, U32.to_nat(size), fs), K.le.trans(Nat.mul(64n, Sl.Slice.size(two)), Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), U32.to_nat(size), Li.le([Nat.mul(64n, Sl.Slice.size(two))], [], Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.k{64n}}, Unit{}, {==}), le))))
+        many.fits(two, U32.to_nat(size), fs, K.le.trans(Nat.mul(64n, Sl.Slice.size(two)), Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), U32.to_nat(size), Li.le([Nat.mul(64n, Sl.Slice.size(two))], [], Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.k{64n}}, Unit{}, {==}), le))))
 
 def frame.many(+n: U32, +two: Nat, +s: Nat, +vs: Vs(), +bs: Mm.Buffers, +i: Nat, +hb: Tw.Is(vs, G.Base(), Gr.U(s)), +v: {Lv.Eval(Pe.At(), n, vs, bs) == Some{Gr.U(i)} : Maybe<&2, U32>}, k: Gc.Alt(Gc.And(Tw.Is(vs, Ma.Many.var(), 1), Gc.Le(2n+i, Sl.Slice.links(two))), Gc.And(Tw.Is(vs, Ma.Many.var(), 2), Gc.Le(4n+i, Sl.Slice.links(two))))) ->
     Gc.Alt(Gc.And(Pe.Aims(n, vs, bs, Gr.U(s), Gr.U(i), 1), Gc.Le(2n+i, Sl.Slice.links(two))), Gc.And(Pe.Aims(n, vs, bs, Gr.U(s), Gr.U(i), 2), Gc.Le(4n+i, Sl.Slice.links(two)))):
@@ -188,14 +195,38 @@ def wants.after(l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(
     case 1n+(+p) Tuple{a, c}:
       (En.var.after(1n+p, two, b, vs, bs, ws, cs, G.Wish(), 0, e, {==}, a), En.var.after(1n+p, two, b, vs, bs, ws, cs, G.Flat(), 0, e, {==}, c))
 
-def learns.after(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), w: L.Learns(Me.St{vs, bs})) -> L.Learns(Me.St{ws, cs}):
+def learns.after(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), +rm: Le.Room(vs), ag: Gc.Alt(Tw.Is(vs, G.Again(), 1), Tw.Is(vs, G.Again(), 0)), +p: Pe.Parts(Gr.U(l), vs, bs, ws, cs), w: L.Learns(Me.St{vs, bs})) -> L.Learns(Me.St{ws, cs}):
   match w:
     case Inl{a}:
       Inl{En.var.after(l, two, b, vs, bs, ws, cs, G.Late.var(), 0, e, {==}, a)}
     case Inr{Inl{a}}:
       Inr{Inl{En.var.after(l, two, b, vs, bs, ws, cs, G.Late.var(), 1, e, {==}, a)}}
-    case Inr{Inr{(a, (c, d))}}:
-      Inr{Inr{(En.var.after(l, two, b, vs, bs, ws, cs, G.Mode(), G.Mode.new(), e, {==}, a), (En.var.after(l, two, b, vs, bs, ws, cs, G.Ent(), 0, e, {==}, c), En.var.after(l, two, b, vs, bs, ws, cs, G.Join(), 0, e, {==}, d)))}}
+    case Inr{Inr{((u, +v), (a, (+c, d)))}}:
+      Inr{Inr{((En.var.after(l, two, b, vs, bs, ws, cs, G.Late.var(), 2, e, {==}, u), En.aged.of(Gr.U(l), vs, bs, ws, cs, rm, c, v, ag, p)), (En.var.after(l, two, b, vs, bs, ws, cs, G.Mode(), G.Mode.new(), e, {==}, a), (En.var.after(l, two, b, vs, bs, ws, cs, G.Ent(), 0, e, {==}, c), En.var.after(l, two, b, vs, bs, ws, cs, G.Join(), 0, e, {==}, d))))}}
+
+# the first lane has nothing left to say
+def alone.after(l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), w: L.Alone(l, two, bs)) -> L.Alone(l, two, cs):
+  match l w:
+    case 0n a:
+      link.after(two, b, vs, bs, ws, cs, 104n, 0, e, {==}, a)
+    case 1n+_ _:
+      Unit{}
+
+# no wrong jump is behind the lane
+def ask.by(m: Maybe<&2, U32>, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +e: Sh.Exp, +rm: Le.Room(vs), +h: {Lv.Eval(Tw.X(e), n, vs, bs) == m : Maybe<&2, U32>}) -> {L.Ask(e, n, Me.St{vs, bs}) == Maybe.default(&2, U32, m, 0) : U32}:
+  match m:
+    case None{}:
+      %Equal.sym(Maybe<&2, U32>, Lv.Eval(Tw.X(e), n, vs, bs), None{}, h) : {L.Asked(Maybe.bind(&2, U32, Me.St, _, y => Lv.Run(Ma.End(), n, Me.With(U32, vs, G.T(), 0, y), bs))) == 0 : U32}
+      {==}
+    case Some{+x}:
+      ask.is(e, n, vs, bs, x, rm, h)
+
+def sound.after(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), +r: Lv.Ran(Pe.End(), Gr.U(l), vs, bs, ws, cs), +rm: Le.Room(vs), +rw: Le.Room(ws), h: L.Sound(Gr.U(l), Me.St{vs, bs})) -> L.Sound(Gr.U(l), Me.St{ws, cs}):
+  +m = Lv.Eval(En.Six(), Gr.U(l), vs, bs)
+  +q = Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6))
+  +a = ask.by(Lv.Eval(En.Six(), Gr.U(l), vs, bs), Gr.U(l), vs, bs, Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), rm, {==})
+  +c = ask.by(Lv.Eval(En.Six(), Gr.U(l), vs, bs), Gr.U(l), ws, cs, Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), rw, En.six.same(l, two, b, vs, bs, ws, cs, e, r))
+  (%Equal.trans(U32, L.Ask(q, Gr.U(l), Me.St{vs, bs}), Maybe.default(&2, U32, m, 0), L.Ask(q, Gr.U(l), Me.St{ws, cs}), a, Equal.sym(U32, L.Ask(q, Gr.U(l), Me.St{ws, cs}), Maybe.default(&2, U32, m, 0), c)) : {U32.is_ne(_, 0) == False{} : Bool}; h)
 
 # The frame that it watches
 # -------------------------
@@ -231,8 +262,21 @@ def watches.after(+c: Sh.Code, +l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.B
       watches.now(Gr.U(l), ws, cs, rw, En.top.after(l, two, b, vs, bs, ws, cs, k0, le, e, he, Inl{a}))
     case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inl{t}}}:
       watches.now(Gr.U(l), ws, cs, rw, En.top.after(l, two, b, vs, bs, ws, cs, k0, le, e, he, Inr{(a, t)}))
-    case _ Inr{Tuple{+a, Inr{s}}}:
+    case _ Inr{Tuple{+a, Inr{Tuple{s, _}}}}:
       watches.then(c, Gr.U(l), vs, bs, ws, cs, a, Pe.parts(Gr.U(l), vs, bs, ws, cs, r), ry, s)
+
+def phase.now(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), +rw: Le.Room(ws), +ep: U32, +sm: Sw.Small(two), +ek: N.Lane.link(cs, two, l, G.At.epoch(), ep), +k0: Nat, +he: Tw.Is(vs, G.Ent(), Gr.U(k0)), +le: Gc.Le(k0, 24n), a: En.Settled(Gr.U(l), vs, bs)) -> L.Stays(L.Phase.code(), Gr.U(l), Me.St{ws, cs}):
+  En.phase.now(Gr.U(l), ws, cs, rw, En.top.after(l, two, b, vs, bs, ws, cs, k0, le, e, he, a), En.phase.there(l, two, b, k0, ws, cs, G.At.epoch(), ep, sm, le, En.var.after(l, two, b, vs, bs, ws, cs, G.Ent(), Gr.U(k0), e, {==}, he), En.placed.after(l, two, b, vs, bs, ws, cs, e), ek))
+
+# the phase is the word of the last entry
+def phase.after(+c: Sh.Code, +l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), +r: Lv.Ran(Pe.End(), Gr.U(l), vs, bs, ws, cs), +rw: Le.Room(ws), +ep: U32, +sm: Sw.Small(two), +ek: N.Lane.link(cs, two, l, G.At.epoch(), ep), f: Lc.Few(Me.St{vs, bs}), k: Lc.Looks.by(c, Gr.U(l), Me.St{vs, bs})) -> L.Stays(L.Phase.code(), Gr.U(l), Me.St{ws, cs}):
+  match f k:
+    case Tuple{+k0, Tuple{+he, +le}} Inl{+a}:
+      phase.now(l, two, b, vs, bs, ws, cs, e, rw, ep, sm, ek, k0, he, le, Inl{a})
+    case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inl{+t}}}:
+      phase.now(l, two, b, vs, bs, ws, cs, e, rw, ep, sm, ek, k0, he, le, Inr{(a, t)})
+    case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inr{Tuple{_, +p}}}}:
+      En.phase.stays(l, two, b, vs, bs, ws, cs, k0, le, e, rw, En.var.after(l, two, b, vs, bs, ws, cs, G.Ent(), Gr.U(k0), e, {==}, he), a, p, En.placed.after(l, two, b, vs, bs, ws, cs, e), Pe.parts(Gr.U(l), vs, bs, ws, cs, r))
 
 def looks.again(+c: Sh.Code, +n: U32, +vs: Vs(), +bs: Mm.Buffers, k: Lc.Looks.by(c, n, Me.St{vs, bs})) -> Gc.Alt(Tw.Is(vs, G.Again(), 1), Tw.Is(vs, G.Again(), 0)):
   match k:
@@ -254,7 +298,7 @@ def banks.low(+bs: Mm.Buffers, +two: Nat, +r: U32, +o: Nat, +w: Nat, h: N.Banks.
     case (a, _):
       a
 
-def open.low(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, h: Gc.Alt(L.Open.on(t, l, w0, a, bs), Gc.Alt(L.Open.off(t, l, w0, a, bs), L.Open.stop(t, l, w0, a, bs)))) -> {U32.is_lt(L.Turn.r(t), 2) == True{} : Bool}:
+def open.low(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, h: Gc.Alt(L.Open.on.far(i, t, l, w0, a, bs), Gc.Alt(L.Open.off.far(i, t, l, w0, a, bs), L.Open.stop.far(i, t, l, w0, a, bs)))) -> {U32.is_lt(L.Turn.r(t), 2) == True{} : Bool}:
   match t h:
     case N.Turn{+g, +q, +s, +r, +e, +w} Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, k}}}}}}}}}:
       banks.low(bs, N.Prog.two(g), r, l, w, k)
@@ -268,10 +312,10 @@ def loaded.wide(t: N.Turn, +bs: Mm.Buffers, h: N.Loaded(t, bs)) -> Gc.Le(M.Turn.
     case N.Turn{N.Prog{_, _, _, _, _, _}, _, _, _, _, _} Tuple{a, _}:
       a
 
-def open.facts(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, h: L.Open(t, l, w0, a, bs)) -> Gc.And({U32.is_lt(L.Turn.r(t), 2) == True{} : Bool}, Gc.Le(M.Turn.w(t), 64n)):
+def open.facts(+i: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, h: L.Open.far(i, t, l, w0, a, bs)) -> Gc.And({U32.is_lt(L.Turn.r(t), 2) == True{} : Bool}, Gc.Le(M.Turn.w(t), 64n)):
   match h:
     case ((a1, _), (_, (_, d))):
-      (open.low(t, l, w0, a, bs, a1), loaded.wide(t, bs, d))
+      (open.low(i, t, l, w0, a, bs, a1), loaded.wide(t, bs, d))
 
 # the numbers of the lane, and that the pass ends. us: the buffers when it has saved its words
 def ended.of(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +us: Mm.Buffers, +xs: Vs(), +bd: Lc.Bound(h), k: L.Known(h, Me.St{vs, bs}), sl: Lc.Slot(L.Here.two(h), Me.St{vs, bs}), +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), +rw: Lv.Ran(G.Group.slice(L.Save.code()), L.Here.n(h), ws, cs, xs, us),
@@ -291,13 +335,20 @@ def ended.of(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers,
 def Ready(+h: L.Here, +y: Me.St) -> Data:
   Gc.And(L.Var(y, G.Stage(), 0), Gc.And(L.Knows(h, y), Gc.And(L.Watches(L.Here.n(h), y), En.Turns(C.St.vs(y)))))
 
-def ready.of(+c: Sh.Code, +h: L.Here, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: Le.Room(vs), +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), +e: En.Ended(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs), v: Lc.Lane.vars(h, Me.St{vs, bs}), +k: Lc.Looks.by(c, L.Here.n(h), Me.St{vs, bs}), f: Lc.Few(Me.St{vs, bs}),
+def sized.small(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, e: En.Ended(l, two, b, vs, bs, ws, cs)) -> Sw.Small(two):
+  match e:
+    case (_, ((_, (_, (_, +g))), _)):
+      g
+
+def ready.of(+c: Sh.Code, +h: L.Here, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: Le.Room(vs), +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), +e: En.Ended(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs), v: Lc.Lane.vars(h, Me.St{vs, bs}), +k: Lc.Looks.by(c, L.Here.n(h), Me.St{vs, bs}), +f: Lc.Few(Me.St{vs, bs}),
     +ry: {L.Does(c, L.Here.n(h), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}) -> Ready(h, Me.St{ws, cs}):
   match v:
-    case ((kn, lo), (wa, (st, (ru, (fa, (_, le)))))):
+    case ((kn, lo), (wa, (st, (ru, (fa, (_, (le, (+ek, (sp, (so, al)))))))))):
       +p = Pe.parts(L.Here.n(h), vs, bs, ws, cs, r)
+      +rw = Pe.room(Pe.End(), L.Here.n(h), vs, bs, ws, cs, rm, r)
+      +ey = En.lane.link(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, 47n, L.Turn.e(L.Here.t(h)), e, {==}, ek)
       (En.var.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, G.Stage(), 0, e, {==}, st), ((known.after(h, b, vs, bs, ws, cs, e, r, kn), (En.lo.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, lo), (wants.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, wa),
-        (En.var.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, G.Fail(), 0, e, {==}, fa), (En.goes.of(L.Here.n(h), vs, bs, ws, cs, rm, p), (En.again.of(L.Here.n(h), vs, bs, ws, cs, rm, looks.again(c, L.Here.n(h), vs, bs, k), p), learns.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, le))))))),
+        (En.var.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, G.Fail(), 0, e, {==}, fa), (En.goes.of(L.Here.n(h), vs, bs, ws, cs, rm, p), (En.again.of(L.Here.n(h), vs, bs, ws, cs, rm, looks.again(c, L.Here.n(h), vs, bs, k), p), (learns.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, rm, looks.again(c, L.Here.n(h), vs, bs, k), p, le), (ey, (phase.after(c, L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, r, rw, L.Turn.e(L.Here.t(h)), sized.small(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e), ey, f, k), (sp, (sound.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, r, rm, rw, so), alone.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, al)))))))))))),
           (watches.after(c, L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, r, Pe.room(Pe.End(), L.Here.n(h), vs, bs, ws, cs, rm, r), ry, f, k), En.run.of(L.Here.n(h), vs, bs, ws, cs, rm, ru, p))))
 
 # what the lane saves here
@@ -342,7 +393,7 @@ def tail.join(+c: Sh.Code, +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +c
 def tail.go(+c: Sh.Code, +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +bd: Lc.Bound(h), q: Lc.Called.by(c, h, Me.St{vs, bs}), +ec: {L.Does(c, L.Here.n(h), Me.St{vs, bs}) == L.Does(Lc.Quiet.code(), L.Here.n(h), Me.St{vs, bs}) : Maybe<&2, Me.St>}) -> Tail.on(h, Me.St{vs, bs}):
   match q:
     case ((+v, (+k, (sl, f))), (Me.St{+ws, +cs}, (+r, (Me.St{+xs, +us}, (+rw, (+b, (+i, (m, ((+op, _), (+fi, (z, (sc, wn)))))))))))):
-      tail.join(c, h, vs, bs, ws, cs, xs, us, bd, ec, v, k, sl, f, r, rw, vars.of(h, vs, bs, v), open.facts(L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, us, op), fi, (Me.St{xs, us}, (rw, (b, (i, (m, (op, (fi, (z, (sc, wn))))))))))
+      tail.join(c, h, vs, bs, ws, cs, xs, us, bd, ec, v, k, sl, f, r, rw, vars.of(h, vs, bs, v), open.facts(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, us, op), fi, (Me.St{xs, us}, (rw, (b, (i, (m, (op, (fi, (z, (sc, wn))))))))))
 
 def tail(+c: Sh.Code, +h: L.Here, z: Me.St, +bd: Lc.Bound(h), q: Lc.Called.by(c, h, z), +ec: {L.Does(c, L.Here.n(h), z) == L.Does(Lc.Quiet.code(), L.Here.n(h), z) : Maybe<&2, Me.St>}) -> Tail.on(h, z):
   match z:

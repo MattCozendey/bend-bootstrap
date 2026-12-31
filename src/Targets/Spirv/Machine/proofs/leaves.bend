@@ -270,6 +270,8 @@ type Fact is Data:
   Fact.exp{e: Sh.Exp, n: U32, ds: Mm.Buffers, m: Maybe<&2, U32>}
   # the buffer b
   Fact.buf{b: U32, m: Maybe<&2, Mm.Buffer>}
+  # how many words the buffer b has
+  Fact.size{b: U32, m: Maybe<&2, U32>}
   # all buffers
   Fact.all{ds: Mm.Buffers}
   # how many variables there are
@@ -283,6 +285,8 @@ def Holds(f: Fact, +vs: Vs(), +bs: Mm.Buffers) -> Data:
       {Eval(e, n, vs, ds) == m : Maybe<&2, U32>}
     case Fact.buf{b, m}:
       {Mm.Buffers.at(bs, b) == m : Maybe<&2, Mm.Buffer>}
+    case Fact.size{b, m}:
+      {W.Size(bs, b) == m : Maybe<&2, U32>}
     case Fact.all{ds}:
       {bs == ds : Mm.Buffers}
     case Fact.long{k}:
@@ -295,6 +299,8 @@ def Set.ok(f: Fact, +i: U32) -> Bool:
     case Fact.exp{e, _, _, _}:
       Exp.free(e, i)
     case Fact.buf{_, _}:
+      True{}
+    case Fact.size{_, _}:
       True{}
     case Fact.all{_}:
       True{}
@@ -309,6 +315,8 @@ def Put.ok(f: Fact, +b: U32) -> Bool:
       True{}
     case Fact.buf{c, _}:
       Bool.not(U32.is_eq(c, b))
+    case Fact.size{_, _}:
+      True{}
     case Fact.all{_}:
       False{}
     case Fact.long{_}:
@@ -352,6 +360,8 @@ def holds.set(f: Fact, +i: U32, +x: U32, +vs: Vs(), +bs: Mm.Buffers, +w: {Set.ok
       Equal.trans(Maybe<&2, U32>, Eval(e, n, Me.With(U32, vs, i, 0, x), ds), Eval(e, n, vs, ds), m, eval.with(e, i, x, n, vs, ds, w), h)
     case Fact.buf{_, _}:
       h
+    case Fact.size{_, _}:
+      h
     case Fact.all{_}:
       h
     case Fact.long{+k}:
@@ -371,6 +381,8 @@ def holds.put(f: Fact, +b: U32, +j: U32, +x: U32, +vs: Vs(), +bs: Mm.Buffers, +d
       h
     case Fact.buf{+c, +m}:
       Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(ds, c), Mm.Buffers.at(bs, c), m, buf.other(c, b, j, x, bs, ds, K.not.t(U32.is_eq(c, b), w), W.changed(bs, b, j, x, ds, e)), h)
+    case Fact.size{+c, +m}:
+      Equal.trans(Maybe<&2, U32>, W.Size(ds, c), W.Size(bs, c), m, W.size(bs, b, j, x, ds, c, e), h)
     case Fact.all{+es}:
       K.ff({ds == es : Mm.Buffers}, w)
     case Fact.long{_}:

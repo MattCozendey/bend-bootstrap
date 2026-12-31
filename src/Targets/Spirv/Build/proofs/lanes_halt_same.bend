@@ -55,14 +55,14 @@ def Counted(+bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
 
 def pages(q: Hr.Vals, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +me: U32, +m: U32, +pc: U32, +wi: U32, +a: V.All(Hr.Before(q), Ln.Areas(Ln.Halves(two)), 0, bs), +z: V.All(R.State.ps(Hr.After(q, me, m, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs)) -> {Me.Read(cs, 0, 34) == Me.Read(bs, 0, 34) : Maybe<&2, U32>}:
   match q a z:
-    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +a0 +z0:
-      Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 34), Some{pg}, Me.Read(bs, 0, 34), K.p2.fst({Me.Read(cs, 0, 34) == Some{pg} : Maybe<&2, U32>}, {Ar.Has(Ln.Areas(Ln.Halves(two)), 0n, 34) == True{} : Bool}, V.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi)), 0n, 34, Ar.Num{pg}, Ln.Areas(Ln.Halves(two)), 0, cs, z0, {==})),
-        Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 34), Some{pg}, K.p2.fst({Me.Read(bs, 0, 34) == Some{pg} : Maybe<&2, U32>}, {Ar.Has(Ln.Areas(Ln.Halves(two)), 0n, 34) == True{} : Bool}, V.find(Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st), 0n, 34, Ar.Num{pg}, Ln.Areas(Ln.Halves(two)), 0, bs, a0, {==}))))
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +a0 +z0:
+      Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 34), Some{pg}, Me.Read(bs, 0, 34), K.p2.fst({Me.Read(cs, 0, 34) == Some{pg} : Maybe<&2, U32>}, {Ar.Has(Ln.Areas(Ln.Halves(two)), 0n, 34) == True{} : Bool}, V.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi)), 0n, 34, Ar.Num{pg}, Ln.Areas(Ln.Halves(two)), 0, cs, z0, {==})),
+        Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 34), Some{pg}, K.p2.fst({Me.Read(bs, 0, 34) == Some{pg} : Maybe<&2, U32>}, {Ar.Has(Ln.Areas(Ln.Halves(two)), 0n, 34) == True{} : Bool}, V.find(Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st), 0n, 34, Ar.Num{pg}, Ln.Areas(Ln.Halves(two)), 0, bs, a0, {==}))))
 
 def counted(+q: Hr.Vals, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +me: U32, +m: U32, +pc: U32, +wi: U32, +cs: Mm.Buffers, +h: Hr.Ready(q, vs, bs, two, n, me, m, pc, wi), +d: Hr.Done(q, vs, bs, two, n, me, m, pc, wi, cs), +sm: Sw.Small(two), +g: {Me.Read(cs, 0, 34) == Me.Read(bs, 0, 34) : Maybe<&2, U32>}) -> Counted(bs, cs):
   match q h d:
-    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +h0 +d0:
-      +q0 = {Hr.Vals{la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st} : Hr.Vals}
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +h0 +d0:
+      +q0 = {Hr.Vals{la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st} : Hr.Vals}
       (Hg.stay(q0, vs, bs, two, n, me, m, pc, wi, cs, 32, h0, d0, sm, {==}, {==}), (Hg.stay(q0, vs, bs, two, n, me, m, pc, wi, cs, 33, h0, d0, sm, {==}, {==}), (g, (Hg.stay(q0, vs, bs, two, n, me, m, pc, wi, cs, 35, h0, d0, sm, {==}, {==}), (Hg.stay(q0, vs, bs, two, n, me, m, pc, wi, cs, 36, h0, d0, sm, {==}, {==}), (Hg.stay(q0, vs, bs, two, n, me, m, pc, wi, cs, 37, h0, d0, sm, {==}, {==}), (Hg.stay(q0, vs, bs, two, n, me, m, pc, wi, cs, 38, h0, d0, sm, {==}, {==}), Hg.stay(q0, vs, bs, two, n, me, m, pc, wi, cs, 39, h0, d0, sm, {==}, {==}))))))))
 
 def moved(+bs: Mm.Buffers, +cs: Mm.Buffers, +j: U32, +x: U32, s: {Me.Read(cs, 0, j) == Me.Read(bs, 0, j) : Maybe<&2, U32>}, h: {Me.Read(bs, 0, j) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(cs, 0, j) == Some{x} : Maybe<&2, U32>}:
@@ -103,13 +103,13 @@ def link.find(+ps: V.Cells(), +cs: Mm.Buffers, +two: Nat, +i: Nat, +x: U32, +al:
 # where the checkpoint ends, in the words that Halt reads
 def Ends(q: Hr.Vals) -> U32:
   match q:
-    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st}:
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st}:
       gd
 
 def ground(q: Hr.Vals, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +me: U32, +m: U32, +pc: U32, +wi: U32, +a: V.All(Hr.Before(q), Ln.Areas(Ln.Halves(two)), 0, bs), +z: V.All(R.State.ps(Hr.After(q, me, m, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs)) -> {S.Link(cs, two, Gr.U(124n)) == S.Link(bs, two, Gr.U(124n)) : Maybe<&2, U32>}:
   match q a z:
-    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +a0 +z0:
-      Equal.trans(Maybe<&2, U32>, S.Link(cs, two, Gr.U(124n)), Some{gd}, S.Link(bs, two, Gr.U(124n)), link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 124n, gd, z0, {==}), Equal.sym(Maybe<&2, U32>, S.Link(bs, two, Gr.U(124n)), Some{gd}, link.find(Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st), bs, two, 124n, gd, a0, {==})))
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +a0 +z0:
+      Equal.trans(Maybe<&2, U32>, S.Link(cs, two, Gr.U(124n)), Some{gd}, S.Link(bs, two, Gr.U(124n)), link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 124n, gd, z0, {==}), Equal.sym(Maybe<&2, U32>, S.Link(bs, two, Gr.U(124n)), Some{gd}, link.find(Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st), bs, two, 124n, gd, a0, {==})))
 
 # LEMMA: the words of the checkpoint are as they were
 def Marks.same(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat) -> Data:
@@ -117,8 +117,8 @@ def Marks.same(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat) -> Data:
 
 def marks(+q: Hr.Vals, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +me: U32, +m: U32, +pc: U32, +wi: U32, +cs: Mm.Buffers, +h: Hr.Ready(q, vs, bs, two, n, me, m, pc, wi), +d: Hr.Done(q, vs, bs, two, n, me, m, pc, wi, cs), +sm: Sw.Small(two), +g: {S.Link(cs, two, Gr.U(124n)) == S.Link(bs, two, Gr.U(124n)) : Maybe<&2, U32>}) -> Marks.same(bs, cs, two):
   match q h d:
-    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +h0 +d0:
-      +q0 = {Hr.Vals{la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st} : Hr.Vals}
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +h0 +d0:
+      +q0 = {Hr.Vals{la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st} : Hr.Vals}
       (g, (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 58n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 59n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 60n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 61n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 62n, h0, d0, sm, {==}, {==}), link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 63n, h0, d0, sm, {==}, {==})))))))
 
 def link.move(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +i: U32, +x: U32, e: {S.Link(w, two, i) == S.Link(v, two, i) : Maybe<&2, U32>}, h: S.Link.is(v, two, i, x)) -> S.Link.is(w, two, i, x):
@@ -152,16 +152,16 @@ def check(g: N.Prog, +q: Ss.Fix, cells: S.Cells, +ks: List<&2, Gc.Spot>, +notes:
 # LEMMA: how the last stop collects
 def last(q: Hr.Vals, +cs: Mm.Buffers, +two: Nat, +me: U32, +m: U32, +pc: U32, +wi: U32, +z: V.All(R.State.ps(Hr.After(q, me, m, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs)) -> S.Link.is(cs, two, G.At.last(), Hg.Way(q, me, m, pc, wi)):
   match q z:
-    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +z0:
-      link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 127n, Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), z0, {==})
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +z0:
+      link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 127n, Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), la), z0, {==})
 
 # the class of the pieces stays too
 def Class(q: Hr.Vals) -> U32:
   match q:
-    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st}:
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st}:
       cl
 
 def class(q: Hr.Vals, +cs: Mm.Buffers, +two: Nat, +me: U32, +m: U32, +pc: U32, +wi: U32, +z: V.All(R.State.ps(Hr.After(q, me, m, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs)) -> S.Link.is(cs, two, G.At.class(), Class(q)):
   match q z:
-    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +z0:
-      link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 100n, cl, z0, {==})
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +z0:
+      link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 100n, cl, z0, {==})

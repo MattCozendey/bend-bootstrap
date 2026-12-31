@@ -507,3 +507,75 @@ def facts(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: 
 # LEMMA. Top a second time changes nothing
 def again(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), r: Lv.Ran(Top(), n, us, bs, ws, cs)) -> Stays(Top(), n, ws, cs):
   back(n, ws, cs, facts(n, us, bs, ws, cs, rm, r))
+
+# With no entry, no entry is old: Aged stays 0
+def aged.set(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +he: Is(us, G.Ent(), 0), +ha: Is(us, G.Aged(), 0), s: Step(G.Aged(), Clip(G.Aged()), D2(), n, us, bs, ws, cs)) -> Is(ws, G.Aged(), 0):
+  match s:
+    case (+x, (+v, +r)):
+      +e = same(Lv.Eval(Clip(G.Aged()), n, us, bs), x, 0, v, clip.eval(G.Aged(), n, us, bs, 0, 0, he, ha))
+      Lv.after(D2(), Lv.Fact.exp{G.V(G.Aged()), n, bs, Some{0}}, n, Me.With(U32, us, G.Aged(), 0, x), bs, ws, cs, {==}, r, (%e : Is(Me.With(U32, us, G.Aged(), 0, x), G.Aged(), _); there(us, G.Aged(), x, rm, {==})))
+
+def aged.two(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +he: Is(us, G.Ent(), 0), +ha: Is(us, G.Aged(), 0), s: Lv.Wrote(1, Place(2), Keeps(), Seven(), n, us, bs, ws, cs)) -> Is(ws, G.Aged(), 0):
+  match s:
+    case (_, (_, (+b2, (_, (_, (_, r)))))):
+      aged.set(n, us, b2, ws, cs, rm, he, ha, set.split(G.Aged(), Clip(G.Aged()), D2(), n, us, b2, ws, cs, r))
+
+def aged.one(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +he: Is(us, G.Ent(), 0), +ha: Is(us, G.Aged(), 0), s: Lv.Wrote(1, Place(1920), G.V(G.Ent()), Ma.Put(1, Place(2), Keeps(), Seven()), n, us, bs, ws, cs)) -> Is(ws, G.Aged(), 0):
+  match s:
+    case (_, (_, (+b1, (_, (_, (_, r)))))):
+      aged.two(n, us, b1, ws, cs, rm, he, ha, Lv.wrote(1, Place(2), Keeps(), Seven(), n, us, b1, ws, cs, r))
+
+def aged(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +he: Is(us, G.Ent(), 0), +ha: Is(us, G.Aged(), 0), r: Lv.Ran(Top(), n, us, bs, ws, cs)) -> Is(ws, G.Aged(), 0):
+  aged.one(n, us, bs, ws, cs, rm, he, ha, Lv.wrote(1, Place(1920), G.V(G.Ent()), Ma.Put(1, Place(2), Keeps(), Seven()), n, us, bs, ws, cs, r))
+
+# The phase of the last entry, as the slice has it now
+# ----------------------------------------------------
+
+def Last.ask() -> Sh.Exp:
+  Ma.And(Ma.Ne(G.V(G.Ent()), G.K(0)), Older())
+
+def Last.phase() -> Sh.Exp:
+  Ma.Or0(Last.ask(), Phase())
+
+def last.eval(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +e: U32, +q: U32, +m: U32, +he: Is(vs, G.Ent(), e), +hq: {Lv.Eval(Older(), n, vs, bs) == Some{q} : Maybe<&2, U32>}, +hm: {Lv.Eval(Phase(), n, vs, bs) == Some{m} : Maybe<&2, U32>}) -> {Lv.Eval(Last.phase(), n, vs, bs) == Some{Me.Pick(U32.and(Me.Bit(U32.is_ne(e, 0)), q), m, 0)} : Maybe<&2, U32>}:
+  +a = Lv.bind(U32, U32, Lv.Eval(Ma.Ne(G.V(G.Ent()), G.K(0)), n, vs, bs), +x => Maybe.bind(&2, U32, U32, Lv.Eval(Older(), n, vs, bs), y => Some{U32.and(x, y)}), Me.Bit(U32.is_ne(e, 0)), Some{U32.and(Me.Bit(U32.is_ne(e, 0)), q)}, Lv.bind(U32, U32, Me.At(U32, vs, G.Ent(), 0), x => Some{Me.Bit(U32.is_ne(x, 0))}, e, Some{Me.Bit(U32.is_ne(e, 0))}, he, {==}),
+    Lv.bind(U32, U32, Lv.Eval(Older(), n, vs, bs), y => Some{U32.and(Me.Bit(U32.is_ne(e, 0)), y)}, q, Some{U32.and(Me.Bit(U32.is_ne(e, 0)), q)}, hq, {==}))
+  Lv.bind(U32, U32, Lv.Eval(Last.ask(), n, vs, bs), +c => Maybe.bind(&2, U32, U32, Lv.Eval(Phase(), n, vs, bs), +x => Some{Me.Pick(c, x, 0)}), U32.and(Me.Bit(U32.is_ne(e, 0)), q), Some{Me.Pick(U32.and(Me.Bit(U32.is_ne(e, 0)), q), m, 0)}, a,
+    Lv.bind(U32, U32, Lv.Eval(Phase(), n, vs, bs), x => Some{Me.Pick(U32.and(Me.Bit(U32.is_ne(e, 0)), q), x, 0)}, m, Some{Me.Pick(U32.and(Me.Bit(U32.is_ne(e, 0)), q), m, 0)}, hm, {==}))
+
+def older.is(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +e: U32, +f: U32, +he: Is(vs, G.Ent(), e), +hf: Is(vs, G.Fc(), f)) -> {Lv.Eval(Older(), n, vs, bs) == Some{Me.Bit(U32.is_eq(e, f))} : Maybe<&2, U32>}:
+  Lv.bind(U32, U32, Me.At(U32, vs, G.Ent(), 0), +x => Maybe.bind(&2, U32, U32, Me.At(U32, vs, G.Fc(), 0), y => Some{Me.Bit(U32.is_eq(x, y))}), e, Some{Me.Bit(U32.is_eq(e, f))}, he, Lv.bind(U32, U32, Me.At(U32, vs, G.Fc(), 0), y => Some{Me.Bit(U32.is_eq(e, y))}, f, Some{Me.Bit(U32.is_eq(e, f))}, hf, {==}))
+
+# a: there is an entry; b: it is the first that no lane has
+def picked(a: Bool, b: Bool, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +m: U32, +hm: {Lv.Eval(Phase(), n, vs, bs) == Some{m} : Maybe<&2, U32>}, w: Gc.Alt(Gc.And({a == False{} : Bool}, Is(vs, G.Phase(), 0)), Gc.And({a == True{} : Bool}, Phased(n, vs, bs, Me.Bit(b))))) -> Is(vs, G.Phase(), Me.Pick(U32.and(Me.Bit(a), Me.Bit(b)), m, 0)):
+  match a b w:
+    case False{} False{} Inl{Tuple{_, z}}:
+      z
+    case False{} True{} Inl{Tuple{_, z}}:
+      z
+    case False{} _ Inr{Tuple{h, _}}:
+      K.ff(Is(vs, G.Phase(), Me.Pick(U32.and(Me.Bit(False{}), Me.Bit(b)), m, 0)), h)
+    case True{} _ Inl{Tuple{h, _}}:
+      K.ft(Is(vs, G.Phase(), Me.Pick(U32.and(Me.Bit(True{}), Me.Bit(b)), m, 0)), h)
+    case True{} False{} Inr{Tuple{_, Inl{Tuple{_, z}}}}:
+      z
+    case True{} False{} Inr{Tuple{_, Inr{Tuple{h, _}}}}:
+      K.ff(Is(vs, G.Phase(), 0), h)
+    case True{} True{} Inr{Tuple{_, Inl{Tuple{h, _}}}}:
+      K.ft(Is(vs, G.Phase(), m), h)
+    case True{} True{} Inr{Tuple{_, Inr{Tuple{_, Tuple{+x, Tuple{+v, +z}}}}}}:
+      (%same(Lv.Eval(Phase(), n, vs, bs), x, m, v, hm) : Is(vs, G.Phase(), _); z)
+
+def with.older(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +e: U32, +q: U32, +hq: {Lv.Eval(Older(), n, vs, bs) == Some{q} : Maybe<&2, U32>}, w: Watched(n, vs, bs, e)) -> Gc.Alt(Gc.And({U32.is_ne(e, 0) == False{} : Bool}, Is(vs, G.Phase(), 0)), Gc.And({U32.is_ne(e, 0) == True{} : Bool}, Phased(n, vs, bs, q))):
+  match w:
+    case Inl{(h, (_, z))}:
+      Inl{(h, z)}
+    case Inr{(h, (_, (+p, (v, r))))}:
+      Inr{(h, (%same(Lv.Eval(Older(), n, vs, bs), p, q, v, hq) : Phased(n, vs, bs, _); r))}
+
+# LEMMA. m: the word is there
+def last.fix(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +m: U32, +hm: {Lv.Eval(Phase(), n, vs, bs) == Some{m} : Maybe<&2, U32>}, h: Topped(n, vs, bs)) -> Fix(G.Phase(), Last.phase(), n, vs, bs):
+  match h:
+    case (+e, (+he, (_, ((_, ((+f, (_, +hf)), _)), w)))):
+      +hq = older.is(n, vs, bs, e, f, he, hf)
+      (Me.Pick(U32.and(Me.Bit(U32.is_ne(e, 0)), Me.Bit(U32.is_eq(e, f))), m, 0), (last.eval(n, vs, bs, e, Me.Bit(U32.is_eq(e, f)), m, he, hq, hm), picked(U32.is_ne(e, 0), U32.is_eq(e, f), n, vs, bs, m, hm, with.older(n, vs, bs, e, Me.Bit(U32.is_eq(e, f)), hq, w))))
