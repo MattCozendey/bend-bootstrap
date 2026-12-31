@@ -244,11 +244,11 @@ def first.pages() -> N.Spaces.pages([S.Lane{0n, Ck.Before(U32.to_nat(1024), U32.
   ((33n, ({==}, ({==}, {==}))), Unit{})
 
 def first.kept() -> N.Check.kept(Layout(), None{}, 0n, G.Mode.off(), S.Cells{Mem(Nil{}), Nil{}, Nil{}, [S.Lane{0n, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds())}]}):
-  {==}
+  ({==}, {==})
 
 def first.now() -> Mk.Alone.now(Prog(), Fix(), None{}, 0n, 3, 0, 1, S.Cells{Mem(Nil{}), Nil{}, Nil{}, [S.Lane{0n, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds())}]}, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds()), Bs(First())):
   ((first.fine(), ((({==}, {==}), Unit{}), first.there())), ((first.regs(), (first.idle(), first.arrays())),
-    ((first.check(), (first.kept(), ({==}, {==}))), ((({==}, (none(Nil{}), closed(Nil{}))), (first.pages(), {==})), ((reads(First(), 484, 3, {==}), {==}), ((reads(First(), 441, 0, {==}), reads(First(), 431, 1, {==})), reads(First(), 511, 0, {==})))))))
+    ((first.check(), (first.kept(), ({==}, ({==}, {==})))), ((({==}, (none(Nil{}), closed(Nil{}))), (first.pages(), {==})), ((reads(First(), 484, 3, {==}), {==}), ((reads(First(), 441, 0, {==}), reads(First(), 431, 1, {==})), reads(First(), 511, 0, {==})))))))
 
 def first.close() -> Ss.Here.tight(Fix(), Ss.Here{Mem(Nil{}), Gc.Regs{U32.to_nat(1024), U32.to_nat(263104), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}}, Eng(33n), Nil{}, First.olds()}):
   first.tight(Nil{})
