@@ -26,6 +26,7 @@ import ./turn_spec.bend as Ts
 import ./turn_free.bend as Fr
 import ./turn_bytes.bend as By
 import ./turn_input.bend as Ti
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The bottom frame
 # ----------------
@@ -94,7 +95,7 @@ def Run.code() -> Nt.Ins:
   Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 0n, Rt.W(Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}}), Run.next()}
 
 def run.found(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.run()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, Run.code()}} : Maybe<&2, Nt.Fun>}:
-  Fu.find(Rt.Runtime.funs.of(y), 24n, Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, Run.code()}, fs, linked, {==})
+  Fu.find(Rt.Runtime.funs.of(y), Nu.n24(), Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, Run.code()}, fs, linked, {==})
 
 def res.store(-m: Maybe<&2, Nt.State>, -t: Nt.State, -f: Nt.State -> Nt.Res, e: {m == Some{t} : Maybe<&2, Nt.State>}) -> {Nt.Res.state(m, f) == f(t) : Nt.Res}:
   %Equal.sym(Maybe<&2, Nt.State>, m, Some{t}, e) : {Nt.Res.state(_, f) == f(t) : Nt.Res}

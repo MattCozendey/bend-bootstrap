@@ -29,6 +29,7 @@ import ./round.bend as Ro
 import ./put.bend as Pu
 import ./rounded.bend as Rd
 import ./meet.bend as Mt
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # The parts of a float
 # ====================
@@ -37,7 +38,7 @@ import ./meet.bend as Mt
 # of its exponent less one, or 0. So the number is g * 2^(e - 149).
 
 def Size(+e: Nat, +g: Nat) -> Nat:
-  Nat.add(Q.times2(23n, e), g)
+  Nat.add(Q.times2(Nu.n23(), e), g)
 
 # The class by the parts
 # ----------------------
@@ -90,55 +91,55 @@ def one.fits(s: Bool) -> Ne.Fits(1n, Fi.One(s)):
 
 # the float with the sign s and the size m, as a number
 def All(+s: Bool, +m: Nat) -> Nat:
-  Nat.add(Q.times2(31n, Fi.One(s)), m)
+  Nat.add(Q.times2(Nu.n31(), Fi.One(s)), m)
 
-def all(+s: Bool, +m: Nat, +h: Ne.Fits(31n, m)) -> {Fi.Float(s, m) == N.from(32n, All(s, m)) : Word(32n)}:
-  %one.word(s) : {Sd.Word.cat(31n, 1n, N.from(31n, m), _) == N.from(32n, All(s, m)) : Word(32n)}
-  Equal.sym(Word(32n), N.from(32n, All(s, m)), Sd.Word.cat(31n, 1n, N.from(31n, m), N.from(1n, Fi.One(s))), join(31n, 1n, Fi.One(s), m, h))
+def all(+s: Bool, +m: Nat, +h: Ne.Fits(Nu.n31(), m)) -> {Fi.Float(s, m) == N.from(Nu.n32(), All(s, m)) : Word(Nu.n32())}:
+  %one.word(s) : {Sd.Word.cat(Nu.n31(), 1n, N.from(Nu.n31(), m), _) == N.from(Nu.n32(), All(s, m)) : Word(Nu.n32())}
+  Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), All(s, m)), Sd.Word.cat(Nu.n31(), 1n, N.from(Nu.n31(), m), N.from(1n, Fi.One(s))), join(Nu.n31(), 1n, Fi.One(s), m, h))
 
 # the field e of the exponent and the fraction f
 def High(+s: Bool, +e: Nat) -> Nat:
   Nat.add(Q.times2(8n, Fi.One(s)), e)
 
-def all.parts(+s: Bool, +e: Nat, +f: Nat) -> Dg.Eq(All(s, Size(e, f)), Nat.add(Q.times2(23n, High(s, e)), f)):
-  %Equal.sym(Nat, Q.times2(23n, High(s, e)), Nat.add(Q.times2(23n, Q.times2(8n, Fi.One(s))), Q.times2(23n, e)), times2.sum(23n, Q.times2(8n, Fi.One(s)), e)) : Dg.Eq(All(s, Size(e, f)), Nat.add(_, f))
-  %Dg.times2.add(8n, 23n, Fi.One(s)) : Dg.Eq(All(s, Size(e, f)), Nat.add(Nat.add(_, Q.times2(23n, e)), f))
-  Equal.sym(Nat, Nat.add(Nat.add(Q.times2(31n, Fi.One(s)), Q.times2(23n, e)), f), All(s, Size(e, f)), K.add.assoc(Q.times2(31n, Fi.One(s)), Q.times2(23n, e), f))
+def all.parts(+s: Bool, +e: Nat, +f: Nat) -> Dg.Eq(All(s, Size(e, f)), Nat.add(Q.times2(Nu.n23(), High(s, e)), f)):
+  %Equal.sym(Nat, Q.times2(Nu.n23(), High(s, e)), Nat.add(Q.times2(Nu.n23(), Q.times2(8n, Fi.One(s))), Q.times2(Nu.n23(), e)), times2.sum(Nu.n23(), Q.times2(8n, Fi.One(s)), e)) : Dg.Eq(All(s, Size(e, f)), Nat.add(_, f))
+  %Dg.times2.add(8n, Nu.n23(), Fi.One(s)) : Dg.Eq(All(s, Size(e, f)), Nat.add(Nat.add(_, Q.times2(Nu.n23(), e)), f))
+  Equal.sym(Nat, Nat.add(Nat.add(Q.times2(Nu.n31(), Fi.One(s)), Q.times2(Nu.n23(), e)), f), All(s, Size(e, f)), K.add.assoc(Q.times2(Nu.n31(), Fi.One(s)), Q.times2(Nu.n23(), e), f))
 
-def parts(+s: Bool, +e: Nat, +f: Nat, +he: Ne.Fits(8n, e), +hf: Ne.Fits(23n, f)) -> {Fi.Float(s, Size(e, f)) == Sd.Word.cat(23n, 9n, N.from(23n, f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})) : Word(32n)}:
-  %Equal.sym(Word(32n), Fi.Float(s, Size(e, f)), N.from(32n, All(s, Size(e, f))), all(s, Size(e, f), fits.join(23n, 8n, e, f, hf, he))) : {_ == Sd.Word.cat(23n, 9n, N.from(23n, f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})) : Word(32n)}
-  %Equal.sym(Nat, All(s, Size(e, f)), Nat.add(Q.times2(23n, High(s, e)), f), all.parts(s, e, f)) : {N.from(32n, _) == Sd.Word.cat(23n, 9n, N.from(23n, f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})) : Word(32n)}
-  %Equal.sym(Word(32n), N.from(32n, Nat.add(Q.times2(23n, High(s, e)), f)), Sd.Word.cat(23n, 9n, N.from(23n, f), N.from(9n, High(s, e))), join(23n, 9n, High(s, e), f, hf)) : {_ == Sd.Word.cat(23n, 9n, N.from(23n, f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})) : Word(32n)}
-  %one.word(s) : {Sd.Word.cat(23n, 9n, N.from(23n, f), N.from(9n, High(s, e))) == Sd.Word.cat(23n, 9n, N.from(23n, f), Sd.Word.cat(8n, 1n, N.from(8n, e), _)) : Word(32n)}
-  %Equal.sym(Word(9n), N.from(9n, High(s, e)), Sd.Word.cat(8n, 1n, N.from(8n, e), N.from(1n, Fi.One(s))), join(8n, 1n, Fi.One(s), e, he)) : {Sd.Word.cat(23n, 9n, N.from(23n, f), _) == Sd.Word.cat(23n, 9n, N.from(23n, f), Sd.Word.cat(8n, 1n, N.from(8n, e), N.from(1n, Fi.One(s)))) : Word(32n)}
+def parts(+s: Bool, +e: Nat, +f: Nat, +he: Ne.Fits(8n, e), +hf: Ne.Fits(Nu.n23(), f)) -> {Fi.Float(s, Size(e, f)) == Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})) : Word(Nu.n32())}:
+  %Equal.sym(Word(Nu.n32()), Fi.Float(s, Size(e, f)), N.from(Nu.n32(), All(s, Size(e, f))), all(s, Size(e, f), fits.join(Nu.n23(), 8n, e, f, hf, he))) : {_ == Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})) : Word(Nu.n32())}
+  %Equal.sym(Nat, All(s, Size(e, f)), Nat.add(Q.times2(Nu.n23(), High(s, e)), f), all.parts(s, e, f)) : {N.from(Nu.n32(), _) == Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})) : Word(Nu.n32())}
+  %Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), Nat.add(Q.times2(Nu.n23(), High(s, e)), f)), Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), N.from(9n, High(s, e))), join(Nu.n23(), 9n, High(s, e), f, hf)) : {_ == Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})) : Word(Nu.n32())}
+  %one.word(s) : {Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), N.from(9n, High(s, e))) == Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), Sd.Word.cat(8n, 1n, N.from(8n, e), _)) : Word(Nu.n32())}
+  %Equal.sym(Word(9n), N.from(9n, High(s, e)), Sd.Word.cat(8n, 1n, N.from(8n, e), N.from(1n, Fi.One(s))), join(8n, 1n, Fi.One(s), e, he)) : {Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), _) == Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), Sd.Word.cat(8n, 1n, N.from(8n, e), N.from(1n, Fi.One(s)))) : Word(Nu.n32())}
   {==}
 
-def Class(+w: Word(32n)) -> Fl.Float.Class<24n>:
-  Fl.Float.classify(23n, 8n, w)
+def Class(+w: Word(Nu.n32())) -> Fl.Float.Class<Nu.n24()>:
+  Fl.Float.classify(Nu.n23(), 8n, w)
 
-def class.cat(+s: Bool, +f: Word(23n), +x: Word(8n)) -> {Class(Sd.Word.cat(23n, 9n, f, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}}))) == Fl.Float.classify.mag(23n, 8n, s, (f, x)) : Fl.Float.Class<24n>}:
-  %Equal.sym(Word(23n) & Word(9n), Sd.Word.split(23n, 9n, Sd.Word.cat(23n, 9n, f, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}}))), (f, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}})), low.is(23n, 9n, f, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}}))) :
-    {Fl.Float.classify.sign(23n, 8n, Fl.Float.unpack.of(23n, 8n, _)) == Fl.Float.classify.mag(23n, 8n, s, (f, x)) : Fl.Float.Class<24n>}
+def class.cat(+s: Bool, +f: Word(Nu.n23()), +x: Word(8n)) -> {Class(Sd.Word.cat(Nu.n23(), 9n, f, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}}))) == Fl.Float.classify.mag(Nu.n23(), 8n, s, (f, x)) : Fl.Float.Class<Nu.n24()>}:
+  %Equal.sym(Word(Nu.n23()) & Word(9n), Sd.Word.split(Nu.n23(), 9n, Sd.Word.cat(Nu.n23(), 9n, f, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}}))), (f, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}})), low.is(Nu.n23(), 9n, f, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}}))) :
+    {Fl.Float.classify.sign(Nu.n23(), 8n, Fl.Float.unpack.of(Nu.n23(), 8n, _)) == Fl.Float.classify.mag(Nu.n23(), 8n, s, (f, x)) : Fl.Float.Class<Nu.n24()>}
   %Equal.sym(Word(8n) & Word(1n), Sd.Word.split(8n, 1n, Sd.Word.cat(8n, 1n, x, WCon{s, WNil{}})), (x, WCon{s, WNil{}}), low.is(8n, 1n, x, WCon{s, WNil{}})) :
-    {Fl.Float.classify.sign(23n, 8n, Fl.Float.unpack.sign(23n, 8n, f, _)) == Fl.Float.classify.mag(23n, 8n, s, (f, x)) : Fl.Float.Class<24n>}
-  %Equal.sym(Word(23n) & Word(8n), Sd.Word.split(23n, 8n, Sd.Word.cat(23n, 8n, f, x)), (f, x), low.is(23n, 8n, f, x)) :
-    {Fl.Float.classify.mag(23n, 8n, s, _) == Fl.Float.classify.mag(23n, 8n, s, (f, x)) : Fl.Float.Class<24n>}
+    {Fl.Float.classify.sign(Nu.n23(), 8n, Fl.Float.unpack.sign(Nu.n23(), 8n, f, _)) == Fl.Float.classify.mag(Nu.n23(), 8n, s, (f, x)) : Fl.Float.Class<Nu.n24()>}
+  %Equal.sym(Word(Nu.n23()) & Word(8n), Sd.Word.split(Nu.n23(), 8n, Sd.Word.cat(Nu.n23(), 8n, f, x)), (f, x), low.is(Nu.n23(), 8n, f, x)) :
+    {Fl.Float.classify.mag(Nu.n23(), 8n, s, _) == Fl.Float.classify.mag(Nu.n23(), 8n, s, (f, x)) : Fl.Float.Class<Nu.n24()>}
   {==}
 
 def zero.nat(+n: Nat, +a: Nat, +h: Ne.Fits(n, a)) -> {Sd.Word.is_zero(n, N.from(n, a)) == Nat.is_eq(a, 0n) : Bool}:
   %Equal.sym(Cmp, Word.cmp(n, N.from(n, a), N.from(n, 0n)), Nat.cmp(a, 0n), Q.cmp(n, a, 0n, h, N.eq.fits(n, 0n, N.to.zero(n)))) : {Cmp.is_eq(_) == Nat.is_eq(a, 0n) : Bool}
   {==}
 
-def ones.nat(+a: Nat, +h: Ne.Fits(8n, a)) -> {Sd.Word.is_ones(8n, N.from(8n, a)) == Nat.is_eq(a, 255n) : Bool}:
-  %Equal.sym(Cmp, Word.cmp(8n, N.from(8n, a), N.from(8n, 255n)), Nat.cmp(a, 255n), Q.cmp(8n, a, 255n, h, {==})) : {Cmp.is_eq(_) == Nat.is_eq(a, 255n) : Bool}
+def ones.nat(+a: Nat, +h: Ne.Fits(8n, a)) -> {Sd.Word.is_ones(8n, N.from(8n, a)) == Nat.is_eq(a, Nu.n255()) : Bool}:
+  %Equal.sym(Cmp, Word.cmp(8n, N.from(8n, a), N.from(8n, Nu.n255())), Nat.cmp(a, Nu.n255()), Q.cmp(8n, a, Nu.n255(), h, {==})) : {Cmp.is_eq(_) == Nat.is_eq(a, Nu.n255()) : Bool}
   {==}
 
 # the class of the float with the sign s, the field e and the fraction f
-def class.is(+s: Bool, +e: Nat, +f: Nat, +he: Ne.Fits(8n, e), +hf: Ne.Fits(23n, f)) ->
-  {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, Nat.is_eq(e, 255n), Nat.is_eq(e, 0n), Nat.is_eq(f, 0n), s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}:
-  %zero.nat(23n, f, hf) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, Nat.is_eq(e, 255n), Nat.is_eq(e, 0n), _, s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}
-  %zero.nat(8n, e, he) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, Nat.is_eq(e, 255n), _, Sd.Word.is_zero(23n, N.from(23n, f)), s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}
-  %ones.nat(e, he) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, _, Sd.Word.is_zero(8n, N.from(8n, e)), Sd.Word.is_zero(23n, N.from(23n, f)), s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}
-  %Equal.sym(Word(32n), Fi.Float(s, Size(e, f)), Sd.Word.cat(23n, 9n, N.from(23n, f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})), parts(s, e, f, he, hf)) :
-    {Class(_) == Fl.Float.classify.mag(23n, 8n, s, (N.from(23n, f), N.from(8n, e))) : Fl.Float.Class<24n>}
-  class.cat(s, N.from(23n, f), N.from(8n, e))
+def class.is(+s: Bool, +e: Nat, +f: Nat, +he: Ne.Fits(8n, e), +hf: Ne.Fits(Nu.n23(), f)) ->
+  {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(Nu.n23(), 8n, Nat.is_eq(e, Nu.n255()), Nat.is_eq(e, 0n), Nat.is_eq(f, 0n), s, N.from(Nu.n23(), f), N.from(8n, e)) : Fl.Float.Class<Nu.n24()>}:
+  %zero.nat(Nu.n23(), f, hf) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(Nu.n23(), 8n, Nat.is_eq(e, Nu.n255()), Nat.is_eq(e, 0n), _, s, N.from(Nu.n23(), f), N.from(8n, e)) : Fl.Float.Class<Nu.n24()>}
+  %zero.nat(8n, e, he) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(Nu.n23(), 8n, Nat.is_eq(e, Nu.n255()), _, Sd.Word.is_zero(Nu.n23(), N.from(Nu.n23(), f)), s, N.from(Nu.n23(), f), N.from(8n, e)) : Fl.Float.Class<Nu.n24()>}
+  %ones.nat(e, he) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(Nu.n23(), 8n, _, Sd.Word.is_zero(8n, N.from(8n, e)), Sd.Word.is_zero(Nu.n23(), N.from(Nu.n23(), f)), s, N.from(Nu.n23(), f), N.from(8n, e)) : Fl.Float.Class<Nu.n24()>}
+  %Equal.sym(Word(Nu.n32()), Fi.Float(s, Size(e, f)), Sd.Word.cat(Nu.n23(), 9n, N.from(Nu.n23(), f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})), parts(s, e, f, he, hf)) :
+    {Class(_) == Fl.Float.classify.mag(Nu.n23(), 8n, s, (N.from(Nu.n23(), f), N.from(8n, e))) : Fl.Float.Class<Nu.n24()>}
+  class.cat(s, N.from(Nu.n23(), f), N.from(8n, e))

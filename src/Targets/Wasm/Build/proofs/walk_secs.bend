@@ -26,6 +26,7 @@ import ../../Link/numbers.bend as Nu
 import ../../Link/proofs/sizes.bend as Sz
 import ../../../../Compiler/Build/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -141,50 +142,50 @@ def types.len(ss: List<&2, Nu.Slot>) -> {List.length(&2, U32, Types(ss)) == List
       Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, U32, Types(rest)), List.length(&2, Nu.Slot, rest), types.len(rest))
 
 # a type for each number of words up to top: less than 2^32 bytes when top < 2^15
-def top.fits(top: Nat, h: {Nat.is_lt(top, Nt.Fun.limit()) == True{} : Bool}) -> {Nw.fits(32n, F.len(Md.Types.content(top))) == True{} : Bool}:
+def top.fits(top: Nat, h: {Nat.is_lt(top, Nt.Fun.limit()) == True{} : Bool}) -> {Nw.fits(Nms.n32(), F.len(Md.Types.content(top))) == True{} : Bool}:
   match top:
     case 0n:
       {==}
     case 1n+(+w):
-      %Equal.sym(Bs(), Md.Types.content(1n+w), Sc.List.of(List.length(&2, It.Ty, Mp.Types(w)), It.Tys.bytes(Mp.Types(w), Nil{})), Mp.types(w)) : {Nw.fits(32n, F.len(_)) == True{} : Bool}
+      %Equal.sym(Bs(), Md.Types.content(1n+w), Sc.List.of(List.length(&2, It.Ty, Mp.Types(w)), It.Tys.bytes(Mp.Types(w), Nil{})), Mp.types(w)) : {Nw.fits(Nms.n32(), F.len(_)) == True{} : Bool}
       Sz.types.fit(w, Kt.lt.weak(w, Nt.Fun.limit(), Kt.lt.pred(w, Nt.Fun.limit(), h)))
 
-def ends.fit(+n: Nat, +c: Bs(), +ns: Bs(), hc: {Nw.fits(32n, 5n+F.len(c)) == True{} : Bool}, hs: {Nw.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {Sc.Secs.fit(Ends(n, c, ns)) == True{} : Bool}:
+def ends.fit(+n: Nat, +c: Bs(), +ns: Bs(), hc: {Nw.fits(Nms.n32(), 5n+F.len(c)) == True{} : Bool}, hs: {Nw.fits(Nms.n32(), 11n+F.len(ns)) == True{} : Bool}) -> {Sc.Secs.fit(Ends(n, c, ns)) == True{} : Bool}:
   +c0 = F.Sized(M.Name.names(), Mp.Names(ns))
-  Kt.and.i(Nw.fits(32n, F.len(Sc.List.of(n, c))), Bool.and(Nw.fits(32n, F.len(c0)), True{}), Sz.code.fit(n, c, hc), Kt.and.i(Nw.fits(32n, F.len(c0)), True{}, Sz.names.fit(ns, hs), {==}))
+  Kt.and.i(Nw.fits(Nms.n32(), F.len(Sc.List.of(n, c))), Bool.and(Nw.fits(Nms.n32(), F.len(c0)), True{}), Sz.code.fit(n, c, hc), Kt.and.i(Nw.fits(Nms.n32(), F.len(c0)), True{}, Sz.names.fit(ns, hs), {==}))
 
 def app.fit(xs: List<&2, Sc.Sec>, +ys: List<&2, Sc.Sec>, +h: {Sc.Secs.fit(xs) == True{} : Bool}, g: {Sc.Secs.fit(ys) == True{} : Bool}) -> {Sc.Secs.fit(List.append(&2, Sc.Sec, xs, ys)) == True{} : Bool}:
   match xs:
     case Nil{}:
       g
     case Con{Sc.Sec{+id, +c}, +rest}:
-      Kt.and.i(Nw.fits(32n, F.len(c)), Sc.Secs.fit(List.append(&2, Sc.Sec, rest, ys)), Kt.and.l(Nw.fits(32n, F.len(c)), Sc.Secs.fit(rest), h), app.fit(rest, ys, Kt.and.r(Nw.fits(32n, F.len(c)), Sc.Secs.fit(rest), h), g))
+      Kt.and.i(Nw.fits(Nms.n32(), F.len(c)), Sc.Secs.fit(List.append(&2, Sc.Sec, rest, ys)), Kt.and.l(Nw.fits(Nms.n32(), F.len(c)), Sc.Secs.fit(rest), h), app.fit(rest, ys, Kt.and.r(Nw.fits(Nms.n32(), F.len(c)), Sc.Secs.fit(rest), h), g))
 
 # for any contents: the kernel would evaluate the contents of each section to compare two forms of a module
-def five.fit(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), h4: {Nw.fits(32n, F.len(b)) == True{} : Bool}, h5: {Nw.fits(32n, F.len(c)) == True{} : Bool}, h6: {Nw.fits(32n, F.len(d)) == True{} : Bool}, h7: {Nw.fits(32n, F.len(e)) == True{} : Bool}, h9: {Nw.fits(32n, F.len(f)) == True{} : Bool}) ->
+def five.fit(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), h4: {Nw.fits(Nms.n32(), F.len(b)) == True{} : Bool}, h5: {Nw.fits(Nms.n32(), F.len(c)) == True{} : Bool}, h6: {Nw.fits(Nms.n32(), F.len(d)) == True{} : Bool}, h7: {Nw.fits(Nms.n32(), F.len(e)) == True{} : Bool}, h9: {Nw.fits(Nms.n32(), F.len(f)) == True{} : Bool}) ->
   {Sc.Secs.fit([Sc.Sec{4, b}, Sc.Sec{5, c}, Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}]) == True{} : Bool}:
-  Kt.and.i(Nw.fits(32n, F.len(b)), Sc.Secs.fit([Sc.Sec{5, c}, Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}]), h4,
-    Kt.and.i(Nw.fits(32n, F.len(c)), Sc.Secs.fit([Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}]), h5,
-      Kt.and.i(Nw.fits(32n, F.len(d)), Sc.Secs.fit([Sc.Sec{7, e}, Sc.Sec{9, f}]), h6,
-        Kt.and.i(Nw.fits(32n, F.len(e)), Sc.Secs.fit([Sc.Sec{9, f}]), h7, Kt.and.i(Nw.fits(32n, F.len(f)), True{}, h9, {==})))))
+  Kt.and.i(Nw.fits(Nms.n32(), F.len(b)), Sc.Secs.fit([Sc.Sec{5, c}, Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}]), h4,
+    Kt.and.i(Nw.fits(Nms.n32(), F.len(c)), Sc.Secs.fit([Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}]), h5,
+      Kt.and.i(Nw.fits(Nms.n32(), F.len(d)), Sc.Secs.fit([Sc.Sec{7, e}, Sc.Sec{9, f}]), h6,
+        Kt.and.i(Nw.fits(Nms.n32(), F.len(e)), Sc.Secs.fit([Sc.Sec{9, f}]), h7, Kt.and.i(Nw.fits(Nms.n32(), F.len(f)), True{}, h9, {==})))))
 
 # the memory is the same in each module
-def mem.fit() -> {Nw.fits(32n, F.len(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout()))))) == True{} : Bool}:
+def mem.fit() -> {Nw.fits(Nms.n32(), F.len(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout()))))) == True{} : Bool}:
   {==}
 
-def mid.fit(+n: Nat, +a: Nat, +r: Nat, +h: {Nw.fits(27n, n) == True{} : Bool}) -> {Sc.Secs.fit(Mid(n, a, r)) == True{} : Bool}:
+def mid.fit(+n: Nat, +a: Nat, +r: Nat, +h: {Nw.fits(Nms.n27(), n) == True{} : Bool}) -> {Sc.Secs.fit(Mid(n, a, r)) == True{} : Bool}:
   %mid.text(n, a, r) : {Sc.Secs.fit(_) == True{} : Bool}
   five.fit(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout()))), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Tune.layout()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Tune.layout())), Nil{})),
     Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), Sc.Elem.bytes(M.Upto(n, 0n)), Sz.table.fit(U32.from_nat(n)), mem.fit(), Sz.regs.fit(), Sz.exports.fit(a, r), Sz.elem.fit(n, h))
 
-def two.fit(+b: Bs(), +c: Bs(), +rest: List<&2, Sc.Sec>, hb: {Nw.fits(32n, F.len(b)) == True{} : Bool}, hc: {Nw.fits(32n, F.len(c)) == True{} : Bool}, h: {Sc.Secs.fit(rest) == True{} : Bool}) -> {Sc.Secs.fit(Con{Sc.Sec{1, b}, Con{Sc.Sec{3, c}, rest}}) == True{} : Bool}:
-  Kt.and.i(Nw.fits(32n, F.len(b)), Sc.Secs.fit(Con{Sc.Sec{3, c}, rest}), hb, Kt.and.i(Nw.fits(32n, F.len(c)), Sc.Secs.fit(rest), hc, h))
+def two.fit(+b: Bs(), +c: Bs(), +rest: List<&2, Sc.Sec>, hb: {Nw.fits(Nms.n32(), F.len(b)) == True{} : Bool}, hc: {Nw.fits(Nms.n32(), F.len(c)) == True{} : Bool}, h: {Sc.Secs.fit(rest) == True{} : Bool}) -> {Sc.Secs.fit(Con{Sc.Sec{1, b}, Con{Sc.Sec{3, c}, rest}}) == True{} : Bool}:
+  Kt.and.i(Nw.fits(Nms.n32(), F.len(b)), Sc.Secs.fit(Con{Sc.Sec{3, c}, rest}), hb, Kt.and.i(Nw.fits(Nms.n32(), F.len(c)), Sc.Secs.fit(rest), hc, h))
 
 # FACT: 32 bits hold the size of each section
-def secs.fit(+top: Nat, +ss: List<&2, Nu.Slot>, +a: Nat, +r: Nat, +c: Bs(), +ns: Bs(), ht: {Nat.is_lt(top, Nt.Fun.limit()) == True{} : Bool}, +hn: {Nw.fits(27n, List.length(&2, Nu.Slot, ss)) == True{} : Bool},
-  hc: {Nw.fits(32n, 5n+F.len(c)) == True{} : Bool}, hs: {Nw.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {Sc.Secs.fit(Secs(top, List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), a, r, c, ns)) == True{} : Bool}:
+def secs.fit(+top: Nat, +ss: List<&2, Nu.Slot>, +a: Nat, +r: Nat, +c: Bs(), +ns: Bs(), ht: {Nat.is_lt(top, Nt.Fun.limit()) == True{} : Bool}, +hn: {Nw.fits(Nms.n27(), List.length(&2, Nu.Slot, ss)) == True{} : Bool},
+  hc: {Nw.fits(Nms.n32(), 5n+F.len(c)) == True{} : Bool}, hs: {Nw.fits(Nms.n32(), 11n+F.len(ns)) == True{} : Bool}) -> {Sc.Secs.fit(Secs(top, List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), a, r, c, ns)) == True{} : Bool}:
   +n = List.length(&2, Nu.Slot, ss)
   %secs.is(top, n, Nu.Slots.types(ss), a, r, c, ns) : {Sc.Secs.fit(_) == True{} : Bool}
   two.fit(Md.Types.content(top), Sc.List.of(n, Nu.Slots.types(ss)), List.append(&2, Sc.Sec, Mid(n, a, r), Ends(n, c, ns)), top.fits(top, ht),
-    (%types.bytes(ss) : {Nw.fits(32n, F.len(Sc.List.of(n, _))) == True{} : Bool}; Sz.funcs.fit(n, Types(ss), types.len(ss), hn)),
+    (%types.bytes(ss) : {Nw.fits(Nms.n32(), F.len(Sc.List.of(n, _))) == True{} : Bool}; Sz.funcs.fit(n, Types(ss), types.len(ss), hn)),
     app.fit(Mid(n, a, r), Ends(n, c, ns), mid.fit(n, a, r, hn), ends.fit(n, c, ns, hc, hs)))

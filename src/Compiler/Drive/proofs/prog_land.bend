@@ -32,6 +32,7 @@ import ./val_kit.bend as K
 import ./call_defs.bend as Cf
 import ./code_kit.bend as Ki
 import ./prog_ctx.bend as X
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The calls of the def k of the book ds give n values
 # ---------------------------------------------------
@@ -122,7 +123,7 @@ def Lands(~limits: Cfg.Limits, -f: Nt.Fn, -n: Nat, -cs: List<&2, Fl.Block>, -ds:
   N.Alt(R.True(Fs.Block.takes(Fl.Block.find(cs, f), n)),
     N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, k => R.P2({f == Nt.Fn.call(k) : Nt.Fn}, Calls(~limits, ds, k, n))>,
       N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, k => R.P3({f == Nt.Fn.tree(k) : Nt.Fn}, R.True(Nat.is_eq(n, 1n)), Is_fun(ds, k))>,
-        R.P2({f == Nt.Fn.rt{67n} : Nt.Fn}, R.True(Nat.is_eq(n, 3n))))))
+        R.P2({f == Nt.Fn.rt{Nu.n67()} : Nt.Fn}, R.True(Nat.is_eq(n, 3n))))))
 
 def Code.land(~limits: Cfg.Limits, c: Fl.Code, -cs: List<&2, Fl.Block>, -ds: List<&2, Bk.Def>) -> Data:
   match c:
@@ -215,7 +216,7 @@ def plain.jump(~limits: Cfg.Limits, f: Nt.Fn, +n: Nat, +cs: List<&2, Fl.Block>, 
     case Nt.Fn.def{Nt.Side.value{}, +k, 0n}: (True{}, e)
     case Nt.Fn.def{Nt.Side.value{}, +k, 1n+_}: (True{}, e)
     case Nt.Fn.rt{+u}:
-      rt.only_hit(67n, u, 0n, n, cs, Nv.Sigs.of(ds), Known.infos(~limits, o, js, ds), x => Lands(~limits, Nt.Fn.rt{x}, n, cs, ds), e, {==}, _ => {==}, e67 => (False{}, (False{}, (False{}, ({==}, e67)))))
+      rt.only_hit(Nu.n67(), u, 0n, n, cs, Nv.Sigs.of(ds), Known.infos(~limits, o, js, ds), x => Lands(~limits, Nt.Fn.rt{x}, n, cs, ds), e, {==}, _ => {==}, e67 => (False{}, (False{}, (False{}, ({==}, e67)))))
 
 # All jumps of the plain code
 # ---------------------------

@@ -22,6 +22,7 @@ import ./check_lam.bend as Lm
 import ./check_let.bend as Le
 import ./check_rwt.bend as Rw
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The type of a function that is not known by its parts
 # ===================================================
@@ -35,7 +36,7 @@ type AllGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Fun, -R: Bk.Term> is Data:
 
 def all_row(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T0: Bk.Term, +es: Ctx.Terms(), +pe: Su.Env(c, w, e, es),
-  +cv: Su.Covers(T0, es), eT: {R == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row2<c, w, m, t, 17n, T0>
+  +cv: Su.Covers(T0, es), eT: {R == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row2<c, w, m, t, Nu.n17(), T0>
 ) -> AllGot<c, w, m, Ch.Fun.view(S.Row.view(St.st(m), t), e), R>:
   match r:
     case T.Row2{+n, +a, +b, +d, +X, +Y, ev, px, py, ko, +eq}:
@@ -52,7 +53,7 @@ def all_if(
 ) -> AllGot<c, w, m, Ch.Fun.if(b, St.st(m), t, e), R>:
   match b p:
     case True{} B.Valued{+T0, +es, pt, pe, cv, eT}:
-      all_row(c, w, m, ok, t, e, R, T0, es, pe, cv, eT, T.row2(c, w, m, ok, t, T0, pt, 17n, T.kind_is(t, 17, eb), {==}))
+      all_row(c, w, m, ok, t, e, R, T0, es, pe, cv, eT, T.row2(c, w, m, ok, t, T0, pt, Nu.n17(), T.kind_is(t, 17, eb), {==}))
     case False{} _:
       AllGot.no{w, m, False{}, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
 

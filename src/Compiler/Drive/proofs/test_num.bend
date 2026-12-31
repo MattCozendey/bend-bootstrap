@@ -32,6 +32,7 @@ import ./code_name.bend as Na
 import ./test_ent.bend as En
 import ./test_mark.bend as Mk
 import ./test_spot.bend as Pl
+import ../../../Shared/proofs/nums.bend as Nms
 
 # One field
 # ---------
@@ -158,7 +159,7 @@ def once.ok(e0: Dr.Ent, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,
 def u32.ok(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +z: Nt.Number, +g: R.Is(D.Rho.at(r, i), D.K.num(z)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.num(z)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, fz: Nu.Of(z, Nt.Num.u32{}), +m1: Cd.Code) ->
   R.Act.is(Dr.St.case.num(~limits, Nt.Num.u32{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
   Ki.sig.use(Nt.Number, y => R.TabOk(Dr.Tab.field(t, i, e0, Nt.Name.u32(), Nt.Prim.u32_word{}), x, env, D.Rho.snoc(r, Some{D.K.num(y)})), R.Act.is(Dr.St.case.num(~limits, Nt.Num.u32{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env),
-    field.use(t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, z, g, e0, ke, cl, Nt.Name.u32(), Nt.Prim.u32_word{}, Nu.u32.view(z, fz), y => f => few.word(y, 32n, x, D.Rho.length(r), f)),
+    field.use(t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, z, g, e0, ke, cl, Nt.Name.u32(), Nt.Prim.u32_word{}, Nu.u32.view(z, fz), y => f => few.word(y, Nms.n32(), x, D.Rho.length(r), f)),
     y => tb => once.ok(e0, Sp.at(c, e, fs, t, o), x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, (D.K.num(z), g), Dr.St.names(Sp.at(c, e, fs, t, o), Dr.Tab.field(t, i, e0, Nt.Name.u32(), Nt.Prim.u32_word{})), Pl.names(c, e, fs, t, o, x, env, r, n, xs, gs, sp, Dr.Tab.field(t, i, e0, Nt.Name.u32(), Nt.Prim.u32_word{}), env, D.Rho.snoc(r, Some{D.K.num(y)}), Na.grown.snoc(r, Some{D.K.num(y)}), tb)))
 
 def bits.ok(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +z: Nt.Number, +g: R.Is(D.Rho.at(r, i), D.K.num(z)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.num(z)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +l: Nat, q: Nu.Bits(l, z), +m1: Cd.Code) ->

@@ -10,6 +10,7 @@ import ./state.bend as St
 import ./store_grow.bend as Gr
 import ./store_mk.bend as Mk
 import ./store_two.bend as Tw
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A pair in parts
 # ===============
@@ -31,7 +32,7 @@ def and_words(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, Word.a
 def and_and(a: U32, b: U32, c: U32) -> {U32.and(U32.and(a, b), c) == U32.and(a, U32.and(b, c)) : U32}:
   match a b c:
     case U32{+x} U32{+y} U32{+z}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.and(32n, x, y), z), Word.and(32n, x, Word.and(32n, y, z)), and_words(32n, x, y, z))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.and(Nu.n32(), Word.and(Nu.n32(), x, y), z), Word.and(Nu.n32(), x, Word.and(Nu.n32(), y, z)), and_words(Nu.n32(), x, y, z))
 
 def quan_quan(m: U32) -> {S.Quan.of(S.Quan.of(m)) == S.Quan.of(m) : U32}:
   and_and(m, 3, 3)

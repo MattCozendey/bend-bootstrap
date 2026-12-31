@@ -21,22 +21,23 @@ import ./rels.bend as Rl
 import ./tag.bend as Tg
 import ./sim_op.bend as Op
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Words as numbers
 # ----------------
 
 def Low(+c: Nat, x: Word(c)) -> U32:
-  U32{Sd.Word.resize(c, 32n, x)}
+  U32{Sd.Word.resize(c, Nu.n32(), x)}
 
-def low(+c: Nat, +x: Word(c), +h: {Nat.is_le(c, 32n) == True{} : Bool}) -> {Low(c, x) == U.U(N.to(c, x)) : U32}:
-  +y = Sd.Word.resize(c, 32n, x)
-  %Q.resize(c, 32n, x, h) : {U32{y} == U.U(_) : U32}
-  %Equal.sym(U32, U.U(N.to(32n, y)), U32{N.from(32n, N.to(32n, y))}, N.u32.from(N.to(32n, y))) : {U32{y} == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, y, N.from(32n, N.to(32n, y)), Equal.sym(Word(32n), N.from(32n, N.to(32n, y)), y, Q.inc.to(32n, y)))
+def low(+c: Nat, +x: Word(c), +h: {Nat.is_le(c, Nu.n32()) == True{} : Bool}) -> {Low(c, x) == U.U(N.to(c, x)) : U32}:
+  +y = Sd.Word.resize(c, Nu.n32(), x)
+  %Q.resize(c, Nu.n32(), x, h) : {U32{y} == U.U(_) : U32}
+  %Equal.sym(U32, U.U(N.to(Nu.n32(), y)), U32{N.from(Nu.n32(), N.to(Nu.n32(), y))}, N.u32.from(N.to(Nu.n32(), y))) : {U32{y} == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, y, N.from(Nu.n32(), N.to(Nu.n32(), y)), Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), N.to(Nu.n32(), y)), y, Q.inc.to(Nu.n32(), y)))
 
-def fits(+c: Nat, +x: Word(c), +h: {Nat.is_le(c, 32n) == True{} : Bool}) -> {N.fits(32n, N.to(c, x)) == True{} : Bool}:
-  %Q.resize(c, 32n, x, h) : {N.fits(32n, _) == True{} : Bool}
-  Dou.fits.to(32n, Sd.Word.resize(c, 32n, x))
+def fits(+c: Nat, +x: Word(c), +h: {Nat.is_le(c, Nu.n32()) == True{} : Bool}) -> {N.fits(Nu.n32(), N.to(c, x)) == True{} : Bool}:
+  %Q.resize(c, Nu.n32(), x, h) : {N.fits(Nu.n32(), _) == True{} : Bool}
+  Dou.fits.to(Nu.n32(), Sd.Word.resize(c, Nu.n32(), x))
 
 # a bit as a number
 def Bt(b: Bool) -> Nat:
@@ -53,15 +54,15 @@ def bt(b: Bool) -> {Bool.to_u32(b) == U.U(Bt(b)) : U32}:
     case False{}:
       {==}
 
-def no_carry(+a: Nat, +b: Nat, +f: {N.fits(32n, Nat.add(a, b)) == True{} : Bool}) -> {H.carry(U.U(a), U.U(b)) == False{} : Bool}:
-  %Equal.sym(Bool, H.carry(U.U(a), U.U(b)), Bool.not(N.fits(32n, Nat.add(a, b))), U.carry(a, b, N.fits.add(32n, a, b, f), N.fits.part(a, 32n, b, f))) : {_ == False{} : Bool}
-  %Equal.sym(Bool, N.fits(32n, Nat.add(a, b)), True{}, f) : {Bool.not(_) == False{} : Bool}
+def no_carry(+a: Nat, +b: Nat, +f: {N.fits(Nu.n32(), Nat.add(a, b)) == True{} : Bool}) -> {H.carry(U.U(a), U.U(b)) == False{} : Bool}:
+  %Equal.sym(Bool, H.carry(U.U(a), U.U(b)), Bool.not(N.fits(Nu.n32(), Nat.add(a, b))), U.carry(a, b, N.fits.add(Nu.n32(), a, b, f), N.fits.part(a, Nu.n32(), b, f))) : {_ == False{} : Bool}
+  %Equal.sym(Bool, N.fits(Nu.n32(), Nat.add(a, b)), True{}, f) : {Bool.not(_) == False{} : Bool}
   {==}
 
 # the kind of a Word with one more bit
-def more(c: Nat, h: {Nat.is_lt(c, 32n) == True{} : Bool}) -> {H.plus(Rl.Hw(c), 128, False{}) == Rl.Hw(1n+c) : U32}:
-  Tg.at.lt(32n, c, U32, +i => H.plus(Rl.Hw(i), 128, False{}), +i => Rl.Hw(1n+i), h,
-    Tg.same(32n, U32, +i => Rl.Hw(1n+i)))
+def more(c: Nat, h: {Nat.is_lt(c, Nu.n32()) == True{} : Bool}) -> {H.plus(Rl.Hw(c), 128, False{}) == Rl.Hw(1n+c) : U32}:
+  Tg.at.lt(Nu.n32(), c, U32, +i => H.plus(Rl.Hw(i), 128, False{}), +i => Rl.Hw(1n+i), h,
+    Tg.same(Nu.n32(), U32, +i => Rl.Hw(1n+i)))
 
 def plus.zero(+h: U32) -> {H.plus(0, h, False{}) == h : U32}:
   %Equal.sym(U32, H.plus(0, h, False{}), U32.add(0, h), H.plus.f(0, h)) : {_ == h : U32}
@@ -88,8 +89,8 @@ def bit.sum(b: Bool, +v: Nat) -> {Q.bit(b, v) == Nat.add(Nat.add(Bt(b), v), v) :
     case False{}:
       Q.twice(v)
 
-def cons.of(+hy: U32, +b: Nat, +v: Nat, +f: {N.fits(32n, Nat.add(Nat.add(b, v), v)) == True{} : Bool}) -> K.P2({Cons.hi(hy, U.U(v), U.U(b)) == H.plus(hy, 128, False{}) : U32}, {Cons.lo(U.U(v), U.U(b)) == U.U(Nat.add(Nat.add(b, v), v)) : U32}):
-  +e1 = {no_carry(b, v, N.fits.add(32n, Nat.add(b, v), v, f)) : {H.carry(U.U(b), U.U(v)) == False{} : Bool}}
+def cons.of(+hy: U32, +b: Nat, +v: Nat, +f: {N.fits(Nu.n32(), Nat.add(Nat.add(b, v), v)) == True{} : Bool}) -> K.P2({Cons.hi(hy, U.U(v), U.U(b)) == H.plus(hy, 128, False{}) : U32}, {Cons.lo(U.U(v), U.U(b)) == U.U(Nat.add(Nat.add(b, v), v)) : U32}):
+  +e1 = {no_carry(b, v, N.fits.add(Nu.n32(), Nat.add(b, v), v, f)) : {H.carry(U.U(b), U.U(v)) == False{} : Bool}}
   +e2 = {no_carry(Nat.add(b, v), v, f) : {H.carry(U.U(Nat.add(b, v)), U.U(v)) == False{} : Bool}}
   +a1 = {U.add(b, v) : {U32.add(U.U(b), U.U(v)) == U.U(Nat.add(b, v)) : U32}}
   +a2 = {U.add(Nat.add(b, v), v) : {U32.add(U.U(Nat.add(b, v)), U.U(v)) == U.U(Nat.add(Nat.add(b, v), v)) : U32}}
@@ -112,19 +113,19 @@ def cons.of(+hy: U32, +b: Nat, +v: Nat, +f: {N.fits(32n, Nat.add(Nat.add(b, v), 
 def con.sum(+b: Bool, +c: Nat, +x: Word(c)) -> {N.to(1n+c, WCon{b, x}) == Nat.add(Nat.add(Bt(b), N.to(c, x)), N.to(c, x)) : Nat}:
   Equal.trans(Nat, N.to(1n+c, WCon{b, x}), Q.bit(b, N.to(c, x)), Nat.add(Nat.add(Bt(b), N.to(c, x)), N.to(c, x)), Q.to.bit(c, b, x), bit.sum(b, N.to(c, x)))
 
-def cons.eq(+b: Bool, +c: Nat, +x: Word(c), +h: {Nat.is_lt(c, 32n) == True{} : Bool}) -> K.P2({Cons.hi(Rl.Hw(c), Low(c, x), Bool.to_u32(b)) == Rl.Hw(1n+c) : U32}, {Cons.lo(Low(c, x), Bool.to_u32(b)) == Low(1n+c, WCon{b, x}) : U32}):
+def cons.eq(+b: Bool, +c: Nat, +x: Word(c), +h: {Nat.is_lt(c, Nu.n32()) == True{} : Bool}) -> K.P2({Cons.hi(Rl.Hw(c), Low(c, x), Bool.to_u32(b)) == Rl.Hw(1n+c) : U32}, {Cons.lo(Low(c, x), Bool.to_u32(b)) == Low(1n+c, WCon{b, x}) : U32}):
   +v = N.to(c, x)
   +n = Nat.add(Nat.add(Bt(b), v), v)
-  +g = K.lt.le(c, 32n, h)
-  +f = {(%con.sum(b, c, x) : {N.fits(32n, _) == True{} : Bool}; fits(1n+c, WCon{b, x}, g) : {N.fits(32n, n) == True{} : Bool}) : {N.fits(32n, n) == True{} : Bool}}
-  %Equal.sym(U32, Low(c, x), U.U(v), low(c, x, K.lt.weak(c, 32n, h))) : K.P2({Cons.hi(Rl.Hw(c), _, Bool.to_u32(b)) == Rl.Hw(1n+c) : U32}, {Cons.lo(_, Bool.to_u32(b)) == Low(1n+c, WCon{b, x}) : U32})
+  +g = K.lt.le(c, Nu.n32(), h)
+  +f = {(%con.sum(b, c, x) : {N.fits(Nu.n32(), _) == True{} : Bool}; fits(1n+c, WCon{b, x}, g) : {N.fits(Nu.n32(), n) == True{} : Bool}) : {N.fits(Nu.n32(), n) == True{} : Bool}}
+  %Equal.sym(U32, Low(c, x), U.U(v), low(c, x, K.lt.weak(c, Nu.n32(), h))) : K.P2({Cons.hi(Rl.Hw(c), _, Bool.to_u32(b)) == Rl.Hw(1n+c) : U32}, {Cons.lo(_, Bool.to_u32(b)) == Low(1n+c, WCon{b, x}) : U32})
   %Equal.sym(U32, Bool.to_u32(b), U.U(Bt(b)), bt(b)) : K.P2({Cons.hi(Rl.Hw(c), U.U(v), _) == Rl.Hw(1n+c) : U32}, {Cons.lo(U.U(v), _) == Low(1n+c, WCon{b, x}) : U32})
   %Equal.sym(U32, Low(1n+c, WCon{b, x}), U.U(N.to(1n+c, WCon{b, x})), low(1n+c, WCon{b, x}, g)) : K.P2({Cons.hi(Rl.Hw(c), U.U(v), U.U(Bt(b))) == Rl.Hw(1n+c) : U32}, {Cons.lo(U.U(v), U.U(Bt(b))) == _ : U32})
   %Equal.sym(Nat, N.to(1n+c, WCon{b, x}), n, con.sum(b, c, x)) : K.P2({Cons.hi(Rl.Hw(c), U.U(v), U.U(Bt(b))) == Rl.Hw(1n+c) : U32}, {Cons.lo(U.U(v), U.U(Bt(b))) == U.U(_) : U32})
   %more(c, h) : K.P2({Cons.hi(Rl.Hw(c), U.U(v), U.U(Bt(b))) == _ : U32}, {Cons.lo(U.U(v), U.U(Bt(b))) == U.U(n) : U32})
   cons.of(Rl.Hw(c), Bt(b), v, f)
 
-def cons(+p: Pc.Pl, +ps: Pc.Is(), +b: Bool, +c: Nat, +x: Word(c), +g: {Nat.is_lt(c, 32n) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.cons{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), Low(c, x)}, Con{Fg.El.w{0, Bool.to_u32(b)}, st}}, h, l, ps, Rl.Hw(1n+c), Low(1n+c, WCon{b, x}), st):
+def cons(+p: Pc.Pl, +ps: Pc.Is(), +b: Bool, +c: Nat, +x: Word(c), +g: {Nat.is_lt(c, Nu.n32()) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.cons{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), Low(c, x)}, Con{Fg.El.w{0, Bool.to_u32(b)}, st}}, h, l, ps, Rl.Hw(1n+c), Low(1n+c, WCon{b, x}), st):
   Op.both(p, Em.Op.fin(Nt.Op.cons{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), Low(c, x)}, Con{Fg.El.w{0, Bool.to_u32(b)}, st}}, h, l, ps, st, Cons.hi(Rl.Hw(c), Low(c, x), Bool.to_u32(b)), Cons.lo(Low(c, x), Bool.to_u32(b)), Rl.Hw(1n+c), Low(1n+c, WCon{b, x}), cons.eq(b, c, x, g),
     Pc.frag(p, Em.Op.fin(Nt.Op.cons{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 4294967295}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}, Fg.Fr.as{C.As.i64{128, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{Rl.Hw(c), Low(c, x)}, Con{Fg.El.w{0, Bool.to_u32(b)}, st}}, h, l, Con{Fg.El.w{Cons.hi(Rl.Hw(c), Low(c, x), Bool.to_u32(b)), Cons.lo(Low(c, x), Bool.to_u32(b))}, st}, Rl.Hw(c), Low(c, x), r, {==}, {==}))
 
@@ -165,18 +166,18 @@ def Snoc.lo(+ly: U32, +b: U32, +a: Nat) -> U32:
   U32.add(U32.add(Fg.Shl.lo(a, b), ly), 0)
 
 # the code finds how many bits the Word has
-def amount(c: Nat, h: {Nat.is_lt(c, 32n) == True{} : Bool}) -> {Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(c), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(c), 7n), 18)) == c : Nat}:
-  Tg.at.lt(32n, c, Nat, +i => Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(i), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(i), 7n), 18)), +i => i, h,
-    Tg.same(32n, Nat, +i => i))
+def amount(c: Nat, h: {Nat.is_lt(c, Nu.n32()) == True{} : Bool}) -> {Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(c), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(c), 7n), 18)) == c : Nat}:
+  Tg.at.lt(Nu.n32(), c, Nat, +i => Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(i), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(i), 7n), 18)), +i => i, h,
+    Tg.same(Nu.n32(), Nat, +i => i))
 
-def snoc.of(+hy: U32, +c: Nat, +b: Nat, +v: Nat, +fb: {N.fits(32n, b) == True{} : Bool}, +f: {N.fits(32n, Nat.add(v, Q.times2(c, b))) == True{} : Bool}) ->
+def snoc.of(+hy: U32, +c: Nat, +b: Nat, +v: Nat, +fb: {N.fits(Nu.n32(), b) == True{} : Bool}, +f: {N.fits(Nu.n32(), Nat.add(v, Q.times2(c, b))) == True{} : Bool}) ->
   K.P2({Snoc.hi(hy, U.U(v), U.U(b), c) == H.plus(hy, 128, False{}) : U32}, {Snoc.lo(U.U(v), U.U(b), c) == U.U(Nat.add(v, Q.times2(c, b))) : U32}):
   +s = Q.times2(c, b)
-  +fs = N.fits.part(v, 32n, s, f)
+  +fs = N.fits.part(v, Nu.n32(), s, f)
   +e = {H.inj(Fg.Shl.hi(c, 0, U.U(b)), Fg.Shl.lo(c, U.U(b)), 0, U.U(s), Op.to.num(s, H.W64(Fg.Shl.hi(c, 0, U.U(b)), Fg.Shl.lo(c, U.U(b))), fs, Op.left(c, 0, U.U(b), b, Op.num(b, fb)))) : K.P2({Fg.Shl.hi(c, 0, U.U(b)) == 0 : U32}, {Fg.Shl.lo(c, U.U(b)) == U.U(s) : U32})}
   +e1 = K.p2.fst({Fg.Shl.hi(c, 0, U.U(b)) == 0 : U32}, {Fg.Shl.lo(c, U.U(b)) == U.U(s) : U32}, e)
   +e2 = K.p2.snd({Fg.Shl.hi(c, 0, U.U(b)) == 0 : U32}, {Fg.Shl.lo(c, U.U(b)) == U.U(s) : U32}, e)
-  +g = {(%K.add.comm(v, s) : {N.fits(32n, _) == True{} : Bool}; f : {N.fits(32n, Nat.add(s, v)) == True{} : Bool}) : {N.fits(32n, Nat.add(s, v)) == True{} : Bool}}
+  +g = {(%K.add.comm(v, s) : {N.fits(Nu.n32(), _) == True{} : Bool}; f : {N.fits(Nu.n32(), Nat.add(s, v)) == True{} : Bool}) : {N.fits(Nu.n32(), Nat.add(s, v)) == True{} : Bool}}
   ((%Equal.sym(Bool, H.carry(U32.add(Fg.Shl.lo(c, U.U(b)), U.U(v)), 0), False{}, H.carry.zero(U32.add(Fg.Shl.lo(c, U.U(b)), U.U(v)))) : {H.plus(H.plus(Fg.Shl.hi(c, 0, U.U(b)), hy, H.carry(Fg.Shl.lo(c, U.U(b)), U.U(v))), 128, _) == H.plus(hy, 128, False{}) : U32};
     %Equal.sym(U32, Fg.Shl.hi(c, 0, U.U(b)), 0, e1) : {H.plus(H.plus(_, hy, H.carry(Fg.Shl.lo(c, U.U(b)), U.U(v))), 128, False{}) == H.plus(hy, 128, False{}) : U32};
     %Equal.sym(U32, Fg.Shl.lo(c, U.U(b)), U.U(s), e2) : {H.plus(H.plus(0, hy, H.carry(_, U.U(v))), 128, False{}) == H.plus(hy, 128, False{}) : U32};
@@ -189,28 +190,28 @@ def snoc.of(+hy: U32, +c: Nat, +b: Nat, +v: Nat, +fb: {N.fits(32n, b) == True{} 
     H.u32.add.zero(U.U(Nat.add(s, v)))
     : {Snoc.lo(U.U(v), U.U(b), c) == U.U(Nat.add(v, s)) : U32}))
 
-def bt.fits(b: Bool) -> {N.fits(32n, Bt(b)) == True{} : Bool}:
+def bt.fits(b: Bool) -> {N.fits(Nu.n32(), Bt(b)) == True{} : Bool}:
   match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def snoc.eq(+b: Bool, +c: Nat, +x: Word(c), +a: Nat, +ea: {a == c : Nat}, +h: {Nat.is_lt(c, 32n) == True{} : Bool}) ->
+def snoc.eq(+b: Bool, +c: Nat, +x: Word(c), +a: Nat, +ea: {a == c : Nat}, +h: {Nat.is_lt(c, Nu.n32()) == True{} : Bool}) ->
   K.P2({Snoc.hi(Rl.Hw(c), Low(c, x), Bool.to_u32(b), a) == Rl.Hw(1n+c) : U32}, {Snoc.lo(Low(c, x), Bool.to_u32(b), a) == Low(1n+c, Nt.Word.snoc(c, x, b)) : U32}):
   +v = N.to(c, x)
   +y = Nt.Word.snoc(c, x, b)
   +n = Nat.add(v, Q.times2(c, Bt(b)))
-  +g = K.lt.le(c, 32n, h)
-  +f = {(%snoc.sum(c, x, b) : {N.fits(32n, _) == True{} : Bool}; fits(1n+c, y, g) : {N.fits(32n, n) == True{} : Bool}) : {N.fits(32n, n) == True{} : Bool}}
+  +g = K.lt.le(c, Nu.n32(), h)
+  +f = {(%snoc.sum(c, x, b) : {N.fits(Nu.n32(), _) == True{} : Bool}; fits(1n+c, y, g) : {N.fits(Nu.n32(), n) == True{} : Bool}) : {N.fits(Nu.n32(), n) == True{} : Bool}}
   %Equal.sym(Nat, a, c, ea) : K.P2({Snoc.hi(Rl.Hw(c), Low(c, x), Bool.to_u32(b), _) == Rl.Hw(1n+c) : U32}, {Snoc.lo(Low(c, x), Bool.to_u32(b), _) == Low(1n+c, y) : U32})
-  %Equal.sym(U32, Low(c, x), U.U(v), low(c, x, K.lt.weak(c, 32n, h))) : K.P2({Snoc.hi(Rl.Hw(c), _, Bool.to_u32(b), c) == Rl.Hw(1n+c) : U32}, {Snoc.lo(_, Bool.to_u32(b), c) == Low(1n+c, y) : U32})
+  %Equal.sym(U32, Low(c, x), U.U(v), low(c, x, K.lt.weak(c, Nu.n32(), h))) : K.P2({Snoc.hi(Rl.Hw(c), _, Bool.to_u32(b), c) == Rl.Hw(1n+c) : U32}, {Snoc.lo(_, Bool.to_u32(b), c) == Low(1n+c, y) : U32})
   %Equal.sym(U32, Bool.to_u32(b), U.U(Bt(b)), bt(b)) : K.P2({Snoc.hi(Rl.Hw(c), U.U(v), _, c) == Rl.Hw(1n+c) : U32}, {Snoc.lo(U.U(v), _, c) == Low(1n+c, y) : U32})
   %Equal.sym(U32, Low(1n+c, y), U.U(N.to(1n+c, y)), low(1n+c, y, g)) : K.P2({Snoc.hi(Rl.Hw(c), U.U(v), U.U(Bt(b)), c) == Rl.Hw(1n+c) : U32}, {Snoc.lo(U.U(v), U.U(Bt(b)), c) == _ : U32})
   %Equal.sym(Nat, N.to(1n+c, y), n, snoc.sum(c, x, b)) : K.P2({Snoc.hi(Rl.Hw(c), U.U(v), U.U(Bt(b)), c) == Rl.Hw(1n+c) : U32}, {Snoc.lo(U.U(v), U.U(Bt(b)), c) == U.U(_) : U32})
   %more(c, h) : K.P2({Snoc.hi(Rl.Hw(c), U.U(v), U.U(Bt(b)), c) == _ : U32}, {Snoc.lo(U.U(v), U.U(Bt(b)), c) == U.U(n) : U32})
   snoc.of(Rl.Hw(c), c, Bt(b), v, bt.fits(b), f)
 
-def snoc(+p: Pc.Pl, +ps: Pc.Is(), +b: Bool, +c: Nat, +x: Word(c), +g: {Nat.is_lt(c, 32n) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.snoc{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), Low(c, x)}, Con{Fg.El.w{0, Bool.to_u32(b)}, st}}, h, l, ps, Rl.Hw(1n+c), Low(1n+c, Nt.Word.snoc(c, x, b)), st):
+def snoc(+p: Pc.Pl, +ps: Pc.Is(), +b: Bool, +c: Nat, +x: Word(c), +g: {Nat.is_lt(c, Nu.n32()) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.snoc{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), Low(c, x)}, Con{Fg.El.w{0, Bool.to_u32(b)}, st}}, h, l, ps, Rl.Hw(1n+c), Low(1n+c, Nt.Word.snoc(c, x, b)), st):
   Op.both(p, Em.Op.fin(Nt.Op.snoc{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), Low(c, x)}, Con{Fg.El.w{0, Bool.to_u32(b)}, st}}, h, l, ps, st, Snoc.hi(Rl.Hw(c), Low(c, x), Bool.to_u32(b), Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(c), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(c), 7n), 18))), Snoc.lo(Low(c, x), Bool.to_u32(b), Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(c), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(c), 7n), 18))), Rl.Hw(1n+c), Low(1n+c, Nt.Word.snoc(c, x, b)), snoc.eq(b, c, x, Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(c), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(c), 7n), 18)), amount(c, g), g),
     Pc.frag(p, Em.Op.fin(Nt.Op.snoc{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, 18}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shl{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}, Fg.Fr.as{C.As.i64{128, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{Rl.Hw(c), Low(c, x)}, Con{Fg.El.w{0, Bool.to_u32(b)}, st}}, h, l, Con{Fg.El.w{Snoc.hi(Rl.Hw(c), Low(c, x), Bool.to_u32(b), Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(c), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(c), 7n), 18))), Snoc.lo(Low(c, x), Bool.to_u32(b), Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(c), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(c), 7n), 18)))}, st}, Rl.Hw(c), Low(c, x), r, {==}, {==}))

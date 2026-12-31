@@ -55,6 +55,7 @@ import ./plain_walk.bend as Wa
 import ./plain_items.bend as It
 import ../../Flat/proofs/few_names.bend as Few
 import ../../Flat/proofs/whole_plain.bend as Who
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # All long label names of a book
 # ------------------------------
@@ -77,7 +78,7 @@ def cost.len(xs: Fn.Keys()) -> {Nat.is_le(Nat.mul(8n, Lb.Len(xs)), Fk.Cost(xs)) 
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Li.lin([Lb.Len(rest), Fk.Cost(rest)], [Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.v{1n}}, {==}, (cost.len(rest), {==}))
+      Li.lin([Lb.Len(rest), Fk.Cost(rest)], [Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{Nu.n24()}, Li.Ex.v{1n}}, {==}, (cost.len(rest), {==}))
 
 def longs.cost(ds: List<&2, Bk.Def>) -> {Nat.is_le(Fk.Cost(Longs(ds)), Pg.Form.size.defs(ds)) == True{} : Bool}:
   match ds:
@@ -90,7 +91,7 @@ def longs.cost(ds: List<&2, Bk.Def>) -> {Nat.is_le(Fk.Cost(Longs(ds)), Pg.Form.s
       Li.lin([c, r, Pg.Form.size.term(v), Pg.Form.size.defs(rest), l, Pg.Form.size.term(T)],
         [Li.Hy{1n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}],
         Li.Ex.v{0n},
-        Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{3n}}},
+        Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{Nu.n72(), Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{3n}}},
         {==}, (Fk.room24(v, Longs(rest)), (longs.cost(rest), {==})))
 
 def cat.len(xs: La.Names(), +ys: La.Names()) -> {Lb.Len(Fk.Cat(xs, ys)) == Nat.add(Lb.Len(xs), Lb.Len(ys)) : Nat}:
@@ -478,7 +479,7 @@ def within.trans(xs: La.Names(), +ys: La.Names(), +zs: La.Names(), h1: Lb.Within
 
 # FACT: the distinct labels that are not first with their bits
 def others(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +a: It.All(ds, qs)) ->
-  {Nat.is_le(Nat.mul(8n, Lb.Len(Slb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, Wb.Items.parts(qs, Nil{})))))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(56n, Pg.Form.size.defs(ds)))) == True{} : Bool}:
+  {Nat.is_le(Nat.mul(8n, Lb.Len(Slb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, Wb.Items.parts(qs, Nil{})))))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt))), Nat.add(Nu.n56(), Pg.Form.size.defs(ds)))) == True{} : Bool}:
   +ps = Wb.Items.parts(qs, Nil{})
   +os = Fi.Program.ops(rt, ps)
   +js = Slb.Labels.others(La.Run(os))
@@ -496,13 +497,13 @@ def others(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +a: It.All(ds, qs))
          (%Equal.sym(Nat, Lb.Len(pre), Sc.Trie.count(Ob.Place, tr), rt.len(tr)) : {Nat.add(_, Lb.Len(ys)) == Nat.add(Sc.Trie.count(Ob.Place, tr), Nat.add(7n, Lb.Len(ls))) : Nat};
            Equal.cong(Nat, Nat, m => Nat.add(Sc.Trie.count(Ob.Place, tr), m), Lb.Len(ys), Nat.add(7n, Lb.Len(ls)), cat.len(Fk.Fixed(), ls))))
   %Equal.sym(Slb.Labels, Lk.Linked.labels(Nb.Parts.linked(rt, ps)), La.Run(os), Fi.first.labels(rt, ps)) :
-    {Nat.is_le(Nat.mul(8n, Lb.Len(Slb.Labels.others(_))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, tr)), Nat.add(56n, Pg.Form.size.defs(ds)))) == True{} : Bool}
+    {Nat.is_le(Nat.mul(8n, Lb.Len(Slb.Labels.others(_))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, tr)), Nat.add(Nu.n56(), Pg.Form.size.defs(ds)))) == True{} : Bool}
   Li.lin([Lb.Len(js), Sc.Trie.count(Ob.Place, tr), Lb.Len(ls), Fk.Cost(ls), Pg.Form.size.defs(ds)],
     [Li.Hy{8n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{2n}}}},
      Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.v{2n}}, Li.Ex.v{3n}},
      Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{4n}}],
     Li.Ex.mul{8n, Li.Ex.v{0n}},
-    Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{56n}, Li.Ex.v{4n}}},
+    Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nu.n56()}, Li.Ex.v{4n}}},
     {==},
     ((%ez : {Nat.is_le(Lb.Len(js), _) == True{} : Bool}; pg),
      (cost.len(ls), (longs.cost(ds), {==}))))

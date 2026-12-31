@@ -19,11 +19,12 @@ import ../../Build/proofs/status_code.bend as Sc
 import ../../../../Compiler/Flat/proofs/weight_spec.bend as Ws
 import ./weight_load.bend as Lo
 import ./weight_spec.bend as prw
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # LAW
 def prw.fixed(k):
-  %Equal.sym(Nat, prw.Blocks.load(Ws.Fixed.blocks(k)), Lo.Sum(Ws.Fixed.blocks(k)), Lo.load(Ws.Fixed.blocks(k))) : {Nat.is_le(_, 312n) == True{} : Bool}
-  %Lo.sum.quick(Ws.Fixed.blocks(k)) : {Nat.is_le(_, 312n) == True{} : Bool}
+  %Equal.sym(Nat, prw.Blocks.load(Ws.Fixed.blocks(k)), Lo.Sum(Ws.Fixed.blocks(k)), Lo.load(Ws.Fixed.blocks(k))) : {Nat.is_le(_, Nu.n312()) == True{} : Bool}
+  %Lo.sum.quick(Ws.Fixed.blocks(k)) : {Nat.is_le(_, Nu.n312()) == True{} : Bool}
   {==}
 
 # Lists of arguments
@@ -75,13 +76,13 @@ def le.both(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h: {Nat.is_le(a, b) == True{} : 
 def Most.step(n: Nat) -> Nat:
   match n:
     case 0n:
-      80n
+      Nu.n80()
     case 1n+(+p):
-      Nat.add(Nat.add(107n, Nat.mul(26n, p)), Nat.sub(p, 13n))
+      Nat.add(Nat.add(Nu.n107(), Nat.mul(Nu.n26(), p)), Nat.sub(p, 13n))
 
 # at most what the block of a call with n arguments takes
 def Most.call(+n: Nat) -> Nat:
-  Nat.add(Nat.add(53n, Nat.mul(24n, n)), Nat.sub(Nat.sub(n, 15n), Nat.sub(n, 16n)))
+  Nat.add(Nat.add(Nu.n53(), Nat.mul(Nu.n24(), n)), Nat.sub(Nat.sub(n, 15n), Nat.sub(n, Nu.n16())))
 
 # the function of the block b takes at most n
 def Light(b: Fl.Block, n: Nat) -> Data:
@@ -96,7 +97,7 @@ def Step(+ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool) -> Data:
 
 # the value of k with its first i arguments, which waits for the last one
 def Last(+i: Nat, +k: List<&2, Word(8n)>, +d: Bool) -> Data:
-  Light(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}, Nat.add(Nat.add(20n, Nat.mul(6n, i)), Nat.sub(i, 15n)))
+  Light(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}, Nat.add(Nat.add(Nu.n20(), Nat.mul(6n, i)), Nat.sub(i, 15n)))
 
 # a call of k with the arguments ds
 def Call(+ds: Bools(), +k: List<&2, Word(8n)>) -> Data:
@@ -122,7 +123,7 @@ def last.q(+i: Nat, +k: List<&2, Word(8n)>, d: Bool, ht: Last(i, k, True{}), hf:
 def call.quick(+ds: Bools(), +k: List<&2, Word(8n)>, h: {Nat.is_le(7n+Lo.Body.quick(Em.Fun.put(Sl.Block.fun(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, List.length(&2, Bool, ds), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds))}))), Most.call(List.length(&2, Bool, ds))) == True{} : Bool}) -> Call(ds, k):
   Lo.by.quick(Sl.Block.fun(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, List.length(&2, Bool, ds), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds))}), Most.call(List.length(&2, Bool, ds)), h)
 
-def step(ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(2n+List.length(&2, Bool, ds), 19n) == True{} : Bool}) -> Step(ds, k, d):
+def step(ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(2n+List.length(&2, Bool, ds), Nu.n19()) == True{} : Bool}) -> Step(ds, k, d):
   match ds:
     case Nil{}:
       step.q(Nil{}, k, d, {==}, {==})
@@ -163,7 +164,7 @@ def step(ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(2n+List.
     case Con{+q0, Con{+q1, Con{+q2, Con{+q3, Con{+q4, Con{+q5, Con{+q6, Con{+q7, Con{+q8, Con{+q9, Con{+q10, Con{+q11, Con{+q12, Con{+q13, Con{+q14, Con{+q15, Con{+q16, Con{+q17, +r17}}}}}}}}}}}}}}}}}}:
       Kt.ff(Step(Con{q0, Con{q1, Con{q2, Con{q3, Con{q4, Con{q5, Con{q6, Con{q7, Con{q8, Con{q9, Con{q10, Con{q11, Con{q12, Con{q13, Con{q14, Con{q15, Con{q16, Con{q17, r17}}}}}}}}}}}}}}}}}}, k, d), few)
 
-def last(i: Nat, +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(1n+i, 19n) == True{} : Bool}) -> Last(i, k, d):
+def last(i: Nat, +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(1n+i, Nu.n19()) == True{} : Bool}) -> Last(i, k, d):
   match i:
     case 0n:
       last.q(0n, k, d, {==}, {==})
@@ -198,15 +199,15 @@ def last(i: Nat, +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(1n+i, 19n) ==
     case 15n:
       last.q(15n, k, d, {==}, {==})
     case 16n:
-      last.q(16n, k, d, {==}, {==})
+      last.q(Nu.n16(), k, d, {==}, {==})
     case 17n:
-      last.q(17n, k, d, {==}, {==})
+      last.q(Nu.n17(), k, d, {==}, {==})
     case 18n:
-      last.q(18n, k, d, {==}, {==})
+      last.q(Nu.n18(), k, d, {==}, {==})
     case 19n++r:
       Kt.ff(Last(19n+r, k, d), few)
 
-def call(ds: Bools(), +q0: Bool, +k: List<&2, Word(8n)>, few: {Nat.is_le(List.length(&2, Bool, ds), 18n) == True{} : Bool}) -> Call(Con{q0, ds}, k):
+def call(ds: Bools(), +q0: Bool, +k: List<&2, Word(8n)>, few: {Nat.is_le(List.length(&2, Bool, ds), Nu.n18()) == True{} : Bool}) -> Call(Con{q0, ds}, k):
   match ds:
     case Nil{}:
       call.quick([q0], k, {==})
@@ -256,7 +257,7 @@ def call(ds: Bools(), +q0: Bool, +k: List<&2, Word(8n)>, few: {Nat.is_le(List.le
 def One.most(p: Nat, +i: Nat) -> Nat:
   match p:
     case 0n:
-      Nat.add(Nat.add(20n, Nat.mul(6n, i)), Nat.sub(i, 15n))
+      Nat.add(Nat.add(Nu.n20(), Nat.mul(6n, i)), Nat.sub(i, 15n))
     case 1n+_:
       Most.step(i)
 
@@ -268,7 +269,7 @@ def Vals.most(n: Nat, +i: Nat) -> Nat:
       Nat.add(One.most(p, i), Vals.most(p, 1n+i))
 
 # the block for the argument after the arguments ds; rest: those after it; all: all of them
-def val(rest: Bools(), +ds: Bools(), +d: Bool, +i: Nat, +all: Bools(), +k: List<&2, Word(8n)>, +ei: {List.length(&2, Bool, ds) == i : Nat}, +ea: {List.append(&2, Bool, ds, Con{d, rest}) == all : Bools()}, +few: {Nat.is_le(1n+Nat.add(List.length(&2, Bool, rest), i), 19n) == True{} : Bool}) ->
+def val(rest: Bools(), +ds: Bools(), +d: Bool, +i: Nat, +all: Bools(), +k: List<&2, Word(8n)>, +ei: {List.length(&2, Bool, ds) == i : Nat}, +ea: {List.append(&2, Bool, ds, Con{d, rest}) == all : Bools()}, +few: {Nat.is_le(1n+Nat.add(List.length(&2, Bool, rest), i), Nu.n19()) == True{} : Bool}) ->
   Light(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all)}, One.most(List.length(&2, Bool, rest), i)):
   match rest:
     case Nil{}:
@@ -278,10 +279,10 @@ def val(rest: Bools(), +ds: Bools(), +d: Bool, +i: Nat, +all: Bools(), +k: List<
       %code.cut(k, ds, d, Con{e, es}, Fa.Vals.atoms(i), 1n+i, (%Equal.sym(Nat, List.length(&2, Bool, ds), i, ei) : {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n+_ : Nat}; levels.len(i, 1n) : {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n+List.length(&2, Bool, ds) : Nat})) :
         Light(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, _}, Most.step(i))
       %ei : Light(Fl.Block{Nt.Fn.value(k, _), Fl.Way.fun{d}, 1n+_, Fa.Args.code(k, List.append(&2, Bool, ds, [d]), Fa.Vals.atoms(_), 1n+_)}, Most.step(_))
-      step(ds, k, d, (%Equal.sym(Nat, List.length(&2, Bool, ds), i, ei) : {Nat.is_le(2n+_, 19n) == True{} : Bool}; Kt.le.trans(2n+i, 2n+Nat.add(List.length(&2, Bool, es), i), 19n, (%Kt.add.comm(i, List.length(&2, Bool, es)) : {Nat.is_le(2n+i, 2n+_) == True{} : Bool}; Kt.le.add(i, List.length(&2, Bool, es)) : {Nat.is_le(2n+i, 2n+Nat.add(List.length(&2, Bool, es), i)) == True{} : Bool}), few) :
-        {Nat.is_le(2n+List.length(&2, Bool, ds), 19n) == True{} : Bool}))
+      step(ds, k, d, (%Equal.sym(Nat, List.length(&2, Bool, ds), i, ei) : {Nat.is_le(2n+_, Nu.n19()) == True{} : Bool}; Kt.le.trans(2n+i, 2n+Nat.add(List.length(&2, Bool, es), i), Nu.n19(), (%Kt.add.comm(i, List.length(&2, Bool, es)) : {Nat.is_le(2n+i, 2n+_) == True{} : Bool}; Kt.le.add(i, List.length(&2, Bool, es)) : {Nat.is_le(2n+i, 2n+Nat.add(List.length(&2, Bool, es), i)) == True{} : Bool}), few) :
+        {Nat.is_le(2n+List.length(&2, Bool, ds), Nu.n19()) == True{} : Bool}))
 
-def vals(rest: Bools(), +ds: Bools(), +i: Nat, +all: Bools(), +k: List<&2, Word(8n)>, +ei: {List.length(&2, Bool, ds) == i : Nat}, +ea: {List.append(&2, Bool, ds, rest) == all : Bools()}, +few: {Nat.is_le(Nat.add(List.length(&2, Bool, rest), i), 19n) == True{} : Bool}) ->
+def vals(rest: Bools(), +ds: Bools(), +i: Nat, +all: Bools(), +k: List<&2, Word(8n)>, +ei: {List.length(&2, Bool, ds) == i : Nat}, +ea: {List.append(&2, Bool, ds, rest) == all : Bools()}, +few: {Nat.is_le(Nat.add(List.length(&2, Bool, rest), i), Nu.n19()) == True{} : Bool}) ->
   {Nat.is_le(Lo.Sum(Fa.Vals.blocks(rest, k, i, all)), Vals.most(List.length(&2, Bool, rest), i)) == True{} : Bool}:
   match rest:
     case Nil{}:
@@ -291,13 +292,13 @@ def vals(rest: Bools(), +ds: Bools(), +i: Nat, +all: Bools(), +k: List<&2, Word(
         val(es, ds, d, i, all, k, ei, ea, few),
         vals(es, List.append(&2, Bool, ds, [d]), 1n+i, all, k, Equal.trans(Nat, List.length(&2, Bool, List.append(&2, Bool, ds, [d])), 1n+List.length(&2, Bool, ds), 1n+i, Ls.len.snoc(Bool, ds, d), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, ds), i, ei)),
           Equal.trans(Bools(), List.append(&2, Bool, List.append(&2, Bool, ds, [d]), es), List.append(&2, Bool, ds, Con{d, es}), all, Kt.app.assoc(Bool, ds, [d], es), ea),
-          (%Equal.sym(Nat, Nat.add(List.length(&2, Bool, es), 1n+i), 1n+Nat.add(List.length(&2, Bool, es), i), Kt.add.succ(List.length(&2, Bool, es), i)) : {Nat.is_le(_, 19n) == True{} : Bool}; few)))
+          (%Equal.sym(Nat, Nat.add(List.length(&2, Bool, es), 1n+i), 1n+Nat.add(List.length(&2, Bool, es), i), Kt.add.succ(List.length(&2, Bool, es), i)) : {Nat.is_le(_, Nu.n19()) == True{} : Bool}; few)))
 
 # both sides with 1 + l arguments stay below the bound of the law
 def Fits(+l: Nat) -> Data:
-  {Nat.is_le(Nat.add(Nat.add(Most.call(1n+l), 0n), Vals.most(1n+l, 0n)), Nat.add(1060n, Nat.mul(279n, l))) == True{} : Bool}
+  {Nat.is_le(Nat.add(Nat.add(Most.call(1n+l), 0n), Vals.most(1n+l, 0n)), Nat.add(Nu.n1060(), Nat.mul(Nu.n279(), l))) == True{} : Bool}
 
-def fits(l: Nat, few: {Nat.is_le(l, 18n) == True{} : Bool}) -> Fits(l):
+def fits(l: Nat, few: {Nat.is_le(l, Nu.n18()) == True{} : Bool}) -> Fits(l):
   match l:
     case 0n:
       {==}
@@ -342,15 +343,15 @@ def fits(l: Nat, few: {Nat.is_le(l, 18n) == True{} : Bool}) -> Fits(l):
 
 # LAW
 def prw.sides(ns, k, dead, c, q, qs, few):
-  +small = {few : {Nat.is_le(List.length(&2, Bool, qs), 18n) == True{} : Bool}}
+  +small = {few : {Nat.is_le(List.length(&2, Bool, qs), Nu.n18()) == True{} : Bool}}
   +ds = {Con{q, qs} : Bools()}
   +d = {Cd.Def.fun{k, dead, c} : Cd.Def}
-  +n = Nat.add(1060n, Nat.mul(279n, List.length(&2, Bool, qs)))
+  +n = Nat.add(Nu.n1060(), Nat.mul(Nu.n279(), List.length(&2, Bool, qs)))
   +b = {Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, List.length(&2, Bool, ds), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds))} : Fl.Block}
   %Equal.sym(Nat, prw.Blocks.load(Fa.Def.call(ns, ds, d)), Lo.Sum(Fa.Def.call(ns, ds, d)), Lo.load(Fa.Def.call(ns, ds, d))) : {Nat.is_le(Nat.add(_, prw.Blocks.load(Fa.Def.value(ds, d))), n) == True{} : Bool}
   %Equal.sym(Nat, prw.Blocks.load(Fa.Def.value(ds, d)), Lo.Sum(Fa.Def.value(ds, d)), Lo.load(Fa.Def.value(ds, d))) : {Nat.is_le(Nat.add(Lo.Sum(Fa.Def.call(ns, ds, d)), _), n) == True{} : Bool}
   Kt.le.trans(Nat.add(Lo.Sum([b]), Lo.Sum(Fa.Vals.blocks(ds, k, 0n, ds))), Nat.add(Nat.add(Most.call(1n+List.length(&2, Bool, qs)), 0n), Vals.most(1n+List.length(&2, Bool, qs), 0n)), n,
     le.both(Lo.Sum([b]), Nat.add(Most.call(1n+List.length(&2, Bool, qs)), 0n), Lo.Sum(Fa.Vals.blocks(ds, k, 0n, ds)), Vals.most(1n+List.length(&2, Bool, qs), 0n),
       le.both(Lo.Fun.load(Sl.Block.fun(b)), Most.call(1n+List.length(&2, Bool, qs)), 0n, 0n, call(qs, q, k, small), {==}),
-      vals(ds, Nil{}, 0n, ds, k, {==}, {==}, (%Equal.sym(Nat, Nat.add(List.length(&2, Bool, qs), 0n), List.length(&2, Bool, qs), Kt.add.zero(List.length(&2, Bool, qs))) : {Nat.is_le(1n+_, 19n) == True{} : Bool}; small))),
+      vals(ds, Nil{}, 0n, ds, k, {==}, {==}, (%Equal.sym(Nat, Nat.add(List.length(&2, Bool, qs), 0n), List.length(&2, Bool, qs), Kt.add.zero(List.length(&2, Bool, qs))) : {Nat.is_le(1n+_, Nu.n19()) == True{} : Bool}; small))),
     fits(List.length(&2, Bool, qs), small))

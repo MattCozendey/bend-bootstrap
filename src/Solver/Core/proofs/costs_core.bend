@@ -42,6 +42,7 @@ import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
 import ./ctx.bend as Ctx
 import ../../../Shared/proofs/bools.bend as Bos
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The price of a question, and what the core says after its work
 # ==============================================================
@@ -211,7 +212,7 @@ def units_nat(p: Nat, +u: U32, +hp: Go.Le(p, U32.to_nat(u)), +units: U32, e: {V.
       Sp.And{{==}, {==}}
     case 1n++p:
       %e : Sp.And<Go.Le(1n, U32.to_nat(_)), Go.Le(1n+p, U32.to_nat(_))>
-      %Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(32n, 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))) : Sp.And<Go.Le(1n, _), Go.Le(1n+p, _)>
+      %Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(Nu.n32(), 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))) : Sp.And<Go.Le(1n, _), Go.Le(1n+p, _)>
       Sp.And{K.le.of_zero(p), K.le.refl(p)}
 
 def Own.u(+ks: Names(), t: V.Tried) -> U32:
@@ -286,7 +287,7 @@ def price_is(p: Nat, +u: U32, +hp: Go.Le(p, U32.to_nat(u)), +units: U32, e: {V.L
       one_not(a, l, Equal.trans(Nat, 1n, U32.to_nat(units), 1n+Nat.add(a, 1n+l), Equal.cong(U32, Nat, z => U32.to_nat(z), 1, units, e), h))
     case 1n++p:
       Equal.trans(Nat, 1n+p, U32.to_nat(units), 1n+Nat.add(a, 1n+l), Equal.trans(Nat, 1n+p, U32.to_nat(U32.from_nat(1n+p)), U32.to_nat(units),
-        Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(32n, 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))), Equal.cong(U32, Nat, z => U32.to_nat(z), U32.from_nat(1n+p), units, e)), h)
+        Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(Nu.n32(), 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))), Equal.cong(U32, Nat, z => U32.to_nat(z), U32.from_nat(1n+p), units, e)), h)
 
 def work_none(t: V.Tried, -i: D.Instance, -q: D.Question, -st: V.Stay) -> {Work(0n, t, i, q, st) == t : V.Tried}:
   match t:

@@ -14,6 +14,7 @@ import ./steps.bend as Sp
 import ./facts.bend as F
 import ./env.bend as E
 import ./exp.bend as X
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # From one block to the next
 # ==========================
@@ -113,7 +114,7 @@ def cond.go(left: Nat, +f: F.Fix, +x: U32, +yes: U32, +no: U32, +q: Bool, +vs: L
 # a jump by the word x
 def switch.go(left: Nat, +f: F.Fix, +x: U32, +d: U32, +cs: List<&2, Sx.Case>, +k: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat, +vt: F.Vals(), +b: U32, +vals: F.Vals(), +bs: Mm.Buffers,
   +env: X.Env(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, [x], [Sp.Lit(k)], vals, bs), +le: L.Le(1n+r, left),
-  next: Jump(f, Ln.Case.find(cs, Sd.Word.pad(32n, 32n, Me.Word.of(k)), d), vs, m, r)) ->
+  next: Jump(f, Ln.Case.find(cs, Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k)), d), vs, m, r)) ->
   X.Go(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, 1n+r, vals, Nil{}, left, bs):
   match left:
     case 0n:

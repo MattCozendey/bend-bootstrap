@@ -35,6 +35,7 @@ import ./arr_gap.bend as Arg
 import ./arr_row.bend as Aw
 import ./arr_cell.bend as Ace
 import ./arr_shape.bend as Ash
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The number of elements
 # ----------------------
@@ -57,11 +58,11 @@ def shls.at(n: Nat, +k: Nat, h: Shls(n), le: Sp.Alt(Sp.Le(n, k), Sp.Le(1n+k, n))
     case 1n+(+p) Tuple{_, more} Inr{+l}:
       shls.at(p, k, more, M.le.or(p, k), l)
 
-def shls() -> Shls(23n):
+def shls() -> Shls(Nu.n23()):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))))))))))))))))))))
 
 def shl(+k: Nat, +deep: Sp.Le(k, Nt.Flat.depth())) -> {U32.to_nat(U32.shln(1, k)) == Nt.Flat.size(k) : Nat}:
-  %Equal.sym(U32, U32.shln(1, k), An.Pow(k), shls.at(23n, k, shls(), M.le.or(23n, k), deep)) : {U32.to_nat(_) == Nt.Flat.size(k) : Nat}
+  %Equal.sym(U32, U32.shln(1, k), An.Pow(k), shls.at(Nu.n23(), k, shls(), M.le.or(Nu.n23(), k), deep)) : {U32.to_nat(_) == Nt.Flat.size(k) : Nat}
   An.pow.nat(k, deep)
 
 def New.count() -> Nt.Exp:

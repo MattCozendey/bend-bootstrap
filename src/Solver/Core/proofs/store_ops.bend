@@ -13,6 +13,7 @@ import ./store_mk.bend as Mk
 
 import ./store_loose.bend as Lo
 import ./store_two.bend as Tw
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The other terms that are made
 # =============================
@@ -73,7 +74,7 @@ def old_lt(t: U32) -> {U32.is_lt(t, 2147483648) == Bool.not(Mg.Ref.is_new(t)) : 
   match t:
     case U32{+w}:
       %Equal.sym(Bool, Bool.not(Bool.not(U32.is_zero(U32.and(U32{w}, 2147483648)))), U32.is_zero(U32.and(U32{w}, 2147483648)), Bo.not.not(U32.is_zero(U32.and(U32{w}, 2147483648)))) : {U32.is_lt(U32{w}, 2147483648) == _ : Bool}
-      top_lt(31n, w)
+      top_lt(Nu.n31(), w)
 
 def old_not(+t: U32, h: Bo.True(U32.is_lt(t, 2147483648))) -> Bo.True(Bool.not(Mg.Ref.is_new(t))):
   %old_lt(t) : Bo.True(_)

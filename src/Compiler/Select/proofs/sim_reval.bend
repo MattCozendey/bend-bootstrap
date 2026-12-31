@@ -30,6 +30,7 @@ import ./sim_makes.bend as Mk
 import ./sim_rkit.bend as Rk
 import ./sim_take.bend as Tk
 import ./sim_dispatch.bend as Dp
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The value goes to the frame
 # ---------------------------
@@ -70,12 +71,12 @@ def rank.some(v: Fl.Val) -> Gc.Lt(0n, Rd.Eval.rank(v)):
     case Fl.Val.con{+a1, +b1}:
       {==}
 
-def give.words(+v: Fl.Val, fs: List<&2, Fl.Frame>) -> Gc.Le(Rd.Call.words(Ss.Give.call(v, fs)), Nat.add(17n, Rd.Call.words(Ss.Call.eval{v, fs}))):
+def give.words(+v: Fl.Val, fs: List<&2, Fl.Frame>) -> Gc.Le(Rd.Call.words(Ss.Give.call(v, fs)), Nat.add(Nu.n17(), Rd.Call.words(Ss.Call.eval{v, fs}))):
   match fs:
     case Nil{}:
-      Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{}))))
+      Sh.le.up(Nu.n17(), Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{}))))
     case Con{Fl.Frame{+f, +vs}, +rest}:
-      Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, vs}, rest}))))
+      Sh.le.up(Nu.n17(), Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, vs}, rest}))))
 
 # the last code of Rt.eval, where Flow gives v to the frames
 def gives(+v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(v)), +o1: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +ret: {Fl.Step.eval(Ss.Fix.bs(x), v, fs) == Fl.Step.ret(Ss.Fix.bs(x), v, fs) : Fl.Step}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{v, fs}, Nt.Ins.run(n, Sl.Ins.give(Rt.L(0n), Rt.L(1n)), [Sv.Val.word(v, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))):
@@ -117,7 +118,7 @@ def thunk(+f: Nt.Fn, +vs: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f
     (%no : {Nt.Test.run(Nt.Test.data{}, word, Nt.Wd.none{}) == Some{_} : Maybe<&2, Bool>}; Sv.test.data(Fl.Val.exp{f, vs}, i, term, o1)),
     Dp.choose(run, 0n, word, True{}, Nt.Test.exp{}, Dp.Eval.thunk(), Dp.Eval.ctor(), {==},
       Sv.test.exp(Fl.Val.exp{f, vs}, i, Nt.Wd.none{}, term),
-    Rk.pass(x, n, Ss.Call.eval{Fl.Val.exp{f, vs}, fs}, Ss.Call.block{f, Fl.Way.exp{}, vs, fs}, Nt.Ins.run(n, Dp.Eval.thunk(), [Sv.Val.word(Fl.Val.exp{f, vs}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x)), {==}, {==}, _ => Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(Fl.Val.exp{f, vs}), Re.Frames.tree(fs)))),
+    Rk.pass(x, n, Ss.Call.eval{Fl.Val.exp{f, vs}, fs}, Ss.Call.block{f, Fl.Way.exp{}, vs, fs}, Nt.Ins.run(n, Dp.Eval.thunk(), [Sv.Val.word(Fl.Val.exp{f, vs}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x)), {==}, {==}, _ => Sh.le.up(Nu.n17(), Gc.Tree.words(Re.Pair.trees(Re.Tree.of(Fl.Val.exp{f, vs}), Re.Frames.tree(fs)))),
       Mk.thunk(x, fine, n, f, vs, fs, Rt.L(0n), Rt.L(1n), [Sv.Val.word(Fl.Val.exp{f, vs}, i), wk], h, (live, Sh.room.less(h, 0n, 3n, room)), i, Se.exp.loc(h, 0n, [Sv.Val.word(Fl.Val.exp{f, vs}, i), wk], Sv.Val.word(Fl.Val.exp{f, vs}, i), {==}), h1, o1, gf, term, wk, Se.exp.loc(h, 1n, [Sv.Val.word(Fl.Val.exp{f, vs}, i), wk], wk, {==}), hk))))
 
 # A pair

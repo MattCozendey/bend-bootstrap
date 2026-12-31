@@ -3,6 +3,7 @@ import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../store.bend as S
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The meaning of a number
 # =======================
@@ -63,7 +64,7 @@ def word_and_assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, W
 def u_and_assoc(a: U32, b: U32, c: U32) -> {U32.and(U32.and(a, b), c) == U32.and(a, U32.and(b, c)) : U32}:
   match a b c:
     case U32{+x} U32{+y} U32{+z}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.and(32n, x, y), z), Word.and(32n, x, Word.and(32n, y, z)), word_and_assoc(32n, x, y, z))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.and(Nu.n32(), Word.and(Nu.n32(), x, y), z), Word.and(Nu.n32(), x, Word.and(Nu.n32(), y, z)), word_and_assoc(Nu.n32(), x, y, z))
 
 # the place of a row is its place without bit 31
 def at_idx(+t: U32) -> {S.Ref.at(Idx(t)) == S.Ref.at(t) : U32}:

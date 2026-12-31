@@ -23,6 +23,7 @@ import ./sim_make.bend as Mk
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/view_pick.bend as P
 import ../../Native/proofs/view.bend as Nv
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Numbers
 # -------
@@ -33,8 +34,8 @@ def U32.low(u: U32) -> Bool:
       b
 
 def even.low(+n: Nat) -> {U32.low(U32.from_nat(Nat.double(n))) == False{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(Nat.double(n)), U32{Nu.from(32n, Nat.double(n))}, Nu.u32.from(Nat.double(n))) : {U32.low(_) == False{} : Bool}
-  %Equal.sym(Word(32n), Nu.from(32n, Nat.double(n)), WCon{False{}, Nu.from(31n, n)}, Q.from.double(n, 31n)) : {U32.low(U32{_}) == False{} : Bool}
+  %Equal.sym(U32, U32.from_nat(Nat.double(n)), U32{Nu.from(Nms.n32(), Nat.double(n))}, Nu.u32.from(Nat.double(n))) : {U32.low(_) == False{} : Bool}
+  %Equal.sym(Word(Nms.n32()), Nu.from(Nms.n32(), Nat.double(n)), WCon{False{}, Nu.from(Nms.n31(), n)}, Q.from.double(n, Nms.n31())) : {U32.low(U32{_}) == False{} : Bool}
   {==}
 
 def not.one(b: Bool, +u: U32, low: {U32.low(u) == False{} : Bool}, e: {U32.is_eq(u, 1) == b : Bool}) -> {b == False{} : Bool}:
@@ -103,7 +104,7 @@ def run.arr(k: Nat, +a: Nat, +s: Nat, +u: Bool) -> {Run(Some{Nt.Wd.arr{a, s, k, 
       {==}
 
 def run.is(w: Nt.Wd, known: Is.known(w)) -> {Run(Some{w}) == Some{Tree.seen(w)} : Maybe<&2, Nt.Wd>}:
-  Nv.wd.at.f(17n, Type, w,
+  Nv.wd.at.f(Nms.n17(), Type, w,
     u => Is.known(u) -> {Run(Some{u}) == Some{Tree.seen(u)} : Maybe<&2, Nt.Wd>},
     u => {Nt.Test.run(Nt.Test.arr{}, u, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>} -> {Run(Some{u}) == Some{u} : Maybe<&2, Nt.Wd>},
     _ => R => R,
@@ -211,14 +212,14 @@ def Is.none(t: Sl.Tree) -> Bool:
       False{}
 
 def whole.known(w: Nt.Wd, whole: Ss.T(Nd.Wd.is_whole(w))) -> Is.known(w):
-  h = Nv.wd.at.f(21n, Data, w,
+  h = Nv.wd.at.f(Nms.n21(), Data, w,
     u => P.mask.f(Nd.Wd.is_whole(u), Data, {Some{False{}} == Some{False{}} : Maybe<&2, Bool>}, Is.known(u)),
     _ => {Some{False{}} == Some{False{}} : Maybe<&2, Bool>},
     _ => R => R, _ => {==}, {==}, Unit{})
   (%whole : P.mask.f(_, Data, {Some{False{}} == Some{False{}} : Maybe<&2, Bool>}, Is.known(w)); h)
 
 def whole.seen(w: Nt.Wd, whole: Ss.T(Nd.Wd.is_whole(w))) -> {Tree.seen(w) == w : Nt.Wd}:
-  h = Nv.wd.at.f(21n, Nt.Wd, w, u => P.mask.f(Nd.Wd.is_whole(u), Nt.Wd, u, Tree.seen(u)), u => u, u => r => {r == u : Nt.Wd}, _ => {==}, {==}, Unit{})
+  h = Nv.wd.at.f(Nms.n21(), Nt.Wd, w, u => P.mask.f(Nd.Wd.is_whole(u), Nt.Wd, u, Tree.seen(u)), u => u, u => r => {r == u : Nt.Wd}, _ => {==}, {==}, Unit{})
   (%whole : {P.mask.f(_, Nt.Wd, w, Tree.seen(w)) == w : Nt.Wd}; h)
 
 def cell.tree.known(z: Gc.Tree, +a: Nat, +u: Bool, whole: Ss.T(Nd.Is.whole(z))) -> Is.known(Sv.Tree.cell(z, a, u)):

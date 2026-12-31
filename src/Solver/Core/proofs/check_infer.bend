@@ -25,6 +25,7 @@ import ./check_step.bend as P
 import ./kind_way.bend as KW
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The type of a term, by its kind
 # ===============================
@@ -398,7 +399,7 @@ def go_min(
 
 def go_all(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
-  r: T.Row2<c, w, m, t, 17n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
+  r: T.Row2<c, w, m, t, Nu.n17(), T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Infer.row(3n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
@@ -408,7 +409,7 @@ def go_all(
 
 def go_typ(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
-  r: T.Row1<c, w, m, t, 19n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
+  r: T.Row1<c, w, m, t, Nu.n19(), T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Infer.row(4n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row1{+n, +a, +b, +d, +V, ev, pa, eq}:
@@ -417,7 +418,7 @@ def go_typ(
 
 def go_eql(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, ro: X.Room(cx), +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
-  r: T.Row3<c, w, m, t, 21n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
+  r: T.Row3<c, w, m, t, Nu.n21(), T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Infer.row(10n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
     case T.Row3{+n, +a, +b, +d, +V, +D, +Z, ev, pa, pb, pd, eq}:
@@ -446,7 +447,7 @@ def go_ref(
 
 def go_var(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
-  v: Mg.View0<St.Ctx.N(c), t, 23n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
+  v: Mg.View0<St.Ctx.N(c), t, Nu.n23(), T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.index(St.st(m), cx, S.Ref.at(t)), Q>:
   match v:
     case Mg.View0{_, eq, cu0}:
@@ -454,7 +455,7 @@ def go_var(
 
 def go_fvr(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0),
-  v: Mg.View0<St.Ctx.N(c), t, 16n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
+  v: Mg.View0<St.Ctx.N(c), t, Nu.n16(), T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.level(St.st(m), cx, S.Ref.at(t), t), Q>:
   match v:
     case Mg.View0{_, eq, cu0}:
@@ -506,21 +507,21 @@ def go(
     case 15n:
       J.no(c, w, m, ok, Q)
     case 16n:
-      go_fvr(c, w, m, ok, cx, cs, xs, Q, t, T0, pt, view0(c, w, t, T0, pt, 16n, ek, {==}), u)
+      go_fvr(c, w, m, ok, cx, cs, xs, Q, t, T0, pt, view0(c, w, t, T0, pt, Nu.n16(), ek, {==}), u)
     case 17n:
-      go_all(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row2(c, w, m, ok, t, T0, pt, 17n, ek, {==}), u)
+      go_all(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row2(c, w, m, ok, t, T0, pt, Nu.n17(), ek, {==}), u)
     case 18n:
       none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
     case 19n:
-      go_typ(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row1(c, w, m, ok, t, T0, pt, 19n, ek, {==}), u)
+      go_typ(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row1(c, w, m, ok, t, T0, pt, Nu.n19(), ek, {==}), u)
     case 20n:
-      go_enu(c, ba, w, m, ok, cx, cs, xs, Q, t, T0, Mg.Is.view(St.Ctx.N(c), w, t, T0, pt, 20n, ek), u)
+      go_enu(c, ba, w, m, ok, cx, cs, xs, Q, t, T0, Mg.Is.view(St.Ctx.N(c), w, t, T0, pt, Nu.n20(), ek), u)
     case 21n:
-      go_eql(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row3(c, w, m, ok, t, T0, pt, 21n, ek, {==}), u)
+      go_eql(c, ba, w, m, ok, cx, ro, cs, xs, Q, t, T0, T.row3(c, w, m, ok, t, T0, pt, Nu.n21(), ek, {==}), u)
     case 22n:
       J.no(c, w, m, ok, Q)
     case 23n:
-      go_var(c, w, m, ok, cx, cs, xs, Q, t, T0, view0(c, w, t, T0, pt, 23n, ek, {==}), u)
+      go_var(c, w, m, ok, cx, cs, xs, Q, t, T0, view0(c, w, t, T0, pt, Nu.n23(), ek, {==}), u)
     case 24n+j:
       none_row(12n, c, w, m, ok, cx, t, Q, P.any_row(m, t), n => a => b => d => {==})
 

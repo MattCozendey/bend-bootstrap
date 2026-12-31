@@ -52,6 +52,7 @@ import ./whole_found.bend as Wf
 import ./whole_halt.bend as Wh
 import ./whole_session.bend as Wx
 import ./whole_askq1.bend as Wq5
+import ../../../Shared/proofs/nums.bend as Nms
 
 # No Do in Efq or list mains
 # --------------------------
@@ -107,8 +108,8 @@ def no_do_list(+es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bo
   +i: List<&2, Word(8n)>, +q1: Bk.Quan, +j: List<&2, Word(8n)>, +r1: Bk.Term,
   hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool},
   pu: TD.TypedD<es, Nil{}, Bk.Term.Tup{q1, Bk.Term.Lab{j}, r1}, Ev.Term.inst(F.Type.bytes(), Pg.Program.bytes(i))>) -> Empty:
-  +bk = Fo.Book.reach(256n, Fo.Term.refs(F.Type.bytes(), Nil{}), es, Nil{})
-  +sub = SM.sub_reach(256n, Fo.Term.refs(F.Type.bytes(), Nil{}), es, Nil{}, Unit{})
+  +bk = Fo.Book.reach(Nms.n256(), Fo.Term.refs(F.Type.bytes(), Nil{}), es, Nil{})
+  +sub = SM.sub_reach(Nms.n256(), Fo.Term.refs(F.Type.bytes(), Nil{}), es, Nil{}, Unit{})
   no_do_list.sig(Fo.Type.form(bk, F.Type.bytes()), es, live, bk, sub, q1, j, r1, pu, SM.form(es, live, bk, sub, F.Type.bytes()), hj, hn)
 
 # Known names and liveness along Eval runs

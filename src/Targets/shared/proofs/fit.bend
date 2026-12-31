@@ -5,6 +5,7 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/nums.bend as Nu
 
 def take(b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: {Nt.Op.fit(b, v) == Some{w} : Maybe<&2, Nt.Wd>}) -> K.P2({b == True{} : Bool}, {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}):
   match b:
@@ -34,7 +35,7 @@ def same(v: Nt.Wd, -w: Nt.Wd, e: {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}) -
     case Nt.Wd.opq{}: e
     case Nt.Wd.nil{}: e
     case Nt.Wd.nat{+c}: kept(Nt.Nat.fits(c), Nt.Wd.nat{c}, w, e)
-    case Nt.Wd.word{+c, +x0}: kept(Nat.is_le(c, 32n), Nt.Wd.word{c, x0}, w, e)
+    case Nt.Wd.word{+c, +x0}: kept(Nat.is_le(c, Nu.n32()), Nt.Wd.word{c, x0}, w, e)
     case Nt.Wd.u32{_}: e
     case Nt.Wd.fun{_}: e
     case Nt.Wd.exp{_}: e
@@ -67,8 +68,8 @@ def nat(+a: Nat, h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Nt.Wd.fit(Nt.Wd.nat{a
   %Equal.sym(Bool, Nt.Nat.fits(a), True{}, h) : {Nt.Op.fit(_, Nt.Wd.nat{a}) == Some{Nt.Wd.nat{a}} : Maybe<&2, Nt.Wd>}
   {==}
 
-def word(+c: Nat, +w: Word(c), h: {Nat.is_le(c, 32n) == True{} : Bool}) -> {Nt.Wd.fit(Nt.Wd.word{c, w}) == Some{Nt.Wd.word{c, w}} : Maybe<&2, Nt.Wd>}:
-  %Equal.sym(Bool, Nat.is_le(c, 32n), True{}, h) : {Nt.Op.fit(_, Nt.Wd.word{c, w}) == Some{Nt.Wd.word{c, w}} : Maybe<&2, Nt.Wd>}
+def word(+c: Nat, +w: Word(c), h: {Nat.is_le(c, Nu.n32()) == True{} : Bool}) -> {Nt.Wd.fit(Nt.Wd.word{c, w}) == Some{Nt.Wd.word{c, w}} : Maybe<&2, Nt.Wd>}:
+  %Equal.sym(Bool, Nat.is_le(c, Nu.n32()), True{}, h) : {Nt.Op.fit(_, Nt.Wd.word{c, w}) == Some{Nt.Wd.word{c, w}} : Maybe<&2, Nt.Wd>}
   {==}
 
 def with_u.self(w: Nt.Wd) -> {Nt.Wd.with_u(w, Nt.Wd.u(w)) == w : Nt.Wd}:

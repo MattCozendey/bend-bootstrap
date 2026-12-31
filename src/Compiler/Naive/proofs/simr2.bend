@@ -25,6 +25,7 @@ import ./subst.bend as Ssb
 import ./vals.bend as V
 import ./ops.bend as O
 import ./nodes2.bend as M
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Let
 # ---
@@ -115,7 +116,7 @@ def isR(t: Bk.Term) -> Bool:
       False{}
 
 def ty.rfl(t: Bk.Term, h: {Gh.is_ty(t) == True{} : Bool}) -> {isR(t) == False{} : Bool}:
-  Vt.term.at.f(17n, Bool, t, isR, _ => False{}, u => b => {Gh.is_ty(u) == True{} : Bool} -> {b == False{} : Bool}, _ => _ => {==}, {==}, h0 => K.ff({isR(Bk.Term.Rfl{}) == False{} : Bool}, h0))(h)
+  Vt.term.at.f(Nu.n17(), Bool, t, isR, _ => False{}, u => b => {Gh.is_ty(u) == True{} : Bool} -> {b == False{} : Bool}, _ => _ => {==}, {==}, h0 => K.ff({isR(Bk.Term.Rfl{}) == False{} : Bool}, h0))(h)
 
 def node.rfl(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> {isR(El.Term.subst(t, e, 0n)) == False{} : Bool}:
   G2.takes.at(t, u => {isR(El.Term.subst(u, e, 0n)) == False{} : Bool}, h, _ => _ => {==}, _ => {==}, _ => _ => _ => {==}, {==})
@@ -128,7 +129,7 @@ def rt.rfl(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {isR(Gh.rt(xs, k)) =
       {==}
 
 def cast.no(t: Bk.Term, -f: Bk.Term, h: {isR(t) == False{} : Bool}) -> {El.Eval.step.cast(t, f) == None{} : Maybe<Bk.Term>}:
-  Vt.term.at.f(17n, Maybe<Bk.Term>, t, u => El.Eval.step.cast(u, f), _ => None{}, u => r => {isR(u) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+  Vt.term.at.f(Nu.n17(), Maybe<Bk.Term>, t, u => El.Eval.step.cast(u, f), _ => None{}, u => r => {isR(u) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
     _ => _ => {==}, {==}, h0 => K.ft({El.Eval.step.cast(Bk.Term.Rfl{}, f) == None{} : Maybe<Bk.Term>}, h0))(h)
 
 def rwt.no(+ds: List<&2, Bk.Def>, +t: Bk.Term, -P0: Bk.Term, -f: Bk.Term, +hv: E.Vl(ds, t), h: {isR(t) == False{} : Bool}) -> E.No(ds, Bk.Term.Rwt{t, P0, f}):

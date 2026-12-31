@@ -13,6 +13,7 @@ import ./store_keep.bend as Kp
 import ./top_places.bend as Tp
 import ./top_data.bend as Da
 import ./read_seek.bend as Se
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The tables of the reader's names
 # ================================
@@ -317,7 +318,7 @@ def blank_more(n: Nat, -dense: Lf.Leaf<U32>, +c: Nat, b: Blank(n, dense, c)) -> 
 def inc_u(-n: Nat) -> {U32.inc(U.U(n)) == U.U(1n+n) : U32}:
   {==}
 
-def pow_fit(+d: Nat, hd: Bo.True(Nat.is_le(d, 24n))) -> Bo.True(N.fits(32n, P.Pow(d))):
+def pow_fit(+d: Nat, hd: Bo.True(Nat.is_le(d, Nu.n24()))) -> Bo.True(N.fits(Nu.n32(), P.Pow(d))):
   Kp.pow_fits(d, hd)
 
 def rows_put(-e: Se.Lt, -t: Se.Lts, -rows: Lf.Leaf<R.Letter>, -rows2: Lf.Leaf<R.Letter>, k: Se.LtOk<e, t, rows, Se.LtsOk(t, rows)>, ot: {P.At(R.Letter, rows2, U.U(Se.Len(t))) == P.At(R.Letter, rows, U.U(Se.Len(t))) : R.Letter}, f: Se.LtsOk(t, rows) -> Se.LtsOk(t, rows2)) ->
@@ -330,7 +331,7 @@ def rows_put(-e: Se.Lt, -t: Se.Lts, -rows: Lf.Leaf<R.Letter>, -rows2: Lf.Leaf<R.
         Equal.trans(R.Letter, P.At(R.Letter, rows2, i), P.At(R.Letter, rows, i), R.Letter{Sd.Byte.to_u32(bt), p, n},
           (%Equal.sym(U32, i, U.U(Se.Len(t)), ei) : {P.At(R.Letter, rows2, _) == P.At(R.Letter, rows, _) : R.Letter}; ot), at), nb, pb, pp, pn, ip, nx, hu, f(r)}
 
-def rows_at(-e: Se.Lt, +t: Se.Lts, +rows: Lf.Leaf<R.Letter>, -v: R.Letter, +d: Nat, +fr: P.Full(R.Letter, d, rows), +fp: Bo.True(N.fits(32n, P.Pow(d))), +c: Nat, +hc: Bo.True(Nat.is_lt(c, P.Pow(d))),
+def rows_at(-e: Se.Lt, +t: Se.Lts, +rows: Lf.Leaf<R.Letter>, -v: R.Letter, +d: Nat, +fr: P.Full(R.Letter, d, rows), +fp: Bo.True(N.fits(Nu.n32(), P.Pow(d))), +c: Nat, +hc: Bo.True(Nat.is_lt(c, P.Pow(d))),
   +h: Bo.True(Nat.is_le(1n+Se.Len(t), c)), k: Se.LtOk<e, t, rows, Se.LtsOk(t, rows)>, f: @g: Bo.True(Nat.is_le(Se.Len(t), c)) -> Se.LtsOk(t, rows) -> Se.LtsOk(t, P.With(R.Letter, rows, U.U(c), v))) ->
   Se.LtOk<e, t, P.With(R.Letter, rows, U.U(c), v), Se.LtsOk(t, P.With(R.Letter, rows, U.U(c), v))>:
   +lt = K.le.lt(Se.Len(t), c, h)
@@ -338,7 +339,7 @@ def rows_at(-e: Se.Lt, +t: Se.Lts, +rows: Lf.Leaf<R.Letter>, -v: R.Letter, +d: N
   rows_put(e, t, rows, P.With(R.Letter, rows, U.U(c), v), k, ot, f(K.lt.weak(Se.Len(t), c, lt)))
 
 # a write at the place c leaves the letters of t, whose places are lower
-def rows_keep(t: Se.Lts, +rows: Lf.Leaf<R.Letter>, -v: R.Letter, +d: Nat, +fr: P.Full(R.Letter, d, rows), +fp: Bo.True(N.fits(32n, P.Pow(d))), +c: Nat, +hc: Bo.True(Nat.is_lt(c, P.Pow(d))),
+def rows_keep(t: Se.Lts, +rows: Lf.Leaf<R.Letter>, -v: R.Letter, +d: Nat, +fr: P.Full(R.Letter, d, rows), +fp: Bo.True(N.fits(Nu.n32(), P.Pow(d))), +c: Nat, +hc: Bo.True(Nat.is_lt(c, P.Pow(d))),
   h: Bo.True(Nat.is_le(Se.Len(t), c)), ok: Se.LtsOk(t, rows)) -> Se.LtsOk(t, P.With(R.Letter, rows, U.U(c), v)):
   match t:
     case Nil{}:
@@ -354,7 +355,7 @@ def reach_up(-h: Se.Lt, -l: Se.Lts, -i: U32, -b: U32, -p: U32, r: Se.Reach<l, i,
       Se.Reach.more{b2, p2, n, k, Se.in_more(h, l, Se.Lt{i, b2, p2, n, k}, in), reach_up(h, l, n, b, p, r)}
 
 # the new letter is the first one of its chain, and its next one is the first of before
-def link_if(z: Bool, -l: Se.Lts, +heads: Lf.Leaf<U32>, +d: Nat, fh: P.Full(U32, d, heads), fp: Bo.True(N.fits(32n, P.Pow(d))), +g: Nat, hg: Bo.True(Nat.is_lt(g, P.Pow(d))), +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
+def link_if(z: Bool, -l: Se.Lts, +heads: Lf.Leaf<U32>, +d: Nat, fh: P.Full(U32, d, heads), fp: Bo.True(N.fits(Nu.n32(), P.Pow(d))), +g: Nat, hg: Bo.True(Nat.is_lt(g, P.Pow(d))), +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
   -b: U32, -p: U32, +j: Nat, hj: Bo.True(Nat.is_lt(j, P.Pow(d))), +e: {Nat.is_eq(g, j) == z : Bool}, r: Se.Reach<l, P.At(U32, heads, U.U(j)), b, p>) ->
   Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(j)), b, p>:
   match z:
@@ -370,7 +371,7 @@ def link_if(z: Bool, -l: Se.Lts, +heads: Lf.Leaf<U32>, +d: Nat, fh: P.Full(U32, 
 def bucket_low(+d: Nat, +b: U32, +p: U32) -> Bo.True(Nat.is_lt(Bucket(d, b, p), P.Pow(d))):
   Tp.place_low(d, R.Letter.hash(b, p))
 
-def link_up(-l: Se.Lts, +heads: Lf.Leaf<U32>, +d: Nat, fh: P.Full(U32, d, heads), fp: Bo.True(N.fits(32n, P.Pow(d))), +g: Nat, hg: Bo.True(Nat.is_lt(g, P.Pow(d))), +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
+def link_up(-l: Se.Lts, +heads: Lf.Leaf<U32>, +d: Nat, fh: P.Full(U32, d, heads), fp: Bo.True(N.fits(Nu.n32(), P.Pow(d))), +g: Nat, hg: Bo.True(Nat.is_lt(g, P.Pow(d))), +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
   +b: U32, +p: U32, r: Link<b, p, l, heads, d>) -> Link<b, p, Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.With(U32, heads, U.U(g), c), d>:
   match r:
     case Link.zero{e}:
@@ -378,7 +379,7 @@ def link_up(-l: Se.Lts, +heads: Lf.Leaf<U32>, +d: Nat, fh: P.Full(U32, d, heads)
     case Link.some{r}:
       Link.some{link_if(Nat.is_eq(g, Bucket(d, b, p)), l, heads, d, fh, fp, g, hg, c, b0, p0, k0, b, p, Bucket(d, b, p), bucket_low(d, b, p), {==}, r)}
 
-def linked_up(t: Se.Lts, -l: Se.Lts, +heads: Lf.Leaf<U32>, +d: Nat, +fh: P.Full(U32, d, heads), +fp: Bo.True(N.fits(32n, P.Pow(d))), +g: Nat, +hg: Bo.True(Nat.is_lt(g, P.Pow(d))), +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
+def linked_up(t: Se.Lts, -l: Se.Lts, +heads: Lf.Leaf<U32>, +d: Nat, +fh: P.Full(U32, d, heads), +fp: Bo.True(N.fits(Nu.n32(), P.Pow(d))), +g: Nat, +hg: Bo.True(Nat.is_lt(g, P.Pow(d))), +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
   r: Linked(t, l, heads, d)) -> Linked(t, Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.With(U32, heads, U.U(g), c), d):
   match t:
     case Nil{}:

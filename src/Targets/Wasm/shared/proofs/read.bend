@@ -16,6 +16,7 @@ import ./leb.bend as L
 import ./fixed.bend as Fx
 import ./code.bend as C
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Lengths
 # -------
@@ -74,10 +75,10 @@ def skip.four(+x: U32, +m: List<&2, Word(8n)>) -> Skips(Fx.Four(x, m), m):
 
 def skip.low(+hi: U32, +x: U32, +m: List<&2, Word(8n)>) -> Skips(Fx.Low(hi, x, m), m):
   +t = Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), m)
-  skip.put(Sd.Byte.from_u32(Lb.Leb.more(x)), U321.Put(Lb.Leb.more(U32.shrn(x, 7n)), U321.Put(Lb.Leb.more(U32.shrn(x, 14n)), U321.Put(Lb.Leb.more(U32.shrn(x, 21n)), U321.Put(128, t)))), m,
-    skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 7n))), U321.Put(Lb.Leb.more(U32.shrn(x, 14n)), U321.Put(Lb.Leb.more(U32.shrn(x, 21n)), U321.Put(128, t))), m,
-      skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 14n))), U321.Put(Lb.Leb.more(U32.shrn(x, 21n)), U321.Put(128, t)), m,
-        skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 21n))), U321.Put(128, t), m, skip.put(Sd.Byte.from_u32(128), t, m, skip.sleb.go(5n, 0, U32.shrn(hi, 3n), m))))))
+  skip.put(Sd.Byte.from_u32(Lb.Leb.more(x)), U321.Put(Lb.Leb.more(U32.shrn(x, 7n)), U321.Put(Lb.Leb.more(U32.shrn(x, 14n)), U321.Put(Lb.Leb.more(U32.shrn(x, Nu.n21())), U321.Put(128, t)))), m,
+    skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 7n))), U321.Put(Lb.Leb.more(U32.shrn(x, 14n)), U321.Put(Lb.Leb.more(U32.shrn(x, Nu.n21())), U321.Put(128, t))), m,
+      skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 14n))), U321.Put(Lb.Leb.more(U32.shrn(x, Nu.n21())), U321.Put(128, t)), m,
+        skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, Nu.n21()))), U321.Put(128, t), m, skip.put(Sd.Byte.from_u32(128), t, m, skip.sleb.go(5n, 0, U32.shrn(hi, 3n), m))))))
 
 def skip.ten(n: Nat, +hi: U32, +lo: U32, +s: Bool, +m: List<&2, Word(8n)>) -> Skips(Fx.Ten(n, hi, lo, s, m), m):
   match n:

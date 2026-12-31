@@ -27,6 +27,7 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/part_fill.bend as Pf
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A check of the book is a check of its part
 # ==========================================
@@ -174,8 +175,8 @@ def nat_two(+ks: Pc.Ks(), h: W(Kt.Kt.nat(), ks)) -> Ar.Both<Bo.True(Th.Names.has
   nat_names(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 14n)), Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 12n)), Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 11n)), h)
 
 # the body of Word.from_nat names Word.inc and Word.zero
-def wnat_two(+ks: Pc.Ks(), +h: W(Kt.Kt.wnat(), ks)) -> Ar.Both<Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n))), Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 20n)))>:
-  Ar.Both{K.and.l(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}, K.and.l(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 21n)), True{}), True{}), K.and.l(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 21n)), True{}), True{})), True{}, K.and.l(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 21n)), True{}), True{})), True{}), True{}, K.and.r(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 20n)), True{}), True{}), Bool.and(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 21n)), True{}), True{})), True{}), True{}), h))))), K.and.l(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 20n)), True{}, K.and.l(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 20n)), True{}), True{}, K.and.l(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 20n)), True{}), True{}), Bool.and(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 21n)), True{}), True{})), True{}), True{}), h)))}
+def wnat_two(+ks: Pc.Ks(), +h: W(Kt.Kt.wnat(), ks)) -> Ar.Both<Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n))), Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n20())))>:
+  Ar.Both{K.and.l(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}, K.and.l(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n21())), True{}), True{}), K.and.l(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n21())), True{}), True{})), True{}, K.and.l(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n21())), True{}), True{})), True{}), True{}, K.and.r(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n20())), True{}), True{}), Bool.and(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n21())), True{}), True{})), True{}), True{}), h))))), K.and.l(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n20())), True{}, K.and.l(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n20())), True{}), True{}, K.and.l(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n20())), True{}), True{}), Bool.and(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n)), True{}), Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n21())), True{}), True{})), True{}), True{}), h)))}
 
 def five_t(+a: Bool, h: Bo.True(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(a, True{}), True{}), True{}), True{}), True{}))) -> Bo.True(a):
   +b = Bool.and(a, True{})
@@ -265,21 +266,21 @@ def nat_cut(-N: Mg.Names, +uc: St.Uncut(N), -M: Mg.Names, +ds: Ctx.Defs(), +ks: 
         dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), dep_step(N, uc, ds, ks, hw, h1, e1), e2),
         dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), 14n), Kt.Kt.u32(0n), h3, e3)}
 
-def wnat_cut(-N: Mg.Names, +uc: St.Uncut(N), -M: Mg.Names, +ds: Ctx.Defs(), +ks: Pc.Ks(), -k: Mg.Name, -v: Bk.Term, -f: U32, ef: {f == 7 : U32}, ek: {k == Mg.Names.go(Kt.Kt.names(), 21n) : Mg.Name}, ev: {v == Kt.Kt.wnat() : Bk.Term},
-  e1: St.Dep<N, ds, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step()>, e2: St.Dep<N, ds, Mg.Names.go(Kt.Kt.names(), 20n), Kt.Kt.wzero()>,
-  h: Ar.Both<Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n))), Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 20n)))>) -> St.RuleOk<M, Pf.filled(ds, ks), k, v, f>:
+def wnat_cut(-N: Mg.Names, +uc: St.Uncut(N), -M: Mg.Names, +ds: Ctx.Defs(), +ks: Pc.Ks(), -k: Mg.Name, -v: Bk.Term, -f: U32, ef: {f == 7 : U32}, ek: {k == Mg.Names.go(Kt.Kt.names(), Nu.n21()) : Mg.Name}, ev: {v == Kt.Kt.wnat() : Bk.Term},
+  e1: St.Dep<N, ds, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step()>, e2: St.Dep<N, ds, Mg.Names.go(Kt.Kt.names(), Nu.n20()), Kt.Kt.wzero()>,
+  h: Ar.Both<Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 13n))), Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n20())))>) -> St.RuleOk<M, Pf.filled(ds, ks), k, v, f>:
   match h:
     case Ar.Both{h1, h2}:
       St.RuleOk.wnat{ef, ek, ev, dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), h1, e1),
-        dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), 20n), Kt.Kt.wzero(), h2, e2)}
+        dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), Nu.n20()), Kt.Kt.wzero(), h2, e2)}
 
 # the body of Nat.divmod names Nat.divmod.go
-def dm_go(+ks: Pc.Ks(), +h: W(Kt.Kt.divmod(), ks)) -> Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 23n))):
-  five_t(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 23n)), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 23n)), True{}), True{}), True{}), True{}), True{}), True{}, h))
+def dm_go(+ks: Pc.Ks(), +h: W(Kt.Kt.divmod(), ks)) -> Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n23()))):
+  five_t(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n23())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n23())), True{}), True{}), True{}), True{}), True{}), True{}, h))
 
-def dm_cut(-N: Mg.Names, +uc: St.Uncut(N), -M: Mg.Names, +ds: Ctx.Defs(), +ks: Pc.Ks(), -k: Mg.Name, -v: Bk.Term, -f: U32, ef: {f == 8 : U32}, ek: {k == Mg.Names.go(Kt.Kt.names(), 24n) : Mg.Name}, ev: {v == Kt.Kt.divmod() : Bk.Term},
-  e1: St.Dep<N, ds, Mg.Names.go(Kt.Kt.names(), 23n), Kt.Kt.divgo()>, h: Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), 23n)))) -> St.RuleOk<M, Pf.filled(ds, ks), k, v, f>:
-  St.RuleOk.divmod{ef, ek, ev, dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), 23n), Kt.Kt.divgo(), h, e1)}
+def dm_cut(-N: Mg.Names, +uc: St.Uncut(N), -M: Mg.Names, +ds: Ctx.Defs(), +ks: Pc.Ks(), -k: Mg.Name, -v: Bk.Term, -f: U32, ef: {f == 8 : U32}, ek: {k == Mg.Names.go(Kt.Kt.names(), Nu.n24()) : Mg.Name}, ev: {v == Kt.Kt.divmod() : Bk.Term},
+  e1: St.Dep<N, ds, Mg.Names.go(Kt.Kt.names(), Nu.n23()), Kt.Kt.divgo()>, h: Bo.True(Th.Names.has(ks, Mg.Names.go(Kt.Kt.names(), Nu.n23())))) -> St.RuleOk<M, Pf.filled(ds, ks), k, v, f>:
+  St.RuleOk.divmod{ef, ek, ev, dep_cut(N, uc, M, ds, ks, Mg.Names.go(Kt.Kt.names(), Nu.n23()), Kt.Kt.divgo(), h, e1)}
 
 def rule_cut(-N: Mg.Names, uc: St.Uncut(N), -M: Mg.Names, +ds: Ctx.Defs(), +ks: Pc.Ks(), -k: Mg.Name, -v: Bk.Term, -f: U32, hw: Closed.in(ds, ks), hv: W(v, ks), r: St.RuleOk<N, ds, k, v, f>) -> St.RuleOk<M, Pf.filled(ds, ks), k, v, f>:
   match r:

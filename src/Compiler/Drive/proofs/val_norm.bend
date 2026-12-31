@@ -19,6 +19,7 @@ import ./val_num.bend as N
 import ./val_fields.bend as F
 import ./val_den.bend as V
 import ./val_view.bend as W
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Rows
 # ----
@@ -349,8 +350,8 @@ def S.val.norm(E, v, x, h):
       K.is.use(D.K.nat(1n+n), z => R.Norm(Fl.Val.nat{1n+n}, E, z), x, h, (Nt.Name.succ(), Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, D.K.one(D.K.nat(n)), {==}, {==},
         (Cd.Val.tup{Bk.Quan.Q1{}, D.K.nat(n), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==})))
     case Fl.Val.u32{U32{+w}}:
-      K.is.use(D.K.u32(U32{w}), z => R.Norm(Fl.Val.u32{U32{w}}, E, z), x, h, (Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, w}, Fl.Val.nil{}}, D.K.one(D.K.word(32n, w)), {==}, {==},
-        (Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(32n, w), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==})))
+      K.is.use(D.K.u32(U32{w}), z => R.Norm(Fl.Val.u32{U32{w}}, E, z), x, h, (Nt.Name.u32(), Fl.Val.con{Fl.Val.word{Nu.n32(), w}, Fl.Val.nil{}}, D.K.one(D.K.word(Nu.n32(), w)), {==}, {==},
+        (Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(Nu.n32(), w), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==})))
     case Fl.Val.word{0n, WNil{}}: K.is.use(D.K.word(0n, WNil{}), z => R.Norm(Fl.Val.word{0n, WNil{}}, E, z), x, h, (Pg.Program.name.wnil(), Fl.Val.nil{}, Cd.Val.nil{}, {==}, {==}, N.word.empty()))
     case Fl.Val.word{1n+(+n), WCon{+b, +w}}:
       K.is.use(D.K.word(1n+n, WCon{b, w}), z => R.Norm(Fl.Val.word{1n+n, WCon{b, w}}, E, z), x, h,

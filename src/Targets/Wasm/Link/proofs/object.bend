@@ -22,6 +22,7 @@ import ./toks.bend as Tk
 import ./out.bend as Ot
 import ./named.bend as Nd
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -408,7 +409,7 @@ def parts.app(ps: List<&2, Ob.Part>, +t: Ob.Rows, +s: Bs(), +r: Bs()) -> {Ob.Par
     case Con{Ob.Part.two{+w}, +rest}:
       parts.app(rest, t, U321.Put(w, U321.Put(U32.shrn(w, 8n), s)), r)
     case Con{Ob.Part.three{+w}, +rest}:
-      parts.app(rest, t, U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(U32.shrn(w, 16n), s))), r)
+      parts.app(rest, t, U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(U32.shrn(w, Nms.n16()), s))), r)
     case Con{Ob.Part.half{+a, +b, +c, +d}, +rest}:
       parts.app(rest, t, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, s)))), r)
     case Con{Ob.Part.pair{+a, +b}, +rest}:

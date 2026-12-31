@@ -22,6 +22,7 @@ import ./place.bend as Pc
 import ./steps.bend as Ps
 import ./state.bend as Sa
 import ./does.bend as Do
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Which local is for what
 # -----------------------
@@ -48,7 +49,7 @@ def Live(+fx: Ex.Wasm.Fixed, +n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Val
 def few.of(+pages: Nat, +max: Nat, +lim: Nat, +h: {Nat.is_le(pages, max) == True{} : Bool}, +e: {max == lim : Nat}, +f: A.Few(lim)) -> A.Few(pages):
   A.few.in(pages, K.le.trans(pages, lim, U32.to_nat(65536), (%e : {Nat.is_le(pages, _) == True{} : Bool}; h : {Nat.is_le(pages, lim) == True{} : Bool}), A.few.le(lim, f)))
 
-def few(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, +lim: Word(64n), +el: {Ex.Wasm.Fixed.pages(fx) == lim : Word(64n)}, h: {Nat.is_le(pages, max) == True{} : Bool}, e: {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}) -> A.Few(pages):
+def few(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, +lim: Word(Nms.n64()), +el: {Ex.Wasm.Fixed.pages(fx) == lim : Word(Nms.n64())}, h: {Nat.is_le(pages, max) == True{} : Bool}, e: {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}) -> A.Few(pages):
   few.of(pages, max, Gw.Limit(lim), h, (%el : {max == Gw.Limit(_) : Nat}; e : {max == Gw.Limit(lim) : Nat}), Gw.limit.few(lim))
 
 def next.ne(+a: Nat, +b: Nat, e: {b == 1n+a : Nat}) -> {Nat.is_eq(a, b) == False{} : Bool}:
@@ -251,7 +252,7 @@ def ready(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Va
   shape.ready(hp, ws, ls, t, shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h))
 
 # a memory never has too many pages
-def few.pages(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, h: K.P2({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}), +lim: Word(64n), +el: {Ex.Wasm.Fixed.pages(fx) == lim : Word(64n)}) -> A.Few(pages):
+def few.pages(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, h: K.P2({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}), +lim: Word(Nms.n64()), +el: {Ex.Wasm.Fixed.pages(fx) == lim : Word(Nms.n64())}) -> A.Few(pages):
   (a, b) = h
   few(fx, pages, max, lim, el, a, b)
 

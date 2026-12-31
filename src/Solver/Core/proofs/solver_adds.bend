@@ -35,6 +35,7 @@ import ./top_nums.bend as Tn
 import ../../../solver_contract/proofs/nums.bend as Nums
 import ./ctx.bend as Ctx
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Law.Adds: fuel in two parts leaves the news that the same fuel leaves at once
 # =============================================================================
@@ -223,7 +224,7 @@ def alike_after(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +c: V.Compiled,
 # -------
 
 def paid_n(+n: Nat, +a: U32, +h: Bo.True(Nat.is_le(n, U32.to_nat(a)))) -> {U32.to_nat(U32.min(U32.from_nat(n), a)) == n : Nat}:
-  +e : {U32.to_nat(U32.from_nat(n)) == n : Nat} = Tn.nat_u(n, N.fits.le(32n, n, U32.to_nat(a), h, Na.to.fits(a)))
+  +e : {U32.to_nat(U32.from_nat(n)) == n : Nat} = Tn.nat_u(n, N.fits.le(Nu.n32(), n, U32.to_nat(a), h, Na.to.fits(a)))
   Equal.trans(Nat, U32.to_nat(U32.min(U32.from_nat(n), a)), Nat.min(U32.to_nat(U32.from_nat(n)), U32.to_nat(a)), n, Cp.min_to(U32.from_nat(n), a),
     (%Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, e) : {Nat.min(_, U32.to_nat(a)) == n : Nat}; Cp.nmin_lt(n, U32.to_nat(a), h)))
 

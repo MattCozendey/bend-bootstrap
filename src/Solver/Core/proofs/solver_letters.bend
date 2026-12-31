@@ -14,6 +14,7 @@ import ./top_law.bend as Tl
 import ../../../Shared/proofs/u32.bend as U321
 import ./ctx.bend as Ctx
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The core gives a letter for each def that is asked
 # ==================================================
@@ -97,9 +98,9 @@ def is_none(n: Nat) -> Bool:
 def add_none(x: U32) -> {U32.add(0, x) == x : U32}:
   match x:
     case U32{w}:
-      Equal.cong(Word(32n), U32, v => U32{v}, Word.adc(32n, Word.zero(32n), w, False{}, False{}), w, N.zero.add(32n, w))
+      Equal.cong(Word(Nu.n32()), U32, v => U32{v}, Word.adc(Nu.n32(), Word.zero(Nu.n32()), w, False{}, False{}), w, N.zero.add(Nu.n32(), w))
 
-def index_fits(+i: Nat, h: Bo.True(N.fits(32n, i))) -> Bo.True(V.Index.fits(i)):
+def index_fits(+i: Nat, h: Bo.True(N.fits(Nu.n32(), i))) -> Bo.True(V.Index.fits(i)):
   %Equal.sym(U32, U32.add(0, U32.from_nat(i)), U32.from_nat(i), add_none(U32.from_nat(i))) : Bo.True(Nat.is_eq(i, U32.to_nat(_)))
   %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, U321.to.from(i, h)) : Bo.True(Nat.is_eq(i, _))
   K.eq.refl(i)
@@ -111,7 +112,7 @@ def Sure(x: V.Heard) -> Bool:
       sure
 
 def sure_heard(ds: Ctx.Defs(), bs: Ctx.Name(), +from: Nat, +why: List<&2, V.Why>, +sure: Bool, +el: {List.length(&2, Word(8n), bs) == List.length(&2, Bk.Def, ds) : Nat},
-  +hf: Bo.True(N.fits(32n, Nat.add(from, List.length(&2, Bk.Def, ds)))), h: Bo.True(sure)) -> Bo.True(Sure(V.Heard.of(ds, bs, from, why, sure))):
+  +hf: Bo.True(N.fits(Nu.n32(), Nat.add(from, List.length(&2, Bk.Def, ds)))), h: Bo.True(sure)) -> Bo.True(Sure(V.Heard.of(ds, bs, from, why, sure))):
   match ds bs:
     case Nil{} _:
       h
@@ -120,5 +121,5 @@ def sure_heard(ds: Ctx.Defs(), bs: Ctx.Name(), +from: Nat, +why: List<&2, V.Why>
     case Con{+d, +rest} Con{+b, +more}:
       sure_heard(rest, more, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), La.Def.name(d), from, b, why), Bool.and(sure, V.Index.fits(from)),
         Equal.cong(Nat, Nat, n => one_less(n), 1n+List.length(&2, Word(8n), more), 1n+List.length(&2, Bk.Def, rest), el),
-        (%K.add.succ(from, List.length(&2, Bk.Def, rest)) : Bo.True(N.fits(32n, _)); hf),
-        K.and.i(sure, V.Index.fits(from), h, index_fits(from, N.fits.add(32n, from, 1n+List.length(&2, Bk.Def, rest), hf))))
+        (%K.add.succ(from, List.length(&2, Bk.Def, rest)) : Bo.True(N.fits(Nu.n32(), _)); hf),
+        K.and.i(sure, V.Index.fits(from), h, index_fits(from, N.fits.add(Nu.n32(), from, 1n+List.length(&2, Bk.Def, rest), hf))))

@@ -13,6 +13,7 @@ import ../../shared/proofs/fixed.bend as Fx
 import ./nums.bend as Nu
 import ./adds.bend as Ad
 import ./words.bend as Wo
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Is() -> Data:
   Ad.Is()
@@ -207,7 +208,7 @@ def Two(two: Bool, v: Bool, us: Vs()) -> Vs():
       Con{v, us}
 
 def test.mid(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Test.mid(o, t, ps), ps, Con{True{}, us}, Con{Test.wide(o), us}, c):
-  Nv.test.at.f(19n, Type, o,
+  Nv.test.at.f(Nms.n19(), Type, o,
     v => Ad.Adds(Em.Test.mid(v, t, ps), ps, Con{True{}, us}, Con{Test.wide(v), us}, c),
     _ => Ad.Adds(ps, ps, Con{True{}, us}, Con{True{}, us}, c),
     _ => T => T, _ => Ad.none(ps, Con{True{}, us}, c), {==},

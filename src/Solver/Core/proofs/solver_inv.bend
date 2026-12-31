@@ -16,6 +16,7 @@ import ./solver_shelf.bend as Sf
 import ../../../Shared/proofs/num.bend as N
 import ./ctx.bend as Ctx
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The work with the core that stays, and one more fact of it
 # ==========================================================
@@ -45,7 +46,7 @@ def pay_with(~U: D.Instance -> Ctx.Marks() -> Ctx.Marks() -> Qs() -> V.Work -> D
   G(V.Work.pay(r, t, i, names, over, qs, again, st)):
   match r hr:
     case V.Run{+j, 1n+(1n++left)} Sp.And{hj, fits}:
-      k((V.Work.run{t, V.Run{j, 1n+left}}, st), Sp.And{h, Sp.And{hj, N.fits.pred(32n, 1n+left, fits)}}, G.same(t), hs, sf, urun(i, names, over, qs, t, V.Run{j, 1n+left}))
+      k((V.Work.run{t, V.Run{j, 1n+left}}, st), Sp.And{h, Sp.And{hj, N.fits.pred(Nu.n32(), 1n+left, fits)}}, G.same(t), hs, sf, urun(i, names, over, qs, t, V.Run{j, 1n+left}))
     case V.Run{+j, 1n} Sp.And{hj, _}:
       Wd.ran_by(V.Job.stays(j), j, t, i, st, {==}, hj, h, hs, sf, ew, y => G(V.Work.ran(y, i, names, over, qs, again)), y => ht => g => hs2 => sf2 => work_ran(~U, ~uof, y, t, i, names, over, qs, again, ht, g, hs2, sf2, G, k))
     case V.Run{+j, 0n} Sp.And{hj, _}:
@@ -221,7 +222,7 @@ def pay_go(~Cx: Data, ~U: Cx -> D.Instance -> Ctx.Marks() -> Ctx.Marks() -> Qs()
   G(V.Work.pay(r, t, i, names, over, qs, again, st)):
   match r hr hu:
     case V.Run{+j, 1n+(1n++left)} Sp.And{hj, fits} hu:
-      k((V.Work.run{t, V.Run{j, 1n+left}}, st), Sp.And{h, Sp.And{hj, N.fits.pred(32n, 1n+left, fits)}}, G.same(t), hs, sf, uwait(ctx, i, names, over, qs, m, t, j, left, hu))
+      k((V.Work.run{t, V.Run{j, 1n+left}}, st), Sp.And{h, Sp.And{hj, N.fits.pred(Nu.n32(), 1n+left, fits)}}, G.same(t), hs, sf, uwait(ctx, i, names, over, qs, m, t, j, left, hu))
     case V.Run{+j, 1n} Sp.And{hj, _} hu:
       ran_is(V.Job.stays(j), j, t, i, st, {==}, hj, h, hs, sf, ew, y => G(V.Work.ran(y, i, names, over, qs, again)), y => ht => g => hs2 => sf2 => ri => work_go(~Cx, ~U, ~ustep, ctx, m, 1n, j, y, t, i, names, over, qs, again, hu, ht, g, hs2, sf2, ri, G, k))
     case V.Run{+j, 0n} Sp.And{hj, _} hu:

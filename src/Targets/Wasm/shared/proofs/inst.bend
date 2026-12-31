@@ -27,12 +27,13 @@ import ./memstep.bend as Ms
 import ./table.bend as Tb
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Globals
 # -------
 
 # the word of a constant
-def As.value(x: C.As) -> Word(64n):
+def As.value(x: C.As) -> Word(Nu.n64()):
   match x:
     case C.As.i64{hi, lo}:
       H.W64(hi, lo)
@@ -45,7 +46,7 @@ def As.value(x: C.As) -> Word(64n):
     case C.As.mask{m}:
       C.Mask.word(m)
     case _:
-      Word.zero(64n)
+      Word.zero(Nu.n64())
 
 # the words that the globals gs start with
 def Gls.values(gs: List<&2, List<&2, C.As>>) -> List<&2, Sx.Wasm.Value>:
@@ -127,12 +128,12 @@ def Late(+n: Nat, ms: List<&2, Mm.Wasm.Mem>, gs: Vals(), gr: List<&2, Bool>, bit
 def Refs0() -> Ex.Wasm.Refs:
   Ex.Wasm.Refs.all{Sx.Wasm.Value.null{Sx.Wasm.Heaptype.func{}}}
 
-def room(+n: Nat, +hn: {N.fits(32n, n) == True{} : Bool}) -> {Ex.Wasm.fits64(H.W64(0, U32.from_nat(n)), N.from(64n, 0n), N.from(64n, Tb.Len(Tb.Funcs(n, 0n)))) == True{} : Bool}:
-  %Equal.sym(Nat, Tb.Len(Tb.Funcs(n, 0n)), n, Tb.funcs.len(n, 0n)) : {Ex.Wasm.fits64(H.W64(0, U32.from_nat(n)), N.from(64n, 0n), N.from(64n, _)) == True{} : Bool}
-  %Equal.sym(Word(64n), H.W64(0, U32.from_nat(n)), N.from(64n, n), Q.wide(n, hn)) : {Ex.Wasm.fits64(_, N.from(64n, 0n), N.from(64n, n)) == True{} : Bool}
+def room(+n: Nat, +hn: {N.fits(Nu.n32(), n) == True{} : Bool}) -> {Ex.Wasm.fits64(H.W64(0, U32.from_nat(n)), N.from(Nu.n64(), 0n), N.from(Nu.n64(), Tb.Len(Tb.Funcs(n, 0n)))) == True{} : Bool}:
+  %Equal.sym(Nat, Tb.Len(Tb.Funcs(n, 0n)), n, Tb.funcs.len(n, 0n)) : {Ex.Wasm.fits64(H.W64(0, U32.from_nat(n)), N.from(Nu.n64(), 0n), N.from(Nu.n64(), _)) == True{} : Bool}
+  %Equal.sym(Word(Nu.n64()), H.W64(0, U32.from_nat(n)), N.from(Nu.n64(), n), Q.wide(n, hn)) : {Ex.Wasm.fits64(_, N.from(Nu.n64(), 0n), N.from(Nu.n64(), n)) == True{} : Bool}
   Tb.inside(n, 0n, n, Tb.small32(n, hn), K.le.refl(n))
 
-def segments(+n: Nat, +ms: List<&2, Mm.Wasm.Mem>, +gs: Vals(), +gr: List<&2, Bool>, +bits: List<&2, Bool>, +hn: {N.fits(32n, n) == True{} : Bool}) ->
+def segments(+n: Nat, +ms: List<&2, Mm.Wasm.Mem>, +gs: Vals(), +gr: List<&2, Bool>, +bits: List<&2, Bool>, +hn: {N.fits(Nu.n32(), n) == True{} : Bool}) ->
   {Wm.Wasm.instantiate.segments([Sc.Elem.of(M.Upto(n, 0n))], Nil{}, Ex.Wasm.Store.with_tables(Early(ms, gs, gr, bits), [Ex.Wasm.Tab{False{}, H.W64(0, U32.from_nat(n)), None{}, Refs0()}])) == Some{Late(n, ms, gs, gr, bits)} : Maybe<&2, Ex.Wasm.Store>}:
   +s = Ex.Wasm.Store.with_tables(Early(ms, gs, gr, bits), [Ex.Wasm.Tab{False{}, H.W64(0, U32.from_nat(n)), None{}, Refs0()}])
   +es = {[Sc.Elem.of(M.Upto(n, 0n))] : List<&2, Sx.Wasm.Elem>}
@@ -140,7 +141,7 @@ def segments(+n: Nat, +ms: List<&2, Mm.Wasm.Mem>, +gs: Vals(), +gr: List<&2, Boo
     {Maybe.bind(&2, List<&2, Vals()>, Ex.Wasm.Store, Maybe.bind(&2, Vals(), List<&2, Vals()>, _, vs => Wm.Wasm.elems.con(vs, Some{Nil{}})),
       vs => Maybe.bind(&2, Ex.Wasm.Store, Ex.Wasm.Store, Wm.Wasm.init.elems(es, 0, Ex.Wasm.Store.with_datas(Ex.Wasm.Store.with_elems(s, vs), Nil{})), s2 => Wm.Wasm.init.datas(Nil{}, 0, s2))) ==
       Some{Late(n, ms, gs, gr, bits)} : Maybe<&2, Ex.Wasm.Store>}
-  %Equal.sym(Bool, Ex.Wasm.fits64(H.W64(0, U32.from_nat(n)), N.from(64n, 0n), N.from(64n, Tb.Len(Tb.Funcs(n, 0n)))), True{}, room(n, hn)) :
+  %Equal.sym(Bool, Ex.Wasm.fits64(H.W64(0, U32.from_nat(n)), N.from(Nu.n64(), 0n), N.from(Nu.n64(), Tb.Len(Tb.Funcs(n, 0n)))), True{}, room(n, hn)) :
     {Maybe.bind(&2, Ex.Wasm.Store, Ex.Wasm.Store, Maybe.bind(&2, Ex.Wasm.Store, Ex.Wasm.Store, Maybe.map(&2, Ex.Wasm.Store, Ex.Wasm.Store, s2 => Wm.Wasm.drop_elem(0, s2),
       Bool.pick(Maybe<&2, Ex.Wasm.Store>, _, Some{Ex.Wasm.Store{[Tb.Table(n)], ms, gs, [Tb.Funcs(n, 0n)], Nil{}, Nil{}, gr, bits}}, None{})), s2 => Wm.Wasm.init.elems(Nil{}, U32.inc(0), s2)), s2 => Wm.Wasm.init.datas(Nil{}, 0, s2)) ==
       Some{Late(n, ms, gs, gr, bits)} : Maybe<&2, Ex.Wasm.Store>}
@@ -175,7 +176,7 @@ def no_start(m: M.Mod) -> {Wm.Wasm.module.start(M.Mod.module(m)) == None{} : May
     case M.Mod{_, _, _, _, _, _}:
       {==}
 
-def fs.fits(m: M.Mod, h: {N.fits(32n, Mod.count(m)) == True{} : Bool}) -> {N.fits(32n, List.length(&2, F.Fn, Mv.Mod.fs(m))) == True{} : Bool}:
+def fs.fits(m: M.Mod, h: {N.fits(Nu.n32(), Mod.count(m)) == True{} : Bool}) -> {N.fits(Nu.n32(), List.length(&2, F.Fn, Mv.Mod.fs(m))) == True{} : Bool}:
   match m:
     case M.Mod{_, _, _, _, _, _}:
       h
@@ -188,7 +189,7 @@ def const.of(m: M.Mod, +h: {Mv.Mod.valid(m) == True{} : Bool}) -> {Mv.Gls.const(
       +c = Bool.and(U32.is_le(p, 65536), Mv.Xps.valid(xs, List.length(&2, F.Fn, fs)))
       K.and.l(b, c, K.and.r(a, Bool.and(b, c), h))
 
-def store(+m: M.Mod, +ms: List<&2, Mm.Wasm.Mem>, +gr: List<&2, Bool>, +bits: List<&2, Bool>, +hg: {Mv.Gls.const(Mod.gs(m)) == True{} : Bool}, +hn: {N.fits(32n, Mod.count(m)) == True{} : Bool}) ->
+def store(+m: M.Mod, +ms: List<&2, Mm.Wasm.Mem>, +gr: List<&2, Bool>, +bits: List<&2, Bool>, +hg: {Mv.Gls.const(Mod.gs(m)) == True{} : Bool}, +hn: {N.fits(Nu.n32(), Mod.count(m)) == True{} : Bool}) ->
   {Wm.Wasm.instantiate.store(M.Mod.module(m), ms, gr, bits) == Some{Late(Mod.count(m), ms, Gls.values(Mod.gs(m)), gr, bits)} : Maybe<&2, Ex.Wasm.Store>}:
   match m:
     case M.Mod{+ts, +fs, +pages, +gs, +xs, +ns}:
@@ -214,7 +215,7 @@ def Bits(bits: List<&2, Bool>) -> Ex.Wasm.Relaxed & List<&2, Bool>:
   Wm.Wasm.relaxed(Ex.Wasm.bits(11n, bits))
 
 # what stays the same through the runs of the module of m
-def Fx(+m: M.Mod, lim: Word(64n), bits: List<&2, Bool>) -> Ex.Wasm.Fixed:
+def Fx(+m: M.Mod, lim: Word(Nu.n64()), bits: List<&2, Bool>) -> Ex.Wasm.Fixed:
   Ex.Wasm.Fixed{M.Mod.module(m), Vd.Wasm.valid.canon(Wm.Wasm.module.types(M.Mod.module(m)), Wm.Wasm.module.types(M.Mod.module(m)), Nil{}, 0), lim, Rel(Bits(bits))}
 
 # the parts of the store that never change
@@ -233,10 +234,10 @@ def Start(+m: M.Mod, gr: List<&2, Bool>, bits: List<&2, Bool>) -> Ex.Wasm.Store:
   Ms.St(Out(m, bits), Gls.values(Mod.gs(m)), Mod.pages(m), Zero(), gr)
 
 def pages(+u: U32) -> {[Mm.Wasm.Mem{False{}, H.W64(0, u), None{}, Mm.Wasm.Bytes.zero()}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero()}] == [A.Pages(U32.to_nat(u), Mm.Wasm.Bytes.zero()), A.Pages(1n, Mm.Wasm.Bytes.zero())] : List<&2, Mm.Wasm.Mem>}:
-  Equal.cong(Word(64n), List<&2, Mm.Wasm.Mem>, w => [Mm.Wasm.Mem{False{}, w, None{}, Mm.Wasm.Bytes.zero()}, A.Pages(1n, Mm.Wasm.Bytes.zero())], H.W64(0, u), N.from(64n, U32.to_nat(u)),
-    (%U321.back(u) : {H.W64(0, _) == N.from(64n, U32.to_nat(u)) : Word(64n)}; Q.wide(U32.to_nat(u), Dou.fits.u32(u)) : {H.W64(0, u) == N.from(64n, U32.to_nat(u)) : Word(64n)}))
+  Equal.cong(Word(Nu.n64()), List<&2, Mm.Wasm.Mem>, w => [Mm.Wasm.Mem{False{}, w, None{}, Mm.Wasm.Bytes.zero()}, A.Pages(1n, Mm.Wasm.Bytes.zero())], H.W64(0, u), N.from(Nu.n64(), U32.to_nat(u)),
+    (%U321.back(u) : {H.W64(0, _) == N.from(Nu.n64(), U32.to_nat(u)) : Word(Nu.n64())}; Q.wide(U32.to_nat(u), Dou.fits.u32(u)) : {H.W64(0, u) == N.from(Nu.n64(), U32.to_nat(u)) : Word(Nu.n64())}))
 
-def relaxed(rb: Ex.Wasm.Relaxed & List<&2, Bool>, -fuel: Nat, +m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +hg: {Mv.Gls.const(Mod.gs(m)) == True{} : Bool}, +hn: {N.fits(32n, Mod.count(m)) == True{} : Bool}) ->
+def relaxed(rb: Ex.Wasm.Relaxed & List<&2, Bool>, -fuel: Nat, +m: M.Mod, +lim: Word(Nu.n64()), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +hg: {Mv.Gls.const(Mod.gs(m)) == True{} : Bool}, +hn: {N.fits(Nu.n32(), Mod.count(m)) == True{} : Bool}) ->
   {Wm.Wasm.instantiate.relaxed(rb, fuel, M.Mod.module(m), Mems(m), lim, gr, cs) ==
     Wm.Wasm.Made.instance{Wm.Wasm.Instance{Ex.Wasm.Fixed{M.Mod.module(m), Vd.Wasm.valid.canon(Wm.Wasm.module.types(M.Mod.module(m)), Wm.Wasm.module.types(M.Mod.module(m)), Nil{}, 0), lim, Rel(rb)},
       Late(Mod.count(m), Mems(m), Gls.values(Mod.gs(m)), gr, Rest(rb)), cs}, 0n} : Wm.Wasm.Made}:
@@ -250,16 +251,16 @@ def relaxed(rb: Ex.Wasm.Relaxed & List<&2, Bool>, -fuel: Nat, +m: M.Mod, +lim: W
   {==}
 
 # the engine lets the memories start with their pages
-def Allows(+lim: Word(64n), m: M.Mod) -> Bool:
-  Cmp.is_le(Word.cmp(64n, H.W64(0, Mod.page(m)), lim)) && Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim))
+def Allows(+lim: Word(Nu.n64()), m: M.Mod) -> Bool:
+  Cmp.is_le(Word.cmp(Nu.n64(), H.W64(0, Mod.page(m)), lim)) && Cmp.is_le(Word.cmp(Nu.n64(), H.W64(0, 1), lim))
 
-def accepted(-fuel: Nat, m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +hl: {Allows(lim, m) == True{} : Bool}) ->
+def accepted(-fuel: Nat, m: M.Mod, +lim: Word(Nu.n64()), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +hl: {Allows(lim, m) == True{} : Bool}) ->
   {Wm.Wasm.instantiate.accepted(True{}, fuel, M.Mod.module(m), lim, gr, cs, bits) ==
     Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(m), Mems(m), lim, gr, cs) : Wm.Wasm.Made}:
   match m:
     case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
-      +a = Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim))
-      +b = Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim))
+      +a = Cmp.is_le(Word.cmp(Nu.n64(), H.W64(0, p), lim))
+      +b = Cmp.is_le(Word.cmp(Nu.n64(), H.W64(0, 1), lim))
       %Equal.sym(Bool, a, True{}, K.and.l(a, b, hl)) :
         {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero()}, u => Wm.Wasm.mems([It.Far()], lim)), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, Bits(bits)) ==
           Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mems(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs) : Wm.Wasm.Made}
@@ -274,7 +275,7 @@ def Mod.fine(+m: M.Mod) -> Bool:
   M.Mod.ok(m) && (Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)))
 
 # the instance that the host gets from the bytes of m
-def started(+fuel: Nat, +m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, Mod.count(m)) == True{} : Bool}, +hl: {Allows(lim, m) == True{} : Bool}) ->
+def started(+fuel: Nat, +m: M.Mod, +lim: Word(Nu.n64()), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {Mod.fine(m) == True{} : Bool}, +hn: {N.fits(Nu.n32(), Mod.count(m)) == True{} : Bool}, +hl: {Allows(lim, m) == True{} : Bool}) ->
   {Wm.Wasm.instantiate(fuel, M.Mod.bytes(m), Wm.Wasm.Engine{lim, gr, True{}, cs, bits}) == Wm.Wasm.Made.instance{Wm.Wasm.Instance{Fx(m, lim, bits), Start(m, gr, bits), cs}, 0n} : Wm.Wasm.Made}:
   +ok = M.Mod.ok(m)
   +va = Mv.Mod.valid(m)

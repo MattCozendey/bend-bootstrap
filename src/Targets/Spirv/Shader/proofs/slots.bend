@@ -14,6 +14,7 @@ import ./meaning.bend as Me
 import ./steps.bend as Sp
 import ./facts.bend as F
 import ./env.bend as E
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # A new value for one variable
 # ============================
@@ -159,7 +160,7 @@ def pad.cmp(n: Nat, +m: Nat, a: Word(n), b: Word(n)) -> {Word.cmp(Nat.add(n, m),
     case 1n++p WCon{+x, +s} WCon{+y, +t}:
       Equal.cong(Cmp, Cmp, z => Word.cmp.fin(x, y, z), Word.cmp(Nat.add(p, m), Sd.Word.pad(p, m, s), Sd.Word.pad(p, m, t)), Word.cmp(p, s, t), pad.cmp(p, m, s, t))
 
-def case.is(i: U32, k: U32) -> {I.Int.is_eq(64n, Sd.Word.pad(32n, 32n, Me.Word.of(i)), Sd.Word.pad(32n, 32n, Me.Word.of(k))) == U32.is_eq(i, k) : Bool}:
+def case.is(i: U32, k: U32) -> {I.Int.is_eq(Nu.n64(), Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(i)), Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k))) == U32.is_eq(i, k) : Bool}:
   match i k:
     case U32{+a} U32{+b}:
-      Equal.cong(Cmp, Bool, z => Cmp.is_eq(z), Word.cmp(64n, Sd.Word.pad(32n, 32n, a), Sd.Word.pad(32n, 32n, b)), Word.cmp(32n, a, b), pad.cmp(32n, 32n, a, b))
+      Equal.cong(Cmp, Bool, z => Cmp.is_eq(z), Word.cmp(Nu.n64(), Sd.Word.pad(Nu.n32(), Nu.n32(), a), Sd.Word.pad(Nu.n32(), Nu.n32(), b)), Word.cmp(Nu.n32(), a, b), pad.cmp(Nu.n32(), Nu.n32(), a, b))
