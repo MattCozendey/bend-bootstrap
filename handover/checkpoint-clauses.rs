@@ -22,5 +22,7 @@
         let was = SEEN.with(|x| { let mut x = x.borrow_mut(); let w = *x.get("E2 ground before").unwrap_or(&0); x.insert("E2 ground before".into(), g as u64); let e = *x.get("E2 mode before").unwrap_or(&0); x.insert("E2 mode before".into(), m(0, 49) as u64); (w, e) });
         if was.0 != 0 && g == 0 { hit(&format!("E2 the checkpoint went: mode {} to {}", was.1, m(0, 49)), format!("ground {:#x}", was.0)) }
         if g == 0 { hit("E2 no checkpoint", format!("mode {mode}")) }
+        if g == 0 && mode != 4 && c(0, 42) != 0 { is("without a checkpoint the old space is that of one lane", c(0, 42) == OLD && c(0, 43) == 0, format!("mode {mode}: {:#x}", c(0, 42))) }
+        if g == 0 && mode != 4 && c(0, 42) == 0 { hit("without a checkpoint, before the first lane has its memory", format!("mode {mode} status {st}")) }
         is("E3 status 5 has no checkpoint", st != 5 || g == 0, format!("{g:#x}"));
     }
