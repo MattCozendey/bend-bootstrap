@@ -434,8 +434,19 @@ def Blocks.hoists.if(low: Bool, +bs: List<&2, Fl.Block>) -> Hoists():
     case True{}:
       Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
 
+def Hoists.if(fit: Bool, t: Hoists()) -> Hoists():
+  match fit:
+    case True{}:
+      t
+    case False{}:
+      Bt.BitTree.none{}
+
+# a new block pushes more than the old one, so it may be too large for a block where that is not
+def Hoists.fit(+bs: List<&2, Fl.Block>, +t: Hoists()) -> Hoists():
+  Hoists.if(Dr.Blocks.fit(Blocks.early(bs, t)), t)
+
 def Blocks.hoists(+bs: List<&2, Fl.Block>) -> Hoists():
-  Blocks.hoists.if(Blocks.are_low(bs), bs)
+  Hoists.fit(bs, Blocks.hoists.if(Blocks.are_low(bs), bs))
 
 # The code of such a block starts with an instruction that only goes on behind the next four words, and that has a mark and the number 3. The first one of these words is
 # the new function (../Machine/group.bend, Bulk). It is one turn more for one lane
