@@ -18,6 +18,14 @@ STATE, 2026-12-31: PROVEN. Files of this track, all in src/Targets/shared/roles/
 MERGED: 459aa178 of wip/rolecall, 52faba4c and a11b0691 of wip/sim.
 TEXT, by the word of the supervisor: Work.goes ends with Floor.at(k), and Work.new says Spans.at(h) (Work.enter.law must give it at the start). Small book of work_row_law: 4,606 of 4,606 defs.
 STEPS: Row.steps = 16 * bytes + 64 + 4 * slots.
+WHOLE BOOK of fbe65ddd: 115,841 of 115,841 defs.
+
+SECOND TASK, the chain of a main (Main.step.law of steps.bend):
+ main_far       how many stretches can follow (Left), and the sum of the steps (All) = (1 + Left) * b + one End.steps for each turn. Small book 907 of 907.
+ main_chain     after.row: from what the row of a main comes to (Main.acts), with Act, and Main.block, Cut, Offer, Join, Done once for each step (Many): wrong, too few
+                steps, gives up, halts, or a message. Main.stuck.law is not a premise.
+ NEEDS a change of steps.bend that is NOT in this branch yet: Now.is_placed(c, rs) in Main.goes after Main.runs (Empty for Now.call{Call.done{_}} with a row, else Unit).
+ With it the small book of main_chain is 6,360 of 6,360 defs. Without it main_chain does not check, so src/main.bend does not import it.
 
 COMMON
   Files of your own in src/Targets/shared/roles/proofs (or where the text says). Do not change files that others own: state.bend (wip/sim), talk_held.bend and talk_slots.bend (wip/roles), block_* and call_* (wip/rolecall), collect_* (wip/codec).
