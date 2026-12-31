@@ -3,7 +3,7 @@
 #
 # Outside of a stop. Space is what S.Space.fit and S.Task.words say of a lane (Targets/Spirv/Build/proofs/lanes_state.bend), and Collected says how the function ends: with the
 # words and the frames, whose trees and whose sharing are the same, in such a space again, with the room that was asked for; or for want of memory, which
-# cannot be where memory is counted. What Rt.tidy does is a premise (Tidies).
+# cannot be where memory is counted.
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -19,9 +19,6 @@ import ./gc_ensure.bend as En
 import ./gc_marks.bend as Mk
 import ./gc_sim.bend as Sm
 import ./gc_list.bend as Li
-import ./gc_room.bend as Rm
-import ./gc_gather.bend as Ga
-import ./gc_reserve.bend as Rs
 import ./gc_kept.bend as Ke
 import ./gc_went.bend as Gw
 import ./arr_spec.bend as A
@@ -32,6 +29,7 @@ import ./lane_whole.bend as W
 import ./lane_gather.bend as G
 import ./lane_reserve.bend as Rv
 import ./lane_code.bend as Lc
+import ./lane_tidied.bend as Td
 
 def Spots() -> Data:
   List<&2, Sp.Spot>
@@ -127,19 +125,6 @@ def Collected(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words
   Sigma<&1, &1, End, e => Sigma<&1, &1, End.is(y, q, lq, ks, w, x, m, g, ws, xs, zs, a, ds, e), u =>
     (@+p: Nat -> Sp.Runs(p, Hp.Eng.max(g), Collect(1n+p, Sp.Tree.count(xs), ws, a, f, m, r, g, us, fs), End.res(e, us, p, f, fs)))>>
 
-# What Rt.tidy does
-# -----------------
-
-# for the roots rs, which are the last words of the old space
-def Tidied(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +fs: List<&2, Nt.Fun>, +us: Words(), +rs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +t: Nat, +m: Words(), +rg: Sp.Regs, +g: Hp.Eng) -> Data:
-  Hp.Ex(Rm.Got, e => Hp.Ex(Nt.Wd, fl => Hp.Ex(Sp.Tree, ys => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.tidy()}, Ga.Gather.words(t, Sp.Tree.count(rs), a, Rs.Regs.full(rg)), Lm.St(m, rg, g, us), fs) == R.Res.wide(Rm.Got.res(e), us) : Nt.Res},
-    Sp.And(Lm.Got.is(y, q, lq, fl, False{}, ks, Lm.Was{m, t, 0n}, g, ys, a, e), Ke.Flat.kept(fl, Hp.Eng.max(g), ds, rs, ys))))))
-
-def Tidies(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +fs: List<&2, Nt.Fun>, +us: Words(), +rs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>) -> Type:
-  @+t: Nat -> @+m: Words() -> @+b: Nat -> @+c: Nat -> @+hp: Nat -> @+full: Nat -> @+end: Nat -> @+next: Nt.Wd -> @+g: Hp.Eng -> @+new: Spots() -> @+old: Spots() -> @+sp: Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)) ->
-    @+before: G.Before(k, y, q, lq, Nt.Mem.get(m, Nt.Flat.at()), False{}, ks, rs, t, m, full, b, c, hp, full, end, g, new, old) -> @+flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)) ->
-      Tidied(4n+k, y, q, lq, ks, fs, us, rs, a, ds, t, m, G.Gather.regs(q, b, c, hp, Nat.add(Sp.Tree.count(rs), t), full, end, next), g)
-
 # The premises
 # ------------
 
@@ -148,9 +133,9 @@ def Asks(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +n: Nat, +x: Nat, +a
   Sp.And(Sp.Layout.fine(y), Sp.And(Rv.Wide(y), Sp.And(Sp.And(Sp.Funs.in(W.Funs(y), fs), {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Lc.Collect.fun(n)} : Maybe<&2, Nt.Fun>}),
     Sp.And(Sp.And(Sp.Le(n, Nu.n40()), Sp.And(Sp.Le(x, 24n), Lm.Few(lq, Nat.sub(64n, x)))), Sp.And(Lm.Asked(lq, a), Sp.Le(a, U32.to_nat(Sp.Ask.most())))))))
 
-# the arrays that the trees have
-def Arrays(+m: Words(), +g: Hp.Eng, +xs: Sp.Tree, +zs: Sp.Tree, +ds: List<&2, A.Blk>) -> Data:
-  Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)), Sp.And(Ke.Valid(xs, ds), Ke.Valid(zs, ds)))
+# the arrays that the trees have. No sweep of arrays is due, or the shown cells ks are before the old space at o: a lane shows cells only as long as there is no array
+def Arrays(+m: Words(), +g: Hp.Eng, +ks: Spots(), +o: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +ds: List<&2, A.Blk>) -> Data:
+  Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)), Sp.And(Sp.And(Ke.Valid(xs, ds), Ke.Valid(zs, ds)), Td.Quiet(Nt.Mem.get(m, Nt.Flat.at()), ks, o)))
 
 # the two words of numbers count as shown cells: so the collector does not change them
 def Marked(+ks: Spots(), +w: Nat) -> Spots():
@@ -159,6 +144,6 @@ def Marked(+ks: Spots(), +w: Nat) -> Spots():
 # what the lemma collect.lane says, with the words of the cells counted
 def Collects(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>) -> Type:
   @+m: Words() -> @+r: Sp.Regs -> @+g: Hp.Eng -> @+new: Spots() -> @+old: Spots() -> @+ws: Words() -> @+asks: Asks(y, lq, fs, Sp.Tree.count(xs), x, a) -> @+place: Place(y, q, lq, ks, us, w, G.Most(g)) ->
-    @+space: Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs) -> @+within: Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))) -> @+arrays: Arrays(m, g, xs, zs, ds) ->
-      @+much: Sp.Le(8n+Nat.double(Nat.double(G.Most(g))), k) -> @+steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))) -> @tidies: Tidies(k, y, q, lq, Marked(ks, w), fs, us, Li.Tree.app(xs, Keep(x, xs, zs)), a, ds) ->
+    @+space: Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs) -> @+within: Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))) -> @+arrays: Arrays(m, g, ks, Lm.Old(q), xs, zs, ds) ->
+      @+much: Sp.Le(8n+Nat.double(Nat.double(G.Most(g))), k) -> @+steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))) ->
         Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds)
