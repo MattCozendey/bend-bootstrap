@@ -22,13 +22,25 @@ def «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver» : Def :=
 def «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver.arms» : Def :=
   ⟨"Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver.arms",
     (Term.All Quan.Q1 (Term.Enu ["Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver"]) (Term.Typ (Term.Lab "Q2"))),
-    (Term.Mat "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver" (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 64)) (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Nat"))) (Term.Sig Quan.Q1 (Term.Ref "Bool") (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Nat")) (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 16)) (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Nat")) (Term.Enu ["()"]))))))) Term.Efq),
+    (Term.Mat "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver" (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 64)) (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Nat"))) (Term.Sig Quan.Q1 (Term.Ref "Bool") (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round")) (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 16)) (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Nat")) (Term.Enu ["()"]))))))) Term.Efq),
     false⟩
 
 def «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver.is__open» : Def :=
   ⟨"Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver.is__open",
     (Term.All Quan.Q1 (Term.Ref "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver") (Term.Ref "Bool")),
     (Term.Prj (Term.Mat "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.and") (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.grants") (Term.Var 4))) Term.Efq))))))))))))) Term.Efq)),
+    false⟩
+
+def «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round» : Def :=
+  ⟨"Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round",
+    (Term.Typ (Term.Lab "Q2")),
+    (Term.Sig Quan.Q1 (Term.Enu ["Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round"]) (Term.App Quan.Q1 (Term.Ref "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round.arms") (Term.Var 0))),
+    false⟩
+
+def «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round.arms» : Def :=
+  ⟨"Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round.arms",
+    (Term.All Quan.Q1 (Term.Enu ["Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round"]) (Term.Typ (Term.Lab "Q2"))),
+    (Term.Mat "Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round" (Term.Sig Quan.Q1 (Term.Ref "Nat") (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 16)) (Term.Enu ["()"]))) Term.Efq),
     false⟩
 
 def «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.grants» : Def :=
@@ -94,6 +106,8 @@ def spirvVersion : List Def :=
    «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver»,
    «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver.arms»,
    «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Driver.is__open»,
+   «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round»,
+   «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.Round.arms»,
    «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.grants»,
    «spirvVersion.Targets_2f_Spirv_2f_Model_2f_impl_3a_Spirv.memory»,
    «spirvVersion.Targets_2f_Spirv_2f_spec_3a_Outcome.is__limit»,

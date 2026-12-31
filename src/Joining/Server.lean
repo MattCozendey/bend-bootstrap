@@ -433,9 +433,9 @@ theorem compiled (hc : Book.Sound B) (hB : Trusted B) (hb : Contains B baseVersi
   have hC : Contains B compileVersion := Law.holds h
   have h1 := hC «compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile» (by simp [compileVersion])
   have h2 := hC «compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build» (by simp [compileVersion])
-  have h3 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvv_1» (by simp [compileVersion])
-  have h4 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvv_1» (by simp [compileVersion])
-  have h5 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvv_1» (by simp [compileVersion])
+  have h3 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvvv_1» (by simp [compileVersion])
+  have h4 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvvv_1» (by simp [compileVersion])
+  have h5 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvvv_1» (by simp [compileVersion])
   have h6 := hC «compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Book.build» (by simp [compileVersion])
   have r := (hB.compiles hw).pars cl
   rw [compileOf, impl_compile] at r
@@ -447,27 +447,27 @@ theorem compiled (hc : Book.Sound B) (hB : Trusted B) (hb : Contains B baseVersi
     simpa [Rename.term, n, bookForm] using rd.pars cl
   -- Book.build is that of any target, with WASM's functions
   refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q2, _)]) cl h6
-    (u := App Q2 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Book.build.qvvvv_2") runtimeOf) serverFuel) (bookForm bk))
+    (u := App Q2 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Book.build.qvvvvv_2") runtimeOf) serverFuel) (bookForm bk))
     (by simp only [«compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Book.build»]; walks; exact data_iff.2 (Rename.data_term data_defs))) ?_
   refine to_plain (t := App Q2 (Ref "Targets_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes (write bk))) ?_ r plain_bytes
   refine pars_trans (pars_call (xs := [(Q2, _)]) cl h1 (u := App Q2 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") serverFuel) (bytes (write bk)))
     (by simp only [«compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile», serverFuel]; walks)) ?_
   refine pars_trans (pars_call (xs := [(Q1, _), (Q2, _)]) cl h2
-    (u := App Q2 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvv_1") own) serverFuel) (bytes (write bk)))
+    (u := App Q2 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvvv_1") own) serverFuel) (bytes (write bk)))
     (by simp only [«compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build»]; walks)) ?_
   refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q2, _)]) cl h3
-    (u := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvv_1") own)
+    (u := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvvv_1") own)
       (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.are__few") (bytes (write bk))) (Ref "U32.lit0"))) serverFuel) (bytes (write bk)))
-    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvv_1»]; walks)) ?_
+    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvvv_1»]; walks)) ?_
   -- the size is asked before the bytes are read
   refine pars_trans (pars_app (pars_app (pars_app .refl (few cl hb hC l)) .refl) .refl) ?_
   refine pars_trans (pars_call (xs := [(Q1, own), (Q1, Form.bool true), (Q1, serverFuel), (Q1, bytes (write bk))]) cl h4
-    (u := App Q1 (App Q1 (App Q1 (App Q2 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvv_1") own) (Form.bool true)) serverFuel)
+    (u := App Q1 (App Q1 (App Q1 (App Q2 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvvv_1") own) (Form.bool true)) serverFuel)
       (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes (write bk))))
-    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvv_1»]; walks_num)) ?_
+    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvvv_1»]; walks_num)) ?_
   refine pars_trans (pars_app .refl rd) ?_
   exact pars_call (xs := [(Q2, own), (Q1, Form.bool true), (Q1, serverFuel), (Q1, Form.some (bookForm bk))]) cl h5
-    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvv_1», runtimeOf, Form.some]; walks_num)
+    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvvv_1», runtimeOf, Form.some]; walks_num)
 
 end Server
 
@@ -524,7 +524,7 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
         (∃ d lg, Runs B (defOf k (bookAfter before)) (Form.some d) ∧
           (Value B lg ∧ Has B lg logType) ∧
           (∃ q, Has B q (logPermOf (outLogOf (usedBy (bookAfter before)) (sideOf value) d) lg)) ∧
-          (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+          (∀ v, Plain v → (Runs B (replayLogOf (knownFresh (Form.nat 0) (bookAfter before)) (sideOf value) lg d) v ↔
             Runs B (Form.some (outObjOf (usedBy (bookAfter before)) (sideOf value) d)) v)) ∧
           Runs B (tellLogOf lg) (bytes r)) ∨
         (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) ∧

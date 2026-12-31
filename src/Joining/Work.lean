@@ -25,10 +25,10 @@ def againOf (before edits : List (List UInt8)) : Term :=
 def madeReply (ms : Term) : Term :=
   App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_core_3a_Reply.made" [ms])
 
--- Work.is_new(ms, ks, rt, Known.of(n, ds), ds): none of the sides ms is one of a def of ks that the program of the book ds has
+-- Work.is_new(ms, ks, rt, Known.fresh(n, ds), ds): none of the sides ms is one of a def of ks that the program of the book ds has
 def newOf (n ms : Term) (ks : List (List UInt8)) (ds : Term) : Term :=
   App Q2 (App Q2 (App Q2 (App Q2 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Work.is__new") ms) (Form.texts ks)) runtimeOf)
-    (App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Known.of") n) ds)) ds
+    (knownFresh n ds)) ds
 
 namespace Work
 
