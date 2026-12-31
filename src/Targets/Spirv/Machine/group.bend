@@ -37,8 +37,8 @@ import ./peers.bend as Pr
 # ----------
 #
 # The first lane has the memory that one lane has, and it starts as one lane does. When it is about to offer its first
-# call, it puts a piece for each other lane behind the end of its old space, and goes on behind them all. So the memory
-# still grows only at its end, and a host that refuses the pieces leaves one lane.
+# call, it asks the host for the memory, collects, puts a piece for each other lane behind the end of its old space, and goes on
+# behind them all. So the memory still grows only at its end, and a host that refuses the pieces leaves one lane.
 #
 # The stop
 # --------
@@ -576,31 +576,40 @@ def Pieces.start() -> Sh.Code:
     Seq(When(Ma.Lt(Reg(Pages.used()), V(U0())), Ma.Put(0, K(Pages.used()), V(U0()), Ma.Put(0, K(28), Ma.Shl(V(U0()), 16), Ma.End()))),
       Seq(Freeze(Ma.Shl(V(U0()), 16)), Mode.put(Mode.many(), Ma.Let(Allowed(), Ma.And(V(Pr.Peer.children()), M(K(At.many()))), Ma.Let(Ripe(), V(Ent()), Top()))))))
 
-# go on when the memory is large enough for the pieces, else ask the host for it. It is asked again only after it has refused,
-# for fewer pieces
-def Pieces.ask() -> Sh.Code:
-  Ma.Let(U0(), Ma.Add(Ma.Add(Ma.Shl(M(K(At.base())), 1), K(Spare.pages())), Ma.Mul(M(K(At.many())), K(Helper.pages()))),
-    Sh.Code.if{Ma.Ge(Reg(Pages.all()), V(U0())), Pieces.start(),
-      Mode.put(Mode.asked(), Ma.Put(0, K(3), K(1), Ma.Put(0, K(4), Ma.Sub(V(U0()), Reg(Pages.all())), Ma.Stop(K(4))))), Ma.End()})
+# whether the memory is large enough: for the pieces, for a copy of all that is before them, and for what the first lane does next
+def Pieces.need() -> Sh.Exp:
+  Ma.Add(Ma.Add(Ma.Shl(M(K(At.base())), 1), K(Spare.pages())), Ma.Mul(M(K(At.many())), K(Helper.pages())))
 
-# what the host said
-def Pieces.answer() -> Sh.Code:
-  Ma.Put(0, K(Pages.all()), Sh.Exp.at{0, K(4)},
-    Ma.Let(U0(), Ma.Add(Ma.Add(Ma.Shl(M(K(At.base())), 1), K(Spare.pages())), Ma.Mul(M(K(At.many())), K(Helper.pages()))),
-      Sh.Code.if{Ma.Ge(Reg(Pages.all()), V(U0())), Pieces.start(),
-        Hold(K(At.many()), Ma.Shr(M(K(At.many())), 1), Hold(K(At.less()), Ma.Sub(K(6), Sh.Exp.ones{M(K(At.many()))}),
-          Sh.Code.if{M(K(At.many())), Pieces.ask(), Mode.put(Mode.off(), Ma.End()), Ma.End()})), Ma.End()}))
+def Pieces.fit() -> Sh.Exp:
+  Ma.Ge(Reg(Pages.all()), Pieces.need())
+
+def Pieces.ask() -> Sh.Code:
+  Mode.put(Mode.asked(), Ma.Put(0, K(3), K(1), Ma.Put(0, K(4), Ma.Sub(Pieces.need(), Reg(Pages.all())), Ma.Stop(K(4)))))
 
 # the most pieces for the lanes of this dispatch that the host may allow
 def Pieces.most() -> Sh.Exp:
   Ma.And(Ma.Sub(Width(), K(1)), Ma.Shift(Sh.Bin.shr{}, K(U32.sub(Lanes(), 1)), M(K(At.less()))))
 
+# what the host said: it is asked again only after it has refused, for fewer pieces
+def Pieces.answer() -> Sh.Code:
+  Ma.Put(0, K(Pages.all()), Sh.Exp.at{0, K(4)}, Mode.put(Mode.none(),
+    When(Ma.Eq(Pieces.fit(), K(0)), Hold(K(At.many()), Ma.Shr(M(K(At.many())), 1), Hold(K(At.less()), Ma.Sub(K(6), Sh.Exp.ones{M(K(At.many()))}),
+      Sh.Code.if{M(K(At.many())), When(Ma.Eq(Pieces.fit(), K(0)), Pieces.ask()), Mode.put(Mode.off(), Ma.End()), Ma.End()})))))
+
+# get ready to offer the first call, in the function at f, whose words are there. This collection is one that one lane would not make. So
+# there has to be memory for it, and for the pieces after it, before it begins: a refusal then changes nothing
+def Pieces.want(+f: Sh.Exp) -> Sh.Code:
+  Hold(K(At.many()), Pieces.most(), When(M(K(At.many())),
+    Hold(K(At.base()), Ma.Shr(Ma.Add(Pick(Ma.Lt(Reg(24), Reg(16)), Reg(16), Reg(24)), K(U32.add(U32.shln(Nursery(), 3n), 65535))), 16),
+      Sh.Code.if{Pieces.fit(), Collect(f, Sh.Exp.at{3, f}), Pieces.ask(), Ma.End()})))
+
 # a lane has collected, and is about to go on with a call, whose words are at the end of its old space: keep that as the checkpoint, and
-# make pieces
+# make pieces, when there is memory for them
 def Pieces.make() -> Sh.Code:
-  Hold(K(At.back()), Sh.Exp.at{0, Ma.Shl(Ma.Add(V(Ma.Fp()), Ma.Add(V(Ma.PD()), K(6))), 1)}, Hold(K(U32.add(At.back(), 1)), Ma.X(),
-    Hold(K(U32.add(At.back(), 2)), Reg(20), Hold(K(U32.add(At.back(), 3)), Reg(22), Hold(K(U32.add(At.back(), 4)), Reg(24), Hold(K(U32.add(At.back(), 5)), Reg(26),
-      Hold(K(At.many()), Pieces.most(), Hold(K(At.base()), Ma.Shr(Ma.Add(Reg(24), K(65535)), 16), Pieces.ask()))))))))
+  Hold(K(At.many()), Pieces.most(), Hold(K(At.base()), Ma.Shr(Ma.Add(Reg(24), K(65535)), 16), When(Ma.And(Ma.Ne(M(K(At.many())), K(0)), Pieces.fit()),
+    Hold(K(At.back()), Sh.Exp.at{0, Ma.Shl(Ma.Add(V(Ma.Fp()), Ma.Add(V(Ma.PD()), K(6))), 1)}, Hold(K(U32.add(At.back(), 1)), Ma.X(),
+      Hold(K(U32.add(At.back(), 2)), Reg(20), Hold(K(U32.add(At.back(), 3)), Reg(22), Hold(K(U32.add(At.back(), 4)), Reg(24), Hold(K(U32.add(At.back(), 5)), Reg(26),
+        Pieces.start())))))))))
 
 # The stop
 # --------
@@ -653,7 +662,7 @@ def Collected() -> Sh.Code:
     Sh.Code.if{Ma.Eq(V(Phase()), K(4)), Seq(Freeze(Reg(24)), Hold(K(18), Ma.Y(), Hold(K(19), Ma.YH(), Hold(K(17), K(2), Ma.Let(Taken(), K(1), Ma.Let(Ma.Run(), K(0), Ma.End())))))),
       Seq(When(Ma.Eq(V(Mode()), K(Mode.stop())), Mode.put(Mode.none(), Ma.End())),
         Seq(When(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Ma.Add(Reg(Reg.start()), K(U32.sub(Lim.bytes(), Start.bytes())))))),
-          Sh.Code.if{Bare(), When(Pieces.most(), Pieces.make()), When(Ma.Ne(Free(), K(0)), Seq(Freeze(Reg(24)), Ma.Let(Ripe(), V(Ent()), Ma.End()))), Ma.End()}), Top())), Ma.End()})
+          Sh.Code.if{Bare(), Pieces.make(), When(Ma.Ne(Free(), K(0)), Seq(Freeze(Reg(24)), Ma.Let(Ripe(), V(Ent()), Ma.End()))), Ma.End()}), Top())), Ma.End()})
 
 # whether the hook has put something else in place of the instruction
 def Changed() -> Sh.Exp:
@@ -684,7 +693,7 @@ def Jumps() -> Sh.Code:
     Seq(When(Ma.Eq(Changed(), K(0)), Seq(
       Sh.Code.if{Op.is(Ma.Op.goto_one{}), Ma.Op.code(Ma.Op.goto_one{}),
         Sh.Code.if{Ma.Eq(Ma.And(V(Ma.Code()), K(127)), K(Ma.Op.number(Ma.Op.jump_one{}))), Ma.Op.code(Ma.Op.jump_one{}), Ma.Op.code(Ma.Op.jump_two{}), Ma.End()}, Ma.End()},
-      When(V(Goes()), Sh.Code.if{Due(), Halt(V(KF())), When(Soon(), Collect(V(KF()), Sh.Exp.at{3, V(KF())})), Ma.End()}))), Ma.Let(Goes(), K(0), Ma.End())))))
+      When(V(Goes()), Sh.Code.if{Due(), Halt(V(KF())), When(Soon(), Sh.Code.if{Bare(), Pieces.want(V(KF())), Collect(V(KF()), Sh.Exp.at{3, V(KF())}), Ma.End()}), Ma.End()}))), Ma.Let(Goes(), K(0), Ma.End())))))
 
 # a helper writes only cells of its own
 def Mine(c: Sh.Code) -> Sh.Code:
@@ -843,13 +852,13 @@ def Report() -> Sh.Code:
             Ma.Put(0, Ma.Sub(Ma.Add(Counts(), V(Me())), V(Base())), M(K(At.count())), Ma.End())))))))))
 
 # what the first lane says to all others, in the bank that the next dispatch reads; the parity for those that are not there;
-# and what it says to the host
+# and what it says to the host. With a request, the word of the offer is 0: it is the high half of the answer, as the program reads it
 def Owner.end() -> Sh.Code:
   Ma.Let(T(), Ma.Xor(V(Bank()), K(1)), Hold(Ma.Add(K(At.epochs()), V(T())), M(K(At.epoch())),
     Hold(Ma.Add(K(At.pieces()), V(T())), Ma.Or0(Ma.Eq(V(Mode()), K(Mode.many())), Ma.Join(M(K(At.base())), Ma.Shl(M(K(At.many())), 16))),
       Seq(Each(~(c => When(Ma.Ge(K(U32.shln(1, U32.to_nat(c))), Width()), Hold(K(U32.add(At.away(), c)), Ma.Xor(M(K(U32.add(At.away(), c))), K(1)), Ma.End()))), Bits(), 0),
-          Ma.Put(0, K(Host.offer()), Ma.Pick(Ma.Eq(V(Mode()), K(Mode.off())), K(1), Ma.Pick(Ma.And(Ma.Ne(V(Aged()), K(0)), Ma.Ne(V(Ent()), K(0))), Ma.Shift(Sh.Bin.shr{}, K(Lanes()), M(K(At.less()))),
-              Ma.Pick(Ma.Join(V(Ent()), V(Busy())), Sh.Exp.at{0, K(Host.offer())}, Ma.Ne(Sh.Exp.at{0, K(Host.offer())}, K(0))))),
+          Ma.Put(0, K(Host.offer()), Ma.Or0(Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.Pick(Ma.Eq(V(Mode()), K(Mode.off())), K(1), Ma.Pick(Ma.And(Ma.Ne(V(Aged()), K(0)), Ma.Ne(V(Ent()), K(0))), Ma.Shift(Sh.Bin.shr{}, K(Lanes()), M(K(At.less()))),
+              Ma.Pick(Ma.Join(V(Ent()), V(Busy())), Sh.Exp.at{0, K(Host.offer())}, Ma.Ne(Sh.Exp.at{0, K(Host.offer())}, K(0)))))),
             Ma.Put(0, K(Host.others()), Ma.Add(Counts(), K(1)), Ma.Put(0, K(U32.inc(Host.others())), K(U32.sub(Lanes(), 1)),
               Bump(Host.turns(), Ma.Sub(V(Turns()), V(Ma.Left())), Ma.End()))))))))
 
