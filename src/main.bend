@@ -137,6 +137,8 @@ import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
 import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
 import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
+import ./Targets/shared/roles/proofs/queue_ends.bend as RolesQueueEnds
+import ./Targets/shared/roles/proofs/work_chain.bend as RolesWorkChain
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
