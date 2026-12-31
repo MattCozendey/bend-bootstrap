@@ -214,33 +214,6 @@ def spf.in(rs: List<&2, S.SI>, top: Fms(), +ds: List<&2, Bk.Def>, +k: List<&2, W
         (Gift.list{S.bln(fl)}, (spf.c(k, v, d, fl, sis, es, fs), (spf.ok(ds, k, v, d, fl, sis, es, fs, hd, hs, hf, hc), ({==}, spf.kst(ds, k, v, d, fl, sis, es, fs))))),
         +more => e2 => spf.in(r, more, ds, k, v, Cd.Quan.is_dead(q), Con{d, fl}, es, fs, hd, hs, hf, cnt.s(S.bln(fl), S.sln(r), v, hc), f, rest, e2, ih))
 
-def dl.bln(R: Gh.G) -> {S.bln(S.dl(R)) == S.rln(R) : Nat}:
-  match R:
-    case Gh.G.arg{_, _, +b}:
-      Equal.cong(Nat, Nat, z => 1n+z, S.bln(S.dl(b)), S.rln(b), dl.bln(b))
-    case Gh.G.opq{_}:
-      {==}
-    case Gh.G.fun{_, _}:
-      {==}
-    case Gh.G.par{_, _, _, _, _}:
-      {==}
-    case Gh.G.bad{_}:
-      {==}
-    case Gh.G.thk{_, _}:
-      {==}
-    case Gh.G.lab{_}:
-      {==}
-    case Gh.G.rfl{}:
-      {==}
-    case Gh.G.tup{_, _, _}:
-      {==}
-    case Gh.G.ref{_, _}:
-      {==}
-    case Gh.G.nil{}:
-      {==}
-    case Gh.G.con{_, _, _}:
-      {==}
-
 def kf.let(+sg: Nm.Trie<Nv.Sig>, +q: Bk.Quan, +f0: Bk.Term, +es: Gh.G) -> Cd.Frame:
   +o = Nv.Term.out(sg, f0, Con{Cd.Quan.is_dead(q), Gh.tns(es)}, None{}, None{}, Nil{})
   Cd.Frame{Nv.Lam.bind(None{}, q, N.ms(o), Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), Nv.Out.code(o)), P.en1(P.pick(Nv.Mask.tail(N.ms(o)), Gh.val(sg, es)))}
@@ -270,7 +243,7 @@ def fs.in(fs: List<&2, S.Fr>, top: Fms(), +ds: List<&2, Bk.Def>, +hf: S.FsOk(fs,
       (_, (hd, (_, (hs, hc)))) = ho
       +ks = S.spf(Nv.Sigs.of(ds), rs, es, k, Con{Cd.Quan.is_dead(q), S.dl(R)}, S.kfs(Nv.Sigs.of(ds), more, Nil{}))
       one(top, ds, S.kf.slot(R, Nv.Sigs.of(ds)), ks, f, rest, e, term.at(ds, S.Fr.sl{k, v, R, q, rs, es}, more, S.kf.slot(R, Nv.Sigs.of(ds)), ks, ho, hm, {==}),
-        +t2 => e2 => spf.in(rs, t2, ds, k, v, Cd.Quan.is_dead(q), S.dl(R), es, more, hd, hs, hm, (%Equal.sym(Nat, S.bln(S.dl(R)), S.rln(R), dl.bln(R)) : S.CntOk(_, rs, v); hc), f, rest, e2, +t3 => e3 => fs.in(more, t3, ds, hm, f, rest, e3)))
+        +t2 => e2 => spf.in(rs, t2, ds, k, v, Cd.Quan.is_dead(q), S.dl(R), es, more, hd, hs, hm, (%Equal.sym(Nat, S.bln(S.dl(R)), S.rln(R), S.dl.bln(R)) : S.CntOk(_, rs, v); hc), f, rest, e2, +t3 => e3 => fs.in(more, t3, ds, hm, f, rest, e3)))
     case Con{S.Fr.arg{+q, +x, +es}, +more}:
       (+ho, +hm) = hf
       +g = S.kf.x(Nv.Sigs.of(ds), Cd.Code.app{Cd.Quan.is_dead(q), Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, Cd.Quan.is_dead(q), x, es)
@@ -327,7 +300,7 @@ def ret.at(h: S.Fr, +ds: List<&2, Bk.Def>, +w: Cd.Val, +fs: List<&2, S.Fr>, ho: 
     case S.Fr.sl{+k, +v, +R, +q, +rs, +es}:
       (_, (hd, (_, (hs, hc)))) = ho
       +ks = S.spf(Nv.Sigs.of(ds), rs, es, k, Con{Cd.Quan.is_dead(q), S.dl(R)}, S.kfs(Nv.Sigs.of(ds), fs, Nil{}))
-      spf.in(rs, top, ds, k, v, Cd.Quan.is_dead(q), S.dl(R), es, fs, hd, hs, hf, (%Equal.sym(Nat, S.bln(S.dl(R)), S.rln(R), dl.bln(R)) : S.CntOk(_, rs, v); hc), f, rest,
+      spf.in(rs, top, ds, k, v, Cd.Quan.is_dead(q), S.dl(R), es, fs, hd, hs, hf, (%Equal.sym(Nat, S.bln(S.dl(R)), S.rln(R), S.dl.bln(R)) : S.CntOk(_, rs, v); hc), f, rest,
         slot.at(S.kf.slot(R, Nv.Sigs.of(ds)), w, ks, List.append(&2, Cd.Frame, top, Con{f, rest}), e), +t3 => e3 => fs.in(fs, t3, ds, hf, f, rest, e3))
     case S.Fr.arg{_, _, _}:
       fs.in(fs, top, ds, hf, f, rest, some.inj(S.kfs(Nv.Sigs.of(ds), fs, Nil{}), List.append(&2, Cd.Frame, top, Con{f, rest}), e))
@@ -419,7 +392,7 @@ def frame.at(c: S.Cf, +ds: List<&2, Bk.Def>, +ok: S.Ok(c, ds), +top: Fms(), +f: 
     case S.Cf.sp{+k, +v, +q, _, +R, Con{S.SI{+q1, +x}, +r}, +es, +fs}:
       (hd, (_, (hs, (+hf, hc)))) = ok
       spf.in(r, top, ds, k, v, Cd.Quan.is_dead(q1), Con{Cd.Quan.is_dead(q), S.dl(R)}, es, fs, hd, hs, hf,
-        (%Equal.sym(Nat, S.bln(S.dl(R)), S.rln(R), dl.bln(R)) : S.Few(1n+Nat.add(_, S.sln(r)), v); cnt.s(S.rln(R), S.sln(r), v, hc)), f, rest,
+        (%Equal.sym(Nat, S.bln(S.dl(R)), S.rln(R), S.dl.bln(R)) : S.Few(1n+Nat.add(_, S.sln(r)), v); cnt.s(S.rln(R), S.sln(r), v, hc)), f, rest,
         some.inj(S.spf(Nv.Sigs.of(ds), r, es, k, Con{Cd.Quan.is_dead(q1), Con{Cd.Quan.is_dead(q), S.dl(R)}}, S.kfs(Nv.Sigs.of(ds), fs, Nil{})), List.append(&2, Cd.Frame, top, Con{f, rest}), e),
         +t3 => e3 => fs.in(fs, t3, ds, hf, f, rest, e3))
     case S.Cf.ret{_, Nil{}}:

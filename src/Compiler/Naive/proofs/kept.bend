@@ -310,11 +310,11 @@ def walk.halts(+n: Nat, +ds: List<&2, Bk.Def>, +s: Cd.Step, live: {is_stuck(s) =
 
 def walk.res(+n: Nat, +f: Nat, +ds: List<&2, Bk.Def>, +c: S.Cf, live: {is_stuck(S.kst(ds, c, Nil{})) == False{} : Bool}, le: {Nat.is_le(n, 1n+f) == True{} : Bool}, r: S.Res<ds, Nil{}, c>, ih: Walk(f, ds)) -> Kept<ds, Cd.State.run(n, Nv.Book.code(ds), S.kst(ds, c, Nil{}))>:
   match r:
-    case S.Res.go{+d, _, +ok, +w, _, k, _, l}:
+    case S.Res.go{+d, _, +ok, +w, _, k, _, l, _}:
       (+j, ej) = k
       walk.go(is_stuck(S.kst(ds, d, Nil{})), n, ds, S.kst(ds, c, Nil{}), d, ok, l, {==},
         lv => past(n, 1n+j, cut(n, 1n+j), f, ds, S.kst(ds, c, Nil{}), d, ok, lv, K.run.of(1n+j, Nv.Book.code(ds), S.kst(ds, c, Nil{}), S.kst(ds, d, Nil{}), w, ej), +i => e => le.step(j, i, n, f, le, e), ih))
-    case S.Res.stuck{_, _, _, h}:
+    case S.Res.stuck{_, _, _, h, _}:
       walk.halts(n, ds, S.kst(ds, c, Nil{}), live, h)
     case S.Res.fin{+g, hf, hw, e}:
       %Equal.sym(S.Cf, c, S.Cf.ret{g, Nil{}}, e) : Kept<ds, Cd.State.run(n, Nv.Book.code(ds), S.kst(ds, _, Nil{}))>
