@@ -18,7 +18,7 @@ import ./lanes_apart.bend as Ap
 import ./lanes_pieces.bend as P
 import ./lanes_show.bend as Sh
 import ./lanes_fresh.bend as Fr
-import ./lanes_last.bend as La
+import ./lanes_kept_last.bend as La
 import ./lanes_checkpoint_proof.bend as Cp
 import ./lanes_shows_cells.bend as Ce
 import ./lanes_watch.bend as Wa

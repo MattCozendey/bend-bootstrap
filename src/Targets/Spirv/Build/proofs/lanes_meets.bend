@@ -21,7 +21,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_block.bend as Bl
-import ./lanes_turns_way.bend as Tu
+import ./lanes_turns.bend as Tu
 import ./lanes_track.bend as Tr
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
