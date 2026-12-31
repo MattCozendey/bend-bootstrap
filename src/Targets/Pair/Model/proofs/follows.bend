@@ -331,12 +331,12 @@ def loop.alike(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X
   ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>,
   fuel: Nat, +p: Raw.Raw.Plan<X>, +h: Raw.Raw.Host<X>, n: Nat, +o: Oc.Outcome, +c: C, u: H.Pulse<C>, +e: {is_halt(o) == False{} : Bool}) ->
   Alike(o, Raw.Raw.loop(~X, ~drive, ~read, ~replay, ~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), fuel, p, h, cut.turn(~C, n, o, c, u)), Raw.Raw.loop(~X, ~drive, ~read, ~replay, ~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), fuel, p, h, cut.turn(~C, n, Oc.Outcome.out_of_memory{}, c, u))):
-  match n u fuel:
-    case 0n _ +f: end.alike(~X, ~drive, ~read, ~replay, ~C, ~next, f, p, h, F.Cut{0n, o, c}, F.Cut{0n, Oc.Outcome.out_of_memory{}, c}, o, e)
-    case 1n++m H.Pulse.end{+c1, +l} +f:
+  match fuel n u:
+    case +f 0n _: end.alike(~X, ~drive, ~read, ~replay, ~C, ~next, f, p, h, F.Cut{0n, o, c}, F.Cut{0n, Oc.Outcome.out_of_memory{}, c}, o, e)
+    case +f 1n++m H.Pulse.end{+c1, +l}:
       Inl{end.same(~X, ~drive, ~read, ~replay, ~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), ~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), f, p, h, F.Cut{m, o, c1}, F.Cut{m, Oc.Outcome.out_of_memory{}, c1}, l)}
-    case 1n++m H.Pulse.reply{+c1, +q} 0n: Inl{{==}}
-    case 1n++m H.Pulse.reply{+c1, +q} 1n++left:
+    case 0n 1n++m H.Pulse.reply{+c1, +q}: Inl{{==}}
+    case 1n++left 1n++m H.Pulse.reply{+c1, +q}:
       turn.alike(~X, ~drive, ~read, ~replay, ~C, ~next, left, p, m, o, c1, Maybe.bind(&2, List<&2, Raw.Raw>, Raw.Raw.Host<X>, Maybe.bind(&2, List<&2, Nat>, List<&2, Raw.Raw>, Raw.Raw.read(q), ns => Raw.Raw.ops(ns)),
           ops => Raw.Raw.all(~X, ~drive, ~read, ~replay, p, ops, Some{h})),
         g => a => loop.alike(~X, ~drive, ~read, ~replay, ~C, ~next, left, p, g, m, o, c1, next(c1)(a), e))
