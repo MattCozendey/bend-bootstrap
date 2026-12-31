@@ -1,7 +1,7 @@
 # X2: the four laws of a program with lanes
 # =========================================
 #
-# LAW right: Sp.Right of ../../spec.bend for the bytes w that decode to what the compiler made of the book p. Premises: Made.fine and Decodes (what Build/group.bend makes, and its bytes), First.start.law, Limit.law, and the laws of
+# LAW right: Sp.Right of ../../spec.bend for the bytes w that decode to what the compiler made of the book p. Premises: Made.fine and Decodes (what Build/group.bend makes, and its bytes), the first module on one lane (Native.law) and its way to the first call (Ahead.law), and the laws of
 # the tracks (Laws of lanes_x2_join.bend). safe, ends and fits are the premises of lanes_four.bend.
 
 import Base
@@ -46,6 +46,8 @@ import ./lanes_x2_join.bend as J
 
 import ../../../../Shared/shared.bend as Sd
 import ./lanes_x2_start.bend as Sa
+import ./lanes_x2_first.bend as First
+import ./lanes_x2_lives.bend as Lv
 import ../../../../Compiler/Select/proofs/join_turns.bend as Jt
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../../Compiler/Select/proofs/spec.bend as Ss3
@@ -304,10 +306,6 @@ def ends.back(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Ho
 def ends(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, X.Joined(n, ds, hs)), +dec: Decodes(w, m), first: Sa.First.start.law(), laws: Laws()) -> R.Ends(w, R.Prog(n, ds, hs)):
   +i => +rs => +tr => +z => h => ends.back(n, ds, hs, ok, small, w, i, rs, z, ends.size(n, ds, hs, ok, small, w, m, mf, dec, first, laws, i, rs, tr, z, traces.on(n, ds, hs, small, i, rs, tr, h)))
 
-# LAW, codec: with the memory of the law there is a limit that the program stays in
-def Limit.law() -> Type:
-  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> @+i: T.Bytes() -> @+rs: X.Bs() -> @+pages: Word(64n) -> Pr.Homes.are_ok(~Tune.limits(), n, ds, hs) -> X.Ample(ds, i, rs, pages) -> Hp.Ex(Gc.Lim, lim => X.Limited(True{}, lim, X.Joined(n, ds, hs), i, rs, pages))
-
 def fits.lim(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, X.Joined(n, ds, hs)), +dec: Decodes(w, m), first: Sa.First.start.law(), laws: Laws(), +i: T.Bytes(), +rs: X.Bs(), +tr: Se3.Session.Trace, +pages: Word(64n), +k: Word(16n), +am: X.Ample(ds, i, rs, pages), +b: Nat, +e: {Fs.Flow.run(b, X.Joined(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}, h: Hp.Ex(Gc.Lim, lim => X.Limited(True{}, lim, X.Joined(n, ds, hs), i, rs, pages))) ->
   Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == Sp.Size{pages, k} : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} -> R.Good(R.Run{X.Joined(n, ds, hs), i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d))>:
   match h:
@@ -316,13 +314,13 @@ def fits.lim(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Hom
       +fi = {fine(n, ds, hs, ok, small, m, mf, i, rs, True{}, pages, k, lim, Tuple{am, lm}) : X.Fixed.fine(Of(q, m, i, rs, True{}, pages, k, lim))}
       fits.with(q, w, m, dec, i, rs, pages, k, lim, bounded(q, m, i, rs, True{}, pages, k, lim, fi, first, laws, b, tr, traced(q, m, i, rs, True{}, pages, k, lim, fi, b, tr, e)))
 
-def fits.size(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, X.Joined(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, first: Sa.First.start.law(), limit: Limit.law(), laws: Laws(), +i: T.Bytes(), +rs: X.Bs(), +ns: List<&2, Nat>, +tr: Se3.Session.Trace, z: Sp.Size,
+def fits.size(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, X.Joined(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, first: Sa.First.start.law(), laws: Laws(), +i: T.Bytes(), +rs: X.Bs(), +ns: List<&2, Nat>, +tr: Se3.Session.Trace, z: Sp.Size,
   +gv: {Se3.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Se3.Session.Trace>}, +en: {Sp.Size.is_enough(p, i, rs, ns, z) == True{} : Bool}, h: Sigma<Nat, a => {Fs.Flow.run(a, X.Joined(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}>) ->
   Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == z : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} -> R.Good(R.Run{X.Joined(n, ds, hs), i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d))>:
   match z en h:
     case Sp.Size{+pages, +k} +en1 Tuple{+b, +e}:
       +am = {Tuple{p, Tuple{ns, Tuple{tr, Tuple{rd, Tuple{gv, en1}}}}} : X.Ample(ds, i, rs, pages)}
-      fits.lim(n, ds, hs, ok, small, w, m, mf, dec, first, laws, i, rs, tr, pages, k, am, b, e, limit(n)(ds)(hs)(i)(rs)(pages)(ok)(am))
+      fits.lim(n, ds, hs, ok, small, w, m, mf, dec, first, laws, i, rs, tr, pages, k, am, b, e, Lv.limit(n, ds, hs, ok, small, i, rs, pages, am))
 
 def fits.back(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +i: T.Bytes(), +rs: X.Bs(), +z: Sp.Size, h: Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == z : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} -> R.Good(R.Run{X.Joined(n, ds, hs), i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d))>) -> Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == z : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} -> R.Good(R.Run{R.Prog(n, ds, hs), i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d))>:
   match h:
@@ -330,14 +328,14 @@ def fits.back(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Ho
       Tuple{f, +d => +e => +op => good.back(n, ds, hs, ok, small, i, rs, True{}, Sv.Spirv.run(f, w, i, rs, d), g(d)(e)(op))}
 
 # LAW
-def fits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, X.Joined(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, first: Sa.First.start.law(), limit: Limit.law(), laws: Laws()) -> R.Fits(w, p, R.Prog(n, ds, hs)):
-  +i => +rs => +ns => +tr => +z => +gv => +en => h => fits.back(n, ds, hs, ok, small, w, i, rs, z, fits.size(n, ds, hs, ok, small, w, m, mf, dec, p, rd, first, limit, laws, i, rs, ns, tr, z, gv, en, traces.on(n, ds, hs, small, i, rs, tr, h)))
+def fits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, X.Joined(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, first: Sa.First.start.law(), laws: Laws()) -> R.Fits(w, p, R.Prog(n, ds, hs)):
+  +i => +rs => +ns => +tr => +z => +gv => +en => h => fits.back(n, ds, hs, ok, small, w, i, rs, z, fits.size(n, ds, hs, ok, small, w, m, mf, dec, p, rd, first, laws, i, rs, ns, tr, z, gv, en, traces.on(n, ds, hs, small, i, rs, tr, h)))
 
 # LAW: the four laws of README 2.5. The premises that are laws come four times, as each of the four uses them
 def Tracks() -> Type:
-  Sa.First.start.law() & Laws()
+  First.Laws() & Laws()
 
-def right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, X.Joined(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, t1: Tracks(), t2: Tracks(), t3: Tracks(), t4: Tracks(), limit: Limit.law()) -> Sp.Right(w, p):
+def right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: Small(n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, X.Joined(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, t1: Tracks(), t2: Tracks(), t3: Tracks(), t4: Tracks()) -> Sp.Right(w, p):
   match t1 t2 t3 t4:
     case Tuple{a1, l1} Tuple{a2, l2} Tuple{a3, l3} Tuple{a4, l4}:
-      R.right(w, p, n, ds, hs, ok, rd, safe(n, ds, hs, ok, small, w, m, mf, dec, a1, l1), safe(n, ds, hs, ok, small, w, m, mf, dec, a2, l2), ends(n, ds, hs, ok, small, w, m, mf, dec, a3, l3), fits(n, ds, hs, ok, small, w, m, mf, dec, p, rd, a4, limit, l4))
+      R.right(w, p, n, ds, hs, ok, rd, safe(n, ds, hs, ok, small, w, m, mf, dec, First.start(a1), l1), safe(n, ds, hs, ok, small, w, m, mf, dec, First.start(a2), l2), ends(n, ds, hs, ok, small, w, m, mf, dec, First.start(a3), l3), fits(n, ds, hs, ok, small, w, m, mf, dec, p, rd, First.start(a4), l4))

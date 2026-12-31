@@ -245,5 +245,11 @@ def start.at(z: X.Fixed, +t: Maybe<&2, Se3.Session.Trace>, +fi: X.Fixed.fine(z),
     case X.Fixed{R.Run{+q, +i, +rs, +free}, +m, +pages, +k, +lim} +fi1 +r1:
       start.of(q, m, i, rs, pages, k, lim, free, fi1, t, r1, native, ahead, source(O.Of(q, m, i, rs, free, pages, k, lim), fi1))
 
-def start(native: Native.laws(), ahead: Ahead.law()) -> Sa.First.start.law():
-  +z => +t => +fi => +r => start.at(z, t, fi, r, native, ahead)
+# the laws that it takes
+def Laws() -> Type:
+  Native.laws() & Ahead.law()
+
+def start(l: Laws()) -> Sa.First.start.law():
+  match l:
+    case Tuple{native, ahead}:
+      +z => +t => +fi => +r => start.at(z, t, fi, r, native, ahead)
