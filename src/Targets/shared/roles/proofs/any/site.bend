@@ -29,6 +29,7 @@ import ../../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../../Compiler/Select/proofs/sim_call.bend as Cc
 import ../../main.bend as Ma
 import ../site_none.bend as No
+import ../state.bend as Sa
 import ./sim_spec.bend as Ss9
 import ./since.bend as Nw
 
@@ -312,10 +313,11 @@ def Extra(+n: Nat, f: Nt.Fn, w: Ma.Waiter) -> List<&2, Nt.Wd>:
     case Ma.Waiter{_, +x, +m, +h}:
       [Nt.Wd.hdr{2n+n, f}, Sl.Wd.of(Fl.Val.u32{x}), Sl.Wd.of(Fl.Val.u32{m}), Nt.Wd.fun{h}]
 
-# the run r is at the offer of the call c, which has the words xs
+# the run r is at the offer of the call c, which has the words xs; the frames end that call
 def Offered(+g: Gs, +c: Ss.Call, +p: Nat, +xs: List<&2, Nt.Wd>, +s: Nt.State, +r: Nt.Res) -> Data:
   Hp.Ex(Ma.Waiter, w => Gc.And(Top(ws(g), Some{w}, Call.frames(c)), Gc.And(Gc.Lt(Len(xs), Ma.Args.most()),
-    {r == Gc.Fn.run(p, Nt.Fn.rt{Ma.Code.offer(b(g), Len(xs), bs(g))}, List.append(&2, Nt.Wd, xs, Extra(Len(xs), Ss.Call.fn(c), w)), s, fs(g)) : Nt.Res})))
+    Gc.And(Gc.And(Ss.T(Sa.Call.ends_with_frames(c)), Ss.T(Ss.Go.suits(Ss.Go.jump{Ss.Call.fn(c)}, c))),
+      {r == Gc.Fn.run(p, Nt.Fn.rt{Ma.Code.offer(b(g), Len(xs), bs(g))}, List.append(&2, Nt.Wd, xs, Extra(Len(xs), Ss.Call.fn(c), w)), s, fs(g)) : Nt.Res}))))
 
 # Is.call of sim_spec.bend; or the offer of this call
 def Is.call(+g: Gs, +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +r: Nt.Res) -> Data:
@@ -440,13 +442,13 @@ def jumps(+g: Gs, +f: Nt.Fn, +p: Nat, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd
   jumps.of(Nat.is_lt(Len(xs), Ma.Args.most()), w, g, f, p, es, ls, h, xs, e, {==})
 
 # FACT: a jump to the call c makes it, or its offer
-def jump.is(+g: Gs, +c: Ss.Call, +p: Nat, +w: Maybe<&2, Ma.Waiter>, +xs: List<&2, Nt.Wd>, +s: Nt.State, +r: Nt.Res, ok1: Top(ws(g), w, Call.frames(c)), h: Jumps(g, w, Ss.Call.fn(c), p, xs, s, r)) ->
+def jump.is(+g: Gs, +c: Ss.Call, +p: Nat, +w: Maybe<&2, Ma.Waiter>, +xs: List<&2, Nt.Wd>, +s: Nt.State, +r: Nt.Res, ok1: Top(ws(g), w, Call.frames(c)), ends: Ss.T(Sa.Call.ends_with_frames(c)), suits: Ss.T(Ss.Go.suits(Ss.Go.jump{Ss.Call.fn(c)}, c)), h: Jumps(g, w, Ss.Call.fn(c), p, xs, s, r)) ->
   Gc.Alt({r == Ss.Go.run(p, Ss.Go.jump{Ss.Call.fn(c)}, xs, s, fs(g)) : Nt.Res}, Offered(g, c, p, xs, s, r)):
   match h:
     case Inl{e}:
       Inl{e}
     case Inr{Tuple{+v, Tuple{ew, Tuple{lt, e}}}}:
-      Inr{(v, ((%ew : Top(ws(g), _, Call.frames(c)); ok1), (lt, e)))}
+      Inr{(v, ((%ew : Top(ws(g), _, Call.frames(c)); ok1), (lt, ((ends, suits), e))))}
 
 # the last local of a jump with the frame k
 def last.cons(e: Nt.Exp, +e2: Nt.Exp, +rest: List<&2, Nt.Exp>) -> {Ma.Exps.last(Con{e, Con{e2, rest}}) == Ma.Exps.last(Con{e2, rest}) : Maybe<&2, Nat>}:

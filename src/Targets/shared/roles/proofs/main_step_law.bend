@@ -1,8 +1,7 @@
 # roles: Main.step.law of steps.bend
 # ==================================
 #
-# A step of a main, for both targets. What is open is a premise (Wasm.Open, Spirv.Open): the law of a call of the program, and Turns.live, the fact of the source
-# program that an offer needs. bk: the steps of the first, ct: those of a cut.
+# A step of a main, for both targets, in the memory of WASM, with no premise. The laws of the stretches come with their own numbers of steps: bk for a call of the program, ct for a cut. Big is one number for all.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -36,10 +35,11 @@ import ./main_step.bend as Mt
 import ./ends_law.bend as El
 import ./cut_step.bend as Cs
 import ./cut_done.bend as Cd
+import ./main_block.bend as Mb
+import ./main_block_done.bend as Md
 import ./enter_main.bend as Em
 import ./run_safe.bend as Rs
-import ./never_live.bend as Nv
-import ./kinds_live.bend as Kl
+import ./live_laws.bend as Ll
 
 # One bound for all stretches
 # ---------------------------
@@ -106,72 +106,38 @@ def Most(r: Sa.Role) -> Nat:
 def Steps(~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat) -> Sa.Role -> Ro.Run -> Nat -> Nat -> Nat:
   Pd.Steps(~Mt.Row(~(r => Em.Steps(r))), ~Big(~bk, ~ct))
 
-# In the memory of the WASM target
-# ----------------------------
+# The law
+# -------
 
-# WHAT IS OPEN, n times, since a function can be used only once
-def Wasm.Open(~bk: Sa.Role -> Nat, n: Nat) -> Type:
+# with the numbers of the laws that are proven
+def Bound() -> Sa.Role -> Nat:
+  Big(~(r => Mb.Most(r)), ~(r => Cs.Big(r)))
+
+def Enough() -> Sa.Role -> Ro.Run -> Nat -> Nat -> Nat:
+  Steps(~(r => Mb.Most(r)), ~(r => Cs.Big(r)))
+
+# the laws of n stretches
+def many(n: Nat) -> Ch.Many(~Tune.layout(), ~Tune.limits(), ~Bound(), n):
   match n:
-    case 0n: Unit
-    case 1n+m: (Sp.Main.block.law(~Tune.layout(), ~Tune.limits(), ~bk) & Nv.Turns.live(~Tune.limits(), True{}) & Nv.Turns.live(~Tune.limits(), False{}) & Nv.Turns.live(~Tune.limits(), True{})) & Wasm.Open(~bk, m)
+    case 0n: Unit{}
+    case 1n+m: (laws(~Tune.layout(), ~Tune.limits(), ~(r => Mb.Most(r)), ~(r => Cs.Big(r)), Md.wasm(), Cd.wasm(), Or.wasm(Ll.wasm.kinds(), Rs.wasm()), Wr.join.wasm(), Dn.done.wasm()), many(m))
 
-def Wasm.many(~bk: Sa.Role -> Nat, n: Nat, o: Wasm.Open(~bk, n)) -> Ch.Many(~Tune.layout(), ~Tune.limits(), ~Big(~bk, ~(r => Cs.Big(r))), n):
-  match n o:
-    case 0n _: Unit{}
-    case 1n+(+m) Tuple{Tuple{b, Tuple{x, Tuple{y, z}}}, more}: (laws(~Tune.layout(), ~Tune.limits(), ~bk, ~(r => Cs.Big(r)), b, Cd.wasm(), Or.wasm(Kl.wasm.kinds(x, y, z), Rs.wasm()), Wr.join.wasm(), Dn.done.wasm()), Wasm.many(~bk, m, more))
-
-def Wasm.paid(~bk: Sa.Role -> Nat, open: (@+m: Nat -> Wasm.Open(~bk, m)),
-  +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~Tune.layout(), ~Tune.limits(), src, max, names, r, run), +t: Ro.Talk, +u: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State, before: Sp.Main.before(~Tune.layout(), r, run, t, p, s, rs, st), mr: Th.Mines.right(run, Sa.Rows.mines(rs)),
+def paid.step(+src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~Tune.layout(), ~Tune.limits(), src, max, names, r, run), +t: Ro.Talk, +u: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State, before: Sp.Main.before(~Tune.layout(), r, run, t, p, s, rs, st), mr: Th.Mines.right(run, Sa.Rows.mines(rs)),
   +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, +hear: {Ro.Says.hear(ss, True{}, names, t) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, hold: Ro.Claims.hold(run, cl), +due: Ro.Due, +f: Nat,
-  h: Hp.Ex(Maybe<&2, Nat>, y => Gc.And(Fa.Known(y, run), Gc.And(Pd.Enough(~Mt.Row(~(x => Em.Steps(x))), ~Big(~bk, ~(r => Cs.Big(r))), y, due, r, run, Ro.size(Ro.Says.bytes(ss)), f), Pd.Fits(due, Most(r)))))) ->
+  h: Hp.Ex(Maybe<&2, Nat>, y => Gc.And(Fa.Known(y, run), Gc.And(Pd.Enough(~Mt.Row(~(x => Em.Steps(x))), ~Bound(), y, due, r, run, Ro.size(Ro.Says.bytes(ss)), f), Pd.Fits(due, Most(r)))))) ->
   Pu.Right(~Tune.layout(), names, r, run, u, Sp.Rests.far(p, s), due, Mt.Prog(~Tune.layout(), src), st, Nt.Program.turn(f, Mt.Prog(~Tune.layout(), src), Ro.Says.bytes(ss), st)):
   match h:
     case Tuple{+y, Tuple{+kn, Tuple{+enough, +fits}}}:
-      Mt.step(~Tune.layout(), ~Tune.limits(), ~Big(~bk, ~(r => Cs.Big(r))), ~(x => Em.Steps(x)), Em.wasm(), act(~Tune.layout(), ~Tune.limits(), ~bk, ~(r => Cs.Big(r)), Wr.act.wasm()), +m => Wasm.many(~bk, m, open(m)), Rs.wasm(), src, max, names, r, run, of, t, u, p, s, rs, st, before, mr, ss, cl, hear, hold, due, y, kn, f, enough, fits)
+      Mt.step(~Tune.layout(), ~Tune.limits(), ~Bound(), ~(x => Em.Steps(x)), Em.wasm(), act(~Tune.layout(), ~Tune.limits(), ~(r => Mb.Most(r)), ~(r => Cs.Big(r)), Wr.act.wasm()), +m => many(m), Rs.wasm(), src, max, names, r, run, of, t, u, p, s, rs, st, before, mr, ss, cl, hear, hold, due, y, kn, f, enough, fits)
 
-def Wasm.turns() -> Pd.Turns.law(~Tune.limits(), ~El.bound(~Tune.limits())):
+def turns() -> Pd.Turns.law(~Tune.limits(), ~El.bound(~Tune.limits())):
   +q => +p => +i => +rs => +good => +ns => +tr => +gives => El.run(~Tune.limits(), q, p, i, rs, good, ns, tr, gives)
 
-# FACT: Main.step.law, from what is open
-def Wasm.step.law(~bk: Sa.Role -> Nat, open: (@+m: Nat -> Wasm.Open(~bk, m))) -> Sp.Main.step.law(~Tune.layout(), ~Tune.limits(), ~El.bound(~Tune.limits()), ~Steps(~bk, ~(r => Cs.Big(r))), ~Most):
+# FACT: Main.step.law
+def step.law() -> Sp.Main.step.law(~Tune.layout(), ~Tune.limits(), ~El.bound(~Tune.limits()), ~Enough(), ~Most):
   +src => +max => +names => +r => +run => +of => +t => +p => +s => +rs => +st => before => mr => +ss => +u => +cl => +hear => hold => +due => +f => paid =>
-    Wasm.paid(~bk, open, src, max, names, r, run, of, t, u, p, s, rs, st, before, mr, ss, cl, hear, hold, due, f, Pd.paid(~El.bound(~Tune.limits()), ~Mt.Row(~(x => Em.Steps(x))), ~Big(~bk, ~(r => Cs.Big(r))), ~Most, Wasm.turns(), due, r, run, Ro.size(Ro.Says.bytes(ss)), f, paid))
+    paid.step(src, max, names, r, run, of, t, u, p, s, rs, st, before, mr, ss, cl, hear, hold, due, f, Pd.paid(~El.bound(~Tune.limits()), ~Mt.Row(~(x => Em.Steps(x))), ~Bound(), ~Most, turns(), due, r, run, Ro.size(Ro.Says.bytes(ss)), f, paid))
 
-# written out: the solver takes no template that nothing uses. Here with one step for each stretch
-def wasm(open: (@+m: Nat -> Wasm.Open(~Sp.One, m))) -> Sp.Main.step.law(~Tune.layout(), ~Tune.limits(), ~El.bound(~Tune.limits()), ~Steps(~Sp.One, ~(r => Cs.Big(r))), ~Most):
-  Wasm.step.law(~Sp.One, open)
-
-# In the memory of the SPIR-V target
-# ------------------------------
-
-# WHAT IS OPEN, n times, since a function can be used only once
-def Spirv.Open(~bk: Sa.Role -> Nat, n: Nat) -> Type:
-  match n:
-    case 0n: Unit
-    case 1n+m: (Sp.Main.block.law(~Tus.layout(), ~Tus.limits(), ~bk) & Nv.Turns.live(~Tus.limits(), True{}) & Nv.Turns.live(~Tus.limits(), False{}) & Nv.Turns.live(~Tus.limits(), True{})) & Spirv.Open(~bk, m)
-
-def Spirv.many(~bk: Sa.Role -> Nat, n: Nat, o: Spirv.Open(~bk, n)) -> Ch.Many(~Tus.layout(), ~Tus.limits(), ~Big(~bk, ~(r => Cs.Big(r))), n):
-  match n o:
-    case 0n _: Unit{}
-    case 1n+(+m) Tuple{Tuple{b, Tuple{x, Tuple{y, z}}}, more}: (laws(~Tus.layout(), ~Tus.limits(), ~bk, ~(r => Cs.Big(r)), b, Cd.spirv(), Or.spirv(Kl.spirv.kinds(x, y, z), Rs.spirv()), Wr.join.spirv(), Dn.done.spirv()), Spirv.many(~bk, m, more))
-
-def Spirv.paid(~bk: Sa.Role -> Nat, open: (@+m: Nat -> Spirv.Open(~bk, m)),
-  +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~Tus.layout(), ~Tus.limits(), src, max, names, r, run), +t: Ro.Talk, +u: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State, before: Sp.Main.before(~Tus.layout(), r, run, t, p, s, rs, st), mr: Th.Mines.right(run, Sa.Rows.mines(rs)),
-  +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, +hear: {Ro.Says.hear(ss, True{}, names, t) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, hold: Ro.Claims.hold(run, cl), +due: Ro.Due, +f: Nat,
-  h: Hp.Ex(Maybe<&2, Nat>, y => Gc.And(Fa.Known(y, run), Gc.And(Pd.Enough(~Mt.Row(~(x => Em.Steps(x))), ~Big(~bk, ~(r => Cs.Big(r))), y, due, r, run, Ro.size(Ro.Says.bytes(ss)), f), Pd.Fits(due, Most(r)))))) ->
-  Pu.Right(~Tus.layout(), names, r, run, u, Sp.Rests.far(p, s), due, Mt.Prog(~Tus.layout(), src), st, Nt.Program.turn(f, Mt.Prog(~Tus.layout(), src), Ro.Says.bytes(ss), st)):
-  match h:
-    case Tuple{+y, Tuple{+kn, Tuple{+enough, +fits}}}:
-      Mt.step(~Tus.layout(), ~Tus.limits(), ~Big(~bk, ~(r => Cs.Big(r))), ~(x => Em.Steps(x)), Em.spirv(), act(~Tus.layout(), ~Tus.limits(), ~bk, ~(r => Cs.Big(r)), Wr.act.spirv()), +m => Spirv.many(~bk, m, open(m)), Rs.spirv(), src, max, names, r, run, of, t, u, p, s, rs, st, before, mr, ss, cl, hear, hold, due, y, kn, f, enough, fits)
-
-def Spirv.turns() -> Pd.Turns.law(~Tus.limits(), ~El.bound(~Tus.limits())):
-  +q => +p => +i => +rs => +good => +ns => +tr => +gives => El.run(~Tus.limits(), q, p, i, rs, good, ns, tr, gives)
-
-# FACT: Main.step.law, from what is open
-def Spirv.step.law(~bk: Sa.Role -> Nat, open: (@+m: Nat -> Spirv.Open(~bk, m))) -> Sp.Main.step.law(~Tus.layout(), ~Tus.limits(), ~El.bound(~Tus.limits()), ~Steps(~bk, ~(r => Cs.Big(r))), ~Most):
-  +src => +max => +names => +r => +run => +of => +t => +p => +s => +rs => +st => before => mr => +ss => +u => +cl => +hear => hold => +due => +f => paid =>
-    Spirv.paid(~bk, open, src, max, names, r, run, of, t, u, p, s, rs, st, before, mr, ss, cl, hear, hold, due, f, Pd.paid.spirv(~El.bound(~Tus.limits()), ~Mt.Row(~(x => Em.Steps(x))), ~Big(~bk, ~(r => Cs.Big(r))), ~Most, Spirv.turns(), due, r, run, Ro.size(Ro.Says.bytes(ss)), f, paid))
-
-# written out: the solver takes no template that nothing uses. Here with one step for each stretch
-def spirv(open: (@+m: Nat -> Spirv.Open(~Sp.One, m))) -> Sp.Main.step.law(~Tus.layout(), ~Tus.limits(), ~El.bound(~Tus.limits()), ~Steps(~Sp.One, ~(r => Cs.Big(r))), ~Most):
-  Spirv.step.law(~Sp.One, open)
+# Both targets have the same layout and the same limits (work_law.bend): the law for one is that for the other. When one tuning.bend changes, this is refused
+def spirv.law() -> Sp.Main.step.law(~Tus.layout(), ~Tus.limits(), ~El.bound(~Tus.limits()), ~Enough(), ~Most):
+  step.law()

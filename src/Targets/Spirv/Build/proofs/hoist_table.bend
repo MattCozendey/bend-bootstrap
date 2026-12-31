@@ -468,8 +468,15 @@ def none.inv(+all: Bls(), +a: Gb.Hoists()) -> Inv(all, a, Bt.BitTree.none{}):
 def All(+bs: Bls()) -> Gb.Hoists():
   Gb.Hoists.all(bs, Bt.BitTree.none{})
 
+def table.if(low: Bool, +bs: Bls(), +h: Nt.Home, +o: T(Fs.Blocks.are_of(bs, h, 0n))) -> Inv(bs, All(bs), Gb.Blocks.hoists.if(low, bs)):
+  match low:
+    case False{}:
+      none.inv(bs, All(bs))
+    case True{}:
+      of.inv(bs, bs, All(bs), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{}, sub.refl(bs, h, 0n, o), none.inv(bs, All(bs)))
+
 def table.inv(+bs: Bls(), +h: Nt.Home, +o: T(Fs.Blocks.are_of(bs, h, 0n))) -> Inv(bs, All(bs), H.Home.hoists(bs)):
-  of.inv(bs, bs, All(bs), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{}, sub.refl(bs, h, 0n, o), none.inv(bs, All(bs)))
+  table.if(Gb.Blocks.are_low(bs), bs, h, o)
 
 def Hoist.name(x: Gb.Hoist) -> Nt.Fn:
   match x:

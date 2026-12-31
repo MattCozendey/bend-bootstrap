@@ -25,9 +25,9 @@ import ../instances.bend as I
 def step.same(x: I.X, +k: Nat, +t: H.Regions(), +ps: H.Ports(), +i: T.Bytes(), safe: @+a: Nat -> @+n: Nat -> {H.Live.safe(H.Live{k, t, ps}, a, n) == True{} : Bool}) -> {I.step(H.Live{k, t, ps}, False{}, x, i) == I.step(H.Live{k, Tr.Tree.none{}, Tr.Tree.none{}}, False{}, x, i) : Maybe<&2, H.Pulse<I.X>>}:
   match x:
     case I.X.wasm{+f, +w}:
-      Equal.cong(Maybe<&2, H.Pulse<W.Wasm.Resident>>, Maybe<&2, H.Pulse<I.X>>, z => I.wrap(~W.Wasm.Resident, z, y => I.X.wasm{f, y}), W.Wasm.drive(H.Live{k, t, ps}, False{}, f, w, i), W.Wasm.drive(H.Live{k, Tr.Tree.none{}, Tr.Tree.none{}}, False{}, f, w, i), Wf.drive.is_free(k, t, ps, False{}, f, w, i, safe))
+      Equal.cong(Maybe<&2, H.Pulse<W.Wasm.Resident>>, Maybe<&2, H.Pulse<I.X>>, z => I.wrap(W.Wasm.Resident, z, y => I.X.wasm{f, y}), W.Wasm.drive(H.Live{k, t, ps}, False{}, f, w, i), W.Wasm.drive(H.Live{k, Tr.Tree.none{}, Tr.Tree.none{}}, False{}, f, w, i), Wf.drive.is_free(k, t, ps, False{}, f, w, i, safe))
     case I.X.spirv{+f, +s}:
-      Equal.cong(Maybe<&2, H.Pulse<S.Spirv.Resident>>, Maybe<&2, H.Pulse<I.X>>, z => I.wrap(~S.Spirv.Resident, z, y => I.X.spirv{f, y}), S.Spirv.drive(H.Live{k, t, ps}, S.Spirv.Window.local{}, f, s, i), S.Spirv.drive(H.Live{k, Tr.Tree.none{}, Tr.Tree.none{}}, S.Spirv.Window.local{}, f, s, i), Sf.drive.is_free(k, t, ps, S.Spirv.Window.local{}, f, s, i, safe))
+      Equal.cong(Maybe<&2, H.Pulse<S.Spirv.Resident>>, Maybe<&2, H.Pulse<I.X>>, z => I.wrap(S.Spirv.Resident, z, y => I.X.spirv{f, y}), S.Spirv.drive(H.Live{k, t, ps}, S.Spirv.Window.local{}, f, s, i), S.Spirv.drive(H.Live{k, Tr.Tree.none{}, Tr.Tree.none{}}, S.Spirv.Window.local{}, f, s, i), Sf.drive.is_free(k, t, ps, S.Spirv.Window.local{}, f, s, i, safe))
 
 # LEMMA
 def is_free() -> Rl.Drive.is_free(I.X, I.step):

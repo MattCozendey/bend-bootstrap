@@ -37,6 +37,8 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/may.bend as Hm
+import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/law.bend as Lw
 import ../../Machine/proofs/host/proof.bend as Lwp
 import ../../Code/impl.bend as Cd
@@ -1658,7 +1660,7 @@ def run.eq.host(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List
 def run.ends(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
   +m: Word(Nms.n64()), +grows: List<&2, Maybe<&2, Nat>>, +rounds: List<&2, Sv.Spirv.Round>, +groups: Word(Nms.n16()), +order: List<&2, Nat>, +o: Oc.Outcome,
   hlim: CodeFits(code),
-  he: {Md.Steps(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.end{o} : Md.Cfg},
+  he: {Sure.Steps(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.end{o} : Md.Cfg},
   enough: L.Le(Lw.Bound(k, Lw.Peak(U32.inc(U32{Sd.Word.pad(Nms.n16(), Nms.n16(), groups)}), rounds)), f)) ->
   {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, groups, order}) == o : Oc.Outcome}:
   Equal.trans(Oc.Outcome,
@@ -1667,7 +1669,7 @@ def run.ends(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs
     o,
     run.eq.host(f, code, i, rs, m, grows, rounds, groups, order, hlim),
     Lw.ends(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(Nms.n16(), Nms.n16(), groups)}), Sv.Spirv.most(m), code, order, rounds, grows, Con{i, rs}, k, f, o,
-      machine.single.le(), groups.pos(groups), he, enough))
+      machine.single.le(), groups.pos(groups), Hm.free(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.end{o}, {==}, he), enough))
 
 def early.map(+a: Oc.Outcome, +b: Oc.Outcome, +o: Oc.Outcome, e: {a == b : Oc.Outcome},
   h: {b == o : Oc.Outcome} | {b == Oc.Outcome.not_done{} : Oc.Outcome}) ->
@@ -1682,7 +1684,7 @@ def early.map(+a: Oc.Outcome, +b: Oc.Outcome, +o: Oc.Outcome, e: {a == b : Oc.Ou
 def run.early(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
   +m: Word(Nms.n64()), +grows: List<&2, Maybe<&2, Nat>>, +rounds: List<&2, Sv.Spirv.Round>, +groups: Word(Nms.n16()), +order: List<&2, Nat>, +o: Oc.Outcome,
   hlim: CodeFits(code),
-  he: {Md.Steps(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.end{o} : Md.Cfg}) ->
+  he: {Sure.Steps(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.end{o} : Md.Cfg}) ->
   {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, groups, order}) == o : Oc.Outcome} |
     {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, groups, order}) == Oc.Outcome.not_done{} : Oc.Outcome}:
   early.map(
@@ -1691,14 +1693,14 @@ def run.early(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +r
     o,
     run.eq.host(f, code, i, rs, m, grows, rounds, groups, order, hlim),
     Lw.early(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(Nms.n16(), Nms.n16(), groups)}), Sv.Spirv.most(m), code, order, rounds, grows, Con{i, rs}, k, f, o,
-      machine.single.le(), groups.pos(groups), he))
+      machine.single.le(), groups.pos(groups), Hm.free(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.end{o}, {==}, he)))
 
 # LAW: Bridge from Md.Steps still running at Long(f, rounds) to Sv.Spirv.run returning not_done
 def run.goes_on(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
   +m: Word(Nms.n64()), +grows: List<&2, Maybe<&2, Nat>>, +rounds: List<&2, Sv.Spirv.Round>, +groups: Word(Nms.n16()), +order: List<&2, Nat>,
   +vs: List<&2, U32>, +mb: Mm.Buffers, +b: Nat, +r: Md.Rest,
   hlim: CodeFits(code),
-  he: {Md.Steps(Lw.Long(f, rounds), Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) ->
+  he: {Sure.Steps(Lw.Long(f, rounds), Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) ->
   {Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, groups, order}) == Oc.Outcome.not_done{} : Oc.Outcome}:
   Equal.trans(Oc.Outcome,
     Sv.Spirv.run(f, Ls.Code.bytes(Ma.Machine.words(), code), i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, groups, order}),
@@ -1706,7 +1708,7 @@ def run.goes_on(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List
     Oc.Outcome.not_done{},
     run.eq.host(f, code, i, rs, m, grows, rounds, groups, order, hlim),
     Lw.goes_on(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(Nms.n16(), Nms.n16(), groups)}), Sv.Spirv.most(m), code, order, rounds, grows, Con{i, rs}, f, vs, mb, b, r,
-      machine.single.le(), groups.pos(groups), he))
+      machine.single.le(), groups.pos(groups), Hm.free(Lw.Long(f, rounds), Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.on{vs, mb, b, r}, {==}, he)))
 
 # Section 5: Initial buffer/layout facts on Sv.Spirv.first(code) and Source.bytes unpacking
 # -----------------------------------------------------------------------------------------

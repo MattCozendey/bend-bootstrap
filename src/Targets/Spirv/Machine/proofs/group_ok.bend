@@ -17,43 +17,43 @@ import ../group.bend as G
 import ./checks.bend as Ck
 import ./ks.bend as Ks
 import ./group_turn.bend as Gt
+import ./group_ids.bend as Gi
 
 # The shader of the lane machine is right
 # =======================================
 #
 # What a lane needs of the module to run its shader (S.Shader.ok, and that each block is found at its label): our solver computes it, in parts. The
-# constants are written out, else each use of one computes them again. They change with ../group.bend; `ids` says that they are the ones of the shader.
+# constants are written out in ./group_ids.bend, else each use of one computes them again. `ids` says that they are the ones of the shader.
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
 def Constants() -> List<&2, U32>:
-  [0, 1, 64, 256, 4, 5, 2, 8, 16, 4294967295, 151, 7, 6, 9, 10, 128, 20, 21, 22, 103, 44, 45, 48, 90, 50, 47, 96, 97, 87, 104, 80, 81, 84, 17, 105, 52,
-    24, 31, 109, 29, 49, 119, 100, 82, 3, 65535, 2047, 32, 107, 65, 123, 30, 106, 55, 34, 54, 57, 89, 42, 62, 2105344, 4194304, 18, 63, 101, 2104832, 40,
-    255, 15, 102, 86, 8192, 1919, 270336, 269824, 28, 524288, 26, 1918, 384, 121, 120, 122, 11, 67, 69, 71, 73, 75, 77, 79, 1920, 66, 19, 68, 70, 23, 72,
-    25, 74, 27, 76, 12, 13, 78, 14, 33, 35, 36, 37, 38, 39, 127, 4294967288, 4294967231, 8336, 8208, 656, 3344, 16777215, 2192, 16777216, 98, 99, 56,
-    1664, 400, 60, 61, 59, 58, 88, 262144, 2097152, 512, 320, 192, 41, 131071, 2147483648, 2147483647, 2139095040, 8388607, 254, 2143289344, 1000, 132,
-    126, 873, 8388608, 1048576, 131072, 65536, 32768, 16384, 4096, 2048, 1024, 367, 1258291200, 1065353216, 150, 158, 91, 92, 93, 94, 95]
+  Gi.Constants()
 
 def Ids() -> Sh.Ids:
-  Sh.Ids{Constants(), 186}
+  Sh.Ids{Gi.Constants(), Gi.Base()}
+
+# the variables and the two that a dispatch adds
+def Slots() -> Nat:
+  2n+Gi.Vars()
 
 def ids() -> {Tt.Shader.ids(G.Group.shader()) == Ids() : Sh.Ids}:
   {==}
 
 # the variable with the number of groups, which is the last id before the code; the label of the first block; and the last id of the steps that start a dispatch
 def Wide() -> U32:
-  273
+  U32.add(Gi.Base(), U32.add(Gi.Count(), 2))
 
 def Label() -> U32:
-  274
+  U32.inc(Wide())
 
 def Last() -> U32:
-  277
+  U32.add(Wide(), 4)
 
 # what S.Shader.ok looks at in a lane
 def F0() -> F.Fix:
-  Ck.Fix0(Ids(), Label(), S.Made.ss(87n, Ck.First()))
+  Ck.Fix0(Ids(), Label(), S.Made.ss(Slots(), Ck.First()))
 
 def A() -> Sh.Code:
   Ks.A(G.Group.shader())
@@ -66,7 +66,7 @@ def Z() -> Sh.Code:
 
 # the label of the loop, the first id of a pass, and the first one of the end
 def Loop() -> U32:
-  Tt.Code.next(A(), 278)
+  Tt.Code.next(A(), U32.inc(Last()))
 
 def Pass() -> U32:
   U32.inc(Tt.Exp.next(Ma.V(Ma.Run()), U32.add(Loop(), 4)))
@@ -77,7 +77,7 @@ def End() -> U32:
 def ok.vars() -> Yes(C.Vars.ok(F0())):
   {==}
 
-def ok.start() -> Yes(C.Code.ok(A(), False{}, F0(), 278)):
+def ok.start() -> Yes(C.Code.ok(A(), False{}, F0(), U32.inc(Last()))):
   {==}
 
 def ok.loop.head() -> Yes(X.Exp.ok(Ma.V(Ma.Run()), F0(), U32.add(Loop(), 4), Nil{}) && (F.New(Tt.Exp.next(Ma.V(Ma.Run()), U32.add(Loop(), 4)), F.Fix.n0(F0()), [Tt.Exp.id(Ma.V(Ma.Run()), F.Fix.ids(F0()), U32.add(Loop(), 4))]) && E.Const.ok(F0(), 0))):
@@ -308,6 +308,6 @@ def rest.fresh(+ps: List<&2, Sx.Phi>, +code: List<&2, Sx.Ins>, +g: Sx.Merge, +x:
       %Equal.sym(Tr.Tree<Unit>, Ck.Units(t), Tr.Tree.set(Unit, Tr.Tree.none{}, Label(), Unit{}), Ck.units.with(Sx.Block{Label(), ps, code, g, x}, Tr.Tree.none{})) : {Ck.Fresh.u(Tail(Ck.Shader.labels(G.Group.shader(), Last())), _) == True{} : Bool};
       fresh.rest()))
 
-# LEMMA: a lane whose code has these blocks, after a first one with the label 274, finds each of them
+# LEMMA: a lane whose code has these blocks, after a first one with the label of a dispatch, finds each of them
 def placed(+f: F.Fix, +ps: List<&2, Sx.Phi>, +code: List<&2, Sx.Ins>, +g: Sx.Merge, +x: Sx.Term, c: {La.Code.blocks(F.Fix.c(f)) == Ds.Blocks.by_label(Con{Sx.Block{Label(), ps, code, g, x}, Rest()}, Tr.Tree.none{}) : La.Blocks()}) -> C.Placed(Rest(), f):
   La.placed.go(Rest(), La.With(Sx.Block{Label(), ps, code, g, x}, Tr.Tree.none{}), f, Ds.Blocks.by_label(Rest(), La.With(Sx.Block{Label(), ps, code, g, x}, Tr.Tree.none{})), {==}, c, rest.fresh(ps, code, g, x))
