@@ -283,6 +283,17 @@ def step.ask(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool ->
       ih(y)(Ro.Talk{got, sent, lent, Ro.Wait.response{}, Nil{}, Nil{}, Con{x, xs}, Cat(qs, [r])})([Ro.Say.response{x}])(got)(sent)(lent)(xs)(Cat(qs, [r]))(Cat(old, [x]))([Ro.Claim.same{x, x}])(
         ({==}, ({==}, (fed.row(due, f, fuel, long, x, xs, fed), (fed.rest(due, f, fuel, long, x, xs, fed), split.next(all, old, x, xs, qs, r, sp))))))(({==}, Unit{}))(asked.more(p, i, all, qs, r, a, g))(h)
 
+def exact.if(b: Bool, +bs: T.Bytes(), +r: T.Bytes(), h: {Bool.pick(MB(), b, Some{bs}, None{}) == Some{r} : MB()}) -> {Some{bs} == Some{r} : MB()}:
+  match b:
+    case True{}: h
+    case False{}: K.none.some(T.Bytes(), {Some{bs} == Some{r} : MB()}, r, h)
+
+# n bytes that were read were read
+def exact.some(x: MB(), +n: Nat, +r: T.Bytes(), h: {Ro.Bytes.exact(x, n) == Some{r} : MB()}) -> {x == Some{r} : MB()}:
+  match x:
+    case Some{+bs}: exact.if(Nat.is_eq(Ro.size(bs), n), bs, r, h)
+    case None{}: h
+
 def step.last(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +m: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, last: Ro.Last, +es: List<&2, Ro.Entry>, +y: X, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +rest: Bs(), +qs: Bs(), +old: Bs(),
   +fed: Fed(due, f, fuel, long, rest), +sp: Split(all, old, rest, qs), a: Rf.Asked(p, i, all, qs), ih: Claim(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns),
   h: Ro.Last.is_right(~X, ~read, last, Ro.Run{q, p, i, all}, True{}, y, U(got, sent, lent, rest, qs), v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, m, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, y, v))) ->
@@ -296,7 +307,7 @@ def step.last(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -
       (+us, h3) = h2
       (+er, h4) = h3
       (+eg, h5) = h4
-      %Equal.sym(MB(), read(y)(at)(n), Some{r}, er) : Told(p, i, all, due, Te.asked(_, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs)))
+      %Equal.sym(MB(), read(y)(at)(n), Some{r}, exact.some(read(y)(at)(n), n, r, er)) : Told(p, i, all, due, Te.asked(_, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs)))
       step.ask(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns, y, got, sent, lent, rest, qs, old, r, fed, sp, a, (us, eg), ih, h5)
     case Ro.Last.wait{_}: Unit{}
 
