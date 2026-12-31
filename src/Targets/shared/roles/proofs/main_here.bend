@@ -1,14 +1,17 @@
 # A main is right, with the number of steps that is proven
 # ========================================================
 #
-# LEMMA main: Main.law of steps.bend with the bound of ends_law.bend, for which Turns.law is proven, and with what the program of a main
-# is (built.bend). What is left is the law of one step (Main.step.law). work_here.bend has the same for a helper.
+# LEMMA main: Main.law of steps.bend with the bound of ends_law.bend, for which Turns.law is proven, with the law of one step (main_step_law.bend) and with what
+# the program of a main is (built.bend). What is left is Open of main_step_law.bend: Turns.live with the kinds. work_here.bend has the same for
+# a helper.
 
 import Base
 import ../../../Pair/role.bend as Ro
 import ../../../Wasm/tuning.bend as Tune
+import ../../../Spirv/tuning.bend as Tus
 import ./state.bend as Sa
 import ./steps.bend as Sp
+import ./main_step_law.bend as St
 import ./main_whole.bend as Ml
 import ./ends_law.bend as En
 import ./built.bend as Bu
@@ -21,10 +24,21 @@ def turned(n: Nat) -> Ml.Turned(~Bound(), n):
     case 0n: Unit{}
     case 1n+m: (En.turns.wasm(), turned(m))
 
-# LEMMA
-def main(~steps: Sa.Role -> Ro.Run -> Nat -> Nat -> Nat, ~most: Sa.Role -> Nat, laws: @+n: Nat -> Ml.Many(~Bound(), ~steps, ~most, n), laws2: @+n: Nat -> Ml.Many(~Bound(), ~steps, ~most, n)) -> Sp.Main.law(~Tune.layout(), ~Tune.limits()):
-  Ml.offers(~Bound(), ~steps, ~most, laws, laws2, +n => turned(n), Bu.main.wasm(), Bu.main.wasm())
+# what is open, for n steps. When it is closed defs, this is a recursion on n
+def Opens(n: Nat) -> Type:
+  match n:
+    case 0n: Unit
+    case 1n+m: (@+k: Nat -> St.Open(k)) & Opens(m)
 
-# With the numbers of steps.bend, since a template that nothing uses is not checked
-def main.here(laws: @+n: Nat -> Ml.Many(~Bound(), ~Sp.Four, ~Sp.One, n), laws2: @+n: Nat -> Ml.Many(~Bound(), ~Sp.Four, ~Sp.One, n)) -> Sp.Main.law(~Tune.layout(), ~Tune.limits()):
-  main(~Sp.Four, ~Sp.One, laws, laws2)
+def steps(n: Nat, h: Opens(n)) -> Ml.Many(~Bound(), ~St.Enough(), ~St.Most, n):
+  match n h:
+    case 0n _: Unit{}
+    case 1n+m Tuple{a, b}: (St.step.law(a), steps(m, b))
+
+# LEMMA
+def main(one: @+n: Nat -> Opens(n), two: @+n: Nat -> Opens(n)) -> Sp.Main.law(~Tune.layout(), ~Tune.limits()):
+  Ml.offers(~Bound(), ~St.Enough(), ~St.Most, +n => steps(n, one(n)), +n => steps(n, two(n)), +n => turned(n), Bu.main.wasm(), Bu.main.wasm())
+
+# Both targets have the same layout and the same limits (work_law.bend): the law for one is that for the other. When one tuning.bend changes, this is refused
+def spirv(one: @+n: Nat -> Opens(n), two: @+n: Nat -> Opens(n)) -> Sp.Main.law(~Tus.layout(), ~Tus.limits()):
+  main(one, two)

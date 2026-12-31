@@ -180,7 +180,7 @@ def offer.at(~memory: Rt.Layout, ~limits: Cfg.Limits, +laid: Cr.Laid(memory), ki
   St.Main.next(names, Role(~memory, ~limits, Fs.Prog{st, ps}, src, max), Ro.Run{Fs.Prog{st, ps}, p, i, us2}, t, St.Offers.far(pl), Offer.count(Role(~memory, ~limits, Fs.Prog{st, ps}, src, max)), n,
     St.Offer.run(Ro.Run{Fs.Prog{st, ps}, p, i, us2}, Role(~memory, ~limits, Fs.Prog{st, ps}, src, max), k, n, ls, h)):
   match built t pl f at:
-    case Tuple{_, Tuple{Tuple{_, Tuple{+nf, Tuple{+us, +en}}}, Tuple{_, Tuple{_, +own}}}} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Sa.Place{+pt, +pm, +pk, +pj, +pu, +pa} Fl.Frame{+fk, +vs}
+    case Tuple{_, Tuple{Tuple{_, Tuple{+nf, Tuple{+us, Tuple{+en, _}}}}, Tuple{_, Tuple{_, +own}}}} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Sa.Place{+pt, +pm, +pk, +pj, +pu, +pa} Fl.Frame{+fk, +vs}
         Tuple{+ws, Tuple{+name, Tuple{+mask, Tuple{+g, Tuple{+els, Tuple{Tuple{+ends, +few}, Tuple{Tuple{Tuple{+ef, +cuts}, Tuple{+eo, +held}}, +runs}}}}}}}:
       +q = {Fs.Prog{st, ps} : Fs.Prog}
       +ns = Nm.Prog.names(q)

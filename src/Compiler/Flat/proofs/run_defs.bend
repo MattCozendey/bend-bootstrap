@@ -195,10 +195,10 @@ def K.def.kinds(ds, d, at):
 # ----------------------
 
 def start.of(-kd: List<&2, Cd.Def>, +c: Cd.Code, h: Ou.Fits(c, kd, [K.Sh.nil{}])) -> K.Root(Cd.Code.push{Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Cd.Atom.loc{0n}], Cd.Code.cut{[Cd.Atom.nil{}], c}}, kd, K.Sh.term{}):
-  (gc, kc) = h
+  (+gc, kc) = h
   +f = {Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}} : Cd.Code}
-  ({==}, (%Equal.sym(Bool, Ps.Code.gives(c), False{}, gc) : K.P3({False{} == False{} : Bool}, K.Kd(Cd.Code.cut{[Cd.Atom.nil{}], c}, kd, [K.Sh.term{}], _), K.Kd(f, kd, [K.Sh.term{}, K.Sh.first(_)], False{}));
-    ({==}, (kc, ({==}, ({==}, {==}))))))
+  ({==}, (Equal.sym(Bool, Ps.Code.gives(c), False{}, gc), (%Equal.sym(Bool, Ps.Code.gives(c), False{}, gc) : K.P3({False{} == False{} : Bool}, K.Kd(Cd.Code.cut{[Cd.Atom.nil{}], c}, kd, [K.Sh.term{}], _), K.Kd(f, kd, [K.Sh.term{}, K.Sh.first(_)], False{}));
+    ({==}, (kc, ({==}, ({==}, {==})))))))
 
 def start.naive(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> K.Root(Nv.Book.start(Nv.Sigs.of(ds), k), Nv.Book.code(ds), K.Sh.term{}):
   +o = Nv.Ref.out(k, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)))

@@ -3,7 +3,7 @@
 #
 # helper_step.bend has Work.step.law with the number of steps.bend, which says nothing. Here it is with the bound of ends_law.bend, for which Ends.law is
 # proven, with the laws of the stretches (work_all.bend) and with what the program of a helper is (built.bend). LEMMA step: the law of one step. LEMMAS wasm,
-# spirv: Work.law of both targets, from Turns.live of never_live.bend alone.
+# spirv: Work.law of both targets, from Turns.live of never_live.bend with the kinds alone.
 
 import Base
 import ../../../Pair/role.bend as Ro
