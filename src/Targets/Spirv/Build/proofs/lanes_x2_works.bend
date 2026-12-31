@@ -70,23 +70,23 @@ def fewer.tail(+c2: Nat, +c: Nat, +d: Nat, +n: Nat, +h: Lo.Le(1n+c2, c), +g: Lo.
 def Counted(left: Maybe<&2, Nat>, +p: X.Place, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs()) -> Data:
   Hp.Ex(Maybe<&2, Nat>, l => Gc.And(X.Fewer(left, l), X.Counts(l, p, z, s, xs)))
 
-def on.rank(+n: Nat, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +b: Nat, +v: Fl.Val, +c: Nat, +m: Nat, +e: {Fl.State.run(b, X.Fixed.blocks(z), s) == Fl.Step.done{v} : Fl.Step}, +le: Lo.Le(Nat.add(c, Nat.add(X.Done.steps(z, s, v, xs), m)), n),
+def on.rank(+n: Nat, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +b: Nat, +v: Fl.Val, +c: Nat, +m: Nat, +e: {Fl.State.run(b, X.Fixed.blocks(z), s) == Fl.Step.done{v} : Fl.Step}, +le: Lo.Le(Nat.add(c, Nat.add(X.Done.steps(X.Fixed.size(z), s, v, xs), m)), n),
   +g: X.Rest.after(xs, z, Fs.Val.turn(v), m), c2: Maybe<&2, Nat>, f: X.Fewer(Some{c}, c2)) -> Counted(Some{n}, X.Place.works{c2}, z, s, xs):
   match c2:
     case Some{+c3}:
-      +d = {Nat.add(X.Done.steps(z, s, v, xs), m) : Nat}
+      +d = {Nat.add(X.Done.steps(X.Fixed.size(z), s, v, xs), m) : Nat}
       Tuple{Some{Nat.add(c3, d)}, Tuple{fewer.sum(c3, c, d, n, f, le), Tuple{b, Tuple{v, Tuple{c3, Tuple{m, Tuple{e, Tuple{{==}, Tuple{K.le.refl(Nat.add(c3, d)), g}}}}}}}}}
     case None{}:
       Empty.absurd(Counted(Some{n}, X.Place.works{None{}}, z, s, xs), f)
 
-def over.rank(+n: Nat, +z: X.Fixed, +s: Fl.Step, +s2: Fl.Step, +xs: X.Bs(), +v: Fl.Val, +c: Nat, +m: Nat, +le: Lo.Le(Nat.add(c, Nat.add(X.Done.steps(z, s, v, xs), m)), n),
-  +g: X.Rest.after(xs, z, Fs.Val.turn(v), m), c2: Maybe<&2, Nat>, f: X.Fewer(Some{c}, c2)) -> Counted(Some{n}, X.Place.boots{Br.Says.gives{Fs.Val.turn(v)}, X.Done.steps(z, s, v, xs)}, z, s2, xs):
+def over.rank(+n: Nat, +z: X.Fixed, +s: Fl.Step, +s2: Fl.Step, +xs: X.Bs(), +v: Fl.Val, +c: Nat, +m: Nat, +le: Lo.Le(Nat.add(c, Nat.add(X.Done.steps(X.Fixed.size(z), s, v, xs), m)), n),
+  +g: X.Rest.after(xs, z, Fs.Val.turn(v), m), c2: Maybe<&2, Nat>, f: X.Fewer(Some{c}, c2)) -> Counted(Some{n}, X.Place.boots{Br.Says.gives{Fs.Val.turn(v)}, X.Done.steps(X.Fixed.size(z), s, v, xs)}, z, s2, xs):
   match c2:
     case Some{+c3}:
-      +d = {Nat.add(X.Done.steps(z, s, v, xs), m) : Nat}
+      +d = {Nat.add(X.Done.steps(X.Fixed.size(z), s, v, xs), m) : Nat}
       Tuple{Some{d}, Tuple{fewer.tail(c3, c, d, n, f, le), Tuple{m, Tuple{K.le.refl(d), g}}}}
     case None{}:
-      Empty.absurd(Counted(Some{n}, X.Place.boots{Br.Says.gives{Fs.Val.turn(v)}, X.Done.steps(z, s, v, xs)}, z, s2, xs), f)
+      Empty.absurd(Counted(Some{n}, X.Place.boots{Br.Says.gives{Fs.Val.turn(v)}, X.Done.steps(X.Fixed.size(z), s, v, xs)}, z, s2, xs), f)
 
 # the turn goes on
 def counts.on(left: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +c0: Maybe<&2, Nat>, +c2: Maybe<&2, Nat>, h: X.Counts(left, X.Place.works{c0}, z, s, xs), f: X.Fewer(c0, c2)) -> Counted(left, X.Place.works{c2}, z, s, xs):
@@ -98,12 +98,12 @@ def counts.on(left: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +c0: 
 
 # the turn is over, with the value w
 def counts.over(left: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +s2: Fl.Step, +xs: X.Bs(), +c0: Maybe<&2, Nat>, +c2: Maybe<&2, Nat>, +w: Fl.Val, +a: Nat, +ea: {Fl.State.run(a, X.Fixed.blocks(z), s) == Fl.Step.done{w} : Fl.Step},
-  h: X.Counts(left, X.Place.works{c0}, z, s, xs), f: X.Fewer(c0, c2)) -> Counted(left, X.Place.boots{Br.Says.gives{Fs.Val.turn(w)}, X.Done.steps(z, s, w, xs)}, z, s2, xs):
+  h: X.Counts(left, X.Place.works{c0}, z, s, xs), f: X.Fewer(c0, c2)) -> Counted(left, X.Place.boots{Br.Says.gives{Fs.Val.turn(w)}, X.Done.steps(X.Fixed.size(z), s, w, xs)}, z, s2, xs):
   match left h:
     case None{} _:
       Tuple{None{}, Tuple{Unit{}, Unit{}}}
     case Some{+n} Tuple{+b, Tuple{+v, Tuple{+c, Tuple{+m, Tuple{+e, Tuple{+rk, Tuple{+le, +g}}}}}}}:
-      %done.one(b, a, X.Fixed.blocks(z), s, v, w, e, ea) : Counted(Some{n}, X.Place.boots{Br.Says.gives{Fs.Val.turn(_)}, X.Done.steps(z, s, _, xs)}, z, s2, xs)
+      %done.one(b, a, X.Fixed.blocks(z), s, v, w, e, ea) : Counted(Some{n}, X.Place.boots{Br.Says.gives{Fs.Val.turn(_)}, X.Done.steps(X.Fixed.size(z), s, _, xs)}, z, s2, xs)
       over.rank(n, z, s, s2, xs, v, c, m, le, g, c2, (%rk : X.Fewer(_, c2); f))
 
 # The host's side of a dispatch
@@ -157,13 +157,13 @@ def next.on(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn
 
 # the turn is over, with the value v
 def next.over(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +u: Mm.Buffers, +v: Fl.Val, +a: Nat, +ea: {Fl.State.run(a, X.Fixed.blocks(z), s) == Fl.Step.done{v} : Fl.Step}, +same: Same(z, t, n, us, asked, k, j, s, xs, qs), +few: Gc.And(L.Epoch.few(e), Gc.Le(1n, w0)), +flat: Flat(u), +sz: X.Sized(X.Fixed.two(z), X.Fixed.most(z), u), +ct: S.Control.is(u, 1, 1),
-  cn: Counted(left, X.Place.boots{Br.Says.gives{Fs.Val.turn(v)}, X.Done.steps(z, s, v, xs)}, z, Br.Start.next(Fs.Val.turn(v), xs, s), xs),
-  bo: Br.Boots(False{}, X.Done.steps(z, s, v, xs), X.Fixed.driver(z), Br.Says.gives{Fs.Val.turn(v)}, X.Turn.of(z, Br.Start.next(Fs.Val.turn(v), xs, s), X.Bank(odd), e, w0), xs, u)) -> Next(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u):
+  cn: Counted(left, X.Place.boots{Br.Says.gives{Fs.Val.turn(v)}, X.Done.steps(X.Fixed.size(z), s, v, xs)}, z, Br.Start.next(Fs.Val.turn(v), xs, s), xs),
+  bo: Br.Boots(False{}, X.Done.steps(X.Fixed.size(z), s, v, xs), X.Fixed.driver(z), Br.Says.gives{Fs.Val.turn(v)}, X.Turn.of(z, Br.Start.next(Fs.Val.turn(v), xs, s), X.Bank(odd), e, w0), xs, u)) -> Next(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u):
   match same cn:
     case Tuple{Tuple{+at, Tuple{+es, Tuple{+ex, +eq}}}, +fi} Tuple{+l, Tuple{+fw, +co}}:
       +y = {Fs.Val.turn(v) : Fs.Turn}
       +s2 = {Br.Start.next(y, xs, s) : Fl.Step}
-      +p = {X.Place.boots{Br.Says.gives{y}, X.Done.steps(z, s, v, xs)} : X.Place}
+      +p = {X.Place.boots{Br.Says.gives{y}, X.Done.steps(X.Fixed.size(z), s, v, xs)} : X.Place}
       +b = {Equal.sym(Mm.Buffers, Mm.Buffers.settle(u), u, flat) : {u == Mm.Buffers.settle(u) : Mm.Buffers}}
       +en = {Tuple{a, (%es : {Fs.Step.turn(Fl.State.run(a, X.Fixed.blocks(z), _)) == y : Fs.Turn}; Equal.cong(Fl.Step, Fs.Turn, x => Fs.Step.turn(x), Fl.State.run(a, X.Fixed.blocks(z), s), Fl.Step.done{v}, ea))} : Hp.Ex(Nat, m => {F.Turn(m, X.Fixed.blocks(z), k, j) == y : Fs.Turn})}
       +e2 = {(%ex : {s2 == Br.Start.next(y, _, X.Start(k, j)) : Fl.Step}; %es : {s2 == Br.Start.next(y, xs, _) : Fl.Step}; {==}) : {s2 == Br.Start.next(y, us, X.Start(k, j)) : Fl.Step}}

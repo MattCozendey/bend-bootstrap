@@ -226,12 +226,19 @@ def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers)
 def Work(+z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
   Sigma<S.All, a => N.Means(t, a) & Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs)))>
 
+# What a number of dispatches may depend on: the program, and the most pages of a buffer. One number has to do for all drivers of a size, so nothing of their choices is here, and not how many lanes they start
+type Size is Data:
+  Size{g: N.Prog, x: Ss.Fix, most: U32}
+
+def Fixed.size(+z: Fixed) -> Size:
+  Size{Fixed.g(z), Fixed.x(z), Fixed.most(z)}
+
 # STAND-IN, simrole: the rank at the start of a turn that ends in b steps of Flow
-def Cap(+z: Fixed, +b: Nat) -> Nat:
+def Cap(+m: Size, +b: Nat) -> Nat:
   0n
 
 # STAND-IN, lanesorder: the number k of Br.Done.law, as a function
-def Done.steps(+z: Fixed, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
+def Done.steps(+m: Size, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
   0n
 
 # what the buffers have in the whole run: control has a slice for each lane that there can be, the code says how many registers there are, and the memory and the arrays have whole pages, at most those of the driver
@@ -278,7 +285,7 @@ def Asks(said: Bool, +two: Nat, +free: Bool, +bs: Mm.Buffers) -> Data:
 
 # The turn at s ends with a value v in b steps, c dispatches are enough for that (Q), then those of the time after its last call, and then m more (G)
 def Costs(+z: Fixed, +s: Fl.Step, +xs: Bs(), +r: Nat, -Q: (Nat -> Nat -> Data), -G: (Fl.Val -> Nat -> Data)) -> Data:
-  Hp.Ex(Nat, b => Hp.Ex(Fl.Val, v => Hp.Ex(Nat, c => Hp.Ex(Nat, m => Gc.And({Fl.State.run(b, Fixed.blocks(z), s) == Fl.Step.done{v} : Fl.Step}, Gc.And(Q(b)(c), Gc.And(Lo.Le(Nat.add(c, Nat.add(Done.steps(z, s, v, xs), m)), r), G(v)(m))))))))
+  Hp.Ex(Nat, b => Hp.Ex(Fl.Val, v => Hp.Ex(Nat, c => Hp.Ex(Nat, m => Gc.And({Fl.State.run(b, Fixed.blocks(z), s) == Fl.Step.done{v} : Fl.Step}, Gc.And(Q(b)(c), Gc.And(Lo.Le(Nat.add(c, Nat.add(Done.steps(Fixed.size(z), s, v, xs), m)), r), G(v)(m))))))))
 
 # the turn y ended, and i is the next response
 def Rest.next(y: Fs.Turn, +i: T.Bytes(), +m: Nat, G: (Fl.Step -> Nat -> Data)) -> Data:
@@ -292,9 +299,9 @@ def Rest.next(y: Fs.Turn, +i: T.Bytes(), +m: Nat, G: (Fl.Step -> Nat -> Data)) -
 def Rest(xs: Bs(), +z: Fixed, +s: Fl.Step, +r: Nat) -> Data:
   match xs:
     case Nil{}:
-      Costs(z, s, Nil{}, r, b => c => {c == Cap(z, b) : Nat}, _ => _ => Unit)
+      Costs(z, s, Nil{}, r, b => c => {c == Cap(Fixed.size(z), b) : Nat}, _ => _ => Unit)
     case Con{+i, +us}:
-      Costs(z, s, Con{i, us}, r, b => c => {c == Cap(z, b) : Nat}, v => m => Rest.next(Fs.Val.turn(v), i, m, s2 => m2 => Rest(us, z, s2, m2)))
+      Costs(z, s, Con{i, us}, r, b => c => {c == Cap(Fixed.size(z), b) : Nat}, v => m => Rest.next(Fs.Val.turn(v), i, m, s2 => m2 => Rest(us, z, s2, m2)))
 
 # and after the turn y
 def Rest.after(xs: Bs(), +z: Fixed, y: Fs.Turn, +r: Nat) -> Data:

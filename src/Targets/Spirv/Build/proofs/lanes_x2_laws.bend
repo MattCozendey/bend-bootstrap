@@ -134,7 +134,7 @@ def Boots.host.law() -> Type:
 def Done.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+v: Fl.Val -> @+xs: X.Bs() -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+bs: Mm.Buffers -> Legal(z, s) -> N.Means(X.Turn.of(z, s, r, e, w), N.Alone(Ss.Call.done{v}, None{})) ->
     N.Works.now(X.Turn.of(z, s, r, e, w), N.Alone(Ss.Call.done{v}, None{}), Mm.Buffers.settle(bs)) -> Br.Pages.most(Mm.Buffers.settle(bs), X.Fixed.most(z)) ->
-      Br.Boots(False{}, X.Done.steps(z, s, v, xs), X.Fixed.driver(z), Br.Says.gives{Fs.Val.turn(v)}, X.Turn.of(z, Br.Start.next(Fs.Val.turn(v), xs, s), r, e, w), xs, bs)
+      Br.Boots(False{}, X.Done.steps(X.Fixed.size(z), s, v, xs), X.Fixed.driver(z), Br.Says.gives{Fs.Val.turn(v)}, X.Turn.of(z, Br.Start.next(Fs.Val.turn(v), xs, s), r, e, w), xs, bs)
 
 # Between two turns
 # -----------------
@@ -151,7 +151,7 @@ def Ends(q: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step) -> Data:
 def Start(q: Maybe<&2, Nat>, +z: X.Fixed) -> Maybe<&2, Nat>:
   match q:
     case Some{+b}:
-      Some{1n+X.Cap(z, b)}
+      Some{1n+X.Cap(X.Fixed.size(z), b)}
     case None{}:
       None{}
 

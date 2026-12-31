@@ -68,11 +68,11 @@ def known.le(+i: Nat, +r: Nat, +n: Nat, +d: Nat, +h: Lo.Le(1n, i), +l: Lo.Le(Nat
 def known.of(xs: X.Bs(), +z: X.Fixed, +s: Fl.Step, +n: Nat, +i: Nat, +r: Nat, +h: Lo.Le(1n, i), +l: Lo.Le(Nat.add(i, r), n), g: X.Rest(xs, z, s, r)) -> Known(Some{n}, z, s, xs):
   match xs g:
     case Nil{} Tuple{+b, Tuple{+v, Tuple{+c, Tuple{+m, Tuple{+e, Tuple{+q, Tuple{+le, _}}}}}}}:
-      +d = {Nat.add(X.Done.steps(z, s, v, Nil{}), m) : Nat}
-      Tuple{Some{b}, Tuple{Tuple{v, e}, Tuple{b, Tuple{v, Tuple{1n+X.Cap(z, b), Tuple{m, Tuple{e, Tuple{{==}, Tuple{known.le(i, r, n, Nat.add(X.Cap(z, b), d), h, l, (%q : Lo.Le(Nat.add(_, d), r); le)), rest.nil(Fs.Val.turn(v), z, m)}}}}}}}}}
+      +d = {Nat.add(X.Done.steps(X.Fixed.size(z), s, v, Nil{}), m) : Nat}
+      Tuple{Some{b}, Tuple{Tuple{v, e}, Tuple{b, Tuple{v, Tuple{1n+X.Cap(X.Fixed.size(z), b), Tuple{m, Tuple{e, Tuple{{==}, Tuple{known.le(i, r, n, Nat.add(X.Cap(X.Fixed.size(z), b), d), h, l, (%q : Lo.Le(Nat.add(_, d), r); le)), rest.nil(Fs.Val.turn(v), z, m)}}}}}}}}}
     case Con{+a, +us} Tuple{+b, Tuple{+v, Tuple{+c, Tuple{+m, Tuple{+e, Tuple{+q, Tuple{+le, +f}}}}}}}:
-      +d = {Nat.add(X.Done.steps(z, s, v, Con{a, us}), m) : Nat}
-      Tuple{Some{b}, Tuple{Tuple{v, e}, Tuple{b, Tuple{v, Tuple{1n+X.Cap(z, b), Tuple{m, Tuple{e, Tuple{{==}, Tuple{known.le(i, r, n, Nat.add(X.Cap(z, b), d), h, l, (%q : Lo.Le(Nat.add(_, d), r); le)), rest.con(Fs.Val.turn(v), a, us, z, m, f)}}}}}}}}}
+      +d = {Nat.add(X.Done.steps(X.Fixed.size(z), s, v, Con{a, us}), m) : Nat}
+      Tuple{Some{b}, Tuple{Tuple{v, e}, Tuple{b, Tuple{v, Tuple{1n+X.Cap(X.Fixed.size(z), b), Tuple{m, Tuple{e, Tuple{{==}, Tuple{known.le(i, r, n, Nat.add(X.Cap(X.Fixed.size(z), b), d), h, l, (%q : Lo.Le(Nat.add(_, d), r); le)), rest.con(Fs.Val.turn(v), a, us, z, m, f)}}}}}}}}}
 
 def known(left: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +i: Nat, +h: Lo.Le(1n, i), c: X.Counts(left, X.Place.boots{Br.Says.has{}, i}, z, s, xs)) -> Known(left, z, s, xs):
   match left c:
