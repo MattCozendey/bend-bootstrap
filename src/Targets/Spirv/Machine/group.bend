@@ -741,6 +741,11 @@ def Park() -> Sh.Code:
         Ma.Put(0, K(16), Ma.Add(Reg(16), Park.bytes()), Seq(Show(), Ma.Let(Aside(), M(K(At.park())), Ma.Let(Ent(), K(0), Ma.Let(Join(), K(0), Ma.Let(Stage(), K(10), Ma.Let(CH(), K(0),
           Ma.Let(Ma.Next(), V(Ma.Pc()), Ma.Let(Ma.Many.var(), K(0), Ma.Let(Taken(), K(1), Top()))))))))))))))))
 
+# a lane begins, or the first lane is back at its place: all that it showed stays, and all else in its memory is garbage. The work before may have
+# ended at any turn, also in the middle of a collection. So its registers start again, and nothing of a cell is still to copy
+def Clean() -> Sh.Code:
+  Ma.Put(0, K(16), Reg(Reg.start()), Ma.Put(0, K(18), Reg(Reg.lim()), Hold(K(At.follow()), K(0), Hold(K(At.copy()), K(0), Freeze(Reg(Reg.old()))))))
+
 # the words i from CH on, in the parked place and in the frames
 def Park.word(i: U32) -> Sh.Exp:
   Ma.Add(Ma.Add(Ma.Shr(M(K(At.park())), 2), V(CH())), K(i))
@@ -754,7 +759,7 @@ def Park.pass() -> Sh.Code:
       Ma.Put(0, Park.local(i), Sh.Exp.at{1, Park.word(i)}, Ma.End()), Ma.End()})), 16n, 0),
     Ma.Let(CH(), Ma.Add(V(CH()), K(16)), When(Ma.Ge(V(CH()), Park.frames()), Sh.Code.if{Ma.Eq(V(Stage()), K(10)), Ma.Let(Stage(), K(0), Hold(K(17), K(0), Ma.Let(Ma.Run(), K(0), Ma.End()))),
       Ma.Let(Stage(), K(0), Seq(Each(~(i => Hold(K(U32.add(64, i)), Sh.Exp.at{1, Park.at(i)}, Ma.Put(1, Ma.Add(Root(K(0)), K(i)), Sh.Exp.at{1, Park.at(U32.add(16, i))}, Ma.End()))), 16n, 0),
-        Seq(Park.regs(~(i => v => Ma.Let(v, Sh.Exp.at{1, Park.at(i)}, Ma.End()))), Hold(K(At.park()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Ma.Let(Ma.Sp(), K(1), Ma.Let(Join(), K(1), Top())))))))), Ma.End()})))
+        Seq(Park.regs(~(i => v => Ma.Let(v, Sh.Exp.at{1, Park.at(i)}, Ma.End()))), Hold(K(At.park()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Ma.Let(Ma.Sp(), K(1), Ma.Let(Join(), K(1), Seq(Clean(), Top()))))))))), Ma.End()})))
 
 # the first lane, with no work, away from its place: whether it goes back
 def Park.look() -> Sh.Code:
@@ -1202,18 +1207,16 @@ def Word.put(w: U32, e: Sh.Exp, c: Sh.Code) -> Sh.Code:
 def Made() -> Sh.Exp:
   Ma.Eq(M(K(At.made())), Ma.Add(M(K(At.epoch())), K(1)))
 
-# the memory of a helper that starts: all that it showed in this epoch stays. The memory of a new piece was used before, so the word that says how
+# the memory of a helper that starts for the first time in this epoch. The memory of a new piece was used before, so the word that says how
 # many frames are watched gets its high half here
 def Fresh() -> Sh.Code:
   Seq(When(Ma.Eq(Made(), K(0)), Hold(K(At.made()), Ma.Add(M(K(At.epoch())), K(1)), Ma.Put(0, K(Reg.start()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(0, K(Reg.base()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(1, Ma.Sub(Ma.Shr(Ma.Add(V(Lo()), K(Start.bytes())), 2), K(1919)), K(0), Ma.Put(0, K(Reg.old()), Ma.Add(V(Lo()), K(Helper.old())), Ma.Put(0, K(Reg.lim()), Ma.Add(V(Lo()), K(U32.sub(Helper.old(), 512))), Ma.End()))))))),
-    Ma.Let(U0(), Reg(Reg.start()), Ma.Let(T2(), Reg(Reg.old()), Word.put(16, V(U0()), Word.put(18, Reg(Reg.lim()),
-      Word.put(20, V(T2()), Word.put(24, V(T2()), Ma.Let(T2(), Ma.Add(V(T2()), K(U32.shln(Slack(), 3n))), Word.put(22, V(T2()), Word.put(26, V(T2()),
-        Word.put(28, Ma.Add(V(Lo()), Ma.Shl(V(Piece()), 16)), Ma.End())))))))))))
+    Ma.Put(0, K(28), Ma.Add(V(Lo()), Ma.Shl(V(Piece()), 16)), Ma.End()))
 
 # enter the frame of the record T, with a hole
 def Enter() -> Sh.Code:
   Ma.Let(GL(), Rec(V(T()), K(0)), Ma.Let(GH(), Rec(V(T()), K(1)), Hold(K(At.own()), V(T()),
-      Seq(When(V(Me()), Fresh()), Hold(K(17), K(1), Ma.Let(Ent(), K(1), Ma.Let(Fc(), K(1), Ma.Let(Ripe(), K(1), Ma.Let(Ready(), K(0), Hold(K(64), M(K(At.own())), Hold(K(65), K(3), Root.put(K(0), V(GL()), V(GH()), Ma.Let(Ma.Sp(), K(1), Ma.Let(Join(), K(1),
+      Seq(Seq(When(V(Me()), Fresh()), Clean()), Hold(K(17), K(1), Ma.Let(Ent(), K(1), Ma.Let(Fc(), K(1), Ma.Let(Ripe(), K(1), Ma.Let(Ready(), K(0), Hold(K(64), M(K(At.own())), Hold(K(65), K(3), Root.put(K(0), V(GL()), V(GH()), Ma.Let(Ma.Sp(), K(1), Ma.Let(Join(), K(1),
         Ma.Let(Ma.Fp(), Ma.Deep(K(1)), Ma.Let(Ma.Alt(), Ma.Add(V(Ma.Fp()), Ma.Shr(V(Ma.Two()), 1)),
           Ma.Let(T2(), Ma.Shl(V(Ma.Fp()), 1), Ma.Put(0, V(T2()), K(0), Ma.Put(0, Ma.Add(V(T2()), K(1)), K(Wo.High(Wo.Kind.opq(), 0)), Ma.Put(0, Ma.Add(V(T2()), K(2)), V(GL()), Ma.Put(0, Ma.Add(V(T2()), K(3)), V(GH()),
             Ma.Let(Ma.Pc(), Ma.Add(Sh.Exp.at{1, Ma.Shr(V(GL()), 2)}, K(1)), Ma.Let(Ma.Acc(), None32(), Ma.End())))))))))))))))))))))))
