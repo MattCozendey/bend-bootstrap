@@ -93,7 +93,7 @@ def by.len(+ws: H.Mem(), +m: H.Mem(), +a: Nat, +n: Nat, e: {List.length(&2, Nt.W
   %e : {ws == Hp.Mem.words(_, m, a) : List<&2, Nt.Wd>}
   h
 
-def near(+b: Nat, +e: Nat, +p: Nat, +bs: Mm.Buffers, +be: Gc.Le(b, e), +ee: {e == Nat.mul(p, N.Page.words()) : Nat}, x: Ls.Counts(bs, 1, 16n, p)) -> Mn.Near(b):
+def near(+b: Nat, +e: Nat, +p: Nat, +bs: Mm.Buffers, +be: Gc.Le(b, e), +ee: {e == Nat.mul(p, N.Page.words()) : Nat}, x: Ls.Counts(True{}, bs, 1, 16n, p)) -> Mn.Near(b):
   match x:
     case (+q, (+pq, (+ql, _))):
       St2.near.b(b, e, p, q, be, ee, pq, ql)
@@ -131,7 +131,7 @@ def joined(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32,
       +nf = {K.le.trans(Gc.Wd.place(from), top, lim2, yo, nt) : Mn.Near(Gc.Wd.place(from))}
       +sp = {Rg.space(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, from, to, top, full, e, next, olds, h, r, al, hz, he, hn, ef, et, nf, nt, lt, lf, l2, l3, l4, l5) : S.Space.at(nn, ds, Hm.Space(Hh.Y(), from, to, top, full, e, next, olds))}
       +mem = {St2.memory(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, ms, b, m, f, e, p, h, r, al, l, be, ee, z1, z2, ce, ct) : Lw.Words(Hh.Mem(f, b, m), nn, ms, ds, 1, 0n)}
-      +cds = {Ce.counts(flat, vs, bs, two, n, tb, k, z, le, cs, ds, p, h, r, Hk.kept.cell(flat, vs, bs, two, n, tb, k, z, le, 0, cs, ds, {==}, {==}, h, r), Hk.kept.ctl(flat, vs, bs, two, n, tb, k, z, le, 32, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(flat, vs, bs, two, n, tb, k, z, le, 33, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(flat, vs, bs, two, n, tb, k, z, le, 34, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(flat, vs, bs, two, n, tb, k, z, le, 35, cs, ds, {==}, {==}, {==}, h, r), ct) : Ls.Counts(ds, 1, 16n, p)}
+      +cds = {Ce.counts(flat, vs, bs, two, n, tb, k, z, le, cs, ds, p, h, r, Hk.kept.cell(flat, vs, bs, two, n, tb, k, z, le, 0, cs, ds, {==}, {==}, h, r), Hk.kept.ctl(flat, vs, bs, two, n, tb, k, z, le, 32, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(flat, vs, bs, two, n, tb, k, z, le, 33, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(flat, vs, bs, two, n, tb, k, z, le, 34, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(flat, vs, bs, two, n, tb, k, z, le, 35, cs, ds, {==}, {==}, {==}, h, r), ct) : Ls.Counts(True{}, ds, 1, 16n, p)}
       +kw = {St2.cells(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, ms, b, m, h, r, al, nb, l, K.p2.snd(Gc.And(Lw.Has(nn, ms, f, bs, 1, 1n), Gc.And(Lw.Has(nn, ms, Nt.Mem.get(m, 2n), bs, 1, 2n), Lw.Has(nn, ms, Nt.Mem.get(m, 3n), bs, 1, 3n))), Lw.Words(Hp.Mem.words(Eg.Below(Hh.Y(), b), m, Hh.Old()), nn, ms, bs, 1, Hh.Old()), ce)) : Lw.Words(Hp.Mem.words(Eg.Below(Hh.Y(), b), m, Hh.Old()), nn, ms, ds, 1, Hh.Old())}
       +fe = {fetch.of(nn, tp, fw, ar, kk, z, kc, bs, lo) : Fe.At(bs, 3, fw, ar)}
       Hp2.home()(N.Prog{bb, nn, Hh.Y(), tp, two, ms})(q)(c)(Hh.Mem(f, b, m))(from)(to)(top)(full)(e0)(next0)(g0)(e)(next)(olds)(U32.add(ep, 1))(Fw.Cpu(tp, z))(Vw.View(ds, two))(ds)({==})(ey)(ft)(Vw.view(ds, two, lg))(go)(St2.was(flat, vs, bs, two, n, tb, k, z, le, cs, ds, q, Hh.Mem(f, b, m), from, to, top, full, e0, next0, g0, e, p, olds, h, r, al, ti, le0, ee, yp, pm, ct))(St2.told(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, ms, b, m, f, Hm.Space(Hh.Y(), from, to, top, full, e, next, olds), h, r, al, ce))(

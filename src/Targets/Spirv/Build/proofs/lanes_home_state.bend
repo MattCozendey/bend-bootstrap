@@ -97,7 +97,7 @@ def low.of(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32,
 
 # LEMMA memory
 def memory(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +nn: Lr.Nums, +ms: Lw.Marks(), +b: Nat, +m: H.Mem(), +f: Nt.Wd, +e: Nat, +p: Nat, +h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(flat, vs, bs, two, n, tb, k, z, le, cs, ds), +al: V.All(H2.All(H2.Saves.end(two, z), H2.Words.back(Hk.Olds.of(bs, two))), H2.Areas(Ln.Halves(two), two), 0, ds), +l: Gc.Le(Hh.Old(), b), +be: Gc.Le(b, e), +ee: {e == Nat.mul(p, N.Page.words()) : Nat},
-  +z1: {Me.Read(bs, 1, 129) == Some{0} : Maybe<&2, U32>}, +z2: {Me.Read(bs, 1, 2047) == Some{0} : Maybe<&2, U32>}, ce: Go.Cells(nn, ms, Hh.Y(), b, m, f, bs), ct: Ls.Counts(bs, 1, 16n, p)) -> Lw.Words(Hh.Mem(f, b, m), nn, ms, ds, 1, 0n):
+  +z1: {Me.Read(bs, 1, 129) == Some{0} : Maybe<&2, U32>}, +z2: {Me.Read(bs, 1, 2047) == Some{0} : Maybe<&2, U32>}, ce: Go.Cells(nn, ms, Hh.Y(), b, m, f, bs), ct: Ls.Counts(True{}, bs, 1, 16n, p)) -> Lw.Words(Hh.Mem(f, b, m), nn, ms, ds, 1, 0n):
   match ce ct:
     case Tuple{Tuple{+hf, Tuple{+h2, +h3}}, +hk} Tuple{+q, Tuple{+pq, Tuple{+ql, Tuple{+sz, _}}}}:
       +nr = {near.b(b, e, p, q, be, ee, pq, ql) : Mn.Near(b)}
@@ -119,7 +119,7 @@ def told(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +
 
 # LEMMA was
 def was(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +q: Ss.Fix, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +e0: Nat, +next0: Nt.Wd, +g0: Hp.Eng, +e: Nat, +p: Nat, +olds: H.Spots(), +h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(flat, vs, bs, two, n, tb, k, z, le, cs, ds), +al: V.All(H2.All(H2.Saves.end(two, z), H2.Words.back(Hk.Olds.of(bs, two))), H2.Areas(Ln.Halves(two), two), 0, ds), ti: Ss.Here.tight(q, Ss.Here{m, Hm.Regs(Hh.Y(), from, to, top, full, e0, next0), g0, Nil{}, olds}), le0: Gc.Le(e0, e), +ee: {e == Nat.mul(p, N.Page.words()) : Nat},
-  yp: Gc.Le(Rt.Layout.pages(Hh.Y()), p), pm: Gc.Le(p, N.Pages.most()), ct: Ls.Counts(bs, 1, 16n, p)) -> Hm.Was(q, Hh.Y(), m, from, to, top, full, e0, next0, g0, e, olds, ds):
+  yp: Gc.Le(Rt.Layout.pages(Hh.Y()), p), pm: Gc.Le(p, N.Pages.most()), ct: Ls.Counts(True{}, bs, 1, 16n, p)) -> Hm.Was(q, Hh.Y(), m, from, to, top, full, e0, next0, g0, e, olds, ds):
   match ct:
     case (+q1, (+pq, (+ql, (+sz, _)))):
       (ti, (le0, ((p, (ee, (yp, pm))), (U32.mul(U32.from_nat(q1), 16384), (sizes(bs, ds, 1, 0, U32.mul(U32.from_nat(q1), 16384), Hk.kept.cell(flat, vs, bs, two, n, tb, k, z, le, 0, cs, ds, {==}, {==}, h, r), sz),

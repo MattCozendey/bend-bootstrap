@@ -99,12 +99,16 @@ def goods(rs: Re.Recs(), +ids: Re.Nats(), +id: Nat, +i: U32, +h: S.Yes(S.Nats.ha
     case Con{Re.Rec{+k, +j, +x}, +rest} Tuple{a, v}:
       (F.one(ids, 2, 3, id, i, k, j, z => Two(z), x, h, p, goods.right(ids, k, j, x, a)), goods(rest, ids, id, i, h, p, v))
 
+def quiet.on(+u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +i: U32, e: {Me.Read(w, 1, U32.add(Ls.At(id), i)) == Me.Read(u, 1, U32.add(Ls.At(id), i)) : Mu()}, q: N.Word.quiet(u, id, i)) -> N.Word.quiet(w, id, i):
+  (+y, (a, z)) = q
+  (y, (Equal.trans(Mu(), Me.Read(w, 1, U32.add(Ls.At(id), i)), Me.Read(u, 1, U32.add(Ls.At(id), i)), Some{y}, e, a), z))
+
 def comes.on(+u: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +e: U32, +o: Nat, +id: Nat, +i: U32, h: H.Half(u, w, id, i, x => Two(x)), c: N.Word.comes(u, two, e, o, id, i, 2), k: N.Echo.waits(u, two, e, o, id, i, 2) -> N.Echo.waits(w, two, e, o, id, i, 2)) -> N.Word.comes(w, two, e, o, id, i, 2):
   match h c:
     case Inl{+e1} Inl{+a}:
       Inl{Equal.trans(Mu(), Me.Read(w, 1, U32.add(Ls.At(id), i)), Me.Read(u, 1, U32.add(Ls.At(id), i)), Some{2}, e1, a)}
-    case Inl{_} Inr{a}:
-      Inr{k(a)}
+    case Inl{e1} Inr{Tuple{q, a}}:
+      Inr{(quiet.on(u, w, id, i, e1, q), k(a))}
     case Inr{Tuple{+x, Tuple{a, b}}} _:
       Inl{(%b : S.Note.is(w, id, i, _); a)}
 

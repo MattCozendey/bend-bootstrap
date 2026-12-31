@@ -489,20 +489,20 @@ def quits(+bs: Mm.Buffers, +two: Nat, +l: Nat, +r: U32, +id: Nat, +hr: S.Yes(U32
   +e = Equal.sym(U32, Me.Bit(U32.is_eq(r, 1)), r, Br.bit.of(r, hr))
   quits.at(U32.is_eq(r, 1), bs, two, l, id, sm, nr, (%e : C.Quits(bs, two, l, _); h), (%e : N.Lane.link(bs, two, l, G.At.echo(), Owed(id, _)); k))
 
-def word.if(z: Bool, +bs: Mm.Buffers, +two: Nat, +l: Nat, +r: U32, +e: U32, +id: Nat, +j: Nat, +x: U32, +ez: {Nat.is_eq(j, l) == z : Bool}, +hr: S.Yes(U32.is_lt(r, 2)), +sm: Sw.Small(two), +nr: Mn.Near(1n+id), h: C.Quits(bs, two, l, r), +a: Gc.Le(l, j), b: Gc.Le(1n+j, N.Lanes.most()), c: N.Lane.link(bs, two, j, G.At.epoch(), e),
+def word.if(z: Bool, +bs: Mm.Buffers, +two: Nat, +l: Nat, +r: U32, +e: U32, +id: Nat, +j: Nat, +x: U32, +ez: {Nat.is_eq(j, l) == z : Bool}, w: N.Word.quiet(bs, id, U32.add(2, r)), +hr: S.Yes(U32.is_lt(r, 2)), +sm: Sw.Small(two), +nr: Mn.Near(1n+id), h: C.Quits(bs, two, l, r), +a: Gc.Le(l, j), b: Gc.Le(1n+j, N.Lanes.most()), c: N.Lane.link(bs, two, j, G.At.epoch(), e),
     d: N.Lane.link(bs, two, j, G.At.echo(), Owed(id, r)), f: N.Lane.link(bs, two, j, U32.inc(G.At.echo()), x)) -> N.Word.comes(bs, two, e, 1n+l, id, U32.add(2, r), x):
   match z:
     case True{}:
       Empty.absurd(N.Word.comes(bs, two, e, 1n+l, id, U32.add(2, r), x), quits(bs, two, l, r, id, hr, sm, nr, h, (%K.eq.nat(j, l, ez) : N.Lane.link(bs, two, _, G.At.echo(), Owed(id, r)); d)))
     case False{}:
-      Inr{(j, (next(l, j, a, ez), (b, (c, (d, f)))))}
+      Inr{(w, (j, (next(l, j, a, ez), (b, (c, (d, f))))))}
 
 def word(+bs: Mm.Buffers, +two: Nat, +l: Nat, +r: U32, +e: U32, +id: Nat, +x: U32, +hr: S.Yes(U32.is_lt(r, 2)), +sm: Sw.Small(two), +nr: Mn.Near(1n+id), q: C.Quits(bs, two, l, r), h: N.Word.comes(bs, two, e, l, id, U32.add(2, r), x)) -> N.Word.comes(bs, two, e, 1n+l, id, U32.add(2, r), x):
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{(+j, (a, (b, (c, (d, f)))))}:
-      word.if(Nat.is_eq(j, l), bs, two, l, r, e, id, j, x, {==}, hr, sm, nr, q, a, b, c, d, f)
+    case Inr{(w, (+j, (a, (b, (c, (d, f))))))}:
+      word.if(Nat.is_eq(j, l), bs, two, l, r, e, id, j, x, {==}, w, hr, sm, nr, q, a, b, c, d, f)
 
 # The values
 # ----------

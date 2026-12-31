@@ -83,11 +83,11 @@ def words.no(xs: H.Mem(), +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U3
 # The pages
 # ---------
 
-def counts(+bs: Mm.Buffers, +ds: Mm.Buffers, +p: Nat, +sz: {W.Size(ds, 2) == W.Size(bs, 2) : Maybe<&2, U32>}, k1: C.Kept(bs, ds, 0, 36), k2: C.Kept(bs, ds, 0, 37), k3: C.Kept(bs, ds, 0, 38), k4: C.Kept(bs, ds, 0, 39), x: Ls.Counts(bs, 2, 18n, p)) -> Ls.Counts(ds, 2, 18n, p):
+def counts(+w: Bool, +bs: Mm.Buffers, +ds: Mm.Buffers, +p: Nat, +sz: {W.Size(ds, 2) == W.Size(bs, 2) : Maybe<&2, U32>}, k1: C.Kept(bs, ds, 0, 36), k2: C.Kept(bs, ds, 0, 37), k3: C.Kept(bs, ds, 0, 38), k4: C.Kept(bs, ds, 0, 39), x: Ls.Counts(w, bs, 2, 18n, p)) -> Ls.Counts(w, ds, 2, 18n, p):
   match k1 k2 k3 k4 x:
     case Tuple{e1, _} Tuple{e2, _} Tuple{e3, _} Tuple{e4, _} Tuple{+q, Tuple{a, Tuple{b, Tuple{c, Tuple{Tuple{d1, d2}, Tuple{d3, d4}}}}}}:
-      (q, (a, (b, (Equal.trans(Maybe<&2, U32>, W.Size(ds, 2), W.Size(bs, 2), Some{U32.mul(U32.from_nat(q), 16384)}, sz, c), ((Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 36), Me.Read(bs, 0, 36), Some{U32.from_nat(p)}, e1, d1), Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 37), Me.Read(bs, 0, 37), Some{0}, e2, d2)),
-        (Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 38), Me.Read(bs, 0, 38), Some{U32.from_nat(q)}, e3, d3), Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 39), Me.Read(bs, 0, 39), Some{0}, e4, d4)))))))
+      (q, (a, (b, (Equal.trans(Maybe<&2, U32>, W.Size(ds, 2), W.Size(bs, 2), Some{U32.mul(U32.from_nat(q), 16384)}, sz, c), ((Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 36), Me.Read(bs, 0, 36), Some{Ls.Shown(w, p)}, e1, d1), Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 37), Me.Read(bs, 0, 37), Some{0}, e2, d2)),
+        (Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 38), Me.Read(bs, 0, 38), Some{Ls.Shown(w, q)}, e3, d3), Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 39), Me.Read(bs, 0, 39), Some{0}, e4, d4)))))))
 
 def size.of(+bs: Mm.Buffers, +ds: Mm.Buffers, k: C.Kept(bs, ds, 2, 0)) -> {W.Size(ds, 2) == W.Size(bs, 2) : Maybe<&2, U32>}:
   match k:
@@ -177,12 +177,12 @@ def blank.arrays(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U
   match x:
     case (+a, (+p, (+ws, (+ef, ((+fi, tl), (hh, ct)))))):
       %Equal.sym(Nt.Wd, f, Go.Blank(a, p, ws), ef) : Ls.Arrays(_, nn, ds)
-      (blank(nn, a, bs, cs, ds, e, hh, ws, words.yes(ws, vs, bs, two, n, tb, k, z, le, cs, ds, nn, 7n, {==}, fi, h, r, tl), c), counts(bs, ds, p, clean.size(bs, cs, ds, e, c), Hk.kept.ctl(True{}, vs, bs, two, n, tb, k, z, le, 36, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(True{}, vs, bs, two, n, tb, k, z, le, 37, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(True{}, vs, bs, two, n, tb, k, z, le, 38, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(True{}, vs, bs, two, n, tb, k, z, le, 39, cs, ds, {==}, {==}, {==}, h, r), ct))
+      (blank(nn, a, bs, cs, ds, e, hh, ws, words.yes(ws, vs, bs, two, n, tb, k, z, le, cs, ds, nn, 7n, {==}, fi, h, r, tl), c), counts(Lr.Nums.has_host(nn), bs, ds, p, clean.size(bs, cs, ds, e, c), Hk.kept.ctl(True{}, vs, bs, two, n, tb, k, z, le, 36, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(True{}, vs, bs, two, n, tb, k, z, le, 37, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(True{}, vs, bs, two, n, tb, k, z, le, 38, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(True{}, vs, bs, two, n, tb, k, z, le, 39, cs, ds, {==}, {==}, {==}, h, r), ct))
 
 def none.arrays(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +nn: Lr.Nums, +f: Nt.Wd, +h: Hk.Ready(False{}, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(False{}, vs, bs, two, n, tb, k, z, le, cs, ds), x: Ls.Arrays(f, nn, bs)) -> Ls.Arrays(f, nn, ds):
   match x:
     case (w, ct):
-      (words.no(Nt.Flat.ws(f), vs, bs, two, n, tb, k, z, le, cs, ds, nn, 0n, h, r, w), counts(bs, ds, Nt.Flat.pages(f), size.of(bs, ds, word.no(vs, bs, two, n, tb, k, z, le, cs, ds, 0, h, r)), Hk.kept.ctl(False{}, vs, bs, two, n, tb, k, z, le, 36, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(False{}, vs, bs, two, n, tb, k, z, le, 37, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(False{}, vs, bs, two, n, tb, k, z, le, 38, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(False{}, vs, bs, two, n, tb, k, z, le, 39, cs, ds, {==}, {==}, {==}, h, r), ct))
+      (words.no(Nt.Flat.ws(f), vs, bs, two, n, tb, k, z, le, cs, ds, nn, 0n, h, r, w), counts(Lr.Nums.has_host(nn), bs, ds, Nt.Flat.pages(f), size.of(bs, ds, word.no(vs, bs, two, n, tb, k, z, le, cs, ds, 0, h, r)), Hk.kept.ctl(False{}, vs, bs, two, n, tb, k, z, le, 36, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(False{}, vs, bs, two, n, tb, k, z, le, 37, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(False{}, vs, bs, two, n, tb, k, z, le, 38, cs, ds, {==}, {==}, {==}, h, r), Hk.kept.ctl(False{}, vs, bs, two, n, tb, k, z, le, 39, cs, ds, {==}, {==}, {==}, h, r), ct))
 
 # LEMMA
 def arrays(flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +nn: Lr.Nums, +f: Nt.Wd, +h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(flat, vs, bs, two, n, tb, k, z, le, cs, ds), +e: {Mm.Buffers.at(ds, 2) == Mm.Buffers.at(cs, 2) : Maybe<&2, Mm.Buffer>}, +c: H2.Clean(flat, bs, cs), x: Go.Arrays.words(flat, nn, f, bs)) -> Ls.Arrays(f, nn, ds):

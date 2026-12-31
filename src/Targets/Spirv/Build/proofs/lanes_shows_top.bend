@@ -60,7 +60,7 @@ def count(l: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +e: Wa.Same0(v, u)) -> Ca.Coun
     case 1n+_:
       Wa.read0(v, u, e, 32)
 
-def counts(+u: Mm.Buffers, +v: Mm.Buffers, +p: Nat, +e: Wa.Same0(v, u), +z: {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}, h: Ls.Counts(v, 1, 16n, p)) -> Ls.Counts(u, 1, 16n, p):
+def counts(+u: Mm.Buffers, +v: Mm.Buffers, +p: Nat, +e: Wa.Same0(v, u), +z: {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}, h: Ls.Counts(True{}, v, 1, 16n, p)) -> Ls.Counts(True{}, u, 1, 16n, p):
   (+q, (a, (b, (s, ((c1, c2), (c3, c4)))))) = h
   (q, (a, (b, (Equal.trans(Maybe<&2, U32>, W.Size(u, 1), W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, z, s),
     ((Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 32), Me.Read(v, 0, 32), Some{U32.from_nat(p)}, Wa.read0(v, u, e, 32), c1), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 33), Me.Read(v, 0, 33), Some{0}, Wa.read0(v, u, e, 33), c2)),
