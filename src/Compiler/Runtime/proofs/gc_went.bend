@@ -303,6 +303,10 @@ def stay.at(x: Sp.Tree, +ss: Steps(), +m: Words(), +n: Words(), +new: Spots(), +
 def stay(+x: Sp.Tree, +m: Words(), +n: Words(), +new: Spots(), +old: Spots(), +a: Nat, +b: Nat, sn: Stays(new, m, n), so: Stays(old, m, n), e: {Hp.Mem.words(Sp.Tree.count(x), n, b) == Hp.Mem.words(Sp.Tree.count(x), m, a) : Words()}, h: Sp.Holds.list(x, m, new, old, a)) -> Went(x, m, a, n, b):
   (Nil{}, stay.at(x, Nil{}, m, n, new, old, Unit{}, Unit{}, sn, so, Sp.At.list{a}, Sp.At.list{b}, e, h))
 
+def kept(+x: Sp.Tree, +m: Words(), +n: Words(), +ps: Spots(), +a: Nat, +b: Nat, k: Hp.Keeps(m, Nil{}, ps, n, Nil{}, ps), e: {Hp.Mem.words(Sp.Tree.count(x), n, b) == Hp.Mem.words(Sp.Tree.count(x), m, a) : Words()}, h: Sp.Holds.list(x, m, Nil{}, ps, a)) -> Went(x, m, a, n, b):
+  (_, (+so, (_, (_, +bot)))) = k
+  stay(x, m, n, Nil{}, ps, a, b, (Unit{}, bot), (so, bot), e, h)
+
 # A move of cells
 # ---------------
 
