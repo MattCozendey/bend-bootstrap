@@ -83,12 +83,15 @@ def Regs(l: Nat, +two: Nat) -> Parts():
     case 1n+p:
       [Part{Nat.add(128n, Nat.mul(32n, two)), 2n+p}]
 
+def Slice(+l: Nat, +two: Nat, +b: Bool, +w: U32) -> Parts():
+  And(Regs(l, two), Links(l, b, w))
+
 def Slices(k: Nat, +l: Nat, +two: Nat, +b: Bool, +w: U32) -> Parts():
   match k:
     case 0n:
       Nil{}
     case 1n+p:
-      And(Regs(l, two), And(Links(l, b, w), Slices(p, 1n+l, two, b, w)))
+      And(Slice(l, two, b, w), Slices(p, 1n+l, two, b, w))
 
 def Counts(k: Nat, +l: Nat) -> Parts():
   match k:
