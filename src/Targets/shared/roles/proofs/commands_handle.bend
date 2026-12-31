@@ -413,3 +413,136 @@ def slice.body(+x: Cs.Env, +fine: Cs.Env.fine(x), +lk: Linked(x), +t: Nat, +m: T
             (%Equal.sym(Nt.Wd, Kd.Kids.ok(kids, xs, Nt.Wd.num{0n}), Hd.Kids.word(all, Nt.Wd.num{0n}), okw) : Do.Does(Bk.TC(x), q, Ls8(x, w1, root, n, cell, Fs.Wd.u32(c), Nt.Wd.adr{t}, _, Fs.Wd.u32(lb)), Sl2.St(x, h, m4), Cs.E.fs(x), z); d))))),
     after(all, x, fine, linked.slots(x, lk), linked.read(x, lk), t, h, m4, new, old, ss, xs, live0, live, ok4, ev, got, seen, i, vs, Pre4(pre, cell, kids, body), body, zs, lb, slice,
       held.of(all, x, fine, t, up, m2, new, old, ss, xs, live0, got, seen, kids, vs, pre2, Nt.Wd.num{By.len(Pre4(pre, cell, kids, body))}, vals, ok3, {==}), means, w1, root, n, cell, Fs.Wd.u32(c), f, q, steps, Me.get.same(m3, 24n, Nt.Wd.num{By.len(Pre4(pre, cell, kids, body))}), ends.low(x, fine), ends.pages(x, fine)))
+
+# The end
+# -------
+
+# the word w is what the slot of the root has: none, or a value of ss
+def Rooted(+x: Cs.Env, +root: U32, +o: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +w: Nt.Wd) -> Data:
+  Gc.Alt({w == Nt.Wd.none{} : Nt.Wd}, Hp.Ex(Fl.Val, v => Gc.And({H.Seens.at(ss, Nu.Cell(root)) == Some{H.Seen{2n, v}} : Ts.X()}, Gc.And({Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}, Ah.Holds(Re.Tree.of(v), o, new, old, w)))))
+
+# the run r ends after the slices, at the place p, with left bytes of the row
+def Handled(+x: Cs.Env, +got: Pr.Blocks(), +root: U32, +p: Nat, +left: Nat, +r: Nt.Res) -> Data:
+  Hp.Ex(Nat, h => Hp.Ex(T.Mem(), o => Hp.Ex(H.Seens(), ss => Hp.Ex(T.Slots(), xs => Hp.Ex(Cs.Spots(), new => Hp.Ex(Cs.Spots(), old => Hp.Ex(Nt.Wd, w => Gc.And({r == Nt.Res.ret{w, Sl2.St(x, h, o)} : Nt.Res},
+    Gc.And(Cs.Inv(x, Cs.Now{h, o, new, old, ss, xs}), Gc.And(H.Got.seen(got, Cs.E.cs(x), ss), Gc.And(Gc.Le(Nat.add(left, h), Bk.Lim(x)), Gc.And({Nt.Mem.get(o, 24n) == Nt.Wd.num{p} : Nt.Wd}, Rooted(x, root, o, new, old, ss, w)))))))))))))
+
+# the code that reads the slot of the root
+def Look(+x: Cs.Env) -> Nt.Ins:
+  Ss.Slot.is(Ss.Slots{Cs.E.a(x), Cs.E.c(x)}, Ss.Slot.cell(Rt.L(2n)), Ss.State.value{}, Nt.Ins.ret{Ss.Slot.value(Ss.Slots{Cs.E.a(x), Cs.E.c(x)}, Ss.Slot.cell(Rt.L(2n)))}, Cm.Ret.none())
+
+def Last(+x: Cs.Env, +w1: Nt.Wd, +root: U32) -> T.Mem():
+  [Nt.Wd.adr{Cs.E.e(x)}, w1, Fs.Wd.u32(root), Nt.Wd.num{0n}]
+
+# w: what the slot gives
+def Looked(+x: Cs.Env, +root: U32, +h: Nat, +o: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +q: Nat, +ls: T.Mem()) -> Data:
+  Hp.Ex(Nt.Wd, w => Gc.And(Do.Does(Look(x), q, ls, Sl2.St(x, h, o), Cs.E.fs(x), Nt.Res.ret{w, Sl2.St(x, h, o)}), Rooted(x, root, o, new, old, ss, w)))
+
+def look.no(+x: Cs.Env, +root: U32, +h: Nat, +o: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +q: Nat, +ls: T.Mem(), +j: Nat, +hs: R.Num(o, Hp.Regs.at(Cs.E.r(x), h), Cs.E.g(x), ls, Ss.Slot.state(Ss.Slots{Cs.E.a(x), Cs.E.c(x)}, Ss.Slot.cell(Rt.L(2n))), j), +ne: {Nat.is_eq(j, 3n) == False{} : Bool}) -> Looked(x, root, h, o, new, old, ss, q, ls):
+  (Nt.Wd.none{}, (Inr{(R.test.of(o, Hp.Regs.at(Cs.E.r(x), h), Cs.E.g(x), ls, Nt.Test.eq{}, Ss.Slot.state(Ss.Slots{Cs.E.a(x), Cs.E.c(x)}, Ss.Slot.cell(Rt.L(2n))), Rt.N(3n), j, 3n, False{}, hs, {==}, (%Equal.sym(Bool, Nat.is_eq(j, 3n), False{}, ne) : {Some{_} == Some{False{}} : Maybe<&2, Bool>}; {==})),
+    (Nt.Wd.none{}, ({==}, {==})))}, Inl{{==}}))
+
+def look.by(s: T.Slot(), +t: Ts.X(), +x: Cs.Env, +fine: Cs.Env.fine(x), +root: U32, +h: Nat, +o: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +q: Nat, +ls: T.Mem(), +e2: {Nt.State.exp(Sl2.St(x, h, o), Rt.L(2n), ls) == Some{Fs.Wd.u32(root)} : Maybe<&2, Nt.Wd>}, +tb: T.Table(xs, o, Cs.E.a(x), Cs.E.c(x)),
+  +es: {T.At(xs, Nu.Cell(root)) == s : T.Slot()}, +et: {H.Seens.at(ss, Nu.Cell(root)) == t : Ts.X()}, +hs: R.Num(o, Hp.Regs.at(Cs.E.r(x), h), Cs.E.g(x), ls, Ss.Slot.state(Ss.Slots{Cs.E.a(x), Cs.E.c(x)}, Ss.Slot.cell(Rt.L(2n))), T.Slot.state(s)), d: H.Seen.held(t, s, o, new, old)) -> Looked(x, root, h, o, new, old, ss, q, ls):
+  match s t es hs d:
+    case None{} t _ hs _: look.no(x, root, h, o, new, old, ss, q, ls, 0n, hs, {==})
+    case Some{T.Full{0n, _}} t _ hs _: look.no(x, root, h, o, new, old, ss, q, ls, 1n, hs, {==})
+    case Some{T.Full{1n, _}} t _ hs _: look.no(x, root, h, o, new, old, ss, q, ls, 2n, hs, {==})
+    case Some{T.Full{3n+(+j), _}} t _ hs _: look.no(x, root, h, o, new, old, ss, q, ls, 4n+j, hs, {==})
+    case Some{T.Full{2n, +w}} None{} _ _ e: Empty.absurd(Looked(x, root, h, o, new, old, ss, q, ls), e)
+    case Some{T.Full{2n, +w}} Some{H.Seen{+n, +v}} +es +hs Tuple{+en, Tuple{+good, +hold}}:
+      +i = Ss.Slot.cell(Rt.L(2n))
+      +r = {Hp.Regs.at(Cs.E.r(x), h) : Gc.Regs}
+      (w, (Inl{(R.test.of(o, r, Cs.E.g(x), ls, Nt.Test.eq{}, Ss.Slot.state(Ss.Slots{Cs.E.a(x), Cs.E.c(x)}, i), Rt.N(3n), 3n, 3n, True{}, hs, {==}, {==}),
+          (w, (R.value.exp(xs, o, r, Cs.E.g(x), Cs.E.a(x), Cs.E.c(x), Cs.E.end(x), Cs.fine.place(x, fine), ls, i, Nu.Cell(root), tb, Nu.cell.exp(o, r, Cs.E.g(x), ls, Rt.L(2n), root, e2), 2n, w, es), {==})))},
+        Inr{(v, ((%Equal.sym(Nat, 2n, n, en) : {H.Seens.at(ss, Nu.Cell(root)) == Some{H.Seen{_, v}} : Ts.X()}; et), (good, hold)))}))
+
+def look(+x: Cs.Env, +fine: Cs.Env.fine(x), +root: U32, +h: Nat, +o: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +q: Nat, +ls: T.Mem(), +e2: {Nt.State.exp(Sl2.St(x, h, o), Rt.L(2n), ls) == Some{Fs.Wd.u32(root)} : Maybe<&2, Nt.Wd>}, +ok: Cs.Mem.ok(x, o, new, old, ss, xs)) -> Looked(x, root, h, o, new, old, ss, q, ls):
+  +tb = Sl2.slots.used(x, o, new, old, ss, xs, ok)
+  +r = {Hp.Regs.at(Cs.E.r(x), h) : Gc.Regs}
+  look.by(T.At(xs, Nu.Cell(root)), H.Seens.at(ss, Nu.Cell(root)), x, fine, root, h, o, new, old, ss, xs, q, ls, e2, tb, {==}, {==},
+    R.state.exp(xs, o, r, Cs.E.g(x), Cs.E.a(x), Cs.E.c(x), Cs.E.end(x), Cs.fine.place(x, fine), ls, Ss.Slot.cell(Rt.L(2n)), Nu.Cell(root), tb, Nu.cell.exp(o, r, Cs.E.g(x), ls, Rt.L(2n), root, e2)), Ts.held.at(ss, xs, Nu.Cell(root), o, new, old, slots.held(x, o, new, old, ss, xs, ok)))
+
+def end.of(+x: Cs.Env, +fine: Cs.Env.fine(x), +lk: Linked(x), +t: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +up: Gc.Le(Gc.Regs.hp(Cs.E.r(x)), t), +live: Cs.Live(x, t, new, old), +ev: Hd.Evens(Cs.E.k(x), Cs.E.ss0(x), ss), +got: Pr.Blocks(), +seen: H.Got.seen(got, Cs.E.cs(x), ss), +p: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, t), Bk.Lim(x)), +root: U32, +q: Nat,
+  +ok: Cs.Mem.ok(x, Nt.Wds.set(m, 24n, Nt.Wd.num{p}), new, old, ss, xs), l: Looked(x, root, t, Nt.Wds.set(m, 24n, Nt.Wd.num{p}), new, old, ss, q, Last(x, Nt.Wd.num{p}, root))) -> Handled(x, got, root, p, left, Sl2.Run(x, 1n+q, p, root, 0n, t, m)):
+  match l:
+    case Tuple{+w, Tuple{+d, +rooted}}:
+      +a = {Nt.Wd.num{p} : Nt.Wd}
+      +o = {Nt.Wds.set(m, 24n, a) : T.Mem()}
+      +r = {Hp.Regs.at(Cs.E.r(x), t) : Gc.Regs}
+      (t, (o, (ss, (xs, (new, (old, (w, (Do.fun.run(Cm.Fun.handle(Sl2.Ways(x)), q, Last(x, a, root), Sl2.St(x, t, m), Cs.E.fs(x), Nt.Res.ret{w, Sl2.St(x, t, o)}, linked.handle(x, lk), {==},
+          Inl{({==}, (24n, (a, (Sl2.St(x, t, o), ({==}, ({==}, (O.store(m, r, Cs.E.g(x), Cs.E.end(x), 24n, a, ends.pages(x, fine), K.le.trans(25n, 32n, Cs.E.end(x), {==}, ends.low(x, fine)), {==}), d)))))))}),
+        (((up, live), (ev, ok)), (seen, (room, (Me.get.same(m, 24n, a), rooted))))))))))))
+
+def end(+x: Cs.Env, +fine: Cs.Env.fine(x), +lk: Linked(x), +t: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +inv: Cs.Inv(x, Cs.Now{t, m, new, old, ss, xs}), +got: Pr.Blocks(), +seen: H.Got.seen(got, Cs.E.cs(x), ss), +p: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, t), Bk.Lim(x)), +root: U32, +q: Nat) -> Handled(x, got, root, p, left, Sl2.Run(x, 1n+q, p, root, 0n, t, m)):
+  +up = Sl2.inv.up(x, t, m, new, old, ss, xs, inv)
+  +live = Sl2.inv.live(x, t, m, new, old, ss, xs, inv)
+  +ok = {Cs.mem.one(x, fine, t, up, m, new, old, ss, xs, live, 24n, Nt.Wd.num{p}, Cs.low.free(x, t, 24n, {==}, {==}, {==}), Sl2.inv.mem(x, t, m, new, old, ss, xs, inv)) : Cs.Mem.ok(x, Nt.Wds.set(m, 24n, Nt.Wd.num{p}), new, old, ss, xs)}
+  end.of(x, fine, lk, t, m, new, old, ss, xs, up, live, Sl2.inv.evens(x, t, m, new, old, ss, xs, inv), got, seen, p, left, room, root, q, ok, look(x, fine, root, t, Nt.Wds.set(m, 24n, Nt.Wd.num{p}), new, old, ss, xs, q, Last(x, Nt.Wd.num{p}, root), {==}, ok))
+
+# All slices
+# ----------
+
+# the bytes up to the end of the slices
+def Pres(ss: Sr.Slices(), +pre: Fs.Bytes()) -> Fs.Bytes():
+  match ss:
+    case Nil{}: pre
+    case Con{Pr.Slice{cell, +kids, +body}, rest}: Pres(rest, Pre(pre, cell, kids, body))
+
+def Count(ss: Sr.Slices()) -> Nat:
+  List.length(&2, Pr.Slice<Fs.Bytes()>, ss)
+
+def goes.handled(+x: Cs.Env, +fine: Cs.Env.fine(x), +lk: Linked(x), +got: Pr.Blocks(), +root: U32, +got2: Pr.Blocks(), +p: Nat, +p2: Nat, +left: Nat, +left2: Nat, +n: Nat, +t: Nat, +m: T.Mem(), +p0: Nat, +q: Nat,
+  more: @+h: Nat -> @+o: T.Mem() -> @+ss: H.Seens() -> @+xs: T.Slots() -> @+new: Cs.Spots() -> @+old: Cs.Spots() -> @+inv: Cs.Inv(x, Cs.Now{h, o, new, old, ss, xs}) -> @+seen: H.Got.seen(got, Cs.E.cs(x), ss) -> @+room: Gc.Le(Nat.add(left, h), Bk.Lim(x)) -> Handled(x, got2, root, p2, left2, Sl2.Run(x, q, p, root, n, h, o)),
+  g: Bk.Goes(x, Body(x), q, Start(x, Nt.Wd.num{p0}, root, n), Sl2.St(x, t, m), got, p, root, n, left)) -> Handled(x, got2, root, p2, left2, Sl2.Run(x, 1n+q, p0, root, 1n+n, t, m)):
+  match g:
+    case Tuple{+h, Tuple{+o, Tuple{+ss, Tuple{+xs, Tuple{+new, Tuple{+old, Tuple{+inv, Tuple{+seen, Tuple{+room, +d}}}}}}}}}:
+      +z = {Sl2.Run(x, q, p, root, n, h, o) : Nt.Res}
+      %Equal.sym(Nt.Res, Sl2.Run(x, 1n+q, p0, root, 1n+n, t, m), z, Do.fun.run(Cm.Fun.handle(Sl2.Ways(x)), q, Start(x, Nt.Wd.num{p0}, root, n), Sl2.St(x, t, m), Cs.E.fs(x), z, linked.handle(x, lk), {==}, Inr{({==}, d)})) : Handled(x, got2, root, p2, left2, _)
+      more(h, o, ss, xs, new, old, inv, seen, room)
+
+def steps.more(+x: Cs.Env, +n: Nat, +u: Nat, +h: Bk.Enough(x, u)) -> Bk.Enough(x, Nat.add(n, u)):
+  K.le.trans(Nat.add(Nat.mul(2n, By.len(Cs.E.all(x))), Nat.add(40n, Cs.E.c(x))), u, Nat.add(n, u), h, L.le.up(n, u))
+
+def at.slice(+x: Cs.Env, +pre: Fs.Bytes(), +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +zs: Fs.Bytes(), +at: At(x, pre, cell, Row1(kids, body, zs))) -> {Cs.E.all(x) == Fs.Plus(Pre(pre, cell, kids, body), zs) : Fs.Bytes()}:
+  +c = Sr.Count(Ev.len(kids))
+  +lb = Sr.Count(By.len(body))
+  +pre2 = Pre2(pre, cell, kids)
+  +at2 = {at.next(x, Fs.Plus(pre, Fs.Field(cell)), c, Rb.Names(kids, Row3(body, zs)), at.next(x, pre, cell, Row1(kids, body, zs), at)) : {Cs.E.all(x) == Fs.Plus(pre2, Rb.Names(kids, Row3(body, zs))) : Fs.Bytes()}}
+  +at4 = {at.next(x, Rb.End(kids, pre2), lb, Fs.Plus(body, zs), at.names(x, pre2, kids, Row3(body, zs), at2)) : {Cs.E.all(x) == Fs.Plus(Pre4(pre, cell, kids, body), Fs.Plus(body, zs)) : Fs.Bytes()}}
+  Equal.trans(Fs.Bytes(), Cs.E.all(x), Fs.Plus(Pre4(pre, cell, kids, body), Fs.Plus(body, zs)), Fs.Plus(Pre(pre, cell, kids, body), zs), at4, Equal.sym(Fs.Bytes(), Fs.Plus(Pre(pre, cell, kids, body), zs), Fs.Plus(Pre4(pre, cell, kids, body), Fs.Plus(body, zs)), Rb.plus.plus(Pre4(pre, cell, kids, body), body, zs)))
+
+# there are fewer slices than bytes
+def count.le(+x: Cs.Env, +pre: Fs.Bytes(), +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +rest: Sr.Slices(), +tail: Fs.Bytes(), +at: At(x, pre, cell, Row1(kids, body, Sr.Slices.row(rest, tail)))) -> Gc.Le(Count(rest), By.len(Cs.E.all(x))):
+  +zs = Sr.Slices.row(rest, tail)
+  +y0 = Rb.Name(cell, Row1(kids, body, zs))
+  K.le.trans(Count(rest), By.len(zs), By.len(Cs.E.all(x)), K.le.trans(Count(rest), Nat.add(Count(rest), By.len(tail)), By.len(zs), K.le.add(Count(rest), By.len(tail)), Sr.slices.le(rest, tail)),
+    K.le.trans(By.len(zs), By.len(y0), By.len(Cs.E.all(x)), L.lin([Ev.len(kids), By.len(body), By.len(zs), By.len(y0)], L.V{2n}, L.V{3n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}], (slice.long(cell, kids, body, zs), Unit{}), {==}), rest.le(x, pre, y0, at)))
+
+# one slice, and then the others
+def slices.next(+x: Cs.Env, +fine: Cs.Env.fine(x), +lk: Linked(x), +t: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +sn: H.Seens(), +xs: T.Slots(), +inv: Cs.Inv(x, Cs.Now{t, m, new, old, sn, xs}), +got: Pr.Blocks(), +seen: H.Got.seen(got, Cs.E.cs(x), sn), +got2: Pr.Blocks(),
+  +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +rest: Sr.Slices(), +pre: Fs.Bytes(), +tail: Fs.Bytes(), +at: At(x, pre, cell, Row1(kids, body, Sr.Slices.row(rest, tail))), +room: Gc.Le(Nat.add(By.len(Rb.Name(cell, Row1(kids, body, Sr.Slices.row(rest, tail)))), t), Bk.Lim(x)), +root: U32, +u: Nat, +steps: Bk.Enough(x, u),
+  r: Reads(Rd.Names(x), got, cell, kids, body, rest, got2),
+  more: @+h: Nat -> @+o: T.Mem() -> @+ss1: H.Seens() -> @+xs1: T.Slots() -> @+new1: Cs.Spots() -> @+old1: Cs.Spots() -> @+inv1: Cs.Inv(x, Cs.Now{h, o, new1, old1, ss1, xs1}) -> @+got1: Pr.Blocks() -> @+seen1: H.Got.seen(got1, Cs.E.cs(x), ss1) -> @+e1: {Pr.Slices.read(rest, Rd.Names(x), Some{got1}) == Some{got2} : Maybe<&2, Pr.Blocks()>} ->
+    @+at1: {Cs.E.all(x) == Fs.Plus(Pre(pre, cell, kids, body), Sr.Slices.row(rest, tail)) : Fs.Bytes()} -> @+room1: Gc.Le(Nat.add(By.len(Sr.Slices.row(rest, tail)), h), Bk.Lim(x)) ->
+    Handled(x, got2, root, By.len(Pres(rest, Pre(pre, cell, kids, body))), By.len(tail), Sl2.Run(x, 1n+Nat.add(Count(rest), u), By.len(Pre(pre, cell, kids, body)), root, Count(rest), h, o))) ->
+  Handled(x, got2, root, By.len(Pres(rest, Pre(pre, cell, kids, body))), By.len(tail), Sl2.Run(x, 2n+Nat.add(Count(rest), u), By.len(pre), root, 1n+Count(rest), t, m)):
+  match r:
+    case Tuple{+vs, Tuple{+i, Tuple{+vals, Tuple{+means, +e1}}}}:
+      +zs = Sr.Slices.row(rest, tail)
+      +q = {1n+Nat.add(Count(rest), u) : Nat}
+      +n = Count(rest)
+      goes.handled(x, fine, lk, Pr.Table.put(~B.Item, got, cell, i), root, got2, By.len(Pre(pre, cell, kids, body)), By.len(Pres(rest, Pre(pre, cell, kids, body))), By.len(zs), By.len(tail), n, t, m, By.len(pre), q,
+        +h => +o => +ss1 => +xs1 => +new1 => +old1 => +inv1 => +seen1 => +room1 => more(h, o, ss1, xs1, new1, old1, inv1, Pr.Table.put(~B.Item, got, cell, i), seen1, e1, at.slice(x, pre, cell, kids, body, zs, at), room1),
+        slice.body(x, fine, lk, t, m, new, old, sn, xs, inv, got, seen, cell, kids, body, zs, i, vs, vals, means, pre, at, room, root, n, Bk.short(x, fine, n, count.le(x, pre, cell, kids, body, rest, tail, at)), q, steps.more(x, 1n+Count(rest), u, steps)))
+
+# FACT: a handle reads its slices as the law does, and gives what the slot of the root has. tail: the bytes of the row after them. After it the row
+# has as many steps left as the slices need, less one for each
+def handle.run(ss: Sr.Slices(), +x: Cs.Env, +fine: Cs.Env.fine(x), +lk: Linked(x), +t: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +sn: H.Seens(), +xs: T.Slots(), +inv: Cs.Inv(x, Cs.Now{t, m, new, old, sn, xs}), +got: Pr.Blocks(), +seen: H.Got.seen(got, Cs.E.cs(x), sn), +got2: Pr.Blocks(), +says: {Pr.Slices.read(ss, Rd.Names(x), Some{got}) == Some{got2} : Maybe<&2, Pr.Blocks()>},
+  +pre: Fs.Bytes(), +tail: Fs.Bytes(), +at: {Cs.E.all(x) == Fs.Plus(pre, Sr.Slices.row(ss, tail)) : Fs.Bytes()}, +room: Gc.Le(Nat.add(By.len(Sr.Slices.row(ss, tail)), t), Bk.Lim(x)), +root: U32, +u: Nat, +steps: Bk.Enough(x, u)) ->
+  Handled(x, got2, root, By.len(Pres(ss, pre)), By.len(tail), Sl2.Run(x, 1n+Nat.add(Count(ss), u), By.len(pre), root, Count(ss), t, m)):
+  match ss says at room:
+    case Nil{} +e _ +room:
+      %K.some.inj(Pr.Blocks(), got, got2, e) : Handled(x, _, root, By.len(pre), By.len(tail), Sl2.Run(x, 1n+u, By.len(pre), root, 0n, t, m))
+      end(x, fine, lk, t, m, new, old, sn, xs, inv, got, seen, By.len(pre), By.len(tail), room, root, u)
+    case Con{Pr.Slice{+cell, +kids, +body}, +rest} +e +at +room: slices.next(x, fine, lk, t, m, new, old, sn, xs, inv, got, seen, got2, cell, kids, body, rest, pre, tail, at, room, root, u, steps, reads(Rd.Names(x), got, cell, kids, body, rest, got2, e),
+      +h => +o => +ss1 => +xs1 => +new1 => +old1 => +inv1 => +got1 => +seen1 => +e1 => +at1 => +room1 => handle.run(rest, x, fine, lk, h, o, new1, old1, ss1, xs1, inv1, got1, seen1, got2, e1, Pre(pre, cell, kids, body), tail, at1, room1, root, u, steps))
