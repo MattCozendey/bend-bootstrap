@@ -191,11 +191,11 @@ def gathers(g: N.Prog, +i: Maybe<&2, N.Far>, +l: Nat, +own: Maybe<&2, S.Own>, +c
 
 def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: L.Entries(), +q: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, N.Prog.two(g), v, u), h: N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, v)) -> N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, u):
   match h:
-    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, c1}}}}}}}}}}}:
+    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, c2}}}}}}}}}}}}:
       +two = {N.Prog.two(g) : Nat}
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+L.Len(es)))
       (x, (o, (m, (ns, (L.held(l, N.Prog.layout(g), ns, cs, p, m, b, r, two, o, v, u, s, a1), (L.scan.same(b, r, two, o, v, u, s, a2), (L.saved(x, b, r, two, v, u, s, a3), (a4, (Q.link(b, r, two, v, u, 17n, 4, s, {==}, {==}, a5), (Q.link(b, r, two, v, u, 21n, 1, s, {==}, {==}, a6),
-        ((Q.link(b, r, two, v, u, 20n, k, s, {==}, {==}, a7), (Q.link(b, r, two, v, u, 44n, k, s, {==}, {==}, a8), Q.link(b, r, two, v, u, 45n, k, s, {==}, {==}, a9))), L.waits(b, r, two, v, u, own, es, id, s, c1))))))))))))
+        ((Q.link(b, r, two, v, u, 20n, k, s, {==}, {==}, a7), (Q.link(b, r, two, v, u, 44n, k, s, {==}, {==}, a8), Q.link(b, r, two, v, u, 45n, k, s, {==}, {==}, a9))), (L.waits(b, r, two, v, u, own, es, id, s, c1), L.space.regs(N.Prog.nums(g), p, b, r, two, v, u, s, c2)))))))))))))
 
 # words of control that stand in the memory: a parked place
 def parked.words(n: Nat, +f: U32, +o: Mm.Buffers, +i: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +j: Nat, +e: L.Memory.same(v, u), h: S.Words.both(n, o, f, i, v, 1, j)) -> S.Words.both(n, o, f, i, u, 1, j):

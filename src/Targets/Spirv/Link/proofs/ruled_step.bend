@@ -11,9 +11,11 @@ import ../../Machine/proofs/host/rule.bend as Sure
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/over.bend as Ov
+import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ./frames.bend as Fr
 import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/host/sure.bend as Sl0
 import ./step.bend as Own
 
 # Generated from step.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
@@ -33,7 +35,7 @@ def WokeCalm(+ru: Qr.Rule, -c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt:
 def wake.idle.of(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +ts: List<&2, Sv.Spirv.Round>, +io: Own.Streams, +most: U32, +a: U32, +n: U32,
   +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
-  +m5: Mm.Buffers, e: {Sure.Step(ru, c, most) == Md.Serve(0, m5, a, n, Own.Rest(ts, io), most) : Md.Cfg},
+  +m5: Mm.Buffers, e: {Sure.Step(ru, c, most) == Sl0.After(0, Md.Serve(0, m5, a, n, Own.Rest(ts, io), most), most) : Md.Cfg},
   k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
   WokeCalm(ru, c, m, pc, fp, alt, sp, two, acc, io, most):
   +t = Sv.Spirv.turn(ts)
@@ -43,8 +45,7 @@ def wake.idle.of(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +
   (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Sv.Spirv.Round, ts),
     ({==}, (Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, Md.Ready(m5, t), l, Ov.ready(m5, t, g5)),
       (Own.calm.ready(m5, t, two, g5, one5, r4_5),
-       (Aw.kept.move(Sure.Step(ru, c, most), Md.Next(m5, Own.Rest(ts, io)), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, Own.grants(io), Own.inputs(io), Own.replies(io)), e,
-          Ov.next(m5, ts, Own.grants(io), Own.inputs(io), Own.replies(io), pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k)),
+       (Aw.kept.move(Sure.Step(ru, c, most), Sl0.Idle(Md.Gives(most), Md.Next(m5, Own.Rest(ts, io))), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, Own.grants(io), Own.inputs(io), Own.replies(io)), e, Ac.idle(Md.Gives(most), Md.Next(m5, Own.Rest(ts, io)), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, Own.grants(io), Own.inputs(io), Own.replies(io)), Ov.next(m5, ts, Own.grants(io), Own.inputs(io), Own.replies(io), pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k))),
         Na.bits.le(t)))))))))))
 
 def wake.idle.in(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,

@@ -98,13 +98,13 @@ def echoes() -> Echo.law():
   +vs => +bs => +two => +l => +n => +b => +c => +id => +x => +v => +e => +sm => +fi => +r => +ha => +vw => +hp => +ho => g2 => g3 => echo.of(vs, bs, two, l, n, b, c, id, x, v, e, sm, fi, r, ha, vw, hp, ho, g2, g3)
 
 # What N.Said.now asks of a word stays: the record has it, or this lane still has to write it. o: the lanes that had their turn
-def comes(c: Bool, b: Bool, +cs: Mm.Buffers, +two: Nat, +l: Nat, +id: Nat, +x: U32, +e: U32, +o: Nat, +ol: Li.Le(o, l), +hl: Li.Le(1n+l, N.Lanes.most()), h: Echoed(c, b, cs, two, l, id, x, e)) -> N.Word.comes(cs, two, e, o, id, U32.add(2, Me.Bit(c)), x):
+def comes(c: Bool, b: Bool, +cs: Mm.Buffers, +two: Nat, +l: Nat, +id: Nat, +x: U32, +e: U32, +o: Nat, +ol: Li.Le(o, l), +hl: Li.Le(1n+l, N.Lanes.most()), +q: N.Word.quiet(cs, id, U32.add(2, Me.Bit(c))), h: Echoed(c, b, cs, two, l, id, x, e)) -> N.Word.comes(cs, two, e, o, id, U32.add(2, Me.Bit(c)), x):
   match c b h:
     case False{} False{} Tuple{+u, Tuple{+vw, Tuple{+ep, Tuple{+ec, +ev}}}}:
-      Inr{(l, (ol, (hl, ((u, (vw, ep)), ((u, (vw, ec)), (u, (vw, ev)))))))}
+      Inr{(q, (l, (ol, (hl, ((u, (vw, ep)), ((u, (vw, ec)), (u, (vw, ev))))))))}
     case False{} True{} Tuple{n, _}:
       Inl{n}
     case True{} False{} Tuple{n, _}:
       Inl{n}
     case True{} True{} Tuple{+u, Tuple{+vw, Tuple{+ep, Tuple{+ec, +ev}}}}:
-      Inr{(l, (ol, (hl, ((u, (vw, ep)), ((u, (vw, ec)), (u, (vw, ev)))))))}
+      Inr{(q, (l, (ol, (hl, ((u, (vw, ep)), ((u, (vw, ec)), (u, (vw, ev))))))))}

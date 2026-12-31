@@ -23,6 +23,7 @@ import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../Machine/proofs/operand_memory.bend as Om
 import ../../Machine/proofs/answers.bend as An
 import ../../Machine/proofs/pages.bend as Pa
+import ../../Machine/proofs/arrays.bend as Aa
 import ../../Model/shared/memory.bend as Mm
 import ../../Build/group.bend as Bg
 import ../../Code/impl.bend as Cd
@@ -333,6 +334,9 @@ def Arg.answer(o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m
 def Arg.pages(o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
   K.P2(Pa.operand_Arg(o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
 
+def Arg.arrays(o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
+  K.P2(Aa.operand_Arg(o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
+
 # what the operation of a turn does, wherever the turn is
 def Does(+zo: Ck.Rule, +n: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32) -> Type:
   Sigma<&2, &1, Qu.Is(n), _ => @+two: U32 -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+e: U32 -> @+d: U32 -> @+m: Mm.Buffers -> Rl.Mem(zo, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m)>
@@ -359,6 +363,10 @@ def less(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: 
 def less.pages(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins.pages(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
   h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Rl.Turns.pages(ru, two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
   (Rl.fine.pages(ru, Ts.Test(1, neg), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, below(neg)), Pa.tests_turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, Rl.pages.plain(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i), h, t))
+
+def less.arrays(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins.arrays(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
+  h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Rl.Turns.arrays(ru, two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
+  (Rl.fine.arrays(ru, Ts.Test(1, neg), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, below(neg)), Aa.tests_turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, Rl.arrays.plain(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i), h, t))
 
 # A cell that the rule allows
 # ---------------------------

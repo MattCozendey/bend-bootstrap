@@ -10,7 +10,7 @@ body=body.replace('two: U32','two: Ck.Rule')
 body=re.sub(r'(U32\.is_eq\((?:b|c|_)), 0\)',r'\1, 1)',body)
 cut('Word.quiet',''); cut('word.quiet',''); cut('or.map','')
 cut('Place.quiet','')
-for n in re.findall(r'(?m)^def ((?:pages|answer)(?:\.\w+)?|loose|none)\(',body): cut(n,'') # what a stricter turn may, a looser one may too: there is one kind here
+for n in re.findall(r'(?m)^def ((?:pages|answer|arrays|none)(?:\.\w+)?|loose)\(',body): cut(n,'') # what a stricter turn may, a looser one may too: there is one kind here
 body=body.replace('Place.quiet(w, i)','False{}').replace('Place.quiet(w, e)','False{}').replace('Place.quiet(_, e)','False{}').replace('Place.quiet(v, e)','False{}')
 a=body.index('def place.quiet('); b=body.index('def quiet.one('); p=body[a:b]
 p=p[:p.index('  match i:')]+'  far(Bool.not(U32.is_eq(b, 1)), w, b, j, two, {==}, h)\n\n'
@@ -158,8 +158,19 @@ def got.pages(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -
     case O.Mode.reg{} Tuple{_, t}:
       (Unit{}, t)
 
+def got.arrays(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Aa.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+  match o g:
+    case O.Mode.local{} Tuple{_, t}:
+      (Unit{}, t)
+    case O.Mode.const{} t:
+      t
+    case O.Mode.cell{+p} Tuple{_, t}:
+      (Unit{}, t)
+    case O.Mode.reg{} Tuple{_, t}:
+      (Unit{}, t)
+
 '''
-imp+='import ./answers.bend as An\nimport ./pages.bend as Pa\n'
+imp+='import ./answers.bend as An\nimport ./pages.bend as Pa\nimport ./arrays.bend as Aa\n'
 if 'as K\n' not in imp: imp+='import ../../../../Shared/proofs/kit.bend as K\n'
 open(D+'operand_memory.bend','w').write(head(imp)+note('operand_may.bend')+ARG+out.rstrip()+'\n')
 
@@ -184,7 +195,7 @@ r=zo(S_['Rest.may']).replace('def Rest.may(','def Rest.memory(+zo: Ck.Rule, ',1)
 o=zo(S_['Op.may']).replace('def Op.may(','def Op.memory(+zo: Ck.Rule, ',1)
 q=S_['Op.quiet'].replace('def Op.quiet(','def Op.quiet(+zo: Ck.Rule, ',1).replace('Op.may(','Op.memory(zo, ').replace(', two, U32.and(n, 127)',', zo, U32.and(n, 127)')
 i_=S_['Ins'].replace('def Ins(','def Ins(+zo: Ck.Rule, ',1).replace('K.P2(O.Arg(p, a, e, pc, fp, m, xl, xh), O.Arg(q, b, e, pc, fp, m, yl, yh))','K.P2(K.P2(O.Arg(p, a, e, pc, fp, m, xl, xh), Om.Arg.fine(p, zo, e)), K.P2(O.Arg(q, b, e, pc, fp, m, yl, yh), Om.Arg.fine(q, zo, e)))')
-hd=imp+'import ./answers.bend as An\nimport ./pages.bend as Pa\n'
+hd=imp+'import ./answers.bend as An\nimport ./pages.bend as Pa\nimport ./arrays.bend as Aa\n'
 hd=hd.replace('import ./may.bend as My\n','import ./may_memory.bend as My\nimport ../../../../Compiler/Native/proofs/checked.bend as Ck\n')
 hd=re.sub(r'import ./operand_may.bend as Om','import ./operand_memory.bend as Om',hd)
 REST='''def last(+zo: Ck.Rule, +vs: List<&2, U32>, +m: Mm.Buffers) -> My.Fine(zo, Ma.Tested(T.Last()), 0, 0, vs, m):
@@ -195,7 +206,7 @@ REST='''def last(+zo: Ck.Rule, +vs: List<&2, U32>, +m: Mm.Buffers) -> My.Fine(zo
 P5='  (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, zx), (y, zy)))))))) = i\n'.replace('))))))))',')))))))))')
 AR='p, a, e, pc, fp, m, xl, xh'; BR='q, b, e, pc, fp, m, yl, yh'
 def turned(name,ty,f): return f'def {name}(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: {ty}(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Ins.got(zo, m, pc, fp, n, e, d, xl, xh, yl, yh):\n'+P5+f'  (c, (a, (b, (p, (q, (h, (g, ((Om.{f}({AR}, x), zx), (Om.{f}({BR}, y), zy)))))))))\n\n'
-i_+=i_.replace('def Ins(','def Ins.got(').replace('O.Arg(','Om.Got(')+'# the instruction of a turn that may read the answer of the host\n'+i_.replace('def Ins(','def Ins.answer(').replace('O.Arg(','An.operand_Arg(')+'# the instruction of a turn that may read how many pages there are\n'+i_.replace('def Ins(','def Ins.pages(').replace('O.Arg(','Pa.operand_Arg(')+turned('ins.got','Ins','got')+turned('answer.got','Ins.answer','got.answer')+turned('pages.got','Ins.pages','got.pages')
+i_+=i_.replace('def Ins(','def Ins.got(').replace('O.Arg(','Om.Got(')+'# the instruction of a turn that may read the answer of the host\n'+i_.replace('def Ins(','def Ins.answer(').replace('O.Arg(','An.operand_Arg(')+'# the instruction of a turn that may read how many pages there are\n'+i_.replace('def Ins(','def Ins.pages(').replace('O.Arg(','Pa.operand_Arg(')+'# the instruction of a turn that may read how many pages the arrays have\n'+i_.replace('def Ins(','def Ins.arrays(').replace('O.Arg(','Aa.operand_Arg(')+turned('ins.got','Ins','got')+turned('answer.got','Ins.answer','got.answer')+turned('pages.got','Ins.pages','got.pages')+turned('arrays.got','Ins.arrays','got.arrays')
 body=i_+o+q+S_['Rest']+r+REST+t
 L=S_['Rest.may']; sig=L[L.index('(')+1:L.index(') -> Data')]
 VS=re.search(r'\[run, left[^\]]*\]',L)[0]

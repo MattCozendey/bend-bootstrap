@@ -65,7 +65,7 @@ def space(+nn: Lr.Nums, s: S.Space, +v: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +
 def arrays(+nn: Lr.Nums, +m: H.Mem(), s: S.Space, +v: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +v2: Mm.Buffers, +p: W.Put(v, 0, Ls.At(q), l, h, v2), +fq: {Nu.fits(Nms.n31(), q) == True{} : Bool}, +q6: Gc.Le(64n, q), h0: S.Arrays.at(0n, nn, v, m, s)) -> S.Arrays.at(0n, nn, v2, m, s):
   match s h0:
     case S.Space{_, _, _, _, _, _} Tuple{x, Tuple{+e, Tuple{y, z}}}:
-      (Ls.arrays.put.ctl(Nt.Mem.get(m, Nt.Flat.at()), v, q, l, h, v2, nn, p, fq, K.le.trans(Nms.n20(), 64n, q, {==}, q6), x), (e, (y, Ls.counts.put.ctl(v, q, l, h, v2, 1, 16n, e, p, fq, K.le.trans(18n, 64n, q, {==}, q6), z))))
+      (Ls.arrays.put.ctl(Nt.Mem.get(m, Nt.Flat.at()), v, q, l, h, v2, nn, p, fq, K.le.trans(Nms.n20(), 64n, q, {==}, q6), x), (e, (y, Ls.counts.put.ctl(True{}, v, q, l, h, v2, 1, 16n, e, p, fq, K.le.trans(18n, 64n, q, {==}, q6), z))))
 
 def ground(+v: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +v2: Mm.Buffers, +nn: Lr.Nums, +tp: Nat, +p: W.Put(v, 0, Ls.At(q), l, h, v2), +fq: {Nu.fits(Nms.n31(), q) == True{} : Bool}, +q6: Gc.Le(64n, q), h0: N.Ground.frame(0n, nn, tp, v)) -> N.Ground.frame(0n, nn, tp, v2):
   match h0:

@@ -137,7 +137,7 @@ def left(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
 
 def few(+g: N.Prog, +i: Nat, +oid: Nat, +of: S.Offer, +ofs: S.Frames(), +es: Es(), +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +t: S.Space, +v: Mm.Buffers, h: N.Lane.leaves(g, i, Some{S.Own{oid, of, ofs}}, es, r, fs, id, cs, t, v)) -> Gc.Le(1n+List.length(&2, S.Entry, es), 8n):
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{e, _}, _}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{e, _}, _}, _}}}}}}}}}}}}:
       K.le.trans(1n+List.length(&2, S.Entry, es), 2n+List.length(&2, S.Entry, es), 8n, K.le.right(1n, 1n+List.length(&2, S.Entry, es)), e)
 
 def leaves.view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +b: U32, +e: U32, +said: Re.Nats(), +i: Nat, +own: Nat, +oi: Fl.Frame, +ob: Nc.Beside, +ofs: S.Frames(), +id: Nat, +o: S.Offer, +r: Nc.Beside, +fs: S.Frames(), +es: Es(), +t: S.Space, +v: Mm.Buffers, +bk: Bank(b), +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(ss, i, t), pl: Gc.And(Ap.Of(ss2, i, t), Gc.Le(1n+i, 64n)), +iz: S.Yes(S.Nats.has(ids, id)), +j: Gc.Spots.has(ns, id, 6n), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +sv: Sc.Shared.same(v, u),

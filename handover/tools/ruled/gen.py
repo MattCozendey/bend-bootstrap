@@ -2,7 +2,7 @@
 # They are the lemmas on the steps of an instruction once more, for the steps of Machine/proofs/host/rule.bend: steps that keep a rule. fix.py says what is not the same.
 import re,os,sys
 D='src/Targets/Spirv/Link/proofs/'
-MODS=['decode','decode_answers','decode_pages','ops_base','host_step','step','exp','exp_wits','control','grow','cells','ins_step','lead','ins','ins_hop','ins_walk','ins_turns']
+MODS=['decode','decode_answers','decode_pages','decode_arrays','ops_base','host_step','step','exp','exp_wits','control','grow','cells','ins_step','lead','ins','ins_hop','ins_walk','ins_turns']
 INS=('ins','ins_hop','ins_walk','ins_turns') # these take the rule of the run of Native, nr
 exec(open('handover/tools/ruled/native.py').read())
 SURE='src/Targets/Spirv/Machine/proofs/host/sure.bend'
@@ -24,7 +24,7 @@ TOK=re.compile(r'(?<![\w.])[A-Za-z_][\w]*(?:\.\w+)*')
 exec(open('handover/tools/ruled/touch.py').read())
 MOF={os.path.normpath(D+m+'.bend'):m for m in MODS}
 AW='src/Targets/Spirv/Machine/proofs/host/awake.bend'; AC='src/Targets/Spirv/Machine/proofs/host/act.bend'
-AWS=('going','going.first','going.read','ending','looks','Looked','Takes') # what host/rule.bend has of host/awake.bend, for steps that keep the rule
+AWS=('going','going.first','going.read','going.counts','ending','looks','Looked','Takes') # what host/rule.bend has of host/awake.bend, for steps that keep the rule
 def deps(m,k):
     out={('!','touch')} if touches(m,k) else set(); code=R[m][1][k]
     if (m,k) in KEEP: return out
@@ -75,7 +75,7 @@ def copy(m,k):
         return t+o
     p=re.sub(r'(?<![\w.])([A-Za-z_]\w*(?:\.\w+)*)(\(?)',f,p)
     for a,q in AL[m].items():
-        if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going\.read|going|ending|looks|Looked|Takes)\(',lambda w:'Qr.'+w[1].replace('going.read','going.pages')+'(ru, ',p)
+        if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going\.read|going\.counts|going|ending|looks|Looked|Takes)\(',lambda w:'Qr.'+w[1].replace('going.read','going.pages').replace('going.counts','going.arrays')+'(ru, ',p)
         if q==AC: p=re.sub(r'\b'+a+r'\.(over|Served)\(',r'Qr.\1(ru, ',p)
     return POST.get((m,k),lambda x:x)(overs(p))
 n=0
