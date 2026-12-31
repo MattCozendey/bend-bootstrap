@@ -134,4 +134,4 @@ def tidy(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +few: Sp.Le(1n+Rt.Layout.pages
   Td.Tidied(4n+Steps(y), y, R.Places.of(y), Sp.Lim.none{}, Nil{}, Shown(), W.Funs(y), Regs(y), Roots(), 1n, Rt.Layout.old(y), 0n, Mem(y), G.Gather.regs(R.Places.of(y), Rt.Layout.old(y), Rt.Layout.old(y), 1n+Rt.Layout.start(y), 1n+Rt.Layout.old(y), 0n, End(y), Nt.Wd.num{0n}), Eng(y)):
   +o = Rt.Layout.old(y)
   Td.tidy.lane(Steps(y), y, R.Places.of(y), Sp.Lim.none{}, Flat(), Nil{}, Shown(), W.Funs(y), Regs(y), Roots(), 1n, known(y, fine), o, Mem(y), 0n, o, o, 1n+Rt.Layout.start(y), 0n, End(y), Nt.Wd.num{0n}, Eng(y),
-    [Sp.Spot{Rt.Layout.start(y), 1n}], Nil{}, L.le.up(1n, Rt.Layout.pages(y)), nursery(y, fine), before(False{}, y, fine, few), K.le.refl(Steps(y)), arrays(1n+Rt.Layout.pages(y), K.le.add(1n, Rt.Layout.pages(y))), (Inl{{==}}, Unit{}), Inl{Inr{({==}, (0n, ({==}, {==})))}})
+    [Sp.Spot{Rt.Layout.start(y), 1n}], Nil{}, L.le.up(1n, Rt.Layout.pages(y)), nursery(y, fine), before(False{}, y, fine, few), K.le.refl(Steps(y)), arrays(1n+Rt.Layout.pages(y), K.le.add(1n, Rt.Layout.pages(y))), (Inl{{==}}, Unit{}))

@@ -251,11 +251,11 @@ def entries(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Lr.Places, +fit: {N.fit
 # ---------
 
 # how it ends: the words vs of ds, from 2 + o on, are ns, which stand for the same in es; and nothing before them changed
-def Swept(+ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +o: Nat, +max: Nat, +s: Nt.State, +xs: List<&2, Nt.Wd>, +r: Nt.Res) -> Data:
-  Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, es => Hp.Ex(List<&2, Nt.Wd>, ns => Sp.And({r == Nt.Res.ret{Nt.Wd.num{0n}, Lr.State.wide(t, xs)} : Nt.Res}, Sp.And(Ah.Shift(o, s, t), Sp.And(A.Flat.is(Nt.State.flat(t), es, max),
+def Swept(+ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +o: Nat, +tp: Nat, +max: Nat, +s: Nt.State, +xs: List<&2, Nt.Wd>, +r: Nt.Res) -> Data:
+  Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, es => Hp.Ex(List<&2, Nt.Wd>, ns => Sp.And({r == Nt.Res.ret{Nt.Wd.num{0n}, Lr.State.wide(t, xs)} : Nt.Res}, Sp.And(Ah.Shift(o, tp, s, t), Sp.And(A.Flat.is(Nt.State.flat(t), es, max),
     Sp.And({Hp.Mem.words(M.len(vs), Sp.State.mem(t), 2n+o) == ns : List<&2, Nt.Wd>}, He.Sames(ds, es, vs, ns))))))))
 
-def swept.of(+ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +o: Nat, +max: Nat, +s: Nt.State, +xs: List<&2, Nt.Wd>, +a: Nt.Res, +b: Nt.Res, e: {a == Lr.Res.wide(b, xs) : Nt.Res}, h: Sw.Tidied(ds, vs, o, max, s, b)) -> Swept(ds, vs, o, max, s, xs, a):
+def swept.of(+ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +o: Nat, +tp: Nat, +max: Nat, +s: Nt.State, +xs: List<&2, Nt.Wd>, +a: Nt.Res, +b: Nt.Res, e: {a == Lr.Res.wide(b, xs) : Nt.Res}, h: Sw.Tidied(ds, vs, o, tp, max, s, b)) -> Swept(ds, vs, o, tp, max, s, xs, a):
   (+t, (+es, (+ns, (r, rest)))) = h
   (t, (es, (ns, (Equal.trans(Nt.Res, a, Lr.Res.wide(b, xs), Nt.Res.ret{Nt.Wd.num{0n}, Lr.State.wide(t, xs)}, e, Equal.cong(Nt.Res, Nt.Res, x => Lr.Res.wide(x, xs), b, Nt.Res.ret{Nt.Wd.num{0n}, t}, r)), rest))))
 
@@ -263,9 +263,9 @@ def swept.of(+ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +o: Nat, +max: Nat, +s:
 # start of the old space of this lane to top
 def sweep.lane(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +ps: Lr.Places, +fit: {N.fits(Nu.n32(), Old(ps)) == True{} : Bool}, +xs: List<&2, Nt.Wd>, +placed: Lr.Placed(xs, ps), +gs: List<&2, Nt.Fun>, +room: Nt.Fun, +major: Nt.Fun, +new: Sp.Funs.in(Lb.Lane.funs(y, room, major), gs),
   +o: Nat, +tp: Nat, +pages: Nat, +max: Nat, +ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +s: Nt.State, +eight: Lr.Eight(s), +ws: List<&2, Nt.Wd>, +pg: Nat, +sure: Sw.Sure(Layout.at(y, Old(ps)), Rt.Sweep.pages(), k, o, tp, pages, max, ds, vs, s, ws, pg)) ->
-  Swept(ds, vs, o, max, s, xs, Sw.Sweep.run(1n+k, Lr.State.wide(s, xs), gs)):
+  Swept(ds, vs, o, tp, max, s, xs, Sw.Sweep.run(1n+k, Lr.State.wide(s, xs), gs)):
   +y2 = Layout.at(y, Old(ps))
   +fs = Rt.Runtime.funs.of(y2)
   +self = funs.self(y2)
-  swept.of(ds, vs, o, max, s, xs, Sw.Sweep.run(1n+k, Lr.State.wide(s, xs), gs), Sw.Sweep.run(1n+k, s, fs), Lr.same(Nu.n93(), 1n+k, Nil{}, s, eight, y, ps, xs, placed, Sweep.funs(), fs, gs, entries(y, fine, ps, fit, fs, gs, room, major, self, new), {==}),
+  swept.of(ds, vs, o, tp, max, s, xs, Sw.Sweep.run(1n+k, Lr.State.wide(s, xs), gs), Sw.Sweep.run(1n+k, s, fs), Lr.same(Nu.n93(), 1n+k, Nil{}, s, eight, y, ps, xs, placed, Sweep.funs(), fs, gs, entries(y, fine, ps, fit, fs, gs, room, major, self, new), {==}),
     Sw.sweep.run(y2, Rt.Sweep.pages(), k, o, tp, pages, max, ds, vs, s, ws, pg, fs, Ti.sweep.found(y2, Rt.Sweep.pages(), fs, Cr.core(y2, fs, self), Cr.core.of(y2, fs, Rt.Sweep.pages(), self, self)), sure))
