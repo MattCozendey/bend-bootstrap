@@ -1,0 +1,20 @@
+Track rolemsg: the statements of points 6, 7 and 8 (2026-12-31). Ends, Says, Sent are in roles/proofs/said_base.bend. All were tried first: handover/trials.
+
+Ends(l, r, w, P)   the run r is ret{Status.more(), s}, Nt.State.read(s) == Some{Ro.Tell.bytes(w)} and P(s); or it is ret{Status.memory(), _}, and only when
+                   Lim.is_none(l). With enough steps a run is never more{}. P names the state that the role goes on from: memory, registers, Live.
+
+6 wait    PROVEN said_wait.bend join.wait: the slot of the last ticket is open, the word 26 is num 1+t
+            Ends(l, Fn.run(1+q, join(b), [v, j], St(m, r, g)), Tell{[], [], wait{[t]}}, Then)      Then: one cell more [hdr join, j, v] in Reg.next, 2 in the word 30, Live
+  ask     Fun.output at the end of the list, with the bytes xs of the request from the address a on
+            Ends(l, Fn.run(1+q, output, [nil, adr a, num len(xs), more], St(m, r, g)), Tell{[], [], ask{Spot{8a, len(xs)}}}, s => the bytes xs are still at a in s)
+  fork    part of 7.   ready, none, go: part of 8
+7 levels  es: the entries of the values vs of the frame F, the level 1 first. The level i is Entry.val{x}, or Entry.hole{} when the bit i of the mask is 0; then Entry.offer{name, n}
+            Fn.run(q, levels(b), [p, 2+z, F, n, mask]) == ret{adr{2 * Count(es) + z}, St(m2, r, g)}   and   Entries.at(es, m2, new, old, z, 2 * Count(es) + z)
+  offer   Fn.run(1+q, offer(n), ws ++ [hdr A, name, mask, cut]) is one of
+            Off:  Wd.run(_, hdr A, ws, s2): main goes on with A, only the words of the distance and one unreachable cell are new
+            Ends(l, _, Tell{[block{Spot{8p, len(bs)}, 0, []}], [fork{None, t, 0}], go}, s => the bytes bs are at p in s, B.Body.is(names, [], bs) == Entries.item(es),
+              the slot of t is open, the ticket is t + 1, Reg.next is the cell [A, cut] ++ ws)
+8 pack    ds: the calls that are done, the last one first, each with ticket t, value x and words. For some choice of the ones with a block (a refused one has none):
+            Ends(l, Fn.run(1+q, finish(b), [w], St(m, r, g)), Tell{es, ns, go}, s => for each call, in order of its end: none{t}, or ready{t, k} with
+              block{Spot{8a, len(bs)}, k, []} in es, the bytes bs at a in s, and B.Body.is(names, [], bs) == Some{Item.val{Val.sent(x)}}; Reg.next is w)
+          The word 4 of a done frame is a raw number in the code of today (the fault of c370155): the statement asks only that Exp.least of it is a number.
