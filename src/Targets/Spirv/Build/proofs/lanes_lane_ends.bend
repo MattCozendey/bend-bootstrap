@@ -426,11 +426,11 @@ def machine.same(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: V
       Pf.read.at(Ma.Add(G.V(G.Base()), G.K(Gr.U(j))), 0, Gr.U(l), ws, bs, cs, Gr.U(Nat.add(At(l, two), j)), Pf.machine.at(Gr.U(l), At(l, two), j, ws, cs, hb), Pf.machine.at(Gr.U(l), At(l, two), j, ws, bs, hb),
         stays(l, two, b, vs, bs, ws, cs, Nat.add(At(l, two), j), h, Pf.out.machine(two, At(l, two), j, lt), Li.le([At(l, two), Sl.Slice.links(two), j], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{2n}}, Li.E.k{64n}}], Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.a{Li.E.k{128n}, Li.E.v{1n}}, Li.E.v{0n}}, (lt, Unit{}), {==})))
 
-# the word 0 of the machine, whether it is 6
-def Six() -> Sh.Exp:
-  Tw.X(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)))
+# the word 0 of the machine
+def Status() -> Sh.Exp:
+  Tw.X(Sh.Exp.at{0, G.K(0)})
 
-def six.same(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +h: Ended(l, two, b, vs, bs, ws, cs), +r: Lv.Ran(Pe.End(), Gr.U(l), vs, bs, ws, cs)) -> {Lv.Eval(Six(), Gr.U(l), ws, cs) == Lv.Eval(Six(), Gr.U(l), vs, bs) : Maybe<&2, U32>}:
-  Equal.trans(Maybe<&2, U32>, Lv.Eval(Six(), Gr.U(l), ws, cs), Lv.Eval(Six(), Gr.U(l), ws, bs), Lv.Eval(Six(), Gr.U(l), vs, bs),
-    Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, m => Maybe.bind(&2, U32, U32, m, x => Some{Me.Bit(U32.is_eq(x, 6))}), Lv.Eval(Tw.X(Sh.Exp.at{0, G.K(0)}), Gr.U(l), ws, cs), Lv.Eval(Tw.X(Sh.Exp.at{0, G.K(0)}), Gr.U(l), ws, bs), machine.same(l, two, b, vs, bs, ws, cs, 0n, h, {==}, placed.after(l, two, b, vs, bs, ws, cs, h))),
-    Lv.after(Pe.End(), Lv.Fact.exp{Six(), Gr.U(l), bs, Lv.Eval(Six(), Gr.U(l), vs, bs)}, Gr.U(l), vs, bs, ws, cs, {==}, r, {==}))
+def status.same(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +h: Ended(l, two, b, vs, bs, ws, cs), +r: Lv.Ran(Pe.End(), Gr.U(l), vs, bs, ws, cs)) -> {Lv.Eval(Status(), Gr.U(l), ws, cs) == Lv.Eval(Status(), Gr.U(l), vs, bs) : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Lv.Eval(Status(), Gr.U(l), ws, cs), Lv.Eval(Status(), Gr.U(l), ws, bs), Lv.Eval(Status(), Gr.U(l), vs, bs),
+    machine.same(l, two, b, vs, bs, ws, cs, 0n, h, {==}, placed.after(l, two, b, vs, bs, ws, cs, h)),
+    Lv.after(Pe.End(), Lv.Fact.exp{Status(), Gr.U(l), bs, Lv.Eval(Status(), Gr.U(l), vs, bs)}, Gr.U(l), vs, bs, ws, cs, {==}, r, {==}))
