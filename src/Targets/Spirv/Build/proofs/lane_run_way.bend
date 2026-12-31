@@ -44,6 +44,10 @@ import ./lane_open.bend as Lo
 import ./lane_next.bend as Nx
 import ./lane_first.bend as Lf
 import ./lane_done_way.bend as Dw
+import ./lanes_state.bend as S
+import ./lanes_track.bend as Tr
+import ./lanes_ways.bend as Wy
+import ./lanes_runs.bend as Ru
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -52,10 +56,8 @@ def Funs() -> Data:
   List<&2, Nt.Fun>
 
 # the machine comes to the function f with the words ws, in the state s
-def There(a: Dw.Begin, +q: Nat, +f: Nt.Fn, +ws: Words(), +s: Nt.State) -> Data:
-  match a:
-    case Dw.Begin{+ev, +vs, +v, +b, +ts, +gs}:
-      Tu.Ends(Wk.Aim.stop{P.Stop{q, f, ws, s}}, vs, v, b, ts, gs, ev)
+def There(+a: Dw.Begin, +q: Nat, +f: Nt.Fn, +ws: Words(), +s: Nt.State) -> Data:
+  Dw.End(a, Wk.Aim.stop{P.Stop{q, f, ws, s}})
 
 # the first call c of the turn that starts with f and i has a code, for each word list that a lane may give it
 def Coded(+x: Ss.Fix, +fs: Funs(), +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>) -> Type:
@@ -84,23 +86,8 @@ def N(+i: List<&2, Word(8n)>) -> Nat:
   Nat.add(Lf.Steps(i), 1n)
 
 # what a run of these steps comes to, the machine comes to
-def End(a: Dw.Begin, +e: Wk.Aim) -> Data:
-  match a:
-    case Dw.Begin{+ev, +vs, +v, +b, +ts, +gs}:
-      Tu.Ends(e, vs, v, b, ts, gs, ev)
-
 def Goes(+T: Dw.Begin, +i: List<&2, Word(8n)>, +a: Nat, +s: Nt.State, +fs: Funs()) -> Type:
-  @+e: Wk.Aim -> Wa.Natural(e, N(i), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(i)), s, fs) -> End(T, e)
-
-def end.last(a: Dw.Begin, +w: Nt.Wd, +s: Nt.State, h: End(a, Wk.Aim.last{w, s})) -> Dw.Last(a, w, s):
-  match a:
-    case Dw.Begin{_, _, _, _, _, _}:
-      h
-
-def end.stop(a: Dw.Begin, +q: Nat, +f: Nt.Fn, +ws: Words(), +s: Nt.State, h: End(a, Wk.Aim.stop{P.Stop{q, f, ws, s}})) -> There(a, q, f, ws, s):
-  match a:
-    case Dw.Begin{_, _, _, _, _, _}:
-      h
+  @+e: Wk.Aim -> Wa.Natural(e, N(i), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(i)), s, fs) -> Dw.End(T, e)
 
 def called(+T: Dw.Begin, +l: Ls.Lane(), +x: Ss.Fix, +us: Words(), +fs: Funs(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, +rest: Lf.Here.rest(Lr.With(l, r, Hp.Eng.pages(g), us), h), +c: Ss.Call, +step: {Fl.State.step(Ss.Fix.bs(x), Fs.Turn.start(f, i)) == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step},
   +q: Nat, +eq: {1n == 1n+q : Nat}, +o: Ss.Go, +ws: Words(), +h1: Ss.Here, +er: {Leg.run(1n, Ts.Turn.code(), [w], SsQ.Here.state(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), h), fs) == Ss9Q.Go.leg(q, o, ws, SsQ.Here.state(Lf.Here.now(l, r, Hp.Eng.pages(g), us, h), h1)) : Nt.Res}, +names: {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>},
@@ -112,7 +99,7 @@ def called(+T: Dw.Begin, +l: Ls.Lane(), +x: Ss.Fix, +us: Words(), +fs: Funs(), +
   +s = Ow.state(Lr.With(l, r, pg, us), m, r, g)
   +s1 = SsQ.Here.state(Lr.With(l, r, pg, us), h)
   +s2 = SsQ.Here.state(Lf.Here.now(l, r, pg, us, h), h1)
-  Inr{(c, (q, (ws, (h, (h1, (step, (end.stop(T, q, Ss.Call.fn(c), ws, s2, go(Wk.Aim.stop{P.Stop{q, Ss.Call.fn(c), ws, s2}})((%Equal.sym(Nat, 1n, 1n+q, eq) : P.Passes(Nat.add(Lf.Steps(i), _), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(i)), s, fs, P.Stop{q, Ss.Call.fn(c), ws, s2});
+  Inr{(c, (q, (ws, (h, (h1, (step, ((go(Wk.Aim.stop{P.Stop{q, Ss.Call.fn(c), ws, s2}})((%Equal.sym(Nat, 1n, 1n+q, eq) : P.Passes(Nat.add(Lf.Steps(i), _), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(i)), s, fs, P.Stop{q, Ss.Call.fn(c), ws, s2});
     Lf.comes(fs, i, a, w, s, s1, q, o, Ss.Call.fn(c), ws, s2, b, names, code, (%eq : {Leg.run(_, Ts.Turn.code(), [w], s1, fs) == Ss9Q.Go.leg(q, o, ws, s2) : Nt.Res}; (%Equal.sym(Nt.State, s1, SsQ.Here.state(Lf.Here.now(l, r, pg, us, h), h), now.state(l, r, pg, us, h)) : {Leg.run(1n, Ts.Turn.code(), [w], _, fs) == Ss9Q.Go.leg(q, o, ws, s2) : Nt.Res}; er)), pass)))),
       (rest, (tight, (all, good))))))))))}
 
@@ -121,7 +108,7 @@ def stuck(+T: Dw.Begin, +l: Ls.Lane(), +x: Ss.Fix, +us: Words(), +fs: Funs(), +m
   go: Goes(T, i, a, Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g), fs)) -> First(T, l, x, us, r, Hp.Eng.pages(g), f, i):
   +pg = Hp.Eng.pages(g)
   +s1 = SsQ.Here.state(Lr.With(l, r, pg, us), h)
-  Inl{(step, (t, end.last(T, Nt.Status.none(), t, go(Wk.Aim.last{Nt.Status.none(), t})(Equal.trans(Nt.Res, Nt.Ins.run(N(i), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(i)), Ow.state(Lr.With(l, r, pg, us), m, r, g), fs), Nt.Ins.run(1n, Ts.Turn.code(), [w], s1, fs), Nt.Res.ret{Nt.Status.none(), t}, run,
+  Inl{(step, (t, (go(Wk.Aim.last{Nt.Status.none(), t})(Equal.trans(Nt.Res, Nt.Ins.run(N(i), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(i)), Ow.state(Lr.With(l, r, pg, us), m, r, g), fs), Nt.Ins.run(1n, Ts.Turn.code(), [w], s1, fs), Nt.Res.ret{Nt.Status.none(), t}, run,
     stuck.last(1n, Ts.Turn.code(), [w], s1, fs, Nt.Status.none(), t, (%Equal.sym(Nt.State, s1, SsQ.Here.state(Lf.Here.now(l, r, pg, us, h), h), now.state(l, r, pg, us, h)) : {Leg.run(1n, Ts.Turn.code(), [w], _, fs) == Leg.done(Nt.Status.none(), t) : Nt.Res}; er)))))))}
 
 def opens(+T: Dw.Begin, +l: Ls.Lane(), +x: Ss.Fix, +us: Words(), +fs: Funs(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +a: Nat, coded: Coded(x, fs, f, i), +w: Nt.Wd, +h: Ss.Here, +rest: Lf.Here.rest(Lr.With(l, r, Hp.Eng.pages(g), us), h),
@@ -166,14 +153,14 @@ def run.code(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: Funs(), +linked: Gc.F
 def St(+m: Words(), +r: Gc.Regs, +us: Words(), +pg: Nat) -> I.St:
   I.St{m, Dw.Regs(r, us), pg}
 
-def out.of(+ev: I.Env, +vs: Hw.Vs(), +v0: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(), +l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +em: {max == Md.Max(I.Env.most(ev)) : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +us: Words(), +m: Words(), +r: Gc.Regs, +pg: Nat, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
-  +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(ev)), +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +a: Nat, +ws: Words(), +input: Dp.Input.is(Ls.at(l, r, pg), y, Lf.No(), max, Op.Next.tree(f), i, a, Hp.Turned.goes{ws, m, r, Dw.Eng(pg, max, Nil{}), new, old}), coded: Coded(Ss.Fix{y, Lf.No(), max, st, ps}, I.Env.fs(ev), f, i),
-  h: Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), Wa.Ways(N(i), ev, Tb.Run.locals(a, Lf.Len(i)), Tb.Run.code(), St(m, r, us, pg), vs, v0, b, ts, gs, oks))>) -> Out(Dw.Begin{ev, vs, v0, b, ts, gs}, l, Ss.Fix{y, Lf.No(), max, st, ps}, us, r, pg, f, i):
+def out.of(+T: Dw.Begin, +l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +em: {max == Md.Max(I.Env.most(Dw.Begin.ev(T))) : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +us: Words(), +m: Words(), +r: Gc.Regs, +pg: Nat, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
+  +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(Dw.Begin.ev(T))), +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +a: Nat, +ws: Words(), +input: Dp.Input.is(Ls.at(l, r, pg), y, Lf.No(), max, Op.Next.tree(f), i, a, Hp.Turned.goes{ws, m, r, Dw.Eng(pg, max, Nil{}), new, old}), coded: Coded(Ss.Fix{y, Lf.No(), max, st, ps}, I.Env.fs(Dw.Begin.ev(T)), f, i),
+  h: Dw.Follows(T, N(i), Tb.Run.locals(a, Lf.Len(i)), Tb.Run.code(), St(m, r, us, pg))) -> Out(T, l, Ss.Fix{y, Lf.No(), max, st, ps}, us, r, pg, f, i):
   (+oks, (ho, one)) = h
   +g = {Dw.Eng(pg, max, oks) : Hp.Eng}
-  +fs = I.Env.fs(ev)
+  +fs = I.Env.fs(Dw.Begin.ev(T))
   +ls = Tb.Run.locals(a, Lf.Len(i))
-  (oks, (ho, first.of(Dw.Begin{ev, vs, v0, b, ts, gs}, l, Ss.Fix{y, Lf.No(), max, st, ps}, us, fs, run.code(y, fine, fs, linked), m, r, g, f, i, a, coded,
+  (oks, (ho, first.of(T, l, Ss.Fix{y, Lf.No(), max, st, ps}, us, fs, run.code(y, fine, fs, linked), m, r, g, f, i, a, coded,
     +e => n => one(e)((%em : Wa.Natural(e, N(i), Tb.Run.code(), ls, Nt.State{m, Dw.Regs(r, us), pg, _, oks}, fs); n)), Lf.first(l, y, fine, max, st, ps, us, fs, linked, m, r, g, new, old, f, good, i, a, ws, input))))
 
 # FACT first
@@ -181,5 +168,12 @@ def first(+ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Lr9.Nums.has_host(I.E
   +us: Words(), +m: Words(), +r: Gc.Regs, +pg: Nat, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(ev)), +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +a: Nat, +ws: Words(),
   +input: Dp.Input.is(Ls.at(l, r, pg), y, Lf.No(), max, Op.Next.tree(f), i, a, Hp.Turned.goes{ws, m, r, Dw.Eng(pg, max, Nil{}), new, old}), coded: Coded(Ss.Fix{y, Lf.No(), max, st, ps}, I.Env.fs(ev), f, i), +pe: I.Env.pe(ev, v0),
   h: H.Comes(Nt.Fn.rt{Rt.Rt.run()}, Tb.Run.locals(a, Lf.Len(i)), ev, H.Low(), St(m, r, us, pg), v0, gs, Hw.Start(vs, v0, b, ts, gs, I.Env.qs(ev)))) -> Out(Dw.Begin{ev, vs, v0, b, ts, gs}, l, Ss.Fix{y, Lf.No(), max, st, ps}, us, r, pg, f, i):
-  out.of(ev, vs, v0, b, ts, gs, l, y, fine, max, em, st, ps, us, m, r, pg, new, old, linked, f, good, i, a, ws, input, coded,
+  out.of(Dw.Begin{ev, vs, v0, b, ts, gs}, l, y, fine, max, em, st, ps, us, m, r, pg, new, old, linked, f, good, i, a, ws, input, coded,
     Wa.way(N(i), ev, hm, hx, Nt.Fn.rt{Rt.Rt.run()}, Tb.Run.locals(a, Lf.Len(i)), Tb.Run.code(), St(m, r, us, pg), vs, v0, b, ts, gs, pe, run.code(y, fine, I.Env.fs(ev), linked), h))
+
+# FACT first.along: the same along a schedule
+def first.along(all: Wy.Ways.law(), +ev: I.Env, +z: S.Cpu, +v0: Mm.Buffers, +as: Tr.Acts(), +l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +em: {max == Md.Max(I.Env.most(ev)) : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>,
+  +us: Words(), +m: Words(), +r: Gc.Regs, +pg: Nat, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(ev)), +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +a: Nat, +ws: Words(),
+  +input: Dp.Input.is(Ls.at(l, r, pg), y, Lf.No(), max, Op.Next.tree(f), i, a, Hp.Turned.goes{ws, m, r, Dw.Eng(pg, max, Nil{}), new, old}), coded: Coded(Ss.Fix{y, Lf.No(), max, st, ps}, I.Env.fs(ev), f, i),
+  made: Ru.Made(ev, St(m, r, us, pg), Nt.Fn.rt{Rt.Rt.run()}, Tb.Run.locals(a, Lf.Len(i)), Tb.Run.code(), z, v0, as)) -> Out(Dw.Begin.along{ev, z, v0, as}, l, Ss.Fix{y, Lf.No(), max, st, ps}, us, r, pg, f, i):
+  out.of(Dw.Begin.along{ev, z, v0, as}, l, y, fine, max, em, st, ps, us, m, r, pg, new, old, linked, f, good, i, a, ws, input, coded, Dw.along(all, ev, z, v0, as, N(i), Nt.Fn.rt{Rt.Rt.run()}, Tb.Run.locals(a, Lf.Len(i)), Tb.Run.code(), St(m, r, us, pg), made))

@@ -337,7 +337,7 @@ def called(+y: Rt.Layout, +max: Nat, +em: {max == N.Pages.most() : Nat}, +st: Li
   Called(y, max, st, ps, start, lim, w, old, r, new, olds, m, shown, notes, rest, oks, zs):
   ((+bs, +so), _) = order
   ((+pg, (+end, (+f1, +f2))), _) = pages
-  (+ra, (+x, (+rb, +few))) = room
+  (+ra, (+x, (+rb, (+few, _)))) = room
   (+ys, (+ec, (+sd, +se))) = seen
   +s = Home(start, lim, w, old, r, new, olds)
   +ps9 = Others(y, shown, notes, rest)

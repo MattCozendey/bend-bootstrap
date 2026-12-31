@@ -99,46 +99,29 @@ def wasm.copies(+a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), n: Nat
     case 0n _: Unit{}
     case 1n+(+m) Tuple{x, y}: (wasm.whole(a, b, q, p, x), wasm.copies(a, b, q, p, m, y))
 
-def wasm.facts.of(+w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Wasm.Many(a, b, q, p, 5n), k: @+n: Nat -> Wasm.Many(a, b, q, p, n), wr: Rf.Right.wrong(w, p), wr2: Rf.Right.wrong(w, p)) -> To.Wasm.facts(w, p, a, b):
+def wasm.facts.of(+m: Nat, +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Wasm.Many(a, b, q, p, 5n), k: @+n: Nat -> Wasm.Many(a, b, q, p, n)) -> To.Wasm.facts(m, p, a, b):
   (x1, h1) = h
   (x2, h2) = h1
   (x3, h3) = h2
   (x4, h4) = h3
   (x5, _) = h4
+  +w = {To.Module(m, p) : T.Bytes()}
   (J.right(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~R.Wasm.machine, ~Wh.Wasm.Resident, ~Wh.Wasm.resident, ~Wh.Wasm.read, ~Wh.Wasm.drive, ~Na.Prog.names, w, a, b, q, p, wasm.link(w, a, b, q, p, x1), wasm.whole(a, b, q, p, x2)),
-    (J.asks(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~R.Wasm.machine, ~Wh.Wasm.Resident, ~Wh.Wasm.resident, ~Wh.Wasm.read, ~Wh.Wasm.drive, ~Na.Prog.names, w, a, b, q, p, wasm.link(w, a, b, q, p, x3), wasm.whole(a, b, q, p, x4), ds, known, wr, wr2),
+    (J.asks(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~R.Wasm.machine, ~Wh.Wasm.Resident, ~Wh.Wasm.resident, ~Wh.Wasm.read, ~Wh.Wasm.drive, ~Na.Prog.names, w, a, b, q, p, wasm.link(w, a, b, q, p, x3), wasm.whole(a, b, q, p, x4), ds, known, To.wrong(m, p), To.wrong(m, p)),
       J.ends(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~R.Wasm.machine, ~Wh.Wasm.Resident, ~Wh.Wasm.resident, ~Wh.Wasm.read, ~Wh.Wasm.drive, ~Na.Prog.names, w, a, b, q, p, wasm.link(w, a, b, q, p, x5), +n => wasm.copies(a, b, q, p, n, k(n)))))
 
 # what the three facts take: Base five times, and as often as needed
 def Wasm.Need(+a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes()) -> Type:
   Wasm.Many(a, b, q, p, 5n) & (@+n: Nat -> Wasm.Many(a, b, q, p, n))
 
-def wasm.facts(+w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Wasm.Need(a, b, q, p), wr: Rf.Right.wrong(w, p), wr2: Rf.Right.wrong(w, p)) -> To.Wasm.facts(w, p, a, b):
+def wasm.facts(+m: Nat, +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Wasm.Need(a, b, q, p)) -> To.Wasm.facts(m, p, a, b):
   (x, k) = h
-  wasm.facts.of(w, a, b, q, p, ds, known, x, k, wr, wr2)
+  wasm.facts.of(m, a, b, q, p, ds, known, x, k)
 
-# w is right for p 18 times: twice for each of the four laws in the facts of the loop, and ten times in right_top.bend
-def wasm.any.of(+w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Wasm.Need(a, b, q, p), h2: Wasm.Need(a, b, q, p), h3: Wasm.Need(a, b, q, p), h4: Wasm.Need(a, b, q, p), rs: R.Rights(w, p, 18n)) ->
-  R.Right(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~R.Wasm.machine, R.Pair.pack(w, a, b), p):
-  (r1, k1) = rs
-  (r2, k2) = k1
-  (r3, k3) = k2
-  (r4, k4) = k3
-  (r5, k5) = k4
-  (r6, k6) = k5
-  (r7, k7) = k6
-  (r8, k8) = k7
-  To.wasm.right(w, ds, p, known, a, b, wasm.facts(w, a, b, q, p, ds, known, h, To.right.wrong(w, p, r1), To.right.wrong(w, p, r2)), wasm.facts(w, a, b, q, p, ds, known, h2, To.right.wrong(w, p, r3), To.right.wrong(w, p, r4)), wasm.facts(w, a, b, q, p, ds, known, h3, To.right.wrong(w, p, r5), To.right.wrong(w, p, r6)), wasm.facts(w, a, b, q, p, ds, known, h4, To.right.wrong(w, p, r7), To.right.wrong(w, p, r8)), k8)
-
-# LAW, for each ordinary module w that is right for p
-def wasm.any(+w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Wasm.Need(a, b, q, p), h2: Wasm.Need(a, b, q, p), h3: Wasm.Need(a, b, q, p), h4: Wasm.Need(a, b, q, p), rs: @+k: Nat -> R.Rights(w, p, k)) ->
-  R.Right(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~R.Wasm.machine, R.Pair.pack(w, a, b), p):
-  wasm.any.of(w, a, b, q, p, ds, known, h, h2, h3, h4, rs(18n))
-
-# LAW, for the module of our own builder
+# LAW
 def wasm(+m: Nat, +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Wasm.Need(a, b, q, p), h2: Wasm.Need(a, b, q, p), h3: Wasm.Need(a, b, q, p), h4: Wasm.Need(a, b, q, p)) ->
   R.Right(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~R.Wasm.machine, R.Pair.pack(To.Module(m, p), a, b), p):
-  wasm.any(To.Module(m, p), a, b, q, p, ds, known, h, h2, h3, h4, +k => To.built(m, p, k))
+  To.wasm.right(m, ds, p, known, a, b, wasm.facts(m, a, b, q, p, ds, known, h), wasm.facts(m, a, b, q, p, ds, known, h2), wasm.facts(m, a, b, q, p, ds, known, h3), wasm.facts(m, a, b, q, p, ds, known, h4))
 
 # The helper on SPIRV
 # ----------------------
@@ -204,43 +187,26 @@ def spirv.copies(+a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), n: Na
     case 0n _: Unit{}
     case 1n+(+m) Tuple{x, y}: (spirv.whole(a, b, q, p, x), spirv.copies(a, b, q, p, m, y))
 
-def spirv.facts.of(+w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Spirv.Many(a, b, q, p, 5n), k: @+n: Nat -> Spirv.Many(a, b, q, p, n), wr: Rf.Right.wrong(w, p), wr2: Rf.Right.wrong(w, p)) -> To.Spirv.facts(w, p, a, b):
+def spirv.facts.of(+m: Nat, +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Spirv.Many(a, b, q, p, 5n), k: @+n: Nat -> Spirv.Many(a, b, q, p, n)) -> To.Spirv.facts(m, p, a, b):
   (x1, h1) = h
   (x2, h2) = h1
   (x3, h3) = h2
   (x4, h4) = h3
   (x5, _) = h4
+  +w = {To.Module(m, p) : T.Bytes()}
   (J.right(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~R.Spirv.machine, ~Sh.Spirv.Resident, ~Sh.Spirv.resident, ~Sh.Spirv.read, ~Sg.drive, ~Na.Prog.names, w, a, b, q, p, spirv.link(w, a, b, q, p, x1), spirv.whole(a, b, q, p, x2)),
-    (J.asks(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~R.Spirv.machine, ~Sh.Spirv.Resident, ~Sh.Spirv.resident, ~Sh.Spirv.read, ~Sg.drive, ~Na.Prog.names, w, a, b, q, p, spirv.link(w, a, b, q, p, x3), spirv.whole(a, b, q, p, x4), ds, known, wr, wr2),
+    (J.asks(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~R.Spirv.machine, ~Sh.Spirv.Resident, ~Sh.Spirv.resident, ~Sh.Spirv.read, ~Sg.drive, ~Na.Prog.names, w, a, b, q, p, spirv.link(w, a, b, q, p, x3), spirv.whole(a, b, q, p, x4), ds, known, To.wrong(m, p), To.wrong(m, p)),
       J.ends(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~R.Spirv.machine, ~Sh.Spirv.Resident, ~Sh.Spirv.resident, ~Sh.Spirv.read, ~Sg.drive, ~Na.Prog.names, w, a, b, q, p, spirv.link(w, a, b, q, p, x5), +n => spirv.copies(a, b, q, p, n, k(n)))))
 
 # what the three facts take: Base five times, and as often as needed
 def Spirv.Need(+a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes()) -> Type:
   Spirv.Many(a, b, q, p, 5n) & (@+n: Nat -> Spirv.Many(a, b, q, p, n))
 
-def spirv.facts(+w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Spirv.Need(a, b, q, p), wr: Rf.Right.wrong(w, p), wr2: Rf.Right.wrong(w, p)) -> To.Spirv.facts(w, p, a, b):
+def spirv.facts(+m: Nat, +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Spirv.Need(a, b, q, p)) -> To.Spirv.facts(m, p, a, b):
   (x, k) = h
-  spirv.facts.of(w, a, b, q, p, ds, known, x, k, wr, wr2)
+  spirv.facts.of(m, a, b, q, p, ds, known, x, k)
 
-# w is right for p 18 times: twice for each of the four laws in the facts of the loop, and ten times in right_top.bend
-def spirv.any.of(+w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Spirv.Need(a, b, q, p), h2: Spirv.Need(a, b, q, p), h3: Spirv.Need(a, b, q, p), h4: Spirv.Need(a, b, q, p), rs: R.Rights(w, p, 18n)) ->
-  R.Right(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~R.Spirv.machine, R.Pair.pack(w, a, b), p):
-  (r1, k1) = rs
-  (r2, k2) = k1
-  (r3, k3) = k2
-  (r4, k4) = k3
-  (r5, k5) = k4
-  (r6, k6) = k5
-  (r7, k7) = k6
-  (r8, k8) = k7
-  To.spirv.right(w, ds, p, known, a, b, spirv.facts(w, a, b, q, p, ds, known, h, To.right.wrong(w, p, r1), To.right.wrong(w, p, r2)), spirv.facts(w, a, b, q, p, ds, known, h2, To.right.wrong(w, p, r3), To.right.wrong(w, p, r4)), spirv.facts(w, a, b, q, p, ds, known, h3, To.right.wrong(w, p, r5), To.right.wrong(w, p, r6)), spirv.facts(w, a, b, q, p, ds, known, h4, To.right.wrong(w, p, r7), To.right.wrong(w, p, r8)), k8)
-
-# LAW, for each ordinary module w that is right for p
-def spirv.any(+w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Spirv.Need(a, b, q, p), h2: Spirv.Need(a, b, q, p), h3: Spirv.Need(a, b, q, p), h4: Spirv.Need(a, b, q, p), rs: @+k: Nat -> R.Rights(w, p, k)) ->
-  R.Right(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~R.Spirv.machine, R.Pair.pack(w, a, b), p):
-  spirv.any.of(w, a, b, q, p, ds, known, h, h2, h3, h4, rs(18n))
-
-# LAW, for the module of our own builder
+# LAW
 def spirv(+m: Nat, +a: T.Bytes(), +b: T.Bytes(), +q: Fs.Prog, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +known: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: Spirv.Need(a, b, q, p), h2: Spirv.Need(a, b, q, p), h3: Spirv.Need(a, b, q, p), h4: Spirv.Need(a, b, q, p)) ->
   R.Right(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~R.Spirv.machine, R.Pair.pack(To.Module(m, p), a, b), p):
-  spirv.any(To.Module(m, p), a, b, q, p, ds, known, h, h2, h3, h4, +k => To.built(m, p, k))
+  To.spirv.right(m, ds, p, known, a, b, spirv.facts(m, a, b, q, p, ds, known, h), spirv.facts(m, a, b, q, p, ds, known, h2), spirv.facts(m, a, b, q, p, ds, known, h3), spirv.facts(m, a, b, q, p, ds, known, h4))

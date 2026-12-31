@@ -1,0 +1,13 @@
+diff --git a/src/Targets/Spirv/Machine/proofs/group_turn.bend b/src/Targets/Spirv/Machine/proofs/group_turn.bend
+index 6bd2f113f..b35a3aa16 100644
+--- a/src/Targets/Spirv/Machine/proofs/group_turn.bend
++++ b/src/Targets/Spirv/Machine/proofs/group_turn.bend
+@@ -79,7 +79,7 @@ def Mine.test() -> Sh.Exp:
+   Ma.And(Ma.Ne(Ma.V(G.Me()), Ma.K(0)), Ma.Ge(Ma.Sub(Ma.X(), Ma.V(G.Lo())), Ma.Shl(Ma.V(G.Piece()), 16)))
+ 
+ def Arrays.test() -> Sh.Exp:
+-  Ma.And(Ma.Ne(G.Lent(), Ma.K(0)), Ma.Lt(Ma.X(), Ma.K(64)))
++  Ma.And(Ma.Ne(G.Lent(), Ma.K(0)), Ma.And(Ma.Lt(Ma.X(), Ma.K(64)), Ma.Ne(Ma.X(), Ma.K(8))))
+ 
+ # whether the first lane has a checkpoint
+ def Ground.test() -> Sh.Exp:

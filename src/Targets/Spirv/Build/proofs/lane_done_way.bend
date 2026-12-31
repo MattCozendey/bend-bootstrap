@@ -42,25 +42,57 @@ import ../../Link/proofs/lane_ways.bend as Wa
 import ./lanes_block.bend as Bl
 import ./lane_here.bend as He
 import ./lane_last.bend as La
+import ./lanes_state.bend as S
+import ./lanes_track.bend as Tr
+import ./lanes_ways.bend as Wy
+import ./lanes_runs.bend as Ru
 
 def Words() -> Data:
   List<&2, Nt.Wd>
 
-# where the walk begins: the variables vs and the buffers v, and what the host does from there on
+# Where the walk begins. known: with the variables vs and the buffers v, and what the host does from there on. along: at the machine z with the buffers v, and the lane has made the steps as since then (./lanes_runs.bend)
 type Begin is Data:
   Begin{ev: I.Env, vs: Hw.Vs(), v: Mm.Buffers, b: Nat, ts: Tu.Rounds(), gs: Tu.Grants()}
+  Begin.along{ev: I.Env, z: S.Cpu, v: Mm.Buffers, as: Tr.Acts()}
 
-# the answers oks of the engine are those of the host
+def Begin.ev(a: Begin) -> I.Env:
+  match a:
+    case Begin{ev, _, _, _, _, _}:
+      ev
+    case Begin.along{ev, _, _, _}:
+      ev
+
+# The answers oks of the engine are those of the host. Along a schedule nothing is said of them
 def Fits(a: Begin, +oks: List<&2, Bool>) -> Data:
   match a:
     case Begin{+ev, _, _, _, _, +gs}:
       Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks)
+    case Begin.along{_, _, _, _}:
+      Unit
 
-# the machine comes before the return of the word w, in the state s
-def Last(a: Begin, +w: Nt.Wd, +s: Nt.State) -> Data:
+# the machine comes to the end e
+def End(a: Begin, +e: Wk.Aim) -> Data:
   match a:
     case Begin{+ev, +vs, +v, +b, +ts, +gs}:
-      Tu.Ends(Wk.Aim.last{w, s}, vs, v, b, ts, gs, ev)
+      Tu.Ends(e, vs, v, b, ts, gs, ev)
+    case Begin.along{+ev, +z, +v, +as}:
+      Ru.Reaches(e, ev, z, v, as)
+
+# before the return of the word w, in the state s
+def Last(+a: Begin, +w: Nt.Wd, +s: Nt.State) -> Data:
+  End(a, Wk.Aim.last{w, s})
+
+# where the run of n steps of the code c goes, there the machine comes
+def Follows(+T: Begin, +n: Nat, +us: Words(), +c: Nt.Ins, +st: I.St) -> Type:
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Fits(T, oks), @+a: Wk.Aim -> Wa.Natural(a, n, c, us, I.St.nt(st, Begin.ev(T), oks), I.Env.fs(Begin.ev(T))) -> End(T, a))>
+
+def along.of(+ev: I.Env, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +n: Nat, +us: Words(), +c: Nt.Ins, +st: I.St, h: Sigma<&2, &1, List<&2, Bool>, oks => @+a: Wk.Aim -> Wa.Natural(a, n, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) -> Ru.Reaches(a, ev, z, v, as)>) -> Follows(Begin.along{ev, z, v, as}, n, us, c, st):
+  (+oks, go) = h
+  (oks, (Unit{}, go))
+
+# from Ways.law
+def along(all: Wy.Ways.law(), +ev: I.Env, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +n: Nat, +f: Nt.Fn, +us: Words(), +c: Nt.Ins, +st: I.St, m: Ru.Made(ev, st, f, us, c, z, v, as)) -> Follows(Begin.along{ev, z, v, as}, n, us, c, st):
+  along.of(ev, z, v, as, n, us, c, st, Ru.way(all, n, ev, st, f, us, c, z, v, as, m))
 
 # as DsN.Ended, with the registers us of the lane behind the first eight
 def Turn(+T: Begin, +l: Ls.Lane(), +x: Ss.Fix, +us: Words(), t: Fs.Turn) -> Data:
@@ -139,17 +171,17 @@ def ended.of(+T: Begin, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +k
 def Out(+T: Begin, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +m: Words(), +pg: Nat, +v: Fl.Val) -> Data:
   Hp.Ex(List<&2, Bool>, oks => Gc.And(Fits(T, oks), Hp.Ex(Ls.Lane(), l => Gc.And({Ls.rec(l) == La.Rec(q, ks, w, m, Eng(pg, max, oks)) : Ls.Rec}, Ended(T, l, Lr.Bare(y, max), us, v)))))
 
-def out.of(+ev: I.Env, +vs: Hw.Vs(), +v0: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == Md.Max(I.Env.most(ev)) : Nat}, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +pg: Nat, +new: He.Spots(), +old: He.Spots(), +zs: Gc.Tree,
-  +low: Gc.Le(Nu.n24(), w), +side: Side(y, max, q, us, ks, w, x, m, r, pg, Nil{}, new, old, zs), +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(ev)), +n: Nat, +v: Fl.Val, +enough: Gc.Le(Ds.Done.steps(max, v), n), +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +ws: Words(),
-  +seen: Bl.Sees.each(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})), m, new, old, ks, ws), +c: Nt.Ins, +e: {Wk.Code(Nt.Fn.rt{0n}, ws, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>},
-  h: Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), Wa.Ways(n, ev, ws, c, I.St{m, Regs(r, us), pg}, vs, v0, b, ts, gs, oks))>) -> Out(Begin{ev, vs, v0, b, ts, gs}, y, max, q, us, ks, w, m, pg, v):
+def out.of(+T: Begin, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == Md.Max(I.Env.most(Begin.ev(T))) : Nat}, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +pg: Nat, +new: He.Spots(), +old: He.Spots(), +zs: Gc.Tree,
+  +low: Gc.Le(Nu.n24(), w), +side: Side(y, max, q, us, ks, w, x, m, r, pg, Nil{}, new, old, zs), +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(Begin.ev(T))), +n: Nat, +v: Fl.Val, +enough: Gc.Le(Ds.Done.steps(max, v), n), +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +ws: Words(),
+  +seen: Bl.Sees.each(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})), m, new, old, ks, ws), +c: Nt.Ins, +e: {Wk.Code(Nt.Fn.rt{0n}, ws, I.Env.fs(Begin.ev(T))) == Some{c} : Maybe<&2, Nt.Ins>},
+  h: Follows(T, n, ws, c, I.St{m, Regs(r, us), pg})) -> Out(T, y, max, q, us, ks, w, m, pg, v):
   (+oks, (ho, go)) = h
   +g = {Eng(pg, max, oks) : Hp.Eng}
   +s = Lm.St(m, r, g, us)
-  +r0 = Gc.Fn.run(n, Nt.Fn.rt{0n}, ws, s, I.Env.fs(ev))
-  (oks, (ho, ended.of(Begin{ev, vs, v0, b, ts, gs}, y, max, q, us, ks, w, m, g, v, n, low, enough, r0,
-    +w1 => +s1 => e1 => go(Wk.Aim.last{w1, s1})((%em : {Nt.Ins.run(n, c, ws, Nt.State{m, Regs(r, us), pg, _, oks}, I.Env.fs(ev)) == Nt.Res.ret{w1, s1} : Nt.Res}; Equal.trans(Nt.Res, Nt.Ins.run(n, c, ws, s, I.Env.fs(ev)), r0, Nt.Res.ret{w1, s1}, Equal.sym(Nt.Res, r0, Nt.Ins.run(n, c, ws, s, I.Env.fs(ev)), fn.code(n, Nt.Fn.rt{0n}, ws, c, s, I.Env.fs(ev), e)), e1))),
-    La.ends(y, fine, wide, max, q, us, ks, w, x, m, r, g, new, old, zs, low, side.oks(y, max, q, us, ks, w, x, m, r, pg, Nil{}, oks, new, old, zs, side), I.Env.fs(ev), linked, n, v, good, ws, seen))))
+  +r0 = Gc.Fn.run(n, Nt.Fn.rt{0n}, ws, s, I.Env.fs(Begin.ev(T)))
+  (oks, (ho, ended.of(T, y, max, q, us, ks, w, m, g, v, n, low, enough, r0,
+    +w1 => +s1 => e1 => go(Wk.Aim.last{w1, s1})((%em : {Nt.Ins.run(n, c, ws, Nt.State{m, Regs(r, us), pg, _, oks}, I.Env.fs(Begin.ev(T))) == Nt.Res.ret{w1, s1} : Nt.Res}; Equal.trans(Nt.Res, Nt.Ins.run(n, c, ws, s, I.Env.fs(Begin.ev(T))), r0, Nt.Res.ret{w1, s1}, Equal.sym(Nt.Res, r0, Nt.Ins.run(n, c, ws, s, I.Env.fs(Begin.ev(T))), fn.code(n, Nt.Fn.rt{0n}, ws, c, s, I.Env.fs(Begin.ev(T)), e)), e1))),
+    La.ends(y, fine, wide, max, q, us, ks, w, x, m, r, g, new, old, zs, low, side.oks(y, max, q, us, ks, w, x, m, r, pg, Nil{}, oks, new, old, zs, side), I.Env.fs(Begin.ev(T)), linked, n, v, good, ws, seen))))
 
 # FACT ends
 def ends(+ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Lr9.Nums.has_host(I.Env.n(ev)) : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +vs: Hw.Vs(), +v0: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == Md.Max(I.Env.most(ev)) : Nat},
@@ -157,4 +189,12 @@ def ends(+ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Lr9.Nums.has_host(I.En
   +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +ws: Words(), +seen: Bl.Sees.each(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})), m, new, old, ks, ws), +c: Nt.Ins, +e: {Wk.Code(Nt.Fn.rt{0n}, ws, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, +pe: I.Env.pe(ev, v0),
   h: H.Comes(Nt.Fn.rt{0n}, ws, ev, H.Low(), I.St{m, Regs(r, us), pg}, v0, gs, Hw.Start(vs, v0, b, ts, gs, I.Env.qs(ev)))) -> Out(Begin{ev, vs, v0, b, ts, gs}, y, max, q, us, ks, w, m, pg, v):
   +n = Ds.Done.steps(max, v)
-  out.of(ev, vs, v0, b, ts, gs, y, fine, wide, max, em, q, us, ks, w, x, m, r, pg, new, old, zs, low, side, linked, n, v, K.le.refl(n), good, ws, seen, c, e, Wa.way(n, ev, hm, hx, Nt.Fn.rt{0n}, ws, c, I.St{m, Regs(r, us), pg}, vs, v0, b, ts, gs, pe, e, h))
+  out.of(Begin{ev, vs, v0, b, ts, gs}, y, fine, wide, max, em, q, us, ks, w, x, m, r, pg, new, old, zs, low, side, linked, n, v, K.le.refl(n), good, ws, seen, c, e, Wa.way(n, ev, hm, hx, Nt.Fn.rt{0n}, ws, c, I.St{m, Regs(r, us), pg}, vs, v0, b, ts, gs, pe, e, h))
+
+# FACT ends.along: the same along a schedule
+def ends.along(all: Wy.Ways.law(), +ev: I.Env, +z: S.Cpu, +v0: Mm.Buffers, +as: Tr.Acts(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == Md.Max(I.Env.most(ev)) : Nat},
+  +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +pg: Nat, +new: He.Spots(), +old: He.Spots(), +zs: Gc.Tree, +low: Gc.Le(Nu.n24(), w), +side: Side(y, max, q, us, ks, w, x, m, r, pg, Nil{}, new, old, zs), +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(ev)), +v: Fl.Val,
+  +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +ws: Words(), +seen: Bl.Sees.each(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})), m, new, old, ks, ws), +c: Nt.Ins, +e: {Wk.Code(Nt.Fn.rt{0n}, ws, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>},
+  made: Ru.Made(ev, I.St{m, Regs(r, us), pg}, Nt.Fn.rt{0n}, ws, c, z, v0, as)) -> Out(Begin.along{ev, z, v0, as}, y, max, q, us, ks, w, m, pg, v):
+  +n = Ds.Done.steps(max, v)
+  out.of(Begin.along{ev, z, v0, as}, y, fine, wide, max, em, q, us, ks, w, x, m, r, pg, new, old, zs, low, side, linked, n, v, K.le.refl(n), good, ws, seen, c, e, along(all, ev, z, v0, as, n, Nt.Fn.rt{0n}, ws, c, I.St{m, Regs(r, us), pg}, made))
