@@ -344,8 +344,8 @@ def four(+y: Rt.Layout, fine: Gc.Layout.fine(y)) -> Gc.Le(4n, Rt.Layout.old(y)):
 # the checkpoint has its words between the start of the old space of one lane and b
 def held.old(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +v: Mm.Buffers, +c: Ss.Call, +b: Nat, h: E.Held(g, q, m, v, c, b)) -> Gc.Le(Rt.Layout.old(N.Prog.layout(g)), b):
   match g h:
-    case N.Prog{_, +n, +y, _, +two, _} Tuple{_, Tuple{+a, Tuple{_, Tuple{+ws, Tuple{_, Tuple{Tuple{lo, Tuple{hi, _}}, _}}}}}}:
-      K.le.trans(Rt.Layout.old(y), a, b, lo, K.le.trans(a, Nat.add(List.length(&2, Nt.Wd, ws), a), b, K.le.right(List.length(&2, Nt.Wd, ws), a), hi))
+    case N.Prog{_, +n, +y, _, +two, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, w}}, _}}}}}}:
+      K.le.trans(Rt.Layout.old(y), Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b, K.le.right(Rt.Layout.spare(y), Rt.Layout.old(y)), w)
 
 def none.at(g: N.Prog, +q: Ss.Fix, cs: S.Cells, cs2: S.Cells, +v: Mm.Buffers, +w: Mm.Buffers, +b: Nat, e: {S.Link(w, N.Prog.two(g), G.At.ground()) == S.Link(v, N.Prog.two(g), G.At.ground()) : Maybe<&2, U32>}, h: N.Check.at(g, q, cs, v, None{}, b)) -> N.Check.at(g, q, cs2, w, None{}, b):
   match g cs cs2 e h:
