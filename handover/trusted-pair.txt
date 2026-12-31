@@ -26,8 +26,8 @@ THE STATEMENT FOR LEAN
        - St.step(s, a) is a reply{t, q} or an end{t, halt{Nil, bs}}: the law a_step_asks_or_ends of Model/shipped.bend, proven in Bend
        - reply with q = Con: talk asks q and goes on with t. steps has asks{q} at the same place
        - reply with q = Nil: talk asks Nil and gives last(St.step(t, a')). steps has asks{Nil}, then ends{halt{Nil, bs}}
-       - FACT NEEDED, not proven anywhere that I know: an end comes only after a reply with q = Nil, and the first step is no end. Else talk says asks{Nil} and gives no bytes,
-         but steps says ends at once, and Speaks is false. By reading it holds: St.told gives an end only from St.State.ends, which only comes with Nil. This is a small law in Bend
+       - an end comes only after a reply with q = Nil, and the first step is no end: the lemma `turn` of coord_same.bend, proven in Bend. Without it talk would say asks{Nil} where
+         steps says ends at once, and Speaks would be false. (a_step_asks_or_ends alone does not say it.)
        - n = 0 does not come, since length (a :: as) <= N
  (3) So Speaks(p) and Answers(p), as premises of coord_same.same and coord_same.quiet, hold for the p that was compiled.
 

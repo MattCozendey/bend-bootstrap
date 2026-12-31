@@ -15,6 +15,10 @@ import ../../shared/outcome.bend as Oc
 import ../../Wasm/spec.bend as Ws
 import ../../Wasm/Model/impl.bend as W
 import ../../Spirv/Model/impl.bend as Ss0
+import ../Model/host.bend as Hs
+import ../steps.bend as St
+import ../low.bend as Lo
+import ../top.bend as Tp
 import ../Model/raw.bend as Raw
 import ../Model/follows.bend as F
 import ../Model/module.bend as Mo
@@ -45,6 +49,45 @@ def Speaks(+p: T.Bytes()) -> Type:
 # and Eval gives one
 def Answers(+p: T.Bytes()) -> Type:
   @+a: T.Bytes() -> @+as: Bs() -> Few(Con{a, as}) -> Sigma<Sn.Session.Trace, tr => Rf.Gives(p, a, as, tr)>
+
+# The turns of the steps, for the proof of the two (handover/trusted-pair.txt)
+# ----------------------------------------------------------------------------
+
+# a request with operations, and the steps go on. Or an empty request, and the next turn is the result bs
+def Turn(+p: Hs.Pulse<St.State>) -> Type:
+  Either<Sigma<Lo.Low<Tp.Top>, t => Sigma<Word(8n), x => Sigma<T.Bytes(), xs => {p == Hs.Pulse.reply{St.State.runs{t}, Con{x, xs}} : Hs.Pulse<St.State>}>>>,
+    Sigma<T.Bytes(), bs => {p == Hs.Pulse.reply{St.State.ends{bs}, Nil{}} : Hs.Pulse<St.State>}>>
+
+def ends(+bs: T.Bytes()) -> Turn(Hs.Pulse.reply{St.State.ends{bs}, Nil{}}):
+  Inr{(bs, {==})}
+
+def is_some(q: T.Bytes()) -> Bool:
+  match q:
+    case Nil{}: False{}
+    case Con{_, _}: True{}
+
+def goes(+t: Lo.Low<Tp.Top>, q: T.Bytes(), h: {is_some(q) == True{} : Bool}) -> Turn(Hs.Pulse.reply{St.State.runs{t}, q}):
+  match q:
+    case Nil{}: K.ff(Turn(Hs.Pulse.reply{St.State.runs{t}, Nil{}}), h)
+    case Con{+x, +xs}: Inl{(t, (x, (xs, {==})))}
+
+def turn.of(p: Hs.Pulse<Lo.Low<Tp.Top>>) -> Turn(St.told(p)):
+  match p:
+    case Hs.Pulse.reply{+t, Con{+x, +xs}}: Inl{(t, (x, (xs, {==})))}
+    case Hs.Pulse.reply{+t, Nil{}}: goes(t, Lo.Numbers.write([0n, 0n, 0n, 2n], Nil{}), {==})
+    case Hs.Pulse.end{_, Oc.Outcome.halt{_, +bs}}: ends(bs)
+    case Hs.Pulse.end{_, Oc.Outcome.yield{_}}: ends(Nil{})
+    case Hs.Pulse.end{_, Oc.Outcome.out_of_memory{}}: ends(Nil{})
+    case Hs.Pulse.end{_, Oc.Outcome.out_of_stack{}}: ends(Nil{})
+    case Hs.Pulse.end{_, Oc.Outcome.refused{}}: ends(Nil{})
+    case Hs.Pulse.end{_, Oc.Outcome.no_result{}}: ends(Nil{})
+    case Hs.Pulse.end{_, Oc.Outcome.unsupported{}}: ends(Nil{})
+    case Hs.Pulse.end{_, Oc.Outcome.trap{}}: ends(Nil{})
+    case Hs.Pulse.end{_, Oc.Outcome.not_done{}}: ends(Nil{})
+
+# LEMMA: the steps start in runs, and only an empty request leads to ends. So the first turn is no end, and an end comes only after an empty request
+def turn(+t: Lo.Low<Tp.Top>, +a: T.Bytes()) -> Turn(St.step(St.State.runs{t}, a)):
+  turn.of(Lo.Low.step(~Tp.Top, ~Tp.Top.next, t, a))
 
 # Same
 # ----
