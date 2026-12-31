@@ -89,7 +89,7 @@ def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2,
   Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, u):
   match g h:
     case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, se}}, Tuple{call, Tuple{me, Tuple{nf, w}}}}:
-      ((sn, (Sn.saved(x, False{}, False{}, two, v, u, z, c), sees(two, t, v, u, z, se))), (call, (me, (nf, Sn.task.words(own, e, k, es, xs, Nil{}, False{}, False{}, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, z, w)))))
+      ((sn, (Sn.stands(x, False{}, False{}, two, v, u, z, c), sees(two, t, v, u, z, se))), (call, (me, (nf, Sn.task.words(own, e, k, es, xs, Nil{}, False{}, False{}, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, z, w)))))
 
 # LEMMA
 def on(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +v: Mm.Buffers, +u: Mm.Buffers, +z: Q.Sim(False{}, False{}, N.Prog.two(g), v, u), h: On(g, ep, said, cs, l, own, e, es, v)) -> On(g, ep, said, cs, l, own, e, es, u):

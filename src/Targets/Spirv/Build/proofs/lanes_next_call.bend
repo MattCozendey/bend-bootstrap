@@ -49,7 +49,7 @@ def Sees(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
 def At.start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +ks: H.Spots(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
   match g:
     case N.Prog{_, +n, _, +top, +two, +ms}:
-      Gc.And(Gc.And(N.Scan.none(u, two), Gc.And(S.Cpu.saved(x, v), Sees(two, u, v))), Gc.And(N.Call.at(n, ms, top, l, e, k, x, u, Se.Cells.seen(cs, m, ks), s), Gc.And(Se.Lane.memory(ks, cs, m),
+      Gc.And(Gc.And(N.Scan.none(u, two), Gc.And(S.Cpu.stands(x, v), Sees(two, u, v))), Gc.And(N.Call.at(n, ms, top, l, e, k, x, u, Se.Cells.seen(cs, m, ks), s), Gc.And(Se.Lane.memory(ks, cs, m),
         Gc.And(N.Noted.fine(xs, e, N.Entries.deep(es, S.Own.depth(own))), N.Task.words(own, e, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), s)))))
 
 # LAW: a walk of no turns

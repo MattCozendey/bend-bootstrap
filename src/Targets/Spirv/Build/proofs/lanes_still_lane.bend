@@ -104,6 +104,11 @@ def saved(c: S.Cpu, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffer
     case S.Cpu{+a, +f, +g, +p, +k} Tuple{x1, Tuple{x2, Tuple{x3, Tuple{x4, x5}}}}:
       (Q.control(b, r, two, v, u, 6n, a, s, {==}, {==}, x1), (Q.control(b, r, two, v, u, 7n, f, s, {==}, {==}, x2), (Q.control(b, r, two, v, u, 8n, g, s, {==}, {==}, x3), (Q.control(b, r, two, v, u, 9n, p, s, {==}, {==}, x4), Q.control(b, r, two, v, u, 10n, k, s, {==}, {==}, x5)))))
 
+def stands(+c: S.Cpu, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: S.Cpu.stands(c, v)) -> S.Cpu.stands(c, u):
+  match h:
+    case Tuple{h1, h2}:
+      (saved(c, b, r, two, v, u, s, h1), h2)
+
 def own.at(o: Maybe<&2, S.Own>, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: S.Own.at(o, v, two)) -> S.Own.at(o, u, two):
   match o h:
     case None{} _:

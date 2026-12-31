@@ -191,11 +191,16 @@ def saved(x: S.Cpu, +v: Bs(), +u: Bs(), f: Five(v, u), h: S.Cpu.saved(x, v)) -> 
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{a, Tuple{b, Tuple{c, Tuple{d, e}}}} Tuple{p, Tuple{q, Tuple{r, Tuple{s, t}}}}:
       (to(v, u, 6, pc, a, p), (to(v, u, 7, fp, b, q), (to(v, u, 8, alt, c, r), (to(v, u, 9, sp, d, s), to(v, u, 10, acc, e, t)))))
 
+def stands(+x: S.Cpu, +v: Bs(), +u: Bs(), f: Five(v, u), h: S.Cpu.stands(x, v)) -> S.Cpu.stands(x, u):
+  match h:
+    case Tuple{h1, h2}:
+      (saved(x, v, u, f, h1), h2)
+
 def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +t: Bs(), +v: Bs(), +u: Bs(), +ls: Ls(N.Prog.two(g), v, u), +f: Five(v, u), +se: Nc.Sees(N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, v)) ->
   Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, u):
   match g h:
     case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, sc}}, Tuple{call, Tuple{me, Tuple{nf, w}}}}:
-      ((sn, (saved(x, v, u, f, c), Sb.trans(two, t, v, u, sc, se))), (call, (me, (nf, words(own, e, k, es, xs, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, ls, w)))))
+      ((sn, (stands(x, v, u, f, c), Sb.trans(two, t, v, u, sc, se))), (call, (me, (nf, words(own, e, k, es, xs, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, ls, w)))))
 
 # LAW
 def on(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +v: Bs(), +u: Bs(), +ls: Ls(N.Prog.two(g), v, u), +f: Five(v, u), +se: Nc.Sees(N.Prog.two(g), v, u), h: Vi.On(g, ep, said, cs, l, own, e, es, v)) -> Vi.On(g, ep, said, cs, l, own, e, es, u):
