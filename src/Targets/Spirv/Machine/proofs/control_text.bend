@@ -8,15 +8,15 @@ import ./control.bend as C
 # What the text of the lane machine says of the words of control that it writes
 # =============================================================================
 #
-# Most of these words have a fixed place: a register, or a link of the lane. No register is the word 2, and no link is in a bank, a parity or a board, so no lane writes there what the
-# others read. The rest has a place that the machine works out: the solver lists of which variables. For those the proof needs what the machine knows (W4).
+# Most of these words have a fixed place: a register, or a link of the lane. No register is the word 1 or 2, and no link is in a bank, a parity or a board, so no lane writes there what the
+# others read, and none says which module the host runs next. The rest has a place that the machine works out: the solver lists of which variables. For those the proof needs what the machine knows (W4).
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
-# the word c of the slice is always of its lane alone: registers from 0 on, not the turns
+# the word c of the slice is always of its lane alone: registers from 0 on, not the next module and not the turns
 def Reg.own(+c: U32) -> Bool:
-  U32.is_lt(c, 128) && Bool.not(U32.is_eq(c, 2))
+  U32.is_lt(c, 128) && Bool.not(C.Common(U32.to_nat(c)))
 
 def Word.own(m: Maybe<&2, Nat>, +who: Nat) -> Bool:
   match m:

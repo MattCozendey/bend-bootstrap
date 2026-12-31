@@ -1,13 +1,13 @@
 # rt_links.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own.py
 
 import Base
-import ../../../Flow/impl.bend as Fl
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Native/impl.bend as Nt
 import ../../../../Book/impl.bend as Bk
 import ../../impl.bend as Sl
+import ../../../Flow/impl.bend as Fl
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../rel.bend as Re
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../rt_links.bend as Me9
 import ../../../../Shared/proofs/kit.bend as K
@@ -19,10 +19,10 @@ import ./sim_val.bend as SvQ
 import ../sim_pt.bend as Sp
 import ./sim_heap.bend as ShQ
 import ../rt_kit.bend as Rk
-import ../../../Runtime/impl.bend as Rt
 import ../../../Flow/spec.bend as Fs
-import ../sim_heap.bend as Sh
+import ../../../Runtime/impl.bend as Rt
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../sim_heap.bend as Sh
 import ../../../../Program/impl.bend as Pg
 import ./sim_pt.bend as SpQ
 import ./sim_atoms.bend as SaQ
@@ -98,7 +98,7 @@ def Linked(+own9: Ow.Own, +x: Ss.Fix, +need: Nat, h: Ss.Here, c: Ss.Here, +v: Fl
           Gc.And(Gc.And(Me9.Wrote(m, mc, Gc.Regs.hp(r), Gc.Regs.hp(rc)), Ow.Holds(own9, Re.Tree.of(v), mc, nc, oc, t)), Links(own9, v, t, mc, new, old, Gc.Regs.hp(r), Gc.Regs.hp(rc))))))
 
 def Link.made(+own9: Ow.Own, +x: Ss.Fix, +need: Nat, +h: Ss.Here, +c: Ss.Here, +u: Fl.Val, +rest: Fl.Val, +v: Nt.Wd, +t: Nt.Wd) -> Data:
-  Hp.Ex(Nt.Wd, t2 => Hp.Ex(Ss.Here, c2 => Gc.And({Nt.State.cell(Ss.Here.state(c), Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t]) == Nt.Made{t2, Ss.Here.state(c2)} : Nt.Made}, Linked(own9, x, need, h, c2, Fl.Val.tup{Bk.Quan.Q1{}, u, rest}, t2))))
+  Hp.Ex(Nt.Wd, t2 => Hp.Ex(Ss.Here, c2 => Gc.And({Nt.State.cell(SsQ.Here.state(own9, c), Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t]) == Nt.Made{t2, SsQ.Here.state(own9, c2)} : Nt.Made}, Linked(own9, x, need, h, c2, Fl.Val.tup{Bk.Quan.Q1{}, u, rest}, t2))))
 
 def data.of(+own9: Ow.Own, +h: Ss.Here, +u: Fl.Val, +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(u), w), +term: Ss.T(Fl.Val.is_term(u)), +good: Ss.T(Re.Val.is_good(u, Re.Place.value{}))) -> {Nt.Wd.is_data(w) == Fl.Val.is_data(u) : Bool}:
   Me9.data.at(u, w, term, good, SvQ.tree.word(own9, Re.Tree.of(u), h, w, Sp.tree.value(u), holds))

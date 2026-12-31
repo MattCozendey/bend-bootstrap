@@ -135,7 +135,7 @@ def swept.goes(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +f: Nt.Wd, +ks: Spots()
   +e = {Equal.sym(Nat, Sp.Tree.count(ys), Sp.Tree.count(xs), Go.sims.count(xs, ys, ds, es, sm)) : {Sp.Tree.count(xs) == Sp.Tree.count(ys) : Nat}}
   (Rm.Got.goes{r, n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}, cs}, (Nt.Mem.get(n, Nt.Flat.at()), (ys, ({==},
     (({==}, ((or, (Lm.stays.trans(ks, m0, m, n, st, st2), Gw.trans(ys, m0, r0, m, r, n, r, Lo.went.sims(xs, ys, ds, es, m0, r0, m, r, sm, went), (Nil{}, wt)))),
-      (fit, (pg, (Ti.engine.swept(h, ans, ok), (Ti.grown.swept(g, h, ans, gr, dr), (hy, (room, (lims, ((%e : Sp.Le(Nat.add(_, r), Sp.Regs.end(rg)); le), (topped, (te, Unit{})))))))))))),
+      (fit, (pg, (Ti.engine.swept(h, ans, ok), (Ti.grown.swept(g, h, ans, gr, dr), (hy, (room, (lims, ((%e : Sp.Le(Nat.add(_, r), Rm.Top(rg)); le), (topped, (te, Unit{})))))))))))),
       (es, (flat, sm)))))))
 
 def topped.aged(+q: R.Places, rg: Sp.Regs, +cs: Spots(), h: Lm.Topped(q, rg, cs)) -> Hp.Ex(Nat, b => Sp.Spots.aged(cs, Lm.Old(q), Rm.Top(rg), b)):
