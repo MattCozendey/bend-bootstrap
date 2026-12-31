@@ -13,6 +13,12 @@ STATE of wip/simwasm: 8a, 8b (WASM) and 15 are done. Files in src/Targets/shared
   The small book  handover/tools/ask2.sh cannot make one for main_ends and main_end: put gc_more first in shake.ts, and give no proof to ask.other of done_cases and ask.read of done_ask.
   Not done        8c, and the use of these lemmas in Main.runs and Main.rests.
 
+  Names       src/Targets/Pair/names.bend Prog.names, names_law.bend.
+  20 for a helper  enter_helper.bend, LEMMA enter (wasm, spirv): Work.enter.law of steps.bend with Steps(r) = 6 + 8 + 4 * (max pages * words of a page) steps. Its two parameters, Alloc.any and Collect.any, are
+                 the ends of Rt.alloc and of the function behind it with any number of steps: track workroom writes them. Below it: enter_way (host, any role), enter_low (what stays), enter_ends (Space, Here.live,
+                 any role), enter_work (between two steps), enter_first (first row), enter_free (Rt.alloc of a helper), enter_funs (the runtime is in the list of the helper).
+  Next        the fact of Flow that each label of a value at run time is in Nm.Prog.names(p).
+
 Track simwasm: a role as a WASM module is the role in the low language (Native). TASKS, in this order:
   8a goes.map: a simulation between two machines X carries Role.goes over; write its statement first and send it to me AND push it at once, since the track simspirv uses the same one.
   8b for WASM: one step of the module (the drive of src/Targets/Pair/Model for WASM) with the row bs is Cell.drive of state.bend, and the reads of memory are the same. The ordinary laws say this for a whole run of a module: use them, look at src/Targets/Wasm/proofs and Build.
