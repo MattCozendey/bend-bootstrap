@@ -3,10 +3,9 @@ MAIN.BLOCK.LAW (steps.bend), the newest part (P = src/Targets/shared/roles/proof
 - Done up to the end of the code of a call: P/main_comes.bend, comes (wasm, spirv). From Main.is_of, Main.runs and Now.is_call, for each n: the call names no block of the main (Foreign), is wrong in
   Flow, traps, the step ends (no steps left, no memory), or the main is at the code of the call at most 3 steps later, Main.runs holds there again, and Does says what the code does:
   for a block Ends of any/site.bend (the next call, or the offer of it), for Rt.eval, Rt.apply and Rt.call a Round of any/sim_round.bend.
-- PROVEN from there to Main.goes: P/main_block.bend, block.law (wasm, spirv), the text of steps.bend, from Safe.law and one premise, Offer.law of the same file (what an offer says). simflow proves that premise
-  (it needs Turns.live(~limits, False)). P/main_round.bend is one call for any role: the ends, the next call (main_next_call.bend and main_passes.bend of simflow), the offer as a premise (Offer.from), and
-  the step of the chain (Rest, one). P/main_block_done.bend puts Safe.law in.
-- When the offer is there: give it to main_block_done.bend wasm and spirv, and the result to Wasm.Open and Spirv.Open of main_step_law.bend, with bk = Most of main_block.bend.
+- CLOSED: P/main_block_done.bend wasm() and spirv(), Main.block.law with no premise, bk = Most of P/main_block.bend. main_block.bend has it from Safe.law and Turns.live(~limits, False) (18761 of 18761);
+  main_block_done.bend puts run_safe.bend and turns_live.bend in, and is judged only with the whole book. P/main_round.bend is one call for any role (4958 of 4958): the ends, the next call (main_next_call.bend and
+  main_passes.bend of simflow), the offer (Offer.from, which main_block.bend `offer` has from main_offers.bend of simflow), and the step of the chain (Rest, one). simrow takes it for Main.law.
 - The files, in the order of their imports: any/site.bend (a code with its sites: run, At, Ends, Offered), any/site_end.bend, any/sim_*.bend and any/walk_*.bend (now about a code with its sites; a helper is the
   case with no waiters), any/sim_block.bend (site.body and site.fast; plain.body and fast.body as before), site_home.bend (one home), site_homes.bend (all homes), main_there.bend (each block is there in a
   main, as one function or as two codes), main_walk.bend (from the words of a call to its code, with a collection), main_calls.bend (all calls), main_comes.bend (the main of the builder).
