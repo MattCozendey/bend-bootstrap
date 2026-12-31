@@ -200,6 +200,7 @@ import ./Targets/shared/roles/proofs/hook_found.bend as RolesHookFound
 import ./Targets/shared/roles/proofs/never_end.bend as RolesNeverEnd
 import ./Targets/shared/roles/proofs/never_held.bend as RolesNeverHeld
 import ./Targets/shared/roles/proofs/never_live.bend as RolesNeverLive
+import ./Targets/shared/roles/proofs/kinds_left.bend as RolesKindsLeft
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
