@@ -147,33 +147,11 @@ def frees(ns: L.Us(), +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C
       +z2: N.Heap<T.Bytes()> = N.Heap.free(~T.Bytes(), all, z)
       go.freed(n, gg, uu, f, r, t, m, x, a, b, ya, yb, k, z, la, ra, lb, rb, rs, x2, z2, last, G, zero, Re.move(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b, k, gone.flags(l, Nil{}), rel), He.free(x, z, t, m, all, Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), once), go)
 
-# no number is left after the message o
-def Full(o: L.Out, y: Ne.Y) -> Bool:
-  L.Link.is_full(Ne.Out.l(o)) || N.Heap.is_full(T.Bytes(), Ne.heap(y))
-
-def full.if(is_full: Bool, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +last: Ro.Last, -G: Lo.Fin -> Data, +zero: Go.Zero(gg, G, r),
-  +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), +once: He.Once(L.Link.gone(l)),
-  over: {is_full == True{} : Bool} -> G(Lo.Old(f, r)),
-  go: {is_full == False{} : Bool} -> After.out(n, gg, uu, f, r, last, a, b, Ne.Y{ya, yb, L.Link.with_gone(l, Nil{}), N.Heap.free(~T.Bytes(), L.Link.gone(l), z), la, ra, lb, rb}, G)) ->
-  Go.Goal(gg, 3n+uu, n, f, r, t, m, G, a, b, To.Top.full(is_full, last, l, x)):
-  match is_full:
-    case True{}:
-      replay(n, gg, uu, f, r, t, m, x, a, b, l, z, quits(l, L.Who.one{}, a, ya, Re.ran(L.Who.one{}, ya, ra), Go.rel.one(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel)),
-        quits(l, L.Who.two{}, b, yb, Re.ran(L.Who.two{}, yb, rb), Go.rel.two(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel)), Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), G, zero, over({==}))
-    case False{}: d => frees(L.Link.gone(l), n, gg, uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, last, G, zero, rel, once, {==}, go({==}))(Go.w.less(gg, 1n+uu, n, Go.w.less(gg, 2n+uu, n, d)))
-
 # LEMMA: Top.out up to what comes after the message
 def outs(o: L.Out, y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, -G: Lo.Fin -> Data, +zero: Go.Zero(gg, G, r),
   +rel: Re.Rel(y, t, m, x, a, b), e: F.E(Ne.link(y), Ne.Out.l(o)), once: He.Once(L.Link.gone(Ne.Out.l(o))),
-  over: {Full(o, Ne.left(o, y)) == True{} : Bool} -> G(Lo.Old(f, r)), go: {Full(o, Ne.left(o, y)) == False{} : Bool} -> After.out(n, gg, uu, f, r, Hd.Tell.last(Ne.Out.w(o)), a, b, Ne.left(o, y), G)) ->
-  Go.Goal(gg, 3n+uu, n, f, r, t, m, G, a, b, To.Top.outs(o, x)):
+  go: After.out(n, gg, uu, f, r, Hd.Tell.last(Ne.Out.w(o)), a, b, Ne.left(o, y), G)) ->
+  Go.Goal(gg, 1n+uu, n, f, r, t, m, G, a, b, To.Top.outs(o, x)):
   match o y:
     case L.Out{+l, Ro.Tell{+es, +ns, +last}} Ne.Y{+ya, +yb, +k, +z, +la, +ra, +lb, +rb}:
-      +same: He.Same(x, z, t, m) = Go.rel.same(ya, yb, k, z, la, ra, lb, rb, t, m, x, a, b, rel)
-      +c: {N.Heap.is_full(H.Range, x) == N.Heap.is_full(T.Bytes(), N.Heap.free(~T.Bytes(), L.Link.gone(l), z)) : Bool} =
-        Equal.trans(Bool, N.Heap.is_full(H.Range, x), N.Heap.is_full(T.Bytes(), z), N.Heap.is_full(T.Bytes(), N.Heap.free(~T.Bytes(), L.Link.gone(l), z)), same.full(x, z, t, m, same),
-          Equal.sym(Bool, N.Heap.is_full(T.Bytes(), N.Heap.free(~T.Bytes(), L.Link.gone(l), z)), N.Heap.is_full(T.Bytes(), z), free.full(L.Link.gone(l), z)))
-      %Equal.sym(Bool, N.Heap.is_full(H.Range, x), N.Heap.is_full(T.Bytes(), N.Heap.free(~T.Bytes(), L.Link.gone(l), z)), c) : Go.Goal(gg, 3n+uu, n, f, r, t, m, G, a, b, To.Top.full(L.Link.is_full(l) || _, last, l, x))
-      full.if(L.Link.is_full(l) || N.Heap.is_full(T.Bytes(), N.Heap.free(~T.Bytes(), L.Link.gone(l), z)), n, gg, uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, last, G, zero,
-        Re.move(Ne.Y{ya, yb, k, z, la, ra, lb, rb}, t, m, x, a, b, l, e, rel), once, over, go)
+      frees(L.Link.gone(l), n, gg, uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, last, G, zero, Re.move(Ne.Y{ya, yb, k, z, la, ra, lb, rb}, t, m, x, a, b, l, e, rel), once, {==}, go)

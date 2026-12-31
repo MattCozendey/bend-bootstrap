@@ -180,17 +180,16 @@ def says.zero(+gg: Nat, +f: Ho.Fix, +m: Nat, +y: Ne.Y, r: Ho.Run) -> Go.Zero(gg,
 
 # the message, and what comes after it
 def speaks(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ctx, ~F), +y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, +c: Ctx,
-  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.started(y), t, m, x, a, b), once: He.Once(Fa.Out.gone(Ne.out(y))), +flat: Si.Flat(y), goes: Fa.Said.goes_on(F(c), Si.Run.rs(r), Ne.said(y, Nil{}))) ->
-  Go.Goal(gg, 8n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 1n, Si.Needs(r, Si.rests(y)), y, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.out(Ne.link(Ne.started(y)), x)):
+  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.started(y), t, m, x, a, b), once: He.Once(Fa.Out.gone(Ne.out(y))), +flat: Si.Flat(y), +e: {Ne.full(y) == False{} : Bool}, goes: Fa.Said.goes_on(F(c), Si.Run.rs(r), Ne.said(y, Nil{}))) ->
+  Go.Goal(gg, 6n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 1n, Si.Needs(r, Si.rests(y)), y, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.out(Ne.link(Ne.started(y)), x)):
   +k: Nat = Si.Needs(r, Si.rests(y))
   Ou.outs(Ne.out(y), Ne.started(y), n, gg, 5n+uu, f, r, t, m, x, a, b, +v => Si.Says(f, v, gg, 1n, k, y, Si.Run.rs(r), Si.qs(r)), says.zero(gg, f, k, y, r), rel, out.flags(y), (%out.gone(Ne.out(y)) : He.Once(_); once),
-    e => Sa.full.says(f, r, gg, k, y, flat, e),
-    +e => +j => +lj => +t2 => +m2 => +x2 => +rel2 => d =>
+    +j => +lj => +t2 => +m2 => +x2 => +rel2 => d =>
       (+v: Lo.Fin = Go.run(j, f, r, t2, m2, a, b, To.Top.last(Hd.Tell.last(Ne.Out.w(Ne.out(y))), Ne.link(Ne.spoke(y)), x2));
        Sa.next.says(f, v, gg, k, y, Si.Run.rs(r), Si.qs(r), flat, e,
         (%spoke.rest(y) : Sa.Next(f, v, gg, Si.Needs(r, _), Ne.spoke(y), Ne.Out.w(Ne.out(y)), Si.Run.rs(r), Si.qs(r));
          lasts(~Ctx, ~F, ~facts, Ne.Out.w(Ne.out(y)), Ne.spoke(y), j, gg, uu, f, r, t2, m2, x2, a, b, c, +g => lg => below(g)(K.lt.le.lt(g, j, n, lg, lj)), rel2, Sa.left.calm(Ne.out(y), Ne.started(y), Sa.out.calm(Ne.link(Ne.started(y)))), goes.of(F(c), y, Si.Run.rs(r), e, goes))(d)))))
 
-def use.speaks(+y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, below: Si.Below(~Unit, ~Si.use.F, n), +rel: Re.Rel(Ne.started(y), t, m, x, a, b), once: He.Once(Fa.Out.gone(Ne.out(y))), +flat: Si.Flat(y), goes: Fa.Said.goes_on(Si.use.F(Unit{}), Si.Run.rs(r), Ne.said(y, Nil{}))) ->
-  Go.Goal(gg, 8n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 1n, Si.Needs(r, Si.rests(y)), y, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.out(Ne.link(Ne.started(y)), x)):
-  speaks(~Unit, ~Si.use.F, ~Ma.use.facts, y, n, gg, uu, f, r, t, m, x, a, b, Unit{}, below, rel, once, flat, goes)
+def use.speaks(+y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, below: Si.Below(~Unit, ~Si.use.F, n), +rel: Re.Rel(Ne.started(y), t, m, x, a, b), once: He.Once(Fa.Out.gone(Ne.out(y))), +flat: Si.Flat(y), +e: {Ne.full(y) == False{} : Bool}, goes: Fa.Said.goes_on(Si.use.F(Unit{}), Si.Run.rs(r), Ne.said(y, Nil{}))) ->
+  Go.Goal(gg, 6n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 1n, Si.Needs(r, Si.rests(y)), y, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.out(Ne.link(Ne.started(y)), x)):
+  speaks(~Unit, ~Si.use.F, ~Ma.use.facts, y, n, gg, uu, f, r, t, m, x, a, b, Unit{}, below, rel, once, flat, e, goes)
