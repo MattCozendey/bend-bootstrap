@@ -273,10 +273,10 @@ def run.has(x: Maybe<&2, U32>, +k: Bool, +y: Bool, +d: Md.Cfg, +q: Ru.Rule, h: {
     case None{}:
       {==}
 
-def push.has(c: Md.Cfg, +d: Md.Cfg, +q: Ru.Rule, h: {Ru.Guard(q, c, d) == True{} : Bool}) -> {All.has(Cfg.push(c, d), q) == True{} : Bool}:
+def push.has(c: Md.Cfg, +d: Md.Cfg, +q: Ru.Rule, +most: U32, h: {Ru.Guard(q, c, d, most) == True{} : Bool}) -> {All.has(Cfg.push(c, d), q) == True{} : Bool}:
   match c:
-    case Md.Cfg.on{+vs, +m, _, _}:
-      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), Ru.Vars.may(q, vs, m), d, q, h)
+    case Md.Cfg.on{+vs, +m, _, +r}:
+      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), Ru.Vars.may(q, vs, Su.Turn.sees(vs, m, r, most)), d, q, h)
     case Md.Cfg.end{_}:
       {==}
     case Md.Cfg.bad{}:
@@ -288,4 +288,4 @@ def within(k: Nat, +q: Ru.Rule, +c: Md.Cfg, +most: U32, h: {Kt.Steps.kept(q, k, 
       {==}
     case 1n++p +h0:
       +d = Md.Step(c, most)
-      all.add(Cfg.push(c, d), Pushes(p, d, most), q, push.has(c, d, q, K.and.l(Ru.Guard(q, c, d), Kt.Steps.kept(q, p, d, most), h0)), within(p, q, d, most, K.and.r(Ru.Guard(q, c, d), Kt.Steps.kept(q, p, d, most), h0)))
+      all.add(Cfg.push(c, d), Pushes(p, d, most), q, push.has(c, d, q, most, K.and.l(Ru.Guard(q, c, d, most), Kt.Steps.kept(q, p, d, most), h0)), within(p, q, d, most, K.and.r(Ru.Guard(q, c, d, most), Kt.Steps.kept(q, p, d, most), h0)))
