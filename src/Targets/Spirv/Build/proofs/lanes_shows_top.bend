@@ -101,19 +101,19 @@ def keep.all(+m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +k: H.Mem(), zs: Gc.Tree
 
 # the parts of a call that the memory and the registers say
 def Parts(+n: Lr.Nums, +ms: Lw.Marks(), +l: Nat, +v: Mm.Buffers, +m: H.Mem(), +s: S.Space) -> Data:
-  K.P2(K.P2(Lw.Words(m, n, ms, v, 1, 0n), S.Space.at(n, v, s)), K.P2(S.Space.is_tight(s), K.P2(S.Arrays.at(l, n, v, m, s), Ah.Flats(m, N.Pages.most()))))
+  K.P2(K.P2(Lw.Words(m, n, ms, v, 1, 0n), S.Space.at(n, v, s)), K.P2(K.P2(S.Space.is_tight(s), Ls.Has(n, Nt.Wd.adr{N.Space.old(s)}, v, 0, 28n)), K.P2(S.Arrays.at(l, n, v, m, s), Ah.Flats(m, N.Pages.most()))))
 
 def parts(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ssp.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> Parts(n, ms, l, v, m, s):
   match x h:
-    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{wo, Tuple{sp, Tuple{Tuple{ti, _}, Tuple{ar, Tuple{fl, _}}}}}}}}}}}}}:
-      ((wo, sp), (ti, (ar, fl)))
+    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{wo, Tuple{sp, Tuple{Tuple{ti, Tuple{_, sd}}, Tuple{ar, Tuple{fl, _}}}}}}}}}}}}}:
+      ((wo, sp), ((ti, sd), (ar, fl)))
 
 def call.of(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +c: Ssp.Call, +w: Nt.Wd, +cpu: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +mm: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +j: Nat,
   +et: {two == Nat.double(top) : Nat}, +ej: {Nat.double(Ln.Halves(two)) == Nat.add(64n, j) : Nat}, +j2: Gc.Le(2n, j), +wide: Gc.Le(Gc.Tree.count(Ssp.Call.trees(c)), top), +e: Wa.Same0(v, u), +e2: Sa.Same2(v, u), +z: {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}, +kp: H.Keeps(m, S.Space.lay(s), shown, mm, S.Space.lay(s), shown), +g: Ah.Grows(m, mm),
   +ef: {Nt.Mem.get(mm, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +none: H.Flat.none(m), wo: Lw.Words(mm, n, ms, u, 1, 0n), pr: Parts(n, ms, l, v, m, s), +h: N.Call.at(n, ms, top, l, c, w, cpu, v, S.Cells{m, shown, notes, ss}, s)) -> N.Call.at(n, ms, top, l, c, w, cpu, u, S.Cells{mm, shown, notes, ss}, s):
-  ((_, sp), (ti, (ar, fl))) = pr
+  ((_, sp), ((ti, sd), (ar, fl))) = pr
   Ca.call(n, ms, top, two, l, c, w, cpu, u, v, m, mm, shown, shown, notes, notes, ss, ss, s, s, j, et, ej, j2, wide, slots(j, u, v, e), sames(Sw.Regs(), u, v, e), count(l, u, v, e),
-    ws => ho => keep.all(m, S.Space.lay(s), shown, mm, Ssp.Call.trees(c), ws, kp, g, ho), wo, Wa.space0(n, v, u, e, s, sp), ti, arrays(l, n, u, v, m, mm, s, e, e2, z, ef, ar), Ho.flats(m, mm, N.Pages.most(), ef, fl), Ho.flat.none(m, mm, ef, none), h)
+    ws => ho => keep.all(m, S.Space.lay(s), shown, mm, Ssp.Call.trees(c), ws, kp, g, ho), wo, Wa.space0(n, v, u, e, s, sp), ti, arrays(l, n, u, v, m, mm, s, e, e2, z, ef, ar), Ho.flats(m, mm, N.Pages.most(), ef, fl), Ho.flat.none(m, mm, ef, none), Wa.has0(v, u, e, n, Nt.Wd.adr{N.Space.old(s)}, 28n, sd), h)
 
 # LAW. b: the word before the list; k, x: the two numbers that Top writes, and k0, x0: those before. q: the pages of the memory
 def call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +c: Ssp.Call, +w: Nt.Wd, +cpu: S.Cpu, +v: Mm.Buffers, +m: H.Mem(), +y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +lay: S.Lay, +j: Nat, +q: Nat, +k: Nat, +x: Nat, +k0: Nat, +x0: Nat,
@@ -132,4 +132,4 @@ def call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +c: Ssp.Ca
   +ef = {Wa.get.other(Td2.Puts(b, k, x), m, Nt.Flat.at(), (Wa.ne.above(Nt.Flat.at(), b, b2), (Wa.ne.above(Nt.Flat.at(), Td2.Late(b), K.le.trans(2n, b, Td2.Late(b), b2, K.le.right(959n, b))), Unit{}))) : {Nt.Mem.get(mm, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}}
   +pr = parts(n, ms, top, l, c, w, cpu, v, m, shown, notes, ss, s, h)
   call.of(n, ms, top, two, l, c, w, cpu, u, v, m, mm, shown, notes, ss, s, j, et, ej, j2, wide, e, Sa.over(cs, Nil{}, v, t, {==}, {==}), St.after.size(cs, v, 1, t), kp, g, ef, none,
-    Td2.words(m, b, k, x, k0, x0, n, ms, v, q, fq, pg, At.long(b, q, le), Td2.small(k, hk), Td2.small(x, hx), e0, f0, K.p2.fst(Lw.Words(m, n, ms, v, 1, 0n), S.Space.at(n, v, s), K.p2.fst(K.P2(Lw.Words(m, n, ms, v, 1, 0n), S.Space.at(n, v, s)), K.P2(S.Space.is_tight(s), K.P2(S.Arrays.at(l, n, v, m, s), Ah.Flats(m, N.Pages.most()))), pr))), pr, h)
+    Td2.words(m, b, k, x, k0, x0, n, ms, v, q, fq, pg, At.long(b, q, le), Td2.small(k, hk), Td2.small(x, hx), e0, f0, K.p2.fst(Lw.Words(m, n, ms, v, 1, 0n), S.Space.at(n, v, s), K.p2.fst(K.P2(Lw.Words(m, n, ms, v, 1, 0n), S.Space.at(n, v, s)), K.P2(K.P2(S.Space.is_tight(s), Ls.Has(n, Nt.Wd.adr{N.Space.old(s)}, v, 0, 28n)), K.P2(S.Arrays.at(l, n, v, m, s), Ah.Flats(m, N.Pages.most()))), pr))), pr, h)

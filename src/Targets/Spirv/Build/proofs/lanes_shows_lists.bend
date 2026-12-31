@@ -79,3 +79,8 @@ def watched.of(+own: Maybe<&2, S.Own>, +c: Ssp.Call, +w: Nt.Wd, +es: Ta.Entries(
   N.Watched.at(S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), m, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c))):
   (_, (_, (_, (_, (_, (_, l)))))) = h
   l
+
+# a lane watches 24 frames at the most
+def few.of(+m: H.Mem(), +s: S.Space, +n: Nat, h: N.Room.now(m, s, n)) -> Gc.Le(n, 24n):
+  (_, (_, (_, (_, f)))) = h
+  f

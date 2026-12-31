@@ -37,6 +37,8 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/stores.bend as St
 import ../../Link/proofs/rel.bend as Lr
 import ./lanes_show_room.bend as Rm
+import ../../Link/proofs/state.bend as Ls
+import ./lanes_clean_code.bend as Cc
 import ./lanes_records.bend as Rs
 import ./lanes_shows_run.bend as Sr
 import ./lanes_shows_regs.bend as Re
@@ -128,3 +130,13 @@ def count(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
     used.of(ds, bs, S.Bytes(Ss.Start(b, q, e, st, tp)), S.Bytes(Ss.Lim(b, q, e, tp, lm, np)), S.Bytes(Ss.Top(b, q, e, tp, np)), S.Bytes(Ss.End(b, q, g, e, tp, en, np)), y, al, S.Bytes(Ss.Start(b, q, e, st, tp)), S.Bytes(Ss.Lim(b, q, e, tp, lm, np)),
       Ss.regs(b, q, g, t, mb, b3, b0, rel, Rs.All(es, rel, 0, hp, cs), bs, e, S.Bytes(l), tp, en, pu, al, st, lm, np, nb, enb, eb, by, far, far.big(np, o, n1),
         Sr.regs(es, rel, 0, hp, cs, bs, sz, S.Bytes(l), S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm), sl, hr))))
+
+# LAW: the slide of the lane starts where its old space does now. z57: the high half of its register, which nothing writes
+def slide(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3: Bool, +b0: Bool, +rel: U32, +cs: St.Stores(), +bs: Mm.Buffers, +n: Lr.Nums, +hp: Nat, +tp: Nat, +st: U32, +lm: U32, +np: Nat, +nb: U32, nu: Rm.Nursery(nb, np), +by: Sc.Beyond(rel), +tu: St.There(Sr.Words(es, b, q, g, t, mb, b3, b0, rel, hp, S.Bytes(tp), st, lm, nb, cs), bs),
+  +far: Ss.Need(q, Ss.Far(np, Ss.At(b, tp, Rs.All.end(es, hp)))), +ne: Mn.Near(Rs.All.end(es, hp)), +nt: Mn.Near(tp), z57: S.Control.is(St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, rel, hp, S.Bytes(tp), st, lm, nb, cs), bs), 57, 0)) ->
+  Ls.Has(n, Nt.Wd.adr{Ss.Top(b, q, Rs.All.end(es, hp), tp, np)}, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, rel, hp, S.Bytes(tp), st, lm, nb, cs), bs), 0, 28n):
+  (+enb, _) = nu
+  +e = Rs.All.end(es, hp)
+  +ds = Sr.Words(es, b, q, g, t, mb, b3, b0, rel, hp, S.Bytes(tp), st, lm, nb, cs)
+  +a = Ss.Top(b, q, e, tp, np)
+  Mp.has(n, a, St.After(ds, bs), 28n, near.top(b, q, e, tp, np, far, ne, nt), Cc.now(ds, bs, 56, S.Bytes(a), tu, Ss.slid(b, q, g, t, mb, b3, b0, rel, Rs.All(es, rel, 0, hp, cs), bs, e, tp, st, lm, np, nb, enb, by)), z57)

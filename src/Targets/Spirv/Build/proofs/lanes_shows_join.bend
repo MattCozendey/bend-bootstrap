@@ -14,6 +14,7 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ssp
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/stores.bend as St
 import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_links.bend as Ln
@@ -51,6 +52,7 @@ def call(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3:
   +keeps: H.Keeps(m, S.Space.lay(s), shown, Ra.All.mem(es, a, ba, m, m), S.Space.lay(s), shown),
   cn: Ca.Count(l, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), St.After(cs, bs)),
   sp: S.Space.at(n, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), Shw.Space.slack(t9, hp2, lm2, base, tp2, en2, next)), ti: Gc.Le(hp2, lm2),
+  sd: Ls.Has(n, Nt.Wd.adr{tp2}, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), 0, 28n),
   ar: S.Arrays.at(l, n, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), Ra.All.mem(es, a, ba, m, m), Shw.Space.slack(t9, hp2, lm2, base, tp2, en2, next)),
   +h: N.Call.at(n, ms, top, l, c, w, x, St.After(cs, bs), S.Cells{m, shown, notes, ss}, s)) ->
   N.Call.at(n, ms, top, l, c, w, x, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), S.Cells{Ra.All.mem(es, a, ba, m, m), H.Show.of(S.Space.lay(s), shown), notes2, ss2}, Shw.Space.slack(t9, hp2, lm2, base, tp2, en2, next)):
@@ -63,4 +65,4 @@ def call(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3:
     Sw.slots(j, es, b, q, g, t, mb, b3, b0, lk, a, tp, st, lm, nb, cs, bs, k, ct, el, th, t1), Sw.lows(Sw.Regs(), es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs, bs, Ra.Halves(qq), by, sl, th, t1, Sw.regs.low()), cn,
     ws => ho => Sh.call(es, a, ba, m, S.Space.lay(s), shown, c, ws, a4, f, keeps, ho),
     Sm.words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs, bs, m, n, ms, qq, ba, pl, th, fq, pg, sl, ps, K.p2.fst(Lw.Words(m, n, ms, v, 1, 0n), Ah.Flats(m, N.Pages.most()), old)), sp, ti, ar,
-    Sh.flats(m, mm, N.Pages.most(), Sh.flat(es, a, ba, m, a4), K.p2.snd(Lw.Words(m, n, ms, v, 1, 0n), Ah.Flats(m, N.Pages.most()), old)), Sh.flat.none(m, mm, Sh.flat(es, a, ba, m, a4), f), h)
+    Sh.flats(m, mm, N.Pages.most(), Sh.flat(es, a, ba, m, a4), K.p2.snd(Lw.Words(m, n, ms, v, 1, 0n), Ah.Flats(m, N.Pages.most()), old)), Sh.flat.none(m, mm, Sh.flat(es, a, ba, m, a4), f), sd, h)

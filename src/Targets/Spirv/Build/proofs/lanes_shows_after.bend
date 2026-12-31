@@ -35,6 +35,7 @@ import ./lanes_shows_state.bend as Sm
 import ./lanes_shows_call.bend as Ca
 import ./lanes_shows_regs.bend as Re
 import ./lanes_shows_space.bend as Sp
+import ./lanes_shows_words.bend as Sw
 import ./lanes_shows_tight.bend as Ti
 import ./lanes_shows_join.bend as Jo
 
@@ -53,7 +54,7 @@ def Parts(+n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +s: S.Space) -> Data:
 
 def parts(+m: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ssp.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> Parts(n, ms, v, s):
   match x h:
-    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{sp, Tuple{Tuple{_, hz}, _}}}}}}}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{sp, Tuple{Tuple{_, Tuple{hz, _}}, _}}}}}}}}}}}:
       (sp, hz)
 
 # LAW, for the slice of any lane. ar: the pages after the turn; cn: a helper counts none
@@ -79,9 +80,12 @@ def shows(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
   +sa = K.p2.fst(S.Space.at(n, v, s), N.Highs.zero(v), pr)
   +as = in.room(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, al, st, lm, nb, an)
   +t1 = Sr.there(es, Gr.U(lk), 0, hp, cs, bs, sz, Ra.big(bs, qq, fq, pg), Sm.big.fits(bs, sz, Ra.big(bs, qq, fq, pg)), Sr.place16(bs, Gr.U(lk), pl), sl, th)
+  +tu = Jo.there(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, qq, fq, pg, pl, sl, th)
   +hr = Re.regs(n, cs, bs, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, Gr.U(pu), al, th, h32, h34, sa)
   Jo.call(es, b, q, g, t, mb, b3, b0, lk, hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, qq, ba, j, n, ms, top, two, l, c, w, x, m, shown, notes, notes2, ss, ss2, s,
     Sp.Tn(b, q, e, tp, np), Ss.Start(b, q, e, st, tp), Ss.Lim(b, q, e, tp, lm, np), base, Ss.Top(b, q, e, tp, np), Ss.End(b, q, g, e, tp, en, np), next, fq, pg, pl, sl, th, k, by, ct, ps, et, ej, el, j2, wide, a4, f, keeps, cn,
     Sp.space(es, b, q, g, t, mb, b3, b0, Gr.U(lk), cs, bs, sz, n, hp, lr, tp, en, pu, al, st, lm, base, np, nb, next, nu, K.p2.fst({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), S.Bytes(en), nd, al, nb) == q : Bool}, as), by, pl, sl, t1, far, nr, ns, nl, nt, nn, nbs, hr,
       Re.rest(es, n, Gr.U(lk), cs, bs, sz, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, th, t1, sl, Re.highs(n, cs, bs, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, th, ne, sa), sa)),
-    Ti.tight(b, q, me, hp, e, st, lm, tp, S.Bytes(en), nd, al, nb, np, qu, nl, a6, Rk.end.le(es, hp), le, inn, rm, K.p2.snd({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), S.Bytes(en), nd, al, nb) == q : Bool}, as)), ar, h)
+    Ti.tight(b, q, me, hp, e, st, lm, tp, S.Bytes(en), nd, al, nb, np, qu, nl, a6, Rk.end.le(es, hp), le, inn, rm, K.p2.snd({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), S.Bytes(en), nd, al, nb) == q : Bool}, as)),
+    Sp.slide(es, b, q, g, t, mb, b3, b0, Gr.U(lk), cs, bs, n, hp, tp, S.Bytes(st), S.Bytes(lm), np, nb, nu, by, tu, far, nr, nt, Equal.trans(Maybe<&2, U32>, Me.Read(St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), 0, 57), Me.Read(v, 0, 57), Some{0},
+      K.p2.fst(Sw.Same(St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), v, 57), Unit, Sw.lows([57], es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, sz, by, sl, th, tu, (((({==}, {==}), ({==}, {==})), {==}), Unit{}))), K.p2.snd(S.Space.at(n, v, s), N.Highs.zero(v), pr))), ar, h)
