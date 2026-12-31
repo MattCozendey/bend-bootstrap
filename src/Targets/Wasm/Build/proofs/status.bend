@@ -180,7 +180,7 @@ def layout.few(+y: Rt.Layout) -> {Few(Oj.Funs.put(Rt.Runtime.funs.of(y))) == Tru
   {==}
 
 def runtime.few() -> {Few(Oj.Funs.put(Rt.Runtime.funs(~Tune.layout()))) == True{} : Bool}:
-  %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), Se.runtime.eq(~Tune.layout())) : {Few(Oj.Funs.put(_)) == True{} : Bool}
+  %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), Se.runtime.eq.at(~Tune.layout(), Tune.layout(), {==})) : {Few(Oj.Funs.put(_)) == True{} : Bool}
   layout.few(Tune.layout())
 
 # the last number alone (plain_rt.bend)

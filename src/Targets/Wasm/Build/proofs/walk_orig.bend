@@ -335,9 +335,27 @@ def Origin.placed(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, ps: List<&2, Nu.Par
 def Origin.matches(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, ps: List<&2, Nu.Part>, w: List<&2, Word(8n)>) -> Type:
   {Sp.Module.functions(w) == Some{Sp.Linked.functions(Nu.Parts.linked(Origin.own(c, n, ds), ps), Origin.own(c, n, ds), ps)} : Maybe<&2, List<&2, Sp.Function>>}
 
+# the words of the law for the bytes w. w is a variable, so that a checker does not build the module to compare
+# its two names
+def Found(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>) -> Type:
+  Sigma<Or.Tried, c => Sigma<List<&2, Nu.Part>, ps =>
+  Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
+    Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
+    {Sp.Module.functions(w) ==
+      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}>>
+
+def found.at(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +v: List<&2, Word(8n)>, +w: List<&2, Word(8n)>, e: {v == w : List<&2, Word(8n)>}, h: Found(rs, n, ds, v)) -> Found(rs, n, ds, w):
+  %e : Found(rs, n, ds, _)
+  h
+
+def build.is(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds) == Origin.build(n, ds) : List<&2, Word(8n)>}:
+  {==}
+
 # FACT: the law below, as a use of the statement for any target
 def origins() -> Or.Origin(~Nu.Part, ~Origin.build, ~Origin.made, ~Origin.unique, ~Origin.placed, ~Origin.matches):
-  +n => +ds => right.law(Rt.Runtime.funs(~Tune.layout()), n, ds, right(Rt.Runtime.funs(~Tune.layout()), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits()))
+  +n => +ds => found.at(Rt.Runtime.funs(~Tune.layout()), n, ds, Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds), Origin.build(n, ds), build.is(n, ds),
+    right.law(Rt.Runtime.funs(~Tune.layout()), n, ds, right(Rt.Runtime.funs(~Tune.layout()), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits())))
 
 # Recover the original existential witnesses without reducing a concrete runtime.
 def wasm.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h:
@@ -357,4 +375,6 @@ def wasm.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h:
 
 # LAW
 def Sp.every_function_has_the_right_origin(n, ds):
-  wasm.law(Rt.Runtime.funs(~Tune.layout()), n, ds, origins()(n, ds))
+  +w = Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)
+  wasm.law(Rt.Runtime.funs(~Tune.layout()), n, ds,
+    found.at(Rt.Runtime.funs(~Tune.layout()), n, ds, Origin.build(n, ds), w, Equal.sym(List<&2, Word(8n)>, w, Origin.build(n, ds), build.is(n, ds)), origins()(n, ds)))
