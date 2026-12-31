@@ -429,6 +429,8 @@ import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
 import ./Targets/shared/roles/proofs/frames_alive.bend as RolesFramesAlive
+import ./Targets/Spirv/Build/proofs/lanes_joined.bend as SpirvLanesJoined
+import ./Targets/Spirv/Build/proofs/lanes_past.bend as SpirvLanesPast
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

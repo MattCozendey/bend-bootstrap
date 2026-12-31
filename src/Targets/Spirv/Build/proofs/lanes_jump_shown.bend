@@ -352,3 +352,8 @@ def gets.of(h: All.of([Sh.Parked()], [T.Said{1n, Sh.Off(), Sh.Seven()}]) & J.Lan
 # THE FIRST LANE GOES ON WITH IT, from the frame G with 5 and 7
 def gets() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.g(Sh.Five())}, Nil{}}], Nil{}) & J.Ids.none(Nil{}, 1n):
   gets.of(said())
+
+# or nobody will say it: then the first lane makes the call H itself, with 5, and has no entry for it
+def again() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.h(Sh.Five())}, Nil{}}, Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.again{None{}, T.Hand.parks{}, 1n, Sh.Off(), Sh.Bes(Sh.Five()), Nil{}, Nil{}, 0n, Sh.Call.h(Sh.Five())}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), parks(),
+    ((1n, ({==}, (Nil{}, {==}))), ((Nil{}, {==}), ({==}, ({==}, Inr{{==}})))))

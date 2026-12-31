@@ -11,6 +11,7 @@
 #   the board says that a lane has it                                                                given
 #   the call beside of the frame of the last entry (Beside): the value is there (Deliver.last)       waits, gets
 #     nobody will say it (3), or it is given up                                                      runs, with this entry in more
+#     nobody will say it, and the task waits already (3 in the dispatch of the stop)                 again
 #     a helper leaves (Leave), or the first lane parks (Park)                                        waits
 #     the first lane runs it itself                                                                  waits, alone
 #   the first lane is back at its place (Park.pass)                                                  gets, or alone
@@ -60,6 +61,8 @@ type Jump is Data:
   Jump.gets{own: Maybe<&2, T.Own>, h: T.Hand, id: Nat, o: T.Offer, r: Nc.Beside, fs: T.Frames(), es: Entries(), l: Nat, q: T.Offer, y: Fl.Val, vs: Saids(), ws: Saids()}
   # the first lane does not wait longer, and is at the call d of the call beside
   Jump.alone{h: T.Hand, id: Nat, o: T.Offer, r: Nc.Beside, fs: T.Frames(), es: Entries(), d: Ss.Call}
+  # nobody will say the value for which the task waits (3): the lane l makes the call d of the call beside in place of the other lane. The offer is over, so it has no entry
+  Jump.again{own: Maybe<&2, T.Own>, h: T.Hand, id: Nat, o: T.Offer, r: Nc.Beside, fs: T.Frames(), es: Entries(), l: Nat, d: Ss.Call}
   # the first lane runs the call beside of the entry id itself, at the call c. Now its value y is there
   Jump.late{c: Ss.Call, es: Entries(), id: Nat, o: T.Offer, r: Nc.Beside, fs: T.Frames(), more: Entries(), q: T.Offer, y: Fl.Val, vs: Saids(), ws: Saids()}
   # the frame of o on the frames fs waits below the call c, and gets the record id
@@ -92,6 +95,8 @@ def Jump.task(k: Jump) -> T.Task:
       T.Task{own, h, T.Point.waits{id, o, r, fs}, es}
     case Jump.alone{h, id, o, r, fs, es, _}:
       T.Task{None{}, h, T.Point.waits{id, o, r, fs}, es}
+    case Jump.again{own, h, id, o, r, fs, es, _, _}:
+      T.Task{own, h, T.Point.waits{id, o, r, fs}, es}
     case Jump.late{c, es, id, o, r, fs, more, _, _, _, _}:
       T.Task{None{}, T.Hand.runs{0n}, T.Point.call{c}, List.append(&2, T.Entry, es, Con{T.Entry{id, o, T.Phase.self{r}, fs}, more})}
     case Jump.offers{own, l, c, es, _, _, _}:
@@ -193,6 +198,9 @@ def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
       Gc.And({ss == Saids.at(vs, T.Said{id, q, y}, ws) : Saids()}, Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l)))
     case Jump.alone{_, _, _, +r, +fs, _, +d}:
       Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)), Gc.And(N.On(T.Call.frames(d), Nc.Beside.frames(r, fs)), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Lane.none(ts, 0n))))
+    case Jump.again{+own, +h, _, _, +r, +fs, _, +l, +d}:
+      Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)), Gc.And(N.On(T.Call.frames(d), Nc.Beside.frames(r, fs)), Gc.And({Ss.Call.is_good(d) == True{} : Bool},
+        Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l)))))
     case Jump.late{_, _, +id, _, _, _, _, +q, +y, +vs, +ws}:
       {ss == Saids.at(vs, T.Said{id, q, y}, ws) : Saids()}
     case Jump.offers{+own, _, +c, +es, +id, +o, +fs}:
@@ -278,6 +286,8 @@ def Jump.gives(k: Jump, +bs: T.Blocks(), +s: Fl.Step, +xs: A.Tasks(), +ys: A.Tas
         Ids.none(T.Tasks.wants(A.Tasks.at(xs, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, es}, ys)), id)
     case Jump.alone{_, +id, +o, +r, +fs, +es, +d}:
       Becomes(bs, s, xs, T.Task{None{}, T.Hand.runs{0n}, T.Point.call{d}, List.append(&2, T.Entry, es, [T.Entry{id, o, T.Phase.self{r}, fs}])}, ys, ss, ck)
+    case Jump.again{+own, _, _, _, _, _, +es, +l, +d}:
+      Becomes(bs, s, xs, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}, ys, ss, ck)
     case Jump.late{_, +es, +id, _, +r, +fs, _, _, +y, +vs, +ws}:
       Becomes(bs, s, xs, T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, es}, ys, List.append(&2, T.Said, vs, ws), ck) &
         Ids.none(T.Tasks.wants(A.Tasks.at(xs, T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, es}, ys)), id)
