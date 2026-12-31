@@ -15,6 +15,7 @@ import ./gc_inv.bend as In
 import ./gc_look.bend as Lk
 import ./gc_scan.bend as Sc
 import ./gc_done.bend as Dn
+import ./gc_lows.bend as Lws
 
 # at first the scan is at the roots, and there are no new cells
 def Zone.base(z: In.Zone) -> Nat:
@@ -31,7 +32,7 @@ def Zone.roots(z: In.Zone) -> Sp.Tree:
 def Ready(z: In.Zone, +m: List<&2, Nt.Wd>) -> Data:
   match z:
     case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl}:
-      Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And({Nat.add(Sp.Tree.count(xs), at) == base : Nat}, Sp.And(Sp.Holds.list(xs, m, new, old, at), Sp.Le(Nat.add(Mk.Size(new), base), ens))))
+      Sp.And(Lws.Low.is(m, fl), Sp.And({Nat.add(Sp.Tree.count(xs), at) == base : Nat}, Sp.And(Sp.Holds.list(xs, m, new, old, at), Sp.Le(Nat.add(Mk.Size(new), base), ens))))
 
 # it is when there is room for the whole region
 def left.start(+x: Nat, +lo: Nat, +hi: Nat, +base: Nat, +ens: Nat, +h: Sp.Le(Nat.add(x, lo), hi), +g: Sp.Le(Nat.add(Nat.sub(hi, lo), base), ens)) -> Sp.Le(Nat.add(x, base), ens):

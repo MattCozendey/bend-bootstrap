@@ -144,6 +144,11 @@ import ./Targets/Wasm/proofs/role_goes.bend as WasmRoleGoes
 import ./Targets/shared/roles/proofs/call_names.bend as RolesCallNames
 import ./Targets/shared/roles/proofs/says_row.bend as RolesSaysRow
 import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
+import ./Targets/shared/roles/proofs/collect_talk.bend as RolesCollectTalk
+import ./Targets/shared/roles/proofs/collect_site.bend as RolesCollectSite
+import ./Targets/shared/roles/proofs/collect_laid.bend as RolesCollectLaid
+import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
+import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
 import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
 import ./Targets/shared/roles/proofs/said_ask.bend as RolesSaidAsk
 import ./Targets/shared/roles/proofs/offer_whole.bend as RolesOfferWhole
