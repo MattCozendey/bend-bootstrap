@@ -8,7 +8,7 @@ out=['\n'.join(im)+'''
 import ../../Machine/proofs/late_text.bend as X
 import ../../Machine/proofs/late.bend as La
 import ./lanes_adopt.bend as Da
-import ./lanes_ends.bend as En
+import ./lanes_run_ends.bend as En
 
 # The first lane takes the value of a late entry, in the words of the state
 # ===========================================================================

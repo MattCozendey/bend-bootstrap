@@ -28,7 +28,7 @@ import ../../Machine/proofs/slice_view.bend as Vw
 import ../../Link/proofs/state.bend as Ls
 import ./lanes_links.bend as Ln
 import ./lanes_leave.bend as Lv
-import ./lanes_ends.bend as En
+import ./lanes_run_ends.bend as En
 import ../../Machine/proofs/work_over_text.bend as P
 import ../../Machine/proofs/work_over.bend as Wo
 

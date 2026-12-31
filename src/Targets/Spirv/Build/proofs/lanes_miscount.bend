@@ -26,7 +26,7 @@ import ../../Machine/proofs/still.bend as St
 import ../../Machine/proofs/slice_view.bend as Vw
 import ../../Link/proofs/state.bend as Ls
 import ./lanes_links.bend as Ln
-import ./lanes_ends.bend as En
+import ./lanes_run_ends.bend as En
 import ../../Machine/proofs/wrong_text.bend as P
 import ../../Machine/proofs/wrong.bend as Wr
 
