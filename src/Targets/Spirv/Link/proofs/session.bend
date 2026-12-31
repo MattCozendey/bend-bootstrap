@@ -962,8 +962,8 @@ def CallWrong(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, 
     {Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs) == Nt.Res.wrong{} : Nt.Res})
 
 def CallMore(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
-  Ic.CallMore(nf, body, vs_args, ws, gs_r, pg, fs, c, gs, most, oks)
+  +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Data:
+  Ic.CallMore(nf, body, vs_args, ws, gs_r, pg, fs, c, gs, qs, most, oks)
 
 def CallTrap(+bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
@@ -995,7 +995,7 @@ def CallOut(+bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Boo
   -c: Md.Cfg, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Type:
   Sigma<&2, &1, List<&2, Bool>, oks =>
     Either<&2, &1, CallWrong(nf, body, vs_args, ws, gs_r, pg, fs, gs, most, oks),
-      Either<&2, &1, CallMore(nf, body, vs_args, ws, gs_r, pg, fs, c, gs, most, oks),
+      Either<&2, &1, CallMore(nf, body, vs_args, ws, gs_r, pg, fs, c, gs, qs, most, oks),
         Either<&2, &1, CallTrap(bound, nf, body, vs_args, ws, gs_r, pg, fs, c, gs, most, oks),
           CallRet(bound, nf, n, top, two, bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, fs, c, m, gs, xs, qs, most, oks)>>>>
 
@@ -2135,7 +2135,7 @@ def turn.after.run.call(+fb: Nat,
           Nt.Program.turns(rs, Nt.Turn.wrong{}, nf, prog), Nt.End.wrong{},
           turns.of.turn(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_12}), Nt.Turn.wrong{}, nf, prog, et_w),
           turns.wrong(rs, nf, prog))}))
-    case Tuple{+oks_2, Inr{Inl{Tuple{hoat2, Tuple{em, Tuple{+k_m, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{hge_m, eon}}}}}}}}}}}:
+    case Tuple{+oks_2, Inr{Inl{Tuple{hoat2, Tuple{em, Tuple{+k_m, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{hge_m, Tuple{_, eon}}}}}}}}}}}}:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
       +fs = Program.funs(c_src)
       +oks_12 = List.append(&2, Bool, oks_1, oks_2)
@@ -2516,7 +2516,7 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
         Nt.Program.turns(rs, Nt.Turn.wrong{}, nf, prog), Nt.End.wrong{},
         turns.of.turn(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), Nt.Turn.wrong{}, nf, prog, et_w),
         turns.wrong(rs, nf, prog))}))
-    case Tuple{+oks_1, Inr{Inl{Tuple{hoat1, Tuple{em, Tuple{+k_m, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{hge_m, eon}}}}}}}}}}}:
+    case Tuple{+oks_1, Inr{Inl{Tuple{hoat1, Tuple{em, Tuple{+k_m, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{hge_m, Tuple{_, eon}}}}}}}}}}}}:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
       +fs = Program.funs(c_src)
       +et_m : {Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}) == Nt.Turn.more{} : Nt.Turn} =

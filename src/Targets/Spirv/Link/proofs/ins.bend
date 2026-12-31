@@ -481,7 +481,7 @@ def ExecRet(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<
 def ExecOut(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch) -> Type:
   Sigma<&2, &1, List<&2, Bool>, oks =>
     Either<&2, &1, Ss.CallWrong(nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.gs(mc), Env.most(ev), oks),
-      Either<&2, &1, Ss.CallMore(nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.most(ev), oks),
+      Either<&2, &1, Ss.CallMore(nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.qs(ev), Env.most(ev), oks),
         Either<&2, &1, Ss.CallTrap(bound, nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.most(ev), oks),
           ExecRet(bound, nf, ev, cl, body, vs, st, mc, oks)>>>>
 
@@ -767,7 +767,7 @@ def out.more.on(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: L
   +hk: L.Le(nf, k), em: {InsRun(nf, body, vs, st, ev, Nil{}) == Nt.Res.more{} : Nt.Res},
   on: Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
     Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-      {Md.Steps(k, Mch.cfg(mc), Env.most(ev)) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}>>>>) ->
+      K.P2({Ic.Rest.reqs(r_on) == Env.qs(ev) : Md.Bytes()}, {Md.Steps(k, Mch.cfg(mc), Env.most(ev)) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   (+vs_on, (+mb_on, (+b_on, (+r_on, hon)))) = on
   (Nil{}, Inr{Inl{(Ss.open_all_true.nil(Mch.gs(mc)), (em, (k, (vs_on, (mb_on, (b_on, (r_on, (hk, hon))))))))}})
@@ -819,15 +819,15 @@ def out.lift_ex(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: Env, 
       (List.append(&2, Bool, oks1, oks2), Inl{(Ss.open_all_true.app(Mch.gs(mc), gs1, oks1, oks2, hgr1, ho1, ho2),
         Equal.trans(Nt.Res, InsRun(nf, body, vs, st, ev, List.append(&2, Bool, oks1, oks2)),
           InsRun(nf2, body2, vs2, st2, ev, oks2), Nt.Res.wrong{}, erun(oks2), ew))})
-    case Tuple{+oks2, Inr{Inl{Tuple{ho2, Tuple{em, Tuple{+k2, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{+hk2, hon}}}}}}}}}}}:
+    case Tuple{+oks2, Inr{Inl{Tuple{ho2, Tuple{em, Tuple{+k2, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{+hk2, Tuple{hq, hon}}}}}}}}}}}}:
       (List.append(&2, Bool, oks1, oks2), Inr{Inl{(Ss.open_all_true.app(Mch.gs(mc), gs1, oks1, oks2, hgr1, ho1, ho2),
         (Equal.trans(Nt.Res, InsRun(nf, body, vs, st, ev, List.append(&2, Bool, oks1, oks2)),
           InsRun(nf2, body2, vs2, st2, ev, oks2), Nt.Res.more{}, erun(oks2), em),
          (Nat.add(k1, k2), (vs_on, (mb_on, (b_on, (r_on,
            (K.le.trans(nf, Nat.add(k1, nf2), Nat.add(k1, k2), hmore, Ct.le.add(k1, k1, nf2, k2, K.le.refl(k1), hk2)),
-            Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
+            (hq, Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
               Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
-              Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon)))))))))}})
+              Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon))))))))))}})
     case Tuple{+oks2, Inr{Inr{Inl{Tuple{ho2, Tuple{et, Tuple{+k2, Tuple{+hk2, hend}}}}}}}}:
       (List.append(&2, Bool, oks1, oks2), Inr{Inr{Inl{(Ss.open_all_true.app(Mch.gs(mc), gs1, oks1, oks2, hgr1, ho1, ho2),
         (Equal.trans(Nt.Res, InsRun(nf, body, vs, st, ev, List.append(&2, Bool, oks1, oks2)),
@@ -913,7 +913,7 @@ def out.chain_call(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: 
         Nt.Res.wrong{}, erun(oks1),
         Equal.cong(Nt.Res, Nt.Res, z => Nt.Res.then(z, w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
           InsRun(p, body_f, vs_args, st, ev, oks1), Nt.Res.wrong{}, ew)))})
-    case Tuple{+oks1, Inr{Inl{Tuple{ho1, Tuple{em, Tuple{+k2, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{+hk2, hon}}}}}}}}}}}:
+    case Tuple{+oks1, Inr{Inl{Tuple{ho1, Tuple{em, Tuple{+k2, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{+hk2, Tuple{hq, hon}}}}}}}}}}}}:
       (oks1, Inr{Inl{(ho1, (Equal.trans(Nt.Res, InsRun(1n+p, body, vs, st, ev, oks1),
         Nt.Res.then(InsRun(p, body_f, vs_args, st, ev, oks1), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
         Nt.Res.more{}, erun(oks1),
@@ -921,9 +921,9 @@ def out.chain_call(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: 
           InsRun(p, body_f, vs_args, st, ev, oks1), Nt.Res.more{}, em)),
         (Nat.add(k1, k2), (vs_on, (mb_on, (b_on, (r_on,
           (Ct.le.add(1n, k1, p, k2, hge1, hk2),
-           Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
+           (hq, Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
              Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
-             Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon)))))))))}})
+             Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon))))))))))}})
     case Tuple{+oks1, Inr{Inr{Inl{Tuple{ho1, Tuple{et, Tuple{+k2, Tuple{+hk2, hend}}}}}}}}:
       (oks1, Inr{Inr{Inl{(ho1, (Equal.trans(Nt.Res, InsRun(1n+p, body, vs, st, ev, oks1),
         Nt.Res.then(InsRun(p, body_f, vs_args, st, ev, oks1), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
@@ -1080,7 +1080,7 @@ def out.chain_fix(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: E
         Nt.Res.wrong{}, erun(oks1),
         Equal.cong(Nt.Res, Nt.Res, z => Nt.Res.need(z, w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
           InsRun(p, body_f, vs_args, st, ev, oks1), Nt.Res.wrong{}, ew)))})
-    case Tuple{+oks1, Inr{Inl{Tuple{ho1, Tuple{em, Tuple{+k2, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{+hk2, hon}}}}}}}}}}}:
+    case Tuple{+oks1, Inr{Inl{Tuple{ho1, Tuple{em, Tuple{+k2, Tuple{+vs_on, Tuple{+mb_on, Tuple{+b_on, Tuple{+r_on, Tuple{+hk2, Tuple{hq, hon}}}}}}}}}}}}:
       (oks1, Inr{Inl{(ho1, (Equal.trans(Nt.Res, InsRun(1n+p, body, vs, st, ev, oks1),
         Nt.Res.need(InsRun(p, body_f, vs_args, st, ev, oks1), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
         Nt.Res.more{}, erun(oks1),
@@ -1088,9 +1088,9 @@ def out.chain_fix(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: E
           InsRun(p, body_f, vs_args, st, ev, oks1), Nt.Res.more{}, em)),
         (Nat.add(k1, k2), (vs_on, (mb_on, (b_on, (r_on,
           (Ct.le.add(1n, k1, p, k2, hge1, hk2),
-           Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
+           (hq, Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
              Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
-             Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon)))))))))}})
+             Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon))))))))))}})
     case Tuple{+oks1, Inr{Inr{Inl{Tuple{ho1, Tuple{et, Tuple{+k2, Tuple{+hk2, hend}}}}}}}}:
       (oks1, Inr{Inr{Inl{(ho1, (Equal.trans(Nt.Res, InsRun(1n+p, body, vs, st, ev, oks1),
         Nt.Res.need(InsRun(p, body_f, vs_args, st, ev, oks1), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),

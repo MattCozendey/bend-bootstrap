@@ -214,10 +214,10 @@ def at.cfg.on(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U3
   hat: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) ->
   Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
     Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-      {c == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}>>>>:
+      K.P2({Ic.Rest.reqs(r_on) == qs : Md.Bytes()}, {c == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>:
   (+up, (+left, (+b, (+ts, ((+o, ec), _))))) = hat
   (Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, o),
-    (m, (b, (Md.Rest{ts, gs, xs, qs}, ec))))
+    (m, (b, (Md.Rest{ts, gs, xs, qs}, ({==}, ec)))))
 
 # OpenAllTrue composition lemmas
 # ------------------------------
