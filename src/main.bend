@@ -62,6 +62,8 @@ import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
 import ./Targets/Spirv/Build/proofs/hoist_run.bend as HoistProof
 import ./Targets/Spirv/Build/proofs/hoist_words.bend as HoistWordsProof
 import ./Targets/Spirv/Build/proofs/framed_book.bend as FramedBookProof
+import ./Targets/Spirv/Build/proofs/lanes_front.bend as LanesFront
+import ./Targets/Spirv/Build/proofs/lanes_source.bend as LanesSource
 import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
 import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof
 import ./Targets/Spirv/Machine/proofs/wait_host.bend as LaneWaitProof
@@ -211,6 +213,7 @@ import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
 import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
 import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
 import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
+import ./Targets/Spirv/Link/proofs/lane_floor.bend as LaneFloor
 import ./Targets/Spirv/Build/proofs/lanes_enter_law.bend as LanesEnterLaw
 import ./Targets/Spirv/Build/proofs/lanes_enter_top.bend as LanesEnterTop
 import ./Targets/Spirv/Build/proofs/lanes_enter_real.bend as LanesEnterReal
@@ -238,6 +241,7 @@ import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
 import ./Targets/Spirv/Build/proofs/lanes_boots_host.bend as LanesBootsHost
 import ./Targets/Spirv/Build/proofs/lanes_solo.bend as LanesSolo
 import ./Targets/Spirv/Build/proofs/lanes_boots_real.bend as LanesBootsReal
+import ./Targets/Spirv/Build/proofs/lanes_boots_last.bend as LanesBootsLast
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
@@ -261,6 +265,7 @@ import ./Targets/Spirv/Machine/proofs/host/walk.bend as HostWalkProof
 import ./Targets/Spirv/Build/proofs/lanes_halt_cells.bend as LanesHaltCells
 import ./Targets/Spirv/Build/proofs/lanes_halt_moves.bend as LanesHaltMoves
 import ./Targets/Spirv/Build/proofs/lanes_halt_into.bend as LanesHaltInto
+import ./Targets/Spirv/Build/proofs/lanes_halt_ground.bend as LanesHaltGround
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath

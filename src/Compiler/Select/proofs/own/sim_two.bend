@@ -2,8 +2,8 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../sim_spec.bend as Ss
 import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_val.bend as SvQ
 import ./sim_pt.bend as SpQ

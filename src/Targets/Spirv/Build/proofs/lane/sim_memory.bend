@@ -3,12 +3,12 @@
 import Base
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./memory.bend as MmQ
-import ../../../../../Compiler/Select/impl.bend as Sl
-import ../../../../shared/roles/proofs/any/fine.bend as Hv
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../shared/roles/proofs/any/fine.bend as Hv
+import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../../Compiler/Select/impl.bend as Sl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ./fine.bend as HvQ
 
