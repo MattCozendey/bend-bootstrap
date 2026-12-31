@@ -5,7 +5,7 @@
 # down: the state of ./lanes_real_offer.bend, with other code. The first lane is at the start of A. Its first turn is a jump that is sure, into the collector, which is none of these functions. The second turn goes back to the start of
 # A with its argument, as the end of a collection does (the high half of the word is 1920): that jump is not sure. So the lane is 2 turns behind the start of its call, and is there again.
 #
-# The code is made for this. FACT ends: when the first jump gives its value to the bottom frame, it is sure and comes to a start. No walk goes over it: there the next call begins.
+# The code is made for this. FACT ends: when the first jump gives its value to the bottom frame, it is sure and comes to a start. No walk goes over it: there the next call begins. FACT goes: N.Lane.goes holds of the first lane with this walk, with the number 2.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -22,6 +22,11 @@ import ./lanes_sees.bend as Se
 import ./lanes_now.bend as N
 import ./lanes_real_offer.bend as Ro
 import ../../Machine/proofs/slice_view.bend as Vw
+import ./lanes_control.bend as Lc
+import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/writes.bend as Wr
+import ./lanes_words.bend as Lw
+import ./lanes_real_code.bend as Rc
 
 # goto_one, with the word that it goes to in the code. The word of the value is there too, or it is a local
 def Goes(+value: U32) -> U32:
@@ -99,3 +104,26 @@ def last() -> N.Turned(W0(), V(205), Last(), V(205)):
 
 def ends() -> Gc.And(S.Vars.cpu(Last(), S.Cpu{206, 76, 72, 1, 4294967295}), Gc.And({N.Enters(Ro.Prog(), S.Cpu{206, 76, 72, 1, 4294967295}) == True{} : Bool}, {Me.Exp.eval(N.Sure(), 0, Last(), V(205)) == Some{1} : Maybe<&2, U32>})):
   (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, {==}))
+
+# THE LANE: N.Lane.goes with this walk. What it says of the memory and of the slice is as in ./lanes_real_offer.bend, since only the code is another one
+def same() -> Lc.Same1(Ro.V(0n), V(305)):
+  {==}
+
+def memory() -> Lw.Words(Ro.Mem(), Ro.Nums(), Ro.Marks(), V(305), 1, 0n):
+  Lc.cells(Ro.Mem(), Ro.V(0n), V(305), same(), Ro.Nums(), Ro.Marks(), Ro.memory(0n))
+
+def call.of(+w: Lw.Words(Ro.Mem(), Ro.Nums(), Ro.Marks(), V(305), 1, 0n)) -> N.Call.at(Ro.Nums(), Ro.Marks(), 4n, 0n, Sn.Call.a(), Ro.Frame(), Ro.Cpu(6), V(305), Ro.Cs(), Ro.Root()):
+  (False{}, (5, (Ro.Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (Ro.root.args(), (({==}, Ro.root.holds()), (w, (Ro.root.space(), (({==}, (Ro.root(0n, 57, 0, {==}, {==}, {==}), Ro.adr(0n, {==}, 28n, U32.to_nat(140288), 1122304, Rc.low(140288, U32.to_nat(140288), {==}, {==}), {==}, {==}, {==}, {==}, {==}))), (Ro.arrays(), (Ro.flats(), ({==}, ((Ro.root(0n, 0, 0, {==}, {==}, {==}), (Ro.root(0n, 1, 0, {==}, {==}, {==}), Ro.root(0n, 5, 0, {==}, {==}, {==}))), ((305, (True{}, ({==}, (Ro.root(0n, 64, 342, {==}, {==}, {==}), Ro.root(0n, 65, 68, {==}, {==}, {==}))))), Unit{}))))))))))))))))
+
+def words() -> N.Task.words(None{}, Sn.Call.a(), Ro.Frame(), Ro.Entries(), Nil{}, Nil{}, V(305), 8n, Ro.Cs(), Ro.Root()):
+  Ro.root.words()
+
+def saved() -> S.Cpu.saved(Ro.Cpu(6), V(305)):
+  Ro.saved(0n, {==}, 6, {==}, {==}, {==}, {==}, {==})
+
+def of(+v: Mm.Buffers, a: N.Call.at(Ro.Nums(), Ro.Marks(), 4n, 0n, Sn.Call.a(), Ro.Frame(), Ro.Cpu(6), v, Ro.Cs(), Ro.Root()), s: N.Since(2n, Ro.Prog(), Ro.Cpu(6), v, Ro.Cpu(6), v, False{}, Nil{}), d: S.Cpu.saved(Ro.Cpu(6), v), d0: S.Control.is(v, 0, 0), e: {Wr.Size(v, 1) == Some{294912} : Maybe<&2, U32>},
+  q: N.Scan.none(v, 8n), w: N.Task.words(None{}, Sn.Call.a(), Ro.Frame(), Ro.Entries(), Nil{}, Nil{}, v, 8n, Ro.Cs(), Ro.Root())) -> N.Lane.goes.far(Some{N.Far.on{2n}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), v):
+  (Ro.Cpu(6), (Ro.Cpu(6), (v, (v, (Ro.Mem(), (Ro.Shown(), (2n, (Nil{}, (Ro.Frame(), (False{}, ({==}, ((q, a), (s, ((d, ((Inl{d0}, Inl{{==}}), Unit{})), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), (Inl{{==}}, ((Se.held.refl(0n, Ro.Layout(), Ro.Cs(), Ro.Root(), v, 8n, 294912, e), Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(8n), 96n))), w)))))))))))))))))))))
+
+def goes() -> N.Lane.goes.far(Some{N.Far.on{2n}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), V(305)):
+  of(V(305), call.of(memory()), since(), saved(), {==}, {==}, ({==}, {==}), words())
