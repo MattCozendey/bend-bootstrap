@@ -4,6 +4,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../group.bend as G
+import ./board_text.bend as Bt
 import ./lets.bend as L
 import ./areas.bend as A
 import ./areas_eval.bend as V
@@ -64,3 +65,19 @@ def ends(+c: Sh.Code, +n: U32, +us: V.Facts(), +p1: V.Cells(), +vs: Xs(), +fs: V
 def again(+c: Sh.Code, +n: U32, +us: V.Facts(), +p1: V.Cells(), +vs: Xs(), +fs: V.Facts(), +ps: V.Cells(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +r: L.Room(vs), +fi: A.Areas.fine(rs), +su: R.Sure(Nil{}, vs, fs, ps, bs, rs, s), +mi: R.Miss(ps, rs, s, 2, 0), +o: L.Yes(L.Row.ok(G.Group.slice(c))), +e: L.Has.all(V.Un(us, rs), vs),
     h: {R.Go(c, Nil{}, fs, ps, rs) == Some{R.State{us, p1}} : Maybe<&2, R.State>}) -> {Run(G.Group.slice(c), n, vs, bs) == Some{Me.St{vs, bs}} : Maybe<&2, Me.St>}:
   ends(c, n, us, p1, vs, fs, bs, rs, s, 2, 0, o, e, R.go(c, n, Nil{}, vs, fs, ps, bs, R.State{us, p1}, rs, s, 2, 0, r, fi, su, mi, h))
+
+# One set after the other
+# -----------------------
+
+# c changes nothing. As the shader has it, with its slice in it
+def Still(+c: Sh.Code, +n: U32, +vs: Xs(), +bs: Mm.Buffers) -> Data:
+  {Run(c, n, vs, bs) == Some{Me.St{vs, bs}} : Maybe<&2, Me.St>}
+
+# the variable i has the value of e, and d changes nothing
+def still.set(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +x: U32, he: {Me.Exp.eval(e, n, vs, bs) == Some{x} : Maybe<&2, U32>}, hv: Bt.Vars.has(vs, i, x), hd: Still(d, n, vs, bs)) -> Still(Sh.Code.set{i, e, d}, n, vs, bs):
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, n, vs, bs), Some{x}, he) : {Maybe.bind(&2, U32, Me.St, _, y => Run(d, n, Me.With(U32, vs, i, 0, y), bs)) == Some{Me.St{vs, bs}} : Maybe<&2, Me.St>}
+  %Equal.sym(Xs(), Me.With(U32, vs, i, 0, x), vs, L.with.self(vs, i, 0, x, hv)) : {Run(d, n, _, bs) == Some{Me.St{vs, bs}} : Maybe<&2, Me.St>}
+  hd
+
+def still.seq(+a: Sh.Code, +d: Sh.Code, +n: U32, +vs: Xs(), +bs: Mm.Buffers, ha: Still(a, n, vs, bs), hd: Still(d, n, vs, bs)) -> Still(G.Seq(a, d), n, vs, bs):
+  Equal.trans(Maybe<&2, Me.St>, Run(G.Seq(a, d), n, vs, bs), Run(d, n, vs, bs), Some{Me.St{vs, bs}}, L.seq(a, d, n, vs, bs, vs, bs, ha), hd)
