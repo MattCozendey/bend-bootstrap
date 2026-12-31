@@ -1,7 +1,7 @@
 # A step of the machine of the first lane
 # =======================================
 #
-# For the most turns of a call (./lanes_turns.bend). A step is a turn, a turn at a mark, or an answer of the host, which may give more memory. LEMMA shape: it changes no number of variables. LEMMA move: from buffers with the same words
+# For the most turns of a call (./lanes_most_turns.bend). A step is a turn, a turn at a mark, or an answer of the host, which may give more memory. LEMMA shape: it changes no number of variables. LEMMA move: from buffers with the same words
 # there is a step that leaves the same words.
 
 import Base
