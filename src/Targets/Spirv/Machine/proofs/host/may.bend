@@ -135,3 +135,23 @@ def free(+k: Nat, +c: Md.Cfg, +most: U32, +d: Md.Cfg, ok: Sound(d), +e: {Su.Step
 
 def sure.may(+k: Nat, +c: Md.Cfg, +most: U32, h: Sound(Su.Steps(k, c, most))) -> {Steps.may(k, c, most) == True{} : Bool}:
   K.p2.snd({Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}, {Steps.may(k, c, most) == True{} : Bool}, both(k, c, most, h))
+
+def same(+k: Nat, +c: Md.Cfg, +most: U32, h: Sound(Su.Steps(k, c, most))) -> {Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}:
+  K.p2.fst({Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}, {Steps.may(k, c, most) == True{} : Bool}, both(k, c, most, h))
+
+# steps that do not go bad do not start bad, and not go bad on the way
+def sound.start(c: Md.Cfg, +k: Nat, +most: U32, h: Sound(Su.Steps(k, c, most))) -> Sound(c):
+  match c h:
+    case Md.Cfg.on{_, _, _, _} _:
+      {==}
+    case Md.Cfg.end{_} _:
+      {==}
+    case Md.Cfg.bad{} h0:
+      (%stuck(k, most) : Sound(_); h0)
+
+def sound.part(a: Nat, +k: Nat, +c: Md.Cfg, +most: U32, h: Sound(Su.Steps(Nat.add(a, k), c, most))) -> Sound(Su.Steps(a, c, most)):
+  match a h:
+    case 0n h0:
+      sound.start(c, k, most, h0)
+    case 1n+p h0:
+      sound.part(p, k, Su.Step(c, most), most, h0)

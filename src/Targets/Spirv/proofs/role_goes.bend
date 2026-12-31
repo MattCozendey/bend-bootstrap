@@ -32,6 +32,7 @@ import ../Model/shared/dispatch.bend as Ds
 import ../Model/proofs/free.bend as Sf
 import ../Machine/impl.bend as Ma
 import ../Machine/proofs/checks.bend as Ck
+import ../Machine/proofs/host/may.bend as Hm
 import ../Machine/proofs/host/model.bend as Md
 import ../Machine/proofs/host/law.bend as Lw
 import ../Machine/proofs/host/awake.bend as Aw
@@ -200,8 +201,9 @@ def boot.none(+top: Nat, +linked: List<&2, U32>, +due: Bool, +i: Nat, +f: Nat, +
   seen.ends(due, i, f, Lw.Host(Words(), Group(groups), Sv.Spirv.most(m)), Rs.Here(Words(), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs),
     Rs.seen(due, i, f, Words(), Group(groups), Sv.Spirv.most(m), Lw.Bound(1n+d, Lw.Peak(Group(groups), ts)), Rs.Here(Words(), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs), Sc.Ends(Oc.Outcome.out_of_memory{}),
       time.less(due, Lw.Bound(1n+d, Lw.Peak(Group(groups), ts)), Lw.Bound(Nu.n48(), O.Page.never()), f, Ss.lw.bound.mono(O.Page.never(), {==}, 1n+d, Nu.n48(), Lw.Peak(Group(groups), ts), (%ek : L.Le(_, Nu.n48()); hk)), t),
-      Sd.stops(i, Words(), Group(groups), Sv.Spirv.most(m), De.machine.single.le(), De.groups.pos(groups), d, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, [bs], vs, mb, b, r, hq, on, Oc.Outcome.out_of_memory{},
-        (%ek : {Md.Steps(_, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m)) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg}; e))))
+      Sd.stops(i, Words(), Group(groups), Sv.Spirv.most(m), De.machine.single.le(), De.groups.pos(groups), d, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, [bs], vs, mb, b, r, hq, Hm.free(d, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m), Md.Cfg.on{vs, mb, b, r}, {==}, on), Oc.Outcome.out_of_memory{},
+        (%ek : {Md.Steps(_, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m)) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg};
+         Hm.free(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m), Md.Cfg.end{Oc.Outcome.out_of_memory{}}, {==}, e)))))
 
 def boot.time(due: Bool, +c: Rp.Source, +fx: Nat, +fy: Nat, +f: Nat, +long: Nat, +mo: Nat, +n: Nat, ft: Rs.Fits(due, fx, fy, c), h: Ro.Due.is_met(Ro.Due{due, fx, long, mo}, f, n)) -> Rs.Time(due, Lw.Bound(Nu.n48(), O.Page.never()), f):
   match due:
