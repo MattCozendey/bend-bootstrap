@@ -7,12 +7,16 @@ TASK: L3: from Tell.is_right (src/Targets/Pair/role.bend) to Link.told (src/Targ
  L2, the message to the outside, is proven on wip/packet (out_law.bend, law message): look at it for the shape.
 
 STATE (newest last)
- L3 is done. The law of one role: told_law.bend, def Law, proven in told.bend. The whole book of 0fc5afe6 was judged with it: 109,936 of 109,936 defs. All later work is judged on slim books only (.cache, one file and what it needs): the whole book does not compile here, out of memory.
+ L3 is done. The law of one role: told_law.bend, def Law, proven in told.bend. The whole book of 0fc5afe6 was judged with it: 109,936 of 109,936 defs. All later work is judged on slim books only (.cache, one file and what it needs). The whole book compiles here with src/Front of ba98e7e5 (handover/tools/front.sh of wip/engine).
  The text of pair_parts.bend (packet2 70403bdb): Told in told_pair.bend (17,679 of 17,679), Told.calm in told_calm.bend. In between: told_stand (Mid before the message), told_seat (the other role), told_mid (Mid after it), told_small (the dues).
  First: pair_p_first.bend (14,387 of 14,387).
- Launch: pair_p_launch.bend, def launch (18,102 of 18,102). It has two premises more than Pp.Launch: fs (Sz.Shapes.fit) and fw (Sz.Word.fits of the word of role one). packet proves both in pair_fit.bend, the second one out of a clause that Good does not have yet; packet2 decides on it.
-  When the clause is in Good and Begin: take fs and fw out of it, and give it back after the step (Launch, Told, First). launch_talk.bend: what main has still to hear after a right row. launch_size.bend: the row and the dues.
+ Launch: pair_p_launch.bend, def proven, the exact text of Pp.Launch (small book: 19,182 found, 0 refused). fs and fw are gone: def fit gives the first one, the clause Ps.Sized of packet c6b8de366 the second one. launch_talk.bend: what main has still to hear after a right row. launch_size.bend: the row and the dues.
   Launch.full is in pair_calm.bend of packet.
+ For Ends (P5), asked for by linkgo:
+  pair_sight.bend: Sight (Marks and Looks of role one) through each part of a step of the pair (19,379 found, 0 refused). The message of a role needs a free number for each new call: told_free.bend, out of the fold in told_list.bend (def All).
+  pair_bound.bend: the number of pair_falls.bend is at most most(H.top()) between two steps (18,268 found, 0 refused). A def of its own for that closed number brings our solver to a limit.
+  The third wish, a talk that waits has something to wait for, is proven by packet (pair_waits.bend).
+ Open in this track: nothing.
 
  WHAT ONE HAS TO KNOW
   Ran of told_law.bend asks that the outside is alive. Without it the law is false: Link.push does nothing on a dead side. Stands of says_law.bend has it.
