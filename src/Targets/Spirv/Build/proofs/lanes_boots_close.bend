@@ -58,6 +58,8 @@ import ./lanes_boots_opens.bend as Op
 import ./lanes_boots_near.bend as Ne
 import ./lanes_boots_end.bend as En
 import ./lanes_boots_loop.bend as Bl
+import ./lanes_owner.bend as Ob
+import ../../Machine/proofs/banks_steps_text.bend as X2
 import ./lanes_boots_road.bend as Rod
 import ./lanes_idle_shows.bend as Sh2
 import ./lanes_report.bend as Rp2
@@ -335,3 +337,42 @@ def firsts.old(b: Bool, +two: Nat, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: O
       (link.old(two, True{}, r, vs, bs, v, k, w, c, zs, 51n, e, {==}, free(True{}, r, 51n, {==}, {==}), {==}, h, f1), (width.true(two, r, vs, bs, v, k, w, c, zs, w0, h, f2), link.old(two, True{}, r, vs, bs, v, k, w, c, zs, 53n, N.Pieces.word(0, 0, 0, 0), {==}, free(True{}, r, 53n, {==}, {==}), {==}, h, f3)))
     case False{} Tuple{+f1, Tuple{+f2, +f3}}:
       (link.old(two, False{}, r, vs, bs, v, k, w, c, zs, 50n, e, {==}, free(False{}, r, 50n, {==}, {==}), {==}, h, f1), (width.false(two, r, vs, bs, v, k, w, c, zs, w0, h, f2), link.old(two, False{}, r, vs, bs, v, k, w, c, zs, 52n, N.Pieces.word(0, 0, 0, 0), {==}, free(False{}, r, 52n, {==}, {==}), {==}, h, f3)))
+
+# WHAT IT SAYS to the others and to the host. sh: whether it was short of memory. ask: it asks for memory, as the program asks for nothing
+def Ask(+sh: U32, +q: U32) -> Bool:
+  U32.is_eq(sh, 1) && U32.is_eq(q, 0)
+
+def Says(+two: Nat, +b: Bool, +e: U32, +k: Nat, +q: U32, +sh: U32, +c: Mm.Buffers, +zs: Mm.Buffers) -> Data:
+  +a = Ask(sh, q)
+  K.P2(N.Firsts(zs, two, Me.Bit(Bool.not(b)), e, Bn.Pow(k), 0, 0, 0, 0), K.P2(X2.Classes.turned(6n, c, zs, two, 0n, Bn.Pow(k)), K.P2(S.Control.is(zs, 0, Bool.pick(U32, a, 4, q)), K.P2(S.Link.is(zs, two, G.At.short(), Bool.pick(U32, a, 2, sh)),
+    K.P2(Sigma<&2, &2, U32, x => K.P2(S.Control.is(c, 3, x), S.Control.is(zs, 3, Bool.pick(U32, a, 1, x)))>, K.P2(Sigma<&2, &2, U32, x => Sigma<&2, &2, U32, y => K.P2(S.Control.is(c, 4, x), S.Control.is(zs, 4, Bool.pick(U32, a, y, x)))>>,
+      Sigma<&2, &2, U32, of => Sigma<&2, &2, U32, ls => Sigma<&2, &2, U32, md => S.Control.is(zs, 5, Tx.Offer(Bool.pick(U32, a, 4, q), md, 0, 0, ls, of))>>>))))))
+
+def width.none(+two: Nat, +zs: Mm.Buffers, +r: U32, +w: Nat, +md: U32, h: Gc.Alt(Gc.And({U32.is_eq(md, G.Mode.many()) == False{} : Bool}, Hp.Ex(U32, x => Gc.And(S.Link.is(zs, two, U32.add(G.At.width(), r), x), Gc.Le(U32.to_nat(x), w)))), S.Link.is(zs, two, U32.add(G.At.width(), r), Gr.U(w)))) -> Width(zs, two, U32.add(G.At.width(), r), w):
+  match h:
+    case Inl{Tuple{_, +a}}:
+      Inl{({==}, a)}
+    case Inr{+a}:
+      Inr{a}
+
+def firsts.none(+two: Nat, +zs: Mm.Buffers, +r: U32, +e: U32, +w: Nat, +md: U32, +p: U32, +j: U32, +cl: U32, m: B.Calm.mode(md), f: N.Firsts(zs, two, r, e, w, md, p, j, cl)) -> N.Firsts(zs, two, r, e, w, 0, 0, 0, 0):
+  match m f:
+    case Inl{+em} Tuple{+f1, Tuple{+f2, +f3}}:
+      (f1, (width.none(two, zs, r, w, md, f2), (%em : S.Link.is(zs, two, U32.add(G.At.pieces(), r), N.Pieces.word(_, p, j, cl)); f3)))
+    case Inr{+em} Tuple{+f1, Tuple{+f2, +f3}}:
+      (f1, (width.none(two, zs, r, w, md, f2), (%em : S.Link.is(zs, two, U32.add(G.At.pieces(), r), N.Pieces.word(_, p, j, cl)); f3)))
+
+def says.of(w: Of.Words, +two: Nat, +b: Bool, +e: U32, +k: Nat, +q: U32, +sh: U32, +md: U32, +tn: U32, +lf: U32, +c: Mm.Buffers, +zs: Mm.Buffers, +m: B.Calm.mode(md), +he: S.Link.is(c, two, G.At.epoch(), e), +hq: S.Control.is(c, 0, q), +hs: S.Link.is(c, two, G.At.short(), sh), al: C2.All(Of.Cells(w), 0, Of.Links(two), c), h: Of.Ended(w, Of.Vals{md, tn, lf, 0, 0}, two, b, k, c, zs, 2, 0)) -> Says(two, b, e, k, q, sh, c, zs):
+  match w al h:
+    case Of.Words{+st, +a3, +a4, +of, +tu, +a14, +a15, +e1w, +e0, +e1b, +f0, +f1, +w0, +w1, +p0, +p1, +fr, +pg, +k1, +ls, +cl, +q1, +y0, +y1, +y2, +y3, +y4, +y5} +al Tuple{+f, Tuple{+ct, Tuple{_, Tuple{Tuple{+s0, Tuple{+s3, Tuple{+s4, Tuple{+s5, _}}}}, Tuple{+ss, _}}}}}:
+      +lk = Of.Links(two)
+      +cs = Of.Cells(Of.Words{st, a3, a4, of, tu, a14, a15, e1w, e0, e1b, f0, f1, w0, w1, p0, p1, fr, pg, k1, ls, cl, q1, y0, y1, y2, y3, y4, y5})
+      +e1 = {Ne.same.two(Me.Read(c, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.epoch())), e1w, e, Ob.link(c, two, 47, e1w, C2.find(cs, True{}, 47, e1w, 0, lk, c, al, {==})), he) : {e1w == e : U32}}
+      +e2 = {Ne.same.two(Me.Read(c, 0, 0), st, q, Ob.control(c, lk, 0, st, C2.find(cs, False{}, 0, st, 0, lk, c, al, {==})), hq) : {st == q : U32}}
+      +e3 = {Ne.same.two(Me.Read(c, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.short())), q1, sh, Ob.link(c, two, 89, q1, C2.find(cs, True{}, 89, q1, 0, lk, c, al, {==})), hs) : {q1 == sh : U32}}
+      +g3 = Ob.control(c, lk, 3, a3, C2.find(cs, False{}, 3, a3, 0, lk, c, al, {==}))
+      +g4 = Ob.control(c, lk, 4, a4, C2.find(cs, False{}, 4, a4, 0, lk, c, al, {==}))
+      %e1 : Says(two, b, _, k, q, sh, c, zs)
+      %e2 : Says(two, b, e1w, k, _, sh, c, zs)
+      %e3 : Says(two, b, e1w, k, st, _, c, zs)
+      (firsts.none(two, zs, Me.Bit(Bool.not(b)), e1w, Bn.Pow(k), md, pg, k1, cl, m, f), (ct, (s0, (ss, ((a3, (g3, s3)), ((a4, (O.Right(G.Spare.pages(), U32.to_nat(U32.and(cl, 31))), (g4, s4))), (of, (ls, (md, s5)))))))))
