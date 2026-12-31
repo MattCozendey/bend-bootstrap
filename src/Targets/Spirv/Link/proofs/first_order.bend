@@ -118,10 +118,18 @@ def turn.real(+o: Bd.Own, +t: Bo.Turn(), +us: Bo.Turns(), +a: Bo.Asked(t, us, Bo
   (_, (m, _)) = a
   Mr.makes.real(Tu.Turn.edits(Ed.Runtime, Od.Fns(), t), Mr.Ground(Tu.Turn.runtime(Ed.Runtime, Od.Fns(), t)), m, ground.real(o, t, us, a))
 
-def one.step(t: Bo.Turn(), +o: Bd.Own) -> {Bo.Out(t, Nil{}, Bo.Own(o)) == Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), Tu.Turn.runtime(Ed.Runtime, Od.Fns(), t), Tu.Turn.edits(Ed.Runtime, Od.Fns(), t), C.Locals.few()) : Be.LinkOut<Ed.Linked, Ed.Patch>}:
+# for any runtime, so that a checker does not link to compare
+def one.any(t: Bo.Turn(), +rt: Ed.Runtime) -> {Bo.Out(t, Nil{}, rt) == Ed.Linked.step(Ed.Linked.empty(Ed.Runtime.box(rt)), Tu.Turn.runtime(Ed.Runtime, Od.Fns(), t), Tu.Turn.edits(Ed.Runtime, Od.Fns(), t), C.Locals.few()) : Be.LinkOut<Ed.Linked, Ed.Patch>}:
   match t:
     case Tu.Turn{_, _, _, _}:
       {==}
+
+def box.is(+o: Bd.Own) -> {Ed.Runtime.box(Bo.Own(o)) == Lk.Box{} : Lk.Box}:
+  {==}
+
+def one.step(+t: Bo.Turn(), +o: Bd.Own) -> {Bo.Out(t, Nil{}, Bo.Own(o)) == Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), Tu.Turn.runtime(Ed.Runtime, Od.Fns(), t), Tu.Turn.edits(Ed.Runtime, Od.Fns(), t), C.Locals.few()) : Be.LinkOut<Ed.Linked, Ed.Patch>}:
+  %box.is(o) : {Bo.Out(t, Nil{}, Bo.Own(o)) == Ed.Linked.step(Ed.Linked.empty(_), Tu.Turn.runtime(Ed.Runtime, Od.Fns(), t), Tu.Turn.edits(Ed.Runtime, Od.Fns(), t), C.Locals.few()) : Be.LinkOut<Ed.Linked, Ed.Patch>}
+  one.any(t, Bo.Own(o))
 
 # LAW: S6 for one turn
 def one.fits(+o: Bd.Own, +t: Bo.Turn(), +fe: Es(), +a: Bo.Asked(t, Nil{}, Bo.Own(o)), f: Bo.Fresh(fe, [t])) ->

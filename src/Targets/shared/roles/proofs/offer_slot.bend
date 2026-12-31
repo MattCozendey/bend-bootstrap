@@ -20,6 +20,8 @@ import ../../../../Compiler/Select/proofs/done_bytes.bend as Db
 import ../../../Pair/role.bend as Ro
 import ../slots.bend as Ss
 import ../main.bend as Ma
+import ../../../Pair/tuning.bend as Pt
+import ./offer_off.bend as Oo
 import ./field_spec.bend as S
 import ./slots_table.bend as T
 import ./slots_run.bend as R
@@ -44,12 +46,24 @@ import ./offer_say.bend as Os
 def Open() -> T.Slot():
   Some{T.Full{0n, Nt.Wd.nil{}}}
 
-def slot.exp(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +ls: T.Mem(), +e: Nt.Exp, v: U32, +k: Nat, +hv: {U32.to_nat(v) == k : Nat}, +he: {Nt.State.exp(R.St(m, r, g), e, ls) == Some{S.Wd.u32(v)} : Maybe<&2, Nt.Wd>}, +f: {Nt.Nat.fits(Nat.mul(2n, k)) == True{} : Bool}) ->
+# whether the ticket t has a slot
+def Few(+t: Nat) -> Data:
+  {Nat.is_lt(t, U32.to_nat(Pt.slots())) == True{} : Bool}
+
+def least.exp(+k: Nat, +e: Maybe<&2, Nt.Wd>, +he: {e == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}, +few: Few(k)) -> {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, e, Some{Nt.Wd.num{U32.to_nat(Pt.slots())}}), e, Some{Nt.Wd.num{U32.to_nat(Pt.slots())}}) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}:
+  +n = U32.to_nat(Pt.slots())
+  %Equal.sym(Maybe<&2, Nt.Wd>, e, Some{Nt.Wd.num{k}}, he) : {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, _, Some{Nt.Wd.num{n}}), _, Some{Nt.Wd.num{n}}) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}
+  %Equal.sym(Bool, Nat.is_lt(k, n), True{}, few) : {Nt.Exp.if.run(Some{_}, Some{Nt.Wd.num{k}}, Some{Nt.Wd.num{n}}) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}
+  {==}
+
+def slot.exp(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +ls: T.Mem(), +e: Nt.Exp, v: U32, +k: Nat, +hv: {U32.to_nat(v) == k : Nat}, +he: {Nt.State.exp(R.St(m, r, g), e, ls) == Some{S.Wd.u32(v)} : Maybe<&2, Nt.Wd>}, +f: {Nt.Nat.fits(Nat.mul(2n, k)) == True{} : Bool}, +few: Few(k)) ->
   R.Num(m, r, g, ls, Ss.Slot.ticket(e), Nat.mul(2n, k)):
   match v hv he:
     case U32{+w} +hv +he:
-      Ao.op.at(Nt.Op.mul{}, Nt.State.exp(R.St(m, r, g), Rt.Op1(Nt.Op.num{}, e), ls), Some{Nt.Wd.num{2n}}, Nt.Wd.num{k}, Nt.Wd.num{2n}, Some{Nt.Wd.num{Nat.mul(2n, k)}},
-        Ao.op.at(Nt.Op.num{}, Nt.State.exp(R.St(m, r, g), e, ls), Some{Nt.Wd.none{}}, Nt.Wd.u32{w}, Nt.Wd.none{}, Some{Nt.Wd.num{k}}, he, {==}, (%hv : {Nt.Op.run(Nt.Op.num{}, Nt.Wd.u32{w}, Nt.Wd.none{}) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}; Ev.num.run(w, Nt.Wd.none{}))),
+      +n = Rt.Op1(Nt.Op.num{}, e)
+      +most = Rt.N(U32.to_nat(Pt.slots()))
+      Ao.op.at(Nt.Op.mul{}, Nt.State.exp(R.St(m, r, g), Nt.Exp.if{Nt.Test.lt{}, n, most, n, most}, ls), Some{Nt.Wd.num{2n}}, Nt.Wd.num{k}, Nt.Wd.num{2n}, Some{Nt.Wd.num{Nat.mul(2n, k)}},
+        least.exp(k, Nt.State.exp(R.St(m, r, g), n, ls), Ao.op.at(Nt.Op.num{}, Nt.State.exp(R.St(m, r, g), e, ls), Some{Nt.Wd.none{}}, Nt.Wd.u32{w}, Nt.Wd.none{}, Some{Nt.Wd.num{k}}, he, {==}, (%hv : {Nt.Op.run(Nt.Op.num{}, Nt.Wd.u32{w}, Nt.Wd.none{}) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}; Ev.num.run(w, Nt.Wd.none{}))), few),
         {==}, Ao.mul(k, 2n, f))
 
 # the memory with the slot of the ticket. j: how many slots get a place
@@ -76,7 +90,7 @@ def slots.low(+j: Nat, +m: T.Mem(), +a: Nat, +c: Nat, +xs: T.Slots(), +t: Nat, +
 # LEMMA: the code after a block: its bytes bs are at p, and the slots before p
 def say.does(+b: Nat, +n: Nat, +ls: T.Mem(), +len: {Nv.Wds.length(ls) == 10n+n : Nat}, +bs: S.Bytes(), +k: Nat, +m: T.Mem(), +p: Nat, +t: Nat, +w: Nt.Wd, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +low: Gc.Le(39n, end), +q: Nat, +fs: R.Funs(),
   +a: Nat, +c: Nat, +xs: T.Slots(), +j: Nat, +tab: T.Table(xs, m, a, c), +fput: {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}, +lo: Gc.Le(32n, a), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), p), +hi: Gc.Le(1n+Nat.mul(2n, t), c), +far: R.Far(j, T.Len(xs), Nat.mul(2n, t)), +sj: Gc.Le(1n+j, q),
-  +fw: Mf.Writes(Ma.Code.codec(b), fs), +ip: Of.Is(ls, 5n+n, Nt.Wd.adr{p}), +ie: Of.Is(ls, 9n+n, Nt.Wd.num{By.len(bs)}), +ic: Of.Is(ls, 4n+n, w), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +ft: {Nt.Nat.fits(1n+t) == True{} : Bool}, +f0: {Nt.Nat.fits(t) == True{} : Bool}, +f2: {Nt.Nat.fits(Nat.mul(2n, t)) == True{} : Bool}, +e8: Sr.Eights(bs, k),
+  +fw: Mf.Writes(Ma.Code.codec(b), fs), +ip: Of.Is(ls, 5n+n, Nt.Wd.adr{p}), +ie: Of.Is(ls, 9n+n, Nt.Wd.num{By.len(bs)}), +ic: Of.Is(ls, 4n+n, w), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +ft: {Nt.Nat.fits(1n+t) == True{} : Bool}, +f0: {Nt.Nat.fits(t) == True{} : Bool}, +f2: {Nt.Nat.fits(Nat.mul(2n, t)) == True{} : Bool}, +e8: Sr.Eights(bs, k), +fs0: Few(t),
   +fk: {Nt.Nat.fits(Nat.add(k, p)) == True{} : Bool}, +f8: {Nt.Nat.fits8(Nat.add(k, p)) == True{} : Bool}, +fp: {Nt.Nat.fits(p) == True{} : Bool}, +fm: {Nt.Nat.fits(Nat.mul(8n, p)) == True{} : Bool}, +fl: {Nt.Nat.fits(By.len(bs)) == True{} : Bool},
   +has: By.words(bs, m, p), +room: S.Room(Rb.End(Os.Vs(t, p, By.len(bs)), bs), p, end, g), +steps: Gc.Le(5n, q)) ->
   Do.Does(Op.Say(b, n), q, ls, R.St(m, r, g), fs, Nt.Res.ret{Nt.Status.more(), R.St(Os.Final(Slots(j, m, a, c, xs, t), p, bs, Ro.Tell.bytes(Os.Tell(t, p, By.len(bs))), k, t), Hp.Regs.keep(r, w), g)}):
@@ -88,7 +102,7 @@ def say.does(+b: Nat, +n: Nat, +ls: T.Mem(), +len: {Nv.Wds.length(ls) == 10n+n :
     L.snd({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Gc.And(Ft.Cap(Gc.Pages.most(), end), Gc.And(Gc.Le(2n, p), Gc.Le(Nat.add(Nt.Byte.words(By.len(Rb.End(Os.Vs(t, p, By.len(bs)), bs))), p), end))), room))), Unit{}), {==}) : Gc.Le(p, end)}
   (R.Put.args(Nat.mul(2n, t), Open()), (n0, (R.St(ms, r, g),
     (Gl.cons.to(Nt.State.exp(R.St(m, r, g), Ss.Slot.ticket(Of.Ticket()), ls), Some{[Nt.Wd.num{1n}, Nt.Wd.nil{}]}, Nt.Wd.num{Nat.mul(2n, t)}, [Nt.Wd.num{1n}, Nt.Wd.nil{}],
-      slot.exp(m, r, g, ls, Of.Ticket(), U32.from_nat(t), t, Sp.fits.of(t, f0), Sp.u32.exp(m, r, g, ls, Ma.Low.get(26n), t, Sp.low.exp(m, r, g, end, pg, ls, 26n, t, K.le.trans(27n, 39n, end, {==}, low), ht), f0), f2), {==}),
+      slot.exp(m, r, g, ls, Of.Ticket(), U32.from_nat(t), t, Sp.fits.of(t, f0), Sp.u32.exp(m, r, g, ls, Ma.Low.get(26n), t, Sp.low.exp(m, r, g, end, pg, ls, 26n, t, K.le.trans(27n, 39n, end, {==}, low), ht), f0), f2, fs0), {==}),
     (R.put.run(j, q, Ma.Code.slots(b), m, r, g, a, c, end, (pg, (cap, (lo, K.le.trans(Nat.add(c, Nat.add(a, c)), p, end, past, pe)))), fs, fput, T.Len(xs), Nat.mul(2n, t), Open(), L.fst(T.Used(m, T.Len(xs)), Gc.And(Gc.Le(T.Len(xs), c), T.Has(xs, m, a, Nat.add(a, c))), tab), hi, far, sj),
       Os.tell.does(b, n, Nt.Wds.snoc(ls, n0), Equal.trans(Nat, Nv.Wds.length(Nt.Wds.snoc(ls, n0)), 1n+Nv.Wds.length(ls), 11n+n, Of.snoc.len(ls, n0), Equal.cong(Nat, Nat, i => 1n+i, Nv.Wds.length(ls), 10n+n, len)), bs, k, ms, p, t, w, r, g, end, pg, low, q, fs, fw,
         Of.snoc.old(ls, 5n+n, Nt.Wd.adr{p}, n0, ip), Of.snoc.old(ls, 9n+n, Nt.Wd.num{By.len(bs)}, n0, ie), Of.snoc.old(ls, 4n+n, w, n0, ic), K.le.trans(27n, 32n, p, {==}, a32),

@@ -23,7 +23,7 @@ def Rows(+b: Nat) -> N.Sigs():
     N.Sig{52n, 12n, 14n}, N.Sig{53n, 13n, 14n}, N.Sig{54n, 14n, 14n}, N.Sig{55n, 15n, 14n}, N.Sig{56n, 16n, 14n}, N.Sig{57n, 17n, 14n}, N.Sig{58n, 18n, 14n}, N.Sig{59n, 19n, 14n}, N.Sig{60n, 20n, 14n},
     N.Sig{61n, 21n, 14n}, N.Sig{62n, 22n, 14n}, N.Sig{63n, 23n, 14n}, N.Sig{64n, 24n, 14n}, N.Sig{65n, 25n, 14n}, N.Sig{66n, 26n, 14n}, N.Sig{111n, 27n, 14n}, N.Sig{112n, 28n, 14n},
     N.Sig{113n, 29n, 14n}, N.Sig{114n, 30n, 14n}, N.Sig{115n, 31n, 14n}, N.Sig{116n, 32n, 14n}, N.Sig{117n, 33n, 14n}, N.Sig{118n, 34n, 14n}, N.Sig{119n, 35n, 14n}, N.Sig{120n, 36n, 14n},
-    N.Sig{121n, 37n, 14n}, N.Sig{122n, 38n, 14n}, N.Sig{123n, 39n, 14n}, N.Sig{124n, 40n, 14n}, N.Sig{125n, 41n, 14n}, N.Sig{126n, 42n, 14n}, N.Sig{b, 1n, 1n}, N.Sig{Nat.add(1n, b), 0n, 14n},
+    N.Sig{121n, 37n, 14n}, N.Sig{122n, 38n, 14n}, N.Sig{123n, 39n, 14n}, N.Sig{124n, 40n, 14n}, N.Sig{125n, 41n, 14n}, N.Sig{126n, 42n, 14n}, N.Sig{b, 2n, 1n}, N.Sig{Nat.add(1n, b), 0n, 14n},
     N.Sig{Nat.add(2n, b), 1n, 14n}, N.Sig{Nat.add(3n, b), 2n, 14n}, N.Sig{Nat.add(4n, b), 2n, 2n}, N.Sig{Nat.add(5n, b), 1n, 2n}, N.Sig{Nat.add(6n, b), 6n, 14n}, N.Sig{Nat.add(7n, b), 1n, 14n},
     N.Sig{Nat.add(8n, b), 1n, 14n}, N.Sig{Nat.add(9n, b), 1n, 14n}, N.Sig{Nat.add(10n, b), 1n, 14n}, N.Sig{Nat.add(11n, b), 1n, 14n}, N.Sig{Nat.add(12n, b), 1n, 14n}, N.Sig{Nat.add(13n, b), 1n, 14n},
     N.Sig{Nat.add(14n, b), 1n, 14n}, N.Sig{Nat.add(15n, b), 1n, 14n}, N.Sig{Nat.add(16n, b), 1n, 14n}, N.Sig{Nat.add(17n, b), 1n, 14n}, N.Sig{Nat.add(18n, b), 1n, 14n}, N.Sig{Nat.add(19n, b), 1n, 14n},
@@ -39,12 +39,12 @@ def Rows(+b: Nat) -> N.Sigs():
 def next.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.next(b, s), 14n, fs, ds):
   F.one(Wo.Fun.next(b, s), 14n, [N.J{8n}, N.J{51n}, N.C{103n}, N.J{50n}, N.J{111n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))
 
 def reply.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.reply(b, Tu.pays()), 14n, fs, ds):
   F.one(Wo.Fun.reply(b, Tu.pays()), 14n, [N.J{10n}, N.J{51n}, N.J{50n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))
 
 def finish.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.finish(b, z), 14n, fs, ds):
@@ -59,32 +59,32 @@ def commands.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: 
 def submit.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.submit(b, s), 2n, fs, ds):
   F.one(Wo.Fun.submit(b, s), 2n, [N.C{102n}, N.C{102n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))
 
 def cancel.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.cancel(b, s), 2n, fs, ds):
   F.one(Wo.Fun.cancel(b, s), 2n, [N.C{102n}, N.C{102n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))
 
 def pack.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.pack(b), 14n, fs, ds):
   F.one(Wo.Fun.pack(b), 14n, [N.C{0n}, N.C{105n}, N.C{0n}, N.C{109n}, N.J{55n}, N.J{55n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))
 
 def handle.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.handle(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 3n, fs, ds):
   F.one(Cm.Fun.handle(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 3n, [N.C{97n}, N.C{97n}, N.C{100n}, N.C{97n}, N.C{103n}, N.J{99n}, N.C{110n}, N.C{103n}, N.J{99n}, N.C{102n}, N.J{99n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))))))))))
 
 def kids.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.kids(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 1n, fs, ds):
   F.one(Cm.Fun.kids(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 1n, [N.C{97n}, N.J{100n}, N.J{100n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))
 
 def evict.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.evict(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 1n, fs, ds):
   F.one(Cm.Fun.evict(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 1n, [N.C{97n}, N.C{103n}, N.J{101n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))
 
 def put.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ss.Fun.put(Wo.Code.slots(b), s), 0n, fs, ds):

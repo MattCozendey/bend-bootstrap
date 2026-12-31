@@ -39,7 +39,7 @@ def Calls() -> Data:
 
 # the word v of the frame of a call that is done says that the value may have k words. This is the only place that knows how
 def Worth(+v: Nt.Wd, +k: Nat) -> Data:
-  {v == Nt.Wd.num{k} : Nt.Wd}
+  Gc.And({v == Fs.Wd.u32(U32.from_nat(k)) : Nt.Wd}, Gc.Le(k, Wk.Value.words()))
 
 # the words from a on are the frame of the call with the ticket t and the value x
 def Frame(+t: U32, +x: Fl.Val, +k: Nat, +m: T.Mem(), +new: Lv.Spots(), +old: Lv.Spots(), +a: Nat) -> Data:

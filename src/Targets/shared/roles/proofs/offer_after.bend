@@ -19,6 +19,7 @@ import ../../../Pair/role.bend as Ro
 import ../../../Pair/body.bend as B
 import ../slots.bend as Ss
 import ../main.bend as Ma
+import ../../../Pair/tuning.bend as Pt
 import ../pays.bend as Py
 import ./field_spec.bend as S
 import ./slots_table.bend as T
@@ -84,7 +85,7 @@ def after.with(+b: Nat, +pays: Py.Pays, +n: Nat, +ls: T.Mem(), +len: {Nv.Wds.len
   +f8 = {Ft.eight(Nat.add(k, p), end, cap, ka) : {Nt.Nat.fits8(Nat.add(k, p)) == True{} : Bool}}
   +two = {Ot.final.words(ms, p, bs, cs, k, t, e8, K.le.trans(31n, 32n, p, {==}, p32)) : Gc.And(By.words(bs, Os.Final(ms, p, bs, cs, k, t), p), By.words(cs, Os.Final(ms, p, bs, cs, k, t), Nat.add(k, p)))}
   (Inr{(Ao.test.at(Nt.Test.none{}, Nt.Wds.get(ls, 9n+n), Some{Nt.Wd.none{}}, Nt.Wd.num{By.len(bs)}, Nt.Wd.none{}, Some{False{}}, ie, {==}, {==}),
-      Ot.say.does(b, n, ls, len, bs, k, m, p, t, w, r, g, end, pg, cap, low, q, fs, a, c, xs, j, tab, fput, lo, past, hi, far, sj, fw, ip, ie, ic, ht, Sp.fits.few(1n+t, 65n, few, ({==}, {==})), Sp.fits.few(t, 64n, few, ({==}, {==})), Sp.fits.few(Nat.mul(2n, t), 128n, Om.two.le(t, few), ({==}, {==})), e8,
+      Ot.say.does(b, n, ls, len, bs, k, m, p, t, w, r, g, end, pg, cap, low, q, fs, a, c, xs, j, tab, fput, lo, past, hi, far, sj, fw, ip, ie, ic, ht, Sp.fits.few(1n+t, 65n, few, ({==}, {==})), Sp.fits.few(t, 64n, few, ({==}, {==})), Sp.fits.few(Nat.mul(2n, t), 128n, Om.two.le(t, few), ({==}, {==})), e8, K.le.lt.lt(t, Ma.Open.most(), U32.to_nat(Pt.slots()), few, Ma.open.fits()),
         Ft.below(Nat.add(k, p), end, cap, K.le.trans(Nat.add(k, p), 1n+Nat.add(k, p), end, L.le.up(1n, Nat.add(k, p)), ka)), f8, fp, fm, fl, has, (pg, (cap, (K.le.trans(2n, 32n, p, {==}, p32), Om.tell.le(Nt.Byte.words(By.len(Rb.End(Os.Vs(t, p, By.len(bs)), bs))), k, p, end, h1, hk, want)))), steps))},
     (Ot.final.says(ms, p, bs, tell, k, t, Hp.Regs.keep(r, w), g, end, pg, f8, Om.tell.after(i, k, p, end, h2, hk, want), L.snd(By.words(bs, Os.Final(ms, p, bs, cs, k, t), p), By.words(cs, Os.Final(ms, p, bs, cs, k, t), Nat.add(k, p)), two)),
       L.fst(By.words(bs, Os.Final(ms, p, bs, cs, k, t), p), By.words(cs, Os.Final(ms, p, bs, cs, k, t), Nat.add(k, p)), two)))

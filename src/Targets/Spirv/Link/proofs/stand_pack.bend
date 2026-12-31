@@ -58,8 +58,12 @@ def Packed(+bs: Fs()) -> Dn():
 def Update(+bs: Fs(), +start: Fs(), +hs: Rl.Objects()) -> Rl.Update:
   Rl.Update.of(Packed(bs), start, hs, True{}, 0n)
 
-def update.is(+bs: Fs(), +start: Fs(), +hs: Rl.Objects()) -> {Rl.Update.pack(Lk.Box{}, start, hs, bs) == Update(bs, start, hs) : Rl.Update}:
+def update.open(+bs: Fs(), +start: Fs(), +hs: Rl.Objects()) -> {Rl.Update.of(Rl.Relocation.news(Fl.Tail(bs), Fi.Boot.write(Fl.Boot(bs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Fl.Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Fl.Boot(bs))))), start, hs, True{}, 0n) == Update(bs, start, hs) : Rl.Update}:
+  %Equal.sym(Nat, Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Fl.Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Fl.Boot(bs))), Ff.Boot.width(Ff.Room.of(bs), bs), Ff.width.is(bs)) : {Rl.Update.of(Rl.Relocation.news(Fl.Tail(bs), Fi.Boot.write(Fl.Boot(bs), _)), start, hs, True{}, 0n) == Update(bs, start, hs) : Rl.Update}
   {==}
+
+def update.is(+bs: Fs(), +start: Fs(), +hs: Rl.Objects()) -> {Rl.Update.pack(Lk.Box{}, start, hs, bs) == Update(bs, start, hs) : Rl.Update}:
+  Equal.trans(Rl.Update, Rl.Update.pack(Lk.Box{}, start, hs, bs), Rl.Update.of(Rl.Relocation.news(Fl.Tail(bs), Fi.Boot.write(Fl.Boot(bs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Fl.Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Fl.Boot(bs))))), start, hs, True{}, 0n), Update(bs, start, hs), Fl.pack.is(bs, start, hs), update.open(bs, start, hs))
 
 # A pack fits exactly when the fresh program does
 # -----------------------------------------------
