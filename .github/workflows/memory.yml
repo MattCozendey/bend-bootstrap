@@ -13,29 +13,43 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "without-0", file: src/main.bend, drop: "Session/Server/proof.bend" }
-          - { name: "without-1", file: src/main.bend, drop: "Targets/Spirv/proof.bend" }
-          - { name: "without-2", file: src/main.bend, drop: "Targets/Wasm/proof.bend" }
-          - { name: "without-3", file: src/main.bend, drop: "Targets/Wasm/Build/proof.bend" }
-          - { name: "without-4", file: src/main.bend, drop: "Targets/Wasm/Build/proofs/walk_orig.bend" }
-          - { name: "without-5", file: src/main.bend, drop: "Incremental/Engine/proof.bend" }
-          - { name: "without-6", file: src/main.bend, drop: "Demand/proof.bend" }
-          - { name: "without-7", file: src/main.bend, drop: "Front/Gate/proof.bend" }
-          - { name: "without-8", file: src/main.bend, drop: "Solver/Program/proofs/main.bend" }
-          - { name: "without-9", file: src/main.bend, drop: "Targets/Wasm/Fast/proofs/transport.bend" }
-          - { name: "without-10", file: src/main.bend, drop: "Session/Server/proof.bend|Demand/proof.bend" }
-          - { name: "without-11", file: src/main.bend, drop: "Session/Server/proof.bend|Demand/proof.bend|Incremental/Engine/proof.bend" }
-          - { name: "spirv-without-build", file: src/Targets/Spirv/proof.bend, drop: "Build/proof.bend" }
-          - { name: "spirv-without-origin", file: src/Targets/Spirv/proof.bend, drop: "Build/proofs/origin.bend" }
-          - { name: "spirv-without-both", file: src/Targets/Spirv/proof.bend, drop: "Build/proof.bend|Build/proofs/origin.bend" }
+          - { name: "control-3c", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "none" }
+          - { name: "control-main", ref: d9f935106e1975a06534f213b719d44b6228668a, file: src/main.bend, drop: "none" }
+          - { name: "no-server", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Session/Server/proof.bend" }
+          - { name: "no-server-engine-demand", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Session/Server/proof.bend|Demand/proof.bend|Incremental/Engine/proof.bend" }
+          - { name: "no-demand", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Demand/proof.bend" }
+          - { name: "no-gate-solver", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Front/Gate/proof.bend|Solver/Program/proofs/main.bend" }
+          - { name: "no-walk_orig", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Targets/Wasm/Build/proofs/walk_orig.bend" }
+          - { name: "spirv-no-origin", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/Targets/Spirv/proof.bend, drop: "Build/proofs/origin.bend" }
+          - { name: "spirv-no-build-origin", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/Targets/Spirv/proof.bend, drop: "Build/proof.bend|Build/proofs/origin.bend" }
+          - { name: "no-spirv", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Targets/Spirv/proof.bend" }
+          - { name: "only-wasm-spirv", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Compiler/Native/proofs/calls.bend|Compiler/Native/proofs/pair.bend|Targets/Pair/proofs/partner.bend|Compiler/Runtime/proofs/gc_lanes.bend|Targets/shared/proofs/reach.bend|Targets/Wasm/Build/proof.bend|Targets/Wasm/Build/proofs/walk_orig.bend|Compiler/Facts/proofs/types_law.bend|Targets/Wasm/Fast/proofs/transport.bend|Incremental/Engine/proof.bend|Session/Server/proof.bend|Session/Server/impl.bend|Solver/Program/proofs/main.bend|Solver/Core/proofs/solver_ties.bend|Solver/Core/proofs/seal_proof.bend|Theory/proofs/part_whole.bend|Theory/proofs/specs.bend|Front/Gate/proof.bend|Front/Load/proofs.bend|Demand/proof.bend|front.bend" }
+          - { name: "only-wasm-server", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Targets/Spirv/proof.bend|Compiler/Native/proofs/calls.bend|Compiler/Native/proofs/pair.bend|Targets/Pair/proofs/partner.bend|Compiler/Runtime/proofs/gc_lanes.bend|Targets/shared/proofs/reach.bend|Targets/Wasm/Build/proof.bend|Targets/Wasm/Build/proofs/walk_orig.bend|Compiler/Facts/proofs/types_law.bend|Targets/Wasm/Fast/proofs/transport.bend|Incremental/Engine/proof.bend|Session/Server/impl.bend|Solver/Program/proofs/main.bend|Solver/Core/proofs/solver_ties.bend|Solver/Core/proofs/seal_proof.bend|Theory/proofs/part_whole.bend|Theory/proofs/specs.bend|Front/Gate/proof.bend|Front/Load/proofs.bend|Demand/proof.bend|front.bend" }
+          - { name: "main-only-wasm-server", ref: d9f935106e1975a06534f213b719d44b6228668a, file: src/main.bend, drop: "Targets/Spirv/proof.bend|Compiler/Native/proofs/calls.bend|Compiler/Native/proofs/pair.bend|Targets/Pair/proofs/partner.bend|Compiler/Runtime/proofs/gc_lanes.bend|Targets/shared/proofs/reach.bend|Targets/Wasm/Build/proof.bend|Targets/Wasm/Build/proofs/walk_orig.bend|Compiler/Facts/proofs/types_law.bend|Targets/Wasm/Fast/proofs/transport.bend|Incremental/Engine/proof.bend|Session/Server/impl.bend|Solver/Program/proofs/main.bend|Solver/Core/proofs/solver_ties.bend|Solver/Core/proofs/seal_proof.bend|Theory/proofs/part_whole.bend|Theory/proofs/specs.bend|Front/Gate/proof.bend|Front/Load/proofs.bend|Demand/proof.bend|front.bend" }
+          - { name: "only-wasm-engine", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Targets/Spirv/proof.bend|Compiler/Native/proofs/calls.bend|Compiler/Native/proofs/pair.bend|Targets/Pair/proofs/partner.bend|Compiler/Runtime/proofs/gc_lanes.bend|Targets/shared/proofs/reach.bend|Targets/Wasm/Build/proof.bend|Targets/Wasm/Build/proofs/walk_orig.bend|Compiler/Facts/proofs/types_law.bend|Targets/Wasm/Fast/proofs/transport.bend|Session/Server/proof.bend|Session/Server/impl.bend|Solver/Program/proofs/main.bend|Solver/Core/proofs/solver_ties.bend|Solver/Core/proofs/seal_proof.bend|Theory/proofs/part_whole.bend|Theory/proofs/specs.bend|Front/Gate/proof.bend|Front/Load/proofs.bend|Demand/proof.bend|front.bend" }
+          - { name: "only-wasm-demand", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, file: src/main.bend, drop: "Targets/Spirv/proof.bend|Compiler/Native/proofs/calls.bend|Compiler/Native/proofs/pair.bend|Targets/Pair/proofs/partner.bend|Compiler/Runtime/proofs/gc_lanes.bend|Targets/shared/proofs/reach.bend|Targets/Wasm/Build/proof.bend|Targets/Wasm/Build/proofs/walk_orig.bend|Compiler/Facts/proofs/types_law.bend|Targets/Wasm/Fast/proofs/transport.bend|Incremental/Engine/proof.bend|Session/Server/proof.bend|Session/Server/impl.bend|Solver/Program/proofs/main.bend|Solver/Core/proofs/solver_ties.bend|Solver/Core/proofs/seal_proof.bend|Theory/proofs/part_whole.bend|Theory/proofs/specs.bend|Front/Gate/proof.bend|Front/Load/proofs.bend|front.bend" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
         with: { path: tool }
       - uses: actions/checkout@v4
-        with: { ref: "790b9d0bfcaef7137a7a370ec97c234dc7184022", path: tree, submodules: true }
+        with: { ref: "${{ matrix.ref }}", path: tree, submodules: true }
       - uses: oven-sh/setup-bun@v2
       - run: |
           cd tree; echo "without ${{ matrix.drop }}"
           sed -i -E '\#^import \./(${{ matrix.drop }}) as #d' ${{ matrix.file }}; git diff --stat | tail -1
           OPEN=1 bun ../tool/.github/memory/size-mem.ts U src/main.bend
+  commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [46c89063fb3885c41c279f85ab9082b072bc2168, ba0277eaad68fc7f96789382ab90bd30675d15c5, 77463be482cfac4ba373b2d5f625a3bba6799f06, 2f37a1811e0e01c9fc9a9e15f75142cf4e33cd8f, 721644a36f1ad9121191311a60074286efada818]
+    name: commit ${{ matrix.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}", submodules: true }
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: mkdir -p work; UNCHECKED=1 bun tools/compile.ts src/main.bend work/whole.bendtt; wc -c work/whole.bendtt

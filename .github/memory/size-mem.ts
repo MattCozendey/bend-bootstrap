@@ -14,13 +14,14 @@ const close = (input: Buffer): Buffer => {
     const al = new Map([...s.matchAll(/^import (\S+) as (\w+)/gm)].map((m) => [m[2]!, posix.resolve(posix.dirname(p), m[1]!)]));
     for (const m of s.matchAll(/^def ([\w.]+)/gm)) { const [a, ...r] = m[1]!.split("."); if (al.has(a!)) filled.add(`${al.get(a!)}:${r.join(".")}`); filled.add(`${p}:${m[1]}`); }
   }
-  let closed = 0;
+  let closed = 0; const names: string[] = [];
   const out: Buffer[] = [input.subarray(0, 1)];
   const put = (b: Buffer) => { const n = Buffer.alloc(4); n.writeUInt32LE(b.length); out.push(n, b); };
   for (const [p, s] of files) {
     const u = s.replace(/^law ([\w.]+):[^\n]*\n((?:(?:[ ]+[^\n]*)?\n)*?)(?=^\S|(?![\s\S]))/gm, (all, name, body) => {
-      if (filled.has(`${p}:${name}`)) return all;
-      closed++;
+      // the laws of Base with no body are foreign defs, which the front end knows
+      if (p === "Base" || filled.has(`${p}:${name}`)) return all;
+      closed++; names.push(`${p.split("/").slice(-3).join("/")}:${name}`);
       const lines = body.split("\n").map((l: string) => l.replace(/#.*$/, "").trimEnd()).filter((l: string) => l.trim() !== "");
       const ps: string[] = []; const ex: string[] = []; const rest: string[] = [];
       let into: string[] | undefined;
@@ -36,7 +37,7 @@ const close = (input: Buffer): Buffer => {
     });
     put(Buffer.from(p)); put(Buffer.from(u));
   }
-  console.log(`closed ${closed} open laws`);
+  console.log(`closed ${closed} open laws ${names.slice(0, Number(process.env.NAMES ?? 0)).join(" ")}`);
   return Buffer.concat(out);
 };
 const module = new WebAssembly.Module(readFileSync("bin/front.wasm"));
