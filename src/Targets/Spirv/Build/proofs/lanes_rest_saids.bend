@@ -299,6 +299,18 @@ def split(+ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
     case Tuple{a, b}:
       all(ss, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, o, st, rl, v, over, m, n, h, a, b, t)
 
+def bit.of(n: Nat, +r: U32, e: {U32.to_nat(r) == n : Nat}, l: {Nat.is_lt(n, 2n) == True{} : Bool}) -> Gc.Alt({r == 0 : U32}, {r == 1 : U32}):
+  match n e l:
+    case 0n e _:
+      Inl{H.u32.same(r, 0, e)}
+    case 1n e _:
+      Inr{H.u32.same(r, 1, e)}
+    case 2n++m _ l:
+      K.lt.zero(Gc.Alt({r == 0 : U32}, {r == 1 : U32}), m, l)
+
+def bit(+r: U32, h: S.Yes(U32.is_lt(r, 2))) -> Gc.Alt({r == 0 : U32}, {r == 1 : U32}):
+  bit.of(U32.to_nat(r), r, {==}, Q.lt.nat(r, 2, h))
+
 def oks(+r: U32, h: Gc.Alt({r == 0 : U32}, {r == 1 : U32})) -> Gc.And(Ok(U32.add(2, r)), Ok(U32.add(2, N.Other(r)))):
   match h:
     case Inl{+e}:
@@ -311,4 +323,4 @@ def oks(+r: U32, h: Gc.Alt({r == 0 : U32}, {r == 1 : U32})) -> Gc.And(Ok(U32.add
 # LAW: the values that are there
 def saids.law() -> Rr.Saids.law():
   +g => +q => +s => +r => +e => +wd => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +ss => +o => ho => hr => +rl => m => n => +v => +over => h =>
-    split(ss, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, o, st, rl, v, over, m, n, h, oks(r, hr), told.of(g, l, rs, ls, gone, cs, cs2, u, w, rl, st, He.known(g, l, rs, ls, gone, cs, cs2, u, w, st, rl)))
+    split(ss, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, o, st, rl, v, over, m, n, h, oks(r, bit(r, hr)), told.of(g, l, rs, ls, gone, cs, cs2, u, w, rl, st, He.known(g, l, rs, ls, gone, cs, cs2, u, w, st, rl)))
