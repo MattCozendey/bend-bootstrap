@@ -81,6 +81,6 @@ const needs = new Map([...lawFiles].map((p) => [p, new Set([...reach(p)].flatMap
 if (process.env.CYCLES) for (const [p, s] of needs) for (const q of s) if (needs.get(q)?.has(p) && p < q) console.log("CYCLE", p, q);
 const placed: string[] = []; const place = (p: string, path: string[] = []): void => { if (placed.includes(p) || path.includes(p)) return; for (const q of needs.get(p) ?? []) place(q, [...path, p]); placed.push(p); };
 [...lawFiles].sort((a, b) => at(a) - at(b)).forEach((p) => place(p));
-const all = [...placed.filter((p) => !roots.includes(p)), ...roots];
+const all = [...new Set([...placed, ...roots])];
 writeFileSync(join(to, "root.bend"), ["import Base", ...all.map((p, i) => `import ./${p} as M${i}`), ""].join("\n"));
 console.log(`shaken: ${kept.size} files, ${n} chunks, ${lawFiles.size} files of proofs${missing.length ? `, OPEN: ${missing.join(" ")}` : ""}`);

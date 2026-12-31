@@ -56,6 +56,8 @@ import ./Targets/Pair/proofs/erase.bend as PairEraseProof
 import ./Targets/shared/roles/main.bend as RoleMain
 import ./Targets/shared/roles/worker.bend as RoleWorker
 import ./Targets/Pair/tuning.bend as PairTuning
+import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
+import ./Targets/shared/roles/proofs/block_fits.bend as RolesBlockFits
 import ./Targets/shared/roles/proofs/field_write.bend as RoleFieldProof
 import ./Targets/Spirv/Build/group.bend as LaneBuild
 import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
@@ -167,8 +169,6 @@ import ./Targets/shared/roles/proofs/valid_more.bend as RolesMoreValid
 import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
 import ./Targets/shared/roles/proofs/valid_roles.bend as RolesValid
 import ./Targets/Spirv/proofs/roles_valid.bend as SpirvRolesValid
-import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
-import ./Targets/shared/roles/proofs/block_fits.bend as RolesBlockFits
 import ./Targets/shared/roles/proofs/block_good.bend as RolesBlockGood
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
