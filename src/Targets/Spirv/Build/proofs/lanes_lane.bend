@@ -183,9 +183,9 @@ def Wants(l: Nat, +two: Nat, +x: Me.St) -> Data:
 def Watches(+n: U32, +x: Me.St) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Me.St, y => Gc.And(Passes(j, n, y, x), Gc.And(Stays(G.Top(), n, y), Gc.And(Same.var(y, x, G.Ent()), Gc.And(Same.var(y, x, G.Fc()), Gc.And(Same.var(y, x, G.Watch()), Same.var(y, x, G.Phase()))))))))
 
-# Late.var is 2 or more when the lane has to learn its entries yet: Learn of ../../Machine/group.bend begins with none, so a lane that has some would lose them. Only a program that has not offered yet has to
+# Late.var is 2 when the lane has to learn its entries yet: Learn of ../../Machine/group.bend begins with none, so a lane that has some would lose them. Only a program that has not offered yet has to, and it had no entry since the dispatch began
 def Learns(+x: Me.St) -> Data:
-  Gc.Alt(Var(x, G.Late.var(), 0), Gc.Alt(Var(x, G.Late.var(), 1), Gc.And(Var(x, G.Mode(), G.Mode.new()), Gc.And(Var(x, G.Ent(), 0), Var(x, G.Join(), 0)))))
+  Gc.Alt(Var(x, G.Late.var(), 0), Gc.Alt(Var(x, G.Late.var(), 1), Gc.And(Gc.And(Var(x, G.Late.var(), 2), Var(x, G.Aged(), 0)), Gc.And(Var(x, G.Mode(), G.Mode.new()), Gc.And(Var(x, G.Ent(), 0), Var(x, G.Join(), 0))))))
 
 # what a lane has in its variables between two turns, and does not save
 def Knows(+h: Here, +x: Me.St) -> Data:
