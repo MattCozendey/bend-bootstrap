@@ -1,0 +1,73 @@
+# calls that give the same array each time. The program writes to it, and makes large arrays that die
+import Base
+import ../src/Compiler/bench/shared.bend as S
+import ../src/Targets/shared/tests/progs/shared.bend as G
+
+def stir(n: Nat, +x: U32) -> List<&2, U32>:
+  match n:
+    case 0n: Nil{}
+    case 1n+p: Con{x, stir(p, G.next(x))}
+
+def sum(xs: List<&2, U32>, acc: U32) -> U32:
+  match xs:
+    case Nil{}: acc
+    case Con{x, r}: sum(r, U32.add(U32.mul(acc, 31), x))
+
+def spin(n: Nat, acc: U32) -> U32:
+  match n:
+    case 0n: acc
+    case 1n+p: spin(p, sum(stir(20n, acc), acc))
+
+def fill(n: Nat, +i: U32, +x: U32, a: Array<U32>) -> Array<U32>:
+  match n:
+    case 0n: a
+    case 1n+p: fill(p, U32.inc(i), G.next(x), Array.set(U32, a, i, x))
+
+# the call that is offered: 2^k numbers, the same ones each time
+def give(+k: Nat, +s: U32) -> Array<U32>:
+  fill(U32.to_nat(U32.shln(1, k)), 0, s, Array.new(U32, k, 0))
+
+def element(r: Array<U32> & U32) -> U32:
+  (_, x) = r
+  x
+
+# m large arrays, each read once
+def churn(m: Nat, +x: U32) -> U32:
+  match m:
+    case 0n: x
+    case 1n+p: churn(p, G.mix(x, element(Array.get(U32, Array.set(U32, Array.new(U32, 16n, x), x, G.next(x)), x))))
+
+def fold(n: Nat, +i: U32, acc: U32, r: Array<U32> & U32) -> U32:
+  match n r:
+    case 0n Tuple{_, x}: G.mix(acc, x)
+    case 1n+p Tuple{a, x}: fold(p, U32.inc(i), G.mix(acc, x), Array.get(U32, a, U32.inc(i)))
+
+# w writes at places that x says
+def write(w: Nat, +x: U32, a: Array<U32>) -> Array<U32>:
+  match w:
+    case 0n: a
+    case 1n+p: write(p, G.next(x), Array.set(U32, a, U32.shrn(x, 7n), x))
+
+def all(+k: Nat, a: Array<U32>) -> U32:
+  fold(U32.to_nat(U32.sub(U32.shln(1, k), 1)), 0, 0, Array.get(U32, a, 0))
+
+# what the array is after w writes, and the garbage of m large ones while those writes are in it
+def use(+k: Nat, w: Nat, m: Nat, +x: U32, a: Array<U32>) -> U32:
+  G.mix(churn(m, x), all(k, write(w, x, a)))
+
+def round(+k: Nat, +w: Nat, +m: Nat, +s: U32, +x: U32) -> U32:
+  y a = spin(300n, x) give(k, s)
+  use(k, w, m, y, a)
+
+def rounds(n: Nat, +k: Nat, +w: Nat, +m: Nat, +s: U32, +x: U32) -> U32:
+  match n:
+    case 0n: x
+    case 1n+p: rounds(p, k, w, m, s, round(k, w, m, s, spin(2600n, x)))
+
+def start(xs: List<&2, U32>) -> List<&2, Word(8n)>:
+  match xs:
+    case Con{n, Con{k, Con{w, Con{m, Con{s, _}}}}}: S.u32_bytes(rounds(U32.to_nat(n), U32.to_nat(k), U32.to_nat(w), U32.to_nat(m), s, s))
+    case _: Nil{}
+
+def main(i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  start(G.numbers(i))

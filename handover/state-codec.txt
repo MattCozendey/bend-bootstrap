@@ -45,7 +45,18 @@ wbook.bend: the old one is ill typed (Prog.main and Prog.worker give a Maybe now
   work and keep are the same bytes before and after the change of Name.tests.
 MEASURED (handover/arrays: numbers.txt, measure.ts.txt, gives, takes): exact instructions of main with a real helper on WASM, one after the other. Programs without arrays: the same numbers with and without tag 16. Each role
   module is 9,858 bytes larger. Shared values: no offer of keep, share or work was lost to sharing; keep loses 2 of 8 and 6 of 21 to size.
-SHARED VALUES: the design was sent to the supervisor, who sends the commit of main.bend and worker.bend. No code before that.
+SLOTS WITH ARRAYS, run (handover/arrays: slot.bend, slot.ts): the host keeps one array in the slot of a cell and gives it for many calls. Main writes to that array each time, so the slot has an older version, and large arrays
+  that die make sweeps. 120 random programs, the slot was used 2,172 times, 692 sweeps of Rt.tidy.sweep: all outputs are those of the ordinary program. A collector that forgets only that slot: 19 of 20 are wrong.
+SHARED VALUES AS BLOCKS: LATER WORK, decided by the supervisor. No code. The design, from reading only:
+  1. Fun.offer decides, only after the writer gave none: the ordinary path, and an offer that fits, get no instruction more.
+  2. A cell whose pointer has no bit of one owner (Test.unique) is published: it may be shared. No search and no counts.
+  3. The offer is written again: the first visit of such a cell writes a block of its own, a later one writes the word 17. Children come first.
+  4. A table address -> key of at most 64 entries lives during this one offer. More, or a block over Offer.words: given up, as today.
+  5. Nobody keeps a key: the message has the blocks, the offer, then a retire for each child. role.bend reads entries in order. Not tested at the coordinator.
+  6. So there are no new roots, slots.bend stays, and no old value is kept alive.
+  7. It does not help a large value that is not shared, and nothing is used again between two offers.
+  8. The four laws cover each block with its children. Not covered: that the listed children are those of the row, the retires, and the room for the blocks.
+  Why not now: work, keep and share lost no offer to sharing. Only a value like the one of share "given" at depth 30 (30 cells, about 2^31 words) would gain, and that program made no offer in the run at depth 14.
 
 THE OLDER TEXT
 ==============

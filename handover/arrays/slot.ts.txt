@@ -1,0 +1,16 @@
+import { compile, helper, until, field, bytes, local, value, session, readFileSync, type Row } from "./mhelper.ts";
+import { getCounted, getCounts } from "../../../src/Compiler/bench/counters.ts";
+const S = "WORK_FOLDER", [variant = "arr", seed = "1", N = "12"] = process.argv.slice(2); const g = globalThis as any;
+const gen = readFileSync(`${S}/v_${variant}/made/wbook.wasm`), genB = readFileSync(`${S}/v_arr/made/wbook.wasm`), book = readFileSync(`${S}/meas/made/slot.book`);
+const main = getCounted(new Uint8Array(compile(gen, 1, book))), work = compile(genB, 3, book), one = compile(genB, 0, book);
+if (seed === "names") { console.log([...main.names.values()].filter((n) => !/[a-z]{3}\./.test(n)).slice(0, 400).join(" ").slice(0, 3000)); process.exit(0); }
+const hex = (b: Uint8Array) => Buffer.from(b).toString("hex"); let x = Number(seed) >>> 0; const rnd = (n: number) => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return (x >>> 8) % n; };
+const sweepFns = [...main.names].filter(([, n]) => n.endsWith(process.env.SWEEP ?? "?")).map(([i]) => i);
+let right = 0, reuse = 0, sweeps = 0, crash = 0;
+for (let c = 0; c < Number(N); c++) { const n = 10 + rnd(20), k = 3 + rnd(8), w = 1 + rnd(60), m = 1 + rnd(5), s = rnd(1 << 24); const input = new Uint8Array(Uint32Array.from([n, k, w, m, s]).buffer);
+  g.insts = []; const o1 = new WebAssembly.Instance(new WebAssembly.Module(one), {}).exports as any; const at = o1.alloc(input.length) >>> 0; new Uint8Array(o1.memory.buffer).set(input, at); o1.run(at, input.length); const v = new DataView(o1.memory.buffer); const want = hex(new Uint8Array(o1.memory.buffer, v.getUint32(0, true), v.getUint32(4, true)));
+  const h = helper(work); let offers = 0, none = 0; const lens = new Set<number>(); let kept: string | undefined; let got = "";
+  try { const r = session(main.wasm, input, (o) => { if (o.row.some((x) => (x[1]! & 255) === 16) || o.row.filter((x) => x[1] === 8).length !== 1) return local(o.t); const row = until(h, h.step([{ submit: [o.t % 7, o.t % 5, o.row] }]), o.t % 7); offers++; if (!row) { none++; return local(o.t); } lens.add(row.length); const key = JSON.stringify(row); if (kept === key) { reuse++; return [7, ...field(o.t), 9, 0]; } if (kept) return value(o.t, row); kept = key; const b = bytes(row as Row); return [7, ...field(o.t), 9, 1, 9, 0, ...field(b.length), ...b]; }); got = r.status === 0 ? hex(r.out) : `status ${r.status}`; } catch (e) { crash++; got = String(e).slice(0, 60); }
+  const inst = g.insts.at(-1); const counts = getCounts(inst, main); const first = new Set<number>(); main.runs.forEach((r: any, i: number) => { if (sweepFns.includes(r.fn) && !first.has(r.fn)) { first.add(r.fn); sweeps += Number(counts[i]); } });
+  if (process.env.SHOW) console.log({ n, k, w, m }, 'offers', offers, 'none', none, 'lens', [...lens].join()); if (got === want) right++; else console.log("WRONG", { n, k, w, m, s }, got, want); }
+console.log(`${variant} seed ${seed}: ${right} of ${N} right, the kept slot was used ${reuse} times, ${sweeps} sweeps, ${crash} crashes`);
