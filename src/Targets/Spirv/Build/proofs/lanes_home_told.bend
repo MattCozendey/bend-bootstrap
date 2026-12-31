@@ -191,10 +191,10 @@ def Regs.top(h: Ss.Here) -> Nat:
 
 def regs(+two: Nat, +t: Nat, +b: Nat, +m: H.Mem(), +f: Nt.Wd, +bs: Mm.Buffers, +lt: Gc.Le(Hh.Old(), t), h: Ss.Here, et: {Regs.top(h) == t : Nat}, x: N.Check.regs(Hh.Y(), two, h, bs, m, b)) -> N.Check.regs(Hh.Y(), two, h, bs, Mem(f, t, b, m), b):
   match h et x:
-    case Ss.Here{+k, Gc.Regs{+hp, +lim, +from, +to, +top, +full, _, _}, _, +new, +old} +et Tuple{h1, Tuple{h2, Tuple{h3, Tuple{+tb, Tuple{l2, Tuple{l3, Tuple{l4, Tuple{l5, w}}}}}}}}:
+    case Ss.Here{+k, Gc.Regs{+hp, +lim, +from, +to, +top, +full, _, _}, _, +new, +old} +et Tuple{h1, Tuple{h2, Tuple{h3, Tuple{+tb, Tuple{l2, Tuple{l3, Tuple{l4, Tuple{l5, Tuple{w, en}}}}}}}}}:
       +j = {Nat.sub(top, Hh.Old()) : Nat}
       (h1, (h2, (h3, (tb, (l2, (l3, (l4, (l5, Equal.trans(Ws(), Hp.Mem.words(j, Mem(f, t, b, m), Hh.Old()), Hp.Mem.words(j, m, Hh.Old()), Hp.Mem.words(j, k, Hh.Old()),
-        part(j, f, Hh.Old(), Eg.Below(Hh.Y(), t), Nat.sub(b, t), m, Hh.Old(), four(), K.le.refl(Hh.Old()), under(t, lt, j, Hh.Old(), Eg.part.le(Hh.Old(), top, t, (%et : Gc.Le(top, _); K.le.refl(top)), lt, M.le.or(Hh.Old(), top)))), w)))))))))
+        part(j, f, Hh.Old(), Eg.Below(Hh.Y(), t), Nat.sub(b, t), m, Hh.Old(), four(), K.le.refl(Hh.Old()), under(t, lt, j, Hh.Old(), Eg.part.le(Hh.Old(), top, t, (%et : Gc.Le(top, _); K.le.refl(top)), lt, M.le.or(Hh.Old(), top)))), w), en))))))))
 
 # LEMMA kept
 def kept(+q: Ss.Fix, +nn: Lr.Nums, +two: Nat, +m: H.Mem(), +f: Nt.Wd, +bs: Mm.Buffers, +c: Ss.Call, +t: Nat, +b: Nat, +h: Ss.Here, +a: Nat, +fw: U32, +ws: H.Mem(), +lt: Gc.Le(Hh.Old(), t), +et: {Regs.top(h) == t : Nat}, +oa: Gc.Le(Hh.Old(), a), +ja: Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), t),

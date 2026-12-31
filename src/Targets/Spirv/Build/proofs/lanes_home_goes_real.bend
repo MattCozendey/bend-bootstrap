@@ -189,7 +189,7 @@ def words.call() -> {[Ro.Bottom()] == Hp.Mem.words(1n, Mem(), U32.to_nat(263169)
   Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(1n, Mem(), U32.to_nat(263169)), [Ro.Bottom()], at(1n, 1n))
 
 def regs() -> N.Check.regs(Layout(), 8n, Here(), Bs(), Mem(), U32.to_nat(263232)):
-  ({==}, ({==}, ({==}, ({==}, (link(U32.add(G.At.back(), 2), U32.to_nat(263168), {==}), (link(U32.add(G.At.back(), 3), U32.to_nat(263232), {==}), (link(U32.add(G.At.back(), 4), U32.to_nat(263170), {==}), (link(U32.add(G.At.back(), 5), U32.to_nat(263232), {==}), {==}))))))))
+  ({==}, ({==}, ({==}, ({==}, (link(U32.add(G.At.back(), 2), U32.to_nat(263168), {==}), (link(U32.add(G.At.back(), 3), U32.to_nat(263232), {==}), (link(U32.add(G.At.back(), 4), U32.to_nat(263170), {==}), (link(U32.add(G.At.back(), 5), U32.to_nat(263232), {==}), ({==}, (U32.to_nat(270336), ((reads(0, 28, 2162688, {==}), reads(0, 29, 0, {==})), (({==}, {==}), {==}))))))))))))
 
 def kept() -> Egr.Kept(Mr.Fix(), Nn(), Layout(), 8n, Mem(), Bs(), Mr.C(), U32.to_nat(263232), Here(), U32.to_nat(263169), 5, [Ro.Bottom()]):
   ((link(G.At.ground(), U32.to_nat(263232), {==}), some()), (link(G.At.back(), U32.to_nat(263169), {==}), ({==}, ({==}, (words.call(), (tight(), (all(), (Unit{}, regs()))))))))
@@ -198,7 +198,7 @@ def sure() -> Egr.Sure(Layout(), Mem(), U32.to_nat(263232), Here(), U32.to_nat(2
   (({==}, ({==}, {==})), ({==}, {==}))
 
 def ends() -> Go.Ends(Here(), U32.to_nat(270336)):
-  ({==}, (({==}, {==}), ({==}, {==})))
+  {==}
 
 def step.blanks(+p: Nat, +j: Nat, h: Lw.Words(Hp.Mem.words(p, Cell(), 3n+j), Nn(), Ro.Marks(), Bs(), 1, Nat.add(U32.to_nat(263170), 1n+j))) -> Lw.Words(Hp.Mem.words(p, Cell(), 3n+j), Nn(), Ro.Marks(), Bs(), 1, 1n+Nat.add(U32.to_nat(263170), j)):
   %K.add.succ(U32.to_nat(263170), j) : Lw.Words(Hp.Mem.words(p, Cell(), 3n+j), Nn(), Ro.Marks(), Bs(), 1, _)
