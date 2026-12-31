@@ -33,13 +33,17 @@ def bits.pick(-P: U32 -> Data, z: Bool, -x: U32, -y: U32, hx: P(x), hy: P(y)) ->
     case True{}: hx
     case False{}: hy
 
-def bits.all(-P: U32 -> Data, ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn, +h0: P(0), +h1: P(1), +h2: P(2), +h3: P(3)) -> P(Re.Marks.bits(ms, c, f)):
+def bits.find(-P: U32 -> Data, ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn, +o: U32, +ho: P(o), +h0: P(0), +h1: P(1), +h2: P(2), +h3: P(3)) -> P(Re.Marks.find(ms, c, f, o)):
   match ms:
-    case Nil{}: h0
-    case Con{Re.Mark.at{_}, rest}: bits.all(P, rest, c, f, h0, h1, h2, h3)
+    case Nil{}: ho
+    case Con{Re.Mark.at{_}, rest}: bits.find(P, rest, c, f, o, ho, h0, h1, h2, h3)
     case Con{Re.Mark{+d, +g, +a, +b}, +rest}:
-      bits.pick(P, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Re.Bits(a, b), Re.Marks.bits(rest, c, f),
-        bits.two(P, a, b, h0, h1, h2, h3), bits.all(P, rest, c, f, h0, h1, h2, h3))
+      +o2 = Bool.pick(U32, Nt.Fn.is_eq(g, f), Re.Bits(a, b), o)
+      bits.pick(P, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Re.Bits(a, b), Re.Marks.find(rest, c, f, o2), bits.two(P, a, b, h0, h1, h2, h3),
+        bits.find(P, rest, c, f, o2, bits.pick(P, Nt.Fn.is_eq(g, f), Re.Bits(a, b), o, bits.two(P, a, b, h0, h1, h2, h3), ho), h0, h1, h2, h3))
+
+def bits.all(-P: U32 -> Data, ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn, +h0: P(0), +h1: P(1), +h2: P(2), +h3: P(3)) -> P(Re.Marks.bits(ms, c, f)):
+  bits.find(P, ms, c, f, 0, h0, h0, h1, h2, h3)
 
 def Flags(+n: Re.Nums, +c: Nt.Fn, +f: Nt.Fn, +m: Nat) -> U32:
   Bool.pick(U32, Bg.High.is_frame(Wo.High.hdr(m)), Re.Marks.bits(Re.Nums.marks(n), c, f), 0)

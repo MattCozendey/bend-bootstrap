@@ -46,15 +46,19 @@ def Nums.marks(n: Nums) -> Marks():
 def Bits(a: Bool, b: Bool) -> U32:
   U32.or(Bg.Flag.of(a, 1), Bg.Flag.of(b, 2))
 
-# the flags of a header of f from the body of c: none, when there is no mark
-def Marks.bits(ms: Marks(), +c: Nt.Fn, +f: Nt.Fn) -> U32:
+# the flags of a header of f from the body of c. A body that has no mark for f has the flags of another mark of f, so that no header lacks the flags
+# that the program gives; o: none, when f has no mark
+def Marks.find(ms: Marks(), +c: Nt.Fn, +f: Nt.Fn, +o: U32) -> U32:
   match ms:
     case Nil{}:
-      Bits(False{}, False{})
+      o
     case Con{Mark.at{_}, rest}:
-      Marks.bits(rest, c, f)
-    case Con{Mark{d, g, a, b}, rest}:
-      Bool.pick(U32, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Bits(a, b), Marks.bits(rest, c, f))
+      Marks.find(rest, c, f, o)
+    case Con{Mark{d, +g, +a, +b}, rest}:
+      Bool.pick(U32, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Bits(a, b), Marks.find(rest, c, f, Bool.pick(U32, Nt.Fn.is_eq(g, f), Bits(a, b), o)))
+
+def Marks.bits(ms: Marks(), +c: Nt.Fn, +f: Nt.Fn) -> U32:
+  Marks.find(ms, c, f, Bits(False{}, False{}))
 
 def Marks.here(ms: Marks()) -> Nt.Fn:
   match ms:
