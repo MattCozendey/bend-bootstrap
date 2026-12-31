@@ -41,7 +41,7 @@ def does.at(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.
     case H.Request.change{+c}: Ch.change.is(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, ops, c, ok, w)
     case H.Request.stop{+k}: St.stop.is(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, ops, k, ok, w)
     case H.Request.ask{+r}: As.ask.is(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, ops, r, ok, w)
-    case H.Request.restore{k}: Re.restore.is(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, ops, k, ok, w)
+    case H.Request.restore{+k}: Re.restore.is(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, ops, k, ok, w)
 
 def links.of(-X: Data, f: Co.Fix<X>) -> Ct.Links():
   match f:
