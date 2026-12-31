@@ -48,7 +48,7 @@ STAND-INS: Since (simrole, lanescells): the first lane is j turns after its call
 
 FOUND
  1. RIGHT COMES TOO FEW TIMES in Lane.law of B/lanes_main.bend. M.Right is a function, and a function can be used once, but a lane uses it at each jump. L.Lane.law takes it 3 + k times (k: the passes that the loop may have). Right of
-    lanesmajor is a closed law and gives as many as one wants. handover/lane-rights.patch makes only this change in lanes_main.bend and lanes_main_proof.bend (2936 found, 0 refused, 0 unknown on d1e087e1; it still applies here). When lanescells
+    lanesmajor is a closed law and gives as many as one wants. handover/lane-rights.patch makes only this change in lanes_main.bend and lanes_main_proof.bend (2980 found, 0 refused, 0 unknown, on this base). When lanescells
     takes the whole text of L.Lane.law, the patch is not needed.
  2. REPAIRED on this base: on d1e087e1 Lane.law was false for an empty response. N.Host.rest now asks for the status 0 or 4, so N.State ends at the question for the next input, and the premise Unsaid is gone.
  3. L.Fits is about k >= turns + 16 + a parked place twice. Learn has passes that do not count a turn: one between its two walks and the last one. They fit in the 16 on paper (8 boards, 1 decision). lanesheap has the proof.
