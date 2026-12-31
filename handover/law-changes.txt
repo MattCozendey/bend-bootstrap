@@ -91,3 +91,16 @@ E. THE STATE OF THE LANES (src/Targets/Spirv/Build/proofs/lanes_now.bend)
     Found by reading the code, not by a run.
     Judged with it, 0 refused: lanes_turn_steps 1187, lanes_track 1350, lanes_follow 1207, lanes_most_turns 1412, lanes_rides 1226, lanes_solo_break 1035, lanes_solo_answer 1114,
     lanes_solo_came 2761, lanes_own_notes 781, lanes_scan_view 788, lanes_scans 2778. No whole book is judged.
+
+F. THE STATE BEHIND A JUMP (src/Targets/Spirv/Build/proofs/lanes_lane_call.bend)
+ F1 Start.now, the task of the lane at the start of the call that it goes on with: the memory that the lane sees has a name of its own.
+    old  ... xs => ... At.start(g, l, own, e, es, xs, cs, s, Cells.mem(cs), Cells.shown(cs), k, x, u, v)
+    new  Hp.Ex(H.Mem(), m => And(N.Stay(N.Lane.others(l, layout, cs), m, Cells.mem(cs)), ... At.start(g, l, own, e, es, xs, cs, s, m, Cells.shown(cs), k, x, u, v)))
+         So the bottom, the shown cells, the notes and the places of the other lanes are in m as cs has them; the lane's own places can have new words.
+    Why  Meets.law says of the memory of now only this N.Stay. The state keeps its own words of memory, and Rest.law holds for a state whose memory changes only in the places of the lane. The word of the arrays,
+         the words of the checkpoint and words in no named place are not in N.Stay, so no part gave Cells.mem(cs) == m. No counterexample is known: the old text asked for more than the parts say.
+    What it does: the old form gives the new one with m the memory of cs. So the premise Called of Halts.law, Wants.law and Shows.law of ./lanes_lane_quiet.bend is weaker (they say more), and Behind.law says less.
+         L.Goes and Turn.law, which are proven from them, have the same text.
+    TO SEE by who proves Halts.law: if it needs the words of the checkpoint in m, that clause is to be added.
+    Used by on of ./lanes_shows_views.bend and ./lanes_shows_same.bend, which take the clause as they find it.
+    Judged with it, 0 refused: lanes_next_opens 3275, lanes_shows_views 1173, lanes_shows_same 1052.
