@@ -131,6 +131,9 @@ import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
 import ./Targets/shared/roles/proofs/call_read.bend as RolesCallRead
+import ./Targets/shared/roles/proofs/slot_reads.bend as RolesSlotReads
+import ./Targets/shared/roles/proofs/any/sim_block.bend as RolesSimBlock
+import ./Targets/Wasm/proofs/role_goes.bend as WasmRoleGoes
 import ./Targets/shared/roles/proofs/call_names.bend as RolesCallNames
 import ./Targets/shared/roles/proofs/says_row.bend as RolesSaysRow
 import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
@@ -142,6 +145,12 @@ import ./Targets/shared/roles/proofs/value_joined.bend as RolesValueJoined
 import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
 import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
+import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
+import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
+import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
+import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
+import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
+import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
