@@ -208,3 +208,98 @@ def call.does(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a
         +z => d => (Nt.Wd.adr{p}, (Hp.free(y, fine, q, max, m, r, g, new, old, live, l3), ([Nt.Wd.adr{8n+p}], (wr, (R.St(m, r2, e), (Sc.exps.one(h4, Rt.Plus(Rt.L(3n), Rt.N(8n)), l4, Nt.Wd.adr{8n+p}, Mc.op.two(h4, Nt.Op.plus{}, Rt.L(3n), Rt.N(8n), l4, Nt.Wd.adr{p}, Nt.Wd.num{8n}, Some{Nt.Wd.adr{8n+p}},
           Sv.exp.loc(h4, 3n, l4, Nt.Wd.adr{p}, {==}), Sv.exp.imm(h4, Nt.Wd.num{8n}, l4), O.plus(p, 8n, To.place.fits(y, fine, q, max, r, g, new, old, live)))), (run, d))))))),
         rest.does(y, fine, q, max, a, c, ss, xs, m, r2, e, new, old, in, s2, n, few, e26, w0, w1, w2, next.ended(r1, w2, end), b, fs, fw, u, steps, ok, p, free.ended(y, r, end), (%Equal.sym(Nat, Gc.Regs.end(r2), end, Eu.ended.end(r, end)) : Reach(q, 8n+p, _, ok); re)))
+
+# The cell that waits
+# -------------------
+
+def Next.new(+y: Rt.Layout, +r: Gc.Regs, +new: Ke.Spots(), +b: Nat, +jw: Nt.Wd, +vw: Nt.Wd) -> Ke.Spots():
+  Ke.New(y, r, new, Mg.Join.words(b, jw, vw))
+
+def Next.old(+y: Rt.Layout, +r: Gc.Regs, +old: Ke.Spots(), +b: Nat, +jw: Nt.Wd, +vw: Nt.Wd) -> Ke.Spots():
+  Ke.Old(y, r, old, Mg.Join.words(b, jw, vw))
+
+# Reg.next has the value v and the frame j of the join
+def Cell.tree(+b: Nat, +jt: Gc.Tree, +vt: Gc.Tree) -> Gc.Tree:
+  Gc.Tree.cell{Nt.Cell.frame{}, False{}, Mg.Join.trees(b, jt, vt)}
+
+def Made(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +b: Nat, +jw: Nt.Wd, +vw: Nt.Wd, +zs: Gc.Tree) -> Data:
+  Gc.And(Ah.Cell.made(y, q, max, m, r, g, new, old, Nt.Cell.frame{}, Mg.Join.words(b, jw, vw), zs), Ke.Stand(y, q, max, a, c, ss, xs, Nt.Mem.put(Mg.Join.words(b, jw, vw), m, Gc.Regs.hp(r)), Ke.Up(r, Mg.Join.words(b, jw, vw)), g, Next.new(y, r, new, b, jw, vw), Next.old(y, r, old, b, jw, vw)))
+
+def made.eq(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -a: Nat, -c: Nat, -ss: Th.Seens(), -xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, -new: Ke.Spots(), -old: Ke.Spots(), +b: Nat, +jw: Nt.Wd, +vw: Nt.Wd, -zs: Gc.Tree, h: Made(y, q, max, a, c, ss, xs, m, r, g, new, old, b, jw, vw, zs)) ->
+  {Nt.State.cell(R.St(m, r, g), Nt.Cell.frame{}, Mg.Join.words(b, jw, vw)) == Nt.Made{Cell.at(r), R.St(Nt.Mem.put(Mg.Join.words(b, jw, vw), m, Gc.Regs.hp(r)), Ke.Up(r, Mg.Join.words(b, jw, vw)), g)} : Nt.Made}:
+  ((e, _), _) = h
+  e
+
+def made.holds(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -a: Nat, -c: Nat, -ss: Th.Seens(), -xs: T.Slots(), -m: T.Mem(), -r: Gc.Regs, -g: Hp.Eng, -new: Ke.Spots(), -old: Ke.Spots(), -b: Nat, -jw: Nt.Wd, -vw: Nt.Wd, -zs: Gc.Tree, h: Made(y, q, max, a, c, ss, xs, m, r, g, new, old, b, jw, vw, zs)) ->
+  Ah.Holds(Gc.Tree.cell{Nt.Cell.frame{}, False{}, zs}, Nt.Mem.put(Mg.Join.words(b, jw, vw), m, Gc.Regs.hp(r)), Next.new(y, r, new, b, jw, vw), Next.old(y, r, old, b, jw, vw), Cell.at(r)):
+  ((_, (_, (_, k))), _) = h
+  k
+
+def made.stand(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -a: Nat, -c: Nat, -ss: Th.Seens(), -xs: T.Slots(), -m: T.Mem(), -r: Gc.Regs, -g: Hp.Eng, -new: Ke.Spots(), -old: Ke.Spots(), -b: Nat, -jw: Nt.Wd, -vw: Nt.Wd, -zs: Gc.Tree, h: Made(y, q, max, a, c, ss, xs, m, r, g, new, old, b, jw, vw, zs)) ->
+  Ke.Stand(y, q, max, a, c, ss, xs, Nt.Mem.put(Mg.Join.words(b, jw, vw), m, Gc.Regs.hp(r)), Ke.Up(r, Mg.Join.words(b, jw, vw)), g, Next.new(y, r, new, b, jw, vw), Next.old(y, r, old, b, jw, vw)):
+  (_, h) = h
+  h
+
+def made(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +jw: Nt.Wd, +vw: Nt.Wd, +jt: Gc.Tree, +vt: Gc.Tree, +hj: Ah.Holds(jt, m, new, old, jw), +hv: Ah.Holds(vt, m, new, old, vw)) -> Made(y, q, max, a, c, ss, xs, m, r, g, new, old, b, jw, vw, Mg.Join.trees(b, jt, vt)):
+  Ke.cell.stand(y, fine, q, max, a, c, ss, xs, m, r, g, new, old, in, h, Nt.Cell.frame{}, Mg.Join.words(b, jw, vw), Mg.Join.trees(b, jt, vt), (Inl{({==}, {==})}, (hj, (hv, Unit{}))), Mg.join.shape(b, jw, vw), room)
+
+# what is known of the memory with the cell. The registers and the engine may still change
+def Waits(+max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m2: T.Mem(), +new2: Ke.Spots(), +old2: Ke.Spots(), +w: Nt.Wd, +z: Gc.Tree) -> Data:
+  Gc.And(Ah.Flats(m2, max), Gc.And(Th.Table(ss, xs, m2, new2, old2, a, c), Ah.Holds(z, m2, new2, old2, w)))
+
+def made.low(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +b: Nat, +jw: Nt.Wd, +vw: Nt.Wd, +i: Nat, +li: Ke.Is.low(i), +ne: {Nat.is_eq(30n, i) == False{} : Bool}) ->
+  {Nt.Mem.get(Made.mem(m, r, b, jw, vw), i) == Nt.Mem.get(m, i) : Nt.Wd}:
+  +m1 = {Nt.Mem.put(Mg.Join.words(b, jw, vw), m, Gc.Regs.hp(r)) : T.Mem()}
+  Equal.trans(Nt.Wd, Nt.Mem.get(Made.mem(m, r, b, jw, vw), i), Nt.Mem.get(m1, i), Nt.Mem.get(m, i), Me.get.other(m1, 30n, i, Nt.Wd.num{2n}, ne), Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, Mg.Join.words(b, jw, vw), i, li))
+
+def open.run(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +b: Nat, +gs: R.Funs(), +found: Mg.Name(gs, Ma.Fun.join(b, y, Sl2.Slots{a, c})), +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +vw: Nt.Wd, +jw: Nt.Wd, +u: Nat, +m2: T.Mem(), +w: Nt.Wd, +n: Nat, +new2: Ke.Spots(), +old2: Ke.Spots(), th: Then.is(y, q, max, a, c, ss, xs, m2, w, n, new2, old2, Join.code(b, y, a, c), u, [vw, jw], R.St(m, r, g), gs)) ->
+  Outcome(y, q, max, a, c, ss, xs, m2, w, n, new2, old2, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.join(b)}, [vw, jw], R.St(m, r, g), gs)):
+  match th:
+    case Tuple{+z, Tuple{d, o}}:
+      %Equal.sym(Nt.Res, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.join(b)}, [vw, jw], R.St(m, r, g), gs), z, join.enter(y, q, max, m, r, g, new, old, live, b, a, c, gs, found, room, vw, jw, u, z, d)) : Outcome(y, q, max, a, c, ss, xs, m2, w, n, new2, old2, _)
+      o
+
+# FACT: the run of Fun.join, when the offer is open
+def join.open(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old),
+  +b: Nat, +gs: R.Funs(), +found: Mg.Name(gs, Ma.Fun.join(b, y, Sl2.Slots{a, c})), +fe: {Nt.Fun.find(gs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +fw: Mf.Writes(Ma.Code.codec(b), gs), +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +w0: Nt.Wd, +at: {T.At(xs, Se.Last(n)) == Some{T.Full{0n, w0}} : T.Slot()}, +vw: Nt.Wd, +jw: Nt.Wd, +vt: Gc.Tree, +jt: Gc.Tree, +hv: Ah.Holds(vt, m, new, old, vw), +hj: Ah.Holds(jt, m, new, old, jw),
+  +u: Nat, +five: Gc.Le(5n, u), +steps: Gc.Le(2n+max, u)) ->
+  Gc.And(Outcome(y, q, max, a, c, ss, xs, Made.mem(m, r, b, jw, vw), Cell.at(r), n, Next.new(y, r, new, b, jw, vw), Next.old(y, r, old, b, jw, vw), Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.join(b)}, [vw, jw], R.St(m, r, g), gs)),
+    Waits(max, a, c, ss, xs, Made.mem(m, r, b, jw, vw), Next.new(y, r, new, b, jw, vw), Next.old(y, r, old, b, jw, vw), Cell.at(r), Cell.tree(b, jt, vt))):
+  +live = {Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Hp.Live(y, q, max, r, g, new, old)}
+  +tb = {Ke.tb.raw(ss, xs, m, new, old, a, c, Ke.st.table(y, q, max, a, c, ss, xs, m, r, g, new, old, h)) : T.Table(xs, m, a, c)}
+  +hh = {Ss.Here{m, r, g, new, old} : Ss.Here}
+  +ls = {[vw, jw] : T.Mem()}
+  +ws1 = {Mg.Join.words(b, jw, vw) : T.Mem()}
+  +w = {Cell.at(r) : Nt.Wd}
+  +new2 = {Next.new(y, r, new, b, jw, vw) : Ke.Spots()}
+  +old2 = {Next.old(y, r, old, b, jw, vw) : Ke.Spots()}
+  +m1 = {Nt.Mem.put(ws1, m, Gc.Regs.hp(r)) : T.Mem()}
+  +m2 = {Made.mem(m, r, b, jw, vw) : T.Mem()}
+  +r1 = {Ke.Up(r, ws1) : Gc.Regs}
+  +r2 = {Made.regs(r, b, jw, vw) : Gc.Regs}
+  +zs = {Mg.Join.trees(b, jt, vt) : Gc.Tree}
+  +l3 = {[vw, jw, w] : T.Mem()}
+  +cell = {made(y, fine, q, max, a, c, ss, xs, m, r, g, new, old, in, h, b, room, jw, vw, jt, vt, hj, hv) : Made(y, q, max, a, c, ss, xs, m, r, g, new, old, b, jw, vw, zs)}
+  +sn = {Ke.next.stand(y, q, max, a, c, ss, xs, m1, r1, g, new2, old2, made.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, b, jw, vw, zs, cell), w) : Ke.Stand(y, q, max, a, c, ss, xs, m1, r2, g, new2, old2)}
+  +ln = {Ke.st.live(y, q, max, a, c, ss, xs, m1, r2, g, new2, old2, sn) : Hp.Live(y, q, max, r2, g, new2, old2)}
+  +s2 = {Ke.low.stand(y, q, max, a, c, ss, xs, m1, r2, g, new2, old2, in, sn, 30n, Nt.Wd.num{2n}, Mg.low.rest()) : Ke.Stand(y, q, max, a, c, ss, xs, m2, r2, g, new2, old2)}
+  +l2 = {Ke.st.live(y, q, max, a, c, ss, xs, m2, r2, g, new2, old2, s2) : Hp.Live(y, q, max, r2, g, new2, old2)}
+  +e2 = {Equal.trans(Nt.Wd, Nt.Mem.get(m2, 26n), Nt.Mem.get(m, 26n), Nt.Wd.num{1n+n}, made.low(y, q, max, a, c, m, r, g, new, old, in, live, b, jw, vw, 26n, Mg.low.ticket(), {==}), e26) : {Nt.Mem.get(m2, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}}
+  +el = {Se.last.exp(hh, ls, n, few, Ke.low.load(y, q, max, a, c, m, r, g, new, old, in, live, 26n, Nt.Wd.num{1n+n}, Mg.low.ticket(), e26, ls)) : R.Num(m, r, g, ls, Ma.Exp.last(), Se.Last(n))}
+  +es = {(%at : R.Num(m, r, g, ls, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), T.Slot.state(_)); R.state.exp(xs, m, r, g, a, c, Gc.Regs.end(r), Ke.place(y, q, max, a, c, r, g, new, old, in, live), ls, Ma.Exp.last(), Se.Last(n), tb, el)) : R.Num(m, r, g, ls, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), 1n)}
+  +hdr = {Nt.Wd.hdr{3n, Nt.Fn.rt{Ma.Code.join(b)}} : Nt.Wd}
+  +ew = {Sc.exps.con(hh, Rt.W(hdr), [Rt.L(1n), Rt.L(0n)], ls, hdr, [jw, vw], Sv.exp.imm(hh, hdr, ls), Se.two.exps(hh, Rt.L(1n), Rt.L(0n), ls, jw, vw, Sv.exp.loc(hh, 1n, ls, jw, {==}), Sv.exp.loc(hh, 0n, ls, vw, {==}))) : {Nt.State.exps(R.St(m, r, g), [Rt.W(hdr), Rt.L(1n), Rt.L(0n)], ls) == Some{ws1} : Maybe<&2, T.Mem()>}}
+  +ec = {made.eq(y, q, max, a, c, ss, xs, m, r, g, new, old, b, jw, vw, zs, cell) : {Nt.State.cell(R.St(m, r, g), Nt.Cell.frame{}, ws1) == Nt.Made{w, R.St(m1, r1, g)} : Nt.Made}}
+  +en = {ends.of(y, fine, q, max, m2, r2, g, new2, old2, gs, u, l2, To.ensured(y, fine, q, max, m2, r2, g, new2, old2, gs, fe, 8n+Hp.Regs.free(y, r2), u, steps, l2)) : Ends(y, q, max, m2, r2, g, new2, old2, gs, u)}
+  +h1 = {Ss.Here{m1, r1, g, new2, old2} : Ss.Here}
+  +th = {then.after(y, q, max, a, c, ss, xs, m2, w, n, new2, old2, Join.code(b, y, a, c), Call.code(b, y), u, ls, l3, R.St(m, r, g), R.St(m2, r2, g), gs,
+    +z => d => Inl{(R.test.of(m, r, g, ls, Nt.Test.eq{}, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), Rt.N(1n), 1n, 1n, True{}, es, {==}, {==}), (ws1, (w, (R.St(m1, r1, g), (ew, (ec, (w, (Sv.exp.loc(h1, 2n, l3, w, {==}),
+      (%Equal.sym(Nt.State, Nt.State.set(R.St(m1, r1, g), Nt.Reg.next(), w), R.St(m1, r2, g), Hp.set.next(m1, r1, g, w)) : Do.Does(Store.code(b, y), u, l3, _, gs, z);
+        (30n, (Nt.Wd.num{2n}, (R.St(m2, r2, g), ({==}, ({==}, (Ke.low.store(y, q, max, a, c, m1, r2, g, new2, old2, in, ln, 30n, Nt.Wd.num{2n}, Mg.low.rest()), d)))))))))))))))},
+    call.does(y, fine, q, max, a, c, ss, xs, m2, r1, g, new2, old2, in, vw, jw, w, s2, n, few, e2, b, gs, fw, u, five, en)) : Then.is(y, q, max, a, c, ss, xs, m2, w, n, new2, old2, Join.code(b, y, a, c), u, ls, R.St(m, r, g), gs)}
+  (open.run(y, q, max, a, c, ss, xs, m, r, g, new, old, live, b, gs, found, room, vw, jw, u, m2, w, n, new2, old2, th),
+    (Ke.st.flats(y, q, max, a, c, ss, xs, m2, r2, g, new2, old2, s2), (Ke.st.table(y, q, max, a, c, ss, xs, m2, r2, g, new2, old2, s2),
+      Ah.keep(Cell.tree(b, jt, vt), m1, new2, old2, m2, new2, old2, Ke.low.keeps(y, q, max, a, c, m1, r2, g, new2, old2, in, ln, 30n, Nt.Wd.num{2n}, Mg.low.rest()), w, made.holds(y, q, max, a, c, ss, xs, m, r, g, new, old, b, jw, vw, zs, cell)))))
