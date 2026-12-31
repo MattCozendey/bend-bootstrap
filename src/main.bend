@@ -169,7 +169,6 @@ import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
 import ./Targets/shared/roles/proofs/commands_handle_spec.bend as RolesCommandsHandleSpec
-import ./Targets/shared/roles/proofs/commands_handle.bend as RolesCommandsHandle
 import ./Targets/shared/roles/proofs/main_row_spec.bend as RolesMainRowSpec
 import ./Targets/shared/roles/proofs/main_row.bend as RolesMainRow
 import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
@@ -269,6 +268,10 @@ import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
 import ./Targets/shared/roles/proofs/built.bend as RolesBuilt
 import ./Targets/shared/roles/proofs/run_safe.bend as RolesRunSafe
 import ./Targets/shared/roles/proofs/cut_entry.bend as RolesCutEntry
+import ./Targets/shared/roles/proofs/hook_free.bend as RolesHookFree
+import ./Targets/shared/roles/proofs/hook_found.bend as RolesHookFound
+import ./Targets/shared/roles/proofs/never_end.bend as RolesNeverEnd
+import ./Targets/shared/roles/proofs/never_held.bend as RolesNeverHeld
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
