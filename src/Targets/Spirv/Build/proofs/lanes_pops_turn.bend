@@ -107,11 +107,15 @@ def Middle.vars() -> List<&2, U32>:
 def Turn.vars() -> List<&2, U32>:
   List.append(&2, U32, List.append(&2, U32, Head.vars(), [G.Goes()]), List.append(&2, U32, Middle.vars(), Te.End.vars()))
 
+# the lane goes on, or it has no turn left
+def Still(+vs: List<&2, U32>, +ws: List<&2, U32>) -> Data:
+  Gc.Alt(S.Vars.has(ws, Ma.Run(), 0), S.Vars.has(ws, Ma.Run(), T.D(vs, Ma.Run())))
+
 # WHAT IT HAS AFTER THE TURN. The machine is at the function xl in the frame alt
 def Turned(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xl: U32, +e: U32, +alt: U32, +fp: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, w => Sigma<List<&2, S.Entry>, as => Sigma<List<&2, S.Noted>, ys => Sigma<List<&2, Nt.Wd>, m =>
     J.Runs(G.Group.turn(), vs, v, ws, w) & J.Popped(es, ns, as, ys) & J.Tracks(own, as, ys, False{}, False{}, ws, w, n, ms, two, S.Cells.with(cs, m), s) & Nw.Room.now(m, s, J.Count(own, as, ys)) & S.Wrote(S.Cells.mem(cs), m, Con{J.Watch.spot(s), J.Told.spots(es)}) & J.Sets(vs, ws, Turn.vars()) &
-      J.Writes(v, w, [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], List.append(&2, U32, J.Dropped(es, b), J.Top.words(s))) & Gc.And(S.Vars.has(ws, Ma.Pc(), U32.add(xl, 1)), Gc.And(S.Vars.has(ws, Ma.Fp(), alt), S.Vars.has(ws, Ma.Alt(), fp)))>>>>>
+      J.Writes(v, w, [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], List.append(&2, U32, J.Dropped(es, b), J.Top.words(s))) & Gc.And(Still(vs, ws), Gc.And(S.Vars.has(ws, Ma.Pc(), U32.add(xl, 1)), Gc.And(S.Vars.has(ws, Ma.Fp(), alt), S.Vars.has(ws, Ma.Alt(), fp))))>>>>>
 
 # Before the jump
 # ---------------
@@ -182,6 +186,13 @@ def placed(more: Bool, +zs: List<&2, U32>, +nx: U32, +k: U32, +to: U32, +d: U32,
     case False{}:
       Le.knows(Te.New(False{}, nx, k, to, d), zs, Ma.Pc(), nx, r, {==}, {==})
 
+def still(more: Bool, +vs: List<&2, U32>, +zs: List<&2, U32>, +nx: U32, +k: U32, +to: U32, +d: U32, +r: Le.Room(zs), +h: S.Vars.has(zs, Ma.Run(), T.D(vs, Ma.Run()))) -> Still(vs, Le.Puts(Te.New(more, nx, k, to, d), zs)):
+  match more:
+    case True{}:
+      Inr{T.sets.stay(zs, Le.Puts(Te.New(True{}, nx, k, to, d), zs), [Ma.U(), Ma.Pc(), Ma.Left()], Ma.Run(), T.D(vs, Ma.Run()), r, {==}, (Te.New(True{}, nx, k, to, d), ({==}, ({==}, {==}))), h)}
+    case False{}:
+      Inl{Le.knows(Te.New(False{}, nx, k, to, d), zs, Ma.Run(), 0, r, {==}, {==})}
+
 def len(xs: List<&2, S.Entry>, +z: S.Entry) -> {List.length(&2, S.Entry, List.append(&2, S.Entry, xs, [z])) == Nat.add(List.length(&2, S.Entry, xs), 1n) : Nat}:
   match xs:
     case Nil{}:
@@ -203,7 +214,7 @@ def eight(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>
 # What every turn that gives a value to a frame comes to. ks: the words of the cells that it writes
 def Closed(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +ks: List<&2, U32>, +xl: U32, +e: U32, +alt: U32, +fp: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space) -> Type:
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, w => J.Runs(G.Group.turn(), vs, v, ws, w) & J.Tracks(own, as, ys, False{}, enters, ws, w, n, ms, two, cs, s) & J.Sets(vs, ws, Turn.vars()) &
-    J.Writes(v, w, [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], ks) & Gc.And(S.Vars.has(ws, Ma.Pc(), U32.add(xl, 1)), Gc.And(S.Vars.has(ws, Ma.Fp(), alt), S.Vars.has(ws, Ma.Alt(), fp)))>>
+    J.Writes(v, w, [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], ks) & Gc.And(Still(vs, ws), Gc.And(S.Vars.has(ws, Ma.Pc(), U32.add(xl, 1)), Gc.And(S.Vars.has(ws, Ma.Fp(), alt), S.Vars.has(ws, Ma.Alt(), fp))))>>
 
 # ps: after the operation, zs: after Top
 def close(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +ps: List<&2, U32>, +xl: U32, +yl: U32, +yh: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +zs: List<&2, U32>, +w: Mm.Buffers, +ks: List<&2, U32>,
@@ -238,7 +249,7 @@ def close(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>
           (T.sets.then(vs, y0, ws, Begin.vars(), List.append(&2, U32, Middle.vars(), Te.End.vars()), T.sets.then(vs, xs, y0, Head.vars(), [G.Goes()], jx, on(xs, g)), T.sets.then(y0, zs, ws, Middle.vars(), Te.End.vars(), jz, je)),
             ((%K.app.nil(U32, ks) : J.Writes(v, St.After(gs, w), [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], _);
                 T.writes.then(v, w, St.After(gs, w), Nil{}, ks, [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], Nil{}, wt, given.writes(w, alt, e, yl, yh, j1, j2))),
-              (placed(more, zs, nx, k, alt, e, rz), (T.sets.stay(zs, ws, Te.End.vars(), Ma.Fp(), alt, rz, {==}, je, T.sets.stay(ps, zs, hv, Ma.Fp(), alt, rp, {==}, jp, v3)), T.sets.stay(zs, ws, Te.End.vars(), Ma.Alt(), fp, rz, {==}, je, T.sets.stay(ps, zs, hv, Ma.Alt(), fp, rp, {==}, jp, v4)))))))))))
+              (still(more, vs, zs, nx, k, alt, e, rz, T.sets.stay(y0, zs, Middle.vars(), Ma.Run(), T.D(vs, Ma.Run()), ry, {==}, jz, T.sets.stay(vs, y0, Begin.vars(), Ma.Run(), T.D(vs, Ma.Run()), T.room(vs, l), {==}, T.sets.then(vs, xs, y0, Head.vars(), [G.Goes()], jx, on(xs, g)), T.held(vs, Ma.Run(), T.room(vs, l), {==})))), (placed(more, zs, nx, k, alt, e, rz), (T.sets.stay(zs, ws, Te.End.vars(), Ma.Fp(), alt, rz, {==}, je, T.sets.stay(ps, zs, hv, Ma.Fp(), alt, rp, {==}, jp, v3)), T.sets.stay(zs, ws, Te.End.vars(), Ma.Alt(), fp, rz, {==}, je, T.sets.stay(ps, zs, hv, Ma.Alt(), fp, rp, {==}, jp, v4))))))))))))
 
 def finish.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xl: U32, +e: U32, +alt: U32, +fp: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +pp: J.Popped(es, ns, as, ys), +now: Nw.Room.now(m, s, J.Count(own, as, ys)),
   +wr: S.Wrote(S.Cells.mem(cs), m, Con{J.Watch.spot(s), J.Told.spots(es)}), h: Closed(own, as, ys, False{}, vs, v, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)), xl, e, alt, fp, n, ms, two, S.Cells.with(cs, m), s)) -> Turned(own, es, ns, vs, v, xl, e, alt, fp, n, ms, two, cs, s, b):
