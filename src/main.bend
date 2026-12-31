@@ -178,6 +178,7 @@ import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
 import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
 import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
 import ./Targets/Spirv/Build/proofs/lanes_open.bend as LanesOpen
+import ./Targets/Spirv/Build/proofs/lanes_host.bend as LanesHost
 import ./Targets/Spirv/Build/proofs/lanes_board_real.bend as LanesBoardReal
 import ./Targets/Spirv/Build/proofs/lanes_say.bend as LanesSay
 import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
