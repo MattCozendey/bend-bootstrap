@@ -85,7 +85,7 @@ def known(left: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +i: Nat, 
 # ------------------
 
 def Session(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +o: Br.Says) -> Data:
-  Gc.And(X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), Gc.And(X.Fixed.fine(z), X.Free.fit(X.Run.free(X.Fixed.run(z)), xs)))
+  Gc.And(X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), X.Fixed.fine(z))
 
 # it is still between two turns
 def next.on(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +u: Mm.Buffers, +o: Br.Says, +i: Nat, +same: Session(z, t, n, us, asked, k, j, s, xs, qs, o), +few: Gc.And(L.Epoch.few(e), Gc.Le(1n, w0)), +flat: Wk.Flat(u), +kp: L.Kept(z, u), cn: Wk.Counted(left, X.Place.boots{o, i}, z, s, xs),
@@ -154,7 +154,7 @@ def boots.use(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +
 def started(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +o: Br.Says, +i: Nat, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +bs: Mm.Buffers, boots: L.Boots.law(), legal: Legal.law(), done: L.Done.law(), +same: Session(z, t, n, us, asked, k, j, s, xs, qs, o), +b1: Mm.Buffers, bo: Br.Boots(True{}, i, X.Fixed.driver(z), o, X.Turn.of(z, s, X.Bank(odd), e, w0), xs, b1), +sz: X.Sized(X.Fixed.two(z), X.Fixed.most(z), Mm.Buffers.settle(b1)), +fw: L.Epoch.few(e), +w1: Gc.Le(1n, w0), +ct: S.Control.is(Mm.Buffers.settle(b1), 1, 1),
   +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +eb: {On.Fresh(bs, Sv.Spirv.turn(ts)) == b1 : Mm.Buffers}, h: L.Started(z, order, ts, gs, xs, qs, bs)) -> Goes(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, o, i, left, order, ts, gs, Sv.Spirv.dispatch(X.Fixed.host(z), bs, order, ts, gs, xs, qs)):
   match same h:
-    case Tuple{+wh, Tuple{+fine, +fit}} Tuple{M.Disp{+dn, +dz, +dk}, Tuple{+ls, Tuple{+c, Tuple{+r, Tuple{Tuple{+ex, +le}, Tuple{sts, Tuple{+f1, Tuple{Tuple{+w2, +f2}, +f3}}}}}}}}:
+    case Tuple{+wh, +fine} Tuple{M.Disp{+dn, +dz, +dk}, Tuple{+ls, Tuple{+c, Tuple{+r, Tuple{Tuple{+ex, +le}, Tuple{sts, Tuple{+f1, Tuple{Tuple{+w2, +f2}, +f3}}}}}}}}:
       +d = {M.Disp{dn, dz, dk} : M.Disp}
       +w = {M.Wide(dn) : Nat}
       +odd2 = {Bool.not(odd) : Bool}
@@ -162,7 +162,7 @@ def started(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn
       +t0 = {X.Turn.of(z, s, X.Bank(odd), e, w0) : N.Turn}
       +el = {Equal.sym(N.Turn, M.Turn.last(t1, w0), t0, Wk.turn.last(z, s, odd, e, w0, w)) : {t0 == M.Turn.last(t1, w0) : N.Turn}}
       ran(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, o, i, left, order, ts, gs, Sv.Spirv.dispatch(X.Fixed.host(z), bs, order, ts, gs, xs, qs), c, Nat.mul(dn, r), Ds.Run.on{ls, Mm.Buffers.settle(b1)}, w,
-        (%eb : {Sv.Spirv.dispatch(X.Fixed.host(z), bs, order, ts, gs, xs, qs) == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{ls, Mm.Buffers.settle(_)}, c, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}} : Sv.Spirv.Next}; ex), le, done, Tuple{wh, Tuple{fine, fit}}, Tuple{fw, w2}, cn,
+        (%eb : {Sv.Spirv.dispatch(X.Fixed.host(z), bs, order, ts, gs, xs, qs) == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{ls, Mm.Buffers.settle(_)}, c, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}} : Sv.Spirv.Next}; ex), le, done, Tuple{wh, fine}, Tuple{fw, w2}, cn,
         boots.use(z, s, X.Bank(odd2), e, w, d, w0, i, o, xs, b1, ls, c, r, order, boots.at(boots, z, s, X.Bank(odd2), e, w, d, w0, i, o, xs, b1, ls, c, r, order), legal(z)(X.Pos{X.Place.boots{o, i}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left})(fine)(wh), w1, (%el : Br.Boots(True{}, i, X.Fixed.driver(z), o, _, xs, b1); bo),
           (%eb : M.Fits(d, X.Fixed.two(z), w, Mm.Buffers.settle(_)); Tuple{f1, Tuple{Tuple{w2, f2}, f3}}), (%eb : M.Starts(d, ls, c, r, Mm.Buffers.settle(_)); sts), Tuple{Tuple{sz, ct}, fw}))
 
@@ -170,5 +170,5 @@ def started(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn
 def dispatch(module: L.Module.law(), boots: L.Boots.law(), legal: Legal.law(), done: L.Done.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +o: Br.Says, +i: Nat, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +bs: Mm.Buffers, h: X.Held(True{}, z, X.Pos{X.Place.boots{o, i}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, On.Fresh(bs, Sv.Spirv.turn(ts)))) ->
   Goes(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, o, i, left, order, ts, gs, X.Goes(z, X.Pos{X.Place.boots{o, i}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, order, ts, gs, bs)):
   match h:
-    case Tuple{Tuple{bo, +sz}, Tuple{+wh, Tuple{Tuple{+fine, +fit}, Tuple{Tuple{Tuple{+fw, +w1}, +ct}, +cn}}}}:
-      started(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, o, i, left, order, ts, gs, bs, boots, legal, done, Tuple{wh, Tuple{fine, fit}}, On.Fresh(bs, Sv.Spirv.turn(ts)), bo, sz, fw, w1, ct, cn, {==}, module(z)(order)(ts)(gs)(xs)(qs)(bs)(fine)(ct)(sz))
+    case Tuple{Tuple{bo, +sz}, Tuple{+wh, Tuple{+fine, Tuple{Tuple{Tuple{+fw, +w1}, +ct}, +cn}}}}:
+      started(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, o, i, left, order, ts, gs, bs, boots, legal, done, Tuple{wh, fine}, On.Fresh(bs, Sv.Spirv.turn(ts)), bo, sz, fw, w1, ct, cn, {==}, module(z)(order)(ts)(gs)(xs)(qs)(bs)(fine)(ct)(sz))

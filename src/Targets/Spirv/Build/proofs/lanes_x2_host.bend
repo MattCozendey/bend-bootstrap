@@ -99,7 +99,7 @@ def Place(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn()
 
 # all but the buffers
 def Rest(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>) -> Data:
-  Gc.And(X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), Gc.And(Gc.And(X.Fixed.fine(z), X.Free.fit(X.Run.free(X.Fixed.run(z)), xs)), Gc.And(Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), Gc.Le(1n, w0)), X.Counts(left, X.Place.works{c}, z, s, xs))))
+  Gc.And(X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), Gc.And(X.Fixed.fine(z), Gc.And(Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), Gc.Le(1n, w0)), X.Counts(left, X.Place.works{c}, z, s, xs))))
 
 def held(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +a: S.All, +b: Mm.Buffers, +r: Rest(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), m: N.Means(X.Turn.of(z, s, X.Bank(odd), e, w0), a), +h: L.Before(z, X.Turn.of(z, s, X.Bank(odd), e, w0), a, c, Mm.Buffers.settle(b))) -> X.Held(True{}, z, Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), b):
   match r h:
@@ -119,12 +119,12 @@ def few(+e: U32, +w0: Nat, h: Gc.And(L.Epoch.few(e), Gc.Le(1n, w0))) -> L.Epoch.
 def answered.by(module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +r: Rest(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), +v: Mm.Buffers, +kp: L.Kept(z, Mm.Buffers.settle(On.Fresh(v, Sv.Spirv.turn(ts)))),
   h: X.Held(True{}, z, Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), On.Fresh(v, Sv.Spirv.turn(ts))), g: L.Answer(Sv.Spirv.control(ds, 0), ds, Sv.Spirv.answer(gs), X.Fixed.most(z), v)) -> X.Hosted(z, Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), X.Serves(z, Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), order, ts, gs, ds)):
   match r g:
-    case Tuple{_, Tuple{Tuple{+fine, _}, _}} Inl{Tuple{+q, +ev}}:
+    case Tuple{_, Tuple{+fine, _}} Inl{Tuple{+q, +ev}}:
       +w = {Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left) : X.Pos}
       %Equal.sym(U32, Sv.Spirv.control(ds, 0), 0, q) : X.Hosted(z, w, Sv.Spirv.serve(_, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs))
       %ev : X.Hosted(z, w, Sv.Spirv.dispatch(X.Fixed.host(z), _, order, ts, gs, xs, qs))
       on(module, z, w, w, order, ts, gs, v, fine, gr, {==}, kp, h)
-    case Tuple{_, Tuple{Tuple{+fine, _}, _}} Inr{Tuple{+q, +ev}}:
+    case Tuple{_, Tuple{+fine, _}} Inr{Tuple{+q, +ev}}:
       +w = {Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left) : X.Pos}
       +g2 = {Sv.Spirv.rest(Maybe<&2, Nat>, gs) : X.Grows()}
       %Equal.sym(U32, Sv.Spirv.control(ds, 0), 4, q) : X.Hosted(z, w, Sv.Spirv.serve(_, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs))
@@ -154,10 +154,10 @@ def host.use(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c:
 def host(module: L.Module.law(), rule: L.Works.host.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), h: X.Held(False{}, z, Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), Mm.Buffers.settle(ds))) ->
   X.Hosted(z, Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), X.Serves(z, Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), order, ts, gs, ds)):
   match h:
-    case Tuple{Tuple{Tuple{+a, Tuple{m, +bt}}, Tuple{+sz, Tuple{+ask, +rm}}}, Tuple{+wh, Tuple{Tuple{+fine, +fit}, Tuple{Tuple{+fw, +ct}, +cn}}}}:
+    case Tuple{Tuple{Tuple{+a, Tuple{m, +bt}}, Tuple{+sz, Tuple{+ask, +rm}}}, Tuple{+wh, Tuple{+fine, Tuple{Tuple{+fw, +ct}, +cn}}}}:
       +t0 = {X.Turn.of(z, s, X.Bank(odd), e, w0) : N.Turn}
       +fr = {X.Run.free(X.Fixed.run(z)) : Bool}
       +tw = {Se.twice(ds) : {Mm.Buffers.settle(Mm.Buffers.settle(ds)) == Mm.Buffers.settle(ds) : Mm.Buffers}}
-      ran(module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left, order, ts, gs, ds, gr, Tuple{wh, Tuple{Tuple{fine, fit}, Tuple{fw, cn}}}, a,
+      ran(module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left, order, ts, gs, ds, gr, Tuple{wh, Tuple{fine, Tuple{fw, cn}}}, a,
         host.use(z, s, X.Bank(odd), e, w0, a, c, Sv.Spirv.answer(gs), Sv.Spirv.turn(ts), ds, rule(z)(s)(X.Bank(odd))(e)(w0)(a)(c)(Sv.Spirv.answer(gs))(Sv.Spirv.turn(ts))(ds), fine, gives(z, gs, gr), few(e, w0, fw), m,
           (%tw : Gc.And(N.Between(t0, a, _), X.Ranked(c, z, t0, a, _)); bt), (%tw : X.Asked(X.Fixed.two(z), fr, _); ask), (%tw : X.Room(fr, t0, _); rm), Tuple{(%tw : X.Sized(X.Fixed.two(z), X.Fixed.most(z), _); sz), (%tw : S.Control.is(_, 1, 1); ct)}))

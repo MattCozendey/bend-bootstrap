@@ -416,21 +416,6 @@ def Pos.at(w: Pos) -> Place:
     case Pos{p, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       p
 
-# with a free driver each input is shorter than 2^32: else the run ends for want of memory
-def Inputs.fit(xs: Bs()) -> Data:
-  match xs:
-    case Nil{}:
-      Unit
-    case Con{+x, rest}:
-      Gc.And({Sv.Spirv.input.fits(List.length(&2, Word(8n), x)) == True{} : Bool}, Inputs.fit(rest))
-
-def Free.fit(free: Bool, +xs: Bs()) -> Data:
-  match free:
-    case True{}:
-      Inputs.fit(xs)
-    case False{}:
-      Unit
-
 def Place.holds(p: Place, said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   match p:
     case Place.first{o, k, c}:
@@ -442,7 +427,7 @@ def Place.holds(p: Place, said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Ty
 
 # WHAT HOLDS OF THE BUFFERS bs. said: the host has answered, and the next dispatch may begin. Else a dispatch just ended
 def Held(said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
-  Place.holds(Pos.at(w), said, z, w, bs) & Gc.And(Where(z, w), Gc.And(Gc.And(Fixed.fine(z), Free.fit(Run.free(Fixed.run(z)), Pos.xs(w))), Gc.And(Gc.And(Pos.few(w), S.Control.is(Mm.Buffers.settle(bs), 1, Place.module(Pos.at(w)))),
+  Place.holds(Pos.at(w), said, z, w, bs) & Gc.And(Where(z, w), Gc.And(Fixed.fine(z), Gc.And(Gc.And(Pos.few(w), S.Control.is(Mm.Buffers.settle(bs), 1, Place.module(Pos.at(w)))),
     Counts(Pos.left(w), Pos.at(w), z, Pos.s(w), Pos.xs(w)))))
 
 # A step

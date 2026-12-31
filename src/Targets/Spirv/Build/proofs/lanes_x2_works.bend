@@ -139,7 +139,7 @@ def turn.last(+z: X.Fixed, +s: Fl.Step, odd: Bool, +e: U32, +w0: Nat, +w: Nat) -
 
 # what is true of the session and of the numbers, for each of the two ends
 def Same(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs()) -> Data:
-  Gc.And(X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), Gc.And(X.Fixed.fine(z), X.Free.fit(X.Run.free(X.Fixed.run(z)), xs)))
+  Gc.And(X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), X.Fixed.fine(z))
 
 def Next(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +u: Mm.Buffers) -> Type:
   Sigma<X.Pos, v => X.Held(False{}, z, v, u) & Gc.And(X.Fewer(left, X.Pos.left(v)), Gc.And({X.Pos.xs(v) == xs : X.Bs()}, {X.Pos.qs(v) == qs : X.Bs()}))>
@@ -184,7 +184,7 @@ def ran(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +v: Fl.Val, m: N.Me
 
 def legal(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), same: Same(z, t, n, us, asked, k, j, s, xs, qs)) -> L.Legal(z, s):
   match same:
-    case Tuple{Tuple{+at, Tuple{+es, _}}, Tuple{+fine, _}}:
+    case Tuple{Tuple{+at, Tuple{+es, _}}, +fine}:
       Tuple{fine, Tuple{t, Tuple{n, Tuple{us, Tuple{asked, Tuple{k, Tuple{j, Tuple{at, es}}}}}}}}
 
 # the turn is over
@@ -253,5 +253,5 @@ def started(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn
 def dispatch(module: L.Module.law(), work: L.Works.law(), done: L.Done.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c0: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +bs: Mm.Buffers,
   h: X.Held(True{}, z, X.Pos{X.Place.works{c0}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, On.Fresh(bs, Sv.Spirv.turn(ts)))) -> Goes(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c0, left, order, ts, gs, X.Goes(z, X.Pos{X.Place.works{c0}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, order, ts, gs, bs)):
   match h:
-    case Tuple{Tuple{st, Tuple{+sz, Tuple{+an, +rm}}}, Tuple{+wh, Tuple{Tuple{+fine, +fit}, Tuple{Tuple{Tuple{+fw, +w1}, +ct}, +cn}}}}:
-      started(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c0, left, order, ts, gs, bs, work, done, Tuple{wh, Tuple{fine, fit}}, On.Fresh(bs, Sv.Spirv.turn(ts)), st, sz, an, rm, fw, w1, ct, cn, {==}, module(z)(order)(ts)(gs)(xs)(qs)(bs)(fine)(ct)(sz))
+    case Tuple{Tuple{st, Tuple{+sz, Tuple{+an, +rm}}}, Tuple{+wh, Tuple{+fine, Tuple{Tuple{Tuple{+fw, +w1}, +ct}, +cn}}}}:
+      started(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c0, left, order, ts, gs, bs, work, done, Tuple{wh, fine}, On.Fresh(bs, Sv.Spirv.turn(ts)), st, sz, an, rm, fw, w1, ct, cn, {==}, module(z)(order)(ts)(gs)(xs)(qs)(bs)(fine)(ct)(sz))

@@ -2,7 +2,7 @@
 # =========================================
 #
 # From Sv.Spirv.run of a driver to the join (lanes_x2_join.bend). LAW safe, ends, fits: the premises of lanes_four.bend, and with them Sp.Right for the bytes of a program with lanes: right.
-# Premises: what the compiler made (Made.fine, and that the bytes decode to it), the first module at its start (First.start.law), the lengths of the inputs (Fit.law), and the laws of the tracks as often as one wants (Laws).
+# Premises: what the compiler made (Made.fine, and that the bytes decode to it), the first module at its start (First.start.law), and the laws of the tracks as often as one wants (Laws).
 
 import Base
 import ../../../../Book/impl.bend as Bk
@@ -148,10 +148,6 @@ def First.start.law() -> Type:
     X.First(True{}, First.steps(X.Fixed.size(z)), c, X.Fixed.driver(z), Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)) &
       S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)), 1, 0)
 
-# LAW, codec: with the memory of the law each input has fewer than 2^32 bytes
-def Fit.law() -> Type:
-  @+z: X.Fixed -> X.Fixed.fine(z) -> X.Free.fit(X.Run.free(X.Fixed.run(z)), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))})
-
 def Pos.first(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>) -> X.Pos:
   X.Pos{X.Place.first{Br.Says.wants{}, First.steps(X.Fixed.size(z)), c}, 0n, 0n, X.Run.rs(X.Fixed.run(z)), Nil{}, None{}, X.Run.i(X.Fixed.run(z)), X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{}, False{}, 0, 1n, left}
 
@@ -161,12 +157,12 @@ def Counted(left: Maybe<&2, Nat>, +c: Maybe<&2, Nat>, +z: X.Fixed) -> Data:
 def First.x(+z: X.Fixed, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows()) -> Sv.Spirv.Next:
   Sv.Spirv.dispatch(X.Fixed.host(z), Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), order, ts, gs, Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{})
 
-def inv.of(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +fine: X.Fixed.fine(z), +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fit: X.Free.fit(X.Run.free(X.Fixed.run(z)), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}), +cn: Counted(left, c, z),
+def inv.of(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +fine: X.Fixed.fine(z), +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +cn: Counted(left, c, z),
   h: X.First(True{}, First.steps(X.Fixed.size(z)), c, X.Fixed.driver(z), Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Sv.Spirv.turn(ts))) &
       S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Sv.Spirv.turn(ts))), 1, 0)) -> X.Inv(z, X.Fixed.host(z), X.Fixed.b(z), Pos.first(z, c, left), First.x(z, order, ts, gs)):
   match h:
     case Tuple{st, +ct}:
-      Tuple{Tuple{{==}, {==}}, Tuple{order, Tuple{ts, Tuple{gs, Tuple{Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Tuple{Tuple{st, Tuple{Inl{Tuple{{==}, Tuple{{==}, {==}}}}, Tuple{Tuple{fine, fit}, Tuple{Tuple{Tuple{{==}, {==}}, ct}, cn}}}}, Tuple{{==}, gr}}}}}}}
+      Tuple{Tuple{{==}, {==}}, Tuple{order, Tuple{ts, Tuple{gs, Tuple{Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Tuple{Tuple{st, Tuple{Inl{Tuple{{==}, Tuple{{==}, {==}}}}, Tuple{fine, Tuple{Tuple{Tuple{{==}, {==}}, ct}, cn}}}}, Tuple{{==}, gr}}}}}}}
 
 # the numbers of a run with a trace
 def counted(+z: X.Fixed, +c: Nat, h: Some.rest(X.Run.rs(X.Fixed.run(z)), z, X.Start(None{}, X.Run.i(X.Fixed.run(z))))) -> Hp.Ex(Nat, n => Counted(Some{n}, Some{c}, z)):

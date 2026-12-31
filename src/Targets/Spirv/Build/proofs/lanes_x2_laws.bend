@@ -45,6 +45,11 @@ def Legal(+z: X.Fixed, +s: Fl.Step) -> Data:
 def Right.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> Legal(z, s) -> M.Right(X.Turn.of(z, s, r, e, w))
 
+# LAW, codec: with a free driver, which has the memory of the law, an input that starts a turn has fewer than 2^32 bytes. A response that no turn reads may have more: the law asks for no memory for it
+def Fit.law() -> Type:
+  @+z: X.Fixed -> @+t: Nat -> @+n: Nat -> @+us: X.Bs() -> @+asked: X.Bs() -> @+k: F.Fn() -> @+j: T.Bytes() -> X.Fixed.fine(z) -> F.At(t, n, X.Fixed.blocks(z), None{}, X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z)), us, asked, k, j) ->
+    Gc.Alt({X.Run.free(X.Fixed.run(z)) == False{} : Bool}, {Sv.Spirv.input.fits(List.length(&2, Word(8n), j)) == True{} : Bool})
+
 # A dispatch of many lanes
 # ------------------------
 
