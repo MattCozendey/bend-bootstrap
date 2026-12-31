@@ -246,12 +246,16 @@ def Stay(ps: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>, +k: List<&2, Nt.Wd>) -> Dat
     case Con{Gc.Spot{+a, +n}, rest}:
       Gc.And({Hp.Mem.words(n, m, a) == Hp.Mem.words(n, k, a) : List<&2, Nt.Wd>}, Stay(rest, m, k))
 
-# where the lane l never writes: the bottom frame, all that is shown, the notes, and what the others have. A record is a note too: its halves are words that no turn
+# where the lane l never writes, but for the bottom frame: all that is shown, the notes, and what the others have. A record is a note too: its halves are words that no turn
 # reads or writes, but those of the jumps that have to do with forks. The first lane may get more words at the end of its memory; those are in none of these places
-def Lane.others(+l: Nat, +y: Rt.Layout, c: S.Cells) -> List<&2, Gc.Spot>:
+def Lane.apart(+l: Nat, +y: Rt.Layout, c: S.Cells) -> List<&2, Gc.Spot>:
   match c:
     case S.Cells{_, +shown, +notes, +ss}:
-      Con{Gc.Spot{2n, 2n}, List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, S.Spaces.spans(P.Lanes.less(ss, l), y)))}
+      List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, S.Spaces.spans(P.Lanes.less(ss, l), y)))
+
+# and with the bottom frame
+def Lane.others(+l: Nat, +y: Rt.Layout, +c: S.Cells) -> List<&2, Gc.Spot>:
+  Con{Gc.Spot{2n, 2n}, Lane.apart(l, y, c)}
 
 def Words.last(ws: List<&2, Nt.Wd>, w: Nt.Wd) -> Nt.Wd:
   match ws:
