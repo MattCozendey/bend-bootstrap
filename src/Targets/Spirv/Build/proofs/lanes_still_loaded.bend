@@ -19,6 +19,7 @@ import ../../Code/impl.bend as Cd
 import ../../Link/proofs/rel.bend as Re
 import ../../Link/proofs/block.bend as Bl
 import ../../Link/proofs/layout.bend as Ly
+import ../../../../Compiler/Native/impl.bend as Nt
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_program.bend as Pr
@@ -38,11 +39,27 @@ def bodies(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, 
     case Con{+b, +rest} Tuple{a, c}:
       (body(n, m, m2, b, s, a), bodies(rest, n, m, m2, s, c))
 
+def read3(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, s: Bl.Same3(v, u), h: {Me.Read(v, 3, i) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(u, 3, i) == Some{x} : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Me.Read(u, 3, i), Me.Read(v, 3, i), Some{x}, Bl.same3.read(v, u, i, s), h)
+
 def program(q: Ss.Fix, +blocks: Pr.Blocks(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +m: Mm.Buffers, +m2: Mm.Buffers, +s: Bl.Same3(m, m2), h: Pr.Loaded(q, blocks, n, y, top, two, ms, m)) -> Pr.Loaded(q, blocks, n, y, top, two, ms, m2):
   match q h:
     case Ss.Fix{_, _, _, +st, +ps} Tuple{a, Tuple{c, Tuple{d, Tuple{+ds, Tuple{e1, Tuple{e2, Tuple{e3, Tuple{e4, Tuple{e5, Tuple{e6, Tuple{e7, e8}}}}}}}}}}}:
-      +k = {Re.Nums{Lw.Nums.ps(n), Lw.Nums.ls(n), ms} : Re.Nums}
+      +k = {Re.Nums{Lw.Nums.ps(n), Lw.Nums.ls(n), Con{Re.Mark.at{Nt.Fn.rt{0n}}, ms}} : Re.Nums}
       (a, (c, (d, (ds, (e1, (e2, (e3, (e4, (e5, (e6, (e7, bodies(Ly.Source.here(k, Pr.Source(y, st, ps)), k, m, m2, s, e8))))))))))))
+
+# the table that the way back reads
+def places(k: Nat, +i: Nat, +nn: Re.Nums, +tb: U32, +v: Mm.Buffers, +u: Mm.Buffers, +s: Bl.Same3(v, u), h: N.Back.places(k, i, nn, tb, v)) -> N.Back.places(k, i, nn, tb, u):
+  match k h:
+    case 0n _:
+      Unit{}
+    case 1n++p Tuple{Tuple{+at, Tuple{a, b}}, more}:
+      ((at, (a, read3(v, u, U32.add(tb, U32.add(U32.from_nat(i), 42)), at, s, b))), places(p, 1n+i, nn, tb, v, u, s, more))
+
+def table(+nn: Re.Nums, +v: Mm.Buffers, +u: Mm.Buffers, +s: Bl.Same3(v, u), h: Hp.Ex(U32, tb => N.Back.table(nn, tb, v))) -> Hp.Ex(U32, tb => N.Back.table(nn, tb, u)):
+  match h:
+    case (+tb, (a, b)):
+      (tb, (read3(v, u, 1, tb, s, a), places(41n, 0n, nn, tb, v, u, s, b)))
 
 def counted(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, two, bs, cs), +e: {Mm.Buffers.at(cs, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, h: N.Counted(bs)) -> N.Counted(cs):
   match h:
@@ -56,8 +73,8 @@ def shared(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, n: A.
 
 def loaded.of(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r1: U32, +e: U32, +w: Nat, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), sh: Sc.Shared.same(cs, bs), h: N.Loaded(N.Turn{g, q, s, r1, e, w}, bs)) -> N.Loaded(N.Turn{g, q, s, r1, e, w}, cs):
   match g n sh h:
-    case N.Prog{+ps, +k, +y, +top, +two, +ms} +n Tuple{e1, Tuple{_, e3}} Tuple{a, Tuple{c, d}}:
-      (a, (program(q, ps, k, y, top, two, ms, bs, cs, e3, c), counted(l, r, two, bs, cs, n, e1, d)))
+    case N.Prog{+ps, +k, +y, +top, +two, +ms} +n Tuple{e1, Tuple{_, +e3}} Tuple{a, Tuple{c, Tuple{d, t}}}:
+      (a, (program(q, ps, k, y, top, two, ms, bs, cs, e3, c), (counted(l, r, two, bs, cs, n, e1, d), table(k, bs, cs, e3, t))))
 
 # THE PROGRAM STAYS
 def loaded(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r1: U32, +e: U32, +w: Nat, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), h: N.Loaded(N.Turn{g, q, s, r1, e, w}, bs)) -> N.Loaded(N.Turn{g, q, s, r1, e, w}, cs):
