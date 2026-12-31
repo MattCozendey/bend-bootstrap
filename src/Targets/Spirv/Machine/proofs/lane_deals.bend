@@ -131,7 +131,7 @@ def lanes(w: Nat, +l: Nat, +ds: Deals(), +arr: Sp.Spots(), +size: Nat, +code: Na
 def apart(+tss: List<&2, T.Touches()>, +w: Nat, +ds: Deals(), +arr: Sp.Spots(), +size: Nat, +code: Nat, +h: Sp.Yes(Sp.Spots.are_apart(Spots(ds))), in: Zo.All.inside(tss, Lanes.zones(w, 0n, ds, arr, size, code))) -> Or.Apart(tss):
   Zo.apart(tss, Lanes.zones(w, 0n, ds, arr, size, code), in, lanes(w, 0n, ds, arr, size, code, h))
 
-# The premise holds for the words of a real memory: the bottom frame, the word of the arrays, a shown cell and the spaces of two lanes
-def holds() -> K.P2(Sp.Yes(Sp.Spots.are_apart(Spots([Deal{Gc.Spot{0n, 3n}, 0n}, Deal{Gc.Spot{3n, 1n}, 1n}, Deal{Gc.Spot{4n, 5n}, 0n}, Deal{Gc.Spot{9n, 7n}, 2n}, Deal{Gc.Spot{16n, 8n}, 1n}]))),
-  {Has([Deal{Gc.Spot{0n, 3n}, 0n}, Deal{Gc.Spot{3n, 1n}, 1n}, Deal{Gc.Spot{4n, 5n}, 0n}, Deal{Gc.Spot{9n, 7n}, 2n}, Deal{Gc.Spot{16n, 8n}, 1n}], 1n) == [Gc.Spot{3n, 1n}, Gc.Spot{16n, 8n}] : Sp.Spots()}):
+# The premise holds for the words of a real memory: the bottom frame with the word 1 of the arrays, a shown cell and the spaces of two lanes
+def holds() -> K.P2(Sp.Yes(Sp.Spots.are_apart(Spots([Deal{Gc.Spot{0n, 1n}, 0n}, Deal{Gc.Spot{1n, 1n}, 1n}, Deal{Gc.Spot{2n, 2n}, 0n}, Deal{Gc.Spot{4n, 5n}, 0n}, Deal{Gc.Spot{9n, 7n}, 2n}, Deal{Gc.Spot{16n, 8n}, 1n}]))),
+  {Has([Deal{Gc.Spot{0n, 1n}, 0n}, Deal{Gc.Spot{1n, 1n}, 1n}, Deal{Gc.Spot{2n, 2n}, 0n}, Deal{Gc.Spot{4n, 5n}, 0n}, Deal{Gc.Spot{9n, 7n}, 2n}, Deal{Gc.Spot{16n, 8n}, 1n}], 1n) == [Gc.Spot{1n, 1n}, Gc.Spot{16n, 8n}] : Sp.Spots()}):
   ({==}, {==})

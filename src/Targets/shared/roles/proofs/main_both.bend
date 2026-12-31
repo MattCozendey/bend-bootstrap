@@ -11,7 +11,7 @@ import ./state.bend as Sa
 import ./steps.bend as Sp
 import ./cut_step.bend as Cs
 import ./main_step_law.bend as Ms
-import ./main_law.bend as Ml
+import ./main_whole.bend as Ml
 import ./main_here.bend as Mh
 import ./built.bend as Bu
 
@@ -32,7 +32,7 @@ def steps(~bk: Sa.Role -> Nat, n: Nat, h: Stocks(~bk, n)) -> Ml.Many(~Mh.Bound()
 
 # LEMMA
 def wasm.of(~bk: Sa.Role -> Nat, one: @+n: Nat -> Stocks(~bk, n), two: @+n: Nat -> Stocks(~bk, n)) -> Sp.Main.law(~Tune.layout(), ~Tune.limits()):
-  Mh.main(~Ms.Steps(~bk, ~(r => Cs.Big(r))), ~Ms.Most, +n => steps(~bk, n, one(n)), +n => steps(~bk, n, two(n)), Bu.main.wasm(), Bu.main.wasm())
+  Mh.main(~Ms.Steps(~bk, ~(r => Cs.Big(r))), ~Ms.Most, +n => steps(~bk, n, one(n)), +n => steps(~bk, n, two(n)))
 
 # Both targets have the same layout and the same limits (work_law.bend): the law for one is that for the other. When one tuning.bend changes, this is refused
 def other(h: Sp.Main.law(~Tune.layout(), ~Tune.limits())) -> Sp.Main.law(~Tus.layout(), ~Tus.limits()):

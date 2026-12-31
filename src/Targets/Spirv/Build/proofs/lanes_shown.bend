@@ -20,6 +20,10 @@ import ./lanes_tasks_said.bend as Td
 import ./lanes_all.bend as S
 import ./lanes_all_proof.bend as P
 import ./lanes_all_more.bend as M
+import ./lanes_far.bend as Fa
+import ./lanes_offer_real.bend as R
+import ./lanes_end.bend as E
+import ./lanes_end_proof.bend as Ep
 
 # The program
 # -----------
@@ -116,7 +120,8 @@ def shown.helper() -> T.Task.fine(Bs(), Start(), T.Task{Some{T.Own{1n, Off(), Ni
 
 # F got 5, and somebody else has H
 def shown.waits() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), Sigma<Nc.Beside, r => T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.parks{}, T.Point.waits{1n, Off(), r, Nil{}}, Nil{}}) &
-  T.Comes.above(Bs(), T.Beside.go(r, Nil{}), Ss.Call.step(Bs(), Call.h(Five())), Nc.Beside.frames(r, Nil{})) & T.On(T.Call.frames(Call.h(Five())), Nc.Beside.frames(r, Nil{}))>>:
+  T.Comes.above(Bs(), T.Beside.go(r, Nil{}), Ss.Call.step(Bs(), Call.h(Five())), Nc.Beside.frames(r, Nil{})) & T.On(T.Call.frames(Call.h(Five())), Nc.Beside.frames(r, Nil{})) &
+    Sigma<Nat, k => {Nc.Frame.beside(k, Bs(), [0n], Fr(), Five()) == Some{r} : Maybe<&2, Nc.Beside>}>>>:
   Tw.waits()(Bs(), Start(), None{}, 0n, Five(), Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Five()), [Fl.Frame{G(), One(Five())}]}, Call.h(Five()), T.Hand.parks{}, {==}, {==}, shown.goes(), ({==}, ({==}, {==})), {==})
 
 def frame.at(i: Nat, h: {Nc.Holes.has([0n, 1n], i) == False{} : Bool}) -> {Fl.Val.at(Fl.Val.con{Fl.Val.opq{}, One(Fl.Val.opq{})}, i) == Fl.Val.at(Fl.Val.con{Fl.Val.opq{}, One(Five())}, i) : Maybe<&2, Fl.Val>}:
@@ -200,3 +205,38 @@ def shown.stop() -> All.of([Task.a(Nil{})], Nil{}, None{}):
 
 def shown.back() -> All.of([Task.a(Nil{})], Nil{}, None{}):
   P.back()(Bs(), Start(), T.All{[Parked(), Helper()], Nil{}, Some{Call.a()}}, shown.park())
+
+# The program ends with 7 while the lane 1 still works for the offer
+def Last() -> T.Task:
+  T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Ss.Call.done{Seven()}}, Nil{}}
+
+def last() -> All.of([Last(), Helper()], Nil{}, Some{Call.a()}):
+  ((((5n, {==}), ({==}, Unit{})), (shown.new(), Unit{})), (Unit{}, (({==}, (Unit{}, ({==}, ({==}, {==})))), ((Unit{}, Unit{}), ((0n, {==}), {==})))))
+
+def shown.turn() -> Ep.Ended(Bs(), Start(), Seven(), Last(), [Helper()], Nil{}, Some{Call.a()}, Nil{}):
+  Ep.end()(Bs(), Start(), Nil{}, None{}, T.Hand.runs{0n}, Seven(), Nil{}, [Helper()], Nil{}, Some{Call.a()}, last())
+
+def shown.next() -> T.All.fine(Bs(), Start(), E.Alone(Call.a())):
+  Ep.start()(Bs(), Call.a(), {==})
+
+# Another program, whose only block gets stuck
+def Stuck.bs() -> T.Blocks():
+  [Fl.Block{A(), Fl.Way.run{}, 0n, Fl.Code.stuck{}}]
+
+def Stuck.call() -> Ss.Call:
+  Ss.Call.block{A(), Fl.Way.run{}, Fl.Val.nil{}, Nil{}}
+
+def Stuck.start() -> Fl.Step:
+  Ss.Call.step(Stuck.bs(), Stuck.call())
+
+def shown.over() -> T.Comes(Stuck.bs(), Stuck.start(), Fl.Step.stuck{}) &
+  (@+n: Nat -> @+e: Fl.Step -> {Fl.State.run(n, Stuck.bs(), Stuck.start()) == e : Fl.Step} -> {E.Step.is_over(e) == True{} : Bool} -> {e == Fl.Step.stuck{} : Fl.Step}):
+  Ep.over()(Stuck.bs(), Stuck.start(), Nil{}, T.Hand.runs{0n}, Stuck.call(), Nil{}, Nil{}, Nil{}, None{}, 0n, Fl.State{Fl.Code.stuck{}, Fl.Val.nil{}, Nil{}}, Ep.start()(Stuck.bs(), Stuck.call(), {==}), {==}, {==})
+
+# The offer that the lane 1 takes is one of the program
+def shown.real() -> R.Own.real(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}):
+  R.new()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), Unit{})
+
+# The first call of the program, with what the law block says of it
+def shown.far() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):
+  Fa.far()(Bs(), Start(), None{}, 0n, Call.a(), Call.f(), Ent(T.Phase.given{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, offers(T.Phase.given{}, {==}), (({==}, (Nil{}, {==})), ({==}, {==})), {==}, Unit{}, ((Nil{}, {==}), Unit{}))

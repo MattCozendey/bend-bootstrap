@@ -1,7 +1,7 @@
 # roles: a value comes to a frame with an offer, with room or not
 # ===============================================================
 #
-# Join.law of steps.bend for any heap. With room for the 3 words of its cell Fun.join runs (main_ways.bend). Without, it asks for it first: a
+# Join.law of steps.bend for any heap. With room for the 3 words of its cell Fun.join runs (main_law.bend). Without, it asks for it first: a
 # collection of a main keeps Main.runs (collect_here.bend), and Fun.join runs again, now with room.
 
 import Base
@@ -40,7 +40,7 @@ import ./main_rests.bend as Mr
 import ./main_wait.bend as Wa
 import ./main_join.bend as Jo
 import ./main_joined.bend as Jd
-import ./main_ways.bend as Ml
+import ./main_law.bend as Ml
 import ./work_any.bend as Any
 import ./collect_role.bend as Cl
 import ./collect_here.bend as Ch
