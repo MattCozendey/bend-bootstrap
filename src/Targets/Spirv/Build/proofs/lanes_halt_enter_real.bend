@@ -57,6 +57,7 @@ import ./lanes_real_offer.bend as Ro
 import ../../../../Compiler/Runtime/proofs/gc_layout.bend as Gl
 import ../../Machine/proofs/halt_text.bend as Ht
 import ./lanes_halt_run.bend as Hr
+import ./lanes_halt_regs.bend as Hr0
 import ./lanes_halt_means.bend as Hd
 import ./lanes_halt_enter.bend as He
 import ./lanes_halt_plan.bend as Hp0
@@ -261,3 +262,16 @@ def machine() -> He.Machine(Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_
 # LEMMA: so the first lane comes into the last stop of the turn
 def enters() -> He.Enters(Read(), Vars(), Bs(Again()), 8n, 0, 0, Pt.Piece.of(3), 2, Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, Sn.Bs(), Ro.Nums(), 4n, Ro.Marks(), Fix(), C(), C(), [Ro.Bottom()], Nil{}):
   He.enter(Read(), Vars(), Bs(Again()), 8n, 0, 0, Pt.Piece.of(3), 2, Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, Sn.Bs(), Ro.Nums(), 4n, Ro.Marks(), Fix(), C(), C(), [Ro.Bottom()], Nil{}, Gl.fine(Layout(), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Hd.lays(), {==}, ready(), known(), before(), memory(), machine())
+
+# and into one that is not the last: only this wish is another one. So a state with a checkpoint that a collection leaves (lanes_halt_join.bend) is there
+def Vars.more() -> List<&2, U32>:
+  Le.Puts([Le.Known{G.Rel(), 384}, Le.Known{G.Me(), 0}, Le.Known{G.Mode(), 0}, Le.Known{G.Piece(), Pt.Piece.of(3)}, Le.Known{G.Wish(), 1}], Sr.Zeros(90n))
+
+def ready.more() -> Hr.Ready(Read(), Vars.more(), Bs(Again()), 8n, 0, 0, 0, Pt.Piece.of(3), 1):
+  (({==}, {==}), ({==}, (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))), all())))
+
+def enters.more() -> He.Enters(Read(), Vars.more(), Bs(Again()), 8n, 0, 0, Pt.Piece.of(3), 1, Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, Sn.Bs(), Ro.Nums(), 4n, Ro.Marks(), Fix(), C(), C(), [Ro.Bottom()], Nil{}):
+  He.enter(Read(), Vars.more(), Bs(Again()), 8n, 0, 0, Pt.Piece.of(3), 1, Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, Sn.Bs(), Ro.Nums(), 4n, Ro.Marks(), Fix(), C(), C(), [Ro.Bottom()], Nil{}, Gl.fine(Layout(), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Hd.lays(), {==}, ready.more(), known(), before(), memory(), machine())
+
+def more.way() -> {Hr0.Way(Read(), 0, 0, Pt.Piece.of(3), 1) == 0 : U32}:
+  {==}

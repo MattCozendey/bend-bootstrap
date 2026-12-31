@@ -150,6 +150,11 @@ def Fit(+y: Rt.Layout, +q: R.Places, rg: Sp.Regs, +new: List<&2, Sp.Spot>, +old:
 type Was is Data:
   Was{m: List<&2, Nt.Wd>, r: Nat, words: Nat}
 
+def Was.mem(was: Was) -> List<&2, Nt.Wd>:
+  match was:
+    case Was{m, _, _}:
+      m
+
 def Was.count(was: Was) -> Nat:
   match was:
     case Was{_, _, words}:
@@ -430,33 +435,55 @@ def ensures.of(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +us: List<&2, Nt.Wd>, +f0: L
   same: @+e: Nat -> @+m: List<&2, Nt.Wd> -> @+r: Sp.Regs -> @+g: Hp.Eng -> {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, us), fs) == R.Res.wide(En.Ensure(k, e, m, r, g, f0), us) : Nt.Res}) -> Ensures(y, lq, k, us, fs):
   +e => +m => +r => +g => +pg => +ok => +fuel => +room => reach.wide(y, lq, k, e, m, r, g, us, f0, fs, same(e, m, r, g), Re.ensured.eng(k, y, f0, found, some, e, m, r, g, pg, ok, fuel), room)
 
-# What is said when a stop finds no more memory. f: whether the old space can be so short that there is no room after the move; ps: words that stay as long as no old cell moves
+# What is said when a stop finds no more memory. f: whether the old space can be so short that there is no room after the move; ps: words that stay as long as no old cell moves; on: whether they stay in each case, as they are before the old space
 type Aim is Data:
-  Aim{f: Bool, ps: List<&2, Sp.Spot>}
+  Aim{f: Bool, ps: List<&2, Sp.Spot>, on: Bool}
 
 def Ways(ex: Aim, was: Was, +us: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>) -> Data:
   match ex was:
-    case Aim{+f, +ps} Was{+m0, _, _}:
+    case Aim{+f, +ps, _} Was{+m0, _, _}:
       Sp.Alt(Sp.And({ws == vs : List<&2, Nt.Wd>}, {f == True{} : Bool}), Sp.And({ws == us : List<&2, Nt.Wd>}, Hp.Spots.same(ps, m0, m)))
 
 # nothing more is said
 def Nothing() -> Aim:
-  Aim{True{}, Nil{}}
+  Aim{True{}, Nil{}, False{}}
+
+# without that
+def Aim.off(ex: Aim) -> Aim:
+  match ex:
+    case Aim{f, ps, _}:
+      Aim{f, ps, False{}}
+
+# what stays in each case
+def Stay(ex: Aim, +m0: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>) -> Data:
+  match ex:
+    case Aim{_, +ps, True{}}:
+      Hp.Spots.same(ps, m0, m)
+    case Aim{_, _, False{}}:
+      Unit
+
+# and is none of the n words from a on
+def Off(ex: Aim, +a: Nat, +n: Nat) -> Data:
+  match ex:
+    case Aim{_, +ps, True{}}:
+      Hp.Spots.apart(ps, a, n)
+    case Aim{_, _, False{}}:
+      Unit
 
 def Aim.ps(ex: Aim) -> List<&2, Sp.Spot>:
   match ex:
-    case Aim{_, ps}:
+    case Aim{_, ps, _}:
       ps
 
 def ways.none(ex: Aim, +m: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, h: Hp.Spots.same(Aim.ps(ex), m, m1)) -> Ways(ex, Was{m, 0n, 0n}, us, vs, us, m1):
   match ex h:
-    case Aim{_, _} x:
+    case Aim{_, _, _} x:
       Inr{({==}, x)}
 
 # the words ps stayed from m to m1, before the collection had its roots
 def ways.before(ex: Aim, +m: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, +r: Nat, +us: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +hs: List<&2, Nt.Wd>, +m2: List<&2, Nt.Wd>, h: Hp.Spots.same(Aim.ps(ex), m, m1), w: Ways(ex, Was{m1, r, 0n}, us, vs, hs, m2)) -> Ways(ex, Was{m, 0n, 0n}, us, vs, hs, m2):
   match ex h w:
-    case Aim{_, _} _ Inl{x}:
+    case Aim{_, _, _} _ Inl{x}:
       Inl{x}
-    case Aim{_, +ps} a Inr{Tuple{e, b}}:
+    case Aim{_, +ps, _} a Inr{Tuple{e, b}}:
       Inr{(e, Kp.same.trans(ps, m, m1, m2, a, b))}

@@ -43,6 +43,22 @@ def Lanes() -> Data:
 def Heard(+bs: Mm.Buffers, +two: Nat, +mo: U32, +rest: Lanes(), +notes: Spots(), +p: U32, +k: U32, +c: U32, +us: List<&2, Nat>, +used: U32, +aw: U32) -> Data:
   Gc.And(S.Link.is(bs, two, G.At.used(), used), Gc.And(S.Link.is(bs, two, G.At.away.now(), aw), Gc.And(Hq.Pieces.used(us, rest, notes, p, c, 0n), Hn.Told(U32.is_eq(mo, G.Mode.many()), us, k, c, Me.Pick(aw, U32.mul(k, Pt.Piece.of(c)), used)))))
 
+# the same as a clause of the state: for the first lane, with the cells, the pieces and the mode that the state names
+def Hears(+bs: Mm.Buffers, +two: Nat, +mo: U32, cs: S.Cells, +p: U32, +k: U32, +c: U32) -> Data:
+  match cs:
+    case S.Cells{_, _, _, Nil{}}:
+      Unit
+    case S.Cells{_, _, +notes, Con{_, +rest}}:
+      Hp.Ex(List<&2, Nat>, us => Hp.Ex(U32, used => Hp.Ex(U32, aw => Heard(bs, two, mo, rest, notes, p, k, c, us, used, aw))))
+
+# without pieces it says nothing but that the two words are there
+def hears.none(+bs: Mm.Buffers, +two: Nat, +mo: U32, cs: S.Cells, +p: U32, +k: U32, +c: U32, +used: U32, +aw: U32, +e: {U32.is_eq(mo, G.Mode.many()) == False{} : Bool}, +l1: S.Link.is(bs, two, G.At.used(), used), +l2: S.Link.is(bs, two, G.At.away.now(), aw)) -> Hears(bs, two, mo, cs, p, k, c):
+  match cs:
+    case S.Cells{_, _, _, Nil{}}:
+      Unit{}
+    case S.Cells{_, _, +notes, Con{_, +rest}}:
+      (Nil{}, (used, (aw, (l1, (l2, (Unit{}, (%Equal.sym(Bool, U32.is_eq(mo, G.Mode.many()), False{}, e) : Hn.Told(_, Nil{}, k, c, Me.Pick(aw, U32.mul(k, Pt.Piece.of(c)), used)); {==})))))))
+
 # The clauses of the checkpoint
 # -----------------------------
 

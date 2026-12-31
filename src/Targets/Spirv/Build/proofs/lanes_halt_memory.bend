@@ -22,6 +22,7 @@ import ../../Machine/group.bend as G
 import ../../Model/shared/memory.bend as Mm
 import ./lanes_state.bend as S
 import ./lanes_apart.bend as Ap
+import ./lanes_pieces.bend as P
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
 import ./lanes_halt_cells.bend as Hc
@@ -85,6 +86,49 @@ def closed.none(+ks: Spots(), +m: Words(), +lo: Nat, +o: Nat, +s: Hi.Sides(ks, l
   %Equal.sym(Spots(), Hi.Low(ks, o), Nil{}, low.none(ks, lo, o, s, e)) : Sh.Closed(_, _, m)
   Unit{}
 
+# they are apart, and behind the start of the old space, as all shown cells
+def low.miss.at(c: Bool, +a: Nat, +n: Nat, +ls: Spots(), +b: Nat, +k: Nat, h: Gc.Alt(Gc.Le(Nat.add(k, b), a), Gc.Le(Nat.add(n, a), b)), g: Hp.Spots.apart(ls, b, k)) -> Hp.Spots.apart(Bool.pick(Spots(), c, ls, Con{Gc.Spot{a, n}, ls}), b, k):
+  match c:
+    case True{}:
+      g
+    case False{}:
+      (h, g)
+
+def low.miss(ks: Spots(), +o: Nat, +b: Nat, +k: Nat, h: Hp.Spots.apart(ks, b, k)) -> Hp.Spots.apart(Hi.Low(ks, o), b, k):
+  match ks h:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{+a, +n}, +rest} Tuple{e, r}:
+      low.miss.at(Nat.is_le(o, a), a, n, Hi.Low(rest, o), b, k, e, low.miss(rest, o, b, k, r))
+
+def low.are.at(c: Bool, +a: Nat, +n: Nat, +ls: Spots(), h: Hp.Spots.apart(ls, a, n), g: P.Are(ls)) -> P.Are(Bool.pick(Spots(), c, ls, Con{Gc.Spot{a, n}, ls})):
+  match c:
+    case True{}:
+      g
+    case False{}:
+      (h, g)
+
+def low.are(ks: Spots(), +o: Nat, h: P.Are(ks)) -> P.Are(Hi.Low(ks, o)):
+  match ks h:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{+a, +n}, +rest} Tuple{e, r}:
+      low.are.at(Nat.is_le(o, a), a, n, Hi.Low(rest, o), low.miss(rest, o, a, n, e), low.are(rest, o, r))
+
+def low.real.at(c: Bool, +a: Nat, +n: Nat, +ls: Spots(), +y: Rt.Layout, h: Gc.And(Gc.Le(1n, n), Gc.Le(Rt.Layout.old(y), a)), g: N.Shown.real(ls, y)) -> N.Shown.real(Bool.pick(Spots(), c, ls, Con{Gc.Spot{a, n}, ls}), y):
+  match c:
+    case True{}:
+      g
+    case False{}:
+      (h, g)
+
+def low.real(ks: Spots(), +o: Nat, +y: Rt.Layout, +b: Nat, h: Hi.Sides(ks, Rt.Layout.old(y), b)) -> N.Shown.real(Hi.Low(ks, o), y):
+  match ks h:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{+a, +n}, +rest} Tuple{Tuple{one, Tuple{l, _}}, r}:
+      low.real.at(Nat.is_le(o, a), a, n, Hi.Low(rest, o), y, (one, l), low.real(rest, o, y, b, r))
+
 # What the words hold
 # -------------------
 
@@ -129,8 +173,8 @@ def Paged(+y: Rt.Layout, +m: Words(), +end: Nat) -> Data:
 # LEMMA: all of it is the memory of a stop at the call c
 def stop(+bs: S.Blocks(), +nn: Lr.Nums, +y: Rt.Layout, +tp: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +m: Words(), +cs: Mm.Buffers, +ks: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o0: Nat, +o: Nat, +z: Nat, +gaps: Nat, +r0: Gc.Regs, +hp: Nat, +l: Nat, +top: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +old: Spots(), +b: Nat, +x: U32,
   +four: Gc.Le(4n, Rt.Layout.start(y)), +up: Gc.Le(Rt.Layout.start(y), o), +sides: Hi.Sides(ks, Rt.Layout.start(y), o), +closed: Sh.Closed(Hi.Low(ks, o), Hi.Low(ks, o), m), +pl: N.Halted.places(y, Hi.Low(ks, o), new, Hi.Olds(ks, old, o), start, lim, base, o, z, gaps, Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}), +h: Held(m, c, ws, xs, ks, start, lim, base, o0, r0, new, old),
-  +ma: Machine(N.Prog{bs, nn, y, tp, two, ms}, q, d, m, cs, start, lim, base, o, z, gaps, Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}, b, x), +pg: Paged(y, m, end), +fr: N.Halted.from(Some{d}, y, b, x, o, z), +ps: Gc.Le(b, start)) -> N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, q, c, Some{d}, ws, m, cs):
+  +ma: Machine(N.Prog{bs, nn, y, tp, two, ms}, q, d, m, cs, start, lim, base, o, z, gaps, Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}, b, x), +pg: Paged(y, m, end), +fr: N.Halted.from(Some{d}, y, b, x, Hi.Low(ks, o), o, z), +ps: Gc.Le(b, start), +eb: {base == Rt.Layout.start(y) : Nat}, +rm: N.Halted.room(Some{d}, two, cs, b, x, z), +ka: P.Are(ks), +so: Hi.Sides(ks, Rt.Layout.old(y), b), +te: Gc.Le(top, end)) -> N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, q, c, Some{d}, ws, m, cs):
   (+re, (+ar, (+ck, +la))) = ma
   (+fl, +pp) = pg
-  (Hi.Low(ks, o), (new, (Hi.Olds(ks, old, o), (Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}, (start, (lim, (base, (o, (z, (gaps, (xs, (b, (x, ((pl, (re, (ar, (fl, (pp, Unit{}))))),
-    (held(y, m, c, ws, xs, ks, start, lim, base, o0, o, z, gaps, r0, hp, l, top, end, next, new, old, four, up, sides, closed, pl, h), (ck, (la, (fr, ps))))))))))))))))))
+  (Hi.Low(ks, o), (new, (Hi.Olds(ks, old, o), (Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}, (start, (lim, (base, (o, (z, (gaps, (xs, (b, (x, ((pl, (re, (ar, (fl, (pp, (te, Unit{})))))),
+    (held(y, m, c, ws, xs, ks, start, lim, base, o0, o, z, gaps, r0, hp, l, top, end, next, new, old, four, up, sides, closed, pl, h), (ck, (la, (fr, (ps, (eb, (rm, ((P.are.is(Hi.Low(ks, o), low.are(ks, o, ka)), closed), low.real(ks, o, y, b, so)))))))))))))))))))))))
