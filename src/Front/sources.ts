@@ -67,13 +67,14 @@ const getPart = (bytes: Buffer): Buffer => {
   return Buffer.concat([size, bytes]);
 };
 
-// the bytes of the program whose entry is the file, after the command of src/front.bend
-export const getSources = (command: Command, file: string): Buffer => {
+// the bytes of the program whose entry is the file, after the command of src/front.bend. isModule: with the host files, so that
+// a module can run what the command gives
+export const getSources = (command: Command, file: string, isModule = command === "M" || command === "S"): Buffer => {
   const entry = realpathSync(file);
   const sources = addSource(new Map(), entry);
   const laws = join(dirname(entry), "LAWS.bend");
   // the rule of bend for a proof beside its laws
   if (basename(entry) === "PROOF.bend" && existsSync(laws) && !sources.has(getPosixPath(laws))) throw Error("PROOF.bend must import ./LAWS.bend");
-  const files = command === "M" || command === "S" ? [...sources, ...getHostSources(sources)] : [...sources];
+  const files = isModule ? [...sources, ...getHostSources(sources)] : [...sources];
   return Buffer.concat([Buffer.from(command), ...files.flatMap(([name, text]) => [getPart(Buffer.from(name)), getPart(text)])]);
 };
