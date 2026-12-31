@@ -74,7 +74,7 @@ def Told.new(+g: N.Prog, +rs: Re.Recs(), +cs: S.Cells, +cs2: S.Cells, +w: Mm.Buf
 def Rest.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers ->
     @+a: S.All -> @+w0: Nat -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Gc.Le(wd, 64n) -> Gc.Le(w0, 64n) -> S.Yes(U32.is_lt(r, 2)) ->
-      Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Back.fine(l, g, rs, gone, cs, u) -> Re.Echo.over(g, l, ls, u) -> Recs.right(rs, l, a, u) -> Ids.noted(a, cs2) -> Told.new(g, rs, cs, cs2, w) -> Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)) -> Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)) ->
+      Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Back.fine(l, g, rs, gone, cs, u) -> Re.Echo.over(g, l, ls, u) -> Recs.right(rs, l, a, u) -> Ids.noted(a, cs) -> Ids.noted(a, cs2) -> Told.new(g, rs, cs, cs2, w) -> Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)) -> Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)) ->
         L.Body(N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c) -> Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c) ->
           Gc.And(Body.but(N.Turn{g, q, s, r, e, wd}, l, a, cs2, w, m, p, k, c), Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs2, w, m, p, k, c))
 
