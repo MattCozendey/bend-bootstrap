@@ -21,6 +21,7 @@ import ./scan_spec.bend as Sp
 import ./turn_spec.bend as Ts
 import ./turn_bulk.bend as Tb
 import ./turn_row.bend as Tw
+import ./turn_next.bend as Tn
 
 def Zeros(n: Nat) -> List<&2, U32>:
   match n:
@@ -29,9 +30,9 @@ def Zeros(n: Nat) -> List<&2, U32>:
     case 1n+p:
       Con{0, Zeros(p)}
 
-# the frame is at 200, the slice of the lane at 500 and the program counter at 40
+# the frame is at 200, the slice of the lane at 500 and the program counter at 40, and the lane has 9 turns in the dispatch
 def Vars() -> List<&2, U32>:
-  Bs.W(Bs.W(Bs.W(Zeros(100n), Ma.Fp(), 200), Gr.Rel(), 500), Ma.Pc(), 40)
+  Bs.W(Bs.W(Bs.W(Bs.W(Bs.W(Bs.W(Zeros(100n), Ma.Fp(), 200), Gr.Rel(), 500), Ma.Pc(), 40), Gr.On(), 1), Ma.Left(), 9), Ma.Run(), 1)
 
 def Noted(d: Mm.Buffer, i: U32, x: U32) -> Mm.Buffer:
   Mm.Buffer.with_word(d, i, Me.Word.of(x))
@@ -42,8 +43,12 @@ def Slice(+lo: Nat, +hi: Nat, s: Ts.Kept) -> Mm.Buffer:
     case Ts.Kept{_, top, x, last, k, a, c}:
       Noted(Noted(Noted(Noted(Noted(Noted(Noted(Noted(Mm.Buffer{1024, Tr.Tree.none{}, Tr.Tree.none{}}, 20, Cd.Low8(lo)), 22, Cd.Low8(hi)), 24, Cd.Low8(top)), Ts.Local(200), Cd.Low8(x)), Ts.Follow(500), Me.Bit(last)), Ts.Many(500), U32.from_nat(k)), Ts.From(500), Cd.Low8(a)), Ts.Into(500), Cd.Low8(c))
 
+# the marked instruction of Rt.scan is at 40
+def Code() -> Mm.Buffer:
+  Noted(Noted(Noted(Noted(Mm.Buffer{64, Tr.Tree.none{}, Tr.Tree.none{}}, 40, 189), 41, 2), 42, 0), 43, 4)
+
 def Memory(+lo: Nat, +hi: Nat, +s: Ts.Kept) -> Mm.Buffers:
-  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 0, Slice(lo, hi, s)), 1, Re2.Written(Ts.Kept.words(s), 0, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}))
+  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 0, Slice(lo, hi, s)), 1, Re2.Written(Ts.Kept.words(s), 0, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}})), 3, Code())
 
 def Few() -> Ts.Kept:
   Ts.Kept{Sr.Words(), 7n, 6n, False{}, 0n, 0n, 0n}
@@ -67,6 +72,12 @@ def few() -> Tb.Out(Re2.Numbers(), 1n, Vars(), 200, 500, 40, 2n, 6n, 6n, 16n, Fe
 # all 8 steps are left, and the scan is over after them
 def few.row() -> Tw.Ends(8n, Ts.Kept.pass(Few()), 2n, 6n, 16n, S.Pass.steps(8n, Sr.Start(), 2n, 6n)):
   ({==}, ({==}, Sr.fine()))
+
+# a turn of the machine from there
+def few.next() -> Tn.Nexts(Re2.Numbers(), 1n, 200, 500, 40, 2n, 6n, 6n, 16n, S.Pass.steps(8n, Sr.Start(), 2n, 6n), Vars(), Memory(2n, 6n, Few()), 9, 1, Few(), 8n):
+  Tn.next()(Re2.Numbers(), 1n, 200, 500, 40, 2n, 6n, 6n, 16n, S.Pass.steps(8n, Sr.Start(), 2n, 6n), Vars(), Memory(2n, 6n, Few()), 9, 1, Few(), 8n, {==}, {==}, {==}, {==}, {==}, {==}, ({==}, ({==}, {==})),
+    (((((({==}, {==}), ({==}, ({==}, {==}))), (({==}, {==}), {==})), ((({==}, {==}), ({==}, {==})), ((0, {==}), ((0, {==}), (0, {==}))))),
+      ((few.good(), (({==}, {==}), (({==}, {==}), (({==}, {==}), (0, (0, (({==}, {==}), Unit{}))))))), ((Unit{}, (({==}, {==}), ({==}, Unit{}))), few.row())))))
 
 def More.words() -> List<&2, Nt.Wd>:
   [Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.fwd{13n}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Re2.Pointer(13n), Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}]
