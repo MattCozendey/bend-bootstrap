@@ -181,7 +181,7 @@ def looks.of(+n: U32, +x: Me.St, +z: Me.St, +run: L.Var(x, Ma.Run(), 1), w: L.Wa
 # FOR A JUMP THAT CHANGES NO ENTRY
 def looks(+h: L.Here, +x: Me.St, +z: Me.St, w: L.Works(h, x), +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(After.code(), L.Here.n(h), z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z), +p: L.Stays(L.Phase.code(), L.Here.n(h), z)) -> Looks(L.Here.n(h), z):
   match w:
-    case ((_, (+run, (_, w))), _):
+    case ((_, (+run, (_, (w, _)))), _):
       looks.of(L.Here.n(h), x, z, run, w, e, a, s, p)
 
 # where the end of the pass writes the values of the jump (Given of ../../Machine/impl.bend): one or two of them, in the frames of the lane
@@ -195,7 +195,7 @@ def Few(+z: Me.St) -> Data:
 
 # The state behind the operation, when c comes in this pass
 def Called.by(+c: Sh.Code, +h: L.Here, +z: Me.St) -> Type:
-  Gc.And(Lane.vars(h, z), Gc.And(Looks.by(c, L.Here.n(h), z), Gc.And(Slot(L.Here.two(h), z), Few(z)))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
+  Gc.And(Gc.And(Lane.vars(h, z), L.Busy(h, z)), Gc.And(Looks.by(c, L.Here.n(h), z), Gc.And(Slot(L.Here.two(h), z), Few(z)))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
     Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(L.Here.t(h), b) & Gc.And(Opens(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)),
       Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(True{}, L.Here.l(h), i)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.bs(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.bs(h), We.Seen(L.Here.two(h), b, C.St.bs(w)), We.Left(L.Here.most(h), i), C.St.bs(w))))))>>>>
 

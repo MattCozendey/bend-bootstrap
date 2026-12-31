@@ -211,7 +211,7 @@ def lanes(+ix: Maybe<&2, N.Far>, l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r
 
 # L.Knows and L.Deed.of give Told
 def Works(+h: L.Here, +x: Me.St) -> Data:
-  Gc.And(L.Var(x, G.Stage(), 0), Gc.And(L.Var(x, Ma.Run(), 1), Gc.And(L.Knows(h, x), L.Watches(L.Here.n(h), x))))
+  Gc.And(L.Var(x, G.Stage(), 0), Gc.And(L.Var(x, Ma.Run(), 1), Gc.And(L.Knows(h, x), Gc.And(L.Watches(L.Here.n(h), x), L.Busy(h, x)))))
 
 def width.low(+ix: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, h: L.Open.far(ix, t, l, w0, a, yb)) -> N.Loaded(t, yb):
   match h:

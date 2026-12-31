@@ -6,6 +6,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/bits.bend as Bi
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -29,6 +30,10 @@ import ./lanes_first_rest.bend as Fr
 import ./lanes_solo_call.bend as Ca
 import ./lanes_solo_break.bend as Br
 import ./lanes_solo_on.bend as On
+import ./lanes_unasked.bend as Qu
+import ./lanes_rides.bend as Ri
+import ./lanes_boots_act.bend as A
+import ../../Machine/proofs/slice.bend as Sc
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -60,10 +65,34 @@ def blank(+two: Nat, +cs: Mm.Buffers, +us: Mm.Buffers, +t: Fr.Tail(two, cs, us),
 # The lane runs the program
 # -------------------------
 
-def solo(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +k: U32, +s1: {W.Size(v, 1) == Some{k} : Mu()}, st: S.Control.is(v, 0, 0), sd: S.Cpu.saved(z, v), room: N.Room.now(m, x, 0n),
-  h: Ca.Walk(N.Prog{ps, n, y, top, two, ms}, c, m, x, hs, z, v)) -> Fi.Solo(ps, n, y, top, two, ms, c, m, x, v):
+def rest(x: S.Space, +e: Mm.Buffers, +v: Mm.Buffers, +k: U32, +s1: {W.Size(v, 1) == Some{k} : Mu()}, +q: Sc.Shared.same(e, v)) -> Se.Rest.both(0n, x, e, v):
+  match x q:
+    case S.Space{_, _, _, +old, _, _} Tuple{+a, Tuple{+b, _}}:
+      (Se.words.moved(4n, e, e, v, 0n, a, Se.words.refl(4n, e, 1, 0n)), (b, (k, (Ri.size.at(e, v, 1, a, Some{k}, s1), (s1, Se.words.moved(Nat.sub(U32.to_nat(k), Nat.double(old)), e, e, v, Nat.double(old), a, Se.words.refl(Nat.sub(U32.to_nat(k), Nat.double(old)), e, 1, Nat.double(old))))))))
+
+def shared.three(+e: Mm.Buffers, +v: Mm.Buffers, q: Sc.Shared.same(e, v)) -> Sc.Buffer.same(e, v, 3):
+  (_, (_, c)) = q
+  c
+
+# the words behind the machine are in the slice
+def tail(+two: Nat) -> Gc.Le(Nat.add(Sl.Slice.links(two), 128n), Sl.Slice.size(two)):
+  %K.add.comm(128n, Sl.Slice.links(two)) : Gc.Le(_, Sl.Slice.size(two))
+  K.le.refl(Sl.Slice.size(two))
+
+def held(+y: Rt.Layout, +cs: S.Cells, +x: S.Space, +e: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +k: U32, +s1: {W.Size(v, 1) == Some{k} : Mu()}, +f: A.Fits(two), +h: Qu.Rides(two, e, v)) -> Se.Lane.held(0n, y, Se.Cells.shown(cs), cs, x, S.Cells.mem(cs), e, v, two):
+  +q = Ri.at(two, e, v, h)
+  +a = Ri.one(two, e, v, h)
+  (((Nil{}, {==}), Se.same.refl(Con{Se.Bottom(), Se.Cells.shown(cs)}, S.Cells.mem(cs))), (Se.spots.moved(Con{Se.Bottom(), Se.Cells.shown(cs)}, e, e, v, a, Se.spots.refl(Con{Se.Bottom(), Se.Cells.shown(cs)}, e)), (Se.spots.moved(S.Space.spans(y, x), e, e, v, a, Se.spots.refl(S.Space.spans(y, x), e)),
+    (rest(x, e, v, k, s1, q), (shared.three(e, v, q), Ri.both(Nat.sub(Sl.Slice.links(two), 16n), two, e, v, 16n, A.size.fits(two, f), {==}, K.le.trans(Sl.Slice.links(two), Nat.add(Sl.Slice.links(two), 128n), Sl.Slice.size(two), K.le.add(Sl.Slice.links(two), 128n), tail(two)), h))))))
+
+def scan(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v)) -> N.Scan.same(e, v, two):
+  +o = Sl.Slice.links(two)
+  Ri.both(4n, two, e, v, Nat.add(o, 96n), A.size.fits(two, f), {==}, K.le.trans(Nat.add(Nat.add(o, 96n), 4n), Nat.add(o, 128n), Sl.Slice.size(two), (%Equal.sym(Nat, Nat.add(Nat.add(o, 96n), 4n), Nat.add(o, 100n), K.add.assoc(o, 96n, 4n)) : Gc.Le(_, Nat.add(o, 128n)); Bi.le.add2(o, 100n, o, 128n, K.le.refl(o), {==})), tail(two)), h)
+
+def solo(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +e: Mm.Buffers, +v: Mm.Buffers, +k: U32, +s1: {W.Size(v, 1) == Some{k} : Mu()}, st: S.Control.is(v, 0, 0), sd: S.Cpu.saved(z, v), room: N.Room.now(m, x, 0n),
+  +f: A.Fits(two), +rd: Qu.Rides(two, e, v), h: Ca.Walk(N.Prog{ps, n, y, top, two, ms}, c, m, x, hs, z, e)) -> Fi.Solo(ps, n, y, top, two, ms, c, m, x, v):
   (+x0, (+u, (+a, (+j, (+la, (r, w)))))) = h
-  (x0, (z, (u, (v, (m, (j, (hs, (a, (la, (r, (w, ((sd, (Inl{st}, Inr{Bh.both(3n, v, 0, 3n)})), ((Se.held.refl(0n, y, B.One(m, x), x, v, two, k, s1), Bh.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n))), room)))))))))))))
+  (x0, (z, (u, (e, (m, (j, (hs, (a, (la, (r, (w, ((sd, (Inl{Ri.high(two, e, v, 0n, 0, {==}, {==}, rd, st)}, Inr{Ri.three(two, e, v, rd)})), ((held(y, B.One(m, x), x, e, v, two, k, s1, f, rd), scan(two, e, v, f, rd)), room)))))))))))))
 
 def size.view(+v: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +k: U32, h: S.View.of(cs, 0n, two, v), s: {W.Size(cs, 1) == Some{k} : Mu()}) -> {W.Size(v, 1) == Some{k} : Mu()}:
   (_, (_, (e, _))) = h
@@ -79,12 +108,17 @@ def one(+v: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, h: S.View.of(cs, 0n, two, v)
   (_, (_, (e, _))) = h
   e
 
+def fits(+bs: Mm.Buffers, +two: Nat, +z: U32, h: Fi.Fine(bs, two, z)) -> A.Fits(two):
+  (_, (_, f)) = h
+  f
+
 # LAW. The one lane had the bank 0 and the epoch 0. z: how many words control has. k: how many the memory has
 def state(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +bs: Mm.Buffers, +z: U32, +k: U32, +fine: Fi.Fine(Mm.Buffers.settle(bs), N.Prog.two(g), z), +behind: Fi.Behind(Mm.Buffers.settle(bs), N.Prog.two(g)), +sk: {W.Size(Mm.Buffers.settle(bs), 1) == Some{k} : Mu()}, +loaded: N.Loaded(N.Turn{g, fx, s, 0, 0, 1n}, Mm.Buffers.settle(bs)),
   h: On.Waits(g, fx, s, Mm.Buffers.settle(bs))) -> N.State(N.Turn{g, fx, s, 0, 0, 1n}, bs):
   match g h:
-    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+d, Tuple{+v, Tuple{Tuple{_, Tuple{+c, Tuple{+m, Tuple{+x, Tuple{+hs, Tuple{Tuple{Tuple{+i, comes}, Tuple{held, +good}}, Tuple{Tuple{+room, Tuple{Tuple{+order, +watch}, Tuple{+pages, Tuple{+limits, +rested}}}}, Tuple{pl, wk}}}}}}}}, Tuple{sd, Tuple{+vw, st}}}}}:
+    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+d, Tuple{+v, Tuple{Tuple{_, Tuple{+c, Tuple{+m, Tuple{+x, Tuple{+hs, Tuple{+e, Tuple{Tuple{Tuple{Tuple{+i, comes}, Tuple{held, +good}}, Tuple{Tuple{+room, Tuple{Tuple{+order, +watch}, Tuple{+pages, Tuple{+limits, +rested}}}}, Tuple{pl, wk}}}, +rd}}}}}}}, Tuple{sd, Tuple{+vw, +st}}}}}:
       +us = Mm.Buffers.settle(bs)
-      Fi.state(ps, n, y, top, two, ms, fx, s, c, m, x, v, bs, (i, comes), good, held, room, places(N.Prog{ps, n, y, top, two, ms}, m, x, v, us, one(v, us, two, vw), pl), order, pages, limits, rested, vw,
+      Fi.state(ps, n, y, top, two, ms, fx, s, c, m, x, v, bs, (i, comes), good, held, room, places(N.Prog{ps, n, y, top, two, ms}, m, x, v, us, one(v, us, two, vw), places(N.Prog{ps, n, y, top, two, ms}, m, x, e, v, Ri.one(two, e, v, rd), pl)), order, pages, limits, rested, vw,
         Fi.zero.slice(128n, 0n, us, two, v, vw, behind, {==}, {==}), Fi.zero.first(128n, us, two, behind, {==}), Fi.silent(63n, us, two, z, fine, behind, {==}),
-        solo(ps, n, y, top, two, ms, c, m, x, hs, d, v, k, size.view(v, us, two, k, vw, sk), st, sd, watch, wk), loaded)
+        solo(ps, n, y, top, two, ms, c, m, x, hs, d, e, v, k, size.view(v, us, two, k, vw, sk), st, sd, watch, fits(us, two, z, fine), rd, wk), loaded,
+        Inl{(0, (A.view.read(v, us, two, 0, 0, fits(us, two, z, fine), vw, st), Inl{{==}}))})

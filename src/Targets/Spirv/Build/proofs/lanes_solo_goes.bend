@@ -37,6 +37,8 @@ import ./lanes_solo_call.bend as Ca
 import ./lanes_solo_on.bend as On
 import ./lanes_solo_answer.bend as An
 import ./lanes_solo_serve.bend as Sr
+import ./lanes_solo_grown.bend as Gn
+import ../../Link/proofs/boot.bend as Bt
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -156,6 +158,27 @@ def beside(+z: S.Cpu, +w: Mm.Buffers, +a: U32, +d: Mm.Buffer, +p: U32, +t: U32, 
 def asked(+z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +tw: Nat, +f: A.Fits(tw), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, tw, Fs.Saves(z, w)), +a: U32, c3: S.Control.is(w, 3, a)) -> {Sv.Spirv.control(cs, 3) == a : U32}:
   Bh.control(cs, 3, a, A.view.read(Fs.Saves(z, w), cs, tw, 3, a, f, h, Fs.moved(z, w, 3, a, Fs.near(z, w, 3, {==}, {==}, {==}, {==}, {==}, g5), c3)))
 
+# how many pages the program asked for
+def many.of(+z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +tw: Nat, +f: A.Fits(tw), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, tw, Fs.Saves(z, w)), r: Sigma<&2, &2, U32, x => {Me.Read(Fs.Saves(z, w), 0, 4) == Some{x} : Mu()}>) -> S.Control.is(w, 4, Sv.Spirv.control(cs, 4)):
+  (+x, +e) = r
+  %Equal.sym(U32, Sv.Spirv.control(cs, 4), x, Bh.control(cs, 4, x, A.view.read(Fs.Saves(z, w), cs, tw, 4, x, f, h, e))) : S.Control.is(w, 4, _)
+  Equal.trans(Mu(), Me.Read(w, 0, 4), Me.Read(Fs.Saves(z, w), 0, 4), Some{x}, Fs.near(z, w, 4, {==}, {==}, {==}, {==}, {==}, g5), e)
+
+def many(+z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +tw: Nat, +f: A.Fits(tw), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, tw, Fs.Saves(z, w))) -> S.Control.is(w, 4, Sv.Spirv.control(cs, 4)):
+  many.of(z, w, cs, tw, f, g5, h, A.some.in(Mm.Buffers.at(Fs.Saves(z, w), 0), 4, A.in.view(Fs.Saves(z, w), cs, tw, 4, {==}, f, h)))
+
+def few(+d: Mm.Buffer, +x: Maybe<&2, Nat>, +n: U32, +most: U32, +hm: S.Yes(U32.is_lt(most, 65536)), hp: Up.Paged(Mm.Buffer.size(d))) -> S.Yes(U32.is_lt(Bh.Grown(x, n, most, d), 65536)):
+  (l, _) = hp
+  K.p2.snd({U32.is_le(Sv.Spirv.pages(d), Bh.Grown(x, n, most, d)) == True{} : Bool}, S.Yes(U32.is_lt(Bh.Grown(x, n, most, d), 65536)), Bt.grown.ge.lt(x, Sv.Spirv.pages(d), n, most, l, hm))
+
+def no.less(+d: Mm.Buffer, +x: Maybe<&2, Nat>, +n: U32, +most: U32, +hm: S.Yes(U32.is_lt(most, 65536)), hp: Up.Paged(Mm.Buffer.size(d))) -> S.Yes(U32.is_le(Sv.Spirv.pages(d), Bh.Grown(x, n, most, d))):
+  (l, _) = hp
+  K.p2.fst({U32.is_le(Sv.Spirv.pages(d), Bh.Grown(x, n, most, d)) == True{} : Bool}, S.Yes(U32.is_lt(Bh.Grown(x, n, most, d), 65536)), Bt.grown.ge.lt(x, Sv.Spirv.pages(d), n, most, l, hm))
+
+# the arrays got longer, and the memory did not
+def same.memory(+w: Mm.Buffers, +u: Mm.Buffers, +d: Mm.Buffer, +p: U32, +ed: {Mm.Buffers.at(w, 1) == Some{d} : MB()}, +e: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(u, 1) : MB()}, +hp: Up.Paged(Mm.Buffer.size(d))) -> N.Pages.known(w, u):
+  (Sv.Spirv.pages(d), (Sv.Spirv.pages(d), ((Sr.pages.of(w, 1, d, ed, hp), Sr.pages.of(u, 1, d, Equal.trans(MB(), Mm.Buffers.at(u, 1), Mm.Buffers.at(w, 1), Some{d}, Equal.sym(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(u, 1), e), ed), hp)), (Bt.u32.le.refl(Sv.Spirv.pages(d)), Inl{{==}}))))
+
 def le(+d: Mm.Buffer, +x: Maybe<&2, Nat>, +n: U32, +most: U32, +hm: S.Yes(U32.is_lt(most, 65536)), +hp: Up.Paged(Mm.Buffer.size(d))) -> Gc.Le(U32.to_nat(Mm.Buffer.size(d)), U32.to_nat(U32.mul(Bh.Grown(x, n, most, d), 16384))):
   K.p2.fst(Gc.Le(U32.to_nat(Mm.Buffer.size(d)), U32.to_nat(U32.mul(Bh.Grown(x, n, most, d), 16384))), Up.Paged(U32.mul(Bh.Grown(x, n, most, d), 16384)), Pg.grown(x, Mm.Buffer.size(d), n, most, hp, hm))
 
@@ -168,15 +191,15 @@ def memory(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs:
   +p = Bh.Grown(x, q, most, d)
   %Equal.sym(U32, Sv.Spirv.control(cs, 3), 1, asked(z, w, cs, N.Prog.two(g), f, g5, h, 1, c3)) : Answer(Bh.Host.on(Sv.Spirv.grow(cs, _, q, x, most), o, xs), g, fx, s, t, cs)
   %Equal.sym(MS(), Sv.Spirv.grow(cs, 1, q, x, most), Some{Bh.Acts.do(Bh.More(1, d, p), cs)}, Bh.grow.root(cs, d, q, x, most, ed)) : Answer(Bh.Host.on(_, o, xs), g, fx, s, t, cs)
-  more.on(g, fx, s, Fs.Saves(z, w), cs, o, xs, t, f, h, 1, {==}, {==}, d, p, Sr.more(g, fx, s, z, w, cs, t, f, g5, h, 1, {==}, {==}, {==}, Inl{{==}}, d, p, Equal.trans(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(cs, 1), Some{d}, e1, ed), le(d, x, q, most, hm, hp), st, c5, c3, n1, n2, s1, s2, y => (y, Inl{beside(z, w, 1, d, p, t, 2, {==}, {==})}), n))
+  more.on(g, fx, s, Fs.Saves(z, w), cs, o, xs, t, f, h, 1, {==}, {==}, d, p, Sr.more(g, fx, s, z, w, cs, t, f, g5, h, 1, {==}, {==}, {==}, Inl{{==}}, d, p, Equal.trans(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(cs, 1), Some{d}, e1, ed), le(d, x, q, most, hm, hp), hp, q, many(z, w, cs, N.Prog.two(g), f, g5, h), few(d, x, q, most, hm, hp), Gn.grown(x, Sv.Spirv.pages(d), q, most), pa => pw => (Sv.Spirv.pages(d), (p, ((Sr.pages.of(w, 1, d, Equal.trans(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(cs, 1), Some{d}, e1, ed), hp), pa), (no.less(d, x, q, most, hm, hp), Inr{Inr{Inr{((st, c3), pw)}}})))), st, c5, c3, n1, n2, s1, s2, y => (y, Inl{beside(z, w, 1, d, p, t, 2, {==}, {==})}), n))
 
 def arrays(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +o: B.Says, +xs: Md.Bytes(), +x: Maybe<&2, Nat>, +most: U32, +t: U32, +f: A.Fits(N.Prog.two(g)), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, N.Prog.two(g), Fs.Saves(z, w)), +st: S.Control.is(w, 0, 4), +c5: S.Control.is(w, 5, 0), +c3: S.Control.is(w, 3, 2),
-  +hm: S.Yes(U32.is_lt(most, 65536)), +n1: U32, +n2: U32, +s1: {W.Size(w, 1) == Some{n1} : Mu()}, +s2: {W.Size(w, 2) == Some{n2} : Mu()}, +e2: {Mm.Buffers.at(w, 2) == Mm.Buffers.at(cs, 2) : MB()}, +d: Mm.Buffer, +ed: {Mm.Buffers.at(cs, 2) == Some{d} : MB()}, +hp: Up.Paged(Mm.Buffer.size(d)), n: Ca.Stands(g, fx, s, z, w)) -> Four(g, fx, s, cs, o, xs, x, most, t):
+  +hm: S.Yes(U32.is_lt(most, 65536)), +n1: U32, +n2: U32, +s1: {W.Size(w, 1) == Some{n1} : Mu()}, +s2: {W.Size(w, 2) == Some{n2} : Mu()}, +e2: {Mm.Buffers.at(w, 2) == Mm.Buffers.at(cs, 2) : MB()}, +d: Mm.Buffer, +ed: {Mm.Buffers.at(cs, 2) == Some{d} : MB()}, +hp: Up.Paged(Mm.Buffer.size(d)), +dm: Mm.Buffer, +em: {Mm.Buffers.at(w, 1) == Some{dm} : MB()}, +hm1: Up.Paged(Mm.Buffer.size(dm)), n: Ca.Stands(g, fx, s, z, w)) -> Four(g, fx, s, cs, o, xs, x, most, t):
   +q = Sv.Spirv.control(cs, 4)
   +p = Bh.Grown(x, q, most, d)
   %Equal.sym(U32, Sv.Spirv.control(cs, 3), 2, asked(z, w, cs, N.Prog.two(g), f, g5, h, 2, c3)) : Answer(Bh.Host.on(Sv.Spirv.grow(cs, _, q, x, most), o, xs), g, fx, s, t, cs)
   %Equal.sym(MS(), Sv.Spirv.grow(cs, 2, q, x, most), Some{Bh.Acts.do(Bh.More(2, d, p), cs)}, grow.arrays(cs, d, q, x, most, ed)) : Answer(Bh.Host.on(_, o, xs), g, fx, s, t, cs)
-  more.on(g, fx, s, Fs.Saves(z, w), cs, o, xs, t, f, h, 2, {==}, {==}, d, p, Sr.more(g, fx, s, z, w, cs, t, f, g5, h, 2, {==}, {==}, {==}, Inr{{==}}, d, p, Equal.trans(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(cs, 2), Some{d}, e2, ed), le(d, x, q, most, hm, hp), st, c5, c3, n1, n2, s1, s2, y => (Inl{beside(z, w, 2, d, p, t, 1, {==}, {==})}, y), n))
+  more.on(g, fx, s, Fs.Saves(z, w), cs, o, xs, t, f, h, 2, {==}, {==}, d, p, Sr.more(g, fx, s, z, w, cs, t, f, g5, h, 2, {==}, {==}, {==}, Inr{{==}}, d, p, Equal.trans(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(cs, 2), Some{d}, e2, ed), le(d, x, q, most, hm, hp), hp, q, many(z, w, cs, N.Prog.two(g), f, g5, h), few(d, x, q, most, hm, hp), Gn.grown(x, Sv.Spirv.pages(d), q, most), pa => pw => same.memory(w, Sr.Last(Bh.Acts.do(Bh.More(2, d, p), Fs.Saves(z, w)), t), dm, p, em, beside(z, w, 2, d, p, t, 1, {==}, {==}), hm1), st, c5, c3, n1, n2, s1, s2, y => (Inl{beside(z, w, 2, d, p, t, 1, {==}, {==})}, y), n))
 
 # The law
 # -------
@@ -203,8 +226,8 @@ def four(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: M
       K.ft(Four(g, fx, s, cs, o, xs, x, most, t), e)
     case Inr{Tuple{+c5, Tuple{+b, Tuple{+c3, Inl{+e}}}}} Tuple{+d, Tuple{+ed, +hp}} _:
       memory(g, fx, s, z, w, cs, o, xs, x, most, t, f, g5, h, st, c5, (%e : S.Control.is(w, 3, _); c3), hm, n1, n2, s1, s2, e1, d, ed, hp, n)
-    case Inr{Tuple{+c5, Tuple{+b, Tuple{+c3, Inr{+e}}}}} _ Tuple{+d, Tuple{+ed, +hp}}:
-      arrays(g, fx, s, z, w, cs, o, xs, x, most, t, f, g5, h, st, c5, (%e : S.Control.is(w, 3, _); c3), hm, n1, n2, s1, s2, e2, d, ed, hp, n)
+    case Inr{Tuple{+c5, Tuple{+b, Tuple{+c3, Inr{+e}}}}} Tuple{+dm, Tuple{+em, +hq}} Tuple{+d, Tuple{+ed, +hp}}:
+      arrays(g, fx, s, z, w, cs, o, xs, x, most, t, f, g5, h, st, c5, (%e : S.Control.is(w, 3, _); c3), hm, n1, n2, s1, s2, e2, d, ed, hp, dm, Equal.trans(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(cs, 1), Some{dm}, e1, em), hq, n)
 
 def status(+cs: Mm.Buffers, +q: U32, h: S.Control.is(cs, 0, q)) -> {B.Status(cs) == U32.to_nat(q) : Nat}:
   Equal.cong(U32, Nat, y => U32.to_nat(y), Sv.Spirv.control(cs, 0), q, Bh.control(cs, 0, q, h))

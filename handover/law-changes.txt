@@ -92,8 +92,22 @@ E. THE STATE OF THE LANES (src/Targets/Spirv/Build/proofs/lanes_now.bend)
     Judged with it, 0 refused: lanes_turn_steps 1187, lanes_track 1350, lanes_follow 1207, lanes_most_turns 1412, lanes_rides 1226, lanes_solo_break 1035, lanes_solo_answer 1114,
     lanes_solo_came 2761, lanes_own_notes 781, lanes_scan_view 788, lanes_scans 2778. No whole book is judged.
 
-F. THE STATE BEHIND A JUMP (src/Targets/Spirv/Build/proofs/lanes_lane_call.bend)
- F1 Start.now, the task of the lane at the start of the call that it goes on with: the memory that the lane sees has a name of its own.
+F. WHAT A LANE THAT WORKS HAS (src/Targets/Spirv/Build/proofs/lanes_lane.bend)
+ F1 Works, the premise of each Turn.law and a part of Goal: MORE IS SAID of the state between two passes. No other law gets less from it.
+    old  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Watches(Here.n(h), x)))) & Saved(False{}, h, x)
+    new  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Gc.And(Watches(Here.n(h), x), Busy(h, x))))) & Saved(False{}, h, x)
+         Busy: for a lane from 1 on the word 17 of its slice is 1; for the first lane the word At.park is 0 or the word 17 is 1.
+    Why  Turn.law of the kind `fails` was false with the old text. The state: a lane 1+j that is idle in the epoch (17, 44 and 45 are 0, Lane.free), with Stage 0, Run 1 and pc at a return with an empty stack.
+         The old Works allows it: Watches holds after 0 passes, and the state says nothing of the saved pc of an idle lane, nor of its word At.own. Then the pass gives up, Fail.code writes an echo of
+         an offer that does not exist, and Echo.now asks for a note with the id 0, which Cells.real refuses. The first lane has the same state while its place is parked and it works for nobody.
+    Found by reading the code, not by a run.
+    With it: Called of lanes_lane_call.bend has Busy too (the owner of a jump shows it), and Now(True) of lanes_left_law.bend has Begun: Busy, or the Stage 11, where the first lane goes back to its own place.
+         Backs is as before: there the place is parked and the word 17 is 0.
+    Judged with it, 0 refused: lanes_lane 3491 found, lanes_lane_quiet 4347, lanes_left_law 5173, lanes_away_law 5191, lanes_ends_on 1609, lanes_joins_law 5755, lanes_own_law 4469, lanes_joins_after 6082,
+    lanes_lane_proof 4118, lanes_enter_decides 7629, lanes_ended_law 4950, lanes_left_read_law 5818, lanes_stay_lane 4161, lanes_turn_fails 3538, lanes_fails_law 3932. No whole book is judged.
+
+G. THE STATE BEHIND A JUMP (src/Targets/Spirv/Build/proofs/lanes_lane_call.bend)
+ G1 Start.now, the task of the lane at the start of the call that it goes on with: the memory that the lane sees has a name of its own.
     old  ... xs => ... At.start(g, l, own, e, es, xs, cs, s, Cells.mem(cs), Cells.shown(cs), k, x, u, v)
     new  Hp.Ex(H.Mem(), m => And(N.Stay(N.Lane.others(l, layout, cs), m, Cells.mem(cs)), ... At.start(g, l, own, e, es, xs, cs, s, m, Cells.shown(cs), k, x, u, v)))
          So the bottom, the shown cells, the notes and the places of the other lanes are in m as cs has them; the lane's own places can have new words.
@@ -103,4 +117,4 @@ F. THE STATE BEHIND A JUMP (src/Targets/Spirv/Build/proofs/lanes_lane_call.bend)
          L.Goes and Turn.law, which are proven from them, have the same text.
     TO SEE by who proves Halts.law: if it needs the words of the checkpoint in m, that clause is to be added.
     Used by on of ./lanes_shows_views.bend and ./lanes_shows_same.bend, which take the clause as they find it.
-    Judged with it, 0 refused: lanes_next_opens 3275, lanes_shows_views 1173, lanes_shows_same 1052.
+    Judged with it, 0 refused: lanes_next_opens 3275, lanes_shows_views 1173, lanes_shows_same 1052, lanes_lane_quiet 4351, lanes_lane_call 3472.

@@ -66,8 +66,12 @@ def Reads.law() -> Type:
   @+h: La.Here -> @+x: Me.St -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.leaves{} : La.Way} -> Seen(h, x) -> Hp.Ex(Reads, r => Reads.right(r, La.Here.l(h), C.St.vs(x), C.St.bs(x)))
 
 # the state at y is Saved, and the lane has the epoch of this dispatch, and no wrong jump behind it. q: the lane has turns
+# a lane that has turns has work, but for the first lane on the way back to its own place
+def Begun(+q: Bool, +h: La.Here, +y: Me.St) -> Data:
+  Bool.pick(Data, q, Gc.Alt(La.Busy(h, y), La.Var(y, G.Stage(), 11)), Unit)
+
 def Now(+q: Bool, +h: La.Here, +y: Me.St) -> Type:
-  Gc.And(N.Lane.link(C.St.bs(y), La.Here.two(h), La.Here.l(h), G.At.epoch(), La.Turn.e(La.Here.t(h))), La.Sound(La.Here.n(h), y)) & La.Saved(Bool.not(q), h, y)
+  Gc.And(N.Lane.link(C.St.bs(y), La.Here.two(h), La.Here.l(h), G.At.epoch(), La.Turn.e(La.Here.t(h))), Gc.And(La.Sound(La.Here.n(h), y), Begun(q, h, y))) & La.Saved(Bool.not(q), h, y)
 
 # THE STATE RIGHT AFTER THE PASS. Open
 def After.law() -> Type:
@@ -164,12 +168,19 @@ def learns(+y: Me.St, h: Gc.Alt(La.Var(y, G.Late.var(), 0), La.Var(y, G.Late.var
     case Inr{+a}:
       Inr{Inl{a}}
 
+def busy(+h: La.Here, +y: Me.St, +st: Bt.Vars.has(C.St.vs(y), G.Stage(), 0), w: Begun(True{}, h, y)) -> La.Busy(h, y):
+  match w:
+    case Inl{a}:
+      a
+    case Inr{a}:
+      K.ft(La.Busy(h, y), Equal.cong(Maybe<&2, U32>, Bool, m => U32.is_eq(Maybe.default(&2, U32, m, 1), 0), Some{0}, Some{11}, Equal.trans(Maybe<&2, U32>, Some{0}, Me.At(U32, C.St.vs(y), G.Stage(), 0), Some{11}, Equal.sym(Maybe<&2, U32>, Me.At(U32, C.St.vs(y), G.Stage(), 0), Some{0}, st), a)))
+
 def works(+h: La.Here, +ys: Xs(), +cs: Mm.Buffers, +a: L.Has.all(Rows(), ys), +lt: Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)), +tp: {T.Code(G.Top(), La.Here.n(h), ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, +r: L.Room(ys), +ne: {U32.is_eq(La.Here.n(h), 0) == False{} : Bool}, +sp: Ag.Still(G.Group.slice(La.Phase.code()), La.Here.n(h), ys, cs),
     s: Now(True{}, h, Me.St{ys, cs})) -> La.Works(h, Me.St{ys, cs}):
   match a s:
-    case Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, _}}}}}}} Tuple{Tuple{+ep, +so}, Tuple{Tuple{+kn, +lo}, more}}:
+    case Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, _}}}}}}} Tuple{Tuple{+ep, Tuple{+so, be}}, Tuple{Tuple{+kn, +lo}, more}}:
       +y = {Me.St{ys, cs} : Me.St}
-      ((h3, (h4, ((kn, (lo, (wants(La.Here.l(h), La.Here.two(h), y, ne, h7, h5), (h6, (h1, (h2, (learns(y, lt), (ep, (sp, (stops(La.Here.l(h), La.Turn.e(La.Here.t(h)), ne), (so, alone(La.Here.l(h), La.Here.two(h), cs, ne)))))))))))), watches(La.Here.n(h), ys, cs, r, tp)))), ((kn, lo), more))
+      ((h3, (h4, ((kn, (lo, (wants(La.Here.l(h), La.Here.two(h), y, ne, h7, h5), (h6, (h1, (h2, (learns(y, lt), (ep, (sp, (stops(La.Here.l(h), La.Turn.e(La.Here.t(h)), ne), (so, alone(La.Here.l(h), La.Here.two(h), cs, ne)))))))))))), (watches(La.Here.n(h), ys, cs, r, tp), busy(h, y, h3, be))))), ((kn, lo), more))
 
 def runs(+ys: Xs(), h: L.Has.all(Rows(), ys)) -> Bt.Vars.has(ys, Ma.Run(), 1):
   (_, (_, (_, (a, _)))) = h
