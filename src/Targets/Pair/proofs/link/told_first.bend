@@ -156,8 +156,8 @@ def with(+f: R.Fix, +bs: T.Bytes(), +no: Su.Fa(L.Supply.is_full(R.Fix.names(f)))
           Tuple{Su.take(~T.Bytes(), names, b0, bs, a, Su.not_full(~T.Bytes(), names, b0, a, no)), Tuple{Ev.in(~Dq, ~due.know, ~due.goal, ~due.each, Dq{h0, b0, n0, bs}, b), z}}}}}}
 
 # LAW: it is there when it is read
-def reads(+f: R.Fix, +bs: T.Bytes(), +n: Nat, +e: {Ro.size(bs) == n : Nat}) -> {Ne.Body.read(Tr.Tree.get(~T.Bytes(), Tr.Tree.add(~T.Bytes(), R.Fix.b(f), L.Supply.next(R.Fix.names(f)), bs), L.Supply.next(R.Fix.names(f))), n) == Some{bs} : Tl.Body()}:
-  %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), Tr.Tree.add(~T.Bytes(), R.Fix.b(f), L.Supply.next(R.Fix.names(f)), bs), L.Supply.next(R.Fix.names(f))), Some{bs}, Tp.get.same(~T.Bytes(), R.Fix.b(f), L.Supply.next(R.Fix.names(f)), bs)) : {Ne.Body.read(_, n) == Some{bs} : Tl.Body()}
+def reads(+f: R.Fix, +bs: T.Bytes(), +n: Nat, +e: {Ro.size(bs) == n : Nat}) -> {Ro.Bytes.exact(Tr.Tree.get(~T.Bytes(), Tr.Tree.add(~T.Bytes(), R.Fix.b(f), L.Supply.next(R.Fix.names(f)), bs), L.Supply.next(R.Fix.names(f))), n) == Some{bs} : Tl.Body()}:
+  %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), Tr.Tree.add(~T.Bytes(), R.Fix.b(f), L.Supply.next(R.Fix.names(f)), bs), L.Supply.next(R.Fix.names(f))), Some{bs}, Tp.get.same(~T.Bytes(), R.Fix.b(f), L.Supply.next(R.Fix.names(f)), bs)) : {Ro.Bytes.exact(_, n) == Some{bs} : Tl.Body()}
   %e : {Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Ro.size(bs), _), Some{bs}, None{}) == Some{bs} : Tl.Body()}
   %Equal.sym(Bool, Nat.is_eq(Ro.size(bs), Ro.size(bs)), True{}, K.eq.refl(Ro.size(bs))) : {Bool.pick(Maybe<&2, T.Bytes()>, _, Some{bs}, None{}) == Some{bs} : Tl.Body()}
   {==}

@@ -48,6 +48,16 @@ def wait.rule(+ts: List<&2, U32>, u: Ro.Talk, -next: Nn.Talks(), h: Ro.Told.wait
     case Ro.Talk{_, _, _, _, _, _, _, _}:
       h
 
+# the last word is right, with the bytes q
+def Ends(x: Ro.Last, +r: Ro.Run, main: Bool, q: Tl.Body(), t: Ro.Talk, next: Nn.Talks()) -> Type:
+  match x:
+    case Ro.Last.go{}:
+      next(t)
+    case Ro.Last.ask{_}:
+      Ro.Told.ask(r, main, t, q, next)
+    case Ro.Last.wait{ts}:
+      Ro.Told.wait(ts, t, next)
+
 def go.same(u: Ro.Talk, h: {W.wait(u) == Ro.Wait.none{} : Ro.Wait}) -> {La.waited(u, Ro.Wait.none{}, W.asked(u)) == u : Ro.Talk}:
   match u:
     case Ro.Talk{got, sent, lent, wait, open, work, rest, asked}:
@@ -145,7 +155,7 @@ def Reads(q: Tl.Body(), -got: Tl.Body()) -> Data:
 def Pending(x: Ro.Last, q: Tl.Body(), e: Maybe<&2, L.Body>, +y: R.Fix) -> Data:
   match x e:
     case Ro.Last.ask{_} Some{L.Body{+n0, +sz}}:
-      K.P2({L.Link.ask(R.Fix.l0(y)) == None{} : Maybe<&2, L.Body>}, Reads(q, Ne.Body.read(Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n0), sz)))
+      K.P2({L.Link.ask(R.Fix.l0(y)) == None{} : Maybe<&2, L.Body>}, Reads(q, Ro.Bytes.exact(Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n0), sz)))
     case Ro.Last.ask{_} None{}:
       Empty
     case _ None{}:
@@ -335,7 +345,7 @@ def no.more(+y: R.Fix, x: Ro.Last, -q: Tl.Body(), e: L.Body, -G: Type, b: Before
       Empty.absurd(G, g)
 
 # LAW: any last word
-def ends(x: Ro.Last, +y: R.Fix, +q: Tl.Body(), e: Maybe<&2, L.Body>, -next: Nn.Talks(), b: Before(y, x, q, e), h: Tl.Ends(x, R.Fix.r(y), R.Fix.main(y), q, R.Fix.t(y), next)) -> Done(y, x, L.Link.last(x, R.Fix.w(y), R.Fix.l0(y), e), next):
+def ends(x: Ro.Last, +y: R.Fix, +q: Tl.Body(), e: Maybe<&2, L.Body>, -next: Nn.Talks(), b: Before(y, x, q, e), h: Ends(x, R.Fix.r(y), R.Fix.main(y), q, R.Fix.t(y), next)) -> Done(y, x, L.Link.last(x, R.Fix.w(y), R.Fix.l0(y), e), next):
   match x e:
     case Ro.Last.ask{+s} +e1:
       ask.of(y, s, q, e1, next, b, ask.rule(R.Fix.r(y), R.Fix.main(y), R.Fix.t(y), q, next, h))

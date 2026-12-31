@@ -53,7 +53,7 @@ def reads.is(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<
     case Nil{} None{}:
       {==}
     case Con{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, +rest} Some{Ro.Sent{+sent, +lent}}:
-      reads.is(~X, ~read, rest, ns, x, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(ns, sent, k, kids, read(x)(a)(n))))
+      reads.is(~X, ~read, rest, ns, x, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(ns, sent, k, kids, Ro.Bytes.exact(read(x)(a)(n), n))))
     case Con{Ro.Entry.retire{+k}, +rest} Some{Ro.Sent{+sent, +lent}}:
       reads.is(~X, ~read, rest, ns, x, Some{Ro.Sent{Ro.Table.del(~Bo.Item, sent, k), lent}})
     case Con{Ro.Entry.block{Ro.Spot{_, _}, _, _}, _} None{}:

@@ -271,18 +271,27 @@ def run.retire(+f: R.Fix, x: Cur, +k: U32, +bs: Tl.Body(), +rest: List<&2, Tl.Pi
       one(f, x1, x2, Tl.Piece{Ro.Entry.retire{k}, bs}, rest, s, s2, e, {==}, {==}, {==},
         ih(x2)(no)((%Equal.sym(Ro.Sent, Ro.Talk.sent(Nn.under(t, s2)), s2, sent.under(t, s2)) : Sum(rest, R.Fix.ns(f), Some{_}, s); h))(did(f, y, at(f, x2), e, {==}, {==}, si, Bk.retire(y, e, k, lent(t), nw, hp, tk))))
 
+# the place has n bytes, or the block says nothing
+def run.sized(v: Bool, +f: R.Fix, +x: Cur, +a: Nat, +n: Nat, +k: U32, +kids: L.Us(), +bs: T.Bytes(), +rest: List<&2, Tl.Piece>, +s: Ro.Sent, +e: Maybe<&2, L.Body>, +hv: {Nat.is_eq(Ro.size(bs), n) == v : Bool}, +no: Su.Fa(Ne.Heap.is_full(T.Bytes(), after(Con{Tl.Piece{Ro.Entry.block{Ro.Spot{a, n}, k, kids}, Some{bs}}, rest}, heap(x)))), g: Good(f, at(f, x), e),
+  h: Sum(rest, R.Fix.ns(f), Ro.Sent.with(Con{Ro.Spot{a, n}, lent(Cur.t(x))}, Ro.Blocks.add(R.Fix.ns(f), W.sent(Cur.t(x)), k, kids, Bool.pick(Maybe<&2, T.Bytes()>, v, Some{bs}, None{}))), s),
+  ih: @+x2: Cur -> Su.Fa(Ne.Heap.is_full(T.Bytes(), after(rest, heap(x2)))) -> Sum(rest, R.Fix.ns(f), Some{Ro.Talk.sent(Cur.t(x2))}, s) -> Good(f, at(f, x2), e) -> Run(f, x2, rest, s, e)) -> Run(f, x, Con{Tl.Piece{Ro.Entry.block{Ro.Spot{a, n}, k, kids}, Some{bs}}, rest}, s, e):
+  match v:
+    case True{}:
+      run.block(f, x, a, n, k, kids, bs, rest, s, e, K.eq.nat(Ro.size(bs), n, hv), no, g, says.vals(Ro.Blocks.values(W.sent(Cur.t(x)), kids), R.Fix.ns(f), W.sent(Cur.t(x)), k, kids, bs, Con{Ro.Spot{a, n}, lent(Cur.t(x))}, rest, s, {==}, h), ih)
+    case False{}:
+      says.none(Ro.Blocks.values(W.sent(Cur.t(x)), kids), R.Fix.ns(f), W.sent(Cur.t(x)), k, Con{Ro.Spot{a, n}, lent(Cur.t(x))}, rest, s, Run(f, x, Con{Tl.Piece{Ro.Entry.block{Ro.Spot{a, n}, k, kids}, Some{bs}}, rest}, s, e), h)
+
 # LAW: the link takes all blocks of a message in
-def run(ps: List<&2, Tl.Piece>, +f: R.Fix, +x: Cur, +s: Ro.Sent, +e: Maybe<&2, L.Body>, sz: Tl.Sized.all(ps), +no: Su.Fa(Ne.Heap.is_full(T.Bytes(), after(ps, heap(x)))), h: Sum(ps, R.Fix.ns(f), Some{Ro.Talk.sent(Cur.t(x))}, s), g: Good(f, at(f, x), e)) -> Run(f, x, ps, s, e):
-  match ps sz:
-    case Nil{} _:
+def run(ps: List<&2, Tl.Piece>, +f: R.Fix, +x: Cur, +s: Ro.Sent, +e: Maybe<&2, L.Body>, +no: Su.Fa(Ne.Heap.is_full(T.Bytes(), after(ps, heap(x)))), h: Sum(ps, R.Fix.ns(f), Some{Ro.Talk.sent(Cur.t(x))}, s), g: Good(f, at(f, x), e)) -> Run(f, x, ps, s, e):
+  match ps:
+    case Nil{}:
       Tuple{x, Tuple{Tuple{{==}, Tuple{{==}, (%K.some.inj(Ro.Sent, Ro.Talk.sent(Cur.t(x)), s, h) : {Cur.t(x) == Nn.under(Cur.t(x), _) : Ro.Talk}; Equal.sym(Ro.Talk, Nn.under(Cur.t(x), Ro.Talk.sent(Cur.t(x))), Cur.t(x), under.self(Cur.t(x))))}}, g}}
-    case Con{Tl.Piece{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, Some{+bs}}, +rest} Tuple{+hn, +hr}:
-      run.block(f, x, a, n, k, kids, bs, rest, s, e, hn, no, g, says.vals(Ro.Blocks.values(W.sent(Cur.t(x)), kids), R.Fix.ns(f), W.sent(Cur.t(x)), k, kids, bs, Con{Ro.Spot{a, n}, lent(Cur.t(x))}, rest, s, {==},
-          (%sent.is(Cur.t(x)) : Sum(Con{Tl.Piece{Ro.Entry.block{Ro.Spot{a, n}, k, kids}, Some{bs}}, rest}, R.Fix.ns(f), Some{_}, s); h)),
-        (+x2) => no2 => h2 => g2 => run(rest, f, x2, s, e, hr, no2, h2, g2))
-    case Con{Tl.Piece{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, None{}}, +rest} _:
+    case Con{Tl.Piece{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, Some{+bs}}, +rest}:
+      run.sized(Nat.is_eq(Ro.size(bs), n), f, x, a, n, k, kids, bs, rest, s, e, {==}, no, g, (%sent.is(Cur.t(x)) : Sum(Con{Tl.Piece{Ro.Entry.block{Ro.Spot{a, n}, k, kids}, Some{bs}}, rest}, R.Fix.ns(f), Some{_}, s); h),
+        (+x2) => no2 => h2 => g2 => run(rest, f, x2, s, e, no2, h2, g2))
+    case Con{Tl.Piece{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, None{}}, +rest}:
       says.none(Ro.Blocks.values(W.sent(Cur.t(x)), kids), R.Fix.ns(f), W.sent(Cur.t(x)), k, Con{Ro.Spot{a, n}, lent(Cur.t(x))}, rest, s, Run(f, x, Con{Tl.Piece{Ro.Entry.block{Ro.Spot{a, n}, k, kids}, None{}}, rest}, s, e),
         (%sent.is(Cur.t(x)) : Sum(Con{Tl.Piece{Ro.Entry.block{Ro.Spot{a, n}, k, kids}, None{}}, rest}, R.Fix.ns(f), Some{_}, s); h))
-    case Con{Tl.Piece{Ro.Entry.retire{+k}, +bs}, +rest} Tuple{_, +hr}:
+    case Con{Tl.Piece{Ro.Entry.retire{+k}, +bs}, +rest}:
       run.retire(f, x, k, bs, rest, s, e, no, g, (%sent.is(Cur.t(x)) : Sum(Con{Tl.Piece{Ro.Entry.retire{k}, bs}, rest}, R.Fix.ns(f), Some{_}, s); h),
-        (+x2) => no2 => h2 => g2 => run(rest, f, x2, s, e, hr, no2, h2, g2))
+        (+x2) => no2 => h2 => g2 => run(rest, f, x2, s, e, no2, h2, g2))

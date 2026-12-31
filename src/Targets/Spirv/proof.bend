@@ -8,7 +8,8 @@
 #   Link/proofs/laws.bend (L8, Native to the machine),
 #   Build/proofs/{walk_prog,plain_code,plain_frames,status}.bend (L9, Build/program.bend),
 #   Build/proofs/origin.bend (where each function comes from),
-#   Session/Server/proofs/spirv.bend (what a client of the compile server gets),
+#   Session/Server/proofs/{spirv,reuse_spirv}.bend (what a client of the compile server gets, and what a compile makes again),
+#   proofs/edits.bend (the laws of edits and of a client),
 #   proofs/laws.bend (the other laws of src/Targets/Spirv/spec.bend).
 
 import Base
@@ -24,3 +25,5 @@ import ./proofs/laws.bend as LawsProof
 import ./Build/proof.bend as BuildProof
 import ./Build/proofs/origin.bend as OriginProof
 import ../../Session/Server/proofs/spirv.bend as ServerProof
+import ../../Session/Server/proofs/reuse_spirv.bend as ReuseProof
+import ./proofs/edits.bend as EditProof

@@ -6,18 +6,17 @@ TASK: L3: from Tell.is_right (src/Targets/Pair/role.bend) to Link.told (src/Targ
  packet2 has written a generator for such proofs (handover/scripts/gen, dsl.py) and lemmas for a new block, a new call and for the users of the nodes: use them. Do not change files of proofs/link that packet2 is working on (says_*.bend); a new clause of the invariant or a change of inv.bend, whole.bend or link.bend goes through me.
  L2, the message to the outside, is proven on wip/packet (out_law.bend, law message): look at it for the shape.
 
-STATE (after 0fc5afe6)
+STATE. The whole book of 0fc5afe6, before the merge with packet: 109,936 of 109,936 defs. After the merge with 079fb9b4 all told*.bend that changed are found on their reduced books
  The law: told_law.bend, def Law. Proven in told.bend, def told (and def proven : Law). All files told*.bend are found by our solver on their reduced books, none refused.
  The law on Tell.is_right and the names of nest.bend: told_names.bend, defs right, parts, request. They turn Ro.Tell.is_right, Ne.Parts.name and Ne.Last.name for any read into Right, parts and request of told_law.bend.
 
  WHAT CHANGED IN THE STATEMENT after f572f628: Ran has one part more, that the outside is alive (its side is not dead). Without it the law is false: an offer that goes to a dead outside is new
   there, but Link.push does not push to a dead side, so nobody will hear of it (is.submit of inv.bend). The invariant does not say that the outside lives. Link.died is only called for the two roles, so L7/L9 have to carry it.
 
- PREMISES that who uses the law has to give: Sized (a place of n bytes gives n bytes), Room (link and heap not full after it), Quiet (no request waits when there comes one), Ran, Stands, Mains, Tokens.
-  Sized is the open hole of Pair.is_role: nothing there says that read(x)(a)(n) gives n bytes. role.bend could ask for the size, or nest.bend could take it from the bytes.
+ PREMISES that who uses the law has to give: Room (link and heap not full after it), Quiet (no request waits when there comes one), Ran, Stands, Mains, Tokens.
+  Sized is no premise any more: Bytes.exact of role.bend says it.
 
- THE MERGE with wip/packet: Link.taken is not the same there (it also ends the wait of the side). Two places know it: told_side.bend (stop, start: the side after with_runs) and told.bend (asks.at gives the side to taken.ask).
-  to_taken.bend is the small step for the old Link.taken; the op is in handover/scripts/gen/l3.py. The other defs of link.bend and role.bend that changed there are not used here, but for Offer.is_real, a black box.
+ MERGED: packet had a fold over the notes too (told_notes.bend of a611efa9). Nothing but src/main.bend used it, and told.bend stands on the one here, so that one is gone from the tree.
 
  The files: told_state (the state between two words, what the others see), told_side (the step of the role is taken in), told_first (the request is in the heap first), told_run (all blocks; told_block, told_keys, told_kids,
   told_heap: one of them), told_notes (all notes; told_end: a call ends; told_word: an offer is dropped; told_fork: an offer), told_ends (each last word; told_waits, told_ask, told_last).

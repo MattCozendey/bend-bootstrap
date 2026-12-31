@@ -46,6 +46,7 @@ import ./stand_size.bend as Sz
 import ./store_ops.bend as So
 import ./store_steps.bend as Sp
 import ./trace.bend as Tc
+import ../../Code/impl.bend as Cd
 
 def Fs() -> Data:
   Od.Fns()
@@ -77,12 +78,25 @@ def parts.le(+s: Nat, +a: Nat, +b: Nat, +t: Nat, +f: Nat, +r: Nat, +h: Z.Le(a, f
   %Equal.sym(Nat, Nat.add(s, Nat.add(a, b)), Nat.add(b, Nat.add(a, s)), one) : Z.Le(_, Nat.add(b, Nat.add(t, Nat.add(f, rs))))
   K.le.mono(b, Nat.add(a, s), Nat.add(t, Nat.add(f, rs)), K.le.trans(Nat.add(a, s), Nat.add(f, rs), Nat.add(t, Nat.add(f, rs)), Z.le.both(a, f, s, rs, h, K.le.right(r, s)), K.le.right(t, Nat.add(f, rs))))
 
+def whole.is(+bs: Fs()) -> {Con{Fl.Boot(bs), Con{M.Turn(), bs}} == Ff.Whole(bs) : Fs()}:
+  {==}
+
+# for any bodies, so that a checker does not count the pieces of boot and turn
+def all.three(+b: Cd.Body, +t: Cd.Body, +bs: Fs()) -> {Rc.All(Con{b, Con{t, bs}}) == Nat.add(Fu.Ps(b), Nat.add(Fu.Ps(t), Rc.All(bs))) : Nat}:
+  {==}
+
+def prog.open(+es: Fe.Es(), +g: Ch.Reg(), +rt: Fs(), +st: Fs()) -> {Od.Cat(Ch.Flat(G.Reg.edits(Fs(), es, g)), Od.Cat(rt, st)) == New(es, g, rt, st) : Fs()}:
+  {==}
+
 def coming.le(+es: Fe.Es(), +g: Ch.Reg(), +rt: Fs(), +st: Fs(), +ig: G.Is(Fs(), g), +fair: Tu.Fair(Fs(), es, g)) -> Z.Le(Sg.Coming(g, rt, st, es), Rc.All(Ff.Whole(New(es, g, rt, st)))):
   +lst = G.Reg.edits(Fs(), es, g)
   +bs = New(es, g, rt, st)
   +b = Fu.Ps(Fl.Boot(bs))
   +t = Fu.Ps(M.Turn())
   +f = Rc.All(Ch.Flat(lst))
+  %whole.is(bs) : Z.Le(Sg.Coming(g, rt, st, es), Rc.All(_))
+  %Equal.sym(Nat, Rc.All(Con{Fl.Boot(bs), Con{M.Turn(), bs}}), Nat.add(b, Nat.add(t, Rc.All(bs))), all.three(Fl.Boot(bs), M.Turn(), bs)) : Z.Le(Sg.Coming(g, rt, st, es), _)
+  %prog.open(es, g, rt, st) : Z.Le(Sg.Coming(g, rt, st, es), Nat.add(b, Nat.add(t, Rc.All(_))))
   %Equal.sym(Nat, Rc.All(Od.Cat(Ch.Flat(lst), Od.Cat(rt, st))), Nat.add(f, Rc.All(Od.Cat(rt, st))), Sg.all.cat(Ch.Flat(lst), Od.Cat(rt, st))) : Z.Le(Sg.Coming(g, rt, st, es), Nat.add(b, Nat.add(t, _)))
   %Equal.sym(Nat, Rc.All(Od.Cat(rt, st)), Nat.add(Rc.All(rt), Rc.All(st)), Sg.all.cat(rt, st)) : Z.Le(Sg.Coming(g, rt, st, es), Nat.add(b, Nat.add(t, Nat.add(f, _))))
   parts.le(Rc.All(st), Rc.Added(es), b, t, f, Rc.All(rt), Sg.added.le(es, lst, g, G.edits.is(Fs(), es, g, ig), fair, Sg.ends.all(es, g, g, ig, fair)))
@@ -95,8 +109,15 @@ def double.twice(n: Nat) -> {Nat.double(n) == Nat.add(n, n) : Nat}:
       %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), K.add.succ(p, p)) : {Nat.double(1n+p) == 1n+_ : Nat}
       Equal.cong(Nat, Nat, x => 1n+1n+x, Nat.double(p), Nat.add(p, p), double.twice(p))
 
+# for any limit l, so that a checker does not count to the real one
+def four.fits(+l: Nat, h: {N.fits(30n, l) == True{} : Bool}) -> {N.fits(Nu.n32(), Z.Four(l)) == True{} : Bool}:
+  Dou.fits.times2(2n, 30n, l, h)
+
+def small.at(+l: Nat, +n: Nat, +h: Z.Le(n, Z.Four(l)), f: {N.fits(30n, l) == True{} : Bool}) -> P.Small(n):
+  N.fits.le(Nu.n32(), n, Z.Four(l), h, four.fits(l, f))
+
 def four.small(+n: Nat, +h: Z.Le(n, Z.Four(Sz.Lim()))) -> P.Small(n):
-  N.fits.le(Nu.n32(), n, Z.Four(Sz.Lim()), h, Dou.fits.times2(2n, 30n, Sz.Lim(), Z.low.fits(Ff.Lim(), Z.High(Ff.Lim()), {==})))
+  small.at(U32.to_nat(Ff.Lim()), n, h, Z.low.fits(Ff.Lim(), Z.High(Ff.Lim()), {==}))
 
 def under.two(+a: Nat, +b: Nat, +h: Sg.Twice(a, b), +le: Z.Le(Nat.add(5n, b), Sz.Lim())) -> Sg.Twice(a, Sz.Lim()):
   K.le.trans(a, Nat.double(b), Nat.double(Sz.Lim()), h, K.double.le(b, Sz.Lim(), K.le.trans(b, Nat.add(5n, b), Sz.Lim(), K.le.right(5n, b), le)))

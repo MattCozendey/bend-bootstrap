@@ -58,7 +58,7 @@ def reads(ps: List<&2, Piece>, +ns: Bo.Names, s: Maybe<&2, Ro.Sent>) -> Maybe<&2
     case Nil{} now:
       now
     case Con{Piece{Ro.Entry.block{Ro.Spot{+a, +n}, k, kids}, bs}, rest} Some{Ro.Sent{sent, lent}}:
-      reads(rest, ns, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(ns, sent, k, kids, bs)))
+      reads(rest, ns, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(ns, sent, k, kids, Ro.Bytes.exact(bs, n))))
     case Con{Piece{Ro.Entry.retire{k}, _}, rest} Some{Ro.Sent{sent, lent}}:
       reads(rest, ns, Some{Ro.Sent{Ro.Table.del(~Bo.Item, sent, k), lent}})
     case Con{_, _} None{}:
@@ -69,8 +69,8 @@ def Ends(x: Ro.Last, +r: Ro.Run, main: Bool, q: Body(), t: Ro.Talk, next: Nn.Tal
   match x:
     case Ro.Last.go{}:
       next(t)
-    case Ro.Last.ask{_}:
-      Ro.Told.ask(r, main, t, q, next)
+    case Ro.Last.ask{Ro.Spot{_, +n}}:
+      Ro.Told.ask(r, main, t, Ro.Bytes.exact(q, n), next)
     case Ro.Last.wait{ts}:
       Ro.Told.wait(ts, t, next)
 
@@ -79,35 +79,6 @@ def Right(m: Message, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +t: Ro.Talk, next:
   match m:
     case Message{ps, notes, last, q}:
       Sigma<Ro.Sent, s => {reads(ps, ns, Some{Ro.Talk.sent(t)}) == Some{s} : Maybe<&2, Ro.Sent>} & Ro.Sent.next(t, s, u => Ro.Notes.are_right(notes, r, main, u, v => Ends(last, r, main, q, v, next)))>
-
-# a place of n bytes has n bytes
-def Sized.at(bs: Body(), +n: Nat) -> Data:
-  match bs:
-    case Some{b}:
-      {Ro.size(b) == n : Nat}
-    case None{}:
-      Unit
-
-def Sized.piece(p: Piece) -> Data:
-  match p:
-    case Piece{Ro.Entry.block{Ro.Spot{_, n}, _, _}, bs}:
-      Sized.at(bs, n)
-    case Piece{Ro.Entry.retire{_}, _}:
-      Unit
-
-def Sized.all(ps: List<&2, Piece>) -> Data:
-  match ps:
-    case Nil{}:
-      Unit
-    case Con{p, rest}:
-      K.P2(Sized.piece(p), Sized.all(rest))
-
-def Sized(m: Message) -> Data:
-  match m:
-    case Message{ps, _, Ro.Last.ask{Ro.Spot{_, n}}, q}:
-      K.P2(Sized.all(ps), Sized.at(q, n))
-    case Message{ps, _, _, _}:
-      Sized.all(ps)
 
 # What the pair does with it
 # --------------------------
@@ -222,7 +193,7 @@ def Gives(r: Ro.Run, +as: List<&2, T.Bytes()>, q: T.Bytes(), ns: List<&2, Nat>) 
 
 # the link has the request q of main, to be said
 def Asks.at(+f: R.Fix, +y: R.Fix, +n: U32, +size: Nat, +q: T.Bytes(), +ns: List<&2, Nat>) -> Data:
-  K.P2({L.Link.ask(R.Fix.l0(y)) == Some{L.Body{n, size}} : Maybe<&2, L.Body>}, K.P2({Ne.Body.read(Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n), size) == Some{q} : Body()},
+  K.P2({L.Link.ask(R.Fix.l0(y)) == Some{L.Body{n, size}} : Maybe<&2, L.Body>}, K.P2({Ro.Bytes.exact(Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n), size) == Some{q} : Body()},
     K.P2(Gives(R.Fix.r(f), W.asked(R.Fix.t(f)), q, ns), K.P2({W.asked(R.Fix.t(y)) == List.append(&2, T.Bytes(), W.asked(R.Fix.t(f)), [q]) : List<&2, T.Bytes()>}, K.P2(So(R.Fix.main(f)), {W.wait(R.Fix.t(y)) == Ro.Wait.response{} : Ro.Wait})))))
 
 def Closed(x: Ro.Last, +f: R.Fix, +y: R.Fix) -> Type:
@@ -259,5 +230,5 @@ def Told(+f: R.Fix, +last: Ro.Last, x: Now, next: Nn.Talks()) -> Type:
 
 # LAW, proven in told.bend: when a role that ran says a right message, the link after it is right for the talk after it, and the others see nothing of it
 def Law(-u: Unit) -> Type:
-  @+f: R.Fix -> @+m: Message -> @-N: Nn.Talks() -> Rc.Mains(f) -> Stands(f) -> Ran(f) -> Quiet(m, R.Fix.l0(f)) -> Sized(m) -> Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) ->
+  @+f: R.Fix -> @+m: Message -> @-N: Nn.Talks() -> Rc.Mains(f) -> Stands(f) -> Ran(f) -> Quiet(m, R.Fix.l0(f)) -> Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) ->
     Room(now(m, R.Fix.l0(f), R.Fix.w(f), heap(f))) -> Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), N) -> Told(f, Message.last(m), now(m, R.Fix.l0(f), R.Fix.w(f), heap(f)), N)

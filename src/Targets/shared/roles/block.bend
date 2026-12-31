@@ -237,11 +237,15 @@ def Entry.child() -> Nt.Exp:
 def Entry.offer(n: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.add{}, Rt.N(17n), Nt.Exp.op{Nt.Op.mul{}, Rt.N(256n), n}}
 
+# the same as Block.write, for a row of at most 1 + e words, where e is no more than m
+def Block.write.most(b: Nat, +p: Nt.Exp, w: Nt.Exp, m: Nat, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  +z = Rt.Plus(p, Rt.N(1n+m))
+  Nt.Ins.store{z, 0n, w, Nt.Ins.store{z, 1n, Rt.N(0n), Nt.Ins.call{Code.next(b), [p, Rt.N(0n), Rt.Plus(z, Rt.N(2n)), z, e], c}}}
+
 # bind the place after the row of the value w, of at most 1 + m words, from the address p on. It
 # takes 3 + 3m words of the memory there
-def Block.write(b: Nat, +p: Nt.Exp, w: Nt.Exp, +m: Nat, c: Nt.Ins) -> Nt.Ins:
-  +z = Rt.Plus(p, Rt.N(1n+m))
-  Nt.Ins.store{z, 0n, w, Nt.Ins.store{z, 1n, Rt.N(0n), Nt.Ins.call{Code.next(b), [p, Rt.N(0n), Rt.Plus(z, Rt.N(2n)), z, Rt.N(m)], c}}}
+def Block.write(b: Nat, p: Nt.Exp, w: Nt.Exp, +m: Nat, c: Nt.Ins) -> Nt.Ins:
+  Block.write.most(b, p, w, m, Rt.N(m), c)
 
 # The reader
 # ----------

@@ -2,7 +2,7 @@
 # ================================
 #
 # One target runs the first role, another one the second, and a link joins them. For the outside the three are one role. The second is always
-# a helper. The first is main or a helper, as the pair is. In each step the pair hears a row of commands, takes in the step of one role, starts the next step
+# a helper. The first is main or a helper, as the pair is. In each step the pair hears a row of commands, takes in the steps of no role, one or both, starts the next step
 # of both, and says in one message all that the outside must hear.
 
 import Base
@@ -198,13 +198,17 @@ def Entries.lend(es: List<&2, Ro.Entry>, xs: List<&2, Ro.Spot>) -> List<&2, Ro.S
 # --------
 
 # What the pair does in one step. All of it is free, and the law holds for each list of choices.
-# who: whose step is taken in. live, mapped: what the host protects in that step, and whether it read its input in place. places: who gets the calls that come now, one after
-# the other. evicts: cells or keys that a side gives up, although they are still of use. is_lost: the machine of who is lost
+# takes: whose steps are taken in, one after the other, before anything starts. places: who gets the calls that come now, one after
+# the other. evicts: cells or keys that a side gives up, although they are still of use
 type Evict is Data:
   Evict{w: L.Who, cell: U32}
 
+# live, mapped: what the host protects in the step of who, and whether it read its input in place. is_lost: the machine of who is lost
+type Take is Data:
+  Take{who: L.Who, live: H.Live, mapped: Bool, is_lost: Bool}
+
 type Choice is Data:
-  Choice{who: L.Who, live: H.Live, mapped: Bool, places: List<&2, L.Who>, evicts: List<&2, Evict>, is_lost: Bool}
+  Choice{takes: List<&2, Take>, places: List<&2, L.Who>, evicts: List<&2, Evict>}
 
 def Evicts.give_up(es: List<&2, Evict>, l: L.Link) -> L.Link:
   match es:
@@ -213,7 +217,7 @@ def Evicts.give_up(es: List<&2, Evict>, l: L.Link) -> L.Link:
 
 # main does all by itself
 def Choice.last() -> Choice:
-  Choice{L.Who.one{}, Live.none(), False{}, Nil{}, Nil{}, False{}}
+  Choice{[Take{L.Who.one{}, Live.none(), False{}, False{}}], Nil{}, Nil{}}
 
 type Next is Data:
   Next{c: Choice, is_last: Bool, rest: List<&2, Choice>}
@@ -269,15 +273,10 @@ def Both.start(~Da: Data, ~Db: Data, ~A: Data, ~B: Data, ~start_a: T.Bytes() -> 
     case Con{m, rest}: Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, F.Bytes.unpack(rest), Nat.is_eq(Word.to_nat(8n, m), 1n), d)
     case Nil{}: Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, None{}, False{}, d)
 
-def Body.read(x: Maybe<&2, T.Bytes()>, n: Nat) -> Maybe<&2, T.Bytes()>:
-  match x:
-    case Some{+bs}: Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Ro.size(bs), n), Some{bs}, None{})
-    case None{}: None{}
-
 # the address of a block is the number of its body
 def Both.read(~A: Data, ~B: Data, x: Both<A, B>, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
   match x:
-    case Both{_, _, _, h, _, _, _}: Body.read(Heap.get(~T.Bytes(), h, U32.from_nat(a)), n)
+    case Both{_, _, _, h, _, _, _}: Ro.Bytes.exact(Heap.get(~T.Bytes(), h, U32.from_nat(a)), n)
 
 def Pulses(-A: Data, -B: Data) -> Data:
   Maybe<&2, H.Pulse<Both<A, B>>>
@@ -343,58 +342,70 @@ def Both.say(~A: Data, ~B: Data, +x: Both<A, B>, es: List<&2, Evict>, is_last: B
 def Both.is_main(~A: Data, ~B: Data, x: Both<A, B>, w: L.Who) -> Bool:
   L.Link.main(Both.link(~A, ~B, x)) && L.Who.is_same(w, L.Who.one{})
 
-def Both.end.if(~A: Data, ~B: Data, is_over: Bool, +x: Both<A, B>, w: L.Who, o: Oc.Outcome, es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
+# next: what the pair does after this take
+
+def Both.end.if(~A: Data, ~B: Data, is_over: Bool, +x: Both<A, B>, w: L.Who, o: Oc.Outcome, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
   match is_over:
     case True{}: Some{H.Pulse.end{x, o}}
-    case False{}: Both.say(~A, ~B, Both.with_link(~A, ~B, x, L.Link.died(Both.link(~A, ~B, x), w)), es, is_last)
+    case False{}: next(Both.with_link(~A, ~B, x, L.Link.died(Both.link(~A, ~B, x), w)))
 
 # the role w ended with o. The pair ends with its main, and lives on without a helper
-def Both.end(~A: Data, ~B: Data, +x: Both<A, B>, +w: L.Who, o: Oc.Outcome, es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
-  Both.end.if(~A, ~B, Both.is_main(~A, ~B, x, w), x, w, o, es, is_last)
+def Both.end(~A: Data, ~B: Data, +x: Both<A, B>, +w: L.Who, o: Oc.Outcome, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
+  Both.end.if(~A, ~B, Both.is_main(~A, ~B, x, w), x, w, o, next)
 
-def Tell.heard(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, t: Maybe<&2, Ro.Tell>, y: X, x: Both<A, B>, w: L.Who, es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
+def Tell.heard(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, t: Maybe<&2, Ro.Tell>, y: X, x: Both<A, B>, w: L.Who, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
   match t:
-    case Some{t}: Both.say(~A, ~B, Both.told(~A, ~B, ~X, ~read, t, y, x, w), es, is_last)
+    case Some{t}: next(Both.told(~A, ~B, ~X, ~read, t, y, x, w))
     case None{}: Some{H.Pulse.end{x, Oc.Outcome.unsupported{}}}
 
 # a step of w. put: the pair with the role after it
-def Both.taken(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: Maybe<&2, H.Pulse<X>>, put: X -> Both<A, B>, w: L.Who, es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
+def Both.taken(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: Maybe<&2, H.Pulse<X>>, put: X -> Both<A, B>, w: L.Who, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
   match p:
     # a forbidden write of a role is one of the pair
     case None{}: None{}
-    case Some{H.Pulse.reply{+y, bs}}: Tell.heard(~A, ~B, ~X, ~read, Rd.Tell.read(bs), y, put(y), w, es, is_last)
-    case Some{H.Pulse.end{y, o}}: Both.end(~A, ~B, put(y), w, o, es, is_last)
+    case Some{H.Pulse.reply{+y, bs}}: Tell.heard(~A, ~B, ~X, ~read, Rd.Tell.read(bs), y, put(y), w, next)
+    case Some{H.Pulse.end{y, o}}: Both.end(~A, ~B, put(y), w, o, next)
 
 def Both.act(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
   ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach,
-  act: L.Act, x: Both<A, B>, f: Nat, live: H.Live, mapped: Bool, es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
+  act: L.Act, x: Both<A, B>, f: Nat, live: H.Live, mapped: Bool, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
   match act x:
     case L.Act.take{L.Who.one{}} Both{a, b, l, h, Held{+lent, row}, xb, choices}:
       Both.taken(~A, ~B, ~A, ~read_a, drive_a(Live.of(live, Ro.Lent.by(gives_a, lent)))(Mapped.of(takes_a, mapped))(f)(a)(row),
-        y => Both{y, b, L.Link.taken(l, L.Who.one{}), h, Held{lent, Nil{}}, xb, choices}, L.Who.one{}, es, is_last)
+        y => Both{y, b, L.Link.taken(l, L.Who.one{}), h, Held{lent, Nil{}}, xb, choices}, L.Who.one{}, next)
     case L.Act.take{_} Both{a, b, l, h, xa, Held{+lent, row}, choices}:
       Both.taken(~A, ~B, ~B, ~read_b, drive_b(Live.of(live, Ro.Lent.by(gives_b, lent)))(Mapped.of(takes_b, mapped))(f)(b)(row),
-        y => Both{a, y, L.Link.taken(l, L.Who.two{}), h, xa, Held{lent, Nil{}}, choices}, L.Who.two{}, es, is_last)
-    case L.Act.wake{c} +y: Both.say(~A, ~B, Both.with_link(~A, ~B, y, L.Link.wake(Both.link(~A, ~B, y), c)), es, is_last)
-    case L.Act.idle{} y: Both.say(~A, ~B, y, es, is_last)
+        y => Both{a, y, L.Link.taken(l, L.Who.two{}), h, xa, Held{lent, Nil{}}, choices}, L.Who.two{}, next)
+    case L.Act.wake{c} +y: next(Both.with_link(~A, ~B, y, L.Link.wake(Both.link(~A, ~B, y), c)))
+    case L.Act.idle{} y: next(y)
 
 def Both.acting(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
   ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach,
-  y: L.Acting, x: Both<A, B>, f: Nat, live: H.Live, mapped: Bool, es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
+  y: L.Acting, x: Both<A, B>, f: Nat, live: H.Live, mapped: Bool, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
   match y:
-    case L.Acting{l, act}: Both.act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, act, Both.with_link(~A, ~B, x, l), f, live, mapped, es, is_last)
+    case L.Acting{l, act}: Both.act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, act, Both.with_link(~A, ~B, x, l), f, live, mapped, next)
 
-def Both.turn(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+def Both.take(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
   ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach,
-  is_lost: Bool, w: L.Who, live: H.Live, mapped: Bool, es: List<&2, Evict>, is_last: Bool, f: Nat, +x: Both<A, B>) -> Pulses(A, B):
-  match is_lost w:
-    case True{} L.Who.one{}: Both.end(~A, ~B, x, L.Who.one{}, Oc.Outcome.no_result{}, es, is_last)
-    case True{} L.Who.two{}: Both.end(~A, ~B, x, L.Who.two{}, Oc.Outcome.no_result{}, es, is_last)
-    case _ v:
-      Both.acting(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, L.Link.act(Both.link(~A, ~B, x), v), x, f, live, mapped, es, is_last)
+  t: Take, f: Nat, +x: Both<A, B>, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
+  match t:
+    case Take{L.Who.one{}, _, _, True{}}: Both.end(~A, ~B, x, L.Who.one{}, Oc.Outcome.no_result{}, next)
+    case Take{L.Who.two{}, _, _, True{}}: Both.end(~A, ~B, x, L.Who.two{}, Oc.Outcome.no_result{}, next)
+    case Take{w, live, mapped, _}:
+      Both.acting(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, L.Link.act(Both.link(~A, ~B, x), w), x, f, live, mapped, next)
+
+def Both.takes(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
+  ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach,
+  ts: List<&2, Take>, +f: Nat, x: Both<A, B>, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
+  match ts:
+    case Nil{}: next(x)
+    case Con{t, rest}:
+      Both.take(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, t, f, x,
+        y => Both.takes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, rest, f, y, next))
 
 def Row.heard(~A: Data, ~B: Data, s: Says<T.Bytes()>, x: Both<A, B>, places: List<&2, L.Who>, rest: List<&2, Choice>) -> Both<A, B>:
   match s x:
@@ -409,9 +420,9 @@ def Both.next(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes(
   ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach,
   n: Next, row: List<&2, Ro.Say<T.Bytes()>>, f: Nat, +x: Both<A, B>) -> Pulses(A, B):
   match n:
-    case Next{Choice{w, live, mapped, places, es, is_lost}, is_last, rest}:
-      Both.turn(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, is_lost, w, live, mapped, es, is_last, f,
-        Row.heard(~A, ~B, Says.name(~T.Bytes(), ~Ro.size, row, Says{Both.heap(~A, ~B, x), Nil{}}), x, places, rest))
+    case Next{Choice{ts, places, es}, is_last, rest}:
+      Both.takes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ts, f,
+        Row.heard(~A, ~B, Says.name(~T.Bytes(), ~Ro.size, row, Says{Both.heap(~A, ~B, x), Nil{}}), x, places, rest), y => Both.say(~A, ~B, y, es, is_last))
 
 def Both.hear(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
