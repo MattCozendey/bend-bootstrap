@@ -1279,13 +1279,14 @@ def Wishes() -> Sh.Code:
       Ma.Let(Wish(), Ma.Join(Ma.Lt(Ma.Add(Ma.Add(V(T2()), K(U32.shrn(Stop.bytes(), 1n))), Ma.Shl(M(K(At.many())), 18)), Ma.Shr(V(T()), 1)),
         Ma.Join(Ma.And(Ma.Ne(Ma.Add(M(K(At.full())), Used.full()), K(0)), Ma.Lt(Ma.Shr(V(T2()), 1), V(T()))), Ma.Lt(M(K(At.many())), Pieces.most()))), Early())))
 
-# the first lane at the start of a dispatch
+# the first lane at the start of a dispatch. It offers, and shows its cells, only while there are pieces: the checkpoint has a nursery that starts where
+# that of one lane does
 def Owner.start() -> Sh.Code:
   Seq(When(M(K(At.asks())), Ma.Put(0, Ma.Add(K(30), Ma.Shl(M(K(At.asks())), 2)), Sh.Exp.at{0, K(4)}, Hold(K(At.asks()), K(0), Ma.End()))),
   Seq(When(Ma.Eq(V(Mode()), K(Mode.many())), Hold(K(At.used()), V(T2()), Hold(K(U32.add(At.used(), 1)), V(U0()), Hold(K(At.free()), Bits.count(V(FL()), V(FH())), When(Ma.Ge(M(K(At.many())), Width()), Hold(K(At.away.now()), K(1), Ma.End())))))),
     Seq(When(Ma.Eq(V(Mode()), K(Mode.asked())), Pieces.answer()),
     Seq(When(Ma.Eq(M(K(At.short())), K(2)), Sh.Code.if{Ma.Lt(Reg(Pages.all()), Sh.Exp.at{0, K(4)}), Ma.Put(0, K(Pages.all()), Sh.Exp.at{0, K(4)}, Hold(K(At.short()), K(0), Ma.End())), Hold(K(At.short()), K(3), Ma.End()), Ma.End()}),
-    When(Ma.Eq(V(Mode()), K(Mode.many())), Wishes())))))
+    Sh.Code.if{Ma.Eq(V(Mode()), K(Mode.many())), Wishes(), Ma.Let(Allowed(), K(0), Ma.End()), Ma.End()}))))
 
 # what a lane reads first; then the board, when it needs that
 def Group.start() -> Sh.Code:
