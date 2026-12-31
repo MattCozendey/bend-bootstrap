@@ -331,11 +331,11 @@ def first.on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0
       lift(0n, N.Prog.two(g), yb, Runs(N.All.tasks(a), 0n), Gc.And(Runs(N.All.tasks(a), 0n), L.Open.on(N.Turn{g, q, s, r, e, w}, 0n, w0, a, yb)), y => (y, on), root(g, q, s, r, e, w, a, cs, yb, p, k, c, sm, vs, i, x))
 
 # LEMMA
-def first(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +vs: Ro.View(N.Prog.two(g), yb), h: L.Open(N.Turn{g, q, s, r, e, w}, 0n, w0, a, yb)) -> Gc.Alt(S.Link.is(yb, N.Prog.two(g), G.At.epoch(), U32.inc(e)), First(N.Turn{g, q, s, r, e, w}, w0, a, yb)):
+def first(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +vs: Ro.View(N.Prog.two(g), yb), h: L.Open(N.Turn{g, q, s, r, e, w}, 0n, w0, a, yb)) -> Gc.Alt(Gc.And(S.Link.is(yb, N.Prog.two(g), G.At.epoch(), U32.inc(e)), S.Yes(U32.is_lt(e, 4294967294))), First(N.Turn{g, q, s, r, e, w}, w0, a, yb)):
   match h:
     case Tuple{Tuple{Inl{+on}, _}, _}:
       Inr{first.on(g, q, s, r, e, w, w0, a, yb, sm, vs, on, on)}
-    case Tuple{Tuple{Inr{Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{x, _}, _}}}}}}}}}}, _}, _}:
-      Inl{x}
+    case Tuple{Tuple{Inr{Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{x, _}, Tuple{_, Tuple{y, _}}}}}}}}}}}}, _}, _}:
+      Inl{(x, y)}
     case Tuple{Tuple{Inr{Inr{Tuple{Tuple{+c, Tuple{+ck, Tuple{_, x}}}, _}}}, _}, _}:
       Inr{halted(g, q, c, ck, yb, Gc.And(Runs(N.All.tasks(a), 0n), L.Open.on(N.Turn{g, q, s, r, e, w}, 0n, w0, a, yb)), x)}
