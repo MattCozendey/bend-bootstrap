@@ -407,3 +407,12 @@ def offer.lane(+xs: List<&2, U32>, +l: Nat, +j: Nat, +k: Nat, h: As.Takes(xs, l,
   match h:
     case Tuple{_, Tuple{_, c}}:
       there(j, xs, k, c)
+
+def before(j: Nat, l: Nat, h: Gc.Le(1n+j, l)) -> {Nat.is_eq(j, l) == False{} : Bool}:
+  match j l h:
+    case j 0n no:
+      K.ff({Nat.is_eq(j, 0n) == False{} : Bool}, no)
+    case 0n 1n+_ _:
+      {==}
+    case 1n+a 1n+b h:
+      before(a, b, h)
