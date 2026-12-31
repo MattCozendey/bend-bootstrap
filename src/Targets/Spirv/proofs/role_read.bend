@@ -288,7 +288,7 @@ def look.of(ok: Bool, +bs: MB(), +out: T.Bytes(), h: {Nt.State.read.if(ok, bs) =
     case False{}: K.none.some(T.Bytes(), K.P2({False{} == True{} : Bool}, {bs == Some{out} : MB()}), out, h)
 
 # LEMMA
-def slice.is(+a: Nat, +k: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +out: T.Bytes(), +n: Re.Nums, +m: Mm.Buffers, +hw: Sa.Words(ws, n, m, 1, 0n), hc: Sa.Counts(m, 1, Nms.n16(), pg),
+def slice.is(+a: Nat, +k: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +out: T.Bytes(), +n: Re.Nums, +m: Mm.Buffers, +hw: Sa.Words(ws, n, m, 1, 0n), hc: Sa.Counts(True{}, m, 1, Nms.n16(), pg),
   h: {Nt.State.read.if(Nat.is_le(Nt.Byte.words(Nat.add(a, k)), Nat.mul(pg, Nt.Page.words())), Nt.Mem.bytes(k, a, 0n, ws, pg)) == Some{out} : MB()}) ->
   {Maybe.bind(&2, Mm.Buffer, T.Bytes(), Mm.Buffers.at(m, 1), b => Sh.Spirv.slice(a, k, b)) == Some{out} : MB()}:
   (+q, (+le, (+lt, (+hsz, _)))) = hc

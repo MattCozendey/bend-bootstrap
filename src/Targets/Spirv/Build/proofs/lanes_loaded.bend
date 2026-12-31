@@ -42,6 +42,7 @@ import ../group.bend as Bg
 import ./lanes_boot.bend as Lo
 import ./lanes_bodies.bend as Lb
 import ./lanes_homes.bend as Lh
+import ./lanes_host.bend as Ho
 import ./lanes_words.bend as Lw
 import ./lanes_walked.bend as Lk
 import ./lanes_source.bend as Ls
@@ -142,7 +143,7 @@ def linked(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +e: {Bg.Program
 # The memory
 # ----------
 
-def env.at(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code: List<&2, U32>, +valid: {Va.Program.is_valid(Se.Prog(c), os) == True{} : Bool}, +o: Se.Of(c, bs, True{}, ms), x: Lk2.Fits(bs, True{}, code)) ->
+def env.at(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code: List<&2, U32>, +valid: {Va.Program.is_valid(Re.Marks.has_host(ms), Se.Prog(c), os) == True{} : Bool}, +o: Se.Of(c, bs, True{}, ms), x: Lk2.Fits(bs, True{}, code)) ->
   Ic.ProgEnv(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), ms, Sv.Spirv.first(code)):
   ((+t24, +fits), (+e, (+d, +fit))) = x
   +nn = Lk2.Nums(bs, True{}, ms)
@@ -151,22 +152,26 @@ def env.at(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code:
       Se.placed(bs, True{}, ms, Sv.Spirv.first(code), Fr.lens(Ly.Source.here(nn, c), bs, nn, o, Fr.source.full(c, nn)), d, (%e : De.Code(_, Sv.Spirv.first(code), 0); Dp.first.code(code, fits)))))
 
 # LEMMA: the first buffers have the program
-def env(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code: List<&2, U32>, +valid: {Va.Program.is_valid(Se.Prog(c), os) == True{} : Bool}, +o: Se.Of(c, bs, True{}, ms),
+def env(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code: List<&2, U32>, +valid: {Va.Program.is_valid(Re.Marks.has_host(ms), Se.Prog(c), os) == True{} : Bool}, +o: Se.Of(c, bs, True{}, ms),
   +e: {Bg.Program.code(bs, True{}, Lk2.Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Ic.ProgEnv(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), ms, Sv.Spirv.first(code)):
   env.at(c, os, bs, ms, code, valid, o, Lk2.code.is(bs, True{}, code, e))
 
+def host(+y: Rt.Layout, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +ms: Re.Marks(), e: {ms == Pr.Marks(y, st, ps) : Re.Marks()}) -> {Re.Marks.has_host(There(ms)) == True{} : Bool}:
+  %Equal.sym(Re.Marks(), ms, Pr.Marks(y, st, ps), e) : {Re.Marks.has_host(There(_)) == True{} : Bool}
+  Ho.homes(Pr.Homes(ps, y, st))
+
 def loaded.of(+bs: Bs(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, U32>, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +lim: Gc.Lim, +max: Nat, +os: List<&2, Nat>, +v: Mm.Buffers,
-  +valid: {Va.Program.is_valid(Se.Prog(Pr.Source(y, st, ps)), os) == True{} : Bool}, +s3: Bl.Same3(Sv.Spirv.first(code), v), h: Made(bs, n, y, top, two, ms, code, st, ps)) ->
+  +valid: {Va.Program.is_valid(True{}, Se.Prog(Pr.Source(y, st, ps)), os) == True{} : Bool}, +s3: Bl.Same3(Sv.Spirv.first(code), v), h: Made(bs, n, y, top, two, ms, code, st, ps)) ->
   Pr.Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), n, y, top, two, ms, v):
   ((+e, +o), ((+en, +em), (+et, +ew))) = h
   +c = Pr.Source(y, st, ps)
   %Equal.sym(Re.Nums, n, Lk2.Nums(bs, True{}, ms), en) : Pr.Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), _, y, top, two, ms, v)
   (({==}, {==}), ((em, {==}), (ew, (os, (%Equal.sym(Nat, top, Lk2.Top(bs), et) : Ic.ProgEnv(c, os, _, Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), There(ms), v);
-    Sn.prog_env.same3(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), There(ms), Sv.Spirv.first(code), v, s3, env(c, os, bs, There(ms), code, valid, o, e)))))))
+    Sn.prog_env.same3(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), There(ms), Sv.Spirv.first(code), v, s3, env(c, os, bs, There(ms), code, Mr.valid.host(Se.Prog(c), os, There(ms), host(y, st, ps, ms, em), valid), o, e)))))))
 
 # LAW: buffers whose buffer 3 is that of the start have the program, if its source is valid
 def loaded(+n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, U32>, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +lim: Gc.Lim, +max: Nat, +os: List<&2, Nat>, +v: Mm.Buffers,
-  +valid: {Va.Program.is_valid(Se.Prog(Pr.Source(y, st, ps)), os) == True{} : Bool}, +s3: Bl.Same3(Sv.Spirv.first(code), v), h: Linked(n, y, top, two, ms, code, Fs.Prog{st, ps})) ->
+  +valid: {Va.Program.is_valid(True{}, Se.Prog(Pr.Source(y, st, ps)), os) == True{} : Bool}, +s3: Bl.Same3(Sv.Spirv.first(code), v), h: Linked(n, y, top, two, ms, code, Fs.Prog{st, ps})) ->
   Pr.Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), n, y, top, two, ms, v):
   (+bs, m) = h
   loaded.of(bs, n, y, top, two, ms, code, st, ps, lim, max, os, v, valid, s3, m)
@@ -189,16 +194,17 @@ def Whole(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +nf: Nat, +round
     Gc.And(Linked(Lk2.Nums(Got(n, ds), True{}, MarksOf(n, ds, hs)), Bg.Layout(), Lk2.Top(Got(n, ds)), Nat.double(Lk2.Top(Got(n, ds))), MarksOf(n, ds, hs), code, Joined(n, ds, hs)),
       Se.Runs(Src(n, ds, hs), Got(n, ds), True{}, There(MarksOf(n, ds, hs)), code, nf, rounds, grows, i, qs, most))) & Stays(n, ds, hs, code)>
 
-def valid.of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +os: List<&2, Nat>, h: {Va.Program.is_valid(Se.Prog(Lf.Source(Mr.Rts(), n, ds, hs)), os) == True{} : Bool}) -> {Va.Program.is_valid(Se.Prog(Src(n, ds, hs)), os) == True{} : Bool}:
-  %source(n, ds, hs) : {Va.Program.is_valid(Se.Prog(_), os) == True{} : Bool}
+def valid.of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +os: List<&2, Nat>, h: {Va.Program.is_valid(True{}, Se.Prog(Lf.Source(Mr.Rts(), n, ds, hs)), os) == True{} : Bool}) -> {Va.Program.is_valid(True{}, Se.Prog(Src(n, ds, hs)), os) == True{} : Bool}:
+  %source(n, ds, hs) : {Va.Program.is_valid(True{}, Se.Prog(_), os) == True{} : Bool}
   h
 
 def whole.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +os: List<&2, Nat>, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,
-  +ok: Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), +valid: {Va.Program.is_valid(Se.Prog(Src(n, ds, hs)), os) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +ok: Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), +valid: {Va.Program.is_valid(True{}, Se.Prog(Src(n, ds, hs)), os) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
   +e: {Bg.Program.code(Got(n, ds), True{}, Lk2.Top(Got(n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>},
   +l: Linked(Lk2.Nums(Got(n, ds), True{}, MarksOf(n, ds, hs)), Bg.Layout(), Lk2.Top(Got(n, ds)), Nat.double(Lk2.Top(Got(n, ds))), MarksOf(n, ds, hs), code, Joined(n, ds, hs)),
   +o: Se.Of(Src(n, ds, hs), Got(n, ds), True{}, There(MarksOf(n, ds, hs)))) -> Whole(n, ds, code, nf, rounds, grows, i, qs, most):
-  (hs, ((ok, (l, Se.runs(Src(n, ds, hs), os, Got(n, ds), True{}, There(MarksOf(n, ds, hs)), nf, rounds, grows, i, qs, most, code, hm, valid, o, e))),
+  (hs, ((ok, (l, Se.runs(Src(n, ds, hs), os, Got(n, ds), True{}, There(MarksOf(n, ds, hs)), nf, rounds, grows, i, qs, most, code, host(Bg.Layout(), St(n, ds), Ps(n, ds, hs), MarksOf(n, ds, hs), {==}), hm,
+      Mr.valid.host(Se.Prog(Src(n, ds, hs)), os, There(MarksOf(n, ds, hs)), host(Bg.Layout(), St(n, ds), Ps(n, ds, hs), MarksOf(n, ds, hs), {==}), valid), o, e))),
     +lim => +max => +v => +s3 => loaded(Lk2.Nums(Got(n, ds), True{}, MarksOf(n, ds, hs)), Bg.Layout(), Lk2.Top(Got(n, ds)), Nat.double(Lk2.Top(Got(n, ds))), MarksOf(n, ds, hs), code, St(n, ds), Ps(n, ds, hs), lim, max, os, v, valid, s3, l)))
 
 def whole.of(+n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,

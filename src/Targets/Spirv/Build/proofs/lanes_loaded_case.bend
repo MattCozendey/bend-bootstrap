@@ -38,6 +38,8 @@ def and(ms: Re.Marks(), +ns: Re.Marks(), a: {Plain(ms) == True{} : Bool}, b: {Pl
       {==}
     case Con{Re.Mark.at{_}, _} a0:
       a0
+    case Con{Re.Mark.lane{}, _} _:
+      {==}
 
 def words(ws: List<&2, Cd.Word32>, +c: Nt.Fn, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>, +r: Re.Marks(), p: {Plain(r) == True{} : Bool}) -> {Plain(Lw.Words.marks(ws, c, t, u, gs, r)) == True{} : Bool}:
   match ws:
@@ -92,6 +94,8 @@ def off(ms: Re.Marks(), +f: Nt.Fn, p: {Plain(ms) == True{} : Bool}) -> {Re.Marks
     case Nil{} _:
       {==}
     case Con{Re.Mark{_, _, _, _}, _} _:
+      {==}
+    case Con{Re.Mark.lane{}, _} _:
       {==}
     case Con{Re.Mark.at{+g}, +rest} p0:
       Kt.ff({Re.Marks.on(Re.Marks.at(Con{Re.Mark.at{g}, rest}, f)) == False{} : Bool}, p0)

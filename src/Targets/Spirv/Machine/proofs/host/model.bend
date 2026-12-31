@@ -110,6 +110,14 @@ def Ask(q: Maybe<&2, List<&2, Word(8n)>>, +m: Mm.Buffers, r: Rest) -> Cfg:
 def Has.host(most: U32) -> Bool:
   U32.is_lt(most, 65536)
 
+# the most pages of a state of Native: those of the host, or what `most` has past 65536. A lane has a piece of the memory, and Native gives it no more pages than that piece has
+def Max(+most: U32) -> Nat:
+  Bool.pick(Nat, Has.host(most), U32.to_nat(most), U32.to_nat(U32.sub(most, 65536)))
+
+def max.host(+most: U32, h: {Has.host(most) == True{} : Bool}) -> {U32.to_nat(most) == Max(most) : Nat}:
+  %Equal.sym(Bool, Has.host(most), True{}, h) : {U32.to_nat(most) == Bool.pick(Nat, _, U32.to_nat(most), U32.to_nat(U32.sub(most, 65536))) : Nat}
+  {==}
+
 def Granted.if(b: Bool, +m: Mm.Buffers, a: U32, n: U32, x: Maybe<&2, Nat>, most: U32) -> Maybe<&2, Mm.Buffers>:
   match b:
     case True{}:

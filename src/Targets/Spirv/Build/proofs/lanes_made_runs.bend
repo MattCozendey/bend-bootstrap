@@ -25,6 +25,7 @@ import ../../Link/proofs/ops_prim.bend as Op
 import ../group.bend as Bg
 import ./lanes_bodies.bend as Lb
 import ./lanes_homes.bend as Lh
+import ./lanes_host.bend as Ho
 import ./lanes_front.bend as Lf
 import ./lanes_linked.bend as Lk
 import ./lanes_session.bend as Se
@@ -52,7 +53,7 @@ def Marks(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, N
 
 # PREMISE: the source of each program of the book is a valid program. os: the names that is_valid may meet
 def Valid(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>) -> Type:
-  @+hs: List<&2, Nt.Home> -> Bp.Homes.are_ok(~Tune.limits(), n, ds, hs) -> {Va.Program.is_valid(Se.Prog(Lf.Source(rt, n, ds, hs)), os) == True{} : Bool}
+  @+hs: List<&2, Nt.Home> -> Bp.Homes.are_ok(~Tune.limits(), n, ds, hs) -> {Va.Program.is_valid(True{}, Se.Prog(Lf.Source(rt, n, ds, hs)), os) == True{} : Bool}
 
 # The bodies
 # ----------
@@ -67,6 +68,10 @@ def of(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.H
 # The run
 # -------
 
+def valid.host(+p: Nt.Program, +os: List<&2, Nat>, +ms: Re.Marks(), h: {Re.Marks.has_host(ms) == True{} : Bool}, v: {Va.Program.is_valid(True{}, p, os) == True{} : Bool}) -> {Va.Program.is_valid(Re.Marks.has_host(ms), p, os) == True{} : Bool}:
+  %Equal.sym(Bool, Re.Marks.has_host(ms), True{}, h) : {Va.Program.is_valid(_, p, os) == True{} : Bool}
+  v
+
 # hs is a program of the book, and the code does what its source says in Native, or has no memory for its start
 def Does(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +forks: Bool, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32) -> Data:
   Sigma<&2, &2, List<&2, Nt.Home>, hs => K.P2(Bp.Homes.are_ok(~Tune.limits(), n, ds, hs),
@@ -77,7 +82,7 @@ def does.of(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2,
   +e: {Bg.Program.code(Got(rt, n, ds), forks, Lk.Top(Got(rt, n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}, w: Lf.Linked(rt, n, ds, Lk.Places(Got(rt, n, ds), forks), Lk.Labels(Got(rt, n, ds), forks), Nt.Fn.rt{0n})) ->
   Does(rt, n, ds, forks, code, nf, rounds, grows, i, qs, most):
   (+hs, (+ok, f)) = w
-  (hs, (ok, Se.runs(Lf.Source(rt, n, ds, hs), os, Got(rt, n, ds), forks, Marks(rt, n, ds, hs), nf, rounds, grows, i, qs, most, code, hm, valid(hs)(ok), of(rt, n, ds, hs, forks, r, ok, f), e)))
+  (hs, (ok, Se.runs(Lf.Source(rt, n, ds, hs), os, Got(rt, n, ds), forks, Marks(rt, n, ds, hs), nf, rounds, grows, i, qs, most, code, Ho.homes(Lf.Plain(rt, n, ds, hs)), hm, valid.host(Se.Prog(Lf.Source(rt, n, ds, hs)), os, Marks(rt, n, ds, hs), Ho.homes(Lf.Plain(rt, n, ds, hs)), valid(hs)(ok)), of(rt, n, ds, hs, forks, r, ok, f), e)))
 
 def does(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>, +forks: Bool, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,
   +r: Lh.T(Lh.Funs.are_of(rt, Nt.Home.rt{})), valid: Valid(rt, n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool},

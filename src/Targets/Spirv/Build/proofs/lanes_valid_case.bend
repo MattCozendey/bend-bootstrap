@@ -1,8 +1,8 @@
-# A program with a new block has not the names that validity asks for
-# ==================================================================
+# A program with a new block has not the names that Native asks for
+# =================================================================
 #
-# A CASE, for each program whose first home has a new block. Nt.Parts.are_named, which Program.is_valid of ../../Link/proofs/valid.bend asks for, wants each function to have the number of its place in the home.
-# But ../group.bend gives the new block of the function v the number 2^20 + v, and it stands right behind the old ones. So the premise of ProgEnv is false for such a program.
+# A CASE, for each program whose first home has a new block: why Program.is_valid of ../../Link/proofs/valid.bend asks for no names, where that of Native does (Nt.Parts.are_named): each function has the number of its place in the home there.
+# But ../group.bend gives the new block of the function v the number 2^20 + v, and it stands right behind the old ones. That no name is there twice is a clause of ProgEnv.
 
 import Base
 import ../../tuning.bend as Tune
@@ -16,7 +16,6 @@ import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/join_blocks.bend as Jb
-import ../../Link/proofs/valid.bend as Va
 import ../group.bend as Bg
 import ./lanes_homes.bend as Lh
 import ./lanes_program.bend as Pr
@@ -83,9 +82,9 @@ def home(+cs: List<&2, Fl.Block>, +s: Nt.Side, +k: List<&2, Word(8n)>, +v: Nat, 
   %Equal.sym(List<&2, Fl.Block>, Lh.Added(cs), Con{b, r}, a) : F(Nt.Fun.are_of(List.append(&2, Nt.Fun, Sl.Blocks.sel(cs), Sl.Blocks.each(_)), Nt.Home.def{s, k}, 0n))
   behind(Sl.Blocks.sel(cs), Sl.Block.fun(b), Sl.Blocks.each(r), s, k, 0n, Big(), v, Equal.trans(Nt.Fn, Lh.Fun.name(Sl.Block.fun(b)), Jb.Name.of(b), Bg.Fn.early(Nt.Fn.def{s, k, v}), Lh.block.name(b), e), l)
 
-# FACT: the source of a program whose first home has a new block, and fewer than 2^20 blocks, is not valid, whatever the limits ds are
+# FACT: the source of a program whose first home has a new block, and fewer than 2^20 blocks, is not valid in Native, whatever the limits ds are
 def refused(+y: Rt.Layout, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +cs: List<&2, Fl.Block>, +s: Nt.Side, +k: List<&2, Word(8n)>, +v: Nat, +ds: List<&2, Nat>, +l: {Free(Sl.Blocks.sel(cs), 0n, Big()) == True{} : Bool}, n: New(cs, s, k, v)) ->
-  F(Va.Program.is_valid(Rp.Source.program(~Tune.layout(), Pr.Source(y, st, Con{Fs.Part{Nt.Home.def{s, k}, cs}, ps})), ds)):
+  F(Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), Pr.Source(y, st, Con{Fs.Part{Nt.Home.def{s, k}, cs}, ps})), ds)):
   +qs = Pr.Parts.both(ps)
   +rt = List.append(&2, Nt.Fun, Rl.Runtime.funs(y), Sl.Blocks.sel(st))
   +all = {Con{Nt.Part{Nt.Home.rt{}, rt}, Con{Nt.Part{Nt.Home.def{s, k}, Lh.Funs.both(cs)}, qs}} : List<&2, Nt.Part>}
@@ -94,6 +93,6 @@ def refused(+y: Rt.Layout, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +cs: List<&
   +o = Nt.Fun.are_of(Lh.Funs.both(cs), Nt.Home.def{s, k}, 0n)
   +i1 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)
   +i2 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n)
-  left(Nt.Parts.are_named(all) && i1 && i2, Va.Fun.all_valid(fs, fs, ds), left(Nt.Parts.are_named(all) && i1, i2, left(Nt.Parts.are_named(all), i1,
+  left(Nt.Parts.are_named(all) && i1 && i2, Nt.Fun.all_valid(fs, fs, ds), left(Nt.Parts.are_named(all) && i1, i2, left(Nt.Parts.are_named(all), i1,
     right(Bool.not(Nt.Parts.has(Con{Nt.Part{Nt.Home.def{s, k}, Lh.Funs.both(cs)}, qs}, Nt.Home.rt{})) && Nt.Fun.are_of(rt, Nt.Home.rt{}, 0n), a && o && Nt.Parts.are_named(qs),
       left(a && o, Nt.Parts.are_named(qs), right(a, o, home(cs, s, k, v, l, n)))))))

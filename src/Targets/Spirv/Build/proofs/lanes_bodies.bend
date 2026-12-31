@@ -97,6 +97,8 @@ def Agrees(ms: Re.Marks(), +c: Nt.Fn, +t: Forks(), +u: Bg.Loud(), +gs: Gs()) -> 
       Unit
     case Con{Re.Mark.at{_}, rest}:
       Agrees(rest, c, t, u, gs)
+    case Con{Re.Mark.lane{}, rest}:
+      Agrees(rest, c, t, u, gs)
     case Con{Re.Mark{+d, +f, +a, +b}, rest}:
       K.P2(Either<&2, &2, {Nt.Fn.is_eq(d, c) == False{} : Bool}, {Re.Bits(a, b) == Flags(t, u, gs, f) : U32}>, Agrees(rest, c, t, u, gs))
 
@@ -106,6 +108,8 @@ def Has(ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn) -> Data:
     case Nil{}:
       Empty
     case Con{Re.Mark.at{_}, rest}:
+      Has(rest, c, f)
+    case Con{Re.Mark.lane{}, rest}:
       Has(rest, c, f)
     case Con{Re.Mark{+d, +g, _, _}, rest}:
       Either<&2, &2, {Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)) == True{} : Bool}, Has(rest, c, f)>
@@ -137,6 +141,8 @@ def finds(ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn, +t: Forks(), +u: Bg.Loud(), +gs:
     case Nil{}:
       Empty.absurd({o == Flags(t, u, gs, f) : U32}, h)
     case Con{Re.Mark.at{_}, +rest}:
+      finds(rest, c, f, t, u, gs, o, g, h)
+    case Con{Re.Mark.lane{}, +rest}:
       finds(rest, c, f, t, u, gs, o, g, h)
     case Con{Re.Mark{+d, +k, +a, +b}, +rest}:
       (w, g1) = g
@@ -205,6 +211,8 @@ def Bodies() -> Data:
 def has.up(m: Re.Mark, +ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn, h: Has(ms, c, f)) -> Has(Con{m, ms}, c, f):
   match m:
     case Re.Mark.at{_}:
+      h
+    case Re.Mark.lane{}:
       h
     case Re.Mark{_, _, _, _}:
       Inr{h}
@@ -392,6 +400,8 @@ def Others(ms: Re.Marks(), +c: Nt.Fn) -> Data:
       Unit
     case Con{Re.Mark.at{_}, rest}:
       Others(rest, c)
+    case Con{Re.Mark.lane{}, rest}:
+      Others(rest, c)
     case Con{Re.Mark{+d, _, _, _}, rest}:
       K.P2({Nt.Fn.is_eq(d, c) == False{} : Bool}, Others(rest, c))
 
@@ -451,6 +461,8 @@ def others.agree(ms: Re.Marks(), +c: Nt.Fn, +t: Forks(), +u: Bg.Loud(), +gs: Gs(
       Unit{}
     case Con{Re.Mark.at{_}, +rest}:
       others.agree(rest, c, t, u, gs, h)
+    case Con{Re.Mark.lane{}, +rest}:
+      others.agree(rest, c, t, u, gs, h)
     case Con{Re.Mark{+d, +f, +a, +b}, +rest}:
       (n, r) = h
       (Inl{n}, others.agree(rest, c, t, u, gs, r))
@@ -466,6 +478,8 @@ def agrees.and(ms: Re.Marks(), +ns: Re.Marks(), +c: Nt.Fn, +t: Forks(), +u: Bg.L
     case Nil{}:
       h
     case Con{Re.Mark.at{_}, +rest}:
+      agrees.and(rest, ns, c, t, u, gs, g, h)
+    case Con{Re.Mark.lane{}, +rest}:
       agrees.and(rest, ns, c, t, u, gs, g, h)
     case Con{Re.Mark{+d, +f, +a, +b}, +rest}:
       (x, r) = g
@@ -483,6 +497,8 @@ def has.before(ms: Re.Marks(), +ns: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn, h: Has(ms,
     case Nil{}:
       Empty.absurd(Has(ns, c, f), h)
     case Con{Re.Mark.at{_}, +rest}:
+      has.before(rest, ns, c, f, h)
+    case Con{Re.Mark.lane{}, +rest}:
       has.before(rest, ns, c, f, h)
     case Con{Re.Mark{+d, +g, +a, +b}, +rest}:
       match h:
@@ -614,6 +630,8 @@ def others.and(ms: Re.Marks(), +ns: Re.Marks(), +c: Nt.Fn, g: Others(ms, c), h: 
     case Nil{}:
       h
     case Con{Re.Mark.at{_}, +rest}:
+      others.and(rest, ns, c, g, h)
+    case Con{Re.Mark.lane{}, +rest}:
       others.and(rest, ns, c, g, h)
     case Con{Re.Mark{+d, +f, +a, +b}, +rest}:
       (x, r) = g

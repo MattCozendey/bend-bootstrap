@@ -14,7 +14,7 @@ import ./valid.bend as Va
 def Code.ok(f: Nt.Fun, +fs: List<&2, Nt.Fun>) -> Bool:
   match f:
     case Nt.Fun{+f0, +n, c}:
-      Bool.or(Nt.Fn.is_eq(f0, Nt.Fn.rt{Rt.Rt.turn()}), Va.Ins.is_valid(c, n, fs, Nil{}, 100n))
+      Bool.or(Nt.Fn.is_eq(f0, Nt.Fn.rt{Rt.Rt.turn()}), Va.Ins.is_valid(False{}, c, n, fs, Nil{}, 100n))
 
 def Codes(gs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>) -> Bool:
   match gs:

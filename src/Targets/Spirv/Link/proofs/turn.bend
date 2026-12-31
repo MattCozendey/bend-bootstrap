@@ -715,14 +715,14 @@ def calm.write.buf(+m: Mm.Buffers, +b0: U32, +j0: U32, +v: U32, +m2: Mm.Buffers,
     (Equal.trans(Maybe<&2, U32>, Me.Read(m2, 0, 1), Me.Read(m, 0, 1), Some{0}, W.other(m, b0, j0, v, m2, 0, 1, hw, St.apart.buf(b0, j0, 0, 1, hb0)), r1),
      Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, 4), Me.Read(m, 3, 4), Some{two}, W.other(m, b0, j0, v, m2, 3, 4, hw, St.apart.buf(b0, j0, 3, 4, hb3)), r4))))
 
-def counts.write.buf(+m: Mm.Buffers, +b0: U32, +j0: U32, +v: U32, +m2: Mm.Buffers, +b: U32, +i: Nat, +pg: Nat,
-  +hw: Wrote(m, b0, j0, v, m2), +hb0: {U32.is_eq(0, b0) == False{} : Bool}, h: St.Counts(m, b, i, pg)) ->
-  St.Counts(m2, b, i, pg):
+def counts.write.buf(+w: Bool, +m: Mm.Buffers, +b0: U32, +j0: U32, +v: U32, +m2: Mm.Buffers, +b: U32, +i: Nat, +pg: Nat,
+  +hw: Wrote(m, b0, j0, v, m2), +hb0: {U32.is_eq(0, b0) == False{} : Bool}, h: St.Counts(w, m, b, i, pg)) ->
+  St.Counts(w, m2, b, i, pg):
   (+q, (le, (lt, (sz, (hp, hq))))) = h
   (q, (le, (lt, (Equal.trans(Maybe<&2, U32>, W.Size(m2, b), W.Size(m, b), Some{U32.mul(U32.from_nat(q), 16384)}, W.size(m, b0, j0, v, m2, b, hw), sz),
-    (holds.write.other(m, b0, j0, v, m2, 0, St.At(i), U32.from_nat(pg), 0, hw,
+    (holds.write.other(m, b0, j0, v, m2, 0, St.At(i), St.Shown(w, pg), 0, hw,
       St.apart.buf(b0, j0, 0, St.At(i), hb0), St.apart.buf(b0, j0, 0, U32.add(St.At(i), 1), hb0), hp),
-     holds.write.other(m, b0, j0, v, m2, 0, St.At(1n+i), U32.from_nat(q), 0, hw,
+     holds.write.other(m, b0, j0, v, m2, 0, St.At(1n+i), St.Shown(w, q), 0, hw,
       St.apart.buf(b0, j0, 0, St.At(1n+i), hb0), St.apart.buf(b0, j0, 0, U32.add(St.At(1n+i), 1), hb0), hq))))))
 
 def calls.write.buf(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffers, +b0: U32, +j0: U32, +v: U32, +m2: Mm.Buffers,
@@ -840,12 +840,12 @@ def inv.put.mem1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
     (%Equal.sym(Nt.Wd, Nt.Mem.get(Nt.Wds.set(ws, 2n+a, w), Nt.Flat.at()), Nt.Mem.get(ws, Nt.Flat.at()), Wr.mem.get.set.gt1(ws, a, w)) : St.Arrays(_, n, m2);
      St.arrays.map(Nt.Mem.get(ws, Nt.Flat.at()), n, m, m2, harr,
        +fws => fa => words.write.buf(fws, m, 1, St.At(2n+a), lo, m2, n, 2, 0n, hw, {==}, fa),
-       +fpg => fc => counts.write.buf(m, 1, St.At(2n+a), lo, m2, 2, Nms.n18(), fpg, hw, {==}, fc)))
+       +fpg => fc => counts.write.buf(Re.Nums.has_host(n), m, 1, St.At(2n+a), lo, m2, 2, Nms.n18(), fpg, hw, {==}, fc)))
   (calm.write.buf(m, 1, St.At(2n+a), lo, m2, two, hw, {==}, {==}, hcalm),
    (Fr.room.move(m, m2, top, W.size(m, 1, St.At(2n+a), lo, m2, 0, hw), W.other(m, 1, St.At(2n+a), lo, m2, 3, 4, hw, {==}), hroom),
     ((words.write.buf(gs, m, 1, St.At(2n+a), lo, m2, n, 0, 8n, hw, {==}, hgs),
       (words.write1.set.go(ws, 2n+a, m, 1, q, lo, hi, m2, n, w, 0n, hw0, hr1_0, hsz2, fq, f31q, hfk0, hle_q0, hws0, hr, hmem),
-       (counts.write.buf(m, 1, St.At(2n+a), lo, m2, 1, Nms.n16(), pg, hw, {==}, (q, (hle_pq, (hlt_q, (hsz, (hcp, hcq)))))),
+       (counts.write.buf(Re.Nums.has_host(n), m, 1, St.At(2n+a), lo, m2, 1, Nms.n16(), pg, hw, {==}, (q, (hle_pq, (hlt_q, (hsz, (hcp, hcq)))))),
         harr2))),
      (words.write.buf(vs, m, 1, St.At(2n+a), lo, m2, n, 0, Fr.Fp(Fr.Depth(cs), top, bank), hw, {==}, hvs),
       calls.write.buf(cs, n, top, m, 1, St.At(2n+a), lo, m2, hw, {==}, hcalls)))))
@@ -1426,8 +1426,8 @@ def output.said.in(+ws: List<&2, Nt.Wd>, +pg: Nat, +a: Nat, +len: Nat, +out: Re.
      take.bytes.eq(len, a, ws, pg, out, n, m, buf, hat, hw, hmb)))
 
 # LAW: St.Words + St.Counts + Nt.Mem.read(ws, pg, Wd.slot{a, len}) == Some{out} imply Sv.Spirv.said(m, Low8(a), len) == Some{out}
-def output.said(+ws: List<&2, Nt.Wd>, +pg: Nat, +a: Nat, +len: Nat, +out: Re.Bs(), +n: Re.Nums, +m: Mm.Buffers,
-  hw: St.Words(ws, n, m, 1, 0n), hcnt: St.Counts(m, 1, Nms.n16(), pg),
+def output.said(+w: Bool, +ws: List<&2, Nt.Wd>, +pg: Nat, +a: Nat, +len: Nat, +out: Re.Bs(), +n: Re.Nums, +m: Mm.Buffers,
+  hw: St.Words(ws, n, m, 1, 0n), hcnt: St.Counts(w, m, 1, Nms.n16(), pg),
   +hhb: {Nt.Mem.has_bytes(a, len, pg) == True{} : Bool},
   hmb: {Nt.Mem.bytes(len, 0n, a, ws, pg) == Some{out} : Maybe<&2, Re.Bs()>}) ->
   {Sv.Spirv.said(m, Cd.Low8(a), U32.from_nat(len)) == Some{out} : Maybe<&2, Re.Bs()>}:
@@ -2371,14 +2371,14 @@ def holds.same.buf(+m: Mm.Buffers, +m2: Mm.Buffers, +b: U32, +j: U32, +lo: U32, 
   (Equal.trans(Maybe<&2, U32>, Me.Read(m2, b, j), Me.Read(m, b, j), Some{lo}, read.same.buf(m, m2, b, j, eq), r0),
    Equal.trans(Maybe<&2, U32>, Me.Read(m2, b, U32.add(j, 1)), Me.Read(m, b, U32.add(j, 1)), Some{hi}, read.same.buf(m, m2, b, U32.add(j, 1), eq), r1))
 
-def counts.same.bufs(+m: Mm.Buffers, +m2: Mm.Buffers, +b: U32, +i: Nat, +pg: Nat,
+def counts.same.bufs(+w: Bool, +m: Mm.Buffers, +m2: Mm.Buffers, +b: U32, +i: Nat, +pg: Nat,
   +eq0: {Mm.Buffers.at(m2, 0) == Mm.Buffers.at(m, 0) : Maybe<&2, Mm.Buffer>},
   +eqsz: {W.Size(m2, b) == W.Size(m, b) : Maybe<&2, U32>},
-  h: St.Counts(m, b, i, pg)) -> St.Counts(m2, b, i, pg):
+  h: St.Counts(w, m, b, i, pg)) -> St.Counts(w, m2, b, i, pg):
   (+q, (le, (lt, (sz, (hp, hq))))) = h
   (q, (le, (lt, (Equal.trans(Maybe<&2, U32>, W.Size(m2, b), W.Size(m, b), Some{U32.mul(U32.from_nat(q), 16384)}, eqsz, sz),
-    (holds.same.buf(m, m2, 0, St.At(i), U32.from_nat(pg), 0, eq0, hp),
-     holds.same.buf(m, m2, 0, St.At(1n+i), U32.from_nat(q), 0, eq0, hq))))))
+    (holds.same.buf(m, m2, 0, St.At(i), St.Shown(w, pg), 0, eq0, hp),
+     holds.same.buf(m, m2, 0, St.At(1n+i), St.Shown(w, q), 0, eq0, hq))))))
 
 def buf.size.with_word(b: Mm.Buffer, +j: U32, +w: Word(Nms.n32())) ->
   {Mm.Buffer.size(Mm.Buffer.with_word(b, j, w)) == Mm.Buffer.size(b) : U32}:
@@ -2626,14 +2626,14 @@ def turn.host.copy(+n: Re.Nums, +top: Nat, +two: U32,
               +hloc_6 = St.words.low.ctl(vs, ws06, n, m, m6, fp, l06, h6_fp, hfit_vs, hloc)
               +hloc_wr = words.same.buf(vs, n, m6, m_wr, 0, fp, hbuf0_eq, hloc_6)
               +hloc_f2 = St.words.low.ctl(vs, ws_r, n, m_wr, m_fin, fp, l_r, h6_fp, hfit_vs, hloc_wr)
-              +hcnt1_6 = St.counts.low(ws06, m, m6, 1, Nms.n16(), pg, l06, {==}, {==}, (q, (hle_pq, (hq_lt, (hsz1, (hcp, hcq))))))
-              +hcnt1_wr = counts.same.bufs(m6, m_wr, 1, Nms.n16(), pg, hbuf0_eq, hsz1_wr_eq, hcnt1_6)
-              +hcnt1_f2 = St.counts.low(ws_r, m_wr, m_fin, 1, Nms.n16(), pg, l_r, {==}, {==}, hcnt1_wr)
+              +hcnt1_6 = St.counts.low(Re.Nums.has_host(n), ws06, m, m6, 1, Nms.n16(), pg, l06, {==}, {==}, (q, (hle_pq, (hq_lt, (hsz1, (hcp, hcq))))))
+              +hcnt1_wr = counts.same.bufs(Re.Nums.has_host(n), m6, m_wr, 1, Nms.n16(), pg, hbuf0_eq, hsz1_wr_eq, hcnt1_6)
+              +hcnt1_f2 = St.counts.low(Re.Nums.has_host(n), ws_r, m_wr, m_fin, 1, Nms.n16(), pg, l_r, {==}, {==}, hcnt1_wr)
               +harr_6 = St.arrays.low(Nt.Mem.get(ws, Nt.Flat.at()), ws06, n, m, m6, l06, harr)
               +harr_wr : St.Arrays(Nt.Mem.get(ws, Nt.Flat.at()), n, m_wr) =
                 St.arrays.map(Nt.Mem.get(ws, Nt.Flat.at()), n, m6, m_wr, harr_6,
                   +fws => fa => words.same.buf(fws, n, m6, m_wr, 2, 0n, hbuf2_eq, fa),
-                  +fpg => fc => counts.same.bufs(m6, m_wr, 2, Nms.n18(), fpg, hbuf0_eq, hsz2_wr, fc))
+                  +fpg => fc => counts.same.bufs(Re.Nums.has_host(n), m6, m_wr, 2, Nms.n18(), fpg, hbuf0_eq, hsz2_wr, fc))
               +harr_f2 : St.Arrays(Nt.Mem.get(Nt.Mem.put(Nt.Bytes.words(x), ws, a), Nt.Flat.at()), n, m_fin) =
                 (%Equal.sym(Nt.Wd, Nt.Mem.get(Nt.Mem.put(Nt.Bytes.words(x), ws, a), Nt.Flat.at()), Nt.Mem.get(ws, Nt.Flat.at()),
                    mem.get.put.gt1(Nt.Bytes.words(x), ws, a0)) : St.Arrays(_, n, m_fin);
@@ -2875,9 +2875,9 @@ def turn.host.halt(+n: Re.Nums, +top: Nat, +two: U32,
   Hs.serve.halt(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, Cd.Low8(out_a), U32.from_nat(out_len), out, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hsrv,
     +m5 => +ws5 => l5 =>
       with.lows({Sv.Spirv.said(m5, Cd.Low8(out_a), U32.from_nat(out_len)) == Some{out} : Maybe<&2, Re.Bs()>}, ws5, m, m5, l5, +l =>
-        output.said(ws, pg, out_a, out_len, out, n, m5,
+        output.said(Re.Nums.has_host(n), ws, pg, out_a, out_len, out, n, m5,
           words.same.buf(ws, n, m, m5, 1, 0n, lows.at.other(ws5, m, m5, 1, {==}, l), hmem),
-          St.counts.low(ws5, m, m5, 1, Nms.n16(), pg, l, {==}, {==}, hcnt1), hhb, hmb)))
+          St.counts.low(Re.Nums.has_host(n), ws5, m, m5, 1, Nms.n16(), pg, l, {==}, {==}, hcnt1), hhb, hmb)))
 
 # Instrs 14 & 15: Host.put(3, loc 3, loc 4) + Jump(Fn.turn()) -> TurnAsk
 # ----------------------------------------------------------------------
@@ -2939,9 +2939,9 @@ def turn.host.ask.jump(+n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32,
     Hs.serve.ask(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, Cd.Low8(out_a), U32.from_nat(out_len), q_out, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, nz, hsrv,
       +m5 => +ws5 => l5 =>
         with.lows({Sv.Spirv.said(m5, Cd.Low8(out_a), U32.from_nat(out_len)) == Some{q_out} : Maybe<&2, Re.Bs()>}, ws5, m, m5, l5, +l =>
-          output.said(ws, pg, out_a, out_len, q_out, n, m5,
+          output.said(Re.Nums.has_host(n), ws, pg, out_a, out_len, q_out, n, m5,
             words.same.buf(ws, n, m, m5, 1, 0n, lows.at.other(ws5, m, m5, 1, {==}, l), hmem),
-            St.counts.low(ws5, m, m5, 1, Nms.n16(), pg, l, {==}, {==}, hcnt1), hhb, hmb))),
+            St.counts.low(Re.Nums.has_host(n), ws5, m, m5, 1, Nms.n16(), pg, l, {==}, {==}, hcnt1), hhb, hmb))),
     +k1 => +m1 => +ws1 => hk1 => +lw1 => +hcalm1 => r5_1 => +hp1 => hat1 =>
       +s3_1 = Bl.same3.low(ws1, m, m1, lw1)
       +hinv1 = Sp.inv.low(n, top, two, s, vs, Nil{}, bank, ws1, m, m1, lw1, hgs, hvs_top, {==}, hcalm1, hinv)

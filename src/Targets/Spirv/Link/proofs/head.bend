@@ -37,6 +37,7 @@ def bits.find(-P: U32 -> Data, ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn, +o: U32, +h
   match ms:
     case Nil{}: ho
     case Con{Re.Mark.at{_}, rest}: bits.find(P, rest, c, f, o, ho, h0, h1, h2, h3)
+    case Con{Re.Mark.lane{}, rest}: bits.find(P, rest, c, f, o, ho, h0, h1, h2, h3)
     case Con{Re.Mark{+d, +g, +a, +b}, +rest}:
       +o2 = Bool.pick(U32, Nt.Fn.is_eq(g, f), Re.Bits(a, b), o)
       bits.pick(P, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Re.Bits(a, b), Re.Marks.find(rest, c, f, o2), bits.two(P, a, b, h0, h1, h2, h3),
