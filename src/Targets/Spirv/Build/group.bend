@@ -226,7 +226,7 @@ def Atoms.before(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>) -> List<&2, Fl.A
     case Con{a, rest}:
       Con{Atom.before(a, bs), Atoms.before(rest, bs)}
 
-# the name of the new block of f. There are new blocks only when all numbers of blocks are below 2^20 (Blocks.are_low)
+# the name of the new block of f. There are new blocks only when a home has fewer than 2^20 blocks, all with numbers below that (Blocks.hoists)
 def Fn.early(f: Nt.Fn) -> Nt.Fn:
   match f:
     case Nt.Fn.def{s, k, u}:
@@ -446,7 +446,7 @@ def Hoists.fit(+bs: List<&2, Fl.Block>, +t: Hoists()) -> Hoists():
   Hoists.if(Dr.Blocks.fit(Blocks.early(bs, t)), t)
 
 def Blocks.hoists(+bs: List<&2, Fl.Block>) -> Hoists():
-  Hoists.fit(bs, Blocks.hoists.if(Blocks.are_low(bs), bs))
+  Hoists.fit(bs, Blocks.hoists.if(Bool.and(Nat.is_lt(List.length(&2, Fl.Block, bs), U32.to_nat(1048576)), Blocks.are_low(bs)), bs))
 
 # The code of such a block starts with an instruction that only goes on behind the next four words, and that has a mark and the number 3. The first one of these words is
 # the new function (../Machine/group.bend, Bulk). It is one turn more for one lane
