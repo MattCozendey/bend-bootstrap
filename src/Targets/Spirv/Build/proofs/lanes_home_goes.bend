@@ -41,9 +41,9 @@ def Ends(h: Ss.Here, +e: Nat) -> Data:
     case Ss.Here{_, Gc.Regs{_, _, _, to, _, full, e0, _}, _, _, _}:
       Gc.And(Gc.Le(e0, e), Gc.And(Cc.Low(Gc.Wd.place(to)), Cc.Low(full)))
 
-# the words of the checkpoint are in the memory
-def Cells(+nn: Lr.Nums, +ms: Lw.Marks(), +y: Rt.Layout, +b: Nat, +m: H.Mem(), +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Lw.Has(nn, ms, Nt.Mem.get(m, 2n), bs, 1, 2n), Lw.Has(nn, ms, Nt.Mem.get(m, 3n), bs, 1, 3n)), Lw.Words(Hp.Mem.words(Eg.Below(y, b), m, Rt.Layout.old(y)), nn, ms, bs, 1, Rt.Layout.old(y)))
+# the words of the checkpoint are in the memory. f: the word of the arrays
+def Cells(+nn: Lr.Nums, +ms: Lw.Marks(), +y: Rt.Layout, +b: Nat, +m: H.Mem(), +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Lw.Has(nn, ms, f, bs, 1, 1n), Gc.And(Lw.Has(nn, ms, Nt.Mem.get(m, 2n), bs, 1, 2n), Lw.Has(nn, ms, Nt.Mem.get(m, 3n), bs, 1, 3n))), Lw.Words(Hp.Mem.words(Eg.Below(y, b), m, Rt.Layout.old(y)), nn, ms, bs, 1, Rt.Layout.old(y)))
 
 def Zeros(js: List<&2, U32>, +bs: Mm.Buffers) -> Data:
   match js:
@@ -86,5 +86,5 @@ def Goes.law() -> Type:
   @+flat: Bool -> @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+n: U32 -> @+tb: U32 -> @+i: U32 -> @+z: U32 -> @+le: U32 -> @+g: N.Prog -> @+q: Ss.Fix -> @+c: Ss.Call -> @+b: Nat -> @+m: H.Mem() -> @+e: Nat -> @+p: Nat -> @+next: Nt.Wd -> @+f: Nt.Wd -> @+h: Ss.Here -> @+a: Nat -> @+fw: U32 -> @+ws: H.Mem() -> @+ar: U32 -> @+k: Nat -> @+kc: U32 -> @+ep: U32 ->
     {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> {Eg.Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Boa.Fits(N.Prog.two(g)) -> {N.Prog.nums(g) == Lw.Marked(N.Prog.nums(g), Hm.Prog.marks(g)) : Lr.Nums} -> {N.Prog.two(g) == Nat.double(Hm.Prog.top(g)) : Nat} ->
       Hk.Ready(flat, vs, bs, N.Prog.two(g), n, tb, i, z, le) -> S.Link.is(bs, N.Prog.two(g), G.At.epoch(), ep) -> Eg.Kept(q, N.Prog.nums(g), N.Prog.layout(g), N.Prog.two(g), m, bs, c, b, h, a, fw, ws) -> Eg.Sure(N.Prog.layout(g), m, b, h, a, ws) -> {List.length(&2, Nt.Wd, ws) == U32.to_nat(ar) : Nat} -> Ends(h, e) ->
-        Cells(N.Prog.nums(g), Hm.Prog.marks(g), N.Prog.layout(g), b, m, bs) -> Rest(flat, N.Prog.nums(g), Ss.Fix.max(q), N.Prog.layout(g), Hm.Prog.top(g), N.Prog.two(g), b, e, p, next, f, bs) -> Loader(N.Prog.nums(g), Hm.Prog.top(g), fw, ar, k, z, kc, bs) ->
+        Cells(N.Prog.nums(g), Hm.Prog.marks(g), N.Prog.layout(g), b, m, f, bs) -> Rest(flat, N.Prog.nums(g), Ss.Fix.max(q), N.Prog.layout(g), Hm.Prog.top(g), N.Prog.two(g), b, e, p, next, f, bs) -> Loader(N.Prog.nums(g), Hm.Prog.top(g), fw, ar, k, z, kc, bs) ->
           Hp.Ex(Mm.Buffers, cs => Hp.Ex(Mm.Buffers, ds => Gc.And(Hk.Runs(flat, vs, bs, N.Prog.two(g), n, tb, i, z, le, cs, ds), N.Root.back(g, q, U32.add(ep, 1), c, ds))))
