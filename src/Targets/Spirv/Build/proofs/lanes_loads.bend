@@ -140,7 +140,7 @@ def Words(+m: H.Mem(), +a: Nat, +ar: U32) -> H.Mem():
 # a: where these words are; fw: the place of the next function, which has ar of them; hf: the high half of its name. s and m: the memory of the lane
 def Keep(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +v: Mm.Buffers) -> Data:
   Gc.And(Fr.Room(v, tp), Gc.And(N.Calm(v), Gc.And({Me.Read(v, 0, Ls.At(F(tp))) == Some{Cd.Low8(a)} : Maybe<&2, U32>}, Gc.And(W.Holds(v, 0, Ls.At(1n+F(tp)), fw, hf), Gc.And(Fe.At(v, 3, fw, ar), Gc.And(Ls.Words(Words(m, a, ar), nn, v, 1, a),
-    Gc.And(S.Space.at(nn, v, s), Gc.And(N.Highs.zero(v), Gc.And(N.Ground.frame(0n, nn, tp, v), Gc.And(S.Arrays.at(0n, nn, v, m, s), Lw.Words(m, nn, ms, v, 1, 0n)))))))))))
+    Gc.And(S.Space.at(nn, v, s), Gc.And(Gc.And(N.Highs.zero(v), Ls.Has(nn, Nt.Wd.adr{N.Space.old(s)}, v, 0, 28n)), Gc.And(N.Ground.frame(0n, nn, tp, v), Gc.And(S.Arrays.at(0n, nn, v, m, s), Lw.Words(m, nn, ms, v, 1, 0n)))))))))))
 
 # STATEMENT. Back.fn: the machine is at the code of the function for the 1 + k words of the call c, at the word a, with this address and the function of c in its two locals. In some turns it is at the start of c. A frame has 41 words of 64
 # bits or more, or as many as the call has

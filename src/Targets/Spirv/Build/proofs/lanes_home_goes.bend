@@ -5,6 +5,8 @@
 # frame and the words between the start of the old space and the word b count, which no lane writes since the checkpoint.
 
 import Base
+import ../../../../Shared/proofs/num.bend as Nu
+import ../../../../Shared/proofs/nums.bend as Nms
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/arr_spec.bend as As
@@ -35,11 +37,11 @@ import ./lanes_words.bend as Lw
 # The state before
 # ----------------
 
-# the registers that the checkpoint keeps are addresses, and the memory did not get smaller since. e: how many words it has now
+# the memory did not get smaller since the checkpoint. e: how many words it has now
 def Ends(h: Ss.Here, +e: Nat) -> Data:
   match h:
-    case Ss.Here{_, Gc.Regs{_, _, _, to, _, full, e0, _}, _, _, _}:
-      Gc.And(Gc.Le(e0, e), Gc.And(Cc.Low(Gc.Wd.place(to)), Cc.Low(full)))
+    case Ss.Here{_, Gc.Regs{_, _, _, _, _, _, e0, _}, _, _, _}:
+      Gc.Le(e0, e)
 
 # the words of the checkpoint are in the memory. f: the word of the arrays
 def Cells(+nn: Lr.Nums, +ms: Lw.Marks(), +y: Rt.Layout, +b: Nat, +m: H.Mem(), +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
@@ -52,20 +54,20 @@ def Zeros(js: List<&2, U32>, +bs: Mm.Buffers) -> Data:
     case Con{+j, rest}:
       Gc.And(S.Control.is(bs, j, 0), Zeros(rest, bs))
 
-# the high halves of the registers, and the words of N.Calm
+# the high halves of the registers, and the words of N.Calm. Back.go writes the two of to and full (23 and 27) itself
 def Highs() -> List<&2, U32>:
-  [1, 5, 17, 19, 21, 23, 25, 27, 41, 43, 45, 51, 55, 57]
+  [1, 5, 17, 19, 21, 25, 41, 43, 45, 51, 55, 57]
 
-# the word of the arrays, when they are empty: a is where they end, or 0, and p how many pages they have
-def Blank(+a: Nat, +p: Nat) -> Nt.Wd:
-  Nt.Wd.flat{[Nt.Wd.num{0n}, Nt.Wd.num{a}, Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.num{0n}], p}
+# the word of the arrays, when they are empty: a is where they end, or 0, and p how many pages they have. ws: the words that the arrays left behind these seven. The way back does not write them, and most are not 0
+def Blank(+a: Nat, +p: Nat, +ws: List<&2, Nt.Wd>) -> Nt.Wd:
+  Nt.Wd.flat{Con{Nt.Wd.num{0n}, Con{Nt.Wd.num{a}, Con{Nt.Wd.num{0n}, Con{Nt.Wd.num{0n}, Con{Nt.Wd.num{0n}, Con{Nt.Wd.num{0n}, Con{Nt.Wd.num{0n}, ws}}}}}}}, p}
 
 def Arrays.words(flat: Bool, +nn: Lr.Nums, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
   match flat:
     case False{}:
       Ls.Arrays(f, nn, bs)
     case True{}:
-      Hp.Ex(Nat, a => Hp.Ex(Nat, p => Gc.And({f == Blank(a, p) : Nt.Wd}, Gc.And(Ls.Has(nn, Nt.Wd.num{a}, bs, 2, 1n), Ls.Counts(bs, 2, 18n, p)))))
+      Hp.Ex(Nat, a => Hp.Ex(Nat, p => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And({f == Blank(a, p, ws) : Nt.Wd}, Gc.And(Gc.And({Nu.fits(Nms.n31(), Nat.add(List.length(&2, Nt.Wd, ws), 8n)) == True{} : Bool}, Ls.Words(ws, nn, bs, 2, 7n)), Gc.And(Ls.Has(nn, Nt.Wd.num{a}, bs, 2, 1n), Ls.Counts(bs, 2, 18n, p)))))))
 
 # f: this word after the way back. With arrays only their end and their pages stay. Without, all stays
 def Arrays(flat: Bool, +nn: Lr.Nums, +max: Nat, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:

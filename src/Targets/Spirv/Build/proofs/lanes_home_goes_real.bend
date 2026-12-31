@@ -189,7 +189,7 @@ def words.call() -> {[Ro.Bottom()] == Hp.Mem.words(1n, Mem(), U32.to_nat(263169)
   Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(1n, Mem(), U32.to_nat(263169)), [Ro.Bottom()], at(1n, 1n))
 
 def regs() -> N.Check.regs(Layout(), 8n, Here(), Bs(), Mem(), U32.to_nat(263232)):
-  ({==}, ({==}, ({==}, ({==}, (link(U32.add(G.At.back(), 2), U32.to_nat(263168), {==}), (link(U32.add(G.At.back(), 3), U32.to_nat(263232), {==}), (link(U32.add(G.At.back(), 4), U32.to_nat(263170), {==}), (link(U32.add(G.At.back(), 5), U32.to_nat(263232), {==}), {==}))))))))
+  ({==}, ({==}, ({==}, ({==}, (link(U32.add(G.At.back(), 2), U32.to_nat(263168), {==}), (link(U32.add(G.At.back(), 3), U32.to_nat(263232), {==}), (link(U32.add(G.At.back(), 4), U32.to_nat(263170), {==}), (link(U32.add(G.At.back(), 5), U32.to_nat(263232), {==}), ({==}, (U32.to_nat(270336), ((reads(0, 28, 2162688, {==}), reads(0, 29, 0, {==})), (({==}, {==}), {==}))))))))))))
 
 def kept() -> Egr.Kept(Mr.Fix(), Nn(), Layout(), 8n, Mem(), Bs(), Mr.C(), U32.to_nat(263232), Here(), U32.to_nat(263169), 5, [Ro.Bottom()]):
   ((link(G.At.ground(), U32.to_nat(263232), {==}), some()), (link(G.At.back(), U32.to_nat(263169), {==}), ({==}, ({==}, (words.call(), (tight(), (all(), (Unit{}, regs()))))))))
@@ -198,7 +198,7 @@ def sure() -> Egr.Sure(Layout(), Mem(), U32.to_nat(263232), Here(), U32.to_nat(2
   (({==}, ({==}, {==})), ({==}, {==}))
 
 def ends() -> Go.Ends(Here(), U32.to_nat(270336)):
-  ({==}, (({==}, {==}), ({==}, {==})))
+  {==}
 
 def step.blanks(+p: Nat, +j: Nat, h: Lw.Words(Hp.Mem.words(p, Cell(), 3n+j), Nn(), Ro.Marks(), Bs(), 1, Nat.add(U32.to_nat(263170), 1n+j))) -> Lw.Words(Hp.Mem.words(p, Cell(), 3n+j), Nn(), Ro.Marks(), Bs(), 1, 1n+Nat.add(U32.to_nat(263170), j)):
   %K.add.succ(U32.to_nat(263170), j) : Lw.Words(Hp.Mem.words(p, Cell(), 3n+j), Nn(), Ro.Marks(), Bs(), 1, _)
@@ -221,7 +221,7 @@ def cells() -> Go.Cells(Nn(), Ro.Marks(), Layout(), U32.to_nat(263232), Mem(), R
   ((Wa.blank(Nn(), Ro.Marks(), Bs(), 100n, 1n, {==}, {==}, {==}), ((Ro.Lo(Ro.Done()), (Ro.Hi(Ro.Done()), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), (reads(1, Ls.At(2n), Ro.Lo(Ro.Done()), {==}), reads(1, U32.add(Ls.At(2n), 1), Ro.Hi(Ro.Done()), {==}))))), (Ro.Lo(Nt.Wd.none{}), (Ro.Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(3n), Ro.Lo(Nt.Wd.none{}), {==}), reads(1, U32.add(Ls.At(3n), 1), Ro.Hi(Nt.Wd.none{}), {==}))))))), cells.kept())
 
 def rest() -> Go.Rest(False{}, Nn(), 100n, Layout(), 4n, 8n, U32.to_nat(263232), U32.to_nat(270336), 33n, Nt.Wd.num{0n}, Raw(), Bs()):
-  (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))), ((({==}, {==}), ({==}, {==})), ((adr(14n, 270336, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (100n, ({==}, ({==}, ({==}, ((reads(0, 32, 33, {==}), reads(0, 33, 0, {==})), (reads(0, 34, 100, {==}), reads(0, 35, 0, {==})))))))),
+  (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))), ((({==}, {==}), ({==}, {==})), ((adr(14n, 270336, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (100n, ({==}, ({==}, ({==}, ((reads(0, 32, 33, {==}), reads(0, 33, 0, {==})), (reads(0, 34, 100, {==}), reads(0, 35, 0, {==})))))))),
     ((0, (0, ((({==}, Unit{}), ({==}, {==})), (reads(0, 30, 0, {==}), reads(0, 31, 0, {==}))))), (((flat(), flat.most()), (Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(0, 36, 1, {==}), reads(0, 37, 0, {==})), (reads(0, 38, 1, {==}), reads(0, 39, 0, {==}))))))))), (({==}, {==}), (({==}, {==}), ((3, ({==}, {==})),
       (((U32.to_nat(32832), ({==}, ({==}, {==}))), reads(3, 4, 8, {==})), (305, (False{}, ({==}, (reads(0, 64, 342, {==}), reads(0, 65, 64, {==}))))))))))))))
 

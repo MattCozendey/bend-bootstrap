@@ -25,12 +25,22 @@ DONE, THE WAY BACK
   B/lanes_home_goes_real.bend                               all premises of Goes.law hold on one state that is written down. 3777 of 3777
   B/lanes_home_pass.bend                                    the pass of the loop with the question 5 is the turn of lanes_home_turn.bend, and the loop stops. 1631 of 1631
 
-OPEN
-  2 who gives its premises: Cells, Rest and Ends of lanes_home_goes.bend at the host instruction (the walk of a stop, the turns in the mode asked). Ends needs two facts that N.Check.at does not have (asked of lanescells). Scan.none:
-    lanes_scan_ends.bend of lanesproof has the marked turns
-  3 Loader: the module has the code of Back.fn at the place that Back.go reads (from Pr.Loaded)
-  4 Turn.law(Deed.again{}) of lanes_lane.bend: the other lanes in Open.off (Re.Step, Rest.law, Fill.law of lanesproof)
-  5 Turn.law(Deed.wants{}) from Makes.law
+  B/lanes_home_loader.bend                                  Loader of Goes.law from Pr.Loaded and Table (the table of the module). 2017 of 2017. Table becomes a clause of N.Loaded, rolemsg proves it of the compiler's module
+  B/lanes_lets.bend                                         Known, Stays and Holds of lanes_lane.bend let by let, and how they go over to another state: for the end of any turn. 391 of 391
+  B/lanes_home_known.bend                                   Known holds after the pass with Back.go. 2058 of 2058
+  B/lanes_home_again.bend                                   one pass, the loop stops, Known, and the save gives the buffers of Goes.law. 2092 of 2092
+  B/lanes_home_told.bend                                    Goes.law with the words of the checkpoint up to its top only (N.Check.told of simoutput). 1171 of 1171
 
-ASKED OF OTHERS
-  Whole and Comes.now of lanes_make.bend: what a collection has to give before the first pieces (old is that of the layout, no arrays, closed cells, the words of the call below top)
+THE FINAL CODE (wip/stop d11f0b333: Back.go writes the words 23 and 27 too)
+  handover/built-final-code.patch has all changes of the proofs, for the time when the base has that code: git apply it. Judged with that code: back 1037, back_flat 1094, the two cases 1079 and 1147, turn 1673, goes_proof 3669,
+  goes_real 3779, again 2094, real 2489, pieces 1017, pieces_make 1021, pieces_case 1208, make_space 1676, make_ends 2307, make_proof (Makes.law) 2455, make_real 2652, 0 refused each.
+  simoutput edits lanes_make_ends too: there the change is only that each list with the words 22, 24, 26, 28 of the machine gets 23 and 27. Goes.law asks for 23 and 27 no more (Highs).
+
+OPEN
+  1 Turn.law(Deed.again{}) of lanes_lane.bend. The law was false in four ways, all found by reading; the texts are accepted by the supervisor, and lanescells and simrole write them:
+      Works allows Run = 1 with Open.off: Knows gets the epoch word (= Turn.e t), M.Few, and that the first lane owes no echo (At.echo 0)
+      After.open has one ghost for Open, Since and Went: Since and Went speak of Seen(a, bs) = S.All.back(a) when At.ground is 0
+      N.Check.sure asks n + a <= top, not <= b
+    What is left: Open.off after the way back, from the state before, with the laws of lanesproof (wip/lanesproof aa2d913fb: Links.fine without the epoch, Links.boards), then Since and Went
+  2 the premises of Goes.law: lanesmajor for the last stop (lanes_halt_ground leaves, lanes_halt_again machine), and who has the turns of a collection of one lane with a checkpoint
+  3 Turn.law(Deed.wants{}): Wants.law of lanes_lane_call.bend (wip/lanesmajor cc381290f, accepted), from Makes.law
