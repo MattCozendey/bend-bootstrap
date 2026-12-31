@@ -324,7 +324,8 @@ def Slack() -> U32:
 def Soon.turns() -> U32:
   400
 
-# how much memory, in bytes, the first lane fills before a stop, beside twice what lived after the last one
+# how much memory, in bytes, the lanes fill before a stop, beside twice what lived after the last one, and 2^19 for each piece, as the
+# first nursery of each lane counts
 def Stop.bytes() -> U32:
   8388608
 
@@ -980,7 +981,7 @@ def Early() -> Sh.Code:
 def Wishes() -> Sh.Code:
   Ma.Let(T(), Ma.Add(Ma.Sub(Reg(24), Reg(Reg.old())), Ma.Add(Ma.Shl(Used.pages(), 16), Ma.Sub(Reg(Reg.old()), Ma.Shl(Ma.Add(M(K(At.base())), Ma.Mul(M(K(At.many())), V(Piece()))), 16)))),
     Ma.Let(T2(), Ma.Sub(M(K(U32.add(At.back(), 4))), K(Old.bytes())),
-      Ma.Let(Wish(), Ma.Join(Ma.Lt(Ma.Add(V(T2()), K(U32.shrn(Stop.bytes(), 1n))), Ma.Shr(V(T()), 1)),
+      Ma.Let(Wish(), Ma.Join(Ma.Lt(Ma.Add(Ma.Add(V(T2()), K(U32.shrn(Stop.bytes(), 1n))), Ma.Shl(M(K(At.many())), 18)), Ma.Shr(V(T()), 1)),
         Ma.Join(Ma.And(Ma.Ne(Ma.Add(M(K(At.full())), Used.full()), K(0)), Ma.Lt(Ma.Shr(V(T2()), 1), V(T()))), Ma.Lt(M(K(At.many())), Pieces.most()))), Early())))
 
 # the first lane at the start of a dispatch

@@ -60,6 +60,15 @@ WHAT FAILED, AND TRICKS
    compile_group.bend in its place judges the lane module with the gate unchanged.
 
 NEWS, newest first (this part rules over the text above)
+2026-12-31, 09:00, points 1 and 2 of the list of the supervisor of 08:34 (1 merge and E; 2 small pieces; 3 part A; 4 back to one lane; 5 compile steps; 6 part R):
+ 1 done: 6330825 = main-line 1f43b0e6 with E, 110,736 of 110,736. DO NOT JOIN 328554e or 6330825 for use: the high half of the count of watched frames was never written (repaired in aee138e).
+ 2 done: At.class makes pieces of 64, 32, 16 or 8 pages. keep13, 177 pages, 8 lanes: 3006 (limit of the gate about 4123, one lane 8787). A stop comes before the copy has no room (Early).
+ NEW: Bulk in Machine/group.bend: Rt.scan and Rt.slide some words in a turn, by the mark 128 on an Op.go as their first instruction. A stop of keep13: 26 dispatches, before 870.
+   OWED TO PART R: that Bulk leaves memory and registers as the two functions do.
+ DISPATCHES, 2000 turns, 2000 pages [one lane]: work8 494 on 8, 144 on 32 lanes [3781]; bitonic12 1832 on 8 [7616 today]; keep13 1744 on 8, keep11 1384 on 2, 697 on 8 [2379].
+ GATE: only chain on 8 and 32 lanes is left (941, limit 517; 948, limit 340).
+ THE PROBE is the best tool: a copy of the host that prints the registers of all lanes after each dispatch (env PROBE = the word 4 of the code). See handover/stop/probe.patch and probe.py.
+
 2026-12-31, PLAN E IS BUILT as a prototype (the supervisor agreed), Show in Machine/group.bend. Dispatches with 2000 turns, before (328554e) / now, one lane in brackets:
  keep11 2 lanes 7328 / 2493 (3198), 8 lanes 3037 / 1127.  work8 2 lanes 3930 / 2146 (3828), 8 lanes 513 / 556.  keep13 8 lanes, much memory 12,919 / 9322 (22,572), 6 stops.
  GATE: the collections pass now (8 and 30). Left: chain on 8 and 32 lanes (960, 961; limits 519, 341): part A. keep13 with 177 pages: 22,573, as no piece of 64 pages fits (limit 7573).
