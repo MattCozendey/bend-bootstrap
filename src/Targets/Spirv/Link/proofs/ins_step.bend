@@ -65,6 +65,7 @@ import ./control.bend as Ct
 import ./turn.bend as Tu
 import ./prog_ok.bend as Pk
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../Wasm/Link/proofs/limit.bend as Lim
 
 # L8 Instruction Execution Support (`ins_step.bend`)
 # ==================================================
@@ -1026,7 +1027,7 @@ def op.fit.some(ok: Bool, +w: Nt.Wd, h: {Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(ok, 
     case False{} hf: K.ff({Nt.Op.fit(False{}, w) == Some{w} : Maybe<&2, Nt.Wd>}, hf)
 
 def cell.limit.fits18(+m: Nat, h: {Nat.is_le(m, Nt.Cell.limit()) == True{} : Bool}) -> {N.fits(Nu.n18(), m) == True{} : Bool}:
-  N.fits.le(Nu.n18(), m, Nt.Cell.limit(), h, {==})
+  N.fits.le(Nu.n18(), m, Nt.Cell.limit(), h, Lim.limit.cell())
 
 def wd.is_const.ok.ptr.ctor(+k: Re.Bs(), +m: Nat, +d: Bool, +a: Nat, +u: Bool, +n: Re.Nums,
   +hc: {Nt.Wd.is_const(Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}) == True{} : Bool},

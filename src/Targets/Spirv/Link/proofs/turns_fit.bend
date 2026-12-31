@@ -38,6 +38,10 @@ import ./stand_pack.bend as Sk
 import ./stand_run.bend as Sr
 import ./stand_step.bend as Se
 import ./stand_turn.bend as Sv
+import ./first_row.bend as Fi
+import ./cells_row.bend as R
+import ./body_size.bend as B
+import ./first_link.bend as Fl
 
 def Fs() -> Data:
   Od.Fns()
@@ -170,9 +174,16 @@ def First(+r: Ed.Runtime, +es: Fe.Es()) -> Fs():
 def Hs1(+es: Fe.Es()) -> Rl.Objects():
   Rl.Objects.edit(es, Hm.Homes.none(Fs()))
 
+def first.packs(+u: Rl.Update, +most: U32) -> {Fl.First(u, most) == Sv.PackStep(u, Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, most) : St.Out()}:
+  {==}
+
 def first.is(+r: Ed.Runtime, +es: Fe.Es(), +most: U32) ->
   {Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most) == Sv.PackStep(Sk.Update(First(r, es), Ed.Runtime.start(r), Hs1(es)), Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, most) : St.Out()}:
-  {==}
+  +xs = First(r, es)
+  +u0 = Rl.Update.of(Rl.Relocation.news(Fl.Tail(xs), Fi.Boot.write(Fl.Boot(xs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Fl.Tail(xs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Fl.Boot(xs))))), Ed.Runtime.start(r), Hs1(es), True{}, 0n)
+  +u1 = Sk.Update(xs, Ed.Runtime.start(r), Hs1(es))
+  K.trans3(St.Out(), Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most), Fl.First(u0, most), Fl.First(u1, most), Sv.PackStep(u1, Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, most),
+    Fl.first.step(r, es, most, xs, Hs1(es), {==}, {==}), Equal.cong(Rl.Update, St.Out(), u => Fl.First(u, most), u0, u1, Sk.update.open(xs, Ed.Runtime.start(r), Hs1(es))), first.packs(u1, most))
 
 def first.order(+r: Ed.Runtime, +es: Fe.Es(), +fair: Tu.Fair(Fs(), es, Nil{})) -> Od.Ord(First(r, es), Sr.Prog(G.Reg.edits(Fs(), es, Nil{}), Ed.Runtime.rt(r), Ed.Runtime.start(r))):
   Fd.first.flat(es, Nil{}, Od.Cat(Ed.Runtime.rt(r), Ed.Runtime.start(r)), Nil{}, Unit{}, fair, Fd.new.none(es))
@@ -191,13 +202,17 @@ def first.stands(+r: Ed.Runtime, +es: Fe.Es(), +most: U32, +fair: Tu.Fair(Fs(), 
 # All turns
 # ---------
 
+def was.none(+o: Bd.Own) -> {Was(Nil{}, o) == Ed.Linked.empty(Lk.Box{}) : Ed.Linked}:
+  {==}
+
 def past.first(+t: Bo.Turn(), +o: Bd.Own, +a: Bo.Asked(t, Nil{}, Bo.Own(o)), +h: {Ff.Fit(Bo.Out(t, Nil{}, Bo.Own(o))) == True{} : Bool}) -> Past<[t], o>:
   +r = RunOf(t)
   +es = EditsOf(t)
   +given = given.of(o, t, Nil{}, a, (Unit{}, (Unit{}, Unit{})))
   +fair = fair.of(t, Nil{}, o, a)
-  +e = step.is(t, Nil{}, o)
   +s0 = Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, C.Locals.few())
+  +e : {Bo.Out(t, Nil{}, Bo.Own(o)) == Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, C.Locals.few()) : St.Out()} =
+    (%was.none(o) : {Bo.Out(t, Nil{}, Bo.Own(o)) == Ed.Linked.step(_, r, es, C.Locals.few()) : St.Out()}; step.is(t, Nil{}, o))
   Past{Ed.Runtime.start(r), Hs1(es), Ch.cached.edits(es, Hm.Homes.none(Fs()), Nil{}, Nil{}, Ch.Cached.none{{==}, {==}}, fair), {==},
     (%Equal.sym(St.Out(), Bo.Out(t, Nil{}, Bo.Own(o)), s0, e) : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, _), True{}, Ed.Runtime.start(r), Hs1(es), Sr.Prog(Homes([t]), Rt(o), Ed.Runtime.start(r))>;
       %rt.is(o, t, Nil{}, a) : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, s0), True{}, Ed.Runtime.start(r), Hs1(es), Sr.Prog(Homes([t]), _, Ed.Runtime.start(r))>;
@@ -236,6 +251,9 @@ def fresh.order(+t: Bo.Turn(), +us: Bo.Turns(), +fe: Fe.Es(), f: Bo.Fresh(fe, Co
       %e : Od.Ord(Bo.Bodies(fe, RunOf(t)), Od.Cat(Ch.Flat(_), Od.Cat(Ed.Runtime.rt(RunOf(t)), Ed.Runtime.start(RunOf(t)))))
       first.order(RunOf(t), fe, fair)
 
+def new.is(+t: Bo.Turn(), +us: Bo.Turns()) -> {Se.New(EditsOf(t), Homes(us), Ed.Runtime.rt(RunOf(t)), Ed.Runtime.start(RunOf(t))) == NewOf(t, us) : Fs()}:
+  {==}
+
 def next.fits(+t: Bo.Turn(), +us: Bo.Turns(), +o: Bd.Own, +a: Bo.Asked(t, us, Bo.Own(o)), +k: Known(Homes(us)), p: Past<us, o>, +bs: Fs(), +ord: Od.Ord(bs, NewOf(t, us))) -> {Ff.Fit(Bo.Out(t, us, Bo.Own(o))) == Ff.Fresh(bs, C.Locals.few()) : Bool}:
   match p:
     case Past{+st0, +hs, +cached, _, +stand}:
@@ -247,7 +265,7 @@ def next.fits(+t: Bo.Turn(), +us: Bo.Turns(), +o: Bd.Own, +a: Bo.Asked(t, us, Bo
       %Equal.sym(St.Out(), Bo.Out(t, us, Bo.Own(o)), s0, step.is(t, us, o)) : {Ff.Fit(_) == Ff.Fresh(bs, most) : Bool}
       %Equal.sym(Bool, Ff.Fresh(bs, most), Ff.Asks(bs, most), Ff.fresh.is(bs, most)) : {Ff.Fit(s0) == _ : Bool}
       Equal.trans(Bool, Ff.Fit(s0), Ff.Asks(NewOf(t, us), most), Ff.Asks(bs, most),
-        Sv.step.fits(Was(us, o), r, es, most, Homes(us), st0, hs, Ch.cached.edits(es, hs, Homes(us), Homes(us), cached, fair.of(t, us, o, a)), given.of(o, t, us, a, k), past.stand(us, o, st0, hs, Ed.Runtime.rt(r), er, stand)),
+        (%new.is(t, us) : {Ff.Fit(s0) == Ff.Asks(_, most) : Bool}; Sv.step.fits(Was(us, o), r, es, most, Homes(us), st0, hs, Ch.cached.edits(es, hs, Homes(us), Homes(us), cached, fair.of(t, us, o, a)), given.of(o, t, us, a, k), past.stand(us, o, st0, hs, Ed.Runtime.rt(r), er, stand))),
         Sv.asks.order(NewOf(t, us), bs, most, Od.sym(bs, NewOf(t, us), ord)))
 
 # LAW: S6. A step fits exactly when the fresh program does
