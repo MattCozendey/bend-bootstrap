@@ -45,7 +45,7 @@ def Rest() -> Sh.Code:
 
 # what a lane other than the first one reads after the epoch
 def Reads() -> Sh.Code:
-  Ma.Let(G.Piece(), Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(G.First(Ma.Add(G.K(G.At.pieces()), G.V(G.Bank()))), 24)), Ma.Let(G.T(), Ma.And(G.Board(G.V(G.Me()), G.K(0)), G.K(29)), Rest()))
+  Ma.Let(G.Mode(), G.K(G.Mode.none()), Ma.Let(G.Piece(), Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(G.First(Ma.Add(G.K(G.At.pieces()), G.V(G.Bank()))), 24)), Ma.Let(G.T(), Ma.And(G.Board(G.V(G.Me()), G.K(0)), G.K(29)), Rest())))
 
 def Premises(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +s: U32, +me: U32, +tn: U32, +pb: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +en: U32, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32, +bk: U32, +gd: U32, +md: U32, +pk: U32, +cl: U32) -> Data:
   Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, Gc.And(A.Areas.fine(Areas(two)), Gc.And(L.Room(vs), Gc.And(L.Has.all(V.Un(Facts(s, me, tn, pb), Areas(two)), vs), V.All(Words(pc, kp, ax, sp, ac, en, jo, se, rd, fc, rp, bk, gd, md, pk, cl), Areas(two), s, bs)))))
@@ -66,5 +66,5 @@ def Lane() -> Type:
 
 # AND AFTER IT. p: the word of the pieces. w: its own board in the bank that it reads: it needs the board when it was free or had offers
 def Then() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+n: U32 -> @+p: U32 -> @+w: U32 -> {V.Num(G.First(Ma.Add(G.K(G.At.pieces()), G.V(G.Bank()))), n, vs, bs) == Some{p} : Maybe<&2, U32>} -> {V.Num(G.Board(G.V(G.Me()), G.K(0)), n, Me.With(U32, vs, G.Piece(), 0, Pages(p)), bs) == Some{w} : Maybe<&2, U32>} ->
-    {T.Code(Reads(), n, vs, bs) == T.Code(Rest(), n, Me.With(U32, Me.With(U32, vs, G.Piece(), 0, Pages(p)), G.T(), 0, U32.and(w, 29)), bs) : Maybe<&2, Me.St>}
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+n: U32 -> @+p: U32 -> @+w: U32 -> {V.Num(G.First(Ma.Add(G.K(G.At.pieces()), G.V(G.Bank()))), n, Me.With(U32, vs, G.Mode(), 0, G.Mode.none()), bs) == Some{p} : Maybe<&2, U32>} -> {V.Num(G.Board(G.V(G.Me()), G.K(0)), n, Me.With(U32, Me.With(U32, vs, G.Mode(), 0, G.Mode.none()), G.Piece(), 0, Pages(p)), bs) == Some{w} : Maybe<&2, U32>} ->
+    {T.Code(Reads(), n, vs, bs) == T.Code(Rest(), n, Me.With(U32, Me.With(U32, Me.With(U32, vs, G.Mode(), 0, G.Mode.none()), G.Piece(), 0, Pages(p)), G.T(), 0, U32.and(w, 29)), bs) : Maybe<&2, Me.St>}
