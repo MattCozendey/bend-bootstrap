@@ -86,3 +86,9 @@ STATE OF 2026-12-31, 17:45 (newer than the parts before)
        real state, turns.bend that ends in its 22nd dispatch. It speaks of the machine without the questions of Wait.shader (status 7): wait.bend and wait_host.bend relate the two.
  OPEN PREMISE  lanes_boots_kept.bend `Not.control`: N.Question.now lets a question for pages be for control (0), and then the host would make control longer. lanescells is asked for the clause that was there before (1 or 2).
  OPEN  An answer keeps Early (it may give pages of control, so the view of the first lane gets a longer buffer behind it). A dispatch of the first module keeps Way (First.law). The general Apart.law.
+
+STATE OF 2026-12-31, 19:30 (newer than the parts before)
+ X1 WITH ONE LAW LESS  Build/proofs/lanes_main_stay.bend 4016, all found: `dispatch` and `x1` give M.X1.law from Open, Lane, Rest, Close and Stay.law; M.Apart.law and M.Alone.law are not needed. The word 1 of control stays too (`dispatch`).
+ Stay.law, OPEN  the state before the first lane has a deal in which no two parts meet, nobody writes the word 1, and one after the other each lane stays in what the deal gives it, with the buffers that the lanes before it left.
+       So Lane.law needs no form for a lane alone. What it takes from the pass laws: the words that a lane touches are in its zones, and a later lane does not reach a cell that an earlier one shows in the same dispatch.
+ REPAIRED  lanes_areas.bend 617 (front.own) and lanes_areas_real.bend 1016 (left): a place of the state has one fact now, not two.
