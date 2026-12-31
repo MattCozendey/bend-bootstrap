@@ -2,6 +2,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
+import ../../Shader/proofs/code.bend as Cd
 import ../../Shader/proofs/meaning.bend as Me
 import ../impl.bend as Ma
 import ../group.bend as G
@@ -99,15 +100,17 @@ def Rested(z: R.State, +vs: Xs(), +rs: A.Areas()) -> Data:
 def base(+us: V.Facts(), +vs: Xs(), +fs: V.Facts(), +ps: V.Cells(), +cs: Mm.Buffers, +rs: A.Areas(), +s: U32, +r: L.Room(vs), su: R.Sure(us, vs, fs, ps, cs, rs, s)) -> Bt.Vars.has(L.Puts(V.Un(us, rs), vs), G.Base(), s):
   R.base(us, vs, fs, ps, cs, rs, s, r, su)
 
-# when Work.start ends, so does the decision, with the same variables and the same memory
-def ends(z: R.State, +n: U32, +v0: Xs(), +b0: Mm.Buffers, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +sa: U32, +r: L.Room(vs), +ha: {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>}, re: Rested(z, vs, rs),
-    x: T.Until(T.Code(G.Work.start(), n, v0, b0), Ma.End(), z, n, vs, fs, bs, rs, s, 0, U32.add(s, G.Reg.start()))) -> R.Ends(T.Code(Dt.Rest(), n, v0, b0), z, vs, fs, bs, rs, s, 0, U32.add(s, G.Reg.start())):
-  match z re x:
-    case R.State{+us, +ps} Tuple{+hs, +hr} Tuple{+cs, Tuple{+e, Tuple{+su, Tuple{+mi, Tuple{+k1, +k2}}}}}:
+# when Work.start ends, so does the decision, with the same variables and the same memory. x: that Work.start leaves the register. The same is known of any word that no cell of z has: the word j of the buffer i
+def ends(z: R.State, +n: U32, +v0: Xs(), +b0: Mm.Buffers, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +sa: U32, +i: U32, +j: U32, +r: L.Room(vs), +ha: {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>}, re: Rested(z, vs, rs),
+    x: T.Until(T.Code(G.Work.start(), n, v0, b0), Ma.End(), z, n, vs, fs, bs, rs, s, 0, U32.add(s, G.Reg.start())), y: T.Until(T.Code(G.Work.start(), n, v0, b0), Ma.End(), z, n, vs, fs, bs, rs, s, i, j)) -> R.Ends(T.Code(Dt.Rest(), n, v0, b0), z, vs, fs, bs, rs, s, i, j):
+  match z re x y:
+    case R.State{+us, +ps} Tuple{+hs, +hr} Tuple{+ds, Tuple{+d, Tuple{_, Tuple{_, Tuple{+k1, _}}}}} Tuple{+cs, Tuple{+e, Tuple{+su, Tuple{+mi, +kj}}}}:
       +ws = L.Puts(V.Un(us, rs), vs)
-      +reg = Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, U32.add(s, G.Reg.start())), Me.Read(bs, 0, U32.add(s, G.Reg.start())), Some{sa}, k1, ha)
+      +m = {T.Code(G.Work.start(), n, v0, b0) : End()}
+      +q = {Equal.cong(Me.St, Mm.Buffers, x => Cd.St.bs(x), Me.St{ws, ds}, Me.St{ws, cs}, K.some.inj(Me.St, Me.St{ws, ds}, Me.St{ws, cs}, Equal.trans(End(), Some{Me.St{ws, ds}}, m, Some{Me.St{ws, cs}}, Equal.sym(End(), m, Some{Me.St{ws, ds}}, d), e))) : {ds == cs : Mm.Buffers}}
+      +reg = Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, U32.add(s, G.Reg.start())), Me.Read(bs, 0, U32.add(s, G.Reg.start())), Some{sa}, (%q : {Me.Read(_, 0, U32.add(s, G.Reg.start())) == Me.Read(bs, 0, U32.add(s, G.Reg.start())) : Maybe<&2, U32>}; k1), ha)
       (cs, (Equal.trans(End(), T.Code(Dt.Rest(), n, v0, b0), T.Code(Dt.Last(), n, ws, cs), Some{Me.St{ws, cs}},
-        Equal.cong(End(), End(), m => T.Goes(m, Dt.Last(), n), T.Code(G.Work.start(), n, v0, b0), Some{Me.St{ws, cs}}, e), over(n, ws, cs, s, sa, hs, hr, base(us, vs, fs, ps, cs, rs, s, r, su), reg)), (su, (mi, (k1, k2)))))
+        Equal.cong(End(), End(), m => T.Goes(m, Dt.Last(), n), T.Code(G.Work.start(), n, v0, b0), Some{Me.St{ws, cs}}, e), over(n, ws, cs, s, sa, hs, hr, base(us, vs, fs, ps, cs, rs, s, r, su), reg)), (su, (mi, kj))))
 
 # A lane that left
 # ----------------
@@ -154,21 +157,23 @@ def offs(+n: Nat, b: Bool, +z: U32, +y: U32, +l: U32, +t: U32, +x: U32) -> Off(X
 # STATEMENT. v0, b0: before the first part of Work.start, which ends with ws and does not change the memory (./takes_text.bend). links, o, own: the links, the record that the lane waits for, and that of its own work. n: how many
 # entries it has; the other words are those of ./work_whole_text.bend. sa: the start of its room
 def Law() -> Type:
-  @+v0: Xs() -> @+bs: Mm.Buffers -> @+ws: Xs() -> @+links: Nat -> @+o: Nat -> @+own: Nat -> @+s: U32 -> @+l: U32 -> @+b: Bool -> @+me: U32 -> @+w: U32 -> @+n: Nat -> @+hd: Y.Heard -> @+lf: Bool -> @+y: U32 -> @+t: U32 -> @+x: U32 -> @+sa: U32 ->
+  @+v0: Xs() -> @+bs: Mm.Buffers -> @+ws: Xs() -> @+links: Nat -> @+o: Nat -> @+own: Nat -> @+s: U32 -> @+l: U32 -> @+b: Bool -> @+me: U32 -> @+w: U32 -> @+n: Nat -> @+hd: Y.Heard -> @+lf: Bool -> @+y: U32 -> @+t: U32 -> @+x: U32 -> @+sa: U32 -> @+i: U32 -> @+j: U32 ->
     {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()} -> {W.Is.lent(me, 0) == True{} : Bool} -> X2.Fits(X2.Does.left{n, hd, lf, y, t, x}) -> Waits(hd, x) -> {V.Num(Y.Lanes(), l, ws, bs) == Some{w} : Maybe<&2, U32>} -> A.Areas.fine(X2.Areas(X2.Does.left{n, hd, lf, y, t, x}, links, o, own)) -> L.Room(ws) ->
       Bt.Vars.has(ws, G.Stage(), 0) -> L.Has.all(V.Un(X2.Facts(X2.Does.left{n, hd, lf, y, t, x}, s, b, me, 0, 0, 0), X2.Areas(X2.Does.left{n, hd, lf, y, t, x}, links, o, own)), ws) -> V.All(X2.Words(X2.Does.left{n, hd, lf, y, t, x}, b), X2.Areas(X2.Does.left{n, hd, lf, y, t, x}, links, o, own), s, bs) ->
-        {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>} ->
-          R.Ends(T.Code(Dt.Rest(), l, v0, bs), X2.Left(n, b, hd, me, w, lf, y, t, x), ws, X2.Facts(X2.Does.left{n, hd, lf, y, t, x}, s, b, me, 0, 0, 0), bs, X2.Areas(X2.Does.left{n, hd, lf, y, t, x}, links, o, own), s, 0, U32.add(s, G.Reg.start()))
+        {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>} -> R.Miss(X2.Words(X2.Does.left{n, hd, lf, y, t, x}, b), X2.Areas(X2.Does.left{n, hd, lf, y, t, x}, links, o, own), s, i, j) ->
+          R.Ends(T.Code(Dt.Rest(), l, v0, bs), X2.Left(n, b, hd, me, w, lf, y, t, x), ws, X2.Facts(X2.Does.left{n, hd, lf, y, t, x}, s, b, me, 0, 0, 0), bs, X2.Areas(X2.Does.left{n, hd, lf, y, t, x}, links, o, own), s, i, j)
 
 def left() -> Law():
-  +v0 => +bs => +ws => +links => +o => +own => +s => +l => +b => +me => +w => +n => +hd => +lf => +y => +t => +x => +sa => +e => +hz => +hf => +hq => +hw => +fi => +r => +hs => +ha => +al => +reg =>
+  +v0 => +bs => +ws => +links => +o => +own => +s => +l => +b => +me => +w => +n => +hd => +lf => +y => +t => +x => +sa => +i => +c => +e => +hz => +hf => +hq => +hw => +fi => +r => +hs => +ha => +al => +reg => +mj =>
     +k = {X2.Does.left{n, hd, lf, y, t, x} : X2.Does}
     +rs = X2.Areas(k, links, o, own)
     +j = U32.add(s, G.Reg.start())
     +mi = {missed(X2.Words(k, b), rs, s, bs, fi, {==}, al, offs(n, b, Y.Heard.word(hd), y, Me.Bit(lf), t, x)) : R.Miss(X2.Words(k, b), rs, s, 0, j)}
     +u = Ww.whole()(v0)(bs)(ws)(bs)(links)(o)(own)(s)(l)(b)(me)(0)(0)(0)(w)(k)(0)(j)(Ws.goes()(v0)(bs)(ws)(bs)(l)(e))(hz)(hf)(hw)(fi)(r)(ha)(al)(mi)
-    ends(X2.Left(n, b, hd, me, w, lf, y, t, x), l, v0, bs, ws, X2.Facts(k, s, b, me, 0, 0, 0), bs, rs, s, sa, r, reg, waits(hd, n, b, me, w, lf, y, t, x, ws, rs, r, hs, hq),
-      (%Ww.helper.look()(k)(0)(0) : T.Until(T.Code(G.Work.start(), l, v0, bs), _, X2.Left(n, b, hd, me, w, lf, y, t, x), l, ws, X2.Facts(k, s, b, me, 0, 0, 0), bs, rs, s, 0, j); u))
+    +u2 = Ww.whole()(v0)(bs)(ws)(bs)(links)(o)(own)(s)(l)(b)(me)(0)(0)(0)(w)(k)(i)(c)(Ws.goes()(v0)(bs)(ws)(bs)(l)(e))(hz)(hf)(hw)(fi)(r)(ha)(al)(mj)
+    ends(X2.Left(n, b, hd, me, w, lf, y, t, x), l, v0, bs, ws, X2.Facts(k, s, b, me, 0, 0, 0), bs, rs, s, sa, i, c, r, reg, waits(hd, n, b, me, w, lf, y, t, x, ws, rs, r, hs, hq),
+      (%Ww.helper.look()(k)(0)(0) : T.Until(T.Code(G.Work.start(), l, v0, bs), _, X2.Left(n, b, hd, me, w, lf, y, t, x), l, ws, X2.Facts(k, s, b, me, 0, 0, 0), bs, rs, s, 0, j); u),
+      (%Ww.helper.look()(k)(0)(0) : T.Until(T.Code(G.Work.start(), l, v0, bs), _, X2.Left(n, b, hd, me, w, lf, y, t, x), l, ws, X2.Facts(k, s, b, me, 0, 0, 0), bs, rs, s, i, c); u2))
 
 # No result: its own record is not read
 # -------------------------------------
@@ -232,8 +237,8 @@ def none.part(+q: Bool, +ws: Xs(), +cs: Mm.Buffers, +links: Nat, +o: Nat, +s: U3
         (none.look(q, ws, rs, G.Rel(), A.Real(A.Wrd{1n, 0}, rs), {==}, r, re), (none.look(q, ws, rs, G.Base(), s, {==}, r, ba), (none.look(q, ws, rs, G.Bank(), Me.Bit(b), {==}, r, bk), (none.look(q, ws, rs, G.Aside(), 0, {==}, r, a), (none.look(q, ws, rs, G.Fail(), 0, {==}, r, f), (none.look(q, ws, rs, G.Wish(), 0, {==}, r, w), Unit{})))))))((a0, Unit{}))
 
 # what ./leave_end_text.bend says of it
-def Leaves(+q: Bool, +ws: Xs(), +bs: Mm.Buffers, +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32) -> Data:
-  T.Until(T.Code(W.Second(), l, ws, bs), W.Part(), R.State{None.sets(q), None.words(q, n, b, lf, y, t)}, l, ws, Y.Facts(s, b, n, me), bs, Y.Areas(links, o), s, 0, U32.add(s, G.Reg.start()))
+def Leaves(+q: Bool, +ws: Xs(), +bs: Mm.Buffers, +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32, +i: U32, +j: U32) -> Data:
+  T.Until(T.Code(W.Second(), l, ws, bs), W.Part(), R.State{None.sets(q), None.words(q, n, b, lf, y, t)}, l, ws, Y.Facts(s, b, n, me), bs, Y.Areas(links, o), s, i, j)
 
 def none.sets(q: Bool) -> {Bool.pick(V.Facts(), q, [V.Fact{G.Join(), A.Num{0}}, V.Fact{G.Ripe(), A.Num{0}}, V.Fact{G.Fc(), A.Num{0}}, V.Fact{G.Ent(), A.Num{0}}, V.Fact{G.T(), A.Ptr{2n, 0}}], [V.Fact{G.T(), A.Ptr{2n, 0}}]) == None.sets(q) : V.Facts()}:
   match q:
@@ -242,8 +247,8 @@ def none.sets(q: Bool) -> {Bool.pick(V.Facts(), q, [V.Fact{G.Join(), A.Num{0}}, 
     case False{}:
       {==}
 
-def none.start(+q: Bool, +v0: Xs(), +ws: Xs(), +bs: Mm.Buffers, +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32, +e: {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()}, +fi: A.Areas.fine(Y.Areas(links, o)), +r: L.Room(ws), +ha: L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws), +hb: Bt.Vars.has(ws, G.Base(), s), u: Leaves(q, ws, bs, links, o, s, l, b, me, n, lf, y, t)) ->
-    T.Until(T.Code(G.Work.start(), l, v0, bs), Ma.End(), None.after(q, n, b, lf, y, t), l, ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, 0, U32.add(s, G.Reg.start())):
+def none.start(+q: Bool, +v0: Xs(), +ws: Xs(), +bs: Mm.Buffers, +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32, +i: U32, +j: U32, +e: {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()}, +fi: A.Areas.fine(Y.Areas(links, o)), +r: L.Room(ws), +ha: L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws), +hb: Bt.Vars.has(ws, G.Base(), s), u: Leaves(q, ws, bs, links, o, s, l, b, me, n, lf, y, t, i, j)) ->
+    T.Until(T.Code(G.Work.start(), l, v0, bs), Ma.End(), None.after(q, n, b, lf, y, t), l, ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, i, j):
   match u:
     case Tuple{+cs, Tuple{+go, Tuple{Tuple{_, Tuple{_, Tuple{_, +al}}}, more}}}:
       +rs = Y.Areas(links, o)
@@ -265,18 +270,18 @@ def none.off(+n: Nat, b: Bool, +y: U32, +l: U32, +t: U32) -> Off(Y.Words(n, b, 4
 
 # STATEMENT. As Law, when the record says nothing
 def None.law() -> Type:
-  @+v0: Xs() -> @+bs: Mm.Buffers -> @+ws: Xs() -> @+links: Nat -> @+o: Nat -> @+s: U32 -> @+l: U32 -> @+b: Bool -> @+me: U32 -> @+w: U32 -> @+n: Nat -> @+lf: Bool -> @+y: U32 -> @+t: U32 -> @+sa: U32 ->
+  @+v0: Xs() -> @+bs: Mm.Buffers -> @+ws: Xs() -> @+links: Nat -> @+o: Nat -> @+s: U32 -> @+l: U32 -> @+b: Bool -> @+me: U32 -> @+w: U32 -> @+n: Nat -> @+lf: Bool -> @+y: U32 -> @+t: U32 -> @+sa: U32 -> @+i: U32 -> @+j: U32 ->
     {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()} -> {W.Is.lent(me, 0) == True{} : Bool} -> L.Yes(Nat.is_le(1n, n)) -> L.Yes(Nat.is_le(n, 8n)) -> {V.Num(Y.Lanes(), l, ws, bs) == Some{w} : Maybe<&2, U32>} -> A.Areas.fine(Y.Areas(links, o)) -> L.Room(ws) ->
-      Bt.Vars.has(ws, G.Stage(), 0) -> L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws) -> V.All(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), Y.Areas(links, o), s, bs) -> {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>} ->
-        R.Ends(T.Code(Dt.Rest(), l, v0, bs), None.after(Y.Here(me, w) && lf, n, b, lf, y, t), ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, 0, U32.add(s, G.Reg.start()))
+      Bt.Vars.has(ws, G.Stage(), 0) -> L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws) -> V.All(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), Y.Areas(links, o), s, bs) -> {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>} -> R.Miss(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), Y.Areas(links, o), s, i, j) ->
+        R.Ends(T.Code(Dt.Rest(), l, v0, bs), None.after(Y.Here(me, w) && lf, n, b, lf, y, t), ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, i, j)
 
 def none.facts(+s: U32, +b: Bool, +n: Nat, +me: U32, +rs: A.Areas(), +ws: Xs(), h: L.Has.all(V.Un(None.facts(s, b, n, me), rs), ws)) -> K.P2(Bt.Vars.has(ws, G.Aside(), 0), K.P2(Bt.Vars.has(ws, G.Base(), s), L.Has.all(V.Un(Y.Facts(s, b, n, me), rs), ws))):
   (a, (_, (_, (+re, (+ba, more))))) = h
   (a, (ba, (re, (ba, more))))
 
-def none.go(+v0: Xs(), +bs: Mm.Buffers, +ws: Xs(), +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +w: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32, +sa: U32, +e: {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()}, +hz: {W.Is.lent(me, 0) == True{} : Bool}, +h1: L.Yes(Nat.is_le(1n, n)), +h8: L.Yes(Nat.is_le(n, 8n)), +hw: {V.Num(Y.Lanes(), l, ws, bs) == Some{w} : Maybe<&2, U32>}, +fi: A.Areas.fine(Y.Areas(links, o)), +r: L.Room(ws),
-    +hs: Bt.Vars.has(ws, G.Stage(), 0), +ha: L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws), +al: V.All(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), Y.Areas(links, o), s, bs), +reg: {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>}, f: K.P2(Bt.Vars.has(ws, G.Aside(), 0), K.P2(Bt.Vars.has(ws, G.Base(), s), L.Has.all(V.Un(Y.Facts(s, b, n, me), Y.Areas(links, o)), ws)))) ->
-      R.Ends(T.Code(Dt.Rest(), l, v0, bs), None.after(Y.Here(me, w) && lf, n, b, lf, y, t), ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, 0, U32.add(s, G.Reg.start())):
+def none.go(+v0: Xs(), +bs: Mm.Buffers, +ws: Xs(), +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +w: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32, +sa: U32, +i: U32, +c: U32, +e: {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()}, +hz: {W.Is.lent(me, 0) == True{} : Bool}, +h1: L.Yes(Nat.is_le(1n, n)), +h8: L.Yes(Nat.is_le(n, 8n)), +hw: {V.Num(Y.Lanes(), l, ws, bs) == Some{w} : Maybe<&2, U32>}, +fi: A.Areas.fine(Y.Areas(links, o)), +r: L.Room(ws),
+    +hs: Bt.Vars.has(ws, G.Stage(), 0), +ha: L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws), +al: V.All(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), Y.Areas(links, o), s, bs), +reg: {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>}, +mj: R.Miss(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), Y.Areas(links, o), s, i, c), f: K.P2(Bt.Vars.has(ws, G.Aside(), 0), K.P2(Bt.Vars.has(ws, G.Base(), s), L.Has.all(V.Un(Y.Facts(s, b, n, me), Y.Areas(links, o)), ws)))) ->
+      R.Ends(T.Code(Dt.Rest(), l, v0, bs), None.after(Y.Here(me, w) && lf, n, b, lf, y, t), ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, i, c):
   match f:
     case Tuple{+as0, Tuple{+hb, +hy}}:
       +rs = Y.Areas(links, o)
@@ -284,9 +289,11 @@ def none.go(+v0: Xs(), +bs: Mm.Buffers, +ws: Xs(), +links: Nat, +o: Nat, +s: U32
       +j = U32.add(s, G.Reg.start())
       +fs = None.facts(s, b, n, me)
       +u = {(%none.sets(q) : T.Until(T.Code(W.Second(), l, ws, bs), W.Part(), R.State{_, None.words(q, n, b, lf, y, t)}, l, ws, Y.Facts(s, b, n, me), bs, rs, s, 0, j);
-        Ws.lefts()(ws)(bs)(links)(o)(s)(l)(n)(b)(Y.Heard.none{})(me)(0)(w)(lf)(y)(t)(0)(j)(hz)(as0)(h1)(h8)(hw)(fi)(r)(hy)(al)(missed(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), rs, s, bs, fi, {==}, al, none.off(n, b, y, Me.Bit(lf), t)))) : Leaves(q, ws, bs, links, o, s, l, b, me, n, lf, y, t)}
-      ends(None.after(q, n, b, lf, y, t), l, v0, bs, ws, fs, bs, rs, s, sa, r, reg, none.rested(q, n, b, lf, y, t, ws, rs, r, hs), none.start(q, v0, ws, bs, links, o, s, l, b, me, n, lf, y, t, e, fi, r, ha, hb, u))
+        Ws.lefts()(ws)(bs)(links)(o)(s)(l)(n)(b)(Y.Heard.none{})(me)(0)(w)(lf)(y)(t)(0)(j)(hz)(as0)(h1)(h8)(hw)(fi)(r)(hy)(al)(missed(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), rs, s, bs, fi, {==}, al, none.off(n, b, y, Me.Bit(lf), t)))) : Leaves(q, ws, bs, links, o, s, l, b, me, n, lf, y, t, 0, j)}
+      +u2 = {(%none.sets(q) : T.Until(T.Code(W.Second(), l, ws, bs), W.Part(), R.State{_, None.words(q, n, b, lf, y, t)}, l, ws, Y.Facts(s, b, n, me), bs, rs, s, i, c);
+        Ws.lefts()(ws)(bs)(links)(o)(s)(l)(n)(b)(Y.Heard.none{})(me)(0)(w)(lf)(y)(t)(i)(c)(hz)(as0)(h1)(h8)(hw)(fi)(r)(hy)(al)(mj)) : Leaves(q, ws, bs, links, o, s, l, b, me, n, lf, y, t, i, c)}
+      ends(None.after(q, n, b, lf, y, t), l, v0, bs, ws, fs, bs, rs, s, sa, i, c, r, reg, none.rested(q, n, b, lf, y, t, ws, rs, r, hs), none.start(q, v0, ws, bs, links, o, s, l, b, me, n, lf, y, t, 0, j, e, fi, r, ha, hb, u), none.start(q, v0, ws, bs, links, o, s, l, b, me, n, lf, y, t, i, c, e, fi, r, ha, hb, u2))
 
 def none() -> None.law():
-  +v0 => +bs => +ws => +links => +o => +s => +l => +b => +me => +w => +n => +lf => +y => +t => +sa => +e => +hz => +h1 => +h8 => +hw => +fi => +r => +hs => +ha => +al => +reg =>
-    none.go(v0, bs, ws, links, o, s, l, b, me, w, n, lf, y, t, sa, e, hz, h1, h8, hw, fi, r, hs, ha, al, reg, none.facts(s, b, n, me, Y.Areas(links, o), ws, ha))
+  +v0 => +bs => +ws => +links => +o => +s => +l => +b => +me => +w => +n => +lf => +y => +t => +sa => +i => +j => +e => +hz => +h1 => +h8 => +hw => +fi => +r => +hs => +ha => +al => +reg => +mj =>
+    none.go(v0, bs, ws, links, o, s, l, b, me, w, n, lf, y, t, sa, i, j, e, hz, h1, h8, hw, fi, r, hs, ha, al, reg, mj, none.facts(s, b, n, me, Y.Areas(links, o), ws, ha))
