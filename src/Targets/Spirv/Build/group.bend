@@ -15,6 +15,7 @@ import ../../../Compiler/Select/forks.bend as Fk
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../shared/walk.bend as Wk
 import ../../shared/build.bend as Tb
+import ../tuning.bend as Tune
 import ../Machine/impl.bend as Ma
 import ../Machine/group.bend as Gr
 import ../Code/impl.bend as Cd
@@ -28,7 +29,7 @@ import ./impl.bend as Bui
 # a mark on each jump to a function of a def, and with room for the helpers.
 
 def Layout() -> Rt.Layout:
-  Rt.Layout{1024, Gr.Nursery(), 64, Gr.Slack(), Gr.First.pages(), 16, 134217727}
+  Rt.Layout{1024, Gr.Nursery(), 64, Gr.Slack(), Gr.First.pages(), 16, 134217727, 7n}
 
 # Flags
 # -----
@@ -88,7 +89,7 @@ def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>) -> List<&2, Cd
       Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t)}
 
 def Obj.of(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
-  Bodies.flags(Bui.Obj.of(Sl.Home.funs(bs)), Fk.Frames.index(Sl.Home.blocks(bs), Bt.BitTree.none{}))
+  Bodies.flags(Bui.Obj.of(Sl.Home.funs(~Tune.limits(), bs)), Fk.Frames.index(Sl.Home.blocks(~Tune.limits(), bs), Bt.BitTree.none{}))
 
 # Walk
 # ----
@@ -101,12 +102,12 @@ def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Wk.Out<List<&2, Cd.Bo
       Wk.Out{Obj.of(bs), lg, ks}
 
 def Def.out(s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Bd.Scope, i: Fc.Info, d: Bk.Def) -> Wk.Out<List<&2, Cd.Body>>:
-  Out.of(Bd.Def.opt(s, n, fd, sg, r, i, d), Bd.Scope.names(r))
+  Out.of(Bd.Def.opt(~Tune.limits(), s, n, fd, sg, r, i, d), Bd.Scope.names(r))
 
 def Known.out(kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> Wk.Out<List<&2, Cd.Body>>:
   match kn:
     case Bd.Known{n, sg, +ifs, fd}:
-      Def.out(s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d)
+      Def.out(s, n, fd, sg, Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d)
 
 def Known.made(d: Maybe<&2, Bk.Def>, kn: Bd.Known, s: Nt.Side) -> Maybe<&2, Wk.Out<List<&2, Cd.Body>>>:
   match d:
@@ -203,4 +204,4 @@ def Own.funs(o: Bd.Own) -> List<&2, Nt.Fun>:
       Rl.Runtime.funs(Layout())
 
 def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Tb.Bytes.build(~Bd.Own, ~List<&2, Nt.Fun>, ~Own.funs, ~Fast, ~Fast, ~Status, Bd.Own{}, 1000n, p)
+  Tb.Bytes.build(~Tune.limits(), ~Bd.Own, ~List<&2, Nt.Fun>, ~Own.funs, ~Fast, ~Fast, ~Status, Bd.Own{}, 1000n, p)

@@ -18,6 +18,7 @@ import {
   type Built,
   type Case,
   type End,
+  getArraysCase,
   getBitonicCase,
   getBuilt,
   getKeepCase,
@@ -390,6 +391,9 @@ const resultCases = [
   ),
   getShareCase("given", 30, 0, getOne("given steps", 0, 99), getPickedSeed(picks, "given")),
   getShareCase("taken", 30, 0, getOne("taken steps", 0, 99), getPickedSeed(picks, "taken")),
+  // enough arrays that the first lane frees some, beside a call that keeps an array, or cells from before the first one
+  getArraysCase("kept", 20_000, 20, 50, getPickedSeed(picks, "kept")),
+  getArraysCase("held", 20_000, 20, 50, getPickedSeed(picks, "held")),
   getBitonicCase(getOne("bitonic depth", 4, 7)),
 ];
 const built: ReadonlyMap<string, Built> = new Map(

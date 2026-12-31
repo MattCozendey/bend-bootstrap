@@ -47,6 +47,8 @@ const FRAME = 5;
 const SHAPES = ["even", "chain", "pair", "constructor", "argument", "four"] as const;
 // the modes of share.bend, by their numbers
 const MODES = ["rounds", "given", "taken"] as const;
+// those of arrays.bend
+const KEEPERS = ["kept", "held"] as const;
 
 // functions
 
@@ -148,6 +150,29 @@ export const getShareCase = (
     file: join(PROGS, "share.bend"),
     input: getBytes(MODES.indexOf(mode), depth, rounds, steps, seed),
     want: getBytes(getResult()),
+  };
+};
+
+// arrays.bend. spins: the steps before the first array of the rounds, steps: those of the call beside them
+export const getArraysCase = (
+  keeper: (typeof KEEPERS)[number],
+  spins: number,
+  rounds: number,
+  steps: number,
+  seed: number,
+): Case => {
+  const getFold = (depth: number, from: number): number =>
+    getTreeMix(
+      getLeaves(depth, from).map((x) =>
+        Array.from({ length: 8 }, (_, k) => getStirred(k, x)).reduce((sum, y) => getMix(sum, y)),
+      ),
+    );
+  const x = Array.from({ length: rounds }).reduce<number>((y) => getMix(y, getFold(12, y)), getStirred(spins, seed));
+  return {
+    label: `arrays ${keeper}, ${spins} spins, ${rounds} rounds, ${steps} steps, seed ${seed}`,
+    file: join(PROGS, "arrays.bend"),
+    input: getBytes(KEEPERS.indexOf(keeper), spins, rounds, steps, seed),
+    want: getBytes(getMix(getMix(x, getStirred(steps, seed)), keeper === "kept" ? seed : getFold(8, seed))),
   };
 };
 
