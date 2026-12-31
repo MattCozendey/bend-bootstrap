@@ -18,6 +18,7 @@ import ./group.bend as Sl
 import ./operand.bend as O
 import ./words.bend as Wo
 import ./places.bend as P
+import ./banks_text.bend as Bn
 import ./width_text.bend as T
 
 # The greatest power of two
@@ -61,6 +62,9 @@ def one.pow(k: Nat) -> Li.Le(1n, Nat.pow(2n, k)):
     case 1n+(+p):
       Li.lin([Nat.pow(2n, p)], [Li.Hy{1n, Li.Ex.k{1n}, Li.Ex.v{0n}}], Li.Ex.k{1n}, Li.Ex.mul{2n, Li.Ex.v{0n}}, {==}, (one.pow(p), {==}))
 
+def six(+p: Nat) -> Li.Le(64n, Nat.pow(2n, 6n+p)):
+  Li.lin([Nat.pow(2n, p)], [Li.Hy{64n, Li.Ex.k{1n}, Li.Ex.v{0n}}], Li.Ex.k{64n}, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.v{0n}}}}}}}, {==}, (one.pow(p), {==}))
+
 def min.of(a: Nat, b: Nat, h: Li.Le(a, b)) -> {Nat.min(a, b) == a : Nat}:
   match a b:
     case 0n _:
@@ -88,8 +92,7 @@ def big(k: Nat, h: Li.Le(65n, Bi.Pow(k))) -> {Nat.min(64n, Nat.pow(2n, Bi.pred(k
     case 6n:
       K.ff({Nat.min(64n, 32n) == 64n : Nat}, h)
     case 7n+(+p):
-      min.of(64n, Nat.pow(2n, 6n+p), Li.lin([Nat.pow(2n, p)], [Li.Hy{64n, Li.Ex.k{1n}, Li.Ex.v{0n}}], Li.Ex.k{64n},
-        Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.mul{2n, Li.Ex.v{0n}}}}}}}, {==}, (one.pow(p), {==})))
+      min.of(64n, Nat.pow(2n, 6n+p), six(p))
 
 def wide.big(+n: Nat, +f: {N.fits(Nu.n32(), n) == True{} : Bool}, h: Li.Le(64n, n)) -> {T.Wide(n) == 64n : Nat}:
   +x = Gr.U(n)
@@ -360,3 +363,27 @@ def rests.split(+n: Nat, +size: U32, +two: Nat, +bs: Mm.Buffers, +l: Nat, +k: Na
 
 def rests() -> T.Rests():
   +n => +size => +two => +bs => +l => +k => +hw => +hl => fi => rests.split(n, size, two, bs, l, k, hw, hl, fi)
+
+# so many lanes as the statements on the banks say: 2 to one of the numbers up to 6
+def Power(+w: Nat) -> Data:
+  Sigma<&2, &2, Nat, c => K.P2(Li.Le(c, 6n), {w == Bn.Pow(c) : Nat})>
+
+def power(k: Nat) -> Power(Nat.min(64n, Nat.pow(2n, k))):
+  match k:
+    case 0n:
+      (0n, ({==}, {==}))
+    case 1n:
+      (1n, ({==}, {==}))
+    case 2n:
+      (2n, ({==}, {==}))
+    case 3n:
+      (3n, ({==}, {==}))
+    case 4n:
+      (4n, ({==}, {==}))
+    case 5n:
+      (5n, ({==}, {==}))
+    case 6n+(+p):
+      (6n, ({==}, min.of(64n, Nat.pow(2n, 6n+p), six(p))))
+
+def wide.power(+n: Nat) -> Power(T.Wide(n)):
+  power(U32.log2(Gr.U(n)))
