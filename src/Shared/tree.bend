@@ -68,6 +68,44 @@ def Tree.add(~V: Data, t: Tree<Maybe<&2, V>>, k: U32, v: V) -> Tree<Maybe<&2, V>
 def Tree.drop(~V: Data, t: Tree<Maybe<&2, V>>, k: U32) -> Tree<Maybe<&2, V>>:
   Tree.set(~Maybe<&2, V>, ~None{}, t, k, None{})
 
+def Tree.join(-V: Data, x: Maybe<&2, V>, lo: Tree<Maybe<&2, V>>, hi: Tree<Maybe<&2, V>>) -> Tree<Maybe<&2, V>>:
+  match x lo hi:
+    case None{} Tree.none{} Tree.none{}:
+      Tree.none{}
+    case y l h:
+      Tree.node{y, l, h}
+
+# as Tree.drop, but no empty branch stays. So a table that numbers come to and go from does not grow
+def Tree.del(~V: Data, t: Tree<Maybe<&2, V>>, +k: U32) -> Tree<Maybe<&2, V>>:
+  match t:
+    case Tree.none{}:
+      Tree.none{}
+    case Tree.node{+x, +lo, +hi}:
+      +p = U32.sub(k, 1)
+      Tree.if(Tree<Maybe<&2, V>>, U32.is_zero(k), Key.is_odd(p), u => Tree.join(V, None{}, lo, hi),
+        u => Tree.join(V, x, Tree.del(~V, lo, U32.shr(p)), hi), u => Tree.join(V, x, lo, Tree.del(~V, hi, U32.shr(p))))
+
+def Tree.first.or(a: Maybe<&2, U32>, more: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match a:
+    case Some{k}:
+      Some{k}
+    case None{}:
+      more(Unit{})
+
+def Tree.first.go(~V: Data, t: Tree<Maybe<&2, V>>, +at: U32, +by: U32) -> Maybe<&2, U32>:
+  match t:
+    case Tree.none{}:
+      None{}
+    case Tree.node{Some{_}, _, _}:
+      Some{at}
+    case Tree.node{None{}, l, r}:
+      +by2 = U32.add(by, by)
+      Tree.first.or(Tree.first.go(~V, l, U32.add(at, by), by2), u => Tree.first.go(~V, r, U32.add(at, by2), by2))
+
+# some key that holds Some. In a tree without empty branches this looks at one branch only
+def Tree.first(~V: Data, t: Tree<Maybe<&2, V>>) -> Maybe<&2, U32>:
+  Tree.first.go(~V, t, 0, 1)
+
 # the keys that hold Some, in pre-order, with an accumulator so no append is quadratic
 def Tree.keys.go(~V: Data, t: Tree<Maybe<&2, V>>, +at: U32, +by: U32, acc: List<&2, U32>) -> List<&2, U32>:
   match t:
