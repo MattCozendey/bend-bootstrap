@@ -23,7 +23,7 @@ import ../../../../Compiler/Select/proofs/join_turns.bend as Ju
 import ../../../../Compiler/Select/proofs/lanes_calls.bend as Ca
 import ../../../../Compiler/Select/proofs/lanes_fork.bend as Fo
 import ../../../../Compiler/Select/proofs/lanes_path.bend as Lp
-import ../../../../Compiler/Select/proofs/lanes_spec.bend as L
+import ./lanes_state.bend as T
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../shared/roles/proofs/value_joined.bend as Vj
@@ -191,7 +191,7 @@ type Ask is Data:
 
 # after n steps the run from t is at the end u of a block that calls d, where f waits on gs and js on f
 def At.call(+bs: Bs(), +t: Fl.Step, +n: Nat, +u: Fl.State, +d: Ss.Call, +js: Frs(), +f: Fl.Frame, +gs: Frs()) -> Data:
-  K.P2({Fl.State.run(n, bs, t) == Fl.Step.next{u} : Fl.Step}, K.P2({Ss.Tail.call(u) == Some{d} : Ta.MC()}, {L.Call.frames(d) == List.append(&2, Fl.Frame, js, Con{f, gs}) : Frs()}))
+  K.P2({Fl.State.run(n, bs, t) == Fl.Step.next{u} : Fl.Step}, K.P2({Ss.Tail.call(u) == Some{d} : Ta.MC()}, {T.Call.frames(d) == List.append(&2, Fl.Frame, js, Con{f, gs}) : Frs()}))
 
 # the answer to a. G: what is said of a frame that waits
 def Tells(+bs: Bs(), +t: Fl.Step, a: Ask, G: @f: Fl.Frame -> @gs: Frs() -> Type) -> Type:
@@ -231,7 +231,7 @@ def ret.follows(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Je.Ok(p), +y: Fl.Val, +fs
   +d => +i => +e => (%Equal.sym(Fl.Step, Fl.Step.ret(Js.Raw(p), y, fs), Ss.Call.step(Js.Raw(p), Ss.Give.call(y, fs)), Lp.ret.makes(Js.Raw(p), y, fs)) : Jc.Comes(Js.Raw(p), _, d);
     Jc.both(~limits, p, ok, Ss.Give.call(y, fs), d, i, (%Lp.ret.makes(Js.New(~limits, p), y, fs) : Jc.At(i, Js.New(~limits, p), _, d); e)))
 
-def comes.goes(+k: Nat, +bs: Bs(), +s: Fl.Step, +d: Ss.Call, +js: Frs(), +f: Fl.Frame, +gs: Frs(), +w: {L.Call.frames(d) == List.append(&2, Fl.Frame, js, Con{f, gs}) : Frs()}, h: Live(1n+k, bs, s), c: Jc.Comes(bs, s, d)) -> Goes.on(k, bs, f, gs):
+def comes.goes(+k: Nat, +bs: Bs(), +s: Fl.Step, +d: Ss.Call, +js: Frs(), +f: Fl.Frame, +gs: Frs(), +w: {T.Call.frames(d) == List.append(&2, Fl.Frame, js, Con{f, gs}) : Frs()}, h: Live(1n+k, bs, s), c: Jc.Comes(bs, s, d)) -> Goes.on(k, bs, f, gs):
   match c:
     case Inl{Tuple{+n, +e}}:
       Empty.absurd(Goes.on(k, bs, f, gs), h(Ask.wrong{n})(e))
