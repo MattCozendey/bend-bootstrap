@@ -793,8 +793,8 @@ def pages.back.of(+v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +i: U32, +b: 
   match n:
     case Inl{e}:
       Inl{Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, i), Me.Read(v2, 0, i), Me.Read(u, 0, i), s, e)}
-    case Inr{Tuple{+x, Tuple{+y, Tuple{+m, Tuple{a, c}}}}}:
-      Inr{(x, (y, (m, (Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, i), Me.Read(v2, 0, i), Some{x}, s, a), c))))}
+    case Inr{c}:
+      Inr{c}
 
 def same.words(n: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +b: U32, +e: {Mm.Buffers.at(v, b) == Mm.Buffers.at(v2, b) : MB()}, h: S.Words.both(n, v2, b, 0n, u, b, 0n)) -> S.Words.both(n, v, b, 0n, u, b, 0n):
   match n h:

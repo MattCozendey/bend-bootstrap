@@ -49,10 +49,9 @@ def Vars() -> Data:
 # What may change behind the machine's back
 # -----------------------------------------
 
-# the word i of control says how many pages the buffer b has: as many as before, or more, and no more than there are
+# the word i of control says how many pages the buffer b has: as many as before, or all that there are now
 def Pages.near(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +b: U32) -> Data:
-  Gc.Alt({Me.Read(v, 0, i) == Me.Read(u, 0, i) : Maybe<&2, U32>}, Hp.Ex(U32, x => Hp.Ex(U32, y => Hp.Ex(U32, n => Gc.And(S.Control.is(v, i, x), Gc.And(S.Control.is(u, i, y), Gc.And({W.Size(u, b) == Some{n} : Maybe<&2, U32>},
-    Gc.And(Gc.Le(U32.to_nat(x), U32.to_nat(y)), Gc.Le(U32.to_nat(y), U32.to_nat(U32.shrn(n, 14n)))))))))))
+  Gc.Alt({Me.Read(v, 0, i) == Me.Read(u, 0, i) : Maybe<&2, U32>}, Hp.Ex(U32, y => Gc.And(S.Control.is(u, i, y), {W.Size(u, b) == Some{U32.mul(y, 16384)} : Maybe<&2, U32>})))
 
 # The word of the memory that says how many of its roots a collection may keep, two words before the base of the first lane. At the start of a dispatch it gets the number of the mode none
 def Spare.is(+v: Mm.Buffers, +i: U32) -> Data:
