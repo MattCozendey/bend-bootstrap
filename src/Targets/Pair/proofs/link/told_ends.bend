@@ -240,7 +240,7 @@ def go(+y: R.Fix, -q: Tl.Body(), -next: Nn.Talks(), b: Before(y, Ro.Last.go{}, q
       +m = {Sd.put(y, La.side(l, w, s)) : L.Link}
       quiet.of(y, Ro.Last.go{}, m, v, next, Unit{}, La.waited.asked(u, Ro.Wait.none{}, as), (%Equal.sym(Ro.Wait, W.wait(v), Ro.Wait.none{}, La.waited.wait(u, Ro.Wait.none{}, as)) : {I.Wait.is_asking(_) == False{} : Bool}; {==}), La.waited.rest(u, Ro.Wait.none{}, as), La.waited.lent(u, Ro.Wait.none{}, as),
         (%Equal.sym(Ro.Talk, v, u, go.same(u, hq)) : next(_); hn),
-        La.still(y, m, v, he, La.waiting(l, w, s, m, u, Ro.Wait.none{}, as, Rw.side.set(l, w, La.side(l, w, s)), {==}), La.settle(y, s, Ro.Wait.none{}, as, nameless(l, w, L.Wait.none{}, {==}, {==}), hw, hd, n, tk)))
+        La.still(y, m, v, hd, he, La.waiting(l, w, s, m, u, Ro.Wait.none{}, as, Rw.side.set(l, w, La.side(l, w, s)), {==}), La.settle(y, s, Ro.Wait.none{}, as, nameless(l, w, L.Wait.none{}, {==}, {==}), hw, hd, n, tk)))
 
 def are.one(ts: L.Us(), h: So(Ro.List.has_one(ts))) -> So(L.Us.are(ts)):
   match ts:
@@ -261,7 +261,7 @@ def waits.of(+y: R.Fix, +ts: List<&2, U32>, +m: L.Link, +s: La.Say, +ws: List<&2
       +x = {Ro.Wait.any{ws} : Ro.Wait}
       +v = {La.waited(u, x, as) : Ro.Talk}
       quiet.of(y, Ro.Last.wait{ts}, m, v, next, Unit{}, La.waited.asked(u, x, as), (%Equal.sym(Ro.Wait, W.wait(v), x, La.waited.wait(u, x, as)) : {I.Wait.is_asking(_) == False{} : Bool}; {==}), La.waited.rest(u, x, as), La.waited.lent(u, x, as), hn,
-        La.still(y, m, v, he, La.waiting(l, w, s, m, u, x, as, Equal.sym(L.Side, La.side(l, w, s), L.Link.side(m, w), es), hs), (%em : La.Rested(y, _, v); La.settle(y, s, x, as, hf, hw, hd, n, tk))))
+        La.still(y, m, v, hd, he, La.waiting(l, w, s, m, u, x, as, Equal.sym(L.Side, La.side(l, w, s), L.Link.side(m, w), es), hs), (%em : La.Rested(y, _, v); La.settle(y, s, x, as, hf, hw, hd, n, tk))))
 
 def wait.any(+y: R.Fix, -q: Tl.Body(), -next: Nn.Talks(), b: Before(y, Ro.Last.wait{Nil{}}, q, None{}), h: {Ro.List.has_one(Ro.Waits.of(Nil{}, W.open(R.Fix.t(y)))) && Ro.Opens.have_all(Nil{}, W.open(R.Fix.t(y))) == True{} : Bool} & next(La.waited(R.Fix.t(y), Ro.Wait.any{Ro.Waits.of(Nil{}, W.open(R.Fix.t(y)))}, W.asked(R.Fix.t(y))))) -> Done(y, Ro.Last.wait{Nil{}}, L.Link.last(Ro.Last.wait{Nil{}}, R.Fix.w(y), R.Fix.l0(y), None{}), next):
   match h:
@@ -346,7 +346,7 @@ def asks.at(+y: R.Fix, +s: Ro.Spot, +n0: U32, +sz: Nat, +q: T.Bytes(), +ns: List
       +m = {Sd.put(y, La.side(l, w, o)) : L.Link}
       +z = {As.with(m, n0, sz) : L.Link}
       Tuple{Ru.Cur{v, z, R.Fix.d(y), R.Fix.g(y), Tr.Tree.add(~Nat, R.Fix.h(y), n0, sz), R.Fix.a(y), R.Fix.names(y), R.Fix.b(y)}, Tuple{Tuple{{==}, {==}}, Tuple{hn, Tuple{
-        La.asks(y, m, v, n0, sz, e0, he, La.waiting(l, w, o, z, u, x, as, Equal.trans(L.Side, L.Link.side(z, w), L.Link.side(m, w), La.side(l, w, o), As.side.is(m, n0, sz, w), Rw.side.set(l, w, La.side(l, w, o))), {==}),
+        La.asks(y, m, v, n0, sz, e0, hd, he, La.waiting(l, w, o, z, u, x, as, Equal.trans(L.Side, L.Link.side(z, w), L.Link.side(m, w), La.side(l, w, o), As.side.is(m, n0, sz, w), Rw.side.set(l, w, La.side(l, w, o))), {==}),
           La.settle(y, o, x, as, nameless(l, w, L.Wait.user{}, {==}, yes(R.Fix.main(y), L.Link.main(l) && L.Who.is_same(w, L.Who.one{}), hm, ha)), hw, hd, n, tk)),
         Tuple{Tuple{n0, Tuple{sz, Tuple{q, Tuple{ns, Tuple{As.ask.is(m, n0, sz), Tuple{er, Tuple{hg, Tuple{La.waited.asked(u, x, as), Tuple{ha, La.waited.wait(u, x, as)}}}}}}}}}, Tuple{La.waited.rest(u, x, as), La.waited.lent(u, x, as)}}}}}}
 

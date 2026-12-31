@@ -35,7 +35,7 @@ import ./told_side.bend as Sd
 import ./told_last.bend as La
 import ./told_run.bend as Ru
 import ./told_ends.bend as Te
-import ./told_notes.bend as Nt
+import ./told_list.bend as Nt
 import ./told_first.bend as Fi
 import ./told_talk.bend as Fk
 
@@ -109,7 +109,7 @@ def Right(ps: List<&2, Tl.Piece>, +ns: Nn.Notes(), +last: Ro.Last, +q: Tl.Body()
 # after ps, ns and last. x: the state before them. m: the link after them
 def Whole(+p: R.Fix, +ln: List<&2, Ro.Spot>, +ps: List<&2, Tl.Piece>, +last: Ro.Last, +m: L.Link, +hp: Ru.Heap(), next: Nn.Talks()) -> Type:
   Sigma<Ru.Cur, z => K.P2({Ru.Cur.l(z) == m : L.Link}, {Ru.heap(z) == Ru.after(ps, hp) : Ru.Heap()}) & next(Ru.Cur.t(z)) & {Ro.Talk.lent(Ru.Cur.t(z)) == ln : List<&2, Ro.Spot>} & Tk.Tokens(R.Fix.r(p), Ru.Cur.l(z), R.Fix.d(Ru.at(p, z))) & Tl.Closed(last, p, Ru.at(p, z)) &
-    K.P2(Tl.Stands(Ru.at(p, z)), K.P2(R.Awake(Ru.Cur.l(z), R.Fix.w(p)), K.P2(Ln.Waits(Ru.Cur.l(z), R.Fix.w(p), Ru.Cur.t(z)), K.P2(Tl.Beside(p, Ru.at(p, z)), {W.rest(Ru.Cur.t(z)) == W.rest(R.Fix.t(p)) : List<&2, I.Bs()>}))))>
+    K.P2(Tl.Stands(Ru.at(p, z)), K.P2(R.Awake(Ru.Cur.l(z), R.Fix.w(p)), K.P2(Ln.Waits(Ru.Cur.l(z), R.Fix.w(p), Ru.Cur.t(z)), K.P2(Tl.Beside(p, Ru.at(p, z)), K.P2(Tl.Wordless(Ru.Cur.l(z), R.Fix.w(p)), {W.rest(Ru.Cur.t(z)) == W.rest(R.Fix.t(p)) : List<&2, I.Bs()>})))))>
 
 def ask.same(+p: R.Fix, +y: R.Fix, h: S.Since(p, y)) -> {L.Link.ask(R.Fix.l0(y)) == L.Link.ask(R.Fix.l0(p)) : Maybe<&2, L.Body>}:
   Equal.cong(S.Own, Maybe<&2, L.Body>, z => S.Own.ask(z), S.own(R.Fix.l0(y), R.Fix.w(p)), S.own(R.Fix.l0(p), R.Fix.w(p)), Nt.since.own(p, y, h))
@@ -181,12 +181,12 @@ def pending(x: Ro.Last, q: Tl.Body(), e: Maybe<&2, L.Body>, +p: R.Fix, +y: R.Fix
 # p: the first state. c: the state after the notes
 def done(+p: R.Fix, c: Ru.Cur, +ln: List<&2, Ro.Spot>, +ps: List<&2, Tl.Piece>, +last: Ro.Last, +m: L.Link, +hp: Ru.Heap(), -next: Nn.Talks(), +b: S.Since(p, Ru.at(p, c)), +eh: {Ru.heap(c) == Ru.after(ps, hp) : Ru.Heap()}, +el: {Ro.Talk.lent(Ru.Cur.t(c)) == ln : List<&2, Ro.Spot>}, h: Te.Done(Ru.at(p, c), last, m, next)) -> Whole(p, ln, ps, last, m, hp, next):
   match c b eh el h:
-    case Ru.Cur{+t, +l, +d, +g, +h0, +a, +names, +bs} +b1 +e1 +l1 Tuple{Ru.Cur{+t2, +l2, +d2, +g2, +h2, +a2, +names2, +bs2}, Tuple{Tuple{+a3, +b3}, Tuple{n3, Tuple{Tuple{tk, Tuple{st, Tuple{aw, Tuple{wt, bz}}}}, Tuple{cl, Tuple{re, le}}}}}}:
+    case Ru.Cur{+t, +l, +d, +g, +h0, +a, +names, +bs} +b1 +e1 +l1 Tuple{Ru.Cur{+t2, +l2, +d2, +g2, +h2, +a2, +names2, +bs2}, Tuple{Tuple{+a3, +b3}, Tuple{n3, Tuple{Tuple{tk, Tuple{st, Tuple{aw, Tuple{wt, Tuple{bz, wl}}}}}, Tuple{cl, Tuple{re, le}}}}}}:
       +c1 = {Ru.Cur{t, l, d, g, h0, a, names, bs} : Ru.Cur}
       +y = {Ru.at(p, c1) : R.Fix}
       +z = {Ru.Cur{t2, l2, d2, g2, h2, a2, names2, bs2} : Ru.Cur}
       Tuple{z, Tuple{Tuple{a3, Equal.trans(Ru.Heap(), Ne.Heap{names2, bs2}, Ne.Heap{names, bs}, Ru.after(ps, hp), b3, e1)}, Tuple{n3, Tuple{Equal.trans(List<&2, Ro.Spot>, Ro.Talk.lent(t2), Ro.Talk.lent(t), ln, le, l1), Tuple{tk, Tuple{closed(last, p, c1, z, b1, cl),
-        Tuple{st, Tuple{aw, Tuple{wt, Tuple{S.beside.then(R.Fix.w(p), R.Fix.d(p), R.Fix.l0(p), R.Fix.b(p), d, l, bs, d2, l2, bs2, since.beside(p, y, b1), bz), Equal.trans(List<&2, I.Bs()>, W.rest(t2), W.rest(t), W.rest(R.Fix.t(p)), re, S.kin.rest(R.Fix.t(p), t, Nt.since.kin(p, y, b1)))}}}}}}}}}}
+        Tuple{st, Tuple{aw, Tuple{wt, Tuple{S.beside.then(R.Fix.w(p), R.Fix.d(p), R.Fix.l0(p), R.Fix.b(p), d, l, bs, d2, l2, bs2, since.beside(p, y, b1), bz), Tuple{wl, Equal.trans(List<&2, I.Bs()>, W.rest(t2), W.rest(t), W.rest(R.Fix.t(p)), re, S.kin.rest(R.Fix.t(p), t, Nt.since.kin(p, y, b1)))}}}}}}}}}}}
 
 # what is known at the start
 def Known(+p: R.Fix, +last: Ro.Last, +q: Tl.Body(), +e: Maybe<&2, L.Body>) -> Data:
