@@ -126,6 +126,11 @@ def main.run(~memory: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>
   %state.main(~memory, max, oks) : {Nt.Program.run(n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(~memory), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)), i, _), n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)))) : Nt.End}
   low.run(~memory, memory, st, ps, n, i, rs, max, oks)
 
+# the same for a layout y in another spelling. A checker then compares two layouts, and not two programs
+def main.run.at(~memory: Rt.Layout, +y: Rt.Layout, +ey: {memory == y : Rt.Layout}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>) -> {Nt.Program.run(n, Rup.Source.program(~memory, Raw.Prog.sel(~memory, Fs.Prog{st, ps})), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(~memory), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(~memory, So.Source.of(y, st, ps)), i, Gc.Start.state(y, max, oks)), n, Rup.Source.program(~memory, So.Source.of(y, st, ps)))) : Nt.End}:
+  %ey : {Nt.Program.run(n, Rup.Source.program(~memory, Raw.Prog.sel(~memory, Fs.Prog{st, ps})), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(~memory), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(~memory, So.Source.of(_, st, ps)), i, Gc.Start.state(_, max, oks)), n, Rup.Source.program(~memory, So.Source.of(_, st, ps)))) : Nt.End}
+  main.run(~memory, st, ps, n, i, rs, max, oks)
+
 # LAW: a well formed program is one that the laws are about
 def main.fine(~memory: Unit -> Lm.Memory, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, ok: {Fs.Prog.is_ok(Fs.Prog{st, ps}) == True{} : Bool}) -> Ss.Fix.fine(Ss.Fix{Lm.Memory.layout(memory(Unit{})), q, max, st, ps}):
   +h4 = {ok : Ss.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()) && Fs.Parts.are_named(ps) && Fs.Block.takes(Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fn.rt{Fs.Prog.start()}), 1n) && Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))}

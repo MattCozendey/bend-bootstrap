@@ -236,6 +236,7 @@ def run(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +r
   +ay = Swap(ay0)
   +sf = Cm.Sign.xor(xl, yl)
   +hpos = swap.abs.of(U32.is_eq(ay0, 0), U32.is_eq(ay0, 2139095040), yl, {==}, {==})
+  Cm.times.start(o, m, xl, xh, yl, yh, rl, u, w, fs, fe, fm, r,
   R.set(e0 => St.Ends(o, m, r, e0), Ma.YL(),
     Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.Inf(),
       Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.Inf())), Ma.K(0), Ma.Y())),
@@ -249,7 +250,8 @@ def run(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +r
         St.V(o, ax, xh, ay0, yh, rl, u, w, sf, fe, fm), m, U32.and(1, Me.Bit(U32.is_eq(ay0, 2139095040))), 0, ay0,
         R.bin(Sh.Bin.and{}, Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.Inf()), St.V(o, ax, xh, ay0, yh, rl, u, w, sf, fe, fm), m, 1, Me.Bit(U32.is_eq(ay0, 2139095040)), U32.and(1, Me.Bit(U32.is_eq(ay0, 2139095040))),
           code74.is(o, m, ax, xh, ay0, yh, rl, u, w, sf, fe, fm, hc), {==}, {==}), {==}, {==})),
-    Cm.run.times.core(o, m, ax, xh, ay, yh, rl, u, w, sf, fe, fm, Div.num(xl, yl), r, e,
+    St.with.yl(e0 => St.Ends(o, m, r, e0), o, ax, xh, ay0, yh, rl, u, w, sf, fe, fm, ay, m, Cm.C.times.if.nan(),
+      Cm.run.times.core(o, m, ax, xh, ay, yh, rl, u, w, sf, fe, fm, Div.num(xl, yl), r, e,
       +y0 => +y1 => +y2 => +ed =>
         R.if.yes(e3 => St.Ends(o, m, r, R.Then(R.Then(R.Then(e3, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0)),
           Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Digits.div(), Ma.Digits.mul(), Ma.Float.round(), 0, 0,
@@ -261,7 +263,7 @@ def run(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +r
           o, m, r, R.Run(Ma.Float.round(), 0, 0, St.V(o, x5, Cm.AllE(ax), Cm.AllV(ay), Cm.AllE(ay), rl, u5, w, sf, DivFE(Cm.AllE(ax), Cm.AllE(ay)), DivFM(Cm.AllV(ax), Cm.AllV(ay))), m),
           Rr.round(o, m, x5, Cm.AllE(ax), Cm.AllV(ay), Cm.AllE(ay), rl, u5, w, sf, DivFE(Cm.AllE(ax), Cm.AllE(ay)), DivFM(Cm.AllV(ax), Cm.AllV(ay)), r, ed),
           +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-            St.ends(o, m, xl2, xh2, yl2, yh2, r, u2, w2, fs2, fe2, fm2, r, {==}))))))
+            St.ends(o, m, xl2, xh2, yl2, yh2, r, u2, w2, fs2, fe2, fm2, r, {==}))))))))
 
 # Division arithmetic on Nat
 # --------------------------
