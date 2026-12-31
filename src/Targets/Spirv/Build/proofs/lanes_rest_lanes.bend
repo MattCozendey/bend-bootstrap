@@ -30,6 +30,12 @@ def Lanes.law() -> Type:
     @+k: Nat -> @+ts: Re.Tasks() -> @+said: Re.Nats() -> @+o: Nat -> @+p: U32 -> @+n: U32 -> @+c: U32 -> @+m: U32 -> N.Pieces.are(u, N.Prog.two(g), m, p, n, c, cs) -> N.Class.now(u, N.Prog.two(g)) -> Gc.Le(1n+k, 64n) -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Re.Recs.known(rs, List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), said))) -> Re.Echo.over(g, l, ls, u) -> S.Yes(U32.is_lt(r, 2)) -> Re.Links.boards(ls) ->
       N.Lanes.now(k, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs, u, p, n, c) -> Re.Lanes.but(k, l, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs2, w, p, n, c)
 
+# LAW. The same, when nothing is known of the lane l before it
+def Buts.law() -> Type:
+  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
+    @+k: Nat -> @+ts: Re.Tasks() -> @+said: Re.Nats() -> @+o: Nat -> @+p: U32 -> @+n: U32 -> @+c: U32 -> @+m: U32 -> N.Pieces.are(u, N.Prog.two(g), m, p, n, c, cs) -> N.Class.now(u, N.Prog.two(g)) -> Gc.Le(1n+k, 64n) -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Re.Recs.known(rs, List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), said))) -> Re.Echo.over(g, l, ls, u) -> S.Yes(U32.is_lt(r, 2)) -> Re.Links.boards(ls) ->
+      Re.Lanes.but(k, l, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs, u, p, n, c) -> Re.Lanes.but(k, l, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs2, w, p, n, c)
+
 # LAW, open. With the clause of the lane l it is whole again
 def Fill.law() -> Type:
   @+t: N.Turn -> @+g: N.Prog -> @+e: U32 -> @+k: Nat -> @+l: Nat -> @+ts: Re.Tasks() -> @+said: Re.Nats() -> @+o: Nat -> @+cs: S.Cells -> @+w: Mm.Buffers -> @+p: U32 -> @+n: U32 -> @+c: U32 -> Re.Lanes.but(k, 1n+l, t, g, e, o, ts, said, cs, w, p, n, c) ->
