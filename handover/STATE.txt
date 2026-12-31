@@ -1,36 +1,35 @@
-STATE OF THE TRACK simrole (branch wip/simrole), 31 December, 21:07 UTC. Base merged: wip/lanesbase 2415c22c4. P = src/Targets/Spirv/Build/proofs
+STATE of wip/packet2, 31 December, 21:17 UTC. Base: wip/lanesbase f74ec7734 (merged). B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs. Older notes: handover/state-packet.txt.
 
-GOAL  That a turn with many lanes ends: a number (Rank) falls with each dispatch.
- P/lanes_rank.bend    Rank(t, turns, a, r, bs, n): at most n dispatches are left. went: what the lanes did (Went) makes n smaller.
- P/lanes_went.bend    Went(t, l, a, r, bs, b, q, u): what the lane l did, as steps; the first lane makes progress. r, q: turns left in its call: Left(most, f), f: N.Far.
- P/lanes_now.bend     N.Far (on, to, gathers): the number of the first lane. X.far(i, ..): the clause X with this number; X = X.far(None, ..).
- P/lanes_most_turns.bend   since, steps: a walk from the start of a call has at most Most(t) steps, if all walks from there end (Stops).
+GOAL: Decide.law(Way.owner{}) of B/lanes_lane.bend: the first lane, at its place, decides (one pass, for each mode). From Decides, the pass ends in Works (it goes on) or in Over (it asked the host for its pieces again).
 
-DONE (small books, all 0 refused)
- on 732a0891d: lanes_now 3116, lanes_lane_proof 4106, lanes_lane_call 3454, lanes_next_call 3479, lanes_rank 2238, lanes_most_turns 1404
- before the last merges only: lanes_went 1025, lanes_went_steps 1018, lanes_went_ends 1010 (end of a dispatch), lanes_turn_steps 1178, Machine/proofs/lane_open 1042
- lanes_went_still 1064: Went stays at the end of a lane. For End.law of simrow (premise Still there)
- lanes_sure_real 1837: a written-out state. N.Lane.goes holds with a walk of 2 turns: one jump is sure (N.Sure) and comes to no start, one comes to the start and is not sure. The code there is made for this, it is no compiled program.
+DONE (small books, our solver, 0 refused, 0 unknown each; the whole book was not run)
+  The run      B/lanes_owner_opens.bend 3534, LAW `at`: from one list of variables (Start), what the slice says (Given, More) and what the lane reads of its 8 entries (Sn.Seens) to Goal: the pass, the variables after it, Save.code, and every
+               written word. Under it lanes_owner_start 1525, _pass 2019, _last 1454, _work 1186, _done 3155, _ends 3521, _saved 2085, M/owner_gives, M/owner_wishes 479. lanes_owner_real 3436: all premises hold together on a real memory.
+  Knows        B/lanes_first_knows.bend 1689 (knows.of; carry), lanes_first_phase 1117 (Phase.code), lanes_first_known 683, lanes_first_stays 624. Watches: lanes_first_watches 1735. So of Works only Saved is left.
+  Premises     B/lanes_owner_has.bend 1301 (`lists`: Known and Fresh to Start, Old, Has), lanes_first_back 1070 (links before and after Kept.code), lanes_seen_entries 910 (Seens from the entries), lanes_boarded 1792 (the boards),
+               lanes_kept_back (of simspirv), lanes_left_given (of lanesboard: M.Fits taken apart).
+  The state    B/lanes_counted_proof.bend 2477, LAW `counted`: the lane l had its turn, on the same buffers: Others, Read and Deal go from l to 1 + l, with the offers given. lanes_marks_shown 662, lanes_heard 349, lanes_give 988.
+               B/lanes_first_zones 676 (written words are in zones), lanes_first_step 701 (`step`: Re.Step of lanes_rest.bend, l = 0, same cells), lanes_first_hosts 563 (`near`: the words 0, 3, 4 of control last), lanes_owner_steps 717 (they can be
+               last), lanes_first_words 692 (which words stay).
 
-OPEN
- Stops at the start of each call (premise of since and steps in lanes_most_turns): all walks end, whatever the host answers. From Turns.law, owner turnsend.
- Went in Lane.law: with simrow (lanes_lane.bend: After, Before). The number through lanes_open, lanes_close, lanes_still_*, lanes_main_proof: not begun.
- Count for the kind `joins`, then the other kinds (asked by the supervisor 20:57): not begun. Count is in P/lanes_jumps.bend:77. Look in the message of the supervisor's branch wip/orchestrator for the statement.
- Refused on the base, not mine: lanes_boots_act quiet.to, rests.to; lanes_halt_real places, watched; lanes_home_real (6); lanes_enter_again_real premises; lanes_enter_first_real cleaned; lanes_real_more (3, 1 unknown);
-  lanes_linked code.is, starts; Machine/proofs back, back_flat, halt, wishes: parts; pieces want.asks, want.goes, want.no; pieces_make make; group_ok ok.after; walk_sel op.has; turn_out run.turn.alloc, turn.after.alloc.write; lanes_rest_* (8, lanesproof).
-  No book: lane_law, lane_start, lanes_rest_join, both_act, Targets/Spirv/proof.
+OPEN, all mine
+  1 Given and Seens of lanes_owner_opens from N.Within.far at o = 0 (Mid.on, or Mid.stop; Mid.off is absurd there). Open pieces: Og.Board from Boarded, To.Words (the watched frame of the last entry) from the task, few entries (f + Gives <= k).
+  2 Open.far after Save.code. 3 Went.now, Near, Sizes, Fits. 4 Question.open. In Over the pass must make progress (class or less falls when the lane asks again).
+  Rest.law as a whole does not fit: my links (Fz.Links) have words of Told.links, and the mode changes from asked. The helper on wip/rest-root looks at the mode.
 
 NEXT
- 1. Count for `joins`: read the statement of the kinds in P/lanes_lane.bend (Jumps, Deed) and P/lanes_jumps.bend (Count, Tracks), then prove how many entries there are behind the jump.
- 2. The same for the other kinds.
- 3. With simrow: put lanes_went_still (still) in place of Still in lanes_end_law.bend.
+  1 B/lanes_owner_given.bend: Oo.Given for Mid.on, with Has.lists, Fb.back and Fb.six, Lg.given and Lg.free; what is missing as a named premise first.
+  2 B/lanes_first_rest.bend: `counted` with l = 0, then Fs.step, then the laws of the single clauses in lanes_rest_boards (they ask Links.boards: Fz.boards), _tasks_law, _records, _cells, _lanes.
+     To prove anew for the lane 0: Echo.now, Root.now, Check.now, the epoch and the mode word, New.now, Asked.now, Pieces.are, the own task (N.Task.now).
+  3 Fh.near for the host words (the clauses: lanes_still_state.bend, and `within` of lanes_still_end.bend on wip/simrow), then join all in Decided.
 
 TRAPS
- The old W.Since of lanes_went.bend was FALSE (a call begins again after a collection). Do not bring it back; do not take built's bound 2 * most: it is Top(most) = 1 + 3 * most.
- A step of a walk that changes nothing would give walks of any length: Break.next only at status 4, Turned with Unmarked.
- N.Fns has the functions of the runtime too (done, eval, apply, call): a sure jump there begins the next call. Do not give Rt.done as a jump inside a call.
- Big numbers (Two(32n)) written out: "the core comes to a limit of its own". Keep them behind a parameter.
- A local value or a parameter that is Data and is used in types: -X, never +X: Data.
+  Files with a generator: change handover/scripts/gen/mk_lanes_owner_{pass,last,done,real,ends,opens}.py, mk_owner_wishes.py, mk_lanes_asks.py, never the .bend file; run them in this order from the repo root.
+  `match` on a computed value is not taken: a helper def. `case _` opens no value. 9n+j < 9 needs K.lt.zero, not K.ff. A number for a Nat is 64n, not 64. "application past its head's known type" = a missing name or a wrong number of arguments.
+  A state clause is on the buffers after Kept.code, the pass is on those before.
+  Not in src/main.bend: all files of this list. No review sweep was done.
 
-HOW   bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME     (one small book; the last line has found, refused, unknown). "NO BOOK": see the error above it.
- python3 is not needed for this. Never chkdefs, Lean or the bend binary. More: handover/progress.txt, handover/brief.txt.
+HOW, from the repo root
+  bun tools/bend-synth/preflight.ts FILE
+  bun handover/tools/shake.ts $PWD OUTDIR src/PATH.bend; UNCHECKED=1 bun tools/compile.ts OUTDIR/root.bend x.bendtt; PROGRAM=bin/solver.wasm bun src/Solver/scripts/solve.ts x.bendtt ask
+  The last line must be "N found, 0 refused, 0 unknown". No such line is no verdict.
