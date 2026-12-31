@@ -88,7 +88,7 @@ def point.stays(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point) -> W.Point.
     case None{}:
       {==}
     case Some{S.Own{+id, +o, +fs}}:
-      Inl{({==}, {==})}
+      Inl{({==}, Inl{{==}})}
 
 # FACT: with no step, and nobody lost an offer
 def stays(u: S.Task, +bl: S.Blocks(), +had: Ids(), +had1: Ids(), +g: Grown(had, had1)) -> W.Task.went(bl, had, had1, u, u, 0n):

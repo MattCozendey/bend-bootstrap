@@ -213,7 +213,7 @@ def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
   Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 1, j, have.app(Sa.Control(s, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, s, two), z3), t, {==},
     have.app(Re.Link.zones(ls, s, two), z3, t, Vi.free.none(Re.Link.zones(ls, s, two), 1, j, Vi.free.links(ls, s, two, 1, {==})),
       have.app(Re.Rec.zones(rs), z2, t, recs.miss(rs, j, rf, (%Equal.sym(Nat, U32.to_nat(j), Nat.add(Nat.double(a), p), e) : Skip(rs, _); sk)),
-        Me2.free.arrays(l, z1, j, have.app(Sa.Spots(gone), Sa.Spots(os), t, Me2.free.spots(gone, a, n, p, j, e, k, tk), Me2.free.spots(os, a, n, p, j, e, k, own)))))), h)
+        Me2.free.arrays(l, z1, j, have.app(Sa.Spots(gone), Sa.Spots(os), t, Me2.free.spots(gone, a, n, p, j, e, k, tk), Me2.free.spots(os, a, n, p, j, e, k, own)))))), h, {==})
 
 def words(q: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +n: Nat, +f: Pc.Fits(Nat.add(Nat.double(a), Nat.double(n))), +k: Gc.Le(q, Nat.double(n)), +rf: Recs.fit(rs), +r: Re.Recs.now(rs, cs, u, w),
   +own: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, n), +tk: Hp.Spots.apart(gone, a, n), +c: Recs.clear(rs, a, n), +h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> S.Words.both(q, u, 1, Nat.double(a), w, 1, Nat.double(a)):

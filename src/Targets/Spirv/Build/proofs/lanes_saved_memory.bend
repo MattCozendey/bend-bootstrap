@@ -121,7 +121,7 @@ def not.have(b: Bool, +c: Bool, +e: No(c), h: Yes(b) -> Yes(c)) -> No(b):
 def word(+zs: Zo.Zones(), +l: Nat, +y: Rt.Layout, +two: Nat, +s: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +n: Nat, +p: Nat, +keep: Sa.Keeps(zs, u, w), +mine: Yes(Tt.Zones.within(zs, Sa.Mine(l, y, two, s))), +f: Pc.Fits(Nat.add(Nat.double(a), p)), +k: Gc.Le(1n+p, Nat.double(n)),
   h: Hp.Spots.apart(S.Space.spans(y, s), a, n)) -> Sp.Same(u, w, 1, Gr.U(Nat.add(Nat.double(a), p))):
   +j = Gr.U(Nat.add(Nat.double(a), p))
-  Pl.keeps(zs, u, w, 1, j, not.have(Tt.Writes(zs, 1, j), Tt.Writes(Sa.Mine(l, y, two, s), 1, j), free(l, y, two, s, a, n, p, j, Pc.to.u(Nat.add(Nat.double(a), p), f), k, h), g => Tt.have.within(zs, Sa.Mine(l, y, two, s), T.Touch{True{}, 1, j}, mine, g)), keep)
+  Pl.keeps(zs, u, w, 1, j, not.have(Tt.Writes(zs, 1, j), Tt.Writes(Sa.Mine(l, y, two, s), 1, j), free(l, y, two, s, a, n, p, j, Pc.to.u(Nat.add(Nat.double(a), p), f), k, h), g => Tt.have.within(zs, Sa.Mine(l, y, two, s), T.Touch{True{}, 1, j}, mine, g)), keep, {==})
 
 def flip(+u: Mm.Buffers, +w: Mm.Buffers, +j: U32, h: Sp.Same(u, w, 1, j)) -> {Me.Read(u, 1, j) == Me.Read(w, 1, j) : Maybe<&2, U32>}:
   match h:

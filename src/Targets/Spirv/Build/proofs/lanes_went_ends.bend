@@ -96,7 +96,7 @@ def before(+two: Nat, +c: Ss.Call, +es: List<&2, S.Entry>, +rest: W.Tasks(), +ss
 
 def after(+two: Nat, +c: Ss.Call, +es: List<&2, S.Entry>, +rest: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +r: Nat, +bs: Mm.Buffers, h: {S.Nats.has(S.Tasks.lanes(rest), 0n) == False{} : Bool}) ->
   {W.After(two, Busy(c, es, rest, ss, ck), r, bs) == W.After(two, Busy(c, Nil{}, Nil{}, Nil{}, ck), r, bs) : W.Nats()}:
-  Equal.cong(Nat, W.Nats(), z => [z, r], W.Hands(rest, W.At(two, bs, G.At.idle())), W.Hands(Nil{}, W.At(two, bs, G.At.idle())), hands(rest, W.At(two, bs, G.At.idle()), h))
+  Equal.cong(Nat, W.Nats(), z => [z, W.Point.passes(S.Point.call{c}), r], W.Hands(rest, W.At(two, bs, G.At.idle())), W.Hands(Nil{}, W.At(two, bs, G.At.idle())), hands(rest, W.At(two, bs, G.At.idle()), h))
 
 def lanes(+c: Ss.Call, +es: List<&2, S.Entry>, +rest: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, o: S.All.once(Busy(c, es, rest, ss, ck))) -> {S.Nats.has(S.Tasks.lanes(rest), 0n) == False{} : Bool}:
   (_, (_, (l, _))) = o

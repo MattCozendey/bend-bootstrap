@@ -146,7 +146,7 @@ def own(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots
   Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, j,
     have.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), r), c,
       V.out(Sa.Control(a, two), j, a, Nat.add(k, 104n), control(a, two), Inr{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(k, p), e) : Gc.Le(Nat.add(k, 104n), _); K.le.mono(k, 104n, p, K.le.trans(104n, 109n, p, {==}, lo)))}),
-      have.app(Re.Link.zones(ls, a, two), r, c, links(ls, a, two, j, p, e, t, fine), V.out(r, j, 0n, 0n, rest.low(g, l, cs, rs, gone), Inr{K.le.add(0n, U32.to_nat(j))}))), h)
+      have.app(Re.Link.zones(ls, a, two), r, c, links(ls, a, two, j, p, e, t, fine), V.out(r, j, 0n, 0n, rest.low(g, l, cs, rs, gone), Inr{K.le.add(0n, U32.to_nat(j))}))), h, {==})
 
 # Any lane
 # --------

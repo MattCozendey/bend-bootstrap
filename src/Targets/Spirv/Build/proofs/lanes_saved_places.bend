@@ -14,6 +14,9 @@ import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/zones.bend as Zo
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/spared.bend as Sp
+import ../../Machine/proofs/slice.bend as Sc
+import ../../Machine/proofs/areas.bend as Ar
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/note_code.bend as Nc
 import ../../Machine/proofs/turn_touches.bend as Tt
 import ../../Shader/impl.bend as Sh
@@ -48,11 +51,95 @@ def back(+z: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +c: U32, +j: U32, h: Sp
     case Tuple{a, b} Tuple{d, e}:
       (Equal.trans(Sp.Mu(), Me.Read(w, c, j), Me.Read(z, c, j), Me.Read(u, c, j), d, Equal.sym(Sp.Mu(), Me.Read(u, c, j), Me.Read(z, c, j), a)), Equal.trans(Sp.Mu(), W.Size(w, c), W.Size(z, c), W.Size(u, c), e, Equal.sym(Sp.Mu(), W.Size(u, c), W.Size(z, c), b)))
 
-# LEMMA
-def keeps(+zs: Zo.Zones(), +u: Mm.Buffers, +w: Mm.Buffers, +c: U32, +j: U32, +n: {Tt.Writes(zs, c, j) == False{} : Bool}, h: Sa.Keeps(zs, u, w)) -> Sp.Same(u, w, c, j):
+# Buffers that are alike
+# ----------------------
+
+def Mu() -> Data:
+  Maybe<&2, U32>
+
+def Mb() -> Data:
+  Maybe<&2, Mm.Buffer>
+
+def like.pick(+zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, +k: Yes(Sc.Buffer.is_known(c)), h: Sa.Like(zs, z, y)) -> Sa.Like.at(zs, z, y, c):
   match h:
-    case Tuple{+z, Tuple{Tuple{+ps, Tuple{a, b}}, Tuple{+qs, Tuple{d, e}}}}:
-      back(z, u, w, c, j, puts(ps, zs, z, u, c, j, n, a, b), puts(qs, zs, z, w, c, j, n, d, e))
+    case Tuple{a, Tuple{b, Tuple{d, e}}}:
+      Sc.known(c, i => Sa.Like.at(zs, z, y, i), k, a, b, d, e)
+
+# past the end of a buffer nothing is read
+def and.no(a: Bool, +b: Bool, h: {b == False{} : Bool}) -> {a && b == False{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def read.over(a: Mb(), +j: U32, h: {U32.is_lt(j, Maybe.default(&2, U32, W.Size.of(a), 0)) == False{} : Bool}) -> {W.Read.at(a, j) == None{} : Mu()}:
+  match a:
+    case None{}:
+      {==}
+    case Some{+d}:
+      %Equal.sym(Bool, Me.Has(d, j), False{}, and.no(U32.is_lt(j, 1073741824), U32.is_lt(j, Mm.Buffer.size(d)), h)) : {Bool.pick(Mu(), _, Some{U32{Mm.Buffer.word(d, j)}}, None{}) == None{} : Mu()}
+      {==}
+
+def Same.but(+zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, +j: U32) -> Data:
+  Gc.Alt({Tt.Writes(zs, c, j) == True{} : Bool}, {Me.Read(z, c, j) == Me.Read(y, c, j) : Mu()})
+
+def but.at.if(q: Bool, +p: Nat, +i: Nat, +zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, +e: {Nat.is_eq(i, p) == q : Bool}, h: {Nat.is_lt(i, 1n+p) == True{} : Bool}, x: Same.but(zs, z, y, c, Gr.U(p)), r: {Nat.is_lt(i, p) == True{} : Bool} -> Same.but(zs, z, y, c, Gr.U(i))) -> Same.but(zs, z, y, c, Gr.U(i)):
+  match q:
+    case True{}:
+      %Equal.sym(Nat, i, p, K.eq.nat(i, p, e)) : Same.but(zs, z, y, c, Gr.U(_))
+      x
+    case False{}:
+      r(K.lt.before(i, p, h, e))
+
+def but.at(n: Nat, +zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, +i: Nat, h: {Nat.is_lt(i, n) == True{} : Bool}, w: Sa.Words.but(n, zs, z, y, c)) -> Same.but(zs, z, y, c, Gr.U(i)):
+  match n w:
+    case 0n _:
+      K.lt.zero(Same.but(zs, z, y, c, Gr.U(i)), i, h)
+    case 1n+(+p) Tuple{x, rest}:
+      but.at.if(Nat.is_eq(i, p), p, i, zs, z, y, c, {==}, h, x, g => but.at(p, zs, z, y, c, i, g, rest))
+
+def but.free(+zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, +j: U32, n: {Tt.Writes(zs, c, j) == False{} : Bool}, h: Same.but(zs, z, y, c, j)) -> {Me.Read(z, c, j) == Me.Read(y, c, j) : Mu()}:
+  match h:
+    case Inl{e}:
+      K.ff({Me.Read(z, c, j) == Me.Read(y, c, j) : Mu()}, Equal.trans(Bool, False{}, Tt.Writes(zs, c, j), True{}, Equal.sym(Bool, Tt.Writes(zs, c, j), False{}, n), e))
+    case Inr{e}:
+      e
+
+# in the buffer or past its end
+def but.word(q: Bool, +zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, +j: U32, +n: {Tt.Writes(zs, c, j) == False{} : Bool}, +s: {W.Size(z, c) == W.Size(y, c) : Mu()}, w: Sa.Words.but(Sa.Long(z, c), zs, z, y, c), +e: {U32.is_lt(j, Maybe.default(&2, U32, W.Size(z, c), 0)) == q : Bool}) -> {Me.Read(z, c, j) == Me.Read(y, c, j) : Mu()}:
+  match q:
+    case True{}:
+      but.free(zs, z, y, c, j, n, (%Ar.as.nat(j) : Same.but(zs, z, y, c, _); but.at(Sa.Long(z, c), zs, z, y, c, U32.to_nat(j), Q.lt.nat(j, Maybe.default(&2, U32, W.Size(z, c), 0), e), w)))
+    case False{}:
+      Equal.trans(Mu(), Me.Read(z, c, j), None{}, Me.Read(y, c, j), read.over(Mm.Buffers.at(z, c), j, e), Equal.sym(Mu(), Me.Read(y, c, j), None{}, read.over(Mm.Buffers.at(y, c), j, (%s : {U32.is_lt(j, Maybe.default(&2, U32, _, 0)) == False{} : Bool}; e))))
+
+def like.at(+zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, +j: U32, +n: {Tt.Writes(zs, c, j) == False{} : Bool}, h: Sa.Like.at(zs, z, y, c)) -> Sp.Same(z, y, c, j):
+  match h:
+    case Inl{+e}:
+      (Equal.sym(Mu(), Me.Read(z, c, j), Me.Read(y, c, j), Equal.cong(Mb(), Mu(), a => W.Read.at(a, j), Mm.Buffers.at(z, c), Mm.Buffers.at(y, c), e)), Equal.sym(Mu(), W.Size(z, c), W.Size(y, c), Equal.cong(Mb(), Mu(), a => W.Size.of(a), Mm.Buffers.at(z, c), Mm.Buffers.at(y, c), e)))
+    case Inr{Tuple{_, Tuple{+s, w}}}:
+      (Equal.sym(Mu(), Me.Read(z, c, j), Me.Read(y, c, j), but.word(U32.is_lt(j, Maybe.default(&2, U32, W.Size(z, c), 0)), zs, z, y, c, j, n, s, w, {==})), Equal.sym(Mu(), W.Size(z, c), W.Size(y, c), s))
+
+def like.size(+zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, h: Sa.Like.at(zs, z, y, c)) -> {W.Size(z, c) == W.Size(y, c) : Mu()}:
+  match h:
+    case Inl{e}:
+      Equal.cong(Mb(), Mu(), a => W.Size.of(a), Mm.Buffers.at(z, c), Mm.Buffers.at(y, c), e)
+    case Inr{Tuple{_, Tuple{s, _}}}:
+      s
+
+# LEMMA: buffers are like themselves, so writes in the zones from the same buffers keep the rest
+def like.self(+zs: Zo.Zones(), +z: Mm.Buffers) -> Sa.Like(zs, z, z):
+  (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Inl{{==}})))
+
+def keeps.from(+zs: Zo.Zones(), +z: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, a: Sa.From(zs, z, u), b: Sa.From(zs, z, w)) -> Sa.Keeps(zs, u, w):
+  (z, (z, (like.self(zs, z), (a, b))))
+
+# LEMMA. k: the contract has the buffer
+def keeps(+zs: Zo.Zones(), +u: Mm.Buffers, +w: Mm.Buffers, +c: U32, +j: U32, +n: {Tt.Writes(zs, c, j) == False{} : Bool}, h: Sa.Keeps(zs, u, w), +k: Yes(Sc.Buffer.is_known(c))) -> Sp.Same(u, w, c, j):
+  match h:
+    case Tuple{+z, Tuple{+y, Tuple{l, Tuple{Tuple{+ps, Tuple{a, b}}, Tuple{+qs, Tuple{d, e}}}}}}:
+      back(z, u, w, c, j, puts(ps, zs, z, u, c, j, n, a, b), Sp.same.then(z, y, w, c, j, like.at(zs, z, y, c, j, n, like.pick(zs, z, y, c, k, l)), puts(qs, zs, y, w, c, j, n, d, e)))
 
 # From a run
 # ----------
@@ -163,4 +250,4 @@ def run(c: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Buffer
 def of.runs(+n: U32, +c: Sh.Code, +d: Sh.Code, +x: Me.St, +y: Me.St, +u: Me.St, +w: Me.St, +zs: Zo.Zones(), +turn: {Me.Code.run(c, n, 0, 0, C.St.vs(x), C.St.bs(x)) == Some{y} : R.End()}, +su: {Me.Code.run(d, n, 0, 0, C.St.vs(x), C.St.bs(x)) == Some{u} : R.End()},
   +sw: {Me.Code.run(d, n, 0, 0, C.St.vs(y), C.St.bs(y)) == Some{w} : R.End()}, +o: Zo.Inside(T.Code.touches(c, n, 0, 0, C.St.vs(x), C.St.bs(x)), zs), +ou: Zo.Inside(T.Code.touches(d, n, 0, 0, C.St.vs(x), C.St.bs(x)), zs), +ow: Zo.Inside(T.Code.touches(d, n, 0, 0, C.St.vs(y), C.St.bs(y)), zs)) ->
   Sa.Keeps(zs, C.St.bs(u), C.St.bs(w)):
-  (C.St.bs(x), (run(d, n, 0, 0, C.St.vs(x), C.St.bs(x), u, zs, su, ou), from.then(zs, C.St.bs(x), C.St.bs(y), C.St.bs(w), run(c, n, 0, 0, C.St.vs(x), C.St.bs(x), y, zs, turn, o), run(d, n, 0, 0, C.St.vs(y), C.St.bs(y), w, zs, sw, ow))))
+  keeps.from(zs, C.St.bs(x), C.St.bs(u), C.St.bs(w), run(d, n, 0, 0, C.St.vs(x), C.St.bs(x), u, zs, su, ou), from.then(zs, C.St.bs(x), C.St.bs(y), C.St.bs(w), run(c, n, 0, 0, C.St.vs(x), C.St.bs(x), y, zs, turn, o), run(d, n, 0, 0, C.St.vs(y), C.St.bs(y), w, zs, sw, ow)))

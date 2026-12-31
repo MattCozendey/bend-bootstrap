@@ -14,7 +14,7 @@
 #   Own     steps of Flow of the first task, which is the program
 #   Mode, Short, Waits    a stop, what the first lane asked the host for, and whether it has parked the program
 #   Jobs    the other tasks, and the offers that nobody has yet (Free). lanes_jobs.bend gives them a weight
-#   Hand, Turns    what a parked first lane does; the turns that its call still has
+#   Hand, Passes, Turns    what a parked first lane does; how often its call may still go over into another one with no step of Flow; the turns that its call still has
 # Each lane but the first one leaves all of them but Jobs, and there it adds nothing.
 
 import Base
@@ -154,9 +154,44 @@ def Hand.of(a: S.All, +idle: Nat) -> Nat:
     case S.All{+ts, _, _}:
       Hands(S.Tasks.rest(ts), idle)
 
+# How often a call may still go over into another one with no step of Flow (Goes.over of sim_then.bend), at most: the turns left begin again there, and nothing else says so. Rt.eval makes a constructor a pair, and evaluates that; then
+# it goes to a block or to a frame. Rt.apply goes to Rt.call, and Rt.call to a function
+def Eval.passes(v: Fl.Val) -> Nat:
+  match v:
+    case Fl.Val.ctor{_, _}:
+      2n
+    case _:
+      1n
+
+def Call.passes(c: Ss.Call) -> Nat:
+  match c:
+    case Ss.Call.eval{v, _}:
+      Eval.passes(v)
+    case Ss.Call.apply{_, _, _, _}:
+      2n
+    case Ss.Call.call{_, _, _, _, _}:
+      1n
+    case _:
+      0n
+
+def Point.passes(p: S.Point) -> Nat:
+  match p:
+    case S.Point.call{c}:
+      Call.passes(c)
+    case _:
+      0n
+
+# for the call of the first lane, in the program or in a job
+def Passes(ts: Tasks()) -> Nat:
+  match ts:
+    case Nil{}:
+      0n
+    case Con{S.Task{_, h, p, _}, rest}:
+      Bool.pick(Nat, Is.first(h), Point.passes(p), Passes(rest))
+
 # those after Jobs
 def After(+two: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers) -> Nats():
-  [Hand.of(a, At(two, bs, G.At.idle())), r]
+  [Hand.of(a, At(two, bs, G.At.idle())), Passes(N.All.tasks(a)), r]
 
 # Jobs
 # ----
@@ -247,18 +282,6 @@ def Task.point(t: S.Task) -> S.Point:
     case S.Task{_, _, p, _}:
       p
 
-# The point p became q by n steps of Flow. The work for an offer enters the frame of the offer with a hole, and goes from there to the start of the call beside: this is one step more. From then on it stays above the frames that get its
-# value, but for the last step
-def Point.went(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point, +q: S.Point, +n: Nat) -> Data:
-  match own:
-    case None{}:
-      {Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}
-    case Some{S.Own{_, +o, +fs}}:
-      +b = S.Offer.beside(o)
-      +gs = Nc.Beside.frames(b, fs)
-      Gc.Alt(Gc.And({n == 0n : Nat}, {p == q : S.Point}), Gc.Alt(Gc.And(Gc.Le(1n, n), Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs))),
-        Gc.And({p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
-
 # A helper that began is not at the enter of the frame of its offer (S.Call.is_own, lanes_own.bend)
 def Point.begun(own: Maybe<&2, S.Own>, p: S.Point) -> Data:
   match p:
@@ -266,6 +289,19 @@ def Point.begun(own: Maybe<&2, S.Own>, p: S.Point) -> Data:
       {S.Call.is_own(own, c) == False{} : Bool}
     case _:
       Unit
+
+# The point p became q by n steps of Flow. The work for an offer enters the frame of the offer with a hole, and goes from there to the start of the call beside: this is one step more. From then on it stays above the frames that get its
+# value, but for the last step.
+# With no step it is at the same point, or its call went over into another one (Goes.over of sim_then.bend)
+def Point.went(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point, +q: S.Point, +n: Nat) -> Data:
+  match own:
+    case None{}:
+      {Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}
+    case Some{S.Own{+id, +o, +fs}}:
+      +b = S.Offer.beside(o)
+      +gs = Nc.Beside.frames(b, fs)
+      Gc.Alt(Gc.And({n == 0n : Nat}, Gc.Alt({p == q : S.Point}, Gc.And(Gc.And(Point.begun(Some{S.Own{id, o, fs}}, p), Point.begun(Some{S.Own{id, o, fs}}, q)), {S.Point.step(bl, p) == S.Point.step(bl, q) : Fl.Step}))), Gc.Alt(Gc.And(Gc.Le(1n, n), Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs))),
+        Gc.And({p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
 
 # the frames that get the value of the work
 def Own.frames(own: Maybe<&2, S.Own>) -> S.Frames():
@@ -468,9 +504,9 @@ def one(k: Bool, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q:
 # comes to the start in so many turns. When it collects for its call, before the lanes come, nothing else says so (Before, Place and Jobs stay): so that counts less than all of the call. After that collection the mode is another one
 def Left(+most: Nat, f: N.Far) -> Nat:
   match f:
-    case N.Far.gathers{n}:
+    case N.Far.gathers{n, _}:
       Nat.sub(most, n)
-    case N.Far.on{n}:
+    case N.Far.on{n, _}:
       1n+Nat.add(most, Nat.sub(most, n))
     case N.Far.to{n}:
       1n+Nat.add(most, Nat.add(most, n))
@@ -507,15 +543,15 @@ def add.le(m: Nat, +x: Nat) -> Gc.Le(m, Nat.add(m, x)):
       add.le(p, x)
 
 # FACTS: each turn leaves one less. A turn that stays in its call
-def on.falls(+most: Nat, +n: Nat, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.on{1n+n}), Left(most, N.Far.on{n})):
+def on.falls(+most: Nat, +n: Nat, +a: Bool, +b: Bool, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.on{1n+n, a}), Left(most, N.Far.on{n, b})):
   add.falls(most, Nat.sub(most, 1n+n), Nat.sub(most, n), sub.falls(most, n, h))
 
 # one of a collection for the call
-def gathers.falls(+most: Nat, +n: Nat, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.gathers{1n+n}), Left(most, N.Far.gathers{n})):
+def gathers.falls(+most: Nat, +n: Nat, +a: Bool, +b: Bool, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.gathers{1n+n, a}), Left(most, N.Far.gathers{n, b})):
   sub.falls(most, n, h)
 
 # one that begins it
-def begins.falls(+most: Nat, +n: Nat, +k: Nat) -> Gc.Le(1n+Left(most, N.Far.gathers{k}), Left(most, N.Far.on{n})):
+def begins.falls(+most: Nat, +n: Nat, +k: Nat, +a: Bool, +b: Bool) -> Gc.Le(1n+Left(most, N.Far.gathers{k, a}), Left(most, N.Far.on{n, b})):
   K.le.trans(Nat.sub(most, k), most, Nat.add(most, Nat.sub(most, n)), K.sub.le(most, k), add.le(most, Nat.sub(most, n)))
 
 # one on the way back to it
@@ -523,14 +559,14 @@ def to.falls(+most: Nat, +n: Nat) -> Gc.Le(1n+Left(most, N.Far.to{n}), Left(most
   add.falls(most, Nat.add(most, n), Nat.add(most, 1n+n), add.falls(most, n, 1n+n, K.le.refl(n)))
 
 # and the last one of these, which ends at the start of the call
-def there.falls(+most: Nat) -> Gc.Le(1n+Left(most, N.Far.on{0n}), Left(most, N.Far.to{1n})):
+def there.falls(+most: Nat, +a: Bool) -> Gc.Le(1n+Left(most, N.Far.on{0n, a}), Left(most, N.Far.to{1n})):
   %Equal.sym(Nat, Nat.sub(most, 0n), most, K.sub.zero(most)) : Gc.Le(2n+Nat.add(most, _), 1n+Nat.add(most, Nat.add(most, 1n)))
   add.falls(most, most, Nat.add(most, 1n), (%K.add.comm(1n, most) : Gc.Le(1n+most, _); K.le.refl(1n+most)))
 
-def near.on(+most: Nat, +n: Nat) -> Near(most, N.Far.on{n}):
+def near.on(+most: Nat, +n: Nat, +a: Bool) -> Near(most, N.Far.on{n, a}):
   K.le.mono(most, Nat.sub(most, n), Nat.add(most, most), K.le.trans(Nat.sub(most, n), most, Nat.add(most, most), K.sub.le(most, n), add.le(most, most)))
 
-def near.gathers(+most: Nat, +n: Nat) -> Near(most, N.Far.gathers{n}):
+def near.gathers(+most: Nat, +n: Nat, +a: Bool) -> Near(most, N.Far.gathers{n, a}):
   K.le.trans(Nat.sub(most, n), most, Top(most), K.sub.le(most, n), K.le.trans(most, Nat.add(most, Nat.add(most, most)), Top(most), add.le(most, Nat.add(most, most)), K.le.right(1n, Nat.add(most, Nat.add(most, most)))))
 
 def near.to(+most: Nat, +n: Nat, h: Gc.Le(n, most)) -> Near(most, N.Far.to{n}):

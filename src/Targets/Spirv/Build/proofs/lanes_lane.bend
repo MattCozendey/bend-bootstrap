@@ -327,10 +327,20 @@ def Went.now(moved: Bool, +t: N.Turn, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffe
     case False{}:
       Gc.Alt(We.Went(t, l, a, j, bs, b, i, u), We.Went(t, 1n+l, a, j, bs, b, i, u))
 
+# when the first lane made a turn, no answer of the host waits for it: what it says to the host at its end may stand where the answer was
+def Walked(moved: Bool, l: Nat, i: N.Far) -> Data:
+  match moved l i:
+    case True{} 0n N.Far.on{_, last}:
+      {last == False{} : Bool}
+    case True{} 0n N.Far.gathers{_, last}:
+      {last == False{} : Bool}
+    case _ _ _:
+      Unit
+
 # as After
 def After.open(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
   Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(Here.t(h), b) & Gc.And(Open.far(Some{i}, Here.t(h), Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
-    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(We.Near(Here.most(h), i), Went.now(moved, Here.t(h), Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.bs(h)), We.Left(Here.most(h), Here.j(h)), Here.bs(h), We.Seen(Here.two(h), b, u), We.Left(Here.most(h), i), u)))))>>
+    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(Gc.And(We.Near(Here.most(h), i), Walked(moved, Here.l(h), i)), Went.now(moved, Here.t(h), Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.bs(h)), We.Left(Here.most(h), Here.j(h)), Here.bs(h), We.Seen(Here.two(h), b, u), We.Left(Here.most(h), i), u)))))>>
 
 # WHAT AN OWNER SHOWS OF x: the lane has its constant variables, and when it saves its words here, the state is Open
 def Saved(moved: Bool, +h: Here, +x: Me.St) -> Type:
