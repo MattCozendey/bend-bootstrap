@@ -262,7 +262,7 @@ def Asks.said(+two: Nat, +v: Mm.Buffers) -> Data:
 
 # The first lane asked for more memory for itself, at the end of a dispatch in which the program asked for nothing (Owner.end)
 def Own.asks(+two: Nat, +v: Mm.Buffers) -> Data:
-  Gc.And(S.Link.is(v, two, G.At.short(), 2), Gc.And(S.Control.is(v, 0, 4), Hp.Ex(U32, n => Asked(v, 1, n))))
+  Gc.And(S.Link.is(v, two, G.At.short(), 2), Gc.And(S.Control.is(v, 0, 4), Gc.And(S.Control.is(v, 5, 0), Hp.Ex(U32, n => Asked(v, 1, n)))))
 
 def Short.is(+two: Nat, +v: Mm.Buffers, +open: Bool) -> Data:
   Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, G.At.short(), x), {U32.is_eq(x, 2) == open : Bool}))
@@ -316,7 +316,7 @@ def Pages.most(+v: Mm.Buffers, +most: U32) -> Data:
 def Turn.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
     M.Right(t) -> Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
-      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) &
+      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
         Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, h, o, t, xs, u)>), (Sigma<U32, e => {o == Says.has{} : Says} & N.State(M.Turn.next(t, e), u)>)>>
 
 # What the host does with the status q, as Serve of ../../Machine/proofs/host/model.bend: the buffers for the next dispatch, the end of the run, or what the specs do not define

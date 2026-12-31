@@ -1,0 +1,89 @@
+THE CHAIN OF THE LANES, from the four laws of the SPIR-V module with lanes down to the leaves. Track link3, 2026-12-31, from the heads of 15:10 to 15:15.
+Marks: CLOSED proven, only its place in the join is missing. JOIN all below it is closed. OPEN not proven, with its owner. TEXT the statement itself is missing. NO SOURCE nobody has it. FALSE as stated.
+"Closed" is taken from the notes and commits of the tracks (small books). I ran none of them again. The findings are read from the texts; each says how sure it is.
+B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs, G = Machine/group.bend, R = src/Targets/shared/roles/proofs, S = B/lanes_state.bend, N = B/lanes_now.bend, Mn = B/lanes_main.bend
+
+IN SHORT: X1 is not enough for X2. Five things have no text and no owner: the host between two dispatches (H), the time between two turns of the program (T), progress (P), enough memory (E), and the number of stops (F).
+
+0. THE LAWS: T.Right of src/Targets/shared/target.bend for the bytes of Build/group.bend Compiler.compile: NoWrongTrace, NoOtherFailure, EnoughMemory, InSubset. No law of src/ says it today: Spirv/spec.bend `right` is about
+   Build/impl.bend. So a statement for the program with lanes is a part of X2.
+   From Flow to the trace: R/turns_gives.bend halts, asks (a turn that ends gives a trace of the session) and back (a trace gives one bound for all turns)                     CLOSED, any limits
+     They speak of R/turns_flow.bend F.At (the turn at hand) and F.Turn. X2 needs from the machine only: it follows F.At turn by turn. Native has no part in it
+   never wrong         R/run_safe.bend Safe.law, for the first conjunct of J.Right                                                                                          CLOSED
+   A program without a fork has one module (Modules.bytes False): the machine of today, with the runtime of the lanes and Boot.out(.., False)                               OPEN with B3
+
+1. X2, ALL DISPATCHES OF A RUN                                                                          TEXT, link3 (this track, next)
+   A generic part: a run of Sv.Spirv.run with an invariant before each dispatch, a number that falls, and one bound for the steps of a dispatch                             NO SOURCE until now, link3 takes it
+     M/host/ (live, run, serve) has it for the module of today only: one module, one lane at work, by turns and not by dispatches
+   The invariant has three cases: the first module, all lanes at work (X1), one lane between two turns (T)
+   Its step needs: X1, H, T, P, E, B1, B2, and the start (Boots)
+
+2. X1, ONE DISPATCH    Mn X1.law, B/lanes_main_proof.bend x1                                            CLOSED but for its premises
+   X1's own premises, that X2 has to give before each dispatch:
+     N.State(Turn.last(t, w0), bs)    from the X1 before, or T or B2, THROUGH H.   A small gap: Turn.last flips the bank, so N.Other(N.Other(r)) == r is needed                    NO SOURCE, one line for each bit, link3
+     Fits                             w = Wide(n), size below 2^30, control has all slices, the word 4 of the code, enough turns                                             have a source (lanescells)
+     Answered                         status 0, no open question, and Few                                                                                                    from H and F
+     Starts (Module.go, M3)           each lane of the model has the code of the shader, with r steps at most                                                                OPEN, lanesslice; M/group_ok, group_tree, B/lanes_starts are to be made again for the last shader
+     1 <= w0                          Wide(n) >= 1                                                                                                                              CLOSED
+     Right (once for each lane)       J.Right of B/lanes_jump_tasks.bend: never wrong; no real offer is wrong beside; each takes a value                                      FALSE, see F4. lanesmajor repairs it
+   2a M1 M/together_law.bend any_order                                                                                                                                       CLOSED
+   2b Close.law  B/lanes_close.bend                                                                                                                                          CLOSED
+   2c Open.law   B/lanes_open.bend (bfe211faf)                                                                                                                                CLOSED, lanescells
+   2d Rest.law   M/width.bend rests                                                                                                                                          JOIN, nobody has named it: lanesslice item 3
+   2e Apart.law (W7)     M/cuts.bend apart gives Or.Apart; zones, control and boards are done; open: the sites, Owner.end, Report, the notes of the memory                    OPEN, lanesorder. FALSE for the code before cfc3a0b58 (echo); 385d4080 has the repair
+   2f Alone.law          M/passes.bend Ends.law, M/passes_start.bend (lanesheap)                        CLOSED as a frame; from it: G1 (Fine, each pass has a meaning), G2 (the first code), G3 (the last code)      OPEN: G2 lanesheap, G1 from Lane.law, G3 lanesheap
+
+3. LANE.LAW, A LANE THAT HAS ITS TURN    Mn Lane.law. The split: handover/lane-law-split.txt of wip/lanescells                                                     OPEN, the join of all parts below: NO OWNER for the join itself
+   A start             M/banks_*.bend, epoch.bend; B/lanes_epoch.bend Begins, Forgets, Same                                                                    CLOSED, lanesboard
+   B read the board    M/reads.bend, places.bend                                                                                                               CLOSED, lanesboard
+   C decide            gives (M/gives), takes (B/lanes_takes, lanes_enter Enter.law, Enter.top.law), Leave.end (M/leave_end), Owner.start (M/owner_start)       CLOSED in words, lanesboard, simspirv, lanesslice; work that ended (word 17 = 5, Fail): NO SOURCE
+                       Early (B/lanes_early), Echo (B/lanes_echo)                                                                                               CLOSED, packet; Late: packet
+   D1 Block.law        B/lanes_block.bend: a call goes on by Flow in the memory of a lane                                                                       OPEN, lanesflow (heap parts closed: lanesheap, lane_alive). THE LARGEST
+   D2 Turns.law        B/lanes_block.bend: that run is turns on the slice, with flags                                                                           OPEN. Text lanescells, proof simspirv. wip/lanescells and wip/lanesflow have two texts of both laws: take that of lanescells
+   D3 a turn           M/group_turn.bend, turn_same.bend                                                                                                         CLOSED, lanesslice
+   D4 forks at a jump  B/lanes_jumps.bend, 14 laws                                                                                                               partly, simspirv
+   D5 Finish, Adopt, Leave   B/lanes_finish, lanes_adopt, lanes_leave; the areas B/lanes_areas                                                                    CLOSED, lanesboard
+   D6 a collection     lane_collected.bend                                                                                                                       CLOSED, lanesmajor
+   D7 Show, Nursery.next, Settle, Pieces.start in code                                                                                                            OPEN, lanescells
+   D8 a stop           collect.stop of lane_stopped.bend (C3) CLOSED, lanesmajor; that Halt gives its premises, and Collected after it                            OPEN, lanescells or lanesmajor: not said
+   D9 Park             M/park_*.bend                                                                                                                              CLOSED in words, lanesheap; not joined with N.Root.parks
+   E Jump.law, Stop.law, Back.law, Check.law    B/lanes_jump_proof.bend                                                                                           CLOSED, lanesflow; from Right
+     the end of a turn  B/lanes_end.bend End.fine, Start.fine, Over.fine                                                                                          CLOSED, lanesflow. Nothing uses them yet: see T
+   F Report, Owner.end B/lanes_report.bend, lanes_owner.bend                                                                                                      CLOSED, lanesboard
+   Back.go (the way back)   the code gives N.Root.back                                                                                                            NO SOURCE
+
+4. THE FIRST MODULE AND THE START
+   B1 the module that counts and asks (Wait.shader) is the machine of today    M/wait.bend, wait_host.bend, host/behind.bend                                    CLOSED but for Touches.are_fine of each program: lanesslice, last parts today
+   Boots, the start code Boot.out and the first question for control                                                                                             OPEN, lanesorder (text on no branch yet)
+   B2 the switch: from the state of the machine of today to a state of the lanes                                                                                 NO SOURCE. No text can say it now: see T
+   B3 Link and Build for the program with flags, marks and the tables                                                                                             OPEN. simspirv has the way (link_marks.ts), lanesslice goes on with it
+   M4 the writer: Two.bytes decodes to the two modules and the code                                                                                               NO SOURCE (M/dispatch_tree.bend decodes the words of one; Shader.back and Two.bytes are new code)
+
+5. WHAT X2 NEEDS AND NOBODY HAS
+   H  Host.law: the state after a dispatch, then what the host does for its status, is the state before the next one, with Answered.                              NO SOURCE
+      0 go on; 4 more pages (also for the pieces: a refusal is no end); 7 only in the first module; 2, 5, 6 end the run; 3 a request; 1 the input.
+      For 0, 3 and 4 the text of the state is made for it: N.Host.puts is one step of N.Steps. For 1 it is not: see F1. It needs that settle and the writes of the host commute: M/host/settle.bend has the settle part.
+   T  THE TIME BETWEEN TWO TURNS: from the value of a turn to the first call of the next one (Turn.out of Link/impl.bend: the request, the response, Rt.alloc, Rt.run), and the start of the program.    NO TEXT, NO SOURCE. See F1
+      Proposed: a third case of N.Between, `Solo`: no task and no offer, mode none, each other lane as in N.Lanes.now, and the first lane as Link/proofs has it for the machine of today (its relation to Native). Then
+      B2 is "the machine of today is Solo", Start.fine gives the way from Solo to the first call, End.fine and D8 the way back to Solo.
+   P  Progress (W8, second half): a number that falls with each dispatch, bounded by the book, the input, the responses and the pages, and not by the driver.        NO TEXT, NO SOURCE. See F2
+   E  Enough memory (C5): with an open driver and the memory of Spirv.need, no dispatch says status 5.                                                              NO TEXT, NO SOURCE. See F3. The start: Lim.fits holds in each collected state (on paper, state-stop.txt b)
+   F  Few: a stop counts one epoch, and there are fewer than 2^32 - 2 of them.                                                                                     NO SOURCE, and it does not follow from the code: see F5
+
+FINDINGS
+F1. NO STATE LIVES THROUGH A RESPONSE. X1 gives the state for the same step s where the turn began (Turn.next keeps s). After its value v the only task is at Call.done{v}, and what the lane does then is "j steps since" (N.Walk), with the host
+    in N.Host.puts. This allows the words 0 to 5 of control and more pages. But for status 1 the host writes the response into the buffer 1, and N.Longer says that no word of it changes. So after a response (and after the first input)
+    N.State holds for no turn, and X1 cannot be used again. Two more reasons in the same place: the next turn has another s, and in the dispatch that reads the response the program may already offer a call: S.All.fine has no task for it under the old s.
+    So X1 needs T, and its result must be "the state of this turn, or of the next one". Read in the texts, not judged by our solver.
+F2. X1 SAYS NOTHING OF PROGRESS. Its result is State for some a: the same a as before would do. A program that stops and collects for ever would satisfy X1. NoOtherFailure asks for one fuel for all drivers of a size, so X2 needs a number. N.State hides it:
+    S.Comes has the steps n of Flow only inside. Proposed: X1 gives in addition Rank(a1) < Rank(a), first the steps that Flow has left (R/turns_gives.bend back gives the bound for a turn), then the mode, then the work of a stop or a collection.
+    The way back costs steps of Flow, but only once in a turn: mode off. The driver may give one turn in each dispatch, and any number of lanes each time.
+F3. X1 SAYS NOTHING OF MEMORY that is refused. A state with status 5 is a state. For EnoughMemory the state must say that the live words of the first lane fit (Gc.Lim.fits), and that a refusal of the pieces is not the end (R1 of state-stop.txt).
+F4. J.Right is false for a program that only gets stuck (lanesmajor de7a4a0f3, handover/right_case.bend there, 697 of 697). The four laws cover such a program: NoWrongTrace and InSubset hold for each input. So X2 needs the repair, else
+    it has nothing to say when a program has no result. lanesmajor has the way (anywhere.bend: each frame of a state with a meaning waits on frames with a meaning).
+F5. THE EPOCH CAN OVERFLOW. Epoch.next of G adds 1 with no test, also at 385d4080, and nothing sets it back between two turns. N.Body asks for e < 4294967294 and Mn.Few for one less. A program that runs long enough stops more often. The laws are
+    for each program and each number of steps, so no premise can exclude it, and as a clause of the state it is not kept by the code. After an overflow a lane that was away for 2^32 stops would take its old work for new. A driver may do that: the
+    list of rounds gives any number of lanes. REPAIR, small: the first lane offers nothing more when the epoch is near the end (as in mode off), then no stop comes any more. This is for stop to decide. Read in the code, not run.
+F6. The laws are about bytes, and the product does not make these bytes yet: Build/impl.bend is the one-lane compiler. So X2 can be proven beside `right`, and `right` changes its proof only when the product changes.
+
+THE JOIN, next: a def with ~ premises, in B/lanes_join.bend: the generic part of X2 proven, its step from X1, Host, Solo, Progress and Memory as premises with a name, and the four laws from it with R/turns_gives.bend.

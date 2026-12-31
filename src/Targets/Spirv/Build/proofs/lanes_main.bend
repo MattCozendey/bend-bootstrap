@@ -123,8 +123,15 @@ def Right(t: N.Turn) -> Type:
 def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
   Sigma<&2, &1, Me.St, x => {Run(d, l, bs) == Some{x} : Maybe<&2, Me.St>} & N.Mid(t, 1n+l, w0, T.St.buffers(x)) & Fits(d, Turn.two(t), Turn.w(t), T.St.buffers(x))>
 
+def Rights(k: Nat, +t: N.Turn) -> Type:
+  match k:
+    case 0n:
+      Unit
+    case 1n+p:
+      Right(t) & Rights(p, t)
+
 def Lane.law() -> Type:
-  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Right(t) -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Ready(l, Turn.two(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
+  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Rights(3n+Disp.k(d), t) -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Ready(l, Turn.two(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
 
 # each lane that is alone comes to its end: the premise of M1 is for the buffers before the first lane
 def Alone.law() -> Type:
@@ -182,12 +189,12 @@ def X1.law() -> Type:
       Sigma<Mm.Buffers, u => Od.Done(Nat.mul(Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & (Sigma<U32, e => N.State(Turn.next(t, e), u)> & N.Question.now(u, Turn.two(t)))>
 
 # a law that is used for each lane comes as many times: a function can be used once. The same for the fact Right
-def Lane.laws(n: Nat, +t: N.Turn) -> Type:
+def Lane.laws(n: Nat, +t: N.Turn, +d: Disp) -> Type:
   match n:
     case 0n:
       Unit
     case 1n+p:
-      Lane.law() & Right(t) & Lane.laws(p, t)
+      Lane.law() & Rights(3n+Disp.k(d), t) & Lane.laws(p, t, d)
 
 def Rest.laws(n: Nat) -> Type:
   match n:

@@ -959,15 +959,13 @@ def Space.lay(s: Space) -> Lay:
       y
 
 # The arrays, and the pages that the host gave, are of the first lane. Another lane sees no array: it reads 0 in place of the first words of their buffer, and
-# gives up at any other one. A collection of the first lane asks that the word 1 is a memory of arrays, with some blocks or with none, and that the memory has the pages of the layout at least.
-# Counts says that it has no more than the engine may give
-def Arrays.at(l: Nat, +y: Rt.Layout, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
+# gives up at any other one.
+def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
   match l s:
     case 0n Space{_, _, _, _, +r, _}:
-      Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(List<&2, Ar.Blk>, ds => Ah.Dir.of(m, ds))),
-        Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Ls.Counts(v, 1, 16n, p)))))
+      Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(v, 1, 16n, p))))
     case 1n+_ _:
-      Words.zero(16n, v, 2)
+      Words.zero(17n, v, 2)
 
 # the machine of the lane l is at the start of the function of the call c, one call deep, with its words, in the memory s. top: the words of a frame
 def Call.at(+y: Rt.Layout, +n: Lr.Nums, +top: Nat, +l: Nat, +c: Ss.Call, x: Cpu, +v: Mm.Buffers, +cs: Cells, +s: Space) -> Data:
