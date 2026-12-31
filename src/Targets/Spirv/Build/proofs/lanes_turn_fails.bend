@@ -127,10 +127,10 @@ def room.after(+c: Sh.Code, +n: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +ws: Li
 # The law
 # -------
 
-# THE STATE WHEN THE LANE ENDS RIGHT AFTER A TURN IN WHICH ITS WORK FAILED. Open: the last code of the shader gives the work back (lanes_gives_up.bend) and the state has the offer open again (lanes_given_up.bend);
+# THE STATE WHEN THE LANE SAVES ITS WORDS RIGHT AFTER A TURN IN WHICH ITS WORK FAILED. Open: Fail.code gives the work back (lanes_gives_up.bend) and the state has the offer open again (lanes_given_up.bend);
 # what is left is that the turn wrote only words of the lane before it failed
 def After.law() -> Type:
-  @+h: L.Here -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> L.Works(h, x) -> @+y: Me.St -> {L.Run(Pa.Pass(), L.Here.n(h), x) == Some{y} : End()} -> @+f: U32 -> S.Vars.has(C.St.vs(y), G.Fail(), f) -> {U32.is_eq(f, 0) == False{} : Bool} -> L.Rests(True{}, h, y)
+  @+h: L.Here -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> L.Works(h, x) -> @+y: Me.St -> {L.Run(Pa.Pass(), L.Here.n(h), x) == Some{y} : End()} -> @+f: U32 -> S.Vars.has(C.St.vs(y), G.Fail(), f) -> {U32.is_eq(f, 0) == False{} : Bool} -> L.Saved(True{}, h, y)
 
 def no.fail(-A: Type, +vs: List<&2, U32>, +h0: S.Vars.has(vs, G.Fail(), 0), h: Fails(vs)) -> A:
   match h:
@@ -138,7 +138,7 @@ def no.fail(-A: Type, +vs: List<&2, U32>, +h0: S.Vars.has(vs, G.Fail(), 0), h: F
       K.ft(A, (%nz : {True{} == _ : Bool}; %Equal.sym(U32, f, 0, K.some.inj(U32, f, 0, Equal.trans(Maybe<&2, U32>, Some{f}, Me.At(U32, vs, G.Fail(), 0), Some{0}, Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, G.Fail(), 0), Some{f}, e), h0))) : {True{} == U32.is_eq(_, 0) : Bool}; {==}))
 
 def ended(+h: L.Here, +x: Me.St, +ws: List<&2, U32>, +u: Mm.Buffers, +l: {List.length(&2, U32, C.St.vs(x)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, +st: S.Vars.has(C.St.vs(x), G.Stage(), 0), +r1: S.Vars.has(C.St.vs(x), Ma.Run(), 1), +f0: S.Vars.has(C.St.vs(x), G.Fail(), 0),
-  +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == Some{Me.St{ws, u}} : End()}, fa: Fails(ws), rest: @+f: U32 -> S.Vars.has(ws, G.Fail(), f) -> {U32.is_eq(f, 0) == False{} : Bool} -> L.Rests(True{}, h, Me.St{ws, u})) -> L.Goes(h, x):
+  +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == Some{Me.St{ws, u}} : End()}, fa: Fails(ws), rest: @+f: U32 -> S.Vars.has(ws, G.Fail(), f) -> {U32.is_eq(f, 0) == False{} : Bool} -> L.Saved(True{}, h, Me.St{ws, u})) -> L.Goes(h, x):
   match fa:
     case Tuple{+f, Tuple{+hf, +nz}}:
       +n = L.Here.n(h)
@@ -148,7 +148,7 @@ def ended(+h: L.Here, +x: Me.St, +ws: List<&2, U32>, +u: Mm.Buffers, +l: {List.l
         Equal.trans(End(), Me.Code.run(G.Group.slice(G.Group.turn()), n, 0, 0, vs, m), Me.Code.run(Pa.Pass(), n, 0, 0, vs, m), Some{Me.St{ws, u}}, Equal.sym(End(), Me.Code.run(Pa.Pass(), n, 0, 0, vs, m), Me.Code.run(G.Group.slice(G.Group.turn()), n, 0, 0, vs, m), turn(n, vs, m, st)), e), hf, nz), rest(f)(hf)(nz))})))
 
 def by.end(o: End(), +h: L.Here, +x: Me.St, +l: {List.length(&2, U32, C.St.vs(x)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, +st: S.Vars.has(C.St.vs(x), G.Stage(), 0), +r1: S.Vars.has(C.St.vs(x), Ma.Run(), 1), +f0: S.Vars.has(C.St.vs(x), G.Fail(), 0),
-  +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == o : End()}, +q: {L.Is(G.V(G.Fail()), L.Here.n(h), L.From(o, x)) == True{} : Bool}, rest: @+y: Me.St -> {L.Run(Pa.Pass(), L.Here.n(h), x) == Some{y} : End()} -> @+f: U32 -> S.Vars.has(C.St.vs(y), G.Fail(), f) -> {U32.is_eq(f, 0) == False{} : Bool} -> L.Rests(True{}, h, y)) -> L.Goes(h, x):
+  +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == o : End()}, +q: {L.Is(G.V(G.Fail()), L.Here.n(h), L.From(o, x)) == True{} : Bool}, rest: @+y: Me.St -> {L.Run(Pa.Pass(), L.Here.n(h), x) == Some{y} : End()} -> @+f: U32 -> S.Vars.has(C.St.vs(y), G.Fail(), f) -> {U32.is_eq(f, 0) == False{} : Bool} -> L.Saved(True{}, h, y)) -> L.Goes(h, x):
   match o e q:
     case None{} _ +q:
       no.fail(L.Goes(h, x), C.St.vs(x), f0, asked(L.Here.n(h), x, T.room(C.St.vs(x), l), q))
