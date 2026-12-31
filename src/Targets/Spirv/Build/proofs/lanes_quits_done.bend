@@ -20,6 +20,8 @@ import ../../Machine/proofs/sizes.bend as Sz
 import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/zones.bend as Zo
+import ../../Machine/proofs/slice.bend as Sc
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
@@ -102,6 +104,16 @@ def saved(+l: Nat, +two: Nat, +b: Bool, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +y
   +vw = {Qs.view(l, two, bs, hl, g0, sm) : S.View.of(bs, l, two, vb)}
   Jk.one(l, two, Jk.Thin(Jk.Start(l, two), two), vs, bs, Me.St{yv, yb}, vb, Jk.thin.saved(l, two, hl, ro), rm, Qs.sees(l, two, vs, bs, vb, sm, hb, vw), Qv.reled(l, two, b, wd, vs, fx), rn, (hf, Q0.seen(l, two, bs, vb, Q0.before(l, two, vs, bs, rm, hb, so, Et.there(l, two, bs, 0n, hl, {==}, g0)), vw)))
 
+def like.one(+zs: Zo.Zones(), +z: Mm.Buffers, +u: Mm.Buffers, +f: V.Free(zs, 1), h: Sa.From(zs, z, u)) -> Sc.Buffer.same(u, z, 1):
+  match h:
+    case Tuple{+ps, Tuple{e, i}}:
+      V.puts(ps, zs, z, u, 1, f, e, i)
+
+# the records are the same behind the save and behind the pass
+def shared(+l: Nat, +two: Nat, +bs: Mm.Buffers, +yb: Mm.Buffers, +ds: Mm.Buffers, a: Sa.From(Jk.Thin(Jk.Start(l, two), two), bs, yb), b: Sa.From(Fw.Words(Ln.Start(l, two), Fd.Rl(two)), bs, ds)) -> Sc.Buffer.same(ds, yb, 1):
+  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(ds, 1), Mm.Buffers.at(bs, 1), Mm.Buffers.at(yb, 1), like.one(Fw.Words(Ln.Start(l, two), Fd.Rl(two)), bs, ds, ({==}, Unit{}), b),
+    Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(yb, 1), Mm.Buffers.at(bs, 1), like.one(Jk.Thin(Jk.Start(l, two), two), bs, yb, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))), a)))
+
 def bits.of(+j: U32, +yb: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, e: {Me.Read(yb, 0, j) == Me.Read(bs, 0, j) : Maybe<&2, U32>}, h: Fw.Bits(j, bs, ds)) -> Fw.Bits(j, yb, ds):
   match h:
     case Inl{x}:
@@ -116,7 +128,7 @@ def bits.at(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ds: Mm.Buffers, +hb
 
 # the save of the lane behind the turn, and what the turn left in the link 87
 def Done(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers) -> Data:
-  Gc.And(Qs.Done(g, l, cs, id, es, b, yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)), Fw.Bits(Full(l, N.Prog.two(g)), yb, ds))
+  Gc.And(Qs.Done(g, l, cs, id, es, b, yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)), Gc.And(Fw.Bits(Full(l, N.Prog.two(g)), yb, ds), Sc.Buffer.same(ds, yb, 1)))
 
 # Fc is at most the number of the lane's own offer and of its entries
 def free.of(+f: U32, +k: U32, +n: Nat, a: Gc.Le(U32.to_nat(k), U32.to_nat(f)), b: Gc.Le(U32.to_nat(f), n)) -> Gc.Le(U32.to_nat(k), n):
@@ -142,7 +154,8 @@ def with(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames
       +two = N.Prog.two(g)
       +t1 = {from.of(l, two, vs, bs, ds, Qv.based(l, two, b, w, vs, fx), Qv.reled(l, two, b, w, vs, fx), t0) : Sa.From(Fw.Words(Ln.Start(l, two), Fd.Rl(two)), bs, ds)}
       (Qs.saves(g, l, cs, id, o, fs, es, b, w, vs, bs, yv, yb, ys, ds, vu, fc, ready, me, as, hl, ro, g0, rm, rmy, hf, so, fx, (hc, (hd, (hm, ha))), rn, nz, f1, st, t1, fi, vwu, lk, has(size.of(l, two, vs, bs, yv, yb, ds, hl, ro, g0, rn, t1))),
-        bits.of(Full(l, two), yb, bs, ds, save.full(l, two, bs, yb, hl, ro, saved(l, two, b, w, vs, bs, yv, yb, hl, ro, g0, rm, hf, so, fx, rn)), bits.at(l, two, vs, bs, ds, Qv.based(l, two, b, w, vs, fx), Qv.reled(l, two, b, w, vs, fx), fu)))
+        (bits.of(Full(l, two), yb, bs, ds, save.full(l, two, bs, yb, hl, ro, saved(l, two, b, w, vs, bs, yv, yb, hl, ro, g0, rm, hf, so, fx, rn)), bits.at(l, two, vs, bs, ds, Qv.based(l, two, b, w, vs, fx), Qv.reled(l, two, b, w, vs, fx), fu)),
+          shared(l, two, bs, yb, ds, saved(l, two, b, w, vs, bs, yv, yb, hl, ro, g0, rm, hf, so, fx, rn), t1)))
 
 def whole(d: M.Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers, f: M.Fits(d, two, w, bs)) -> M.Whole(bs, 1):
   match d f:
