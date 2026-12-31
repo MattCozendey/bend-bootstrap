@@ -332,6 +332,7 @@ import ./Targets/Pair/proofs/right_top.bend as PairRight
 import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
 import ./Targets/Wasm/proofs/role_plain.bend as WasmRolePlain
+import ./Targets/Spirv/proofs/role_right.bend as SpirvRoleRight
 import ./Targets/Pair/proofs/user_right.bend as PairUserRight
 import ./Targets/Pair/proofs/loop_join.bend as PairLoopJoin
 import ./Targets/Pair/proofs/pair_right.bend as PairRightLaw
