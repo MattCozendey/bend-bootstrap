@@ -1,16 +1,19 @@
 # roles: what a row means can hold only good values
 # ================================================
 #
-# A hole, a call, or a value that is not good stays on the stack of the law, or goes into a value that is not good. So a row
-# that means a good value never has one of them, and the reader never comes to the word of an offer.
+# A value that is not good stays on the stack of the law, or goes into a value or a call that is not good. So a row that means
+# a good item never has one. And a call stays on the stack: so the word of an offer is the last one of a row that means
+# something, and what the row means is this call.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../Pair/body.bend as B
+import ../../../Pair/partner.bend as Pa
 
 def Got() -> Data:
   Maybe<&2, B.Got>
@@ -27,10 +30,10 @@ def Fields(vs: Fl.Val) -> Bool:
 def Item.ok(i: B.Item) -> Bool:
   match i:
     case B.Item.val{v}: Good(v)
-    case B.Item.hole{}: False{}
-    case B.Item.call{_}: False{}
+    case B.Item.hole{}: True{}
+    case B.Item.call{Pa.Offer{_, vs, _}}: Held(vs)
 
-# each of st is a good value
+# each of st is good
 def Stack.ok(st: B.Stack()) -> Bool:
   match st:
     case Nil{}: True{}
@@ -58,12 +61,6 @@ def array.bad(+st: B.Stack(), r: Maybe<&2, B.Read>, +h: Bad(st)) -> Got.bad(B.Go
   match r:
     case Some{B.Read{+v, _}}: push.bad(B.Item.val{v}, st, h)
     case None{}: Unit{}
-
-def offer.bad(f: Maybe<&2, Nt.Fn>, +rest: B.Cells(), t: Maybe<&2, B.Took>) -> Got.bad(B.Got.offer(f, rest, t)):
-  match f t:
-    case Some{_} Some{B.Took{_, _, _}}: {==}
-    case Some{_} None{}: Unit{}
-    case None{} _: Unit{}
 
 # Values that take some of the stack
 # ----------------------------------
@@ -159,14 +156,29 @@ def take.bool(g: Bool, s: Bool, v: Bool, h: {(g && s) && v == False{} : Bool}) -
     case False{} False{} True{} _: {==}
     case False{} False{} False{} _: {==}
 
-def take.bad(n: Nat, st: B.Stack(), +vs: Fl.Val, +hs: List<&2, Nat>, h: {Stack.ok(st) && Held(vs) == False{} : Bool}) -> Took.bad(B.Stack.take(n, st, False{}, vs, hs)):
-  match n st h:
-    case 0n Nil{} e: e
-    case 0n Con{_, _} e: e
-    case 1n+_ Nil{} _: Unit{}
-    case 1n+(+m) Con{B.Item.val{+v}, +rest} e: take.bad(m, rest, Fl.Val.con{v, vs}, hs, take.bool(Good(v), Stack.ok(rest), Held(vs), e))
-    case 1n+_ Con{B.Item.hole{}, _} _: Unit{}
-    case 1n+_ Con{B.Item.call{_}, _} _: Unit{}
+def take.bad(n: Nat, st: B.Stack(), hl: Bool, +vs: Fl.Val, +hs: List<&2, Nat>, h: {Stack.ok(st) && Held(vs) == False{} : Bool}) -> Took.bad(B.Stack.take(n, st, hl, vs, hs)):
+  match n st hl h:
+    case 0n Nil{} _ e: e
+    case 0n Con{_, _} _ e: e
+    case 1n+_ Nil{} _ _: Unit{}
+    case 1n+(+m) Con{B.Item.val{+v}, +rest} +l e: take.bad(m, rest, l, Fl.Val.con{v, vs}, hs, take.bool(Good(v), Stack.ok(rest), Held(vs), e))
+    case 1n+(+m) Con{B.Item.hole{}, +rest} True{} e: take.bad(m, rest, True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Con{1n+m, hs}, e)
+    case 1n+_ Con{B.Item.hole{}, _} False{} _: Unit{}
+    case 1n+_ Con{B.Item.call{_}, _} _ _: Unit{}
+
+def and.swap(a: Bool, b: Bool, h: {a && b == False{} : Bool}) -> {b && a == False{} : Bool}:
+  match a b h:
+    case True{} True{} e: e
+    case True{} False{} _: {==}
+    case False{} True{} _: {==}
+    case False{} False{} _: {==}
+
+def offer.bad(f: Maybe<&2, Nt.Fn>, +rest: B.Cells(), t: Maybe<&2, B.Took>, h: Took.bad(t)) -> Got.bad(B.Got.offer(f, rest, t)):
+  match f t h:
+    case Some{_} Some{B.Took{+vs, _, +st}} e: and.swap(Stack.ok(st), Held(vs), e)
+    case Some{_} None{} _: Unit{}
+    case None{} Some{B.Took{_, _, _}} _: Unit{}
+    case None{} None{} _: Unit{}
 
 def held.of(vs: Fl.Val, h: {Fields(vs) == True{} : Bool}) -> {Held(vs) == True{} : Bool}:
   match vs h:
@@ -239,14 +251,14 @@ def read.bad(+bn: B.Names, +kids: B.Vals(), tag: Nat, n: Nat, +lo: U32, +st: B.S
     case 3n 0n: pair.bad(Bk.Quan.Q0{}, rest, st, h)
     case 4n 0n: pair.bad(Bk.Quan.Q1{}, rest, st, h)
     case 5n 0n: pair.bad(Bk.Quan.Q2{}, rest, st, h)
-    case 6n 1n+(+m): ctor.with(B.Names.label(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.bad(1n+m, st, Fl.Val.nil{}, Nil{}, start(st, h)))
-    case 10n 1n+(+m): fun.with(B.Names.fn(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.bad(1n+m, st, Fl.Val.nil{}, Nil{}, start(st, h)))
-    case 11n 1n+(+m): exp.with(B.Names.fn(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.bad(1n+m, st, Fl.Val.nil{}, Nil{}, start(st, h)))
+    case 6n 1n+(+m): ctor.with(B.Names.label(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.bad(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, start(st, h)))
+    case 10n 1n+(+m): fun.with(B.Names.fn(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.bad(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, start(st, h)))
+    case 11n 1n+(+m): exp.with(B.Names.fn(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.bad(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, start(st, h)))
     case 13n 0n: list.bad(rest, st, h)
-    case 15n +m: offer.bad(B.Names.fn(bn, lo), rest, B.Stack.take(m, st, True{}, Fl.Val.nil{}, Nil{}))
+    case 15n +m: offer.bad(B.Names.fn(bn, lo), rest, B.Stack.take(m, st, True{}, Fl.Val.nil{}, Nil{}), take.bad(m, st, True{}, Fl.Val.nil{}, Nil{}, start(st, h)))
     case 16n +c: array.bad(st, B.Array.of(bn, c, lo, rest), h)
     case 17n 0n: val.bad(st, rest, List.get(&2, Fl.Val, kids, U32.to_nat(lo)), h)
-    case 18n 0n: {==}
+    case 18n 0n: push.bad(B.Item.hole{}, st, h)
     case 0n +m: val.bad(st, rest, B.Scalar.value(bn, 0n, m, lo), h)
     case 1n +m: val.bad(st, rest, B.Scalar.value(bn, 1n, m, lo), h)
     case 2n +m: val.bad(st, rest, B.Scalar.value(bn, 2n, m, lo), h)
@@ -271,8 +283,8 @@ def read.bad(+bn: B.Names, +kids: B.Vals(), tag: Nat, n: Nat, +lo: U32, +st: B.S
 
 def end.st(g: Maybe<&2, B.Item>) -> Bool:
   match g:
-    case Some{B.Item.val{v}}: Good(v)
-    case _: False{}
+    case Some{i}: Item.ok(i)
+    case None{}: False{}
 
 def end.bad(st: B.Stack(), rest: B.Cells(), h: Bad(st)) -> {end.st(B.Got.end(Some{B.Got{st, rest}})) == False{} : Bool}:
   match st rest h:
@@ -280,7 +292,7 @@ def end.bad(st: B.Stack(), rest: B.Cells(), h: Bad(st)) -> {end.st(B.Got.end(Som
     case Con{B.Item.val{+v}, Nil{}} Nil{} e: Equal.trans(Bool, Good(v), Good(v) && True{}, False{}, Equal.sym(Bool, Good(v) && True{}, Good(v), K.and.t(Good(v))), e)
     case Con{B.Item.val{_}, Nil{}} Con{_, _} _: {==}
     case Con{B.Item.val{_}, Con{_, _}} _ _: {==}
-    case Con{B.Item.call{_}, Nil{}} Nil{} _: {==}
+    case Con{B.Item.call{Pa.Offer{_, +vs, _}}, Nil{}} Nil{} e: Equal.trans(Bool, Held(vs), Held(vs) && True{}, False{}, Equal.sym(Bool, Held(vs) && True{}, Held(vs), K.and.t(Held(vs))), e)
     case Con{B.Item.call{_}, Nil{}} Con{_, _} _: {==}
     case Con{B.Item.call{_}, Con{_, _}} _ _: {==}
     case Con{B.Item.hole{}, _} _ _: {==}
@@ -295,23 +307,152 @@ def go.bad(left: B.Cells(), +bn: B.Names, +kids: B.Vals(), g: Got(), h: Got.bad(
     case Con{_, +more} Some{B.Got{+st, Con{B.Cell{+lo, +hi}, +rest}}} +e:
       go.bad(more, bn, kids, B.Word.read(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, st, rest), read.bad(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, st, rest, e))
 
-def Means(+left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +g: Got(), +x: Fl.Val) -> Data:
-  {B.Body.go(left, bn, kids, g) == Some{B.Item.val{x}} : Maybe<&2, B.Item>}
+def Means(+left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +g: Got(), +x: B.Item) -> Data:
+  {B.Body.go(left, bn, kids, g) == Some{x} : Maybe<&2, B.Item>}
 
-def not.bad(-d: Data, +left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +g: Got(), +x: Fl.Val, +good: {Good(x) == True{} : Bool}, +m: Means(left, bn, kids, g, x), h: Got.bad(g)) -> d:
+def not.bad(-d: Data, +left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +g: Got(), +x: B.Item, +good: {Item.ok(x) == True{} : Bool}, +m: Means(left, bn, kids, g, x), h: Got.bad(g)) -> d:
   K.ft(d, Equal.trans(Bool, True{}, end.st(B.Body.go(left, bn, kids, g)), False{}, Equal.sym(Bool, end.st(B.Body.go(left, bn, kids, g)), True{},
-    (%Equal.sym(Maybe<&2, B.Item>, B.Body.go(left, bn, kids, g), Some{B.Item.val{x}}, m) : {end.st(_) == True{} : Bool}; good)), go.bad(left, bn, kids, g, h)))
+    (%Equal.sym(Maybe<&2, B.Item>, B.Body.go(left, bn, kids, g), Some{x}, m) : {end.st(_) == True{} : Bool}; good)), go.bad(left, bn, kids, g, h)))
 
-def ok.if(t: Bool, +left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +st: B.Stack(), +rest: B.Cells(), +x: Fl.Val, +good: {Good(x) == True{} : Bool}, +m: Means(left, bn, kids, Some{B.Got{st, rest}}, x), +e: {Stack.ok(st) == t : Bool}) -> {t == True{} : Bool}:
+def ok.if(t: Bool, +left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +st: B.Stack(), +rest: B.Cells(), +x: B.Item, +good: {Item.ok(x) == True{} : Bool}, +m: Means(left, bn, kids, Some{B.Got{st, rest}}, x), +e: {Stack.ok(st) == t : Bool}) -> {t == True{} : Bool}:
   match t e:
     case True{} _: {==}
     case False{} +e1: not.bad({False{} == True{} : Bool}, left, bn, kids, Some{B.Got{st, rest}}, x, good, m, e1)
 
-# FACT: so each value on the way to a good value is good
-def ok(+left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +st: B.Stack(), +rest: B.Cells(), +x: Fl.Val, +good: {Good(x) == True{} : Bool}, +m: Means(left, bn, kids, Some{B.Got{st, rest}}, x)) -> {Stack.ok(st) == True{} : Bool}:
+# FACT: so all on the way to a good item is good
+def ok(+left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +st: B.Stack(), +rest: B.Cells(), +x: B.Item, +good: {Item.ok(x) == True{} : Bool}, +m: Means(left, bn, kids, Some{B.Got{st, rest}}, x)) -> {Stack.ok(st) == True{} : Bool}:
   ok.if(Stack.ok(st), left, bn, kids, st, rest, x, good, m, {==})
 
-def none.no(-d: Data, left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +x: Fl.Val, h: Means(left, bn, kids, None{}, x)) -> d:
+def none.no(-d: Data, left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +x: B.Item, h: Means(left, bn, kids, None{}, x)) -> d:
   match left h:
-    case Nil{} e: K.none.some(B.Item, d, B.Item.val{x}, e)
-    case Con{_, _} e: K.none.some(B.Item, d, B.Item.val{x}, e)
+    case Nil{} e: K.none.some(B.Item, d, x, e)
+    case Con{_, _} e: K.none.some(B.Item, d, x, e)
+
+# A call stays on the stack
+# -------------------------
+
+def Item.is_call(i: B.Item) -> Bool:
+  match i:
+    case B.Item.call{_}: True{}
+    case B.Item.val{_}: False{}
+    case B.Item.hole{}: False{}
+
+def Calls(st: B.Stack()) -> Bool:
+  match st:
+    case Nil{}: False{}
+    case Con{i, rest}: Item.is_call(i) || Calls(rest)
+
+def Under(st: B.Stack()) -> Bool:
+  match st:
+    case Nil{}: False{}
+    case Con{_, rest}: Calls(rest)
+
+# it is nothing, or something on a call
+def Stuck(g: Got()) -> Data:
+  match g:
+    case Some{B.Got{st, _}}: {Under(st) == True{} : Bool}
+    case None{}: Unit
+
+def under.calls(st: B.Stack(), h: {Under(st) == True{} : Bool}) -> {Calls(st) == True{} : Bool}:
+  match st h:
+    case Nil{} e: e
+    case Con{+i, +rest} +e: (%Equal.sym(Bool, Calls(rest), True{}, e) : {Item.is_call(i) || _ == True{} : Bool}; K.or.t(Item.is_call(i)))
+
+def Took.calls(t: Maybe<&2, B.Took>) -> Data:
+  match t:
+    case Some{B.Took{_, _, st}}: {Calls(st) == True{} : Bool}
+    case None{}: Unit
+
+def take.calls(n: Nat, st: B.Stack(), hl: Bool, +vs: Fl.Val, +hs: List<&2, Nat>, h: {Calls(st) == True{} : Bool}) -> Took.calls(B.Stack.take(n, st, hl, vs, hs)):
+  match n st hl h:
+    case 0n Nil{} _ e: e
+    case 0n Con{_, _} _ e: e
+    case 1n+_ Nil{} _ _: Unit{}
+    case 1n+(+m) Con{B.Item.val{+v}, +rest} +l e: take.calls(m, rest, l, Fl.Val.con{v, vs}, hs, e)
+    case 1n+(+m) Con{B.Item.hole{}, +rest} True{} e: take.calls(m, rest, True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Con{1n+m, hs}, e)
+    case 1n+_ Con{B.Item.hole{}, _} False{} _: Unit{}
+    case 1n+_ Con{B.Item.call{_}, _} _ _: Unit{}
+
+def val.stuck(+st: B.Stack(), +rest: B.Cells(), v: Maybe<&2, Fl.Val>, h: {Calls(st) == True{} : Bool}) -> Stuck(B.Got.val(st, rest, v)):
+  match v:
+    case Some{_}: h
+    case None{}: Unit{}
+
+def with.stuck(+rest: B.Cells(), f: Fl.Val -> Maybe<&2, Fl.Val>, t: Maybe<&2, B.Took>, h: Took.calls(t)) -> Stuck(B.Got.with(rest, f, t)):
+  match t h:
+    case Some{B.Took{+vs, _, +st}} e: val.stuck(st, rest, f(vs), e)
+    case None{} _: Unit{}
+
+def array.stuck(+st: B.Stack(), r: Maybe<&2, B.Read>, h: {Calls(st) == True{} : Bool}) -> Stuck(B.Got.array(st, r)):
+  match r:
+    case Some{B.Read{_, _}}: h
+    case None{}: Unit{}
+
+def offer.stuck(f: Maybe<&2, Nt.Fn>, +rest: B.Cells(), t: Maybe<&2, B.Took>, h: Took.calls(t)) -> Stuck(B.Got.offer(f, rest, t)):
+  match f t h:
+    case Some{_} Some{B.Took{_, _, _}} e: e
+    case Some{_} None{} _: Unit{}
+    case None{} Some{B.Took{_, _, _}} _: Unit{}
+    case None{} None{} _: Unit{}
+
+def read.stuck(+bn: B.Names, +kids: B.Vals(), tag: Nat, n: Nat, +lo: U32, +st: B.Stack(), +rest: B.Cells(), +h: {Calls(st) == True{} : Bool}) -> Stuck(B.Word.read(bn, kids, tag, n, lo, st, rest)):
+  match tag n:
+    case 3n 0n: with.stuck(rest, vs => B.Pair.made(Bk.Quan.Q0{}, vs), B.Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}), take.calls(2n, st, False{}, Fl.Val.nil{}, Nil{}, h))
+    case 4n 0n: with.stuck(rest, vs => B.Pair.made(Bk.Quan.Q1{}, vs), B.Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}), take.calls(2n, st, False{}, Fl.Val.nil{}, Nil{}, h))
+    case 5n 0n: with.stuck(rest, vs => B.Pair.made(Bk.Quan.Q2{}, vs), B.Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}), take.calls(2n, st, False{}, Fl.Val.nil{}, Nil{}, h))
+    case 6n 1n+(+m): with.stuck(rest, vs => Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.ctor{k, vs}, B.Names.label(bn, lo)), B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.calls(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, h))
+    case 10n 1n+(+m): with.stuck(rest, vs => Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.fun{f, vs}, B.Names.fn(bn, lo)), B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.calls(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, h))
+    case 11n 1n+(+m): with.stuck(rest, vs => Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.exp{f, vs}, B.Names.fn(bn, lo)), B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.calls(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, h))
+    case 13n 0n: with.stuck(rest, vs => B.List.made(vs), B.Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}), take.calls(2n, st, False{}, Fl.Val.nil{}, Nil{}, h))
+    case 15n +m: offer.stuck(B.Names.fn(bn, lo), rest, B.Stack.take(m, st, True{}, Fl.Val.nil{}, Nil{}), take.calls(m, st, True{}, Fl.Val.nil{}, Nil{}, h))
+    case 16n +c: array.stuck(st, B.Array.of(bn, c, lo, rest), h)
+    case 17n 0n: val.stuck(st, rest, List.get(&2, Fl.Val, kids, U32.to_nat(lo)), h)
+    case 18n 0n: h
+    case 0n +m: val.stuck(st, rest, B.Scalar.value(bn, 0n, m, lo), h)
+    case 1n +m: val.stuck(st, rest, B.Scalar.value(bn, 1n, m, lo), h)
+    case 2n +m: val.stuck(st, rest, B.Scalar.value(bn, 2n, m, lo), h)
+    case 3n 1n+(+m): val.stuck(st, rest, B.Scalar.value(bn, 3n, 1n+m, lo), h)
+    case 4n 1n+(+m): val.stuck(st, rest, B.Scalar.value(bn, 4n, 1n+m, lo), h)
+    case 5n 1n+(+m): val.stuck(st, rest, B.Scalar.value(bn, 5n, 1n+m, lo), h)
+    case 6n 0n: val.stuck(st, rest, B.Scalar.value(bn, 6n, 0n, lo), h)
+    case 7n +m: val.stuck(st, rest, B.Scalar.value(bn, 7n, m, lo), h)
+    case 8n +m: val.stuck(st, rest, B.Scalar.value(bn, 8n, m, lo), h)
+    case 9n +m: val.stuck(st, rest, B.Scalar.value(bn, 9n, m, lo), h)
+    case 10n 0n: val.stuck(st, rest, B.Scalar.value(bn, 10n, 0n, lo), h)
+    case 11n 0n: val.stuck(st, rest, B.Scalar.value(bn, 11n, 0n, lo), h)
+    case 12n +m: val.stuck(st, rest, B.Scalar.value(bn, 12n, m, lo), h)
+    case 13n 1n+(+m): val.stuck(st, rest, B.Scalar.value(bn, 13n, 1n+m, lo), h)
+    case 14n +m: val.stuck(st, rest, B.Scalar.value(bn, 14n, m, lo), h)
+    case 17n 1n+(+m): val.stuck(st, rest, B.Scalar.value(bn, 17n, 1n+m, lo), h)
+    case 18n 1n+(+m): val.stuck(st, rest, B.Scalar.value(bn, 18n, 1n+m, lo), h)
+    case 19n+(+t) +m: val.stuck(st, rest, B.Scalar.value(bn, 19n+t, m, lo), h)
+
+def end.stuck(st: B.Stack(), rest: B.Cells(), h: {Under(st) == True{} : Bool}) -> {B.Got.end(Some{B.Got{st, rest}}) == None{} : Maybe<&2, B.Item>}:
+  match st rest h:
+    case Nil{} _ _: {==}
+    case Con{+i, Nil{}} +r e: K.ff({B.Got.end(Some{B.Got{Con{i, Nil{}}, r}}) == None{} : Maybe<&2, B.Item>}, e)
+    case Con{B.Item.val{_}, Con{_, _}} _ _: {==}
+    case Con{B.Item.call{_}, Con{_, _}} _ _: {==}
+    case Con{B.Item.hole{}, Con{_, _}} _ _: {==}
+
+def go.stuck(left: B.Cells(), +bn: B.Names, +kids: B.Vals(), g: Got(), h: Stuck(g)) -> {B.Body.go(left, bn, kids, g) == None{} : Maybe<&2, B.Item>}:
+  match left g h:
+    case Nil{} Some{B.Got{+st, +rest}} e: end.stuck(st, rest, e)
+    case Nil{} None{} _: {==}
+    case Con{_, _} None{} _: {==}
+    case Con{_, _} Some{B.Got{+st, Nil{}}} e: end.stuck(st, Nil{}, e)
+    case Con{_, +more} Some{B.Got{+st, Con{B.Cell{+lo, +hi}, +rest}}} +e:
+      go.stuck(more, bn, kids, B.Word.read(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, st, rest), read.stuck(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, st, rest, under.calls(st, e)))
+
+def Alone(+t: Pa.Offer, +st: B.Stack(), +cs: B.Cells(), +x: B.Item) -> Data:
+  Gc.And({cs == Nil{} : B.Cells()}, Gc.And({st == Nil{} : B.Stack()}, {x == B.Item.call{t} : B.Item}))
+
+# FACT: a call on the stack is the last word and what the row means
+def alone(cs: B.Cells(), st: B.Stack(), +bn: B.Names, +kids: B.Vals(), +t: Pa.Offer, +x: B.Item, m: Means(cs, bn, kids, Some{B.Got{Con{B.Item.call{t}, st}, cs}}, x)) -> Alone(t, st, cs, x):
+  match cs st m:
+    case Nil{} Nil{} e: ({==}, ({==}, K.some.inj(B.Item, x, B.Item.call{t}, Equal.sym(Maybe<&2, B.Item>, Some{B.Item.call{t}}, Some{x}, e))))
+    case Nil{} Con{+i, +s} e: K.none.some(B.Item, Alone(t, Con{i, s}, Nil{}, x), x, e)
+    case Con{B.Cell{+lo, +hi}, +rest} +s e:
+      K.none.some(B.Item, Alone(t, s, Con{B.Cell{lo, hi}, rest}, x), x, Equal.trans(Maybe<&2, B.Item>, None{}, B.Body.go(rest, bn, kids, B.Word.read(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, Con{B.Item.call{t}, s}, rest)), Some{x},
+        Equal.sym(Maybe<&2, B.Item>, B.Body.go(rest, bn, kids, B.Word.read(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, Con{B.Item.call{t}, s}, rest)), None{},
+          go.stuck(rest, bn, kids, B.Word.read(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, Con{B.Item.call{t}, s}, rest), read.stuck(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, Con{B.Item.call{t}, s}, rest, {==}))), e))
