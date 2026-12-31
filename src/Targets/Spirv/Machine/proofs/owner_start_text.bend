@@ -100,9 +100,9 @@ def Answers() -> Sh.Code:
 def Shorts() -> Sh.Code:
   G.When(Ma.Eq(G.M(G.K(G.At.short())), G.K(2)), Sh.Code.if{Ma.Lt(G.Reg(G.Pages.all()), Sh.Exp.at{0, G.K(4)}), Ma.Put(0, G.K(G.Pages.all()), Sh.Exp.at{0, G.K(4)}, G.Hold(G.K(G.At.short()), G.K(0), Ma.End())), G.Hold(G.K(G.At.short()), G.K(3), Ma.End()), Ma.End()})
 
-# whether it wants a stop now
+# whether it wants a stop now. Without pieces nothing is offered
 def Last() -> Sh.Code:
-  G.When(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), G.Wishes())
+  Sh.Code.if{Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), G.Wishes(), Ma.Let(G.Allowed(), G.K(0), Ma.End()), Ma.End()}
 
 # STATEMENTS. i and j: any other word
 # -----------------------------------
