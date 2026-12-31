@@ -46,15 +46,19 @@ def Tops.vars() -> List<&2, U32>:
 def Pops.vars() -> List<&2, U32>:
   List.append(&2, U32, List.append(&2, U32, Jo.Known(), [G.Ent()]), List.append(&2, U32, Tops.vars(), J.Top.vars()))
 
-# what the lane has after Jumps and Top.late: as J.Pops
-def Forgot(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
+# what is set behind the operation
+def Behind.vars() -> List<&2, U32>:
+  List.append(&2, U32, [G.Goes(), G.Again()], J.Top.vars())
+
+# what the lane has after Jumps and Top.late: as J.Pops. ps: after the operation
+def Forgot(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +ps: List<&2, U32>, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, w => Sigma<List<&2, S.Entry>, as => Sigma<List<&2, S.Noted>, ys => Sigma<List<&2, Nt.Wd>, m =>
     J.Runs(G.Seq(G.Jumps(), G.Top.late()), vs, v, ws, w) & J.Popped(es, xs, as, ys) & J.Tracks(own, as, ys, False{}, False{}, ws, w, n, ms, two, S.Cells.with(cs, m), s) & Nw.Room.now(m, s, J.Count(own, as, ys)) &
-      S.Wrote(S.Cells.mem(cs), m, Con{J.Watch.spot(s), J.Told.spots(es)}) & J.Sets(vs, ws, Pops.vars()) & J.Writes(v, w, Nil{}, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)))>>>>>
+      S.Wrote(S.Cells.mem(cs), m, Con{J.Watch.spot(s), J.Told.spots(es)}) & J.Sets(vs, ws, Pops.vars()) & J.Sets(ps, ws, Behind.vars()) & J.Writes(v, w, Nil{}, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)))>>>>>
 
 # ds, u: after Before
 def Pops(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
-  Sigma<List<&2, U32>, ds => Sigma<Mm.Buffers, u => J.Sets(vs, ds, List.append(&2, U32, Jo.Known(), [G.Ent(), G.Again()])) & S.Vars.has(ds, G.Goes(), 1) & J.Writes(v, u, Nil{}, J.Dropped(es, b)) & @+zs: List<&2, U32> -> Goes(ds, u, zs) -> Forgot(own, es, xs, vs, v, n, ms, two, cs, s, b)>>
+  Sigma<List<&2, U32>, ds => Sigma<Mm.Buffers, u => J.Sets(vs, ds, List.append(&2, U32, Jo.Known(), [G.Ent(), G.Again()])) & S.Vars.has(ds, G.Goes(), 1) & J.Writes(v, u, Nil{}, J.Dropped(es, b)) & @+zs: List<&2, U32> -> Goes(ds, u, zs) -> Forgot(own, es, xs, vs, v, zs, n, ms, two, cs, s, b)>>
 
 # Again
 # -----
@@ -86,7 +90,7 @@ def tops(+ys: List<&2, U32>, +u: Mm.Buffers, +r: Le.Room(ys), +h: S.Vars.has(ys,
 # -------------------
 
 def forgot(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +zs: List<&2, U32>, +u: Mm.Buffers, +ps: List<&2, U32>, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32, +l: Long(vs), +jz: J.Sets(vs, zs, List.append(&2, U32, Jo.Known(), [G.Ent()])), +j: J.Sets(Me.With(U32, zs, G.Again(), 0, 1), ps, Goto.vars()),
-  +run: J.Runs(G.Jumps(), vs, v, Me.With(U32, ps, G.Goes(), 0, 0), u), +ha: S.Vars.has(Me.With(U32, ps, G.Goes(), 0, 0), G.Again(), 1), h: P.Topped(own, es, xs, Late(ps), v, u, n, ms, two, cs, s, b)) -> Forgot(own, es, xs, vs, v, n, ms, two, cs, s, b):
+  +run: J.Runs(G.Jumps(), vs, v, Me.With(U32, ps, G.Goes(), 0, 0), u), +ha: S.Vars.has(Me.With(U32, ps, G.Goes(), 0, 0), G.Again(), 1), h: P.Topped(own, es, xs, Late(ps), v, u, n, ms, two, cs, s, b)) -> Forgot(own, es, xs, vs, v, ps, n, ms, two, cs, s, b):
   (+ws, h1) = h
   (+w, h2) = h1
   (+as, h3) = h2
@@ -97,10 +101,10 @@ def forgot(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted
   (tr, h8) = h7
   (now, h9) = h8
   (wr, h10) = h9
-  (js, wt) = h10
+  (+js, wt) = h10
   +ye = {Me.With(U32, ps, G.Goes(), 0, 0) : List<&2, U32>}
   (ws, (w, (as, (ys, (m, (Lj.pair(G.Jumps(), G.Top.late(), vs, v, ye, u, ws, w, run, Equal.trans(R.End(), Me.Code.run(G.Top.late(), 0, 0, 0, ye, u), Me.Code.run(G.Top(), 0, 0, 0, Late(ps), u), Some{Me.St{ws, w}}, tops(ye, u, T.room.run(G.Jumps(), vs, v, ye, u, run, l), ha), top)),
-    (pp, (tr, (now, (wr, (T.sets.then(vs, zs, ws, List.append(&2, U32, Jo.Known(), [G.Ent()]), List.append(&2, U32, Tops.vars(), J.Top.vars()), jz, T.sets.then(zs, Late(ps), ws, Tops.vars(), J.Top.vars(), between(zs, ps, j), js)), wt)))))))))))
+    (pp, (tr, (now, (wr, (T.sets.then(vs, zs, ws, List.append(&2, U32, Jo.Known(), [G.Ent()]), List.append(&2, U32, Tops.vars(), J.Top.vars()), jz, T.sets.then(zs, Late(ps), ws, Tops.vars(), J.Top.vars(), between(zs, ps, j), js)), (T.sets.then(ps, Late(ps), ws, [G.Goes(), G.Again()], J.Top.vars(), late(ps), js), wt))))))))))))
 
 def First(+vs: List<&2, U32>, +yl: U32, +q: U32) -> Data:
   Gc.And(S.Vars.has(vs, Ma.Code(), J.Goto()), Gc.And(S.Vars.has(vs, Ma.Sp(), 1), Gc.And(S.Vars.has(vs, G.Fail(), 0), Gc.And(S.Vars.has(vs, G.Late.var(), q), {U32.and(q, 1) == 0 : U32}))))
@@ -121,7 +125,7 @@ def idle() -> P.Idle(Tops.vars()):
 # fs: after Before found the frame, zs: after Back, with Again still 0
 def after(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +zs: List<&2, U32>, +u: Mm.Buffers, +ps: List<&2, U32>, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32, +yl: U32, +q: U32, +l: Long(vs), +jz: J.Sets(vs, zs, List.append(&2, U32, Jo.Known(), [G.Ent()])), +jd: J.Sets(vs, Me.With(U32, zs, G.Again(), 0, 1), First.set()),
   +f: First(vs, yl, q), +ht: S.Vars.has(Me.With(U32, zs, G.Again(), 0, 1), G.Taken(), 0), +hg: S.Vars.has(Me.With(U32, zs, G.Again(), 0, 1), G.Again(), 1), +bef: J.Runs(G.Before(), Lj.Start(vs), v, Me.With(U32, zs, G.Again(), 0, 1), u), next: @+js: List<&2, U32> -> P.Idle(js) -> @+qs: List<&2, U32> -> J.Sets(zs, qs, js) -> P.Topped(own, es, xs, qs, v, u, n, ms, two, cs, s, b),
-  g: Goes(Me.With(U32, zs, G.Again(), 0, 1), u, ps)) -> Forgot(own, es, xs, vs, v, n, ms, two, cs, s, b):
+  g: Goes(Me.With(U32, zs, G.Again(), 0, 1), u, ps)) -> Forgot(own, es, xs, vs, v, ps, n, ms, two, cs, s, b):
   (+j, m) = g
   +ds = {Me.With(U32, zs, G.Again(), 0, 1) : List<&2, U32>}
   +rd = {T.room(ds, Jo.long.sets(vs, ds, First.set(), l, jd)) : Le.Room(ds)}
