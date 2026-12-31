@@ -67,7 +67,7 @@ def One(+m: List<&2, Nt.Wd>, +x: S.Space) -> S.Cells:
 # THE LANE of the view v RUNS the program alone: some steps ago it was at the call c, with the memory m. As N.Lane.goes without the words that only many lanes have
 def Solo(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: List<&2, Nt.Wd>, +s: S.Space, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, k => Hp.Ex(Nat, j => Hp.Ex(N.Halfs(), hs => Hp.Ex(Nt.Wd, a => Hp.Ex(Bool, last =>
-    Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(N.Status.now(w, v), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), Gc.And(N.Room.now(k, s, 0n), N.Notes.kept(Nil{}, 0n, s, w, w)))))))))))))))
+    Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(N.Status.now(w, v), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), N.Room.now(k, s, 0n))))))))))))))
 
 # Words that are 0
 # ----------------
@@ -136,9 +136,9 @@ def lanes(k: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: List<&2,
 def goes(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: List<&2, Nt.Wd>, +s: S.Space, +v: Mm.Buffers, +zv: Zero(128n, v, two), h: Solo(ps, n, y, top, two, ms, c, m, s, v)) ->
   N.Lane.goes(N.Prog{ps, n, y, top, two, ms}, 0n, None{}, c, Nil{}, One(m, s), s, v):
   match h:
-    case (+x, (+z, (+u, (+w, (+k, (+j, (+hs, (+a, (+last, (+h1, (+h2, ((+h3, +h7), (+h5, (+h6, +h8)))))))))))))):
+    case (+x, (+z, (+u, (+w, (+k, (+j, (+hs, (+a, (+last, (+h1, (+h2, ((+h3, +h7), (+h5, +h6))))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (zero.at(128n, v, two, 44n, zv, {==}), (0, (zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
-      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (last, (h1, (h2, ((h3, (h7, Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (h8, (h5,
+      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (last, (h1, (h2, ((h3, (h7, Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (Inl{{==}}, (h5,
         (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(zero.at(128n, v, two, 21n, zv, {==}), {==})}, (h6, Unit{}))))))))))))))))))))))))))
 
 # at the last call of a turn the mode may be new

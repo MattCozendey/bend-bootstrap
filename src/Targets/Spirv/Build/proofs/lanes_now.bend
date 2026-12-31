@@ -539,9 +539,9 @@ def Notes.put(ys: Halfs(), +n: Nat, +s: S.Space, u: Mm.Buffers) -> Maybe<&2, Mm.
     case Con{+h, +rest}:
       Maybe.bind(&2, Mm.Buffers, Mm.Buffers, Halves.put(Con{h, rest}, S.Space.watch(s, n), Some{u}), t => Note.put(Nat.sub(S.Space.watch(s, 0n), 1n), 0, Gr.U(Nat.add(n, 1n+List.length(&2, Half, rest))), t))
 
-# and, in the last word of the list, how many fewer than 64 frames a collection may keep: the start of each dispatch writes it, by the mode
+# and, in the last word of the list, how many fewer than 64 frames a collection may keep: the start of each dispatch writes it, by the mode. Before the first one it is as the call left it
 def Notes.kept(+ys: Halfs(), +n: Nat, +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers) -> Data:
-  Hp.Ex(U32, x => Gc.And(Gc.Le(U32.to_nat(x), 24n), Hp.Ex(Mm.Buffers, v => Gc.And({Notes.put(ys, n, s, u) == Some{v} : Maybe<&2, Mm.Buffers>}, {Note.put(S.Space.watch(s, 958n), 0, x, v) == Some{t} : Maybe<&2, Mm.Buffers>}))))
+  Gc.Alt({Notes.put(ys, n, s, u) == Some{t} : Maybe<&2, Mm.Buffers>}, Hp.Ex(U32, x => Gc.And(Gc.Le(U32.to_nat(x), 24n), Hp.Ex(Mm.Buffers, v => Gc.And({Notes.put(ys, n, s, u) == Some{v} : Maybe<&2, Mm.Buffers>}, {Note.put(S.Space.watch(s, 958n), 0, x, v) == Some{t} : Maybe<&2, Mm.Buffers>})))))
 
 # how many frames the lane watched at the call: the one of its own work, the offers, and those that it noted
 def Task.count(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>) -> Nat:
@@ -1344,13 +1344,13 @@ def Root.room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +two:
     case _ _:
       Unit
 
-# the buffer has the words of the checkpoint, from the old space of one lane up to b: the way back reads the words of its call there
+# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there
 def Check.told(ck: Maybe<&2, Ss.Call>, g: Prog, cs: S.Cells, +v: Mm.Buffers, +b: Nat) -> Data:
   match ck g cs:
     case None{} _ _:
       Unit
-    case Some{_} Prog{_, +n, +y, _, _, +ms} S.Cells{+m, _, _, _}:
-      Lw.Words(Hp.Mem.words(Nat.sub(b, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y))
+    case Some{_} Prog{_, +n, +y, _, +two, +ms} S.Cells{+m, _, _, _}:
+      Hp.Ex(Nat, t => Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 4), S.Bytes(t)), Gc.And(Gc.Le(t, b), Lw.Words(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y)))))
 
 # the checkpoint while the lanes work, and no stop is the last one of the turn
 def Check.now(+g: Prog, +q: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>) -> Data:
