@@ -238,8 +238,8 @@ def held.a() -> R.Held([Fr()], None{}, Bs(), Start()):
   (Inr{(0n, (Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, (Call.f(), (Nil{}, (Nil{}, ({==}, ({==}, {==})))))))}, Unit{})
 
 # The offer that the lane 1 takes is one of the program, and so is its task
-def shown.real() -> R.Task.real(Bs(), Start(), T.Task.new(1n, Off(), Nil{}, 1n)):
-  R.new()(Bs(), Start(), 1n, 1n, Off(), Nil{}, R.entry()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), (Unit{}, held.a())))
+def shown.real(+id: Nat) -> R.Task.real(Bs(), Start(), T.Task.new(id, Off(), Nil{}, 1n)):
+  R.new()(Bs(), Start(), 1n, id, Off(), Nil{}, R.entry()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), (Unit{}, held.a())))
 
 # The first call of the program, with what the law block says of it
 def shown.far() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):
