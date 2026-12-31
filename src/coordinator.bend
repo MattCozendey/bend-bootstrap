@@ -13,8 +13,8 @@ import ./Targets/Pair/talk.bend as K
 
 # A session asks its host with a constructor whose name is Do (Session/impl.bend). In the book of this program only the names of
 # this file have no path before them. So its type is here
-type Live<f: T.Bytes() -> Type> is Type:
-  Do{r: T.Bytes(), k: @a: T.Bytes() -> f(a)}
+type Live is Type:
+  Do{r: T.Bytes(), k: T.Bytes() -> K.After(r, Live)}
 
-def main(+i: T.Bytes()) -> K.Rest(~(f => Live<f>), ~St.State(), ~St.step, U32.to_nat(4294967295), St.step(St.start(), i)):
-  K.talk(~(f => Live<f>), ~(f => q => k => Do{q, k}), ~St.State(), ~St.step, U32.to_nat(4294967295), St.step(St.start(), i))
+def main(i: T.Bytes()) -> Live:
+  K.talk(~Live, ~(q => k => Do{q, k}), ~St.State, ~St.step, U32.to_nat(4294967295), St.step(St.start(), i))
