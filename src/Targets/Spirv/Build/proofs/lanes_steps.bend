@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/words.bend as Wo
@@ -21,10 +22,12 @@ import ../../Machine/proofs/run.bend as R
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/stores.bend as St
+import ../../Machine/proofs/rows.bend as Ro
 import ../../Machine/proofs/floats/numbers.bend as Fn
 import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_jumps.bend as J
+import ./lanes_jumps_proof.bend as Jp
 
 # All variables are there
 # -----------------------
@@ -196,3 +199,45 @@ def shr.is(x: U32) -> {O.Right(x, 2n) == U32.shrn(x, 2n) : U32}:
 def shr(+x: U32) -> {Me.Bin.eval(Sh.Bin.shr{}, x, 2) == Some{U32.shrn(x, 2n)} : Maybe<&2, U32>}:
   %shr.is(x) : {Me.Bin.eval(Sh.Bin.shr{}, x, 2) == Some{_} : Maybe<&2, U32>}
   Wo.shr(x, 2)
+
+# Steps when some variables and words are known
+# ---------------------------------------------
+# As in rows.bend, and the run goes on to its end e.
+
+# the expression e has the value x
+def Ev(+e: Sh.Exp, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +x: U32) -> Data:
+  {Ro.Ev(e, 0, us, vs, cs, v) == Some{x} : Maybe<&2, U32>}
+
+def ev.op(+o: Sh.Bin, +a: Sh.Exp, +b: Sh.Exp, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +x: U32, +y: U32, +z: U32, ha: Ev(a, us, vs, cs, v, x), hb: Ev(b, us, vs, cs, v, y), hz: {Me.Bin.eval(o, x, y) == Some{z} : Maybe<&2, U32>}) ->
+  Ev(Sh.Exp.op{o, a, b}, us, vs, cs, v, z):
+  %Equal.sym(Maybe<&2, U32>, Ro.Ev(a, 0, us, vs, cs, v), Some{x}, ha) : {Maybe.bind(&2, U32, U32, _, +c => Maybe.bind(&2, U32, U32, Ro.Ev(b, 0, us, vs, cs, v), d => Me.Bin.eval(o, c, d))) == Some{z} : Maybe<&2, U32>}
+  %Equal.sym(Maybe<&2, U32>, Ro.Ev(b, 0, us, vs, cs, v), Some{y}, hb) : {Maybe.bind(&2, U32, U32, _, d => Me.Bin.eval(o, x, d)) == Some{z} : Maybe<&2, U32>}
+  hz
+
+def ev.at(+b: U32, +e: Sh.Exp, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +i: U32, +x: U32, h: Ev(e, us, vs, cs, v, i), g: {St.Get(cs, v, b, i) == Some{x} : Maybe<&2, U32>}) -> Ev(Sh.Exp.at{b, e}, us, vs, cs, v, x):
+  %Equal.sym(Maybe<&2, U32>, Ro.Ev(e, 0, us, vs, cs, v), Some{i}, h) : {Maybe.bind(&2, U32, U32, _, j => St.Get(cs, v, b, j)) == Some{x} : Maybe<&2, U32>}
+  g
+
+def Go(+c: Sh.Code, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +e: R.End()) -> Data:
+  {Me.Code.run(c, 0, 0, 0, Le.Puts(us, vs), St.After(cs, v)) == e : R.End()}
+
+def go.set(+i: U32, +a: Sh.Exp, +d: Sh.Code, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +x: U32, +e: R.End(), r: Le.Room(vs), g: Le.Yes(Le.Sets.ok(us)), t: St.There(cs, v), h: Ev(a, us, vs, cs, v, x), next: Go(d, Con{Le.Known{i, x}, us}, vs, cs, v, e)) ->
+  Go(Sh.Code.set{i, a, d}, us, vs, cs, v, e):
+  Equal.trans(R.End(), Me.Code.run(Sh.Code.set{i, a, d}, 0, 0, 0, Le.Puts(us, vs), St.After(cs, v)), Me.Code.run(d, 0, 0, 0, Le.Puts(Con{Le.Known{i, x}, us}, vs), St.After(cs, v)), e, Ro.set(i, a, d, 0, us, vs, cs, v, x, r, g, t, h), next)
+
+def go.put(+b: U32, +a: Sh.Exp, +y: Sh.Exp, +d: Sh.Code, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +j: U32, +x: U32, +e: R.End(), r: Le.Room(vs), g: Le.Yes(Le.Sets.ok(us)), t: St.There(cs, v), k: Ev(a, us, vs, cs, v, j), h: Ev(y, us, vs, cs, v, x), i: W.In(v, b, j),
+  next: Go(d, us, vs, Con{St.Store{b, j, x}, cs}, v, e)) -> Go(Sh.Code.put{b, a, y, d}, us, vs, cs, v, e):
+  Equal.trans(R.End(), Me.Code.run(Sh.Code.put{b, a, y, d}, 0, 0, 0, Le.Puts(us, vs), St.After(cs, v)), Me.Code.run(d, 0, 0, 0, Le.Puts(us, vs), St.After(Con{St.Store{b, j, x}, cs}, v)), e, Ro.put(b, a, y, d, 0, us, vs, cs, v, j, x, r, g, t, k, h, i), next)
+
+def ev.is(+a: Sh.Exp, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +x: U32, r: Le.Room(vs), g: Le.Yes(Le.Sets.ok(us)), t: St.There(cs, v), h: Ev(a, us, vs, cs, v, x)) -> R.Is(a, Le.Puts(us, vs), St.After(cs, v), x):
+  Equal.trans(Maybe<&2, U32>, Me.Exp.eval(a, 0, Le.Puts(us, vs), St.After(cs, v)), Ro.Ev(a, 0, us, vs, cs, v), Some{x}, Ro.ev(a, 0, us, vs, cs, v, r, g, t), h)
+
+# the question t has the answer yes, or no: G.When
+def go.yes(+a: Sh.Exp, +d: Sh.Code, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +x: U32, +e: R.End(), r: Le.Room(vs), g: Le.Yes(Le.Sets.ok(us)), t: St.There(cs, v), h: Ev(a, us, vs, cs, v, x), y: {U32.is_ne(x, 0) == True{} : Bool}, next: Go(d, us, vs, cs, v, e)) ->
+  Go(G.When(a, d), us, vs, cs, v, e):
+  R.if.yes(o => {o == e : R.End()}, a, d, Ma.End(), Ma.End(), 0, 0, Le.Puts(us, vs), St.After(cs, v), x, ev.is(a, us, vs, cs, v, x, r, g, t, h), y,
+    Equal.trans(R.End(), R.Then(Me.Code.run(d, 0, 0, 0, Le.Puts(us, vs), St.After(cs, v)), Ma.End(), 0, 0), Me.Code.run(d, 0, 0, 0, Le.Puts(us, vs), St.After(cs, v)), e, Jp.nothing(Me.Code.run(d, 0, 0, 0, Le.Puts(us, vs), St.After(cs, v)), 0, 0), next))
+
+def go.no(+a: Sh.Exp, +d: Sh.Code, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +x: U32, r: Le.Room(vs), g: Le.Yes(Le.Sets.ok(us)), t: St.There(cs, v), h: Ev(a, us, vs, cs, v, x), y: {U32.is_ne(x, 0) == False{} : Bool}) ->
+  Go(G.When(a, d), us, vs, cs, v, Some{Me.St{Le.Puts(us, vs), St.After(cs, v)}}):
+  R.if.no(o => {o == Some{Me.St{Le.Puts(us, vs), St.After(cs, v)}} : R.End()}, a, d, Ma.End(), Ma.End(), 0, 0, Le.Puts(us, vs), St.After(cs, v), x, ev.is(a, us, vs, cs, v, x, r, g, t, h), y, {==})
