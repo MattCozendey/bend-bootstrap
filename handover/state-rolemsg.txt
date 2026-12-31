@@ -55,4 +55,7 @@ TRICKS SINCE THEN
   A let with a type that nothing uses is not checked. To test the premises of a refused call one by one, give each its own def that uses it.
   A parameter that has the name of a def hides the def: "an application past its head's known type".
 
+JUDGED 2026-12-31, with the text of 39c5ff30 of wip/sim: a root with the imports of src/main.bend at 43ab86c7 and finish_right.bend, fresh, 2 threads: 116,900 of 116,900 defs.
+  With all 194 imports of src/main.bend the front end stops with "out of memory" on 16 GB, so the 36 files that came with the merge of wip/rolecall are not in that count.
+
 NEXT: nothing is open in this track. No review sweep was run on the files that changed (offer_*, said_*, pack_*, finish_run, one pattern of work_blocks).
