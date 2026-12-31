@@ -14,14 +14,15 @@ import ../../../shared/homes.bend as Hm
 import ../../../shared/label.bend as Lb
 import ../../../shared/place.bend as Pl
 import ../../Build/impl.bend as C
-import ../../Build/proofs/status.bend as St
 import ../../Code/impl.bend as Cd
 import ../edit.bend as Ed
+import ../host.bend as Ho
 import ../impl.bend as Lk
 import ../relocate.bend as Rl
 import ../relocation.bend as Re
 import ../spec.bend as Spc
 import ./body_size.bend as B
+import ./bytes_same.bend as St
 import ./cells_link.bend as L
 import ./cells_row.bend as R
 import ./cells_same.bend as Sa
@@ -33,7 +34,6 @@ import ./homes.bend as H
 import ./patches.bend as Pa
 import ./pieces.bend as P
 import ./pieces_tree.bend as T
-import ./slot_sums.bend as Su
 import ./trail.bend as Tr
 
 def Tail(bs: Fi.Bodies()) -> Fi.Bodies():
@@ -101,7 +101,7 @@ def pick.true(-A: Data, b: Bool, -x: A, -y: A, e: {b == True{} : Bool}) -> {Bool
 def code.fits(+bs: Fi.Bodies(), +w: Nat, +n: Nat, +g: Sa.Good(Cells(bs, w), n), +e: {Room(Cells(bs, w)) == True{} : Bool}) ->
   {Lk.Code.fit.in(Code(bs, w), Lk.Box.limit(Lk.Box{})) == Some{Code(bs, w)} : Maybe<&2, List<&2, U32>>}:
   +cs = Cells(bs, w)
-  +ok = (%M.slots.sum(cs, n, g) : {Nat.is_le(Nat.add(5n, Ed.Measure.count(_)), U32.to_nat(Lk.Box.limit(Lk.Box{}))) == True{} : Bool}; e)
+  +ok : {Nat.is_le(Nat.add(5n, List.length(&2, U32, M.Words(cs))), U32.to_nat(Lk.Box.limit(Lk.Box{}))) == True{} : Bool} = (%M.slots.sum(cs, n, g) : {Nat.is_le(Nat.add(5n, Ed.Measure.count(_)), U32.to_nat(Lk.Box.limit(Lk.Box{}))) == True{} : Bool}; e)
   pick.true(Maybe<&2, List<&2, U32>>, Nat.is_le(List.length(&2, U32, Code(bs, w)), U32.to_nat(Lk.Box.limit(Lk.Box{}))), Some{Code(bs, w)}, None{}, ok)
 
 # the bytes of the program are those of a moved one
@@ -132,28 +132,28 @@ def Patches(+cs: R.Cells(), +js: List<&2, Nat>) -> List<&2, Ed.Patch>:
   Ed.Patches.of(True{}, True{}, True{}, Bool.not(Nat.is_eq(Ed.Places.count(Sa.Slots.places(cs)), 0n)), Lk.Box{}, U32.from_nat(Ed.Bodies.top(M.Slots(cs))), Ed.Places.count(Sa.Slots.places(cs)), js,
     M.Slots(cs), Sa.Slots.places(cs), M.Labels(cs))
 
-def host.bytes(+cs: R.Cells(), +js: List<&2, Nat>, +h: J.Host, +fit: Pa.Fits(Ed.Places.count(Sa.Slots.places(cs)))) ->
-  {J.Host.bytes(J.Host.applies(Patches(cs, js), h)) == Spc.Code.bytes.box(Lk.Box{}, Linked.code(cs)) : Re.Bytes()}:
+def host.bytes(+cs: R.Cells(), +js: List<&2, Nat>, +h: Ho.Host, +fit: Pa.Fits(Ed.Places.count(Sa.Slots.places(cs)))) ->
+  {Ho.Host.bytes(Ho.Host.applies(Patches(cs, js), h)) == Spc.Code.bytes.box(Lk.Box{}, Linked.code(cs)) : Re.Bytes()}:
   +q = Sa.Slots.places(cs)
   +u = M.Slots(cs)
   +r = M.Labels(cs)
   +top = Ed.Bodies.top(u)
   +cnt = Bool.not(Nat.is_eq(Ed.Places.count(q), 0n))
-  +h1 = J.Host.applies(Patches(cs, js), h)
-  K.p2.snd({J.Host.code(h1) == Pa.Code(top, q, u, r) : List<&2, U32>}, {J.Host.bytes(h1) == Spc.Code.bytes.box(Lk.Box{}, Pa.Code(top, q, u, r)) : Re.Bytes()},
+  +h1 = Ho.Host.applies(Patches(cs, js), h)
+  K.p2.snd({Ho.Host.code(h1) == Pa.Code(top, q, u, r) : List<&2, U32>}, {Ho.Host.bytes(h1) == Spc.Code.bytes.box(Lk.Box{}, Pa.Code(top, q, u, r)) : Re.Bytes()},
     Pa.exact(h1, Lk.Box{}, top, q, u, r, Pa.full(h, True{}, True{}, cnt, Lk.Box{}, top, q, u, r, js, {==}, fit)))
 
 def fits.room(+cs: R.Cells(), +most: U32, +e: {Fits(cs, most) == True{} : Bool}) -> {Room(cs) == True{} : Bool}:
   +n = Nt.Nat.fits(Ed.Places.count(Sa.Slots.places(cs)))
   K.and.r(n && Tops(cs, most), Room(cs), Bls.and.then.l(n && Tops(cs, most) && Room(cs), Others(cs), e))
 
-def finish.if(+bs: Fi.Bodies(), +w: Nat, +n: Nat, +g: Sa.Good(Cells(bs, w), n), +js: List<&2, Nat>, +most: U32, +h: J.Host, +e: {Fits(Cells(bs, w), most) == True{} : Bool}) ->
-  Re.Moved(Top(bs), Tail(bs), J.Host.bytes(J.Host.applies(Patches(Cells(bs, w), js), h))):
+def finish.if(+bs: Fi.Bodies(), +w: Nat, +n: Nat, +g: Sa.Good(Cells(bs, w), n), +js: List<&2, Nat>, +most: U32, +h: Ho.Host, +e: {Fits(Cells(bs, w), most) == True{} : Bool}) ->
+  Re.Moved(Top(bs), Tail(bs), Ho.Host.bytes(Ho.Host.applies(Patches(Cells(bs, w), js), h))):
   +cs = Cells(bs, w)
-  moved(bs, w, n, g, fits.room(cs, most, e), J.Host.bytes(J.Host.applies(Patches(cs, js), h)),
+  moved(bs, w, n, g, fits.room(cs, most, e), Ho.Host.bytes(Ho.Host.applies(Patches(cs, js), h)),
     host.bytes(cs, js, h, Pa.room.count(Ed.Places.count(Sa.Slots.places(cs)), Tops(cs, most), Room(cs), Others(cs), e)))
 
-def finish.moved(+bs: Fi.Bodies(), +w: Nat, +n: Nat, +g: Sa.Good(Cells(bs, w), n), +js: List<&2, Nat>, +plan: Rl.Plan, +most: U32, +h: J.Host) ->
+def finish.moved(+bs: Fi.Bodies(), +w: Nat, +n: Nat, +g: Sa.Good(Cells(bs, w), n), +js: List<&2, Nat>, +plan: Rl.Plan, +most: U32, +h: Ho.Host) ->
   M.Moves(Ed.Step.finish(Ed.Delta{Sa.Slots.places(Cells(bs, w)), S.Labels(R.Frags(Cells(bs, w)), Lb.Labels.none()), M.Slots(Cells(bs, w)), True{}, js}, 8n, 0n, Nil{}, True{}, Lk.Box{}, plan, most), Top(bs), Tail(bs), h):
   +cs = Cells(bs, w)
   +ps = Sa.Slots.places(cs)
@@ -179,10 +179,10 @@ def changes.are(+cs: R.Cells(), +n: Nat, +g: Sa.Good(cs, n), +js: Rl.Changes(), 
   P.new.holds(R.Frags(cs), js, 0n, h)
 
 def update.moved(d: Rl.Relocation, +bs: Fi.Bodies(), +w: Nat, +n: Nat, +g: Sa.Good(Cells(bs, w), n), +fit: {Nt.Nat.fits(n) == True{} : Bool}, +s: Fi.State(Cells(bs, w), d),
-  +start: Fi.Bodies(), +hs: Rl.Objects(), +most: U32, +h: J.Host) -> M.Moves(First(Rl.Update.of(d, start, hs, True{}, 0n), most), Top(bs), Tail(bs), h):
+  +start: Fi.Bodies(), +hs: Rl.Objects(), +most: U32, +h: Ho.Host) -> M.Moves(First(Rl.Update.of(d, start, hs, True{}, 0n), most), Top(bs), Tail(bs), h):
   match d:
     case Rl.Relocation.duplicate{}:
-      e => K.ff(Re.Moved(Top(bs), Tail(bs), J.Host.bytes(h)), e)
+      e => K.ff(Re.Moved(Top(bs), Tail(bs), Ho.Host.bytes(h)), e)
     case Rl.Relocation{Rl.Store{+names, +ct, +t, +count}, +js}:
       +cs = Cells(bs, w)
       +xs = R.Frags(cs)
@@ -236,10 +236,10 @@ def update.many(d: Rl.Relocation, +n: Nat, +fit: {Nt.Nat.fits(n) == False{} : Bo
         {Ct.If(~Rl.Update, _, u => Rl.Update{Rl.Plan{start, hs, Rl.Store{names, ct, t, count}}, True{}, Rl.Changes.list(0n, count, js)}, u => Rl.Update.duplicate{}) == Rl.Update.duplicate{} : Rl.Update}
       {==}
 
-def gives.up(+top: U32, +tail: Fi.Bodies(), +most: U32, +h: J.Host) -> M.Moves(First(Rl.Update.duplicate{}, most), top, tail, h):
-  e => K.ff(Re.Moved(top, tail, J.Host.bytes(h)), e)
+def gives.up(+top: U32, +tail: Fi.Bodies(), +most: U32, +h: Ho.Host) -> M.Moves(First(Rl.Update.duplicate{}, most), top, tail, h):
+  e => K.ff(Re.Moved(top, tail, Ho.Host.bytes(h)), e)
 
-def pack.if(free: Bool, fit: Bool, +bs: Fi.Bodies(), +room: Bool, +sized: M.Sized(bs), +start: Fi.Bodies(), +hs: Rl.Objects(), +most: U32, +h: J.Host,
+def pack.if(free: Bool, fit: Bool, +bs: Fi.Bodies(), +room: Bool, +sized: M.Sized(bs), +start: Fi.Bodies(), +hs: Rl.Objects(), +most: U32, +h: Ho.Host,
   +ef: {Fi.Free(Tail(bs), Fi.Boot.names(Boot(bs)), Rl.Body.pieces(Boot(bs))) == free : Bool}, +en: {Nt.Nat.fits(Fi.End(Tail(bs), Rl.Body.pieces(Boot(bs)))) == fit : Bool},
   +c: M.Ends(free, Rl.Relocation.news(Tail(bs), Fi.Boot.write(Boot(bs), Bool.pick(Nat, room, B.Boot.most(), R.Size(Boot(bs))))), Fi.End(Tail(bs), Rl.Body.pieces(Boot(bs))))) ->
   M.Moves(First(Rl.Update.of(Rl.Relocation.news(Tail(bs), Fi.Boot.write(Boot(bs), Bool.pick(Nat, room, B.Boot.most(), R.Size(Boot(bs))))), start, hs, True{}, 0n), most), Top(bs), Tail(bs), h):
@@ -267,7 +267,7 @@ def pack.if(free: Bool, fit: Bool, +bs: Fi.Bodies(), +room: Bool, +sized: M.Size
       update.moved(d, bs, w, n, good, en, s, start, hs, most, h)
 
 # LAW: the first link that fits
-def first.moved(+r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>, +most: U32, +h: J.Host,
+def first.moved(+r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>, +most: U32, +h: Ho.Host,
   +sized: M.Sized(Rl.Objects.first(es, List.append(&2, Cd.Body, Ed.Runtime.rt(r), Ed.Runtime.start(r))))) ->
   M.Moves(Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most), Top(Rl.Objects.first(es, List.append(&2, Cd.Body, Ed.Runtime.rt(r), Ed.Runtime.start(r)))),
     Tail(Rl.Objects.first(es, List.append(&2, Cd.Body, Ed.Runtime.rt(r), Ed.Runtime.start(r)))), h):
