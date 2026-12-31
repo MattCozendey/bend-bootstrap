@@ -280,13 +280,22 @@ def Raw.turn(~X: Data, h: Maybe<&2, Raw.Host<X>>, more: Raw.Host<X> -> T.Bytes()
     case Some{Raw.Host{ss, m, top, i, qs, vs, out}}: more(Raw.Host{ss, m, top, i, qs, vs, Nil{}})(Raw.write(out))
     case None{}: Oc.Outcome.unsupported{}
 
+# a coordinator that ends without a result: the ordinary program runs from its start and gives the end of the run. A request that
+# was sent already is not sent again. When the last one has no response, the run ends there
+def Raw.fall(~X: Data, h: Raw.Host<X>, p: Raw.Plan<X>, replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome) -> Oc.Outcome:
+  match p:
+    case Raw.Plan{_, x, i, +rs}:
+      +qs = Raw.sent(~X, h)
+      Bool.pick(Oc.Outcome, Nat.is_lt(List.length(&2, T.Bytes(), rs), List.length(&2, T.Bytes(), qs)), Oc.Outcome.yield{qs}, replay(x)(i)(rs)(qs))
+
 # next: the machine of the coordinator. fuel: at least the number of its requests
 def Raw.loop(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>,
   fuel: Nat, +p: Raw.Plan<X>, h: Raw.Host<X>, turn: H.Pulse<C>) -> Oc.Outcome:
   match fuel turn:
     case _ H.Pulse.end{_, Oc.Outcome.halt{_, bs}}: Raw.end(~X, h, Raw.read(bs))
-    case _ H.Pulse.end{_, o}: o
+    case _ H.Pulse.end{_, Oc.Outcome.not_done{}}: Oc.Outcome.not_done{}
+    case _ H.Pulse.end{_, _}: Raw.fall(~X, h, p, replay)
     case 0n H.Pulse.reply{_, _}: Oc.Outcome.not_done{}
     case 1n+left H.Pulse.reply{+c, bs}:
       Raw.turn(~X, Maybe.bind(&2, List<&2, Raw>, Raw.Host<X>, Maybe.bind(&2, List<&2, Nat>, List<&2, Raw>, Raw.read(bs), ns => Raw.ops(ns)),
