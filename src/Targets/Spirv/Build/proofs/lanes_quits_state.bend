@@ -224,3 +224,59 @@ def quits(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +
   Fs.fewer(i, g, q, s, r, e, wd, l, w0, Bef(t, xs, w, ys), us, ss, ck, cs, bs, p, k, c, less(t, xs, ys, id, o, fs, l, pt, es, ss, ck, G.Mode.many(), dm, ob),
     own.of(t, l, more, ss, ck, i, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs, once.tops(t, more, ss, ck, ob), nl, pk),
     slot(l, g, q, s, r, e, wd, zs, ys, id, o, fs, pt, es, ss, ck, cs, bs, p, k, c, once.owns(S.All{Bef(t, xs, w, ys), ss, ck}, oa), bank(r, hb), nl, noted(zs, ys, id, o, fs, l, pt, es, ss, ck, N.Cells.notes(cs), no), op, so), h)
+
+# When the first lane has begun an epoch
+# --------------------------------------
+
+def facts.off(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +ts: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, h: Fs.But.off(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, ss, ck}, cs, bs, p, k, c)) ->
+  Facts(g, q, s, r, e, wd, l, ts, ss, ck, cs, bs):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{Tuple{_, n}, Tuple{o, _}}}, _}}}:
+      (o, n)
+
+def done.zero(t: S.Task, +more: Tasks()) -> N.Done.mode(Con{t, more}, G.Mode.none()):
+  match t:
+    case S.Task{_, _, S.Point.call{Ss.Call.done{_}}, _}:
+      Inl{{==}}
+    case S.Task{_, _, S.Point.call{Ss.Call.block{_, _, _, _}}, _}:
+      Unit{}
+    case S.Task{_, _, S.Point.call{Ss.Call.eval{_, _}}, _}:
+      Unit{}
+    case S.Task{_, _, S.Point.call{Ss.Call.apply{_, _, _, _}}, _}:
+      Unit{}
+    case S.Task{_, _, S.Point.call{Ss.Call.call{_, _, _, _, _}}, _}:
+      Unit{}
+    case S.Task{_, _, S.Point.waits{_, _, _, _}, _}:
+      Unit{}
+
+def less.off(+t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: List<&2, S.Entry>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, on: S.All.once(S.All{Aft(t, xs, ys), ss, ck})) -> Fs.Less(Bef(t, xs, Work(id, o, fs, l, p, es), ys), Aft(t, xs, ys), ss, ck, l, G.Mode.none()):
+  +w = {Work(id, o, fs, l, p, es) : S.Task}
+  +zs = {Con{t, xs} : Tasks()}
+  ((Ft.buts(zs, id, o, fs, l, p, es, ys), Ft.few(zs, w, ys)), (Ft.numbers(zs, w, ys, ss, ck), (Ft.lefts(zs, id, o, fs, l, p, es, ys), (done.zero(t, List.append(&2, S.Task, xs, ys)), on))))
+
+def rest.once(+l: Nat, +t: S.Task, +more: Tasks(), n: No(S.Nats.has(S.Tasks.lanes(Con{t, more}), l))) -> No(S.Nats.has(S.Tasks.lanes(more), l)):
+  match t n:
+    case S.Task{_, S.Hand.runs{+k}, _, _} n:
+      K.p2.snd(No(Nat.is_eq(l, k)), No(S.Nats.has(S.Tasks.lanes(more), l)), or.two(Nat.is_eq(l, k), S.Nats.has(S.Tasks.lanes(more), l), n))
+    case S.Task{_, S.Hand.leaves{+k}, _, _} n:
+      K.p2.snd(No(Nat.is_eq(l, k)), No(S.Nats.has(S.Tasks.lanes(more), l)), or.two(Nat.is_eq(l, k), S.Nats.has(S.Tasks.lanes(more), l), n))
+    case S.Task{_, S.Hand.parks{}, _, _} n:
+      n
+    case S.Task{_, S.Hand.left{}, _, _} n:
+      n
+
+# LEMMA: for another lane than the first one
+def quits.off(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +pt: S.Point, +es: List<&2, S.Entry>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
+  +oa: S.All.once(S.All{Bef(t, xs, Work(id, o, fs, 1n+j, pt, es), ys), ss, ck}), +ob: S.All.once(S.All{Aft(t, xs, ys), ss, ck}), hb: S.Yes(U32.is_lt(r, 2)), so: Slot(1n+j, g, e, N.Other(r), id, cs, bs, p, k, c),
+  +h: Fs.But.off(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Bef(t, xs, Work(id, o, fs, 1n+j, pt, es), ys), ss, ck}, cs, bs, p, k, c)) -> L.Open.off.far(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Aft(t, xs, ys), ss, ck}, bs):
+  +l = {1n+j : Nat}
+  +w = {Work(id, o, fs, 1n+j, pt, es) : S.Task}
+  +zs = {Con{t, xs} : Tasks()}
+  +more = {List.append(&2, S.Task, xs, ys) : Tasks()}
+  +fa = facts.off(i, g, q, s, r, e, wd, 1n+j, w0, Bef(t, xs, w, ys), ss, ck, cs, bs, p, k, c, h)
+  +op = Lo.fst(N.Opens.now(N.Tasks.open(Bef(t, xs, w, ys)), N.Turn{g, q, s, r, e, wd}, 2n+j, List.append(&2, Nat, S.Tasks.owns(Bef(t, xs, w, ys)), S.Said.ids(ss)), bs), N.Noted(N.Numbers(S.All{Bef(t, xs, w, ys), ss, ck}), N.Cells.notes(cs)), fa)
+  +no = Lo.snd(N.Opens.now(N.Tasks.open(Bef(t, xs, w, ys)), N.Turn{g, q, s, r, e, wd}, 2n+j, List.append(&2, Nat, S.Tasks.owns(Bef(t, xs, w, ys)), S.Said.ids(ss)), bs), N.Noted(N.Numbers(S.All{Bef(t, xs, w, ys), ss, ck}), N.Cells.notes(cs)), fa)
+  +nl = no.lane(zs, ys, id, o, fs, 1n+j, pt, es, once.lanes(S.All{Bef(t, xs, w, ys), ss, ck}, oa))
+  Fs.fewer.off(i, g, q, s, r, e, wd, j, w0, t, Al.Tasks.at(xs, w, ys), more, ss, ck, cs, bs, p, k, c, less.off(t, xs, ys, id, o, fs, 1n+j, pt, es, ss, ck, ob), Ft.buts(xs, id, o, fs, 1n+j, pt, es, ys),
+    none.own(more, None{}, 1n+j, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs, Lo.snd(S.Tasks.lead(Con{t, more}), S.Tasks.help(more), once.tops(t, more, ss, ck, ob)), rest.once(1n+j, t, more, nl)),
+    slot(1n+j, g, q, s, r, e, wd, zs, ys, id, o, fs, pt, es, ss, ck, cs, bs, p, k, c, once.owns(S.All{Bef(t, xs, w, ys), ss, ck}, oa), bank(r, hb), nl, noted(zs, ys, id, o, fs, 1n+j, pt, es, ss, ck, N.Cells.notes(cs), no), op, so), h)
