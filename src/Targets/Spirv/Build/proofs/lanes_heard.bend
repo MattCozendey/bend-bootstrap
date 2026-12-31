@@ -1,8 +1,10 @@
-# A walk gets the answer that the lane has
-# ========================================
+# A walk may put any answer where no question is open: too much
+# =============================================================
 #
-# The code after a growth reads the answer of the host, the words 4 and 5 of control. A state says nothing of them where its walk ends (N.Status.now), and they need not: N.Break.puts lets a walk take one more step, which
-# sets them to anything. LEMMA heard: so a walk with no open question goes on to buffers that have x and y there, and every other word as before. LEMMAS walk, since: the walk with this step.
+# N.Break.puts says what the answer to an open question is (N.Answer.puts), but nothing of the words 4 and 5 of control when no question is open. LEMMA heard: so a walk with no open question goes on to buffers that have any
+# x and y there, and every other word as before, also right after a true answer that no turn has read yet. The code after a growth then reads x, and goes another way than Native. LEMMAS walk, since: the walk with this step.
+#
+# So N.Lane.goes has walks that no run makes. What it needs instead: such a step keeps the words 4 and 5; and N.Lane.goes has Unread below, that the lane has the answer of its walk, or that the next turn does not read it.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -18,6 +20,8 @@ import ../../Machine/proofs/writes.bend as Ws
 import ../../Machine/proofs/passes_count.bend as Pc
 import ../../Machine/proofs/park_pass.bend as Pp
 import ../../Machine/proofs/note_code.bend as Nc
+import ../../Machine/proofs/together.bend as T
+import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together_same.bend as Sm
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -78,9 +82,9 @@ def page(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +b: U32, a: Same(v, w, 0, i)) 
 # LEMMA. This is a step of the host
 def break(+two: Nat, +v: Mm.Buffers, +x: U32, +y: U32, +w: Mm.Buffers, +p: Put(v, x, y, w), +z: S.Control.is(v, 0, 0), +f: Pc.Fits(Sl.Slice.size(two)), s1: Sized(v, 1), s2: Sized(v, 2)) -> N.Break.puts(v, w, two):
   +f39 = {Nm.fits.le(Nu.n32(), 39n, Sl.Slice.size(two), {==}, f) : Pc.Fits(39n)}
-  (Equal.trans(O.Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Some{0}, Equal.sym(O.Mu(), Me.Read(v, 0, 0), Me.Read(w, 0, 0), other(v, x, y, w, p, 0, 0, {==}, {==})), z), (words(23n, 5n, v, x, y, w, p, {==}),
+  (Equal.trans(O.Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Some{0}, Equal.sym(O.Mu(), Me.Read(v, 0, 0), Me.Read(w, 0, 0), other(v, x, y, w, p, 0, 0, {==}, {==})), z), (words(23n, 5n, v, x, y, w, p, {==}), (Inl{z},
     (Inl{z}, (words(3n, 29n, v, x, y, w, p, {==}), (words(Nat.sub(Sl.Slice.size(two), 39n), 33n, v, x, y, w, p, f), (page(v, w, 34, 1, other(v, x, y, w, p, 0, 34, {==}, {==})), (page(v, w, 38, 2, other(v, x, y, w, p, 0, 38, {==}, {==})),
-      (longer(1, v, x, y, w, buffer(v, x, y, w, p, 1, {==}), s1), (longer(2, v, x, y, w, buffer(v, x, y, w, p, 2, {==}), s2), buffer(v, x, y, w, p, 3, {==}))))))))))
+      (longer(1, v, x, y, w, buffer(v, x, y, w, p, 1, {==}), s1), (longer(2, v, x, y, w, buffer(v, x, y, w, p, 2, {==}), s2), buffer(v, x, y, w, p, 3, {==})))))))))))
 
 # The walk with one more answer
 # -----------------------------
@@ -150,3 +154,18 @@ def put.one(+v: Mm.Buffers, +x: U32, +y: U32, +t5: There(v, 5), h: Sm.Writes(v, 
 # LEMMA. Such buffers are there
 def heard(+v: Mm.Buffers, +x: U32, +y: U32, +t4: There(v, 4), +t5: There(v, 5)) -> Goal(v, x, y):
   put.one(v, x, y, t5, Sm.writes(Mm.Buffers.at(v, 0), v, 0, 4, x, {==}, t4))
+
+# What N.Lane.goes needs
+# ----------------------
+
+# no touch is one of the words 4 and 5 of control
+def Off(ts: T.Touches()) -> Bool:
+  match ts:
+    case Nil{}:
+      True{}
+    case Con{T.Touch{_, +b, +i}, rest}:
+      Bool.not(U32.is_eq(b, 0) && (U32.is_eq(i, 4) || U32.is_eq(i, 5))) && Off(rest)
+
+# the walk is at z on the buffers w, and v is the slice of the lane. The end of a dispatch writes these words for a question of its own, so they are not always the same
+def Unread(+two: Nat, +z: S.Cpu, +w: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.Alt(O.Answer(w, v), Yes(Off(T.Code.touches(Ma.Turn(), 0, 0, 0, S.Cpu.vars(z, Gr.U(two)), w))))
