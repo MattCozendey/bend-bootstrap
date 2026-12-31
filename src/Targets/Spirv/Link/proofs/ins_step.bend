@@ -66,6 +66,7 @@ import ./turn.bend as Tu
 import ./prog_ok.bend as Pk
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../Wasm/Link/proofs/limit.bend as Lim
+import ../../Code/proofs/words_open.bend as Wop
 
 # L8 Instruction Execution Support (`ins_step.bend`)
 # ==================================================
@@ -603,7 +604,7 @@ def instrs_words.ok(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>, 
       +mw = Cd.Mode.words(mx, Cd.Mode.words(my, Nil{}))
       +at2 = U32.sub(U32.add(a2, Cd.Mode.size(my)), 4)
       +ks2 = List.reverse.go(&2, Cd.Word32, mw, ks)
-      +p_d = modes_instr.d_ok(mx, my, Ma.Op.number(o), e, d, Cd.Instrs.words(rest, at2, ks2), n, h0)
+      +p_d = modes_instr.d_ok(mx, my, Ma.Op.number(o), e, d, Cd.Instrs.words(rest, at2, ks2), n, (%Wop.words.open(o, x, y, e, d, rest, at, ks) : WordsOk(_, n); h0))
       +hd = K.p2.fst(Word32Ok(d, n), WordsOk(Cd.Instrs.words(rest, at2, ks2), n), p_d)
       +hrest = K.p2.snd(Word32Ok(d, n), WordsOk(Cd.Instrs.words(rest, at2, ks2), n), p_d)
       +p_r = instrs_words.ok(rest, at2, ks2, n, hrest)

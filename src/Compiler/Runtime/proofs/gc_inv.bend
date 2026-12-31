@@ -15,6 +15,7 @@ import ./gc_sim.bend as Sm
 import ./gc_words.bend as W
 import ./gc_marks.bend as Mk
 import ./gc_soon.bend as So
+import ./gc_lows.bend as Lws
 
 # The invariant
 # -------------
@@ -23,7 +24,7 @@ import ./gc_soon.bend as So
 # old lie below lo or from hi on, but below at, and stay; from at on there are the words of
 # the roots xs, and from base on the new places. top stays below ens. fl: the memory of arrays
 type Zone is Data:
-  Zone{lo: Nat, hi: Nat, at: Nat, base: Nat, ens: Nat, new: List<&2, Sp.Spot>, old: List<&2, Sp.Spot>, xs: Sp.Tree, fl: Nt.Wd}
+  Zone{lo: Nat, hi: Nat, at: Nat, base: Nat, ens: Nat, new: List<&2, Sp.Spot>, old: List<&2, Sp.Spot>, xs: Sp.Tree, fl: Lws.Low}
 
 # what it does: the memory m, which is h without marks and with the words to scan as they
 # were (gc_marks); the cells ns between base and top; the scan is at i, after j words. The
@@ -35,11 +36,11 @@ type Phase is Data:
 def Zone.fine(z: Zone) -> Data:
   match z:
     case Zone{+lo, +hi, +at, +base, _, +new, +old, _, +fl}:
-      Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), Sp.Le(at, base))))
+      Sp.And(Sp.And(Sp.Le(4n, lo), Sp.Le(Lws.Low.over(fl), lo)), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), Sp.Le(at, base))))
 
 # the cells old hold what they held, and the memory of arrays is fl
-def Kept(+h: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +fl: Nt.Wd) -> Data:
-  Sp.And(Hp.Keeps(h, Nil{}, old, m, Nil{}, old), {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd})
+def Kept(+h: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +fl: Lws.Low) -> Data:
+  Sp.And(Hp.Keeps(h, Nil{}, old, m, Nil{}, old), Lws.Low.is(m, fl))
 
 # w is a leaf of the tree
 def Occurs(xs: Sp.Tree, +w: Nt.Wd) -> Data:
@@ -226,17 +227,17 @@ def keeps.past(+lo: Nat, +hi: Nat, +at: Nat, +m: List<&2, Nt.Wd>, +old: List<&2,
   Hp.Keeps(m, Nil{}, old, Nt.Mem.put(vs, m, i), Nil{}, old):
   Hp.put(m, Nil{}, old, vs, i, four, Unit{}, Sm.out.apart(old, lo, hi, at, L.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), i, List.length(&2, Nt.Wd, vs), le))
 
-def kept.past(+lo: Nat, +hi: Nat, +at: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +fl: Nt.Wd, +vs: List<&2, Nt.Wd>, +i: Nat, +fo: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), +four: Sp.Le(4n, i), le: Sp.Le(at, i), k: Kept(h, old, m, fl)) ->
+def kept.past(+lo: Nat, +hi: Nat, +at: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +fl: Lws.Low, +vs: List<&2, Nt.Wd>, +i: Nat, +fo: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), +four: Sp.Le(4n, i), le: Sp.Le(at, i), +ov: Sp.Le(Lws.Low.over(fl), i), k: Kept(h, old, m, fl)) ->
   Kept(h, old, Nt.Mem.put(vs, m, i), fl):
   (keeps, f) = k
   (Hp.keeps.trans(h, Nil{}, old, m, Nil{}, old, Nt.Mem.put(vs, m, i), Nil{}, old, keeps, keeps.past(lo, hi, at, m, old, vs, i, fo, four, le)),
-    Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, m, i), Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, M.get.low(vs, m, i, Nt.Flat.at(), K.le.trans(2n, 4n, i, {==}, four)), f))
+    Lws.put(vs, m, i, fl, ov, f))
 
 # the word c of those that wait becomes v: its cell has moved early
 def early(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fine: Zone.fine(z), +inv: Inv(z, Phase{h, m, top, ns, i, j, q, es, zs}), +v: Nt.Wd,
   +lt: Sp.Le(1n+Nat.add(c, i), top), +w: So.Early(Zone.lo(z), Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), v)) -> Inv(z, Phase{h, Nt.Wds.set(m, Nat.add(c, i), v), top, ns, i, j, q, So.Flags.set(es, c), zs}):
   match z fine inv:
-    case Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, rest}}}}}}}}:
+    case Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{Tuple{four, ov}, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, rest}}}}}}}}:
       +b = Nat.add(c, i)
       +m2 = Nt.Wds.set(m, b, v)
       +ord = order(lo, hi, at, i, j, new, old, four, fn, fo, e)
@@ -248,7 +249,7 @@ def early(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: Lis
       +to = {(%Equal.sym(Nat, Nat.add(j, at), i, e) : Sp.Le(_, b); ib) : Sp.Le(Nat.add(j, at), b)}
       +mv2 = W.moves.words(j, lo, hi, m2, h, at, m, at, h, at, m2, at, {==}, M.words.low(j, m, b, v, at, to), Mk.moves.put(j, lo, hi, m, h, at, m, at, [v], b, o2, mv))
       (Mk.cells.put(new, lo, hi, m, h, ns, [v], b, Nil{}, base, top, ns, fn, o2, K.le.trans(hi, b, top, o2, bt), fit, Kp.more.refl(ns), cells),
-        (kept.past(lo, hi, at, h, m, old, fl, [v], b, fo, o1, o3, keeps),
+        (kept.past(lo, hi, at, h, m, old, fl, [v], b, fo, o1, o3, K.le.trans(Lws.Low.over(fl), lo, b, ov, K.le.trans(lo, hi, b, Wr.fit.le(new, lo, hi, fn), o2)), keeps),
           (mv2,
             (So.soon.early(q, es, c, lo, hi, m2, h, m, i, v, So.early.put(lo, hi, m, Nt.Mem.get(h, b), v, [v], b, o2, w), So.soon.put(q, es, lo, hi, m, h, m, i, [v], b, o2, same)),
               (fit, ((%Equal.sym(Nat, Mk.Left(new, m2), Mk.Left(new, m), Mk.left.put(new, lo, hi, m, [v], b, fn, o2)) : Sp.Le(Nat.add(_, top), ens); left : Sp.Le(Nat.add(Mk.Left(new, m2), top), ens)),
