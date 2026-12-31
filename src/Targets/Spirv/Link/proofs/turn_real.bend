@@ -20,6 +20,7 @@ import ./scan_real.bend as Sr
 import ./scan_spec.bend as Sp
 import ./turn_spec.bend as Ts
 import ./turn_bulk.bend as Tb
+import ./turn_row.bend as Tw
 
 def Zeros(n: Nat) -> List<&2, U32>:
   match n:
@@ -62,6 +63,10 @@ def few() -> Tb.Out(Re2.Numbers(), 1n, Vars(), 200, 500, 40, 2n, 6n, 6n, 16n, Fe
     (({==}, {==}), (({==}, {==}), (({==}, {==}), (0, (0, (({==}, {==}), Unit{})))))), Unit{}, (({==}, {==}), ({==}, Unit{})),
     (Inr{(Nt.Cell.con{}, (True{}, (2n, (False{}, ({==}, Inr{(({==}, {==}), Inr{(2n, (({==}, {==}), ({==}, ({==}, ({==}, {==})))))})})))))},
       (Inr{(Nt.Cell.con{}, (True{}, (4n, (False{}, ({==}, Inr{(({==}, {==}), Inr{(2n, (({==}, {==}), ({==}, ({==}, ({==}, {==})))))})})))))}, (Inl{{==}}, (Inl{{==}}, Unit{})))))
+
+# all 8 steps are left, and the scan is over after them
+def few.row() -> Tw.Ends(8n, Ts.Kept.pass(Few()), 2n, 6n, 16n, S.Pass.steps(8n, Sr.Start(), 2n, 6n)):
+  ({==}, ({==}, Sr.fine()))
 
 def More.words() -> List<&2, Nt.Wd>:
   [Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.fwd{13n}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Re2.Pointer(13n), Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}, Nt.Wd.nil{}]
