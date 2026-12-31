@@ -18,10 +18,11 @@ L7, L9: Pair.is_role FROM THE PARTS OF A STEP (all in src/Targets/Pair/proofs/li
  The words: pair_state (Start, Mid, dues), pair_law (Law of a step; tp: at most so many steps of role one are left), pair_parts (what a step needs of the link, one def for each part), pair_last (Bound and Falls: the number of the link).
  The proofs: pair_talk (talks and messages), pair_keep and pair_quiet (what stays), pair_step (whole: the step, with a count and a free goal after it; step: Law), pair_role (P3, P4, P5 of a helper pair), pair_end (small facts and the number), pair_main (P5 of a main pair; role: Pair.is_role).
  Good of pair_step holds as long as no last number is given. After that the pair ends with out_of_memory, so nothing more is asked.
- P5 of a main pair: (choices + steps of main) * (3 + most) + (1 when main runs, else 2 + rank of the link) falls with each step. Hear a row when main is over: never (over.none).
- A template that nothing uses is not checked. So a book with stubs for the open premises asks pair_main (zz_main.bend, not in git): only the stubs and what hands them on are refused.
- OPEN: the parts (wip/linkgo, wip/link3, wip/packet), First, Bound and Falls (wip/linkgo). Then: use pair_main.role with them, import it in src/main.bend, and the whole book.
- A number in the kernel is unary. So the bound of the rank must be a def with a product in it, and no big literal.
+ P5 of a main pair: (choices + steps of main) * (3 + most) + (1 when main runs, else 2 + rank of the link) falls with each step. The rank (pair_falls) also reads whether the pair waits. A main that is over hears no row (over.none).
+ Good of pair_step has, beside Pp.Good, what main sees (Eyes: Sight of pair_sight, only for a main pair) and M: what the caller remembers of the state after the row (Memo).
+ The parts are the proven defs, no templates: a proof as the value of a ~ parameter does not compile. pair_told_sight has Told and Sight in one def, since the tokens can be used once.
+ pair_join.bend uses pair_main.role with two machines that do nothing, so our solver checks all templates: 51869 found, 0 refused, 0 unknown. src/main.bend imports it.
+ NOT DONE: the whole book, tools/check.ts, the review sweep.
 
 STATE OF wip/packet
 Goal: Pair.is_role (last def of src/Targets/Pair/nest.bend). Order: L5 (close, stops, over, tidy), then L1, L2, L3 (handover/3b-pair/plan-proof.txt of the branch handover/2026-12-30, section 3).
