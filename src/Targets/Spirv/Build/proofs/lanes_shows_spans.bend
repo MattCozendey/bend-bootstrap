@@ -12,6 +12,7 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ./lanes_state.bend as S
+import ./lanes_now.bend as N
 import ./lanes_holds.bend as H
 import ./lanes_apart.bend as Ap
 import ./lanes_pieces.bend as P
@@ -158,3 +159,85 @@ def helper.spans(+y: Rt.Layout, +t: Nat, +t2: Nat, +hp: Nat, +lim: Nat, +base: N
   (Sh.in.first(w, S.Watch.words(), [Sh.Sub(hp, Sh.Near(y, lim)), Sh.Sub(a, end)]), P.cover.app([Sh.Sub(a, Sh.Near(y, Nat.sub(u, Rt.Layout.spare(y))))], [Sh.Sub(u, end)], qs,
     (%Equal.sym(Nat, Sh.Near(y, Nat.sub(u, Rt.Layout.spare(y))), u, eq) : P.Cover([Sh.Sub(a, _)], qs); Sh.sub.cover([Sh.Sub(a, u)], a, end, qs, Ap.within.up([Sh.Sub(a, u)], a, u, end, ne, Sh.sub.within(a, a, u, K.le.refl(a), au)), ae, jz)),
     Sh.sub.cover([Sh.Sub(u, end)], a, end, qs, Sh.sub.within(a, u, end, au, ne), ae, jz)))
+
+# The new notes
+# -------------
+
+# LAW
+def small.notes(+y: Rt.Layout, +t: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: H.Spots(), +olds: H.Spots(), +p: Nat, +ns: H.Spots(),
+  +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}}), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +low: Gc.Le(Rt.Layout.start(y), base), +fn: Gc.Spots.fit(new, start, hp), +fo: Gc.Spots.aged(olds, old, top, Gc.Wd.place(from)), +te: Gc.Le(top, end),
+  +fs: Gc.Spots.fit(ns, hp, p), +near: Gc.Le(p, Sh.Near(y, lim)), +od: Gc.Le(Sh.Near(y, lim), old), +own: P.Are(S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}}))) ->
+  P.Cover(ns, S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}})):
+  +s = {S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}} : S.Space}
+  +s2 = Sh.Space.slack(t, p, lim, base, top, end, next)
+  +n = Sh.Near(y, lim)
+  +w = Nat.sub(base, S.Watch.words())
+  +qs = S.Space.spans(y, s)
+  +c1 = H.Spots.cells(new)
+  +c2 = H.Spots.cells(olds)
+  +sh = Ap.fit.le(new, start, hp, fn)
+  +hps = Ap.fit.le(ns, hp, p, fs)
+  +hn = K.le.trans(hp, p, n, hps, near)
+  +sn = K.le.trans(start, hp, n, sh, hn)
+  +ot = Ap.aged.le(olds, old, top, Gc.Wd.place(from), fo)
+  +oe = K.le.trans(old, top, end, ot, te)
+  +nt = K.le.trans(n, old, top, od, ot)
+  +w1 = Ap.within.up(c1, start, hp, n, hn, Sh.cells.within(new, start, hp, Ap.fit.within(new, start, hp, fn)))
+  +w2 = Sh.cells.within(olds, old, top, Ap.aged.within(olds, old, top, Gc.Wd.place(from), fo))
+  +wn = Ap.within.up(ns, hp, p, n, near, Ap.fit.within(ns, hp, p, fs))
+  +jx = Sh.in.second(w, S.Watch.words(), start, Nat.sub(n, start), [Sh.Sub(old, end)])
+  +jz = Sh.in.third(w, S.Watch.words(), start, Nat.sub(n, start), old, Nat.sub(end, old))
+  Sh.sub.cover(ns, start, n, qs, Sh.within.low(ns, start, hp, n, sh, wn), sn, jx)
+
+# LAW
+def room.notes(+y: Rt.Layout, +t: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +r: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +p: Nat, +ns: H.Spots(),
+  +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}}), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +low: Gc.Le(Rt.Layout.start(y), base), +sn: Gc.Le(start, Sh.Near(y, lim)), +fo: Gc.Spots.aged(olds, old, hp, Gc.Wd.place(from)),
+  +fs: Gc.Spots.fit(ns, hp, p), +pe: Gc.Le(p, end), +own: P.Are(S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}}))) -> P.Cover(ns, S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}})):
+  +s = {S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}} : S.Space}
+  +s2 = Sh.Space.slack(t, start, lim, base, p, end, next)
+  +n = Sh.Near(y, lim)
+  +w = Nat.sub(base, S.Watch.words())
+  +qs = S.Space.spans(y, s)
+  +c2 = H.Spots.cells(olds)
+  +hps = Ap.fit.le(ns, hp, p, fs)
+  +oh = Ap.aged.le(olds, old, hp, Gc.Wd.place(from), fo)
+  +op = K.le.trans(old, hp, p, oh, hps)
+  +oe = K.le.trans(old, p, end, op, pe)
+  +w2 = Ap.within.up(c2, old, hp, p, hps, Sh.cells.within(olds, old, hp, Ap.aged.within(olds, old, hp, Gc.Wd.place(from), fo)))
+  +wn = Sh.within.low(ns, old, hp, p, oh, Ap.fit.within(ns, hp, p, fs))
+  +jx = Sh.in.second(w, S.Watch.words(), start, Nat.sub(n, start), [Sh.Sub(old, end)])
+  +jz = Sh.in.third(w, S.Watch.words(), start, Nat.sub(n, start), old, Nat.sub(end, old))
+  Sh.sub.cover(ns, old, end, qs, Ap.within.up(ns, old, p, end, pe, wn), oe, jz)
+
+# The order of the spaces
+# -----------------------
+
+def order.pick(b: Bool, +k: Nat, +l: Nat, +s0: S.Space, +s: S.Space, +rest: List<&2, S.Lane>, +y: Rt.Layout, h: N.Spaces.order(Con{S.Lane{k, s0}, rest}, y), n: N.Spaces.order([S.Lane{l, s}], y), ih: N.Spaces.order(P.Lanes.put(rest, l, s), y)) ->
+  N.Spaces.order(Bool.pick(List<&2, S.Lane>, b, Con{S.Lane{l, s}, rest}, Con{S.Lane{k, s0}, P.Lanes.put(rest, l, s)}), y):
+  match b s0 s h n:
+    case True{} S.Space{_, _, _, _, _, _} S.Space{_, _, _, _, _, _} Tuple{_, t} Tuple{a, _}:
+      (a, t)
+    case False{} S.Space{_, _, _, _, _, _} S.Space{_, _, _, _, _, _} Tuple{a, _} _:
+      (a, ih)
+
+def order.rest(+k: Nat, s0: S.Space, +rest: List<&2, S.Lane>, +y: Rt.Layout, h: N.Spaces.order(Con{S.Lane{k, s0}, rest}, y)) -> N.Spaces.order(rest, y):
+  match s0 h:
+    case S.Space{_, _, _, _, _, _} Tuple{_, t}:
+      t
+
+# LAW: when the new space of the lane l is in order, all are
+def order(ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, +y: Rt.Layout, +n: N.Spaces.order([S.Lane{l, s}], y), +h: N.Spaces.order(ss, y)) -> N.Spaces.order(P.Lanes.put(ss, l, s), y):
+  match ss:
+    case Nil{}:
+      n
+    case Con{S.Lane{+k, +s0}, +rest}:
+      order.pick(Nat.is_eq(k, l), k, l, s0, s, rest, y, h, n, order(rest, l, s, y, n, order.rest(k, s0, rest, y, h)))
+
+# LAW: the new space of a lane that showed: from hp on, with the limit lim, and the old space from a on
+def slack(+l: Nat, +y: Rt.Layout, +t: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +end: Nat, +next: Nt.Wd, b: Gc.Le(base, hp), n: Gc.Le(Sh.Near(y, lim), a)) -> N.Spaces.order([S.Lane{l, Sh.Space.slack(t, hp, lim, base, a, end, next)}], y):
+  ((b, n), Unit{})
+
+# LAW: and with a new nursery of n words
+def nursery(+l: Nat, +y: Rt.Layout, +t: Nat, +base: Nat, +a: Nat, +n: Nat, +end: Nat, +next: Nt.Wd, b: Gc.Le(base, a), +sn: Gc.Le(Rt.Layout.spare(y), Nat.add(n, a))) -> N.Spaces.order([S.Lane{l, Ce.Next(y, t, base, a, n, end, next)}], y):
+  +u = Nat.add(n, a)
+  ((b, (%Equal.sym(Nat, Sh.Near(y, Nat.sub(u, Rt.Layout.spare(y))), u, K.le.sub(Rt.Layout.spare(y), u, sn)) : Gc.Le(_, u); K.le.refl(u))), Unit{})
