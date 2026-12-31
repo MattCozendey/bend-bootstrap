@@ -71,20 +71,48 @@ def Cfg.fine(q: Rule, d: Md.Cfg) -> Bool:
     case _:
       True{}
 
-def Run.fine(run: Maybe<&2, U32>, q: Rule, d: Md.Cfg) -> Bool:
+# At the end of a dispatch the machine asks nothing (0), or for pages (4) of the memory or of the flat arrays (1 and 2 in the word 3) with no address (the word 5), and its frame is not 0: the next dispatch would take 0 for the start
+# of the run. Or it is at an end
+def Asks.frame(fp: Maybe<&2, U32>) -> Bool:
+  match fp:
+    case Some{x}:
+      U32.is_ne(x, 0)
+    case None{}:
+      False{}
+
+def Asks.pages(a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Bool:
+  match a b:
+    case Some{+x} Some{y}:
+      Bool.and(Bool.or(U32.is_eq(x, 1), U32.is_eq(x, 2)), U32.is_eq(y, 0))
+    case _ _:
+      False{}
+
+def Asks.of(st: Maybe<&2, U32>, fp: Maybe<&2, U32>, a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Bool:
+  match st:
+    case Some{0}:
+      Asks.frame(fp)
+    case Some{4}:
+      Bool.and(Asks.frame(fp), Asks.pages(a, b))
+    case _:
+      True{}
+
+def Asks.fine(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
+  Asks.of(Me.Read(m, 0, 0), Me.At(U32, vs, Ma.Fp(), 0), Me.Read(m, 0, 3), Me.Read(m, 0, 5))
+
+def Run.fine(run: Maybe<&2, U32>, asks: Bool, q: Rule, d: Md.Cfg) -> Bool:
   match run:
     case Some{0}:
-      True{}
+      asks
     case Some{_}:
       Cfg.fine(q, d)
     case None{}:
       True{}
 
-# the step from c to d. The end of a dispatch is no turn
+# the step from c to d. The end of a dispatch is no turn, and there the machine asks as it should
 def Guard(q: Rule, c: Md.Cfg, d: Md.Cfg) -> Bool:
   match c:
-    case Md.Cfg.on{vs, _, _, _}:
-      Run.fine(Me.At(U32, vs, 0, 0), q, d)
+    case Md.Cfg.on{+vs, +m, _, _}:
+      Run.fine(Me.At(U32, vs, 0, 0), Asks.fine(vs, m), q, d)
     case _:
       True{}
 
@@ -253,19 +281,22 @@ def up(+q: Rule, +c: Md.Cfg, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32
   %Equal.sym(Md.Cfg, c, Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, w), m, b, r}, e) : {Guard(q, _, Md.Step(_, most)) == True{} : Bool}
   up.vars(w, q, left, pc, fp, alt, sp, two, acc, m, b, r, most, h)
 
+def Asked(+m: Mm.Buffers, +fp: U32) -> Data:
+  {Asks.of(Me.Read(m, 0, 0), Some{fp}, Me.Read(m, 0, 3), Me.Read(m, 0, 5)) == True{} : Bool}
+
 # the same for the step that is that one
 def up.same(+q: Rule, +c: Md.Cfg, +most: U32, +e: {Su.Step(c, most) == Md.Step(c, most) : Md.Cfg}, g: {Guard(q, c, Md.Step(c, most)) == True{} : Bool}) -> {Step(q, c, most) == Su.Step(c, most) : Md.Cfg}:
   step.same(q, c, most, (%Equal.sym(Md.Cfg, Su.Step(c, most), Md.Step(c, most), e) : {Guard(q, c, _) == True{} : Bool}; g))
 
-def over.vars(w: Li.Other, +q: Rule, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +d: Md.Cfg) -> {Guard(q, Md.Cfg.on{Li.Vars(T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, w), m, b, r}, d) == True{} : Bool}:
+def over.vars(w: Li.Other, +q: Rule, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +d: Md.Cfg, +h: Asked(m, fp)) -> {Guard(q, Md.Cfg.on{Li.Vars(T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, w), m, b, r}, d) == True{} : Bool}:
   match w:
     case Li.Other{+next, +code, +pe, +pa, +pb, +pd, +xl, +xh, +yl, +yh, +rl, +rh, +many, +to, +ok, +u, +w, +fs, +fe, +fm}:
-      {==}
+      h
 
-def over.fine(+q: Rule, +c: Md.Cfg, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, l: Li.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, r)) -> {Guard(q, c, Su.Step(c, most)) == True{} : Bool}:
+def over.fine(+q: Rule, +c: Md.Cfg, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, l: Li.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, r), +h: Asked(m, fp)) -> {Guard(q, c, Su.Step(c, most)) == True{} : Bool}:
   (+w, e) = l
   %Equal.sym(Md.Cfg, c, Md.Cfg.on{Li.Vars(T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, w), m, b, r}, e) : {Guard(q, _, Su.Step(_, most)) == True{} : Bool}
-  over.vars(w, q, left, pc, fp, alt, sp, two, acc, m, b, r, Su.Step(Md.Cfg.on{Li.Vars(T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, w), m, b, r}, most))
+  over.vars(w, q, left, pc, fp, alt, sp, two, acc, m, b, r, Su.Step(Md.Cfg.on{Li.Vars(T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, w), m, b, r}, most), h)
 
 def end.other(e: R.End(), +q: Rule, +vs: List<&2, U32>, +m: Mm.Buffers, +o: {Qu.Turn.other(vs, m) == True{} : Bool}, +run: {R.Run(Ma.Turn(), 0, 0, vs, m) == e : R.End()}) -> End.fine(e, q):
   match e:
@@ -384,9 +415,25 @@ def looks(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt:
 def Served(+q: Rule, -c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, -r: Md.Rest, -most: U32, -st: U32, -a: U32, -n: U32) -> Data:
   Sigma<&2, &2, Mm.Buffers, m5 => K.P2({Step(q, c, most) == Md.Serve(st, m5, a, n, r, most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>
 
-def over(+q: Rule, +c: Md.Cfg, +m: Mm.Buffers, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +b: Nat, +r: Md.Rest, +most: U32, +st: U32, +a: U32, +n: U32, g: Lo.Big(m), +l: Li.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, r), s: Ov.Reads(m, 0, 0, st), i: Ov.Reads(m, 0, 3, a), j: Ov.Reads(m, 0, 4, n)) ->
+# what is asked, from the words of control
+def asked(+m: Mm.Buffers, +fp: U32, +st: U32, +a: U32, s: Ov.Reads(m, 0, 0, st), i: Ov.Reads(m, 0, 3, a), h: {Asks.of(Some{st}, Some{fp}, Some{a}, Me.Read(m, 0, 5)) == True{} : Bool}) -> Asked(m, fp):
+  %Equal.sym(Maybe<&2, U32>, Me.Read(m, 0, 0), Some{st}, s) : {Asks.of(_, Some{fp}, Me.Read(m, 0, 3), Me.Read(m, 0, 5)) == True{} : Bool}
+  %Equal.sym(Maybe<&2, U32>, Me.Read(m, 0, 3), Some{a}, i) : {Asks.of(Some{st}, Some{fp}, _, Me.Read(m, 0, 5)) == True{} : Bool}
+  h
+
+def asked.five(+m: Mm.Buffers, +fp: U32, +st: U32, +a: U32, five: Ov.Reads(m, 0, 5, 0), h: {Asks.of(Some{st}, Some{fp}, Some{a}, Some{0}) == True{} : Bool}) -> {Asks.of(Some{st}, Some{fp}, Some{a}, Me.Read(m, 0, 5)) == True{} : Bool}:
+  %Equal.sym(Maybe<&2, U32>, Me.Read(m, 0, 5), Some{0}, five) : {Asks.of(Some{st}, Some{fp}, Some{a}, _) == True{} : Bool}
+  h
+
+# for pages of the memory or of the flat arrays: fl says which
+def asked.pages(+fp: U32, +a: U32, +nz: {U32.is_ne(fp, 0) == True{} : Bool}, +e: {Bool.or(U32.is_eq(a, 1), U32.is_eq(a, 2)) == True{} : Bool}) -> {Asks.of(Some{4}, Some{fp}, Some{a}, Some{0}) == True{} : Bool}:
+  %Equal.sym(Bool, U32.is_ne(fp, 0), True{}, nz) : {Bool.and(_, Bool.and(Bool.or(U32.is_eq(a, 1), U32.is_eq(a, 2)), True{})) == True{} : Bool}
+  %Equal.sym(Bool, Bool.or(U32.is_eq(a, 1), U32.is_eq(a, 2)), True{}, e) : {Bool.and(_, True{}) == True{} : Bool}
+  {==}
+
+def over(+q: Rule, +c: Md.Cfg, +m: Mm.Buffers, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +b: Nat, +r: Md.Rest, +most: U32, +st: U32, +a: U32, +n: U32, g: Lo.Big(m), +l: Li.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, r), s: Ov.Reads(m, 0, 0, st), i: Ov.Reads(m, 0, 3, a), j: Ov.Reads(m, 0, 4, n), +h: Asked(m, fp)) ->
   Served(q, c, m, pc, fp, alt, sp, acc, r, most, st, a, n):
-  %Equal.sym(Md.Cfg, Step(q, c, most), Su.Step(c, most), step.same(q, c, most, over.fine(q, c, left, pc, fp, alt, sp, two, acc, m, b, r, most, l))) :
+  %Equal.sym(Md.Cfg, Step(q, c, most), Su.Step(c, most), step.same(q, c, most, over.fine(q, c, left, pc, fp, alt, sp, two, acc, m, b, r, most, l, h))) :
     Sigma<&2, &2, Mm.Buffers, m5 => K.P2({_ == Md.Serve(st, m5, a, n, r, most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>
   Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, r, most, st, a, n, g, l, s, i, j)
 

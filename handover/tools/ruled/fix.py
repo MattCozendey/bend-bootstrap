@@ -211,7 +211,7 @@ def calls(p,rx,f):
         x=re.compile(rx).search(p,i)
         if not x: return p
         j=args(p,x.end()-1)[1]; t=f(p[x.start():j+1]); p=p[:x.start()]+t+p[j+1:]; i=x.start()+len(x[0])
-ROOTS+=[('ins_hop',k) for k in R['ins_hop'][2]]
+ROOTS+=[(m,k) for m in ('ins_hop','ins_walk','ins_turns') for k in R[m][2]]
 def ins_text(m,k,p):
     IQ='' if m=='ins' else 'Iq.'; OW='Own.' if m=='ins' else 'I.'
     if k in EV:
@@ -256,3 +256,62 @@ def ins_text(m,k,p):
     p=re.sub(r'(?<![\w.])Nt\.State\.(exps?|test|store|put|put\.of|cell)\(',r'Ck.State.\1(nr, ',p)
     p=re.sub(r'(?<![\w.])Nt\.Exp\.(runs?)\(',r'Ck.Exp.\1(nr, ',p)
     return p.replace('CELL(','Nt.State.cell(')
+
+# ins_turns: the turns of a way keep the rule (../../Machine/proofs/host/kept.bend)
+KEPT='{Kt.Steps.kept(Iq.Host(nr), %s, Hw.Start(vs, v, b, ts, gs, %s), %s) == True{} : Bool}'
+def swap(*xs):
+    def f(p):
+        for a,b in xs:
+            if p.count(a)!=1: sys.exit(f'{p.count(a)} times: {a}')
+            p=p.replace(a,b)
+        return p
+    return f
+ST='Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev))'
+POST[('ins_turns','Way')]=swap(('{May.Steps.may(k, '+ST+', I.Env.most(ev)) == True{} : Bool})','K.P2({May.Steps.may(k, '+ST+', I.Env.most(ev)) == True{} : Bool}, '+KEPT%('k','I.Env.qs(ev)','I.Env.most(ev)')+'))'))
+D_='Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev))'
+ON='Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, I.Env.xs(ev), I.Env.qs(ev)}}'
+HO='Iq.Host(nr)'; MO='I.Env.most(ev)'; MAY='{May.Steps.may(k, '+ST+', '+MO+') == True{} : Bool}'
+def sound(steps,d,e): return '(%Equal.sym(Md.Cfg, '+steps+', '+d+', '+e+') : May.Sound(_); {==})'
+def same(k,c,m,d,e): return f'Kt.sure({HO}, {k}, {c}, {m}, pl, {d}, {{==}}, {e})'
+POST[('ins_turns','steps')]=swap((MAY+')','K.P2('+MAY+', '+KEPT%('k','I.Env.qs(ev)',MO)+'))'),
+ ('pl, '+D_+', {==}, e)','pl, '+D_+', {==}, '+same('k',ST,MO,D_,'e')+')'),
+ ('      May.sure.may(k,','      (May.sure.may(k,'),
+ (sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+')))',sound('Sl0.Steps(k, '+ST+', '+MO+')',D_,same('k',ST,MO,D_,'e'))+'),\n        Kt.kept('+HO+', k, '+ST+', '+MO+', pl, '+sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+'))))'))
+END='{Md.Step(%s, most) == stop : Md.Cfg}'
+def kept_end(c,k,b): return 'K.P2('+END%c+', '+(KEPT%(k,'I.Env.qs(ev)','most')).replace('Hw.Start(vs, v, b,','Hw.Start(vs, v, '+b+',')+')'
+POST[('ins_turns','Lost')]=swap((END%'Md.Cfg.on{ws, m, b, r}',kept_end('Md.Cfg.on{ws, m, b, r}','k','b0')))
+POST[('ins_turns','trap.walk')]=swap(('pl, c, {==}, on)','pl, c, {==}, '+same('j',ST,MO,'c','on')+')'))
+CO='Md.Cfg.on{ws, w, b2, r}'
+POST[('ins_turns','ends.trap')]=swap((END%CO,kept_end(CO,'j','b')),
+ ('May.free(1n, '+CO+', most, pl, stop, {==}, last)','(May.free(1n, '+CO+', most, pl, stop, {==}, '+same('1n',CO,'most','stop','last')+'), Kt.kept('+HO+', j, c0, most, pl, '+sound('Sure.Steps('+HO+', j, c0, most)',CO,'on')+'))'))
+
+# The end of a dispatch asks as it should (Asks.fine of host/rule.bend): nz says it with no question open. A question to the host has it as the premise gap
+GAP=[('host_step',k) for k in ('host.serve.over','host.serve.woke','host.serve')]
+for m,k in GAP:
+    p=R[m][1][k]; j=args(p,p.index('('))[1]; p=p[:j]+', +gap: {Qr.Asks.of(Some{st}, Some{fp}, Some{x1}, Some{0}) == True{} : Bool}'+p[j:]
+    for _,c in GAP:
+        i=p.find('  '+c+'('); 
+        if i>0: j=args(p,i+2+len(c))[1]; p=p[:j]+', gap'+p[j:]
+    R[m][1][k]=p
+for k,p in R['grow'][1].items():
+    i=0
+    while True:
+        i=p.find('Hs.host.serve(',i)
+        if i<0: break
+        a,j=args(p,i+len('Hs.host.serve')); p=p[:j]+f', Qr.asked.pages({a[3]}, {a[9]}, nz, Qo.buf.asks(fl))'+p[j:]; i+=9
+    # a question for pages of the memory
+    i=p.find('Hs.host.serve.over(')
+    if i>=0: a,j=args(p,i+len('Hs.host.serve.over')); p=p[:j]+f', Qr.asked.pages({a[6]}, {a[12]}, nz, {{==}})'+p[j:]
+    R['grow'][1][k]=p
+def overs(p):
+    'the last argument of each Qr.over'
+    i=0
+    while True:
+        i=p.find('Qr.over(',i)
+        if i<0: return p
+        a,j=args(p,i+7); _,c,m,left,pc,fp,alt,sp,two,acc,b,r,most,st,x,n,g,l,s0,i0,j0=a
+        e='nz' if st=='0' else '{==}' if st=='6' else f'Qr.asked.five({m}, {fp}, {st}, {x}, r5_4, gap)'
+        p=p[:j]+f', Qr.asked({m}, {fp}, {st}, {x}, {s0}, {i0}, {e})'+p[j:]
+        for v in (s0,i0,'nz' if st=='0' else 'r5_4'):
+            p=re.sub(r'(?<![\w.+])'+re.escape(v)+r': ','+'+v+': ',p); p=re.sub(r'\((\+\w+), '+re.escape(v)+r'\) = ',r'(\1, +'+v+') = ',p)
+        i=p.index('Qr.over(',i)+8

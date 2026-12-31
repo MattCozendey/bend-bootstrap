@@ -78,14 +78,14 @@ def idle5.in(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt:
 
 def idle5.at(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two), r5: Ov.Reads(m, 0, 5, 0),
+  +g: Lo.Big(m), +nz: Ov.Yes(U32.is_ne(fp, 0)), +st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two), r5: Ov.Reads(m, 0, 5, 0),
   l: Lv.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, Sp.Rest(ts, io)),
   h3: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)>, h4: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)>) ->
   Woke5(ru, c, m, pc, fp, alt, sp, two, acc, io, most):
-  (+a, i) = h3
+  (+a, +i) = h3
   (+n, j) = h4
   idle5.in(ru, c, m, pc, fp, alt, sp, two, acc, ts, io, most, a, n, g, nz, one, r4, r5,
-    Qr.over(ru, c, m, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io), most, 0, a, n, g, l, st, i, j))
+    Qr.over(ru, c, m, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io), most, 0, a, n, g, l, st, i, j, Qr.asked(m, fp, 0, a, st, i, nz)))
 
 def wake5.of(+ru: Qr.Rule, up: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
@@ -182,21 +182,21 @@ def host.serve.over(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +
   +io: Sp.Streams, +most: U32,
   +hk1: L.Le(k1, 1n), l1: Lo.Lows(ws1, m, m1),
   +m4: Mm.Buffers, l14: Lo.Lows([Lo.Low{3, x1}, Lo.Low{4, y1}, Lo.Low{0, st}], m1, m4),
-  +g4: Lo.Big(m4), one4: Ov.Reads(m4, 0, 1, 0), r5_4: Ov.Reads(m4, 0, 5, 0), r4_4: Ov.Reads(m4, 3, 4, two),
-  r0_4: Ov.Reads(m4, 0, 0, st), r3_4: Ov.Reads(m4, 0, 3, x1), r4c_4: Ov.Reads(m4, 0, 4, y1),
-  hst: Aw.Stopped(Sure.Step(ru, Sure.Steps(ru, k1, c, most), most), m4, U32.add(pc, 4), fp, alt, sp, two, acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io))) ->
+  +g4: Lo.Big(m4), one4: Ov.Reads(m4, 0, 1, 0), +r5_4: Ov.Reads(m4, 0, 5, 0), r4_4: Ov.Reads(m4, 3, 4, two),
+  +r0_4: Ov.Reads(m4, 0, 0, st), +r3_4: Ov.Reads(m4, 0, 3, x1), r4c_4: Ov.Reads(m4, 0, 4, y1),
+  hst: Aw.Stopped(Sure.Step(ru, Sure.Steps(ru, k1, c, most), most), m4, U32.add(pc, 4), fp, alt, sp, two, acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io)), +gap: {Qr.Asks.of(Some{st}, Some{fp}, Some{x1}, Some{0}) == True{} : Bool}) ->
   HostServed(ru, c, m, pc, fp, alt, sp, two, acc, st, x1, y1, io, most):
   (+left2, (+b2, (+ts2, +hlive))) = hst
   host.serve.over.go(ru, c, m, m1, ws1, k1, pc, fp, alt, sp, two, acc, st, x1, y1, ts2, io, most,
     hk1, l1, m4, l14, g4, one4, r5_4, r4_4,
-    Qr.over(ru, Sure.Step(ru, Sure.Steps(ru, k1, c, most), most), m4, left2, U32.add(pc, 4), fp, alt, sp, two, acc, b2, Sp.Rest(ts2, io), most, st, x1, y1, g4, hlive, r0_4, r3_4, r4c_4),
+    Qr.over(ru, Sure.Step(ru, Sure.Steps(ru, k1, c, most), most), m4, left2, U32.add(pc, 4), fp, alt, sp, two, acc, b2, Sp.Rest(ts2, io), most, st, x1, y1, g4, hlive, r0_4, r3_4, r4c_4, Qr.asked(m4, fp, st, x1, r0_4, r3_4, Qr.asked.five(m4, fp, st, x1, r5_4, gap))),
     shut.of(ru, c, k1, T.Kept{0, left2, U32.add(pc, 4), fp, alt, sp, two, acc, m4}, b2, ts2, io, most, hlive))
 
 def host.serve.woke(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +st: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +io: Sp.Streams, +most: U32,
   woke: Woke5(ru, c, m, pc, fp, alt, sp, two, acc, io, most),
   hn: {(Sl0.Question.of(st, x1) && Md.Gives(most)) == False{} : Bool},
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, fp, 70, 0, st, x1, x2, y1, y2)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, fp, 70, 0, st, x1, x2, y1, y2), +gap: {Qr.Asks.of(Some{st}, Some{fp}, Some{x1}, Some{0}) == True{} : Bool}) ->
   HostServed(ru, c, m, pc, fp, alt, sp, two, acc, st, x1, y1, io, most):
   (+k1, (+m1, (+ws1, (+left, (+b, (+ts, (+hk1, (+l1, ((+g1, (_, (one1, r4_1))), (r5_1, hup)))))))))) = woke
   +m2 = Sv.Spirv.with_control(m1, 3, x1)
@@ -219,7 +219,7 @@ def host.serve.woke(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32
     Qr.ending(ru, Sure.Steps(ru, k1, c, most), left, two, pc, fp, alt, sp, acc, m1, U32.add(pc, 4), fp, alt, sp, acc, m4, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup,
       Qr.none(ru, 70, two, pc, fp, alt, sp, acc, 0, st, x1, x2, y1, y2, m1, True{}, U32.add(pc, 4), fp, alt, sp, acc, st, x1, x2, fp, m4,
         fins(m1)(ws1)(l1), Ch.host(two, pc, fp, alt, sp, acc, 0, st, x1, x2, y1, y2, m1, m2, m3, m4, hw1, hw2, hw3), ({==}, {==}), {==}),
-      Own.quiet.status(m4, st, x1, most, r0_4, r3_4, hn)))
+      Own.quiet.status(m4, st, x1, most, r0_4, r3_4, hn)), gap)
 
 def host.serve(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +st: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32,
@@ -227,7 +227,7 @@ def host.serve(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +al
   hcalm: Aw.Calm(m, two), r5: Ov.Reads(m, 0, 5, 0), nz: Ov.Yes(U32.is_ne(fp, 0)),
   hat: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs),
   hn: {(Sl0.Question.of(st, x1) && Md.Gives(most)) == False{} : Bool},
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, fp, 70, 0, st, x1, x2, y1, y2)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, fp, 70, 0, st, x1, x2, y1, y2), +gap: {Qr.Asks.of(Some{st}, Some{fp}, Some{x1}, Some{0}) == True{} : Bool}) ->
   HostServed(ru, c, m, pc, fp, alt, sp, two, acc, st, x1, y1, Sp.Streams{gs, xs, qs}, most):
   host.serve.woke(ru, c, m, pc, fp, alt, sp, two, acc, st, x1, x2, y1, y2, Sp.Streams{gs, xs, qs}, most,
-    wake5(ru, c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most, hcalm, r5, nz, hat), hn, fins)
+    wake5(ru, c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most, hcalm, r5, nz, hat), hn, fins, gap)

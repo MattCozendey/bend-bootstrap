@@ -30,14 +30,14 @@ import ./lanes_now.bend as N
 def Pages(+v: Mm.Buffers, +b: U32, +p: U32) -> Data:
   Gc.And({U32.is_lt(p, 65536) == True{} : Bool}, {W.Size(v, b) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>})
 
-# What the host puts, beside N.Break.puts. A lane with a host: when the program asked for y more pages of the buffer b, which has p, there are now q: p, or at least p + y, and no more than Md.Cap(most). And when the memory got longer,
+# What the host puts, beside N.Break.puts. A lane with a host: when the program asked for y more pages of the buffer b, which has p, there are now q: p, or at least p + y, and no more than most. And when the memory got longer,
 # the word 34 says how many pages it has, whoever asked (Owner.start of ../../Machine/group.bend). A lane without one gets the answer 0
 def Answers(host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match host:
     case True{}:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Hp.Ex(U32, b => Hp.Ex(U32, y => Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Gc.Alt({b == 1 : U32}, {b == 2 : U32}), Gc.And(S.Control.is(v, 3, b), S.Control.is(v, 4, y))),
-        Gc.And(Gc.And(Pages(v, b, p), Gc.And(Pages(w, b, q), S.Control.is(w, 4, q))), Gc.And({U32.is_le(q, Md.Cap(most)) == True{} : Bool}, Gc.Alt({p == q : U32}, Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q))))))))))),
-        Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, 1, p), Pages(w, 1, q)), Gc.Alt({p == q : U32}, Gc.And(S.Control.is(w, 34, q), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(most)) == True{} : Bool})))))))
+        Gc.And(Gc.And(Pages(v, b, p), Gc.And(Pages(w, b, q), S.Control.is(w, 4, q))), Gc.And({U32.is_le(q, most) == True{} : Bool}, Gc.Alt({p == q : U32}, Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q))))))))))),
+        Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, 1, p), Pages(w, 1, q)), Gc.Alt({p == q : U32}, Gc.And(S.Control.is(w, 34, q), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, most) == True{} : Bool})))))))
     case False{}:
       Gc.Alt(S.Control.is(v, 0, 0), S.Control.is(w, 4, 0))
 
@@ -133,9 +133,9 @@ def Starts(+two: Nat, +most: U32, +v: Mm.Buffers) -> Data:
   Gc.And(S.Control.is(v, 0, 0), Alike(two, Md.Has.host(most), True{}, v, v))
 
 # LAW, open. x: the requests that the program has said, at least one. The walk of a lane is steps of the model, for some turns left, rounds and answers, as long as no step of the model goes bad: that is what Link/proofs shows,
-# for each choice. most: Md.Unasked() for the first lane, and a number without a host for each other. Not a plain host: that one gives no pages unasked, and a lane that is alone needs no such law
+# for each choice. most: from 65536 on there is no host (a lane that is not the first one)
 def Follow.law() -> Type:
   @+two: Nat -> @+most: U32 -> @+c: S.Cpu -> @+v: Mm.Buffers -> @+j: Nat -> @+last: Bool -> @+us: List<&2, U32> -> @+w: Mm.Buffers -> @+x: List<&2, Word(8n)> -> @+qs: Md.Bytes() ->
-    {Md.Plain(most) == False{} : Bool} -> Starts(two, most, v) -> Goes(j, most, False{}, last, two, S.Cpu.vars(c, Gr.U(two)), v, us, w) ->
+    Starts(two, most, v) -> Goes(j, most, False{}, last, two, S.Cpu.vars(c, Gr.U(two)), v, us, w) ->
       Sigma<&2, &1, Nat, k => Sigma<&2, &1, Nat, left => Sigma<&2, &1, Su.Rounds(), ts => Sigma<&2, &1, List<&2, Maybe<&2, Nat>>, gs =>
         {Tu.is_bad(Su.Steps(k, From(c, two, v, left, ts, gs, Con{x, qs}), most)) == False{} : Bool} -> Follows(k, From(c, two, v, left, ts, gs, Con{x, qs}), most, j, two, last, S.Cpu.vars(c, Gr.U(two)), v, us, w)>>>>

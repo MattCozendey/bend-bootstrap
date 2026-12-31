@@ -1,4 +1,5 @@
 import Base
+import ./grow.bend as Gw
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Shared/f32.bend as F32
@@ -437,3 +438,11 @@ def good(+n: Re.Nums, +t: Nt.Cell, +d: Bool, +h: Nat, +ru: Rl.Rule, +rl: U32, +r
 def held(+n: Re.Nums, +t: Nt.Cell, +d: Bool, +h: Nat, +lo: U32, +hi: U32, r: Re.Whole(n, Nt.Wd.ptr{t, d, h, True{}}, lo, hi)) -> Re.Held(n, t):
   ((_, s), _) = r
   s
+
+# a question for pages names the memory or the flat arrays
+def buf.asks(fl: Bool) -> {Bool.or(U32.is_eq(Gw.Gb.buf(fl), 1), U32.is_eq(Gw.Gb.buf(fl), 2)) == True{} : Bool}:
+  match fl:
+    case True{}:
+      {==}
+    case False{}:
+      {==}

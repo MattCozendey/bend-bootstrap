@@ -1,7 +1,7 @@
 Pages that the program did not ask for, in the host model (way A of ../follow.txt)
 ==================================================================================
 
-Two commits, f2a0e8dd2 and 7f54af970, on wip/workroom caf90af89 (`git merge 7f54af970`); wip/linkgo has them merged.
+On the newest link: 6f51692f7, a merge of these commits (f2a0e8dd2, 7f54af970) with wip/workroom ba1269524 and wip/turnsend 272b67890.
 
 WHAT CHANGES. host/law.bend says the same as before; Md.Steps, the Rest of the host, its rounds and grants stay as they are.
   - There are three kinds of host, by the number `most` (host/model.bend): a plain one (Md.Plain, below 65536); the host of the first of many lanes
