@@ -1,0 +1,36 @@
+C5, ENOUGH MEMORY WITH MANY LANES, AND WHAT Host.law NEEDS. Track codec, 2026-12-31. Read in the code of wip/stop 820b205e8 (Machine/group.bend = G, Build/group.bend), Runtime/impl.bend and Model/impl.bend. Read, not judged by our solver.
+
+1. WHAT "ENOUGH" MEANS
+ The frozen law (EnoughMemory of shared/target.bend with Size.is_enough of Spirv/spec.bend) does not know lanes: Spirv.need(p, i, rs, ns) <= the bytes of the most pages of ONE buffer (Spirv.memory).
+ So nothing may be asked for more because of lanes. Each buffer has the most pages for itself: the slices in control (buffer 0) and the arrays (buffer 2) take nothing from the cells (buffer 1).
+ An open driver (is_open) is not one that gives everything: Spirv.grown keeps the old size when a request is larger than the room that is left, and it says so in the word 4. So with exactly enough memory the pieces ARE
+ refused by an open driver, and this case is the one that the proof has to go through.
+
+2. NO COUNTEREXAMPLE FOUND: a program that fits with one lane fits with 64. The reason is one invariant of the first lane:
+   ground = At.ground of its slice.   ground = 0: no piece is there, and the memory is that of one lane.   ground > 0: the checkpoint below it is whole.
+ Looked at, one by one:
+   the start             Boot.out asks for the same pages of buffer 1 and 2 as Link/impl.bend (same layout), for the slices of the others with "go on with any answer".
+   the pieces            Pieces.ask is status 4, never 5; after a refusal smaller pieces, then fewer, then Mode.off. Pieces.want collects only when Pieces.fit says that there is memory for the copy.
+   At.short              status 4 too; after a refusal a stop.
+   status 5              all of them go through Asked of G. A helper gives up. The first lane with ground > 0 goes back to the checkpoint (Back.go) and runs the rest of the turn alone (Mode.off). So 5 is said only with ground = 0.
+   the last stop         it collects the cells below the checkpoint too, and ground is set to 0 only after it (Collected). A refusal after cells moved would destroy the checkpoint. It cannot come: Rt.gather and Rt.major ask before they
+                         move a cell of the old space, and Rt.room asks only for m > nursery - spare, and here m = 0 (Collect writes 0 there). THIS IS THE ONE PLACE WHERE A SMALL CHANGE OF THE CODE BREAKS THE LAW: a stop must keep m = 0.
+   a full collection     with ground > 0 it starts at ground, not below it, but for the last stop.
+   arrays                pieces come only without arrays, so the checkpoint has none; Back.go clears their words but the size. A refusal of buffer 2 is never status 5.
+   after Back.go         the pages that the host gave stay (28, Pages.used, Pages.all), so nothing is asked twice. The registers and the call are those of a state just after a collection.
+   wrap of 32 bits       Pieces.want adds 131071 to an address. Near 2^32 this could come to a small number, but then the test only starts a collection, which asks for its own memory; Pieces.make tests again after it.
+
+3. WHAT E MUST SAY (proposal for the premise Memory of X2)
+   E1 (state)   in N.State, for the first lane: ground = 0 -> Gc.Lim.fits holds of its registers in a state just collected, with the bound w of live words of run_memory.bend (each state of Flow, not only the collections of one lane).
+   E2 (state)   ground > 0 -> the words from Old to ground, and the 6 words of At.back, are as they were when it was set, and Lim.fits holds of the saved registers.
+   E3 (step)    a dispatch that ends with status 5 has ground = 0 at its end.
+   E4           from E1, need <= memory and an open driver: with ground = 0 no request of the collector is refused. This is the law of one lane (gc_kept.bend: collect, enter, alloc from ANY state with Heap and Lim.fits).
+   E1 is needed after a collection that one lane would not make (Pieces.want): gc_kept gives Lim.fits after each collection, so this is the same lemma. E2 is new, and it is the work: no lane writes below ground.
+   E says nothing of progress: after Back.go the turn runs again from the checkpoint, once in a turn, so the number of P must fall there (Mode.off before the steps of Flow).
+
+4. Host.law, WHAT THE TEXTS HAVE
+   The steps of the host commute with settle already: Machine/proofs/host/settle.bend, laws control, with_control, said, put, grow.
+   Status 0, 3, 4: enough is that the buffers w which the next dispatch starts with are N.Host.puts of the buffers v of the last one (then N.Steps gets one step more). It needs of v, and nothing says it yet:
+     the size of the buffers 1 and 2 is a multiple of 16384 words, and at most 65535 pages. Spirv.with_pages writes pages * 16384 also after a refusal: from another size it would cut the buffer, and N.Longer were false.
+   Status 1: N.Host.puts does not cover it (F1 of link3), so it belongs to Solo.
+   Status 2, 5, 6 end the run. Status 7 comes only from the first module.
