@@ -10,6 +10,7 @@ import ../../link.bend as L
 import ./inv.bend as I
 import ./whole.bend as W
 import ./every.bend as Ev
+import ./gets.bend as Ge
 import ./rest.bend as Re
 import ./stops.bend as St
 import ./free.bend as Fr
@@ -65,15 +66,32 @@ def calls.blur(l: L.Link) -> {L.Link.calls(Nr.blur(l)) == L.Link.calls(l) : L.Di
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-def calls.eq(+l: L.Link, +m: L.Link, e: Nr.Looks(l, m)) -> {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}:
+def calls.look(+l: L.Link, +m: L.Link, e: Nr.Looks(l, m)) -> {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}:
   %calls.blur(m) : {_ == L.Link.calls(l) : L.Dict(L.Call)}
   %calls.blur(l) : {L.Link.calls(Nr.blur(m)) == _ : L.Dict(L.Call)}
   Equal.cong(L.Link, L.Dict(L.Call), z => L.Link.calls(z), Nr.blur(m), Nr.blur(l), e)
 
-def shown.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {shown(L.Link.side(m, w)) == shown(L.Link.side(l, w)) : Shown}:
+def shown.look(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {shown(L.Link.side(m, w)) == shown(L.Link.side(l, w)) : Shown}:
   %side.blur(m, w) : {_ == shown(L.Link.side(l, w)) : Shown}
   %side.blur(l, w) : {shown(L.Link.side(Nr.blur(m), w)) == _ : Shown}
   Equal.cong(L.Link, Shown, z => shown(L.Link.side(z, w)), Nr.blur(m), Nr.blur(l), e)
+
+# m shows what l shows
+def Same(-l: L.Link, -m: L.Link) -> Data:
+  K.P2({L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}, W.Sides(w => {shown(L.Link.side(m, w)) == shown(L.Link.side(l, w)) : Shown}))
+
+def same.look(+l: L.Link, +m: L.Link, +e: Nr.Looks(l, m)) -> Same(l, m):
+  Tuple{calls.look(l, m, e), W.Three{shown.look(l, m, L.Who.one{}, e), shown.look(l, m, L.Who.two{}, e), shown.look(l, m, L.Who.out{}, e)}}
+
+def calls.eq(+l: L.Link, +m: L.Link, e: Same(l, m)) -> {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}:
+  match e:
+    case Tuple{a, _}:
+      a
+
+def shown.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> {shown(L.Link.side(m, w)) == shown(L.Link.side(l, w)) : Shown}:
+  match e:
+    case Tuple{_, b}:
+      Ge.side(v => {shown(L.Link.side(m, v)) == shown(L.Link.side(l, v)) : Shown}, b, w)
 
 def Shown.seen(x: Shown) -> Ts.Seen:
   match x:
@@ -256,42 +274,42 @@ def waiting.blur(r: Bool, x: L.Wait, y: Ro.Wait, -os: Ro.Table(Ro.Open), -l: L.L
     case False{} L.Wait.named{_, _} Ro.Wait.any{_}:
       {==}
 
-def runs.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {I.s.runs(m, w) == I.s.runs(l, w) : Bool}:
+def runs.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> {I.s.runs(m, w) == I.s.runs(l, w) : Bool}:
   %see.runs(L.Link.side(m, w)) : {_ == I.s.runs(l, w) : Bool}
   %see.runs(L.Link.side(l, w)) : {Shown.runs(shown(L.Link.side(m, w))) == _ : Bool}
   Equal.cong(Shown, Bool, z => Shown.runs(z), shown(L.Link.side(m, w)), shown(L.Link.side(l, w)), shown.eq(l, m, w, e))
 
-def dead.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {I.s.dead(m, w) == I.s.dead(l, w) : Bool}:
+def dead.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> {I.s.dead(m, w) == I.s.dead(l, w) : Bool}:
   %see.dead(L.Link.side(m, w)) : {_ == I.s.dead(l, w) : Bool}
   %see.dead(L.Link.side(l, w)) : {Shown.dead(shown(L.Link.side(m, w))) == _ : Bool}
   Equal.cong(Shown, Bool, z => Shown.dead(z), shown(L.Link.side(m, w)), shown(L.Link.side(l, w)), shown.eq(l, m, w, e))
 
-def stuck.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {Nr.Stuck(m, w) == Nr.Stuck(l, w) : Bool}:
+def stuck.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> {Nr.Stuck(m, w) == Nr.Stuck(l, w) : Bool}:
   %see.stuck(L.Link.side(m, w)) : {_ == Nr.Stuck(l, w) : Bool}
   %see.stuck(L.Link.side(l, w)) : {Shown.stuck(shown(L.Link.side(m, w))) == _ : Bool}
   Equal.cong(Shown, Bool, z => Shown.stuck(z), shown(L.Link.side(m, w)), shown(L.Link.side(l, w)), shown.eq(l, m, w, e))
 
-def news.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {L.Side.news(L.Link.side(m, w)) == L.Side.news(L.Link.side(l, w)) : L.News}:
+def news.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> {L.Side.news(L.Link.side(m, w)) == L.Side.news(L.Link.side(l, w)) : L.News}:
   %see.news(L.Link.side(m, w)) : {_ == L.Side.news(L.Link.side(l, w)) : L.News}
   %see.news(L.Link.side(l, w)) : {Shown.news(shown(L.Link.side(m, w))) == _ : L.News}
   Equal.cong(Shown, L.News, z => Shown.news(z), shown(L.Link.side(m, w)), shown(L.Link.side(l, w)), shown.eq(l, m, w, e))
 
-def seen.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {Ts.seen(L.Link.side(m, w)) == Ts.seen(L.Link.side(l, w)) : Ts.Seen}:
+def seen.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> {Ts.seen(L.Link.side(m, w)) == Ts.seen(L.Link.side(l, w)) : Ts.Seen}:
   %see.seen(L.Link.side(m, w)) : {_ == Ts.seen(L.Link.side(l, w)) : Ts.Seen}
   %see.seen(L.Link.side(l, w)) : {Shown.seen(shown(L.Link.side(m, w))) == _ : Ts.Seen}
   Equal.cong(Shown, Ts.Seen, z => Shown.seen(z), shown(L.Link.side(m, w)), shown(L.Link.side(l, w)), shown.eq(l, m, w, e))
 
-def wait.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {Nr.blur.wait(L.Side.wait(L.Link.side(m, w))) == Nr.blur.wait(L.Side.wait(L.Link.side(l, w))) : L.Wait}:
+def wait.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> {Nr.blur.wait(L.Side.wait(L.Link.side(m, w))) == Nr.blur.wait(L.Side.wait(L.Link.side(l, w))) : L.Wait}:
   %see.wait(L.Link.side(m, w)) : {_ == Nr.blur.wait(L.Side.wait(L.Link.side(l, w))) : L.Wait}
   %see.wait(L.Link.side(l, w)) : {Shown.wait(shown(L.Link.side(m, w))) == _ : L.Wait}
   Equal.cong(Shown, L.Wait, z => Shown.wait(z), shown(L.Link.side(m, w)), shown(L.Link.side(l, w)), shown.eq(l, m, w, e))
 
-def on.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Nr.Looks(l, m)) -> {L.Wait.on(L.Side.wait(L.Link.side(m, w))) == L.Wait.on(L.Side.wait(L.Link.side(l, w))) : Maybe<&2, L.Us()>}:
+def on.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> {L.Wait.on(L.Side.wait(L.Link.side(m, w))) == L.Wait.on(L.Side.wait(L.Link.side(l, w))) : Maybe<&2, L.Us()>}:
   %on.blur(L.Side.wait(L.Link.side(m, w))) : {_ == L.Wait.on(L.Side.wait(L.Link.side(l, w))) : Maybe<&2, L.Us()>}
   %on.blur(L.Side.wait(L.Link.side(l, w))) : {L.Wait.on(Nr.blur.wait(L.Side.wait(L.Link.side(m, w)))) == _ : Maybe<&2, L.Us()>}
   Equal.cong(L.Wait, Maybe<&2, L.Us()>, z => L.Wait.on(z), Nr.blur.wait(L.Side.wait(L.Link.side(m, w))), Nr.blur.wait(L.Side.wait(L.Link.side(l, w))), wait.eq(l, m, w, e))
 
-def waiting.eq(+l: L.Link, +m: L.Link, +w: L.Who, +u: Ro.Talk, +e: Nr.Looks(l, m), h: So(I.is.waiting(I.s.runs(l, w), L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l))) -> So(I.is.waiting(I.s.runs(m, w), L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), m)):
+def waiting.eq(+l: L.Link, +m: L.Link, +w: L.Who, +u: Ro.Talk, +e: Same(l, m), h: So(I.is.waiting(I.s.runs(l, w), L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l))) -> So(I.is.waiting(I.s.runs(m, w), L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), m)):
   %Equal.sym(Bool, I.s.runs(m, w), I.s.runs(l, w), runs.eq(l, m, w, e)) : So(I.is.waiting(_, L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), m))
   Wt.waiting.calls(I.s.runs(l, w), L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), l, m, calls.eq(l, m, e),
     (%waiting.blur(I.s.runs(l, w), L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), l) : So(_); %Equal.sym(L.Wait, Nr.blur.wait(L.Side.wait(L.Link.side(m, w))), Nr.blur.wait(L.Side.wait(L.Link.side(l, w))), wait.eq(l, m, w, e)) : So(I.is.waiting(I.s.runs(l, w), _, W.wait(u), W.open(u), l));
@@ -304,12 +322,12 @@ def unless.map(b: Bool, -G: Data, -H: Data, f: G -> H, h: W.Unless(b, G)) -> W.U
     case False{}:
       f(h)
 
-def rl.map(+l: L.Link, +m: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, +e: Nr.Looks(l, m), h: K.P2(Ta.Talks(l, d, w, u), So(I.is.waiting(I.s.runs(l, w), L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l)))) -> K.P2(Ta.Talks(m, d, w, u), So(I.is.waiting(I.s.runs(m, w), L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), m))):
+def rl.map(+l: L.Link, +m: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, +e: Same(l, m), h: K.P2(Ta.Talks(l, d, w, u), So(I.is.waiting(I.s.runs(l, w), L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l)))) -> K.P2(Ta.Talks(m, d, w, u), So(I.is.waiting(I.s.runs(m, w), L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), m))):
   match h:
     case Tuple{a, b}:
       Tuple{Ln.talks.same(l, m, d, w, u, u, a, Ev.in(~Ed0.Tk4, ~Ed0.same.know, ~Ed0.same.goal, ~Ed0.same.each, Ed0.Tk4{u}, Unit{}), x => x, calls.eq(l, m, e), seen.eq(l, m, w, e)), waiting.eq(l, m, w, u, e, b)}
 
-def rl.looks(+l: L.Link, +m: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, +e: Nr.Looks(l, m), h: Sk.Rl(l, d, w, u)) -> Sk.Rl(m, d, w, u):
+def rl.looks(+l: L.Link, +m: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, +e: Same(l, m), h: Sk.Rl(l, d, w, u)) -> Sk.Rl(m, d, w, u):
   %Equal.sym(Bool, I.s.dead(m, w), I.s.dead(l, w), dead.eq(l, m, w, e)) : W.Unless(_, K.P2(Ta.Talks(m, d, w, u), {I.is.waiting(I.s.runs(m, w), L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), m) == True{} : Bool}))
   unless.map(I.s.dead(l, w), K.P2(Ta.Talks(l, d, w, u), So(I.is.waiting(I.s.runs(l, w), L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l))), K.P2(Ta.Talks(m, d, w, u), So(I.is.waiting(I.s.runs(m, w), L.Side.wait(L.Link.side(m, w)), W.wait(u), W.open(u), m))), x => rl.map(l, m, d, w, u, e, x), h)
 
@@ -320,7 +338,7 @@ def rl.looks(+l: L.Link, +m: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, +e: 
 def Al(+l: L.Link, +d: I.Items(), +g: I.Ranks(), +sz: Re.Held, +a: Ro.Talk, +b: Ro.Talk, +v: Ro.Talk, +fr: Bool) -> Data:
   K.P2(St.Fine(l, Wa.plain(d, g, sz), Nil{}, 0n, 0n), K.P2(Me.Talks(l, d, v), K.P2({Bool.not(L.News.is_some(L.Side.news(L.Link.side(l, L.Who.out{})))) == fr : Bool}, K.P2(Sk.Rl(l, d, L.Who.one{}, a), Sk.Rl(l, d, L.Who.two{}, b)))))
 
-def al.looks(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +sz: Re.Held, +a: Ro.Talk, +b: Ro.Talk, +v: Ro.Talk, +fr: Bool, +e: Nr.Looks(l, m), +fm: St.Fine(m, Wa.plain(d, g, sz), Nil{}, 0n, 0n), h: Al(l, d, g, sz, a, b, v, fr)) -> Al(m, d, g, sz, a, b, v, fr):
+def al.looks(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +sz: Re.Held, +a: Ro.Talk, +b: Ro.Talk, +v: Ro.Talk, +fr: Bool, +e: Same(l, m), +fm: St.Fine(m, Wa.plain(d, g, sz), Nil{}, 0n, 0n), h: Al(l, d, g, sz, a, b, v, fr)) -> Al(m, d, g, sz, a, b, v, fr):
   match h:
     case Tuple{_, Tuple{+t, Tuple{n, Tuple{x, y}}}}:
       Tuple{fm, Tuple{Mz.talks.same(d, l, m, v, t, Tuple{calls.eq(l, m, e), seen.eq(l, m, L.Who.out{}, e)}),
@@ -418,10 +436,10 @@ def woken.at(z: Bool, x: L.Woken, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +sz:
       %Equal.sym(L.Link, m, l, h1) : Ends(l, d, g, sz, a, b, v, fr, L.Woken.rest(L.Woken{_, Some{c}}, w))
       Tuple{{==}, Tuple{al, if.none(fr, v)}}
     case True{} L.Woken{+m, Some{+c}} Tuple{+k, Tuple{+fm, _}}:
-      Tuple{k, Tuple{al.looks(l, m, d, g, sz, a, b, v, fr, k, fm, al), if.none(fr, v)}}
+      Tuple{k, Tuple{al.looks(l, m, d, g, sz, a, b, v, fr, same.look(l, m, k), fm, al), if.none(fr, v)}}
     case True{} L.Woken{+m, None{}} Tuple{+k, Tuple{+fm, +hf}}:
-      ends.pick(True{}, l, m, d, g, sz, a, b, v, fr, w, Equal.trans(Bool, Nr.Stuck(m, w), Nr.Stuck(l, w), True{}, stuck.eq(l, m, w, k), e), k, al.looks(l, m, d, g, sz, a, b, v, fr, k, fm, al),
-        (%Equal.sym(Maybe<&2, L.Us()>, L.Wait.on(L.Side.wait(L.Link.side(m, w))), L.Wait.on(L.Side.wait(L.Link.side(l, w))), on.eq(l, m, w, k)) : If(fr, Good(_, v)); stuck.good(l, d, g, sz, a, b, v, fr, w, u, al, hu, e, hf)))
+      ends.pick(True{}, l, m, d, g, sz, a, b, v, fr, w, Equal.trans(Bool, Nr.Stuck(m, w), Nr.Stuck(l, w), True{}, stuck.eq(l, m, w, same.look(l, m, k)), e), k, al.looks(l, m, d, g, sz, a, b, v, fr, same.look(l, m, k), fm, al),
+        (%Equal.sym(Maybe<&2, L.Us()>, L.Wait.on(L.Side.wait(L.Link.side(m, w))), L.Wait.on(L.Side.wait(L.Link.side(l, w))), on.eq(l, m, w, same.look(l, m, k))) : If(fr, Good(_, v)); stuck.good(l, d, g, sz, a, b, v, fr, w, u, al, hu, e, hf)))
 
 # LAW: the look at the role w
 def woken(+l: L.Link, +d: I.Items(), +g: I.Ranks(), +sz: Re.Held, +a: Ro.Talk, +b: Ro.Talk, +v: Ro.Talk, +fr: Bool, +w: L.Who, +u: Ro.Talk, +hw: So(Bool.not(L.Who.is_same(w, L.Who.out{}))), +al: Al(l, d, g, sz, a, b, v, fr), +hu: Sk.Rl(l, d, w, u)) -> Ends(l, d, g, sz, a, b, v, fr, L.Woken.rest(L.Link.near(l, w), w)):
