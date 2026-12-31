@@ -45,8 +45,12 @@ def Marked(+rel: U32, +e: U32) -> St.Stores():
 def Count.place(+lo: U32) -> U32:
   U32.sub(O.Right(U32.add(lo, G.Start.bytes()), 2n), 1919)
 
+# the half of a word of the memory that says which pieces of its queue a host has seen
+def Bells.place(+lo: U32) -> U32:
+  U32.sub(O.Right(U32.add(lo, G.Start.bytes()), 2n), 1)
+
 def Placed(+lo: U32, cs: St.Stores()) -> St.Stores():
-  Con{St.Store{0, 50, U32.add(lo, U32.sub(G.Helper.old(), 512))}, Con{St.Store{0, 42, U32.add(lo, G.Helper.old())}, Con{St.Store{1, Count.place(lo), 0}, Con{St.Store{0, 54, U32.add(lo, G.Start.bytes())}, Con{St.Store{0, 40, U32.add(lo, G.Start.bytes())}, cs}}}}}
+  Con{St.Store{0, 50, U32.add(lo, U32.sub(G.Helper.old(), 512))}, Con{St.Store{0, 42, U32.add(lo, G.Helper.old())}, Con{St.Store{1, Bells.place(lo), 0}, Con{St.Store{1, Count.place(lo), 0}, Con{St.Store{0, 54, U32.add(lo, G.Start.bytes())}, Con{St.Store{0, 40, U32.add(lo, G.Start.bytes())}, cs}}}}}}
 
 def Freshed(+lo: U32, +pc: U32, +rel: U32, +e: U32) -> St.Stores():
   Ended(lo, pc, Placed(lo, Marked(rel, e)))
@@ -55,8 +59,8 @@ def End.code() -> Sh.Code:
   Ma.Put(0, G.K(28), Ma.Add(G.V(G.Lo()), Ma.Shl(G.V(G.Piece()), 16)), Ma.End())
 
 def Place.code() -> Sh.Code:
-  Ma.Put(0, G.K(G.Reg.start()), Ma.Add(G.V(G.Lo()), G.K(G.Start.bytes())), Ma.Put(0, G.K(G.Reg.base()), Ma.Add(G.V(G.Lo()), G.K(G.Start.bytes())), Ma.Put(1, Ma.Sub(Ma.Shr(Ma.Add(G.V(G.Lo()), G.K(G.Start.bytes())), 2), G.K(1919)), G.K(0),
-    Ma.Put(0, G.K(G.Reg.old()), Ma.Add(G.V(G.Lo()), G.K(G.Helper.old())), Ma.Put(0, G.K(G.Reg.lim()), Ma.Add(G.V(G.Lo()), G.K(U32.sub(G.Helper.old(), 512))), Ma.End())))))
+  Ma.Put(0, G.K(G.Reg.start()), Ma.Add(G.V(G.Lo()), G.K(G.Start.bytes())), Ma.Put(0, G.K(G.Reg.base()), Ma.Add(G.V(G.Lo()), G.K(G.Start.bytes())), Ma.Put(1, Ma.Sub(Ma.Shr(Ma.Add(G.V(G.Lo()), G.K(G.Start.bytes())), 2), G.K(1919)), G.K(0), Ma.Put(1, Ma.Sub(Ma.Shr(Ma.Add(G.V(G.Lo()), G.K(G.Start.bytes())), 2), G.K(1)), G.K(0),
+    Ma.Put(0, G.K(G.Reg.old()), Ma.Add(G.V(G.Lo()), G.K(G.Helper.old())), Ma.Put(0, G.K(G.Reg.lim()), Ma.Add(G.V(G.Lo()), G.K(U32.sub(G.Helper.old(), 512))), Ma.End()))))))
 
 def Make.code() -> Sh.Code:
   G.Hold(G.K(G.At.made()), Ma.Add(G.M(G.K(G.At.epoch())), G.K(1)), Place.code())
@@ -104,12 +108,12 @@ def ended(+n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +lo: U32, +pc: U32, +rel
 # LAW: the first work of the lane in the epoch e
 def fresh.first(+n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +lo: U32, +pc: U32, +rel: U32, +m: U32, +e: U32, +r: Le.Room(vs), +t: St.There(Freshed(lo, pc, rel, e), bs), hm: Cc.Read(bs, U32.add(rel, G.At.made()), m), +he: Cc.Read(bs, U32.add(rel, G.At.epoch()), e),
   ne: {U32.is_eq(m, U32.add(e, 1)) == False{} : Bool}) -> {Me.Code.run(G.Fresh(), n, 0, 0, Le.Puts(Known(lo, pc, rel), vs), bs) == Done(Known(lo, pc, rel), vs, Freshed(lo, pc, rel, e), bs) : Maybe<&2, Me.St>}:
-  (_, (+t6, (+t5, (+t4, (+t3, (+t2, (+t1, _))))))) = t
+  (_, (+t7, (+t6, (+t5, (+t4, (+t3, (+t2, (+t1, _)))))))) = t
   +us = Known(lo, pc, rel)
   +vz = Le.Puts(us, vs)
   +q = Ma.Eq(G.Made(), G.K(0))
   +cs = Placed(lo, Marked(rel, e))
-  +tc = {(t6, (t5, (t4, (t3, (t2, (t1, Unit{})))))) : St.There(cs, bs)}
+  +tc = {(t7, (t6, (t5, (t4, (t3, (t2, (t1, Unit{}))))))) : St.There(cs, bs)}
   +run = {Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Make.code(), n, 0, 0, vz, bs), Me.Code.run(Place.code(), n, 0, 0, vz, St.After(Marked(rel, e), bs)), Done(us, vs, cs, bs),
     Ro.put(0, Ma.Add(G.V(G.Rel()), G.K(G.At.made())), Ma.Add(G.M(G.K(G.At.epoch())), G.K(1)), Place.code(), n, us, vs, Nil{}, bs, U32.add(rel, G.At.made()), U32.add(e, 1), r, {==}, Unit{}, {==}, epoch.next(n, vs, bs, lo, pc, rel, e, he), t1),
     Ro.row(Place.code(), n, us, vs, Marked(rel, e), bs, Ro.Env{us, cs}, r, {==}, {==}, tc, {==})) : {Me.Code.run(Make.code(), n, 0, 0, vz, bs) == Done(us, vs, cs, bs) : Maybe<&2, Me.St>}}

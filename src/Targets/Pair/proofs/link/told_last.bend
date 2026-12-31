@@ -92,6 +92,11 @@ def waited.rest(u: Ro.Talk, -x: Ro.Wait, -as: List<&2, I.Bs()>) -> {W.rest(waite
     case Ro.Talk{_, _, _, _, _, _, _, _}:
       {==}
 
+def waited.lent(u: Ro.Talk, -x: Ro.Wait, -as: List<&2, I.Bs()>) -> {Ro.Talk.lent(waited(u, x, as)) == Ro.Talk.lent(u) : List<&2, Ro.Spot>}:
+  match u:
+    case Ro.Talk{_, _, _, _, _, _, _, _}:
+      {==}
+
 # The side after it
 # -----------------
 
@@ -193,7 +198,10 @@ def waiting(+l: L.Link, +w: L.Who, s: Say, +n: L.Link, +u: Ro.Talk, +x: Ro.Wait,
 # ---------------------------
 
 def Ended(+y: R.Fix, +z: R.Fix) -> Type:
-  Tk.Tokens(R.Fix.r(z), R.Fix.l0(z), R.Fix.d(z)) & K.P2(Tl.Stands(z), K.P2(R.Awake(R.Fix.l0(z), R.Fix.w(z)), K.P2(Ln.Waits(R.Fix.l0(z), R.Fix.w(z), R.Fix.t(z)), Tl.Beside.of(R.Fix.w(y), R.Fix.d(y), R.Fix.l0(y), R.Fix.b(y), R.Fix.d(z), R.Fix.l0(z), R.Fix.b(z)))))
+  Tk.Tokens(R.Fix.r(z), R.Fix.l0(z), R.Fix.d(z)) & K.P2(Tl.Stands(z), K.P2(R.Awake(R.Fix.l0(z), R.Fix.w(z)), K.P2(Ln.Waits(R.Fix.l0(z), R.Fix.w(z), R.Fix.t(z)), K.P2(Tl.Beside.of(R.Fix.w(y), R.Fix.d(y), R.Fix.l0(y), R.Fix.b(y), R.Fix.d(z), R.Fix.l0(z), R.Fix.b(z)), Tl.Wordless(R.Fix.l0(z), R.Fix.w(z))))))
+
+def wordless(+l: L.Link, +m: L.Link, +w: L.Who, hd: Tl.Wordless(l, w), kp: S.Keep(l, m, w)) -> Tl.Wordless(m, w):
+  Equal.trans(Maybe<&2, Ro.Say<L.Body>>, L.Side.user(L.Link.side(m, w)), L.Side.user(L.Link.side(l, w)), None{}, Equal.cong(S.Own, Maybe<&2, Ro.Say<L.Body>>, q => S.Own.word(q), S.own(m, w), S.own(l, w), S.keep.own(l, m, w, kp)), hd)
 
 def heaped(+y: R.Fix, h: Hp.Heaps(y, None{})) -> K.P2(Su.Free(~T.Bytes(), R.Fix.names(y), R.Fix.b(y)), Ev.Every(n => {Tr.Tree.get(~Nat, R.Fix.h(y), n) == Maybe.map(&2, T.Bytes(), Nat, bs => Ro.size(bs), Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n)) : Maybe<&2, Nat>})):
   match h:
@@ -201,16 +209,16 @@ def heaped(+y: R.Fix, h: Hp.Heaps(y, None{})) -> K.P2(Su.Free(~T.Bytes(), R.Fix.
       Tuple{a, b}
 
 # nothing is asked
-def still(+y: R.Fix, +m: L.Link, +v: Ro.Talk, he: Hp.Heaps(y, None{}), hw: Ln.Waits(m, R.Fix.w(y), v), h: Rested(y, m, v)) -> Ended(y, Wo.with(y, m, v)) & S.Keep(R.Fix.l0(y), m, R.Fix.w(y)):
+def still(+y: R.Fix, +m: L.Link, +v: Ro.Talk, hd: Tl.Wordless(R.Fix.l0(y), R.Fix.w(y)), he: Hp.Heaps(y, None{}), hw: Ln.Waits(m, R.Fix.w(y), v), h: Rested(y, m, v)) -> Ended(y, Wo.with(y, m, v)) & S.Keep(R.Fix.l0(y), m, R.Fix.w(y)):
   match h:
-    case Tuple{tk, Tuple{f, Tuple{hb, Tuple{ht, Tuple{aw, Tuple{bs, kp}}}}}}:
-      Tuple{Tuple{tk, Tuple{Tuple{f, Tuple{hb, Tuple{heaped(y, he), ht}}}, Tuple{aw, Tuple{hw, bs}}}}, kp}
+    case Tuple{tk, Tuple{f, Tuple{hb, Tuple{ht, Tuple{aw, Tuple{bs, +kp}}}}}}:
+      Tuple{Tuple{tk, Tuple{Tuple{f, Tuple{hb, Tuple{heaped(y, he), ht}}}, Tuple{aw, Tuple{hw, Tuple{bs, wordless(R.Fix.l0(y), m, R.Fix.w(y), hd, kp)}}}}}, kp}
 
 # main asks: n0 is the body of the request, and sz its size
 def asked(+y: R.Fix, +m: L.Link, +v: Ro.Talk, +n0: U32, +sz: Nat) -> R.Fix:
   R.Fix{R.Fix.r(y), R.Fix.main(y), v, As.with(m, n0, sz), R.Fix.w(y), R.Fix.d(y), R.Fix.g(y), Tr.Tree.add(~Nat, R.Fix.h(y), n0, sz), R.Fix.a(y), R.Fix.ns(y), R.Fix.names(y), R.Fix.b(y)}
 
-def asks(+y: R.Fix, +m: L.Link, +v: Ro.Talk, +n0: U32, +sz: Nat, +ha: {L.Link.ask(R.Fix.l0(y)) == None{} : Maybe<&2, L.Body>}, he: Hp.Heaps(y, Some{L.Body{n0, sz}}), hw: Ln.Waits(As.with(m, n0, sz), R.Fix.w(y), v), h: Rested(y, m, v)) -> Ended(y, asked(y, m, v, n0, sz)):
+def asks(+y: R.Fix, +m: L.Link, +v: Ro.Talk, +n0: U32, +sz: Nat, +ha: {L.Link.ask(R.Fix.l0(y)) == None{} : Maybe<&2, L.Body>}, hd: Tl.Wordless(R.Fix.l0(y), R.Fix.w(y)), he: Hp.Heaps(y, Some{L.Body{n0, sz}}), hw: Ln.Waits(As.with(m, n0, sz), R.Fix.w(y), v), h: Rested(y, m, v)) -> Ended(y, asked(y, m, v, n0, sz)):
   match he h:
     case Tuple{+a, Tuple{+b, +c}} Tuple{tk, Tuple{Tuple{+old, r}, Tuple{+hb, Tuple{ht, Tuple{aw, Tuple{Tuple{b1, Tuple{b2, Tuple{+b3, +b4}}}, +kp}}}}}}:
       +l = {R.Fix.l0(y) : L.Link}
@@ -226,4 +234,5 @@ def asks(+y: R.Fix, +m: L.Link, +v: Ro.Talk, +n0: U32, +sz: Nat, +ha: {L.Link.as
             Tuple{Bl.fewer(m, z, R.mean(y), R.fewer.bones(m, z, Equal.cong(L.Dict(L.Shape), L.Dict(L.Shape), q => Tc.bones(q), L.Link.shapes(z), L.Link.shapes(m), As.shapes.is(m, n0, sz))), hb), Tuple{Tuple{a, As.heap(h0, R.Fix.b(y), n0, sz, b)},
               As.talks(m, n0, sz, d, w, v, ht)}}},
           Tuple{(%Equal.sym(L.Side, L.Link.side(z, w), L.Link.side(m, w), As.side.is(m, n0, sz, w)) : So(L.Side.is_idle(_)); aw), Tuple{hw,
-            S.beside.then(w, d, l, R.Fix.b(y), d, m, R.Fix.b(y), d, z, R.Fix.b(y), Tuple{b1, Tuple{b2, Tuple{b3, b4}}}, As.beside(m, n0, sz, d, w, R.Fix.b(y)))}}}}
+            Tuple{S.beside.then(w, d, l, R.Fix.b(y), d, m, R.Fix.b(y), d, z, R.Fix.b(y), Tuple{b1, Tuple{b2, Tuple{b3, b4}}}, As.beside(m, n0, sz, d, w, R.Fix.b(y))),
+              (%Equal.sym(L.Side, L.Link.side(z, w), L.Link.side(m, w), As.side.is(m, n0, sz, w)) : {L.Side.user(_) == None{} : Maybe<&2, Ro.Say<L.Body>>}; wordless(l, m, w, hd, kp))}}}}}

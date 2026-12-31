@@ -233,9 +233,13 @@ def shown.over() -> T.Comes(Stuck.bs(), Stuck.start(), Fl.Step.stuck{}) &
   (@+n: Nat -> @+e: Fl.Step -> {Fl.State.run(n, Stuck.bs(), Stuck.start()) == e : Fl.Step} -> {E.Step.is_over(e) == True{} : Bool} -> {e == Fl.Step.stuck{} : Fl.Step}):
   Ep.over()(Stuck.bs(), Stuck.start(), Nil{}, T.Hand.runs{0n}, Stuck.call(), Nil{}, Nil{}, Nil{}, None{}, 0n, Fl.State{Fl.Code.stuck{}, Fl.Val.nil{}, Nil{}}, Ep.start()(Stuck.bs(), Stuck.call(), {==}), {==}, {==})
 
-# The offer that the lane 1 takes is one of the program
-def shown.real() -> R.Own.real(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}):
-  R.new()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), Unit{})
+# The frame of the program waits where the block of A ends
+def held.a() -> R.Held([Fr()], None{}, Bs(), Start()):
+  (Inr{(0n, (Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, (Call.f(), (Nil{}, (Nil{}, ({==}, ({==}, {==})))))))}, Unit{})
+
+# The offer that the lane 1 takes is one of the program, and so is its task
+def shown.real(+id: Nat) -> R.Task.real(Bs(), Start(), T.Task.new(id, Off(), Nil{}, 1n)):
+  R.new()(Bs(), Start(), 1n, id, Off(), Nil{}, R.entry()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), (Unit{}, held.a())))
 
 # The first call of the program, with what the law block says of it
 def shown.far() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):

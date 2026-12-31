@@ -46,7 +46,7 @@ def Shown() -> List<&2, Sp.Spot>:
 
 def Regs(+y: Rt.Layout) -> Words():
   +n = {Nt.Wd.num{0n} : Nt.Wd}
-  [n, n, n, n, Nt.Wd.adr{Nat.add(Far(), Rt.Layout.start(y))}, Nt.Wd.adr{Nat.add(Far(), Rt.Layout.old(y))}, n, n, n, Nt.Wd.adr{Nat.add(Far(), Rt.Layout.lim(y))}, n, Nt.Wd.adr{Far()}]
+  [n, n, n, n, Nt.Wd.adr{Nat.add(Far(), Rt.Layout.start(y))}, Nt.Wd.adr{Nat.add(Far(), Rt.Layout.old(y))}, n, n, n, Nt.Wd.adr{Nat.add(Far(), Rt.Layout.lim(y))}, n, Nt.Wd.adr{Far()}, Nt.Wd.adr{Nat.add(Far(), Rt.Layout.old(y))}]
 
 # one frame at 5, and as many as there may be
 def Mem() -> Words():
@@ -98,7 +98,7 @@ def place(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> C.Place(y, Places(y), Sp.L
   +o = Nat.add(Far(), Rt.Layout.old(y))
   +pa = {past(y, fine) : Sp.Le(965n, st)}
   +so = {K.le.trans(st, 1n+st, o, L.le.up(1n, st), nursery(y, fine)) : Sp.Le(st, o)}
-  ((({==}, ({==}, {==})), ({==}, {==})), (Unit{}, (({==}, (K.le.add(Far(), Rt.Layout.start(y)), (L.le.eq(Nat.add(Rt.Layout.spare(y), Nat.add(Far(), Rt.Layout.lim(y))), o, before(y, fine)), K.le.trans(1n+Rt.Layout.start(y), 1n+st, o, L.le.up(Far(), Rt.Layout.start(y)), nursery(y, fine))))),
+  ((({==}, ({==}, {==})), ({==}, ({==}, {==}))), (Unit{}, (({==}, (K.le.add(Far(), Rt.Layout.start(y)), (L.le.eq(Nat.add(Rt.Layout.spare(y), Nat.add(Far(), Rt.Layout.lim(y))), o, before(y, fine)), K.le.trans(1n+Rt.Layout.start(y), 1n+st, o, L.le.up(Far(), Rt.Layout.start(y)), nursery(y, fine))))),
     ((Unit{}, ({==}, Unit{})), ((Inl{{==}}, Unit{}), (Inl{pa}, (Inl{K.le.trans(965n, st, o, pa, so)}, Unit{})))))))
 
 def space(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +few: Sp.Le(1n+Rt.Layout.pages(y), U32.to_nat(Sp.Pages.most()))) ->

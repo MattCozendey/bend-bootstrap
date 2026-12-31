@@ -10,6 +10,7 @@ import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../Shader/proofs/lane.bend as L
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/over.bend as Ov
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
@@ -70,7 +71,7 @@ def CallMore(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, N
     K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs) == Nt.Res.more{} : Nt.Res},
       Sigma<&2, &2, Nat, k => Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
         Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-          K.P2(L.Le(nf, k), K.P2({Md.Rest.reqs(r_on) == qs : Md.Bytes()}, {Md.Steps(k, c, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}))>>>>>))
+          K.P2(L.Le(nf, k), K.P2({Md.Rest.reqs(r_on) == qs : Md.Bytes()}, {Sure.Steps(k, c, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}))>>>>>))
 
 def Program.funs(c: Rp.Source) -> List<&2, Nt.Fun>:
   match c:
