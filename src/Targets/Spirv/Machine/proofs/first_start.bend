@@ -39,7 +39,7 @@ def Keeps() -> Sh.Code:
   Ma.Let(Ma.Run(), G.K(1), Ma.Let(G.Stage(), G.K(9), Ma.Let(G.Ent(), G.M(G.K(20)), Ma.Let(G.Join(), G.M(G.K(21)), Ma.Let(G.Spec(), G.M(G.K(22)), Ma.Let(G.Ready(), G.M(G.K(G.At.ready())), Ma.Let(G.Fc(), G.M(G.K(44)), Ma.Let(G.Ripe(), G.M(G.K(45)), Ma.Let(G.Bank(), G.M(G.K(G.At.parity())), Ma.Let(G.Early.var(), Ma.Join(G.V(G.Me()), G.M(G.K(G.At.ground()))), Ma.End()))))))))))
 
 def Other() -> Sh.Code:
-  Ma.Let(G.Bank(), Ma.Xor(G.V(G.Bank()), G.First(Ma.Add(G.K(G.At.away()), Sh.Exp.ones{Ma.Sub(G.V(Pr.Peer.parent_bit()), G.K(1))}))), G.Seq(G.Epoch.see(), Ma.Let(G.Piece(), Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(G.First(Ma.Add(G.K(G.At.pieces()), G.V(G.Bank()))), 24)), Ma.Let(G.T(), Ma.And(G.Board(G.V(G.Me()), G.K(0)), G.K(29)), Ma.End()))))
+  Ma.Let(G.Bank(), Ma.Xor(G.V(G.Bank()), G.First(Ma.Add(G.K(G.At.away()), Sh.Exp.ones{Ma.Sub(G.V(Pr.Peer.parent_bit()), G.K(1))}))), G.Seq(G.Epoch.see(), Ma.Let(G.Mode(), G.K(G.Mode.none()), Ma.Let(G.Piece(), Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(G.First(Ma.Add(G.K(G.At.pieces()), G.V(G.Bank()))), 24)), Ma.Let(G.T(), Ma.And(G.Board(G.V(G.Me()), G.K(0)), G.K(29)), Ma.End())))))
 
 def First() -> Sh.Code:
   Ma.Let(G.Mode(), G.M(G.K(G.At.mode())), Ma.Let(G.Aside(), G.M(G.K(G.At.park())), Ma.Let(G.Piece(), Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), G.M(G.K(G.At.class()))), Ma.Let(G.T(), Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), Ma.End()))))
@@ -118,12 +118,15 @@ def step(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +ws: List<&2, U32>, +bs: Mm.
 
 def then() -> Y.Then():
   +vs => +bs => +n => +p => +w => +hp => +hw =>
-    +w1 = Me.With(U32, vs, G.Piece(), 0, Y.Pages(p))
+    +w0 = Me.With(U32, vs, G.Mode(), 0, G.Mode.none())
+    +w1 = Me.With(U32, w0, G.Piece(), 0, Y.Pages(p))
     +c = {Ma.Let(G.T(), Ma.And(G.Board(G.V(G.Me()), G.K(0)), G.K(29)), Y.Rest()) : Sh.Code}
     +a = {G.First(Ma.Add(G.K(G.At.pieces()), G.V(G.Bank()))) : Sh.Exp}
-    Equal.trans(Maybe<&2, Me.St>, T.Code(Y.Reads(), n, vs, bs), T.Code(c, n, w1, bs), T.Code(Y.Rest(), n, Me.With(U32, w1, G.T(), 0, U32.and(w, 29)), bs),
-      step(G.Piece(), Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(a, 24)), c, n, vs, bs, Y.Pages(p), Equal.trans(Maybe<&2, U32>, V.Num(Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(a, 24)), n, vs, bs), Me.Bin.eval(Sh.Bin.shr{}, G.Helper.pages(), U32.and(O.Right(p, 24n), 31)), Some{Y.Pages(p)}, St.two(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.And(Ma.Shr(a, 24), G.K(31)), n, vs, bs, G.Helper.pages(), U32.and(O.Right(p, 24n), 31), {==}, St.two(Sh.Bin.and{}, Ma.Shr(a, 24), G.K(31), n, vs, bs, O.Right(p, 24n), 31, St.two(Sh.Bin.shr{}, a, G.K(24), n, vs, bs, p, 24, hp, {==}), {==})), Equal.sym(Maybe<&2, U32>, Some{Y.Pages(p)}, Me.Bin.eval(Sh.Bin.shr{}, G.Helper.pages(), U32.and(O.Right(p, 24n), 31)), C.shifted(Sh.Bin.shr{}, G.Helper.pages(), U32.and(O.Right(p, 24n), 31), C.few(O.Right(p, 24n), U32.and(O.Right(p, 24n), 31), {==}))))),
-      step(G.T(), Ma.And(G.Board(G.V(G.Me()), G.K(0)), G.K(29)), Y.Rest(), n, w1, bs, U32.and(w, 29), St.two(Sh.Bin.and{}, G.Board(G.V(G.Me()), G.K(0)), G.K(29), n, w1, bs, w, 29, hw, {==})))
+    +b = {Ma.Let(G.Piece(), Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(a, 24)), c) : Sh.Code}
+    Equal.trans(Maybe<&2, Me.St>, T.Code(Y.Reads(), n, vs, bs), T.Code(b, n, w0, bs), T.Code(Y.Rest(), n, Me.With(U32, w1, G.T(), 0, U32.and(w, 29)), bs), step(G.Mode(), G.K(G.Mode.none()), b, n, vs, bs, G.Mode.none(), {==}),
+    Equal.trans(Maybe<&2, Me.St>, T.Code(b, n, w0, bs), T.Code(c, n, w1, bs), T.Code(Y.Rest(), n, Me.With(U32, w1, G.T(), 0, U32.and(w, 29)), bs),
+      step(G.Piece(), Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(a, 24)), c, n, w0, bs, Y.Pages(p), Equal.trans(Maybe<&2, U32>, V.Num(Ma.Shift(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.Shr(a, 24)), n, w0, bs), Me.Bin.eval(Sh.Bin.shr{}, G.Helper.pages(), U32.and(O.Right(p, 24n), 31)), Some{Y.Pages(p)}, St.two(Sh.Bin.shr{}, G.K(G.Helper.pages()), Ma.And(Ma.Shr(a, 24), G.K(31)), n, w0, bs, G.Helper.pages(), U32.and(O.Right(p, 24n), 31), {==}, St.two(Sh.Bin.and{}, Ma.Shr(a, 24), G.K(31), n, w0, bs, O.Right(p, 24n), 31, St.two(Sh.Bin.shr{}, a, G.K(24), n, w0, bs, p, 24, hp, {==}), {==})), Equal.sym(Maybe<&2, U32>, Some{Y.Pages(p)}, Me.Bin.eval(Sh.Bin.shr{}, G.Helper.pages(), U32.and(O.Right(p, 24n), 31)), C.shifted(Sh.Bin.shr{}, G.Helper.pages(), U32.and(O.Right(p, 24n), 31), C.few(O.Right(p, 24n), U32.and(O.Right(p, 24n), 31), {==}))))),
+      step(G.T(), Ma.And(G.Board(G.V(G.Me()), G.K(0)), G.K(29)), Y.Rest(), n, w1, bs, U32.and(w, 29), St.two(Sh.Bin.and{}, G.Board(G.V(G.Me()), G.K(0)), G.K(29), n, w1, bs, w, 29, hw, {==}))))
 
 def root.with(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +s: U32, +me: U32, +tn: U32, +pb: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +en: U32, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32, +bk: U32, +gd: U32, +md: U32, +pk: U32, +cl: U32, +hm: {me == 0 : U32}, p: Y.Premises(vs, bs, two, s, me, tn, pb, pc, kp, ax, sp, ac, en, jo, se, rd, fc, rp, bk, gd, md, pk, cl)) -> {R.Run(G.Group.start(), n, Nil{}, vs, bs, Y.Areas(two)) == R.Run(Y.Rest(), n, Con{V.Fact{G.T(), A.Num{Me.Bit(U32.is_eq(md, G.Mode.many()))}}, Con{V.Fact{G.Piece(), A.Num{O.Right(G.Helper.pages(), U32.to_nat(U32.and(cl, 31)))}}, Con{V.Fact{G.Aside(), A.Num{pk}}, Con{V.Fact{G.Mode(), A.Num{md}}, Y.Resumed(two, me, tn, pc, kp, ax, sp, ac, en, jo, se, rd, fc, rp, bk, gd, md, pk, cl)}}}}, vs, bs, Y.Areas(two)) : Maybe<&2, Me.St>}:
   match p:

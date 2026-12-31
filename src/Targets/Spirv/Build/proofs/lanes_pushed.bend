@@ -30,7 +30,8 @@ import ./lanes_steps.bend as T
 import ./lanes_frame.bend as Fr
 import ./lanes_note.bend as No
 import ./lanes_note_run.bend as Nr
-import ./lanes_note_law.bend as Nl
+import ./lanes_noted.bend as Nd
+import ./lanes_now.bend as Nw
 
 # The question
 # ------------
@@ -93,36 +94,36 @@ def tracks(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted
 
 def after(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +r: Le.Room(vs), e: {Me.Code.run(G.Seq(G.Pushed(), G.Top.late()), 0, 0, 0, vs, v) == Me.Code.run(G.Seq(G.Note(), G.Top.late()), 0, 0, 0, Le.Puts(Ptr(l, h), vs), v) : R.End()},
   x: J.Notes(G.Seq(G.Note(), G.Top.late()), own, es, xs, Le.Puts(Ptr(l, h), vs), v, n, ms, two, cs, s, f, fs, J.Note.vars())) -> J.Notes(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), J.Note.vars()}}):
-  (+ws, (+u, (+ys, (+m, (run, (a, (b, (c, (d, (g, rest)))))))))) = x
+  (+ws, (+u, (+ys, (+m, (run, (a, (b, (c, (nu, (d, (g, rest))))))))))) = x
   (ws, (u, (ys, (m, (Equal.trans(R.End(), Me.Code.run(G.Seq(G.Pushed(), G.Top.late()), 0, 0, 0, vs, v), Me.Code.run(G.Seq(G.Note(), G.Top.late()), 0, 0, 0, Le.Puts(Ptr(l, h), vs), v), Some{Me.St{ws, u}}, e, run),
-    (a, (b, (c, (d, (T.sets.then(vs, Le.Puts(Ptr(l, h), vs), ws, [G.KL(), G.KH()], J.Note.vars(), (Ptr(l, h), ({==}, ({==}, {==}))), g), rest))))))))))
+    (a, (b, (c, (nu, (d, (T.sets.then(vs, Le.Puts(Ptr(l, h), vs), ws, [G.KL(), G.KH()], J.Note.vars(), (Ptr(l, h), ({==}, ({==}, {==}))), g), rest)))))))))))
 
 # nothing changes
-def none(+c: Sh.Code, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +js: List<&2, U32>, run: J.Runs(c, vs, v, vs, v), rm: J.Room(own, es, xs), t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s)) ->
+def none(+c: Sh.Code, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +js: List<&2, U32>, run: J.Runs(c, vs, v, vs, v), rm: J.Room(own, es, xs), t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), nu: Nw.Room.now(S.Cells.mem(cs), s, J.Count(own, es, xs))) ->
   J.Notes(c, own, es, xs, vs, v, n, ms, two, cs, s, f, fs, js):
-  match cs t:
-    case S.Cells{+m, _, _, _} t0:
-      (vs, (v, (xs, (m, (run, (Inl{{==}}, (rm, (t0, (A.wrote.refl(m, [Gc.Spot{Nat.sub(S.Space.watch(s, 0n), 1n), 25n}]), (T.sets.none(vs, js), T.writes.none(v, Nil{}, J.Note.words(s, J.Count(own, es, xs)))))))))))))
+  match cs t nu:
+    case S.Cells{+m, _, _, _} t0 nu0:
+      (vs, (v, (xs, (m, (run, (Inl{{==}}, (rm, (t0, (nu0, (A.wrote.refl(m, [J.Watch.spot(s)]), (T.sets.none(vs, js), T.writes.none(v, Nil{}, J.Note.words(s, J.Count(own, es, xs))))))))))))))
 
-def either(q: Bool, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +lane: Nat, +g: U32, +r: Le.Room(vs), +rm: J.Room(own, es, xs), st: J.Stands(lane, cs, s, v), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), +hj: S.Vars.has(vs, G.Join(), 0), +hl: S.Vars.has(vs, Ma.RL(), l), hh: S.Vars.has(vs, Ma.RH(), h), +h84: S.Vars.has(vs, G.Again(), 0),
+def either(q: Bool, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +lane: Nat, +g: U32, +r: Le.Room(vs), +rm: J.Room(own, es, xs), st: J.Stands(lane, cs, s, v), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), nu: Nw.Room.now(S.Cells.mem(cs), s, J.Count(own, es, xs)), +hj: S.Vars.has(vs, G.Join(), 0), +hl: S.Vars.has(vs, Ma.RL(), l), hh: S.Vars.has(vs, Ma.RH(), h), +h84: S.Vars.has(vs, G.Again(), 0),
   fw: J.Frame.word(n, cs, s, f, fs, l, h), +e: {Me.Read(v, 1, U32.add(U32.shrn(l, 2n), 1)) == Some{g} : Maybe<&2, U32>}, +hq: {Asks(T.D(vs, Ma.Sp()), g) == q : Bool}) -> J.Notes(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), J.Note.vars()}}):
   match q:
     case True{}:
       +us = {Le.Puts(Ptr(l, h), vs) : List<&2, U32>}
       after(own, es, xs, vs, v, n, ms, two, cs, s, f, fs, l, h, r, yes(vs, v, l, h, g, T.D(vs, Ma.Sp()), r, hj, hl, hh, T.held(vs, Ma.Sp(), r, {==}), e, hq),
-        Nl.all(own, es, xs, us, v, n, ms, two, cs, s, f, fs, l, h, lane, Le.room.puts(Ptr(l, h), vs, r), rm, Le.knows(Ptr(l, h), vs, G.KL(), l, r, {==}, {==}), Le.knows(Ptr(l, h), vs, G.KH(), h, r, {==}, {==}), Le.knows(Ptr(l, h), vs, G.Again(), 0, r, {==}, h84), st, tracks(own, es, xs, vs, v, n, ms, two, cs, s, l, h, r, t), fw))
+        Nd.all(own, es, xs, us, v, n, ms, two, cs, s, f, fs, l, h, lane, Le.room.puts(Ptr(l, h), vs, r), rm, Le.knows(Ptr(l, h), vs, G.KL(), l, r, {==}, {==}), Le.knows(Ptr(l, h), vs, G.KH(), h, r, {==}, {==}), Le.knows(Ptr(l, h), vs, G.Again(), 0, r, {==}, h84), st, tracks(own, es, xs, vs, v, n, ms, two, cs, s, l, h, r, t), nu, fw))
     case False{}:
-      none(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), J.Note.vars()}}, no(vs, v, l, g, T.D(vs, Ma.Sp()), hj, hl, T.held(vs, Ma.Sp(), r, {==}), h84, e, hq), rm, t)
+      none(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), J.Note.vars()}}, no(vs, v, l, g, T.D(vs, Ma.Sp()), hj, hl, T.held(vs, Ma.Sp(), r, {==}), h84, e, hq), rm, t, nu)
 
 def words(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s)) -> Lw.Words(S.Cells.mem(cs), n, ms, v, 1, 0n):
   match cs t:
     case S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}}}:
       x
 
-def flag(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +lane: Nat, +r: Le.Room(vs), +rm: J.Room(own, es, xs), st: J.Stands(lane, cs, s, v), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), +hj: S.Vars.has(vs, G.Join(), 0), +hl: S.Vars.has(vs, Ma.RL(), l), hh: S.Vars.has(vs, Ma.RH(), h), +h84: S.Vars.has(vs, G.Again(), 0),
+def flag(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +lane: Nat, +r: Le.Room(vs), +rm: J.Room(own, es, xs), st: J.Stands(lane, cs, s, v), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), nu: Nw.Room.now(S.Cells.mem(cs), s, J.Count(own, es, xs)), +hj: S.Vars.has(vs, G.Join(), 0), +hl: S.Vars.has(vs, Ma.RL(), l), hh: S.Vars.has(vs, Ma.RH(), h), +h84: S.Vars.has(vs, G.Again(), 0),
   fw: J.Frame.word(n, cs, s, f, fs, l, h), x: Fr.Flags.read(v, l)) -> J.Notes(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), J.Note.vars()}}):
   (+g, +e) = x
-  either(Asks(T.D(vs, Ma.Sp()), g), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, l, h, lane, g, r, rm, st, t, hj, hl, hh, h84, fw, e, {==})
+  either(Asks(T.D(vs, Ma.Sp()), g), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, l, h, lane, g, r, rm, st, t, nu, hj, hl, hh, h84, fw, e, {==})
 
 # the lane can read the flags
 def reads(+n: Lr.Nums, +ms: Lw.Marks(), +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +v: Mm.Buffers, +lane: Nat, st: J.Stands(lane, cs, s, v), fw: J.Frame.word(n, cs, s, f, fs, l, h), ws: Lw.Words(S.Cells.mem(cs), n, ms, v, 1, 0n)) -> Fr.Flags.read(v, l):
@@ -131,5 +132,5 @@ def reads(+n: Lr.Nums, +ms: Lw.Marks(), +cs: S.Cells, +s: S.Space, +f: Fl.Frame,
 
 # LEMMA
 def pushed.law() -> J.Pushed.law():
-  +lane => +own => +es => +xs => +vs => +v => +n => +ms => +two => +cs => +s => +f => +fs => +l => +h => +long => +rm => +st => +t => +hl => hh => +h84 => +fw =>
-    flag(own, es, xs, vs, v, n, ms, two, cs, s, f, fs, l, h, lane, T.room(vs, long), rm, st, t, Jp.joined(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s, t), hl, hh, h84, fw, reads(n, ms, cs, s, f, fs, l, h, v, lane, st, fw, words(own, es, xs, vs, v, n, ms, two, cs, s, t)))
+  +lane => +own => +es => +xs => +vs => +v => +n => +ms => +two => +cs => +s => +f => +fs => +l => +h => +long => +rm => +st => +t => nu => +hl => hh => +h84 => +fw =>
+    flag(own, es, xs, vs, v, n, ms, two, cs, s, f, fs, l, h, lane, T.room(vs, long), rm, st, t, nu, Jp.joined(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s, t), hl, hh, h84, fw, reads(n, ms, cs, s, f, fs, l, h, v, lane, st, fw, words(own, es, xs, vs, v, n, ms, two, cs, s, t)))
