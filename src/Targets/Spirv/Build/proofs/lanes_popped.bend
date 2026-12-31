@@ -3,10 +3,11 @@
 #
 # Back of ../../Machine/group.bend, when a value goes back to the last frame that the lane watches and nobody else has the call beside (S Task.waits is Back.enters).
 #
-# UNFINISHED as a premise of others: Back.pops.law of lanes_jumps.bend is false. Top writes a third thing, how many words a collection may keep, in the last word of the watched frames;
-# and it needs more premises: the frame is one (l is not the word that says that there is none), the bank is 0 or 1, the records are in the notes and in the buffer, and the count is there.
-# The statement here, Law(), has these premises, and it says what the collector reads after it, and which words of the memory changed.
+# Back.pops.law of lanes_jumps.bend is false: Top writes a third thing, how many words a collection may keep, in the last word of the watched frames, and it needs more premises.
+# The statement here, Law(), has them: l is the word of a frame (else it can be the one that says that there is none), the bank is 0 or 1, the records are notes in the buffer, and the
+# count is in the memory. It also says that the count is there after it, and which words of the memory changed. popped() is its proof.
 
+import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/num.bend as N

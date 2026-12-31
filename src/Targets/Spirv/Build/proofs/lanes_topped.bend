@@ -4,6 +4,7 @@
 # Top of ../../Machine/group.bend writes how many frames the lane watches, c, in the word b of its memory, and how many words a collection may keep in the last word of this room, b + 959.
 # So N.Room.now of lanes_now.bend holds for c after it, and all that the lane holds stays.
 
+import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/num.bend as N

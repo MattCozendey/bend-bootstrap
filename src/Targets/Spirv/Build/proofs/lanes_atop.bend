@@ -4,6 +4,7 @@
 # Top of ../../Machine/group.bend, as the task of the lane: when the variable of the number of entries says c, the count in the memory, the last frame and its phase come to say it too.
 # b: where the watched frames of the lane start; k: what the variable of the number of offers says before; k1: how many offers there are now.
 
+import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/num.bend as N

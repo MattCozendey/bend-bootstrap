@@ -203,3 +203,14 @@ LANES, RUNS.PAST (done, small book 1405 of 1405): src/Targets/Spirv/Build/proofs
   THE ORDER Up ON REAL RUNS: handover/trials/lanes (from wip/trials 81bda305, with one more clause in look.rs). After each dispatch, for each lane that runs and is not in the runtime,
   the walk down from each watched frame comes to the one before it. work_even, work8, work_chain, work_four, keep, keep11 at 300:8 and at 300:8,500:2: 88463 notes and 68669 entries, none wrong,
   each output right. With the frames exchanged the clause is false each time, so the reader sees it.
+
+LANES, BACK (done): Back.enters.law as it is written, lanes_back.bend back.enters.law, small book 1073 of 1073
+  Back.pops: lanes_popped.bend popped() : Law(), small book 2258 of 2258. Back.pops.law of lanes_jumps.bend is FALSE as written, so Law() takes its place:
+    it lacks the write of Top at watch(s, 958), how many words a collection may keep; and as premises Frame.word(l, h) (with no entry Watch is 4294967295, and l could be it), the bank 0 or 1,
+    each record a note of 6 words that the buffer reaches (Kept; in place of Records.there), and Room.now for the count before. The end also gives Room.now after, S.Wrote (the watched frames and
+    words 4 and 5 of the records), and fewer variables (Ent and those that Top sets).
+  lanes_top.bend     the run of Top: no entry, a noted one, an offer
+  lanes_topped.bend  the memory after Top: the count and how many words a collection may keep
+  lanes_atop.bend    tops.of and top: the task of a lane after Top, from any change of its entries. For Note, Beside.gets and Beside.alone too
+  lanes_pop.bend     the run of Pop and Drop;  lanes_told.bend  the memory after Drop
+  Note.law has the same fault (Note.words lacks the third word of Top), and the run lanes_note_run.top is refused with the code of stop: lanes_atop.bend can take its place.
