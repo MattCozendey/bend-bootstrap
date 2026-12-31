@@ -14,6 +14,11 @@ import ./lanes_table.bend as T
 import ./lanes_all_proof.bend as P
 import ./lanes_all_lists.bend as Ll
 import ./lanes_given_up.bend as Gu
+import ./lanes_all_more.bend as Am
+import ./lanes_open.bend as Op
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/writes.bend as W
 
 # A lane that gives its work back did a step
 # ==========================================
@@ -522,3 +527,122 @@ def step.first(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +b: U32, +e: U32, +w: Nat, +
   +a = Bef(t, xs, Gu.Work(id, o, fs, hd, p, es), ys, ss, ck)
   +z = Aft(t, xs, ys, ss, ck)
   first.of(g, a, bs, z, u, r, r1, s, same(g, t, xs, ys, id, o, fs, hd, p, es, ss, ck, bs, u, l, m), c, fell(N.Prog.blocks(g), t, xs, ys, id, o, fs, hd, p, es, ss, ck, bs, u, l, k), x, y)
+
+# Their premises
+# --------------
+
+def got(-a: Type, -b: Data, h: a & b) -> b:
+  (_, y) = h
+  y
+
+# LEMMA: no work is twice after it
+def once.after(+bl: S.Blocks(), +s: Fl.Step, +t: S.Task, +xs: Tasks(), +w: S.Task, +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, h: S.All.fine(bl, s, Bef(t, xs, w, ys, ss, ck))) -> S.All.once(Aft(t, xs, ys, ss, ck)):
+  got(S.All.fine(bl, s, Aft(t, xs, ys, ss, ck)), S.All.once(Aft(t, xs, ys, ss, ck)), Op.once.of(Aft(t, xs, ys, ss, ck), bl, s, Am.drop()(bl)(s)(t)(xs)(w)(ys)(ss)(ck)(h)))
+
+# what the number reads of the buffers: links of the first lane, how large two buffers are, and the pages that it knows of
+def Link.same(+two: Nat, +bs: Mm.Buffers, +u: Mm.Buffers, +i: U32) -> Data:
+  {S.Link(bs, two, i) == S.Link(u, two, i) : Maybe<&2, U32>}
+
+def Quiet(+two: Nat, +bs: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Link.same(two, bs, u, G.At.mode()), Gc.And(Link.same(two, bs, u, G.At.class()), Gc.And(Link.same(two, bs, u, G.At.less()), Gc.And(Link.same(two, bs, u, G.At.last()), Gc.And(Link.same(two, bs, u, G.At.short()), Link.same(two, bs, u, G.At.idle())))))),
+    Gc.And({Me.Read(bs, 0, G.Pages.all()) == Me.Read(u, 0, G.Pages.all()) : Maybe<&2, U32>}, Gc.And({W.Size(bs, 1) == W.Size(u, 1) : Maybe<&2, U32>}, {W.Size(bs, 2) == W.Size(u, 2) : Maybe<&2, U32>})))
+
+def Num(+m: Maybe<&2, U32>) -> Nat:
+  U32.to_nat(Maybe.default(&2, U32, m, 0))
+
+def room.same(+bs: Mm.Buffers, +u: Mm.Buffers, +b: U32, h: {W.Size(bs, b) == W.Size(u, b) : Maybe<&2, U32>}) -> {We.Room(bs, b) == We.Room(u, b) : Nat}:
+  %h : {We.Room(bs, b) == Nat.sub(Nat.mul(N.Pages.most(), 16384n), U32.to_nat(Maybe.default(&2, U32, _, 0))) : Nat}
+  {==}
+
+def pages.same(+bs: Mm.Buffers, +u: Mm.Buffers, h: {Me.Read(bs, 0, G.Pages.all()) == Me.Read(u, 0, G.Pages.all()) : Maybe<&2, U32>}) -> {We.Pages(bs) == We.Pages(u) : Nat}:
+  Equal.cong(Maybe<&2, U32>, Nat, m => Num(m), Me.Read(bs, 0, G.Pages.all()), Me.Read(u, 0, G.Pages.all()), h)
+
+def at.same(+two: Nat, +bs: Mm.Buffers, +u: Mm.Buffers, +i: U32, h: Link.same(two, bs, u, i)) -> {We.At(two, bs, i) == We.At(two, u, i) : Nat}:
+  Equal.cong(Maybe<&2, U32>, Nat, m => Num(m), S.Link(bs, two, i), S.Link(u, two, i), h)
+
+def list.same(+x0: Nat, +a: Nat, +a1: Nat, +b: Nat, +b1: Nat, +c: Nat, +c1: Nat, +d: Nat, +d1: Nat, +e: Nat, +e1: Nat, +f: Nat, +f1: Nat, ha: {a == a1 : Nat}, hb: {b == b1 : Nat}, hc: {c == c1 : Nat}, hd: {d == d1 : Nat}, he: {e == e1 : Nat}, hf: {f == f1 : Nat}) ->
+  {[x0, a, b, c, d, e, f] == [x0, a1, b1, c1, d1, e1, f1] : Nats()}:
+  %ha : {[x0, a, b, c, d, e, f] == [x0, _, b1, c1, d1, e1, f1] : Nats()}
+  %hb : {[x0, a, b, c, d, e, f] == [x0, a, _, c1, d1, e1, f1] : Nats()}
+  %hc : {[x0, a, b, c, d, e, f] == [x0, a, b, _, d1, e1, f1] : Nats()}
+  %hd : {[x0, a, b, c, d, e, f] == [x0, a, b, c, _, e1, f1] : Nats()}
+  %he : {[x0, a, b, c, d, e, f] == [x0, a, b, c, d, _, f1] : Nats()}
+  %hf : {[x0, a, b, c, d, e, f] == [x0, a, b, c, d, e, _] : Nats()}
+  {==}
+
+def less.same(+n: Nat, +x: Nat, +y: Nat, h: {x == y : Nat}) -> {Nat.sub(n, x) == Nat.sub(n, y) : Nat}:
+  Equal.cong(Nat, Nat, z => Nat.sub(n, z), x, y, h)
+
+def off.same(+x: Nat, +y: Nat, h: {x == y : Nat}) -> {Bool.pick(Nat, Nat.is_eq(x, U32.to_nat(G.Mode.off())), 0n, 1n) == Bool.pick(Nat, Nat.is_eq(y, U32.to_nat(G.Mode.off())), 0n, 1n) : Nat}:
+  Equal.cong(Nat, Nat, z => Bool.pick(Nat, Nat.is_eq(z, U32.to_nat(G.Mode.off())), 0n, 1n), x, y, h)
+
+def again.same(ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +hd: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +zs: Tasks(), +ys: Tasks(), +ss: List<&2, S.Said>, +off: Bool) ->
+  {We.Again(S.All{Con{S.Task{own, hd, p, es}, zs}, ss, ck}, off) == We.Again(S.All{Con{S.Task{own, hd, p, es}, ys}, ss, ck}, off) : Nat}:
+  match ck:
+    case Some{_}:
+      {==}
+    case None{}:
+      {==}
+
+# LEMMA: the program and the memory have the same numbers
+def before.same(+two: Nat, +t: S.Task, +xs: Tasks(), +w: S.Task, +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, +u: Mm.Buffers, h: Quiet(two, bs, u)) -> {We.Before(two, Bef(t, xs, w, ys, ss, ck), bs) == We.Before(two, Aft(t, xs, ys, ss, ck), u) : Nats()}:
+  match t h:
+    case S.Task{+own, +hd, +p, +es} Tuple{Tuple{+a, Tuple{+b, Tuple{+c, _}}}, Tuple{+d, Tuple{+e, +f}}}:
+      +o = U32.to_nat(G.Mode.off())
+      +m = N.Pages.most()
+      +x = We.At(two, bs, G.At.mode())
+      +x1 = We.At(two, u, G.At.mode())
+      +y = We.At(two, bs, G.At.class())
+      +y1 = We.At(two, u, G.At.class())
+      +z = We.At(two, bs, G.At.less())
+      +z1 = We.At(two, u, G.At.less())
+      +l = We.Before(two, Bef(S.Task{own, hd, p, es}, xs, w, ys, ss, ck), bs)
+      +vs = {[We.Point.live(p), Bool.pick(Nat, Nat.is_eq(x1, o), 0n, 1n), We.Room(u, 1), We.Room(u, 2), Nat.sub(m, We.Pages(u)), Nat.sub(3n, y1), Nat.sub(6n, z1)] : Nats()}
+      %at.same(two, bs, u, G.At.mode(), a) : {l == Con{We.Again(Aft(S.Task{own, hd, p, es}, xs, ys, ss, ck), Nat.is_eq(_, o)), vs} : Nats()}
+      %again.same(ck, own, hd, p, es, Al.Tasks.at(xs, w, ys), List.append(&2, S.Task, xs, ys), ss, Nat.is_eq(x, o)) : {l == Con{_, vs} : Nats()}
+      Equal.cong(Nats(), Nats(), q => Con{We.Again(Bef(S.Task{own, hd, p, es}, xs, w, ys, ss, ck), Nat.is_eq(x, o)), q}, [We.Point.live(p), Bool.pick(Nat, Nat.is_eq(x, o), 0n, 1n), We.Room(bs, 1), We.Room(bs, 2), Nat.sub(m, We.Pages(bs)), Nat.sub(3n, y), Nat.sub(6n, z)], vs,
+        list.same(We.Point.live(p), Bool.pick(Nat, Nat.is_eq(x, o), 0n, 1n), Bool.pick(Nat, Nat.is_eq(x1, o), 0n, 1n), We.Room(bs, 1), We.Room(u, 1), We.Room(bs, 2), We.Room(u, 2), Nat.sub(m, We.Pages(bs)), Nat.sub(m, We.Pages(u)), Nat.sub(3n, y), Nat.sub(3n, y1), Nat.sub(6n, z), Nat.sub(6n, z1),
+        off.same(x, x1, at.same(two, bs, u, G.At.mode(), a)), room.same(bs, u, 1, e), room.same(bs, u, 2, f), less.same(m, We.Pages(bs), We.Pages(u), pages.same(bs, u, d)), less.same(3n, y, y1, at.same(two, bs, u, G.At.class(), b)), less.same(6n, z, z1, at.same(two, bs, u, G.At.less(), c))))
+
+# LEMMA
+def place.same(+two: Nat, +t: S.Task, +xs: Tasks(), +w: S.Task, +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, +u: Mm.Buffers, h: Quiet(two, bs, u)) -> {We.Place(two, Bef(t, xs, w, ys, ss, ck), bs) == We.Place(two, Aft(t, xs, ys, ss, ck), u) : Nats()}:
+  match t h:
+    case S.Task{+own, +hd, +p, +es} Tuple{Tuple{+a, Tuple{_, Tuple{_, Tuple{+b, Tuple{+c, _}}}}}, _}:
+      +l = We.Place(two, Bef(S.Task{own, hd, p, es}, xs, w, ys, ss, ck), bs)
+      %a : {l == [We.Mode(We.At.is(two, u, G.At.last(), 2), Num(_)), Nat.sub(3n, We.At(two, u, G.At.short())), We.Point.parked(p)] : Nats()}
+      %b : {l == [We.Mode(Nat.is_eq(Num(_), 2n), We.At(two, bs, G.At.mode())), Nat.sub(3n, We.At(two, u, G.At.short())), We.Point.parked(p)] : Nats()}
+      %c : {l == [We.Mode(We.At.is(two, bs, G.At.last(), 2), We.At(two, bs, G.At.mode())), Nat.sub(3n, Num(_)), We.Point.parked(p)] : Nats()}
+      {==}
+
+def Task.hand(w: S.Task) -> S.Hand:
+  match w:
+    case S.Task{_, h, _, _}:
+      h
+
+def hands.top(w: S.Task, +ys: Tasks(), +idle: Nat, h: {We.Is.first(Task.hand(w)) == False{} : Bool}) -> {We.Hands(Con{w, ys}, idle) == We.Hands(ys, idle) : Nat}:
+  match w:
+    case S.Task{_, +hd, +p, _}:
+      %Equal.sym(Bool, We.Is.first(hd), False{}, h) : {Bool.pick(Nat, _, We.Hand.number(hd, We.Point.is_new(p)), We.Hands(ys, idle)) == We.Hands(ys, idle) : Nat}
+      {==}
+
+# the first lane does the same work for others as before, when the task that goes was of another lane
+def hands(xs: Tasks(), +w: S.Task, +ys: Tasks(), +idle: Nat, +h: {We.Is.first(Task.hand(w)) == False{} : Bool}) -> {We.Hands(Al.Tasks.at(xs, w, ys), idle) == We.Hands(List.append(&2, S.Task, xs, ys), idle) : Nat}:
+  match xs:
+    case Nil{}:
+      hands.top(w, ys, idle, h)
+    case Con{S.Task{_, +hd, +p, _}, +rest}:
+      %hands(rest, w, ys, idle, h) : {Bool.pick(Nat, We.Is.first(hd), We.Hand.number(hd, We.Point.is_new(p)), We.Hands(Al.Tasks.at(rest, w, ys), idle)) == Bool.pick(Nat, We.Is.first(hd), We.Hand.number(hd, We.Point.is_new(p)), _) : Nat}
+      {==}
+
+# LEMMA
+def after.same(+two: Nat, +t: S.Task, +xs: Tasks(), +w: S.Task, +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, +u: Mm.Buffers, +r: Nat, +f: {We.Is.first(Task.hand(w)) == False{} : Bool}, h: Quiet(two, bs, u)) -> {We.After(two, Bef(t, xs, w, ys, ss, ck), r, bs) == We.After(two, Aft(t, xs, ys, ss, ck), r, u) : Nats()}:
+  match h:
+    case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +a}}}}}, _}:
+      +l = We.After(two, Bef(t, xs, w, ys, ss, ck), r, bs)
+      %a : {l == [We.Hands(List.append(&2, S.Task, xs, ys), Num(_)), r] : Nats()}
+      %hands(xs, w, ys, We.At(two, bs, G.At.idle()), f) : {l == [_, r] : Nats()}
+      {==}
+
+# LEMMA: so another lane adds nothing
+def other.went(+two: Nat, +t: S.Task, +xs: Tasks(), +w: S.Task, +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, +u: Mm.Buffers, +r: Nat, +f: {We.Is.first(Task.hand(w)) == False{} : Bool}, +h: Quiet(two, bs, u)) -> We.Other.went(two, 0n, Bef(t, xs, w, ys, ss, ck), r, bs, Aft(t, xs, ys, ss, ck), r, u):
+  ({==}, (before.same(two, t, xs, w, ys, ss, ck, bs, u, h), (place.same(two, t, xs, w, ys, ss, ck, bs, u, h), after.same(two, t, xs, w, ys, ss, ck, bs, u, r, f, h))))
