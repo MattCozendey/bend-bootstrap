@@ -171,7 +171,7 @@ def Low.stays(h: Ss.Here, k: Ss.Here, +a: Nat) -> Data:
 def Steers.stay(+h: Ss.Here, +k: Ss.Here) -> Data:
   Gc.And(Low.stays(h, k, Ma.Dist.at()), Gc.And(Low.stays(h, k, Ma.Carry.at()), Low.stays(h, k, Ma.Most.at())))
 
-# the numbers that steer main. The first command sets two of them, and Rt.turn the third one. After the first command they are small
+# the numbers that steer main. The first command sets two of them, and Rt.turn the third one. After the first row they are small
 def Steers(s: Sa.Rest, w: Built, +h: Ss.Here, +k: Ss.Here) -> Data:
   match s w:
     case Sa.Rest.new{} Built{_, _, +pays}:
