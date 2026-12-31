@@ -1181,23 +1181,23 @@ def Notes.past(ps: List<&2, Gc.Spot>, +b: Nat) -> Data:
     case Con{Gc.Spot{+a, _}, rest}:
       Gc.And(Gc.Le(b, a), Notes.past(rest, b))
 
-# with pieces there is a checkpoint. No lane writes before the word b where the memory behind it starts, and the shown cells
+# with pieces there is a checkpoint, and without one no lane has shown a cell or made a note. No lane writes before the word b where the memory behind it starts, and the shown cells
 # before it point only to such ones: so a stop may leave them where they are
 def Check.kept(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +m: U32, cs: S.Cells) -> Data:
   match ck cs:
-    case None{} _:
-      {U32.is_eq(m, G.Mode.many()) == False{} : Bool}
+    case None{} S.Cells{_, +shown, +notes, _}:
+      Gc.And({U32.is_eq(m, G.Mode.many()) == False{} : Bool}, Gc.And({shown == Nil{} : List<&2, Gc.Spot>}, {notes == Nil{} : List<&2, Gc.Spot>}))
     case Some{_} S.Cells{+k, +shown, +notes, +ss}:
       Gc.And(Gc.And(Spaces.past(ss, b), Hp.Spots.apart(List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)), Rt.Layout.old(y), Nat.sub(b, Rt.Layout.old(y)))), Gc.And(Shown.sides(shown, b), Gc.And(Lh.Closed(Shown.low(shown, b), Shown.low(shown, b), k), Gc.And(Shown.real(shown, y), Notes.past(notes, b)))))
 
 def Nursery.words(+c: U32) -> Nat:
   U32.to_nat(U32.shrn(G.Nursery(), U32.to_nat(c)))
 
-# where the nursery of the first lane is when there are no pieces. b: the end of the checkpoint, c: the class
+# where the nursery of the first lane is when there are no pieces, and its old space when there is no checkpoint. b: the end of the checkpoint, c: the class
 def Rested(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +c: U32, s: S.Space) -> Data:
   match ck s:
-    case None{} S.Space{+start, +lim, _, _, _, _}:
-      Gc.And({start == Rt.Layout.start(y) : Nat}, {lim == Rt.Layout.lim(y) : Nat})
+    case None{} S.Space{+start, +lim, _, +old, _, _}:
+      Gc.And({start == Rt.Layout.start(y) : Nat}, Gc.And({lim == Rt.Layout.lim(y) : Nat}, {old == Rt.Layout.old(y) : Nat}))
     case Some{_} S.Space{+start, +lim, _, _, _, _}:
       Gc.And({start == b : Nat}, Gc.Le(Nat.add(Nursery.words(c), b), Nat.add(Rt.Layout.spare(y), lim)))
 
@@ -1299,12 +1299,12 @@ def Halted.places(+y: Rt.Layout, +shown: List<&2, Gc.Spot>, +news: List<&2, Gc.S
           Gc.And(Gc.And(Lh.Cells(shown), Ap.Within(shown, 32n, o)), Hp.Spots.apart(shown, Nat.sub(base, S.Watch.words()), S.Watch.words())))))
 
 # where a stop starts to collect: behind the checkpoint, or, when nobody needs one any more, where one lane does. x: whether the stop is the last one of the turn: 1; or the one before it: 2
-def Halted.from(ck: Maybe<&2, Ss.Call>, +y: Rt.Layout, +b: Nat, +x: U32, +o: Nat, +z: Nat) -> Data:
+def Halted.from(ck: Maybe<&2, Ss.Call>, +y: Rt.Layout, +b: Nat, +x: U32, +shown: List<&2, Gc.Spot>, +o: Nat, +z: Nat) -> Data:
   match ck:
     case None{}:
-      Gc.And({x == 0 : U32}, Gc.And({o == Rt.Layout.start(y) : Nat}, {z == Rt.Layout.old(y) : Nat}))
+      Gc.And({x == 0 : U32}, Gc.And({shown == Nil{} : List<&2, Gc.Spot>}, Gc.And({o == Rt.Layout.start(y) : Nat}, {z == Rt.Layout.old(y) : Nat})))
     case Some{_}:
-      Gc.Alt(Gc.And({U32.is_eq(x, 1) == False{} : Bool}, {o == b : Nat}), Gc.And({x == 1 : U32}, Gc.And({o == Rt.Layout.start(y) : Nat}, {z == Rt.Layout.old(y) : Nat})))
+      Gc.Alt(Gc.And({U32.is_eq(x, 1) == False{} : Bool}, {o == b : Nat}), Gc.And({x == 1 : U32}, Gc.And({shown == Nil{} : List<&2, Gc.Spot>}, Gc.And({o == Rt.Layout.start(y) : Nat}, {z == Rt.Layout.old(y) : Nat}))))
 
 # the lane still watches the frames xs of the call c, but offers none of them. The next collection drops the last ones when there are too many
 def Halted.watched(+c: Ss.Call, +w: Nt.Wd, +xs: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +s: S.Space) -> Data:
@@ -1325,7 +1325,7 @@ def Halted.memory(g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +ws
       Hp.Ex(List<&2, Gc.Spot>, shown => Hp.Ex(List<&2, Gc.Spot>, news => Hp.Ex(List<&2, Gc.Spot>, olds => Hp.Ex(Gc.Regs, r => Hp.Ex(Nat, start => Hp.Ex(Nat, lim => Hp.Ex(Nat, base => Hp.Ex(Nat, o => Hp.Ex(Nat, z => Hp.Ex(Nat, gaps => Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Nat, b => Hp.Ex(U32, x =>
         Gc.And(Gc.And(Halted.places(y, shown, news, olds, start, lim, base, o, z, gaps, r), Gc.And(Halted.regs(n, v, start, lim, base, o, z, gaps, r), Gc.And(S.Arrays.at(0n, n, v, m, S.Space{start, lim, base, o, r, S.Lay{news, olds}}), Gc.And(Ah.Flats(m, Pages.most()), Spaces.pages([S.Lane{0n, S.Space{start, lim, base, o, r, S.Lay{news, olds}}}], y))))),
           Gc.And(Gc.And(S.Holds.all(m, S.Lay{news, olds}, shown, Ss.Call.trees(c), ws), Halted.watched(c, Call.word(c, ws), xs, m, shown, S.Space{start, lim, base, o, r, S.Lay{news, olds}})),
-            Gc.And(Check.at(Prog{bs, n, y, top, two, ms}, q, S.Cells{m, Nil{}, Nil{}, Nil{}}, v, ck, b), Gc.And(S.Link.is(v, two, G.At.last(), x), Gc.And(Halted.from(ck, y, b, x, o, z), Halted.past(ck, b, start)))))))))))))))))))
+            Gc.And(Check.at(Prog{bs, n, y, top, two, ms}, q, S.Cells{m, Nil{}, Nil{}, Nil{}}, v, ck, b), Gc.And(S.Link.is(v, two, G.At.last(), x), Gc.And(Halted.from(ck, y, b, x, shown, o, z), Halted.past(ck, b, start)))))))))))))))))))
 
 # the machine is at the collection for the function of the call c, as Collect of ../../Machine/group.bend leaves it: behind the words of the call is the function, as a place of the runtime
 def Halted.at(g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, x: S.Cpu, +v: Mm.Buffers) -> Data:

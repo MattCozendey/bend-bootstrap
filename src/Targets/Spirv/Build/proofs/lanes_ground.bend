@@ -2,11 +2,8 @@
 # ==========================================
 #
 # E2 and E3 of the memory of many lanes. When the host refuses memory, the first lane goes back to the call that it kept (Back.go of ../../Machine/group.bend). That is right only when the
-# memory of this call is as it was. N.Check.at of lanes_now.bend says what is kept. Four facts more are needed (Held and Clear), or no step keeps it:
-#   in the checkpoint   the words of the call are in its old space, so below the ground
-#   bottom              the bottom frame is as it was
-#   no array            there was none: only a lane without arrays makes a checkpoint
-#   Clear               no place that a lane may write is in the checkpoint: the watched frames and the notes too
+# memory of this call is as it was. Held is N.Check.at of lanes_now.bend for a call, in two parts: what the heap of the checkpoint is (Kept), and what makes it stay (Sure). Clear is the part of N.Check.kept that says
+# that no place that a lane may write is in the checkpoint.
 #
 #   E2.law    what a lane writes in its own places leaves the checkpoint as it was
 #   Back.law  the words that were kept hold the call in the memory of now, with the old space of the checkpoint and nothing else
@@ -66,9 +63,9 @@ def Kept(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(), +v: Mm.
     Gc.And(S.Link.is(v, two, G.At.back(), S.Bytes(a)), Gc.And(S.Link.is(v, two, U32.inc(G.At.back()), fw), Gc.And(Lr.Place.at(n, Ss.Call.fn(c), fw), Gc.And({ws == Hp.Mem.words(List.length(&2, Nt.Wd, ws), m, a) : List<&2, Nt.Wd>},
       Gc.And(Ss.Here.tight(q, h), Gc.And(Ss.Here.all(h, Ss.Call.trees(c), ws), Gc.And(N.Call.goes(c), N.Check.regs(y, two, h, v, m, b)))))))))
 
-# and what it does not say
+# and what makes them stay: N.Check.sure
 def Sure(+y: Rt.Layout, +m: H.Mem(), +b: Nat, +h: Ss.Here, +a: Nat, +ws: H.Mem()) -> Data:
-  Gc.And(Gc.And(Gc.Le(Rt.Layout.old(y), a), Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), b)),
+  Gc.And(Gc.And(Gc.Le(Rt.Layout.old(y), a), Gc.And(Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), b), Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b))),
     Gc.And({Hp.Mem.words(2n, m, Rt.Bottom.frame()) == Hp.Mem.words(2n, Here.mem(h), Rt.Bottom.frame()) : List<&2, Nt.Wd>}, H.Flat.none(Here.mem(h))))
 
 # the checkpoint of the call c below the word b, in the memory m of now
@@ -92,11 +89,16 @@ def Links.same(js: List<&2, U32>, +v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> 
     case Con{+i, rest}:
       Gc.And({S.Link(w, two, i) == S.Link(v, two, i) : Maybe<&2, U32>}, Links.same(rest, v, w, two))
 
-# LAW: it says what the state of the lanes says
+# LAW: it is what the state of the lanes says
 def check(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +v: Mm.Buffers, +c: Ss.Call, +b: Nat, h: Held(g, q, m, v, c, b)) -> N.Check.at(g, q, S.Cells{m, shown, notes, ss}, v, Some{c}, b):
   match g h:
-    case N.Prog{_, +n, +y, _, +two, _} Tuple{+h0, Tuple{+a, Tuple{+fw, Tuple{+ws, Tuple{k, _}}}}}:
-      (h0, (a, (fw, (ws, k))))
+    case N.Prog{_, +n, +y, _, +two, _} Tuple{Ss.Here{+k, +r, +g0, +new, +old}, Tuple{+a, Tuple{+fw, Tuple{+ws, Tuple{Tuple{t0, Tuple{t1, Tuple{t2, Tuple{t3, Tuple{t4, Tuple{t5, Tuple{t6, Tuple{t7, t8}}}}}}}}, s}}}}}:
+      (Ss.Here{k, r, g0, new, old}, (a, (fw, (ws, (t0, (t1, (t2, (t3, (t4, (t5, (t6, (t7, (t8, s)))))))))))))
+
+def held(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +v: Mm.Buffers, +c: Ss.Call, +b: Nat, h: N.Check.at(g, q, S.Cells{m, shown, notes, ss}, v, Some{c}, b)) -> Held(g, q, m, v, c, b):
+  match g h:
+    case N.Prog{_, +n, +y, _, +two, _} Tuple{Ss.Here{+k, +r, +g0, +new, +old}, Tuple{+a, Tuple{+fw, Tuple{+ws, Tuple{t0, Tuple{t1, Tuple{t2, Tuple{t3, Tuple{t4, Tuple{t5, Tuple{t6, Tuple{t7, Tuple{t8, s}}}}}}}}}}}}}:
+      (Ss.Here{k, r, g0, new, old}, (a, (fw, (ws, ((t0, (t1, (t2, (t3, (t4, (t5, (t6, (t7, t8)))))))), s)))))
 
 # Words
 # -----
@@ -246,7 +248,7 @@ def stays.of(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(), +k:
   t: Kept(q, n, y, two, m, v, c, b, h, a, fw, ws), s: Sure(y, m, b, h, a, ws)) -> Gc.And(Kept(q, n, y, two, k, w, c, b, h, a, fw, ws), Sure(y, k, b, h, a, ws)):
   match h l t s:
     case Ss.Here{+hm, Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}, +hg, +new, +old} Tuple{+l0, Tuple{+l1, Tuple{+l2, Tuple{+l3, Tuple{+l4, Tuple{+l5, Tuple{+l6, _}}}}}}}
-      Tuple{Tuple{+t0, +ne}, Tuple{+t1, Tuple{+t2, Tuple{+pl, Tuple{+wm, Tuple{+ti, Tuple{+al, Tuple{+go, Tuple{+r1, Tuple{+r2, Tuple{+r3, Tuple{+r4, Tuple{+t3, Tuple{+t4, Tuple{+t5, Tuple{+t6, +was}}}}}}}}}}}}}}}} Tuple{Tuple{+s1, +s2}, Tuple{+bot, +none}}:
+      Tuple{Tuple{+t0, +ne}, Tuple{+t1, Tuple{+t2, Tuple{+pl, Tuple{+wm, Tuple{+ti, Tuple{+al, Tuple{+go, Tuple{+r1, Tuple{+r2, Tuple{+r3, Tuple{+r4, Tuple{+t3, Tuple{+t4, Tuple{+t5, Tuple{+t6, +was}}}}}}}}}}}}}}}} Tuple{Tuple{+s1, Tuple{+s2, +s3}}, Tuple{+bot, +none}}:
       +lo = Rt.Layout.old(y)
       +ln = List.length(&2, Nt.Wd, ws)
       +lb = K.le.trans(lo, a, b, s1, K.le.trans(a, Nat.add(ln, a), b, K.le.right(ln, a), s2))
@@ -261,7 +263,7 @@ def stays.of(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(), +k:
           (Equal.trans(List<&2, Nt.Wd>, ws, Hp.Mem.words(ln, m, a), Hp.Mem.words(ln, k, a), wm, Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(ln, k, a), Hp.Mem.words(ln, m, a), kw)), (ti, (al, (go, (r1, (r2, (r3, (r4,
             (link.move(v, w, two, U32.add(G.At.back(), 2), S.Bytes(Gc.Wd.place(from)), l3, t3), (link.move(v, w, two, U32.add(G.At.back(), 3), S.Bytes(Gc.Wd.place(to)), l4, t4), (link.move(v, w, two, U32.add(G.At.back(), 4), S.Bytes(top), l5, t5), (link.move(v, w, two, U32.add(G.At.back(), 5), S.Bytes(full), l6, t6),
               Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n0, k, lo), Hp.Mem.words(n0, m, lo), Hp.Mem.words(n0, hm, lo), ko, was))))))))))))))))),
-        ((s1, s2), (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, k, Rt.Bottom.frame()), Hp.Mem.words(2n, m, Rt.Bottom.frame()), Hp.Mem.words(2n, hm, Rt.Bottom.frame()), kb, bot), none)))
+        ((s1, (s2, s3)), (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, k, Rt.Bottom.frame()), Hp.Mem.words(2n, m, Rt.Bottom.frame()), Hp.Mem.words(2n, hm, Rt.Bottom.frame()), kb, bot), none)))
 
 def stays(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +k: H.Mem(), +v: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +b: Nat, +ls: H.Spots(), +l: Links.same(Marks(), v, w, N.Prog.two(g)), +clear: Hp.Spots.apart(ls, Rt.Layout.old(N.Prog.layout(g)), Below(N.Prog.layout(g), b)),
   +low: Hp.Spots.apart(ls, Rt.Bottom.frame(), 2n), wr: S.Wrote(m, k, ls), h: Held(g, q, m, v, c, b)) -> Held(g, q, k, w, c, b):
