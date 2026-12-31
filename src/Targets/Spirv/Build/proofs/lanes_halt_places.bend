@@ -72,7 +72,7 @@ def place(+y: Rt.Layout, +shown: Spots(), +news: Spots(), +olds: Spots(), +start
   Sd.Place(y, start, lim, o, z, gaps, shown, us, First(base), most):
   match r:
     case Gc.Regs{_, _, _, _, _, _, _, _}:
-      (_, (_, ((+b4, (+bs, (+so, (+os, (+sl, +oz))))), ((+cs, +wi), +ap)))) = h
+      (_, (_, ((+b4, (+bs, (+so, (+os, (+sl, (+oz, _)))))), ((+cs, +wi), +ap)))) = h
       (+pl, (+g6, (+g11, +g12))) = n
       +eb = {Equal.sym(Nat, Nat.add(Rl.Watch.back(), First(base)), base, first.back(base, b4)) : {base == Nat.add(Rl.Watch.back(), First(base)) : Nat}}
       +bo = {K.le.trans(base, Rt.Layout.start(y), o, bs, so) : Gc.Le(base, o)}
