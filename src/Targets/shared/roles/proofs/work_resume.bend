@@ -112,31 +112,50 @@ def all.load(js: Gc.Tree, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Her
 # The run
 # -------
 
-# the word of the function g
+# the word of the function g, as a collection keeps it
 def Fun.goto(+g: Nt.Fn) -> Ss.Go:
-  Ss.Go.goto{Nt.Wd.fun{g}}
+  Ss.Go.goto{Nt.Wd.hdr{0n, g}}
+
+# the run z, with u steps left, is at the function f with the words zs
+def Goes(+gs: R.Funs(), +f: Nt.Fn, +zs: Gc.Tree, +h: Ss.Here, +u: Nat, +z: Nt.Res) -> Data:
+  Hp.Ex(T.Mem(), ws => Gc.And({z == Ss.Go.run(u, Fun.goto(f), ws, Ss.Here.state(h), gs) : Nt.Res}, Ss.Here.all(h, zs, ws)))
 
 # the run z, with u steps left, is at the call d
 def At(+x: Ss.Fix, +gs: R.Funs(), +d: Ss.Call, +h: Ss.Here, +u: Nat, +z: Nt.Res) -> Data:
   Hp.Ex(Ss.Go, o => Hp.Ex(T.Mem(), ws => Gc.And({z == Ss.Go.run(u, o, ws, Ss.Here.state(h), gs) : Nt.Res}, St.Call.at(x, d, o, ws, h))))
 
-def resume.with(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +d: Ss.Call, +w: Nt.Wd, +h: Ss.Here, +u: Nat, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(Ss.Call.trees(d)))), +tight: Ss.Here.tight(x, h), +good: Ss.T(Ss.Call.is_good(d)),
-  +e1: {Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), 1n}, [w]) == Some{Nt.Wd.fun{Ss.Call.fn(d)}} : Maybe<&2, Nt.Wd>}, ld: Mc.Loads(h, Rt.Exp.loads(Gc.Tree.count(Ss.Call.trees(d)), Rt.L(0n), 2n), [w], Ss.Call.trees(d))) ->
-  At(x, gs, d, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(Ss.Call.trees(d)))}, [w], Ss.Here.state(h), gs)):
-  match ld:
-    case Tuple{+ws, Tuple{+ew, +all}}:
-      +g = {Ss.Call.fn(d) : Nt.Fn}
-      (Fun.goto(g), (ws, (Do.fun.run(Wo.Fun.resume(b, Gc.Tree.count(Ss.Call.trees(d))), u, [w], Ss.Here.state(h), gs, Gc.Wd.run(u, Nt.Wd.fun{g}, ws, Ss.Here.state(h), gs), found, {==}, (ws, (Nt.Wd.fun{g}, (ew, (e1, {==}))))),
-        (({==}, {==}), (tight, (all, good))))))
+# the code of Fun.resume
+def Code(+zs: Gc.Tree) -> Nt.Ins:
+  Nt.Ins.goto{Nt.Exp.load{Rt.L(0n), 1n}, Rt.Exp.loads(Gc.Tree.count(zs), Rt.L(0n), 2n)}
 
-# FACT c: the call d of the cell w goes on, in one step. u: the steps left
-def resume(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +gs: R.Funs(), +b: Nat, +d: Ss.Call, +w: Nt.Wd, +h: Ss.Here, +u: Nat, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(Ss.Call.trees(d)))), +tight: Ss.Here.tight(x, h), +good: Ss.T(Ss.Call.is_good(d)), +holds: Ss.Here.holds(h, St.Stop.tree(b, Some{d}), w)) ->
-  At(x, gs, d, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(Ss.Call.trees(d)))}, [w], Ss.Here.state(h), gs)):
-  +js = {Ss.Call.trees(d) : Gc.Tree}
-  +n = Gc.Tree.count(js)
-  +g = {Ss.Call.fn(d) : Nt.Fn}
-  +zs = {Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+n, Nt.Fn.rt{Wo.Code.resume(b, n)}}}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.fun{g}}, js}} : Gc.Tree}
-  +live = {Sh.tight.live(x, h, tight) : Ss.Here.live(x, h)}
+def goes.with(+gs: R.Funs(), +b: Nat, +f: Nt.Fn, +zs: Gc.Tree, +w: Nt.Wd, +h: Ss.Here, +u: Nat, +e1: {Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), 1n}, [w]) == Some{Nt.Wd.hdr{0n, f}} : Maybe<&2, Nt.Wd>}, ld: Mc.Loads(h, Rt.Exp.loads(Gc.Tree.count(zs), Rt.L(0n), 2n), [w], zs)) ->
+  Hp.Ex(T.Mem(), ws => Gc.And(Do.Does(Code(zs), u, [w], Ss.Here.state(h), gs, Ss.Go.run(u, Fun.goto(f), ws, Ss.Here.state(h), gs)), Ss.Here.all(h, zs, ws))):
+  match ld:
+    case Tuple{+ws, Tuple{+ew, +all}}: (ws, ((ws, (Nt.Wd.hdr{0n, f}, (ew, (e1, {==})))), all))
+
+# FACT c: the function f of the cell w goes on, in one step
+def loads(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +gs: R.Funs(), +b: Nat, +f: Nt.Fn, +zs: Gc.Tree, +vals: Listed(zs), +w: Nt.Wd, +h: Ss.Here, +u: Nat, +live: Ss.Here.live(x, h), +holds: Ss.Here.holds(h, St.Stop.cell(b, f, zs), w)) ->
+  Hp.Ex(T.Mem(), ws => Gc.And(Do.Does(Code(zs), u, [w], Ss.Here.state(h), gs, Ss.Go.run(u, Fun.goto(f), ws, Ss.Here.state(h), gs)), Ss.Here.all(h, zs, ws))):
+  +n = Gc.Tree.count(zs)
+  +ys = {Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+n, Nt.Fn.rt{Wo.Code.resume(b, n)}}}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{0n, f}}, zs}} : Gc.Tree}
   +has = {Mg.loc.zero(h, w, Nil{}) : {Nt.State.exp(Ss.Here.state(h), Rt.L(0n), [w]) == Some{w} : Maybe<&2, Nt.Wd>}}
-  resume.with(x, gs, b, d, w, h, u, found, tight, good, Tl.head.of(h, Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), 1n}, [w]), Nt.Wd.fun{g}, Sh.load(x, fine, h, live, Nt.Cell.frame{}, {==}, False{}, zs, w, holds, 1n, Gc.Tree.leaf{Nt.Wd.fun{g}}, {==}, {==}, Rt.L(0n), [w], has)),
-    all.load(js, 2n, x, fine, h, live, zs, w, [w], holds, Rt.L(0n), has, {==}, listed.call(d)))
+  goes.with(gs, b, f, zs, w, h, u, Tl.head.of(h, Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), 1n}, [w]), Nt.Wd.hdr{0n, f}, Sh.load(x, fine, h, live, Nt.Cell.frame{}, {==}, False{}, ys, w, holds, 1n, Gc.Tree.leaf{Nt.Wd.hdr{0n, f}}, {==}, {==}, Rt.L(0n), [w], has)),
+    all.load(zs, 2n, x, fine, h, live, ys, w, [w], holds, Rt.L(0n), has, {==}, vals))
+
+def goes.of(+gs: R.Funs(), +b: Nat, +f: Nt.Fn, +zs: Gc.Tree, +w: Nt.Wd, +h: Ss.Here, +u: Nat, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(zs))), a: Hp.Ex(T.Mem(), ws => Gc.And(Do.Does(Code(zs), u, [w], Ss.Here.state(h), gs, Ss.Go.run(u, Fun.goto(f), ws, Ss.Here.state(h), gs)), Ss.Here.all(h, zs, ws)))) ->
+  Goes(gs, f, zs, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(zs))}, [w], Ss.Here.state(h), gs)):
+  match a:
+    case Tuple{+ws, Tuple{+does, +all}}: (ws, (Do.fun.run(Wo.Fun.resume(b, Gc.Tree.count(zs)), u, [w], Ss.Here.state(h), gs, Ss.Go.run(u, Fun.goto(f), ws, Ss.Here.state(h), gs), found, {==}, does), all))
+
+def goes(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +gs: R.Funs(), +b: Nat, +f: Nt.Fn, +zs: Gc.Tree, +vals: Listed(zs), +w: Nt.Wd, +h: Ss.Here, +u: Nat, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(zs))), +live: Ss.Here.live(x, h), +holds: Ss.Here.holds(h, St.Stop.cell(b, f, zs), w)) ->
+  Goes(gs, f, zs, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(zs))}, [w], Ss.Here.state(h), gs)):
+  goes.of(gs, b, f, zs, w, h, u, found, loads(x, fine, gs, b, f, zs, vals, w, h, u, live, holds))
+
+def resume.with(+x: Ss.Fix, +gs: R.Funs(), +d: Ss.Call, +h: Ss.Here, +u: Nat, +z: Nt.Res, +tight: Ss.Here.tight(x, h), +good: Ss.T(Ss.Call.is_good(d)), a: Goes(gs, Ss.Call.fn(d), Ss.Call.trees(d), h, u, z)) -> At(x, gs, d, h, u, z):
+  match a:
+    case Tuple{+ws, Tuple{+e, +all}}: (Fun.goto(Ss.Call.fn(d)), (ws, (e, (({==}, {==}), (tight, (all, good))))))
+
+# FACT c, for a call d. u: the steps left
+def resume(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +gs: R.Funs(), +b: Nat, +d: Ss.Call, +w: Nt.Wd, +h: Ss.Here, +u: Nat, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(Ss.Call.trees(d)))), +tight: Ss.Here.tight(x, h), +good: Ss.T(Ss.Call.is_good(d)), +holds: Ss.Here.holds(h, St.Stop.tree(b, St.Stop.at{d}), w)) ->
+  At(x, gs, d, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(Ss.Call.trees(d)))}, [w], Ss.Here.state(h), gs)):
+  resume.with(x, gs, d, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(Ss.Call.trees(d)))}, [w], Ss.Here.state(h), gs), tight, good, goes(x, fine, gs, b, Ss.Call.fn(d), Ss.Call.trees(d), listed.call(d), w, h, u, found, Sh.tight.live(x, h, tight), holds))

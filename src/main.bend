@@ -151,6 +151,8 @@ import ./Targets/shared/roles/proofs/main_act.bend as RolesMainAct
 import ./Targets/shared/roles/proofs/main_answer.bend as RolesMainAnswer
 import ./Targets/shared/roles/proofs/main_joined.bend as RolesMainJoined
 import ./Targets/shared/roles/proofs/main_pays.bend as RolesMainPays
+import ./Targets/shared/roles/proofs/work_reply.bend as Rwr
+import ./Targets/shared/roles/proofs/work_on.bend as Rwo
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
