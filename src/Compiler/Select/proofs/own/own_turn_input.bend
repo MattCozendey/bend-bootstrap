@@ -3,25 +3,25 @@
 import Base
 import ./own_turn_spec.bend as TsN
 import ./sim_spec.bend as SsQ
-import ../../../Native/impl.bend as Nt
-import ../../../Runtime/impl.bend as Rt
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../turn_spec.bend as Ts
+import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_spec.bend as Ss
+import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ../turn_input.bend as Me9
 import ../rt_kit.bend as Rk
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../sim_run.bend as Sr
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./begin_found.bend as Bf
-import ../turn_bytes.bend as By
 import ../rel.bend as Re
 import ../../../Flow/spec.bend as Fs
+import ../turn_bytes.bend as By
 import ../sim_heap.bend as Sh
 import ./sim_heap.bend as ShQ
-import ../../../Runtime/proofs/gc_input.bend as In
 import ../../../Runtime/proofs/gc_mem.bend as M
+import ../../../Runtime/proofs/gc_input.bend as In
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_fits.bend as Ft
@@ -54,7 +54,7 @@ def last.goes(+own9: Dp9.Deep(), +p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, 
 def Ready(+own9: Dp9.Deep(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +n: Nat, +xs: List<&2, Word(8n)>, +w: Nt.Wd, h: Ss.Here) -> Data:
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      Gc.And(Gc.And(Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old), {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}), Gc.And(Ow.Holds(Dp9.own(own9), z, m, new, old, Gc.Regs.next(r)), Gc.And(Ow.Holds(Dp9.own(own9), Re.Frames.tree(Nil{}), m, new, old, Ts.Turn.frame()),
+      Gc.And(Gc.And(Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old), Bf.Since(Dp9.own(own9), m, fl)), Gc.And(Ow.Holds(Dp9.own(own9), z, m, new, old, Gc.Regs.next(r)), Gc.And(Ow.Holds(Dp9.own(own9), Re.Frames.tree(Nil{}), m, new, old, Ts.Turn.frame()),
         Gc.And(Ow.Holds(Dp9.own(own9), Re.Tree.of(Fs.Bytes.val(xs)), m, new, old, w), Gc.And({Nt.Wd.is_data(w) == True{} : Bool}, Gc.And(By.words(bs, m, a), Gc.And(Gc.Regs.room(r, Nat.add(n, n)), Gc.Le(Nat.add(Nt.Byte.words(By.len(bs)), a), Gc.Regs.hp(r)))))))))
 
 def byte.made(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +k: Nat, +x: Word(8n), +xs: List<&2, Word(8n)>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
@@ -76,7 +76,7 @@ def round.of(+own9: Dp9.Deep(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd
   +old2 = Hp.Old.add(small, Gc.Spot{hp, n}, old)
   +wb = Nt.Byte.words(By.len(bs))
   +le = {low : Gc.Le(Nat.add(wb, a), hp)}
-  ((live2, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, M.get.low(ws, m, hp, Nt.Flat.at(), K.le.trans(2n, 4n, hp, {==}, four)), fe)), ((%Equal.sym(Nt.Wd, Gc.Regs.next(r2), Gc.Regs.next(r), In.next.at(r, Nat.add(n, hp))) : Ow.Holds(Dp9.own(own9), z, m2, new2, old2, _); Ow.keep(Dp9.own(own9), z, m, new, old, m2, new2, old2, keeps, Gc.Regs.next(r), hz) : Ow.Holds(Dp9.own(own9), z, m2, new2, old2, Gc.Regs.next(r2))),
+  ((live2, Bf.since.next(Dp9.own(own9), m, new, old, m2, new2, old2, keeps, fl, M.get.low(ws, m, hp, Nt.Flat.at(), K.le.trans(2n, 4n, hp, {==}, four)), fe)), ((%Equal.sym(Nt.Wd, Gc.Regs.next(r2), Gc.Regs.next(r), In.next.at(r, Nat.add(n, hp))) : Ow.Holds(Dp9.own(own9), z, m2, new2, old2, _); Ow.keep(Dp9.own(own9), z, m, new, old, m2, new2, old2, keeps, Gc.Regs.next(r), hz) : Ow.Holds(Dp9.own(own9), z, m2, new2, old2, Gc.Regs.next(r2))),
     (Ow.keep(Dp9.own(own9), Re.Frames.tree(Nil{}), m, new, old, m2, new2, old2, keeps, Ts.Turn.frame(), hk),
       ((%Me9.tree.con(x, xs, w, dw) : Ow.Holds(Dp9.own(own9), _, m2, new2, old2, Me9.Byte.word(x, w, r)); holds : Ow.Holds(Dp9.own(own9), Re.Tree.of(Fs.Bytes.val(Con{x, xs})), m2, new2, old2, Me9.Byte.word(x, w, r))),
         (Me9.data.word(x, w, dw), (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(bs), M.put.low(ws, wb, m, hp, a, le), words),

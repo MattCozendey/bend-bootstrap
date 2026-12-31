@@ -2,9 +2,9 @@
 
 import Base
 import ../turn_begin.bend as Me9
+import ../../../Runtime/impl.bend as Rt
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
@@ -14,12 +14,12 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../turn_spec.bend as Ts
 import ../../impl.bend as Sl
 import ./begin_found.bend as Bf
-import ../turn_input.bend as Ti
 import ../sim_run.bend as Sr
 import ../../../../Program/impl.bend as Pg
+import ../turn_input.bend as Ti
 import ./own_turn_input.bend as TiN
-import ../turn_bytes.bend as By
 import ../../../Runtime/proofs/gc_mem.bend as M
+import ../turn_bytes.bend as By
 import ../sim_spec.bend as Ss
 import ./frame.bend as Fm
 import ./sim_spec.bend as SsQ
@@ -59,13 +59,13 @@ def start.step(+own9: Dp9.Deep(), +p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(
   Equal.trans(Nt.Res, Ts.Turn.run(1n+p, a, n, Ow.state(Dp9.own(own9), m, r, g), fs), Nt.Ins.run(1n+p, Me9.Run.call(), ls, s2, fs), Ti.Input.run(p, a, n, nil, s2, fs), start.goes(own9, 1n+p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
     Sr.run.jump(p, Nt.Fn.rt{Rt.Rt.input()}, [Rt.L(0n), Rt.L(1n), Rt.W(nil)], ls, s2, fs, [Nt.Wd.adr{a}, Nt.Wd.num{n}, nil], {==}))
 
-def start.ready(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fl: Nt.Wd, +fe: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +live: Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old),
+def start.ready(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fl: Nt.Wd, +fe: Bf.Since(Dp9.own(own9), m, fl), +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +live: Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old),
   hz: Ow.Holds(Dp9.own(own9), z, m, new, old, Gc.Regs.next(r)), words: By.words(i, m, a), room: Gc.Regs.room(r, Nat.add(By.len(i), By.len(i))), low: Gc.Le(Nat.add(Nt.Byte.words(By.len(i)), a), Gc.Regs.hp(r)), four: Gc.Le(Nat.add(2n, Rt.Bottom.frame()), a), free: Ss.T(Ts.Tree.is_free(z))) ->
   TiN.Ready(own9, y, q, max, fl, z, i, a, By.len(i), Nil{}, Nt.Wd.ctor{Pg.Program.name.nil()}, Ss.Here{Me9.Bottom.put(m), r, g, new, old}):
   +wb = Nt.Byte.words(By.len(i))
   +m2 = Me9.Bottom.put(m)
   +stay = Fm.apart(own9, y, fine, q, max, r, g, new, old, live, m)
-  ((live, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, Me9.bottom.flat(m), fe)), (Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz), (Fm.bottom(Dp9.own(own9), m, new, old), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==},
+  ((live, Bf.since.bottom(own9, m, fl, Me9.bottom.flat(m), fe)), (Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz), (Fm.bottom(Dp9.own(own9), m, new, old), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==},
     (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(i), M.put.high(Me9.Bottom.words(), wb, m, Rt.Bottom.frame(), a, four), words), (room, low)))))))
 
 def loop.all(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Bf.Has(fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, ready: TiN.Ready(own9, y, q, max, fl, z, i, a, By.len(i), Nil{}, w, h)) ->

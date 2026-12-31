@@ -2,22 +2,22 @@
 
 import Base
 import ../turn_spec.bend as Me9
-import ../../../Native/impl.bend as Nt
-import ../../../Runtime/impl.bend as Rt
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../rel.bend as Re
 import ../../../Flow/spec.bend as Fs
+import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_spec.bend as Ss
+import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
+import ./begin_found.bend as Bf
 import ./sim_spec.bend as SsQ
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ./begin_found.bend as Bf
 
 def Begun(+own9: Dp9.Deep(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, h: Ss.Here, +w: Nt.Wd) -> Data:
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      Gc.And(Gc.And(Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old), {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}), Gc.And(Gc.Regs.room(r, 0n), Gc.And(Ow.Holds(Dp9.own(own9), z, m, new, old, Gc.Regs.next(r)),
+      Gc.And(Gc.And(Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old), Bf.Since(Dp9.own(own9), m, fl)), Gc.And(Gc.Regs.room(r, 0n), Gc.And(Ow.Holds(Dp9.own(own9), z, m, new, old, Gc.Regs.next(r)),
         Ow.Holds.all(Dp9.own(own9), Re.Pair.trees(Re.Tree.of(Fs.Bytes.val(i)), Re.Frames.tree(Nil{})), m, new, old, [w, Me9.Turn.frame()]))))
 
 law begins:
@@ -38,7 +38,7 @@ law begins:
   for +a: Nat
   for +ws: List<&2, Nt.Wd>
   for +fl: Nt.Wd
-  for +same: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}
+  for +same: Bf.Since(Dp9.own(own9), m, fl)
   for +input: Dp9.Input.is(Dp9.own(own9), y, q, max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})
   for +free: Ss.T(Me9.Tree.is_free(z))
   exs w: Nt.Wd

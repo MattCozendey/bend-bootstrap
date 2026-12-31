@@ -84,6 +84,14 @@ for f in files:
         if base(f) in ('turn_spec','turn_begin','turn_input'):
             t=t.replace('Gc.Funs.in(Rt.Runtime.funs.of(y), fs)','Bf.Has(fs)')
             t=re.sub(r'(?<![\w.])(?:Me9\.)?(run|input|turn)\.found\(y, fs, linked\)',r'Bf.\1(fs, linked)',t)
+            # with the word of the flat arrays goes what the lane never writes
+            t=t.replace('{Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}','Bf.Since(Dp9.own(own9), m, fl)')
+            if n=='round.of':
+                a='Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, '; assert t.count(a)==1
+                t=t.replace(a,'Bf.since.next(Dp9.own(own9), m, new, old, m2, new2, old2, keeps, fl, ')
+            if n=='start.ready':
+                a='Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, '; assert t.count(a)==1
+                t=t.replace(a,'Bf.since.bottom(own9, m, fl, ')
         for h in set(x.split('.')[0] for x in pat.findall(t) if '.' in x):
             if h in imp: used.setdefault(h,imp[h])
         used['Ow']=RP+'own_heap.bend'; used['Dp9']=OUT+'deep.bend'
