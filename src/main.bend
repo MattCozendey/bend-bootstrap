@@ -24,7 +24,8 @@
 # (Targets/Pair/Model/proofs, Targets/Pair/proofs).
 # So are the lemmas on the guard of a WASM machine in a pair: a step that it allows keeps every byte that is not safe to write, one that it
 # forbids does not run, and a call that it lets end is the ordinary one (Targets/Wasm/Model/proofs/guard.bend).
-# The resident SPIR-V machine runs no step that writes where the pair does not let it (Targets/Spirv/Model/proofs/guard.bend).
+# The resident SPIR-V machine runs no step that writes where the pair does not let it (Targets/Spirv/Model/proofs/guard.bend),
+# so a slice keeps the other bytes (drive.bend there).
 # So is the proof that the host of a pair sees only what its coordinator says (Targets/Pair/Model/proofs/follows.bend).
 # And so are the laws of many lanes (Compiler/Select/proofs/lanes_spec.bend): nothing uses them yet, and the module that runs the
 # lanes owes their premises.
@@ -40,7 +41,7 @@ import ./Targets/Pair/Model/proofs/small.bend as PairHostProof
 import ./Targets/Pair/proofs/real.bend as PairStorageProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
 import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
-import ./Targets/Spirv/Model/proofs/guard.bend as SpirvGuardProof
+import ./Targets/Spirv/Model/proofs/drive.bend as SpirvGuardProof
 import ./Targets/Pair/Model/proofs/follows.bend as PairFollowsProof
 import ./Targets/Pair/proofs/packet.bend as PairPacketProof
 import ./Targets/Pair/proofs/slots.bend as PairSlotsProof
