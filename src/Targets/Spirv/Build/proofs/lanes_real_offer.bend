@@ -779,7 +779,7 @@ def root.call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Sn.Call.a(), Frame(), Cpu(
 def now(+l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>, +s: S.Space, +v: Mm.Buffers, +x: S.Cpu, +k: Nt.Wd,
   a: N.Call.at(Nums(), Marks(), 4n, l, c, k, x, v, S.Cells{m, shown, notes, ss}, s), b: S.Vars.cpu(S.Cpu.vars(x, Gr.U(8n)), x), d: S.Cpu.saved(x, v), d0: S.Control.is(v, 0, 0), d1: N.Arrays.none(l, v), e: S.View.same(l, v, v, 8n), q: N.Scan.none(v, 8n), w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, 8n, S.Cells{m, shown, notes, ss}, s)) ->
   N.Lane.goes(Prog(), l, own, c, es, S.Cells{m, shown, notes, ss}, s, v):
-  (x, (x, (v, (v, (m, (0n, (Nil{}, (k, ((q, a), (({==}, ({==}, b)), ((d, (Inl{d0}, d1)), (stay(N.Lane.others(l, Layout(), S.Cells{m, shown, notes, ss}), m), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), ({==}, ((e, both.self(4n, v, 0, Nat.add(Sl2.Slice.links(8n), 96n))), w)))))))))))))))))))
+  (x, (x, (v, (v, (m, (0n, (Nil{}, (k, (False{}, ((q, a), (({==}, ({==}, (b, {==}))), ((d, ((Inl{d0}, Inl{{==}}), d1)), (stay(N.Lane.others(l, Layout(), S.Cells{m, shown, notes, ss}), m), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), ({==}, ((e, both.self(4n, v, 0, Nat.add(Sl2.Slice.links(8n), 96n))), w))))))))))))))))))))
 
 def saved(+l: Nat, +v: Yes(Slice(l)), +pc: U32, a: Yes(Is(U32.add(Start(l), 6), pc)), b: Yes(Is(U32.add(Start(l), 7), 72)), c: Yes(Is(U32.add(Start(l), 8), 76)), d: Yes(Is(U32.add(Start(l), 9), 1)), e: Yes(Is(U32.add(Start(l), 10), 4294967295))) -> S.Cpu.saved(Cpu(pc), V(l)):
   (at(l, 6, pc, v, {==}, a), (at(l, 7, 72, v, {==}, b), (at(l, 8, 76, v, {==}, c), (at(l, 9, 1, v, {==}, d), at(l, 10, 4294967295, v, {==}, e)))))
