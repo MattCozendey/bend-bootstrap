@@ -52,14 +52,14 @@ def app.end(as: List<&2, Fl.Atom>, +d: Bool, +x: R.Cx, +env: Fl.Val, +n: Nat, +u
 # a state that calls the function u of f with the value v of y
 def At(-d: Bool, -f: Dr.Sym, -y: Dr.Sym, -fs: List<&2, Dr.Fr>, -x: R.Cx, -r: D.Rho(), -n: Nat, -u: Cd.Val, -v: Cd.Val, -gs: List<&2, Cd.Frame>) -> Data:
   R.P6(St.Below(fs, x, r, gs), R.Is(D.Sym.den(R.Cx.defs(x), r, f), u), R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), {R.Cx.at(x, n) == Cd.Step.app(R.Cx.defs(x), d, u, v, gs) : Cd.Step},
-    R.Held(x, n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(v)), Sp.Frames.words(gs))), R.Had(x, Cd.Step.app(R.Cx.defs(x), d, u, v, gs), gs))
+    R.Held(x, n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(v)), Sp.Frames.words(gs))), Cs.Hads(x, Cd.Step.app(R.Cx.defs(x), d, u, v, gs), gs))
 
 def tail.ok(~limits: Cfg.Limits, +d: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +u: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>, s: At(d, f, y, fs, x, r, n, u, v, gs)) ->
   R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, Dr.Mode.goes(o), [f, y], Dr.Fin.app{d}), x, env):
-  (+a, (+b, (+c, (+k0, (m, hd))))) = s
+  (+a, (+b, (+c, (+k0, (m, (tp, hd)))))) = s
   +m2 = {(%Cc.add_assoc(Wo.one(u), Wo.one(v), Sp.Frames.words(gs)) : R.Held(x, n, 0n, _); m) : R.Held(x, n, 0n, Nat.add(Wo.one(u), R.Hands(v, gs)))}
   St.ok.use(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, Dr.Mode.goes(o), [f, y], Dr.Fin.app{d}), x, env), h,
-    _ => _ => went => _ => _ => _ => Tl.tail.ok(~limits, Dr.Run.app{d, f, y}, fs, t, o, Dr.Mode.goes(o), [f, y], Dr.Fin.app{d}, x, env, r, n, h, gs, a, Sy.two(u, v), Sy.syms.two(f, y, R.Cx.defs(x), r, u, v, b, c),
+    _ => _ => went => _ => _ => _ => Tl.tail.ok(~limits, Dr.Run.app{d, f, y}, fs, t, o, Dr.Mode.goes(o), [f, y], Dr.Fin.app{d}, x, env, r, n, h, gs, a, Sy.two(u, v), Sy.syms.two(f, y, R.Cx.defs(x), r, u, v, b, c), tp,
       as => ea => ws => go => app.end(as, d, x, env, n, u, v, gs, ea, ws, (%go : R.Went(_, x, n); went), k0, m2, hd)))
 
 # K is stuck
@@ -155,14 +155,14 @@ def pap.when(~limits: Cfg.Limits, b: Bool, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: 
   +eb: {Nt.Bool.is_eq(d, e) == b : Bool}) -> R.Act.is(Dr.Act.when(b, u => Dr.St.args.as(~limits, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, k, p2)), x, env):
   match b:
     case True{}:
-      (+a, (_, (_, (+k0, (m, _))))) = s
+      (+a, (_, (_, (+k0, (m, (tp, _)))))) = s
       +xs = Cd.Val.append(ws, Arg(d, v))
       +fw = Sp.Frames.words(gs)
       +m2 = {Wo.held.by(x, n, 0n, Nat.add(Nat.add(Wo.in(ws), Wo.one(v)), fw), 2n, R.Hands(xs, gs), m, Li.lin([Wo.one(xs), Wo.in(ws), Wo.one(v), fw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}],
         Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.k{2n}}, {==}, (Wo.snoc.le(ws, d, v), {==}))) : R.Held(x, n, 2n, R.Hands(xs, gs))}
       St.ok.use(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.args.as(~limits, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, k, p2), x, env), h,
         tb => _ => went => _ => tk => pl => Ca.args.ok(~limits, cx, k, p2, fs, t, o, x, env, r, n, Cs.st.args(k, p2, fs, t, o, x, env, r, n, tb, gs, a, xs, b2,
-          Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.pap{k, e, ws}, v, gs), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs), k0, pap.yes(d, e, R.Cx.defs(x), k, ws, v, gs, eb)), went, m2, tk, pl), own, kn, w))
+          Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.pap{k, e, ws}, v, gs), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs), k0, pap.yes(d, e, R.Cx.defs(x), k, ws, v, gs, eb)), went, m2, tp, tk, pl), own, kn, w))
     case False{}: stuck.ok(d, f, y, fs, x, env, r, n, Cd.Val.pap{k, e, ws}, v, gs, s, pap.not(d, e, R.Cx.defs(x), k, ws, v, gs, eb))
 
 # A call of a function whose code is known

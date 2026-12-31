@@ -12,6 +12,7 @@ import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_nat.bend as T
 import ./run.bend as N
+import ./run_takes.bend as Tk2
 
 # Words
 # -----
@@ -173,13 +174,6 @@ def eq.self(b: Bool) -> {Cd.Bool.is_eq(b, b) == True{} : Bool}:
     case False{}:
       {==}
 
-def takes.top(fs: List<&2, Fl.Frame>, +E: D.Env, +g: Bool, h: R.True(N.Stack.takes(E, fs, g))) -> R.True(N.Stack.takes(E, fs, N.Stack.top(E, fs))):
-  match fs:
-    case Nil{}:
-      {==}
-    case Con{Fl.Frame{+f, _}, +rest}:
-      K.and.i(Cd.Bool.is_eq(N.Fn.waits(E, f), N.Fn.waits(E, f)), N.Stack.takes(E, rest, N.Fn.gives(E, f)), eq.self(N.Fn.waits(E, f)), K.and.r(Cd.Bool.is_eq(N.Fn.waits(E, f), g), N.Stack.takes(E, rest, N.Fn.gives(E, f)), h))
-
 # A call of K
 # -----------
 
@@ -331,5 +325,5 @@ def made.up(-x: R.Cx, +top: List<&2, Cd.Frame>, +kf: List<&2, Cd.Frame>, h: R.Ma
 
 def stands.of(+x: R.Cx, +g: Bool, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, b: N.Below(R.Cx.env(x), g, fs, kf), h: R.Made(x, kf)) -> N.Stands(x, fs):
   (d, t) = b
-  (kf, ((d, takes.top(fs, R.Cx.env(x), g, t)), h))
+  (kf, ((d, Tk2.top(fs, R.Cx.env(x), g, t)), h))
 
