@@ -104,5 +104,7 @@ VALID, DONE: Link/proofs/valid_up.bend (182; what is valid in a program is valid
   a_program_of_a_small_book asks) and most below 2^16. Validity is said with a host (w = True{}). For a lane without one the runtime is valid too, but that Select's code asks for no pages is not said.
 THE CODE WITH A LIMIT: Program.code has a limit for each try. Coded (lanes_linked.bend): with some limit. lanes_read has both tries (read, read.plain).
 Merged: wip/simspirv 6f14457aa (its lane_named_both.bend needs both_find.bend, which its branch has not: it is back here).
-NEXT: Table of lanes_home_loader.bend (wip/built 25a61e6c2) from Linked.
+TABLE, DONE: Build/proofs/lanes_backs.bend (10,002), `table`: the word 1 of the code is 5, and the word 5 + 42 + i is the place of Back.fn(i), for i below 41, in each memory with the code of the compiler and for any marks.
+  Its text Table is a copy of that in lanes_home_loader.bend of wip/built (25a61e6c2), which is not merged here: keep one of the two when they come together.
+NEXT: the merge onto the base for all, when the supervisor names it.
   shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; a merge of wip/lanesbase takes it away again (seen as one refused def, walk_sel.op.has).
