@@ -3584,6 +3584,7 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
   +hmost => +henv => +hpl => +hfind => +hdat => +hvc_top => +hsi0 => hat0 =>
     +ev : Env = Env{c_src, ds, top, ps, ls, xs, qs, most, ms}
     +cl : Cal = Cal{bank, pc_call, vs_caller, Nil{}}
+    +ef : Env = Env.at(ev, Nt.Fn.rt{u})
     +st : St = St{ws, gs_r, pg}
     +mc : Mch = Mch{cfg, m, gs}
     +ar = Nv.Wds.length(vs_args)
@@ -3599,15 +3600,16 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
         +eat = place.at.unique(Env.n(ev), Nt.Fn.rt{u}, at_f2, at_f, hpl2, hpl)
         +out_f = Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})
         +kc_f = ProgBodyKc(body, ar, at_f)
-        +hb_f : Blk(ev, out_f, m, U32.add(at_f, 1), kc_f) =
-          (%eat : Blk(ev, out_f, m, U32.add(_, 1), ProgBodyKc(body, ar, _)); hb_f2)
+        +hb_f : Blk(ef, out_f, m, U32.add(at_f, 1), kc_f) =
+          (%eat : Blk(ef, out_f, m, U32.add(_, 1), ProgBodyKc(body, ar, _)); hb_f2)
         +hvs_top = K.le.trans(ar, Ex.Out.top(out_f), top, Is.out.top.ins_code.ge(body, ar, Cd.Out{0, ar, Nil{}}), htop_f)
         +hd_sp : Li.Le(Nat.add(Nt.Fn.depth(Nt.Fn.rt{u}, ds), 1n), 15n) =
           Li.le([Nt.Fn.depth(Nt.Fn.rt{u}, ds)], [Li.Two{Li.E.v{0n}, Li.E.k{14n}}], Li.E.a{Li.E.v{0n}, Li.E.k{1n}}, Li.E.k{15n}, (fn.depth.le14(Nt.Fn.rt{u}, ds), Unit{}), {==})
         res = out.weaken(InsBound(nf, body, Env.fs(ev)), FnBound(nf, Env.fs(ev)), nf, ev, cl, body, vs_args, st, mc,
           fn.bound.find(nf, Env.fs(ev), Nt.Fn.rt{u}, Nt.Fn.rt{u}, ar, body, hfind),
-          exec.ins(nf, body, Cd.Out{0, ar, Nil{}}, ev, cl, False{}, vs_args, st, mc, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, ds),
-            (hmost, (henv, (hdat, (hvc_top, hd_sp)))), (hvi, (hvs_top, (htop_f, (hiw_f, hb_f)))), hsi, hat))
+          exec.sub(nf, ev, Nt.Fn.rt{u}, cl, False{}, body, vs_args, st, mc, Nt.Fn.depth(Nt.Fn.rt{u}, ds), (hmost, (henv, (hdat, (hvc_top, hd_sp)))), hsi,
+            +eo2 => +hsi2 => exec.ins(nf, body, Cd.Out{0, ar, Nil{}}, ef, cl, False{}, vs_args, st, mc, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, ds),
+              eo2, (hvi, (hvs_top, (htop_f, (hiw_f, hb_f)))), hsi2, hat)))
         %Equal.sym(U32, U32.mul(2, U32.from_nat(top)), Env.two(ev), etwo) :
           Ss.CallOut(FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, _, bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most)
         res)
