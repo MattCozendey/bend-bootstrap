@@ -529,7 +529,7 @@ def tup(xs,end):
     for x in reversed(xs): end=f"Tuple{{{x}, {end}}}"
     return end
 def whole(op):
-    ps=[p[1:].split(': ',1) for p in tops(op.params)]; nn=[n for n,_ in ps]; k=nn.index('di' if 'di' in nn else 'ov')+1
+    ps=[p[1:].split(': ',1) for p in tops(op.params)]; nn=[n for n,_ in ps]; k=nn.index('di' if 'di' in nn else 'ov' if 'ov' in nn else 'bs')+1
     data,hy=ps[:k],ps[k:]; n=op.name; N=n.replace('_','.'); fs=', '.join('+'+a_ for a_,_ in data); vs=', '.join(a_ for a_,_ in data)
     lam=f"I.Local({op.T(op.n)}, d, g, {op.xt[1]}, y)"
     ty='Unit'
