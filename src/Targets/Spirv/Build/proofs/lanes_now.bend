@@ -653,11 +653,12 @@ def Arrays.none(l: Nat, +w: Mm.Buffers) -> Data:
     case 1n+_:
       S.Words.zero(17n, w, 2)
 
-# HOW FAR THE FIRST LANE IS, for the progress of a turn (./lanes_went.bend): so many turns since the start of its call, or so many before it on the way back, or so many since it began to collect for a call that it then makes again
+# HOW FAR THE FIRST LANE IS, for the progress of a turn (./lanes_went.bend): so many turns since the start of its call, or so many before it on the way back, or so many since it began to collect for a call that it then makes again.
+# last: whether an answer of the host waits behind these turns, which no turn has read yet
 type Far is Data:
-  Far.on{n: Nat}
+  Far.on{n: Nat, last: Bool}
   Far.to{n: Nat}
-  Far.gathers{n: Nat}
+  Far.gathers{n: Nat, last: Bool}
 
 # X, and when i names the number of the first lane, it is f. Each clause of the state that knows the walk of a lane has a form .far with this i, and its plain name asks for no number
 def Asked(i: Maybe<&2, Far>, l: Nat, +f: Far, X: Data) -> Data:
@@ -673,7 +674,7 @@ def Asked(i: Maybe<&2, Far>, l: Nat, +f: Far, X: Data) -> Data:
 def Lane.goes.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   match g:
     case Prog{+bs, +n, +y, +top, +two, +ms}:
-      Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Halfs(), hs => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Asked(i, l, Far.on{j},
+      Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Halfs(), hs => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Asked(i, l, Far.on{j, last},
         Gc.And(Gc.And(Scan.none(u, two), Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(Since(j, Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(Gc.And(Status.now(w, v), Unread(last, w, v)), Arrays.none(l, w))),
           Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Halfs(), ys => Hp.Ex(Mm.Buffers, t => Gc.And(Noted.fine(xs, c, Entries.deep(es, S.Own.depth(own))), Gc.And(Halves.start(ys, hs), Gc.And(Notes.kept(ys, Task.count(own, es, xs), s, w, t),
             Gc.And(Gc.And(Se.Lane.held(l, y, ks, cs, s, m, t, v, two), Scan.same(t, v, two)), Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), s))))))))))))))))))))))
@@ -894,7 +895,7 @@ def Gathers.mode(+v: Mm.Buffers, +two: Nat) -> Data:
 def Lane.gathers.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   match g:
     case Prog{+bs, +n, +y, +top, +two, +ms}:
-      Gc.And(Gc.And({l == 0n : Nat}, {own == None{} : Maybe<&2, S.Own>}), Gc.And(Gathers.mode(v, two), Hp.Ex(S.Cpu, x0 => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Asked(i, l, Far.gathers{j},
+      Gc.And(Gc.And({l == 0n : Nat}, {own == None{} : Maybe<&2, S.Own>}), Gc.And(Gathers.mode(v, two), Hp.Ex(S.Cpu, x0 => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Asked(i, l, Far.gathers{j, last},
         Gc.And(Gc.And(Scan.none(u, two), Gc.And(Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), Gathers.at(n, top, c, x0, x, u))), Gc.And(Steps.on(j, two, x, u, z, w, last), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(Status.now(w, v), Unread(last, w, v))),
           Hp.Ex(List<&2, S.Noted>, xs => Gc.And(Noted.fine(xs, c, Entries.deep(es, 0n)), Gc.And(Gc.And(Se.Lane.held(0n, y, ks, cs, s, m, w, v, two), Scan.same(w, v, two)), Task.words(None{}, c, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), s))))))))))))))))))))
 
@@ -1644,7 +1645,7 @@ def Halted.held(+j: Nat, +ps: List<&2, Gc.Spot>, +w: Mm.Buffers, +v: Mm.Buffers,
 
 # the first lane in a stop of the program at the call c, on its slice v
 def Halts.at.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
-  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{j}, Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Steps.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(Gc.And(Status.now(w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), S.Link.is(v, Prog.two(g), 45, 0))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))))))))))
+  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{j, last}, Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Steps.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(Gc.And(Status.now(w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), S.Link.is(v, Prog.two(g), 45, 0))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))))))))))
 
 def Halts.at(+g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
   Halts.at.far(None{}, g, q, c, ck, v)
