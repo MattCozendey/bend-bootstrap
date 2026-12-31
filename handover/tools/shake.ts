@@ -59,20 +59,16 @@ for (const [p, s] of kept) {
   writeFileSync(join(to, p), ["import Base", ...im, "", ...cs.map((c) => c.text + "\n")].join("\n"));
 }
 const lawFiles = new Set([...kept].flatMap(([p, s]) => [...s].filter((c) => c.kind === "law").map((c) => proofs.get(`${p}:${c.name}`)?.[0]).filter((x): x is string => !!x)));
-// a file of proofs comes after those of the laws that it reaches
-const reach = (p: string, seen = new Set<string>()): Set<string> => { if (!seen.has(p) && kept.has(p)) { seen.add(p); for (const t of get(p).imports.values()) reach(t, seen); } return seen; };
-// only a def that uses a law needs its proof first, not the file that says the law
-const uses = new Map([...kept].map(([q, s]) => {
-  const f = get(q);
-  const laws = [...s].filter((c) => c.kind === "def").flatMap((c) => c.tokens.filter((t) => t !== c.name).flatMap((t): [string, string][] => { const i = t.indexOf("."); const a = i < 0 ? undefined : f.imports.get(t.slice(0, i)); return a ? [[q, t], [a, t.slice(i + 1)]] : [[q, t]]; }));
-  return [q, new Set(laws.map(([a, n]) => (kept.has(a) && get(a).by.get(n)?.some((x) => x.kind === "law") ? proofs.get(`${a}:${n}`)?.[0] : undefined)).filter((x): x is string => !!x))] as const;
-}));
-const needs = new Map([...lawFiles].map((p) => [p, new Set([...reach(p)].flatMap((q) => [...(uses.get(q) ?? [])]).filter((x) => x !== p))]));
-if (process.env.CYCLES) for (const [p, s] of needs) for (const q of s) if (needs.get(q)?.has(p) && p < q) console.log("CYCLE", p, q);
-const order: string[] = []; const place = (p: string, path: string[] = []): void => { if (order.includes(p) || path.includes(p)) return; for (const q of needs.get(p) ?? []) place(q, [...path, p]); order.push(p); };
-[...lawFiles].forEach((p) => place(p));
-// then the files of main.bend in its order, then the roots
-const main = [...get("src/main.bend").imports.values()].filter((p) => kept.has(p));
-const all = [...new Set([...order.filter((p) => !roots.includes(p)), ...main, ...roots])];
+// the proofs come in the order in which src/main.bend loads them: a proof is there after those of the laws that it uses
+const order = new Map<string, number>(); const seen = new Set<string>();
+const visit = (p: string): void => {
+  if (seen.has(p) || !existsSync(join(from, p))) return;
+  seen.add(p);
+  for (const q of get(p).imports.values()) visit(q);
+  order.set(p, order.size);
+};
+visit("src/main.bend");
+const at = (p: string) => order.get(p) ?? order.size;
+const all = [...[...lawFiles].filter((p) => !roots.includes(p)).sort((a, b) => at(a) - at(b)), ...roots];
 writeFileSync(join(to, "root.bend"), ["import Base", ...all.map((p, i) => `import ./${p} as M${i}`), ""].join("\n"));
 console.log(`shaken: ${kept.size} files, ${n} chunks, ${lawFiles.size} files of proofs${missing.length ? `, OPEN: ${missing.join(" ")}` : ""}`);
