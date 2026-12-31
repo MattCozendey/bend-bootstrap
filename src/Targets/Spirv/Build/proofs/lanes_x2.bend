@@ -443,20 +443,26 @@ type Size is Data:
 def Fixed.size(+z: Fixed) -> Size:
   Size{Fixed.g(z), Fixed.x(z), Fixed.most(z), U32.from_nat(List.length(&2, U32, Made.code(Fixed.m(z))))}
 
-# the most turns of the machine that one call takes: a bound of lanes_turns.bend, for buffers of the most pages and the code
-def Calls(m: Size) -> Nat:
-  match m:
-    case Size{+g, _, +most, +code}:
-      +n = {Nat.mul(U32.to_nat(most), N.Page.words()) : Nat}
-      Tn.Most(N.Prog.two(g), n, n, U32.to_nat(code))
+# the most steps of the machine that one call takes: Most of lanes_most_turns.bend, for a number of words that no buffer exceeds. It is one number for all programs
+def Words.of(h: Hp.Ex(Nat, t => Tn.Big(t))) -> Nat:
+  match h:
+    case (+t, _):
+      t
 
-# at most n dispatches from here on until the turn is over, where a is what the lanes do. r: the turns that the first lane has left in its call
-def Rank(+z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers, +n: Nat) -> Data:
-  Hp.Ex(Nat, r => Gc.And(We.Since(t, Calls(Fixed.size(z)), a, r, bs), Rk.Rank(t, Calls(Fixed.size(z)), a, r, bs, n)))
+def Words.most() -> Nat:
+  Words.of(Tn.big())
+
+def Calls() -> Nat:
+  Tn.Most(Words.most())
+
+# at most n dispatches from here on until the turn is over, where a is what the lanes do. f: how far the first lane is in its call (N.Far), and Left says how many turns it has left
+def Rank(+t: N.Turn, +a: S.All, +bs: Mm.Buffers, +n: Nat) -> Data:
+  Hp.Ex(N.Far, f => Gc.And(N.Between.far(Some{f}, t, a, bs), Gc.And(We.Near(Calls(), f), Rk.Rank(t, We.Top(Calls()), a, We.Left(Calls(), f), bs, n))))
+
 def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   match c:
     case Some{+n}:
-      Rank(z, t, a, bs, n)
+      Rank(t, a, bs, n)
     case None{}:
       Unit
 
@@ -466,7 +472,7 @@ def Work(+z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
 
 # how many dispatches a turn takes at most that ends in b steps of Flow
 def Cap(+m: Size, +b: Nat) -> Nat:
-  Rk.Cap(b, Calls(m))
+  Rk.Cap(b, We.Top(Calls()))
 
 # STAND-IN, lanesorder: the number k of Br.Done.law, as a function
 def Done.steps(+m: Size, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
