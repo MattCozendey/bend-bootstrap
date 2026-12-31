@@ -1,5 +1,5 @@
-X2 AND THE FOUR LAWS OF A PROGRAM WITH LANES. Track link3, 2026-12-31, on wip/lanesbase 2134c3811. B = src/Targets/Spirv/Build/proofs.
-PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 30,274 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
+X2 AND THE FOUR LAWS OF A PROGRAM WITH LANES. Track link3, 2026-12-31, on the joined tracks (codec 9d713624b, simrole, lanescells 4864bf752, lanesorder ceb68aa74, lanesslice dea0c7310). B = src/Targets/Spirv/Build/proofs.
+PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 41,477 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
 WHAT THIS MEANS: the laws of the tracks fit together as they are written there. It does NOT mean that they are true: each premise is a statement, and stand-ins are Unit or 0.
 
 THE FILES, from the leaves up
@@ -12,36 +12,32 @@ THE FILES, from the leaves up
  lanes_x2_host.bend, lanes_x2_talk.bend, lanes_x2_serve.bend    the host in the places works and boots, for each status
  lanes_x2_join.bend    any number of dispatches
  lanes_x2_start.bend   the first Next of a driver, and the number of dispatches from a trace
+ lanes_x2_one.bend     the first module alone: what the machine does on one lane, from the runs in Native and in Flow. The machine never ends with 'not done' (Machine/proofs/host/done.bend)
+ lanes_x2_first.bend   First.start.law
+ lanes_x2_lives.bend   Limit.law and Fit.law; `at`: the limits in the turn at hand
  lanes_x2_right.bend   safe, ends, fits, and right through lanes_four.bend
 
 THE PREMISES OF right, WITH THEIR OWNERS
  Data
-  Decodes(w, m)            PROVEN from Built and "the code fits": lanes_x2_bytes.bend `decodes`, for Modules.bytes(True, code), from simoutput's `shaders`
-  Made.fine(m, q)          the lanes run the blocks of q; at most 256 registers; Built (STAND-IN)   what Build/group.bend makes: lanesslice, simspirv
+  Made.fine(m, q)          the lanes run the blocks of q; at most 512 registers (256 values); Built      what Build/group.bend makes: rolemsg, lanesslice
+  Decodes(w, m)            PROVEN from Built and "the code fits": lanes_x2_bytes.bend `decodes`
  Laws, lanes_x2_laws.bend
-  Module.law               what the host starts for the module of many lanes, n * r <= b           lanesslice (needs a count by the kind of a pass)
-  Works.law                X1 with Asked, the sizes, the rank, one more epoch, Room                 simrow and lanescells; rank simrole; Room codec
+  Module.law               what the host starts for the module of many lanes, n * r <= b           lanesslice
+  Works.law                X1 with Asked, the sizes, the rank, one more epoch                      simrow and lanescells; rank simrole
   Works.host.law           the host after it                                                       codec; rank simrole
   Boots.law                a dispatch between two turns, with the first call in it                  lanesorder, simfacts
-  Boots.host.law           the host after it, sizes and the module stay                            lanesorder; the sizes codec
-  Done.law                 after the last call of a turn                                           lanesorder, rolecall
-  Right.law                PROVEN: lanes_x2_legal.bend `proven`, from spirv.right of lanesmajor. The tracks take M.Right from Legal (Data) as often as they want
- Laws, lanes_x2_join.bend and lanes_x2_start.bend
-  First.law, First.host.law, First.start.law    the first module, also when it stays alone for ever    lanesorder, lanesslice
-  Fit.law                  (lanes_x2_laws.bend) with the memory of the law an input that STARTS A TURN has fewer than 2^32 bytes    codec; a fact of numbers
- Stand-ins that are left, all in lanes_x2.bend but the last one. The proofs do not look inside them
-  Rank, Cap       how many dispatches until the turn is over                                    simrole
-  Room            Unit in the end: its clause goes into N.State (lanes_memory.bend First)          codec, lanescells
-  Lives           the live words of a session are at most l, and a function asks for at most m   codec
-  Linked          the code, the places, numbers and marks are those of the bodies of q            lanesslice, simspirv
+  Boots.host.law           the host after it, sizes and the module stay                            lanesorder
+  Done.law                 after the last call of a turn                                           rolecall
+ Laws, lanes_x2_join.bend: First.law, First.host.law    a dispatch of the first module, and the host after it       lanesorder, lanesslice. No owner yet: a dispatch that begins behind a call (Behind)
+ Law, lanes_x2_one.bend: Native.law    the first module on one lane does what the source says in Native. With a driver that has limits it is `runs` of lanes_session.bend, and the pages of the start are not more than the most.
+                                       With a free driver it also says: no end for want of memory before the first turn, and the grows that are left are granted. OPEN       lanesslice, rolemsg
+ Law, lanes_x2_first.bend: Ahead.law   k steps of the first lane are enough from the start to the first call                  lanesorder
+ Stand-ins that are left, all in lanes_x2.bend. The proofs do not look inside them
+  Linked          the code, the places, numbers and marks are those of the bodies of q            READY: lanes_linked_prog.bend of wip/rolemsg; it goes in when that branch is joined
   Dispatch.most   the most steps of a dispatch; Built says that Made.b is this number             lanesslice
-  Done.steps      the k of Done.law as a function                                               rolecall
-  Alone.steps     the dispatches of a run that stays in the first module (lanes_x2_start.bend)    lanesorder
- Limit.law (lanes_x2_right.bend): with the memory of the law there is a limit (Limited)             codec
+  Done.steps      the k of Done.law as a function                                               READY: lanes_done_steps.bend of wip/rolecall; it goes in when that branch is joined
 
-NOT A STAND-IN ANY MORE: First. Its text says how the rest ends if the module never changes (Rest.one, the theorem of today from that point on) and where the program is: Ahead, with Early of lanes_solo.bend (wip/lanesorder
- b33469c31, that one file is taken unchanged), or Behind, the premises of `first` of lanes_first.bend.
- First.start.law: to be joined from `runs` of lanes_session.bend (wip/lanesslice), when that file is in the base. Its premise `valid` is false today for programs with lanes; workroom writes the right one.
+NOT A PREMISE ANY MORE: Right.law (proven, lanes_x2_legal.bend), First.start.law, Limit.law, Fit.law. NOT A STAND-IN ANY MORE: First, Rank, Cap, Calls (lanes_turns.bend), Lives, Alone.steps. Room is out: Root.limits of N.State has its clause.
 
 MISFITS FOUND ON THE WAY, all told to the owners
  1 lanes_first.bend gave a last dispatch of 0 lanes; X1 needs 1. Repaired by lanesslice (r = 0, w = 1n).
@@ -57,3 +53,6 @@ MISFITS FOUND ON THE WAY, all told to the owners
  12 A dispatch has at most 64 lanes (simrow asks for it): Lanes.fine.
  13 The lanes run the program with its blocks joined (Js.New), not the source program: Made.fine with the source's blocks was false for real books. The run is that of X.Joined now, and lanes_x2_right.bend goes to the source with says and back of join_turns.bend. New premise Small: is_ok of the source program (a book that is too large gets other modules).
  7 The number of dispatches may depend on the program, the pages and the run, not on the rounds, grants and order of the driver.
+ 14 Made.fine asked for at most 256 registers. The compiler allows 256 values, and a value has two registers: 512 (rolemsg).
+ 15 Nothing said that buffer 3 has the code in the whole run, but N.State has N.Loaded, so the first call in Boots could not give the state. Sized and First say it now (Coded).
+ 16 A turn can get stuck after its input. The run ends with "no result" then, and so does Flow (rolecall, lanesorder).
