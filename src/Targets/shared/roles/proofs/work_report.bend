@@ -51,7 +51,7 @@ def Told.fine(+u: Ro.Talk, +ds: Calls()) -> Data:
 
 # WHAT THE MESSAGE IS FOR THE LIST ws: the calls ds are done, with the values vs
 def Report(+r: Sa.Role, +u: Ro.Talk, +ws: Li.Tab(), +ns: List<&2, Ro.Note>, +s: Ro.Sent, +z: Nt.State) -> Data:
-  Hp.Ex(Calls(), ds => Hp.Ex(Vals(), vs => Gc.And(Told.fine(u, ds), Gc.And(Sa.Dones.fine(ds, vs, Sa.Role.cuts(r), Ch.Role.bs(r), ws),
+  Hp.Ex(Calls(), ds => Hp.Ex(Vals(), vs => Gc.And(Gc.And(Told.fine(u, ds), Sa.Work.talk(u)), Gc.And(Sa.Dones.fine(ds, vs, Sa.Role.cuts(r), Ch.Role.bs(r), ws),
     Gc.And(Sp.Notes.tell(ns, Rev(ds), List.reverse(&2, Maybe<&2, Fl.Val>, vs), s), Sa.Work.is_at(r, Sp.Talk.ends(Ticks(ds), Sp.Talk.with(u, s)), z, Ro.Table.cut(~Pa.Offer, Ticks(ds), ws)))))))
 
 # the host reads the message in the state z
@@ -81,9 +81,9 @@ def fine.keeps(r: Sa.Role, +u: Ro.Talk, +js: Calls(), +ds: Calls(), +qs: Th.Next
   match r h g:
     case Sa.Role{_, _, _, +s, +cs, _} Ss.Here{+m, +g, +e, +new, +old} Tuple{_, Tuple{+ss, Tuple{_, Tuple{a, _}}}}: fine.has(u, cs, js, ds, qs, ss, m, a)
 
-def last.fine(r: Sa.Role, +u: Ro.Talk, +ws: Li.Tab(), +js: Calls(), +c: Sa.Stop, +ds: Calls(), +vs: Vals(), +qs: Th.Nexts(), +w: Nt.Wd, +h: Ss.Here, g: Sp.Work.last(r, u, ws, js, c, ds, vs, qs, w, h)) -> Gc.And(Told.fine(u, ds), Sa.Dones.fine(ds, vs, Sa.Role.cuts(r), Ch.Role.bs(r), ws)):
+def last.fine(r: Sa.Role, +u: Ro.Talk, +ws: Li.Tab(), +js: Calls(), +c: Sa.Stop, +ds: Calls(), +vs: Vals(), +qs: Th.Nexts(), +w: Nt.Wd, +h: Ss.Here, g: Sp.Work.last(r, u, ws, js, c, ds, vs, qs, w, h)) -> Gc.And(Gc.And(Told.fine(u, ds), Sa.Work.talk(u)), Sa.Dones.fine(ds, vs, Sa.Role.cuts(r), Ch.Role.bs(r), ws)):
   match r g:
-    case Sa.Role{+x, +gs, +b, +s, +cs, +q} Tuple{Tuple{a, _}, Tuple{f, _}}: (fine.keeps(Sa.Role{x, gs, b, s, cs, q}, u, js, ds, qs, h, a), f)
+    case Sa.Role{+x, +gs, +b, +s, +cs, +q} Tuple{Tuple{a, _}, Tuple{f, Tuple{_, Tuple{_, Tuple{_, t}}}}}: ((fine.keeps(Sa.Role{x, gs, b, s, cs, q}, u, js, ds, qs, h, a), t), f)
 
 def status.asks(+es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +z: Nt.State, +e: Nt.Res, +ee: {e == Nt.Res.ret{Nt.Status.more(), z} : Nt.Res}, +rd: {Nt.State.read(z) == Some{Ro.Tell.bytes(Tell(es, ns))} : Maybe<&2, T.Bytes()>}) -> {Ri.Status(e) == Asks(es, ns, z) : Nt.Turn}:
   %Equal.sym(Nt.Res, e, Nt.Res.ret{Nt.Status.more(), z}, ee) : {Ri.Status(_) == Asks(es, ns, z) : Nt.Turn}
@@ -91,7 +91,7 @@ def status.asks(+es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +z: Nt.State, +
   {==}
 
 def says.of(+names: B.Names, +prog: Nt.Program, +r: Sa.Role, +u: Ro.Talk, +ws: Li.Tab(), +w: Nt.Turn, +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +s: Ro.Sent, +z: Nt.State, +ds: Calls(), +vs: Vals(), +ew: {w == Asks(es, ns, z) : Nt.Turn}, +sm: Sp.Tell.is_small(Tell(es, ns)), +rd: {Nt.State.read(z) == Some{Ro.Tell.bytes(Tell(es, ns))} : Maybe<&2, T.Bytes()>}, +en: Reads(names, prog, u, es, s, z),
-  +nt: Sp.Notes.tell(ns, Rev(ds), List.reverse(&2, Maybe<&2, Fl.Val>, vs), s), +at: Sa.Work.is_at(r, Sp.Talk.ends(Ticks(ds), Sp.Talk.with(u, s)), z, Ro.Table.cut(~Pa.Offer, Ticks(ds), ws)), h: Gc.And(Told.fine(u, ds), Sa.Dones.fine(ds, vs, Sa.Role.cuts(r), Ch.Role.bs(r), ws))) -> Says(names, prog, r, u, ws, w):
+  +nt: Sp.Notes.tell(ns, Rev(ds), List.reverse(&2, Maybe<&2, Fl.Val>, vs), s), +at: Sa.Work.is_at(r, Sp.Talk.ends(Ticks(ds), Sp.Talk.with(u, s)), z, Ro.Table.cut(~Pa.Offer, Ticks(ds), ws)), h: Gc.And(Gc.And(Told.fine(u, ds), Sa.Work.talk(u)), Sa.Dones.fine(ds, vs, Sa.Role.cuts(r), Ch.Role.bs(r), ws))) -> Says(names, prog, r, u, ws, w):
   (a, b) = h
   (es, (ns, (s, (z, (ew, (sm, (rd, (en, (ds, (vs, (a, (b, (nt, at)))))))))))))
 
