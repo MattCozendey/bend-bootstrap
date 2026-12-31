@@ -23,6 +23,7 @@ import ./lane_heap.bend as Lh
 import ./lane_own.bend as Lo
 import ./lane_marked.bend as Mk
 import ./gc_sim.bend as Sm
+import ./gc_lin.bend as L
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -89,6 +90,30 @@ def each.con(+m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +d
     case Inr{Tuple{+ds, Tuple{+d, Tuple{+y, Tuple{r, p}}}}} Inr{Tuple{+es, Tuple{e, Tuple{+z, Tuple{r2, q}}}}}:
       Inr{(ds, (d, (Sp.Tree.con{y, z}, ((r, (%Ah.dir.of.same(m, es, ds, e, d) : A.Rep(_, xs, z); r2)), (p, q)))))}
 
+def Holds.all(zs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +dp: Nat, +wb: Nt.Wd, ws: List<&2, Nt.Wd>) -> Data:
+  match zs ws:
+    case Sp.Tree.nil{} Nil{}:
+      Unit
+    case Sp.Tree.con{x, rest} Con{w, more}:
+      Sp.And(Holds(x, m, new, old, ks, dp, wb, w), Holds.all(rest, m, new, old, ks, dp, wb, more))
+    case _ _:
+      Empty
+
+def all.each(zs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +dp: Nat, +wb: Nt.Wd, ws: List<&2, Nt.Wd>, h: Holds.all(zs, m, new, old, ks, dp, wb, ws)) -> Holds.each(zs, m, new, old, ks, dp, wb, ws):
+  match zs ws h:
+    case Sp.Tree.nil{} Nil{} _:
+      Inl{Unit{}}
+    case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{a, b}:
+      each.con(m, new, old, ks, dp, wb, x, rest, w, more, a, all.each(rest, m, new, old, ks, dp, wb, more, b))
+    case Sp.Tree.nil{} Con{+w, +more} e:
+      Empty.absurd(Holds.each(Sp.Tree.nil{}, m, new, old, ks, dp, wb, Con{w, more}), e)
+    case Sp.Tree.con{+x, +rest} Nil{} e:
+      Empty.absurd(Holds.each(Sp.Tree.con{x, rest}, m, new, old, ks, dp, wb, Nil{}), e)
+    case Sp.Tree.leaf{+x} +ws0 e:
+      Empty.absurd(Holds.each(Sp.Tree.leaf{x}, m, new, old, ks, dp, wb, ws0), e)
+    case Sp.Tree.cell{+t, +d, +xs} +ws0 e:
+      Empty.absurd(Holds.each(Sp.Tree.cell{t, d, xs}, m, new, old, ks, dp, wb, ws0), e)
+
 def leaf(+v: Nt.Wd, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +dp: Nat, +wb: Nt.Wd, +w: Nt.Wd, h: Holds(Sp.Tree.leaf{v}, m, new, old, ks, dp, wb, w)) -> Sees(Sp.Tree.leaf{v}, m, new, old, ks, dp, wb, w):
   match h:
     case Inl{p}: p
@@ -144,6 +169,9 @@ def plain(+z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spots(), 
       Inl{p}
     case Inr{Tuple{+ds, Tuple{dir, Tuple{+y, Tuple{r, Tuple{p, _}}}}}}:
       Inr{(ds, (dir, (y, (r, p))))}
+
+def leaf.word(+v: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spots(), +dp: Nat, +wb: Nt.Wd, +w: Nt.Wd, h: Holds(Sp.Tree.leaf{v}, m, new, old, ks, dp, wb, w)) -> Sp.Holds(Sp.Tree.leaf{v}, m, new, old, w):
+  L.fst(Lo.Sees(Sp.Tree.leaf{v}, m, new, old, ks, w), Unit, leaf(v, m, new, old, ks, dp, wb, w, h))
 
 # What stays
 # ----------
