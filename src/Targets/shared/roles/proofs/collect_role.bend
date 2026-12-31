@@ -68,9 +68,9 @@ def fine.both(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core
 
 def ask.small(-n: Nat, +a: Nat, h: Ck.Asks(n, a)) -> {Nt.Nat.fits(a) == True{} : Bool}:
   (_, small) = h
-  Ft.fits.le(a, Sp.Ask.most(), small)
+  Ft.fits.le(a, Ft.Ask.wide(), small)
 
-def ask.le(-n: Nat, -a: Nat, h: Ck.Asks(n, a)) -> Sp.Le(a, U32.to_nat(Sp.Ask.most())):
+def ask.le(-n: Nat, -a: Nat, h: Ck.Asks(n, a)) -> Sp.Le(a, U32.to_nat(Ft.Ask.wide())):
   (_, small) = h
   small
 
@@ -269,7 +269,7 @@ def alloc.does(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Cor
   +fz = Cd2.size.fits(Sp.Tree.nil{}, z, vs, ask.few(Sp.Tree.count(Ch.Roots(Sp.Tree.nil{}, z, vs)), Sp.Alloc.words(b), asks))
   Cd2.both.of(res => RowEnds(y, s, m, g, z, vs, ds, b, res), True{}, k, 2n, Sp.Tree.nil{}, z, vs, {==}, y, s, Exp.room(), Nt.Wd.none{}, Code.row(), Cm.Code(True{}, 2n, 0n, s, Exp.room(), Nt.Wd.none{}, Code.row()), ls, {==}, m, r, g, Nil{}, fs, ds, fine.both(y, s, k, fs, core, m, r, g, new, old, u, heap, sl), Sp.Alloc.words(b),
     slots.used(y, s, m, u, sl), slots.low(y, s, m, u, sl), Cd2.size.first(y, s, m, r, g, new, old, k, ls, 0n, u, heap, sl, fz), +top => +r1 => +h => +end => +res => _ => _ => _ => rest => rest,
-    +t => +top => room.exp(b, ask.le(Sp.Tree.count(Ch.Roots(Sp.Tree.nil{}, z, vs)), Sp.Alloc.words(b), asks), t, Nt.Wd.adr{top}), row.stop(y, s, m, g, z, vs, ds, b),
+    +t => +top => room.exp(b, By.alloc.ask(y, fine, b, ask.input(y, b, ask)), t, Nt.Wd.adr{top}), row.stop(y, s, m, g, z, vs, ds, b),
     +top => +at => +m3 => +rg => +h => +w => +end => _ => _ => new2 => row.of(y, fine, s, m, g, z, vs, ds, b, ask, 4n+k, fs, top, at, m3, rg, h, w, new2),
     Ck.out.run(y, s, k, fs, core, m, r, g, new, old, Nil{}, Sp.Tree.nil{}, z, vs, ds, Sp.Alloc.words(b), heap, hold, arr, sl, asks))
 
@@ -288,4 +288,4 @@ def alloc.run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core
   RowEnds(y, s, m, g, z, vs, ds, b, Sp.Fn.run(5n+k, Nt.Fn.rt{Co.Code.alloc(b0)}, [Nt.Wd.num{b}], Cr.St(m, r, g), fs)):
   +fine = L.fst(Sp.Layout.fine(y), Sp.And(Sp.Regs.fit(y, r, new, old), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Ti.Much(g, k)))), heap)
   +small = By.alloc.ask(y, fine, b, ask.input(y, b, le))
-  alloc.fn(y, s, k, fs, b0, found, m, r, g, z, vs, ds, b, ask.input(y, b, le), small, alloc.does(y, s, k, fs, core, m, r, g, new, old, z, vs, ds, b, heap, hold, arr, sl, (few, small), fine, le))
+  alloc.fn(y, s, k, fs, b0, found, m, r, g, z, vs, ds, b, ask.input(y, b, le), small, alloc.does(y, s, k, fs, core, m, r, g, new, old, z, vs, ds, b, heap, hold, arr, sl, (few, Ft.wide.up(Sp.Alloc.words(b), small)), fine, le))

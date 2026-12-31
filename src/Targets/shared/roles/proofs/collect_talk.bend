@@ -8,6 +8,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
@@ -211,7 +212,7 @@ def Goes(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +q: Nat, +fs: Cr.Fs(),
 
 # LEMMA: Rt.collect of a role after its first part. The slots stand for ss before it and when the code c goes on
 def collect.run(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +ss: Th.Seens(), +sl: T.Slots(), +a: Nat, +f: Nt.Fn, +e: Nat, +c: Nt.Ins,
-  +heap: Ck.Heap(y, r, g, new, old, k), +px: Ak.Pure(xs), +pz: Ak.Pure(z), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hx: Ah.Holds.all(xs, m, new, old, ws), +hz: Ah.Holds(z, m, new, old, Sp.Regs.next(r)), +t: Table(s, ss, sl, m, new, old), +room: Room(y, s, Sp.Tree.count(xs)), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Sp.Ask.most())),
+  +heap: Ck.Heap(y, r, g, new, old, k), +px: Ak.Pure(xs), +pz: Ak.Pure(z), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hx: Ah.Holds.all(xs, m, new, old, ws), +hz: Ah.Holds(z, m, new, old, Sp.Regs.next(r)), +t: Table(s, ss, sl, m, new, old), +room: Room(y, s, Sp.Tree.count(xs)), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Ft.Ask.wide())),
   full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, ss, Nat.add(e, a), Cl.Ls(ws, a, f), c)) -> Cd.Ends(P, Cd.Code(Sp.Tree.count(xs), s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs):
   +vs = Trees(ss)
   +n = Sp.Tree.count(xs)

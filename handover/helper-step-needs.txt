@@ -42,16 +42,18 @@ III. STATE OF THE REST (steps.bend b1ce3b8a has A to F, and the four points sent
   1  The chain: PROVEN, work_chain.bend. From what a stretch comes to, the step ends: one of us is wrong, too few steps, given up, or Work.tells with Work.last. With a bound y on the steps of each call, too few means fewer than
      Ne.Most(y, steps(r), near) = (1 + Left) * steps(r) (work_near.bend).
   2  Fuel: was there already (gc_heap.bend, gc_more.bend).
-  3  The calls us of the old talk and of the new one. OPEN, rolecall.
-  4  All us at once, and Offer.gives from Answer.law. OPEN, rolecall.
+  3  The calls us of the old talk and of the new one: PROVEN, work_pull.bend, work_mix.bend, work_one.bend.
+  4  All us at once, and Offer.gives from Answer.law: PROVEN, work_gives.bend, work_notes.bend, work_ended.bend. The whole step: helper_step.bend, step; Wasm.law has the type Work.step.law of steps.bend.
   5  Worker.has after the message: PROVEN, queue_ends.bend done.says.
-  6  From Blocks of pack_spec to Ro.Entries.read, and that a call with no value has no block. OPEN, rolecall (read_cell.bend of rolemsg for one block).
+  6  From Blocks of pack_spec to Ro.Entries.read and Notes.tell: PROVEN, work_blocks.bend, with the premise Owned (a value with a block has no function in it), which rolemsg can add to Blocks. OPEN: Finish.law whole.
   7  A value at the hook is a term: Works.wrong has the case (Job.loose), Kinds.law excludes it for the real call.
-  8  The bound: the sum is in the chain. Known(y, r, us) comes from Ends.law: OPEN, rolecall.
-  9  Next.law: helper.next also says which words stay; queue_calls.bend adds the calls that are done, and at most Room calls wait. OPEN: with Ins.start of simsteps and the collection of workroom, rolecall.
+  8  The bound: PROVEN. The steps: work_ends.bend, from Ends.law. The bytes of the message: work_size.bend, at most (1 + Done.most) times the bytes of the memory of the role.
+  9  Next.law: PROVEN for WASM and SPIR-V with no premise, next_law.bend (wasm, spirv; next for any number of steps from Fu.Big(r) on). It joins work_room_next.bend (workroom), queue_next.bend `next.any` (any number of steps) and work_start.bend (simsteps).
 
 IV. A TRAP: DO NOT TAKE A LAW AS A TEMPLATE PARAMETER (~nx: Next.law(~memory, ~limits, ~steps))
   bend -o makes a wrapper for the general copy of the template. The wrapper has the type of the general copy, and the body of the closed one. Prog.worker and others are recursive with ~limits inside, so the two types are not
   convertible, and the solver refuses the wrapper, with a real proof too (tried with the identity on Work.is_of). A small example without recursion passes, so a small trial does not show it.
   A plain parameter can be used only once, as a function type is no Data. Where a law is used many times, take a list: Many(~memory, ~limits, ~steps, s) of work_chain.bend has the laws s times, and a proven law fills it by
   recursion on s.
+  The same holds for ~bound of Ends.law. So work_ends.bend takes what the law says of one run (Enough), and Wasm.law of helper_step.bend is written for the number None.bound of steps.bend. With the number of the proven
+  Ends.law the same lines (Wasm.paid, Wasm.law) give Work.step.law. The copies of the laws (first, more) come from the proven laws by recursion on their number.

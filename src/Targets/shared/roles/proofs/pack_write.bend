@@ -28,6 +28,9 @@ import ./slots_run.bend as R
 import ./block_spec.bend as S
 import ./block_items.bend as I
 import ./block_laws.bend as Lw
+import ./fits_spec.bend as Fi
+import ./block_fits.bend as Bf
+import ./fits_laws.bend as Fl2
 import ./offer_levels.bend as Lv
 import ./offer_off.bend as Oo
 import ./said_put.bend as Sp
@@ -162,3 +165,40 @@ def value.wrote(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, 
   (Si.write.item(fs, c, ns, o, linked, nf, us, y, fine, l, max, m2, r, g, new, old, live, [S.Entry.val{x}], n, p, s,
       (((good, (%Equal.sym(Nt.Wd, Nt.Mem.get(m2, s), w, gs) : Ah.Holds(Re.Tree.of(x), m2, new, old, _); Ah.keep(Re.Tree.of(x), m, new, old, m2, new, old, kk, w, hold))), Me.get.same(mA, 1n+s, Nt.Wd.num{0n})), {==}),
       L.le.right(1n+n, V(), p, hn), (L.fst(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap), ((%Equal.sym(Nat, Gc.Regs.end(r), end, ee) : Gc.Le(Nat.add(n0, p), _); room.le(n, p, end, hn, want)), L.snd(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap))), q, steps, B.Item.val{S.Val.sent(x)}, ({==}, Unit{})), kk)
+
+# FACT: a value that gets a block has no function
+def Owned(+x: Fl.Val, +run: Nt.Res) -> Data:
+  Gc.Alt(Hp.Ex(Nt.State, t => {run == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}), Fi.Entries.fit([S.Entry.val{x}]))
+
+def value.own(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +c: Nat, +fs: R.Funs(), +ns: Nm.Names, +o: Nt.Ins, +linked: Gc.Funs.in(Bl.Block.funs(c, ns, o), fs), +nf: Ns.Names.fine(ns), +us: List<&2, B.Func>, +x: Fl.Val, +w: Nt.Wd, +good: {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}, +m: T.Mem(),
+  +r1: Gc.Regs, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +ee: {Gc.Regs.end(r) == end : Nat}, +new: Lv.Spots(), +old: Lv.Spots(), +live: Hp.Live(y, l, max, r, g, new, old), +fit: Gc.Regs.fit(y, r1, new, old), +p: Nat, +past: Gc.Le(Hp.Regs.free(y, r1), p), +hold: Ah.Holds(Re.Tree.of(x), m, new, old, w), +n: Nat, +hn: Gc.Le(n, Wk.Value.words()), +want: Gc.Le(Nat.add(Want(), p), end),
+  +q: Nat, +steps: Gc.Le(S.Steps(1n+n, ns), q)) -> Owned(x, Writer(c, q, p, n, Mem(m, p, w), r, g, fs)):
+  +s = {At(p) : Nat}
+  +mA = {Nt.Wds.set(m, s, w) : T.Mem()}
+  +m2 = Mem(m, p, w)
+  +ps = {L.le.up(V(), p) : Gc.Le(p, s)}
+  +se = {in.want(2n+V(), p, end, want, {==}) : Gc.Le(2n+s, end)}
+  +free = free.of(y, fine, r1, new, old, fit, s, K.le.trans(Hp.Regs.free(y, r1), p, s, past, ps), end)
+  +k1 = {I.write.keeps(m, s, w, s, end, new, old, end, free, K.le.refl(s), K.le.trans(1n+s, 2n+s, end, L.le.up(1n, 1n+s), se)) : Ah.Keeps(m, new, old, mA, new, old)}
+  +k2 = {I.write.keeps(mA, 1n+s, Nt.Wd.num{0n}, s, end, new, old, end, free, L.le.up(1n, s), se) : Ah.Keeps(mA, new, old, m2, new, old)}
+  +kk = {Ah.keeps.trans(m, new, old, mA, new, old, m2, new, old, k1, k2) : Ah.Keeps(m, new, old, m2, new, old)}
+  +gs = {Equal.trans(Nt.Wd, Nt.Mem.get(m2, s), Nt.Mem.get(mA, s), w, Me.get.other(mA, 1n+s, s, Nt.Wd.num{0n}, Me.ne.gt(1n+s, s, K.le.refl(1n+s))), Me.get.same(m, s, w)) : {Nt.Mem.get(m2, s) == w : Nt.Wd}}
+  +n0 = {Nat.add(Nat.double(1n+n), Nat.sub(s, p)) : Nat}
+  +ap = {Hp.apart.free(y, fine, r1, new, old, fit, p, n0, past) : Gc.And(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)))}
+  Fl2.block.fits(fs, c, ns, o, linked, nf, us, Nil{}, y, fine, l, max, m2, r, g, new, old, live, [S.Entry.val{x}], n, p, s,
+    (((good, (%Equal.sym(Nt.Wd, Nt.Mem.get(m2, s), w, gs) : Ah.Holds(Re.Tree.of(x), m2, new, old, _); Ah.keep(Re.Tree.of(x), m, new, old, m2, new, old, kk, w, hold))), Me.get.same(mA, 1n+s, Nt.Wd.num{0n})), {==}),
+    L.le.right(1n+n, V(), p, hn), (L.fst(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap), ((%Equal.sym(Nat, Gc.Regs.end(r), end, ee) : Gc.Le(Nat.add(n0, p), _); room.le(n, p, end, hn, want)), L.snd(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap))), q, steps, [B.Item.val{S.Val.sent(x)}], {==})
+
+def is.num(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.ret{Nt.Wd.num{_}, _}:
+      True{}
+    case _:
+      False{}
+
+def owned.yes(+x: Fl.Val, +run: Nt.Res, +n: Nat, +s: Nt.State, +e: {run == Nt.Res.ret{Nt.Wd.num{n}, s} : Nt.Res}, h: Owned(x, run)) -> {Fi.Val.is_own(x) == True{} : Bool}:
+  match h:
+    case Inl{Tuple{+t, +e2}}:
+      K.ff({Fi.Val.is_own(x) == True{} : Bool}, (%e : {False{} == is.num(_) : Bool}; Equal.sym(Bool, is.num(run), False{}, Equal.cong(Nt.Res, Bool, r => is.num(r), run, Nt.Res.ret{Nt.Wd.none{}, t}, e2))))
+    case Inr{Tuple{Tuple{_, own}, _}}:
+      own

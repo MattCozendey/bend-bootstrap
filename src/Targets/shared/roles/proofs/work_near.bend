@@ -127,6 +127,15 @@ def left.less(+y: Nat, a: Sp.Near, b: Sp.Near, w: Within(y, a), +p: Plain(b), h:
       %ek : Gc.Le(1n+Nat.add(Nat.mul(q, 3n+y), After(y, _, j)), Nat.add(Nat.mul(q, 3n+y), After(y, k, i)))
       add.less(Nat.mul(q, 3n+y), After(y, k, j), After(y, k, i), step.less(y, k, i, j, within.of(q, k, i, y, w1), (%Equal.sym(Nat, k, l, ek) : Plain(Sp.Near{0n, _, j}); plain.of(u, l, j, p1)), lt))
 
+# FACT: from a call that runs to the end, also when the call does not go on
+def last.less(+y: Nat, +q: Nat, +i: Nat, +u: Nat, h: Sp.Near.less(Sp.Near{q, 0n, i}, Sp.Near{u, 2n, 0n})) -> Gc.Le(1n+Left(y, Sp.Near{u, 2n, 0n}), Left(y, Sp.Near{q, 0n, i})):
+  match h:
+    case Inl{+lt}: call.less(y, q, u, After(y, 2n, 0n), After(y, 0n, i), kind.most(y, 2n, 0n), lt)
+    case Inr{Tuple{+e, Inl{+lt}}}:
+      %e : Gc.Le(1n+Nat.add(Nat.mul(_, 3n+y), After(y, 2n, 0n)), Nat.add(Nat.mul(q, 3n+y), After(y, 0n, i)))
+      add.less(Nat.mul(q, 3n+y), After(y, 2n, 0n), After(y, 0n, i), kind.less(y, 0n, 2n, i, 0n, {==}, lt))
+    case Inr{Tuple{_, Inr{Tuple{+ek, _}}}}: K.ff(Gc.Le(1n+Left(y, Sp.Near{u, 2n, 0n}), Left(y, Sp.Near{q, 0n, i})), Equal.sym(Bool, True{}, False{}, Equal.cong(Nat, Bool, x => Nat.is_eq(x, 0n), 0n, 2n, ek)))
+
 # Steps
 # -----
 
