@@ -51,12 +51,27 @@ def Call.count(d: Ss.Call) -> Nat:
     case Ss.Call.call{_, _, _, _, _}:
       4n
 
-def run.count(+vs: Fl.Val, +zk: Gc.Tree, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> {Gc.Tree.count(Re.Trees.append(Re.Val.tree(vs, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}})) == 1n+Fl.Val.length(vs) : Nat}:
-  Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})), ~(_ => u => @+z1: Gc.Tree -> {Gc.Tree.count(Re.Trees.append(Re.Val.tree(u, True{}), Gc.Tree.con{z1, Gc.Tree.nil{}})) == 1n+Fl.Val.length(u) : Nat}),
+def held.count(+vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> {Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}:
+  Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})), ~(_ => u => {Gc.Tree.count(Re.Val.tree(u, True{})) == Fl.Val.length(u) : Nat}),
     ~(+_ => {==}),
-    ~(+_ => +_ => +z1 => {==}),
-    ~(+_ => +u => +rest => +g0 => ih => +z1 => Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{z1, Gc.Tree.nil{}})), 1n+Fl.Val.length(rest), ih(Unit{}, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), g0), z1))),
-    vs, Unit{}, good)(zk)
+    ~(+_ => +_ => {==}),
+    ~(+_ => +u => +rest => +g0 => ih => Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(rest, True{})), Fl.Val.length(rest), ih(Unit{}, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), g0)))),
+    vs, Unit{}, good)
+
+def one.more(xs: Gc.Tree, +z: Gc.Tree) -> {Gc.Tree.count(Re.Trees.append(xs, Gc.Tree.con{z, Gc.Tree.nil{}})) == 1n+Gc.Tree.count(xs) : Nat}:
+  match xs:
+    case Gc.Tree.con{_, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Trees.append(rest, Gc.Tree.con{z, Gc.Tree.nil{}})), 1n+Gc.Tree.count(rest), one.more(rest, z))
+    case Gc.Tree.nil{}:
+      {==}
+    case Gc.Tree.leaf{_}:
+      {==}
+    case Gc.Tree.cell{_, _, _}:
+      {==}
+
+def run.count(+vs: Fl.Val, +zk: Gc.Tree, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> {Gc.Tree.count(Re.Trees.append(Re.Val.tree(vs, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}})) == 1n+Fl.Val.length(vs) : Nat}:
+  Equal.trans(Nat, Gc.Tree.count(Re.Trees.append(Re.Val.tree(vs, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}})), 1n+Gc.Tree.count(Re.Val.tree(vs, True{})), 1n+Fl.Val.length(vs), one.more(Re.Val.tree(vs, True{}), zk),
+    Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(vs, True{})), Fl.Val.length(vs), held.count(vs, good)))
 
 def flag.count(d: Bool, +a: Gc.Tree, +b: Gc.Tree, +k: Gc.Tree) -> {Gc.Tree.count(Gc.Tree.con{a, Gc.Tree.con{b, Re.Flag.trees(d, k)}}) == Sl.Fun.words(d) : Nat}:
   match d:
