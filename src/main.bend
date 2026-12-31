@@ -99,9 +99,10 @@ import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
 import ./Compiler/Runtime/proofs/lane_down.bend as LaneDown
+import ./Compiler/Runtime/proofs/lane_majored.bend as LaneMajored
 import ./Compiler/Runtime/proofs/lane_sweep.bend as LaneSweep
 import ./Compiler/Runtime/proofs/lane_scan.bend as LaneScan
-import ./Compiler/Runtime/proofs/lane_gather.bend as LaneGather
+import ./Compiler/Runtime/proofs/lane_gathered.bend as LaneGathered
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_apart.bend as LanesApart
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
@@ -180,8 +181,8 @@ import ./Targets/shared/roles/proofs/work_few.bend as RolesWorkFew
 import ./Targets/shared/roles/proofs/work_collect.bend as RolesWorkCollect
 import ./Targets/shared/roles/proofs/work_uses.bend as RolesWorkUses
 import ./Targets/shared/roles/proofs/work_room_next.bend as RolesWorkRoomNext
-import ./Targets/shared/roles/proofs/work_role.bend as RolesWorkRole
 import ./Targets/shared/roles/proofs/enter_helper.bend as RolesEnterHelper
+import ./Targets/shared/roles/proofs/role_asks.bend as RolesRoleAsks
 import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
 import ./Targets/shared/roles/proofs/said_ask.bend as RolesSaidAsk
 import ./Targets/shared/roles/proofs/offer_whole.bend as RolesOfferWhole
