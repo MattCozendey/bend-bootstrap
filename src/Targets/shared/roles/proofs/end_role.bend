@@ -28,6 +28,7 @@ import ../slots.bend as Sl2
 import ./closed.bend as Cl
 import ./cut_ok.bend as Ck
 import ./main_end_spec.bend as Es
+import ./role_fine.bend as Rf
 import ./state.bend as Sa
 import ./valid_base.bend as Ba
 import ./valid_blocks.bend as Bk
@@ -38,6 +39,8 @@ import ./valid_main_homes.bend as Mh
 import ./valid_main_rt.bend as Tm
 import ./valid_role.bend as R
 import ./valid_roles.bend as Vr
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 # The functions
 # -------------
@@ -92,6 +95,15 @@ def whole.ends(+rs: Cl.Funs(), +ss: Cl.Funs(), +hs: R.Parts(), +y: Rt.Layout, +n
 def Ends(+y: Rt.Layout, +b: Nat, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, src: Rup.Source) -> Data:
   Es.Funs.end(Ss.Fix{Sl2.Layout.role(y), q, max, st, ps}, Sl2.Layout.role(y), Src.funs(src), b, Tu.pays())
 
+# another name of the same layout, for the kernel: it must not open the program to see that the two are one
+def ends.at(~memory: Rt.Layout, +y: Rt.Layout, +e: {y == memory : Rt.Layout}, +b: Nat, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +src: Rup.Source, h: Ends(memory, b, q, max, st, ps, src)) -> Ends(y, b, q, max, st, ps, src):
+  %Equal.sym(Rt.Layout, y, memory, e) : Ends(_, b, q, max, st, ps, src)
+  h
+
+# the functions of a source are one list. In Funs.end the kernel would write out the list again for each function
+def source.list(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Cl.Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names) -> {Ba.All(Vm.Rs(b, memory), ss, Vm.Gl(b, memory, ns), Vm.Hs(~limits, ps, b, memory, ns)) == Src.funs(Vm.Source(~memory, ~limits, ss, ps, b, ns)) : Cl.Funs()}:
+  {==}
+
 def are.of(+r: Cl.Funs(), +rs: Cl.Funs(), +ss: Cl.Funs(), +gl: Cl.Funs(), +ps: R.Parts(), +hs: R.Parts(), h: Ba.Has(r, rs, ss, gl, ps, hs)) -> G.Are(R.Homes(R.New(rs, ss, gl), hs)):
   match h:
     case Tuple{a, _}:
@@ -111,16 +123,15 @@ def made(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: List<&2, Fl.Block>, +ps: 
       +hs = Vm.Hs(~limits, ps, b, memory, ns)
       +has = {Ba.names(r, rs, ss, gl, H.Was(~limits, ps, e), hs, {==}, Tm.same(b, memory), Vm.numbers(b, memory, ns), n,
         H.grown(~limits, Mh.Sites(~limits, ps, 0n, b, Vm.Size(b, ns), ns), ps, e, Ma.Fun.answer(b, Sl2.Slots.of(memory)), {==}, Mh.grown(~limits, ps, 0n, b, Vm.Size(b, ns), ns))) : Ba.Has(r, rs, ss, gl, H.Was(~limits, ps, e), hs)}
+      %source.list(~memory, ~limits, ss, ps, b, ns) : Es.Funs.end(Ss.Fix{Sl2.Layout.role(memory), q, max, st2, ps2}, Sl2.Layout.role(memory), _, b, Tu.pays())
       whole.ends(rs, ss, hs, memory, ns, q, max, st2, ps2, {==}, {==}, G.part.named(Nt.Home.rt{}, R.New(rs, ss, gl), hs, are.of(r, rs, ss, gl, H.Was(~limits, ps, e), hs, has)))
 
 def with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Cl.Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source, +q: Gc.Lim, +max: Nat, +st2: List<&2, Fl.Block>, +ps2: List<&2, Fs.Part>, h: Ends(memory, b, q, max, st2, ps2, Vm.Source(~memory, ~limits, ss, ps, b, ns)), e: {Ma.Main.with(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) ->
   Ends(memory, b, q, max, st2, ps2, src):
   match few e:
     case True{} e:
-      +a = Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Vm.Blocks(b, ns))
-      %Equal.cong(Maybe<&2, Rup.Source>, Rup.Source, r => Maybe.default(&2, Rup.Source, r, a), Some{a}, Some{src}, e) : Ends(memory, b, q, max, st2, ps2, _)
-      %Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Ends(memory, b, q, max, st2, ps2, _)
-      h
+      Rf.src.some(Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Vm.Blocks(b, ns)), src, r => Ends(memory, b, q, max, st2, ps2, r), e,
+        (%Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Ends(memory, b, q, max, st2, ps2, _); h))
     case False{} e:
       K.none.some(Rup.Source, Ends(memory, b, q, max, st2, ps2, src), src, e)
 
@@ -147,7 +158,8 @@ def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl2.
 
 def main.wasm(+p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat, +st2: List<&2, Fl.Block>, +ps2: List<&2, Fs.Part>) ->
   Ends(Tune.layout(), First(~Tune.limits(), p), q, max, st2, ps2, src):
-  main(~Tune.layout(), ~Tune.limits(), {==}, p, ok, src, e, q, max, st2, ps2)
+  ends.at(~Tune.layout(), Tune.layout(), {==}, First(~Tune.limits(), p), q, max, st2, ps2, src,
+    main(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), p, ok, src, e, q, max, st2, ps2))
 
 # FACT: the slots are where the laws want them, and the first distance is small
 def slots.wasm() -> Es.Slots.below(Sl2.Slots.of(Tune.layout()), Sl2.Layout.role(Tune.layout())):

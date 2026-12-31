@@ -29,6 +29,8 @@ import ./work_block_room.bend as Br
 import ./work_round.bend as Wd
 import ./work_step.bend as Ws
 import ./work_turn.bend as Wt
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 def No(+r: Sa.Role, +c: Ss.Call) -> Data:
   {Ws.is.next(r, c) == False{} : Bool}
@@ -77,7 +79,7 @@ def stuck.law(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Wk.Target(memory)) -
 
 # with the numbers of the targets, so that the solver sees them
 def wasm() -> St.Stuck.law(~Tune.layout(), ~Tune.limits(), ~(r => Wk.Steps(r, 3n))):
-  stuck.law(~Tune.layout(), ~Tune.limits(), (La.wasm(), {==}))
+  stuck.law(~Tune.layout(), ~Tune.limits(), (La.wasm(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm())))
 
 def spirv() -> St.Stuck.law(~Tuns.layout(), ~Tuns.limits(), ~(r => Wk.Steps(r, 3n))):
-  stuck.law(~Tuns.layout(), ~Tuns.limits(), (La.spirv(), {==}))
+  stuck.law(~Tuns.layout(), ~Tuns.limits(), (La.spirv(), Bg.fits.at(~Tuns.layout(), Tuns.layout(), {==}, Lf.spirv())))

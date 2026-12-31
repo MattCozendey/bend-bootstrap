@@ -58,6 +58,8 @@ import ./talk_held.bend as Th
 import ./valid_hook.bend as Vh
 import ./valid_roles.bend as Vr
 import ./value_main.bend as Vm
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 def Bls() -> Data:
   List<&2, Fl.Block>
@@ -219,8 +221,8 @@ def cut(~memory: Rt.Layout, ~limits: Cfg.Limits, s: Four(~limits), +fits: V.T(Lm
 # FACT: Cut.law of steps.bend
 def wasm(s: Four(~Tune.limits())) -> Sb.Cut.law(~Tune.layout(), ~Tune.limits(), ~(r => Cs.Big(r))):
   +src => +max => +names => +r => +run => of => +t => +p => +v => +y => +f => +j => +rs => +o => +ws => +h => main => mr => +n =>
-    cut(~Tune.layout(), ~Tune.limits(), s, {==}, La.wasm(), ({==}, ({==}, {==})), src, max, names, r, run, of, t, p, v, y, f, j, rs, o, ws, h, main, mr, n)
+    cut(~Tune.layout(), ~Tune.limits(), s, Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), La.wasm(), ({==}, ({==}, {==})), src, max, names, r, run, of, t, p, v, y, f, j, rs, o, ws, h, main, mr, n)
 
 def spirv(s: Four(~Stu.limits())) -> Sb.Cut.law(~Stu.layout(), ~Stu.limits(), ~(r => Cs.Big(r))):
   +src => +max => +names => +r => +run => of => +t => +p => +v => +y => +f => +j => +rs => +o => +ws => +h => main => mr => +n =>
-    cut(~Stu.layout(), ~Stu.limits(), s, {==}, La.spirv(), ({==}, ({==}, {==})), src, max, names, r, run, of, t, p, v, y, f, j, rs, o, ws, h, main, mr, n)
+    cut(~Stu.layout(), ~Stu.limits(), s, Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), La.spirv(), ({==}, ({==}, {==})), src, max, names, r, run, of, t, p, v, y, f, j, rs, o, ws, h, main, mr, n)

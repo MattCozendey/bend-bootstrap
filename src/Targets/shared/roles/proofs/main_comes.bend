@@ -49,6 +49,8 @@ import ../../../../Compiler/Select/proofs/find.bend as F
 import ../../../../Compiler/Select/proofs/join_blocks.bend as Jb
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ./valid_main.bend as Vm
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 def Bls() -> Data:
   List<&2, Fl.Block>
@@ -142,8 +144,8 @@ def comes(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.
 # with the numbers of the targets, so that the solver sees them
 def wasm(+src: Rup.Source, +max: Nat, +names: Bo.Names, +r: Sa.Role, +q: Fs.Prog, +w: Bytes(), +i: Bytes(), +us: List<&2, Bytes()>, of: Sb.Main.is_of(~Tune.layout(), ~Tune.limits(), src, max, names, r, Ro.Run{q, w, i, us}), +t: Ro.Talk, +p: Sa.Place, +c: Sa.Now, +rs: List<&2, Sa.Row>, +ic: Sb.Now.is_call(c, rs), +o: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here,
   main: Sa.Main.runs(r, Ro.Run{q, w, i, us}, p, c, rs, t, o, ws, h), +n: Nat) -> Comes(~Tune.layout(), ~Tune.limits(), q, src, max, Ro.Run{q, w, i, us}, t, p, c, rs, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r))):
-  comes(~Tune.layout(), ~Tune.limits(), {==}, La.wasm(), src, max, names, r, q, w, i, us, of, t, p, c, rs, ic, o, ws, h, main, n)
+  comes(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), La.wasm(), src, max, names, r, q, w, i, us, of, t, p, c, rs, ic, o, ws, h, main, n)
 
 def spirv(+src: Rup.Source, +max: Nat, +names: Bo.Names, +r: Sa.Role, +q: Fs.Prog, +w: Bytes(), +i: Bytes(), +us: List<&2, Bytes()>, of: Sb.Main.is_of(~Stu.layout(), ~Stu.limits(), src, max, names, r, Ro.Run{q, w, i, us}), +t: Ro.Talk, +p: Sa.Place, +c: Sa.Now, +rs: List<&2, Sa.Row>, +ic: Sb.Now.is_call(c, rs), +o: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here,
   main: Sa.Main.runs(r, Ro.Run{q, w, i, us}, p, c, rs, t, o, ws, h), +n: Nat) -> Comes(~Stu.layout(), ~Stu.limits(), q, src, max, Ro.Run{q, w, i, us}, t, p, c, rs, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r))):
-  comes(~Stu.layout(), ~Stu.limits(), {==}, La.spirv(), src, max, names, r, q, w, i, us, of, t, p, c, rs, ic, o, ws, h, main, n)
+  comes(~Stu.layout(), ~Stu.limits(), Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), La.spirv(), src, max, names, r, q, w, i, us, of, t, p, c, rs, ic, o, ws, h, main, n)
