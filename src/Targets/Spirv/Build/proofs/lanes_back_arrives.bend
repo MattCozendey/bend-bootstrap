@@ -273,10 +273,10 @@ def high(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +start: Nat, +lim: Nat, +old: Nat
 
 # LEMMA places: all that the memory of ./lanes_back_memory.bend needs of the cells behind Clean. m1 is a memory of now
 def places(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +j: Nat, +start: Nat, +lim: Nat, +old: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +hm: Pk.Memory(two, a, Sk.Slots(b), v), +q: Nat, +fq: Wa.Fits16(q), +n: Lr.Nums, +ms: Lw.Marks(), +m1: H.Mem(), +ks: H.Spots(), +hb: Gc.Le(64n, b), +l4: Gc.Le(4n, P(q)), +lj: Gc.Le(1n+j, 8n),
-  +w: Row(b, u, Tb.Cleaned(p, two, a, b, start, lim, old, v)), +en: Bm.Ends(q, ks), +os: Offs(b, ks), t: Se.Spots.told(Con{S.Low.words(), Con{Se.Bottom(), ks}}, n, ms, m1, v), l: Se.Words.told(1n+j, n, ms, m1, u, 1n+b)) -> Se.Spots.told(Bm.Places(b, 1n+j, ks), n, ms, m1, Tb.Cleaned(p, two, a, b, start, lim, old, v)):
+  +w: Row(b, u, Tb.Cleaned(p, two, a, b, start, lim, old, v)), +en: Bm.Ends(q, ks), +os: Offs(b, ks), t: Se.Spots.told(Con{Bm.Flat.spot(), Con{Se.Bottom(), ks}}, n, ms, m1, v), l: Se.Words.told(1n+j, n, ms, m1, u, 1n+b)) -> Se.Spots.told(Bm.Places(b, 1n+j, ks), n, ms, m1, Tb.Cleaned(p, two, a, b, start, lim, old, v)):
   (t1, (t2, t3)) = t
-  +o4 = {Inl{K.le.trans(4n, 64n, 1n+b, {==}, K.le.succ(64n, b, hb))} : Off(b, 0n, 4n)}
-  (words(4n, p, two, a, b, start, lim, old, v, hm, q, fq, n, ms, m1, 0n, l4, o4, t1),
+  +o4 = {Inl{K.le.trans(2n, 64n, 1n+b, {==}, K.le.succ(64n, b, hb))} : Off(b, 1n, 1n)}
+  (words(1n, p, two, a, b, start, lim, old, v, hm, q, fq, n, ms, m1, 1n, K.le.trans(2n, 4n, P(q), {==}, l4), o4, t1),
     (words(2n, p, two, a, b, start, lim, old, v, hm, q, fq, n, ms, m1, 2n, l4, {Inl{K.le.trans(4n, 64n, 1n+b, {==}, K.le.succ(64n, b, hb))} : Off(b, 2n, 2n)}, t2),
       (told(1n+j, 0n, b, n, ms, m1, u, Tb.Cleaned(p, two, a, b, start, lim, old, v), (%Equal.sym(Nat, Nat.add(1n+j, 0n), 1n+j, K.add.zero(1n+j)) : Gc.Le(_, 8n); lj), w, l),
         spots(ks, p, two, a, b, start, lim, old, v, hm, q, fq, n, ms, m1, en, os, t3))))
@@ -316,7 +316,7 @@ def joined(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +es: List<&2, S.Entry>, +id: Na
 
 # WHAT THE STATE SAYS of the cells that the lane may see. v: the buffers of now, u: those of the lane as it parked, m1: a memory of now
 def Seen(+es: List<&2, S.Entry>, +id: Nat, +gs: S.Frames(), +two: Nat, +b: Nat, +q: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +ks: H.Spots(), +m1: H.Mem()) -> Data:
-  Gc.And(Gc.And(Bm.High(v, b), Bm.High(v, Td2.Late(b))), Gc.And(Gc.And(Se.Spots.told(Con{S.Low.words(), Con{Se.Bottom(), ks}}, n, ms, m1, v), Se.Words.told(1n+Bw.Len(es), n, ms, m1, u, 1n+b)),
+  Gc.And(Gc.And(Bm.High(v, b), Bm.High(v, Td2.Late(b))), Gc.And(Gc.And(Se.Spots.told(Con{Bm.Flat.spot(), Con{Se.Bottom(), ks}}, n, ms, m1, v), Se.Words.told(1n+Bw.Len(es), n, ms, m1, u, 1n+b)),
     Gc.And(Gc.And(Bm.Ends(q, ks), A.Apart(ks, [Gc.Spot{b, 960n}])), Gc.And(S.Watched.at(Bw.Frames(es, gs), m1, Bm.Empty.lay(), ks, 1n+b), Nw.Waits.at(u, two, None{}, es, id)))))
 
 def Regs(+k0: Nat, +start: Nat, +lim: Nat, +old: Nat, +end: Nat, +next: Nt.Wd) -> Gc.Regs:

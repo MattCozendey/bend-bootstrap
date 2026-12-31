@@ -101,9 +101,13 @@ def words(+m: H.Mem(), +b: Nat, +c: Nat, +x: Nat, +n: Lr.Nums, +ms: Lw.Marks(), 
 def Empty.lay() -> S.Lay:
   S.Lay{Nil{}, Nil{}}
 
-# what the lane looks at: the words before all cells, the bottom frame, the first k watched frames, and the shown cells ks
+# the word of the arrays
+def Flat.spot() -> Gc.Spot:
+  Gc.Spot{1n, 1n}
+
+# what the lane looks at: the word of the arrays, the bottom frame, the first k watched frames, and the shown cells ks
 def Places(+b: Nat, +k: Nat, +ks: H.Spots()) -> H.Spots():
-  Con{S.Low.words(), Con{Se.Bottom(), Con{Gc.Spot{1n+b, k}, ks}}}
+  Con{Flat.spot(), Con{Se.Bottom(), Con{Gc.Spot{1n+b, k}, ks}}}
 
 # the memory before the two writes, and after them
 def Seen(+q: Nat, +b: Nat, +k: Nat, +ks: H.Spots(), +m1: H.Mem()) -> H.Mem():
@@ -142,12 +146,12 @@ def inside.all(+q: Nat, ks: H.Spots(), h: Ends(q, ks)) -> Lk.Inside(q, ks, ks):
       ((Inl{({==}, {==})}, l), inside.more(q, rest, rest, Gc.Spot{a, n}, inside.all(q, rest, more)))
 
 def inside(+q: Nat, +b: Nat, +k: Nat, +ks: H.Spots(), +le: Gc.Le(4n, Q.times2(13n, q)), h: Ends(q, ks)) -> Lk.Inside(q, Con{Se.Bottom(), ks}, Places(b, k, ks)):
-  ((Inr{Inl{({==}, {==})}}, le), inside.more(q, ks, Con{Se.Bottom(), Con{Gc.Spot{1n+b, k}, ks}}, S.Low.words(), inside.more(q, ks, Con{Gc.Spot{1n+b, k}, ks}, Se.Bottom(), inside.more(q, ks, ks, Gc.Spot{1n+b, k}, inside.all(q, ks, h)))))
+  ((Inr{Inl{({==}, {==})}}, le), inside.more(q, ks, Con{Se.Bottom(), Con{Gc.Spot{1n+b, k}, ks}}, Flat.spot(), inside.more(q, ks, Con{Gc.Spot{1n+b, k}, ks}, Se.Bottom(), inside.more(q, ks, ks, Gc.Spot{1n+b, k}, inside.all(q, ks, h)))))
 
 # the word j of the list is among them
 def list.hit(+b: Nat, +k: Nat, +ks: H.Spots(), +i: Nat, +lo: Gc.Le(1n+b, i), +hi: Gc.Le(1n+i, Nat.add(k, 1n+b))) -> {Lk.Hits(Places(b, k, ks), i) == True{} : Bool}:
   +h = {K.and.i(Nat.is_le(1n+b, i), Nat.is_le(1n+i, Nat.add(k, 1n+b)), lo, hi) : {Lk.Hit(1n+b, k, i) == True{} : Bool}}
-  Lk.hits.on(Lk.Hit(0n, 4n, i), Bool.or(Lk.Hit(2n, 2n, i), Bool.or(Lk.Hit(1n+b, k, i), Lk.Hits(ks, i))), Lk.hits.on(Lk.Hit(2n, 2n, i), Bool.or(Lk.Hit(1n+b, k, i), Lk.Hits(ks, i)), Lk.hits.first(Lk.Hit(1n+b, k, i), Lk.Hits(ks, i), h)))
+  Lk.hits.on(Lk.Hit(1n, 1n, i), Bool.or(Lk.Hit(2n, 2n, i), Bool.or(Lk.Hit(1n+b, k, i), Lk.Hits(ks, i))), Lk.hits.on(Lk.Hit(2n, 2n, i), Bool.or(Lk.Hit(1n+b, k, i), Lk.Hits(ks, i)), Lk.hits.first(Lk.Hit(1n+b, k, i), Lk.Hits(ks, i), h)))
 
 # the frames that are watched in m1 are so in Seen
 def seen(xs: List<&2, S.Frames()>, +q: Nat, +b: Nat, +k: Nat, +ks: H.Spots(), +m1: H.Mem(), +i: Nat, +lo: Gc.Le(1n+b, i), +hi: Gc.Le(Nat.add(List.length(&2, S.Frames(), xs), i), Nat.add(k, 1n+b)), +top: Gc.Le(Nat.add(k, 1n+b), Q.times2(13n, q)),
@@ -196,7 +200,7 @@ def after(+q: Nat, +b: Nat, +k: Nat, +x: Nat, +ks: H.Spots(), +m1: H.Mem(), +n: 
   +w1 = {seen(xs, q, b, k, ks, m1, 1n+b, K.le.refl(1n+b), (%Equal.sym(Nat, List.length(&2, S.Frames(), xs), k, el) : Gc.Le(Nat.add(_, 1n+b), Nat.add(k, 1n+b)); K.le.refl(Nat.add(k, 1n+b))), top, k1, g1, w) : S.Watched.at(xs, m2, Empty.lay(), ks, 1n+b)}
   +k2 = {A.keeps.of(m2, Empty.lay(), ks, ks, Wa.Area(s), (Unit{}, Unit{}), ap, low.apart(start, lim, b, old, r, hb), Kp.more.refl(ks), vs, At.in.area(start, lim, b, old, r, Empty.lay(), k, x)) : H.Keeps(m2, Empty.lay(), ks, Now(q, b, k, x, ks, m1), Empty.lay(), ks)}
   (At.now(Now(q, b, k, x, ks, m1), start, lim, b, old, r, Empty.lay(), k, (K.p2.fst({Nt.Mem.get(Now(q, b, k, x, ks, m1), b) == Nt.Wd.num{k} : Nt.Wd}, {Nt.Mem.get(Now(q, b, k, x, ks, m1), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Td2.found(m2, b, k, x)),
-      (x, (K.p2.snd({Nt.Mem.get(Now(q, b, k, x, ks, m1), b) == Nt.Wd.num{k} : Nt.Wd}, {Nt.Mem.get(Now(q, b, k, x, ks, m1), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Td2.found(m2, b, k, x)), hx)))),
+      (x, (K.p2.snd({Nt.Mem.get(Now(q, b, k, x, ks, m1), b) == Nt.Wd.num{k} : Nt.Wd}, {Nt.Mem.get(Now(q, b, k, x, ks, m1), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Td2.found(m2, b, k, x)), (hx, hk))))),
     ((%Equal.sym(Nat, Nat.add(1n+b, 0n), 1n+b, spot.first(b)) : S.Watched.at(xs, Now(q, b, k, x, ks, m1), Empty.lay(), ks, _);
         Wa.stay(xs, m2, Empty.lay(), ks, vs, 1n+b, k2, At.grows(m2, b, k, x, hb), At.misses(List.length(&2, S.Frames(), xs), b, k, x, 1n+b, K.le.refl(1n+b), (%Equal.sym(Nat, List.length(&2, S.Frames(), xs), k, el) : Gc.Le(Nat.add(_, 1n+b), 959n+b); hi)), w1)),
       words(m2, b, k, x, n, ms, v, q, fq, pg, ll, Td2.small(k, hk), Td2.small(x, hx), e, f, Lk.words(Places(b, k, ks), n, ms, m1, v, q, fq, pg, t))))
