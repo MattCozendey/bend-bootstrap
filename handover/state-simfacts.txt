@@ -138,3 +138,8 @@ STATE-SIM  proofs S3, S4, S5 of the roles (P3, P4, P5). Branch wip/sim, worktree
 
 6. WBOOK (trial program) .cache/merge/out/wbook.bend of wt/sim; it runs here at 8ddea589. The input is ONE byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None (Prog.main) or a link error.
  Build: UNCHECKED=1 REACH=1 bun tools/compile.ts scratch/wbook.bend made/wbook.book, then runModule("bin/seed.wasm", book, wasm). The books of work and keep are made by the same tools/compile.ts. No page limit is set. The cause of "no_result" elsewhere is not known to me.
+
+THE HELPER ON SPIR-V (work_law.bend: spirv.step, spirv)
+ Both targets have the same layout and limits, so Work.step.law and Work.law for WASM are those for SPIR-V, with no copy. spirv.step takes any bound, steps
+ and most, so it fits Wasm.law of work_step.bend (wip/rolecall) as it is. Small book: 6362 of 6362. Nothing else of the step depends on the machine:
+ the machine comes in at goes / is_right of the engine (role_right, roles_right.bend). When one tuning.bend changes alone, both are refused.

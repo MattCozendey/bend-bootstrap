@@ -37,8 +37,12 @@ WHAT trusted_pair CAN SAY THEN, for the user's program and the compiled bin/coor
  c  with an open engine and enough memory for the ordinary program the answer comes, or Short (Shipped, part 3)
  d  unsupported never comes (Shipped, part 4)
  and with quiet: for each driver there is a fuel of the module without Short.
+PREMISE of all of them: the coordinator takes at most N inputs in this run (Few of coord_same.bend, on Tg.answered for same and on Sh.heard for quiet). The
+statement in Lean has it as an explicit premise.
 
 LIMITS THAT THE TEXT MUST SAY
- 1 The fuel of the module is one for each driver, not one for all drivers of a size: its inputs are what the machines answer. T.Right has one for all. The owner has not decided on this.
+ 1 The fuel of the module is one for each driver, not one for all drivers of a size: its inputs are what the machines answer. T.Right has one for all. Accepted by the
+   supervisor, who tells the owner; the head of ship_right.bend says it.
  2 A run in which the coordinator takes more than N = 4,294,967,295 inputs is not covered. talk gives no result then, but the steps go on, so Same is false. The host then runs the ordinary
    program (Raw.fall), so by reading the answer is still right. No law says it.
+   Decided: the premise stays, and talk.bend does not change.

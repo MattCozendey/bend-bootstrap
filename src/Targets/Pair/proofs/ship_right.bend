@@ -4,8 +4,9 @@
 # ../right.bend speaks of the steps of the coordinator. The program that ships has a module in their place (src/coordinator.bend). LEMMA shipped: when
 # the pair of right.bend is right, so is the pair with the module, for each module that says what the steps say (Same).
 #
-# The module has a fuel of its own. Its inputs are what the machines answer, so there is no one fuel for all drivers, and the law says what a run is without
-# it: the module had too little (Short). Then the run is not done, and no answer is wrong.
+# The module has a fuel of its own, one for each driver, and not one for all drivers of a size as in Right of ../../shared/target.bend. This is accepted: its
+# inputs are what the machines answer, so the proof has no one fuel for all of them. The law says what a run is without enough: Short. Then the run is not done, and
+# no answer is wrong. For the module of our builder, Same holds up to 4,294,967,295 inputs of the coordinator (Few of coord_same.bend).
 
 import Base
 import ../../../Shared/proofs/kit.bend as K

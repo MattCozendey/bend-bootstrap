@@ -21,6 +21,7 @@ import ../../../Pair/body.bend as B
 import ../../../Pair/role.bend as Ro
 import ../../../Pair/tuning.bend as Tu
 import ../../../Wasm/tuning.bend as Tune
+import ../../../Spirv/tuning.bend as Spirv
 import ../names.bend as Nm
 import ../worker.bend as Wo
 import ../cut.bend as Cu
@@ -202,3 +203,18 @@ def helper(~bound: Sp.Bounds(~Tune.limits()), ~steps: Sa.Role -> Nat -> Nat -> N
 def helper.here(laws: @+n: Nat -> Many(~Sp.None.bound(), ~Sp.Three, ~Sp.One, n), laws2: @+n: Nat -> Many(~Sp.None.bound(), ~Sp.Three, ~Sp.One, n),
   built: Built(), built2: Built()) -> Sp.Work.law(~Tune.layout(), ~Tune.limits()):
   helper(~Sp.None.bound(), ~Sp.Three, ~Sp.One, laws, laws2, built, built2)
+
+# The helper on SPIR-V
+# --------------------
+#
+# Both targets have the same layout and the same limits, so a law of the low language for one is that for the other: nothing about a role is proven twice.
+# When one of the two tuning.bend changes, these two are refused
+
+def spirv.step(~bound: Sp.Bounds(~Tune.limits()), ~steps: Sa.Role -> Nat -> Nat -> Nat, ~most: Sa.Role -> Nat, h: Sp.Work.step.law(~Tune.layout(), ~Tune.limits(), ~bound, ~steps, ~most)) -> Sp.Work.step.law(~Spirv.layout(), ~Spirv.limits(), ~bound, ~steps, ~most):
+  h
+
+def spirv.step.here(h: Sp.Work.step.law(~Tune.layout(), ~Tune.limits(), ~Sp.None.bound(), ~(r => Sp.Three(r)), ~(r => Sp.One(r)))) -> Sp.Work.step.law(~Spirv.layout(), ~Spirv.limits(), ~Sp.None.bound(), ~(r => Sp.Three(r)), ~(r => Sp.One(r))):
+  spirv.step(~Sp.None.bound(), ~(r => Sp.Three(r)), ~(r => Sp.One(r)), h)
+
+def spirv(h: Sp.Work.law(~Tune.layout(), ~Tune.limits())) -> Sp.Work.law(~Spirv.layout(), ~Spirv.limits()):
+  h
