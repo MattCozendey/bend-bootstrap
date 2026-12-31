@@ -170,7 +170,6 @@ import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
 import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
-import ./Targets/Spirv/Build/proofs/lanes_ends_shown.bend as LanesEndsShown
 import ./Targets/Spirv/Build/proofs/lanes_live_proof.bend as LanesLiveProof
 import ./Targets/Spirv/Build/proofs/lanes_halt_places.bend as LanesHaltPlaces
 import ./Targets/Spirv/Build/proofs/lanes_halt_trees.bend as LanesHaltTrees

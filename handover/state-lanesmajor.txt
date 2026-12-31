@@ -27,7 +27,7 @@ WHAT collect.stop ASKS FOR (who shows Halted must give this)
 AFTER C3 (files in src/Targets/Spirv/Build/proofs)
  lanes_live.bend, lanes_live_proof.bend: Right of the frames where a program waits, from Live (live.right, 1546 of 1546). lanes_right_turn.bend: the three parts as one def (right, spirv.right): 28,095 of 28,095 on a scratch merge
  of wip/simflow 2398938cf and wip/built 64d4bc239. src/main.bend does not import it here: it needs lanes_joined.bend and lanes_live_turn.bend, which are not on this branch. lanesflow replaces the old J.Right and Of.Real by V.Right and V.Real.
- lanes_ends.bend and lanes_ends_shown.bend, src/Compiler/Naive/proofs/anywhere*.bend: true, no premise of anything any more.
+ src/Compiler/Naive/proofs/anywhere*.bend: true, no premise of anything any more. lanes_ends.bend and lanes_ends_shown.bend are deleted: live.right took their place, and has the few lemmas of them that it uses.
  COLLECTIONS WITH A STOP on the text of lanescells (lanes_now.bend):
   lanes_halt_places.bend: place and fits (Halted.places gives Place and Fits of collect.stop), regs (Halted.regs gives the 13 registers of the lane, the other seven of them hold any word). 773 of 773.
   lanes_halt_trees.bend: collect, 4708 of 4708: Halted.places, Holds.all and Halted.watched give Finished of lane_collected.bend, with the flat arrays in the trees.

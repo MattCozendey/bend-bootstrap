@@ -30,10 +30,36 @@ import ./lanes_tasks_steps.bend as G
 import ./lanes_tasks_gets.bend as I
 import ./lanes_wrong.bend as Wr
 import ./lanes_live.bend as V
-import ./lanes_ends.bend as En
 
 def MC() -> Data:
   Maybe<&2, Ss.Call>
+
+# Steps and holes
+# ---------------
+
+def Ev(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step) -> Data:
+  Hp.Ex(Nat, n => {Fl.State.run(n, bs, s) == t : Fl.Step})
+
+def ev.of(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, h: T.Comes(bs, s, t)) -> Ev(bs, s, t):
+  (+n, +e) = h
+  (n, e)
+
+def next.not(-X: Type, +s: Fl.State, +t: Fl.Step, +n: {Rf.is_next(t) == False{} : Bool}, h: {Fl.Step.next{s} == t : Fl.Step}) -> X:
+  K.ft(X, Equal.trans(Bool, True{}, Rf.is_next(t), False{}, Equal.cong(Fl.Step, Bool, z => Rf.is_next(z), Fl.Step.next{s}, t, h), n))
+
+def Next(+bs: P.Bls(), +g: Fl.Frame) -> Data:
+  {Rf.is_next(Fl.Step.ret(bs, Fl.Val.opq{}, [g])) == True{} : Bool}
+
+def hole.at(i: Nat, +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, h: {Nc.Holes.has([0n], i) == False{} : Bool}) -> {Fl.Val.at(Fl.Val.con{x, vs}, i) == Fl.Val.at(Fl.Val.con{y, vs}, i) : Maybe<&2, Fl.Val>}:
+  match i:
+    case 0n:
+      K.ft({Some{x} == Some{y} : Maybe<&2, Fl.Val>}, h)
+    case 1n+(+p):
+      {==}
+
+def got.ends(-I: Type, +k: Nat, +bs: P.Bls(), +f: Nt.Fn, +vs: Fl.Val, +b: Nc.Beside, +x: Fl.Val, w: I & (@+ws: Fl.Val -> @+x: Fl.Val -> Nc.Alike([0n], Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{x, ws}) -> Cc.Ends(k, bs, [0n], b, f, ws, x))) -> Cc.Ends(k, bs, [0n], b, f, vs, x):
+  (_, g) = w
+  g(vs, x, ({==}, +i => h => hole.at(i, Fl.Val.opq{}, x, vs, h)))
 
 # A run that goes on right goes on right from each of its steps
 # -------------------------------------------------------------
@@ -66,7 +92,7 @@ def to.tells(a: V.Ask, +m: Nat, +b: Nat, +bs: P.Bls(), +t: Fl.Step, +u: Fl.Step,
     case V.Ask.waits{+n, +v, +d, +js, +f, +gs}:
       s => l(V.Ask.waits{Nat.add(b, n), v, d, js, f, gs})(stops.to(b, bs, t, u, q, n, v, d, js, f, gs, s))
 
-def live.to(k: Nat, +bs: P.Bls(), +t: Fl.Step, +u: Fl.Step, +h: En.Ev(bs, t, u), l: V.Live(k, bs, t)) -> V.Live(k, bs, u):
+def live.to(k: Nat, +bs: P.Bls(), +t: Fl.Step, +u: Fl.Step, +h: Ev(bs, t, u), l: V.Live(k, bs, t)) -> V.Live(k, bs, u):
   match k:
     case 0n:
       (+b, +q) = h
@@ -90,7 +116,7 @@ def like.never(+n: Nat, +bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, r: Pr.Par(Fl.Sta
     case Inl{+h}:
       l(n)(Equal.trans(Fl.Step, Fl.State.run(n, bs, t), Fl.State.run(n, bs, s), Fl.Step.wrong{}, Equal.sym(Fl.Step, Fl.State.run(n, bs, s), Fl.State.run(n, bs, t), h), e))
     case Inr{Tuple{+c, Tuple{+x, Tuple{+y, Tuple{+fs, Tuple{+p, _}}}}}}:
-      En.next.not(Empty, Fl.State{c, x, fs}, Fl.Step.wrong{}, {==}, Equal.trans(Fl.Step, Fl.Step.next{Fl.State{c, x, fs}}, Fl.State.run(n, bs, s), Fl.Step.wrong{}, Equal.sym(Fl.Step, Fl.State.run(n, bs, s), Fl.Step.next{Fl.State{c, x, fs}}, p), e))
+      next.not(Empty, Fl.State{c, x, fs}, Fl.Step.wrong{}, {==}, Equal.trans(Fl.Step, Fl.Step.next{Fl.State{c, x, fs}}, Fl.State.run(n, bs, s), Fl.Step.wrong{}, Equal.sym(Fl.Step, Fl.State.run(n, bs, s), Fl.Step.next{Fl.State{c, x, fs}}, p), e))
 
 def like.ask(+m: Nat, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, r: Pr.Par(Fl.State.run(n, bs, s), Fl.State.run(n, bs, t)), +u: Fl.State, +d: Ss.Call, +js: P.Fs(), +f: Fl.Frame, +gs: P.Fs(), +w: V.Stops(bs, s, n, u, d, js, f, gs), l: V.Live(1n+m, bs, t)) ->
   Sigma<Fl.Val, y => V.Live(m, bs, Fl.Step.ret(bs, y, Con{f, gs}))>:
@@ -141,7 +167,7 @@ def got.like(+j: Nat, b: Nc.Beside, r: Nc.Beside, +bs: P.Bls(), +f: Fl.Frame, +g
 
 def got.needed(+j: Nat, +bs: P.Bls(), +f: Fl.Frame, +b: Nc.Beside, +r: Nc.Beside, +x: Fl.Val, +gs: P.Fs(), +free: Cc.Free(b), l: Nc.Beside.is_like(b, r), h: V.Live(j, bs, Fl.Step.ret(bs, x, Con{f, gs})), w: Fo.Needed(bs, f, x, b, r, gs)) -> Got(j, bs, T.Offer{f, b}):
   (s, _) = w
-  got.like(j, b, r, bs, f, gs, free, l, live.to(j, bs, Fl.Step.ret(bs, x, Con{f, gs}), Nc.Beside.start(r, Nc.Beside.values(r), Nc.Beside.frames(r, gs)), En.ev.of(bs, Fl.Step.ret(bs, x, Con{f, gs}), Nc.Beside.start(r, Nc.Beside.values(r), Nc.Beside.frames(r, gs)), s), h))
+  got.like(j, b, r, bs, f, gs, free, l, live.to(j, bs, Fl.Step.ret(bs, x, Con{f, gs}), Nc.Beside.start(r, Nc.Beside.values(r), Nc.Beside.frames(r, gs)), ev.of(bs, Fl.Step.ret(bs, x, Con{f, gs}), Nc.Beside.start(r, Nc.Beside.values(r), Nc.Beside.frames(r, gs)), s), h))
 
 def comes.not(+bs: P.Bls(), +t: Fl.Step, l: V.Never(bs, t), w: T.Comes(bs, t, Fl.Step.wrong{})) -> Empty:
   (+n, +e) = w
@@ -159,7 +185,7 @@ def got(o: T.Offer, +j: Nat, +bs: P.Bls(), +x: Fl.Val, +gs: P.Fs(), +fine: G.Fin
   match o:
     case T.Offer{Fl.Frame{+f, +vs}, +b}:
       (+k, +found) = fine
-      got.or(j, k, bs, f, vs, b, x, gs, Cc.find.free(k, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, Nil{}}), [0n], b, found), h, En.got.ends(Nc.Beside.is_one(bs, b), k, bs, f, vs, b, x, Cc.found.needs(bs, k, [0n], f, vs, Fl.Val.opq{}, b, found)))
+      got.or(j, k, bs, f, vs, b, x, gs, Cc.find.free(k, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, Nil{}}), [0n], b, found), h, got.ends(Nc.Beside.is_one(bs, b), k, bs, f, vs, b, x, Cc.found.needs(bs, k, [0n], f, vs, Fl.Val.opq{}, b, found)))
 
 def got.val(+j: Nat, +bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +fine: G.Fine(bs, o), h: Sigma<Fl.Val, y => V.Live(j, bs, Fl.Step.ret(bs, y, Con{T.Offer.frame(o), gs}))>) -> Got(j, bs, o):
   (+y, l) = h
@@ -250,7 +276,7 @@ def takes.enter(b: Maybe<&2, Fl.Block>, +bs: P.Bls(), +vs: Fl.Val, +ws: Fl.Val, 
     case None{}:
       Empty.absurd({False{} == True{} : Bool}, n(0n)({==}))
 
-def takes.fits(g: Fl.Frame, k: Fl.Frame, +bs: P.Bls(), +z: Fl.Val, +ks: P.Fs(), h: Fits(g, k), n: V.Never(bs, Fl.Step.ret(bs, z, Con{k, ks}))) -> En.Next(bs, g):
+def takes.fits(g: Fl.Frame, k: Fl.Frame, +bs: P.Bls(), +z: Fl.Val, +ks: P.Fs(), h: Fits(g, k), n: V.Never(bs, Fl.Step.ret(bs, z, Con{k, ks}))) -> Next(bs, g):
   match g k:
     case Fl.Frame{+f, +vs} Fl.Frame{+i, +ws}:
       (+e, +l) = h
@@ -289,19 +315,19 @@ def run.past(+m: Nat, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +z: Fl.Step, +l: A.T(N
   run.on(m, Nat.sub(n, m), bs, s, z, z, e, Rf.run.end(Nat.sub(n, m), bs, z, x))
 
 def takes.at(st: Nc.Stage, +m: Nat, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +y: Fl.Val, +g: Fl.Frame, +us: P.Fs(), +k: Fl.Frame, +ks: P.Fs(), +fit: Fits(g, k), +a: A.T(Nc.Stage.is_after(st, m, n)), hs: Nc.Stage.holds(st, bs, Con{g, us}, Fl.State.run(m, bs, s)),
-  ht: Nc.Stage.holds(st, bs, Con{k, ks}, Fl.State.run(m, bs, t)), +e: {Fl.State.run(n, bs, s) == Fl.Step.ret(bs, y, Con{g, us}) : Fl.Step}, l: V.Never(bs, t)) -> En.Next(bs, g):
+  ht: Nc.Stage.holds(st, bs, Con{k, ks}, Fl.State.run(m, bs, t)), +e: {Fl.State.run(n, bs, s) == Fl.Step.ret(bs, y, Con{g, us}) : Fl.Step}, l: V.Never(bs, t)) -> Next(bs, g):
   match st:
     case Nc.Stage.more{}:
-      Cc.more.not(En.Next(bs, g), bs, Fl.State.run(m, bs, s), y, g, us, hs, (%Equal.sym(Nat, m, n, K.eq.nat(m, n, a)) : {Fl.State.run(_, bs, s) == Fl.Step.ret(bs, y, Con{g, us}) : Fl.Step}; e))
+      Cc.more.not(Next(bs, g), bs, Fl.State.run(m, bs, s), y, g, us, hs, (%Equal.sym(Nat, m, n, K.eq.nat(m, n, a)) : {Fl.State.run(_, bs, s) == Fl.Step.ret(bs, y, Con{g, us}) : Fl.Step}; e))
     case Nc.Stage.back{+z}:
       takes.fits(g, k, bs, z, ks, fit, never.to(m, bs, t, Fl.Step.ret(bs, z, Con{k, ks}), ht, l))
     case Nc.Stage.stuck{}:
-      K.ft(En.Next(bs, g), Equal.trans(Bool, True{}, is_stuck(Fl.Step.ret(bs, y, Con{g, us})), False{}, Equal.cong(Fl.Step, Bool, z => is_stuck(z), Fl.Step.stuck{}, Fl.Step.ret(bs, y, Con{g, us}),
+      K.ft(Next(bs, g), Equal.trans(Bool, True{}, is_stuck(Fl.Step.ret(bs, y, Con{g, us})), False{}, Equal.cong(Fl.Step, Bool, z => is_stuck(z), Fl.Step.stuck{}, Fl.Step.ret(bs, y, Con{g, us}),
         Equal.trans(Fl.Step, Fl.Step.stuck{}, Fl.State.run(n, bs, s), Fl.Step.ret(bs, y, Con{g, us}), Equal.sym(Fl.Step, Fl.State.run(n, bs, s), Fl.Step.stuck{}, run.past(m, n, bs, s, Fl.Step.stuck{}, a, hs, {==})), e)), ret.stuck(g, bs, y, us)))
     case Nc.Stage.wrong{}:
-      Empty.absurd(En.Next(bs, g), l(m)(ht))
+      Empty.absurd(Next(bs, g), l(m)(ht))
 
-def takes(r: Nc.Beside, +bs: P.Bls(), +fs: P.Fs(), +y: Fl.Val, +k: Fl.Frame, +ks: P.Fs(), +fit: Fits(I.frame(r), k), l: V.Never(bs, Nc.Beside.start(r, Nc.Beside.values(r), Con{k, ks})), w: T.Comes(bs, T.Beside.go(r, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(r, fs)))) -> En.Next(bs, I.frame(r)):
+def takes(r: Nc.Beside, +bs: P.Bls(), +fs: P.Fs(), +y: Fl.Val, +k: Fl.Frame, +ks: P.Fs(), +fit: Fits(I.frame(r), k), l: V.Never(bs, Nc.Beside.start(r, Nc.Beside.values(r), Con{k, ks})), w: T.Comes(bs, T.Beside.go(r, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(r, fs)))) -> Next(bs, I.frame(r)):
   match r:
     case Nc.Beside{+c, +e, _, +g, _, +zs}:
       (+n, +q) = w
