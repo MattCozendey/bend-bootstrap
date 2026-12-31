@@ -160,3 +160,25 @@ STATE-SIM  proofs S3, S4, S5 of the roles (P3, P4, P5). Branch wip/sim, worktree
 
 6. WBOOK (trial program) .cache/merge/out/wbook.bend of wt/sim; it runs here at 8ddea589. The input is ONE byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None (Prog.main) or a link error.
  Build: UNCHECKED=1 REACH=1 bun tools/compile.ts scratch/wbook.bend made/wbook.book, then runModule("bin/seed.wasm", book, wasm). The books of work and keep are made by the same tools/compile.ts. No page limit is set. The cause of "no_result" elsewhere is not known to me.
+
+ENTER (W4, W5), base fc0588e5. All by our solver, small books, 0 refused, 0 unknown.
+  lanes_enter.bend            the statements Enter.law and Enter.top.law
+  lanes_enter_run.bend        517    the run of the rest of Enter in three pieces
+  lanes_enter_control.bend    972    writes to control behind the word 64 keep the registers, the memory and the pages
+  lanes_enter_places.bend     952    where Enter writes, what is there after it
+  lanes_place.bend           1019    the machine finds the place of the function of a held frame
+  lanes_enter_law.bend       2023    PROVEN: Enter.law
+  lanes_enter_top.bend       1802    PROVEN: Enter.top.law
+  lanes_enter_real.bend      1304    one real state for each of the two
+  Not checked: the whole book. These files are not in src/main.bend yet.
+  NEXT, mine: the law that joins Works (takes_text.bend), Begin (first in lanes_begin.bend, later in lanes_again.bend) and Enter. Nobody else has it.
+
+THE LINK WITH THE FLAGS OF FORKS (Turns.law in lanes_block.bend). Read only, nothing proven yet.
+  1. The relation: Link/proofs looks at the high half of a header at about ten places (block 215, cells 2831, exp 4177, ins 187, ins_step 1071 and 1366, ops_op 86, ops_tag size, tests). So no copy: Lr.Nums
+     gets the marks, and Lr.Is of a header becomes Header of lanes_words.bend. Without marks it is the relation of now (plain* of lanes_words.bend), so the four laws stay as they are. The change by hand is
+     small, but the pattern Nums{ps, ls} is about 950 times in 24 files.
+  2. The code: Bodies.flags changes two things in the words of the program: the two flags in the constant of a header, and the bit 128 of a jump that says where it goes (Body.marks). Turn takes the
+     instruction & 127, so it goes the same way; but the decoding of Link/proofs reads & 255 (decode.bend 229). So BodiesIn must hold for these words too.
+  3. A GAP IN THE STATEMENT: nothing in N.Prog.calls, in N.State or in Fits says that the program is in the buffer 3. Fits says only its word 4. The real state of lanes_real_now.bend has a buffer 3 with this
+     word alone, so the state holds where there is no code. Turns.law needs BodiesIn of the flagged program, and that x (Ss.Fix) and g (N.Prog) are of the same source. Lane.law needs it from its state too.
+     This is read, not refuted in the solver.
