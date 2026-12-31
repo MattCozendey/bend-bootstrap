@@ -209,6 +209,7 @@ import ./Targets/Spirv/Link/proofs/lane_floor.bend as LaneFloor
 import ./Targets/Spirv/Link/proofs/ins_hop.bend as LaneHop
 import ./Targets/Spirv/Link/proofs/ins_walk.bend as LaneWalk
 import ./Targets/Spirv/Link/proofs/ins_turns.bend as LaneTurns
+import ./Targets/Spirv/Link/proofs/lane_start.bend as LaneStart
 import ./Targets/Spirv/Build/proofs/lanes_enter_law.bend as LanesEnterLaw
 import ./Targets/Spirv/Build/proofs/lanes_enter_top.bend as LanesEnterTop
 import ./Targets/Spirv/Build/proofs/lanes_enter_real.bend as LanesEnterReal
