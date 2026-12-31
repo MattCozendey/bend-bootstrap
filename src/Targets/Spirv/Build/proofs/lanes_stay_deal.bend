@@ -12,6 +12,7 @@ import ../../../../Shared/proofs/bools.bend as Bo
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
+import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/zones.bend as Zo
 import ../../Machine/proofs/deals.bend as D
@@ -40,6 +41,13 @@ def Bank(t: N.Turn) -> Bool:
 def Cuts(+t: N.Turn, +code: Nat, +arr: Nat, +xs: Dd.Places()) -> Cu.Cuts():
   Dd.Cuts(M.Turn.two(t), Bank(t), Gr.U(M.Turn.w(t)), code, arr, xs)
 
+# the words of the program and of the arrays
+def Code(+bs: Mm.Buffers) -> Nat:
+  U32.to_nat(Maybe.default(&2, U32, W.Size(bs, 3), 0))
+
+def Arrays(+bs: Mm.Buffers) -> Nat:
+  U32.to_nat(Maybe.default(&2, U32, W.Size(bs, 2), 0))
+
 # the form of the deal. The program has the five words before its code
 def Shaped(+t: N.Turn, +code: Nat, +arr: Nat, +xs: Dd.Places(), +ds: D.Deals()) -> Data:
   Gc.And({ds == Cu.Dealt(Cuts(t, code, arr, xs)) : D.Deals()}, Gc.Le(5n, code))
@@ -49,7 +57,7 @@ def Rel() -> Type:
   N.Turn -> Nat -> S.All -> Mm.Buffers -> Dd.Places() -> Data
 
 def Of(-R: Rel()) -> So.Rel():
-  +t => +w0 => +a => +bs => +ds => Hp.Ex(Nat, code => Hp.Ex(Nat, arr => Hp.Ex(Dd.Places(), xs => Gc.And(Shaped(t, code, arr, xs, ds), R(t)(w0)(a)(bs)(xs)))))
+  +t => +w0 => +a => +bs => +ds => Hp.Ex(Dd.Places(), xs => Gc.And(Shaped(t, Code(bs), Arrays(bs), xs, ds), R(t)(w0)(a)(bs)(xs)))
 
 # The word that all lanes read
 # ----------------------------
@@ -92,7 +100,9 @@ def out.at(+two: Nat, +w: Nat, d: M.Disp, +l: Nat, +u: Mm.Buffers, +zs: Zo.Zones
       out.of(n, size, k, two, w, l, u, zs, z, hw, hl, f)
 
 def has(+t: N.Turn, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +ds: D.Deals(), -R: Rel(), +l: Nat, h: Of(R)(t)(w0)(a)(bs)(ds)) -> Wi.Has(D.Zones(l, ds)):
-  (+code, (+arr, (+xs, ((+e, +c), _)))) = h
+  (+xs, ((+e, +c), _)) = h
+  +code = Code(bs)
+  +arr = Arrays(bs)
   %Equal.sym(D.Deals(), ds, Cu.Dealt(Cuts(t, code, arr, xs)), e) : Wi.Has(D.Zones(l, _))
   size4(t, code, arr, xs, l, c)
 
@@ -107,16 +117,18 @@ def out(-R: Rel()) -> So.Out.law(Of(R)):
 # The deal
 # --------
 
-# LAW, open. The places of the memory, with who may write each part: they are apart, and Rel holds of them. code, arr: how long the program and the arrays are
+# LAW, open. The places of the memory, with who may write each part: they are apart, and Rel holds of them
 def Places.law(-R: Rel()) -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Mp.Fits(t, d, bs) -> M.Answered(M.Turn.two(t), bs) -> N.Within(t, 0n, w0, a, bs) ->
-    Sigma<&2, &2, Nat, code => Sigma<&2, &2, Nat, arr => Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, code), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), R(t)(w0)(a)(bs)(xs))>>>
+    Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, Code(bs)), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), R(t)(w0)(a)(bs)(xs))>
 
 def deal.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, -R: Rel(), +f: Mp.Fits(t, d, bs), +y: M.Answered(M.Turn.two(t), bs), +h: N.Within(t, 0n, w0, a, bs),
-  k: Sigma<&2, &2, Nat, code => Sigma<&2, &2, Nat, arr => Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, code), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), R(t)(w0)(a)(bs)(xs))>>>) ->
+  k: Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, Code(bs)), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), R(t)(w0)(a)(bs)(xs))>) ->
     Sigma<&2, &2, D.Deals(), ds => Gc.And(So.Start(t, d, w0, a, bs, ds, Of(R)), Sq.Nobody(M.Disp.n(d), 0n, ds, 0, 1))>:
-  (+code, (+arr, (+xs, ((+c, (full, apart)), r)))) = k
-  (Cu.Dealt(Cuts(t, code, arr, xs)), (((f, (y, h)), (Cu.fine(Cuts(t, code, arr, xs), Dd.fine(M.Turn.two(t), Bank(t), Gr.U(M.Turn.w(t)), code, arr, xs, full, apart)), (code, (arr, (xs, (({==}, c), r)))))), Dw.lanes(M.Disp.n(d), 0n, M.Turn.two(t), Bank(t), Gr.U(M.Turn.w(t)), code, arr, xs)))
+  (+xs, ((+c, (full, apart)), r)) = k
+  +code = Code(bs)
+  +arr = Arrays(bs)
+  (Cu.Dealt(Cuts(t, code, arr, xs)), (((f, (y, h)), (Cu.fine(Cuts(t, code, arr, xs), Dd.fine(M.Turn.two(t), Bank(t), Gr.U(M.Turn.w(t)), code, arr, xs, full, apart)), (xs, (({==}, c), r)))), Dw.lanes(M.Disp.n(d), 0n, M.Turn.two(t), Bank(t), Gr.U(M.Turn.w(t)), code, arr, xs)))
 
 # LAW
 def deal(-R: Rel(), places: Places.law(R)) -> So.Deal.law(Of(R)):
