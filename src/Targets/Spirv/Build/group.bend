@@ -592,13 +592,13 @@ def Slices.pages(+n: U32) -> U32:
 
 # as in ../Link/impl.bend, where a program ends that does not get what one lane needs. n: the pages of control for one lane.
 # Then it asks for the slices of the others, goes on with any answer, and keeps for ../Machine/group.bend whether it got them. A program
-# without forks asks for none
+# without forks asks for none. The last two instructions of turn are the jump to the program, and the end without memory
 def Boot.out(+n: U32, +all: U32, forks: Bool) -> Cd.Out:
   +y = Layout()
   +pages = U32.from_nat(Rt.Layout.pages(y))
   +turn = Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End()))
   +more = Bool.pick(Cd.Out, forks, Cd.Host.put(Cd.Status.pages(), Cd.Const(0, 0), Cd.Const(U32.sub(all, n), 0),
-    Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(all, 0), 1, Cd.Reg.put(U32.shrn(Gr.Wait.wide(), 1n), Cd.Const(1, 0), turn))), turn)
+    Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(all, 0), 2, Cd.Reg.put(U32.shrn(Gr.Wait.wide(), 1n), Cd.Const(1, 0), turn))), turn)
   +o1 = Lk.Regs.fill(Rp.Start.regs(~Tune.layout()), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.lim(y)}], 25, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 27, more))))
   +o2 = Lk.Pages.ask(1, pages, pages, Cd.Reg.put(16, Cd.Const(pages, 0), Cd.Reg.put(17, Lk.Reg.answer(),
     Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o1))))))
