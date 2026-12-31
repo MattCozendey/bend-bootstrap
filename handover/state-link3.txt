@@ -1,0 +1,24 @@
+Track link3: what a role says to the coordinator. Split off from the track packet2, which goes on with L4.
+Goal of the link proof: Pair.is_role (last def of src/Targets/Pair/nest.bend). Plan: handover/3b-pair/plan-proof.txt of the branch handover/2026-12-30, section 3. The older notes in handover/state-old.txt are those of packet2.
+TASK: L3: from Tell.is_right (src/Targets/Pair/role.bend) to Link.told (src/Targets/Pair/link.bend): the invariant (whole.bend) holds after the message of a role, by induction on the entries and the notes (fork, ready, none, drop, wait, ask).
+ FIRST the statement, as a law text like that of L4 (proofs/link/says_law.bend, def Law): push it and send me its name; the track packet takes it as a premise for L7 and L9.
+ Offer.is_real of role.bend changes now on wip/simrole (a second case: an offer whose frame gets stuck before the call). Take Offer.is_real as a black box.
+ packet2 has written a generator for such proofs (handover/scripts/gen, dsl.py) and lemmas for a new block, a new call and for the users of the nodes: use them. Do not change files of proofs/link that packet2 is working on (says_*.bend); a new clause of the invariant or a change of inv.bend, whole.bend or link.bend goes through me.
+ L2, the message to the outside, is proven on wip/packet (out_law.bend, law message): look at it for the shape.
+
+STATE (newest last)
+ L3 is done. The law of one role: told_law.bend, def Law, proven in told.bend. The whole book of 0fc5afe6 was judged with it: 109,936 of 109,936 defs. All later work is judged on slim books only (.cache, one file and what it needs): the whole book does not compile here, out of memory.
+ The text of pair_parts.bend (packet2 70403bdb): Told in told_pair.bend (17,679 of 17,679), Told.calm in told_calm.bend. In between: told_stand (Mid before the message), told_seat (the other role), told_mid (Mid after it), told_small (the dues).
+ First: pair_p_first.bend (14,387 of 14,387).
+ Launch: pair_p_launch.bend, def launch (18,102 of 18,102). It has two premises more than Pp.Launch: fs (Sz.Shapes.fit) and fw (Sz.Word.fits of the word of role one). packet proves both in pair_fit.bend, the second one out of a clause that Good does not have yet; packet2 decides on it.
+  When the clause is in Good and Begin: take fs and fw out of it, and give it back after the step (Launch, Told, First). launch_talk.bend: what main has still to hear after a right row. launch_size.bend: the row and the dues.
+  Launch.full is in pair_calm.bend of packet.
+
+ WHAT ONE HAS TO KNOW
+  Ran of told_law.bend asks that the outside is alive. Without it the law is false: Link.push does nothing on a dead side. Stands of says_law.bend has it.
+  The old wait of a role is still there while it runs (Link.taken only sets runs). told_wait.bend: the blocks and the notes do not read it. told_any.bend: so the law holds without a premise on it. to_quit.bend is generated (handover/scripts/gen/l3.py to_quit).
+  The notes: told_list.bend is the fold that told.bend uses, told_notes.bend is the one of packet.
+
+ The files of the law of one role: told_state (the state between two words, what the others see), told_side (the step is taken in), told_first (the request is in the heap first), told_run (all blocks; told_block, told_keys, told_kids, told_heap: one of them),
+  told_list (all notes; told_end: a call ends; told_word: an offer is dropped; told_fork: an offer), told_ends (each last word; told_waits, told_ask, told_last), told_names (Tell.is_right and the names of nest.bend for any memory).
+  The offer: told_rank, told_born, told_send, told_offer (the link), told_asks (what the rules give), told_hung, told_sight, told_shows, told_talk (what the talks see).
