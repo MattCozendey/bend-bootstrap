@@ -1,3 +1,12 @@
+Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.
+  Machine/proofs/owner_asked.bend  the run of all of Owner.start on 12 words (start); 10994 of 10994 defs
+  Build/proofs/lanes_asks.bend     the state (Law, proven by asks); 1334 of 1334 defs. How: there is memory (fits), or for smaller or fewer pieces (less), or it asks for those (again), or none are left (off)
+  Both are written by handover/scripts/gen/mk_owner_asked.py and mk_lanes_asks.py (from the repo root).
+  Judge: handover/tools/ask2.sh Targets/Spirv/Build/proofs/lanes_asks (10 seconds). tools/check.ts makes no book of the files of Build/proofs/lanes_*.
+  All premises hold together on a written memory (two 8, 120 pages, 3 pieces of class 3): tried, not kept.
+  Not in src/main.bend, as lanes_starts.bend is not.
+  REFUSED AT THE BASE 2b7d948f, not mine: Machine/proofs/owner_start.bend (hears, answers), Machine/proofs/pieces.bend (answer, want.no, want.asks, want.goes): the modes have new numbers, and Pieces.most reads At.epoch.
+
 SECOND SESSION ON THE LINK (branch wip/packet2): L4 is done. L3 (Link.told) belongs to the session on wip/link3.
 
 L4: THE LAW IS says_law.bend (Law), PROVEN BY says.bend (says). All files are in src/Targets/Pair/proofs/link.
