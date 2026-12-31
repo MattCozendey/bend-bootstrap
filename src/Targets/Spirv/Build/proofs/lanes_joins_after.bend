@@ -51,6 +51,7 @@ import ./lanes_saves_on.bend as So
 import ./lanes_ends_on.bend as Eo
 import ./lanes_start_saved.bend as Ns
 import ./lanes_records_stay.bend as Rs
+import ./lanes_tracks_on.bend as Tk
 import ./lanes_joins_law.bend as Jl
 
 def Vs() -> Data:
@@ -75,24 +76,6 @@ def last(c: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +two: Nat, +s: S.Space, h: 
       (K.eq.nat(1n+p, k, e), K.le.of_zero(p))
     case 1n+(+p) Tuple{_, Tuple{_, Tuple{_, Inr{Tuple{_, z}}}}}:
       clash(Gc.And({1n+p == k : Nat}, Gc.Le(1n, 1n+p)), vs, G.Phase(), z, ph)
-
-def len(xs: List<&2, S.Entry>, +ys: List<&2, S.Entry>) -> {List.length(&2, S.Entry, List.append(&2, S.Entry, xs, ys)) == Nat.add(List.length(&2, S.Entry, xs), List.length(&2, S.Entry, ys)) : Nat}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{_, rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, S.Entry, List.append(&2, S.Entry, rest, ys)), Nat.add(List.length(&2, S.Entry, rest), List.length(&2, S.Entry, ys)), len(rest, ys))
-
-def most(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +k: Nat, h: J.Split(own, es, k)) -> Gc.Le(k, J.Offered(own, es)):
-  match h:
-    case Tuple{+ds, Tuple{+os, Tuple{+e, Tuple{_, Tuple{_, +q}}}}}:
-      +o = S.Own.count(own)
-      +a = List.length(&2, S.Entry, ds)
-      +b = List.length(&2, S.Entry, os)
-      %Equal.sym(Nat, k, Nat.add(o, a), q) : Gc.Le(_, J.Offered(own, es))
-      %Equal.sym(List<&2, S.Entry>, es, List.append(&2, S.Entry, ds, os), e) : Gc.Le(Nat.add(o, a), Nat.add(o, List.length(&2, S.Entry, _)))
-      %Equal.sym(Nat, List.length(&2, S.Entry, List.append(&2, S.Entry, ds, os)), Nat.add(a, b), len(ds, os)) : Gc.Le(Nat.add(o, a), Nat.add(o, _))
-      Li.le([o, a, b], [], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Unit{}, {==})
 
 # no call is passed over: k entries are offered, and these are all
 def Asks.no(+vs: Vs(), +k: Nat, +x: Nat, +f: S.Vars.has(vs, G.Fc(), Gr.U(k)), +r: S.Vars.has(vs, G.Ripe(), Gr.U(x)), +o: {Bool.and(U32.is_lt(Gr.U(k), Gr.U(x)), U32.is_lt(Gr.U(k), 8)) == False{} : Bool}) -> {So.Asks(vs) == False{} : Bool}:
@@ -130,7 +113,7 @@ def All(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, 
 def all.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: Vs(), +v: Mm.Buffers, +two: Nat, +k: Nat, +h8: Gc.Le(J.Offered(own, es), 8n), +jn: S.Vars.has(vs, G.Join(), 1), +c: J.Counted(own, es, J.Count(own, es, ns), k, vs), +t: Ns.Tracked(own, es, ns, vs, v, two), l: Gc.And({J.Count(own, es, ns) == k : Nat}, Gc.Le(1n, J.Count(own, es, ns)))) -> All(own, es, ns, vs, v, two):
   match c l:
     case Tuple{+sp, Tuple{+fc, Tuple{+x, Tuple{+hx, +r}}}} Tuple{+e, +one}:
-      +kl = {K.le.trans(k, J.Offered(own, es), 8n, most(own, es, k, sp), h8) : Gc.Le(k, 8n)}
+      +kl = {K.le.trans(k, J.Offered(own, es), 8n, Tk.most(own, es, k, sp), h8) : Gc.Le(k, 8n)}
       +ok = {(%e : Gc.Le(J.Offered(own, es), _); K.le.add(J.Offered(own, es), List.length(&2, S.Noted, ns))) : Gc.Le(J.Offered(own, es), k)}
       +rk = {(%e : J.Ripe.is(J.Offered(own, es), _, x); r) : J.Ripe.is(J.Offered(own, es), k, x)}
       (k, ((e, ((%e : Gc.Le(1n, _); one), kl)), ((fc, jn), (over(two, vs, v, Asks.no(vs, k, x, fc, hx, none.left(J.Offered(own, es), k, x, kl, ok, rk))), t))))
@@ -204,12 +187,9 @@ def sized(+vs: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +two: Nat, +f
   (_, (_, (_, (e, _)))) = s
   (f, e)
 
-# before the turn, and after it: the lane saves with no call passed over
-def quiet(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +w: Mm.Buffers, +r: Le.Room(vs), +s: So.Sized(two, v), +f0: S.Vars.has(vs, G.Fail(), 0), +rl: S.Vars.has(vs, G.Rel(), Ko.Rel(two)), +st: S.Control.is(v, 0, 0), +e: {T.D(ws, G.Fc()) == T.D(vs, G.Fc()) : U32}, h: All(own, es, ns, ws, w, two)) ->
-  Hp.Ex(Nat, k => So.Quiet(two, vs, v, k, 0)):
-  match h:
-    case Tuple{+k, Tuple{Tuple{_, Tuple{_, +k8}}, Tuple{Tuple{+fc, _}, _}}}:
-      (k, ((r, s), ((f0, rl), (((%e : {_ == Gr.U(k) : U32}; Ns.known(ws, G.Fc(), Gr.U(k), fc)), k8), (st, {==})))))
+# the lane saves with no failure
+def quiet(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +r: Le.Room(vs), +s: So.Sized(two, v), +f0: S.Vars.has(vs, G.Fail(), 0), +rl: S.Vars.has(vs, G.Rel(), Ko.Rel(two)), +st: S.Control.is(v, 0, 0)) -> So.Quiet(two, vs, v, 0):
+  ((r, s), ((f0, rl), (st, {==})))
 
 # Together
 # --------
@@ -227,18 +207,16 @@ def ended(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +o
   (Me.St{So.Out.vars(Nw.Prog.two(g), ws, w), es2}, (a, Ns.start(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w, es2, sz, vi, t)))
 
 def saved(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +ds: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), t: Ns.Turned(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w), +se: V.Sees(ws, w, ds, Ko.Start(l, Nw.Prog.two(g)), Ko.Size(Nw.Prog.two(g))),
-  q: Hp.Ex(Nat, i => So.Quiet(Nw.Prog.two(g), ws, w, i, 0))) -> Done(g, ep, said, cs, l, own, e, es, m, s, ws, ds):
-  (+i, q1) = q
-  ended(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w, ds, sz, t, So.saves(Nw.Prog.two(g), Gr.U(l), ws, w, ds, Ko.Start(l, Nw.Prog.two(g)), i, 0, q1, se))
+  q: So.Quiet(Nw.Prog.two(g), ws, w, 0)) -> Done(g, ep, said, cs, l, own, e, es, m, s, ws, ds):
+  ended(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w, ds, sz, t, So.saves(Nw.Prog.two(g), Gr.U(l), ws, w, ds, Ko.Start(l, Nw.Prog.two(g)), 0, q, se))
 
 def turned(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), +h8: Gc.Le(J.Offered(own, es), 8n), c: Call(g, cs, l, own, e, es, ns, m, s, k, z, ws, w), +al: All(own, es, ns, ws, w, Nw.Prog.two(g)), li: Ns.Links(Nw.Prog.two(g), w, ep, l, own, es, said, T.D(ws, G.Ready())), re: S.Records.at(es, Ns.Now(l, cs, m, s))) ->
   Ns.Turned(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w):
   (a, (b, en)) = c
   (a, ((li, b), (counts(own, es, ns, ws, w, Nw.Prog.two(g), h8, al), (re, joined(own, es, ns, ws, w, Nw.Prog.two(g), e, sz, en, al)))))
 
-def view.found(+two: Nat, +l: Nat, +vs: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +u: Me.St, +se: V.Sees(vs, v, bs, Ko.Start(l, two), Ko.Size(two)), +su: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, q: Hp.Ex(Nat, i => So.Quiet(two, vs, v, i, 0))) -> Sc.View(So.Out(two, vs, v), C.St.bs(u), Ko.Start(l, two), Ko.Size(two)):
-  (+i, q1) = q
-  So.found(two, Gr.U(l), vs, v, bs, Ko.Start(l, two), i, 0, u, q1, se, su)
+def view.found(+two: Nat, +l: Nat, +vs: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +u: Me.St, +se: V.Sees(vs, v, bs, Ko.Start(l, two), Ko.Size(two)), +su: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, q: So.Quiet(two, vs, v, 0)) -> Sc.View(So.Out(two, vs, v), C.St.bs(u), Ko.Start(l, two), Ko.Size(two)):
+  So.found(two, Gr.U(l), vs, v, bs, Ko.Start(l, two), 0, u, q, se, su)
 
 # what the state says before the turn: the records, and the words of the slice
 def told(+g: Nw.Prog, +i: Nw.Far, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +s: S.Space, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +bs: Mm.Buffers, +alt: U32, +e: U32, +sz: So.Sized(Nw.Prog.two(g), v), +vb: Sc.View(So.Out(Nw.Prog.two(g), vs, v), bs, Ko.Start(l, Nw.Prog.two(g)), Ko.Size(Nw.Prog.two(g))), +sl: Pt.Slot(v, Nw.Prog.two(g), alt, e), +wt: Kn.Value(v, w, alt, e),
@@ -251,7 +229,7 @@ def both(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +ow
   +f2: S.Vars.has(ws, G.Fail(), 0), +l2: S.Vars.has(ws, G.Rel(), Ko.Rel(Nw.Prog.two(g))), +s0: S.Control.is(w, 0, 0), +se: V.Sees(ws, w, ds, Ko.Start(l, Nw.Prog.two(g)), Ko.Size(Nw.Prog.two(g))), h: Gc.And(Ns.Links(Nw.Prog.two(g), w, ep, l, own, es, said, T.D(ws, G.Ready())), S.Records.at(es, Ns.Now(l, cs, m, s)))) -> Done(g, ep, said, cs, l, own, e, es, m, s, ws, ds):
   (li, re) = h
   saved(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w, ds, sz, turned(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w, sz, h8, c, al, li, re), se,
-    quiet(own, es, ns, Nw.Prog.two(g), ws, w, ws, w, w, r2, sz, f2, l2, s0, {==}, al))
+    quiet(Nw.Prog.two(g), ws, w, r2, sz, f2, l2, s0))
 
 def status(+g: Nw.Prog, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, c: Call(g, cs, l, own, e, es, ns, m, s, k, z, ws, w)) -> S.Control.is(w, 0, 0):
   ((a, _), _) = c
@@ -278,7 +256,7 @@ def goes(+g: Nw.Prog, +i: Nw.Far, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, 
   +s0 = {status(g, cs, l, own, e, es, ns, m, s, k, z, ws, w, cl) : S.Control.is(w, 0, 0)}
   +s1 = {Equal.trans(Mu(), Me.Read(v, 0, 0), Me.Read(w, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Kn.left(two, v, w, alt, d, 0n, K.le.trans(1n, 128n, Ko.Size(two), {==}, K.le.add(128n, Sl.Slice.links(two))), Inl{{==}}, sl, wt)), s0) : S.Control.is(v, 0, 0)}
   +al = {all(own, es, ns, ws, w, Nw.Prog.nums(g), Nw.Prog.marks(g), two, S.Cells.with(cs, m), s, h8, ph, tr) : All(own, es, ns, ws, w, two)}
-  +vb = {view.found(two, l, vs, v, bs, u, se, su, quiet(own, es, ns, two, vs, v, ws, w, w, r, sv, f0, l1, s1, var.same(vs, ws, G.Fc(), Pv.same.sets(vs, ws, Jl.Sets.on(), G.Fc(), r, {==}, {==}, js)), al)) : Sc.View(So.Out(two, vs, v), C.St.bs(u), Ko.Start(l, two), Ko.Size(two))}
+  +vb = {view.found(two, l, vs, v, bs, u, se, su, quiet(two, vs, v, r, sv, f0, l1, s1)) : Sc.View(So.Out(two, vs, v), C.St.bs(u), Ko.Start(l, two), Ko.Size(two))}
   both(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w, ds, sw, h8, cl, al, r2, f2, l2, s0, s2,
     told(g, i, ep, said, cs, l, own, c, es, m, s, vs, v, ws, w, C.St.bs(u), alt, d, sv, vb, sl, wt, var.same(vs, ws, G.Ready(), Pv.same.sets(vs, ws, Jl.Sets.on(), G.Ready(), r, {==}, {==}, js)), st, h))
 
