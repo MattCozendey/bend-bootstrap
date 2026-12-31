@@ -20,7 +20,7 @@
 #   18 a helper says what is done                                           Finish.law
 #   9 a collection of either role, inside 10, 11 and 20
 #
-# The other premises are facts of Flow and of the source program: Safe.law, Never.law, Ends.law, Kinds.law, Told.law, Turns.law.
+# The other premises are facts of Flow and of the source program: Safe.law, Never.law, Answer.law, Ends.law, Kinds.law, Told.law, Turns.law.
 
 import Base
 import ../../../../Book/impl.bend as Bk
@@ -577,6 +577,14 @@ def Safe.law(~limits: Cfg.Limits) -> Type:
 def Never.law(~limits: Cfg.Limits) -> Type:
   Nv.Never(~limits)
 
+# What a call gives in a helper it gives in the source program too: v is the value of the call t for all frames that it is safe with. Told.ready of role.bend asks for it
+def Answer.law(~limits: Cfg.Limits) -> Type:
+  @+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Run.good(~limits, Ro.Run{q, p, i, rs}) -> @+path: Pa.Path -> @+k: Nat -> @+t: Pa.Offer ->
+  {Maybe.bind(&2, Pa.Place, Pa.Offer, Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs), x => Pa.Place.offer(k, Fs.Prog.blocks(q), x)) == Some{t} : Maybe<&2, Pa.Offer>} -> @+g: Nt.Fn -> Nv.Is.cut(q, g, t) -> @+m: Nat -> @+v: Fl.Val ->
+  {Nv.Helper.at(~limits, q, g, t, m) == Ss.Call.step(Fs.Prog.blocks(Rf.Flow(~limits, q, Cu.End.call{})), Ss.Give.call(v, [Sa.Hook.frame()])) : Fl.Step} ->
+  Sigma<Nc.Beside, b => {Pa.Offer.beside(k, Fs.Prog.blocks(q), t) == Some{b} : Maybe<&2, Nc.Beside>} &
+    (@+f: Fl.Frame -> @+fs: List<&2, Fl.Frame> -> Ro.Beside.is_safe(Fs.Prog.blocks(q), b, f, fs) -> Nc.Beside.gives(Fs.Prog.blocks(q), b, v))>
+
 def Step.is_next(s: Fl.Step) -> Bool:
   match s:
     case Fl.Step.next{_}:
@@ -599,30 +607,11 @@ def Ends.law(~limits: Cfg.Limits, ~bound: Bounds(~limits)) -> Type:
   @+gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
   @+u: Pa.Offer -> Nv.Real(q, i, rs, u) -> @+g: Nt.Fn -> Nv.Is.cut(q, g, u) -> {Step.is_next(Nv.Helper.at(~limits, q, g, u, bound(q, p, i, rs, good, ns, tr, gives))) == False{} : Bool}
 
-# a list of terms, which ends with nil
-def Val.is_list(v: Fl.Val) -> Bool:
-  match v:
-    case Fl.Val.nil{}:
-      True{}
-    case Fl.Val.con{a, b}:
-      Fl.Val.is_term(a) && Val.is_list(b)
-    case _:
-      False{}
-
-def Levels.are_kinds(vs: Fl.Val) -> Bool:
-  match vs:
-    case Fl.Val.nil{}:
-      True{}
-    case Fl.Val.con{+x, rest}:
-      Bool.or(Fl.Val.is_term(x), Val.is_list(x)) && Levels.are_kinds(rest)
-    case _:
-      False{}
-
 # THE KINDS OF THE VALUES of a program of a book: each level of a frame of its run is a term or a list of terms, and what the helper of a call that the
 # run has itself gives to its hook is a term
 def Kinds.law(~limits: Cfg.Limits) -> Type:
   (@+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Run.good(~limits, Ro.Run{q, p, i, rs}) ->
-    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Levels.are_kinds(vs))) &
+    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Sa.Levels.are_kinds(vs))) &
   (@+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Run.good(~limits, Ro.Run{q, p, i, rs}) ->
     @+u: Pa.Offer -> Nv.Real(q, i, rs, u) -> @+g: Nt.Fn -> Nv.Is.cut(q, g, u) -> @+m: Nat -> @+v: Fl.Val ->
     {Nv.Helper.at(~limits, q, g, u, m) == Ss.Call.step(Fs.Prog.blocks(Rf.Flow(~limits, q, Cu.End.call{})), Ss.Give.call(v, [Sa.Hook.frame()])) : Fl.Step} -> Ss.T(Fl.Val.is_term(v)))
@@ -777,5 +766,5 @@ def Wasm.work() -> Type:
     Work.built.law(~Tune.layout(), ~Tune.limits()) & Work.law(~Tune.layout(), ~Tune.limits())
 
 def Wasm.facts() -> Type:
-  Safe.law(~Tune.limits()) & Never.law(~Tune.limits()) & Ends.law(~Tune.limits(), ~None.bound()) & Kinds.law(~Tune.limits()) & Told.law(~Tune.limits()) & Turns.law(~Tune.limits(), ~None.bound()) &
+  Safe.law(~Tune.limits()) & Never.law(~Tune.limits()) & Answer.law(~Tune.limits()) & Ends.law(~Tune.limits(), ~None.bound()) & Kinds.law(~Tune.limits()) & Told.law(~Tune.limits()) & Turns.law(~Tune.limits(), ~None.bound()) &
     Main.step.law(~Tune.layout(), ~Tune.limits(), ~None.bound(), ~(r => Four(r)), ~(r => One(r))) & Work.step.law(~Tune.layout(), ~Tune.limits(), ~None.bound(), ~(r => Three(r)), ~(r => One(r)))
