@@ -2,7 +2,7 @@
 # ============================================
 #
 # For the progress of the lanes (handover/progress.txt, part Work). FACT fold: the tasks us come from the tasks ts and the free offers xs, as W.Jobs.went says. t0 has a row for each of those, and then there is a table for the tasks us
-# and their offers that weighs no more, and less when a job did a step. The numbers of us are different ones, so no row is used two times.
+# and their offers that weighs no more, and less when a job did a step. The numbers of us (in had0) are different ones, so no row is used two times.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -543,29 +543,30 @@ def fold.none(must: Bool, +bs: C.Bs(), +ts: W.Tasks(), +xs: W.Names(), +had: Ids
       (t1, (Unit{}, (Unit{}, (T.keep.all(t1, Nil{}), K.le.refl(T.Sum(t1))))))
 
 def fold.one(+must: Bool, +bs: C.Bs(), +ts: W.Tasks(), +xs: W.Names(), +had: Ids(), +had1: Ids(), +t0: T.Rows(), +pre: Ids(), +post: Ids(), +t1: T.Rows(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +hd: S.Hand, +q: S.Point, +es: List<&2, S.Entry>, +rest: W.Tasks(),
-  ar: Around(had1, pre, id, S.Tasks.owns(rest), post), +on: {S.Nats.once(had1) == True{} : Bool}, +k: T.Keep(t0, pre, t1), +j: Jobs.in(ts, bs, t0), +f: C.Named.in(W.Tasks.free(ts, had), bs, t0), +g: C.Named.in(xs, bs, t0), p: Pick(must, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, rest, bs, ts, xs, had, had1),
-  ih: @+b: Bool -> @+t2: T.Rows() -> @+k2: T.Keep(t0, Cat(pre, Con{id, Nil{}}), t2) -> @+w2: Must(b, rest, bs, ts, xs, had, had1) -> @+e2: {had1 == Cat(Cat(pre, Con{id, Nil{}}), Cat(S.Tasks.owns(rest), post)) : Ids()} -> Folded(b, rest, bs, had1, t2)) ->
+  ar: Around(had1, pre, id, S.Tasks.owns(rest), post), +had0: Ids(), +post0: Ids(), ar0: Around(had0, pre, id, S.Tasks.owns(rest), post0), +on: {S.Nats.once(had0) == True{} : Bool}, +k: T.Keep(t0, pre, t1), +j: Jobs.in(ts, bs, t0), +f: C.Named.in(W.Tasks.free(ts, had), bs, t0), +g: C.Named.in(xs, bs, t0), p: Pick(must, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, rest, bs, ts, xs, had, had1),
+  ih: @+b: Bool -> @+t2: T.Rows() -> @+k2: T.Keep(t0, Cat(pre, Con{id, Nil{}}), t2) -> @+w2: Must(b, rest, bs, ts, xs, had, had1) -> @+e2: {had1 == Cat(Cat(pre, Con{id, Nil{}}), Cat(S.Tasks.owns(rest), post)) : Ids()} -> @+e3: {had0 == Cat(Cat(pre, Con{id, Nil{}}), Cat(S.Tasks.owns(rest), post0)) : Ids()} -> Folded(b, rest, bs, had1, t2)) ->
   Folded(must, Con{S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, rest}, bs, had1, t1):
   (+e1, +e2) = ar
+  (+e0, +e3) = ar0
   (+a, (+b, (+em, (m, +w2)))) = p
   +ow = S.Tasks.owns(rest)
-  +ap = {once.apart(pre, id, Cat(ow, post), (%e1 : {S.Nats.once(_) == True{} : Bool}; on)) : Apart(pre, id, Cat(ow, post))}
+  +ap = {once.apart(pre, id, Cat(ow, post0), (%e0 : {S.Nats.once(_) == True{} : Bool}; on)) : Apart(pre, id, Cat(ow, post0))}
   +fx = {entries.frees(es, had1) : Frees(W.Entries.free(es, had1), had1)}
   +f1 = {frees.part(W.Entries.free(es, had1), had1, pre, Con{id, Nil{}}, Cat(ow, post), e1, fx) : K.P2(Frees(W.Entries.free(es, had1), pre), Frees(W.Entries.free(es, had1), Con{id, Nil{}}))}
   +f2 = {frees.part(W.Entries.free(es, had1), had1, Cat(pre, Con{id, Nil{}}), ow, post, e2, fx) : K.P2(Frees(W.Entries.free(es, had1), Cat(pre, Con{id, Nil{}})), Frees(W.Entries.free(es, had1), ow))}
-  fold.tail(a, b, must, em, bs, had1, pre, t0, id, o, fs, hd, q, es, rest, t1, k, K.p2.fst(T.No(ow, id), T.No(post, id), no.on(ow, post, id, K.p2.snd(T.No(pre, id), T.No(Cat(ow, post), id), ap))), K.p2.snd(Frees(W.Entries.free(es, had1), Cat(pre, Con{id, Nil{}})), Frees(W.Entries.free(es, had1), ow), f2),
-    fold.head(a, bs, ts, xs, had, had1, t0, pre, id, o, fs, hd, q, es, t1, k, K.p2.fst(T.No(pre, id), T.No(Cat(ow, post), id), ap), K.p2.fst(Frees(W.Entries.free(es, had1), pre), Frees(W.Entries.free(es, had1), Con{id, Nil{}}), f1), K.p2.snd(Frees(W.Entries.free(es, had1), pre), Frees(W.Entries.free(es, had1), Con{id, Nil{}}), f1), j, f, g, m),
-    +t2 => k2 => ih(b)(t2)(k2)(w2)(e2))
+  fold.tail(a, b, must, em, bs, had1, pre, t0, id, o, fs, hd, q, es, rest, t1, k, K.p2.fst(T.No(ow, id), T.No(post0, id), no.on(ow, post0, id, K.p2.snd(T.No(pre, id), T.No(Cat(ow, post0), id), ap))), K.p2.snd(Frees(W.Entries.free(es, had1), Cat(pre, Con{id, Nil{}})), Frees(W.Entries.free(es, had1), ow), f2),
+    fold.head(a, bs, ts, xs, had, had1, t0, pre, id, o, fs, hd, q, es, t1, k, K.p2.fst(T.No(pre, id), T.No(Cat(ow, post0), id), ap), K.p2.fst(Frees(W.Entries.free(es, had1), pre), Frees(W.Entries.free(es, had1), Con{id, Nil{}}), f1), K.p2.snd(Frees(W.Entries.free(es, had1), pre), Frees(W.Entries.free(es, had1), Con{id, Nil{}}), f1), j, f, g, m),
+    +t2 => k2 => ih(b)(t2)(k2)(w2)(e2)(e3))
 
 # FACT
-def fold(us: W.Tasks(), +must: Bool, +bs: C.Bs(), +ts: W.Tasks(), +xs: W.Names(), +had: Ids(), +had1: Ids(), +t0: T.Rows(), +pre: Ids(), +post: Ids(), +t1: T.Rows(), +eh: {had1 == Cat(pre, Cat(S.Tasks.owns(us), post)) : Ids()}, +on: {S.Nats.once(had1) == True{} : Bool},
+def fold(us: W.Tasks(), +must: Bool, +bs: C.Bs(), +ts: W.Tasks(), +xs: W.Names(), +had: Ids(), +had1: Ids(), +t0: T.Rows(), +pre: Ids(), +post: Ids(), +t1: T.Rows(), +eh: {had1 == Cat(pre, Cat(S.Tasks.owns(us), post)) : Ids()}, +had0: Ids(), +post0: Ids(), +eo: {had0 == Cat(pre, Cat(S.Tasks.owns(us), post0)) : Ids()}, +on: {S.Nats.once(had0) == True{} : Bool},
   hp: S.Tasks.help(us), go: W.Jobs.went(us, bs, ts, xs, had, had1), w: Must(must, us, bs, ts, xs, had, had1), +k: T.Keep(t0, pre, t1), +j: Jobs.in(ts, bs, t0), +f: C.Named.in(W.Tasks.free(ts, had), bs, t0), +g: C.Named.in(xs, bs, t0)) -> Folded(must, us, bs, had1, t1):
   match us:
     case Nil{}:
       fold.none(must, bs, ts, xs, had, had1, t1, w)
     case Con{S.Task{Some{S.Own{+id, +o, +fs}}, +hd, +q, +es}, +rest}:
       (m, more) = go
-      fold.one(must, bs, ts, xs, had, had1, t0, pre, post, t1, id, o, fs, hd, q, es, rest, around(had1, pre, id, S.Tasks.owns(rest), post, eh), on, k, j, f, g, pick(must, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, rest, bs, ts, xs, had, had1, moves.of(bs, ts, xs, had, had1, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, m), w),
-        +b => +t2 => +k2 => +w2 => +e2 => fold(rest, b, bs, ts, xs, had, had1, t0, Cat(pre, Con{id, Nil{}}), post, t2, e2, on, help.of(S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, rest, hp), more, w2, k2, j, f, g))
+      fold.one(must, bs, ts, xs, had, had1, t0, pre, post, t1, id, o, fs, hd, q, es, rest, around(had1, pre, id, S.Tasks.owns(rest), post, eh), had0, post0, around(had0, pre, id, S.Tasks.owns(rest), post0, eo), on, k, j, f, g, pick(must, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, rest, bs, ts, xs, had, had1, moves.of(bs, ts, xs, had, had1, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, m), w),
+        +b => +t2 => +k2 => +w2 => +e2 => +e3 => fold(rest, b, bs, ts, xs, had, had1, t0, Cat(pre, Con{id, Nil{}}), post, t2, e2, had0, post0, e3, on, help.of(S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, rest, hp), more, w2, k2, j, f, g))
     case Con{S.Task{None{}, +hd, +q, +es}, +rest}:
       Empty.absurd(Folded(must, Con{S.Task{None{}, hd, q, es}, rest}, bs, had1, t1), help.none(hd, q, es, rest, hp))
