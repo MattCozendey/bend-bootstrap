@@ -104,6 +104,7 @@ import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
 import ./Targets/Pair/proofs/link/dues.bend as PairDuesProof
 import ./Targets/Pair/proofs/link/goes_act.bend as PairActProof
 import ./Targets/Pair/proofs/link/goes_due.bend as PairWakeRunsProof
+import ./Targets/Pair/proofs/link/goes_end.bend as PairGoesOnProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
