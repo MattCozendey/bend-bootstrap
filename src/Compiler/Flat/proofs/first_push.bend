@@ -3,7 +3,8 @@
 #
 # In the naive code, the frame of a call waits for the list of its arguments. The code after its push then pushes a second
 # frame, and one more (Dbl). So where a code pushes its first frame, either the code after it gives a term, or it has two
-# more pushes to do (First). And a frame that waits for a list has it as its last level (Waits). FACT def.ok, start.ok: this
+# more pushes to do (First). And the optimizer reads right from a frame whether it waits for a
+# list (Waits). FACT def.ok, start.ok: this
 # holds of each code in the code of a def, and in the one that starts a program.
 
 import Base
@@ -106,9 +107,9 @@ def First(c: Cd.Code) -> Data:
     case _:
       Unit
 
-# a frame of the code f, with the values as, has what it waits for as a list, when the code d after its push gives one
+# a frame of the code f, with the values as, waits for a list just when the code d after its push gives one
 def Waits(+f: Cd.Code, +as: List<&2, Cd.Atom>, +d: Cd.Code) -> Data:
-  If(Ps.Code.gives(d), Yes(Dr.List.waits(f, List.length(&2, Cd.Atom, as))))
+  {Dr.List.waits(f, List.length(&2, Cd.Atom, as)) == Ps.Code.gives(d) : Bool}
 
 # all codes in c
 def Ok(c: Cd.Code) -> Data:
@@ -161,7 +162,7 @@ def Args(p: Nv.Spine, +a: Cd.Code) -> Data:
     case Nv.Spine.of{_, Nil{}, _}:
       Unit
     case Nv.Spine.of{_, Con{_, _}, _}:
-      P2(Yes(Lead(a)), Ok(a))
+      P2(P2(Yes(Lead(a)), Yes(Ps.Code.gives(a))), Ok(a))
 
 def OutG(o: Nv.Out) -> Data:
   match o:
@@ -302,22 +303,32 @@ def trim.good(+me: M(), +a: Bs(), +b: Bs(), +e: Cd.Atom, +n: Nat, +ds: Ds(), +p:
 # ------
 
 # a push of a frame that waits for a term
-def push.good(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, h: Good(f), k: Good(c)) -> Good(Cd.Code.push{f, as, c}):
+def both.no(-a: Bool, -b: Bool, h: No(a), k: No(b)) -> {a == b : Bool}:
+  Equal.trans(Bool, a, False{}, b, h, Equal.sym(Bool, b, False{}, k))
+
+def both.yes(-a: Bool, -b: Bool, h: Yes(a), k: Yes(b)) -> {a == b : Bool}:
+  Equal.trans(Bool, a, True{}, b, h, Equal.sym(Bool, b, True{}, k))
+
+# the frame of the code f, with n values, waits for a term
+def Term(+f: Cd.Code, +n: Nat) -> Data:
+  No(Dr.List.waits(f, n))
+
+def push.good(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, w: Term(f, List.length(&2, Cd.Atom, as)), h: Good(f), k: Good(c)) -> Good(Cd.Code.push{f, as, c}):
   (gf, (ff, okf)) = h
   (+gc, (_, okc)) = k
-  (gf, (if.no(Ps.Code.gives(c), Yes(Dbl(c)), gc), ((if.no(Ps.Code.gives(c), Yes(Dr.List.waits(f, List.length(&2, Cd.Atom, as))), gc), ff), (okf, okc))))
+  (gf, (if.no(Ps.Code.gives(c), Yes(Dbl(c)), gc), ((both.no(Dr.List.waits(f, List.length(&2, Cd.Atom, as)), Ps.Code.gives(c), w, gc), ff), (okf, okc))))
 
-def wait.good.of(o: Nv.Ops, +a: Bs(), +b: Bs(), +f: Cd.Code, +c: Cd.Code, h: Good(f), k: Good(c)) -> Good(Nv.Code.wait.of(o, a, b, f, c)):
+def wait.good.of(o: Nv.Ops, +a: Bs(), +b: Bs(), +f: Cd.Code, +c: Cd.Code, w: Term(f, 1n), h: Good(f), k: Good(c)) -> Good(Nv.Code.wait.of(o, a, b, f, c)):
   match o:
     case Nv.Ops{+ops, +x, +n}:
       +d = {Cd.Code.push{f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)} : Cd.Code}
-      ops.good(ops, d, Unit{}, push.good(f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c), h, trim.good(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c, k)))
+      ops.good(ops, d, Unit{}, push.good(f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c), w, h, trim.good(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c, k)))
 
-def wait.good(+a: Bs(), +b: Bs(), +f: Cd.Code, +c: Cd.Code, h: Good(f), k: Good(c)) -> Good(Nv.Code.wait(a, b, f, c)):
-  wait.good.of(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), a, b, f, c, h, k)
+def wait.good(+a: Bs(), +b: Bs(), +f: Cd.Code, +c: Cd.Code, w: Term(f, 1n), h: Good(f), k: Good(c)) -> Good(Nv.Code.wait(a, b, f, c)):
+  wait.good.of(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), a, b, f, c, w, h, k)
 
-def then.good(+f: Cd.Code, +c: Cd.Code, h: Good(f), k: Good(c)) -> Good(Nv.Code.then(f, c)):
-  push.good(f, [Cd.Atom.loc{1n}], Cd.Code.cut{[Nv.Atom.e()], c}, h, k)
+def then.good(+f: Cd.Code, +c: Cd.Code, w: Term(f, 1n), h: Good(f), k: Good(c)) -> Good(Nv.Code.then(f, c)):
+  push.good(f, [Cd.Atom.loc{1n}], Cd.Code.cut{[Nv.Atom.e()], c}, w, h, k)
 
 # Outs
 # ----
@@ -337,7 +348,7 @@ def leaf.of(o: Nv.Ops, +t: Bool, +c: Cd.Code, h: Good(c)) -> Good(Nv.Pend.leaf.o
     case Nv.Ops{+ops, +p, _}:
       +f = {Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}} : Cd.Code}
       +d = {Cd.Code.push{f, [p], Cd.Code.cut{[Nv.Atom.e()], c}} : Cd.Code}
-      ops.good(ops, d, Unit{}, push.good(f, [p], Cd.Code.cut{[Nv.Atom.e()], c}, ({==}, (Unit{}, Unit{})), h))
+      ops.good(ops, d, Unit{}, push.good(f, [p], Cd.Code.cut{[Nv.Atom.e()], c}, {==}, ({==}, (Unit{}, Unit{})), h))
 
 def leaf.good(ds: Ds(), me: M(), +c: Cd.Code, h: Good(c)) -> Good(Nv.Pend.leaf(ds, me, c)):
   match ds me:
@@ -541,9 +552,9 @@ def call.good(ds: Bs(), +l: Cd.Atom, +n: Nat, +k: List<&2, Word(8n)>, +as: List<
 def Args2(ds: Bs(), +a: Cd.Code) -> Data:
   match ds:
     case Nil{}:
-      Unit
+      Yes(Ps.Code.gives(a))
     case Con{_, _}:
-      Yes(Dbl(a))
+      P2(Yes(Dbl(a)), Yes(Ps.Code.gives(a)))
 
 # what the code a of the arguments ds has: a push, when there are any
 def Has(ds: Bs(), +a: Cd.Code) -> Data:
@@ -551,7 +562,7 @@ def Has(ds: Bs(), +a: Cd.Code) -> Data:
     case Nil{}:
       Unit
     case Con{_, _}:
-      P2(Yes(Lead(a)), Ok(a))
+      P2(P2(Yes(Lead(a)), Yes(Ps.Code.gives(a))), Ok(a))
 
 def args.of(-k: List<&2, Word(8n)>, ds: Bs(), -n: Nat, -a: Cd.Code, h: Args(Nv.Spine.of{k, ds, n}, a)) -> Has(ds, a):
   match ds:
@@ -561,54 +572,63 @@ def args.of(-k: List<&2, Word(8n)>, ds: Bs(), -n: Nat, -a: Cd.Code, h: Args(Nv.S
       h
 
 # the arguments after the first one
-def args.wait(o: Nv.Ops, +sx: Bs(), +sf: Bs(), +x: Cd.Code, +a: Cd.Code, k: Good(x), h: P2(Yes(Lead(a)), Ok(a))) ->
-  P2(P2(Yes(Lead(Nv.Code.wait.of(o, sx, sf, Nv.Code.then(Nv.Spine.next(), x), a))), Yes(Dbl(Nv.Code.wait.of(o, sx, sf, Nv.Code.then(Nv.Spine.next(), x), a)))), Ok(Nv.Code.wait.of(o, sx, sf, Nv.Code.then(Nv.Spine.next(), x), a))):
+def args.wait(o: Nv.Ops, +sx: Bs(), +sf: Bs(), +x: Cd.Code, +a: Cd.Code, k: Good(x), h: P2(P2(Yes(Lead(a)), Yes(Ps.Code.gives(a))), Ok(a))) ->
+  P2(P2(Yes(Lead(Nv.Code.wait.of(o, sx, sf, Nv.Code.then(Nv.Spine.next(), x), a))), P2(Yes(Dbl(Nv.Code.wait.of(o, sx, sf, Nv.Code.then(Nv.Spine.next(), x), a))), Yes(Ps.Code.gives(Nv.Code.wait.of(o, sx, sf, Nv.Code.then(Nv.Spine.next(), x), a))))), Ok(Nv.Code.wait.of(o, sx, sf, Nv.Code.then(Nv.Spine.next(), x), a))):
   match o:
     case Nv.Ops{+ops, +y, +n}:
       (+gx, (_, okx)) = k
-      (+l, oka) = h
+      ((+l, +ga), oka) = h
       +f = Nv.Code.then(Nv.Spine.next(), x)
       +t = Nv.Code.trim(None{}, sf, sx, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), a)
       +d = {Cd.Code.push{f, [y], t} : Cd.Code}
       +r = Nv.Ops.trim(sf, sx, Nv.Atom.e(), n, Nil{})
       +ff = {if.no(Ps.Code.gives(x), Yes(Dbl(x)), gx) : First(f)}
-      +okf = {((if.no(Ps.Code.gives(x), Yes(Dr.List.waits(Nv.Spine.next(), 1n)), gx), Unit{}), (Unit{}, okx)) : Ok(f)}
-      ((ops.lead(ops, d, {==}), ops.dbl(ops, d, with.lead(None{}, r, Nil{}, Nv.Atom.p(), a, l))),
-        ops.ok(ops, d, ((if.yes(Ps.Code.gives(t), Yes(Dr.List.waits(f, 1n)), {==}), ff), (okf, with.ok(None{}, r, Nil{}, Nv.Atom.p(), a, oka)))))
+      +okf = {((Equal.sym(Bool, Ps.Code.gives(x), False{}, gx), Unit{}), (Unit{}, okx)) : Ok(f)}
+      ((ops.lead(ops, d, {==}), (ops.dbl(ops, d, with.lead(None{}, r, Nil{}, Nv.Atom.p(), a, l)), C.gives.ops(ops, d, Unit{}))),
+        ops.ok(ops, d, ((both.yes(Dr.List.waits(f, 1n), Ps.Code.gives(t), {==}, Equal.trans(Bool, Ps.Code.gives(t), Ps.Code.gives(a), True{}, C.gives.ops.enter(None{}, r, Nil{}, Nv.Atom.p(), a), ga)), ff), (okf, with.ok(None{}, r, Nil{}, Nv.Atom.p(), a, oka)))))
 
 # the arguments of a call: as many as ds has, and one more
 def args.good(ds: Bs(), +sf: Bs(), +a: Cd.Code, +sx: Bs(), +x: Cd.Code, h: Has(ds, a), k: Good(x)) -> P2(P2(Yes(Lead(Nv.Spine.args(ds, sf, a, sx, x))), Args2(ds, Nv.Spine.args(ds, sf, a, sx, x))), Ok(Nv.Spine.args(ds, sf, a, sx, x))):
   match ds:
     case Nil{}:
       (+gx, (_, okx)) = k
-      (({==}, Unit{}), ((if.no(Ps.Code.gives(x), Yes(Dr.List.waits(Nv.Spine.first(), 0n)), gx), Unit{}), (Unit{}, okx)))
+      (({==}, {==}), ((Equal.sym(Bool, Ps.Code.gives(x), False{}, gx), Unit{}), (Unit{}, okx)))
     case Con{_, _}:
       args.wait(Nv.Ops.trim(sx, sf, Nv.Atom.e(), 1n, Nil{}), sx, sf, x, a, k, h)
 
 # the frame of a call that waits for the list of its arguments
-def many.good(+f: Cd.Code, +a: Cd.Code, w: Yes(Dr.List.waits(f, 0n)), g: Good(f), h: Yes(Dbl(a)), o: Ok(a)) -> Good(Cd.Code.push{f, Nil{}, a}):
+def many.good(+f: Cd.Code, +a: Cd.Code, w: Yes(Dr.List.waits(f, 0n)), g: Good(f), h: P2(Yes(Dbl(a)), Yes(Ps.Code.gives(a))), o: Ok(a)) -> Good(Cd.Code.push{f, Nil{}, a}):
   (gf, (ff, okf)) = g
-  (gf, (if.yes(Ps.Code.gives(a), Yes(Dbl(a)), h), ((if.yes(Ps.Code.gives(a), Yes(Dr.List.waits(f, 0n)), w), ff), (okf, o))))
+  (l, k) = h
+  (gf, (if.yes(Ps.Code.gives(a), Yes(Dbl(a)), l), ((both.yes(Dr.List.waits(f, 0n), Ps.Code.gives(a), w, k), ff), (okf, o))))
 
 def spine.run(ds: Bs(), +k: List<&2, Word(8n)>, +d: Bool, +a: Cd.Code, +x: Cd.Code, h: Args2(ds, a), o: Ok(a), g: Good(x)) -> Good(Nv.Spine.run(ds, k, d, a, x)):
   match ds:
     case Nil{}:
-      push.good(Cd.Code.call{k, [Nv.Atom.flag(d), Cd.Atom.loc{0n}]}, Nil{}, x, ({==}, (Unit{}, Unit{})), g)
+      push.good(Cd.Code.call{k, [Nv.Atom.flag(d), Cd.Atom.loc{0n}]}, Nil{}, x, {==}, ({==}, (Unit{}, Unit{})), g)
     case Con{+e, +rest}:
       many.good(Nv.Spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}), a, {==}, call.good(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}), h, o)
 
-def out.args(ds: Bs(), -k: List<&2, Word(8n)>, -r: Nat, -d: Bool, +a: Cd.Code, l: Yes(Lead(a)), o: Ok(a)) -> Args(Nv.Spine.of{k, Con{d, ds}, r}, a):
-  (l, o)
+def out.args(ds: Bs(), -k: List<&2, Word(8n)>, -r: Nat, -d: Bool, +a: Cd.Code, l: Yes(Lead(a)), g: Yes(Ps.Code.gives(a)), o: Ok(a)) -> Args(Nv.Spine.of{k, Con{d, ds}, r}, a):
+  ((l, g), o)
+
+def gives.of(ds: Bs(), +a: Cd.Code, h: Args2(ds, a)) -> Yes(Ps.Code.gives(a)):
+  match ds:
+    case Nil{}:
+      h
+    case Con{_, _}:
+      (_, g) = h
+      g
 
 def spine.of(+ds: Bs(), +k: List<&2, Word(8n)>, +r: Nat, +d: Bool, +s: Bs(), +a: Cd.Code, +x: Cd.Code, h: P2(P2(Yes(Lead(a)), Args2(ds, a)), Ok(a)), g: Good(x)) -> OutG(Nv.Spine.out(ds, k, r, d, s, a, x)):
-  ((l, b), +o) = h
+  ((l, +b), +o) = h
   +c = Nv.Spine.run(ds, k, d, a, x)
   +gc = {spine.run(ds, k, d, a, x, b, o, g) : Good(c)}
-  (gc, (thunk.good(c, gc), out.args(ds, k, r, d, a, l, o)))
+  (gc, (thunk.good(c, gc), out.args(ds, k, r, d, a, l, gives.of(ds, a, b), o)))
 
 def app.run(+dead: Bool, +sf: Bs(), +cf: Cd.Code, +sx: Bs(), +x: Cd.Code, h: Good(cf), k: Good(x)) -> OutG(Nv.Out.run(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x), cf))):
   +f = {Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}} : Cd.Code}
-  run.good(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(f, x), cf), wait.good(sx, sf, Nv.Code.then(f, x), cf, then.good(f, x, ({==}, (Unit{}, Unit{})), k), h))
+  run.good(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(f, x), cf), wait.good(sx, sf, Nv.Code.then(f, x), cf, {==}, then.good(f, x, {==}, ({==}, (Unit{}, Unit{})), k), h))
 
 def call.run(+dead: Bool, p: Nv.Spine, +sf: Bs(), +cf: Cd.Code, +af: Cd.Code, +sx: Bs(), +x: Cd.Code, h: Good(cf), ha: Args(p, af), +k: Good(x)) -> OutG(Nv.Call.run.out(dead, p, sf, cf, af, sx, x)):
   match p:
@@ -664,9 +684,25 @@ def ann(x: Nv.Out, h: OutG(x)) -> OutG(Nv.Ann.out(x)):
       (g, _) = h
       run.good(s, c, g)
 
+# the body of a Let has the value at the level 1, and puts it into a list
+def let.waits(q: Bk.Quan, b: Bool, +cf: Cd.Code) -> Term(Nv.Lam.data(q, Cd.Atom.loc{1n}, Nv.Ops.enter(None{}, Nv.Ops.bind(b, Cd.Atom.loc{1n}, Nv.Atom.e(), 2n, Nil{}), Nil{}, Nv.Atom.p(), cf)), 1n):
+  match q b:
+    case Bk.Quan.Q0{} True{}:
+      {==}
+    case Bk.Quan.Q0{} False{}:
+      {==}
+    case Bk.Quan.Q1{} True{}:
+      {==}
+    case Bk.Quan.Q1{} False{}:
+      {==}
+    case Bk.Quan.Q2{} True{}:
+      {==}
+    case Bk.Quan.Q2{} False{}:
+      {==}
+
 def let.body(+q: Bk.Quan, +sf: Bs(), +cf: Cd.Code, +sv: Bs(), +cv: Cd.Code, h: Good(cf), k: Good(cv)) ->
   Good(Nv.Code.wait(Nv.Mask.tail(sf), sv, Nv.Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf), cv)):
-  wait.good(Nv.Mask.tail(sf), sv, Nv.Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf), cv, bind.good(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf, h), k)
+  wait.good(Nv.Mask.tail(sf), sv, Nv.Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf), cv, let.waits(q, Nv.Mask.head(sf), cf), bind.good(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf, h), k)
 
 def let.dead(has: Bool, +sf: Bs(), +cf: Cd.Code, +sv: Bs(), +rv: Cd.Code, h: Good(cf), k: Good(rv)) -> OutG(Nv.Let.dead(has, sf, cf, sv, rv)):
   match has:
@@ -703,8 +739,8 @@ def tup.of(v: Maybe<&2, Cd.Val>, +q: Bk.Quan, +sa: Bs(), +ca: Cd.Code, +ra: Cd.C
       value.good(Nil{}, Cd.Code.lit{x}, ({==}, (Unit{}, Unit{})))
     case None{}:
       +f = Cd.Code.pair_b(q)
-      (wait.good(sb, sa, Nv.Code.then(f, cb), Nv.Code.pick(Cd.Quan.is_dead(q), ca, ra), then.good(f, cb, pair_b.good(q), h3), pick.good(Cd.Quan.is_dead(q), ca, ra, h1, h2)),
-        (wait.good(sb, sa, Nv.Code.then(f, rb), ra, then.good(f, rb, pair_b.good(q), h4), h2), Unit{}))
+      (wait.good(sb, sa, Nv.Code.then(f, cb), Nv.Code.pick(Cd.Quan.is_dead(q), ca, ra), {==}, then.good(f, cb, {==}, pair_b.good(q), h3), pick.good(Cd.Quan.is_dead(q), ca, ra, h1, h2)),
+        (wait.good(sb, sa, Nv.Code.then(f, rb), ra, {==}, then.good(f, rb, {==}, pair_b.good(q), h4), h2), Unit{}))
 
 def tup(+q: Bk.Quan, a: Nv.Out, b: Nv.Out, h: OutG(a), k: OutG(b)) -> OutG(Nv.Tup.out(q, a, b)):
   match a b:
@@ -719,7 +755,7 @@ def rwt(e: Nv.Out, f: Nv.Out, h: OutG(e), k: OutG(f)) -> OutG(Nv.Rwt.out(e, f)):
       (ge, _) = h
       (gf, _) = k
       +d = {Cd.Code.rfl{Cd.Atom.loc{1n}, Cd.Code.cut{[Nv.Atom.e()], cf}} : Cd.Code}
-      run.good(Nv.Mask.or(se, sf), Nv.Code.wait(sf, se, d, ce), wait.good(sf, se, d, ce, ({==}, snd(No(Ps.Code.gives(cf)), Both(cf), gf)), ge))
+      run.good(Nv.Mask.or(se, sf), Nv.Code.wait(sf, se, d, ce), wait.good(sf, se, d, ce, {==}, ({==}, snd(No(Ps.Code.gives(cf)), Both(cf), gf)), ge))
 
 def min(a: Nv.Out, b: Nv.Out, h: OutG(a), k: OutG(b)) -> OutG(Nv.Min.out(a, b)):
   match a b:
@@ -727,7 +763,7 @@ def min(a: Nv.Out, b: Nv.Out, h: OutG(a), k: OutG(b)) -> OutG(Nv.Min.out(a, b)):
       (ga, _) = h
       (gb, _) = k
       +f = {Cd.Code.min{Cd.Atom.loc{0n}, Cd.Atom.loc{1n}} : Cd.Code}
-      run.good(Nv.Mask.or(sa, sb), Nv.Code.wait(sb, sa, Nv.Code.then(f, cb), ca), wait.good(sb, sa, Nv.Code.then(f, cb), ca, then.good(f, cb, ({==}, (Unit{}, Unit{})), gb), ga))
+      run.good(Nv.Mask.or(sa, sb), Nv.Code.wait(sb, sa, Nv.Code.then(f, cb), ca), wait.good(sb, sa, Nv.Code.then(f, cb), ca, {==}, then.good(f, cb, {==}, ({==}, (Unit{}, Unit{})), gb), ga))
 
 # Terms
 # -----
@@ -1035,7 +1071,7 @@ def ok.whole(c: Cd.Code, h: Ok(c)) -> Ok(Cd.Code.whole(c)):
     case Cd.Code.push{+f, +as, +d}:
       ((w, x), (y, z)) = h
       +n = List.length(&2, Cd.Atom, as)
-      ((if.same(Ps.Code.gives(d), Ps.Code.gives(Cd.Code.whole(d)), Dr.List.waits(f, n), Dr.List.waits(Cd.Code.whole(f), n), Wk.gives.whole(d), waits.whole(f, n), w), first.whole(f, x)), (ok.whole(f, y), ok.whole(d, z)))
+      ((Equal.trans(Bool, Dr.List.waits(Cd.Code.whole(f), n), Dr.List.waits(f, n), Ps.Code.gives(Cd.Code.whole(d)), waits.whole(f, n), Equal.trans(Bool, Dr.List.waits(f, n), Ps.Code.gives(d), Ps.Code.gives(Cd.Code.whole(d)), w, Equal.sym(Bool, Ps.Code.gives(Cd.Code.whole(d)), Ps.Code.gives(d), Wk.gives.whole(d)))), first.whole(f, x)), (ok.whole(f, y), ok.whole(d, z)))
     case Cd.Code.con{_, _, d}:
       ok.whole(d, h)
     case Cd.Code.open{_, d}:
@@ -1130,7 +1166,7 @@ def start.of(o: Nv.Out, h: OutG(o)) -> Ok(Cd.Code.push{Cd.Code.app{False{}, Cd.A
   match o:
     case Nv.Out{_, +c, _, _, _}:
       ((g, (_, ok)), _) = h
-      ((if.no(Ps.Code.gives(c), Yes(Dr.List.waits(Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, 1n)), g), Unit{}), (Unit{}, ok))
+      ((Equal.sym(Bool, Ps.Code.gives(c), False{}, g), Unit{}), (Unit{}, ok))
 
 # FACT: the code that starts a program with the def k
 def start.ok(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>) -> Ok(Nv.Book.start(sg, k)):
