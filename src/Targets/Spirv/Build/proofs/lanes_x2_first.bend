@@ -181,7 +181,7 @@ def Aheads(+z: X.Fixed, +k0: Nat) -> Type:
   X.Ahead(True{}, k0, z, Br.Says.wants{}, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Sv.Spirv.first(O.Fixed.code(z)))
 
 def goal.of(+z: X.Fixed, +t: Maybe<&2, Se3.Session.Trace>, +a: Nat, +k0: Nat, +u: X.Under(Counted(t, a), k0), ahead: Aheads(z, k0), rests: Rests(z, Counted(t, a))) -> Goal(z, t):
-  Tuple{Counted(t, a), Tuple{counts(t, a), +n => Tuple{Tuple{Sv.Spirv.first(O.Fixed.code(z)), Tuple{like(O.Fixed.code(z), n), Tuple{rests, Inl{Tuple{k0, Tuple{u, ahead}}}}}}, module(O.Fixed.code(z), n)}}}
+  Tuple{Counted(t, a), Tuple{counts(t, a), +n => Tuple{Tuple{Sv.Spirv.first(O.Fixed.code(z)), Tuple{like(O.Fixed.code(z), n), Tuple{{==}, Tuple{rests, Inl{Tuple{k0, Tuple{u, ahead}}}}}}}, module(O.Fixed.code(z), n)}}}
 
 # LAW
 # ---

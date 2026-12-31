@@ -93,7 +93,7 @@ def next.on(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn
   match same kp cn:
     case Tuple{+wh, +fi} Tuple{+sz, +ct} Tuple{+l, Tuple{+fw, +co}}:
       +b = {Equal.sym(Mm.Buffers, Mm.Buffers.settle(u), u, flat) : {u == Mm.Buffers.settle(u) : Mm.Buffers}}
-      Tuple{X.Pos{X.Place.boots{o, i}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, l}, Tuple{Tuple{Tuple{bo, (%b : X.Sized(X.Fixed.two(z), X.Fixed.most(z), _); sz)},
+      Tuple{X.Pos{X.Place.boots{o, i}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, l}, Tuple{Tuple{Tuple{bo, (%b : X.Sized(z, _); sz)},
         Tuple{wh, Tuple{fi, Tuple{Tuple{few, (%b : S.Control.is(_, 1, 1); ct)}, co}}}}, Tuple{fw, Tuple{{==}, {==}}}}}
 
 # all lanes work now, or the turn is over already
@@ -151,7 +151,7 @@ def boots.use(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +
   +kp: Gc.And(L.Kept(z, Mm.Buffers.settle(bs)), L.Epoch.few(e))) -> L.Boots.after(z, s, r, e, w, d, w0, k, o, xs, bs, ls, c, m, order):
   g(l)(w1)(bo)(fi)(sts)(kp)
 
-def started(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +o: Br.Says, +i: Nat, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +bs: Mm.Buffers, boots: L.Boots.law(), legal: Legal.law(), done: L.Done.law(), +same: Session(z, t, n, us, asked, k, j, s, xs, qs, o), +b1: Mm.Buffers, bo: Br.Boots(True{}, i, X.Fixed.driver(z), o, X.Turn.of(z, s, X.Bank(odd), e, w0), xs, b1), +sz: X.Sized(X.Fixed.two(z), X.Fixed.most(z), Mm.Buffers.settle(b1)), +fw: L.Epoch.few(e), +w1: X.Lanes.fine(w0), +ct: S.Control.is(Mm.Buffers.settle(b1), 1, 1),
+def started(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +o: Br.Says, +i: Nat, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +bs: Mm.Buffers, boots: L.Boots.law(), legal: Legal.law(), done: L.Done.law(), +same: Session(z, t, n, us, asked, k, j, s, xs, qs, o), +b1: Mm.Buffers, bo: Br.Boots(True{}, i, X.Fixed.driver(z), o, X.Turn.of(z, s, X.Bank(odd), e, w0), xs, b1), +sz: X.Sized(z, Mm.Buffers.settle(b1)), +fw: L.Epoch.few(e), +w1: X.Lanes.fine(w0), +ct: S.Control.is(Mm.Buffers.settle(b1), 1, 1),
   +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +eb: {On.Fresh(bs, Sv.Spirv.turn(ts)) == b1 : Mm.Buffers}, h: L.Started(z, order, ts, gs, xs, qs, bs)) -> Goes(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, o, i, left, order, ts, gs, Sv.Spirv.dispatch(X.Fixed.host(z), bs, order, ts, gs, xs, qs)):
   match same h:
     case Tuple{+wh, +fine} Tuple{M.Disp{+dn, +dz, +dk}, Tuple{+ls, Tuple{+c, Tuple{+r, Tuple{Tuple{+ex, +le}, Tuple{sts, Tuple{+f1, Tuple{Tuple{+w2, +f2}, +f3}}}}}}}}:

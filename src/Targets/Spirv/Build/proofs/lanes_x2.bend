@@ -1,7 +1,7 @@
 # X2: all dispatches of a run
 # ===========================
 #
-# UNFINISHED: Room, Calls, Done.steps, Dispatch.most, Linked are stand-ins for texts of other tracks, each with its owner. The invariant of lanes_loop.bend for the module with lanes, and a step of it from named premises. A place of the run is one of three:
+# UNFINISHED: Done.steps, Dispatch.most, Linked are stand-ins for texts of other tracks, each with its owner. The invariant of lanes_loop.bend for the module with lanes, and a step of it from named premises. A place of the run is one of three:
 #   first   the module that every program starts with (Wait.shader), with one lane, as long as the driver says that the other one is not ready. Its state: lanesorder, lanesslice
 #   boots   one lane between the last call of a turn and the first call of the next one, or at the start: lanes_boots.bend of lanesorder. The word says how far it is with the host
 #   works   all lanes at work for a turn: N.State of lanes_now.bend, with what the first lane asks the host for
@@ -48,12 +48,14 @@ import ./lanes_boots.bend as Br
 import ./lanes_boots_act.bend as Ba
 import ./lanes_solo.bend as So
 import ./lanes_first.bend as Fi
+import ./lanes_sees.bend as Ts
 import ./lanes_offer_real.bend as Of
 import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_four.bend as R
 import ./lanes_loop.bend as Lo
 import ./lanes_rank.bend as Rk
+import ./lanes_turns.bend as Tn
 import ./lanes_went.bend as We
 
 def Bs() -> Data:
@@ -413,35 +415,44 @@ def Ahead(+said: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), 
 # behind a call of the turn at s: the premises of `first` in lanes_first.bend
 def Called(g: N.Prog, +c: Ss.Call, +k: List<&2, Nt.Wd>, +x: S.Space, +m: Mm.Buffers) -> Data:
   match g:
-    case N.Prog{_, +n, +y, +top, +two, +ms}:
-      Fi.Solo(n, y, top, two, ms, c, k, x, Fi.Slice(m, 0n, two))
+    case N.Prog{+ps, +n, +y, +top, +two, +ms}:
+      Fi.Solo(ps, n, y, top, two, ms, c, k, x, Fi.Slice(m, 0n, two))
+
+# the marks and the words that a call finds in the memory
+def Told(g: N.Prog, +m: Mm.Buffers, +cs: S.Cells) -> Data:
+  match g:
+    case N.Prog{_, +n, _, _, _, +ms}:
+      Ts.Cells.told(n, ms, m, cs)
 
 def Behind(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Mm.Buffers) -> Type:
   Sigma<Ss.Call, c => Sigma<List<&2, Nt.Wd>, k => Sigma<S.Space, x => S.Comes(N.Prog.blocks(g), s, Ss.Call.step(N.Prog.blocks(g), c)) & Of.Held(S.Call.frames(c), None{}, N.Prog.blocks(g), s) & Gc.And({Ss.Call.is_good(c) == True{} : Bool},
-    Gc.And(Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), Fi.One(k, x)), N.Cells.real(N.Prog.layout(g), m, Fi.One(k, x))), Gc.And(N.Spaces.order([S.Lane{0n, x}], N.Prog.layout(g)), N.Spaces.pages([S.Lane{0n, x}], N.Prog.layout(g)))),
-      Gc.And(Gc.And(N.Root.limits([S.Lane{0n, x}], N.Prog.layout(g), q, None{}), N.Rested(N.Prog.layout(g), None{}, 0n, 0, x)), Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Gc.And(Fi.Behind(m, N.Prog.two(g)), Called(g, c, k, x, m))))))>>>
+    Gc.And(Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), Fi.One(k, x)), Gc.And(N.Cells.real(N.Prog.layout(g), m, Fi.One(k, x)), Told(g, m, Fi.One(k, x)))), Gc.And(N.Spaces.order([S.Lane{0n, x}], N.Prog.layout(g)), N.Spaces.pages([S.Lane{0n, x}], N.Prog.layout(g)))),
+      Gc.And(Gc.And(N.Root.limits([S.Lane{0n, x}], N.Prog.layout(g), q, None{}), N.Rested(N.Prog.layout(g), None{}, 0n, 0, x)), Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Gc.And(Fi.Behind(m, N.Prog.two(g)), Gc.And(N.Asks.fit(N.Alone(c, None{}), m), Called(g, c, k, x, m)))))))>>>
 
 def Middle(+said: Bool, +c: Maybe<&2, Nat>, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
   Either<(Sigma<Nat, k => Under(c, k) & Ahead(said, k, z, o, s, xs, m)>), ({o == Br.Says.has{} : Br.Says} & Behind(Fixed.g(z), Fixed.x(z), s, m))>
 
+# the code is that of the start: nobody writes buffer 3
+def Coded(+z: Fixed, +bs: Mm.Buffers) -> Data:
+  {Mm.Buffers.at(bs, 3) == Mm.Buffers.at(Sv.Spirv.first(Made.code(Fixed.m(z))), 3) : Maybe<&2, Mm.Buffer>}
+
 # THE STATE OF THE FIRST MODULE between two dispatches. said: the host has answered. c: after so many turns the whole rest is done, if it stays here
 def First(+said: Bool, +c: Maybe<&2, Nat>, +o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +qs: Bs(), +bs: Mm.Buffers) -> Type:
-  Sigma<Mm.Buffers, m => One.like(said, Mm.Buffers.settle(bs), m) & Rest.one(said, c, z, xs, qs, m) & Middle(said, c, z, o, s, xs, m)>
+  Sigma<Mm.Buffers, m => One.like(said, Mm.Buffers.settle(bs), m) & Coded(z, m) & Rest.one(said, c, z, xs, qs, m) & Middle(said, c, z, o, s, xs, m)>
 
-# STAND-IN for the text of codec (handover/lanes-memory.txt): what holds of the memory when the driver is free, so that no status 5 comes
-def Room(free: Bool, +t: N.Turn, +bs: Mm.Buffers) -> Data:
-  Unit
-
-# What a number of dispatches may depend on: the program, and the most pages of a buffer. One number has to do for all drivers of a size, so nothing of their choices is here, and not how many lanes they start
+# What a number of dispatches may depend on: the program, the most pages of a buffer, and how many words the code has. One number has to do for all drivers of a size, so nothing of their choices is here, and not how many lanes they start
 type Size is Data:
-  Size{g: N.Prog, x: Ss.Fix, most: U32}
+  Size{g: N.Prog, x: Ss.Fix, most: U32, code: U32}
 
 def Fixed.size(+z: Fixed) -> Size:
-  Size{Fixed.g(z), Fixed.x(z), Fixed.most(z)}
+  Size{Fixed.g(z), Fixed.x(z), Fixed.most(z), U32.from_nat(List.length(&2, U32, Made.code(Fixed.m(z))))}
 
-# STAND-IN, simrole: the most turns of the machine that one call takes
-def Calls(+m: Size) -> Nat:
-  0n
+# the most turns of the machine that one call takes: a bound of lanes_turns.bend, for buffers of the most pages and the code
+def Calls(m: Size) -> Nat:
+  match m:
+    case Size{+g, _, +most, +code}:
+      +n = {Nat.mul(U32.to_nat(most), N.Page.words()) : Nat}
+      Tn.Most(N.Prog.two(g), n, n, U32.to_nat(code))
 
 # at most n dispatches from here on until the turn is over, where a is what the lanes do. r: the turns that the first lane has left in its call
 def Rank(+z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers, +n: Nat) -> Data:
@@ -465,10 +476,10 @@ def Cap(+m: Size, +b: Nat) -> Nat:
 def Done.steps(+m: Size, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
   0n
 
-# what the buffers have in the whole run: control has a slice for each lane that there can be, the code says how many registers there are, and the memory and the arrays have whole pages, at most those of the driver
-def Sized(+two: Nat, +most: U32, +bs: Mm.Buffers) -> Data:
-  Gc.And(Hp.Ex(U32, n => Gc.And({W.Size(bs, 0) == Some{n} : Maybe<&2, U32>}, Gc.And({Nu.fits(Nm.n30(), U32.to_nat(n)) == True{} : Bool}, Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(n))))),
-    Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, Gc.And(Gc.And(M.Whole(bs, 1), M.Whole(bs, 2)), Br.Pages.most(bs, most))))
+# what the buffers have in the whole run: control has a slice for each lane that there can be, the code says how many registers there are, the memory and the arrays have whole pages, at most those of the driver, and the code is that of the start
+def Sized(+z: Fixed, +bs: Mm.Buffers) -> Data:
+  Gc.And(Hp.Ex(U32, n => Gc.And({W.Size(bs, 0) == Some{n} : Maybe<&2, U32>}, Gc.And({Nu.fits(Nm.n30(), U32.to_nat(n)) == True{} : Bool}, Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(Fixed.two(z))), N.Lanes.most()), U32.to_nat(n))))),
+    Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(Fixed.two(z))} : Maybe<&2, U32>}, Gc.And(Gc.And(M.Whole(bs, 1), M.Whole(bs, 2)), Gc.And(Br.Pages.most(bs, Fixed.most(z)), Coded(z, bs)))))
 
 def Turn.of(+z: Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat) -> N.Turn:
   N.Turn{Fixed.g(z), Fixed.x(z), s, r, e, w}
@@ -581,9 +592,9 @@ def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> T
     case Place.first{+o, +c}:
       First(said, c, o, z, Pos.s(w), Pos.xs(w), Pos.qs(w), bs)
     case Place.boots{+o, +k}:
-      Br.Boots(said, k, Fixed.driver(z), o, Pos.turn(z, w), Pos.xs(w), bs) & Sized(Fixed.two(z), Fixed.most(z), Mm.Buffers.settle(bs))
+      Br.Boots(said, k, Fixed.driver(z), o, Pos.turn(z, w), Pos.xs(w), bs) & Sized(z, Mm.Buffers.settle(bs))
     case Place.works{+c}:
-      Work(z, Pos.turn(z, w), bs, c) & Gc.And(Sized(Fixed.two(z), Fixed.most(z), Mm.Buffers.settle(bs)), Gc.And(Asks(said, Fixed.two(z), Run.free(Fixed.run(z)), Mm.Buffers.settle(bs)), Room(Run.free(Fixed.run(z)), Pos.turn(z, w), Mm.Buffers.settle(bs))))
+      Work(z, Pos.turn(z, w), bs, c) & Gc.And(Sized(z, Mm.Buffers.settle(bs)), Asks(said, Fixed.two(z), Run.free(Fixed.run(z)), Mm.Buffers.settle(bs)))
 
 # WHAT HOLDS OF THE BUFFERS bs. said: the host has answered, and the next dispatch may begin. Else a dispatch just ended
 def Held(+said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
