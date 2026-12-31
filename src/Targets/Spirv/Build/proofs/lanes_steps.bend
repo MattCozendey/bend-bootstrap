@@ -187,3 +187,12 @@ def place(+id: Nat, +h: {N.fits(Nu.n32(), Nat.mul(8n, id)) == True{} : Bool}) ->
   %eight(id) : {Me.Bin.eval(Sh.Bin.shr{}, S.Bytes(id), 2) == Some{Gr.U(Q.half(Q.half(_)))} : Maybe<&2, U32>}
   %Fn.right(2n, Nat.mul(8n, id), h) : {Me.Bin.eval(Sh.Bin.shr{}, S.Bytes(id), 2) == Some{_} : Maybe<&2, U32>}
   Wo.shr(S.Bytes(id), 2)
+
+def shr.is(x: U32) -> {O.Right(x, 2n) == U32.shrn(x, 2n) : U32}:
+  match x:
+    case U32{+w}:
+      {==}
+
+def shr(+x: U32) -> {Me.Bin.eval(Sh.Bin.shr{}, x, 2) == Some{U32.shrn(x, 2n)} : Maybe<&2, U32>}:
+  %shr.is(x) : {Me.Bin.eval(Sh.Bin.shr{}, x, 2) == Some{_} : Maybe<&2, U32>}
+  Wo.shr(x, 2)
