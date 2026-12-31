@@ -11,6 +11,7 @@ import ../src/Compiler/Build/impl.bend as Bd
 import ../src/Compiler/Build/program.bend as Bp
 import ../src/Targets/Wasm/Link/spec.bend as Lw
 import ../src/Targets/Wasm/tuning.bend as Tune
+import ../src/Targets/Pair/tuning.bend as Pt
 import ../src/Targets/shared/roles/names.bend as Nm
 import ../src/Targets/shared/roles/main.bend as Ma
 import ../src/Targets/shared/roles/worker.bend as Wo
@@ -70,9 +71,9 @@ def pick(n: Nat, p: Fs.Prog) -> Bs():
     case 0n:
       link(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p))
     case 1n:
-      opened(Ma.Prog.main(~Tune.layout(), ~Tune.limits(), p))
+      opened(Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Pt.pays(), p))
     case 3n:
-      opened(Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), p))
+      opened(Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), ~Pt.pays(), p))
     case _:
       names(Nm.Prog.names(p))
 

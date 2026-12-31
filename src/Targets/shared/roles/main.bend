@@ -15,6 +15,7 @@ import ./slots.bend as Ss
 import ./collect.bend as Co
 import ./message.bend as Me
 import ./commands.bend as Cm
+import ./pays.bend as Py
 
 # The main that offers calls
 # ==========================
@@ -33,9 +34,17 @@ import ./commands.bend as Cm
 # Words of the memory that no function of the runtime uses, but Word.at only within a row of
 # commands: none of them is a pointer when a collection can start.
 
-# no offer before Reg.hp is past this address
-def Mark.at() -> Nat:
+# how many words the program makes between two offers now, and how many of them come after the next
+# collection
+def Dist.at() -> Nat:
   25n
+
+def Carry.at() -> Nat:
+  28n
+
+# the most words of an offer now
+def Most.at() -> Nat:
+  38n
 
 # the ticket of the next offer
 def Ticket.at() -> Nat:
@@ -53,11 +62,7 @@ def Rest.at() -> Nat:
 # the free choice
 # ---------------
 
-# how many words the program makes between two offers, and the most words of an offer: a small
-# part of them
-def Work.words() -> Nat:
-  16384n
-
+# the most words of an offer
 def Offer.words() -> Nat:
   1024n
 
@@ -128,11 +133,52 @@ def Exp.next_slot() -> Nt.Exp:
 def Exp.last() -> Nt.Exp:
   Nt.Exp.op{Nt.Op.mul{}, Rt.Sub(Low.get(Ticket.at()), Rt.N(1n)), Rt.N(2n)}
 
-# the mark after which there are so many words of work. Past the end of the nursery, the next
-# collection starts it again
-def Exp.mark(+y: Rt.Layout) -> Nt.Exp:
-  +far = Rt.Plus(Rt.Reg(Nt.Reg.hp()), Rt.N(Work.words()))
-  Nt.Exp.if{Nt.Test.lt{}, far, Rt.Reg(Nt.Reg.lim()), far, Rt.A(Nat.add(Rt.Layout.start(y), Work.words()))}
+# x halved n times
+def Exp.halves(n: Nat, x: Nt.Exp) -> Nt.Exp:
+  match n:
+    case 0n:
+      x
+    case 1n+p:
+      Rt.Op1(Nt.Op.half{}, Exp.halves(p, x))
+
+# the least of x and the number n
+def Exp.least(+x: Nt.Exp, +n: Nat) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.lt{}, x, Rt.N(n), x, Rt.N(n)}
+
+# The mark
+# --------
+#
+# While the program runs, Reg.next is the address after which a call is offered, or Reg.lim when that
+# comes first. A function that pushes a frame tests it in place of Reg.lim (Fun.site), so a program
+# without offers takes no more steps than always. Nothing else reads this register then.
+
+# offer the next call after d more words
+def Mark.set(+d: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  +far = Rt.Plus(Rt.Reg(Nt.Reg.hp()), d)
+  +lim = Rt.Reg(Nt.Reg.lim())
+  Nt.Ins.set{Nt.Reg.next(), Nt.Exp.if{Nt.Test.lt{}, far, lim, far, lim}, Low.put(Carry.at(), Nt.Exp.if{Nt.Test.lt{}, far, lim, Rt.N(0n), Rt.Span(lim, far)}, c)}
+
+def Mark.off(c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.set{Nt.Reg.next(), Rt.W(Nt.Wd.nil{}), c}
+
+# go on after a collection
+def Collect.on(b: Nat, +n: Nat, +a: Nt.Exp) -> Nt.Ins:
+  Mark.set(Low.get(Carry.at()), Co.Go.on(b, n, a))
+
+# the distance d, and offers of at most m words
+def Dist.set(d: Nt.Exp, m: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Low.put(Dist.at(), d, Low.put(Most.at(), m, Mark.set(Low.get(Dist.at()), c)))
+
+# an offer helped
+def Dist.good(p: Py.Pays, c: Nt.Ins) -> Nt.Ins:
+  Dist.set(Rt.N(Py.Pays.work(p)), Rt.N(Offer.words()), c)
+
+# an offer did not help. The distance is less than twice Pays.most, so the sum in Mark.set has 32 bits
+def Dist.bad(+p: Py.Pays, c: Nt.Ins) -> Nt.Ins:
+  +d = Low.get(Dist.at())
+  +h = Exp.halves(Py.Pays.small(p), d)
+  +least = Rt.N(Py.Pays.least(p))
+  Dist.set(Nt.Exp.if{Nt.Test.lt{}, d, Rt.N(Py.Pays.most(p)), Nt.Exp.op{Nt.Op.add{}, d, d}, d}, Nt.Exp.if{Nt.Test.lt{}, h, least, least, Exp.least(h, Offer.words())}, c)
 
 # the address of the word p, in bytes
 def Exp.address(p: Nt.Exp) -> Nt.Exp:
@@ -170,13 +216,13 @@ def Go.commands(b: Nat, x: Nt.Exp) -> Nt.Ins:
   Rt.Go(Code.commands(b), [Rt.L(0n), x])
 
 # p, x: the commands from the place x on. The tag goes to the local 2, and the place after it to 3
-def Fun.commands(+b: Nat) -> Nt.Fun:
+def Fun.commands(+b: Nat, +pays: Py.Pays) -> Nt.Fun:
   +c = Code.codec(b)
   +p = Rt.L(0n)
   +bytes = {Cd.Field.get(c, p, Rt.L(3n), Nt.Ins.let{Exp.next(), Nt.Ins.let{Nt.Exp.op{Nt.Op.add{}, Rt.L(5n), Rt.Op1(Nt.Op.num{}, Rt.L(4n))},
     Nt.Ins.call{Code.input(b), [p, Rt.L(5n), Rt.L(6n), Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()})], Low.put(Word.at(), Rt.L(7n), Go.commands(b, Rt.L(6n)))}}}) : Nt.Ins}
-  +begin = {Low.put(Ticket.at(), Rt.N(1n), Low.put(Rest.at(), Rt.N(0n), Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 0n, Rt.W(Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}}),
-    Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 1n, Rt.W(Nt.Wd.none{}), bytes}})) : Nt.Ins}
+  +begin = {Low.put(Dist.at(), Rt.N(Py.Pays.work(pays)), Low.put(Most.at(), Rt.N(Py.Pays.least(pays)), Low.put(Ticket.at(), Rt.N(1n), Low.put(Rest.at(), Rt.N(0n), Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 0n, Rt.W(Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}}),
+    Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 1n, Rt.W(Nt.Wd.none{}), bytes}})))) : Nt.Ins}
   +local = {Cd.Field.get(c, p, Rt.L(3n), Ss.Slot.put(Code.slots(b), Ss.Slot.ticket(Rt.L(4n)), Ss.State.local{}, Rt.W(Nt.Wd.nil{}), Go.commands(b, Exp.next()))) : Nt.Ins}
   +value = {Cd.Field.get(c, p, Rt.L(3n), Cd.Field.get(c, p, Exp.next(), Cd.Field.get(c, p, Exp.next(), Nt.Ins.call{Cm.Code.handle(Code.reads(b)), [p, Exp.next(), Rt.L(5n), Rt.Op1(Nt.Op.num{}, Rt.L(6n))],
     Rt.If1(Nt.Test.none{}, Rt.L(7n), Ret.none(), Ss.Slot.put(Code.slots(b), Ss.Slot.ticket(Rt.L(4n)), Ss.State.value{}, Rt.L(7n), Go.commands(b, Exp.next())))}))) : Nt.Ins}
@@ -224,16 +270,16 @@ def Resume.tests(n: Nat) -> Nt.Ins:
 
 # w, n, k: go on with the call A in w, of n words and the frame k
 def Fun.resume(b: Nat) -> Nt.Fun:
-  Rt.Def(Code.resume(b), 3n, Resume.tests(Args.most()))
+  Rt.Def(Code.resume(b), 3n, Mark.set(Low.get(Dist.at()), Resume.tests(Args.most())))
 
 # v, j: the last offer has its answer, and F goes on with the value v of A: with its own code, or with
 # the one that asks the hook for the value of B. No offer comes before that
-def Fun.settle(+b: Nat, +y: Rt.Layout, +s: Ss.Slots) -> Nt.Fun:
+def Fun.settle(+b: Nat, +pays: Py.Pays, +s: Ss.Slots) -> Nt.Fun:
   +f = {Nt.Exp.load{Rt.L(1n), 1n} : Nt.Exp}
-  Rt.Def(Code.settle(b), 2n, Low.put(Mark.at(), Exp.mark(y), Nt.Ins.let{Exp.last(), Nt.Ins.let{Ss.Slot.state(s, Rt.L(2n)),
+  Rt.Def(Code.settle(b), 2n, Nt.Ins.let{Exp.last(), Nt.Ins.let{Ss.Slot.state(s, Rt.L(2n)),
     Low.put(Ticket.at(), Rt.Sub(Low.get(Ticket.at()), Rt.N(1n)),
-      Rt.Eq(Rt.L(3n), Rt.N(Ss.State.number(Ss.State.value{})), Nt.Ins.goto{Nt.Exp.load{Rt.L(1n), 2n}, [Rt.L(0n), f]},
-        Rt.Eq(Rt.L(3n), Rt.N(Ss.State.number(Ss.State.local{})), Ss.Slot.free(Code.slots(b), Rt.L(2n), Nt.Ins.goto{Nt.Exp.load{f, 0n}, [Rt.L(0n), f]}), Ret.none())))}}))
+      Rt.Eq(Rt.L(3n), Rt.N(Ss.State.number(Ss.State.value{})), Dist.good(pays, Nt.Ins.goto{Nt.Exp.load{Rt.L(1n), 2n}, [Rt.L(0n), f]}),
+        Rt.Eq(Rt.L(3n), Rt.N(Ss.State.number(Ss.State.local{})), Ss.Slot.free(Code.slots(b), Rt.L(2n), Dist.bad(pays, Nt.Ins.goto{Nt.Exp.load{f, 0n}, [Rt.L(0n), f]})), Ret.none())))}})
 
 # the hook f, x, k: give the value that came for the offer that Fun.settle ended
 def Fun.answer(b: Nat, +s: Ss.Slots) -> Nt.Fun:
@@ -263,7 +309,7 @@ def Fun.levels(+b: Nat) -> Nt.Fun:
 
 # n words of a call A, the frame F last; then a header with the function of A, the name of F, its
 # mask, and the function of its cut: offer the call B of F, or go on with A
-def Fun.offer(+b: Nat, +bs: Nat, +y: Rt.Layout, +n: Nat) -> Nt.Fun:
+def Fun.offer(+b: Nat, +bs: Nat, +y: Rt.Layout, pays: Py.Pays, +n: Nat) -> Nt.Fun:
   +c = Code.codec(b)
   +args = Sl.Exp.locs(n, 0n, Nil{})
   +frame = Rt.L(Nat.sub(n, 1n))
@@ -273,17 +319,17 @@ def Fun.offer(+b: Nat, +bs: Nat, +y: Rt.Layout, +n: Nat) -> Nt.Fun:
   +levels = Rt.L(Nat.add(6n, n))
   +end = Rt.L(Nat.add(9n, n))
   +t = Rt.Op1(Nt.Op.u32_of_num{}, Low.get(Ticket.at()))
-  +off = {Low.put(Mark.at(), Exp.mark(y), Nt.Ins.goto{g, args}) : Nt.Ins}
+  +off = {Dist.bad(pays, Nt.Ins.goto{g, args}) : Nt.Ins}
   +say = {Ss.Slot.put(Code.slots(b), Ss.Slot.ticket(t), Ss.State.open{}, Rt.W(Nt.Wd.nil{}),
     Me.Tell.put(List.append(&2, Nt.Exp, Me.Last.go(), Me.Note.fork(t, Cd.Exp.u32(0))), Me.Entry.block(Exp.address(p), Exp.length(end), Cd.Exp.u32(0), Nil{}), c, p, end, Nat.add(11n, n), x => _ =>
-      Low.put(Ticket.at(), Nt.Exp.op{Nt.Op.add{}, Low.get(Ticket.at()), Rt.N(1n)}, Low.put(Mark.at(), Exp.mark(y), Low.put(Rest.at(), Rt.N(1n),
-        Nt.Ins.set{Nt.Reg.next(), Rt.L(Nat.add(4n, n)), Ret.message(Nt.Exp.op{Nt.Op.at{}, p, end}, Rt.Sub(x, end))}))))) : Nt.Ins}
+      Low.put(Ticket.at(), Nt.Exp.op{Nt.Op.add{}, Low.get(Ticket.at()), Rt.N(1n)}, Low.put(Rest.at(), Rt.N(1n),
+        Nt.Ins.set{Nt.Reg.next(), Rt.L(Nat.add(4n, n)), Ret.message(Nt.Exp.op{Nt.Op.at{}, p, end}, Rt.Sub(x, end))})))) : Nt.Ins}
   Sl.Fun.of(Nat.add(2n, n), Nt.Fn.rt{Code.offer(b, n, bs)}, Nat.add(4n, n), Rt.Lt(Rt.N(Open.most()), Low.get(Ticket.at()), off,
     Nt.Ins.cell{Nt.Cell.frame{}, Con{g, Con{Rt.L(Nat.add(3n, n)), args}}, Nt.Ins.let{Rt.Exp.free(y),
       Nt.Ins.let{Rt.Sub(Nt.Exp.op{Nt.Op.size{}, Nt.Exp.load{frame, 0n}, frame}, Rt.N(2n)), Ins.ensure(p, Nat.add(256n, Nat.mul(3n, Offer.words())), Nat.add(7n, n),
         Nt.Ins.store{z, 0n, Rt.L(Nat.add(1n, n)), Nt.Ins.store{z, 1n, Bl.Entry.offer(levels),
           Nt.Ins.call{Code.levels(b), [p, Rt.Plus(z, Rt.N(2n)), frame, levels, Rt.L(Nat.add(2n, n))],
-            Nt.Ins.call{Bl.Code.next(Code.block(b)), [p, Rt.N(0n), Rt.L(Nat.add(8n, n)), z, Rt.N(Offer.words())],
+            Nt.Ins.call{Bl.Code.next(Code.block(b)), [p, Rt.N(0n), Rt.L(Nat.add(8n, n)), z, Low.get(Most.at())],
               Rt.If1(Nt.Test.none{}, end, off, say)}}}})}}}))
 
 # v, a, x, st: Rt.output (Runtime/impl.bend), but a request ends the step with a message
@@ -304,6 +350,12 @@ def Fun.output(+b: Nat, +y: Rt.Layout) -> Nt.Fun:
 # p, n: a step with the row in the n bytes at p
 def Fun.run(b: Nat) -> Nt.Fun:
   Rt.Def(Rt.Rt.run(), 2n, Low.put(Word.at(), Rt.W(Nt.Wd.nil{}), Go.commands(b, Rt.N(0n))))
+
+# Rt.turn (Runtime/impl.bend), then the mark
+def Fun.turn(pays: Py.Pays) -> Nt.Fun:
+  +k = Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}})
+  Rt.Def(Rt.Rt.turn(), 1n, Nt.Ins.let{Rt.Reg(Nt.Reg.next()), Mark.set(Rt.N(Py.Pays.first(pays)), Rt.If1(Nt.Test.nil{}, Rt.L(1n), Rt.Go(Rt.Rt.start(), [Rt.L(0n), k]),
+    Sl.Ins.app(False{}, Rt.L(1n), Rt.L(0n), k)))})
 
 # Sites
 # -----
@@ -354,12 +406,11 @@ def Exps.last(es: List<&2, Nt.Exp>) -> Maybe<&2, Nat>:
     case Nil{}:
       None{}
 
-# a call of g under a frame that can wait: an offer first, when there was work enough since the last
+# a call of g under a frame that can wait: an offer first
 def Site.jump(ok: Bool, +b: Nat, +bs: Nat, w: Maybe<&2, Waiter>, +g: Nt.Fn, +es: List<&2, Nt.Exp>, +n: Nat) -> Nt.Ins:
   match ok w:
     case True{} Some{Waiter{_, x, m, h}}:
-      Rt.Lt(Low.get(Mark.at()), Rt.Reg(Nt.Reg.hp()),
-        Rt.Go(Code.offer(b, n, bs), List.append(&2, Nt.Exp, es, [Rt.W(Nt.Wd.hdr{Nat.add(2n, n), g}), Cd.Exp.u32(x), Cd.Exp.u32(m), Rt.W(Nt.Wd.fun{h})])), Nt.Ins.jump{g, es})
+      Rt.Go(Code.offer(b, n, bs), List.append(&2, Nt.Exp, es, [Rt.W(Nt.Wd.hdr{Nat.add(2n, n), g}), Cd.Exp.u32(x), Cd.Exp.u32(m), Rt.W(Nt.Wd.fun{h})]))
     case _ _:
       Nt.Ins.jump{g, es}
 
@@ -386,17 +437,71 @@ def Site.ins(c: Nt.Ins, +b: Nat, +bs: Nat, +ws: List<&2, Waiter>, +n: Nat, +hs: 
     case d:
       d
 
-def Fun.site(f: Nt.Fun, b: Nat, bs: Nat, ws: List<&2, Waiter>) -> Nt.Fun:
-  match f:
-    case Nt.Fun{f0, +n, c}:
-      Nt.Fun{f0, n, Site.ins(c, b, bs, ws, n, Nil{})}
+# whether the code c has a site
+def Site.has(c: Nt.Ins, +ws: List<&2, Waiter>, +n: Nat, +hs: List<&2, Held>) -> Bool:
+  match c:
+    case Nt.Ins.let{e, d}:
+      Site.has(d, ws, 1n+n, hs)
+    case Nt.Ins.if{o, x, y, h, m}:
+      Bool.or(Site.has(h, ws, n, hs), Site.has(m, ws, n, hs))
+    case Nt.Ins.cell{+t, +es, d}:
+      Site.has(d, ws, 1n+n, Held.add(n, Maybe.bind(&2, Nt.Fn, Waiter, Frame.fn(t, es), f => Waits.find(ws, f)), hs))
+    case Nt.Ins.call{u, es, d}:
+      Site.has(d, ws, 1n+n, hs)
+    case Nt.Ins.fix{o, x, y, a, u, es, d}:
+      Site.has(d, ws, 1n+n, hs)
+    case Nt.Ins.store{a, i, e, d}:
+      Site.has(d, ws, n, hs)
+    case Nt.Ins.set{i, e, d}:
+      Site.has(d, ws, n, hs)
+    case Nt.Ins.jump{g, +es}:
+      Bool.and(Nat.is_lt(List.length(&2, Nt.Exp, es), Args.most()), Maybe.is_some(&2, Waiter, Helds.find(hs, Exps.last(es))))
+    case d:
+      False{}
 
-def Funs.site(fs: List<&2, Nt.Fun>, +b: Nat, +bs: Nat, +ws: List<&2, Waiter>) -> List<&2, Nt.Fun>:
+# functions, and the second codes of some
+type Sited is Data:
+  Sited{fs: List<&2, Nt.Fun>, gs: List<&2, Nt.Fun>}
+
+def Sited.both(s: Sited, r: Sited) -> Sited:
+  match s r:
+    case Sited{fs, gs} Sited{fs2, gs2}:
+      Sited{List.append(&2, Nt.Fun, fs, fs2), List.append(&2, Nt.Fun, gs, gs2)}
+
+def Sited.add(s: Sited, +u: Nat, more: Nat -> Sited) -> Sited:
+  match s:
+    case Sited{fs, +gs}:
+      Sited.both(Sited{fs, gs}, more(Nat.add(List.length(&2, Nt.Fun, gs), u)))
+
+def Sited.all(s: Sited) -> List<&2, Nt.Fun>:
+  match s:
+    case Sited{fs, gs}:
+      List.append(&2, Nt.Fun, fs, gs)
+
+# h: a function that pushes first asks for the room of m, and has the code h when there is none. When there is room and
+# only the mark is in the way, it goes on in its second code, the function k, which makes the offer
+def Fun.site.if(ok: Bool, +f: Nt.Fn, +n: Nat, +m: Nt.Exp, h: Nt.Ins, +c: Nt.Ins, +k: Nt.Fn, b: Nat, bs: Nat, ws: List<&2, Waiter>) -> Sited:
+  match ok:
+    case True{}:
+      Sited{[Nt.Fun{f, n, Rt.Lt(Rt.Reg(Nt.Reg.next()), m, Rt.Lt(Rt.Reg(Nt.Reg.lim()), m, h, Nt.Ins.jump{k, Sl.Exp.locs(n, 0n, Nil{})}), c)}], [Nt.Fun{k, n, Site.ins(c, b, bs, ws, n, Nil{})}]}
+    case False{}:
+      Sited{[Nt.Fun{f, n, Rt.Lt(Rt.Reg(Nt.Reg.lim()), m, h, c)}], Nil{}}
+
+# k: the function of the second code
+def Fun.site(x: Nt.Fun, k: Nt.Fn, b: Nat, bs: Nat, +ws: List<&2, Waiter>) -> Sited:
+  match x:
+    case Nt.Fun{f, +n, Nt.Ins.if{Nt.Test.lt{}, Nt.Exp.reg{1n}, m, h, +c}}:
+      Fun.site.if(Site.has(c, ws, n, Nil{}), f, n, m, h, c, k, b, bs, ws)
+    case y:
+      Sited{[y], Nil{}}
+
+# the functions fs of the home h, with second codes from the number u on
+def Funs.site(fs: List<&2, Nt.Fun>, +h: Nt.Home, +u: Nat, +b: Nat, +bs: Nat, +ws: List<&2, Waiter>) -> Sited:
   match fs:
     case Nil{}:
-      Nil{}
+      Sited{Nil{}, Nil{}}
     case Con{f, rest}:
-      Con{Fun.site(f, b, bs, ws), Funs.site(rest, b, bs, ws)}
+      Sited.add(Fun.site(f, Nt.Home.fn(h, u), b, bs, ws), u, v => Funs.site(rest, h, v, b, bs, ws))
 
 # Homes
 # -----
@@ -421,10 +526,10 @@ def Homes.con(p: Nt.Part, cs: List<&2, Cu.Cut>, more: Homes) -> Homes:
 type Role is Data:
   Role{b: Nat, bs: Nat, ns: Nm.Names}
 
-def Home.role(+h: Nt.Home, fs: List<&2, Nt.Fun>, +cs: List<&2, Cu.Cut>, r: Role, more: Homes) -> Homes:
+def Home.role(+h: Nt.Home, +fs: List<&2, Nt.Fun>, +cs: List<&2, Cu.Cut>, r: Role, more: Homes) -> Homes:
   match r:
     case Role{b, bs, ns}:
-      Homes.con(Nt.Part{h, Funs.site(fs, b, bs, Cuts.waits(cs, ns))}, cs, more)
+      Homes.con(Nt.Part{h, Sited.all(Funs.site(fs, h, List.length(&2, Nt.Fun, fs), b, bs, Cuts.waits(cs, ns)))}, cs, more)
 
 # the homes ps with their sites, and the new blocks, from the number u on
 def Parts.role(~limits: Cfg.Limits, ps: List<&2, Fs.Part>, +u: Nat, +r: Role) -> Homes:
@@ -441,44 +546,51 @@ def Homes.parts(~limits: Cfg.Limits, h: Homes, answer: Nt.Fun) -> List<&2, Nt.Pa
       Cu.Homes.role(~limits, hs, bs, answer)
 
 # the runtime with the functions of a role in place of those that a program starts with and ends with
-def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout) -> List<&2, Nt.Fun>:
+def Fun.role(f: Nt.Fun, +b: Nat, +y: Rt.Layout, pays: Py.Pays) -> Nt.Fun:
+  match f:
+    case Nt.Fun{Nt.Fn.rt{+i}, +n, +c}:
+      Bool.pick(Nt.Fun, Nat.is_eq(i, Rt.Rt.run()), Fun.run(b), Bool.pick(Nt.Fun, Nat.is_eq(i, Rt.Rt.output()), Fun.output(b, y), Bool.pick(Nt.Fun, Nat.is_eq(i, Rt.Rt.turn()), Fun.turn(pays),
+        Nt.Fun{Nt.Fn.rt{i}, n, Bool.pick(Nt.Ins, Nat.is_eq(i, Sl.Rt.done()), Mark.off(c), c)})))
+    case g:
+      g
+
+def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout, +pays: Py.Pays) -> List<&2, Nt.Fun>:
   match fs:
     case Nil{}:
       Nil{}
-    case Con{Nt.Fun{+f, n, c}, rest}:
-      Con{Bool.pick(Nt.Fun, Nt.Fn.is_eq(f, Nt.Fn.rt{Rt.Rt.run()}), Fun.run(b), Bool.pick(Nt.Fun, Nt.Fn.is_eq(f, Nt.Fn.rt{Rt.Rt.output()}), Fun.output(b, y), Nt.Fun{f, n, c})),
-        Runtime.role(rest, b, y)}
+    case Con{f, rest}:
+      Con{Fun.role(f, b, y, pays), Runtime.role(rest, b, y, pays)}
 
-def Funs.offers(n: Nat, +b: Nat, +bs: Nat, +y: Rt.Layout) -> List<&2, Nt.Fun>:
+def Funs.offers(n: Nat, +b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays) -> List<&2, Nt.Fun>:
   match n:
     case 0n:
       Nil{}
     case 1n+(+m):
-      List.append(&2, Nt.Fun, Funs.offers(m, b, bs, y), [Fun.offer(b, bs, y, m)])
+      List.append(&2, Nt.Fun, Funs.offers(m, b, bs, y, pays), [Fun.offer(b, bs, y, pays, m)])
 
 # y: the layout of the role, and s its slots
-def Role.funs(+b: Nat, +y: Rt.Layout, +s: Ss.Slots, collect: List<&2, Nt.Fun>, +blocks: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:
-  List.append(&2, Nt.Fun, [Fun.commands(b), Fun.act(b), Fun.input(b), Fun.levels(b), Fun.join(b, y, s), Fun.resume(b), Fun.settle(b, y, s)],
+def Role.funs(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +s: Ss.Slots, collect: List<&2, Nt.Fun>, +blocks: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:
+  List.append(&2, Nt.Fun, [Fun.commands(b, pays), Fun.act(b), Fun.input(b), Fun.levels(b), Fun.join(b, y, s), Fun.resume(b), Fun.settle(b, pays, s)],
     List.append(&2, Nt.Fun, Ss.Slots.funs(Code.slots(b), s), List.append(&2, Nt.Fun, collect,
       List.append(&2, Nt.Fun, Cm.Commands.funs(Cm.Ways{Code.reads(b), Code.codec(b), Code.block(b), Code.slots(b), s}),
-        List.append(&2, Nt.Fun, Cd.Codec.funs(Code.codec(b)), List.append(&2, Nt.Fun, blocks, Funs.offers(Args.most(), b, List.length(&2, Nt.Fun, blocks), y)))))))
+        List.append(&2, Nt.Fun, Cd.Codec.funs(Code.codec(b)), List.append(&2, Nt.Fun, blocks, Funs.offers(Args.most(), b, List.length(&2, Nt.Fun, blocks), y, pays)))))))
 
-def Main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, +blocks: List<&2, Nt.Fun>) -> Rup.Source:
+def Main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, ~pays: Py.Pays, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, +blocks: List<&2, Nt.Fun>) -> Rup.Source:
   +y = Ss.Layout.role(memory)
-  Rup.Source{Runtime.role(Co.Runtime.funs(~(n => 0n), ~(u => n => a => Co.Go.on(u, n, a)), Code.collect(b), memory), b, y),
-    List.append(&2, Nt.Fun, st, Role.funs(b, y, Ss.Slots.of(memory), Co.Collect.funs(Code.collect(b), memory), blocks)), Homes.parts(~limits, Parts.role(~limits, ps, 0n, Role{b, List.length(&2, Nt.Fun, blocks), ns}), Fun.answer(b, Ss.Slots.of(memory)))}
+  Rup.Source{Runtime.role(Co.Runtime.funs(~(n => 0n), ~(c => Mark.off(c)), ~(u => n => a => Collect.on(u, n, a)), Code.collect(b), memory), b, y, pays),
+    List.append(&2, Nt.Fun, st, Role.funs(b, y, pays, Ss.Slots.of(memory), Co.Collect.funs(Code.collect(b), memory), blocks)), Homes.parts(~limits, Parts.role(~limits, ps, 0n, Role{b, List.length(&2, Nt.Fun, blocks), ns}), Fun.answer(b, Ss.Slots.of(memory)))}
 
-def Main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
+def Main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, ~pays: Py.Pays, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
   match few:
     case True{}:
-      Some{Main.of(~memory, ~limits, st, ps, b, ns, Bl.Block.funs(Code.block(b), ns, Bl.No()))}
+      Some{Main.of(~memory, ~limits, ~pays, st, ps, b, ns, Bl.Block.funs(Code.block(b), ns, Bl.No()))}
     case False{}:
       None{}
 
 # the main of p that offers calls; none when p has too many names, or one that a role needs
-def Prog.main(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Maybe<&2, Rup.Source>:
+def Prog.main(~memory: Rt.Layout, ~limits: Cfg.Limits, ~pays: Py.Pays, +p: Fs.Prog) -> Maybe<&2, Rup.Source>:
   match p:
     case Fs.Prog{+st, +ps}:
       +ss = Sl.Home.funs(~limits, st)
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      Main.with(~memory, ~limits, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns))
+      Main.with(~memory, ~limits, ~pays, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns))

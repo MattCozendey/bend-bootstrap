@@ -49,7 +49,7 @@ def sub.sum(+s: Nat, +n: Nat, +p: Nat, +h: Sp.Le(p, n)) -> Sp.Le(Nat.add(s, Nat.
     ((%Equal.sym(Nat, Nat.add(p, Nat.sub(n, p)), n, e) : Sp.Le(_, n); K.le.refl(n)),
       ((%Equal.sym(Nat, Nat.add(p, Nat.sub(Nat.add(s, n), p)), Nat.add(s, n), g) : Sp.Le(Nat.add(s, n), _); K.le.refl(Nat.add(s, n))), Unit{})), {==})
 
-def rows.lim(y: Rt.Layout, h: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y))) -> Sp.Le(Co.Rows.end(y), Rt.Layout.lim(y)):
+def half.lim(y: Rt.Layout, h: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y))) -> Sp.Le(Co.Rows.half(y), Rt.Layout.lim(y)):
   match y h:
     case Rt.Layout{+start, +nursery, +spare, _, _, _, _, _} +le:
       +s = U32.to_nat(start)
@@ -60,15 +60,42 @@ def rows.lim(y: Rt.Layout, h: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y))) -
       +a = {(%sub.to(nursery, spare, le) : Sp.Le(half, _); shr.le(room)) : Sp.Le(half, Nat.sub(n, p))}
       L.tr(Nat.add(s, half), Nat.add(s, Nat.sub(n, p)), Nat.sub(Nat.add(s, n), p), L.le.both(s, s, half, Nat.sub(n, p), K.le.refl(s), a), sub.sum(s, n, p, le))
 
+# where the rows end, when the young cells that live have k words
+def Rows.at(+y: Rt.Layout, k: Nat) -> Nat:
+  Bool.pick(Nat, Nat.is_lt(k, Co.Rows.few(y)), Co.Rows.half(y), Rt.Layout.lim(y))
+
+def pick.lim(b: Bool, -a: Nat, +l: Nat, h: Sp.Le(a, l)) -> Sp.Le(Bool.pick(Nat, b, a, l), l):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      K.le.refl(l)
+
+def rows.lim(+y: Rt.Layout, +k: Nat, +h: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y))) -> Sp.Le(Rows.at(y, k), Rt.Layout.lim(y)):
+  pick.lim(Nat.is_lt(k, Co.Rows.few(y)), Co.Rows.half(y), Rt.Layout.lim(y), half.lim(y, h))
+
 # The run
 # -------
+
+def pick.run(b: Bool, -a: Nat, -l: Nat) -> {Nt.Exp.if.run(Some{b}, Some{Nt.Wd.adr{a}}, Some{Nt.Wd.adr{l}}) == Some{Nt.Wd.adr{Bool.pick(Nat, b, a, l)}} : Maybe<&2, Nt.Wd>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def rows.run(+y: Rt.Layout, +u: Nat, +t: Nat, +le: Sp.Le(u, t), +f: {Nt.Nat.fits(Nat.sub(t, u)) == True{} : Bool}) ->
+  {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, Nt.Exp.op.run(Nt.Op.span{}, Some{Nt.Wd.adr{t}}, Some{Nt.Wd.adr{u}}), Some{Nt.Wd.num{Co.Rows.few(y)}}), Some{Nt.Wd.adr{Co.Rows.half(y)}}, Some{Nt.Wd.adr{Rt.Layout.lim(y)}}) == Some{Nt.Wd.adr{Rows.at(y, Nat.sub(t, u))}} : Maybe<&2, Nt.Wd>}:
+  %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{t}, Nt.Wd.adr{u}), Some{Nt.Wd.num{Nat.sub(t, u)}}, O.span(t, u, le, f)) :
+    {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, _, Some{Nt.Wd.num{Co.Rows.few(y)}}), Some{Nt.Wd.adr{Co.Rows.half(y)}}, Some{Nt.Wd.adr{Rt.Layout.lim(y)}}) == Some{Nt.Wd.adr{Rows.at(y, Nat.sub(t, u))}} : Maybe<&2, Nt.Wd>}
+  pick.run(Nat.is_lt(Nat.sub(t, u), Co.Rows.few(y)), Co.Rows.half(y), Rt.Layout.lim(y))
 
 def fits(+n: Nat, +end: Nat, +le: Sp.Le(n, end), +f: {Nt.Nat.fits(end) == True{} : Bool}) -> {Nt.Nat.fits(n) == True{} : Bool}:
   Ft.fits.le(n, U32.from_nat(end), (%Equal.sym(Nat, U32.to_nat(U32.from_nat(end)), end, K.eq.nat(U32.to_nat(U32.from_nat(end)), end, f)) : Sp.Le(n, _); le))
 
-# the state after it: hp is past the bytes, and all else is as it was
-def After(+h: Nat, +b: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>) -> Nt.State:
-  Nt.State{m, Con{Nt.Wd.adr{Nat.add(Nt.Byte.words(b), h)}, gs}, pages, max, oks}
+# the state with hp at h. The young cells that live are those from u to t
+def At(+h: Nat, +u: Nat, +t: Nat, +w1: Nt.Wd, +w2: Nt.Wd, +gs: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>) -> Nt.State:
+  Nt.State{m, Con{Nt.Wd.adr{h}, Con{w1, Con{Nt.Wd.adr{u}, Con{w2, Con{Nt.Wd.adr{t}, gs}}}}}, pages, max, oks}
 
 # the sum that the code tests
 def sum.run(+w: Nat, +b: Nat, +h: Nat, +end: Nat, +f: {Nt.Nat.fits(end) == True{} : Bool}, +le: Sp.Le(Nat.add(Nat.add(w, Nat.add(b, b)), h), end)) ->
@@ -84,19 +111,27 @@ def sum.run(+w: Nat, +b: Nat, +h: Nat, +end: Nat, +f: {Nt.Nat.fits(end) == True{
     {Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{h}}, _) == goal : Maybe<&2, Nt.Wd>}
   O.plus(h, all, fits(Nat.add(all, h), end, le, f))
 
-# the row of b bytes goes to hp when it fits, and no word of the memory changes
+def test.run(-x: Maybe<&2, Nt.Wd>, -z: Maybe<&2, Nt.Wd>, +sum: Nat, +end: Nat, e: {x == Some{Nt.Wd.adr{sum}} : Maybe<&2, Nt.Wd>}, g: {z == Some{Nt.Wd.adr{end}} : Maybe<&2, Nt.Wd>}, le: Sp.Le(1n+sum, end)) ->
+  {Nt.Exp.test.run(Nt.Test.lt{}, x, z) == Some{True{}} : Maybe<&2, Bool>}:
+  %Equal.sym(Maybe<&2, Nt.Wd>, x, Some{Nt.Wd.adr{sum}}, e) : {Nt.Exp.test.run(Nt.Test.lt{}, _, z) == Some{True{}} : Maybe<&2, Bool>}
+  %Equal.sym(Maybe<&2, Nt.Wd>, z, Some{Nt.Wd.adr{end}}, g) : {Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.adr{sum}}, _) == Some{True{}} : Maybe<&2, Bool>}
+  O.lt.yes(sum, end, le)
+
+# the row of b bytes goes to hp when it fits. Then hp is past the bytes, and all else is as it was
 def row.free(+q: Nat, +b0: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Co.Fun.start(b0, y)} : Maybe<&2, Nt.Fun>}, +b: Nat, +few: Sp.Le(b, Rt.Layout.input(y)),
-  +h: Nat, +at: Sp.Le(Rt.Layout.start(y), h), +le: Sp.Le(1n+Nat.add(Sp.Alloc.words(b), h), Co.Rows.end(y)), +f: {Nt.Nat.fits(Co.Rows.end(y)) == True{} : Bool}, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>) ->
-  {Sp.Fn.run(1n+q, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{b}], Nt.State{m, Con{Nt.Wd.adr{h}, gs}, pages, max, oks}, fs) == Nt.Res.ret{Nt.Wd.adr{h}, After(h, b, m, gs, pages, max, oks)} : Nt.Res}:
+  +h: Nat, +at: Sp.Le(Rt.Layout.start(y), h), +u: Nat, +t: Nat, +ut: Sp.Le(u, t), +ft: {Nt.Nat.fits(t) == True{} : Bool}, +le: Sp.Le(1n+Nat.add(Sp.Alloc.words(b), h), Rows.at(y, Nat.sub(t, u))), +f: {Nt.Nat.fits(Rows.at(y, Nat.sub(t, u))) == True{} : Bool},
+  +w1: Nt.Wd, +w2: Nt.Wd, +gs: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>) ->
+  {Sp.Fn.run(1n+q, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{b}], At(h, u, t, w1, w2, gs, m, pages, max, oks), fs) == Nt.Res.ret{Nt.Wd.adr{h}, At(Nat.add(Nt.Byte.words(b), h), u, t, w1, w2, gs, m, pages, max, oks)} : Nt.Res}:
   +w = Nt.Byte.words(b)
-  +end = Co.Rows.end(y)
+  +end = Rows.at(y, Nat.sub(t, u))
   +sum = Nat.add(Sp.Alloc.words(b), h)
   +ok = K.le.trans(sum, 1n+sum, end, L.le.up(1n, sum), le)
   +past = K.le.trans(Nat.add(w, h), sum, end, L.lin([w, Nat.add(b, b), h], L.P{L.V{0n}, L.V{2n}}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, Nil{}, Unit{}, {==}), ok)
   +fw = fits(w, end, K.le.trans(w, Nat.add(w, h), end, K.le.add(w, h), past), f)
-  +test = {(%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{h}}, Nt.Exp.op.run(Nt.Op.add{}, Nt.Exp.op.run(Nt.Op.add{}, Some{Nt.Wd.num{b}}, Some{Nt.Wd.num{b}}), Some{Nt.Wd.num{w}})), Some{Nt.Wd.adr{sum}}, sum.run(w, b, h, end, f, ok)) :
-      {Nt.Exp.test.run(Nt.Test.lt{}, _, Some{Nt.Wd.adr{end}}) == Some{True{}} : Maybe<&2, Bool>}; O.lt.yes(sum, end, le))
-    : {Nt.Exp.test.run(Nt.Test.lt{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{h}}, Nt.Exp.op.run(Nt.Op.add{}, Nt.Exp.op.run(Nt.Op.add{}, Some{Nt.Wd.num{b}}, Some{Nt.Wd.num{b}}), Some{Nt.Wd.num{w}})), Some{Nt.Wd.adr{end}}) == Some{True{}} : Maybe<&2, Bool>}}
-  D.fun.run(Co.Fun.start(b0, y), q, [Nt.Wd.num{b}], Nt.State{m, Con{Nt.Wd.adr{h}, gs}, pages, max, oks}, fs, Nt.Res.ret{Nt.Wd.adr{h}, After(h, b, m, gs, pages, max, oks)}, found, {==},
+  +fk = fits(Nat.sub(t, u), t, K.sub.le(t, u), ft)
+  +test = test.run(Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{h}}, Nt.Exp.op.run(Nt.Op.add{}, Nt.Exp.op.run(Nt.Op.add{}, Some{Nt.Wd.num{b}}, Some{Nt.Wd.num{b}}), Some{Nt.Wd.num{w}})),
+    Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, Nt.Exp.op.run(Nt.Op.span{}, Some{Nt.Wd.adr{t}}, Some{Nt.Wd.adr{u}}), Some{Nt.Wd.num{Co.Rows.few(y)}}), Some{Nt.Wd.adr{Co.Rows.half(y)}}, Some{Nt.Wd.adr{Rt.Layout.lim(y)}}),
+    sum, end, sum.run(w, b, h, end, f, ok), rows.run(y, u, t, ut, fk), le)
+  D.fun.run(Co.Fun.start(b0, y), q, [Nt.Wd.num{b}], At(h, u, t, w1, w2, gs, m, pages, max, oks), fs, Nt.Res.ret{Nt.Wd.adr{h}, At(Nat.add(w, h), u, t, w1, w2, gs, m, pages, max, oks)}, found, {==},
     Inr{(O.lt.no(h, Rt.Layout.start(y), at), Inr{(O.less.no(Rt.Layout.input(y), b, few), (Nt.Wd.num{w}, (O.fit.yes(Nt.Wd.num{w}, Nt.Nat.fits(w), fw), (Nt.Wd.adr{h}, ({==},
       Inl{(test, (Nt.Wd.adr{Nat.add(w, h)}, (O.plus(h, w, fits(Nat.add(w, h), end, past, f)), (Nt.Wd.adr{h}, ({==}, {==})))))})))))})})

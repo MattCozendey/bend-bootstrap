@@ -16,6 +16,7 @@ import ./commands.bend as Cm
 import ./message.bend as Ms
 import ./collect.bend as Co
 import ./main.bend as Ma
+import ./pays.bend as Py
 
 # The helper
 # ==========
@@ -69,6 +70,14 @@ def First.at() -> Nat:
 
 def Last.at() -> Nat:
   37n
+
+# how many words the call that runs made: those up to the last collection, and those that end at Reg.hp
+# and start at this address
+def Made.at() -> Nat:
+  38n
+
+def Base.at() -> Nat:
+  39n
 
 # Frames
 # ------
@@ -178,18 +187,25 @@ def Read.call(+b: Nat) -> Nt.Ins:
 def Exp.refused() -> Nt.Exp:
   Rt.W(Nt.Wd.fun{Nt.Fn.rt{Sl.Rt.done()}})
 
+# what the call that runs made up to the address e, and it makes the next words from Reg.hp on
+def Exp.made(e: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.add{}, Ma.Low.get(Made.at()), Rt.Span(Ma.Low.get(Base.at()), e)}
+
+def Base.set(c: Nt.Ins) -> Nt.Ins:
+  Ma.Low.put(Base.at(), Rt.Reg(Nt.Reg.hp()), c)
+
 # start the call w, a function of Read.call; or say that a call which can not be read has no value.
 # The argument is the value that is not there, and the hook waits for the value of the call. l: the
 # next local
 def Ins.start(+w: Nt.Exp, l: Nat) -> Nt.Ins:
-  Ma.Low.put(Busy.at(), Rt.N(1n), Rt.If1(Nt.Test.fun{}, w,
+  Ma.Low.put(Busy.at(), Rt.N(1n), Ma.Low.put(Made.at(), Rt.N(0n), Base.set(Rt.If1(Nt.Test.fun{}, w,
     Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{2n, Cu.Hook.fn()}), Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}})],
       Nt.Ins.goto{Sl.Exp.code(w), [w, Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()}), Rt.L(l)]}},
-    Nt.Ins.jump{Cu.Hook.fn(), [Exp.refused(), Rt.W(Nt.Wd.nil{})]}))
+    Nt.Ins.jump{Cu.Hook.fn(), [Exp.refused(), Rt.W(Nt.Wd.nil{})]}))))
 
-# the hook v, k: the call that runs is done, with the value v
-def Fun.reply(+b: Nat) -> Nt.Fun:
-  Sl.Fun.of(4n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{4n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n)],
+# the hook v, k: the call that runs is done, with the value v, which may have so many words
+def Fun.reply(+b: Nat, pays: Py.Pays) -> Nt.Fun:
+  Sl.Fun.of(5n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n), Ma.Exp.halves(Py.Pays.gain(pays), Exp.made(Rt.Reg(Nt.Reg.hp())))],
     Nt.Ins.set{Nt.Reg.next(), Rt.L(2n), Ma.Low.put(Busy.at(), Rt.N(0n), Ma.Low.put(Done.at(), Exp.inc(Ma.Low.get(Done.at())),
       Rt.Eq(Ma.Low.get(Done.at()), Rt.N(Done.most()), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]), Rt.Go(Code.next(b), []))))}})
 
@@ -216,9 +232,9 @@ def Collect.then(alloc: Nat, +n: Nat, +a: Nt.Exp) -> Nt.Ins:
   +c = Rt.L(6n+n)
   +stop = {Nt.Ins.let{Rt.Reg(Nt.Reg.hp()), Nt.Ins.store{c, 0n, Rt.W(Nt.Wd.hdr{2n+n, Nt.Fn.rt{Code.resume(b, n)}}), Nt.Ins.store{c, 1n, f,
     Words.keep(n, c, a, 0n, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(c, Rt.N(2n+n)), Rt.Go(Code.finish(b), [Exp.cell(Nt.Cell.frame{}, c)])})}}} : Nt.Ins}
-  Ma.Low.put(Turns.at(), Exp.inc(Ma.Low.get(Turns.at())),
+  Ma.Low.put(Made.at(), Exp.made(Rt.Reg(Nt.Reg.lim())), Base.set(Ma.Low.put(Turns.at(), Exp.inc(Ma.Low.get(Turns.at())),
     Rt.Lt(Nt.Exp.if{Nt.Test.nil{}, Rt.Reg(Nt.Reg.next()), Sl.Exp.any(), Ma.Low.get(Turns.at()), Rt.N(Turns.most())}, Rt.N(Turns.most()),
-      Nt.Ins.goto{f, Rt.Exp.loads(n, a, 0n)}, stop))
+      Nt.Ins.goto{f, Rt.Exp.loads(n, a, 0n)}, stop))))
 
 # w: go on with the call w
 def Fun.resume(b: Nat, +n: Nat) -> Nt.Fun:
@@ -235,7 +251,7 @@ def Funs.resume(n: Nat, +b: Nat, +i: Nat) -> List<&2, Nt.Fun>:
 def Ins.go(+b: Nat, l: Nat) -> Nt.Ins:
   +w = Rt.L(l)
   Nt.Ins.let{Rt.Reg(Nt.Reg.next()), Nt.Ins.set{Nt.Reg.next(), Rt.W(Nt.Wd.nil{}), Ma.Low.put(Done.at(), Rt.N(0n), Ma.Low.put(Turns.at(), Rt.N(0n),
-    Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []), Nt.Ins.goto{Nt.Exp.load{w, 0n}, [w]})))}}
+    Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []), Base.set(Nt.Ins.goto{Nt.Exp.load{w, 0n}, [w]}))))}}
 
 # The calls that wait
 # -------------------
@@ -365,7 +381,7 @@ def Fun.pack(+b: Nat) -> Nt.Fun:
   +ready = {Words.store([Cd.Exp.u32(4), ticket, key], Exp.back(h, 3n), 0n, Words.store([Exp.address(p), Exp.length(x), Cd.Exp.u32(2), key, Cd.Exp.u32(0)], e, 0n,
     Rt.Go(Code.pack(b), [Nt.Exp.load{w, 1n}, Exp.back(h, 3n), Rt.Plus(e, Rt.N(5n)), Rt.Plus(p, Rt.Op1(Nt.Op.words{}, x)), m, Exp.inc(k)]))) : Nt.Ins}
   Rt.Def(Code.pack(b), 6n, Rt.If1(Nt.Test.nil{}, w, end, Ins.ensure(p, Nat.add(4n, Nat.mul(3n, Value.words())), 6n,
-    Bl.Block.write(Code.block(b), p, Nt.Exp.load{w, 3n}, Value.words(), Rt.If1(Nt.Test.none{}, x, none, ready)))))
+    Bl.Block.write.most(Code.block(b), p, Nt.Exp.load{w, 3n}, Value.words(), Ma.Exp.least(Nt.Exp.load{w, 4n}, Value.words()), Rt.If1(Nt.Test.none{}, x, none, ready)))))
 
 # p, n: a step with the row in the n bytes at p
 def Fun.run(b: Nat) -> Nt.Fun:
@@ -420,20 +436,20 @@ def Role.funs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, ps: List<&2, Part>) -> List
 
 # hs: the homes of the role, which has the cuts cs
 def Worker.of(~memory: Rt.Layout, st: List<&2, Nt.Fun>, hs: List<&2, Nt.Part>, cs: List<&2, Cu.Cut>, +b: Nat, +ns: Nm.Names) -> Rup.Source:
-  Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, Cuts.parts(cs, ns))), hs}
+  Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(c => c), ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, Cuts.parts(cs, ns))), hs}
 
-def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, +b: Nat, ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
+def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, ~pays: Py.Pays, st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, +b: Nat, ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
   match few:
     case True{}:
       +cs = Cu.Parts.cuts(ps, 0n, Cu.End.call{})
-      Some{Worker.of(~memory, st, Cu.Homes.role(~limits, Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(cs), Fun.reply(b)), cs, b, ns)}
+      Some{Worker.of(~memory, st, Cu.Homes.role(~limits, Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(cs), Fun.reply(b, pays)), cs, b, ns)}
     case False{}:
       None{}
 
 # the helper of the program p; none when p has too many names, or one that a role needs
-def Prog.worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Maybe<&2, Rup.Source>:
+def Prog.worker(~memory: Rt.Layout, ~limits: Cfg.Limits, ~pays: Py.Pays, +p: Fs.Prog) -> Maybe<&2, Rup.Source>:
   match p:
     case Fs.Prog{+st, +ps}:
       +ss = Sl.Home.funs(~limits, st)
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      Worker.with(~memory, ~limits, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns))
+      Worker.with(~memory, ~limits, ~pays, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns))

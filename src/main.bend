@@ -55,6 +55,7 @@ import ./Targets/Pair/proofs/low_halts.bend as PairHaltsProof
 import ./Targets/Pair/proofs/erase.bend as PairEraseProof
 import ./Targets/shared/roles/main.bend as RoleMain
 import ./Targets/shared/roles/worker.bend as RoleWorker
+import ./Targets/Pair/tuning.bend as PairTuning
 import ./Targets/shared/roles/proofs/field_write.bend as RoleFieldProof
 import ./Targets/Spirv/Build/group.bend as LaneBuild
 import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
