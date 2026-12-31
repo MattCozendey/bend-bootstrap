@@ -226,9 +226,10 @@ def Ask(e: Sh.Exp, +n: U32, +x: Me.St) -> U32:
 def Is(e: Sh.Exp, +n: U32, +x: Me.St) -> Bool:
   U32.is_ne(Ask(e, n, x), 0)
 
-# No wrong jump is behind a lane that works: with one it has Run = 0 (Ma.Stop), and at its end it gives up the work (Wrong of ../../Machine/group.bend)
+# The program of a lane that works asks nothing, and no error is behind it: each of these writes the word 0 of the slice and ends the run (Ma.Stop). Before the lane has turns again the host has put 0 there, and a helper has put it there
+# itself (Wrong of ../../Machine/group.bend)
 def Sound(+n: U32, +x: Me.St) -> Data:
-  {Is(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), n, x) == False{} : Bool}
+  {Is(Sh.Exp.at{0, G.K(0)}, n, x) == False{} : Bool}
 
 # What a lane has in its variables between two turns, and does not save. It still knows the epoch of this dispatch: who begins another one takes no more turn
 def Knows(+h: Here, +x: Me.St) -> Data:

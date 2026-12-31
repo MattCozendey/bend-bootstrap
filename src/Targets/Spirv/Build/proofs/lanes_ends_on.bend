@@ -198,7 +198,7 @@ def status(+two: Nat, +vs: Vs(), +a: Mm.Buffers, +b: Mm.Buffers, +bs: Mm.Buffers
   Equal.trans(Mu(), Me.Read(b, 0, 0), Me.Read(bs, 0, U32.add(start, 0)), Some{0}, Sc.word.at(b, bs, start, Ko.Size(two), 0, f, lt, wb), Equal.trans(Mu(), Me.Read(bs, 0, U32.add(start, 0)), Me.Read(a, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(a, 0, 0), Me.Read(bs, 0, U32.add(start, 0)), Sc.word.at(a, bs, start, Ko.Size(two), 0, f, lt, wa)), h))
 
 def sound(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +lw: Tl.Long(Me.St{ws, cs}), p: Ko.Passed(l, two, vs, bs, ws, cs, v, w), +st: S.Control.is(w, 0, 0)) -> L.Sound(Gr.U(l), Me.St{ws, cs}):
-  V.said(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), Gr.U(l), ws, w, cs, Ko.Start(l, two), Ko.Size(two), 0, lw, {==}, after(l, two, vs, bs, ws, cs, v, w, p), R.bin(Sh.Bin.eq{}, Sh.Exp.at{0, G.K(0)}, G.K(6), ws, w, 0, 6, 0, st, {==}, {==}))
+  V.said(Sh.Exp.at{0, G.K(0)}, Gr.U(l), ws, w, cs, Ko.Start(l, two), Ko.Size(two), 0, lw, {==}, after(l, two, vs, bs, ws, cs, v, w, p), st)
 
 def alone(l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, t: Turn(l, two, vs, bs, ws, cs, v, w, alt, e), h: L.Alone(l, two, bs)) -> L.Alone(l, two, cs):
   match l t h:
