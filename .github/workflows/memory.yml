@@ -1,4 +1,4 @@
-# Only on the branch checks/memory, never in a pull request: how much memory front.wasm needs for a book, by smaller and smaller limits.
+# Only on the branch checks/memory, never in a pull request: which part of 3c-log makes front.wasm take all memory.
 name: memory
 on:
   push:
@@ -8,16 +8,31 @@ permissions:
 jobs:
   memory:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: write-3800, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "", caps: "3800" }
-          - { name: write-3400, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "", caps: "3400" }
-          - { name: write-3000, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "", caps: "3000" }
-          - { name: write-2600, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "", caps: "2600" }
-          - { name: read, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "1", caps: "3000,2600,2300,2000,1750" }
+          - { name: "3c-Targets-shared-proofs-log", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Targets/shared/proofs/log.bend }
+          - { name: "3c-Session-Server-proofs-last", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Session/Server/proofs/last.bend }
+          - { name: "main-Session-Server-proofs-last", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Session/Server/proofs/last.bend }
+          - { name: "3c-Session-Server-proofs-after", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Session/Server/proofs/after.bend }
+          - { name: "main-Session-Server-proofs-after", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Session/Server/proofs/after.bend }
+          - { name: "3c-Session-Server-proofs-logs", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Session/Server/proofs/logs.bend }
+          - { name: "main-Session-Server-proofs-logs", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Session/Server/proofs/logs.bend }
+          - { name: "3c-Targets-Spirv-Build-proof", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Targets/Spirv/Build/proof.bend }
+          - { name: "3c-Targets-Wasm-Build-proofs-walk_orig", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Targets/Wasm/Build/proofs/walk_orig.bend }
+          - { name: "main-Targets-Wasm-Build-proofs-walk_orig", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Targets/Wasm/Build/proofs/walk_orig.bend }
+          - { name: "3c-Incremental-Engine-proof", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Incremental/Engine/proof.bend }
+          - { name: "main-Incremental-Engine-proof", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Incremental/Engine/proof.bend }
+          - { name: "3c-Session-Server-proof", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Session/Server/proof.bend }
+          - { name: "main-Session-Server-proof", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Session/Server/proof.bend }
+          - { name: "3c-Demand-proof", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Demand/proof.bend }
+          - { name: "main-Demand-proof", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Demand/proof.bend }
+          - { name: "3c-Targets-Wasm-proof", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Targets/Wasm/proof.bend }
+          - { name: "main-Targets-Wasm-proof", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Targets/Wasm/proof.bend }
+          - { name: "3c-Targets-Spirv-proof", ref: 790b9d0bfcaef7137a7a370ec97c234dc7184022, root: src/Targets/Spirv/proof.bend }
+          - { name: "main-Targets-Spirv-proof", ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/Targets/Spirv/proof.bend }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +40,4 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", path: tree, submodules: true }
       - uses: oven-sh/setup-bun@v2
-      - run: |
-          cd tree; git log -1 --format=%h; root=src/main.bend
-          if [ -n "${{ matrix.open }}" ]; then root=src/zz_open.bend; printf 'import Base\nimport ./main.bend as Zz\n\nlaw zz_open:\n  {True{} == True{} : Bool}\n' > $root; fi
-          CAPS=${{ matrix.caps }} bun ../tool/.github/memory/size-cap.ts $root
+      - run: cd tree && git log -1 --format=%h && OPEN=1 bun ../tool/.github/memory/size-mem.ts U ${{ matrix.root }}
