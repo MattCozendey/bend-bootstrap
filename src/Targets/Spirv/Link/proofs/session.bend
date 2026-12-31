@@ -173,7 +173,7 @@ def all_true.app(xs: List<&2, Bool>, +ys: List<&2, Bool>, hx: Ic.AllTrue(xs), hy
       (eb, all_true.app(rest, ys, hr, hy))
 
 def OpenAllTrue(+gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>) -> Data:
-  Ic.OpenAllTrue(True{}, gs, oks)
+  Ic.OpenAllTrue(Some{True{}}, gs, oks)
 
 def open_all_true.get(+gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>,
   ho: OpenAllTrue(gs, oks), +hgr: {Sv.Spirv.grants(gs) == True{} : Bool}) -> Ic.AllTrue(oks):
@@ -960,23 +960,23 @@ def StateInv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: Lis
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +most: U32) -> Data:
   Ic.StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)
 
-# w: whether there is a host; max: the most pages of the states of Native
-def CallWrong(+w: Bool, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+# w: Md.Says of the host; max: the most pages of the states of Native
+def CallWrong(+w: Maybe<&2, Bool>, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(Ic.OpenAllTrue(w, gs, oks),
     {Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, max, oks}, fs) == Nt.Res.wrong{} : Nt.Res})
 
-def CallMore(+w: Bool, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+def CallMore(+w: Maybe<&2, Bool>, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Data:
   Ic.CallMore(w, max, nf, body, vs_args, ws, gs_r, pg, fs, c, gs, qs, most, oks)
 
-def CallTrap(+w: Bool, +max: Nat, +bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+def CallTrap(+w: Maybe<&2, Bool>, +max: Nat, +bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(Ic.OpenAllTrue(w, gs, oks),
     K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, max, oks}, fs) == Nt.Res.trap{} : Nt.Res},
       Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), Hs.Stop(c, k, Oc.Outcome.no_result{}, qs, most))>))
 
-def CallRet(+w: Bool, +max: Nat, +bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Bool, +pc_call: U32,
+def CallRet(+w: Maybe<&2, Bool>, +max: Nat, +bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Bool, +pc_call: U32,
   +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +vs_caller: List<&2, Nt.Wd>,
   +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +fs: List<&2, Nt.Fun>,
   -c: Md.Cfg, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Type:
@@ -994,7 +994,7 @@ def CallRet(+w: Bool, +max: Nat, +bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, 
           {Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, max, List.append(&2, Bool, oks, tail)}, fs) ==
            Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, max, tail}} : Nt.Res})>>>>>>>
 
-def CallOut(+w: Bool, +max: Nat, +bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Bool, +pc_call: U32,
+def CallOut(+w: Maybe<&2, Bool>, +max: Nat, +bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Bool, +pc_call: U32,
   +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +vs_caller: List<&2, Nt.Wd>,
   +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +fs: List<&2, Nt.Fun>,
   -c: Md.Cfg, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Type:
@@ -1022,7 +1022,7 @@ def ExecFn(+c_src: Rp.Source, +nf: Nat, +fb: Nat) -> Type:
     vs_args, [Fr.Saved{pc_call, bank, vs_caller}], False{}, m, most) ->
   Aw.At(cfg, m, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, top, False{})), U32.from_nat(Fr.Alt(1n, top, False{})),
     1, U32.mul(2, U32.from_nat(top)), 4294967295, gs, xs, qs) ->
-  CallOut(True{}, U32.to_nat(most), fb, nf, Re.Nums{ps, ls, ms}, top, U32.mul(2, U32.from_nat(top)),
+  CallOut(Some{True{}}, U32.to_nat(most), fb, nf, Re.Nums{ps, ls, ms}, top, U32.mul(2, U32.from_nat(top)),
     bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Program.funs(c_src), cfg, m, gs, xs, qs, most)
 
 # Affine-safe pool of 2*(1+len(rs)) ExecFn handles (one pair per turn)
@@ -1309,7 +1309,7 @@ def size_most.to.bound(+m: Mm.Buffers, +b: U32, +most: U32,
   +hle_n : Li.Le(q, U32.to_nat(most)) = (%Na.le.to(qu, most) : {_ == True{} : Bool}; hle_u)
   +hmost_n : {Nat.is_lt(U32.to_nat(most), Nu.n65536()) == True{} : Bool} = (%Na.lt.to(most, 65536) : {_ == True{} : Bool}; hmost_lt)
   +hq_lt : {Nat.is_lt(q, Nu.n65536()) == True{} : Bool} = K.le.lt(q, Nu.n65536(), K.le.trans(1n+q, 1n+U32.to_nat(most), Nu.n65536(), hle_n, K.lt.le(U32.to_nat(most), Nu.n65536(), hmost_n)))
-  (q, (hsz_n, (hq_lt, Gr.bound.own(most, hmost_lt, q, hle_n))))
+  (q, (hsz_n, (hq_lt, Gr.bound.own(most, Md.plain.host(most, hmost_lt), q, (%Equal.sym(U32, Md.Cap(most), most, Md.plain.cap(most, hmost_lt)) : Li.Le(q, U32.to_nat(_)); hle_n)))))
 
 def flat_zero.of.none(+m: Mm.Buffers, mb: Maybe<&2, Mm.Buffer>, +eb: {Mm.Buffers.at(m, 2) == mb : Maybe<&2, Mm.Buffer>},
   e2: {Bf.BufWords(m, 2) == Some{Tr.Tree.none{}} : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}) -> Ce.FlatZero(m, 0n):
@@ -1364,7 +1364,7 @@ def boot.pages.le(+regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +ma
   hinv: Sp.Inv(n, top, two, Bt.Boot.state.of(regs, max, Nil{}), Nil{}, Nil{}, True{}, m),
   sb1: Gr.SizeBound(m, 1, most)) -> Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(most)):
   (_, (_, ((_, (_, ((+q, (hle, (hlt, (hsz, _)))), _))), _))) = hinv
-  K.le.trans(Rt.Start.pages(~Tune.layout()), q, U32.to_nat(most), hle, Gr.size.bound.at(m, 1, most, hm, q, sb1, hsz, hlt))
+  K.le.trans(Rt.Start.pages(~Tune.layout()), q, U32.to_nat(most), hle, (%Md.plain.cap(most, hm) : Li.Le(q, U32.to_nat(_)); Gr.size.bound.at(m, 1, most, Md.plain.host(most, hm), q, sb1, hsz, hlt)))
 
 # Section 5: Turn-loop simulation (`run.turns`)
 # ---------------------------------------------
@@ -2123,7 +2123,7 @@ def turn.after.run.call(+fb: Nat,
     {Nt.Program.turn(nf, Rp.Source.program(~Tune.layout(), c_src), x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), List.append(&2, Bool, oks_1, tail)}) ==
      Nt.Turn.then(Nt.Ins.run(nf, body_run, [Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}],
        Nt.State{Nt.Mem.put(Nt.Bytes.words(x), ws1, 2n+a0), gs1, pg1, U32.to_nat(most), tail}, Program.funs(c_src)), st => t3 => Nt.Turn.status(st, t3)) : Nt.Turn},
-  hcall: CallOut(True{}, U32.to_nat(most), fb, nf, Re.Nums{ps, ls, ms}, top, U32.mul(2, U32.from_nat(top)),
+  hcall: CallOut(Some{True{}}, U32.to_nat(most), fb, nf, Re.Nums{ps, ls, ms}, top, U32.mul(2, U32.from_nat(top)),
     bank, pc8, body_run, [Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}], [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}],
     Nt.Mem.put(Nt.Bytes.words(x), ws1, 2n+a0), gs1, pg1, Program.funs(c_src), cfg_r, m_r, gs_1, rs, qs, most),
   next_turn: NextTurn(TurnContext{fb, nf, c_src, ds, top, ps, ls, ms, at_turn, bank, rs, qs, most})) ->
@@ -2506,7 +2506,7 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
        Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks}, Program.funs(c_src)), w => t =>
          Nt.Turn.alloced(w, +a => Nt.Turn.state(Nt.State.write(t, a, x), t2 =>
            Nt.Turn.call(nf, Rt.Rt.run(), [Nt.Wd.adr{a}, Nt.Wd.num{List.length(&2, Word(8n), x)}], t2, Program.funs(c_src), st => t3 => Nt.Turn.status(st, t3))))) : Nt.Turn},
-  hcall: CallOut(True{}, U32.to_nat(most), fb, nf, Re.Nums{ps, ls, ms}, top, U32.mul(2, U32.from_nat(top)),
+  hcall: CallOut(Some{True{}}, U32.to_nat(most), fb, nf, Re.Nums{ps, ls, ms}, top, U32.mul(2, U32.from_nat(top)),
     bank, pc2, body_alloc, [Nt.Wd.num{List.length(&2, Word(8n), x)}], [Nt.Wd.num{List.length(&2, Word(8n), x)}],
     ws_0, gs_0_r, pg_0, Program.funs(c_src), cfg_a, m_a, gs_0,
     Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs, most),

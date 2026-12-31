@@ -55,14 +55,14 @@ def Statement() -> Type:
 # Steps before a step that is not bad
 # -----------------------------------
 
-def before.end(+j: Nat, +k: Nat, +c: Md.Cfg, +most: U32, +o: Oc.Outcome, +e: {Sure.Steps(j, c, most) == Md.Cfg.end{o} : Md.Cfg}) -> {Hm.Steps.may(k, c, most) == True{} : Bool}:
+def before.end(+j: Nat, +k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, +o: Oc.Outcome, +e: {Sure.Steps(j, c, most) == Md.Cfg.end{o} : Md.Cfg}) -> {Hm.Steps.may(k, c, most) == True{} : Bool}:
   +t = Equal.trans(Md.Cfg, Sure.Steps(Nat.add(j, k), c, most), Sure.Steps(k, Sure.Steps(j, c, most), most), Md.Cfg.end{o}, Hs.steps.add(j, k, c, most),
     (%Equal.sym(Md.Cfg, Sure.Steps(j, c, most), Md.Cfg.end{o}, e) : {Sure.Steps(k, _, most) == Md.Cfg.end{o} : Md.Cfg}; Ss.steps.end(k, o, most)))
-  Hm.sure.may(k, c, most, Hm.sound.part(k, j, c, most, (%K.add.comm(j, k) : Hm.Sound(Sure.Steps(_, c, most));
+  Hm.sure.may(k, c, most, pl, Hm.sound.part(k, j, c, most, (%K.add.comm(j, k) : Hm.Sound(Sure.Steps(_, c, most));
     %Equal.sym(Md.Cfg, Sure.Steps(Nat.add(j, k), c, most), Md.Cfg.end{o}, t) : Hm.Sound(_); {==})))
 
-def before.on(+j: Nat, +k: Nat, +c: Md.Cfg, +most: U32, +vs: List<&2, U32>, +mb: Mm.Buffers, +b: Nat, +r: Md.Rest, +le: L.Le(k, j), +e: {Sure.Steps(j, c, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) -> {Hm.Steps.may(k, c, most) == True{} : Bool}:
-  Hm.sure.may(k, c, most, Hm.sound.part(k, Nat.sub(j, k), c, most, (%Equal.sym(Nat, Nat.add(k, Nat.sub(j, k)), j, K.le.sub(k, j, le)) : Hm.Sound(Sure.Steps(_, c, most));
+def before.on(+j: Nat, +k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, +vs: List<&2, U32>, +mb: Mm.Buffers, +b: Nat, +r: Md.Rest, +le: L.Le(k, j), +e: {Sure.Steps(j, c, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) -> {Hm.Steps.may(k, c, most) == True{} : Bool}:
+  Hm.sure.may(k, c, most, pl, Hm.sound.part(k, Nat.sub(j, k), c, most, (%Equal.sym(Nat, Nat.add(k, Nat.sub(j, k)), j, K.le.sub(k, j, le)) : Hm.Sound(Sure.Steps(_, c, most));
     %Equal.sym(Md.Cfg, Sure.Steps(j, c, most), Md.Cfg.on{vs, mb, b, r}, e) : Hm.Sound(_); {==})))
 
 # The run of a linked program
@@ -99,7 +99,7 @@ def run.may(+c: Rp.Source, +ds: List<&2, Nat>, +regs: List<&2, Nt.Wd>, +top: Nat
         Bt.start.boot.run(regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
           (hpl_turn, {==}), elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
           +mb => hcd => Ss.boot.code.extract.go(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n, ps, ls, linked, mb, elinked, hcd)),
-        +kb => _ => eoom => before.end(kb, k, start, most, Oc.Outcome.out_of_memory{}, eoom),
+        +kb => _ => eoom => before.end(kb, k, start, most, Md.plain.not(most, hmost_lt), Oc.Outcome.out_of_memory{}, eoom),
         +gs_b => +kb => +mb => _ => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
           +sb1_b = Ss.size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
           +hpg_le = Ss.boot.pages.le(regs, Re.Nums{ps, ls, Nil{}}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hmost_lt, hinv_b, sb1_b)
@@ -117,11 +117,11 @@ def run.may(+c: Rp.Source, +ds: List<&2, Nat>, +regs: List<&2, Nt.Wd>, +top: Nat
               Empty.absurd({Hm.Steps.may(k, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == True{} : Bool}, ne(k)(oks)(Equal.trans(Nt.End, Nt.Program.run(k, prog, i, rs, Ls.Pages(m), oks), Nt.Program.turns(rs, Nt.Program.turn(k, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), k, prog), Nt.End.wrong{},
                 (%emost : {Nt.Program.run(k, prog, i, rs, _, oks) == Nt.Program.turns(rs, Nt.Program.turn(k, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), k, prog) : Nt.End}; Ss.prog.run.of.turns(c, k, i, rs, U32.to_nat(most), oks, regs, eregs, hpg_le)), ewr))),
             +oks => _ => _ => +kt => +vs => +mc => +b => +r => +ge => +eon =>
-              before.on(Nat.add(kb, kt), k, start, most, vs, mc, b, r, Ss.le.add.l(k, kb, kt, ge),
+              before.on(Nat.add(kb, kt), k, start, most, Md.plain.not(most, hmost_lt), vs, mc, b, r, Ss.le.add.l(k, kb, kt, ge),
                 Equal.trans(Md.Cfg, Sure.Steps(Nat.add(kb, kt), start, most), Sure.Steps(kt, Sure.Steps(kb, start, most), most), Md.Cfg.on{vs, mc, b, r}, Hs.steps.add(kb, kt, start, most), eon)),
             +oks => _ => +kt => _ => +edone =>
               +o = Ls.End.outcome(Ss.End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(k, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), k, prog)))
-              before.end(Nat.add(kb, kt), k, start, most, o,
+              before.end(Nat.add(kb, kt), k, start, most, Md.plain.not(most, hmost_lt), o,
                 Equal.trans(Md.Cfg, Sure.Steps(Nat.add(kb, kt), start, most), Sure.Steps(kt, Sure.Steps(kb, start, most), most), Md.Cfg.end{o}, Hs.steps.add(kb, kt, start, most), edone)))))
 
 def touched() -> Statement():

@@ -1811,7 +1811,7 @@ def turn.stop5(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp:
   hat: Sp.At(c, m, pc, fp, alt, sp, two, acc, io)) -> TurnOom.at(3n, c, Sp.replies(io), most):
   +w0 = De.Pack(Ma.Op.number(Ma.Op.host{}), 1, 1, 0)
   Hs.serve.oom(c, m, pc, fp, alt, sp, two, acc, w0, w0, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most,
-    Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 5, w0, 0, w0, 0, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hcalm, r5, nz, hat,
+    Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 5, w0, 0, w0, 0, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hcalm, r5, nz, hat, {==},
       +m1 => +ws0 => l0 => stop.ins(5, rest, n, m1, pc, kc, fp, Bl.block.same3(Con{Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{5}}, rest}, n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l0), hbl))))
 
 def turn.stop6(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
@@ -1821,7 +1821,7 @@ def turn.stop6(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp:
   hat: Sp.At(c, m, pc, fp, alt, sp, two, acc, io)) -> TurnTrap.at(3n, c, Sp.replies(io), most):
   +w0 = De.Pack(Ma.Op.number(Ma.Op.host{}), 1, 1, 0)
   Hs.serve.none(c, m, pc, fp, alt, sp, two, acc, w0, w0, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most,
-    Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 6, w0, 0, w0, 0, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hcalm, r5, nz, hat,
+    Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 6, w0, 0, w0, 0, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hcalm, r5, nz, hat, {==},
       +m1 => +ws0 => l0 => stop.ins(6, rest, n, m1, pc, kc, fp, Bl.block.same3(Con{Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}, rest}, n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l0), hbl))))
 
 def holds.local.arg(+k: Nat, +fp: Nat, +e: U32, +pc: U32, +m: Mm.Buffers, +l: U32, +h: U32,
@@ -2493,7 +2493,7 @@ def turn.host.copy(+n: Re.Nums, +top: Nat, +two: U32,
   +hgs_f = N.fits.le(Nms.n31(), Nat.add(Nv.Wds.length(gs_r), 8n), Nms.n32(),
     Li.le([Nv.Wds.length(gs_r)], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n32()}, (St.regs.le(gs_r, hgs), Unit{}), {==}), {==})
   hsrv = Hs.host.serve(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, 1, Cd.Low8(a), 0, n8, rh, Sp.grants(io), Con{x, Sp.inputs(io)}, Sp.replies(io), most,
-    hcalm, r5, fp0.nz(m, top, bank, hroom), hat,
+    hcalm, r5, fp0.nz(m, top, bank, hroom), hat, {==},
     +m1 => +ws0 => l0 =>
       with.lows(S.Ins(m1, pc, U32.from_nat(fp), 70, 0, 1, Cd.Low8(a), 0, n8, rh), ws0, m, m1, l0, +l =>
         +s3_0 = Bl.same3.low(ws0, m, m1, l)
@@ -2874,7 +2874,7 @@ def turn.host.halt(+n: Re.Nums, +top: Nat, +two: U32,
   +hge6_3 = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.k{3n}}, (Fr.fp.ge64(0n, top, bank), Unit{}), {==})
   +hge6_4 = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.k{4n}}, (Fr.fp.ge64(0n, top, bank), Unit{}), {==})
   hsrv = Hs.host.serve(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, 2, Cd.Low8(out_a), h3, U32.from_nat(out_len), h4, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most,
-    hcalm, r5, fp0.nz(m, top, bank, hroom), hat,
+    hcalm, r5, fp0.nz(m, top, bank, hroom), hat, {==},
     +m1 => +ws0 => l0 =>
       with.lows(S.Ins(m1, pc, U32.from_nat(fp), 70, 0, 2, Cd.Low8(out_a), h3, U32.from_nat(out_len), h4), ws0, m, m1, l0, +l =>
         +h3_1 = St.holds.low(ws0, m, m1, 0, St.At(Nat.add(fp, 3n)), Cd.Low8(out_a), h3, l, St.at.far.lo(Nat.add(fp, 3n), hfit3, hge6_3), St.at.far.hi(Nat.add(fp, 3n), hfit3, hge6_3), hloc3)
@@ -2936,7 +2936,7 @@ def turn.host.ask.jump(+n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32,
   +hge6_4 = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.k{4n}}, (Fr.fp.ge64(0n, top, bank), Unit{}), {==})
   +nz = fp0.nz(m, top, bank, hroom)
   hsrv = Hs.host.serve(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, 3, Cd.Low8(out_a), h3, U32.from_nat(out_len), h4, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most,
-    hcalm, r5, nz, hat,
+    hcalm, r5, nz, hat, {==},
     +m1 => +ws0 => l0 =>
       with.lows(S.Ins(m1, pc, U32.from_nat(fp), 70, 0, 3, Cd.Low8(out_a), h3, U32.from_nat(out_len), h4), ws0, m, m1, l0, +l =>
         +h3_1 = St.holds.low(ws0, m, m1, 0, St.At(Nat.add(fp, 3n)), Cd.Low8(out_a), h3, l, St.at.far.lo(Nat.add(fp, 3n), hfit3, hge6_3), St.at.far.hi(Nat.add(fp, 3n), hfit3, hge6_3), hloc3)
@@ -3645,7 +3645,7 @@ def turn.yield(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +bank: Bool,
     block.cast.xs(Out.xs(Lk.Turn.out()), Turn.xs0(), n, m, pc, kc, turn.out.xs.eq(), hbl), hbl0 => _ =>
     Hs.serve.input.yield(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, 0, 0, gs, qs, most,
       Hs.host.serve(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, 1, 0, 0, 0, 0, gs, Nil{}, qs, most,
-        hcalm, r5, fp0.nz(m, top, bank, hroom), hat,
+        hcalm, r5, fp0.nz(m, top, bank, hroom), hat, {==},
         +m1 => +ws0 => l0 =>
           host.zero.ins(Nil{}, n, m1, pc, kc, U32.from_nat(fp),
             Bl.block.same3([Cd.Instr{Ma.Op.host{}, Cd.Zero(), Cd.Zero(), 0, Cd.Word32.k{1}}], n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l0), hbl0)))))
@@ -3668,7 +3668,7 @@ def turn.input.oom(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +bank: Bool,
     block.cast.xs(Out.xs(Lk.Turn.out()), Turn.xs0(), n, m, pc, kc, turn.out.xs.eq(), hbl), hbl0 => _ =>
     Hs.serve.input.oom(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, 0, 0, gs, x, rest, qs, most, hno,
       Hs.host.serve(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, 1, 0, 0, 0, 0, gs, Con{x, rest}, qs, most,
-        hcalm, r5, fp0.nz(m, top, bank, hroom), hat,
+        hcalm, r5, fp0.nz(m, top, bank, hroom), hat, {==},
         +m1 => +ws0 => l0 =>
           host.zero.ins(Nil{}, n, m1, pc, kc, U32.from_nat(fp),
             Bl.block.same3([Cd.Instr{Ma.Op.host{}, Cd.Zero(), Cd.Zero(), 0, Cd.Word32.k{1}}], n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l0), hbl0)))))
@@ -3735,7 +3735,7 @@ def turn.instr0.hd.cps(-R: Type, +n: Re.Nums, +top: Nat, +two: U32,
   +nz = fp0.nz(m, top, bank, hroom)
   turn.instr0.go(R, n, top, two, ws, gs_r, pg, cap, ok, bank, q, x, rest, c, m, pc, acc, gs, qs, most, hgs, hsz1, nz, hinv, hlen_fit,
     Hs.host.serve(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, 1, 0, 0, 0, 0, gs, Con{x, rest}, qs, most,
-      hcalm, r5, nz, hat,
+      hcalm, r5, nz, hat, {==},
       +m1 => +ws0 => l0 =>
         host.zero.ins(Nil{}, n, m1, pc, kc, U32.from_nat(fp),
           Bl.block.same3([Cd.Instr{Ma.Op.host{}, Cd.Zero(), Cd.Zero(), 0, Cd.Word32.k{1}}], n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l0), hbl0))),

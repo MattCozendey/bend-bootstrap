@@ -29,7 +29,7 @@ def calls() -> N.Prog.calls(Ro.Prog(), 0n, Re.Call(), Ro.Bottom(), Ro.Cpu(6), Re
   Re.call()
 
 def words() -> Tu.Words.at(Ro.Prog(), Ro.Cpu(6), Re.Bs(), Re.Args()):
-  (False{}, ({==}, Re.args()))
+  (False{}, (({==}, {==}), Re.args()))
 
 def place() -> Bl.Where.is(0n, N.Prog.layout(Ro.Prog()), Re.Cs(), Re.Root(), Place()):
   ({==}, ({==}, ({==}, ({==}, Inl{({==}, {==})}))))
@@ -38,4 +38,4 @@ def engine() -> Tu.Engine.is(0n, Place(), Re.Bs(), Engine()):
   ((18n, ({==}, ({==}, ({==}, ((Re.at(32, 18, {==}), Re.at(33, 0, {==})), (Re.at(34, 18, {==}), Re.at(35, 0, {==}))))))), {==})
 
 def buffers() -> Tu.Buffers.fit(0n, N.Prog.two(Ro.Prog()), Re.Bs(), Re.Mem()):
-  ({==}, ({==}, (Unit{}, ((18, (({==}, {==}), {==})), (1, (({==}, {==}), {==}))))))
+  (({==}, {==}), ({==}, (Unit{}, ((18, (({==}, {==}), {==})), (1, (({==}, {==}), {==}))))))

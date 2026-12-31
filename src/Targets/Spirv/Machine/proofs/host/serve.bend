@@ -132,7 +132,7 @@ def high(b0: Bool, b1: Bool, b2: Bool, w: Word(Nu.n29()), +m: Mm.Buffers, +a: U3
 # The others
 # ----------
 
-def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool}) ->
+def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Plain(Sv.Spirv.Host.most(h)) == True{} : Bool}) ->
   Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match b0 b1 b2:
     case False{} False{} False{}:
@@ -162,7 +162,7 @@ def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U3
     case True{} True{} True{}:
       Inl{{==}}
 
-def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(Nu.n29()), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool}, e: {Zero(Nu.n29(), w) == z : Bool}) ->
+def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(Nu.n29()), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Plain(Sv.Spirv.Host.most(h)) == True{} : Bool}, e: {Zero(Nu.n29(), w) == z : Bool}) ->
   Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match z:
     case True{}:
@@ -173,7 +173,7 @@ def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(Nu.n29()), +h: Sv.Spir
       Inl{high(b0, b1, b2, w, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h), e)}
 
 # LAW: the two are the same for each status
-def serve(s: U32, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool}) ->
+def serve(s: U32, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Plain(Sv.Spirv.Host.most(h)) == True{} : Bool}) ->
   Rel(h, order, ts, Sv.Spirv.serve(s, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(s, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match s:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, +w}}}}:

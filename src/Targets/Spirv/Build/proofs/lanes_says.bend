@@ -1,0 +1,154 @@
+import Base
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../Model/shared/memory.bend as Mm
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ./lanes_block.bend as Bl
+import ./lanes_now.bend as N
+import ./lanes_state.bend as S
+import ./lanes_track.bend as Tr
+import ./lanes_follow.bend as Fo
+import ../../Machine/impl.bend as Ma
+import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/may_memory.bend as Mo
+import ../../Machine/proofs/may_answer.bend as An
+import ../../Shader/proofs/meaning.bend as Me
+import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ../../Machine/proofs/host/rule.bend as Ru
+
+# The way of a lane, and what holds at each step of it
+# ====================================================
+#
+# For Turns.law of ./lanes_turns.bend, and for each function of the runtime: a schedule that the lane has made (Hosted: the host puts what a host puts), one that goes on from it (Along), and what each step touches and leaves (Says).
+
+# q lets no word of ps be written
+def Spot.shut(n: Nat, +q: Ck.Rule, +a: Nat) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n++p:
+      Bool.not(Ck.Put.ok(q, Nat.add(a, p))) && Spot.shut(p, q, a)
+
+def Shut(ps: Bl.Spots(), +q: Ck.Rule) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{Gc.Spot{+a, +n}, rest}:
+      Spot.shut(n, q, a) && Shut(rest, q)
+
+# one schedule goes on where the other one ends
+def Along(+as: Tr.Acts(), +bs: Tr.Acts()) -> Data:
+  Hp.Ex(Tr.Acts(), r => Gc.Alt({as == List.append(&2, Tr.Act, bs, r) : Tr.Acts()}, {bs == List.append(&2, Tr.Act, as, r) : Tr.Acts()}))
+
+# The host
+# --------
+
+def Is.first(l: Nat) -> Bool:
+  match l:
+    case 0n:
+      True{}
+    case 1n+_:
+      False{}
+
+# What the host puts on the way as is what a host puts: an answer stays until the program has read it (N.Break.next; waits: whether there is one), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
+# than the first one has no host
+def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match as:
+    case Nil{}:
+      Unit
+    case Con{Tr.Act.host{+w}, rest}:
+      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w)), Hosted(rest, b, l, two, d, w)))
+    case Con{Tr.Act.turn{}, rest}:
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, l, two, d1, u)))))
+    case Con{Tr.Act.bulk{+d1, +u}, rest}:
+      Hosted(rest, False{}, l, two, d1, u)
+
+# What holds at each step of the way
+# ----------------------------------
+#
+#   touches     a turn touches in the memory only what q allows, and in control only what a turn of the first module may (../../Machine/proofs/may_answer.bend)
+#   places      the places ps have the same words in the memory after the step. A word that the memory has not got yet may come with new pages
+#   status      after a turn the machine asks nothing (0), or for pages (4) of the memory or of the flat arrays, and its frame is not 0. A turn that ends the run may leave the status of this end
+#   asked       behind the steps that the lane has made, the host puts something only when the machine asks: with no question open the next step is a turn
+#   marks       and a turn with a mark comes there only behind another one: a scan that the lane is in goes on so
+
+# each of the n half words from i on is the same in the memory of v and of u, when v has it
+def Halves.same(n: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat) -> Data:
+  match n:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Gc.Alt({Me.Read(v, 1, Gr.U(Nat.add(i, p))) == None{} : Maybe<&2, U32>}, {Me.Read(u, 1, Gr.U(Nat.add(i, p))) == Me.Read(v, 1, Gr.U(Nat.add(i, p))) : Maybe<&2, U32>}), Halves.same(p, v, u, i))
+
+def Places.same(ps: Bl.Spots(), +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{+a, +n}, rest}:
+      Gc.And(Halves.same(Nat.add(n, n), v, u, Nat.add(a, a)), Places.same(rest, v, u))
+
+def Asks(+v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, x => Gc.And(S.Control.is(v, 0, x), {U32.is_eq(x, 0) == False{} : Bool}))
+
+# st: the status. more: the way goes on behind this turn
+def Status.of(st: Maybe<&2, U32>, more: Bool, asks: Bool) -> Bool:
+  match st more:
+    case Some{0} _:
+      asks
+    case Some{4} _:
+      asks
+    case Some{_} False{}:
+      True{}
+    case Some{_} True{}:
+      False{}
+    case None{} _:
+      False{}
+
+def Cpu.fp(d: S.Cpu) -> U32:
+  match d:
+    case S.Cpu{_, fp, _, _, _}:
+      fp
+
+def Status(+d: S.Cpu, +u: Mm.Buffers, +more: Bool) -> Data:
+  {Status.of(Me.Read(u, 0, 0), more, Ru.Asks.of(Me.Read(u, 0, 0), Some{Cpu.fp(d)}, Me.Read(u, 0, 3), Me.Read(u, 0, 5))) == True{} : Bool}
+
+# old: the lane has made the step already. mark: the step before was a turn with a mark. more: the way goes on behind this one
+def Step.says(a: Tr.Act, +old: Bool, +mark: Bool, +more: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+  match a:
+    case Tr.Act.turn{}:
+      Gc.And(Status(d1, u, more),
+        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({An.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)))))))
+    case Tr.Act.bulk{_, _}:
+      Bool.pick(Data, old || mark, Unit, Empty)
+    case Tr.Act.host{_}:
+      Bool.pick(Data, old, Unit, Asks(v))
+
+def Is.more(as: Tr.Acts()) -> Bool:
+  match as:
+    case Nil{}:
+      False{}
+    case Con{_, _}:
+      True{}
+
+def Is.mark(a: Tr.Act) -> Bool:
+  match a:
+    case Tr.Act.bulk{_, _}:
+      True{}
+    case _:
+      False{}
+
+def Is.old(n: Nat) -> Bool:
+  match n:
+    case 0n:
+      False{}
+    case 1n+_:
+      True{}
+
+# From d and v on, along as. old: how many of its steps the lane has made
+def Says(as: Tr.Acts(), +old: Nat, +mark: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match as:
+    case Nil{}:
+      Unit
+    case Con{+a, +rest}:
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), mark, Is.more(rest), q, two, d, v, d1, u),
+        Gc.And(Places.same(ps, v, u), Says(rest, Nat.sub(old, 1n), Is.mark(a), q, ps, two, d1, u)))))))

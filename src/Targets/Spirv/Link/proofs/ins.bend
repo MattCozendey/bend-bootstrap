@@ -487,7 +487,7 @@ def ExecRet(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<
       Ce.P2T(
         K.P2(L.Le(k, bound),
           K.P2(Gw.GrantsKept(Mch.gs(mc), gs2),
-            K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks),
+            K.P2(Ic.OpenAllTrue(Md.Says(Env.most(ev)), Mch.gs(mc), oks),
               K.P2(Bl.Same3(Mch.m(mc), m2),
                 K.P2(Ss.StateInv(Env.n(ev), Env.top(ev), Env.two(ev), ws2, gs_r2, pg2, Md.Max(Env.most(ev)),
                        Nt.Wds.snoc(Cal.vs(cl), w_out), Cal.cs(cl), Cal.bank(cl), m2, Env.most(ev)),
@@ -501,9 +501,9 @@ def ExecRet(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<
 
 def ExecOut(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch) -> Type:
   Sigma<&2, &1, List<&2, Bool>, oks =>
-    Either<&2, &1, Ss.CallWrong(Md.Has.host(Env.most(ev)), Md.Max(Env.most(ev)), nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.gs(mc), Env.most(ev), oks),
-      Either<&2, &1, Ss.CallMore(Md.Has.host(Env.most(ev)), Md.Max(Env.most(ev)), nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.qs(ev), Env.most(ev), oks),
-        Either<&2, &1, Ss.CallTrap(Md.Has.host(Env.most(ev)), Md.Max(Env.most(ev)), bound, nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.qs(ev), Env.most(ev), oks),
+    Either<&2, &1, Ss.CallWrong(Md.Says(Env.most(ev)), Md.Max(Env.most(ev)), nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.gs(mc), Env.most(ev), oks),
+      Either<&2, &1, Ss.CallMore(Md.Says(Env.most(ev)), Md.Max(Env.most(ev)), nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.qs(ev), Env.most(ev), oks),
+        Either<&2, &1, Ss.CallTrap(Md.Says(Env.most(ev)), Md.Max(Env.most(ev)), bound, nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.qs(ev), Env.most(ev), oks),
           ExecRet(bound, nf, ev, cl, body, vs, st, mc, oks)>>>>
 
 # CPS unpackers for tuple outputs (Bend2 matches only parameters/fields)
@@ -807,17 +807,19 @@ def all_false.app(xs: List<&2, Bool>, +ys: List<&2, Bool>, hx: Ic.AllFalse(xs), 
     case Con{_, rest} Tuple{eb, hr}:
       (eb, all_false.app(rest, ys, hr, hy))
 
-def open_all.app.by(w: Bool, +gs1: List<&2, Maybe<&2, Nat>>, +gs2: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>, +oks2: List<&2, Bool>, hk: Gw.GrantsKept(gs1, gs2), h1: Ic.OpenAllTrue(w, gs1, oks1), h2: Ic.OpenAllTrue(w, gs2, oks2)) ->
+def open_all.app.by(w: Maybe<&2, Bool>, +gs1: List<&2, Maybe<&2, Nat>>, +gs2: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>, +oks2: List<&2, Bool>, hk: Gw.GrantsKept(gs1, gs2), h1: Ic.OpenAllTrue(w, gs1, oks1), h2: Ic.OpenAllTrue(w, gs2, oks2)) ->
   Ic.OpenAllTrue(w, gs1, List.append(&2, Bool, oks1, oks2)):
   match w h1 h2:
-    case True{} a b:
+    case None{} _ _:
+      Unit{}
+    case Some{True{}} a b:
       Ss.open_all_true.app(gs1, gs2, oks1, oks2, hk, a, b)
-    case False{} a b:
+    case Some{False{}} a b:
       all_false.app(oks1, oks2, a, b)
 
 def open_all.app(+most: U32, +gs1: List<&2, Maybe<&2, Nat>>, +gs2: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>, +oks2: List<&2, Bool>, hk: Gw.GrantsKept(gs1, gs2),
-  h1: Ic.OpenAllTrue(Md.Has.host(most), gs1, oks1), h2: Ic.OpenAllTrue(Md.Has.host(most), gs2, oks2)) -> Ic.OpenAllTrue(Md.Has.host(most), gs1, List.append(&2, Bool, oks1, oks2)):
-  open_all.app.by(Md.Has.host(most), gs1, gs2, oks1, oks2, hk, h1, h2)
+  h1: Ic.OpenAllTrue(Md.Says(most), gs1, oks1), h2: Ic.OpenAllTrue(Md.Says(most), gs2, oks2)) -> Ic.OpenAllTrue(Md.Says(most), gs1, List.append(&2, Bool, oks1, oks2)):
+  open_all.app.by(Md.Says(most), gs1, gs2, oks1, oks2, hk, h1, h2)
 
 def out.wrong(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch,
   ew: {InsRun(nf, body, vs, st, ev, Nil{}) == Nt.Res.wrong{} : Nt.Res}) ->
@@ -870,7 +872,7 @@ def out.lift_ex(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: Env, 
   +st: St, +st2: St, +mc: Mch, +k1: Nat, +m1: Mm.Buffers, +gs1: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
   +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(Mch.m(mc), m1),
   +hmore: L.Le(nf, Nat.add(k1, nf2)),
-  +hgr1: Gw.GrantsKept(Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks1),
+  +hgr1: Gw.GrantsKept(Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Says(Env.most(ev)), Mch.gs(mc), oks1),
   erun: @+tail: List<&2, Bool> ->
     {InsRun(nf, body, vs, st, ev, List.append(&2, Bool, oks1, tail)) == InsRun(nf2, body2, vs2, st2, ev, tail) : Nt.Res},
   sub: ExecOut(b2, nf2, ev, cl, body2, vs2, st2, Mch.step(mc, ev, k1, m1, gs1))) ->
@@ -934,7 +936,7 @@ def out.lift_grow(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: Env, +cl: Cal,
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
   +st: St, +st2: St, +mc: Mch, +k1: Nat, +m1: Mm.Buffers, +gs1: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
   +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(Mch.m(mc), m1),
-  +hgr1: Gw.GrantsKept(Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks1),
+  +hgr1: Gw.GrantsKept(Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Says(Env.most(ev)), Mch.gs(mc), oks1),
   erun: @+tail: List<&2, Bool> -> {InsRun(nf, body, vs, st, ev, List.append(&2, Bool, oks1, tail)) == InsRun(nf, body2, vs2, st2, ev, tail) : Nt.Res},
   sub: ExecOut(b2, nf, ev, cl, body2, vs2, st2, Mch.step(mc, ev, k1, m1, gs1))) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
@@ -1046,7 +1048,7 @@ def out.chain_fix.ret_check(tb: Maybe<&2, Bool>,
   +etb: {Nt.Test.run(Nt.Test.none{}, w_out, w_out) == tb : Maybe<&2, Bool>},
   +hle: L.Le(Nat.add(b1, Nat.add(b_cal, Nat.add(4n, b_d))), bound),
   +hk12: L.Le(Nat.add(k1, k2), Nat.add(b1, b_cal)), +s3_12: Bl.Same3(Mch.m(mc), m2),
-  +hgr1: Gw.GrantsKept(Mch.gs(mc), gs2), +ho1: Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks1),
+  +hgr1: Gw.GrantsKept(Mch.gs(mc), gs2), +ho1: Ic.OpenAllTrue(Md.Says(Env.most(ev)), Mch.gs(mc), oks1),
   +hvs_top: Li.Le(1n+Nv.Wds.length(vs), Env.top(ev)),
   +hvs2_top: Li.Le(1n+Nv.Wds.length(Cal.vs(cl)), Env.top(ev)),
   +hsp: Li.Le(2n+Cal.sp(cl), Nu.n16()),
@@ -3650,16 +3652,16 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
     +mc : Mch = Mch{cfg, m, gs}
     +hw : {Re.Marks.has_host(ms) == True{} : Bool} = K.p2.fst({Re.Marks.has_host(ms) == True{} : Bool}, Env.pe(ev, m), henv0)
     +henv : Env.pe(ev, m) = K.p2.snd({Re.Marks.has_host(ms) == True{} : Bool}, Env.pe(ev, m), henv0)
-    +htie : {Md.Has.host(most) == Re.Marks.has_host(ms) : Bool} = Equal.trans(Bool, Md.Has.host(most), True{}, Re.Marks.has_host(ms), hmost, Equal.sym(Bool, Re.Marks.has_host(ms), True{}, hw))
+    +htie : {Md.Has.host(most) == Re.Marks.has_host(ms) : Bool} = Equal.trans(Bool, Md.Has.host(most), True{}, Re.Marks.has_host(ms), Md.plain.host(most, hmost), Equal.sym(Bool, Re.Marks.has_host(ms), True{}, hw))
     +ar = Nv.Wds.length(vs_args)
     +etwo = Is.two.eq(top)
     +hsi : SI(ev, cl, False{}, vs_args, st, m) =
-      (%Md.max.host(most, hmost) : Ss.StateInv(Env.n(ev), top, Env.two(ev), ws, gs_r, pg, _, vs_args, [Fr.Saved{pc_call, bank, vs_caller}], False{}, m, most);
+      (%Md.max.plain(most, hmost) : Ss.StateInv(Env.n(ev), top, Env.two(ev), ws, gs_r, pg, _, vs_args, [Fr.Saved{pc_call, bank, vs_caller}], False{}, m, most);
        %etwo : Ss.StateInv(Env.n(ev), top, _, ws, gs_r, pg, U32.to_nat(most), vs_args, [Fr.Saved{pc_call, bank, vs_caller}], False{}, m, most); hsi0)
     hat : AtF(ev, cl, False{}, mc, U32.add(at_f, 1)) =
       (%etwo : Aw.At(cfg, m, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, top, False{})), U32.from_nat(Fr.Alt(1n, top, False{})), 1, _, 4294967295, gs, xs, qs); hat0)
     with.prog_body(ev, m, Nt.Fn.rt{u}, Nt.Fn.rt{u}, ar, body, {==}, nb,
-      Ss.CallOut(True{}, U32.to_nat(most), FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, U32.mul(2, U32.from_nat(top)), bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most),
+      Ss.CallOut(Some{True{}}, U32.to_nat(most), FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, U32.mul(2, U32.from_nat(top)), bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most),
       lookup.prog_env(ev, m, Nt.Fn.rt{u}, Nt.Fn.rt{u}, ar, body, henv, hfind),
       +at_f2 => +hpl2 => _ => +hvi => +htop_f => +hiw_f => _ => +hb_f2 =>
         +eat = place.at.unique(Env.n(ev), Nt.Fn.rt{u}, at_f2, at_f, hpl2, hpl)
@@ -3676,7 +3678,7 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
             +eo2 => +hsi2 => exec.ins(nf, body, Cd.Out{0, ar, Nil{}}, ef, cl, False{}, vs_args, st, mc, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, ds),
               eo2, (hvi, (hvs_top, (htop_f, (hiw_f, hb_f)))), hsi2, hat)))
         %Equal.sym(U32, U32.mul(2, U32.from_nat(top)), Env.two(ev), etwo) :
-          Ss.CallOut(True{}, U32.to_nat(most), FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, _, bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most)
-        %Equal.sym(Nat, U32.to_nat(most), Md.Max(most), Md.max.host(most, hmost)) : Ss.CallOut(True{}, _, FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, Env.two(ev), bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most)
-        %hmost : Ss.CallOut(_, Md.Max(most), FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, Env.two(ev), bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most)
+          Ss.CallOut(Some{True{}}, U32.to_nat(most), FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, _, bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most)
+        %Equal.sym(Nat, U32.to_nat(most), Md.Max(most), Md.max.plain(most, hmost)) : Ss.CallOut(Some{True{}}, _, FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, Env.two(ev), bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most)
+        %Md.plain.says(most, hmost) : Ss.CallOut(_, Md.Max(most), FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, Env.two(ev), bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most)
         res)
