@@ -18,8 +18,6 @@ import ./rel.bend as Re
 import ../spec.bend as Ls
 import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../Build/group.bend as Bg
-import ../../../../Shared/bittree.bend as Bt
-import ../../../../Compiler/Select/impl.bend as Sl
 import ./head.bend as Hd
 import ./decode.bend as De
 import ./block.bend as Bl
@@ -836,39 +834,3 @@ def bodies.link.places(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +m: Mm.Buffers,
   hc: De.Code(Lk.Bodies.link(bs, Lk.Bodies.places(bs), ls), m, 5)) ->
   BodiesIn(bs, Re.Nums{Lk.Bodies.places(bs), ls, Nil{}}, m):
   plains.in(bs, Re.Nums{Lk.Bodies.places(bs), ls, Nil{}}, m, bodies.link.plains(bs, ls, m, hlen, hdist, hc))
-
-def Left.is(+t: Bg.Loud(), +f: Nt.Fn) -> Bool:
-  Bg.Loud.is(Bt.BitTree.get32(Nt.Fn, t, U32.from_nat(Sl.Fn.num(f))), f)
-
-# only the body of a def gets the front
-def Lefts(bs: List<&2, Cd.Body>, +t: Bg.Loud()) -> Data:
-  match bs:
-    case Nil{}:
-      Unit
-    case Con{Cd.Body{+f, _, _, _}, rest}:
-      K.P2(Either<&2, &2, {Left.is(t, f) == False{} : Bool}, {Fn.is_def(f) == True{} : Bool}>, Lefts(rest, t))
-
-def body.left.code(q: Bool, +f: Nt.Fn, +top: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +xs: List<&2, Cd.Body>, +bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32,
-  d: Either<&2, &2, {q == False{} : Bool}, {Fn.is_def(f) == True{} : Bool}>,
-  hp: Ln.PlacesAt(Con{Bg.Body.left(q, Body.at(Re.Nums{ps, ls, ms}, Cd.Body{f, top, len, ws})), xs}, at, Re.Nums{ps, ls, ms}),
-  hc: BodiesCode(Con{Bg.Body.left(q, Body.at(Re.Nums{ps, ls, ms}, Cd.Body{f, top, len, ws})), xs}, Re.Nums{ps, ls, ms}, m, at),
-  go: @+a2: U32 -> Ln.PlacesAt(xs, a2, Re.Nums{ps, ls, ms}) -> BodiesCode(xs, Re.Nums{ps, ls, ms}, m, a2) -> BodiesIn(bs, Re.Nums{ps, ls, ms}, m)) ->
-  BodiesIn(Con{Cd.Body{f, top, len, ws}, bs}, Re.Nums{ps, ls, ms}, m):
-  match q d hp hc:
-    case False{} _ Tuple{hp0, hpr} Tuple{hc0, hcr}:
-      ((at, (hp0, Inl{hc0})), go(U32.add(at, len))(hpr)(hcr))
-    case True{} Inl{e} _ _:
-      K.ft(BodiesIn(Con{Cd.Body{f, top, len, ws}, bs}, Re.Nums{ps, ls, ms}, m), e)
-    case True{} Inr{e} Tuple{hp0, hpr} Tuple{hc0, hcr}:
-      ((at, (hp0, Inr{Inl{(e, hc0)}})), go(U32.add(at, Cd.Words.count(Bg.Words.left(Re.Body.here(Re.Nums.at(Re.Nums{ps, ls, ms}, f), ws), f))))(hpr)(hcr))
-
-# LAW: the bodies are there when the linked ones have the front as t says
-def bodies.left.code(bs: List<&2, Cd.Body>, +t: Bg.Loud(), +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32, hd: Lefts(bs, t),
-  hp: Ln.PlacesAt(Bg.Bodies.left(Bodies.at(Re.Nums{ps, ls, ms}, bs), t), at, Re.Nums{ps, ls, ms}), hc: BodiesCode(Bg.Bodies.left(Bodies.at(Re.Nums{ps, ls, ms}, bs), t), Re.Nums{ps, ls, ms}, m, at)) ->
-  BodiesIn(bs, Re.Nums{ps, ls, ms}, m):
-  match bs hd hp hc:
-    case Nil{} _ _ _:
-      Unit{}
-    case Con{Cd.Body{+f, +top, +len, +ws}, +rest} Tuple{d, +hr} hp0 hc0:
-      body.left.code(Left.is(t, f), f, top, len, ws, Bg.Bodies.left(Bodies.at(Re.Nums{ps, ls, ms}, rest), t), rest, ps, ls, ms, m, at, d, hp0, hc0,
-        +a2 => p => c => bodies.left.code(rest, t, ps, ls, ms, m, a2, hr, p, c))

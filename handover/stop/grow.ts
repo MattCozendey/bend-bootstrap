@@ -1,0 +1,10 @@
+// grow.ts KIND SECONDS SEED: random runs of grow.bend with long dispatches and limits of memory on a host that says PAST (host_ready.patch, .cache/lanes/spvcheck). From .cache/lanes
+import { writeFileSync } from "node:fs"; const [kind, secs, seed] = process.argv.slice(2); let x = Number(seed); const end = Date.now() + 1000 * Number(secs), want = new Map<string, Buffer>();
+const rnd = (n: number) => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x % n; }; const env = { ...process.env, CHECK: "1" };
+let runs = 0, past = 0, bad = 0, oom = 0, slow = 0, right = 0;
+while (Date.now() < end) { const v = [14 + rnd(8), 15000 + 2500 * rnd(8), 2, 30, 0], i = `/tmp/gr.${seed}`; writeFileSync(i, new Uint8Array(new Uint32Array(v).buffer)); const key = v.join(" ");
+  if (!want.has(key)) want.set(key, Buffer.from(Bun.spawnSync(["./spvhost", "--groups", "1", "--turns", "100000", "grow.one.spirv", i], { stdout: "pipe", stderr: "ignore" }).stdout));
+  for (let j = 0; j < 8; j++) { const t = [50000, 100000, 200000, 300000, 500000][rnd(5)]!, g = 2 + rnd(2), a = ["--rounds", [...Array.from({ length: 2 + rnd(8) }, () => `${t}:${g}`), `${[3000000, 4000000][rnd(2)]}:${g}`].join(","), "--max-pages", `${200 + rnd(160)}`];
+    const p = Bun.spawnSync(["./spvcheck", "--stats", ...a, `grow.${kind}.spirv`, i], { env, stdout: "pipe", stderr: "pipe", timeout: 60000 }), e = p.stderr.toString(), ok = p.exitCode === 0 && want.get(key)!.equals(Buffer.from(p.stdout)), q = e.match(/PAST.*/)?.[0]; runs++;
+    if (q) { past++; if (past < 6) console.log(q, "| input", key, "|", a.join(" "), "|", ok ? "right" : `NOT RIGHT ${p.exitCode}`); } if (ok) right++; else if (/in time/.test(e) || p.exitCode === null) slow++; else if (/out of memory/.test(e)) oom++; else { bad++; if (bad < 6) console.log("BAD", key, a.join(" "), p.exitCode, e.slice(0, 160)); } } }
+console.log(`${kind} seed ${seed}: ${runs} runs, ${right} right, ${oom} out of memory, ${slow} longer than the host waits, ${past} PAST, ${bad} BAD`);

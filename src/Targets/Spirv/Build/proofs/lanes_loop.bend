@@ -2,7 +2,7 @@
 # ===============================================
 #
 # X2 of handover/lemmas.txt, the part that knows nothing of the lanes. z is what does not change in a run. Inv says what holds of a place w of the run and of what the host does next. A step is a dispatch with all that the host does
-# after it: at most b steps of Sv.Spirv.go and one more. After it the run has ended, and Good says how, or Inv holds of another place. Left(k, w): at most k steps are left from w on.
+# after it: at most b steps of Sv.Spirv.go and one more. After it the run has ended, and Good says how, or Inv holds of another place, or another proof knows the rest (Known). Left(k, w): at most k steps are left from w on.
 #   safe    a run ends as Good says, or it is not done. It needs no Left, so it holds for a program that never ends too
 #   ends    with Left(k, w) one number of steps is enough. It does not read what the driver decides later: b and k are all that is in it
 
@@ -35,16 +35,9 @@ def Next.is_go(y: Next()) -> Bool:
 def Falls(~Z: Data, ~W: Data, ~Left: Z -> Nat -> W -> Data, +z: Z, +w: W, +w2: W) -> Type:
   @+k: Nat -> Left(z)(k)(w) -> Sigma<&2, &2, Nat, j => K.P2({k == 1n+j : Nat}, Left(z)(j)(w2))>
 
-# after a step
-def After(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, +w: W, +y: Next()) -> Type:
-  Sigma<Oc.Outcome, o => {y == Sv.Spirv.Next.end{o} : Next()} & Good(z)(o)> | Sigma<W, w2 => {Next.is_go(y) == True{} : Bool} & Inv(z)(h)(b)(w2)(y) & Falls(~Z, ~W, ~Left, z, w, w2)>
-
-# x comes to y in one step more than u, and u is at most b
-def Step(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, +w: W, +x: Next()) -> Type:
-  Sigma<Nat, u => Sigma<Next(), y => Le(u, b) & (@+f: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f), x, h) == Sv.Spirv.go(f, y, h) : Oc.Outcome}) & After(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, w, y)>>
-
-def Step.law(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type) -> Type:
-  @+z: Z -> @+h: Host() -> @+b: Nat -> @+w: W -> @+x: Next() -> Inv(z)(h)(b)(w)(x) -> Step(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, w, x)
+# for k steps after the first one
+def Enough(+b: Nat, +k: Nat) -> Nat:
+  Nat.mul(1n+k, 1n+b)
 
 # A run that is not done says nothing
 def Said(~Z: Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, o: Oc.Outcome) -> Type:
@@ -53,6 +46,21 @@ def Said(~Z: Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, o: Oc.Outcome) -> Type
       Unit
     case o0:
       Good(z)(o0)
+
+# or all is known from here on, by another proof: any number of steps, and enough of them when at most k steps are left
+def Known(~Z: Data, ~W: Data, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, +w: W, +y: Next()) -> Type:
+  (@+f: Nat -> Either<{Sv.Spirv.go(f, y, h) == Oc.Outcome.not_done{} : Oc.Outcome}, Good(z)(Sv.Spirv.go(f, y, h))>) & (@+k: Nat -> @+f: Nat -> Left(z)(k)(w) -> Good(z)(Sv.Spirv.go(Nat.add(Enough(b, k), f), y, h)))
+
+# after a step
+def After(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, +w: W, +y: Next()) -> Type:
+  Sigma<Oc.Outcome, o => {y == Sv.Spirv.Next.end{o} : Next()} & Good(z)(o)> | (Sigma<W, w2 => {Next.is_go(y) == True{} : Bool} & Inv(z)(h)(b)(w2)(y) & Falls(~Z, ~W, ~Left, z, w, w2)> | Sigma<W, w2 => Known(~Z, ~W, ~Left, ~Good, z, h, b, w2, y) & Falls(~Z, ~W, ~Left, z, w, w2)>)
+
+# x comes to y in one step more than u, and u is at most b
+def Step(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, +w: W, +x: Next()) -> Type:
+  Sigma<Nat, u => Sigma<Next(), y => Le(u, b) & (@+f: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f), x, h) == Sv.Spirv.go(f, y, h) : Oc.Outcome}) & After(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, w, y)>>
+
+def Step.law(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type) -> Type:
+  @+z: Z -> @+h: Host() -> @+b: Nat -> @+w: W -> @+x: Next() -> Inv(z)(h)(b)(w)(x) -> Step(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, w, x)
 
 # Any number of steps
 # -------------------
@@ -78,6 +86,14 @@ def said.good(~Z: Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, o: Oc.Outcome, h:
     case Oc.Outcome.not_done{}:
       Unit{}
 
+def said.of(~Z: Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +o: Oc.Outcome, h: Either<{o == Oc.Outcome.not_done{} : Oc.Outcome}, Good(z)(o)>) -> Said(~Z, ~Good, z, o):
+  match h:
+    case Inl{+e}:
+      %Equal.sym(Oc.Outcome, o, Oc.Outcome.not_done{}, e) : Said(~Z, ~Good, z, _)
+      Unit{}
+    case Inr{g}:
+      said.good(~Z, ~Good, z, o, g)
+
 # as many steps as are left of p, or it is not done
 def safe.from(~Z: Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +f: Nat, +g: Nat, +p: Nat, +x: Next(), +y: Next(), +h: Host(), +e: {Sv.Spirv.go(Nat.add(f, g), x, h) == Sv.Spirv.go(p, y, h) : Oc.Outcome}, s: Said(~Z, ~Good, z, Sv.Spirv.go(p, y, h)),
   m: {Sv.Spirv.go(f, x, h) == Oc.Outcome.not_done{} : Oc.Outcome} | {Sv.Spirv.go(Nat.add(f, g), x, h) == Sv.Spirv.go(f, x, h) : Oc.Outcome}) -> Said(~Z, ~Good, z, Sv.Spirv.go(f, x, h)):
@@ -99,8 +115,10 @@ def safe.after(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Ty
   match a:
     case Inl{Tuple{+o, Tuple{+e, g}}}:
       said.good(~Z, ~Good, z, Sv.Spirv.go(p, y, h), safe.end(~Z, ~Good, z, h, p, y, o, e, g))
-    case Inr{Tuple{+w2, Tuple{_, Tuple{i, _}}}}:
+    case Inr{Inl{Tuple{+w2, Tuple{_, Tuple{i, _}}}}}:
       ih(w2)(i)
+    case Inr{Inr{Tuple{_, Tuple{Tuple{kn, _}, _}}}}:
+      said.of(~Z, ~Good, z, Sv.Spirv.go(p, y, h), kn(p))
 
 def zero.go(~Z: Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, y: Next(), +h: Host(), e: {Next.is_go(y) == True{} : Bool}) -> Said(~Z, ~Good, z, Sv.Spirv.go(0n, y, h)):
   match y:
@@ -114,8 +132,10 @@ def zero.after(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Ty
   match a:
     case Inl{Tuple{+o, Tuple{+e, g}}}:
       said.good(~Z, ~Good, z, Sv.Spirv.go(0n, y, h), safe.end(~Z, ~Good, z, h, 0n, y, o, e, g))
-    case Inr{Tuple{_, Tuple{e, _}}}:
+    case Inr{Inl{Tuple{_, Tuple{e, _}}}}:
       zero.go(~Z, ~Good, z, y, h, e)
+    case Inr{Inr{Tuple{_, Tuple{Tuple{kn, _}, _}}}}:
+      said.of(~Z, ~Good, z, Sv.Spirv.go(0n, y, h), kn(0n))
 
 def zero.step(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, -w: W, +x: Next(), s: Step(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, w, x)) -> Said(~Z, ~Good, z, Sv.Spirv.go(0n, x, h)):
   match s:
@@ -138,10 +158,6 @@ def safe(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~L
 
 # One number of steps is enough
 # -----------------------------
-
-# for k steps after the first one
-def Enough(+b: Nat, +k: Nat) -> Nat:
-  Nat.mul(1n+k, 1n+b)
 
 # what is left after u steps and one more
 def rest.is(+b: Nat, +k: Nat, +f: Nat, +u: Nat, +l: Le(u, b)) -> {Nat.add(Enough(b, k), f) == Nat.add(u, 1n+Nat.add(Nat.sub(b, u), Nat.add(Nat.mul(k, 1n+b), f))) : Nat}:
@@ -177,13 +193,23 @@ def ends.left(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Typ
     case Tuple{+j, Tuple{+e, m}}:
       later.eq(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, k, j, e, w, y, v, f, i, m, ih)
 
+def known.left(~Z: Data, ~W: Data, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, +k: Nat, +v: Nat, +f: Nat, +w: W, +y: Next(), kn: @+k2: Nat -> @+f2: Nat -> Left(z)(k2)(w) -> Good(z)(Sv.Spirv.go(Nat.add(Enough(b, k2), f2), y, h)), l: Sigma<&2, &2, Nat, j => K.P2({k == 1n+j : Nat}, Left(z)(j)(w))>) ->
+  Good(z)(Sv.Spirv.go(Nat.add(v, Nat.add(Nat.mul(k, 1n+b), f)), y, h)):
+  match l:
+    case Tuple{+j, Tuple{+e, m}}:
+      %Equal.sym(Nat, k, 1n+j, e) : Good(z)(Sv.Spirv.go(Nat.add(v, Nat.add(Nat.mul(_, 1n+b), f)), y, h))
+      %Equal.sym(Nat, Nat.add(v, Nat.add(Enough(b, j), f)), Nat.add(Enough(b, j), Nat.add(v, f)), K.add.swap(Enough(b, j), v, f)) : Good(z)(Sv.Spirv.go(_, y, h))
+      kn(j)(Nat.add(v, f))(m)
+
 def ends.after(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, +k: Nat, +v: Nat, +f: Nat, -w: W, +y: Next(), a: After(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, w, y), l: Left(z)(k)(w), ih: Later(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, k)) ->
   Good(z)(Sv.Spirv.go(Nat.add(v, Nat.add(Nat.mul(k, 1n+b), f)), y, h)):
   match a:
     case Inl{Tuple{+o, Tuple{+e, g}}}:
       safe.end(~Z, ~Good, z, h, Nat.add(v, Nat.add(Nat.mul(k, 1n+b), f)), y, o, e, g)
-    case Inr{Tuple{+w2, Tuple{_, Tuple{i, m}}}}:
+    case Inr{Inl{Tuple{+w2, Tuple{_, Tuple{i, m}}}}}:
       ends.left(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, k, v, f, w2, y, i, m(k)(l), ih)
+    case Inr{Inr{Tuple{+w2, Tuple{Tuple{_, kn}, m}}}}:
+      known.left(~Z, ~W, ~Left, ~Good, z, h, b, k, v, f, w2, y, kn, m(k)(l))
 
 def ends.step(~Z: Data, ~W: Data, ~Inv: Z -> Host() -> Nat -> W -> Next() -> Type, ~Left: Z -> Nat -> W -> Data, ~Good: Z -> Oc.Outcome -> Type, +z: Z, +h: Host(), +b: Nat, +k: Nat, +f: Nat, -w: W, +x: Next(), s: Step(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, w, x), l: Left(z)(k)(w), ih: Later(~Z, ~W, ~Inv, ~Left, ~Good, z, h, b, k)) ->
   Good(z)(Sv.Spirv.go(Nat.add(Enough(b, k), f), x, h)):

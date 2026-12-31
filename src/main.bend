@@ -64,6 +64,7 @@ import ./Targets/Spirv/Build/proofs/hoist_words.bend as HoistWordsProof
 import ./Targets/Spirv/Build/proofs/framed_book.bend as FramedBookProof
 import ./Targets/Spirv/Build/proofs/lanes_front.bend as LanesFront
 import ./Targets/Spirv/Build/proofs/lanes_source.bend as LanesSource
+import ./Targets/Spirv/Build/proofs/lanes_made_runs.bend as LanesMadeRuns
 import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
 import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof
 import ./Targets/Spirv/Machine/proofs/wait_host.bend as LaneWaitProof
@@ -197,6 +198,8 @@ import ./Targets/Spirv/Build/proofs/lanes_lane_proof.bend as LanesLane
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_first.bend as LanesFirst
 import ./Targets/Spirv/Build/proofs/lanes_linked.bend as LanesLinked
+import ./Targets/Spirv/Build/proofs/lanes_session.bend as LanesSession
+import ./Targets/Spirv/Link/proofs/fronts.bend as LinkFronts
 import ./Targets/Spirv/Build/proofs/lanes_started.bend as LanesStarted
 import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
 import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
@@ -477,6 +480,7 @@ import ./Targets/Pair/proofs/link/pair_join.bend as PairJoinProof
 import ./Targets/Pair/proofs/top_proof.bend as PairExactProof
 import ./Targets/Pair/proofs/right_join.bend as PairRightJoin
 import ./Targets/Spirv/Build/proofs/lanes_beside.bend as LanesBeside
+import ./Targets/Spirv/Build/proofs/lanes_x2_right.bend as SpirvLanesRight
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
