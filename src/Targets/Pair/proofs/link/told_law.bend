@@ -234,9 +234,13 @@ def Message.ps(m: Message) -> List<&2, Piece>:
     case Message{ps, _, _, _}:
       ps
 
+# no word of the user is left for w
+def Wordless(-l: L.Link, -w: L.Who) -> Data:
+  {L.Side.user(L.Link.side(l, w)) == None{} : Maybe<&2, Ro.Say<L.Body>>}
+
 # ps: the blocks, that w lent to the pair
 def Told.at(+f: R.Fix, +ps: List<&2, Piece>, +last: Ro.Last, +y: R.Fix, next: Nn.Talks()) -> Type:
-  next(R.Fix.t(y)) & {Ro.Talk.lent(R.Fix.t(y)) == lends(ps, Ro.Talk.lent(R.Fix.t(f))) : List<&2, Ro.Spot>} & Tk.Tokens(R.Fix.r(f), R.Fix.l0(y), R.Fix.d(y)) & Closed(last, f, y) & K.P2(Stands(y), K.P2(R.Awake(R.Fix.l0(y), R.Fix.w(f)), K.P2(Ln.Waits(R.Fix.l0(y), R.Fix.w(f), R.Fix.t(y)), K.P2(Beside(f, y), {W.rest(R.Fix.t(y)) == W.rest(R.Fix.t(f)) : List<&2, I.Bs()>}))))
+  next(R.Fix.t(y)) & {Ro.Talk.lent(R.Fix.t(y)) == lends(ps, Ro.Talk.lent(R.Fix.t(f))) : List<&2, Ro.Spot>} & Tk.Tokens(R.Fix.r(f), R.Fix.l0(y), R.Fix.d(y)) & Closed(last, f, y) & K.P2(Stands(y), K.P2(R.Awake(R.Fix.l0(y), R.Fix.w(f)), K.P2(Ln.Waits(R.Fix.l0(y), R.Fix.w(f), R.Fix.t(y)), K.P2(Beside(f, y), K.P2(Wordless(R.Fix.l0(y), R.Fix.w(f)), {W.rest(R.Fix.t(y)) == W.rest(R.Fix.t(f)) : List<&2, I.Bs()>})))))
 
 # the pair took the message in, and v is the talk after it
 def Told(+f: R.Fix, +ps: List<&2, Piece>, +last: Ro.Last, x: Now, next: Nn.Talks()) -> Type:
