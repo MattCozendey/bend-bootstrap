@@ -167,13 +167,13 @@ def Piece.gone(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers)
       Empty
     case 1n++i:
       Hp.Ex(U32, p => Hp.Ex(U32, c => Gc.And(Gc.And(S.Link.is(u, N.Prog.two(g), G.At.base(), p), S.Link.is(u, N.Prog.two(g), G.At.class(), c)), Gc.And({gone == [N.Piece.spot(i, p, c)] : Spots()},
-        Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == None{} : Maybe<&2, S.Space>}, {Nat.is_eq(Nat.mul(N.Piece.pages(c), N.Page.words()), Nat.add(N.Left.words(), N.Prog.two(g))) == False{} : Bool})))))
+        Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == None{} : Maybe<&2, S.Space>}, Gc.And({Nat.is_eq(Nat.mul(N.Piece.pages(c), N.Page.words()), Nat.add(N.Left.words(), N.Prog.two(g))) == False{} : Bool}, N.Notes.have(N.Cells.notes(cs), N.Piece.spot(i, p, c))))))))
 
 # control has numbers of 30 bits for the words of all lanes, as Fits of ./lanes_boots_act.bend
 def Room(+two: Nat) -> Data:
   S.Yes(Nu.fits(Nm.n30(), Nat.mul(N.Lanes.most(), Sl.Slice.size(two))))
 
-# What the lane takes out of the notes: nothing, or its own piece when it had no space before. p and c are the words of the first lane: where the pieces start, and their class. The place where the first lane parks has another size, so it is
+# What the lane takes out of the notes: nothing, or its own piece, which was a note, when it had no space before. p and c are the words of the first lane: where the pieces start, and their class. The place where the first lane parks has another size, so it is
 # no piece
 def Gone.right(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
   Gc.Alt({gone == Nil{} : Spots()}, Piece.gone(l, g, gone, cs, u))
