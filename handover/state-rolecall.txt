@@ -29,9 +29,10 @@ STATE OF 2026-12-31
   a cut of f with as many values, which holds vs (nothing at a hole). The proof of a value and of a call is one: read_*.bend, for a B.Item (Ctx.x). St.Ext has what only a call needs.
     call_spec forms, call_part what Code.part gives, call_cell the heap, call_run the code, read_call the word of the offer, call_names the premise `named`. handover/try_call.bend: small rows to run.
   Premises for the callers: `room` (n + hp == s, n + s <= most): Fun.handle, on wip/roles. `named`: call_names.bend, prog, with names.few from Names.are_few.
-  OPEN, a gap: `named` also needs Names.small, that the number of each frame fits in 32 bits. Fn.name takes the number of a block as a U32, so two frames of one def, 2^32 blocks apart, have one name,
-  and the premise is false for such a program. Nothing excludes it yet: neither Fs.Prog.is_ok nor a test of the build.
-  Whole book at 117e0b1e: the solver finds 110,975 of 110,975 defs. call_names.bend and says_row.bend came after it.
+  `named` has no open premise: Nm.Names.are_few also tests that the number of each frame has 32 bits (Fns.are_small), and Prog.main (main.bend) and Prog.worker (worker.bend) call it before they give the
+  role; without it they give None{}. call_names.built is the fact for a role that is built. Names.funcs and Names.law (names_spec.bend) are the names of the law.
+  The modules of main and helper for work, keep and share are the same bytes before and after this test (made on WASM with the trial wbook.bend of roles-worker, not run).
+  Whole book at 117e0b1e: the solver finds 110,975 of 110,975 defs. With call_names.bend, says_row.bend and the test: 111,107 of 111,107.
   NAMES (point 3 of the list): says_row.bend, says.row: Says.bytes of a row that lies in the memory (S.Room) is Says.row, the same with each count and each size as the field of a U32 (Rb.Name).
   NEXT: Fun.submit, Fun.cancel and Fun.next of the helper as functions, on Worker.has (talk_held.bend) and the lemmas of talk_slots.bend, both from wip/roles.
   FOUND on the way and repaired on wip/roles (b1e74c98): Read.call went wrong at each offer with a value, and took a wrong number of values.
