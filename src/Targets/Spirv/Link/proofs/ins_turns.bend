@@ -42,17 +42,19 @@ import ./grow.bend as Gw
 import ./control.bend as Ct
 import ./session.bend as Ss
 import ./ins_step.bend as Is
+import ./lead.bend as Ld
+import ./layout.bend as Ly
 import ../../../../Shared/proofs/nums.bend as Nu
 import ./ins.bend as I
 import ../../../../Compiler/Native/proofs/hop.bend as Ho
 import ./ins_hop.bend as H
+import ../../Model/impl.bend as Sv
 import ../../../../Compiler/Native/proofs/passes.bend as P
 import ./ins_walk.bend as Wk
 import ../../Machine/proofs/tail.bend as T
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/may.bend as May
 import ../../Machine/proofs/host/walk.bend as Hw
-import ../../Model/impl.bend as Sv
 
 def Rounds() -> Data:
   List<&2, Sv.Spirv.Round>
