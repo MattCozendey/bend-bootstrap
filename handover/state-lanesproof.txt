@@ -65,6 +65,7 @@ WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 11
   run again on the changed memory, which needs all words that it touched. Not shown to be false, as the buffers of its start are "there is".
   handover/lane-sees.patch of wip/simflow 15adcf7a5 says only the words that the lane sees (Lane.view), and held.keeps of its lanes_sees.bend is then the half on the other lanes. It fits this tree (git apply --check), and is not applied here.
   With it Like and Touch.own of lanes_scan_view.bend must follow: a cell that the turn touches has to be in the lane's places. For scan and slide that comes from the heap (turn_heap.bend, marked_slide.bend); early touches no cell.
+  THE ONE TYPE for what a turn touches (the supervisor, 19:17): Touches(n, x, zs) of Machine/proofs/turn_touches.bend, reads and writes. stays: for Saved; wider: for Stay.law of lanesorder; slice: from the view of the lane.
   There for it: `within` of simrow (lanes_still*), `memory` of simoutput (lanes_ground_memory.bend, 53d2d9e90) for N.Memory.now.
  OPEN: that the walk has a next turn, which comes from the call that runs (Turns.law): a premise with a name.
 7. B2 (the change of the module): not begun. The state file of lanesslice has it too.
