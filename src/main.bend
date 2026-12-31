@@ -501,6 +501,7 @@ import ./Targets/Spirv/Build/proofs/lanes_enter_state.bend as LanesEnterState
 import ./Targets/Spirv/Build/proofs/lanes_enter_had.bend as LanesEnterHad
 import ./Targets/Spirv/Build/proofs/lanes_enter_back.bend as LanesEnterBack
 import ./Targets/Spirv/Build/proofs/lanes_enter_piece.bend as LanesEnterPiece
+import ./Targets/Spirv/Build/proofs/lanes_enter_table.bend as LanesEnterTable
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
