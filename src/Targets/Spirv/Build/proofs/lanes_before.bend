@@ -207,6 +207,6 @@ def before.law() -> J.Before.law():
     +us = {Us0(vs, c, xl, xh, yl, yh, d) : Le.Sets()}
     +X = {Xs(c, xl, xh, yl, yh, d) : Le.Sets()}
     +self = Le.selfs(us, vs, (hc, (hx, (hxh, (hy, (hyh, (hd, (T.held(vs, G.On(), r, {==}), Unit{}))))))))
-    (Le.Puts(X, vs), (+i => +j => Le.but(X, [G.KL(), G.KH(), G.KF(), G.Goes()], vs, r, {==}, {==})(i)(j), (Le.knows(X, vs, G.KL(), l, r, {==}, {==}), (Le.knows(X, vs, G.KH(), h, r, {==}, {==}), (Le.knows(X, vs, G.KF(), Bool.pick(U32, J.Jump.is_goto(c), xl, d), r, {==}, {==}), (Le.knows(X, vs, G.Goes(), U32.or(J.Bit(J.Jump.is_goto(c)), U32.shrn(c, 7n)), r, {==}, {==}),
+    (Le.Puts(X, vs), ((X, ({==}, ({==}, {==}))), (Le.knows(X, vs, G.KL(), l, r, {==}, {==}), (Le.knows(X, vs, G.KH(), h, r, {==}, {==}), (Le.knows(X, vs, G.KF(), Bool.pick(U32, J.Jump.is_goto(c), xl, d), r, {==}, {==}), (Le.knows(X, vs, G.Goes(), U32.or(J.Bit(J.Jump.is_goto(c)), U32.shrn(c, 7n)), r, {==}, {==}),
       +ds => +u => +run => +hl => (%self : J.Runs(G.Before(), _, v, ds, u);
         whole(vs, v, c, xl, xh, yl, yh, d, g, ds, u, r, T.room.run(J.Way.code(J.Jump.way(c, xl, h, g)), Le.Puts(X, vs), v, ds, u, run, Equal.trans(Nat, List.length(&2, U32, Le.Puts(X, vs)), List.length(&2, U32, vs), Nat.add(U32.to_nat(G.Vars()), 2n), T.puts.len(X, vs), long)), e1920, e16, rd, (%Equal.sym(List<&2, U32>, Le.Puts(us, vs), vs, self) : J.Runs(J.Way.code(J.Jump.way(c, xl, h, g)), Le.Puts(X, _), v, ds, u); run), hl))))))))

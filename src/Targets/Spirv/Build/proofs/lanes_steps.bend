@@ -11,6 +11,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
@@ -21,6 +22,7 @@ import ../../Machine/proofs/words.bend as Wo
 import ../../Machine/proofs/run.bend as R
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/lets.bend as Le
+import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/stores.bend as St
 import ../../Machine/proofs/rows.bend as Ro
 import ../../Machine/proofs/floats/numbers.bend as Fn
@@ -109,48 +111,226 @@ def far.if(q: Bool, +r: U32, +i: U32, +j: U32, h: {U32.is_eq(i, j) == False{} : 
 def far(+r: U32, +i: U32, +j: U32, h: {U32.is_eq(i, j) == False{} : Bool}) -> {U32.is_eq(U32.add(r, i), U32.add(r, j)) == False{} : Bool}:
   far.if(U32.is_eq(U32.add(r, i), U32.add(r, j)), r, i, j, h, {==})
 
-# Which words a run wrote
-# -----------------------
+# What stays, and one run after another
+# -------------------------------------
+# J.Writes and J.Sets say what a run changed.
 
-def Places(cs: St.Stores(), +b: U32) -> List<&2, U32>:
-  match cs:
+# i is none of js
+def Miss(js: List<&2, U32>, +i: U32) -> Bool:
+  match js:
     case Nil{}:
-      Nil{}
-    case Con{St.Store{c, +j, _}, +rest}:
-      Bool.pick(List<&2, U32>, U32.is_eq(c, b), Con{j, Places(rest, b)}, Places(rest, b))
+      True{}
+    case Con{j, rest}:
+      Bool.and(Bool.not(U32.is_eq(j, i)), Miss(rest, i))
 
-def not.if(q: Bool, +a: Bool, +js: List<&2, U32>, +j: U32, +i: U32, +m: Bool, next: {J.Words.has(js, i) == False{} : Bool} -> {m == True{} : Bool}, h: {J.Words.has(Bool.pick(List<&2, U32>, q, Con{j, js}, js), i) == False{} : Bool}, +e: {U32.is_eq(j, i) == a : Bool}) ->
-  {Bool.and(Bool.not(Bool.and(q, a)), m) == True{} : Bool}:
-  match q a:
-    case False{} _:
-      next(h)
-    case True{} False{}:
-      next((%e : {Bool.or(_, J.Words.has(js, i)) == False{} : Bool}; h))
-    case True{} True{}:
-      K.ft({False{} == True{} : Bool}, (%e : {Bool.or(_, J.Words.has(js, i)) == False{} : Bool}; h))
+def miss(js: List<&2, U32>, +j: U32, +i: U32, +h: Le.Yes(Miss(js, i)), g: J.Word.in(js, j)) -> {U32.is_eq(j, i) == False{} : Bool}:
+  match js g:
+    case Nil{} e:
+      Empty.absurd({U32.is_eq(j, i) == False{} : Bool}, e)
+    case Con{+k, +rest} Inl{+e}:
+      %Equal.sym(U32, j, k, e) : {U32.is_eq(_, i) == False{} : Bool}
+      St.not.false(U32.is_eq(k, i), K.and.l(Bool.not(U32.is_eq(k, i)), Miss(rest, i), h))
+    case Con{+k, +rest} Inr{e}:
+      miss(rest, j, i, K.and.r(Bool.not(U32.is_eq(k, i)), Miss(rest, i), h), e)
 
-def not(cs: St.Stores(), +b: U32, +i: U32, h: {J.Words.has(Places(cs, b), i) == False{} : Bool}) -> {St.Not(cs, b, i) == True{} : Bool}:
-  match cs:
+def off(+b: U32, +a: U32, +x: Bool, q: {U32.is_eq(b, a) == False{} : Bool}) -> {Bool.not(Bool.and(U32.is_eq(b, a), x)) == True{} : Bool}:
+  %Equal.sym(Bool, U32.is_eq(b, a), False{}, q) : {Bool.not(Bool.and(_, x)) == True{} : Bool}
+  {==}
+
+def off.no(p: Bool) -> {Bool.not(Bool.and(p, False{})) == True{} : Bool}:
+  match p:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def off.word(+p: Bool, x: Bool, q: {x == False{} : Bool}) -> {Bool.not(Bool.and(p, x)) == True{} : Bool}:
+  match x:
+    case False{}:
+      off.no(p)
+    case True{}:
+      K.ft({Bool.not(Bool.and(p, True{})) == True{} : Bool}, q)
+
+# a read of the word i of the buffer a that no write of the lists touches
+def Free(+a: U32, +i: U32, +js: List<&2, U32>, +ks: List<&2, U32>) -> Data:
+  K.P2(Le.Yes(Bool.or(Bool.not(U32.is_eq(0, a)), Miss(js, i))), Le.Yes(Bool.or(Bool.not(U32.is_eq(1, a)), Miss(ks, i))))
+
+def free.one(q: Bool, +c: U32, +a: U32, +j: U32, +i: U32, +js: List<&2, U32>, +e: {U32.is_eq(c, a) == q : Bool}, h: Le.Yes(Bool.or(Bool.not(q), Miss(js, i))), g: J.Word.in(js, j)) -> {Bool.not(Bool.and(U32.is_eq(c, a), U32.is_eq(j, i))) == True{} : Bool}:
+  match q:
+    case False{}:
+      off(c, a, U32.is_eq(j, i), e)
+    case True{}:
+      off.word(U32.is_eq(c, a), U32.is_eq(j, i), miss(js, j, i, h, g))
+
+def free.if(+b: U32, +a: U32, +j: U32, +i: U32, +js: List<&2, U32>, +ks: List<&2, U32>, f: Free(a, i, js, ks), g: Gc.Alt(Gc.And({b == 0 : U32}, J.Word.in(js, j)), Gc.And({b == 1 : U32}, J.Word.in(ks, j)))) -> {Bool.not(Bool.and(U32.is_eq(b, a), U32.is_eq(j, i))) == True{} : Bool}:
+  match f g:
+    case Tuple{x, _} Inl{Tuple{+e, w}}:
+      %Equal.sym(U32, b, 0, e) : {Bool.not(Bool.and(U32.is_eq(_, a), U32.is_eq(j, i))) == True{} : Bool}
+      free.one(U32.is_eq(0, a), 0, a, j, i, js, {==}, x, w)
+    case Tuple{_, y} Inr{Tuple{+e, w}}:
+      %Equal.sym(U32, b, 1, e) : {Bool.not(Bool.and(U32.is_eq(_, a), U32.is_eq(j, i))) == True{} : Bool}
+      free.one(U32.is_eq(1, a), 1, a, j, i, ks, {==}, y, w)
+
+def free(cs: St.Stores(), +a: U32, +i: U32, +js: List<&2, U32>, +ks: List<&2, U32>, +f: Free(a, i, js, ks), g: J.Stores.in(cs, js, ks)) -> {St.Not(cs, a, i) == True{} : Bool}:
+  match cs g:
+    case Nil{} _:
+      {==}
+    case Con{St.Store{+b, +j, _}, +rest} Tuple{x, more}:
+      K.and.i(Bool.not(St.Same(b, j, a, i)), St.Not(rest, a, i), free.if(b, a, j, i, js, ks, f, x), free(rest, a, i, js, ks, f, more))
+
+# LEMMA: a word that no write is to stays
+def stay(+v: Mm.Buffers, +u: Mm.Buffers, +js: List<&2, U32>, +ks: List<&2, U32>, +a: U32, +i: U32, f: Free(a, i, js, ks), h: J.Writes(v, u, js, ks)) -> {Me.Read(u, a, i) == Me.Read(v, a, i) : Maybe<&2, U32>}:
+  (+cs, (+e, (t, g))) = h
+  %Equal.sym(Mm.Buffers, u, St.After(cs, v), e) : {Me.Read(_, a, i) == Me.Read(v, a, i) : Maybe<&2, U32>}
+  St.kept(cs, v, a, i, t, free(cs, a, i, js, ks, f, g))
+
+def writes.none(+v: Mm.Buffers, +js: List<&2, U32>, +ks: List<&2, U32>) -> J.Writes(v, v, js, ks):
+  (Nil{}, ({==}, (Unit{}, Unit{})))
+
+def sets.none(+vs: List<&2, U32>, +js: List<&2, U32>) -> J.Sets(vs, vs, js):
+  (Nil{}, ({==}, ({==}, {==})))
+
+def in.left(js: List<&2, U32>, +ks: List<&2, U32>, +i: U32, h: J.Word.in(js, i)) -> J.Word.in(List.append(&2, U32, js, ks), i):
+  match js h:
+    case Nil{} e:
+      Empty.absurd(J.Word.in(ks, i), e)
+    case Con{_, +rest} Inl{e}:
+      Inl{e}
+    case Con{_, +rest} Inr{e}:
+      Inr{in.left(rest, ks, i, e)}
+
+def in.right(js: List<&2, U32>, +ks: List<&2, U32>, +i: U32, h: J.Word.in(ks, i)) -> J.Word.in(List.append(&2, U32, js, ks), i):
+  match js:
     case Nil{}:
-      {==}
-    case Con{St.Store{+c, +j, +x}, +rest}:
-      not.if(U32.is_eq(c, b), U32.is_eq(j, i), Places(rest, b), j, i, St.Not(rest, b, i), k => not(rest, b, i, k), h, {==})
-
-# LEMMA: a run leaves all words but those that it wrote
-def only(+cs: St.Stores(), +v: Mm.Buffers, +b: U32, +t: St.There(cs, v)) -> J.Only(v, St.After(cs, v), b, Places(cs, b)):
-  +i => h => St.kept(cs, v, b, i, t, not(cs, b, i, h))
-
-# the same words in the other order
-def turn(a: Bool, b: Bool, c: Bool, h: {Bool.or(a, Bool.or(b, Bool.or(c, False{}))) == False{} : Bool}) -> {Bool.or(c, Bool.or(b, Bool.or(a, False{}))) == False{} : Bool}:
-  match a b c:
-    case False{} False{} False{}:
-      {==}
-    case True{} _ _:
-      K.ft({Bool.or(c, Bool.or(b, True{})) == False{} : Bool}, h)
-    case False{} True{} _:
-      K.ft({Bool.or(c, True{}) == False{} : Bool}, h)
-    case False{} False{} True{}:
       h
+    case Con{_, +rest}:
+      Inr{in.right(rest, ks, i, h)}
+
+def wide.one(+b: U32, +i: U32, +js: List<&2, U32>, +ks: List<&2, U32>, +ms: List<&2, U32>, +ns: List<&2, U32>, h: Gc.Alt(Gc.And({b == 0 : U32}, J.Word.in(js, i)), Gc.And({b == 1 : U32}, J.Word.in(ks, i)))) ->
+  Gc.Alt(Gc.And({b == 0 : U32}, J.Word.in(List.append(&2, U32, js, ms), i)), Gc.And({b == 1 : U32}, J.Word.in(List.append(&2, U32, ks, ns), i))):
+  match h:
+    case Inl{Tuple{e, g}}:
+      Inl{(e, in.left(js, ms, i, g))}
+    case Inr{Tuple{e, g}}:
+      Inr{(e, in.left(ks, ns, i, g))}
+
+def wide.two(+b: U32, +i: U32, +js: List<&2, U32>, +ks: List<&2, U32>, +ms: List<&2, U32>, +ns: List<&2, U32>, h: Gc.Alt(Gc.And({b == 0 : U32}, J.Word.in(ms, i)), Gc.And({b == 1 : U32}, J.Word.in(ns, i)))) ->
+  Gc.Alt(Gc.And({b == 0 : U32}, J.Word.in(List.append(&2, U32, js, ms), i)), Gc.And({b == 1 : U32}, J.Word.in(List.append(&2, U32, ks, ns), i))):
+  match h:
+    case Inl{Tuple{e, g}}:
+      Inl{(e, in.right(js, ms, i, g))}
+    case Inr{Tuple{e, g}}:
+      Inr{(e, in.right(ks, ns, i, g))}
+
+def wide(cs: St.Stores(), +js: List<&2, U32>, +ks: List<&2, U32>, +ms: List<&2, U32>, +ns: List<&2, U32>, h: J.Stores.in(cs, js, ks)) -> J.Stores.in(cs, List.append(&2, U32, js, ms), List.append(&2, U32, ks, ns)):
+  match cs h:
+    case Nil{} _:
+      Unit{}
+    case Con{St.Store{+b, +i, _}, +rest} Tuple{x, more}:
+      (wide.one(b, i, js, ks, ms, ns, x), wide(rest, js, ks, ms, ns, more))
+
+def both.in(ds: St.Stores(), +cs: St.Stores(), +js: List<&2, U32>, +ks: List<&2, U32>, +ms: List<&2, U32>, +ns: List<&2, U32>, h: J.Stores.in(ds, ms, ns), g: J.Stores.in(cs, js, ks)) ->
+  J.Stores.in(List.append(&2, St.Store, ds, cs), List.append(&2, U32, js, ms), List.append(&2, U32, ks, ns)):
+  match ds h:
+    case Nil{} _:
+      wide(cs, js, ks, ms, ns, g)
+    case Con{St.Store{+b, +i, _}, +rest} Tuple{x, more}:
+      (wide.two(b, i, js, ks, ms, ns, x), both.in(rest, cs, js, ks, ms, ns, more, g))
+
+def after.app(ds: St.Stores(), +cs: St.Stores(), +v: Mm.Buffers) -> {St.After(List.append(&2, St.Store, ds, cs), v) == St.After(ds, St.After(cs, v)) : Mm.Buffers}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{St.Store{+b, +i, +x}, +rest}:
+      Equal.cong(Mm.Buffers, Mm.Buffers, z => St.Do(z, b, i, x), St.After(List.append(&2, St.Store, rest, cs), v), St.After(rest, St.After(cs, v)), after.app(rest, cs, v))
+
+def there.app(ds: St.Stores(), +cs: St.Stores(), +v: Mm.Buffers, h: St.There(ds, St.After(cs, v)), +g: St.There(cs, v)) -> St.There(List.append(&2, St.Store, ds, cs), v):
+  match ds h:
+    case Nil{} _:
+      g
+    case Con{St.Store{+b, +i, _}, +rest} Tuple{x, more}:
+      (W.in.move(St.After(cs, v), v, b, i, Equal.sym(Maybe<&2, U32>, W.Size(St.After(cs, v), b), W.Size(v, b), St.after.size(cs, v, b, g)), x), there.app(rest, cs, v, more, g))
+
+# LEMMA: one run after another
+def writes.then(+v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +js: List<&2, U32>, +ks: List<&2, U32>, +ms: List<&2, U32>, +ns: List<&2, U32>, h: J.Writes(v, u, js, ks), g: J.Writes(u, w, ms, ns)) -> J.Writes(v, w, List.append(&2, U32, js, ms), List.append(&2, U32, ks, ns)):
+  (+cs, (+e, (+t, a))) = h
+  (+ds, (+f, (x, b))) = g
+  (List.append(&2, St.Store, ds, cs), (Equal.trans(Mm.Buffers, w, St.After(ds, u), St.After(List.append(&2, St.Store, ds, cs), v), f,
+      (%Equal.sym(Mm.Buffers, u, St.After(cs, v), e) : {St.After(ds, _) == St.After(List.append(&2, St.Store, ds, cs), v) : Mm.Buffers}; Equal.sym(Mm.Buffers, St.After(List.append(&2, St.Store, ds, cs), v), St.After(ds, St.After(cs, v)), after.app(ds, cs, v)))),
+    (there.app(ds, cs, v, (%e : St.There(ds, _); x), t), both.in(ds, cs, js, ks, ms, ns, b, a))))
+
+def or.assoc(a: Bool, +b: Bool, +c: Bool) -> {Bool.or(a, Bool.or(b, c)) == Bool.or(Bool.or(a, b), c) : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def has.app(js: List<&2, U32>, +ks: List<&2, U32>, +i: U32) -> {Bt.Numbers.has(List.append(&2, U32, js, ks), i) == Bool.or(Bt.Numbers.has(js, i), Bt.Numbers.has(ks, i)) : Bool}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{+j, +rest}:
+      %Equal.sym(Bool, Bt.Numbers.has(List.append(&2, U32, rest, ks), i), Bool.or(Bt.Numbers.has(rest, i), Bt.Numbers.has(ks, i)), has.app(rest, ks, i)) : {Bool.or(U32.is_eq(j, i), _) == Bool.or(Bool.or(U32.is_eq(j, i), Bt.Numbers.has(rest, i)), Bt.Numbers.has(ks, i)) : Bool}
+      or.assoc(U32.is_eq(j, i), Bt.Numbers.has(rest, i), Bt.Numbers.has(ks, i))
+
+def or.yes(a: Bool, b: Bool, h: Gc.Alt(Le.Yes(a), Le.Yes(b))) -> Le.Yes(Bool.or(a, b)):
+  match a b h:
+    case True{} _ _:
+      {==}
+    case False{} True{} _:
+      {==}
+    case False{} False{} Inl{e}:
+      e
+    case False{} False{} Inr{e}:
+      e
+
+def of.if(+js: List<&2, U32>, +ks: List<&2, U32>, +i: U32, h: Gc.Alt(Le.Yes(Bt.Numbers.has(js, i)), Le.Yes(Bt.Numbers.has(ks, i)))) -> Le.Yes(Bt.Numbers.has(List.append(&2, U32, js, ks), i)):
+  %Equal.sym(Bool, Bt.Numbers.has(List.append(&2, U32, js, ks), i), Bool.or(Bt.Numbers.has(js, i), Bt.Numbers.has(ks, i)), has.app(js, ks, i)) : Le.Yes(_)
+  or.yes(Bt.Numbers.has(js, i), Bt.Numbers.has(ks, i), h)
+
+def of.left(us: Le.Sets(), +js: List<&2, U32>, +ks: List<&2, U32>, +h: Le.Yes(Le.Sets.of(us, js))) -> Le.Yes(Le.Sets.of(us, List.append(&2, U32, js, ks))):
+  match us:
+    case Nil{}:
+      {==}
+    case Con{Le.Known{+i, _}, +rest}:
+      K.and.i(Bt.Numbers.has(List.append(&2, U32, js, ks), i), Le.Sets.of(rest, List.append(&2, U32, js, ks)), of.if(js, ks, i, Inl{K.and.l(Bt.Numbers.has(js, i), Le.Sets.of(rest, js), h)}), of.left(rest, js, ks, K.and.r(Bt.Numbers.has(js, i), Le.Sets.of(rest, js), h)))
+
+def of.both(ds: Le.Sets(), +us: Le.Sets(), +js: List<&2, U32>, +ks: List<&2, U32>, +h: Le.Yes(Le.Sets.of(ds, ks)), +g: Le.Yes(Le.Sets.of(us, js))) -> Le.Yes(Le.Sets.of(List.append(&2, Le.Known, ds, us), List.append(&2, U32, js, ks))):
+  match ds:
+    case Nil{}:
+      of.left(us, js, ks, g)
+    case Con{Le.Known{+i, _}, +rest}:
+      K.and.i(Bt.Numbers.has(List.append(&2, U32, js, ks), i), Le.Sets.of(List.append(&2, Le.Known, rest, us), List.append(&2, U32, js, ks)), of.if(js, ks, i, Inr{K.and.l(Bt.Numbers.has(ks, i), Le.Sets.of(rest, ks), h)}),
+        of.both(rest, us, js, ks, K.and.r(Bt.Numbers.has(ks, i), Le.Sets.of(rest, ks), h), g))
+
+def ok.both(ds: Le.Sets(), +us: Le.Sets(), +h: Le.Yes(Le.Sets.ok(ds)), +g: Le.Yes(Le.Sets.ok(us))) -> Le.Yes(Le.Sets.ok(List.append(&2, Le.Known, ds, us))):
+  match ds:
+    case Nil{}:
+      g
+    case Con{Le.Known{+i, _}, +rest}:
+      K.and.i(Le.Ok(i), Le.Sets.ok(List.append(&2, Le.Known, rest, us)), K.and.l(Le.Ok(i), Le.Sets.ok(rest), h), ok.both(rest, us, K.and.r(Le.Ok(i), Le.Sets.ok(rest), h), g))
+
+def puts.app(ds: Le.Sets(), +us: Le.Sets(), +vs: List<&2, U32>) -> {Le.Puts(List.append(&2, Le.Known, ds, us), vs) == Le.Puts(ds, Le.Puts(us, vs)) : List<&2, U32>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Le.Known{+i, +x}, +rest}:
+      Equal.cong(List<&2, U32>, List<&2, U32>, z => Me.With(U32, z, i, 0, x), Le.Puts(List.append(&2, Le.Known, rest, us), vs), Le.Puts(rest, Le.Puts(us, vs)), puts.app(rest, us, vs))
+
+# LEMMA
+def sets.then(+vs: List<&2, U32>, +xs: List<&2, U32>, +ws: List<&2, U32>, +js: List<&2, U32>, +ks: List<&2, U32>, h: J.Sets(vs, xs, js), g: J.Sets(xs, ws, ks)) -> J.Sets(vs, ws, List.append(&2, U32, js, ks)):
+  (+us, (+e, (a, b))) = h
+  (+ds, (+f, (c, d))) = g
+  (List.append(&2, Le.Known, ds, us), (Equal.trans(List<&2, U32>, ws, Le.Puts(ds, xs), Le.Puts(List.append(&2, Le.Known, ds, us), vs), f,
+      (%Equal.sym(List<&2, U32>, xs, Le.Puts(us, vs), e) : {Le.Puts(ds, _) == Le.Puts(List.append(&2, Le.Known, ds, us), vs) : List<&2, U32>}; Equal.sym(List<&2, U32>, Le.Puts(List.append(&2, Le.Known, ds, us), vs), Le.Puts(ds, Le.Puts(us, vs)), puts.app(ds, us, vs)))),
+    (ok.both(ds, us, c, a), of.both(ds, us, js, ks, d, b))))
+
+# LEMMA: a variable that no run sets stays
+def sets.stay(+vs: List<&2, U32>, +ws: List<&2, U32>, +js: List<&2, U32>, +i: U32, +x: U32, r: Le.Room(vs), no: {Bt.Numbers.has(js, i) == False{} : Bool}, h: J.Sets(vs, ws, js), v: S.Vars.has(vs, i, x)) -> S.Vars.has(ws, i, x):
+  (+us, (+e, (a, b))) = h
+  %Equal.sym(List<&2, U32>, ws, Le.Puts(us, vs), e) : S.Vars.has(_, i, x)
+  Equal.trans(Maybe<&2, U32>, Me.At(U32, Le.Puts(us, vs), i, 0), Me.At(U32, vs, i, 0), Some{x}, Le.but(us, js, vs, r, a, b)(i)(no), v)
 
 # Steps on a list of variables of which nothing is asked
 # ------------------------------------------------------

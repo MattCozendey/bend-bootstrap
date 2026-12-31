@@ -328,12 +328,8 @@ def base.shr(+b: Nat, +q: Nat, +fq: Wa.Fits16(q), +le: Long(b, q)) -> Nr.Reg.shr
 def Xs(+c: Nat, +k: U32, +l: U32, +p: U32, +sv: U32, +rv: U32, +a1: U32, +r1: U32) -> Le.Sets():
   Nr.Last(l, sv, rv, [Le.Known{G.Ripe(), r1}, Le.Known{G.Fc(), k}, Le.Known{G.Aged(), a1}, Le.Known{G.Ent(), U32.add(Gr.U(c), 1)}, Le.Known{G.U0(), p}])
 
-def only1(+v: Mm.Buffers, +b: Nat, +c: Nat, +l: U32, +h: U32, +t: St.There(Cs(c, b, l, h), v)) -> J.Only(v, St.After(Cs(c, b, l, h), v), 1, [Ls.At(Spot(b, c)), U32.inc(Ls.At(Spot(b, c))), U32.sub(Ls.At(Spot(b, 0n)), 2)]):
-  +p = Ls.At(Spot(b, c))
-  +u = St.After(Cs(c, b, l, h), v)
-  %count.root(b) : J.Only(v, u, 1, [p, U32.inc(p), _])
-  %Oi.u32.inc_eq(p) : J.Only(v, u, 1, [p, _, Ls.At(b)])
-  +i => +g => T.only(Cs(c, b, l, h), v, 1, t)(i)(T.turn(U32.is_eq(p, i), U32.is_eq(U32.add(p, 1), i), U32.is_eq(Ls.At(b), i), g))
+def writes(+v: Mm.Buffers, +b: Nat, +c: Nat, +l: U32, +h: U32, +t: St.There(Cs(c, b, l, h), v)) -> J.Writes(v, St.After(Cs(c, b, l, h), v), Nil{}, [Ls.At(Spot(b, c)), U32.inc(Ls.At(Spot(b, c))), U32.sub(Ls.At(Spot(b, 0n)), 2)]):
+  (Cs(c, b, l, h), ({==}, (t, (Inr{({==}, Inr{Inr{Inl{count.root(b)}}})}, (Inr{({==}, Inr{Inl{Oi.u32.inc_eq(Ls.At(Spot(b, c)))}})}, (Inr{({==}, Inl{{==}})}, Unit{}))))))
 
 def yes(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +lane: Nat, +q: Nat, +g: U32, +w: Nt.Wd, +room: Le.Room(vs), +rm: J.Room(own, es, xs), +fine: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +of: A.Of(ss, lane, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Long(b, q), +hb: Gc.Le(64n, b),
   +hr: S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +ho: S.Vars.has(vs, G.On(), 1), +he: S.Vars.has(vs, G.Ent(), Gr.U(J.Count(own, es, xs))), +hf: S.Vars.has(vs, G.Fc(), Gr.U(J.Offered(own, es))), +hj: S.Vars.has(vs, G.Join(), 0),
@@ -389,14 +385,13 @@ def yes(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, 
       (watched(own, es, xs, m, shown, b, y, f, fs, l, h, w, kp, g2, hho, hwa),
       (Wa.space0(n, v, u, e0, S.Space{start, lim, Nat.add(960n, b), old, r, y}, hsp), words(m, n, ms, v, b, c, q, l, h, w, hc, le, fq, pg, Fr.held(S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, f, fs, n, ms, w, l, h, hw, hho), hwo, t))))))),
     (wrote(m, b, c, w, hc),
-    (+i => +j => Le.but(X, J.Note.vars(), vs, room, {==}, {==})(i)(j),
-    (only1(v, b, c, l, h, t), (T.only(cs, v, 0, t), (T.only(cs, v, 2, t), T.only(cs, v, 3, t))))))))))))))
+    ((X, ({==}, ({==}, {==}))), writes(v, b, c, l, h, t)))))))))))
 
 # Left out
 # --------
 
 def no(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +rm: J.Room(own, es, xs), run: J.Runs(G.Seq(G.Note(), G.Top.late()), vs, v, vs, v), tr: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y})) -> J.Notes(G.Seq(G.Note(), G.Top.late()), own, es, xs, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, f, fs, J.Note.vars()):
-  (vs, (v, (xs, (m, (run, (Inl{{==}}, (rm, (tr, (A.wrote.refl(m, [Gc.Spot{Nat.sub(S.Space.watch(S.Space{start, lim, Nat.add(960n, b), old, r, y}, 0n), 1n), 25n}]), (+i => _ => {==}, (+i => _ => {==}, (+i => _ => {==}, (+i => _ => {==}, +i => _ => {==})))))))))))))
+  (vs, (v, (xs, (m, (run, (Inl{{==}}, (rm, (tr, (A.wrote.refl(m, [Gc.Spot{Nat.sub(S.Space.watch(S.Space{start, lim, Nat.add(960n, b), old, r, y}, 0n), 1n), 25n}]), (T.sets.none(vs, J.Note.vars()), T.writes.none(v, Nil{}, J.Note.words(S.Space{start, lim, Nat.add(960n, b), old, r, y}, J.Count(own, es, xs)))))))))))))
 
 # The law
 # -------

@@ -91,42 +91,18 @@ def tracks(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted
 # The law
 # -------
 
-def or.left(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def or.right(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
-
-def others(+vs: List<&2, U32>, +ws: List<&2, U32>, +l: U32, +h: U32, +r: Le.Room(vs), g: J.Vars.only(Le.Puts(Ptr(l, h), vs), ws, J.Note.vars())) -> J.Vars.only(vs, ws, Con{G.KL(), Con{G.KH(), J.Note.vars()}}):
-  +i => +e =>
-    +a = U32.is_eq(G.KL(), i)
-    +b = U32.is_eq(G.KH(), i)
-    +c = J.Words.has(J.Note.vars(), i)
-    +e2 = or.right(a, Bool.or(b, c), e)
-    +us = {Le.Puts(Ptr(l, h), vs) : List<&2, U32>}
-    Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, i, 0), Me.At(U32, us, i, 0), Me.At(U32, vs, i, 0), g(i)(or.right(b, c, e2)),
-      Le.but(Ptr(l, h), [G.KL(), G.KH()], vs, r, {==}, {==})(i)((%Equal.sym(Bool, a, False{}, or.left(a, Bool.or(b, c), e)) : {Bool.or(_, Bool.or(b, False{})) == False{} : Bool}; %Equal.sym(Bool, b, False{}, or.left(b, c, e2)) : {Bool.or(_, False{}) == False{} : Bool}; {==})))
-
 def after(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +r: Le.Room(vs), e: {Me.Code.run(G.Seq(G.Pushed(), G.Top.late()), 0, 0, 0, vs, v) == Me.Code.run(G.Seq(G.Note(), G.Top.late()), 0, 0, 0, Le.Puts(Ptr(l, h), vs), v) : R.End()},
   x: J.Notes(G.Seq(G.Note(), G.Top.late()), own, es, xs, Le.Puts(Ptr(l, h), vs), v, n, ms, two, cs, s, f, fs, J.Note.vars())) -> J.Notes(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), J.Note.vars()}}):
   (+ws, (+u, (+ys, (+m, (run, (a, (b, (c, (d, (g, rest)))))))))) = x
   (ws, (u, (ys, (m, (Equal.trans(R.End(), Me.Code.run(G.Seq(G.Pushed(), G.Top.late()), 0, 0, 0, vs, v), Me.Code.run(G.Seq(G.Note(), G.Top.late()), 0, 0, 0, Le.Puts(Ptr(l, h), vs), v), Some{Me.St{ws, u}}, e, run),
-    (a, (b, (c, (d, (others(vs, ws, l, h, r, g), rest))))))))))
+    (a, (b, (c, (d, (T.sets.then(vs, Le.Puts(Ptr(l, h), vs), ws, [G.KL(), G.KH()], J.Note.vars(), (Ptr(l, h), ({==}, ({==}, {==}))), g), rest))))))))))
 
 # nothing changes
 def none(+c: Sh.Code, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +js: List<&2, U32>, run: J.Runs(c, vs, v, vs, v), rm: J.Room(own, es, xs), t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s)) ->
   J.Notes(c, own, es, xs, vs, v, n, ms, two, cs, s, f, fs, js):
   match cs t:
     case S.Cells{+m, _, _, _} t0:
-      (vs, (v, (xs, (m, (run, (Inl{{==}}, (rm, (t0, (A.wrote.refl(m, [Gc.Spot{Nat.sub(S.Space.watch(s, 0n), 1n), 25n}]), (+i => _ => {==}, (+i => _ => {==}, (+i => _ => {==}, (+i => _ => {==}, +i => _ => {==})))))))))))))
+      (vs, (v, (xs, (m, (run, (Inl{{==}}, (rm, (t0, (A.wrote.refl(m, [Gc.Spot{Nat.sub(S.Space.watch(s, 0n), 1n), 25n}]), (T.sets.none(vs, js), T.writes.none(v, Nil{}, J.Note.words(s, J.Count(own, es, xs)))))))))))))
 
 def either(q: Bool, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +lane: Nat, +g: U32, +r: Le.Room(vs), +rm: J.Room(own, es, xs), st: J.Stands(lane, cs, s, v), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), +hj: S.Vars.has(vs, G.Join(), 0), +hl: S.Vars.has(vs, Ma.RL(), l), hh: S.Vars.has(vs, Ma.RH(), h), +h84: S.Vars.has(vs, G.Again(), 0),
   fw: J.Frame.word(n, cs, s, f, fs, l, h), +e: {Me.Read(v, 1, U32.add(U32.shrn(l, 2n), 1)) == Some{g} : Maybe<&2, U32>}, +hq: {Asks(T.D(vs, Ma.Sp()), g) == q : Bool}) -> J.Notes(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), J.Note.vars()}}):
