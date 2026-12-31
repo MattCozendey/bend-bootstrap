@@ -82,7 +82,7 @@ def at.self(r: Gc.Regs) -> {r == Hp.Regs.at(r, Gc.Regs.hp(r)) : Gc.Regs}:
       {==}
 
 # LEMMA: a lane with other registers and other cells, whose memory may have grown, is still a lane
-def live.later(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Ls.Live(l, y, lq, max, r, g, new, old), +r2: Gc.Regs, +h: Hp.Eng, +new2: Spots(), +old2: Spots(), +fit: Lc.Fits(y, Ls.q(l), r2, new2, old2), +pg: {Gc.Regs.end(r2) == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +en: En.Engine(h), +gr: En.Grown(g, h)) ->
+def live.later(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Ls.Live(l, y, lq, max, r, g, new, old), +r2: Gc.Regs, +h: Hp.Eng, +new2: Spots(), +old2: Spots(), +fit: Lc.Fits(y, Ls.q(l), r2, new2, old2), +pg: {Gc.Regs.end(r2) == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +en: En.Engine(h), +gr: En.Grown(g, h), +bn: Gc.Lim.bounds(y, lq, r2)) ->
   Ls.Live(l, y, lq, max, r2, h, new2, old2):
   +mx = {Equal.trans(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max, Ls.grown.max(g, h, gr), Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old, Ls.block(l, y, lq, max, r, g, new, old, live))) : {Hp.Eng.max(h) == max : Nat}}
   +wi = {Ls.within(l, y, lq, max, r, g, new, old, live) : Gc.Le(Nat.mul(max, Nt.Page.words()), Ls.ens(l))}
@@ -90,7 +90,7 @@ def live.later(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +r: Gc.Regs
     (((Ls.lane.apart(l, y, lq, max, r, g, new, old, live), ((%Equal.sym(Nat, Gc.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), pg) : Gc.Le(_, Ls.ens(l)); K.le.trans(Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), Nat.mul(max, Nt.Page.words()), Ls.ens(l), Ls.end.top(y, lq, max, h, mx, en), wi)),
         (%Equal.sym(Nat, Gc.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), pg) : Gc.Le(_, Ow.Top(h)); K.le.refl(Ow.Top(h))))),
       (Ls.shown.up(l, g, h, Ls.grown.pages(g, h, gr), Ls.lane.shown(l, y, lq, max, r, g, new, old, live)), (Ow.reach.of(h, en), (at.self(r2), mx)))), (Ls.lane.other(l, y, lq, max, r, g, new, old, live), {==}))),
-    (pg, (en, (wi, Gl.grants.later(y, lq, g, h, gr, Ls.granted(l, y, lq, max, r, g, new, old, live))))))
+    (pg, (en, (wi, (Gl.grants.later(y, lq, g, h, gr, Ls.granted(l, y, lq, max, r, g, new, old, live)), (K.le.trans(Rt.Layout.pages(y), Hp.Eng.pages(g), Hp.Eng.pages(h), Ls.firsts(l, y, lq, max, r, g, new, old, live), Ls.grown.pages(g, h, gr)), bn))))))
 
 def stays(-l: Ls.Lane(), -m: Words(), -max: Nat, h: Ow.Flats(Ls.own(l), m, max)) -> Gc.And(Shw.Stays(Ls.ks(l), Ls.Rec.m0(Ls.rec(l)), m), Shw.Stays(Ls.ts(l), Ls.Rec.m0(Ls.rec(l)), m)):
   (_, s) = h
@@ -112,7 +112,7 @@ def goes.of(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), 
   (wr, ((+fit, (+pg, (+en, (+gr, +bn)))), ((+z2, (sees, +kept)), ((words, (room, (low, four))), st)))) = h
   +k2 = {(%em : Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), _, ds, z, z2); kept) : Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), max, ds, z, z2)}
   +ho = {holds.of(max, most, Nt.Mem.get(m0, Nt.Flat.at()), ds, x, z, z2, pure, flat, rep, Ls.ks(l), m, old, Gc.Regs.next(r), sees, k2) : Gc.And(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max))}
-  +lv = {live.later(lq, l, y, max, r0, g0, new0, old0, live, r, g, Nil{}, old, fit, pg, en, gr) : Ls.Live(l, y, lq, max, r, g, Nil{}, old)}
+  +lv = {live.later(lq, l, y, max, r0, g0, new0, old0, live, r, g, Nil{}, old, fit, pg, en, gr, bn) : Ls.Live(l, y, lq, max, r, g, Nil{}, old)}
   (wr, ((Ls.block(l, y, lq, max, r, g, Nil{}, old, lv), (Fm.marked(x, m, Nil{}, old, Ls.ks(l), 0n, Ts.Turn.frame(), Gc.Regs.next(r), no, L.fst(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max), ho)), ({==}, (words, (room, (low, (join(l, m0, m, max, L.snd(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max), ho), stays(l, m0, max, flats), st), four))))))), (lv, (gr, bn))))
 
 # The lemma

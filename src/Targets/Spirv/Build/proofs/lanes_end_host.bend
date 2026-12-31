@@ -75,10 +75,10 @@ def firsts.at(w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buf
       firsts.to(z, two, Me.Bit(Bool.not(b)), e, Bn.Pow(c), m, pg, k, cl, mz, pz, kz, cz, Inr{n}, Equal.trans(U32, N.Pieces.word(m, pg, k, cl), 0, N.Pieces.word(mz, pz, kz, cz), word.none(m, pg, k, cl, (%Equal.sym(U32, m, mz, mm) : Zero(_); n)), Equal.sym(U32, N.Pieces.word(mz, pz, kz, cz), 0, word.none(mz, pz, kz, cz, n))), f)
 
 # LEMMA. While the program runs
-def firsts.on(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +e: U32, +m: U32, +p: U32, +k: U32, +cl: U32, +ep: S.Link.is(yb, two, G.At.epoch(), e), +em: S.Link.is(yb, two, G.At.mode(), m), +h: Tells(w, v, two, b, c, yb, cs, z), pi: N.Pieces.are(yb, two, m, p, k, cl)) -> N.Firsts(z, two, Me.Bit(Bool.not(b)), e, Bn.Pow(c), m, p, k, cl):
+def firsts.on(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +e: U32, +m: U32, +p: U32, +k: U32, +cl: U32, +ep: S.Link.is(yb, two, G.At.epoch(), e), +em: S.Link.is(yb, two, G.At.mode(), m), +h: Tells(w, v, two, b, c, yb, cs, z), +ks: S.Cells, pi: N.Pieces.are(yb, two, m, p, k, cl, ks)) -> N.Firsts(z, two, Me.Bit(Bool.not(b)), e, Bn.Pow(c), m, p, k, cl):
   match pi:
-    case Inl{a}:
-      firsts.at(w, v, two, b, c, yb, cs, z, e, m, p, k, cl, ep, em, Inl{a}, h)
+    case Inl{Tuple{q0, Tuple{x1, Tuple{x2, Tuple{x3, _}}}}}:
+      firsts.at(w, v, two, b, c, yb, cs, z, e, m, p, k, cl, ep, em, Inl{(q0, (x1, (x2, x3)))}, h)
     case Inr{Tuple{a, _}}:
       firsts.at(w, v, two, b, c, yb, cs, z, e, m, p, k, cl, ep, em, Inr{a}, h)
 
@@ -97,11 +97,11 @@ def not.eq(+x: U32, +y: U32, +c: U32, +e: {x == y : U32}, h: {U32.is_eq(x, c) ==
 def Asks(+s: U32, +x: U32, +a: U32, +p: U32, +m: U32) -> Data:
   Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))),
     Gc.Alt(Gc.And({s == 4 : U32}, Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, {U32.is_eq(p, 2) == False{} : Bool}), Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {p == 2 : U32}))))),
-      Gc.And({s == 4 : U32}, Gc.And(Gc.And({x == a : U32}, S.Yes(U32.is_lt(a, 3))), Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})))))
+      Gc.And({s == 4 : U32}, Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})))))
 
 def Was(+s: U32, +x: U32, +a: U32, +p: U32, +m: U32) -> Data:
   Gc.And({U32.is_eq(p, 2) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})),
-    Gc.And({s == 4 : U32}, Gc.Alt(Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, {m == G.Mode.asked() : U32})), Gc.And(Gc.And({x == a : U32}, S.Yes(U32.is_lt(a, 3))), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})))))
+    Gc.And({s == 4 : U32}, Gc.Alt(Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, {m == G.Mode.asked() : U32})), Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})))))
 
 def Rest(+s: U32, +m: U32, -l20: Data) -> Data:
   Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), l20))))
@@ -189,3 +189,28 @@ def question(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Bu
   match o:
     case (+s, (+x, (+a, (+p, (+m, ((+hs, (+hx, (+ha, (+hp, +hm)))), (wa, re))))))):
       question.of(w, v, two, b, c, yb, cs, z, s, x, a, p, m, k1, k2, k3, hs, hx, ha, hp, hm, wa, re, h)
+
+# The question fits the program
+# -----------------------------
+
+def Going(+q: U32) -> Data:
+  Gc.Alt({q == 0 : U32}, Gc.Alt({q == 4 : U32}, Gc.Alt({q == 5 : U32}, {q == 6 : U32})))
+
+def going(b: Bool, +s: U32, h: Going(s)) -> Going(Bool.pick(U32, b, 4, s)):
+  match b:
+    case True{}:
+      Inr{Inl{{==}}}
+    case False{}:
+      h
+
+def goes.of(w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +s: U32, +hs: S.Control.is(yb, 0, s), g: Going(s), h: Tells(w, v, two, b, c, yb, cs, z)) -> N.Goes(z):
+  match w v h:
+    case Fw.Words{+st, +a3, +a4, +of, +tu, +a14, +a15, +e, +e0, +e1, +f0, +f1, +w0, +w1, +p0, +p1, +fr, +pg, +k, +ls, +cl, +q, +y0, +y1, +y2, +y3, +y4, +y5} Fw.Vals{+m2, +tn, +lf, +ag, +en} Tuple{Tuple{+c0, _}, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+h0, _}, _}}}}, _}}:
+      (Bool.pick(U32, Ask(st, q), 4, st), (h0, going(Ask(st, q), st, (%ctl.one(yb, 0, s, st, hs, Ob.control(yb, Fw.Links(two), 0, st, c0)) : Going(_); g))))
+
+def fit(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, h: Tells(w, v, two, b, c, yb, cs, z), f: N.Asks.fit(a, yb)) -> N.Asks.fit(a, z):
+  match f:
+    case Inl{Tuple{+s, Tuple{+hs, g}}}:
+      Inl{goes.of(w, v, two, b, c, yb, cs, z, s, hs, g, h)}
+    case Inr{x}:
+      Inr{x}

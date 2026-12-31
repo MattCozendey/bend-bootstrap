@@ -229,6 +229,28 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     lanes_own_state 3297, lanes_own_law 4497, lanes_decide_rests 4687, lanes_went 1032, lanes_home_goes_proof 3280.
     lanes_end_root, _few, _joins: 6, 6, 10 refused, the same as without it.
     Repaired on the way: lanes of lanes_first was refused on the base since Status.right (lanes_first 3256 now).
+ J4 L.Open.far (lanes_lane), the state when a lane has saved its words: MORE IS SAID of the question.
+    old  Either.lane(l, Question.open(bs, two), Question.now(bs, two))
+    new  Either.lane(l, Question.open(bs, two), Question.now(bs, two)) & N.Asks.fit(a, bs)
+         Asks.fit(a, bs): the status word is 0, 4, 5 or 6, or the program is over (a == Alone(done{v}, None)).
+    Why  N.Within.far says it of every lane but the first (Said.first), and the end of a lane had to give it from a text that did not have it. It stands for EVERY lane l, not behind Said.first(l, ..): the end of the first lane makes
+         Within.far(1), and that one needs it.
+    Is it so in the machine? A lane from 1 on writes neither the status word nor the last task: it stays from Within. The first lane writes 1, 2 or 3 only behind its last call, in the state Alone(done{v}, None). Else it leaves 0, or 5 or 6
+         on a stop. At its end it changes 0 to 4 at most (lanes_end_host, fit). No maker was found that makes it false.
+    Who makes it IS OPEN, in the named premises that end in Open.far or After.open: Others (lanes_next_opens, lanes_next_call), Step.law and Opened (lanes_inside_law, lanes_joins_law), Opens (lanes_lane_call), and the premises of
+         lanes_fails_law and lanes_turn_fails. The files of lanes_quits, lanes_rest, lanes_room and lanes_decide_rests make Open.on or Open.off alone, and these did not change.
+    Judged with it, 0 refused, no maker had to be repaired: lanes_lane 3535, _lane_call 3504, _lane_proof 4159, _lane_quiet 4382, _inside_law 3990, _joins_law 5797, _joins_keeps 1781, _next_call 3523, _next_opens 3308, _own_state 3300,
+    _own_law 4500, _owner_saved 2085, _quits_thin 1414, _saved 3465, _saves_on 1172, _stay_lane 4191, _turn_fails 3581, _fails_law 4019, _first_saves 1147, _left_board 1288, _left_law 5202, _ended_law 4979, _enter_runs 7084.
+    Not judged with it: lanes_still_end and the files lanes_end_* (they are in work), lanes_main_proof.
+ J5 L.Question.open (lanes_lane), the question before the end of the first lane: MORE IS SAID.
+    old  s == 4 & (x == a & a < 3) & ..
+    new  s == 4 & (x == a & (a == 1 | a == 2)) & ..         as N.Question.now
+    Why  8ea9217cb changed N.Question.now and not this twin. State: s = 4, x = 0, a = 0, At.short 1, mode off. The old text allows it, the end of the first lane leaves these words, and N.Question.now is false behind it.
+    Is it so in the machine? A run asks for pages of the memory (1) or of the arrays (2) alone; only the start asks for control (0).
+    Who makes it IS OPEN: the turn of the first lane (After.open).
+    Other twins of the texts that 8ea9217cb changed: none. Pieces.are, Boards.pages, Heard.pages, Memory.now, Halts.at are used in lanes_lane as N.* and are not written out again; Asks.fit was J4. lanes_still_end gives each part of
+    N.Within.far from L.Open.far, and it holds.
+    Judged with it, 0 refused: lanes_lane 3535, lanes_still_end 3740, lanes_end_host 668 (repaired in the next commit), lanes_own_state 3300, lanes_saved 3465. No other file takes it apart.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
