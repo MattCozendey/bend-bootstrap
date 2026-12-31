@@ -46,6 +46,7 @@ import ./lanes_end_shown.bend as Sh
 import ./lanes_end_tasks.bend as Ta
 import ./lanes_end_root.bend as Ro
 import ./lanes_still_lane.bend as L0
+import ./lanes_stood.bend as Sd
 
 def Low(+two: Nat, +v: Mm.Buffers) -> Data:
   Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, 44, x), Gc.Le(U32.to_nat(x), 8n)))
@@ -283,6 +284,6 @@ def first(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: N
     case Tuple{Tuple{Inl{Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{Tuple{x, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, i}, _}}}}}, _}}}}}}}, _}, _}:
       few(0n, N.Prog.two(g), yb, sm, root(g, q, s, r, e, w, a, cs, yb, p, k, c, sm, vs, i, x))
     case Tuple{Tuple{Inr{Inl{Tuple{+cs, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}, _}, _}:
-      few(0n, N.Prog.two(g), yb, sm, new(g, q, e, a, yb, x))
+      few(0n, N.Prog.two(g), yb, sm, new(g, q, e, a, yb, Sd.lane(None{}, g, q, e, a, cs, yb, x)))
     case Tuple{Tuple{Inr{Inr{Tuple{Tuple{+c, Tuple{+ck, Tuple{_, x}}}, _}}}, _}, _}:
       few(0n, N.Prog.two(g), yb, sm, halted(g, q, c, ck, yb, x))

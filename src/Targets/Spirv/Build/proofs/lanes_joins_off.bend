@@ -108,7 +108,7 @@ def close(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
       +us = {Con{t0, ys} : Tasks()}
       (p, (k, (c, (((c1, ((c2, c3), on)), (Fs.tasks(ys, None{}, 1n+j, t, S.Said.ids(ss), cs, bs, ow, (%y1 : N.Tasks.now.far(None{}, _, t, 2n+j, S.Said.ids(ss), cs, bs); ta)), (sa, (Fs.records(g, q, s, r, e, wd, 1n+j, ts, us, ss, ck, cs, bs, f, n, lf, re), (Fs.echo.old(1n+j, ts, us, f, t, N.Prog.two(g), bs, N.Cells.notes(cs), S.Said.ids(ss), ec),
         Ot.fill(Nat.sub(N.Lanes.most(), 1n), t, g, e, j, us, S.Said.ids(ss), 2n+j, cs, bs, p, k, c, Fs.lanes(Nat.sub(N.Lanes.most(), 1n), ts, us, 1n+j, y, f, t, g, e, 2n+j, S.Said.ids(ss), cs, bs, p, k, c, la), so)))))),
-          ((Fs.read(g, q, s, r, e, wd, 1n+j, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, 1n+j, w0, ts, us, cs, bs, y, x2), x3)), ((Fs.program(i, g, q, r, e, t0, xs, ys, ss, ck, bs, pr), z1), z2))))))
+          ((Fs.read(g, q, s, r, e, wd, 1n+j, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, 1n+j, w0, ts, us, cs, bs, y, x2), x3)), ((Fs.program(i, g, q, r, e, t0, xs, ys, ss, ck, cs, bs, pr), z1), z2))))))
 
 def rest.own(+t0: S.Task, +ys: Tasks(), +i: Maybe<&2, N.Far>, +l: Nat, +t: N.Turn, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, h: Fs.Tasks.own(Con{t0, ys}, i, l, t, said, cs, bs)) -> Fs.Tasks.own(ys, i, l, t, said, cs, bs):
   match t0 h:
