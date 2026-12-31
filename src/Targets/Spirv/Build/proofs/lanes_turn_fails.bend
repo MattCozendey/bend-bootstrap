@@ -162,4 +162,4 @@ def go(after: After.law(), +h: L.Here, +x: Me.St, right: M.Right(L.Here.t(h)), +
 
 # LEMMA: Turn.law of this kind, from the state after it
 def fails(after: After.law()) -> L.Turn.law(L.Deed.fails{}):
-  +h => +x => right => +le => +e => w => go(after, h, x, right, le, e, w)
+  +h => +x => right => +le => _ => +e => w => go(after, h, x, right, le, e, w)

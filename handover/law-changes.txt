@@ -91,3 +91,12 @@ E. THE STATE OF THE LANES (src/Targets/Spirv/Build/proofs/lanes_now.bend)
     Found by reading the code, not by a run.
     Judged with it, 0 refused: lanes_turn_steps 1187, lanes_track 1350, lanes_follow 1207, lanes_most_turns 1412, lanes_rides 1226, lanes_solo_break 1035, lanes_solo_answer 1114,
     lanes_solo_came 2761, lanes_own_notes 781, lanes_scan_view 788, lanes_scans 2778. No whole book is judged.
+
+ E2 L.Turn.law and L.Lane.law (lanes_lane.bend): MORE IS ASKED, the bound of the turns of a call
+    old  no premise on Here.most
+    new  Bounds(h) = Hp.Ex(Nat, t => Gc.And(Tn.Big(t), {Here.most(h) == Tn.Most(t) : Nat})), behind Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) in both. Tn is lanes_most_turns.bend
+    Why: Here.most was any number, though its comment said that no call takes more turns. With most = 0 the first lane has 1 turn left before and after a turn in its call (We.Left), and with the program alone nothing else of
+    Went falls. FACT stuck of lanes_inside_most.bend: First.went is empty there, for each call and each number of turns so far. So Turn.law of the kind plain had no proof for such a lane.
+    L.Lane.law speaks of each Here too, so it asks for the same: who uses it picks the number. No text has used it so far; Lane.law of lanes_main.bend has no such number and is as it was.
+    Who gives it: lanes_x2.bend picks Calls() = Tn.Most(Words.most()) for each call. FACT calls of lanes_inside_most.bend gives Bounds from it. The number must stay a name there (most, with an equation): the solver can not write it out.
+    Judged with it, 0 refused: lanes_inside_most 1184, lanes_lane_proof 4128, lanes_fails_law 3942, lanes_joins_after 6089, lanes_lane_call 3467, lanes_lane_quiet 4345. No whole book is judged.
