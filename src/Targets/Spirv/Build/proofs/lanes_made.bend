@@ -117,8 +117,8 @@ def known.of(x: Bd.Book, h: Nt.Home, -o: Bs(), e: {Obj(x, h) == Some{o} : Maybe<
       Sk.none.some(Bs(), Boo.True(Bp.Home.is_known(Nt.Home.rt{}, Bd.Book.defs(Bd.Book{ds, kn}))), o, e)
 
 def book.walk(+b: Bd.Book, +ss: List<&2, Nt.Home>) ->
-  O.Walked(Bs(), Homes.of, Bd.Book, Wk.Program.walk(~Bd.Book, ~Bs(), ~Homes.of, ~(st => h => Bg.Book.get(st, h)), Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => q => {y == b : Bd.Book}):
-  O.walk.ok(~Bs(), ~Homes.of, ~Bd.Book, ~Bd.Book, ~(st => h => Bg.Book.get(st, h)), ~(x => st => q => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(+x => +st => +h => +p => +qs => i => get.right(x, st, h, p, qs, i)),
+  O.Walked(Bs(), Homes.of, Bd.Book, Wk.Program.walk(~Bd.Book, ~Bs(), ~Bui.Bodies.homes, ~Bg.Book.get, Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => q => {y == b : Bd.Book}):
+  O.walk.ok(~Bs(), ~Bui.Bodies.homes, ~Bd.Book, ~Bd.Book, ~Bg.Book.get, ~(x => st => q => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(+x => +st => +h => +p => +qs => i => get.right(x, st, h, p, qs, i)),
     ~(+x => +h => S.known.or(Bs(), Obj(x, h), Bp.Home.is_known(h, Bd.Book.defs(x)), +o => e => known.of(x, h, o, e))), b, ss, b, {==})
 
 def The(+n: Nat, +ds: List<&2, Bk.Def>, g: Nt.Home) -> Maybe<&2, Bs()>:
@@ -198,6 +198,6 @@ def homes.ok(+hs: List<&2, Nt.Home>, +qs: List<&2, H.Item<Bs()>>, +n: Nat, +ds: 
 
 def new.ok(+qs: List<&2, H.Item<Bs()>>, +n: Nat, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, m: P.Named.in(Bp.Blocks.homes(Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), n, ds))), ss), f: O.Facts(Bs(), Homes.of, qs, ss, g => The(n, ds, g))) -> Bp.Homes.are_ok(~Tune.limits(), n, ds, H.Items.homes(Bs(), qs)):
   (+io, (cs, cl)) = f
-  homes.ok(H.Items.homes(Bs(), qs), qs, n, ds, ss, P.once.new(Bs(), qs, En.ok.once(~Bs(), ~Homes.of, qs, ss, g => The(n, ds, g), io)), P.has.new(Bs(), qs),
-    P.shut.new(~Bs(), ~Homes.of, qs, qs, ss, g => The(n, ds, g), io, cl, P.there.refl(Bs(), qs)), m, cs)
+  homes.ok(H.Items.homes(Bs(), qs), qs, n, ds, ss, P.once.new(Bs(), qs, En.ok.once(~Bs(), ~Bui.Bodies.homes, qs, ss, g => The(n, ds, g), io)), P.has.new(Bs(), qs),
+    P.shut.new(~Bs(), ~Bui.Bodies.homes, qs, qs, ss, g => The(n, ds, g), io, cl, P.there.refl(Bs(), qs)), m, cs)
 
