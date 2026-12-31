@@ -165,22 +165,22 @@ H['ExecOut']=qual('''def HopEnd(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body
       Ce.P2T(
         K.P2(L.Le(k, bound),
           K.P2(Gw.GrantsKept(Mch.gs(mc), gs2),
-            K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks),
+            K.P2(Ic.OpenAllTrue(Md.Says(Env.most(ev)), Mch.gs(mc), oks),
               K.P2(Bl.Same3(Mch.m(mc), m2), K.P2(Spent(w_out, nf, k), There(w_out, ev, cl, St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))))))),
         @+tail: List<&2, Bool> ->
           {HopRun(nf, body, vs, st, ev, List.append(&2, Bool, oks, tail)) ==
            Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, Md.Max(Env.most(ev)), tail}} : Nt.Res})>>>>>>>
 
 def HopWrong(+nf: Nat, +ev: Env, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +oks: List<&2, Bool>) -> Data:
-  K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks), {HopRun(nf, body, vs, st, ev, oks) == Nt.Res.wrong{} : Nt.Res})
+  K.P2(Ic.OpenAllTrue(Md.Says(Env.most(ev)), Mch.gs(mc), oks), {HopRun(nf, body, vs, st, ev, oks) == Nt.Res.wrong{} : Nt.Res})
 
 def HopMore(+nf: Nat, +ev: Env, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +oks: List<&2, Bool>) -> Data:
-  K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks), K.P2({HopRun(nf, body, vs, st, ev, oks) == Nt.Res.more{} : Nt.Res},
+  K.P2(Ic.OpenAllTrue(Md.Says(Env.most(ev)), Mch.gs(mc), oks), K.P2({HopRun(nf, body, vs, st, ev, oks) == Nt.Res.more{} : Nt.Res},
     Sigma<&2, &2, Nat, k => Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on => Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
       K.P2(L.Le(nf, k), K.P2({Md.Rest.reqs(r_on) == Env.qs(ev) : Md.Bytes()}, {Sure.Steps(k, Mch.cfg(mc), Env.most(ev)) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}))>>>>>))
 
 def HopTrap(+bound: Nat, +nf: Nat, +ev: Env, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +oks: List<&2, Bool>) -> Data:
-  K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks), K.P2({HopRun(nf, body, vs, st, ev, oks) == Nt.Res.trap{} : Nt.Res},
+  K.P2(Ic.OpenAllTrue(Md.Says(Env.most(ev)), Mch.gs(mc), oks), K.P2({HopRun(nf, body, vs, st, ev, oks) == Nt.Res.trap{} : Nt.Res},
     Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), Hs.Stop(Mch.cfg(mc), k, Oc.Outcome.no_result{}, Env.qs(ev), Env.most(ev)))>))
 
 def ExecOut(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch) -> Type:
