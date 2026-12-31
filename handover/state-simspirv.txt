@@ -240,6 +240,18 @@ WAY.ENTERS (Decide.law), mine; lanesboard has nothing of it. On wip/lanesboard 6
     lanes_enter_drops          2294   the offer was dropped before the lane takes it (decided: no clause on the words 9 and 10, but a case of its own). pass: the whole pass of stage 9 on the slice: after Enter 17 is 5, Fail 1, Run 0,
                                       and no other word changes. stopped: the loop ends there. seen: from what Enter.law gives. lanes_enter_drops_real 778: the words on a real state
                                       OPEN: the state after it. Save says 3 for the offer (Say) and sets 17 to 0, so the task goes from the list: the same step as that of Way.ended
+  THE STEP, and the law (on lanesproof 857a2b9cb and lanesboard 71c81d3a4):
+    lanes_enter_step            338   Cells.step of lanes_rest.bend for both cases: first (the piece was a note) and again (another space at the same places)
+    lanes_enter_decides        5091   Decide.law(Way.enters) from two named premises, Runs.law and After.law, as lanes_left_law.bend
+    lanes_enter_twice          1493   right after Enter and Top, Top changes nothing (what Watches asks)
+    lanes_enter_ready          2618   taken: what the pass gives, and the lane is ready for its first turn. good: Good of lanes_left_law.bend
+    lanes_enter_outcome        3000   outcome: both ends, taken or dropped, by the word 9 or 10 of the record
+    takes_long (Machine)       1326   Enters of takes_text, with as many variables as before and what was known
+    lanes_enter_starts         2149   from the decision to Enter, with all that the lane knows (Kept)
+    lanes_enter_kept            996   the record is as before when the lane has its memory
+    lanes_enter_whole          3944   fresh and again: THE PASS WHOLE, both cases, from words and variables. runs: it gives Good or Rest, which is what Runs.law wants
+    OPEN for Runs.law: its premises from Decides (the words of the state, as lists: Seen gives them). OPEN for After.law: the step in the zones, the task and the slot, with Rest.law and Fill.law of lanesproof.
+    THE NAMED PREMISE that the state does not give: f of `again` in lanes_enter_whole.bend, Gc.Le(1n+old, end): the old space of a lane that has its piece ends before the piece does.
   OPEN, all from the state Before(h, ..) of Decides: (1) done.
   MISSING IN THE STATE: Task.due has to say of the lane that its words 17, 44, 45 are 0 and that its room is idle (or not made in this epoch). A lane with a due task counts as busy, so nobody asks it. Sent to lanescells.
   MISSING TOO: that these two words are numbers for a made lane with no task or a due one (Ex k. Room.now(m, s, k)), sent to lanescells.

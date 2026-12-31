@@ -492,6 +492,7 @@ import ./Targets/Spirv/Build/proofs/lanes_enter_decides.bend as LanesEnterDecide
 import ./Targets/Spirv/Build/proofs/lanes_enter_ready.bend as LanesEnterReady
 import ./Targets/Spirv/Build/proofs/lanes_enter_outcome.bend as LanesEnterOutcome
 import ./Targets/Spirv/Build/proofs/lanes_enter_starts.bend as LanesEnterStarts
+import ./Targets/Spirv/Build/proofs/lanes_enter_whole.bend as LanesEnterWhole
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
