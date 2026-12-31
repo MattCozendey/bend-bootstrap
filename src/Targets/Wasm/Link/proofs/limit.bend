@@ -27,6 +27,10 @@ def limit.fits() -> {N.fits(Nu.n18(), U32.to_nat(262143)) == True{} : Bool}:
   %ones.is() : {N.fits(Nu.n18(), U32.to_nat(_)) == True{} : Bool}
   limit.of(W.ones(Nu.n18()))
 
+def limit.cell() -> {N.fits(Nu.n18(), Nt.Cell.limit()) == True{} : Bool}:
+  %Equal.sym(Nat, Nt.Cell.limit(), U32.to_nat(262143), limit.is()) : {N.fits(Nu.n18(), _) == True{} : Bool}
+  limit.fits()
+
 # a code may have the first word of a cell of n words
 def head(+n: Nat, +f: Nt.Fn, h: {Nt.Wd.is_const(Nt.Wd.hdr{n, f}) == True{} : Bool}) -> {N.fits(Nu.n18(), n) == True{} : Bool}:
   N.fits.le(Nu.n18(), n, U32.to_nat(262143), (%limit.is() : {Nat.is_le(n, _) == True{} : Bool}; %Nh.is_const.hdr(n, f) : {_ == True{} : Bool}; h), limit.fits())

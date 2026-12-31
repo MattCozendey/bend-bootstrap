@@ -142,6 +142,11 @@ def part.gone(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +ps: L.Us(), +p: Nat
 def closed.at(+m: Maybe<&2, L.Call>, l: L.Link, +c: U32) -> L.Link:
   L.Link.close.if(L.Call.is_open(St.read(m)), l, c, St.read(m))
 
+# the two names of a call that is closed, for any call x, so that a checker does not close it to compare them
+def at.open(+l: L.Link, +c: U32, +x: L.Call, e: {L.Call.is_open(x) == True{} : Bool}) -> {Cs.closing(l, c, x) == closed.at(Some{x}, l, c) : L.Link}:
+  %Equal.sym(Bool, L.Call.is_open(x), True{}, e) : {Cs.closing(l, c, x) == L.Link.close.if(_, l, c, x) : L.Link}
+  {==}
+
 def flag.le(b: Bool, +g: Nat, +p: Nat) -> Li.Le(Nat.add(I.one_if(b), p), Nat.add(g, 1n+p)):
   match b:
     case True{}:
@@ -157,6 +162,7 @@ def part.one(m: Maybe<&2, L.Call>, +l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(),
     case Some{L.Call{+node, +w1, +t0, +under, +root, False{}, +runs, +ans, +parts, +away}}:
       part.gone(l, q, c, zs, ps, p, Tc.ask.at(Tc.Opn, l, c, L.Call{node, w1, t0, under, root, False{}, runs, ans, parts, away}, Tc.Call.opn, hx), f)
     case Some{L.Call{+node, +w1, +t0, +under, +root, True{}, +runs, +ans, +parts, +away}}:
+      %at.open(l, c, L.Call{node, w1, t0, under, root, True{}, runs, ans, parts, away}, {==}) : Fr.Then(l, _, Fr.with(q, zs, Nil{}, Nil{}, ps), Nil{}, p, 0n, [c], Nil{})
       Cs.close.role(l, q, c, zs, ps, node, w1, t0, under, root, runs, ans, parts, away, 1n+p, p, hx, role.first(l, c, ps, node, w1, t0, under, root, runs, ans, parts, away, hx, r), flag.le(Maybe.is_some(&2, U32, under), I.one_if(Rs.is_listed(under, l, c)), p), f)
 
 # All of them

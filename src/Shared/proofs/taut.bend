@@ -298,13 +298,36 @@ def All.if(x: T, more: Unit -> Bool) -> Bool:
 def push(bs: Env(), b: Bool) -> Env():
   List.append(&2, Bool, bs, [b])
 
+# k of a list that is written out. A checker leaves an argument as it is, so without this each look at the list would make all of its
+# pushes again
+def back(xs: Env(), r: Env(), k: @+z: Env() -> Bool) -> Bool:
+  match xs:
+    case Nil{}:
+      k(r)
+    case Con{x, rest}:
+      back(rest, Con{x, r}, k)
+
+def turned(xs: Env(), r: Env(), k: @+z: Env() -> Bool) -> Bool:
+  match xs:
+    case Nil{}:
+      back(r, Nil{}, k)
+    case Con{x, rest}:
+      turned(rest, Con{x, r}, k)
+
+def turned.is(xs: Env(), +r: Env(), -k: @+z: Env() -> Bool) -> {turned(xs, r, k) == back(r, xs, k) : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, +rest}:
+      turned.is(rest, Con{x, r}, k)
+
 # n: how many are not chosen yet
 def All(n: Nat, +f: F, +bs: Env()) -> Bool:
   match n:
     case 0n:
       All.if(Try(f, bs), u => False{})
     case 1n++m:
-      All.if(Try(f, bs), u => Bool.and(All(m, f, push(bs, True{})), All(m, f, push(bs, False{}))))
+      All.if(Try(f, bs), u => Bool.and(turned(push(bs, True{}), Nil{}, +z => All(m, f, z)), turned(push(bs, False{}), Nil{}, +z => All(m, f, z))))
 
 def push.is(bs: Env(), -b: Bool, -cs: Env()) -> {List.append(&2, Bool, push(bs, b), cs) == List.append(&2, Bool, bs, Con{b, cs}) : Env()}:
   match bs:
@@ -340,11 +363,11 @@ def all.is(n: Nat, +f: F, +bs: Env(), cs: Env(), l: Len(n, cs), +h: {All(n, f, b
     case 1n++m Nil{}:
       Empty.absurd({Val(f, List.append(&2, Bool, bs, Nil{})) == True{} : Bool}, l)
     case 1n++m Con{True{}, +rest}:
-      all.if(Try(f, bs), u => Bool.and(All(m, f, push(bs, True{})), All(m, f, push(bs, False{}))), Val(f, List.append(&2, Bool, bs, Con{True{}, rest})), h, try.fits(f, bs, Con{True{}, rest}),
-        e => (%push.is(bs, True{}, rest) : {Val(f, _) == True{} : Bool}; all.is(m, f, push(bs, True{}), rest, l, K.and.l(All(m, f, push(bs, True{})), All(m, f, push(bs, False{})), e))))
+      all.if(Try(f, bs), u => Bool.and(turned(push(bs, True{}), Nil{}, +z => All(m, f, z)), turned(push(bs, False{}), Nil{}, +z => All(m, f, z))), Val(f, List.append(&2, Bool, bs, Con{True{}, rest})), h, try.fits(f, bs, Con{True{}, rest}),
+        e => (%push.is(bs, True{}, rest) : {Val(f, _) == True{} : Bool}; all.is(m, f, push(bs, True{}), rest, l, (%turned.is(push(bs, True{}), Nil{}, +z => All(m, f, z)) : {_ == True{} : Bool}; K.and.l(turned(push(bs, True{}), Nil{}, +z => All(m, f, z)), turned(push(bs, False{}), Nil{}, +z => All(m, f, z)), e)))))
     case 1n++m Con{False{}, +rest}:
-      all.if(Try(f, bs), u => Bool.and(All(m, f, push(bs, True{})), All(m, f, push(bs, False{}))), Val(f, List.append(&2, Bool, bs, Con{False{}, rest})), h, try.fits(f, bs, Con{False{}, rest}),
-        e => (%push.is(bs, False{}, rest) : {Val(f, _) == True{} : Bool}; all.is(m, f, push(bs, False{}), rest, l, K.and.r(All(m, f, push(bs, True{})), All(m, f, push(bs, False{})), e))))
+      all.if(Try(f, bs), u => Bool.and(turned(push(bs, True{}), Nil{}, +z => All(m, f, z)), turned(push(bs, False{}), Nil{}, +z => All(m, f, z))), Val(f, List.append(&2, Bool, bs, Con{False{}, rest})), h, try.fits(f, bs, Con{False{}, rest}),
+        e => (%push.is(bs, False{}, rest) : {Val(f, _) == True{} : Bool}; all.is(m, f, push(bs, False{}), rest, l, (%turned.is(push(bs, False{}), Nil{}, +z => All(m, f, z)) : {_ == True{} : Bool}; K.and.r(turned(push(bs, True{}), Nil{}, +z => All(m, f, z)), turned(push(bs, False{}), Nil{}, +z => All(m, f, z)), e)))))
 
 # From facts to a fact
 # --------------------
