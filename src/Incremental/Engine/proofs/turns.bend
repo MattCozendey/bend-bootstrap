@@ -26,14 +26,14 @@ def Users() -> Data:
 # rt: the runtime of the program, with its start; es: its homes that are not what they were;
 # us: the users of each name; os: the homes that name hidden functions of others
 type Turn is Data:
-  Turn{rt: Ob.Obj, es: List<&2, Lk.Edit>, us: Users(), os: List<&2, Nt.Home>}
+  Turn{rt: Ob.Obj, es: List<&2, Be.Edit<Ob.Obj>>, us: Users(), os: List<&2, Nt.Home>}
 
 def Turn.runtime(t: Turn) -> Ob.Obj:
   match t:
     case Turn{rt, _, _, _}:
       rt
 
-def Turn.edits(t: Turn) -> List<&2, Lk.Edit>:
+def Turn.edits(t: Turn) -> List<&2, Be.Edit<Ob.Obj>>:
   match t:
     case Turn{_, es, _, _}:
       es

@@ -21,6 +21,7 @@ import ./slots.bend as Sl
 import ./homes.bend as Hm
 import ../../../../Compiler/Native/proofs/same.bend as Sam
 import ../../../shared/parts.bend as Pt
+import ../../../shared/homes.bend as Hm2
 
 # Homes
 # -----
@@ -116,7 +117,7 @@ def home.no.if(b: Bool, +g: Nt.Home, +h: Nt.Home, n: {Nt.Home.is_eq(g, h) == Fal
   match b:
     case True{}:
       Equal.trans(Bool, True{}, Nt.Home.is_eq(g, g), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, g), True{}, Sam.home.refl(g)),
-        (%Equal.sym(Nt.Home, g, h, O.home.eq(g, h, Wo.is_eq.cmp(Lk.Home.cmp(g, h), e))) : {Nt.Home.is_eq(g, _) == False{} : Bool}; n))
+        (%Equal.sym(Nt.Home, g, h, O.home.eq(g, h, Wo.is_eq.cmp(Hm2.Home.cmp(g, h), e))) : {Nt.Home.is_eq(g, _) == False{} : Bool}; n))
     case False{}:
       {==}
 
@@ -142,7 +143,7 @@ def each.more(ps: List<&2, Nt.Part>, +hs: List<&2, Home>, +h: Nt.Home, +ts: Hm.S
         each.more(rest, hs, h, ts, Bo.or.f.r(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n), e2))
 
 def here(+h: Nt.Home, +ts: Hm.Ss(), +hs: List<&2, Home>) -> {Find(Con{Home{h, ts}, hs}, h) == Some{ts} : Maybe<&2, Hm.Ss()>}:
-  %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Find.if(Cmp.is_eq(_), ts, u => Find(hs, h)) == Some{ts} : Maybe<&2, Hm.Ss()>}
+  %Equal.sym(Cmp, Hm2.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Find.if(Cmp.is_eq(_), ts, u => Find(hs, h)) == Some{ts} : Maybe<&2, Hm.Ss()>}
   {==}
 
 # the three parts of Parts.are_named

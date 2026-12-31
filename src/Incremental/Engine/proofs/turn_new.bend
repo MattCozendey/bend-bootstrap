@@ -90,7 +90,7 @@ def odd.set(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, +os: List<&2, Nt.Home>, +n: One
       (n, Unit{})
     case Con{Pt.Part{+i, +p}, +rest}:
       (a, +b) = q
-      odd.set.if(Lk.Home.cmp(h, i), h, o, i, p, rest, G.Reg.set(rest, h, o), os, n, a, b, odd.set(rest, h, o, os, n, b))
+      odd.set.if(Hm.Home.cmp(h, i), h, o, i, p, rest, G.Reg.set(rest, h, o), os, n, a, b, odd.set(rest, h, o, os, n, b))
 
 def odd.cut.if(c: Cmp, +i: Nt.Home, +p: Ob.Obj, +rest: G.Reg(), -s: G.Reg(), +os: List<&2, Nt.Home>, a: One(i, p, os), b: Tn.Odd(rest, os), ih: Tn.Odd(s, os)) -> Tn.Odd(Lb.Sorted.cut.if(Nb.Part, c, Pt.Part{i, p}, rest, u => s), os):
   match c:
@@ -107,18 +107,18 @@ def odd.cut(g: G.Reg(), +h: Nt.Home, +os: List<&2, Nt.Home>, q: Tn.Odd(g, os)) -
       Unit{}
     case Con{Pt.Part{+i, +p}, +rest}:
       (a, +b) = q
-      odd.cut.if(Lk.Home.cmp(h, i), i, p, rest, G.Reg.cut(rest, h), os, a, b, odd.cut(rest, h, os, b))
+      odd.cut.if(Hm.Home.cmp(h, i), i, p, rest, G.Reg.cut(rest, h), os, a, b, odd.cut(rest, h, os, b))
 
 # FACT: after the edits es the list has the homes that it needs
-def odd(es: List<&2, Lk.Edit>, +g: G.Reg(), +os: List<&2, Nt.Home>, +q: Tn.Odd(g, os)) -> Tn.Odd(G.Reg.edits(es, g), En.Edits.odd(es, os)):
+def odd(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +os: List<&2, Nt.Home>, +q: Tn.Odd(g, os)) -> Tn.Odd(G.Reg.edits(es, g), En.Edits.odd(es, os)):
   match es:
     case Nil{}:
       q
-    case Con{Lk.Edit{+h, _, Some{+o}}, +rest}:
+    case Con{Be.Edit{+h, _, Some{+o}}, +rest}:
       +b = Lk.Home.keeps(h, o)
       +os2 = En.Home.odd.if(b, h, os)
       odd(rest, G.Reg.set(g, h, o), os2, odd.set(g, h, o, os2, one.new(b, h, o, os, {==}), odd.if(b, h, os, g, q)))
-    case Con{Lk.Edit{+h, _, None{}}, +rest}:
+    case Con{Be.Edit{+h, _, None{}}, +rest}:
       odd(rest, G.Reg.cut(g, h), os, odd.cut(g, h, os, q))
 
 # Homes that are there
@@ -131,7 +131,7 @@ def is.some(m: Maybe<&2, Wk.Seen<Ob.Obj>>, -o: Ob.Obj, e: {Wk.Seen.obj(Ob.Obj, m
     case None{}:
       K.none.some(Ob.Obj, {False{} == True{} : Bool}, o, e)
 
-def get.if(c: Cmp, +j: Nt.Home, +i: Nt.Home, +p: Ob.Obj, +q: Ob.Obj, -m: Maybe<&2, Nb.Part>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, ec: {Lk.Home.cmp(j, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, p}, u => m)) == Some{q} : G.Obj()},
+def get.if(c: Cmp, +j: Nt.Home, +i: Nt.Home, +p: Ob.Obj, +q: Ob.Obj, -m: Maybe<&2, Nb.Part>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, ec: {Hm.Home.cmp(j, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, p}, u => m)) == Some{q} : G.Obj()},
   a: {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, hs)) == Some{p} : G.Obj()}, ih: {G.Its(m) == Some{q} : G.Obj()} -> {Maybe.is_some(&2, Wk.Seen<Ob.Obj>, Hm.Homes.get(Wk.Seen<Ob.Obj>, j, hs)) == True{} : Bool}) -> {Maybe.is_some(&2, Wk.Seen<Ob.Obj>, Hm.Homes.get(Wk.Seen<Ob.Obj>, j, hs)) == True{} : Bool}:
   match c:
     case LT{}:
@@ -152,7 +152,7 @@ def get(gs: G.Reg(), +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, 
       (a, r2) = r1
       (_, r3) = r2
       (_, r4) = r3
-      get.if(Lk.Home.cmp(j, i), j, i, p, q, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(j)), hs, {==}, e, a, x => get(rest, g, hs, ss, f, ds, j, q, r4, x))
+      get.if(Hm.Home.cmp(j, i), j, i, p, q, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(j)), hs, {==}, e, a, x => get(rest, g, hs, ss, f, ds, j, q, r4, x))
 
 # Homes without a def
 # -------------------

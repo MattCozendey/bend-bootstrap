@@ -28,6 +28,7 @@ import ./prog_test.bend as Te
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/backend.bend as Be
 # the proofs of the laws that are used here
 
 # the users of the homes that a program names, when the engine has its objects
@@ -52,7 +53,7 @@ def kept.right(-t: Tn.Turn, -us: Tn.Turns(), -la: Ec.Last<Ob.Obj, Lk.Linked>, -s
   (r, _) = q1
   r
 
-def tested.of(+es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +n: Op.Seed<Ob.Obj>, +g: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +t: Tn.Turn, +us: Tn.Turns(), +rt: Ob.Obj, +k: Nat, right: Tn.Right(Con{t, us}), fair: E.Fair(es, Tn.Turns.homes(Con{t, us})),
+def tested.of(+es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +n: Op.Seed<Ob.Obj>, +g: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +t: Tn.Turn, +us: Tn.Turns(), +rt: Ob.Obj, +k: Nat, right: Tn.Right(Con{t, us}), fair: E.Fair(es, Tn.Turns.homes(Con{t, us})),
   prog: La.Program(Of.Homes(es, Con{t, us}), hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds), +odd: Tn.Odd(Of.Homes(es, Con{t, us}), os), +stay: La.Stay(Of.Homes(es, Con{t, us}), Of.Last(rt, es, os, hs, k, Con{t, us}), Op.run(g, n))) -> Of.Good(n, ds, Op.run(g, n), rt, es, os, hs, k, Con{t, us}):
   (fair, ((used(Of.Homes(es, Con{t, us}), n, g, Lk.Step.linked(Of.Step(rt, es, Con{t, us})), hs, k, Ob.Obj.homes(rt, Nil{}), os, stay), odd), (right, (prog, (odd, stay)))))
 

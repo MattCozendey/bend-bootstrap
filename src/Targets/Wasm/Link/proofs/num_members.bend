@@ -34,6 +34,7 @@ import ./num_step.bend as Sp
 import ./num_first.bend as Fi
 import ./num_new.bend as Ne
 import ../../../shared/parts.bend as Pt
+import ../../../shared/backend.bend as Be
 
 # The number of a function in a program
 # -------------------------------------
@@ -196,7 +197,7 @@ def part.fine(p: Lk.Part, +k: U32, +x: U32, +ts: Re.Slots(), h: Pu.Fine(ts)) -> 
       Pu.slots.fine(Lk.Slots.or(Lk.Part.old(Lk.Part{j, i, ss}, Lk.Part{k, x, ts})), ts, x, Nil{}, h, Unit{})
 
 # w2, w1: where the function is after the step and before it
-def step.num.if(w2: Re.Where(), +l: Re.Where(), +w1: Re.Where(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(g), +s: Ol.Small(g), +f: E.Fair(es, g),
+def step.num.if(w2: Re.Where(), +l: Re.Where(), +w1: Re.Where(), +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(g), +s: Ol.Small(g), +f: E.Fair(es, g),
   r: Re.Rel(l, w2, w1), old: {Me.Num(ms, h, u) == Number(w1) : U32},
   no: {w2 == None{} : Re.Where()} -> {St.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()}, yes: {St.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()} -> {w2 == None{} : Re.Where()}, was: {St.Fun(g, h, u) == None{} : E.One()} -> {w1 == None{} : Re.Where()}) ->
   {Me.Got(G.Get(G.Reg.edits(es, g), h), l, Me.Num(Ol.Now(es, ms), h, u)) == Number(w2) : U32}:
@@ -214,7 +215,7 @@ def small.of(+g: G.Reg(), +n: Nat, e: {n == St.Count(g) : Nat}, h: {N.fits(27n, 
   h
 
 # FACT: each function has the number of its slot after a step, when it had it before
-def step.num(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
+def step.num(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
   +so: {N.fits(27n, Lk.Linked.count(o)) == True{} : Bool}, +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool},
   +oo: {Me.Its(Lk.Linked.members(o), h) == G.Get(g, h) : G.Obj()}, +on: {Me.Num(Lk.Linked.members(o), h, u) == Number(Nums(deep, o, F.Fn(h, u, c0))) : U32}) ->
   {Me.Num(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), h, u) == Number(Nums(deep, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), F.Fn(h, u, c0))) : U32}:
@@ -304,7 +305,7 @@ def parts.tree(d: Nat, t: Lk.Pages, +n: Nat, +p: Nat, +a: U32, +y: Lk.Layout, +v
 # --------
 
 # the puts of a step are functions of the program, each with a number that fits
-def step.fine(+deep: Nat, +t: Lk.Pages, +b: U32, +c: U32, +y: Lk.Layout, +v: Lk.Layout, +es: List<&2, Lk.Edit>, +g2: G.Reg(), +s2: Ol.Small(g2), +r2: Pa.Right(deep, g2, c, v, Pa.New(deep, b, c, v, t, es))) ->
+def step.fine(+deep: Nat, +t: Lk.Pages, +b: U32, +c: U32, +y: Lk.Layout, +v: Lk.Layout, +es: List<&2, Be.Edit<Ob.Obj>>, +g2: G.Reg(), +s2: Ol.Small(g2), +r2: Pa.Right(deep, g2, c, v, Pa.New(deep, b, c, v, t, es))) ->
   Me.Fines(Given(deep, t, Lk.Pages.changes(t, b, c, Lk.Edits.cuts(es), Lk.Edits.sets(es), deep), y, v, b, c, U32.inc(b), U32.inc(c))):
   +x = Pa.New(deep, b, c, v, t, es)
   +tf = Pu.tree.fine(deep, x, U32.to_nat(c), 0n, v, deep, g2, c, 0n, s2, Pa.right.good(deep, g2, c, v, x, r2), Pa.right.sound(deep, g2, c, v, x, r2))
@@ -312,7 +313,7 @@ def step.fine(+deep: Nat, +t: Lk.Pages, +b: U32, +c: U32, +y: Lk.Layout, +v: Lk.
     part.fine(Lk.Part{U32.inc(b), Lk.Layout.at(y, b), Pu.Over(t)}, U32.inc(c), Lk.Layout.at(v, c), Pu.Over(x), Pu.over.fine(deep, x, U32.to_nat(c), v, Pa.right.good(deep, g2, c, v, x, r2), tf)))
 
 # FACT: each home has its object after a step, when it had it before
-def step.obj(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +dp: Hs.Deep(deep), +d: Ol.Def(h), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
+def step.obj(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +dp: Hs.Deep(deep), +d: Ol.Def(h), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
   +so: {N.fits(27n, Lk.Linked.count(o)) == True{} : Bool}, +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}, +oo: {Me.Its(Lk.Linked.members(o), h) == G.Get(g, h) : G.Obj()}) ->
   {Me.Its(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), h) == G.Get(G.Reg.edits(es, g), h) : G.Obj()}:
   match o:
@@ -343,7 +344,7 @@ def free.none(n: Nat, +i: U32, +z: Lk.Func) -> {St.Slots.where(Lk.Slots.free(n, 
       free.none(m, U32.inc(i), z)
 
 # the runtime has no function of another home
-def rt.none(bs: List<&2, Ob.Body>, +n: Nat, +m: Nat, +i: U32, +z: Lk.Func, +e: {Cmp.is_eq(Lk.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}) -> {St.Slots.where(Lk.Funcs.slots(F.Fns.of(bs, Nt.Home.rt{}, n, Nil{}), Lk.Slots.free(m, Nil{})), i, z) == None{} : Re.Where()}:
+def rt.none(bs: List<&2, Ob.Body>, +n: Nat, +m: Nat, +i: U32, +z: Lk.Func, +e: {Cmp.is_eq(Hm.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}) -> {St.Slots.where(Lk.Funcs.slots(F.Fns.of(bs, Nt.Home.rt{}, n, Nil{}), Lk.Slots.free(m, Nil{})), i, z) == None{} : Re.Where()}:
   match bs:
     case Nil{}:
       free.none(m, i, z)
@@ -352,7 +353,7 @@ def rt.none(bs: List<&2, Ob.Body>, +n: Nat, +m: Nat, +i: U32, +z: Lk.Func, +e: {
         {St.Where.if(_, i, St.Slots.where(Lk.Funcs.slots(F.Fns.of(rest, Nt.Home.rt{}, 1n+n, Nil{}), Lk.Slots.free(m, Nil{})), U32.inc(i), z)) == None{} : Re.Where()}
       rt.none(rest, 1n+n, m, U32.inc(i), z, e)
 
-def def.not.rt(h: Nt.Home, d: Ol.Def(h)) -> {Cmp.is_eq(Lk.Home.cmp(h, Nt.Home.rt{})) == False{} : Bool}:
+def def.not.rt(h: Nt.Home, d: Ol.Def(h)) -> {Cmp.is_eq(Hm.Home.cmp(h, Nt.Home.rt{})) == False{} : Bool}:
   match h:
     case Nt.Home.def{Nt.Side.call{}, _}:
       {==}
@@ -361,9 +362,9 @@ def def.not.rt(h: Nt.Home, d: Ol.Def(h)) -> {Cmp.is_eq(Lk.Home.cmp(h, Nt.Home.rt
     case Nt.Home.def{Nt.Side.tree{}, _}:
       {==}
     case Nt.Home.rt{}:
-      K.ff({Cmp.is_eq(Lk.Home.cmp(Nt.Home.rt{}, Nt.Home.rt{})) == False{} : Bool}, d)
+      K.ff({Cmp.is_eq(Hm.Home.cmp(Nt.Home.rt{}, Nt.Home.rt{})) == False{} : Bool}, d)
 
-def runtime.none(+rt: Ob.Obj, +z: Lk.Func, +e: {Cmp.is_eq(Lk.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}) -> {St.Slots.where(Lk.Runtime.slots(rt), 0, z) == None{} : Re.Where()}:
+def runtime.none(+rt: Ob.Obj, +z: Lk.Func, +e: {Cmp.is_eq(Hm.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}) -> {St.Slots.where(Lk.Runtime.slots(rt), 0, z) == None{} : Re.Where()}:
   +m = Lk.Runtime.free(Lk.Obj.count(rt))
   %Equal.sym(F.Fns(), Lk.Home.funcs(Nt.Home.rt{}, rt, Nil{}), F.Fns.of(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Nil{}), F.home.funcs(Nt.Home.rt{}, rt, Nil{})) : {St.Slots.where(Lk.Funcs.slots(_, Lk.Slots.free(m, Nil{})), 0, z) == None{} : Re.Where()}
   rt.none(Lk.Obj.bodies(rt), 0n, m, 0, z, e)
@@ -380,7 +381,7 @@ def tail.where(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +g: R.Good(deep, U32.to_n
     (%Equal.sym(Re.Where(), E.First(U32, St.Slots.where(Pu.Over(t), Lk.Layout.at(y, Lk.Linked.width(l)), z), None{}), St.Slots.where(Pu.Over(t), Lk.Layout.at(y, Lk.Linked.width(l)), z), E.or.none(U32, St.Slots.where(Pu.Over(t), Lk.Layout.at(y, Lk.Linked.width(l)), z))) :
        {E.First(U32, W.TAt(deep, t, 0, y, z), _) == Nums(deep, l, z) : Re.Where()}; {==}))
 
-def number.where(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +e: {Cmp.is_eq(Lk.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}, +g: R.Good(deep, U32.to_nat(Lk.Linked.width(l)), 0n, Lk.Linked.layout(l), deep, Lk.Linked.pages(l))) ->
+def number.where(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +e: {Cmp.is_eq(Hm.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}, +g: R.Good(deep, U32.to_nat(Lk.Linked.width(l)), 0n, Lk.Linked.layout(l), deep, Lk.Linked.pages(l))) ->
   {Number(Nums(deep, l, z)) == Maybe.default(&2, U32, St.Parts.where(Con{Lk.Linked.first(l), Tail(deep, l)}, z), 0) : U32}:
   %Equal.sym(Re.Where(), St.Slots.where(Lk.Runtime.slots(Lk.Linked.runtime(l)), 0, z), None{}, runtime.none(Lk.Linked.runtime(l), z, e)) : {Number(Nums(deep, l, z)) == Maybe.default(&2, U32, E.First(U32, _, St.Parts.where(Tail(deep, l), z)), 0) : U32}
   %Equal.sym(Re.Where(), St.Parts.where(Tail(deep, l), z), Nums(deep, l, z), tail.where(deep, l, z, g)) : {Number(Nums(deep, l, z)) == Maybe.default(&2, U32, _, 0) : U32}
@@ -390,7 +391,7 @@ def where.tail(+l: Lk.Linked, +z: Lk.Func) -> {Maybe.default(&2, U32, St.Parts.w
   {==}
 
 # FACT: the number of a function is that of its slot among the parts
-def nums.where(+l: Lk.Linked, +z: Lk.Func, +e: {Cmp.is_eq(Lk.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}, +g: R.Good(Lk.Pages.depth(), U32.to_nat(Lk.Linked.width(l)), 0n, Lk.Linked.layout(l), Lk.Pages.depth(), Lk.Linked.pages(l))) -> {Number(Nums(Lk.Pages.depth(), l, z)) == St.Where(l, z) : U32}:
+def nums.where(+l: Lk.Linked, +z: Lk.Func, +e: {Cmp.is_eq(Hm.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}, +g: R.Good(Lk.Pages.depth(), U32.to_nat(Lk.Linked.width(l)), 0n, Lk.Linked.layout(l), Lk.Pages.depth(), Lk.Linked.pages(l))) -> {Number(Nums(Lk.Pages.depth(), l, z)) == St.Where(l, z) : U32}:
   Equal.trans(U32, Number(Nums(Lk.Pages.depth(), l, z)), Maybe.default(&2, U32, St.Parts.where(Con{Lk.Linked.first(l), Tail(Lk.Pages.depth(), l)}, z), 0), St.Where(l, z), number.where(Lk.Pages.depth(), l, z, e, g), where.tail(l, z))
 
 # A program from nothing

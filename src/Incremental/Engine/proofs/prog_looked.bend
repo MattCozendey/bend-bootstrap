@@ -51,7 +51,7 @@ def F(b: Bool) -> Data:
 
 # a home that is not h, the other way round
 def home.ne(+h: Nt.Home, +i: Nt.Home, e: F(Nt.Home.is_eq(h, i))) -> Me.Apart(i, h):
-  Equal.trans(Bool, Cmp.is_eq(Lk.Home.cmp(i, h)), Nt.Home.is_eq(i, h), False{}, O.home.by(i, h), We.home.ne(h, i, Nt.Home.is_eq(i, h), {==}, e))
+  Equal.trans(Bool, Cmp.is_eq(Hm.Home.cmp(i, h)), Nt.Home.is_eq(i, h), False{}, O.home.by(i, h), We.home.ne(h, i, Nt.Home.is_eq(i, h), {==}, e))
 
 # The new table
 # -------------

@@ -34,6 +34,7 @@ import ./sized.bend as Sz
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/backend.bend as Be
 
 # Objects
 # -------
@@ -113,7 +114,7 @@ def turn.one(+t: Tn.Turn, f: E.Fair(Tn.Turn.edits(t), Nil{}), a: Sz.Obj.sized(Tn
   Sz.turn.sized(t, Nil{}, ((Unit{}, f), (a, b)))
 
 # a program from nothing with sized homes
-def whole.sized(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, f: E.Fair(es, Nil{}), a: Sz.Obj.sized(rt), b: Sz.Reg.sized(G.Reg.edits(es, Nil{}))) -> P.All.sized(En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es))):
+def whole.sized(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, f: E.Fair(es, Nil{}), a: Sz.Obj.sized(rt), b: Sz.Reg.sized(G.Reg.edits(es, Nil{}))) -> P.All.sized(En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es))):
   %Equal.sym(List<&2, Lk.Patch>, En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es)), Tn.Turn.patches(Se.First(rt, es), Nil{}), Se.whole.first(rt, es)) : P.All.sized(_)
   turn.one(Se.First(rt, es), f, a, b)
 
@@ -129,7 +130,7 @@ def plain.sized(b: Bool, +s: Lk.Step, +st: En.Engine, +rs: List<&2, Nt.Fun>, h: 
     case False{}:
       status.sized(En.Engine.runtime(st), rs, Nt.Status.memory(), e)
 
-def bare.sized(+st: En.Engine, +rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +es: List<&2, Lk.Edit>, e: {Se.Bare(st) == Lk.Linked.step(Lk.Linked.empty(), La.Start(rt, 0n, ds), es) : Lk.Step}, f: E.Fair(es, Nil{}),
+def bare.sized(+st: En.Engine, +rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +es: List<&2, Be.Edit<Ob.Obj>>, e: {Se.Bare(st) == Lk.Linked.step(Lk.Linked.empty(), La.Start(rt, 0n, ds), es) : Lk.Step}, f: E.Fair(es, Nil{}),
   eh: {G.Reg.edits(es, Nil{}) == La.Fresh.homes(rt, 0n, ds) : G.Reg()}, er: {rt == Ob.Obj.of(rs) : Ob.Obj}) -> P.All.sized(En.Step.whole(Se.Bare(st))):
   %Equal.sym(Lk.Step, Se.Bare(st), Lk.Linked.step(Lk.Linked.empty(), La.Start(rt, 0n, ds), es), e) : P.All.sized(En.Step.whole(_))
   whole.sized(La.Start(rt, 0n, ds), es, f, with.sized(rt, rs, Bd.Start.funs(Op.Fresh(0n, ds)), er), (%Equal.sym(G.Reg(), G.Reg.edits(es, Nil{}), La.Fresh.homes(rt, 0n, ds), eh) : Sz.Reg.sized(_); fresh.sized(rt, 0n, ds)))
@@ -147,7 +148,7 @@ def end.sized(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +rt: Ob.Obj, +r
       plain.sized(Lk.Linked.fits(Lk.Step.linked(Se.Bare(st))), Se.Bare(st), st, rs, plain, ew)
 
 # the plain program of the engine after the operations g, whatever its last program was
-def bare.plain(+n: Op.Seed<Ob.Obj>, +g: Op.Ops(Ob.Obj, Lk.Linked), +la: Co.Last<Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(Ob.Obj, n) == Ob.Obj.of(rs) : Ob.Obj}, h: Sigma<&2, &2, List<&2, Lk.Edit>, es => La.Plain(Op.run(g, n), n, ds, es)>) -> P.All.sized(En.Step.whole(Se.Bare(En.Engine.with(Op.run(g, n), la)))):
+def bare.plain(+n: Op.Seed<Ob.Obj>, +g: Op.Ops(Ob.Obj, Lk.Linked), +la: Co.Last<Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(Ob.Obj, n) == Ob.Obj.of(rs) : Ob.Obj}, h: Sigma<&2, &2, List<&2, Be.Edit<Ob.Obj>>, es => La.Plain(Op.run(g, n), n, ds, es)>) -> P.All.sized(En.Step.whole(Se.Bare(En.Engine.with(Op.run(g, n), la)))):
   (+es, p) = h
   (e, q) = p
   (f, eh) = q

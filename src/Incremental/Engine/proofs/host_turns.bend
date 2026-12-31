@@ -40,6 +40,7 @@ import ./host_kept.bend as Kp
 import ./host_fresh.bend as Fr
 # the proofs of the laws that are used here
 import ./quiet_home.bend as Qh
+import ../../../Targets/shared/backend.bend as Be
 
 # One part for a place
 # --------------------
@@ -133,12 +134,12 @@ def gives.fn(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.R
   Sl.key.gives(Con{Nt.Home.rt{}, T.Hs(t, ts)}, t, ts, deep, ed, r, Fn.Num(Tn.Turns.linked(Con{t, ts}), h, u), Fn.Bytes(Tn.Turns.linked(Con{t, ts}), h, b), Inr{(h, (u, (b, (i, ({==}, {==})))))})
 
 # a home with a function goes out
-def goes.of(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), f: E.Fair(es, Nil{}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, m: Gd.Mem(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b)) -> Fn.Mem(T.Hs(t, ts), Nt.Home.def{s, k}):
+def goes.of(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), f: E.Fair(es, Nil{}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, m: Gd.Mem(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b)) -> Fn.Mem(T.Hs(t, ts), Nt.Home.def{s, k}):
   match m:
     case Tuple{+o, Tuple{e, _}}:
       Fr.step.goes(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), rt, es, deep, Tn.Turn.users(t), Tn.Turn.odd(t), g, f, Nt.Home.def{s, k}, {==}, o, (%Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))), Tn.Turns.linked(Con{t, ts}), T.now.is(t, ts)) : {Me.Its(Lk.Linked.members(_), Nt.Home.def{s, k}) == Some{o} : G.Obj()}; e))
 
-def goes.all(h: Nt.Home, +deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), f: E.Fair(es, Nil{}), +u: Nat, +b: Ob.Body, i: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> Fn.Mem(Con{Nt.Home.rt{}, T.Hs(t, ts)}, h):
+def goes.all(h: Nt.Home, +deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), f: E.Fair(es, Nil{}), +u: Nat, +b: Ob.Body, i: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> Fn.Mem(Con{Nt.Home.rt{}, T.Hs(t, ts)}, h):
   match h:
     case Nt.Home.rt{}:
       Inl{{==}}
@@ -159,7 +160,7 @@ def fn.fresh(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.R
 # From the program before
 # -----------------------
 
-def now.on(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, g: T.Goes(deep, t, ts, o, rt, es)) -> {Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)) == Tn.Turns.linked(Con{t, ts}) : Lk.Linked}:
+def now.on(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, g: T.Goes(deep, t, ts, o, rt, es)) -> {Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)) == Tn.Turns.linked(Con{t, ts}) : Lk.Linked}:
   %T.now.is(t, ts) : {Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)) == _ : Lk.Linked}
   Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), Equal.cong(Lk.Step, Lk.Linked, s => Lk.Step.linked(s), Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), g))
 
@@ -327,7 +328,7 @@ def fn(ts: Tn.Turns(), +t: Tn.Turn, +ps: A.Pieces(), +deep: Nat, +ed: T.Is(deep)
 
 # the step of the turn t starts from some program
 def Some.step(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns()) -> Data:
-  Sigma<&2, &2, Lk.Linked, o => Sigma<&2, &2, Ob.Obj, rt => Sigma<&2, &2, List<&2, Lk.Edit>, es => T.Goes(deep, t, ts, o, rt, es)>>>
+  Sigma<&2, &2, Lk.Linked, o => Sigma<&2, &2, Ob.Obj, rt => Sigma<&2, &2, List<&2, Be.Edit<Ob.Obj>>, es => T.Goes(deep, t, ts, o, rt, es)>>>
 
 def some.step(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), d: T.Case(deep, t, ts)) -> Some.step(deep, t, ts):
   match d:

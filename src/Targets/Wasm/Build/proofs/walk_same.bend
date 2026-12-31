@@ -1,7 +1,7 @@
 # Build: the parts of a walk are the parts of a program
 # =====================================================
 #
-# Link compares homes by their names (Lk.Home.cmp). This finds the same homes, so each part
+# Link compares homes by their names (Hm.Home.cmp). This finds the same homes, so each part
 # of a walk is new for the ones before it, and none is the runtime.
 
 import Base
@@ -11,7 +11,6 @@ import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/same.bend as Same
 import ../../Object/impl.bend as Ob
-import ../../Link/impl.bend as Lk
 import ../../Link/proofs/num_order.bend as Ord
 import ../../Link/numbers.bend as Nu
 import ../../../../Compiler/Build/impl.bend as Bd
@@ -24,6 +23,7 @@ import ./walk_book.bend as Wb
 import ../impl.bend as Bui
 import ../../../shared/walk.bend as Wk
 import ../../../shared/parts.bend as Pt
+import ../../../shared/homes.bend as Hm
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -34,7 +34,7 @@ def Bs() -> Data:
 def ne.if(b: Bool, +h: Nt.Home, +i: Nt.Home, e: {Nu.Home.is_eq(h, i) == b : Bool}, n: {Nt.Home.is_eq(i, h) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nt.Home.is_eq(i, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(i, h), True{}, (%Ord.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), e)) : {Nt.Home.is_eq(_, h) == True{} : Bool}; Same.home.refl(h))), n))
+      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nt.Home.is_eq(i, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(i, h), True{}, (%Ord.home.eq(h, i, Wo.is_eq.cmp(Hm.Home.cmp(h, i), e)) : {Nt.Home.is_eq(_, h) == True{} : Bool}; Same.home.refl(h))), n))
     case False{}:
       {==}
 

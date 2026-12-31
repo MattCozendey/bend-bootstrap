@@ -27,6 +27,7 @@ import ./tab_history.bend as Hi
 import ./tab_laws.bend as Ta
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/backend.bend as Be
 
 # The defs of an engine
 # ---------------------
@@ -258,18 +259,18 @@ def walk(+s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Fits(Ob.
   go(1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, En.Engine.defs(Src.run(s, Nil{})), 0n)), Bd.Homes.wants(ss, None{}, Nil{}), s, ds, f, Hm.Homes.none(Wk.Seen<Ob.Obj>), 0n, Nil{}, Nil{})
 
 # so it has the same edits
-def both.edits(-w: Wk.Walk<En.Engine, Ob.Obj>, -v: Wk.Walk<Bd.Book, Ob.Obj>, +s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, q: Both(w, v, s)) -> {La.Walk.edits(En.Engine, w) == La.Walk.edits(Bd.Book, v) : List<&2, Lk.Edit>}:
+def both.edits(-w: Wk.Walk<En.Engine, Ob.Obj>, -v: Wk.Walk<Bd.Book, Ob.Obj>, +s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, q: Both(w, v, s)) -> {La.Walk.edits(En.Engine, w) == La.Walk.edits(Bd.Book, v) : List<&2, Be.Edit<Ob.Obj>>}:
   (+ns, r1) = q
   (+hs, r2) = r1
   (+k, r3) = r2
   (+ts, r4) = r3
   (+as, r5) = r4
   (e1, e2) = r5
-  %Equal.sym(Wk.Walk<En.Engine, Ob.Obj>, w, Wk.Walk{ns, hs, k, ts, Src.run(s, as)}, e1) : {La.Walk.edits(En.Engine, _) == La.Walk.edits(Bd.Book, v) : List<&2, Lk.Edit>}
-  %Equal.sym(Wk.Walk<Bd.Book, Ob.Obj>, v, Wk.Walk{ns, hs, k, ts, Src.book(s)}, e2) : {La.Walk.edits(En.Engine, Wk.Walk{ns, hs, k, ts, Src.run(s, as)}) == La.Walk.edits(Bd.Book, _) : List<&2, Lk.Edit>}
+  %Equal.sym(Wk.Walk<En.Engine, Ob.Obj>, w, Wk.Walk{ns, hs, k, ts, Src.run(s, as)}, e1) : {La.Walk.edits(En.Engine, _) == La.Walk.edits(Bd.Book, v) : List<&2, Be.Edit<Ob.Obj>>}
+  %Equal.sym(Wk.Walk<Bd.Book, Ob.Obj>, v, Wk.Walk{ns, hs, k, ts, Src.book(s)}, e2) : {La.Walk.edits(En.Engine, Wk.Walk{ns, hs, k, ts, Src.run(s, as)}) == La.Walk.edits(Bd.Book, _) : List<&2, Be.Edit<Ob.Obj>>}
   {==}
 
-def edits.same(+s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +ss: List<&2, Nt.Home>) -> {La.Walk.edits(En.Engine, Src.engine(s, ss)) == La.Walk.edits(Bd.Book, Src.walk(s, ss)) : List<&2, Lk.Edit>}:
+def edits.same(+s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +ss: List<&2, Nt.Home>) -> {La.Walk.edits(En.Engine, Src.engine(s, ss)) == La.Walk.edits(Bd.Book, Src.walk(s, ss)) : List<&2, Be.Edit<Ob.Obj>>}:
   both.edits(Src.engine(s, ss), Src.walk(s, ss), s, walk(s, ds, f, ss))
 
 # and the same table

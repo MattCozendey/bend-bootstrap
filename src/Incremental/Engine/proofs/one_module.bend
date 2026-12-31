@@ -24,6 +24,7 @@ import ./all_homes.bend as Ah
 import ./one_facts.bend as Fa
 import ./one_same.bend as Sm
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/backend.bend as Be
 
 # the homes g with the runtime rt, all at once
 def Single(+g: G.Reg(), +rt: Ob.Obj) -> Tn.Turn:
@@ -35,7 +36,7 @@ def turn.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Tn.Turns.linked(Con{t, ts}) == Lk.
 def none.is() -> {Lk.Linked.empty() == Tn.Turns.linked(Nil{}) : Lk.Linked}:
   {==}
 
-def first.is(+t: Tn.Turn, +g: G.Reg(), +rt: Ob.Obj, +er: {rt == Tn.Turn.runtime(t) : Ob.Obj}, +ee: {Nb.Parts.edits(g) == Tn.Turn.edits(t) : List<&2, Lk.Edit>}) -> {Nb.Parts.linked(rt, g) == Tn.Turns.linked(Con{t, Nil{}}) : Lk.Linked}:
+def first.is(+t: Tn.Turn, +g: G.Reg(), +rt: Ob.Obj, +er: {rt == Tn.Turn.runtime(t) : Ob.Obj}, +ee: {Nb.Parts.edits(g) == Tn.Turn.edits(t) : List<&2, Be.Edit<Ob.Obj>>}) -> {Nb.Parts.linked(rt, g) == Tn.Turns.linked(Con{t, Nil{}}) : Lk.Linked}:
   Equal.trans(Lk.Linked, Nb.Parts.linked(rt, g), Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))), Tn.Turns.linked(Con{t, Nil{}}), Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))), Nb.Parts.linked(rt, g), Mk.parts.same(rt, g)),
     (%Equal.sym(Lk.Linked, Tn.Turns.linked(Con{t, Nil{}}), Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(Nil{}), Tn.Turn.runtime(t), Tn.Turn.edits(t))), turn.is(t, Nil{})) : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))) == _ : Lk.Linked};
      (%none.is() : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))) == Lk.Step.linked(Lk.Linked.step(_, Tn.Turn.runtime(t), Tn.Turn.edits(t))) : Lk.Linked}; (%er : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), _, Tn.Turn.edits(t))) : Lk.Linked}; (%ee : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, _)) : Lk.Linked}; {==})))))

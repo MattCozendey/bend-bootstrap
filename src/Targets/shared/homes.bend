@@ -7,6 +7,8 @@
 import Base
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
+import ./label.bend as Lb
+import ../../Shared/order.bend as Ord
 
 # what is known of the homes of the defs
 type Homes<-V: Data> is Data:
@@ -56,3 +58,26 @@ def Homes.once(hs: List<&2, Nt.Home>, +t: Homes<Unit>) -> List<&2, Nt.Home>:
       Nil{}
     case Con{+h, rest}:
       Homes.once.if(Maybe.is_some(&2, Unit, Homes.get(Unit, h, t)), h, t, u => Homes.once(rest, u))
+
+# The order of homes
+# ------------------
+
+def Side.rank(s: Nt.Side) -> Nat:
+  match s:
+    case Nt.Side.call{}:
+      0n
+    case Nt.Side.value{}:
+      1n
+    case Nt.Side.tree{}:
+      2n
+
+def Home.cmp(h: Nt.Home, i: Nt.Home) -> Cmp:
+  match h i:
+    case Nt.Home.rt{} Nt.Home.rt{}:
+      EQ{}
+    case Nt.Home.rt{} Nt.Home.def{_, _}:
+      LT{}
+    case Nt.Home.def{_, _} Nt.Home.rt{}:
+      GT{}
+    case Nt.Home.def{s, j} Nt.Home.def{t, k}:
+      Ord.Cmp.or(Lb.Name.cmp(j, k), u => Nat.cmp(Side.rank(s), Side.rank(t)))

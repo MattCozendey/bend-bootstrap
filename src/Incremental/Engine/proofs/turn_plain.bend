@@ -25,6 +25,7 @@ import ./prog_one.bend as Po
 import ./prog_laws.bend as Pl
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/backend.bend as Be
 
 def fair.of(-w: Wk.Walk<En.Engine, Ob.Obj>, -n: Op.Seed<Ob.Obj>, -h: Op.Ops(Ob.Obj, Lk.Linked), -ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, h, ds, ss)>) -> E.Fair(La.Walk.edits(En.Engine, w), Nil{}):
   (_, r1) = q
@@ -62,7 +63,7 @@ def program(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo
 # Bend would evaluate the code of the start, and the linker, to compare two forms of a program.
 # So each step is stated for any runtime r or any homes ss, where it stops at once.
 
-def fresh.edits(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +r: Ob.Obj) -> {La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, Ob.Obj.homes(r, Nil{}))) == La.Book.edits(r, Op.Fresh.book(f, ds)) : List<&2, Lk.Edit>}:
+def fresh.edits(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +r: Ob.Obj) -> {La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, Ob.Obj.homes(r, Nil{}))) == La.Book.edits(r, Op.Fresh.book(f, ds)) : List<&2, Be.Edit<Ob.Obj>>}:
   {==}
 
 def fresh.homes(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +r: Ob.Obj) -> {G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, Ob.Obj.homes(r, Nil{}))), Nil{}) == La.Book.homes(r, Op.Fresh.book(f, ds)) : G.Reg()}:
@@ -95,7 +96,7 @@ def homes(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo.F
 def Step.same(c: Lk.Step, d: Lk.Step) -> Data:
   match c d:
     case Lk.Step{+a1, +a2, +a3, +a4, +a5} Lk.Step{+b1, +b2, +b3, +b4, +b5}:
-      K.P2({a1 == b1 : Lk.Linked}, K.P2({a2 == b2 : Lk.Linked}, K.P2({a3 == b3 : List<&2, Lk.Edit>}, K.P2({a4 == b4 : List<&2, Lk.Put>}, {a5 == b5 : Lk.Changes}))))
+      K.P2({a1 == b1 : Lk.Linked}, K.P2({a2 == b2 : Lk.Linked}, K.P2({a3 == b3 : List<&2, Be.Edit<Ob.Obj>>}, K.P2({a4 == b4 : List<&2, Lk.Put>}, {a5 == b5 : Lk.Changes}))))
 
 def step.eq(c: Lk.Step, d: Lk.Step, h: Step.same(c, d)) -> {c == d : Lk.Step}:
   match c d:
@@ -108,7 +109,7 @@ def step.eq(c: Lk.Step, d: Lk.Step, h: Step.same(c, d)) -> {c == d : Lk.Step}:
       %e5 : {Lk.Step{a1, a2, a3, a4, a5} == Lk.Step{a1, a2, a3, a4, _} : Lk.Step}
       {==}
 
-def edits.of(-ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, +ts: List<&2, Nt.Home>, -st: Bd.Book) -> {Bui.Edits.new(ts, hs, Nil{}) == La.Walk.edits(Bd.Book, Wk.Walk{ns, hs, k, ts, st}) : List<&2, Lk.Edit>}:
+def edits.of(-ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, +ts: List<&2, Nt.Home>, -st: Bd.Book) -> {Bui.Edits.new(ts, hs, Nil{}) == La.Walk.edits(Bd.Book, Wk.Walk{ns, hs, k, ts, st}) : List<&2, Be.Edit<Ob.Obj>>}:
   {==}
 
 def step.of(w: Wk.Walk<Bd.Book, Ob.Obj>, +rt: Ob.Obj) -> {Bui.Walk.step(w, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, La.Walk.edits(Bd.Book, w)) : Lk.Step}:

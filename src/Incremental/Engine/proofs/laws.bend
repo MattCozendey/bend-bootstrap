@@ -96,13 +96,13 @@ def Object(+f: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home) -> G.Obj():
 def Start(rt: Ob.Obj, f: Nat, +ds: List<&2, Bk.Def>) -> Ob.Obj:
   Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds)))
 
-def Walk.edits(-S: Data, w: Wk.Walk<S, Ob.Obj>) -> List<&2, Lk.Edit>:
+def Walk.edits(-S: Data, w: Wk.Walk<S, Ob.Obj>) -> List<&2, Be.Edit<Ob.Obj>>:
   match w:
     case Wk.Walk{_, +hs, _, ts, _}:
       Bui.Edits.new(ts, hs, Nil{})
 
 # the edits that make the program of the book b from nothing. rt: the runtime with its start
-def Book.edits(rt: Ob.Obj, +b: Bd.Book) -> List<&2, Lk.Edit>:
+def Book.edits(rt: Ob.Obj, +b: Bd.Book) -> List<&2, Be.Edit<Ob.Obj>>:
   Walk.edits(Bd.Book, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b))
 
 # its homes
@@ -206,19 +206,19 @@ def Compiled.engine(c: En.Compiled) -> En.Engine:
       st
 
 def Compiled.walked(w: Wk.Walk<En.Engine, Ob.Obj>, +l: Lk.Linked, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.walked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, w, l, rt, ss)
+  Co.Compiled.walked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.step, w, l, rt, ss)
 
 def Compiled.fresh(+st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.fresh(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, st, rt, ss)
+  Co.Compiled.fresh(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~En.Link.step, st, rt, ss)
 
 def Compiled.if(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.if(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, fine, ts, hs, k, st, la, rt, ss)
+  Co.Compiled.if(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~En.Link.step, fine, ts, hs, k, st, la, rt, ss)
 
 def Compiled.reach(r: Wk.Walk<En.Engine, Ob.Obj>, +la: Co.Last<Ob.Obj, Lk.Linked>, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.reach(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, r, la, rt, ss)
+  Co.Compiled.reach(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~En.Link.step, r, la, rt, ss)
 
 def Compiled.start(k: Nat, +st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, k, st, rt, ss)
+  Co.Compiled.start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~En.Link.step, k, st, rt, ss)
 
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
@@ -245,7 +245,7 @@ law a_compile_is_a_turn:
   Ends(En.Engine.try(Op.run(h, n)), n, h, ds, ts)
 
 # the program of the engine st without the optimizer is this step from nothing
-def Plain(+st: En.Engine, +n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +es: List<&2, Lk.Edit>) -> Data:
+def Plain(+st: En.Engine, +n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +es: List<&2, Be.Edit<Ob.Obj>>) -> Data:
   K.P2({Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))) == Lk.Linked.step(Lk.Linked.empty(), Start(Op.Seed.runtime(Ob.Obj, n), 0n, ds), es) : Lk.Step},
     K.P2(E.Fair(es, Nil{}), {G.Reg.edits(es, Nil{}) == Fresh.homes(Op.Seed.runtime(Ob.Obj, n), 0n, ds) : G.Reg()}))
 
@@ -255,7 +255,7 @@ law the_plain_program:
   for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
   for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
-  Sigma<&2, &2, List<&2, Lk.Edit>, es => Plain(Op.run(h, n), n, ds, es)>
+  Sigma<&2, &2, List<&2, Be.Edit<Ob.Obj>>, es => Plain(Op.run(h, n), n, ds, es)>
 
 # LAW: a fresh compile has each home once
 law a_fresh_program_is_new:

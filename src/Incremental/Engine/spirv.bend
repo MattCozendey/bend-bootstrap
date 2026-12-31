@@ -41,11 +41,10 @@ def Link.step(l: Sp.Linked, rt: Sp.Runtime, es: List<&2, Be.Edit<Obj()>>, _us: N
   Sp.Linked.step(l, rt, es, Bui.Locals.few())
 
 def Engine.compile(st: Engine()) -> Compiled():
-  Co.Engine.compile(~Tune.limits(), ~Sp.Runtime, ~Obj(), ~Sp.Linked, ~Sp.Patch, ~Be.Edit<Obj()>, ~Compiled(),
+  Co.Engine.compile(~Tune.limits(), ~Sp.Runtime, ~Obj(), ~Sp.Linked, ~Sp.Patch, ~Compiled(),
     ~Bui.Obj.of, ~Bui.Bodies.homes, ~(bs => h => Sp.Bodies.names(bs, h)),
     ~Sp.Runtime.with, ~Sp.Runtime.homes,
-    ~(r => Sp.Linked.empty(Sp.Runtime.box(r))),
-    ~(h => o => n => Be.Edit{h, o, n}), ~Link.step,
+    ~(r => Sp.Linked.empty(Sp.Runtime.box(r))), ~Link.step,
     ~Sp.Plain.patches,
     ~(ps => s => ok => Co.Compiled{ps, s, ok}), st)
 

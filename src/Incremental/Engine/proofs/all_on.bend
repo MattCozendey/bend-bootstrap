@@ -14,9 +14,10 @@ import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Targets/shared/backend.bend as Be
 
 def Edits() -> Data:
-  List<&2, Lk.Edit>
+  List<&2, Be.Edit<Ob.Obj>>
 
 # one step from the program o. deep: the depth of the tree of pages
 def On(+o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> Lk.Linked:

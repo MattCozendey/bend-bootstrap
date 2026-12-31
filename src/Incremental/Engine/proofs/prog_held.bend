@@ -196,7 +196,7 @@ def looked.fine(+c: Cx, g: Given(c)) -> T(En.Homes.are_fine(Us(c), Hs(c), Was(c)
 # A home of the last program
 # --------------------------
 
-def stay.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()},
+def stay.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, ec: {Hm.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()},
   a: La.Stays(i, q, la, st), more: ({G.Its(m) == Some{o} : G.Obj()} -> La.Stays(h, o, la, st))) -> La.Stays(h, o, la, st):
   match c:
     case LT{}:
@@ -214,7 +214,7 @@ def stay.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : 
       K.none.some(Ob.Obj, La.Stays(h, o, la, st), o, e)
     case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = s
-      stay.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), la, st, {==}, e, a, x => stay.at(rest, h, o, x, la, st, b))
+      stay.if(Hm.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), la, st, {==}, e, a, x => stay.at(rest, h, o, x, la, st, b))
 
 def stays.seen(-i: Nt.Home, -o: Ob.Obj, -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, s: La.Stays(i, o, la, st)) -> {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(la))) == Some{o} : G.Obj()}:
   (a, _) = s

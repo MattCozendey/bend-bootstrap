@@ -166,7 +166,7 @@ def get.sized(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, z: Reg.sized(g), e: {G.Get(g,
       K.none.some(Ob.Obj, Obj.sized(o), o, e)
     case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = z
-      get.if(Lk.Home.cmp(h, i), h, i, q, o, rest, e, a, x => get.sized(rest, h, o, b, x))
+      get.if(Hm.Home.cmp(h, i), h, i, q, o, rest, e, a, x => get.sized(rest, h, o, b, x))
 
 def member.sized(m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +g: G.Reg(), +h: Nt.Home, +z: Reg.sized(g), e: {Lk.Member.obj(m) == G.Get(g, h) : G.Obj()}) -> Code.sized(Lk.Member.code(m, l)):
   match m:

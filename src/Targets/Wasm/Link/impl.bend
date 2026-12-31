@@ -9,6 +9,7 @@ import ../../../Shared/order.bend as Ord
 import ../../../Shared/tree.bend as Tr
 import ../../shared/label.bend as Lb
 import ../../shared/homes.bend as Hm
+import ../../shared/backend.bend as Be
 
 # Linker
 # ======
@@ -184,31 +185,11 @@ def Obj.bodies(o: Ob.Obj) -> List<&2, Ob.Body>:
 def Home.funcs(+h: Nt.Home, o: Ob.Obj, r: List<&2, Func>) -> List<&2, Func>:
   Bodies.funcs(Obj.bodies(o), h, Home.hash(h), 0n, Counted{[48], 1n+Home.length(h)}, r)
 
-def Side.rank(s: Nt.Side) -> Nat:
-  match s:
-    case Nt.Side.call{}:
-      0n
-    case Nt.Side.value{}:
-      1n
-    case Nt.Side.tree{}:
-      2n
-
-def Home.cmp(h: Nt.Home, i: Nt.Home) -> Cmp:
-  match h i:
-    case Nt.Home.rt{} Nt.Home.rt{}:
-      EQ{}
-    case Nt.Home.rt{} Nt.Home.def{_, _}:
-      LT{}
-    case Nt.Home.def{_, _} Nt.Home.rt{}:
-      GT{}
-    case Nt.Home.def{s, j} Nt.Home.def{t, k}:
-      Ord.Cmp.or(Lb.Name.cmp(j, k), u => Nat.cmp(Side.rank(s), Side.rank(t)))
-
 # two functions with the same place in this order have the same home and number there
 def Func.cmp(f: Func, g: Func) -> Cmp:
   match f g:
     case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
-      Ord.Cmp.or(U32.cmp(x, y), a => Ord.Cmp.or(Home.cmp(h, i), b => Nat.cmp(u, v)))
+      Ord.Cmp.or(U32.cmp(x, y), a => Ord.Cmp.or(Hm.Home.cmp(h, i), b => Nat.cmp(u, v)))
 
 def Same.if(same: Bool, rest: Unit -> Bool) -> Bool:
   match same:
@@ -1182,10 +1163,6 @@ def Home.keeps(h: Nt.Home, o: Ob.Obj) -> Bool:
 # Programs
 # --------
 
-# the home h has the object p now, and had o before
-type Edit is Data:
-  Edit{h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>}
-
 def Maybe.labels(o: Maybe<&2, Ob.Obj>) -> Nm.Trie<Ob.Place>:
   match o:
     case Some{p}:
@@ -1193,11 +1170,11 @@ def Maybe.labels(o: Maybe<&2, Ob.Obj>) -> Nm.Trie<Ob.Place>:
     case None{}:
       Nm.Trie.empty{}
 
-def Edits.labels(es: List<&2, Edit>, ls: Lb.Labels) -> Lb.Labels:
+def Edits.labels(es: List<&2, Be.Edit<Ob.Obj>>, ls: Lb.Labels) -> Lb.Labels:
   match es:
     case Nil{}:
       ls
-    case Con{Edit{_, o, p}, rest}:
+    case Con{Be.Edit{_, o, p}, rest}:
       Edits.labels(rest, Lb.Labels.less(Ob.Place, Maybe.labels(o), Lb.Labels.more(Ob.Place, Maybe.labels(p), ls)))
 
 def Edit.member(p: Maybe<&2, Ob.Obj>, m: Maybe<&2, Member>) -> Maybe<&2, Member>:
@@ -1207,11 +1184,11 @@ def Edit.member(p: Maybe<&2, Ob.Obj>, m: Maybe<&2, Member>) -> Maybe<&2, Member>
     case None{}:
       None{}
 
-def Edits.members(es: List<&2, Edit>, +ms: Hm.Homes<Member>) -> Hm.Homes<Member>:
+def Edits.members(es: List<&2, Be.Edit<Ob.Obj>>, +ms: Hm.Homes<Member>) -> Hm.Homes<Member>:
   match es:
     case Nil{}:
       ms
-    case Con{Edit{+h, _, p}, rest}:
+    case Con{Be.Edit{+h, _, p}, rest}:
       Edits.members(rest, Hm.Homes.set(Member, h, Edit.member(p, Hm.Homes.get(Member, h, ms)), ms))
 
 def Maybe.count(o: Maybe<&2, Ob.Obj>) -> Nat:
@@ -1222,11 +1199,11 @@ def Maybe.count(o: Maybe<&2, Ob.Obj>) -> Nat:
       0n
 
 # how many functions there are after the edits es, when there were n
-def Edits.count(es: List<&2, Edit>, n: Nat) -> Nat:
+def Edits.count(es: List<&2, Be.Edit<Ob.Obj>>, n: Nat) -> Nat:
   match es:
     case Nil{}:
       n
-    case Con{Edit{_, o, p}, rest}:
+    case Con{Be.Edit{_, o, p}, rest}:
       Edits.count(rest, Nat.sub(Nat.add(n, Maybe.count(p)), Maybe.count(o)))
 
 def Maybe.funcs(h: Nt.Home, o: Maybe<&2, Ob.Obj>, r: List<&2, Func>) -> List<&2, Func>:
@@ -1317,11 +1294,11 @@ def Maybe.news(+h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>, r: List<
       Home.funcs(h, q, r)
 
 # the functions of the homes of the edits that are not what they were: the pages have the others
-def Edits.sets(es: List<&2, Edit>) -> List<&2, Func>:
+def Edits.sets(es: List<&2, Be.Edit<Ob.Obj>>) -> List<&2, Func>:
   match es:
     case Nil{}:
       Nil{}
-    case Con{Edit{h, o, p}, rest}:
+    case Con{Be.Edit{h, o, p}, rest}:
       Maybe.news(h, o, p, Edits.sets(rest))
 
 def Funcs.from.if(before: Bool, f: Func, r: List<&2, Func>) -> List<&2, Func>:
@@ -1352,11 +1329,11 @@ def Edits.cuts.if(none: Bool, h: Nt.Home, o: Maybe<&2, Ob.Obj>, n: Nat, r: List<
       List.append(&2, Func, Funcs.from(Maybe.funcs(h, o, Nil{}), n), r)
 
 # the functions that they had, and have no more
-def Edits.cuts(es: List<&2, Edit>) -> List<&2, Func>:
+def Edits.cuts(es: List<&2, Be.Edit<Ob.Obj>>) -> List<&2, Func>:
   match es:
     case Nil{}:
       Nil{}
-    case Con{Edit{h, +o, p}, rest}:
+    case Con{Be.Edit{h, +o, p}, rest}:
       +n = Maybe.count(p)
       Edits.cuts.if(Nat.is_le(Maybe.count(o), n), h, o, n, Edits.cuts(rest))
 
@@ -1513,7 +1490,7 @@ def Part.puts(p: Part, +q: Part, r: List<&2, Put>) -> List<&2, Put>:
 # the program l after the edits es, from o: ps: the functions with a new number; cs: the
 # changes of the pages
 type Step is Data:
-  Step{o: Linked, l: Linked, es: List<&2, Edit>, ps: List<&2, Put>, cs: Changes}
+  Step{o: Linked, l: Linked, es: List<&2, Be.Edit<Ob.Obj>>, ps: List<&2, Put>, cs: Changes}
 
 def Step.linked(s: Step) -> Linked:
   match s:
@@ -1529,7 +1506,7 @@ def Linked.numbered(l: Linked, ps: List<&2, Put>) -> Linked:
 def Linked.puts(+o: Linked, +l: Linked, cs: Changes, deep: Nat) -> List<&2, Put>:
   Pages.puts(deep, Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l), Part.puts(Linked.over(o), Linked.over(l), Nil{}))
 
-def Step.of(+o: Linked, +l: Linked, es: List<&2, Edit>, +cs: Changes, deep: Nat) -> Step:
+def Step.of(+o: Linked, +l: Linked, es: List<&2, Be.Edit<Ob.Obj>>, +cs: Changes, deep: Nat) -> Step:
   +ps = Linked.puts(o, l, cs, deep)
   Step{o, Linked.numbered(l, ps), es, ps, cs}
 
@@ -1541,12 +1518,12 @@ def Linked.with(l: Linked, +t: Pages, +cs: Changes, +deep: Nat) -> Linked:
       Linked{rt, ms, ls, n, Pages.change(deep, t, cs, U32.to_nat(Form.count(f)), 0, Layout{U32.from_nat(Runtime.end(rt)), Form.places(f)}, deep)}
 
 # o with the runtime rt after the edits es, but for the pages and the numbers
-def Linked.edited(o: Linked, +rt: Ob.Obj, +es: List<&2, Edit>) -> Linked:
+def Linked.edited(o: Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> Linked:
   match o:
     case Linked{old, ms, ls, n, t}:
       Linked{rt, Members.zero(Edits.cuts(es), Edits.members(es, ms)), Lb.Labels.less(Ob.Place, Obj.labels(old), Lb.Labels.more(Ob.Place, Obj.labels(rt), Edits.labels(es, ls))), Edits.count(es, n), t}
 
-def Step.on(+o: Linked, +l: Linked, +es: List<&2, Edit>, +deep: Nat) -> Step:
+def Step.on(+o: Linked, +l: Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat) -> Step:
   +cs = Pages.changes(Linked.pages(o), Linked.width(o), Linked.width(l), Edits.cuts(es), Edits.sets(es), deep)
   Step.of(o, Linked.with(l, Linked.pages(o), cs, deep), es, cs, deep)
 
@@ -1569,22 +1546,22 @@ def Homes.all(+ms: Hm.Homes<Member>) -> List<&2, Nt.Home>:
       Trie.homes(Nt.Side.call{}, cs, Hm.Homes{cs, vs, ts}, Trie.homes(Nt.Side.value{}, vs, Hm.Homes{cs, vs, ts}, Trie.homes(Nt.Side.tree{}, ts, Hm.Homes{cs, vs, ts}, Nil{})))
 
 # the edits that make the homes hs of ms out of nothing
-def Homes.edits(hs: List<&2, Nt.Home>, +ms: Hm.Homes<Member>) -> List<&2, Edit>:
+def Homes.edits(hs: List<&2, Nt.Home>, +ms: Hm.Homes<Member>) -> List<&2, Be.Edit<Ob.Obj>>:
   match hs:
     case Nil{}:
       Nil{}
     case Con{+h, rest}:
-      Con{Edit{h, None{}, Member.obj(Hm.Homes.get(Member, h, ms))}, Homes.edits(rest, ms)}
+      Con{Be.Edit{h, None{}, Member.obj(Hm.Homes.get(Member, h, ms))}, Homes.edits(rest, ms)}
 
 # the program m, from no program
-def Step.whole(+m: Linked, +es: List<&2, Edit>, deep: Nat) -> Step:
+def Step.whole(+m: Linked, +es: List<&2, Be.Edit<Ob.Obj>>, deep: Nat) -> Step:
   Step.on(Linked.empty(), Linked.edited(Linked.empty(), Linked.runtime(m), es), es, deep)
 
 # the program m, which is made again
 def Step.anew(+m: Linked, deep: Nat) -> Step:
   Step.whole(m, Homes.edits(Hm.Homes.once(Homes.all(Linked.members(m)), Hm.Homes.none(Unit)), Linked.members(m)), deep)
 
-def Step.if(same: Bool, l: Linked, +m: Linked, es: List<&2, Edit>, deep: Nat) -> Step:
+def Step.if(same: Bool, l: Linked, +m: Linked, es: List<&2, Be.Edit<Ob.Obj>>, deep: Nat) -> Step:
   match same:
     case True{}:
       Step.on(l, m, es, deep)
@@ -1607,7 +1584,7 @@ def Step.again(keeps: Bool, s: Step, deep: Nat) -> Step:
 
 # the program l with the runtime rt after the edits es. It is made again when the first
 # number of the pages or their size is another one, and when the names are short
-def Linked.step(+l: Linked, rt: Ob.Obj, +es: List<&2, Edit>) -> Step:
+def Linked.step(+l: Linked, rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> Step:
   +m = Linked.edited(l, rt, es)
   +s = Step.if(Bool.or(Nat.is_eq(Linked.count(l), 0n), Layout.is_eq(Linked.layout(l), Linked.layout(m))), l, m, es, Pages.depth())
   Step.again(Step.keeps(s), s, Pages.depth())

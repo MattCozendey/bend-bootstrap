@@ -17,6 +17,7 @@ import ./impl.bend as Lk
 import ../../shared/homes.bend as Hm
 import ../../shared/label.bend as Lb
 import ../../shared/parts.bend as Pt
+import ../../shared/backend.bend as Be
 
 # Programs
 # --------
@@ -26,7 +27,7 @@ def Part() -> Data:
   Pt.Part<Ob.Obj>
 
 def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
-  Cmp.is_eq(Lk.Home.cmp(h, i))
+  Cmp.is_eq(Hm.Home.cmp(h, i))
 
 def Parts.find.if(it: Bool, o: Ob.Obj, rest: Unit -> Maybe<&2, Ob.Obj>) -> Maybe<&2, Ob.Obj>:
   match it:
@@ -52,12 +53,12 @@ def Parts.are_new(ps: List<&2, Part>, qs: List<&2, Part>) -> Bool:
       +rs = qs
       Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, Parts.find(rs, h))), Parts.are_new(rest, Con{Pt.Part{h, o}, rs}))
 
-def Parts.edits(ps: List<&2, Part>) -> List<&2, Lk.Edit>:
+def Parts.edits(ps: List<&2, Part>) -> List<&2, Be.Edit<Ob.Obj>>:
   match ps:
     case Nil{}:
       Nil{}
     case Con{Pt.Part{h, o}, rest}:
-      Con{Lk.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
+      Con{Be.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
 
 # the program of the homes ps. rt: the object of the runtime
 def Parts.linked(rt: Ob.Obj, ps: List<&2, Part>) -> Lk.Linked:

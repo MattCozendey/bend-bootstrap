@@ -40,8 +40,8 @@ def Book.get(b: Bui.Book, h: Nt.Home) -> Wk.Got<Bui.Book, Ob.Obj>:
 # --------
 
 # the homes ts of hs are all new
-def Edits.new(ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
-  Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), ts, hs, r)
+def Edits.new(ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, r: List<&2, Be.Edit<Ob.Obj>>) -> List<&2, Be.Edit<Ob.Obj>>:
+  Be.Edits.new(Ob.Obj, ts, hs, r)
 
 # the program of the walk w, from nothing
 def Walk.step(w: Wk.Walk<Bui.Book, Ob.Obj>, rt: Ob.Obj) -> Lk.Step:

@@ -11,6 +11,7 @@ import ../impl.bend as Lk
 import ../../../shared/homes.bend as Hm
 import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
+import ../../../shared/backend.bend as Be
 
 def Same(a: Lk.Linked, b: Lk.Linked) -> Data:
   match a b:
@@ -38,11 +39,11 @@ def eq(a: Lk.Linked, b: Lk.Linked, h: Same(a, b)) -> {a == b : Lk.Linked}:
 # of the pages, whose depth is a constant in Linked.step.
 
 # whether a step can start from the program l
-def Starts(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> Bool:
+def Starts(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> Bool:
   Bool.or(Nat.is_eq(Lk.Linked.count(l), 0n), Lk.Layout.is_eq(Lk.Linked.layout(l), Lk.Linked.layout(Lk.Linked.edited(l, rt, es))))
 
 # the homes of the program m as the edits that make it
-def Again(+m: Lk.Linked) -> List<&2, Lk.Edit>:
+def Again(+m: Lk.Linked) -> List<&2, Be.Edit<Ob.Obj>>:
   Lk.Homes.edits(Hm.Homes.once(Lk.Homes.all(Lk.Linked.members(m)), Hm.Homes.none(Unit)), Lk.Linked.members(m))
 
 # m is made from nothing
@@ -50,16 +51,16 @@ def Anew(+m: Lk.Linked, +deep: Nat) -> Lk.Step:
   Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), Lk.Linked.runtime(m), Again(m)), Again(m), deep)
 
 # the step before the look at the names
-def Tried(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat) -> Lk.Step:
+def Tried(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat) -> Lk.Step:
   Lk.Step.if(Starts(l, rt, es), l, Lk.Linked.edited(l, rt, es), es, deep)
 
-def step.is(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Lk.Linked.step(l, rt, es) == Lk.Step.again(Lk.Step.keeps(Tried(l, rt, es, Lk.Pages.depth())), Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth()) : Lk.Step}:
+def step.is(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Lk.Linked.step(l, rt, es) == Lk.Step.again(Lk.Step.keeps(Tried(l, rt, es, Lk.Pages.depth())), Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth()) : Lk.Step}:
   {==}
 
-def step.true(+l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat) -> {Lk.Step.on(l, m, es, deep) == Lk.Step.if(True{}, l, m, es, deep) : Lk.Step}:
+def step.true(+l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat) -> {Lk.Step.on(l, m, es, deep) == Lk.Step.if(True{}, l, m, es, deep) : Lk.Step}:
   {==}
 
-def step.false(+l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat) -> {Anew(m, deep) == Lk.Step.if(False{}, l, m, es, deep) : Lk.Step}:
+def step.false(+l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat) -> {Anew(m, deep) == Lk.Step.if(False{}, l, m, es, deep) : Lk.Step}:
   {==}
 
 def again.true(+s: Lk.Step, +deep: Nat) -> {s == Lk.Step.again(True{}, s, deep) : Lk.Step}:
@@ -72,11 +73,11 @@ def again.false(+s: Lk.Step, +deep: Nat) -> {Anew(Lk.Step.linked(s), deep) == Lk
 def anew.keeps(+m: Lk.Linked, +deep: Nat) -> {True{} == Lk.Step.keeps(Anew(m, deep)) : Bool}:
   {==}
 
-def tried.on(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, e: {Starts(l, rt, es) == True{} : Bool}) -> {Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, deep) == Tried(l, rt, es, deep) : Lk.Step}:
+def tried.on(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, e: {Starts(l, rt, es) == True{} : Bool}) -> {Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, deep) == Tried(l, rt, es, deep) : Lk.Step}:
   %Equal.sym(Bool, Starts(l, rt, es), True{}, e) : {Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, deep) == Lk.Step.if(_, l, Lk.Linked.edited(l, rt, es), es, deep) : Lk.Step}
   step.true(l, Lk.Linked.edited(l, rt, es), es, deep)
 
-def tried.new(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, e: {Starts(l, rt, es) == False{} : Bool}) -> {Anew(Lk.Linked.edited(l, rt, es), deep) == Tried(l, rt, es, deep) : Lk.Step}:
+def tried.new(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, e: {Starts(l, rt, es) == False{} : Bool}) -> {Anew(Lk.Linked.edited(l, rt, es), deep) == Tried(l, rt, es, deep) : Lk.Step}:
   %Equal.sym(Bool, Starts(l, rt, es), False{}, e) : {Anew(Lk.Linked.edited(l, rt, es), deep) == Lk.Step.if(_, l, Lk.Linked.edited(l, rt, es), es, deep) : Lk.Step}
   step.false(l, Lk.Linked.edited(l, rt, es), es, deep)
 
@@ -94,28 +95,28 @@ def renamed(+s: Lk.Step, +t: Lk.Step, +deep: Nat, +e: {s == t : Lk.Step}, k: {Lk
   {==}
 
 # FACT: a step from a program with the same layout, or with no function, whose names stay
-def step.on(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +e: {Starts(l, rt, es) == True{} : Bool}, k: {Lk.Step.keeps(Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth())) == True{} : Bool}) ->
+def step.on(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +e: {Starts(l, rt, es) == True{} : Bool}, k: {Lk.Step.keeps(Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth())) == True{} : Bool}) ->
   {Lk.Linked.step(l, rt, es) == Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth()) : Lk.Step}:
   Equal.trans(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(Tried(l, rt, es, Lk.Pages.depth())), Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth()), Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth()),
     step.is(l, rt, es), kept(Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth()), Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth(), tried.on(l, rt, es, Lk.Pages.depth(), e), k))
 
 # FACT: when not all names stay, it is made again
-def step.named(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +e: {Starts(l, rt, es) == True{} : Bool}, k: {Lk.Step.keeps(Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth())) == False{} : Bool}) ->
+def step.named(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +e: {Starts(l, rt, es) == True{} : Bool}, k: {Lk.Step.keeps(Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth())) == False{} : Bool}) ->
   {Lk.Linked.step(l, rt, es) == Anew(Lk.Step.linked(Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth())), Lk.Pages.depth()) : Lk.Step}:
   Equal.trans(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(Tried(l, rt, es, Lk.Pages.depth())), Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth()), Anew(Lk.Step.linked(Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth())), Lk.Pages.depth()),
     step.is(l, rt, es), renamed(Lk.Step.on(l, Lk.Linked.edited(l, rt, es), es, Lk.Pages.depth()), Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth(), tried.on(l, rt, es, Lk.Pages.depth(), e), k))
 
 # FACT: a step to another layout starts from nothing
-def step.new(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +e: {Starts(l, rt, es) == False{} : Bool}) ->
+def step.new(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +e: {Starts(l, rt, es) == False{} : Bool}) ->
   {Lk.Linked.step(l, rt, es) == Anew(Lk.Linked.edited(l, rt, es), Lk.Pages.depth()) : Lk.Step}:
   Equal.trans(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(Tried(l, rt, es, Lk.Pages.depth())), Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth()), Anew(Lk.Linked.edited(l, rt, es), Lk.Pages.depth()),
     step.is(l, rt, es), kept(Anew(Lk.Linked.edited(l, rt, es), Lk.Pages.depth()), Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth(), tried.new(l, rt, es, Lk.Pages.depth(), e),
       Equal.sym(Bool, True{}, Lk.Step.keeps(Anew(Lk.Linked.edited(l, rt, es), Lk.Pages.depth())), anew.keeps(Lk.Linked.edited(l, rt, es), Lk.Pages.depth()))))
 
-def empty.starts(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Starts(Lk.Linked.empty(), rt, es) == True{} : Bool}:
+def empty.starts(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Starts(Lk.Linked.empty(), rt, es) == True{} : Bool}:
   {==}
 
-def empty.keeps(+m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat) -> {Lk.Step.keeps(Lk.Step.on(Lk.Linked.empty(), m, es, deep)) == True{} : Bool}:
+def empty.keeps(+m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat) -> {Lk.Step.keeps(Lk.Step.on(Lk.Linked.empty(), m, es, deep)) == True{} : Bool}:
   {==}
 
 def parts.same(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))) == Nb.Parts.linked(rt, ps) : Lk.Linked}:

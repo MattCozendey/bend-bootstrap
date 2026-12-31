@@ -33,12 +33,14 @@ import ./laws.bend as La
 import ./turn_homes.bend as Th
 import ./host_turn.bend as T
 import ./host_good.bend as Gd
+import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/homes.bend as Hm
 
 # One step
 # --------
 
 # the new number of a function, its place now and its place before
-def step.rel(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: Sa.Paged(deep, g, o),
+def step.rel(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: Sa.Paged(deep, g, o),
   +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) ->
   Re.Rel(Me.Last(T.Ps(o, rt, es, deep), F.Fn(h, u, c0)), Mb.Nums(deep, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), F.Fn(h, u, c0)), Mb.Nums(deep, o, F.Fn(h, u, c0))):
   match o:
@@ -78,14 +80,14 @@ def past.of(p: G.Obj(), +h: Nt.Home, +u: Nat, e: {E.Of(p, h, u) == None{} : E.On
       Ls.get.past(Ob.Body, Lk.Obj.bodies(q), u, Pa.its.none(List.get(&2, Ob.Body, Lk.Obj.bodies(q), u), h, u, e))
 
 # m: the edit of the home h
-def gone.if(m: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(g), s: E.Says(es, g, h, u, c, m), +e: {Sa.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) ->
+def gone.if(m: E.Edit(), +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(g), s: E.Says(es, g, h, u, c, m), +e: {Sa.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) ->
   {Sa.Fun(g, h, u) == None{} : E.One()}:
   match m:
     case None{}:
       (_, s1) = s
       (_, a) = s1
       (%a : {E.Of(_, h, u) == None{} : E.One()}; %G.edits.get(es, g, h, gi) : {E.Of(_, h, u) == None{} : E.One()}; e)
-    case Some{Lk.Edit{_, +o, +p}}:
+    case Some{Be.Edit{_, +o, +p}}:
       (_, s1) = s
       (c1, s2) = s1
       (a, b) = s2
@@ -93,7 +95,7 @@ def gone.if(m: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: N
       late.false(Nat.is_lt(u, Lk.Maybe.count(p)), E.Of(o, h, u), past.of(p, h, u, (%a : {E.Of(_, h, u) == None{} : E.One()}; %G.edits.get(es, g, h, gi) : {E.Of(_, h, u) == None{} : E.One()}; e)), (%c1 : {_ == None{} : E.One()}; n))
 
 # FACT: a function that is not there after some edits, and was not cut, was not there before
-def gone(+es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(g), +fr: E.Fair(es, g), +e: {Sa.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) -> {Sa.Fun(g, h, u) == None{} : E.One()}:
+def gone(+es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(g), +fr: E.Fair(es, g), +e: {Sa.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) -> {Sa.Fun(g, h, u) == None{} : E.One()}:
   gone.if(E.Edited(es, h), es, g, h, u, c, gi, E.says(es, g, h, u, c, fr), e, n)
 
 # Turns
@@ -135,7 +137,7 @@ def turn.rel(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turn
   step.rel(Tn.Turns.linked(Con{u, ts}), deep, Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.homes(Con{u, ts}), h, w, c, Gd.g.deep(deep, Tn.Turns.linked(Con{u, ts}), Tn.Turn.runtime(u), Tn.Turns.homes(Con{u, ts}), ok), Th.turns.is(Con{u, ts}), Gd.right.fair(t, Con{u, ts}, r),
     kept.starts(deep, t, Con{u, ts}, k), Gd.g.paged(deep, Tn.Turns.linked(Con{u, ts}), Tn.Turn.runtime(u), Tn.Turns.homes(Con{u, ts}), ok), edited.few(deep, t, Con{u, ts}, g, Gd.few(t, Con{u, ts}, r)))
 
-def all.where(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +e: {Cmp.is_eq(Lk.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}, +g: W.Good(deep, l)) -> {Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), z), 0) == Mb.Number(Mb.Nums(deep, l, z)) : U32}:
+def all.where(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +e: {Cmp.is_eq(Hm.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}, +g: W.Good(deep, l)) -> {Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), z), 0) == Mb.Number(Mb.Nums(deep, l, z)) : U32}:
   Equal.sym(U32, Mb.Number(Mb.Nums(deep, l, z)), Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), z), 0), Mb.number.where(deep, l, z, e, g))
 
 # the number of a function is that of its place

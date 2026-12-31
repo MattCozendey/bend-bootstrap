@@ -26,6 +26,7 @@ import ./prog_looked.bend as Pl
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../core.bend as Co
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/homes.bend as Hm
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -211,27 +212,27 @@ def homes.in(m: En.Moves, +r: Homes(), +s: Nt.Side, +k: Name(), e: T(Bool.or(Has
             y => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h), in.l(hs, r, h, y))),
           b => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h), in.r(hs, r, h, b)))))
 
-def edits.keep(es: List<&2, Lk.Edit>, +r: Homes(), +h: Nt.Home, e: T(En.Homes.are_in(r, h))) -> T(En.Homes.are_in(En.Edits.homes(es, r), h)):
+def edits.keep(es: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, e: T(En.Homes.are_in(r, h))) -> T(En.Homes.are_in(En.Edits.homes(es, r), h)):
   match es:
     case Nil{}:
       e
-    case Con{Lk.Edit{+i, _, _}, +rest}:
+    case Con{Be.Edit{+i, _, _}, +rest}:
       edits.keep(rest, Con{i, r}, h, Po.homes.tail(i, r, h, e))
 
-def edits.in.if(b: Bool, +i: Nt.Home, +o: Maybe<&2, Ob.Obj>, +p: Maybe<&2, Ob.Obj>, +rest: List<&2, Lk.Edit>, +r: Homes(), +h: Nt.Home, eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, e: T(Maybe.is_some(&2, Lk.Edit, E.Edited.if(b, Lk.Edit{i, o, p}, E.Edited(rest, h)))),
-  ih: T(Maybe.is_some(&2, Lk.Edit, E.Edited(rest, h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h)):
+def edits.in.if(b: Bool, +i: Nt.Home, +o: Maybe<&2, Ob.Obj>, +p: Maybe<&2, Ob.Obj>, +rest: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, eb: {Cmp.is_eq(Hm.Home.cmp(h, i)) == b : Bool}, e: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited.if(b, Be.Edit{i, o, p}, E.Edited(rest, h)))),
+  ih: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited(rest, h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h)):
   match b:
     case True{}:
-      edits.keep(rest, Con{i, r}, h, Po.homes.head(i, r, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), eb)) : T(Nt.Home.is_eq(_, h)); Same.home.refl(h))))
+      edits.keep(rest, Con{i, r}, h, Po.homes.head(i, r, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Hm.Home.cmp(h, i), eb)) : T(Nt.Home.is_eq(_, h)); Same.home.refl(h))))
     case False{}:
       ih(e)
 
-def edits.in(es: List<&2, Lk.Edit>, +r: Homes(), +h: Nt.Home, e: T(Maybe.is_some(&2, Lk.Edit, E.Edited(es, h)))) -> T(En.Homes.are_in(En.Edits.homes(es, r), h)):
+def edits.in(es: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, e: T(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited(es, h)))) -> T(En.Homes.are_in(En.Edits.homes(es, r), h)):
   match es:
     case Nil{}:
       K.ff(T(En.Homes.are_in(r, h)), e)
-    case Con{Lk.Edit{+i, +o, +p}, +rest}:
-      edits.in.if(Cmp.is_eq(Lk.Home.cmp(h, i)), i, o, p, rest, r, h, {==}, e, x => edits.in(rest, Con{i, r}, h, x))
+    case Con{Be.Edit{+i, +o, +p}, +rest}:
+      edits.in.if(Cmp.is_eq(Hm.Home.cmp(h, i)), i, o, p, rest, r, h, {==}, e, x => edits.in(rest, Con{i, r}, h, x))
 
 def none.of(-A: Data, m: Maybe<&2, A>, h: {Maybe.is_some(&2, A, m) == False{} : Bool}) -> {m == None{} : Maybe<&2, A>}:
   match m:
@@ -246,26 +247,26 @@ def clash(-hs: Homes(), -h: Nt.Home, a: T(En.Homes.are_in(hs, h)), n: {En.Homes.
   n
 
 # the homes that go out when no label has another number. ps, fs: the new numbers and the cuts
-def Out(+es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes()) -> Homes():
+def Out(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes()) -> Homes():
   En.Moves.homes(En.Puts.moves(ps, us, En.Funcs.moves(Lk.Edits.cuts(es), us, En.Moves{Co.Picked.empty(), Nil{}})), En.Edits.homes(es, os))
 
 def start.good() -> Good(En.Moves{Co.Picked.empty(), Nil{}}):
   St.good.empty()
 
 # FACT: a home that stays has no edit
-def quiet.edit(+es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}) -> {E.Edited(es, Nt.Home.def{s, k}) == None{} : E.Edit()}:
+def quiet.edit(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}) -> {E.Edited(es, Nt.Home.def{s, k}) == None{} : E.Edit()}:
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +m = En.Puts.moves(ps, us, En.Funcs.moves(Lk.Edits.cuts(es), us, En.Moves{Co.Picked.empty(), Nil{}}))
-  none.of(Lk.Edit, E.Edited(es, h), E.not.by(Maybe.is_some(&2, Lk.Edit, E.Edited(es, h)), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.r(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), edits.in(es, os, h, e))), n)))
+  none.of(Be.Edit<Ob.Obj>, E.Edited(es, h), E.not.by(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited(es, h)), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.r(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), edits.in(es, os, h, e))), n)))
 
 # FACT: and it is not odd
-def quiet.odd(+es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}) -> {En.Homes.are_in(os, Nt.Home.def{s, k}) == False{} : Bool}:
+def quiet.odd(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}) -> {En.Homes.are_in(os, Nt.Home.def{s, k}) == False{} : Bool}:
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +m = En.Puts.moves(ps, us, En.Funcs.moves(Lk.Edits.cuts(es), us, En.Moves{Co.Picked.empty(), Nil{}}))
   E.not.by(En.Homes.are_in(os, h), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.r(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), edits.keep(es, os, h, e))), n))
 
 # FACT: a function that it can name was not cut
-def quiet.cut(+es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}, +j: Nt.Home, +w: Nat, +c: Ob.Body, +a: T(Near(j, w, us, s, k))) ->
+def quiet.cut(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}, +j: Nt.Home, +w: Nat, +c: Ob.Body, +a: T(Near(j, w, us, s, k))) ->
   {E.In(Lk.Edits.cuts(es), F.Fn(j, w, c)) == None{} : E.One()}:
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +m0 = {En.Moves{Co.Picked.empty(), Nil{}} : En.Moves}
@@ -275,7 +276,7 @@ def quiet.cut(+es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +o
     puts.keep(ps, us, m1, s, k, funcs.in(Lk.Edits.cuts(es), us, m0, s, k, j, w, c, start.good(), a, e)))), n)))
 
 # FACT: and it got no new number
-def quiet.put(+es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}, +j: Nt.Home, +w: Nat, +c: Ob.Body, +a: T(Near(j, w, us, s, k))) ->
+def quiet.put(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}, +j: Nt.Home, +w: Nat, +c: Ob.Body, +a: T(Near(j, w, us, s, k))) ->
   {Me.Last(ps, F.Fn(j, w, c)) == None{} : Maybe<&2, U32>}:
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +m0 = {En.Moves{Co.Picked.empty(), Nil{}} : En.Moves}

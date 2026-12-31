@@ -14,6 +14,8 @@ import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_looks.bend as L
 import ./host_fns.bend as Fn
+import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/Wasm/Object/impl.bend as Ob
 
 # The patches
 # -----------
@@ -56,7 +58,7 @@ def low.is(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +n: Lk.Nam
     L.tree.walk(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, [L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}], r))
 
 # FACT
-def patches.is(+o: Lk.Linked, +l: Lk.Linked, -es: List<&2, Lk.Edit>, -ps: List<&2, Lk.Put>, +cs: Lk.Changes, +hs: Fn.Homes()) -> {Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, hs) == Sent(Lk.Pages.depth(), o, l, cs, hs) : A.Patches()}:
+def patches.is(+o: Lk.Linked, +l: Lk.Linked, -es: List<&2, Be.Edit<Ob.Obj>>, -ps: List<&2, Lk.Put>, +cs: Lk.Changes, +hs: Fn.Homes()) -> {Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, hs) == Sent(Lk.Pages.depth(), o, l, cs, hs) : A.Patches()}:
   Equal.cong(A.Patches(), A.Patches(), x => Heads(l, Starts(o, l, x)),
     Lk.Part.patch(Old.starts(o), Lk.Linked.first(l), Lk.Linked.naming(l), Lk.Pages.patches(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), Lk.Linked.naming(l), Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), Lk.Linked.over(l), Lk.Linked.naming(l), Fns(o, l, hs)))),
     Low(Lk.Pages.depth(), o, l, cs, hs), low.is(Lk.Pages.depth(), o, l, cs, Lk.Linked.naming(l), Fns(o, l, hs)))

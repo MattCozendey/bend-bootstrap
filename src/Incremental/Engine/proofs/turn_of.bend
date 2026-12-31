@@ -76,53 +76,53 @@ def stay.after(g: G.Reg(), +lb: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +la:
 # --------
 
 # the step from the program of the turns us
-def Step(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +us: Tn.Turns()) -> Lk.Step:
+def Step(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +us: Tn.Turns()) -> Lk.Step:
   Lk.Linked.step(Tn.Turns.linked(us), rt, es)
 
-def The(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +st: En.Engine, +os: List<&2, Nt.Home>) -> Tn.Turn:
+def The(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +st: En.Engine, +os: List<&2, Nt.Home>) -> Tn.Turn:
   Tn.Turn{rt, es, En.Engine.users(st), os}
 
 # the program after it
-def Homes(+es: List<&2, Lk.Edit>, +us: Tn.Turns()) -> G.Reg():
+def Homes(+es: List<&2, Be.Edit<Ob.Obj>>, +us: Tn.Turns()) -> G.Reg():
   G.Reg.edits(es, Tn.Turns.homes(us))
 
-def Last(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns()) -> Co.Last<Ob.Obj, Lk.Linked>:
+def Last(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns()) -> Co.Last<Ob.Obj, Lk.Linked>:
   Co.Last{Lk.Step.linked(Step(rt, es, us)), hs, k, Ob.Obj.homes(rt, Nil{}), os, Co.Picked.empty()}
 
-def linked.is(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +st: En.Engine, +os: List<&2, Nt.Home>, +us: Tn.Turns()) -> {Lk.Step.linked(Step(rt, es, us)) == Tn.Turns.linked(Con{The(rt, es, st, os), us}) : Lk.Linked}:
+def linked.is(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +st: En.Engine, +os: List<&2, Nt.Home>, +us: Tn.Turns()) -> {Lk.Step.linked(Step(rt, es, us)) == Tn.Turns.linked(Con{The(rt, es, st, os), us}) : Lk.Linked}:
   {==}
 
-def patches.is(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +st: En.Engine, +os: List<&2, Nt.Home>, +us: Tn.Turns()) -> {Lk.Step.patches(Step(rt, es, us), En.Step.homes(Step(rt, es, us), En.Engine.users(st), os)) == Tn.Turn.patches(The(rt, es, st, os), us) : List<&2, Lk.Patch>}:
+def patches.is(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +st: En.Engine, +os: List<&2, Nt.Home>, +us: Tn.Turns()) -> {Lk.Step.patches(Step(rt, es, us), En.Step.homes(Step(rt, es, us), En.Engine.users(st), os)) == Tn.Turn.patches(The(rt, es, st, os), us) : List<&2, Lk.Patch>}:
   {==}
 
 # what the new program is of the book, and what the engine st has of it
-def Good(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +st: En.Engine, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns()) -> Data:
+def Good(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +st: En.Engine, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns()) -> Data:
   K.P2(E.Fair(es, Tn.Turns.homes(us)), K.P2(Tn.Chosen(The(rt, es, st, os), us), K.P2(Tn.Right(us), K.P2(La.Program(Homes(es, us), hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds),
     K.P2(Tn.Odd(Homes(es, us), os), La.Stay(Homes(es, us), Last(rt, es, os, hs, k, us), st))))))
 
-def good.fair(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Lk.Edit>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> E.Fair(es, Tn.Turns.homes(us)):
+def good.fair(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Be.Edit<Ob.Obj>>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> E.Fair(es, Tn.Turns.homes(us)):
   (r, _) = q
   r
 
-def good.chosen(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Lk.Edit>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> Tn.Chosen(The(rt, es, st, os), us):
+def good.chosen(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Be.Edit<Ob.Obj>>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> Tn.Chosen(The(rt, es, st, os), us):
   (_, q1) = q
   (r, _) = q1
   r
 
-def good.right(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Lk.Edit>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> Tn.Right(us):
+def good.right(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Be.Edit<Ob.Obj>>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> Tn.Right(us):
   (_, q1) = q
   (_, q2) = q1
   (r, _) = q2
   r
 
-def good.program(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Lk.Edit>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> La.Program(Homes(es, us), hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds):
+def good.program(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Be.Edit<Ob.Obj>>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> La.Program(Homes(es, us), hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds):
   (_, q1) = q
   (_, q2) = q1
   (_, q3) = q2
   (r, _) = q3
   r
 
-def kept.in(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +st: En.Engine, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns(), g: Good(n, ds, st, rt, es, os, hs, k, us), fits: {Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))) == True{} : Bool}) ->
+def kept.in(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +st: En.Engine, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns(), g: Good(n, ds, st, rt, es, os, hs, k, us), fits: {Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))) == True{} : Bool}) ->
   La.Kept.in(Con{The(rt, es, st, os), us}, Last(rt, es, os, hs, k, us), After(Ob.Obj, Ob.Obj, Lk.Linked, st, Last(rt, es, os, hs, k, us))):
   (fair, r1) = g
   (chosen, r2) = r1
@@ -135,14 +135,14 @@ def kept.in(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +st: En.Engine, +rt: Ob.
   +la = Last(rt, es, os, hs, k, us)
   (linked.is(rt, es, st, os, us), ((fair, ((%linked.is(rt, es, st, os, us) : {Lk.Linked.fits(_) == True{} : Bool}; fits), (chosen, right))), (odd, ({==}, (St.good.empty(), (table, stay.after(Homes(es, us), la, st, la, st2)))))))
 
-def kept(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +g: Op.Ops(Ob.Obj, Lk.Linked), +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns(), q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us), fits: {Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))) == True{} : Bool}) ->
+def kept(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +g: Op.Ops(Ob.Obj, Lk.Linked), +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns(), q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us), fits: {Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))) == True{} : Bool}) ->
   La.Kept(n, Con{Op.Op.last{False{}, Last(rt, es, os, hs, k, us)}, g}, Con{The(rt, es, Op.run(g, n), os), us}):
   +st = Op.run(g, n)
   +la = Last(rt, es, os, hs, k, us)
   %Equal.sym(Co.Last<Ob.Obj, Lk.Linked>, En.Engine.last(After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)), la, after.last(Ob.Obj, Ob.Obj, Lk.Linked, st, la)) : La.Kept.in(Con{The(rt, es, st, os), us}, _, After(Ob.Obj, Ob.Obj, Lk.Linked, st, la))
   kept.in(n, ds, st, rt, es, os, hs, k, us, q, fits)
 
-def unless.kept(b: Bool, +n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +g: Op.Ops(Ob.Obj, Lk.Linked), +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns(), q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us), e: {Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))) == b : Bool}) ->
+def unless.kept(b: Bool, +n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +g: Op.Ops(Ob.Obj, Lk.Linked), +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns(), q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us), e: {Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))) == b : Bool}) ->
   La.Unless(Bool.not(b), La.Kept(n, Con{Op.Op.last{False{}, Last(rt, es, os, hs, k, us)}, g}, Con{The(rt, es, Op.run(g, n), os), us})):
   match b:
     case True{}:
@@ -157,7 +157,7 @@ def fresh(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +g: G.Reg(), +hs: Hm.Homes
   +f = Op.Seed.fuel(Ob.Obj, n)
   La.one_program(f, ds, Ob.Obj.homes(La.Start(r0, f, ds), Nil{}), g, hs, La.Fresh.homes(r0, f, ds), La.Walk.table(Ob.Obj, Bd.Book, La.Fresh.walk(r0, f, ds)), (%e : La.Program(g, hs, Ob.Obj.homes(_, Nil{}), f, ds); p), La.the_fresh_program(r0, f, ds))
 
-def good.stay(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Lk.Edit>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> La.Stay(Homes(es, us), Last(rt, es, os, hs, k, us), st):
+def good.stay(-n: Op.Seed<Ob.Obj>, -ds: List<&2, Bk.Def>, -st: En.Engine, -rt: Ob.Obj, -es: List<&2, Be.Edit<Ob.Obj>>, -os: List<&2, Nt.Home>, -hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, -us: Tn.Turns(), q: Good(n, ds, st, rt, es, os, hs, k, us)) -> La.Stay(Homes(es, us), Last(rt, es, os, hs, k, us), st):
   (_, q1) = q
   (_, q2) = q1
   (_, q3) = q2
@@ -185,7 +185,7 @@ def Asks(-O: Data, -L: Data, +g: Op.Ops(O, L), +h: Op.Ops(O, L)) -> Data:
   Sigma<&2, &2, List<&2, Nt.Home>, as => {g == Op.asks(O, L, as, h) : Op.Ops(O, L)}>
 
 # FACT: such a compile is one turn more
-def turned(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +us: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +eb: {Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, +ea: La.After(us, ts),
+def turned(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +us: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +eb: {Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, +ea: La.After(us, ts),
   +er: {rt == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, +ew: Asks(Ob.Obj, Lk.Linked, g, h), +q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us)) ->
   La.Turned(Lk.Step.patches(Step(rt, es, us), En.Step.homes(Step(rt, es, us), En.Engine.users(Op.run(g, n)), os)), En.Engine.with(Op.run(g, n), Last(rt, es, os, hs, k, us)), Lk.Linked.fits(Lk.Step.linked(Step(rt, es, us))), n, h, ds, ts, g, Last(rt, es, os, hs, k, us), The(rt, es, Op.run(g, n), os), us):
   +st = Op.run(g, n)
@@ -205,19 +205,19 @@ def turned(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.
 # written the same. So a proof about a compile gives this for the parts as they are written.
 # The kernel in Lean goes through the linker also when a step has a name on one side only: so
 # each name of this file is exchanged alone
-def step.is(+l0: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +us: Tn.Turns(), el: {l0 == Tn.Turns.linked(us) : Lk.Linked}) -> {Step(rt, es, us) == Lk.Linked.step(l0, rt, es) : Lk.Step}:
+def step.is(+l0: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +us: Tn.Turns(), el: {l0 == Tn.Turns.linked(us) : Lk.Linked}) -> {Step(rt, es, us) == Lk.Linked.step(l0, rt, es) : Lk.Step}:
   %Equal.sym(Lk.Linked, l0, Tn.Turns.linked(us), el) : {Step(rt, es, us) == Lk.Linked.step(_, rt, es) : Lk.Step}
   {==}
 
-def last.is(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +us: Tn.Turns(), eh: {ss == Ob.Obj.homes(rt, Nil{}) : List<&2, Nt.Home>}) ->
+def last.is(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +us: Tn.Turns(), eh: {ss == Ob.Obj.homes(rt, Nil{}) : List<&2, Nt.Home>}) ->
   {Last(rt, es, os, hs, k, us) == Co.Last{Lk.Step.linked(Step(rt, es, us)), hs, k, ss, os, Co.Picked.empty()} : Co.Last<Ob.Obj, Lk.Linked>}:
   %Equal.sym(List<&2, Nt.Home>, ss, Ob.Obj.homes(rt, Nil{}), eh) : {Last(rt, es, os, hs, k, us) == Co.Last{Lk.Step.linked(Step(rt, es, us)), hs, k, _, os, Co.Picked.empty()} : Co.Last<Ob.Obj, Lk.Linked>}
   {==}
 
-def the.is(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +st: En.Engine, +os: List<&2, Nt.Home>) -> {The(rt, es, st, os) == Tn.Turn{rt, es, En.Engine.users(st), os} : Tn.Turn}:
+def the.is(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +st: En.Engine, +os: List<&2, Nt.Home>) -> {The(rt, es, st, os) == Tn.Turn{rt, es, En.Engine.users(st), os} : Tn.Turn}:
   {==}
 
-def out(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +us: Tn.Turns(), +l0: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +st: En.Engine,
+def out(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +us: Tn.Turns(), +l0: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +st: En.Engine,
   +el: {l0 == Tn.Turns.linked(us) : Lk.Linked}, +eh: {ss == Ob.Obj.homes(rt, Nil{}) : List<&2, Nt.Home>}, +e: {st == Op.run(g, n) : En.Engine}, +eb: {Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, +ea: La.After(us, ts),
   +er: {rt == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, +ew: Asks(Ob.Obj, Lk.Linked, g, h), +q: Good(n, ds, Op.run(g, n), rt, es, os, hs, k, us)) ->
   La.Turned(Lk.Step.patches(Lk.Linked.step(l0, rt, es), En.Step.homes(Lk.Linked.step(l0, rt, es), En.Engine.users(st), os)), En.Engine.with(st, Co.Last{Lk.Step.linked(Lk.Linked.step(l0, rt, es)), hs, k, ss, os, Co.Picked.empty()}), Lk.Linked.fits(Lk.Step.linked(Lk.Linked.step(l0, rt, es))), n, h, ds, ts, g,
@@ -235,7 +235,7 @@ def out(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def
   turned(n, h, ds, ts, g, us, rt, es, os, hs, k, eb, ea, er, ew, q)
 
 # the compile that takes this step
-def ends(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +us: Tn.Turns(), +l0: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +os0: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +st: En.Engine,
+def ends(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +us: Tn.Turns(), +l0: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os0: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +st: En.Engine,
   +el: {l0 == Tn.Turns.linked(us) : Lk.Linked}, +eh: {ss == Ob.Obj.homes(rt, Nil{}) : List<&2, Nt.Home>}, +e: {st == Op.run(g, n) : En.Engine}, +eb: {Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, +ea: La.After(us, ts),
   +er: {rt == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, +ew: Asks(Ob.Obj, Lk.Linked, g, h), +q: Good(n, ds, Op.run(g, n), rt, es, En.Edits.odd(es, os0), hs, k, us)) ->
   La.Ends(Co.Compiled.of(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch, En.Link.step(l0, rt, es, En.Engine.users(st), os0), hs, k, ss, st), n, h, ds, ts):

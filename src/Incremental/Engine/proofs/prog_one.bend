@@ -12,7 +12,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
-import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
@@ -196,7 +195,7 @@ def home.there(-h: Nt.Home, -o: Ob.Obj, -g: G.Reg(), -t: Hm.Homes<Wk.Seen<Ob.Obj
   (_, (_, (_, d))) = x
   d
 
-def reached.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, ec: {Lk.Home.cmp(h, i) == c : Cmp},
+def reached.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, ec: {Hm.Home.cmp(h, i) == c : Cmp},
   e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: Home(i, q, g, t, ss, f, ds), more: ({G.Its(m) == Some{o} : G.Obj()} -> Home(h, o, g, t, ss, f, ds))) -> Home(h, o, g, t, ss, f, ds):
   match c:
     case LT{}:
@@ -218,7 +217,7 @@ def reached.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o}
       (b, r2) = r1
       (c, r3) = r2
       (d, r4) = r3
-      reached.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), g, t, ss, f, ds, {==}, e, (a, (b, (c, d))), x => reached.at(rest, h, o, x, g, t, ss, f, ds, r4))
+      reached.if(Hm.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), g, t, ss, f, ds, {==}, e, (a, (b, (c, d))), x => reached.at(rest, h, o, x, g, t, ss, f, ds, r4))
 
 # Homes that are named
 # --------------------
@@ -332,13 +331,13 @@ def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, +q: Ob.Obj) -> {Lb.Sorted.find
     case Nil{}:
       {==}
     case Con{Pt.Part{+i, +p}, +rest}:
-      Equal.cong(Part(), Part(), m => Lb.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, i), Pt.Part{i, p}, u => m), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, o}), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, q}), find.key(rest, h, o, q))
+      Equal.cong(Part(), Part(), m => Lb.Sorted.find.if(Nb.Part, Hm.Home.cmp(h, i), Pt.Part{i, p}, u => m), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, o}), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, q}), find.key(rest, h, o, q))
 
 def get.has(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: S.Has(~Nb.Part, ~G.cmp, g, Pt.Part{h, o})) -> {G.Get(g, h) == Some{o} : G.Obj()}:
   Equal.cong(Part(), G.Obj(), m => G.Its(m), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Some{Pt.Part{h, o}},
     Equal.trans(Part(), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, g, Pt.Part{h, o}), Some{Pt.Part{h, o}}, find.key(g, h, Ob.Obj.empty(), o), e))
 
-def has.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Part(), -n: Part(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()}, more: ({G.Its(m) == Some{o} : G.Obj()} -> {n == Some{Pt.Part{h, o}} : Part()})) ->
+def has.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Part(), -n: Part(), ec: {Hm.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()}, more: ({G.Its(m) == Some{o} : G.Obj()} -> {n == Some{Pt.Part{h, o}} : Part()})) ->
   {Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => n) == Some{Pt.Part{h, o}} : Part()}:
   match c:
     case LT{}:
@@ -355,7 +354,7 @@ def has.get(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G.
     case Nil{}:
       K.none.some(Ob.Obj, S.Has(~Nb.Part, ~G.cmp, Nil{}, Pt.Part{h, o}), o, e)
     case Con{Pt.Part{+i, +q}, +rest}:
-      has.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, o}), {==}, e, x => has.get(rest, h, o, x))
+      has.if(Hm.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, o}), {==}, e, x => has.get(rest, h, o, x))
 
 # more than the rank of m
 def Over(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>) -> Nat:

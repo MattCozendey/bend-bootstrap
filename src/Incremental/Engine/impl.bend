@@ -258,14 +258,11 @@ def Homes.are_fine(ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +was: 
 def Homes.are_program(ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, was: Hm.Homes<Wk.Seen<Ob.Obj>>, rs: List<&2, Nt.Home>, +ss: List<&2, Nt.Home>, +st: Engine) -> Bool:
   Co.Homes.are_program(~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ts, hs, was, rs, ss, Engine.defs(st), Engine.users(st))
 
-def Edit.of(h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>) -> Lk.Edit:
-  Lk.Edit{h, o, p}
+def Edits.if(changed: Bool, h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>, r: List<&2, Be.Edit<Ob.Obj>>) -> List<&2, Be.Edit<Ob.Obj>>:
+  Be.Edits.if(Ob.Obj, changed, h, o, p, r)
 
-def Edits.if(changed: Bool, h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
-  Be.Edits.if(~Ob.Obj, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), changed, h, o, p, r)
-
-def Edits.of(hs: List<&2, Nt.Home>, +old: Hm.Homes<Wk.Seen<Ob.Obj>>, +new: Hm.Homes<Wk.Seen<Ob.Obj>>, +ch: Co.Picked, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
-  Be.Edits.of(~Ob.Obj, ~Lk.Edit, ~Co.Picked, ~(h => o => p => Lk.Edit{h, o, p}), ~Co.Picked.has, hs, old, new, ch, r)
+def Edits.of(hs: List<&2, Nt.Home>, +old: Hm.Homes<Wk.Seen<Ob.Obj>>, +new: Hm.Homes<Wk.Seen<Ob.Obj>>, +ch: Co.Picked, r: List<&2, Be.Edit<Ob.Obj>>) -> List<&2, Be.Edit<Ob.Obj>>:
+  Be.Edits.of(~Ob.Obj, ~Co.Picked, ~Co.Picked.has, hs, old, new, ch, r)
 
 # What the linker moved
 # ---------------------
@@ -306,20 +303,20 @@ def Home.odd.if(keeps: Bool, h: Nt.Home, r: List<&2, Nt.Home>) -> List<&2, Nt.Ho
     case False{}:
       Con{h, r}
 
-def Edits.odd(es: List<&2, Lk.Edit>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+def Edits.odd(es: List<&2, Be.Edit<Ob.Obj>>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match es:
     case Nil{}:
       r
-    case Con{Lk.Edit{+h, _, Some{o}}, rest}:
+    case Con{Be.Edit{+h, _, Some{o}}, rest}:
       Edits.odd(rest, Home.odd.if(Lk.Home.keeps(h, o), h, r))
-    case Con{Lk.Edit{_, _, None{}}, rest}:
+    case Con{Be.Edit{_, _, None{}}, rest}:
       Edits.odd(rest, r)
 
-def Edits.homes(es: List<&2, Lk.Edit>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+def Edits.homes(es: List<&2, Be.Edit<Ob.Obj>>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match es:
     case Nil{}:
       r
-    case Con{Lk.Edit{h, _, _}, rest}:
+    case Con{Be.Edit{h, _, _}, rest}:
       Edits.homes(rest, Con{h, r})
 
 def Moves.homes(m: Moves, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
@@ -327,7 +324,7 @@ def Moves.homes(m: Moves, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
     case Moves{ks, hs}:
       Hm.Homes.once(Be.Names.homes(Co.Picked.names(ks), List.append(&2, Nt.Home, hs, r)), Hm.Homes.none(Unit))
 
-def Step.homes.if(new: Bool, same: Bool, l: Lk.Linked, +es: List<&2, Lk.Edit>, ps: List<&2, Lk.Put>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, os: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+def Step.homes.if(new: Bool, same: Bool, l: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, ps: List<&2, Lk.Put>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, os: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match new same:
     case True{} _:
       Edits.homes(es, Nil{})
@@ -351,11 +348,11 @@ def Link.out(+s: Lk.Step, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, +os: List<&
   +l = Lk.Step.linked(s)
   Be.LinkOut{Lk.Step.patches(s, Step.homes(s, us, os)), l, os, Lk.Linked.fits(l)}
 
-def Link.of(l: Lk.Linked, rt: Ob.Obj, +es: List<&2, Lk.Edit>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, os: List<&2, Nt.Home>) -> Be.LinkOut<Lk.Linked, Lk.Patch>:
+def Link.of(l: Lk.Linked, rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, os: List<&2, Nt.Home>) -> Be.LinkOut<Lk.Linked, Lk.Patch>:
   Link.out(Lk.Linked.step(l, rt, es), us, Edits.odd(es, os))
 
 # the engine takes a step by its name, so it cannot have a + of its own
-def Link.step(l: Lk.Linked, rt: Ob.Obj, es: List<&2, Lk.Edit>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, os: List<&2, Nt.Home>) -> Be.LinkOut<Lk.Linked, Lk.Patch>:
+def Link.step(l: Lk.Linked, rt: Ob.Obj, es: List<&2, Be.Edit<Ob.Obj>>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, os: List<&2, Nt.Home>) -> Be.LinkOut<Lk.Linked, Lk.Patch>:
   Link.of(l, rt, es, us, os)
 
 def Step.whole(+s: Lk.Step) -> List<&2, Lk.Patch>:
@@ -387,8 +384,8 @@ type Compiled is Data:
   Compiled{ps: List<&2, Lk.Patch>, st: Engine, ok: Bool}
 
 def Engine.try(+st: Engine) -> Co.Compiled<Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch>:
-  Co.Engine.try(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes,
-    ~Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~Link.step, st)
+  Co.Engine.try(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes,
+    ~Link.none, ~Link.step, st)
 
 def Compiled.end(c: Co.Compiled<Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch>) -> Compiled:
   Co.Compiled.end(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Compiled, ~Link.none, ~Plain.patches, ~(ps => st => ok => Compiled{ps, st, ok}), c)

@@ -1348,60 +1348,60 @@ def Compiled.of(-R: Data, -O: Data, -L: Data, -P: Data, lo: Be.LinkOut<L, P>, hs
       Compiled{ps, Engine.with(R, O, L, st, Last{l, hs, k, ss, os, Picked.empty()}), ok}
 
 # l: the last program. With the empty one this is a compile from nothing
-def Compiled.walked(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Compiled.walked(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   w: Wk.Walk<Engine<R, O, L>, O>, l: L, rt: R, ss: List<&2, Nt.Home>) -> Compiled<R, O, L, P>:
   match w:
     case Wk.Walk{_, +hs, k, ts, +st}:
-      Compiled.of(R, O, L, P, link(l, rt, Be.Edits.new(~O, ~E, ~edit, ts, hs, Nil{}), Engine.users(R, O, L, st), Nil{}), hs, k, ss, st)
+      Compiled.of(R, O, L, P, link(l, rt, Be.Edits.new(O, ts, hs, Nil{}), Engine.users(R, O, L, st), Nil{}), hs, k, ss, st)
 
-def Compiled.fresh(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Compiled.fresh(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   +st: Engine<R, O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Compiled<R, O, L, P>:
-  Compiled.walked(~R, ~O, ~L, ~P, ~E, ~edit, ~link,
+  Compiled.walked(~R, ~O, ~L, ~P, ~link,
     Wk.Program.walk(~Engine<R, O, L>, ~O, ~obj_homes, ~(s => h => Engine.get(~limits, ~R, ~O, ~L, ~obj_of, ~obj_homes, s, h)), Engine.defs(R, O, L, st), ss, st), empty(rt), rt, ss)
 
-def Compiled.changed(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Compiled.changed(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   +ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O>>, k: Nat, +st: Engine<R, O, L>, +la: Last<O, L>, rt: R, ss: List<&2, Nt.Home>) -> Compiled<R, O, L, P>:
-  Compiled.of(R, O, L, P, link(Last.linked(O, L, la), rt, Be.Edits.of(~O, ~E, ~Picked, ~edit, ~Picked.has, ts, Last.homes(O, L, la), hs, Last.changes(O, L, la), Nil{}), Engine.users(R, O, L, st), Last.odd(O, L, la)), hs, k, ss, st)
+  Compiled.of(R, O, L, P, link(Last.linked(O, L, la), rt, Be.Edits.of(~O, ~Picked, ~Picked.has, ts, Last.homes(O, L, la), hs, Last.changes(O, L, la), Nil{}), Engine.users(R, O, L, st), Last.odd(O, L, la)), hs, k, ss, st)
 
-def Compiled.if(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Compiled.if(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   fine: Bool, ts: List<&2, Nt.Home>, hs: Hm.Homes<Wk.Seen<O>>, k: Nat, st: Engine<R, O, L>, la: Last<O, L>, rt: R, ss: List<&2, Nt.Home>) -> Compiled<R, O, L, P>:
   match fine:
     case True{}:
-      Compiled.changed(~R, ~O, ~L, ~P, ~E, ~edit, ~link, ts, hs, k, st, la, rt, ss)
+      Compiled.changed(~R, ~O, ~L, ~P, ~link, ts, hs, k, st, la, rt, ss)
     case False{}:
-      Compiled.fresh(~limits, ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link, st, rt, ss)
+      Compiled.fresh(~limits, ~R, ~O, ~L, ~P, ~obj_of, ~obj_homes, ~empty, ~link, st, rt, ss)
 
-def Compiled.renewed(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Compiled.renewed(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   +ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O>>, k: Nat, +st: Engine<R, O, L>, +la: Last<O, L>, rt: R, +ss: List<&2, Nt.Home>) -> Compiled<R, O, L, P>:
-  Compiled.if(~limits, ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link,
+  Compiled.if(~limits, ~R, ~O, ~L, ~P, ~obj_of, ~obj_homes, ~empty, ~link,
     Homes.are_program(~O, ~obj_homes, ~obj_names, ~Nt.Home.is_eq, ts, hs, Last.homes(O, L, la), Last.start(O, L, la), ss, Engine.defs(R, O, L, st), Engine.users(R, O, L, st)),
     ts, hs, k, st, la, rt, ss)
 
-def Compiled.reach(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Compiled.reach(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   r: Wk.Walk<Engine<R, O, L>, O>, +la: Last<O, L>, rt: R, ss: List<&2, Nt.Home>) -> Compiled<R, O, L, P>:
   match r:
     case Wk.Walk{_, ns, k, ts, +st}:
       +us = Hm.Homes.once(Be.Names.homes(Picked.names(Last.changes(O, L, la)), ts), Hm.Homes.none(Unit))
-      Compiled.renewed(~limits, ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link,
+      Compiled.renewed(~limits, ~R, ~O, ~L, ~P, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~link,
         us, Homes.renew(~Engine<R, O, L>, ~O, ~(h => s => Engine.object(R, O, L, h, s)), us, ns, st, Last.homes(O, L, la)), k, st, la, rt, ss)
 
-def Compiled.start(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Compiled.start(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   k: Nat, +st: Engine<R, O, L>, rt: R, +ss: List<&2, Nt.Home>) -> Compiled<R, O, L, P>:
   match k:
     case 0n:
-      Compiled.fresh(~limits, ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link, st, rt, ss)
+      Compiled.fresh(~limits, ~R, ~O, ~L, ~P, ~obj_of, ~obj_homes, ~empty, ~link, st, rt, ss)
     case 1n+_:
-      Compiled.reach(~limits, ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link,
+      Compiled.reach(~limits, ~R, ~O, ~L, ~P, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~link,
         Engine.reach(~limits, ~R, ~O, ~L, ~obj_of, ~obj_homes, ~obj_names, st, ss), Engine.last(R, O, L, st), rt, ss)
 
-def Compiled.try(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~start_homes: R -> List<&2, Nt.Home>, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Compiled.try(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~start_homes: R -> List<&2, Nt.Home>, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   +st: Engine<R, O, L>, +rt: R) -> Compiled<R, O, L, P>:
-  Compiled.start(~limits, ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link,
+  Compiled.start(~limits, ~R, ~O, ~L, ~P, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~link,
     Last.rank(O, L, Engine.last(R, O, L, st)), st, rt, start_homes(rt))
 
-def Engine.try(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~start_rt: R -> List<&2, Nt.Fun> -> R, ~start_homes: R -> List<&2, Nt.Home>, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+def Engine.try(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~start_rt: R -> List<&2, Nt.Fun> -> R, ~start_homes: R -> List<&2, Nt.Home>, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
   +st: Engine<R, O, L>) -> Compiled<R, O, L, P>:
-  Compiled.try(~limits, ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~start_homes, ~empty, ~edit, ~link,
+  Compiled.try(~limits, ~R, ~O, ~L, ~P, ~obj_of, ~obj_homes, ~obj_names, ~start_homes, ~empty, ~link,
     st, start_rt(Engine.runtime(R, O, L, st), Bd.Start.funs(Engine.known(R, O, L, st))))
 
 # mk: the result in the type C of the target, so that a target can have a type of its own with no cell more
@@ -1415,10 +1415,10 @@ def Compiled.end(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~C: Data, ~empty: R -> 
       mk(plain(rt, Engine.defs(R, O, L, st), Engine.known(R, O, L, st)),
         Engine.linked(R, O, L, Engine.with(R, O, L, st, Last.none(O, L, empty(rt))), True{}), True{})
 
-def Engine.compile(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~C: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~start_rt: R -> List<&2, Nt.Fun> -> R, ~start_homes: R -> List<&2, Nt.Home>, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>, ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> List<&2, P>, ~mk: List<&2, P> -> Engine<R, O, L> -> Bool -> C,
+def Engine.compile(~limits: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~C: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~start_rt: R -> List<&2, Nt.Fun> -> R, ~start_homes: R -> List<&2, Nt.Home>, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>, ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> List<&2, P>, ~mk: List<&2, P> -> Engine<R, O, L> -> Bool -> C,
   st: Engine<R, O, L>) -> C:
   Compiled.end(~R, ~O, ~L, ~P, ~C, ~empty, ~plain, ~mk,
-    Engine.try(~limits, ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~start_rt, ~start_homes, ~empty, ~edit, ~link, st))
+    Engine.try(~limits, ~R, ~O, ~L, ~P, ~obj_of, ~obj_homes, ~obj_names, ~start_rt, ~start_homes, ~empty, ~link, st))
 
 def Engine.log.of(-R: Data, -O: Data, -L: Data, plain: Bool, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine<R, O, L>) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
   match plain:

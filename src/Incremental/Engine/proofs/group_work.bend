@@ -32,6 +32,7 @@ import ./law_compile.bend as Lc
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/homes.bend as Hm
 
 # Sides that are there
 # --------------------
@@ -153,7 +154,7 @@ def compile.after(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<
 # Programs
 # --------
 
-def had.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +st: En.Engine, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: {En.Engine.object(i, st) == Some{q} : G.Obj()},
+def had.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +st: En.Engine, ec: {Hm.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: {En.Engine.object(i, st) == Some{q} : G.Obj()},
   more: ({G.Its(m) == Some{o} : G.Obj()} -> {En.Engine.object(h, st) == Some{o} : G.Obj()})) -> {En.Engine.object(h, st) == Some{o} : G.Obj()}:
   match c:
     case LT{}:
@@ -172,7 +173,7 @@ def had.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G
       K.none.some(Ob.Obj, {En.Engine.object(h, st) == Some{o} : G.Obj()}, o, e)
     case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = d
-      had.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), st, {==}, e, a, x => had.at(rest, h, o, x, st, b))
+      had.if(Hm.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), st, {==}, e, a, x => had.at(rest, h, o, x, st, b))
 
 # The sides that are made
 # -----------------------

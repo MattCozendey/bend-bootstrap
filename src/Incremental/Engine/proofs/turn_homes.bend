@@ -20,6 +20,7 @@ import ../../../Targets/Wasm/Link/proofs/num_again.bend as Ag
 import ../../../Shared/proofs/kit.bend as K
 import ./turns.bend as Tn
 import ./laws.bend as La
+import ../../../Targets/shared/backend.bend as Be
 
 # Turns that are right
 # --------------------
@@ -77,7 +78,7 @@ def turns.homed(ts: Tn.Turns(), +r: Tn.Right(ts)) -> Ag.Homed(Tn.Turns.homes(ts)
 def Runs(+s: Lk.Step, +rt: Ob.Obj) -> Data:
   {Lk.Linked.runtime(Lk.Step.linked(s)) == rt : Ob.Obj}
 
-def on.runtime(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, +rt: Ob.Obj, e: {Lk.Linked.runtime(m) == rt : Ob.Obj}) -> Runs(Lk.Step.on(o, m, es, deep), rt):
+def on.runtime(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +rt: Ob.Obj, e: {Lk.Linked.runtime(m) == rt : Ob.Obj}) -> Runs(Lk.Step.on(o, m, es, deep), rt):
   match m:
     case Lk.Linked{_, _, _, _, _}:
       e
@@ -85,7 +86,7 @@ def on.runtime(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, 
 def anew.runtime(+m: Lk.Linked, +deep: Nat, +rt: Ob.Obj, e: {Lk.Linked.runtime(m) == rt : Ob.Obj}) -> Runs(Mk.Anew(m, deep), rt):
   on.runtime(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), Lk.Linked.runtime(m), Mk.Again(m)), Mk.Again(m), deep, rt, e)
 
-def if.runtime(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, +rt: Ob.Obj, e: {Lk.Linked.runtime(m) == rt : Ob.Obj}) -> Runs(Lk.Step.if(b, l, m, es, deep), rt):
+def if.runtime(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +rt: Ob.Obj, e: {Lk.Linked.runtime(m) == rt : Ob.Obj}) -> Runs(Lk.Step.if(b, l, m, es, deep), rt):
   match b:
     case True{}:
       on.runtime(l, m, es, deep, rt, e)
@@ -99,12 +100,12 @@ def again.runtime(b: Bool, +s: Lk.Step, +deep: Nat, +rt: Ob.Obj, e: Runs(s, rt))
     case False{}:
       anew.runtime(Lk.Step.linked(s), deep, rt, e)
 
-def edited.runtime(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Lk.Linked.runtime(Lk.Linked.edited(o, rt, es)) == rt : Ob.Obj}:
+def edited.runtime(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Lk.Linked.runtime(Lk.Linked.edited(o, rt, es)) == rt : Ob.Obj}:
   match o:
     case Lk.Linked{_, _, _, _, _}:
       {==}
 
-def step.runtime(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> Runs(Lk.Linked.step(l, rt, es), rt):
+def step.runtime(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> Runs(Lk.Linked.step(l, rt, es), rt):
   +d = Lk.Pages.depth()
   +s = Mk.Tried(l, rt, es, d)
   %Equal.sym(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(s), s, d), Mk.step.is(l, rt, es)) : Runs(_, rt)
@@ -125,7 +126,7 @@ def Its(+l: Lk.Linked, +h: Nt.Home) -> G.Obj():
   Me.Its(Lk.Linked.members(l), h)
 
 # a step gives numbers, and no other objects
-def on.its(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, +h: Nt.Home) -> {Its(Lk.Step.linked(Lk.Step.on(o, m, es, deep)), h) == Its(m, h) : G.Obj()}:
+def on.its(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +h: Nt.Home) -> {Its(Lk.Step.linked(Lk.Step.on(o, m, es, deep)), h) == Its(m, h) : G.Obj()}:
   match m:
     case Lk.Linked{+rt, +ms, +ls, +n, +t}:
       +l = {Lk.Linked{rt, ms, ls, n, t} : Lk.Linked}
@@ -133,7 +134,7 @@ def on.its(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, +h: 
       Ag.numbers.obj(Lk.Linked.puts(o, Lk.Linked.with(l, Lk.Linked.pages(o), cs, deep), cs, deep), h, ms)
 
 # the objects after some edits, before the numbers
-def edited.its(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +d: Ol.Def(h), +gi: G.Is(g), +fr: E.Fair(es, g), e: {Its(o, h) == G.Get(g, h) : G.Obj()}) -> {Its(Lk.Linked.edited(o, rt, es), h) == G.Get(G.Reg.edits(es, g), h) : G.Obj()}:
+def edited.its(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +d: Ol.Def(h), +gi: G.Is(g), +fr: E.Fair(es, g), e: {Its(o, h) == G.Get(g, h) : G.Obj()}) -> {Its(Lk.Linked.edited(o, rt, es), h) == G.Get(G.Reg.edits(es, g), h) : G.Obj()}:
   match o:
     case Lk.Linked{_, +ms, _, _, _}:
       Ag.now.obj(es, g, ms, h, d, gi, fr, e)
@@ -147,7 +148,7 @@ def anew.its(+m: Lk.Linked, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.S
       edited.its(Lk.Linked.empty(), Lk.Linked.runtime(m), es, Nil{}, h, d, Unit{}, (%Ag.again.is(m) : E.Fair(_, Nil{}); Ag.again.fair(ms)), Mb.empty.obj(h)),
       (%Ag.again.is(m) : {G.Get(G.Reg.edits(_, Nil{}), h) == Its(m, h) : G.Obj()}; Ag.again.get(ms, h, d))))
 
-def if.its(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Step.linked(Lk.Step.if(b, l, m, es, deep)), h) == Its(m, h) : G.Obj()}:
+def if.its(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Step.linked(Lk.Step.if(b, l, m, es, deep)), h) == Its(m, h) : G.Obj()}:
   match b:
     case True{}:
       on.its(l, m, es, deep, h)
@@ -162,7 +163,7 @@ def again.its(b: Bool, +s: Lk.Step, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {
       anew.its(Lk.Step.linked(s), deep, h, d)
 
 # FACT: the objects after a step are those after its edits
-def step.its(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Step.linked(Lk.Linked.step(l, rt, es)), h) == Its(Lk.Linked.edited(l, rt, es), h) : G.Obj()}:
+def step.its(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Step.linked(Lk.Linked.step(l, rt, es)), h) == Its(Lk.Linked.edited(l, rt, es), h) : G.Obj()}:
   +dp = Lk.Pages.depth()
   +m = Lk.Linked.edited(l, rt, es)
   +s = Mk.Tried(l, rt, es, dp)

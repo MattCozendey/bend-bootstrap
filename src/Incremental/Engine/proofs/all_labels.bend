@@ -20,6 +20,8 @@ import ../../../Targets/Wasm/Link/proofs/num_first.bend as Fi
 import ../../../Shared/proofs/kit.bend as K
 import ./all_on.bend as On
 import ../../../Targets/shared/parts.bend as Pt
+import ../../../Targets/shared/backend.bend as Be
+import ../../../Targets/shared/homes.bend as Hm
 
 # How many objects use a name
 # ---------------------------
@@ -61,7 +63,7 @@ def set.users(g: G.Reg(), +k: La.Name(), +h: Nt.Home, +q: Ob.Obj) -> {Nat.add(Us
     case Nil{}:
       Equal.trans(Nat, Nat.add(Nat.add(Uses(q, k), 0n), 0n), Nat.add(Uses(q, k), 0n), Uses(q, k), K.add.zero(Nat.add(Uses(q, k), 0n)), K.add.zero(Uses(q, k)))
     case Con{Pt.Part{+i, +o}, +rest}:
-      set.users.if(Lk.Home.cmp(h, i), k, h, q, i, o, rest, G.Reg.set(rest, h, q), set.users(rest, k, h, q))
+      set.users.if(Hm.Home.cmp(h, i), k, h, q, i, o, rest, G.Reg.set(rest, h, q), set.users(rest, k, h, q))
 
 def cut.users.if(c: Cmp, +k: La.Name(), +h: Nt.Home, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.add(Users(more, k), May.uses(G.Get(rest, h), k)) == Users(rest, k) : Nat}) ->
   {Nat.add(Users(Lb.Sorted.cut.if(Nb.Part, c, Pt.Part{i, o}, rest, u => more), k), May.uses(G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, o}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), k)) == Nat.add(Uses(o, k), Users(rest, k)) : Nat}:
@@ -80,7 +82,7 @@ def cut.users(g: G.Reg(), +k: La.Name(), +h: Nt.Home) -> {Nat.add(Users(G.Reg.cu
     case Nil{}:
       {==}
     case Con{Pt.Part{+i, +o}, +rest}:
-      cut.users.if(Lk.Home.cmp(h, i), k, h, i, o, rest, G.Reg.cut(rest, h), cut.users(rest, k, h))
+      cut.users.if(Hm.Home.cmp(h, i), k, h, i, o, rest, G.Reg.cut(rest, h), cut.users(rest, k, h))
 
 # after one edit
 def put.users(p: G.Obj(), +k: La.Name(), +g: G.Reg(), +h: Nt.Home) -> {Nat.add(Users(G.Reg.put(g, h, p), k), May.uses(G.Get(g, h), k)) == Nat.add(Users(g, k), May.uses(p, k)) : Nat}:
@@ -94,18 +96,18 @@ def put.users(p: G.Obj(), +k: La.Name(), +g: G.Reg(), +h: Nt.Home) -> {Nat.add(U
 # -----
 
 # the operations of the edits es, after r
-def Edits.ops(es: List<&2, Lk.Edit>, r: La.Ops()) -> La.Ops():
+def Edits.ops(es: List<&2, Be.Edit<Ob.Obj>>, r: La.Ops()) -> La.Ops():
   match es:
     case Nil{}:
       r
-    case Con{Lk.Edit{_, o, p}, rest}:
+    case Con{Be.Edit{_, o, p}, rest}:
       Edits.ops(rest, La.Fewer(Ob.Place, Lk.Maybe.labels(o), La.More(Ob.Place, Lk.Maybe.labels(p), r)))
 
-def edits.run(es: List<&2, Lk.Edit>, +r: La.Ops()) -> {Lk.Edits.labels(es, La.Run(r)) == La.Run(Edits.ops(es, r)) : Lb.Labels}:
+def edits.run(es: List<&2, Be.Edit<Ob.Obj>>, +r: La.Ops()) -> {Lk.Edits.labels(es, La.Run(r)) == La.Run(Edits.ops(es, r)) : Lb.Labels}:
   match es:
     case Nil{}:
       {==}
-    case Con{Lk.Edit{_, +o, +p}, +rest}:
+    case Con{Be.Edit{_, +o, +p}, +rest}:
       +lo = Lk.Maybe.labels(o)
       +lp = Lk.Maybe.labels(p)
       %La.run.more(Ob.Place, lp, r) : {Lk.Edits.labels(rest, Lb.Labels.less(Ob.Place, lo, _)) == La.Run(Edits.ops(rest, La.Fewer(Ob.Place, lo, La.More(Ob.Place, lp, r)))) : Lb.Labels}
@@ -120,11 +122,11 @@ def one.users(+c: Nat, +u: Nat, +v: Nat, +m: Nat, +n: Nat, e: {Nat.add(v, m) == 
      K.add.comm(Nat.add(c, u), n)))
 
 # the uses after some edits, when there are c more than the homes have
-def edits.users(es: List<&2, Lk.Edit>, +g: G.Reg(), +r: La.Ops(), +c: Nat, +k: La.Name(), +gi: G.Is(g), f: E.Fair(es, g), +en: {La.Count(r, k) == Nat.add(c, Users(g, k)) : Nat}) -> {La.Count(Edits.ops(es, r), k) == Nat.add(c, Users(G.Reg.edits(es, g), k)) : Nat}:
+def edits.users(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +r: La.Ops(), +c: Nat, +k: La.Name(), +gi: G.Is(g), f: E.Fair(es, g), +en: {La.Count(r, k) == Nat.add(c, Users(g, k)) : Nat}) -> {La.Count(Edits.ops(es, r), k) == Nat.add(c, Users(G.Reg.edits(es, g), k)) : Nat}:
   match es:
     case Nil{}:
       en
-    case Con{Lk.Edit{+h, +o, +p}, +rest}:
+    case Con{Be.Edit{+h, +o, +p}, +rest}:
       (_, f1) = f
       (old, f2) = f1
       (once, more) = f2

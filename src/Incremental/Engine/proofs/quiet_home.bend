@@ -43,6 +43,7 @@ import ./quiet_num.bend as Qn
 import ./quiet_code.bend as Qc
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../core.bend as Co
+import ../../../Targets/shared/backend.bend as Be
 # the proofs of the laws that are used here
 
 def Name() -> Data:
@@ -55,13 +56,13 @@ def Yes(b: Bool) -> Data:
 # ----------
 
 # the homes that go out in the step from o to l
-def Hs(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Q.Homes()) -> Q.Homes():
+def Hs(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Q.Homes()) -> Q.Homes():
   En.Step.homes.if(Nat.is_eq(Lk.Linked.count(o), 0n), Se.Names.same(Lb.Labels.others(Lk.Linked.labels(o)), Lb.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os)
 
-def con.homes(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +cs: Lk.Changes, +us: Tn.Users(), +os: Q.Homes()) -> {Hs(o, Lk.Step.linked(Lk.Step{o, l, es, ps, cs}), es, ps, us, os) == En.Step.homes(Lk.Step{o, l, es, ps, cs}, us, os) : Q.Homes()}:
+def con.homes(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +cs: Lk.Changes, +us: Tn.Users(), +os: Q.Homes()) -> {Hs(o, Lk.Step.linked(Lk.Step{o, l, es, ps, cs}), es, ps, us, os) == En.Step.homes(Lk.Step{o, l, es, ps, cs}, us, os) : Q.Homes()}:
   {==}
 
-def on.homes(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, +us: Tn.Users(), +os: Q.Homes()) -> {Hs(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), es, T.Ps(o, rt, es, deep), us, os) == En.Step.homes(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), us, os) : Q.Homes()}:
+def on.homes(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, +us: Tn.Users(), +os: Q.Homes()) -> {Hs(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), es, T.Ps(o, rt, es, deep), us, os) == En.Step.homes(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), us, os) : Q.Homes()}:
   %T.on.is(o, rt, es, deep) : {Hs(o, Lk.Step.linked(_), es, T.Ps(o, rt, es, deep), us, os) == En.Step.homes(_, us, os) : Q.Homes()}
   con.homes(o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), T.Cs(o, rt, es, deep), deep), T.Ps(o, rt, es, deep)), es, T.Ps(o, rt, es, deep), T.Cs(o, rt, es, deep), us, os)
 
@@ -109,8 +110,8 @@ def among.in(hs: Q.Homes(), +h: Nt.Home, e: Yes(Ag.Among(hs, h))) -> Yes(En.Home
     case Nil{}:
       e
     case Con{+i, +rest}:
-      Q.or.case(Cmp.is_eq(Lk.Home.cmp(h, i)), Ag.Among(rest, h), Yes(En.Homes.are_in(Con{i, rest}, h)), e,
-        a => Po.homes.head(i, rest, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), a)) : Yes(Nt.Home.is_eq(_, h)); Same.home.refl(h))),
+      Q.or.case(Cmp.is_eq(Hm.Home.cmp(h, i)), Ag.Among(rest, h), Yes(En.Homes.are_in(Con{i, rest}, h)), e,
+        a => Po.homes.head(i, rest, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Hm.Home.cmp(h, i), a)) : Yes(Nt.Home.is_eq(_, h)); Same.home.refl(h))),
         b => Po.homes.tail(i, rest, h, among.in(rest, h, b)))
 
 # The way of a home that stays
@@ -141,7 +142,7 @@ def homes.if(z: Bool, q: Bool, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Tur
       +h = {Nt.Home.def{s, k} : Nt.Home}
       +es = Tn.Turn.edits(t)
       +g1 = Tn.Turns.homes(Con{u, ts})
-      empty.no(g1, h, o, v, b, Kept(deep, t, u, ts, s, k), before.obj(t, u, ts, s, k, o, r, e, Q.none.of(Lk.Edit, E.Edited(es, h), E.not.by(Maybe.is_some(&2, Lk.Edit, E.Edited(es, h)), x => Q.clash(En.Edits.homes(es, Nil{}), h, Q.edits.in(es, Nil{}, h, x), out)))), f,
+      empty.no(g1, h, o, v, b, Kept(deep, t, u, ts, s, k), before.obj(t, u, ts, s, k, o, r, e, Q.none.of(Be.Edit<Ob.Obj>, E.Edited(es, h), E.not.by(Maybe.is_some(&2, Be.Edit<Ob.Obj>, E.Edited(es, h)), x => Q.clash(En.Edits.homes(es, Nil{}), h, Q.edits.in(es, Nil{}, h, x), out)))), f,
         Equal.trans(Nat, Sa.Count(g1), Lk.Linked.count(Qc.Old(u, ts)), 0n, Equal.sym(Nat, Lk.Linked.count(Qc.Old(u, ts)), Sa.Count(g1), La.the_turns_count(u, ts, Gd.comes(u, ts, Gd.right.before(t, Con{u, ts}, r)))), K.eq.nat(Lk.Linked.count(Qc.Old(u, ts)), 0n, ez)))
     case False{} False{}:
       +h = {Nt.Home.def{s, k} : Nt.Home}

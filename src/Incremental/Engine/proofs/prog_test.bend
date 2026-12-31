@@ -42,7 +42,7 @@ def F(b: Bool) -> Data:
   {b == False{} : Bool}
 
 def Edits() -> Data:
-  List<&2, Lk.Edit>
+  List<&2, Be.Edit<Ob.Obj>>
 
 # One edit
 # --------
@@ -57,7 +57,7 @@ def Edits.has(mark: Bool, o: G.Obj(), p: G.Obj()) -> Bool:
     case _ _ _:
       True{}
 
-def one.found(b: Bool, o: G.Obj(), p: G.Obj(), +h: Nt.Home, +r: Edits(), +i: Nt.Home) -> {E.Edited(En.Edits.if(b, h, o, p, r), i) == E.Edited.if(Bool.and(Edits.has(b, o, p), Cmp.is_eq(Lk.Home.cmp(i, h))), Lk.Edit{h, o, p}, E.Edited(r, i)) : E.Edit()}:
+def one.found(b: Bool, o: G.Obj(), p: G.Obj(), +h: Nt.Home, +r: Edits(), +i: Nt.Home) -> {E.Edited(En.Edits.if(b, h, o, p, r), i) == E.Edited.if(Bool.and(Edits.has(b, o, p), Cmp.is_eq(Hm.Home.cmp(i, h))), Be.Edit{h, o, p}, E.Edited(r, i)) : E.Edit()}:
   match b o p:
     case False{} Some{_} Some{_}:
       {==}
@@ -76,8 +76,8 @@ def one.found(b: Bool, o: G.Obj(), p: G.Obj(), +h: Nt.Home, +r: Edits(), +i: Nt.
     case True{} None{} None{}:
       {==}
 
-def one.edited(b: Bool, o: G.Obj(), p: G.Obj(), +h: Nt.Home, +r: Edits(), +i: Nt.Home) -> {E.Edited(En.Edits.if(b, h, o, p, r), i) == E.Edited.if(Bool.and(Edits.has(b, o, p), Nt.Home.is_eq(i, h)), Lk.Edit{h, o, p}, E.Edited(r, i)) : E.Edit()}:
-  %O.home.by(i, h) : {E.Edited(En.Edits.if(b, h, o, p, r), i) == E.Edited.if(Bool.and(Edits.has(b, o, p), _), Lk.Edit{h, o, p}, E.Edited(r, i)) : E.Edit()}
+def one.edited(b: Bool, o: G.Obj(), p: G.Obj(), +h: Nt.Home, +r: Edits(), +i: Nt.Home) -> {E.Edited(En.Edits.if(b, h, o, p, r), i) == E.Edited.if(Bool.and(Edits.has(b, o, p), Nt.Home.is_eq(i, h)), Be.Edit{h, o, p}, E.Edited(r, i)) : E.Edit()}:
+  %O.home.by(i, h) : {E.Edited(En.Edits.if(b, h, o, p, r), i) == E.Edited.if(Bool.and(Edits.has(b, o, p), _), Be.Edit{h, o, p}, E.Edited(r, i)) : E.Edit()}
   one.found(b, o, p, h, r, i)
 
 # whether the home i has an edit when it was looked at
@@ -97,7 +97,7 @@ def rt.none(+c: H.Cx) -> F(Has(c, Nt.Home.rt{})):
 # The edit of each home
 # ---------------------
 
-def if.same(a: Bool, b: Bool, -e: Lk.Edit, -r: E.Edit()) -> {E.Edited.if(Bool.and(a, b), e, E.Edited.if(Bool.and(b, True{}), e, r)) == E.Edited.if(b, e, r) : E.Edit()}:
+def if.same(a: Bool, b: Bool, -e: Be.Edit<Ob.Obj>, -r: E.Edit()) -> {E.Edited.if(Bool.and(a, b), e, E.Edited.if(Bool.and(b, True{}), e, r)) == E.Edited.if(b, e, r) : E.Edit()}:
   match a b:
     case True{} True{}:
       {==}
@@ -108,7 +108,7 @@ def if.same(a: Bool, b: Bool, -e: Lk.Edit, -r: E.Edit()) -> {E.Edited.if(Bool.an
     case False{} False{}:
       {==}
 
-def if.other(x: Bool, -e: Lk.Edit, -r: E.Edit()) -> {E.Edited.if(Bool.and(x, False{}), e, r) == r : E.Edit()}:
+def if.other(x: Bool, -e: Be.Edit<Ob.Obj>, -r: E.Edit()) -> {E.Edited.if(Bool.and(x, False{}), e, r) == r : E.Edit()}:
   match x:
     case True{}:
       {==}
@@ -116,8 +116,8 @@ def if.other(x: Bool, -e: Lk.Edit, -r: E.Edit()) -> {E.Edited.if(Bool.and(x, Fal
       {==}
 
 # The edit for a changed home, from the previous object to the current one.
-def Edit.of(+c: H.Cx, +i: Nt.Home) -> Lk.Edit:
-  Lk.Edit{i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))),
+def Edit.of(+c: H.Cx, +i: Nt.Home) -> Be.Edit<Ob.Obj>:
+  Be.Edit{i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))),
     Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c)))}
 
 # b: h is the home i
@@ -168,7 +168,7 @@ def quiet.none(us: List<&2, Nt.Home>) -> Quiet(us, Nil{}):
     case Con{_, +rest}:
       ({==}, quiet.none(rest))
 
-def and.none(a: Bool, b: Bool, -e: Lk.Edit, -r: E.Edit(), n: (T(a) -> T(b) -> Empty), q: {r == None{} : E.Edit()}) -> {E.Edited.if(Bool.and(a, b), e, r) == None{} : E.Edit()}:
+def and.none(a: Bool, b: Bool, -e: Be.Edit<Ob.Obj>, -r: E.Edit(), n: (T(a) -> T(b) -> Empty), q: {r == None{} : E.Edit()}) -> {E.Edited.if(Bool.and(a, b), e, r) == None{} : E.Edit()}:
   match a b:
     case True{} True{}:
       Empty.absurd({E.Edited.if(True{}, e, r) == None{} : E.Edit()}, n({==})({==}))
@@ -308,7 +308,7 @@ def same(b: Bool, +c: H.Cx, +g: H.Given(c), +i: Nt.Home, eb: {En.Homes.are_in(H.
       same.out(i, c, eb)
 
 # b: whether the home i has an edit
-def reg.if(b: Bool, +c: H.Cx, +g: H.Given(c), +i: Nt.Home, eb: {Bool.and(En.Homes.are_in(H.Us(c), i), Has(c, i)) == b : Bool}, s: E.Says(Es(c), H.Reg(c), i, 0n, Ob.Body.filler(), E.Edited.if(b, Lk.Edit{i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c)))}, None{}))) -> {G.After(Es(c), i, G.Get(H.Reg(c), i)) == Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c))) : G.Obj()}:
+def reg.if(b: Bool, +c: H.Cx, +g: H.Given(c), +i: Nt.Home, eb: {Bool.and(En.Homes.are_in(H.Us(c), i), Has(c, i)) == b : Bool}, s: E.Says(Es(c), H.Reg(c), i, 0n, Ob.Body.filler(), E.Edited.if(b, Be.Edit{i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c)))}, None{}))) -> {G.After(Es(c), i, G.Get(H.Reg(c), i)) == Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c))) : G.Obj()}:
   match b s:
     case True{} Tuple{_, Tuple{_, Tuple{a, _}}}:
       a
@@ -454,14 +454,14 @@ def odd.keep(es: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home, e: T(En.Homes.are_
   match es:
     case Nil{}:
       e
-    case Con{Lk.Edit{+h, _, Some{+o}}, +rest}:
+    case Con{Be.Edit{+h, _, Some{+o}}, +rest}:
       odd.keep(rest, En.Home.odd.if(Lk.Home.keeps(h, o), h, r), i, odd.add(Lk.Home.keeps(h, o), h, r, i, e))
-    case Con{Lk.Edit{_, _, None{}}, +rest}:
+    case Con{Be.Edit{_, _, None{}}, +rest}:
       odd.keep(rest, r, i, e)
 
 def Edit.new(e: E.Edit()) -> G.Obj():
   match e:
-    case Some{Lk.Edit{_, _, p}}:
+    case Some{Be.Edit{_, _, p}}:
       p
     case None{}:
       None{}
@@ -475,35 +475,35 @@ def odd.here(b: Bool, +rest: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home) -> T(B
       odd.keep(rest, Con{i, r}, i, Po.homes.head(i, r, i, Same.home.refl(i)))
 
 # b: the first edit is the one of the home i
-def odd.some(b: Bool, +j: Nt.Home, +x: G.Obj(), +q: Ob.Obj, +rest: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home, -h: Nt.Home, -a: G.Obj(), +o: Ob.Obj, eb: {Nt.Home.is_eq(i, j) == b : Bool}, e: {E.Edited.if(b, Lk.Edit{j, x, Some{q}}, E.Edited(rest, i)) == Some{Lk.Edit{h, a, Some{o}}} : E.Edit()},
-  more: ({E.Edited(rest, i) == Some{Lk.Edit{h, a, Some{o}}} : E.Edit()} -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, En.Home.odd.if(Lk.Home.keeps(j, q), j, r)), i))))) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, En.Home.odd.if(Lk.Home.keeps(j, q), j, r)), i))):
+def odd.some(b: Bool, +j: Nt.Home, +x: G.Obj(), +q: Ob.Obj, +rest: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home, -h: Nt.Home, -a: G.Obj(), +o: Ob.Obj, eb: {Nt.Home.is_eq(i, j) == b : Bool}, e: {E.Edited.if(b, Be.Edit{j, x, Some{q}}, E.Edited(rest, i)) == Some{Be.Edit{h, a, Some{o}}} : E.Edit()},
+  more: ({E.Edited(rest, i) == Some{Be.Edit{h, a, Some{o}}} : E.Edit()} -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, En.Home.odd.if(Lk.Home.keeps(j, q), j, r)), i))))) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, En.Home.odd.if(Lk.Home.keeps(j, q), j, r)), i))):
   match b:
     case True{}:
       %Same.home.eq(i, j, eb) : T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, En.Home.odd.if(Lk.Home.keeps(_, q), _, r)), i)))
-      %Equal.sym(Ob.Obj, q, o, K.some.inj(Ob.Obj, q, o, Equal.cong(E.Edit(), G.Obj(), y => Edit.new(y), Some{Lk.Edit{j, x, Some{q}}}, Some{Lk.Edit{h, a, Some{o}}}, e))) : T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, En.Home.odd.if(Lk.Home.keeps(i, _), i, r)), i)))
+      %Equal.sym(Ob.Obj, q, o, K.some.inj(Ob.Obj, q, o, Equal.cong(E.Edit(), G.Obj(), y => Edit.new(y), Some{Be.Edit{j, x, Some{q}}}, Some{Be.Edit{h, a, Some{o}}}, e))) : T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, En.Home.odd.if(Lk.Home.keeps(i, _), i, r)), i)))
       odd.here(Lk.Home.keeps(i, o), rest, r, i)
     case False{}:
       more(e)
 
-def odd.none(b: Bool, -j: Nt.Home, +x: G.Obj(), +rest: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home, -h: Nt.Home, -a: G.Obj(), +o: Ob.Obj, e: {E.Edited.if(b, Lk.Edit{j, x, None{}}, E.Edited(rest, i)) == Some{Lk.Edit{h, a, Some{o}}} : E.Edit()},
-  more: ({E.Edited(rest, i) == Some{Lk.Edit{h, a, Some{o}}} : E.Edit()} -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, r), i))))) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, r), i))):
+def odd.none(b: Bool, -j: Nt.Home, +x: G.Obj(), +rest: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home, -h: Nt.Home, -a: G.Obj(), +o: Ob.Obj, e: {E.Edited.if(b, Be.Edit{j, x, None{}}, E.Edited(rest, i)) == Some{Be.Edit{h, a, Some{o}}} : E.Edit()},
+  more: ({E.Edited(rest, i) == Some{Be.Edit{h, a, Some{o}}} : E.Edit()} -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, r), i))))) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, r), i))):
   match b:
     case True{}:
-      K.none.some(Ob.Obj, T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, r), i))), o, Equal.cong(E.Edit(), G.Obj(), y => Edit.new(y), Some{Lk.Edit{j, x, None{}}}, Some{Lk.Edit{h, a, Some{o}}}, e))
+      K.none.some(Ob.Obj, T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(rest, r), i))), o, Equal.cong(E.Edit(), G.Obj(), y => Edit.new(y), Some{Be.Edit{j, x, None{}}}, Some{Be.Edit{h, a, Some{o}}}, e))
     case False{}:
       more(e)
 
 # a home with a new object is in the list when this names hidden functions of others
-def odd.new(es: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home, -h: Nt.Home, -a: G.Obj(), +o: Ob.Obj, e: {E.Edited(es, i) == Some{Lk.Edit{h, a, Some{o}}} : E.Edit()}) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(es, r), i))):
+def odd.new(es: Edits(), +r: List<&2, Nt.Home>, +i: Nt.Home, -h: Nt.Home, -a: G.Obj(), +o: Ob.Obj, e: {E.Edited(es, i) == Some{Be.Edit{h, a, Some{o}}} : E.Edit()}) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(es, r), i))):
   match es:
     case Nil{}:
-      K.none.some(Lk.Edit, T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Nil{}, r), i))), Lk.Edit{h, a, Some{o}}, e)
-    case Con{Lk.Edit{+j, +x, Some{+q}}, +rest}:
-      odd.some(Nt.Home.is_eq(i, j), j, x, q, rest, r, i, h, a, o, {==}, (%O.home.by(i, j) : {E.Edited.if(_, Lk.Edit{j, x, Some{q}}, E.Edited(rest, i)) == Some{Lk.Edit{h, a, Some{o}}} : E.Edit()}; e), y => odd.new(rest, En.Home.odd.if(Lk.Home.keeps(j, q), j, r), i, h, a, o, y))
-    case Con{Lk.Edit{+j, +x, None{}}, +rest}:
-      odd.none(Cmp.is_eq(Lk.Home.cmp(i, j)), j, x, rest, r, i, h, a, o, e, y => odd.new(rest, r, i, h, a, o, y))
+      K.none.some(Be.Edit<Ob.Obj>, T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Nil{}, r), i))), Be.Edit{h, a, Some{o}}, e)
+    case Con{Be.Edit{+j, +x, Some{+q}}, +rest}:
+      odd.some(Nt.Home.is_eq(i, j), j, x, q, rest, r, i, h, a, o, {==}, (%O.home.by(i, j) : {E.Edited.if(_, Be.Edit{j, x, Some{q}}, E.Edited(rest, i)) == Some{Be.Edit{h, a, Some{o}}} : E.Edit()}; e), y => odd.new(rest, En.Home.odd.if(Lk.Home.keeps(j, q), j, r), i, h, a, o, y))
+    case Con{Be.Edit{+j, +x, None{}}, +rest}:
+      odd.none(Cmp.is_eq(Hm.Home.cmp(i, j)), j, x, rest, r, i, h, a, o, e, y => odd.new(rest, r, i, h, a, o, y))
 
-def odd.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +os: List<&2, Nt.Home>, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: T(Bool.or(Lk.Home.keeps(i, q), En.Homes.are_in(os, i))),
+def odd.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +os: List<&2, Nt.Home>, ec: {Hm.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : G.Obj()}, a: T(Bool.or(Lk.Home.keeps(i, q), En.Homes.are_in(os, i))),
   more: ({G.Its(m) == Some{o} : G.Obj()} -> T(Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h))))) -> T(Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h))):
   match c:
     case LT{}:
@@ -521,13 +521,13 @@ def odd.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G
       K.none.some(Ob.Obj, T(Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h))), o, e)
     case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = d
-      odd.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), os, {==}, e, a, x => odd.at(rest, h, o, x, os, b))
+      odd.if(Hm.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), os, {==}, e, a, x => odd.at(rest, h, o, x, os, b))
 
 # b: whether the home i has an edit
-def odd.of(b: Bool, +c: H.Cx, +g: H.Given(c), +i: Nt.Home, +o: Ob.Obj, eb: {Bool.and(En.Homes.are_in(H.Us(c), i), Has(c, i)) == b : Bool}, +e: {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c))) == Some{o} : G.Obj()}, ed: {E.Edited(Es(c), i) == E.Edited.if(b, Lk.Edit{i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c)))}, None{}) : E.Edit()}) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Es(c), En.Last.odd(H.Last(c))), i))):
+def odd.of(b: Bool, +c: H.Cx, +g: H.Given(c), +i: Nt.Home, +o: Ob.Obj, eb: {Bool.and(En.Homes.are_in(H.Us(c), i), Has(c, i)) == b : Bool}, +e: {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c))) == Some{o} : G.Obj()}, ed: {E.Edited(Es(c), i) == E.Edited.if(b, Be.Edit{i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c)))}, None{}) : E.Edit()}) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Es(c), En.Last.odd(H.Last(c))), i))):
   match b:
     case True{}:
-      odd.new(Es(c), En.Last.odd(H.Last(c)), i, i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), o, (%e : {E.Edited(Es(c), i) == Some{Lk.Edit{i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), _}} : E.Edit()}; ed))
+      odd.new(Es(c), En.Last.odd(H.Last(c)), i, i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), o, (%e : {E.Edited(Es(c), i) == Some{Be.Edit{i, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), _}} : E.Edit()}; ed))
     case False{}:
       +old = {Equal.trans(G.Obj(), G.Get(H.Reg(c), i), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), Some{o}, Equal.sym(G.Obj(), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), G.Get(H.Reg(c), i), H.was(c, i, g)), Equal.trans(G.Obj(), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Was(c))), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c))), Some{o}, same(En.Homes.are_in(H.Us(c), i), c, g, i, {==}, eb), e)) : {G.Get(H.Reg(c), i) == Some{o} : G.Obj()}}
       Pn.or.case(Lk.Home.keeps(i, o), En.Homes.are_in(En.Last.odd(H.Last(c)), i), T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Es(c), En.Last.odd(H.Last(c))), i))), odd.at(H.Reg(c), i, o, old, En.Last.odd(H.Last(c)), H.odd(c, g)), x => Pn.or.l(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Es(c), En.Last.odd(H.Last(c))), i), x),

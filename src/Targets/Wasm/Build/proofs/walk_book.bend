@@ -27,6 +27,7 @@ import ../../../shared/walk.bend as Wk
 import ../../../shared/proofs/walk_book.bend as Swb
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../shared/parts.bend as Pt
+import ../../../shared/backend.bend as Be
 
 # Objects
 # -------
@@ -65,7 +66,7 @@ def Items.parts(qs: List<&2, H.Item<Ob.Obj>>, r: List<&2, Nu.Part>) -> List<&2, 
     case Con{H.Item{s, k, v}, rest}:
       Items.parts(rest, Con{Pt.Part{Nt.Home.def{s, k}, S.Seen.obj(Ob.Obj, v)}, r})
 
-def edits.same(qs: List<&2, H.Item<Ob.Obj>>, +all: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nu.Part>, f: Swb.Found(Ob.Obj, qs, all)) -> {Bui.Edits.new(H.Items.homes(Ob.Obj, qs), H.Items.table(Ob.Obj, all), Nu.Parts.edits(r)) == Nu.Parts.edits(Items.parts(qs, r)) : List<&2, Lk.Edit>}:
+def edits.same(qs: List<&2, H.Item<Ob.Obj>>, +all: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nu.Part>, f: Swb.Found(Ob.Obj, qs, all)) -> {Bui.Edits.new(H.Items.homes(Ob.Obj, qs), H.Items.table(Ob.Obj, all), Nu.Parts.edits(r)) == Nu.Parts.edits(Items.parts(qs, r)) : List<&2, Be.Edit<Ob.Obj>>}:
   match qs:
     case Nil{}:
       {==}
@@ -74,10 +75,10 @@ def edits.same(qs: List<&2, H.Item<Ob.Obj>>, +all: List<&2, H.Item<Ob.Obj>>, +r:
       +h = {Nt.Home.def{s, k} : Nt.Home}
       +e = {Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), H.Items.find(Ob.Obj, all, h), Some{Wk.Seen{o, j, p}}, H.table.find(Ob.Obj, all, h), a) : {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)) == Some{Wk.Seen{o, j, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}}
       %Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, H.Items.table(Ob.Obj, all)), Some{Wk.Seen{o, j, p}}, e) :
-        {Bui.Edits.new(H.Items.homes(Ob.Obj, rest), H.Items.table(Ob.Obj, all), Con{Lk.Edit{h, None{}, Wk.Seen.obj(Ob.Obj, _)}, Nu.Parts.edits(r)}) == Nu.Parts.edits(Items.parts(rest, Con{Pt.Part{h, o}, r})) : List<&2, Lk.Edit>}
+        {Bui.Edits.new(H.Items.homes(Ob.Obj, rest), H.Items.table(Ob.Obj, all), Con{Be.Edit{h, None{}, Wk.Seen.obj(Ob.Obj, _)}, Nu.Parts.edits(r)}) == Nu.Parts.edits(Items.parts(rest, Con{Pt.Part{h, o}, r})) : List<&2, Be.Edit<Ob.Obj>>}
       edits.same(rest, all, Con{Pt.Part{h, o}, r}, b)
 
-def edits.all(+qs: List<&2, H.Item<Ob.Obj>>, f: Swb.Found(Ob.Obj, qs, qs)) -> {Bui.Edits.new(H.Items.homes(Ob.Obj, qs), H.Items.table(Ob.Obj, qs), Nil{}) == Nu.Parts.edits(Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}:
+def edits.all(+qs: List<&2, H.Item<Ob.Obj>>, f: Swb.Found(Ob.Obj, qs, qs)) -> {Bui.Edits.new(H.Items.homes(Ob.Obj, qs), H.Items.table(Ob.Obj, qs), Nil{}) == Nu.Parts.edits(Items.parts(qs, Nil{})) : List<&2, Be.Edit<Ob.Obj>>}:
   edits.same(qs, qs, Nil{}, f)
 
 # Bend would evaluate the linker to compare two forms of a program. So the two are taken
@@ -99,7 +100,7 @@ def linked.eq(c: Lk.Linked, d: Lk.Linked, h: Linked.same(c, d)) -> {c == d : Lk.
       {==}
 
 # what the linker makes of the edits es, from nothing
-def Made(rt: Ob.Obj, es: List<&2, Lk.Edit>) -> Lk.Linked:
+def Made(rt: Ob.Obj, es: List<&2, Be.Edit<Ob.Obj>>) -> Lk.Linked:
   Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, es))
 
 def walk.made(+ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Bd.Book, +rt: Ob.Obj) -> {Made(rt, Bui.Edits.new(ts, hs, Nil{})) == Bui.Walk.linked(Wk.Walk{ns, hs, k, ts, st}, rt) : Lk.Linked}:

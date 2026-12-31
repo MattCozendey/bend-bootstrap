@@ -33,6 +33,7 @@ import ./one_module.bend as One
 import ./turn_plain.bend as Pl
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/backend.bend as Be
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -115,24 +116,24 @@ def module.none(+l: Lk.Linked, e: {Lk.Linked.fits(l) == False{} : Bool}) -> {Lk.
 # ----------------------
 
 # the first turn
-def First(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> Tn.Turn:
+def First(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> Tn.Turn:
   Tn.Turn{rt, es, Nm.Trie.empty{}, Nil{}}
 
 def none.linked() -> {Lk.Linked.empty() == Tn.Turns.linked(Nil{}) : Lk.Linked}:
   {==}
 
 # for any ts: so Bend stops at them
-def step.first(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, +ts: Tn.Turns()) -> {Tn.Turn.step(First(rt, es), ts) == Lk.Linked.step(Tn.Turns.linked(ts), rt, es) : Lk.Step}:
+def step.first(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +ts: Tn.Turns()) -> {Tn.Turn.step(First(rt, es), ts) == Lk.Linked.step(Tn.Turns.linked(ts), rt, es) : Lk.Step}:
   {==}
 
-def first.step(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Tn.Turn.step(First(rt, es), Nil{}) == Lk.Linked.step(Lk.Linked.empty(), rt, es) : Lk.Step}:
+def first.step(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Tn.Turn.step(First(rt, es), Nil{}) == Lk.Linked.step(Lk.Linked.empty(), rt, es) : Lk.Step}:
   %Equal.sym(Lk.Linked, Lk.Linked.empty(), Tn.Turns.linked(Nil{}), none.linked()) : {Tn.Turn.step(First(rt, es), Nil{}) == Lk.Linked.step(_, rt, es) : Lk.Step}
   step.first(rt, es, Nil{})
 
 def turns.linked(+t: Tn.Turn, +ts: Tn.Turns()) -> {Tn.Turns.linked(Con{t, ts}) == Lk.Step.linked(Tn.Turn.step(t, ts)) : Lk.Linked}:
   {==}
 
-def first.linked(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Tn.Turns.linked(Con{First(rt, es), Nil{}}) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, es)) : Lk.Linked}:
+def first.linked(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Tn.Turns.linked(Con{First(rt, es), Nil{}}) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, es)) : Lk.Linked}:
   %first.step(rt, es) : {Tn.Turns.linked(Con{First(rt, es), Nil{}}) == Lk.Step.linked(_) : Lk.Linked}
   turns.linked(First(rt, es), Nil{})
 
@@ -146,7 +147,7 @@ def Step.before(s: Lk.Step) -> Lk.Linked:
 def New(+s: Lk.Step) -> Data:
   {Nat.is_eq(Lk.Linked.count(Step.before(s)), 0n) == True{} : Bool}
 
-def new.if(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, e: {Nat.is_eq(Lk.Linked.count(l), 0n) == True{} : Bool}) -> New(Lk.Step.if(b, l, m, es, deep)):
+def new.if(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, e: {Nat.is_eq(Lk.Linked.count(l), 0n) == True{} : Bool}) -> New(Lk.Step.if(b, l, m, es, deep)):
   match b:
     case True{}:
       e
@@ -160,7 +161,7 @@ def new.again(b: Bool, +s: Lk.Step, +deep: Nat, e: New(s)) -> New(Lk.Step.again(
     case False{}:
       {==}
 
-def new.step(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, e: {Nat.is_eq(Lk.Linked.count(l), 0n) == True{} : Bool}) -> New(Lk.Linked.step(l, rt, es)):
+def new.step(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, e: {Nat.is_eq(Lk.Linked.count(l), 0n) == True{} : Bool}) -> New(Lk.Linked.step(l, rt, es)):
   +d = Lk.Pages.depth()
   +s = Mk.Tried(l, rt, es, d)
   %Equal.sym(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(s), s, d), Mk.step.is(l, rt, es)) : New(_)
@@ -170,7 +171,7 @@ def empty.count() -> {Nat.is_eq(Lk.Linked.count(Lk.Linked.empty()), 0n) == True{
   {==}
 
 # all of a program from nothing goes out
-def homes.new(b: Bool, -c: Bool, -l: Lk.Linked, +es: List<&2, Lk.Edit>, -ps: List<&2, Lk.Put>, -us: Tn.Users(), -os: List<&2, Nt.Home>, e: {b == True{} : Bool}) -> {En.Edits.homes(es, Nil{}) == En.Step.homes.if(b, c, l, es, ps, us, os) : List<&2, Nt.Home>}:
+def homes.new(b: Bool, -c: Bool, -l: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, -ps: List<&2, Lk.Put>, -us: Tn.Users(), -os: List<&2, Nt.Home>, e: {b == True{} : Bool}) -> {En.Edits.homes(es, Nil{}) == En.Step.homes.if(b, c, l, es, ps, us, os) : List<&2, Nt.Home>}:
   %Equal.sym(Bool, b, True{}, e) : {En.Edits.homes(es, Nil{}) == En.Step.homes.if(_, c, l, es, ps, us, os) : List<&2, Nt.Home>}
   {==}
 
@@ -185,7 +186,7 @@ def patches.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Lk.Step.patches(Tn.Turn.step(t,
   {==}
 
 # FACT: what an engine sends for a program from nothing is what its turn sends
-def whole.first(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es)) == Tn.Turn.patches(First(rt, es), Nil{}) : List<&2, Lk.Patch>}:
+def whole.first(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es)) == Tn.Turn.patches(First(rt, es), Nil{}) : List<&2, Lk.Patch>}:
   %patches.is(First(rt, es), Nil{}) : {En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es)) == _ : List<&2, Lk.Patch>}
   %Equal.sym(Lk.Step, Tn.Turn.step(First(rt, es), Nil{}), Lk.Linked.step(Lk.Linked.empty(), rt, es), first.step(rt, es)) :
     {En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es)) == Lk.Step.patches(_, En.Step.homes(_, Tn.Turn.users(First(rt, es)), Tn.Turn.odd(First(rt, es)))) : List<&2, Lk.Patch>}
@@ -195,7 +196,7 @@ def whole.first(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {En.Step.whole(Lk.Linked
 # --------------
 
 # the walk of a fresh compile, as an edit of no program
-def walk.new(-ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, +ts: List<&2, Nt.Home>, -b: Bd.Book) -> {Bui.Edits.new(ts, hs, Nil{}) == La.Walk.edits(Bd.Book, Wk.Walk{ns, hs, k, ts, b}) : List<&2, Lk.Edit>}:
+def walk.new(-ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, -k: Nat, +ts: List<&2, Nt.Home>, -b: Bd.Book) -> {Bui.Edits.new(ts, hs, Nil{}) == La.Walk.edits(Bd.Book, Wk.Walk{ns, hs, k, ts, b}) : List<&2, Be.Edit<Ob.Obj>>}:
   {==}
 
 def walk.linked(w: Wk.Walk<Bd.Book, Ob.Obj>, +rt: Ob.Obj) -> {Bui.Walk.linked(w, rt) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, La.Walk.edits(Bd.Book, w))) : Lk.Linked}:
@@ -211,7 +212,7 @@ def book.linked(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) ->
 def book.module(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> {Bui.Book.module(rt, t, kn) == Lk.Linked.module(Bui.Book.linked(rt, t, kn)) : Mod()}:
   {==}
 
-def edits.is(+rt: Ob.Obj, +b: Bd.Book) -> {La.Walk.edits(Bd.Book, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b)) == La.Book.edits(rt, b) : List<&2, Lk.Edit>}:
+def edits.is(+rt: Ob.Obj, +b: Bd.Book) -> {La.Walk.edits(Bd.Book, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b)) == La.Book.edits(rt, b) : List<&2, Be.Edit<Ob.Obj>>}:
   {==}
 
 # the program of the book b is a first turn. rt: the runtime with its start
@@ -220,10 +221,10 @@ def fresh.linked(+rt: Ob.Obj, +b: Bd.Book) -> {Bui.Walk.linked(Wk.Program.walk(~
   %edits.is(rt, b) : {Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, _)) : Lk.Linked}
   walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt)
 
-def first.runtime(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Tn.Turn.runtime(First(rt, es)) == rt : Ob.Obj}:
+def first.runtime(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Tn.Turn.runtime(First(rt, es)) == rt : Ob.Obj}:
   {==}
 
-def first.homes(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Tn.Turns.homes(Con{First(rt, es), Nil{}}) == G.Reg.edits(es, Nil{}) : G.Reg()}:
+def first.homes(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Tn.Turns.homes(Con{First(rt, es), Nil{}}) == G.Reg.edits(es, Nil{}) : G.Reg()}:
   {==}
 
 # the type of a law, written as here
@@ -231,7 +232,7 @@ def as.mod(-a: Mod(), -b: Mod(), h: {a == b : Maybe<&2, La.Bytes()>}) -> {a == b
   h
 
 # FACT: the module of a first turn is that of its homes
-def first.module(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, f: E.Fair(es, Nil{})) -> {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(rt, G.Reg.edits(es, Nil{}))) : Mod()}:
+def first.module(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, f: E.Fair(es, Nil{})) -> {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(rt, G.Reg.edits(es, Nil{}))) : Mod()}:
   %first.homes(rt, es) : {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(rt, _)) : Mod()}
   %first.runtime(rt, es) : {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(_, Tn.Turns.homes(Con{First(rt, es), Nil{}}))) : Mod()}
   as.mod(Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})), Lk.Linked.module(Nb.Parts.linked(Tn.Turn.runtime(First(rt, es)), Tn.Turns.homes(Con{First(rt, es), Nil{}}))), La.one_module(First(rt, es), Nil{}, Unit{}, f))

@@ -17,6 +17,7 @@ import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Compiler/Native/proofs/same.bend as Same
+import ../../../shared/homes.bend as Hm
 
 def Fns() -> Data:
   List<&2, Lk.Func>
@@ -37,9 +38,9 @@ def B(f: Lk.Func) -> Ob.Body:
       b
 
 def Tail(h: Nt.Home, i: Nt.Home, u: Nat, v: Nat) -> Cmp:
-  Ord.Cmp.or(Lk.Home.cmp(h, i), k => Nat.cmp(u, v))
+  Ord.Cmp.or(Hm.Home.cmp(h, i), k => Nat.cmp(u, v))
 
-def cmp.is(f: Lk.Func, g: Lk.Func) -> {Lk.Func.cmp(f, g) == Ord.Cmp.or(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), k => Ord.Cmp.or(Lk.Home.cmp(H(f), H(g)), l => Nat.cmp(U(f), U(g)))) : Cmp}:
+def cmp.is(f: Lk.Func, g: Lk.Func) -> {Lk.Func.cmp(f, g) == Ord.Cmp.or(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), k => Ord.Cmp.or(Hm.Home.cmp(H(f), H(g)), l => Nat.cmp(U(f), U(g)))) : Cmp}:
   match f g:
     case Lk.Func{_, _, _, _, _, _, _, _} Lk.Func{_, _, _, _, _, _, _, _}:
       {==}
@@ -49,27 +50,27 @@ def flip(+f: Lk.Func, +g: Lk.Func) -> {Lk.Func.cmp(g, f) == Ord1.flip(Lk.Func.cm
   match f g:
     case Lk.Func{+x, +h, +u, _, _, _, _, _} Lk.Func{+y, +i, +v, _, _, _, _, _}:
       %Equal.sym(Cmp, U32.cmp(y, x), Ord1.flip(U32.cmp(x, y)), Ord1.u32.flip(x, y)) :
-        {Ord.Cmp.or(_, k => Ord.Cmp.or(Lk.Home.cmp(i, h), l => Nat.cmp(v, u))) == Ord1.flip(Ord.Cmp.or(U32.cmp(x, y), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v)))) : Cmp}
-      Ord1.or.flip(U32.cmp(x, y), Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Lk.Home.cmp(i, h), l => Nat.cmp(v, u)),
-        (%Equal.sym(Cmp, Lk.Home.cmp(i, h), Ord1.flip(Lk.Home.cmp(h, i)), O.home.flip(h, i)) :
-          {Ord.Cmp.or(_, l => Nat.cmp(v, u)) == Ord1.flip(Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v))) : Cmp};
-         Ord1.or.flip(Lk.Home.cmp(h, i), Nat.cmp(u, v), Nat.cmp(v, u), O.nat.flip(u, v))))
+        {Ord.Cmp.or(_, k => Ord.Cmp.or(Hm.Home.cmp(i, h), l => Nat.cmp(v, u))) == Ord1.flip(Ord.Cmp.or(U32.cmp(x, y), k => Ord.Cmp.or(Hm.Home.cmp(h, i), l => Nat.cmp(u, v)))) : Cmp}
+      Ord1.or.flip(U32.cmp(x, y), Ord.Cmp.or(Hm.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Hm.Home.cmp(i, h), l => Nat.cmp(v, u)),
+        (%Equal.sym(Cmp, Hm.Home.cmp(i, h), Ord1.flip(Hm.Home.cmp(h, i)), O.home.flip(h, i)) :
+          {Ord.Cmp.or(_, l => Nat.cmp(v, u)) == Ord1.flip(Ord.Cmp.or(Hm.Home.cmp(h, i), l => Nat.cmp(u, v))) : Cmp};
+         Ord1.or.flip(Hm.Home.cmp(h, i), Nat.cmp(u, v), Nat.cmp(v, u), O.nat.flip(u, v))))
 
-def home.same.l(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Lk.Home.cmp(a, b) == EQ{} : Cmp}) -> {Lk.Home.cmp(a, c) == Lk.Home.cmp(b, c) : Cmp}:
-  %O.home.eq(a, b, h) : {Lk.Home.cmp(a, c) == Lk.Home.cmp(_, c) : Cmp}
+def home.same.l(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Hm.Home.cmp(a, b) == EQ{} : Cmp}) -> {Hm.Home.cmp(a, c) == Hm.Home.cmp(b, c) : Cmp}:
+  %O.home.eq(a, b, h) : {Hm.Home.cmp(a, c) == Hm.Home.cmp(_, c) : Cmp}
   {==}
 
-def home.same.r(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Lk.Home.cmp(a, b) == EQ{} : Cmp}) -> {Lk.Home.cmp(c, b) == Lk.Home.cmp(c, a) : Cmp}:
-  %O.home.eq(a, b, h) : {Lk.Home.cmp(c, _) == Lk.Home.cmp(c, a) : Cmp}
+def home.same.r(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Hm.Home.cmp(a, b) == EQ{} : Cmp}) -> {Hm.Home.cmp(c, b) == Hm.Home.cmp(c, a) : Cmp}:
+  %O.home.eq(a, b, h) : {Hm.Home.cmp(c, _) == Hm.Home.cmp(c, a) : Cmp}
   {==}
 
 # FACT: the order goes on
 def trans(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, p: {Lk.Func.cmp(f, g) == LT{} : Cmp}, q: {Lk.Func.cmp(g, e) == LT{} : Cmp}) -> {Lk.Func.cmp(f, e) == LT{} : Cmp}:
   match f g e:
     case Lk.Func{+x, +h, +u, _, _, _, _, _} Lk.Func{+y, +i, +v, _, _, _, _, _} Lk.Func{+z, +j, +w, _, _, _, _, _}:
-      Ord1.or.trans(U32.cmp(x, y), U32.cmp(y, z), U32.cmp(x, z), Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Lk.Home.cmp(i, j), l => Nat.cmp(v, w)), Ord.Cmp.or(Lk.Home.cmp(h, j), l => Nat.cmp(u, w)),
+      Ord1.or.trans(U32.cmp(x, y), U32.cmp(y, z), U32.cmp(x, z), Ord.Cmp.or(Hm.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Hm.Home.cmp(i, j), l => Nat.cmp(v, w)), Ord.Cmp.or(Hm.Home.cmp(h, j), l => Nat.cmp(u, w)),
         a => b => Ord1.u32.trans(x, y, z, a, b), a => Ln.u32.same.l(x, y, z, a), a => Ln.u32.same.r(y, z, x, a),
-        a => b => Ord1.or.trans(Lk.Home.cmp(h, i), Lk.Home.cmp(i, j), Lk.Home.cmp(h, j), Nat.cmp(u, v), Nat.cmp(v, w), Nat.cmp(u, w),
+        a => b => Ord1.or.trans(Hm.Home.cmp(h, i), Hm.Home.cmp(i, j), Hm.Home.cmp(h, j), Nat.cmp(u, v), Nat.cmp(v, w), Nat.cmp(u, w),
           c => d => O.home.trans(h, i, j, c, d), c => home.same.l(h, i, j, c), c => home.same.r(i, j, h, c),
           c => d => O.nat.trans(u, v, w, c, d), a, b), p, q)
 
@@ -78,10 +79,10 @@ def same.x(+f: Lk.Func, +g: Lk.Func, e: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {L
   Ord1.u32.eq(Lk.Func.x(f), Lk.Func.x(g), Ln.or.eq.l(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e)))
 
 def same.h(+f: Lk.Func, +g: Lk.Func, e: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {H(f) == H(g) : Nt.Home}:
-  O.home.eq(H(f), H(g), Ln.or.eq.l(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), Ln.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
+  O.home.eq(H(f), H(g), Ln.or.eq.l(Hm.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), Ln.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
 
 def same.u(+f: Lk.Func, +g: Lk.Func, e: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {U(f) == U(g) : Nat}:
-  O.nat.eq(U(f), U(g), Ln.or.eq.r(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), Ln.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
+  O.nat.eq(U(f), U(g), Ln.or.eq.r(Hm.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), Ln.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
 
 # FACT: they compare in the same way with all others
 def same(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, h: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {Lk.Func.cmp(e, f) == Lk.Func.cmp(e, g) : Cmp}:
@@ -97,7 +98,7 @@ def same(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, h: {Lk.Func.cmp(f, g) == EQ{} : 
 def refl(+f: Lk.Func) -> {Lk.Func.cmp(f, f) == EQ{} : Cmp}:
   %Equal.sym(Cmp, Lk.Func.cmp(f, f), Ord.Cmp.or(U32.cmp(Lk.Func.x(f), Lk.Func.x(f)), a => Tail(H(f), H(f), U(f), U(f))), cmp.is(f, f)) : {_ == EQ{} : Cmp}
   %Equal.sym(Cmp, U32.cmp(Lk.Func.x(f), Lk.Func.x(f)), EQ{}, Ord1.u32.refl(Lk.Func.x(f))) : {Ord.Cmp.or(_, a => Tail(H(f), H(f), U(f), U(f))) == EQ{} : Cmp}
-  %Equal.sym(Cmp, Lk.Home.cmp(H(f), H(f)), EQ{}, O.home.refl(H(f))) : {Ord.Cmp.or(_, k => Nat.cmp(U(f), U(f))) == EQ{} : Cmp}
+  %Equal.sym(Cmp, Hm.Home.cmp(H(f), H(f)), EQ{}, O.home.refl(H(f))) : {Ord.Cmp.or(_, k => Nat.cmp(U(f), U(f))) == EQ{} : Cmp}
   K.cmp.refl(U(f))
 
 # Functions of homes
@@ -125,9 +126,9 @@ def eq.cmp(f: Lk.Func, g: Lk.Func, +e: {Lk.Func.same(f, g) == True{} : Bool}) ->
   match f g:
     case Lk.Func{+x, +h, +u, +a, +ds, +m, +w, +b} Lk.Func{+y, +i, +v, _, _, _, _, _}:
       +e1 = {second(U32.is_eq(x, y), Lk.Same.if(Nat.is_eq(u, v), k => Nt.Home.is_eq(h, i)), e) : {Lk.Same.if(Nat.is_eq(u, v), k => Nt.Home.is_eq(h, i)) == True{} : Bool}}
-      %U321.u32.eq(x, y, first(U32.is_eq(x, y), Lk.Same.if(Nat.is_eq(u, v), k => Nt.Home.is_eq(h, i)), e)) : {Ord.Cmp.or(U32.cmp(x, _), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v))) == EQ{} : Cmp}
-      %K.eq.nat(u, v, first(Nat.is_eq(u, v), Nt.Home.is_eq(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, _))) == EQ{} : Cmp}
-      %Same.home.eq(h, i, second(Nat.is_eq(u, v), Nt.Home.is_eq(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Lk.Home.cmp(h, _), l => Nat.cmp(u, u))) == EQ{} : Cmp}
+      %U321.u32.eq(x, y, first(U32.is_eq(x, y), Lk.Same.if(Nat.is_eq(u, v), k => Nt.Home.is_eq(h, i)), e)) : {Ord.Cmp.or(U32.cmp(x, _), k => Ord.Cmp.or(Hm.Home.cmp(h, i), l => Nat.cmp(u, v))) == EQ{} : Cmp}
+      %K.eq.nat(u, v, first(Nat.is_eq(u, v), Nt.Home.is_eq(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Hm.Home.cmp(h, i), l => Nat.cmp(u, _))) == EQ{} : Cmp}
+      %Same.home.eq(h, i, second(Nat.is_eq(u, v), Nt.Home.is_eq(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Hm.Home.cmp(h, _), l => Nat.cmp(u, u))) == EQ{} : Cmp}
       refl(Lk.Func{x, h, u, a, ds, m, w, b})
 
 def eq.refl(f: Lk.Func) -> {Lk.Func.same(f, f) == True{} : Bool}:
@@ -160,7 +161,7 @@ def own.eq(f: Lk.Func, h: Own(f)) -> {f == Fn(H(f), U(f), B(f)) : Lk.Func}:
 
 def fn.refl(+h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body) -> {Lk.Func.cmp(Fn(h, u, b), Fn(h, u, c)) == EQ{} : Cmp}:
   %Equal.sym(Cmp, U32.cmp(X(h, u), X(h, u)), EQ{}, Ord1.u32.refl(X(h, u))) : {Ord.Cmp.or(_, a => Tail(h, h, u, u)) == EQ{} : Cmp}
-  %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Ord.Cmp.or(_, k => Nat.cmp(u, u)) == EQ{} : Cmp}
+  %Equal.sym(Cmp, Hm.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Ord.Cmp.or(_, k => Nat.cmp(u, u)) == EQ{} : Cmp}
   K.cmp.refl(u)
 
 # the functions bs of h from the number u on, then r

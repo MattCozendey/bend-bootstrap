@@ -21,6 +21,7 @@ import ./num_cells.bend as C
 import ./num_made.bend as Mk
 import ./num_new.bend as Nw
 import ../../../shared/parts.bend as Pt
+import ../../../shared/backend.bend as Be
 
 def Homes() -> Data:
   List<&2, Nb.Part>
@@ -340,12 +341,12 @@ def linked.known(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: Homes(), +new: {Nb
 def slots.is(+l: Lk.Linked) -> {Nb.Parts.slots(Con{Lk.Linked.first(l), Lk.Pages.parts(Lk.Pages.depth(), Lk.Linked.pages(l), 0, Lk.Linked.layout(l), [Lk.Linked.over(l)])}) == Nb.Linked.slots(l) : List<&2, Nb.Slot>}:
   {==}
 
-def step.runtime(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat) -> {Lk.Linked.runtime(Lk.Step.linked(Lk.Step.on(o, m, es, deep))) == Lk.Linked.runtime(m) : Ob.Obj}:
+def step.runtime(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat) -> {Lk.Linked.runtime(Lk.Step.linked(Lk.Step.on(o, m, es, deep))) == Lk.Linked.runtime(m) : Ob.Obj}:
   match m:
     case Lk.Linked{_, _, _, _, _}:
       {==}
 
-def edited.runtime(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Lk.Linked.runtime(Lk.Linked.edited(Lk.Linked.empty(), rt, es)) == rt : Ob.Obj}:
+def edited.runtime(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Lk.Linked.runtime(Lk.Linked.edited(Lk.Linked.empty(), rt, es)) == rt : Ob.Obj}:
   {==}
 
 # FACT: the runtime of a program

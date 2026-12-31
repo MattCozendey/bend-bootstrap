@@ -92,28 +92,28 @@ type LinkOut<-L: Data, -P: Data> is Data:
   LinkOut{ps: List<&2, P>, linked: L, odd: List<&2, Nt.Home>, fits: Bool}
 
 # initial edits from a fresh walk: every home in ts is newly added
-def Edits.new(~O: Data, ~E: Data, ~mk: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O>>, r: List<&2, E>) -> List<&2, E>:
+def Edits.new(-O: Data, ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O>>, r: List<&2, Edit<O>>) -> List<&2, Edit<O>>:
   match ts:
     case Nil{}:
       r
     case Con{+h, rest}:
-      Edits.new(~O, ~E, ~mk, rest, hs, Con{mk(h, None{}, Wk.Seen.obj(O, Hm.Homes.get(Wk.Seen<O>, h, hs))), r})
+      Edits.new(O, rest, hs, Con{Edit{h, None{}, Wk.Seen.obj(O, Hm.Homes.get(Wk.Seen<O>, h, hs))}, r})
 
-def Edits.if(~O: Data, ~E: Data, ~mk: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, changed: Bool, h: Nt.Home, o: Maybe<&2, O>, p: Maybe<&2, O>, r: List<&2, E>) -> List<&2, E>:
+def Edits.if(-O: Data, changed: Bool, h: Nt.Home, o: Maybe<&2, O>, p: Maybe<&2, O>, r: List<&2, Edit<O>>) -> List<&2, Edit<O>>:
   match changed o p:
     case False{} Some{_} Some{_}:
       r
     case _ None{} None{}:
       r
     case _ o0 p0:
-      Con{mk(h, o0, p0), r}
+      Con{Edit{h, o0, p0}, r}
 
 # incremental edits for homes hs from old to new; has_ch tests whether a home's def could have changed
-def Edits.of(~O: Data, ~E: Data, ~C: Data, ~mk: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~has_ch: C -> List<&2, Word(8n)> -> Bool,
-  hs: List<&2, Nt.Home>, +old: Hm.Homes<Wk.Seen<O>>, +new: Hm.Homes<Wk.Seen<O>>, +ch: C, r: List<&2, E>) -> List<&2, E>:
+def Edits.of(~O: Data, ~C: Data, ~has_ch: C -> List<&2, Word(8n)> -> Bool,
+  hs: List<&2, Nt.Home>, +old: Hm.Homes<Wk.Seen<O>>, +new: Hm.Homes<Wk.Seen<O>>, +ch: C, r: List<&2, Edit<O>>) -> List<&2, Edit<O>>:
   match hs:
     case Nil{}:
       r
     case Con{+h, rest}:
-      Edits.of(~O, ~E, ~C, ~mk, ~has_ch, rest, old, new, ch,
-        Edits.if(~O, ~E, ~mk, has_ch(ch, Home.name(h)), h, Wk.Seen.obj(O, Hm.Homes.get(Wk.Seen<O>, h, old)), Wk.Seen.obj(O, Hm.Homes.get(Wk.Seen<O>, h, new)), r))
+      Edits.of(~O, ~C, ~has_ch, rest, old, new, ch,
+        Edits.if(O, has_ch(ch, Home.name(h)), h, Wk.Seen.obj(O, Hm.Homes.get(Wk.Seen<O>, h, old)), Wk.Seen.obj(O, Hm.Homes.get(Wk.Seen<O>, h, new)), r))

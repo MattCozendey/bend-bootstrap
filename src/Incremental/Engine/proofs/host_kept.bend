@@ -20,6 +20,7 @@ import ./host_step.bend as St
 import ./host_same.bend as Sm
 import ./host_turn.bend as T
 import ./host_any.bend as An
+import ../../../Targets/shared/backend.bend as Be
 
 # No function
 # -----------
@@ -132,16 +133,16 @@ def names(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +g: W.Good(deep, o), oo: P.O
 # The step
 # --------
 
-def with.layout(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +cs: Lk.Changes, +ps: List<&2, Lk.Put>, +deep: Nat) -> {Lk.Linked.layout(Lk.Linked.edited(o, rt, es)) == Lk.Linked.layout(Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), cs, deep), ps)) : Lk.Layout}:
+def with.layout(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +cs: Lk.Changes, +ps: List<&2, Lk.Put>, +deep: Nat) -> {Lk.Linked.layout(Lk.Linked.edited(o, rt, es)) == Lk.Linked.layout(Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), cs, deep), ps)) : Lk.Layout}:
   match o:
     case Lk.Linked{_, _, _, _, _}:
       {==}
 
-def on.layout(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat) -> {Lk.Linked.layout(Lk.Linked.edited(o, rt, es)) == Lk.Linked.layout(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))) : Lk.Layout}:
+def on.layout(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat) -> {Lk.Linked.layout(Lk.Linked.edited(o, rt, es)) == Lk.Linked.layout(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))) : Lk.Layout}:
   %T.on.linked(o, rt, es, deep) : {Lk.Linked.layout(Lk.Linked.edited(o, rt, es)) == Lk.Linked.layout(_) : Lk.Layout}
   with.layout(o, rt, es, T.Cs(o, rt, es, deep), T.Ps(o, rt, es, deep), deep)
 
-def room.if(b: Bool, +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, eb: {Nat.is_eq(Lk.Linked.count(o), 0n) == b : Bool}, h: {Bool.or(b, Lk.Layout.is_eq(Lk.Linked.layout(o), Lk.Linked.layout(Lk.Linked.edited(o, rt, es)))) == True{} : Bool}) -> Room(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
+def room.if(b: Bool, +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, eb: {Nat.is_eq(Lk.Linked.count(o), 0n) == b : Bool}, h: {Bool.or(b, Lk.Layout.is_eq(Lk.Linked.layout(o), Lk.Linked.layout(Lk.Linked.edited(o, rt, es)))) == True{} : Bool}) -> Room(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
   match b:
     case True{}:
       Inl{K.eq.nat(Lk.Linked.count(o), 0n, eb)}
@@ -149,13 +150,13 @@ def room.if(b: Bool, +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: 
       Inr{Equal.trans(Lk.Layout, Lk.Linked.layout(o), Lk.Linked.layout(Lk.Linked.edited(o, rt, es)), Lk.Linked.layout(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), Sp.layout.eq(Lk.Linked.layout(o), Lk.Linked.layout(Lk.Linked.edited(o, rt, es)), h), on.layout(o, rt, es, deep))}
 
 # FACT
-def room(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, h: {Mk.Starts(o, rt, es) == True{} : Bool}) -> Room(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
+def room(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, h: {Mk.Starts(o, rt, es) == True{} : Bool}) -> Room(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
   room.if(Nat.is_eq(Lk.Linked.count(o), 0n), o, rt, es, deep, {==}, h)
 
-def keeps.is(+o: Lk.Linked, +l: Lk.Linked, -es: List<&2, Lk.Edit>, -ps: List<&2, Lk.Put>, -cs: Lk.Changes, h: {Lk.Step.keeps(Lk.Step{o, l, es, ps, cs}) == True{} : Bool}) -> Keeps(o, l):
+def keeps.is(+o: Lk.Linked, +l: Lk.Linked, -es: List<&2, Be.Edit<Ob.Obj>>, -ps: List<&2, Lk.Put>, -cs: Lk.Changes, h: {Lk.Step.keeps(Lk.Step{o, l, es, ps, cs}) == True{} : Bool}) -> Keeps(o, l):
   h
 
-def keeps.of(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, h: {Lk.Step.keeps(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)) == True{} : Bool}) -> Keeps(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
+def keeps.of(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, h: {Lk.Step.keeps(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)) == True{} : Bool}) -> Keeps(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
   +l = Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), T.Cs(o, rt, es, deep), deep), T.Ps(o, rt, es, deep))
   %T.on.linked(o, rt, es, deep) : Keeps(o, _)
   keeps.is(o, l, es, T.Ps(o, rt, es, deep), T.Cs(o, rt, es, deep), (%Equal.sym(Lk.Step, Lk.Step{o, l, es, T.Ps(o, rt, es, deep), T.Cs(o, rt, es, deep)}, Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), T.on.is(o, rt, es, deep)) : {Lk.Step.keeps(_) == True{} : Bool}; h))

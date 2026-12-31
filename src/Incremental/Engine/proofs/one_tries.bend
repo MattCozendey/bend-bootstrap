@@ -16,6 +16,7 @@ import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Q
 import ./turns.bend as Tn
+import ../../../Targets/shared/backend.bend as Be
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -156,11 +157,11 @@ def zero(fs: List<&2, Lk.Func>, +ms: Members(), w: All(ms)) -> All(Lk.Members.ze
     case Con{+f, +rest}:
       zero(rest, Lk.Members.number(Lk.Put{f, 0}, ms), one(Lk.Put{f, 0}, ms, w))
 
-def edits(es: List<&2, Lk.Edit>, +ms: Members(), w: All(ms)) -> All(Lk.Edits.members(es, ms)):
+def edits(es: List<&2, Be.Edit<Ob.Obj>>, +ms: Members(), w: All(ms)) -> All(Lk.Edits.members(es, ms)):
   match es:
     case Nil{}:
       w
-    case Con{Lk.Edit{+h, _, +p}, +rest}:
+    case Con{Be.Edit{+h, _, +p}, +rest}:
       +v = Lk.Edit.member(p, Hm.Homes.get(Lk.Member, h, ms))
       edits(rest, Hm.Homes.set(Lk.Member, h, v, ms), set(h, v, ms, w))
 
@@ -168,7 +169,7 @@ def edits(es: List<&2, Lk.Edit>, +ms: Members(), w: All(ms)) -> All(Lk.Edits.mem
 # -----
 
 # the homes of the program l have the right hashes
-def edited(l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Linked.edited(l, rt, es))):
+def edited(l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Linked.edited(l, rt, es))):
   match l:
     case Lk.Linked{_, +ms, _, _, _}:
       zero(Lk.Edits.cuts(es), Lk.Edits.members(es, ms), edits(es, ms, w))
@@ -178,12 +179,12 @@ def with(l: Lk.Linked, +t: Lk.Pages, +cs: Lk.Changes, +deep: Nat, w: All(Lk.Link
     case Lk.Linked{_, _, _, _, _}:
       w
 
-def of(+o: Lk.Linked, l: Lk.Linked, +es: List<&2, Lk.Edit>, +cs: Lk.Changes, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.of(o, l, es, cs, deep)))):
+def of(+o: Lk.Linked, l: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +cs: Lk.Changes, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.of(o, l, es, cs, deep)))):
   match l:
     case Lk.Linked{+rt, +ms, +ls, +n, +t}:
       numbers(Lk.Linked.puts(o, Lk.Linked{rt, ms, ls, n, t}, cs, deep), ms, w)
 
-def on(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, l, es, deep)))):
+def on(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, l, es, deep)))):
   +cs = Lk.Pages.changes(Lk.Linked.pages(o), Lk.Linked.width(o), Lk.Linked.width(l), Lk.Edits.cuts(es), Lk.Edits.sets(es), deep)
   of(o, Lk.Linked.with(l, Lk.Linked.pages(o), cs, deep), es, cs, deep, with(l, Lk.Linked.pages(o), cs, deep, w))
 
@@ -192,7 +193,7 @@ def anew(+m: Lk.Linked, +deep: Nat) -> All(Lk.Linked.members(Lk.Step.linked(Lk.S
   +rt = Lk.Linked.runtime(m)
   on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, es), es, deep, edited(Lk.Linked.empty(), rt, es, (Unit{}, (Unit{}, Unit{}))))
 
-def tried(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, w: All(Lk.Linked.members(m))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.if(b, l, m, es, deep)))):
+def tried(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, w: All(Lk.Linked.members(m))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.if(b, l, m, es, deep)))):
   match b:
     case True{}:
       on(l, m, es, deep, w)
@@ -207,7 +208,7 @@ def again(b: Bool, +s: Lk.Step, +deep: Nat, w: All(Lk.Linked.members(Lk.Step.lin
       anew(Lk.Step.linked(s), deep)
 
 # FACT: after a step
-def step(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Linked.step(l, rt, es)))):
+def step(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Linked.step(l, rt, es)))):
   +d = Lk.Pages.depth()
   +s = Mk.Tried(l, rt, es, d)
   %Equal.sym(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(Mk.Tried(l, rt, es, Lk.Pages.depth())), Mk.Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth()), Mk.step.is(l, rt, es)) : All(Lk.Linked.members(Lk.Step.linked(_)))

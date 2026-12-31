@@ -10,7 +10,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/Wasm/Object/impl.bend as Ob
-import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
@@ -35,6 +34,7 @@ import ../../../Targets/shared/walk.bend as Wk
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Targets/shared/parts.bend as Pt
 import ../core.bend as Co
+import ../../../Targets/shared/backend.bend as Be
 
 # Objects
 # -------
@@ -292,15 +292,15 @@ def reached.all(gs: G.Reg(), +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, Nt.Hom
 # -----------
 
 def edits.are(+ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, obj), e1: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}, e3: {ts == H.Items.homes(Ob.Obj, qs) : List<&2, Nt.Home>}) ->
-  {Bui.Edits.new(ts, hs, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}:
-  %Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : {Bui.Edits.new(ts, _, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}
-  %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(Ob.Obj, qs), e3) : {Bui.Edits.new(_, H.Items.table(Ob.Obj, qs), Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Lk.Edit>}
+  {Bui.Edits.new(ts, hs, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Be.Edit<Ob.Obj>>}:
+  %Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : {Bui.Edits.new(ts, _, Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Be.Edit<Ob.Obj>>}
+  %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(Ob.Obj, qs), e3) : {Bui.Edits.new(_, H.Items.table(Ob.Obj, qs), Nil{}) == Nb.Parts.edits(Wb.Items.parts(qs, Nil{})) : List<&2, Be.Edit<Ob.Obj>>}
   Wb.edits.all(qs, Swb.found.all(Ob.Obj, Bui.Obj.homes, qs, ss, obj, ok))
 
 def found.of(+ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +qs: List<&2, H.Item<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, +ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => La.Object(f, ds, g)), cs: S.Covers(Ob.Obj, ss, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)),
   cl: S.Closed(Ob.Obj, Bui.Obj.homes, qs, Nil{}, Nil{}, qs, g => La.Object(f, ds, g)), +e1: {hs == H.Items.table(Ob.Obj, qs) : Hm.Homes<Wk.Seen<Ob.Obj>>}, e3: {ts == H.Items.homes(Ob.Obj, qs) : List<&2, Nt.Home>}) ->
   K.P2(E.Fair(Bui.Edits.new(ts, hs, Nil{}), Nil{}), K.P2({G.Reg.edits(Bui.Edits.new(ts, hs, Nil{}), Nil{}) == I.Reg(qs) : G.Reg()}, La.Program(I.Reg(qs), hs, ss, f, ds))):
-  %Equal.sym(List<&2, Lk.Edit>, Bui.Edits.new(ts, hs, Nil{}), Nb.Parts.edits(Wb.Items.parts(qs, Nil{})), edits.are(ts, hs, qs, ss, g => La.Object(f, ds, g), ok, e1, e3)) :
+  %Equal.sym(List<&2, Be.Edit<Ob.Obj>>, Bui.Edits.new(ts, hs, Nil{}), Nb.Parts.edits(Wb.Items.parts(qs, Nil{})), edits.are(ts, hs, qs, ss, g => La.Object(f, ds, g), ok, e1, e3)) :
     K.P2(E.Fair(_, Nil{}), K.P2({G.Reg.edits(_, Nil{}) == I.Reg(qs) : G.Reg()}, La.Program(I.Reg(qs), hs, ss, f, ds)))
   (I.fair(qs, ss, g => La.Object(f, ds, g), ok), (I.reg.edits(qs, Nil{}), (I.reg.is(qs), (table.of(hs, qs, e1), (there.all(ss, qs, f, ds, cs),
     (%Equal.sym(Hm.Homes<Wk.Seen<Ob.Obj>>, hs, H.Items.table(Ob.Obj, qs), e1) : La.Reached(I.Reg(qs), I.Reg(qs), _, ss, f, ds); reached.all(I.Reg(qs), qs, ss, f, ds, ok, cl, I.gets(qs))))))))
