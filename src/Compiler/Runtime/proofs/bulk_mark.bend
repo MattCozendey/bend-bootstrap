@@ -178,12 +178,22 @@ def Fn.entry(f: Nt.Fn, +ws: Words(), +s: Nt.State) -> Maybe<&2, Entry>:
     case Nt.Fn.def{_, _, _}:
       Some{Entry{ws, s}}
 
-# Where a mark writes: the places that Rt.scan writes from lo to hi and from x to the end of the memory, and those that Rt.slide writes from j to the end of the old space
+def Pass.top(s: S.Pass) -> Nat:
+  match s:
+    case S.Pass{_, top, _, _}:
+      top
+
+# the end of the old space after the scan
+def Scan.top(+m: Words(), +lo: Nat, +hi: Nat, +x: Nat, +top: Nat, +end: Nat) -> Nat:
+  Pass.top(S.Pass.steps(Many(end), S.Pass{m, top, x, False{}}, lo, hi))
+
+# Where a mark writes: the places that Rt.scan writes from lo to hi and from x to the end of the old space that it leaves, and those that Rt.slide writes from j to the end of the old space
 def Rt.writes(u: Nat, ws: Words(), s: Nt.State) -> List<&2, Sp.Spot>:
   match ws s:
-    case [Nt.Wd.adr{+x}] Nt.State{_, +gs, +pg, _, _}:
+    case [Nt.Wd.adr{+x}] Nt.State{+m, +gs, +pg, _, _}:
       +lo = Adr(Nt.Mem.get(gs, Nt.Reg.from()))
-      Bool.pick(List<&2, Sp.Spot>, Nat.is_eq(u, 11n), [Sp.Spot{lo, Nat.sub(Adr(Nt.Mem.get(gs, Nt.Reg.to())), lo)}, Sp.Spot{x, Nat.sub(Nat.mul(pg, Nt.Page.words()), x)}], Nil{})
+      +hi = Adr(Nt.Mem.get(gs, Nt.Reg.to()))
+      Bool.pick(List<&2, Sp.Spot>, Nat.is_eq(u, 11n), [Sp.Spot{lo, Nat.sub(hi, lo)}, Sp.Spot{x, Nat.sub(Scan.top(m, lo, hi, x, Adr(Nt.Mem.get(gs, Nt.Reg.top())), Nat.mul(pg, Nt.Page.words())), x)}], Nil{})
     case [_, Nt.Wd.adr{+j}] Nt.State{_, +gs, _, _, _}:
       Bool.pick(List<&2, Sp.Spot>, Nat.is_eq(u, 12n), [Sp.Spot{j, Nat.sub(Adr(Nt.Mem.get(gs, Nt.Reg.top())), j)}], Nil{})
     case _ _:
