@@ -19,19 +19,19 @@ def So(b: Bool) -> Data:
 def shapes.same(l: L.Link, -x: L.Dict(L.Shape)) -> D.Same(l, L.Link.with_shapes(l, x)):
   match l:
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
 
 def gone_too.same(l: L.Link, -x: L.Us()) -> D.Same(l, L.Link.gone_too(l, x)):
   match l:
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
 
 def bury.same(m: Maybe<&2, L.Shape>, l: L.Link, -n: U32) -> D.Same(l, L.Link.bury(m, l, n)):
   match m l:
     case Some{L.Shape{_, _, _}} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
     case None{} _:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
 
 # an answer to a call of the other role is not the one for main
 def far.who(w: L.Who, h: So(L.Who.is_same(w, L.Who.two{}))) -> {L.Who.is_same(w, L.Who.one{}) == False{} : Bool}:
@@ -98,7 +98,7 @@ def long(+v: U32, c: Maybe<&2, L.Cut>, b: Bool, x: L.Line, -ends: Bool, -n: U32,
       Unit{}
 
 def view(+v: U32, +l: L.Link, +w: L.Who, +u: L.View, h: D.Due(v, l)) -> D.Due(v, viewed(l, w, u)):
-  D.side(v, l, w, L.Side.with_view(L.Link.side(l, w), u), h, D.view.core(L.Link.side(l, w), u))
+  D.side(v, l, w, L.Side.with_view(L.Link.side(l, w), u), h, D.view.core(L.Link.side(l, w), u), D.view.open(L.Link.side(l, w), u))
 
 def away(w: L.Who, root: Maybe<&2, U32>, +v: U32, +l: L.Link, +c: U32, h: D.Due(v, l)) -> D.Due(v, L.Link.away(l, w, root, c)):
   match w root:
@@ -207,7 +207,7 @@ def keep(+v: U32, x: L.Line, +n: L.News, h: In(v, x)) -> In(v, L.Line.keep(x, L.
     case L.Line{+l, +rev, +room, +o}:
       +s = {L.Link.side(l, L.Who.two{}) : L.Side}
       +ns = {L.News.join(n, L.Side.news(s)) : L.News}
-      D.two(v, l, L.Side.with_news(s, ns), h)
+      D.two(v, l, L.Side.with_news(s, ns), h, D.news.open(s, ns))
 
 def cancels(+v: U32, g: L.Taken, +a: L.Queue, +s: L.Queue, h: TakenIn(v, g)) -> In(v, L.Taken.cancels(g, L.Who.two{}, a, s)):
   match g:
@@ -245,7 +245,7 @@ def line(+v: U32, +x: L.Line, h: In(v, x)) -> In(v, L.Link.line(L.Who.two{}, x))
   +s = {L.Link.side(l, L.Who.two{}) : L.Side}
   +m = {L.Link.set(l, L.Who.two{}, L.Side.unheard(s)) : L.Link}
   +y = {L.Line.user(L.Line.with_link(x, m), L.Side.user(s)) : L.Line}
-  first(v, L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.two{}, y), L.Side.news(s), go(L.Side.first(s), v, L.What.answer{}, y, word(L.Side.user(s), v, L.Line.with_link(x, m), with(v, x, m, D.two(v, l, L.Side.unheard(s), h)))))
+  first(v, L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.two{}, y), L.Side.news(s), go(L.Side.first(s), v, L.What.answer{}, y, word(L.Side.user(s), v, L.Line.with_link(x, m), with(v, x, m, D.two(v, l, L.Side.unheard(s), h, D.unheard.open(s))))))
 
 # Cells that go
 # -------------
@@ -298,7 +298,7 @@ def all(ns: L.Us(), +v: U32, +w: L.Who, +x: L.Evicted, h: EvictedIn(v, x)) -> Ev
       all(rest, v, w, L.Evicted.add(c, b, x, w, n), add(c, b, x, v, w, n, h))
 
 def dropped(+v: U32, +l: L.Link, +w: L.Who, +ns: L.Us(), h: D.Due(v, l)) -> D.Due(v, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), ns))):
-  D.side(v, l, w, L.Side.with_drops(L.Link.side(l, w), ns), h, D.drops.core(L.Link.side(l, w), ns))
+  D.side(v, l, w, L.Side.with_drops(L.Link.side(l, w), ns), h, D.drops.core(L.Link.side(l, w), ns), D.drops.open(L.Link.side(l, w), ns))
 
 def lined(x: L.Evicted, +v: U32, +w: L.Who, -rev: List<&2, L.Put>, -room: Nat, -o: Bool, h: EvictedIn(v, x)) -> In(v, L.Evicted.line(x, w, rev, room, o)):
   match x:
@@ -323,7 +323,7 @@ def Launch.link(x: L.Launch) -> L.Link:
 def started(+v: U32, x: L.Line, h: In(v, x)) -> D.Due(v, Launch.link(L.Line.start.if(True{}, x, L.Who.two{}))):
   match x:
     case L.Line{+l, _, _, _}:
-      D.two(v, l, L.Side.with_runs(L.Link.side(l, L.Who.two{}), True{}), h)
+      D.two(v, l, L.Side.with_runs(L.Link.side(l, L.Who.two{}), True{}), h, D.runs.open(L.Link.side(l, L.Who.two{}), True{}))
 
 def waits(+v: U32, x: L.Line, h: In(v, x)) -> D.Due(v, Launch.link(L.Line.start.if(False{}, x, L.Who.two{}))):
   match x:
@@ -388,9 +388,9 @@ def Loose.link(x: L.Loose) -> L.Link:
 def next_loose(l: L.Link) -> D.Same(l, Loose.link(L.Link.next_loose(l))):
   match l:
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, Nil{}, _}:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, Con{_, _}, _}:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
 
 def loose.then(x: L.Loose, -more: L.Link -> L.Link, +v: U32, h: D.Due(v, Loose.link(x)), ih: @+m: L.Link -> D.Due(v, m) -> D.Due(v, more(m))) -> D.Due(v, L.Loose.then(x, more)):
   match x:

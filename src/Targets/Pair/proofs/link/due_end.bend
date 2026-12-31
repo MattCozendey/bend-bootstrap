@@ -176,9 +176,9 @@ def edit.runs(+v: U32, +l: L.Link, +d: U32, +r: L.Runs, +h: D.Due(v, l), n: No(L
 def use.of(m: Maybe<&2, L.Shape>, l: L.Link, -n: U32) -> D.Same(l, L.Link.use.of(m, l, n)):
   match m l:
     case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
     case None{} _:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
 
 def answer.use(a: L.Answer, +v: U32, +l: L.Link, h: D.Due(v, l)) -> D.Due(v, L.Answer.use(a, l)):
   match a:
@@ -192,7 +192,7 @@ def answer.use(a: L.Answer, +v: U32, +l: L.Link, h: D.Due(v, l)) -> D.Due(v, L.A
 def lose.same(l: L.Link, -n: U32) -> D.Same(l, L.Link.lose(l, n)):
   match l:
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{{==}, Tuple{{==}, {==}}}
+      Tuple{{==}, Tuple{{==}, Tuple{{==}, {==}}}}
 
 def lose(+v: U32, +l: L.Link, +n: U32, h: D.Due(v, l)) -> D.Due(v, L.Link.lose(l, n)):
   D.same(v, l, L.Link.lose(l, n), h, lose.same(l, n))
@@ -263,7 +263,7 @@ def stop_all(+v: U32, +l: L.Link, +cs: L.Us(), h: D.Due(v, l)) -> D.Due(v, L.Lin
 def taken.alike(l: L.Link, -c: U32) -> D.Alike(l, Me.taken(l, c)):
   match l:
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Tuple{{==}, {==}}
+      Tuple{{==}, Tuple{{==}, {==}}}
 
 def taken.calls(l: L.Link, -c: U32) -> {L.Link.calls(Me.taken(l, c)) == Tr.Tree.del(~L.Call, L.Link.calls(l), c) : Ma.Calls()}:
   match l:
@@ -352,7 +352,7 @@ def got.else(+v: U32, +l: L.Link, +c: U32, +y: L.Call, a: Gd.Got(l, v), n: No(U3
 
 def put.else(+v: U32, +l: L.Link, +c: U32, +y: L.Call, +h: D.Due(v, l), a: D.Calm(v, y), n: No(L.Runs.is_new(L.Call.runs(y), L.Who.one{})), g: No(U32.is_eq(c, v))) -> D.Due(v, L.Link.put(l, c, y)):
   Tuple{Wk.put(True{}, l, c, y, D.loud(v, l, h), n), Tuple{got.else(v, l, c, y, D.got(v, l, h), g),
-    (%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.put(l, c, y)), Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), At.put.calls(l, c, y)) : D.Tab(v, _); D.tab.put(v, L.Link.calls(l), c, y, D.tab(v, l, h), a))}}
+    Tuple{(%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.put(l, c, y)), Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), At.put.calls(l, c, y)) : D.Tab(v, _); D.tab.put(v, L.Link.calls(l), c, y, D.tab(v, l, h), a)), D.opened(v, l, L.Link.put(l, c, y), h, Equal.cong(L.Side, L.Dict(U32), z => L.Side.open(z), L.Link.side(L.Link.put(l, c, y), L.Who.two{}), L.Link.side(l, L.Who.two{}), At.put.side(l, c, y, L.Who.two{})))}}}
 
 def close.if(b: Bool, +v: U32, +l: L.Link, +c: U32, +x: L.Call, +h: D.Due(v, l), +e: {x == L.Link.call(l, c) : L.Call}, g: No(U32.is_eq(c, v))) -> D.Due(v, L.Link.close.if(b, l, c, x)):
   match b:

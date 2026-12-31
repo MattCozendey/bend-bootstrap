@@ -42,8 +42,22 @@ def Opt(+v: U32, m: Maybe<&2, L.Call>) -> Data:
 def Tab(+v: U32, +cs: Ma.Calls()) -> Data:
   Ev.Every(k => Opt(v, Tr.Tree.get(~L.Call, cs, k)))
 
+# no ticket of role two names v
+def Other(+v: U32, m: Maybe<&2, U32>) -> Data:
+  match m:
+    case Some{+k}:
+      No(U32.is_eq(k, v))
+    case None{}:
+      Unit
+
+def Opens(+v: U32, +o: L.Dict(U32)) -> Data:
+  K.P2(Ev.Every(t => Other(v, Tr.Tree.get(~U32, o, t))), Ks.Fit(U32, o))
+
+def open2(l: L.Link) -> L.Dict(U32):
+  L.Side.open(L.Link.side(l, L.Who.two{}))
+
 def Due(+v: U32, +l: L.Link) -> Data:
-  K.P2(Wk.Loud(True{}, l), K.P2(Gd.Got(l, v), Tab(v, L.Link.calls(l))))
+  K.P2(Wk.Loud(True{}, l), K.P2(Gd.Got(l, v), K.P2(Tab(v, L.Link.calls(l)), Opens(v, open2(l)))))
 
 def loud(-v: U32, -l: L.Link, h: Due(v, l)) -> Wk.Loud(True{}, l):
   match h:
@@ -57,7 +71,12 @@ def got(-v: U32, -l: L.Link, h: Due(v, l)) -> Gd.Got(l, v):
 
 def tab(-v: U32, -l: L.Link, h: Due(v, l)) -> Tab(v, L.Link.calls(l)):
   match h:
-    case Tuple{_, Tuple{_, a}}:
+    case Tuple{_, Tuple{_, Tuple{a, _}}}:
+      a
+
+def opens(-v: U32, -l: L.Link, h: Due(v, l)) -> Opens(v, open2(l)):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, a}}}:
       a
 
 # LAW: main goes on
@@ -139,17 +158,35 @@ def calm(+v: U32, +l: L.Link, +d: U32, h: Due(v, l)) -> Calm(v, L.Link.call(l, d
 # -----
 
 # another side, with the calls as they are
-def set(+v: U32, +l: L.Link, +w: L.Who, +s: L.Side, +h: Due(v, l), a: Wk.Keeps(w, True{}, l, s), b: Gd.Keeps(w, l, s, v)) -> Due(v, L.Link.set(l, w, s)):
+def open.set(l: L.Link, w: L.Who, -s: L.Side, e: {L.Side.open(s) == L.Side.open(L.Link.side(l, w)) : L.Dict(U32)}) -> {open2(L.Link.set(l, w, s)) == open2(l) : L.Dict(U32)}:
+  match l w:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      e
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+
+def opened(+v: U32, +l: L.Link, +m: L.Link, h: Due(v, l), e: {open2(m) == open2(l) : L.Dict(U32)}) -> Opens(v, open2(m)):
+  %Equal.sym(L.Dict(U32), open2(m), open2(l), e) : Opens(v, _)
+  opens(v, l, h)
+
+def set(+v: U32, +l: L.Link, +w: L.Who, +s: L.Side, +h: Due(v, l), a: Wk.Keeps(w, True{}, l, s), b: Gd.Keeps(w, l, s, v), c: Opens(v, open2(L.Link.set(l, w, s)))) -> Due(v, L.Link.set(l, w, s)):
   Tuple{Wk.set(True{}, l, w, s, loud(v, l, h), a), Tuple{Gd.set(l, w, s, v, got(v, l, h), b),
-    (%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.set(l, w, s)), L.Link.calls(l), At.set.calls(l, w, s)) : Tab(v, _); tab(v, l, h))}}
+    Tuple{(%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.set(l, w, s)), L.Link.calls(l), At.set.calls(l, w, s)) : Tab(v, _); tab(v, l, h)), c}}}
 
 def put(+v: U32, +l: L.Link, +d: U32, +y: L.Call, +h: Due(v, l), a: Calm(v, y), n: No(L.Runs.is_new(L.Call.runs(y), L.Who.one{})), g: So(Gd.got(L.Link.call(l, d))) -> So(Gd.got(y))) -> Due(v, L.Link.put(l, d, y)):
   Tuple{Wk.put(True{}, l, d, y, loud(v, l, h), n), Tuple{Gd.put(l, d, y, v, g, got(v, l, h)),
-    (%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.put(l, d, y)), Tr.Tree.add(~L.Call, L.Link.calls(l), d, y), At.put.calls(l, d, y)) : Tab(v, _); tab.put(v, L.Link.calls(l), d, y, tab(v, l, h), a))}}
+    Tuple{(%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.put(l, d, y)), Tr.Tree.add(~L.Call, L.Link.calls(l), d, y), At.put.calls(l, d, y)) : Tab(v, _); tab.put(v, L.Link.calls(l), d, y, tab(v, l, h), a)), opened(v, l, L.Link.put(l, d, y), h, Equal.cong(L.Side, L.Dict(U32), z => L.Side.open(z), L.Link.side(L.Link.put(l, d, y), L.Who.two{}), L.Link.side(l, L.Who.two{}), At.put.side(l, d, y, L.Who.two{})))}}}
 
 # what looks the same for main
 def Alike(-l: L.Link, -m: L.Link) -> Data:
-  K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, {G.one(m) == G.one(l) : L.Side})
+  K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2({G.one(m) == G.one(l) : L.Side}, {open2(m) == open2(l) : L.Dict(U32)}))
+
+def alike.open(-l: L.Link, -m: L.Link, s: Alike(l, m)) -> {open2(m) == open2(l) : L.Dict(U32)}:
+  match s:
+    case Tuple{_, Tuple{_, e}}:
+      e
 
 def of.del(+l: L.Link, +m: L.Link, +d: U32, +k: U32, -p: L.Call -> Bool, e: {L.Link.calls(m) == Tr.Tree.del(~L.Call, L.Link.calls(l), d) : Ma.Calls()}) -> {I.of(m, k, p) == Tt.pick(U32.is_eq(d, k), False{}, I.of(l, k, p)) : Bool}:
   %Equal.sym(Ma.Calls(), L.Link.calls(m), Tr.Tree.del(~L.Call, L.Link.calls(l), d), e) : {I.there(L.Call, Tr.Tree.get(~L.Call, _, k), p) == Tt.pick(U32.is_eq(d, k), False{}, I.of(l, k, p)) : Bool}
@@ -194,19 +231,19 @@ def got.pick(b: Bool, +l: L.Link, +d: U32, +v: U32, e: {U32.is_eq(d, v) == b : B
 
 def loud.same(+l: L.Link, +m: L.Link, a: Wk.Loud(True{}, l), s: Alike(l, m), f: S.NoNew(l, L.Who.one{}) -> S.NoNew(m, L.Who.one{})) -> Wk.Loud(True{}, m):
   match a s:
-    case Tuple{a1, Tuple{a2, a3}} Tuple{e1, e2}:
+    case Tuple{a1, Tuple{a2, a3}} Tuple{e1, Tuple{e2, _}}:
       Tuple{Equal.trans(Bool, L.Link.main(m), L.Link.main(l), True{}, e1, a1), Tuple{(%Equal.sym(L.Side, G.one(m), G.one(l), e2) : Wk.Fine(True{}, _); a2), f(a3)}}
 
 def got.same(+l: L.Link, +m: L.Link, +v: U32, a: Gd.Got(l, v), s: Alike(l, m), f: So(I.of(l, v, Gd.got)) -> So(I.of(m, v, Gd.got))) -> Gd.Got(m, v):
   match a s:
-    case Tuple{a1, a2} Tuple{_, e}:
+    case Tuple{a1, a2} Tuple{_, Tuple{e, _}}:
       Tuple{f(a1), (%Equal.sym(L.Side, G.one(m), G.one(l), e) : So(Gd.holds(_, v)); a2)}
 
 # a call that goes, and is not v
 def del(+v: U32, +l: L.Link, +m: L.Link, +d: U32, +h: Due(v, l), +s: Alike(l, m), +e: {L.Link.calls(m) == Tr.Tree.del(~L.Call, L.Link.calls(l), d) : Ma.Calls()}, n: No(Gd.got(L.Link.call(l, d)))) -> Due(v, m):
   Tuple{loud.same(l, m, loud(v, l, h), s, k => new.del(l, m, d, e, k)), Tuple{
     got.same(l, m, v, got(v, l, h), s, k => (%Equal.sym(Bool, I.of(m, v, Gd.got), Tt.pick(U32.is_eq(d, v), False{}, I.of(l, v, Gd.got)), of.del(l, m, d, v, Gd.got, e)) : So(_); got.pick(U32.is_eq(d, v), l, d, v, {==}, n, k))),
-    (%Equal.sym(Ma.Calls(), L.Link.calls(m), Tr.Tree.del(~L.Call, L.Link.calls(l), d), e) : Tab(v, _); tab.del(v, L.Link.calls(l), d, tab(v, l, h)))}}
+    Tuple{(%Equal.sym(Ma.Calls(), L.Link.calls(m), Tr.Tree.del(~L.Call, L.Link.calls(l), d), e) : Tab(v, _); tab.del(v, L.Link.calls(l), d, tab(v, l, h))), opened(v, l, m, h, alike.open(l, m, s))}}}
 
 # the same for main, and the same calls
 def Same(-l: L.Link, -m: L.Link) -> Data:
@@ -217,7 +254,7 @@ def same(+v: U32, +l: L.Link, +m: L.Link, +h: Due(v, l), s: Same(l, m)) -> Due(v
     case Tuple{+e, +s}:
       Tuple{loud.same(l, m, loud(v, l, h), s, k => Wk.same.new(l, m, e, k)), Tuple{
         got.same(l, m, v, got(v, l, h), s, k => (%At.of.eq(l, m, v, Gd.got, e) : So(_); k)),
-        (%Equal.sym(Ma.Calls(), L.Link.calls(m), L.Link.calls(l), e) : Tab(v, _); tab(v, l, h))}}
+        Tuple{(%Equal.sym(Ma.Calls(), L.Link.calls(m), L.Link.calls(l), e) : Tab(v, _); tab(v, l, h)), opened(v, l, m, h, alike.open(l, m, s))}}}
 
 # Sides
 # -----
@@ -296,12 +333,12 @@ def holds.keeps(w: L.Who, +l: L.Link, +s: L.Side, -v: U32, h: So(Gd.holds(G.one(
     case L.Who.out{}:
       Unit{}
 
-def side(+v: U32, +l: L.Link, +w: L.Who, +s: L.Side, +h: Due(v, l), +e: {core(s) == core(L.Link.side(l, w)) : L.Side}) -> Due(v, L.Link.set(l, w, s)):
-  set(v, l, w, s, h, fine.keeps(w, l, s, Wk.loud.fine(True{}, l, loud(v, l, h)), e), holds.keeps(w, l, s, v, Gd.side(l, v, got(v, l, h)), e))
+def side(+v: U32, +l: L.Link, +w: L.Who, +s: L.Side, +h: Due(v, l), +e: {core(s) == core(L.Link.side(l, w)) : L.Side}, f: {L.Side.open(s) == L.Side.open(L.Link.side(l, w)) : L.Dict(U32)}) -> Due(v, L.Link.set(l, w, s)):
+  set(v, l, w, s, h, fine.keeps(w, l, s, Wk.loud.fine(True{}, l, loud(v, l, h)), e), holds.keeps(w, l, s, v, Gd.side(l, v, got(v, l, h)), e), opened(v, l, L.Link.set(l, w, s), h, open.set(l, w, s, f)))
 
 # the side of the other role
-def two(+v: U32, +l: L.Link, +s: L.Side, h: Due(v, l)) -> Due(v, L.Link.set(l, L.Who.two{}, s)):
-  set(v, l, L.Who.two{}, s, h, Unit{}, Unit{})
+def two(+v: U32, +l: L.Link, +s: L.Side, +h: Due(v, l), e: {L.Side.open(s) == open2(l) : L.Dict(U32)}) -> Due(v, L.Link.set(l, L.Who.two{}, s)):
+  set(v, l, L.Who.two{}, s, h, Unit{}, Unit{}, opened(v, l, L.Link.set(l, L.Who.two{}, s), h, open.set(l, L.Who.two{}, s, e)))
 
 def open.core(s: L.Side, -x: L.Dict(U32)) -> {core(L.Side.with_open(s, x)) == core(s) : L.Side}:
   match s:
@@ -318,16 +355,136 @@ def drops.core(s: L.Side, -x: L.Us()) -> {core(L.Side.with_drops(s, x)) == core(
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
+def view.open(s: L.Side, -x: L.View) -> {L.Side.open(L.Side.with_view(s, x)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def drops.open(s: L.Side, -x: L.Us()) -> {L.Side.open(L.Side.with_drops(s, x)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def near.open(s: L.Side, -x: L.Marks()) -> {L.Side.open(L.Side.with_near(s, x)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def news.open(s: L.Side, -x: L.News) -> {L.Side.open(L.Side.with_news(s, x)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def runs.open(s: L.Side, -x: Bool) -> {L.Side.open(L.Side.with_runs(s, x)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def keys.open(s: L.Side, -x: L.Dict(U32)) -> {L.Side.open(L.Side.with_keys(s, x)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def wait.open(s: L.Side, -x: L.Wait) -> {L.Side.open(L.Side.with_wait(s, x)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def work.open(s: L.Side, -x: U32) -> {L.Side.open(L.Side.add_work(s, x)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def pushed.open(s: L.Side, -b: Bool, -x: L.What, -c: U32) -> {L.Side.open(L.Side.push(s, b, x, c)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def rests.open(s: L.Side, -x: L.Wait, -a: L.Marks(), -f: L.Us()) -> {L.Side.open(L.Side.rests(s, x, a, f)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def ended.open(s: L.Side) -> {L.Side.open(L.Side.end(s)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def unheard.open(s: L.Side) -> {L.Side.open(L.Side.unheard(s)) == L.Side.open(s) : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def worked.open(b: Bool, s: L.Side, -c: U32) -> {L.Side.open(L.Side.del_work.if(b, s, c)) == L.Side.open(s) : L.Dict(U32)}:
+  match b s:
+    case True{} L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case False{} _:
+      {==}
+
+def push.open(b: Bool, +l: L.Link, +w: L.Who, -s: L.Side, e: {L.Side.open(s) == L.Side.open(L.Link.side(l, w)) : L.Dict(U32)}) -> {open2(L.Link.push.if(b, l, w, s)) == open2(l) : L.Dict(U32)}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      open.set(l, w, s, e)
+
 def far(+v: U32, +l: L.Link, +w: L.Who, +d: U32, +h: Due(v, l)) -> Due(v, L.Link.far(l, w, d)):
-  Tuple{Wk.far(True{}, l, w, d, loud(v, l, h)), Tuple{Gd.far(l, w, d, v, got(v, l, h)), (%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.far(l, w, d)), L.Link.calls(l), At.set.calls(l, w, L.Side.with_near(L.Link.side(l, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(l, w)), d)))) : Tab(v, _); tab(v, l, h))}}
+  Tuple{Wk.far(True{}, l, w, d, loud(v, l, h)), Tuple{Gd.far(l, w, d, v, got(v, l, h)), Tuple{(%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.far(l, w, d)), L.Link.calls(l), At.set.calls(l, w, L.Side.with_near(L.Link.side(l, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(l, w)), d)))) : Tab(v, _); tab(v, l, h)), opened(v, l, L.Link.far(l, w, d), h, open.set(l, w, L.Side.with_near(L.Link.side(l, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(l, w)), d)), near.open(L.Link.side(l, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(l, w)), d))))}}}
 
 def del_work(+v: U32, +l: L.Link, +w: L.Who, +d: U32, +h: Due(v, l)) -> Due(v, L.Link.del_work(l, w, d)):
-  Tuple{Wk.del_work(True{}, l, w, d, loud(v, l, h)), Tuple{Gd.del_work(l, w, d, v, got(v, l, h)), (%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.del_work(l, w, d)), L.Link.calls(l), At.set.calls(l, w, L.Side.del_work(L.Link.side(l, w), d))) : Tab(v, _); tab(v, l, h))}}
+  Tuple{Wk.del_work(True{}, l, w, d, loud(v, l, h)), Tuple{Gd.del_work(l, w, d, v, got(v, l, h)), Tuple{(%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.del_work(l, w, d)), L.Link.calls(l), At.set.calls(l, w, L.Side.del_work(L.Link.side(l, w), d))) : Tab(v, _); tab(v, l, h)), opened(v, l, L.Link.del_work(l, w, d), h, open.set(l, w, L.Side.del_work(L.Link.side(l, w), d), worked.open(L.Dict.has(~Unit, L.Side.work(L.Link.side(l, w)), d), L.Link.side(l, w), d)))}}}
 
 def push(+v: U32, +l: L.Link, +w: L.Who, +f: Bool, +x: L.What, +d: U32, +h: Due(v, l), a: So(Tt.so(f, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(l, w)), d)))) -> Due(v, L.Link.push(l, w, f, x, d)):
-  Tuple{Wk.push(True{}, l, w, f, x, d, loud(v, l, h), a), Tuple{Gd.push(l, w, f, x, d, v, got(v, l, h)), (%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.push(l, w, f, x, d)), L.Link.calls(l), At.push.calls(l, w, f, x, d)) : Tab(v, _); tab(v, l, h))}}
+  Tuple{Wk.push(True{}, l, w, f, x, d, loud(v, l, h), a), Tuple{Gd.push(l, w, f, x, d, v, got(v, l, h)), Tuple{(%Equal.sym(Ma.Calls(), L.Link.calls(L.Link.push(l, w, f, x, d)), L.Link.calls(l), At.push.calls(l, w, f, x, d)) : Tab(v, _); tab(v, l, h)), opened(v, l, L.Link.push(l, w, f, x, d), h, push.open(L.Side.is_dead(L.Link.side(l, w)), l, w, L.Side.push(L.Link.side(l, w), f, x, d), pushed.open(L.Link.side(l, w), f, x, d)))}}}
+
+def opens.pick(b: Bool, -v: U32, -m: Maybe<&2, U32>, h: Other(v, m)) -> Other(v, Tb.pick(U32, b, None{}, m)):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      h
+
+type Q5 is Data:
+  Q5{v: U32, o: L.Dict(U32), t: U32}
+
+def opens.know(q: Q5) -> Data:
+  match q:
+    case Q5{+v, +o, _}:
+      Ev.Every(t => Other(v, Tr.Tree.get(~U32, o, t)))
+
+def opens.goal(q: Q5, +k: U32) -> Data:
+  match q:
+    case Q5{+v, +o, +t}:
+      Other(v, Tr.Tree.get(~U32, Tr.Tree.del(~U32, o, t), k))
+
+def opens.each(+q: Q5, +h: opens.know(q), +k: U32) -> opens.goal(q, k):
+  match q:
+    case Q5{+v, +o, +t}:
+      %Equal.sym(Maybe<&2, U32>, Tr.Tree.get(~U32, Tr.Tree.del(~U32, o, t), k), Tb.pick(U32, U32.is_eq(t, k), None{}, Tr.Tree.get(~U32, o, k)), Tb.dict.del(~U32, o, t, k)) : Other(v, _)
+      opens.pick(U32.is_eq(t, k), v, Tr.Tree.get(~U32, o, k), Ev.out(j => Other(v, Tr.Tree.get(~U32, o, j)), h, k))
+
+def opens.del(+v: U32, +o: L.Dict(U32), +t: U32, h: Opens(v, o)) -> Opens(v, Tr.Tree.del(~U32, o, t)):
+  match h:
+    case Tuple{a, f}:
+      Tuple{Ev.in(~Q5, ~opens.know, ~opens.goal, ~opens.each, Q5{v, o, t}, a), Ks.fit.del(~U32, o, t, f)}
+
+def open.with(s: L.Side, -x: L.Dict(U32)) -> {L.Side.open(L.Side.with_open(s, x)) == x : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def unopen.open(l: L.Link, w: L.Who, -t: U32, -P: L.Dict(U32) -> Data, h: P(open2(l)), g: P(Tr.Tree.del(~U32, open2(l), t))) -> P(open2(L.Link.unopen(l, w, t))):
+  match l w:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      h
+    case L.Link{_, _, _, _, _, _, _, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, _, _, _, _, _, _} L.Who.two{}:
+      g
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      h
 
 def unopen(+v: U32, +l: L.Link, +w: L.Who, +t: U32, +h: Due(v, l)) -> Due(v, L.Link.unopen(l, w, t)):
   +s = {L.Link.side(l, w) : L.Side}
   +o = {Tr.Tree.del(~U32, L.Side.open(s), t) : L.Dict(U32)}
-  side(v, l, w, L.Side.with_open(s, o), h, open.core(s, o))
+  +u = {L.Side.with_open(s, o) : L.Side}
+  set(v, l, w, u, h, fine.keeps(w, l, u, Wk.loud.fine(True{}, l, loud(v, l, h)), open.core(s, o)), holds.keeps(w, l, u, v, Gd.side(l, v, got(v, l, h)), open.core(s, o)), unopen.open(l, w, t, z => Opens(v, z), opens(v, l, h), opens.del(v, open2(l), t, opens(v, l, h))))
