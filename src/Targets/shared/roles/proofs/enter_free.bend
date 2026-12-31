@@ -132,6 +132,21 @@ def either.run(+q: Nat, +u0: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(Lay(y)), 
 # A row that is too long
 # ----------------------
 
-# both functions refuse it. k: at least one step more, for the jump
-def Refuses(+res: Nt.Res) -> Data:
-  Hp.Ex(Nt.State, t => {res == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res})
+# the function that collects refuses it
+def big.collect(+q: Nat, +u: Nat, +y: Rt.Layout, +fs: Cr.Fs(), +other: {Nt.Fun.find(fs, Nt.Fn.rt{Co.Code.alloc(Wo.Code.alloc(u))}) == Some{Co.Fun.alloc(Wo.Code.alloc(u), Ss.Slots.of(y), Lay(y))} : Maybe<&2, Nt.Fun>}, +b: Nat, +big: Sp.Le(1n+Rt.Layout.input(Lay(y)), b), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng) ->
+  {Cs.Collect(1n+q, Wo.Code.alloc(u), b, m, r, g, fs) == Nt.Res.ret{Nt.Wd.none{}, Cr.St(m, r, g)} : Nt.Res}:
+  D.fun.run(Co.Fun.alloc(Wo.Code.alloc(u), Ss.Slots.of(y), Lay(y)), q, [Nt.Wd.num{b}], Cr.St(m, r, g), fs, Nt.Res.ret{Nt.Wd.none{}, Cr.St(m, r, g)}, other, {==},
+    Inl{(O.less.yes(Rt.Layout.input(Lay(y)), b, big), (Nt.Wd.none{}, ({==}, {==})))})
+
+# LEMMA: and so does Rt.alloc
+def big.run(+q: Nat, +u: Nat, +y: Rt.Layout, +fs: Cr.Fs(), +found: Found(fs, u, y), +other: {Nt.Fun.find(fs, Nt.Fn.rt{Co.Code.alloc(Wo.Code.alloc(u))}) == Some{Co.Fun.alloc(Wo.Code.alloc(u), Ss.Slots.of(y), Lay(y))} : Maybe<&2, Nt.Fun>}, +b: Nat, +big: Sp.Le(1n+Rt.Layout.input(Lay(y)), b), +m: Ws(), r: Sp.Regs, +g: Hp.Eng,
+  at: Sp.Le(Rt.Layout.start(Lay(y)), Sp.Regs.hp(r))) -> {Cs.Alloc(2n+q, b, m, r, g, fs) == Nt.Res.ret{Nt.Wd.none{}, Cr.St(m, r, g)} : Nt.Res}:
+  match r at:
+    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} +at:
+      +z = Lay(y)
+      +r1 = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+      +past = {O.lt.no(hp, Rt.Layout.start(z), at) : {Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.adr{hp}}, Some{Nt.Wd.adr{Rt.Layout.start(z)}}) == Some{False{}} : Maybe<&2, Bool>}}
+      Equal.trans(Nt.Res, Cs.Alloc(2n+q, b, m, r1, g, fs), Cs.Collect(1n+q, Wo.Code.alloc(u), b, m, r1, g, fs), Nt.Res.ret{Nt.Wd.none{}, Cr.St(m, r1, g)},
+        D.fun.run(Cw.Start(u, y), 1n+q, [Nt.Wd.num{b}], Cr.St(m, r1, g), fs, Cs.Collect(1n+q, Wo.Code.alloc(u), b, m, r1, g, fs), found, {==},
+          Inr{(past, Inr{(past, Inl{(O.less.yes(Rt.Layout.input(z), b, big), ([Nt.Wd.num{b}], ({==}, {==})))})})}),
+        big.collect(q, u, y, fs, other, b, big, m, r1, g))
