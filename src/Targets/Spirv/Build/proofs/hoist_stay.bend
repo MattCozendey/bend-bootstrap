@@ -107,21 +107,10 @@ def body.none(w: Fl.Way, +c: Fl.Code) -> {Gb.Body.hoist(w, None{}, c) == c : Fl.
       {==}
 
 # a block without an entry has only its code changed
-def block.none(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +t: Gb.Hoists(), h: {Gb.Hoists.get(t, f) == None{} : Hm()}) -> {Gb.Block.hoist(Fl.Block{f, w, n, c}, t) == Fl.Block{f, w, n, Gb.Code.hoist(c, t)} : Fl.Block}:
-  %Equal.sym(Hm(), Get(t, f), None{}, h) : {Fl.Block{f, w, n, Gb.Code.hoist(Gb.Body.hoist(w, _, c), t)} == Fl.Block{f, w, n, Gb.Code.hoist(c, t)} : Fl.Block}
-  %Equal.sym(Fl.Code, Gb.Body.hoist(w, None{}, c), c, body.none(w, c)) : {Fl.Block{f, w, n, Gb.Code.hoist(_, t)} == Fl.Block{f, w, n, Gb.Code.hoist(c, t)} : Fl.Block}
+def block.none(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +t: Gb.Hoists(), h: {Gb.Hoists.get(t, f) == None{} : Hm()}) -> {Gb.Block.hoist(Fl.Block{f, w, n, c}, t) == Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(c, t)} : Fl.Block}:
+  %Equal.sym(Hm(), Get(t, f), None{}, h) : {Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(Gb.Body.hoist(w, _, c), t)} == Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(c, t)} : Fl.Block}
+  %Equal.sym(Fl.Code, Gb.Body.hoist(w, None{}, c), c, body.none(w, c)) : {Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(_, t)} == Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(c, t)} : Fl.Block}
   {==}
-
-def block.stay(b: Fl.Block, +t: Gb.Hoists(), +h: T(H.Block.is_still(b, t))) -> {Gb.Block.hoist(b, t) == b : Fl.Block}:
-  match b:
-    case Fl.Block{+f, +w, +n, +c}:
-      Equal.trans(Fl.Block, Gb.Block.hoist(Fl.Block{f, w, n, c}, t), Fl.Block{f, w, n, C(c, t)}, Fl.Block{f, w, n, c},
-        block.none(f, w, n, c, t, none.is(Get(t, f), K.and.l(Maybe.is_none(&2, Gb.Hoist, Get(t, f)), S(c, t), h))),
-        Equal.cong(Fl.Code, Fl.Block, z => Fl.Block{f, w, n, z}, C(c, t), c, stay(c, t, K.and.r(Maybe.is_none(&2, Gb.Hoist, Get(t, f)), S(c, t), h))))
-
-# LAW: H.Blocks.stay
-def blocks.stay() -> H.Blocks.stay():
-  b => +t => h => block.stay(b, t, h)
 
 # An empty table
 # --------------
