@@ -250,7 +250,7 @@ def Mid(+k: Nat, +o: Says(), t: N.Turn, +xs: Md.Bytes(), +l: Nat, +w0: Nat, +bs:
 # A DISPATCH KEEPS THE STATE, with fewer steps to go, or the call came in it. As M.X1.law
 def Turn.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+o: Says() -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
-    M.Right(t) -> Boots(True{}, k, o, M.Turn.last(t, w0), xs, bs) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
+    M.Right(t) -> Boots(True{}, k, o, M.Turn.last(t, w0), xs, bs) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
       Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) &
         Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, o, t, xs, u)>), (Sigma<U32, e => N.State(M.Turn.next(t, e), u)>)>>
 
