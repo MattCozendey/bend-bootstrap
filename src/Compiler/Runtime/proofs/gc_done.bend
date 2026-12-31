@@ -61,13 +61,13 @@ def places.of(ps: List<&2, Sp.Spot>, +lo0: Nat, +hi0: Nat, +lo: Nat, +hi: Nat, +
 # The heap
 # --------
 
-# the cells of m; the roots at at; and all words from at to top, which hold the trees zs. The words of the cells that stay are those of km
+# the cells of m; the roots at at; and all words from at to top, which hold the trees zs. The words of the cells that stay, and of the bottom frame, are those of km
 def Heap.new(z: In.Zone, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +zs: Sp.Tree) -> Data:
   match z:
     case In.Zone{_, _, +at, +base, +ens, _, +old, +xs, +fl, +km}:
       +cs = Kp.app(ns, old)
       Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Sp.Holds.list(xs, m, Nil{}, cs, at), Sp.And(Sp.Holds.list(zs, m, Nil{}, cs, at), Sp.And(Sp.Spots.fit(ns, base, top),
-        Sp.And({Nat.add(Sp.Tree.count(zs), at) == top : Nat}, Sp.And(Sp.Le(top, ens), Sp.And(In.Parts(zs, xs), Hp.Spots.same(old, km, m))))))))
+        Sp.And({Nat.add(Sp.Tree.count(zs), at) == top : Nat}, Sp.And(Sp.Le(top, ens), Sp.And(In.Parts(zs, xs), Hp.Keeps(km, Nil{}, old, m, Nil{}, old))))))))
 
 def keeps.wide(+ns: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, keeps: Hp.Keeps(h, Nil{}, old, m, Nil{}, old)) -> Hp.Keeps(h, Nil{}, old, m, Nil{}, Kp.app(ns, old)):
   (_, (o, (_, (_, b)))) = keeps

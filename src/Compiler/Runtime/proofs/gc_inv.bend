@@ -38,13 +38,12 @@ def Zone.fine(z: Zone) -> Data:
     case Zone{+lo, +hi, +at, +base, +ens, +new, +old, _, +fl, _}:
       Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Sp.And(Sp.Le(hi, at), Sm.Spots.far(old, lo, hi, at, ens)), Sp.Le(at, base))))
 
-# the cells old hold what they held, with the words that they had in km, and the memory of arrays is fl
+# the cells old hold what they held, with the words that they had in km, as the bottom frame has; and the memory of arrays is fl
 def Kept(+h: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +fl: Nt.Wd, +km: List<&2, Nt.Wd>) -> Data:
-  Sp.And(Hp.Keeps(h, Nil{}, old, m, Nil{}, old), Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Hp.Spots.same(old, km, m)))
+  Sp.And(Hp.Keeps(h, Nil{}, old, m, Nil{}, old), Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Hp.Keeps(km, Nil{}, old, m, Nil{}, old)))
 
-def same.on(+old: List<&2, Sp.Spot>, +km: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, a: Hp.Spots.same(old, km, m), h: Hp.Keeps(m, Nil{}, old, n, Nil{}, old)) -> Hp.Spots.same(old, km, n):
-  (_, (o, _)) = h
-  Kp.same.trans(old, km, m, n, a, o)
+def same.on(+old: List<&2, Sp.Spot>, +km: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, a: Hp.Keeps(km, Nil{}, old, m, Nil{}, old), h: Hp.Keeps(m, Nil{}, old, n, Nil{}, old)) -> Hp.Keeps(km, Nil{}, old, n, Nil{}, old):
+  Hp.keeps.trans(km, Nil{}, old, m, Nil{}, old, n, Nil{}, old, a, h)
 
 # w is a leaf of the tree
 def Occurs(xs: Sp.Tree, +w: Nt.Wd) -> Data:
