@@ -14,15 +14,14 @@ DONE (found / refused, small books, on the base for all: wip/lanesbase 2415c22c4
  The files lanes_halt_* here are those of lanesmajor 59de62b55, not mine.
 
 OPEN
- simwasm asks for other own places: He.Own in lane_here.bend fixes ts to [Spot{w, 960}] (mine).
  F4 for a table with both versions of a hoisted block: waits for the text of the track stop.
  any/ in place as Own.all, by handover/inside/own.py: later. Turns.law belongs to turnsend, First.law to simsteps.
  The whole book is not judged since 978d5ab95. Lean's kernel has not judged any of this.
 
 NEXT
- 1. simwasm: ts of Own.lane (Compiler/Runtime/proofs/own_heap.bend) is free already; only He.Own of lane_here.bend and $O2 of handover/inside/lane_law.py fix it. Make it a parameter there only if simwasm uses He.Own.
- 2. The callers of block(): lane_called.bend of wip/rolecall gives Lane.tight from the state, lane_watches.bend gives Where.fine; join both when rolecall is on the base.
- 3. any/ in place, as Own.all of handover/inside/own.py; F4 for both versions of a hoisted block when stop has the text.
+ 1. The callers of block(): lane_called.bend of wip/rolecall gives Lane.tight from the state, lane_watches.bend gives Where.fine; join both when rolecall is on the base.
+ 2. any/ in place, as Own.all of handover/inside/own.py; F4 for both versions of a hoisted block when stop has the text.
+ 3. The Next clauses for the copies of simwasm (seen_law/): they are made from an older lane_law.tmpl; make them again from this one.
 
 TRAPS
  GENERATED, never edit by hand: lane_law.bend (handover/inside/lane_law.py from lane_law.tmpl), noted/ (logged.py, then noted.py with noted_hand.py), lane/ and Select/proofs/own (own.py), lane_ruled (ruled.py), lane_mute (mute.py), lane_quiets (quiets.py).
