@@ -73,12 +73,16 @@ def Blks() -> Data:
 # The lane at the code of the function
 # ------------------------------------
 
+# how many frames are left: all, or those that a collection keeps. As Kept of lanes_block.bend
+def Kept(+x: Nat, +xs: Gc.Tree, +zs: Gc.Tree, +i: Nat) -> Data:
+  Gc.Alt({i == Gc.Tree.count(zs) : Nat}, {i == Lq.Keep(x, Gc.Tree.count(xs), Gc.Tree.count(zs)) : Nat})
+
 # after a collection with p steps left, of n: l is the lane, ws2 are the words of the function, and i of the watched frames are left
 def Ready(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +xs: Gc.Tree, +m0: Nat, +n: Nat, +p: Nat, +i: Nat, l: Ss.Here, +ws2: Words()) -> Data:
   match l:
     case Ss.Here{+m2, +r2, +g2, +new2, +old2}:
       Gc.And(Gc.And(Gc.Le(p, n), Gc.Le(n, 2n+p)), Gc.And(He.Side(y, max, q, us, ks, w, x, far, m2, r2, g2, new2, old2, Lc.take(i, zs)), Gc.And(Gc.Regs.room(r2, m0),
-        Gc.And(Lo.Holds.all(xs, m2, new2, old2, ks, ws2), Gc.And({Nv.Wds.length(ws2) == Gc.Tree.count(xs) : Nat}, Sh.Stays(ks, m, m2))))))
+        Gc.And(Lo.Holds.all(xs, m2, new2, old2, ks, ws2), Gc.And({Nv.Wds.length(ws2) == Gc.Tree.count(xs) : Nat}, Gc.And(Sh.Stays(ks, m, m2), Kept(x, xs, zs, i)))))))
 
 def State(+us: Words(), +far: Maybe<&2, Nat>, l: Ss.Here) -> Nt.State:
   match l:
@@ -170,6 +174,11 @@ def moved(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w
     Ah.kept.rep(max, mm, Nt.Mem.get(m, Nt.Flat.at()), ds, es, Lc.take(i, zs), Lc.take(i, vs), vs1, Rs.pure.take(i, zs, pz), fl, Rs.rep.take(i, zs, vs, ds, rz), s2), sx1,
     ((%Equal.sym(Nat, Gc.Tree.count(vs1), Gc.Tree.count(Lc.take(i, vs)), cv) : Gc.Le(_, 958n); Rs.count.take(i, vs, 958n, few)), (mk, sv)))
 
+def kept.is(+x: Nat, +xs: Gc.Tree, +ys: Gc.Tree, +zs: Gc.Tree, +vs: Gc.Tree, +ds: Blks(), rx: A.Rep(ds, xs, ys), rz: A.Rep(ds, zs, vs)) -> Kept(x, xs, zs, Lq.Keep(x, Gc.Tree.count(ys), Gc.Tree.count(vs))):
+  %Rs.rep.count(ds, xs, ys, rx) : Kept(x, xs, zs, Lq.Keep(x, _, Gc.Tree.count(vs)))
+  %Rs.rep.count(ds, zs, vs, rz) : Kept(x, xs, zs, Lq.Keep(x, Gc.Tree.count(xs), _))
+  Inr{{==}}
+
 # the lane after it
 def land(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +xs: Gc.Tree, +ds: Blks(), +ys: Gc.Tree, +vs: Gc.Tree, +ws: Words(), +a: Nat, +n: Nat, +p: Nat, +fuel: Gc.And(Gc.Le(p, n), Gc.Le(n, 2n+p)), +lx: {Nv.Wds.length(ws) == Gc.Tree.count(xs) : Nat}, +side: He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +pure: Ak.Pure(xs), +pz: Ak.Pure(zs), +fl: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max),
   +rx: A.Rep(ds, xs, ys), +rz: A.Rep(ds, zs, vs), +sx: Lc.Sees.all(ys, m, new, old, ks, ws), +sz: He.Seen(ks, w, x, m, new, old, vs), +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +cs: Spots(), +ws2: Words(), +ys1: Gc.Tree, +vs1: Gc.Tree,
@@ -187,7 +196,7 @@ def land(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w:
   +wd = {Fa.mul.le(He.Pages(far, g), He.Pages(far, g2), Nt.Page.words(), pages.grown(far, g, g2, gp)) : Gc.Le(Nat.mul(He.Pages(far, g), Nt.Page.words()), Nat.mul(He.Pages(far, g2), Nt.Page.words()))}
   (fuel, (((%Equal.sym(Nat, Hp.Eng.max(g2), Hp.Eng.max(g), gm) : Lc.Place(y, q, Gc.Lim.none{}, ks, us, w, Nat.mul(_, Nt.Page.words())); place),
       (L.fst(Ah.Stand(z => He.Seen(ks, w, x, m2, Nil{}, cs, z), m2, Lc.take(i, zs)), Ah.Flats(m2, max), tl), (fit2, ((end2, (eng2, least2)), ((Fa.ok.later(far, g, g2, gr, fo), Ap.within.up(ks, 32n, Nat.mul(He.Pages(far, g), Nt.Page.words()), Nat.mul(He.Pages(far, g2), Nt.Page.words()), wd, wi)), (m2x, (L.snd(Ah.Stand(z => He.Seen(ks, w, x, m2, Nil{}, cs, z), m2, Lc.take(i, zs)), Ah.Flats(m2, max), tl), room.none(r2, a, room2)))))))),
-    (room2, (L.fst(Lo.Holds.all(xs, m2, Nil{}, cs, ks, ws2), Gc.And(Ah.Stand(z => He.Seen(ks, w, x, m2, Nil{}, cs, z), m2, Lc.take(i, zs)), Ah.Flats(m2, max)), mv), (len, st2)))))
+    (room2, (L.fst(Lo.Holds.all(xs, m2, Nil{}, cs, ks, ws2), Gc.And(Ah.Stand(z => He.Seen(ks, w, x, m2, Nil{}, cs, z), m2, Lc.take(i, zs)), Ah.Flats(m2, max)), mv), (len, (st2, kept.is(x, xs, ys, zs, vs, ds, rx, rz)))))))
 
 # The run
 # -------
@@ -263,7 +272,7 @@ def zs.lists(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(),
 
 # with the room at once
 def now(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +xs: Gc.Tree, +ws: Words(), +m0: Nat, +n: Nat, +side: He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +holds: Lo.Holds.all(xs, m, new, old, ks, ws), +len: {Nv.Wds.length(ws) == Gc.Tree.count(xs) : Nat}, +room: Gc.Regs.room(r, m0)) -> Ready(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, xs, m0, n, n, Gc.Tree.count(zs), Ss.Here{m, r, g, new, old}, ws):
-  ((K.le.refl(n), L.le.up(2n, n)), ((%Equal.sym(Gc.Tree, Lc.take(Gc.Tree.count(zs), zs), zs, Rs.take.all(zs, zs.lists(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, xs, ws, roots(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, xs, ws, side, holds)))) : He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, _); side), (room, (holds, (len, He.stays.refl(ks, m))))))
+  ((K.le.refl(n), L.le.up(2n, n)), ((%Equal.sym(Gc.Tree, Lc.take(Gc.Tree.count(zs), zs), zs, Rs.take.all(zs, zs.lists(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, xs, ws, roots(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, xs, ws, side, holds)))) : He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, _); side), (room, (holds, (len, (He.stays.refl(ks, m), Inl{{==}}))))))
 
 # the run of the function, by that of the collector up to its jump
 def leg.eq(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +xs: Gc.Tree, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: Words(), +side: He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +given: Given(y, fs, x, xs, zs), +holds: Lo.Holds.all(xs, m, new, old, ks, ws), +en: {Gc.Tree.count(xs) == n0 : Nat}, +len: {Nv.Wds.length(ws) == n0 : Nat}, +small: Gc.Le(1n+a, U32.to_nat(Gc.Ask.most())), +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +p: Nat, +fc: {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n0)}) == Some{Lq.Collect.fun(n0)} : Maybe<&2, Nt.Fun>}, +yes: {Nat.is_lt(Hp.Regs.lim(r), Nat.add(1n+a, Gc.Regs.hp(r))) == True{} : Bool}, +fits: {Nt.Nat.fits(Nat.add(1n+a, Gc.Regs.hp(r))) == True{} : Bool}, +res: Nt.Res, eq: {Leg.run(1n+p, Lq.Code.all(n0), Lq.Ls(ws, 1n+a, f, Nil{}), Lm.St(m, r, Fa.Eng(far, g), us), fs) == res : Nt.Res}) -> {Nt.Ins.run(2n+p, B.Head.ins(a, f, n0, c0), ws, Lm.St(m, r, Fa.Eng(far, g), us), fs) == Leg.Last(res, fs) : Nt.Res}:

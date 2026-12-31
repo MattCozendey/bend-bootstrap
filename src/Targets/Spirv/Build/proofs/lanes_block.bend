@@ -11,19 +11,25 @@ import Base
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/passes.bend as Ps
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Compiler/Runtime/proofs/arr_kept.bend as Ak
 import ../../../../Compiler/Runtime/proofs/arr_spec.bend as A
 import ../../../../Compiler/Runtime/proofs/lane_regs.bend as R
 import ../../../../Compiler/Runtime/proofs/lane_shown.bend as Sh
 import ../../../../Compiler/Runtime/proofs/lane_room.bend as Lm
 import ../../../../Compiler/Runtime/proofs/lane_gather.bend as Lg
+import ../../../../Compiler/Runtime/proofs/lane_reserve.bend as Rv
+import ../../../../Compiler/Runtime/proofs/lane_code.bend as Lq
 import ../../../../Compiler/Runtime/proofs/lane_collect.bend as Lc
 import ../../../../Compiler/Select/proofs/find.bend as F
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
+import ../../../../Compiler/Select/proofs/sim_round.bend as Rd
 import ../../Model/shared/memory.bend as Mm
 import ../../Link/proofs/rel.bend as Lr
 import ./lanes_apart.bend as Ap
@@ -119,21 +125,52 @@ def Calls.at(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: 
     Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Lane.tight(x, p, k, Lc.take(i, zs)), Gc.And(Lane.all(p, k, Ss.Call.trees(c), ws),
       Gc.And(Lane.stays(p, h, k), {Ss.Call.is_good(c) == True{} : Bool})))))
 
-def Is.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +n0: Nat, +o0: Ss.Go, +ws0: Words()) -> Data:
-  Hp.Ex(Ss.Go, o => Hp.Ex(Words(), ws => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Calls.at(x, p, h, zs, c, n, o, ws, k, i, n0, o0, ws0)))))
+# how many of its watched frames a lane keeps on the way from the call c: all, or after a collection the first ones, as many as there is place for beside the words of c
+def Kept(p: Where, +c: Ss.Call, +zs: Gc.Tree, +i: Nat) -> Data:
+  match p:
+    case Where{_, _, _, _, +k, _}:
+      Gc.Alt({i == Gc.Tree.count(zs) : Nat}, {i == Lq.Keep(k, Gc.Tree.count(Ss.Call.trees(c)), Gc.Tree.count(zs)) : Nat})
 
-# as Ss.Ends.call
-def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +k: Nat, +n: Nat, +t: Fl.Step, +o: Ss.Go, +ws: Words()) -> Data:
-  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, c => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), t, s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step},
-    Gc.And({Ss.Tail.call(s) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(Gc.Lt(j, n), Gc.Le(n, Nat.add(k, j))), Is.call(x, p, h, zs, c, j, n, o, ws)))))))))
+def Is.next(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +d: Ss.Call, +j: Nat, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
+  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Kept(p, c, zs, i), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
 
-# LAW, open: as the law `block`, for a lane. b: the steps that are enough
+# as Rd.Round.next: Flow gets to a state s, whose next step is the call d
+def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
+  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
+    Gc.And(Th.Ends.in(s, d), Gc.And(Rd.Fuel(n, 3n, j), Is.next(x, p, h, zs, c, d, j, n, o, ws)))))))))
+
+# as Rd.Round.pass: Flow is where it was, and c goes over into d. Rt.eval, Rt.apply and Rt.call do this, and not often without a step of Flow: the rank of d is less
+def Ends.pass(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
+  Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And({Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Th.Goes.over(c, d), Gc.And(Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
+    Gc.And(Rd.Fuel(n, 3n, j), Is.next(x, p, h, zs, c, d, j, n, o, ws)))))))
+
+# What does not change in a program for lanes: nothing is known of its memory, the places are apart from the first words, and it has fewer functions for its start than the runtime leaves names for
+def Fix.lanes(x: Ss.Fix) -> Data:
+  match x:
+    case Ss.Fix{+y, +q, _, +st, _}:
+      Gc.And({q == Gc.Lim.none{} : Gc.Lim}, Gc.And(Rv.Wide(y), Gc.And(Gc.Le(8n, Rt.Layout.old(y)), Gc.Le(Nat.add(Fs.Prog.start(), List.length(&2, Fl.Block, st)), Rl.Back.fn(0n)))))
+
+def Far.small(far: Maybe<&2, Nat>) -> Data:
+  match far:
+    case None{}:
+      Unit
+    case Some{+n}:
+      Gc.Le(n, U32.to_nat(Gc.Pages.most()))
+
+# and in a lane: the most words of roots that a collection may not have (Where.is), as many frames as the watch area has words for, and no flat array in the trees of these frames
+def Where.fine(p: Where, +zs: Gc.Tree) -> Data:
+  match p:
+    case Where{_, _, _, _, +k, +far}:
+      Gc.And(Gc.Le(k, 24n), Gc.And(Far.small(far), Gc.And(Gc.Le(Gc.Tree.count(zs), 958n), Ak.Pure(zs))))
+
+# LAW, open: as the law `round` of ../../../../Compiler/Select/proofs/sim_round.bend, for a lane: each call but the last one of a turn runs until the next one, or stops, as Flow does. b: the steps that are enough.
+# Nothing is asked of the answers of the engine in h: the next call is for these answers
 def Block.law() -> Type:
-  @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Ss.Fix.fine(x) -> {Ss.Call.is_good(c) == True{} : Bool} -> Lane.tight(x, p, h, zs) ->
-    Lane.all(p, h, Ss.Call.trees(c), ws) -> Ss.Call.asks(x, c) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> {b == Nat.add(3n, Gc.Steps(Ss.Fix.max(x))) : Nat} ->
+  @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Ss.Fix.fine(x) -> Fix.lanes(x) -> Where.fine(p, zs) -> Ss.T(Rd.Call.goes(c)) -> {Ss.Call.is_good(c) == True{} : Bool} ->
+    Lane.tight(x, p, h, zs) -> Lane.all(p, h, Ss.Call.trees(c), ws) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> {b == Nat.add(3n, Gc.Steps(Ss.Fix.max(x))) : Nat} ->
       Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
         Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Gc.Alt(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
-          Ends.call(x, p, h, zs, 3n, n, Ss.Call.step(Ss.Fix.bs(x), c), o, ws)))))
+          Gc.Alt(Ends.call(x, p, h, zs, c, n, o, ws), Ends.pass(x, p, h, zs, c, n, o, ws))))))
 
 # The same in the module
 # ----------------------
