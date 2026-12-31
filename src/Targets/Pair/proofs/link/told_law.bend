@@ -162,9 +162,9 @@ def Heaped(+f: R.Fix) -> Data:
 def Stands(+f: R.Fix) -> Data:
   K.P2(St.Fine(R.Fix.l0(f), Rw.base(f), Nil{}, 0n, 0n), K.P2(Bl.Blocks(R.Fix.l0(f), R.mean(f)), K.P2(Heaped(f), Ta.Talks(R.Fix.l0(f), R.Fix.d(f), R.Fix.w(f), R.Fix.t(f)))))
 
-# w ran, and it has no word of the user left. Only main waited for the user before that
+# w ran, and it has no word of the user left. Only main waited for the user before that. The outside never ends
 def Ran(+f: R.Fix) -> Data:
-  K.P2({L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, K.P2(So(I.s.runs(R.Fix.l0(f), R.Fix.w(f))), K.P2(So(Bool.not(I.s.dead(R.Fix.l0(f), R.Fix.w(f)))), K.P2(So(Bool.not(L.Who.is_same(R.Fix.w(f), L.Who.out{}))), K.P2(So(Tt.so(I.s.waits_user(R.Fix.l0(f), R.Fix.w(f)), R.Fix.main(f))), {W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait})))))
+  K.P2({L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, K.P2(So(I.s.runs(R.Fix.l0(f), R.Fix.w(f))), K.P2(So(Bool.not(I.s.dead(R.Fix.l0(f), R.Fix.w(f)))), K.P2(So(Bool.not(L.Who.is_same(R.Fix.w(f), L.Who.out{}))), K.P2(So(Tt.so(I.s.waits_user(R.Fix.l0(f), R.Fix.w(f)), R.Fix.main(f))), K.P2({W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait}, So(Bool.not(I.s.dead(R.Fix.l0(f), L.Who.out{})))))))))
 
 # no request waits when there comes one
 def Quiet(m: Message, -l: L.Link) -> Data:

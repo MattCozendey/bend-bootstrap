@@ -29,6 +29,7 @@ import ./told_side.bend as Sd
 import ./told_waits.bend as Tw
 import ./told_ask.bend as As
 import ./told_last.bend as La
+import ./told_run.bend as Ru
 
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -156,7 +157,7 @@ def Before(+y: R.Fix, x: Ro.Last, q: Tl.Body(), +e: Maybe<&2, L.Body>) -> Type:
   Tk.Tokens(R.Fix.r(y), R.Fix.l0(y), R.Fix.d(y)) & K.P2(S.Now(y), K.P2(Hp.Heaps(y, e), K.P2(Pending(x, q, e, y), K.P2(Rc.Mains(y), K.P2(So(Bool.not(L.Who.is_same(R.Fix.w(y), L.Who.out{}))), K.P2({L.Side.user(L.Link.side(R.Fix.l0(y), R.Fix.w(y))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, {W.wait(R.Fix.t(y)) == Ro.Wait.none{} : Ro.Wait}))))))
 
 def Done(+y: R.Fix, +x: Ro.Last, +m: L.Link, next: Nn.Talks()) -> Type:
-  Sigma<R.Fix, z => {R.Fix.l0(z) == m : L.Link} & next(R.Fix.t(z)) & La.Ended(y, z) & Tl.Closed(x, y, z) & {W.rest(R.Fix.t(z)) == W.rest(R.Fix.t(y)) : List<&2, I.Bs()>}>
+  Sigma<Ru.Cur, z => K.P2({Ru.Cur.l(z) == m : L.Link}, {Ru.heap(z) == Ne.Heap{R.Fix.names(y), R.Fix.b(y)} : Ru.Heap()}) & next(Ru.Cur.t(z)) & La.Ended(y, Ru.at(y, z)) & Tl.Closed(x, y, Ru.at(y, z)) & {W.rest(Ru.Cur.t(z)) == W.rest(R.Fix.t(y)) : List<&2, I.Bs()>}>
 
 # no request
 def Closes(x: Ro.Last) -> Data:
@@ -179,7 +180,7 @@ def quiet.of(+y: R.Fix, +x: Ro.Last, +m: L.Link, +v: Ro.Talk, -next: Nn.Talks(),
   match h:
     case Tuple{h1, +kp}:
       +e = {Equal.cong(S.Own, Maybe<&2, L.Body>, q => S.Own.ask(q), S.own(m, R.Fix.w(y)), S.own(R.Fix.l0(y), R.Fix.w(y)), S.keep.own(R.Fix.l0(y), m, R.Fix.w(y), kp)) : {L.Link.ask(m) == L.Link.ask(R.Fix.l0(y)) : Maybe<&2, L.Body>}}
-      Tuple{Wo.with(y, m, v), Tuple{{==}, Tuple{hn, Tuple{h1, Tuple{closed(x, y, m, v, hc, e, ea, eb), er}}}}}
+      Tuple{Ru.Cur{v, m, R.Fix.d(y), R.Fix.g(y), R.Fix.h(y), R.Fix.a(y), R.Fix.names(y), R.Fix.b(y)}, Tuple{Tuple{{==}, {==}}, Tuple{hn, Tuple{h1, Tuple{closed(x, y, m, v, hc, e, ea, eb), er}}}}}
 
 # LAW: the role can go on
 def go(+y: R.Fix, -q: Tl.Body(), -next: Nn.Talks(), b: Before(y, Ro.Last.go{}, q, None{}), hn: next(R.Fix.t(y))) -> Done(y, Ro.Last.go{}, L.Link.last(Ro.Last.go{}, R.Fix.w(y), R.Fix.l0(y), None{}), next):
@@ -299,7 +300,7 @@ def asks.at(+y: R.Fix, +s: Ro.Spot, +n0: U32, +sz: Nat, +q: T.Bytes(), +ns: List
       +o = {La.Say{L.Wait.user{}, Tr.Tree.none{}, Nil{}} : La.Say}
       +m = {Sd.put(y, La.side(l, w, o)) : L.Link}
       +z = {As.with(m, n0, sz) : L.Link}
-      Tuple{La.asked(y, m, v, n0, sz), Tuple{{==}, Tuple{hn, Tuple{
+      Tuple{Ru.Cur{v, z, R.Fix.d(y), R.Fix.g(y), Tr.Tree.add(~Nat, R.Fix.h(y), n0, sz), R.Fix.a(y), R.Fix.names(y), R.Fix.b(y)}, Tuple{Tuple{{==}, {==}}, Tuple{hn, Tuple{
         La.asks(y, m, v, n0, sz, e0, he, La.waiting(l, w, o, z, u, x, as, Equal.trans(L.Side, L.Link.side(z, w), L.Link.side(m, w), La.side(l, w, o), As.side.is(m, n0, sz, w), Rw.side.set(l, w, La.side(l, w, o))), {==}),
           La.settle(y, o, x, as, nameless(l, w, L.Wait.user{}, {==}, yes(R.Fix.main(y), L.Link.main(l) && L.Who.is_same(w, L.Who.one{}), hm, ha)), hw, hd, n, tk)),
         Tuple{Tuple{n0, Tuple{sz, Tuple{q, Tuple{ns, Tuple{As.ask.is(m, n0, sz), Tuple{er, Tuple{hg, Tuple{La.waited.asked(u, x, as), Tuple{ha, La.waited.wait(u, x, as)}}}}}}}}}, La.waited.rest(u, x, as)}}}}}
