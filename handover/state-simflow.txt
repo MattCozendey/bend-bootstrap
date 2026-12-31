@@ -200,19 +200,23 @@ LANES, RUNS.PAST (done, small book 1405 of 1405): src/Targets/Spirv/Build/proofs
              entries as, or values) and Asks(k). asks.all takes Asks to J.Jump.asks for any other tasks and values
   OPEN: the code of Back does Popped (Back.pops.law) and Back.enters.law, track simspirv. The place in the join of Lane.law, track link3.
   A stuck call: Fr.Far keeps it out. A helper at the first call of its work: that is Jump.enters.
-  THE ORDER Up ON REAL RUNS: handover/trials/lanes (from wip/trials 81bda305, with one more clause in look.rs). After each dispatch, for each lane that runs and is not in the runtime,
+  THE ORDER Up ON REAL RUNS: handover/trials/lanes of the commit 5024f59a (from wip/trials 81bda305, with one more clause in look.rs). After each dispatch, for each lane that runs and is not in the runtime,
   the walk down from each watched frame comes to the one before it. work_even, work8, work_chain, work_four, keep, keep11 at 300:8 and at 300:8,500:2: 88463 notes and 68669 entries, none wrong,
   each output right. With the frames exchanged the clause is false each time, so the reader sees it.
 
-LANES, BACK (done): Back.enters.law as it is written, lanes_back.bend back.enters.law, small book 1073 of 1073
-  Back.pops: lanes_popped.bend popped() : Law(), small book 2270 of 2270 on the base 2b7d948f6. Back.pops.law of lanes_jumps.bend is FALSE as written, so Law() takes its place:
-    it lacks the write of Top at watch(s, 958), how many words a collection may keep; and as premises Frame.word(l, h) (with no entry Watch is 4294967295, and l could be it), the bank 0 or 1,
-    each record a note of 6 words that the buffer reaches (Kept; in place of Records.there), and Room.now for the count before. The end also gives Room.now after, S.Wrote (the watched frames and
-    words 4 and 5 of the records), and fewer variables (Ent and those that Top sets).
-  lanes_top.bend     the run of Top: no entry, a noted one, an offer
-  lanes_topped.bend  the memory after Top: the count and how many words a collection may keep
-  lanes_atop.bend    tops.of and top: the task of a lane after Top, from any change of its entries. For Note, Beside.gets and Beside.alone too
-  lanes_pop.bend     the run of Pop and Drop;  lanes_told.bend  the memory after Drop
-  Note.law has the same fault (Note.words lacks the third word of Top), and the run lanes_note_run.top is refused with the code of stop: lanes_atop.bend can take its place.
-  On the base 2b7d948f6 of wip/lanesbase: lanes_back 1084 of 1084, lanes_joined 3387 of 3387. lanes_past.bend jump takes N.Noted.fine(xs, c, N.Entries.deep(..)) of the state now, no premise Up:
-    up.of gives it. The example that showed why the order must be in the state (Low) is gone with it.
+LANES, BACK, NOTE, PUSHED (done). Statements: lanes_jumps.bend. The base is 2b7d948f6 of wip/lanesbase
+  Back.enters  lanes_back.bend back.enters.law 1095 of 1095        Back.pops  lanes_popped.bend back.pops.law 2302 of 2302
+  Note         lanes_noted.bend note.law 2131 of 2131              Pushed     lanes_pushed.bend pushed.law 2158 of 2158
+  Pushed.still, Under, Back.past, Back.finish hold as before (lanes_note 974, lanes_jumps_proof 1093)
+  REAL STATES  lanes_note_real.bend 1365 of 1365: all premises of Note, Pushed and Back.pops in a state that there is, each with its computed run
+  TEXTS CHANGED, each was false or empty before:
+    Tracks     it said that Fc is the number of ALL offers. The state (N.Entries.count) has the number of those before the first open one. In real runs they differ in most states
+               (11791 of 15148 in work8 500:8), so no law with Tracks said anything there. Now: a number k with Split (es == ds ++ os, no open one in ds, os waits, k = own + |ds|), Fc = k,
+               and Ripe counts all (Ripe.is, as the word 45 of the state). Last has this k. A proof opens one pair more: (k, (vars, (last, ..)))
+    Note, Pushed, Back.pops   Top writes a second word too, how many words a collection may keep (Top.words); Room.now of the state holds before and after
+    Back.pops  premises: Frame.word (with no entry Watch is 4294967295, and l could be it), the bank 0 or 1, Kept (each record is a note of 6 words that the buffer reaches)
+  OPEN         Beside.gets and Beside.alone have the same faults in their texts; track packet writes them. Enter.top has them too (lanes_enter.bend); track workroom
+  REAL RUNS    handover/pops-clauses.rs, clauses for the reader of wip/trials: none is false in 7 runs, each output right
+  FILES  lanes_top.bend the run of Top; lanes_topped.bend its memory; lanes_atop.bend `top` and `tops.of`: the task of a lane after Top, from ANY change of its entries;
+         lanes_pop.bend the run of Pop and Drop; lanes_told.bend the memory after Drop; lanes_note_law.bend only places and lists now
+  lanes_past.bend 1415 of 1415: jump takes N.Noted.fine of the state, no premise Up. lanes_joined 3387 of 3387
