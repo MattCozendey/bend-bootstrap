@@ -112,6 +112,7 @@ import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
 import ./Compiler/Select/proofs/lanes_flag.bend as LanesFlag
 import ./Targets/shared/proofs/reach.bend as ReachProof
+import ./Targets/shared/roles/proofs/field_write.bend as RolesFieldWrite
 import ./Targets/shared/roles/proofs/field_read.bend as RolesFieldRead
 import ./Targets/shared/roles/proofs/field_size.bend as RolesFieldSize
 import ./Targets/shared/roles/proofs/names_fine.bend as RolesNames
