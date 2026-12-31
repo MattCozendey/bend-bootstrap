@@ -221,10 +221,13 @@ def Sized(+two: Nat, +most: U32, +bs: Mm.Buffers) -> Data:
   Gc.And(Hp.Ex(U32, n => Gc.And({W.Size(bs, 0) == Some{n} : Maybe<&2, U32>}, Gc.And({Nu.fits(Nm.n30(), U32.to_nat(n)) == True{} : Bool}, Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(n))))),
     Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, Gc.And(Gc.And(M.Whole(bs, 1), M.Whole(bs, 2)), Br.Pages.most(bs, most))))
 
+def Turn.of(+z: Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat) -> N.Turn:
+  N.Turn{Fixed.g(z), Fixed.x(z), s, r, e, w}
+
 def Pos.turn(+z: Fixed, w: Pos) -> N.Turn:
   match w:
     case Pos{_, _, _, _, _, _, _, s, _, _, odd, e, w0, _}:
-      N.Turn{Fixed.g(z), Fixed.x(z), s, Bank(odd), e, w0}
+      Turn.of(z, s, Bank(odd), e, w0)
 
 # the epoch may get one more, as Few of lanes_main.bend
 def Pos.few(w: Pos) -> Data:
@@ -351,7 +354,7 @@ def Place.holds(p: Place, said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Ty
 
 # WHAT HOLDS OF THE BUFFERS bs. said: the host has answered, and the next dispatch may begin. Else a dispatch just ended
 def Held(said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
-  Place.holds(Pos.at(w), said, z, w, bs) & Gc.And(Where(z, w), Gc.And(Gc.And(Fixed.fine(z), Free.fit(Run.free(Fixed.run(z)), Pos.xs(w))), Gc.And(Gc.And(Pos.few(w), {Sv.Spirv.control(bs, 1) == Place.module(Pos.at(w)) : U32}),
+  Place.holds(Pos.at(w), said, z, w, bs) & Gc.And(Where(z, w), Gc.And(Gc.And(Fixed.fine(z), Free.fit(Run.free(Fixed.run(z)), Pos.xs(w))), Gc.And(Gc.And(Pos.few(w), S.Control.is(Mm.Buffers.settle(bs), 1, Place.module(Pos.at(w)))),
     Counts(Pos.left(w), Pos.at(w), z, Pos.turn(z, w), Pos.s(w), Pos.xs(w), Mm.Buffers.settle(bs)))))
 
 # A step
