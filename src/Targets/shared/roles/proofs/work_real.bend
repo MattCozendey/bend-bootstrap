@@ -236,7 +236,7 @@ def real.kinds(~limits: Cfg.Limits, first: Kinds.frame(~limits), +q: Fs.Prog, +p
 # never.bend, for a run that is good
 def never(~limits: Cfg.Limits, nv: Nv.Never(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, +r: Nv.Real(q, i, rs, u), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat, e: {Nv.Helper.at(~limits, q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   match good:
-    case Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+read, Tuple{+ok, Tuple{+eq, _}}}}}}: nv(n, ds, hs, q, p, read, ok, eq, i, rs, u, r, g, cut, m, e)
+    case Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+read, Tuple{+ok, Tuple{+eq, Tuple{_, +apart}}}}}}}: nv(n, ds, hs, q, p, read, ok, eq, apart, i, rs, u, r, g, cut, m, e)
 
 def fine.with(~limits: Cfg.Limits, nv: Nv.Never(~limits), first: Kinds.frame(~limits), second: Kinds.value(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), u: Pa.Offer, +r: Nv.Real(q, i, rs, u), h: Wrong(~limits, q, u)) -> Empty:
   match u r h:
