@@ -32,7 +32,8 @@
 # (Targets/shared/roles/proofs).
 # So is the proof that after a first SPIR-V link that fits, the host has the fresh program, moved (Targets/Spirv/Link/proofs/first_link.bend),
 # that this link fits exactly when the fresh program does (first_order.bend there), that a pack loses no function (cache_homes.bend), and that
-# a host gets the plain or the status program when a program does not fit (plain_status.bend).
+# a host gets the plain or the status program when a program does not fit (plain_status.bend). After any turns that all fit: a step fits exactly
+# when the fresh program does (turns_fit.bend), and the host has the fresh program, moved (turns_moved.bend).
 # And so are the laws of many lanes (Compiler/Select/proofs/lanes_spec.bend): nothing uses them yet, and the module that runs the
 # lanes owes their premises.
 
@@ -64,6 +65,8 @@ import ./Targets/Spirv/Link/proofs/first_link.bend as LinkFirstProof
 import ./Targets/Spirv/Link/proofs/first_order.bend as LinkFitsProof
 import ./Targets/Spirv/Link/proofs/cache_homes.bend as LinkPackProof
 import ./Targets/Spirv/Link/proofs/plain_status.bend as LinkPlainProof
+import ./Targets/Spirv/Link/proofs/turns_fit.bend as LinkTurnsFitProof
+import ./Targets/Spirv/Link/proofs/turns_moved.bend as LinkTurnsProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
 import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
 import ./Targets/Wasm/Model/proofs/facts.bend as WasmFactsProof
@@ -108,6 +111,9 @@ import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
 import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
+import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
+import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet
+import ./Targets/shared/roles/proofs/more_run.bend as RolesMoreRun
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof

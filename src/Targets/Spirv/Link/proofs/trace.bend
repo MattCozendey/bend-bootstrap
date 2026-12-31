@@ -48,7 +48,7 @@ type Trace<-names: R.Names(), -cl: Rl.Callers(), -cs: R.Cells()> is Data:
   Trace.fill{m: R.Names(), l: Rl.Callers(), as: R.Cells(), bs: R.Cells(), j: Nat, w: Nat, p: Nat, b: Cd.Body, n: Nat, small: P.Small(n), row: R.Row(Ce.Mid(as, Held(j, w, p, b), bs), 0n, n), prev: Trace<m, l, Ce.Mid(as, Hollow(j, w, p), bs)>,
     new: {Nm.Trie.get(Nat, Lk.Body.key(b), m) == None{} : Maybe<&2, Nat>},
     a: {Nm.Trie.set(Nat, Lk.Body.key(b), Some{j}, m) == names : R.Names()}, c: {Added(b, j, l) == cl : Rl.Callers()}, e: {Ce.Mid(as, Held(j, w, p, b), bs) == cs : R.Cells()}}
-  Trace.again{m: R.Names(), l: Rl.Callers(), as: R.Cells(), bs: R.Cells(), j: Nat, w: Nat, p: Nat, o: Cd.Body, b: Cd.Body, n: Nat, small: P.Small(n), row: R.Row(Ce.Mid(as, Held(j, w, p, b), bs), 0n, n), prev: Trace<m, l, Ce.Mid(as, Held(j, w, p, o), bs)>,
+  Trace.again{m: R.Names(), l: Rl.Callers(), as: R.Cells(), bs: R.Cells(), j: Nat, w: Nat, p: Nat, o: Cd.Body, b: Cd.Body, n: Nat, small: P.Small(n), old: R.Row(Ce.Mid(as, Held(j, w, p, o), bs), 0n, n), row: R.Row(Ce.Mid(as, Held(j, w, p, b), bs), 0n, n), prev: Trace<m, l, Ce.Mid(as, Held(j, w, p, o), bs)>,
     k: {Lk.Body.key(o) == Lk.Body.key(b) : S.Name()},
     a: {Nm.Trie.set(Nat, Lk.Body.key(b), Some{j}, m) == names : R.Names()}, c: {Added(b, j, Dropped(o, j, l)) == cl : Rl.Callers()}, e: {Ce.Mid(as, Held(j, w, p, b), bs) == cs : R.Cells()}}
 
@@ -221,7 +221,7 @@ def names.are(-names: R.Names(), -cl: Rl.Callers(), -cs: R.Cells(), +q: S.Name()
       %a : {Those(cs, q) == Listed(Nm.Trie.get(Nat, q, _)) : Ns()}
       %e : {Those(_, q) == Listed(Nm.Trie.get(Nat, q, Nm.Trie.set(Nat, Lk.Body.key(f), Some{j}, m))) : Ns()}
       fill.if(Sd.Name.is_eq(q, Lk.Body.key(f)), q, m, as, bs, j, w, p, f, {==}, new, names.are(m, l, Ce.Mid(as, Hollow(j, w, p), bs), q, prev))
-    case Trace.again{+m, +l, +as, +bs, +j, +w, +p, +o, +f, _, _, _, prev, k, a, _, e}:
+    case Trace.again{+m, +l, +as, +bs, +j, +w, +p, +o, +f, _, _, _, _, prev, k, a, _, e}:
       %a : {Those(cs, q) == Listed(Nm.Trie.get(Nat, q, _)) : Ns()}
       %e : {Those(_, q) == Listed(Nm.Trie.get(Nat, q, Nm.Trie.set(Nat, Lk.Body.key(f), Some{j}, m))) : Ns()}
       again.if(Sd.Name.is_eq(q, Lk.Body.key(f)), q, m, as, bs, j, w, p, o, f, {==}, k, names.are(m, l, Ce.Mid(as, Held(j, w, p, o), bs), q, prev))

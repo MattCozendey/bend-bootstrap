@@ -15,8 +15,7 @@ import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ./block_spec.bend as S
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nu
-import ../../../../Compiler/Native/calls.bend as Nc
-import ../../../../Compiler/Select/forks.bend as Fk
+import ../../../../Compiler/Flow/impl.bend as Fl
 import ../cut.bend as Cu
 import ./block_known.bend as Kn
 import ../../../../Shared/proofs/u32.bend as U
@@ -172,14 +171,15 @@ def flag.is(+c: Word(24n), +s: Nt.State, +i: Nat, +ls: List<&2, Nt.Wd>, +e: {Nt.
 # Which frames wait
 # -----------------
 
-def site.if(t: Bool, -s: Cu.Site, -r: Cu.Site, h: {Bool.pick(Maybe<&2, Cu.Site>, t, Some{s}, None{}) == Some{r} : Maybe<&2, Cu.Site>}) -> {t == True{} : Bool}:
+def few.if(t: Bool, -f: Nt.Fn, -n: Nat, -c: Fl.Code, -g: Nt.Fn, -e: Cu.End, -r: Cu.Cut, h: {Cu.Cut.of(t, f, n, c, g, e) == Some{r} : Maybe<&2, Cu.Cut>}) -> {t == True{} : Bool}:
   match t h:
     case True{} _: {==}
-    case False{} e: K.none.some(Cu.Site, {False{} == True{} : Bool}, r, e)
+    case False{} o: K.none.some(Cu.Cut, {False{} == True{} : Bool}, r, o)
 
 # FACT: a frame waits only when it has 31 values at most, with the one of the call
-def site.few(+f: Nt.Fn, +n: Nat, a: Fk.Arm, +r: Cu.Site, h: {Cu.Arm.site(f, n, a) == Some{r} : Maybe<&2, Cu.Site>}) -> Gc.Le(n, 31n):
-  match a h:
-    case Fk.Arm.push{_, Nc.Rejoin{+g, _}, +xs} e: site.if(Nat.is_le(n, 31n), Cu.Site{f, g, Cu.Offsets.mask(xs, 0)}, r, e)
-    case Fk.Arm.none{} e: K.none.some(Cu.Site, Gc.Le(n, 31n), r, e)
-    case Fk.Arm.branch{_, _, _} e: K.none.some(Cu.Site, Gc.Le(n, 31n), r, e)
+def cut.few(+f: Nt.Fn, w: Fl.Way, +n: Nat, +c: Fl.Code, +g: Nt.Fn, +e: Cu.End, +r: Cu.Cut, h: {Cu.Block.cut(Fl.Block{f, w, n, c}, g, e) == Some{r} : Maybe<&2, Cu.Cut>}) -> Gc.Le(n, 31n):
+  match w h:
+    case Fl.Way.frame{} o: few.if(Nat.is_le(n, 31n), f, n, c, g, e, r, o)
+    case Fl.Way.run{} o: K.none.some(Cu.Cut, Gc.Le(n, 31n), r, o)
+    case Fl.Way.fun{_} o: K.none.some(Cu.Cut, Gc.Le(n, 31n), r, o)
+    case Fl.Way.exp{} o: K.none.some(Cu.Cut, Gc.Le(n, 31n), r, o)
