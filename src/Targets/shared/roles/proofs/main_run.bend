@@ -165,3 +165,41 @@ def ended.stays(l: Lw, -m: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<
   match l:
     case Lw{_, _}:
       {==}
+
+# Any other heap with the same cells
+# ----------------------------------
+
+def Cells(h: Ss.Here, k: Ss.Here) -> Data:
+  match h k:
+    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+n, _, _, +new2, +old2}:
+      Ah.Keeps(m, new, old, n, new2, old2)
+
+# what a word of h holds, it holds in k, and the words l are the same
+def Kept(+h: Ss.Here, +k: Ss.Here, +l: Lw) -> Data:
+  Gc.And(Cells(h, k), Stay(h, k, l))
+
+def cells.trans(h: Ss.Here, i: Ss.Here, k: Ss.Here, a: Cells(h, i), b: Cells(i, k)) -> Cells(h, k):
+  match h i k:
+    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+n, _, _, +new2, +old2} Ss.Here{+o, _, _, +new3, +old3}:
+      Ah.keeps.trans(m, new, old, n, new2, old2, o, new3, old3, a, b)
+
+def kept.trans(+h: Ss.Here, +i: Ss.Here, +k: Ss.Here, +l: Lw, a: Kept(h, i, l), b: Kept(i, k, l)) -> Kept(h, k, l):
+  match a b:
+    case Tuple{a1, a2} Tuple{b1, b2}:
+      (cells.trans(h, i, k, a1, b1), stay.trans(h, i, k, l, a2, b2))
+
+def cells.later(h: Ss.Here, +k: Ss.Here, later: Dl.Later(h, k)) -> Cells(h, k):
+  match h later:
+    case Ss.Here{+m, +r, +g, +new, +old} Tuple{+n, Tuple{+e, Tuple{+i, Tuple{ek, keep}}}}:
+      %Equal.sym(Ss.Here, k, Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, ek) : Cells(Ss.Here{m, r, g, new, old}, _)
+      keep
+
+def kept.later(+h: Ss.Here, +k: Ss.Here, +l: Lw, later: Later(h, k, l)) -> Kept(h, k, l):
+  (cells, stay) = later
+  (cells.later(h, k, cells), stay)
+
+# a word with a tree has it still
+def cells.holds(h: Ss.Here, k: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, c: Cells(h, k), +holds: Ss.Here.holds(h, z, w)) -> Ss.Here.holds(k, z, w):
+  match h k:
+    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+n, _, _, +new2, +old2}:
+      Ah.keep(z, m, new, old, n, new2, old2, c, w, holds)

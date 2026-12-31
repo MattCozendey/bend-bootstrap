@@ -297,3 +297,8 @@ def loop(+gs: Cl.Funs(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +z:
       +h => +bl => +v => +w => +bs => +good => +holds => +ready => +need => round(gs, x, fine, 0n, a, z, st1, q, l, ag, fd, Unit{}, h, bl, v, w, bs, good, holds, ready, need)
     case 1n+(+p):
       +h => +bl => +v => +w => +bs => +good => +holds => +ready => +need => round(gs, x, fine, 1n+p, a, z, st1, q, l, ag, fd, loop(gs, p, x, fine, a, z, st1, q, l, ag, fd), h, bl, v, w, bs, good, holds, ready, need)
+
+# LEMMA: the list of the value v, from its first byte on
+def output(+gs: Cl.Funs(), +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +fd: Found(gs, q), +h: Ss.Here, +bl: Mr.Below(h, l), +v: Fl.Val, +w: Nt.Wd, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +ready: Dn.Ready(x, h, a, z, Nil{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v)))) ->
+  Goal(gs, x, h, l, a, z, st1, q, Nil{}, v, n, Ss9.Helper.run(gs, x, n, Rt.Rt.output(), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, st1], h)):
+  loop(gs, n, x, fine, a, z, st1, q, l, ag, fd)(h, bl, v, w, Nil{}, good, holds, ready, need)
