@@ -165,7 +165,8 @@ import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
 import ./Targets/shared/roles/proofs/work_few.bend as RolesWorkFew
 import ./Targets/shared/roles/proofs/work_collect.bend as RolesWorkCollect
 import ./Targets/shared/roles/proofs/work_uses.bend as RolesWorkUses
-import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
+import ./Targets/shared/roles/proofs/work_room_next.bend as RolesWorkRoomNext
+import ./Targets/shared/roles/proofs/work_role.bend as RolesWorkRole
 import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
 import ./Targets/shared/roles/proofs/said_ask.bend as RolesSaidAsk
 import ./Targets/shared/roles/proofs/offer_whole.bend as RolesOfferWhole
