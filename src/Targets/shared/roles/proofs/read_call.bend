@@ -83,11 +83,11 @@ def back(+c: St.Ctx, +r: Nt.Res, +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +g:
     Sp.absurd(St.C.u(c), S.Gives(r), no))
 
 # the cells end below n + s
-def low.top(+c: St.Ctx, +q: Nat, +h: Nat, +j: Nat, +k: Nat, +es: {Nat.add(St.C.n(c), St.C.hp(c)) == St.C.s(c) : Nat}, n: St.Num(c, q, h, 1n+j, k)) -> Gc.Le(h, Nat.add(St.C.n(c), St.C.s(c))):
-  (_, (+top, _)) = n
-  L.lin([h, k, j, Nat.add(St.C.n(c), St.C.hp(c)), St.C.s(c), St.C.n(c)], L.V{0n}, L.P{L.V{5n}, L.V{4n}}, [L.F{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (top, (L.le.eq(Nat.add(St.C.n(c), St.C.hp(c)), St.C.s(c), es), Unit{})), {==})
+def low.top(+c: St.Ctx, +q: Nat, +h: Nat, +j: Nat, +k: Nat, +es: {Nat.add(St.C.n(c), St.C.hp(c)) == St.C.s(c) : Nat}, n: St.Num(c, q, h, 1n+j, k)) -> Gc.And(Gc.Le(St.C.hp(c), h), Gc.Le(h, Nat.add(St.C.n(c), St.C.s(c)))):
+  (lo, (+top, _)) = n
+  (lo, L.lin([h, k, j, Nat.add(St.C.n(c), St.C.hp(c)), St.C.s(c), St.C.n(c)], L.V{0n}, L.P{L.V{5n}, L.V{4n}}, [L.F{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (top, (L.le.eq(Nat.add(St.C.n(c), St.C.hp(c)), St.C.s(c), es), Unit{})), {==}))
 
-def bare(+c: St.Ctx, +r: Nt.Res, +h: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +g: Nt.Fn, +le: Gc.Le(h, Nat.add(St.C.n(c), St.C.s(c))), has: C.Cuts.has(St.C.cs(c), f, g, 0n), +el: {Fl.Val.length(vs) == 0n : Nat}, inv: St.Inv(c, h, m, new, old, st),
+def bare(+c: St.Ctx, +r: Nt.Res, +h: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +g: Nt.Fn, +le: Gc.And(Gc.Le(St.C.hp(c), h), Gc.Le(h, Nat.add(St.C.n(c), St.C.s(c)))), has: C.Cuts.has(St.C.cs(c), f, g, 0n), +el: {Fl.Val.length(vs) == 0n : Nat}, inv: St.Inv(c, h, m, new, old, st),
   +e: {r == Nt.Res.ret{Nt.Wd.fun{g}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))} : Nt.Res}) -> Full(c, r, f, vs, hs):
   ((live, (keeps, _)), (rows, _)) = inv
   (Nt.Wd.fun{g}, (m, (h, (new, (old, (e, (le, (live, (keeps, (Inr{shows(c, f, vs, hs, g, 0n, m, new, old, Nt.Wd.fun{g}, has, el, bare.holds(vs, g, Fl.Val.length(vs), m, new, old, el))}, rows))))))))))
@@ -101,12 +101,12 @@ def rows(+c: St.Ctx, +m: I.Mem(), +a: Nat, +w: Nt.Wd, +lo: Gc.Le(St.C.hp(c), a),
   (Equal.trans(I.Mem(), Hp.Mem.words(St.C.rows(c), Nt.Wds.set(m, a, w), St.C.a(c)), Hp.Mem.words(St.C.rows(c), m, St.C.a(c)), Nt.Bytes.words(St.C.all(c)), St.words.off([w], a, m, St.C.rows(c), St.C.a(c), St.off.in([w], a, St.C.n(c), St.C.hp(c), St.C.rows(c), St.C.a(c), lo, hi, St.row.heap(c))), row),
     Equal.trans(I.Mem(), Hp.Mem.words(St.Lo(c), Nt.Wds.set(m, a, w), 0n), Hp.Mem.words(St.Lo(c), m, 0n), Hp.Mem.words(St.Lo(c), St.C.m0(c), 0n), St.words.off([w], a, m, St.Lo(c), 0n, Inr{(%Equal.sym(Nat, Nat.add(St.Lo(c), 0n), St.Lo(c), K.add.zero(St.Lo(c))) : Gc.Le(_, a); K.le.trans(St.Lo(c), St.C.hp(c), a, St.min.le(St.C.hp(c), St.C.s(c)), lo))}), under))
 
-def full.of(+c: St.Ctx, +r: Nt.Res, +h: Nat, +a: Nat, +e: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +g: Nt.Fn, +le: Gc.Le(Nat.add(2n+e, a), Nat.add(St.C.n(c), St.C.s(c))), has: C.Cuts.has(St.C.cs(c), f, g, 1n+e), +el: {Fl.Val.length(vs) == 1n+e : Nat},
+def full.of(+c: St.Ctx, +r: Nt.Res, +h: Nat, +a: Nat, +e: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +g: Nt.Fn, +lo: Gc.Le(St.C.hp(c), a), +le: Gc.Le(Nat.add(2n+e, a), Nat.add(St.C.n(c), St.C.s(c))), has: C.Cuts.has(St.C.cs(c), f, g, 1n+e), +el: {Fl.Val.length(vs) == 1n+e : Nat},
   +keeps: Ah.Keeps(St.C.m0(c), St.C.new(c), St.C.old(c), m, new, old), rs: St.Rows(c, Ce.Put(m, a, e, g)), +er: {r == Nt.Res.ret{Rn.Cell(a), Hp.State.of(Ce.Put(m, a, e, g), St.Rg(c, Nat.add(2n+e, a)), St.C.g(c))} : Nt.Res},
   mk: Ce.Made(St.C.y(c), St.C.l(c), St.C.max(c), St.Rg(c, h), St.C.g(c), m, new, old, a, e, g, Re.Tree.of(Fl.Val.fun{g, vs}))) -> Full(c, r, f, vs, hs):
   (+n2, (+o2, (live, (+k2, hold)))) = mk
   +n = Ce.Put(m, a, e, g)
-  (Rn.Cell(a), (n, (Nat.add(2n+e, a), (n2, (o2, (er, (le, ((%St.at.at(St.C.r(c), h, Nat.add(2n+e, a)) : Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), _, St.C.g(c), n2, o2); live),
+  (Rn.Cell(a), (n, (Nat.add(2n+e, a), (n2, (o2, (er, ((K.le.trans(St.C.hp(c), a, Nat.add(2n+e, a), lo, L.le.up(2n+e, a)), le), ((%St.at.at(St.C.r(c), h, Nat.add(2n+e, a)) : Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), _, St.C.g(c), n2, o2); live),
     (Ah.keeps.trans(St.C.m0(c), St.C.new(c), St.C.old(c), m, new, old, n, n2, o2, keeps, k2), (Inr{shows(c, f, vs, hs, g, 1n+e, n, n2, o2, Rn.Cell(a), has, el, hold)}, rs))))))))))
 
 # the places, for the stack that starts at 1 + a
@@ -133,7 +133,7 @@ def full(+c: St.Ctx, +r: Nt.Res, +h: Nat, +a: Nat, +e: Nat, +st: B.Stack(), +m: 
   +er: {r == Nt.Res.ret{Rn.Cell(a), Hp.State.of(Ce.Put(m, a, e, g), St.Rg(c, Nat.add(2n+e, a)), St.C.g(c))} : Nt.Res}, inv: St.Inv(c, h, m, new, old, st), sp: Spot(c, h, a, e)) -> Full(c, r, f, vs, hs):
   match inv sp:
     case Tuple{Tuple{+live, Tuple{+keeps, _}}, Tuple{rs, _}} Tuple{+ha, Tuple{+lo, Tuple{+hi, Tuple{+up, _}}}}:
-      full.of(c, r, h, a, e, m, new, old, f, vs, hs, g, up, has, el, keeps, rows(c, m, a, Ce.Head(e, g), lo, hi, rs), er, made(c, h, a, e, m, new, old, vs, g, live, ha, K.le.trans(Nat.add(2n+e, a), Nat.add(St.C.n(c), St.C.s(c)), Hp.Regs.most(St.C.y(c), St.C.r(c)), up, most), el, hall))
+      full.of(c, r, h, a, e, m, new, old, f, vs, hs, g, lo, up, has, el, keeps, rows(c, m, a, Ce.Head(e, g), lo, hi, rs), er, made(c, h, a, e, m, new, old, vs, g, live, ha, K.le.trans(Nat.add(2n+e, a), Nat.add(St.C.n(c), St.C.s(c)), Hp.Regs.most(St.C.y(c), St.C.r(c)), up, most), el, hall))
 
 # The word of the offer
 # ---------------------
