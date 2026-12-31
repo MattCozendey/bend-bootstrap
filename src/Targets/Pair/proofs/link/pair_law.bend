@@ -90,7 +90,7 @@ def Stands(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   -Is: Known(), +k: Nat, +n: Nat, +tp: Maybe<&2, Nat>, +r: Ro.Run, +main: Bool, +dues: Ps.Dues, +ns: Bo.Names, x: Ne.Both<A, B>, +t: Ro.Talk) -> Type:
   match x:
     case Ne.Both{+a, +b, +l, +h, +xa, +xb, _}:
-      Sigma<Ro.Talk, ta => Sigma<Ro.Talk, tb => Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Is(fix(r, main, ns, t, l, h, d, g, z, o))(ta)(tb) & Ps.Small(dues, l) &
+      Sigma<Ro.Talk, ta => Sigma<Ro.Talk, tb => Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Is(fix(r, main, ns, t, l, h, d, g, z, o))(ta)(tb) & Ps.Sized(dues, h, l) &
         Does(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(l, L.Who.one{}), I.s.runs(l, L.Who.one{}), low(main, Ps.Dues.one(dues), k), low(main, Ps.Dues.one(dues), n), tp, r, main, Ps.Dues.one(dues), ns, a, xa, ta) &
         Does(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(l, L.Who.two{}), I.s.runs(l, L.Who.two{}), k, n, None{}, r, False{}, Ps.Dues.two(dues), ns, b, xb, tb)>>>>>>
 

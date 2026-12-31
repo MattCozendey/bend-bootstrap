@@ -105,6 +105,10 @@ def Small(d: Dues, +l: L.Link) -> Data:
     case Dues{+all, +one, _, +cap}:
       Small.of(all, one, cap, l)
 
+# Small, and the size that is written with the word of the user is not less than its bytes
+def Sized(d: Dues, -h: Sz.Heap(), +l: L.Link) -> Data:
+  K.P2(Small(d, l), Sz.Word.fits(h, L.Side.user(L.Link.side(l, L.Who.one{}))))
+
 # The link and the talks
 # ----------------------
 #

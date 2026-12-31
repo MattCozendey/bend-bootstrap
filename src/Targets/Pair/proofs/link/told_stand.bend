@@ -39,8 +39,8 @@ import ./told_last.bend as La
 import ./told_ends.bend as Te
 import ./told_seat.bend as Se
 import ./told.bend as To
+import ./told_any.bend as An
 import ./pair_state.bend as Ps
-import ./pair_parts.bend as Pp
 
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -166,22 +166,49 @@ def awake.out(-f: R.Fix, h: Sl.Stands(f)) -> R.Awake(R.Fix.l0(f), L.Who.out{}):
 def Sat(+l: L.Link, -d: I.Items(), +v: L.Who, -u: Ro.Talk) -> Data:
   Se.Sat(l, d, v, u)
 
-def sat(+l: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, h: Pp.Ran(l, w), s: Ps.Seat(l, d, w, u)) -> Sat(l, d, w, u):
+# w runs. So it is not dead
+def Ran(+l: L.Link, +w: L.Who) -> Data:
+  K.P2({I.s.runs(l, w) == True{} : Bool}, {I.s.dead(l, w) == False{} : Bool})
+
+def dead.no(a: Bool, +b: Bool, +c: Bool, +e: Bool, +g: Bool, +r: Bool, h: So(Tt.so(a && True{}, Bool.not(b) && (Bool.not(c) && (Bool.not(e) && (Bool.not(g) && Bool.not(r)))))), hr: {r == True{} : Bool}) -> {a == False{} : Bool}:
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      K.ff({True{} == False{} : Bool}, (%hr : So(Bool.not(_)); K.and.r(Bool.not(g), Bool.not(r), K.and.r(Bool.not(e), Bool.not(g) && Bool.not(r), K.and.r(Bool.not(c), Bool.not(e) && (Bool.not(g) && Bool.not(r)), K.and.r(Bool.not(b), Bool.not(c) && (Bool.not(e) && (Bool.not(g) && Bool.not(r))), h))))))
+
+def of.runs(+f: R.Fix, +w: L.Who, +hr: {I.s.runs(R.Fix.l0(f), w) == True{} : Bool}, h: Sl.Stands(f)) -> Ran(R.Fix.l0(f), w):
   match h:
-    case Tuple{_, Tuple{_, e}}:
+    case Tuple{fl, _}:
+      +l = {R.Fix.l0(f) : L.Link}
+      Tuple{hr, dead.no(I.s.dead(l, w), I.s.cell(l, w, 0, 0), I.s.key(l, w, 0, 0), I.s.open(l, w, 0, 0), I.s.work(l, w, 0), I.s.runs(l, w), Ge.dead(l, R.Fix.d(f), R.Fix.g(f), I.X.none(), Fr.fine.spots(l, Rw.base(f), Nil{}, 0n, 0n, fl), w, 0, 0, 0), hr)}
+
+def sat(+l: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, h: Ran(l, w), s: Ps.Seat(l, d, w, u)) -> Sat(l, d, w, u):
+  match h:
+    case Tuple{_, e}:
       Rk.unless.no(I.s.dead(l, w), Sat(l, d, w, u), e, s)
 
-# the talk of w waits for nothing
-def rests(+l: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, h: Pp.Ran(l, w), s: Sat(l, d, w, u)) -> {W.wait(u) == Ro.Wait.none{} : Ro.Wait}:
-  match h s:
-    case Tuple{+a, Tuple{+b, _}} Tuple{_, +c}:
-      Ln.none.wait(L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l, (%b : So(I.is.waiting(_, L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l)); c), Equal.cong(L.Wait, Bool, z => L.Wait.is_none(z), L.Side.wait(L.Link.side(l, w)), L.Wait.none{}, a))
+def runs.none(x: L.Wait, y: Ro.Wait, -os: Ro.Table(Ro.Open), -l: L.Link, h: So(I.is.waiting(True{}, x, y, os, l))) -> {y == Ro.Wait.none{} : Ro.Wait}:
+  match y:
+    case Ro.Wait.none{}:
+      {==}
+    case Ro.Wait.begin{}:
+      K.ff({Ro.Wait.begin{} == Ro.Wait.none{} : Ro.Wait}, h)
+    case Ro.Wait.response{}:
+      K.ff({Ro.Wait.response{} == Ro.Wait.none{} : Ro.Wait}, h)
+    case Ro.Wait.any{+ts}:
+      K.ff({Ro.Wait.any{ts} == Ro.Wait.none{} : Ro.Wait}, h)
 
-def ran(+f: R.Fix, +w: L.Who, +b: Bool, +u: Ro.Talk, r: Rk.is.role(w), h: Pp.Ran(R.Fix.l0(f), w), hu: Tl.Wordless(R.Fix.l0(f), w), hq: {W.wait(u) == Ro.Wait.none{} : Ro.Wait}, ho: R.Awake(R.Fix.l0(f), L.Who.out{})) -> Tl.Ran(seen(f, w, b, u)):
+# the talk of w waits for nothing
+def rests(+l: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, h: Ran(l, w), s: Sat(l, d, w, u)) -> {W.wait(u) == Ro.Wait.none{} : Ro.Wait}:
+  match h s:
+    case Tuple{+a, _} Tuple{_, +c}:
+      runs.none(L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l, (%a : So(I.is.waiting(_, L.Side.wait(L.Link.side(l, w)), W.wait(u), W.open(u), l)); c))
+
+def ran(+f: R.Fix, +w: L.Who, +b: Bool, +u: Ro.Talk, r: Rk.is.role(w), h: Ran(R.Fix.l0(f), w), hu: Tl.Wordless(R.Fix.l0(f), w), hq: {W.wait(u) == Ro.Wait.none{} : Ro.Wait}, ho: R.Awake(R.Fix.l0(f), L.Who.out{})) -> An.Ran(seen(f, w, b, u)):
   match h:
-    case Tuple{+a, Tuple{_, c}}:
-      Tuple{hu, Tuple{no.not(I.s.dead(R.Fix.l0(f), w), c), Tuple{role.not(w, r), Tuple{(%Equal.sym(L.Wait, L.Side.wait(L.Link.side(R.Fix.l0(f), w)), L.Wait.none{}, a) : So(Tt.so(I.is_user(_), b)); {==}),
-        Tuple{hq, K.p2.fst(So(Bool.not(I.s.dead(R.Fix.l0(f), L.Who.out{}))), So(Bool.not(I.s.runs(R.Fix.l0(f), L.Who.out{}))), R.lives.is(L.Link.side(R.Fix.l0(f), L.Who.out{}), ho))}}}}}
+    case Tuple{_, c}:
+      Tuple{hu, Tuple{no.not(I.s.dead(R.Fix.l0(f), w), c), Tuple{role.not(w, r), Tuple{hq, K.p2.fst(So(Bool.not(I.s.dead(R.Fix.l0(f), L.Who.out{}))), So(Bool.not(I.s.runs(R.Fix.l0(f), L.Who.out{}))), R.lives.is(L.Link.side(R.Fix.l0(f), L.Who.out{}), ho))}}}}
 
 # role one has no word when its talk waits for nothing
 def word.one(k: Say(), +f: R.Fix, h: Ln.Speaks(f, k), e: {W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait}) -> {k == None{} : Say()}:
