@@ -158,3 +158,68 @@ def get.set(us: List<&2, Nt.Wd>, i: Nat, +w: Nt.Wd) -> {Nt.Wds.get(Nt.Wds.set(us
       {==}
     case Con{_, rest} 1n+p:
       get.set(rest, p, w)
+
+# The places after the slide
+# --------------------------
+
+def May() -> Data:
+  Maybe<&2, Nt.Wd>
+
+def Dest.exp(+y: Rt.Layout, +b: Nat) -> May():
+  Nt.Exp.if.run(Some{Nat.is_eq(b, Rt.Layout.start(y))}, Some{Nt.Wd.adr{Rt.Layout.old(y)}}, Some{Nt.Wd.adr{b}})
+
+def dest.exp(+y: Rt.Layout, +b: Nat) -> {Dest.exp(y, b) == Some{Nt.Wd.adr{Dest(y, b)}} : May()}:
+  pick.adr(Nat.is_eq(b, Rt.Layout.start(y)), Rt.Layout.old(y), b)
+
+def top.exp(+y: Rt.Layout, +b: Nat, +u: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ue: Sp.Le(Nat.add(u, Dest(y, b)), end)) -> {Nt.Exp.op.run(Nt.Op.plus{}, Dest.exp(y, b), Some{Nt.Wd.num{u}}) == Some{Nt.Wd.adr{Nat.add(u, Dest(y, b))}} : May()}:
+  %Equal.sym(May(), Dest.exp(y, b), Some{Nt.Wd.adr{Dest(y, b)}}, dest.exp(y, b)) : {Nt.Exp.op.run(Nt.Op.plus{}, _, Some{Nt.Wd.num{u}}) == Some{Nt.Wd.adr{Nat.add(u, Dest(y, b))}} : May()}
+  O.plus(Dest(y, b), u, Ft.below(Nat.add(u, Dest(y, b)), end, c, ue))
+
+def full.exp(+y: Rt.Layout, +us: List<&2, Nt.Wd>, +b: Nat, +o: Nat, +d: Nat, +u: Nat, +full: Nat, eo: {Nt.Wds.get(us, 5n) == Some{Nt.Wd.adr{o}} : May()}, e: {Mj.Far.exp(y, d, u) == Some{Nt.Wd.adr{Mj.Far(y, d, u)}} : May()}) ->
+  {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.eq{}, Some{Nt.Wd.adr{b}}, Nt.Wds.get(us, 5n)), Mj.Far.exp(y, d, u), Some{Nt.Wd.adr{full}}) == Some{Nt.Wd.adr{Full.of(y, b, o, d, u, full)}} : May()}:
+  %Equal.sym(May(), Nt.Wds.get(us, 5n), Some{Nt.Wd.adr{o}}, eo) : {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.eq{}, Some{Nt.Wd.adr{b}}, _), Mj.Far.exp(y, d, u), Some{Nt.Wd.adr{full}}) == Some{Nt.Wd.adr{Full.of(y, b, o, d, u, full)}} : May()}
+  %Equal.sym(May(), Mj.Far.exp(y, d, u), Some{Nt.Wd.adr{Mj.Far(y, d, u)}}, e) : {Nt.Exp.if.run(Some{Nat.is_eq(b, o)}, _, Some{Nt.Wd.adr{full}}) == Some{Nt.Wd.adr{Full.of(y, b, o, d, u, full)}} : May()}
+  pick.adr(Nat.is_eq(b, o), Mj.Far(y, d, u), full)
+
+def olds.exp(+y: Rt.Layout, +us: List<&2, Nt.Wd>, +b: Nat, +o: Nat, eo: {Nt.Wds.get(us, 5n) == Some{Nt.Wd.adr{o}} : May()}) ->
+  {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.eq{}, Some{Nt.Wd.adr{b}}, Nt.Wds.get(us, 5n)), Dest.exp(y, b), Nt.Wds.get(us, 5n)) == Some{Nt.Wd.adr{Olds(y, b, o)}} : May()}:
+  %Equal.sym(May(), Nt.Wds.get(us, 5n), Some{Nt.Wd.adr{o}}, eo) : {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.eq{}, Some{Nt.Wd.adr{b}}, _), Dest.exp(y, b), _) == Some{Nt.Wd.adr{Olds(y, b, o)}} : May()}
+  %Equal.sym(May(), Dest.exp(y, b), Some{Nt.Wd.adr{Dest(y, b)}}, dest.exp(y, b)) : {Nt.Exp.if.run(Some{Nat.is_eq(b, o)}, _, Some{Nt.Wd.adr{o}}) == Some{Nt.Wd.adr{Olds(y, b, o)}} : May()}
+  pick.adr(Nat.is_eq(b, o), Dest(y, b), o)
+
+def Half.of(+x: Nat, w: May()) -> May():
+  Nt.Exp.op.run(Nt.Op.half{}, Nt.Exp.op.run(Nt.Op.span{}, Some{Nt.Wd.adr{x}}, w), Some{Hd.any()})
+
+def wide.exp(+y: Rt.Layout, +us: List<&2, Nt.Wd>, +o: Nat, +d: Nat, +u: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +ue: Sp.Le(u, end), +te: Sp.Le(Nat.add(u, d), end), +ot: Sp.Le(o, Nat.add(u, d)),
+  eo: {Nt.Wds.get(us, 5n) == Some{Nt.Wd.adr{o}} : May()}) ->
+  {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{Nat.add(u, d)}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})), Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.num{Rt.Layout.slack(y)}}, Half.of(Nat.add(u, d), Nt.Wds.get(us, 5n))),
+    Half.of(Nat.add(u, d), Nt.Wds.get(us, 5n)), Some{Nt.Wd.num{Rt.Layout.slack(y)}})) == Some{Nt.Wd.adr{Wide(y, o, d, u)}} : May()}:
+  %Equal.sym(May(), Nt.Wds.get(us, 5n), Some{Nt.Wd.adr{o}}, eo) : {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{Nat.add(u, d)}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})), Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.num{Rt.Layout.slack(y)}}, Half.of(Nat.add(u, d), _)),
+    Half.of(Nat.add(u, d), _), Some{Nt.Wd.num{Rt.Layout.slack(y)}})) == Some{Nt.Wd.adr{Wide(y, o, d, u)}} : May()}
+  wider.exp(y, o, Nat.add(u, d), u, end, c, slack, K.le.trans(u, end, Nat.add(end, end), ue, K.le.add(end, end)), te, ot)
+
+def args.exp(+y: Rt.Layout, +b: Nat, +a: Nat) -> {Nt.Wds.cons(Dest.exp(y, b), Some{[Nt.Wd.num{a}]}) == Some{[Nt.Wd.adr{Dest(y, b)}, Nt.Wd.num{a}]} : Maybe<&2, List<&2, Nt.Wd>>}:
+  %Equal.sym(May(), Dest.exp(y, b), Some{Nt.Wd.adr{Dest(y, b)}}, dest.exp(y, b)) : {Nt.Wds.cons(_, Some{[Nt.Wd.num{a}]}) == Some{[Nt.Wd.adr{Dest(y, b)}, Nt.Wd.num{a}]} : Maybe<&2, List<&2, Nt.Wd>>}
+  {==}
+
+# the old space after the slide
+def Low.rest(+y: Rt.Layout, +b: Nat, +o: Nat, +u: Nat, +full: Nat, +end: Nat, +next: Nt.Wd) -> Rm.Rest:
+  Rm.Rest{Nt.Wd.adr{Dest(y, b)}, Nt.Wd.adr{Wide(y, Olds(y, b, o), Dest(y, b), u)}, Nat.add(u, Dest(y, b)), Full.of(y, b, o, Dest(y, b), u, full), end, next}
+
+# the registers while the cells from b to t move
+def Regs.major(+start: Nat, +lim: Nat, +b: Nat, +t: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd) -> Sp.Regs:
+  Sp.Regs{start, lim, Nt.Wd.adr{b}, Nt.Wd.adr{t}, top, full, end, next}
+
+def major.low(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +m0: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>, +r: Nat, +n: Nat, +a: Nat, +t: Nat, +b: Nat, +w5: Nt.Wd, +w6: Nt.Wd, +w7: Nt.Wd, +w8: Nt.Wd, +m: List<&2, Nt.Wd>, +top: Nat,
+  +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +xs: Sp.Tree, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +tt: Sp.Le(t, top), +te: Sp.Le(top, end), +ue: Sp.Le(Nat.add(Nat.sub(top, t), Dest(y, b)), end),
+  +od: Sp.Le(Olds(y, b, o), Dest(y, b)), eo: {Nt.Wds.get(us, 5n) == Some{Nt.Wd.adr{o}} : May()},
+  rm: Lm.Roomed(y, R.Places{start, lim, Olds(y, b, o)}, lq, fl, dn, ks, m0, k, Dest(y, b), a, m, Low.rest(y, b, o, Nat.sub(top, t), full, end, next), g, With.old(us, Olds(y, b, o)), xs, fs)) ->
+  Ends(y, R.Places{start, lim, Olds(y, b, o)}, lq, fl, dn, ks, m0, g, xs, a, With.old(us, Olds(y, b, o)), Code.low(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6, w7, w8], Lm.St(m, Regs.major(start, lim, b, t, top, full, end, next), g, us), fs):
+  (+e, (run, got)) = rm
+  +u = Nat.sub(top, t)
+  +d = Dest(y, b)
+  +uu = K.le.trans(u, top, end, Sl.sub.le(top, t, tt), te)
+  +eo1 = {eo : {Nt.Wds.get(us, 5n) == Some{Nt.Wd.adr{o}} : May()}}
+  (e, ((Nt.Wd.num{u}, (O.span(top, t, tt, Ft.below(u, end, c, uu)), (Nt.Wd.adr{Nat.add(u, d)}, (top.exp(y, b, u, end, c, ue), (Nt.Wd.adr{Full.of(y, b, o, d, u, full)}, (full.exp(y, us, b, o, d, u, full, eo1, Mj.far.exp(y, d, u, end, c, slack, uu, ue)),
+    (Nt.Wd.adr{Olds(y, b, o)}, (olds.exp(y, us, b, o, eo1), (Nt.Wd.adr{d}, (dest.exp(y, b), (Nt.Wd.adr{Wide(y, Olds(y, b, o), d, u)}, (wide.exp(y, With.old(us, Olds(y, b, o)), Olds(y, b, o), d, u, end, c, slack, uu, ue, K.le.trans(Olds(y, b, o), d, Nat.add(u, d), od, L.le.up(u, d)), get.set(us, 5n, Nt.Wd.adr{Olds(y, b, o)})),
+      ([Nt.Wd.adr{d}, Nt.Wd.num{a}], (args.exp(y, b, a), run)))))))))))))), got))
