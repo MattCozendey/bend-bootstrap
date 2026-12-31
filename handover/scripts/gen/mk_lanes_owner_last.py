@@ -150,8 +150,8 @@ def Quits(+ws: List<&2, U32>, +cs: Mm.Buffers, +ws2: List<&2, U32>, +es: Mm.Buff
 
 # lt1: whether the frame of an entry with a result is on top, or the lane has to look for the forks. ph: the phase of the last entry
 def Tops(+ws: List<&2, U32>, +cs: Mm.Buffers, +ws2: List<&2, U32>, +es: Mm.Buffers, +two: Nat, +a: Nat, +o0: U32, +o1: U32, +wt: Ar.Val, +x: U32, {vp}) -> Data:
-  Hp.Ex(U32, ph => Hp.Ex(U32, lt1 => Hp.Ex(List<&2, D.Seen>, xs => Gc.And({{lt1 == D.Lates(8n, 0n, xs, fc, rv, Bool.pick(U32, U32.is_eq(md, G.Mode.new()), 2, lt)) : U32}}, Gc.And({{ws2 == L.Puts(V.Un(R.State.us({TP}), Ts(two, a)), {KN}) : List<&2, U32>}},
-    Gc.And(V.All(To.Words(k, o0, o1, wt, Ar.Num{{ph}}), Ts(two, a), 0, cs), Gc.And(V.All(R.State.ps({TP}), Ts(two, a), 0, es), Nr.One(Ts(two, a), 0, Top.words(), cs, es))))))))
+  Hp.Ex(U32, ph => Hp.Ex(U32, lt1 => Hp.Ex(List<&2, D.Seen>, xs => Gc.And({{lt1 == D.Lates(8n, 0n, xs, fc, rv, Bool.pick(U32, U32.is_eq(md, G.Mode.new()), 2, lt)) : U32}}, Gc.And({{T.Code(G.Top(), 0, {KN}, cs) == Some{{Me.St{{ws2, es}}}} : Maybe<&2, Me.St>}}, Gc.And({{ws2 == L.Puts(V.Un(R.State.us({TP}), Ts(two, a)), {KN}) : List<&2, U32>}},
+    Gc.And(V.All(To.Words(k, o0, o1, wt, Ar.Num{{ph}}), Ts(two, a), 0, cs), Gc.And(V.All(R.State.ps({TP}), Ts(two, a), 0, es), Nr.One(Ts(two, a), 0, Top.words(), cs, es)))))))))
 
 def Ended(+ws: List<&2, U32>, +cs: Mm.Buffers, +two: Nat, +a: Nat, +o0: U32, +o1: U32, +wt: Ar.Val, +x: U32, {vp}) -> Data:
   Hp.Ex(List<&2, U32>, ws2 => Hp.Ex(Mm.Buffers, es => Gc.And({{T.Code(De.Last(), 0, ws, cs) == Some{{Me.St{{ws2, es}}}} : Maybe<&2, Me.St>}},
@@ -191,7 +191,7 @@ out+=f'''def end.of({allp}, +ph: U32, +lt1: U32, +xs: List<&2, D.Seen>, +el: {{l
   match h:
     case (+es, (+o, (+run, (_, +al1)))):
       +ws2 = L.Puts(V.Un(R.State.us({TP}), Ts(two, a)), {KN})
-      (ws2, (es, (Equal.trans(Maybe<&2, Me.St>, T.Code(De.Last(), 0, ws, cs), T.Code(G.Top(), 0, {KN}, cs), Some{{Me.St{{ws2, es}}}}, et, run), Inr{{({{==}}, (ph, (lt1, (xs, (el, ({{==}}, (al, (al1, o))))))))}})))
+      (ws2, (es, (Equal.trans(Maybe<&2, Me.St>, T.Code(De.Last(), 0, ws, cs), T.Code(G.Top(), 0, {KN}, cs), Some{{Me.St{{ws2, es}}}}, et, run), Inr{{({{==}}, (ph, (lt1, (xs, (el, (run, ({{==}}, (al, (al1, o)))))))))}})))
 
 def top.of({allp}, +ph: U32, {rp}, +sa: U32, +hs: {{U32.is_ne(sa, 0) == True{{}} : Bool}}, +hk: {{Nat.is_lt(k, 9n) == True{{}} : Bool}}, +hx: {{Me.Read(cs, 2, 0) == Some{{x}} : Maybe<&2, U32>}}, +sm: Sw.Small(two), +r: L.Room(ws), +gi: Ar.Areas.fine(Ts(two, a)), +ps: V.All(Con{{V.Cell{{0n, G.Reg.start(), Ar.Num{{sa}}}}, {WO}}}, Rs(two), 0, cs), +al: V.All(To.Words(k, o0, o1, wt, Ar.Num{{ph}}), Ts(two, a), 0, cs), h: L.Has.all(Vars(two, {vaT}), ws)) -> Ended({alla.replace("k, md, ","k, md, True{}, ")}):
   match h:

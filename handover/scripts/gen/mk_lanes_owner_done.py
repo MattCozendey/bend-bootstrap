@@ -5,7 +5,7 @@ rs=[f"{a}{i}" for i in range(8) for a in("r","p")]; vv=[f"v{i}" for i in range(8
 SEEN="["+", ".join(f"D.Seen{{r{i}, p{i}, v{i}}}" for i in range(8))+"]"
 FC="Gr.U(f)"; EN="U32.from_nat(k)"
 RV=f"D.Readies(8n, 0n, {SEEN}, {FC}, rd)"
-ps=[("two","Nat"),("m","U32"),("cl","U32"),("t2","U32"),("u0","U32"),("fl","U32"),("fh","U32"),("w","U32"),("b","Bool"),("f","Nat"),("k","Nat"),("rd","U32"),("lt","U32")]+[(x,"U32") for x in rs+vv]+[("fr","U32"),("fx","U32"),("rp","U32"),("sp","U32"),("ep","U32"),("xs","List<&2, U32>"),("wb","U32"),("a","Nat"),("o0","U32"),("o1","U32"),("wt","Ar.Val"),("po","Ar.Val"),("sa","U32"),("x","U32")]
+ps=[("two","Nat"),("m","U32"),("cl","U32"),("t2","U32"),("u0","U32"),("fl","U32"),("fh","U32"),("w","U32"),("b","Bool"),("f","Nat"),("k","Nat"),("rd","U32"),("lt","U32")]+[(x,"U32") for x in rs+vv]+[("fr","U32"),("fx","U32"),("rp","U32"),("sp","U32"),("ep","U32"),("xs","List<&2, U32>"),("wb","U32"),("a","Nat"),("o0","U32"),("o1","U32"),("wt","Ar.Val"),("po","Ar.Val"),("sa","U32"),("x","U32"),("wi","U32")]
 PP=", ".join(f"+{n}: {t}" for n,t in ps); PA=", ".join(n for n,_ in ps)
 bv="+vs: List<&2, U32>, +bs: Mm.Buffers, +v: Mm.Buffers, "; ba="vs, bs, v, "
 MET=f"De.Met(vs, {EN}, fr, {RV})"
@@ -15,6 +15,7 @@ POP=f"Po.Premises(0, vs, two, bs, v, m, cl, t2, u0, fl, fh, w, b, {FC}, rd, lt, 
 RL="U32.add(Gr.U(Nat.double(Ln.Halves(two))), 0)"
 WA=f"L.Puts(Ow.Sets(e, two), {MET})"
 def V(ru="Lo.runs",md="",fc="",rv=RV): return f"La.Vars(two, k, {md}, {ru}, {fc}, {rv}, lt, rp, sp, fx, b)"
+OTH="Ow.Others(e, Pt.Piece.of(cl), fr, wi)"
 VG=V("Ow.End.runs(e)","Lo.End.mode(e, m)","Gr.U(Nat.add(f, g))")
 def tup(l,end="Unit{}"):
     o=end
@@ -42,9 +43,9 @@ def Rs(+two: Nat) -> Ar.Areas():
   Ln.Areas(Ln.Halves(two))
 
 # WHAT IS KNOWN AT THE START. f: how many entries are offered. k: the entries. fx, rp, sp: Flat, Ripe and Spec. ep: the epoch. xs, wb: what the lanes show on their boards, and this lane. a: where the watched frames are. o0, o1, wt, po: the
-# words of the memory there. sa: where its memory starts. x: the first word of the flat arrays
+# words of the memory there. sa: where its memory starts. x: the first word of the flat arrays. wi: whether it wanted a stop
 def Premises({bv}{PP}) -> Data:
-  Gc.And({POP}, Gc.And(L.Has.all([L.Known{{Ma.Run(), 1}}, L.Known{{Ma.Two(), Gr.U(two)}}, L.Known{{G.Aside(), 0}}, L.Known{{G.Flat(), fx}}, L.Known{{G.Ripe(), rp}}, L.Known{{G.Spec(), sp}}], vs),
+  Gc.And({POP}, Gc.And(L.Has.all([L.Known{{Ma.Run(), 1}}, L.Known{{Ma.Two(), Gr.U(two)}}, L.Known{{G.Aside(), 0}}, L.Known{{G.Flat(), fx}}, L.Known{{G.Ripe(), rp}}, L.Known{{G.Spec(), sp}}, L.Known{{G.Wish(), wi}}], vs),
     Gc.And(Gc.And(Bt.Slot.is(bs, two, 0n, 47n, ep), Og.Board(vs, bs, two, b, ep, xs, f, wb)), Gc.And(Gc.And(Fa.Fit(two), Gc.And(Li.Le(f, 8n), {{Nat.is_lt(k, 9n) == True{{}} : Bool}})),
       Gc.And(Gc.And(Ar.Areas.fine(La.Ts(two, a)), V.All(To.Words(k, o0, o1, wt, po), La.Ts(two, a), 0, bs)), Gc.And(S.Control.is(bs, G.Reg.start(), sa), Gc.And({{U32.is_ne(sa, 0) == True{{}} : Bool}}, {{Me.Read(bs, 2, 0) == Some{{x}} : Maybe<&2, U32>}})))))))
 
@@ -56,7 +57,7 @@ def Count(+g: Nat, +xs: List<&2, U32>) -> Data:
 def Goal({bv}{PP}) -> Data:
   Hp.Ex(Lo.End, e => Hp.Ex(Nat, kk => Hp.Ex(Mm.Buffers, ds => Hp.Ex(Nat, g => Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, cs => Hp.Ex(List<&2, U32>, ws2 => Hp.Ex(Mm.Buffers, es => Gc.And({{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == Some{{Me.St{{ws2, es}}}} : Maybe<&2, Me.St>}},
     Gc.And(Gc.And(Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh)))),
-      Gc.And(Gc.And(Gc.And(Count(g, xs), L.Room(ws)), Gc.And({{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}, Lw.Wrote(Lw.Last.places(), two, a, cs, es))), Gc.And(L.Has.all({VG}, ws),
+      Gc.And(Gc.And(Gc.And(Gc.And(Count(g, xs), L.Has.all({OTH}, ws)), L.Room(ws)), Gc.And({{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}, Lw.Wrote(Lw.Last.places(), two, a, cs, es))), Gc.And(L.Has.all({VG}, ws),
         Gc.Alt(Gc.And({{Ow.End.runs(e) == False{{}} : Bool}}, La.Quits(ws, cs, ws2, es)), Gc.And({{Ow.End.runs(e) == True{{}} : Bool}}, La.Tops(ws, cs, ws2, es, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Ow.End.runs(e), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b)))))))))))))))
 
 def Law() -> Type:
@@ -148,16 +149,21 @@ def size.marks(+two: Nat, +g: Nat, +f: Nat, +ds: Mm.Buffers, +cs: Mm.Buffers, +s
 
 '''
 # assembling the variables after Work.start
-KS2=f"Con{{L.Known{{Ma.Run(), Me.Bit(Ow.End.runs(e))}}, Con{{L.Known{{G.Mode(), Lo.End.mode(e, m)}}, [L.Known{{G.Me(), 0}}, L.Known{{G.Flat(), fx}}, L.Known{{G.Rel(), {RL}}}, L.Known{{G.Base(), 0}}, L.Known{{G.Bank(), Me.Bit(b)}}, L.Known{{G.Late.var(), lt}}, L.Known{{G.Ent(), {EN}}}, L.Known{{G.Ripe(), rp}}, L.Known{{G.Spec(), sp}}, L.Known{{G.Stage(), 0}}, L.Known{{G.Ready(), rv}}, L.Known{{G.Aged(), {EN}}}]}}}}"
-mv="+e: Lo.End, +two: Nat, +m: U32, +b: Bool, +k: Nat, +lt: U32, +fx: U32, +rp: U32, +sp: U32, +rv: U32"; ma="e, two, m, b, k, lt, fx, rp, sp, rv"
+KS2=f"Con{{L.Known{{Ma.Run(), Me.Bit(Ow.End.runs(e))}}, Con{{L.Known{{G.Mode(), Lo.End.mode(e, m)}}, [L.Known{{G.Me(), 0}}, L.Known{{G.Flat(), fx}}, L.Known{{G.Rel(), {RL}}}, L.Known{{G.Base(), 0}}, L.Known{{G.Bank(), Me.Bit(b)}}, L.Known{{G.Late.var(), lt}}, L.Known{{G.Ent(), {EN}}}, L.Known{{G.Ripe(), rp}}, L.Known{{G.Spec(), sp}}, L.Known{{G.Stage(), 0}}, L.Known{{G.Ready(), rv}}, L.Known{{G.Aged(), {EN}}}, L.Known{{G.Piece(), Ow.End.piece(e, pc)}}, L.Known{{G.Allowed(), Ow.End.allowed(e, fr)}}, L.Known{{G.Wish(), Ow.End.wish(e, wi)}}]}}}}"
+mv="+e: Lo.End, +two: Nat, +m: U32, +b: Bool, +k: Nat, +lt: U32, +fx: U32, +rp: U32, +sp: U32, +rv: U32, +pc: U32, +fr: U32, +wi: U32"; ma="e, two, m, b, k, lt, fx, rp, sp, rv, pc, fr, wi"
 out+=f'''# All that is known after Owner.start, but Fc
 def Known({mv}) -> L.Sets():
   {KS2}
 
-def known({mv}, +f: Nat, +ws: List<&2, U32>, h: Now(two, b, f, k, lt, fx, rp, sp, rv, ws), g: L.Has.all([L.Known{{Ma.Run(), Me.Bit(Ow.End.runs(e))}}, L.Known{{G.Mode(), Lo.End.mode(e, m)}}], ws)) -> L.Has.all(Known({ma}), ws):
+def known({mv}, +f: Nat, +ws: List<&2, U32>, h: Now(two, b, f, k, lt, fx, rp, sp, rv, ws), g: L.Has.all([L.Known{{Ma.Run(), Me.Bit(Ow.End.runs(e))}}, L.Known{{G.Mode(), Lo.End.mode(e, m)}}], ws), o: L.Has.all(Ow.Others(e, pc, fr, wi), ws)) -> L.Has.all(Known({ma}), ws):
   match h g:
     case Tuple{{(h0, (h1, (h2, (h3, (h4, (h5, (h6, (h7, (h8, _))))))))), (s0, (s1, (s2, _)))}} Tuple{{r, (q, _)}}:
-      {tup(["r","q"]+[f"h{i}" for i in range(9)]+["s0","s1","s2"])}
+      {tup(["r","q"]+[f"h{i}" for i in range(9)]+["s0","s1","s2"],"o")}
+
+def more({mv}, +ws: List<&2, U32>, h: L.Has.all(Known({ma}), ws)) -> L.Has.all(Ow.Others(e, pc, fr, wi), ws):
+  match h:
+    case {tup(["_"]*14,"o")}:
+      o
 
 def sorted({mv}, +fc: U32, +ws: List<&2, U32>, +hf: Bt.Vars.has(ws, G.Fc(), fc), h: L.Has.all(Known({ma}), ws)) -> L.Has.all(La.Vars(two, k, Lo.End.mode(e, m), Ow.End.runs(e), fc, rv, lt, rp, sp, fx, b), ws):
   match h:
@@ -172,7 +178,8 @@ mid="+e: Lo.End, +kk: Nat, +ds: Mm.Buffers, "; mida="e, kk, ds, "
 hyp=f"+sm: Sw.Small(two), +fit: Fa.Fit(two), +hf: Li.Le(f, 8n), +hk: {{Nat.is_lt(k, 9n) == True{{}} : Bool}}, +gi: Ar.Areas.fine(La.Ts(two, a)), +al: V.All(To.Words(k, o0, o1, wt, po), La.Ts(two, a), 0, bs), +hst: S.Control.is(bs, G.Reg.start(), sa), +hs: {{U32.is_ne(sa, 0) == True{{}} : Bool}}, +hx: {{Me.Read(bs, 2, 0) == Some{{x}} : Maybe<&2, U32>}}, +run: {{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == T.Code(De.Rest(), 0, {WA}, ds) : Maybe<&2, Me.St>}}, +n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh)))"
 hya="sm, fit, hf, hk, gi, al, hst, hs, hx, run, n, cs1"
 wk="+g: Nat, +ws: List<&2, U32>, +cs: Mm.Buffers, "; wka="g, ws, cs, "
-wh=f"+cg: Count(g, xs), +mk: {{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}, +hv: L.Has.all({VG}, ws), +rr: {{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == T.Code(De.Last(), 0, ws, cs) : Maybe<&2, Me.St>}}"
+CT=f"Gc.And(Count(g, xs), L.Has.all({OTH}, ws))"
+wh=f"+cg: {CT}, +mk: {{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}, +hv: L.Has.all({VG}, ws), +rr: {{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == T.Code(De.Last(), 0, ws, cs) : Maybe<&2, Me.St>}}"
 EA=f"ws, cs, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Ow.End.runs(e), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b"
 out+='''def base.of(+k: Nat, +o0: U32, +o1: U32, +wt: Ar.Val, +ph: U32, +two: Nat, +a: Nat, +cs: Mm.Buffers, h: V.All(To.Words(k, o0, o1, wt, Ar.Num{ph}), La.Ts(two, a), 0, cs)) -> S.Control.is(cs, G.Reg.base(), Lw.Space.end(two, a)):
   match h:
@@ -192,7 +199,7 @@ def starting(+two: Nat, +a: Nat, +b: Bool, +f: Nat, +k: Nat, +lt: U32, +fx: U32,
       Lw.start.of(two, Lw.Space.end(two, a), 0, ws, bs, ws1, ds, m, rel(two, ws, l), s, ak, run)
 
 '''
-out+=f'''def end.of({bv}{PP}, {mid}{wk}+cb: S.Control.is(cs, G.Reg.base(), Lw.Space.end(two, a)), +n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh))), {wh.replace('+cg: Count(g, xs)','+cg: Gc.And(Count(g, xs), L.Room(ws))')}, h: La.Ended({EA})) -> Goal({ba}{PA}):
+out+=f'''def end.of({bv}{PP}, {mid}{wk}+cb: S.Control.is(cs, G.Reg.base(), Lw.Space.end(two, a)), +n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh))), {wh.replace('+cg: '+CT,'+cg: Gc.And('+CT+', L.Room(ws))')}, h: La.Ended({EA})) -> Goal({ba}{PA}):
   match h:
     case (+ws2, (+es, (+run, alt))):
       (e, (kk, (ds, (g, (ws, (cs, (ws2, (es, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs), T.Code(De.Last(), 0, ws, cs), Some{{Me.St{{ws2, es}}}}, rr, run), ((n, cs1), ((cg, (mk, lasting(two, a, f, g, k, Lo.End.mode(e, m), Ow.End.runs(e), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b, ws, cs, ws2, es, cb, run, hv))), (hv, alt))))))))))))
@@ -210,16 +217,16 @@ def end.view({bv}{PP}, {mid}{wk}{hyp}, {wh}, +le: Li.Le(Nat.add(f, g), 31n), +rm
     case (+u, +uw):
       end.last({ba}{PA}, {mida}{wka}{hya}, cg, mk, hv, rr, le, rm, u, uw, La.lasts(k, o0, o1, wt, po, two, a, bs, ds, cs, u, e, kk, g, f, (sm, (n, (le, mk))), sm, uw, al))
 
-def end.work({bv}{PP}, {mid}{hyp}, +u: Mm.Buffers, +uw: Sw.View.of(ds, 0n, two, u), q: Work({WA}, ds, two, b, f, xs, Known(e, two, m, b, k, lt, fx, rp, sp, {RV}))) -> Goal({ba}{PA}):
+def end.work({bv}{PP}, {mid}{hyp}, +u: Mm.Buffers, +uw: Sw.View.of(ds, 0n, two, u), q: Work({WA}, ds, two, b, f, xs, Known(e, two, m, b, k, lt, fx, rp, sp, {RV}, Pt.Piece.of(cl), fr, wi))) -> Goal({ba}{PA}):
   match q:
     case (+g, (+ws, (+cs, ((+cg, +le), ((+wr, (+mk, (+fc, +rm))), +hv))))):
-      end.view({ba}{PA}, {mida}{wka}{hya}, cg, mk, sorted(e, two, m, b, k, lt, fx, rp, sp, {RV}, Gr.U(Nat.add(f, g)), ws, fc, hv),
+      end.view({ba}{PA}, {mida}{wka}{hya}, (cg, more(e, two, m, b, k, lt, fx, rp, sp, {RV}, Pt.Piece.of(cl), fr, wi, ws, hv)), mk, sorted(e, two, m, b, k, lt, fx, rp, sp, {RV}, Pt.Piece.of(cl), fr, wi, Gr.U(Nat.add(f, g)), ws, fc, hv),
         Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs), T.Code(De.Rest(), 0, {WA}, ds), T.Code(De.Last(), 0, ws, cs), run, Equal.cong(Maybe<&2, Me.St>, Maybe<&2, Me.St>, m => T.Goes(m, De.Last(), 0), T.Code(G.Work.start(), 0, {WA}, ds), Some{{Me.St{{ws, cs}}}}, wr)),
         le, rm, Sw.view.move(0n, two, u, ds, cs, sm, uw, size.marks(two, g, f, ds, cs, sm, le, mk)))
 
 '''
 WAx=WA
-pre=f"+rv0: L.Room(vs), +hr: Bt.Vars.has(vs, Ma.Run(), 1), +hm: Bt.Vars.has(vs, G.Mode(), m), +hstay: L.Has.all(Stay(two, b, f, k, lt, fx, rp, sp), vs), +hz: Bt.Slot.is(bs, two, 0n, 47n, ep), +hb: Og.Board(vs, bs, two, b, ep, xs, f, wb)"
+pre=f"+rv0: L.Room(vs), +hr: Bt.Vars.has(vs, Ma.Run(), 1), +hm: Bt.Vars.has(vs, G.Mode(), m), +hpc: Bt.Vars.has(vs, G.Piece(), Pt.Piece.of(cl)), +hwi: Bt.Vars.has(vs, G.Wish(), wi), +hstay: L.Has.all(Stay(two, b, f, k, lt, fx, rp, sp), vs), +hz: Bt.Slot.is(bs, two, 0n, 47n, ep), +hb: Og.Board(vs, bs, two, b, ep, xs, f, wb)"
 out+=f'''# after Owner.start
 def end.start({bv}{PP}, {mid}{hyp}, {pre}, s: Sigma<&2, &2, Mm.Buffers, u => Sw.View.of(ds, 0n, two, u)>) -> Goal({ba}{PA}):
   match s:
@@ -233,9 +240,10 @@ def end.start({bv}{PP}, {mid}{hyp}, {pre}, s: Sigma<&2, &2, Mm.Buffers, u => Sw.
       +n2 = {{K.p2.snd(L.Has.all(Stay(two, b, f, k, lt, fx, rp, sp), me), L.Has.all(Seen(k, rv), me), no) : L.Has.all(Seen(k, rv), me)}}
       +hm2 = {{Equal.trans(Maybe<&2, U32>, Me.At(U32, L.Puts(us, vs), G.Mode(), 0), Me.At(U32, vs, G.Mode(), 0), Some{{m}}, L.look(us, vs, G.Mode(), rv0, {{==}}), hm) : Bt.Vars.has(me, G.Mode(), m)}}
       +hr2 = {{Equal.trans(Maybe<&2, U32>, Me.At(U32, L.Puts(us, vs), Ma.Run(), 0), Me.At(U32, vs, Ma.Run(), 0), Some{{1}}, L.look(us, vs, Ma.Run(), rv0, {{==}}), hr) : Bt.Vars.has(me, Ma.Run(), 1)}}
-      end.work({ba}{PA}, {mida}{hya}, u, uw, work({WAx}, ds, two, b, ep, f, xs, wb, Known(e, two, m, b, k, lt, fx, rp, sp, rv), u, sm, uw, hf,
+      end.work({ba}{PA}, {mida}{hya}, u, uw, work({WAx}, ds, two, b, ep, f, xs, wb, Known(e, two, m, b, k, lt, fx, rp, sp, rv, Pt.Piece.of(cl), fr, wi), u, sm, uw, hf,
         Ow.place(e, kk, me, bs, ds, two, b, ep, f, sm, fit, n, Ow.clear(e, two, b), place.at(me, bs, two, b, ep, f, k, lt, fx, rp, sp, rm, hz, n1)),
-        known(e, two, m, b, k, lt, fx, rp, sp, rv, f, {WAx}, (Ow.vars(Stay(two, b, f, k, lt, fx, rp, sp), e, two, me, rm, n1, {eqs(12)}), Ow.vars(Seen(k, rv), e, two, me, rm, n2, {eqs(3)})), Ow.runs(e, two, me, m, rm, hr2, hm2)), {eqs(14)},
+        known(e, two, m, b, k, lt, fx, rp, sp, rv, Pt.Piece.of(cl), fr, wi, f, {WAx}, (Ow.vars(Stay(two, b, f, k, lt, fx, rp, sp), e, two, me, rm, n1, {eqs(12)}), Ow.vars(Seen(k, rv), e, two, me, rm, n2, {eqs(3)})), Ow.runs(e, two, me, m, rm, hr2, hm2),
+          Ow.others(e, two, me, Pt.Piece.of(cl), fr, wi, rm, Equal.trans(Maybe<&2, U32>, Me.At(U32, L.Puts(us, vs), G.Piece(), 0), Me.At(U32, vs, G.Piece(), 0), Some{{Pt.Piece.of(cl)}}, L.look(us, vs, G.Piece(), rv0, {{==}}), hpc), L.look(us, vs, G.Allowed(), rv0, {{==}}), Equal.trans(Maybe<&2, U32>, Me.At(U32, L.Puts(us, vs), G.Wish(), 0), Me.At(U32, vs, G.Wish(), 0), Some{{wi}}, L.look(us, vs, G.Wish(), rv0, {{==}}), hwi))), {eqs(17)},
         Ow.board(e, kk, me, bs, ds, two, b, ep, f, xs, wb, sm, fit, rm, n, Ow.clear(e, two, b), board.at(vs, us, bs, two, b, ep, xs, f, wb, rv0, {{==}}, {{==}}, hb))))
 
 '''
@@ -243,21 +251,21 @@ end2=hyp.split(", +run:")[0]; end2a="sm, fit, hf, hk, gi, al, hst, hs, hx"
 out+=f'''def end.pass({bv}{PP}, {end2}, {pre}, +vw: S.View.of(bs, 0n, two, v), +ak: N.Asks.now(bs, two), h: Po.Goal(0, vs, two, bs, m, t2, u0, fl, fh, w, b, {FC}, rd, lt, {', '.join(rs)}, {', '.join(vv)}, {EN}, fr)) -> Goal({ba}{PA}):
   match h:
     case (+e, (+kk, (+ds, (+run, ((+ru, +n), +cs1))))):
-      end.start({ba}{PA}, {mida}{end2a}, run, n, (starting(two, a, b, f, k, lt, fx, rp, sp, {MET}, bs, {WA}, ds, ak, ru, K.p2.fst(L.Has.all(Stay(two, b, f, k, lt, fx, rp, sp), {MET}), L.Has.all(Seen(k, {RV}), {MET}), met(vs, two, b, f, k, lt, fx, rp, sp, {RV}, fr, rv0, hstay))), cs1), rv0, hr, hm, hstay, hz, hb, Sw.view.move(0n, two, v, bs, ds, sm, vw, size.near(two, e, kk, bs, ds, sm, n)))
+      end.start({ba}{PA}, {mida}{end2a}, run, n, (starting(two, a, b, f, k, lt, fx, rp, sp, {MET}, bs, {WA}, ds, ak, ru, K.p2.fst(L.Has.all(Stay(two, b, f, k, lt, fx, rp, sp), {MET}), L.Has.all(Seen(k, {RV}), {MET}), met(vs, two, b, f, k, lt, fx, rp, sp, {RV}, fr, rv0, hstay))), cs1), rv0, hr, hm, hpc, hwi, hstay, hz, hb, Sw.view.move(0n, two, v, bs, ds, sm, vw, size.near(two, e, kk, bs, ds, sm, n)))
 
 def done.of({bv}{PP}, h: Premises({ba}{PA})) -> Goal({ba}{PA}):
   match h:
-    case (+po0, ((+hr, (+ht, (+ha, (+hx1, (+hrp, (+hsp, _)))))), ((+hz, +hb), ((+fit, (+hf, +hk)), ((+gi, +al), (+hst, (+hs, +hx))))))):
-      done.pass({ba}{PA}, fit, hf, hk, gi, al, hst, hs, hx, hr, ht, ha, hx1, hrp, hsp, hz, hb, po0, po0)
+    case (+po0, ((+hr, (+ht, (+ha, (+hx1, (+hrp, (+hsp, (+hwi, _))))))), ((+hz, +hb), ((+fit, (+hf, +hk)), ((+gi, +al), (+hst, (+hs, +hx))))))):
+      done.pass({ba}{PA}, fit, hf, hk, gi, al, hst, hs, hx, hr, ht, ha, hx1, hrp, hsp, hwi, hz, hb, po0, po0)
 
 def done() -> Law():
   +vs => +bs => +v => {" => ".join("+"+n for n,_ in ps)} => h => done.of({ba}{PA}, h)
 '''
 lop="(+sm, (+r, (_, (+vw, _))))"
-dp=f'''def done.pass({bv}{PP}, {end2.replace("+sm: Sw.Small(two), ","")}, +hr: Bt.Vars.has(vs, Ma.Run(), 1), +ht: Bt.Vars.has(vs, Ma.Two(), Gr.U(two)), +ha: Bt.Vars.has(vs, G.Aside(), 0), +hx1: Bt.Vars.has(vs, G.Flat(), fx), +hrp: Bt.Vars.has(vs, G.Ripe(), rp), +hsp: Bt.Vars.has(vs, G.Spec(), sp), +hz: Bt.Slot.is(bs, two, 0n, 47n, ep), +hb: Og.Board(vs, bs, two, b, ep, xs, f, wb), +po0: {POP}, h: {POP}) -> Goal({ba}{PA}):
+dp=f'''def done.pass({bv}{PP}, {end2.replace("+sm: Sw.Small(two), ","")}, +hr: Bt.Vars.has(vs, Ma.Run(), 1), +ht: Bt.Vars.has(vs, Ma.Two(), Gr.U(two)), +ha: Bt.Vars.has(vs, G.Aside(), 0), +hx1: Bt.Vars.has(vs, G.Flat(), fx), +hrp: Bt.Vars.has(vs, G.Ripe(), rp), +hsp: Bt.Vars.has(vs, G.Spec(), sp), +hwi: Bt.Vars.has(vs, G.Wish(), wi), +hz: Bt.Slot.is(bs, two, 0n, 47n, ep), +hb: Og.Board(vs, bs, two, b, ep, xs, f, wb), +po0: {POP}, h: {POP}) -> Goal({ba}{PA}):
   match h:
-    case ((_, ((+z0, (+z1, (_, (+z3, (+z4, (+z5, (+z6, (_, (+z8, _))))))))), _)), (_, (+sm, (+r, ((_, (_, (_, (+hm, _)))), (+vw, (_, (_, (_, (+ak, _)))))))))):
-      end.pass({ba}{PA}, {end2a}, r, hr, hm, {tup(["z1","hx1","z3","z4","z5","z8","z0","hrp","hsp","ht","ha","z6"])}, hz, hb, vw, ak, Po.decides.of(0, vs, two, bs, v, m, cl, t2, u0, fl, fh, w, b, {FC}, rd, lt, {', '.join(rs)}, {', '.join(vv)}, {EN}, fr, po0))
+    case ((_, ((+z0, (+z1, (+hpc, (+z3, (+z4, (+z5, (+z6, (_, (+z8, _))))))))), _)), (_, (+sm, (+r, ((_, (_, (_, (+hm, _)))), (+vw, (_, (_, (_, (+ak, _)))))))))):
+      end.pass({ba}{PA}, {end2a}, r, hr, hm, hpc, hwi, {tup(["z1","hx1","z3","z4","z5","z8","z0","hrp","hsp","ht","ha","z6"])}, hz, hb, vw, ak, Po.decides.of(0, vs, two, bs, v, m, cl, t2, u0, fl, fh, w, b, {FC}, rd, lt, {', '.join(rs)}, {', '.join(vv)}, {EN}, fr, po0))
 
 '''
 out=out.replace("def done.of(",dp+"def done.of(",1)

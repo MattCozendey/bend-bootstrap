@@ -95,7 +95,7 @@ def known(+ws: Xs(), +x: U32, +lt1: U32, +two: Nat, +k: Nat, +md: U32, +b: Bool,
 def tops(+ws: Xs(), +cs: Mm.Buffers, +ws2: Xs(), +es: Mm.Buffers, +two: Nat, +a: Nat, +o0: U32, +o1: U32, +wt: Ar.Val, +x: U32, +k: Nat, +md: U32, +fc: U32, +rv: U32, +lt: U32, +rp: U32, +sp: U32, +fl: U32, +b: Bool, +r: L.Room(ws), +h: L.Has.all(La.Vars(two, k, md, True{}, fc, rv, lt, rp, sp, fl, b), ws),
     t: La.Tops(ws, cs, ws2, es, two, a, o0, o1, wt, x, k, md, True{}, fc, rv, lt, rp, sp, fl, b)) -> Ends(ws2, two, k, md, True{}, b, fc, rv, rp, sp):
   match t:
-    case (+ph, (+lt1, (_, (_, (+e, _))))):
+    case (+ph, (+lt1, (_, (_, (_, (+e, _)))))):
       +q = U32.is_eq(U32.from_nat(k), To.Less(k, fc))
       +w2 = De.Known(ws, Me.Bit(U32.is_ne(x, 0)), lt1)
       %Equal.sym(Xs(), ws2, L.Puts(Us(two, a, k, q, fc, rv, rp, sp, wt, Ar.Num{ph}), w2), e) : Ends(_, two, k, md, True{}, b, fc, rv, rp, sp)

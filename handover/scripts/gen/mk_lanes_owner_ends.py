@@ -103,10 +103,10 @@ def with.status(+z: Sa.Rests, {ps}, {ex}, +s0: U32, +mo: More(z, vs, bs, xs, f, 
 
 def got(+z: Sa.Rests, {ps}, +s0: U32, +mo: More(z, vs, bs, xs, f, k, s0), +hs9: Bt.Vars.has(vs, G.Stage(), 9), +hm: Bt.Vars.has(vs, G.Me(), 0), +ha: Bt.Vars.has(vs, G.Aside(), 0), +sm: Sw.Small(two), +vw: S.View.of(bs, 0n, two, v), +k8: Li.Le(k, 8n), mo1: More(z, vs, bs, xs, f, k, s0), h: Do.Goal({XA})) -> Goal(z, {pa}):
   match mo1 h:
-    case Tuple{{+hz, Tuple{{+hl, Tuple{{Tuple{{+st, +ne}}, +hg}}}}}} Tuple{{+e, Tuple{{+kk, Tuple{{+ds, Tuple{{+g, Tuple{{+ws, Tuple{{+cs, Tuple{{+ws2, Tuple{{+es, Tuple{{+run, Tuple{{Tuple{{+n, Tuple{{+w1, Tuple{{+cm, +sy}}}}}}, Tuple{{Tuple{{Tuple{{+cg, +rm}}, Tuple{{+mk, +w3}}}}, Tuple{{+hv, +alt}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{{+hz, Tuple{{+hl, Tuple{{Tuple{{+st, +ne}}, +hg}}}}}} Tuple{{+e, Tuple{{+kk, Tuple{{+ds, Tuple{{+g, Tuple{{+ws, Tuple{{+cs, Tuple{{+ws2, Tuple{{+es, Tuple{{+run, Tuple{{Tuple{{+n, Tuple{{+w1, Tuple{{+cm, +sy}}}}}}, Tuple{{Tuple{{Tuple{{Tuple{{+cg, +ot}}, +rm}}, Tuple{{+mk, +w3}}}}, Tuple{{+hv, +alt}}}}}}}}}}}}}}}}}}}}}}}}:
       +hk = {{count.le(g, f, k, xs, hg, cg) : Li.Le({FN}, k)}}
       +en = {{Fe.ends(Ow.End.runs(e), ws, cs, ws2, es, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Gr.U({FN}), {RV}, lt, rp, sp, fx, b, rm, hv, alt) : {END}}}
-      (e, (kk, (ds, (g, (ws, (cs, (ws2, (es, ((en, with.status(z, {pa}, {ea}, s0, mo, hs9, hm, ha, sm, vw, k8, hk, hz, hl, run, w1, mk, w3, en, status(e, two, kk, De.Met(vs, U32.from_nat(k), fr, {RV}), bs, ds, m, t2, u0, fl, fh, s0, sm, n, st, ne, sy))), (run, ((n, (w1, (cm, sy))), (((cg, rm), (mk, w3)), (hv, alt)))))))))))))
+      (e, (kk, (ds, (g, (ws, (cs, (ws2, (es, ((en, with.status(z, {pa}, {ea}, s0, mo, hs9, hm, ha, sm, vw, k8, hk, hz, hl, run, w1, mk, w3, en, status(e, two, kk, De.Met(vs, U32.from_nat(k), fr, {RV}), bs, ds, m, t2, u0, fl, fh, s0, sm, n, st, ne, sy))), (run, ((n, (w1, (cm, sy))), ((((cg, ot), rm), (mk, w3)), (hv, alt)))))))))))))
 
 def Firsts(+vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +k: Nat) -> Data:
   Gc.And(Gc.And(Bt.Vars.has(vs, G.Stage(), 9), Gc.And(Bt.Vars.has(vs, G.Me(), 0), Bt.Vars.has(vs, G.Aside(), 0))), Gc.And(Gc.And(Sw.Small(two), S.View.of(bs, 0n, two, v)), {{Nat.is_lt(k, 9n) == True{{}} : Bool}}))
