@@ -1,0 +1,28 @@
+TRACK lanesslice, branch wip/lanesslice. 31 December 2026, 21:06 UTC. Base merged: wip/lanesbase 2415c22c4 (merge 899192655). MP = src/Targets/Spirv/Machine/proofs, BP = src/Targets/Spirv/Build/proofs.
+GOAL
+ 1 Decide.law(Way.away) of BP/lanes_lane.bend: the first lane, its program parked, decides in one pass; it lands in Works, Over or Backs. The cases: handover/away/table.txt.
+ 2 Before that, done: Module.law of BP/lanes_x2_laws.bend (wip/link3): from a start of the machine the two modules run as the lanes say, within the steps that they have.
+ 3 Done: a lane that is alone ends in its steps (MP/took_loop.bend loop, took_lane.bend shader). BP/lanes_session.bend runs: a program for many lanes does on one lane what its source says.
+DONE, found with 0 refused as small books. On this base:
+ MP: work_away 1008, work_away_left 1116, took_lane 1610, took_same 379, group_long 894, together_law 1134, together_try 1942, two_power 130, host/fresh 412.
+ BP: lanes_linked 2553, lanes_linker_takes 685, lanes_real_book 5051, lanes_session 8101, lanes_main_proof 4072. Link/proofs/fronts 758.
+ On other trees: lanes_away_law `away` 5101 (wip/engine 480d95023). handover/module: Module.law 8030, lanes_x2_right 41,497 (wip/link3 9048cfd3f + lanes_x2.patch). handover/realrun: superseded by lanes_real_compiled.bend of wip/rolemsg ef389a414.
+REFUSED on this base, since group.bend changed (numbers of the shader, not the laws):
+ MP/group_ok.bend ok.after (so group_counted, group_starts, BP/lanes_started, lanes_host_starts have 1); MP/took_cut.bend bd.jumps; MP/took_real.bend bd.decide, bd.ready (new weights of steps).
+OPEN
+ Runs.law and After.law of BP/lanes_away_law.bend (named premises of `away`): how the pass runs; the state after it. Owner: this track.
+ lanes_away_law.bend has no book here yet: BP/lanes_left_law.bend is not in the base. It is on wip/lanesboard and wip/engine.
+ A clause that is missing: no flat arrays while the program is parked (N.Root.parks). Told to lanescells. Take it as a named premise.
+ The save of the first lane while it is away, and Way.works of a helper: nobody has them; this track.
+NEXT
+ 1 Repair the four refused defs: new constants with `bun handover/tools/lane_constants.ts`, see MP/group_ok.bend ok.after; then weights in MP/took_real.bend (Real) and took_cut.bend, a bound may only be recomputed, no law changes.
+ 2 Merge wip/lanesboard and wip/packet2 after each has merged the base; judge lanes_away_law.
+ 3 Runs.law: join BP/lanes_owner_pass.bend decides.of (packet2, up to Work.start), MP/takes_run.bend works (first half), MP/work_away.bend rests/works and work_away_left.bend none/value (second half), BP/lanes_owner_last.bend ended (Lates, Top). Enter for l = 0 is still to write.
+   Then After.law with quiet/tail of wip/lanesmajor 18d88da2c, saved, keeps, sizes (handover/orchestrator/base.txt on wip/orchestrator).
+TRAPS
+ The link here is the new one (workroom caf90af89: Ls.Counts has a first argument True{}); the base has the old one until codec joins 6f51692f7. Files of the base on the old link may be refused here.
+ Do not compute a whole code of the linker or a trie of names by {==}: "the core comes to a limit". Use lanes_linker_takes.bend `taken`.
+ The old text of Alone (together_goal.bend before 659ec276e) was false. Numbers near 2^77 must keep one name (Enough of lanes_host_starts.bend).
+ lanes_owner_done.bend of packet2 asks Aside == 0: not for a parked program.
+HOW
+ From the repo root: T=300 bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME   -> "N found, 0 refused, 0 unknown". A missing verdict line is no pass. No whole book was judged by this track.
