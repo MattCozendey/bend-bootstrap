@@ -167,8 +167,8 @@ def place(o: Maybe<&2, S.Own>, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +s: So.Size
   match o h:
     case None{} a:
       on(two, vs, v, G.At.park(), 0, stays(two, vs, v, 119n, s, {==}, six(119, {==}, {==}, {==}, {==}, {==}, {==})), a)
-    case Some{_} _:
-      Unit{}
+    case Some{_} a:
+      on(two, vs, v, G.At.echo(), 0, stays(two, vs, v, 104n, s, {==}, six(104, {==}, {==}, {==}, {==}, {==}, {==})), a)
 
 # The links that it writes
 # ------------------------

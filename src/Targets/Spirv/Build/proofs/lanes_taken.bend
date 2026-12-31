@@ -406,7 +406,7 @@ def no.less(l: Nat, h: Gc.Le(1n+l, l)) -> S.Yes(Nat.is_lt(0n, 0n)):
 # no lane from w0 on is one of the first w0
 def due.none(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +cs: S.Cells, +bs: Mm.Buffers, u: S.Task, h: N.Task.due(N.Turn{g, q, s, r, e, w0}, w0, cs, bs, u)) -> Empty:
   match u h:
-    case S.Task{Some{S.Own{_, _, _}}, S.Hand.runs{+l}, _, _} Tuple{Tuple{a, b}, _}:
+    case S.Task{Some{S.Own{_, _, _}}, S.Hand.runs{+l}, _, _} Tuple{Tuple{Tuple{a, b}, _}, _}:
       K.lt.zero(Empty, 0n, no.less(l, K.le.trans(1n+l, w0, l, b, a)))
     case S.Task{None{}, S.Hand.runs{_}, _, _} z:
       z

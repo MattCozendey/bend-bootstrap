@@ -175,8 +175,8 @@ def place(o: Maybe<&2, S.Own>, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +w: Mm.Buff
   match o h:
     case None{} a:
       link(two, vs, v, w, vu, bs, start, alt, e, 119n, 0, s, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), va, vb, sl, wt, a)
-    case Some{_} _:
-      Unit{}
+    case Some{_} a:
+      link(two, vs, v, w, vu, bs, start, alt, e, 104n, 0, s, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), va, vb, sl, wt, a)
 
 # the word of the results is the variable, which the turn does not set
 def ready(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +vu: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +rs: U32, +s: So.Sized(two, v), +va: Sc.View(vu, bs, start, Ko.Size(two)), +vb: Sc.View(So.Out(two, vs, v), bs, start, Ko.Size(two)), +e: {T.D(ws, G.Ready()) == T.D(vs, G.Ready()) : U32}, h: S.Link.is(vu, two, G.At.ready(), rs)) -> {rs == T.D(ws, G.Ready()) : U32}:

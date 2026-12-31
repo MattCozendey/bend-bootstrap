@@ -58,8 +58,8 @@ def Side(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w:
 # The heap
 # --------
 
-def Own(+q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +m: Words(), +r: Gc.Regs, +ens: Nat, +pg: Nat) -> Ow.Own:
-  Ow.Own.lane{q, ks, ens, r, m, us, [Gc.Spot{w, 960n}], pg}
+def Own(+q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +m: Words(), +r: Gc.Regs, +ens: Nat, +pg: Nat, +dp: Nat, +wb: Nt.Wd) -> Ow.Own:
+  Ow.Own.lane{q, ks, ens, r, m, us, [Gc.Spot{w, 960n}], pg, dp, wb}
 
 def eng.max(far: Maybe<&2, Nat>, +g: Hp.Eng) -> {Hp.Eng.max(Fa.Eng(far, g)) == Hp.Eng.max(g) : Nat}:
   match far:
@@ -101,7 +101,7 @@ def stays.refl(+ps: Spots(), +m: Words()) -> Sh.Stays(ps, m, m):
   (Kp.same.refl(ps, m), {==})
 
 # FACT: a lane is a heap of the copies
-def into(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, side: Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs)) -> SsQ.Here.live(Own(q, us, ks, w, m, r, Lg.Most(g), Pages(far, g)), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Here{m, r, Fa.Eng(far, g), new, old}):
+def into(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +dp: Nat, +wb: Nt.Wd, side: Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs)) -> SsQ.Here.live(Own(q, us, ks, w, m, r, Lg.Most(g), Pages(far, g), dp, wb), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Here{m, r, Fa.Eng(far, g), new, old}):
   (+place, (_, (+fit, ((+end, (+eng, _)), ((+fo, +wi), (+em, (+fl, _))))))) = side
   +e = Fa.Eng(far, g)
   +ens = Lg.Most(g)
@@ -216,8 +216,8 @@ def seen.keep(+ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +new: Spots(), +old: 
     Lh.keep.at(y, m, new, old, ks, n, new2, old2, ks, kp, ss, Kp.more.refl(ks), Gc.At.list{1n+w}, first(c, 959n, m, n, 1n+w, K.le.succ(c, 958n, few), r1), sees)))
 
 # FACT: the heap at the end of a function is a lane, and its watched frames have the same trees
-def back(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, side: Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +m3: Words(), +r3: Gc.Regs, +e3: Hp.Eng, +new3: Spots(), +old3: Spots(),
-  live: SsQ.Here.live(Own(q, us, ks, w, m, r, Lg.Most(g), Pages(far, g)), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Here{m3, r3, e3, new3, old3}), +room: Gc.Regs.room(r3, 0n), since: NwQ.Since(Own(q, us, ks, w, m, r, Lg.Most(g), Pages(far, g)), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Here{m, r, Fa.Eng(far, g), new, old}, Ss.Here{m3, r3, e3, new3, old3})) ->
+def back(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +dp: Nat, +wb: Nt.Wd, side: Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +m3: Words(), +r3: Gc.Regs, +e3: Hp.Eng, +new3: Spots(), +old3: Spots(),
+  live: SsQ.Here.live(Own(q, us, ks, w, m, r, Lg.Most(g), Pages(far, g), dp, wb), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Here{m3, r3, e3, new3, old3}), +room: Gc.Regs.room(r3, 0n), since: NwQ.Since(Own(q, us, ks, w, m, r, Lg.Most(g), Pages(far, g), dp, wb), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Here{m, r, Fa.Eng(far, g), new, old}, Ss.Here{m3, r3, e3, new3, old3})) ->
   Gc.And(Side(y, max, q, us, ks, w, x, far, m3, r3, Piece(far, g, e3), new3, old3, zs), Sh.Stays(ks, m, m3)):
   (+place, (+seen, (_, ((+end, (+eng, +least)), ((+fo, +wi), (+em, _)))))) = side
   ((+fit3, ((_, (_, (_, (+at, +em3)))), (_, +pg))), (+fl3, (+sk, _))) = live
