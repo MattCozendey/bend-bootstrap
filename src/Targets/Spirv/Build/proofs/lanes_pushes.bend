@@ -17,6 +17,8 @@ import ../../Shader/impl.bend as Sh
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/host/quiet.bend as Qu
 import ../../Machine/proofs/host/other.bend as Ot
+import ../../Machine/proofs/host/rule.bend as Ru
+import ../../Machine/proofs/host/kept.bend as Kt
 import ./lanes_now.bend as N
 
 # The forks that the steps of the model push
@@ -193,3 +195,97 @@ def none(k: Nat, +c: Md.Cfg, +most: U32, h: Sound(Qu.Steps(k, c, most))) -> None
       ({==}, {==})
     case 1n++p h0:
       first(Qu.Cfg.other(c), p, c, most, May.step.case(c, most), {==}, h0, +d => g => none(p, d, most, g))
+
+# Steps that keep a rule
+# ----------------------
+#
+# LEMMA within: when each turn on the way keeps the rule q (../../Machine/proofs/host/kept.bend), each fork that the machine pushed there is one that q has.
+
+def All.has(hs: N.Halfs(), +q: Ru.Rule) -> Bool:
+  match hs:
+    case Nil{}:
+      True{}
+    case Con{N.Half{lo, _}, rest}:
+      Ru.Rule.has(q, lo) && All.has(rest, q)
+
+def all.add(a: N.Halfs(), +b: N.Halfs(), +q: Ru.Rule, ha: {All.has(a, q) == True{} : Bool}, +hb: {All.has(b, q) == True{} : Bool}) -> {All.has(List.append(&2, N.Half, a, b), q) == True{} : Bool}:
+  match a ha:
+    case Nil{} _:
+      hb
+    case Con{N.Half{+lo, _}, +rest} +h:
+      %Equal.sym(Bool, Ru.Rule.has(q, lo), True{}, K.and.l(Ru.Rule.has(q, lo), All.has(rest, q), h)) : {(_ && All.has(List.append(&2, N.Half, rest, b), q)) == True{} : Bool}
+      all.add(rest, b, q, K.and.r(Ru.Rule.has(q, lo), All.has(rest, q), h), hb)
+
+def of.has(x: Maybe<&2, U32>, y: Maybe<&2, U32>, +q: Ru.Rule, h: {Ru.Low.has(q, x) == True{} : Bool}) -> {All.has(N.Half.of(x, y), q) == True{} : Bool}:
+  match x y:
+    case Some{+a} Some{_}:
+      %Equal.sym(Bool, Ru.Rule.has(q, a), True{}, h) : {(_ && True{}) == True{} : Bool}
+      {==}
+    case Some{_} None{}:
+      {==}
+    case None{} Some{_}:
+      {==}
+    case None{} None{}:
+      {==}
+
+def if.has(ok: Bool, +ws: List<&2, U32>, +q: Ru.Rule, h: {Bool.or(Bool.not(ok), Ru.Low.has(q, Me.At(U32, ws, Ma.RL(), 0))) == True{} : Bool}) -> {All.has(N.Half.if(ok, ws), q) == True{} : Bool}:
+  match ok:
+    case True{}:
+      of.has(Me.At(U32, ws, Ma.RL(), 0), Me.At(U32, ws, Ma.RH(), 0), q, h)
+    case False{}:
+      {==}
+
+def fork.same(x: Maybe<&2, U32>) -> {Ru.Is.fork(x) == N.Turn.is_fork(x) : Bool}:
+  match x:
+    case Some{_}:
+      {==}
+    case None{}:
+      {==}
+
+def cfg.has(d: Md.Cfg, +q: Ru.Rule, h: {Ru.Cfg.fine(q, d) == True{} : Bool}) -> {All.has(Cfg.half(d), q) == True{} : Bool}:
+  match d:
+    case Md.Cfg.on{+ws, +u, _, _}:
+      if.has(N.Turn.is_fork(Me.Exp.eval(N.Turn.forks(), 0, ws, u)), ws, q, (%fork.same(Me.Exp.eval(N.Turn.forks(), 0, ws, u)) : {Bool.or(Bool.not(_), Ru.Low.has(q, Me.At(U32, ws, Ma.RL(), 0))) == True{} : Bool}; h))
+    case Md.Cfg.end{_}:
+      {==}
+    case Md.Cfg.bad{}:
+      {==}
+
+def Cases.has(n: Nat, +b: Bool, +hs: N.Halfs()) -> Sr.Cases(n, _ => K.P2({b == b : Bool}, {hs == hs : N.Halfs()})):
+  match n:
+    case 0n: {==}
+    case 1n+p: (r => ({==}, {==}), Cases.has(p, b, hs))
+
+def word.has(z: Bool, +w: Word(Nu.n32()), +d: Md.Cfg, +q: Ru.Rule, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, h: {Ru.Run.fine(Some{U32{w}}, q, d) == True{} : Bool}) -> {All.has(Run.push(Some{U32{w}}, d), q) == True{} : Bool}:
+  match z:
+    case True{}:
+      %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : {All.has(Run.push(Some{U32{_}}, d), q) == True{} : Bool}
+      {==}
+    case False{}:
+      +s = Sr.lowest(Nu.n32(), x => K.P2({Ru.Run.fine(Some{U32{x}}, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{x}}, d) == Cfg.half(d) : N.Halfs()}), w, e, Cases.has(Nu.n32(), Ru.Cfg.fine(q, d), Cfg.half(d)))
+      %Equal.sym(N.Halfs(), Run.push(Some{U32{w}}, d), Cfg.half(d), K.p2.snd({Ru.Run.fine(Some{U32{w}}, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, s)) : {All.has(_, q) == True{} : Bool}
+      cfg.has(d, q, (%K.p2.fst({Ru.Run.fine(Some{U32{w}}, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, s) : {_ == True{} : Bool}; h))
+
+def run.has(x: Maybe<&2, U32>, +d: Md.Cfg, +q: Ru.Rule, h: {Ru.Run.fine(x, q, d) == True{} : Bool}) -> {All.has(Run.push(x, d), q) == True{} : Bool}:
+  match x:
+    case Some{U32{+w}}:
+      word.has(Sr.Zero(Nu.n32(), w), w, d, q, {==}, h)
+    case None{}:
+      {==}
+
+def push.has(c: Md.Cfg, +d: Md.Cfg, +q: Ru.Rule, h: {Ru.Guard(q, c, d) == True{} : Bool}) -> {All.has(Cfg.push(c, d), q) == True{} : Bool}:
+  match c:
+    case Md.Cfg.on{+vs, _, _, _}:
+      run.has(Me.At(U32, vs, 0, 0), d, q, h)
+    case Md.Cfg.end{_}:
+      {==}
+    case Md.Cfg.bad{}:
+      {==}
+
+def within(k: Nat, +q: Ru.Rule, +c: Md.Cfg, +most: U32, h: {Kt.Steps.kept(q, k, c, most) == True{} : Bool}) -> {All.has(Pushes(k, c, most), q) == True{} : Bool}:
+  match k h:
+    case 0n _:
+      {==}
+    case 1n++p +h0:
+      +d = Md.Step(c, most)
+      all.add(Cfg.push(c, d), Pushes(p, d, most), q, push.has(c, d, q, K.and.l(Ru.Guard(q, c, d), Kt.Steps.kept(q, p, d, most), h0)), within(p, q, d, most, K.and.r(Ru.Guard(q, c, d), Kt.Steps.kept(q, p, d, most), h0)))
