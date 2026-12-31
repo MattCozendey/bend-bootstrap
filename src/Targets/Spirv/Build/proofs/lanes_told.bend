@@ -136,3 +136,125 @@ def aside(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss:
   +r = A.are.app(shown, A.app(notes, all), A.places.are(y, m, shown, notes, ss, fine))
   +q = A.are.app(notes, all, Wa.fst(S.Yes(S.Spots.are_apart(A.app(notes, all))), A.Apart(shown, A.app(notes, all)), r))
   apart.at(notes, Wa.Area(s), id, 6n, Wa.first(y, notes, s, A.spans.of(ss, y, l, s, notes, e, Wa.snd(S.Yes(S.Spots.are_apart(all)), A.Apart(notes, all), q))), h)
+
+# The memory after it
+# -------------------
+
+def Quiet() -> Nt.Wd:
+  Nt.Wd.raw{Nil{}}
+
+def Puts(q: Bool, +o: Bool, +id: Nat) -> List<&2, S.Put>:
+  match q:
+    case True{}:
+      [S.Put{Place(o, id), Quiet()}]
+    case False{}:
+      Nil{}
+
+def Mem(+q: Bool, +o: Bool, +id: Nat, +m: H.Mem()) -> H.Mem():
+  S.Puts.on(Puts(q, o, id), m)
+
+def Cs(+q: Bool, +o: Bool, +id: Nat) -> St.Stores():
+  Po.Told(q, Half(id, Bank(o)))
+
+# the buffer reaches the record
+def Long(+id: Nat, +q: Nat) -> Data:
+  Gc.Le(6n+id, Q.times2(13n, q))
+
+def reach(+o: Bool, +id: Nat, +q: Nat, le: Long(id, q)) -> Gc.Le(1n+Place(o, id), Q.times2(13n, q)):
+  K.le.trans(1n+Place(o, id), 6n+id, Q.times2(13n, q), Wa.snd(Gc.Le(id, Place(o, id)), Gc.Le(1n+Place(o, id), 6n+id), word.in(o, id)), le)
+
+def there.of(+j: U32, +k: Nat, +v: Mm.Buffers, e: Gc.Alt({j == Ls.At(k) : U32}, {j == U32.add(Ls.At(k), 1) : U32}), h: K.P2(W.In(v, 1, Ls.At(k)), W.In(v, 1, U32.add(Ls.At(k), 1)))) -> W.In(v, 1, j):
+  match e h:
+    case Inl{+a} Tuple{x, _}:
+      %Equal.sym(U32, j, Ls.At(k), a) : W.In(v, 1, _)
+      x
+    case Inr{+a} Tuple{_, y}:
+      %Equal.sym(U32, j, U32.add(Ls.At(k), 1), a) : W.In(v, 1, _)
+      y
+
+def there(q: Bool, +o: Bool, +id: Nat, +v: Mm.Buffers, +p: Nat, +fq: Wa.Fits16(p), +pg: Wa.Pages(v, p), +le: Long(id, p)) -> St.There(Cs(q, o, id), v):
+  match q:
+    case True{}:
+      (there.of(Half(id, Bank(o)), Place(o, id), v, half(o, id), Rf.buf.in.slot(v, 1, p, Place(o, id), pg, fq, reach(o, id, p, le))), Unit{})
+    case False{}:
+      Unit{}
+
+def pages(+cs: St.Stores(), +v: Mm.Buffers, +p: Nat, +t: St.There(cs, v), +pg: Wa.Pages(v, p)) -> Wa.Pages(St.After(cs, v), p):
+  Equal.trans(Maybe<&2, U32>, W.Size(St.After(cs, v), 1), W.Size(v, 1), Some{U32.mul(U32.from_nat(p), 16384)}, St.after.size(cs, v, 1, t), pg)
+
+def words(q: Bool, +o: Bool, +id: Nat, +m: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +p: Nat, +fq: Wa.Fits16(p), +pg: Wa.Pages(v, p), +le: Long(id, p), h: Lw.Words(m, n, ms, v, 1, 0n)) -> Lw.Words(Mem(q, o, id, m), n, ms, St.After(Cs(q, o, id), v), 1, 0n):
+  match q:
+    case True{}:
+      +cs = {Cs(True{}, o, id) : St.Stores()}
+      +t = {there(True{}, o, id, v, p, fq, pg, le) : St.There(cs, v)}
+      Wa.put(m, Place(o, id), n, ms, cs, v, p, Quiet(), t, fq, pg, (({==}, half(o, id)), Unit{}), reach(o, id, p, le), Wa.blank(n, ms, St.After(cs, v), p, Place(o, id), fq, pages(cs, v, p, t, pg), reach(o, id, p, le)), h)
+    case False{}:
+      h
+
+def far.one(+o: Bool, +id: Nat, +k: Nat, h: Gc.Alt(Gc.Le(1n+k, id), Gc.Le(6n+id, k))) -> {Nat.is_eq(Place(o, id), k) == False{} : Bool}:
+  match h:
+    case Inl{l}:
+      Wa.ne.above(k, Place(o, id), K.le.trans(1n+k, id, Place(o, id), l, Wa.fst(Gc.Le(id, Place(o, id)), Gc.Le(1n+Place(o, id), 6n+id), word.in(o, id))))
+    case Inr{l}:
+      K.lt.ne(Place(o, id), k, K.le.lt(Place(o, id), k, K.le.trans(1n+Place(o, id), 6n+id, k, Wa.snd(Gc.Le(id, Place(o, id)), Gc.Le(1n+Place(o, id), 6n+id), word.in(o, id)), l)))
+
+# the word k is not the one that is written
+def far(q: Bool, +o: Bool, +id: Nat, +k: Nat, h: Gc.Alt(Gc.Le(1n+k, id), Gc.Le(6n+id, k))) -> Wa.Miss(Puts(q, o, id), k):
+  match q:
+    case True{}:
+      (far.one(o, id, k, h), Unit{})
+    case False{}:
+      Unit{}
+
+# the words of the watched frames are aside
+def in.area(+b: Nat, +i: Nat, +id: Nat, +hi: Gc.Le(1n+i, 960n), h: Hp.Spots.apart([Gc.Spot{b, 960n}], id, 6n)) -> Gc.Alt(Gc.Le(1n+Nat.add(b, i), id), Gc.Le(6n+id, Nat.add(b, i))):
+  match h:
+    case Tuple{Inl{+l}, _}:
+      Inr{K.le.trans(6n+id, b, Nat.add(b, i), l, K.le.add(b, i))}
+    case Tuple{Inr{+l}, _}:
+      Inl{K.le.trans(1n+Nat.add(b, i), Nat.add(960n, b), id, Li.le([b, i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{960n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.a{Li.E.k{960n}, Li.E.v{0n}}, (hi, Unit{}), {==}), l)}
+
+def misses(c: Nat, +q: Bool, +o: Bool, +id: Nat, +b: Nat, +i: Nat, +hi: Gc.Le(Nat.add(c, i), 960n), +h: Hp.Spots.apart([Gc.Spot{b, 960n}], id, 6n)) -> Wa.Misses(c, Puts(q, o, id), Nat.add(b, i)):
+  match c:
+    case 0n:
+      Unit{}
+    case 1n+(+p):
+      (far(q, o, id, Nat.add(b, i), in.area(b, i, id, K.le.trans(1n+i, 1n+Nat.add(p, i), 960n, K.le.right(p, i), hi), h)),
+        (%K.add.succ(b, i) : Wa.Misses(p, Puts(q, o, id), _); misses(p, q, o, id, b, 1n+i, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : Gc.Le(_, 960n); hi), h)))
+
+def puts.in(q: Bool, +o: Bool, +id: Nat, +ls: H.Spots(), h: S.In(ls, Place(o, id), 1n)) -> S.Puts.in(Puts(q, o, id), ls):
+  match q:
+    case True{}:
+      (h, Unit{})
+    case False{}:
+      Unit{}
+
+def in.own(o: Bool, +id: Nat) -> S.In([Gc.Spot{4n+id, 2n}], Place(o, id), 1n):
+  match o:
+    case True{}:
+      Inl{(K.le.right(1n, 4n+id), K.le.refl(6n+id))}
+    case False{}:
+      Inl{(K.le.refl(4n+id), K.le.right(1n, 5n+id))}
+
+def not.flat(o: Bool, +id: Nat) -> {Nat.is_eq(Place(o, id), Nt.Flat.at()) == False{} : Bool}:
+  match o:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def grows(q: Bool, +o: Bool, +id: Nat, +m: H.Mem()) -> Ah.Grows(m, Mem(q, o, id, m)):
+  match q:
+    case True{}:
+      Inl{Wa.get.other(Puts(True{}, o, id), m, Nt.Flat.at(), (not.flat(o, id), Unit{}))}
+    case False{}:
+      Inl{{==}}
+
+# LEMMA: the frames xs that the lane watches, in the words from b + i on
+def watched(+xs: List<&2, S.Frames()>, +q: Bool, +o: Bool, +id: Nat, +y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, +e: A.Of(ss, l, s), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +has: Gc.Spots.has(notes, id, 6n), +b: Nat, +i: Nat,
+  +hi: Gc.Le(Nat.add(List.length(&2, S.Frames(), xs), i), 960n), +ap: Hp.Spots.apart([Gc.Spot{b, 960n}], id, 6n), h: S.Watched.at(xs, m, S.Space.lay(s), shown, Nat.add(b, i))) -> S.Watched.at(xs, Mem(q, o, id, m), S.Space.lay(s), shown, Nat.add(b, i)):
+  Wa.stay(xs, m, S.Space.lay(s), shown, Puts(q, o, id), Nat.add(b, i), keeps(y, m, shown, notes, ss, l, s, e, fine, Puts(q, o, id), puts.in(q, o, id, notes, in.notes(notes, id, o, has))), grows(q, o, id, m), misses(List.length(&2, S.Frames(), xs), q, o, id, b, i, hi, ap), h)
+
+# LEMMA: a word of the watched frames
+def same(+q: Bool, +o: Bool, +id: Nat, +m: H.Mem(), +b: Nat, +i: Nat, +hi: Gc.Le(1n+i, 960n), +ap: Hp.Spots.apart([Gc.Spot{b, 960n}], id, 6n)) -> {Nt.Mem.get(Mem(q, o, id, m), Nat.add(b, i)) == Nt.Mem.get(m, Nat.add(b, i)) : Nt.Wd}:
+  Wa.get.other(Puts(q, o, id), m, Nat.add(b, i), far(q, o, id, Nat.add(b, i), in.area(b, i, id, hi, ap)))
