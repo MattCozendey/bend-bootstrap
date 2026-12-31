@@ -80,21 +80,27 @@ def bodies.dug(s: Re.Seen, +n: U32, +y: L.Shape, +j: U32, hy: {Re.shape(s, n) ==
           Nat.add(I.one_if(L.Dict.has(~L.Shape, a, j)), Nat.add(I.times(f, j), Nat.add(I.times(L.Body.name(g), j), Nat.add(I.times(h, j), I.times(i, j))))) : Nat}
       body.move(U32.is_eq(n, j), a, n, j, y, I.times(f, j), I.times(L.Body.name(g), j), I.times(h, j), I.times(i, j), {==}, hy)
 
-def is.none(b: Bool, -m: Maybe<&2, L.Shape>, -z: Maybe<&2, Nat>, -u: Nat, h: W.Node.is(m, z, u)) -> W.Node.is(Tb.pick(L.Shape, b, None{}, m), z, u):
+# nothing uses the node that goes
+def is.none.at(y: L.Shape, -z: Maybe<&2, Nat>, -u: Nat, hu: {L.Shape.users(y) == 0n : Nat}, h: W.Node.is(Some{y}, z, u)) -> {u == 0n : Nat}:
+  match h:
+    case Tuple{a, _}:
+      Equal.trans(Nat, u, L.Shape.users(y), 0n, Equal.sym(Nat, L.Shape.users(y), u, a), hu)
+
+def is.none(b: Bool, -s: Re.Seen, +n: U32, +y: L.Shape, +j: U32, -z: Maybe<&2, Nat>, -u: Nat, e: {U32.is_eq(n, j) == b : Bool}, hy: {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, hu: {L.Shape.users(y) == 0n : Nat}, h: W.Node.is(Re.shape(s, j), z, u)) -> W.Node.is(Tb.pick(L.Shape, b, None{}, Re.shape(s, j)), z, u):
   match b:
     case True{}:
-      Unit{}
+      is.none.at(y, z, u, hu, (%hy : W.Node.is(_, z, u); %Equal.sym(U32, n, j, Q.eq.of(n, j, e)) : W.Node.is(Re.shape(s, _), z, u); h))
     case False{}:
       h
 
-def node.dug(+s: Re.Seen, +x: Nat, +h: Re.Held, +n: U32, +y: L.Shape, +j: U32, +hy: {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, h0: Re.Node.of(s, x, h, j)) -> Re.Node.of(dug(s, n, y), x, h, j):
+def node.dug(+s: Re.Seen, +x: Nat, +h: Re.Held, +n: U32, +y: L.Shape, +j: U32, +hy: {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, +hu: {L.Shape.users(y) == 0n : Nat}, h0: Re.Node.of(s, x, h, j)) -> Re.Node.of(dug(s, n, y), x, h, j):
   match h0:
     case Tuple{a, b}:
       Tuple{(%Equal.sym(Maybe<&2, L.Shape>, Re.shape(dug(s, n, y), j), Tb.pick(L.Shape, U32.is_eq(n, j), None{}, Re.shape(s, j)), shape.dug(s, n, y, j)) :
             W.Node.is(_, Tr.Tree.get(~Nat, Re.Held.h(h), j), Re.others(dug(s, n, y), Re.owed(h, x, j), j));
           %Equal.sym(Nat, Re.others(dug(s, n, y), Re.owed(h, x, j), j), Re.others(s, Re.owed(h, x, j), j), others.dug(s, n, y, Re.owed(h, x, j), j, hy)) :
             W.Node.is(Tb.pick(L.Shape, U32.is_eq(n, j), None{}, Re.shape(s, j)), Tr.Tree.get(~Nat, Re.Held.h(h), j), _);
-          is.none(U32.is_eq(n, j), Re.shape(s, j), Tr.Tree.get(~Nat, Re.Held.h(h), j), Re.others(s, Re.owed(h, x, j), j), a)),
+          is.none(U32.is_eq(n, j), s, n, y, j, Tr.Tree.get(~Nat, Re.Held.h(h), j), Re.others(s, Re.owed(h, x, j), j), {==}, hy, hu, a)),
         (%Equal.sym(Nat, Re.bodies(dug(s, n, y), j), Re.bodies(s, j), bodies.dug(s, n, y, j, hy)) : {_ == I.one_if(L.Dict.has(~Nat, Re.Held.h(h), j)) : Nat}; b)}
 
 # A loss is counted
