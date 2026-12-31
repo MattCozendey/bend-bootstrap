@@ -37,4 +37,9 @@ for g in os.listdir(P):
     if g in('pair_step.bend',) or not g.startswith('pair_') or not g.endswith('.bend'): continue
     s=open(P+g).read()
     if '~ps' in s:
-        s=re.sub(r', ~first: Pp\.First\(Unit\{\}\)','',strip(s)); open(P+g,'w').write(s)
+        s=re.sub(r', ~first: Pp\.First\(Unit\{\}\)','',strip(s))
+        s=re.sub(r', ~first(?![\w:])','',s)
+        s=re.sub(r'def p\.first\(~first: Pp\.First\(Unit\{\}\)\) -> Pp\.First\(Unit\{\}\):\n  first\n','def p.first() -> Pp.First(Unit{}):\n  Jf.proven(Unit{})\n',s).replace('p.first(~first)','p.first()')
+        if 'Jf.proven' in s and ' as Jf' not in s:
+            i=s.rindex('\nimport '); j=s.index('\n',i+1)+1; s=s[:j]+'import ./pair_p_first.bend as Jf\n'+s[j:]
+        open(P+g,'w').write(s)
