@@ -55,7 +55,7 @@ def Call.is_cut(c: Ss.Call) -> Bool:
     case Ss.Call.done{_}: False{}
     case Ss.Call.block{_, Fl.Way.run{}, _, _}: True{}
     case Ss.Call.block{_, Fl.Way.exp{}, _, _}: True{}
-    case Ss.Call.block{_, Fl.Way.fun{_}, _, _}: False{}
+    case Ss.Call.block{_, Fl.Way.fun{d}, vs, _}: Bool.not(d) && Ss.Val.is_con(vs)
     case Ss.Call.block{_, Fl.Way.frame{}, _, _}: False{}
     case Ss.Call.eval{_, _}: True{}
     case Ss.Call.apply{_, _, _, _}: True{}
@@ -64,13 +64,51 @@ def Call.is_cut(c: Ss.Call) -> Bool:
 def One(x: Gc.Tree) -> Gc.Tree:
   Gc.Tree.con{x, Gc.Tree.nil{}}
 
+# a function that gets its first value
+def Fun.init(+f: Nt.Fn, vs: Fl.Val) -> Gc.Tree:
+  match vs:
+    case Fl.Val.con{x, cs}: Gc.Tree.con{Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(x), Gc.Tree.nil{}}}
+    case _: Gc.Tree.nil{}
+
+def fun.trees(+f: Nt.Fn, vs: Fl.Val, +fs: List<&2, Fl.Frame>, h: Ss.T(Ss.Val.is_con(vs))) -> {Re.Block.trees(Fl.Way.fun{False{}}, f, vs, fs) == Re.Trees.append(Fun.init(f, vs), One(Re.Frames.tree(fs))) : Gc.Tree}:
+  match vs h:
+    case Fl.Val.con{_, _} _: {==}
+    case Fl.Val.lab{+p1} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.lab{p1}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.rfl{} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.rfl{}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.opq{} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.opq{}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.tup{+p1, +p2, +p3} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.tup{p1, p2, p3}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.ctor{+p1, +p2} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.ctor{p1, p2}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.nat{+p1} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.nat{p1}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.u32{+p1} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.u32{p1}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.word{+p1, +p2} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.word{p1, p2}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.odd{+p1} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.odd{p1}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.fun{+p1, +p2} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.fun{p1, p2}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.exp{+p1, +p2} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.exp{p1, p2}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Fl.Val.nil{} h: K.ff({Re.Block.trees(Fl.Way.fun{False{}}, f, Fl.Val.nil{}, fs) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+
+def fun.values(+f: Nt.Fn, vs: Fl.Val) -> Mc.Values(Fun.init(f, vs)):
+  match vs:
+    case Fl.Val.con{+x, +cs}: (Sp.tree.value(Fl.Val.fun{f, cs}), (Sp.tree.value(x), Unit{}))
+    case Fl.Val.lab{_}: Unit{}
+    case Fl.Val.rfl{}: Unit{}
+    case Fl.Val.opq{}: Unit{}
+    case Fl.Val.tup{_, _, _}: Unit{}
+    case Fl.Val.ctor{_, _}: Unit{}
+    case Fl.Val.nat{_}: Unit{}
+    case Fl.Val.u32{_}: Unit{}
+    case Fl.Val.word{_, _}: Unit{}
+    case Fl.Val.odd{_}: Unit{}
+    case Fl.Val.fun{_, _}: Unit{}
+    case Fl.Val.exp{_, _}: Unit{}
+    case Fl.Val.nil{}: Unit{}
+
 # the words before the frame
 def Call.init(c: Ss.Call) -> Gc.Tree:
   match c:
     case Ss.Call.done{_}: Gc.Tree.nil{}
     case Ss.Call.block{_, Fl.Way.run{}, vs, _}: Re.Val.tree(vs, True{})
     case Ss.Call.block{f, Fl.Way.exp{}, vs, _}: One(Re.Tree.of(Fl.Val.exp{f, vs}))
-    case Ss.Call.block{_, Fl.Way.fun{_}, _, _}: Gc.Tree.nil{}
+    case Ss.Call.block{+f, Fl.Way.fun{_}, vs, _}: Fun.init(f, vs)
     case Ss.Call.block{_, Fl.Way.frame{}, _, _}: Gc.Tree.nil{}
     case Ss.Call.eval{v, _}: One(Re.Tree.of(v))
     case Ss.Call.apply{_, f, p, _}: Gc.Tree.con{Re.Tree.of(f), One(Re.Tree.of(p))}
@@ -81,7 +119,8 @@ def on.trees(c: Ss.Call, +fs: List<&2, Fl.Frame>, h: Ss.T(Call.is_cut(c))) -> {S
     case Ss.Call.done{+v} h: K.ff({Ss.Call.trees(Ss.Call.done{v}) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
     case Ss.Call.block{_, Fl.Way.run{}, _, _} _: {==}
     case Ss.Call.block{_, Fl.Way.exp{}, _, _} _: {==}
-    case Ss.Call.block{+f, Fl.Way.fun{+d}, +vs, _} h: K.ff({Ss.Call.trees(Ss.Call.block{f, Fl.Way.fun{d}, vs, fs}) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
+    case Ss.Call.block{+f, Fl.Way.fun{False{}}, +vs, _} h: fun.trees(f, vs, fs, h)
+    case Ss.Call.block{+f, Fl.Way.fun{True{}}, +vs, _} h: K.ff({Ss.Call.trees(Ss.Call.block{f, Fl.Way.fun{True{}}, vs, fs}) == Re.Trees.append(Fun.init(f, vs), One(Re.Frames.tree(fs))) : Gc.Tree}, h)
     case Ss.Call.block{+f, Fl.Way.frame{}, +vs, _} h: K.ff({Ss.Call.trees(Ss.Call.block{f, Fl.Way.frame{}, vs, fs}) == One(Re.Frames.tree(fs)) : Gc.Tree}, h)
     case Ss.Call.eval{_, _} _: {==}
     case Ss.Call.apply{_, _, _, _} _: {==}
@@ -116,7 +155,7 @@ def init.values(c: Ss.Call) -> Mc.Values(Call.init(c)):
     case Ss.Call.done{_}: Unit{}
     case Ss.Call.block{_, Fl.Way.run{}, +vs, _}: Mc.values.val(vs)
     case Ss.Call.block{+f, Fl.Way.exp{}, +vs, _}: (Sp.tree.value(Fl.Val.exp{f, vs}), Unit{})
-    case Ss.Call.block{_, Fl.Way.fun{_}, _, _}: Unit{}
+    case Ss.Call.block{+f, Fl.Way.fun{_}, +vs, _}: fun.values(f, vs)
     case Ss.Call.block{_, Fl.Way.frame{}, _, _}: Unit{}
     case Ss.Call.eval{+v, _}: (Sp.tree.value(v), Unit{})
     case Ss.Call.apply{_, +f, +p, _}: (Sp.tree.value(f), (Sp.tree.value(p), Unit{}))
@@ -257,6 +296,10 @@ def act.low(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(),
   +m1 = {Nt.Wds.set(m, 30n, Nt.Wd.num{0n}) : T.Mem()}
   Equal.trans(Nt.Wd, Nt.Mem.get(Act.mem(m, r, ws), b), Nt.Mem.get(m1, b), Nt.Mem.get(m, b), Ke.cell.low(y, q, max, a, c, m1, r, g, new, old, in, live, ws, b, lb), Me.get.other(m, 30n, b, Nt.Wd.num{0n}, e))
 
+def act.zero(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +ws: T.Mem()) -> {Nt.Mem.get(Act.mem(m, r, ws), 30n) == Nt.Wd.num{0n} : Nt.Wd}:
+  +m1 = {Nt.Wds.set(m, 30n, Nt.Wd.num{0n}) : T.Mem()}
+  Equal.trans(Nt.Wd, Nt.Mem.get(Act.mem(m, r, ws), 30n), Nt.Mem.get(m1, 30n), Nt.Wd.num{0n}, Ke.cell.low(y, q, max, a, c, m1, r, g, new, old, in, live, ws, 30n, low.rest()), Me.get.same(m, 30n, Nt.Wd.num{0n}))
+
 def up.room(r: Gc.Regs, +ws: T.Mem(), +w: Nt.Wd, +h: Gc.Le(Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)), Hp.Regs.lim(r))) -> Gc.Le(Gc.Regs.hp(Hp.Regs.keep(Ke.Up(r, ws), w)), Hp.Regs.lim(Hp.Regs.keep(Ke.Up(r, ws), w))):
   match r h:
     case Gc.Regs{_, _, _, _, _, _, _, _} h: h
@@ -360,7 +403,7 @@ def act.words(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps
 def Stays(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), h: Ss.Here) -> Data:
   match h:
     case Ss.Here{+n, +r, +g, +new, +old}:
-      Gc.And(Ke.Stand(y, q, max, a, c, ss, xs, n, r, g, new, old), Gc.And(Mm.Loose(n), Gc.And({Nt.Mem.get(n, 26n) == Nt.Mem.get(m, 26n) : Nt.Wd}, Gc.And(Mk.Marked(r), Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r))))))
+      Gc.And(Ke.Stand(y, q, max, a, c, ss, xs, n, r, g, new, old), Gc.And(Mm.Loose(n), Gc.And({Nt.Mem.get(n, 26n) == Nt.Mem.get(m, 26n) : Nt.Wd}, Gc.And(Mk.Marked(r), Gc.And(Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), {Nt.Mem.get(n, 30n) == Nt.Wd.num{0n} : Nt.Wd})))))
 
 # FACT: Fun.act with the call of the words js: resume makes it with a new frame of the join last
 def Acted(+q0: Nat, +b: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +gs: R.Funs(), +f: Nt.Wd, +zs: Gc.Tree) -> Data:
@@ -371,7 +414,7 @@ def mark.hp(r: Gc.Regs, +d: Nat, h: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r))) -> Gc.
     case Gc.Regs{_, _, _, _, _, _, _, _} h: h
 
 def act.stays(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old),
-  +b: Nat, +kw: Nt.Wd, +gw: Nt.Wd, +zs: Gc.Tree, +made: Made(y, q, max, a, c, ss, xs, m, r, g, new, old, Join.words(b, kw, gw), zs), +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)), +d: Nat, +hd: Mm.Small(d), +ed: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +k: Nat, +hk: Mm.Fits(k), +e38: {Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}) ->
+  +b: Nat, +kw: Nt.Wd, +gw: Nt.Wd, +zs: Gc.Tree, +made: Made(y, q, max, a, c, ss, xs, m, r, g, new, old, Join.words(b, kw, gw), zs), +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)), +d: Nat, +hd: Mm.Small(d), +ed: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +k: Nat, +hk: Mm.Few(k), +e38: {Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}) ->
   Stays(y, q, max, a, c, ss, xs, m, Goes.here(y, m, r, g, new, old, Join.words(b, kw, gw), d)):
   +ws1 = {Join.words(b, kw, gw) : T.Mem()}
   +live = {Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Hp.Live(y, q, max, r, g, new, old)}
@@ -382,14 +425,14 @@ def act.stays(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Sl
     (Mm.loose.mark(m2, r3, d, k, hl, hd, Equal.trans(Nt.Wd, Nt.Mem.get(m2, 25n), Nt.Mem.get(m, 25n), Nt.Wd.num{d}, act.low(y, q, max, a, c, m, r, g, new, old, in, live, ws1, 25n, low.dist(), {==}), ed),
         Equal.trans(Nt.Wd, Nt.Mem.get(m2, 38n), Nt.Mem.get(m, 38n), Nt.Wd.num{k}, act.low(y, q, max, a, c, m, r, g, new, old, in, live, ws1, 38n, ({==}, ({==}, {==})), {==}), e38), hk),
       (Equal.trans(Nt.Wd, Nt.Mem.get(Mm.Mark.mem(m2, r3, d), 26n), Nt.Mem.get(m2, 26n), Nt.Mem.get(m, 26n), Mm.mark.same(m2, r3, d, 26n, {==}), act.low(y, q, max, a, c, m, r, g, new, old, in, live, ws1, 26n, low.ticket(), {==})),
-        (Mm.mark.marked(r3, d), mark.hp(r3, d, hl)))))
+        (Mm.mark.marked(r3, d), (mark.hp(r3, d, hl), Equal.trans(Nt.Wd, Nt.Mem.get(Mm.Mark.mem(m2, r3, d), 30n), Nt.Mem.get(m2, 30n), Nt.Wd.num{0n}, Mm.mark.same(m2, r3, d, 30n, {==}), act.zero(y, q, max, a, c, m, r, g, new, old, in, live, ws1)))))))
 
 # with the words kw and gw of the new cell
 def act.made(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps}), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(),
   +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +gs: R.Funs(), +fa: Name(gs, Ma.Fun.act(b)), +found: Name(gs, Ma.Fun.resume(b)), +js: Gc.Tree, +vals: Mc.Values(js), +f: Nt.Fn, +gt: Gc.Tree, +kt: Gc.Tree, +few: Gc.Le(1n+Gc.Tree.count(js), Ma.Args.most()),
   +hw: Ah.Holds(Kept(3n+Gc.Tree.count(js), f, gt, js, kt), m, new, old, Mk.Regs.next(r)), +kw: Nt.Wd, +gw: Nt.Wd,
   +ek: {Nt.State.exp(R.St(Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), r, g), Mc.Exp.last(Rt.L(0n)), [Mk.Regs.next(r)]) == Some{kw} : Maybe<&2, Nt.Wd>}, +eg: {Nt.State.exp(R.St(Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), r, g), Nt.Exp.load{Rt.L(0n), 1n}, [Mk.Regs.next(r)]) == Some{gw} : Maybe<&2, Nt.Wd>},
-  +made: Made(y, q, max, a, c, ss, xs, m, r, g, new, old, Join.words(b, kw, gw), Join.trees(b, kt, gt)), +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)), +d: Nat, +hd: Mm.Small(d), +ed: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +k: Nat, +hk: Mm.Fits(k), +e38: {Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd},
+  +made: Made(y, q, max, a, c, ss, xs, m, r, g, new, old, Join.words(b, kw, gw), Join.trees(b, kt, gt)), +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)), +d: Nat, +hd: Mm.Small(d), +ed: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +k: Nat, +hk: Mm.Few(k), +e38: {Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd},
   +e30: {Nt.Mem.get(m, 30n) == Nt.Wd.num{1n} : Nt.Wd}, +u: Nat) -> Acted(u, b, y, q, max, a, c, ss, xs, m, r, g, new, old, gs, Nt.Wd.hdr{3n+Gc.Tree.count(js), f}, Re.Trees.append(js, One(St.Kept.tree(Nt.Wd.hdr{3n, Nt.Fn.rt{Ma.Code.join(b)}}, Re.Pair.trees(kt, gt))))):
   +ws1 = {Join.words(b, kw, gw) : T.Mem()}
   +m1 = {Nt.Wds.set(m, 30n, Nt.Wd.num{0n}) : T.Mem()}

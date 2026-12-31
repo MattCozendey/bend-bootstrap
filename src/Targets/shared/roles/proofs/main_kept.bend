@@ -22,6 +22,10 @@ import ../main.bend as Ma
 import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./slots_free.bend as Fe
+import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/turn_spec.bend as Tu
+import ./state.bend as St
 import ./talk_held.bend as H
 import ./talk_slots.bend as Ts
 
@@ -33,7 +37,7 @@ def Slots.in(+y: Rt.Layout, +a: Nat, +c: Nat) -> Data:
   Gc.And(Gc.Le(40n, a), Gc.And(Gc.Le(Nat.add(c, Nat.add(a, c)), Rt.Layout.start(y)), Gc.Le(Nat.add(c, Nat.add(a, c)), Rt.Layout.old(y))))
 
 def Stand(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: H.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots()) -> Data:
-  Gc.And(Hp.Live(y, q, max, r, g, new, old), Gc.And(Ah.Flats(m, max), H.Table(ss, xs, m, new, old, a, c)))
+  Gc.And(Hp.Live(y, q, max, r, g, new, old), Gc.And(Ah.Flats(m, max), Gc.And(H.Table(ss, xs, m, new, old, a, c), St.Floor.at(Ss.Here{m, r, g, new, old}))))
 
 # the parts of these facts
 def in.a(-y: Rt.Layout, -a: Nat, -c: Nat, h: Slots.in(y, a, c)) -> Gc.Le(40n, a):
@@ -60,8 +64,29 @@ def st.flats(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -a: Nat, -c: Nat, -ss: H.Seen
   h
 
 def st.table(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -a: Nat, -c: Nat, -ss: H.Seens(), -xs: T.Slots(), -m: T.Mem(), -r: Gc.Regs, -g: Hp.Eng, -new: Spots(), -old: Spots(), h: Stand(y, q, max, a, c, ss, xs, m, r, g, new, old)) -> H.Table(ss, xs, m, new, old, a, c):
-  (_, (_, h)) = h
+  (_, (_, (h, _))) = h
   h
+
+def st.floor(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -a: Nat, -c: Nat, -ss: H.Seens(), -xs: T.Slots(), -m: T.Mem(), -r: Gc.Regs, -g: Hp.Eng, -new: Spots(), -old: Spots(), h: Stand(y, q, max, a, c, ss, xs, m, r, g, new, old)) -> St.Floor.at(Ss.Here{m, r, g, new, old}):
+  (_, (_, (_, h))) = h
+  h
+
+# the frame at the bottom, and where Reg.from is
+def floor.mem(+r: Gc.Regs, +g: Hp.Eng, +m: T.Mem(), +new: Spots(), +old: Spots(), +n: T.Mem(), +new2: Spots(), +old2: Spots(), +k: Ah.Keeps(m, new, old, n, new2, old2), h: St.Floor.at(Ss.Here{m, r, g, new, old})) -> St.Floor.at(Ss.Here{n, r, g, new2, old2}):
+  match r h:
+    case Gc.Regs{_, _, _, _, _, _, _, _} Tuple{b, s}: (Ah.keep(Re.Frames.tree(Nil{}), m, new, old, n, new2, old2, k, Tu.Turn.frame(), b), s)
+
+def floor.up(r: Gc.Regs, +g: Hp.Eng, +m: T.Mem(), +new: Spots(), +old: Spots(), +p: Nat, h: St.Floor.at(Ss.Here{m, r, g, new, old})) -> St.Floor.at(Ss.Here{m, Hp.Regs.at(r, p), g, new, old}):
+  match r h:
+    case Gc.Regs{_, _, _, _, _, _, _, _} h: h
+
+def floor.next(r: Gc.Regs, +g: Hp.Eng, +m: T.Mem(), +new: Spots(), +old: Spots(), +w: Nt.Wd, h: St.Floor.at(Ss.Here{m, r, g, new, old})) -> St.Floor.at(Ss.Here{m, Hp.Regs.keep(r, w), g, new, old}):
+  match r h:
+    case Gc.Regs{_, _, _, _, _, _, _, _} h: h
+
+def floor.ended(r: Gc.Regs, +g: Hp.Eng, +e: Hp.Eng, +m: T.Mem(), +new: Spots(), +old: Spots(), +end: Nat, +up: Gc.Le(Gc.Regs.end(r), end), h: St.Floor.at(Ss.Here{m, r, g, new, old})) -> St.Floor.at(Ss.Here{m, Hp.Regs.ended(r, end), e, new, old}):
+  match r up h:
+    case Gc.Regs{_, _, +from, _, +top, _, +e0, _} +up Tuple{b, Tuple{f, Tuple{l, t}}}: (b, (f, (l, K.le.trans(top, e0, end, t, up))))
 
 def tb.raw(-ss: H.Seens(), -xs: T.Slots(), -m: T.Mem(), -new: Spots(), -old: Spots(), -a: Nat, -c: Nat, h: H.Table(ss, xs, m, new, old, a, c)) -> T.Table(xs, m, a, c):
   (h, _) = h
@@ -163,9 +188,10 @@ def low.keeps(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(
 
 def low.stand(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: H.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +in: Slots.in(y, a, c), h: Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +w: Nt.Wd, +lb: Is.low(b)) ->
   Stand(y, q, max, a, c, ss, xs, Nt.Wds.set(m, b, w), r, g, new, old):
-  (+live, (fl, t)) = h
+  (+live, (fl, (t, fo))) = h
+  +kp = {low.keeps(y, q, max, a, c, m, r, g, new, old, in, live, b, w, lb) : Ah.Keeps(m, new, old, Nt.Wds.set(m, b, w), new, old)}
   (live, (Ah.flats.move(m, Nt.Wds.set(m, b, w), max, Me.get.other(m, b, Nt.Flat.at(), w, Me.ne.gt(b, Nt.Flat.at(), K.le.trans(2n, 4n, b, {==}, low.four(b, lb)))), fl),
-    Ts.table.set(ss, xs, m, new, old, a, c, b, w, low.out(b, a, c, in.a(y, a, c, in), lb), low.keeps(y, q, max, a, c, m, r, g, new, old, in, live, b, w, lb), t)))
+    (Ts.table.set(ss, xs, m, new, old, a, c, b, w, low.out(b, a, c, in.a(y, a, c, in), lb), kp, t), floor.mem(r, g, m, new, old, Nt.Wds.set(m, b, w), new, old, kp, fo))))
 
 # FACT: what the code does with a low word
 def low.store(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +in: Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +b: Nat, +w: Nt.Wd, +lb: Is.low(b)) ->
@@ -204,11 +230,12 @@ def Up(+r: Gc.Regs, +ws: T.Mem()) -> Gc.Regs:
   Hp.Regs.at(r, Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)))
 
 def cell.kept(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: H.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +t: Nt.Cell, +ws: T.Mem(), +zs: Gc.Tree, fl: Ah.Flats(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), max),
-  p: Gc.And(T.Table(xs, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), a, c), H.Gaps(xs, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Nat.add(a, c))), +hh: H.Seens.held(ss, xs, m, new, old), made: Ah.Cell.made(y, q, max, m, r, g, new, old, t, ws, zs)) ->
+  p: Gc.And(T.Table(xs, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), a, c), H.Gaps(xs, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Nat.add(a, c))), +hh: H.Seens.held(ss, xs, m, new, old), +fo: St.Floor.at(Ss.Here{m, r, g, new, old}), made: Ah.Cell.made(y, q, max, m, r, g, new, old, t, ws, zs)) ->
   Stand(y, q, max, a, c, ss, xs, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Up(r, ws), g, New(y, r, new, ws), Old(y, r, old, ws)):
   (tt, gg) = p
   (_, (live, (+keeps, _))) = made
-  (live, (fl, (tt, (gg, Ts.held.keep(ss, xs, m, new, old, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), New(y, r, new, ws), Old(y, r, old, ws), keeps, hh)))))
+  (live, (fl, ((tt, (gg, Ts.held.keep(ss, xs, m, new, old, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), New(y, r, new, ws), Old(y, r, old, ws), keeps, hh))),
+    floor.up(r, g, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), New(y, r, new, ws), Old(y, r, old, ws), Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)), floor.mem(r, g, m, new, old, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), New(y, r, new, ws), Old(y, r, old, ws), keeps, fo)))))
 
 # FACT: a new cell
 def cell.stand(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: H.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +in: Slots.in(y, a, c), +h: Stand(y, q, max, a, c, ss, xs, m, r, g, new, old),
@@ -219,7 +246,7 @@ def cell.stand(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +
   +hp = Gc.Regs.hp(r)
   +made = {Ah.cell(y, fine, q, max, m, r, g, new, old, live, t, ws, zs, holds, shape, K.le.trans(Nat.add(Nv.Wds.length(ws), hp), Hp.Regs.lim(r), Hp.Regs.most(y, r), room, L.le.up(Rt.Layout.spare(y), Hp.Regs.lim(r)))) : Ah.Cell.made(y, q, max, m, r, g, new, old, t, ws, zs)}
   (made, cell.kept(y, q, max, a, c, ss, xs, m, r, g, new, old, t, ws, zs, Ah.flats.put(ws, m, hp, max, Ah.low.hp(y, fine, q, max, r, g, new, old, live), st.flats(y, q, max, a, c, ss, xs, m, r, g, new, old, h)),
-    past.put(ws, xs, m, hp, a, c, low.a(y, a, c, in), top.hp(y, q, max, a, c, r, g, new, old, in, live), (tb.raw(ss, xs, m, new, old, a, c, t0), tb.gaps(ss, xs, m, new, old, a, c, t0))), tb.held(ss, xs, m, new, old, a, c, t0), made))
+    past.put(ws, xs, m, hp, a, c, low.a(y, a, c, in), top.hp(y, q, max, a, c, r, g, new, old, in, live), (tb.raw(ss, xs, m, new, old, a, c, t0), tb.gaps(ss, xs, m, new, old, a, c, t0))), tb.held(ss, xs, m, new, old, a, c, t0), st.floor(y, q, max, a, c, ss, xs, m, r, g, new, old, h), made))
 
 # FACT: a new cell leaves the low words
 def cell.low(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +in: Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +ws: T.Mem(), +b: Nat, lb: Is.low(b)) -> {Nt.Mem.get(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), b) == Nt.Mem.get(m, b) : Nt.Wd}:
@@ -229,8 +256,8 @@ def cell.low(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem()
 # --------
 
 def next.stand(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: H.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), h: Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +w: Nt.Wd) -> Stand(y, q, max, a, c, ss, xs, m, Hp.Regs.keep(r, w), g, new, old):
-  (+live, rest) = h
-  (Hp.next(y, q, max, r, g, new, old, live, w), rest)
+  (+live, (fl, (t, fo))) = h
+  (Hp.next(y, q, max, r, g, new, old, live, w), (fl, (t, floor.next(r, g, m, new, old, w, fo))))
 
 # A slot that is free
 # -------------------
@@ -248,7 +275,7 @@ def free.stand(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: H.Se
   +k = {Ts.quiet.free(Is.in(xs, i), xs, m, new, old, a, c, i, lo, hc, {==}, low) : Ah.Keeps(m, new, old, Fe.Free.mem(Is.in(xs, i), xs, m, a, c, i), new, old)}
   +l1 = {K.le.trans(2n, 32n, a, {==}, lo) : Gc.Le(2n, a)}
   (k, (live, (Ah.flats.move(m, Fe.Free.mem(Is.in(xs, i), xs, m, a, c, i), max, Fe.free.same(Is.in(xs, i), xs, m, a, c, i, Nt.Flat.at(), {==}, hc, ({==}, (Inl{l1}, Inl{K.le.trans(2n, a, Nat.add(a, c), l1, K.le.add(a, c))}))), st.flats(y, q, max, a, c, ss, xs, m, r, g, new, old, h)),
-    Ts.table.free(Is.in(xs, i), ss, xs, m, new, old, a, c, i, lo, {==}, low, t))))
+    (Ts.table.free(Is.in(xs, i), ss, xs, m, new, old, a, c, i, lo, {==}, low, t), floor.mem(r, g, m, new, old, Fe.Free.mem(Is.in(xs, i), xs, m, a, c, i), new, old, k, st.floor(y, q, max, a, c, ss, xs, m, r, g, new, old, h))))))
 
 def free.low(+y: Rt.Layout, +a: Nat, +c: Nat, +xs: T.Slots(), +m: T.Mem(), +in: Slots.in(y, a, c), +hc: Gc.Le(T.Len(xs), c), +i: Nat, +b: Nat, +lb: Is.low(b)) -> {Nt.Mem.get(Fe.Free.mem(Is.in(xs, i), xs, m, a, c, i), b) == Nt.Mem.get(m, b) : Nt.Wd}:
   Fe.free.same(Is.in(xs, i), xs, m, a, c, i, b, {==}, hc, low.out(b, a, c, in.a(y, a, c, in), lb))

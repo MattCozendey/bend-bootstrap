@@ -75,8 +75,8 @@ def past.stand(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +
   +tp = {K.le.trans(top, Gc.Regs.hp(r), p, Ke.top.hp(y, q, max, a, c, r, g, new, old, in, live), free.hp(y, fine, q, max, r, g, new, old, live, p, past)) : Gc.Le(top, p)}
   +tt = {Ke.past.put(ws, xs, m, p, a, c, Ke.low.a(y, a, c, in), tp, (Ke.tb.raw(ss, xs, m, new, old, a, c, t0), Ke.tb.gaps(ss, xs, m, new, old, a, c, t0))) : Gc.And(T.Table(xs, Nt.Mem.put(ws, m, p), a, c), Th.Gaps(xs, Nt.Mem.put(ws, m, p), Nat.add(a, c)))}
   (k, (live, (Ah.flats.put(ws, m, p, max, low, Ke.st.flats(y, q, max, a, c, ss, xs, m, r, g, new, old, h)),
-    (L.fst(T.Table(xs, Nt.Mem.put(ws, m, p), a, c), Th.Gaps(xs, Nt.Mem.put(ws, m, p), Nat.add(a, c)), tt), (L.snd(T.Table(xs, Nt.Mem.put(ws, m, p), a, c), Th.Gaps(xs, Nt.Mem.put(ws, m, p), Nat.add(a, c)), tt),
-      Ts.held.keep(ss, xs, m, new, old, Nt.Mem.put(ws, m, p), new, old, k, Ke.tb.held(ss, xs, m, new, old, a, c, t0)))))))
+    ((L.fst(T.Table(xs, Nt.Mem.put(ws, m, p), a, c), Th.Gaps(xs, Nt.Mem.put(ws, m, p), Nat.add(a, c)), tt), (L.snd(T.Table(xs, Nt.Mem.put(ws, m, p), a, c), Th.Gaps(xs, Nt.Mem.put(ws, m, p), Nat.add(a, c)), tt),
+      Ts.held.keep(ss, xs, m, new, old, Nt.Mem.put(ws, m, p), new, old, k, Ke.tb.held(ss, xs, m, new, old, a, c, t0)))), Ke.floor.mem(r, g, m, new, old, Nt.Mem.put(ws, m, p), new, old, k, Ke.st.floor(y, q, max, a, c, ss, xs, m, r, g, new, old, h))))))
 
 def past.low(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +ws: T.Mem(), +p: Nat, +past: Gc.Le(Hp.Regs.free(y, r), p), +b: Nat, +lb: Ke.Is.low(b)) ->
   {Nt.Mem.get(Nt.Mem.put(ws, m, p), b) == Nt.Mem.get(m, b) : Nt.Wd}:
@@ -87,10 +87,10 @@ def past.low(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a:
 def zero.stand(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +w: Nt.Wd) ->
   Gc.And(Ah.Keeps(m, new, old, Nt.Wds.set(m, 0n, w), new, old), Ke.Stand(y, q, max, a, c, ss, xs, Nt.Wds.set(m, 0n, w), r, g, new, old)):
   match h:
-    case Tuple{+live, Tuple{fl, t}}:
+    case Tuple{+live, Tuple{fl, Tuple{t, fo}}}:
       +k = {Ds.zero.keeps(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), m, w) : Ah.Keeps(m, new, old, Nt.Wds.set(m, 0n, w), new, old)}
       +la = {K.le.trans(1n, 32n, a, {==}, Ke.low.a(y, a, c, in)) : Gc.Le(1n, a)}
-      (k, (live, (Ah.flats.move(m, Nt.Wds.set(m, 0n, w), max, Ds.two.same(m, w), fl), Ts.table.set(ss, xs, m, new, old, a, c, 0n, w, ({==}, (Inl{la}, Inl{K.le.trans(1n, a, Nat.add(a, c), la, K.le.add(a, c))})), k, t))))
+      (k, (live, (Ah.flats.move(m, Nt.Wds.set(m, 0n, w), max, Ds.two.same(m, w), fl), (Ts.table.set(ss, xs, m, new, old, a, c, 0n, w, ({==}, (Inl{la}, Inl{K.le.trans(1n, a, Nat.add(a, c), la, K.le.add(a, c))})), k, t), Ke.floor.mem(r, g, m, new, old, Nt.Wds.set(m, 0n, w), new, old, k, fo)))))
 
 # How long the message is
 # -----------------------

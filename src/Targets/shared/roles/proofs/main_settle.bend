@@ -138,8 +138,8 @@ def Aim.here(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Sp
   Ss.Here{Mm.Aim.mem(m, r, n, k), Mm.Mark.regs(r, n), g, new, old}
 
 def aim.stays(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old),
-  +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), +n: Nat, +hn: Mm.Small(n), +k: Nat, +hk: Mm.Fits(k)) -> Mg.Stays(y, q, max, a, c, ss, xs, m, Aim.here(m, r, g, new, old, n, k)):
-  (Mm.aim.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, in, h, n, k), (Mm.loose.aim(m, r, n, k, hl, hn, hk), (Mm.aim.same(m, r, n, k, 26n, {==}, {==}, {==}), (Mm.mark.marked(r, n), Mg.mark.hp(r, n, hl)))))
+  +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), +n: Nat, +hn: Mm.Small(n), +k: Nat, +hk: Mm.Few(k), +e30: {Nt.Mem.get(m, 30n) == Nt.Wd.num{0n} : Nt.Wd}) -> Mg.Stays(y, q, max, a, c, ss, xs, m, Aim.here(m, r, g, new, old, n, k)):
+  (Mm.aim.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, in, h, n, k), (Mm.loose.aim(m, r, n, k, hl, hn, hk), (Mm.aim.same(m, r, n, k, 26n, {==}, {==}, {==}), (Mm.mark.marked(r, n), (Mg.mark.hp(r, n, hl), Equal.trans(Nt.Wd, Nt.Mem.get(Mm.Aim.mem(m, r, n, k), 30n), Nt.Mem.get(m, 30n), Nt.Wd.num{0n}, Mm.aim.same(m, r, n, k, 30n, {==}, {==}, {==}), e30))))))
 
 # the run z is at the function that the word o names, with the word v and a word of the tree kt
 def Settled(+u: Nat, +o: Nt.Wd, +v: Nt.Wd, +vt: Gc.Tree, +kt: Gc.Tree, +hh: Ss.Here, +gs: R.Funs(), +z: Nt.Res) -> Data:

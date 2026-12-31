@@ -33,6 +33,10 @@ def Small(+n: Nat) -> Data:
 def Fits(+n: Nat) -> Data:
   {Nt.Nat.fits(n) == True{} : Bool}
 
+# the most words of an offer
+def Few(+n: Nat) -> Data:
+  Gc.Le(n, Ma.Offer.words())
+
 def small.fits(+n: Nat, +h: Small(n)) -> Fits(n):
   Ft.fits.le(n, Gc.Ask.most(), h)
 
@@ -182,7 +186,7 @@ def Aim.mem(+m: T.Mem(), +r: Gc.Regs, +n: Nat, +k: Nat) -> T.Mem():
 
 # the numbers of main are fine
 def Loose(+m: T.Mem()) -> Data:
-  Hp.Ex(Nat, d => Hp.Ex(Nat, c => Hp.Ex(Nat, k => Gc.And(Gc.And({Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, Small(d)), Gc.And(Gc.And({Nt.Mem.get(m, 28n) == Nt.Wd.num{c} : Nt.Wd}, Small(c)), Gc.And({Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}, Fits(k)))))))
+  Hp.Ex(Nat, d => Hp.Ex(Nat, c => Hp.Ex(Nat, k => Gc.And(Gc.And({Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, Small(d)), Gc.And(Gc.And({Nt.Mem.get(m, 28n) == Nt.Wd.num{c} : Nt.Wd}, Small(c)), Gc.And({Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}, Few(k)))))))
 
 def dist.get(+m: T.Mem(), +n: Nat, +k: Nat) -> {Nt.Mem.get(Aim.dist(m, n, k), 25n) == Nt.Wd.num{n} : Nt.Wd}:
   +m1 = {Nt.Wds.set(m, 25n, Nt.Wd.num{n}) : T.Mem()}
@@ -193,13 +197,13 @@ def left.small(+r: Gc.Regs, +n: Nat, +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), 
   +lim = Hp.Regs.lim(r)
   K.le.trans(Left(hp, lim, n), n, U32.to_nat(Gc.Ask.most()), left.le(Nat.is_lt(Nat.add(n, hp), lim), hp, lim, n, hl, {==}), hn)
 
-def loose.mark(+m: T.Mem(), +r: Gc.Regs, +n: Nat, +k: Nat, +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), +hn: Small(n), +e25: {Nt.Mem.get(m, 25n) == Nt.Wd.num{n} : Nt.Wd}, +e38: {Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}, +hk: Fits(k)) -> Loose(Mark.mem(m, r, n)):
+def loose.mark(+m: T.Mem(), +r: Gc.Regs, +n: Nat, +k: Nat, +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), +hn: Small(n), +e25: {Nt.Mem.get(m, 25n) == Nt.Wd.num{n} : Nt.Wd}, +e38: {Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}, +hk: Few(k)) -> Loose(Mark.mem(m, r, n)):
   +v = {Nt.Wd.num{Left(Gc.Regs.hp(r), Hp.Regs.lim(r), n)} : Nt.Wd}
   (n, (Left(Gc.Regs.hp(r), Hp.Regs.lim(r), n), (k, ((Equal.trans(Nt.Wd, Nt.Mem.get(Mark.mem(m, r, n), 25n), Nt.Mem.get(m, 25n), Nt.Wd.num{n}, Me.get.other(m, 28n, 25n, v, {==}), e25), hn),
     ((Me.get.same(m, 28n, v), left.small(r, n, hl, hn)), (Equal.trans(Nt.Wd, Nt.Mem.get(Mark.mem(m, r, n), 38n), Nt.Mem.get(m, 38n), Nt.Wd.num{k}, Me.get.other(m, 28n, 38n, v, {==}), e38), hk))))))
 
 # FACT: they are fine after Dist.set too
-def loose.aim(+m: T.Mem(), +r: Gc.Regs, +n: Nat, +k: Nat, +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), +hn: Small(n), +hk: Fits(k)) -> Loose(Aim.mem(m, r, n, k)):
+def loose.aim(+m: T.Mem(), +r: Gc.Regs, +n: Nat, +k: Nat, +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), +hn: Small(n), +hk: Few(k)) -> Loose(Aim.mem(m, r, n, k)):
   loose.mark(Aim.dist(m, n, k), r, n, k, hl, hn, dist.get(m, n, k), Me.get.same(Nt.Wds.set(m, 25n, Nt.Wd.num{n}), 38n, Nt.Wd.num{k}), hk)
 
 # FACT: Dist.set
@@ -219,7 +223,7 @@ def dist.does(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(
 
 # the numbers with which a main is built
 def Pays.fine(+p: Py.Pays) -> Data:
-  Gc.And(Small(Py.Pays.first(p)), Gc.And(Small(Py.Pays.work(p)), Gc.And(Small(Nat.add(Py.Pays.most(p), Py.Pays.most(p))), Fits(Py.Pays.least(p)))))
+  Gc.And(Small(Py.Pays.first(p)), Gc.And(Small(Py.Pays.work(p)), Gc.And(Small(Nat.add(Py.Pays.most(p), Py.Pays.most(p))), Few(Py.Pays.least(p)))))
 
 def pays.work(-p: Py.Pays, h: Pays.fine(p)) -> Small(Py.Pays.work(p)):
   (_, (h, _)) = h
@@ -229,7 +233,7 @@ def pays.most(-p: Py.Pays, h: Pays.fine(p)) -> Small(Nat.add(Py.Pays.most(p), Py
   (_, (_, (h, _))) = h
   h
 
-def pays.least(-p: Py.Pays, h: Pays.fine(p)) -> Fits(Py.Pays.least(p)):
+def pays.least(-p: Py.Pays, h: Pays.fine(p)) -> Few(Py.Pays.least(p)):
   (_, (_, (_, h))) = h
   h
 
@@ -273,12 +277,19 @@ def pick.fits(b: Bool, +x: Nat, +z: Nat, +hx: Fits(x), +hz: Fits(z)) -> Fits(Pic
     case True{}: hx
     case False{}: hz
 
-def bad.fits(+p: Py.Pays, +d: Nat, +hp: Pays.fine(p), +hd: Small(d)) -> Fits(Bad.words(p, d)):
-  +d2 = Bad.dist(p, d)
-  +h = Halves(Py.Pays.small(p), d2)
-  +f2 = {small.fits(d2, bad.small(Nat.is_lt(d, Py.Pays.most(p)), d, Py.Pays.most(p), pays.most(p, hp), hd, {==})) : Fits(d2)}
-  +fh = {Sg.fits.less(h, d2, halves.le(Py.Pays.small(p), d2), f2) : Fits(h)}
-  pick.fits(Nat.is_lt(h, Py.Pays.least(p)), Py.Pays.least(p), Least(h, Ma.Offer.words()), pays.least(p, hp), pick.fits(Nat.is_lt(h, Ma.Offer.words()), h, Ma.Offer.words(), fh, {==}))
+def pick.few(b: Bool, +x: Nat, +z: Nat, +e: {Nat.is_lt(x, z) == b : Bool}) -> Gc.Le(Pick(b, x, z), z):
+  match b:
+    case True{}: K.le.trans(x, 1n+x, z, L.le.up(1n, x), K.lt.le(x, z, e))
+    case False{}: K.le.refl(z)
+
+def pick.both(b: Bool, +x: Nat, +z: Nat, +hx: Few(x), +hz: Few(z)) -> Few(Pick(b, x, z)):
+  match b:
+    case True{}: hx
+    case False{}: hz
+
+def bad.fits(+p: Py.Pays, +d: Nat, +hp: Pays.fine(p), +hd: Small(d)) -> Few(Bad.words(p, d)):
+  +h = Halves(Py.Pays.small(p), Bad.dist(p, d))
+  pick.both(Nat.is_lt(h, Py.Pays.least(p)), Py.Pays.least(p), Least(h, Ma.Offer.words()), pays.least(p, hp), pick.few(Nat.is_lt(h, Ma.Offer.words()), h, Ma.Offer.words(), {==}))
 
 def num.lt(b: Bool, +x: Nat, +y: Nat, +e: {Nat.is_lt(x, y) == b : Bool}) -> {Nt.Test.run(Nt.Test.lt{}, Nt.Wd.num{x}, Nt.Wd.num{y}) == Some{b} : Maybe<&2, Bool>}:
   match b:
