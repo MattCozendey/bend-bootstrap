@@ -26,13 +26,13 @@ def Values(rs: Re.Recs(), +ids: Re.Nats()) -> Data:
     case Con{Re.Rec{id, +i, +x}, rest}:
       Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.And(Gc.And({U32.is_eq(i, 4) == False{} : Bool}, {U32.is_eq(i, 5) == False{} : Bool}), Gc.Alt(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), {x == 2 : U32}))), Values(rest, ids))
 
-# each is not 2 when it is the half 2 or 3 of one of ids
+# each is 0 or 3 when it is the half 2 or 3 of one of ids
 def Quiets(rs: Re.Recs(), +ids: Re.Nats()) -> Data:
   match rs:
     case Nil{}:
       Unit
     case Con{Re.Rec{id, +i, +x}, rest}:
-      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), {U32.is_eq(x, 2) == False{} : Bool})), Quiets(rest, ids))
+      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), Gc.Alt({x == 0 : U32}, {x == 3 : U32}))), Quiets(rest, ids))
 
 # each is 0 when it is the half 6 or 7 of one of ids
 def Zeros(rs: Re.Recs(), +ids: Re.Nats()) -> Data:
