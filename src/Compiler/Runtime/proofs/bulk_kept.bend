@@ -15,6 +15,7 @@ import ./scan_steps.bend as S
 import ./scan_code.bend as Sc
 import ./lane_slide.bend as Ls
 import ./bulk_mark.bend as Bm
+import ../../Native/proofs/checked.bend as Ck
 import ./bulk_mark_is.bend as Bi
 
 # y is not one of the places from a to b
@@ -606,3 +607,427 @@ def kept(f: Nt.Fn, +ws: S.Ws(), +s: Nt.State, +y: Nat, o: Out(Bm.Fn.writes(f, ws
       by.scan(Nat.is_eq(u, 11n), u, ws, s, y, {==}, o)
     case Nt.Fn.def{_, _, _}:
       {==}
+
+# The places of a mark are in the memory
+# --------------------------------------
+
+def Inside(ps: List<&2, Sp.Spot>, +end: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Sp.Spot{+a, +n}, r}:
+      Sp.And(Sp.Le(Nat.add(n, a), end), Inside(r, end))
+
+# the sizes of the memory
+def Sizes(s: Nt.State) -> Nat & (Nat & List<&2, Bool>):
+  match s:
+    case Nt.State{_, _, pg, max, oks}:
+      (pg, (max, oks))
+
+# in the state where the code goes on the memory is as large as in s, and the places ps are in it
+def Sized(e: Maybe<&2, Bm.Entry>, +s: Nt.State, +ps: List<&2, Sp.Spot>) -> Data:
+  match e:
+    case Some{Bm.Entry{_, +u}}:
+      Sp.And({Sizes(u) == Sizes(s) : Nat & (Nat & List<&2, Bool>)}, Inside(ps, Bm.State.end(s)))
+    case None{}:
+      Unit
+
+def ends(+a: Nat, +b: Nat, +end: Nat, h: Sp.Le(a, b), g: Sp.Le(b, end)) -> Sp.Le(Nat.add(Nat.sub(b, a), a), end):
+  (%Equal.sym(Nat, Nat.add(Nat.sub(b, a), a), b, end.of(a, b, h)) : Sp.Le(_, end); g)
+
+def done.size(e: S.Pass, +m: S.Ws(), +gs: S.Ws(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +ps: List<&2, Sp.Spot>, h: Inside(ps, Nat.mul(pg, Nt.Page.words()))) -> Sized(Some{Bm.Scan.done(e, Nt.State{m, gs, pg, max, oks})}, Nt.State{m, gs, pg, max, oks}, ps):
+  match e:
+    case S.Pass{_, _, _, _}:
+      ({==}, h)
+
+def scan.size.if(b: Bool, +m: S.Ws(), +gs: S.Ws(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +lo: Nat, +hi: Nat, +x: Nat, +top: Nat, +e: {Bm.Scan.right(m, lo, hi, x, top, Nat.mul(pg, Nt.Page.words())) == b : Bool}) ->
+  Sized(Bool.pick(Maybe<&2, Bm.Entry>, b, Some{Bm.Scan.done(S.Pass.steps(Bm.Many(Nat.mul(pg, Nt.Page.words())), S.Pass{m, top, x, False{}}, lo, hi), Nt.State{m, gs, pg, max, oks})}, None{}), Nt.State{m, gs, pg, max, oks}, [Sp.Spot{lo, Nat.sub(hi, lo)}, Sp.Spot{x, Nat.sub(Nat.mul(pg, Nt.Page.words()), x)}]):
+  match b:
+    case True{}:
+      +end = Nat.mul(pg, Nt.Page.words())
+      +a1 = Nat.is_le(2n, lo) && Nat.is_le(lo, hi)
+      +b1 = Nat.is_le(hi, x) && Nat.is_le(x, top)
+      +c1 = Bm.Steps.ok(Bm.Many(end), S.Pass{m, top, x, False{}}, lo, hi, end)
+      +r = K.and.r(a1, b1 && (Nat.is_le(top, end) && c1), e)
+      +lh = K.and.r(Nat.is_le(2n, lo), Nat.is_le(lo, hi), K.and.l(a1, b1 && (Nat.is_le(top, end) && c1), e))
+      +hx = K.and.l(Nat.is_le(hi, x), Nat.is_le(x, top), K.and.l(b1, Nat.is_le(top, end) && c1, r))
+      +xt = K.and.r(Nat.is_le(hi, x), Nat.is_le(x, top), K.and.l(b1, Nat.is_le(top, end) && c1, r))
+      +te = K.and.l(Nat.is_le(top, end), c1, K.and.r(b1, Nat.is_le(top, end) && c1, r))
+      +xe = K.le.trans(x, top, end, xt, te)
+      done.size(S.Pass.steps(Bm.Many(end), S.Pass{m, top, x, False{}}, lo, hi), m, gs, pg, max, oks, [Sp.Spot{lo, Nat.sub(hi, lo)}, Sp.Spot{x, Nat.sub(end, x)}], (ends(lo, hi, end, lh, K.le.trans(hi, x, end, hx, xe)), (ends(x, end, end, xe, K.le.refl(end)), Unit{})))
+    case False{}:
+      Unit{}
+
+def slide.size.if(b: Bool, +m: S.Ws(), +gs: S.Ws(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +e: {Bm.Slide.right(m, i, j, to, top, Nat.mul(pg, Nt.Page.words())) == b : Bool}) ->
+  Sized(Bool.pick(Maybe<&2, Bm.Entry>, b, Some{Bm.Entry{[Nt.Wd.adr{Nat.add(Nat.sub(top, i), i)}, Nt.Wd.adr{Nat.add(Nat.sub(top, i), j)}], Nt.State{Bm.Down(Nat.sub(top, i), Nat.sub(i, j), to, top, m, i, j), gs, pg, max, oks}}}, None{}), Nt.State{m, gs, pg, max, oks}, [Sp.Spot{j, Nat.sub(top, j)}]):
+  match b:
+    case True{}:
+      +end = Nat.mul(pg, Nt.Page.words())
+      +a1 = Nat.is_le(2n, j) && Nat.is_le(j, i)
+      +b1 = Nat.is_le(i, top) && Nat.is_le(top, end)
+      +c1 = ((Nat.is_le(1n, to) && Nat.is_le(Nat.sub(i, j), to)) && Nat.is_le(to, top)) && Bm.Asks.ok(Nat.sub(top, i), m, i)
+      +ji = K.and.r(Nat.is_le(2n, j), Nat.is_le(j, i), K.and.l(a1, b1 && c1, e))
+      +t = K.and.l(b1, c1, K.and.r(a1, b1 && c1, e))
+      ({==}, (ends(j, top, end, K.le.trans(j, i, top, ji, K.and.l(Nat.is_le(i, top), Nat.is_le(top, end), t)), K.and.r(Nat.is_le(i, top), Nat.is_le(top, end), t)), Unit{}))
+    case False{}:
+      Unit{}
+
+def scan.size.at(w: Nt.Wd, s: Nt.State) -> Sized(Bm.Scan.entry([w], s), s, Bm.Rt.writes(11n, [w], s)):
+  match w s:
+    case Nt.Wd.adr{+x} Nt.State{+m, +gs, +pg, +max, +oks}:
+      scan.size.if(Bm.Scan.right(m, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.from())), Bm.Adr(Nt.Mem.get(gs, Nt.Reg.to())), x, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.top())), Nat.mul(pg, Nt.Page.words())), m, gs, pg, max, oks, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.from())), Bm.Adr(Nt.Mem.get(gs, Nt.Reg.to())), x, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.top())), {==})
+    case Nt.Wd.ptr{_, _, _, _} _:
+      Unit{}
+    case Nt.Wd.ctor{_} _:
+      Unit{}
+    case Nt.Wd.odd{_} _:
+      Unit{}
+    case Nt.Wd.lab{_} _:
+      Unit{}
+    case Nt.Wd.rfl{} _:
+      Unit{}
+    case Nt.Wd.opq{} _:
+      Unit{}
+    case Nt.Wd.nil{} _:
+      Unit{}
+    case Nt.Wd.nat{_} _:
+      Unit{}
+    case Nt.Wd.word{_, _} _:
+      Unit{}
+    case Nt.Wd.u32{_} _:
+      Unit{}
+    case Nt.Wd.fun{_} _:
+      Unit{}
+    case Nt.Wd.exp{_} _:
+      Unit{}
+    case Nt.Wd.none{} _:
+      Unit{}
+    case Nt.Wd.hdr{_, _} _:
+      Unit{}
+    case Nt.Wd.fwd{_} _:
+      Unit{}
+    case Nt.Wd.num{_} _:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _} _:
+      Unit{}
+    case Nt.Wd.flat{_, _} _:
+      Unit{}
+    case Nt.Wd.slot{_, _} _:
+      Unit{}
+    case Nt.Wd.raw{_} _:
+      Unit{}
+
+def scan.size.long(w: Nt.Wd, +v: Nt.Wd, +r: S.Ws(), +s: Nt.State) -> Sized(Bm.Scan.entry(Con{w, Con{v, r}}, s), s, Bm.Rt.writes(11n, Con{w, Con{v, r}}, s)):
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.adr{_}:
+      Unit{}
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def scan.size(ws: S.Ws(), +s: Nt.State) -> Sized(Bm.Scan.entry(ws, s), s, Bm.Rt.writes(11n, ws, s)):
+  match ws:
+    case Nil{}:
+      Unit{}
+    case [+w]:
+      scan.size.at(w, s)
+    case Con{+w, Con{+v, +r}}:
+      scan.size.long(w, v, r, s)
+
+def slide.size.to(w: Nt.Wd, +i: Nat, s: Nt.State) -> Sized(Bm.Slide.entry([Nt.Wd.adr{i}, w], s), s, Bm.Rt.writes(12n, [Nt.Wd.adr{i}, w], s)):
+  match w s:
+    case Nt.Wd.adr{+j} Nt.State{+m, +gs, +pg, +max, +oks}:
+      slide.size.if(Bm.Slide.right(m, i, j, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.to())), Bm.Adr(Nt.Mem.get(gs, Nt.Reg.top())), Nat.mul(pg, Nt.Page.words())), m, gs, pg, max, oks, i, j, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.to())), Bm.Adr(Nt.Mem.get(gs, Nt.Reg.top())), {==})
+    case Nt.Wd.ptr{_, _, _, _} _:
+      Unit{}
+    case Nt.Wd.ctor{_} _:
+      Unit{}
+    case Nt.Wd.odd{_} _:
+      Unit{}
+    case Nt.Wd.lab{_} _:
+      Unit{}
+    case Nt.Wd.rfl{} _:
+      Unit{}
+    case Nt.Wd.opq{} _:
+      Unit{}
+    case Nt.Wd.nil{} _:
+      Unit{}
+    case Nt.Wd.nat{_} _:
+      Unit{}
+    case Nt.Wd.word{_, _} _:
+      Unit{}
+    case Nt.Wd.u32{_} _:
+      Unit{}
+    case Nt.Wd.fun{_} _:
+      Unit{}
+    case Nt.Wd.exp{_} _:
+      Unit{}
+    case Nt.Wd.none{} _:
+      Unit{}
+    case Nt.Wd.hdr{_, _} _:
+      Unit{}
+    case Nt.Wd.fwd{_} _:
+      Unit{}
+    case Nt.Wd.num{_} _:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _} _:
+      Unit{}
+    case Nt.Wd.flat{_, _} _:
+      Unit{}
+    case Nt.Wd.slot{_, _} _:
+      Unit{}
+    case Nt.Wd.raw{_} _:
+      Unit{}
+
+def slide.size.at(v: Nt.Wd, +w: Nt.Wd, +s: Nt.State) -> Sized(Bm.Slide.entry([v, w], s), s, Bm.Rt.writes(12n, [v, w], s)):
+  match v:
+    case Nt.Wd.adr{+i}:
+      slide.size.to(w, i, s)
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def slide.size.one(w: Nt.Wd, +s: Nt.State) -> Sized(Bm.Slide.entry([w], s), s, Bm.Rt.writes(12n, [w], s)):
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.adr{_}:
+      Unit{}
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def slide.size.long2(w: Nt.Wd, +i: Nat, +v: Nt.Wd, +r: S.Ws(), +s: Nt.State) -> Sized(Bm.Slide.entry(Con{Nt.Wd.adr{i}, Con{w, Con{v, r}}}, s), s, Bm.Rt.writes(12n, Con{Nt.Wd.adr{i}, Con{w, Con{v, r}}}, s)):
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.adr{_}:
+      Unit{}
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def slide.size.long(u: Nt.Wd, +w: Nt.Wd, +v: Nt.Wd, +r: S.Ws(), +s: Nt.State) -> Sized(Bm.Slide.entry(Con{u, Con{w, Con{v, r}}}, s), s, Bm.Rt.writes(12n, Con{u, Con{w, Con{v, r}}}, s)):
+  match u:
+    case Nt.Wd.adr{+i}:
+      slide.size.long2(w, i, v, r, s)
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def slide.size(ws: S.Ws(), +s: Nt.State) -> Sized(Bm.Slide.entry(ws, s), s, Bm.Rt.writes(12n, ws, s)):
+  match ws:
+    case Nil{}:
+      Unit{}
+    case [+w]:
+      slide.size.one(w, s)
+    case [+v, +w]:
+      slide.size.at(v, w, s)
+    case Con{+u, Con{+w, Con{+v, +r}}}:
+      slide.size.long(u, w, v, r, s)
+
+def size.slide(b: Bool, +u: Nat, +ws: S.Ws(), +s: Nt.State, +e: {Nat.is_eq(u, 12n) == b : Bool}, h: {b == True{} : Bool}) -> Sized(Bool.pick(Maybe<&2, Bm.Entry>, b, Bm.Slide.entry(ws, s), Some{Bm.Entry{ws, s}}), s, Bm.Rt.writes(u, ws, s)):
+  match b:
+    case True{}:
+      %Equal.sym(Nat, u, 12n, K.eq.nat(u, 12n, e)) : Sized(Bm.Slide.entry(ws, s), s, Bm.Rt.writes(_, ws, s))
+      slide.size(ws, s)
+    case False{}:
+      K.ff(Sized(Some{Bm.Entry{ws, s}}, s, Bm.Rt.writes(u, ws, s)), h)
+
+def size.scan(b: Bool, +u: Nat, +ws: S.Ws(), +s: Nt.State, +e: {Nat.is_eq(u, 11n) == b : Bool}, h: {(b || Nat.is_eq(u, 12n)) == True{} : Bool}) ->
+  Sized(Bool.pick(Maybe<&2, Bm.Entry>, b, Bm.Scan.entry(ws, s), Bool.pick(Maybe<&2, Bm.Entry>, Nat.is_eq(u, 12n), Bm.Slide.entry(ws, s), Some{Bm.Entry{ws, s}})), s, Bm.Rt.writes(u, ws, s)):
+  match b:
+    case True{}:
+      %Equal.sym(Nat, u, 11n, K.eq.nat(u, 11n, e)) : Sized(Bm.Scan.entry(ws, s), s, Bm.Rt.writes(_, ws, s))
+      scan.size(ws, s)
+    case False{}:
+      size.slide(Nat.is_eq(u, 12n), u, ws, s, {==}, h)
+
+# FACT: the function f with a mark
+def sized(f: Nt.Fn, +ws: S.Ws(), +s: Nt.State, h: {Ck.Is.bulk(f) == True{} : Bool}) -> Sized(Bm.Fn.entry(f, ws, s), s, Bm.Fn.writes(f, ws, s)):
+  match f:
+    case Nt.Fn.rt{+u}:
+      size.scan(Nat.is_eq(u, 11n), u, ws, s, {==}, h)
+    case Nt.Fn.def{+a, +b, +c}:
+      K.ff(Sized(Bm.Fn.entry(Nt.Fn.def{a, b, c}, ws, s), s, Bm.Fn.writes(Nt.Fn.def{a, b, c}, ws, s)), h)

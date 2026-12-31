@@ -1,5 +1,7 @@
 # makes src/Compiler/Runtime/proofs/checked_high.bend. Run it from the root of the repo: python3 handover/inside/checked_high.py
-import re
+import re,sys
+sys.dont_write_bytecode=True
+from ck import called
 IM=open('src/Compiler/Native/impl.bend').read()
 wd=[(m[1],m[2].count(':')) for m in re.finditer(r'(?m)^  (Wd\.\w+)\{(.*)\}$',IM[IM.index('type Wd is'):IM.index('def Wd.is_data')])]
 def pats(k): return '{'+', '.join(['_']*k)+'}'
@@ -18,6 +20,9 @@ import ../../Native/impl.bend as Nt
 import ../../Native/proofs/checked.bend as Ck
 import ./gc_spec.bend as Sp
 import ./gc_lin.bend as L
+import ../../Native/proofs/same_res.bend as Sm
+import ./bulk_mark.bend as Bm
+import ./bulk_kept.bend as Bk
 
 def End(+p: Nat) -> Nat:
   Nat.mul(p, Nt.Page.words())
@@ -492,6 +497,65 @@ def r.goto(d: Maybe<&2, Nt.Fun>, +n: Nat, +p: Nat, -f: Nt.Ins -> Nt.Res, -g: Nt.
 # The runs
 # --------
 ''')
+G='@+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res'
+GG=f'go: {G}, go2: {G}, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> @+fit: Fit(p, s) -> Both(p, go(ws)(s), go2(ws)(s))'
+o.append(f'''# the places of a mark are all in the memory
+def spots({VS}, ps: List<&2, Sp.Spot>, +end: Nat, +l: Sp.Le(end, End(p)), i: Bk.Inside(ps, end)) -> {{Ck.Spots.ok({O}, ps) == Ck.Spots.ok({H}, ps) : Bool}}:
+  match ps i:
+    case Nil{{}} _:
+      {{==}}
+    case Con{{Sp.Spot{{+a, +n}}, +r}} Tuple{{+a1, +i1}}:
+      %puts({V}, a, n, K.le.trans(Nat.add(n, a), end, End(p), a1, l)) : {{(Ck.Puts.ok({O}, a, n) && Ck.Spots.ok({O}, r)) == (_ && Ck.Spots.ok({H}, r)) : Bool}}
+      %spots({V}, r, end, l, i1) : {{(Ck.Puts.ok({O}, a, n) && Ck.Spots.ok({O}, r)) == (Ck.Puts.ok({O}, a, n) && _) : Bool}}
+      {{==}}
+
+def fit.sizes(+p: Nat, pg: Nat, max: Nat, u: Nt.State, z: {{Bk.Sizes(u) == (pg, (max, Oks(u))) : Nat & (Nat & List<&2, Bool>)}}, f: Sp.Le(pg, p), g: Sp.Le(max, p)) -> Fit(p, u):
+  match u:
+    case Nt.State{{+m, +gs, +pg2, +max2, +oks}}:
+      ((%Equal.sym(Nat, pg2, pg, Equal.cong(Nat & (Nat & List<&2, Bool>), Nat, t => Pages(t), (pg2, (max2, oks)), (pg, (max, oks)), z)) : Sp.Le(_, p); f), (%Equal.sym(Nat, max2, max, Equal.cong(Nat & (Nat & List<&2, Bool>), Nat, t => Most(t), (pg2, (max2, oks)), (pg, (max, oks)), z)) : Sp.Le(_, p); g))
+
+def m.pick(b: Bool, +p: Nat, +r: Nt.Res, h: Fitted(p, r)) -> Both(p, Bool.pick(Nt.Res, b, r, Nt.Res.wrong{{}}), Bool.pick(Nt.Res, b, r, Nt.Res.wrong{{}})):
+  match b:
+    case True{{}}:
+      ({{==}}, h)
+    case False{{}}:
+      {U}
+
+def m.res(+b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, -q: Nt.Res, h: Both(p, r, q)) -> Both(p, Bool.pick(Nt.Res, b && Sm.Same(all, r), r, Nt.Res.wrong{{}}), Bool.pick(Nt.Res, b && Sm.Same(all, q), q, Nt.Res.wrong{{}})):
+  (+e, f) = h
+  %e : Both(p, Bool.pick(Nt.Res, b && Sm.Same(all, r), r, Nt.Res.wrong{{}}), Bool.pick(Nt.Res, b && Sm.Same(all, _), _, Nt.Res.wrong{{}}))
+  m.pick(b && Sm.Same(all, r), p, r, f)
+
+def m.run({VS}, e: Maybe<&2, Bm.Entry>, s: Nt.State, +ps: List<&2, Sp.Spot>, +all: Nt.Res, k: Bk.Sized(e, s, ps), f: Fit(p, s), {GG}) -> Both(p, Ck.Mark.run(e, Ck.Spots.ok({O}, ps), all, go), Ck.Mark.run(e, Ck.Spots.ok({H}, ps), all, go2)):
+  match e s k f:
+    case Some{{Bm.Entry{{+ws, +u}}}} Nt.State{{+m, +gs, +pg, +max, +oks}} Tuple{{+z, +i}} Tuple{{+f1, +f2}}:
+      %spots({V}, ps, Nat.mul(pg, Nt.Page.words()), mul.le(pg, p, Nt.Page.words(), f1), i) : Both(p, Ck.Mark.run(Some{{Bm.Entry{{ws, u}}}}, Ck.Spots.ok({O}, ps), all, go), Ck.Mark.run(Some{{Bm.Entry{{ws, u}}}}, _, all, go2))
+      m.res(Ck.Spots.ok({O}, ps), p, all, go(ws)(u), go2(ws)(u), h(ws)(u)(fit.sizes(p, pg, max, oks, u, z, f1, f2)))
+    case None{{}} _ _ _:
+      {U}
+
+def call.if(b: Bool, {VS}, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, +e: {{Ck.Is.bulk(f) == b : Bool}}, +fit: Fit(p, s), {GG}) -> Both(p, Ck.Call.if(b, {O}, f, ws, s, all, go), Ck.Call.if(b, {H}, f, ws, s, all, go2)):
+  match b:
+    case True{{}}:
+      m.run({V}, Bm.Fn.entry(f, ws, s), s, Bm.Fn.writes(f, ws, s), all, Bk.sized(f, ws, s, e), fit, go, go2, h)
+    case False{{}}:
+      h(ws)(s)(fit)
+
+# a call, also one that comes to a mark
+def call({VS}, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, +fit: Fit(p, s), {GG}) -> Both(p, Ck.Call.run({O}, f, ws, s, all, go), Ck.Call.run({H}, f, ws, s, all, go2)):
+  call.if(Ck.Is.bulk(f), {V}, f, ws, s, all, {{==}}, fit, go, go2, h)
+''')
+P2='Nat & (Nat & List<&2, Bool>)'
+o[-1]=o[-1].replace(f'def fit.sizes(+p: Nat, pg: Nat, max: Nat, u: Nt.State, z: {{Bk.Sizes(u) == (pg, (max, Oks(u))) : {P2}}},',f'''def Pages(t: {P2}) -> Nat:
+  (a, _) = t
+  a
+
+def Most(t: {P2}) -> Nat:
+  (_, b) = t
+  (c, _) = b
+  c
+
+def fit.sizes(+p: Nat, +pg: Nat, +max: Nat, +oks0: List<&2, Bool>, u: Nt.State, +z: {{Bk.Sizes(u) == (pg, (max, oks0)) : {P2}}},''').replace('(pg2, (max2, oks)), (pg, (max, oks)), z)','(pg2, (max2, oks)), (pg, (max, oks0)), z)')
 N='Nt.Wds.snoc(ls, w)'
 E=lambda r,e:f'Ck.State.exp({r}, s, {e}, ls)'
 SS=lambda r:f'Ck.State.exps({r}, s, es, ls)'; ST=lambda r:f'Ck.State.test({r}, s, t, x, y, ls)'
@@ -530,8 +594,10 @@ def arms(n):
     fl=lambda x:f'Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), {x}, w), s)'
     q=Tb('state',fl(E(O,'a')),fl(E(H,'a')),f'(Equal.cong({MW}, Maybe<&2, Nt.State>, z => {fl("z")}, {E(O,"a")}, {E(H,"a")}, {ee("a")}), flat.of(Nt.Flat.set(Nt.State.flat(s), {E(O,"a")}, w), s, p, fit))','u',d2)
     A.append(('flat_set{+a, +e, +d}',word('e','w',q)[2]))
-    def code(F,q): return T('code',lambda r:f'Nt.Fun.code(Nt.Fun.find(fs, {F}), List.length(&2, Nt.Wd, ws))',None,'b',q)
+    def code(F,q,own=0): return T('code',lambda r:f'Nt.Fun.code({"Nt.Fun" if own else "Ck.Plain"}.find(fs, {F}), List.length(&2, Nt.Wd, ws))',None,'b',q)
     ir=(f'Ck.Ins.run({O}, q, b, ws, s, fs)',f'Ck.Ins.run({H}, q, b, ws, s, fs)',f'ins({V}, q, b, ws, s, fs, fit)')
+    go=lambda r:f'+ws2 => +s0 => Ck.Ins.run({r}, q, b, ws2, s0, fs)'; cal=lambda r:f'Ck.Call.run({r}, Nt.Fn.rt{{f}}, ws, s, Nt.Ins.run(q, b, ws, s, fs), {go(r)})'
+    ic=(cal(O),cal(H),f'call({V}, Nt.Fn.rt{{f}}, ws, s, Nt.Ins.run(q, b, ws, s, fs), fit, {go(O)}, {go(H)}, +ws2 => +s0 => +fit0 => ins({V}, q, b, ws2, s0, fs, fit0))')
     def fix(z):
         l=lambda t,a:f'Nt.Res.fix({t}, {a}, w => {d[0]}, z => {z[0]})'; r=lambda t,a:f'Nt.Res.fix({t}, {a}, w => {d[1]}, z => {z[1]})'
         L0=l(ST(O),E(O,'a'))
@@ -539,10 +605,10 @@ def arms(n):
     if n=='0n':
         A+=[('call{_, _, _}',U),('fix{+t, +x, +y, +a, _, _, +d}',fix(('Nt.Res.more{}','Nt.Res.more{}',U))),('jump{_, _}',U),('goto{_, _}',U)]
     else:
-        A.append(('call{+f, +es, +d}',words(code('Nt.Fn.rt{f}',Tb('then',ir[0],ir[1],ir[2],'w => u',du)))[2]))
+        A.append(('call{+f, +es, +d}',words(code('Nt.Fn.rt{f}',Tb('then',ic[0],ic[1],ic[2],'w => u',du),1))[2]))
         A.append(('fix{+t, +x, +y, +a, +f, +es, +d}',fix(words(code('Nt.Fn.rt{f}',Tb('need',ir[0],ir[1],ir[2],'w => u',du))))))
         A.append(('jump{+f, +es}',words(code('f',ir))[2]))
-        g='Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws)'
+        g='Ck.Plain.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws)'
         go=(f'Nt.Res.goto({g}, b => {ir[0]})',f'Nt.Res.goto({g}, b => {ir[1]})',f'r.goto({g}, p, {lam("b",ir)})')
         A.append(('goto{+i, +es}',words(word('i','x',go))[2]))
     A.append(('ret{+e}',word('e','w',('Nt.Res.ret{w, s}','Nt.Res.ret{w, s}','({==}, fit)'))[2])); A.append(('trap{}',U))
