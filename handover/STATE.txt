@@ -1,4 +1,4 @@
-STATE of wip/simspirv, 31 December 21:08 UTC. Files are in src/Targets/Spirv/Build/proofs unless said.
+STATE of wip/simspirv, 31 December 21:13 UTC. Files are in src/Targets/Spirv/Build/proofs unless said.
 GOAL. Decide.law(Way.enters) of lanes_lane.bend: in the pass in which a free helper lane finds an offer for it on the boards, it enters the frame
   of the offer and has turns, or the offer was dropped and it rests; and the state is right after it.
   It is `enters` of lanes_enter_decides.bend, from two statements of that file: Runs.law (how the pass runs: Good or Rest of lanes_left_law.bend)
@@ -12,16 +12,14 @@ DONE, all on the base wip/lanesbase 2415c22c4, our solver, 0 refused, 0 unknown,
   lanes_kept_back / lanes_enter_back / lanes_enter_links (words before Kept.code from those after it), lanes_enter_vars.
   8c, W4 and the link with marks were done earlier: handover/state-simspirv.txt has the numbers.
 OPEN
-  1 Runs.law: only the taking apart of Seen (lanes_left_law) into the premises of `whole`. Nothing hard is left.
-  2 Place, named premise `place` of `whole`: the function of the frame of an offer of the program has a place (Lr.Place.at). True by
+  1 Runs.law is PROVEN from Place.law: `runs` of lanes_enter_runs.bend, 6961 of 6961 (with its own Seen, for the base). lanes_enter_decides must take it.
+  2 Place.law of lanes_enter_runs.bend, the one premise of Runs.law: the function of the frame of an offer of the program has a place (Lr.Place.at). True by
     All.real (Own.real -> G.Fine: Nc.Frame.beside finds its block) and N.Loaded (ProgEnv: BodiesIn). Nobody has the lemma yet; near rolemsg's lanes_linked.
   3 After.law: not begun. 4 One real state for `fresh` and `again` (lanes_enter_whole) together.
   lanes_enter_decides makes no book on the base: it uses Ll.Now of lanes_left_law, which lanesboard brings to the base (We.Since is gone there).
 NEXT
-  1 lanes_enter_runs.bend: match h = La.Here{t, d, l, w0, most, a, j, _}, t = N.Turn{N.Prog{pb,n,y,top,two,ms},q,s,r,e,w}. l = 0 contradicts Way.enters
-    (lanes_enter_way `says`, first part). Mid.on and Mid.off give Others.now, Read.now, Deal.now, Read.pieces, Banks.now (r < 2); lane by
-    lanes_reads `lane.at`, `now.of` of lanes_enter_seen. Mid.stop: the boards are quiet (lanes_reads quiet.at, shut.alt), so Goes is False.
-    Machine facts by lanes_left_given `given`, `free`; view v and the epoch from the link 47 in Seen; X.Goes by lanes_enter_way `goes`.
+  1 Good and Now of lanes_left_law.bend have one part more (Phase.code, by `topped` of lanes_top_phase.bend, wip/lanesboard): give it in `good` of
+    lanes_enter_whole.bend and lanes_enter_ready.bend; then lanes_enter_decides.bend with `runs` and `both` of lanes_enter_runs.bend.
   2 lanes_place.bend: Nc.Frame.beside(k,bs,..) == Some -> Fl.Block.find(bs,f) is Some -> a body in the Source -> Place.at (Link/proofs/contracts ProgEnv).
   3 After.law: Behind for this pass and then `quiet`/`tail`/`turn` of lanes_lane_quiet.bend (wip/lanesmajor 18d88da2c), `keeps` of lanes_turn_keeps.bend
     (wip/rest-root 1433c1271), `saved` of lanes_save_keeps.bend, `sizes` of lanes_sizes_on.bend (wip/simflow); the cells by Cells.step of
