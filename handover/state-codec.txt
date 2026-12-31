@@ -20,7 +20,7 @@ A COLLECTION OF A ROLE (collect.bend; P = src/Targets/shared/roles/proofs)
 - alloc_here.bend: Rt.alloc of a main between two steps, over Free.at, Table.at, Floor.at and Next.holds, with any number of steps (alloc); its premise `other` follows from Main.built (other).
 - NOT in it: a helper (work_room, work_collect of workroom; enter_* of simwasm), and the first row of a main, before any other step (collect_start.first.run and collect_room.first.heap are there for it).
 - FAST CHECK: handover/tools/ask2.sh NAME judges the book of only what a file reaches, in about 10 seconds; it takes collect_talk and collect_here too.
-- The whole book: at b2d00616, 115,525 of 115,525 defs found by our own solver (THREADS=2, FRESH=1).
+- The whole book: at 53184719, 115,577 of 115,577 defs found by our own solver (THREADS=2, FRESH=1).
 - collect_talk.bend makes no book with tools/check.ts (template main.fine~memory, as own_*): use ask2.sh, or the whole book.
 
 SINCE THE MOVE TO A MACHINE OF ITS OWN (this part rules over the older text below)
