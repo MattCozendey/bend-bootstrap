@@ -2,7 +2,7 @@
 
 **`feature/refactor-2` does not merge until everything in this file is done. No part is optional, and no part moves to a later PR.**
 
-**STATUS (2026-12-31, 20:48 UTC): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
+**STATUS (2026-12-31, 20:52 UTC): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
 
 `AGENTS.md` and `README.md` rule over this file. Where this file and `HANDOFF.md`, `HANDOFF2.md`, `REWRITE.md` or `TODO.md` disagree about this merge, this file rules.
 
@@ -14,7 +14,7 @@ Words used here:
 
 ## 0. State and how to go on
 
-**State of 2026-12-31, 20:48 UTC. The main session updates this section with every push.** The work runs in cloud sessions: one main session that decides and joins, 28 sessions with one track each, and two helpers. Whoever is done is closed (`rolemsg` so far); the aim is about 20. The usage limit stopped all of them once today (17:00 to 19:10 UTC). At 20:40 UTC the weekly limit gave a warning too: it resets on 2027-01-01 at 19:00 UTC. If they stand still: wait for the reset, then send each session a message. If they are gone, start new ones from the branches below: all their work is pushed.
+**State of 2026-12-31, 20:52 UTC. The main session updates this section with every push.** The work runs in cloud sessions: one main session that decides and joins, 28 sessions with one track each, and two helpers. Whoever is done is closed (`rolemsg` so far); the aim is about 20. The usage limit stopped all of them once today (17:00 to 19:10 UTC). At 20:40 UTC the weekly limit gave a warning too: it resets on 2027-01-01 at 19:00 UTC. If they stand still: wait for the reset, then send each session a message. If they are gone, start new ones from the branches below: all their work is pushed.
 
 **Where everything is, all on GitHub:**
 
@@ -57,7 +57,7 @@ CI is red and stays red until the last steps: `frozen/laws.txt` has the old name
 |---|---|
 | Checked version in the PR | 178,399 of 178,399 with the newer solver |
 | Pair WASM + SPIR-V | 99% |
-| GPU code of the lanes | 98%, final code is `d11f0b333` on `wip/stop`; its gate, its 2% numbers and one question on memory (below) are open |
+| GPU code of the lanes | 98%, final code is `dd27accc4` on `wip/stop` (one condition more than `d11f0b333`, see below); its random runs, its gate and its 2% numbers are open |
 | Text of the rules (the state of all lanes) | 97%, one very small commit is coming |
 | A turn does not disturb the other lanes | 93% |
 | Kinds of turns | 68%, none proven from start to end |
@@ -70,7 +70,7 @@ CI is red and stays red until the last steps: `frozen/laws.txt` has the old name
 2. **The one link for all** is `6f51692f7` on `wip/linkgo` (the links of `workroom` and `turnsend` with the pages that nobody asked for: 13,218 of 13,218 in one book of its own; no whole book yet).
 3. **The joined book.** `wip/codec` `9d713624b` builds: 203,757 definitions. It does not fit in one session of the solver (4 GB), so judge a joined book IN PARTS of at most 70,000 definitions (`split.ts`). Of the first 5,970 answers 128 are refused: 92 in the old files `Link/proofs/quiet_*`, which the new link has no more, 20 in `lanes_adopt_real`, the others in `lanes_still_*`, `lanes_idle_*`, `lanes_boots_question`, `lanes_asks_walk`, `lanes_areas_real`. `7716688ff` does NOT build (`lanes_own_notes.bend:138`). The next round is on the one base.
 4. **The first complete kind of turn** is `joins`: proven from five named laws in `lanes_joins_law.bend`; `simflow` holds that file. Own: `simrow`. Lens: helper on `wip/rest-root`. Comes: `simsteps` and `simflow`. After: `simflow`. Count: `simrole`.
-5. **Question on the code** (`stop`, `lanesheap`): while the program is parked, other work of the first lane that wants an array of more than one page adds 128 pages to the count of the arrays and then gives up. No wrong value. If a run with the memory of `Spirv.need` can fail by it, the code needs a small repair; if not, it stays.
+5. **A fault in the GPU code, seen in a run and repaired** (`dd27accc4`, `Arrays` in `Machine/group.bend`). While the program was parked, each other work of the first lane that wanted an array of more than one page added 128 pages to the count of the arrays, and nothing took them back. With 8 such works and 330 pages the program did not end within 10 seconds (`handover/stop/leak.bend` on `wip/stop`). Now such a lane gives up before it asks. The 8 runs after the repair came out right; the larger checks run now. The one base must have this commit; `simrole` is asked to merge it. On `d11f0b333`: about 8,900 random runs and state cases with 0 bad, book 111,271 of 111,271, and the product gate had only the 9 known red lines.
 
 ### Proven once for every kind of turn: use it, do not prove it again
 
