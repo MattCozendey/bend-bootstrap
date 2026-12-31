@@ -116,6 +116,10 @@ import ./Targets/shared/roles/proofs/next_call.bend as RolesNextCall
 import ./Targets/shared/roles/proofs/source_call.bend as RolesSourceCall
 import ./Targets/shared/roles/proofs/role_round.bend as RolesRound
 import ./Targets/shared/roles/proofs/hook_source.bend as RolesHookSource
+import ./Targets/shared/roles/proofs/helper_answer.bend as RolesHelperAnswer
+import ./Targets/shared/roles/proofs/answer_law.bend as RolesAnswerLaw
+import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
+import ./Targets/shared/roles/proofs/frames_over.bend as RolesFramesOver
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
@@ -210,6 +214,8 @@ import ./Targets/shared/roles/proofs/built.bend as RolesBuilt
 import ./Targets/shared/roles/proofs/run_safe.bend as RolesRunSafe
 import ./Targets/shared/roles/proofs/cut_entry.bend as RolesCutEntry
 import ./Targets/shared/roles/proofs/hook_free.bend as RolesHookFree
+import ./Targets/shared/roles/proofs/hook_found.bend as RolesHookFound
+import ./Targets/shared/roles/proofs/never_end.bend as RolesNeverEnd
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
