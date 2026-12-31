@@ -233,13 +233,13 @@ def Bottom.at(+h: Ss.Here) -> Data:
 # ----
 
 # the numbers that steer main. d: words up to the next offer, c: those after the next collection, m: the most words of an offer.
-# They change no result. The code adds d or c to an address, so they are small
+# They change no result. The code adds d or c to an address, so they are small. The writer of an offer has room for m words
 def Small(+n: Nat) -> Data:
   Gc.Le(n, U32.to_nat(1073741824))
 
 def Free.at(+h: Ss.Here) -> Data:
   Hp.Ex(Nat, d => Hp.Ex(Nat, c => Hp.Ex(Nat, m => Gc.And(Gc.And(Low.at(h, Ma.Dist.at(), d), Gc.And(Low.at(h, Ma.Carry.at(), c), Low.at(h, Ma.Most.at(), m))),
-    Gc.And(Small(d), Gc.And(Small(c), {Nt.Nat.fits(m) == True{} : Bool}))))))
+    Gc.And(Small(d), Gc.And(Small(c), Gc.Le(m, Ma.Offer.words())))))))
 
 # what main keeps in its low words and slots while the offers of rs wait. t: only its cells, offers and calls are read
 def Main.keeps(r: Role, +rs: List<&2, Row>, +t: Ro.Talk, +h: Ss.Here) -> Data:
