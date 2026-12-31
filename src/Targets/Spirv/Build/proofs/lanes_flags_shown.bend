@@ -19,6 +19,7 @@ import ./lanes_walk.bend as Lw
 import ./lanes_quiet.bend as S
 import ./lanes_quiet_proof.bend as Qp
 import ./lanes_quiet_choice.bend as Qc
+import ./lanes_quiet_only.bend as Qo
 import ../../../../Compiler/Native/impl.bend as Nt
 
 def Seven() -> Fl.Val:
@@ -56,3 +57,10 @@ def walk() -> Sigma<P.Fs(), us => {G7() == P.On(us, Nil{}) : P.Fs()} & (@+gs: P.
 # With False the offer of F is given up at the end of the block
 def gives.up() -> Hp.Ex(Fl.State, v => Hp.Ex(Ss.Call, e => Gc.And(Fg.Goes(1n, Lf.Both(Lf.Back()), Fl.Step.ret(Lf.Both(Lf.Back()), Fl.Val.opq{}, [Fl.Frame{Lf.F(), Held(False{})}]), v), {Ss.Tail.call(v) == Some{e} : Maybe<&2, Ss.Call>}))):
   Qc.gives.up()(Lf.Both(Lf.Back()), Lf.F(), Held(False{}), Block(), {==}, {==}, {==}, Seven(), Nil{}, 1n, End(), Ss.Call.done{Seven()}, {==}, {==})
+
+# With False the block of F gets stuck, for the helper and for the owner
+def Halts() -> Fl.Block:
+  Fl.Block{Lf.F(), Fl.Way.frame{}, 2n, Fl.Code.mat{Fl.Atom.loc{1n}, Nt.Name.bool(True{}), Fl.Code.push{Lf.G(), [Fl.Atom.loc{0n}], Fl.Code.jump{Lf.H(), Nil{}}}, Fl.Code.stuck{}}}
+
+def only() -> Qo.Bad(Lf.Both(Fl.Code.stuck{}), Fl.Step.ret(Lf.Both(Fl.Code.stuck{}), Seven(), [Fl.Frame{Lf.F(), Held(False{})}])):
+  Qo.only()(Lf.Both(Fl.Code.stuck{}), Lf.F(), Held(False{}), Halts(), {==}, {==}, {==}, Seven(), Nil{}, 1n, Fl.State{Fl.Code.stuck{}, Fl.Val.con{Fl.Val.opq{}, Held(False{})}, Nil{}}, {==}, {==}, {==})
