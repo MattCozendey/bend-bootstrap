@@ -273,6 +273,8 @@ import ./Targets/Pair/proofs/coord_same.bend as PairCoordSame
 import ./Targets/shared/roles/proofs/work_law.bend as RolesWorkLaw
 import ./Targets/shared/roles/proofs/main_law.bend as RolesMainLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
+import ./Targets/shared/roles/proofs/work_stuck.bend as RolesWorkStuck
+import ./Targets/shared/roles/proofs/work_all.bend as RolesWorkAll
 import ./Targets/shared/roles/proofs/work_here.bend as RolesWorkHere
 import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
 import ./Targets/shared/roles/proofs/built.bend as RolesBuilt

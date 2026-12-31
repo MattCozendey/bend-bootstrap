@@ -144,11 +144,10 @@ THE HELPER ON SPIR-V (work_law.bend: spirv.step, spirv)
  and most, so it fits Wasm.law of work_step.bend (wip/rolecall) as it is. Small book: 6362 of 6362. Nothing else of the step depends on the machine:
  the machine comes in at goes / is_right of the engine (role_right, roles_right.bend). When one tuning.bend changes alone, both are refused.
 
-THE HELPER WITH THE PROVEN BOUND (work_here.bend, in src/main.bend): step: Work.step.law with `bound` of ends_law.bend, from the laws of the stretches (Source:
- No.Copies of work_notes.bend). wasm, spirv: Work.law of both targets, from Sources and Work.built.law. Work.built.law is proven (worker.wasm, worker.spirv of
- built.bend). Small book with the use of eval.flow in enough of ends_law.bend stubbed (it has no order for it): 10711 found, 2 refused, both that stub.
- Open in Source: Never, Kinds, Next, Stuck. Proven, but each with its own number of steps: enter_law, hook_law (Reply, Refuse), work_block, finish_right, go_law,
- work_rest, answer_law, work_row_law. Source asks for one number for all, so each must be said for a greater number.
-
-THE MAIN WITH THE PROVEN BOUND (main_here.bend): Main.law with `bound` of ends_law.bend; Turns.law is filled by turns.wasm. Open: Main.step.law. Main.built.law is
- proven in built.bend (main.wasm, wip/built). Small book with the same stub of eval.flow: 6677 found, 2 refused, both the stub.
+THE HELPER (work_here.bend): Work.law of both targets, from Never.law and Kinds.law alone. The bound is that of ends_law.bend, Work.built.law is that of built.bend.
+ work_all.bend says all laws of the stretches with one number of steps (All, the sum of theirs), and gives them as often as asked (source).
+ When Never.law and Kinds.law are closed defs: give them to `copies` of work_all.bend; Facts, Stock and Stocks then go, and wasm and spirv take nothing.
+THE MAIN (main_here.bend): Main.law, from Main.step.law alone. Turns.law is turns.wasm of ends_law.bend, Main.built.law is main.wasm of built.bend.
+ simrow makes Main.step.law; then its numbers of steps and bytes go into `main`, and main.here goes.
+CHECK  Small books. work_all: 22715 of 22715. work_here: 24736 found, 2 refused. Both are `enough` of ends_law.bend, where the use of eval.flow is stubbed: the small
+ book can not order that proof. The tool shake.ts must put the files of proofs in the order of src/main.bend; else "expected a def whose body comes before its use".
