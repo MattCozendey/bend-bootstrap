@@ -55,6 +55,7 @@ import ./lanes_now.bend as Nw
 import ../../Link/proofs/ins_step.bend as In
 import ../../Link/proofs/grow.bend as Gw
 import ./lanes_topped.bend as Td2
+import ../../Machine/proofs/board_text.bend as Bt
 import ./lanes_note_law.bend as Nl
 
 # The last entry in the slice
@@ -294,3 +295,80 @@ def top(c: Nat, +k: Nat, +k1: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nu
           (Le.knows(us, vs, G.Watch(), 4294967295, room, {==}, {==}), Le.knows(us, vs, G.Phase(), 0, room, {==}, {==})))))))
     case 1n+(+p) x:
       frame(p, k, k1, vs, v, n, two, start, lim, b, old, r, y, q, room, hc, hk, fq, pg, le, he, hf, hr, hsp, x, Rf.read.in(v, 1, Ls.At(Nl.Spot(b, p)), Td2.slot(v, Nl.Spot(b, p), q, fq, pg, Nl.long.spot(b, p, q, hc, le))))
+
+# The task
+# --------
+
+def misses(j: Nat, +b: Nat, +c: Nat, +x: Nat, +a: Nat, +lo: Gc.Le(1n+b, a), +hi: Gc.Le(Nat.add(j, a), 959n+b)) -> Wa.Misses(j, Td2.Puts(b, c, x), a):
+  match j:
+    case 0n:
+      Unit{}
+    case 1n+(+p):
+      ((K.lt.ne(b, a, K.le.lt(b, a, lo)), (Wa.ne.above(a, Td2.Late(b), K.le.trans(1n+a, 1n+Nat.add(p, a), 959n+b, K.le.right(p, a), hi)), Unit{})),
+        misses(p, b, c, x, 1n+a, Wa.before(1n+b, 1n+a, lo), (%Equal.sym(Nat, Nat.add(p, 1n+a), 1n+Nat.add(p, a), K.add.succ(p, a)) : Gc.Le(_, 959n+b); hi)))
+
+def in.area(+start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +c: Nat, +x: Nat) -> S.Puts.in(Td2.Puts(b, c, x), Wa.Area(S.Space{start, lim, Nat.add(960n, b), old, r, y})):
+  %Equal.sym(Nat, Nat.sub(b, 0n), b, Nl.sub.none(b)) : S.Puts.in(Td2.Puts(b, c, x), [Gc.Spot{_, S.Watch.words()}])
+  (Inl{(K.le.refl(b), Li.le([b], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{960n}, Li.E.v{0n}}, Unit{}, {==}))}, (Inl{(K.le.right(959n, b), K.le.refl(960n+b))}, Unit{}))
+
+def grows(+m: H.Mem(), +b: Nat, +c: Nat, +x: Nat, +hb: Gc.Le(64n, b)) -> Ah.Grows(m, Td2.Mem(m, b, c, x)):
+  +two = {K.le.trans(2n, 64n, b, {==}, hb) : Gc.Le(2n, b)}
+  Inl{Wa.get.other(Td2.Puts(b, c, x), m, Nt.Flat.at(), (Wa.ne.above(Nt.Flat.at(), b, two), (Wa.ne.above(Nt.Flat.at(), Td2.Late(b), K.le.trans(2n, b, Td2.Late(b), two, K.le.right(959n, b))), Unit{})))}
+
+# the counts, as N.Room.now says them
+def spot.count(+b: Nat) -> {Nat.sub(Nl.Spot(b, 0n), 1n) == b : Nat}:
+  Equal.trans(Nat, Nat.sub(Nat.add(b, 0n), 0n), Nat.add(b, 0n), b, Nl.sub.none(Nat.add(b, 0n)), K.add.zero(b))
+
+def spot.late(+b: Nat) -> {Nl.Spot(b, 958n) == Td2.Late(b) : Nat}:
+  Li.eq([b], Nil{}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{958n}}}, Li.E.a{Li.E.k{959n}, Li.E.v{0n}}, Unit{}, {==}, {==})
+
+def Counts(+m: H.Mem(), +b: Nat, +c: Nat) -> Data:
+  Gc.And({Nt.Mem.get(m, b) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
+
+def now(+m: H.Mem(), +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +c: Nat, h: Counts(m, b, c)) -> Nw.Room.now(m, S.Space{start, lim, Nat.add(960n, b), old, r, y}, c):
+  %Equal.sym(Nat, Nat.sub(Nl.Spot(b, 0n), 1n), b, spot.count(b)) : Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Nl.Spot(b, 958n)) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
+  %Equal.sym(Nat, Nl.Spot(b, 958n), Td2.Late(b), spot.late(b)) : Gc.And({Nt.Mem.get(m, b) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
+  h
+
+def counts(+m: H.Mem(), +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +c: Nat, h: Nw.Room.now(m, S.Space{start, lim, Nat.add(960n, b), old, r, y}, c)) -> Counts(m, b, c):
+  %spot.count(b) : Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
+  %spot.late(b) : Gc.And({Nt.Mem.get(m, Nat.sub(Nl.Spot(b, 0n), 1n)) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
+  h
+
+def Mem(+vs: List<&2, U32>, +m: H.Mem(), +b: Nat, +c: Nat) -> H.Mem():
+  Td2.Mem(m, b, c, Keep(vs))
+
+# the run of Top, and the task after it
+def Tops(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay) -> Data:
+  +c = J.Count(own, es, xs)
+  +ds = {Cs(vs, b, c) : St.Stores()}
+  +s = {S.Space{start, lim, Nat.add(960n, b), old, r, y} : S.Space}
+  Hp.Ex(Le.Sets(), us => Gc.And(J.Runs(G.Top(), vs, v, Le.Puts(us, vs), St.After(ds, v)), Gc.And(Le.Yes(Le.Sets.ok(us)), Gc.And(Le.Yes(Le.Sets.of(us, Vars())),
+    Gc.And(J.Tracks(own, es, xs, False{}, False{}, Le.Puts(us, vs), St.After(ds, v), n, ms, two, S.Cells{Mem(vs, m, b, c), shown, notes, ss}, s), Nw.Room.now(Mem(vs, m, b, c), s, c))))))
+
+def stays(+us: Le.Sets(), +vs: List<&2, U32>, +i: U32, +x: U32, +room: Le.Room(vs), +ok: Le.Yes(Le.Sets.ok(us)), +of: Le.Yes(Le.Sets.of(us, Vars())), +no: {Bt.Numbers.has(Vars(), i) == False{} : Bool}, h: S.Vars.has(vs, i, x)) -> S.Vars.has(Le.Puts(us, vs), i, x):
+  Le.knows(us, vs, i, x, room, ok, Equal.trans(Maybe<&2, U32>, Le.Look(us, vs, i), Me.At(U32, vs, i, 0), Some{x}, Le.look.but(us, Vars(), vs, i, of, no), h))
+
+def tops.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +lane: Nat, +q: Nat, +c0: Nat, +x0: Nat, +room: Le.Room(vs), +hc: Gc.Le(1n+J.Count(own, es, xs), 25n), +fine: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +of: A.Of(ss, lane, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +hb: Gc.Le(64n, b),
+  +hr: S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +ho: S.Vars.has(vs, G.On(), 1), +he: S.Vars.has(vs, G.Ent(), Gr.U(J.Count(own, es, xs))), +hj: S.Vars.has(vs, G.Join(), 0),
+  +hown: S.Own.at(own, v, two), +hoff: S.Offers.at(es, v, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own))))), +hwa: S.Watched.at(Nl.Watched(own, es, xs), m, y, shown, Nl.Spot(b, 0n)), +hsp: S.Space.at(n, v, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +hwo: Lw.Words(m, n, ms, v, 1, 0n),
+  +e0: {Nt.Mem.get(m, b) == Nt.Wd.num{c0} : Nt.Wd}, +f0: {Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x0} : Nt.Wd}, h: Run(vs, v, two, S.Space{start, lim, Nat.add(960n, b), old, r, y}, J.Count(own, es, xs), J.Offered(own, es), Cs(vs, b, J.Count(own, es, xs)))) ->
+  Tops(own, es, xs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, b, old, r, y):
+  (+us, (+run, (+ok, (+so, (+fc, +last))))) = h
+  +c = J.Count(own, es, xs)
+  +x = Keep(vs)
+  +ds = {Cs(vs, b, c) : St.Stores()}
+  +s = {S.Space{start, lim, Nat.add(960n, b), old, r, y} : S.Space}
+  +t = {(Td2.slot(v, Td2.Late(b), q, fq, pg, long(b, q, le)), (Td2.slot(v, b, q, fq, pg, Nl.long.low(b, q, le)), Unit{})) : St.There(ds, v)}
+  +e = Wa.same0(ds, v, t, {==})
+  +fd = Td2.found(m, b, c, x)
+  (us, (run, (ok, (so, (((stays(us, vs, G.Rel(), Gr.U(Sl.Slice.links(two)), room, ok, so, {==}, hr), (stays(us, vs, G.On(), 1, room, ok, so, {==}, ho), (stays(us, vs, G.Ent(), Gr.U(c), room, ok, so, {==}, he), (fc, stays(us, vs, G.Join(), 0, room, ok, so, {==}, hj))))),
+    (last, (Wa.own0(own, v, St.After(ds, v), e, two, hown), (Wa.offers0(es, v, St.After(ds, v), e, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))), hoff),
+      (Wa.stay(Nl.Watched(own, es, xs), m, y, shown, Td2.Puts(b, c, x), Nl.Spot(b, 0n), Wa.keeps(Tune.layout(), m, shown, notes, ss, lane, s, of, fine, Td2.Puts(b, c, x), in.area(start, lim, b, old, r, y, c, x)), grows(m, b, c, x, hb),
+          (%Equal.sym(Nat, List.length(&2, S.Frames(), Nl.Watched(own, es, xs)), c, Nl.watched.len(own, es, xs)) : Wa.Misses(_, Td2.Puts(b, c, x), Nl.Spot(b, 0n));
+            misses(c, b, c, x, Nl.Spot(b, 0n), Li.le([b], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{0n}}}, Unit{}, {==}),
+              Li.le([b, c], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{25n}}], Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{0n}}}}, Li.E.a{Li.E.k{959n}, Li.E.v{0n}}, (hc, Unit{}), {==}))), hwa),
+        (Wa.space0(n, v, St.After(ds, v), e, s, hsp),
+          (%Equal.sym(St.Stores(), Cs(vs, b, c), Td2.Cs(b, c, x), cs(vs, b, c)) : Lw.Words(Mem(vs, m, b, c), n, ms, St.After(_, v), 1, 0n);
+            Td2.words(m, b, c, x, c0, x0, n, ms, v, q, fq, pg, long(b, q, le), Nl.few(c, Wa.before(c, 25n, hc)), Td2.small(x, Td2.keep.few(Td2.Alone(T.D(vs, G.Me()), T.D(vs, G.Mode())))), e0, f0, hwo)))))))),
+    now(Mem(vs, m, b, c), start, lim, b, old, r, y, c, (Wa.fst({Nt.Mem.get(Mem(vs, m, b, c), b) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(Mem(vs, m, b, c), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, fd), (x, (Wa.snd({Nt.Mem.get(Mem(vs, m, b, c), b) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(Mem(vs, m, b, c), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, fd), Td2.keep.few(Td2.Alone(T.D(vs, G.Me()), T.D(vs, G.Mode()))))))))))))
