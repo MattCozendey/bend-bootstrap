@@ -102,7 +102,7 @@ def root(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +i: U32, +x: U32, +fine: T
   Equal.trans(Maybe<&2, U32>, S.Link(cs, two, i), S.Link(bs, two, i), Some{x}, link.word(i, two, bs, cs, fine, f, j), h)
 
 # LEMMA: the lanes from 1 to k are as they were
-def quiet.lane(+bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +e: U32, +v: Mm.Buffers, h: A.Ages(v, two, e), c: N.Status.right(v), n: View.new(bs, cs, l, two, v)) -> Sigma<&2, &2, Mm.Buffers, u => Gc.And(Gc.And(S.View.of(cs, 1n+l, two, u), N.Status.right(u)), A.Ages(u, two, e))>:
+def quiet.lane(+bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +e: U32, +v: Mm.Buffers, h: A.Ages(v, two, e), c: A.Right(v), n: View.new(bs, cs, l, two, v)) -> Sigma<&2, &2, Mm.Buffers, u => Gc.And(Gc.And(S.View.of(cs, 1n+l, two, u), A.Right(u)), A.Ages(u, two, e))>:
   (+u, (w, +s)) = n
   (u, ((w, A.right.at(v, u, s, c)), A.ages.at(v, u, two, e, s, h)))
 

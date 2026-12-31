@@ -155,14 +155,41 @@ def Low(+l: Nat) -> Data:
   Gc.Le(1n+l, 64n)
 
 def Rested(+l: Nat) -> Data:
-  Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(Bs(), l, Two(), v), N.Status.right(v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, Two(), G.At.epoch(), x), S.Yes(U32.is_lt(x, 1)))>, A.Made(v, Two(), 1)), Gc.And(S.Link.is(v, Two(), G.At.epoch(), 1), A.Rests(v, Two(), 1))))>
+  Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(Bs(), l, Two(), v), A.Right(v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, Two(), G.At.epoch(), x), S.Yes(U32.is_lt(x, 1)))>, A.Made(v, Two(), 1)), Gc.And(S.Link.is(v, Two(), G.At.epoch(), 1), A.Rests(v, Two(), 1))))>
 
-# the status of the lane is 0
+def Zs(ps: List<&2, Nat>, +l: Nat) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{p, rest}:
+      Bool.and(Is(U32.add(Start(l), Gr.U(p)), 0), Zs(rest, l))
+
+# they are words of a slice
+def In(ps: List<&2, Nat>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{p, rest}:
+      Bool.and(Nat.is_lt(p, 3392n), In(rest))
+
+def zs(ps: List<&2, Nat>, +l: Nat, +hl: Low(l), +hp: Yes(In(ps)), +h: Yes(Zs(ps, l))) -> A.Zeros(ps, V(l)):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{+p, +rest}:
+      +a = Is(U32.add(Start(l), Gr.U(p)), 0)
+      (at(l, p, 0, hl, K.and.l(Nat.is_lt(p, 3392n), In(rest), hp), K.and.l(a, Zs(rest, l), h)), zs(rest, l, hl, K.and.r(Nat.is_lt(p, 3392n), In(rest), hp), K.and.r(a, Zs(rest, l), h)))
+
+# the status of the lane is 0, and so are the high halves of its registers
 def Zero(+l: Nat) -> Bool:
-  Is(U32.add(Start(l), Gr.U(0n)), 0)
+  Zs(Con{0n, Con{30n, Con{31n, A.Halves()}}}, l)
 
-def calm(+l: Nat, +hl: Low(l), h: Yes(Zero(l))) -> N.Status.right(V(l)):
-  (0, (at(l, 0n, 0, hl, {==}, h), {==}))
+def calm.of(+l: Nat, h: A.Zeros(Con{0n, Con{30n, Con{31n, A.Halves()}}}, V(l))) -> A.Right(V(l)):
+  (a, (b, (c, r))) = h
+  ((0, (a, {==})), ((0, (0, (b, c))), r))
+
+def calm(+l: Nat, +hl: Low(l), +h: Yes(Zero(l))) -> A.Right(V(l)):
+  calm.of(l, zs(Con{0n, Con{30n, Con{31n, A.Halves()}}}, l, hl, {==}, h))
 
 # a lane of the last dispatch. m: the word 86
 def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2)), f: Yes(T(l, 87n, 0))) -> Rested(l):
