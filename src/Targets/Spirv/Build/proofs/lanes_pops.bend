@@ -58,7 +58,7 @@ def Forgot(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted
 
 # ds, u: after Before
 def Pops(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
-  Sigma<List<&2, U32>, ds => Sigma<Mm.Buffers, u => J.Sets(vs, ds, List.append(&2, U32, Jo.Known(), [G.Ent(), G.Again()])) & S.Vars.has(ds, G.Goes(), 1) & J.Writes(v, u, Nil{}, J.Dropped(es, b)) & @+zs: List<&2, U32> -> Goes(ds, u, zs) -> Forgot(own, es, xs, vs, v, zs, n, ms, two, cs, s, b)>>
+  Sigma<List<&2, U32>, ds => Sigma<Mm.Buffers, u => J.Sets(vs, ds, List.append(&2, U32, Jo.Known(), [G.Ent(), G.Again()])) & S.Vars.has(ds, G.Goes(), 1) & S.Vars.has(ds, G.Taken(), 0) & J.Runs(G.Before(), Lj.Start(vs), v, ds, u) & J.Writes(v, u, Nil{}, J.Dropped(es, b)) & @+zs: List<&2, U32> -> Goes(ds, u, zs) -> Forgot(own, es, xs, vs, v, zs, n, ms, two, cs, s, b)>>
 
 # Again
 # -----
@@ -149,7 +149,7 @@ def pops.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Note
   +j2 = {T.sets.then(vs, zs, ds, List.append(&2, U32, Jo.Known(), [G.Ent()]), [G.Again()], j1, again(zs)) : J.Sets(vs, ds, First.set())}
   +ht = {T.sets.stay(zs, ds, [G.Again()], G.Taken(), 0, rz, {==}, again(zs), T.sets.stay(fs, zs, [G.Ent()], G.Taken(), 0, rf, {==}, jz, tk)) : S.Vars.has(ds, G.Taken(), 0)}
   +bef = {run(ds)(u)(back)(q)(T.sets.stay(vs, ds, First.set(), G.Late.var(), q, r, {==}, j2, hq))(ev) : J.Runs(G.Before(), Lj.Start(vs), v, ds, u)}
-  (ds, (u, (j2, (T.sets.stay(zs, ds, [G.Again()], G.Goes(), 1, rz, {==}, again(zs), T.sets.stay(fs, zs, [G.Ent()], G.Goes(), 1, rf, {==}, jz, go)), (wr, +ps => g => after(own, es, xs, vs, v, zs, u, ps, n, ms, two, cs, s, b, yl, q, l, j1, j2, f, ht, Le.knows([Le.Known{G.Again(), 1}], zs, G.Again(), 1, rz, {==}, {==}), bef, next, g))))))
+  (ds, (u, (j2, (T.sets.stay(zs, ds, [G.Again()], G.Goes(), 1, rz, {==}, again(zs), T.sets.stay(fs, zs, [G.Ent()], G.Goes(), 1, rf, {==}, jz, go)), (ht, (bef, (wr, +ps => g => after(own, es, xs, vs, v, zs, u, ps, n, ms, two, cs, s, b, yl, q, l, j1, j2, f, ht, Le.knows([Le.Known{G.Again(), 1}], zs, G.Again(), 1, rz, {==}, {==}), bef, next, g))))))))
 
 # The lane before the turn, as Back.pops.law asks it. x: the phase of the last entry
 def Last(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +b: U32, +x: U32) -> Data:

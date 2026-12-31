@@ -71,7 +71,7 @@ def goes(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>,
   +l: Pt.Long(vs), +hd: Pt.Reads(vs, v, xs, xl, p, e, alt, fp, g), +mark: Gt.Runs(G.Group.op(Ma.Op.goto_one{}), J.Goto(), J.Goto(), xs, v, Pt.On(xs, g), v), +re: Jo.Returns(xs, v, xl, xh, yl, yh, q, k), +again: S.Vars.has(vs, G.Again(), 0), +sl: Pt.Slot(v, two, alt, e), +h8: Gc.Le(J.Offered(own, es), 8n), quiet: Quiet(Pt.On(xs, g), v, xl, yl, yh, e, alt, fp),
   h: Jo.Joined(own, es, ns, Pt.On(xs, g), v, n, ms, two, cs, s)) -> Pt.Closed(own, es, ns, True{}, vs, v, Nil{}, xl, e, alt, fp, n, ms, two, cs, s):
   match hd re h:
-    case Tuple{Tuple{+head, +jx}, Tuple{Tuple{+hm, +gn}, Tuple{+rd, Tuple{+x1, Tuple{+x2, Tuple{+x3, +x4}}}}}} Tuple{Tuple{+a1, Tuple{+a2, Tuple{_, Tuple{+a4, +a5}}}}, Tuple{Tuple{_, Tuple{+b2, _}}, _}} Tuple{+ds, Tuple{+jd, Tuple{+go, Tuple{+t, next}}}}:
+    case Tuple{Tuple{+head, +jx}, Tuple{Tuple{+hm, +gn}, Tuple{+rd, Tuple{+x1, Tuple{+x2, Tuple{+x3, +x4}}}}}} Tuple{Tuple{+a1, Tuple{+a2, Tuple{_, Tuple{+a4, +a5}}}}, Tuple{Tuple{_, Tuple{+b2, _}}, _}} Tuple{+ds, Tuple{+jd, Tuple{+go, Tuple{_, Tuple{_, Tuple{+t, next}}}}}}:
       +y0 = {Pt.On(xs, g) : List<&2, U32>}
       +rv = {T.room(vs, l) : Le.Room(vs)}
       +lx = {Jo.long.sets(vs, xs, Pt.Head.vars(), l, jx) : Pt.Long(xs)}
