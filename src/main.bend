@@ -96,6 +96,8 @@ import ./Targets/Pair/live.bend as PairLive
 import ./Targets/Pair/make.bend as PairMake
 import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
 import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
+import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
+import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase

@@ -23,7 +23,7 @@ import ./row_start.bend as Rw
 import ./wake.bend as Wa
 import ./left.bend as Gs
 import ./fork_born.bend as Fb
-import ./sends.bend as Sd
+import ./send_new.bend as Sd
 import ./answer.bend as An1
 import ./stop_no.bend as Sn1
 import ./tidy_no.bend as Tn1
@@ -174,4 +174,4 @@ def take(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +h: I.Ranks(), +c
   match x:
     case Tuple{+s, Tuple{+r, Tuple{+hx, b}}}:
       %Equal.sym(L.Link, L.Link.edit(m, c, z => L.Call.with_runs(z, L.Runs.new{w2})), L.Link.put(m, c, L.Call{node, w, t, under, root, True{}, L.Runs.new{w2}, L.Answer.none{}, parts, away}), edit.is(l, m, d, g, h, c, node, w, t, under, root, parts, away, w2, hx)) : End(l, L.Link.push(L.Link.set(_, w2, L.Side.add_work(L.Link.side(_, w2), c)), w2, False{}, L.What.submit{}, c), d, g, h, c, node, w, t, under, root, parts, away)
-      (Some{w2}, Tuple{Tuple{Sd.sends(m, d, g, c, node, w, t, under, root, w2, parts, away, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, I.Due{None{}, None{}}, hx, s, hw, hd, hm, hr, hu, hn), take.rest(l, m, d, g, h, c, node, w, t, under, root, parts, away, w2, hx, r)}, take.born(l, m, d, g, h, c, node, w, t, under, root, parts, away, w2, b)})
+      (Some{w2}, Tuple{Tuple{Sd.send_new(m, d, g, c, node, w, t, under, root, w2, parts, away, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, I.Due{None{}, None{}}, hx, s, hw, hd, hm, hr, hu, hn), take.rest(l, m, d, g, h, c, node, w, t, under, root, parts, away, w2, hx, r)}, take.born(l, m, d, g, h, c, node, w, t, under, root, parts, away, w2, b)})
