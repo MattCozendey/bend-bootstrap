@@ -27,6 +27,7 @@ import ../main.bend as Ma
 import ../pays.bend as Py
 import ./slots_table.bend as T
 import ./slots_run.bend as R
+import ./tail_run.bend as Tr
 import ./said_put.bend as Sp
 import ./offer_count.bend as Oc
 import ./offer_fields.bend as Of
@@ -182,3 +183,10 @@ def open.does(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b
           (Cell(n, f, h, ws), (Ptr(hp), (R.St(m2, r2, g), (Gl.cons.to(Nt.Wds.get(ls, n), Nt.State.exps(R.St(m, rs, g), Con{Rt.L(3n+n), Args(n)}, ls), Nt.Wd.hdr{2n+n, f}, Con{Nt.Wd.fun{h}, ws}, ia, Gl.cons.to(Nt.Wds.get(ls, 3n+n), Nt.State.exps(R.St(m, rs, g), Args(n), ls), Nt.Wd.fun{h}, ws, ih, args.exp(ws, n, R.St(m, rs, g), ls, ew, gs))),
             (made, (Nt.Wd.adr{p}, (Hp.free(y, fine, l, max, m2, r2, g, new2, old2, live, ls1),
               (Nt.Wd.num{vs}, (count.exp(m2, r2, g, end, pg, ls2, Nat.sub(n, 1n), a, u, vs, fk, fv, ae, (%ek : Of.Is(ls2, Nat.sub(n, 1n), _); Of.snoc.old(ls1, Nat.sub(n, 1n), k, Nt.Wd.adr{p}, Of.snoc.old(ls, Nat.sub(n, 1n), k, Ptr(hp), ik))), hd), next))))))))))})}
+
+# the way ends as that of the rest does
+def open.ends(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b: Nat, +bs: Nat, +pays: Py.Pays, +n: Nat, +ws: T.Mem(), +k: Nt.Wd, +f: Nt.Fn, +name: Nt.Wd, +mask: Nt.Wd, +h: Nt.Fn, +ls: T.Mem(), has: Call.has(Call{ws, k, f, name, mask, h}, n, ls), +len: {Nv.Wds.length(ls) == 4n+n : Nat}, +t: Nat, +few: Gc.Le(t, Ma.Open.most()), +m: T.Mem(), r: Gc.Regs, +g: Hp.Eng, +end: Nat, +ee: {Gc.Regs.end(r) == end : Nat}, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +low: Gc.Le(39n, end), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +room: Gc.Le(Nat.add(2n+n, Gc.Regs.hp(r)), Hp.Regs.lim(r)), +le: Gc.Le(Hp.Regs.lim(r), end), +made: {Nt.State.cell(R.St(m, r, g), Nt.Cell.frame{}, Cell(n, f, h, ws)) == Nt.Made{Ptr(Gc.Regs.hp(r)), R.St(Mem(n, f, h, ws, m, r), Regs(n, r), g)} : Nt.Made}, +new2: List<&2, Gc.Spot>, +old2: List<&2, Gc.Spot>, +live: Hp.Live(y, l, max, Regs(n, r), g, new2, old2), +a: Nat, +u: Bool, +vs: Nat, +fk: Nt.Fn, +ek: {k == Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, u} : Nt.Wd}, +hd: {Nt.Mem.get(Mem(n, f, h, ws, m, r), a) == Nt.Wd.hdr{2n+vs, fk} : Nt.Wd}, +fv: Gc.Le(vs, 31n), +ae: Gc.Le(1n+a, end), +q: Nat, +fs: R.Funs(), +z: Nt.Res, +next: Do.Does(Ask(b, pays, n), q, Locs(ls, Gc.Regs.hp(r), Hp.Regs.free(y, Regs(n, r)), vs), R.St(Mem(n, f, h, ws, m, r), Regs(n, r), g), fs, z), +x9: Nt.Wd, +us9: T.Mem(), +t9: Nt.State, h9: Tr.Ends(Ask(b, pays, n), q, Locs(ls, Gc.Regs.hp(r), Hp.Regs.free(y, Regs(n, r)), vs), R.St(Mem(n, f, h, ws, m, r), Regs(n, r), g), fs, z, next, x9, us9, t9)) ->
+  Tr.Ends(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z, open.does(y, fine, l, max, b, bs, pays, n, ws, k, f, name, mask, h, ls, has, len, t, few, m, r, g, end, ee, pg, cap, low, ht, room, le, made, new2, old2, live, a, u, vs, fk, ek, hd, fv, ae, q, fs, z, next), x9, us9, t9):
+  match has r ee room le made live hd next h9:
+    case Tuple{+ew, Tuple{+gs, Tuple{+ik, Tuple{+ia, Tuple{_, Tuple{_, +ih}}}}}} Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end2, +nx} +ee +room +le +made +live +hd next h9:
+      h9
