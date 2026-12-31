@@ -19,6 +19,13 @@ import ./lanes_walk.bend as Lw
 import ./lanes_quiet.bend as S
 import ./lanes_quiet_proof.bend as Qp
 import ./lanes_quiet_choice.bend as Qc
+import ./lanes_quiet_only.bend as Qo
+import ./lanes_names.bend as Na
+import ./lanes_marks.bend as Mk
+import ../group.bend as Gb
+import ../../../../Shared/bittree.bend as Bt
+import ../../../../Compiler/Select/forks.bend as Fk
+import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Native/impl.bend as Nt
 
 def Seven() -> Fl.Val:
@@ -56,3 +63,30 @@ def walk() -> Sigma<P.Fs(), us => {G7() == P.On(us, Nil{}) : P.Fs()} & (@+gs: P.
 # With False the offer of F is given up at the end of the block
 def gives.up() -> Hp.Ex(Fl.State, v => Hp.Ex(Ss.Call, e => Gc.And(Fg.Goes(1n, Lf.Both(Lf.Back()), Fl.Step.ret(Lf.Both(Lf.Back()), Fl.Val.opq{}, [Fl.Frame{Lf.F(), Held(False{})}]), v), {Ss.Tail.call(v) == Some{e} : Maybe<&2, Ss.Call>}))):
   Qc.gives.up()(Lf.Both(Lf.Back()), Lf.F(), Held(False{}), Block(), {==}, {==}, {==}, Seven(), Nil{}, 1n, End(), Ss.Call.done{Seven()}, {==}, {==})
+
+# With False the block of F gets stuck, for the helper and for the owner
+def Halts() -> Fl.Block:
+  Fl.Block{Lf.F(), Fl.Way.frame{}, 2n, Fl.Code.mat{Fl.Atom.loc{1n}, Nt.Name.bool(True{}), Fl.Code.push{Lf.G(), [Fl.Atom.loc{0n}], Fl.Code.jump{Lf.H(), Nil{}}}, Fl.Code.stuck{}}}
+
+def only() -> Qo.Bad(Lf.Both(Fl.Code.stuck{}), Fl.Step.ret(Lf.Both(Fl.Code.stuck{}), Seven(), [Fl.Frame{Lf.F(), Held(False{})}])):
+  Qo.only()(Lf.Both(Fl.Code.stuck{}), Lf.F(), Held(False{}), Halts(), {==}, {==}, {==}, Seven(), Nil{}, 1n, Fl.State{Fl.Code.stuck{}, Fl.Val.con{Fl.Val.opq{}, Held(False{})}, Nil{}}, {==}, {==}, {==})
+
+# A block before the one of F pushes F and calls H. Then F has the flag 1 as the compiler sets it, and Flow finds its block
+def Pushes() -> Na.Bs():
+  Con{Fl.Block{Nt.Fn.rt{100n}, Fl.Way.run{}, 0n, Fl.Code.push{Lf.F(), [Fl.Atom.imm{Fl.Val.lab{Nt.Name.bool(True{})}}], Fl.Code.jump{Lf.H(), Nil{}}}}, Lf.Both(Lf.Back())}
+
+def Loud() -> Gb.Loud():
+  Gb.Blocks.loud(Pushes(), Bt.BitTree.none{})
+
+def finds() -> Hp.Ex(Nat, n => Hp.Ex(Fl.Code, c => Gc.And({Fl.Block.find(Pushes(), Lf.F()) == Some{Fl.Block{Lf.F(), Fl.Way.frame{}, n, c}} : Maybe<&2, Fl.Block>}, Na.Yes(Fk.Block.is_quiet(Fl.Block{Lf.F(), Fl.Way.frame{}, n, c}))))):
+  Na.flag.finds()(Nt.Home.rt{}, 100n, Pushes(), {==}, Loud(), Lf.F(), {==})
+
+# A program that gives back its input
+def Same() -> Fl.Block:
+  Fl.Block{Nt.Fn.rt{127n}, Fl.Way.run{}, 1n, Fl.Code.ret{Fl.Atom.loc{0n}}}
+
+def Echo() -> Fs.Prog:
+  Fs.Prog{[Same()], Nil{}}
+
+def names() -> {Fl.Block.find(Fs.Prog.blocks(Echo()), Nt.Fn.rt{127n}) == Some{Same()} : Maybe<&2, Fl.Block>}:
+  Na.prog.once()(Echo(), {==}, Na.On(Fl.Rt.blocks(), Na.On(Fl.Rt.lists(), [Fl.Rt.thunk()])), Same(), Nil{}, {==})
