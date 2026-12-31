@@ -153,14 +153,24 @@ type Says is Data:
   Says.wants{}
   Says.has{}
 
-# What the driver is like: it gives no more than so many pages, and may refuse each request. That a run with enough memory never ends for want of it is a law of its own, and not part of this state
+# What the driver is like: it gives at most so many pages. free: it never refuses a request up to them, and the run never ends for want of memory. Done.law is for a driver that is not free. For a free one it is true only with
+# enough memory: that is a law of its own, with the same state
 type Driver is Data:
-  Driver{most: U32}
+  Driver{free: Bool, most: U32}
 
 def Driver.most(d: Driver) -> U32:
   match d:
-    case Driver{most}:
+    case Driver{_, most}:
       most
+
+def Driver.free(d: Driver) -> Bool:
+  match d:
+    case Driver{free, _}:
+      free
+
+# the answer x for a request for pages is one of this driver
+def Driver.gives(+d: Driver, +x: Maybe<&2, Nat>) -> Data:
+  Gc.Alt({Driver.free(d) == False{} : Bool}, S.Yes(Maybe.is_some(&2, Nat, x)))
 
 # o: as in Says, the input that the host still has, the registers and the buffers, after some more steps. keep: as in Near
 def Later() -> Type:
@@ -216,7 +226,7 @@ def Road.input(-P: Later(), xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
 
 # the next step is the host's answer with pages, or without them, for the memory (1) or the arrays (2). x: what the driver gives
 def Road.pages(-P: Later(), +d: Driver, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
-  @+x: Maybe<&2, Nat> -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
+  @+x: Maybe<&2, Nat> -> Driver.gives(d, x) -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
     Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, Count.zero(w))) & P(True{}, o, xs, z, Served(w))>>>
 
 # the question is these bytes
@@ -226,7 +236,7 @@ def Saying(+u: Mm.Buffers, +x: List<&2, Word(8n)>) -> Data:
 def Status(+u: Mm.Buffers) -> Nat:
   U32.to_nat(Sv.Spirv.control(u, 0))
 
-# q: the status. It fits what the turn gives. The run may end for want of memory (5)
+# q: the status. It fits what the turn gives. The run may end for want of memory (5), but not with a free driver
 def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says) -> Type:
   match q o:
     case 0n Says.has{}:
@@ -242,7 +252,7 @@ def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +
     case 4n +o0:
       Road.pages(P, d, o0, xs, z, u)
     case 5n _:
-      Unit
+      {Driver.free(d) == False{} : Bool}
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
     case _ _:
@@ -392,8 +402,9 @@ def Host.keeps(h: Served.to, +k: Nat, +d: Driver, +t: N.Turn) -> Type:
 def Host.said(+bs: Mm.Buffers) -> Maybe<&2, List<&2, Word(8n)>>:
   Sv.Spirv.said(bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4))
 
-# What the host gets with the status q is what the turn gives. y: the bytes that it reads. It asks for the input only when the host has all that the turn before gave, and it does not have it yet
-def Host.fits(q: Nat, o: Says, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
+# What the host gets with the status q is what the turn gives. y: the bytes that it reads. It asks for the input only when the host has all that the turn before gave, and it does not have it yet. A run does not
+# end for want of memory with a free driver
+def Host.fits(q: Nat, o: Says, +d: Driver, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
   match q o:
     case 0n _:
       Unit
@@ -406,7 +417,7 @@ def Host.fits(q: Nat, o: Says, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
     case 4n _:
       Unit
     case 5n _:
-      Unit
+      {Driver.free(d) == False{} : Bool}
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
     case _ _:
@@ -414,8 +425,8 @@ def Host.fits(q: Nat, o: Says, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
 
 # AN ANSWER KEEPS THE STATE, for each driver. The host allows fewer than 2^16 pages, as addresses have 32 bits
 def Host.law() -> Type:
-  @+t: N.Turn -> @+k: Nat -> @+d: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+n: Nat -> S.Yes(U32.is_lt(Driver.most(d), 65536)) ->
-    Boots(False{}, k, d, o, t, xs, bs) -> Host.fits(Status(bs), o, Host.said(bs)) & Host.keeps(Host.does(Status(bs), bs, o, xs, x, Driver.most(d), n), k, d, t)
+  @+t: N.Turn -> @+k: Nat -> @+d: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+n: Nat -> S.Yes(U32.is_lt(Driver.most(d), 65536)) -> Driver.gives(d, x) ->
+    Boots(False{}, k, d, o, t, xs, bs) -> Host.fits(Status(bs), o, d, Host.said(bs)) & Host.keeps(Host.does(Status(bs), bs, o, xs, x, Driver.most(d), n), k, d, t)
 
 # where the next turn starts, when the turn y ended and the host has xs
 def Start.next(y: Fs.Turn, xs: Md.Bytes(), s: Fl.Step) -> Fl.Step:
@@ -425,8 +436,8 @@ def Start.next(y: Fs.Turn, xs: Md.Bytes(), s: Fl.Step) -> Fl.Step:
     case _ _:
       s
 
-# AFTER THE LAST CALL of a turn, which ended with the value v, whatever input the host has. The number of steps is one for all buffers with at most the pages of the driver, all epochs and all numbers of lanes
+# AFTER THE LAST CALL of a turn, which ended with the value v, whatever input the host has, for a driver that may refuse. The number of steps is one for all buffers with at most the pages of the driver, all epochs and all numbers of lanes
 def Done.law() -> Type:
-  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+d: Driver -> @+v: Fl.Val -> @+xs: Md.Bytes() -> Sigma<Nat, k => @+r: U32 -> @+e: U32 -> @+w: Nat -> @+bs: Mm.Buffers -> M.Right(N.Turn{g, q, s, r, e, w}) -> N.Means(N.Turn{g, q, s, r, e, w}, N.Alone(Ss.Call.done{v}, None{})) ->
+  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+d: Driver -> @+v: Fl.Val -> @+xs: Md.Bytes() -> {Driver.free(d) == False{} : Bool} -> Sigma<Nat, k => @+r: U32 -> @+e: U32 -> @+w: Nat -> @+bs: Mm.Buffers -> M.Right(N.Turn{g, q, s, r, e, w}) -> N.Means(N.Turn{g, q, s, r, e, w}, N.Alone(Ss.Call.done{v}, None{})) ->
     N.Works.now(N.Turn{g, q, s, r, e, w}, N.Alone(Ss.Call.done{v}, None{}), Mm.Buffers.settle(bs)) -> Pages.most(Mm.Buffers.settle(bs), Driver.most(d)) ->
       Boots(False{}, k, d, Says.gives{Fs.Step.turn(Fl.Step.done{v})}, N.Turn{g, q, Start.next(Fs.Step.turn(Fl.Step.done{v}), xs, s), r, e, w}, xs, bs)>

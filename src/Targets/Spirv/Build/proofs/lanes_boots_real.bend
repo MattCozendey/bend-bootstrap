@@ -240,7 +240,7 @@ def Turn(+s: Fl.Step) -> N.Turn:
   N.Turn{Prog(), Lo.Fix(), s, 1, 1, 8n}
 
 def Driver() -> B.Driver:
-  B.Driver{4096}
+  B.Driver{True{}, 4096}
 
 def Ended() -> B.Says:
   B.Says.gives{Fs.Turn.none{}}
@@ -300,6 +300,6 @@ def root(+s: Fl.Step, +xs: Md.Bytes()) -> B.Root(False{}, 1n, Driver(), Prog(), 
 def state(+s: Fl.Step, +xs: Md.Bytes()) -> B.Boots(False{}, 1n, Driver(), Ended(), Turn(s), xs, Bs()):
   (root(s, xs), A.rest.to(Turn(s), Prog(), 1, 1, 8n, Bs(), rest()))
 
-# ALL PREMISES OF Host.law HOLD TOGETHER: the law asks for these two
-def premises(+s: Fl.Step, +xs: Md.Bytes()) -> S.Yes(U32.is_lt(B.Driver.most(Driver()), 65536)) & B.Boots(False{}, 1n, Driver(), Ended(), Turn(s), xs, Bs()):
-  ({==}, state(s, xs))
+# ALL PREMISES OF Host.law HOLD TOGETHER: the law asks for these three, for each answer x of the driver
+def premises(+s: Fl.Step, +xs: Md.Bytes(), +x: Nat) -> Gc.And(S.Yes(U32.is_lt(B.Driver.most(Driver()), 65536)), B.Driver.gives(Driver(), Some{x})) & B.Boots(False{}, 1n, Driver(), Ended(), Turn(s), xs, Bs()):
+  (({==}, Inr{{==}}), state(s, xs))
