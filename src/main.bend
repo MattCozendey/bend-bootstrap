@@ -222,7 +222,6 @@ import ./front.bend as Front
 import ./Targets/Pair/proofs/right_top.bend as PairRight
 import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
-import ./Targets/Pair/proofs/roles_right.bend as PairRolesRight
 import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
 import ./Targets/shared/roles/proofs/built.bend as RolesBuilt
 import ./Targets/shared/roles/proofs/run_safe.bend as RolesRunSafe
