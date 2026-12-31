@@ -26,6 +26,7 @@ import ./walk_fast.bend as Fa
 import ./tree_spec.bend as Ts
 import ./tree_num.bend as Tn
 import ./tree_flow.bend as Tf
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Two views
 # ---------
@@ -83,14 +84,14 @@ def depth(k: Nat, t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.dept
     case 1n+(+p) Lf.Leaf.one{+e}:
       K.ff({Fl.Val.depth(W.Tr.val(Lf.Leaf.one{e})) == Some{1n+p} : Maybe<&2, Nat>}, ist)
 
-def size.lt(+k: Nat, +le: Gc.Le(k, 31n)) -> {Fl.Size.of(Some{k}) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
-  %Equal.sym(Bool, Nat.is_lt(k, 32n), True{}, K.le.lt(k, 32n, le)) : {Fl.Val.when(_, Some{W.Num(W.Size(k))}) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}
+def size.lt(+k: Nat, +le: Gc.Le(k, Nu.n31())) -> {Fl.Size.of(Some{k}) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
+  %Equal.sym(Bool, Nat.is_lt(k, Nu.n32()), True{}, K.le.lt(k, Nu.n32(), le)) : {Fl.Val.when(_, Some{W.Num(W.Size(k))}) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}
   {==}
 
-def deep.lt(+k: Nat, le: Gc.Le(k, Nt.Flat.depth())) -> Gc.Le(k, 31n):
-  K.le.trans(k, Nt.Flat.depth(), 31n, le, {==})
+def deep.lt(+k: Nat, le: Gc.Le(k, Nt.Flat.depth())) -> Gc.Le(k, Nu.n31()):
+  K.le.trans(k, Nt.Flat.depth(), Nu.n31(), le, {==})
 
-def size(+k: Nat, +t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t)), +le: Gc.Le(k, 31n)) -> {Fl.Val.size(W.Tr.val(t)) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
+def size(+k: Nat, +t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t)), +le: Gc.Le(k, Nu.n31())) -> {Fl.Val.size(W.Tr.val(t)) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
   %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(W.Tr.val(t)), Some{k}, depth(k, t, ist)) : {Fl.Size.of(_) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}
   size.lt(k, le)
 
@@ -114,7 +115,7 @@ def sized.when(b: Bool, +u: U32) -> Sized(Fl.Val.when(b, Some{Fl.Val.u32{u}})):
 def sized.of(d: Maybe<&2, Nat>) -> Sized(Fl.Size.of(d)):
   match d:
     case Some{+k}:
-      sized.when(Nat.is_lt(k, 32n), U.U(W.Size(k)))
+      sized.when(Nat.is_lt(k, Nu.n32()), U.U(W.Size(k)))
     case None{}:
       Inl{{==}}
 

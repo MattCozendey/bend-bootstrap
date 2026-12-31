@@ -70,18 +70,19 @@ def Wasm.offset(w: Wasm.Window, a: Wx.Wasm.Value, kind: Nat, offset: Word(64n)) 
     case Wasm.Window{_, False{}, _, _, _} Wx.Wasm.Value.i32{_} 1n+k: U32.to_nat(Ex.Wasm.u32(offset))
     case _ _ _: Word.to_nat(64n, offset)
 
+# With operands missing the machine traps and writes nothing.
 def Wasm.store(+w: Wasm.Window, ma: Wx.Wasm.Memarg, +bits: Maybe<&2, Nat>, stack: List<&2, Wx.Wasm.Value>) -> Bool:
   match ma stack:
     case Wx.Wasm.Memarg{m, _, offset} Con{+v, Con{+x, _}}:
       Wasm.allows(w, m, Nat.add(Word.to_nat(64n, Ex.Wasm.addr(x)),
         Wasm.offset(w, x, Ex.Wasm.store.kind(bits, v), offset)), Wasm.width(bits, v))
-    case _ _: False{}
+    case _ _: True{}
 
 def Wasm.bulk(w: Wasm.Window, m: U32, stack: List<&2, Wx.Wasm.Value>) -> Bool:
   match stack:
     case Con{n, Con{_, Con{d, _}}}:
       Wasm.allows(w, m, Word.to_nat(64n, Ex.Wasm.addr(d)), Word.to_nat(64n, Ex.Wasm.addr(n)))
-    case _: False{}
+    case _: True{}
 
 def Wasm.access(w: Wasm.Window, frame: Ex.Wasm.Frame) -> Bool:
   match frame:
@@ -94,66 +95,48 @@ def Wasm.access(w: Wasm.Window, frame: Ex.Wasm.Frame) -> Bool:
     case Ex.Wasm.Frame{Con{Wx.Wasm.Instr.memory_init{m, _}, _}, _, _, stack, _}: Wasm.bulk(w, m, stack)
     case _: True{}
 
-# A software failure must follow the engine denying one page on this
-# exported memory. An artificial low module maximum is not driver refusal.
-def Wasm.denied(m: Maybe<&2, Wm.Wasm.Mem>, lim: Word(64n), grows: List<&2, Bool>) -> Bool:
-  match m:
-    case Some{Wm.Wasm.Mem{wide, +pages, max, _}}:
-      +next = Word.inc(80n, Wm.Wasm.Mem.wide(pages))
-      Bool.not(Cmp.is_le(Word.cmp(80n, next, Wm.Wasm.Mem.wide(lim)))) ||
-        Bool.not(Cmp.is_le(Word.cmp(80n, next, Wm.Wasm.Mem.grow.limit(wide)))) ||
-        (Wm.Wasm.Mem.grow.max(next, max) && Bool.not(Ex.Wasm.grants(grows)))
-    case None{}: False{}
+# The machine's own values come after one step or more, so 0 steps say that a write was forbidden.
+def Wasm.guarded(ok: Bool, s: Ex.Wasm.Store, actual: Ex.Wasm.Step, next: Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
+  match ok:
+    case True{}: next(actual)
+    case False{}: W.Wasm.Call.done{Nil{}, s, Nil{}, 0n}
 
-def Wasm.last(window: Wasm.Window, fx: Ex.Wasm.Fixed, frame: Ex.Wasm.Frame, +s: Ex.Wasm.Store, prior: Bool) -> Bool:
-  match window frame:
-    case Wasm.Window{memory, _, _, _, _} Ex.Wasm.Frame{Con{Wx.Wasm.Instr.memory_grow{+m}, _}, _, _, Con{d, _}, _}:
-      U32.is_eq(m, memory) && Nat.is_eq(Word.to_nat(64n, Ex.Wasm.addr(d)), 1n) &&
-        Wasm.denied(Ex.Wasm.Store.mem(s, m), Ex.Wasm.Fixed.pages(fx), Ex.Wasm.Store.grows(s))
-    case _ _: prior
+def Wasm.monitor(window: Wasm.Window, +f: Ex.Wasm.Frame,
+  +s: Ex.Wasm.Store, callers: List<&2, Ex.Wasm.Frame>, actual: Ex.Wasm.Step, next: Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
+  Wasm.guarded(Wasm.access(window, f), s, actual, next)
 
-def Wasm.result(+actual: Ex.Wasm.Step, callers: List<&2, Ex.Wasm.Frame>, full: U32, denied: Bool) -> Ex.Wasm.Step:
-  match actual callers denied:
-    case Ex.Wasm.Step.done{Con{Wx.Wasm.Value.i32{code}, _}, s} Nil{} False{}:
-      Bool.pick(Ex.Wasm.Step, U32.is_eq(code, full), Ex.Wasm.Step.trap{s}, actual)
-    case _ _ _: actual
+def Wasm.ran(r: W.Wasm.Invoked) -> Maybe<&2, W.Wasm.Invoked>:
+  match r:
+    case W.Wasm.Invoked.values{_, _, 0n}: None{}
+    case other: Some{other}
 
-type Wasm.Check is Data:
-  Wasm.Check{window: Wasm.Window, fixed: Ex.Wasm.Fixed, full: U32}
-
-def Wasm.monitor(ctx: Wasm.Check, prior: Bool, +f: Ex.Wasm.Frame,
-  +s: Ex.Wasm.Store, callers: List<&2, Ex.Wasm.Frame>, actual: Ex.Wasm.Step, next: Bool -> Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
-  match ctx:
-    case Wasm.Check{+w, fx, full}:
-      +lost = Wasm.last(w, fx, f, s, prior)
-      next(lost)(Bool.pick(Ex.Wasm.Step, Wasm.access(w, f), Wasm.result(actual, callers, full, lost), Ex.Wasm.Step.trap{s}))
-
+# None says that a write was forbidden.
 def Wasm.function(+window: Wasm.Window, function: Maybe<&2, Wx.Wasm.Func>, fuel: Nat, +fx: Ex.Wasm.Fixed,
-  args: List<&2, Wx.Wasm.Value>, +full: U32, store: Ex.Wasm.Store, calls: List<&2, Nat>) -> W.Wasm.Invoked:
+  args: List<&2, Wx.Wasm.Value>, store: Ex.Wasm.Store, calls: List<&2, Nat>) -> Maybe<&2, W.Wasm.Invoked>:
   match function:
     case Some{func}:
-      W.Wasm.invoked(W.Wasm.call.with(~Wasm.Check, ~Wasm.monitor, Wasm.Check{window, fx, full},
-        fuel, fx, 1n, func, args, store, calls), fx)
-    case None{}: W.Wasm.Invoked.unsupported{}
+      Wasm.ran(W.Wasm.invoked(W.Wasm.call.with(~Wasm.Window, ~Wasm.monitor, window, fuel, fx, 1n, func, args, store, calls), fx))
+    case None{}: Some{W.Wasm.Invoked.unsupported{}}
 
-def Wasm.alloc(+live: P.Live, export: Maybe<&2, Wx.Wasm.Externidx>, fuel: Nat, +inst: W.Wasm.Instance, n: U32) -> W.Wasm.Invoked:
+def Wasm.alloc(+live: P.Live, export: Maybe<&2, Wx.Wasm.Externidx>, fuel: Nat, +inst: W.Wasm.Instance, n: U32) -> Maybe<&2, W.Wasm.Invoked>:
   match export inst:
     case Some{Wx.Wasm.Externidx.func{i}} W.Wasm.Instance{+fx, s, cs}:
       +index = Maybe.default(&2, U32, W.Wasm.host.index(fx), 0)
       Wasm.function(Maybe.default(&2, Wasm.Window, Maybe.map(&2, Wm.Wasm.Mem, Wasm.Window,
         mem => Wasm.window(live, index, 0, 0, mem), W.Wasm.run.mem(inst)), Wasm.Window{index, False{}, 0n, 0n, live}),
-        Ex.Wasm.at(Wx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), i), fuel, fx, [Wx.Wasm.Value.i32{n}], 4294967295, s, cs)
-    case _ _: W.Wasm.Invoked.unsupported{}
+        Ex.Wasm.at(Wx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), i), fuel, fx, [Wx.Wasm.Value.i32{n}], s, cs)
+    case _ _: Some{W.Wasm.Invoked.unsupported{}}
 
 def Wasm.written(+live: P.Live, m: Maybe<&2, Wm.Wasm.Mem>, export: Maybe<&2, Wx.Wasm.Externidx>, +fuel: Nat,
-  inst: W.Wasm.Instance, +a: U32, +n: U32, mapped: Bool) -> W.Wasm.Turn:
+  inst: W.Wasm.Instance, +a: U32, +n: U32, mapped: Bool) -> Maybe<&2, W.Wasm.Turn>:
   match m export inst:
     case Some{+mem} Some{Wx.Wasm.Externidx.func{i}} W.Wasm.Instance{+fx, s, cs}:
       +index = Maybe.default(&2, U32, W.Wasm.host.index(fx), 0)
-      W.Wasm.turn.ran(Wasm.function(Bool.pick(Wasm.Window, mapped, Wasm.window(live, index, a, n, mem),
-        Wasm.window(live, index, 0, 0, mem)), Ex.Wasm.at(Wx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), i),
-        fuel, fx, [Wx.Wasm.Value.i32{a}, Wx.Wasm.Value.i32{n}], 1, Ex.Wasm.Store.with_mem(s, index, mem), cs), fuel)
-    case _ _ _: W.Wasm.Turn.trap{}
+      Maybe.map(&2, W.Wasm.Invoked, W.Wasm.Turn, r => W.Wasm.turn.ran(r, fuel),
+        Wasm.function(Bool.pick(Wasm.Window, mapped, Wasm.window(live, index, a, n, mem),
+          Wasm.window(live, index, 0, 0, mem)), Ex.Wasm.at(Wx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), i),
+          fuel, fx, [Wx.Wasm.Value.i32{a}, Wx.Wasm.Value.i32{n}], Ex.Wasm.Store.with_mem(s, index, mem), cs))
+    case _ _ _: Some{W.Wasm.Turn.trap{}}
 
 def Wasm.project(m: Maybe<&2, Wm.Wasm.Mem>, +a: U32, +n: U32, i: T.Bytes()) -> Maybe<&2, Wm.Wasm.Mem>:
   match m:
@@ -164,49 +147,51 @@ def Wasm.project(m: Maybe<&2, Wm.Wasm.Mem>, +a: U32, +n: U32, i: T.Bytes()) -> M
       Wm.Wasm.Mem.write(Wm.Wasm.Mem{True{}, pages, max, bytes}, Ex.Wasm.w64(a), i)
     case None{}: None{}
 
-def Wasm.watch(+live: P.Live, mapped: Bool, full: Bool, +inst: W.Wasm.Instance, f: Nat, +a: U32, +n: U32, i: T.Bytes()) -> W.Wasm.Turn:
+def Wasm.watch(+live: P.Live, mapped: Bool, full: Bool, +inst: W.Wasm.Instance, f: Nat, +a: U32, +n: U32, i: T.Bytes()) -> Maybe<&2, W.Wasm.Turn>:
   match full inst:
-    case True{} _: W.Wasm.Turn.out_of_memory{}
+    case True{} _: Some{W.Wasm.Turn.out_of_memory{}}
     case False{} W.Wasm.Instance{fx, _, _}:
-      Wasm.written(live, Bool.pick(Maybe<&2, Wm.Wasm.Mem>, P.Live.safe(live, U32.to_nat(a), U32.to_nat(n)),
-        Wasm.project(W.Wasm.run.mem(inst), a, n, i), None{}), W.Wasm.export(W.Wasm.fixed.exports(fx), W.Wasm.name.run()),
-        f, inst, a, n, mapped)
+      Bool.pick(Maybe<&2, W.Wasm.Turn>, P.Live.safe(live, U32.to_nat(a), U32.to_nat(n)),
+        Wasm.written(live, Wasm.project(W.Wasm.run.mem(inst), a, n, i), W.Wasm.export(W.Wasm.fixed.exports(fx), W.Wasm.name.run()),
+          f, inst, a, n, mapped), None{})
 
-def Wasm.finish(mapped: Bool, t: W.Wasm.Turn, a: U32, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
-  match mapped:
-    case True{}: Wasm.unmap(t, a, P.InputImage.clear(bs))
-    case False{}: Wasm.answered(t)
+def Wasm.finish(mapped: Bool, t: Maybe<&2, W.Wasm.Turn>, a: U32, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
+  match mapped t:
+    case _ None{}: None{}
+    case True{} Some{turn}: Some{Wasm.unmap(turn, a, P.InputImage.clear(bs))}
+    case False{} Some{turn}: Some{Wasm.answered(turn)}
 
-def Wasm.mapped(live: P.Live, +mapped: Bool, +alloc: W.Wasm.Invoked, f: Nat, n: U32, +bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+def Wasm.mapped(live: P.Live, +mapped: Bool, alloc: Maybe<&2, W.Wasm.Invoked>, f: Nat, n: U32, +bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
   match alloc:
-    case W.Wasm.Invoked.values{Con{Wx.Wasm.Value.i32{+a}, _}, inst, used}:
+    case None{}: None{}
+    case Some{W.Wasm.Invoked.values{Con{Wx.Wasm.Value.i32{+a}, _}, inst, used}}:
       Wasm.finish(mapped, Wasm.watch(live, mapped, U32.is_eq(a, 4294967295), inst, Nat.sub(f, used), a, n, bs), a, bs)
-    case _: Wasm.answered(W.Wasm.turn.alloced(alloc, f, n, bs))
+    case Some{other}: Some{Wasm.answered(W.Wasm.turn.alloced(other, f, n, bs))}
 
-def Wasm.borrow(+live: P.Live, mapped: Bool, len: Maybe<&2, U32>, +f: Nat, +x: W.Wasm.Instance, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+def Wasm.borrow(+live: P.Live, mapped: Bool, len: Maybe<&2, U32>, +f: Nat, +x: W.Wasm.Instance, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
   match len x:
     case Some{+n} W.Wasm.Instance{fx, _, _}:
       Wasm.mapped(live, mapped, Wasm.alloc(live, W.Wasm.export(W.Wasm.fixed.exports(fx), W.Wasm.name.alloc()), f, x, n), f, n, bs)
-    case None{} _: Wasm.closed(Oc.Outcome.out_of_memory{})
+    case None{} _: Some{Wasm.closed(Oc.Outcome.out_of_memory{})}
 
-def Wasm.input(live: P.Live, mapped: Bool, f: Nat, x: W.Wasm.Instance, +bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+def Wasm.input(live: P.Live, mapped: Bool, f: Nat, x: W.Wasm.Instance, +bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
   Wasm.borrow(live, mapped, W.Wasm.length32(bs), f, x, bs)
 
-def Wasm.enter(live: P.Live, mapped: Bool, ok: Bool, x: W.Wasm.Instance, f: Nat, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+def Wasm.enter(live: P.Live, mapped: Bool, ok: Bool, x: W.Wasm.Instance, f: Nat, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
   match ok:
     case True{}: Wasm.input(live, mapped, f, x, bs)
-    case False{}: Wasm.closed(Oc.Outcome.unsupported{})
+    case False{}: Some{Wasm.closed(Oc.Outcome.unsupported{})}
 
-def Wasm.open(live: P.Live, mapped: Bool, made: W.Wasm.Made, f: Nat, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+def Wasm.open(live: P.Live, mapped: Bool, made: W.Wasm.Made, f: Nat, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
   match made:
     case W.Wasm.Made.instance{+x, used}: Wasm.enter(live, mapped, W.Wasm.run.is_host(x), x, Nat.sub(f, used), bs)
-    case other: Wasm.closed(W.Wasm.run_session.made(f, other, bs, Nil{}))
+    case other: Some{Wasm.closed(W.Wasm.run_session.made(f, other, bs, Nil{}))}
 
-def Wasm.drive(live: P.Live, mapped: Bool, +f: Nat, x: Wasm.Resident, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+def Wasm.drive(live: P.Live, mapped: Bool, +f: Nat, x: Wasm.Resident, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
   match x:
     case Wasm.Resident.new{w, d}: Wasm.open(live, mapped, W.Wasm.instantiate(f, w, d), f, bs)
     case Wasm.Resident.live{inst}: Wasm.input(live, mapped, f, inst, bs)
-    case Wasm.Resident.closed{o}: Wasm.closed(o)
+    case Wasm.Resident.closed{o}: Some{Wasm.closed(o)}
 
 def Wasm.checked(ok: Bool, q: T.Bytes(), next: Unit -> Oc.Outcome) -> Oc.Outcome:
   match ok:

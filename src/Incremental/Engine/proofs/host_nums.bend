@@ -31,6 +31,7 @@ import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_fns.bend as Fn
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/nums.bend as Nms
 
 def Ns() -> Data:
   List<&2, Nb.Slot>
@@ -90,15 +91,15 @@ def parts.free(ps: L.Parts(), +n: Nat, +x: U32, +p: Lk.Part, i: L.In(ps, p), c: 
       (_, c2) = c
       spot.past(x, n, ss, P.Total(rest), Nb.Parts.slots(rest), Nb.Slot.empty{}, parts.free(rest, Nat.add(n, N.Len(ss)), x, p, k, c2, h))
 
-def spot.at(+x: U32, +t: Nat, +ns: Ns(), +s: Nb.Slot, +fits: {Nu.fits(32n, t) == True{} : Bool}, h: Spot(x, 0n, t, ns, s)) -> {At(ns, U32.to_nat(x)) == Some{s} : Maybe<&2, Nb.Slot>}:
+def spot.at(+x: U32, +t: Nat, +ns: Ns(), +s: Nb.Slot, +fits: {Nu.fits(Nms.n32(), t) == True{} : Bool}, h: Spot(x, 0n, t, ns, s)) -> {At(ns, U32.to_nat(x)) == Some{s} : Maybe<&2, Nb.Slot>}:
   match h:
     case Tuple{+k, Tuple{e, Tuple{lt, g}}}:
       %Equal.sym(U32, x, N.U(k), e) : {At(ns, U32.to_nat(_)) == Some{s} : Maybe<&2, Nb.Slot>}
-      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, Nu.fits.le(32n, k, t, K.lt.weak(k, t, lt), fits))) : {At(ns, _) == Some{s} : Maybe<&2, Nb.Slot>}
+      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, Nu.fits.le(Nms.n32(), k, t, K.lt.weak(k, t, lt), fits))) : {At(ns, _) == Some{s} : Maybe<&2, Nb.Slot>}
       g
 
 # FACT: the slot of a free number
-def free.at(+ps: L.Parts(), +x: U32, +p: Lk.Part, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, h: {S.Part.frees(p, x) == True{} : Bool}) -> {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}:
+def free.at(+ps: L.Parts(), +x: U32, +p: Lk.Part, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(Nms.n32(), P.Total(ps)) == True{} : Bool}, h: {S.Part.frees(p, x) == True{} : Bool}) -> {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}:
   spot.at(x, P.Total(ps), Nb.Parts.slots(ps), Nb.Slot.empty{}, fits, parts.free(ps, 0n, x, p, i, c, h))
 
 # The slot of a function
@@ -499,7 +500,7 @@ def parts.frees(ps: L.Parts(), +n: Nat, +k: Nat, ch: P.Chain(ps, n), +g: {At(Nb.
       (e, c2) = ch
       cut.frees(j, i, ss, rest, n, k, e, g, q => parts.frees(rest, Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss)), c2, q), cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
 
-def not.free.if(b: Bool, +ps: L.Parts(), +x: U32, +p: Lk.Part, +h: Nt.Home, +u: Nat, +b0: Ob.Body, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}, eb: {S.Part.frees(p, x) == b : Bool}) -> {b == False{} : Bool}:
+def not.free.if(b: Bool, +ps: L.Parts(), +x: U32, +p: Lk.Part, +h: Nt.Home, +u: Nat, +b0: Ob.Body, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(Nms.n32(), P.Total(ps)) == True{} : Bool}, g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}, eb: {S.Part.frees(p, x) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
       empty.not({True{} == False{} : Bool}, h, u, b0, (%free.at(ps, x, p, i, c, fits, eb) : {_ == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}; g))
@@ -529,7 +530,7 @@ def subs.refl(ps: L.Parts()) -> Subs(ps, ps):
     case Con{+p, +rest}:
       (Inl{{==}}, subs.more(rest, rest, p, subs.refl(rest)))
 
-def not.free.all(qs: L.Parts(), +ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, s: Subs(qs, ps), +c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(qs, x):
+def not.free.all(qs: L.Parts(), +ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, s: Subs(qs, ps), +c: P.Chain(ps, 0n), +fits: {Nu.fits(Nms.n32(), P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(qs, x):
   match qs:
     case Nil{}:
       Unit{}
@@ -538,5 +539,5 @@ def not.free.all(qs: L.Parts(), +ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +
       (not.free.if(S.Part.frees(q, x), ps, x, q, h, u, b, i, c, fits, g, {==}), not.free.all(rest, ps, x, h, u, b, r, c, fits, g))
 
 # FACT: the number of a function is not free
-def not.free(+ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(ps, x):
+def not.free(+ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: P.Chain(ps, 0n), +fits: {Nu.fits(Nms.n32(), P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(ps, x):
   not.free.all(ps, ps, x, h, u, b, subs.refl(ps), c, fits, g)

@@ -18,6 +18,7 @@ import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./object.bend as Oj
 import ./fits.bend as Fi
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Functions of a module
 # ---------------------
@@ -133,5 +134,5 @@ def Good(l: Linked, +fs: List<&2, Nt.Fun>) -> Data:
   match l:
     case Linked{+ss, +n, +w, +a, +r, +ns}:
       K.P2(Nu.Made(n), K.P2(Placed(fs, ss, n), K.P2(From(ss, fs), K.P2({At(ss, a) == Some{Slot.alloc{}} : Maybe<&2, Slot>}, K.P2({At(ss, r) == Some{Slot.run{}} : Maybe<&2, Slot>},
-        K.P2({N.fits(27n, List.length(&2, Slot, ss)) == True{} : Bool}, K.P2({Fi.Below(fs, w) == True{} : Bool}, K.P2({Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool},
-          K.P2({N.fits(32n, Nat.add(5n, F.len(F.Fns.bytes(Slots.fns(ss, n), Nil{})))) == True{} : Bool}, K.P2({N.fits(32n, Nat.add(11n, F.len(ns))) == True{} : Bool}, {At(ss, 2n+r) == Some{Slot.load{}} : Maybe<&2, Slot>}))))))))))
+        K.P2({N.fits(Nms.n27(), List.length(&2, Slot, ss)) == True{} : Bool}, K.P2({Fi.Below(fs, w) == True{} : Bool}, K.P2({Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool},
+          K.P2({N.fits(Nms.n32(), Nat.add(5n, F.len(F.Fns.bytes(Slots.fns(ss, n), Nil{})))) == True{} : Bool}, K.P2({N.fits(Nms.n32(), Nat.add(11n, F.len(ns))) == True{} : Bool}, {At(ss, 2n+r) == Some{Slot.load{}} : Maybe<&2, Slot>}))))))))))

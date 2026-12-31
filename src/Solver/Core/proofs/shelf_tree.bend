@@ -11,6 +11,7 @@ import ../rest.bend as Y
 import ../shelf.bend as Sh
 import ../small.bend as Sb
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The tree of a book
 # ==================
@@ -506,7 +507,7 @@ def whole_is(x: Sh.Built) -> {Sh.Tree.defs(Sh.Built.whole(x), Nil{}) == Built.de
       Equal.cong(Defs(), Defs(), x => Sh.Tree.defs(t, Con{d, x}), Onto(rest, Nil{}), rest, app_nil(rest))
 
 def tree_of(+ds: Defs()) -> {Sh.Tree.defs(Sh.Tree.of(ds), Nil{}) == ds : Defs()}:
-  +n = Sh.Depth(32n, U32.is_le(U32.from_nat(List.length(&2, Bk.Def, ds)), 4), U32.from_nat(List.length(&2, Bk.Def, ds)))
+  +n = Sh.Depth(Nu.n32(), U32.is_le(U32.from_nat(List.length(&2, Bk.Def, ds)), 4), U32.from_nat(List.length(&2, Bk.Def, ds)))
   Equal.trans(Defs(), Sh.Tree.defs(Sh.Built.whole(Sh.Tree.build(n, ds)), Nil{}), Built.defs(Sh.Tree.build(n, ds)), ds, whole_is(Sh.Tree.build(n, ds)), build_is(n, ds))
 
 # A def at the end
@@ -548,7 +549,7 @@ def end_defs(t: Sh.Tree, +d: Bk.Def, +m: Defs()) -> {Sh.Tree.defs(Et(Sh.Tree.end
     case Sh.Tree.leaf{Con{+e, +rest}}:
       app_one(Con{e, rest}, d, m)
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Nil{}}}:
-      last_defs(Sh.Defs.are_less(64n, ds), ds, d, m)
+      last_defs(Sh.Defs.are_less(Nu.n64(), ds), ds, d, m)
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Con{+e, +rest}}}:
       Equal.cong(Defs(), Defs(), z => Onto(ds, z), Onto(Onto(Con{e, rest}, [d]), m), Onto(Con{e, rest}, Con{d, m}), app_one(Con{e, rest}, d, m))
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.node{+a, +b}}:
@@ -586,7 +587,7 @@ def end_inv(t: Sh.Tree, +d: Bk.Def, +back: Way(), +at: Ats(), h: Inv(t, back, at
     case Sh.Tree.leaf{Con{+e, +rest}} h:
       all_end(Con{e, rest}, d, at, Sh.Way.back(back, Nil{}), h, i)
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Nil{}}} Tuple{a, _}:
-      last_inv(Sh.Defs.are_less(64n, ds), ds, d, back, at, a, i)
+      last_inv(Sh.Defs.are_less(Nu.n64(), ds), ds, d, back, at, a, i)
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Con{+e, +rest}}} Tuple{a, h}:
       (a, all_end(Con{e, rest}, d, at, Sh.Way.back(back, [True{}]), h, i))
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.node{+a, +b}} Tuple{f, +g}:

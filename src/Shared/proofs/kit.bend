@@ -2,6 +2,7 @@
 # ================
 
 import Base
+import ./nums.bend as Nu
 
 # Pairs
 # -----
@@ -294,8 +295,8 @@ def prev.eq(a: Nat, b: Nat, h: Prev(a, b)) -> {a == b : Nat}:
       Empty.absurd({1n+x == 0n : Nat}, h)
 
 # Bend counts from one of these to the other, so the count is here only
-def most.number() -> {U32.to_nat(65536) == 65536n : Nat}:
-  prev.eq(U32.to_nat(65536), 65536n, {==})
+def most.number() -> {U32.to_nat(65536) == Nu.n65536() : Nat}:
+  prev.eq(U32.to_nat(65536), Nu.n65536(), {==})
 
 # prev.eq for two names of one list that is not empty
 def Heads(-A: Data, xs: List<&2, A>, ys: List<&2, A>) -> Data:

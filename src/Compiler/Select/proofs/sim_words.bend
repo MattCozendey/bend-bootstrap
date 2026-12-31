@@ -14,6 +14,7 @@ import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_round.bend as Rd
 import ./sim_meet.bend as Mt
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Values
 # ------
@@ -112,9 +113,9 @@ def words(v: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(v, p))) -> {Gc.Tree.wo
     case Fl.Val.ctor{+k1, +vs1}:
       place.val(p, Fl.Val.ctor{k1, vs1}, p0 => {Gc.Tree.words(Re.Val.tree(Fl.Val.ctor{k1, vs1}, List.is(p0))) == Fs.Val.words(Fl.Val.ctor{k1, vs1}, List.is(p0)) : Nat}, h, {==}, {==}, h0 =>
         ctor.words(Fl.Val.length(vs1), k1, Fl.Val.is_data(Fl.Val.ctor{k1, vs1}), Re.Val.tree(vs1, True{}), Fs.Val.words(vs1, True{}),
-          count(vs1, Re.Place.fields{}, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h0), {==}),
-          words(vs1, Re.Place.fields{}, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h0)),
-          none(vs1, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h0))))
+          count(vs1, Re.Place.fields{}, K.and.r(Nat.is_lt(Fl.Val.length(vs1), Nu.n16()), Re.Val.is_good(vs1, Re.Place.fields{}), h0), {==}),
+          words(vs1, Re.Place.fields{}, K.and.r(Nat.is_lt(Fl.Val.length(vs1), Nu.n16()), Re.Val.is_good(vs1, Re.Place.fields{}), h0)),
+          none(vs1, K.and.r(Nat.is_lt(Fl.Val.length(vs1), Nu.n16()), Re.Val.is_good(vs1, Re.Place.fields{}), h0))))
     case Fl.Val.nat{+n1}:
       place.val(p, Fl.Val.nat{n1}, p0 => {Gc.Tree.words(Re.Val.tree(Fl.Val.nat{n1}, List.is(p0))) == Fs.Val.words(Fl.Val.nat{n1}, List.is(p0)) : Nat}, h, {==}, {==}, h0 =>
         (%Equal.sym(Bool, Nt.Nat.fits(n1), True{}, h0) : {0n == Fs.Nat.words(_, n1) : Nat}; {==}))

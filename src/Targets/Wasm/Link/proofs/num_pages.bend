@@ -25,6 +25,7 @@ import ./num_moves.bend as M
 import ./num_moving.bend as V
 import ./num_state.bend as St
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Things of a sorted list
 # -----------------------
@@ -83,7 +84,7 @@ def sound.side(c: Bool, +e: Nat, +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +q: 
       y({==})
 
 # what Sound says of the page q
-def sound.at(d: Nat, +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q: Nat, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, h: St.Sound(d, deep, g, b, a, t)) -> At0(deep, g, b, Nat.add(a, q), R.Fs(d, t, q)):
+def sound.at(d: Nat, +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q: Nat, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, h: St.Sound(d, deep, g, b, a, t)) -> At0(deep, g, b, Nat.add(a, q), R.Fs(d, t, q)):
   match d:
     case 0n:
       %Equal.sym(Nat, q, 0n, K.lt.one(q, hq)) : At0(deep, g, b, Nat.add(a, _), Lk.Pages.funcs(t))
@@ -92,9 +93,9 @@ def sound.at(d: Nat, +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q
     case 1n++e:
       (hl, hh) = h
       sound.side(Nat.is_lt(q, Lk.Pages.half(e)), e, deep, g, b, a, q, t,
-        c => sound.at(e, deep, g, b, a, Lk.Pages.lo(t), q, R.le.pred(e, 32n, hd), (%R.half.two(e, hd) : {Nat.is_lt(q, _) == True{} : Bool}; c), hl),
+        c => sound.at(e, deep, g, b, a, Lk.Pages.lo(t), q, R.le.pred(e, Nu.n32(), hd), (%R.half.two(e, hd) : {Nat.is_lt(q, _) == True{} : Bool}; c), hl),
         +c => (%V.pos.hi(e, a, q, hd, c) : At0(deep, g, b, _, R.Fs(e, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(e))));
-          sound.at(e, deep, g, b, Nat.add(a, R.Two(e)), Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(e)), R.le.pred(e, 32n, hd), R.rest.lt(e, q, hd, c, hq), hh)))
+          sound.at(e, deep, g, b, Nat.add(a, R.Two(e)), Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(e)), R.le.pred(e, Nu.n32(), hd), R.rest.lt(e, q, hd, c, hq), hh)))
 
 # the function u of h, when it is in a list of functions of which p holds
 def fns.nth(bs: List<&2, Ob.Body>, k: Nat, +h: Nt.Home, +n: Nat, +f: Lk.Func, -p: Lk.Func -> Data, a: S.All(Lk.Func, F.Fns.of(bs, h, n, Nil{}), p), e: {E.Nth(bs, h, Nat.add(n, k), k) == Some{f} : E.One()}) -> p(f):
@@ -237,7 +238,7 @@ def funcs.side(b: Bool, -l: Lk.Pages, -h: Lk.Pages, x: {b == True{} : Bool} -> {
       y({==})
 
 # FACT: past the first n pages of a tree there is nothing
-def good.past(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +q: Nat, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, +g: R.Good(d, n, a, y, deep, t), +e: {Nat.is_le(n, q) == True{} : Bool}) -> {R.Fs(d, t, q) == Nil{} : F.Fns()}:
+def good.past(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +q: Nat, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, +g: R.Good(d, n, a, y, deep, t), +e: {Nat.is_le(n, q) == True{} : Bool}) -> {R.Fs(d, t, q) == Nil{} : F.Fns()}:
   match d:
     case 0n:
       +n0 = K.le.zero(n, (%K.lt.one(q, hq) : {Nat.is_le(n, _) == True{} : Bool}; e))
@@ -247,11 +248,11 @@ def good.past(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages,
       {==}
     case 1n++f:
       funcs.side(Nat.is_lt(q, Lk.Pages.half(f)), R.Leaf(f, Lk.Pages.lo(t), q), R.Leaf(f, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f))),
-        b => good.past(f, n, a, y, deep, Lk.Pages.lo(t), q, R.le.pred(f, 32n, hd), (%R.half.two(f, hd) : {Nat.is_lt(q, _) == True{} : Bool}; b), V.node.lo(f, n, a, y, deep, t, g), e),
-        +b => good.past(f, Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), y, deep, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f)), R.le.pred(f, 32n, hd), R.rest.lt(f, q, hd, b, hq), V.node.hi(f, n, a, y, deep, t, g), V.sub.mono(Lk.Pages.half(f), n, q, e)))
+        b => good.past(f, n, a, y, deep, Lk.Pages.lo(t), q, R.le.pred(f, Nu.n32(), hd), (%R.half.two(f, hd) : {Nat.is_lt(q, _) == True{} : Bool}; b), V.node.lo(f, n, a, y, deep, t, g), e),
+        +b => good.past(f, Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), y, deep, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f)), R.le.pred(f, Nu.n32(), hd), R.rest.lt(f, q, hd, b, hq), V.node.hi(f, n, a, y, deep, t, g), V.sub.mono(Lk.Pages.half(f), n, q, e)))
 
 # a page with a function is there
-def page.is(m: Bool, +deep: Nat, +n: Nat, +y: Lk.Layout, +t: Lk.Pages, +q: Nat, +z: Lk.Func, +hd: {Nat.is_le(deep, 32n) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(deep)) == True{} : Bool}, +g: R.Good(deep, n, 0n, y, deep, t), +h: V.Has(R.Fs(deep, t, q), z), em: {Nat.is_lt(q, n) == m : Bool}) -> {Nat.is_lt(q, n) == True{} : Bool}:
+def page.is(m: Bool, +deep: Nat, +n: Nat, +y: Lk.Layout, +t: Lk.Pages, +q: Nat, +z: Lk.Func, +hd: {Nat.is_le(deep, Nu.n32()) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(deep)) == True{} : Bool}, +g: R.Good(deep, n, 0n, y, deep, t), +h: V.Has(R.Fs(deep, t, q), z), em: {Nat.is_lt(q, n) == m : Bool}) -> {Nat.is_lt(q, n) == True{} : Bool}:
   match m:
     case True{}:
       em
@@ -653,7 +654,7 @@ def its.own(fs: F.Fns(), +deep: Nat, -g: G.Reg(), +b: U32, -p: Nat, h: S.All(Lk.
       (hn, its.own(rest, deep, g, b, p, hr))
 
 # one change more at the page p
-def comes.if(b: Bool, +deep: Nat, +t: Lk.Changes, +q: Nat, +p: Nat, +k: Lk.Change, eb: {Nat.is_eq(q, p) == b : Bool}, hd: {Nat.is_le(deep, 32n) == True{} : Bool}, hq: {Nat.is_lt(q, R.Two(deep)) == True{} : Bool}, hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}, h: Comes(Con{k, R.Ch(deep, t, p)}), g: Comes(R.Ch(deep, t, p))) ->
+def comes.if(b: Bool, +deep: Nat, +t: Lk.Changes, +q: Nat, +p: Nat, +k: Lk.Change, eb: {Nat.is_eq(q, p) == b : Bool}, hd: {Nat.is_le(deep, Nu.n32()) == True{} : Bool}, hq: {Nat.is_lt(q, R.Two(deep)) == True{} : Bool}, hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}, h: Comes(Con{k, R.Ch(deep, t, p)}), g: Comes(R.Ch(deep, t, p))) ->
   Comes(R.Ch(deep, Lk.Changes.add(deep, t, q, k), p)):
   match b:
     case True{}:
@@ -795,12 +796,12 @@ def add.not(z: Nat, +q: Nat) -> {Nat.is_lt(Nat.add(z, q), z) == False{} : Bool}:
     case 1n+y:
       add.not(y, q)
 
-def leaf.lo(+d: Nat, +t: Lk.Pages, +q: Nat, +hd: {Nat.is_le(1n+d, 32n) == True{} : Bool}, h: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}) -> {R.Leaf(1n+d, t, q) == R.Leaf(d, Lk.Pages.lo(t), q) : Lk.Pages}:
+def leaf.lo(+d: Nat, +t: Lk.Pages, +q: Nat, +hd: {Nat.is_le(1n+d, Nu.n32()) == True{} : Bool}, h: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}) -> {R.Leaf(1n+d, t, q) == R.Leaf(d, Lk.Pages.lo(t), q) : Lk.Pages}:
   %Equal.sym(Bool, Nat.is_lt(q, Lk.Pages.half(d)), True{}, (%Equal.sym(Nat, Lk.Pages.half(d), R.Two(d), R.half.two(d, hd)) : {Nat.is_lt(q, _) == True{} : Bool}; h)) :
     {Bool.pick(Lk.Pages, _, R.Leaf(d, Lk.Pages.lo(t), q), R.Leaf(d, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(d)))) == R.Leaf(d, Lk.Pages.lo(t), q) : Lk.Pages}
   {==}
 
-def leaf.hi(+d: Nat, +t: Lk.Pages, +q: Nat, +hd: {Nat.is_le(1n+d, 32n) == True{} : Bool}) -> {R.Leaf(1n+d, t, Nat.add(R.Two(d), q)) == R.Leaf(d, Lk.Pages.hi(t), q) : Lk.Pages}:
+def leaf.hi(+d: Nat, +t: Lk.Pages, +q: Nat, +hd: {Nat.is_le(1n+d, Nu.n32()) == True{} : Bool}) -> {R.Leaf(1n+d, t, Nat.add(R.Two(d), q)) == R.Leaf(d, Lk.Pages.hi(t), q) : Lk.Pages}:
   %R.half.two(d, hd) : {R.Leaf(1n+d, t, Nat.add(_, q)) == R.Leaf(d, Lk.Pages.hi(t), q) : Lk.Pages}
   %Equal.sym(Bool, Nat.is_lt(Nat.add(Lk.Pages.half(d), q), Lk.Pages.half(d)), False{}, add.not(Lk.Pages.half(d), q)) :
     {Bool.pick(Lk.Pages, _, R.Leaf(d, Lk.Pages.lo(t), Nat.add(Lk.Pages.half(d), q)), R.Leaf(d, Lk.Pages.hi(t), Nat.sub(Nat.add(Lk.Pages.half(d), q), Lk.Pages.half(d)))) == R.Leaf(d, Lk.Pages.hi(t), q) : Lk.Pages}
@@ -814,7 +815,7 @@ def depth.le(ws: List<&2, Bool>, +d: Nat) -> {Nat.is_le(d, Whole.depth(ws, d)) =
       R.le.pred(d, Whole.depth(rest, 1n+d), depth.le(rest, 1n+d))
 
 def Fits(+ws: List<&2, Bool>, +d: Nat) -> Data:
-  {Nat.is_le(Whole.depth(ws, d), 32n) == True{} : Bool}
+  {Nat.is_le(Whole.depth(ws, d), Nu.n32()) == True{} : Bool}
 
 # the page at a place of the tree at the end of a way
 def way.leaf(ws: List<&2, Bool>, +d: Nat, +t: Lk.Pages, +q: Nat, +hd: Fits(ws, d), +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}) -> {R.Leaf(Whole.depth(ws, d), t, Place(ws, d, q)) == R.Leaf(d, Down(ws, t), q) : Lk.Pages}:
@@ -823,10 +824,10 @@ def way.leaf(ws: List<&2, Bool>, +d: Nat, +t: Lk.Pages, +q: Nat, +hd: Fits(ws, d
       {==}
     case Con{True{}, +rest}:
       Equal.trans(Lk.Pages, R.Leaf(Whole.depth(rest, 1n+d), t, Place(rest, 1n+d, q)), R.Leaf(1n+d, Down(rest, t), q), R.Leaf(d, Lk.Pages.lo(Down(rest, t)), q),
-        way.leaf(rest, 1n+d, t, q, hd, two.lt(d, q, hq)), leaf.lo(d, Down(rest, t), q, K.le.trans(1n+d, Whole.depth(rest, 1n+d), 32n, depth.le(rest, 1n+d), hd), hq))
+        way.leaf(rest, 1n+d, t, q, hd, two.lt(d, q, hq)), leaf.lo(d, Down(rest, t), q, K.le.trans(1n+d, Whole.depth(rest, 1n+d), Nu.n32(), depth.le(rest, 1n+d), hd), hq))
     case Con{False{}, +rest}:
       Equal.trans(Lk.Pages, R.Leaf(Whole.depth(rest, 1n+d), t, Place(rest, 1n+d, Nat.add(R.Two(d), q))), R.Leaf(1n+d, Down(rest, t), Nat.add(R.Two(d), q)), R.Leaf(d, Lk.Pages.hi(Down(rest, t)), q),
-        way.leaf(rest, 1n+d, t, Nat.add(R.Two(d), q), hd, two.hi(d, q, hq)), leaf.hi(d, Down(rest, t), q, K.le.trans(1n+d, Whole.depth(rest, 1n+d), 32n, depth.le(rest, 1n+d), hd)))
+        way.leaf(rest, 1n+d, t, Nat.add(R.Two(d), q), hd, two.hi(d, q, hq)), leaf.hi(d, Down(rest, t), q, K.le.trans(1n+d, Whole.depth(rest, 1n+d), Nu.n32(), depth.le(rest, 1n+d), hd)))
 
 def place.lt(ws: List<&2, Bool>, +d: Nat, +q: Nat, +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}) -> {Nat.is_lt(Place(ws, d, q), R.Two(Whole.depth(ws, d))) == True{} : Bool}:
   match ws:
@@ -855,7 +856,7 @@ def new.sound(d: Nat, +ws: List<&2, Bool>, +deep: Nat, +g: G.Reg(), +b: U32, +c:
       +p = Place(ws, 0n, 0n)
       +n = New(deep, b, c, y, w, es)
       +hp = {(%e : {Nat.is_lt(p, R.Two(_)) == True{} : Bool}; place.lt(ws, 0n, 0n, {==})) : {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}}
-      +le = {(%e : {R.Leaf(_, n, p) == Down(ws, n) : Lk.Pages}; way.leaf(ws, 0n, n, 0n, (%Equal.sym(Nat, Whole.depth(ws, 0n), deep, e) : {Nat.is_le(_, 32n) == True{} : Bool}; M.few(deep, dp)), {==})) : {R.Leaf(deep, n, p) == Down(ws, n) : Lk.Pages}}
+      +le = {(%e : {R.Leaf(_, n, p) == Down(ws, n) : Lk.Pages}; way.leaf(ws, 0n, n, 0n, (%Equal.sym(Nat, Whole.depth(ws, 0n), deep, e) : {Nat.is_le(_, Nu.n32()) == True{} : Bool}; M.few(deep, dp)), {==})) : {R.Leaf(deep, n, p) == Down(ws, n) : Lk.Pages}}
       %le : At0(deep, G.Reg.edits(es, g), c, p, Lk.Pages.funcs(_))
       new.at(deep, g, b, c, y, w, es, p, dp, hp, r, gi, fr)
     case 1n++f:

@@ -26,6 +26,7 @@ import ./memstep.bend as Ms
 import ./calls.bend as Ca
 import ./table.bend as Tb
 import ./inst.bend as In
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Items by index
 # --------------
@@ -65,14 +66,14 @@ def Has(-m: M.Mod, -i: Nat, -f: F.Fn) -> Data:
 def Types(-m: M.Mod, -t: U32, -ty: It.Ty) -> Data:
   {V.Cn.type(Mv.Mod.cn(m), t) == Some{ty} : Maybe<&2, It.Ty>}
 
-def func(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, -f: F.Fn, +hi: {N.fits(32n, i) == True{} : Bool}, +h: Has(m, i, f)) ->
+def func(m: M.Mod, -lim: Word(Nu.n64()), -bits: List<&2, Bool>, +i: Nat, -f: F.Fn, +hi: {N.fits(Nu.n32(), i) == True{} : Bool}, +h: Has(m, i, f)) ->
   {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(In.Fx(m, lim, bits)), U32.from_nat(i)) == Some{F.Fn.func(f)} : Maybe<&2, Sx.Wasm.Func>}:
   match m:
     case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
       Equal.trans(Maybe<&2, Sx.Wasm.Func>, Ex.Wasm.at(Sx.Wasm.Func, F.Fns.funcs(fs), U32.from_nat(i)), List.get(&2, Sx.Wasm.Func, F.Fns.funcs(fs), i), Some{F.Fn.func(f)},
         I.at(Sx.Wasm.Func, F.Fns.funcs(fs), i, hi), funcs.get(fs, i, f, h))
 
-def sig(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +t: U32, +ty: It.Ty, +h: Types(m, t, ty)) ->
+def sig(m: M.Mod, -lim: Word(Nu.n64()), -bits: List<&2, Bool>, +t: U32, +ty: It.Ty, +h: Types(m, t, ty)) ->
   {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(In.Fx(m, lim, bits)), t) == Some{It.Ty.type(ty)} : Maybe<&2, Sx.Wasm.Functype>}:
   match m:
     case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
@@ -82,7 +83,7 @@ def sig(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +t: U32, +ty: It.Ty, +
           V.types.at(ts, t), Equal.cong(Maybe<&2, It.Ty>, Maybe<&2, Sx.Wasm.Functype>, x => V.Type.of(x), Vd.Wasm.at(It.Ty, ts, t), Some{ty}, h)))
 
 # the function i, for a call from the code of a function
-def fun(+m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, +t: U32, -ls: Maybe<&2, U32>, -xs: List<&2, C.As>, +p: Nat, +hi: {N.fits(32n, i) == True{} : Bool}, +hf: Has(m, i, F.Fn{t, ls, xs}),
+def fun(+m: M.Mod, -lim: Word(Nu.n64()), -bits: List<&2, Bool>, +i: Nat, +t: U32, -ls: Maybe<&2, U32>, -xs: List<&2, C.As>, +p: Nat, +hi: {N.fits(Nu.n32(), i) == True{} : Bool}, +hf: Has(m, i, F.Fn{t, ls, xs}),
   +ht: Types(m, t, It.Ty{p, True{}})) -> Ca.Is(In.Fx(m, lim, bits), U32.from_nat(i), t, List.replicate(Sx.Wasm.Valtype, p, C.i64()), F.Locals.types(ls), C.As.code(xs, Nil{})):
   (func(m, lim, bits, i, F.Fn{t, ls, xs}, hi, hf), sig(m, lim, bits, t, It.Ty{p, True{}}, ht))
 
@@ -90,7 +91,7 @@ def fun(+m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, +t: U32, -ls
 # ---------
 
 # the function i is in the table of each store of the instance
-def entry(+m: M.Mod, -bits: List<&2, Bool>, -gs: List<&2, Sx.Wasm.Value>, -p: Nat, +b: Ms.Two, -gr: List<&2, Bool>, +i: Nat, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}, +h: {Nat.is_lt(i, In.Mod.count(m)) == True{} : Bool}) ->
+def entry(+m: M.Mod, -bits: List<&2, Bool>, -gs: List<&2, Sx.Wasm.Value>, -p: Nat, +b: Ms.Two, -gr: List<&2, Bool>, +i: Nat, +hn: {N.fits(Nu.n32(), In.Mod.count(m)) == True{} : Bool}, +h: {Nat.is_lt(i, In.Mod.count(m)) == True{} : Bool}) ->
   Ca.Entry(Ms.St(In.Out(m, bits), gs, p, b, gr), U32.from_nat(i), U32.from_nat(i)):
   Tb.entry(In.Mod.count(m), i, hn, h)
 

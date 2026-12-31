@@ -21,6 +21,7 @@ import ./subst.bend as Su
 import ./facts.bend as Fa
 import ./sealed.bend as Se
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What the evaluator asks of the state
 # ====================================
@@ -34,8 +35,8 @@ import ./ctx.bend as Ctx
 def from_to(x: U32) -> {U.U(U32.to_nat(x)) == x : U32}:
   match x:
     case U32{+w}:
-      %Equal.sym(U32, U.U(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, N.u32.from(N.to(32n, w))) : {_ == U32{w} : U32}
-      Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w))
+      %Equal.sym(U32, U.U(N.to(Nu.n32(), w)), U32{N.from(Nu.n32(), N.to(Nu.n32(), w))}, N.u32.from(N.to(Nu.n32(), w))) : {_ == U32{w} : U32}
+      Equal.cong(Word(Nu.n32()), U32, v => U32{v}, N.from(Nu.n32(), N.to(Nu.n32(), w)), w, Q.inc.to(Nu.n32(), w))
 
 def left_of(-A: Data, -B: Data, p: Ar.Both<A, B>) -> A:
   match p:
@@ -79,7 +80,7 @@ def differ_none(w: Nat, a: Word(w), b: Word(w), c: Word(w), d: Word(w), +h: {Wor
         (%same_bit(a0, b0, Bool.xor(c0, d0), hh) : {WCon{a0, a} == WCon{_, b} : Word(1n+p)}; %left_of({a == b : Word(p)}, {c == d : Word(p)}, lr) : {WCon{a0, a} == WCon{a0, _} : Word(1n+p)}; {==}),
         (%same_bit(c0, d0, Bool.xor(a0, b0), (%Bo.or.comm(Bool.xor(a0, b0), Bool.xor(c0, d0)) : Bo.False(_); hh)) : {WCon{c0, c} == WCon{_, d} : Word(1n+p)}; %right_of({a == b : Word(p)}, {c == d : Word(p)}, lr) : {WCon{c0, c} == WCon{c0, _} : Word(1n+p)}; {==})}
 
-def word_of(x: U32) -> Word(32n):
+def word_of(x: U32) -> Word(Nu.n32()):
   match x:
     case U32{w}:
       w
@@ -87,8 +88,8 @@ def word_of(x: U32) -> Word(32n):
 def zero_word(a: U32, b: U32, c: U32, d: U32, h: Bo.True(U32.is_zero(U32.or(U32.xor(a, b), U32.xor(c, d))))) -> Ar.Both<{a == b : U32}, {c == d : U32}>:
   match a b c d:
     case U32{+a} U32{+b} U32{+c} U32{+d}:
-      +lr = differ_none(32n, a, b, c, d, Equal.cong(U32, Word(32n), x => word_of(x), U32{Word.or(32n, Word.xor(32n, a, b), Word.xor(32n, c, d))}, 0, U.zero.eq(U32{Word.or(32n, Word.xor(32n, a, b), Word.xor(32n, c, d))}, h)))
-      Ar.Both{Equal.cong(Word(32n), U32, w => U32{w}, a, b, left_of({a == b : Word(32n)}, {c == d : Word(32n)}, lr)), Equal.cong(Word(32n), U32, w => U32{w}, c, d, right_of({a == b : Word(32n)}, {c == d : Word(32n)}, lr))}
+      +lr = differ_none(Nu.n32(), a, b, c, d, Equal.cong(U32, Word(Nu.n32()), x => word_of(x), U32{Word.or(Nu.n32(), Word.xor(Nu.n32(), a, b), Word.xor(Nu.n32(), c, d))}, 0, U.zero.eq(U32{Word.or(Nu.n32(), Word.xor(Nu.n32(), a, b), Word.xor(Nu.n32(), c, d))}, h)))
+      Ar.Both{Equal.cong(Word(Nu.n32()), U32, w => U32{w}, a, b, left_of({a == b : Word(Nu.n32())}, {c == d : Word(Nu.n32())}, lr)), Equal.cong(Word(Nu.n32()), U32, w => U32{w}, c, d, right_of({a == b : Word(Nu.n32())}, {c == d : Word(Nu.n32())}, lr))}
 
 def lt_irrefl(+a: Nat, -G: Type, h: Bo.True(Nat.is_lt(a, a))) -> G:
   Kt.ft(G, Equal.trans(Bool, True{}, Nat.is_lt(a, a), False{}, Equal.sym(Bool, Nat.is_lt(a, a), True{}, h), (%Equal.sym(Cmp, Nat.cmp(a, a), EQ{}, Kt.cmp.refl(a)) : Bo.False(Cmp.is_lt(_)); {==})))

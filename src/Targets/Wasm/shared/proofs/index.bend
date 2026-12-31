@@ -11,6 +11,7 @@ import ../../Model/shared/valid.bend as Vd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Counters
 # --------
@@ -18,7 +19,7 @@ import ../../../../Shared/proofs/u32.bend as U321
 # Execution
 # ---------
 
-def at(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(32n, i) == True{} : Bool}) -> {Ex.Wasm.at(A, xs, U32.from_nat(i)) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
+def at(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(Nu.n32(), i) == True{} : Bool}) -> {Ex.Wasm.at(A, xs, U32.from_nat(i)) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
   match xs i:
     case Nil{} _:
       {==}
@@ -28,9 +29,9 @@ def at(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(32n, i) == True{} : Bool})
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Ex.Wasm.at.if(A, _, x, u => Ex.Wasm.at(A, rest, U32.sub(U32.from_nat(1n+p), 1))) == List.get(&2, A, rest, p) : Maybe<&2, A>}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Ex.Wasm.at(A, rest, _) == List.get(&2, A, rest, p) : Maybe<&2, A>}
-      at(A, rest, p, N.fits.pred(32n, p, h))
+      at(A, rest, p, N.fits.pred(Nu.n32(), p, h))
 
-def put(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{} : Bool}) -> {Ex.Wasm.put(A, xs, U32.from_nat(i), y) == List.set(&2, A, xs, i, y) : List<&2, A>}:
+def put(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(Nu.n32(), i) == True{} : Bool}) -> {Ex.Wasm.put(A, xs, U32.from_nat(i), y) == List.set(&2, A, xs, i, y) : List<&2, A>}:
   match xs i:
     case Nil{} _:
       {==}
@@ -40,12 +41,12 @@ def put(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{} 
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Ex.Wasm.put.if(A, _, x, y, rest, u => Ex.Wasm.put(A, rest, U32.sub(U32.from_nat(1n+p), 1), y)) == Con{x, List.set(&2, A, rest, p, y)} : List<&2, A>}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Con{x, Ex.Wasm.put(A, rest, _, y)} == Con{x, List.set(&2, A, rest, p, y)} : List<&2, A>}
-      Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, Ex.Wasm.put(A, rest, U32.from_nat(p), y), List.set(&2, A, rest, p, y), put(A, rest, p, y, N.fits.pred(32n, p, h)))
+      Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, Ex.Wasm.put(A, rest, U32.from_nat(p), y), List.set(&2, A, rest, p, y), put(A, rest, p, y, N.fits.pred(Nu.n32(), p, h)))
 
 # Validation
 # ----------
 
-def vat(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(32n, i) == True{} : Bool}) -> {Vd.Wasm.at(A, xs, U32.from_nat(i)) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
+def vat(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(Nu.n32(), i) == True{} : Bool}) -> {Vd.Wasm.at(A, xs, U32.from_nat(i)) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
   match xs i:
     case Nil{} _:
       {==}
@@ -55,9 +56,9 @@ def vat(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(32n, i) == True{} : Bool}
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Vd.Wasm.at.if(A, _, x, u => Vd.Wasm.at(A, rest, U32.sub(U32.from_nat(1n+p), 1))) == List.get(&2, A, rest, p) : Maybe<&2, A>}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Vd.Wasm.at(A, rest, _) == List.get(&2, A, rest, p) : Maybe<&2, A>}
-      vat(A, rest, p, N.fits.pred(32n, p, h))
+      vat(A, rest, p, N.fits.pred(Nu.n32(), p, h))
 
-def vput(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{} : Bool}) -> {Vd.Wasm.put(A, xs, U32.from_nat(i), y) == List.set(&2, A, xs, i, y) : List<&2, A>}:
+def vput(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(Nu.n32(), i) == True{} : Bool}) -> {Vd.Wasm.put(A, xs, U32.from_nat(i), y) == List.set(&2, A, xs, i, y) : List<&2, A>}:
   match xs i:
     case Nil{} _:
       {==}
@@ -67,7 +68,7 @@ def vput(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{}
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Vd.Wasm.put.if(A, _, x, y, rest, u => Vd.Wasm.put(A, rest, U32.sub(U32.from_nat(1n+p), 1), y)) == Con{x, List.set(&2, A, rest, p, y)} : List<&2, A>}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Con{x, Vd.Wasm.put(A, rest, _, y)} == Con{x, List.set(&2, A, rest, p, y)} : List<&2, A>}
-      Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, Vd.Wasm.put(A, rest, U32.from_nat(p), y), List.set(&2, A, rest, p, y), vput(A, rest, p, y, N.fits.pred(32n, p, h)))
+      Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, Vd.Wasm.put(A, rest, U32.from_nat(p), y), List.set(&2, A, rest, p, y), vput(A, rest, p, y, N.fits.pred(Nu.n32(), p, h)))
 
 # Get and set
 # -----------
@@ -138,7 +139,7 @@ def get.past(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +i: Nat) ->
 # ---------------
 
 # xs has k bytes or more
-def has(xs: List<&2, Word(8n)>, k: Nat, +h: {N.fits(32n, k) == True{} : Bool}, g: {Nat.is_le(k, List.length(&2, Word(8n), xs)) == True{} : Bool}) ->
+def has(xs: List<&2, Word(8n)>, k: Nat, +h: {N.fits(Nu.n32(), k) == True{} : Bool}, g: {Nat.is_le(k, List.length(&2, Word(8n), xs)) == True{} : Bool}) ->
   {Dc.Wasm.has(xs, U32.from_nat(k)) == True{} : Bool}:
   match xs k:
     case Nil{} 0n:
@@ -151,4 +152,4 @@ def has(xs: List<&2, Word(8n)>, k: Nat, +h: {N.fits(32n, k) == True{} : Bool}, g
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Dc.Wasm.has.if(_, u => Dc.Wasm.has(rest, U32.sub(U32.from_nat(1n+p), 1))) == True{} : Bool}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Dc.Wasm.has(rest, _) == True{} : Bool}
-      has(rest, p, N.fits.pred(32n, p, h), g)
+      has(rest, p, N.fits.pred(Nu.n32(), p, h), g)

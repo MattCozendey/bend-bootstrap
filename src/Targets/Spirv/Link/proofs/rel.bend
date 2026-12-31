@@ -7,6 +7,7 @@ import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # A word of Native in the machine
 # ===============================
@@ -66,7 +67,7 @@ def Place(+n: Nums, +f: Nt.Fn) -> Data:
 def Held(+n: Nums, t: Nt.Cell) -> Data:
   match t:
     case Nt.Cell.ctor{+k, +m}:
-      K.P2(Label(n, k), K.P2({Nat.is_lt(0n, m) == True{} : Bool}, {Nat.is_lt(m, 16n) == True{} : Bool}))
+      K.P2(Label(n, k), K.P2({Nat.is_lt(0n, m) == True{} : Bool}, {Nat.is_lt(m, Nu.n16()) == True{} : Bool}))
     case _:
       Unit
 
@@ -81,7 +82,7 @@ def Sound(+n: Nums, w: Nt.Wd) -> Data:
     case Nt.Wd.lab{+k}:
       Label(n, k)
     case Nt.Wd.hdr{+m, _}:
-      {N.fits(18n, m) == True{} : Bool}
+      {N.fits(Nu.n18(), m) == True{} : Bool}
     # bytes of the host are not a word that a code makes, and neither is the memory of arrays
     case Nt.Wd.raw{_}:
       Empty
@@ -101,8 +102,8 @@ def Ok(+n: Nums, +w: Nt.Wd) -> Data:
 def Four(x: U32, r: Bs()) -> Bs():
   match x:
     case U32{+w}:
-      +l = Sd.Word.low(16n, 16n, w)
-      +h = Sd.Word.high(16n, 16n, w)
+      +l = Sd.Word.low(Nu.n16(), Nu.n16(), w)
+      +h = Sd.Word.high(Nu.n16(), Nu.n16(), w)
       Con{Sd.Word.low(8n, 8n, l), Con{Sd.Word.high(8n, 8n, l), Con{Sd.Word.low(8n, 8n, h), Con{Sd.Word.high(8n, 8n, h), r}}}}
 
 # ys starts with xs

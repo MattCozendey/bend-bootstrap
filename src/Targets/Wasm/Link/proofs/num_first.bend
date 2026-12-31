@@ -16,6 +16,7 @@ import ../impl.bend as Lk
 import ../../../shared/label.bend as Lb
 import ../numbers.bend as Nb
 import ../../../shared/proofs/label_cells.bend as La
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # What Linked.fits says
 # ---------------------
@@ -39,9 +40,9 @@ def fits.less(k: Nat, +w: Nat, +n: Nat, h: {N.fits(Nat.add(k, w), Q.times2(k, n)
       Q.fits.unbit(False{}, n, w, fits.less(p, 1n+w, Nat.double(n), (%Equal.sym(Nat, Nat.add(p, 1n+w), 1n+Nat.add(p, w), K.add.succ(p, w)) : {N.fits(_, Q.times2(p, Nat.double(n))) == True{} : Bool}; h)))
 
 # n is less than 2^w when n * 2^k is less than 2^32
-def small(+k: Nat, +w: Nat, +n: Nat, e: {Nat.add(k, w) == 32n : Nat}, h: {Nt.Nat.fits(Lk.Nat.twice(k, n)) == True{} : Bool}) -> {N.fits(w, n) == True{} : Bool}:
-  fits.less(k, w, n, (%Equal.sym(Nat, Nat.add(k, w), 32n, e) : {N.fits(_, Q.times2(k, n)) == True{} : Bool};
-    (%twice.is(k, n) : {N.fits(32n, _) == True{} : Bool}; L.fits(Lk.Nat.twice(k, n), h))))
+def small(+k: Nat, +w: Nat, +n: Nat, e: {Nat.add(k, w) == Nu.n32() : Nat}, h: {Nt.Nat.fits(Lk.Nat.twice(k, n)) == True{} : Bool}) -> {N.fits(w, n) == True{} : Bool}:
+  fits.less(k, w, n, (%Equal.sym(Nat, Nat.add(k, w), Nu.n32(), e) : {N.fits(_, Q.times2(k, n)) == True{} : Bool};
+    (%twice.is(k, n) : {N.fits(Nu.n32(), _) == True{} : Bool}; L.fits(Lk.Nat.twice(k, n), h))))
 
 def Fits.others(+l: Lk.Linked) -> Bool:
   Bool.and(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)))
@@ -53,29 +54,29 @@ def Fits.sizes(+l: Lk.Linked) -> Bool:
   Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(l))), Fits.pages(l))
 
 # FACT: there are fewer than 2^27 functions
-def fits.count(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}:
-  small(5n, 27n, Lk.Linked.count(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.count(l))), Fits.sizes(l), h))
+def fits.count(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(Nu.n27(), Lk.Linked.count(l)) == True{} : Bool}:
+  small(5n, Nu.n27(), Lk.Linked.count(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.count(l))), Fits.sizes(l), h))
 
 def fits.sizes(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Fits.sizes(l) == True{} : Bool}:
   K.and.r(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.count(l))), Fits.sizes(l), h)
 
 # FACT: and 2^27 numbers
-def fits.size(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(27n, Lk.Linked.size(l)) == True{} : Bool}:
-  small(5n, 27n, Lk.Linked.size(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(l))), Fits.pages(l), fits.sizes(l, h)))
+def fits.size(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(Nu.n27(), Lk.Linked.size(l)) == True{} : Bool}:
+  small(5n, Nu.n27(), Lk.Linked.size(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(l))), Fits.pages(l), fits.sizes(l, h)))
 
 def fits.pages(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Fits.pages(l) == True{} : Bool}:
   K.and.r(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(l))), Fits.pages(l), fits.sizes(l, h))
 
 # FACT: and 2^21 pages
-def fits.width(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(21n, U32.to_nat(Lk.Linked.width(l))) == True{} : Bool}:
-  small(11n, 21n, U32.to_nat(Lk.Linked.width(l)), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(l)))), Fits.others(l), fits.pages(l, h)))
+def fits.width(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(Nu.n21(), U32.to_nat(Lk.Linked.width(l))) == True{} : Bool}:
+  small(11n, Nu.n21(), U32.to_nat(Lk.Linked.width(l)), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(l)))), Fits.others(l), fits.pages(l, h)))
 
 def fits.rest(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Fits.others(l) == True{} : Bool}:
   K.and.r(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(l)))), Fits.others(l), fits.pages(l, h))
 
 # FACT: and 2^23 labels that are not the first ones with their bits
-def fits.others(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(23n, Others(l)) == True{} : Bool}:
-  small(9n, 23n, Others(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)), fits.rest(l, h)))
+def fits.others(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(Nu.n23(), Others(l)) == True{} : Bool}:
+  small(9n, Nu.n23(), Others(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)), fits.rest(l, h)))
 
 # FACT: and the sections are small
 def fits.sum(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Lk.Total.fits(Lk.Linked.total(l)) == True{} : Bool}:

@@ -23,6 +23,7 @@ import ./num_long.bend as Lo
 import ./num_digits.bend as Dg
 import ../../../shared/proofs/label_nums.bend as Ln
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Ss() -> Data:
   List<&2, Lk.Slot>
@@ -250,17 +251,17 @@ def Sized(+ds: List<&2, U32>, +x: B.Bs()) -> B.Bs():
 def short.some(+es: List<&2, U32>, -h: Nt.Home, -ds: List<&2, U32>, -m: Nat, +x: B.Bs()) -> {Lk.Short.name(Some{es}, h, ds, m, x) == Sized(es, x) : B.Bs()}:
   {==}
 
-def short.digits(+s: Nt.Side, +k: List<&2, Word(8n)>, v: Nat, +l: Lk.Linked) -> {Short(Nt.Home.def{s, k}, 1n+v, l) == Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))} : Maybe<&2, List<&2, U32>>}:
+def short.digits(+s: Nt.Side, +k: List<&2, Word(8n)>, v: Nat, +l: Lk.Linked) -> {Short(Nt.Home.def{s, k}, 1n+v, l) == Some{Lk.Bits.digits(Nu.n32(), Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))} : Maybe<&2, List<&2, U32>>}:
   {==}
 
 def name.short(+s: Nt.Side, +k: List<&2, Word(8n)>, v: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Sized(Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}:
   {==}
 
 def short.def(+s: Nt.Side, +k: List<&2, Word(8n)>, +v: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Lk.Short.name(Short(Nt.Home.def{s, k}, 1n+v, l), Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}:
-  %Equal.sym(Maybe<&2, List<&2, U32>>, Short(Nt.Home.def{s, k}, 1n+v, l), Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, short.digits(s, k, v, l)) : {Lk.Short.name(_, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
-  %Equal.sym(B.Bs(), Lk.Short.name(Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x), Sized(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), x), short.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x)) : {_ == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
-  %Equal.sym(U32, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n), Nb.Num.fn(l, Nt.Home.def{s, k}, 0n), first.is(s, k, l)) : {Sized(Lk.Bits.digits(32n, _), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
-  %Equal.sym(List<&2, U32>, Lk.Bits.digits(32n, Nb.Num.fn(l, Nt.Home.def{s, k}, 0n)), Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))), Dg.digits(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))) : {Sized(_, x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(Maybe<&2, List<&2, U32>>, Short(Nt.Home.def{s, k}, 1n+v, l), Some{Lk.Bits.digits(Nu.n32(), Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, short.digits(s, k, v, l)) : {Lk.Short.name(_, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(B.Bs(), Lk.Short.name(Some{Lk.Bits.digits(Nu.n32(), Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n))}, Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x), Sized(Lk.Bits.digits(Nu.n32(), Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), x), short.some(Lk.Bits.digits(Nu.n32(), Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n)), Nt.Home.def{s, k}, Nb.Digits.of(1n+v), Long(Nt.Home.def{s, k}, 1n+v), x)) : {_ == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(U32, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n), Nb.Num.fn(l, Nt.Home.def{s, k}, 0n), first.is(s, k, l)) : {Sized(Lk.Bits.digits(Nu.n32(), _), x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
+  %Equal.sym(List<&2, U32>, Lk.Bits.digits(Nu.n32(), Nb.Num.fn(l, Nt.Home.def{s, k}, 0n)), Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))), Dg.digits(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n))) : {Sized(_, x) == Nb.Name.short(Nt.Home.def{s, k}, 1n+v, l, x) : B.Bs()}
   name.short(s, k, v, l, x)
 
 def short.name(h: Nt.Home, u: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Lk.Short.name(Short(h, u, l), h, Nb.Digits.of(u), Long(h, u), x) == Nb.Name.short(h, u, l, x) : B.Bs()}:
@@ -507,7 +508,7 @@ def max.assoc(+a: U32, +b: U32, +c: U32) -> {U32.max(U32.max(a, b), c) == U32.ma
 def zero.least(x: U32) -> {Cmp.is_lt(U32.cmp(x, 0)) == False{} : Bool}:
   match x:
     case U32{+w}:
-      Ln.not.zero(32n, w)
+      Ln.not.zero(Nu.n32(), w)
 
 def max.zero.if(c: Cmp, +x: U32, +h: {U32.cmp(0, x) == c : Cmp}) -> {U32.max(0, x) == x : U32}:
   match c:

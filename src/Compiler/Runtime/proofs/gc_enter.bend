@@ -27,6 +27,7 @@ import ./arr_spec.bend as A
 import ./gc_kept.bend as Ke
 import ./gc_olds.bend as Gw
 import ./gc_grow.bend as Gr
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Runs with any number of steps
 # -----------------------------
@@ -167,7 +168,7 @@ def runs.eq(+p: Nat, +max: Nat, +r1: Nt.Res, +r2: Nt.Res, +e1: Nt.Res, +e2: Nt.R
   h
 
 # with no steps left, or one, a function that has to collect needs more
-def few.steps(p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +a: Nat, +f: Nt.Fn, +n: Nat, +few: Sp.Le(n, 40n), +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +all: {Nv.Wds.length(ws) == n : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng,
+def few.steps(p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +a: Nat, +f: Nt.Fn, +n: Nat, +few: Sp.Le(n, Nu.n40()), +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +all: {Nv.Wds.length(ws) == n : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng,
   +found: {Nt.Fun.find(fs, f) == Some{Asks.fun(a, f, n, c)} : Maybe<&2, Nt.Fun>}, +fits: {Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r))) == True{} : Bool}, +lt: Sp.Le(1n+Hp.Regs.lim(r), Nat.add(1n+a, Sp.Regs.hp(r))), h: Sp.Lt(p, 2n)) ->
   {Sp.Fn.run(p, f, ws, Hp.State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res}:
   match p:
@@ -204,7 +205,7 @@ def goes.of(+p: Nat, +a: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +ws: List<&2, Nt.W
 
 # what a function that has to collect knows
 def Needs(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +r: Sp.Regs, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree) -> Data:
-  Sp.And(Sp.Layout.fine(y), Sp.And(Sp.Funs.in(Rt.Runtime.funs.of(y), fs), Sp.And(Sp.Le(n, 40n), Sp.And(Sp.Le(1n+a, U32.to_nat(Sp.Ask.most())), Sp.And({Nt.Fun.find(fs, f) == Some{Asks.fun(a, f, n, c)} : Maybe<&2, Nt.Fun>},
+  Sp.And(Sp.Layout.fine(y), Sp.And(Sp.Funs.in(Rt.Runtime.funs.of(y), fs), Sp.And(Sp.Le(n, Nu.n40()), Sp.And(Sp.Le(1n+a, U32.to_nat(Sp.Ask.most())), Sp.And({Nt.Fun.find(fs, f) == Some{Asks.fun(a, f, n, c)} : Maybe<&2, Nt.Fun>},
     Sp.And({Nv.Wds.length(ws) == n : Nat}, Sp.And({n == Sp.Tree.count(xs) : Nat}, Sp.And({Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r))) == True{} : Bool}, Sp.Le(1n+Hp.Regs.lim(r), Nat.add(1n+a, Sp.Regs.hp(r)))))))))))
 
 def Collects(+fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +ws: List<&2, Nt.Wd>, +e: Sp.End) -> Type:

@@ -18,12 +18,13 @@ import ./turn_homes.bend as Th
 import ./all_way.bend as Wa
 import ./all_labels.bend as Al
 import ./all_facts.bend as Fa
+import ../../../Shared/proofs/nums.bend as Nu
 
 def La.the_turns_count(t, ts, comes):
   +c = comes
   Fa.turn.count(t, ts, c, Fa.turns.count(ts, Th.comes.right(t, ts, c)))
 
-def few.is(+l: Lk.Linked, h: La.Few(l)) -> {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}:
+def few.is(+l: Lk.Linked, h: La.Few(l)) -> {N.fits(Nu.n27(), Lk.Linked.count(l)) == True{} : Bool}:
   h
 
 def La.the_turns_pages(t, ts, comes, few):

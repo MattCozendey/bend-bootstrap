@@ -26,6 +26,7 @@ import ./rn_name.bend as Rn
 import ./rn_back.bend as Rb
 # the fill of the law at_same
 import ./change.bend as Ch
+import ../../../Shared/proofs/nums.bend as Nu
 
 # From the def to its calls
 # -------------------------
@@ -228,8 +229,8 @@ def Sp.nat_divmod_go(ds, t, h, k, hp, a, b):
     on4(vds, vk, Sp.T.nat(a), Sp.T.nat(b), Sp.T.nat(0n), Sp.T.nat(0n), Sp.T.both(Sp.T.nat(Nat.div(a, 1n+b)), Sp.T.nat(Nat.mod(a, 1n+b))), P.nat(a), P.nat(b), P.nat(0n), P.nat(0n), Dv.nat_go2(vds, vk, G.i0(vds, vk, Pm.Prim.nat_divmod_go{}, vg, {==}), a, b)))
 
 def Sp.u32_divmod_go(ds, t, h, k, hp, v, b, h0):
-  view(ds, t, h, k, Pm.Prim.u32_divmod_go{}, hp, [Sp.On(Sp.T.nat(32n)), Sp.On(Sp.T.word(32n, v)), Sp.On(Sp.T.u32(b))], Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), kx3(Bk.Quan.Q1{}, Bk.Quan.Q1{}, Bk.Quan.Q1{}, Sp.T.nat(32n), Sp.T.word(32n, v), Sp.T.u32(b), Rb.nat(32n), Rb.word(32n, v), Rb.u32(b)), Rb.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b)), Rb.word(32n, Sp.Bits(U32.div(U32{v}, b))), Rb.u32(U32.mod(U32{v}, b))), vds => vk => vg =>
-    on3(vds, vk, Sp.T.nat(32n), Sp.T.word(32n, v), Sp.T.u32(b), Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), P.nat(32n), P.word(32n, v), P.u32(b), Dv.go2(vds, vk, G.i2(vds, vk, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_divmod_go_rec{}, vg, {==}), v, b, h0)))
+  view(ds, t, h, k, Pm.Prim.u32_divmod_go{}, hp, [Sp.On(Sp.T.nat(Nu.n32())), Sp.On(Sp.T.word(Nu.n32(), v)), Sp.On(Sp.T.u32(b))], Sp.T.both(Sp.T.word(Nu.n32(), Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), kx3(Bk.Quan.Q1{}, Bk.Quan.Q1{}, Bk.Quan.Q1{}, Sp.T.nat(Nu.n32()), Sp.T.word(Nu.n32(), v), Sp.T.u32(b), Rb.nat(Nu.n32()), Rb.word(Nu.n32(), v), Rb.u32(b)), Rb.both(Sp.T.word(Nu.n32(), Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b)), Rb.word(Nu.n32(), Sp.Bits(U32.div(U32{v}, b))), Rb.u32(U32.mod(U32{v}, b))), vds => vk => vg =>
+    on3(vds, vk, Sp.T.nat(Nu.n32()), Sp.T.word(Nu.n32(), v), Sp.T.u32(b), Sp.T.both(Sp.T.word(Nu.n32(), Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), P.nat(Nu.n32()), P.word(Nu.n32(), v), P.u32(b), Dv.go2(vds, vk, G.i2(vds, vk, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_divmod_go_rec{}, vg, {==}), v, b, h0)))
 
 # U32
 # ---

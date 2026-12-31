@@ -7,6 +7,7 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./kind_way.bend as KW
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What a term is, by its kind
 # ===========================
@@ -42,7 +43,7 @@ def look_flt(-c: St.Ctx, -w: Mg.Rows, -t: U32, -X: Bk.Term, +mm: U32, +a: U32, +
     (%Equal.sym(Bk.Term, X, A, eX) : Sl.Tight(_); K.eq.nat(Mg.Term.loose(A), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(A), 0n), Mg.Term.below(A, U32.to_nat(a)), ok))),
     (%Equal.sym(Bk.Term, X, A, eX) : Bo.True(Mg.Term.below(_, U32.to_nat(a))); K.and.r(Nat.is_eq(Mg.Term.loose(A), 0n), Mg.Term.below(A, U32.to_nat(a)), ok))}
 
-def look_var(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, ek: {Mg.Knd(t) == 23n : Nat}, +ok: Bo.True(Mg.Leaf.ok(St.Ctx.N(c), 23n, t)), eX: {X == Bk.Term.Var{U32.to_nat(S.Ref.at(t))} : Bk.Term}) -> Look<c, w, t, X>:
+def look_var(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, ek: {Mg.Knd(t) == Nu.n23() : Nat}, +ok: Bo.True(Mg.Leaf.ok(St.Ctx.N(c), Nu.n23(), t)), eX: {X == Bk.Term.Var{U32.to_nat(S.Ref.at(t))} : Bk.Term}) -> Look<c, w, t, X>:
   +p = Bool.not(Mg.Ref.is_new(t))
   +q = U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3))
   +r = U32.is_lt(S.Ref.at(t), S.LEVELS())
@@ -110,19 +111,19 @@ def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t
       Look.free{ek, K.and.l(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok), K.and.r(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok), eq}
     case 17n:
       Mg.View2{mm, a, b, cc, A, B, r, px, py, ok, eq} = v
-      Look.row{17n, mm, a, b, cc, ek, {==}, r, Node.bind{A, B, {==}, px, py, ok, eq}}
+      Look.row{Nu.n17(), mm, a, b, cc, ek, {==}, r, Node.bind{A, B, {==}, px, py, ok, eq}}
     case 18n:
       Mg.View2{mm, a, b, cc, A, B, r, px, py, ok, eq} = v
-      Look.row{18n, mm, a, b, cc, ek, {==}, r, Node.bind{A, B, {==}, px, py, ok, eq}}
+      Look.row{Nu.n18(), mm, a, b, cc, ek, {==}, r, Node.bind{A, B, {==}, px, py, ok, eq}}
     case 19n:
       Mg.View1{mm, a, b, cc, A, r, px, eq} = v
-      Look.row{19n, mm, a, b, cc, ek, {==}, r, Node.one{A, {==}, px, eq}}
+      Look.row{Nu.n19(), mm, a, b, cc, ek, {==}, r, Node.one{A, {==}, px, eq}}
     case 20n:
       Mg.ViewL{ks, ok, p, eq} = v
       Look.enu{ks, ek, ok, eq}
     case 21n:
       Mg.View3{mm, a, b, cc, A, B, C, r, px, py, pz, eq} = v
-      Look.row{21n, mm, a, b, cc, ek, {==}, r, Node.eql{A, B, C, {==}, px, py, pz, eq}}
+      Look.row{Nu.n21(), mm, a, b, cc, ek, {==}, r, Node.eql{A, B, C, {==}, px, py, pz, eq}}
     case 22n:
       Mg.View0{ok, eq, cu0} = v
       look_leaf(c, w, t, X, ok)

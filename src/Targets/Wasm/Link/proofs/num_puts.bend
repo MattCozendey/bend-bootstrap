@@ -24,6 +24,7 @@ import ./num_old.bend as Ol
 import ./num_moving.bend as V
 import ./num_tiles.bend as Ti
 import ./num_state.bend as St
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Functions with a number that fits
 # ---------------------------------
@@ -36,7 +37,7 @@ def fun.fine(+g: G.Reg(), +f: Lk.Func, +s: Ol.Small(g), o: F.Own(f), +e: {St.Fun
   +h = F.H(f)
   +u = F.U(f)
   +lt = Ol.of.lt(Nat.is_lt(u, Lk.Maybe.count(G.Get(g, h))), G.Get(g, h), h, u, {==}, (%Equal.sym(E.One(), St.Fun(g, h, u), Some{f}, e) : Ol.Is(_); {==}))
-  (o, N.fits.le(32n, u, St.Count(g), K.le.trans(u, Lk.Maybe.count(G.Get(g, h)), St.Count(g), K.lt.weak(u, Lk.Maybe.count(G.Get(g, h)), lt), Ol.count.le(g, h)), N.fits.more(27n, 5n, St.Count(g), s)))
+  (o, N.fits.le(Nu.n32(), u, St.Count(g), K.le.trans(u, Lk.Maybe.count(G.Get(g, h)), St.Count(g), K.lt.weak(u, Lk.Maybe.count(G.Get(g, h)), lt), Ol.count.le(g, h)), N.fits.more(Nu.n27(), 5n, St.Count(g), s)))
 
 def its.fine(fs: F.Fns(), +deep: Nat, +g: G.Reg(), +b: U32, -p: Nat, +s: Ol.Small(g), h: S.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> Ol.Fine(fs):
   match fs:

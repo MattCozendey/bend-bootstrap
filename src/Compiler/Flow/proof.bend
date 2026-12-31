@@ -7,6 +7,7 @@ import ../../Shared/proofs/numop.bend as Q
 import ../Native/impl.bend as Nt
 import ./impl.bend as Fl
 import ./spec.bend as Sp
+import ../../Shared/proofs/nums.bend as Nu
 
 # Numbers
 # -------
@@ -241,7 +242,7 @@ def code.more(c: Fl.Code, +m: Nat, +k: Nat, +h: T(Fl.Code.fits(c, m)), +l: Le(m,
 def u32.le(m: U32, n: U32, h: T(U32.is_le(m, n))) -> Le(U32.to_nat(m), U32.to_nat(n)):
   match m n:
     case U32{+x} U32{+y}:
-      %Q.cmp.to(32n, x, y) : T(Cmp.is_le(_))
+      %Q.cmp.to(Nu.n32(), x, y) : T(Cmp.is_le(_))
       h
 
 def Sp.a_block_fits_in_more(b, m, n, fits, more):

@@ -36,7 +36,8 @@ def publish.all(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, entrie
     case Con{Q.Entry{_, 0n, 0n, Con{a, b}}, tail}:
       publish.all(~X, ~read, tail, x, e, k, head, Con{H.Part{H.Range{0n, 0n, 0n, 0n}, Con{a, b}}, rev})
     case Con{Q.Entry{+dest, +a, +n, h}, tail}:
-      link = Bool.pick(Maybe<&2, R.Reach>, Nat.is_eq(k, dest), Some{R.Reach.always{}}, M.route(~X, ~T.Bytes(), e, k, dest))
+      # what a role publishes for itself, to ask or to halt, is a copy: no step of its own can change it
+      link = Bool.pick(Maybe<&2, R.Reach>, Nat.is_eq(k, dest), Some{R.Reach.never{}}, M.route(~X, ~T.Bytes(), e, k, dest))
       M.publish.next(~X, ~T.Bytes(), publish.one(~X, e, k, a, n, link, read(x)(a)(n)), h,
         next => part => publish.all(~X, ~read, tail, x, next, k, head, Con{part, rev}))
 
@@ -45,9 +46,10 @@ def publish.packet(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, x: 
     case Q.Packet{head, parts} Some{H.Port.idle{_}}: publish.all(~X, ~read, parts, x, e, k, head, Nil{})
     case _ _: H.Response{e, H.Answer.unsupported{}}
 
+# A role never halts with requests (role.bend), and the host does not see them
 def terminal(~X: Data, e: E(~X), o: O.Outcome) -> H.Response<E(~X)>:
   match o:
-    case O.Outcome.halt{Nil{}, bs}: M.terminal.out(~X, ~T.Bytes(), private(~X, e, bs))
+    case O.Outcome.halt{_, bs}: M.terminal.out(~X, ~T.Bytes(), private(~X, e, bs))
     case O.Outcome.out_of_memory{}: H.Response{e, H.Answer.out_of_memory{}}
     case O.Outcome.out_of_stack{}: H.Response{e, H.Answer.out_of_stack{}}
     case O.Outcome.refused{}: H.Response{e, H.Answer.refused{}}
@@ -56,30 +58,39 @@ def terminal(~X: Data, e: E(~X), o: O.Outcome) -> H.Response<E(~X)>:
     case O.Outcome.no_result{}: H.Response{e, H.Answer.no_result{}}
     case _: H.Response{e, H.Answer.unsupported{}}
 
-def publish(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +e: E(~X), +k: Nat, +ports: H.Ports(), pulse: H.Pulse<X>) -> H.Response<E(~X)>:
+def published(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +e: E(~X), +k: Nat, +ports: H.Ports(), pulse: H.Pulse<X>) -> H.Response<E(~X)>:
   match pulse:
     case H.Pulse.reply{x, bs}:
       Maybe.default(&2, H.Response<E(~X)>, Maybe.map(&2, Q.Packet, H.Response<E(~X)>,
         packet => publish.packet(~X, ~read, x, e, k, packet, Tn.Tree.nat.get(~H.Port, ports, k)), Q.Packet.read(bs)), H.Response{e, H.Answer.unsupported{}})
     case H.Pulse.end{_, o}: terminal(~X, e, o)
 
+# what a lost machine gave is gone
+def publish(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, e: E(~X), k: Nat, ports: H.Ports(), pulse: H.Pulse<X>) -> H.Response<E(~X)>:
+  M.decided(~X, ~T.Bytes(), e, lost => +g => Bool.pick(H.Response<E(~X)>, lost, H.Response{g, H.Answer.lost{}}, published(~X, ~read, g, k, ports, pulse)))
+
 def ask(~X: Data, e: E(~X), q: T.Bytes()) -> H.Response<E(~X)>:
   match e:
     case M.Env{p, l, m, Con{x, rs}, seen}: private(~X, M.Env{p, l, m, rs, Con{q, seen}}, x)
     case M.Env{p, l, m, Nil{}, seen}: H.Response{M.Env{p, l, m, Nil{}, Con{q, seen}}, H.Answer.yield{}}
 
-def restored(~X: Data, e: E(~X), o: O.Outcome) -> H.Response<E(~X)>:
+# the session has then sent the requests qs, and each one took a response of rs
+def sent(~X: Data, e: E(~X), +qs: List<&2, T.Bytes()>, rs: List<&2, T.Bytes()>) -> E(~X):
+  match e:
+    case M.Env{p, l, m, _, _}: M.Env{p, l, m, List.drop(&2, T.Bytes(), rs, List.length(&2, T.Bytes(), qs)), List.reverse(&2, T.Bytes(), qs)}
+
+def restored(~X: Data, e: E(~X), rs: List<&2, T.Bytes()>, o: O.Outcome) -> H.Response<E(~X)>:
   match e o:
-    case M.Env{p, l, m, rs, _} O.Outcome.halt{qs, bs}: M.terminal.out(~X, ~T.Bytes(), private(~X, M.Env{p, l, m, rs, List.reverse(&2, T.Bytes(), qs)}, bs))
-    case M.Env{p, l, m, rs, _} O.Outcome.yield{qs}: H.Response{M.Env{p, l, m, rs, List.reverse(&2, T.Bytes(), qs)}, H.Answer.yield{}}
+    case state O.Outcome.halt{qs, bs}: M.terminal.out(~X, ~T.Bytes(), private(~X, sent(~X, state, qs, rs), bs))
+    case state O.Outcome.yield{qs}: H.Response{sent(~X, state, qs, rs), H.Answer.yield{}}
     case state other: terminal(~X, state, other)
 
-def external(~X: Data, ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, +e: E(~X), q: H.Request) -> H.Response<E(~X)>:
+def external(~X: Data, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, +e: E(~X), q: H.Request) -> H.Response<E(~X)>:
   match e q:
-    case M.Env{M.Plan{_, _, _, _, i, _}, _, _, _, _} H.Request.initial{}: private(~X, e, i)
-    case M.Env{M.Plan{_, _, x, fuel, i, rs}, _, _, _, seen} H.Request.restore{0n}:
-      restored(~X, e, restore(x)(fuel)(i)(rs)(List.reverse(&2, T.Bytes(), seen)))
-    case M.Env{_, links, _, _, _} other: M.picked(~X, ~T.Bytes(), e, C.Links.choose(links, other))
+    case M.Env{M.Plan{_, _, _, i, _}, _, _, _, _} H.Request.initial{}: private(~X, e, i)
+    case M.Env{M.Plan{_, _, x, i, +rs}, _, _, _, seen} H.Request.restore{0n}:
+      restored(~X, e, rs, restore(x)(i)(rs)(List.reverse(&2, T.Bytes(), seen)))
+    case _ other: M.picked(~X, ~T.Bytes(), e, other)
 
 def finish(qs: List<&2, T.Bytes()>, bs: Maybe<&2, T.Bytes()>) -> O.Outcome:
   match bs:
@@ -112,8 +123,8 @@ def observe(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, result: H.
         owner => b => n => H.Host.read(~X, xs, read, x => size => local(~X, e, x, size), owner, b, n)), O.Outcome.unsupported{})
 
 def run(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
-  ~drive: E(~X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome,
+  ~drive: E(~X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome,
   ~State: Data, ~next: State -> H.Answer -> H.Action<State>, fuel: Nat, e: E(~X), action: H.Action<State>) -> O.Outcome:
   observe(~X, ~read, H.Loop(~State, ~next, ~E(~X), ~X, ~M.registry(~X, ~T.Bytes()), ~(s => c => M.change(~X, ~T.Bytes(), s, c)),
     ~M.route(~X, ~T.Bytes()), ~read, ~(s => x => size => local(~X, s, x, size)), ~M.start(~X, ~T.Bytes()), ~drive,

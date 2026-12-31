@@ -19,6 +19,7 @@ import ./solver_rest.bend as R
 import ./solver_told.bend as To
 import ../../../Shared/proofs/u32.bend as U321
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # The part of a question in the part of a run
 # ===========================================
@@ -118,7 +119,7 @@ def cover_sub(xs: Ctx.Names(), +r: Ctx.Names(), +ns: Ctx.Names(), +h: O.In(xs, r
 # --------------------
 
 # a letter for each def, when their number fits
-def letters_all(+n: Sl.Sizes, +d: Bk.Def, +rest: Ctx.Defs(), +h: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})))) -> {List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})) == List.length(&2, Bk.Def, Con{d, rest}) : Nat}:
+def letters_all(+n: Sl.Sizes, +d: Bk.Def, +rest: Ctx.Defs(), +h: Bo.True(Nu.fits(Nms.n32(), List.length(&2, Bk.Def, Con{d, rest})))) -> {List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})) == List.length(&2, Bk.Def, Con{d, rest}) : Nat}:
   Equal.trans(Nat, List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})), U32.to_nat(V.Defs.count(Con{d, rest})), List.length(&2, Bk.Def, Con{d, rest}), To.letters_len(n, Con{d, rest}),
     To.some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, U321.to.from(List.length(&2, Bk.Def, Con{d, rest}), h)))
 
@@ -160,7 +161,7 @@ def put_here(+b: Word(8n), -P: V.Why -> Data, +k: Ctx.Name(), +from: Nat, +why: 
 
 # so what holds of all that is told holds of each def with another letter than 1
 def heard_at(ds: Ctx.Defs(), bs: Ctx.Name(), j: Nat, -P: V.Why -> Data, +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +d: Bk.Def, +b: Word(8n), +hd: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>},
-  +hb: {La.Bytes.at(bs, j) == Some{b} : Maybe<&2, Word(8n)>}, +no: Bo.False(V.Byte.is_one(b)), +hf: Bo.True(Nu.fits(32n, Nat.add(from, j))), h: Sp.Every(V.Why, Heard.why(V.Heard.of(ds, bs, from, why, clean)), P)) -> P(V.Why{Nat.add(from, j), La.Def.name(d), b}):
+  +hb: {La.Bytes.at(bs, j) == Some{b} : Maybe<&2, Word(8n)>}, +no: Bo.False(V.Byte.is_one(b)), +hf: Bo.True(Nu.fits(Nms.n32(), Nat.add(from, j))), h: Sp.Every(V.Why, Heard.why(V.Heard.of(ds, bs, from, why, clean)), P)) -> P(V.Why{Nat.add(from, j), La.Def.name(d), b}):
   match ds bs j:
     case Nil{} _ _:
       K.none.some(Bk.Def, P(V.Why{Nat.add(from, j), La.Def.name(d), b}), d, hd)
@@ -170,9 +171,9 @@ def heard_at(ds: Ctx.Defs(), bs: Ctx.Name(), j: Nat, -P: V.Why -> Data, +from: N
       %Equal.sym(Nat, Nat.add(from, 0n), from, K.add.zero(from)) : P(V.Why{_, La.Def.name(d), b})
       %K.some.inj(Bk.Def, d2, d, hd) : P(V.Why{from, La.Def.name(_), b})
       %K.some.inj(Word(8n), b2, b, hb) : P(V.Why{from, La.Def.name(d2), _})
-      put_here(b2, P, La.Def.name(d2), from, why, (%Equal.sym(Word(8n), b2, b, K.some.inj(Word(8n), b2, b, hb)) : Bo.False(V.Byte.is_one(_)); no), Le.index_fits(from, (%K.add.zero(from) : Bo.True(Nu.fits(32n, _)); hf)),
+      put_here(b2, P, La.Def.name(d2), from, why, (%Equal.sym(Word(8n), b2, b, K.some.inj(Word(8n), b2, b, hb)) : Bo.False(V.Byte.is_one(_)); no), Le.index_fits(from, (%K.add.zero(from) : Bo.True(Nu.fits(Nms.n32(), _)); hf)),
         heard_every(rest, more, P, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b2))), La.Def.name(d2), from, b2, why), Bool.and(clean, V.Index.fits(from)), h))
     case Con{+d2, +rest} Con{+b2, +more} 1n++p:
       %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), K.add.succ(from, p)) : P(V.Why{_, La.Def.name(d), b})
       heard_at(rest, more, p, P, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b2))), La.Def.name(d2), from, b2, why), Bool.and(clean, V.Index.fits(from)), d, b, hd, hb, no,
-        (%K.add.succ(from, p) : Bo.True(Nu.fits(32n, _)); hf), h)
+        (%K.add.succ(from, p) : Bo.True(Nu.fits(Nms.n32(), _)); hf), h)

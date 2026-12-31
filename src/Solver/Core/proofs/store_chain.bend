@@ -11,6 +11,7 @@ import ./state.bend as St
 import ./store_bits.bend as B
 import ./store_rows.bend as R
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The chains of the finder
 # ========================
@@ -45,12 +46,12 @@ def xor_low(w: Nat, x: Word(w), y: Word(w), h: Bo.True(B.Low(0n, w, Word.xor(w, 
 def or_zero(x: U32, y: U32, h: Bo.True(B.Fits(0n, U32.or(x, y)))) -> K.P2(Bo.True(B.Fits(0n, x)), Bo.True(B.Fits(0n, y))):
   match x y:
     case U32{x} U32{y}:
-      or_low(32n, x, y, h)
+      or_low(Nu.n32(), x, y, h)
 
 def xor_zero(x: U32, y: U32, h: Bo.True(B.Fits(0n, U32.xor(x, y)))) -> {x == y : U32}:
   match x y:
     case U32{+x} U32{+y}:
-      Equal.cong(Word(32n), U32, z => U32{z}, x, y, xor_low(32n, x, y, h))
+      Equal.cong(Word(Nu.n32()), U32, z => U32{z}, x, y, xor_low(Nu.n32(), x, y, h))
 
 def zero_fits(x: U32, h: Bo.True(U32.is_zero(x))) -> Bo.True(B.Fits(0n, x)):
   %Equal.sym(U32, x, 0, U.zero.eq(x, h)) : Bo.True(B.Fits(0n, _))

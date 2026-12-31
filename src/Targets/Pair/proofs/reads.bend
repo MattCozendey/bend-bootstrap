@@ -16,6 +16,7 @@ import ../instances.bend as I
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/nums.bend as Nu
 
 # LAW form: owed by read of each adapter
 def Closed(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>) -> Type:
@@ -32,8 +33,8 @@ def wasm.mem(m: Maybe<&2, Wm.Wasm.Mem>, +a: Nat, +n: Nat, +off: Nat, +size: Nat,
     case None{}:
       none(S.Ex(T.Bytes(), out => {None{} == Some{out} : Maybe<&2, T.Bytes()>}), bs, h)
     case Some{Wm.Wasm.Mem{+wide, +pages, _, +bytes}}:
-      Sub.slice(a, n, off, size, Nat.min(Word.to_nat(80n, Wm.Wasm.Mem.size_bytes(pages)), Nat.mul(65536n, Word.to_nat(80n, Wm.Wasm.Mem.grow.limit(wide)))),
-        Wi.Wasm.mem.read_bytes(n, wide, bytes, Sd.Word.from_nat(64n, a)), Wi.Wasm.mem.read_bytes(size, wide, bytes, Sd.Word.from_nat(64n, Nat.add(a, off))), bs, h, fits)
+      Sub.slice(a, n, off, size, Nat.min(Word.to_nat(Nu.n80(), Wm.Wasm.Mem.size_bytes(pages)), Nat.mul(Nu.n65536(), Word.to_nat(Nu.n80(), Wm.Wasm.Mem.grow.limit(wide)))),
+        Wi.Wasm.mem.read_bytes(n, wide, bytes, Sd.Word.from_nat(Nu.n64(), a)), Wi.Wasm.mem.read_bytes(size, wide, bytes, Sd.Word.from_nat(Nu.n64(), Nat.add(a, off))), bs, h, fits)
 
 # LAW: Closed holds for the WASM reader
 def wasm.closed(x: W.Wasm.Resident, +a: Nat, +n: Nat, +off: Nat, +size: Nat, +bs: T.Bytes(), h: {W.Wasm.read(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>},
@@ -46,9 +47,9 @@ def wasm.closed(x: W.Wasm.Resident, +a: Nat, +n: Nat, +off: Nat, +size: Nat, +bs
     case W.Wasm.Resident.closed{_}:
       none(S.Ex(T.Bytes(), out => {None{} == Some{out} : Maybe<&2, T.Bytes()>}), bs, h)
 
-def fits.is(n: Nat) -> {Vi.Spirv.input.fits(n) == N.fits(32n, n) : Bool}:
+def fits.is(n: Nat) -> {Vi.Spirv.input.fits(n) == N.fits(Nu.n32(), n) : Bool}:
   +n = n
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == N.fits(32n, n) : Bool}
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == N.fits(Nu.n32(), n) : Bool}
   {==}
 
 def less(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.sub(a, 1n), Nat.sub(b, 1n)) == True{} : Bool}:
@@ -63,8 +64,8 @@ def less(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Na
       h
 
 def fits.less(+a: Nat, +b: Nat, +e: {Nat.is_le(a, b) == True{} : Bool}, h: {Vi.Spirv.input.fits(Nat.sub(b, 1n)) == True{} : Bool}) -> {Vi.Spirv.input.fits(Nat.sub(a, 1n)) == True{} : Bool}:
-  %Equal.sym(Bool, Vi.Spirv.input.fits(Nat.sub(a, 1n)), N.fits(32n, Nat.sub(a, 1n)), fits.is(Nat.sub(a, 1n))) : {_ == True{} : Bool}
-  N.fits.le(32n, Nat.sub(a, 1n), Nat.sub(b, 1n), less(a, b, e),
+  %Equal.sym(Bool, Vi.Spirv.input.fits(Nat.sub(a, 1n)), N.fits(Nu.n32(), Nat.sub(a, 1n)), fits.is(Nat.sub(a, 1n))) : {_ == True{} : Bool}
+  N.fits.le(Nu.n32(), Nat.sub(a, 1n), Nat.sub(b, 1n), less(a, b, e),
     (%fits.is(Nat.sub(b, 1n)) : {_ == True{} : Bool}; h))
 
 def done(ok: Bool, +xs: T.Bytes(), h: {ok == True{} : Bool}) -> S.Ex(T.Bytes(), out => {Bool.pick(Unit -> Maybe<&2, T.Bytes()>, ok, _ => Some{xs}, _ => None{})(Unit{}) == Some{out} : Maybe<&2, T.Bytes()>}):
@@ -117,9 +118,9 @@ def spirv.closed(x: V.Spirv.Resident, +a: Nat, +n: Nat, +off: Nat, +size: Nat, +
 def closed.at(x: I.X, +a: Nat, +n: Nat, +off: Nat, +size: Nat, +bs: T.Bytes(), h: {I.read(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>},
   fits: {Nat.is_le(Nat.add(off, size), n) == True{} : Bool}) -> S.Ex(T.Bytes(), out => {I.read(x, Nat.add(a, off), size) == Some{out} : Maybe<&2, T.Bytes()>}):
   match x:
-    case I.X.wasm{w}:
+    case I.X.wasm{_, w}:
       wasm.closed(w, a, n, off, size, bs, h, fits)
-    case I.X.spirv{s}:
+    case I.X.spirv{_, s}:
       spirv.closed(s, a, n, off, size, bs, h, fits)
 
 # LAW: both readers are closed under smaller ranges

@@ -14,6 +14,7 @@ import ./tag.bend as Tg
 import ./rel.bend as Re
 import ./look.bend as Lk
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # the tests of values, or of the first word of a cell, or of none{}
 def Test.is_kind(o: Nt.Test) -> Bool:
@@ -31,7 +32,7 @@ def not_ok(-G: Type, b: Bool, -r: Maybe<&2, Bool>, -c: Bool, h: {b == False{} : 
 
 # a word that is tested is no bytes of the host
 def whole(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +b: Bool, r: Re.Is(n, x, hx, lx), e: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> Re.Whole(n, x, hx, lx):
-  Nv.wd.at.f2(18n, 20n, Type, x, u => Re.Is(n, u, hx, lx), u => Re.Whole(n, u, hx, lx),
+  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Type, x, u => Re.Is(n, u, hx, lx), u => Re.Whole(n, u, hx, lx),
     u => T => T -> {Nt.Test.run(o, u, y) == Some{b} : Maybe<&2, Bool>} -> Re.Whole(n, u, hx, lx),
     _ => r0 => _ => r0, {==},
     +ws => +pg => _ => e0 => not_ok(Re.Whole(n, Nt.Wd.flat{ws, pg}, hx, lx), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.flat{ws, pg}, y), b, Fit.raw.no(o), e0),

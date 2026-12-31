@@ -31,14 +31,15 @@ import ./sim_node.bend as Nd
 import ./rel.bend as Re
 import ./sim_make.bend as Sm
 import ./walk_row.bend as Rw
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Steps
 # -----
 
-def big.of(+m: Nat) -> Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, Nat.double(Nat.double(m)))):
-  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, Nat.double(_)))
-  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, _))
-  L.lin([m], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+def big.of(+m: Nat) -> Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(Nms.n64(), Nat.double(Nat.double(m)))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(Nms.n64(), Nat.double(_)))
+  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(Nms.n64(), _))
+  L.lin([m], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}, L.P{L.C{Nms.n64()}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
 
 def big(+x: Ss.Fix) -> Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)):
   big.of(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))

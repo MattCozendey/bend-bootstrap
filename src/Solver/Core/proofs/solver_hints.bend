@@ -19,6 +19,7 @@ import ./solver_check.bend as Ck
 import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A hint of a part is true
 # ========================
@@ -649,7 +650,7 @@ def one_letter(b: Bool, +c: Word(8n), +e: {U32.is_eq(Sd.Byte.to_u32(c), 49) == b
     case True{}:
       Equal.trans(Bool, True{}, Sd.Byte.is_eq(c, Sd.Byte.from_u32(49)), False{},
         (%Equal.sym(Word(8n), c, Sd.Byte.from_u32(49), Equal.trans(Word(8n), c, Sd.Byte.from_u32(Sd.Byte.to_u32(c)), Sd.Byte.from_u32(49),
-            Equal.sym(Word(8n), Sd.Byte.from_u32(Sd.Byte.to_u32(c)), c, Rl.low_pad(8n, 24n, c)),
+            Equal.sym(Word(8n), Sd.Byte.from_u32(Sd.Byte.to_u32(c)), c, Rl.low_pad(8n, Nu.n24(), c)),
             Equal.cong(U32, Word(8n), n => Sd.Byte.from_u32(n), Sd.Byte.to_u32(c), 49, Q.eq.of(Sd.Byte.to_u32(c), 49, e)))) : {True{} == Sd.Byte.is_eq(_, Sd.Byte.from_u32(49)) : Bool}
           {==}), h)
     case False{}:

@@ -9,14 +9,11 @@ import ../../../Shared/shared.bend as Sd
 # Trusted boundary of a physical link. Slots identify actual role instances.
 # Their programs, engines, reach in both directions and input are fixed by
 # the session. A nested coordinator uses the same operations on its leaves.
-type Waits is Data:
-  Waits{lost: Bool}
-
-type Policy is Data:
-  Policy{choices: List<&2, Bool>, waits: List<&2, List<&2, Waits>>, order: List<&2, Bool>, losses: List<&2, Bool>}
-
+# fate: what the machines decide, one entry for each Decision and for each collect (whether the machine is lost), in the order of
+# the run. With no entry left it is no. This is every choice that they have: what the coordinator asks next depends only on the
+# entries before, so each run with other answers is the run of another row.
 type Driver<-M: Data, -H: Data> is Data:
-  Driver{main: M, trial: M, helper: Maybe<&2, H>, links: R.Links, policy: Policy}
+  Driver{main: M, trial: M, helper: Maybe<&2, H>, links: R.Links, fate: List<&2, Bool>}
 
 type Side is Data:
   Side.main{}
@@ -35,7 +32,7 @@ def Reach.from(l: R.Links, owner: Side) -> R.Reach:
 type Range is Data:
   Range{region: Nat, generation: Nat, offset: Nat, size: Nat}
 
-# One batch per step. Only short control fields travel as immediate bytes.
+# One batch per step. Only control fields travel as immediate bytes, one for each edge of a block. Each is read once, the values never.
 # A copy transfers directly between the two memories. A bind is read-only.
 type Input is Data:
   Input.end{}
@@ -43,18 +40,15 @@ type Input is Data:
   Input.copy{source: Range, tail: Input}
   Input.bind{source: Range, tail: Input}
 
-# Consume the next item from just this stream. A new join selects the next
-# wait list in constant time, discarding any unused waits on the old list.
-# The coordinator keeps an unspent choice across intermediate steps.
+# choice: whether to offer the next call. order: whether the step of the helper has ended. wait: the same, but it first waits
+# for that end, at most as long as main ran since the choice.
 type Decision is Data:
   Decision.choice{}
-  Decision.join{}
-  Decision.wait{}
   Decision.order{}
-  Decision.loss{}
+  Decision.wait{}
 
 # Two requests per handover. Collect publishes all new ranges and their
-# bounded headers together. Step carries the entire input and lifetime
+# headers together. Step carries the entire input and lifetime
 # changes. A final release without another step uses a separate change.
 type Change is Data:
   Change{keep: List<&2, Range>, drop: List<&2, Range>}
@@ -86,7 +80,7 @@ type Request is Data:
 type Answer is Data:
   Answer.ok{}
   Answer.links{value: R.Links}
-  Answer.bit{value: Maybe<&2, Bool>}
+  Answer.bit{value: Bool}
   Answer.output{head: T.Bytes(), parts: List<&2, Part>}
   Answer.region{source: Range}
   Answer.lost{}
@@ -100,22 +94,6 @@ type Answer is Data:
   Answer.trap{}
   Answer.not_done{}
 
-# Each header is at most eight 64-bit control fields. A response with a
-# longer header is invalid. Read the control vector once, never the values.
-def Part.short(bs: T.Bytes()) -> Bool:
-  Nat.is_le(List.length(&2, Word(8n), bs), 64n)
-
-def Parts.short(xs: List<&2, Part>) -> Bool:
-  match xs:
-    case Nil{}: True{}
-    case Con{Part{_, head}, tail}: Part.short(head) && Parts.short(tail)
-
-def Answer.checked(+a: Answer) -> Answer:
-  match a:
-    case Answer.output{head, parts}:
-      Bool.pick(Answer, Part.short(head) && Parts.short(parts), a, Answer.unsupported{})
-    case _: a
-
 # The host runs this loop with the compiled coordinator as next. One
 # outstanding primitive may launch a step while another slot is running.
 type Action<-C: Data> is Data:
@@ -128,14 +106,12 @@ type Response<-H: Data> is Data:
 def Answer.next(~H: Data, h: H, a: Answer, more: H -> Answer -> Response<H>) -> Response<H>:
   match a:
     case Answer.unsupported{}: Response{h, Answer.unsupported{}}
-    case Answer.trap{}: Response{h, Answer.trap{}}
     case Answer.not_done{}: Response{h, Answer.not_done{}}
-    case Answer.no_result{}: Response{h, Answer.no_result{}}
     case other: more(h)(other)
 
 def Response.next(~H: Data, r: Response<H>, more: H -> Answer -> Response<H>) -> Response<H>:
   match r:
-    case Response{h, a}: Answer.next(~H, h, Answer.checked(a), more)
+    case Response{h, a}: Answer.next(~H, h, a, more)
 
 # The same current registry is used to resolve every read and to protect
 # the owner. No byte snapshot is associated with an address.
@@ -334,10 +310,10 @@ type Launch<-X: Data> is Data:
   Launch{ports: Ports(), pending: Pulse<X>}
 
 def Port.launch(~X: Data, slot: Nat, p: Maybe<&2, Port>, input: Maybe<&2, InputImage>,
-  step: Bool -> T.Bytes() -> Pulse<X>) -> Maybe<&2, Launch<X>>:
+  step: Bool -> T.Bytes() -> Maybe<&2, Pulse<X>>) -> Maybe<&2, Launch<X>>:
   match p input:
     case Some{Port.idle{0n}} Some{InputImage{mapped, bs, ps, pins}}:
-      Some{Launch{Tn.Tree.nat.add(~Port, ps, slot, Port.running{pins}), step(mapped)(bs)}}
+      Maybe.map(&2, Pulse<X>, Launch<X>, r => Launch{Tn.Tree.nat.add(~Port, ps, slot, Port.running{pins}), r}, step(mapped)(bs))
     case _ _: None{}
 
 def Port.public(p: Maybe<&2, Port>, read: Unit -> Maybe<&2, T.Bytes()>) -> Maybe<&2, T.Bytes()>:
@@ -424,10 +400,6 @@ def Host.expose(~E: Data, ~X: Data, h: Host<E, X>, +ps: Ports(), xs: Tr.Tree<May
 def Host.record(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<X>>>, k: Nat, x: X,
   result: Maybe<&2, Launch<X>>, after: Maybe<&2, E>) -> Response<Host<E, X>>:
   match result after:
-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.trap{}}}} _: Response{h, Answer.trap{}}
-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.unsupported{}}}} _: Host.bad(~E, ~X, h)
-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.not_done{}}}} _: Response{h, Answer.not_done{}}
-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.no_result{}}}} _: Response{h, Answer.no_result{}}
     case Some{Launch{ps, pending}} Some{env}:
       Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, Some{pending}})}, Answer.ok{}}
     case _ _: Host.bad(~E, ~X, h)
@@ -445,11 +417,11 @@ def InputImage.of(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Rea
       InputImage.part(slot, Range.lookup(r, t), False{}, InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, tail, slot, ps, t),
         owner => a => n => Host.read(~X, xs, read, local(e), owner, a, n), route(e))
 
-# drive: A step that writes where Live.safe is false must not run and must end the slice with trap or unsupported.
+# drive: A step that writes where Live.safe is false must not run. drive then gives None, and the run ends here.
 def Host.launch(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Host<E, X>, +ps: Ports(), +xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat,
   current: Maybe<&2, Actor<X>>, e: Maybe<&2, E>, i: Input, drops: List<&2, Range>,
-  registry: E -> Regions(), change: E -> Change -> Maybe<&2, E>, drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>) -> Response<Host<E, X>>:
+  registry: E -> Regions(), change: E -> Change -> Maybe<&2, E>, drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>) -> Response<Host<E, X>>:
   match current e:
     case Some{Actor{+x, None{}}} Some{+env}:
       +t = registry(env)
@@ -458,11 +430,17 @@ def Host.launch(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach
         change(env)(Change{Nil{}, drops}))
     case _ _: Host.bad(~E, ~X, h)
 
+# A lost machine never runs again
+def Host.landed(~E: Data, ~X: Data, ps: Ports(), xs: Tr.Tree<Maybe<&2, Actor<X>>>, k: Nat, before: X, x: X, r: Response<E>) -> Response<Host<E, X>>:
+  match r:
+    case Response{env, Answer.lost{}}: Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor.ended{before})}, Answer.lost{}}
+    case Response{env, a}: Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, None{}})}, a}
+
 def Host.collect(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat, current: Maybe<&2, Actor<X>>,
   ps: Maybe<&2, Ports()>, publish: Ports() -> Pulse<X> -> Response<E>) -> Response<Host<E, X>>:
   match current ps:
-    case Some{Actor{_, Some{Pulse.reply{+x, q}}}} Some{+ports}:
-      Host.reply(~E, ~X, ports, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, None{}}), publish(ports)(Pulse.reply{x, q}))
+    case Some{Actor{before, Some{Pulse.reply{+x, q}}}} Some{+ports}:
+      Host.landed(~E, ~X, ports, xs, k, before, x, publish(ports)(Pulse.reply{x, q}))
     case Some{Actor{before, Some{Pulse.end{x, o}}}} Some{+ports}:
       Host.reply(~E, ~X, ports, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor.ended{before}), publish(ports)(Pulse.end{x, o}))
     case _ _: Host.bad(~E, ~X, h)
@@ -470,7 +448,7 @@ def Host.collect(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<
 def Host.perform(~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
   ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
-  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
   +h: Host<E, X>, q: Request) -> Response<Host<E, X>>:
   match h:
@@ -498,11 +476,11 @@ def Loop(~C: Data, ~next: C -> Answer -> Action<C>,
   ~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
   ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
-  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
   fuel: Nat, h: Host<E, X>, action: Action<C>) -> Response<Host<E, X>>:
   match fuel action:
-    case _ Action.done{out}: Response{h, Answer.checked(out)}
+    case _ Action.done{out}: Response{h, out}
     case 0n _: Response{h, Answer.not_done{}}
     case 1n+rest Action.send{c, q}:
       Response.next(~Host<E, X>, Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q),

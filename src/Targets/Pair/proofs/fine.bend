@@ -44,7 +44,7 @@ def Table.fine(t: C.Table) -> Data:
 
 def Core.fine(-X: Data, -sized: X -> Data, c: G.Core<X>) -> Data:
   match c:
-    case G.Core{M.Plan{roles, _, _, _, _, _}, M.Mail{t, _}}:
+    case G.Core{M.Plan{roles, _, _, _, _}, M.Mail{t, _}}:
       K.P2(Ta.All(X, roles, _ => sized), Table.fine(t))
 
 # Each machine of the plan is Sized, and the private ranges are apart and below the top
@@ -188,15 +188,15 @@ def issue.fine(t: C.Table, o: Maybe<&2, Nat>, +a: Nat, +n: Nat, h: Table.fine(t)
 def issued.fine(-X: Data, -sized: X -> Data, p: M.Plan<X, T.Bytes()>, i: C.Issued, a: Nat, m: Tr.Tree<Maybe<&2, T.Bytes()>>, body: Maybe<&2, T.Bytes()>, hp: Core.fine(X, sized, G.Core{p, M.Mail{C.Table.new(), Tr.Tree.none{}}}), h: Issued.fine(i)) ->
   Core.fine(X, sized, G.Core.issued(X, p, i, a, m, body)):
   match p i body hp:
-    case M.Plan{_, _, _, _, _, _} C.Issued{_, _} None{} Tuple{roles, _}:
+    case M.Plan{_, _, _, _, _} C.Issued{_, _} None{} Tuple{roles, _}:
       Tuple{roles, h}
-    case M.Plan{_, _, _, _, _, _} C.Issued{_, _} Some{_} Tuple{roles, _}:
+    case M.Plan{_, _, _, _, _} C.Issued{_, _} Some{_} Tuple{roles, _}:
       Tuple{roles, h}
 
 def put.fine(-X: Data, -sized: X -> Data, c: G.Core<X>, p: G.Put, h: Core.fine(X, sized, c)) -> Core.fine(X, sized, G.Core.put(X, c, p)):
   match c p h:
-    case G.Core{M.Plan{r, a1, a2, a3, a4, a5}, M.Mail{+t, m}} G.Put{+o, +a, +n, body} Tuple{roles, ht}:
-      issued.fine(X, sized, M.Plan{r, a1, a2, a3, a4, a5}, C.Table.issue(t, o, a, n), C.Table.dest(t), m, body, Tuple{roles, Unit{}}, issue.fine(t, o, a, n, ht))
+    case G.Core{M.Plan{r, a1, a2, a3, a4}, M.Mail{+t, m}} G.Put{+o, +a, +n, body} Tuple{roles, ht}:
+      issued.fine(X, sized, M.Plan{r, a1, a2, a3, a4}, C.Table.issue(t, o, a, n), C.Table.dest(t), m, body, Tuple{roles, Unit{}}, issue.fine(t, o, a, n, ht))
 
 def grows.fine(ps: List<&2, G.Put>, -X: Data, -sized: X -> Data, -ok: G.Put -> Data, +c: G.Core<X>, -g: G.Core<X>, hs: G.Grows(X, ps, ok, c, g), h: Core.fine(X, sized, c)) -> Core.fine(X, sized, g):
   match ps hs:
@@ -213,12 +213,12 @@ def roles.fine(~X: Data, -sized: X -> Data, +a: X, +b: Maybe<&2, X>, ha: sized(a
   Ta.set.all(~X, Tn.Tree.nat.add(~X, Tr.Tree.none{}, 0n, a), _ => sized, 1n, b, hb, Ta.set.all(~X, Tr.Tree.none{}, _ => sized, 0n, Some{a}, Tuple{ha, Unit{}}, Unit{}))
 
 # LAW: Fine holds at the start of a pair of machines that are Sized
-def pair.fine(~X: Data, -sized: X -> Data, +a: X, +b: Maybe<&2, X>, l: R.Links, p: H.Policy, ordinary: X, fuel: Nat, i: T.Bytes(), rs: List<&2, T.Bytes()>, ha: sized(a), hb: Ta.Holds(X, b, sized)) ->
-  Fine(X, sized, M.pair(~X, ~T.Bytes(), a, b, l, p, ordinary, fuel, i, rs)):
+def pair.fine(~X: Data, -sized: X -> Data, +a: X, +b: Maybe<&2, X>, l: R.Links, fate: List<&2, Bool>, ordinary: X, i: T.Bytes(), rs: List<&2, T.Bytes()>, ha: sized(a), hb: Ta.Holds(X, b, sized)) ->
+  Fine(X, sized, M.pair(~X, ~T.Bytes(), a, b, l, fate, ordinary, i, rs)):
   Tuple{roles.fine(~X, sized, a, b, ha, hb), Unit{}}
 
 # LAW: and of a pair with a third machine
-def nested.fine(~X: Data, -sized: X -> Data, +a: X, +b: Maybe<&2, X>, +c: Maybe<&2, X>, l: R.Links, p: H.Policy, m: R.Links, q: H.Policy, ordinary: X, fuel: Nat, i: T.Bytes(), rs: List<&2, T.Bytes()>,
+def nested.fine(~X: Data, -sized: X -> Data, +a: X, +b: Maybe<&2, X>, +c: Maybe<&2, X>, l: R.Links, m: R.Links, fate: List<&2, Bool>, ordinary: X, i: T.Bytes(), rs: List<&2, T.Bytes()>,
   ha: sized(a), hb: Ta.Holds(X, b, sized), hc: Ta.Holds(X, c, sized)) ->
-  Fine(X, sized, M.nested(~X, ~T.Bytes(), a, b, c, l, p, m, q, ordinary, fuel, i, rs)):
+  Fine(X, sized, M.nested(~X, ~T.Bytes(), a, b, c, l, m, fate, ordinary, i, rs)):
   Tuple{Ta.set.all(~X, M.roles(~X, a, b), _ => sized, 2n, c, hc, roles.fine(~X, sized, a, b, ha, hb)), Unit{}}

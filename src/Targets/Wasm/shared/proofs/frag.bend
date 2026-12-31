@@ -29,6 +29,7 @@ import ../flo.bend as Fo
 import ./blind.bend as Bl
 import ./floats.bend as Fs
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Values
 # ------
@@ -61,77 +62,77 @@ def Vals(st: Els(), base: Values()) -> Values():
 # ------
 
 def Shl.hi(+k: Nat, +h: U32, +l: U32) -> U32:
-  Bool.pick(U32, Nat.is_lt(k, 32n), H.hi(Sd.Word.shl_by(64n, k, H.W64(h, l))), U32.shln(l, Nat.sub(k, 32n)))
+  Bool.pick(U32, Nat.is_lt(k, Nu.n32()), H.hi(Sd.Word.shl_by(Nu.n64(), k, H.W64(h, l))), U32.shln(l, Nat.sub(k, Nu.n32())))
 
 def Shl.lo(+k: Nat, l: U32) -> U32:
-  Bool.pick(U32, Nat.is_lt(k, 32n), U32.shln(l, k), 0)
+  Bool.pick(U32, Nat.is_lt(k, Nu.n32()), U32.shln(l, k), 0)
 
 def Shr.hi(+k: Nat, +h: U32, +l: U32) -> U32:
-  Bool.pick(U32, Nat.is_lt(k, 32n), H.hi(Sd.Word.shr_by(64n, k, H.W64(h, l))), 0)
+  Bool.pick(U32, Nat.is_lt(k, Nu.n32()), H.hi(Sd.Word.shr_by(Nu.n64(), k, H.W64(h, l))), 0)
 
 def Shr.lo(+k: Nat, +h: U32, +l: U32) -> U32:
-  Bool.pick(U32, Nat.is_lt(k, 32n), H.lo(Sd.Word.shr_by(64n, k, H.W64(h, l))), U32.shrn(h, Nat.sub(k, 32n)))
+  Bool.pick(U32, Nat.is_lt(k, Nu.n32()), H.lo(Sd.Word.shr_by(Nu.n64(), k, H.W64(h, l))), U32.shrn(h, Nat.sub(k, Nu.n32())))
 
-def rest.of(+k: Nat, h: {Nat.is_lt(k, 32n) == False{} : Bool}) -> {Nat.add(32n, Nat.sub(k, 32n)) == k : Nat}:
-  K.le.sub(32n, k, K.lt.not(k, 32n, h))
+def rest.of(+k: Nat, h: {Nat.is_lt(k, Nu.n32()) == False{} : Bool}) -> {Nat.add(Nu.n32(), Nat.sub(k, Nu.n32())) == k : Nat}:
+  K.le.sub(Nu.n32(), k, K.lt.not(k, Nu.n32(), h))
 
-def shl.of(c: Bool, +k: Nat, +h: U32, +l: U32, +e: {Nat.is_lt(k, 32n) == c : Bool}) ->
-  {Sd.Word.shl_by(64n, k, H.W64(h, l)) == H.W64(Bool.pick(U32, c, H.hi(Sd.Word.shl_by(64n, k, H.W64(h, l))), U32.shln(l, Nat.sub(k, 32n))), Bool.pick(U32, c, U32.shln(l, k), 0)) : Word(64n)}:
+def shl.of(c: Bool, +k: Nat, +h: U32, +l: U32, +e: {Nat.is_lt(k, Nu.n32()) == c : Bool}) ->
+  {Sd.Word.shl_by(Nu.n64(), k, H.W64(h, l)) == H.W64(Bool.pick(U32, c, H.hi(Sd.Word.shl_by(Nu.n64(), k, H.W64(h, l))), U32.shln(l, Nat.sub(k, Nu.n32()))), Bool.pick(U32, c, U32.shln(l, k), 0)) : Word(Nu.n64())}:
   match c:
     case True{}:
-      +w = Sd.Word.shl_by(64n, k, H.W64(h, l))
-      %H.lo.of(h, l) : {w == H.W64(H.hi(w), U32.shln(_, k)) : Word(64n)}
-      %Am.shl.low(k, H.W64(h, l)) : {w == H.W64(H.hi(w), _) : Word(64n)}
-      Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w))
+      +w = Sd.Word.shl_by(Nu.n64(), k, H.W64(h, l))
+      %H.lo.of(h, l) : {w == H.W64(H.hi(w), U32.shln(_, k)) : Word(Nu.n64())}
+      %Am.shl.low(k, H.W64(h, l)) : {w == H.W64(H.hi(w), _) : Word(Nu.n64())}
+      Equal.sym(Word(Nu.n64()), H.W64(H.hi(w), H.lo(w)), w, H.eta(w))
     case False{}:
-      +j = Nat.sub(k, 32n)
-      %rest.of(k, e) : {Sd.Word.shl_by(64n, _, H.W64(h, l)) == H.W64(U32.shln(l, j), 0) : Word(64n)}
+      +j = Nat.sub(k, Nu.n32())
+      %rest.of(k, e) : {Sd.Word.shl_by(Nu.n64(), _, H.W64(h, l)) == H.W64(U32.shln(l, j), 0) : Word(Nu.n64())}
       Sh.shl(j, h, l)
 
-def shl(+k: Nat, +h: U32, +l: U32) -> {Sd.Word.shl_by(64n, k, H.W64(h, l)) == H.W64(Shl.hi(k, h, l), Shl.lo(k, l)) : Word(64n)}:
-  shl.of(Nat.is_lt(k, 32n), k, h, l, {==})
+def shl(+k: Nat, +h: U32, +l: U32) -> {Sd.Word.shl_by(Nu.n64(), k, H.W64(h, l)) == H.W64(Shl.hi(k, h, l), Shl.lo(k, l)) : Word(Nu.n64())}:
+  shl.of(Nat.is_lt(k, Nu.n32()), k, h, l, {==})
 
-def shr.of(c: Bool, +k: Nat, +h: U32, +l: U32, +e: {Nat.is_lt(k, 32n) == c : Bool}) ->
-  {Sd.Word.shr_by(64n, k, H.W64(h, l)) == H.W64(Bool.pick(U32, c, H.hi(Sd.Word.shr_by(64n, k, H.W64(h, l))), 0), Bool.pick(U32, c, H.lo(Sd.Word.shr_by(64n, k, H.W64(h, l))), U32.shrn(h, Nat.sub(k, 32n)))) : Word(64n)}:
+def shr.of(c: Bool, +k: Nat, +h: U32, +l: U32, +e: {Nat.is_lt(k, Nu.n32()) == c : Bool}) ->
+  {Sd.Word.shr_by(Nu.n64(), k, H.W64(h, l)) == H.W64(Bool.pick(U32, c, H.hi(Sd.Word.shr_by(Nu.n64(), k, H.W64(h, l))), 0), Bool.pick(U32, c, H.lo(Sd.Word.shr_by(Nu.n64(), k, H.W64(h, l))), U32.shrn(h, Nat.sub(k, Nu.n32())))) : Word(Nu.n64())}:
   match c:
     case True{}:
-      +w = Sd.Word.shr_by(64n, k, H.W64(h, l))
-      Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w))
+      +w = Sd.Word.shr_by(Nu.n64(), k, H.W64(h, l))
+      Equal.sym(Word(Nu.n64()), H.W64(H.hi(w), H.lo(w)), w, H.eta(w))
     case False{}:
-      +j = Nat.sub(k, 32n)
-      %rest.of(k, e) : {Sd.Word.shr_by(64n, _, H.W64(h, l)) == H.W64(0, U32.shrn(h, j)) : Word(64n)}
+      +j = Nat.sub(k, Nu.n32())
+      %rest.of(k, e) : {Sd.Word.shr_by(Nu.n64(), _, H.W64(h, l)) == H.W64(0, U32.shrn(h, j)) : Word(Nu.n64())}
       Sh.shr(j, h, l)
 
-def shr(+k: Nat, +h: U32, +l: U32) -> {Sd.Word.shr_by(64n, k, H.W64(h, l)) == H.W64(Shr.hi(k, h, l), Shr.lo(k, h, l)) : Word(64n)}:
-  shr.of(Nat.is_lt(k, 32n), k, h, l, {==})
+def shr(+k: Nat, +h: U32, +l: U32) -> {Sd.Word.shr_by(Nu.n64(), k, H.W64(h, l)) == H.W64(Shr.hi(k, h, l), Shr.lo(k, h, l)) : Word(Nu.n64())}:
+  shr.of(Nat.is_lt(k, Nu.n32()), k, h, l, {==})
 
 # the shifts of a number of 32 bits by any number
-def shl.lo.of(c: Bool, +k: Nat, +l: U32, +e: {Nat.is_lt(k, 32n) == c : Bool}) -> {Bool.pick(U32, c, U32.shln(l, k), 0) == U32.shln(l, k) : U32}:
+def shl.lo.of(c: Bool, +k: Nat, +l: U32, +e: {Nat.is_lt(k, Nu.n32()) == c : Bool}) -> {Bool.pick(U32, c, U32.shln(l, k), 0) == U32.shln(l, k) : U32}:
   match c:
     case True{}: {==}
     case False{}:
       %rest.of(k, e) : {0 == U32.shln(l, _) : U32}
-      Equal.sym(U32, U32.shln(l, Nat.add(32n, Nat.sub(k, 32n))), 0, Am.shln.big(l, Nat.sub(k, 32n)))
+      Equal.sym(U32, U32.shln(l, Nat.add(Nu.n32(), Nat.sub(k, Nu.n32()))), 0, Am.shln.big(l, Nat.sub(k, Nu.n32())))
 
 def shl.lo(+k: Nat, +l: U32) -> {Shl.lo(k, l) == U32.shln(l, k) : U32}:
-  shl.lo.of(Nat.is_lt(k, 32n), k, l, {==})
+  shl.lo.of(Nat.is_lt(k, Nu.n32()), k, l, {==})
 
 def shr.lo(+k: Nat, +l: U32) -> K.P2({Shr.hi(k, 0, l) == 0 : U32}, {Shr.lo(k, 0, l) == U32.shrn(l, k) : U32}):
-  H.inj(Shr.hi(k, 0, l), Shr.lo(k, 0, l), 0, U32.shrn(l, k), Equal.trans(Word(64n), H.W64(Shr.hi(k, 0, l), Shr.lo(k, 0, l)), Sd.Word.shr_by(64n, k, H.W64(0, l)), H.W64(0, U32.shrn(l, k)),
-    Equal.sym(Word(64n), Sd.Word.shr_by(64n, k, H.W64(0, l)), H.W64(Shr.hi(k, 0, l), Shr.lo(k, 0, l)), shr(k, 0, l)), Sh.shr.lo(k, l)))
+  H.inj(Shr.hi(k, 0, l), Shr.lo(k, 0, l), 0, U32.shrn(l, k), Equal.trans(Word(Nu.n64()), H.W64(Shr.hi(k, 0, l), Shr.lo(k, 0, l)), Sd.Word.shr_by(Nu.n64(), k, H.W64(0, l)), H.W64(0, U32.shrn(l, k)),
+    Equal.sym(Word(Nu.n64()), Sd.Word.shr_by(Nu.n64(), k, H.W64(0, l)), H.W64(Shr.hi(k, 0, l), Shr.lo(k, 0, l)), shr(k, 0, l)), Sh.shr.lo(k, l)))
 
 # Operations
 # ----------
 
 def Amount(h: U32, l: U32) -> Nat:
-  N.to(6n, Am.Six(64n, H.W64(h, l)))
+  N.to(6n, Am.Six(Nu.n64(), H.W64(h, l)))
 
-def amount.is(+h: U32, +l: U32) -> {Amount(h, l) == In.Int.mod_width(64n, H.W64(h, l)) : Nat}:
-  Equal.sym(Nat, In.Int.mod_width(64n, H.W64(h, l)), Amount(h, l), Am.six.go(64n, H.W64(h, l)))
+def amount.is(+h: U32, +l: U32) -> {Amount(h, l) == In.Int.mod_width(Nu.n64(), H.W64(h, l)) : Nat}:
+  Equal.sym(Nat, In.Int.mod_width(Nu.n64(), H.W64(h, l)), Amount(h, l), Am.six.go(Nu.n64(), H.W64(h, l)))
 
 # by a number k < 64 in the low half
-def amount(+h: U32, +k: Nat, +g: {Nat.is_lt(k, 64n) == True{} : Bool}, +f: {N.fits(32n, k) == True{} : Bool}) -> {Amount(h, U32.from_nat(k)) == k : Nat}:
-  Equal.trans(Nat, Amount(h, U32.from_nat(k)), In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), k, amount.is(h, U32.from_nat(k)), Am.amount(h, k, g, f))
+def amount(+h: U32, +k: Nat, +g: {Nat.is_lt(k, Nu.n64()) == True{} : Bool}, +f: {N.fits(Nu.n32(), k) == True{} : Bool}) -> {Amount(h, U32.from_nat(k)) == k : Nat}:
+  Equal.trans(Nat, Amount(h, U32.from_nat(k)), In.Int.mod_width(Nu.n64(), H.W64(h, U32.from_nat(k))), k, amount.is(h, U32.from_nat(k)), Am.amount(h, k, g, f))
 
 # a division by 0 traps
 def Div.exec(zero: Bool, x: El) -> Maybe<&2, El>:
@@ -144,7 +145,7 @@ def Bin.exec(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> Maybe<
   match o:
     case Sx.Wasm.Binop.add{}: Some{El.w{H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2)}}
     case Sx.Wasm.Binop.sub{}: Some{El.w{H.minus(h1, h2, U32.is_ge(l1, l2)), U32.sub(l1, l2)}}
-    case Sx.Wasm.Binop.mul{}: Some{El.w{H.hi(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))), H.lo(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)))}}
+    case Sx.Wasm.Binop.mul{}: Some{El.w{H.hi(Word.mul(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2))), H.lo(Word.mul(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)))}}
     case Sx.Wasm.Binop.div{False{}}: Div.exec(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), El.w{H.hi(H.Quot(h1, l1, h2, l2)), H.lo(H.Quot(h1, l1, h2, l2))})
     case Sx.Wasm.Binop.rem{False{}}: Div.exec(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), El.w{H.hi(H.Rest(h1, l1, h2, l2)), H.lo(H.Rest(h1, l1, h2, l2))})
     case Sx.Wasm.Binop.and{}: Some{El.w{U32.and(h1, h2), U32.and(l1, l2)}}
@@ -159,7 +160,7 @@ def Rel.exec(o: Sx.Wasm.Relop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> Bool:
     case Sx.Wasm.Relop.eq{}: Bool.and(U32.is_eq(h1, h2), U32.is_eq(l1, l2))
     case Sx.Wasm.Relop.lt{False{}}: U321.Lt(h1, l1, h2, l2)
     case Sx.Wasm.Relop.ge{False{}}: Bool.not(U321.Lt(h1, l1, h2, l2))
-    case o0: Ex.Wasm.irelop(64n, o0, H.W64(h1, l1), H.W64(h2, l2))
+    case o0: Ex.Wasm.irelop(Nu.n64(), o0, H.W64(h1, l1), H.W64(h2, l2))
 
 def Bin32.exec(o: Sx.Wasm.Binop, +x: U32, +y: U32) -> Maybe<&2, El>:
   match o:
@@ -178,7 +179,7 @@ def Tests.exec(o: Sx.Wasm.Binop, a: Bool, b: Bool) -> Maybe<&2, El>:
     case Sx.Wasm.Binop.or{}: Some{El.t{Bool.or(a, b)}}
     case _: None{}
 
-def Un.exec(o: Sx.Wasm.Unop, w: Word(64n)) -> El:
+def Un.exec(o: Sx.Wasm.Unop, w: Word(Nu.n64())) -> El:
   +x = Ex.Wasm.iunop64(o, w)
   El.w{H.hi(x), H.lo(x)}
 
@@ -315,54 +316,54 @@ def Op.exec(o: C.Op, st: Els()) -> Maybe<&2, Els()>:
 # What the model does
 # -------------------
 
-def El.word(x: El) -> Word(64n):
+def El.word(x: El) -> Word(Nu.n64()):
   match x:
     case El.w{h, l}: H.W64(h, l)
-    case _: Word.zero(64n)
+    case _: Word.zero(Nu.n64())
 
-def some.eq(-a: Word(64n), -b: Word(64n), h: {a == b : Word(64n)}) -> {Some{a} == Some{b} : Maybe<&2, Word(64n)>}:
-  Equal.cong(Word(64n), Maybe<&2, Word(64n)>, w => Some{w}, a, b, h)
+def some.eq(-a: Word(Nu.n64()), -b: Word(Nu.n64()), h: {a == b : Word(Nu.n64())}) -> {Some{a} == Some{b} : Maybe<&2, Word(Nu.n64())>}:
+  Equal.cong(Word(Nu.n64()), Maybe<&2, Word(Nu.n64())>, w => Some{w}, a, b, h)
 
 def Bin.Goal(o: Sx.Wasm.Binop, h1: U32, l1: U32, h2: U32, l2: U32, x: El) -> Data:
-  K.P2({Ex.Wasm.ibinop(64n, o, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
+  K.P2({Ex.Wasm.ibinop(Nu.n64(), o, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(Nu.n64())>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
 
-def bin.ok(-w: Word(64n), +h: U32, +l: U32, +x: El, eq: {w == H.W64(h, l) : Word(64n)}, hs: {Some{El.w{h, l}} == Some{x} : Maybe<&2, El>}) ->
-  K.P2({Some{w} == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}):
-  %K.some.inj(El, El.w{h, l}, x, hs) : K.P2({Some{w} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value})
+def bin.ok(-w: Word(Nu.n64()), +h: U32, +l: U32, +x: El, eq: {w == H.W64(h, l) : Word(Nu.n64())}, hs: {Some{El.w{h, l}} == Some{x} : Maybe<&2, El>}) ->
+  K.P2({Some{w} == Some{El.word(x)} : Maybe<&2, Word(Nu.n64())>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}):
+  %K.some.inj(El, El.w{h, l}, x, hs) : K.P2({Some{w} == Some{El.word(_)} : Maybe<&2, Word(Nu.n64())>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value})
   (some.eq(w, H.W64(h, l), eq), {==})
 
-def div.of(z: Bool, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, e: {Sd.Word.is_zero(64n, H.W64(h2, l2)) == z : Bool}, h: {Div.exec(z, El.w{H.hi(H.Quot(h1, l1, h2, l2)), H.lo(H.Quot(h1, l1, h2, l2))}) == Some{x} : Maybe<&2, El>}) -> Bin.Goal(Sx.Wasm.Binop.div{False{}}, h1, l1, h2, l2, x):
+def div.of(z: Bool, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, e: {Sd.Word.is_zero(Nu.n64(), H.W64(h2, l2)) == z : Bool}, h: {Div.exec(z, El.w{H.hi(H.Quot(h1, l1, h2, l2)), H.lo(H.Quot(h1, l1, h2, l2))}) == Some{x} : Maybe<&2, El>}) -> Bin.Goal(Sx.Wasm.Binop.div{False{}}, h1, l1, h2, l2, x):
   match z:
     case True{}: K.none.some(El, Bin.Goal(Sx.Wasm.Binop.div{False{}}, h1, l1, h2, l2, x), x, h)
     case False{}:
       +w = H.Quot(h1, l1, h2, l2)
-      %Equal.sym(Bool, Sd.Word.is_zero(64n, H.W64(h2, l2)), False{}, e) : K.P2({In.Int.div_u.if(64n, _, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
-      bin.ok(w, H.hi(w), H.lo(w), x, Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)), h)
+      %Equal.sym(Bool, Sd.Word.is_zero(Nu.n64(), H.W64(h2, l2)), False{}, e) : K.P2({In.Int.div_u.if(Nu.n64(), _, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(Nu.n64())>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
+      bin.ok(w, H.hi(w), H.lo(w), x, Equal.sym(Word(Nu.n64()), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)), h)
 
-def rem.of(z: Bool, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, e: {Sd.Word.is_zero(64n, H.W64(h2, l2)) == z : Bool}, h: {Div.exec(z, El.w{H.hi(H.Rest(h1, l1, h2, l2)), H.lo(H.Rest(h1, l1, h2, l2))}) == Some{x} : Maybe<&2, El>}) -> Bin.Goal(Sx.Wasm.Binop.rem{False{}}, h1, l1, h2, l2, x):
+def rem.of(z: Bool, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, e: {Sd.Word.is_zero(Nu.n64(), H.W64(h2, l2)) == z : Bool}, h: {Div.exec(z, El.w{H.hi(H.Rest(h1, l1, h2, l2)), H.lo(H.Rest(h1, l1, h2, l2))}) == Some{x} : Maybe<&2, El>}) -> Bin.Goal(Sx.Wasm.Binop.rem{False{}}, h1, l1, h2, l2, x):
   match z:
     case True{}: K.none.some(El, Bin.Goal(Sx.Wasm.Binop.rem{False{}}, h1, l1, h2, l2, x), x, h)
     case False{}:
       +w = H.Rest(h1, l1, h2, l2)
-      %Equal.sym(Bool, Sd.Word.is_zero(64n, H.W64(h2, l2)), False{}, e) : K.P2({In.Int.rem_u.if(64n, _, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
-      bin.ok(w, H.hi(w), H.lo(w), x, Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)), h)
+      %Equal.sym(Bool, Sd.Word.is_zero(Nu.n64(), H.W64(h2, l2)), False{}, e) : K.P2({In.Int.rem_u.if(Nu.n64(), _, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(Nu.n64())>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
+      bin.ok(w, H.hi(w), H.lo(w), x, Equal.sym(Word(Nu.n64()), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)), h)
 
 def bin.of(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, h: {Bin.exec(o, h1, l1, h2, l2) == Some{x} : Maybe<&2, El>}) -> Bin.Goal(o, h1, l1, h2, l2, x):
   match o:
-    case Sx.Wasm.Binop.add{}: bin.ok(Word.add(64n, H.W64(h1, l1), H.W64(h2, l2)), H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2), x, H.add(h1, l1, h2, l2), h)
-    case Sx.Wasm.Binop.sub{}: bin.ok(Word.sub(64n, H.W64(h1, l1), H.W64(h2, l2)), H.minus(h1, h2, U32.is_ge(l1, l2)), U32.sub(l1, l2), x, H.sub(h1, l1, h2, l2), h)
-    case Sx.Wasm.Binop.mul{}: +w = Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)); bin.ok(w, H.hi(w), H.lo(w), x, Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)), h)
+    case Sx.Wasm.Binop.add{}: bin.ok(Word.add(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)), H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2), x, H.add(h1, l1, h2, l2), h)
+    case Sx.Wasm.Binop.sub{}: bin.ok(Word.sub(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)), H.minus(h1, h2, U32.is_ge(l1, l2)), U32.sub(l1, l2), x, H.sub(h1, l1, h2, l2), h)
+    case Sx.Wasm.Binop.mul{}: +w = Word.mul(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)); bin.ok(w, H.hi(w), H.lo(w), x, Equal.sym(Word(Nu.n64()), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)), h)
     case Sx.Wasm.Binop.div{False{}}: div.of(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), h1, l1, h2, l2, x, H.is_zero(h2, l2), h)
     case Sx.Wasm.Binop.rem{False{}}: rem.of(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), h1, l1, h2, l2, x, H.is_zero(h2, l2), h)
-    case Sx.Wasm.Binop.and{}: bin.ok(Word.and(64n, H.W64(h1, l1), H.W64(h2, l2)), U32.and(h1, h2), U32.and(l1, l2), x, H.and(h1, l1, h2, l2), h)
-    case Sx.Wasm.Binop.or{}: bin.ok(Word.or(64n, H.W64(h1, l1), H.W64(h2, l2)), U32.or(h1, h2), U32.or(l1, l2), x, H.or(h1, l1, h2, l2), h)
-    case Sx.Wasm.Binop.xor{}: bin.ok(Word.xor(64n, H.W64(h1, l1), H.W64(h2, l2)), U32.xor(h1, h2), U32.xor(l1, l2), x, H.xor(h1, l1, h2, l2), h)
+    case Sx.Wasm.Binop.and{}: bin.ok(Word.and(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)), U32.and(h1, h2), U32.and(l1, l2), x, H.and(h1, l1, h2, l2), h)
+    case Sx.Wasm.Binop.or{}: bin.ok(Word.or(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)), U32.or(h1, h2), U32.or(l1, l2), x, H.or(h1, l1, h2, l2), h)
+    case Sx.Wasm.Binop.xor{}: bin.ok(Word.xor(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)), U32.xor(h1, h2), U32.xor(l1, l2), x, H.xor(h1, l1, h2, l2), h)
     case Sx.Wasm.Binop.shl{}:
-      %amount.is(h2, l2) : K.P2({Some{Sd.Word.shl_by(64n, _, H.W64(h1, l1))} == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
-      bin.ok(Sd.Word.shl_by(64n, Amount(h2, l2), H.W64(h1, l1)), Shl.hi(Amount(h2, l2), h1, l1), Shl.lo(Amount(h2, l2), l1), x, shl(Amount(h2, l2), h1, l1), h)
+      %amount.is(h2, l2) : K.P2({Some{Sd.Word.shl_by(Nu.n64(), _, H.W64(h1, l1))} == Some{El.word(x)} : Maybe<&2, Word(Nu.n64())>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
+      bin.ok(Sd.Word.shl_by(Nu.n64(), Amount(h2, l2), H.W64(h1, l1)), Shl.hi(Amount(h2, l2), h1, l1), Shl.lo(Amount(h2, l2), l1), x, shl(Amount(h2, l2), h1, l1), h)
     case Sx.Wasm.Binop.shr{False{}}:
-      %amount.is(h2, l2) : K.P2({Some{Sd.Word.shr_by(64n, _, H.W64(h1, l1))} == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
-      bin.ok(Sd.Word.shr_by(64n, Amount(h2, l2), H.W64(h1, l1)), Shr.hi(Amount(h2, l2), h1, l1), Shr.lo(Amount(h2, l2), h1, l1), x, shr(Amount(h2, l2), h1, l1), h)
+      %amount.is(h2, l2) : K.P2({Some{Sd.Word.shr_by(Nu.n64(), _, H.W64(h1, l1))} == Some{El.word(x)} : Maybe<&2, Word(Nu.n64())>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value})
+      bin.ok(Sd.Word.shr_by(Nu.n64(), Amount(h2, l2), H.W64(h1, l1)), Shr.hi(Amount(h2, l2), h1, l1), Shr.lo(Amount(h2, l2), h1, l1), x, shr(Amount(h2, l2), h1, l1), h)
     case Sx.Wasm.Binop.div{True{}}: K.none.some(El, Bin.Goal(Sx.Wasm.Binop.div{True{}}, h1, l1, h2, l2, x), x, h)
     case Sx.Wasm.Binop.rem{True{}}: K.none.some(El, Bin.Goal(Sx.Wasm.Binop.rem{True{}}, h1, l1, h2, l2, x), x, h)
     case Sx.Wasm.Binop.shr{True{}}: K.none.some(El, Bin.Goal(Sx.Wasm.Binop.shr{True{}}, h1, l1, h2, l2, x), x, h)
@@ -379,13 +380,13 @@ def ge.lt(c: Cmp) -> {Cmp.is_ge(c) == Bool.not(Cmp.is_lt(c)) : Bool}:
     case EQ{}: {==}
     case GT{}: {==}
 
-def rel.of(o: Sx.Wasm.Relop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> {Ex.Wasm.irelop(64n, o, H.W64(h1, l1), H.W64(h2, l2)) == Rel.exec(o, h1, l1, h2, l2) : Bool}:
+def rel.of(o: Sx.Wasm.Relop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> {Ex.Wasm.irelop(Nu.n64(), o, H.W64(h1, l1), H.W64(h2, l2)) == Rel.exec(o, h1, l1, h2, l2) : Bool}:
   match o:
     case Sx.Wasm.Relop.eq{}: H.is_eq(h1, l1, h2, l2)
     case Sx.Wasm.Relop.lt{False{}}: H.is_lt(h1, l1, h2, l2)
     case Sx.Wasm.Relop.ge{False{}}:
-      %H.is_lt(h1, l1, h2, l2) : {In.Int.is_ge_u(64n, H.W64(h1, l1), H.W64(h2, l2)) == Bool.not(_) : Bool}
-      ge.lt(Word.cmp(64n, H.W64(h1, l1), H.W64(h2, l2)))
+      %H.is_lt(h1, l1, h2, l2) : {In.Int.is_ge_u(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)) == Bool.not(_) : Bool}
+      ge.lt(Word.cmp(Nu.n64(), H.W64(h1, l1), H.W64(h2, l2)))
     case Sx.Wasm.Relop.ne{}: {==}
     case Sx.Wasm.Relop.lt{True{}}: {==}
     case Sx.Wasm.Relop.gt{True{}}: {==}
@@ -550,7 +551,7 @@ def op.run(o: C.Op, st: Els(), -fx: Ex.Wasm.Fixed, +e: S.Env, -k: V.Code(), -bas
     case C.Op.un{+p} h0:
       pop.w.ok(Els(), st, h1 => l1 => r => Some{Con{Un.exec(p, H.W64(h1, l1)), r}}, st2, st0 => Step(fx, e, C.Op.un{p}, k, st0, base, ls, s, st2), h0,
         +h1 => +l1 => +r => eq => step.inj(fx, e, C.Op.un{p}, k, Con{El.w{h1, l1}, r}, base, ls, s, Con{Un.exec(p, H.W64(h1, l1)), r}, st2, eq,
-          (+x = Ex.Wasm.iunop64(p, H.W64(h1, l1)); %Equal.sym(Word(64n), H.W64(H.hi(x), H.lo(x)), x, H.eta(x)) : {R.Cfg.step(fx, S.At(e, Con{C.Op.instr(C.Op.un{p}), k}, Vals(Con{El.w{h1, l1}, r}, base), ls, s)) == S.At(e, k, Con{S.V(_), Vals(r, base)}, ls, s) : R.Cfg}; S.un(fx, e, p, H.W64(h1, l1), k, Vals(r, base), ls, s))))
+          (+x = Ex.Wasm.iunop64(p, H.W64(h1, l1)); %Equal.sym(Word(Nu.n64()), H.W64(H.hi(x), H.lo(x)), x, H.eta(x)) : {R.Cfg.step(fx, S.At(e, Con{C.Op.instr(C.Op.un{p}), k}, Vals(Con{El.w{h1, l1}, r}, base), ls, s)) == S.At(e, k, Con{S.V(_), Vals(r, base)}, ls, s) : R.Cfg}; S.un(fx, e, p, H.W64(h1, l1), k, Vals(r, base), ls, s))))
     case C.Op.wrap{} h0:
       pop.w.ok(Els(), st, _ => l1 => r => Some{Con{El.u{l1}, r}}, st2, st0 => Step(fx, e, C.Op.wrap{}, k, st0, base, ls, s, st2), h0,
         +h1 => +l1 => +r => eq => step.inj(fx, e, C.Op.wrap{}, k, Con{El.w{h1, l1}, r}, base, ls, s, Con{El.u{l1}, r}, st2, eq,
@@ -717,16 +718,16 @@ def if.run(m: Maybe<&2, Mc>, c: Bool, +a: List<&2, Fr>, +b: List<&2, Fr>, +rest:
 # Operations on floats
 # --------------------
 
-def flo.wide(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -d: R.Cfg, +j: Nat, +z: Nat, h: {Nat.is_le(j, 18n) == True{} : Bool}, p: R.Goes(fx, c, d, Nat.add(j, z), z)) -> R.Goes(fx, c, d, Nat.add(18n, z), z):
-  R.wide(fx, c, d, Nat.add(j, z), z, Nat.add(18n, z), z, p, (%K.add.comm(z, j) : {Nat.is_le(_, Nat.add(18n, z)) == True{} : Bool}; %K.add.comm(z, 18n) : {Nat.is_le(Nat.add(z, j), _) == True{} : Bool}; K.le.mono(z, j, 18n, h)), K.le.refl(z))
+def flo.wide(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -d: R.Cfg, +j: Nat, +z: Nat, h: {Nat.is_le(j, Nu.n18()) == True{} : Bool}, p: R.Goes(fx, c, d, Nat.add(j, z), z)) -> R.Goes(fx, c, d, Nat.add(Nu.n18(), z), z):
+  R.wide(fx, c, d, Nat.add(j, z), z, Nat.add(Nu.n18(), z), z, p, (%K.add.comm(z, j) : {Nat.is_le(_, Nat.add(Nu.n18(), z)) == True{} : Bool}; %K.add.comm(z, Nu.n18()) : {Nat.is_le(Nat.add(z, j), _) == True{} : Bool}; K.le.mono(z, j, Nu.n18(), h)), K.le.refl(z))
 
-def Flo.Two(o: F32.Flo, h1: U32, a: Word(32n), h2: U32, b: Word(32n), fx: Ex.Wasm.Fixed, e: S.Env, t: U32, ws: List<&2, C.As>, r: Els(), base: Values(), ls: Values(), hi: U32, lo: U32, s: Ex.Wasm.Store, z: Nat) -> Data:
-  R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z)
+def Flo.Two(o: F32.Flo, h1: U32, a: Word(Nu.n32()), h2: U32, b: Word(Nu.n32()), fx: Ex.Wasm.Fixed, e: S.Env, t: U32, ws: List<&2, C.As>, r: Els(), base: Values(), ls: Values(), hi: U32, lo: U32, s: Ex.Wasm.Store, z: Nat) -> Data:
+  R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(Nu.n18(), z), z)
 
-def Flo.One(o: F32.Flo, h1: U32, a: Word(32n), fx: Ex.Wasm.Fixed, e: S.Env, t: U32, ws: List<&2, C.As>, r: Els(), base: Values(), ls: Values(), hi: U32, lo: U32, s: Ex.Wasm.Store, z: Nat) -> Data:
-  R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(18n, z), z)
+def Flo.One(o: F32.Flo, h1: U32, a: Word(Nu.n32()), fx: Ex.Wasm.Fixed, e: S.Env, t: U32, ws: List<&2, C.As>, r: Els(), base: Values(), ls: Values(), hi: U32, lo: U32, s: Ex.Wasm.Store, z: Nat) -> Data:
+  R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(Nu.n18(), z), z)
 
-def flo.two(o: F32.Flo, +h1: U32, +a: Word(32n), +h2: U32, +b: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: {F32.Flo.is_two(o) == True{} : Bool}) -> Flo.Two(o, h1, a, h2, b, fx, e, t, ws, r, base, ls, hi, lo, s, z):
+def flo.two(o: F32.Flo, +h1: U32, +a: Word(Nu.n32()), +h2: U32, +b: Word(Nu.n32()), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: {F32.Flo.is_two(o) == True{} : Bool}) -> Flo.Two(o, h1, a, h2, b, fx, e, t, ws, r, base, ls, hi, lo, s, z):
   match o:
     case F32.Flo.add{}: Fs.two(fx, e, t, F32.Flo.add{}, F32.Flo.run(F32.Flo.add{}, a, b), h1, a, h2, b, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.in.put(ls, t, S.V(H.W64(hi, lo)), ht))
     case F32.Flo.sub{}: Fs.two(fx, e, t, F32.Flo.sub{}, F32.Flo.run(F32.Flo.sub{}, a, b), h1, a, h2, b, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.in.put(ls, t, S.V(H.W64(hi, lo)), ht))
@@ -738,11 +739,11 @@ def flo.two(o: F32.Flo, +h1: U32, +a: Word(32n), +h2: U32, +b: Word(32n), +fx: E
     case F32.Flo.trunc{}: K.ff(Flo.Two(F32.Flo.trunc{}, h1, a, h2, b, fx, e, t, ws, r, base, ls, hi, lo, s, z), h)
     case F32.Flo.convert{}: K.ff(Flo.Two(F32.Flo.convert{}, h1, a, h2, b, fx, e, t, ws, r, base, ls, hi, lo, s, z), h)
 
-def flo.one.go(+o: F32.Flo, +h1: U32, +a: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), +j: Nat, hj: {Nat.is_le(j, 18n) == True{} : Bool},
+def flo.one.go(+o: F32.Flo, +h1: U32, +a: Word(Nu.n32()), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), +j: Nat, hj: {Nat.is_le(j, Nu.n18()) == True{} : Bool},
   p: R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(j, z), z)) -> Flo.One(o, h1, a, fx, e, t, ws, r, base, ls, hi, lo, s, z):
   flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), j, z, hj, p)
 
-def flo.one(o: F32.Flo, +h1: U32, +a: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: {F32.Flo.is_two(o) == False{} : Bool}) -> Flo.One(o, h1, a, fx, e, t, ws, r, base, ls, hi, lo, s, z):
+def flo.one(o: F32.Flo, +h1: U32, +a: Word(Nu.n32()), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: {F32.Flo.is_two(o) == False{} : Bool}) -> Flo.One(o, h1, a, fx, e, t, ws, r, base, ls, hi, lo, s, z):
   match o:
     case F32.Flo.add{}: K.ft(Flo.One(F32.Flo.add{}, h1, a, fx, e, t, ws, r, base, ls, hi, lo, s, z), h)
     case F32.Flo.sub{}: K.ft(Flo.One(F32.Flo.sub{}, h1, a, fx, e, t, ws, r, base, ls, hi, lo, s, z), h)
@@ -754,11 +755,11 @@ def flo.one(o: F32.Flo, +h1: U32, +a: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, 
     case F32.Flo.trunc{}: flo.one.go(F32.Flo.trunc{}, h1, a, fx, e, t, ws, r, base, ls, hi, lo, s, z, ht, 14n, {==}, Fs.one(fx, e, t, F32.Flo.trunc{}, F32.Flo.run(F32.Flo.trunc{}, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
     case F32.Flo.convert{}: flo.one.go(F32.Flo.convert{}, h1, a, fx, e, t, ws, r, base, ls, hi, lo, s, z, ht, 5n, {==}, Fs.number(fx, e, t, F32.Flo.run(F32.Flo.convert{}, a, a), h1, a, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}))
 
-def flo.step(+o: F32.Flo, +st: Els(), +r: Els(), +res: Word(32n), +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat,
-  g1: R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(Fr.put(t, rest, ws), Nil{})), Vals(st, base), put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{Fs.W(res), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(res)), s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z)),
+def flo.step(+o: F32.Flo, +st: Els(), +r: Els(), +res: Word(Nu.n32()), +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat,
+  g1: R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(Fr.put(t, rest, ws), Nil{})), Vals(st, base), put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{Fs.W(res), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(res)), s), Nat.add(Nu.n18(), Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z)),
   g2: Gets(fx, e, Fr.put(t, rest, ws), Con{El.w{0, U32{res}}, r}, base, ls, t, 0, U32{res}, s, m2, ws, z)) -> Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z):
-  R.trans(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{res}}, r}, base, ls, t, 0, U32{res}, s), Done(m2, e, ws, base, ls, t, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
-    (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), Fs.W(res)) : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{Fs.W(res), Vals(r, base)}, _, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z)); g1), g2)
+  R.trans(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{res}}, r}, base, ls, t, 0, U32{res}, s), Done(m2, e, ws, base, ls, t, s), Nat.add(Nu.n18(), Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
+    (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), Fs.W(res)) : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{Fs.W(res), Vals(r, base)}, _, s), Nat.add(Nu.n18(), Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z)); g1), g2)
 
 def flo.un2(x: U32, y: U32, +o: F32.Flo, +h1: U32, +h2: U32, +r: Els(), +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat, +ht: InLocals(t, ls),
   h: {F32.Flo.is_two(o) == True{} : Bool}, eq: {Fr.exec(rest, Con{El.w{0, Flo.lo(o, x, y)}, r}, 0, Flo.lo(o, x, y)) == Some{m2} : Maybe<&2, Mc>},

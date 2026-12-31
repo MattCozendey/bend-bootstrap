@@ -21,6 +21,7 @@ import ./num_state.bend as St
 import ./num_made.bend as Mk
 import ./num_step.bend as Sp
 import ./num_first.bend as Fi
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Parts() -> Data:
   List<&2, Nb.Part>
@@ -137,7 +138,7 @@ def step.count(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat) 
       {==}
 
 # the pages of the program are those of the homes
-def paged.few(+rt: Ob.Obj, +ps: Parts(), +n: New(ps, Rt(rt)), +fits: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)))) == True{} : Bool}) -> St.Paged(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
+def paged.few(+rt: Ob.Obj, +ps: Parts(), +n: New(ps, Rt(rt)), +fits: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)))) == True{} : Bool}) -> St.Paged(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
   %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, ps), Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())), Mk.parts(rt, ps)) : St.Paged(Lk.Pages.depth(), St.Homes.of(ps), _)
   %homes.is(ps) : St.Paged(Lk.Pages.depth(), _, Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())))
   Sp.step.paged(Lk.Linked.empty(), Lk.Pages.depth(), rt, Nb.Parts.edits(ps), Nil{}, Hs.deep(), Unit{}, fair(ps, Rt(rt), {==}, n), {==}, Sp.empty.paged(Lk.Pages.depth()), fits)
@@ -145,6 +146,6 @@ def paged.few(+rt: Ob.Obj, +ps: Parts(), +n: New(ps, Rt(rt)), +fits: {N.fits(27n
 # FACT: the pages of the program are those of the homes
 def paged(+rt: Ob.Obj, +ps: Parts(), +n: New(ps, Rt(rt)), fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}) -> St.Paged(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
   paged.few(rt, ps, n,
-    (%step.count(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()) : {N.fits(27n, _) == True{} : Bool};
-     %Mk.parts(rt, ps) : {N.fits(27n, Lk.Linked.count(_)) == True{} : Bool};
+    (%step.count(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()) : {N.fits(Nu.n27(), _) == True{} : Bool};
+     %Mk.parts(rt, ps) : {N.fits(Nu.n27(), Lk.Linked.count(_)) == True{} : Bool};
      Fi.fits.count(Nb.Parts.linked(rt, ps), fits)))

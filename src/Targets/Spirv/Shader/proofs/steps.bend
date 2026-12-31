@@ -10,6 +10,7 @@ import ../../Model/shared/proofs/alone.bend as Al
 import ./tree.bend as Tt
 import ./meaning.bend as Me
 import ./spot.bend as Sp
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # What each instruction does
 # ==========================
@@ -134,7 +135,7 @@ def leaf(+d: Mm.Buffer, +i: U32, +a: U32, +n: Nat, +k: Mm.Clock, h: Yes(Al.Buffe
       == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}
   {==}
 
-def put_leaf(+d: Mm.Buffer, +i: U32, +w: Word(32n), +a: U32, +n: Nat, +k: Mm.Clock, h: Yes(Al.Buffer.own(a, d)), g: Yes(U32.is_lt(i, Mm.Buffer.size(d))), +f: Yes(U32.is_lt(i, 1073741824))) ->
+def put_leaf(+d: Mm.Buffer, +i: U32, +w: Word(Nu.n32()), +a: U32, +n: Nat, +k: Mm.Clock, h: Yes(Al.Buffer.own(a, d)), g: Yes(U32.is_lt(i, Mm.Buffer.size(d))), +f: Yes(U32.is_lt(i, 1073741824))) ->
   {Ln.Buffer.put_leaf(d, Sx.Val.w32{w}, Ln.Bits.w32{}, U32.add(Sp.Four(i), 0), Mm.Self{a, n, k}, True{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}:
   %Equal.sym(U32, U32.add(Sp.Four(i), 0), Sp.Four(i), H.u32.add.zero(Sp.Four(i))) :
     {Ln.Buffer.put_leaf(d, Sx.Val.w32{w}, Ln.Bits.w32{}, _, Mm.Self{a, n, k}, True{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}
@@ -169,7 +170,7 @@ def load.word(+r: U32, +t: Sx.Ty, +p: U32, +b: U32, +i: U32, +d: Mm.Buffer, +l: 
       == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Sx.Val.w32{Mm.Buffer.word(d, i)})}, Mm.Buffers.with(bs, b, Al.Buffer.read_by(d, i, Mm.Self{a, n, k}))}} : Maybe<&2, Ln.Stepped>}
   {==}
 
-def store.word(+p: U32, +x: U32, +b: U32, +i: U32, +w: Word(32n), +d: Mm.Buffer, +l: Ln.Lane, +c: Ln.Code, +bs: Mm.Buffers, +a: U32, +n: Nat, +k: Mm.Clock, m: Self.of(l, a, n, k),
+def store.word(+p: U32, +x: U32, +b: U32, +i: U32, +w: Word(Nu.n32()), +d: Mm.Buffer, +l: Ln.Lane, +c: Ln.Code, +bs: Mm.Buffers, +a: U32, +n: Nat, +k: Mm.Clock, m: Self.of(l, a, n, k),
   h: Holds(l, c, p, Spot(b, i)), v: Holds(l, c, x, Sx.Val.w32{w}), e: {Mm.Buffers.at(bs, b) == Some{d} : Maybe<&2, Mm.Buffer>}, o: Yes(Al.Buffer.own(a, d)), g: Yes(U32.is_lt(i, Mm.Buffer.size(d))),
   f: Yes(U32.is_lt(i, 1073741824))) -> Does(Sx.Ins.store{p, x, True{}}, l, c, bs, l, Mm.Buffers.with(bs, b, Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k}))):
   %Equal.sym(Maybe<&2, Sx.Val>, Ln.Lane.val(l, c, p), Some{Spot(b, i)}, h) :

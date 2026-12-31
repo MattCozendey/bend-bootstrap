@@ -15,6 +15,7 @@ import ./look.bend as Lk
 import ./tag.bend as Tg
 import ./seen.bend as Sn
 import ./finds.bend as Fi
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The flag of a word
 # ------------------
@@ -43,22 +44,22 @@ def and.comm(n: Nat, a: Word(n), b: Word(n)) -> {Word.and(n, a, b) == Word.and(n
 def u32.and.comm(a: U32, b: U32) -> {U32.and(a, b) == U32.and(b, a) : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      Equal.cong(Word(32n), U32, z => U32{z}, Word.and(32n, x, y), Word.and(32n, y, x), and.comm(32n, x, y))
+      Equal.cong(Word(Nms.n32()), U32, z => U32{z}, Word.and(Nms.n32(), x, y), Word.and(Nms.n32(), y, x), and.comm(Nms.n32(), x, y))
 
 # of a pointer to a cell of fewer than 16 words
-def cell.flag(d: Bool, m: Nat, u: Bool, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 16) == Flag(d) : U32}:
+def cell.flag(d: Bool, m: Nat, u: Bool, h: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) -> {U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 16) == Flag(d) : U32}:
   match d u:
     case False{} False{}:
-      Tg.at.lt(16n, m, U32, +i => U32.and(Tg.Owned(False{}, Em.Wd.ptr.flags(False{}, i)), 16), +i => 0, h, Tg.same(16n, U32, +i => 0))
+      Tg.at.lt(Nms.n16(), m, U32, +i => U32.and(Tg.Owned(False{}, Em.Wd.ptr.flags(False{}, i)), 16), +i => 0, h, Tg.same(Nms.n16(), U32, +i => 0))
     case False{} True{}:
-      Tg.at.lt(16n, m, U32, +i => U32.and(Tg.Owned(True{}, Em.Wd.ptr.flags(False{}, i)), 16), +i => 0, h, Tg.same(16n, U32, +i => 0))
+      Tg.at.lt(Nms.n16(), m, U32, +i => U32.and(Tg.Owned(True{}, Em.Wd.ptr.flags(False{}, i)), 16), +i => 0, h, Tg.same(Nms.n16(), U32, +i => 0))
     case True{} False{}:
-      Tg.at.lt(16n, m, U32, +i => U32.and(Tg.Owned(False{}, Em.Wd.ptr.flags(True{}, i)), 16), +i => 16, h, Tg.same(16n, U32, +i => 16))
+      Tg.at.lt(Nms.n16(), m, U32, +i => U32.and(Tg.Owned(False{}, Em.Wd.ptr.flags(True{}, i)), 16), +i => 16, h, Tg.same(Nms.n16(), U32, +i => 16))
     case True{} True{}:
-      Tg.at.lt(16n, m, U32, +i => U32.and(Tg.Owned(True{}, Em.Wd.ptr.flags(True{}, i)), 16), +i => 16, h, Tg.same(16n, U32, +i => 16))
+      Tg.at.lt(Nms.n16(), m, U32, +i => U32.and(Tg.Owned(True{}, Em.Wd.ptr.flags(True{}, i)), 16), +i => 16, h, Tg.same(Nms.n16(), U32, +i => 16))
 
 # a high part of three bits has no flag
-def high.none(x: U32) -> {U32.and(16, U32.shrn(x, 29n)) == 0 : U32}:
+def high.none(x: U32) -> {U32.and(16, U32.shrn(x, Nms.n29())) == 0 : U32}:
   match x:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
@@ -110,7 +111,7 @@ def word.flag(w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), ri: Re
     case Nt.Wd.adr{+a}:
       (_, k) = ri
       (eh, _) = k
-      %Equal.sym(U32, hi, U32.shrn(U32.from_nat(a), 29n), eh) : {U32.and(16, _) == 0 : U32}
+      %Equal.sym(U32, hi, U32.shrn(U32.from_nat(a), Nms.n29()), eh) : {U32.and(16, _) == 0 : U32}
       high.none(U32.from_nat(a))
     case Nt.Wd.num{+c}:
       (_, k) = ri

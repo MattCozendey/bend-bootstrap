@@ -1,6 +1,7 @@
 import Base
 import ../bittree.bend as Bt
 import ./kit.bend as K
+import ./nums.bend as Nu
 
 # Facts about BitTree and MonTree
 # ===============================
@@ -38,7 +39,7 @@ def get.none(-V: Data, d: Nat, k: Word(d)) -> {Bt.BitTree.get(V, d, k, Bt.BitTre
 
 def get32.none(-V: Data, k: U32) -> {Bt.BitTree.get32(V, Bt.BitTree.none{}, k) == None{} : Maybe<&2, V>}:
   match k:
-    case U32{w}: get.none(V, 32n, w)
+    case U32{w}: get.none(V, Nu.n32(), w)
 
 def get.set(-V: Data, d: Nat, k: Word(d), +x: V, t: Bt.BitTree<V>) ->
   {Bt.BitTree.get(V, d, k, Bt.BitTree.set(V, d, k, x, t)) == Some{x} : Maybe<&2, V>}:
@@ -54,7 +55,7 @@ def get.set(-V: Data, d: Nat, k: Word(d), +x: V, t: Bt.BitTree<V>) ->
 def get32.set(-V: Data, k: U32, +x: V, +t: Bt.BitTree<V>) ->
   {Bt.BitTree.get32(V, Bt.BitTree.set32(V, t, k, x), k) == Some{x} : Maybe<&2, V>}:
   match k:
-    case U32{w}: get.set(V, 32n, w, x, t)
+    case U32{w}: get.set(V, Nu.n32(), w, x, t)
 
 def get.other.empty(-V: Data, +p: Nat, +r: Word(p), +s: Word(p), +x: V,
   ih: {Bt.BitTree.get(V, p, r, Bt.BitTree.set(V, p, s, x, Bt.BitTree.none{})) == Bt.BitTree.get(V, p, r, Bt.BitTree.none{}) : Maybe<&2, V>}) ->
@@ -84,7 +85,7 @@ def get32.other(-V: Data, j: U32, k: U32, +x: V, t: Bt.BitTree<V>,
   h: {U32.is_eq(j, k) == False{} : Bool}) ->
   {Bt.BitTree.get32(V, Bt.BitTree.set32(V, t, k, x), j) == Bt.BitTree.get32(V, t, j) : Maybe<&2, V>}:
   match j k:
-    case U32{a} U32{b}: get.other(V, 32n, a, b, x, t, h)
+    case U32{a} U32{b}: get.other(V, Nu.n32(), a, b, x, t, h)
 
 # writing at k the value already at k changes nothing
 def set.same(-V: Data, d: Nat, k: Word(d), +x: V, t: Bt.BitTree<V>,
@@ -107,7 +108,7 @@ def set32.same(-V: Data, k: U32, +x: V, t: Bt.BitTree<V>,
   h: {Bt.BitTree.get32(V, t, k) == Some{x} : Maybe<&2, V>}) ->
   {Bt.BitTree.set32(V, t, k, x) == t : Bt.BitTree<V>}:
   match k:
-    case U32{w}: set.same(V, 32n, w, x, t, h)
+    case U32{w}: set.same(V, Nu.n32(), w, x, t, h)
 
 def add.none(-V: Data, d: Nat, k: Word(d), +x: V, t: Bt.BitTree<V>,
   h: {Bt.BitTree.get(V, d, k, t) == None{} : Maybe<&2, V>}) ->

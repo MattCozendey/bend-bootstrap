@@ -40,6 +40,7 @@ import ./prog_list.bend as L
 import ./prog_land.bend as A
 import ./prog_opt.bend as O
 import ./prog_part.bend as T
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Sizes
 # -----
@@ -299,8 +300,8 @@ def tree.jump(~limits: Cfg.Limits, q: Maybe<Bk.Term>, +st: List<&2, Fl.Block>, +
           (%Equal.sym(Nat, m, 1n, Nu.eq.nat(m, 1n, o)) : O.Takes(Bp.Def.blocks(~limits, Bd.Known.of(~limits, n, ds), Nt.Side.tree{}, Cf.core(k, v)), Nt.Fn.tree(k), _); T.tree.takes(~limits, n, ds, k, v, e, c))))
 
 # the block that joins two lists
-def join.jump(~limits: Cfg.Limits, -st: List<&2, Fl.Block>, -hs: List<&2, Nt.Home>, -n: Nat, -ds: List<&2, Bk.Def>, +m: Nat, o: R.True(Nat.is_eq(m, 3n))) -> All.takes(~limits, st, hs, n, ds, Nt.Fn.rt{67n}, m):
-  %Equal.sym(Nat, m, 3n, Nu.eq.nat(m, 3n, o)) : All.takes(~limits, st, hs, n, ds, Nt.Fn.rt{67n}, _)
+def join.jump(~limits: Cfg.Limits, -st: List<&2, Fl.Block>, -hs: List<&2, Nt.Home>, -n: Nat, -ds: List<&2, Bk.Def>, +m: Nat, o: R.True(Nat.is_eq(m, 3n))) -> All.takes(~limits, st, hs, n, ds, Nt.Fn.rt{Nms.n67()}, m):
+  %Equal.sym(Nat, m, 3n, Nu.eq.nat(m, 3n, o)) : All.takes(~limits, st, hs, n, ds, Nt.Fn.rt{Nms.n67()}, _)
   {==}
 
 # Codes
@@ -315,9 +316,9 @@ def own.jump(~limits: Cfg.Limits, -f: Nt.Fn, +m: Nat, +st: List<&2, Fl.Block>, +
 def own.both(~limits: Cfg.Limits, +f: Nt.Fn, +m: Nat, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +g: Named(~limits, st, hs, n, ds), +has: R.True(Fs.Parts.has(Parts.of(~limits, hs, n, ds), Nt.Home.def{s, k})), +names: R.True(Fs.Blocks.are_of(Home.blocks(~limits, Nt.Home.def{s, k}, n, ds), Nt.Home.def{s, k}, 0n)), +t: O.Takes(Home.blocks(~limits, Nt.Home.def{s, k}, n, ds), f, m)) -> All.takes(~limits, st, hs, n, ds, f, m):
   own.jump(~limits, f, m, st, hs, n, ds, s, k, g, has, own.name(Home.blocks(~limits, Nt.Home.def{s, k}, n, ds), Nt.Home.def{s, k}, 0n, f, m, names, t), t)
 
-def join.both(~limits: Cfg.Limits, +f: Nt.Fn, -st: List<&2, Fl.Block>, -hs: List<&2, Nt.Home>, -n: Nat, -ds: List<&2, Bk.Def>, +m: Nat, p: R.P2({f == Nt.Fn.rt{67n} : Nt.Fn}, R.True(Nat.is_eq(m, 3n)))) -> All.takes(~limits, st, hs, n, ds, f, m):
+def join.both(~limits: Cfg.Limits, +f: Nt.Fn, -st: List<&2, Fl.Block>, -hs: List<&2, Nt.Home>, -n: Nat, -ds: List<&2, Bk.Def>, +m: Nat, p: R.P2({f == Nt.Fn.rt{Nms.n67()} : Nt.Fn}, R.True(Nat.is_eq(m, 3n)))) -> All.takes(~limits, st, hs, n, ds, f, m):
   (e, o) = p
-  %Equal.sym(Nt.Fn, f, Nt.Fn.rt{67n}, e) : All.takes(~limits, st, hs, n, ds, _, m)
+  %Equal.sym(Nt.Fn, f, Nt.Fn.rt{Nms.n67()}, e) : All.takes(~limits, st, hs, n, ds, _, m)
   join.jump(~limits, st, hs, n, ds, m, o)
 
 def call.at(~limits: Cfg.Limits, +f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, +m: Nat, g: Named(~limits, st, hs, n, ds), +e: {f == Nt.Fn.call(j) : Nt.Fn}, c: A.Calls(~limits, ds, j, m), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(~limits, hs, n, ds)))) ->
@@ -341,14 +342,14 @@ def tree.both(~limits: Cfg.Limits, +f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List
   tree.at(~limits, f, st, hs, n, ds, j, m, g, e, o, c, w)
 
 def last.jump(~limits: Cfg.Limits, +f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +m: Nat, g: Named(~limits, st, hs, n, ds),
-  p: N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, j => R.P3({f == Nt.Fn.tree(j) : Nt.Fn}, R.True(Nat.is_eq(m, 1n)), A.Is_fun(ds, j))>, R.P2({f == Nt.Fn.rt{67n} : Nt.Fn}, R.True(Nat.is_eq(m, 3n)))), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(~limits, hs, n, ds)))) -> All.takes(~limits, st, hs, n, ds, f, m):
+  p: N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, j => R.P3({f == Nt.Fn.tree(j) : Nt.Fn}, R.True(Nat.is_eq(m, 1n)), A.Is_fun(ds, j))>, R.P2({f == Nt.Fn.rt{Nms.n67()} : Nt.Fn}, R.True(Nat.is_eq(m, 3n)))), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(~limits, hs, n, ds)))) -> All.takes(~limits, st, hs, n, ds, f, m):
   match p:
     case (True{}, q): tree.both(~limits, f, st, hs, n, ds, m, g, q, w)
     case (False{}, q): join.both(~limits, f, st, hs, n, ds, m, q)
 
 def other.jump(~limits: Cfg.Limits, +f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +m: Nat, g: Named(~limits, st, hs, n, ds),
   p: N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, j => R.P2({f == Nt.Fn.call(j) : Nt.Fn}, A.Calls(~limits, ds, j, m))>,
-    N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, j => R.P3({f == Nt.Fn.tree(j) : Nt.Fn}, R.True(Nat.is_eq(m, 1n)), A.Is_fun(ds, j))>, R.P2({f == Nt.Fn.rt{67n} : Nt.Fn}, R.True(Nat.is_eq(m, 3n))))), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(~limits, hs, n, ds)))) -> All.takes(~limits, st, hs, n, ds, f, m):
+    N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, j => R.P3({f == Nt.Fn.tree(j) : Nt.Fn}, R.True(Nat.is_eq(m, 1n)), A.Is_fun(ds, j))>, R.P2({f == Nt.Fn.rt{Nms.n67()} : Nt.Fn}, R.True(Nat.is_eq(m, 3n))))), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(~limits, hs, n, ds)))) -> All.takes(~limits, st, hs, n, ds, f, m):
   match p:
     case (True{}, q): call.both(~limits, f, st, hs, n, ds, m, g, q, w)
     case (False{}, q): last.jump(~limits, f, st, hs, n, ds, m, g, q, w)

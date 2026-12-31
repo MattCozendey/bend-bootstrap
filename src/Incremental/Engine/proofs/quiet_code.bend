@@ -45,6 +45,7 @@ import ./quiet_place.bend as P
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../core.bend as Co
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Shared/proofs/nums.bend as Nms
 
 def Name() -> Data: List<&2, Word(8n)>
 def Yes(b: Bool) -> Data: {b == True{} : Bool}
@@ -114,7 +115,7 @@ def own.at(s2: Nt.Side, v: Nat, w: Nat, +o: Ob.Obj, +s: Nt.Side, +k: Name(), +nm
     case Nt.Side.value{} _ _: K.ff(Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.value{}, nm}, Nt.Home.def{s, k})), hd)
     case Nt.Side.tree{} _ _: K.ff(Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, nm}, Nt.Home.def{s, k})), hd)
 
-def keyed(+f: Tr.Tree<U32>, +g: Tr.Tree<U32>, +w: Nat, h: @+v: Nat -> {Nu.fits(32n, v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Ob.Fns.at(f, v) == Ob.Fns.at(g, v) : U32}) -> {Ob.Fns.at(f, w) == Ob.Fns.at(g, w) : U32}:
+def keyed(+f: Tr.Tree<U32>, +g: Tr.Tree<U32>, +w: Nat, h: @+v: Nat -> {Nu.fits(Nms.n32(), v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Ob.Fns.at(f, v) == Ob.Fns.at(g, v) : U32}) -> {Ob.Fns.at(f, w) == Ob.Fns.at(g, w) : U32}:
   %One.low.key(w) : {Tr.Tree.at(~U32, ~0, f, _) == Tr.Tree.at(~U32, ~0, g, _) : U32}
   h(One.Low(w), One.low.fits(w), One.low.key(w))
 
@@ -244,11 +245,11 @@ def fns.num(+ms: Me.Members(), +s: Nt.Side, +nm: Name(), +w: Nat) -> {Fns(ms, s,
   %Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, ms), Nm.Name.hash(nm), Nm.Name.hash(nm), nm), Hm.Homes.get(Lk.Member, Nt.Home.def{s, nm}, ms), mem.is(s, nm, ms)) : {Ob.Fns.at(Lk.Member.fns(_), w) == Me.Num(ms, Nt.Home.def{s, nm}, w) : U32}
   {==}
 
-def nums.all(+m: Me.Members(), +n: Me.Members(), +j: Nt.Home, +w: Nat, h: @+v: Nat -> {Nu.fits(32n, v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, j, v) == Me.Num(n, j, v) : U32}) -> {Me.Num(m, j, w) == Me.Num(n, j, w) : U32}:
+def nums.all(+m: Me.Members(), +n: Me.Members(), +j: Nt.Home, +w: Nat, h: @+v: Nat -> {Nu.fits(Nms.n32(), v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, j, v) == Me.Num(n, j, v) : U32}) -> {Me.Num(m, j, w) == Me.Num(n, j, w) : U32}:
   keyed(Lk.Member.fns(Hm.Homes.get(Lk.Member, j, m)), Lk.Member.fns(Hm.Homes.get(Lk.Member, j, n)), w, h)
 
 def fns.if(b: Bool, +m: Me.Members(), +n: Me.Members(), +s: Nt.Side, +hh: U32, +nm: Name(), +w: Nat, am: Ot.All(m), an: Ot.All(n), +eb: {U32.is_eq(hh, Nm.Name.hash(nm)) == b : Bool},
-  h: @+v: Nat -> {Nu.fits(32n, v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, Nt.Home.def{s, nm}, v) == Me.Num(n, Nt.Home.def{s, nm}, v) : U32}) -> {Fns(m, s, hh, nm, w) == Fns(n, s, hh, nm, w) : U32}:
+  h: @+v: Nat -> {Nu.fits(Nms.n32(), v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, Nt.Home.def{s, nm}, v) == Me.Num(n, Nt.Home.def{s, nm}, v) : U32}) -> {Fns(m, s, hh, nm, w) == Fns(n, s, hh, nm, w) : U32}:
   match b:
     case True{}:
       %Equal.sym(U32, hh, Nm.Name.hash(nm), Q1.eq.of(hh, Nm.Name.hash(nm), eb)) : {Fns(m, s, _, nm, w) == Fns(n, s, _, nm, w) : U32}
@@ -257,7 +258,7 @@ def fns.if(b: Bool, +m: Me.Members(), +n: Me.Members(), +s: Nt.Side, +hh: U32, +
     case False{}: Equal.trans(U32, Fns(m, s, hh, nm, w), 0, Fns(n, s, hh, nm, w), fns.none(m, s, hh, nm, w, am, eb), Equal.sym(U32, Fns(n, s, hh, nm, w), 0, fns.none(n, s, hh, nm, w, an, eb)))
 
 def spot.same(x: Maybe<&2, P.Spot>, +m: Me.Members(), +n: Me.Members(), +s: Nt.Side, +w: Nat, am: Ot.All(m), an: Ot.All(n),
-  h: @+hh: U32 -> @+nm: Name() -> {x == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>} -> @+v: Nat -> {Nu.fits(32n, v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, Nt.Home.def{s, nm}, v) == Me.Num(n, Nt.Home.def{s, nm}, v) : U32}) ->
+  h: @+hh: U32 -> @+nm: Name() -> {x == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>} -> @+v: Nat -> {Nu.fits(Nms.n32(), v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, Nt.Home.def{s, nm}, v) == Me.Num(n, Nt.Home.def{s, nm}, v) : U32}) ->
   {Ob.Fns.at(P.Fns.of(x, Hm.Homes.side(Lk.Member, s, m)), w) == Ob.Fns.at(P.Fns.of(x, Hm.Homes.side(Lk.Member, s, n)), w) : U32}:
   match x:
     case None{}: {==}
@@ -363,7 +364,7 @@ def parts.same(ps: List<&2, Ob.Part>, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts:
     case Nil{}: {==}
     case Con{Ob.Part.byte{+b}, +rest}: parts.same(rest, deep, t, u, ts, s, k, o, g, By.Put(b, r), e)
     case Con{Ob.Part.two{+y}, +rest}: parts.same(rest, deep, t, u, ts, s, k, o, g, By.Put(y, By.Put(U32.shrn(y, 8n), r)), e)
-    case Con{Ob.Part.three{+y}, +rest}: parts.same(rest, deep, t, u, ts, s, k, o, g, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r))), e)
+    case Con{Ob.Part.three{+y}, +rest}: parts.same(rest, deep, t, u, ts, s, k, o, g, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, Nms.n16()), r))), e)
     case Con{Ob.Part.half{+y0, +y1, +y2, +y3}, +rest}: parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r)))), e)
     case Con{Ob.Part.pair{+y0, +y1}, +rest}: parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Four(y1, Ob.Four(y0, r)), e)
     case Con{Ob.Part.four{+w}, +rest}: parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Four(w, r), e)

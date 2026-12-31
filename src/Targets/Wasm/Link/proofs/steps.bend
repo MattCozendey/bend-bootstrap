@@ -27,6 +27,7 @@ import ../../shared/proofs/locals.bend as Lc
 import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./place.bend as Pc
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Pl.gl(p: Pc.Pl) -> Pc.Values():
   match p:
@@ -39,7 +40,7 @@ def Pl.pages(p: Pc.Pl) -> Nat:
       pages
 
 # the word j of the memory
-def Pl.word(p: Pc.Pl, j: Nat) -> Word(64n):
+def Pl.word(p: Pc.Pl, j: Nat) -> Word(Nms.n64()):
   match p:
     case Pc.Pl{_, _, _, _, _, _, _, _, _, _, mem, _}:
       Ms.Mem.word(j, mem)
@@ -51,14 +52,14 @@ def Value(hi: U32, lo: U32) -> Sx.Wasm.Value:
 # --------------------
 
 # a local that is not t, whatever is in t
-def local(+ls: Pc.Values(), +t: U32, +i: Nat, +v: Sx.Wasm.Value, +x: Sx.Wasm.Value, +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}, e: {List.get(&2, Sx.Wasm.Value, ls, i) == Some{x} : Maybe<&2, Sx.Wasm.Value>}) ->
+def local(+ls: Pc.Values(), +t: U32, +i: Nat, +v: Sx.Wasm.Value, +x: Sx.Wasm.Value, +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}, e: {List.get(&2, Sx.Wasm.Value, ls, i) == Some{x} : Maybe<&2, Sx.Wasm.Value>}) ->
   {Ex.Wasm.at(Sx.Wasm.Value, Fg.put(ls, t, v), U32.from_nat(i)) == Some{x} : Maybe<&2, Sx.Wasm.Value>}:
   +us = List.set(&2, Sx.Wasm.Value, ls, U32.to_nat(t), v)
   %Equal.sym(Pc.Values(), Fg.put(ls, t, v), us, Lc.put.set(ls, t, v)) : {Ex.Wasm.at(Sx.Wasm.Value, _, U32.from_nat(i)) == Some{x} : Maybe<&2, Sx.Wasm.Value>}
   Equal.trans(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.at(Sx.Wasm.Value, us, U32.from_nat(i)), List.get(&2, Sx.Wasm.Value, us, i), Some{x}, I.at(Sx.Wasm.Value, us, i, fi),
     Equal.trans(Maybe<&2, Sx.Wasm.Value>, List.get(&2, Sx.Wasm.Value, us, i), List.get(&2, Sx.Wasm.Value, ls, i), Some{x}, I.get.other(Sx.Wasm.Value, ls, U32.to_nat(t), i, v, ne), e))
 
-def get(p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U32, +lo: U32, +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), i) == False{} : Bool}, +e: {List.get(&2, Sx.Wasm.Value, Pc.Pl.ls(p), i) == Some{Value(hi, lo)} : Maybe<&2, Sx.Wasm.Value>}) ->
+def get(p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U32, +lo: U32, +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), i) == False{} : Bool}, +e: {List.get(&2, Sx.Wasm.Value, Pc.Pl.ls(p), i) == Some{Value(hi, lo)} : Maybe<&2, Sx.Wasm.Value>}) ->
   Pc.Runs(p, Con{Em.Instr.get{U32.from_nat(i)}, ps}, st, h, l, ps, Con{Fg.El.w{hi, lo}, st}):
   match p:
     case Pc.Pl{+fx, +o, +n, +z, +en, +base, +ls, +t, +gl, +pages, +mem, +gr}:
@@ -67,7 +68,7 @@ def get(p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U
       (h, (l, R.one(fx, Fg.Pos(en, Con{C.As.get{U32.from_nat(i)}, k}, st, base, ls, t, h, l, s), Fg.Pos(en, k, Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s), Co.Cost(k, z),
         S.get(fx, en, U32.from_nat(i), Value(hi, lo), C.As.code(k, Nil{}), Fg.Vals(st, base), Fg.put(ls, t, Value(h, l)), s, local(ls, t, i, Value(h, l), Value(hi, lo), fi, ne, e)))))
 
-def reg(p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U32, +lo: U32, +fi: {N.fits(32n, i) == True{} : Bool}, +e: {List.get(&2, Sx.Wasm.Value, Pl.gl(p), i) == Some{Value(hi, lo)} : Maybe<&2, Sx.Wasm.Value>}) ->
+def reg(p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U32, +lo: U32, +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, +e: {List.get(&2, Sx.Wasm.Value, Pl.gl(p), i) == Some{Value(hi, lo)} : Maybe<&2, Sx.Wasm.Value>}) ->
   Pc.Runs(p, Con{Em.Instr.reg{U32.from_nat(i)}, ps}, st, h, l, ps, Con{Fg.El.w{hi, lo}, st}):
   match p:
     case Pc.Pl{+fx, +o, +n, +z, +en, +base, +ls, +t, +gl, +pages, +mem, +gr}:
@@ -82,7 +83,7 @@ def reg(p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U
 # Loads
 # -----
 
-def Whole(+w: Word(64n)) -> Fg.El:
+def Whole(+w: Word(Nms.n64())) -> Fg.El:
   Fg.El.w{H.hi(w), H.lo(w)}
 
 # the types of these runs are large, so both sides of a step have the form of the step's lemma
@@ -91,14 +92,14 @@ def pos.load(-en: S.Env, -i: Nat, -a: Nat, -k: List<&2, C.As>, -st: Pc.Els(), -b
     S.At(en, C.As.code(Con{C.As.load{U32.from_nat(Q.times2(3n, i))}, k}, Nil{}), Fg.Vals(Con{Fg.El.u{U32.from_nat(Q.times2(3n, a))}, st}, base), vs, s) : R.Cfg}:
   {==}
 
-def pos.word(-en: S.Env, +w: Word(64n), -k: List<&2, C.As>, -st: Pc.Els(), -base: Pc.Values(), -vs: Pc.Values(), -s: Ex.Wasm.Store) ->
+def pos.word(-en: S.Env, +w: Word(Nms.n64()), -k: List<&2, C.As>, -st: Pc.Els(), -base: Pc.Values(), -vs: Pc.Values(), -s: Ex.Wasm.Store) ->
   {S.At(en, C.As.code(k, Nil{}), Con{S.V(w), Fg.Vals(st, base)}, vs, s) == S.At(en, C.As.code(k, Nil{}), Fg.Vals(Con{Whole(w), st}, base), vs, s) : R.Cfg}:
   %H.eta(w) : {S.At(en, C.As.code(k, Nil{}), Con{S.V(_), Fg.Vals(st, base)}, vs, s) == S.At(en, C.As.code(k, Nil{}), Fg.Vals(Con{Whole(w), st}, base), vs, s) : R.Cfg}
   {==}
 
 # i64.load, with the address 8a as an i32 and the offset 8i. w is the word there: a run
 # does not look at it. q: a comparison of the pages in a type would count them
-def load32(p: Pc.Pl, +q: Nat, +a: Nat, +i: Nat, +w: Word(64n), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +eq: {Pl.pages(p) == q : Nat}, +few: A.Few(q), +has: A.Has(q, Nat.add(a, i)), ew: {Pl.word(p, Nat.add(a, i)) == w : Word(64n)}) ->
+def load32(p: Pc.Pl, +q: Nat, +a: Nat, +i: Nat, +w: Word(Nms.n64()), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +eq: {Pl.pages(p) == q : Nat}, +few: A.Few(q), +has: A.Has(q, Nat.add(a, i)), ew: {Pl.word(p, Nat.add(a, i)) == w : Word(Nms.n64())}) ->
   Pc.Runs(p, Con{Em.Instr.load{U32.from_nat(Q.times2(3n, i))}, ps}, Con{Fg.El.u{U32.from_nat(Q.times2(3n, a))}, st}, h, l, ps, Con{Whole(w), st}):
   match p:
     case Pc.Pl{+fx, +o, +n, +z, +en, +base, +ls, +t, +gl, +pages, +mem, +gr}:
@@ -115,19 +116,19 @@ def load32(p: Pc.Pl, +q: Nat, +a: Nat, +i: Nat, +w: Word(64n), +ps: Pc.Is(), +st
          : {R.Cfg.step(fx, S.At(en, C.As.code(Con{C.As.load{x}, k}, Nil{}), Fg.Vals(Con{Fg.El.u{y}, st}, base), vs, s)) == S.At(en, C.As.code(k, Nil{}), Fg.Vals(Con{Whole(w), st}, base), vs, s) : R.Cfg}))))
 
 # 8 times a number of 29 bits
-def eight(+i: Nat, h: {N.fits(32n, Q.times2(3n, i)) == True{} : Bool}) -> {Em.Eight(i) == U32.from_nat(Q.times2(3n, i)) : U32}:
-  K.p2.snd({U32.shrn(U.U(i), 29n) == 0 : U32}, {U32.shln(U.U(i), 3n) == U.U(Q.times2(3n, i)) : U32}, Ei.small(i, h))
+def eight(+i: Nat, h: {N.fits(Nms.n32(), Q.times2(3n, i)) == True{} : Bool}) -> {Em.Eight(i) == U32.from_nat(Q.times2(3n, i)) : U32}:
+  K.p2.snd({U32.shrn(U.U(i), Nms.n29()) == 0 : U32}, {U32.shln(U.U(i), 3n) == U.U(Q.times2(3n, i)) : U32}, Ei.small(i, h))
 
 # the low half of the address a, and the offset i, in bytes
-def sum.fits(+p: Pc.Pl, +a: Nat, +i: Nat, +few: A.Few(Pl.pages(p)), +has: A.Has(Pl.pages(p), Nat.add(a, i))) -> {N.fits(32n, Nat.add(Q.times2(3n, a), Q.times2(3n, i))) == True{} : Bool}:
+def sum.fits(+p: Pc.Pl, +a: Nat, +i: Nat, +few: A.Few(Pl.pages(p)), +has: A.Has(Pl.pages(p), Nat.add(a, i))) -> {N.fits(Nms.n32(), Nat.add(Q.times2(3n, a), Q.times2(3n, i))) == True{} : Bool}:
   Ms.has.fits.sum(Pl.pages(p), a, i, few, has)
 
 # the word i after the address a, of a word whose low half is this address
-def load(+p: Pc.Pl, +a: Nat, +i: Nat, +w: Word(64n), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U32, +r: Pc.Ready(p), +few: A.Few(Pl.pages(p)), +has: A.Has(Pl.pages(p), Nat.add(a, i)), +ew: {Pl.word(p, Nat.add(a, i)) == w : Word(64n)}) ->
+def load(+p: Pc.Pl, +a: Nat, +i: Nat, +w: Word(Nms.n64()), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U32, +r: Pc.Ready(p), +few: A.Few(Pl.pages(p)), +has: A.Has(Pl.pages(p), Nat.add(a, i)), +ew: {Pl.word(p, Nat.add(a, i)) == w : Word(Nms.n64())}) ->
   Pc.Runs(p, Em.Put.load(i, ps), Con{Fg.El.w{hi, Em.Eight(a)}, st}, h, l, ps, Con{Whole(w), st}):
   +f = sum.fits(p, a, i, few, has)
-  %Equal.sym(U32, Em.Eight(i), U32.from_nat(Q.times2(3n, i)), eight(i, N.fits.part(Q.times2(3n, a), 32n, Q.times2(3n, i), f))) : Pc.Runs(p, Em.Put.wrap(Con{Em.Instr.load{_}, ps}), Con{Fg.El.w{hi, Em.Eight(a)}, st}, h, l, ps, Con{Whole(w), st})
-  %Equal.sym(U32, Em.Eight(a), U32.from_nat(Q.times2(3n, a)), eight(a, N.fits.add(32n, Q.times2(3n, a), Q.times2(3n, i), f))) : Pc.Runs(p, Em.Put.wrap(Con{Em.Instr.load{U32.from_nat(Q.times2(3n, i))}, ps}), Con{Fg.El.w{hi, _}, st}, h, l, ps, Con{Whole(w), st})
+  %Equal.sym(U32, Em.Eight(i), U32.from_nat(Q.times2(3n, i)), eight(i, N.fits.part(Q.times2(3n, a), Nms.n32(), Q.times2(3n, i), f))) : Pc.Runs(p, Em.Put.wrap(Con{Em.Instr.load{_}, ps}), Con{Fg.El.w{hi, Em.Eight(a)}, st}, h, l, ps, Con{Whole(w), st})
+  %Equal.sym(U32, Em.Eight(a), U32.from_nat(Q.times2(3n, a)), eight(a, N.fits.add(Nms.n32(), Q.times2(3n, a), Q.times2(3n, i), f))) : Pc.Runs(p, Em.Put.wrap(Con{Em.Instr.load{U32.from_nat(Q.times2(3n, i))}, ps}), Con{Fg.El.w{hi, _}, st}, h, l, ps, Con{Whole(w), st})
   +xs = {Con{Em.Instr.load{U32.from_nat(Q.times2(3n, i))}, ps} : Pc.Is()}
   Pc.then(p, Em.Put.wrap(xs), Con{Fg.El.w{hi, U32.from_nat(Q.times2(3n, a))}, st}, h, l, xs, Con{Fg.El.u{U32.from_nat(Q.times2(3n, a))}, st}, ps, Con{Whole(w), st},
     Pc.frag(p, Em.Put.wrap(xs), xs, [Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{hi, U32.from_nat(Q.times2(3n, a))}, st}, h, l, Con{Fg.El.u{U32.from_nat(Q.times2(3n, a))}, st}, h, l, r, {==}, {==}),

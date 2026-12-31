@@ -30,6 +30,7 @@ import ./bytes_flat.bend as Ft
 import ./bytes_state.bend as Sa
 import ./bytes_ends.bend as Ed
 import ./bytes_load.bend as Ld
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -57,7 +58,7 @@ def bare(+i: Nt.Ins, +f: Nt.Fn, +nw: Nat, +s: Nat, +c: Nat, +four: Ld.Four(nw), 
   +t = Fi.Top(i, nw)
   +m = U32.from_nat(t)
   +u = Fi.top.ge(i, nw)
-  %Equal.sym(Em.Seen, Em.Ins.seen(i, U32.from_nat(nw), Em.Seen{0, False{}}), Em.Seen{m, Lc.Cells(i, False{})}, Ld.tested.seen(0n, f, nw, i, N.fits.pred(32n, t, N.fits.more(7n, 25n, 1n+t, fit)))) :
+  %Equal.sym(Em.Seen, Em.Ins.seen(i, U32.from_nat(nw), Em.Seen{0, False{}}), Em.Seen{m, Lc.Cells(i, False{})}, Ld.tested.seen(0n, f, nw, i, N.fits.pred(Nms.n32(), t, N.fits.more(7n, Nms.n25(), 1n+t, fit)))) :
     {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.body(_, Em.Type.words(nw), U32.from_nat(nw), i)), s), Nat.add(11n+c, s)) == True{} : Bool}
   %Equal.sym(Bool, Lc.Cells(i, False{}), False{}, cells) : {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, _}, Em.Type.words(nw), U32.from_nat(nw), i)), s), Nat.add(11n+c, s)) == True{} : Bool}
   +n = {7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, False{}}, Em.Type.words(nw), U32.from_nat(nw), i)) : Nat}
@@ -92,13 +93,13 @@ def apply(+q: Bool, +a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: 
   +t = Fi.Top(ins, nw)
   +m = U32.from_nat(t)
   +ge = Fi.top.ge(ins, nw)
-  bare(ins, f, nw, Fi.Load(bs), Nat.add(2n, Nat.add(nk, Nat.add(pa, pb))), four, fit.end(nw, four), {==}, g => In.apply(1n, 2n, False{}, nw, m, Gl(), 0n, q, wa, wb, k, pa, nk, pb, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, ge, ({==}, K.le.of_zero(Nat.mul(24n, nw)))), En.real(wa, pa, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(a, env, kn, n, es, nw, 1n, st)), En.real(wb, pb, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(b, env, kn, n, es, nw, 1n, st)), En.real(k, nk, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, hk)))
+  bare(ins, f, nw, Fi.Load(bs), Nat.add(2n, Nat.add(nk, Nat.add(pa, pb))), four, fit.end(nw, four), {==}, g => In.apply(1n, 2n, False{}, nw, m, Gl(), 0n, q, wa, wb, k, pa, nk, pb, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, ge, ({==}, K.le.of_zero(Nat.mul(Nms.n24(), nw)))), En.real(wa, pa, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(a, env, kn, n, es, nw, 1n, st)), En.real(wb, pb, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(b, env, kn, n, es, nw, 1n, st)), En.real(k, nk, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, hk)))
 
 def app.cells(f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp) -> {Lc.Cells(Sl.Ins.app(d, f, x, k), False{}) == False{} : Bool}:
   Ed.app.any(i => {Lc.Cells(i, False{}) == False{} : Bool}, f, d, x, k, {==}, g => e => {==})
 
 # call the function f
-def app(d: Bool, +a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n)) -> Holds(Fa.Flat{Fl.Code.app{d, Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, bs, u}, f, nw, n, es, k, Nat.add(Nat.add(By.Two(d, 42n, 50n), Nat.add(nk, Nat.add(Nat.mul(5n, By.Atom.price(a, kn, 1n)), By.Atom.price(b, kn, 1n)))), Fi.Load(bs))):
+def app(d: Bool, +a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n)) -> Holds(Fa.Flat{Fl.Code.app{d, Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, bs, u}, f, nw, n, es, k, Nat.add(Nat.add(By.Two(d, Nms.n42(), Nms.n50()), Nat.add(nk, Nat.add(Nat.mul(5n, By.Atom.price(a, kn, 1n)), By.Atom.price(b, kn, 1n)))), Fi.Load(bs))):
   match d:
     case False{}:
       +wa = Ft.Wd(n, es, Fa.Atom.flat(env, a))
@@ -109,7 +110,7 @@ def app(d: Bool, +a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.
       +t = Fi.Top(ins, nw)
       +m = U32.from_nat(t)
       +ge = Fi.top.ge(ins, nw)
-      bare(ins, f, nw, Fi.Load(bs), Nat.add(31n, Nat.add(nk, Nat.add(Nat.mul(5n, pa), pb))), four, (%Equal.sym(Nat, t, Nat.max(nw, 0n), Ed.app.top(wa, False{}, wb, k, nw)) : Ok(N.fits(7n, 1n+_)); fit.end(nw, four) : Ok(N.fits(7n, 1n+t))), app.cells(wa, False{}, wb, k), g => Ed.app.put(wa, False{}, 1n, 2n, False{}, nw, m, Gl(), 0n, wb, k, pa, nk, pb, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, ge, ({==}, K.le.of_zero(Nat.mul(24n, nw)))), En.real(wa, pa, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(a, env, kn, n, es, nw, 1n, st)), En.real(wb, pb, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(b, env, kn, n, es, nw, 1n, st)), En.real(k, nk, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, hk)))
+      bare(ins, f, nw, Fi.Load(bs), Nat.add(Nms.n31(), Nat.add(nk, Nat.add(Nat.mul(5n, pa), pb))), four, (%Equal.sym(Nat, t, Nat.max(nw, 0n), Ed.app.top(wa, False{}, wb, k, nw)) : Ok(N.fits(7n, 1n+_)); fit.end(nw, four) : Ok(N.fits(7n, 1n+t))), app.cells(wa, False{}, wb, k), g => Ed.app.put(wa, False{}, 1n, 2n, False{}, nw, m, Gl(), 0n, wb, k, pa, nk, pb, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, ge, ({==}, K.le.of_zero(Nat.mul(Nms.n24(), nw)))), En.real(wa, pa, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(a, env, kn, n, es, nw, 1n, st)), En.real(wb, pb, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(b, env, kn, n, es, nw, 1n, st)), En.real(k, nk, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, hk)))
     case True{}:
       +wa = Ft.Wd(n, es, Fa.Atom.flat(env, a))
       +wb = Ft.Wd(n, es, Fa.Atom.flat(env, b))
@@ -119,7 +120,7 @@ def app(d: Bool, +a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.
       +t = Fi.Top(ins, nw)
       +m = U32.from_nat(t)
       +ge = Fi.top.ge(ins, nw)
-      bare(ins, f, nw, Fi.Load(bs), Nat.add(39n, Nat.add(nk, Nat.add(Nat.mul(5n, pa), pb))), four, (%Equal.sym(Nat, t, Nat.max(nw, 0n), Ed.app.top(wa, True{}, wb, k, nw)) : Ok(N.fits(7n, 1n+_)); fit.end(nw, four) : Ok(N.fits(7n, 1n+t))), app.cells(wa, True{}, wb, k), g => Ed.app.put(wa, True{}, 1n, 2n, False{}, nw, m, Gl(), 0n, wb, k, pa, nk, pb, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, ge, ({==}, K.le.of_zero(Nat.mul(24n, nw)))), En.real(wa, pa, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(a, env, kn, n, es, nw, 1n, st)), En.real(wb, pb, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(b, env, kn, n, es, nw, 1n, st)), En.real(k, nk, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, hk)))
+      bare(ins, f, nw, Fi.Load(bs), Nat.add(Nms.n39(), Nat.add(nk, Nat.add(Nat.mul(5n, pa), pb))), four, (%Equal.sym(Nat, t, Nat.max(nw, 0n), Ed.app.top(wa, True{}, wb, k, nw)) : Ok(N.fits(7n, 1n+_)); fit.end(nw, four) : Ok(N.fits(7n, 1n+t))), app.cells(wa, True{}, wb, k), g => Ed.app.put(wa, True{}, 1n, 2n, False{}, nw, m, Gl(), 0n, wb, k, pa, nk, pb, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, ge, ({==}, K.le.of_zero(Nat.mul(Nms.n24(), nw)))), En.real(wa, pa, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(a, env, kn, n, es, nw, 1n, st)), En.real(wb, pb, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(b, env, kn, n, es, nw, 1n, st)), En.real(k, nk, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, hk)))
 
 # the label that two labels meet at
 def least.call(+r: Nat, +o: Nat, +l: Nat, +t: U32, +a: Nt.Exp, +b: Nt.Exp, +k: Nt.Exp, +na: Nat, +nb: Nat, +cx: In.Ctx(r, o, False{}, t, Pi.Reg.global{}, 0n), +ha: Pi.Cheap(a, na), +hb: Pi.Cheap(b, nb)) ->
@@ -130,7 +131,7 @@ def least.call(+r: Nat, +o: Nat, +l: Nat, +t: U32, +a: Nt.Exp, +b: Nt.Exp, +k: N
 def ge.least(+nw: Nat) -> {Nat.is_le(1n+nw, Nat.max(1n+nw, Nat.max(1n+nw, 0n))) == True{} : Bool}:
   Mx.max.l(1n+nw, Nat.max(1n+nw, 0n))
 
-def least(+a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n)) -> Holds(Fa.Flat{Fl.Code.min{Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, bs, u}, f, nw, n, es, k, Nat.add(Nat.add(36n, Nat.add(Nat.mul(2n, nk), Nat.add(By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n)))), Fi.Load(bs))):
+def least(+a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n)) -> Holds(Fa.Flat{Fl.Code.min{Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, bs, u}, f, nw, n, es, k, Nat.add(Nat.add(Nms.n36(), Nat.add(Nat.mul(2n, nk), Nat.add(By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n)))), Fi.Load(bs))):
   +wa = Ft.Wd(n, es, Fa.Atom.flat(env, a))
   +wb = Ft.Wd(n, es, Fa.Atom.flat(env, b))
   +pa = By.Atom.price(a, kn, 1n)
@@ -140,13 +141,13 @@ def least(+a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +en
   +t = Fi.Top(ins, nw)
   +m = U32.from_nat(t)
   +ge = Fi.top.ge(ins, nw)
-  bare(ins, f, nw, Fi.Load(bs), Nat.add(25n, Nat.add(Nat.mul(2n, nk), Nat.add(pa, pb))), four, fit.least(nw, four), {==}, g => Li.lin([In.Z(Em.Ins.put(ins, U32.from_nat(nw), Pi.Here(m, Gl(), 0n))), In.Z(Em.Ins.put(rest, U32.from_nat(1n+nw), Pi.Here(m, Gl(), 0n))), In.Dx(nw), pa, pb, nk], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{17n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.mul{2n, Li.Ex.v{5n}}}}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (least.call(1n, 2n, nw, m, wa, wb, k, pa, pb, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, ge, ({==}, K.le.of_zero(Nat.mul(24n, nw)))), En.real(wa, pa, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(a, env, kn, n, es, nw, 1n, st)), En.real(wb, pb, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(b, env, kn, n, es, nw, 1n, st))), (Fi.dx.le(Fi.Cls.small{}, nw, t, m, Gl(), g, ge), (In.found(1n, 2n, False{}, 1n+nw, m, Gl(), 0n, Nt.Exp.loc{nw}, k, 2n, nk, Fi.ctx(Fi.Cls.small{}, False{}, 1n+nw, t, m, Gl(), 0n, g, ge.least(nw), ({==}, K.le.of_zero(Nat.mul(24n, 1n+nw)))), En.real(Nt.Exp.loc{nw}, 2n, 1n+nw, Fi.Cls.small{}, t, m, Gl(), g, ge.least(nw), En.near.loc(nw, 1n)), En.real(k, nk, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, hk)), {==})))))
+  bare(ins, f, nw, Fi.Load(bs), Nat.add(Nms.n25(), Nat.add(Nat.mul(2n, nk), Nat.add(pa, pb))), four, fit.least(nw, four), {==}, g => Li.lin([In.Z(Em.Ins.put(ins, U32.from_nat(nw), Pi.Here(m, Gl(), 0n))), In.Z(Em.Ins.put(rest, U32.from_nat(1n+nw), Pi.Here(m, Gl(), 0n))), In.Dx(nw), pa, pb, nk], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n17()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.mul{2n, Li.Ex.v{5n}}}}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (least.call(1n, 2n, nw, m, wa, wb, k, pa, pb, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, ge, ({==}, K.le.of_zero(Nat.mul(Nms.n24(), nw)))), En.real(wa, pa, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(a, env, kn, n, es, nw, 1n, st)), En.real(wb, pb, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, Sa.atom.near(b, env, kn, n, es, nw, 1n, st))), (Fi.dx.le(Fi.Cls.small{}, nw, t, m, Gl(), g, ge), (In.found(1n, 2n, False{}, 1n+nw, m, Gl(), 0n, Nt.Exp.loc{nw}, k, 2n, nk, Fi.ctx(Fi.Cls.small{}, False{}, 1n+nw, t, m, Gl(), 0n, g, ge.least(nw), ({==}, K.le.of_zero(Nat.mul(Nms.n24(), 1n+nw)))), En.real(Nt.Exp.loc{nw}, 2n, 1n+nw, Fi.Cls.small{}, t, m, Gl(), g, ge.least(nw), En.near.loc(nw, 1n)), En.real(k, nk, nw, Fi.Cls.small{}, t, m, Gl(), g, ge, hk)), {==})))))
 
 # no result
 def stuck(+c0: Unit, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n)) -> Holds(Fa.Flat{Fl.Code.stuck{}, bs, u}, f, nw, n, es, k, Nat.add(13n, Fi.Load(bs))):
   +t = Fi.Top(Sl.Ins.stuck(), nw)
   +m = U32.from_nat(t)
-  bare(Sl.Ins.stuck(), f, nw, Fi.Load(bs), 2n, four, fit.end(nw, four), {==}, g => In.stuck(1n, 2n, False{}, nw, m, Gl(), 0n, Unit{}, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, Fi.top.ge(Sl.Ins.stuck(), nw), ({==}, K.le.of_zero(Nat.mul(24n, nw))))))
+  bare(Sl.Ins.stuck(), f, nw, Fi.Load(bs), 2n, four, fit.end(nw, four), {==}, g => In.stuck(1n, 2n, False{}, nw, m, Gl(), 0n, Unit{}, Fi.ctx(Fi.Cls.small{}, False{}, nw, t, m, Gl(), 0n, g, Fi.top.ge(Sl.Ins.stuck(), nw), ({==}, K.le.of_zero(Nat.mul(Nms.n24(), nw))))))
 
 # Every block
 # -----------

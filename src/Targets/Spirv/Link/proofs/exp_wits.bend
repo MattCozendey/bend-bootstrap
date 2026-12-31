@@ -25,6 +25,7 @@ import ./ops_base.bend as Ob
 import ./ops_op.bend as Op
 import ./tests.bend as Ts
 import ./exp.bend as Ex
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # L8 Expression Witness Bridge
 # ============================
@@ -54,7 +55,7 @@ def labels.inj(n: Re.Nums, +hu: Ln.Inj(Ex.Nums.ls(n))) -> Ts.LabelsInj(n):
 def compat.sym(x: Cd.Ref, y: Cd.Ref, h: Ex.Compat(x, y)) -> Ex.Compat(y, x):
   match x y h:
     case Cd.Ref.cell{_, +i} Cd.Ref.cell{_, +j} Tuple{+eij, +hlt}:
-      (Equal.sym(Nat, i, j, eij), (%eij : {Nat.is_lt(_, 1000n) == True{} : Bool}; hlt))
+      (Equal.sym(Nat, i, j, eij), (%eij : {Nat.is_lt(_, Nu.n1000()) == True{} : Bool}; hlt))
     case Cd.Ref.cell{_, _} Cd.Ref.local{_} hlt: hlt
     case Cd.Ref.cell{_, _} Cd.Ref.const{_, _} hlt: hlt
     case Cd.Ref.cell{_, _} Cd.Ref.reg{_} hlt: hlt
@@ -223,7 +224,7 @@ def CalcNoLocalZ(c: Cd.Calc) -> Data:
       Ex.RefNoLocal(z)
 
 def prim.calc.no_local_z(p: Nt.Prim, +xr: Cd.Ref, +yr: Cd.Ref) -> CalcNoLocalZ(Cd.Prim.calc(p, xr, yr)):
-  Vw.prim.at.f(30n, Data, p, q => CalcNoLocalZ(Cd.Prim.calc(q, xr, yr)), _ => Unit,
+  Vw.prim.at.f(Nu.n30(), Data, p, q => CalcNoLocalZ(Cd.Prim.calc(q, xr, yr)), _ => Unit,
     _ => R => R, _ => Unit{}, {==}, Unit{})
 
 def op.calc.no_local_z(o: Nt.Op, +xr: Cd.Ref, +yr: Cd.Ref) -> CalcNoLocalZ(Cd.Op.calc(o, xr, yr)):
@@ -431,7 +432,7 @@ def num.ok.of(t: Nt.Num, +n: Re.Nums, hv: {Nt.Test.is_valid(Nt.Test.num{t}) == T
     case Nt.Num.u32{} _: Unit{}
 
 def test.ok.of(o: Nt.Test, +n: Re.Nums, hok: Ex.TestOk(o, n), hv: {Nt.Test.is_valid(o) == True{} : Bool}) -> Ts.TestOk(n, o):
-  Vw.test.at.f(20n, Data, o, t => Ts.TestOk(n, t), t => Ex.TestOk(t, n),
+  Vw.test.at.f(Nu.n20(), Data, o, t => Ts.TestOk(n, t), t => Ex.TestOk(t, n),
     t => R => Ex.TestOk(t, n) -> {Nt.Test.is_valid(t) == True{} : Bool} -> R,
     _ => h => _ => h, {==}, +t => _ => h => num.ok.of(t, n, h))(hok)(hv)
 
@@ -937,7 +938,7 @@ def exp.put.real(+e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +hvs_t: Li.Le(Vw.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
   +htop_o: Li.Le(Ex.Out.top(Cd.Exp.put(e, d, t, r)), top),
-  +hsp: Li.Le(1n+Fr.Depth(cs), 16n),
+  +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hbool: Ln.Bools(Ex.Nums.ls(n)),
   +hu: Ln.Inj(Ex.Nums.ls(n)),
   +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
@@ -960,7 +961,7 @@ def exp.need.real(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   +hvs_t: Li.Le(Vw.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
   +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), top),
-  +hsp: Li.Le(1n+Fr.Depth(cs), 16n),
+  +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hbool: Ln.Bools(Ex.Nums.ls(n)),
   +hu: Ln.Inj(Ex.Nums.ls(n)),
   +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},

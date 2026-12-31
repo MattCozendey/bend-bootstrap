@@ -25,6 +25,7 @@ import ./solver_rest.bend as R
 import ../../../Shared/proofs/u32.bend as U321
 import ./term_refs.bend as Tr
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # A failure has a hint
 # ====================
@@ -59,7 +60,7 @@ def letters_len(+n: Sl.Sizes, +ds: Ctx.Defs()) -> {List.length(&2, Word(8n), Let
   %Ck.reply_letters(n, ds) : {List.length(&2, Word(8n), _) == U32.to_nat(V.Defs.count(ds)) : Nat}
   Le.ask_letters(Sl.Commands.whole(n, ds), V.Defs.count(ds))
 
-def sure_core(+n: Sl.Sizes, ds: Ctx.Defs(), +hf: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds)))) -> Bo.True(Le.Sure(V.Core.heard(n, ds))):
+def sure_core(+n: Sl.Sizes, ds: Ctx.Defs(), +hf: Bo.True(Nu.fits(Nms.n32(), List.length(&2, Bk.Def, ds)))) -> Bo.True(Le.Sure(V.Core.heard(n, ds))):
   match ds:
     case Nil{}:
       {==}

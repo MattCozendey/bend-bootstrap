@@ -24,6 +24,7 @@ import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ./buffers.bend as Bf
 import ./step.bend as Sp
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Host interaction steps: status 1..6 via Ma.Op.host, Aw.ending, and Ac.over
 # ==========================================================================
@@ -475,57 +476,57 @@ def serve.input.short(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32,
 # Status 4 (grow): buffer b grows to q2 pages, word 4 = q2, all other words preserved
 # -----------------------------------------------------------------------------------
 
-def Resize(m: Mm.Buffers, b: U32, sz: U32, ws: Tr.Tree<Word(32n)>, cs: Tr.Tree<Mm.Cell>) -> Mm.Buffers:
+def Resize(m: Mm.Buffers, b: U32, sz: U32, ws: Tr.Tree<Word(Nu.n32())>, cs: Tr.Tree<Mm.Cell>) -> Mm.Buffers:
   Mm.Buffers.with(m, b, Mm.Buffer{sz, ws, cs})
 
-def resize.at.same(m: Mm.Buffers, +b: U32, +sz: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>) ->
+def resize.at.same(m: Mm.Buffers, +b: U32, +sz: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>) ->
   {Mm.Buffers.at(Resize(m, b, sz, ws, cs), b) == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}:
   W.with.same(m, b, Mm.Buffer{sz, ws, cs})
 
-def resize.at.other(m: Mm.Buffers, +b: U32, +c: U32, +sz: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>,
+def resize.at.other(m: Mm.Buffers, +b: U32, +c: U32, +sz: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>,
   hne: {U32.is_eq(c, b) == False{} : Bool}) ->
   {Mm.Buffers.at(Resize(m, b, sz, ws, cs), c) == Mm.Buffers.at(m, c) : Maybe<&2, Mm.Buffer>}:
   W.with.other(m, b, Mm.Buffer{sz, ws, cs}, c, hne)
 
-def same2.resize.other(+m: Mm.Buffers, +b: U32, +sz: U32, +tws: Tr.Tree<Word(32n)>, +tcs: Tr.Tree<Mm.Cell>,
+def same2.resize.other(+m: Mm.Buffers, +b: U32, +sz: U32, +tws: Tr.Tree<Word(Nu.n32())>, +tcs: Tr.Tree<Mm.Cell>,
   +hne: {U32.is_eq(2, b) == False{} : Bool}) -> Bf.SameBuf2(m, Resize(m, b, sz, tws, tcs)):
   Bf.same2.of.at(m, Resize(m, b, sz, tws, tcs), resize.at.other(m, b, 2, sz, tws, tcs, hne))
 
-def same2.resize.same(+m: Mm.Buffers, +sz1: U32, +sz2: U32, +tws: Tr.Tree<Word(32n)>, +tcs: Tr.Tree<Mm.Cell>,
+def same2.resize.same(+m: Mm.Buffers, +sz1: U32, +sz2: U32, +tws: Tr.Tree<Word(Nu.n32())>, +tcs: Tr.Tree<Mm.Cell>,
   +hat: {Mm.Buffers.at(m, 2) == Some{Mm.Buffer{sz1, tws, tcs}} : Maybe<&2, Mm.Buffer>}) ->
   Bf.SameBuf2(m, Resize(m, 2, sz2, tws, tcs)):
   %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Resize(m, 2, sz2, tws, tcs), 2), Some{Mm.Buffer{sz2, tws, tcs}},
     resize.at.same(m, 2, sz2, tws, tcs)) :
-    {Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(32n)>, buf => Bf.Buf.words(buf), _) == Bf.BufWords(m, 2) : Maybe<&2, Tr.Tree<Word(32n)>>}
+    {Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Bf.Buf.words(buf), _) == Bf.BufWords(m, 2) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
   %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 2), Some{Mm.Buffer{sz1, tws, tcs}}, hat) :
-    {Some{tws} == Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(32n)>, buf => Bf.Buf.words(buf), _) : Maybe<&2, Tr.Tree<Word(32n)>>}
+    {Some{tws} == Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Bf.Buf.words(buf), _) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
   {==}
 
-def resize.read.other(+m: Mm.Buffers, +b: U32, +c: U32, +j: U32, +sz: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>,
+def resize.read.other(+m: Mm.Buffers, +b: U32, +c: U32, +j: U32, +sz: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>,
   hne: {U32.is_eq(c, b) == False{} : Bool}) ->
   {Me.Read(Resize(m, b, sz, ws, cs), c, j) == Me.Read(m, c, j) : Maybe<&2, U32>}:
   Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, mb => Maybe.bind(&2, Mm.Buffer, U32, mb, buf => Me.Read.of(buf, j)),
     Mm.Buffers.at(Resize(m, b, sz, ws, cs), c), Mm.Buffers.at(m, c), resize.at.other(m, b, c, sz, ws, cs, hne))
 
-def resize.size.same(+m: Mm.Buffers, +b: U32, +sz: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>) ->
+def resize.size.same(+m: Mm.Buffers, +b: U32, +sz: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>) ->
   {W.Size(Resize(m, b, sz, ws, cs), b) == Some{sz} : Maybe<&2, U32>}:
   Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, mb => Maybe.map(&2, Mm.Buffer, U32, buf => Mm.Buffer.size(buf), mb),
     Mm.Buffers.at(Resize(m, b, sz, ws, cs), b), Some{Mm.Buffer{sz, ws, cs}}, resize.at.same(m, b, sz, ws, cs))
 
-def resize.size.other(+m: Mm.Buffers, +b: U32, +c: U32, +sz: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>,
+def resize.size.other(+m: Mm.Buffers, +b: U32, +c: U32, +sz: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>,
   hne: {U32.is_eq(c, b) == False{} : Bool}) ->
   {W.Size(Resize(m, b, sz, ws, cs), c) == W.Size(m, c) : Maybe<&2, U32>}:
   Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, mb => Maybe.map(&2, Mm.Buffer, U32, buf => Mm.Buffer.size(buf), mb),
     Mm.Buffers.at(Resize(m, b, sz, ws, cs), c), Mm.Buffers.at(m, c), resize.at.other(m, b, c, sz, ws, cs, hne))
 
-def has.mono(+sz1: U32, +sz2: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>, +j: U32,
+def has.mono(+sz1: U32, +sz2: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>, +j: U32,
   hle: {U32.is_le(sz1, sz2) == True{} : Bool}, +hhas: {Me.Has(Mm.Buffer{sz1, ws, cs}, j) == True{} : Bool}) ->
   {Me.Has(Mm.Buffer{sz2, ws, cs}, j) == True{} : Bool}:
   K.and.i(U32.is_lt(j, 1073741824), U32.is_lt(j, sz2),
     K.and.l(U32.is_lt(j, 1073741824), U32.is_lt(j, sz1), hhas),
     Q.lt.le.trans(j, sz1, sz2, K.and.r(U32.is_lt(j, 1073741824), U32.is_lt(j, sz1), hhas), hle))
 
-def read.of.mono(ok: Bool, +sz1: U32, +sz2: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>, +j: U32, +x: U32,
+def read.of.mono(ok: Bool, +sz1: U32, +sz2: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>, +j: U32, +x: U32,
   hle: {U32.is_le(sz1, sz2) == True{} : Bool},
   eok: {Me.Has(Mm.Buffer{sz1, ws, cs}, j) == ok : Bool},
   h: {Bool.pick(Maybe<&2, U32>, ok, Some{U32{Mm.Buffer.word(Mm.Buffer{sz1, ws, cs}, j)}}, None{}) == Some{x} : Maybe<&2, U32>}) ->
@@ -538,7 +539,7 @@ def read.of.mono(ok: Bool, +sz1: U32, +sz2: U32, +ws: Tr.Tree<Word(32n)>, +cs: T
     case False{} _ h1:
       K.none.some(U32, {Me.Read.of(Mm.Buffer{sz2, ws, cs}, j) == Some{x} : Maybe<&2, U32>}, x, h1)
 
-def resize.read.same(+m: Mm.Buffers, +b: U32, +j: U32, +x: U32, +sz1: U32, +sz2: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>,
+def resize.read.same(+m: Mm.Buffers, +b: U32, +j: U32, +x: U32, +sz1: U32, +sz2: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>,
   hat: {Mm.Buffers.at(m, b) == Some{Mm.Buffer{sz1, ws, cs}} : Maybe<&2, Mm.Buffer>},
   hle: {U32.is_le(sz1, sz2) == True{} : Bool},
   hr: {Me.Read(m, b, j) == Some{x} : Maybe<&2, U32>}) ->
@@ -549,7 +550,7 @@ def resize.read.same(+m: Mm.Buffers, +b: U32, +j: U32, +x: U32, +sz1: U32, +sz2:
     {Maybe.bind(&2, Mm.Buffer, U32, _, buf => Me.Read.of(buf, j)) == Some{x} : Maybe<&2, U32>}
   read.of.mono(Me.Has(Mm.Buffer{sz1, ws, cs}, j), sz1, sz2, ws, cs, j, x, hle, {==}, hr1)
 
-def grow.step.ok(+m: Mm.Buffers, +b: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +sz: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>,
+def grow.step.ok(+m: Mm.Buffers, +b: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +sz: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>,
   hb: {U32.is_lt(b, 3) == True{} : Bool},
   hat: {Mm.Buffers.at(m, b) == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}) ->
   {Sv.Spirv.grow(m, b, n, x, most) == Some{Sv.Spirv.with_control(Resize(m, b, U32.mul(Sv.Spirv.grown(x, U32.div(sz, 16384), n, most), 16384), ws, cs), 4, Sv.Spirv.grown(x, U32.div(sz, 16384), n, most))} : Maybe<&2, Mm.Buffers>}:
@@ -562,10 +563,10 @@ def grow.step.ok(+m: Mm.Buffers, +b: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U3
   {==}
 
 def buf.split(mb: Maybe<&2, Mm.Buffer>, +sz: U32, h: {Maybe.map(&2, Mm.Buffer, U32, buf => Mm.Buffer.size(buf), mb) == Some{sz} : Maybe<&2, U32>}) ->
-  Sigma<&2, &2, Tr.Tree<Word(32n)>, ws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, cs => {mb == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}>>:
+  Sigma<&2, &2, Tr.Tree<Word(Nu.n32())>, ws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, cs => {mb == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}>>:
   match mb h:
     case None{} h0:
-      K.none.some(U32, Sigma<&2, &2, Tr.Tree<Word(32n)>, ws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, cs => {None{} == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}>>, sz, h0)
+      K.none.some(U32, Sigma<&2, &2, Tr.Tree<Word(Nu.n32())>, ws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, cs => {None{} == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}>>, sz, h0)
     case Some{Mm.Buffer{+sz0, +ws, +cs}} h0:
       (ws, (cs, Equal.cong(U32, Maybe<&2, Mm.Buffer>, s => Some{Mm.Buffer{s, ws, cs}}, sz0, sz, K.some.inj(U32, sz0, sz, h0))))
 
