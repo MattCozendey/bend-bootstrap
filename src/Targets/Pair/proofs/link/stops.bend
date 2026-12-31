@@ -28,7 +28,7 @@ import ./stop_no.bend as So
 # --------------------
 
 type Mid is Data:
-  Mid{d: I.Items(), g: I.Ranks(), h: I.Ranks(), zs: L.Us(), rs: L.Us(), os: L.Us(), ps: L.Us(), bs: L.Us(), ov: Maybe<&2, L.Who>, di: Maybe<&2, L.Who>}
+  Mid{d: I.Items(), g: I.Ranks(), h: Re.Held, zs: L.Us(), rs: L.Us(), os: L.Us(), ps: L.Us(), bs: L.Us(), ov: Maybe<&2, L.Who>, di: Maybe<&2, L.Who>}
 
 def Mid.d(q: Mid) -> I.Items():
   match q:
@@ -40,7 +40,7 @@ def Mid.g(q: Mid) -> I.Ranks():
     case Mid{_, g, _, _, _, _, _, _, _, _}:
       g
 
-def Mid.h(q: Mid) -> I.Ranks():
+def Mid.h(q: Mid) -> Re.Held:
   match q:
     case Mid{_, _, h, _, _, _, _, _, _, _}:
       h
@@ -208,7 +208,7 @@ def one.new(+l: L.Link, +q: Mid, +c: U32, +cs: L.Us(), +node: U32, +w1: L.Who, +
   +m = {L.Link.put(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}) : L.Link}
   Tuple{Tuple{Sn.stop_new(l, Mid.d(q), Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, cs, Mid.zs(q), Mid.rs(q), Mid.os(q), Mid.ps(q), Mid.bs(q), Mid.ov(q), Mid.di(q), hx, old, ha),
       Rs.rest.work(m, w0, c, Mid.h(q), p, o, Rs.rest.put(l, Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, p, o, p, o, hx, {==}, hf, step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r))},
-    Tuple{Tc.turn.then(l, m, L.Link.del_work(m, w0, c), Nil{}, Nil{}, Nil{}, Nil{}, Tc.turn.put(False{}, False{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, hx, turn.opn(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, ans, parts, away), {==}), Tc.turn.work(m, w0, c)),
+    Tuple{Tc.turn.then(l, m, L.Link.del_work(m, w0, c), Nil{}, Nil{}, Nil{}, Nil{}, Tc.turn.put(False{}, False{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, hx, turn.opn(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, Unit{}, Tc.val.runs(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, parts, away)), Tc.turn.work(m, w0, c)),
       less.one(n, length(cs), left(L.Link.calls(l)), left(L.Link.calls(L.Link.del_work(m, w0, c))),
         Equal.trans(Nat, left(L.Link.calls(L.Link.del_work(m, w0, c))), left(L.Link.calls(m)), left(L.Link.calls(l)), left.as(m, L.Link.del_work(m, w0, c), At.set.calls(m, w0, L.Side.del_work(L.Link.side(m, w0), c))),
           Equal.sym(Nat, left(L.Link.calls(l)), left(L.Link.calls(m)), left.put(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, hx))), hn)}}
@@ -222,7 +222,7 @@ def one.at(+l: L.Link, +q: Mid, +c: U32, +cs: L.Us(), +node: U32, +w1: L.Who, +t
       +m = {L.Link.put(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}) : L.Link}
       Tuple{Tuple{Sa.stop_at(l, Mid.d(q), Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, cs, Mid.zs(q), Mid.rs(q), Mid.os(q), Mid.ps(q), Mid.bs(q), Mid.ov(q), Mid.di(q), hx, old, ha, hp),
           Rs.rest.push(m, w0, False{}, L.What.cancel{}, c, Mid.h(q), p, o, Rs.rest.put(l, Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, p, o, p, o, hx, {==}, Tuple{hp, hq}, step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r))},
-        Tuple{Tc.turn.then(l, m, L.Link.push(m, w0, False{}, L.What.cancel{}, c), Nil{}, Nil{}, Nil{}, Nil{}, Tc.turn.put(False{}, False{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, hx, turn.opn(is_open, node, w1, t0, under, root, L.Runs.at{w0}, L.Runs.stop{w0}, ans, ans, parts, away), {==}), Tc.turn.push(m, w0, False{}, L.What.cancel{}, c)),
+        Tuple{Tc.turn.then(l, m, L.Link.push(m, w0, False{}, L.What.cancel{}, c), Nil{}, Nil{}, Nil{}, Nil{}, Tc.turn.put(False{}, False{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, hx, turn.opn(is_open, node, w1, t0, under, root, L.Runs.at{w0}, L.Runs.stop{w0}, ans, ans, parts, away), {==}, Unit{}, Tc.val.runs(is_open, node, w1, t0, under, root, L.Runs.at{w0}, L.Runs.stop{w0}, ans, parts, away)), Tc.turn.push(m, w0, False{}, L.What.cancel{}, c)),
           less.at(n, W.count(~Unit, parts), length(cs), length(List.append(&2, U32, Tr.Tree.keys(~Unit, parts), cs)), left(L.Link.calls(l)), left(L.Link.calls(L.Link.push(m, w0, False{}, L.What.cancel{}, c))),
             (%Equal.sym(Nat, left(L.Link.calls(L.Link.push(m, w0, False{}, L.What.cancel{}, c))), left(L.Link.calls(m)), left.as(m, L.Link.push(m, w0, False{}, L.What.cancel{}, c), At.push.calls(m, w0, False{}, L.What.cancel{}, c))) : {Nat.add(0n, left(L.Link.calls(l))) == Nat.add(W.count(~Unit, parts), _) : Nat}; left.put(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, hx)),
             length.more(parts, cs), hn)}}
@@ -335,7 +335,7 @@ def one.answer(+l: L.Link, +q: Mid, +c: U32, +cs: L.Us(), +node: U32, +w1: L.Who
   +ek = {At.set.calls(m, w1, L.Side.with_near(L.Link.side(m, w1), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(m, w1)), c))) : {L.Link.calls(k) == L.Link.calls(m) : L.Dict(L.Call)}}
   +ej = {Equal.trans(L.Dict(L.Call), L.Link.calls(j), L.Link.calls(k), L.Link.calls(m), At.push.calls(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c), ek) : {L.Link.calls(j) == L.Link.calls(m) : L.Dict(L.Call)}}
   +hy = {call.to(m, j, c, Some{L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.local{}, parts, away}}, ej, call.put(l, c, L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.local{}, parts, away})) : {I.call(j, c) == Some{L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.local{}, parts, away}} : Maybe<&2, L.Call>}}
-  +t = {Tc.turn.then(l, k, j, Nil{}, Nil{}, Nil{}, Nil{}, Tc.turn.then(l, m, k, Nil{}, Nil{}, Nil{}, Nil{}, Tc.turn.put(False{}, False{}, l, c, L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.local{}, parts, away}, hx, {==}, has.ans(runs, node, w1, t0, under, root, True{}, L.Answer.none{}, L.Answer.local{}, parts, away)), Tc.turn.far(m, w1, c)), Tc.turn.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c)) : Tc.Turn(l, j, Nil{}, Nil{})}
+  +t = {Tc.turn.then(l, k, j, Nil{}, Nil{}, Nil{}, Nil{}, Tc.turn.then(l, m, k, Nil{}, Nil{}, Nil{}, Nil{}, Tc.turn.put(False{}, False{}, l, c, L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.local{}, parts, away}, hx, {==}, has.ans(runs, node, w1, t0, under, root, True{}, L.Answer.none{}, L.Answer.local{}, parts, away), Tc.new.ans(runs, node, w1, t0, under, root, True{}, True{}, L.Answer.none{}, L.Answer.local{}, parts, away, away), Unit{}), Tc.turn.far(m, w1, c)), Tc.turn.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c)) : Tc.Turn(l, j, Nil{}, Nil{})}
   +rj = {Rs.rest.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c, Mid.h(q), p, o, Rs.rest.far(m, w1, c, Mid.h(q), p, o, Rs.rest.put(l, Mid.h(q), c, L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.local{}, parts, away}, p, o, p, o, hx, {==}, Rs.fits.of(l, Mid.h(q), p, o, c, L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.none{}, parts, away}, hx, r), step.same(W.count(~Unit, parts), I.one_if(Maybe.is_some(&2, U32, under)), p, o), r))) : Rs.Rest(j, Mid.h(q), p, o)}
   +el = {Equal.trans(Nat, left(L.Link.calls(j)), left(L.Link.calls(m)), left(L.Link.calls(l)), left.as(m, j, ej), same.left(runs, l, c, node, w1, t0, under, root, parts, away, hx)) : {left(L.Link.calls(j)) == left(L.Link.calls(l)) : Nat}}
   %Equal.sym(Maybe<&2, L.Call>, I.call(j, c), Some{L.Call{node, w1, t0, under, root, True{}, runs, L.Answer.local{}, parts, away}}, hy) : Stopped(l, stop.of(read(_), j, c), q, cs, p, o, n)
