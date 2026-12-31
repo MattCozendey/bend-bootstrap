@@ -358,3 +358,8 @@ GATES REHEARSAL (source 40abe73b), for the report:
 - simrole: Went was false for Goes.over; repaired on its head (After has Passes): ACCEPTED, to be merged into wip/lanesbase. Count: new lemma for any kind.
 - simrow: End.law false for lane 0 (walk may end with an unread answer of the host): simrow+lanescells repair with the smallest clause. THE ROOM (N.Room.rests when a lane fails mid call): nobody; lanescells asked.
 - joins: THREE left (Lens, Comes, Count).
+- (real 21:20) wip/lanesbase 5e49954b7 = 812813aca + simrole (Went twice repaired, Count any kind) + lanesproof 91f743ee3 (Tasks.law) + simflow (joins on base) + lanescells abd56d24f (Far names last) + group_ids of lanesslice + rest-root boards.
+- FOR THE OWNER: times of the product compiler with lanes against main, wall, llvmpipe: keep +4.2, share +3.8, bitonic +3.6 % (limit 2): NOT MET. Counted instructions +2.0 to +2.3. One-lane compiler within 0.4%. Trial wip/stop-slices (slices only when the lane module is wanted). Book of dd27accc4: 111,271 of 111,271; gate: the known 9 FAIL lines.
+- Proven: Runs.law + Place.law of enters (simspirv 2c14d3303), Reads.law of leaves (lanesboard), Block.law on base (lanesflow 5e9000b69), Count any kind (simrole). LAST change of the state text at lanescells: Watches (collection at work), Regs, Owed.
+- both_*.bend, lane_named_*.bend: not reached by src/main.bend and both_find does not fit hoist_spec: check at the end if they are dead.
+- Steps (Flow came from c to e) must be given by Comes.law/First.law: simsteps.

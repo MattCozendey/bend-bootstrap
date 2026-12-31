@@ -1,29 +1,30 @@
-STATE of wip/simspirv, 31 December 21:13 UTC. Files are in src/Targets/Spirv/Build/proofs unless said.
+STATE of wip/simspirv, 31 December 21:20 UTC. Files are in src/Targets/Spirv/Build/proofs unless said.
 GOAL. Decide.law(Way.enters) of lanes_lane.bend: in the pass in which a free helper lane finds an offer for it on the boards, it enters the frame
   of the offer and has turns, or the offer was dropped and it rests; and the state is right after it.
-  It is `enters` of lanes_enter_decides.bend, from two statements of that file: Runs.law (how the pass runs: Good or Rest of lanes_left_law.bend)
-  and After.law (the state right after it: Now of lanes_left_law.bend, which is Saved of lanes_lane.bend and the epoch).
-DONE, all on the base wip/lanesbase 2415c22c4, our solver, 0 refused, 0 unknown, small books:
+  It is `enters` of lanes_enter_decides.bend, from ONE premise, After.law of that file: the state right after the pass (Now of lanes_left_law.bend, which is
+  Saved of lanes_lane.bend, the epoch and Sound).
+DONE, all on the base wip/lanesbase 812813aca, our solver, 0 refused, 0 unknown, small books:
   lanes_enter_table `takes` (all cases of the state: piece is a note, or in the own room), lanes_enter_all `run` 4763 (decision to end),
   lanes_enter_told `cells` 1440 (cells and piece of the lane from the state after Kept.code, for the buffers before it),
   lanes_enter_deal `job` `waits` `read` `few` 1646 (its task and its board from the state), lanes_enter_offer 1070,
+  lanes_enter_decides `enters` 7607: THE LAW from After.law; lanes_enter_fn `place` 2178: Place.law; lanes_enter_runs `runs` 6961: Runs.law from Place.law;
   lanes_enter_seen `whole` 5147: THE WHOLE PASS (Runs for a lane 1+i) from the parts of the state and of Decides, taken apart.
   Before: Enter.law (lanes_enter_law), lanes_enter_step (Cells.step), lanes_enter_twice, lanes_gather (a whole memory from what the state tells),
   lanes_kept_back / lanes_enter_back / lanes_enter_links (words before Kept.code from those after it), lanes_enter_vars.
   8c, W4 and the link with marks were done earlier: handover/state-simspirv.txt has the numbers.
 OPEN
-  1 Runs.law is PROVEN from Place.law: `runs` of lanes_enter_runs.bend, 6961 of 6961 (with its own Seen, for the base). lanes_enter_decides must take it.
-  2 Place.law of lanes_enter_runs.bend, the one premise of Runs.law: the function of the frame of an offer of the program has a place (Lr.Place.at). True by
-    All.real (Own.real -> G.Fine: Nc.Frame.beside finds its block) and N.Loaded (ProgEnv: BodiesIn). Nobody has the lemma yet; near rolemsg's lanes_linked.
-  3 After.law: not begun. 4 One real state for `fresh` and `again` (lanes_enter_whole) together.
-  lanes_enter_decides makes no book on the base: it uses Ll.Now of lanes_left_law, which lanesboard brings to the base (We.Since is gone there).
+  1 After.law of lanes_enter_decides.bend, not begun. It waits for the text of Rest.law and Fill.law on the new base (lanes_rest_all.bend, wip/lanesproof, wip/rest-root).
+  2 One real state for `fresh` and `again` of lanes_enter_whole.bend. lanes_real_offer.bend has lane 1 already at work, so no offer is due in it.
+  3 The whole book was never judged with these files.
+  lanes_left_law, lanes_left_again, lanes_top_phase, lanes_left_given are lanesboard's files as of 4494b2459; lanes_fresh_code, lanes_again lanesheap's 91799fd25.
 NEXT
-  1 Good and Now of lanes_left_law.bend have one part more (Phase.code, by `topped` of lanes_top_phase.bend, wip/lanesboard): give it in `good` of
-    lanes_enter_whole.bend and lanes_enter_ready.bend; then lanes_enter_decides.bend with `runs` and `both` of lanes_enter_runs.bend.
-  2 lanes_place.bend: Nc.Frame.beside(k,bs,..) == Some -> Fl.Block.find(bs,f) is Some -> a body in the Source -> Place.at (Link/proofs/contracts ProgEnv).
-  3 After.law: Behind for this pass and then `quiet`/`tail`/`turn` of lanes_lane_quiet.bend (wip/lanesmajor 18d88da2c), `keeps` of lanes_turn_keeps.bend
-    (wip/rest-root 1433c1271), `saved` of lanes_save_keeps.bend, `sizes` of lanes_sizes_on.bend (wip/simflow); the cells by Cells.step of
-    lanes_enter_step; Rest.law and Fill.law as premises. For a dropped offer take the step `fails` of packet (wip/packet lanes_lost.bend) as a premise.
+  1 The pass must also give what it wrote: Goal of lanes_enter_piece.bend is only Good or Rest. Let fresh.goes and again.goes there give, beside it, the Outcome
+    of lanes_enter_outcome.bend (Taken or Dropped, with ws, u, m, xs, y) and the numbers id, o, fs, s of the task, up to `runs`. y of After.law is that end: a run has one end.
+  2 Cells: `first` and `again` of lanes_enter_step.bend (Cells.step). The task: Works and Tops of the Facts of Taken (lanes_enter_pass.bend, lanes_enter_ready.bend) for
+    N.Task.now of the lane; Tasks.own and Own.lane of lanes_rest*.bend. The zones: `keeps` of lanes_turn_keeps.bend (wip/rest-root 1433c1271). The save: `saved` of
+    lanes_save_keeps.bend; the end of a turn in a call: `quiet`, `tail`, `turn` of lanes_lane_quiet.bend; `sizes` of lanes_sizes_on.bend (wip/simflow).
+    A dropped offer: the kind `fails` of wip/packet (lanes_fails_law.bend 4db409b4a). simflow's lanes_joins_after.bend is After.law of another kind: the pattern to follow.
+  3 The real state: Bs() of lanes_real_offer.bend one lane earlier, with lane 1 as lane 2 is there (link 17 = 0, no piece made) and All with the task not begun.
 TRAPS. lanes_enter_run.bend is an OLD file (the run of the rest of Enter): do not overwrite it. A premise for ALL cells or ALL tasks is false, so empty: keep it on
   the instance. A computed expression cannot be taken apart: K.p2.fst/snd. Two lanes_now texts of the past day differ: only the base counts.
   Never merge the common Machine/proofs/bulk_* or hoist_* of old bases. bend, src/solver_contract, *.md, models: never change.
