@@ -14,7 +14,7 @@ import ./talk_held.bend as Th
 import ./queue_spec.bend as Q
 
 # LAW: the call o with the ticket k waits, as Talk.submit says; or the ticket has no slot, and the run gives none.
-# t: what both sides know, with the cells of the block of the call. x: the item of its root
+# t: what both sides know, with the cells of the block of the call. e, j: words past the slots, which stay (Q.Stays)
 law helper.submit:
   for +p: Q.Place
   for +fine: Q.Place.fine(p)
