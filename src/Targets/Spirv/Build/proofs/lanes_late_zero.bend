@@ -54,12 +54,24 @@ def Only(c: Sh.Code, +w: U32) -> Bool:
 def Has(+w: U32, +vs: List<&2, U32>) -> Data:
   S.Vars.has(vs, w, 0)
 
+def zero.k(+x: U32, +y: U32, h: Yes(U32.is_eq(x, 0)), g: {Some{x} == Some{y} : Maybe<&2, U32>}) -> {y == 0 : U32}:
+  Equal.trans(U32, y, x, 0, Equal.sym(U32, x, y, K.some.inj(U32, x, y, g)), Uu.u32.eq(x, 0, h))
+
 def zero.of(e: Sh.Exp, +vs: List<&2, U32>, +v: Mm.Buffers, +y: U32, h: Yes(Zero(e)), g: {Me.Exp.eval(e, 0, vs, v) == Some{y} : Maybe<&2, U32>}) -> {y == 0 : U32}:
   match e h g:
     case Sh.Exp.k{+x} h g:
-      %K.some.inj(U32, x, y, g) : {_ == 0 : U32}
-      Uu.u32.eq(x, 0, h)
-    case _ h _:
+      zero.k(x, y, h, g)
+    case Sh.Exp.var{_} h _:
+      K.ff({y == 0 : U32}, h)
+    case Sh.Exp.at{_, _} h _:
+      K.ff({y == 0 : U32}, h)
+    case Sh.Exp.op{_, _, _} h _:
+      K.ff({y == 0 : U32}, h)
+    case Sh.Exp.ones{_} h _:
+      K.ff({y == 0 : U32}, h)
+    case Sh.Exp.pick{_, _, _} h _:
+      K.ff({y == 0 : U32}, h)
+    case Sh.Exp.lane{} h _:
       K.ff({y == 0 : U32}, h)
 
 # a variable that is there takes the value that it is given
