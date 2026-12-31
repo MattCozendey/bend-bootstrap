@@ -193,6 +193,11 @@ def stands.real(+q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +o: Pa.
   (+path, (+x, (+k, (+e, (a, l))))) = h
   (real.of(q, i, rs, path, x, k, u, e, a), l)
 
+# and o can stand for it
+def stands.like(run: Ro.Run, +o: Pa.Offer, +u: Pa.Offer, h: Sa.Offer.stands(run, o, u)) -> Sa.Offer.same(o, u):
+  match run h:
+    case Ro.Run{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, l}}}}}: l
+
 # Never wrong
 # -----------
 
