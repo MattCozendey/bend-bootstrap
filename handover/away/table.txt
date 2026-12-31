@@ -34,6 +34,11 @@ DONE HERE, for Runs.law: the second half of Work.start with Park.look behind it,
  work_away_left.bend 1116:  `none`, cases 6 7, and `value`, cases 3 4 5.
  Case 11 is `works` too, from the memory after Enter. Left of Runs.law: the start (Owner.start) and the first half for l = 0 in front, Enter for l = 0, and Lates and Top behind.
 
+FROM packet2, for the join (by its message; wip/packet2 after 823d68664, Build/proofs), none judged here:
+ the pass up to Work.start, with nothing asked of Aside: lanes_owner_pass.bend decides.of, Goal, Premises. It ends at T.Code(De.Rest(), ..).
+ the end for l = 0 with turns: lanes_owner_last.bend ended; then lanes_first_watches watched, lanes_first_stays stay and looked, lanes_first_known fixed and words.
+ Not lanes_owner_done.bend: it asks that Aside is 0. A lane that just works on, and the save of the first lane while it is away, are this track's.
+
 TO CHECK IN THE STATE, before any proof of Runs.law
  a  Knows asks of the first lane: the word 0 of buffer 2 is 0, or Flat is not 0. On the way to Backs this pass does not set Flat, which is 0 (Fresh). So there must be no flat arrays while the program is parked.
     By reading, the code keeps this: Beside parks only with Flat 0, and Alone gives up before a lane that works for an offer writes an array (group.bend). But N.Root.parks of lanes_now.bend has no clause that says it: it only
