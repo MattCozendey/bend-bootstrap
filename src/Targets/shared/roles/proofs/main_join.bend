@@ -182,3 +182,29 @@ def rest.does(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a
         (r, (g, (Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h), (nx, Inl{({==}, want)}))))))
     case True{} Inr{Tuple{no, _}}: K.ft(Then.is(y, q, max, a, c, ss, xs, m, w2, n, new, old, Rest.code(b), u, [w0, w1, w2, Nt.Wd.adr{p}, Nt.Wd.num{0n}], R.St(m, r, g), fs), no)
     case False{} Inl{Tuple{no, _}}: K.ff(Then.is(y, q, max, a, c, ss, xs, m, w2, n, new, old, Rest.code(b), u, [w0, w1, w2, Nt.Wd.adr{p}, Nt.Wd.none{}], R.St(m, r, g), fs), no)
+
+# the code c1 comes to what c2 comes to
+def then.after(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -a: Nat, -c: Nat, -ss: Th.Seens(), -xs: T.Slots(), -m: T.Mem(), -w: Nt.Wd, -n: Nat, -new: Ke.Spots(), -old: Ke.Spots(), -c1: Nt.Ins, -c2: Nt.Ins, -u: Nat, -l1: T.Mem(), -l2: T.Mem(), -s1: Nt.State, -s2: Nt.State, -fs: R.Funs(),
+  f: @+z: Nt.Res -> Do.Does(c2, u, l2, s2, fs, z) -> Do.Does(c1, u, l1, s1, fs, z), h: Then.is(y, q, max, a, c, ss, xs, m, w, n, new, old, c2, u, l2, s2, fs)) -> Then.is(y, q, max, a, c, ss, xs, m, w, n, new, old, c1, u, l1, s1, fs):
+  (+z, (d, o)) = h
+  (z, (f(z, d), o))
+
+# FACT: from the call of Rt.ensure on. r1: the registers without the word w2 of Reg.next
+def call.does(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r1: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +h: Ke.Stand(y, q, max, a, c, ss, xs, m, Hp.Regs.keep(r1, w2), g, new, old),
+  +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +b: Nat, +fs: R.Funs(), +fw: Mf.Writes(Ma.Code.codec(b), fs), +u: Nat, +steps: Gc.Le(5n, u), en: Ends(y, q, max, m, Hp.Regs.keep(r1, w2), g, new, old, fs, u)) ->
+  Then.is(y, q, max, a, c, ss, xs, m, w2, n, new, old, Call.code(b, y), u, [w0, w1, w2], R.St(m, Hp.Regs.keep(r1, w2), g), fs):
+  match en:
+    case Tuple{+e, Tuple{+end, Tuple{+ok, Tuple{+run, Tuple{+live2, +re}}}}}:
+      +r = {Hp.Regs.keep(r1, w2) : Gc.Regs}
+      +r2 = {Hp.Regs.ended(r, end) : Gc.Regs}
+      +p = Hp.Regs.free(y, r)
+      +wr = {Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}) : Nt.Wd}
+      +live = {Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Hp.Live(y, q, max, r, g, new, old)}
+      +l3 = {[w0, w1, w2] : T.Mem()}
+      +l4 = {[w0, w1, w2, Nt.Wd.adr{p}] : T.Mem()}
+      +h4 = {Ss.Here{m, r, g, new, old} : Ss.Here}
+      +s2 = {(live2, (Ke.st.flats(y, q, max, a, c, ss, xs, m, r, g, new, old, h), Ke.st.table(y, q, max, a, c, ss, xs, m, r, g, new, old, h))) : Ke.Stand(y, q, max, a, c, ss, xs, m, r2, e, new, old)}
+      then.after(y, q, max, a, c, ss, xs, m, w2, n, new, old, Call.code(b, y), Rest.code(b), u, l3, [w0, w1, w2, Nt.Wd.adr{p}, wr], R.St(m, r, g), R.St(m, r2, e), fs,
+        +z => d => (Nt.Wd.adr{p}, (Hp.free(y, fine, q, max, m, r, g, new, old, live, l3), ([Nt.Wd.adr{8n+p}], (wr, (R.St(m, r2, e), (Sc.exps.one(h4, Rt.Plus(Rt.L(3n), Rt.N(8n)), l4, Nt.Wd.adr{8n+p}, Mc.op.two(h4, Nt.Op.plus{}, Rt.L(3n), Rt.N(8n), l4, Nt.Wd.adr{p}, Nt.Wd.num{8n}, Some{Nt.Wd.adr{8n+p}},
+          Sv.exp.loc(h4, 3n, l4, Nt.Wd.adr{p}, {==}), Sv.exp.imm(h4, Nt.Wd.num{8n}, l4), O.plus(p, 8n, To.place.fits(y, fine, q, max, r, g, new, old, live)))), (run, d))))))),
+        rest.does(y, fine, q, max, a, c, ss, xs, m, r2, e, new, old, in, s2, n, few, e26, w0, w1, w2, next.ended(r1, w2, end), b, fs, fw, u, steps, ok, p, free.ended(y, r, end), (%Equal.sym(Nat, Gc.Regs.end(r2), end, Eu.ended.end(r, end)) : Reach(q, 8n+p, _, ok); re)))
