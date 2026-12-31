@@ -22,6 +22,7 @@ import ../../../Pair/partner.bend as Pa
 import ../../../Pair/role.bend as Ro
 import ../cut.bend as Cu
 import ./call_spec.bend as C
+import ./cut_ok.bend as Ok
 import ./role_fine.bend as Rf
 
 def Bs() -> Data:
@@ -62,9 +63,10 @@ def Is.cut(+q: Fs.Prog, +g: Nt.Fn, u: Pa.Offer) -> Data:
     case Pa.Offer{+f, +us, _}:
       C.Cuts.has(Prog.cuts(q), f, g, Fl.Val.length(us))
 
-# THE FACT, for the program q of the book of the bytes p
+# THE FACT, for the program q of the book of the bytes p. apart: no home of q has the name of the cuts or of the hook. With a def of the empty name the name of
+# a cut would find a block of the program. The builder makes no role of such a program
 def Never(~limits: Cfg.Limits) -> Type:
   @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> @+q: Fs.Prog -> @+p: T.Bytes() ->
-    @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+ok: Pr.Homes.are_ok(~limits, n, ds, hs) -> @+eq: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog} ->
+    @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+ok: Pr.Homes.are_ok(~limits, n, ds, hs) -> @+eq: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog} -> @+apart: {Ok.Apart(q) == True{} : Bool} ->
     @+i: T.Bytes() -> @+rs: Bs() -> @+u: Pa.Offer -> @+real: Real(q, i, rs, u) -> @+g: Nt.Fn -> @+cut: Is.cut(q, g, u) -> @+m: Nat ->
       {Helper.at(~limits, q, g, u, m) == Fl.Step.wrong{} : Fl.Step} -> Empty
