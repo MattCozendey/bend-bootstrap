@@ -1,0 +1,283 @@
+from emit import *
+S_=lambda *x:('s','')+x
+FLD="+node: U32, +w1: L.Who, +t0: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, {o}+parts: L.Marks(), +away: L.Marks()"
+def call(o='is_open',r='runs',an_='ans',pt='parts',aw='away'): return f"L.Call{{node, w1, t0, under, root, {o}, {r}, {an_}, {pt}, {aw}}}"
+def xt(cs='cs',zs='zs',rs='rs',ps='ps',os='os',bs='bs'): return f"I.X{{{cs}, {zs}, {rs}, {os}, {ps}, {bs}, ov, di}}"
+CT={'u0':'I.is_at(under, {0})','r0':'I.is_at(root, {0})','ui0':'Maybe.is_some(&2, U32, under)','ri0':'Maybe.is_some(&2, U32, root)','o0':'is_open','an0':'L.Answer.is_none(ans)','av0':'I.Answer.at(ans, {0})',
+'pt0':'L.Dict.has(~Unit, parts, {0})','aw0':'L.Dict.has(~Unit, away, {0})','cs0':'I.has(cs, {0})','zs0':'I.has(zs, {0})','ps0':'I.has(ps, {0})','rs0':'I.has(rs, {0})','os0':'I.has(os, {0})','bs0':'I.has(bs, {0})','np':'Bool.not(L.Us.are(ps))',
+'nr0':'L.Who.is_same(w0, L.Who.out{{}})'}
+C=lambda n,*x:a(n,*x)
+def base(o,an_): 
+    d={'O':lambda:o,'F':lambda v:W('w1',v),'T':lambda k:E('t0',k),'U':lambda k:C('u0',k),'Ui':lambda:C('ui0'),'R':lambda k:C('r0',k),'Ri':lambda:C('ri0'),'An':lambda:an_,'Pt':lambda k:C('pt0',k),'Aw':lambda k:C('aw0',k)}
+    if an_==T: d['Av']=lambda n:F
+    elif an_!=F: d['Av']=lambda n:C('av0',n)
+    return d
+def runs_(n): # none new at stop
+    d={}
+    for q,m in(('N','new'),('A','at'),('S','stop')): d[q]=(lambda v:W('w0',v)) if m==n else (lambda v:F)
+    d['Z']=lambda:T if n=='none' else F; d['G']=lambda:T if n in('new','at') else F; d['Sp']=lambda:T if n=='stop' else F
+    return d
+def common(X,extra=''): return f"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +e: U32, {extra}+cs: L.Us(), +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +bs: L.Us(), +ov: Maybe<&2, L.Who>, +di: Maybe<&2, L.Who>"
+def P(op): return f"{op.params}"
+def mk(name,params,xx,xt_,stages,at,pre,hyps,**k):
+    old=f"+old: W.Spots(y => I.Local(l, d, g, {xt_[0]}, y))"
+    ps=f"{params}, +h: {{I.call(l, e) == Some{{{xx}}} : Maybe<&2, L.Call>}}, {old}"+''.join(', '+h for h in hyps)
+    return Oper(name,ps,hyps,stages,at,pre,xx=xx,xt=xt_,sparams=params.split(', +cs:')[0],sargs=', '.join(re.findall(r'\+(\w+):',params.split(', +cs:')[0])),ctx=dict(CT,**k.pop('ctx',{})),**k)
+def hyp(f): return f
+OPS={}
+Eq=lambda f,op:None
+# ---- the answer of a call
+def far(w):
+    def late(op):
+        i=op.stages.index(st)+1
+        def nr(A,v,j):
+            sd=f"L.Link.side({op.T(i-1)}, {w})"
+            return ite(W(w,v),ite(E(e,j),F,A('Nr',w,j)),A('Nr',v,j)),f"At.set.new2({op.T(i-1)}, {w}, {st.new(op.T(i-1))}, {uterm(v)}, {QS['Nr'].format(j)}, Tt.pick(U32.is_eq(e, {j}), False{{}}, I.s.near({op.T(i-1)}, {w}, {j})), At.far.near({sd}, e, {j}))"
+        return {'Nr':nr}
+    st=Set(w,lambda s:f"L.Side.with_near({s}, Tr.Tree.del(~Unit, L.Side.near({s}), e))",{})
+    st.late=late; return st
+def push(w,what,atom,first=None):
+    lem={'Qa':'answer','Qs':'submit','Qc':'cancel'}[atom]
+    fs=first or (lambda p:'False{}')
+    def late(op):
+        i=op.stages.index(st)+1
+        def q(A,v,j):
+            p=op.T(i-1); sd=f"L.Link.side({p}, {w})"
+            u=ite(E(e,j),T,A(atom,w,j))
+            return ite(no(A('D',w)),ite(W(w,v),u,A(atom,v,j)),A(atom,v,j)),f"At.push.new({st.ar(p)}, {uterm(v)}, {QS[atom].format(j)}, {btxt(op,u)}, At.push.{lem}({sd}, {fs(p)}, e, {j}))"
+        def f(A,v,j):
+            p=op.T(i-1); sd=f"L.Link.side({p}, {w})"
+            u=ite(A('Aws',w,e),orr(E(e,j),A('Fs',w,j)),A('Fs',w,j))
+            return ite(no(A('D',w)),ite(W(w,v),u,A('Fs',v,j)),A('Fs',v,j)),f"At.push.new({st.ar(p)}, {uterm(v)}, {QS['Fs'].format(j)}, {btxt(op,u)}, At.push.firsts({sd}, {fs(p)}, {what}, e, {j}))"
+        r={atom:q}
+        if first: r['Fs']=f
+        return r
+    st=Push(w,fs,what,e,{}); st.late=late; return st
+def drop(w):
+    def late(op):
+        i=op.stages.index(st)+1
+        def q(A,v,j):
+            p=op.T(i-1); sd=f"L.Link.side({p}, {w})"; u=ite(E(e,j),F,A('Wk',w,j))
+            return ite(W(w,v),u,A('Wk',v,j)),f"At.set.new2({p}, {w}, {st.new(p)}, {uterm(v)}, {QS['Wk'].format(j)}, {btxt(op,u)}, At.drop.work({sd}, e, {j}))"
+        return {'Wk':q}
+    st=Set(w,lambda s:f"L.Side.del_work({s}, e)",{},keep=lambda sd,q:f"At.drop.keep.if(L.Dict.has(~Unit, L.Side.work({sd}), e), {sd}, e, {q}, {LAM14[:-4]}d2 => g2 => {{==}})")
+    st.late=late; return st
+def put(X,Y,vals):
+    st=Put(X,Y,'h',{})
+    def late(op):
+        i=op.stages.index(st)+1
+        return {n:(lambda n,g:(lambda A,j,*r:putnew(op,i,n,lambda A,*q:g(*q))(A,j,*r)))(n,g) for n,g in vals.items()}
+    st.late=late; return st
+def add(op): OPS[op.name]=op
+BB="Bool.or(L.Runs.is_none(runs), Bool.or(I.has(cs, e), I.Runs.stops(runs)))"
+X=call('True{}','runs','L.Answer.none{}'); Y=call('True{}','runs','L.Answer.local{}')
+add(mk('answer',common(X,FLD.format(o='+runs: L.Runs, ')+', '),X,(xt(),xt()),
+ [put(X,Y,{'An':lambda:F}),far('w1'),push('w1','L.What.answer{}','Qa',lambda p:f"L.Dict.has(~Unit, L.Side.awaits(L.Link.side({p}, w1)), e)")],
+ dict(base(T,T),Z=lambda:C('z0'),Sp=lambda:C('sp0')),
+ [([],orr(C('z0'),C('cs0',e),C('sp0')),'hr')],[f"+hr: {{{BB} == True{{}} : Bool}}"],
+ consts=['e','w1','t0'],ctx={'z0':'L.Runs.is_none(runs)','sp0':'I.Runs.stops(runs)'},xold={'Xs':lambda A,j:A('cs0',j),'Xt':lambda A,j:A('zs0',j),'Xp':lambda A,j:A('ps0',j)}))
+OLDX={'Xs':lambda A,j:orr(E(e,j),A('cs0',j))}
+RX={'Xs':(lambda A,j:(A('cs0',j),'{==}'))}
+nop=([],no(an(C('o0'),C('an0'))),'ha'); hop="+ha: {Bool.not(is_open && L.Answer.is_none(ans)) == True{} : Bool}"
+X=call(r='L.Runs.new{w0}'); Y=call(r='L.Runs.none{}')
+add(mk('stop_new',common(X,FLD.format(o='+is_open: Bool, +w0: L.Who, +ans: L.Answer, ')+', '),X,(xt('Con{e, cs}'),xt()),
+ [put(X,Y,{'N':lambda v:F,'G':lambda:F,'Nr0':lambda:F,'Z':lambda:T}),drop('w0')],dict(base(C('o0'),C('an0')),**runs_('new')),
+ [nop],[hop],xold=OLDX,xch=RX))
+X=call(r='L.Runs.at{w0}'); Y=call(r='L.Runs.stop{w0}')
+NX='List.append(&2, U32, Tr.Tree.keys(~Unit, parts), cs)'
+add(mk('stop_at',common(X,FLD.format(o='+is_open: Bool, +w0: L.Who, +ans: L.Answer, ')+', '),X,(xt('Con{e, cs}'),xt(NX)),
+ [put(X,Y,{'A':lambda v:F,'S':lambda v:W('w0',v),'G':lambda:F,'Nr0':lambda:F,'Sp':lambda:T}),push('w0','L.What.cancel{}','Qc')],dict(base(C('o0'),C('an0')),**runs_('at')),
+ [nop],[hop,'+hf: Ks.Fit(Unit, parts)'],xold=OLDX,xch={'Xs':lambda A,j:(orr(C2('pt0',j),A('cs0',j)),f"At.in.parts(parts, cs, {j}, hf)")}))
+C2=lambda n,*x:('s','',n)+x
+def has_no(n,xs): return (['j'],so(C(n),no(C(xs+'0','j'))),f"Ed.nil.no({xs}, {{j}})")
+def L_(x): return 'L.Who.%s{}'%x
+BASE_="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +e: U32, "
+LISTS="+cs: L.Us(), +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +bs: L.Us(), +ov: Maybe<&2, L.Who>, +di: Maybe<&2, L.Who>"
+def flat(name,old,new,pre,hyps,extra='',rec=False,**k):
+    """the same link, other lists. rec: with the record of the call e"""
+    k.setdefault('consts',['e'])
+    par=BASE_+extra+LISTS
+    ps=f"{par}, +old: W.Spots(y => I.Local(l, d, g, {old}, y))"+''.join(', '+h for h in hyps)
+    add(Oper(name,ps,hyps,[],{},pre,xx='',xt=(old,new),sparams='',sargs='',ctx=dict(CT,**k.pop('ctx',{})),**k))
+def con(l,x): return (lambda A,j:orr(E(e,j),A(l+'0',j)))
+def plain(l): return (lambda A,j:(A(l+'0',j),'{==}'))
+def more(l): return (lambda A,j:(orr(E(e,j),A(l+'0',j)),'{==}'))
+def hb(n,txt): return f"+{n}: {{{txt} == True{{}} : Bool}}"
+# nobody runs it, or it runs for nobody
+flat('stop_no',xt('Con{e, cs}'),xt(),[([],no(a('G',e)),'hg'),([],no(an(a('O',e),a('An',e))),'ha')],
+ [hb('hg','Bool.not(I.c.goes(l, e))'),hb('ha','Bool.not(I.c.open(l, e) && I.c.silent(l, e))')],xold={'Xs':con('cs','e')},xch={'Xs':plain('cs')})
+# lists that may grow or shrink
+flat('to_tidy',xt(),xt(zs='Con{e, zs}'),[],[],xold={'Xt':lambda A,j:A('zs0',j)},xch={'Xt':more('zs')})
+flat('out_no',xt(os='Con{e, os}'),xt(),[([],orr(no(a('P',e)),a('Z',e)),'hz')],[hb('hz','Bool.not(I.c.has(l, e)) || I.c.idle(l, e)')],xold={'Xa':con('os','e')},xch={'Xa':plain('os')})
+HW=f"{{Tt.so(I.c.from(l, e, v) && I.s.named(l, v, e), I.s.runs(l, v) || I.x.over({xt()}, v)) == True{{}} : Bool}}"
+flat('to_part',xt(),xt(ps='Con{e, ps}'),[(['v'],so(an(a('F',e,'v'),a('Nm','v',e)),orr(a('Rn','v'),a('Xo','v'))),f"Ge.side(v => {HW}, hw, {{v}})")],
+ [f"+hw: W.Sides(v => {HW})"],xold={'Xp':lambda A,j:A('ps0',j)},xch={'Xp':more('ps')})
+flat('part_no',xt(ps='Con{e, ps}'),xt(),[([],no(a('O',e)),'ho')],[hb('ho','Bool.not(I.c.open(l, e))')],xold={'Xp':con('ps','e')},xch={'Xp':plain('ps')})
+flat('bare_no',xt(bs='Con{e, bs}'),xt(),[],[],xold={'Xb':con('bs','e')},xch={'Xb':plain('bs')})
+flat('tidy_no',xt('Nil{}',zs='Con{e, zs}'),xt('Nil{}'),[([],orr(no(a('P',e)),a('O',e),no(a('Z',e))),'hp'),([],orr(no(an(a('O',e),a('An',e),no(a('G',e)))),a('Xr',e)),'hr')],
+ [hb('hp','Bool.not(I.c.has(l, e)) || (I.c.open(l, e) || Bool.not(I.c.idle(l, e)))'),hb('hr',f"Bool.not(I.c.open(l, e) && (I.c.silent(l, e) && Bool.not(I.c.goes(l, e)))) || I.x.freed(l, {xt('Nil{}',zs='Con{e, zs}')}, e)")],
+ xold={'Xt':con('zs','e'),'Xs':lambda A,j:F},xch={'Xt':plain('zs')})
+# the calls outside of e are freed next
+N0=xt(rs='Nil{}',os='Nil{}'); N1=xt(rs='[e]',os='Tr.Tree.keys(~Unit, away)')
+add(mk('to_close',common(None,FLD.format(o='+is_open: Bool, +runs: L.Runs, +ans: L.Answer, ')+', '),call(),(N0,N1),[],{'Aw':lambda k:C('aw0',k)},[],['+hf: Ks.Fit(Unit, away)'],consts=['e'],
+ xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xf':lambda A,j:F,'Xa':lambda A,j:F},xch={'Xr':lambda A,j:(A('R',j,e),f"Ed.freed.is(l, {uterm(j)}, e)"),'Xf':lambda A,j:(orr(E(e,j),F),'{==}'),'Xa':lambda A,j:(A('aw0',j),f"Ks.keys(~Unit, away, {uterm(j)}, hf)")}))
+# the root e is over, and nobody waits for it
+HZ="{Bool.not(I.c.open(l, j) && (I.c.silent(l, j) && (Bool.not(I.c.goes(l, j)) && I.c.root(l, j, e)))) == True{} : Bool}"
+flat('closed',xt(rs='[e]',os='Nil{}'),xt(rs='Nil{}',os='Nil{}'),[(['j'],so(a('Xr','j'),a('R','j',e)),"Ed.freed.one(l, {j}, e)"),
+ (['j'],no(an(a('O','j'),a('An','j'),no(a('G','j')),a('R','j',e))),f"Ev.out(j => {HZ}, hz, {{j}})")],[f"+hz: Ev.Every(j => {HZ})"],
+ xold={'Xf':lambda A,j:orr(E(e,j),F),'Xa':lambda A,j:F},xch={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xf':lambda A,j:(F,'{==}')})
+# what hangs below a root that is over. GOALS: facts that are no clauses, each in the file of its op
+flat('roots',xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),[([],no(a('O',e)),'ho')],[hb('ho','Bool.not(I.c.open(l, e))')],xold={'Xs':lambda A,j:F,'Xp':lambda A,j:F})
+flat('facts',xt(),xt(),[],[],xold={})
+flat('direct',xt(ps='Nil{}'),xt(ps='Nil{}'),[],[],xold={'Xp':lambda A,j:F})
+GOALS={'facts':{'role_part':so(a('Pt',e,'k'),no(a('F','k','out'))),'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
+ 'direct':{'lists':so(an(a('O',e),a('U',e,'k')),a('Pt','k',e))},
+ 'roots':{'part':so(an(a('O','c'),a('R','c',e)),a('Ui','c')),
+ 'up':so(an(a('O','c'),a('An','c'),a('R','c',e),a('U','c','k')),an(a('O','k'),a('An','k'),a('R','k',e),a('Lw','k','c')))}}
+# nobody runs it any longer
+def step_at(st,late): st.late=late; return st
+def back():
+    st=Step('back','w0, root, e',lambda p:f"L.Link.back({p}, w0, root, e)",{})
+    def late(op):
+        i=op.stages.index(st)+1
+        return {'Aw':lambda A,k,j:(ite(an(W('w0','out'),C2('r0',k)),ite(E(e,j),F,A('Aw',k,j)),A('Aw',k,j)),f"Ed.back.away({op.T(i-1)}, w0, root, e, {uterm(k)}, {uterm(j)})")}
+    return step_at(st,late)
+RB="L.Runs.is_new(runs, w0) || L.Runs.is_at(runs, w0) || L.Runs.is_stop(runs, w0)"
+def free(name,kind,outs):
+    o1='Con{e, os}' if outs else 'os'
+    X=call(r='L.Runs.%s{w0}'%kind); Y=call(r='L.Runs.none{}')
+    add(mk(name,common(X,FLD.format(o='+is_open: Bool, +w0: L.Who, +ans: L.Answer, ')+', '),X,(xt(os=o1),xt(zs='Con{e, zs}')),
+     [put(X,Y,dict({n:(lambda v:F) for n in 'NAS'},G=lambda:F,Sp=lambda:F,Nr0=lambda:F,Z=lambda:T)),drop('w0'),back()],dict(base(C('o0'),C('an0')),**runs_(kind)),
+     [] if outs else [has_no('np','ps'),([],an(C('bs0',e),C('np')),'hp')],[] if outs else [hb('hp','I.has(bs, e) && Bool.not(L.Us.are(ps))')],
+     xold={'Xt':lambda A,j:A('zs0',j),'Xa':con('os','e') if outs else (lambda A,j:A('os0',j)),'Xb':lambda A,j:A('bs0',j),'Xp':lambda A,j:A('ps0',j)},xch={'Xt':more('zs'),'Xa':plain('os')}))
+for q in ('new','at','stop'): free('free_'+q,q,True); free('leave_'+q,q,False)
+# closed: the field, the calls outside, near, the ticket, and the list of its parent
+def unopen(w):
+    def late(op):
+        i=op.stages.index(st)+1
+        def q(A,v,t,j):
+            p=op.T(i-1); sd=f"L.Link.side({p}, {w})"; u=ite(E('t0',t),F,A('Tk',w,t,j))
+            return ite(W(w,v),u,A('Tk',v,t,j)),f"At.set.new2({p}, {w}, {st.new(p)}, {uterm(v)}, {QS['Tk'].format(uterm(t),uterm(j))}, {btxt(op,u)}, At.unopen.open({sd}, t0, {uterm(t)}, {uterm(j)}))"
+        return {'Tk':q}
+    st=Set(w,lambda s:f"L.Side.with_open({s}, Tr.Tree.del(~U32, L.Side.open({s}), t0))",{}); st.late=late; return st
+def unpart():
+    st=Step('unpart','under, e',lambda p:f"L.Link.unpart({p}, under, e)",{})
+    def late(op):
+        i=op.stages.index(st)+1
+        return {'Pt':lambda A,k,j:(ite(C2('u0',k),ite(E(e,j),F,A('Pt',k,j)),A('Pt',k,j)),f"Ed.unpart.parts({op.T(i-1)}, under, e, {uterm(k)}, {uterm(j)})")}
+    return step_at(st,late)
+X=call('True{}'); Y=call('False{}',aw='Tr.Tree.none{}')
+add(mk('shut',common(X,FLD.format(o='+runs: L.Runs, +ans: L.Answer, ')+', '),X,(xt('Nil{}',rs='Con{e, rs}',os='Nil{}',ps='Con{e, ps}'),xt('[e]','Con{e, zs}',rs='Con{e, rs}',os='Nil{}')),
+ [put(X,Y,{'O':lambda:F,'Aw':lambda j:F}),far('w1'),unopen('w1'),unpart()],base(T,C('an0')),[],[],consts=['e','w1','t0'],rs='Con{e, rs}',ctx={'z0':'L.Runs.is_none(runs)'},
+ xold={'Xs':lambda A,j:F,'Xt':lambda A,j:A('zs0',j),'Xa':lambda A,j:F,'Xp':con('ps','e'),'Xf':con('rs','e')},xch={'Xs':lambda A,j:(orr(E(e,j),F),'{==}'),'Xt':more('zs'),'Xp':plain('ps')}))
+# the same for an offer of a role: the outside has nothing of it
+add(mk('shut_part',common(X,FLD.format(o='+runs: L.Runs, +ans: L.Answer, ')+', '),X,(xt('Nil{}',rs='Nil{}',os='Nil{}',ps='Con{e, ps}'),xt('[e]','Con{e, zs}',rs='Nil{}',os='Nil{}')),
+ [put(X,Y,{'O':lambda:F,'Aw':lambda j:F}),far('w1'),unopen('w1'),unpart()],base(T,C('an0')),[([],no(W('w1','out')),'hw')],[hb('hw','Bool.not(L.Who.is_same(w1, L.Who.out{}))')],consts=['e','w1','t0'],rs='Nil{}',ctx={'z0':'L.Runs.is_none(runs)'},
+ xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xs':lambda A,j:F,'Xt':lambda A,j:A('zs0',j),'Xa':lambda A,j:F,'Xp':con('ps','e'),'Xf':lambda A,j:F},xch={'Xs':lambda A,j:(orr(E(e,j),F),'{==}'),'Xt':more('zs'),'Xp':plain('ps')}))
+# taken out
+def out():
+    st=Step('out',None,None,{}); st.args='e, {0}'
+    def late(op):
+        i=op.stages.index(st)+1; st.args='e, '+op.xx; st.tx=lambda p:f"L.Link.tidy.if(True{{}}, {p}, e, {op.xx})"
+        def ch(n):
+            def f(A,j,*r):
+                w=[uterm(z_) for z_ in r]
+                t_=f"Ed.out.has({op.T(i-1)}, e, {op.xx}, {uterm(j)})" if n=='P' else f"Ed.out.of({op.T(i-1)}, e, {op.xx}, {uterm(j)}, {QC[n].format(*w) if n!='Xr' else QC[n].replace('rs',op.rs)})"
+                return ite(E(e,j),F,A(n,j,*r)),t_
+            return f
+        return {n:ch(n) for n in QC}
+    return step_at(st,late)
+X=call('False{}','L.Runs.none{}')
+add(mk('tidy',common(X,FLD.format(o='+ans: L.Answer, ')+', '),X,(xt(zs='Con{e, zs}'),xt()),[out()],dict(base(F,C('an0')),**runs_('none')),[],[],consts=['e'],
+ xold={'Xt':con('zs','e')},xch={'Xt':plain('zs')}))
+# the one who runs e is done with it: its parts are to be closed
+def bare():
+    st=Step('bare','e',lambda p:f"L.Link.edit({p}, e, y => L.Call.with_parts(y, Tr.Tree.none{{}}))",{})
+    def late(op):
+        i=op.stages.index(st)+1
+        return {'Pt':lambda A,k,j:(ite(E(e,k),F,A('Pt',k,j)),f"Ed.bare.part({op.T(i-1)}, e, {uterm(k)}, {uterm(j)})")}
+    return step_at(st,late)
+def bare_op(name,kind):
+    X=call(r='L.Runs.%s{w0}'%kind)
+    add(mk(name,common(X,FLD.format(o='+is_open: Bool, +w0: L.Who, +ans: L.Answer, ')+', '),X,(xt(ps='Nil{}'),xt(ps='Tr.Tree.keys(~Unit, parts)',bs='Con{e, bs}')),[bare()],dict(base(C('o0'),C('an0')),**runs_(kind)),
+     [(['j'],so(C('nw'),no(a('Nm','w0','j'))),"Ed.nil.no(I.Wait.names(L.Side.wait(L.Link.side(l, w0))), {j})"),([],orr(a('Rn','w0'),a('Xo','w0'),C('nw')),'hn')],
+     ['+hf: Ks.Fit(Unit, parts)',hb('hn',f"I.s.runs(l, w0) || (I.x.over({xt(ps='Nil{}')}, w0) || Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0))))))")],
+     ctx={'nw':'Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0)))))'},
+     xold={'Xp':lambda A,j:F,'Xb':lambda A,j:A('bs0',j)},xch={'Xp':lambda A,j:(A('pt0',j),f"Ks.keys(~Unit, parts, {uterm(j)}, hf)"),'Xb':more('bs')}))
+bare_op('bare_at','at'); bare_op('bare_stop','stop')
+# the answer is a value: its node has one user more
+def use():
+    st=Step('use','n1, sh',lambda p:f"Us.use.link({p}, n1, sh)",{})
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1)
+        return {'Nd':lambda A,j:(A('Nd',j),f"Us.use.node({p}, n1, sh, {uterm(j)}, hs1)"),'Kd':lambda A,j,k:(A('Kd',j,k),f"Us.use.kid({p}, n1, sh, {uterm(j)}, {uterm(k)}, hs1)")}
+    st.main=lambda op,i:f"Us.use.main({op.T(i-1)}, n1, sh)"
+    st.call=lambda op,i,c,q:f"At.of.to({op.T(i-1)}, {op.T(i)}, {c}, {q}, Us.use.calls({op.T(i-1)}, n1, sh))"
+    st.side=lambda op,i,n,v,q:f"At.side.eq(Bool, L.Link.side({op.T(i)}, {v}), L.Link.side({op.T(i-1)}, {v}), {q}, Us.use.side({op.T(i-1)}, n1, sh, {v}))"
+    return step_at(st,late)
+X=call('True{}','runs','L.Answer.none{}'); Y=call('True{}','runs','L.Answer.value{n1}')
+S1V=f"L.Link.put(l, e, {Y})"
+add(mk('answer_value',common(X,FLD.format(o='+runs: L.Runs, +n1: U32, +sh: L.Shape, ')+', '),X,(xt(),xt()),
+ [put(X,Y,{'An':lambda:F,'Av':lambda n:E('n1',n),'Avok':lambda:('s','','Vl','n1')}),use(),far('w1'),push('w1','L.What.answer{}','Qa',lambda p:f"L.Dict.has(~Unit, L.Side.awaits(L.Link.side({p}, w1)), e)")],
+ dict(base(T,T),Z=lambda:C('z0'),Sp=lambda:C('sp0')),
+ [([],orr(C('z0'),C('cs0',e),C('sp0')),'hr'),([],a('Vl','n1'),'hv'),([],a('Nd','n1'),'hn')],
+ [f"+hr: {{{BB} == True{{}} : Bool}}",hb('hv','I.d.value(d, n1)'),hb('hn','I.l.node(l, n1)'),f"+hs1: {{I.shape({S1V}, n1) == Some{{sh}} : Maybe<&2, L.Shape>}}"],
+ consts=['e','w1','t0','n1'],ctx={'z0':'L.Runs.is_none(runs)','sp0':'I.Runs.stops(runs)'},xold={'Xs':lambda A,j:A('cs0',j),'Xt':lambda A,j:A('zs0',j),'Xp':lambda A,j:A('ps0',j)}))
+USES=('answer_value',)
+def tops(s):
+    # splits 'a, b' where no bracket is open
+    o=[];d=0;c=''
+    for i,ch in enumerate(s):
+        if ch in '([{<': d+=1
+        if ch in ')]}' or (ch=='>' and s[i-1]!='-' and s[i-1]!='='): d-=1
+        if ch==',' and d==0: o.append(c.strip()); c=''
+        else: c+=ch
+    return o+[c.strip()]
+def tup(xs,end): 
+    for x in reversed(xs): end=f"Tuple{{{x}, {end}}}"
+    return end
+def whole(op):
+    ps=[p[1:].split(': ',1) for p in tops(op.params)]; k=[n for n,_ in ps].index('di')+1
+    data,hy=ps[:k],ps[k:]; n=op.name; N=n.replace('_','.'); fs=', '.join('+'+a_ for a_,_ in data); vs=', '.join(a_ for a_,_ in data)
+    lam=f"I.Local({op.T(op.n)}, d, g, {op.xt[1]}, y)"
+    ty='Unit'
+    for _,t_ in reversed(hy): ty=f"K.P2({t_}, {ty})"
+    o=f"\n# All of them\n# -----------\n\ntype {n}.All is Data:\n  {n}.All{{{', '.join(f'{a_}: {b}' for a_,b in data)}}}\n"
+    o+=f"\ndef {n}.know(q: {n}.All) -> Data:\n  match q:\n    case {n}.All{{{fs}}}:\n      {ty}\n"
+    o+=f"\ndef {n}.goal(q: {n}.All, y: I.Spots) -> Data:\n  match q:\n    case {n}.All{{{fs}}}:\n      {lam}\n"
+    a_=vs+', '+', '.join(h for h,_ in hy)+', v, c, k, r'
+    o+=f"\ndef {n}.each(+q: {n}.All, +hs: {n}.know(q), +y: I.Spots) -> {n}.goal(q, y):\n  match q hs y:\n    case {n}.All{{{fs}}} {tup(['+'+h for h,_ in hy],'_')} I.Spots{{+v, +c, +k, +r}}:\n      {tup([f'{n}.{c}({a_})' for c in CLS],'Unit{}')}\n"
+    o+=f"\n# the step keeps all clauses\ndef {n}({op.params}) -> W.Spots(y => {lam}):\n  Ge.in(~{n}.All, ~{n}.know, ~{n}.goal, ~{n}.each, {n}.All{{{vs}}}, {tup([h for h,_ in hy],'Unit{}')})\n"
+    return o
+if __name__=='__main__':
+    used=json.load(open('used.json')) if os.path.exists('used.json') else {}
+    HEAD='''# Generated by tools of the proof, never by hand: the clauses of the invariant after one small change
+# ==================================================================================================
+
+import Base
+import ../../../../Shared/tree.bend as Tr
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/taut.bend as Tt
+import ../../partner.bend as Pa
+import ../../role.bend as Ro
+import ../../link.bend as L
+import ./inv.bend as I
+import ./whole.bend as W
+import ./atoms.bend as At
+import ./laws.bend as La
+import ./gets.bend as Ge
+import ./keys.bend as Ks
+import ./edits.bend as Ed
+import ./every.bend as Ev
+__USE__'''
+    for nm in sys.argv[1:]:
+        op=OPS[nm]; out=[HEAD.replace('__USE__','import ./rest_use.bend as Us\n' if nm in USES else ''),op.defs()]; bad=0; stats=[]; GL=GOALS.get(nm)
+        for cl in (GL or CLS):
+            g,c=run(op,cl,goalf=GL and GL[cl])
+            if g is None: print(nm,cl,'FAILS',c[:int(os.environ.get('SHOW','12'))]); bad+=1; continue
+            t,nb,nf=proof(op,cl,g,c,used,GL and btxt(op,g)); out.append('\n'+t); stats.append((nb,nf,cl))
+        args='l, d, g, e'
+        if not GL: out.append(whole(op))
+        open(BASE+nm+'.bend','w').write(''.join(out))
+        json.dump(used,open('used.json','w'))
+        print(nm,'fails',bad,'most bools',sorted(stats)[-4:],len(''.join(out)))
