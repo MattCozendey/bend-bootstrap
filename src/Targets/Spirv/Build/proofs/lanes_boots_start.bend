@@ -126,12 +126,12 @@ def Pages(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +i: U32, -ask: Data) -> D
   Either<&2, &2, {Me.Read(bs, 0, i) == Me.Read(ds, 0, i) : Maybe<&2, U32>}, K.P2(ask, Sigma<&2, &2, U32, y => K.P2(S.Control.is(bs, 4, y), S.Control.is(ds, i, y))>)>
 
 def Said(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
-  K.P2(Pages(two, bs, ds, 34, Either<&2, &2, S.Link.is(bs, two, G.At.asks(), 1), S.Link.is(bs, two, G.At.short(), 2)>), K.P2(Pages(two, bs, ds, 38, S.Link.is(bs, two, G.At.asks(), 2)),
-    K.P2(S.Link.is(ds, two, G.At.asks(), 0), Sigma<&2, &2, U32, s2 => K.P2(S.Link.is(ds, two, G.At.short(), s2), {U32.is_eq(s2, 2) == False{} : Bool})>)))
+  K.P2({Me.Read(bs, 0, 4) == Me.Read(ds, 0, 4) : Maybe<&2, U32>}, K.P2(Pages(two, bs, ds, 34, Either<&2, &2, S.Link.is(bs, two, G.At.asks(), 1), S.Link.is(bs, two, G.At.short(), 2)>), K.P2(Pages(two, bs, ds, 38, S.Link.is(bs, two, G.At.asks(), 2)),
+    K.P2(S.Link.is(ds, two, G.At.asks(), 0), Sigma<&2, &2, U32, s2 => K.P2(S.Link.is(ds, two, G.At.short(), s2), {U32.is_eq(s2, 2) == False{} : Bool})>))))
 
 # the lane has no registers yet, or its frames begin at 8192: then the lists of the watched frames are empty, and the spare word is that of the mode none
 def Watched(+bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
-  Either<&2, &2, S.Control.is(bs, G.Reg.start(), 0), K.P2(S.Control.is(ds, 54, 8192), K.P2({Me.Read(ds, 1, 128) == Some{0} : Maybe<&2, U32>}, {Me.Read(ds, 1, 2046) == Some{24} : Maybe<&2, U32>}))>
+  Either<&2, &2, S.Control.is(bs, G.Reg.start(), 0), K.P2(K.P2(S.Control.is(bs, 54, 8192), S.Control.is(ds, 54, 8192)), K.P2({Me.Read(ds, 1, 128) == Some{0} : Maybe<&2, U32>}, {Me.Read(ds, 1, 2046) == Some{24} : Maybe<&2, U32>}))>
 
 # lv: in the mode new it looks for frames once there are registers. wa: the frame that it watches, or none
 def Late(+q: Bool, +lv: U32, +wa: U32) -> Data:
@@ -260,9 +260,9 @@ def said(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +k: Yo.Ask, +hr: U32, +al:
     case Tuple{+w1, Tuple{+w2, Tuple{+w3, Tuple{+w4, Tuple{+w5, _}}}}} Tuple{+d1, Tuple{+d2, Tuple{+d3, Tuple{+d4, Tuple{+d5, _}}}}}:
       +h4 = reg.of(two, 4, hr, bs, w1)
       +hk = link.back(two, G.At.asks(), Yo.Ask.num(k), bs, w4)
-      (said.memory(two, bs, ds, Yo.Ask.num(k), hr, al, sh, a2, h4, reg.of(two, 34, al, bs, w2), hk, link.back(two, G.At.short(), sh, bs, w5), reg.of(two, 34, a2, ds, d2), first.way(k, hr, al, sh, a2, h)),
+      (stays(bs, ds, 4, hr, hr, {==}, h4, reg.of(two, 4, hr, ds, d1)), (said.memory(two, bs, ds, Yo.Ask.num(k), hr, al, sh, a2, h4, reg.of(two, 34, al, bs, w2), hk, link.back(two, G.At.short(), sh, bs, w5), reg.of(two, 34, a2, ds, d2), first.way(k, hr, al, sh, a2, h)),
         (said.flat(two, bs, ds, Yo.Ask.num(k), hr, tw, Bh.Two(k, hr, tw), h4, reg.of(two, 38, tw, bs, w3), hk, reg.of(two, 38, Bh.Two(k, hr, tw), ds, d3), asked.flat(k, hr, tw)),
-          (link.back(two, G.At.asks(), 0, ds, d4), (s2, (link.back(two, G.At.short(), s2, ds, d5), ns)))))
+          (link.back(two, G.At.asks(), 0, ds, d4), (s2, (link.back(two, G.At.short(), s2, ds, d5), ns))))))
 
 def off.fits(+two: Nat, +q: U32, +fs: Bw.Fits(Sl.Slice.size(two)), +hq: {U32.is_lt(q, 128) == True{} : Bool}) -> Bw.Fits(Ap.Off(two, 1n, q)):
   +x = Ap.Off(two, 1n, q)
@@ -280,13 +280,15 @@ def heard(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, 
             (cell(two, 1n, G.At.asks(), 0, cs, ds, {==}, to.ds(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, Ap.Off(two, 1n, G.At.asks()), fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, me, off.fits(two, G.At.asks(), fs, {==}), {==}), c4),
               (cell(two, 1n, G.At.short(), s2, cs, ds, {==}, to.ds(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, Ap.Off(two, 1n, G.At.short()), fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, me, off.fits(two, G.At.short(), fs, {==}), {==}), c5), Unit{})))))
 
-def watched(+sa: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +hs: S.Control.is(bs, G.Reg.start(), sa),
+def watched(+two: Nat, +sa: U32, +x: U32, +o: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +hs: S.Control.is(bs, G.Reg.start(), sa), me: Either<&2, &2, {sa == 0 : U32}, K.P2({U32.is_ne(sa, 0) == True{} : Bool}, K.P2({Me.Read(bs, 2, 0) == Some{x} : Maybe<&2, U32>}, V.All(To.Words(0n, 0, o, A.Num{0}, A.Num{0}), Bw.Tops(two), 0, bs)))>,
   h: Either<&2, &2, K.P2({sa == 0 : U32}, {ds == cs : Mm.Buffers}), K.P2({Me.Read(ds, 0, 54) == Some{8192} : Maybe<&2, U32>}, K.P2({Me.Read(ds, 1, 128) == Some{0} : Maybe<&2, U32>}, {Me.Read(ds, 1, 2046) == Some{24} : Maybe<&2, U32>}))>) -> Watched(bs, ds):
-  match h:
-    case Inl{Tuple{+e, _}}:
+  match me h:
+    case Inl{+e} _:
       Inl{nows(bs, G.Reg.start(), sa, 0, e, hs)}
-    case Inr{+g}:
-      Inr{g}
+    case Inr{_} Inl{Tuple{+e, _}}:
+      Inl{nows(bs, G.Reg.start(), sa, 0, e, hs)}
+    case Inr{Tuple{_, Tuple{_, Tuple{Tuple{+m0, _}, _}}}} Inr{Tuple{+g0, +g}}:
+      Inr{((m0, g0), g)}
 
 def out.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers, +k: Yo.Ask, +hr: U32, +al: U32, +tw: U32, +sh: U32, +sa: U32, +wb: U32, +ep: U32, +x: U32, +o: U32, +i: U32, +j: U32, +e0: {T.Code(G.Group.start(), 0, vs, bs) == Some{Me.St{L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs), bs}} : Mst()}, +fi: A.Areas.fine(RS(two)), +ru: L.Room(L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs)), +hb: L.Has.all(V.Un(De.Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs)), +aw: V.All(Bh.Words(hr, al, tw, Yo.Ask.num(k), sh), RS(two), 0, bs),
   +ce: V.All(Con{V.Cell{0n, G.Reg.start(), A.Num{sa}}, D.Words(r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7)}, RS(two), 0, bs), +cq: V.All(Bg2.Brd(b, wb, ep), RS(two), 0, bs), +oq: Either<&2, &2, {Bg.Same(wb, ep) == False{} : Bool}, {U32.and(wb, 29) == 0 : U32}>, +fs: Bw.Fits(Sl.Slice.size(two)), +hf: {Me.Read(bs, 0, Dt.Said(Y.Halves(two), G.At.free.said(), b)) == Some{f} : Maybe<&2, U32>}, +sm: Sw.Small(two), +me: Either<&2, &2, {sa == 0 : U32}, K.P2({U32.is_ne(sa, 0) == True{} : Bool}, K.P2({Me.Read(bs, 2, 0) == Some{x} : Maybe<&2, U32>}, V.All(To.Words(0n, 0, o, A.Num{0}, A.Num{0}), Bw.Tops(two), 0, bs)))>, +mi: R.Miss(Bh.Words(hr, al, tw, Yo.Ask.num(k), sh), RS(two), 0, i, j), +mj: De.Memory(two, sa, x, o, bs, i, j),
@@ -294,7 +296,7 @@ def out.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32,
   match h:
     case Tuple{+cs, Tuple{+a2, Tuple{+s2, Tuple{+run, Tuple{+ep2, Tuple{+aw2, Tuple{Tuple{+ns, +w2}, Tuple{+ws, Tuple{+ds, Tuple{+sf, Tuple{+rf, Tuple{+lv, Tuple{+wa, Tuple{+e, Tuple{+rw, Tuple{+hw, Tuple{+late, Tuple{+wt, _}}}}}}}}}}}}}}}}}}:
       +us = {L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs) : Vs()}
-      (ws, (ds, (sf, (rf, (lv, (wa, (first.is(vs, bs, us, ws, ds, e0, Equal.trans(Mst(), T.Code(G.Group.pass(), 0, us, bs), T.Code(Dt.Rest(), 0, L.Puts(V.Un(De.Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), RS(two)), us), cs), Some{Me.St{ws, ds}}, ep2, e)), (rw, (hw, (late, (watched(sa, bs, cs, ds, start.reg(two, sa, bs, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, ce), wt),
+      (ws, (ds, (sf, (rf, (lv, (wa, (first.is(vs, bs, us, ws, ds, e0, Equal.trans(Mst(), T.Code(G.Group.pass(), 0, us, bs), T.Code(Dt.Rest(), 0, L.Puts(V.Un(De.Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), RS(two)), us), cs), Some{Me.St{ws, ds}}, ep2, e)), (rw, (hw, (late, (watched(two, sa, x, o, bs, cs, ds, start.reg(two, sa, bs, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, ce), me, wt),
         (said(two, bs, ds, k, hr, al, tw, sh, a2, s2, aw, heard(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, a2, s2, fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, me, aw2), ns, w2),
           Bg2.pass.kept(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, i, j, fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, mi, mj)))))))))))))
 

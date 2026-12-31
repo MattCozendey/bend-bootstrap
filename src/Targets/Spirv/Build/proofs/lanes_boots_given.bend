@@ -131,3 +131,78 @@ def with.freed(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: 
 def given(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers, +size: U32, +fine: Fi.Fine(bs, two, size), +fs: Bw.Fits(Sl.Slice.size(two)), +cl: U32, +k: Yo.Ask, +sh: U32, +sa: U32, +wb: U32, +ep: U32, +x: U32, +o: U32, +kn: V.All(Knows(two, b, q, pc, kp, ax, sp, ac, cl), RS(two), 0, bs), +hk: V.Holds(1n, G.At.asks(), Yo.Ask.num(k), RS(two), 0, bs), +hs: V.Holds(1n, G.At.short(), sh, RS(two), 0, bs),
   +hsa: V.Holds(0n, G.Reg.start(), sa, RS(two), 0, bs), +br: V.All(Bg2.Brd(b, wb, ep), RS(two), 0, bs), +oq: Either<&2, &2, {Bg.Same(wb, ep) == False{} : Bool}, {U32.and(wb, 29) == 0 : U32}>, +me: Either<&2, &2, {sa == 0 : U32}, K.P2({U32.is_ne(sa, 0) == True{} : Bool}, K.P2({Me.Read(bs, 2, 0) == Some{x} : Maybe<&2, U32>}, V.All(To.Words(0n, 0, o, A.Num{0}, A.Num{0}), Bw.Tops(two), 0, bs)))>) -> All.given(two, b, q, tn, w, pc, kp, ax, sp, ac, bs):
   with.freed(two, b, q, tn, w, pc, kp, ax, sp, ac, bs, size, fine, fs, cl, k, sh, sa, wb, ep, x, o, kn, hk, hs, hsa, br, oq, me, freed(b, two, bs, size, fine, fs))
+
+# After the clock
+# ---------------
+
+# none of these words is the clock
+def Clear(+two: Nat, +r: Nat, +q: U32) -> Data:
+  {Nat.is_eq(Ap.Off(two, r, q), Ap.Off(two, 1n, 23)) == False{} : Bool}
+
+def Clears(ps: V.Cells(), +two: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{V.Cell{+r, +q, _}, rest}:
+      K.P2(Clear(two, r, q), Clears(rest, two))
+
+def clear(+two: Nat, +q: U32, +h: {Nat.is_eq(U32.to_nat(q), 23n) == False{} : Bool}) -> Clear(two, 1n, q):
+  Equal.trans(Bool, Nat.is_eq(Nat.add(Sl.Slice.links(two), U32.to_nat(q)), Nat.add(Sl.Slice.links(two), 23n)), Nat.is_eq(U32.to_nat(q), 23n), False{}, Ck.left(Sl.Slice.links(two), U32.to_nat(q), 23n), h)
+
+def fits.off(+two: Nat, +r: Nat, +q: U32, +fs: Bw.Fits(Sl.Slice.size(two)), +hq: {U32.is_lt(q, 128) == True{} : Bool}) -> Bw.Fits(Ap.Off(two, r, q)):
+  +x = Ap.Off(two, r, q)
+  Nu.fits.le(Nm.n32(), x, Sl.Slice.size(two), K.le.trans(x, 1n+x, Sl.Slice.size(two), K.le.succ(x, x, K.le.refl(x)), Ap.off.in(two, r, q, K.lt.le(U32.to_nat(q), 128n, No.lt.nat(q, 128, hq)))), fs)
+
+def after.one(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), +r: Nat, +q: U32, +x: U32, +hr: {Nat.is_lt(r, 2n) == True{} : Bool}, +hq: {U32.is_lt(q, 128) == True{} : Bool}, +n: Clear(two, r, q), h: V.Holds(r, q, x, RS(two), 0, bs)) -> V.Holds(r, q, x, RS(two), 0, cs):
+  Bs.cell(two, r, q, x, bs, cs, hr, Br.kept(bs, cs, two, Ap.Off(two, r, q), fs, fits.off(two, r, q, fs, hq), n, p), h)
+
+def after.all(ps: V.Cells(), +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), +i: {Ap.Ins(ps, Ln.Areas(Ln.Halves(two))) == True{} : Bool}, n: Clears(ps, two), h: V.All(ps, RS(two), 0, bs)) -> V.All(ps, RS(two), 0, cs):
+  match ps n h:
+    case Nil{} _ _:
+      Unit{}
+    case Con{V.Cell{+r, +q, +v}, +rest} Tuple{+a, more} Tuple{+b, mores}:
+      +rs = Ln.Areas(Ln.Halves(two))
+      +j = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Ins(rest, rs), i)
+      (after.one(two, bs, cs, fs, p, r, q, A.Real(v, RS(two)), K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), a, b), after.all(rest, two, bs, cs, fs, p, K.and.r(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Ins(rest, rs), i), more, mores))
+
+def freed.hold(+two: Nat, +bs: Mm.Buffers, +q: U32, +x: U32, +g: {A.Has(RS(two), 1n, q) == True{} : Bool}, h: {Me.Read(bs, 0, U32.add(A.First(RS(two), 1n), q)) == Some{x} : Maybe<&2, U32>}) -> V.Holds(1n, q, x, RS(two), 0, bs):
+  ((%Equal.sym(U32, U32.add(0, U32.add(A.First(RS(two), 1n), q)), U32.add(A.First(RS(two), 1n), q), Gr.zero.l(U32.add(A.First(RS(two), 1n), q))) : {Me.Read(bs, 0, _) == Some{x} : Maybe<&2, U32>}; h), g)
+
+def freed.back(+two: Nat, +bs: Mm.Buffers, +q: U32, +x: U32, h: V.Holds(1n, q, x, RS(two), 0, bs)) -> {Me.Read(bs, 0, U32.add(A.First(RS(two), 1n), q)) == Some{x} : Maybe<&2, U32>}:
+  match h:
+    case Tuple{+e, _}:
+      %Gr.zero.l(U32.add(A.First(RS(two), 1n), q)) : {Me.Read(bs, 0, _) == Some{x} : Maybe<&2, U32>}
+      e
+
+def after.freed(b: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), +f: U32, +h: {Me.Read(bs, 0, Dt.Said(Y.Halves(two), G.At.free.said(), b)) == Some{f} : Maybe<&2, U32>}) -> {Me.Read(cs, 0, Dt.Said(Y.Halves(two), G.At.free.said(), b)) == Some{f} : Maybe<&2, U32>}:
+  match b:
+    case True{}:
+      freed.back(two, cs, 108, f, after.one(two, bs, cs, fs, p, 1n, 108, f, {==}, {==}, clear(two, 108, {==}), freed.hold(two, bs, 108, f, {==}, h)))
+    case False{}:
+      freed.back(two, cs, 107, f, after.one(two, bs, cs, fs, p, 1n, 107, f, {==}, {==}, clear(two, 107, {==}), freed.hold(two, bs, 107, f, {==}, h)))
+
+def after.brd(b: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), +wb: U32, +ep: U32, +h: V.All(Bg2.Brd(b, wb, ep), RS(two), 0, bs)) -> V.All(Bg2.Brd(b, wb, ep), RS(two), 0, cs):
+  match b:
+    case True{}:
+      after.all(Bg2.Brd(True{}, wb, ep), two, bs, cs, fs, p, {==}, (clear(two, 114, {==}), (clear(two, 47, {==}), Unit{})), h)
+    case False{}:
+      after.all(Bg2.Brd(False{}, wb, ep), two, bs, cs, fs, p, {==}, (clear(two, 109, {==}), (clear(two, 47, {==}), Unit{})), h)
+
+def same(+bs: Mm.Buffers, +cs: Mm.Buffers, +i: U32, +j: U32, +x: U32, h: C.Kept(bs, cs, i, j), e: {Me.Read(bs, i, j) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(cs, i, j) == Some{x} : Maybe<&2, U32>}:
+  match h:
+    case Tuple{+k, _}:
+      Equal.trans(Maybe<&2, U32>, Me.Read(cs, i, j), Me.Read(bs, i, j), Some{x}, k, e)
+
+def after.mem(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), +sa: U32, +x: U32, +o: U32, h: Either<&2, &2, {sa == 0 : U32}, K.P2({U32.is_ne(sa, 0) == True{} : Bool}, K.P2({Me.Read(bs, 2, 0) == Some{x} : Maybe<&2, U32>}, V.All(To.Words(0n, 0, o, A.Num{0}, A.Num{0}), Bw.Tops(two), 0, bs)))>) -> Either<&2, &2, {sa == 0 : U32}, K.P2({U32.is_ne(sa, 0) == True{} : Bool}, K.P2({Me.Read(cs, 2, 0) == Some{x} : Maybe<&2, U32>}, V.All(To.Words(0n, 0, o, A.Num{0}, A.Num{0}), Bw.Tops(two), 0, cs)))>:
+  match h:
+    case Inl{+e}:
+      Inl{e}
+    case Inr{Tuple{+n, Tuple{+hx, Tuple{Tuple{+m0, +g0}, Tuple{Tuple{+m1, +g1}, Tuple{Tuple{+m2, +g2}, _}}}}}}:
+      Inr{(n, (same(bs, cs, 2, 0, x, Br.far(bs, cs, two, 2, 0, {==}, p), hx), ((same(bs, cs, 0, 54, 8192, Br.kept(bs, cs, two, 54n, fs, {==}, {==}, p), m0), g0), ((same(bs, cs, 1, 128, 0, Br.far(bs, cs, two, 1, 128, {==}, p), m1), g1), ((same(bs, cs, 1, 2046, o, Br.far(bs, cs, two, 1, 2046, {==}, p), m2), g2), Unit{})))))}
+
+# LEMMA: the clock is none of these words
+def after(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, v: Bs.Vals, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), h: Bs.Given(two, b, q, tn, w, pc, kp, ax, sp, ac, v, bs)) -> Bs.Given(two, b, q, tn, w, pc, kp, ax, sp, ac, v, cs):
+  match v h:
+    case Bs.Vals{+se, +rd, +cl, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +k, +hr, +al, +tw, +sh, +sa, +wb, +ep, +x, +o} Tuple{+wd, Tuple{+he, Tuple{+aw, Tuple{+ce, Tuple{+cq, Tuple{+oq, Tuple{+hf, +me}}}}}}}:
+      (after.all(De.Words(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), two, bs, cs, fs, p, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, (clear(two, 20, {==}), (clear(two, 21, {==}), (clear(two, 22, {==}), (clear(two, G.At.ready(), {==}), (clear(two, 44, {==}), (clear(two, 45, {==}), (clear(two, G.At.parity(), {==}), (clear(two, G.At.ground(), {==}), (clear(two, G.At.mode(), {==}), (clear(two, G.At.park(), {==}), (clear(two, G.At.class(), {==}), Unit{})))))))))))))))), wd), (after.all([V.Cell{1n, G.At.echo(), A.Num{0}}], two, bs, cs, fs, p, {==}, (clear(two, G.At.echo(), {==}), Unit{}), he), (after.all(Bh.Words(hr, al, tw, Yo.Ask.num(k), sh), two, bs, cs, fs, p, {==}, ({==}, ({==}, ({==}, (clear(two, G.At.asks(), {==}), (clear(two, G.At.short(), {==}), Unit{}))))), aw), (after.all(Con{V.Cell{0n, G.Reg.start(), A.Num{sa}}, D.Words(r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7)}, two, bs, cs, fs, p, {==}, ({==}, (clear(two, 64, {==}), (clear(two, 65, {==}), (clear(two, 66, {==}), (clear(two, 67, {==}), (clear(two, 68, {==}), (clear(two, 69, {==}), (clear(two, 70, {==}), (clear(two, 71, {==}), (clear(two, 72, {==}), (clear(two, 73, {==}), (clear(two, 74, {==}), (clear(two, 75, {==}), (clear(two, 76, {==}), (clear(two, 77, {==}), (clear(two, 78, {==}), (clear(two, 79, {==}), Unit{}))))))))))))))))), ce),
+        (after.brd(b, two, bs, cs, fs, p, wb, ep, cq), (oq, (after.freed(b, two, bs, cs, fs, p, f, hf), after.mem(two, bs, cs, fs, p, sa, x, o, me))))))))
