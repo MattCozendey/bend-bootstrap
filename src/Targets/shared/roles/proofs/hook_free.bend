@@ -34,6 +34,7 @@ import ../../../Wasm/tuning.bend as Tune
 import ../../../Spirv/tuning.bend as Stu
 import ../cut.bend as Cu
 import ./cut_ok.bend as Ck
+import ./state.bend as Sa
 import ./steps.bend as Sp
 
 def T(b: Bool) -> Data:
@@ -43,7 +44,7 @@ def T(b: Bool) -> Data:
 # --------
 
 def Fn.free(f: Nt.Fn) -> Bool:
-  Bool.not(Nt.Fn.is_eq(f, Cu.Hook.fn()))
+  Bool.not(Sa.Fn.is_hook(f))
 
 # no push of the code c has the name of the hook
 def Code.free(c: Fl.Code) -> Bool:
@@ -69,7 +70,7 @@ def Code.free(c: Fl.Code) -> Bool:
     case Fl.Code.norm{_, a}:
       Code.free(a)
     case Fl.Code.arm{_, _, _, a, b, c}:
-      Code.free(a) && Code.free(b) && Code.free(c)
+      Code.free(a) && (Code.free(b) && Code.free(c))
     case Fl.Code.more{_, a, b}:
       Code.free(a) && Code.free(b)
     case Fl.Code.num{_, _, a, b}:
@@ -97,12 +98,17 @@ def Code.free(c: Fl.Code) -> Bool:
     case Fl.Code.stuck{}:
       True{}
 
+def Block.free(b: Fl.Block) -> Bool:
+  match b:
+    case Fl.Block{_, _, _, c}:
+      Code.free(c)
+
 def Blocks.free(bs: List<&2, Fl.Block>) -> Bool:
   match bs:
     case Nil{}:
       True{}
-    case Con{Fl.Block{_, _, _, c}, rest}:
-      Code.free(c) && Blocks.free(rest)
+    case Con{b, rest}:
+      Block.free(b) && Blocks.free(rest)
 
 # the home is not that of the hook
 def Clear(+o: Nt.Home) -> Data:
@@ -239,7 +245,7 @@ def fork.free(f: Dr.Fork, +o: Fl.Code, +h: Fl.Code, +m: Fl.Code, a: T(Code.free(
     case Dr.Fork.mat{_, _}:
       two(Code.free(h), Code.free(m), b, c)
     case Dr.Fork.arm{_, _, _}:
-      two(Code.free(h) && Code.free(o), Code.free(m), two(Code.free(h), Code.free(o), b, a), c)
+      two(Code.free(h), Code.free(o) && Code.free(m), b, two(Code.free(o), Code.free(m), a, c))
     case Dr.Fork.num{_, _}:
       two(Code.free(h), Code.free(m), b, c)
 
@@ -975,7 +981,7 @@ def code.flat(c: Cd.Code, +o: Fa.Place, +cl: Clear(Place.home(o)), +env: Fa.Env(
       +env2 = Fa.Env.levels(r, 1n+n, env)
       +n2 = Nat.add(r, 1n+n)
       flat.apart(x0, bs, u, z => Fa.Flat.or(Fa.Code.flat(h, o, env2, n2, bs, u), bs2 => u2 => Fa.Code.flat(m, o, env, 1n+n, bs2, u2), ch => cm => Fl.Code.norm{x0, Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}}), b,
-        flat.or(Fa.Code.flat(h, o, env2, n2, bs, u), bs2 => u2 => Fa.Code.flat(m, o, env, 1n+n, bs2, u2), ch => cm => Fl.Code.norm{x0, Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}}, +x => +y => +i => +j => two(Code.free(x) && True{}, Code.free(y), two(Code.free(x), True{}, i, {==}), j), code.flat(h, o, cl, env2, n2, bs, u, b), +bs2 => +u2 => +j => code.flat(m, o, cl, env, 1n+n, bs2, u2, j)))
+        flat.or(Fa.Code.flat(h, o, env2, n2, bs, u), bs2 => u2 => Fa.Code.flat(m, o, env, 1n+n, bs2, u2), ch => cm => Fl.Code.norm{x0, Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}}, +x => +y => +i => +j => two(Code.free(x), Code.free(y), i, j), code.flat(h, o, cl, env2, n2, bs, u, b), +bs2 => +u2 => +j => code.flat(m, o, cl, env, 1n+n, bs2, u2, j)))
     case Cd.Code.rfl{+a, +c2}:
       +x = Fa.Atom.flat(env, a)
       flat.test(x, v => Fa.Val.is_rfl(v), bs, u, z => Fa.Code.flat(c2, o, env, n, bs, u), d => Fl.Code.rfl{x, d}, b, +d => +i => i, code.flat(c2, o, cl, env, n, bs, u, b))
