@@ -89,7 +89,7 @@ def Along(+as: Acts(), +bs: Acts()) -> Data:
 def Engine.is(l: Nat, +v: Mm.Buffers, +e: Hp.Eng) -> Data:
   match l:
     case 0n:
-      Gc.And(St.Counts(v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.most() : Nat})
+      Gc.And(St.Counts(True{}, v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.most() : Nat})
     case 1n+_:
       Unit
 

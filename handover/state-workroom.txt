@@ -1,4 +1,14 @@
 Track workroom: the pair proof, how a helper asks for room
+THE ONE LINK (the base for turnsend, linkgo, rolemsg, rolecall, lanesslice, link3, codec)
+- It joins: workroom 314de316f, turnsend 05c04b921, patches 1-4 of linkgo's handover/gifts (5 is not in it), are_named out of Va.Program.is_valid (rolemsg), scan_word 11441443, border and turn_border 19cb4bc0c, lanes_bodies of rolemsg c2f3ea53d,
+  and of link3: lanes_boots_act, lanes_areas, lanes_areas_real, lanes_ground, lanes_ground_start, young of lanes_boots_real.
+- A function of the program runs for any marks that have a host. Ss.ProgEnv = (has_host(ms) is True, Ic.ProgEnv): Ss.env.same3 for it, Ss.prog_env.same3 for Ic.ProgEnv.
+- The way of a lane (ins_hop, ins_walk, ins_turns, ruled_*) holds with and without a host: Md.Has.host(most) == has_host(n), Md.Max(most). host/walk.bend: `asked` has the premise that there is a host.
+- handover/tools/ins_hop and handover/tools/ruled write these files again from ins.bend and its parts: run ins_hop/gen.py, walk.py, turns.py, then ruled/gen.py after each change of one of them.
+- Judged, small books: each file under src/Targets/Spirv that imports a file changed by both sides (about 200): 0 refused, but for lanes_make and its parts, which src/main.bend does not reach, and op.has of walk_sel (shake.ts, see below).
+  The whole book of caf90af89 is built (398 MB). It is NOT judged.
+- For the review sweep, proven code before: what is named below, and scan_word, border, turn_border, lanes_bodies, lanes_boots_act, lanes_areas, lanes_ground, lanes_ground_start, lanes_turns, host/rule, host/cell, lane_start.
+
 THE LINK FOR LANES (Link/proofs; base wip/simspirv 5ed3ca6e6)
 - Part 1, 24 registers: valid.bend has the link's own validity (registers 0-7, 12-14, 17-23), state.bend Regs has the room for them (8-11 are blank: the counts of pages stand there). valid_lane.bend: the runtime of the lanes is valid but for Rt.turn.
 - Part 2, a lane without a host: Re.Mark.lane{} in the marks says that a lane among others reads the words; Re.Nums.has_host(n) is False then. St.Counts(w, ..): it reads 0 in both registers of the pages, and the buffer has q pages all the same.
