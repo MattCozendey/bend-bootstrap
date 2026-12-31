@@ -23,6 +23,7 @@ import ../../shared/reach.bend as R
 import ../../shared/roles/main.bend as Ma
 import ../../shared/roles/worker.bend as Wo
 import ../../shared/roles/proofs/steps.bend as Sp
+import ../../Spirv/proofs/roles_valid.bend as Rv
 import ../../shared/roles/proofs/valid_main.bend as Vm
 import ../../shared/roles/proofs/valid_work.bend as Vw
 import ../../shared/roles/proofs/valid_roles.bend as Vr
@@ -214,14 +215,11 @@ def spirv.low(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: 
   (a, b) = h
   (+n => +max => l => u => a(i)(rs)(n)(max)((l, u))(Nil{}), +us => +tr => +max => g => l => u => spirv.ends(src, q, p, i, rs, max, b(i)(rs)(us)(tr)(max)((l, u))(g)))
 
-def spirv.fine() -> F.Fine(Sl.Layout.role(St.layout()), Sl.Slots.of(St.layout())):
-  (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))), ({==}, ({==}, {==})))
-
 def spirv.helper.of(+q: Fs.Prog, +p: T.Bytes(), +ok: {Fs.Prog.is_ok(q) == True{} : Bool}, gd: V.T(Ck.Apart(q)) -> Sp.Run.good(~Wt.limits(), Ro.Run{q, p, Nil{}, Nil{}}), +b: T.Bytes(),
   h: Bound(Wo.Prog.worker(~St.layout(), ~St.limits(), ~Pt.pays(), q), b), lw: Sp.Work.law(~St.layout(), ~St.limits())) -> Spirv.role(b, q, p):
   (+src, h1) = h
   (+e, +made) = h1
-  +i => +rs => spirv.plain(Na.Prog.names(q), src, Vw.Depths(~St.limits(), q), b, False{}, q, p, i, rs, QSs.compiled.prog.of(src, Vw.Depths(~St.limits(), q), Sb.Locals.few(), b, Vr.worker(~St.layout(), ~St.limits(), {==}, spirv.fine(), q, ok, src, e), made),
+  +i => +rs => spirv.plain(Na.Prog.names(q), src, Vw.Depths(~St.limits(), q), b, False{}, q, p, i, rs, QSs.compiled.prog.of(src, Vw.Depths(~St.limits(), q), Sb.Locals.few(), b, Rv.worker(q, ok, src, e), made),
     spirv.low(src, q, p, i, rs, lw(src)(q)(p)(gd(Vr.worker.apart(~St.layout(), ~St.limits(), q, src, e)))(e)))
 
 # FACT
