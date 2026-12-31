@@ -1,0 +1,86 @@
+trusted_pair: what Bend has, what Lean says, and where the text trusts more than today. Track simfacts, 2026-12-31.
+NO LEAN HAS READ src/Solver/Pair.lean. There is none on our machines. CI judges it once, at the end.
+
+THE CHAIN IN BEND (src/Targets/Pair/proofs)
+ right.bend        the statements Wasm.is_right and Spirv.is_right: T.Right for the pair with the STEPS of the coordinator
+ ship_right.bend   Shipped: the same four laws for the run with a MODULE in place of the steps, for each module with Same (it says what the steps say to the inputs
+                   that it answered)
+ coord_same.bend   the turns of the steps, and what enough fuel of the module is
+ said.bend         reads:  the words that the main of the coordinator says (live.bend, talk.bend) are those of the steps, for up to 4,294,967,295 inputs
+                   Says:   ONE equation about ONE run: on the inputs that the module answered, its session says what main says. This is all that Lean has to give
+                   same, quiet:  from Says and the bound comes Same; from one trace of the coordinator's book comes a fuel with which the module is not short
+ trusted.bend      the four laws and quiet again, each word of them one def of this file (no copy of a template), for both helpers
+                   pairs:  for the bytes o that the main of src/pair.bend gives for a book p: o is empty, or it is main, the helper on WASM and the helper on SPIR-V, each
+                   after its size, and the four laws hold for both pairs with the ordinary module of p
+ Our solver, small books: said.bend 55,139 of 55,139 (one def of it was changed after that), trusted.bend with said.bend in it 56,280 of 56,280.
+ NOT THERE YET: pairs has the two statements of right.bend as premises. When both are defs with no premise, the last def of trusted.bend is
+   def pairs_are_right(+p: T.Bytes(), +m: Nat, +w: T.Bytes(), +made: {Bui.Bytes.build(m, p) == w : T.Bytes()}) -> Pairs(p, w, Pr.main(p)):
+     pairs(p, m, w, made, <the def of Wasm.is_right>, <the def of Spirv.is_right>)
+ Lean asks for it by this name and type.
+
+THE STATEMENTS THAT trusted_pair TAKES FROM THE BOOK (pairLaws in src/Solver/Pair.lean)
+ trusted.bend  pairs_are_right, Wasm.enough, Spirv.enough; and that Wasm.answered, Wasm.heard, Spirv.answered, Spirv.heard and Wasm.run_session (Wasm/Model/impl.bend)
+               have their types
+ with the defs of pairVersion: One, Two, Three, Four and Ships of both helpers, Pairs; what said.bend, live.bend, talk.bend (After), follows.bend (Said) and shipped.bend
+ (words, asks) say; main and Part.write of src/pair.bend
+ Order of the arguments of a run, everywhere: f (fuel of each step), g (fuel of the coordinator), v (its module), e (its engine), w (ordinary module), a (main), b (helper),
+ i, rs, d. One fuel f for both roles and the ordinary module; g is apart. The bound is are_few: at most U32.to_nat(4294967295) inputs.
+ The law terms in Pair.lean were compared by a script with the defs of the book that our front end wrote, for both helpers: they are equal.
+
+THE LEAN SIDE
+ src/Joining/generate.ts            the entry "Pair". It stops while pairs_are_right is not in the book
+ src/Joining/Generated/Pair.lean    the copy. Made HERE by a script that does what Defs.lean does, since there is no Lean. The script gave Sessions.lean again, def for def.
+                                    pairs_are_right was written from the type of pairs without its two premises. Run generate.ts before CI, and look that nothing changes
+ src/Solver/Pair.lean               trusted_pair. In src/Solver and not in src/Joining, as trusted_front: it uses the walk of names of src/Solver/Whole/Program.lean, and that
+                                    imports Joining, so src/Joining.lean could not import it
+ src/Joining/scripts/Trusted.lean   with COORDINATOR and PAIR (books of src/coordinator.bend and src/pair.bend) it checks pairLaws and Pair.missing. Without them it is as before
+ NOT DONE, since they are gates or frozen: tools/milestones.ts and tools/selfhost.ts have to pass COORDINATOR and PAIR; frozen/statements.txt needs the line
+ trusted_pair (and pair_result), frozen/laws.txt the laws that the owner wants.
+
+WHAT trusted_pair SAYS
+ seed.wasm writes v for the coordinator, u for src/pair.bend and w for a book bk. u gives o for bk. Then o is empty, or it holds a, b and c, and for both pairs:
+ 1 what the pair gives is what bk gives (halt or yield, with all requests)
+ 2 when bk gives a trace, the pair gives it, or a limit of the ordinary module, or the coordinator was short of fuel and the run gave nothing (Short)
+ 3 with the memory of README 3.1 for the ordinary module, and an open engine for it, the pair gives the trace, or Short
+ 4 it never comes to what the models do not cover
+ 5 for each run there is a fuel g of the coordinator, for all its engines of a size, with which there is no Short
+ pair_result: for a run with no requests, 1 is about bk itself with all its defs.
+
+POINTS FOR THE OWNER: where this text trusts more than today, or says less than one may think
+A. New here
+ 1  THE ORDINARY MODULE IS NOT THE ONE OF THE FILE. The theorem wants w from seed.wasm on the same bytes as main and the helper. tools/compile.ts puts the module of
+    front.wasm (command M) in the .pair file, made of another writing of the book, and only the roles come from seed.wasm. So the theorem does not reach the ordinary
+    module of a real .pair file. trusted_front does, but alone. Way out: compile.ts writes the ordinary module of a pair with seed.wasm, from the bytes that it gives to pair.bend.
+ 2  THE BYTES OF THE PROGRAMS. The theorem speaks of write (prune ..), what Lean's writer makes of a book. For the coordinator (tools/selfhost.ts) and for src/pair.bend
+    (tools/compile.ts) the bytes come from our own front end (REACH, command R), and nothing compares them with Lean's. The server and front.wasm have Write.lean there. Way out:
+    selfhost.ts writes these two books with src/Book/scripts/Write.lean, as it does main.book.
+ 3  THE BOUND. 1 to 4 hold for runs in which the coordinator answers at most 4,294,967,295 inputs (Small). After more it gives no result, and by reading the host then runs
+    the ordinary program. No law says it.
+ 4  THE FUEL OF THE COORDINATOR is one for each run, not one for all drivers of a size. So "with enough memory it gives the answer" has "or Short" in it, and 5 says for each
+    run that Short goes away. The machines and the ordinary module have one fuel for all drivers of a size, as today.
+ 5  THE STATEMENT USES WORDS OF BEND. Its runs are those of trusted.bend's ship, stop, answered, is_enough, .. The Lean check compares the names and types of these, and the
+    defs of the laws, but not the bodies of the models (raw.bend, instances.bend, make.bend, target.bend). It is so today for the models of WASM and SPIR-V, where
+    frozen/laws.txt holds them. So laws.txt needs lines whose defs reach raw.bend, instances.bend, Model/target.bend, Model/shipped.bend and right.bend, or a change of them is not seen.
+ 6  TWO FILES UNDER proofs/ ARE NOW PART OF A STATEMENT: trusted.bend and said.bend (and ship_right.bend by them). One must read them as one reads a spec.
+ 7  HOW THE FILE IS CUT. The theorem gives the bytes o as Part.write(a, Part.write(b, Part.write(c, Nil))). That run.ts finds the same a, b and c in the file is trusted. A size is
+    a U32, so a program of 4 GB or more would be cut wrong; no module can give so many bytes.
+ 8  THE BOOK WITHOUT THE DEFS THAT NEVER RUN. For runs with requests 1 to 5 are about prune bk, the book that was compiled; for a run with no request also about bk (pair_result).
+    trusted_binary says it for bk, for runs with no request only. That prune keeps sessions too has no theorem.
+ 9  A SECOND RUN OF MAIN. When the coordinator or a role gives up, the ordinary program runs from its start, on the answers that the host kept (raw.bend, restore). A user sees each
+    request once because raw.ts keeps them: that is in the model of the host, and trusted for raw.ts.
+ 10 Generated/Spirv.lean IS OLD, apart from the pair: Spirv.Round has a new field in the model of this branch, and the copy does not have it. generate.ts must run again, and
+    frozen/statements.txt has no line about SPIR-V, so none changes by it.
+ 11 frozen/laws.txt STILL HAS OLD NAMES (Compiler_2f_Wasm_2f_spec.., Compiler_2f_Spirv_2f_spec..): these files are in Targets now, so BendLaws.lean will not find those laws until the
+    lines are written again.
+B. From right.bend, as it stands (sent before; 1 is closed now)
+ 1  CLOSED by trusted.bend and Pair.lean: right.bend speaks of the coordinator's steps, and run.ts runs bin/coordinator.wasm.
+ 2  WHICH CALLS. README 3.3 says "every choice of which calls are given". The driver has what the clocks show and which machines are lost; which call goes out is decided by our one
+    coordinator. Every choice is in Pair.is_role (nest.bend), not in right.bend.
+ 3  "ANY TWO TARGETS, pairs included", and memory "never, between steps, always": right.bend has two pairs, WASM with WASM and WASM with SPIR-V, both with no shared memory. The rest is
+    only in Pair.is_role.
+ 4  TIME. For each number of clock answers there is one fuel. That a pair whose helper never answers comes to an end is not said.
+ 5  MEMORY. "Enough" asks only the ordinary engine to be open and large enough. On a real machine main and the helper use memory at the same time; the model gives each its own.
+ 6  BAD ENDS. An out_of_memory carries no requests. That those before it were right follows from the same run with fewer answers (it ends with yield), but no line says so.
+ 7  NO RESULT. When the book gives no trace, the law says only: no wrong result, never unsupported. A trap or no_result is allowed there, as for the other targets.
+ 8  NO PAIR. make.bend gives None: right.bend is silent. trusted_pair says that o is empty then, and run.ts runs the ordinary module.
+TRUSTED, outside of every law, as before: raw.ts and the machines do what the models say; the layout of the .pair file; exit code and texts in run.ts.

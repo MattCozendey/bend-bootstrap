@@ -145,6 +145,33 @@ const VERSIONS: readonly Version[] = [
     types: { "Front/Gate/spec": ["a_module_comes_from_a_good_part"] },
     apart: true,
   },
+  {
+    // what trusted_pair takes from the book (src/Solver/Pair.lean): the laws of the pair that ships, for both helpers, and what
+    // the main of its coordinator says
+    file: "Pair",
+    name: "pairVersion",
+    files: ["Targets/Pair/live"],
+    defs: {
+      pair: ["Part.write", "main"],
+      "Targets/shared/target": ["Bytes"],
+      "Targets/Pair/talk": ["After"],
+      "Targets/Pair/Model/follows": ["Said.arms", "Said"],
+      "Targets/Pair/Model/shipped": ["words", "asks"],
+      "Targets/Pair/proofs/said": ["Bs", "Said", "Live.said", "Main.said", "Session.said", "Module.said", "Book.gives"],
+      "Targets/Pair/proofs/trusted": [
+        ...["Bs", "Pairs"],
+        ...["Wasm", "Spirv"].flatMap((side) => ["One", "Two", "Three", "Four", "Ships"].map((name) => `${side}.${name}`)),
+      ],
+    },
+    types: {
+      "Targets/Wasm/Model/impl": ["Wasm.run_session"],
+      "Targets/Pair/proofs/trusted": [
+        "pairs_are_right",
+        ...["Wasm", "Spirv"].flatMap((side) => ["answered", "heard", "enough"].map((name) => `${side}.${name}`)),
+      ],
+    },
+    apart: true,
+  },
 ];
 // the files whose names Trusted.lean has without their prefix, as the Lean versions of our code have them
 const STRIPPED = ["Shared/shared", "Book/impl", "Eval/impl", "Targets/Wasm/Model/impl", "Program/impl", "Targets/Wasm/impl"];

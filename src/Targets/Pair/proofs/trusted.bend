@@ -1,8 +1,8 @@
-# What trusted_pair (src/Joining/Pair.lean) takes from this book
+# What trusted_pair (src/Solver/Pair.lean) takes from this book
 # ==============================================================
 #
 # The four laws of the pair that ships and the lemma on its fuel, in the form that Lean needs: each def that they name is one def of this file and no copy of a
-# template, and what they ask of the module of the coordinator is one equation about one run (Says of trusted_said.bend). LEMMA ships: they hold for each pair that
+# template, and what they ask of the module of the coordinator is one equation about one run (Says of said.bend). LEMMA ships: they hold for each pair that
 # src/pair.bend makes, with the ordinary module of the book. PREMISES of it: the two statements of ../right.bend.
 
 import Base
@@ -29,7 +29,7 @@ import ../right.bend as R
 import ./right_top.bend as To
 import ./ship_right.bend as S
 import ./coord_same.bend as C
-import ./trusted_said.bend as D
+import ./said.bend as D
 
 def Bs() -> Data:
   List<&2, T.Bytes()>

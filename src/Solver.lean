@@ -6,6 +6,7 @@ import Solver.Generated.Turns
 import Solver.Generated.Version
 import Solver.Generated.Whole
 import Solver.Laws
+import Solver.Pair
 import Solver.Pieces
 import Solver.Proved
 import Solver.Renamed

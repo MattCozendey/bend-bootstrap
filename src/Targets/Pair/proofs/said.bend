@@ -1,7 +1,7 @@
 # What the program of the coordinator says
 # ========================================
 #
-# For Lean (src/Joining/Pair.lean), which has the runs of src/coordinator.bend as a program, and not its text. Live.said reads the words of that program
+# For Lean (src/Solver/Pair.lean), which has the runs of src/coordinator.bend as a program, and not its text. Live.said reads the words of that program
 # from its main (../live.bend). LEMMA reads: they are the words of the steps, for up to 4,294,967,295 inputs. Says is the one equation that Lean has to give for
 # a run of the pair: on the inputs that the module answered, its session says what main says. LEMMAS same and quiet: then ship_right.bend has what it asks for.
 
@@ -133,10 +133,10 @@ def same(~H: Data, ~machine: Nat -> T.Bytes() -> H -> I.X, +f: Nat, +g: Nat, +v:
 # Enough fuel for one run
 # -----------------------
 
-# what the book p gives for the inputs as
+# what the book p gives for the inputs as. A program with no input says nothing, which is a trace
 def Book.gives(+p: T.Bytes(), as: Bs(), ns: List<&2, Nat>) -> Maybe<&2, Sn.Session.Trace>:
   match as:
-    case Nil{}: None{}
+    case Nil{}: Some{Sn.Session.Trace.halt{Nil{}, Nil{}}}
     case Con{a, rest}: Sn.Session.gives(p, a, rest, ns)
 
 # the inputs that the steps hear in a run of the pair, when nothing stops them
@@ -144,15 +144,10 @@ def Heard(~H: Data, ~machine: Nat -> T.Bytes() -> H -> I.X, +f: Nat, +w: T.Bytes
   +D = {S.Drive(~H, ~machine, f, a, b, d) : Tg.Driver}
   Sh.heard(Tg.rounds(f), Tg.plan(f, w, i, rs, D), Tg.Driver.seen(D))
 
-def is_none(m: Maybe<&2, Sn.Session.Trace>) -> Bool:
-  match m:
-    case None{}: True{}
-    case Some{_}: False{}
-
 def quiet.at(as: Bs(), +m: Nat, +p: T.Bytes(), +f: Nat, +w: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +d: Tg.Driver, +z: Word(64n), +ns: List<&2, Nat>, +tr: Sn.Session.Trace,
   +hears: {Sh.heard(Tg.rounds(f), Tg.plan(f, w, i, rs, d), Tg.Driver.seen(d)) == as : Bs()}, +gives: {Book.gives(p, as, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> C.Quiet(f, To.Module(m, p), w, i, rs, d, z):
   match as:
-    case Nil{}: K.ff(C.Quiet(f, To.Module(m, p), w, i, rs, d, z), Equal.cong(Maybe<&2, Sn.Session.Trace>, Bool, q => is_none(q), Some{tr}, None{}, Equal.sym(Maybe<&2, Sn.Session.Trace>, None{}, Some{tr}, gives)))
+    case Nil{}: (0n, +e => ez => (%Equal.sym(Bs(), Sh.heard(Tg.rounds(f), Tg.plan(f, w, i, rs, d), Tg.Driver.seen(d)), Nil{}, hears) : {Sh.is_done(F.Cut.last(Sh.says(_, Mo.Module.new{0n, To.Module(m, p), e}))) == True{} : Bool}; {==}))
     case Con{+x, +xs}: C.quiet.fuel(f, To.Module(m, p), w, i, rs, d, z, x, xs, tr, hears, To.failure(m, p)(x)(xs)(ns)(tr)(z)(gives))
 
 # LEMMA: when the book p gives a trace for the inputs of the steps in this run, there is a fuel with which its module does not stop for want of it
