@@ -46,6 +46,8 @@ import ./call_spec.bend as C
 import ./cut_real.bend as Cr
 import ./home_found.bend as Hf
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 def Cuts() -> Data:
   List<&2, Cu.Cut>
@@ -376,11 +378,11 @@ def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.L
 # with the numbers of the targets, so that the solver sees them
 def wasm(+src: Rup.Source, +q: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(q)), +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}, +u: Nt.Fn, +g: Nt.Fn, +k: Nat, +h: C.Cuts.has(Rf.Prog.cuts(q, Cu.End.value{}), u, g, k)) ->
   Cut.is(Fs.Prog.blocks(q), Fs.Prog.blocks(Rf.Prog.stubbed(Rf.Flow(~Tune.limits(), q, Cu.End.value{}))), Rf.Src.funs(~Tune.layout(), src), u, g):
-  main(~Tune.layout(), ~Tune.limits(), {==}, src, q, ok, e, u, g, k, h)
+  main(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), src, q, ok, e, u, g, k, h)
 
 def spirv(+src: Rup.Source, +q: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(q)), +e: {Ma.Prog.main(~Stu.layout(), ~Stu.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}, +u: Nt.Fn, +g: Nt.Fn, +k: Nat, +h: C.Cuts.has(Rf.Prog.cuts(q, Cu.End.value{}), u, g, k)) ->
   Cut.is(Fs.Prog.blocks(q), Fs.Prog.blocks(Rf.Prog.stubbed(Rf.Flow(~Stu.limits(), q, Cu.End.value{}))), Rf.Src.funs(~Stu.layout(), src), u, g):
-  main(~Stu.layout(), ~Stu.limits(), {==}, src, q, ok, e, u, g, k, h)
+  main(~Stu.layout(), ~Stu.limits(), Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), src, q, ok, e, u, g, k, h)
 
 def hook.wasm(+src: Rup.Source, +st: Bls(), +ps: List<&2, Fs.Part>, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), Fs.Prog{st, ps}) == Some{src} : Maybe<&2, Rup.Source>}) -> Is(Rf.Src.funs(~Tune.layout(), src), Cu.Hook.fn(), Ma.Fun.answer(Ba.At(Se.Home.funs(~Tune.limits(), st)), Sl.Slots.of(Tune.layout()))):
-  hook(~Tune.layout(), ~Tune.limits(), {==}, src, st, ps, ok, e)
+  hook(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), src, st, ps, ok, e)

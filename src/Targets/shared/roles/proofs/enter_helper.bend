@@ -338,6 +338,9 @@ def fix.layout(-z: Rt.Layout, -q: Gc.Lim, -max: Nat, -st: Ek.Bls(), -ps: List<&2
   (f, _) = h
   f
 
+def lay.is(+y: Rt.Layout) -> {Sl.Layout.role(y) == Ef.Lay(y) : Rt.Layout}:
+  {==}
+
 # the state before the row
 def state.got(any: Alloc.any(), late: Collect.any(), +y: Rt.Layout, +fits: Fits(y), +fine: Gc.Layout.fine(Ef.Lay(y)), +max: Nat, +st: Ek.Bls(), +ps: List<&2, Fs.Part>, +gs: Cr.Fs(), +u: Nat, +has: Has(y, u, gs), +cs: List<&2, Cu.Cut>, +q: Fs.Prog, run: Ro.Run, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +s: Nt.State,
   h: Gc.Alt(Gc.And(Sa.Role.starts(y, max, False{}, run, t, s), {us == Nil{} : Ro.Table(Pa.Offer)}), Gc.And(Sa.Work.talk(t), Sa.Work.is_at(Sa.Role{Ek.Fix(Ef.Lay(y), max, st, ps), gs, u, Sl.Slots.of(y), cs, q}, t, s, us))), +bs: T.Bytes(), +some: Gc.Le(1n, By.len(bs)), +n: Nat) ->
@@ -369,7 +372,7 @@ def role.enter(~memory: Rt.Layout, ~limits: Cfg.Limits, any: Alloc.any(), late: 
       +e2 = Rf.Homes(~limits, ps, Cu.End.call{})
       +has = {(Eu.linked(~memory, ~limits, Fs.Prog{s0, ps}, src, e), Eu.collects(u, memory, Nm.Prog.names(p), Wo.Cuts.parts(cs, Nm.Prog.names(p)), gs, own)) : Has(memory, u, gs)}
       Ew.way(~memory, src, gs, funs.same(~memory, src), Ef.Lay(memory), ss, x => At(Role.of(~memory, ~limits, p, src, max), t, us, x), 6n+Enough(max), n, st,
-        _ => state.got(any, late, memory, fits, fix.layout(Ef.Lay(memory), Gc.Lim.none{}, max, e1, e2, fix), max, e1, e2, gs, u, has, cs, p, run, t, us, st, h, bs, row.some(ss), n))
+        _ => state.got(any, late, memory, fits, (%lay.is(memory) : Gc.Layout.fine(_); fix.layout(Sl.Layout.role(memory), Gc.Lim.none{}, max, e1, e2, fix)), max, e1, e2, gs, u, has, cs, p, run, t, us, st, h, bs, row.some(ss), n))
 
 # the same with the parts of the role by their names
 def enter.role(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, q: Fs.Prog, +ss: List<&2, Ro.Say<T.Bytes()>>, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +n: Nat, +st: Nt.State,

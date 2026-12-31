@@ -19,8 +19,8 @@ def layout() -> Gc.Layout.fine(Ss.Layout.role(Tune.layout())):
 # FACTS: the main that offers calls, and the helper
 def main(+p: Fs.Prog, +ok: R.T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
   R.Role.fine(R.Main.role(~Tune.layout(), ~Tune.limits(), p, src, q, max)):
-  R.main(~Tune.layout(), ~Tune.limits(), layout(), p, ok, src, e, q, max)
+  R.main(~Tune.layout(), ~Tune.limits(), p, R.layout.at(~Tune.layout(), Tune.layout(), {==}, layout()), ok, src, e, q, max)
 
 def worker(+p: Fs.Prog, +ok: R.T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
   R.Role.fine(R.Work.role(~Tune.layout(), ~Tune.limits(), p, src, q, max)):
-  R.worker(~Tune.layout(), ~Tune.limits(), layout(), p, ok, src, e, q, max)
+  R.worker(~Tune.layout(), ~Tune.limits(), p, R.layout.at(~Tune.layout(), Tune.layout(), {==}, layout()), ok, src, e, q, max)

@@ -52,6 +52,7 @@ import ./valid_main_homes.bend as Mh
 import ./valid_main_rt.bend as Tm
 import ./valid_role.bend as R
 import ./valid_roles.bend as Vr
+import ./layout_fits.bend as Lf
 import ./valid_work.bend as Vw
 import ./valid_work_rt.bend as Tw
 import ./work_row_spec.bend as Ws
@@ -82,8 +83,8 @@ def labels.few(ns: Nm.Names, h: {Nm.Names.are_few(ns) == True{} : Bool}) -> Ns.N
 def names.fine(+p: Fs.Prog, +h: {Nm.Names.are_few(Nm.Prog.names(p)) == True{} : Bool}) -> Ns.Names.fine(Nm.Prog.names(p)):
   Ns.names.fine(p, labels.few(Nm.Prog.names(p), h))
 
-# what the memory y of a target gives
-def Fits(+y: Rt.Layout) -> Data:
+# what the memory y of a target gives. y is erased, so the kernel does not write out its numbers in this type
+def Fits(-y: Rt.Layout) -> Data:
   Gc.And(V.T(Lm.Layout.fits(Sl.Layout.role(y))), Gc.And(Gc.Layout.fine(Sl.Layout.role(y)), Gc.And(Ws.Slots.fit(y), Me.Slots.below(Sl.Slots.of(y), Sl.Layout.role(y)))))
 
 # The functions of a role
@@ -101,12 +102,23 @@ def own.in(+r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +ps: List<&2, Nt.P
     case Tuple{+n, _}:
       own.of(r, rs, ss, gl, ps, hs, m, num, Ba.names(r, rs, ss, gl, ps, hs, l, same, num, n, gh))
 
+# the functions of a source are one list, for the kernel: in Funs.in it would write out the list again for each function
+def main.list(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: Pts(), +b: Nat, +ns: Nm.Names) -> {Ba.All(Tm.Funs(b, memory), ss, Vm.Gl(b, memory, ns), Vm.Hs(~limits, ps, b, memory, ns)) == Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, ss, ps, b, ns)) : Funs()}:
+  {==}
+
+def main.cats(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: Pts(), +b: Nat, +ns: Nm.Names) -> {Rf.Fcat(Rf.Fcat(Tm.Funs(b, memory), Rf.Fcat(ss, Vm.Gl(b, memory, ns))), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns))) == Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, ss, ps, b, ns)) : Funs()}:
+  {==}
+
+def work.list(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: Pts(), +b: Nat, +ns: Nm.Names) -> {Ba.All(Tw.Funs(b, memory), ss, Vw.Gl(b, memory, ns, Vw.Qs(ps, ns)), Vw.Hs(~limits, ps, b)) == Rf.Src.funs(~memory, Vw.Source(~memory, ~limits, ss, ps, b, ns)) : Funs()}:
+  {==}
+
 def main.in(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.Layout.role(memory))), +st: List<&2, Fl.Block>, +ps: Pts(), +ns: Nm.Names, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +a: V.T(Ck.Apart(Fs.Prog{st, ps}))) ->
   Gc.Funs.in(Vm.Gl(Ba.At(Se.Home.funs(~limits, st)), memory, ns), Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, Se.Home.funs(~limits, st), ps, Ba.At(Se.Home.funs(~limits, st)), ns))):
   +ss = Se.Home.funs(~limits, st)
   +b = Ba.At(ss)
   +e = {Cu.End.value{} : Cu.End}
   +z = Sl.Layout.role(memory)
+  %main.list(~memory, ~limits, ss, ps, b, ns) : Gc.Funs.in(Vm.Gl(b, memory, ns), _)
   own.in(Rt.Runtime.funs.of(z), Tm.Funs(b, memory), ss, Vm.Gl(b, memory, ns), H.Was(~limits, ps, e), Vm.Hs(~limits, ps, b, memory, ns), {==}, {==}, Tm.same(b, memory), Vm.numbers(b, memory, ns),
     Vr.ordinary(~limits, z, fits, Fs.Prog{st, ps}, e, Ck.more(Fs.Prog{st, ps}, e, ok, a)),
     H.grown(~limits, Mh.Sites(~limits, ps, 0n, b, Vm.Size(b, ns), ns), ps, e, Ma.Fun.answer(b, Sl.Slots.of(memory)), {==}, Mh.grown(~limits, ps, 0n, b, Vm.Size(b, ns), ns)))
@@ -117,6 +129,7 @@ def work.in(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(S
   +b = Ba.At(ss)
   +e = {Cu.End.call{} : Cu.End}
   +z = Sl.Layout.role(memory)
+  %work.list(~memory, ~limits, ss, ps, b, ns) : Gc.Funs.in(Vw.Gl(b, memory, ns, Vw.Qs(ps, ns)), _)
   own.in(Rt.Runtime.funs.of(z), Tw.Funs(b, memory), ss, Vw.Gl(b, memory, ns, Vw.Qs(ps, ns)), H.Was(~limits, ps, e), Vw.Hs(~limits, ps, b), {==}, {==}, Tw.same(b, memory), Vw.numbers(b, memory, ns, Vw.Qs(ps, ns)),
     Vr.ordinary(~limits, z, fits, Fs.Prog{st, ps}, e, Ck.more(Fs.Prog{st, ps}, e, ok, a)),
     H.grown(~limits, Cu.Parts.funs(~limits, ps), ps, e, Wo.Fun.reply(b, Tu.pays()), {==}, R.grown.refl(Cu.Parts.funs(~limits, ps))))
@@ -153,9 +166,13 @@ def main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: List<&2, Fl.Block>, 
     case True{} e:
       +ss = Se.Home.funs(~limits, st)
       +b = Ba.At(ss)
+      +all = {Rf.Fcat(Rf.Fcat(Tm.Funs(b, memory), Rf.Fcat(ss, Vm.Gl(b, memory, ns))), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns))) : Funs()}
+      +cats = {main.cats(~memory, ~limits, ss, ps, b, ns) : {all == Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, ss, ps, b, ns)) : Funs()}}
+      +h2 = {(%Equal.sym(Funs(), all, Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, ss, ps, b, ns)), cats) : Gc.Funs.in(Vm.Gl(b, memory, ns), _); h) : Gc.Funs.in(Vm.Gl(b, memory, ns), all)}
       Rf.src.some(Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Vm.Blocks(b, ns)), src, r => Main.funs(memory, ns, b, s2, qs, Rf.Src.funs(~memory, r)), e,
         (%Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Main.funs(memory, ns, b, s2, qs, Rf.Src.funs(~memory, _));
-          main.has(b, memory, ns, s2, qs, Rf.Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns)), K.le.of_zero(R.Len(ss)), h)))
+          (%cats : Main.funs(memory, ns, b, s2, qs, _);
+            main.has(b, memory, ns, s2, qs, Rf.Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns)), K.le.of_zero(R.Len(ss)), h2))))
     case False{} e:
       K.none.some(Rup.Source, Main.funs(memory, ns, Ba.At(Se.Home.funs(~limits, st)), s2, qs, Rf.Src.funs(~memory, src)), src, e)
 
@@ -195,7 +212,7 @@ def main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: 
       +ns = Nm.Prog.names(q)
       +s2 = Se.Home.blocks(~limits, st)
       +fn = {Cu.End.value{} : Cu.End}
-      +fine = {Rf.main(~memory, ~limits, lay, q, ok, src, e, Gc.Lim.none{}, max) : Rf.Role.fine(Rf.Main.role(~memory, ~limits, q, src, Gc.Lim.none{}, max))}
+      +fine = {Rf.main(~memory, ~limits, q, lay, ok, src, e, Gc.Lim.none{}, max) : Rf.Role.fine(Rf.Main.role(~memory, ~limits, q, src, Gc.Lim.none{}, max))}
       main.join(~memory, ~limits, src, max, st, ps, p, i, rs, good, e, slots, below, fine,
         names.fine(q, K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), Cn.built(st, ps, Cu.End.value{}, K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)),
         main.with(~memory, ~limits, st, ps, ns, List.append(&2, Fl.Block, s2, Sa.Stubs(Sb.Next(s2))), Rf.Homes(~limits, ps, fn), Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, main.in(~memory, ~limits, fit, st, ps, ns, ok, K.and.l(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), e))
@@ -220,7 +237,7 @@ def work.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: 
       +q = {Fs.Prog{st, ps} : Fs.Prog}
       +ns = Nm.Prog.names(q)
       +n1 = {K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few) : {Nm.Names.are_few(ns) == True{} : Bool}}
-      work.join(~memory, ~limits, src, max, st, ps, p, i, rs, good, e, slots, Rf.worker(~memory, ~limits, lay, q, ok, src, e, Gc.Lim.none{}, max), names.fine(q, n1), Cn.built(st, ps, Cu.End.call{}, n1),
+      work.join(~memory, ~limits, src, max, st, ps, p, i, rs, good, e, slots, Rf.worker(~memory, ~limits, q, lay, ok, src, e, Gc.Lim.none{}, max), names.fine(q, n1), Cn.built(st, ps, Cu.End.call{}, n1),
         work.with(~memory, ~limits, st, ps, ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, work.in(~memory, ~limits, fit, st, ps, ns, ok, K.and.l(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), e))
 
 # FACT: Main.built.law of steps.bend
@@ -244,20 +261,25 @@ def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: R
 # With the numbers of the targets
 # -------------------------------
 
+# as fits.at of valid_big.bend
+def fits.at(~memory: Rt.Layout, +y: Rt.Layout, +e: {y == memory : Rt.Layout}, h: Fits(y)) -> Fits(memory):
+  %e : Fits(_)
+  h
+
 def fits.wasm() -> Fits(Tune.layout()):
-  ({==}, (Rf.layout.wasm(), (({==}, ({==}, {==})), ({==}, ({==}, {==})))))
+  (Lf.wasm(), (Rf.layout.wasm(), (({==}, ({==}, {==})), ({==}, ({==}, {==})))))
 
 def fits.spirv() -> Fits(Stu.layout()):
-  ({==}, (Gl.fine(Sl.Layout.role(Stu.layout()), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (({==}, ({==}, {==})), ({==}, ({==}, {==})))))
+  (Lf.spirv(), (Gl.fine(Sl.Layout.role(Stu.layout()), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (({==}, ({==}, {==})), ({==}, ({==}, {==})))))
 
 def main.wasm() -> Sp.Main.built.law(~Tune.layout(), ~Tune.limits()):
-  src => max => q => p => i => rs => good => e => main(~Tune.layout(), ~Tune.limits(), fits.wasm(), src, max, q, p, i, rs, good, e)
+  src => max => q => p => i => rs => good => e => main(~Tune.layout(), ~Tune.limits(), fits.at(~Tune.layout(), Tune.layout(), {==}, fits.wasm()), src, max, q, p, i, rs, good, e)
 
 def worker.wasm() -> Sp.Work.built.law(~Tune.layout(), ~Tune.limits()):
-  src => max => q => p => i => rs => good => e => worker(~Tune.layout(), ~Tune.limits(), fits.wasm(), src, max, q, p, i, rs, good, e)
+  src => max => q => p => i => rs => good => e => worker(~Tune.layout(), ~Tune.limits(), fits.at(~Tune.layout(), Tune.layout(), {==}, fits.wasm()), src, max, q, p, i, rs, good, e)
 
 def main.spirv() -> Sp.Main.built.law(~Stu.layout(), ~Stu.limits()):
-  src => max => q => p => i => rs => good => e => main(~Stu.layout(), ~Stu.limits(), fits.spirv(), src, max, q, p, i, rs, good, e)
+  src => max => q => p => i => rs => good => e => main(~Stu.layout(), ~Stu.limits(), fits.at(~Stu.layout(), Stu.layout(), {==}, fits.spirv()), src, max, q, p, i, rs, good, e)
 
 def worker.spirv() -> Sp.Work.built.law(~Stu.layout(), ~Stu.limits()):
-  src => max => q => p => i => rs => good => e => worker(~Stu.layout(), ~Stu.limits(), fits.spirv(), src, max, q, p, i, rs, good, e)
+  src => max => q => p => i => rs => good => e => worker(~Stu.layout(), ~Stu.limits(), fits.at(~Stu.layout(), Stu.layout(), {==}, fits.spirv()), src, max, q, p, i, rs, good, e)

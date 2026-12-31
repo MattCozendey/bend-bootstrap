@@ -156,11 +156,15 @@ def Phi(+k: Nat, cs: List<&2, Ne.Choice>, j: Nat, +w: Bool, +l: L.Link) -> Nat:
 def Inv(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +k: Nat, +r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +y: Ne.Both<A, B>, +v: Ro.Talk) -> Type:
   Sigma<Nat, j => Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Pl.Begin(w, a, b), n, n, Some{j}, r, True{}, dd, ns, y, v) & Ps.Le(Phi(k, Ne.Both.choices(~A, ~B, y), j, Oh.waits(v), Ne.Both.link(~A, ~B, y)), n)>
 
+def most.names(+w: Bool, +l1: L.Link, +l: L.Link, +m: Nat, el: {l1 == l : L.Link}, h: Tu.Le(Pf.rank(w, l1), m)) -> Ps.Le(Pf.rank(w, l), m):
+  %el : Ps.Le(Pf.rank(w, _), m)
+  h
+
 def rank.most(+k: Nat, ek: {Bd.most(Hl.top()) == k : Nat}, +r: Ro.Run, +ns: Bo.Names, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), q: Opens(r, ns, t, l, h), +w: Bool) -> Ps.Le(Pf.rank(w, l), k):
   match h q:
     case Ne.Heap{+nm, +hb} Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{+a, Tuple{+b, st}}}}}}:
       %ek : Ps.Le(Pf.rank(w, l), _)
-      Bd.starts(w, R.Fix{r, True{}, t, l, L.Who.out{}, d, g, z, o, ns, nm, hb}, a, b, st)
+      most.names(w, R.Fix.l0(R.Fix{r, True{}, t, l, L.Who.out{}, d, g, z, o, ns, nm, hb}), l, Bd.most(Hl.top()), {==}, Bd.starts(w, R.Fix{r, True{}, t, l, L.Who.out{}, d, g, z, o, ns, nm, hb}, a, b, st))
 
 # LAW: a choice or a step of main less
 def inv.less(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +m: Nat, +k: Nat, +ek: {Bd.most(Hl.top()) == k : Nat}, +r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +y: Ne.Both<A, B>, +v: Ro.Talk, +j: Nat, +b: Nat, +q: Nat,
@@ -229,6 +233,17 @@ def or.right(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {(a || b) == True{} 
     case False{}:
       h
 
+# a fact on links and a talk, for others that are the same: a name is changed for its value where both are variables, or the kernel computes the ranks
+def falls.names(+z1: L.Link, +z: L.Link, +t1: Ro.Talk, +t: Ro.Talk, +l1: L.Link, +l: L.Link, ez: {z1 == z : L.Link}, et: {t1 == t : Ro.Talk}, el: {l1 == l : L.Link},
+  h: {Nat.is_lt(Pf.rank(Pf.Out.waits(L.Link.out_of(z1, True{})), Pf.out(z1)), Pf.rank(Oh.waits(t1), l1)) == True{} : Bool}) -> {Nat.is_lt(Pf.rank(Pf.Out.waits(L.Link.out_of(z, True{})), Pf.out(z)), Pf.rank(Oh.waits(t), l)) == True{} : Bool}:
+  %ez : {Nat.is_lt(Pf.rank(Pf.Out.waits(L.Link.out_of(_, True{})), Pf.out(_)), Pf.rank(Oh.waits(t), l)) == True{} : Bool}
+  %et : {Nat.is_lt(Pf.rank(Pf.Out.waits(L.Link.out_of(z1, True{})), Pf.out(z1)), Pf.rank(Oh.waits(_), l)) == True{} : Bool}
+  %el : {Nat.is_lt(Pf.rank(Pf.Out.waits(L.Link.out_of(z1, True{})), Pf.out(z1)), Pf.rank(Oh.waits(t1), _)) == True{} : Bool}
+  h
+
+def ends.is(+x: L.Link) -> {Pf.out(Pp.Launch.link(L.Link.launch(Pp.Launch.link(L.Link.launch(L.Link.clean(x), L.Who.two{})), L.Who.one{}))) == La.ends(x) : L.Link}:
+  {==}
+
 # p: the link after the row, x: the one after the acts
 def rank.falls(+r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +t: Ro.Talk, +u: Ro.Talk, +l: L.Link, h: Pp.Heap(), +p: L.Link, hp: Pp.Heap(), +x: L.Link, hz: Pp.Heap(), +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, st: Opens(r, ns, t, l, h), mm: St.Memo(Pp.Env{r, True{}, ns, dd}, u, p, hp),
   by: En.Between(Pp.Env{r, True{}, ns, dd}, u, Pp.Launch.link(L.Link.launch(L.Link.clean(x), L.Who.two{})), hz), bz: En.Between(Pp.Env{r, True{}, ns, dd}, u, Pp.Launch.link(L.Link.launch(Pp.Launch.link(L.Link.launch(L.Link.clean(x), L.Who.two{})), L.Who.one{})), hz), he: {Ro.Says.hear(ss, True{}, ns, t) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, eu: {Ne.Says.has_user(T.Bytes(), ss) == False{} : Bool}, +e1: {Sl.said(La.named(ss, h), L.Link.next(l, Nil{})) == p : L.Link},
@@ -236,8 +251,9 @@ def rank.falls(+r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +t: Ro.Talk, +u: Ro.Talk
   match h hp hz st mm by bz:
     case Ne.Heap{+nm, +hb} Ne.Heap{+nm1, +hb1} Ne.Heap{+nm2, +hb2} Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{+a, Tuple{+b, s}}}}}} Tuple{Tuple{+d1, Tuple{+g1, Tuple{+z1, Tuple{+o1, Tuple{+a1, Tuple{+b1, s1}}}}}}, sg} Tuple{+d2, Tuple{+g2, Tuple{+z2, Tuple{+o2, Tuple{+a2, Tuple{+b2, s2}}}}}} Tuple{+d3, Tuple{+g3, Tuple{+z3, Tuple{+o3, Tuple{+a3, Tuple{+b3, s3}}}}}}:
       +y = {Pp.Launch.link(L.Link.launch(L.Link.clean(x), L.Who.two{})) : L.Link}
-      Pf.falls(Unit{})(R.Fix{r, True{}, t, l, L.Who.out{}, d, g, z, o, ns, nm, hb})(R.Fix{r, True{}, u, p, L.Who.out{}, d1, g1, z1, o1, ns, nm1, hb1})(x)(R.Fix{r, True{}, u, y, L.Who.out{}, d2, g2, z2, o2, ns, nm2, hb2})(R.Fix{r, True{}, u, Pp.Launch.link(L.Link.launch(y, L.Who.one{})), L.Who.out{}, d3, g3, z3, o3, ns, nm2, hb2})(a)(b)(a1)(b1)(a2)(b2)(a3)(b3)(ss)(s)(
-        (%Equal.sym(Maybe<&2, Ro.Heard>, Ro.Says.hear(ss, True{}, ns, t), Some{Ro.Heard{u, cl}}, he) : {Maybe.is_some(&2, Ro.Heard, _) == True{} : Bool}; {==}))(eu)(e1)({==})(s1)(sg)(di)({==})({==})(s2)(En.launch.no(y, hn))({==})({==})(s3)(hn)
+      falls.names(Pf.l0(R.Fix{r, True{}, u, Pp.Launch.link(L.Link.launch(y, L.Who.one{})), L.Who.out{}, d3, g3, z3, o3, ns, nm2, hb2}), Pp.Launch.link(L.Link.launch(y, L.Who.one{})), R.Fix.t(R.Fix{r, True{}, t, l, L.Who.out{}, d, g, z, o, ns, nm, hb}), t, Pf.l0(R.Fix{r, True{}, t, l, L.Who.out{}, d, g, z, o, ns, nm, hb}), l, {==}, {==}, {==},
+        Pf.falls(Unit{})(R.Fix{r, True{}, t, l, L.Who.out{}, d, g, z, o, ns, nm, hb})(R.Fix{r, True{}, u, p, L.Who.out{}, d1, g1, z1, o1, ns, nm1, hb1})(x)(R.Fix{r, True{}, u, y, L.Who.out{}, d2, g2, z2, o2, ns, nm2, hb2})(R.Fix{r, True{}, u, Pp.Launch.link(L.Link.launch(y, L.Who.one{})), L.Who.out{}, d3, g3, z3, o3, ns, nm2, hb2})(a)(b)(a1)(b1)(a2)(b2)(a3)(b3)(ss)(s)(
+        (%Equal.sym(Maybe<&2, Ro.Heard>, Ro.Says.hear(ss, True{}, ns, t), Some{Ro.Heard{u, cl}}, he) : {Maybe.is_some(&2, Ro.Heard, _) == True{} : Bool}; {==}))(eu)(e1)({==})(s1)(sg)(di)({==})({==})(s2)(En.launch.no(y, hn))({==})({==})(s3)(hn))
 
 # LAW: main did not run and is not taken, and then the link is worth less
 def ends.falls(+k0: Bool, +r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +t: Ro.Talk, +u: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +p: L.Link, +hp: Pp.Heap(), +x: L.Link, +hz: Pp.Heap(), +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, +v: Ro.Talk, st: Opens(r, ns, t, l, h), mm: St.Memo(Pp.Env{r, True{}, ns, dd}, u, p, hp),
@@ -252,7 +268,8 @@ def ends.falls(+k0: Bool, +r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +t: Ro.Talk, 
       +n = {La.ends(x) : L.Link}
       or.right(I.s.runs(n, L.Who.one{}), Nat.is_lt(Pf.rank(Oh.waits(v), n), Pf.rank(Oh.waits(t), l)),
         K.le.lt.lt(Pf.rank(Oh.waits(v), n), Pf.rank(Pf.Out.waits(o), n), Pf.rank(Oh.waits(t), l), rank.mono(Pf.Out.waits(o), Oh.waits(v), n, (%tell.same(o) : {Tt.so(_, Oh.waits(v)) == True{} : Bool}; wv)),
-          rank.falls(r, dd, ns, t, u, l, h, p, hp, x, hz, ss, cl, st, mm, by, bz, he, eu, e1, di, hk)))
+          (%ends.is(x) : {Nat.is_lt(Pf.rank(Pf.Out.waits(o), _), Pf.rank(Oh.waits(t), l)) == True{} : Bool};
+            rank.falls(r, dd, ns, t, u, l, h, p, hp, x, hz, ss, cl, st, mm, by, bz, he, eu, e1, di, hk))))
 
 def inv.link(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +m: Nat, +k: Nat, +ek: {Bd.most(Hl.top()) == k : Nat}, +r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +t: Ro.Talk, +u: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +y: Ne.Both<A, B>, +v: Ro.Talk, +j: Nat, +p: L.Link, +hp: Pp.Heap(), +x: L.Link, +hz: Pp.Heap(), +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, ec: {Ne.Both.choices(~A, ~B, y) == Nil{} : List<&2, Ne.Choice>}, el: {Ne.Both.link(~A, ~B, y) == La.ends(x) : L.Link}, hr: {I.s.runs(l, L.Who.one{}) == False{} : Bool},
   hf: {I.s.runs(La.ends(x), L.Who.one{}) || Nat.is_lt(Pf.rank(Oh.waits(v), La.ends(x)), Pf.rank(Oh.waits(t), l)) == True{} : Bool}, s: Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a1 => b1 => Pl.Begin(w, a1, b1), m, m, Some{j}, r, True{}, dd, ns, y, v), le: Ps.Le(Phi(k, Nil{}, j, Oh.waits(t), l), 1n+m)) -> Inv(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, m, k, r, dd, ns, y, v):
@@ -365,12 +382,19 @@ def rest.at(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>
 # For each number of steps
 # ------------------------
 
+# le, where the choices and the link of the pair are the ones that it is made of. A name is changed for its value here, where both are variables:
+# else the kernel computes Phi to compare them, which counts the 2^32 numbers of a dictionary
+def le.open(+k: Nat, +cs2: List<&2, Ne.Choice>, +cs: List<&2, Ne.Choice>, +j: Nat, +w: Bool, +l2: L.Link, +l: L.Link, +m: Nat, e1: {cs2 == cs : List<&2, Ne.Choice>}, e2: {l2 == l : L.Link}, le: Ps.Le(Phi(k, cs2, j, w, l2), 1n+m)) -> Ps.Le(Phi(k, cs, j, w, l), 1n+m):
+  %e2 : Ps.Le(Phi(k, cs, j, w, _), 1n+m)
+  %e1 : Ps.Le(Phi(k, _, j, w, l2), 1n+m)
+  le
+
 def rest.main(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, x: Ne.Both<A, B>, +m: Nat, +k: Nat, +ek: {Bd.most(Hl.top()) == k : Nat}, +r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +t: Ro.Talk, +u: Ro.Talk, +j: Nat, +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, q: K.P2(Opens(r, ns, t, Ne.Both.link(~A, ~B, x), Ne.Both.heap(~A, ~B, x)), Ps.Le(1n, j)),
   +he: {Ro.Says.hear(ss, True{}, ns, t) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, +le: Ps.Le(Phi(k, Ne.Both.choices(~A, ~B, x), j, Oh.waits(t), Ne.Both.link(~A, ~B, x)), 1n+m)) ->
   St.Rest(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Ne.Next.of(Ne.Both.choices(~A, ~B, x), Ne.Says.has_user(T.Bytes(), ss)), m, Some{j}, y => v => Inv(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, m, k, r, dd, ns, y, v), Pp.Env{r, True{}, ns, dd}, u, La.named(ss, Ne.Both.heap(~A, ~B, x)), x):
   match x q:
     case Ne.Both{+a, +b, +l, +h, +xa, +xb, +cs} Tuple{+st, +hj}:
-      rest.at(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, cs, Ne.Says.has_user(T.Bytes(), ss), La.named(ss, h), m, k, ek, r, dd, ns, t, u, a, b, l, h, xa, xb, cs, j, ss, cl, {==}, {==}, hj, st, he, le)
+      rest.at(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, cs, Ne.Says.has_user(T.Bytes(), ss), La.named(ss, h), m, k, ek, r, dd, ns, t, u, a, b, l, h, xa, xb, cs, j, ss, cl, {==}, {==}, hj, st, he, le.open(k, Ne.Both.choices(~A, ~B, Ne.Both{a, b, l, h, xa, xb, cs}), cs, j, Oh.waits(t), Ne.Both.link(~A, ~B, Ne.Both{a, b, l, h, xa, xb, cs}), l, m, {==}, {==}, le))
 
 # LAW: a main pair with enough steps comes to its end
 def goes.main(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, n: Nat, +k: Nat, +ek: {Bd.most(Hl.top()) == k : Nat}, +r: Ro.Run, +dd: Ps.Dues, +cv: Ps.Covers(dd), +hd: {Ro.Due.is_due(Ps.Dues.one(dd)) == True{} : Bool}, +ns: Bo.Names, +x: Ne.Both<A, B>, +t: Ro.Talk, s: Inv(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, k, r, dd, ns, x, t)) ->

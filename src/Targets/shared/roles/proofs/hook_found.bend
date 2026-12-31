@@ -59,6 +59,8 @@ import ../../../../Compiler/Native/proofs/same.bend as Same
 import ./valid_sub.bend as S
 import ./valid_hook.bend as Vh
 import ./built.bend as Bt
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 def Funs() -> Data:
   List<&2, Nt.Fun>
@@ -196,16 +198,16 @@ def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl
 
 def main.wasm(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, good: Sp.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs}), +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) ->
   Is(Rf.Src.funs(~Tune.layout(), src), Cu.Hook.fn(), Ma.Fun.answer(Rf.First(~Tune.limits(), q), Sl.Slots.of(Tune.layout()))):
-  main(~Tune.layout(), ~Tune.limits(), {==}, src, q, Bt.ok(~Tune.limits(), q, p, i, rs, good), e)
+  main(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), src, q, Bt.ok(~Tune.limits(), q, p, i, rs, good), e)
 
 def worker.wasm(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, good: Sp.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs}), +e: {Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) ->
   Is(Rf.Src.funs(~Tune.layout(), src), Cu.Hook.fn(), Wo.Fun.reply(Rf.First(~Tune.limits(), q), Tu.pays())):
-  worker(~Tune.layout(), ~Tune.limits(), {==}, src, q, Bt.ok(~Tune.limits(), q, p, i, rs, good), e)
+  worker(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), src, q, Bt.ok(~Tune.limits(), q, p, i, rs, good), e)
 
 def main.spirv(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, good: Sp.Run.good(~Stu.limits(), Ro.Run{q, p, i, rs}), +e: {Ma.Prog.main(~Stu.layout(), ~Stu.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) ->
   Is(Rf.Src.funs(~Stu.layout(), src), Cu.Hook.fn(), Ma.Fun.answer(Rf.First(~Stu.limits(), q), Sl.Slots.of(Stu.layout()))):
-  main(~Stu.layout(), ~Stu.limits(), {==}, src, q, Bt.ok(~Stu.limits(), q, p, i, rs, good), e)
+  main(~Stu.layout(), ~Stu.limits(), Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), src, q, Bt.ok(~Stu.limits(), q, p, i, rs, good), e)
 
 def worker.spirv(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, good: Sp.Run.good(~Stu.limits(), Ro.Run{q, p, i, rs}), +e: {Wo.Prog.worker(~Stu.layout(), ~Stu.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) ->
   Is(Rf.Src.funs(~Stu.layout(), src), Cu.Hook.fn(), Wo.Fun.reply(Rf.First(~Stu.limits(), q), Tu.pays())):
-  worker(~Stu.layout(), ~Stu.limits(), {==}, src, q, Bt.ok(~Stu.limits(), q, p, i, rs, good), e)
+  worker(~Stu.layout(), ~Stu.limits(), Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), src, q, Bt.ok(~Stu.limits(), q, p, i, rs, good), e)

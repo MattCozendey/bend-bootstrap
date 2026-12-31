@@ -281,8 +281,16 @@ def side.named(+l: L.Link, +w: L.Who, +x: L.Waits) -> {L.Link.set(l, w, L.Side.w
 def none() -> L.Waits:
   L.Waits{Nil{}, Tr.Tree.none{}, Nil{}}
 
+def of.con(+t: U32, +ts: L.Us(), +l: L.Link, +w: L.Who) -> {L.Waits.of(ts, l, w, L.Waits.add(none(), Maybe.default(&2, U32, L.Link.by_ticket(l, w, t), 0), Bool.not(L.Answer.is_none(L.Call.answer(L.Link.call(l, Maybe.default(&2, U32, L.Link.by_ticket(l, w, t), 0))))))) == L.Waits.of(Con{t, ts}, l, w, none()) : L.Waits}:
+  {==}
+
+def found.is(+t: U32, +l: L.Link, +w: L.Who) -> {Tw.found(l, w, t) == Maybe.default(&2, U32, L.Link.by_ticket(l, w, t), 0) : U32}:
+  {==}
+
 def named.are(+t: U32, +ts: L.Us(), +l: L.Link, +w: L.Who) -> So(L.Us.are(Tw.Waits.cs(L.Waits.of(Con{t, ts}, l, w, none())))):
-  Tw.some(ts, l, w, L.Waits.add(none(), Tw.found(l, w, t), Tw.here(l, Tw.found(l, w, t))), {==})
+  %of.con(t, ts, l, w) : So(L.Us.are(Tw.Waits.cs(_)))
+  %found.is(t, l, w) : So(L.Us.are(Tw.Waits.cs(L.Waits.of(ts, l, w, L.Waits.add(none(), _, Bool.not(L.Answer.is_none(L.Call.answer(L.Link.call(l, _)))))))))
+  Tw.some(ts, l, w, L.Waits.add(none(), Tw.found(l, w, t), Bool.not(L.Answer.is_none(L.Call.answer(L.Link.call(l, Tw.found(l, w, t)))))), {==})
 
 def wait.named(+y: R.Fix, +t: U32, +ts: L.Us(), -q: Tl.Body(), -next: Nn.Talks(), +b: K.P2(S.Now(y), Unit), b0: Before(y, Ro.Last.wait{Con{t, ts}}, q, None{}), h: {Ro.List.has_one(Ro.Waits.of(Con{t, ts}, W.open(R.Fix.t(y)))) && Ro.Opens.have_all(Con{t, ts}, W.open(R.Fix.t(y))) == True{} : Bool} & next(La.waited(R.Fix.t(y), Ro.Wait.any{Ro.Waits.of(Con{t, ts}, W.open(R.Fix.t(y)))}, W.asked(R.Fix.t(y))))) -> Done(y, Ro.Last.wait{Con{t, ts}}, L.Link.last(Ro.Last.wait{Con{t, ts}}, R.Fix.w(y), R.Fix.l0(y), None{}), next):
   match h:
