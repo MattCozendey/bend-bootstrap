@@ -280,6 +280,13 @@ def grow.if(b: Bool, +y: Maybe<&2, Mm.Buffers>, +two: Word(Nu.n32()), +j: U32, +
 def grow(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), s: Stay(m, two, j, r)) -> Stays(Sv.Spirv.grow(m, a, n, x, most), two, j, r):
   grow.if(U32.is_lt(a, 3), Maybe.map(&2, Mm.Buffer, Mm.Buffers, +b => Sv.Spirv.with_pages(m, a, b, Sv.Spirv.grown(x, Sv.Spirv.pages(b), n, most)), Mm.Buffers.at(m, a)), two, j, r, grow.at(Mm.Buffers.at(m, a), m, a, n, x, most, two, j, r, p, {==}, s))
 
+def granted(b: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), s: Stay(m, two, j, r)) -> Stays(M.Granted.if(b, m, a, n, x, most), two, j, r):
+  match b:
+    case True{}:
+      grow(m, a, n, x, most, two, j, r, p, s)
+    case False{}:
+      control(m, 4, 0, two, j, r, p, {==}, s)
+
 def input.if(ok: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: List<&2, Word(8n)>, +xs: M.Bytes(), +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +qs: M.Bytes(), +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r)) -> Keep(M.Input.if(ok, m, a, n, x, xs, ts, gs, qs), two, j, r):
   match ok:
     case True{}:
@@ -320,7 +327,7 @@ def serve.low(b0: Bool, b1: Bool, b2: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +t
     case True{} True{} False{}:
       ask(Sv.Spirv.said(m, a, n), m, ts, gs, xs, qs, two, j, r, p, s)
     case False{} False{} True{}:
-      next.if(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}, two, j, r, p, grow(m, a, n, Sv.Spirv.answer(gs), most, two, j, r, p, s))
+      next.if(M.Granted(m, a, n, Sv.Spirv.answer(gs), most), M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}, two, j, r, p, granted(M.Has.host(most), m, a, n, Sv.Spirv.answer(gs), most, two, j, r, p, s))
     case True{} False{} True{}:
       Unit{}
     case False{} True{} True{}:

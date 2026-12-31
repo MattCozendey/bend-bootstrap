@@ -119,7 +119,7 @@ def low.past(b0: Bool, b1: Bool, b2: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +ts
     case True{} True{} False{}:
       ask.past(Sv.Spirv.said(m, a, n), m, ts, gs, xs, qs)
     case False{} False{} True{}:
-      next.if.past(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), M.Rest{ts, gs, xs, qs}, ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs, past.refl(ts, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs))
+      next.if.past(M.Granted(m, a, n, Sv.Spirv.answer(gs), most), M.Rest{ts, gs, xs, qs}, ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs, past.refl(ts, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs))
     case True{} False{} True{}:
       Unit{}
     case False{} True{} True{}:
@@ -285,7 +285,7 @@ def low.same(b0: Bool, b1: Bool, b2: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +ts
     case True{} True{} False{}:
       ask.same(Sv.Spirv.said(m, a, n), m, ts, gs, qs, xs, ps, M.Serve(3, m, a, n, M.Rest{ts, gs, xs, ps}, most))
     case False{} False{} True{}:
-      grow.same(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), qs, xs, ps)
+      grow.same(M.Granted(m, a, n, Sv.Spirv.answer(gs), most), ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), qs, xs, ps)
     case True{} False{} True{}:
       Unit{}
     case False{} True{} True{}:
