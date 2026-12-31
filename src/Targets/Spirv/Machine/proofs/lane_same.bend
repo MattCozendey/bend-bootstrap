@@ -398,3 +398,22 @@ def turn(+vs: Gt.Vars(), +us: Gt.Vars(), +v: Mm.Buffers, +s: Me.St, +pc: U32, +q
     Equal.trans(R.End(), R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Gt.Group.sw(), 0, 0), R.Run(G.Group.turn(), 0, 0, vs, v), Some{s}, Equal.sym(R.End(), R.Run(G.Group.turn(), 0, 0, vs, v), R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Gt.Group.sw(), 0, 0), turn.is(vs, v)), run),
     +xs => +y => +h => +r => then(Seen(), Kept(), Gt.Group.sw(), 0, 0, R.Run(Ks.Turn.head(), 0, 0, us, v), xs, y, s, same(Ks.Turn.head(), 0, 0, Kept(), Seen(), vs, us, v, Me.St{xs, y}, flow.head(), q, fv, fu, h), +zs => +q2 => +fx => +fz =>
       op(xs, zs, y, s, q2, fx, fz, head.code(vs, v, pc, xs, y, fv, hp, c, h), stays(Ks.Turn.head(), 0, 0, G.Goes(), 0, vs, v, xs, y, {==}, h, g), stays(Ks.Turn.head(), 0, 0, G.Again(), 0, vs, v, xs, y, {==}, h, a), r)))
+
+# LEMMA: such a turn leaves a variable alone that no part of it sets
+def Leaves(+w: U32) -> Bool:
+  Ts.Code.keeps(Ks.Turn.head(), w) && (Ts.Code.keeps(Go(), w) && Ts.Code.keeps(Ts.No(), w))
+
+def op.stays(+vs: Gt.Vars(), +v: Mm.Buffers, +ws: Gt.Vars(), +u: Mm.Buffers, +w: U32, +x: U32, +ok: Ts.Yes(Ts.Code.keeps(Go(), w) && Ts.Code.keeps(Ts.No(), w)), +c: V(vs, Ma.Code(), 189), +g: V(vs, G.Goes(), 0), +a: V(vs, G.Again(), 0), +h: V(vs, w, x), run: Gt.Runs(Gt.Group.sw(), 0, 0, vs, v, ws, u)) -> V(ws, w, x):
+  C.ran(V(ws, w, x), R.Run(Go(), 61, 61, vs, v), us => ds => R.Run(Gt.Group.tail(), 0, 0, us, ds), Me.St{ws, u},
+    Equal.trans(R.End(), R.Then(R.Run(Go(), 61, 61, vs, v), Gt.Group.tail(), 0, 0), R.Run(Gt.Group.sw(), 0, 0, vs, v), Some{Me.St{ws, u}}, Equal.sym(R.End(), R.Run(Gt.Group.sw(), 0, 0, vs, v), R.Then(R.Run(Go(), 61, 61, vs, v), Gt.Group.tail(), 0, 0), sw.is(vs, v, c)), run),
+    +xs => +y => +p => +r => stays(Ts.No(), 0, 0, w, x, xs, y, ws, u, K.and.r(Ts.Code.keeps(Go(), w), Ts.Code.keeps(Ts.No(), w), ok),
+      Equal.trans(R.End(), R.Run(Ts.No(), 0, 0, xs, y), R.Run(Gt.Group.tail(), 0, 0, xs, y), Some{Me.St{ws, u}}, Equal.sym(R.End(), R.Run(Gt.Group.tail(), 0, 0, xs, y), R.Run(Ts.No(), 0, 0, xs, y),
+        tail.is(xs, y, stays(Go(), 61, 61, Ma.Code(), 189, vs, v, xs, y, {==}, p, c), stays(Go(), 61, 61, G.Goes(), 0, vs, v, xs, y, {==}, p, g), stays(Go(), 61, 61, G.Again(), 0, vs, v, xs, y, {==}, p, a))), r),
+      stays(Go(), 61, 61, w, x, vs, v, xs, y, K.and.l(Ts.Code.keeps(Go(), w), Ts.Code.keeps(Ts.No(), w), ok), p, h)))
+
+def turn.stays(+vs: Gt.Vars(), +v: Mm.Buffers, +ws: Gt.Vars(), +u: Mm.Buffers, +pc: U32, +w: U32, +x: U32, +ok: Ts.Yes(Leaves(w)), +fv: Fits(vs), +hp: V(vs, Ma.Pc(), pc), +c: {Me.Read(v, 3, pc) == Some{189} : Maybe<&2, U32>}, +g: V(vs, G.Goes(), 0), +a: V(vs, G.Again(), 0), +h: V(vs, w, x),
+  run: Gt.Runs(G.Group.turn(), 0, 0, vs, v, ws, u)) -> V(ws, w, x):
+  C.ran(V(ws, w, x), R.Run(Ks.Turn.head(), 0, 0, vs, v), us => ds => R.Run(Gt.Group.sw(), 0, 0, us, ds), Me.St{ws, u},
+    Equal.trans(R.End(), R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Gt.Group.sw(), 0, 0), R.Run(G.Group.turn(), 0, 0, vs, v), Some{Me.St{ws, u}}, Equal.sym(R.End(), R.Run(G.Group.turn(), 0, 0, vs, v), R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Gt.Group.sw(), 0, 0), turn.is(vs, v)), run),
+    +xs => +y => +p => +r => op.stays(xs, y, ws, u, w, x, K.and.r(Ts.Code.keeps(Ks.Turn.head(), w), Ts.Code.keeps(Go(), w) && Ts.Code.keeps(Ts.No(), w), ok), head.code(vs, v, pc, xs, y, fv, hp, c, p), stays(Ks.Turn.head(), 0, 0, G.Goes(), 0, vs, v, xs, y, {==}, p, g), stays(Ks.Turn.head(), 0, 0, G.Again(), 0, vs, v, xs, y, {==}, p, a),
+      stays(Ks.Turn.head(), 0, 0, w, x, vs, v, xs, y, K.and.l(Ts.Code.keeps(Ks.Turn.head(), w), Ts.Code.keeps(Go(), w) && Ts.Code.keeps(Ts.No(), w), ok), p, h), r))

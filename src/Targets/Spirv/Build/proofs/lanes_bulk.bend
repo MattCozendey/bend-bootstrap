@@ -25,6 +25,8 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_steps.bend as St
 import ./lanes_walk_more.bend as Wm
+import ./lanes_scan_view.bend as Sv
+import ../../Machine/proofs/together.bend as T
 
 def Vars() -> Data:
   List<&2, U32>
@@ -259,3 +261,24 @@ def walk(j: Nat, +two: Nat, +us: Vars(), +y: Mm.Buffers, +zs: Vars(), +v: Mm.Buf
 def pass(+l: U32, +zs: Vars(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +ws: Vars(), +u: Mm.Buffers, +q: U32, +fits: Sc.Yes(Nm.fits(Nu.n32(), size)), +stage: S.Vars.has(zs, G.Stage(), 0), +base: S.Vars.has(zs, G.Base(), start), +view: Sc.View(v, bs, start, size),
   run: Gt.Runs(G.Group.turn(), 0, 0, zs, v, ws, u)) -> Sc.Ends(Me.Code.run(G.Group.slice(G.Group.pass()), l, 0, 0, zs, bs), start, size, bs, ws, u, q):
   Sc.slice(G.Group.pass(), l, 0, 0, 0, zs, v, bs, start, size, ws, u, q, fits, Gt.pass.local(), base, view, Gt.skip(Ma.V(G.Stage()), Gt.Group.boards(), G.Group.turn(), 0, 0, zs, v, ws, u, stage, run))
+
+# All at once
+# -----------
+
+# The lane l has the variables zs and the buffers bs, of which it sees v. The walk is at d on the buffers w. After the turn: cs, v2, d2 and w2
+def Turned(+l: Nat, +two: Nat, +j: Nat, +us: Vars(), +y: Mm.Buffers, +hs: N.Halfs(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +zs: Vars(), +bs: Mm.Buffers, +ws: Vars(), +w2: Mm.Buffers, +d2: S.Cpu, +q: U32) -> Data:
+  Hp.Ex(Mm.Buffers, v2 => Gc.And(Gc.And(Sv.Sees(l, two, ys, n, s, w2, v2), N.Walk.go(1n+j, two, us, y, d2, w2, hs)),
+    Sc.Ends(Me.Code.run(G.Group.slice(G.Group.pass()), Gr.U(l), 0, 0, zs, bs), Gr.U(Nat.mul(l, Sl.Slice.size(two))), Sl.Slice.size(two), bs, ws, v2, q)))
+
+def turned.of(+l: Nat, +two: Nat, +j: Nat, +us: Vars(), +y: Mm.Buffers, +hs: N.Halfs(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +zs: Vars(), +bs: Mm.Buffers, +v: Mm.Buffers, +ws: Vars(), +w2: Mm.Buffers, +d2: S.Cpu, +q: U32, +fits: Sc.Yes(Nm.fits(Nu.n32(), Sl.Slice.size(two))),
+  +stage: S.Vars.has(zs, G.Stage(), 0), +base: S.Vars.has(zs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))), +view: S.View.of(bs, l, two, v), walk: N.Walk.go(1n+j, two, us, y, d2, w2, hs), h: Sv.After.sees(l, two, ys, n, s, ws, w2, R.Run(G.Group.turn(), 0, 0, zs, v))) -> Turned(l, two, j, us, y, hs, ys, n, s, zs, bs, ws, w2, d2, q):
+  match h:
+    case Tuple{+v2, Tuple{+r, sees}}:
+      (v2, ((sees, walk), pass(Gr.U(l), zs, v, bs, Gr.U(Nat.mul(l, Sl.Slice.size(two))), Sl.Slice.size(two), ws, v2, q, fits, stage, base, view, r)))
+
+# LEMMA: the walk has one turn more, the lane does this turn on its slice, and what it sees fits with the walk as before. run: the turn on the buffers of the walk, from Scan.next, Slide.next and Turn.early
+def turned(+l: Nat, +two: Nat, +j: Nat, +us: Vars(), +y: Mm.Buffers, +hs: N.Halfs(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +zs: Vars(), +bs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +ws: Vars(), +w2: Mm.Buffers, +d: S.Cpu, +d2: S.Cpu, +q: U32, +fits: Sc.Yes(Nm.fits(Nu.n32(), Sl.Slice.size(two))),
+  +z: Sized(zs), +stage: S.Vars.has(zs, G.Stage(), 0), +base: S.Vars.has(zs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))), +t: Wm.Two.is(zs, Gr.U(two)), +o: Own(two, Of.lane(zs)), +c: S.Vars.cpu(zs, d), +view: S.View.of(bs, l, two, v), +sees: Sv.Sees(l, two, ys, n, s, w, v),
+  +h: Here(Pc.of(d), w), +run: Gt.Runs(G.Group.turn(), 0, 0, zs, w, ws, w2), +c2: S.Vars.cpu(ws, d2), +fine: Sv.Fine(two, ys, n, s, T.Code.touches(G.Group.turn(), 0, 0, 0, zs, w)), +fu: Gt.Full(us), +tu: Wm.Two.is(us, Gr.U(two)), g: N.Walk.go(j, two, us, y, d, w, hs)) ->
+  Turned(l, two, j, us, y, hs, ys, n, s, zs, bs, ws, w2, d2, q):
+  turned.of(l, two, j, us, y, hs, ys, n, s, zs, bs, v, ws, w2, d2, q, fits, stage, base, view, walk(j, two, us, y, zs, w, ws, w2, d, d2, hs, z, c, t, o, h, c2, run, fu, tu, g), Sv.turn(l, two, ys, n, s, G.Group.turn(), zs, ws, w, v, w2, sees, run, fine))
