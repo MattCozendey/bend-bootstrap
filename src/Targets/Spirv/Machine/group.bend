@@ -189,7 +189,7 @@ def Fc() -> U32:
 def U0() -> U32:
   55
 
-# whether a child has the result of a call that this lane runs now
+# whether a child has the result of a call that this lane runs now: 1; 2: the first lane has to look which forks are there
 def Late.var() -> U32:
   56
 
@@ -231,7 +231,7 @@ def On() -> U32:
 def Bank() -> U32:
   66
 
-# of the first lane: Mode.none and the others
+# of the first lane: Mode.new and the others. Another lane has Mode.none
 def Mode() -> U32:
   67
 
@@ -248,7 +248,7 @@ def Piece() -> U32:
   70
 
 # what a lane does in a pass of the loop before its first turn: from 1 to 8, it reads the board of 8 lanes; 9, it decides; 10 and 11, the
-# first lane parks its frames, or takes them back. 0: turns
+# first lane parks its frames, or takes them back; 12, it walks down the stack. 0: turns
 def Stage() -> U32:
   78
 
@@ -271,21 +271,25 @@ def Early.var() -> U32:
 def Vars() -> U32:
   86
 
-# no pieces; the host was asked for them; they are there; no lanes in this turn; a stop, whose collection has not ended
-def Mode.none() -> U32:
+# the first lane has not seen yet which forks are there; no lanes in this turn; no pieces; the host was asked for them; they are there; a stop, whose
+# collection has not ended. From Mode.none on, a lane notes the forks that it comes to
+def Mode.new() -> U32:
   0
 
-def Mode.asked() -> U32:
+def Mode.off() -> U32:
   1
 
-def Mode.many() -> U32:
+def Mode.none() -> U32:
   2
 
-def Mode.off() -> U32:
+def Mode.asked() -> U32:
   3
 
-def Mode.stop() -> U32:
+def Mode.many() -> U32:
   4
+
+def Mode.stop() -> U32:
+  5
 
 # Words of a slice, for a stop. How often each lane has epochs, and the parity of its dispatches
 def At.epoch() -> U32:
@@ -691,8 +695,42 @@ def Choice() -> Sh.Exp:
 
 # note the fork KL
 def Note() -> Sh.Code:
-  When(Ma.And(Ma.And(Flags(V(KL())), K(1)), Ma.And(Ma.Ne(V(KL()), V(Watch())), Ma.And(Ma.And(V(On()), Ma.Ne(V(Mode()), K(Mode.off()))), Ma.And(Ma.Lt(V(Ent()), K(Entries.most())), Choice())))),
+  When(Ma.And(Ma.And(Flags(V(KL())), K(1)), Ma.And(Ma.Ne(V(KL()), V(Watch())), Ma.And(Ma.And(V(On()), Ma.Lt(K(Mode.off()), V(Mode()))), Ma.And(Ma.Lt(V(Ent()), K(Entries.most())), Choice())))),
     Root.put(V(Ent()), V(KL()), V(KH()), Ma.Let(Ent(), Ma.Add(V(Ent()), K(1)), Tops())))
+
+def Mode.put(+m: U32, c: Sh.Code) -> Sh.Code:
+  Ma.Let(Mode(), K(m), Hold(K(At.mode()), K(m), c))
+
+# The forks that are there
+# ------------------------
+#
+# The lane machine may come when a program runs already, in the module of ./impl.bend, which notes no fork. The largest ones are on the stack then. So at its
+# first jump the first lane walks down the stack, and then has the entries that it would have, had it seen them come. It walks twice, as the number of the
+# last fork says which entry each one is. 4 frames are a turn. When the dispatch ends before that, there are no entries: a stack may be longer than all turns
+
+# begin at the frame of this jump, which comes again after the walk
+def Learn() -> Sh.Code:
+  Ma.Let(Late.var(), K(0), Ma.Let(CL(), V(KL()), Ma.Let(CH(), V(KH()), Ma.Let(KF(), K(0), Ma.Let(J(), K(0), Ma.Let(Ent(), K(0),
+    Ma.Let(Stage(), K(12), Ma.Let(Ma.Next(), V(Ma.Pc()), Ma.Let(Ma.Many.var(), K(0), Ma.Let(Taken(), K(1), Ma.End()))))))))))
+
+# whether there is a frame at CL
+def Learn.is_more() -> Sh.Exp:
+  Ma.And(IsFrame(V(CH())), Ma.Ne(V(CL()), K(Bottom.bytes())))
+
+# KF: how many forks there are; the second time, J is 1, and KF says how many there are below this frame
+def Learn.step() -> Sh.Code:
+  When(Learn.is_more(), Seq(When(Ma.And(Flags(V(CL())), K(1)), Sh.Code.if{V(J()),
+      Ma.Let(KF(), Ma.Sub(V(KF()), K(1)), When(Ma.Lt(V(KF()), K(Entries.most())), Root.put(V(KF()), V(CL()), V(CH()), Ma.Let(Ent(), Ma.Add(V(Ent()), K(1)), Ma.End())))),
+      Ma.Let(KF(), Ma.Add(V(KF()), K(1)), Ma.End()), Ma.End()}),
+    Ma.Let(T2(), Ma.Add(Ma.Shr(V(CL()), 2), K(2)), Ma.Let(CL(), Sh.Exp.at{1, V(T2())}, Ma.Let(CH(), Sh.Exp.at{1, Ma.Add(V(T2()), K(1))}, Ma.End())))))
+
+def Learn.end(n: Sh.Exp) -> Sh.Code:
+  Ma.Let(Ent(), n, Ma.Let(Stage(), K(0), Mode.put(Mode.none(), Top())))
+
+def Learn.pass() -> Sh.Code:
+  Seq(Each(~(_ => Learn.step()), 4n, 0),
+    Sh.Code.if{Learn.is_more(), Sh.Code.if{V(Ma.Left()), Ma.Let(Ma.Left(), Ma.Sub(V(Ma.Left()), K(1)), Ma.End()), Learn.end(K(0)), Ma.End()},
+      Sh.Code.if{Ma.And(Ma.Eq(V(J()), K(0)), Ma.Ne(V(KF()), K(0))), Ma.Let(J(), K(1), Ma.Let(CL(), V(KL()), Ma.Let(CH(), V(KH()), Ma.End()))), Learn.end(V(Ent())), Ma.End()}, Ma.End()})
 
 # whether the first lane is to make pieces
 def Bare() -> Sh.Exp:
@@ -884,9 +922,6 @@ def Soon() -> Sh.Exp:
 # Pieces
 # ------
 
-def Mode.put(+m: U32, c: Sh.Code) -> Sh.Code:
-  Ma.Let(Mode(), K(m), Hold(K(At.mode()), K(m), c))
-
 # the pages for the pieces, for a copy of all that is before them, for the next nursery of the first lane, and for what it does next
 def Pieces.need() -> Sh.Exp:
   Ma.Add(Ma.Add(Ma.Sub(Ma.Shl(M(K(At.base())), 1), K(U32.shrn(Old.bytes(), 16n))), Ma.Shift(Sh.Bin.shr{}, K(U32.add(Spare.pages(), U32.shrn(Nursery(), 13n))), M(K(At.class())))), Ma.Mul(M(K(At.many())), V(Piece())))
@@ -906,9 +941,10 @@ def Pieces.fit() -> Sh.Exp:
 def Pieces.ask() -> Sh.Code:
   Mode.put(Mode.asked(), Ma.Put(0, K(3), K(1), Ma.Put(0, K(4), Ma.Sub(Pieces.need(), Reg(Pages.all())), Ma.Stop(K(4)))))
 
-# the most pieces for the lanes of this dispatch that the host may allow
+# the most pieces for the lanes of this dispatch that the host may allow. The number of the epoch must not come round, so there are none near its end: a turn
+# has at most three more stops then
 def Pieces.most() -> Sh.Exp:
-  Ma.And(Ma.Sub(Width(), K(1)), Ma.Shift(Sh.Bin.shr{}, K(U32.sub(Lanes(), 1)), M(K(At.less()))))
+  Ma.Or0(Ma.Lt(M(K(At.epoch())), K(4294967288)), Ma.And(Ma.Sub(Width(), K(1)), Ma.Shift(Sh.Bin.shr{}, K(U32.sub(Lanes(), 1)), M(K(At.less())))))
 
 # what the host said: it is asked again only after it has refused, for smaller pieces, then for fewer
 def Pieces.answer() -> Sh.Code:
@@ -1030,7 +1066,7 @@ def Before() -> Sh.Code:
     Ma.Let(Goes(), Ma.Join(is_goto, Ma.Shr(V(Ma.Code()), 7)),
       Sh.Code.if{Ma.And(is_goto, Ma.Eq(Ma.XH(), K(1920))), Ma.Let(Goes(), K(0), Collected()),
         Seq(When(Ma.And(is_goto, Ma.And(V(On()), Ma.Eq(V(KL()), K(Bottom.bytes())))), When(Ma.Eq(Sh.Exp.at{1, K(U32.shrn(Bottom.bytes(), 2n))}, Ma.X()), Seq(When(Ma.Eq(V(Mode()), K(Mode.off())), Mode.put(Mode.none(), Ma.End())), When(Ma.Ne(M(K(At.ground())), K(0)), Ma.Let(Wish(), K(2), Ma.Let(Ent(), K(0), Ma.Let(Join(), K(0), Tops()))))))),
-          Seq(When(IsFrame(V(KH())), Sh.Code.if{Ma.And(is_goto, Ma.Eq(Sh.Exp.at{1, Ma.Shr(V(KL()), 2)}, Ma.X())), Back(), Under(), Ma.End()}),
+          Seq(When(IsFrame(V(KH())), Sh.Code.if{Ma.And(Ma.Shr(V(Late.var()), 1), Ma.Ne(V(Ma.Left()), K(0))), Learn(), Sh.Code.if{Ma.And(is_goto, Ma.Eq(Sh.Exp.at{1, Ma.Shr(V(KL()), 2)}, Ma.X())), Back(), Under(), Ma.End()}, Ma.End()}),
           When(Ma.And(V(Goes()), Ma.Lt(Changed(), V(Late.var()))), Late()))), Ma.End()}))))
 
 # whether to stop the other lanes now. A lane that is in F, before the call beside, soon is not
@@ -1369,17 +1405,17 @@ def Group.start() -> Sh.Code:
   Seq(Ma.Machine.resume(V(Turns())), Ma.Let(Rel(), Ma.Add(K(128), Ma.Shl(V(Ma.Two()), 5)), When(V(On()), Ma.Let(Ma.Run(), K(1), Ma.Let(Stage(), K(9),
     Ma.Let(Ent(), M(K(20)), Ma.Let(Join(), M(K(21)), Ma.Let(Spec(), M(K(22)), Ma.Let(Ready(), M(K(At.ready())), Ma.Let(Fc(), M(K(44)), Ma.Let(Ripe(), M(K(45)), Ma.Let(Bank(), M(K(At.parity())), Ma.Let(Early.var(), Ma.Join(V(Me()), M(K(At.ground()))),
       Sh.Code.if{V(Me()), Ma.Let(Bank(), Ma.Xor(V(Bank()), First(Ma.Add(K(At.away()), Sh.Exp.ones{Ma.Sub(V(Pr.Peer.parent_bit()), K(1))}))),
-          Seq(Epoch.see(), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 24)), Ma.Let(T(), Ma.And(Board(V(Me()), K(0)), K(29)), Ma.End())))),
+          Seq(Epoch.see(), Ma.Let(Mode(), K(Mode.none()), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 24)), Ma.Let(T(), Ma.And(Board(V(Me()), K(0)), K(29)), Ma.End()))))),
         Ma.Let(Mode(), M(K(At.mode())), Ma.Let(Aside(), M(K(At.park())), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), M(K(At.class()))), Ma.Let(T(), Ma.Eq(V(Mode()), K(Mode.many())), Ma.End())))),
         Seq(Echo(), When(V(T()), Board.begin()))})))))))))))))
 
 # then what it does in this dispatch, by what it read
 def Group.decide() -> Sh.Code:
   Ma.Let(Stage(), K(0), Ma.Let(Allowed(), First(Ma.Add(K(At.free.said()), V(Bank()))), Ma.Let(Aged(), V(Ent()), Seq(Each(~(i => Heard(i)), Entries(), 0), Seq(Sh.Code.if{V(Me()), Ma.Let(Lo(), Ma.Shl(Ma.Add(Ma.And(First(Ma.Add(K(At.pieces()), V(Bank()))), K(65535)), Ma.Mul(Ma.Sub(V(Me()), K(1)), V(Piece()))), 16), Ma.End()), Owner.start(), Ma.End()},
-    Seq(Work.start(), When(Ma.And(Ma.Eq(V(Stage()), K(0)), Ma.And(V(Ma.Run()), Ma.Ne(Reg(Reg.start()), K(0)))), Seq(When(Ma.Eq(V(Me()), K(0)), Ma.Let(Flat(), Ma.Ne(Sh.Exp.at{2, K(0)}, K(0)), Ma.End())), Seq(Lates(), Top())))))))))
+    Seq(Work.start(), When(Ma.And(Ma.Eq(V(Stage()), K(0)), Ma.And(V(Ma.Run()), Ma.Ne(Reg(Reg.start()), K(0)))), Seq(When(Ma.Eq(V(Me()), K(0)), Ma.Let(Flat(), Ma.Ne(Sh.Exp.at{2, K(0)}, K(0)), When(Ma.Eq(V(Mode()), K(Mode.new())), Ma.Let(Late.var(), K(2), Ma.End())))), Seq(Lates(), Top())))))))))
 
 def Group.pass() -> Sh.Code:
-  Sh.Code.if{V(Stage()), Sh.Code.if{Ma.Lt(V(Stage()), K(9)), Board.pass(), Sh.Code.if{Ma.Eq(V(Stage()), K(9)), Group.decide(), Park.pass(), Ma.End()}, Ma.End()}, Group.turn(), Ma.End()}
+  Sh.Code.if{V(Stage()), Sh.Code.if{Ma.Lt(V(Stage()), K(9)), Board.pass(), Sh.Code.if{Ma.Eq(V(Stage()), K(9)), Group.decide(), Sh.Code.if{Ma.Eq(V(Stage()), K(12)), Learn.pass(), Park.pass(), Ma.End()}, Ma.End()}, Ma.End()}, Group.turn(), Ma.End()}
 
 # the board of this lane, for the next dispatch
 def Report() -> Sh.Code:
@@ -1445,11 +1481,12 @@ def Group.words() -> List<&2, U32>:
 # --------------------------------------
 #
 # The driver needs a long time to build the module above. So a program with forks has two modules, and starts in the one of
-# ./impl.bend, with the same code. At the end of each eighth dispatch, that one asks whether the other module is
-# ready. When it is, the next dispatch but one runs it, and it goes on from the same state. The turns are those of
+# ./impl.bend, with the same code. At the end of the first dispatch that uses all its turns, and of each eighth one after it, that one
+# asks whether the other module is ready. The first forks of a program are its largest, and the other module does not see those that
+# are there when it comes. When it is ready, the next dispatch but one runs it, and it goes on from the same state. The turns are those of
 # ./impl.bend, so waiting costs nothing in a turn. The question has no dispatch of its own.
 
-# registers: how many dispatches there were; the words 4 and 5 of control, which the answer may not change, as the program may still
+# registers: how many of these dispatches there were; the words 4 and 5 of control, which the answer may not change, as the program may still
 # read them; whether it asked; and whether control has a slice for each lane, as the start of the program says
 def Wait.count() -> U32:
   46
@@ -1468,10 +1505,10 @@ def Wait.start() -> Sh.Code:
     Ma.Put(0, K(4), Sh.Exp.at{0, K(Wait.kept())}, Ma.Put(0, K(5), Sh.Exp.at{0, K(U32.inc(Wait.kept()))}, Ma.End())))))
 
 def Wait.end() -> Sh.Code:
-  Ma.Put(0, K(Wait.count()), Ma.Add(Sh.Exp.at{0, K(Wait.count())}, K(1)),
-    When(Ma.And(Ma.And(Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.Eq(Sh.Exp.at{0, K(1)}, K(0))), Ma.And(Sh.Exp.at{0, K(Wait.wide())}, Ma.Eq(Ma.And(Sh.Exp.at{0, K(Wait.count())}, K(7)), K(0)))),
+  When(Ma.And(Ma.And(Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.Eq(Sh.Exp.at{0, K(1)}, K(0))), Sh.Exp.at{0, K(Wait.wide())}),
+    Ma.Put(0, K(Wait.count()), Ma.Add(Sh.Exp.at{0, K(Wait.count())}, K(1)), When(Ma.Eq(Ma.And(Sh.Exp.at{0, K(Wait.count())}, K(7)), K(1)),
       Ma.Put(0, K(Wait.kept()), Sh.Exp.at{0, K(4)}, Ma.Put(0, K(U32.inc(Wait.kept())), Sh.Exp.at{0, K(5)}, Ma.Put(0, K(Wait.asked()), K(1),
-        Ma.Put(0, K(3), K(1), Ma.Put(0, K(0), K(7), Ma.End())))))))
+        Ma.Put(0, K(3), K(1), Ma.Put(0, K(0), K(7), Ma.End()))))))))
 
 def Wait.shader() -> Sh.Shader:
   Sh.Shader{Ma.Vars.count(),
