@@ -65,7 +65,7 @@ def Fresh.stores() -> St.Stores():
   Fc.Freshed(Cd.Low8(Base()), 8, Rel(), 1)
 
 def places() -> St.There(Fresh.stores(), Buffers()):
-  ((4096, ({==}, {==})), ((4096, ({==}, {==})), ((4096, ({==}, {==})), ((1572864, ({==}, {==})), ((4096, ({==}, {==})), ((4096, ({==}, {==})), ((4096, ({==}, {==})), Unit{})))))))
+  ((4096, ({==}, {==})), ((4096, ({==}, {==})), ((4096, ({==}, {==})), ((1572864, ({==}, {==})), ((1572864, ({==}, {==})), ((4096, ({==}, {==})), ((4096, ({==}, {==})), ((4096, ({==}, {==})), Unit{}))))))))
 
 def size(+cs: St.Stores(), t: St.There(cs, Buffers())) -> {W.Size(St.After(cs, Buffers()), 0) == Some{4096} : Maybe<&2, U32>}:
   St.after.size(cs, Buffers(), 0, t)
@@ -75,7 +75,7 @@ def there(+bs: Mm.Buffers, +i: U32, e: {W.Size(bs, 0) == Some{4096} : Maybe<&2, 
 
 # control has the words that Clean writes, whatever is in them
 def cleans(+bs: Mm.Buffers, +p: U32, +l: U32, +o: U32, +e: {W.Size(bs, 0) == Some{4096} : Maybe<&2, U32>}) -> St.There(Cc.Cleaned(p, l, o, Rel()), bs):
-  (there(bs, 26, e, {==}), (there(bs, 22, e, {==}), (there(bs, 24, e, {==}), (there(bs, 20, e, {==}), (there(bs, 42, e, {==}), (there(bs, U32.add(Rel(), G.At.copy()), e, {==}), (there(bs, U32.add(Rel(), G.At.follow()), e, {==}), (there(bs, 18, e, {==}), (there(bs, 16, e, {==}), Unit{})))))))))
+  (there(bs, 26, e, {==}), (there(bs, 22, e, {==}), (there(bs, 24, e, {==}), (there(bs, 20, e, {==}), (there(bs, 56, e, {==}), (there(bs, 42, e, {==}), (there(bs, U32.add(Rel(), G.At.copy()), e, {==}), (there(bs, U32.add(Rel(), G.At.follow()), e, {==}), (there(bs, 18, e, {==}), (there(bs, 16, e, {==}), Unit{}))))))))))
 
 def cleaned() -> St.There(Be.Cleaned(Start(), Lim(), Old(), Rel()), St.After(Fresh.stores(), Buffers())):
   cleans(St.After(Fresh.stores(), Buffers()), Cd.Low8(Start()), Cd.Low8(Lim()), Cd.Low8(Old()), size(Fresh.stores(), places()))

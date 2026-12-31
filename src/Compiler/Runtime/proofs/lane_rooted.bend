@@ -201,9 +201,9 @@ def get.high(+vs: Words(), +m: Words(), +a: Nat, +b: Nat, +h: Sp.Le(Nat.add(M.le
 # The numbers
 # -----------
 
-# the frames are before the nursery, which goes from start to hp; the old space goes from o to at, and the memory never passes hi. There are n words and j frames
+# the frames are before the nursery, which goes from start to hp, and before the old space, which goes from o to at; the nursery ends before at too, and the memory never passes hi. There are n words and j frames
 def Nums(+w: Nat, +start: Nat, +hp: Nat, +o: Nat, +at: Nat, +n: Nat, +j: Nat, +hi: Nat) -> Data:
-  Sp.And(Sp.Le(4n, w), Sp.And(Sp.Le(Nat.add(Rl.Watch.back(), w), start), Sp.And(Sp.Le(start, o), Sp.And(Sp.Le(hp, o), Sp.And(Sp.Le(o, at), Sp.And(Sp.Le(j, 64n), Sp.Le(Nat.add(j, Nat.add(n, at)), hi)))))))
+  Sp.And(Sp.Le(4n, w), Sp.And(Sp.And(Sp.Le(Nat.add(Rl.Watch.back(), w), start), Sp.Le(Nat.add(Rl.Watch.back(), w), o)), Sp.And(Sp.And(Sp.Le(start, at), Sp.Le(hp, at)), Sp.And(Sp.Le(o, at), Sp.And(Sp.Le(j, 64n), Sp.Le(Nat.add(j, Nat.add(n, at)), hi))))))
 
 # the memory with the roots, from m, whose word at w is not j yet
 def Mem(+ws: Words(), +n: Nat, +m: Words(), +w: Nat, +j: Nat, +at: Nat) -> Words():
@@ -219,21 +219,21 @@ def far.apart(+ks: Spots(), +start: Nat, +o: Nat, +hi: Nat, h: Hp.Ex(Nat, z => S
 # LEMMA: no cell has changed
 def rooted.same(+new: Spots(), +old: Spots(), +ks: Spots(), +ws: Words(), +n: Nat, +len: {Nv.Wds.length(ws) == n : Nat}, +m: Words(), +w: Nat, +j: Nat, +at: Nat, +start: Nat, +hp: Nat, +o: Nat, +b: Nat, +hi: Nat, +nums: Nums(w, start, hp, o, at, n, j, hi), +cells: Cells(new, old, ks, w, start, hp, o, at, b, hi)) ->
   H.Same(new, old, ks, m, Mem(ws, n, m, w, j, at)):
-  (+four, (+base, (+so, (+ho, (+oa, (_, +top)))))) = nums
+  (+four, ((+base, +bo), ((+sa, +ha), (+oa, (_, +top))))) = nums
   (+fn, (+fo, (+aw, +fk))) = cells
   +m1 = Nt.Wds.set(m, w, Nt.Wd.num{j})
   +mp = Nt.Mem.put(ws, m1, at)
   +vs = Hp.Mem.words(j, mp, 1n+w)
   +ws1 = {K.le.trans(1n+w, Nat.add(Rl.Watch.back(), w), start, L.le.right(1n, Rl.Watch.back(), w, {==}), base) : Sp.Le(1n+w, start)}
-  +wa = K.le.trans(1n+w, start, at, ws1, K.le.trans(start, o, at, so, oa))
+  +wo = {K.le.trans(1n+w, Nat.add(Rl.Watch.back(), w), o, L.le.right(1n, Rl.Watch.back(), w, {==}), bo) : Sp.Le(1n+w, o)}
+  +wa = K.le.trans(1n+w, start, at, ws1, sa)
   +fa = K.le.trans(4n, w, at, four, K.le.trans(w, 1n+w, at, K.le.succ(w, w, K.le.refl(w)), wa))
   +na = Nat.add(n, at)
   +an = L.le.up(n, at)
-  +ha = K.le.trans(hp, o, at, ho, oa)
   +up1 = K.le.trans(na, Nat.add(j, na), hi, L.le.up(j, na), top)
   +el = Li.len.words(j, mp, 1n+w)
   same.trans(new, old, ks, m, m1, Mem(ws, n, m, w, j, at),
-    same.put(m, new, old, ks, [Nt.Wd.num{j}], w, four, Hp.apart.below(new, start, hp, fn, w, 1n, ws1), aged.below(old, o, at, b, fo, w, 1n, K.le.trans(1n+w, start, o, ws1, so)), apart.part(ks, w, Rl.Watch.back(), w, 1n, aw, K.le.refl(w), L.le.right(1n, Rl.Watch.back(), w, {==}))),
+    same.put(m, new, old, ks, [Nt.Wd.num{j}], w, four, Hp.apart.below(new, start, hp, fn, w, 1n, ws1), aged.below(old, o, at, b, fo, w, 1n, wo), apart.part(ks, w, Rl.Watch.back(), w, 1n, aw, K.le.refl(w), L.le.right(1n, Rl.Watch.back(), w, {==}))),
     same.trans(new, old, ks, m1, mp, Mem(ws, n, m, w, j, at),
       same.put(m1, new, old, ks, ws, at, fa, Hp.apart.above(new, start, hp, fn, at, Nv.Wds.length(ws), ha), Wr.aged.above(old, o, at, b, fo, at, Nv.Wds.length(ws), K.le.refl(at)), (%Equal.sym(Nat, Nv.Wds.length(ws), n, len) : Hp.Spots.apart(ks, at, _); far.apart(ks, start, o, hi, fk, at, n, oa, up1))),
       same.put(mp, new, old, ks, vs, na, K.le.trans(4n, at, na, fa, an), Hp.apart.above(new, start, hp, fn, na, Nv.Wds.length(vs), K.le.trans(hp, at, na, ha, an)), Wr.aged.above(old, o, at, b, fo, na, Nv.Wds.length(vs), an),
