@@ -327,3 +327,68 @@ def look.but(us: Sets(), +ks: List<&2, U32>, +vs: List<&2, U32>, +i: U32, +a: Ye
 
 def but(+us: Sets(), +ks: List<&2, U32>, +vs: List<&2, U32>, +r: Room(vs), +g: Yes(Sets.ok(us)), +a: Yes(Sets.of(us, ks))) -> Bt.Vars.but(ks, vs, Puts(us, vs)):
   +i => +h => Equal.trans(Maybe<&2, U32>, Me.At(U32, Puts(us, vs), i, 0), Look(us, vs, i), Me.At(U32, vs, i, 0), look(us, vs, i, r, g), look.but(us, ks, vs, i, a, h))
+
+def but.trans(+ks: List<&2, U32>, +us: List<&2, U32>, +vs: List<&2, U32>, +ws: List<&2, U32>, a: Bt.Vars.but(ks, us, vs), b: Bt.Vars.but(ks, vs, ws)) -> Bt.Vars.but(ks, us, ws):
+  +i => +h => Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, i, 0), Me.At(U32, vs, i, 0), Me.At(U32, us, i, 0), b(i)(h), a(i)(h))
+
+def but.same(+ks: List<&2, U32>, +vs: List<&2, U32>) -> Bt.Vars.but(ks, vs, vs):
+  +i => h => {==}
+
+# a value after a run
+def knows(+us: Sets(), +vs: List<&2, U32>, +i: U32, +x: U32, +r: Room(vs), +g: Yes(Sets.ok(us)), e: {Look(us, vs, i) == Some{x} : Maybe<&2, U32>}) -> Bt.Vars.has(Puts(us, vs), i, x):
+  Equal.trans(Maybe<&2, U32>, Me.At(U32, Puts(us, vs), i, 0), Look(us, vs, i), Some{x}, look(us, vs, i, r, g), e)
+
+# One step at a time
+# ------------------
+
+def End(m: Maybe<&2, Me.St>) -> Maybe<&2, Me.St>:
+  Me.St.then(m, ws => cs => Some{Me.St{ws, cs}})
+
+def end(m: Maybe<&2, Me.St>) -> {End(m) == m : Maybe<&2, Me.St>}:
+  match m:
+    case None{}:
+      {==}
+    case Some{Me.St{_, _}}:
+      {==}
+
+def set(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Sets(), +vs: List<&2, U32>, +bs: Mm.Buffers, +x: U32, +r: Room(vs), +g: Yes(Sets.ok(us)), h: {Ev(e, n, us, vs, bs) == Some{x} : Maybe<&2, U32>}) ->
+    {Me.Code.run(Sh.Code.set{i, e, d}, n, 0, 0, Puts(us, vs), bs) == Me.Code.run(d, n, 0, 0, Puts(Con{Known{i, x}, us}, vs), bs) : Maybe<&2, Me.St>}:
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, n, Puts(us, vs), bs), Some{x}, Equal.trans(Maybe<&2, U32>, Me.Exp.eval(e, n, Puts(us, vs), bs), Ev(e, n, us, vs, bs), Some{x}, ev(e, n, us, vs, bs, r, g), h)) :
+    {Maybe.bind(&2, U32, Me.St, _, y => Me.Code.run(d, n, 0, 0, Me.With(U32, Puts(us, vs), i, 0, y), bs)) == Me.Code.run(d, n, 0, 0, Puts(Con{Known{i, x}, us}, vs), bs) : Maybe<&2, Me.St>}
+  {==}
+
+def Branch(b: Bool, +a: Sh.Code, +d: Sh.Code, +n: U32, +ws: List<&2, U32>, +bs: Mm.Buffers) -> Maybe<&2, Me.St>:
+  match b:
+    case True{}:
+      Me.Code.run(a, n, 0, 0, ws, bs)
+    case False{}:
+      Me.Code.run(d, n, 0, 0, ws, bs)
+
+# a when x is not 0, else d
+def if.nat(b: Bool, +a: Sh.Code, +d: Sh.Code, +n: U32, +ws: List<&2, U32>, +bs: Mm.Buffers) ->
+    {End(Bool.pick(Maybe<&2, Me.St>, b, Me.Code.run(a, n, 0, 0, ws, bs), Me.Code.run(d, n, 0, 0, ws, bs))) == Branch(b, a, d, n, ws, bs) : Maybe<&2, Me.St>}:
+  match b:
+    case True{}:
+      end(Me.Code.run(a, n, 0, 0, ws, bs))
+    case False{}:
+      end(Me.Code.run(d, n, 0, 0, ws, bs))
+
+def if(+t: Sh.Exp, +a: Sh.Code, +d: Sh.Code, +n: U32, +us: Sets(), +vs: List<&2, U32>, +bs: Mm.Buffers, +x: U32, +b: Bool, +r: Room(vs), +g: Yes(Sets.ok(us)), h: {Ev(t, n, us, vs, bs) == Some{x} : Maybe<&2, U32>}, +e: {U32.is_ne(x, 0) == b : Bool}) ->
+    {Me.Code.run(Sh.Code.if{t, a, d, Sh.Code.end{}}, n, 0, 0, Puts(us, vs), bs) == Branch(b, a, d, n, Puts(us, vs), bs) : Maybe<&2, Me.St>}:
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(t, n, Puts(us, vs), bs), Some{x}, Equal.trans(Maybe<&2, U32>, Me.Exp.eval(t, n, Puts(us, vs), bs), Ev(t, n, us, vs, bs), Some{x}, ev(t, n, us, vs, bs, r, g), h)) :
+    {Maybe.bind(&2, U32, Me.St, _, y => End(Bool.pick(Maybe<&2, Me.St>, U32.is_ne(y, 0), Me.Code.run(a, n, 0, 0, Puts(us, vs), bs), Me.Code.run(d, n, 0, 0, Puts(us, vs), bs)))) == Branch(b, a, d, n, Puts(us, vs), bs) : Maybe<&2, Me.St>}
+  %Equal.sym(Bool, U32.is_ne(x, 0), b, e) : {End(Bool.pick(Maybe<&2, Me.St>, _, Me.Code.run(a, n, 0, 0, Puts(us, vs), bs), Me.Code.run(d, n, 0, 0, Puts(us, vs), bs))) == Branch(b, a, d, n, Puts(us, vs), bs) : Maybe<&2, Me.St>}
+  if.nat(b, a, d, n, Puts(us, vs), bs)
+
+def bit.ne(b: Bool) -> {U32.is_ne(Me.Bit(b), 0) == b : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# a, and then d
+def seq(+a: Sh.Code, +d: Sh.Code, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +ws: List<&2, U32>, +cs: Mm.Buffers, h: {Me.Code.run(a, n, 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}) ->
+    {Me.Code.run(Sh.Code.if{Sh.Exp.k{1}, a, Sh.Code.end{}, d}, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, ws, cs) : Maybe<&2, Me.St>}:
+  %Equal.sym(Maybe<&2, Me.St>, Me.Code.run(a, n, 0, 0, vs, bs), Some{Me.St{ws, cs}}, h) : {Me.St.then(_, us => ds => Me.Code.run(d, n, 0, 0, us, ds)) == Me.Code.run(d, n, 0, 0, ws, cs) : Maybe<&2, Me.St>}
+  {==}
