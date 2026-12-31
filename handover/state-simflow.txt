@@ -17,7 +17,8 @@ STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of han
     cut_place.bend     a_cut_is_a_place: the same with Cuts.has in place of "the frame is of a def". It is the second part of Held.fine.
   How: Seg of Select/proofs/join_run.bend and Recode/proofs/run.bend has one more part, Meet of Select/proofs/join_tail.bend. This is proven code: it needs the review sweep.
   STILL OWED for these laws, not proven:
-    Has(New(q), Fix.bs(x)) of role_call.bend: the role has each block of New(q) under its name, with the stubs between (part of lemma 5).
+    Has(New(q), Fix.bs(x)) of role_call.bend: role_has.bend proves it (a_role_has_the_blocks) for a role with the start st and stubs, and the homes ps and more.
+      That Fix.bs(x) of a real role has this form is part of lemma 5.
     Tail.call(u) == Some{d} for the calls eval, apply and call: law block gives it, Round.next and Round.pass of sim_round.bend do not.
     A value that goes to a frame with an offer (Now.start is None): the hook, lemma 13.
 
