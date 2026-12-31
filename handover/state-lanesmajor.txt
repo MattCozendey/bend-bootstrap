@@ -24,9 +24,18 @@ WHAT collect.stop ASKS FOR (who shows Halted must give this)
  Nothing is asked about the arrays but C.Arrays: also a collection that sweeps the arrays is proven (gather.stop with dn = True, then Td.swept.run).
  At the end the old space starts at z; the memory is not counted in a stop (Lim.none).
 
+THE STOP, from the state to the state (2026-12-31, 17:00). All files are in src/Targets/Spirv/Build/proofs. All small books: 0 refused. The whole book is NOT judged with them.
+ 1 THE WAY IN, law `enter` of lanes_halt_enter.bend: from the state of the lanes, through the run of Halt, to N.Halted.memory at this call. Its premises (Before, Memory, Machine, Reads, Ready) hold together on a real state: lanes_halt_enter_real.bend.
+   Below it: lanes_halt_run (the run of Halt, from halt.bend of lanesboard), lanes_halt_regs (the registers), lanes_halt_numbers (the count of the gaps in bytes and pages), lanes_halt_means (what Halt decides), lanes_halt_same (what it does not
+   write), lanes_halt_plan (both ways: keeps, drops), lanes_halt_start (the places), lanes_halt_pieces and lanes_halt_gaps (the gaps hold no cell), lanes_halt_into, lanes_halt_moves and lanes_halt_cells (the same words hold the same trees).
+ 2 THE COLLECTION, law `stopped` of lanes_halt_trees.bend, and `leaves` of lanes_halt_ground.bend: the same, with what the stop leaves of the checkpoint. All its words stay after each stop but the last one of a turn, and also after that one
+   when it finds no memory. Real state of the collection: lanes_halt_real.bend.
+ A refusal: collect.stop of lane_stopped.bend. Either no old cell has moved, or the old space ended before z + a + the spare words. The second one cannot be in the last stop, so the way back has its checkpoint.
+
 WHAT WAITS
- The lemmas are about the lanes.bend of wip/stop cfc3a0b58 (Reg.slide; handover/major-slide.patch is the change of Major in it). This branch has the older lanes.bend. So one def is not found here: runtime in lane_real.bend, the guard that
- says the lemmas and the executed functions are the same. With that file it is found by {==}. When a base has it: merge, check the lane files, then the whole book.
+ One premise of `enter` is not in the text of the state: Le(top, end) for the first lane in a room too (F, sent to lanescells).
+ The premises of `enter` from the text N.Within of a lane in its turn, then Turn.law(Deed.halts{}) of simrow (lanes_lane.bend). The turn before Halt has to end at this call with its watched frames: that is from the jump (lanesflow).
+ After the collection: Collected of ../../Machine/group.bend, and Turn.law(Deed.collected{}).
 
 FAULTS FOUND IN THE EXECUTED CODE, all taken by stop
  handover/show_case.bend: a nursery that starts past its end. Reg.from after a stop. handover/slide_case.bend: Major moved young cells onto live older ones when Reg.from was behind Reg.old.
