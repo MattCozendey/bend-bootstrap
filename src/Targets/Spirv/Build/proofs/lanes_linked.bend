@@ -208,6 +208,6 @@ def starts.in(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: Lis
   ((+t24, +fits), x) = h
   starts.of(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hh, hm, t24, len, fits, x)
 
-def starts(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
-  +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +fits: Dp.CodeFits(code), +e: {Bg.Program.code(bs, forks) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
-  starts.of(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hm, hw, t24, len, fits, code.is(bs, forks, code, e))
+def starts(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hh: {Re.Marks.has_host(ms) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +len: Ly.BodiesLen(bs), +e: {Bg.Program.code(bs, forks, Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
+  starts.in(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hh, hm, len, code.is(bs, forks, code, e))

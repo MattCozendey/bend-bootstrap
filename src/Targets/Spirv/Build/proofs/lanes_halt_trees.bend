@@ -437,7 +437,7 @@ def Eng(+p: Nat, +oks: List<&2, Bool>) -> Hp.Eng:
   Hp.Eng{p, U32.to_nat(Gc.Pages.most()), oks}
 
 # what Counts says of the pages
-def counts.le(+v: Mm.Buffers, +p: Nat, h: Ls.Counts(v, 1, 16n, p)) -> Gc.Le(p, U32.to_nat(Gc.Pages.most())):
+def counts.le(+v: Mm.Buffers, +p: Nat, h: Ls.Counts(True{}, v, 1, 16n, p)) -> Gc.Le(p, U32.to_nat(Gc.Pages.most())):
   (+q, (+le, (+lt, _))) = h
   K.le.trans(p, q, U32.to_nat(Gc.Pages.most()), le, K.lt.weak(q, Nu.n65536(), lt))
 
@@ -459,7 +459,7 @@ def pages.eq(p: Nat, q: Nat, +w: Nat, +one: Gc.Le(1n, w), +e: {Nat.mul(p, w) == 
       Equal.cong(Nat, Nat, n => 1n+n, k, j, pages.eq(k, j, w, one, L.le.anti(a, b, L.le.less(w, a, b, L.le.eq(Nat.add(w, a), Nat.add(w, b), e)), L.le.less(w, b, a, L.le.eq(Nat.add(w, b), Nat.add(w, a), Equal.sym(Nat, Nat.add(w, a), Nat.add(w, b), e))))))
 
 # LEMMA: the engine and the arrays of the state are what the collection needs
-def engine.of(+y: Rt.Layout, +m: Words(), +r: Gc.Regs, +v: Mm.Buffers, +p: Nat, +oks: List<&2, Bool>, +ds: Blks(), +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, U32.to_nat(Gc.Pages.most())), +end: {Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, +le: Gc.Le(Rt.Layout.pages(y), p), +counts: Ls.Counts(v, 1, 16n, p)) ->
+def engine.of(+y: Rt.Layout, +m: Words(), +r: Gc.Regs, +v: Mm.Buffers, +p: Nat, +oks: List<&2, Bool>, +ds: Blks(), +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, U32.to_nat(Gc.Pages.most())), +end: {Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, +le: Gc.Le(Rt.Layout.pages(y), p), +counts: Ls.Counts(True{}, v, 1, 16n, p)) ->
   Engine(y, m, r, Eng(p, oks), ds):
   (end, ((counts.le(v, p, counts), K.le.refl(U32.to_nat(Gc.Pages.most()))), (le, flat)))
 
@@ -471,7 +471,7 @@ type Stop is Data:
 def Stop.is(e: Stop, +y: Rt.Layout, +n: Lr.Nums, +two: Nat, +ck: Maybe<&2, Ss.Call>, +m: Words(), +v: Mm.Buffers) -> Data:
   match e:
     case Stop{+shown, +start, +lim, +base, +o, +z, +gaps, +r, +p, _, _, +b, +x}:
-      Gc.And(Gc.And(Ls.Words(Gc.Regs.words(r), n, v, 0, 8n), Ls.Words(P.Us(start, lim, base, o, z, gaps), n, v, 0, 16n)), Gc.And(Gc.And(Ls.Counts(v, 1, 16n, p), Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v)),
+      Gc.And(Gc.And(Ls.Words(Gc.Regs.words(r), n, v, 0, 8n), Ls.Words(P.Us(start, lim, base, o, z, gaps), n, v, 0, 16n)), Gc.And(Gc.And(Ls.Counts(True{}, v, 1, 16n, p), Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v)),
         Gc.And(Gc.Le(base, Rt.Layout.start(y)), Gc.And(S.Link.is(v, two, G.At.last(), x), N.Halted.from(ck, y, b, x, shown, o, z)))))
 
 def Stop.goes(e: Stop, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +a: Nat, +f: Nt.Fn) -> Type:
