@@ -295,7 +295,7 @@ def scan.wrap(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn
 
 # what is known of the program, the roots xs and the words a that are asked for
 def Fixed(+y: Rt.Layout, +lq: Sp.Lim, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat) -> Data:
-  Sp.And(Sp.Layout.fine(y), Sp.And(Linked(y, f0, fs), Sp.And(Sp.Le(Sp.Tree.count(xs), Nu.n40()), Sp.And(Sp.Lim.asks(lq, xs, a), Sp.Le(a, U32.to_nat(Sp.Ask.most()))))))
+  Sp.And(Sp.Layout.fine(y), Sp.And(Linked(y, f0, fs), Sp.And(Lm.Few(lq, Sp.Tree.count(xs)), Sp.And(Sp.Lim.asks(lq, xs, a), Sp.Le(a, U32.to_nat(Sp.Ask.most()))))))
 
 # where all is: the old space of the lane goes from o to t; its cells ys from b on move to M.Dest(y, b); its cells rest stay; the shown cells ks are not between o and hi, which
 # the memory never passes. There are k steps for each word

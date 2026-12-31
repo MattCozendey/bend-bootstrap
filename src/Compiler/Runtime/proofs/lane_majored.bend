@@ -67,14 +67,14 @@ def held.exp(+us: Words(), +t: Nat, +b: Nat, +gp: Nat, +end: Nat, +c: Ft.Cap(Sp.
   %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(us, 6n), Some{Nt.Wd.num{gp}}, eg) : {Held.exp(t, b, _) == Some{Nt.Wd.num{Held(t, b, gp)}} : Maybe<&2, Nt.Wd>}
   Mv.with(Nt.Op.sub{}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{t}, Nt.Wd.adr{b}), Nt.Wd.num{s}, Nt.Wd.num{gp}, Some{Nt.Wd.num{Held(t, b, gp)}}, O.span(t, b, bt, Ft.below(s, end, c, se)), O.sub(s, gp, gt, Ft.below(Held(t, b, gp), end, c, sub.most(s, gp, end, gt, se))))
 
-def arg.exp(+us: Words(), +n: Nat, +t: Nat, +b: Nat, +gp: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, Nu.n40()), +te: Sp.Le(t, end), +bt: Sp.Le(b, t), +gt: Sp.Le(gp, Nat.sub(t, b)), +eg: {Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{gp}} : Maybe<&2, Nt.Wd>}) ->
+def arg.exp(+us: Words(), +n: Nat, +t: Nat, +b: Nat, +gp: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, U32.to_nat(Sp.Ask.most())), +te: Sp.Le(t, end), +bt: Sp.Le(b, t), +gt: Sp.Le(gp, Nat.sub(t, b)), +eg: {Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{gp}} : Maybe<&2, Nt.Wd>}) ->
   {Nt.Wds.cons(Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{t}, Nt.Wd.num{n}), Held.exp(t, b, Nt.Wds.get(us, 6n))), Some{Nil{}}) == Some{[Nt.Wd.adr{Arg(n, t, b, gp)}]} : Maybe<&2, Words()>}:
   +h = Held(t, b, gp)
   +he = sub.most(Nat.sub(t, b), gp, end, gt, sub.most(t, b, end, bt, te))
   +p1 = Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{t}, Nt.Wd.num{n})
   +p2 = Held.exp(t, b, Nt.Wds.get(us, 6n))
-  Ps.one(Nt.Exp.op.run(Nt.Op.plus{}, p1, p2), Nt.Wd.adr{Arg(n, t, b, gp)}, Sl.both(Nt.Op.plus{}, p1, p2, Nt.Wd.adr{Nat.add(n, t)}, Nt.Wd.num{h}, Some{Nt.Wd.adr{Arg(n, t, b, gp)}}, O.plus(t, n, Mj.roots.fit(n, t, end, c, few, te)), held.exp(us, t, b, gp, end, c, te, bt, gt, eg),
-    O.plus(Nat.add(n, t), h, Ft.near(Nat.add(h, Nat.add(n, t)), end, c, Rm.room.sum(h, n, t, end, U32.to_nat(Sp.Ask.most()), he, Mj.ask.few(n, Sp.Ask.most(), few, {==}), te)))))
+  Ps.one(Nt.Exp.op.run(Nt.Op.plus{}, p1, p2), Nt.Wd.adr{Arg(n, t, b, gp)}, Sl.both(Nt.Op.plus{}, p1, p2, Nt.Wd.adr{Nat.add(n, t)}, Nt.Wd.num{h}, Some{Nt.Wd.adr{Arg(n, t, b, gp)}}, O.plus(t, n, Ft.near(Nat.add(n, t), end, c, Rm.room.two(n, t, end, U32.to_nat(Sp.Ask.most()), few, te))), held.exp(us, t, b, gp, end, c, te, bt, gt, eg),
+    O.plus(Nat.add(n, t), h, Ft.near(Nat.add(h, Nat.add(n, t)), end, c, Rm.room.sum(h, n, t, end, U32.to_nat(Sp.Ask.most()), he, few, te)))))
 
 # The start
 # ---------
@@ -182,7 +182,7 @@ def major.there(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp
   +nt = K.le.trans(Nat.add(n, t), Arg(n, t, b, gp), end1, L.le.up(Held(t, b, gp), Nat.add(n, t)), le)
   +gt = K.le.trans(gp, Nat.add(gp, Mk.Size(Yo.Young(cs))), Nat.sub(t, b), K.le.add(gp, Mk.Size(Yo.Young(cs))), held)
   +rg1 = Regs.at(start, lim, b, to, t, full, end1, next)
-  copy.wrap(1n+k, y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, m0, fs, r, n, a, t, b, m, start, lim, to, full, end, end1, next, g, h, us, M.With.old(M.With.gaps(us), M.Olds(y, b, o)), xs, Arg(n, t, b, gp), arg.exp(us, n, t, b, gp, end, c, few, te, bt, gt, eg), run, Cp.Copied(n, m, r, t),
+  copy.wrap(1n+k, y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, m0, fs, r, n, a, t, b, m, start, lim, to, full, end, end1, next, g, h, us, M.With.old(M.With.gaps(us), M.Olds(y, b, o)), xs, Arg(n, t, b, gp), arg.exp(us, n, t, b, gp, end, c, Lm.few.ask(lq, n, few), te, bt, gt, eg), run, Cp.Copied(n, m, r, t),
     W.lane.ret(9n, 1n+k, [Nt.Wd.adr{r}, Nt.Wd.adr{t}, Nt.Wd.num{n}], m, rg1, h, us, R.Places{start, lim, o}, placed, y, f0, fs, (old, new0), {==}, Cp.Done(n, m, rg1, h, r, t),
       Cp.copy.run(1n+k, n, m, rg1, h, f0, Fu.copy(y, f0, old), r, t, end1, pg1, c1, (rn, nt), K.le.trans(2n, 4n, t, {==}, K.le.trans(4n, o, t, fo, K.le.trans(o, b, t, ob, bt))), Mj.steps.below(h, k, n, end1, ok1, pg1, Mj.enough.later(g, h, k, gr, enough), K.le.trans(n, Nat.add(n, t), end1, K.le.add(n, t), nt)))),
     gr, major.reached(k, y, start, lim, o, lq, fl, dn, ks, m0, f0, fs, xs, a, fx, m, cs, us, gp, g, r, b, to, t, full, end, next, th, h, end1, ok1, pg1, gr, up, le, Sh.reach(xs, m, Nil{}, cs, ks, Sp.At.list{r}, see)))
@@ -198,7 +198,7 @@ def major.none(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.
   +bt = L.snd(Sp.Le(o, b), Sp.Le(b, t), Wr.aged.from(cs, o, t, b, ages))
   +gt = K.le.trans(gp, Nat.add(gp, Mk.Size(Yo.Young(cs))), Nat.sub(t, b), K.le.add(gp, Mk.Size(Yo.Young(cs))), held)
   +rg1 = Regs.at(start, lim, b, to, t, full, end1, next)
-  (Rm.Got.full{m, rg1, h}, ((Nt.Wd.adr{t}, ({==}, (Nt.Wd.adr{b}, ({==}, ([Nt.Wd.adr{Arg(n, t, b, gp)}], (Nt.Wd.none{}, (Lm.St(m, rg1, h, us), (arg.exp(us, n, t, b, gp, end, En.cap.of(g, end, ok, pg), few, te, bt, gt, eg), (run,
+  (Rm.Got.full{m, rg1, h}, ((Nt.Wd.adr{t}, ({==}, (Nt.Wd.adr{b}, ({==}, ([Nt.Wd.adr{Arg(n, t, b, gp)}], (Nt.Wd.none{}, (Lm.St(m, rg1, h, us), (arg.exp(us, n, t, b, gp, end, En.cap.of(g, end, ok, pg), Lm.few.ask(lq, n, few), te, bt, gt, eg), (run,
     Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}))))))))), why))
 
 def major.two(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: Words(), +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: W.Fixed(y, lq, f0, fs, xs, a), +m: Words(), +cs: Spots(), +us: Words(), +gp: Nat, +g: Hp.Eng, +r: Nat, +b: Nat, +to: Nt.Wd, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +th: There(k, y, start, lim, o, lq, fl, dn, ks, m0, m, cs, us, gp, g, xs, a, r, b, t, full, end),

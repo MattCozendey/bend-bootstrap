@@ -290,12 +290,12 @@ def Counted(lq: Sp.Lim, +y: Rt.Layout, +ys: Spots(), +n: Nat, +b: Nat, +o: Nat, 
 
 # the bounds after the slide
 def bound.of(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +xs: Sp.Tree, +ys: Spots(), +a: Nat, +t: Nat, +top: Nat, +b: Nat, +o: Nat, +end: Nat, co: Counted(lq, y, ys, Sp.Tree.count(xs), b, o, t), bd: Re.Bound(y, lq, g, full), k: Sp.Lim.asks(lq, xs, a), lt: Mj.Later(y, lq, b, a, t, end),
-  +tt: Sp.Le(t, top), +tens: Sp.Le(top, Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t))), +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), Nu.n40())) ->
+  fw: Lm.Few(lq, Sp.Tree.count(xs)), +tt: Sp.Le(t, top), +tens: Sp.Le(top, Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t))), +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t)))) ->
   Mj.Low.bound(y, lq, g, a, Dest(y, b), Nat.sub(top, t), Full.of(y, b, o, Dest(y, b), Nat.sub(top, t), full), end):
-  match lq co bd k lt:
-    case Sp.Lim.none{} _ _ _ _:
+  match lq co bd k lt fw:
+    case Sp.Lim.none{} _ _ _ _ _:
       (Unit{}, Unit{})
-    case Sp.Lim.most{+l, +a0} Tuple{+ed, Tuple{+eo, +sz}} +bd0 +k0 +lt0:
+    case Sp.Lim.most{+l, +a0} Tuple{+ed, Tuple{+eo, +sz}} +bd0 +k0 +lt0 +few:
       +u = Nat.sub(top, t)
       +q = {Sp.Lim.most{l, a0} : Sp.Lim}
       +tu = K.le.sub(t, top, tt)
@@ -368,7 +368,7 @@ def Slid.is(+y: Rt.Layout, +b: Nat, +t: Nat, +ns: Spots(), +rest: Spots(), +js: 
   +cs = Kp.app(Lw.Shift.spots(Nat.sub(t, Dest(y, b)), ns), Kp.app(rest, js))
   Sp.And({Nt.Mem.get(m3, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Sp.Holds.list(xs, m3, Nil{}, cs, Dest(y, b)), Sp.And(Sp.Holds.list(zs, m3, Nil{}, cs, Dest(y, b)), Sh.Stays(ks, m2, m3))))
 
-def after.slide(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +asks: Sp.Lim.asks(lq, xs, a), +few: Sp.Le(Sp.Tree.count(xs), Nu.n40()), +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
+def after.slide(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +asks: Sp.Lim.asks(lq, xs, a), +few: Lm.Few(lq, Sp.Tree.count(xs)), +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
   +ys: Spots(), +rest: Spots(), +js: Spots(), mv: Moving(y, start, lim, o, lq, dn, ks, m0, m1, us, g, xs, a, b, t, full, end, ys, rest, js), +m2: List<&2, Nt.Wd>, +top: Nat, +ns: Spots(), +zs: Sp.Tree, new: Dn.Heap.new(Zone.of(b, t, ys, Kp.app(rest, js), xs, fl, m1), m2, top, ns, zs), +sm: Sh.Stays(ks, m1, m2),
   +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +m3: List<&2, Nt.Wd>, sl: Slid.is(y, b, t, ns, rest, js, ks, xs, zs, fl, m2, m3)) ->
   Lm.Before(y, R.Places{start, lim, Olds(y, b, o)}, lq, fl, dn, ks, m0, Dest(y, b), a, m3, Low.rest(y, b, o, Nat.sub(top, t), full, end, next), g, With.old(us, Olds(y, b, o)), Own(y, b, t, ns, rest), xs):
@@ -404,4 +404,4 @@ def after.slide(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl
   +nz = L.le.less(t, n, cz, L.lin([t, n, cz, top], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{3n}}, L.F{L.V{3n}, L.P{L.V{2n}, L.V{0n}}}], (ntop, (L.eq.le(top, Nat.add(cz, t), sum), Unit{})), {==}))
   +ud = K.le.trans(Nat.add(u, d), top, end, (%eu : Sp.Le(Nat.add(u, d), _); K.le.mono(u, d, t, dt)), te)
   (placed.old(us, start, lim, o, o2, placed), (al, (pf, (seex, (f3, (s0, (dense.low(dn, start, lim, o2, d, m3, own, ks, zs, u, fr, seez, euz, n, nz, xs, pz),
-    (pg, (c, (ok, (({==}, ({==}, ages)), (ud, (Wr.fit.le(qs, Nat.add(n, d), Nat.add(u, d), fq), bound.of(y, lq, g, full, xs, ys, a, t, top, b, o, end, co, bd, asks, lt, tt, tens, le, few))))))))))))))
+    (pg, (c, (ok, (({==}, ({==}, ages)), (ud, (Wr.fit.le(qs, Nat.add(n, d), Nat.add(u, d), fq), bound.of(y, lq, g, full, xs, ys, a, t, top, b, o, end, co, bd, asks, lt, few, tt, tens, le))))))))))))))

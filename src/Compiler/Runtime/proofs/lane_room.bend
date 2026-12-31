@@ -24,6 +24,9 @@ import ./gc_inv.bend as In
 import ./gc_ensure.bend as En
 import ./gc_reach.bend as Re
 import ./gc_room.bend as Rm
+import ./gc_num.bend as Nm
+import ./gc_major.bend as Mj
+import ../../../Shared/proofs/nums.bend as Nu
 import ./lane_regs.bend as R
 import ./lane_shown.bend as Sh
 
@@ -52,6 +55,21 @@ def Alone(lq: Sp.Lim, +y: Rt.Layout, +q: R.Places) -> Data:
       Unit
     case Sp.Lim.most{_, _}:
       {q == R.Places.of(y) : R.Places}
+
+# how many roots there may be: the words of a function and the frames that the machine watches. Where memory is counted, there are no more than for one lane
+def Few(lq: Sp.Lim, +n: Nat) -> Data:
+  match lq:
+    case Sp.Lim.none{}:
+      Sp.Le(n, Nu.n64())
+    case Sp.Lim.most{_, _}:
+      Sp.Le(n, Nu.n40())
+
+def few.ask(lq: Sp.Lim, +n: Nat, h: Few(lq, n)) -> Sp.Le(n, U32.to_nat(Sp.Ask.most())):
+  match lq h:
+    case Sp.Lim.none{} e:
+      K.le.trans(n, U32.to_nat(64), U32.to_nat(Sp.Ask.most()), e, Nm.lit.le(64, Sp.Ask.most(), {==}))
+    case Sp.Lim.most{_, _} e:
+      Mj.ask.few(n, Sp.Ask.most(), e, {==})
 
 # the state of a lane
 def St(+m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>) -> Nt.State:
