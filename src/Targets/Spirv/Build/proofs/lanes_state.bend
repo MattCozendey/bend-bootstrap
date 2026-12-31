@@ -19,6 +19,7 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Compiler/Runtime/proofs/arr_spec.bend as Ar
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Shared/proofs/lin.bend as Li
@@ -958,13 +959,13 @@ def Space.lay(s: Space) -> Lay:
       y
 
 # The arrays, and the pages that the host gave, are of the first lane. Another lane sees no array: it reads 0 in place of the first words of their buffer, and
-# gives up at any other one
+# gives up at any other one.
 def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
   match l s:
     case 0n Space{_, _, _, _, +r, _}:
       Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(v, 1, 16n, p))))
     case 1n+_ _:
-      Words.zero(16n, v, 2)
+      Words.zero(17n, v, 2)
 
 # the machine of the lane l is at the start of the function of the call c, one call deep, with its words, in the memory s. top: the words of a frame
 def Call.at(+n: Lr.Nums, +top: Nat, +l: Nat, +c: Ss.Call, x: Cpu, +v: Mm.Buffers, +cs: Cells, +s: Space) -> Data:
@@ -1104,7 +1105,7 @@ def Lane.runs(+g: Prog, +l: Nat, +own: Maybe<&2, Own>, +c: Ss.Call, +es: List<&2
 # the machine is about to make the jump that starts the call r of a task: one more turn, and it is at a call that Flow comes to from the start of r
 def Lane.jumps(+g: Prog, +l: Nat, +r: Nc.Beside, +fs: Frames(), +x: Cpu, +u: Mm.Buffers, +cs: Cells, +s: Space) -> Type:
   match g:
-    case Prog{+bs, +n, _, +top, +two}:
+    case Prog{+bs, +n, +y, +top, +two}:
       +gs = Nc.Beside.frames(r, fs)
       Sigma<Ss.Call, c => Sigma<Cpu, z => Sigma<Mm.Buffers, w => Comes.above(bs, Beside.go(r, fs), Ss.Call.step(bs, c), gs) & On(Call.frames(c), gs) & {Ss.Call.is_good(c) == True{} : Bool} &
         Turns(1n, Gr.U(two), x, u, z, w) & Call.at(n, top, l, c, z, w, Cells.with(cs, Mem.of(l, Cells.mem(cs))), s)>>>

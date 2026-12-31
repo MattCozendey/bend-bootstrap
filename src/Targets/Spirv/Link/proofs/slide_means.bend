@@ -19,6 +19,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Code/impl.bend as Cd
 import ../../../../Compiler/Runtime/proofs/lane_slide.bend as Ls
 import ./rel.bend as Re
+import ./head.bend as Hd
 import ./state.bend as St
 import ./refs.bend as Rf
 import ./cells.bend as Ce
@@ -69,7 +70,7 @@ def step.eq(+m: Mm.Buffers, +m2: Mm.Buffers, +i: Nat, +j: Nat, +to: U32, +top: U
 
 def one.put(+n: Re.Nums, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +lo: U32, +hi: U32, +l: U32, +h: U32, +cells: Ss.Cells(n, ws, m), +sz: Sized(m, q), +fq: Pages(q), +hl: {N.fits(Nms.n31(), Nv.Wds.length(ws)) == True{} : Bool},
   +lj: Li.Le(1n+j, Q.times2(13n, q)), +g: {B.Cell.get(m, Cd.Low8(i)) == Some{B.Two{lo, hi}} : Maybe<&2, B.Two>},
-  +e: {B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j)) == B.Two{l, h} : B.Two}, +hw: Re.Whole(n, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i)), l, h), c: W.Can.two(m, 1, St.At(j), l, h)) -> One(n, q, ws, m, i, j, to, top):
+  +e: {B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j)) == B.Two{l, h} : B.Two}, +hw: Re.Seen(n, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i)), l, h), c: W.Can.two(m, 1, St.At(j), l, h)) -> One(n, q, ws, m, i, j, to, top):
   (+m2, +p) = c
   +v = Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))
   +jl = K.le.trans(j, 1n+j, Q.times2(13n, q), K.le.succ(j, j, K.le.refl(j)), lj)
@@ -79,7 +80,7 @@ def one.put(+n: Re.Nums, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i: Nat, +j: Nat
       (%Equal.sym(U32, O.Right(Cd.Low8(j), 2n), St.At(j), Rf.low8.right2(j, fit.in(j, q, fq, jl))) : {T.Puts(m, 1, _, l, h) == Some{m2} : Sc.Mb()}; p)),
     ((Rf.words.put.set(ws, j, m, 1, q, l, h, m2, n, v, 0n, (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : W.Put(m, 1, St.At(_), l, h, m2); p), sz2, fq,
         (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : Li.Le(1n+_, Q.times2(13n, q)); lj),
-        (%Equal.sym(Nat, Nat.add(Nv.Wds.length(ws), 0n), Nv.Wds.length(ws), K.add.zero(Nv.Wds.length(ws))) : {N.fits(Nms.n31(), _) == True{} : Bool}; hl), Sc.whole.is(n, v, l, h, hw), cells), sz2),
+        (%Equal.sym(Nat, Nat.add(Nv.Wds.length(ws), 0n), Nv.Wds.length(ws), K.add.zero(Nv.Wds.length(ws))) : {N.fits(Nms.n31(), _) == True{} : Bool}; hl), Hd.seen.is(n, v, l, h, hw), cells), sz2),
       Sc.else.one(m, m2, j, l, h, N.fits.more(Nms.n29(), 2n, j, f29), p))))
 
 def one.two(+n: Re.Nums, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +lo: U32, +hi: U32, t: B.Two, +cells: Ss.Cells(n, ws, m), +sz: Sized(m, q), +fq: Pages(q), +hl: {N.fits(Nms.n31(), Nv.Wds.length(ws)) == True{} : Bool},

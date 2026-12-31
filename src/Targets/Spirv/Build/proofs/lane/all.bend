@@ -1,7 +1,9 @@
 # all files of this folder. Made by handover/inside/own.py
 
 import Base
+import ./fine.bend as Fine
 import ./memory.bend as Memory
+import ./since.bend as Since
 import ./sim_spec.bend as SimSpec
 import ./sim_node.bend as SimNode
 import ./sim_end.bend as SimEnd

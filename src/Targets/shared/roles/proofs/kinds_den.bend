@@ -3,7 +3,7 @@
 #
 # For Kinds.law of steps.bend. Drive says of each frame of a right run which frames of K it is (Stack.den of
 # ../../../../Compiler/Drive/proofs/den.bend), and what its values are: terms, or lists of terms (Fit). FACT frame: so each level
-# of the frame is a term or a list of terms. FACT back: what comes back to a frame that waits for no list is a term.
+# of the frame is a term or a list of terms.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K

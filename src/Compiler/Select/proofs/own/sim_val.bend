@@ -8,9 +8,9 @@ import ../../../Native/impl.bend as Nt
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Shared/proofs/kit.bend as K
 import ../sim_heap.bend as Sh
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./sim_heap.bend as ShQ
 
 def leaf.word(+own9: Ow.Own, h: Ss.Here, +u: Nt.Wd, +w: Nt.Wd, holds: SsQ.Here.holds(own9, h, Gc.Tree.leaf{u}, w)) -> {w == u : Nt.Wd}:
