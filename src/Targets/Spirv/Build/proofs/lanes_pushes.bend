@@ -189,7 +189,7 @@ def first(ok: Bool, +p: Nat, +c: Md.Cfg, +most: U32, k: May.Case(Su.Step(c, most
       (e1, (%Equal.sym(N.Halfs(), Cfg.push(c, Md.Step(c, most)), Nil{}, push.no(c, most, e)) : {List.append(&2, N.Half, _, Pushes(p, Md.Step(c, most), most)) == Nil{} : N.Halfs()};
         (%b : {Pushes(p, _, most) == Nil{} : N.Halfs()}; e2)))
 
-def none(k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, h: Sound(Qu.Steps(k, c, most))) -> None.pushed(k, c, most):
+def none(k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, h: Sound(Qu.Steps(k, c, most))) -> None.pushed(k, c, most):
   match k h:
     case 0n _:
       ({==}, {==})

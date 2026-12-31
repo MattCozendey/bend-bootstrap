@@ -51,6 +51,16 @@ def Is.first(l: Nat) -> Bool:
     case 1n+_:
       False{}
 
+def Cpu.pc(d: S.Cpu) -> U32:
+  match d:
+    case S.Cpu{pc, _, _, _, _}:
+      pc
+
+# A turn with a mark stays at its instruction (Rt.slide and Rt.scan have more to do), or goes on behind it: by 4 words there, and by 8 at the front of a block (Bulk.words and Words.left of ../group.bend). The turn at a front may go to
+# the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane is at a new call, and the way ends before it
+def Stays(+d: S.Cpu, +d1: S.Cpu) -> Data:
+  Gc.Alt({Cpu.pc(d1) == Cpu.pc(d) : U32}, Gc.Alt({Cpu.pc(d1) == U32.add(Cpu.pc(d), 4) : U32}, {Cpu.pc(d1) == U32.add(Cpu.pc(d), 8) : U32}))
+
 # What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
 # than the first one has no host
 def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -62,7 +72,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, l, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
-      Hosted(rest, False{}, l, two, d1, u)
+      Gc.And(Stays(d, d1), Hosted(rest, False{}, l, two, d1, u))
 
 # What holds at each step of the way
 # ----------------------------------
@@ -71,7 +81,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
 #   places      the places ps have the same words in the memory after the step. A word that the memory has not got yet may come with new pages
 #   status      after a turn the machine asks nothing (0), or for pages (4) of the memory or of the flat arrays, and its frame is not 0. A turn that ends the run may leave the status of this end
 #   asked       behind the steps that the lane has made, the host puts something only when the machine asks: with no question open the next step is a turn
-#   marks       and a turn with a mark comes there only behind another one: a scan that the lane is in goes on so
+#   marks       of a turn with a mark nothing is said here: what it touches ./lanes_scans.bend says
 
 # A memory of this size has no half word k. The number k is no word of 32 bits: past the last one it would name another word
 def Lacks(size: Maybe<&2, U32>, +k: Nat) -> Data:
@@ -121,14 +131,14 @@ def Cpu.fp(d: S.Cpu) -> U32:
 def Status(+d: S.Cpu, +u: Mm.Buffers, +more: Bool) -> Data:
   {Status.of(Me.Read(u, 0, 0), more, Ru.Asks.of(Me.Read(u, 0, 0), Some{Cpu.fp(d)}, Me.Read(u, 0, 3), Me.Read(u, 0, 5))) == True{} : Bool}
 
-# old: the lane has made the step already. mark: the step before was a turn with a mark. more: the way goes on behind this one
-def Step.says(a: Tr.Act, +old: Bool, +mark: Bool, +more: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+# old: the lane has made the step already. more: the way goes on behind this one
+def Step.says(a: Tr.Act, +old: Bool, +more: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   match a:
     case Tr.Act.turn{}:
       Gc.And(Status(d1, u, more),
         Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({Ls.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)))))))
     case Tr.Act.bulk{_, _}:
-      Bool.pick(Data, old || mark, Unit, Empty)
+      Unit
     case Tr.Act.host{_}:
       Bool.pick(Data, old, Unit, Asks(v))
 
@@ -139,13 +149,6 @@ def Is.more(as: Tr.Acts()) -> Bool:
     case Con{_, _}:
       True{}
 
-def Is.mark(a: Tr.Act) -> Bool:
-  match a:
-    case Tr.Act.bulk{_, _}:
-      True{}
-    case _:
-      False{}
-
 def Is.old(n: Nat) -> Bool:
   match n:
     case 0n:
@@ -154,10 +157,10 @@ def Is.old(n: Nat) -> Bool:
       True{}
 
 # From d and v on, along as. old: how many of its steps the lane has made
-def Says(as: Tr.Acts(), +old: Nat, +mark: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+def Says(as: Tr.Acts(), +old: Nat, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
       Unit
     case Con{+a, +rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), mark, Is.more(rest), q, two, d, v, d1, u),
-        Gc.And(Places.same(ps, v, u), Says(rest, Nat.sub(old, 1n), Is.mark(a), q, ps, two, d1, u)))))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), Is.more(rest), q, two, d, v, d1, u),
+        Gc.And(Places.same(ps, v, u), Says(rest, Nat.sub(old, 1n), q, ps, two, d1, u)))))))

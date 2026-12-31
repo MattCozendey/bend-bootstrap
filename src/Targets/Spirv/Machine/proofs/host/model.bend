@@ -119,6 +119,10 @@ def Plain(most: U32) -> Bool:
 def Gives(most: U32) -> Bool:
   U32.is_eq(most, Unasked())
 
+# a host of a run with many lanes: other words may stand in the place of the answer after a dispatch that asked nothing, for the first lane and for each other one
+def Shared(most: U32) -> Bool:
+  Bool.not(Plain(most))
+
 # whether there is a host that may give pages
 def Has.host(+most: U32) -> Bool:
   Plain(most) || Gives(most)
@@ -161,6 +165,20 @@ def plain.asked(b: Bool, +most: U32, +e: {Gives(most) == b : Bool}, +h: {Plain(m
 
 def plain.not(+most: U32, h: {Plain(most) == True{} : Bool}) -> {Gives(most) == False{} : Bool}:
   plain.asked(Gives(most), most, {==}, h)
+
+def shared.not(+most: U32, h: {Plain(most) == True{} : Bool}) -> {Shared(most) == False{} : Bool}:
+  %Equal.sym(Bool, Plain(most), True{}, h) : {Bool.not(_) == False{} : Bool}
+  {==}
+
+def gives.if(b: Bool, +most: U32, +e: {Plain(most) == b : Bool}, h: {Bool.not(b) == False{} : Bool}) -> {Gives(most) == False{} : Bool}:
+  match b e:
+    case True{} e0:
+      plain.not(most, e0)
+    case False{} _:
+      K.ft({Gives(most) == False{} : Bool}, h)
+
+def gives.not(+most: U32, h: {Shared(most) == False{} : Bool}) -> {Gives(most) == False{} : Bool}:
+  gives.if(Plain(most), most, {==}, h)
 
 # whatever a program does with a plain host, nothing is given unasked
 def plain.quiet(a: Bool, +most: U32, h: {Plain(most) == True{} : Bool}) -> {(a && Gives(most)) == False{} : Bool}:
