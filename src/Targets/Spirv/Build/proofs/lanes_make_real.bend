@@ -92,8 +92,12 @@ def Mem(ws: H.Mem()) -> H.Mem():
 def Buf(+xs: List<&2, Jr.Spot>) -> Mm.Buffer:
   Mm.Buffer{Ro.Size(), Jr.Words(xs), Tr.Tree.none{}}
 
+# the two words of the first cell
+def Cells() -> Mm.Buffer:
+  Mm.Buffer{1638400, Jr.Words([Jr.Spot{526336, Ro.Lo(Two())}, Jr.Spot{526337, Ro.Head.high()}, Jr.Spot{526338, Ro.Lo(Ro.Bottom())}, Jr.Spot{526339, Ro.Hi(Ro.Bottom())}]), Tr.Tree.none{}}
+
 def Bs(+xs: List<&2, Jr.Spot>) -> Mm.Buffers:
-  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 1, Mm.Buffer{1638400, Tr.Tree.none{}, Tr.Tree.none{}}), 2, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}), 0, Buf(xs))
+  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 1, Cells()), 2, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}), 0, Buf(xs))
 
 def Link(+i: U32, +x: U32) -> Jr.Spot:
   Jr.Spot{U32.add(384, i), x}
@@ -241,20 +245,24 @@ def first.check() -> N.Check.at(Prog(), Fix(), first.cells(), Bs(First()), None{
   reads(First(), 508, 0, {==})
 
 def first.pages() -> N.Spaces.pages([S.Lane{0n, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds())}], Layout()):
-  ((33n, ({==}, ({==}, {==}))), Unit{})
+  ((33n, ({==}, ({==}, {==}))), ({==}, Unit{}))
 
 def first.kept() -> N.Check.kept(Layout(), None{}, 0n, G.Mode.off(), S.Cells{Mem(Nil{}), Nil{}, Nil{}, [S.Lane{0n, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds())}]}):
   ({==}, ({==}, {==}))
 
+# the words of the cell are in the buffer
+def told(+xs: List<&2, Jr.Spot>, +ws: H.Mem()) -> Mk.Told(Prog(), Mem(ws), U32.to_nat(263170), Bs(xs)):
+  ((Ro.Lo(Two()), (Ro.Head.high(), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), ({==}, {==})))), ((Ro.Lo(Ro.Bottom()), (Ro.Hi(Ro.Bottom()), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))), Unit{}))
+
 def first.now() -> Mk.Alone.now(Prog(), Fix(), None{}, 0n, 3, 0, 1, S.Cells{Mem(Nil{}), Nil{}, Nil{}, [S.Lane{0n, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds())}]}, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds()), Bs(First())):
   ((first.fine(), ((({==}, {==}), Unit{}), first.there())), ((first.regs(), (first.idle(), first.arrays())),
-    ((first.check(), (first.kept(), ({==}, ({==}, {==})))), ((({==}, (none(Nil{}), closed(Nil{}))), (first.pages(), {==})), ((reads(First(), 484, 3, {==}), {==}), ((reads(First(), 441, 0, {==}), reads(First(), 431, 1, {==})), reads(First(), 511, 0, {==})))))))
+    ((first.check(), (first.kept(), (({==}, ({==}, {==})), Unit{}))), ((({==}, (none(Nil{}), closed(Nil{}))), (first.pages(), {==})), ((reads(First(), 484, 3, {==}), {==}), ((reads(First(), 441, 0, {==}), reads(First(), 431, 1, {==})), reads(First(), 511, 0, {==})))))))
 
 def first.close() -> Ss.Here.tight(Fix(), Ss.Here{Mem(Nil{}), Gc.Regs{U32.to_nat(1024), U32.to_nat(263104), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}}, Eng(33n), Nil{}, First.olds()}):
   first.tight(Nil{})
 
 def first.comes() -> Mk.Comes.if(None{}, Prog(), Fix(), C(), Eng(33n), Mem(Nil{}), Gc.Regs{U32.to_nat(1024), U32.to_nat(263104), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}}, First.olds(), 79n, 5, Bs(First())):
-  (U32.to_nat(263169), ([Ro.Bottom()], (adr(First(), 79n, 263169, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), ({==}, ({==}, (first.close(), (bottom(Nil{}, Gc.Regs{U32.to_nat(1024), U32.to_nat(263104), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}}, Eng(33n), First.olds()), (Unit{}, ({==}, {==})))))))))
+  (U32.to_nat(263169), ([Ro.Bottom()], (adr(First(), 79n, 263169, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), ({==}, ({==}, (first.close(), (bottom(Nil{}, Gc.Regs{U32.to_nat(1024), U32.to_nat(263104), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}}, Eng(33n), First.olds()), (Unit{}, ({==}, ({==}, told(First(), Nil{})))))))))))
 
 # What the law asks
 
@@ -362,14 +370,14 @@ def again.check() -> N.Check.at(Prog(), Fix(), again.cells(), Bs(Again()), Some{
   (First.here(Again.mem()), (U32.to_nat(263169), (5, ([Ro.Bottom()], ((again.b508(), again.place()), (again.b442(), (reads(Again(), 443, 5, {==}), ({==}, (again.word(), (first.tight(Again.mem()), (bottom(Again.mem(), First.regs(), Eng(33n), First.olds()), (Unit{}, (again.regs0(), (({==}, ({==}, {==})), ({==}, none(Again.mem()))))))))))))))))
 
 def again.pages() -> N.Spaces.pages([S.Lane{0n, Ck.Before(U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Again.olds())}], Layout()):
-  ((39n, ({==}, ({==}, {==}))), Unit{})
+  ((39n, ({==}, ({==}, {==}))), ({==}, Unit{}))
 
 def again.kept() -> N.Check.kept(Layout(), Some{C()}, U32.to_nat(270336), G.Mode.off(), S.Cells{Mem(Again.mem()), First.olds(), Nil{}, [S.Lane{0n, Ck.Before(U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Again.olds())}]}):
   (((({==}, {==}), Unit{}), (Inr{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{})))), ((Inl{{==}}, Unit{}), (closed(Again.mem()), ((({==}, {==}), Unit{}), Unit{}))))
 
 def again.now() -> Mk.Alone.now(Prog(), Fix(), Some{C()}, U32.to_nat(270336), 3, 0, 1, S.Cells{Mem(Again.mem()), First.olds(), Nil{}, [S.Lane{0n, Ck.Before(U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Again.olds())}]}, Ck.Before(U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Again.olds()), Bs(Again())):
   ((again.fine(), ((({==}, {==}), Unit{}), again.there())), ((again.regs(), (again.idle(), again.arrays())),
-    ((again.check(), (again.kept(), ({==}, {==}))), ((Unit{}, (again.pages(), {==})), ((reads(Again(), 484, 3, {==}), {==}), ((reads(Again(), 441, 0, {==}), reads(Again(), 431, 1, {==})), reads(Again(), 511, 0, {==})))))))
+    ((again.check(), (again.kept(), (({==}, {==}), (U32.to_nat(263170), (points(Again(), 446, 263170, {==}), ({==}, told(Again(), Again.mem()))))))), ((Unit{}, (again.pages(), {==})), ((reads(Again(), 484, 3, {==}), {==}), ((reads(Again(), 441, 0, {==}), reads(Again(), 431, 1, {==})), reads(Again(), 511, 0, {==})))))))
 
 def again.comes() -> Mk.Comes.if(Some{C()}, Prog(), Fix(), C(), Eng(39n), Mem(Again.mem()), Gc.Regs{U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}}, Again.olds(), 79n, 5, Bs(Again())):
   (U32.to_nat(303105), adr(Again(), 79n, 303105, {==}, {==}, (({==}, Unit{}), ({==}, {==}))))

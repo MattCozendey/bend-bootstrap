@@ -12,6 +12,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/spares.bend as Sp
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
@@ -66,6 +67,14 @@ def has.moved(+n: Lr.Nums, +w: Nt.Wd, +u: Mm.Buffers, +v: Mm.Buffers, +i: Nat, x
       (lo, (hi, (z, (Equal.trans(Maybe<&2, U32>, Me.Read(v, 1, Ls.At(i)), Me.Read(u, 1, Ls.At(i)), Some{lo}, Equal.sym(Maybe<&2, U32>, Me.Read(u, 1, Ls.At(i)), Me.Read(v, 1, Ls.At(i)), x), a),
         Equal.trans(Maybe<&2, U32>, Me.Read(v, 1, U32.add(Ls.At(i), 1)), Me.Read(u, 1, U32.add(Ls.At(i), 1)), Some{hi}, Equal.sym(Maybe<&2, U32>, Me.Read(u, 1, U32.add(Ls.At(i), 1)), Me.Read(v, 1, U32.add(Ls.At(i), 1)), y), b)))))
 
+# a buffer that stays has the same words
+def kept(ws: List<&2, Nt.Wd>, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +i: Nat, +e: {Mm.Buffers.at(v, 1) == Mm.Buffers.at(u, 1) : Maybe<&2, Mm.Buffer>}, h: Ls.Words(ws, n, u, 1, i)) -> Ls.Words(ws, n, v, 1, i):
+  match ws h:
+    case Nil{} _:
+      Unit{}
+    case Con{+w, +rest} Tuple{x, t}:
+      (has.moved(n, w, u, v, i, Equal.sym(Maybe<&2, U32>, Me.Read(v, 1, Ls.At(i)), Me.Read(u, 1, Ls.At(i)), Sp.reads(v, u, 1, Ls.At(i), e)), Equal.sym(Maybe<&2, U32>, Me.Read(v, 1, U32.add(Ls.At(i), 1)), Me.Read(u, 1, U32.add(Ls.At(i), 1)), Sp.reads(v, u, 1, U32.add(Ls.At(i), 1), e)), x), kept(rest, n, u, v, 1n+i, e, t))
+
 def moved.from(c: Nat, +j: Nat, +k: Nat, +m: List<&2, Nt.Wd>, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +a: Nat, +l: Gc.Le(Nat.add(c, j), k), +w: S.Words.both(Nat.double(k), u, 1, Nat.double(a), v, 1, Nat.double(a)), h: Ls.Words(Hp.Mem.words(c, m, Nat.add(j, a)), n, u, 1, Nat.add(j, a))) ->
   Ls.Words(Hp.Mem.words(c, m, Nat.add(j, a)), n, v, 1, Nat.add(j, a)):
   match c h:
@@ -75,6 +84,19 @@ def moved.from(c: Nat, +j: Nat, +k: Nat, +m: List<&2, Nt.Wd>, +n: Lr.Nums, +u: M
       +l1 = {K.le.trans(1n+j, 1n+Nat.add(p, j), k, K.le.right(p, j), l) : Gc.Le(1n+j, k)}
       (has.moved(n, Nt.Mem.get(m, Nat.add(j, a)), u, v, Nat.add(j, a), half(j, k, a, u, v, l1, w), other(j, k, a, u, v, l1, w), x), moved.from(p, 1n+j, k, m, n, u, v, a, (%Equal.sym(Nat, Nat.add(p, 1n+j), 1n+Nat.add(p, j), K.add.succ(p, j)) : Gc.Le(_, k); l), w, t))
 
-# LEMMA
-def moved(+k: Nat, +m: List<&2, Nt.Wd>, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +a: Nat, +w: S.Words.both(Nat.double(k), u, 1, Nat.double(a), v, 1, Nat.double(a)), h: Ls.Words(Hp.Mem.words(k, m, a), n, u, 1, a)) -> Ls.Words(Hp.Mem.words(k, m, a), n, v, 1, a):
-  moved.from(k, 0n, k, m, n, u, v, a, (%Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : Gc.Le(_, k); K.le.refl(k)), w, h)
+def sub.mono(t: Nat, b: Nat, x: Nat, h: Gc.Le(t, b)) -> Gc.Le(Nat.sub(t, x), Nat.sub(b, x)):
+  match t b x h:
+    case 0n +b0 0n _:
+      K.le.of_zero(Nat.sub(b0, 0n))
+    case 0n +b0 1n+(+x0) _:
+      K.le.of_zero(Nat.sub(b0, 1n+x0))
+    case 1n+(+t0) 0n +x0 e:
+      K.ff(Gc.Le(Nat.sub(1n+t0, x0), Nat.sub(0n, x0)), e)
+    case 1n+_ 1n+_ 0n e:
+      e
+    case 1n+(+t0) 1n+(+b0) 1n+(+x0) e:
+      sub.mono(t0, b0, x0, e)
+
+# LEMMA: the first k words of l, when the buffers have the same halves in all l
+def moved(+k: Nat, +l: Nat, +m: List<&2, Nt.Wd>, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +a: Nat, +le: Gc.Le(k, l), +w: S.Words.both(Nat.double(l), u, 1, Nat.double(a), v, 1, Nat.double(a)), h: Ls.Words(Hp.Mem.words(k, m, a), n, u, 1, a)) -> Ls.Words(Hp.Mem.words(k, m, a), n, v, 1, a):
+  moved.from(k, 0n, l, m, n, u, v, a, (%Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : Gc.Le(_, l); le), w, h)

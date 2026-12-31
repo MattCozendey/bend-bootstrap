@@ -1240,13 +1240,13 @@ def Root.room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +two:
     case _ _:
       Unit
 
-# the buffer has the words of the checkpoint, from the old space of one lane up to b: the way back reads the words of its call there
+# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there
 def Check.told(ck: Maybe<&2, Ss.Call>, g: Prog, cs: S.Cells, +v: Mm.Buffers, +b: Nat) -> Data:
   match ck g cs:
     case None{} _ _:
       Unit
-    case Some{_} Prog{_, +n, +y, _, _, +ms} S.Cells{+m, _, _, _}:
-      Lw.Words(Hp.Mem.words(Nat.sub(b, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y))
+    case Some{_} Prog{_, +n, +y, _, +two, +ms} S.Cells{+m, _, _, _}:
+      Hp.Ex(Nat, t => Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 4), S.Bytes(t)), Gc.And(Gc.Le(t, b), Lw.Words(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y)))))
 
 # the checkpoint while the lanes work, and no stop is the last one of the turn
 def Check.now(+g: Prog, +q: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>) -> Data:
