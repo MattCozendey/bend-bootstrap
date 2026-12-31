@@ -15,14 +15,14 @@ def Field(bs: T.Bytes(), n: Nat, tail: T.Bytes()) -> Type:
   {F.Field.read(bs) == Some{F.Field{n, tail}} : Maybe<&2, F.Field>}
 
 def Header(bs: T.Bytes(), +head: T.Bytes(), tail: T.Bytes()) -> Type:
-  {H.Part.short(head) == True{} : Bool} & Field(bs, K.len(Word(8n), head), K.app(Word(8n), head, tail))
+  Field(bs, K.len(Word(8n), head), K.app(Word(8n), head, tail))
 
 def Suffix(n: Nat, bs: T.Bytes(), cut: Maybe<&2, Q.Cut>) -> Type:
   match cut:
     case None{}:
       Unit
     case Some{Q.Cut{+head, tail}}:
-      {H.Part.short(head) == True{} : Bool} & {K.len(Word(8n), head) == n : Nat} & {K.app(Word(8n), head, tail) == bs : T.Bytes()}
+      {K.len(Word(8n), head) == n : Nat} & {K.app(Word(8n), head, tail) == bs : T.Bytes()}
 
 def Got(bs: T.Bytes(), cut: Maybe<&2, Q.Cut>) -> Type:
   match cut:
@@ -31,25 +31,16 @@ def Got(bs: T.Bytes(), cut: Maybe<&2, Q.Cut>) -> Type:
     case Some{Q.Cut{head, tail}}:
       Header(bs, head, tail)
 
-def checked(b: Bool, +head: T.Bytes(), +tail: T.Bytes(), ok: {H.Part.short(head) == b : Bool}) ->
-  Suffix(K.len(Word(8n), head), K.app(Word(8n), head, tail),
-    Bool.pick(Maybe<&2, Q.Cut>, b, Some{Q.Cut{head, tail}}, None{})):
-  match b:
-    case True{}:
-      (ok, ({==}, {==}))
-    case False{}:
-      Unit{}
-
 def take(n: Nat, bs: T.Bytes(), +rev: T.Bytes()) ->
   Suffix(Nat.add(K.len(Word(8n), rev), n), K.rev(Word(8n), rev, bs), Q.Cut.take(n, bs, rev)):
   match n bs:
     case 0n +rest:
       +head = List.reverse(&2, Word(8n), rev)
       %K.rev.len(Word(8n), rev, Nil{}) :
-        Suffix(_, K.rev(Word(8n), rev, rest), Q.Cut.checked(head, rest))
+        Suffix(_, K.rev(Word(8n), rev, rest), Some{Q.Cut{head, rest}})
       %K.rev.app(Word(8n), rev, Nil{}, rest) :
-        Suffix(K.len(Word(8n), head), _, Q.Cut.checked(head, rest))
-      checked(H.Part.short(head), head, rest, {==})
+        Suffix(K.len(Word(8n), head), _, Some{Q.Cut{head, rest}})
+      ({==}, {==})
     case 1n++k Con{+b, +rest}:
       +m = K.len(Word(8n), rev)
       %Equal.sym(Nat, Nat.add(m, 1n+k), 1n+Nat.add(m, k), K.add.succ(m, k)) :
@@ -64,13 +55,12 @@ def taken(+bs: T.Bytes(), +n: Nat, +xs: T.Bytes(), cut: Maybe<&2, Q.Cut>, e: Fie
     case None{}:
       Unit{}
     case Some{Q.Cut{+head, +tail}}:
-      (short, rest) = h
-      (len, app) = rest
-      (short, Equal.trans(Maybe<&2, F.Field>, F.Field.read(bs), Some{F.Field{n, xs}},
+      (len, app) = h
+      Equal.trans(Maybe<&2, F.Field>, F.Field.read(bs), Some{F.Field{n, xs}},
         Some{F.Field{K.len(Word(8n), head), K.app(Word(8n), head, tail)}}, e,
         Equal.sym(Maybe<&2, F.Field>, Some{F.Field{K.len(Word(8n), head), K.app(Word(8n), head, tail)}},
           Some{F.Field{n, xs}}, K.cong2(Nat, T.Bytes(), Maybe<&2, F.Field>, i => ys => Some{F.Field{i, ys}},
-            K.len(Word(8n), head), n, K.app(Word(8n), head, tail), xs, len, app))))
+            K.len(Word(8n), head), n, K.app(Word(8n), head, tail), xs, len, app)))
 
 def header(+bs: T.Bytes(), field: Maybe<&2, F.Field>, e: {F.Field.read(bs) == field : Maybe<&2, F.Field>}) ->
   Got(bs, Q.Cut.read(field)):
@@ -200,7 +190,7 @@ def malformed(+bs: T.Bytes(), bad: @p: Q.Packet -> Well(bs, p) -> Empty) ->
 
 def unsupported(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +e: B.E(~X), +k: Nat,
   ports: H.Ports(), x: X, +bs: T.Bytes(), bad: @p: Q.Packet -> Well(bs, p) -> Empty) ->
-  {B.publish(~X, ~read, e, k, ports, H.Pulse.reply{x, bs}) == H.Response{e, H.Answer.unsupported{}} : H.Response<B.E(~X)>}:
+  {B.published(~X, ~read, e, k, ports, H.Pulse.reply{x, bs}) == H.Response{e, H.Answer.unsupported{}} : H.Response<B.E(~X)>}:
   %Equal.sym(Maybe<&2, Q.Packet>, Q.Packet.read(bs), None{}, malformed(bs, bad)) :
     {Maybe.default(&2, H.Response<B.E(~X)>, Maybe.map(&2, Q.Packet, H.Response<B.E(~X)>,
       q => B.publish.packet(~X, ~read, x, e, k, q, Tn.Tree.nat.get(~H.Port, ports, k)), _), H.Response{e, H.Answer.unsupported{}})

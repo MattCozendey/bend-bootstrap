@@ -40,19 +40,21 @@ def sized.launched(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -
     case H.Pulse.end{_, _}:
       h
 
-def sized.settle(~X: Data, ~Sized: X -> Data, p: H.Pulse<X>, +xs: S.Actors(X), +j: Nat, +k: Nat, +x: X, new: F.Actor.sized(~X, ~Sized, Some{H.Actor{x, Some{p}}}), old: F.Actor.sized(~X, ~Sized, S.actor(~X, xs, k))) ->
-  F.Actor.sized(~X, ~Sized, S.actor(~X, S.Actors.settle(~X, xs, j, x, p), k)):
-  match p:
-    case H.Pulse.reply{+y, _}:
+def sized.settle(~X: Data, ~Sized: X -> Data, p: H.Pulse<X>, lost: Bool, +xs: S.Actors(X), +j: Nat, +k: Nat, +x: X, new: F.Actor.sized(~X, ~Sized, Some{H.Actor{x, Some{p}}}), old: F.Actor.sized(~X, ~Sized, S.actor(~X, xs, k))) ->
+  F.Actor.sized(~X, ~Sized, S.actor(~X, S.Actors.settle(~X, xs, j, x, p, lost), k)):
+  match p lost:
+    case H.Pulse.reply{+y, _} True{}:
+      sized.set(~X, ~Sized, Nat.is_eq(j, k), xs, j, k, Some{H.Actor.ended{x}}, {==}, K.p2.fst(Sized(x), Sized(y), new), old)
+    case H.Pulse.reply{+y, _} False{}:
       sized.set(~X, ~Sized, Nat.is_eq(j, k), xs, j, k, Some{H.Actor{y, None{}}}, {==}, K.p2.snd(Sized(x), Sized(y), new), old)
-    case H.Pulse.end{_, _}:
+    case H.Pulse.end{_, _} _:
       sized.set(~X, ~Sized, Nat.is_eq(j, k), xs, j, k, Some{H.Actor.ended{x}}, {==}, new, old)
 
 def AS(~X: Data, ~Sized: X -> Data, -E: Data, h: H.Host<E, X>, k: Nat) -> Data:
   F.Actor.sized(~X, ~Sized, S.actor(~X, S.Host.actors(E, X, h), k))
 
 # all: each actor before the request
-def move.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~Fine: E -> Data, ~from: F.Start.sized(E, X, start, Sized, Fine), ~keeps: F.Drive.sized(E, X, drive, Sized), +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: H.Response<H.Host<E, X>>, m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, r>, +k: Nat, fine: Fine(e),
+def move.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~Fine: E -> Data, ~from: F.Start.sized(E, X, start, Sized, Fine), ~keeps: F.Drive.sized(E, X, drive, Sized), +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: H.Response<H.Host<E, X>>, m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, as => i => S.actor(~X, as, i), as => i => b => Tn.Tree.nat.add(~H.Actor<X>, as, i, b), as => ps => S.Viewed(~X, as, ps), as => i => b => p => l => S.Actors.settle(~X, as, i, b, p, l), as => i => S.Actors.end(~X, as, i), e, ps, xs, q, r>, +k: Nat, fine: Fine(e),
   all: @+j: Nat -> F.Actor.sized(~X, ~Sized, S.actor(~X, xs, j)), old: F.Actor.sized(~X, ~Sized, S.actor(~X, xs, k))) -> AS(~X, ~Sized, E, S.Response.host(H.Host<E, X>, r), k):
   match m:
     case S.Move.none{+a, _, er}:
@@ -72,8 +74,8 @@ def move.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.
       sized.set(~X, ~Sized, Nat.is_eq(j, k), xs, j, k, Some{H.Actor{y, Some{z}}}, {==},
         sized.launched(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, ~Sized, ~keeps, z, e1, j, registry(e1), ps, w, y, bs, ran, sized.idle(~X, ~Sized, S.actor(~X, xs, j), y, cur, all(j))), old)
     case S.Move.collect{_, +j, _, +y, +z, +ys, +qs, +g, +a, cur, _, _, _, er}:
-      %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, y, z)}, a}, er) : AS(~X, ~Sized, E, S.Response.host(H.Host<E, X>, _), k)
-      sized.settle(~X, ~Sized, z, xs, j, k, y, (%cur : F.Actor.sized(~X, ~Sized, _); all(j)), old)
+      %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, y, z, S.Answer.is_lost(a))}, a}, er) : AS(~X, ~Sized, E, S.Response.host(H.Host<E, X>, _), k)
+      sized.settle(~X, ~Sized, z, S.Answer.is_lost(a), xs, j, k, y, (%cur : F.Actor.sized(~X, ~Sized, _); all(j)), old)
     case S.Move.stop{_, +j, _, _, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, ps, S.Actors.end(~X, xs, j)}, H.Answer.ok{}}, er) : AS(~X, ~Sized, E, S.Response.host(H.Host<E, X>, _), k)
       sized.set(~X, ~Sized, Nat.is_eq(j, k), xs, j, k, None{}, {==}, Unit{}, old)

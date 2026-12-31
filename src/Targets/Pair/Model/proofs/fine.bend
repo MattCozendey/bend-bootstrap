@@ -33,7 +33,7 @@ def env.fine(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Ch
   (+m, _) = mv
   holds(e)(g)(m)(fine)
 
-def move.fine(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Fine: E -> Data, ~holds: F.Table.keeps(E, X, registry, change, route, read, local, start, drive, publish, ask, external, Fine), +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: RR(E, X), m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, r>, fine: Fine(e)) ->
+def move.fine(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Fine: E -> Data, ~holds: F.Table.keeps(E, X, registry, change, route, read, local, start, drive, publish, ask, external, Fine), +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: RR(E, X), m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, as => i => S.actor(~X, as, i), as => i => b => Tn.Tree.nat.add(~H.Actor<X>, as, i, b), as => ps => S.Viewed(~X, as, ps), as => i => b => p => l => S.Actors.settle(~X, as, i, b, p, l), as => i => S.Actors.end(~X, as, i), e, ps, xs, q, r>, fine: Fine(e)) ->
   Fine(RE(E, X, r)):
   match m:
     case S.Move.none{+an, _, er}:
@@ -52,7 +52,7 @@ def move.fine(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.C
       %Equal.sym(RR(E, X), r, H.Response{H.Host{e2, Po.Run(qs, j, ys), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{x, Some{z}})}, H.Answer.ok{}}, er) : Fine(RE(E, X, _))
       change.fine(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, ~Fine, ~holds, e1, e2, change.fine(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, ~Fine, ~holds, e, e1, fine, m1), m2)
     case S.Move.collect{_, +j, +qe, +x, +z, +ys, +qs, +g, +an, +cur, +runs, +freed, +by, er}:
-      %Equal.sym(RR(E, X), r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, x, z)}, an}, er) : Fine(RE(E, X, _))
+      %Equal.sym(RR(E, X), r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, x, z, S.Answer.is_lost(an))}, an}, er) : Fine(RE(E, X, _))
       holds(e)(g)(S.Moved.publish{j, qs, z, an, by})(fine)
     case S.Move.stop{_, +j, +qe, +idle, +free, er}:
       %Equal.sym(RR(E, X), r, H.Response{H.Host{e, ps, S.Actors.end(~X, xs, j)}, H.Answer.ok{}}, er) : Fine(RE(E, X, _))
