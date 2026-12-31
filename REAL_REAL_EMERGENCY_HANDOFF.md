@@ -2,7 +2,7 @@
 
 **`feature/refactor-2` does not merge until everything in this file is done. No part is optional, and no part moves to a later PR.**
 
-**STATUS (2026-12-31, 20:35 UTC): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
+**STATUS (2026-12-31, 20:48 UTC): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
 
 `AGENTS.md` and `README.md` rule over this file. Where this file and `HANDOFF.md`, `HANDOFF2.md`, `REWRITE.md` or `TODO.md` disagree about this merge, this file rules.
 
@@ -14,7 +14,7 @@ Words used here:
 
 ## 0. State and how to go on
 
-**State of 2026-12-31, 20:35 UTC.** The work runs in cloud sessions: one main session that decides and joins, 29 sessions with one track each, and two helpers. The usage limit stopped all of them once today (17:00 to 19:10 UTC). At 20:40 UTC the weekly limit gave a warning too: it resets on 2027-01-01 at 19:00 UTC. If they stand still: wait for the reset, then send each session a message. If they are gone, start new ones from the branches below: all their work is pushed.
+**State of 2026-12-31, 20:48 UTC. The main session updates this section with every push.** The work runs in cloud sessions: one main session that decides and joins, 28 sessions with one track each, and two helpers. Whoever is done is closed (`rolemsg` so far); the aim is about 20. The usage limit stopped all of them once today (17:00 to 19:10 UTC). At 20:40 UTC the weekly limit gave a warning too: it resets on 2027-01-01 at 19:00 UTC. If they stand still: wait for the reset, then send each session a message. If they are gone, start new ones from the branches below: all their work is pushed.
 
 **Where everything is, all on GitHub:**
 
@@ -45,7 +45,7 @@ Words used here:
 
 ### What is in the PR now
 
-Our solver (a newer build of it, not yet the accepted `bin/solver.wasm`) finds 178,399 of 178,399 definitions of `b3e4bea1`. After it came only this file. The PR has the shared code of both targets, the SPIR-V edits and server, and the pair with its compiled coordinator.
+Our solver (a newer build of it, not yet the accepted `bin/solver.wasm`) finds 178,399 of 178,399 definitions of `b3e4bea1`. After it came only this file. The PR is number 53; 51 and 52 are closed. The PR has the shared code of both targets, the SPIR-V edits and server, and the pair with its compiled coordinator.
 
 CI is red and stays red until the last steps: `frozen/laws.txt` has the old names, the binaries in `bin/` are old, and some proofs are too heavy for the kernel. The run on `f7c03ea2` was stopped after 1:45 hours with 106,124 of 178,377 done and 233 failed; 170 of these are in files that `b3e4bea1` cured.
 
@@ -57,42 +57,55 @@ CI is red and stays red until the last steps: `frozen/laws.txt` has the old name
 |---|---|
 | Checked version in the PR | 178,399 of 178,399 with the newer solver |
 | Pair WASM + SPIR-V | 99% |
-| GPU code of the lanes | 98%, final code is `d11f0b333` on `wip/stop`; its gate and its 2% numbers are asked for |
-| Text of the rules (the state of all lanes) | 95%, two last commits are coming |
-| A turn does not disturb the other lanes | 90% |
-| Kinds of turns | 65%, none proven from start to end |
-| Whole run of the lanes, and the link | 75% |
+| GPU code of the lanes | 98%, final code is `d11f0b333` on `wip/stop`; its gate, its 2% numbers and one question on memory (below) are open |
+| Text of the rules (the state of all lanes) | 97%, one very small commit is coming |
+| A turn does not disturb the other lanes | 93% |
+| Kinds of turns | 68%, none proven from start to end |
+| Whole run of the lanes, and the link | 77% |
 | Last steps (Lean, binaries, gates, sweep) | not started |
 
 ### What happens at this moment
 
-1. **One base for all.** `wip/lanescells` (`d5195d22e` is the big commit) gets a last small one at about 20:50 UTC. `wip/simrole` joins it with the parts of the others into ONE hash. The main session moves `wip/lanesbase` there and tells all sessions once. After that a text of the rules changes only when a law is shown false.
-2. **The joined book.** `wip/codec` `9d713624b` builds (203,757 definitions), the first one since the afternoon. The newer solver gave its answer after 18 minutes, but the list of what it refuses was not out when this was written. `7716688ff` does NOT build (`lanes_own_notes.bend:138`).
-3. **The first complete kind of turn** is `joins`: proven from seven named laws in `lanes_joins_law.bend` on `wip/simflow`. Owners: Own `simrow`; Lens `wip/rest-root`; Comes `simsteps` and `simflow`; After, Sizes, Knows `simflow`; Count `simrole`.
+1. **One base for all, shortly after 21:00 UTC.** The text of the rules is finished: `wip/lanescells` `4efd45af6`, with 11 real runs in which no rule was broken. `wip/simrole` joins it with `lanes_lane.bend` of `wip/simrow` `913faae87`, `Since`, `wip/lanesproof` and `lanes_lane_call.bend` of `wip/lanesmajor` into ONE hash. The main session moves `wip/lanesbase` there and tells all sessions once. After that a text of the rules changes only when a law is shown false.
+2. **The one link for all** is `6f51692f7` on `wip/linkgo` (the links of `workroom` and `turnsend` with the pages that nobody asked for: 13,218 of 13,218 in one book of its own; no whole book yet).
+3. **The joined book.** `wip/codec` `9d713624b` builds: 203,757 definitions. It does not fit in one session of the solver (4 GB), so judge a joined book IN PARTS of at most 70,000 definitions (`split.ts`). Of the first 5,970 answers 128 are refused: 92 in the old files `Link/proofs/quiet_*`, which the new link has no more, 20 in `lanes_adopt_real`, the others in `lanes_still_*`, `lanes_idle_*`, `lanes_boots_question`, `lanes_asks_walk`, `lanes_areas_real`. `7716688ff` does NOT build (`lanes_own_notes.bend:138`). The next round is on the one base.
+4. **The first complete kind of turn** is `joins`: proven from five named laws in `lanes_joins_law.bend`; `simflow` holds that file. Own: `simrow`. Lens: helper on `wip/rest-root`. Comes: `simsteps` and `simflow`. After: `simflow`. Count: `simrole`.
+5. **Question on the code** (`stop`, `lanesheap`): while the program is parked, other work of the first lane that wants an array of more than one page adds 128 pages to the count of the arrays and then gives up. No wrong value. If a run with the memory of `Spirv.need` can fail by it, the code needs a small repair; if not, it stays.
+
+### Proven once for every kind of turn: use it, do not prove it again
+
+| What | Where |
+|---|---|
+| The other lanes stay as they are (`Rest.law`), from `Tasks.law`; one case waits for the base | `lanes_rest_join.bend`, `wip/lanesproof`, with the weaker `Keeps` of `wip/rest-root` `e5a39bb1f` |
+| The state is whole again (`Fill.law`) | `lanes_rest_whole.bend`, `wip/rest-root` |
+| The turn touched only what is its own (`keeps`) | `lanes_turn_keeps.bend`, `wip/rest-root` `1433c1271` |
+| Sizes after a turn (`sizes`) | `lanes_sizes_on.bend`, `wip/simflow` |
+| From the state to the next call (`Opens.law`) | `lanes_next_opens.bend`, HEAD of `wip/simsteps` (not `02949c79f`) |
+| First half of `Behind.law` for every jump | `lanes_behind.bend`, `wip/simsteps` `ae8c0b242` |
+| End of a turn that is in a call again | `lanes_lane_call.bend`, `wip/lanesmajor` |
 
 ### What the last theorem still waits for
 
 | Law | State | Branch |
 |---|---|---|
-| `Rest.law`, `Fill.law` (the other lanes stay as they are) | `Fill.law` proven. `Rest.law` waits for one clause in `N.Lane.comes` (the mode is not "many") | `lanesproof`, `rest-root`, `rest-cells` |
-| `Turn.law`, one proof for each kind of turn | shared end: `lanes_lane_call.bend`, `71bfd8b1e`. Never take `cc381290f`: one clause was false | `lanesmajor`, `simflow`, `simsteps`, `simoutput`, `spirv`, `packet`, `packet2`, `built`, `lanesheap`, `lanesboard`, `simspirv`, `engine` |
+| `Turn.law`, one proof for each kind of turn | From named laws: joins (5 open), leaves, enters, ended, away (2 open each: `Reads` or `Runs`, and `After`). In work: shows, notes, pops, pushes, skips, last, fails, again, back, park, the deciding pass. Never take `cc381290f` of `lanes_lane_call.bend`: one clause was false | `simflow`, `lanesboard`, `simspirv`, `engine`, `lanesslice`, `spirv`, `simoutput`, `simsteps`, `packet`, `packet2`, `built`, `lanesheap`, `lanesmajor` |
+| From the state of a lane to the premises of `Turns.law` and to `Here` | no proof yet; every kind needs it | `lanescells` |
+| The turn on the slice is the turn of the plain machine | no proof yet; every kind needs it | `simsteps` |
 | `End.law` (the end of a dispatch) | proven from one premise, `Still` | `simrow` |
-| `Block.law`, `Goes`, `Ends`, `Touch` (one turn on the slice) | in work | `lanesflow`, `simwasm` |
-| `Turns.law` (the machine follows the program), and the marked turns as one piece | text closed, proof in work | `turnsend`, `workroom`, `linkgo` |
-| `First.law`, `Ca.Next.law`, `Stay.law` (one lane alone) | in work | `lanesorder` |
-| `Boots.law` (the start) | in work | `simfacts` |
-| `Done.law`, `Ahead.law` (the ways to the end) | in work | `rolecall` |
+| `Block.law` with `Next.call` and `Next.end`; `Goes`, `Ends`, `Touch` | text closed (`2d2ae940e`), proof in work | `lanesflow`, `simwasm` |
+| `Turns.law` (the machine follows the program) | **the biggest risk.** Text closed. Two hard parts: the marked turns as one piece (`workroom`, form b'), and a helper, whose arrays are not its own | `turnsend`, `workroom`, `linkgo` |
+| `Stay.law` (no lane touches the memory of another one) | from `Deal`, `One` and `Out`, each on one lane; all three open | `lanesorder` |
+| `First.law`, `Ca.Next.law` (one lane alone) | `First.law` proven, `Next` waits for the base | `lanesorder` |
+| `Boots.law` (the start) | from its parts; open: the end of the first stretch, the first call, `Apart`, `Word`, `Over` | `simfacts` |
+| `Done.law`, `Ahead.law` (the ways to the end) | in work, `lies` is proven | `rolecall` |
 | `Module.law` (the host starts the lanes) | **proven**, 8,030 | `lanesslice` |
-| The compiled code of the lanes is valid | **proven**; the premise `Small` must still follow from `few` | `rolemsg` |
-| `right` (the final theorem) | proven from the laws above, 41,507. Its settings (`Fixed.x`) must hold 65,536 pages, else `Turns.law` says nothing | `link3` |
-| From the state of a lane to the premises of `Turns.law` | no proof yet, owner `lanescells` | `lanescells` |
-
-Open question on the CODE: can other work of the first lane make the first array while the program is parked, and is the way back right then (`lanesheap`)?
+| The compiled code of the lanes is valid | **proven**, 16,089, and shown on a real program with a fork (`ef389a414`) | `rolemsg` (closed; `codec` merges it) |
+| `right` (the final theorem) | proven from the laws above, 41,507. Its settings (`Fixed.x`) must hold 65,536 pages, else `Turns.law` says nothing: in repair | `link3` |
 
 ### How to check
 
 - **One file:** `bun tools/check.ts FILE.bend`, after `bun tools/bend-synth/preflight.ts FILE.bend`. Never the old quick checker.
-- **Whole book:** `UNCHECKED=1 bun tools/compile.ts src/main.bend OUT.bendtt`, then the solver as `how.txt` says. The book of the PR takes about 5 minutes with two threads and 12 GB. The joined book takes 10 minutes to build and about 20 to judge, with ONE thread and up to 11 GB. With 16 GB nothing else may run beside it.
+- **Whole book:** `UNCHECKED=1 bun tools/compile.ts src/main.bend OUT.bendtt`, then the solver as `how.txt` says. The book of the PR takes about 5 minutes with two threads and 12 GB. The joined book takes 10 minutes to build and about 20 to judge, with ONE thread and up to 11 GB. With 16 GB nothing else may run beside it. In parts it is faster.
 - The accepted `bin/solver.wasm` has its turn once, at the end, in parts of 1 to 2 hours.
 
 ### Traps
@@ -111,7 +124,7 @@ Open question on the CODE: can other work of the first lane make the first array
 ### The end, in this order
 
 1. All tracks joined in `src/main.bend`. The solver finds every definition of the whole book, first the newer one, then the accepted one. For each big law one real state has all its premises.
-2. One agent makes the heavy proofs cheap for the kernel. Its input: `wip/engine` (`handover/kernel-left.txt`, `handover/tools/count.*`), `wip/kernel2` (`handover/kernel-open.txt`, `flow_text-half.patch`), and `ci-fails.txt` in the notes.
+2. ONE agent makes the heavy proofs cheap for the kernel. Its input: `wip/engine` `a32210af2` (our solver finds 178,457 of 178,457 with its cures; `handover/kernel-left.txt`, `handover/tools/count.*`), `wip/kernel2` (`handover/kernel-open.txt`, `flow_text-half.patch`), and `ci-fails.txt` in the notes.
 3. The Lean copies (`src/Joining/generate.ts`), `trusted_pair`, the full Lean build, the milestones job, and the verdict of the kernel in CI.
 4. Binaries from a fresh compile: `seed.wasm` first, then `front.wasm` and `solver.wasm` with `solver.json` made by the new seed, then `seed.spirv` and the coordinator. Without Lean: `handover/scripts/binaries.sh` on `wip/spirv`.
 5. All gates of section 8 with exact times. **The owner's PC is needed for these:** NVIDIA and Intel, the real GPU times, the closed programs. `floats` must take 288,434 steps.
