@@ -2,7 +2,7 @@
 
 **`feature/refactor-2` does not merge until everything in this file is done. No part is optional, and no part moves to a later PR.**
 
-**STATUS (2026-12-30, 17:20): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
+**STATUS (2026-12-30, 22:45): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
 
 `AGENTS.md` and `README.md` rule over this file. Where this file and `HANDOFF.md`, `HANDOFF2.md`, `REWRITE.md` or `TODO.md` disagree about this merge, this file rules.
 
@@ -14,88 +14,102 @@ Words used here:
 
 ## 0. State and how to go on
 
-**Read in this order:** `AGENTS.md`, this section, `.cache/merge/agent-brief.txt` (rules for each agent), `.cache/merge/supervisor-decisions.txt` (all decisions), then the `state-*.txt` file of the track you take.
+**State of 2026-12-30, 22:45. The work moves to another machine, with new agents.** All agents of the old session have stopped. About 66% is done (an estimate).
 
-`.cache/merge/` is not in git. It holds the only copy of the decisions, approvals, logs and scratch proofs. **Never clean it, and never delete the worktrees in `../bb-merge/`.** Each track is the branch `merge/<track>` in the worktree `../bb-merge/<track>`.
+**Where everything is, all on GitHub:**
+
+| What | Where |
+|---|---|
+| The joined version, which is draft PR 52 | branch `merge/main-line` |
+| Each open track | branch `merge/<track>`, all work committed |
+| What each track knows: state, next steps, plans, dead ends, commands | branch `handover/2026-12-30`, file `handover/<track>.txt` and folder `handover/<track>/` |
+| All decisions, the rules for agents, approved texts, tools | the same branch, `handover/supervisor/` |
+
+**Read in this order:** `AGENTS.md`, this section, `handover/supervisor/agent-brief.txt`, `handover/supervisor/supervisor-decisions.txt`, then the file of the track. Where a track file and this section disagree on a track, the track file rules. Numbers such as "decision 173" are in `supervisor-decisions.txt`.
+
+### Start on the new machine
+
+1. Clone the repo, `git submodule update --init` (pin `6dda2093`), `bun install`. Bun 1.5.0. WSL is needed only for untrusted Bend and Lean, cargo and Vulkan drivers only for the GPU tracks (`handover/5-pairhost.txt` lists them).
+2. `git fetch origin handover/2026-12-30`, and copy its `handover/` to `.cache/merge/`, where the scripts expect their files. Paths in the scripts and notes have `REPOS` in place of the folder that holds the clone: replace it once.
+3. One worktree for each track: `../bb-merge/<track>` on `merge/<track>`, and one named `checks` for the GitHub checks.
+4. Start one agent for each track with its file as the brief. One supervisor audits, joins and pushes.
 
 ### What the owner said since section 2
 
-- The supervisor decides everything alone. **Push back on each law that gets weaker, and audit each law text by reading it.**
-- **PR only. Never merge** into `main` or `feature/refactor-2`. The refreeze is allowed, since it goes into the PR.
-- Basal, never changed by anyone: the `bend` submodule, `src/solver_contract`, the Bend reader `src/Book/impl.bend`, the Lean reader and writer (`src/Book/*.lean`, `Generated`, `scripts`, `src/Shared/DataForm.lean`).
-- **No bottlenecks.** Exact times are measured once, at the end, with unchanged limits. The whole book is checked once for each group of joins, not for each join.
-- No review sweep before the very end, and ask before it. The owner does a large review after it.
-- Later, not now: `!` suggests parallel calls, with sequential fallback. So the choice of what is offered stays in one place, and changing it needs no new law.
-- Status reports: the whole task, in a table, in plain words.
+- **One single PR with everything.** Do not ask again about a split. PR only: never merge into `main` or `feature/refactor-2`.
+- The supervisor decides alone, also on law texts. **Push back on each law that gets weaker, and read each law text.** The refreeze is allowed, since it goes into the PR.
+- Never changed by anyone: the `bend` submodule, `src/solver_contract`, the Bend reader `src/Book/impl.bend`, the Lean reader and writer (`src/Book/*.lean`, `Generated`, `scripts`, `src/Shared/DataForm.lean`).
+- A real WASM + GPU pair must work in this PR.
+- Q27: the two machine models keep `main`'s text. Q28: after an edit, a SPIR-V module has the same functions as a fresh one, perhaps at other addresses; WASM keeps equal bytes.
+- Our own solver checks files, not the old quick checker: `bun run solvercheck FILE.bend ..`, in `AGENTS.md` 2.1.6 by the owner's order. The old checker stays in the repo. Q30: whether that rule also names our own proof search (`src/Solver/scripts/solve.ts`) waits until agents have tried it on real lemmas. Nobody has yet.
+- No bottlenecks. Exact times are measured once, at the end, with unchanged limits. No review sweep before the very end, and ask before it.
+- Later, not now: `!` suggests parallel calls. The choice of what is offered stays in one place.
+- Status reports: the whole task, in a table, in plain words, with a percentage.
 
-### Who works
+### What is in PR 52 now
 
-- **Codex** has handed over (`.cache/merge/HANDOVER.txt`). It has 5% of its weekly quota left, until January 6.
-- **Seven Claude subagents** each own one track. The owner stopped the work on 2026-12-30 at 17:20; they only wrote their state. Each track has its file: `state-3a-lanes.txt`, `state-3b-pair.txt`, `state-3b-parts.txt`, `state-3b-roles.txt`, `state-3c-log.txt`, `state-4a.txt`, `state-5-pairhost.txt`. **Where such a file and this section disagree on a track, the file rules.** Only the Claude session that started them can continue them; any other session starts new ones from these files.
-- One supervisor audits, joins and pushes. Agents never push.
+Our own solver finds 86,573 of 86,573 definitions of commit `8fcca3b0` (GitHub branch `checks/joined`). After it came only a renamed script, Lean files and this text. No law of `main` got weaker in any text that was read.
 
-### Do this next
+- Shared code for both targets, with `main`'s text in both machine models. All 30 optimizer settings have the number that `main` had as a constant.
+- A free number of lanes for each dispatch, a stronger SPIR-V law.
+- Three new laws on many lanes: any choice of calls that run apart gives the answer of one lane. The GPU module still owes their nine premises.
+- The host of a pair, its storage, and the proofs that no write goes unnoticed on WASM and SPIR-V.
+- The Lean copies of the promises: `Trusted.lean` and `MissingWhole.lean` report nothing missing (run at `4366cf90`).
 
-1. **Run the check of the whole book for the newest join. It has never run for `bbe18796`:** `pwsh .cache/merge/guard.ps1 bbe18796` (needs about 11.5 GB, about six minutes, log `guardbbe18796.log`). It passes only with a line "the solver finds N of N defs" with equal numbers, and no missing route from `asked907.py`. "exit 0" alone is no pass: a stopped run ends with it too.
-2. **If it passes, push** `merge/main-line` to draft PR 52 (https://github.com/MattCozendey/bend-bootstrap/pull/52). The PR is at `932d709e`. The law texts of `1662594a` and `bbe18796` are already read: no law is weaker.
-3. Save each track: commit open work as UNFINISHED.
-4. Go on with the tracks below, joined in this order: lanes, then the pair (parts, pair, roles, host), then the server laws, then Lean and frozen, then the gates.
+CI of PR 52 is red. Known causes: `frozen/laws.txt` still has the old names, and the binaries in `bin/` are those of `main`. Everything after `BendLaws.lean` has not run yet, the official WASM tests too.
 
 ### The tracks
 
-Percentages are rough estimates.
+| Track | Done | Commit | State | Next |
+|---|---|---|---|---|
+| Lean and frozen laws (`4a`) | 92% | `ee07069c` | Joined. Our solver proves: `main`'s runs equal ours on WASM for all inputs, on SPIR-V at `7c949ef2` | Proposed `frozen/laws.txt` on a branch of its own, so that the rest of the Lean job runs. Runtime bytes of both compilers. `main`'s SPIR-V tests |
+| Server and edit laws for SPIR-V, engine half (`3c-log`) | 67% | `0aa84c2a` | **Runs out of memory** while its book is written. The cause is open: the repair of the log law did not cure it | Find the exploding definition. Then the engine half |
+| The same, linker half (`spirv-link`) | | `348cca5c` | S1 to S5 and two parts of the first link are accepted by our solver | `body_size`, `first_moved`, `first_link`, then S6 to S8 |
+| Lane module (`3a-lanes`) | 65% | `bc2895b9` | 4.9 to 37 times faster on 64 lanes in early runs. Array faults repaired, small cases equal on NVIDIA | The shared stop (`lanes-stop.txt`), "enough memory" from any collected state, compile steps with both modules |
+| Lane laws and their proof for the module (`lanes-native`) | | `a7f07455` | Laws joined | P: `kept.way` in `sim_path.bend` still fails, 14 files not checked. D4 is not complete. Then the collector, after the design of the stop is fixed |
+| Lane module only on demand (`lanes-ready`) | | `02485317` | Model approved; book passes, 83,702 of 83,702. `Trusted.lean` must be written again for the new field | Join after `5-ready` |
+| Pair: law and coordinator logic (`3b-pair`) | 45% | `e76d869c` | Messages, link and release of blocks approved. "A pair is a role" is stated, **not proven**. The compiled link costs a flat 98 to 147 microseconds per value from 100 to 10,000 values | A likely hole in `link.bend`: a waiting helper can get a row that does not end its wait. Then the proof (`handover/3b-pair/plan-proof.txt`) |
+| Pair: host equals its model (`3b-parts`) | | `2088a99b` | Statement approved and in its final form. All its files are accepted one by one; the whole book not since `4a57af2a` | `Fall.is_loop` in the form of decision 178, then the proof of `Session.is_loop` |
+| Pair: main program (`3b-roles`) | | `9f5d5d33` | `c22ff7c2` ran right on WASM with a real book, `work.bend`, against a hand-made helper. `9f5d5d33` has not run | Main against the real helper |
+| Pair: helper program (`roles-worker`) | | `3d4de2ae` | An older state ran right with a real main, 4,000 random rows too | **A program from a real book with main and helper, then with the helper on the GPU** |
+| Pair: data blocks (`roles-codec`) | | `85b94e72` | Statements approved, nothing proven | Fields, then blocks |
+| Pair: real host and gate (`5-ready`, `5-pairhost`) | | `757d56fe`, `9b230cec` | All gates pass on both GPUs, but one on Intel | Bring `5-ready` onto the new main-line and join it. Intel needs 4,267 dispatches for 1,000 calls: find out why |
+| Pair: machine facts (`pair-wasm`, `pair-spirv`) | | `8e745006`, `c7647bb0` | Guards joined. SPIR-V drive facts have only the quick checker | WASM drive facts, the replay law |
+| Pair: compiled coordinator (`coord-join`) | | `9af45290` | Laws accepted by our solver. The coordinator is a placeholder | `trusted_pair` in Lean, with the four parts of `T.Right` for the user's program (decision 173) |
+| Size of the book (`size`) | done | joined | 284 to 200 MB | `size-join.py` joins any track with main-line |
 
-| Track (branch) | Last commit seen | Done | What is missing |
-|---|---|---|---|
-| Joined version (`main-line`) | `bbe18796` | | Check of the whole book, push |
-| Independent targets (1a, 1b, 1c) and small SPIR-V edits (2b) | in `bbe18796` | 90% | Times at the end. The compiler books are larger than on `main`: WASM +3.2%, SPIR-V +15.4%, by Codex's analysis nearly all longer names of moved files. Look at whether that costs checking time |
-| Many lanes (`3a-lanes`) | `b2136908`, unfinished | 55% | Garbage collection for each lane, less memory, equal results on all programs, all proofs |
-| Pair: host lemmas (`3b-parts`) | `4d3d8c6a` | | It applies `approve-pair-4.txt` to `host.bend`; adapt the proofs to it; new lemma: a slice that nobody collects changes nothing for others |
-| Pair: coordinator and law (`3b-pair`) | `1fc42567`, unfinished | 35% (all pair rows) | Adapters of `approve-pair-4.txt`, main loop, the law itself, `approve-pair-5.txt` |
-| Pair: offering main and worker (`3b-roles`) | `6712ff30` | | No code exists, only the plan (`roles-plan.txt`, `roles-owed.txt`). The byte format of the blocks is not agreed yet |
-| Pair: real host and gate (`5-pairhost`) | `016b646b` or newer, unfinished | | `raw.bend` (needs approval as `approve-raw-1.txt`), loop, gate |
-| Server laws for any target (`3c-log`) | `46c89063`, unfinished | 60% | Six laws and the origin law for SPIR-V. Its check of the whole book ran out of memory (`c3mwhole2.log`), so it says nothing yet |
-| Lean and frozen laws (`4a`) | `5e1eb90d` | 65% | The trusted WASM model against `main`, the full Lean build (all changed files compile), `Trusted`, `MissingWhole`, the milestones job, the refreeze |
-| Gates (`5-gates`) | `425263b9` | 5% | All of "The end" below |
+### Decisions that are open
 
-Measured on lanes, without garbage collection and unproven, 64 lanes against one: `work8` 32 times (NVIDIA) and 37 times (Intel), `bitonic12` 4.9 and 9.2 times. Memory was 358 MiB against 10 MiB.
+1. **The replay law of SPIR-V is false as stated** (`pair-spirv.txt`, `coord-join.txt`). The way that needs no change of trusted text: a proven fact that each compiled module reads the response before its next request. "Or unsupported" is not allowed. The real host loses an unread input there, the model keeps it.
+2. The bound "enough memory" for lanes must hold from any collected state. Look at it before anybody proves the collector.
+3. `trusted_pair`, part b: one fuel for each driver, or one for all drivers of a size, as in the other laws.
+4. Two labels with one number (2^23 collisions): the line `Names.are_few` in `names.bend` is accepted, no move of `Labels.fit`.
 
-### Laws: what is known
+**Owed by the supervisor:** read the real hosts in full (`raw.ts`, `machine.ts`, `thread.ts`, `host.ts`, `ffi.rs`, `machine.rs`, `gpu.rs`, `main.rs`), `link.bend` line by line, and `lanes-stop.txt`.
 
-- **No weakened law text was found.** `frozen-review.txt` compares each frozen text with `main`; `frozen-changes.txt` has old and new texts for the refreeze.
-- `.cache/merge/old-texts/` proves `main`'s old WASM and SPIR-V laws (one run and sessions) from the new law `right`. Our solver accepts it, the Lean kernel has not seen it. The old texts were compared with `main` line by line.
-- **Open, and it can block: both trusted machine models.** Against `main`, 251 definitions in `num`/`simd` and 44 in `exec` changed in the WASM model (`t4cmp1.log`), and 25 in the SPIR-V model. They stand below the frozen laws. The scratch proofs use the models of this branch on both sides, so they do not cover this. "Same meaning" rests on reading only. Prove old and new equal, or compare each one and list it for the owner. Until then laws 5, 6 and 8 to 11 (the runs on WASM and SPIR-V) do not count as proven the same.
-- `every_function_has_the_right_origin`: neither the old nor the new law has a bound on function numbers; the bound of 2^32 was only in a lemma. The proof of `main`'s text is written (`old-texts/proof_origin.bend`), and not checked yet.
-- Not read by the supervisor yet: seven laws in `Targets/Wasm/Link/numbers.bend` on `3c-log` that change the same constructor (`Nu.Part` to `Pt.Part`), `approve-raw-1.txt` and `pair-host-laws.txt`.
-- Approved text changes: the three laws of Q20 (settings of each target), `Work.is_new` on `Sc.Made`, and `Nu.Part` becoming the shared `Pt.Part`. The Lean names must follow.
-- Not explained yet: why the book had 45 fewer definitions at `065d59b8` than at `038318b3`.
+### Order of the joins
 
-### The pair: fixed design
+`5-ready`, then `lanes-ready`, the facts of `pair-wasm` and `pair-spirv`, `3b-parts`, `3b-pair` (it deletes six old files), roles and codec, `coord-join`, the lane module, the server laws with `spirv-link`, then the rest of `4a`.
 
-Files: `approve-pair-3.txt` (state, loop, law; its section 8 wins), `approve-pair-4.txt` (approved text of the adapters), `roles-owed.txt`, `pair-trusted.txt`. Decisions 79, 82, 85, 88 and 93.
+For each join: `bash .cache/merge/sup-join.sh OLD NEW`, read every changed law and trusted text, check the whole book on GitHub, push.
 
-- The law: if `a` and `b` are partners, `Pair.target(a, b)` is a partner, for all inputs, fuels, drivers, policies and all three reaches. It speaks of the program that really runs (`raw.bend`), not of a model of it.
-- The model fails when the real computer fails. The end of a helper counts only when somebody collects it. Only a forbidden write ends a run at once, as `unsupported`, and the proof must show that it never happens.
-- `unsupported` may never come from a role, with or without a trace. Any other bad end of the offering main falls back to the ordinary main. Any bad end of a helper is a loss, and main does the call itself.
-- WASM and SPIR-V give the reach "never" now: the host copies. The law still holds for "between" and "always".
-- main waits at a join no longer than it has worked since the offer. The memory of a slot is freed only by its stop, and never while something still reads it.
-- A block that goes over may hold many nodes, and a flat array is one node. The ordinary programs stay the same, byte for byte.
-- The gate demands more than 0 delivered values and prints the falls. Without the role builds for both targets the law has no use, so it is not done.
-- Read `approve-pair-5.txt` and `approve-raw-1.txt` before anybody proves against them.
+### How to check
 
-### How to audit a join
-
-`bash .cache/merge/sup-join.sh OLD NEW` lists the commits, law lines, protected files and holes. Then compare the text of **every** law before and after, also the definitions that a law uses. Accept a change only when it says the same or more. Reading is enough to go on; before the refreeze each changed frozen law needs a proof of the old text from the new one.
+- **One file:** `bun run solvercheck FILE.bend ..`. It judges all imports too. On one large file it took 24 s, the old checker 61 s.
+- **Whole book, on GitHub, 5 to 10 minutes:** `gh-check.sh TRACK COMMIT`, then `gh-result.sh TRACK`. With `LEAN=1` also the Lean build and its laws. It pushes only to `checks/TRACK`. The workflow is on the branches `checks/base` and `checks/4a`.
+- **Single files on GitHub:** `gh-roots.sh TRACK COMMIT FILE ..`.
 
 ### Traps
 
-- Start heavy jobs only through `.cache/merge/run.ps1` (`-Small`, `-Light`, `-Double`, or alone). A waiting job that needs the PC alone goes first; "An exclusive job waits" is no verdict.
-- Start nothing below 6 GB of free memory in Windows, and stop the newest own job below 4 GB. Never stop a program of the owner.
-- **The book is near the memory limit of the compiler:** `front.wasm` has 4 GB. The joined version needed about 4.3 GB for the whole process, and `3c-log` alone (43.99 MB of source, 43.67 MB on the joined version) already ran out of memory. The join of all tracks can hit this. The repair is less source or less memory in the compiler, never a looser gate.
-- `Targets/Wasm/Build/proofs/plain.bend`, def `runtime`, fails in the TypeScript checker on `3c-log`. It is not known whether it fails on the joined version too. Check it with our solver there.
-- "Exit 0" is no proof. Read the counts of checked and failed definitions, and name the log of the good run.
-- CI on PR 52: `milestones`, `modules` and `verdict` fail. The `verdict` runner was lost after about a minute, probably from memory; that is not confirmed. The repair is smaller proofs, never a change of the workflow.
-- Only the supervisor runs the closed programs of `src/Compiler/bench/real.ts`.
+- **"Passed" can be empty.** New files that `src/main.bend` does not reach are not checked. Compare the number of definitions, and read "0 of 0" as a failure.
+- The old checker accepted wrong proofs several times. "Checked" means our own solver.
+- A run without a control says nothing. One wrong search cost an hour.
+- "Memory at the limit" says what a program took, not what it needs. main-line needs less than 2,600 of 4,096 MiB.
+- A proof argument with `~` whose type names a function at `~limits` or `~layout` is refused by our solver. A template with a `~` proof argument is in the book only when something concrete uses it.
+- A list of "unused" templates looks only below `src/main.bend`. Other programs use some of them.
+- A script named `check` in `package.json` hides `bun check`, the type check of CI.
+- On a PC with 32 GB: start nothing below 6 GB of free memory, stop the newest own job below 4 GB. Never stop a program of the owner.
+- Only the supervisor runs the closed programs of `src/Compiler/bench/real.ts`. They must not leave the owner's PC, so somebody must bring them to the new one.
 - The repo is public: no secrets, names or local paths in commits.
 
 ### The end, in this order
@@ -103,10 +117,10 @@ Files: `approve-pair-3.txt` (state, loop, law; its section 8 wins), `approve-pai
 1. All tracks joined. The solver finds every definition of the whole book.
 2. Verdict with one thread against 652 s on `main`, at most 2% more. The full Lean build and the milestones job.
 3. Binaries from a fresh compile: `front.wasm`, `seed.wasm`, `solver.wasm` with `solver.json`, the new `seed.spirv`, and the coordinator of the pair.
-4. All gates of section 8 with exact times: compile and edit times, small SPIR-V edits on Windows (`2b/.cache/merge/pilotwin.ps1`), lanes on both GPUs, the pair against WASM alone, the closed programs. `floats` must take 288,434 steps.
-5. Read `frozen-changes.txt` once more, then refreeze.
-6. Ask the owner for the one review sweep.
-7. Report to the owner: what is done, each decision, and these to look at: the single edits over 2% (`edits-over.txt`), the larger compiler books, the trusted text of the pair, the extra binary, the second run of main as the last way, the wait rule, the links "never", the start pages (question 27).
+4. All gates of section 8 with exact times, on both GPUs, the pair against WASM alone, the closed programs. `floats` must take 288,434 steps.
+5. Read `frozen-changes.txt` once more, then refreeze. The new laws and what they leave out are in `handover/supervisor/laws-new/`.
+6. Delete the `checks/*` and `handover/*` branches. Ask the owner for the one review sweep.
+7. Report to the owner: what is done, each decision, the new laws, the single edits over 2%, the larger compiler books, the trusted text of the pair, and that the pair has a second run of main as its last way out.
 
 ## 1. The goal
 
@@ -373,7 +387,7 @@ Do not judge the whole book with the kernel before track 5, unless a smaller che
 
 ## 10. Rules of the work
 
-**Never touch:** `AGENTS.md`, `README.md`, the `bend` submodule, `src/solver_contract`, and any `.md` file without the owner's word. Do not touch the worktrees in `C:/Users/mathe/source/repos/bb-lanes`: `naive`, `solver2` and `spirva` have changes that are not committed, and `flat` and `solver` have 3 commits each that this branch does not have.
+**Never touch:** `AGENTS.md`, `README.md`, the `bend` submodule, `src/solver_contract`, and any `.md` file without the owner's word. Do not touch the worktrees in `../bb-lanes`: `naive`, `solver2` and `spirva` have changes that are not committed, and `flat` and `solver` have 3 commits each that this branch does not have.
 
 **Memory of the PC** (31.7 GB in all, 20 threads):
 
@@ -392,7 +406,7 @@ Do not judge the whole book with the kernel before track 5, unless a smaller che
 
 **Laws:** ask before each new law, test or check (`AGENTS.md` 2.3.1). What this file names is approved as a goal, but the owner still sees the exact text. Touching proven code needs a question about review sweeps, each time.
 
-**Proofs:** start with `preflight.ts` and `bun run synth prove`, check with `tools/bend-synth/chk.sh`, and see what is left with `remaining.sh` (`AGENTS.md` 2.1.6).
+**Proofs:** start with `preflight.ts` and `bun run synth prove`, check with `bun run solvercheck FILE.bend ..` (our own solver), and see what is left with `remaining.sh` (`AGENTS.md` 2.1.6).
 
 **Who does what:** Codex (`gpt-6.3-astra`, effort `ultra`, Fast tier) does the work and leads its own subagents. Claude supervises: it reads progress and commits, checks each finished track from a clean copy, and runs the gates. The owner sees the prompt before it is sent.
 
