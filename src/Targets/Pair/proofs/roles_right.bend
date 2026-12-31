@@ -5,7 +5,7 @@
 # (names), both with the reach Never. It rests on the laws Main.law and Work.law of the low language (steps.bend), which are premises here. The same laws
 # serve WASM and SPIR-V: the two targets have the same layout and the same limits.
 #
-# FACT wasm.main, wasm.helper: they come out. Spirv.helper: what is asked for of the helper on SPIR-V.
+# FACT wasm.main, wasm.helper, spirv.helper: they come out.
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -40,6 +40,11 @@ import ../../Spirv/spec.bend as Ss
 import ../../Spirv/Model/impl.bend as S
 import ../../Spirv/Model/host.bend as Sh
 import ../../Spirv/proofs/role_goes.bend as Sg
+import ../../Spirv/Link/spec.bend as Lp
+import ../../Spirv/Build/impl.bend as Sb
+import ../../Spirv/proofs/role_right.bend as Rs
+import ../../shared/roles/slots.bend as Sl
+import ../../shared/roles/proofs/valid_fine.bend as F
 import ../tuning.bend as Pt
 import ../body.bend as B
 import ../role.bend as Ro
@@ -66,7 +71,7 @@ def Wasm.role(+main: Bool, +w: T.Bytes(), +q: Fs.Prog, +p: T.Bytes()) -> Type:
 def Spirv.role(+w: T.Bytes(), +q: Fs.Prog, +p: T.Bytes()) -> Type:
   Ro.Role.is_right(~S.Spirv.Driver, ~Ss.Size, ~Sh.Spirv.Resident, ~Ss.Size.of, ~Sh.Spirv.resident, ~Sh.Spirv.read, ~Sg.drive, ~R.Reach.never{}, ~R.Reach.never{}, ~names, False{}, w, q, p)
 
-def Spirv.helper() -> Type:
+def Spirv.is_helper() -> Type:
   @+n: Nat -> @+p: T.Bytes() -> @+ds: List<&2, Bk.Def> -> @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
   @+b: T.Bytes() -> @+made: {M.Spirv.helper(M.Book.prog(n, ds)) == Some{b} : MB()} -> Sp.Work.law(~St.layout(), ~St.limits()) -> Spirv.role(b, M.Book.prog(n, ds), p)
 
@@ -154,6 +159,47 @@ def wasm.helper(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.r
   +e: {M.Wasm.helper(M.Book.prog(n, ds)) == Some{b} : MB()}, lw: Sp.Work.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(False{}, b, M.Book.prog(n, ds), p):
   wasm.helper.of(n, p, ds, read, few, b, made(Wo.Prog.worker(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b, e), lw)
 
-# the laws of the low language are the same for both targets
-def spirv.law(h: Sp.Work.law(~Wt.layout(), ~Wt.limits())) -> Sp.Work.law(~St.layout(), ~St.limits()):
-  h
+# From the low language to SPIR-V
+# -------------------------------
+
+def Bound(-c: MS(), -w: T.Bytes()) -> Type:
+  Sigma<Rup.Source, src => {c == Some{src} : MS()} & {Lp.Source.bytes(src, Sb.Locals.few()) == Some{w} : MB()}>
+
+def bound(c: MS(), -w: T.Bytes(), e: {Maybe.bind(&2, Rup.Source, T.Bytes(), c, x => Lp.Source.bytes(x, Sb.Locals.few())) == Some{w} : MB()}) -> Bound(c, w):
+  match c:
+    case Some{+src}: (src, ({==}, e))
+    case None{}: K.none.some(T.Bytes(), Bound(None{}, w), w, e)
+
+def spirv.long(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +max: Nat, +steps: Nat, +most: Nat, +long: Nat, h: Sigma<Nat, fuel => @+n: Nat -> @+oks: List<&2, Bool> -> {Nat.is_le(steps, n) == True{} : Bool} -> Sp.Goes(n, Ro.Run{q, p, i, rs}, False{}, Ro.Due{True{}, fuel, long, most}, names(q), Sp.First(~St.layout(), src, max, oks), Ro.Talk.new(False{}, rs))>) ->
+  Sigma<Nat, fuel => @+n: Nat -> {Nat.is_le(steps, n) == True{} : Bool} -> Rs.Goes(n, Ro.Run{q, p, i, rs}, False{}, Ro.Due{True{}, fuel, long, most}, names(q), Rs.First(src, max), Ro.Talk.new(False{}, rs))>:
+  (+fuel, g) = h
+  (fuel, +n => l => g(n)(Nil{})(l))
+
+def spirv.ends(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +max: Nat, h: Sigma<Nat, steps => Sigma<Nat, most => @+long: Nat -> Sigma<Nat, fuel => @+n: Nat -> @+oks: List<&2, Bool> -> {Nat.is_le(steps, n) == True{} : Bool} -> Sp.Goes(n, Ro.Run{q, p, i, rs}, False{}, Ro.Due{True{}, fuel, long, most}, names(q), Sp.First(~St.layout(), src, max, oks), Ro.Talk.new(False{}, rs))>>>) ->
+  Rs.Ends(src, Ro.Run{q, p, i, rs}, False{}, names(q), Ro.Talk.new(False{}, rs), max):
+  (+steps, h1) = h
+  (+most, h2) = h1
+  (steps, (most, +long => spirv.long(src, q, p, i, rs, max, steps, most, long, h2(long))))
+
+def spirv.low(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>,
+  h: Sp.Role.safe(~St.layout(), src, False{}, names(q), q, p) & Sp.Role.ends(~St.layout(), src, False{}, names(q), q, p)) ->
+  Rs.Safe(src, Ro.Run{q, p, i, rs}, False{}, names(q), Ro.Talk.new(False{}, rs)) &
+    (@+us: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+max: Nat -> {Sn.Session.gives(p, i, rs, us) == Some{tr} : Maybe<&2, Sn.Session.Trace>} -> {Nat.is_le(Rs.Pages(), max) == True{} : Bool} -> {Nat.is_le(max, U32.to_nat(Gc.Pages.most())) == True{} : Bool} ->
+      Rs.Ends(src, Ro.Run{q, p, i, rs}, False{}, names(q), Ro.Talk.new(False{}, rs), max)):
+  (a, b) = h
+  (+n => +max => l => u => a(i)(rs)(n)(max)((l, u))(Nil{}), +us => +tr => +max => g => l => u => spirv.ends(src, q, p, i, rs, max, b(i)(rs)(us)(tr)(max)((l, u))(g)))
+
+def spirv.fine() -> F.Fine(Sl.Layout.role(St.layout()), Sl.Slots.of(St.layout())):
+  (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))), ({==}, ({==}, {==})))
+
+def spirv.helper.of(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +b: T.Bytes(),
+  h: Bound(Wo.Prog.worker(~St.layout(), ~St.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b), lw: Sp.Work.law(~St.layout(), ~St.limits())) -> Spirv.role(b, M.Book.prog(n, ds), p):
+  (+src, h1) = h
+  (+e, +made) = h1
+  +q = {M.Book.prog(n, ds) : Fs.Prog}
+  Rs.right(~names, src, Vw.Depths(~St.limits(), q), Sb.Locals.few(), b, Vr.worker(~St.layout(), ~St.limits(), {==}, spirv.fine(), q, ok(n, p, ds, read, few), src, e), made, False{}, q, p,
+    +i => +rs => spirv.low(src, q, p, i, rs, lw(src)(q)(p)(good(n, p, ds, read))(e)))
+
+# FACT
+def spirv.helper() -> Spirv.is_helper():
+  +n => +p => +ds => +read => +few => +b => +e => lw => spirv.helper.of(n, p, ds, read, few, b, bound(Wo.Prog.worker(~St.layout(), ~St.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b, e), lw)

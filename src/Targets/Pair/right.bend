@@ -4,6 +4,7 @@
 # A pair is a target like the others (../shared/target.bend says what Right is): the programs that ./make.bend makes of a book, with the ordinary
 # module of the book, give what Eval gives. The pair has the limits of its ordinary program and no others, and enough memory for that one is
 # enough for the pair: when a role gives up, or the coordinator stops, the ordinary program runs.
+# The ordinary module in the pair is the one of our own builder (../Wasm/Build/impl.bend, Bytes.build).
 
 import Base
 import ../../Shared/tree.bend as Tr

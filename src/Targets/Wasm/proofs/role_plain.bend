@@ -19,7 +19,6 @@ import ../../shared/roles/proofs/goes_slot.bend as Gs
 import ../../Pair/Model/host.bend as H
 import ../../Pair/body.bend as B
 import ../../Pair/role.bend as Ro
-import ./role_read.bend as Rr
 
 def Rel(on: Bool, due: Bool, fx: Nat, fy: Nat, long: Nat, x: St.Cell, y: St.Cell) -> Data:
   K.P2({x == y : St.Cell}, {fx == fy : Nat})
@@ -28,14 +27,14 @@ def Oks(x: St.Cell) -> List<&2, Bool>:
   match x:
     case St.Cell{_, Nt.State{_, _, _, _, oks}}: oks
 
-def look.same(x: St.Cell, +a: Nat, +n: Nat) -> {Pd.look(x, a, n) == Rr.Cell.look(x, a, n) : Maybe<&2, T.Bytes()>}:
+def read.same(x: St.Cell, +a: Nat, +n: Nat) -> {Pd.look(x, a, n) == St.Cell.read(x, a, n) : Maybe<&2, T.Bytes()>}:
   match x:
     case St.Cell{_, Nt.State{_, _, _, _, _}}: {==}
 
 def reads(+due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +x: St.Cell, +y: St.Cell, w: Rel(True{}, due, fx, fy, long, x, y), +a: Nat, +n: Nat, +bs: T.Bytes(),
-  h: {Pd.look(y, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}) -> {Rr.Cell.look(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}:
+  h: {Pd.look(y, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}) -> {St.Cell.read(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}:
   (e, _) = w
-  %look.same(x, a, n) : {_ == Some{bs} : Maybe<&2, T.Bytes()>}
+  %read.same(x, a, n) : {_ == Some{bs} : Maybe<&2, T.Bytes()>}
   %Equal.sym(St.Cell, x, y, e) : {Pd.look(_, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}
   h
 
@@ -69,8 +68,8 @@ def steps(+due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +x: St.Cell, +y: St.Cell, 
 # LEMMA
 def goes.plain(+n: Nat, +r: Ro.Run, +main: Bool, +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, +x: St.Cell, +t: Ro.Talk,
   h: Ro.Role.goes(~St.Cell, ~Pd.look, ~Pd.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fuel, long, most}, ns, x, t)) ->
-  Ro.Role.goes(~St.Cell, ~Rr.Cell.look, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fuel, long, most}, ns, x, t):
-  Gs.goes.slot(~St.Cell, ~St.Cell, ~Rel, ~Rr.Cell.look, ~Pd.look, ~St.Cell.drive, ~Pd.drive,
+  Ro.Role.goes(~St.Cell, ~St.Cell.read, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fuel, long, most}, ns, x, t):
+  Gs.goes.slot(~St.Cell, ~St.Cell, ~Rel, ~St.Cell.read, ~Pd.look, ~St.Cell.drive, ~Pd.drive,
     ~(+d => +a => +b => +l => +x => +y => +w => +p => +q => +o => e => reads(d, a, b, l, x, y, w, p, q, o, e)),
     ~(+on => +d => +a => +b => +l => +x => +y => +w => +live => +mapped => fair => far => +f => +bs => +mo => met => steps(d, a, b, l, x, y, w, live, mapped, f, bs, mo, met)),
     n, r, main, True{}, due, fuel, fuel, long, most, ns, x, x, ({==}, {==}), t, h)
