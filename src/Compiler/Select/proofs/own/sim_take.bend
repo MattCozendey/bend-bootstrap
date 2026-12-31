@@ -15,6 +15,7 @@ import ../sim_pt.bend as Sp
 import ./sim_heap.bend as ShQ
 import ./sim_env.bend as SeQ
 import ./sim_pt.bend as SpQ
+import ./sim_call.bend as ScQ
 import ./sim_atoms.bend as SaQ
 import ./sim_op.bend as SoQ
 

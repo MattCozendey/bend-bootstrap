@@ -114,12 +114,12 @@ def real.in(ps: List<&2, Gc.Spot>, +a: Nat, +n: Nat, h: N.Places.real(ps), g: S.
   match ps h g:
     case Nil{} _ e:
       match e:
-    case Con{Gc.Spot{+x, +k}, _} Tuple{Tuple{+c, _}, _} Inl{Tuple{+l, _}}:
+    case Con{Gc.Spot{+x, +k}, _} Tuple{+c, _} Inl{Tuple{+l, _}}:
       K.le.trans(4n, x, a, c, l)
     case Con{Gc.Spot{+x, +k}, rest} Tuple{_, h1} Inr{g1}:
       real.in(rest, a, n, h1, g1)
 
-def real.more(+rest: List<&2, Gc.Spot>, +qs: List<&2, Gc.Spot>, +x: Nat, +k: Nat, c: Gc.And(Gc.Le(4n, x), Gc.Le(1n, k)), h: Gc.And(N.Places.real(rest), N.Places.real(qs))) -> Gc.And(N.Places.real(Con{Gc.Spot{x, k}, rest}), N.Places.real(qs)):
+def real.more(+rest: List<&2, Gc.Spot>, +qs: List<&2, Gc.Spot>, +x: Nat, +k: Nat, c: Gc.Le(4n, x), h: Gc.And(N.Places.real(rest), N.Places.real(qs))) -> Gc.And(N.Places.real(Con{Gc.Spot{x, k}, rest}), N.Places.real(qs)):
   match h:
     case (a, b):
       ((c, a), b)

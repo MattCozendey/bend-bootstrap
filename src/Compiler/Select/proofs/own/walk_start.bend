@@ -9,9 +9,9 @@ import ./walk_fast.bend as FaQ
 import ../walk_start.bend as Me9
 import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../Native/impl.bend as Nt
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../rel.bend as Re
 import ./sim_entry.bend as EQ
 import ../../../Flow/proofs/view.bend as Fv

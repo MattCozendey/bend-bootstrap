@@ -96,9 +96,22 @@ def Code.major(+y: Rt.Layout) -> Nt.Ins:
 def Major.fun(+y: Rt.Layout) -> Nt.Fun:
   Nt.Fun{Nt.Fn.rt{Rt.Rt.major()}, 3n, Code.major(y)}
 
-# the code c ends a collection that started with the engine g; vs: the registers from 8 on at the end
-def Ends(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Lm.Was, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +vs: List<&2, Nt.Wd>, +c: Nt.Ins, +k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
-  Hp.Ex(Rm.Got, e => Sp.And(D.Does(c, k, ls, s, fs, R.Res.wide(Rm.Got.res(e), vs)), Lm.Got.is(y, q, lq, fl, dn, ks, was, g, xs, a, e)))
+# the code c ends a collection that started with the engine g; vs: the registers from 8 on at the end; f: what holds when it finds no more memory
+def Ends(+f: Bool, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Lm.Was, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +vs: List<&2, Nt.Wd>, +c: Nt.Ins, +k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
+  Hp.Ex(Rm.Got, e => Sp.And(D.Does(c, k, ls, s, fs, R.Res.wide(Rm.Got.res(e), vs)), Sp.And(Lm.Got.is(y, q, lq, fl, dn, ks, was, g, xs, a, e), Lm.Fell(e, f))))
+
+def ends.map(+f: Bool, +h: Bool, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Lm.Was, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +vs: List<&2, Nt.Wd>, +c: Nt.Ins, +k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, to: {f == True{} : Bool} -> {h == True{} : Bool}, x: Ends(f, y, q, lq, fl, dn, ks, was, g, xs, a, vs, c, k, ls, s, fs)) ->
+  Ends(h, y, q, lq, fl, dn, ks, was, g, xs, a, vs, c, k, ls, s, fs):
+  (+e, (run, (got, fell))) = x
+  (e, (run, (got, Lm.fell.map(e, f, h, to, fell))))
+
+# after the move there was no room for a words and the spare ones: then the old space, which ended at t, was not that far behind the place d where the cells went
+def Near(+y: Rt.Layout, +a: Nat, +t: Nat, +d: Nat) -> Bool:
+  Nat.is_le(1n+t, Nat.add(Rt.Layout.spare(y), Nat.add(a, d)))
+
+def near.of(+y: Rt.Layout, +a: Nat, +t: Nat, +d: Nat, +u: Nat, +end: Nat, +ue: Sp.Le(Nat.add(u, t), end), +h: Sp.Le(1n+end, Nat.add(Rt.Layout.spare(y), Nat.add(a, Nat.add(u, d))))) -> {Near(y, a, t, d) == True{} : Bool}:
+  +s = Rt.Layout.spare(y)
+  L.lin([s, a, t, d, u, end], L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{3n}}}, [L.F{L.P{L.V{4n}, L.V{2n}}, L.V{5n}}, L.F{L.P{L.C{1n}, L.V{5n}}, L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{4n}, L.V{3n}}}}}], (ue, (h, Unit{})), {==})
 
 # After the slide
 # ---------------
@@ -225,7 +238,7 @@ def major.low(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, 
   +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +xs: Sp.Tree, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +tt: Sp.Le(t, top), +te: Sp.Le(top, end), +ue: Sp.Le(Nat.add(Nat.sub(top, t), Dest(z, b, o)), end),
   +od: Sp.Le(Olds(z, b, o), Dest(z, b, o)), eo: {Nt.Wds.get(us, 5n) == Some{Nt.Wd.adr{o}} : May()}, +ez: Slides(us, z),
   rm: Lm.Roomed(y, R.Places{start, lim, Olds(z, b, o)}, lq, fl, dn, ks, was, k, Dest(z, b, o), a, m, Low.rest(y, z, b, o, Nat.sub(top, t), full, end, next), g, With.old(us, Olds(z, b, o)), xs, fs)) ->
-  Ends(y, R.Places{start, lim, Olds(z, b, o)}, lq, fl, dn, ks, was, g, xs, a, With.old(us, Olds(z, b, o)), Code.low(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6, w7, w8], Lm.St(m, Regs.major(start, lim, b, t, top, full, end, next), g, us), fs):
+  Ends(Lm.Short(y, R.Places{start, lim, Olds(z, b, o)}, a, Low.rest(y, z, b, o, Nat.sub(top, t), full, end, next)), y, R.Places{start, lim, Olds(z, b, o)}, lq, fl, dn, ks, was, g, xs, a, With.old(us, Olds(z, b, o)), Code.low(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6, w7, w8], Lm.St(m, Regs.major(start, lim, b, t, top, full, end, next), g, us), fs):
   (+e, (run, got)) = rm
   +u = Nat.sub(top, t)
   +d = Dest(z, b, o)

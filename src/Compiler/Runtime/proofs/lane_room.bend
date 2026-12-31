@@ -24,6 +24,7 @@ import ./gc_move.bend as Mv
 import ./gc_inv.bend as In
 import ./gc_ensure.bend as En
 import ./gc_reach.bend as Re
+import ./gc_sim.bend as Se
 import ./gc_room.bend as Rm
 import ./gc_core.bend as Cr
 import ./gc_major.bend as Mj
@@ -177,6 +178,17 @@ def since.from(+o: Nat, +o2: Nat, +ks: List<&2, Sp.Spot>, was: Was, +xs: Sp.Tree
     case Was{_, _, _} Tuple{_, t}:
       (le, t)
 
+# the shown cells and the bottom frame have the words that they had
+def Kept(+ks: List<&2, Sp.Spot>, was: Was, +m: List<&2, Nt.Wd>) -> Data:
+  match was:
+    case Was{+m0, _, _}:
+      Sh.Stays(ks, m0, m)
+
+def since.kept(+o: Nat, +ks: List<&2, Sp.Spot>, was: Was, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +r: Nat, h: Since(o, ks, was, xs, m, r)) -> Kept(ks, was, m):
+  match was h:
+    case Was{_, _, _} Tuple{_, Tuple{a, _}}:
+      a
+
 # The end of a collection
 # -----------------------
 
@@ -193,15 +205,17 @@ def Dense(dn: Bool, +q: R.Places, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +
     case False{}:
       Unit
 
-# What a lane keeps: the places are q, the memory of arrays is fl, the shown cells ks have the words that they had before, and each pointer that the roots reach went as Since says, the engine was g0; and there is room for a words
+# What a lane keeps: the places are q, the memory of arrays is fl, the shown cells ks have the words that they had before, and each pointer that the roots reach went as Since says, the engine was g0; and there is room for a words.
+# When there is no more memory, the shown cells ks have their words too: ks may be any words outside of the nursery and before the old space, as those that a checkpoint needs. The old space itself
+# may have moved then, when only the room for a words was refused
 def Got.is(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Was, +g0: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Rm.Got) -> Data:
   match e:
     case Rm.Got.goes{+r, +m, +rg, +g, +cs}:
       Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Since(Old(q), ks, was, xs, m, r), Sp.And(Fit(y, q, rg, Nil{}, cs), Sp.And({Sp.Regs.end(rg) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-        Sp.And(Sh.Sees.list(xs, m, Nil{}, cs, ks, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Sp.Regs.end(rg)), Sp.And(Topped(q, rg, cs), Sp.And(Sp.Le(Rm.Top(rg), Sp.Regs.end(rg)),
+        Sp.And(Sh.Sees.list(xs, m, Nil{}, cs, ks, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Rm.Top(rg)), Sp.And(Topped(q, rg, cs), Sp.And(Sp.Le(Rm.Top(rg), Sp.Regs.end(rg)),
           Dense(dn, q, m, cs, ks, Rm.Top(rg), Sp.Tree.count(xs), r, xs)))))))))))))
-    case Rm.Got.full{_, _, +g}:
-      Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g0, g)))
+    case Rm.Got.full{+m, _, +g}:
+      Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.And(En.Stopped(y, g0, g), Kept(ks, was, m))))
 
 # Rt.ensure in the state of a lane
 def Reach(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>) -> Data:
@@ -209,18 +223,33 @@ def Reach(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r:
     Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs) == Nt.Res.ret{Nt.Wd.num{0n}, St(m, Hp.Regs.ended(r, end), h, xs)} : Nt.Res},
       Sp.And({end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, Sp.And(En.Grown(g, h), Sp.And(Sp.Le(Sp.Regs.end(r), end), Sp.Le(e, end))))))),
     Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs) == Nt.Res.ret{Nt.Wd.none{}, St(m, Hp.Regs.ended(r, end), h, xs)} : Nt.Res},
-      Sp.And(En.Grown(g, h), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g, h)))))))
+      Sp.And(Sp.Le(1n+Sp.Regs.end(r), e), Sp.And(En.Grown(g, h), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g, h))))))))
+
+# there is none only when the address e is past the end
+def reach.none(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>, +h: Hp.Eng, +end: Nat, run: {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs) == Nt.Res.ret{Nt.Wd.none{}, St(m, Hp.Regs.ended(r, end), h, xs)} : Nt.Res},
+  pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, gr: En.Grown(g, h), +up: Sp.Le(Sp.Regs.end(r), end), +lt: Sp.Le(1n+end, e), why: En.Stopped(y, g, h), room: Re.Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, xs, fs):
+  match lq room:
+    case Sp.Lim.none{} _:
+      Inr{(h, (end, (run, (K.le.trans(1n+Sp.Regs.end(r), 1n+end, e, up, lt), (gr, ({==}, why))))))}
+    case Sp.Lim.most{+l, +a0} Inl{there}:
+      Se.no.both(Reach(y, Sp.Lim.most{l, a0}, k, e, m, r, g, xs, fs), end, e, lt, K.le.trans(e, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), end, there, Re.grown.end(g, h, end, pg, gr)))
+    case Sp.Lim.most{+l, +a0} Inr{Tuple{nil, rm}}:
+      Re.stop.no(Reach(y, Sp.Lim.most{l, a0}, k, e, m, r, g, xs, fs), y, g, h, e, end, pg, lt, nil, rm, why)
+
+def reach.alt(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>, +h: Hp.Eng, +end: Nat, +ok: Bool, to: {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs) == Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), St(m, Hp.Regs.ended(r, end), h, xs)} : Nt.Res},
+  pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, gr: En.Grown(g, h), +up: Sp.Le(Sp.Regs.end(r), end), alt: Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, Sp.And(Sp.Le(1n+end, e), En.Stopped(y, g, h)))), room: Re.Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, xs, fs):
+  match alt:
+    case Inl{(o, le)}:
+      Inl{(h, (end, ((%o : {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs) == Nt.Res.ret{Bool.pick(Nt.Wd, _, Nt.Wd.num{0n}, Nt.Wd.none{}), St(m, Hp.Regs.ended(r, end), h, xs)} : Nt.Res}; to), (pg, (gr, (up, le))))))}
+    case Inr{(o, (lt, why))}:
+      reach.none(y, lq, k, e, m, r, g, xs, fs, h, end, (%o : {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs) == Nt.Res.ret{Bool.pick(Nt.Wd, _, Nt.Wd.num{0n}, Nt.Wd.none{}), St(m, Hp.Regs.ended(r, end), h, xs)} : Nt.Res}; to), pg, gr, up, lt, why, room)
 
 # it does what it does without the registers xs, in a program f0 (lane_regs.bend: same)
 def reach.wide(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>,
-  same: {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs) == R.Res.wide(En.Ensure(k, e, m, r, g, f0), xs) : Nt.Res}, re: Re.Reach(y, lq, k, e, m, r, g, f0)) -> Reach(y, lq, k, e, m, r, g, xs, fs):
-  match re:
-    case Inl{(+h, (+end, (run, rest)))}:
-      Inl{(h, (end, (Equal.trans(Nt.Res, Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs), R.Res.wide(En.Ensure(k, e, m, r, g, f0), xs), Nt.Res.ret{Nt.Wd.num{0n}, St(m, Hp.Regs.ended(r, end), h, xs)}, same,
-        Equal.cong(Nt.Res, Nt.Res, z => R.Res.wide(z, xs), En.Ensure(k, e, m, r, g, f0), Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, Hp.Regs.ended(r, end), h)}, run)), rest)))}
-    case Inr{(+h, (+end, (run, rest)))}:
-      Inr{(h, (end, (Equal.trans(Nt.Res, Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs), R.Res.wide(En.Ensure(k, e, m, r, g, f0), xs), Nt.Res.ret{Nt.Wd.none{}, St(m, Hp.Regs.ended(r, end), h, xs)}, same,
-        Equal.cong(Nt.Res, Nt.Res, z => R.Res.wide(z, xs), En.Ensure(k, e, m, r, g, f0), Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, Hp.Regs.ended(r, end), h)}, run)), rest)))}
+  same: {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs) == R.Res.wide(En.Ensure(k, e, m, r, g, f0), xs) : Nt.Res}, s: En.Ensured(y, k, e, m, r, g, f0), room: Re.Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, xs, fs):
+  (+h, (+end, (+ok, (run, (pg, (gr, (+up, alt))))))) = s
+  reach.alt(y, lq, k, e, m, r, g, xs, fs, h, end, ok, Equal.trans(Nt.Res, Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, xs), fs), R.Res.wide(En.Ensure(k, e, m, r, g, f0), xs), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), St(m, Hp.Regs.ended(r, end), h, xs)}, same,
+    Equal.cong(Nt.Res, Nt.Res, z => R.Res.wide(z, xs), En.Ensure(k, e, m, r, g, f0), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h)}, run)), pg, gr, up, alt, room)
 
 # Room.code
 # ---------
@@ -251,8 +280,34 @@ def Rest.is(+y: Rt.Layout, +q: R.Places, s: Rm.Rest, +lq: Sp.Lim, +g: Hp.Eng, +c
 def Places.fine(+y: Rt.Layout, +q: R.Places, +end: Nat) -> Data:
   Sp.And(Sp.Le(Start(q), Nat.add(Rt.Layout.spare(y), Lim(q))), Sp.Le(Start(q), end))
 
+# when the end e finds no more memory, f holds
+def Fell(e: Rm.Got, +f: Bool) -> Data:
+  match e:
+    case Rm.Got.goes{_, _, _, _, _}:
+      Unit
+    case Rm.Got.full{_, _, _}:
+      {f == True{} : Bool}
+
+def fell.unit(e: Rm.Got) -> Fell(e, True{}):
+  match e:
+    case Rm.Got.goes{_, _, _, _, _}:
+      Unit{}
+    case Rm.Got.full{_, _, _}:
+      {==}
+
+def fell.map(e: Rm.Got, +f: Bool, +h: Bool, to: {f == True{} : Bool} -> {h == True{} : Bool}, x: Fell(e, f)) -> Fell(e, h):
+  match e x:
+    case Rm.Got.goes{_, _, _, _, _} _:
+      Unit{}
+    case Rm.Got.full{_, _, _} y:
+      to(y)
+
+# there is no room at the end of the old space for a words and the spare ones
+def Short(+y: Rt.Layout, +q: R.Places, +a: Nat, +s: Rm.Rest) -> Bool:
+  Nat.is_le(1n+Sp.Regs.end(Rest.regs(q, s)), Rm.Room.arg(y, a, Rm.Rest.top(s)))
+
 def Roomed(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Was, +k: Nat, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +s: Rm.Rest, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>) -> Data:
-  Hp.Ex(Rm.Got, e => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.room()}, [Nt.Wd.adr{r}, Nt.Wd.num{a}], St(m, Rest.regs(q, s), g, us), fs) == R.Res.wide(Rm.Got.res(e), us) : Nt.Res}, Got.is(y, q, lq, fl, dn, ks, was, g, xs, a, e)))
+  Hp.Ex(Rm.Got, e => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.room()}, [Nt.Wd.adr{r}, Nt.Wd.num{a}], St(m, Rest.regs(q, s), g, us), fs) == R.Res.wide(Rm.Got.res(e), us) : Nt.Res}, Sp.And(Got.is(y, q, lq, fl, dn, ks, was, g, xs, a, e), Fell(e, Short(y, q, a, s)))))
 
 # what is there before it: us are the registers from 8 on, was is what was there before the collection
 def Before(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Was, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +s: Rm.Rest, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +xs: Sp.Tree) -> Data:
@@ -312,8 +367,8 @@ def room.small(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +
       +ot = Wr.old.le(from, to, cs, Old(q), top, fit)
       +f = Ft.near(Nat.add(a, Start(q)), end, c, Rm.room.two(a, Start(q), end, U32.to_nat(Sp.Ask.most()), ask, se))
       (e, (D.fun.run(Room.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{a}], St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==}, Inr{(test.room(m, rg, g, us, q, r, a, False{}, placed, f, O.lt.no(Lim(q), Nat.add(a, Start(q)), le)), (Nt.Wd.adr{r}, ({==}, {==})))}),
-        (wf, (same, (Inl{({==}, (K.le.refl(Start(q)), (hs, (fit, te))))}, (pg, (ok, (En.grown.refl(g, Re.engine.le(g, ok)), (holds, (le, (bounds.small(y, fine, q, lq, g, a, Start(q), from, to, top, full, end, next, al, ot, b, as),
-          (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end, rn, te), ((fit, Inl{{==}}), (te, dense))))))))))))))
+        ((wf, (same, (Inl{({==}, (K.le.refl(Start(q)), (hs, (fit, te))))}, (pg, (ok, (En.grown.refl(g, Re.engine.le(g, ok)), (holds, (le, (bounds.small(y, fine, q, lq, g, a, Start(q), from, to, top, full, end, next, al, ot, b, as),
+          (rn, ((fit, Inl{{==}}), (te, dense)))))))))))), Unit{})))
 
 # the sum of the code, for spare words that the memory has
 def room.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +te: Sp.Le(top, end), +se: Sp.Le(Rt.Layout.spare(y), end)) ->
@@ -339,10 +394,10 @@ def room.big(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq
       (e, (D.fun.run(Room.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{a}], St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==},
           Inl{(test.room(m, rg, g, us, q, r, a, True{}, placed, f, O.lt.yes(Lim(q), Nat.add(a, Start(q)), lt)), ([Nt.Wd.adr{arg}], (Nt.Wd.num{0n}, (St(m, rg1, h, us), (room.exp(y, a, top, end, c, ask, te, sp0), (run,
             Inr{({==}, (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(a, top)}, (O.plus(top, a, Rm.room.fit(a, top, end, c, Ft.wide.up(a, ask), te)), (Nt.Wd.adr{r}, ({==}, {==})))))))}))))))}),
-        (wf, (same, (Inr{(apart.big(y, q, a, top, lt, hs, M.le.or(Start(q), top)), (K.le.trans(Old(q), top, Nat.add(a, top), ot, L.le.up(a, top)), ({==}, (fit, (K.le.trans(top, Nat.add(a, top), arg, L.le.up(a, top), L.le.up(Rt.Layout.spare(y), Nat.add(a, top))), le)))))}, (pg2, (Re.engine.later(g, h, gr, ok), (gr, (holds,
+        ((wf, (same, (Inr{(apart.big(y, q, a, top, lt, hs, M.le.or(Start(q), top)), (K.le.trans(Old(q), top, Nat.add(a, top), ot, L.le.up(a, top)), ({==}, (fit, (K.le.trans(top, Nat.add(a, top), arg, L.le.up(a, top), L.le.up(Rt.Layout.spare(y), Nat.add(a, top))), le)))))}, (pg2, (Re.engine.later(g, h, gr, ok), (gr, (holds,
           (K.le.refl(Nat.add(a, top)), (Rm.bounds(y, lq, g, a, top, Nat.add(a, top), from, to, top, full, end, end2, next, b, as, up, K.le.refl(Nat.add(a, top))),
-            (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end2, rn, K.le.trans(top, end, end2, te, up)), ((fit, Inr{K.le.refl(top)}), (K.le.trans(top, end, end2, te, up), dense))))))))))))))
-    case Rm.Rest{+from, +to, +top, +full, +end, +next} Tuple{+placed, Tuple{+al, Tuple{Tuple{+hs, +se}, Tuple{+holds, Tuple{+wf, Tuple{+same, Tuple{+dense, Tuple{+pg, Tuple{+c, Tuple{+ok, Tuple{+fit, Tuple{+te, Tuple{+rn, Tuple{+b, +as}}}}}}}}}}}}}} +sp0 Inr{Tuple{+h, Tuple{+end2, Tuple{run, Tuple{+gr, Tuple{+no, +why}}}}}}:
+            (rn, ((fit, Inr{K.le.refl(top)}), (K.le.trans(top, end, end2, te, up), dense)))))))))))), Unit{})))
+    case Rm.Rest{+from, +to, +top, +full, +end, +next} Tuple{+placed, Tuple{+al, Tuple{Tuple{+hs, +se}, Tuple{+holds, Tuple{+wf, Tuple{+same, Tuple{+dense, Tuple{+pg, Tuple{+c, Tuple{+ok, Tuple{+fit, Tuple{+te, Tuple{+rn, Tuple{+b, +as}}}}}}}}}}}}}} +sp0 Inr{Tuple{+h, Tuple{+end2, Tuple{run, Tuple{+short, Tuple{+gr, Tuple{+no, +why}}}}}}}:
       +rg = {Sp.Regs{Start(q), Lim(q), from, to, top, full, end, next} : Sp.Regs}
       +rg1 = {Sp.Regs{Start(q), Lim(q), from, to, top, full, end2, next} : Sp.Regs}
       +e = {Rm.Got.full{m, rg1, h} : Rm.Got}
@@ -350,7 +405,7 @@ def room.big(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq
       (e, (D.fun.run(Room.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{a}], St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==},
           Inl{(test.room(m, rg, g, us, q, r, a, True{}, placed, f, O.lt.yes(Lim(q), Nat.add(a, Start(q)), lt)), ([Nt.Wd.adr{Rm.Room.arg(y, a, top)}], (Nt.Wd.none{}, (St(m, rg1, h, us), (room.exp(y, a, top, end, c, ask, te, sp0), (run,
             Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}))))))}),
-        (gr, (no, why))))
+        ((gr, (no, (why, since.kept(Old(q), ks, was, xs, m, r, same)))), short)))
 
 # Rt.ensure for each address, in the state of the lane
 def Ensures(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +us: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>) -> Type:
@@ -373,4 +428,35 @@ def room.run(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq
 # Rt.ensure of the program f0 without the registers us gives it (lane_regs.bend: same)
 def ensures.of(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +us: List<&2, Nt.Wd>, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(f0, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)),
   same: @+e: Nat -> @+m: List<&2, Nt.Wd> -> @+r: Sp.Regs -> @+g: Hp.Eng -> {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], St(m, r, g, us), fs) == R.Res.wide(En.Ensure(k, e, m, r, g, f0), us) : Nt.Res}) -> Ensures(y, lq, k, us, fs):
-  +e => +m => +r => +g => +pg => +ok => +fuel => +room => reach.wide(y, lq, k, e, m, r, g, us, f0, fs, same(e, m, r, g), Re.reach.eng(k, y, lq, f0, found, some, e, m, r, g, pg, ok, fuel, room))
+  +e => +m => +r => +g => +pg => +ok => +fuel => +room => reach.wide(y, lq, k, e, m, r, g, us, f0, fs, same(e, m, r, g), Re.ensured.eng(k, y, f0, found, some, e, m, r, g, pg, ok, fuel), room)
+
+# What is said when a stop finds no more memory. f: whether the old space can be so short that there is no room after the move; ps: words that stay as long as no old cell moves
+type Aim is Data:
+  Aim{f: Bool, ps: List<&2, Sp.Spot>}
+
+def Ways(ex: Aim, was: Was, +us: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>) -> Data:
+  match ex was:
+    case Aim{+f, +ps} Was{+m0, _, _}:
+      Sp.Alt(Sp.And({ws == vs : List<&2, Nt.Wd>}, {f == True{} : Bool}), Sp.And({ws == us : List<&2, Nt.Wd>}, Hp.Spots.same(ps, m0, m)))
+
+# nothing more is said
+def Nothing() -> Aim:
+  Aim{True{}, Nil{}}
+
+def Aim.ps(ex: Aim) -> List<&2, Sp.Spot>:
+  match ex:
+    case Aim{_, ps}:
+      ps
+
+def ways.none(ex: Aim, +m: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, h: Hp.Spots.same(Aim.ps(ex), m, m1)) -> Ways(ex, Was{m, 0n, 0n}, us, vs, us, m1):
+  match ex h:
+    case Aim{_, _} x:
+      Inr{({==}, x)}
+
+# the words ps stayed from m to m1, before the collection had its roots
+def ways.before(ex: Aim, +m: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, +r: Nat, +us: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +hs: List<&2, Nt.Wd>, +m2: List<&2, Nt.Wd>, h: Hp.Spots.same(Aim.ps(ex), m, m1), w: Ways(ex, Was{m1, r, 0n}, us, vs, hs, m2)) -> Ways(ex, Was{m, 0n, 0n}, us, vs, hs, m2):
+  match ex h w:
+    case Aim{_, _} _ Inl{x}:
+      Inl{x}
+    case Aim{_, +ps} a Inr{Tuple{e, b}}:
+      Inr{(e, Kp.same.trans(ps, m, m1, m2, a, b))}

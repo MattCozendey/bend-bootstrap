@@ -3,16 +3,16 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../../../Flow/impl.bend as Fl
+import ../../../Flow/spec.bend as Fs
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/impl.bend as Rt
-import ../../../Flow/spec.bend as Fs
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../sim_heap.bend as Me9
-import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../Native/proofs/view.bend as Nv
 
 def live.out(+own9: Ow.Own, -y: Rt.Layout, -q: Gc.Lim, -max: Nat, -st: List<&2, Fl.Block>, -ps: List<&2, Fs.Part>, -m: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>,
@@ -86,22 +86,22 @@ def solid(+own9: Ow.Own, h: Ss.Here, +t: Nt.Cell, +no: {Ah.Cell.is_solid(t) == T
       Ow.solid(own9, t, d, zs, m, new, old, w, no, holds)
 
 def load.cell(+own9: Ow.Own, x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: SsQ.Here.live(own9, x, h), +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: Here.cell(own9, h, t, d, zs, w), +i: Nat, +z: Gc.Tree,
-  at: {Hp.Tree.at(zs, i) == Some{z} : Maybe<&2, Gc.Tree>}, value: Ss.T(Me9.Is.value(z)), +e: Nt.Exp, +ls: List<&2, Nt.Wd>, has: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
-  Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{e, i}, ls) == Some{v} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(own9, h, z, v))):
+  at: {Hp.Tree.at(zs, i) == Some{z} : Maybe<&2, Gc.Tree>}, value: Ss.T(Me9.Is.value(z)), +e: Nt.Exp, +ls: List<&2, Nt.Wd>, has: {Nt.State.exp(SsQ.Here.state(own9, h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(SsQ.Here.state(own9, h), Nt.Exp.load{e, i}, ls) == Some{v} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(own9, h, z, v))):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(e, ls, m, Gc.Regs.words(r), Hp.Eng.pages(g)), Some{w}, has) :
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(e, ls, m, Ow.regs(own9, r), Hp.Eng.pages(g)), Some{w}, has) :
         Hp.Ex(Nt.Wd, v => Gc.And({Nt.Exp.load.run(m, Hp.Eng.pages(g), _, i) == Some{v} : Maybe<&2, Nt.Wd>}, Ow.Holds(own9, z, m, new, old, v)))
       load.of(own9, z, m, new, old, t, Nt.Mem.load(m, Hp.Eng.pages(g), w, i), value,
         Ow.load(own9, y, layout, q, max, m, r, g, new, old, live.out(own9, y, q, max, st, ps, m, r, g, new, old, live), t, d, zs, w, holds, i, z, at))
 
 def load(+own9: Ow.Own, x: Ss.Fix, fine: Ss.Fix.fine(x), +h: Ss.Here, live: SsQ.Here.live(own9, x, h), +t: Nt.Cell, no: {Ah.Cell.is_solid(t) == True{} : Bool}, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: SsQ.Here.holds(own9, h, Gc.Tree.cell{t, d, zs}, w), +i: Nat, +z: Gc.Tree,
-  at: {Hp.Tree.at(zs, i) == Some{z} : Maybe<&2, Gc.Tree>}, value: Ss.T(Me9.Is.value(z)), +e: Nt.Exp, +ls: List<&2, Nt.Wd>, has: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
-  Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{e, i}, ls) == Some{v} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(own9, h, z, v))):
+  at: {Hp.Tree.at(zs, i) == Some{z} : Maybe<&2, Gc.Tree>}, value: Ss.T(Me9.Is.value(z)), +e: Nt.Exp, +ls: List<&2, Nt.Wd>, has: {Nt.State.exp(SsQ.Here.state(own9, h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(SsQ.Here.state(own9, h), Nt.Exp.load{e, i}, ls) == Some{v} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(own9, h, z, v))):
   load.cell(own9, x, fine, h, live, t, d, zs, w, solid(own9, h, t, no, d, zs, w, holds), i, z, at, value, e, ls, has)
 
 def Made.here(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree) -> Data:
-  Hp.Ex(Nt.Wd, w => Hp.Ex(Ss.Here, k => Gc.And({Nt.State.cell(Ss.Here.state(h), t, ws) == Nt.Made{w, Ss.Here.state(k)} : Nt.Made},
+  Hp.Ex(Nt.Wd, w => Hp.Ex(Ss.Here, k => Gc.And({Nt.State.cell(SsQ.Here.state(own9, h), t, ws) == Nt.Made{w, SsQ.Here.state(own9, k)} : Nt.Made},
     Gc.And(SsQ.Here.live(own9, x, k), Gc.And(SsQ.Here.after(own9, Nv.Wds.length(ws), h, k), SsQ.Here.holds(own9, k, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w))))))
 
 def Here.made(+own9: Ow.Own, +y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>) -> Ss.Here:
@@ -111,8 +111,8 @@ def Here.made(+own9: Ow.Own, +y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g
   Ss.Here{Nt.Mem.put(ws, m, a), Hp.Regs.at(r, Nat.add(n, a)), g, Hp.New.add(small, Gc.Spot{a, n}, new), Hp.Old.add(small, Gc.Spot{a, n}, old)}
 
 def made.state(+own9: Ow.Own, +y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +t: Nt.Cell, +ws: List<&2, Nt.Wd>,
-  e: {Nt.State.cell(Hp.State.of(m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, Hp.State.of(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.Regs.at(r, Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r))), g)} : Nt.Made}) ->
-  {Nt.State.cell(Ss.Here.state(Ss.Here{m, r, g, new, old}), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, Ss.Here.state(Here.made(own9, y, m, r, g, new, old, ws))} : Nt.Made}:
+  e: {Nt.State.cell(Ow.state(own9, m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, Ow.state(own9, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.Regs.at(r, Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r))), g)} : Nt.Made}) ->
+  {Nt.State.cell(SsQ.Here.state(own9, Ss.Here{m, r, g, new, old}), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, SsQ.Here.state(own9, Here.made(own9, y, m, r, g, new, old, ws))} : Nt.Made}:
   e
 
 def made.after(+own9: Ow.Own, +y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>,

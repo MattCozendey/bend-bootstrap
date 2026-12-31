@@ -2,31 +2,30 @@
 
 import Base
 import ./sim_spec.bend as Ss9Q
+import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
-import ../../../../shared/roles/proofs/any/sim_end.bend as Me9
+import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Own9
-import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
-import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
-import ../../../../../Compiler/Select/proofs/own/sim_end.bend as Own9Q
+import ./since.bend as NwQ
+import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 
-def ends.wrong(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, r):
+def ends.wrong(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Ss9Q.Ends(own9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
   Inl{(1n, e)}
 
-def ends.stuck(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, +t: Nt.State, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.stuck{} : Fl.Step},
-  g: {r == Nt.Res.ret{Nt.Status.none(), t} : Nt.Res}) -> Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, r):
+def ends.stuck(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, +t: Nt.State, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.stuck{} : Fl.Step},
+  g: {r == Leg.done(Nt.Status.none(), t) : Nt.Res}) -> Ss9Q.Ends(own9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
   Inr{Inl{((1n, e), Inl{(t, g)})}}
 
-def ends.more(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, g: {r == Nt.Res.more{} : Nt.Res}, l: Gc.Lt(n, b)) -> Ss9Q.Ends(own9, gs, x, b, k, n, t, r):
+def ends.more(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, g: {r == Nt.Res.more{} : Nt.Res}, l: Gc.Lt(n, b)) -> Ss9Q.Ends(own9, gs, h0, x, b, k, n, t, r):
   Inr{Inr{Inl{(g, l)}}}
 
-def ends.step(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, -r: Nt.Res, +l: Ph.Inner(s), h: Ss9Q.Ends(own9, gs, x, b, k, n, Fl.State.step(Ss.Fix.bs(x), s), r)) -> Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, r):
+def ends.step(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, -r: Nt.Res, +l: Ph.Inner(s), h: Ss9Q.Ends(own9, gs, h0, x, b, k, n, Fl.State.step(Ss.Fix.bs(x), s), r)) -> Ss9Q.Ends(own9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
   match h:
     case Inl{(+i, e)}:
       Inl{(1n+i, e)}
@@ -41,16 +40,37 @@ def ends.step(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, -b: Nat, -k: Nat, -n: N
     case Inr{Inr{Inr{Inr{(+i, (+u, (+c, (+p, (e, g)))))}}}}:
       Inr{Inr{Inr{Inr{(1n+i, (u, (c, (p, (Ph.step(Ss.Fix.bs(x), i, s, u, l, e), g)))))}}}}
 
-def ends.go(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -t: Fl.Step, -r: Nt.Res, -q: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == t : Fl.Step}, g: {r == q : Nt.Res},
-  h: Ss9Q.Ends(own9, gs, x, b, k, n, t, q)) -> Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, r):
-  %Equal.sym(Nt.Res, r, q, g) : Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, _)
-  ends.step(own9, gs, x, b, k, n, s, q, l, (%Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), t, e) : Ss9Q.Ends(own9, gs, x, b, k, n, _, q); h))
+def ends.go(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -t: Fl.Step, -r: Nt.Res, -q: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == t : Fl.Step}, g: {r == q : Nt.Res},
+  h: Ss9Q.Ends(own9, gs, h0, x, b, k, n, t, q)) -> Ss9Q.Ends(own9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
+  %Equal.sym(Nt.Res, r, q, g) : Ss9Q.Ends(own9, gs, h0, x, b, k, n, Fl.Step.next{s}, _)
+  ends.step(own9, gs, h0, x, b, k, n, s, q, l, (%Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), t, e) : Ss9Q.Ends(own9, gs, h0, x, b, k, n, _, q); h))
+
+def Pt.run(+own9: Ow.Own, +gs: Cl.Funs(), x: Ss.Fix, +p: Sp.Pt, n: Nat, i: Nt.Ins) -> Nt.Res:
+  Leg.run(n, i, Sp.Pt.ls(p), SpQ.Pt.state(own9, p), gs)
 
 def Sim(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Fl.Code, +p: Sp.Pt) -> Data:
-  Ss9Q.Ends(own9, gs, x, Own9.Code.steps(x), 1n, n, Own9.Pt.step(p, c), Me9.Pt.run(gs, x, p, n, Own9.Pt.code(p, c)))
+  Ss9Q.Ends(own9, gs, Sp.Pt.h(p), x, Own9.Code.steps(x), 1n, n, Own9.Pt.step(p, c), Pt.run(own9, gs, x, p, n, Own9.Pt.code(p, c)))
 
 def Pt.goal(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, d: Fl.Code, +p: Sp.Pt, v: Fl.Val, i: Nt.Ins) -> Data:
-  Ss9Q.Ends(own9, gs, x, Own9.Code.steps(x), 1n, n, Own9.Pt.next(p, d, v), Me9.Pt.run(gs, x, p, n, i))
+  Ss9Q.Ends(own9, gs, Sp.Pt.h(p), x, Own9.Code.steps(x), 1n, n, Own9.Pt.next(p, d, v), Pt.run(own9, gs, x, p, n, i))
 
 def Continue(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, n: Nat, d: Fl.Code, room: Nat) -> Type:
   @+q: Sp.Pt -> SpQ.At(own9, x, q, room) -> Sim(own9, gs, x, n, d, q)
+
+def call.since(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), g: Ss9Q.Is.call(own9, gs, i, x, c, p, r)) -> Ss9Q.Is.call(own9, gs, h, x, c, p, r):
+  match g:
+    case Tuple{+o, Tuple{+ws, Tuple{+j, Tuple{e, Tuple{f, Tuple{t, Tuple{a, Tuple{good, s2}}}}}}}}:
+      (o, (ws, (j, (e, (f, (t, (a, (good, NwQ.join(own9, x, h, i, j, s, s2)))))))))
+
+def ends.since(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), e: Ss9Q.Ends(own9, gs, i, x, b, k, n, t, r)) -> Ss9Q.Ends(own9, gs, h, x, b, k, n, t, r):
+  match e:
+    case Inl{g}:
+      Inl{g}
+    case Inr{Inl{g}}:
+      Inr{Inl{g}}
+    case Inr{Inr{Inl{g}}}:
+      Inr{Inr{Inl{g}}}
+    case Inr{Inr{Inr{Inl{g}}}}:
+      Inr{Inr{Inr{Inl{g}}}}
+    case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, (e1, (e2, (e3, (l, g))))))))}}}}:
+      Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, (e2, (e3, (l, call.since(own9, gs, h, i, x, c, p, r, s, g)))))))))}}}}

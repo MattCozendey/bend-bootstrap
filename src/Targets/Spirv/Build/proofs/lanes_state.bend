@@ -960,23 +960,21 @@ def Space.lay(s: Space) -> Lay:
       y
 
 # The arrays, and the pages that the host gave, are of the first lane. Another lane sees no array: it reads 0 in place of the first words of their buffer, and
-# gives up at any other one. A collection of the first lane asks that the word 1 is a memory of arrays, with some blocks or with none, and that the memory has the pages of the layout at least.
-# Counts says that it has no more than the engine may give
-def Arrays.at(l: Nat, +y: Rt.Layout, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
+# gives up at any other one.
+def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
   match l s:
     case 0n Space{_, _, _, _, +r, _}:
-      Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(List<&2, Ar.Blk>, ds => Ah.Dir.of(m, ds))),
-        Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Ls.Counts(v, 1, 16n, p)))))
+      Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(v, 1, 16n, p))))
     case 1n+_ _:
-      Words.zero(16n, v, 2)
+      Words.zero(17n, v, 2)
 
 # the machine of the lane l is at the start of the function of the call c, one call deep, with its words, in the memory s. top: the words of a frame
-def Call.at(+y: Rt.Layout, +n: Lr.Nums, +top: Nat, +l: Nat, +c: Ss.Call, x: Cpu, +v: Mm.Buffers, +cs: Cells, +s: Space) -> Data:
+def Call.at(+n: Lr.Nums, +top: Nat, +l: Nat, +c: Ss.Call, x: Cpu, +v: Mm.Buffers, +cs: Cells, +s: Space) -> Data:
   match x cs:
     case Cpu{+pc, +fp, +alt, +sp, +acc} Cells{+m, +shown, _, _}:
       Hp.Ex(Bool, bank => Hp.Ex(U32, at => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Gc.And({sp == 1 : U32}, Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, {alt == Gr.U(Fr.Alt(1n, top, bank)) : U32})),
         Gc.And(Lr.Place.at(n, Ss.Call.fn(c), at), Gc.And({pc == U32.inc(at) : U32},
-          Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(Holds.all(m, Space.lay(s), shown, Ss.Call.trees(c), ws), Gc.And(Ls.Words(m, n, v, 1, 0n), Gc.And(Space.at(n, v, s), Gc.And(Space.is_tight(s), Arrays.at(l, y, n, v, m, s))))))))))))
+          Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(Holds.all(m, Space.lay(s), shown, Ss.Call.trees(c), ws), Gc.And(Ls.Words(m, n, v, 1, 0n), Gc.And(Space.at(n, v, s), Gc.And(Space.is_tight(s), Arrays.at(l, n, v, m, s))))))))))))
 
 # What a lane watches
 # -------------------
@@ -1103,7 +1101,7 @@ def Lane.runs(+g: Prog, +l: Nat, +own: Maybe<&2, Own>, +c: Ss.Call, +es: List<&2
   match g:
     case Prog{+bs, +n, +y, +top, +two}:
       Sigma<Cpu, x => Sigma<Cpu, z => Sigma<Mm.Buffers, u => Sigma<Mm.Buffers, w => Sigma<List<&2, Nt.Wd>, m => Sigma<Nat, j =>
-        Call.at(y, n, top, l, c, x, u, Cells.with(cs, m), s) & Turns(j, Gr.U(two), x, u, z, w) & Cpu.saved(z, v) & View.same(l, w, v, two) & Wrote(m, Mem.of(l, Cells.mem(cs)), Lane.spans(l, y, s)) &
+        Call.at(n, top, l, c, x, u, Cells.with(cs, m), s) & Turns(j, Gr.U(two), x, u, z, w) & Cpu.saved(z, v) & View.same(l, w, v, two) & Wrote(m, Mem.of(l, Cells.mem(cs)), Lane.spans(l, y, s)) &
           Sigma<List<&2, Noted>, xs => Noted.fine(xs, bs, c) & Task.words(own, es, xs, Call.is_own(own, c), v, two, Cells.with(cs, m), s)>>>>>>>
 
 # the machine is about to make the jump that starts the call r of a task: one more turn, and it is at a call that Flow comes to from the start of r
@@ -1112,7 +1110,7 @@ def Lane.jumps(+g: Prog, +l: Nat, +r: Nc.Beside, +fs: Frames(), +x: Cpu, +u: Mm.
     case Prog{+bs, +n, +y, +top, +two}:
       +gs = Nc.Beside.frames(r, fs)
       Sigma<Ss.Call, c => Sigma<Cpu, z => Sigma<Mm.Buffers, w => Comes.above(bs, Beside.go(r, fs), Ss.Call.step(bs, c), gs) & On(Call.frames(c), gs) & {Ss.Call.is_good(c) == True{} : Bool} &
-        Turns(1n, Gr.U(two), x, u, z, w) & Call.at(y, n, top, l, c, z, w, Cells.with(cs, Mem.of(l, Cells.mem(cs))), s)>>>
+        Turns(1n, Gr.U(two), x, u, z, w) & Call.at(n, top, l, c, z, w, Cells.with(cs, Mem.of(l, Cells.mem(cs))), s)>>>
 
 # a lane that said it leaves its task, in the last dispatch
 def Lane.leaves(+g: Prog, +l: Nat, +r: Nc.Beside, +fs: Frames(), +id: Nat, +k: Nat, +cs: Cells, +s: Space, +v: Mm.Buffers) -> Type:
