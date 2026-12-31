@@ -227,8 +227,8 @@ def memory() -> B.Memory(V(0n)):
   (2637824, (Equal.trans(Maybe<&2, U32>, W.Size(V(0n), 1), W.Size(Bs(), 1), Some{2637824}, Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => W.Size.of(m), Mm.Buffers.at(V(0n), 1), Mm.Buffers.at(Bs(), 1), memory.at()), {==}), ({==}, {==})))
 
 def count() -> B.Count.zero(V(0n)):
-  Inr{(reg(54n, 8192, {==}, {==}), Equal.trans(Maybe<&2, U32>, Me.Read(V(0n), 1, 128), Me.Read(Bs(), 1, 128), Some{0},
-    Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(V(0n), 1), Mm.Buffers.at(Bs(), 1), memory.at()), {==}))}
+  Inr{(reg(54n, 8192, {==}, {==}), (Equal.trans(Maybe<&2, U32>, Me.Read(V(0n), 1, 128), Me.Read(Bs(), 1, 128), Some{0},
+    Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(V(0n), 1), Mm.Buffers.at(Bs(), 1), memory.at()), {==}), H.arrays.there(Bs(), V(0n), H.arrays.view(V(0n), Bs(), Two(), view(0n, {==})), (0, {==}))))}
 
 def ends(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), n: So.Near(keep, N.Prog.two(g), v, u)) -> So.Way.at(So.Goes(0n, d, g, fx, s), H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, B.Status(u), Lr.Ended()):
   (e, _) = n

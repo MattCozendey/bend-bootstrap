@@ -229,8 +229,8 @@ def count.saves(+y: S.Cpu, +w: Mm.Buffers, +g: Wrote5(y, w), h: B.Count.zero(w))
   match h:
     case Inl{z}:
       Inl{moved(y, w, G.Reg.start(), 0, far(y, w, G.Reg.start(), {==}, g), z)}
-    case Inr{Tuple{z, m}}:
-      Inr{(moved(y, w, G.Reg.base(), G.Start.bytes(), far(y, w, G.Reg.base(), {==}, g), z), (%Equal.cong(MB(), Mu(), m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(w, 1), Mm.Buffers.at(Saves(y, w), 1), beside(y, w, 1, {==})) : {_ == Some{0} : Mu()}; m))}
+    case Inr{Tuple{z, Tuple{m, q}}}:
+      Inr{(moved(y, w, G.Reg.base(), G.Start.bytes(), far(y, w, G.Reg.base(), {==}, g), z), ((%Equal.cong(MB(), Mu(), m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(w, 1), Mm.Buffers.at(Saves(y, w), 1), beside(y, w, 1, {==})) : {_ == Some{0} : Mu()}; m), Bh.arrays.there(w, Saves(y, w), Equal.sym(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(Saves(y, w), 2), beside(y, w, 2, {==})), q)))}
 
 def kept.saves(+keep: Bool, +y: S.Cpu, +w: Mm.Buffers, +g: Wrote5(y, w), h: B.Kept(keep, w)) -> B.Kept(keep, Saves(y, w)):
   match h:
