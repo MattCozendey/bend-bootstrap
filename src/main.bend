@@ -111,6 +111,8 @@ import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
 import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
+import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
+import ./Targets/shared/roles/proofs/main_row_spec.bend as RolesMainRowSpec
 import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
 import ./Targets/shared/roles/proofs/message_put.bend as RolesMessagePut
 import ./Targets/shared/roles/proofs/message_bytes.bend as RolesMessageBytes
