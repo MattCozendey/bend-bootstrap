@@ -4,8 +4,7 @@
 # UNFINISHED: for Lane.law of lanes_main.bend, which nothing here proves. That the state is there again after a dispatch does not say that a run of dispatches ends: the same state could come for ever. Went says what moved, so that the
 # number of handover/progress.txt falls. It is a chain of steps (Step), and in the chain of the first lane one step or more is progress. FACT after: so Went from A to B and from B to C gives Went from A to C.
 #
-# r: the turns that the first lane still has in its call, up to the next one (Since). At the start of a call this is the whole call, and it is 0 only for a first lane without work. A collection that calls the same function again is a
-# part of the call.
+# r: the turns that the first lane still has in its call, at most (Left). At the start of a call this is the most that any call takes. A collection that calls the same function again is a part of the call.
 #
 # The parts of the number, the one that counts most first. All but Own and Jobs are functions of the state (Before, Place, After):
 #   Again   1, and 0 when there is no way back any more: no checkpoint, and the mode is off or the program is at its value
@@ -19,6 +18,7 @@
 # Each lane but the first one leaves all of them but Jobs, and there it adds nothing.
 
 import Base
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -376,6 +376,11 @@ def Step(moves: Bool, t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All,
       Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a, Lost(a, bs)), Had(b, Lost(b, u)), 0n), Gc.And(Gc.And(S.All.once(b), Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a, Lost(a, bs)), Had(a, Lost(a, bs)), Had(b, Lost(b, u)))),
         Other.went(N.Prog.two(g), 0n, a, r, bs, b, q, u)))
 
+# WHAT COUNTS OF A STATE IN THE MIDDLE OF A DISPATCH. The first lane may have gone back to the checkpoint, and then its word At.ground is 0. The lanes after it do not know it yet, and the state still has the checkpoint and what they do (N.Mid.off).
+# But the program is alone at the call of the checkpoint. With a checkpoint the word is not 0 before (Check.at), and without one S.All.back changes nothing: so in all other states this is a
+def Seen(+two: Nat, +a: S.All, +bs: Mm.Buffers) -> S.All:
+  Bool.pick(S.All, At.is(two, bs, G.At.ground(), 0), S.All.back(a), a)
+
 # Chains
 # ------
 
@@ -459,51 +464,52 @@ def one(k: Bool, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q:
 # How far the first lane is
 # -------------------------
 
-# the call that it runs, if any
-def First.call(ts: Tasks()) -> Maybe<&2, Ss.Call>:
-  match ts:
-    case Nil{}:
-      None{}
-    case Con{S.Task{_, S.Hand.runs{0n}, S.Point.call{+c}, _}, _}:
-      Some{c}
-    case Con{_, rest}:
-      First.call(rest)
+# THE TURNS THAT THE FIRST LANE HAS LEFT IN ITS CALL, at most, when no call takes more than most. f: the number that the state has of it (N.Lane.goes.far): each turn in the call is one more since its start. On the way back to a call it
+# comes to the start in so many turns
+def Left(+most: Nat, f: N.Far) -> Nat:
+  match f:
+    case N.Far.on{n}:
+      Nat.sub(most, n)
+    case N.Far.to{n}:
+      Nat.add(most, n)
 
-# After c the program makes the call d. In a stop the first lane collects, and then it makes c itself
-def Call.next(stops: Bool, +bl: S.Blocks(), +c: Ss.Call, +d: Ss.Call) -> Data:
-  match stops:
-    case True{}:
-      {d == c : Ss.Call}
-    case False{}:
-      Hp.Ex(Nat, k => {Fl.State.run(1n+k, bl, Ss.Call.step(bl, c)) == Ss.Call.step(bl, d) : Fl.Step})
+# The way back to a call takes no more turns than a call. Two times the most is then enough for all
+def Near(+most: Nat, +f: N.Far) -> Data:
+  Gc.Le(Left(most, f), Nat.add(most, most))
 
-# The machine z is at the start of the call d, or it has ended the turn: then the first word of control says so
-def Call.starts(+n: Lr.Nums, +d: Ss.Call, z: S.Cpu, +w: Mm.Buffers) -> Data:
-  match z:
-    case S.Cpu{+pc, _, _, +sp, _}:
-      Gc.Alt(Hp.Ex(U32, at => Gc.And({sp == 1 : U32}, Gc.And(Lr.Place.at(n, Ss.Call.fn(d), at), {pc == U32.inc(at) : U32}))), Hp.Ex(U32, x => Gc.And({Me.Read(w, 0, 0) == Some{x} : Maybe<&2, U32>}, {U32.is_eq(x, 0) == False{} : Bool})))
+def sub.falls(m: Nat, n: Nat, h: Gc.Le(1n+n, m)) -> Gc.Le(1n+Nat.sub(m, 1n+n), Nat.sub(m, n)):
+  match m n h:
+    case 0n _ h:
+      K.ff(Gc.Le(1n+Nat.sub(0n, 1n+n), Nat.sub(0n, n)), h)
+    case 1n+(+p) 0n _:
+      %Equal.sym(Nat, Nat.sub(p, 0n), p, K.sub.zero(p)) : Gc.Le(1n+_, 1n+p)
+      K.le.refl(p)
+    case 1n+p 1n+q h:
+      sub.falls(p, q, h)
 
-# the host gives no more memory
-def Refused(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(N.Break.puts(v, w, two), Gc.And({W.Size(w, 0) == W.Size(v, 0) : Maybe<&2, U32>}, Gc.And({W.Size(w, 1) == W.Size(v, 1) : Maybe<&2, U32>}, {W.Size(w, 2) == W.Size(v, 2) : Maybe<&2, U32>})))
-
-# As N.Steps, where the host gives no more memory. When it does, Room falls, and that counts more than the turns: so they may be others then
-def Turns.go(j: Nat, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers) -> Data:
-  match j:
+def add.step(m: Nat, +n: Nat) -> Gc.Le(1n+Nat.add(m, n), Nat.add(m, 1n+n)):
+  match m:
     case 0n:
-      Gc.And({w == v : Mm.Buffers}, S.Vars.cpu(vs, d))
-    case 1n+k:
-      Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.Alt({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}, N.Bulk(two, vs, v, ws, u)), Turns.go(k, two, ws, u, d, w)))),
-        Hp.Ex(Mm.Buffers, u => Gc.And(Refused(v, u, two), Turns.go(k, two, vs, u, d, w))))
+      K.le.refl(n)
+    case 1n+(+p):
+      add.step(p, n)
 
-# THE FIRST LANE HAS r TURNS LEFT IN ITS CALL. most: no call takes more
-def Since.call(c: Maybe<&2, Ss.Call>, t: N.Turn, +most: Nat, +r: Nat, +bs: Mm.Buffers) -> Data:
-  match c t:
-    case None{} _:
-      {r == 0n : Nat}
-    case Some{+d} N.Turn{+g, _, _, _, _, _}:
-      Gc.And(Gc.And(Gc.Le(1n, r), Gc.Le(r, most)), Hp.Ex(Mm.Buffers, v => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Hp.Ex(Ss.Call, e => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(x, v),
-        Gc.And(Turns.go(r, N.Prog.two(g), S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v, z, w), Gc.And(Call.next(At.is(N.Prog.two(g), bs, G.At.mode(), G.Mode.stop()), N.Prog.blocks(g), d, e), Call.starts(N.Prog.nums(g), e, z, w)))))))))))
+# FACT: a turn that stays in its call leaves one less
+def on.falls(+most: Nat, +n: Nat, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.on{1n+n}), Left(most, N.Far.on{n})):
+  sub.falls(most, n, h)
 
-def Since(+t: N.Turn, +most: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers) -> Data:
-  Since.call(First.call(N.All.tasks(a)), t, most, r, bs)
+# FACT: so does one on the way back to it
+def to.falls(+most: Nat, +n: Nat) -> Gc.Le(1n+Left(most, N.Far.to{n}), Left(most, N.Far.to{1n+n})):
+  add.step(most, n)
+
+# FACT: and the last one of these, which ends at the start of the call
+def there.falls(+most: Nat) -> Gc.Le(1n+Left(most, N.Far.on{0n}), Left(most, N.Far.to{1n})):
+  %Equal.sym(Nat, Nat.sub(most, 0n), most, K.sub.zero(most)) : Gc.Le(1n+_, Nat.add(most, 1n))
+  %K.add.comm(1n, most) : Gc.Le(1n+most, _)
+  K.le.refl(1n+most)
+
+def near.on(+most: Nat, +n: Nat) -> Near(most, N.Far.on{n}):
+  K.le.trans(Nat.sub(most, n), most, Nat.add(most, most), K.sub.le(most, n), K.le.right(most, most))
+
+def near.to(+most: Nat, +n: Nat, h: Gc.Le(n, most)) -> Near(most, N.Far.to{n}):
+  K.le.mono(most, n, most, h)
