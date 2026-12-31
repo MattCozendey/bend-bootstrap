@@ -201,8 +201,8 @@ def yields(n: Nat, +f: Ho.Fix, +fate: List<&2, Bool>, +seen: Bytes(), +t: C.Tabl
       {==}
 
 def ask.if(~Ctx: Data, ~F: Ctx -> Bytes() -> X.P() -> Type, rs: Bytes(), +n: Nat, +f: Ho.Fix, +fate: List<&2, Bool>, +seen: Bytes(), +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +w: Ro.Tell, +g: H.Range, +bs: T.Bytes(),
-  below: Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), next: Fa.Told.next(F(c), Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{Nil{}, Nil{}, Ro.Last.ask{Ro.Spot{0n, 0n}}}}, rs),
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +sp: Ro.Spot, +g: H.Range, +bs: T.Bytes(),
+  below: Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), next: Fa.Told.next(F(c), Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{es, ns, Ro.Last.ask{sp}}}, rs),
   +has: M.Has(C.Table.live(t), m, g, bs), +d: Lo.Done(Go.run(n, f, Ho.Run{fate, rs, seen}, t, m, a, b, H.Action.send{To.Top{To.At.asked{}, l, x}, H.Request.ask{g}}))) ->
   Asked(f, Go.run(n, f, Ho.Run{fate, rs, seen}, t, m, a, b, H.Action.send{To.Top{To.At.asked{}, l, x}, H.Request.ask{g}}), Ne.Y{ya, yb, l, z, la, ra, lb, rb}, bs, rs, seen):
   match rs:
@@ -224,8 +224,8 @@ def use.ask() -> Type:
   @+n: Nat -> Below(~Unit, ~use.F, n)
 
 def use.ask.if(rs: Bytes(), +n: Nat, +f: Ho.Fix, +fate: List<&2, Bool>, +seen: Bytes(), +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +w: Ro.Tell, +g: H.Range, +bs: T.Bytes(),
-  below: Below(~Unit, ~use.F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), next: Fa.Told.next(use.F(Unit{}), Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{Nil{}, Nil{}, Ro.Last.ask{Ro.Spot{0n, 0n}}}}, rs),
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +sp: Ro.Spot, +g: H.Range, +bs: T.Bytes(),
+  below: Below(~Unit, ~use.F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), next: Fa.Told.next(use.F(Unit{}), Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{es, ns, Ro.Last.ask{sp}}}, rs),
   +has: M.Has(C.Table.live(t), m, g, bs), +d: Lo.Done(Go.run(n, f, Ho.Run{fate, rs, seen}, t, m, a, b, H.Action.send{To.Top{To.At.asked{}, l, x}, H.Request.ask{g}}))) ->
   Asked(f, Go.run(n, f, Ho.Run{fate, rs, seen}, t, m, a, b, H.Action.send{To.Top{To.At.asked{}, l, x}, H.Request.ask{g}}), Ne.Y{ya, yb, l, z, la, ra, lb, rb}, bs, rs, seen):
-  ask.if(~Unit, ~use.F, rs, n, f, fate, seen, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, Unit{}, w, g, bs, below, rel, next, has, d)
+  ask.if(~Unit, ~use.F, rs, n, f, fate, seen, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, Unit{}, es, ns, sp, g, bs, below, rel, next, has, d)

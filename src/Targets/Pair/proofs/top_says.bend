@@ -175,7 +175,7 @@ def full.is(f: Ho.Fix, r: Ho.Run) -> {Lo.old(f, Lo.Run.seen(r)) == Si.outcome(f,
   match f:
     case Ho.Fix{_, _, _, _}: {==}
 
-def full.says(+f: Ho.Fix, +r: Ho.Run, +o: Oc.Outcome, +y: Ne.Y, e: {Ne.full(y) == True{} : Bool}, h: {o == Lo.old(f, Lo.Run.seen(r)) : Oc.Outcome}) -> Si.Says(f, o, y, Si.Run.rs(r), Si.qs(r)):
+def full.says(+f: Ho.Fix, +r: Ho.Run, -o: Oc.Outcome, +y: Ne.Y, e: {Ne.full(y) == True{} : Bool}, h: {o == Lo.old(f, Lo.Run.seen(r)) : Oc.Outcome}) -> Si.Says(f, o, y, Si.Run.rs(r), Si.qs(r)):
   +p: X.P() = Ne.both(Ne.spoke(y), Nil{})
   Tuple{Nil{}, Tuple{0n, Tuple{X.End{Si.qs(r), Oc.Outcome.out_of_memory{}}, Tuple{
     (%Equal.sym(Bool, Ne.full(y), True{}, e) :
