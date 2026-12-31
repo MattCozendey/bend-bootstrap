@@ -6,6 +6,7 @@
 # word, as no clause but that of the count reads it here, and the count is 0 in the run too.
 # A Road of more steps is not shown: it speaks of the turns of the program for all buffers that are near.
 
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as Nm
@@ -236,6 +237,9 @@ def banks(n: Nat, +h: Yes(Olds(n))) -> N.Banks.next(Nat.add(n, 7n), Bs(), Two(),
 def Prog() -> N.Prog:
   N.Prog{N.Prog.blocks(Lo.Prog()), N.Prog.nums(Lo.Prog()), N.Prog.layout(Lo.Prog()), 49n, Two(), Lo.Marks()}
 
+def Fix() -> Ss.Fix:
+  Lo.Fix()
+
 def Turn(+s: Fl.Step) -> N.Turn:
   N.Turn{Prog(), Lo.Fix(), s, 1, 1, 8n}
 
@@ -278,23 +282,23 @@ def count() -> B.Count.zero(V(0n)):
 def status(+v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), e: {Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}) -> {6n == B.Status(u) : Nat}:
   Equal.cong(U32, Nat, y => U32.to_nat(y), 6, Sv.Spirv.control(u, 0), Equal.sym(U32, Sv.Spirv.control(u, 0), 6, H.control(u, 0, 6, Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{6}, Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, 0), Me.Read(u, 0, 0), e), six))))
 
-def ends(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), n: B.Near(keep, N.Prog.two(g), v, u)) -> B.Road.at(H.Later(0n, d, g, s), d, g, s, xs, z, u, B.Status(u), Ended()):
+def ends(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), n: B.Near(keep, N.Prog.two(g), v, u)) -> B.Road.at(H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, B.Status(u), Ended()):
   (e, _) = n
-  %status(v, u, six, e) : B.Road.at(H.Later(0n, d, g, s), d, g, s, xs, z, u, _, Ended())
+  %status(v, u, six, e) : B.Road.at(H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, _, Ended())
   Unit{}
 
-def road(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6), t: B.Placed(z)) -> B.Road(1n, d, g, s, keep, Ended(), xs, z, v):
-  (t, +u => n => ends(d, g, keep, s, xs, z, v, u, six, n))
+def road(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6), t: B.Placed(z)) -> B.Road(1n, d, g, fx, s, keep, Ended(), xs, z, v):
+  (t, +u => n => ends(d, g, fx, keep, s, xs, z, v, u, six, n))
 
-def root.of(+d: B.Driver, +g: N.Prog, +s: Fl.Step, +e: U32, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, w: S.View.of(cs, 0n, N.Prog.two(g), v), c: S.Cpu.saved(z, v), q: B.Root.quiet(N.Prog.two(g), e, v), m: B.Memory(v), k: B.Count.zero(v),
-  short: S.Link.is(v, N.Prog.two(g), G.At.short(), 0), asks: S.Link.is(v, N.Prog.two(g), G.At.asks(), 0), +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0), t: B.Placed(z)) -> B.Root(False{}, 1n, d, g, s, e, Ended(), xs, cs):
-  (v, (z, ((w, (c, (q, (m, k)))), Inl{(((0, (short, {==})), (6, (six, (Inr{five}, (0, (asks, Inl{({==}, {==})})))))), road(d, g, Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0)), s, xs, z, v, six, t))})))
+def root.of(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +e: U32, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, w: S.View.of(cs, 0n, N.Prog.two(g), v), c: S.Cpu.saved(z, v), q: B.Root.quiet(N.Prog.two(g), e, v), m: B.Memory(v), k: B.Count.zero(v),
+  short: S.Link.is(v, N.Prog.two(g), G.At.short(), 0), asks: S.Link.is(v, N.Prog.two(g), G.At.asks(), 0), +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0), t: B.Placed(z)) -> B.Root(False{}, 1n, d, g, fx, s, e, Ended(), xs, cs):
+  (v, (z, ((w, (c, (q, (m, k)))), Inl{(((0, (short, {==})), (6, (six, (Inr{five}, (0, (asks, Inl{({==}, {==})})))))), road(d, g, fx, Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0)), s, xs, z, v, six, t))})))
 
 def saved() -> S.Cpu.saved(Cpu(), V(0n)):
   (reg(6n, 316, {==}, {==}), (reg(7n, 64, {==}, {==}), (reg(8n, 113, {==}, {==}), (reg(9n, 0, {==}, {==}), reg(10n, 4294967295, {==}, {==})))))
 
-def root(+s: Fl.Step, +xs: Md.Bytes()) -> B.Root(False{}, 1n, Driver(), Prog(), s, 1, Ended(), xs, Bs()):
-  root.of(Driver(), Prog(), s, 1, xs, Cpu(), V(0n), Bs(), view(0n, {==}), saved(), root.quiet(), memory(), count(), zero(89n, {==}, {==}), zero(123n, {==}, {==}), reg(0n, 6, {==}, {==}), reg(5n, 0, {==}, {==}), {==})
+def root(+s: Fl.Step, +xs: Md.Bytes()) -> B.Root(False{}, 1n, Driver(), Prog(), Fix(), s, 1, Ended(), xs, Bs()):
+  root.of(Driver(), Prog(), Fix(), s, 1, xs, Cpu(), V(0n), Bs(), view(0n, {==}), saved(), root.quiet(), memory(), count(), zero(89n, {==}, {==}), zero(123n, {==}, {==}), reg(0n, 6, {==}, {==}), reg(5n, 0, {==}, {==}), {==})
 
 # THE STATE, of buffers without marks: the premise of Host.law
 def state(+s: Fl.Step, +xs: Md.Bytes()) -> B.Boots(False{}, 1n, Driver(), Ended(), Turn(s), xs, Bs()):

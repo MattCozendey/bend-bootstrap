@@ -4,6 +4,7 @@
 # B.Host.does of ./lanes_boots.bend, for the whole run: control keeps its size and the word 1 (which module runs), the code stays, and the memory and the arrays have whole pages, at most those of the driver. It is said
 # of buffers without marks, as the next dispatch begins with those.
 
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/nat.bend as Na
@@ -348,7 +349,7 @@ def question(+bs: Mm.Buffers, +two: Nat, z: Not.control(bs), h: N.Question.now(M
       asks.read(bs, s, x, H.control(Mm.Buffers.settle(bs), 0, s, cs), H.control(Mm.Buffers.settle(bs), 3, x, cx), Inr{same.x(x, a, e, o, not.control(bs, s, x, H.control(Mm.Buffers.settle(bs), 0, s, cs), H.control(Mm.Buffers.settle(bs), 3, x, cx), f, z))})
 
 # what the first lane or the program asks, on the view of the first lane
-def root.asks(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +h: H.Side(g, r, e, w, z, v, Mm.Buffers.settle(bs)), n: B.Root.now(False{}, k, dr, g, s, o, xs, z, v)) ->
+def root.asks(+k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +h: H.Side(g, r, e, w, z, v, Mm.Buffers.settle(bs)), n: B.Root.now(False{}, k, dr, g, fx, s, o, xs, z, v)) ->
     Asks(B.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)):
   match n:
     case Inl{Tuple{Tuple{_, Tuple{+q, Tuple{+st, Tuple{_, Tuple{+x, Tuple{_, Inl{Tuple{_, no}}}}}}}}, _}}:
@@ -358,12 +359,12 @@ def root.asks(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32,
     case Inr{Tuple{Tuple{Tuple{_, Tuple{+st, Tuple{_, Tuple{+m, Tuple{+c, _}}}}}, _}, _}}:
       asks.read(bs, 4, 1, H.asked(g, r, e, w, z, v, Mm.Buffers.settle(bs), h, 0, 4, st), H.asked(g, r, e, w, z, v, Mm.Buffers.settle(bs), h, 3, 1, c), Inr{Inl{{==}}})
 
-def body.asks(+k: Nat, +o: B.Says, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: H.Body(False{}, k, o, dr, g, s, r, e, w, xs, Mm.Buffers.settle(bs))) -> Asks(B.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)):
+def body.asks(+k: Nat, +o: B.Says, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: H.Body(False{}, k, o, dr, g, fx, s, r, e, w, xs, Mm.Buffers.settle(bs))) -> Asks(B.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)):
   ((+v, (+z, ((+a, (+b, (+q, _))), n))), +t) = h
-  root.asks(k, dr, g, s, r, e, w, o, xs, bs, z, v, (a, (b, (q, t))), n)
+  root.asks(k, dr, g, fx, s, r, e, w, o, xs, bs, z, v, (a, (b, (q, t))), n)
 
 # LEMMA: and so it is between two turns
 def boots(t: N.Turn, +k: Nat, +dr: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, h: B.Boots(False{}, k, dr, o, t, xs, bs)) -> Asks(B.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)):
   match t h:
     case N.Turn{+g, +q, +s, +r, +e, +w} b:
-      body.asks(k, o, dr, g, s, r, e, w, xs, bs, H.boots.of(k, o, dr, g, q, s, r, e, w, xs, bs, b))
+      body.asks(k, o, dr, g, q, s, r, e, w, xs, bs, H.boots.of(k, o, dr, g, q, s, r, e, w, xs, bs, b))
