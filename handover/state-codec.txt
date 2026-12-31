@@ -22,6 +22,14 @@ ALL FOUR LAWS ARE PROVEN, with the text that they had and no new premise
 - Controls: with a wrong value, without good, or without known, the law is refused; with the old Name.tests, block_name is refused.
 - Trial programs that link the whole main (Ma.Prog.main) or the whole helper (Wo.Prog.worker) for WASM give no result on this branch, also before my change. I did not look why.
 
+WHEN A HELPER PAYS (base 4971a868; numbers and patches in handover/pays; exact instructions of main on WASM). Nothing is built yet, the supervisor decides
+- keep is slow with a helper because of collections, not of blocks: Rt.alloc of a role (Fun.alloc of collect.bend) collects all live cells for each row that comes. keep 12: 48.4M of the 52.5M more. keep 10: 5.6M of 8.0M.
+- alloc.diff.txt puts a row into the free room of the nursery when it fits: keep 12 from 61.8M to 16.8M, keep 10 from 10.4M to 4.8M, all outputs right. A trial, not proven. It moves the marks for offers: work makes 10 offers, not 33.
+- The mark for the next offer is 0 at the start, so main offers at its first chance, whatever it did before.
+- Main without any offer: keep 2.1% to 2.9% more than the ordinary program (the test at each push), all other runs at most 1.2%.
+- A word costs main about 700 instructions to send and 250 to read (keep 10). There is no Native instruction that puts or reads more than a byte of a row.
+- ARRAYS ARE LATER WORK (decided). To go on: the list of depths of block.valid, nine lemmas (below), and the change of commands.bend in df56bd28.
+
 ARRAYS IN A BLOCK (tag 16), IN WORK. The last commit with all proofs is 2dfa4b12
 - Code: src/Targets/shared/roles/array.bend, 15 functions, called from Leaf.value and Fun.read of block.bend. The functions for the labels come after them, so Code.label(b) is 22 + b now.
 - The laws stay as they are, with two limits of the code: the writer takes only the newest version of an array (a search in the log could take more steps than block.write allows), and the reader never grows the
