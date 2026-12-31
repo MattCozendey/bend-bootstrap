@@ -58,7 +58,7 @@ def rests.known(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +o: Sa.Place, +s: Sa.Rest
 def known.of(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +o: Sa.Place, +s: Sa.Rest, +ws: Ws(), +st: Nt.State, a: Sp.Main.before(~Tune.layout(), r, run, t, o, s, ws, st)) -> Known(t, o, s, ws, run):
   match a:
     case Inl{Tuple{_, Tuple{+e, b}}}: ((%Equal.sym(Sa.Rest, s, Sa.Rest.new{}, e) : Sa.Rest.is_at(_, run, o, ws); b), Inl{e})
-    case Inr{Tuple{+h, Tuple{_, b}}}: rests.known(r, run, t, o, s, ws, h, b)
+    case Inr{Tuple{+h, Tuple{_, Tuple{_, b}}}}: rests.known(r, run, t, o, s, ws, h, b)
 
 # the turns so far had their responses
 def turns.len(t: Nat, +n: Nat, +bs: List<&2, Fl.Block>, +k0: Maybe<&2, Fl.Val>, +i0: T.Bytes(), rs: Bs(), +us: Bs(), asked: Bs(), +k: Maybe<&2, Fl.Val>, +j: T.Bytes(), h: Sa.Turns.at(t, n, bs, k0, i0, rs, us, asked, k, j)) -> {Len(rs) == Nat.add(t, Len(us)) : Nat}:

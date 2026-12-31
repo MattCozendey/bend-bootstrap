@@ -73,7 +73,7 @@ def main.any(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.
   Sp.Main.before(~memory, r, run, t, p, s, rs, Pd.State.with(st, oks)):
   match x:
     case Inl{Tuple{a, b}}: Inl{(starts.any(memory, Ss.Fix.max(Sa.Role.fix(r)), True{}, run, t, st, oks, a), b)}
-    case Inr{Tuple{+h, Tuple{e, a}}}: Inr{(Here.with(h, oks), (with.of(st, h, oks, e), rests.any(r, h, oks, run, t, p, s, rs, o, a)))}
+    case Inr{Tuple{+h, Tuple{e, Tuple{ran, a}}}}: Inr{(Here.with(h, oks), (with.of(st, h, oks, e), (ran, rests.any(r, h, oks, run, t, p, s, rs, o, a))))}
 
 # A helper
 # --------
