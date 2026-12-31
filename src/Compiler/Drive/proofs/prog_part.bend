@@ -91,7 +91,7 @@ def plain.good.with(~limits: Cfg.Limits, +fd: Bool, +s: Nt.Side, +o: Maybe<&2, A
   args: {Pl.Own.takes(s, Nm.Trie.get(Fc.Info, k, A.Known.infos(~limits, o, js, ds)), List.length(&2, Bool, Pl.Def.args(Cf.core(k, v)))) == True{} : Bool}) -> O.Object.good(~limits, Wp.Blocks(fd, s, Nv.Sigs.of(ds), A.Known.infos(~limits, o, js, ds), Cf.core(k, v)), Nt.Home.def{s, k}, ds):
   (Wp.names(fd, s, Nv.Sigs.of(ds), A.Known.infos(~limits, o, js, ds), Cf.core(k, v)),
     A.plain.blocks(~limits, Wp.Blocks(fd, s, Nv.Sigs.of(ds), A.Known.infos(~limits, o, js, ds), Cf.core(k, v)), Wp.Blocks(fd, s, Nv.Sigs.of(ds), A.Known.infos(~limits, o, js, ds), Cf.core(k, v)), ds, o, js, i,
-      Wp.jumps(fd, s, Nv.Sigs.of(ds), A.Known.infos(~limits, o, js, ds), Cf.core(k, v), sig.own(ds, k, v, e), args)))
+      Wp.jumps(fd, s, Nv.Sigs.of(ds), A.Known.infos(~limits, o, js, ds), Cf.core(k, v), sig.own(ds, k, v, e), args), Nt.Home.def{s, k}, Wp.names(fd, s, Nv.Sigs.of(ds), A.Known.infos(~limits, o, js, ds), Cf.core(k, v)), Wp.frames(fd, s, Nv.Sigs.of(ds), A.Known.infos(~limits, o, js, ds), Cf.core(k, v))))
 
 # The object of a side
 # --------------------
