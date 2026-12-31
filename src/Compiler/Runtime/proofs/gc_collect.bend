@@ -29,6 +29,7 @@ import ./gc_kept.bend as Ke
 import ./gc_tidy.bend as Ti
 import ./gc_olds.bend as Gw
 import ./gc_core.bend as Cr
+import ./gc_lows.bend as Lws
 import ../../../Shared/proofs/nums.bend as Nu
 
 # Steps
@@ -136,14 +137,14 @@ def First(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +xs: Sp.Tr
 
 # the collection ends with new words, or for want of memory
 def ended.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +k: Nat, +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +end: Nat, +first: First(y, fs, ws, xs, a, m, r, g, k, at, r1, h, end),
-  +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), +ds: List<&2, A.Blk>, +fl: Nt.Wd, +ys: Sp.Tree, +ec: {Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, e: Rm.Got, +run: {Co.Gather(4n+k, at, Sp.Tree.count(xs), a, Nt.Mem.put(ws, m, at), r1, h, fs) == Rm.Got.res(e) : Nt.Res}, +got: Rm.Got.is(y, lq, fl, False{}, g, ys, a, e), +kp: Ke.Flat.kept(fl, Hp.Eng.max(g), ds, xs, ys)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f, ds):
+  +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), +ds: List<&2, A.Blk>, +fl: Lws.Low, +ys: Sp.Tree, +ec: {Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, e: Rm.Got, +run: {Co.Gather(4n+k, at, Sp.Tree.count(xs), a, Nt.Mem.put(ws, m, at), r1, h, fs) == Rm.Got.res(e) : Nt.Res}, +got: Rm.Got.is(y, lq, fl, False{}, g, ys, a, e), +kp: Ke.Flat.kept(Lws.Low.flat(fl), Hp.Eng.max(g), ds, xs, ys)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f, ds):
   (linked, (few, (len, (pg, (fit, (two, (res1, steps))))))) = first
   match e run got:
-    case Rm.Got.goes{+b, +m2, +rg, +h2, +cs} +run2 Tuple{fm, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{+f8, _}}}}}}}}}:
+    case Rm.Got.goes{+b, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{lw, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{+f8, _}}}}}}}}}:
       +n = Sp.Tree.count(xs)
       +vs = Hp.Mem.words(n, m2, b)
       +t = Hp.State.of(m2, rg, h2)
-      (Sp.End.goes{vs, t, rg, Nil{}, cs}, ((ys, (({==}, (f1, (f2, En.engine.heap(h2, f3)))), ((%ec : Sp.Holds.all(ys, m2, Nil{}, cs, Hp.Mem.words(_, m2, b)); Hp.words.hold(ys, m2, Nil{}, cs, b, f5)), (f6, (Re.max.later(g, h2, f4), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), fl, fm) : Ke.Flat.kept(_, Hp.Eng.max(g), ds, xs, ys); kp), (grants.later(y, lq, g, h2, f4, grants), f7))))))),
+      (Sp.End.goes{vs, t, rg, Nil{}, cs}, ((ys, (({==}, (f1, (f2, En.engine.heap(h2, f3)))), ((%ec : Sp.Holds.all(ys, m2, Nil{}, cs, Hp.Mem.words(_, m2, b)); Hp.words.hold(ys, m2, Nil{}, cs, b, f5)), (f6, (Re.max.later(g, h2, f4), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Lws.Low.flat(fl), Lws.flat(m2, fl, lw)) : Ke.Flat.kept(_, Hp.Eng.max(g), ds, xs, ys); kp), (grants.later(y, lq, g, h2, f4, grants), f7))))))),
         +p => runs(p, 4n+k, Hp.Eng.max(g), Co.Collect(1n+p, n, ws, a, f, Hp.State.of(m, r, g), fs), Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, vs, t, fs), steps,
           two.calls(p, 2n+k, 4n+k, y, fs, linked, n, few, ws, len, a, f, m, r, g, L.le.up(2n, 2n+k), at, r1, h, end, pg, fit, two, Nt.Wd.adr{b}, t, Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, vs, t, fs),
             St.later(p, 2n+k, Nt.Fn.rt{Rt.Rt.reserve()}, [Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Nt.Wd.adr{at}, Hp.State.of(m, r1, h), res1),
@@ -165,9 +166,9 @@ def kept.count(-f: Nt.Wd, -max: Nat, +ds: List<&2, A.Blk>, +xs: Sp.Tree, +ys: Sp
 
 def from.gathered(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +k: Nat, +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +end: Nat, +first: First(y, fs, ws, xs, a, m, r, g, k, at, r1, h, end),
   +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), +gr: En.Grown(g, h), +ds: List<&2, A.Blk>, ga: Ti.Tidied(y, 4n+k, lq, ds, h, xs, a, at, Rs.Regs.full(r1), Nt.Mem.put(ws, m, at), r1, fs)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f, ds):
-  (+e, (+fl, (+ys, (run, (got, kp))))) = ga
-  +kp0 = {kp : Ke.Flat.kept(fl, Hp.Eng.max(h), ds, xs, ys)}
-  ended.of(y, lq, fs, m, r, g, ws, xs, a, f, k, at, r1, h, end, first, grants, ds, fl, ys, kept.count(fl, Hp.Eng.max(h), ds, xs, ys, kp0), e, run, Rm.got.back(y, lq, fl, False{}, g, h, ys, a, e, gr, got), (%Re.max.later(g, h, gr) : Ke.Flat.kept(fl, _, ds, xs, ys); kp0))
+  (+e, (+fl, (+ys, (run, (got, (_, kp)))))) = ga
+  +kp0 = {kp : Ke.Flat.kept(Lws.Low.flat(fl), Hp.Eng.max(h), ds, xs, ys)}
+  ended.of(y, lq, fs, m, r, g, ws, xs, a, f, k, at, r1, h, end, first, grants, ds, fl, ys, kept.count(Lws.Low.flat(fl), Hp.Eng.max(h), ds, xs, ys, kp0), e, run, Rm.got.back(y, lq, fl, False{}, g, h, ys, a, e, gr, got), (%Re.max.later(g, h, gr) : Ke.Flat.kept(Lws.Low.flat(fl), _, ds, xs, ys); kp0))
 
 # the roots hold their trees where Rt.collect puts them
 def roots.at(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +holds: Sp.Holds.all(xs, m, new, old, ws), +hp: Nat, +top: Nat,
