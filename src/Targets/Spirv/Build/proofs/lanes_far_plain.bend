@@ -23,12 +23,12 @@ def goes(i: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.
 
 def comes(i: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.comes.far(i, g, l, own, c, es, cs, s, v)) -> N.Lane.comes(g, l, own, c, es, cs, s, v):
   match i g l h:
-    case None{} N.Prog{+bs, +n, +y, +top, +two, +ms} +l Tuple{a, Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+j, Tuple{+k, r}}}}}}}:
-      (a, (x, (z, (u, (w, (j, (k, r)))))))
-    case Some{_} N.Prog{+bs, +n, +y, +top, +two, +ms} 0n Tuple{a, Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+j, Tuple{+k, Tuple{_, r}}}}}}}}:
-      (a, (x, (z, (u, (w, (j, (k, r)))))))
-    case Some{_} N.Prog{+bs, +n, +y, +top, +two, +ms} 1n+l Tuple{a, Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+j, Tuple{+k, r}}}}}}}:
-      (a, (x, (z, (u, (w, (j, (k, r)))))))
+    case None{} N.Prog{+bs, +n, +y, +top, +two, +ms} +l Tuple{a, Tuple{+x, Tuple{+u, Tuple{+j, Tuple{+k, r}}}}}:
+      (a, (x, (u, (j, (k, r)))))
+    case Some{_} N.Prog{+bs, +n, +y, +top, +two, +ms} 0n Tuple{a, Tuple{+x, Tuple{+u, Tuple{+j, Tuple{+k, Tuple{_, r}}}}}}:
+      (a, (x, (u, (j, (k, r)))))
+    case Some{_} N.Prog{+bs, +n, +y, +top, +two, +ms} 1n+l Tuple{a, Tuple{+x, Tuple{+u, Tuple{+j, Tuple{+k, r}}}}}:
+      (a, (x, (u, (j, (k, r)))))
 
 def gathers(i: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.gathers.far(i, g, l, own, c, es, cs, s, v)) -> N.Lane.gathers(g, l, own, c, es, cs, s, v):
   match i g l h:

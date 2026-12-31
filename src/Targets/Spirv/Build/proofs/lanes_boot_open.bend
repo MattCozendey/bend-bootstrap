@@ -55,16 +55,16 @@ def slices(forks: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +q0: U32, 
       either(U32.is_lt(q, all), Ln.Ended{Lb.Known(nn, q, q1, q2, q), gs2}, Ln.Ended{Ln.State.put(Lb.Known(nn, q, q1, q2, q), 26n, Re.Lo(nn, Cd.Const(1, 0)), Re.Hi(nn, Cd.Const(1, 0))), gs2}, Gw.grants.rest(gs, h), Gw.grants.rest(gs, h))
 
 def bytes(+forks: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +q0: U32, +q1: U32, +a: U32, +gs: Ln.Grants(), +h: {Sv.Spirv.grants(gs) == True{} : Bool}, +one: Li.Le(1n, U32.to_nat(most))) ->
-  Goes(Ln.Run(Lb.Bytes(True{}, n, all, forks), nn, most, Ln.State{q0, q1, 0, a, [Ln.Reg{17n, q1, 0}, Lb.Const(nn, 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}]}, gs)):
+  Goes(Ln.Run(Lb.Bytes(True{}, n, all, forks), nn, most, Ln.State{q0, q1, 0, a, [Ln.Reg{17n, q1, 0}, Lb.Const(nn, 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)):
   +q2 = Sv.Spirv.grown(Sv.Spirv.answer(gs), 0, 1, most)
   +gs2 = Sv.Spirv.rest(Maybe<&2, Nat>, gs)
   past(U32.is_lt(q2, 1), Ln.Run(Lb.Slices(True{}, n, all, forks), nn, most, Lb.Known(nn, q0, q1, q2, q2), gs2), granted(gs, 0, 1, most, h, Lb.nothing(most), one), slices(forks, nn, most, n, all, q0, q1, q2, q2, gs2, Gw.grants.rest(gs, h)))
 
 def cells(+forks: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +q0: U32, +a: U32, +gs: Ln.Grants(), +h: {Sv.Spirv.grants(gs) == True{} : Bool}, +room: Li.Le(U32.to_nat(Lb.Pages()), U32.to_nat(most))) ->
-  Goes(Ln.Run(Lb.Cells(True{}, n, all, forks), nn, most, Ln.State{q0, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs)):
+  Goes(Ln.Run(Lb.Cells(True{}, n, all, forks), nn, most, Ln.State{q0, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)):
   +q1 = Sv.Spirv.grown(Sv.Spirv.answer(gs), 0, Lb.Pages(), most)
   +gs1 = Sv.Spirv.rest(Maybe<&2, Nat>, gs)
-  past(U32.is_lt(q1, Lb.Pages()), Ln.Run(Lb.Bytes(True{}, n, all, forks), nn, most, Ln.State{q0, q1, 0, q1, [Ln.Reg{17n, q1, 0}, Lb.Const(nn, 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}]}, gs1), granted(gs, 0, Lb.Pages(), most, h, Lb.nothing(most), room),
+  past(U32.is_lt(q1, Lb.Pages()), Ln.Run(Lb.Bytes(True{}, n, all, forks), nn, most, Ln.State{q0, q1, 0, q1, [Ln.Reg{17n, q1, 0}, Lb.Const(nn, 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs1), granted(gs, 0, Lb.Pages(), most, h, Lb.nothing(most), room),
     bytes(forks, nn, most, n, all, q0, q1, q1, gs1, Gw.grants.rest(gs, h), K.le.trans(1n, U32.to_nat(Lb.Pages()), U32.to_nat(most), {==}, room)))
 
 # the frames of one lane need one or two pages
@@ -73,16 +73,16 @@ def Few(+n: U32) -> Data:
 
 # LAW: with n pages for the frames, a driver that is open and has the pages gets through the steps of the start
 def steps(+forks: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +a: U32, +gs: Ln.Grants(), +h: {Sv.Spirv.grants(gs) == True{} : Bool}, +room: Li.Le(U32.to_nat(Lb.Pages()), U32.to_nat(most)), few: Few(n)) ->
-  Goes(Ln.Run(Lb.Steps(True{}, n, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs)):
+  Goes(Ln.Run(Lb.Steps(True{}, n, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)):
   match few:
     case Inl{+e}:
-      %Equal.sym(U32, n, 1, e) : Goes(Ln.Run(Lb.Steps(True{}, _, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs))
+      %Equal.sym(U32, n, 1, e) : Goes(Ln.Run(Lb.Steps(True{}, _, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs))
       cells(forks, nn, most, 1, all, 1, a, gs, h, room)
     case Inr{+e}:
       +q0 = Sv.Spirv.grown(Sv.Spirv.answer(gs), 1, 1, most)
       +gs1 = Sv.Spirv.rest(Maybe<&2, Nat>, gs)
-      %Equal.sym(U32, n, 2, e) : Goes(Ln.Run(Lb.Steps(True{}, _, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs))
-      past(U32.is_lt(q0, 2), Ln.Run(Lb.Cells(True{}, 2, all, forks), nn, most, Ln.State{q0, 0, 0, q0, [Ln.Reg{26n, 0, 0}]}, gs1),
+      %Equal.sym(U32, n, 2, e) : Goes(Ln.Run(Lb.Steps(True{}, _, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs))
+      past(U32.is_lt(q0, 2), Ln.Run(Lb.Cells(True{}, 2, all, forks), nn, most, Ln.State{q0, 0, 0, q0, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs1),
         granted(gs, 1, 1, most, h, Bt.u32.le.of.nat(1, most, K.le.trans(1n, U32.to_nat(Lb.Pages()), U32.to_nat(most), {==}, room)), K.le.trans(2n, U32.to_nat(Lb.Pages()), U32.to_nat(most), {==}, room)),
         cells(forks, nn, most, 2, all, q0, q0, gs1, Gw.grants.rest(gs, h), room))
 

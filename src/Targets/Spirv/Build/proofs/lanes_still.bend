@@ -64,6 +64,28 @@ def Same.at(+u: Mm.Buffers, +v: Mm.Buffers, +p: Nat) -> Data:
 def Status(+bs: Mm.Buffers, +cs: Mm.Buffers, +at: Nat) -> Data:
   Gc.Alt(S.Words.both(5n, cs, 0, at, bs, 0, at), Gc.And(S.Control.is(bs, Gr.U(at), 0), Gc.Alt(S.Control.is(cs, Gr.U(at), 0), S.Control.is(cs, Gr.U(at), 4))))
 
+# those of the slice of the lane i: only the first lane asks
+def Status.of(i: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +at: Nat) -> Data:
+  match i:
+    case 0n:
+      Status(bs, cs, at)
+    case 1n++_:
+      S.Words.both(5n, cs, 0, at, bs, 0, at)
+
+def status.of(i: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +at: Nat, h: S.Words.both(5n, cs, 0, at, bs, 0, at)) -> Status.of(i, bs, cs, at):
+  match i:
+    case 0n:
+      Inl{h}
+    case 1n++_:
+      h
+
+def status.any(i: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +at: Nat, h: Status.of(i, bs, cs, at)) -> Status(bs, cs, at):
+  match i h:
+    case 0n h:
+      h
+    case 1n++_ h:
+      Inl{h}
+
 # b: whether it is the lane that ends
 def Sim(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Gc.And(Words.sim(Sl.Slice.size(two), b, r, Sl.Slice.links(two), v, u), Gc.And(Status(v, u, 0n), Sc.Shared.same(u, v)))
@@ -79,7 +101,7 @@ def Raw.sim(n: Nat, +b: Bool, +r: Bool, +links: Nat, +start: U32, +bs: Mm.Buffer
       Gc.And(Gc.Alt(S.Yes(b && Is.loose(r, links, p)), {Me.Read(cs, 0, U32.add(start, Gr.U(p))) == Me.Read(bs, 0, U32.add(start, Gr.U(p))) : Maybe<&2, U32>}), Raw.sim(p, b, r, links, start, bs, cs))
 
 def One.sim(+i: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
-  Gc.And(Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs), Status(bs, cs, Nat.mul(i, Sl.Slice.size(two))))
+  Gc.And(Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs), Status.of(i, bs, cs, Nat.mul(i, Sl.Slice.size(two))))
 
 def Slices.sim(k: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
   match k:
@@ -253,13 +275,24 @@ def seen.status(+i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buff
 def seen.of(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, w: One.sim(i, l, r, two, bs, cs), +sh: Sc.Shared.same(cs, bs), vw: S.View.of(bs, i, two, v), x: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, i, two, u)>) -> Seen(Nat.is_eq(i, l), r, i, two, v, cs):
   match w vw x:
     case Tuple{+w, +st} Tuple{+a, Tuple{_, +b}} Tuple{+u, Tuple{+c, Tuple{+d, +e}}}:
-      (u, ((c, (d, e)), (raw.of(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), Sl.Slice.size(two), bs, cs, v, u, K.le.refl(Sl.Slice.size(two)), w, a, c), (seen.status(i, two, v, u, bs, cs, a, c, st), same.trans(u, cs, bs, v, e, sh, b)))))
+      (u, ((c, (d, e)), (raw.of(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), Sl.Slice.size(two), bs, cs, v, u, K.le.refl(Sl.Slice.size(two)), w, a, c), (seen.status(i, two, v, u, bs, cs, a, c, status.any(i, bs, cs, Nat.mul(i, Sl.Slice.size(two)), st)), same.trans(u, cs, bs, v, e, sh, b)))))
 
 # EACH LANE SEES THE SAME, but for the words that may change
 def seen(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +hi: {Nat.is_lt(i, 64n) == True{} : Bool}, +sm: Sw.Small(two), n: Near(l, r, two, bs, cs), +vw: S.View.of(bs, i, two, v)) -> Seen(Nat.is_eq(i, l), r, i, two, v, cs):
   match n:
     case (+e, (+sh, +w)):
       seen.of(l, r, i, two, v, bs, cs, all(64n, i, l, r, two, bs, cs, hi, w), sh, vw, Sw.view.move(i, two, v, bs, cs, sm, vw, e))
+
+def stays.of(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +a: Sc.Words.same(Sl.Slice.size(two), v, bs, Sw.At(1n+i, two)), +c: Sc.Words.same(Sl.Slice.size(two), u, cs, Sw.At(1n+i, two)), h: One.sim(1n+i, l, r, two, bs, cs)) -> S.Words.both(5n, u, 0, 0n, v, 0, 0n):
+  match h:
+    case Tuple{_, st}:
+      seen.six(5n, 1n+i, two, v, u, bs, cs, a, c, {==}, st)
+
+# another lane than the first one: its status and the words of a question stay
+def stays(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +hi: {Nat.is_lt(1n+i, 64n) == True{} : Bool}, n: Near(l, r, two, bs, cs), a: S.View.of(bs, 1n+i, two, v), c: S.View.of(cs, 1n+i, two, u)) -> S.Words.both(5n, u, 0, 0n, v, 0, 0n):
+  match n a c:
+    case Tuple{_, Tuple{_, +w}} Tuple{+a, _} Tuple{+c, _}:
+      stays.of(l, r, i, two, v, u, bs, cs, a, c, all(64n, 1n+i, l, r, two, bs, cs, hi, w))
 
 # the first lane sees its slice also without a view
 def raw.first(n: Nat, +b: Bool, +r: Bool, +links: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, w: Raw.sim(n, b, r, links, 0, bs, cs)) -> Words.sim(n, b, r, links, bs, cs):

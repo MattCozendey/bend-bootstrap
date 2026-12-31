@@ -91,6 +91,25 @@ E. THE STATE OF THE LANES (src/Targets/Spirv/Build/proofs/lanes_now.bend)
     Found by reading the code, not by a run.
     Judged with it, 0 refused: lanes_turn_steps 1187, lanes_track 1350, lanes_follow 1207, lanes_most_turns 1412, lanes_rides 1226, lanes_solo_break 1035, lanes_solo_answer 1114,
     lanes_solo_came 2761, lanes_own_notes 781, lanes_scan_view 788, lanes_scans 2778. No whole book is judged.
+ E3 Status.right, a clause of Lanes.now for each lane from 1 on: MORE IS SAID of the word 0 of its slice, the status.
+    old  Hp.Ex(U32, x => Gc.And(S.Control.is(v, 0, x), {U32.is_eq(x, 6) == False{} : Bool}))      (it is not 6)
+    new  S.Control.is(v, 0, 0)                                                                 (it is 0)
+    Why  Sound of lanes_lane.bend (F3) says that the status is 0 while a lane works. A lane from 1 on that begins to work gets this from Status.right only, and the old text allows a 4 there. Then Knows had no proof for it.
+         Such a state is not real: only the first lane asks the host, and Wrong of ../../Machine/group.bend puts 0 in the word of a helper whose run stopped. Found by reading the code, not by a run.
+    Who makes it: the end of a lane (lanes_end_near) gives 0 for a lane from 1 on; the host (lanes_still) changes the word of the first lane only, which One.sim now says; a slice of the start is all 0.
+    Computed on the real states of the tree, where the word is 0 in each helper: lanes_real_offer 2865, lanes_boots_real 2656, lanes_solo_real 2503, lanes_arrives_real 1935, all 0 refused.
+    Judged with it, 0 refused: lanes_still_state 2348, lanes_idle_law 4668, lanes_first_hosts 564, lanes_joins_lane 1292, lanes_quits_went 1203, lanes_rest_join 4221, lanes_end_near 1226, lanes_end_banks 1621. No whole book is judged.
+ E4 Lane.comes.far, the first lane on its way back to the checkpoint: OTHER THINGS ARE SAID of the machine u of the way, less of the memory and more of the way.
+    old  x, z, u, w, j, k with S.View.same(0n, u, v, two), Steps(j, two, x, u, z, w) and Call.at(n, ms, top, 0n, c, k, z, w, cs, s)
+    new  x, u, j, k with Loads.same(S.Cells.mem(cs), u, v, two) and Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)
+         Loads.same: the words of the memory m of the way (2 * length(m) words of the buffer 1), the arrays, the code, and control from the word 16 on are in u what they are in v.
+         Loads.way: at 0 turns Call.at, as before; before that Loads.at, the place of the machine in the function that loads the words of the call: its instructions to come, the words that it loaded, and what it reads.
+    Why  (1) The old text was false in the state "off": in the dispatch in which the first lane goes back, a lane from 1 on goes on, and writes a cell of its own behind the checkpoint. Then the memory of now is not that of u as a whole.
+         m ends with the checkpoint, and these turns read no word behind it.
+         (2) A walk of j turns (Steps) does not say which words it reads, so nobody could do its next turn on the memory of now. Steps also allows an answer of the host in a turn. The place says each turn.
+    Who makes it: the way back, lanes_home_proof 1700 and lanes_loads_proof 2138. Computed on the real states of the tree: lanes_home_real 1954, lanes_home_goes_real 3484. All 0 refused.
+    Judged with it, 0 refused: lanes_now 3141, lanes_own_state 3285, lanes_far_plain 3081, lanes_still_state 2373, lanes_rest_kinds 2253, lanes_rest_join 4245, lanes_joins_count 1570, lanes_joins_step 3245, lanes_next_call 3508,
+    lanes_joins_law 5782, lanes_most_turns 1412, lanes_quits_went 1203, lanes_idle_law 4668, lanes_end_shown 2257. No whole book is judged.
 
 F. WHAT A LANE THAT WORKS HAS (src/Targets/Spirv/Build/proofs/lanes_lane.bend)
  F1 Works, the premise of each Turn.law and a part of Goal: MORE IS SAID of the state between two passes. No other law gets less from it.
