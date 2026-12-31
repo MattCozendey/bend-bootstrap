@@ -7,6 +7,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/bits.bend as Bi
 import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/num.bend as Nu
 import ../../../../Shared/proofs/nums.bend as Nm
@@ -19,11 +20,13 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Model/proofs/up.bend as Up
 import ../../Model/proofs/pages.bend as Pg
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/slice_view.bend as Sv0
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_main.bend as M
 
 def MB() -> Data:
   Maybe<&2, Mm.Buffer>
@@ -346,12 +349,16 @@ def kept(+v: Mm.Buffers, x: Act, +t: Nat, +b: U32, +pb: Place(b), f: Fine(v, x),
 # The laws
 # --------
 
+# the host was asked for nothing, or for pages
+def Quiet(+v: Mm.Buffers) -> Data:
+  Gc.Alt(S.Control.is(v, 0, 0), S.Control.is(v, 0, 4))
+
 # LAW: the step of the host is one that the state of the lanes allows
-def puts(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +small: Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +f: Fine(v, x), h1: Whole(v, 1), h2: Whole(v, 2)) -> N.Host.puts(v, To(v, x, t), two):
-  (words(28n, 6n, v, x, t, {==}, {==}, f), (words(3n, 35n, v, x, t, {==}, {==}, f), (words(Nat.sub(Sl.Slice.size(two), 39n), 39n, v, x, t, {==}, small, f),
+def puts(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +small: Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +f: Fine(v, x), qu: Quiet(v), h1: Whole(v, 1), h2: Whole(v, 2)) -> N.Host.puts(v, To(v, x, t), two):
+  (words(28n, 6n, v, x, t, {==}, {==}, f), (qu, (words(3n, 35n, v, x, t, {==}, {==}, f), (words(Nat.sub(Sl.Slice.size(two), 39n), 39n, v, x, t, {==}, small, f),
     (Inl{to.word(v, x, t, 34, ({==}, ({==}, {==})), f)}, (Inl{to.word(v, x, t, 38, ({==}, ({==}, {==})), f)},
       (K.p2.fst(N.Longer(v, To(v, x, t), 1), Whole(To(v, x, t), 1), kept(v, x, t, 1, Inl{{==}}, f, h1)), (K.p2.fst(N.Longer(v, To(v, x, t), 2), Whole(To(v, x, t), 2), kept(v, x, t, 2, Inr{{==}}, f, h2)),
-        Equal.trans(MB(), Mm.Buffers.at(To(v, x, t), 3), Mm.Buffers.at(Done(v, x), 3), Mm.Buffers.at(v, 3), to.at(v, x, t, 3, {==}), done.code(v, x, f)))))))))
+        Equal.trans(MB(), Mm.Buffers.at(To(v, x, t), 3), Mm.Buffers.at(Done(v, x), 3), Mm.Buffers.at(v, 3), to.at(v, x, t, 3, {==}), done.code(v, x, f))))))))))
 
 # LAW: the memory and the arrays keep whole pages
 def whole(+v: Mm.Buffers, +x: Act, +t: Nat, +b: U32, +pb: Place(b), f: Fine(v, x), h: Whole(v, b)) -> Whole(To(v, x, t), b):
@@ -428,3 +435,110 @@ def acts.of(+v: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +p
 def acts(+v: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +pa: Place(a), h: Whole(v, a), +hm: Pg.Low(most)) -> Acts(v, a, n, x, most):
   (+u, (+es, +p)) = h
   acts.of(v, a, n, x, most, pa, u, es, p, hm, sized(v, a, u, es))
+
+# What was asked
+# --------------
+
+def has.word(b: Bool, +d: Mm.Buffer, +j: U32, +y: U32, +e: {Me.Has(d, j) == b : Bool}, h: {Bool.pick(Maybe<&2, U32>, b, Some{U32{Mm.Buffer.word(d, j)}}, None{}) == Some{y} : Maybe<&2, U32>}) -> Yes(Me.Has(d, j)):
+  match b:
+    case True{}:
+      e
+    case False{}:
+      K.none.some(U32, Yes(Me.Has(d, j)), y, h)
+
+def has.of(m: MB(), +v: Mm.Buffers, +j: U32, +y: U32, +e: {Mm.Buffers.at(v, 0) == m : MB()}, h: {Look(m, j) == Some{y} : Maybe<&2, U32>}) -> Has(v, j):
+  match m:
+    case None{}:
+      K.none.some(U32, Has(v, j), y, h)
+    case Some{+d}:
+      (d, (e, has.word(Me.Has(d, j), d, j, y, {==}, h)))
+
+# a word that is read is there
+def has(+v: Mm.Buffers, +j: U32, +y: U32, h: S.Control.is(v, j, y)) -> Has(v, j):
+  has.of(Mm.Buffers.at(v, 0), v, j, y, {==}, h)
+
+def has.less(+v: Mm.Buffers, h: Has(v, 5)) -> Has(v, 4):
+  (+d, (+e, y)) = h
+  +l = {K.and.r(U32.is_lt(5, 1073741824), U32.is_lt(5, Mm.Buffer.size(d)), y) : Yes(U32.is_lt(5, Mm.Buffer.size(d)))}
+  (d, (e, Equal.trans(Bool, U32.is_lt(4, Mm.Buffer.size(d)), Nat.is_lt(4n, U32.to_nat(Mm.Buffer.size(d))), True{}, Na.lt.to(4, Mm.Buffer.size(d)),
+    K.lt.pred(4n, U32.to_nat(Mm.Buffer.size(d)), Q.lt.nat(5, Mm.Buffer.size(d), l)))))
+
+def done.has(+v: Mm.Buffers, x: Act, +j: U32, f: Fine(v, x), h: Has(v, j)) -> Has(Done(v, x), j):
+  match x f:
+    case Act.idle{} _:
+      h
+    case Act.more{+a, +k} Tuple{+p, _}:
+      put.has(Grown(v, a, k), 4, k, j, grown.has(v, a, k, p, j, h))
+
+# a word behind the machine of the first lane, i of them after its start
+def link(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +i: Nat, +y: U32, +hi: Gc.Le(i, 128n), +small: Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), f: Fine(v, x), h: S.Link.is(v, two, Gr.U(i), y)) -> S.Link.is(To(v, x, t), two, Gr.U(i), y):
+  +l = {Sl.Slice.links(two) : Nat}
+  +j = {Nat.add(l, i) : Nat}
+  +le = {(%K.add.comm(i, l) : Gc.Le(_, Sl.Slice.size(two)); Bi.le.add2(i, l, 128n, l, hi, K.le.refl(l))) : Gc.Le(j, Sl.Slice.size(two))}
+  +fj = {Nu.fits.le(Nm.n32(), j, Sl.Slice.size(two), le, small) : Yes(Nu.fits(Nm.n32(), j))}
+  +ej = {Gr.nat(l, i) : {Gr.U(j) == U32.add(Gr.U(l), Gr.U(i)) : U32}}
+  %ej : {Me.Read(To(v, x, t), 0, _) == Some{y} : Maybe<&2, U32>}
+  Equal.trans(Maybe<&2, U32>, Me.Read(To(v, x, t), 0, Gr.U(j)), Me.Read(v, 0, Gr.U(j)), Some{y}, to.word(v, x, t, Gr.U(j), far(j, fj, {==}), f),
+    (%Equal.sym(U32, Gr.U(j), U32.add(Gr.U(l), Gr.U(i)), ej) : {Me.Read(v, 0, _) == Some{y} : Maybe<&2, U32>}; h))
+
+def few(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +small: Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), f: Fine(v, x), h: M.Few(two, v)) -> M.Few(two, To(v, x, t)):
+  (+e, (+l, y)) = h
+  (e, (link(v, x, t, two, U32.to_nat(G.At.epoch()), e, {==}, small, f, l), y))
+
+# the act of the host for the status s and the buffer b
+def Answers(+v: Mm.Buffers, x: Act, +s: U32, +b: U32) -> Data:
+  match x:
+    case Act.idle{}:
+      {s == 0 : U32}
+    case Act.more{+a, _}:
+      Gc.And({s == 4 : U32}, {a == b : U32})
+
+def said.act(+v: Mm.Buffers, x: Act, +t: Nat, +b: U32, +f: Fine(v, x), an: Answers(v, x, 4, b), +h: Has(v, 4)) -> N.Pages.said(To(v, x, t), b):
+  match x an:
+    case Act.idle{} e:
+      K.ff(N.Pages.said(To(v, Act.idle{}, t), b), Equal.cong(U32, Bool, z => U32.is_eq(z, 0), 4, 0, e))
+    case Act.more{+a, +k} Tuple{_, +e}:
+      %e : N.Pages.said(To(v, Act.more{a, k}, t), _)
+      said(v, a, k, t, f, h)
+
+# the host did what the words 0 and 3 say
+def Acted(+v: Mm.Buffers, +x: Act) -> Data:
+  Hp.Ex(U32, s => Hp.Ex(U32, b => Gc.And(S.Control.is(v, 0, s), Gc.And(S.Control.is(v, 3, b), Answers(v, x, s, b)))))
+
+def one(+v: Mm.Buffers, +i: U32, +a: U32, +b: U32, h: S.Control.is(v, i, a), g: S.Control.is(v, i, b)) -> {a == b : U32}:
+  K.some.inj(U32, a, b, Equal.trans(Maybe<&2, U32>, Some{a}, Me.Read(v, 0, i), Some{b}, Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, i), Some{a}, h), g))
+
+# the host answered the request for pages of the buffer b
+def told(+v: Mm.Buffers, +x: Act, +t: Nat, +b: U32, f: Fine(v, x), hs: S.Control.is(v, 0, 4), hb: S.Control.is(v, 3, b), h5: Gc.Alt({4 == 0 : U32}, S.Control.is(v, 5, 0)), ac: Acted(v, x)) -> N.Pages.said(To(v, x, t), b):
+  match h5:
+    case Inl{e}:
+      K.ff(N.Pages.said(To(v, x, t), b), Equal.cong(U32, Bool, z => U32.is_eq(z, 0), 4, 0, e))
+    case Inr{e5}:
+      (+s, (+c, (s0, (c0, an)))) = ac
+      said.act(v, x, t, b, f, (%one(v, 3, c, b, c0, hb) : Answers(v, x, 4, _); %one(v, 0, s, 4, s0, hs) : Answers(v, x, _, c); an), has.less(v, has(v, 5, 0, e5)))
+
+def Told(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat) -> Data:
+  Gc.And(S.Control.is(To(v, x, t), 0, 0), M.Few(two, To(v, x, t)))
+
+# the three cases of N.Question.now
+def Cases(+s: U32, +b: U32, +a: U32, +p: U32, +m: U32) -> Data:
+  Gc.Alt(Gc.And(No(U32.is_eq(s, 4)), Gc.And({a == 0 : U32}, Gc.And(No(U32.is_eq(p, 2)), No(U32.is_eq(m, G.Mode.asked()))))),
+    Gc.Alt(Gc.And({s == 4 : U32}, Gc.And({b == 1 : U32}, Gc.And({a == 0 : U32}, Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, No(U32.is_eq(p, 2))), Gc.And(No(U32.is_eq(m, G.Mode.asked())), {p == 2 : U32}))))),
+      Gc.And({s == 4 : U32}, Gc.And(Gc.And({b == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), Gc.And(No(U32.is_eq(p, 2)), No(U32.is_eq(m, G.Mode.asked())))))))
+
+def answered.of(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +f: Fine(v, x), ac: Acted(v, x), old: Told(v, x, t, two), +s: U32, +b: U32, +a: U32, +p: U32, +m: U32,
+  hs: S.Control.is(v, 0, s), hb: S.Control.is(v, 3, b), wa: S.Link.is(To(v, x, t), two, G.At.asks(), a), wp: S.Link.is(To(v, x, t), two, G.At.short(), p), wm: S.Link.is(To(v, x, t), two, G.At.mode(), m),
+  h5: Gc.Alt({s == 0 : U32}, S.Control.is(v, 5, 0)), q: Cases(s, b, a, p, m)) -> M.Answered(two, To(v, x, t)):
+  match q:
+    case Inl{Tuple{_, Tuple{ea, Tuple{np, nm}}}}:
+      (old, ((m, (p, (wm, (wp, Inl{(nm, np)})))), (a, (wa, Inl{ea}))))
+    case Inr{Inl{Tuple{+es, Tuple{+eb, Tuple{ea, _}}}}}:
+      (old, ((m, (p, (wm, (wp, Inr{told(v, x, t, 1, f, (%es : S.Control.is(v, 0, _); hs), (%eb : S.Control.is(v, 3, _); hb), (%es : Gc.Alt({_ == 0 : U32}, S.Control.is(v, 5, 0)); h5), ac)})))), (a, (wa, Inl{ea}))))
+    case Inr{Inr{Tuple{+es, Tuple{Tuple{+eb, _}, Tuple{np, nm}}}}}:
+      (old, ((m, (p, (wm, (wp, Inl{(nm, np)})))), (a, (wa, Inr{told(v, x, t, a, f, (%es : S.Control.is(v, 0, _); hs), (%eb : S.Control.is(v, 3, _); hb), (%es : Gc.Alt({_ == 0 : U32}, S.Control.is(v, 5, 0)); h5), ac)}))))
+
+# LAW: after the answer of the host no question is open: Answered of lanes_main.bend, from what was asked
+def answered(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +small: Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +f: Fine(v, x), ac: Acted(v, x), few0: M.Few(two, v), q: N.Question.now(v, two)) -> M.Answered(two, To(v, x, t)):
+  (+s, (+b, (+a, (+p, (+m, ((+hs, (hb, (la, (lp, lm)))), (c, (h5, _)))))))) = q
+  answered.of(v, x, t, two, f, ac, (open(v, t, x, done.has(v, x, 0, f, has(v, 0, s, hs))), few(v, x, t, two, small, f, few0)), s, b, a, p, m, hs, hb, link(v, x, t, two, U32.to_nat(G.At.asks()), a, {==}, small, f, la),
+    link(v, x, t, two, U32.to_nat(G.At.short()), p, {==}, small, f, lp), link(v, x, t, two, U32.to_nat(G.At.mode()), m, {==}, small, f, lm), h5, c)
