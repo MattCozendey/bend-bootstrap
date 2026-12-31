@@ -151,21 +151,21 @@ def stand.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps:
 def acted.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +run: Ro.Run, +p: St.Place, +rs: List<&2, St.Row>, +t: Ro.Talk, +u: Nat,
   +k: Ss.Call, +cut: Ss.T(Mg.Call.is_cut(k)), +n: Nat, +has: Th.Main.has(t, St.Rows.mines(rs), ss, m), +at: St.Run.at(run, p, Ss.Call.step(Fs.Prog.blocks(pg), St.Call.on(k, St.Rows.real(rs)))), +rf: St.Rows.fine(cs, run, rs), +good: Ss.T(Ss.Call.is_good(St.Call.on(k, St.Rows.role(b, rs)))), +tk: St.Main.talks(t, p),
   h: Mg.Acted(u, b, y, q, max, a, c, ss, xs, m, r, g, new, old, gs, Nt.Wd.hdr{n, Ss.Call.fn(k)}, Re.Trees.append(Mg.Call.init(k), Mg.One(Re.Frames.tree(St.Rows.role(b, rs)))))) ->
-  Main.goes(St.Role{Ss.Fix{y, q, max, ds, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, run, p, St.Now.call{k}, rs, t, u, Gc.Fn.run(2n+u, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs)):
+  Gc.And({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}, Main.goes(St.Role{Ss.Fix{y, q, max, ds, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, run, p, St.Now.call{k}, rs, t, u, Gc.Fn.run(2n+u, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs))):
   match h:
-    case Tuple{+kw, Tuple{+gw, Tuple{+d, Tuple{Tuple{+ws, Tuple{e, +all}}, st}}}}:
+    case Tuple{+kw, Tuple{+gw, Tuple{+d, Tuple{Tuple{+ws, Tuple{Tuple{e, +ze}, +all}}, st}}}}:
       +fs = {St.Rows.role(b, rs) : List<&2, Fl.Frame>}
       +hh = {Mg.Goes.here(y, m, r, g, new, old, Mg.Join.words(b, kw, gw), d) : Ss.Here}
-      (Ss.Go.goto{Nt.Wd.hdr{n, Ss.Call.fn(k)}}, (ws, (hh, (e, stays.runs(hh, y, q, max, ds, ps, gs, b, a, c, cs, pg, ss, xs, m, run, p, St.Now.call{k}, rs, t, Ss.Go.goto{Nt.Wd.hdr{n, Ss.Call.fn(k)}}, ws, has, at, rf,
+      (ze, (Ss.Go.goto{Nt.Wd.hdr{n, Ss.Call.fn(k)}}, (ws, (hh, (e, stays.runs(hh, y, q, max, ds, ps, gs, b, a, c, cs, pg, ss, xs, m, run, p, St.Now.call{k}, rs, t, Ss.Go.goto{Nt.Wd.hdr{n, Ss.Call.fn(k)}}, ws, has, at, rf,
         ((%Equal.sym(Nt.Fn, Ss.Call.fn(St.Call.on(k, fs)), Ss.Call.fn(k), Mg.on.fn(k, fs)) : {Some{Ss.Call.fn(k)} == Some{_} : Maybe<&2, Nt.Fn>}; {==}), {==}),
-        (%Equal.sym(Gc.Tree, Ss.Call.trees(St.Call.on(k, fs)), Re.Trees.append(Mg.Call.init(k), Mg.One(Re.Frames.tree(fs))), Mg.on.trees(k, fs, cut)) : Ss.Here.all(hh, _, ws); all), good, tk, st)))))
+        (%Equal.sym(Gc.Tree, Ss.Call.trees(St.Call.on(k, fs)), Re.Trees.append(Mg.Call.init(k), Mg.One(Re.Frames.tree(fs))), Mg.on.trees(k, fs, cut)) : Ss.Here.all(hh, _, ws); all), good, tk, st))))))
 
 def offered.with(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps}), +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(),
   +run: Ro.Run, +p: St.Place, +rs: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +k: Ss.Call, +cut: Ss.T(Mg.Call.is_cut(k)), +fa: Mg.Name(gs, Ma.Fun.act(b)), +fr: Mg.Name(gs, Ma.Fun.resume(b)), +tb: Th.Table(ss, xs, m, new, old, a, c), +has: Th.Main.has(t, St.Rows.mines(rs), ss, m),
   +at: St.Run.at(run, p, Ss.Call.step(Fs.Prog.blocks(pg), St.Call.on(k, St.Rows.real(rs)))), +rf: St.Rows.fine(cs, run, rs), +good: Ss.T(Ss.Call.is_good(St.Call.on(k, St.Rows.role(b, rs)))), +few: Gc.Lt(Gc.Tree.count(Ss.Call.trees(k)), 1n+Ma.Args.most()),
   +e30: {Nt.Mem.get(m, 30n) == Nt.Wd.num{1n} : Nt.Wd}, +live: Ss.Here.live(Ss.Fix{y, q, max, ds, ps}, Ss.Here{m, r, g, new, old}), +next: Ah.Holds(St.Rest.tree(b, St.Rest.offered{k}, rs), m, new, old, Mk.Regs.next(r)), +room: Gc.Regs.room(r, 3n), +loose: Mm.Loose(m), +fo: St.Floor.at(Ss.Here{m, r, g, new, old}), +tk: St.Main.talks(t, p),
   top: Hp.Ex(Nt.Fn, g => Gc.And({St.Maybe.tree(St.Rows.cut(rs)) == Re.Tree.of(St.Fun.val(g)) : Gc.Tree}, {St.Rows.role(b, rs) == Con{St.Join.frame(b, g), St.Rows.under(b, rs)} : List<&2, Fl.Frame>}))) ->
-  Main.goes(St.Role{Ss.Fix{y, q, max, ds, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, run, p, St.Now.call{k}, rs, t, u, Gc.Fn.run(2n+u, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs)):
+  Gc.And({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}, Main.goes(St.Role{Ss.Fix{y, q, max, ds, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, run, p, St.Now.call{k}, rs, t, u, Gc.Fn.run(2n+u, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs))):
   match top:
     case Tuple{+gf, Tuple{+eg, +er}}:
       +js = {Mg.Call.init(k) : Gc.Tree}
@@ -195,7 +195,7 @@ def Slots.fine(x: Ss.Fix, sl: Sl2.Slots) -> Data:
 # FACT b: after the commands of a row, the call that waited for its offer goes on, in 2 steps. u: the steps left
 def offered(x: Ss.Fix, +gs: R.Funs(), +b: Nat, sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: St.Place, +k: Ss.Call, +rs: List<&2, St.Row>, h: Ss.Here, linked: Linked(b, gs), fine: Ss.Fix.fine(x), in: Slots.fine(x, sl), +same: Same(run, pg),
   still: Main.still(St.Role{x, gs, b, sl, cs, pg}, run, t, p, St.Rest.offered{k}, rs, h), +tk: St.Main.talks(t, p), room: Ss.Here.room(h, 3n), loose: Mm.Loose(Here.mem(h)), +u: Nat) ->
-  Main.goes(St.Role{x, gs, b, sl, cs, pg}, run, p, St.Now.call{k}, rs, t, u, Gc.Fn.run(2n+u, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(h), gs)):
+  Gc.And({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(h), gs) == Nt.Res.more{} : Nt.Res}, Main.goes(St.Role{x, gs, b, sl, cs, pg}, run, p, St.Now.call{k}, rs, t, u, Gc.Fn.run(2n+u, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(h), gs))):
   match x sl h linked fine in still room loose:
     case Ss.Fix{+y, +q, +max, +ds, +ps} Sl2.Slots{+a, +c} Ss.Here{+m, +r, +g, +new, +old} Tuple{+fa, +fr} +fine +in Tuple{+at, Tuple{Tuple{Tuple{Tuple{+off, +ends}, Tuple{+good, +few}}, +rf}, Tuple{Tuple{_, Tuple{+ss, Tuple{Tuple{+xs, +tb}, Tuple{+has, +fo}}}}, Tuple{+e30, Tuple{+live, +next}}}}} +room +loose:
       offered.with(y, q, max, ds, ps, fine, gs, b, a, c, in, cs, pg, ss, xs, m, r, g, new, old, run, p, rs, t, u, k, cut.of(k, St.Rows.role(b, rs), ends, good), fa, fr, tb, has, offered.at(run, pg, p, k, rs, same, at), rf, good, few, e30, live, next, room, loose, fo, tk, under.top(rs, b, top.of(rs, off)))

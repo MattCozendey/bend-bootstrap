@@ -49,6 +49,7 @@ import ./main_goes.bend as Mg
 import ./main_rests.bend as Mr
 import ./main_settle.bend as Se
 import ./work_calls.bend as Wc
+import ./cut_own.bend as Co2
 import ./work_counts.bend as Wk
 
 # What stays while calls run
@@ -95,13 +96,8 @@ def first.good(+g: Nt.Fn, +ws: Fl.Val, +h: Ss.T(Re.Val.is_good(ws, Re.Place.held
   +b = Re.Val.is_good(ws, Re.Place.held{})
   K.and.i(True{} && (a && b), Re.Frames.are_good([St.Hook.frame()]), K.and.i(True{}, a && b, {==}, K.and.i(a, b, {==}, h)), {==})
 
-# no cut of the role has the function of the hook
-def Cuts.own(cs: List<&2, Cu.Cut>) -> Data:
-  match cs:
-    case Nil{}: Unit
-    case Con{Cu.Cut{_, _, _, Fl.Block{+u, _, _, _}}, rest}: Gc.And({St.Fn.is_hook(u) == False{} : Bool}, Cuts.own(rest))
-
-def cuts.own(cs: List<&2, Cu.Cut>, +f: Nt.Fn, +g: Nt.Fn, +n: Nat, own: Cuts.own(cs), h: C.Cuts.has(cs, f, g, n)) -> {St.Fn.is_hook(g) == False{} : Bool}:
+# no cut of the role has the function of the hook (cut_own.bend)
+def cuts.own(cs: List<&2, Cu.Cut>, +f: Nt.Fn, +g: Nt.Fn, +n: Nat, own: Co2.Cuts.own(cs), h: C.Cuts.has(cs, f, g, n)) -> {St.Fn.is_hook(g) == False{} : Bool}:
   match cs own h:
     case Nil{} _ no: Empty.absurd({St.Fn.is_hook(g) == False{} : Bool}, no)
     case Con{Cu.Cut{_, _, _, Fl.Block{+u, _, _, _}}, rest} Tuple{a, _} Inl{Tuple{_, Tuple{e, _}}}: (%e : {St.Fn.is_hook(_) == False{} : Bool}; a)
@@ -113,14 +109,14 @@ def first.over(+g: Nt.Fn, +vs: Fl.Val, +e: {St.Fn.is_hook(g) == False{} : Bool})
   {==}
 
 # FACT: it starts at the cut of its frame, in no step
-def chosen.of(o: Pa.Offer, u: Pa.Offer, +cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, +v: Fl.Val, +e: {Ro.Table.get(~Pa.Offer, us, k) == Some{u} : Maybe<&2, Pa.Offer>}, h: St.Offer.same(o, u), +good: Wc.Offer.good(u), +own: Cuts.own(cs), made: Th.Offer.made(o, cs, v)) -> Chosen(cs, bs, us, k, v):
+def chosen.of(o: Pa.Offer, u: Pa.Offer, +cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, +v: Fl.Val, +e: {Ro.Table.get(~Pa.Offer, us, k) == Some{u} : Maybe<&2, Pa.Offer>}, h: St.Offer.same(o, u), +good: Wc.Offer.good(u), +own: Co2.Cuts.own(cs), made: Th.Offer.made(o, cs, v)) -> Chosen(cs, bs, us, k, v):
   match o u h made:
     case Pa.Offer{+f, +vs, +hs} Pa.Offer{+f2, +ws, +ks} Tuple{+ef, Tuple{_, +same}} Tuple{+g, Tuple{+has, +ev}}:
       +t = {Wc.levels.tree(vs, ws, same) : Gc.And({Re.Val.tree(vs, True{}) == Re.Val.tree(ws, True{}) : Gc.Tree}, {Fl.Val.length(vs) == Fl.Val.length(ws) : Nat})}
       +el = {L.snd({Re.Val.tree(vs, True{}) == Re.Val.tree(ws, True{}) : Gc.Tree}, {Fl.Val.length(vs) == Fl.Val.length(ws) : Nat}, t) : {Fl.Val.length(vs) == Fl.Val.length(ws) : Nat}}
       (g, (vs, (ws, (ev, (fun.tree(g, vs, ws, t), (Pa.Offer{f2, ws, ks}, (e, ((g, ((%ef : C.Cuts.has(cs, _, g, Fl.Val.length(ws)); %el : C.Cuts.has(cs, f, g, _); has), {==})), (first.good(g, ws, good), first.over(g, ws, cuts.own(cs, f, g, Fl.Val.length(vs), own, has)))))))))))
 
-def chosen(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +v: Fl.Val, made: Th.Offer.made(o, cs, v), +own: Cuts.own(cs), h: Wc.Has(us, k, o)) -> Chosen(cs, bs, us, k, v):
+def chosen(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +v: Fl.Val, made: Th.Offer.made(o, cs, v), +own: Co2.Cuts.own(cs), h: Wc.Has(us, k, o)) -> Chosen(cs, bs, us, k, v):
   match h:
     case Tuple{+u, Tuple{e, Tuple{same, +good}}}: chosen.of(o, u, cs, bs, us, k, v, e, same, good, own, made)
 
@@ -356,7 +352,7 @@ def start.fun(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps
 
 # FACT a: from the jump of Fun.next into Ins.start, in one step. w: the word of the call o that the talk has at the ticket k; us: the calls of the
 # program that those of the talk stand for. u: the steps left
-def start(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, bl, ps}), +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +same: St.Works.same(St.Talk.work(t), us), +good: Wc.Works.good(us), +own: Cuts.own(cs), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+def start(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, bl, ps}), +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +same: St.Works.same(St.Talk.work(t), us), +good: Wc.Works.good(us), +own: Co2.Cuts.own(cs), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
   +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, Mem.one(m)), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us), +dn: Dones(ds, vs, m, new, old, Mk.Regs.next(r)),
   +sp: Wk.Steps(ds, m), +tk: St.Work.talk(t), +room: Gc.Le(2n+Gc.Regs.hp(r), Hp.Regs.lim(r)), +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +w: Nt.Wd, +w4: Nt.Wd, +u: Nat, +v: Fl.Val, +hw: Ah.Holds(Re.Tree.of(v), m, new, old, w), made: Th.Next.made(Some{o}, cs, v)) ->
   Started(St.Role{Ss.Fix{y, q, max, bl, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, t, us, k, o, ds, vs, qs, u, Start.run(u, w0, w1, w2, w, w4, R.St(m, r, g), gs)):

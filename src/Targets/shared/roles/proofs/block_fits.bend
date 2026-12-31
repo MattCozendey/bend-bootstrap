@@ -1,4 +1,4 @@
-# roles: a row that the writer gave has no value that fits no test
+# roles: a row that the writer gave has only values that fit
 # ================================================================
 #
 # The words of the row (T.Rowed) never have the tag of such a value. So what they leave has none, and the entries leave the same.
@@ -31,14 +31,7 @@ import ./fits_laws.bend as Lw
 # -------------
 
 def Clean(v: Fl.Val) -> Bool:
-  match v:
-    case Fl.Val.odd{_}: False{}
-    case Fl.Val.con{a, b}: Clean(a) && Clean(b)
-    case Fl.Val.tup{_, a, b}: Clean(a) && Clean(b)
-    case Fl.Val.ctor{_, vs}: Clean(vs)
-    case Fl.Val.fun{_, vs}: Clean(vs)
-    case Fl.Val.exp{_, vs}: Clean(vs)
-    case _: True{}
+  Fs.Val.is_own(v)
 
 def Item.clean(i: B.Item) -> Bool:
   match i:
@@ -84,22 +77,15 @@ def ctor.clean(x: Maybe<&2, List<&2, Word(8n)>>) -> May.clean(Maybe.map(&2, List
     case Some{_}: {==}
     case None{}: Unit{}
 
-def fun.clean(x: Maybe<&2, Nt.Fn>) -> May.clean(Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.fun{f, Fl.Val.nil{}}, x)):
-  match x:
-    case Some{_}: {==}
-    case None{}: Unit{}
-
-def exp.clean(x: Maybe<&2, Nt.Fn>) -> May.clean(Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.exp{f, Fl.Val.nil{}}, x)):
-  match x:
-    case Some{_}: {==}
-    case None{}: Unit{}
-
 def bits.clean(b: Bool, +m: Nat, u: U32) -> May.clean(Bool.pick(Maybe<&2, Fl.Val>, b, Some{B.Val.bits(m, u)}, None{})):
   match b u:
     case True{} U32{_}: {==}
     case False{} _: Unit{}
 
-def scalar.clean(+bn: B.Names, tag: Nat, n: Nat, +lo: U32, no: {Bool.not(Nat.is_eq(tag, 14n)) == True{} : Bool}) -> May.clean(B.Scalar.value(bn, tag, n, lo)):
+def Tag.ok(+tag: Nat) -> Data:
+  {Bool.not(Nat.is_eq(tag, 16n)) && (Bool.not(Nat.is_eq(tag, 14n)) && Bool.not(Nat.is_eq(tag, 10n)) && Bool.not(Nat.is_eq(tag, 11n))) == True{} : Bool}
+
+def scalar.clean(+bn: B.Names, tag: Nat, n: Nat, +lo: U32, no: Tag.ok(tag)) -> May.clean(B.Scalar.value(bn, tag, n, lo)):
   match tag n no:
     case 0n 0n _: lab.clean(B.Names.label(bn, lo))
     case 0n 1n+_ _: Unit{}
@@ -117,10 +103,8 @@ def scalar.clean(+bn: B.Names, tag: Nat, n: Nat, +lo: U32, no: {Bool.not(Nat.is_
     case 8n 0n _: {==}
     case 8n 1n+_ _: Unit{}
     case 9n +m _: bits.clean(Nat.is_le(m, 32n), m, lo)
-    case 10n 0n _: fun.clean(B.Names.fn(bn, lo))
-    case 10n 1n+_ _: Unit{}
-    case 11n 0n _: exp.clean(B.Names.fn(bn, lo))
-    case 11n 1n+_ _: Unit{}
+    case 10n +m e: K.ff(May.clean(B.Scalar.value(bn, 10n, m, lo)), e)
+    case 11n +m e: K.ff(May.clean(B.Scalar.value(bn, 11n, m, lo)), e)
     case 12n 0n _: {==}
     case 12n 1n+_ _: Unit{}
     case 13n _ _: Unit{}
@@ -147,18 +131,6 @@ def take.clean(n: Nat, st: B.Stack(), hl: Bool, +vs: Fl.Val, +hs: List<&2, Nat>,
     case 1n+_ Con{B.Item.call{_}, _} _ _: Unit{}
 
 def ctor.with(f: Maybe<&2, List<&2, Word(8n)>>, +rest: B.Cells(), t: Maybe<&2, B.Took>, h: Took.clean(t)) -> Got.clean(B.Got.with(rest, vs => Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.ctor{k, vs}, f), t)):
-  match f t h:
-    case Some{_} Some{B.Took{+vs, _, +st}} Tuple{a, b}: K.and.i(Clean(vs), Stack.clean(st), a, b)
-    case None{} Some{B.Took{_, _, _}} _: Unit{}
-    case _ None{} _: Unit{}
-
-def fun.with(f: Maybe<&2, Nt.Fn>, +rest: B.Cells(), t: Maybe<&2, B.Took>, h: Took.clean(t)) -> Got.clean(B.Got.with(rest, vs => Maybe.map(&2, Nt.Fn, Fl.Val, k => Fl.Val.fun{k, vs}, f), t)):
-  match f t h:
-    case Some{_} Some{B.Took{+vs, _, +st}} Tuple{a, b}: K.and.i(Clean(vs), Stack.clean(st), a, b)
-    case None{} Some{B.Took{_, _, _}} _: Unit{}
-    case _ None{} _: Unit{}
-
-def exp.with(f: Maybe<&2, Nt.Fn>, +rest: B.Cells(), t: Maybe<&2, B.Took>, h: Took.clean(t)) -> Got.clean(B.Got.with(rest, vs => Maybe.map(&2, Nt.Fn, Fl.Val, k => Fl.Val.exp{k, vs}, f), t)):
   match f t h:
     case Some{_} Some{B.Took{+vs, _, +st}} Tuple{a, b}: K.and.i(Clean(vs), Stack.clean(st), a, b)
     case None{} Some{B.Took{_, _, _}} _: Unit{}
@@ -205,17 +177,14 @@ def kid.clean(vs: B.Vals(), n: Nat, k: Kids.clean(vs)) -> May.clean(List.get(&2,
     case Con{_, _} 0n Tuple{a, _}: a
     case Con{_, +r} 1n+(+m) Tuple{_, b}: kid.clean(r, m, b)
 
-def Tag.ok(+tag: Nat) -> Data:
-  {Bool.not(Nat.is_eq(tag, 16n)) && Bool.not(Nat.is_eq(tag, 14n)) == True{} : Bool}
-
 def read.clean(+bn: B.Names, +kids: B.Vals(), tag: Nat, n: Nat, +lo: U32, +st: B.Stack(), +rest: B.Cells(), +k: Kids.clean(kids), +h: {Stack.clean(st) == True{} : Bool}, no: Tag.ok(tag)) -> Got.clean(B.Word.read(bn, kids, tag, n, lo, st, rest)):
   match tag n no:
     case 3n 0n _: pair.with(Bk.Quan.Q0{}, rest, st, h)
     case 4n 0n _: pair.with(Bk.Quan.Q1{}, rest, st, h)
     case 5n 0n _: pair.with(Bk.Quan.Q2{}, rest, st, h)
     case 6n 1n+(+m) _: ctor.with(B.Names.label(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.clean(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, {==}, h))
-    case 10n 1n+(+m) _: fun.with(B.Names.fn(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.clean(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, {==}, h))
-    case 11n 1n+(+m) _: exp.with(B.Names.fn(bn, lo), rest, B.Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}), take.clean(1n+m, st, False{}, Fl.Val.nil{}, Nil{}, {==}, h))
+    case 10n +m e: K.ff(Got.clean(B.Word.read(bn, kids, 10n, m, lo, st, rest)), e)
+    case 11n +m e: K.ff(Got.clean(B.Word.read(bn, kids, 11n, m, lo, st, rest)), e)
     case 13n 0n _: list.with(rest, st, h)
     case 15n +m _: offer.with(B.Names.fn(bn, lo), rest, B.Stack.take(m, st, True{}, Fl.Val.nil{}, Nil{}), take.clean(m, st, True{}, Fl.Val.nil{}, Nil{}, {==}, h))
     case 17n 0n _: val.clean(st, rest, List.get(&2, Fl.Val, kids, U32.to_nat(lo)), h, kid.clean(kids, U32.to_nat(lo), k))
@@ -232,8 +201,6 @@ def read.clean(+bn: B.Names, +kids: B.Vals(), tag: Nat, n: Nat, +lo: U32, +st: B
     case 7n +m _: val.clean(st, rest, B.Scalar.value(bn, 7n, m, lo), h, scalar.clean(bn, 7n, m, lo, {==}))
     case 8n +m _: val.clean(st, rest, B.Scalar.value(bn, 8n, m, lo), h, scalar.clean(bn, 8n, m, lo, {==}))
     case 9n +m _: val.clean(st, rest, B.Scalar.value(bn, 9n, m, lo), h, scalar.clean(bn, 9n, m, lo, {==}))
-    case 10n 0n _: val.clean(st, rest, B.Scalar.value(bn, 10n, 0n, lo), h, scalar.clean(bn, 10n, 0n, lo, {==}))
-    case 11n 0n _: val.clean(st, rest, B.Scalar.value(bn, 11n, 0n, lo), h, scalar.clean(bn, 11n, 0n, lo, {==}))
     case 12n +m _: val.clean(st, rest, B.Scalar.value(bn, 12n, m, lo), h, scalar.clean(bn, 12n, m, lo, {==}))
     case 13n 1n+(+m) _: val.clean(st, rest, B.Scalar.value(bn, 13n, 1n+m, lo), h, scalar.clean(bn, 13n, 1n+m, lo, {==}))
     case 17n 1n+(+m) _: val.clean(st, rest, B.Scalar.value(bn, 17n, 1n+m, lo), h, scalar.clean(bn, 17n, 1n+m, lo, {==}))
@@ -361,11 +328,60 @@ def fits.of(x: Fl.Val, h: {Clean(S.Val.sent(x)) == True{} : Bool}) -> {Fs.Val.fi
     case Fl.Val.fun{_, _} _: {==}
     case Fl.Val.exp{_, _} _: {==}
 
-def And.val(+x: Fl.Val, +rest: List<&2, S.Entry>, +g: Me.Got(), h: Gc.And(Got.yes(S.Item.push(B.Item.val{S.Val.sent(x)}, g)), Fs.Entries.fit(rest))) -> Gc.And(Got.yes(g), Gc.And({Fs.Val.fits(x) == True{} : Bool}, Fs.Entries.fit(rest))):
+def tail.own(b: Fl.Val, h: {Clean(S.Tail.sent(b)) == True{} : Bool}) -> {Clean(b) == True{} : Bool}:
+  match b h:
+    case Fl.Val.con{+a, +c} +e: K.and.i(Clean(a), Clean(c), K.and.l(Clean(a), Clean(S.Tail.sent(c)), e), tail.own(c, K.and.r(Clean(a), Clean(S.Tail.sent(c)), e)))
+    case Fl.Val.odd{_} e: e
+    case Fl.Val.fun{_, _} e: e
+    case Fl.Val.exp{_, _} e: e
+    case Fl.Val.nil{} _: {==}
+    case Fl.Val.lab{_} _: {==}
+    case Fl.Val.rfl{} _: {==}
+    case Fl.Val.opq{} _: {==}
+    case Fl.Val.tup{+q, +a, +c} e: K.and.l(Clean(Fl.Val.tup{q, a, c}), True{}, e)
+    case Fl.Val.ctor{+k, +vs} e: K.and.l(Clean(Fl.Val.ctor{k, vs}), True{}, e)
+    case Fl.Val.nat{_} _: {==}
+    case Fl.Val.u32{_} _: {==}
+    case Fl.Val.word{_, _} _: {==}
+
+def con.own(b: Fl.Val, +a: Fl.Val, +h: {Clean(S.Val.sent(Fl.Val.con{a, b})) == True{} : Bool}) -> {Clean(Fl.Val.con{a, b}) == True{} : Bool}:
+  match b h:
+    case Fl.Val.nil{} e: K.and.i(Clean(a), True{}, e, {==})
+    case Fl.Val.con{+c, +d} +e: K.and.i(Clean(a), Clean(Fl.Val.con{c, d}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.con{c, d})), e), tail.own(Fl.Val.con{c, d}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.con{c, d})), e)))
+    case Fl.Val.odd{+k} +e: K.and.i(Clean(a), Clean(Fl.Val.odd{k}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.odd{k})), e), tail.own(Fl.Val.odd{k}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.odd{k})), e)))
+    case Fl.Val.lab{+k} +e: K.and.i(Clean(a), Clean(Fl.Val.lab{k}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.lab{k})), e), tail.own(Fl.Val.lab{k}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.lab{k})), e)))
+    case Fl.Val.rfl{} +e: K.and.i(Clean(a), Clean(Fl.Val.rfl{}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.rfl{})), e), tail.own(Fl.Val.rfl{}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.rfl{})), e)))
+    case Fl.Val.opq{} +e: K.and.i(Clean(a), Clean(Fl.Val.opq{}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.opq{})), e), tail.own(Fl.Val.opq{}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.opq{})), e)))
+    case Fl.Val.tup{+q, +c, +d} +e: K.and.i(Clean(a), Clean(Fl.Val.tup{q, c, d}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.tup{q, c, d})), e), tail.own(Fl.Val.tup{q, c, d}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.tup{q, c, d})), e)))
+    case Fl.Val.ctor{+k, +vs} +e: K.and.i(Clean(a), Clean(Fl.Val.ctor{k, vs}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.ctor{k, vs})), e), tail.own(Fl.Val.ctor{k, vs}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.ctor{k, vs})), e)))
+    case Fl.Val.nat{+n} +e: K.and.i(Clean(a), Clean(Fl.Val.nat{n}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.nat{n})), e), tail.own(Fl.Val.nat{n}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.nat{n})), e)))
+    case Fl.Val.u32{+u} +e: K.and.i(Clean(a), Clean(Fl.Val.u32{u}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.u32{u})), e), tail.own(Fl.Val.u32{u}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.u32{u})), e)))
+    case Fl.Val.word{+n, +w} +e: K.and.i(Clean(a), Clean(Fl.Val.word{n, w}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.word{n, w})), e), tail.own(Fl.Val.word{n, w}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.word{n, w})), e)))
+    case Fl.Val.fun{+f, +vs} +e: K.and.i(Clean(a), Clean(Fl.Val.fun{f, vs}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.fun{f, vs})), e), tail.own(Fl.Val.fun{f, vs}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.fun{f, vs})), e)))
+    case Fl.Val.exp{+f, +vs} +e: K.and.i(Clean(a), Clean(Fl.Val.exp{f, vs}), K.and.l(Clean(a), Clean(S.Tail.sent(Fl.Val.exp{f, vs})), e), tail.own(Fl.Val.exp{f, vs}, K.and.r(Clean(a), Clean(S.Tail.sent(Fl.Val.exp{f, vs})), e)))
+
+def own.of(x: Fl.Val, h: {Clean(S.Val.sent(x)) == True{} : Bool}) -> {Clean(x) == True{} : Bool}:
+  match x h:
+    case Fl.Val.con{+a, +b} +e: con.own(b, a, e)
+    case Fl.Val.nil{} e: e
+    case Fl.Val.odd{_} e: e
+    case Fl.Val.lab{_} e: e
+    case Fl.Val.rfl{} e: e
+    case Fl.Val.opq{} e: e
+    case Fl.Val.tup{_, _, _} e: e
+    case Fl.Val.ctor{_, _} e: e
+    case Fl.Val.nat{_} e: e
+    case Fl.Val.u32{_} e: e
+    case Fl.Val.word{_, _} e: e
+    case Fl.Val.fun{_, _} e: e
+    case Fl.Val.exp{_, _} e: e
+
+def And.val(+x: Fl.Val, +rest: List<&2, S.Entry>, +g: Me.Got(), h: Gc.And(Got.yes(S.Item.push(B.Item.val{S.Val.sent(x)}, g)), Fs.Entries.fit(rest))) -> Gc.And(Got.yes(g), Gc.And(Gc.And({Fs.Val.fits(x) == True{} : Bool}, {Fs.Val.is_own(x) == True{} : Bool}), Fs.Entries.fit(rest))):
   match h:
     case Tuple{+a, b}:
       +y = push.yes(B.Item.val{S.Val.sent(x)}, g, a)
-      (K.p2.snd({Clean(S.Val.sent(x)) == True{} : Bool}, Got.yes(g), y), (fits.of(x, K.p2.fst({Clean(S.Val.sent(x)) == True{} : Bool}, Got.yes(g), y)), b))
+      +c = {K.p2.fst({Clean(S.Val.sent(x)) == True{} : Bool}, Got.yes(g), y) : {Clean(S.Val.sent(x)) == True{} : Bool}}
+      (K.p2.snd({Clean(S.Val.sent(x)) == True{} : Bool}, Got.yes(g), y), ((fits.of(x, c), own.of(x, c)), b))
 
 def And.map(-A: Data, -A2: Data, -B: Data, f: A -> A2, h: Gc.And(A, B)) -> Gc.And(A2, B):
   match h:

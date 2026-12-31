@@ -37,11 +37,11 @@ def Runs(cs: B.Cells(), +bn: B.Names, +kids: B.Vals(), g: Got()) -> Got():
     case Con{c, rest}:
       Runs(rest, bn, kids, Push(bn, kids, c, g))
 
-# no array, and no constructor that fits no test: the writer has no word for these
+# no array, no function, no thunk and no constructor that fits no test: the writer has no word for these
 def Cell.is_plain(c: B.Cell) -> Bool:
   match c:
     case B.Cell{_, +hi}:
-      Bool.not(Nat.is_eq(B.Word.tag(hi), 16n)) && Bool.not(Nat.is_eq(B.Word.tag(hi), 14n))
+      Bool.not(Nat.is_eq(B.Word.tag(hi), 16n)) && (Bool.not(Nat.is_eq(B.Word.tag(hi), 14n)) && Bool.not(Nat.is_eq(B.Word.tag(hi), 10n)) && Bool.not(Nat.is_eq(B.Word.tag(hi), 11n)))
 
 def Plain(cs: B.Cells()) -> Data:
   match cs:
@@ -139,7 +139,7 @@ def push.lift(+bn: B.Names, +kids: B.Vals(), c: B.Cell, g: Got(), +r: B.Cells(),
   {Lift(r, Push(bn, kids, c, g)) == Push(bn, kids, c, Lift(r, g)) : Got()}:
   match c g no:
     case B.Cell{+lo, +hi} Some{B.Got{+st, +q}} e:
-      read.lift(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, st, q, r, K.and.l(Bool.not(Nat.is_eq(B.Word.tag(hi), 16n)), Bool.not(Nat.is_eq(B.Word.tag(hi), 14n)), e))
+      read.lift(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, st, q, r, K.and.l(Bool.not(Nat.is_eq(B.Word.tag(hi), 16n)), Bool.not(Nat.is_eq(B.Word.tag(hi), 14n)) && Bool.not(Nat.is_eq(B.Word.tag(hi), 10n)) && Bool.not(Nat.is_eq(B.Word.tag(hi), 11n)), e))
     case B.Cell{_, _} None{} _:
       {==}
 
