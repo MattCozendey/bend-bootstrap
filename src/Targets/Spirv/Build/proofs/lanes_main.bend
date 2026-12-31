@@ -1,0 +1,177 @@
+# A dispatch keeps what the lanes stand for: the statements
+# =========================================================
+#
+# X1 of handover/lemmas.txt, and each law that its proof (lanes_main_proof.bend) takes as a premise. A law here is a Type, X.law. The state is lanes_now.bend.
+#
+#   Module.law   M3                    the lanes of the model run the shader
+#   any_order    M1, proven            ../../Machine/proofs/together_law.bend
+#   Apart.law    W7                    no two lanes touch one word that one of them writes
+#   Open.law     W2                    the state between two dispatches is the one before the first lane
+#   Lane.law     W1 W3 W4 W5 W6, C, F  a lane that has its turn
+#   Alone.law    the same, W8          and each lane that is alone ends
+#   Rest.law     W2                    a lane that takes no part
+#   Close.law    W2 W6                 and after the last lane it is the state between two dispatches again
+
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/num.bend as Nu
+import ../../../../Shared/proofs/nums.bend as Nm
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../Model/shared/memory.bend as Mm
+import ../../Model/shared/lane.bend as Ln
+import ../../Model/shared/dispatch.bend as Ds
+import ../../Model/shared/proofs/order.bend as Od
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/together_goal.bend as Tg
+import ../../Machine/proofs/together_order.bend as Or
+import ../../Machine/proofs/together_law.bend as Tl
+import ./lanes_state.bend as S
+import ./lanes_now.bend as N
+
+# The dispatch
+# ------------
+
+# n: how many lanes the host starts; size: the words of control; k: how many passes of the loop a lane has at most
+type Disp is Data:
+  Disp{n: Nat, size: U32, k: Nat}
+
+# the greatest power of two that is at most n, and at most the most lanes: so many take part
+def Wide(+n: Nat) -> Nat:
+  Nat.min(N.Lanes.most(), Nat.pow(2n, U32.log2(Gr.U(n))))
+
+# a lane reads the board and decides, takes its turns, and the first one may park its place and take it back
+def Passes(+turns: U32, +two: Nat) -> Nat:
+  Nat.add(U32.to_nat(turns), Nat.add(16n, Nat.double(two)))
+
+# what the host puts there: no answer is waited for, control has a slice for each lane that there can be and the counts, and the loop has passes enough
+def Fits(d: Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers) -> Data:
+  match d:
+    case Disp{+n, +size, +k}:
+      Gc.And({w == Wide(n) : Nat}, Gc.And(Gc.And(Gc.Le(1n, w), Gc.And(Gc.Le(w, n), {Nu.fits(Nm.n32(), n) == True{} : Bool})), Gc.And({W.Size(bs, 0) == Some{size} : Maybe<&2, U32>},
+        Gc.And(Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(size)), Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>},
+          Hp.Ex(U32, t => Gc.And(S.Control.is(bs, 2, t), Gc.Le(Passes(t, two), k))))))))
+
+# the variables that the dispatch gives each lane
+def Vars(d: Disp) -> List<&2, U32>:
+  match d:
+    case Disp{n, size, _}:
+      T.Vars(G.Group.shader(), Gr.U(n), size)
+
+def Disp.k(d: Disp) -> Nat:
+  match d:
+    case Disp{_, _, k}:
+      k
+
+def Disp.n(d: Disp) -> Nat:
+  match d:
+    case Disp{n, _, _}:
+      n
+
+# what the lane l does, alone, with the buffers bs
+def Run(+d: Disp, +l: Nat, +bs: Mm.Buffers) -> Maybe<&2, Me.St>:
+  T.Run(G.Group.shader(), Vars(d), Disp.k(d), Gr.U(l), bs)
+
+def Turn.two(t: N.Turn) -> Nat:
+  match t:
+    case N.Turn{g, _, _, _, _, _}:
+      N.Prog.two(g)
+
+def Turn.w(t: N.Turn) -> Nat:
+  match t:
+    case N.Turn{_, _, _, _, _, w}:
+      w
+
+# The premises
+# ------------
+
+# the lane l has its turn after those before it
+def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
+  Sigma<&2, &1, Me.St, x => {Run(d, l, bs) == Some{x} : Maybe<&2, Me.St>} & N.Mid(t, 1n+l, w0, T.St.buffers(x)) & Fits(d, Turn.two(t), Turn.w(t), T.St.buffers(x))>
+
+def Lane.law() -> Type:
+  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
+
+# each lane that is alone comes to its end: the premise of M1 is for the buffers before the first lane
+def Alone.law() -> Type:
+  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Gc.Le(1n+l, Disp.n(d)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> N.Within(t, 0n, w0, a, bs) -> S.Yes(Maybe.is_some(&2, Me.St, Run(d, l, bs)))
+
+# a lane that takes no part changes nothing
+def Rest.law() -> Type:
+  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+bs: Mm.Buffers -> Gc.Le(Turn.w(t), l) -> Gc.Le(1n+l, Disp.n(d)) -> Fits(d, Turn.two(t), Turn.w(t), bs) ->
+    Sigma<&2, &2, Me.St, x => K.P2({Run(d, l, bs) == Some{x} : Maybe<&2, Me.St>}, {T.St.buffers(x) == bs : Mm.Buffers})>
+
+def Turn.next(t: N.Turn, +e: U32) -> N.Turn:
+  match t:
+    case N.Turn{g, q, s, r, _, w}:
+      N.Turn{g, q, s, r, e, w}
+
+# the turn that ended: it read the other bank, and had w0 lanes
+def Turn.last(t: N.Turn, +w0: Nat) -> N.Turn:
+  match t:
+    case N.Turn{g, q, s, r, e, _}:
+      N.Turn{g, q, s, N.Other(r), e, w0}
+
+# the marks of the model are gone between two dispatches: nothing of the state is about them
+def Open.law() -> Type:
+  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> Fits(d, Turn.two(t), Turn.w(t), bs) -> N.State(Turn.last(t, w0), bs) ->
+    N.Mid(t, 0n, w0, Mm.Buffers.settle(bs)) & Fits(d, Turn.two(t), Turn.w(t), Mm.Buffers.settle(bs))
+
+def Close.law() -> Type:
+  @+t: N.Turn -> @+w0: Nat -> @+bs: Mm.Buffers -> N.Mid(t, Turn.w(t), w0, bs) -> Sigma<U32, e => N.State(Turn.next(t, e), bs)>
+
+# what all lanes touch, from the buffers before the first one on
+def Apart.law() -> Type:
+  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Fits(d, Turn.two(t), Turn.w(t), bs) -> N.Within(t, 0n, w0, a, bs) -> Or.Apart(Tl.Touches.of(Disp.n(d), 0n, G.Group.shader(), Vars(d), Disp.k(d), bs))
+
+# the lanes ls of the model have the code c of the shader. r: the most steps of one
+def Module.go(w: Nat, +l: Nat, ls: Od.Lanes(), +d: Disp, +c: Ln.Code, +r: Nat, +bs: Mm.Buffers) -> Type:
+  match w ls:
+    case 0n Nil{}:
+      Unit
+    case 1n++p Con{+x, +rest}:
+      (S.Yes(Maybe.is_some(&2, Me.St, Run(d, l, bs))) -> Tl.Stands(G.Group.shader(), Vars(d), Disp.k(d), c, r, Gr.U(l), x, bs)) & Tg.Alone(G.Group.shader(), Vars(d), Disp.k(d), c, r, Gr.U(l), x, bs) & Module.go(p, 1n+l, rest, d, c, r, bs)
+    case _ _:
+      Empty
+
+# how a dispatch of the shader starts in the model
+def Starts(+d: Disp, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +bs: Mm.Buffers) -> Type:
+  Module.go(Disp.n(d), 0n, ls, d, c, r, bs)
+
+# THE LAW
+# -------
+
+# A DISPATCH KEEPS THE STATE: whatever the order of the steps of its lanes, it ends, and leaves the state of all lanes for the same turn of the program
+def X1.law() -> Type:
+  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
+    N.State(Turn.last(t, w0), bs) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
+      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e => N.State(Turn.next(t, e), u)>>
+
+# a law that is used for each lane comes as many times: a function can be used once
+def Lane.laws(n: Nat) -> Type:
+  match n:
+    case 0n:
+      Unit
+    case 1n+p:
+      Lane.law() & Lane.laws(p)
+
+def Rest.laws(n: Nat) -> Type:
+  match n:
+    case 0n:
+      Unit
+    case 1n+p:
+      Rest.law() & Rest.laws(p)
+
+def Alone.laws(n: Nat) -> Type:
+  match n:
+    case 0n:
+      Unit
+    case 1n+p:
+      Alone.law() & Alone.laws(p)
