@@ -474,13 +474,13 @@ def All.check(a: S.All) -> Maybe<&2, Ss.Call>:
     case S.All{_, _, ck}:
       ck
 
-# the nursery of each lane, with its spare words, ends before its old space starts
+# the watched frames of each lane are before its nursery, and this ends, with its spare words, before the old space starts
 def Spaces.order(ss: List<&2, S.Lane>, +y: Rt.Layout) -> Data:
   match ss:
     case Nil{}:
       Unit
-    case Con{S.Lane{_, S.Space{_, +lim, _, +old, _, _}}, rest}:
-      Gc.And(Gc.Le(Nat.add(Rt.Layout.spare(y), lim), old), Spaces.order(rest, y))
+    case Con{S.Lane{_, S.Space{+start, +lim, +base, +old, _, _}}, rest}:
+      Gc.And(Gc.And(Gc.Le(base, start), Gc.Le(Nat.add(Rt.Layout.spare(y), lim), old)), Spaces.order(rest, y))
 
 # What the tasks us, the values and the lanes from 1 on have, after the first o lanes. us: all tasks, or all but the first one
 def Others.now(t: Turn, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:

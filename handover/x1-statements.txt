@@ -38,4 +38,9 @@ WHAT DOES NOT FIT
  13 lanes_tasks Add takes offers one at a time, and the giver may forget the offer in the same dispatch. So all of them are added before the first lane (Open.law, Task.due).
  14 lanesboard has Slot and a Bool as bank, S has View.of, Link.is and a word. Shows and Task.due join them; the lemma that a Link of a view is a Slot is still to be written.
  15 Gather says nothing of the words outside of the lane. X1 needs S.Wrote with the places of the lane.
-NOT CHECKED: that these premises hold together, no real state was computed for lanes_now.bend yet; and Lane.law, Alone.law, Open.law, Rest.law, Apart.law are open.
+ 16 The words of a header have the flags of the forks (simspirv, lanes_no_fork). In the state now, by lanes_words.bend.
+DECIDED: lanes_now.bend is the text of the state. Points 2 to 11 and 16 are in it. Point 1: N.Owns.real, and M.Right is a premise with a name and without an owner.
+A REAL STATE: lanes_real_now.bend computes N.State, M.Fits and M.Answered for 4 lanes: the program on the first one, three free lanes with pieces that they have not used. 1920 of 1920.
+ It has no offer, no helper at work, no value that was said and no stop. So those clauses are not shown to hold together yet.
+NOT IN THE TEXT YET: the ground of stop (5990bb6d), where nobody writes before the turn ends.
+OPEN: Lane.law, Alone.law, Open.law, Apart.law, Right. Rest.law is proven by lanesboard (width.bend, rests), and not joined with its form here.
