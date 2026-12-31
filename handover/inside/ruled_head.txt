@@ -1,0 +1,706 @@
+# The frames that a run noted, as the rule of a run
+# =================================================
+#
+# FACT ruled: when a noted run (../../../../Compiler/Native/proofs/logged.bend) ends with a jump, left no mark, and each address that it noted is in the list as, then the run that may make a frame only at these addresses
+# (../../../../Compiler/Native/proofs/checked_hop.bend) goes on with the same function. FACT quiet: a function that only calls helpers and makes no frame runs the same with this rule. Made by handover/inside/ruled.py
+
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/passes.bend as P
+import ../../../../Compiler/Native/proofs/leg.bend as Leg
+import ../../../../Compiler/Native/proofs/hop.bend as Ho
+import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ../../../../Compiler/Native/proofs/checked_hop.bend as Hc
+import ../../../../Compiler/Native/proofs/logged.bend as Lg
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/lane_marked.bend as Mk
+import ../../../shared/roles/proofs/closed.bend as Cl
+import ./lanes_last.bend as La
+
+def Adrs() -> Data:
+  List<&2, Nat>
+
+def Funs() -> Data:
+  List<&2, Nt.Fun>
+
+def Words() -> Data:
+  List<&2, Nt.Wd>
+
+def Yes(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def Eq(+r: Nt.Res, +s: Nt.Res) -> Data:
+  {r == s : Nt.Res}
+
+# A function that makes no frame
+# ------------------------------
+
+def Fn.still(f: Nt.Fn, +us: Adrs()) -> Bool:
+  match f:
+    case Nt.Fn.rt{u}:
+      Ck.Among(us, u)
+    case _:
+      False{}
+
+STILL
+
+def Code.still(d: Maybe<&2, Nt.Fun>, +us: Adrs()) -> Bool:
+  match d:
+    case Some{Nt.Fun{_, _, c}}:
+      still(c, us)
+    case None{}:
+      True{}
+
+# each function of us calls only functions of ws and makes no frame
+def Each(us: Adrs(), +ws: Adrs(), +fs: Funs()) -> Data:
+  match us:
+    case Nil{}:
+      Unit
+    case Con{u, rest}:
+      Gc.And(Yes(Code.still(Nt.Fun.find(fs, Nt.Fn.rt{u}), ws)), Each(rest, ws, fs))
+
+def Stills(+us: Adrs(), +fs: Funs()) -> Data:
+  Each(us, us, fs)
+
+def each.if(z: Bool, +v: Nat, +u: Nat, +ws: Adrs(), +fs: Funs(), -b: Bool, +e: {Nat.is_eq(v, u) == z : Bool}, a: Yes(Code.still(Nt.Fun.find(fs, Nt.Fn.rt{v}), ws)), k: Yes(b) -> Yes(Code.still(Nt.Fun.find(fs, Nt.Fn.rt{u}), ws)), h: Yes(Bool.or(z, b))) -> Yes(Code.still(Nt.Fun.find(fs, Nt.Fn.rt{u}), ws)):
+  match z:
+    case True{}:
+      %K.eq.nat(v, u, e) : Yes(Code.still(Nt.Fun.find(fs, Nt.Fn.rt{_}), ws))
+      a
+    case False{}:
+      k(h)
+
+def each.at(us: Adrs(), +ws: Adrs(), +fs: Funs(), +u: Nat, a: Each(us, ws, fs), h: Yes(Ck.Among(us, u))) -> Yes(Code.still(Nt.Fun.find(fs, Nt.Fn.rt{u}), ws)):
+  match us a:
+    case Nil{} _:
+      K.ff(Yes(Code.still(Nt.Fun.find(fs, Nt.Fn.rt{u}), ws)), h)
+    case Con{+v, +rest} Tuple{b, c}:
+      each.if(Nat.is_eq(v, u), v, u, ws, fs, Ck.Among(rest, u), {==}, b, x => each.at(rest, ws, fs, u, c, x), h)
+
+def code.if(z: Bool, +c: Nt.Ins, +b: Nt.Ins, +us: Adrs(), e: {Nt.Fun.code.if(z, c) == Some{b} : Maybe<&2, Nt.Ins>}, w: Yes(still(c, us))) -> Yes(still(b, us)):
+  match z:
+    case True{}:
+      %K.some.inj(Nt.Ins, c, b, e) : Yes(still(_, us))
+      w
+    case False{}:
+      K.none.some(Nt.Ins, Yes(still(b, us)), b, e)
+
+def code.in(d: Maybe<&2, Nt.Fun>, +n: Nat, +b: Nt.Ins, +us: Adrs(), e: {Nt.Fun.code(d, n) == Some{b} : Maybe<&2, Nt.Ins>}, w: Yes(Code.still(d, us))) -> Yes(still(b, us)):
+  match d:
+    case Some{Nt.Fun{_, +m, +c}}:
+      code.if(Nat.is_eq(m, n), c, b, us, e, w)
+    case None{}:
+      K.none.some(Nt.Ins, Yes(still(b, us)), b, e)
+
+def helper.code(+fs: Funs(), +u: Nat, +n: Nat, +b: Nt.Ins, all: Stills(Lg.Helpers(), fs), hu: Yes(Ck.Among(Lg.Helpers(), u)), e: {Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), n) == Some{b} : Maybe<&2, Nt.Ins>}) -> Yes(still(b, Lg.Helpers())):
+  code.in(Nt.Fun.find(fs, Nt.Fn.rt{u}), n, b, Lg.Helpers(), e, each.at(Lg.Helpers(), Lg.Helpers(), fs, u, all, hu))
+
+# The rule changes no word that is read
+# -------------------------------------
+
+def Mw() -> Data:
+  Maybe<&2, Nt.Wd>
+
+def two(-A: Data, -B: Data, -C: Data, -f: A -> B -> C, -a: A, -a2: A, -b: B, -b2: B, e: {a == a2 : A}, g: {b == b2 : B}) -> {f(a)(b) == f(a2)(b2) : C}:
+  %e : {f(a)(b) == f(_)(b2) : C}
+  %g : {f(a)(b) == f(a)(_) : C}
+  {==}
+
+def one.pick(-A: Data, b: Bool, e: Yes(b), -x: A, -y: A) -> {Bool.pick(A, b, x, y) == x : A}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      K.ff({Bool.pick(A, False{}, x, y) == x : A}, e)
+
+def ok.yes(+a: Nat) -> Yes(Nat.is_le(0n, a) && True{}):
+  K.and.i(Nat.is_le(0n, a), True{}, K.le.of_zero(a), {==})
+
+def ok.or(b: Bool, -c: Bool, e: Yes(b)) -> Yes(Bool.or(b, c)):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      K.ff(Yes(c), e)
+
+def mem.load(+as: Adrs(), +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat) -> {Ck.Mem.load(La.Frames.only(as), m, pages, w, i) == Nt.Mem.load(m, pages, w, i) : Mw()}:
+  one.pick(Mw(), Ck.Ok(La.Frames.only(as), Ck.Adr(w, i)), ok.or(Nat.is_le(0n, Ck.Adr(w, i)) && True{}, False{}, ok.yes(Ck.Adr(w, i))), Nt.Mem.load(m, pages, w, i), None{})
+
+def field.if(+as: Adrs(), ok: Bool, +m: Words(), +pages: Nat, w: Nt.Wd, +i: Nat) -> {Ck.Exp.field.if(La.Frames.only(as), ok, m, pages, w, i) == Nt.Exp.field.if(ok, m, pages, w, i) : Mw()}:
+  match ok w:
+    case False{} _:
+      {==}
+    case True{} Nt.Wd.ptr{+t, +d, +a, +u}:
+      mem.load(as, m, pages, Nt.Wd.ptr{t, d, a, u}, i)
+    case True{} Nt.Wd.ctor{_}:
+      {==}
+    case True{} Nt.Wd.odd{_}:
+      {==}
+    case True{} Nt.Wd.lab{_}:
+      {==}
+    case True{} Nt.Wd.rfl{}:
+      {==}
+    case True{} Nt.Wd.opq{}:
+      {==}
+    case True{} Nt.Wd.nil{}:
+      {==}
+    case True{} Nt.Wd.nat{_}:
+      {==}
+    case True{} Nt.Wd.word{_, _}:
+      {==}
+    case True{} Nt.Wd.u32{_}:
+      {==}
+    case True{} Nt.Wd.fun{_}:
+      {==}
+    case True{} Nt.Wd.exp{_}:
+      {==}
+    case True{} Nt.Wd.none{}:
+      {==}
+    case True{} Nt.Wd.hdr{_, _}:
+      {==}
+    case True{} Nt.Wd.fwd{_}:
+      {==}
+    case True{} Nt.Wd.adr{_}:
+      {==}
+    case True{} Nt.Wd.num{_}:
+      {==}
+    case True{} Nt.Wd.arr{_, _, _, _}:
+      {==}
+    case True{} Nt.Wd.flat{_, _}:
+      {==}
+    case True{} Nt.Wd.slot{_, _}:
+      {==}
+    case True{} Nt.Wd.raw{_}:
+      {==}
+
+def load.run(+as: Adrs(), +m: Words(), +pages: Nat, w: Mw(), +i: Nat) -> {Ck.Exp.load.run(La.Frames.only(as), m, pages, w, i) == Nt.Exp.load.run(m, pages, w, i) : Mw()}:
+  match w:
+    case Some{+x}:
+      mem.load(as, m, pages, x, i)
+    case None{}:
+      {==}
+
+def field.run(+as: Adrs(), +m: Words(), +pages: Nat, +k: List<&2, Word(8n)>, w: Mw(), +i: Nat) -> {Ck.Exp.field.run(La.Frames.only(as), m, pages, k, w, i) == Nt.Exp.field.run(m, pages, k, w, i) : Mw()}:
+  match w:
+    case Some{+x}:
+      field.if(as, Nt.Label.is(Nt.Wd.label(x), k) && Nat.is_lt(i, Nt.Wd.count(x)), m, pages, x, i)
+    case None{}:
+      {==}
+
+def place.byte(+as: Adrs(), +m: Words(), +pages: Nat, p: Nt.Place) -> {Ck.Mem.byte(La.Frames.only(as), m, pages, p) == Nt.Mem.byte(m, pages, p) : Mw()}:
+  match p:
+    case Nt.Place{+a, +i}:
+      Equal.cong(Mw(), Mw(), z => Nt.Raw.get(z, i), Ck.Mem.load(La.Frames.only(as), m, pages, Nt.Wd.adr{a}, 0n), Nt.Mem.load(m, pages, Nt.Wd.adr{a}, 0n), mem.load(as, m, pages, Nt.Wd.adr{a}, 0n))
+
+def byte.run(+as: Adrs(), +m: Words(), +pages: Nat, a: Mw(), x: Mw()) -> {Ck.Exp.byte.run(La.Frames.only(as), m, pages, a, x) == Nt.Exp.byte.run(m, pages, a, x) : Mw()}:
+  match a x:
+    case None{} _:
+      {==}
+    case Some{Nt.Wd.ptr{_, _, _, _}} _:
+      {==}
+    case Some{Nt.Wd.ctor{_}} _:
+      {==}
+    case Some{Nt.Wd.odd{_}} _:
+      {==}
+    case Some{Nt.Wd.lab{_}} _:
+      {==}
+    case Some{Nt.Wd.rfl{}} _:
+      {==}
+    case Some{Nt.Wd.opq{}} _:
+      {==}
+    case Some{Nt.Wd.nil{}} _:
+      {==}
+    case Some{Nt.Wd.nat{_}} _:
+      {==}
+    case Some{Nt.Wd.word{_, _}} _:
+      {==}
+    case Some{Nt.Wd.u32{_}} _:
+      {==}
+    case Some{Nt.Wd.fun{_}} _:
+      {==}
+    case Some{Nt.Wd.exp{_}} _:
+      {==}
+    case Some{Nt.Wd.none{}} _:
+      {==}
+    case Some{Nt.Wd.hdr{_, _}} _:
+      {==}
+    case Some{Nt.Wd.fwd{_}} _:
+      {==}
+    case Some{Nt.Wd.num{_}} _:
+      {==}
+    case Some{Nt.Wd.arr{_, _, _, _}} _:
+      {==}
+    case Some{Nt.Wd.flat{_, _}} _:
+      {==}
+    case Some{Nt.Wd.slot{_, _}} _:
+      {==}
+    case Some{Nt.Wd.raw{_}} _:
+      {==}
+    case Some{Nt.Wd.adr{_}} None{}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.ptr{_, _, _, _}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.ctor{_}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.odd{_}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.lab{_}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.rfl{}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.opq{}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.nil{}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.nat{_}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.word{_, _}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.u32{_}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.fun{_}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.exp{_}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.none{}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.hdr{_, _}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.fwd{_}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.adr{_}}:
+      {==}
+    case Some{Nt.Wd.adr{+b}} Some{Nt.Wd.num{+n}}:
+      place.byte(as, m, pages, Nt.Place.of(n, b))
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.arr{_, _, _, _}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.flat{_, _}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.slot{_, _}}:
+      {==}
+    case Some{Nt.Wd.adr{_}} Some{Nt.Wd.raw{_}}:
+      {==}
+
+def exp.run(+as: Adrs(), e: Nt.Exp, +ls: Words(), +m: Words(), +gs: Words(), +pages: Nat) -> {Ck.Exp.run(La.Frames.only(as), e, ls, m, gs, pages) == Nt.Exp.run(e, ls, m, gs, pages) : Mw()}:
+  match e:
+    case Nt.Exp.loc{_}:
+      {==}
+    case Nt.Exp.imm{_}:
+      {==}
+    case Nt.Exp.reg{_}:
+      {==}
+    case Nt.Exp.load{+x, +i}:
+      Equal.trans(Mw(), Ck.Exp.run(La.Frames.only(as), Nt.Exp.load{x, i}, ls, m, gs, pages), Nt.Exp.load.run(m, pages, Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), i), Nt.Exp.run(Nt.Exp.load{x, i}, ls, m, gs, pages), load.run(as, m, pages, Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), i),
+        Equal.cong(Mw(), Mw(), z => Nt.Exp.load.run(m, pages, z, i), Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), Nt.Exp.run(x, ls, m, gs, pages), exp.run(as, x, ls, m, gs, pages)))
+    case Nt.Exp.field{+k, +x, +i}:
+      Equal.trans(Mw(), Ck.Exp.run(La.Frames.only(as), Nt.Exp.field{k, x, i}, ls, m, gs, pages), Nt.Exp.field.run(m, pages, k, Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), i), Nt.Exp.run(Nt.Exp.field{k, x, i}, ls, m, gs, pages), field.run(as, m, pages, k, Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), i),
+        Equal.cong(Mw(), Mw(), z => Nt.Exp.field.run(m, pages, k, z, i), Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), Nt.Exp.run(x, ls, m, gs, pages), exp.run(as, x, ls, m, gs, pages)))
+    case Nt.Exp.byte{+x, +y}:
+      Equal.trans(Mw(), Ck.Exp.run(La.Frames.only(as), Nt.Exp.byte{x, y}, ls, m, gs, pages), Nt.Exp.byte.run(m, pages, Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), y, ls, m, gs, pages)), Nt.Exp.run(Nt.Exp.byte{x, y}, ls, m, gs, pages),
+        byte.run(as, m, pages, Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), y, ls, m, gs, pages)),
+        two(Mw(), Mw(), Mw(), a => b => Nt.Exp.byte.run(m, pages, a, b), Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), Nt.Exp.run(x, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), y, ls, m, gs, pages), Nt.Exp.run(y, ls, m, gs, pages), exp.run(as, x, ls, m, gs, pages), exp.run(as, y, ls, m, gs, pages)))
+    case Nt.Exp.op{+o, +x, +y}:
+      two(Mw(), Mw(), Mw(), a => b => Nt.Exp.op.run(o, a, b), Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), Nt.Exp.run(x, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), y, ls, m, gs, pages), Nt.Exp.run(y, ls, m, gs, pages), exp.run(as, x, ls, m, gs, pages), exp.run(as, y, ls, m, gs, pages))
+    case Nt.Exp.if{+o, +x, +y, +a, +b}:
+      Equal.trans(Mw(), Ck.Exp.run(La.Frames.only(as), Nt.Exp.if{o, x, y, a, b}, ls, m, gs, pages), Nt.Exp.if.run(Nt.Exp.test.run(o, Nt.Exp.run(x, ls, m, gs, pages), Nt.Exp.run(y, ls, m, gs, pages)), Ck.Exp.run(La.Frames.only(as), a, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), b, ls, m, gs, pages)), Nt.Exp.run(Nt.Exp.if{o, x, y, a, b}, ls, m, gs, pages),
+        two(Mw(), Mw(), Mw(), u => v => Nt.Exp.if.run(Nt.Exp.test.run(o, u, v), Ck.Exp.run(La.Frames.only(as), a, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), b, ls, m, gs, pages)), Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), Nt.Exp.run(x, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), y, ls, m, gs, pages), Nt.Exp.run(y, ls, m, gs, pages), exp.run(as, x, ls, m, gs, pages), exp.run(as, y, ls, m, gs, pages)),
+        two(Mw(), Mw(), Mw(), u => v => Nt.Exp.if.run(Nt.Exp.test.run(o, Nt.Exp.run(x, ls, m, gs, pages), Nt.Exp.run(y, ls, m, gs, pages)), u, v), Ck.Exp.run(La.Frames.only(as), a, ls, m, gs, pages), Nt.Exp.run(a, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), b, ls, m, gs, pages), Nt.Exp.run(b, ls, m, gs, pages), exp.run(as, a, ls, m, gs, pages), exp.run(as, b, ls, m, gs, pages)))
+
+def exp.runs(+as: Adrs(), es: List<&2, Nt.Exp>, +ls: Words(), +m: Words(), +gs: Words(), +pages: Nat) -> {Ck.Exp.runs(La.Frames.only(as), es, ls, m, gs, pages) == Nt.Exp.runs(es, ls, m, gs, pages) : Maybe<&2, Words()>}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{+e, +rest}:
+      two(Mw(), Maybe<&2, Words()>, Maybe<&2, Words()>, a => b => Nt.Wds.cons(a, b), Ck.Exp.run(La.Frames.only(as), e, ls, m, gs, pages), Nt.Exp.run(e, ls, m, gs, pages), Ck.Exp.runs(La.Frames.only(as), rest, ls, m, gs, pages), Nt.Exp.runs(rest, ls, m, gs, pages), exp.run(as, e, ls, m, gs, pages), exp.runs(as, rest, ls, m, gs, pages))
+
+def state.exp(+as: Adrs(), s: Nt.State, +e: Nt.Exp, +ls: Words()) -> {Ck.State.exp(La.Frames.only(as), s, e, ls) == Nt.State.exp(s, e, ls) : Mw()}:
+  match s:
+    case Nt.State{+m, +gs, +pages, _, _}:
+      exp.run(as, e, ls, m, gs, pages)
+
+def state.exps(+as: Adrs(), s: Nt.State, +es: List<&2, Nt.Exp>, +ls: Words()) -> {Ck.State.exps(La.Frames.only(as), s, es, ls) == Nt.State.exps(s, es, ls) : Maybe<&2, Words()>}:
+  match s:
+    case Nt.State{+m, +gs, +pages, _, _}:
+      exp.runs(as, es, ls, m, gs, pages)
+
+def state.test(+as: Adrs(), +s: Nt.State, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +ls: Words()) -> {Ck.State.test(La.Frames.only(as), s, o, x, y, ls) == Nt.State.test(s, o, x, y, ls) : Maybe<&2, Bool>}:
+  match s:
+    case Nt.State{+m, +gs, +pages, _, _}:
+      two(Mw(), Mw(), Maybe<&2, Bool>, a => b => Nt.Exp.test.run(o, a, b), Ck.Exp.run(La.Frames.only(as), x, ls, m, gs, pages), Nt.Exp.run(x, ls, m, gs, pages), Ck.Exp.run(La.Frames.only(as), y, ls, m, gs, pages), Nt.Exp.run(y, ls, m, gs, pages), exp.run(as, x, ls, m, gs, pages), exp.run(as, y, ls, m, gs, pages))
+
+def state.store(+as: Adrs(), +s: Nt.State, +a: Nat, +w: Nt.Wd) -> {Ck.State.store(La.Frames.only(as), s, a, w) == Nt.State.store(s, a, w) : Maybe<&2, Nt.State>}:
+  one.pick(Maybe<&2, Nt.State>, Ck.Put.ok(La.Frames.only(as), a), ok.yes(a), Nt.State.store(s, a, w), None{})
+
+def state.put.of(+as: Adrs(), w: Mw(), +s: Nt.State, +a: Nat) -> {Ck.State.put.of(La.Frames.only(as), w, s, a) == Nt.State.put.of(w, s, a) : Maybe<&2, Nt.State>}:
+  match w:
+    case Some{+x}:
+      state.store(as, s, a, x)
+    case None{}:
+      {==}
+
+def state.put(+as: Adrs(), +s: Nt.State, p: Nt.Place, +b: Word(8n)) -> {Ck.State.put(La.Frames.only(as), s, p, b) == Nt.State.put(s, p, b) : Maybe<&2, Nt.State>}:
+  match p:
+    case Nt.Place{+a, +i}:
+      state.put.of(as, Nt.Raw.put(i, Nt.State.get(s, a), b), s, a)
+
+def place.same(-a: Mw(), -a2: Mw(), -x: Mw(), -x2: Mw(), e: {a == a2 : Mw()}, g: {x == x2 : Mw()}) -> {Nt.Wd.place(a, x) == Nt.Wd.place(a2, x2) : Maybe<&2, Nt.Place>}:
+  two(Mw(), Mw(), Maybe<&2, Nt.Place>, u => v => Nt.Wd.place(u, v), a, a2, x, x2, e, g)
+
+# A new cell
+# ----------
+
+def puts.ok(+as: Adrs(), +a: Nat, n: Nat) -> Yes(Ck.Puts.ok(La.Frames.only(as), a, n)):
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      K.and.i(Ck.Put.ok(La.Frames.only(as), Nat.add(p, a)), Ck.Puts.ok(La.Frames.only(as), a, p), ok.yes(Nat.add(p, a)), puts.ok(as, a, p))
+
+def cell.if(+as: Adrs(), +s: Nt.State, +t: Nt.Cell, +ws: Words(), f: Yes(Ck.Fork.ok(La.Frames.only(as), t, Ck.State.next(s)))) -> {Ck.State.cell(La.Frames.only(as), s, t, ws) == Nt.State.cell(s, t, ws) : Nt.Made}:
+  %Equal.sym(Bool, Ck.Fork.ok(La.Frames.only(as), t, Ck.State.next(s)), True{}, f) : {Bool.pick(Nt.Made, _ && Ck.Puts.ok(La.Frames.only(as), Ck.State.next(s), List.length(&2, Nt.Wd, ws)), Nt.State.cell(s, t, ws), Nt.Made.wrong{}) == Nt.State.cell(s, t, ws) : Nt.Made}
+  %Equal.sym(Bool, Ck.Puts.ok(La.Frames.only(as), Ck.State.next(s), List.length(&2, Nt.Wd, ws)), True{}, puts.ok(as, Ck.State.next(s), List.length(&2, Nt.Wd, ws))) : {Bool.pick(Nt.Made, _, Nt.State.cell(s, t, ws), Nt.Made.wrong{}) == Nt.State.cell(s, t, ws) : Nt.Made}
+  {==}
+
+def fork.no(+as: Adrs(), t: Nt.Cell, +a: Nat, no: Yes(Bool.not(Mk.is_frame(t)))) -> Yes(Ck.Fork.ok(La.Frames.only(as), t, a)):
+  match t:
+    case Nt.Cell.frame{}:
+      K.ff(Yes(Ck.Among(as, a)), no)
+    case Nt.Cell.ctor{_, _}:
+      {==}
+    case Nt.Cell.pair{_}:
+      {==}
+    case Nt.Cell.con{}:
+      {==}
+    case Nt.Cell.fun{}:
+      {==}
+    case Nt.Cell.exp{}:
+      {==}
+
+def cell.still(+as: Adrs(), +s: Nt.State, +t: Nt.Cell, +ws: Words(), no: Yes(Bool.not(Mk.is_frame(t)))) -> {Ck.State.cell(La.Frames.only(as), s, t, ws) == Nt.State.cell(s, t, ws) : Nt.Made}:
+  cell.if(as, s, t, ws, fork.no(as, t, Ck.State.next(s), no))
+
+def Made.adr(r: Nt.Made) -> Nat:
+  match r:
+    case Nt.Made{w, _}:
+      Ck.Adr(w, 0n)
+    case Nt.Made.wrong{}:
+      0n
+
+def Is.made(r: Nt.Made) -> Bool:
+  match r:
+    case Nt.Made{_, _}:
+      True{}
+    case Nt.Made.wrong{}:
+      False{}
+
+def next.if(ok: Bool, +t: Nt.Cell, +ws: Words(), +h: Nat, +m: Words(), +gs: Words(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +w: Nt.Wd, +s2: Nt.State, e: {Nt.State.cell.if(ok, t, ws, h, m, gs, pages, max, oks) == Nt.Made{w, s2} : Nt.Made}) -> {h == Ck.Adr(w, 0n) : Nat}:
+  match ok:
+    case True{}:
+      Equal.cong(Nt.Made, Nat, r => Made.adr(r), Nt.State.cell.if(True{}, t, ws, h, m, gs, pages, max, oks), Nt.Made{w, s2}, e)
+    case False{}:
+      K.ft({h == Ck.Adr(w, 0n) : Nat}, Equal.sym(Bool, False{}, True{}, Equal.cong(Nt.Made, Bool, r => Is.made(r), Nt.Made.wrong{}, Nt.Made{w, s2}, e)))
+
+def wrong.not(-X: Type, +w: Nt.Wd, +s2: Nt.State, e: {Nt.Made.wrong{} == Nt.Made{w, s2} : Nt.Made}) -> X:
+  K.ft(X, Equal.sym(Bool, False{}, True{}, Equal.cong(Nt.Made, Bool, r => Is.made(r), Nt.Made.wrong{}, Nt.Made{w, s2}, e)))
+
+def next.adr(s: Nt.State, +t: Nt.Cell, +ws: Words(), +w: Nt.Wd, +s2: Nt.State, e: {Nt.State.cell(s, t, ws) == Nt.Made{w, s2} : Nt.Made}) -> {Ck.State.next(s) == Ck.Adr(w, 0n) : Nat}:
+  match s:
+    case Nt.State{+m, Nil{}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.ptr{_, _, _, _}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.ctor{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.odd{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.lab{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.rfl{}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.opq{}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.nil{}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.nat{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.word{_, _}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.u32{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.fun{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.exp{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.none{}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.hdr{_, _}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.fwd{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.adr{+h}, +gs}, +pages, +max, +oks}:
+      next.if(Nat.is_lt(Nt.Flat.at(), h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, ws), h), Nat.mul(pages, Nt.Page.words())) && Nt.Cell.fits(t, List.length(&2, Nt.Wd, ws), ws), t, ws, h, m, gs, pages, max, oks, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.num{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.arr{_, _, _, _}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.flat{_, _}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.slot{_, _}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+    case Nt.State{+m, Con{Nt.Wd.raw{_}, _}, +pages, +max, +oks}:
+      wrong.not({0n == Ck.Adr(w, 0n) : Nat}, w, s2, e)
+
+def fork.at(+as: Adrs(), t: Nt.Cell, +a: Nat, +b: Nat, e: {a == b : Nat}, f: Yes(Ck.Fork.ok(La.Frames.only(as), t, b))) -> Yes(Ck.Fork.ok(La.Frames.only(as), t, a)):
+  %Equal.sym(Nat, a, b, e) : Yes(Ck.Fork.ok(La.Frames.only(as), t, _))
+  f
+
+def cell.rule(+as: Adrs(), +s: Nt.State, +t: Nt.Cell, +ws: Words(), +w: Nt.Wd, +s2: Nt.State, +e: {Nt.State.cell(s, t, ws) == Nt.Made{w, s2} : Nt.Made}, f: Yes(Ck.Fork.ok(La.Frames.only(as), t, Ck.Adr(w, 0n)))) -> {Ck.State.cell(La.Frames.only(as), s, t, ws) == Nt.Made{w, s2} : Nt.Made}:
+  Equal.trans(Nt.Made, Ck.State.cell(La.Frames.only(as), s, t, ws), Nt.State.cell(s, t, ws), Nt.Made{w, s2}, cell.if(as, s, t, ws, fork.at(as, t, Ck.State.next(s), Ck.Adr(w, 0n), next.adr(s, t, ws, w, s2, e), f)), e)
+
+def cell.pick(b: Bool, -r: Nt.Made, e: {r == Nt.Made.wrong{} : Nt.Made}) -> {Bool.pick(Nt.Made, b, r, Nt.Made.wrong{}) == Nt.Made.wrong{} : Nt.Made}:
+  match b:
+    case True{}:
+      e
+    case False{}:
+      {==}
+
+def cell.wrong(+as: Adrs(), +s: Nt.State, +t: Nt.Cell, +ws: Words(), e: {Nt.State.cell(s, t, ws) == Nt.Made.wrong{} : Nt.Made}) -> {Ck.State.cell(La.Frames.only(as), s, t, ws) == Nt.Made.wrong{} : Nt.Made}:
+  cell.pick(Ck.Cell.ok(La.Frames.only(as), t, Ck.State.next(s), List.length(&2, Nt.Wd, ws)), Nt.State.cell(s, t, ws), e)
+
+# Where a noted run ends
+# ----------------------
+
+# the run ends with a jump, noted only addresses of as, and left no mark
+def Lands.ws(ws: Words(), +as: Adrs()) -> Data:
+  match ws:
+    case Con{Nt.Wd.adr{+a}, rest}:
+      Gc.And(Yes(Ck.Among(as, a)), Lands.ws(rest, as))
+    case Con{Nt.Wd.fun{_}, _}:
+      Unit
+    case Con{Nt.Wd.none{}, _}:
+      Unit
+    case _:
+      Empty
+
+def Lands.at(n: Nat, +ws: Words(), +as: Adrs()) -> Data:
+  match n:
+    case 0n:
+      Empty
+    case 1n+_:
+      Lands.ws(ws, as)
+
+def Lands.wd(w: Nt.Wd, +as: Adrs()) -> Data:
+  match w:
+    case Nt.Wd.flat{+ws, n}:
+      Lands.at(n, ws, as)
+    case _:
+      Empty
+
+def Lands(r: Nt.Res, +as: Adrs()) -> Data:
+  match r:
+    case Nt.Res.ret{w, _}:
+      Lands.wd(w, as)
+    case Nt.Res.trap{}:
+      Empty
+    case Nt.Res.more{}:
+      Empty
+    case Nt.Res.wrong{}:
+      Empty
+
+# the function that comes, when the program has it with so many words
+def Hop.goto(+p: Nat, us: Words(), +s: Nt.State, +fs: Funs()) -> Nt.Res:
+  match us:
+    case Con{+x, +ws}:
+      Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), _ => Ho.tail(p, Ho.Name(Nt.Wd.fn(x)), ws, s))
+    case Nil{}:
+      Nt.Res.wrong{}
+
+def Hop.fun(+p: Nat, us: Words(), +s: Nt.State, +fs: Funs()) -> Nt.Res:
+  match us:
+    case Con{Nt.Wd.fun{+f}, +ws}:
+      Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), _ => Ho.tail(p, f, ws, s))
+    case Con{Nt.Wd.none{}, +ws}:
+      Hop.goto(p, ws, s, fs)
+    case _:
+      Nt.Res.wrong{}
+
+def Hop.at(n: Nat, +ws: Words(), +s: Nt.State, +fs: Funs()) -> Nt.Res:
+  match n:
+    case 0n:
+      Nt.Res.ret{Nt.Wd.flat{ws, 0n}, s}
+    case 1n+(+p):
+      Hop.fun(p, ws, s, fs)
+
+def Hop.wd(w: Nt.Wd, +s: Nt.State, +fs: Funs()) -> Nt.Res:
+  match w:
+    case Nt.Wd.flat{+ws, n}:
+      Hop.at(n, ws, s, fs)
+    case w0:
+      Nt.Res.ret{w0, s}
+
+def Hop(r: Nt.Res, +fs: Funs()) -> Nt.Res:
+  match r:
+    case Nt.Res.ret{w, +s}:
+      Hop.wd(w, s, fs)
+    case r0:
+      r0
+
+def Hopd(r: Nt.Res, +fs: Funs()) -> Nt.Res:
+  Hop(Lg.Strip(r), fs)
+
+def note.at(n: Nat, +ws: Words(), +a: Nat, +as: Adrs(), h: Lands.wd(Lg.Note.at(n, a, ws), as)) -> Gc.And(Yes(Ck.Among(as, a)), Lands.wd(Nt.Wd.flat{ws, n}, as)):
+  match n:
+    case 0n:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case 1n+_:
+      h
+
+def note.wd(w: Nt.Wd, +a: Nat, +as: Adrs(), h: Lands.wd(Lg.Note.wd(w, a), as)) -> Gc.And(Yes(Ck.Among(as, a)), Lands.wd(w, as)):
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.ctor{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.odd{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.lab{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.rfl{}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.opq{}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.nil{}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.nat{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.word{_, _}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.u32{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.fun{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.exp{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.none{}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.hdr{_, _}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.fwd{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.adr{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.num{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.arr{_, _, _, _}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.flat{+ws, +n}:
+      note.at(n, ws, a, as, h)
+    case Nt.Wd.slot{_, _}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Wd.raw{_}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+
+def note(r: Nt.Res, +a: Nat, +as: Adrs(), h: Lands(Lg.Note(r, a), as)) -> Gc.And(Yes(Ck.Among(as, a)), Lands(r, as)):
+  match r:
+    case Nt.Res.ret{+w, _}:
+      note.wd(w, a, as, h)
+    case Nt.Res.trap{}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Res.wrong{}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+    case Nt.Res.more{}:
+      Empty.absurd(Gc.And(Yes(Ck.Among(as, a)), Empty), h)
+
+def Pair.first.of(-r: Nt.Res, -a: Nat, -as: Adrs(), h: Gc.And(Yes(Ck.Among(as, a)), Lands(r, as))) -> Yes(Ck.Among(as, a)):
+  (x, _) = h
+  x
+
+def note.first(+r: Nt.Res, +a: Nat, +as: Adrs(), h: Lands(Lg.Note(r, a), as)) -> Yes(Ck.Among(as, a)):
+  Pair.first.of(r, a, as, note(r, a, as, h))
+
+def rest.of(-r: Nt.Res, -a: Nat, -as: Adrs(), h: Gc.And(Yes(Ck.Among(as, a)), Lands(r, as))) -> Lands(r, as):
+  (_, x) = h
+  x
+
+def note.rest(+r: Nt.Res, +a: Nat, +as: Adrs(), h: Lands(Lg.Note(r, a), as)) -> Lands(r, as):
+  rest.of(r, a, as, note(r, a, as, h))
+
+def mark.at(-X: Data, n: Nat, +ws: Words(), +as: Adrs(), h: Lands.wd(Lg.Mark.at(n, ws), as)) -> X:
+  match n:
+    case 0n:
+      Empty.absurd(X, h)
+    case 1n+_:
+      Empty.absurd(X, h)
+
+def mark.wd(-X: Data, w: Nt.Wd, +as: Adrs(), h: Lands.wd(Lg.Mark.wd(w), as)) -> X:
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Empty.absurd(X, h)
+    case Nt.Wd.ctor{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.odd{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.lab{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.rfl{}:
+      Empty.absurd(X, h)
+    case Nt.Wd.opq{}:
+      Empty.absurd(X, h)
+    case Nt.Wd.nil{}:
+      Empty.absurd(X, h)
+    case Nt.Wd.nat{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.word{_, _}:
+      Empty.absurd(X, h)
+    case Nt.Wd.u32{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.fun{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.exp{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.none{}:
+      Empty.absurd(X, h)
+    case Nt.Wd.hdr{_, _}:
+      Empty.absurd(X, h)
+    case Nt.Wd.fwd{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.adr{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.num{_}:
+      Empty.absurd(X, h)
+    case Nt.Wd.arr{_, _, _, _}:
+      Empty.absurd(X, h)
+    case Nt.Wd.flat{+ws, +n}:
+      mark.at(X, n, ws, as, h)
+    case Nt.Wd.slot{_, _}:
+      Empty.absurd(X, h)
+    case Nt.Wd.raw{_}:
+      Empty.absurd(X, h)
+
+def mark.no(-X: Data, r: Nt.Res, +as: Adrs(), h: Lands(Lg.Mark(r), as)) -> X:
+  match r:
+    case Nt.Res.ret{+w, _}:
+      mark.wd(X, w, as, h)
+    case Nt.Res.trap{}:
+      Empty.absurd(X, h)
+    case Nt.Res.wrong{}:
+      Empty.absurd(X, h)
+    case Nt.Res.more{}:
+      Empty.absurd(X, h)
+
+def fork.yes(+as: Adrs(), t: Nt.Cell, +w: Nt.Wd, +r: Nt.Res, h: Lands(Lg.Log(t, w, r), as)) -> Yes(Ck.Fork.ok(La.Frames.only(as), t, Ck.Adr(w, 0n))):
+  match t:
+    case Nt.Cell.frame{}:
+      note.first(r, Ck.Adr(w, 0n), as, h)
+    case Nt.Cell.ctor{_, _}:
+      {==}
+    case Nt.Cell.pair{_}:
+      {==}
+    case Nt.Cell.con{}:
+      {==}
+    case Nt.Cell.fun{}:
+      {==}
+    case Nt.Cell.exp{}:
+      {==}
+
