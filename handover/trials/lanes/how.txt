@@ -11,3 +11,7 @@ REAL STATES OF THE LANES, for each text of the state (lanes_now.bend, lanes_stat
  9  BOOT=1: a line for each dispatch in mode none, off or stop: status, words 1 to 5, pages, the two words before the frames that the lane watches, and the words of the first lane that are not 0
 10  POKE epoch, with EPOCH=4294967294: all lanes of the run move to that epoch
 11  How many steps the first lane takes when it goes back to its place: SAVE=FOLDER with CHECK=1 writes the buffers before it, then python3 steps.py X.spirv FOLDER T GROUPS (T: turns less 1; 1 group, else it takes an offer)
+12  look.rs is for the shader of 9523abe4 now. Its numbers of the mode are those of the older one, and 5 is the mode new (the first line with `mode`). For an older shader take look.rs of d2d44b7c
+13  "J ..": what the premises of lanes_jumps.bend ask, at a call: 44 against the count of all entries, results that were heard, a call that the first lane runs itself. "MAKE": frames before the checkpoint
+    "CK stop: where it starts" may be FALSE: it is true only when the stop begins, and the collection moves these words
+14  STEP=1: a line for each dispatch while the mode is new, and LEARNT when it ends

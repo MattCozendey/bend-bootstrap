@@ -13,7 +13,7 @@ unsafe fn look(h: &Host, n: u64, groups: u64, st: u32) -> R<()> {
     let m = |l: u64, i: u64| c(l, rel + i);
     let hit = |k: &str, s: String| SEEN.with(|x| { let mut x = x.borrow_mut(); let e = x.entry(k.into()).or_insert(0); *e += 1; if *e <= 2 { eprintln!("CASE {k} | dispatch {n} of {groups} lanes: {s}") } });
     let is = |k: &str, ok: bool, s: String| { hit(&format!("asked: {k}"), String::new()); if !ok { hit(&format!("FALSE {k}"), s) } };
-    let (mode, epoch, next) = (m(0, 49), m(0, 47), m(0, 48));
+    let (mode, epoch, next) = ([5u32, 3, 0, 1, 2, 4, 9, 9][m(0, 49).min(7) as usize], m(0, 47), m(0, 48));
     let mut w = groups.min(64).next_power_of_two(); if w > groups { w /= 2 }
     let poke = std::env::var("POKE").unwrap_or_default();
     let put = |l: u64, i: u64, x: u32| -> R<()> {
@@ -29,6 +29,36 @@ unsafe fn look(h: &Host, n: u64, groups: u64, st: u32) -> R<()> {
     };
     let after: u64 = std::env::var("AFTER").ok().and_then(|x| x.parse().ok()).unwrap_or(0);
     let may = !DONE.with(|d| d.get()) && !poke.is_empty() && n > after && st == 0;
+    if mode < 3 && st == 0 && c(0, 9) == 1 && m(0, 124) != 0 {
+        // the chain of frames of the first lane, from the last one that it watches, or from the words of its locals
+        let g0 = m(0, 124); let (start, old, top, hp) = (c(0, 40), c(0, 42), c(0, 24), c(0, 16));
+        if m(0, 20) > 0 && m(0, 119) == 0 { let mut a = one(1, c(0, 54) as u64 / 4 - 1918 + 2 * (m(0, 20) as u64 - 1))?; let (mut low, mut high) = (0, 0);
+            for _ in 0..400 { if a < 0x2000 { break } if a < g0 { low += 1 } else { high += 1 } a = one(1, a as u64 / 4 + 2)?; }
+            hit(&format!("MAKE mode {mode}, a checkpoint{}", if m(0, 86) == 0 && epoch < 2 { ", first" } else { "" }), format!("epoch {epoch} frames before it {low}, behind it {high}, start {start:#x} hp {hp:#x} old {old:#x} top {top:#x} ground {g0:#x}"));
+            if low > 0 { hit(&format!("MAKE mode {mode}: frames before the checkpoint"), format!("epoch {epoch}: {low} before, {high} behind")) } } }
+    if st == 0 { for l in 1..lanes { if m(l, 47) == epoch && m(l, 17) == 0 { is("FREE a free lane has 44 = 45 = 0", m(l, 44) == 0 && m(l, 45) == 0, format!("lane {l} of {w}: 20 {} 44 {} 45 {} 21 {} mode {mode}", m(l, 20), m(l, 44), m(l, 45), m(l, 21))) } }
+        for l in 0..lanes { if c(l, 40) != 0 && c(l, 54) != 0 && (l == 0 || m(l, 47) == epoch && m(l, 86) == epoch + 1) && mode == 2 { is("FREE base of lane 0, whole pages", (l > 0 || c(l, 54) == 0x2000) && c(l, 28) & 0xffff == 0, format!("lane {l}: base {:#x} end {:#x}", c(l, 54), c(l, 28))) } } }
+    thread_local! { static WAS: std::cell::Cell<u32> = std::cell::Cell::new(9); }
+    if std::env::var("STEP").is_ok() && mode == 5 && c(0, 9) == 1 { let p = c(0, 6) as u64; eprintln!("STEP {n}: status {st} pc {p} code {:x?} hp {:#x} fp {} bottom {:x?} locals {:x?}", (0..4).map(|i| one(3, p + i)).collect::<R<Vec<_>>>()?, c(0, 16), c(0, 7), (0..4).map(|i| one(1, i + c(0, 54) as u64 / 4 - 1924)).collect::<R<Vec<_>>>()?, (0..12).map(|i| c(0, 2 * c(0, 7) as u64 + i)).collect::<Vec<_>>()) }
+    if WAS.with(|x| x.replace(mode)) == 5 && mode != 5 { eprintln!("LEARNT {n}: mode {mode} entries {} pc {} fp {} status {st} hp {:#x} start {:#x} turns done {} locals {:x?}", m(0, 20), c(0, 6), c(0, 7), c(0, 16), c(0, 40), c(0, 13), (0..12).map(|i| c(0, 2 * c(0, 7) as u64 + i)).collect::<Vec<_>>()) }
+    if mode != 5 && h.bufs[2].pages > 0 && one(2, 0)? != 0 { hit("ARR arrays are there", format!("mode {mode} 17 {} 119 {:#x} words {} {} {}", m(0, 17), m(0, 119), one(2, 0)?, one(2, 1)?, one(2, 2)?));
+        if mode == 2 { hit("ARR in mode many", format!("17 {} 119 {:#x} entries {} given {}", m(0, 17), m(0, 119), m(0, 20), m(0, 44)));
+            if m(0, 119) != 0 { hit("ARR the first lane is parked", format!("17 {} entries {}", m(0, 17), m(0, 20))); if m(0, 17) == 1 { hit("ARR the first lane is parked and works for an offer", format!("own {:#x} entries {}", m(0, 102), m(0, 20))) } } } }
+    if mode == 2 && st == 0 {
+        let run = |k: u64| m(k, 47) == epoch && (m(k, 17) == 1 || m(k, 17) == 4) && (k > 0 || m(0, 119) != 0);
+        let mut want: Vec<u32> = vec![];
+        if m(0, 119) == 0 { for i in 0..m(0, 20).min(8) as u64 { want.push(m(0, 64 + 2 * i)) } }
+        else { let p = m(0, 119) as u64 / 4 + 2 * two as u64; let k = one(1, p + 32)?.min(8) as u64; for i in 0..k { want.push(one(1, p + 2 * i)?) } }
+        for k in 0..lanes { if run(k) { for i in 1..m(k, 20).min(8) as u64 { want.push(m(k, 64 + 2 * i)) }
+            let mut r = m(k, 64); let mut c2 = 0;
+            while r != 0 && c2 < 64 { c2 += 1; let q = r as u64 / 4; if one(1, q + 6)? == 0 && one(1, q + 7)? == 0 { break }
+                want.push(r); let p = one(1, q + 8)? as u64 / 4; let e = one(1, p)?.min(8) as u64; for i in 0..e { want.push(one(1, p + 6 + 4 * i)?) } r = one(1, p + 6)?; if one(1, p + 7)? != 3 { break } } } }
+        if std::env::var("TREE").is_ok() && n < 45 { let p = m(0, 119) as u64 / 4 + 2 * two as u64; let mut xs = vec![]; if m(0, 119) != 0 { for i in 0..40 { xs.push(one(1, p + i)?) } }
+            eprintln!("TREE {n}: lane 0 17 {} 20 {} 119 {:#x} 120 {:#x} place {xs:x?} program {:x?} works {:x?}", m(0, 17), m(0, 20), m(0, 119), m(0, 120), (0..m(0, 20).min(8) as u64).map(|i| (m(0, 64 + 2 * i), m(0, 65 + 2 * i))).collect::<Vec<_>>(), (1..w).filter(|&k| run(k)).map(|k| m(k, 64)).collect::<Vec<_>>()) }
+        for k in 0..lanes { if run(k) && !want.contains(&m(k, 64)) { let r = m(k, 64); let q = r as u64 / 4;
+            hit(if one(1, q + 9)? | one(1, q + 10)? != 0 { "DROP a worker that nobody wants, and its record says so" } else { "DROP a worker that nobody wants, and its record does not say so" },
+                format!("lane {k} works for {r:#x} entries {} | lanes 20/44/45 {:?} want {want:x?}", m(k, 20), (0..w).map(|j| (m(j, 17), m(j, 20), m(j, 44), (0..m(j, 20).min(8) as u64).map(|i| (m(j, 64 + 2 * i), m(j, 65 + 2 * i))).collect::<Vec<_>>())).collect::<Vec<_>>())) } }
+    }
     // SAVE=FOLDER: the buffers after a dispatch in which the first lane is parked, idle, and what it waits for has come
     if let (Ok(dir), true) = (std::env::var("SAVE"), st == 0 && mode == 2 && m(0, 119) != 0 && !DONE.with(|d| d.get())) {
         let wt = m(0, 120) as u64 / 4;
@@ -49,7 +79,7 @@ unsafe fn look(h: &Host, n: u64, groups: u64, st: u32) -> R<()> {
         eprintln!("BOOT {n}: w {} mode {mode} epoch {epoch} status {} words1-5 {:?} pc {} sp {} | 34 {} 38 {} | start {:#x} hp {:#x} base {:#x} count {} kept {} | links {ls:?} bulk {:?}", if next == 0 { m(0, 82) } else { m(0, 83) }, c(0, 0), (1..6).map(|i| c(0, i)).collect::<Vec<_>>(), c(0, 6), c(0, 9), c(0, 34), c(0, 38), c(0, 40), c(0, 16), c(0, 54), mem(1920), mem(2), (96..100).map(|i| m(0, i)).collect::<Vec<_>>());
     }
     hit("dispatches", String::new()); if !poke.is_empty() && DONE.with(|d| d.get()) { hit(&format!("epoch {epoch}"), String::new()) }
-    hit(["mode none", "mode asked", "mode many", "mode off", "mode stop"][mode.min(4) as usize], String::new());
+    hit(["mode none", "mode asked", "mode many", "mode off", "mode stop", "mode new", "mode wrong"][mode.min(6) as usize], String::new());
     // what stands for all lanes
     is("the class is below 4", m(0, 100) < 4, format!("{}", m(0, 100)));
     is("asks is 0, 1 or 2", m(0, 123) < 3, format!("{}", m(0, 123)));
@@ -61,7 +91,18 @@ unsafe fn look(h: &Host, n: u64, groups: u64, st: u32) -> R<()> {
         if mode == 1 { is("ASK mode asked: status 4, word 3 is 1", q == 4 && c(0, 3) == 1 && a == 0, say.clone()) }
         if q == 4 { is("ASK status 4: one of the three", a != 0 || sh == 2 || mode == 1, say.clone()) }
         if q != 0 { is("ASK word 5 is 0 with a status", c(0, 5) == 0, say.clone()) }
-        if matches!(q, 1 | 2 | 3 | 6) { is("ASK status 1 2 3 6 only in mode none", mode == 0 && en == 0, say.clone()) }
+        if mode == 5 { is("NEW no entry, no checkpoint, no piece, one lane", en == 0 && m(0, 21) == 0 && m(0, 124) == 0 && m(0, 86) == 0 && m(0, 44) == 0 && m(0, 45) == 0, format!("20 {en} 124 {} 86 {} 44 {} 45 {}", m(0, 124), m(0, 86), m(0, 44), m(0, 45))) }
+        let (g0, hole, last) = (m(0, 124), m(0, 125), m(0, 127));
+        let ck = format!("mode {mode} 124 {g0:#x} 125 {hole:#x} 127 {last} pc {} 40 {:#x} 42 {:#x} 44 {:#x} 50 {:#x} 54 {:#x} 56 {:#x} regs {:x?} epoch {epoch} status {q}", c(0, 6), c(0, 40), c(0, 42), c(0, 44), c(0, 50), c(0, 54), c(0, 56), (16..32).step_by(2).map(|i| c(0, i)).collect::<Vec<_>>());
+        if mode != 4 { is("CK 127 is 0 while the lanes work", last == 0, ck.clone()); is("CK hole only in mode many", hole == 0 || mode == 2, ck.clone()) }
+        if mode == 2 { is("CK many has a checkpoint", g0 != 0, ck.clone());
+            for l in 0..lanes { if (m(l, 47) == epoch) && (l == 0 || m(l, 86) == epoch + 1) { is("CK start and old past the ground and the hole", c(l, 40) as u64 >= g0 as u64 + hole as u64 && c(l, 42) as u64 >= g0 as u64 + hole as u64, format!("lane {l} start {:#x} old {:#x} 17 {} 86 {} 87 {} | {ck}", c(l, 40), c(l, 42), m(l, 17), m(l, 86), m(l, 87))) } } }
+        if mode == 0 && g0 != 0 { is("CK none keeps the ground", c(0, 40) >= g0 && c(0, 42) >= g0, ck.clone()) }
+        if mode == 4 { hit(&format!("STOP 127 {last} ground {}", g0 != 0), ck.clone());
+            is("CK stop: where it starts", if g0 == 0 { last == 0 } else if last == 1 { c(0, 42) == 0x2000 && c(0, 56) == 0x202000 } else { c(0, 42) == g0 && c(0, 56) > g0 }, ck.clone()) }
+        if mode == 3 || mode == 5 { is("CK off or new: no checkpoint", g0 == 0 && hole == 0, ck.clone()) }
+        if mode == 3 { is("OFF no entry", en == 0, format!("20 {en}")) }
+        if matches!(q, 1 | 2 | 3 | 6) { is("ASK status 1 2 3 6 only in mode none", (mode == 0 || mode == 5) && en == 0, say.clone()) }
         is("22 <= 20", sp <= en, format!("{sp} {en}"));
     }
     let echoes: Vec<u32> = (0..lanes).filter(|&l| m(l, 47) == epoch).map(|l| m(l, 104)).collect();
@@ -105,6 +146,20 @@ unsafe fn look(h: &Host, n: u64, groups: u64, st: u32) -> R<()> {
                 if a == 2 || b == 2 { hit("an entry has its value", String::new()) }
                 if a != b { is("a bank that lacks what the other one says has its echo", echoes.contains(&(r + if a == 0 { 8 } else { 12 })), format!("lane {l} entry {i}: banks {a} {b}, next dispatch reads {next}")) }
             } }
+            // premises of the laws of lanes_jumps
+            let who = if l == 0 { if own == 1 { "first lane away" } else { "first lane" } } else { "helper" };
+            if c(l, 9) == 1 {
+                hit(&format!("J {who}: a state at a call"), String::new());
+                if fc != ripe.min(8) { hit(&format!("J {who}: 44 is not the count of all entries"), format!("{fc} of {ripe}, {ent} watched, own {own}")) }
+                if fc < ripe.min(8) && ent > ripe { hit(&format!("J {who}: open entries and noted ones"), format!("{fc} {ripe} {ent}")) }
+                if fc < ripe.min(8) && ripe == ent && (fc..ripe).all(|i| rec(i) == 0) { hit(&format!("J {who}: only closed ones from 44 on"), format!("{fc} {ripe} {ent}")) }
+                is("J control 44 45 are 0", c(l, 44) == 0 && c(l, 45) == 0, format!("lane {l}: {} {}", c(l, 44), c(l, 45)));
+                let kept = one(1, c(l, 54) as u64 / 4 - 2)?;
+                is("J the kept word", kept == 0, format!("lane {l}: {kept}"));
+                for i in own..fc.min(8) { if phase(i) == 1 && m(l, 103) >> i & 1 == 1 {
+                    let r = rec(i) as u64 / 4; if one(1, r + 2 + next as u64)? != 2 { hit(&format!("J {who}: a result was heard, and the bank of the next dispatch lacks it"), format!("lane {l} entry {i} of {ent}")) } } }
+                for i in own..fc.min(8) { if phase(i) == 2 { hit(&format!("J {who}: runs the call beside itself"), format!("entry {i}, solo {}, arrays {}", m(0, 122), if h.bufs[2].pages > 0 { one(2, 0)? } else { 0 })) } }
+            }
             let count = one(1, c(l, 54) as u64 / 4 - 1920)? as u64;
             is("the word before the watched frames is 20", count == ent, format!("lane {l}: {count} {ent}"));
         }
@@ -199,9 +254,9 @@ unsafe fn look(h: &Host, n: u64, groups: u64, st: u32) -> R<()> {
                         for b in [109u64, 114] { let x = m(k, b); if x >> 16 == epoch & 65535 { put(k, rel + b, x.wrapping_add(d << 16))? } } }
                     put(0, rel + 50, e)?; put(0, rel + 51, e)?;
                 }
-                "class" if l == 0 && mode == 0 => put(0, rel + 100, 7)?,
+                "class" if l == 0 && (mode == 0 || mode == 5) => put(0, rel + 100, 7)?,
                 "asks" if l == 0 && mode == 2 => put(0, rel + 123, (2 * c(0, 7) + 2 - 30) / 4)?,
-                "copy" if l == 0 && mode == 0 && c(0, 9) == 1 => { put(0, rel + 98, c(0, 20))?; put(0, rel + 99, c(0, 24))?; put(0, rel + 97, 8)? }
+                "copy" if l == 0 && (mode == 0 || mode == 5) && c(0, 9) == 1 => { put(0, rel + 98, c(0, 20))?; put(0, rel + 99, c(0, 24))?; put(0, rel + 97, 8)? }
                 "echo0" if l == 0 && mode == 2 && m(0, 104) == 0 => for k in 0..w {
                     if (k > 0 || program) && given(k) && none(k)? { put(0, rel + 105, 2)?; put(0, rel + 104, m(k, 62 + 2 * m(k, 20) as u64) + 4 * (3 - next))?; break }
                 },
