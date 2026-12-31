@@ -110,3 +110,10 @@ def has.free(t: Pr.Talk, +o: Pa.Offer, +now: H.Now, +ms: List<&2, H.Mine>, +ss: 
       +j = len(ms)
       (Ts.got.free(got, Nil{}, b, ss, Nat.mul(2n, 1n+j), lt, g), ((w, K.le.trans(j, 1n+j, Ma.Open.most(), L.le.up(1n, j), few)), (e, (mines.free(ms, open, b, ss, 1n+j, lt, K.le.refl(1n+j), seen),
         opens.less(open, j, key.back(j, few), done.none(now, o, Pr.Table.get(~Pr.Open, open, U32.from_nat(1n+j)), d, no), below)))))
+
+# FACT: the slot of the next ticket is free
+def has.next(t: Pr.Talk, +ms: List<&2, H.Mine>, +ss: H.Seens(), +m: T.Mem(), +n: T.Mem(), +b: Bool, +lt: {Nat.is_lt(Nat.mul(2n, 1n+len(ms)), Ts.Len(ss)) == b : Bool}, +e: {Nt.Mem.get(n, 26n) == Nt.Mem.get(m, 26n) : Nt.Wd}, h: H.Main.has(t, ms, ss, m)) -> H.Main.has(t, ms, Ts.Free(b, ss, Nat.mul(2n, 1n+len(ms))), n):
+  match t h:
+    case Pr.Talk{+got, _, _, _, +open, _, _, _} Tuple{g, Tuple{w, Tuple{k, Tuple{seen, below}}}}:
+      +j = len(ms)
+      (Ts.got.free(got, Nil{}, b, ss, Nat.mul(2n, 1n+j), lt, g), (w, (Equal.trans(Nt.Wd, Nt.Mem.get(n, 26n), Nt.Mem.get(m, 26n), Nt.Wd.num{1n+j}, e, k), (mines.free(ms, open, b, ss, 1n+j, lt, K.le.refl(1n+j), seen), below))))
