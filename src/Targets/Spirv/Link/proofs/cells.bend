@@ -1034,6 +1034,8 @@ def calls.write.buf(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffe
           St.apart.buf(b0, j0, 0, St.At(Nat.add(Nms.n32(), d)), hb0), St.apart.buf(b0, j0, 0, U32.add(St.At(Nat.add(Nms.n32(), d)), 1), hb0), hh),
          words.write.buf(ws, m, b0, j0, v0, m2, n, 0, Fr.Fp(d, top, bank), w, hb0, hw))),
        calls.write.buf(rest, n, top, m, b0, j0, v0, m2, w, hb0, more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      (Unit{}, calls.write.buf(rest, n, top, m, b0, j0, v0, m2, w, hb0, more))
 
 def apart.write.slot(is_hi: Bool, +b: U32, +k: Nat, +i: Nat, +hk: {N.fits(Nms.n31(), k) == True{} : Bool}, +hi: {N.fits(Nms.n31(), i) == True{} : Bool}, +hne: {Nat.is_eq(i, k) == False{} : Bool}) ->
   K.P2({W.Apart(b, Bool.pick(U32, is_hi, U32.add(St.At(k), 1), St.At(k)), b, St.At(i)) == True{} : Bool},
@@ -3086,6 +3088,10 @@ def calls.write.ctl16(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buf
             W.other(m, 0, 16, v, m2, 0, U32.add(St.At(Nat.add(Nms.n32(), d)), 1), w, St.apart.at.lh(0, 8n, Nat.add(Nms.n32(), d), {==}, hd)), hh1)),
          words.write.ctl16.above(ws, m, v, m2, n, Fr.Fp(d, top, bank), w, hff, hfp9, hw))),
        calls.write.ctl16(rest, n, top, m, v, m2, w, hr,
+         Li.le([d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hsp, Unit{}), {==}), more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      +d = List.length(&2, Fr.Saved, rest)
+      (Unit{}, calls.write.ctl16(rest, n, top, m, v, m2, w, hr,
          Li.le([d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hsp, Unit{}), {==}), more))
 
 def adr.is.zero.hi.of(n: Re.Nums, +a: Nat,

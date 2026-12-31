@@ -2,14 +2,14 @@
 
 import Base
 import ./sim_node.bend as NdQ
-import ../../../../Shared/leaf.bend as Lf
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../Flow/impl.bend as Fl
-import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/arr_spec.bend as A
 import ../walk_fast.bend as Fa
+import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/leaf.bend as Lf
 import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../tree_view.bend as Me9
 import ../../../Runtime/proofs/gc_spec.bend as Gc
