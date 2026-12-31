@@ -3577,12 +3577,12 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
 # ------------------------------------------------------
 
 def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.Program.funs(c_src))):
-  +ds => +top => +ps => +ls => +u => +at_f => +body =>
+  +ds => +top => +ps => +ls => +ms => +u => +at_f => +body =>
   +vs_args => +vs_caller => +bank => +pc_call =>
   +ws => +gs_r => +pg =>
   +cfg => +m => +gs => +xs => +qs => +most =>
   +hmost => +henv => +hpl => +hfind => +hdat => +hvc_top => +hsi0 => hat0 =>
-    +ev : Env = Env{c_src, ds, top, ps, ls, xs, qs, most, Nil{}}
+    +ev : Env = Env{c_src, ds, top, ps, ls, xs, qs, most, ms}
     +cl : Cal = Cal{bank, pc_call, vs_caller, Nil{}}
     +st : St = St{ws, gs_r, pg}
     +mc : Mch = Mch{cfg, m, gs}
