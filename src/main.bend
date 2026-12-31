@@ -317,6 +317,8 @@ import ./Targets/shared/roles/proofs/never_end.bend as RolesNeverEnd
 import ./Targets/shared/roles/proofs/never_held.bend as RolesNeverHeld
 import ./Targets/shared/roles/proofs/offer_gives.bend as RolesOfferGives
 import ./Targets/shared/roles/proofs/never_live.bend as RolesNeverLive
+import ./Targets/shared/roles/proofs/kinds_left.bend as RolesKindsLeft
+import ./Targets/shared/roles/proofs/kinds_live.bend as RolesKindsLive
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
