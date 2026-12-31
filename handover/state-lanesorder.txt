@@ -103,3 +103,13 @@ STATE OF 2026-12-31, 20:00 (newer than the parts before)
  TEXT  Way says two things more (lanes_solo.bend 2085): the frame register is not 0, as Machine.resume takes 0 for the very first dispatch; and with a question the word 5 is 0. solo_host 2452 and solo_real 2236 follow it.
        Boots and Road (lanes_boots.bend) do not say the first of these yet: who proves the start of a dispatch there needs it too. simfacts knows.
  NEXT  The start and the end of the dispatch around the loop (Machine.resume, Machine.save), and from the view of the first lane to all buffers. Then Came joined with the calls (Behind of link3).
+
+STATE OF 2026-12-31, 21:00 (newer than the parts before)
+ BASE  wip/lanesbase a41d38b76 is merged.
+ FIRST.LAW, PROVEN  lanes_solo_first.bend `first` 2319, all found. From the state that the host leaves (Body of lanes_solo_host.bend: Solo without marks) one dispatch of the first module, on all buffers: it ends with a strictly shorter Way for the host to
+       answer (Ends, Asked), or the first call of the turn comes in it, with the passes of the loop that are left (Comes). With `host` of lanes_solo_host.bend the dispatches before the first call come to an end.
+       Under it: Machine/proofs/first_view.bend 521 (the raw code on all buffers as on the view), lanes_first_turn.bend 822, lanes_first_rest.bend 561 (nothing changes for the lanes without work), lanes_solo_turns.bend 2126.
+       It speaks of the machine without the questions of Wait.shader. That its premise with a status 0 holds on a real state is not shown: a Way is about all buffers that are near.
+ TEXT  lanes_boots.bend: B.Turn.law has the premise 1 <= w0, as M.X1.law (simfacts: false for 0). B.Road says that the frame register is not 0 (Placed), as Way does.
+ TOUCHES  the one type is Touches of Machine/proofs/turn_touches.bend (wip/lanesproof 68d573686).
+ NEXT  Comes joined with the calls (Behind of link3). Early: an answer with pages for control, and that a Way begins then. From the Touches of each kind of turn to Stay.law. The race test on the newest group shader.
