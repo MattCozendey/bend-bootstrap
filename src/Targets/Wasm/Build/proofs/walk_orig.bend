@@ -297,13 +297,15 @@ def right(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, known: Numbers(
   cases(rs, n, ds, Bui.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), Bui.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Bui.Status.module(Ob.Obj.of(rs), Nt.Status.memory()), known, {==}, {==}, fits)
 
 # the same in the words of the law
-def right.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h: Any(Ob.Obj.of(rs), n, ds, Bui.Book.build(Ob.Obj.of(rs), n, ds))) ->
+def Found(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>) -> Type:
   Sigma<Or.Tried, c => Sigma<List<&2, Nu.Part>, ps =>
   Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
     {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
     Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
     {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) ==
-      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}>>:
+      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}>>
+
+def right.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h: Any(Ob.Obj.of(rs), n, ds, Bui.Book.build(Ob.Obj.of(rs), n, ds))) -> Found(rs, n, ds):
   (c, (ps, (a, (b, (d, e))))) = h
   (c, (ps, (a, (b, (d, e)))))
 
@@ -335,36 +337,54 @@ def Origin.placed(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, ps: List<&2, Nu.Par
 def Origin.matches(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, ps: List<&2, Nu.Part>, w: List<&2, Word(8n)>) -> Type:
   {Sp.Module.functions(w) == Some{Sp.Linked.functions(Nu.Parts.linked(Origin.own(c, n, ds), ps), Origin.own(c, n, ds), ps)} : Maybe<&2, List<&2, Sp.Function>>}
 
-# the words of the law for the bytes w. w is a variable, so that a checker does not build the module to compare
-# its two names
-def Found(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>) -> Type:
-  Sigma<Or.Tried, c => Sigma<List<&2, Nu.Part>, ps =>
-  Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
-    {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
-    Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
-    {Sp.Module.functions(w) ==
-      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}>>
-
-def found.at(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +v: List<&2, Word(8n)>, +w: List<&2, Word(8n)>, e: {v == w : List<&2, Word(8n)>}, h: Found(rs, n, ds, v)) -> Found(rs, n, ds, w):
-  %e : Found(rs, n, ds, _)
-  h
-
 def build.is(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds) == Origin.build(n, ds) : List<&2, Word(8n)>}:
   {==}
 
+# one runtime with two names. The facts below are moved from one to the other, so that a checker does not build it to compare them
+def own.is(+c: Or.Tried, +n: Nat, +ds: List<&2, Bk.Def>) -> {Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))) == Origin.own(c, n, ds) : Ob.Obj}:
+  {==}
+
+def made.to(+c: Or.Tried, +n: Nat, +ds: List<&2, Bk.Def>, +ps: List<&2, Nu.Part>, h: Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds))) -> Origin.made(c, n, ds, ps):
+  h
+
+def made.from(+c: Or.Tried, +n: Nat, +ds: List<&2, Bk.Def>, +ps: List<&2, Nu.Part>, h: Origin.made(c, n, ds, ps)) -> Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)):
+  h
+
+def matches.to(+c: Or.Tried, +n: Nat, +ds: List<&2, Bk.Def>, +ps: List<&2, Nu.Part>, +w: List<&2, Word(8n)>, +own: Ob.Obj, eo: {own == Origin.own(c, n, ds) : Ob.Obj}, ew: {w == Origin.build(n, ds) : List<&2, Word(8n)>},
+  h: {Sp.Module.functions(w) == Some{Sp.Linked.functions(Nu.Parts.linked(own, ps), own, ps)} : Maybe<&2, List<&2, Sp.Function>>}) -> Origin.matches(c, n, ds, ps, Origin.build(n, ds)):
+  %ew : {Sp.Module.functions(_) == Some{Sp.Linked.functions(Nu.Parts.linked(Origin.own(c, n, ds), ps), Origin.own(c, n, ds), ps)} : Maybe<&2, List<&2, Sp.Function>>}
+  %eo : {Sp.Module.functions(w) == Some{Sp.Linked.functions(Nu.Parts.linked(_, ps), _, ps)} : Maybe<&2, List<&2, Sp.Function>>}
+  h
+
+def matches.from(+c: Or.Tried, +n: Nat, +ds: List<&2, Bk.Def>, +ps: List<&2, Nu.Part>, +w: List<&2, Word(8n)>, +own: Ob.Obj, eo: {Origin.own(c, n, ds) == own : Ob.Obj}, ew: {Origin.build(n, ds) == w : List<&2, Word(8n)>}, h: Origin.matches(c, n, ds, ps, Origin.build(n, ds))) ->
+  {Sp.Module.functions(w) == Some{Sp.Linked.functions(Nu.Parts.linked(own, ps), own, ps)} : Maybe<&2, List<&2, Sp.Function>>}:
+  %ew : {Sp.Module.functions(_) == Some{Sp.Linked.functions(Nu.Parts.linked(own, ps), own, ps)} : Maybe<&2, List<&2, Sp.Function>>}
+  %eo : {Sp.Module.functions(Origin.build(n, ds)) == Some{Sp.Linked.functions(Nu.Parts.linked(_, ps), _, ps)} : Maybe<&2, List<&2, Sp.Function>>}
+  h
+
+def Origins(+n: Nat, +ds: List<&2, Bk.Def>) -> Type:
+  Sigma<Or.Tried, c => Sigma<List<&2, Nu.Part>, ps =>
+    Origin.made(c, n, ds, ps) & Origin.unique(c, n, ds, ps) & Origin.placed(c, n, ds, ps) & Origin.matches(c, n, ds, ps, Origin.build(n, ds))>>
+
+def origins.of(+n: Nat, +ds: List<&2, Bk.Def>, h: Found(Rt.Runtime.funs(~Tune.layout()), n, ds)) -> Origins(n, ds):
+  (+c, (+ps, (a, (b, (d, e))))) = h
+  (c, (ps, (made.to(c, n, ds, ps, a), ((%own.is(c, n, ds) : {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, _}]) == True{} : Bool}; b),
+    ((%own.is(c, n, ds) : Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(_, ps)), Con{Pt.Part{Nt.Home.rt{}, _}, ps}); d),
+      matches.to(c, n, ds, ps, Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), own.is(c, n, ds), build.is(n, ds), e))))))
+
 # FACT: the law below, as a use of the statement for any target
 def origins() -> Or.Origin(~Nu.Part, ~Origin.build, ~Origin.made, ~Origin.unique, ~Origin.placed, ~Origin.matches):
-  +n => +ds => found.at(Rt.Runtime.funs(~Tune.layout()), n, ds, Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds), Origin.build(n, ds), build.is(n, ds),
-    right.law(Rt.Runtime.funs(~Tune.layout()), n, ds, right(Rt.Runtime.funs(~Tune.layout()), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits())))
+  +n => +ds => origins.of(n, ds, right.law(Rt.Runtime.funs(~Tune.layout()), n, ds, right(Rt.Runtime.funs(~Tune.layout()), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits())))
 
-# Recover the original existential witnesses without reducing a concrete runtime.
-def wasm.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h:
-  Sigma<Or.Tried, c => Sigma<List<&2, Nu.Part>, ps =>
-  Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
-    {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
-    Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
-    {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) ==
-      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}>>) -> & c: Sp.Tried -> & ps: List<&2, Nu.Part> ->
+def origins.from(+n: Nat, +ds: List<&2, Bk.Def>, h: Origins(n, ds)) -> Found(Rt.Runtime.funs(~Tune.layout()), n, ds):
+  (+c, (+ps, (a, (b, (d, e))))) = h
+  +eo = {Equal.sym(Ob.Obj, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), Origin.own(c, n, ds), own.is(c, n, ds)) : {Origin.own(c, n, ds) == Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))) : Ob.Obj}}
+  (c, (ps, (made.from(c, n, ds, ps, a), ((%eo : {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, _}]) == True{} : Bool}; b),
+    ((%eo : Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(_, ps)), Con{Pt.Part{Nt.Home.rt{}, _}, ps}); d),
+      matches.from(c, n, ds, ps, Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), eo, Equal.sym(List<&2, Word(8n)>, Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds), Origin.build(n, ds), build.is(n, ds)), e))))))
+
+# in the words of the law, for any runtime, so that a checker does not build it
+def wasm.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h: Found(rs, n, ds)) -> & c: Sp.Tried -> & ps: List<&2, Nu.Part> ->
   Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
     {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
     Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
@@ -375,6 +395,4 @@ def wasm.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h:
 
 # LAW
 def Sp.every_function_has_the_right_origin(n, ds):
-  +w = Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)
-  wasm.law(Rt.Runtime.funs(~Tune.layout()), n, ds,
-    found.at(Rt.Runtime.funs(~Tune.layout()), n, ds, Origin.build(n, ds), w, Equal.sym(List<&2, Word(8n)>, w, Origin.build(n, ds), build.is(n, ds)), origins()(n, ds)))
+  wasm.law(Rt.Runtime.funs(~Tune.layout()), n, ds, origins.from(n, ds, origins()(n, ds)))

@@ -5736,6 +5736,22 @@ def fun.none.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: N
     Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}), f, n,
     sides.fun.both(ns, k, dead, Who.Code.with(fd, Def.fun(sg, k, v)), Nil{}, {==}), hf, tree.side.both(fd, sg, nt, k, v, dead))
 
+# flags with two names: a checker compares the names, not the blocks
+def fun.flags.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +rs: List<&2, Bool>, e: {qs == rs : List<&2, Bool>},
+  h: DefBoth(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.value(Con{dead, qs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Least(List.length(&2, Word(8n), k), v))) ->
+  DefBoth(Fa.Def.call(ns, Con{dead, rs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.value(Con{dead, rs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Least(List.length(&2, Word(8n), k), v)):
+  %e : DefBoth(Fa.Def.call(ns, Con{dead, _}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.value(Con{dead, _}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Least(List.length(&2, Word(8n), k), v))
+  h
+
 def fun.of.both(r: Maybe<&2, List<&2, Bool>>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool,
   e: {Fc.Term.flags(v) == r : Maybe<&2, List<&2, Bool>>}) ->
   DefBoth(Fa.Def.call(ns, Con{dead, Rest(r)}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
@@ -5748,12 +5764,12 @@ def fun.of.both(r: Maybe<&2, List<&2, Bool>>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +
       +h = take.few(Nms.n18(), ds)
       +h1 = K.p2.fst(Le(List.length(&2, Bool, qs), Nms.n18()), Le(List.length(&2, Bool, qs), List.length(&2, Bool, ds)), h)
       +h2 = K.p2.snd(Le(List.length(&2, Bool, qs), Nms.n18()), Le(List.length(&2, Bool, qs), List.length(&2, Bool, ds)), h)
-      fun.some.both(fd, sg, ns, nt, k, v, dead, qs, h1,
-        (%Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e0) : Le(1n+List.length(&2, Bool, qs), Te.Flags.count(_)); h2))
+      fun.flags.both(fd, sg, ns, nt, k, v, dead, qs, Rest(Some{Con{x, ds}}), {==}, fun.some.both(fd, sg, ns, nt, k, v, dead, qs, h1,
+        (%Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e0) : Le(1n+List.length(&2, Bool, qs), Te.Flags.count(_)); h2)))
     case Some{Nil{}} _:
-      fun.none.both(fd, sg, ns, nt, k, v, dead)
+      fun.flags.both(fd, sg, ns, nt, k, v, dead, Nil{}, Rest(Some{Nil{}}), {==}, fun.none.both(fd, sg, ns, nt, k, v, dead))
     case None{} _:
-      fun.none.both(fd, sg, ns, nt, k, v, dead)
+      fun.flags.both(fd, sg, ns, nt, k, v, dead, Nil{}, Rest(None{}), {==}, fun.none.both(fd, sg, ns, nt, k, v, dead))
 
 def def.with.fun(fd: Bool, +k: List<&2, Word(8n)>, +dead: Bool, +c0: Cd0.Code) ->
   {Who.Def.with(fd, Cd0.Def.fun{k, dead, c0}) == Cd0.Def.fun{k, dead, Who.Code.with(fd, c0)} : Cd0.Def}:

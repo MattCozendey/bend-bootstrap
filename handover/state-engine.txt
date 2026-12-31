@@ -2,6 +2,21 @@ STATE OF TRACK 3c-log, ENGINE HALF (branch wip/engine, starts at e603c66d). Writ
 Read with it: .cache/merge/3c-log.txt and .cache/merge/3c-log/ (scratch/gen2.py, scratch/gen2_files.json, laws-3c.txt, border/border.bend, spirv-link-border.txt).
 TASK A IS DONE: 8699f380 is judged by our solver, see below.
 
+STEP COUNT OF THE WHOLE BOOK (task 2), 31 December. Done on the book of the commit "The last costly defs ..": 94,702 of 94,702 defs found by our solver.
+  Method: a copy in C++ of Term.conv and the checker of bend/bend2/bendtt.lean (its text is at the end of this file), each def once, 24 parts. The Lean limit is 400,000,000 steps for one comparison.
+  RESULT: no def is over the limit. All but the 30 below take under 100,000,000 steps for each comparison.
+  REPAIRED (before, in steps of the worst comparison; now)
+    out of fuel: turn_compile fresh.of 4,580 | walk_orig origins and every_function_has_the_right_origin (WASM) 1,660 and 313 | module.valid, ok.closed 532M, checks.fresh 845M (main's structural proofs)
+    out of memory: grow.mem 11,113, grow.flat 11,239, grow.on_out 12,841, gb.hb0 2,153 | session lw.bound.mono 17 | plain_code fun.of.both 365, fun.none.both | rt_labs, plain_labs, base.labs, boot.labs
+    no end seen: num_digits short.le, digits.some, short.digits, digits.is | Wasm/Model reads.most
+    259M each, one cause: Select ends.main, a_program_is_valid, a_status_is_valid, source.eq, status.bytes.eq, status_run prog, plain
+    floats: run.add 574M -> 50M, div.run -> 5.7M, after, after.tested -> 9,600, add and sub run.body -> 7M, root.run.of 898; host: bound.open 193, bound.width 762, head.out.ok 605
+  LEFT, UNDER THE LIMIT (worst comparison, in millions; most of them passed the kernel in CI on main)
+    big first, second, third 283 | proofs/laws fourth 281 | step turn 280 (452 in all) | floats mul.run 231 | law_compile plain.good 222 | start vals.is, turn zero.is, var0.is, st.vals.is, others var0.is, vals.num 212
+    start consts.a to d 222 in all | floats div run.digits.div 165, root run.num 120, common run.times.core 116, convert 115 | raws words.unfold, decode_prog source.bytes.of, checks label.unfold, clean.fix.open, start base.is 157
+    checks ok.froot 138 | module code.ok.tested 115, code.ok.floats 114, base.vs.init 83 (361 in all)
+  The memory of the real kernel for these is not measured here.
+
 TASK A. fresh.of in src/Incremental/Engine/proofs/turn_compile.bend
   Cause, measured (see the meter below) on the flat book of e603c66d: exactly ONE comparison is dear. All others in the def take under 5,000 steps.
     The argument el of Of.ends had the type {Link.step(l,..) == Link.step(Link.none(rt0),..)} and was wanted as {Link.step(l,..) == Tt.Out(Turn{..}, Nil{}, rt0)}.
