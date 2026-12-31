@@ -24,6 +24,10 @@ import ./lanes_state.bend as S
 import ./lanes_show.bend as Shw
 import ./lanes_make_places.bend as Mp
 import ./lanes_make_numbers.bend as Mn
+import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/nums.bend as Nu
+import ../../Code/impl.bend as Cd
+import ../../Link/proofs/cells.bend as Ce
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -251,7 +255,7 @@ def Rest(+n: Lr.Nums, +cs: St.Stores(), +bs: Mm.Buffers, +base: Nat, +next: Nt.W
 
 # all addresses have 32 bits as bytes
 def Nears(+t: Nat, +a: Nat, +l: Nat, +base: Nat, +o: Nat, +e: Nat) -> Data:
-  K.P2(Mn.Near(a), K.P2(Mn.Near(l), K.P2(Mn.Near(base), K.P2(Mn.Near(o), K.P2(Mn.Near(e), Mn.Near(t))))))
+  K.P2(Mn.Near(a), K.P2(Mn.Near(l), K.P2(Mn.Near(base), K.P2(Mn.Near(o), K.P2(Mn.Near(e), Mn.Fits(Mn.T(3n, t)))))))
 
 # the place t of the registers to and full, as Freeze writes it: the slack behind o, or a smaller one when the sum has more than 32 bits (./lanes_slack.bend)
 def Slack(+t: Nat, +o: Nat) -> Data:
@@ -259,6 +263,41 @@ def Slack(+t: Nat, +o: Nat) -> Data:
 
 def slack(+o: Nat) -> Slack(Nat.add(U32.to_nat(G.Slack()), o), o):
   Mn.grows(o)
+
+# the number of the word n in 4 GB
+def Around(+n: Nat) -> Nat:
+  N.to(Nu.n29(), N.from(Nu.n29(), n))
+
+def three(+n: Nat) -> {N.from(Nu.n32(), Mn.T(3n, n)) == WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), n)}}} : Word(Nu.n32())}:
+  +a = {Nat.double(n) : Nat}
+  +b = {Nat.double(a) : Nat}
+  %Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), Nat.double(b)), WCon{False{}, N.from(Nu.n31(), b)}, No.from.double(b, Nu.n31())) : {_ == WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), n)}}} : Word(Nu.n32())}
+  %Equal.sym(Word(Nu.n31()), N.from(Nu.n31(), b), WCon{False{}, N.from(Nu.n30(), a)}, No.from.double(a, Nu.n30())) : {WCon{False{}, _} == WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), n)}}} : Word(Nu.n32())}
+  %Equal.sym(Word(Nu.n30()), N.from(Nu.n30(), a), WCon{False{}, N.from(Nu.n29(), n)}, No.from.double(n, Nu.n29())) : {WCon{False{}, WCon{False{}, _}} == WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), n)}}} : Word(Nu.n32())}
+  {==}
+
+def around(+n: Nat) -> {S.Bytes(Around(n)) == S.Bytes(n) : U32}:
+  +c = {N.from(Nu.n29(), n) : Word(Nu.n29())}
+  Equal.trans(U32, S.Bytes(Around(n)), Gr.U(Mn.T(3n, Around(n))), S.Bytes(n), Mn.bytes(Around(n)), Equal.trans(U32, Gr.U(Mn.T(3n, Around(n))), Gr.U(Mn.T(3n, n)), S.Bytes(n),
+    Equal.cong(Word(Nu.n32()), U32, w => U32{w}, N.from(Nu.n32(), Mn.T(3n, Around(n))), N.from(Nu.n32(), Mn.T(3n, n)), Equal.trans(Word(Nu.n32()), N.from(Nu.n32(), Mn.T(3n, Around(n))), WCon{False{}, WCon{False{}, WCon{False{}, N.from(Nu.n29(), Around(n))}}}, N.from(Nu.n32(), Mn.T(3n, n)), three(Around(n)),
+      (%Equal.sym(Word(Nu.n29()), N.from(Nu.n29(), Around(n)), c, No.inc.to(Nu.n29(), c)) : {WCon{False{}, WCon{False{}, WCon{False{}, _}}} == N.from(Nu.n32(), Mn.T(3n, n)) : Word(Nu.n32())}; Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), Mn.T(3n, n)), WCon{False{}, WCon{False{}, WCon{False{}, c}}}, three(n))))),
+    Equal.sym(U32, S.Bytes(n), Gr.U(Mn.T(3n, n)), Mn.bytes(n))))
+
+# LEMMA: there always is such a place, and its address in bytes has 32 bits
+def Slacked(+o: Nat) -> Nat:
+  Around(Nat.add(U32.to_nat(G.Slack()), o))
+
+def slacked(+o: Nat) -> Slack(Slacked(o), o):
+  Equal.trans(U32, U32.add(S.Bytes(o), Cc.Slack8()), S.Bytes(Nat.add(U32.to_nat(G.Slack()), o)), S.Bytes(Slacked(o)), slack(o), Equal.sym(U32, S.Bytes(Slacked(o)), S.Bytes(Nat.add(U32.to_nat(G.Slack()), o)), around(Nat.add(U32.to_nat(G.Slack()), o))))
+
+def slacked.fits(+o: Nat) -> Mn.Fits(Mn.T(3n, Slacked(o))):
+  +n = Nat.add(U32.to_nat(G.Slack()), o)
+  +f = N.eq.fits(Nu.n29(), Around(n), Equal.cong(Word(Nu.n29()), Nat, w => N.to(Nu.n29(), w), N.from(Nu.n29(), Around(n)), N.from(Nu.n29(), n), No.inc.to(Nu.n29(), N.from(Nu.n29(), n))))
+  No.fits.double(Nat.double(Nat.double(Around(n))), Nu.n31(), No.fits.double(Nat.double(Around(n)), Nu.n30(), No.fits.double(Around(n), Nu.n29(), f)))
+
+# as has of ./lanes_make_places.bend, for each address with 32 bits
+def has(+n: Lr.Nums, +a: Nat, +cs: Mm.Buffers, +i: Nat, +f: Mn.Fits(Mn.T(3n, a)), x: {Me.Read(cs, 0, Ls.At(i)) == Some{S.Bytes(a)} : Maybe<&2, U32>}, y: {Me.Read(cs, 0, U32.add(Ls.At(i), 1)) == Some{0} : Maybe<&2, U32>}) -> Ls.Has(n, Nt.Wd.adr{a}, cs, 0, i):
+  (Cd.Low8(a), (0, (Ce.adr.is.zero.hi(n, a, f), ((%Equal.sym(U32, Cd.Low8(a), S.Bytes(a), Mp.low8(a)) : {Me.Read(cs, 0, Ls.At(i)) == Some{_} : Maybe<&2, U32>}; x), y))))
 
 # the words of a memory with no cell are those of its registers
 def space(+n: Lr.Nums, +t9: Nat, +cs: St.Stores(), +bs: Mm.Buffers, +a: Nat, +l: Nat, +base: Nat, +o: Nat, +e: Nat, +ud: U32, +al: U32, +next: Nt.Wd, +t: St.There(cs, bs), +sk: Slack(t9, o), ne: Nears(t9, a, l, base, o, e), hr: Sc.Regs(cs, bs, S.Bytes(a), S.Bytes(l), S.Bytes(o), S.Bytes(e), ud, al, S.Bytes(a), S.Bytes(l)),
@@ -272,9 +311,9 @@ def space(+n: Lr.Nums, +t9: Nat, +cs: St.Stores(), +bs: Mm.Buffers, +a: Nat, +l:
   ((Mp.has(n, a, ds, 8n, n1, Cc.now(cs, bs, 16, S.Bytes(a), t, r16), Cc.now(cs, bs, 17, 0, t, h17)),
     (Mp.has(n, l, ds, 9n, n2, Cc.now(cs, bs, 18, S.Bytes(l), t, r18), Cc.now(cs, bs, 19, 0, t, h19)),
     (Mp.has(n, o, ds, 10n, n4, Cc.now(cs, bs, 20, S.Bytes(o), t, r20), Cc.now(cs, bs, 21, 0, t, h21)),
-    (Mp.has(n, t9, ds, 11n, n6, Cc.now(cs, bs, 22, y, t, (%sk : Sc.Now(cs, bs, 22, _); r22)), Cc.now(cs, bs, 23, 0, t, h23)),
+    (has(n, t9, ds, 11n, n6, Cc.now(cs, bs, 22, y, t, (%sk : Sc.Now(cs, bs, 22, _); r22)), Cc.now(cs, bs, 23, 0, t, h23)),
     (Mp.has(n, o, ds, 12n, n4, Cc.now(cs, bs, 24, S.Bytes(o), t, r24), Cc.now(cs, bs, 25, 0, t, h25)),
-    (Mp.has(n, t9, ds, 13n, n6, Cc.now(cs, bs, 26, y, t, (%sk : Sc.Now(cs, bs, 26, _); r26)), Cc.now(cs, bs, 27, 0, t, h27)),
+    (has(n, t9, ds, 13n, n6, Cc.now(cs, bs, 26, y, t, (%sk : Sc.Now(cs, bs, 26, _); r26)), Cc.now(cs, bs, 27, 0, t, h27)),
     (Mp.has(n, e, ds, 14n, n5, Cc.now(cs, bs, 28, S.Bytes(e), t, r28), Cc.now(cs, bs, 29, 0, t, h29)),
     (nx, Unit{})))))))),
     (Mp.has(n, a, ds, 20n, n1, Cc.now(cs, bs, 40, S.Bytes(a), t, r40), Cc.now(cs, bs, 41, 0, t, h41)),
