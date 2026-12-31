@@ -4,7 +4,7 @@
 # UNFINISHED: a statement, no proof. For each kind of turn of ./lanes_lane.bend after which the same lanes do the same tasks: the walk of the lane is longer, and nothing else of the state is new. A turn that changes the
 # tasks, what is shown or the notes is not of this kind. Three things come from the owner of the kind:
 #   Goes.on     the clause of the lane's own task holds on the buffers after the turn. For the turn in bulk: turned of ./lanes_bulk.bend
-#   Keeps       what the turn may write is of the lane: from Touches of ../../Machine/proofs/turn_touches.bend, by its lemma `stays`, and from Save.code
+#   Keeps       the turn writes only in the zones zs: those of Touches of ../../Machine/proofs/turn_touches.bend, with what Save.code writes. Mine.low, Mine.all: these zones are of the lane
 #   the variables of the lane after the turn, and that it can save them
 # The rest of the state is the work of this lemma: all other clauses speak of words that are the same.
 #
@@ -26,7 +26,8 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/zones.bend as Zo
-import ../../Machine/proofs/spared.bend as Sp
+import ../../Machine/proofs/note_code.bend as Nc
+import ./lanes_own_view.bend as O
 import ../../Machine/proofs/turn_touches.bend as Tt
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ./lanes_lane.bend as L
@@ -64,11 +65,38 @@ def Arrays(l: Nat) -> Zo.Zones():
 def Mine(+l: Nat, +y: Rt.Layout, +two: Nat, +s: S.Space) -> Zo.Zones():
   List.append(&2, Zo.Zone, Control(Nat.mul(l, Sl.Slice.size(two)), two), List.append(&2, Zo.Zone, Arrays(l), Spots(S.Space.spans(y, s))))
 
-# From u to w only words of the lane are new. In control that is so in each state, also in a stop, where the state has no cells; for the memory the cells say which places the lane has
-def Keeps(+h: L.Here, +g: N.Prog, +u: Mm.Buffers, +w: Mm.Buffers) -> Type:
-  (@+j: U32 -> {Tt.Writes(Control(Nat.mul(L.Here.l(h), Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g)), 0, j) == False{} : Bool} -> Sp.Same(u, w, 0, j)) &
-    (@+cs: S.Cells -> S.Cells.fine(N.Prog.layout(g), cs) -> @+s: S.Space -> {S.Spaces.of(N.Cells.lanes(cs), L.Here.l(h)) == Some{s} : Maybe<&2, S.Space>} ->
-      @+b: U32 -> @+j: U32 -> {Tt.Writes(Mine(L.Here.l(h), N.Prog.layout(g), N.Prog.two(g), s), b, j) == False{} : Bool} -> Sp.Same(u, w, b, j))
+# each write of ps is in one of the zones
+def Puts.in(ps: O.Ps(), +zs: Zo.Zones()) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Nc.Note{+b, +i, _}, rest}:
+      Gc.And({Tt.Writes(zs, b, i) == True{} : Bool}, Puts.in(rest, zs))
+
+# u is z after some writes in the zones zs
+def From(+zs: Zo.Zones(), +z: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Hp.Ex(O.Ps(), ps => Gc.And({O.Puts(ps, z) == Some{u} : O.Ms()}, Puts.in(ps, zs)))
+
+# Only words of the zones zs are different in u and w: both come from the same buffers by writes there. For a turn these are the buffers before it: u has what the lane saves then, w the writes of the turn and what it saves after
+# it. It is Data, as a proof uses it for each word
+def Keeps(+zs: Zo.Zones(), +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Hp.Ex(Mm.Buffers, z => Gc.And(From(zs, z, u), From(zs, z, w)))
+
+# The zones are of the lane. In a stop the state has no cells: then only those of control count, and the memory is of the first lane alone
+def Mine.all(+h: L.Here, +g: N.Prog, +zs: Zo.Zones()) -> Type:
+  @+cs: S.Cells -> S.Cells.fine(N.Prog.layout(g), cs) -> @+s: S.Space -> {S.Spaces.of(N.Cells.lanes(cs), L.Here.l(h)) == Some{s} : Maybe<&2, S.Space>} -> {Tt.Zones.within(zs, Mine(L.Here.l(h), N.Prog.layout(g), N.Prog.two(g), s)) == True{} : Bool}
+
+# those that are in control
+def Low(zs: Zo.Zones()) -> Zo.Zones():
+  match zs:
+    case Nil{}:
+      Nil{}
+    case Con{Zo.Zone{w, +b, a, n}, rest}:
+      +r = Low(rest)
+      Bool.pick(Zo.Zones(), U32.is_eq(b, 0), Con{Zo.Zone{w, b, a, n}, r}, r)
+
+def Mine.low(+h: L.Here, +g: N.Prog, +zs: Zo.Zones()) -> Data:
+  {Tt.Zones.within(Low(zs), Control(Nat.mul(L.Here.l(h), Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g))) == True{} : Bool}
 
 # a lane other than the first one that works has a task in its slice: so the state is no stop that began in a dispatch before, where only the first lane works
 def Busy(+h: L.Here, +u: Mm.Buffers) -> Data:
@@ -110,5 +138,5 @@ def Saves(+h: L.Here, +x: Me.St, +u: Me.St) -> Data:
 
 # LAW, open. x: before the turn, y: after it
 def Saved.law() -> Type:
-  @+h: L.Here -> @+x: Me.St -> @+y: Me.St -> @+u: Me.St -> @+w: Me.St -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> Saves(h, x, u) -> Saves(h, y, w) ->
-    Gc.And(L.Known(h, y), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), y)) -> Keeps(h, Prog.of(L.Here.t(h)), C.St.bs(u), C.St.bs(w)) -> Busy(h, C.St.bs(u)) -> Goes.on(h, C.St.bs(u), C.St.bs(w)) -> L.Saved(False{}, h, x) -> L.Saved(False{}, h, y)
+  @+h: L.Here -> @+x: Me.St -> @+y: Me.St -> @+u: Me.St -> @+w: Me.St -> @+zs: Zo.Zones() -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> Saves(h, x, u) -> Saves(h, y, w) ->
+    Gc.And(L.Known(h, y), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), y)) -> Keeps(zs, C.St.bs(u), C.St.bs(w)) -> Mine.low(h, Prog.of(L.Here.t(h)), zs) -> Mine.all(h, Prog.of(L.Here.t(h)), zs) -> Busy(h, C.St.bs(u)) -> Goes.on(h, C.St.bs(u), C.St.bs(w)) -> L.Saved(False{}, h, x) -> L.Saved(False{}, h, y)
