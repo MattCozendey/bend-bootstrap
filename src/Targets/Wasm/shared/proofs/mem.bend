@@ -13,6 +13,7 @@ import ../../Model/shared/shared/memory.bend as Mm
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/bittree.bend as BtP
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The tree
 # --------
@@ -110,35 +111,35 @@ def get.other(n: Nat, w: Word(n), v: Word(n), +m: Mm.Wasm.Bytes(), +b: Word(8n),
 # ----------------
 
 # the k bytes from the address w on
-def Tree.read(k: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes()) -> Word(Mm.Wasm.Bytes.bits(k)):
+def Tree.read(k: Nat, +w: Word(Nu.n32()), +m: Mm.Wasm.Bytes()) -> Word(Mm.Wasm.Bytes.bits(k)):
   match k:
     case 0n: WNil{}
-    case 1n+p: Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Tree.get(32n, w, m), Tree.read(p, Word.inc(32n, w), m))
+    case 1n+p: Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Tree.get(Nu.n32(), w, m), Tree.read(p, Word.inc(Nu.n32(), w), m))
 
 # m with the k bytes of v from the address w on
-def Tree.write(k: Nat, +w: Word(32n), m: Mm.Wasm.Bytes(), +v: Word(Mm.Wasm.Bytes.bits(k))) -> Mm.Wasm.Bytes():
+def Tree.write(k: Nat, +w: Word(Nu.n32()), m: Mm.Wasm.Bytes(), +v: Word(Mm.Wasm.Bytes.bits(k))) -> Mm.Wasm.Bytes():
   match k:
     case 0n: m
-    case 1n++p: Tree.write(p, Word.inc(32n, w), Tree.set(32n, w, m, Sd.Word.low(8n, Mm.Wasm.Bytes.bits(p), v)), Sd.Word.high(8n, Mm.Wasm.Bytes.bits(p), v))
+    case 1n++p: Tree.write(p, Word.inc(Nu.n32(), w), Tree.set(Nu.n32(), w, m, Sd.Word.low(8n, Mm.Wasm.Bytes.bits(p), v)), Sd.Word.high(8n, Mm.Wasm.Bytes.bits(p), v))
 
-def read.eq(k: Nat, +a: Word(64n), +m: Mm.Wasm.Bytes()) -> {Mm.Wasm.Bytes.read(k, False{}, m, a) == Tree.read(k, Sd.Word.low(32n, 32n, a), m) : Word(Mm.Wasm.Bytes.bits(k))}:
+def read.eq(k: Nat, +a: Word(Nu.n64()), +m: Mm.Wasm.Bytes()) -> {Mm.Wasm.Bytes.read(k, False{}, m, a) == Tree.read(k, Sd.Word.low(Nu.n32(), Nu.n32(), a), m) : Word(Mm.Wasm.Bytes.bits(k))}:
   match k:
     case 0n: {==}
     case 1n++p:
-      %N.low.inc(32n, 32n, a) : {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Mm.Wasm.Bytes.get.go(32n, 32n, a, m), Mm.Wasm.Bytes.read(p, False{}, m, Word.inc(64n, a))) ==
-        Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Tree.get(32n, Sd.Word.low(32n, 32n, a), m), Tree.read(p, _, m)) : Word(Mm.Wasm.Bytes.bits(1n+p))}
-      %get.eq(32n, 32n, a, m) : {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Mm.Wasm.Bytes.get.go(32n, 32n, a, m), Mm.Wasm.Bytes.read(p, False{}, m, Word.inc(64n, a))) ==
-        Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), _, Tree.read(p, Sd.Word.low(32n, 32n, Word.inc(64n, a)), m)) : Word(Mm.Wasm.Bytes.bits(1n+p))}
-      Equal.cong(Word(Mm.Wasm.Bytes.bits(p)), Word(Mm.Wasm.Bytes.bits(1n+p)), x => Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Mm.Wasm.Bytes.get.go(32n, 32n, a, m), x),
-        Mm.Wasm.Bytes.read(p, False{}, m, Word.inc(64n, a)), Tree.read(p, Sd.Word.low(32n, 32n, Word.inc(64n, a)), m), read.eq(p, Word.inc(64n, a), m))
+      %N.low.inc(Nu.n32(), Nu.n32(), a) : {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Mm.Wasm.Bytes.get.go(Nu.n32(), Nu.n32(), a, m), Mm.Wasm.Bytes.read(p, False{}, m, Word.inc(Nu.n64(), a))) ==
+        Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Tree.get(Nu.n32(), Sd.Word.low(Nu.n32(), Nu.n32(), a), m), Tree.read(p, _, m)) : Word(Mm.Wasm.Bytes.bits(1n+p))}
+      %get.eq(Nu.n32(), Nu.n32(), a, m) : {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Mm.Wasm.Bytes.get.go(Nu.n32(), Nu.n32(), a, m), Mm.Wasm.Bytes.read(p, False{}, m, Word.inc(Nu.n64(), a))) ==
+        Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), _, Tree.read(p, Sd.Word.low(Nu.n32(), Nu.n32(), Word.inc(Nu.n64(), a)), m)) : Word(Mm.Wasm.Bytes.bits(1n+p))}
+      Equal.cong(Word(Mm.Wasm.Bytes.bits(p)), Word(Mm.Wasm.Bytes.bits(1n+p)), x => Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Mm.Wasm.Bytes.get.go(Nu.n32(), Nu.n32(), a, m), x),
+        Mm.Wasm.Bytes.read(p, False{}, m, Word.inc(Nu.n64(), a)), Tree.read(p, Sd.Word.low(Nu.n32(), Nu.n32(), Word.inc(Nu.n64(), a)), m), read.eq(p, Word.inc(Nu.n64(), a), m))
 
-def write.eq(k: Nat, +a: Word(64n), +m: Mm.Wasm.Bytes(), v: Word(Mm.Wasm.Bytes.bits(k))) -> {Mm.Wasm.Bytes.write(k, False{}, a, m, v) == Tree.write(k, Sd.Word.low(32n, 32n, a), m, v) : Mm.Wasm.Bytes()}:
+def write.eq(k: Nat, +a: Word(Nu.n64()), +m: Mm.Wasm.Bytes(), v: Word(Mm.Wasm.Bytes.bits(k))) -> {Mm.Wasm.Bytes.write(k, False{}, a, m, v) == Tree.write(k, Sd.Word.low(Nu.n32(), Nu.n32(), a), m, v) : Mm.Wasm.Bytes()}:
   match k:
     case 0n: {==}
     case 1n++p:
       match v:
         case WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, +r}}}}}}}}:
           +b = {WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} : Word(8n)}
-          %N.low.inc(32n, 32n, a) : {Mm.Wasm.Bytes.write(p, False{}, Word.inc(64n, a), Mm.Wasm.Bytes.set.go(32n, 32n, a, m, b), r) == Tree.write(p, _, Tree.set(32n, Sd.Word.low(32n, 32n, a), m, b), r) : Mm.Wasm.Bytes()}
-          %set.eq(32n, 32n, a, m, b) : {Mm.Wasm.Bytes.write(p, False{}, Word.inc(64n, a), Mm.Wasm.Bytes.set.go(32n, 32n, a, m, b), r) == Tree.write(p, Sd.Word.low(32n, 32n, Word.inc(64n, a)), _, r) : Mm.Wasm.Bytes()}
-          write.eq(p, Word.inc(64n, a), Mm.Wasm.Bytes.set.go(32n, 32n, a, m, b), r)
+          %N.low.inc(Nu.n32(), Nu.n32(), a) : {Mm.Wasm.Bytes.write(p, False{}, Word.inc(Nu.n64(), a), Mm.Wasm.Bytes.set.go(Nu.n32(), Nu.n32(), a, m, b), r) == Tree.write(p, _, Tree.set(Nu.n32(), Sd.Word.low(Nu.n32(), Nu.n32(), a), m, b), r) : Mm.Wasm.Bytes()}
+          %set.eq(Nu.n32(), Nu.n32(), a, m, b) : {Mm.Wasm.Bytes.write(p, False{}, Word.inc(Nu.n64(), a), Mm.Wasm.Bytes.set.go(Nu.n32(), Nu.n32(), a, m, b), r) == Tree.write(p, Sd.Word.low(Nu.n32(), Nu.n32(), Word.inc(Nu.n64(), a)), _, r) : Mm.Wasm.Bytes()}
+          write.eq(p, Word.inc(Nu.n64(), a), Mm.Wasm.Bytes.set.go(Nu.n32(), Nu.n32(), a, m, b), r)

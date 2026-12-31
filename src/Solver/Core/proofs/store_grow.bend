@@ -15,6 +15,7 @@ import ./store_rows.bend as R
 import ./store_fill.bend as Fi
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A state with fewer steps, and a finder that grows
 # =================================================
@@ -25,38 +26,38 @@ import ../../../Shared/proofs/bools.bend as Bo
 def back(u: U32) -> {U.U(U32.to_nat(u)) == u : U32}:
   match u:
     case U32{+x}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, U32{x}, N.u32.from(N.to(32n, x)), Equal.cong(Word(32n), U32, y => U32{y}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))
+      Equal.trans(U32, U32.from_nat(N.to(Nu.n32(), x)), U32{N.from(Nu.n32(), N.to(Nu.n32(), x))}, U32{x}, N.u32.from(N.to(Nu.n32(), x)), Equal.cong(Word(Nu.n32()), U32, y => U32{y}, N.from(Nu.n32(), N.to(Nu.n32(), x)), x, Q.inc.to(Nu.n32(), x)))
 
 def lt_u32(a: U32, b: U32, h: Bo.True(St.Lt(a, b))) -> Bo.True(U32.is_lt(a, b)):
   match a b:
     case U32{+x} U32{+y}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, y), Nat.cmp(N.to(32n, x), N.to(32n, y)), Q.cmp.to(32n, x, y)) : Bo.True(Cmp.is_lt(_))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), x, y), Nat.cmp(N.to(Nu.n32(), x), N.to(Nu.n32(), y)), Q.cmp.to(Nu.n32(), x, y)) : Bo.True(Cmp.is_lt(_))
       h
 
-def nat_back(u: U32) -> {N.to(32n, N.from(32n, U32.to_nat(u))) == U32.to_nat(u) : Nat}:
+def nat_back(u: U32) -> {N.to(Nu.n32(), N.from(Nu.n32(), U32.to_nat(u))) == U32.to_nat(u) : Nat}:
   match u:
     case U32{+x}:
-      Equal.cong(Word(32n), Nat, y => N.to(32n, y), N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x))
+      Equal.cong(Word(Nu.n32()), Nat, y => N.to(Nu.n32(), y), N.from(Nu.n32(), N.to(Nu.n32(), x)), x, Q.inc.to(Nu.n32(), x))
 
-def nat_ok(+u: U32) -> Bo.True(N.fits(32n, U32.to_nat(u))):
-  N.eq.fits(32n, U32.to_nat(u), nat_back(u))
+def nat_ok(+u: U32) -> Bo.True(N.fits(Nu.n32(), U32.to_nat(u))):
+  N.eq.fits(Nu.n32(), U32.to_nat(u), nat_back(u))
 
 def inc_lt(+g: U32, h: Bo.True(St.Lt(g, 4294967290))) -> Bo.True(St.Lt(g, U32.inc(g))):
   +q = U32.to_nat(g)
-  +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, nat_ok(g))),
+  +f = Equal.trans(Bool, N.fits(Nu.n32(), 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(Nu.n32(), 1n+q), Q.below.top(q, nat_ok(g))),
     (%Equal.sym(U32, U.U(q), g, back(g)) : Bo.True(U32.is_lt(_, 4294967295)); Q.lt.trans(g, 4294967290, 4294967295, lt_u32(g, 4294967290, h), {==})))
   %back(g) : Bo.True(Nat.is_lt(q, U32.to_nat(U32.inc(_))))
   %Equal.sym(Nat, U32.to_nat(U.U(1n+q)), 1n+q, U321.to.from(1n+q, f)) : Bo.True(Nat.is_lt(q, _))
   K.le.lt(q, 1n+q, K.le.refl(1n+q))
 
-def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: Bo.True(N.fits(32n, n)), nz: Bo.False(U32.is_zero(l))) -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
+def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: Bo.True(N.fits(Nu.n32(), n)), nz: Bo.False(U32.is_zero(l))) -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
   match n:
     case 0n:
       Ar.no({0n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}, Equal.sym(Bool, True{}, False{}, (%Equal.sym(U32, 0, l, e) : Bo.False(U32.is_zero(_)); nz)))
     case 1n++p:
       %e : {1n+p == 1n+U32.to_nat(U32.sub(_, 1)) : Nat}
       %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}
-      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}
+      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, Nu.n32(), p, f))) : {1n+p == 1n+_ : Nat}
       {==}
 
 # one step less

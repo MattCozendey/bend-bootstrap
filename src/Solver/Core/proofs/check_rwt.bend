@@ -27,6 +27,7 @@ import ./check_want.bend as Wt
 import ./check_lam.bend as Lm
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Equations and rewrites
 # ======================
@@ -303,7 +304,7 @@ def rwt_free(
   match u:
     case RwtIs{+px, pr, pp, pf, cv, py, so, back}:
       rwt_bind(c, hc, w, m, cx, ro, r, p, f, y, cs, xs, R0, P0, F, Y, Q, a, b, t, A, D, V, pa, ta, pb, tb, pt, tt, i, S.Mk.three(St.st(m), S.K.EQL(), a, S.Ref.free(Ch.Cx.l(cx)), t, 0),
-        Sl.mk_three(c, w, m, ok, 21n, a, S.Ref.free(Ch.Cx.l(cx)), t, A, Fr.Term.free(FT.Cells.len(cs)), V, {==}, pa, X.cx_free(c, w, cx, cs, xs, px, X.room(cx, ro)), pt, Cd.older(c, hc, a), Cd.older(c, hc, S.Ref.free(Ch.Cx.l(cx))), Cd.older(c, hc, t)),
+        Sl.mk_three(c, w, m, ok, Nu.n21(), a, S.Ref.free(Ch.Cx.l(cx)), t, A, Fr.Term.free(FT.Cells.len(cs)), V, {==}, pa, X.cx_free(c, w, cx, cs, xs, px, X.room(cx, ro)), pt, Cd.older(c, hc, a), Cd.older(c, hc, S.Ref.free(Ch.Cx.l(cx))), Cd.older(c, hc, t)),
         RwtIs{px, pr, pp, pf, cv, py, so, back})
 
 def ends_to(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -A: Bk.Term, -D: Bk.Term, -V: Bk.Term, -A2: Bk.Term, -D2: Bk.Term, -V2: Bk.Term, z: Su.Both<{A2 == A : Bk.Term}, Su.Both<{D2 == D : Bk.Term}, {V2 == V : Bk.Term}>>, p: Ends<c, cs, X0, A, D, V>) -> Ends<c, cs, X0, A2, D2, V2>:

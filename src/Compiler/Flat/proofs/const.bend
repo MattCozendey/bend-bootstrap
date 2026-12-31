@@ -12,6 +12,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/proofs/view.bend as Fv
 import ../../Face/impl.bend as Fc
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -54,14 +55,14 @@ def pack.nat(top: Bool, -n: Nat, -k: List<&2, Word(8n)>, vs: Fl.Val, h: @+e: {to
     case True{}:
       ctor.fit(k, vs)
 
-def pack.con.if(b: Maybe<&2, Bool>, -n: Nat, -w: Word(n), -k: List<&2, Word(8n)>, vs: Fl.Val, h: Ok(Nat.is_le(1n+n, 32n))) -> Fit(Fc.Val.flat(Fl.Pack.con.if(b, n, w, k, vs)), False{}):
+def pack.con.if(b: Maybe<&2, Bool>, -n: Nat, -w: Word(n), -k: List<&2, Word(8n)>, vs: Fl.Val, h: Ok(Nat.is_le(1n+n, Nu.n32()))) -> Fit(Fc.Val.flat(Fl.Pack.con.if(b, n, w, k, vs)), False{}):
   match b:
     case Some{_}:
       h
     case None{}:
       ctor.fit(k, vs)
 
-def pack.con(small: Bool, h: List<&2, Word(8n)>, -n: Nat, -w: Word(n), -k: List<&2, Word(8n)>, vs: Fl.Val, g: @+e: Ok(small) -> Ok(Nat.is_le(1n+n, 32n))) -> Fit(Fc.Val.flat(Fl.Pack.con(small, h, n, w, k, vs)), False{}):
+def pack.con(small: Bool, h: List<&2, Word(8n)>, -n: Nat, -w: Word(n), -k: List<&2, Word(8n)>, vs: Fl.Val, g: @+e: Ok(small) -> Ok(Nat.is_le(1n+n, Nu.n32()))) -> Fit(Fc.Val.flat(Fl.Pack.con(small, h, n, w, k, vs)), False{}):
   match small:
     case True{}:
       pack.con.if(Pg.Program.unbit(h), n, w, k, vs, g({==}))
@@ -132,7 +133,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, vs: Fl.Val, h: Flats(vs)) -> 
                     Fv.val.at.f(7n, Maybe<&2, Fl.Val>, c, u => Fc.Val.flat(Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{u, d}})), _ => None{}, _ => m => Fit(m, False{}), _ => {==}, {==},
                       +n => +w =>
                         Fv.val.at.f(11n, Maybe<&2, Fl.Val>, d, u => Fc.Val.flat(Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, u}})), _ => None{}, _ => m => Fit(m, False{}), _ => {==}, {==},
-                          pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, e => K.lt.le(n, 32n, e))))))))
+                          pack.con(Nat.is_lt(n, Nu.n32()), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, e => K.lt.le(n, Nu.n32(), e))))))))
     case Nt.Special.u32{}:
       Fv.val.at.f2(11n, 12n, Maybe<&2, Fl.Val>, vs, u => Fc.Val.flat(Fl.Val.pack.of(Nt.Special.u32{}, k, u)), _ => None{}, _ => m => Fit(m, False{}), _ => {==}, {==}, {==},
         +a => +b =>

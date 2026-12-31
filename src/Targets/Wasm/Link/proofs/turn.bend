@@ -39,6 +39,7 @@ import ./turn_put.bend as Tp
 import ./turn_get.bend as Tg
 import ./turn_call.bend as Tc
 import ./turn_seen.bend as Ts
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -261,7 +262,7 @@ def glob.words(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -gl: Pc.Values(), -mem: Ms.Two, 
   (y, _) = y0
   (x, y)
 
-def limit.few(+lim: Word(64n), +max: Nat, h: {max == Gw.Limit(lim) : Nat}) -> A.Few(max):
+def limit.few(+lim: Word(Nms.n64()), +max: Nat, h: {max == Gw.Limit(lim) : Nat}) -> A.Few(max):
   %Equal.sym(Nat, max, Gw.Limit(lim), h) : A.Few(_)
   Gw.limit.few(lim)
 
@@ -358,7 +359,7 @@ def status.num(x: Nat, -k: Nat, +g: Nat, +c: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, -
 
 # x: the word that run gives
 def status(x: Nt.Wd, +hi: U32, +lo: U32, -k: Nat, +g: Nat, +c: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, -a: U32, -r: U32, h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +gl: Pc.Values(), +mem: Ms.Two, +es: Do.Asks(), +m: Sa.Wds(), +gs: Sa.Wds(), +p: Nat, +max: Nat, +gr: List<&2, Bool>, +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), hk: Do.Keeps(cs, es), +l1: {Nat.is_le(c, g) == True{} : Bool}, l2: {Nat.is_le(c, b) == True{} : Bool}, ri: Re.Is(n, x, hi, lo)) -> Turned(Nt.Turn.status(x, Nt.State{m, gs, p, max, gr}), k, g, b, fx, o, n, cs, Status(lo, fx, Ms.St(o, gl, p, mem, gr), es, g, c)):
-  Nv.wd.at.f(16n, Nt.Turn, x, v => Nt.Turn.status(v, Nt.State{m, gs, p, max, gr}), _ => Nt.Turn.wrong{},
+  Nv.wd.at.f(Nms.n16(), Nt.Turn, x, v => Nt.Turn.status(v, Nt.State{m, gs, p, max, gr}), _ => Nt.Turn.wrong{},
     v => t => Re.Is(n, v, hi, lo) -> Turned(t, k, g, b, fx, o, n, cs, Status(lo, fx, Ms.St(o, gl, p, mem, gr), es, g, c)),
     _ => _ => Unit{}, {==}, +j => word =>
       %Equal.sym(U32, lo, U.U(j), Fi.lx.eq(Nt.Wd.num{j}, n, hi, lo, word)) : Turned(Nt.Turn.status(Nt.Wd.num{j}, Nt.State{m, gs, p, max, gr}), k, g, b, fx, o, n, cs, Status(_, fx, Ms.St(o, gl, p, mem, gr), es, g, c))
@@ -432,8 +433,8 @@ def ran(q: Nt.Res, +k: Nat, +g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +a: U32, +r: U
 # ---------
 
 # the host writes the input at the word c, and calls run
-def input(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +gl: Pc.Values(), +p: Nat, +mem: Ms.Two, +gr: List<&2, Bool>, +ds: Do.Asks(), +g: Nat, +c: Nat, +j: Nat, +i: Bs(), +few: A.Few(p), +fc: {N.fits(32n, Q.times2(3n, c)) == True{} : Bool}, +fj: {N.fits(32n, j) == True{} : Bool},
-  +rm: {Nat.is_le(Nat.add(Q.times2(3n, c), j), Q.times2(16n, p)) == True{} : Bool}) ->
+def input(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +gl: Pc.Values(), +p: Nat, +mem: Ms.Two, +gr: List<&2, Bool>, +ds: Do.Asks(), +g: Nat, +c: Nat, +j: Nat, +i: Bs(), +few: A.Few(p), +fc: {N.fits(Nms.n32(), Q.times2(3n, c)) == True{} : Bool}, +fj: {N.fits(Nms.n32(), j) == True{} : Bool},
+  +rm: {Nat.is_le(Nat.add(Q.times2(3n, c), j), Q.times2(Nms.n16(), p)) == True{} : Bool}) ->
   {Wm.Wasm.turn.input.of(Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, U.U(Q.times2(3n, c)), U.U(j), i) ==
     Wm.Wasm.turn.ran(Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, Ms.Two.with(mem, Hs.Write(i, Q.times2(3n, c), Ms.Two.b(mem))), gr), ds}, Wm.Wasm.name.run(), [S.I(U.U(Q.times2(3n, c))), S.I(U.U(j))]), g) : Wm.Wasm.Turn}:
   +x = U.U(Q.times2(3n, c))
@@ -443,7 +444,7 @@ def input(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Ou
   +mem2 = Hs.Write(i, Q.times2(3n, c), Ms.Two.b(mem))
   +q = {Wm.Wasm.turn.ran(Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, Ms.Two.with(mem, mem2), gr), ds}, Wm.Wasm.name.run(), [S.I(x), S.I(y)]), g) : Wm.Wasm.Turn}
   %Equal.sym(Maybe<&2, Mm.Wasm.Mem>, Wm.Wasm.run.mem(inst), Some{A.Pages(p, Ms.Two.b(mem))}, run.mem(fx, a, r, h, o, gl, p, mem, gr, ds)) : {Wm.Wasm.turn.input.of(_, g, inst, x, y, i) == q : Wm.Wasm.Turn}
-  %Equal.sym(U32, Ex.Wasm.u32(N.from(64n, p)), U.U(p), Gw.low(p)) : {Wm.Wasm.turn.written32(Ex.Wasm.fits(_, x, y), g, inst, A.Pages(p, Ex.Wasm.write.bytes(i, x, Ms.Two.b(mem))), x, y) == q : Wm.Wasm.Turn}
+  %Equal.sym(U32, Ex.Wasm.u32(N.from(Nms.n64(), p)), U.U(p), Gw.low(p)) : {Wm.Wasm.turn.written32(Ex.Wasm.fits(_, x, y), g, inst, A.Pages(p, Ex.Wasm.write.bytes(i, x, Ms.Two.b(mem))), x, y) == q : Wm.Wasm.Turn}
   %Equal.sym(Bool, Ex.Wasm.fits(U.U(p), x, y), True{}, Hs.fits(p, Q.times2(3n, c), j, few, fc, fj, rm)) : {Wm.Wasm.turn.written32(_, g, inst, A.Pages(p, Ex.Wasm.write.bytes(i, x, Ms.Two.b(mem))), x, y) == q : Wm.Wasm.Turn}
   %Equal.sym(Maybe<&2, U32>, Wm.Wasm.host.index(fx), Some{0}, host.index(fx, a, r, h)) :
     {Wm.Wasm.turn.ran(Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Ex.Wasm.Store.with_mem(s, Maybe.default(&2, U32, _, 0), A.Pages(p, Ex.Wasm.write.bytes(i, x, Ms.Two.b(mem)))), ds}, Wm.Wasm.name.run(), [S.I(x), S.I(y)]), g) == q : Wm.Wasm.Turn}
@@ -459,7 +460,7 @@ def Written(+k: Nat, +fs: List<&2, Nt.Fun>, +i: Bs(), +c: Nat, s: Maybe<&2, Nt.S
 
 # l: whether the memory has room for the input there
 def written(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +c: Nat, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +bs: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, bs), +gl: Pc.Values(), +mem: Ms.Two, +ds: Do.Asks(), +m: Sa.Wds(), +gs: Sa.Wds(), +p: Nat, +max: Nat, +gr: List<&2, Bool>,
-  +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), +fj: {N.fits(32n, Tz.Len(i)) == True{} : Bool}, +el: {(Nat.is_lt(Nt.Flat.at(), c) && Nt.Mem.has_bytes(c, Tz.Len(i), p)) == l : Bool}, cal: Ic.Calls(k, fx, o, n, fs, bs)) ->
+  +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), +fj: {N.fits(Nms.n32(), Tz.Len(i)) == True{} : Bool}, +el: {(Nat.is_lt(Nt.Flat.at(), c) && Nt.Mem.has_bytes(c, Tz.Len(i), p)) == l : Bool}, cal: Ic.Calls(k, fx, o, n, fs, bs)) ->
   Turned(Written(k, fs, i, c, Nt.State.write.if(l, Nt.State{Nt.Mem.put(Nt.Bytes.words(i), m, c), gs, p, max, gr})), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds,
     Wm.Wasm.turn.input.of(Wm.Wasm.run.mem(Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, U32.shln(U.U(c), 3n), U.U(Tz.Len(i)), i)):
   match l:
@@ -474,7 +475,7 @@ def written(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +c: Nat, +fx: Ex.Wasm.Fixed, +a
       +h1 = {K.and.l(Nat.is_lt(Nt.Flat.at(), c), Nt.Mem.has_bytes(c, j, p), el) : {Nat.is_lt(Nt.Flat.at(), c) == True{} : Bool}}
       +s2 = {Nt.State{Nt.Mem.put(Nt.Bytes.words(i), m, c), gs, p, max, gr} : Nt.State}
       +few = {glob.few(fx, n, gl, mem, m, gs, p, max, gr, hg) : A.Few(p)}
-      +fc = {Tg.has.fits(c, j, p, hh) : {N.fits(32n, Q.times2(3n, c)) == True{} : Bool}}
+      +fc = {Tg.has.fits(c, j, p, hh) : {N.fits(Nms.n32(), Q.times2(3n, c)) == True{} : Bool}}
       +rw = {Tg.has.room(c, j, p, hh) : {Nat.is_le(Nat.add(Nt.Byte.words(j), c), A.Pages.words(p)) == True{} : Bool}}
       +hg2 = {glob.with(fx, n, gl, mem, m, gs, p, max, gr, b2, Nt.Mem.put(Nt.Bytes.words(i), m, c), hg, Tp.put(i, c, m, p, Ms.Two.b(mem), n, few, rw, glob.words(fx, n, gl, mem, m, gs, p, max, gr, hg)), put.other(Nt.Bytes.words(i), m, c, Nt.Flat.at(), h1)) : Do.Glob(fx, n, gl, mem2, s2)}
       +inv = {Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem2, gr), ds}, Wm.Wasm.name.run(), [S.I(U.U(Q.times2(3n, c))), S.I(U.U(j))]) : Wm.Wasm.Invoked}
@@ -493,7 +494,7 @@ def After(+k: Nat, +fs: List<&2, Nt.Fun>, +i: Bs(), x: Nt.Wd, s: Nt.State) -> Nt
 
 # lo: the address that the host gets
 def after(x: Nt.Wd, +hi: U32, +lo: U32, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +bs: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, bs), +gl: Pc.Values(), +mem: Ms.Two, +ds: Do.Asks(), +m: Sa.Wds(), +gs: Sa.Wds(), +p: Nat, +max: Nat, +gr: List<&2, Bool>,
-  +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), +fj: {N.fits(32n, Tz.Len(i)) == True{} : Bool}, cal: Ic.Calls(k, fx, o, n, fs, bs), ri: Re.Is(n, x, hi, lo)) ->
+  +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), +fj: {N.fits(Nms.n32(), Tz.Len(i)) == True{} : Bool}, cal: Ic.Calls(k, fx, o, n, fs, bs), ri: Re.Is(n, x, hi, lo)) ->
   Turned(After(k, fs, i, x, Nt.State{m, gs, p, max, gr}), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds, Wm.Wasm.turn.alloced.if(U32.is_eq(lo, 4294967295), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, lo, U.U(Tz.Len(i)), i)):
   Nv.wd.at.f2(12n, 15n, Nt.Turn, x, v => After(k, fs, i, v, Nt.State{m, gs, p, max, gr}), _ => Nt.Turn.wrong{},
     v => t => Re.Is(n, v, hi, lo) ->
@@ -516,7 +517,7 @@ def Cost(+k: Nat, +fs: List<&2, Nt.Fun>, +n: Nu.Nums) -> Nat:
 def All(-k: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -fs: List<&2, Nt.Fun>, -ds: List<&2, Nat>) -> Kind(&1):
   @+q: Ms.Out -> @+e: Ts.Same(o, q) -> Ic.Calls(k, fx, q, n, fs, ds)
 
-def alloced.value(+x: Nt.Wd, +s: Nt.State, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +bs: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, bs), +cs: Do.Asks(), +v: Wm.Wasm.Invoked, +fj: {N.fits(32n, Tz.Len(i)) == True{} : Bool},
+def alloced.value(+x: Nt.Wd, +s: Nt.State, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +bs: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, bs), +cs: Do.Asks(), +v: Wm.Wasm.Invoked, +fj: {N.fits(Nms.n32(), Tz.Len(i)) == True{} : Bool},
   cal: All(k, fx, o, n, fs, bs), y: Ts.Value(x, s, g, Ts.Alloc.cost(k, fs, n), fx, o, n, cs, v)) -> Turned(After(k, fs, i, x, s), k, g, Cost(k, fs, n), fx, o, n, cs, Wm.Wasm.turn.alloced(v, g, U.U(Tz.Len(i)), i)):
   match s:
     case Nt.State{+m, +gs, +p, +max, +gr}:
@@ -539,7 +540,7 @@ def alloced.value(+x: Nt.Wd, +s: Nt.State, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.W
         same(After(k, fs, i, x, Nt.State{m, gs, p, max, gr}), k, Nat.sub(g, c), Ts.Run.cost(k, fs, n), fx, o, q, n, ds, Wm.Wasm.turn.alloced.if(U32.is_eq(lo, 4294967295), Nat.sub(g, c), inst, lo, U.U(Tz.Len(i)), i), hq,
           after(x, hi, lo, k, Nat.sub(g, c), i, fx, a, r, h, q, n, fs, bs, Wl.world.same(fs, fx, o, q, n, fs, bs, hq, w), gl, mem, ds, m, gs, p, max, gr, hg, fj, cal(q, hq), ri)))
 
-def alloced(q: Nt.Res, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +bs: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, bs), +cs: Do.Asks(), +v: Wm.Wasm.Invoked, +fj: {N.fits(32n, Tz.Len(i)) == True{} : Bool},
+def alloced(q: Nt.Res, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +bs: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, bs), +cs: Do.Asks(), +v: Wm.Wasm.Invoked, +fj: {N.fits(Nms.n32(), Tz.Len(i)) == True{} : Bool},
   cal: All(k, fx, o, n, fs, bs), y: Ts.Seen(q, k, g, Ts.Alloc.cost(k, fs, n), fx, o, n, cs, v)) -> Turned(Nt.Turn.then(q, x => s => After(k, fs, i, x, s)), k, g, Cost(k, fs, n), fx, o, n, cs, Wm.Wasm.turn.alloced(v, g, U.U(Tz.Len(i)), i)):
   match q:
     case Nt.Res.ret{+x, +s}:
@@ -575,7 +576,7 @@ def alloced(q: Nt.Res, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm.Fixed, +a: U32, 
 
 # l: whether 32 bits can count the bytes of the input
 def sized(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +s: Nt.State, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +bs: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, bs), +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +hg: Do.Glob(fx, n, gl, mem, s),
-  +el: {N.fits(32n, Tz.Len(i)) == l : Bool}, ca: Ic.Calls(k, fx, o, n, fs, bs), cr: All(k, fx, o, n, fs, bs)) ->
+  +el: {N.fits(Nms.n32(), Tz.Len(i)) == l : Bool}, ca: Ic.Calls(k, fx, o, n, fs, bs), cr: All(k, fx, o, n, fs, bs)) ->
   Turned(Nt.Turn.sized(l, u => Nt.Turn.call(k, Rt.Rt.alloc(), [Nt.Wd.num{Tz.Len(i)}], s, fs, x => t => After(k, fs, i, x, t))), k, g, Cost(k, fs, n), fx, o, n, cs, Wm.Wasm.turn.sized(Tz.Number(l, Tz.Len(i)), g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, i)):
   match l:
     case False{}:
@@ -592,7 +593,7 @@ def turn(+k: Nat, +g: Nat, +i: Bs(), +ps: List<&2, Nt.Part>, +rs: Sa.Wds(), +pag
   +fs = Nt.Parts.funs(ps)
   +j = Tz.Len(i)
   +inst = {Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs} : Wm.Wasm.Instance}
-  %Equal.sym(Maybe<&2, U32>, Wm.Wasm.length32(i), Tz.Number(N.fits(32n, j), j), Tz.length(i)) : Turned(Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), rs, pages}, i, s), k, g, Cost(k, fs, n), fx, o, n, cs, Wm.Wasm.turn.sized(_, g, inst, i))
-  %Equal.sym(Bool, Nt.Nat.fits(j), N.fits(32n, j), Lm.fits.eq(j)) :
-    Turned(Nt.Turn.sized(_, u => Nt.Turn.call(k, Rt.Rt.alloc(), [Nt.Wd.num{j}], s, fs, x => t => After(k, fs, i, x, t))), k, g, Cost(k, fs, n), fx, o, n, cs, Wm.Wasm.turn.sized(Tz.Number(N.fits(32n, j), j), g, inst, i))
-  sized(N.fits(32n, j), k, g, i, s, fx, a, r, h, o, n, fs, bs, w, gl, mem, cs, hg, {==}, ca, cr)
+  %Equal.sym(Maybe<&2, U32>, Wm.Wasm.length32(i), Tz.Number(N.fits(Nms.n32(), j), j), Tz.length(i)) : Turned(Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), rs, pages}, i, s), k, g, Cost(k, fs, n), fx, o, n, cs, Wm.Wasm.turn.sized(_, g, inst, i))
+  %Equal.sym(Bool, Nt.Nat.fits(j), N.fits(Nms.n32(), j), Lm.fits.eq(j)) :
+    Turned(Nt.Turn.sized(_, u => Nt.Turn.call(k, Rt.Rt.alloc(), [Nt.Wd.num{j}], s, fs, x => t => After(k, fs, i, x, t))), k, g, Cost(k, fs, n), fx, o, n, cs, Wm.Wasm.turn.sized(Tz.Number(N.fits(Nms.n32(), j), j), g, inst, i))
+  sized(N.fits(Nms.n32(), j), k, g, i, s, fx, a, r, h, o, n, fs, bs, w, gl, mem, cs, hg, {==}, ca, cr)

@@ -12,6 +12,7 @@ import ../../impl.bend as Ma
 import ../checks.bend as Ck
 import ./model.bend as M
 import ./serve.bend as Sr
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # The turns of the model are those of the machine's loop
 # ======================================================
@@ -54,14 +55,14 @@ def not_bad(-G: Type, +k: Nat, +most: U32, +c: M.Cfg, e: {M.Steps(k, M.Cfg.bad{}
 # Whether the machine takes another turn
 # --------------------------------------
 
-def another(w: Word(32n), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: M.Rest, +most: U32, z: {Sr.Zero(32n, w) == False{} : Bool}) ->
+def another(w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: M.Rest, +most: U32, z: {Sr.Zero(Nu.n32(), w) == False{} : Bool}) ->
   {M.Step.on(Some{U32{w}}, vs, m, b, r, most) == M.Turn(b, vs, m, r) : M.Cfg}:
-  Sr.lowest(32n, x => {M.Step.on(Some{U32{x}}, vs, m, b, r, most) == M.Turn(b, vs, m, r) : M.Cfg}, w, z, Sr.constant(32n, M.Turn(b, vs, m, r)))
+  Sr.lowest(Nu.n32(), x => {M.Step.on(Some{U32{x}}, vs, m, b, r, most) == M.Turn(b, vs, m, r) : M.Cfg}, w, z, Sr.constant(Nu.n32(), M.Turn(b, vs, m, r)))
 
-def is_zero(z: Bool, +w: Word(32n), e: {Sr.Zero(32n, w) == z : Bool}, n: {U32.is_ne(U32{w}, 0) == True{} : Bool}) -> {z == False{} : Bool}:
+def is_zero(z: Bool, +w: Word(Nu.n32()), e: {Sr.Zero(Nu.n32(), w) == z : Bool}, n: {U32.is_ne(U32{w}, 0) == True{} : Bool}) -> {z == False{} : Bool}:
   match z:
     case True{}:
-      K.ff({True{} == False{} : Bool}, (%Sr.zero.is(32n, w, e) : {U32.is_ne(U32{_}, 0) == True{} : Bool}; n))
+      K.ff({True{} == False{} : Bool}, (%Sr.zero.is(Nu.n32(), w, e) : {U32.is_ne(U32{_}, 0) == True{} : Bool}; n))
     case False{}:
       {==}
 
@@ -146,11 +147,11 @@ def turns(b: Nat, +p: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most
     case 1n++q:
       turn(Me.Code.run(Ck.B(Ma.Machine.shader()), 0, 0, 0, vs, m), p, q, vs, m, r, most, c, ok, a, x, z, {==}, e, ih)
 
-def either(z: Bool, +w: Word(32n), +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {is_bad(c) == False{} : Bool}, +x: {Me.At(U32, vs, 0, 0) == Some{U32{w}} : Maybe<&2, U32>},
+def either(z: Bool, +w: Word(Nu.n32()), +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {is_bad(c) == False{} : Bool}, +x: {Me.At(U32, vs, 0, 0) == Some{U32{w}} : Maybe<&2, U32>},
   +n: {U32.is_ne(U32{w}, 0) == z : Bool}, +e: {M.Steps(p, M.Step.on(Some{U32{w}}, vs, m, b, r, most), most) == c : M.Cfg}, ih: Again(p, r, most, c)) -> Split(1n+p, b, vs, m, r, most, c):
   match z:
     case True{}:
-      turns(b, p, vs, m, r, most, c, ok, U32{w}, x, n, (%another(w, vs, m, b, r, most, is_zero(Sr.Zero(32n, w), w, {==}, n)) : {M.Steps(p, _, most) == c : M.Cfg}; e), ih)
+      turns(b, p, vs, m, r, most, c, ok, U32{w}, x, n, (%another(w, vs, m, b, r, most, is_zero(Sr.Zero(Nu.n32(), w), w, {==}, n)) : {M.Steps(p, _, most) == c : M.Cfg}; e), ih)
     case False{}:
       +o = U.u32.eq(U32{w}, 0, not.f(U32.is_eq(U32{w}, 0), n))
       over(Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, m), p, b, vs, m, r, most, c, ok, (%o : {Me.At(U32, vs, 0, 0) == Some{_} : Maybe<&2, U32>}; x), {==},

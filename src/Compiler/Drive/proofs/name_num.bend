@@ -27,6 +27,7 @@ import ./name_ops.bend as Os
 import ../../../Shared/proofs/view_pick.bend as Vp
 import ../../Flow/proofs/view.bend as Vf
 import ./view_dr.bend as Vd
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The atom of a symbol
 # --------------------
@@ -198,8 +199,8 @@ def number.is(m: Maybe<&2, Nt.Number>, -t: Nt.Num, h: {Dr.Val.sort(m) == Dr.Sort
     case Some{_}: {==}
     case None{}: sort.no(R.True(False{}), Dr.Sort.any{}, t, {==}, h)
 
-def pack.word(c: Bool, +n: Nat, +w: Word(n), h: {Nat.is_lt(n, 32n) == True{} : Bool}) -> {Fl.Val.pack(Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c), Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}) == Fl.Val.word{1n+n, WCon{c, w}} : Fl.Val}:
-  %Equal.sym(Bool, Nat.is_lt(n, 32n), True{}, h) : {Fl.Pack.con(_, Nt.Name.bool(c), n, w, Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c), Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}) == Fl.Val.word{1n+n, WCon{c, w}} : Fl.Val}
+def pack.word(c: Bool, +n: Nat, +w: Word(n), h: {Nat.is_lt(n, Nu.n32()) == True{} : Bool}) -> {Fl.Val.pack(Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c), Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}) == Fl.Val.word{1n+n, WCon{c, w}} : Fl.Val}:
+  %Equal.sym(Bool, Nat.is_lt(n, Nu.n32()), True{}, h) : {Fl.Pack.con(_, Nt.Name.bool(c), n, w, Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c), Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}) == Fl.Val.word{1n+n, WCon{c, w}} : Fl.Val}
   bit.pack(c, n, w)
 
 def sort.is_num(l: Dr.Look, +t: Nt.Num, h: {Dr.Look.sort(l) == Dr.Sort.num{t} : Dr.Sort}) -> R.True(Dr.Look.is_num(l)):
@@ -213,16 +214,16 @@ def sort.is_num(l: Dr.Look, +t: Nt.Num, h: {Dr.Look.sort(l) == Dr.Sort.num{t} : 
 
 # what the sort of a Word says of its fields
 def Word.fields(-bit: Bool, -so: Dr.Sort) -> Data:
-  Sigma<&2, &2, Nat, n => R.P3({bit == True{} : Bool}, {so == Dr.Sort.num{Nt.Num.word{n}} : Dr.Sort}, {Nat.is_lt(n, 32n) == True{} : Bool})>
+  Sigma<&2, &2, Nat, n => R.P3({bit == True{} : Bool}, {so == Dr.Sort.num{Nt.Num.word{n}} : Dr.Sort}, {Nat.is_lt(n, Nu.n32()) == True{} : Bool})>
 
-def word.small(small: Bool, +n: Nat, +t: Nt.Num, e: {Nat.is_lt(n, 32n) == small : Bool}, b: R.True(Dr.Sort.is_eq(Dr.Sort.num{t}, Dr.Sort.when(small, Dr.Sort.num{Nt.Num.word{1n+n}})))) -> Word.fields(True{}, Dr.Sort.num{Nt.Num.word{n}}):
+def word.small(small: Bool, +n: Nat, +t: Nt.Num, e: {Nat.is_lt(n, Nu.n32()) == small : Bool}, b: R.True(Dr.Sort.is_eq(Dr.Sort.num{t}, Dr.Sort.when(small, Dr.Sort.num{Nt.Num.word{1n+n}})))) -> Word.fields(True{}, Dr.Sort.num{Nt.Num.word{n}}):
   match small:
     case True{}: (n, ({==}, ({==}, e)))
     case False{}: K.ff(Word.fields(True{}, Dr.Sort.num{Nt.Num.word{n}}), b)
 
 def word.fields(bit: Bool, so: Dr.Sort, +t: Nt.Num, b: R.True(Dr.Sort.is_eq(Dr.Sort.num{t}, Dr.Ctor.sort.word(bit, so)))) -> Word.fields(bit, so):
   match bit so:
-    case True{} Dr.Sort.num{Nt.Num.word{+n}}: word.small(Nat.is_lt(n, 32n), n, t, {==}, b)
+    case True{} Dr.Sort.num{Nt.Num.word{+n}}: word.small(Nat.is_lt(n, Nu.n32()), n, t, {==}, b)
     case True{} Dr.Sort.num{Nt.Num.nat{}}: K.ff(Word.fields(True{}, Dr.Sort.num{Nt.Num.nat{}}), b)
     case True{} Dr.Sort.num{Nt.Num.u32{}}: K.ff(Word.fields(True{}, Dr.Sort.num{Nt.Num.u32{}}), b)
     case True{} Dr.Sort.any{}: K.ff(Word.fields(True{}, Dr.Sort.any{}), b)
@@ -230,18 +231,18 @@ def word.fields(bit: Bool, so: Dr.Sort, +t: Nt.Num, b: R.True(Dr.Sort.is_eq(Dr.S
     case True{} Dr.Sort.data{}: K.ff(Word.fields(True{}, Dr.Sort.data{}), b)
     case False{} +so0: K.ff(Word.fields(False{}, so0), b)
 
-def u32.fields(so: Dr.Sort, +t: Nt.Num, b: R.True(Dr.Sort.is_eq(Dr.Sort.num{t}, Dr.Ctor.sort.u32(so)))) -> {so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}:
+def u32.fields(so: Dr.Sort, +t: Nt.Num, b: R.True(Dr.Sort.is_eq(Dr.Sort.num{t}, Dr.Ctor.sort.u32(so)))) -> {so == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort}:
   match so:
     case Dr.Sort.num{Nt.Num.word{n}}:
-      Vp.nat.at.f(32n, Bool, n, m => Dr.Sort.is_eq(Dr.Sort.num{t}, Dr.Ctor.sort.u32(Dr.Sort.num{Nt.Num.word{m}})), _ => False{},
-        m => r => R.True(r) -> {Dr.Sort.num{Nt.Num.word{m}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort},
-        m => b0 => K.ff({Dr.Sort.num{Nt.Num.word{m}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b0), {==},
+      Vp.nat.at.f(Nu.n32(), Bool, n, m => Dr.Sort.is_eq(Dr.Sort.num{t}, Dr.Ctor.sort.u32(Dr.Sort.num{Nt.Num.word{m}})), _ => False{},
+        m => r => R.True(r) -> {Dr.Sort.num{Nt.Num.word{m}} == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort},
+        m => b0 => K.ff({Dr.Sort.num{Nt.Num.word{m}} == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort}, b0), {==},
         _ => {==})(b)
-    case Dr.Sort.num{Nt.Num.nat{}}: K.ff({Dr.Sort.num{Nt.Num.nat{}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
-    case Dr.Sort.num{Nt.Num.u32{}}: K.ff({Dr.Sort.num{Nt.Num.u32{}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
-    case Dr.Sort.any{}: K.ff({Dr.Sort.any{} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
-    case Dr.Sort.free{}: K.ff({Dr.Sort.free{} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
-    case Dr.Sort.data{}: K.ff({Dr.Sort.data{} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+    case Dr.Sort.num{Nt.Num.nat{}}: K.ff({Dr.Sort.num{Nt.Num.nat{}} == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort}, b)
+    case Dr.Sort.num{Nt.Num.u32{}}: K.ff({Dr.Sort.num{Nt.Num.u32{}} == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort}, b)
+    case Dr.Sort.any{}: K.ff({Dr.Sort.any{} == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort}, b)
+    case Dr.Sort.free{}: K.ff({Dr.Sort.free{} == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort}, b)
+    case Dr.Sort.data{}: K.ff({Dr.Sort.data{} == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort}, b)
 
 def at.den(+a: Fl.Atom, -x: R.Cx, +env: Fl.Val, -y: Cd.Val, h: Tn.At(a, x, env, y)) -> R.Is(D.Vals.den(Fl.Atom.val(env, a), R.Cx.env(x)), y):
   (+u, (e, (d, _))) = h
@@ -289,7 +290,7 @@ def kept.of(-c: Fl.Atom, -env: Fl.Val, +y: Cd.Val, -t: Nt.Num, h: Stored(c, env,
 def look.kept(+l: Dr.Look, +t: Nt.Num, +e: {Dr.Look.sort(l) == Dr.Sort.num{t} : Dr.Sort}, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), +y: Cd.Val, +h: T.Look.is(l, s, x, env, r, y), -c: Fl.Atom, a: {Dr.Look.atom(l) == Dr.Got.ok{[c]} : Dr.Got}) -> Kept(c, env, y, t):
   kept.of(c, env, y, t, look.stored(l, s, x, env, r, y, h, sort.is_num(l, t, e), c, a), (%e : S.Says(_, y); S.look.kind(l, s, x, env, r, y, h)))
 
-def word.stores(+t0: Nt.Num, +c: Bool, +n: Nat, +z: Nt.Number, k: Vn.Of(z, Nt.Num.word{n}), +small: {Nat.is_lt(n, 32n) == True{} : Bool}) ->
+def word.stores(+t0: Nt.Num, +c: Bool, +n: Nat, +z: Nt.Number, k: Vn.Of(z, Nt.Num.word{n}), +small: {Nat.is_lt(n, Nu.n32()) == True{} : Bool}) ->
   O.Stores(Dr.Sort.num{t0}, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(c), D.K.one(D.K.num(z))}), Fl.Val.pack(Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c), Fl.Val.con{Fl.Number.val(z), Fl.Val.nil{}}})):
   Vn.word.use(n, z, k, z2 => O.Stores(Dr.Sort.num{t0}, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(c), D.K.one(D.K.num(z2))}), Fl.Val.pack(Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c), Fl.Val.con{Fl.Number.val(z2), Fl.Val.nil{}}})),
     w => (Nt.Number.word{1n+n, WCon{c, w}}, ({==}, pack.word(c, n, w, small))))
@@ -304,7 +305,7 @@ def one.vals(+c: Fl.Atom, +env: Fl.Val, +w: Fl.Val, -vs: Fl.Val, e: {Fl.Atom.val
   K.some.inj(Fl.Val, Fl.Val.con{w, Fl.Val.nil{}}, vs, (%ec : {Fl.Atom.vals.con(_, Some{Fl.Val.nil{}}) == Some{vs} : Maybe<&2, Fl.Val>}; e))
 
 # a Word from its first bit y and its other bits y2
-def word.last(+t0: Nt.Num, +a: Fl.Atom, +c: Fl.Atom, +env: Fl.Val, +y: Cd.Val, +y2: Cd.Val, +vs: Fl.Val, ev: {Fl.Atom.vals(env, [a, c]) == Some{vs} : Maybe<&2, Fl.Val>}, +n: Nat, small: {Nat.is_lt(n, 32n) == True{} : Bool}, b: Bit.at(a, env, y), k: Kept(c, env, y2, Nt.Num.word{n})) ->
+def word.last(+t0: Nt.Num, +a: Fl.Atom, +c: Fl.Atom, +env: Fl.Val, +y: Cd.Val, +y2: Cd.Val, +vs: Fl.Val, ev: {Fl.Atom.vals(env, [a, c]) == Some{vs} : Maybe<&2, Fl.Val>}, +n: Nat, small: {Nat.is_lt(n, Nu.n32()) == True{} : Bool}, b: Bit.at(a, env, y), k: Kept(c, env, y2, Nt.Num.word{n})) ->
   O.Stores(Dr.Sort.num{t0}, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y, D.K.one(y2)}), Fl.Val.pack(Pg.Program.name.wcon(), vs)):
   (+d, (e1, e2)) = b
   (+z, (e3, (e4, g))) = k
@@ -320,16 +321,16 @@ def word.is(+l: Dr.Look, +k: Dr.Look, -s: Dr.Sym, -s2: Dr.Sym, +t0: Nt.Num, +x: 
   word.last(t0, a, c, env, y, y2, vs, (%e : {Fl.Atom.vals(env, _) == Some{vs} : Maybe<&2, Fl.Val>}; ev), n, small, look.bool(l, s, x, env, r, y, hl, ib, a, la, look.den(l, s, x, env, r, y, hl, a, la)), look.kept(k, Nt.Num.word{n}, sk, s2, x, env, r, y2, hk, c, lk))
 
 # a U32 from its Word y
-def u32.last(+t0: Nt.Num, +c: Fl.Atom, +env: Fl.Val, +y: Cd.Val, +vs: Fl.Val, ev: {Fl.Atom.vals(env, [c]) == Some{vs} : Maybe<&2, Fl.Val>}, k: Kept(c, env, y, Nt.Num.word{32n})) -> O.Stores(Dr.Sort.num{t0}, D.K.ctor(Nt.Name.u32(), D.K.one(y)), Fl.Val.pack(Nt.Name.u32(), vs)):
+def u32.last(+t0: Nt.Num, +c: Fl.Atom, +env: Fl.Val, +y: Cd.Val, +vs: Fl.Val, ev: {Fl.Atom.vals(env, [c]) == Some{vs} : Maybe<&2, Fl.Val>}, k: Kept(c, env, y, Nt.Num.word{Nu.n32()})) -> O.Stores(Dr.Sort.num{t0}, D.K.ctor(Nt.Name.u32(), D.K.one(y)), Fl.Val.pack(Nt.Name.u32(), vs)):
   (+z, (e3, (e4, g))) = k
   %one.vals(c, env, Fl.Number.val(z), vs, ev, e4) : O.Stores(Dr.Sort.num{t0}, D.K.ctor(Nt.Name.u32(), D.K.one(y)), Fl.Val.pack(Nt.Name.u32(), _))
   %Equal.sym(Cd.Val, y, D.K.num(z), e3) : O.Stores(Dr.Sort.num{t0}, D.K.ctor(Nt.Name.u32(), D.K.one(_)), Fl.Val.pack(Nt.Name.u32(), Fl.Val.con{Fl.Number.val(z), Fl.Val.nil{}}))
-  Vn.word.use(32n, z, g, z2 => O.Stores(Dr.Sort.num{t0}, D.K.ctor(Nt.Name.u32(), D.K.one(D.K.num(z2))), Fl.Val.pack(Nt.Name.u32(), Fl.Val.con{Fl.Number.val(z2), Fl.Val.nil{}})), w => (Nt.Number.u32{U32{w}}, ({==}, {==})))
+  Vn.word.use(Nu.n32(), z, g, z2 => O.Stores(Dr.Sort.num{t0}, D.K.ctor(Nt.Name.u32(), D.K.one(D.K.num(z2))), Fl.Val.pack(Nt.Name.u32(), Fl.Val.con{Fl.Number.val(z2), Fl.Val.nil{}})), w => (Nt.Number.u32{U32{w}}, ({==}, {==})))
 
 def u32.is(+k: Dr.Look, -s: Dr.Sym, +t0: Nt.Num, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +y: Cd.Val, +hk: T.Look.is(k, s, x, env, r, y), -as: List<&2, Fl.Atom>, q: Sigma<&2, &2, Fl.Atom, c => R.P2({as == [c] : List<&2, Fl.Atom>}, {Dr.Look.atom(k) == Dr.Got.ok{[c]} : Dr.Got})>, +vs: Fl.Val,
-  ev: {Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, f: {Dr.Look.sort(k) == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}) -> O.Stores(Dr.Sort.num{t0}, D.K.ctor(Nt.Name.u32(), D.K.one(y)), Fl.Val.pack(Nt.Name.u32(), vs)):
+  ev: {Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, f: {Dr.Look.sort(k) == Dr.Sort.num{Nt.Num.word{Nu.n32()}} : Dr.Sort}) -> O.Stores(Dr.Sort.num{t0}, D.K.ctor(Nt.Name.u32(), D.K.one(y)), Fl.Val.pack(Nt.Name.u32(), vs)):
   (+c, (e, lk)) = q
-  u32.last(t0, c, env, y, vs, (%e : {Fl.Atom.vals(env, _) == Some{vs} : Maybe<&2, Fl.Val>}; ev), look.kept(k, Nt.Num.word{32n}, f, s, x, env, r, y, hk, c, lk))
+  u32.last(t0, c, env, y, vs, (%e : {Fl.Atom.vals(env, _) == Some{vs} : Maybe<&2, Fl.Val>}; ev), look.kept(k, Nt.Num.word{Nu.n32()}, f, s, x, env, r, y, hk, c, lk))
 
 # Succ of one field is a Nat, or no number for sure
 def is_nat_one(t: Nt.Num, ss: List<&2, Dr.Sym>) -> Bool:

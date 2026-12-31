@@ -35,6 +35,7 @@ import ./arr_cell.bend as Ace
 import ./arr_log.bend as Alo
 import ./arr_set.bend as Ast
 import ./arr_fast.bend as Aq
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Writes
 # ------
@@ -455,10 +456,10 @@ def El(+f: Nt.Wd, +b: Nat, +es: List<&2, A.Row()>, +i: Nat) -> Data:
   Hp.Ex(Nt.Wd, w0 => Sp.And({A.Els.get(es, i) == Some{[w0]} : Maybe<&2, A.Row()>}, Sp.And(A.Is(Nt.Flat.ws(f), Nat.add(i, 3n+b), w0), Sp.And(Sp.Le(1n+Nat.add(i, 3n+b), A.Flat.end(f)), Sp.Le(3n+b, A.Flat.end(f))))))
 
 # a few words after the log
-def few.four() -> Sp.Le(4n, 4093n):
+def few.four() -> Sp.Le(4n, Nu.n4093()):
   {==}
 
-def more.fit(+n: Nat, +q: Nat, +m: Nat, +c: Nat, +end: Nat, +cap: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, 4093n), +fine: Sp.Le(q, 3n+Nat.add(m, c)), +hi: Sp.Le(Nat.add(3n+m, c), end)) -> Fit(Nat.add(n, q)):
+def more.fit(+n: Nat, +q: Nat, +m: Nat, +c: Nat, +end: Nat, +cap: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, Nu.n4093()), +fine: Sp.Le(q, 3n+Nat.add(m, c)), +hi: Sp.Le(Nat.add(3n+m, c), end)) -> Fit(Nat.add(n, q)):
   Ft.near(Nat.add(n, q), end, cap, Alo.near.sum(n, q, m, c, end, U32.to_nat(Sp.Ask.most()), Alo.few.ask(n, few), fine, hi))
 
 def low.of(+b: Nat, +a: Nat, +i: Nat, +c: Nat, +q: Nat, +x: Nat, +z: Nat, +end: Nat, room: Sp.Le(4n+q, z), hi: Sp.Le(z, end), l2: Sp.Le(3n+c, end), l3: Sp.Le(3n+b, end), l4: Sp.Le(1n+x, end), fa: Fit(a), cap: Ft.Cap(Sp.Pages.most(), end)) -> Low(b, a, i, c, q, x, end):

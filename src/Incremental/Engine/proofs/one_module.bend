@@ -25,6 +25,7 @@ import ./one_facts.bend as Fa
 import ./one_same.bend as Sm
 import ../../../Targets/shared/parts.bend as Pt
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Shared/proofs/nums.bend as Nu
 
 # the homes g with the runtime rt, all at once
 def Single(+g: G.Reg(), +rt: Ob.Obj) -> Tn.Turn:
@@ -68,15 +69,15 @@ def made.one(+l: Lk.Linked, +m: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, a: Fa.Made(
   +q = {(g, (rt, (a, b))) : Fa.Twins(l, m)}
   Sm.one(l, m, q, Fa.twins.runtime(l, m, q), Fa.twins.count(l, m, q), Fa.twins.pages(l, m, q))
 
-def fits.no(b: Bool, +l: Lk.Linked, +e: {N.fits(27n, Lk.Linked.count(l)) == False{} : Bool}, eb: {Lk.Linked.fits(l) == b : Bool}) -> {b == False{} : Bool}:
+def fits.no(b: Bool, +l: Lk.Linked, +e: {N.fits(Nu.n27(), Lk.Linked.count(l)) == False{} : Bool}, eb: {Lk.Linked.fits(l) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.trans(Bool, True{}, N.fits(27n, Lk.Linked.count(l)), False{}, Equal.sym(Bool, N.fits(27n, Lk.Linked.count(l)), True{}, Fi.fits.count(l, eb)), e)
+      Equal.trans(Bool, True{}, N.fits(Nu.n27(), Lk.Linked.count(l)), False{}, Equal.sym(Bool, N.fits(Nu.n27(), Lk.Linked.count(l)), True{}, Fi.fits.count(l, eb)), e)
     case False{}:
       {==}
 
 # a program with too many functions has no module
-def large(+l: Lk.Linked, +e: {N.fits(27n, Lk.Linked.count(l)) == False{} : Bool}) -> {None{} == Lk.Linked.module(l) : Maybe<&2, Lw.Bytes()>}:
+def large(+l: Lk.Linked, +e: {N.fits(Nu.n27(), Lk.Linked.count(l)) == False{} : Bool}) -> {None{} == Lk.Linked.module(l) : Maybe<&2, Lw.Bytes()>}:
   %Equal.sym(Bool, Lk.Linked.fits(l), False{}, fits.no(Lk.Linked.fits(l), l, e, {==})) : {None{} == Lk.Linked.module.if(_, l) : Maybe<&2, Lw.Bytes()>}
   {==}
 
@@ -84,15 +85,15 @@ def count.is(+t: Tn.Turn, +ts: Tn.Turns(), +co: Lw.Comes(t, ts)) -> {Lk.Linked.c
   Equal.trans(Nat, Lk.Linked.count(Tn.Turns.linked(Con{t, ts})), Sa.Count(Tn.Turns.homes(Con{t, ts})), Lk.Linked.count(Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))), Lw.the_turns_count(t, ts, co),
     Equal.sym(Nat, Lk.Linked.count(Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))), Sa.Count(Tn.Turns.homes(Con{t, ts})), alone.count(Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), Lw.the_turns_new(t, ts, co), Lw.the_turns_homes(t, ts, co))))
 
-def both(b: Bool, +t: Tn.Turn, +ts: Tn.Turns(), +co: Lw.Comes(t, ts), +eb: {N.fits(27n, Lk.Linked.count(Tn.Turns.linked(Con{t, ts}))) == b : Bool}) -> {Lk.Linked.module(Tn.Turns.linked(Con{t, ts})) == Lk.Linked.module(Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))) : Maybe<&2, Lw.Bytes()>}:
+def both(b: Bool, +t: Tn.Turn, +ts: Tn.Turns(), +co: Lw.Comes(t, ts), +eb: {N.fits(Nu.n27(), Lk.Linked.count(Tn.Turns.linked(Con{t, ts}))) == b : Bool}) -> {Lk.Linked.module(Tn.Turns.linked(Con{t, ts})) == Lk.Linked.module(Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))) : Maybe<&2, Lw.Bytes()>}:
   match b:
     case True{}:
       made.one(Tn.Turns.linked(Con{t, ts}), Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts})), Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), (t, (ts, ({==}, ({==}, ({==}, (co, eb)))))),
-        alone.made(Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), Lw.the_turns_new(t, ts, co), Lw.the_turns_homes(t, ts, co), (%count.is(t, ts, co) : {N.fits(27n, _) == True{} : Bool}; eb)))
+        alone.made(Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), Lw.the_turns_new(t, ts, co), Lw.the_turns_homes(t, ts, co), (%count.is(t, ts, co) : {N.fits(Nu.n27(), _) == True{} : Bool}; eb)))
     case False{}:
       %large(Tn.Turns.linked(Con{t, ts}), eb) : {_ == Lk.Linked.module(Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))) : Maybe<&2, Lw.Bytes()>}
-      large(Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts})), (%count.is(t, ts, co) : {N.fits(27n, _) == False{} : Bool}; eb))
+      large(Nb.Parts.linked(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts})), (%count.is(t, ts, co) : {N.fits(Nu.n27(), _) == False{} : Bool}; eb))
 
 # LAW: after any turns the module is that of the homes and the runtime alone
 def Lw.one_module(t, ts, right, fair):
-  both(N.fits(27n, Lk.Linked.count(Tn.Turns.linked(Con{t, ts}))), t, ts, (right, fair), {==})
+  both(N.fits(Nu.n27(), Lk.Linked.count(Tn.Turns.linked(Con{t, ts}))), t, ts, (right, fair), {==})

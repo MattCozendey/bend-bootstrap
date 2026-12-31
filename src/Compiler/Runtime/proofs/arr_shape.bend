@@ -18,6 +18,7 @@ import ./arr_spec.bend as A
 import ./arr_els.bend as Ae
 import ./arr_ops.bend as Ao
 import ./arr_row.bend as Aw
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Words
 # -----
@@ -55,7 +56,7 @@ def Scalar.test(+x: Nt.Wd) -> Maybe<&2, Bool>:
   Nt.State.test(Nt.State{Nil{}, Nil{}, 0n, 0n, Nil{}}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(0n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), [x])
 
 def scalar.test(x: Nt.Wd, h: Value(x)) -> {Scalar.test(x) == Some{Bool.not(A.Wd.is_scalar(x))} : Maybe<&2, Bool>}:
-  Nv.wd.at.f2(0n, 17n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x,
+  Nv.wd.at.f2(0n, Nu.n17(), K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x,
     u => Bool.pick(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Sort.is_value(Nt.Wd.sort(u)), (Scalar.test(u), Some{Bool.not(A.Wd.is_scalar(u))}), (None{}, None{})),
     u => +v = Bool.pick(Maybe<&2, Bool>, Sort.is_value(Nt.Wd.sort(u)), Some{Bool.not(A.Wd.is_scalar(u))}, None{}); (v, v),
     u => r => Value(u) -> {Bool.pick(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Sort.is_value(Nt.Wd.sort(u)), (Scalar.test(u), Some{Bool.not(A.Wd.is_scalar(u))}), (None{}, None{})) == r : K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)} -> {Scalar.test(u) == Some{Bool.not(A.Wd.is_scalar(u))} : Maybe<&2, Bool>},
@@ -72,7 +73,7 @@ def Ptr.no(+w: Nt.Wd) -> Data:
   {Nt.Test.run(Nt.Test.ptr{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}
 
 def scalar.ptr(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> Ptr.no(w):
-  Nv.wd.at.f2(0n, 17n, Maybe<&2, Bool>, w,
+  Nv.wd.at.f2(0n, Nu.n17(), Maybe<&2, Bool>, w,
     u => Bool.pick(Maybe<&2, Bool>, A.Wd.is_scalar(u), Nt.Test.run(Nt.Test.ptr{}, u, Nt.Wd.none{}), Some{False{}}),
     _ => Some{False{}},
     u => r => {A.Wd.is_scalar(u) == True{} : Bool} -> {Bool.pick(Maybe<&2, Bool>, A.Wd.is_scalar(u), Nt.Test.run(Nt.Test.ptr{}, u, Nt.Wd.none{}), Some{False{}}) == r : Maybe<&2, Bool>} -> Ptr.no(u),
@@ -83,7 +84,7 @@ def scalar.ptr(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> Ptr.no(w):
 
 # a scalar has no bit u
 def scalar.u(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> {Nt.Wd.u(w) == False{} : Bool}:
-  Nv.wd.at.f2(0n, 17n, Bool, w,
+  Nv.wd.at.f2(0n, Nu.n17(), Bool, w,
     u => A.Wd.is_scalar(u) && Nt.Wd.u(u), _ => False{},
     u => r => {A.Wd.is_scalar(u) == True{} : Bool} -> {(A.Wd.is_scalar(u) && Nt.Wd.u(u)) == r : Bool} -> {Nt.Wd.u(u) == False{} : Bool},
     +u => hs => eq => (%hs : {(_ && Nt.Wd.u(u)) == False{} : Bool}; eq),

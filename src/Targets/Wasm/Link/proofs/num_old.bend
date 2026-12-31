@@ -27,6 +27,7 @@ import ./num_pages.bend as P
 import ../../../../Shared/tree.bend as Tr
 import ../../../shared/parts.bend as Pt
 import ../../../shared/backend.bend as Be
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Got() -> Data:
   Maybe<&2, Lk.Member>
@@ -140,7 +141,7 @@ def zeros.last(fs: F.Fns(), +z: Lk.Func) -> {Me.Last(Zeros(fs), z) == At0(E.In(f
 # -------------------------------------------
 
 def Small(+g: G.Reg()) -> Data:
-  {N.fits(27n, St.Count(g)) == True{} : Bool}
+  {N.fits(Nu.n27(), St.Count(g)) == True{} : Bool}
 
 def count.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, ih: {Nat.is_le(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest)) == True{} : Bool}) ->
   {Nat.is_le(Lk.Maybe.count(G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, o}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))))), Nat.add(Lk.Obj.count(o), St.Count(rest))) == True{} : Bool}:
@@ -160,19 +161,19 @@ def count.le(g: G.Reg(), +h: Nt.Home) -> {Nat.is_le(Lk.Maybe.count(G.Get(g, h)),
     case Con{Pt.Part{+i, +o}, +rest}:
       count.if(Hm.Home.cmp(h, i), i, o, rest, h, count.le(rest, h))
 
-def fns.fine(bs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: F.Fns(), +hb: {N.fits(32n, Nat.add(n, List.length(&2, Ob.Body, bs))) == True{} : Bool}, hr: Fine(r)) -> Fine(F.Fns.of(bs, h, n, r)):
+def fns.fine(bs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: F.Fns(), +hb: {N.fits(Nu.n32(), Nat.add(n, List.length(&2, Ob.Body, bs))) == True{} : Bool}, hr: Fine(r)) -> Fine(F.Fns.of(bs, h, n, r)):
   match bs:
     case Nil{}:
       hr
     case Con{+b, +rest}:
-      +hc = {(%K.add.succ(n, List.length(&2, Ob.Body, rest)) : {N.fits(32n, _) == True{} : Bool}; hb) : {N.fits(32n, 1n+Nat.add(n, List.length(&2, Ob.Body, rest))) == True{} : Bool}}
-      ((F.own(h, n, b), N.fits.pred(32n, n, N.fits.le(32n, 1n+n, 1n+Nat.add(n, List.length(&2, Ob.Body, rest)), K.le.add(n, List.length(&2, Ob.Body, rest)), hc))), fns.fine(rest, h, 1n+n, r, hc, hr))
+      +hc = {(%K.add.succ(n, List.length(&2, Ob.Body, rest)) : {N.fits(Nu.n32(), _) == True{} : Bool}; hb) : {N.fits(Nu.n32(), 1n+Nat.add(n, List.length(&2, Ob.Body, rest))) == True{} : Bool}}
+      ((F.own(h, n, b), N.fits.pred(Nu.n32(), n, N.fits.le(Nu.n32(), 1n+n, 1n+Nat.add(n, List.length(&2, Ob.Body, rest)), K.le.add(n, List.length(&2, Ob.Body, rest)), hc))), fns.fine(rest, h, 1n+n, r, hc, hr))
 
-def funcs.fine(p: G.Obj(), +h: Nt.Home, +r: F.Fns(), hb: {N.fits(32n, Lk.Maybe.count(p)) == True{} : Bool}, hr: Fine(r)) -> Fine(Lk.Maybe.funcs(h, p, r)):
+def funcs.fine(p: G.Obj(), +h: Nt.Home, +r: F.Fns(), hb: {N.fits(Nu.n32(), Lk.Maybe.count(p)) == True{} : Bool}, hr: Fine(r)) -> Fine(Lk.Maybe.funcs(h, p, r)):
   match p:
     case Some{+o}:
       %Equal.sym(F.Fns(), Lk.Home.funcs(h, o, r), F.Fns.of(Lk.Obj.bodies(o), h, 0n, r), F.home.funcs(h, o, r)) : Fine(_)
-      fns.fine(Lk.Obj.bodies(o), h, 0n, r, (%Equal.sym(Nat, List.length(&2, Ob.Body, Lk.Obj.bodies(o)), Lk.Obj.count(o), E.count.len(o)) : {N.fits(32n, _) == True{} : Bool}; hb), hr)
+      fns.fine(Lk.Obj.bodies(o), h, 0n, r, (%Equal.sym(Nat, List.length(&2, Ob.Body, Lk.Obj.bodies(o)), Lk.Obj.count(o), E.count.len(o)) : {N.fits(Nu.n32(), _) == True{} : Bool}; hb), hr)
     case None{}:
       hr
 
@@ -191,7 +192,7 @@ def from.fine(fs: F.Fns(), +n: Nat, h: Fine(fs)) -> Fine(Lk.Funcs.from(fs, n)):
       (hf, hr) = h
       from.if(Nat.is_lt(Lk.Func.number(f), n), f, Lk.Funcs.from(rest, n), hf, from.fine(rest, n, hr))
 
-def cuts.if(b: Bool, +h: Nt.Home, +o: G.Obj(), +n: Nat, +r: F.Fns(), hb: {N.fits(32n, Lk.Maybe.count(o)) == True{} : Bool}, +hr: Fine(r)) -> Fine(Lk.Edits.cuts.if(b, h, o, n, r)):
+def cuts.if(b: Bool, +h: Nt.Home, +o: G.Obj(), +n: Nat, +r: F.Fns(), hb: {N.fits(Nu.n32(), Lk.Maybe.count(o)) == True{} : Bool}, +hr: Fine(r)) -> Fine(Lk.Edits.cuts.if(b, h, o, n, r)):
   match b:
     case True{}:
       hr
@@ -208,7 +209,7 @@ def cuts.fine(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +s: Small(g), f: E.Fai
       (old, f2) = f1
       (_, more) = f2
       cuts.if(Nat.is_le(Lk.Maybe.count(o), Lk.Maybe.count(p)), h, o, Lk.Maybe.count(p), Lk.Edits.cuts(rest),
-        (%old : {N.fits(32n, Lk.Maybe.count(_)) == True{} : Bool}; N.fits.le(32n, Lk.Maybe.count(G.Get(g, h)), St.Count(g), count.le(g, h), N.fits.more(27n, 5n, St.Count(g), s))), cuts.fine(rest, g, s, more))
+        (%old : {N.fits(Nu.n32(), Lk.Maybe.count(_)) == True{} : Bool}; N.fits.le(Nu.n32(), Lk.Maybe.count(G.Get(g, h)), St.Count(g), count.le(g, h), N.fits.more(Nu.n27(), 5n, St.Count(g), s))), cuts.fine(rest, g, s, more))
 
 # The members of the program after the edits
 # ------------------------------------------
@@ -266,7 +267,7 @@ def Num(+ms: Me.Members(), +h: Nt.Home, +u: Nat) -> U32:
   Me.Num(ms, h, u)
 
 def Fits(+u: Nat) -> Data:
-  {N.fits(32n, u) == True{} : Bool}
+  {N.fits(Nu.n32(), u) == True{} : Bool}
 
 def zero.num(+es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +d: Def(h), +hu: Fits(u), +s: Small(g), +f: E.Fair(es, g)) ->
   {Num(Now(es, ms), h, u) == Me.Got(Lk.Member.obj(Then(E.Edited(es, h), Get(ms, h))), At0(E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0))), Ob.Fns.at(Lk.Member.fns(Then(E.Edited(es, h), Get(ms, h))), u)) : U32}:

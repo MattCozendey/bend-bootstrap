@@ -20,6 +20,7 @@ import ./solver_check.bend as Ck
 import ./solver_letters.bend as Lt
 import ../../../Shared/proofs/num.bend as Nu
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # What a run of the core that stays makes known
 # =============================================
@@ -231,7 +232,7 @@ def kept_known(+ks: Ctx.Names(), +ps: List<&2, V.Part>, +ds: Ctx.Defs(), +bs: Ct
 # ---------------
 
 def fits_le(+n: Nat, +m: Nat, h: Is(Nat.is_le(n, m)), f: Is(V.Index.fits(m))) -> Is(V.Index.fits(n)):
-  Lt.index_fits(n, Nu.fits.le(32n, n, m, h, St.index_back(m, f)))
+  Lt.index_fits(n, Nu.fits.le(Nms.n32(), n, m, h, St.index_back(m, f)))
 
 def le_add(a: Nat, +b: Nat) -> Is(Nat.is_le(a, Nat.add(a, b))):
   match a:

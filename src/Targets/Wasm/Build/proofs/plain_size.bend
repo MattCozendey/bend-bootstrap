@@ -30,6 +30,7 @@ import ./plain_sum.bend as Ps
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../Flat/proofs/plain.bend as Pla
 import ../../../shared/parts.bend as Pt
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Halves
 # ------
@@ -80,12 +81,12 @@ def halved.add(k: Nat, +a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Q.halved(k, a), Q
 
 def seven(+q: Nat, +h: {N.fits(7n, q) == True{} : Bool}) -> {U32.is_lt(U32.from_nat(q), 128) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_lt(U32.from_nat(q), 128), Nat.is_lt(U32.to_nat(U32.from_nat(q)), U32.to_nat(128)), T.lt.to(U32.from_nat(q), 128)) : {_ == True{} : Bool}
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(q)), q, U321.to.from(q, N.fits.more(7n, 25n, q, h))) : {Nat.is_lt(_, U32.to_nat(128)) == True{} : Bool}
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(q)), q, U321.to.from(q, N.fits.more(7n, Nu.n25(), q, h))) : {Nat.is_lt(_, U32.to_nat(128)) == True{} : Bool}
   W.fits.two(7n, q, h)
 
 def tail.one(+m: Nat, +h: {N.fits(14n, m) == True{} : Bool}) -> {Lk.Uleb.room.go(4n, U32.shrn(U32.from_nat(m), 7n)) == 1n : Nat}:
   +q = Q.halved(7n, m)
-  %Equal.sym(U32, U32.shrn(U32.from_nat(m), 7n), U32.from_nat(q), U321.shrn(7n, m, N.fits.more(14n, 18n, m, h))) : {Lk.Uleb.room.go(4n, _) == 1n : Nat}
+  %Equal.sym(U32, U32.shrn(U32.from_nat(m), 7n), U32.from_nat(q), U321.shrn(7n, m, N.fits.more(14n, Nu.n18(), m, h))) : {Lk.Uleb.room.go(4n, _) == 1n : Nat}
   %Equal.sym(Bool, U32.is_lt(U32.from_nat(q), 128), True{}, seven(q, Pf.halved.fits(7n, 7n, m, h))) : {Lk.Room.if(_, u => Lk.Uleb.room.go(3n, U32.shrn(U32.from_nat(q), 7n))) == 1n : Nat}
   {==}
 
@@ -101,12 +102,12 @@ def room.two(b: Bool, +n: Nat, h: {n == 1n : Nat}) -> {Nat.is_le(Lk.Room.if(b, u
 def uleb.two(+m: Nat, h: {N.fits(14n, m) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(m)), 2n) == True{} : Bool}:
   room.two(U32.is_lt(U32.from_nat(m), 128), Lk.Uleb.room.go(4n, U32.shrn(U32.from_nat(m), 7n)), tail.one(m, h))
 
-def body.if(q: Nat, +m: Nat, e: {Q.halved(14n, m) == q : Nat}) -> {Nat.is_le(Nat.add(Nat.mul(4n, Lk.Sized.room(m)), 19n), Nat.add(Nat.mul(4n, 7n+m), Nat.mul(11n, q))) == True{} : Bool}:
+def body.if(q: Nat, +m: Nat, e: {Q.halved(14n, m) == q : Nat}) -> {Nat.is_le(Nat.add(Nat.mul(4n, Lk.Sized.room(m)), Nu.n19()), Nat.add(Nat.mul(4n, 7n+m), Nat.mul(11n, q))) == True{} : Bool}:
   match q:
     case 0n:
-      Li.lin([Lk.Uleb.room(U32.from_nat(m)), m], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{2n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.k{0n}}}, {==}, (uleb.two(m, Fo.zero.fits(14n, m, e)), {==}))
+      Li.lin([Lk.Uleb.room(U32.from_nat(m)), m], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{2n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{Nu.n19()}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.k{0n}}}, {==}, (uleb.two(m, Fo.zero.fits(14n, m, e)), {==}))
     case 1n++j:
-      Li.lin([Lk.Uleb.room(U32.from_nat(m)), m, j], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, {==}, (Sm.room.le(5n, U32.from_nat(m)), {==}))
+      Li.lin([Lk.Uleb.room(U32.from_nat(m)), m, j], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{Nu.n19()}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, {==}, (Sm.room.le(5n, U32.from_nat(m)), {==}))
 
 # The functions of an object
 # --------------------------
@@ -121,7 +122,7 @@ def Len(bs: Bs()) -> Nat:
 def Large(+x: Nat) -> Nat:
   Q.halved(14n, x)
 
-def bodies(bs: Bs()) -> {Nat.is_le(Nat.add(Nat.mul(4n, So.Bodies.room(bs)), Nat.mul(19n, Len(bs))), Nat.add(Nat.mul(4n, Pla.Bodies.load(bs)), Nat.mul(11n, Large(Pla.Bodies.load(bs))))) == True{} : Bool}:
+def bodies(bs: Bs()) -> {Nat.is_le(Nat.add(Nat.mul(4n, So.Bodies.room(bs)), Nat.mul(Nu.n19(), Len(bs))), Nat.add(Nat.mul(4n, Pla.Bodies.load(bs)), Nat.mul(11n, Large(Pla.Bodies.load(bs))))) == True{} : Bool}:
   match bs:
     case Nil{}:
       {==}
@@ -133,7 +134,7 @@ def bodies(bs: Bs()) -> {Nat.is_le(Nat.add(Nat.mul(4n, So.Bodies.room(bs)), Nat.
       +k = Large(Nat.add(7n+m, l))
       +a = Large(m)
       +b = Large(l)
-      Li.lin([x, m, a, r, c, l, b, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.v{2n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{19n, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{5n}}, Li.Ex.mul{11n, Li.Ex.v{6n}}}}, Li.Hy{11n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}, Li.Ex.v{7n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.mul{19n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}, Li.Ex.v{5n}}}, Li.Ex.mul{11n, Li.Ex.v{7n}}}, {==}, (body.if(Q.halved(14n, m), m, {==}), (bodies(rest), (K.le.trans(Nat.add(a, b), Large(Nat.add(m, l)), k, halved.add(14n, m, l), halved.mono(14n, Nat.add(m, l), Nat.add(7n+m, l), Li.lin([m, l], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==}))), {==}))))
+      Li.lin([x, m, a, r, c, l, b, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{Nu.n19()}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.v{2n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{Nu.n19(), Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{5n}}, Li.Ex.mul{11n, Li.Ex.v{6n}}}}, Li.Hy{11n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}, Li.Ex.v{7n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.mul{Nu.n19(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}, Li.Ex.v{5n}}}, Li.Ex.mul{11n, Li.Ex.v{7n}}}, {==}, (body.if(Q.halved(14n, m), m, {==}), (bodies(rest), (K.le.trans(Nat.add(a, b), Large(Nat.add(m, l)), k, halved.add(14n, m, l), halved.mono(14n, Nat.add(m, l), Nat.add(7n+m, l), Li.lin([m, l], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==}))), {==}))))
 
 # The objects of a program
 # ------------------------
@@ -168,13 +169,13 @@ def fns.room(bs: Bs(), +h: Nt.Home, +u: Nat) -> {Ps.Fs(~Room, F.Fns.of(bs, h, u,
 def home.room(+h: Nt.Home, +o: Ob.Obj) -> {Ps.Home(~Room, h, o) == So.Bodies.room(Oj.Obj.bs(o)) : Nat}:
   Equal.trans(Nat, Ps.Home(~Room, h, o), So.Bodies.room(Lk.Obj.bodies(o)), So.Bodies.room(Oj.Obj.bs(o)), fns.room(Lk.Obj.bodies(o), h, 0n), Su.bodies.room(o))
 
-def obj(o: Ob.Obj) -> {Nat.is_le(Nat.add(Nat.mul(4n, So.Bodies.room(Oj.Obj.bs(o))), Nat.mul(19n, Lk.Obj.count(o))), Nat.add(Nat.mul(4n, Pla.Obj.load(o)), Nat.mul(11n, Large(Pla.Obj.load(o))))) == True{} : Bool}:
+def obj(o: Ob.Obj) -> {Nat.is_le(Nat.add(Nat.mul(4n, So.Bodies.room(Oj.Obj.bs(o))), Nat.mul(Nu.n19(), Lk.Obj.count(o))), Nat.add(Nat.mul(4n, Pla.Obj.load(o)), Nat.mul(11n, Large(Pla.Obj.load(o))))) == True{} : Bool}:
   match o:
     case Ob.Obj{_, _, +bs, _}:
       bodies(bs)
 
 # FACT: the bytes of all functions of the objects, and 19 for each function
-def parts(ps: List<&2, Nb.Part>) -> {Nat.is_le(Nat.add(Nat.mul(4n, Ps.Homes(~Room, ps)), Nat.mul(19n, Count(ps))), Nat.add(Nat.mul(4n, Load(ps)), Nat.mul(11n, Large(Load(ps))))) == True{} : Bool}:
+def parts(ps: List<&2, Nb.Part>) -> {Nat.is_le(Nat.add(Nat.mul(4n, Ps.Homes(~Room, ps)), Nat.mul(Nu.n19(), Count(ps))), Nat.add(Nat.mul(4n, Load(ps)), Nat.mul(11n, Large(Load(ps))))) == True{} : Bool}:
   match ps:
     case Nil{}:
       {==}
@@ -188,8 +189,8 @@ def parts(ps: List<&2, Nb.Part>) -> {Nat.is_le(Nat.add(Nat.mul(4n, Ps.Homes(~Roo
       +a = Large(m)
       +b = Large(l)
       +k = Large(Nat.add(m, l))
-      %Equal.sym(Nat, Ps.Home(~Room, h, o), x, home.room(h, o)) : {Nat.is_le(Nat.add(Nat.mul(4n, Nat.add(_, r)), Nat.mul(19n, Nat.add(c, d))), Nat.add(Nat.mul(4n, Nat.add(m, l)), Nat.mul(11n, k))) == True{} : Bool}
-      Li.lin([x, c, m, a, r, d, l, b, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{19n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.mul{11n, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{19n, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{6n}}, Li.Ex.mul{11n, Li.Ex.v{7n}}}}, Li.Hy{11n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}}, Li.Ex.mul{19n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{5n}}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}}, Li.Ex.mul{11n, Li.Ex.v{8n}}}, {==}, (obj(o), (parts(rest), (halved.add(14n, m, l), {==}))))
+      %Equal.sym(Nat, Ps.Home(~Room, h, o), x, home.room(h, o)) : {Nat.is_le(Nat.add(Nat.mul(4n, Nat.add(_, r)), Nat.mul(Nu.n19(), Nat.add(c, d))), Nat.add(Nat.mul(4n, Nat.add(m, l)), Nat.mul(11n, k))) == True{} : Bool}
+      Li.lin([x, c, m, a, r, d, l, b, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{Nu.n19(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.mul{11n, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{Nu.n19(), Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{6n}}, Li.Ex.mul{11n, Li.Ex.v{7n}}}}, Li.Hy{11n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}}, Li.Ex.mul{Nu.n19(), Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{5n}}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}}, Li.Ex.mul{11n, Li.Ex.v{8n}}}, {==}, (obj(o), (parts(rest), (halved.add(14n, m, l), {==}))))
 
 # All numbers
 # -----------

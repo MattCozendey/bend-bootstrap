@@ -7,6 +7,7 @@ import ./num.bend as N
 import ./numop.bend as Q
 import ./u32.bend as U321
 import ./double.bend as Dou
+import ./nums.bend as Nu
 
 def cmp.add(z: Nat, -a: Nat, -b: Nat) -> {Nat.cmp(Nat.add(z, a), Nat.add(z, b)) == Nat.cmp(a, b) : Cmp}:
   match z:
@@ -99,7 +100,7 @@ def eq.to(+a: U32, +b: U32) -> {U32.is_eq(a, b) == Nat.is_eq(U32.to_nat(a), U32.
 def inc.to(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.to_nat(U32.inc(a)) == 1n+U32.to_nat(a) : Nat}:
   +n = U32.to_nat(a)
   %from.to(a) : {U32.to_nat(U32.inc(_)) == 1n+U32.to_nat(a) : Nat}
-  U321.to.from(1n+n, N.fits.le(32n, 1n+n, U32.to_nat(b), K.lt.le(n, U32.to_nat(b), (%lt.to(a, b) : {_ == True{} : Bool}; h)), to.fits(b)))
+  U321.to.from(1n+n, N.fits.le(Nu.n32(), 1n+n, U32.to_nat(b), K.lt.le(n, U32.to_nat(b), (%lt.to(a, b) : {_ == True{} : Bool}; h)), to.fits(b)))
 
 def inc.le(+a: U32, +b: U32, +h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_le(U32.inc(a), b) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_le(U32.inc(a), b), Nat.is_le(U32.to_nat(U32.inc(a)), U32.to_nat(b)), le.to(U32.inc(a), b)) : {_ == True{} : Bool}
@@ -139,5 +140,5 @@ def low.le(u: Nat, +w: Nat) -> {Nat.is_le(N.to(w, N.from(w, u)), u) == True{} : 
 
 # 32 bits of u are no more than u
 def bits.le(+u: Nat) -> {Nat.is_le(U32.to_nat(U32.from_nat(u)), u) == True{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(u), U32{N.from(32n, u)}, N.u32.from(u)) : {Nat.is_le(U32.to_nat(_), u) == True{} : Bool}
-  low.le(u, 32n)
+  %Equal.sym(U32, U32.from_nat(u), U32{N.from(Nu.n32(), u)}, N.u32.from(u)) : {Nat.is_le(U32.to_nat(_), u) == True{} : Bool}
+  low.le(u, Nu.n32())

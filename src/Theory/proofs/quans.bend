@@ -8,6 +8,7 @@ import ../../Session/impl.bend as Ss
 import ./read_terms.bend as Rt
 import ../../Book/proofs/view_term.bend as Vt
 import ../../Shared/proofs/view_pick.bend as Vp
+import ../../Shared/proofs/nums.bend as Nu
 
 # The quantity of an application
 # ==============================
@@ -479,7 +480,7 @@ def push_tup(-q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, l: Bool, sa: Maybe<Bk.Term>,
     case True{} None{} False{}: {==}
 
 def push_cast(e: Bk.Term, -f: Bk.Term) -> {nM(Ev.Eval.step.cast(e, f)) == Ev.Eval.step.cast(nrm(e), nrm(f)) : Maybe<Bk.Term>}:
-  Vt.term.at.f(17n, Bool -> Maybe<Bk.Term>, e, u => s => Vp.mask.f(s, Maybe<Bk.Term>, nM(Ev.Eval.step.cast(u, f)), Ev.Eval.step.cast(nrm(u), nrm(f))), _ => s => Vp.mask.f(s, Maybe<Bk.Term>, None{}, None{}), _ => r => {r(False{}) == r(True{}) : Maybe<Bk.Term>}, _ => {==}, {==}, {==})
+  Vt.term.at.f(Nu.n17(), Bool -> Maybe<Bk.Term>, e, u => s => Vp.mask.f(s, Maybe<Bk.Term>, nM(Ev.Eval.step.cast(u, f)), Ev.Eval.step.cast(nrm(u), nrm(f))), _ => s => Vp.mask.f(s, Maybe<Bk.Term>, None{}, None{}), _ => r => {r(False{}) == r(True{}) : Maybe<Bk.Term>}, _ => {==}, {==}, {==})
 
 def push_rwt(+e: Bk.Term, -P: Bk.Term, -f: Bk.Term, se: Maybe<Bk.Term>, ve: Bool) -> {nM(Ev.Eval.step.rwt(e, P, f, se, ve)) == Ev.Eval.step.rwt(nrm(e), nrm(P), nrm(f), nM(se), ve) : Maybe<Bk.Term>}:
   match se ve:

@@ -17,6 +17,7 @@ import ./rel.bend as Re
 import ./special.bend as Sp
 import ./ctors.bend as Ct
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def zero.ne(c: Nat, h: {Nat.is_lt(0n, c) == True{} : Bool}) -> {False{} == Nat.is_eq(0n, c) : Bool}:
   match c:
@@ -47,7 +48,7 @@ def celled.zero(+n: Nu.Nums, +k: Tb.Key(), +c: Nat, +d: Bool, +a: Nat, +u: Bool,
 
 def celled.big(+n: Nu.Nums, +k: Tb.Key(), +c: Nat, +d: Bool, +a: Nat, +u: Bool, o: Re.Ok(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, u}), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}) -> {False{} == Nat.is_eq(1n+p, c) : Bool}:
   (_, (_, (_, h3))) = o
-  big.ne(1n+p, c, 16n, hp, h3)
+  big.ne(1n+p, c, Nms.n16(), hp, h3)
 
 # Shared dispatcher for Nt.Test.count{j, i}
 # -----------------------------------------
@@ -107,7 +108,7 @@ def count.by(x: Nt.Wd, +j: Tb.Key(), +i: Nat, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, 
   hg1: @+c: Nat -> {G(Nt.Wd.nat{1n+c}) == g : Bool},
   hg2: {G(Nt.Wd.word{0n, WNil{}}) == g : Bool},
   hg3: @+c: Nat -> @+b0: Bool -> @+w: Word(c) -> {G(Nt.Wd.word{1n+c, WCon{b0, w}}) == g : Bool},
-  hg4: @+w: Word(32n) -> {G(Nt.Wd.u32{w}) == g : Bool}) -> {G(x) == b : Bool}:
+  hg4: @+w: Word(Nms.n32()) -> {G(Nt.Wd.u32{w}) == g : Bool}) -> {G(x) == b : Bool}:
   match x o e:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +u} o0 e0:
       h_ptr(k, c, d, a, u, o0, e0)
@@ -187,7 +188,7 @@ def by.zero(x: Nt.Wd, +j: Tb.Key(), -y: Nt.Wd, -b: Bool, +n: Nu.Nums, +g: Bool, 
   ho: @+k: Tb.Key() -> {G(Nt.Wd.odd{k}) == False{} : Bool},
   hg0: {G(Nt.Wd.nat{0n}) == g : Bool}, hg1: @+c: Nat -> {G(Nt.Wd.nat{1n+c}) == g : Bool},
   hg2: {G(Nt.Wd.word{0n, WNil{}}) == g : Bool}, hg3: @+c: Nat -> @+b0: Bool -> @+w: Word(c) -> {G(Nt.Wd.word{1n+c, WCon{b0, w}}) == g : Bool},
-  hg4: @+w: Word(32n) -> {G(Nt.Wd.u32{w}) == g : Bool}) -> {G(x) == b : Bool}:
+  hg4: @+w: Word(Nms.n32()) -> {G(Nt.Wd.u32{w}) == g : Bool}) -> {G(x) == b : Bool}:
   count.by(x, j, 0n, y, b, n, g, G, o, hn, e,
     +k => +c => +d0 => +a0 => +u0 => o0 => e0 => K.trans3(Bool, G(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d0, a0, u0}), False{}, Nat.is_eq(0n, c), b, hp(k, c, d0, a0, u0), celled.zero(n, k, c, d0, a0, u0, o0), Fit.count.eq(Sd.Name.is_eq(k, j), 0n, c, b, e0)),
     +k => e0 => Equal.trans(Bool, G(Nt.Wd.ctor{k}), True{}, b, hc(k), Fit.count.eq(Sd.Name.is_eq(k, j), 0n, 0n, b, e0)),
@@ -201,7 +202,7 @@ def by.some(x: Nt.Wd, +j: Tb.Key(), +p: Nat, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, +
   ho: @+k: Tb.Key() -> {G(Nt.Wd.odd{k}) == False{} : Bool},
   hg0: {G(Nt.Wd.nat{0n}) == g : Bool}, hg1: @+c: Nat -> {G(Nt.Wd.nat{1n+c}) == g : Bool},
   hg2: {G(Nt.Wd.word{0n, WNil{}}) == g : Bool}, hg3: @+c: Nat -> @+b0: Bool -> @+w: Word(c) -> {G(Nt.Wd.word{1n+c, WCon{b0, w}}) == g : Bool},
-  hg4: @+w: Word(32n) -> {G(Nt.Wd.u32{w}) == g : Bool}) -> {G(x) == b : Bool}:
+  hg4: @+w: Word(Nms.n32()) -> {G(Nt.Wd.u32{w}) == g : Bool}) -> {G(x) == b : Bool}:
   count.by(x, j, 1n+p, y, b, n, g, G, o, hn, e,
     +k => +c => +d0 => +a0 => +u0 => _ => e0 => K.trans3(Bool, G(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d0, a0, u0}), Nat.is_eq(c, 1n+p), Nat.is_eq(1n+p, c), b, hp(k, c, d0, a0, u0), Q.neq.sym(c, 1n+p), Fit.count.eq(Sd.Name.is_eq(k, j), 1n+p, c, b, e0)),
     +k => e0 => Equal.trans(Bool, G(Nt.Wd.ctor{k}), False{}, b, hc(k), Fit.count.eq(Sd.Name.is_eq(k, j), 1n+p, 0n, b, e0)),
@@ -215,7 +216,7 @@ def by.many(x: Nt.Wd, +j: Tb.Key(), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} 
   ho: @+k: Tb.Key() -> {G(Nt.Wd.odd{k}) == False{} : Bool},
   hg0: {G(Nt.Wd.nat{0n}) == g : Bool}, hg1: @+c: Nat -> {G(Nt.Wd.nat{1n+c}) == g : Bool},
   hg2: {G(Nt.Wd.word{0n, WNil{}}) == g : Bool}, hg3: @+c: Nat -> @+b0: Bool -> @+w: Word(c) -> {G(Nt.Wd.word{1n+c, WCon{b0, w}}) == g : Bool},
-  hg4: @+w: Word(32n) -> {G(Nt.Wd.u32{w}) == g : Bool}) -> {G(x) == b : Bool}:
+  hg4: @+w: Word(Nms.n32()) -> {G(Nt.Wd.u32{w}) == g : Bool}) -> {G(x) == b : Bool}:
   count.by(x, j, 1n+p, y, b, n, g, G, o, hn, e,
     +k => +c => +d0 => +a0 => +u0 => o0 => e0 => K.trans3(Bool, G(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d0, a0, u0}), False{}, Nat.is_eq(1n+p, c), b, hptr(k, c, d0, a0, u0), celled.big(n, k, c, d0, a0, u0, o0, p, hp), Fit.count.eq(Sd.Name.is_eq(k, j), 1n+p, c, b, e0)),
     +k => e0 => Equal.trans(Bool, G(Nt.Wd.ctor{k}), False{}, b, hc(k), Fit.count.eq(Sd.Name.is_eq(k, j), 1n+p, 0n, b, e0)),

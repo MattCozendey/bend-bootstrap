@@ -23,6 +23,7 @@ import ./rt_fields.bend as Rf
 import ./done_spec.bend as Ds
 import ./done_read.bend as Dr
 import ./ctor_open.bend as Co
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Terms
 # -----
@@ -262,7 +263,7 @@ def val.read.elim(-A: Data, v: Fl.Val, -f: Fl.Val -> PairM<A>,
   hctor: @+k: List<&2, Word(8n)> -> @+ws: Fl.Val -> {v == Fl.Val.ctor{k, ws} : Fl.Val} -> PairM.eq(A, f(Fl.Val.ctor{k, ws})),
   hnat0: PairM.eq(A, f(Fl.Val.nat{0n})),
   hnatS: @+n: Nat -> PairM.eq(A, f(Fl.Val.nat{1n+n})),
-  hu32: @+w: Word(32n) -> PairM.eq(A, f(Fl.Val.u32{U32{w}})),
+  hu32: @+w: Word(Nu.n32()) -> PairM.eq(A, f(Fl.Val.u32{U32{w}})),
   hword0: @+w: Word(0n) -> PairM.eq(A, f(Fl.Val.word{0n, w})),
   hwordS: @+n: Nat -> @+c: Bool -> @+w: Word(n) -> PairM.eq(A, f(Fl.Val.word{1n+n, WCon{c, w}}))) -> PairM.eq(A, f(v)):
   match v htup hctor:
@@ -291,7 +292,7 @@ def bit.pairs(b: Fl.Val, +k: List<&2, Word(8n)>) -> {Term.bit(Bk.Term.Tup{Bk.Qua
     +j0 => +ws0 => _ => bit.view(Some{Fl.View{j0, ws0}}, k),
     name.none(k, Fl.Val.lab{Nt.Name.zero()}, Fl.Val.nil{}),
     +n0 => name.none(k, Fl.Val.lab{Nt.Name.succ()}, Fl.Val.con{Fl.Val.nat{n0}, Fl.Val.nil{}}),
-    +w0 => name.none(k, Fl.Val.lab{Nt.Name.u32()}, Fl.Val.con{Fl.Val.word{32n, w0}, Fl.Val.nil{}}),
+    +w0 => name.none(k, Fl.Val.lab{Nt.Name.u32()}, Fl.Val.con{Fl.Val.word{Nu.n32(), w0}, Fl.Val.nil{}}),
     +_ => name.none(k, Fl.Val.lab{Pg.Program.name.wnil()}, Fl.Val.nil{}),
     +n0 => +c0 => +w0 => name.none(k, Fl.Val.lab{Pg.Program.name.wcon()}, Fl.Val.con{Fl.Val.bool(c0), Fl.Val.con{Fl.Val.word{n0, w0}, Fl.Val.nil{}}}))
 
@@ -308,7 +309,7 @@ def bit.tup(a: Fl.Val, +b: Fl.Val) -> {Term.bit(Fs.Val.term(Fl.Val.tup{Bk.Quan.Q
 def bit.read(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Term.bit(Fs.Val.term(v, False{})) == Bit.of(Dr.Read(v)) : Maybe<&2, Bool>}:
   val.read.elim(Bool, v, u => PairM{Term.bit(Fs.Val.term(u, False{})), Bit.of(Dr.Read(u))}, {==},
     +_ => {==}, +a0 => +b0 => _ => bit.tup(a0, b0),
-    +j0 => +ws0 => eq => bit.own(ws0, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), 16n), Re.Val.is_good(ws0, Re.Place.fields{}), (%eq : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good))),
+    +j0 => +ws0 => eq => bit.own(ws0, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), Nu.n16()), Re.Val.is_good(ws0, Re.Place.fields{}), (%eq : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good))),
     {==}, +_ => {==}, +_ => {==}, +_ => {==}, +_ => +_ => +_ => {==})
 
 # No bits
@@ -344,7 +345,7 @@ def zero.pairs(b: Fl.Val, +k: List<&2, Word(8n)>) -> {Pg.Program.unword(0n, Bk.T
       zero.ctor(Bool.and(Bool.not(Ds.View.leaf(Some{Fl.View{j0, ws0}})), Nat.is_lt(Fl.Val.length(ws0), 15n)), k, Fl.Val.lab{j0}, ws0)),
     zero.none(k, Fl.Val.lab{Nt.Name.zero()}, Fl.Val.nil{}),
     +n0 => zero.none(k, Fl.Val.lab{Nt.Name.succ()}, Fl.Val.con{Fl.Val.nat{n0}, Fl.Val.nil{}}),
-    +w0 => zero.none(k, Fl.Val.lab{Nt.Name.u32()}, Fl.Val.con{Fl.Val.word{32n, w0}, Fl.Val.nil{}}),
+    +w0 => zero.none(k, Fl.Val.lab{Nt.Name.u32()}, Fl.Val.con{Fl.Val.word{Nu.n32(), w0}, Fl.Val.nil{}}),
     +_ => zero.none(k, Fl.Val.lab{Pg.Program.name.wnil()}, Fl.Val.nil{}),
     +n0 => +c0 => +w0 => zero.none(k, Fl.Val.lab{Pg.Program.name.wcon()}, Fl.Val.con{Fl.Val.bool(c0), Fl.Val.con{Fl.Val.word{n0, w0}, Fl.Val.nil{}}}))
 
@@ -361,7 +362,7 @@ def zero.tup(a: Fl.Val, +b: Fl.Val) -> {Pg.Program.unword(0n, Fs.Val.term(Fl.Val
 def zero.read(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Pg.Program.unword(0n, Fs.Val.term(v, False{})) == Zero.of(Dr.Read(v)) : Maybe<&2, Word(0n)>}:
   val.read.elim(Word(0n), v, u => PairM{Pg.Program.unword(0n, Fs.Val.term(u, False{})), Zero.of(Dr.Read(u))}, {==},
     +_ => {==}, +a0 => +b0 => _ => zero.tup(a0, b0),
-    +j0 => +ws0 => eq => zero.own(ws0, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), 16n), Re.Val.is_good(ws0, Re.Place.fields{}), (%eq : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good))),
+    +j0 => +ws0 => eq => zero.own(ws0, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), Nu.n16()), Re.Val.is_good(ws0, Re.Place.fields{}), (%eq : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good))),
     {==}, +_ => {==}, +_ => {==}, +_ => {==}, +_ => +_ => +_ => {==})
 
 # One bit and more
@@ -499,7 +500,7 @@ def step.pairs(b: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is
     +j0 => +ws0 => _ => step.ctor(ws0, p, k, j0),
     {==},
     +n0 => step.lab(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Pg.Program.unword(p, Fs.Val.term(Fl.Val.nat{n0}, False{}))),
-    +w0 => step.lab(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Pg.Program.unword(p, Fs.Val.term(Fl.Val.word{32n, w0}, False{}))),
+    +w0 => step.lab(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Pg.Program.unword(p, Fs.Val.term(Fl.Val.word{Nu.n32(), w0}, False{}))),
     +_ => {==}, +_ => +_ => +_ => {==})
 
 # two fields of a constructor k
@@ -551,9 +552,9 @@ def step.read(v: Fl.Val, +p: Nat, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}
   val.read.elim(Word(1n+p), v, u => PairM{Pg.Program.unword(1n+p, Fs.Val.term(u, False{})), Step.of(p, Dr.Read(u))}, {==},
     +_ => {==},
     +a0 => +b0 => eq => step.tup(a0, p, b0, Rf.tup.gb(a0, b0, (%eq : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good))),
-    +j0 => +ws0 => eq => Equal.trans(Maybe<&2, Word(1n+p)>, Pg.Program.unword(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j0}, Fs.Val.term(ws0, True{})}), Term.con(p, j0, Fs.Val.term(ws0, True{})), Step.of(p, Some{Fl.View{j0, ws0}}), term.con(Fs.Val.term(ws0, True{}), p, j0), step.own(ws0, p, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), 16n), Re.Val.is_good(ws0, Re.Place.fields{}), (%eq : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good)))),
+    +j0 => +ws0 => eq => Equal.trans(Maybe<&2, Word(1n+p)>, Pg.Program.unword(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j0}, Fs.Val.term(ws0, True{})}), Term.con(p, j0, Fs.Val.term(ws0, True{})), Step.of(p, Some{Fl.View{j0, ws0}}), term.con(Fs.Val.term(ws0, True{}), p, j0), step.own(ws0, p, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), Nu.n16()), Re.Val.is_good(ws0, Re.Place.fields{}), (%eq : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good)))),
     {==},
     +n0 => term.con(Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(Fl.Val.nat{n0}, False{}), Bk.Term.Lab{Pg.Program.name.unit()}}, p, Nt.Name.succ()),
-    +w0 => term.con(Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(Fl.Val.word{32n, w0}, False{}), Bk.Term.Lab{Pg.Program.name.unit()}}, p, Nt.Name.u32()),
+    +w0 => term.con(Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(Fl.Val.word{Nu.n32(), w0}, False{}), Bk.Term.Lab{Pg.Program.name.unit()}}, p, Nt.Name.u32()),
     +_ => {==},
     +n0 => +c0 => +w0 => step.word(p, c0, n0, w0))

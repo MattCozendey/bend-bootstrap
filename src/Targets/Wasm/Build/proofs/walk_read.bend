@@ -26,6 +26,7 @@ import ../spec.bend as Sp
 import ../../../../Compiler/Build/proofs/kit.bend as K
 import ./walk_label.bend as Lb
 import ./walk_codes.bend as Cd
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Got.named() -> Data:
   Maybe<&2, Dc.Wasm.Decoded<List<&2, Sp.Named>>>
@@ -47,7 +48,7 @@ def Len(ns: List<&2, Sp.Named>) -> Nat:
 def items(+f: Nat, n: Nat, bs: List<&2, Word(8n)>) -> Got.named():
   Dc.Wasm.decode.items(~Sp.Named, ~(g => b => Sp.Named.read(b)), f, n, bs)
 
-def named.read(+i: U32, +c: List<&2, Word(8n)>, +r: List<&2, Word(8n)>, +h: {Nw.fits(32n, F.len(c)) == True{} : Bool}) -> {Sp.Named.read(L.Uleb(i, F.Sized(c, r))) == L.Got(Sp.Named, Sp.Named{i, c}, r) : Maybe<&2, Dc.Wasm.Decoded<Sp.Named>>}:
+def named.read(+i: U32, +c: List<&2, Word(8n)>, +r: List<&2, Word(8n)>, +h: {Nw.fits(Nms.n32(), F.len(c)) == True{} : Bool}) -> {Sp.Named.read(L.Uleb(i, F.Sized(c, r))) == L.Got(Sp.Named, Sp.Named{i, c}, r) : Maybe<&2, Dc.Wasm.Decoded<Sp.Named>>}:
   %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<U32>>, Dc.Wasm.decode.u32(L.Uleb(i, F.Sized(c, r))), L.Got(U32, i, F.Sized(c, r)), L.u32(i, F.Sized(c, r))) :
     {Dc.Wasm.decode.bind(U32, Sp.Named, _, j => s => Dc.Wasm.decode.map(List<&2, Word(8n)>, Sp.Named, k => Sp.Named{j, k}, Dc.Wasm.decode.bytes(s))) == L.Got(Sp.Named, Sp.Named{i, c}, r) : Maybe<&2, Dc.Wasm.Decoded<Sp.Named>>}
   Equal.cong(Maybe<&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>>, Maybe<&2, Dc.Wasm.Decoded<Sp.Named>>, m => Dc.Wasm.decode.map(List<&2, Word(8n)>, Sp.Named, k => Sp.Named{i, k}, m), Dc.Wasm.decode.bytes(F.Sized(c, r)), L.Got(List<&2, Word(8n)>, c, r), It.bytes(c, r, h))
@@ -65,7 +66,7 @@ def uleb.le(+i: U32, +s: List<&2, Word(8n)>) -> {Nat.is_le(F.len(s), F.len(L.Ule
   Kt.le.trans(F.len(s), 1n+F.len(s), F.len(L.Uleb(i, s)), Kt.le.succ(F.len(s), F.len(s), Kt.le.refl(F.len(s))), It.more.le(F.len(s), L.Uleb(i, s), s, It.more.uleb(i, s), Kt.le.refl(F.len(s))))
 
 # lim: how many bytes the names have at most
-def names.read(ns: List<&2, Sp.Named>, +f: Nat, +lim: Nat, +e: {Nw.fits(32n, lim) == True{} : Bool}, +g: {Nat.is_le(F.len(Nameds.bytes(ns)), lim) == True{} : Bool}) ->
+def names.read(ns: List<&2, Sp.Named>, +f: Nat, +lim: Nat, +e: {Nw.fits(Nms.n32(), lim) == True{} : Bool}, +g: {Nat.is_le(F.len(Nameds.bytes(ns)), lim) == True{} : Bool}) ->
   {items(f, Len(ns), Nameds.bytes(ns)) == L.Got(List<&2, Sp.Named>, ns, Nil{}) : Got.named()}:
   match ns:
     case Nil{}:
@@ -73,7 +74,7 @@ def names.read(ns: List<&2, Sp.Named>, +f: Nat, +lim: Nat, +e: {Nw.fits(32n, lim
     case Con{Sp.Named{+i, +c}, +rest}:
       +m = Nameds.bytes(rest)
       +g2 = {Kt.le.trans(F.len(F.Sized(c, m)), F.len(L.Uleb(i, F.Sized(c, m))), lim, uleb.le(i, F.Sized(c, m)), g) : {Nat.is_le(F.len(F.Sized(c, m)), lim) == True{} : Bool}}
-      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Sp.Named>>, Sp.Named.read(L.Uleb(i, F.Sized(c, m))), L.Got(Sp.Named, Sp.Named{i, c}, m), named.read(i, c, m, Nw.fits.le(32n, F.len(c), lim, Kt.le.trans(F.len(c), F.len(F.Sized(c, m)), lim, F.sized.le(c, m), g2), e))) :
+      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Sp.Named>>, Sp.Named.read(L.Uleb(i, F.Sized(c, m))), L.Got(Sp.Named, Sp.Named{i, c}, m), named.read(i, c, m, Nw.fits.le(Nms.n32(), F.len(c), lim, Kt.le.trans(F.len(c), F.len(F.Sized(c, m)), lim, F.sized.le(c, m), g2), e))) :
         {Dc.Wasm.decode.bind(Sp.Named, List<&2, Sp.Named>, _, x => r => Dc.Wasm.decode.cons(Sp.Named, x, items(f, Len(rest), r))) == L.Got(List<&2, Sp.Named>, Con{Sp.Named{i, c}, rest}, Nil{}) : Got.named()}
       Equal.cong(Got.named(), Got.named(), x => Dc.Wasm.decode.cons(Sp.Named, Sp.Named{i, c}, x), items(f, Len(rest), m), L.Got(List<&2, Sp.Named>, rest, Nil{}),
         names.read(rest, f, lim, e, Kt.le.trans(F.len(m), F.len(F.Sized(c, m)), lim, F.sized.le.r(c, m), g2)))
@@ -82,7 +83,7 @@ def names.read(ns: List<&2, Sp.Named>, +f: Nat, +lim: Nat, +e: {Nw.fits(32n, lim
 def Names.content(+ns: List<&2, Sp.Named>) -> List<&2, Word(8n)>:
   L.Uleb(U32.from_nat(Len(ns)), Nameds.bytes(ns))
 
-def names.list(+ns: List<&2, Sp.Named>, +n: {Nw.fits(32n, Len(ns)) == True{} : Bool}, +e: {Nw.fits(32n, F.len(Nameds.bytes(ns))) == True{} : Bool}) ->
+def names.list(+ns: List<&2, Sp.Named>, +n: {Nw.fits(Nms.n32(), Len(ns)) == True{} : Bool}, +e: {Nw.fits(Nms.n32(), F.len(Nameds.bytes(ns))) == True{} : Bool}) ->
   {Dc.Wasm.decode.done(List<&2, Sp.Named>, Dc.Wasm.decode.list(~Sp.Named, ~(f => b => Sp.Named.read(b)), 0n, Names.content(ns))) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}:
   +c = Nameds.bytes(ns)
   It.listed(Sp.Named, k => r => items(0n, k, r), Len(ns), c, ns, n, names.count(ns), names.read(ns, 0n, F.len(c), e, Kt.le.refl(F.len(c))))
@@ -104,8 +105,8 @@ def one.find(+c: List<&2, Word(8n)>) -> {Dc.Wasm.sections.find(Sc.Secs.values([S
   {==}
 
 # the names of functions are the part 1 of the section
-def part.read(+c: List<&2, Word(8n)>, +h: {Nw.fits(32n, F.len(c)) == True{} : Bool}) -> {Sp.Bytes.section(Mp.Names(c), 1n) == Some{c} : Maybe<&2, List<&2, Word(8n)>>}:
-  Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Sp.Bytes.section(Mp.Names(c), 1n), Dc.Wasm.sections.find(Sc.Secs.values([Sc.Sec{1, c}]), 1n), Some{c}, section.read([Sc.Sec{1, c}], 1n, Kt.and.i(Nw.fits(32n, F.len(c)), True{}, h, {==})), one.find(c))
+def part.read(+c: List<&2, Word(8n)>, +h: {Nw.fits(Nms.n32(), F.len(c)) == True{} : Bool}) -> {Sp.Bytes.section(Mp.Names(c), 1n) == Some{c} : Maybe<&2, List<&2, Word(8n)>>}:
+  Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Sp.Bytes.section(Mp.Names(c), 1n), Dc.Wasm.sections.find(Sc.Secs.values([Sc.Sec{1, c}]), 1n), Some{c}, section.read([Sc.Sec{1, c}], 1n, Kt.and.i(Nw.fits(Nms.n32(), F.len(c)), True{}, h, {==})), one.find(c))
 
 # what the section "name" says, from the names c
 def Names.read(m: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Sp.Named>>:
@@ -115,7 +116,7 @@ def names.head(+c: List<&2, Word(8n)>) -> {Sp.Names.section.of(Dc.Wasm.Decoded{M
   {==}
 
 # FACT: the content of the section "name", read back
-def names.section(+ns: List<&2, Sp.Named>, +n: {Nw.fits(32n, Len(ns)) == True{} : Bool}, +e: {Nw.fits(32n, F.len(Nameds.bytes(ns))) == True{} : Bool}, +g: {Nw.fits(32n, F.len(Names.content(ns))) == True{} : Bool}) ->
+def names.section(+ns: List<&2, Sp.Named>, +n: {Nw.fits(Nms.n32(), Len(ns)) == True{} : Bool}, +e: {Nw.fits(Nms.n32(), F.len(Nameds.bytes(ns))) == True{} : Bool}, +g: {Nw.fits(Nms.n32(), F.len(Names.content(ns))) == True{} : Bool}) ->
   {Sp.Names.section(F.Sized(M.Name.names(), Mp.Names(Names.content(ns)))) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}:
   +c = Names.content(ns)
   %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>>, Dc.Wasm.decode.bytes(F.Sized(M.Name.names(), Mp.Names(c))), L.Got(List<&2, Word(8n)>, M.Name.names(), Mp.Names(c)), It.bytes(M.Name.names(), Mp.Names(c), {==})) :

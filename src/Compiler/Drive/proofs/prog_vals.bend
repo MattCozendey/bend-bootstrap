@@ -13,6 +13,7 @@ import ./rel.bend as R
 import ./val_kit.bend as K
 import ./prog_homes.bend as H
 import ../../Flow/proofs/view.bend as Vf
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Ok(-v: Fl.Val, -bk: Nm.Trie<Bk.Def>, -ps: List<&2, Fs.Part>) -> Data:
   R.True(H.Val.in(v, bk, ps))
@@ -252,7 +253,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.
     _ => {==},
     n => h0 => pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, bk, ps, h0),
     _ => {==},
-    j => n => w => h0 => pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, bk, ps, h0),
+    j => n => w => h0 => pack.con(Nat.is_lt(n, Nu.n32()), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, bk, ps, h0),
     n => w => h0 => pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, bk, ps, h0),
     _ => _ => h0 => h0)(h)
 
@@ -400,7 +401,7 @@ def when.in(b: Bool, +m: Maybe<&2, Fl.Val>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, 
 def size.in(m: Maybe<&2, Nat>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> R.True(May.in(Fl.Size.of(m), bk, ps)):
   match m:
     case Some{+d}:
-      when.in(Nat.is_lt(d, 32n), Some{Fl.Val.u32{U32.from_nat(Nt.Flat.size(d))}}, bk, ps, {==})
+      when.in(Nat.is_lt(d, Nu.n32()), Some{Fl.Val.u32{U32.from_nat(Nt.Flat.size(d))}}, bk, ps, {==})
     case None{}:
       {==}
 

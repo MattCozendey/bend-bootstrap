@@ -16,6 +16,7 @@ import ./read_rel.bend as Rr
 import ./store_grow.bend as Gr
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The book is read
 # ================
@@ -33,7 +34,7 @@ def num_check(-k: Bool, -w: Mg.Rows, -i: U32, o: St.Num<k, w, i>) -> St.Num<True
       St.Num.some{m, a, b, c, nz, in, km, lm, nw, {==}}
 
 def parts_check(k: Bool, +m: U32, +a: U32, +b: U32, +c: U32, h: Bo.True(St.Parts.ok(k, m, a, b, c))) -> Bo.True(St.Parts.ok(True{}, m, a, b, c)):
-  K.and.r(Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c))))), Bool.or(Bool.not(U32.is_eq(U32.shrn(m, 27n), 24)), S.Ref.is_closed(b)), h)
+  K.and.r(Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c))))), Bool.or(Bool.not(U32.is_eq(U32.shrn(m, Nu.n27()), 24)), S.Ref.is_closed(b)), h)
 
 def rows_check(+k: Bool, w: Mg.Rows, -all: Mg.Rows, -rows: Lf.Leaf<S.Row>, -M: Nat, ok: St.Rows.Ok(k, M, w, all, rows)) -> St.Rows.Ok(True{}, M, w, all, rows):
   match w ok:
@@ -95,7 +96,7 @@ def factss_zero(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -a: Lf.Leaf<S.Same>,
 # -------------------------
 
 def put_at(
-  b: Bool, -N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: Bo.True(N.fits(32n, P.Pow(dn))), +k: Nat, +hk: Bo.True(Nat.is_lt(k, P.Pow(dn))),
+  b: Bool, -N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: Bo.True(N.fits(Nu.n32(), P.Pow(dn))), +k: Nat, +hk: Bo.True(Nat.is_lt(k, P.Pow(dn))),
   +x: S.Def, px: St.DefOk<N, ds, w, U.U(k), x>, +p: Nat, hp: Bo.True(Nat.is_lt(p, P.Pow(dn))), eb: {Nat.is_eq(k, p) == b : Bool}, o: St.DefOk<N, ds, w, U.U(p), P.At(S.Def, t, U.U(p))>
 ) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, P.With(S.Def, t, U.U(k), x), U.U(p))>:
   match b:
@@ -108,7 +109,7 @@ def put_at(
       o
 
 def defs_put(
-  n: Nat, -N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: Bo.True(N.fits(32n, P.Pow(dn))), +k: Nat, +hk: Bo.True(Nat.is_lt(k, P.Pow(dn))),
+  n: Nat, -N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: Bo.True(N.fits(Nu.n32(), P.Pow(dn))), +k: Nat, +hk: Bo.True(Nat.is_lt(k, P.Pow(dn))),
   +x: S.Def, +px: St.DefOk<N, ds, w, U.U(k), x>, +hn: Bo.True(Nat.is_le(n, P.Pow(dn))), o: St.DefsOk(N, ds, w, t, n)
 ) -> St.DefsOk(N, ds, w, P.With(S.Def, t, U.U(k), x), n):
   match n o:
@@ -136,7 +137,7 @@ def reads(
   +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +defs2: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool,
   ok: St.Ok<Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>,
   ug: @u: St.Uncut(N) -> St.Uncut(N2), no2: St.NamesOk<N2>, ro2: Bo.True(Nat.is_le(Nat.add(1n+St.Nb(w), U32.to_nat(left2)), P.Pow(d))),
-  +dn: Nat, fd2: P.Full(S.Def, dn, defs2), fn2: Bo.True(Nat.is_le(dn, 24n)), ln2: Bo.True(Nat.is_le(List.length(&2, Mg.Name, N2), P.Pow(dn))), de2: St.DefsOk(N2, ds2, w, defs2, P.Pow(dn))
+  +dn: Nat, fd2: P.Full(S.Def, dn, defs2), fn2: Bo.True(Nat.is_le(dn, Nu.n24())), ln2: Bo.True(Nat.is_le(List.length(&2, Mg.Name, N2), P.Pow(dn))), de2: St.DefsOk(N2, ds2, w, defs2, P.Pow(dn))
 ) -> St.Ok<Rr.Cx(N2, ds2, d), w, St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, wtop, wera, open}}>:
   match ok:
     case St.Ok{no, x0, +d1, St.Room{le, +ed}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.check{e, fr1, et, tm, b0, ob, dn1, fd1, fn1, ln1, de1}, wk}:
@@ -176,27 +177,27 @@ def names_no(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> {St.M.n(m
     case St.Ok{no, x0, d1, hd, fr, rk, +en, ro, hs, ws, nw, gb, mk, ba, wk}:
       en
 
-def deep(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Bo.True(Nat.is_le(St.Ctx.d(c), 24n)):
+def deep(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Bo.True(Nat.is_le(St.Ctx.d(c), Nu.n24())):
   match ok:
     case St.Ok{no, x0, +d1, St.Room{le, +ed}, fr, rk, +en, ro, hs, ws, nw, gb, mk, ba, wk}:
-      %ed : Bo.True(Nat.is_le(_, 24n))
+      %ed : Bo.True(Nat.is_le(_, Nu.n24()))
       le
 
 # More steps
 # ----------
 
-def fill_room.if(b: Bool, +a: Nat, +p: Nat, +h: Bo.True(Nat.is_le(a, p)), hp: Bo.True(N.fits(32n, p))) -> Bo.True(Nat.is_le(Nat.add(a, U32.to_nat(Bool.pick(U32, b, 0, U32.sub(U.U(p), U.U(a))))), p)):
+def fill_room.if(b: Bool, +a: Nat, +p: Nat, +h: Bo.True(Nat.is_le(a, p)), hp: Bo.True(N.fits(Nu.n32(), p))) -> Bo.True(Nat.is_le(Nat.add(a, U32.to_nat(Bool.pick(U32, b, 0, U32.sub(U.U(p), U.U(a))))), p)):
   match b:
     case True{}:
       %Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : Bo.True(Nat.is_le(_, p))
       h
     case False{}:
       %Equal.sym(U32, U32.sub(U.U(p), U.U(a)), U.U(Nat.sub(p, a)), U.sub(p, a, h)) : Bo.True(Nat.is_le(Nat.add(a, U32.to_nat(_)), p))
-      %Equal.sym(Nat, U32.to_nat(U.U(Nat.sub(p, a))), Nat.sub(p, a), T.nat_u(Nat.sub(p, a), N.fits.le(32n, Nat.sub(p, a), p, K.sub.le(p, a), hp))) : Bo.True(Nat.is_le(Nat.add(a, _), p))
+      %Equal.sym(Nat, U32.to_nat(U.U(Nat.sub(p, a))), Nat.sub(p, a), T.nat_u(Nat.sub(p, a), N.fits.le(Nu.n32(), Nat.sub(p, a), p, K.sub.le(p, a), hp))) : Bo.True(Nat.is_le(Nat.add(a, _), p))
       %Equal.sym(Nat, Nat.add(a, Nat.sub(p, a)), p, K.le.sub(a, p, h)) : Bo.True(Nat.is_le(_, p))
       K.le.refl(p)
 
-def fill_room(+a: Nat, +d: Nat, +n: U32, +left: U32, en: {n == U.U(a) : U32}, hd: Bo.True(Nat.is_le(d, 24n)), h: Bo.True(Nat.is_le(Nat.add(a, U32.to_nat(left)), P.Pow(d)))) ->
+def fill_room(+a: Nat, +d: Nat, +n: U32, +left: U32, en: {n == U.U(a) : U32}, hd: Bo.True(Nat.is_le(d, Nu.n24())), h: Bo.True(Nat.is_le(Nat.add(a, U32.to_nat(left)), P.Pow(d)))) ->
   Bo.True(Nat.is_le(Nat.add(a, U32.to_nat(Bool.pick(U32, U32.is_zero(left), 0, U32.sub(U.U(P.Pow(d)), n)))), P.Pow(d))):
   %Equal.sym(U32, n, U.U(a), en) : Bo.True(Nat.is_le(Nat.add(a, U32.to_nat(Bool.pick(U32, U32.is_zero(left), 0, U32.sub(U.U(P.Pow(d)), _)))), P.Pow(d)))
   fill_room.if(U32.is_zero(left), a, P.Pow(d), K.le.trans(a, Nat.add(a, U32.to_nat(left)), P.Pow(d), K.le.add(a, U32.to_nat(left)), h), T.pow_fits(d, hd))

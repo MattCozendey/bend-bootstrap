@@ -21,6 +21,7 @@ import ./sim_spec.bend as Ss
 import ./sim_good.bend as Sg
 import ./done_spec.bend as Ds
 import ./done_read.bend as Dr
+import ../../../Shared/proofs/nums.bend as Nu
 
 # f is a good value of a term, of at most s parts and l words
 def Part(+f: Fl.Val, +s: Nat, +l: Nat) -> Data:
@@ -134,7 +135,7 @@ def part.nat(+n: Nat, +h: Ss.T(Nt.Nat.fits(1n+n)), +s: Nat, +l: Nat) -> Part(Fl.
     case 0n: ({==}, (K.le.of_zero(s), K.le.of_zero(l)))
     case 1n+(+p): (Sg.fits.less(1n+p, 2n+p, Sg.le.one(1n+p), h), (K.le.of_zero(s), K.le.of_zero(l)))
 
-def part.word(+w: Word(32n), +s: Nat, +l: Nat) -> Part(Fl.Val.word{32n, w}, s, l):
+def part.word(+w: Word(Nu.n32()), +s: Nat, +l: Nat) -> Part(Fl.Val.word{Nu.n32(), w}, s, l):
   match w:
     case WCon{+b, +t}: ({==}, (K.le.of_zero(s), K.le.of_zero(l)))
 
@@ -185,8 +186,8 @@ def ctor.le(vs: Fl.Val, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, R
     _ => {==},
     c0 => c1 => _ => L.le.up(1n+Gc.Tree.count(Re.Val.tree(c1, True{})), Fields.words(Fl.Val.con{c0, c1})))
 
-def ctor.fields(+vs: Fl.Val, +good: Ss.T(Nat.is_lt(Fl.Val.length(vs), 16n) && Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(vs, Re.Place.fields{})):
-  Sg.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good)
+def ctor.fields(+vs: Fl.Val, +good: Ss.T(Nat.is_lt(Fl.Val.length(vs), Nu.n16()) && Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(vs, Re.Place.fields{})):
+  Sg.and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), good)
 
 # What the pairs hold
 # -------------------

@@ -23,6 +23,7 @@ import ./store_bits.bend as B
 import ./store_raw.bend as Rw
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A new store
 # ===========
@@ -43,7 +44,7 @@ def fill_full(-T: Data, d: Nat, +x: T) -> P.Full(T, d, Ar.Fill(T, d, x)):
       Ar.Both{fill_full(T, p, x), fill_full(T, p, x)}
 
 # the finder of the book is not as small as that of a check
-def mask_no(b: Nat, h: Bo.True(Nat.is_le(b, 24n)), hs: Bo.False(Nat.is_eq(b, 12n))) -> Bo.False(U32.is_eq(U32.sub(U32.shln(1, b), 1), S.Mask.small())):
+def mask_no(b: Nat, h: Bo.True(Nat.is_le(b, Nu.n24())), hs: Bo.False(Nat.is_eq(b, 12n))) -> Bo.False(U32.is_eq(U32.sub(U32.shln(1, b), 1), S.Mask.small())):
   match b:
     case 0n:
       {==}
@@ -106,25 +107,25 @@ def shln_pow(d: Nat) -> {U32.shln(1, d) == U.U(P.Pow(d)) : U32}:
       Equal.trans(U32, U32.shl(U32.shln(1, p)), U32.shl(U.U(P.Pow(p))), U.U(Nat.double(P.Pow(p))), Equal.cong(U32, U32, z => U32.shl(z), U32.shln(1, p), U.U(P.Pow(p)), shln_pow(p)), P.shl_u(P.Pow(p)))
 
 # the steps of a store of this size
-def steps_fit(+d: Nat, h: Bo.True(Nat.is_le(d, 24n))) -> Bo.True(Nat.is_le(Nat.add(1n, U32.to_nat(U32.sub(U32.shln(1, d), 1))), P.Pow(d))):
+def steps_fit(+d: Nat, h: Bo.True(Nat.is_le(d, Nu.n24()))) -> Bo.True(Nat.is_le(Nat.add(1n, U32.to_nat(U32.sub(U32.shln(1, d), 1))), P.Pow(d))):
   %Equal.sym(U32, U32.shln(1, d), U.U(P.Pow(d)), shln_pow(d)) : Bo.True(Nat.is_le(Nat.add(1n, U32.to_nat(U32.sub(_, 1))), P.Pow(d)))
   Fz.fill_room.if(False{}, 1n, P.Pow(d), K.lt.le(0n, P.Pow(d), P.pow_pos(d)), T.pow_fits(d, h))
 
 def M0x(+rows: Nat, +book: Nat, +names: Nat, left: U32, wk: Lf.Leaf<S.Weak>, sm: Lf.Leaf<S.Same>) -> St.M:
-  St.M{Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Ar.Fill(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), wk, 1, 1, 0, left, St.World{Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0}), sm, Ar.Fill(U32, 1n+names, 0), Ar.Fill(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}
+  St.M{Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Ar.Fill(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), wk, 1, 1, 0, left, St.World{Ar.Fill(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0}), sm, Ar.Fill(U32, 1n+names, 0), Ar.Fill(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}
 
 # the arrays of facts are left whole only here: a check of a closed array of 2^21 cells would read them all
 def M0(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> St.M:
-  M0x(rows, book, names, left, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0}), Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}))
+  M0x(rows, book, names, left, Ar.Fill(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0}), Ar.Fill(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}))
 
 def begun_is(+rows: Nat, +book: Nat, +names: Nat, +left: U32) -> {C.St.new(rows, book, names, left) == St.st(M0(rows, book, names, left)) : S.St}:
-  %Equal.sym(Array<S.Row>, Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), new_is(S.Row, rows, S.Row{0, 0, 0, 0, 0})) : {S.St{_, left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0}), 1, 1, 0, S.World{Array.new(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Array.new(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
-  %Equal.sym(Array<S.Head>, Array.new(S.Head, book, S.Head{0, 0}), Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), new_is(S.Head, book, S.Head{0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{_, U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0}), 1, 1, 0, S.World{Array.new(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Array.new(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
-  %Equal.sym(Array<S.Weak>, Array.new(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0}), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})), new_is(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), _, 1, 1, 0, S.World{Array.new(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Array.new(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
-  %Equal.sym(Array<S.Head>, Array.new(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), Ar.arr(S.Head, Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0})), new_is(S.Head, C.Places.near(rows, 20n), S.Head{0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})), 1, 1, 0, S.World{_, U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Array.new(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
-  %Equal.sym(Array<S.Def>, Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Ar.arr(S.Def, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0})), new_is(S.Def, names, S.Def{0, 0, 0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})), 1, 1, 0, S.World{Ar.arr(S.Head, Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), _, Array.new(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
-  %Equal.sym(Array<S.Same>, Array.new(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), Ar.arr(S.Same, Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0})), new_is(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})), 1, 1, 0, S.World{Ar.arr(S.Head, Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Def, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0})), _, Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
-  %Equal.sym(Array<U32>, Array.new(U32, 1n+names, 0), Ar.arr(U32, Ar.Fill(U32, 1n+names, 0)), new_is(U32, 1n+names, 0)) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})), 1, 1, 0, S.World{Ar.arr(S.Head, Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Def, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0})), Ar.arr(S.Same, Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0})), _, _, 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
+  %Equal.sym(Array<S.Row>, Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), new_is(S.Row, rows, S.Row{0, 0, 0, 0, 0})) : {S.St{_, left, S.Stay{Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0}), 1, 1, 0, S.World{Array.new(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Array.new(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
+  %Equal.sym(Array<S.Head>, Array.new(S.Head, book, S.Head{0, 0}), Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), new_is(S.Head, book, S.Head{0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{_, U32.sub(U32.shln(1, book), 1), Array.new(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0}), 1, 1, 0, S.World{Array.new(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Array.new(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
+  %Equal.sym(Array<S.Weak>, Array.new(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0}), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0})), new_is(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), _, 1, 1, 0, S.World{Array.new(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Array.new(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
+  %Equal.sym(Array<S.Head>, Array.new(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0}), Ar.arr(S.Head, Ar.Fill(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0})), new_is(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0})), 1, 1, 0, S.World{_, U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Array.new(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
+  %Equal.sym(Array<S.Def>, Array.new(S.Def, names, S.Def{0, 0, 0, 0}), Ar.arr(S.Def, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0})), new_is(S.Def, names, S.Def{0, 0, 0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0})), 1, 1, 0, S.World{Ar.arr(S.Head, Ar.Fill(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), _, Array.new(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
+  %Equal.sym(Array<S.Same>, Array.new(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}), Ar.arr(S.Same, Ar.Fill(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0})), new_is(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0})) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0})), 1, 1, 0, S.World{Ar.arr(S.Head, Ar.Fill(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Def, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0})), _, Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0), 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
+  %Equal.sym(Array<U32>, Array.new(U32, 1n+names, 0), Ar.arr(U32, Ar.Fill(U32, 1n+names, 0)), new_is(U32, 1n+names, 0)) : {S.St{Ar.arr(S.Row, Ar.Fill(S.Row, rows, S.Row{0, 0, 0, 0, 0})), left, S.Stay{Ar.arr(S.Head, Ar.Fill(S.Head, book, S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Weak, Ar.Fill(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0})), 1, 1, 0, S.World{Ar.arr(S.Head, Ar.Fill(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0})), U32.sub(U32.shln(1, book), 1), Ar.arr(S.Def, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0})), Ar.arr(S.Same, Ar.Fill(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0})), _, _, 0, 0, 0, 0, 0, False{}}}} == St.st(M0(rows, book, names, left)) : S.St}
   {==}
 
 def names0() -> St.NamesOk<Rr.N0()>:
@@ -165,45 +166,45 @@ def fixed_half(+r: Nat, +n: Nat) -> {C.Places.fixed(r, 1n+n) == 1n+C.Places.fixe
   %Equal.sym(Nat, C.Places.fixed(r, n), n, fixed_n(r, n)) : {C.Places.fixed(r, 1n+n) == 1n+_ : Nat}
   fixed_n(r, 1n+n)
 
-def weaks0(-m: St.M, +rows: Nat) -> St.Weaks<Rr.N0(), Nil{}, Nil{}, 1, m, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})>:
+def weaks0(-m: St.M, +rows: Nat) -> St.Weaks<Rr.N0(), Nil{}, Nil{}, 1, m, Ar.Fill(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0})>:
   +z = {S.Weak{0, 0, 0} : S.Weak}
-  +d = C.Places.fixed(rows, 20n)
+  +d = C.Places.fixed(rows, Nu.n20())
   +xs = Ar.Fill(S.Weak, d, z)
-  +size = Equal.trans(U32, P.Size(S.Weak, xs), U32.shln(1, d), U32.shln(1, 20n), fill_size(S.Weak, d, z),
-    Equal.cong(Nat, U32, a => U32.shln(1, a), d, 20n, fixed_n(rows, 20n)))
-  St.Weaks{xs, xs, Equal.cong(Nat, Lf.Leaf<S.Weak>, a => Ar.Fill(S.Weak, a, z), C.Places.fixed(rows, 21n), 1n+d, fixed_half(rows, 20n)),
+  +size = Equal.trans(U32, P.Size(S.Weak, xs), U32.shln(1, d), U32.shln(1, Nu.n20()), fill_size(S.Weak, d, z),
+    Equal.cong(Nat, U32, a => U32.shln(1, a), d, Nu.n20(), fixed_n(rows, Nu.n20())))
+  St.Weaks{xs, xs, Equal.cong(Nat, Lf.Leaf<S.Weak>, a => Ar.Fill(S.Weak, a, z), C.Places.fixed(rows, Nu.n21()), 1n+d, fixed_half(rows, Nu.n20())),
     size, size,
     Fz.weaks_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, d, z, {==})),
     Fz.factws_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, d, z, {==}))}
 
-def sames0(-m: St.M, +rows: Nat, -x: St.World, ex: {St.World.same(x) == Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}) : Lf.Leaf<S.Same>}, fo: St.Facts<Nil{}, x>) -> St.Sames<Rr.N0(), Nil{}, Nil{}, 1, m, x>:
+def sames0(-m: St.M, +rows: Nat, -x: St.World, ex: {St.World.same(x) == Ar.Fill(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}) : Lf.Leaf<S.Same>}, fo: St.Facts<Nil{}, x>) -> St.Sames<Rr.N0(), Nil{}, Nil{}, 1, m, x>:
   +z = {S.Same{0, 0, 0, 0} : S.Same}
-  +d = C.Places.fixed(rows, 19n)
+  +d = C.Places.fixed(rows, Nu.n19())
   +xs = Ar.Fill(S.Same, d, z)
-  +size = Equal.trans(U32, P.Size(S.Same, xs), U32.shln(1, d), U32.shln(1, 19n), fill_size(S.Same, d, z),
-    Equal.cong(Nat, U32, a => U32.shln(1, a), d, 19n, fixed_n(rows, 19n)))
-  St.Sames{xs, xs, Equal.trans(Lf.Leaf<S.Same>, St.World.same(x), Ar.Fill(S.Same, C.Places.fixed(rows, 20n), z), Lf.Leaf.two{xs, xs}, ex, Equal.cong(Nat, Lf.Leaf<S.Same>, a => Ar.Fill(S.Same, a, z), C.Places.fixed(rows, 20n), 1n+d, fixed_half(rows, 19n))),
+  +size = Equal.trans(U32, P.Size(S.Same, xs), U32.shln(1, d), U32.shln(1, Nu.n19()), fill_size(S.Same, d, z),
+    Equal.cong(Nat, U32, a => U32.shln(1, a), d, Nu.n19(), fixed_n(rows, Nu.n19())))
+  St.Sames{xs, xs, Equal.trans(Lf.Leaf<S.Same>, St.World.same(x), Ar.Fill(S.Same, C.Places.fixed(rows, Nu.n20()), z), Lf.Leaf.two{xs, xs}, ex, Equal.cong(Nat, Lf.Leaf<S.Same>, a => Ar.Fill(S.Same, a, z), C.Places.fixed(rows, Nu.n20()), 1n+d, fixed_half(rows, Nu.n19()))),
     size, size,
     Fz.sames_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, d, z, {==})),
     Fz.factss_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, d, z, {==})), fo}
 
 def ok0(
-  +rows: Nat, +book: Nat, +names: Nat, +left: U32, +hr: Bo.True(Nat.is_le(rows, 24n)), hb: Bo.True(Nat.is_le(book, 24n)), hs: Bo.False(Nat.is_eq(book, 12n)),
-  hn: Bo.True(Nat.is_le(names, 24n)), h4: Bo.True(Nat.is_le(26n, P.Pow(names))), hl: Bo.True(Nat.is_le(Nat.add(1n, U32.to_nat(left)), P.Pow(rows)))
+  +rows: Nat, +book: Nat, +names: Nat, +left: U32, +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)),
+  hn: Bo.True(Nat.is_le(names, Nu.n24())), h4: Bo.True(Nat.is_le(Nu.n26(), P.Pow(names))), hl: Bo.True(Nat.is_le(Nat.add(1n, U32.to_nat(left)), P.Pow(rows)))
 ) -> St.Ok<Rr.Cx(Rr.N0(), Nil{}, rows), Nil{}, M0(rows, book, names, left)>:
   +m = {M0(rows, book, names, left) : St.M}
   +ms = mask_no(book, hb, hs)
   +fr = fill_full(S.Row, rows, S.Row{0, 0, 0, 0, 0})
   +zh = Ar.new_all(S.Head, h => {h == S.Head{0, 0} : S.Head}, book, S.Head{0, 0}, {==})
-  +zb = Ar.new_all(S.Head, h => {h == S.Head{0, 0} : S.Head}, C.Places.near(rows, 20n), S.Head{0, 0}, {==})
-  +zw = Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0}, {==})
-  +zs = Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}, {==})
+  +zb = Ar.new_all(S.Head, h => {h == S.Head{0, 0} : S.Head}, C.Places.near(rows, Nu.n20()), S.Head{0, 0}, {==})
+  +zw = Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0}, {==})
+  +zs = Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}, {==})
   St.Ok{names0(), Mg.Ext.same{{==}}, rows, St.Room{hr, {==}}, fr, St.Rows.Held{Nil{}, {==}, Unit{}}, {==}, hl,
     Fz.heads_zero(False{}, Nil{}, 1, {==}, Ar.Fill(S.Head, book, S.Head{0, 0}), zh), weaks0(m, rows), {==},
     (%Equal.sym(Bool, U32.is_eq(U32.sub(U32.shln(1, book), 1), S.Mask.small()), False{}, ms) : Bo.True(Bool.or(Bool.not(_), St.Lt(1, 4294967290))); {==}),
     (%Equal.sym(Bool, U32.is_eq(U32.sub(U32.shln(1, book), 1), S.Mask.small()), False{}, ms) : Bo.True(Bool.or(Bool.not(_), False{})); {==}),
     St.Based.read{{==}, fr, {==}, zw, zs, zb, {==}, {==}, {==}, {==}},
-    St.WorldOk{Fz.heads_zero(False{}, Nil{}, 1, {==}, Ar.Fill(S.Head, C.Places.near(rows, 20n), S.Head{0, 0}), zb), names, fill_full(S.Def, names, S.Def{0, 0, 0, 0}), hn, h4,
+    St.WorldOk{Fz.heads_zero(False{}, Nil{}, 1, {==}, Ar.Fill(S.Head, C.Places.near(rows, Nu.n20()), S.Head{0, 0}), zb), names, fill_full(S.Def, names, S.Def{0, 0, 0, 0}), hn, h4,
       defs0(P.Pow(names), Rr.N0(), Nil{}, Nil{}, Ar.Fill(S.Def, names, S.Def{0, 0, 0, 0}), Ar.new_all(S.Def, h => {h == S.Def{0, 0, 0, 0} : S.Def}, names, S.Def{0, 0, 0, 0}, {==})),
       sames0(m, rows, St.M.w(m), {==}, St.Facts.off{{==}}), {==}}}
 # The first terms
@@ -322,11 +323,11 @@ def run_begun(-d: Nat, -dn: Nat, -r: S.St & U32, u: Run<d, dn, r, W6()>) -> Rr.B
       Rr.Begun{w, m, t, e, ok, St.May.yes{(%Equal.sym(Mg.Rows, w, W6(), ew) : Rr.Firsts<Rr.N0(), _>; firsts())}, pl, fd}
 
 def begin(
-  +rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, 24n)), hb: Bo.True(Nat.is_le(book, 24n)), hs: Bo.False(Nat.is_eq(book, 12n)),
-  hn: Bo.True(Nat.is_le(names, 24n)), +h4: Bo.True(Nat.is_le(5n, names))
+  +rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)),
+  hn: Bo.True(Nat.is_le(names, Nu.n24())), +h4: Bo.True(Nat.is_le(5n, names))
 ) -> Rr.Begun<rows, names, C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1)))>:
   +left = U32.sub(U32.shln(1, rows), 1)
   %Equal.sym(S.St, C.St.new(rows, book, names, left), St.st(M0(rows, book, names, left)), begun_is(rows, book, names, left)) : Rr.Begun<rows, names, C.St.first(_)>
   run_begun(rows, names, C.St.first(St.st(M0(rows, book, names, left))),
-    firsts_run(rows, book, names, left, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0}), Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}), ok0(rows, book, names, left, hr, hb, hs, hn, K.le.trans(26n, P.Pow(5n), P.Pow(names), {==}, Sk.pow_le(5n, names, h4)), steps_fit(rows, hr)),
+    firsts_run(rows, book, names, left, Ar.Fill(S.Weak, C.Places.fixed(rows, Nu.n21()), S.Weak{0, 0, 0}), Ar.Fill(S.Same, C.Places.fixed(rows, Nu.n20()), S.Same{0, 0, 0, 0}), ok0(rows, book, names, left, hr, hb, hs, hn, K.le.trans(Nu.n26(), P.Pow(5n), P.Pow(names), {==}, Sk.pow_le(5n, names, h4)), steps_fit(rows, hr)),
       Ar.new_all(S.Def, x => {Rr.Def.rule(x) == 0 : U32}, names, S.Def{0, 0, 0, 0}, {==}), fill_full(S.Def, names, S.Def{0, 0, 0, 0})))

@@ -33,6 +33,7 @@ import ./tree_spec.bend as Ts
 import ./tree_num.bend as Tn
 import ./tree_look.bend as Lk
 import ./tree_kit.bend as Tk
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Halves of a number
 # ------------------
@@ -156,10 +157,10 @@ def end.now(+x: Ss.Fix, +h: Ss.Here, i: Hp.Ex(List<&2, A.Blk>, ds => Nd.Flats(x,
 def end.max(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h)) -> Gc.Le(End(h), Most(x)):
   end.now(x, h, Nd.flats(x, h, live))
 
-def enough.of(+m: Nat) -> Gc.Le(64n+m, Nat.add(64n, Nat.double(Nat.double(m)))):
-  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(64n+m, Nat.add(64n, Nat.double(_)))
-  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(64n+m, Nat.add(64n, _))
-  L.lin([m], L.P{L.C{64n}, L.V{0n}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+def enough.of(+m: Nat) -> Gc.Le(64n+m, Nat.add(Nms.n64(), Nat.double(Nat.double(m)))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(64n+m, Nat.add(Nms.n64(), Nat.double(_)))
+  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(64n+m, Nat.add(Nms.n64(), _))
+  L.lin([m], L.P{L.C{Nms.n64()}, L.V{0n}}, L.P{L.C{Nms.n64()}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
 
 def enough(+x: Ss.Fix) -> Gc.Le(64n+Most(x), Nd.Enough(x)):
   enough.of(Most(x))

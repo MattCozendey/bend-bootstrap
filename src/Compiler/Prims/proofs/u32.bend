@@ -13,6 +13,7 @@ import ./bool.bend as B
 import ./nat.bend as N
 import ./word.bend as Wd
 import ./sum.bend as S
+import ../../../Shared/proofs/nums.bend as Nu
 
 def u1(a: U32) -> List<&2, W.A>:
   [W.A.l{Sp.T.u32(a)}]
@@ -24,7 +25,7 @@ def u(a: U32) -> E.X:
   E.X.v{Sp.T.u32(a)}
 
 def n32() -> E.X:
-  Wd.n1(32n)
+  Wd.n1(Nu.n32())
 
 # the constant 0
 def lit0(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I0<ds, n, Pm.Prim.u32_lit0{}>) -> E.Cl<ds, n, [], Sp.T.u32(0)>:
@@ -38,37 +39,37 @@ def lit0(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I0<ds, n, Pm.Prim.u
 def inc(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_inc{}, Pm.Prim.word_inc{}>, a: U32) -> E.Cl<ds, n, u1(a), Sp.T.u32(U32.inc(a))>:
   match i a:
     case G.I1.mk{+j, hb, g} U32{+x}:
-      +r = {Sp.T.word(32n, Word.inc(32n, x)) : Bk.Term}
-      E.cl(ds, n, u1(U32{x}), Sp.T.u32(U32{Word.inc(32n, x)}), G.tm(Pm.Prim.u32_inc{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f2(j, n32(), Wd.w(32n, x), r)}, hb, {==},
-        E.ok2(ds, j, n32(), Wd.w(32n, x), r, P.nat(32n), P.word(32n, x), Wd.inc(ds, j, G.i0(ds, j, Pm.Prim.word_inc{}, g, {==}), 32n, x)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.inc(Nu.n32(), x)) : Bk.Term}
+      E.cl(ds, n, u1(U32{x}), Sp.T.u32(U32{Word.inc(Nu.n32(), x)}), G.tm(Pm.Prim.u32_inc{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f2(j, n32(), Wd.w(Nu.n32(), x), r)}, hb, {==},
+        E.ok2(ds, j, n32(), Wd.w(Nu.n32(), x), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), Wd.inc(ds, j, G.i0(ds, j, Pm.Prim.word_inc{}, g, {==}), Nu.n32(), x)), {==})
 
 def shl(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_shl{}, Pm.Prim.word_shl{}>, a: U32) -> E.Cl<ds, n, u1(a), Sp.T.u32(U32.shl(a))>:
   match i a:
     case G.I1.mk{+j, hb, g} U32{+x}:
-      +r = {Sp.T.word(32n, Word.shl(32n, x)) : Bk.Term}
-      E.cl(ds, n, u1(U32{x}), Sp.T.u32(U32{Word.shl(32n, x)}), G.tm(Pm.Prim.u32_shl{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f2(j, n32(), Wd.w(32n, x), r)}, hb, {==},
-        E.ok2(ds, j, n32(), Wd.w(32n, x), r, P.nat(32n), P.word(32n, x), Wd.shl(ds, j, G.i1(ds, j, Pm.Prim.word_shl{}, Pm.Prim.word_shl_put{}, g, {==}), 32n, x)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.shl(Nu.n32(), x)) : Bk.Term}
+      E.cl(ds, n, u1(U32{x}), Sp.T.u32(U32{Word.shl(Nu.n32(), x)}), G.tm(Pm.Prim.u32_shl{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f2(j, n32(), Wd.w(Nu.n32(), x), r)}, hb, {==},
+        E.ok2(ds, j, n32(), Wd.w(Nu.n32(), x), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), Wd.shl(ds, j, G.i1(ds, j, Pm.Prim.word_shl{}, Pm.Prim.word_shl_put{}, g, {==}), Nu.n32(), x)), {==})
 
 def shr(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_shr{}, Pm.Prim.word_shr{}>, a: U32) -> E.Cl<ds, n, u1(a), Sp.T.u32(U32.shr(a))>:
   match i a:
     case G.I1.mk{+j, hb, g} U32{+x}:
-      +r = {Sp.T.word(32n, Word.shr(32n, x)) : Bk.Term}
-      E.cl(ds, n, u1(U32{x}), Sp.T.u32(U32{Word.shr(32n, x)}), G.tm(Pm.Prim.u32_shr{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f2(j, n32(), Wd.w(32n, x), r)}, hb, {==},
-        E.ok2(ds, j, n32(), Wd.w(32n, x), r, P.nat(32n), P.word(32n, x), Wd.shr(ds, j, G.i1(ds, j, Pm.Prim.word_shr{}, Pm.Prim.word_shr_pad{}, g, {==}), 32n, x)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.shr(Nu.n32(), x)) : Bk.Term}
+      E.cl(ds, n, u1(U32{x}), Sp.T.u32(U32{Word.shr(Nu.n32(), x)}), G.tm(Pm.Prim.u32_shr{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f2(j, n32(), Wd.w(Nu.n32(), x), r)}, hb, {==},
+        E.ok2(ds, j, n32(), Wd.w(Nu.n32(), x), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), Wd.shr(ds, j, G.i1(ds, j, Pm.Prim.word_shr{}, Pm.Prim.word_shr_pad{}, g, {==}), Nu.n32(), x)), {==})
 
 def not(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_not{}, Pm.Prim.word_not{}>, a: U32) -> E.Cl<ds, n, u1(a), Sp.T.u32(U32.not(a))>:
   match i a:
     case G.I1.mk{+j, hb, g} U32{+x}:
-      +r = {Sp.T.word(32n, Word.not(32n, x)) : Bk.Term}
-      E.cl(ds, n, u1(U32{x}), Sp.T.u32(U32{Word.not(32n, x)}), G.tm(Pm.Prim.u32_not{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f2(j, n32(), Wd.w(32n, x), r)}, hb, {==},
-        E.ok2(ds, j, n32(), Wd.w(32n, x), r, P.nat(32n), P.word(32n, x), Wd.not(ds, j, G.i1(ds, j, Pm.Prim.word_not{}, Pm.Prim.bool_not{}, g, {==}), 32n, x)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.not(Nu.n32(), x)) : Bk.Term}
+      E.cl(ds, n, u1(U32{x}), Sp.T.u32(U32{Word.not(Nu.n32(), x)}), G.tm(Pm.Prim.u32_not{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f2(j, n32(), Wd.w(Nu.n32(), x), r)}, hb, {==},
+        E.ok2(ds, j, n32(), Wd.w(Nu.n32(), x), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), Wd.not(ds, j, G.i1(ds, j, Pm.Prim.word_not{}, Pm.Prim.bool_not{}, g, {==}), Nu.n32(), x)), {==})
 
 def to_nat(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}>, a: U32) -> E.Cl<ds, n, u1(a), Sp.T.nat(U32.to_nat(a))>:
   match i a:
     case G.I1.mk{+j, hb, g} U32{+x}:
-      +r = {Sp.T.nat(Word.to_nat(32n, x)) : Bk.Term}
-      E.cl(ds, n, u1(U32{x}), r, G.tm(Pm.Prim.u32_to_nat{}, [n, j]), E.f2(j, n32(), Wd.w(32n, x), r), hb, {==},
-        E.ok2(ds, j, n32(), Wd.w(32n, x), r, P.nat(32n), P.word(32n, x), Wd.to_nat(ds, j, G.i1(ds, j, Pm.Prim.word_to_nat{}, Pm.Prim.nat_double{}, g, {==}), 32n, x)), {==})
+      +r = {Sp.T.nat(Word.to_nat(Nu.n32(), x)) : Bk.Term}
+      E.cl(ds, n, u1(U32{x}), r, G.tm(Pm.Prim.u32_to_nat{}, [n, j]), E.f2(j, n32(), Wd.w(Nu.n32(), x), r), hb, {==},
+        E.ok2(ds, j, n32(), Wd.w(Nu.n32(), x), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), Wd.to_nat(ds, j, G.i1(ds, j, Pm.Prim.word_to_nat{}, Pm.Prim.nat_double{}, g, {==}), Nu.n32(), x)), {==})
 
 def from_nat(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.Prim.u32_from_nat{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_inc{}>, m: Nat) -> E.Cl<ds, n, [W.A.l{Sp.T.nat(m)}], Sp.T.u32(U32.from_nat(m))>:
   match i m:
@@ -87,52 +88,52 @@ def from_nat(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.P
 def add(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_add{}, Pm.Prim.word_add{}>, a: U32, b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.u32(U32.add(a, b))>:
   match i a b:
     case G.I1.mk{+j, hb, g} U32{+x} U32{+y}:
-      +r = {Sp.T.word(32n, Word.add(32n, x, y)) : Bk.Term}
-      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.add(32n, x, y)}), G.tm(Pm.Prim.u32_add{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(32n, x), Wd.w(32n, y), r)}, hb, {==},
-        E.ok3(ds, j, n32(), Wd.w(32n, x), Wd.w(32n, y), r, P.nat(32n), P.word(32n, x), P.word(32n, y), S.add(ds, j, G.i1(ds, j, Pm.Prim.word_add{}, Pm.Prim.word_adc{}, g, {==}), 32n, x, y)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.add(Nu.n32(), x, y)) : Bk.Term}
+      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.add(Nu.n32(), x, y)}), G.tm(Pm.Prim.u32_add{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r)}, hb, {==},
+        E.ok3(ds, j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), P.word(Nu.n32(), y), S.add(ds, j, G.i1(ds, j, Pm.Prim.word_add{}, Pm.Prim.word_adc{}, g, {==}), Nu.n32(), x, y)), {==})
 
 def sub(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_sub{}, Pm.Prim.word_sub{}>, a: U32, b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.u32(U32.sub(a, b))>:
   match i a b:
     case G.I1.mk{+j, hb, g} U32{+x} U32{+y}:
-      +r = {Sp.T.word(32n, Word.sub(32n, x, y)) : Bk.Term}
-      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.sub(32n, x, y)}), G.tm(Pm.Prim.u32_sub{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(32n, x), Wd.w(32n, y), r)}, hb, {==},
-        E.ok3(ds, j, n32(), Wd.w(32n, x), Wd.w(32n, y), r, P.nat(32n), P.word(32n, x), P.word(32n, y), S.sub(ds, j, G.i1(ds, j, Pm.Prim.word_sub{}, Pm.Prim.word_adc{}, g, {==}), 32n, x, y)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.sub(Nu.n32(), x, y)) : Bk.Term}
+      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.sub(Nu.n32(), x, y)}), G.tm(Pm.Prim.u32_sub{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r)}, hb, {==},
+        E.ok3(ds, j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), P.word(Nu.n32(), y), S.sub(ds, j, G.i1(ds, j, Pm.Prim.word_sub{}, Pm.Prim.word_adc{}, g, {==}), Nu.n32(), x, y)), {==})
 
 def and(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_and{}, Pm.Prim.word_and{}>, a: U32, b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.u32(U32.and(a, b))>:
   match i a b:
     case G.I1.mk{+j, hb, g} U32{+x} U32{+y}:
-      +r = {Sp.T.word(32n, Word.and(32n, x, y)) : Bk.Term}
-      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.and(32n, x, y)}), G.tm(Pm.Prim.u32_and{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(32n, x), Wd.w(32n, y), r)}, hb, {==},
-        E.ok3(ds, j, n32(), Wd.w(32n, x), Wd.w(32n, y), r, P.nat(32n), P.word(32n, x), P.word(32n, y), Wd.and(ds, j, G.i1(ds, j, Pm.Prim.word_and{}, Pm.Prim.bool_and{}, g, {==}), 32n, x, y)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.and(Nu.n32(), x, y)) : Bk.Term}
+      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.and(Nu.n32(), x, y)}), G.tm(Pm.Prim.u32_and{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r)}, hb, {==},
+        E.ok3(ds, j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), P.word(Nu.n32(), y), Wd.and(ds, j, G.i1(ds, j, Pm.Prim.word_and{}, Pm.Prim.bool_and{}, g, {==}), Nu.n32(), x, y)), {==})
 
 def or(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_or{}, Pm.Prim.word_or{}>, a: U32, b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.u32(U32.or(a, b))>:
   match i a b:
     case G.I1.mk{+j, hb, g} U32{+x} U32{+y}:
-      +r = {Sp.T.word(32n, Word.or(32n, x, y)) : Bk.Term}
-      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.or(32n, x, y)}), G.tm(Pm.Prim.u32_or{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(32n, x), Wd.w(32n, y), r)}, hb, {==},
-        E.ok3(ds, j, n32(), Wd.w(32n, x), Wd.w(32n, y), r, P.nat(32n), P.word(32n, x), P.word(32n, y), Wd.or(ds, j, G.i1(ds, j, Pm.Prim.word_or{}, Pm.Prim.bool_or{}, g, {==}), 32n, x, y)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.or(Nu.n32(), x, y)) : Bk.Term}
+      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.or(Nu.n32(), x, y)}), G.tm(Pm.Prim.u32_or{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r)}, hb, {==},
+        E.ok3(ds, j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), P.word(Nu.n32(), y), Wd.or(ds, j, G.i1(ds, j, Pm.Prim.word_or{}, Pm.Prim.bool_or{}, g, {==}), Nu.n32(), x, y)), {==})
 
 def xor(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_xor{}, Pm.Prim.word_xor{}>, a: U32, b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.u32(U32.xor(a, b))>:
   match i a b:
     case G.I1.mk{+j, hb, g} U32{+x} U32{+y}:
-      +r = {Sp.T.word(32n, Word.xor(32n, x, y)) : Bk.Term}
-      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.xor(32n, x, y)}), G.tm(Pm.Prim.u32_xor{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(32n, x), Wd.w(32n, y), r)}, hb, {==},
-        E.ok3(ds, j, n32(), Wd.w(32n, x), Wd.w(32n, y), r, P.nat(32n), P.word(32n, x), P.word(32n, y), Wd.xor(ds, j, G.i1(ds, j, Pm.Prim.word_xor{}, Pm.Prim.bool_xor{}, g, {==}), 32n, x, y)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.xor(Nu.n32(), x, y)) : Bk.Term}
+      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.xor(Nu.n32(), x, y)}), G.tm(Pm.Prim.u32_xor{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r)}, hb, {==},
+        E.ok3(ds, j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), P.word(Nu.n32(), y), Wd.xor(ds, j, G.i1(ds, j, Pm.Prim.word_xor{}, Pm.Prim.bool_xor{}, g, {==}), Nu.n32(), x, y)), {==})
 
 def mul(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_mul{}, Pm.Prim.word_mul{}>, a: U32, b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.u32(U32.mul(a, b))>:
   match i a b:
     case G.I1.mk{+j, hb, g} U32{+x} U32{+y}:
-      +r = {Sp.T.word(32n, Word.mul(32n, x, y)) : Bk.Term}
-      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.mul(32n, x, y)}), G.tm(Pm.Prim.u32_mul{}, [n, j]),
-        E.X.c1{Sp.Name.u32(), E.X.f{j, E.X.arg{Bk.Quan.Q2{}, n32(), E.X.arg{Bk.Quan.Q1{}, Wd.w(32n, x), E.X.arg{Bk.Quan.Q1{}, Wd.w(32n, y), E.X.nil{}}}}, r}}, hb, {==},
-        ((({==}, P.nat(32n)), (({==}, P.word(32n, x)), (({==}, P.word(32n, y)), Unit{}))), S.mul(ds, j, G.i2(ds, j, Pm.Prim.word_mul{}, Pm.Prim.word_mul_go{}, Pm.Prim.word_zero{}, g, {==}), 32n, x, y)), {==})
+      +r = {Sp.T.word(Nu.n32(), Word.mul(Nu.n32(), x, y)) : Bk.Term}
+      E.cl(ds, n, u2(U32{x}, U32{y}), Sp.T.u32(U32{Word.mul(Nu.n32(), x, y)}), G.tm(Pm.Prim.u32_mul{}, [n, j]),
+        E.X.c1{Sp.Name.u32(), E.X.f{j, E.X.arg{Bk.Quan.Q2{}, n32(), E.X.arg{Bk.Quan.Q1{}, Wd.w(Nu.n32(), x), E.X.arg{Bk.Quan.Q1{}, Wd.w(Nu.n32(), y), E.X.nil{}}}}, r}}, hb, {==},
+        ((({==}, P.nat(Nu.n32())), (({==}, P.word(Nu.n32(), x)), (({==}, P.word(Nu.n32(), y)), Unit{}))), S.mul(ds, j, G.i2(ds, j, Pm.Prim.word_mul{}, Pm.Prim.word_mul_go{}, Pm.Prim.word_zero{}, g, {==}), Nu.n32(), x, y)), {==})
 
 def cmp(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.u32_cmp{}, Pm.Prim.word_cmp{}>, a: U32, b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.cmp(U32.cmp(a, b))>:
   match i a b:
     case G.I1.mk{+j, hb, g} U32{+x} U32{+y}:
-      +r = {Sp.T.cmp(Word.cmp(32n, x, y)) : Bk.Term}
-      E.cl(ds, n, u2(U32{x}, U32{y}), r, G.tm(Pm.Prim.u32_cmp{}, [n, j]), E.f3(j, n32(), Wd.w(32n, x), Wd.w(32n, y), r), hb, {==},
-        E.ok3(ds, j, n32(), Wd.w(32n, x), Wd.w(32n, y), r, P.nat(32n), P.word(32n, x), P.word(32n, y), Wd.cmp(ds, j, G.i1(ds, j, Pm.Prim.word_cmp{}, Pm.Prim.word_cmp_fin{}, g, {==}), 32n, x, y)), {==})
+      +r = {Sp.T.cmp(Word.cmp(Nu.n32(), x, y)) : Bk.Term}
+      E.cl(ds, n, u2(U32{x}, U32{y}), r, G.tm(Pm.Prim.u32_cmp{}, [n, j]), E.f3(j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r), hb, {==},
+        E.ok3(ds, j, n32(), Wd.w(Nu.n32(), x), Wd.w(Nu.n32(), y), r, P.nat(Nu.n32()), P.word(Nu.n32(), x), P.word(Nu.n32(), y), Wd.cmp(ds, j, G.i1(ds, j, Pm.Prim.word_cmp{}, Pm.Prim.word_cmp_fin{}, g, {==}), Nu.n32(), x, y)), {==})
 
 # Shifts by a Nat
 # ---------------

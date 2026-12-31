@@ -45,6 +45,7 @@ import ./module_laws.bend as ModuleLaws
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Compiler/Runtime/program.bend as Rup
 import ../../../shared/parts.bend as Pt
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -76,10 +77,10 @@ def Mod(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List
 
 # Bend must not unfold l. So the types here have the words of the laws, also List<&2, Word(8n)>
 def Small(+nb: La.Ns(), +l: Lk.Linked) -> Data:
-  K.P2({N.fits(27n, List.length(&2, Nb.Slot, nb)) == True{} : Bool}, K.P2({N.fits(32n, 5n+Nb.Slots.size(nb)) == True{} : Bool}, K.P2({N.fits(32n, 11n+F.len(Names(nb, l))) == True{} : Bool}, {U32.is_lt(Nb.Slots.top(nb, 0), 32768) == True{} : Bool})))
+  K.P2({N.fits(Nms.n27(), List.length(&2, Nb.Slot, nb)) == True{} : Bool}, K.P2({N.fits(Nms.n32(), 5n+Nb.Slots.size(nb)) == True{} : Bool}, K.P2({N.fits(Nms.n32(), 11n+F.len(Names(nb, l))) == True{} : Bool}, {U32.is_lt(Nb.Slots.top(nb, 0), 32768) == True{} : Bool})))
 
-def small.of(+nb: La.Ns(), +l: Lk.Linked, h: {N.fits(27n, List.length(&2, Nb.Slot, nb)) == True{} : Bool} & {N.fits(32n, Nat.add(5n, Nb.Slots.size(nb))) == True{} : Bool} &
-  {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))))) == True{} : Bool} & {U32.is_lt(Nb.Slots.top(nb, 0), 32768) == True{} : Bool}) -> Small(nb, l):
+def small.of(+nb: La.Ns(), +l: Lk.Linked, h: {N.fits(Nms.n27(), List.length(&2, Nb.Slot, nb)) == True{} : Bool} & {N.fits(Nms.n32(), Nat.add(5n, Nb.Slots.size(nb))) == True{} : Bool} &
+  {N.fits(Nms.n32(), Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))))) == True{} : Bool} & {U32.is_lt(Nb.Slots.top(nb, 0), 32768) == True{} : Bool}) -> Small(nb, l):
   (a, (b, (c, d))) = h
   (a, (b, (c, d)))
 
@@ -125,7 +126,7 @@ def below(ds: Funs(), +fs: Funs(), +dp: List<&2, Nat>, +nb: La.Ns(), +hs: La.Hs(
       +q = {Lb.type.le(nb, Sl.Num(n, f), 0, Sl.Slot.fun{Nt.Fun{f, m, c}}, hs, rt, ps, l, a, e) : {Nat.is_le(U32.to_nat(Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c}))), U32.to_nat(Nb.Slots.top(nb, 0))) == True{} : Bool}}
       +w = {Equal.trans(Nat, U32.to_nat(Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c}))), U32.to_nat(U32.from_nat(2n+m)), 2n+m,
         Equal.cong(U32, Nat, x => U32.to_nat(x), Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c})), U32.from_nat(2n+m), Equal.trans(U32, Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c})), Em.Type.words(m), U32.from_nat(2n+m), Va.put.type(f, m, c), Fi.type.nat(m))),
-        U321.to.from(2n+m, N.fits.le(32n, 2n+m, 2n+Nt.Fun.limit(), K.le.both(1n+m, 1n+Nt.Fun.limit(), K.le.both(m, Nt.Fun.limit(), hm)), Va.limit.fits()))) : {U32.to_nat(Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c}))) == 2n+m : Nat}}
+        U321.to.from(2n+m, N.fits.le(Nms.n32(), 2n+m, 2n+Nt.Fun.limit(), K.le.both(1n+m, 1n+Nt.Fun.limit(), K.le.both(m, Nt.Fun.limit(), hm)), Va.limit.fits()))) : {U32.to_nat(Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c}))) == 2n+m : Nat}}
       K.and.i(Nat.is_lt(m, k), Fi.Below(rest, k),
         K.le.lt(m, k, (%Equal.sym(Nat, 1n+k, U32.to_nat(Nb.Slots.top(nb, 0)), et) : {Nat.is_le(2n+m, _) == True{} : Bool}; %w : {Nat.is_le(_, U32.to_nat(Nb.Slots.top(nb, 0))) == True{} : Bool}; q : {Nat.is_le(2n+m, 1n+k) == True{} : Bool})),
         below(rest, fs, dp, nb, hs, rt, ps, l, k, a, et, more, K.and.r(b1 && b2, b3, v)))
@@ -151,10 +152,10 @@ def good(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: Lis
   (made(hs, rt, qs, l, nb, g), (p, (Lg.from(nb, rs, ss, ps),
     ((%K.add.zero(x) : {Sl.At(La.Slots.of(nb, hs), _) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}; Lg.export(rs, ss, ps, n, nb, g, 0n, Sl.Slot.alloc{}, {==})),
     ((%Equal.trans(Nat, Nat.add(x, 1n), 1n+Nat.add(x, 0n), 1n+x, K.add.succ(x, 0n), Equal.cong(Nat, Nat, y => 1n+y, Nat.add(x, 0n), x, K.add.zero(x))) : {Sl.At(La.Slots.of(nb, hs), _) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>}; Lg.export(rs, ss, ps, n, nb, g, 1n, Sl.Slot.run{}, {==})),
-    ((%Equal.sym(Nat, List.length(&2, Sl.Slot, La.Slots.of(nb, hs)), List.length(&2, Nb.Slot, nb), La.of.len(nb, hs)) : {N.fits(27n, _) == True{} : Bool}; m1),
+    ((%Equal.sym(Nat, List.length(&2, Sl.Slot, La.Slots.of(nb, hs)), List.length(&2, Nb.Slot, nb), La.of.len(nb, hs)) : {N.fits(Nms.n27(), _) == True{} : Bool}; m1),
     (below(All(rs, ss, ps), All(rs, ss, ps), dp, nb, hs, rt, qs, l, k, a, et, p, v),
     (K.lt.weak(k, Nt.Fun.limit(), K.lt.pred(k, Nt.Fun.limit(), (%Equal.sym(Nat, 1n+k, U32.to_nat(Nb.Slots.top(nb, 0)), et) : {Nat.is_lt(_, Nt.Fun.limit()) == True{} : Bool}; (%Nh.limit.is() : {Nat.is_lt(U32.to_nat(Nb.Slots.top(nb, 0)), _) == True{} : Bool}; Q.lt.nat(Nb.Slots.top(nb, 0), 32768, m4))))),
-    ((%Lb.size(nb, hs, rt, qs, l, a) : {N.fits(32n, 5n+_) == True{} : Bool}; m2), (m3,
+    ((%Lb.size(nb, hs, rt, qs, l, a) : {N.fits(Nms.n32(), 5n+_) == True{} : Bool}; m2), (m3,
     (%K.add.comm(x, 3n) : {Sl.At(La.Slots.of(nb, hs), _) == Some{Sl.Slot.load{}} : Maybe<&2, Sl.Slot>}; Lg.export(rs, ss, ps, n, nb, g, 3n, Sl.Slot.load{}, {==}))))))))))))
 
 # Its bytes

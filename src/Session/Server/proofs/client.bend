@@ -23,6 +23,7 @@ import ../share.bend as Sh
 import ./share.bend as Ss
 import ../spec.bend as Sp
 import ./parts.bend as P
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -86,11 +87,11 @@ def cut.sized(ps: P.Pending(), +room: Nat, +r: P.Patches(), h: P.All.sized(P.Wai
     case Qu.Queue{+f, +b}:
       cut.sized.go(1n, f, b, room, r, h, g)
 
-def small.tail(+b: Word(8n), +p: Sp.Bytes(), h: Small(Con{b, p})) -> Yes(N.fits(32n, P.Len(p))):
-  N.fits.pred(32n, P.Len(p), (%Li.fits.eq(1n+P.Len(p)) : Yes(_); h))
+def small.tail(+b: Word(8n), +p: Sp.Bytes(), h: Small(Con{b, p})) -> Yes(N.fits(Nu.n32(), P.Len(p))):
+  N.fits.pred(Nu.n32(), P.Len(p), (%Li.fits.eq(1n+P.Len(p)) : Yes(_); h))
 
 # what a client reads out of the part of the patches xs, with the letter l
-def part.pieces(+xs: P.Patches(), +c: P.Pieces(), +h: P.All.sized(xs), +f: Yes(N.fits(32n, P.Len(Sv.Patches.put(xs, Nil{}))))) ->
+def part.pieces(+xs: P.Patches(), +c: P.Pieces(), +h: P.All.sized(xs), +f: Yes(N.fits(Nu.n32(), P.Len(Sv.Patches.put(xs, Nil{}))))) ->
   {Is.Host.pieces(Sp.Pieces.read(P.Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})), c) == P.Host(xs, c) : P.Pieces()}:
   %Equal.sym(P.Pieces(), Sp.Pieces.read(P.Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})), P.All(xs, Nil{}), P.part.read(xs, h, f)) : {Is.Host.pieces(_, c) == P.Host(xs, c) : P.Pieces()}
   P.host.all(xs, Nil{}, c)

@@ -41,6 +41,7 @@ import ./host_fresh.bend as Fr
 # the proofs of the laws that are used here
 import ./quiet_home.bend as Qh
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Shared/proofs/nums.bend as Nms
 
 # One part for a place
 # --------------------
@@ -49,13 +50,13 @@ def le.double(+n: Nat) -> {Nat.is_le(n, Nat.double(n)) == True{} : Bool}:
   %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), Q.twice(n)) : {Nat.is_le(n, _) == True{} : Bool}
   K.le.add(n, n)
 
-def fits.two(+n: Nat, h: {Nu.fits(21n, n) == True{} : Bool}) -> {Nu.fits(32n, 2n+n) == True{} : Bool}:
+def fits.two(+n: Nat, h: {Nu.fits(Nms.n21(), n) == True{} : Bool}) -> {Nu.fits(Nms.n32(), 2n+n) == True{} : Bool}:
   +m = Q.bit(True{}, n)
-  Nu.fits.more(23n, 9n, 2n+n, Nu.fits.le(23n, 2n+n, Q.bit(True{}, m), K.le.succ(n, Nat.double(Nat.double(n)), K.le.trans(n, Nat.double(n), Nat.double(Nat.double(n)), le.double(n), le.double(Nat.double(n)))),
-    Q.fits.bit(True{}, m, 22n, Q.fits.bit(True{}, n, 21n, h))))
+  Nu.fits.more(Nms.n23(), 9n, 2n+n, Nu.fits.le(Nms.n23(), 2n+n, Q.bit(True{}, m), K.le.succ(n, Nat.double(Nat.double(n)), K.le.trans(n, Nat.double(n), Nat.double(Nat.double(n)), le.double(n), le.double(Nat.double(n)))),
+    Q.fits.bit(True{}, m, Nms.n22(), Q.fits.bit(True{}, n, Nms.n21(), h))))
 
-def len.fits(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(deep, l, rt, g)) -> {Nu.fits(32n, Pc.Len(W.All(deep, l))) == True{} : Bool}:
-  %Equal.sym(Nat, Pc.Len(W.All(deep, l)), 2n+W.Wide(l), Pc.all.len(deep, l, Gd.g.deep(deep, l, rt, g, ok), Gd.g.good(deep, l, rt, g, ok), Gd.g.few(deep, l, rt, g, ok))) : {Nu.fits(32n, _) == True{} : Bool}
+def len.fits(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(deep, l, rt, g)) -> {Nu.fits(Nms.n32(), Pc.Len(W.All(deep, l))) == True{} : Bool}:
+  %Equal.sym(Nat, Pc.Len(W.All(deep, l)), 2n+W.Wide(l), Pc.all.len(deep, l, Gd.g.deep(deep, l, rt, g, ok), Gd.g.good(deep, l, rt, g, ok), Gd.g.few(deep, l, rt, g, ok))) : {Nu.fits(Nms.n32(), _) == True{} : Bool}
   fits.two(W.Wide(l), Fi.fits.width(l, Gd.g.fits(deep, l, rt, g, ok)))
 
 def places(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(deep, l, rt, g)) -> J.Places(W.All(deep, l), 0n):

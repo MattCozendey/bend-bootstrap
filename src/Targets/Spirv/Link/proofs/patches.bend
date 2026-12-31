@@ -26,6 +26,7 @@ import ../relocate.bend as Rl
 import ./edit.bend as J
 import ./trail.bend as Tr
 import ./clean.bend as C
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Header(top: Nat) -> List<&2, U32>:
   Ed.Header.words(U32.from_nat(top))
@@ -67,7 +68,7 @@ def header.same(+top: Nat, +old: Nat, e: {changed(False{}, top, old) == False{} 
   Equal.cong(Nat, List<&2, U32>, n => Header(n), old, top, same(top, old, e))
 
 def Fits(+n: Nat) -> Data:
-  {N.fits(32n, n) == True{} : Bool}
+  {N.fits(Nu.n32(), n) == True{} : Bool}
 
 # A minimal patch requires neither a count nor a header update when that field
 # was retained. The corresponding flag supplies the required old-field equality.

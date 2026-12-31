@@ -52,6 +52,7 @@ import ./plain_walk.bend as Wa
 import ./plain_defs.bend as De
 import ../../Flat/proofs/plain.bend as Pla
 import ../../../shared/parts.bend as Pt
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # One home
 # --------
@@ -254,14 +255,14 @@ def defs(qs: Wa.Qs(), +r: List<&2, Nb.Part>, d: Na.Defs(r)) -> Na.Defs(Wb.Items.
 # what the parts ps have, against the nodes of the book ds
 def Fit(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>) -> Data:
   +n = Pg.Form.size.defs(ds)
-  K.P2({Nat.is_le(Sz.Load(ps), Nat.mul(64n, n)) == True{} : Bool}, K.P2({Nat.is_le(Nat.mul(2n, Sz.Count(ps)), n) == True{} : Bool}, K.P2({Nat.is_le(Nat.mul(4n, Lb.Labs(ps)), n) == True{} : Bool}, K.P2({Nat.is_le(Na.Names(ps), Nat.mul(2n, n)) == True{} : Bool}, K.P2(Lows(ps), Na.Defs(ps))))))
+  K.P2({Nat.is_le(Sz.Load(ps), Nat.mul(Nu.n64(), n)) == True{} : Bool}, K.P2({Nat.is_le(Nat.mul(2n, Sz.Count(ps)), n) == True{} : Bool}, K.P2({Nat.is_le(Nat.mul(4n, Lb.Labs(ps)), n) == True{} : Bool}, K.P2({Nat.is_le(Na.Names(ps), Nat.mul(2n, n)) == True{} : Bool}, K.P2(Lows(ps), Na.Defs(ps))))))
 
 # FACT: the parts of a walk of the book
 def fit(+ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +o: E.Once(Ob.Obj, qs), +a: All(ds, qs)) -> Fit(ds, Wb.Items.parts(qs, Nil{})):
   +n = Pg.Form.size.defs(ds)
   +ps = Wb.Items.parts(qs, Nil{})
   +t = Bd.Defs.of(ds)
-  (Li.lin([Sz.Load(ps), Wa.Items(~De.Load, ds, qs, t), Wa.Defs(~De.Load, ds, ds), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{64n, Li.Ex.v{3n}}}], Li.Ex.v{0n}, Li.Ex.mul{64n, Li.Ex.v{3n}}, {==}, (load(qs, ds, Nil{}, a), (Wa.book(~De.Load, ds, ds, qs, o), (De.load.all(ds, ds), {==})))),
+  (Li.lin([Sz.Load(ps), Wa.Items(~De.Load, ds, qs, t), Wa.Defs(~De.Load, ds, ds), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{Nu.n64(), Li.Ex.v{3n}}}], Li.Ex.v{0n}, Li.Ex.mul{Nu.n64(), Li.Ex.v{3n}}, {==}, (load(qs, ds, Nil{}, a), (Wa.book(~De.Load, ds, ds, qs, o), (De.load.all(ds, ds), {==})))),
     (Li.lin([Sz.Count(ps), Wa.Items(~De.Funs, ds, qs, t), Wa.Defs(~De.Funs, ds, ds), n], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (funs(qs, ds, Nil{}, a), (Wa.book(~De.Funs, ds, ds, qs, o), (De.funs.all(ds, ds), {==})))),
       (Li.lin([Lb.Labs(ps), Wa.Items(~De.Labs, ds, qs, t), Wa.Defs(~De.Labs, ds, ds), n], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{4n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (labs(qs, ds, Nil{}, a), (Wa.book(~De.Labs, ds, ds, qs, o), (De.labs.all(ds, ds), {==})))),
         (Li.lin([Na.Names(ps), Wa.Items(~De.Long, ds, qs, t), Wa.Defs(~De.Long, ds, ds), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{2n, Li.Ex.v{3n}}}], Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{3n}}, {==}, (long(qs, ds, Nil{}, a), (Wa.book(~De.Long, ds, ds, qs, o), (De.long.all(ds, ds), {==})))),
@@ -270,7 +271,7 @@ def fit(+ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +o: E.Once(Ob.Obj, qs), +a: All(ds,
 # One by one
 # ----------
 
-def fit.load(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {Nat.is_le(Sz.Load(ps), Nat.mul(64n, Pg.Form.size.defs(ds))) == True{} : Bool}:
+def fit.load(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {Nat.is_le(Sz.Load(ps), Nat.mul(Nu.n64(), Pg.Form.size.defs(ds))) == True{} : Bool}:
   (a, _) = h
   a
 

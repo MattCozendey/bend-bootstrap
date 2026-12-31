@@ -21,6 +21,7 @@ import ../impl.bend as Sv
 import ../core.bend as Sc
 import ../spec.bend as Sp
 import ./wire.bend as W
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -266,7 +267,7 @@ def piece.len(p: Lk.Piece, +r: Sp.Bytes()) -> K.P2(Yes(Nat.is_le(Len(Piece.bytes
        (%e : Yes(Nat.is_le(1n+Len(r), _)); le.more(8n, Len(r), Nat.add(Len(bs), Len(r)), le.more(Len(bs), Len(r), Len(r), K.le.refl(Len(r))))))
 
 # FACT: when the bytes of some pieces are few, each piece is short
-def short.all(ps: Pieces(), h: Letters(ps), +f: Yes(N.fits(32n, Len(Lk.Pieces.put(ps, Nil{}))))) -> W.All.short(ps):
+def short.all(ps: Pieces(), h: Letters(ps), +f: Yes(N.fits(Nu.n32(), Len(Lk.Pieces.put(ps, Nil{}))))) -> W.All.short(ps):
   match ps:
     case Nil{}:
       Unit{}
@@ -275,8 +276,8 @@ def short.all(ps: Pieces(), h: Letters(ps), +f: Yes(N.fits(32n, Len(Lk.Pieces.pu
       +r = Lk.Pieces.put(rest, Nil{})
       +l = {piece.len(H.Piece{k, i, bs}, r) : K.P2(Yes(Nat.is_le(Len(bs), Len(Lk.Piece.put(H.Piece{k, i, bs}, r)))), Yes(Nat.is_le(1n+Len(r), Len(Lk.Piece.put(H.Piece{k, i, bs}, r)))))}
       +z = Len(Lk.Piece.put(H.Piece{k, i, bs}, r))
-      ((a, N.fits.le(32n, Len(bs), z, K.p2.fst(Yes(Nat.is_le(Len(bs), z)), Yes(Nat.is_le(1n+Len(r), z)), l), f)),
-        short.all(rest, b, N.fits.le(32n, Len(r), z, K.le.trans(Len(r), 1n+Len(r), z, K.le.succ(Len(r), Len(r), K.le.refl(Len(r))), K.p2.snd(Yes(Nat.is_le(Len(bs), z)), Yes(Nat.is_le(1n+Len(r), z)), l)), f)))
+      ((a, N.fits.le(Nu.n32(), Len(bs), z, K.p2.fst(Yes(Nat.is_le(Len(bs), z)), Yes(Nat.is_le(1n+Len(r), z)), l), f)),
+        short.all(rest, b, N.fits.le(Nu.n32(), Len(r), z, K.le.trans(Len(r), 1n+Len(r), z, K.le.succ(Len(r), Len(r), K.le.refl(Len(r))), K.p2.snd(Yes(Nat.is_le(Len(bs), z)), Yes(Nat.is_le(1n+Len(r), z)), l)), f)))
 
 # there are no more pieces than bytes
 def count.le(ps: Pieces()) -> Yes(Nat.is_le(List.length(&2, Lk.Piece, ps), Len(Lk.Pieces.put(ps, Nil{})))):
@@ -288,7 +289,7 @@ def count.le(ps: Pieces()) -> Yes(Nat.is_le(List.length(&2, Lk.Piece, ps), Len(L
       K.le.trans(1n+List.length(&2, Lk.Piece, rest), 1n+Len(r), Len(Lk.Piece.put(p, r)), count.le(rest), K.p2.snd(Yes(Nat.is_le(Len(Piece.bytes(p)), Len(Lk.Piece.put(p, r)))), Yes(Nat.is_le(1n+Len(r), Len(Lk.Piece.put(p, r)))), piece.len(p, r)))
 
 # FACT: what a client reads after the letter of a part: the pieces of its patches
-def part.read(+xs: Patches(), +h: All.sized(xs), +f: Yes(N.fits(32n, Len(Sv.Patches.put(xs, Nil{}))))) -> {Sp.Pieces.read(Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})) == All(xs, Nil{}) : Pieces()}:
+def part.read(+xs: Patches(), +h: All.sized(xs), +f: Yes(N.fits(Nu.n32(), Len(Sv.Patches.put(xs, Nil{}))))) -> {Sp.Pieces.read(Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})) == All(xs, Nil{}) : Pieces()}:
   +e = {patches.put(xs, Nil{}, h) : {Sv.Patches.put(xs, Nil{}) == Lk.Pieces.put(All(xs, Nil{}), Nil{}) : Sp.Bytes()}}
   %Equal.sym(Sp.Bytes(), Sv.Patches.put(xs, Nil{}), Lk.Pieces.put(All(xs, Nil{}), Nil{}), e) : {Sp.Pieces.read(Len(_), _) == All(xs, Nil{}) : Pieces()}
-  W.pieces.read(All(xs, Nil{}), Len(Lk.Pieces.put(All(xs, Nil{}), Nil{})), short.all(All(xs, Nil{}), letters.all(xs, Nil{}, Unit{}), (%e : Yes(N.fits(32n, Len(_))); f)), count.le(All(xs, Nil{})))
+  W.pieces.read(All(xs, Nil{}), Len(Lk.Pieces.put(All(xs, Nil{}), Nil{})), short.all(All(xs, Nil{}), letters.all(xs, Nil{}, Unit{}), (%e : Yes(N.fits(Nu.n32(), Len(_))); f)), count.le(All(xs, Nil{})))

@@ -41,6 +41,7 @@ import ./done_goal.bend as Dn
 import ./done_loop.bend as Do
 import ./ctor_open.bend as Co
 import ./byte.bend as Bt
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The code
 # --------
@@ -177,12 +178,12 @@ def goal.eq(-x: Ss.Fix, -v: Fl.Val, -n: Nat, -r: Nt.Res, -r2: Nt.Res, e: {r == r
   g
 
 # n steps after the first one. a, b: the parts of the output and of v, s: the steps of a grow
-def steps.next(+a: Nat, +b: Nat, +n: Nat, +s: Nat, le: Gc.Le(a, b), lt: Gc.Lt(n, Nat.add(a, Nat.add(255n, s)))) -> Gc.Lt(1n+n, Nat.add(b, Nat.add(256n, s))):
-  K.le.lt(1n+n, Nat.add(b, Nat.add(256n, s)), L.lin([a, b, n, s], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{255n}, L.V{3n}}}}],
-    (le, (K.lt.le(n, Nat.add(a, Nat.add(255n, s)), lt), Unit{})), {==}))
+def steps.next(+a: Nat, +b: Nat, +n: Nat, +s: Nat, le: Gc.Le(a, b), lt: Gc.Lt(n, Nat.add(a, Nat.add(Nu.n255(), s)))) -> Gc.Lt(1n+n, Nat.add(b, Nat.add(Nu.n256(), s))):
+  K.le.lt(1n+n, Nat.add(b, Nat.add(Nu.n256(), s)), L.lin([a, b, n, s], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{Nu.n256()}, L.V{3n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{Nu.n255()}, L.V{3n}}}}],
+    (le, (K.lt.le(n, Nat.add(a, Nat.add(Nu.n255(), s)), lt), Unit{})), {==}))
 
-def steps.few(+n: Nat, +b: Nat, +s: Nat, lt: Gc.Lt(n, 1n+s)) -> Gc.Lt(n, Nat.add(b, Nat.add(256n, s))):
-  K.le.lt(n, Nat.add(b, Nat.add(256n, s)), L.lin([n, b, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], (K.lt.le(n, 1n+s, lt), Unit{}), {==}))
+def steps.few(+n: Nat, +b: Nat, +s: Nat, lt: Gc.Lt(n, 1n+s)) -> Gc.Lt(n, Nat.add(b, Nat.add(Nu.n256(), s))):
+  K.le.lt(n, Nat.add(b, Nat.add(Nu.n256(), s)), L.lin([n, b, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{Nu.n256()}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], (K.lt.le(n, 1n+s, lt), Unit{}), {==}))
 
 # u: the list that Rt.output takes, v itself or its request
 def goal.up(+x: Ss.Fix, +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +s: Nt.Wd, +u: Fl.Val, +n: Nat, +r: Nt.Res, le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), g: Dn.Goal(x, z, s, Nil{}, u, n, r), ends: (Dn.Out(x, z, s, Nil{}, Fs.Val.bytes(u), r) -> Ds.Ended(x, Fs.Val.turn(v), r))) -> Goal(x, v, 1n+n, r):

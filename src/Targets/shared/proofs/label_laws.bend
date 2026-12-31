@@ -10,6 +10,7 @@ import ../label.bend as Lb
 import ./label_names.bend as O
 import ./label_cells.bend as La
 import ./label_nums.bend as Ln
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The laws on the numbers of labels
 # =================================
@@ -173,10 +174,10 @@ def late.is(+os: La.Ops(), +k: List<&2, Word(8n)>, p: Pos(La.Count(os, k)), h: {
     (%late.is.if(La.Count(os, k), os, k, {==}, p, h) : {La.Find(Lb.Labels.others(La.Run(os)), k) == La.Also(_, k, None{}) : Maybe<&2, List<&2, Word(8n)>>}; La.others.find(os, k)))
 
 def Few(+ls: Lb.Labels) -> Data:
-  {N.fits(23n, Len(Lb.Labels.others(ls))) == True{} : Bool}
+  {N.fits(Nu.n23(), Len(Lb.Labels.others(ls))) == True{} : Bool}
 
-def at.fits(+ks: La.Names(), +k: List<&2, Word(8n)>, h: {La.Mem(ks, k) == True{} : Bool}, f: {N.fits(23n, Len(ks)) == True{} : Bool}) -> {N.fits(23n, At(ks, k)) == True{} : Bool}:
-  N.fits.le(23n, At(ks, k), Len(ks), K.lt.weak(At(ks, k), Len(ks), at.low(ks, k, h)), f)
+def at.fits(+ks: La.Names(), +k: List<&2, Word(8n)>, h: {La.Mem(ks, k) == True{} : Bool}, f: {N.fits(Nu.n23(), Len(ks)) == True{} : Bool}) -> {N.fits(Nu.n23(), At(ks, k)) == True{} : Bool}:
+  N.fits.le(Nu.n23(), At(ks, k), Len(ks), K.lt.weak(At(ks, k), Len(ks), at.low(ks, k, h)), f)
 
 # the number of k when b says whether it is the first one
 def Number(b: Bool, +ls: Lb.Labels, +k: List<&2, Word(8n)>) -> U32:
@@ -186,7 +187,7 @@ def second.is(+ls: Lb.Labels, +k: List<&2, Word(8n)>, h: {La.Mem(Lb.Labels.other
   index.is(Lb.Labels.others(ls), k, 0n, h)
 
 def bound.other(b: Bool, +ls: Lb.Labels, +k: List<&2, Word(8n)>, +lim: U32, +f: Few(ls), +e: {La.Mem(Lb.Labels.others(ls), k) == b : Bool},
-  h0: {U32.is_lt(0, lim) == True{} : Bool}, hs: @+j: Nat -> {N.fits(23n, j) == True{} : Bool} -> {U32.is_lt(Ln.Second(j), lim) == True{} : Bool}) -> {U32.is_lt(Lb.Label.index(Lb.Labels.others(ls), k, 0), lim) == True{} : Bool}:
+  h0: {U32.is_lt(0, lim) == True{} : Bool}, hs: @+j: Nat -> {N.fits(Nu.n23(), j) == True{} : Bool} -> {U32.is_lt(Ln.Second(j), lim) == True{} : Bool}) -> {U32.is_lt(Lb.Label.index(Lb.Labels.others(ls), k, 0), lim) == True{} : Bool}:
   match b:
     case True{}:
       %Equal.sym(U32, Lb.Label.index(Lb.Labels.others(ls), k, 0), Ln.Second(At(Lb.Labels.others(ls), k)), second.is(ls, k, e)) : {U32.is_lt(_, lim) == True{} : Bool}
@@ -226,7 +227,7 @@ def first.same(us: La.Uses(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h:
       %Np.name.eq(i, j, h) : {_ == k : List<&2, Word(8n)>}
       Np.name.eq(i, k, g)
 
-def second.same(+ks: La.Names(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +f: {N.fits(23n, Len(ks)) == True{} : Bool}, +hj: {La.Mem(ks, j) == True{} : Bool}, +hk: {La.Mem(ks, k) == True{} : Bool}, e: {Ln.Second(At(ks, j)) == Ln.Second(At(ks, k)) : U32}) -> {j == k : List<&2, Word(8n)>}:
+def second.same(+ks: La.Names(), +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +f: {N.fits(Nu.n23(), Len(ks)) == True{} : Bool}, +hj: {La.Mem(ks, j) == True{} : Bool}, +hk: {La.Mem(ks, k) == True{} : Bool}, e: {Ln.Second(At(ks, j)) == Ln.Second(At(ks, k)) : U32}) -> {j == k : List<&2, Word(8n)>}:
   K.some.inj(List<&2, Word(8n)>, j, k,
     (%at.get(ks, j, hj) : {_ == Some{k} : Maybe<&2, List<&2, Word(8n)>>};
      %Equal.sym(Nat, At(ks, j), At(ks, k), Ln.second.inj(At(ks, j), At(ks, k), at.fits(ks, j, hj, f), at.fits(ks, k, hk, f), e)) : {List.get(&2, List<&2, Word(8n)>, ks, _) == Some{k} : Maybe<&2, List<&2, Word(8n)>>};

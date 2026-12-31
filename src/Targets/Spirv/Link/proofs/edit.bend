@@ -29,6 +29,7 @@ import ../impl.bend as Lk
 import ../spec.bend as Spc
 import ../edit.bend as Ed
 import ../host.bend as H
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # 1. Short-circuiting helper equivalences
 # ---------------------------------------
@@ -128,7 +129,7 @@ def tree.ok.empty() -> TreeOk(Bt.MonTree.none{}):
 
 def tree.ok.set.u32(+t: Ed.Bodies.Tree(), k: U32, +b: Maybe<&2, Cd.Body>, hv: TreeOk(t)) -> TreeOk(Ed.Bodies.set.u32(t, k, b)):
   match k:
-    case U32{w}: Btp.mon.valid.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, w, Ed.Slot.of(b), t, hv)
+    case U32{w}: Btp.mon.valid.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), Nu.n32(), w, Ed.Slot.of(b), t, hv)
 
 def tree.ok.set(+t: Ed.Bodies.Tree(), +j: Nat, +b: Maybe<&2, Cd.Body>, hv: TreeOk(t)) -> TreeOk(Ed.Bodies.set(t, j, b)):
   tree.ok.set.u32(t, U32.from_nat(j), b, hv)
@@ -137,17 +138,17 @@ def bodies.get.none.u32(k: U32) -> {Ed.Bodies.get.u32(Bt.MonTree.none{}, k) == N
   match k:
     case U32{w}:
       Equal.cong(Maybe<&2, Ed.Slot>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
-        Bt.MonTree.get(Ed.Measure, Ed.Slot, 32n, w, Bt.MonTree.none{}), None{},
-        Btp.mon.get.none(Ed.Measure, Ed.Slot, 32n, w))
+        Bt.MonTree.get(Ed.Measure, Ed.Slot, Nu.n32(), w, Bt.MonTree.none{}), None{},
+        Btp.mon.get.none(Ed.Measure, Ed.Slot, Nu.n32(), w))
 
 def bodies.get.set.u32(+t: Ed.Bodies.Tree(), k: U32, +b: Maybe<&2, Cd.Body>) ->
   {Ed.Bodies.get.u32(Ed.Bodies.set.u32(t, k, b), k) == b : Maybe<&2, Cd.Body>}:
   match k:
     case U32{w}:
       Equal.cong(Maybe<&2, Ed.Slot>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
-        Bt.MonTree.get(Ed.Measure, Ed.Slot, 32n, w, Bt.MonTree.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, w, Ed.Slot.of(b), t)),
+        Bt.MonTree.get(Ed.Measure, Ed.Slot, Nu.n32(), w, Bt.MonTree.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), Nu.n32(), w, Ed.Slot.of(b), t)),
         Some{Ed.Slot.of(b)},
-        Btp.mon.get.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, w, Ed.Slot.of(b), t))
+        Btp.mon.get.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), Nu.n32(), w, Ed.Slot.of(b), t))
 
 def bodies.get.set(+t: Ed.Bodies.Tree(), +j: Nat, +b: Maybe<&2, Cd.Body>) ->
   {Ed.Bodies.get(Ed.Bodies.set(t, j, b), j) == b : Maybe<&2, Cd.Body>}:
@@ -158,9 +159,9 @@ def bodies.get.other.u32(+t: Ed.Bodies.Tree(), i: U32, j: U32, +b: Maybe<&2, Cd.
   match i j:
     case U32{wi} U32{wj}:
       Equal.cong(Maybe<&2, Ed.Slot>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
-        Bt.MonTree.get(Ed.Measure, Ed.Slot, 32n, wi, Bt.MonTree.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, wj, Ed.Slot.of(b), t)),
-        Bt.MonTree.get(Ed.Measure, Ed.Slot, 32n, wi, t),
-        Btp.mon.get.other(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, wi, wj, Ed.Slot.of(b), t, hne))
+        Bt.MonTree.get(Ed.Measure, Ed.Slot, Nu.n32(), wi, Bt.MonTree.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), Nu.n32(), wj, Ed.Slot.of(b), t)),
+        Bt.MonTree.get(Ed.Measure, Ed.Slot, Nu.n32(), wi, t),
+        Btp.mon.get.other(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), Nu.n32(), wi, wj, Ed.Slot.of(b), t, hne))
 
 def bodies.get.other(+t: Ed.Bodies.Tree(), +i: Nat, +j: Nat, +b: Maybe<&2, Cd.Body>,
   hne: {U32.is_eq(U32.from_nat(i), U32.from_nat(j)) == False{} : Bool}) ->
@@ -201,7 +202,7 @@ def tree.top.ge_at(d: Nat, w: Word(d), t: Ed.Bodies.Tree(), hv: TreeOk(t)) ->
 def bodies.top.ge_at.u32(+t: Ed.Bodies.Tree(), hv: TreeOk(t), k: U32) ->
   {Nat.is_le(Ed.Body.top8(Ed.Bodies.get.u32(t, k)), Ed.Bodies.top(t)) == True{} : Bool}:
   match k:
-    case U32{w}: tree.top.ge_at(32n, w, t, hv)
+    case U32{w}: tree.top.ge_at(Nu.n32(), w, t, hv)
 
 def bodies.top.ge_at(+t: Ed.Bodies.Tree(), hv: TreeOk(t), +j: Nat) ->
   {Nat.is_le(Ed.Body.top8(Ed.Bodies.get(t, j)), Ed.Bodies.top(t)) == True{} : Bool}:
@@ -390,11 +391,11 @@ def slot.words.same(mb: Maybe<&2, Cd.Body>, +ps0: Pl.Places, +ps1: Pl.Places, +l
     case Some{Cd.Body{_, _, _, +ws}} hws: words.link.same(ws, ps0, ps1, ls0, ls1, Nil{}, hws)
 
 # Applying Slots.all.go and Slots.dirty to H.Host
-def nat.ne.u32(+i: Nat, +j: Nat, hi: {N.fits(32n, i) == True{} : Bool}, hj: {N.fits(32n, j) == True{} : Bool},
+def nat.ne.u32(+i: Nat, +j: Nat, hi: {N.fits(Nu.n32(), i) == True{} : Bool}, hj: {N.fits(Nu.n32(), j) == True{} : Bool},
   hne: {Nat.is_eq(i, j) == False{} : Bool}) -> {U32.is_eq(U32.from_nat(i), U32.from_nat(j)) == False{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(i), U32{N.from(32n, i)}, N.u32.from(i)) : {U32.is_eq(_, U32.from_nat(j)) == False{} : Bool}
-  %Equal.sym(U32, U32.from_nat(j), U32{N.from(32n, j)}, N.u32.from(j)) : {U32.is_eq(U32{N.from(32n, i)}, _) == False{} : Bool}
-  %Equal.sym(Cmp, Word.cmp(32n, N.from(32n, i), N.from(32n, j)), Nat.cmp(i, j), Q.cmp(32n, i, j, hi, hj)) : {Cmp.is_eq(_) == False{} : Bool}
+  %Equal.sym(U32, U32.from_nat(i), U32{N.from(Nu.n32(), i)}, N.u32.from(i)) : {U32.is_eq(_, U32.from_nat(j)) == False{} : Bool}
+  %Equal.sym(U32, U32.from_nat(j), U32{N.from(Nu.n32(), j)}, N.u32.from(j)) : {U32.is_eq(U32{N.from(Nu.n32(), i)}, _) == False{} : Bool}
+  %Equal.sym(Cmp, Word.cmp(Nu.n32(), N.from(Nu.n32(), i), N.from(Nu.n32(), j)), Nat.cmp(i, j), Q.cmp(Nu.n32(), i, j, hi, hj)) : {Cmp.is_eq(_) == False{} : Bool}
   hne
 
 def slots.all.step(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +r: List<&2, Ed.Patch>,
@@ -425,7 +426,7 @@ def host.slot.set(+sl: Bt.BitTree<List<&2, U32>>, +i: Nat, +ws: List<&2, U32>) -
     Btp.get32.set(List<&2, U32>, U32.from_nat(i), ws, sl))
 
 def host.slot.other(+sl: Bt.BitTree<List<&2, U32>>, +k: Nat, +i: Nat, +ws: List<&2, U32>,
-  hfk: {N.fits(32n, k) == True{} : Bool}, hfi: {N.fits(32n, i) == True{} : Bool}, hne: {Nat.is_eq(k, i) == False{} : Bool}) ->
+  hfk: {N.fits(Nu.n32(), k) == True{} : Bool}, hfi: {N.fits(Nu.n32(), i) == True{} : Bool}, hne: {Nat.is_eq(k, i) == False{} : Bool}) ->
   {H.Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), ws), k) == H.Host.slot(sl, k) : List<&2, U32>}:
   Equal.cong(Maybe<&2, List<&2, U32>>, List<&2, U32>, x => Maybe.default(&2, List<&2, U32>, x, Nil{}),
     Bt.BitTree.get32(List<&2, U32>, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), ws), U32.from_nat(k)),
@@ -433,15 +434,15 @@ def host.slot.other(+sl: Bt.BitTree<List<&2, U32>>, +k: Nat, +i: Nat, +ws: List<
     Btp.get32.other(List<&2, U32>, U32.from_nat(k), U32.from_nat(i), ws, sl, nat.ne.u32(k, i, hfk, hfi, hne)))
 
 def slots.all.lt(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>, +k: Nat,
-  +hf: {N.fits(32n, Nat.add(i, n)) == True{} : Bool}, +hk: {Nat.is_lt(k, i) == True{} : Bool}) ->
+  +hf: {N.fits(Nu.n32(), Nat.add(i, n)) == True{} : Bool}, +hk: {Nat.is_lt(k, i) == True{} : Bool}) ->
   {H.Host.slot(Slots.put_all(n, i, bs, ps, ls, sl), k) == H.Host.slot(sl, k) : List<&2, U32>}:
   match n:
     case 0n: {==}
     case 1n++m:
       +sl0 = Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls))
-      +hf1 : {N.fits(32n, Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(32n, _) == True{} : Bool}; hf)
-      +hfi = N.fits.le(32n, i, Nat.add(i, 1n+m), K.le.add(i, 1n+m), hf)
-      +hfk = N.fits.le(32n, k, i, K.lt.weak(k, i, hk), hfi)
+      +hf1 : {N.fits(Nu.n32(), Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(Nu.n32(), _) == True{} : Bool}; hf)
+      +hfi = N.fits.le(Nu.n32(), i, Nat.add(i, 1n+m), K.le.add(i, 1n+m), hf)
+      +hfk = N.fits.le(Nu.n32(), k, i, K.lt.weak(k, i, hk), hfi)
       Equal.trans(List<&2, U32>, H.Host.slot(Slots.put_all(m, 1n+i, bs, ps, ls, sl0), k), H.Host.slot(sl0, k), H.Host.slot(sl, k),
         slots.all.lt(m, 1n+i, bs, ps, ls, sl0, k, hf1, K.lt.succ(k, i, hk)),
         host.slot.other(sl, k, i, Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls), hfk, hfi, K.lt.ne(k, i, hk)))
@@ -477,13 +478,13 @@ def patches.full.fin(send_m: Bool, +top_changed: Bool, +count_changed: Bool, +b:
       Equal.cong(Nat, H.Host, c => H.Host{ms0, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
 
 def slots.all.match(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>,
-  +hf: {N.fits(32n, Nat.add(i, n)) == True{} : Bool}) ->
+  +hf: {N.fits(Nu.n32(), Nat.add(i, n)) == True{} : Bool}) ->
   SlotsMatch(n, i, Slots.put_all(n, i, bs, ps, ls, sl), bs, ps, ls):
   match n:
     case 0n: Unit{}
     case 1n++m:
       +sl0 = Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls))
-      +hf1 : {N.fits(32n, Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(32n, _) == True{} : Bool}; hf)
+      +hf1 : {N.fits(Nu.n32(), Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(Nu.n32(), _) == True{} : Bool}; hf)
       (Equal.trans(List<&2, U32>, H.Host.slot(Slots.put_all(m, 1n+i, bs, ps, ls, sl0), i), H.Host.slot(sl0, i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls),
          slots.all.lt(m, 1n+i, bs, ps, ls, sl0, i, hf1, K.lt.next(i)),
          host.slot.set(sl, i, Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls))),
@@ -497,7 +498,7 @@ def patches.full.code(+send_m: Bool, +top_changed: Bool, +count_changed: Bool, +
    K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>}:
   match h:
     case H.Host{+ms0, +hd0, +sl0, +cnt0}:
-      +hf32 : {N.fits(32n, count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
+      +hf32 : {N.fits(Nu.n32(), count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
       +ecnt : {U32.to_nat(U32.from_nat(count)) == count : Nat} = U321.to.from(count, hf32)
       +ms1 = Bool.pick(List<&2, U32>, send_m, Machine.words(b), ms0)
       +sl1 = Slots.put_all(count, 0n, bs, ps, ls, sl0)
@@ -515,7 +516,7 @@ def patches.full.bytes(+top_changed: Bool, +count_changed: Bool, +b: Lk.Box, +to
    Spc.Code.bytes.box(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls))) : List<&2, Word(8n)>}:
   match h:
     case H.Host{+ms0, +hd0, +sl0, +cnt0}:
-      +hf32 : {N.fits(32n, count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
+      +hf32 : {N.fits(Nu.n32(), count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
       +ecnt : {U32.to_nat(U32.from_nat(count)) == count : Nat} = U321.to.from(count, hf32)
       +sl1 = Slots.put_all(count, 0n, bs, ps, ls, sl0)
       +hfin = patches.full.fin(True{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls, ms0, hd0, sl0, cnt0, ecnt)
@@ -556,10 +557,10 @@ def slots.dirty.step(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +
 def dirty.all_fit(js: List<&2, Nat>) -> Data:
   match js:
     case Nil{}: Unit
-    case Con{j, rest}: K.P2({N.fits(32n, j) == True{} : Bool}, dirty.all_fit(rest))
+    case Con{j, rest}: K.P2({N.fits(Nu.n32(), j) == True{} : Bool}, dirty.all_fit(rest))
 
 def slots.dirty.out(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>, +k: Nat,
-  hfit: dirty.all_fit(js), +hfk: {N.fits(32n, k) == True{} : Bool}, +hout: {InDirty(js, k) == False{} : Bool}) ->
+  hfit: dirty.all_fit(js), +hfk: {N.fits(Nu.n32(), k) == True{} : Bool}, +hout: {InDirty(js, k) == False{} : Bool}) ->
   {H.Host.slot(Slots.put_dirty(js, bs, ps, ls, sl), k) == H.Host.slot(sl, k) : List<&2, U32>}:
   match js hfit:
     case Nil{} _: {==}
@@ -574,7 +575,7 @@ def slots.dirty.out(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +l
 
 def dirty.in.step(+rest: List<&2, Nat>, +k: Nat, +j: Nat, eq: Bool, eeq: {Nat.is_eq(k, j) == eq : Bool}, inr: Bool, einr: {InDirty(rest, k) == inr : Bool},
   +sl: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
-  hfr: dirty.all_fit(rest), hfk: {N.fits(32n, k) == True{} : Bool}, hi: {(Nat.is_eq(k, j) || InDirty(rest, k)) == True{} : Bool},
+  hfr: dirty.all_fit(rest), hfk: {N.fits(Nu.n32(), k) == True{} : Bool}, hi: {(Nat.is_eq(k, j) || InDirty(rest, k)) == True{} : Bool},
   rec: {InDirty(rest, k) == True{} : Bool} ->
     {H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}) ->
   {H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
@@ -594,7 +595,7 @@ def dirty.in.step(+rest: List<&2, Nat>, +k: Nat, +j: Nat, eq: Bool, eeq: {Nat.is
       K.ff({H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}, h0)
 
 def slots.dirty.in(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>, +k: Nat,
-  hfit: dirty.all_fit(js), +hfk: {N.fits(32n, k) == True{} : Bool}, hin: {InDirty(js, k) == True{} : Bool}) ->
+  hfit: dirty.all_fit(js), +hfk: {N.fits(Nu.n32(), k) == True{} : Bool}, hin: {InDirty(js, k) == True{} : Bool}) ->
   {H.Host.slot(Slots.put_dirty(js, bs, ps, ls, sl), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
   match js hfit:
     case Nil{} _: K.ff({H.Host.slot(sl, k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}, hin)
@@ -615,7 +616,7 @@ def CleanMatch(n: Nat, +i: Nat, +dirty: List<&2, Nat>, +sl0: Bt.BitTree<List<&2,
 
 def patches.inc.slot(+dirty: List<&2, Nat>, +k: Nat, b: Bool, eb: {InDirty(dirty, k) == b : Bool},
   +sl0: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
-  hfit: dirty.all_fit(dirty), hfk: {N.fits(32n, k) == True{} : Bool},
+  hfit: dirty.all_fit(dirty), hfk: {N.fits(Nu.n32(), k) == True{} : Bool},
   hc: CleanSlot(b, k, sl0, bs, ps, ls)) ->
   {H.Host.slot(Slots.put_dirty(dirty, bs, ps, ls, sl0), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
   match b eb hc:
@@ -625,13 +626,13 @@ def patches.inc.slot(+dirty: List<&2, Nat>, +k: Nat, b: Bool, eb: {InDirty(dirty
         slots.dirty.out(dirty, bs, ps, ls, sl0, k, hfit, hfk, eb0), hc0)
 
 def slots.dirty.match(n: Nat, +i: Nat, +dirty: List<&2, Nat>, +sl0: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
-  +hf: {N.fits(32n, Nat.add(i, n)) == True{} : Bool}, +hfit: dirty.all_fit(dirty), hc: CleanMatch(n, i, dirty, sl0, bs, ps, ls)) ->
+  +hf: {N.fits(Nu.n32(), Nat.add(i, n)) == True{} : Bool}, +hfit: dirty.all_fit(dirty), hc: CleanMatch(n, i, dirty, sl0, bs, ps, ls)) ->
   SlotsMatch(n, i, Slots.put_dirty(dirty, bs, ps, ls, sl0), bs, ps, ls):
   match n hc:
     case 0n _: Unit{}
     case 1n++m Tuple{h0, hrest}:
-      +hfi = N.fits.le(32n, i, Nat.add(i, 1n+m), K.le.add(i, 1n+m), hf)
-      +hf1 : {N.fits(32n, Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(32n, _) == True{} : Bool}; hf)
+      +hfi = N.fits.le(Nu.n32(), i, Nat.add(i, 1n+m), K.le.add(i, 1n+m), hf)
+      +hf1 : {N.fits(Nu.n32(), Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(Nu.n32(), _) == True{} : Bool}; hf)
       (patches.inc.slot(dirty, i, InDirty(dirty, i), {==}, sl0, bs, ps, ls, hfit, hfi, h0),
        slots.dirty.match(m, 1n+i, dirty, sl0, bs, ps, ls, hf1, hfit, hrest))
 
@@ -691,7 +692,7 @@ def patches.inc.sound(top_changed: Bool, count_changed: Bool, +b: Lk.Box, +top: 
           H.Host{Machine.words(b), hd0, sl0, cnt0})) ==
         Spc.Code.bytes.box(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls))) : List<&2, Word(8n)>}):
   +ms = Machine.words(b)
-  +hf32 : {N.fits(32n, count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
+  +hf32 : {N.fits(Nu.n32(), count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
   +ecnt : {U32.to_nat(U32.from_nat(count)) == count : Nat} = U321.to.from(count, hf32)
   +sl1 = Slots.put_dirty(dirty, bs, ps, ls, sl0)
   +hfin = patches.inc.fin(top_changed, count_changed, b, top, count, dirty, bs, ps, ls, ms, hd0, sl0, cnt0, ecnt, hhd, hcc)

@@ -43,19 +43,20 @@ import ../../../shared/walk.bend as Wk
 import ../../../shared/origin.bend as Or
 import ../../../shared/proofs/walk_book.bend as Swb
 import ../../../shared/parts.bend as Pt
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Programs, read back
 # -------------------
 
 # what the laws of the numbers say of the size, for any functions ss of a program l
-def small.of(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: {Nw.fits(27n, List.length(&2, Nu.Slot, ss)) == True{} : Bool} & {Nw.fits(32n, Nat.add(5n, Nu.Slots.size(ss))) == True{} : Bool} &
-  {Nw.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))) == True{} : Bool} & {U32.is_lt(Nu.Slots.top(ss, 0), 32768) == True{} : Bool}) -> Mo.Small(ss, l):
+def small.of(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: {Nw.fits(Nms.n27(), List.length(&2, Nu.Slot, ss)) == True{} : Bool} & {Nw.fits(Nms.n32(), Nat.add(5n, Nu.Slots.size(ss))) == True{} : Bool} &
+  {Nw.fits(Nms.n32(), Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))) == True{} : Bool} & {U32.is_lt(Nu.Slots.top(ss, 0), 32768) == True{} : Bool}) -> Mo.Small(ss, l):
   (a, (b, (c, d))) = h
   (a, (b, (c, d)))
 
-def small.len(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: Mo.Small(ss, l)) -> {Nw.fits(32n, List.length(&2, Nu.Slot, ss)) == True{} : Bool}:
+def small.len(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: Mo.Small(ss, l)) -> {Nw.fits(Nms.n32(), List.length(&2, Nu.Slot, ss)) == True{} : Bool}:
   (a, _) = h
-  Nw.fits.more(27n, 5n, List.length(&2, Nu.Slot, ss), a)
+  Nw.fits.more(Nms.n27(), 5n, List.length(&2, Nu.Slot, ss), a)
 
 # an object with some function has the function 0
 def body.first(bs: List<&2, Ob.Body>, u: Nat, -b: Ob.Body, e: {List.get(&2, Ob.Body, bs, u) == Some{b} : Maybe<&2, Ob.Body>}) -> Sigma<&2, &2, Ob.Body, a => {List.get(&2, Ob.Body, bs, 0n) == Some{a} : Maybe<&2, Ob.Body>}>:

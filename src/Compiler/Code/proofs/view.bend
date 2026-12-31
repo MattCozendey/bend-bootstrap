@@ -6,6 +6,7 @@ import ../../../Book/impl.bend as Bk
 import ../impl.bend as Cd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/view_pick.bend as P
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Single-hit predicate dispatch on Cd.Atom (7 constructors)
 # 0:loc 1:lab 2:rfl 3:opq 4:nil 5:glo 6:bad
@@ -174,14 +175,14 @@ def code.mask(+idx: Nat, pr: Cd.Code -> Bool) -> Cd.Code -> Bool:
   \{Cd.Code.open: x => c0 => P.mask.b(Nat.is_eq(idx, 13n), pr(Cd.Code.open{x, c0}));
   \{Cd.Code.split: d => x => c0 => P.mask.b(Nat.is_eq(idx, 14n), pr(Cd.Code.split{d, x, c0}));
   \{Cd.Code.unpair: x => c0 => P.mask.b(Nat.is_eq(idx, 15n), pr(Cd.Code.unpair{x, c0}));
-  \{Cd.Code.data: x => c0 => P.mask.b(Nat.is_eq(idx, 16n), pr(Cd.Code.data{x, c0}));
-  \{Cd.Code.mat: x => k => h0 => m0 => P.mask.b(Nat.is_eq(idx, 17n), pr(Cd.Code.mat{x, k, h0, m0}));
-  \{Cd.Code.case: x => k => n => h0 => m0 => P.mask.b(Nat.is_eq(idx, 18n), pr(Cd.Code.case{x, k, n, h0, m0}));
-  \{Cd.Code.rfl: x => c0 => P.mask.b(Nat.is_eq(idx, 19n), pr(Cd.Code.rfl{x, c0}));
-  \{Cd.Code.min: x => y => P.mask.b(Nat.is_eq(idx, 20n), pr(Cd.Code.min{x, y}));
-  \{Cd.Code.cut: as => c0 => P.mask.b(Nat.is_eq(idx, 21n), pr(Cd.Code.cut{as, c0}));
-  \{Cd.Code.more: x => h0 => m0 => P.mask.b(Nat.is_eq(idx, 22n), pr(Cd.Code.more{x, h0, m0}));
-  \{Cd.Code.stuck: P.mask.b(Nat.is_eq(idx, 23n), pr(Cd.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}
+  \{Cd.Code.data: x => c0 => P.mask.b(Nat.is_eq(idx, Nu.n16()), pr(Cd.Code.data{x, c0}));
+  \{Cd.Code.mat: x => k => h0 => m0 => P.mask.b(Nat.is_eq(idx, Nu.n17()), pr(Cd.Code.mat{x, k, h0, m0}));
+  \{Cd.Code.case: x => k => n => h0 => m0 => P.mask.b(Nat.is_eq(idx, Nu.n18()), pr(Cd.Code.case{x, k, n, h0, m0}));
+  \{Cd.Code.rfl: x => c0 => P.mask.b(Nat.is_eq(idx, Nu.n19()), pr(Cd.Code.rfl{x, c0}));
+  \{Cd.Code.min: x => y => P.mask.b(Nat.is_eq(idx, Nu.n20()), pr(Cd.Code.min{x, y}));
+  \{Cd.Code.cut: as => c0 => P.mask.b(Nat.is_eq(idx, Nu.n21()), pr(Cd.Code.cut{as, c0}));
+  \{Cd.Code.more: x => h0 => m0 => P.mask.b(Nat.is_eq(idx, Nu.n22()), pr(Cd.Code.more{x, h0, m0}));
+  \{Cd.Code.stuck: P.mask.b(Nat.is_eq(idx, Nu.n23()), pr(Cd.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}
 
 def Code.Hit(idx: Nat, -pr: Cd.Code -> Bool, -G: Cd.Code -> Type) -> Type:
   match idx:
@@ -249,21 +250,21 @@ def code.at(+idx: Nat, c: Cd.Code, -pr: Cd.Code -> Bool, -G: Cd.Code -> Type,
     case Cd.Code.unpair{+x, +c0}:
       P.at.b(idx, 15n, pr(Cd.Code.unpair{x, c0}), G(Cd.Code.unpair{x, c0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.unpair{x, c0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(x, c0, h0))
     case Cd.Code.data{+x, +c0}:
-      P.at.b(idx, 16n, pr(Cd.Code.data{x, c0}), G(Cd.Code.data{x, c0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.data{x, c0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(x, c0, h0))
+      P.at.b(idx, Nu.n16(), pr(Cd.Code.data{x, c0}), G(Cd.Code.data{x, c0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.data{x, c0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(x, c0, h0))
     case Cd.Code.mat{+x, +k, +h0, +m0}:
-      P.at.b(idx, 17n, pr(Cd.Code.mat{x, k, h0, m0}), G(Cd.Code.mat{x, k, h0, m0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.mat{x, k, h0, m0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h1 => f(x, k, h0, m0, h1))
+      P.at.b(idx, Nu.n17(), pr(Cd.Code.mat{x, k, h0, m0}), G(Cd.Code.mat{x, k, h0, m0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.mat{x, k, h0, m0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h1 => f(x, k, h0, m0, h1))
     case Cd.Code.case{+x, +k, +n, +h0, +m0}:
-      P.at.b(idx, 18n, pr(Cd.Code.case{x, k, n, h0, m0}), G(Cd.Code.case{x, k, n, h0, m0}), n0 => Code.Hit(n0, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.case{x, k, n, h0, m0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h1 => f(x, k, n, h0, m0, h1))
+      P.at.b(idx, Nu.n18(), pr(Cd.Code.case{x, k, n, h0, m0}), G(Cd.Code.case{x, k, n, h0, m0}), n0 => Code.Hit(n0, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.case{x, k, n, h0, m0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h1 => f(x, k, n, h0, m0, h1))
     case Cd.Code.rfl{+x, +c0}:
-      P.at.b(idx, 19n, pr(Cd.Code.rfl{x, c0}), G(Cd.Code.rfl{x, c0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.rfl{x, c0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(x, c0, h0))
+      P.at.b(idx, Nu.n19(), pr(Cd.Code.rfl{x, c0}), G(Cd.Code.rfl{x, c0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.rfl{x, c0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(x, c0, h0))
     case Cd.Code.min{+x, +y}:
-      P.at.b(idx, 20n, pr(Cd.Code.min{x, y}), G(Cd.Code.min{x, y}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.min{x, y}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(x, y, h0))
+      P.at.b(idx, Nu.n20(), pr(Cd.Code.min{x, y}), G(Cd.Code.min{x, y}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.min{x, y}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(x, y, h0))
     case Cd.Code.cut{+as, +c0}:
-      P.at.b(idx, 21n, pr(Cd.Code.cut{as, c0}), G(Cd.Code.cut{as, c0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.cut{as, c0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(as, c0, h0))
+      P.at.b(idx, Nu.n21(), pr(Cd.Code.cut{as, c0}), G(Cd.Code.cut{as, c0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.cut{as, c0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(as, c0, h0))
     case Cd.Code.more{+x, +h0, +m0}:
-      P.at.b(idx, 22n, pr(Cd.Code.more{x, h0, m0}), G(Cd.Code.more{x, h0, m0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.more{x, h0, m0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h1 => f(x, h0, m0, h1))
+      P.at.b(idx, Nu.n22(), pr(Cd.Code.more{x, h0, m0}), G(Cd.Code.more{x, h0, m0}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.more{x, h0, m0}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h1 => f(x, h0, m0, h1))
     case Cd.Code.stuck{}:
-      P.at.b(idx, 23n, pr(Cd.Code.stuck{}), G(Cd.Code.stuck{}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.stuck{}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(h0))
+      P.at.b(idx, Nu.n23(), pr(Cd.Code.stuck{}), G(Cd.Code.stuck{}), n => Code.Hit(n, pr, G), h, P.point(Cd.Code, Bool, Cd.Code.stuck{}, code.sees(Bool, code.mask(idx, pr)), code.sees(Bool, code.no()), e, False{}, {==}), hit, f => h0 => f(h0))
 
 # Single-hit function dispatch on Cd.Val (9 constructors)
 # 0:lab 1:rfl 2:opq 3:tup 4:fun 5:exp 6:pap 7:nil 8:con
@@ -508,14 +509,14 @@ def code.mask_f(+idx: Nat, -R: Type, f: Cd.Code -> R, d: Cd.Code -> R) -> Cd.Cod
   \{Cd.Code.open: +x => +c0 => P.mask.f(Nat.is_eq(idx, 13n), R, f(Cd.Code.open{x, c0}), d(Cd.Code.open{x, c0}));
   \{Cd.Code.split: +b => +x => +c0 => P.mask.f(Nat.is_eq(idx, 14n), R, f(Cd.Code.split{b, x, c0}), d(Cd.Code.split{b, x, c0}));
   \{Cd.Code.unpair: +x => +c0 => P.mask.f(Nat.is_eq(idx, 15n), R, f(Cd.Code.unpair{x, c0}), d(Cd.Code.unpair{x, c0}));
-  \{Cd.Code.data: +x => +c0 => P.mask.f(Nat.is_eq(idx, 16n), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}));
-  \{Cd.Code.mat: +x => +k => +h0 => +m0 => P.mask.f(Nat.is_eq(idx, 17n), R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}));
-  \{Cd.Code.case: +x => +k => +n => +h0 => +m0 => P.mask.f(Nat.is_eq(idx, 18n), R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}));
-  \{Cd.Code.rfl: +x => +c0 => P.mask.f(Nat.is_eq(idx, 19n), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}));
-  \{Cd.Code.min: +x => +y => P.mask.f(Nat.is_eq(idx, 20n), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}));
-  \{Cd.Code.cut: +as => +c0 => P.mask.f(Nat.is_eq(idx, 21n), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}));
-  \{Cd.Code.more: +x => +h0 => +m0 => P.mask.f(Nat.is_eq(idx, 22n), R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}));
-  \{Cd.Code.stuck: P.mask.f(Nat.is_eq(idx, 23n), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}
+  \{Cd.Code.data: +x => +c0 => P.mask.f(Nat.is_eq(idx, Nu.n16()), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}));
+  \{Cd.Code.mat: +x => +k => +h0 => +m0 => P.mask.f(Nat.is_eq(idx, Nu.n17()), R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}));
+  \{Cd.Code.case: +x => +k => +n => +h0 => +m0 => P.mask.f(Nat.is_eq(idx, Nu.n18()), R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}));
+  \{Cd.Code.rfl: +x => +c0 => P.mask.f(Nat.is_eq(idx, Nu.n19()), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}));
+  \{Cd.Code.min: +x => +y => P.mask.f(Nat.is_eq(idx, Nu.n20()), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}));
+  \{Cd.Code.cut: +as => +c0 => P.mask.f(Nat.is_eq(idx, Nu.n21()), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}));
+  \{Cd.Code.more: +x => +h0 => +m0 => P.mask.f(Nat.is_eq(idx, Nu.n22()), R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}));
+  \{Cd.Code.stuck: P.mask.f(Nat.is_eq(idx, Nu.n23()), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}
 
 def Code.HitF(idx: Nat, -R: Type, f: Cd.Code -> R, G: Cd.Code -> R -> Type) -> Type:
   match idx:
@@ -566,14 +567,14 @@ def code.at.f(+idx: Nat, -R: Type, c: Cd.Code, -f: Cd.Code -> R, -d: Cd.Code -> 
     case Cd.Code.open{+x, +c0}: P.at.f(idx, 13n, R, f(Cd.Code.open{x, c0}), d(Cd.Code.open{x, c0}), r => G(Cd.Code.open{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.open{x, c0}), P.point(Cd.Code, R, Cd.Code.open{x, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.open{x, c0}), {==}), hit, h => h(x, c0))
     case Cd.Code.split{+b, +x, +c0}: P.at.f(idx, 14n, R, f(Cd.Code.split{b, x, c0}), d(Cd.Code.split{b, x, c0}), r => G(Cd.Code.split{b, x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.split{b, x, c0}), P.point(Cd.Code, R, Cd.Code.split{b, x, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.split{b, x, c0}), {==}), hit, h => h(b, x, c0))
     case Cd.Code.unpair{+x, +c0}: P.at.f(idx, 15n, R, f(Cd.Code.unpair{x, c0}), d(Cd.Code.unpair{x, c0}), r => G(Cd.Code.unpair{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.unpair{x, c0}), P.point(Cd.Code, R, Cd.Code.unpair{x, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.unpair{x, c0}), {==}), hit, h => h(x, c0))
-    case Cd.Code.data{+x, +c0}: P.at.f(idx, 16n, R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}), r => G(Cd.Code.data{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.data{x, c0}), P.point(Cd.Code, R, Cd.Code.data{x, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.data{x, c0}), {==}), hit, h => h(x, c0))
-    case Cd.Code.mat{+x, +k, +h0, +m0}: P.at.f(idx, 17n, R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}), r => G(Cd.Code.mat{x, k, h0, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.mat{x, k, h0, m0}), P.point(Cd.Code, R, Cd.Code.mat{x, k, h0, m0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.mat{x, k, h0, m0}), {==}), hit, h => h(x, k, h0, m0))
-    case Cd.Code.case{+x, +k, +n, +h0, +m0}: P.at.f(idx, 18n, R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}), r => G(Cd.Code.case{x, k, n, h0, m0}, r), n0 => Code.HitF(n0, R, f, G), hd(Cd.Code.case{x, k, n, h0, m0}), P.point(Cd.Code, R, Cd.Code.case{x, k, n, h0, m0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.case{x, k, n, h0, m0}), {==}), hit, h => h(x, k, n, h0, m0))
-    case Cd.Code.rfl{+x, +c0}: P.at.f(idx, 19n, R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}), r => G(Cd.Code.rfl{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.rfl{x, c0}), P.point(Cd.Code, R, Cd.Code.rfl{x, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.rfl{x, c0}), {==}), hit, h => h(x, c0))
-    case Cd.Code.min{+x, +y}: P.at.f(idx, 20n, R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}), r => G(Cd.Code.min{x, y}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.min{x, y}), P.point(Cd.Code, R, Cd.Code.min{x, y}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.min{x, y}), {==}), hit, h => h(x, y))
-    case Cd.Code.cut{+as, +c0}: P.at.f(idx, 21n, R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}), r => G(Cd.Code.cut{as, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.cut{as, c0}), P.point(Cd.Code, R, Cd.Code.cut{as, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.cut{as, c0}), {==}), hit, h => h(as, c0))
-    case Cd.Code.more{+x, +h0, +m0}: P.at.f(idx, 22n, R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}), r => G(Cd.Code.more{x, h0, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.more{x, h0, m0}), P.point(Cd.Code, R, Cd.Code.more{x, h0, m0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.more{x, h0, m0}), {==}), hit, h => h(x, h0, m0))
-    case Cd.Code.stuck{}: P.at.f(idx, 23n, R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{}), r => G(Cd.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.stuck{}), P.point(Cd.Code, R, Cd.Code.stuck{}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.stuck{}), {==}), hit, h => h)
+    case Cd.Code.data{+x, +c0}: P.at.f(idx, Nu.n16(), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}), r => G(Cd.Code.data{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.data{x, c0}), P.point(Cd.Code, R, Cd.Code.data{x, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.data{x, c0}), {==}), hit, h => h(x, c0))
+    case Cd.Code.mat{+x, +k, +h0, +m0}: P.at.f(idx, Nu.n17(), R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}), r => G(Cd.Code.mat{x, k, h0, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.mat{x, k, h0, m0}), P.point(Cd.Code, R, Cd.Code.mat{x, k, h0, m0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.mat{x, k, h0, m0}), {==}), hit, h => h(x, k, h0, m0))
+    case Cd.Code.case{+x, +k, +n, +h0, +m0}: P.at.f(idx, Nu.n18(), R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}), r => G(Cd.Code.case{x, k, n, h0, m0}, r), n0 => Code.HitF(n0, R, f, G), hd(Cd.Code.case{x, k, n, h0, m0}), P.point(Cd.Code, R, Cd.Code.case{x, k, n, h0, m0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.case{x, k, n, h0, m0}), {==}), hit, h => h(x, k, n, h0, m0))
+    case Cd.Code.rfl{+x, +c0}: P.at.f(idx, Nu.n19(), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}), r => G(Cd.Code.rfl{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.rfl{x, c0}), P.point(Cd.Code, R, Cd.Code.rfl{x, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.rfl{x, c0}), {==}), hit, h => h(x, c0))
+    case Cd.Code.min{+x, +y}: P.at.f(idx, Nu.n20(), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}), r => G(Cd.Code.min{x, y}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.min{x, y}), P.point(Cd.Code, R, Cd.Code.min{x, y}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.min{x, y}), {==}), hit, h => h(x, y))
+    case Cd.Code.cut{+as, +c0}: P.at.f(idx, Nu.n21(), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}), r => G(Cd.Code.cut{as, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.cut{as, c0}), P.point(Cd.Code, R, Cd.Code.cut{as, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.cut{as, c0}), {==}), hit, h => h(as, c0))
+    case Cd.Code.more{+x, +h0, +m0}: P.at.f(idx, Nu.n22(), R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}), r => G(Cd.Code.more{x, h0, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.more{x, h0, m0}), P.point(Cd.Code, R, Cd.Code.more{x, h0, m0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.more{x, h0, m0}), {==}), hit, h => h(x, h0, m0))
+    case Cd.Code.stuck{}: P.at.f(idx, Nu.n23(), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{}), r => G(Cd.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.stuck{}), P.point(Cd.Code, R, Cd.Code.stuck{}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.stuck{}), {==}), hit, h => h)
 
 def code.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Cd.Code -> R, d: Cd.Code -> R) -> Cd.Code -> R:
   \{Cd.Code.ret: +x => P.mask.f(Bool.or(Nat.is_eq(i0, 0n), Nat.is_eq(i1, 0n)), R, f(Cd.Code.ret{x}), d(Cd.Code.ret{x}));
@@ -592,14 +593,14 @@ def code.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Cd.Code -> R, d: Cd.Code -> R)
   \{Cd.Code.open: +x => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, 13n), Nat.is_eq(i1, 13n)), R, f(Cd.Code.open{x, c0}), d(Cd.Code.open{x, c0}));
   \{Cd.Code.split: +b => +x => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, 14n), Nat.is_eq(i1, 14n)), R, f(Cd.Code.split{b, x, c0}), d(Cd.Code.split{b, x, c0}));
   \{Cd.Code.unpair: +x => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, 15n), Nat.is_eq(i1, 15n)), R, f(Cd.Code.unpair{x, c0}), d(Cd.Code.unpair{x, c0}));
-  \{Cd.Code.data: +x => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, 16n), Nat.is_eq(i1, 16n)), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}));
-  \{Cd.Code.mat: +x => +k => +h0 => +m0 => P.mask.f(Bool.or(Nat.is_eq(i0, 17n), Nat.is_eq(i1, 17n)), R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}));
-  \{Cd.Code.case: +x => +k => +n => +h0 => +m0 => P.mask.f(Bool.or(Nat.is_eq(i0, 18n), Nat.is_eq(i1, 18n)), R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}));
-  \{Cd.Code.rfl: +x => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, 19n), Nat.is_eq(i1, 19n)), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}));
-  \{Cd.Code.min: +x => +y => P.mask.f(Bool.or(Nat.is_eq(i0, 20n), Nat.is_eq(i1, 20n)), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}));
-  \{Cd.Code.cut: +as => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, 21n), Nat.is_eq(i1, 21n)), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}));
-  \{Cd.Code.more: +x => +h0 => +m0 => P.mask.f(Bool.or(Nat.is_eq(i0, 22n), Nat.is_eq(i1, 22n)), R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}));
-  \{Cd.Code.stuck: P.mask.f(Bool.or(Nat.is_eq(i0, 23n), Nat.is_eq(i1, 23n)), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}
+  \{Cd.Code.data: +x => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n16()), Nat.is_eq(i1, Nu.n16())), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}));
+  \{Cd.Code.mat: +x => +k => +h0 => +m0 => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n17()), Nat.is_eq(i1, Nu.n17())), R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}));
+  \{Cd.Code.case: +x => +k => +n => +h0 => +m0 => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n18()), Nat.is_eq(i1, Nu.n18())), R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}));
+  \{Cd.Code.rfl: +x => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n19()), Nat.is_eq(i1, Nu.n19())), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}));
+  \{Cd.Code.min: +x => +y => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n20()), Nat.is_eq(i1, Nu.n20())), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}));
+  \{Cd.Code.cut: +as => +c0 => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n21()), Nat.is_eq(i1, Nu.n21())), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}));
+  \{Cd.Code.more: +x => +h0 => +m0 => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n22()), Nat.is_eq(i1, Nu.n22())), R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}));
+  \{Cd.Code.stuck: P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n23()), Nat.is_eq(i1, Nu.n23())), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}
 
 def code.at.f2(+i0: Nat, +i1: Nat, -R: Type, c: Cd.Code, -f: Cd.Code -> R, -d: Cd.Code -> R, -G: Cd.Code -> R -> Type,
   hd: @+x: Cd.Code -> G(x, d(x)),
@@ -622,14 +623,14 @@ def code.at.f2(+i0: Nat, +i1: Nat, -R: Type, c: Cd.Code, -f: Cd.Code -> R, -d: C
     case Cd.Code.open{+x, +c0}: P.at.f2(i0, i1, 13n, R, f(Cd.Code.open{x, c0}), d(Cd.Code.open{x, c0}), r => G(Cd.Code.open{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.open{x, c0}), P.point(Cd.Code, R, Cd.Code.open{x, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.open{x, c0}), {==}), h0, h1, h => h(x, c0))
     case Cd.Code.split{+b, +x, +c0}: P.at.f2(i0, i1, 14n, R, f(Cd.Code.split{b, x, c0}), d(Cd.Code.split{b, x, c0}), r => G(Cd.Code.split{b, x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.split{b, x, c0}), P.point(Cd.Code, R, Cd.Code.split{b, x, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.split{b, x, c0}), {==}), h0, h1, h => h(b, x, c0))
     case Cd.Code.unpair{+x, +c0}: P.at.f2(i0, i1, 15n, R, f(Cd.Code.unpair{x, c0}), d(Cd.Code.unpair{x, c0}), r => G(Cd.Code.unpair{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.unpair{x, c0}), P.point(Cd.Code, R, Cd.Code.unpair{x, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.unpair{x, c0}), {==}), h0, h1, h => h(x, c0))
-    case Cd.Code.data{+x, +c0}: P.at.f2(i0, i1, 16n, R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}), r => G(Cd.Code.data{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.data{x, c0}), P.point(Cd.Code, R, Cd.Code.data{x, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.data{x, c0}), {==}), h0, h1, h => h(x, c0))
-    case Cd.Code.mat{+x, +k, +h00, +m0}: P.at.f2(i0, i1, 17n, R, f(Cd.Code.mat{x, k, h00, m0}), d(Cd.Code.mat{x, k, h00, m0}), r => G(Cd.Code.mat{x, k, h00, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.mat{x, k, h00, m0}), P.point(Cd.Code, R, Cd.Code.mat{x, k, h00, m0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.mat{x, k, h00, m0}), {==}), h0, h1, h => h(x, k, h00, m0))
-    case Cd.Code.case{+x, +k, +n, +h00, +m0}: P.at.f2(i0, i1, 18n, R, f(Cd.Code.case{x, k, n, h00, m0}), d(Cd.Code.case{x, k, n, h00, m0}), r => G(Cd.Code.case{x, k, n, h00, m0}, r), n0 => Code.HitF(n0, R, f, G), hd(Cd.Code.case{x, k, n, h00, m0}), P.point(Cd.Code, R, Cd.Code.case{x, k, n, h00, m0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.case{x, k, n, h00, m0}), {==}), h0, h1, h => h(x, k, n, h00, m0))
-    case Cd.Code.rfl{+x, +c0}: P.at.f2(i0, i1, 19n, R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}), r => G(Cd.Code.rfl{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.rfl{x, c0}), P.point(Cd.Code, R, Cd.Code.rfl{x, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.rfl{x, c0}), {==}), h0, h1, h => h(x, c0))
-    case Cd.Code.min{+x, +y}: P.at.f2(i0, i1, 20n, R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}), r => G(Cd.Code.min{x, y}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.min{x, y}), P.point(Cd.Code, R, Cd.Code.min{x, y}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.min{x, y}), {==}), h0, h1, h => h(x, y))
-    case Cd.Code.cut{+as, +c0}: P.at.f2(i0, i1, 21n, R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}), r => G(Cd.Code.cut{as, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.cut{as, c0}), P.point(Cd.Code, R, Cd.Code.cut{as, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.cut{as, c0}), {==}), h0, h1, h => h(as, c0))
-    case Cd.Code.more{+x, +h00, +m0}: P.at.f2(i0, i1, 22n, R, f(Cd.Code.more{x, h00, m0}), d(Cd.Code.more{x, h00, m0}), r => G(Cd.Code.more{x, h00, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.more{x, h00, m0}), P.point(Cd.Code, R, Cd.Code.more{x, h00, m0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.more{x, h00, m0}), {==}), h0, h1, h => h(x, h00, m0))
-    case Cd.Code.stuck{}: P.at.f2(i0, i1, 23n, R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{}), r => G(Cd.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.stuck{}), P.point(Cd.Code, R, Cd.Code.stuck{}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.stuck{}), {==}), h0, h1, h => h)
+    case Cd.Code.data{+x, +c0}: P.at.f2(i0, i1, Nu.n16(), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}), r => G(Cd.Code.data{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.data{x, c0}), P.point(Cd.Code, R, Cd.Code.data{x, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.data{x, c0}), {==}), h0, h1, h => h(x, c0))
+    case Cd.Code.mat{+x, +k, +h00, +m0}: P.at.f2(i0, i1, Nu.n17(), R, f(Cd.Code.mat{x, k, h00, m0}), d(Cd.Code.mat{x, k, h00, m0}), r => G(Cd.Code.mat{x, k, h00, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.mat{x, k, h00, m0}), P.point(Cd.Code, R, Cd.Code.mat{x, k, h00, m0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.mat{x, k, h00, m0}), {==}), h0, h1, h => h(x, k, h00, m0))
+    case Cd.Code.case{+x, +k, +n, +h00, +m0}: P.at.f2(i0, i1, Nu.n18(), R, f(Cd.Code.case{x, k, n, h00, m0}), d(Cd.Code.case{x, k, n, h00, m0}), r => G(Cd.Code.case{x, k, n, h00, m0}, r), n0 => Code.HitF(n0, R, f, G), hd(Cd.Code.case{x, k, n, h00, m0}), P.point(Cd.Code, R, Cd.Code.case{x, k, n, h00, m0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.case{x, k, n, h00, m0}), {==}), h0, h1, h => h(x, k, n, h00, m0))
+    case Cd.Code.rfl{+x, +c0}: P.at.f2(i0, i1, Nu.n19(), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}), r => G(Cd.Code.rfl{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.rfl{x, c0}), P.point(Cd.Code, R, Cd.Code.rfl{x, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.rfl{x, c0}), {==}), h0, h1, h => h(x, c0))
+    case Cd.Code.min{+x, +y}: P.at.f2(i0, i1, Nu.n20(), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}), r => G(Cd.Code.min{x, y}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.min{x, y}), P.point(Cd.Code, R, Cd.Code.min{x, y}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.min{x, y}), {==}), h0, h1, h => h(x, y))
+    case Cd.Code.cut{+as, +c0}: P.at.f2(i0, i1, Nu.n21(), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}), r => G(Cd.Code.cut{as, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.cut{as, c0}), P.point(Cd.Code, R, Cd.Code.cut{as, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.cut{as, c0}), {==}), h0, h1, h => h(as, c0))
+    case Cd.Code.more{+x, +h00, +m0}: P.at.f2(i0, i1, Nu.n22(), R, f(Cd.Code.more{x, h00, m0}), d(Cd.Code.more{x, h00, m0}), r => G(Cd.Code.more{x, h00, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.more{x, h00, m0}), P.point(Cd.Code, R, Cd.Code.more{x, h00, m0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.more{x, h00, m0}), {==}), h0, h1, h => h(x, h00, m0))
+    case Cd.Code.stuck{}: P.at.f2(i0, i1, Nu.n23(), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{}), r => G(Cd.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.stuck{}), P.point(Cd.Code, R, Cd.Code.stuck{}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.stuck{}), {==}), h0, h1, h => h)
 
 def code.at2(+i0: Nat, +i1: Nat, c: Cd.Code, -pr: Cd.Code -> Bool, -G: Cd.Code -> Type,
   +h: {pr(c) == True{} : Bool},
@@ -684,14 +685,14 @@ def code.mask_f4(+i0: Nat, +i1: Nat, +i2: Nat, +i3: Nat, -R: Type, f: Cd.Code ->
   \{Cd.Code.open: +x => +c0 => P.mask.f(hit4(i0, i1, i2, i3, 13n), R, f(Cd.Code.open{x, c0}), d(Cd.Code.open{x, c0}));
   \{Cd.Code.split: +b => +x => +c0 => P.mask.f(hit4(i0, i1, i2, i3, 14n), R, f(Cd.Code.split{b, x, c0}), d(Cd.Code.split{b, x, c0}));
   \{Cd.Code.unpair: +x => +c0 => P.mask.f(hit4(i0, i1, i2, i3, 15n), R, f(Cd.Code.unpair{x, c0}), d(Cd.Code.unpair{x, c0}));
-  \{Cd.Code.data: +x => +c0 => P.mask.f(hit4(i0, i1, i2, i3, 16n), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}));
-  \{Cd.Code.mat: +x => +k => +h0 => +m0 => P.mask.f(hit4(i0, i1, i2, i3, 17n), R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}));
-  \{Cd.Code.case: +x => +k => +n => +h0 => +m0 => P.mask.f(hit4(i0, i1, i2, i3, 18n), R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}));
-  \{Cd.Code.rfl: +x => +c0 => P.mask.f(hit4(i0, i1, i2, i3, 19n), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}));
-  \{Cd.Code.min: +x => +y => P.mask.f(hit4(i0, i1, i2, i3, 20n), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}));
-  \{Cd.Code.cut: +as => +c0 => P.mask.f(hit4(i0, i1, i2, i3, 21n), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}));
-  \{Cd.Code.more: +x => +h0 => +m0 => P.mask.f(hit4(i0, i1, i2, i3, 22n), R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}));
-  \{Cd.Code.stuck: P.mask.f(hit4(i0, i1, i2, i3, 23n), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}
+  \{Cd.Code.data: +x => +c0 => P.mask.f(hit4(i0, i1, i2, i3, Nu.n16()), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}));
+  \{Cd.Code.mat: +x => +k => +h0 => +m0 => P.mask.f(hit4(i0, i1, i2, i3, Nu.n17()), R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}));
+  \{Cd.Code.case: +x => +k => +n => +h0 => +m0 => P.mask.f(hit4(i0, i1, i2, i3, Nu.n18()), R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}));
+  \{Cd.Code.rfl: +x => +c0 => P.mask.f(hit4(i0, i1, i2, i3, Nu.n19()), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}));
+  \{Cd.Code.min: +x => +y => P.mask.f(hit4(i0, i1, i2, i3, Nu.n20()), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}));
+  \{Cd.Code.cut: +as => +c0 => P.mask.f(hit4(i0, i1, i2, i3, Nu.n21()), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}));
+  \{Cd.Code.more: +x => +h0 => +m0 => P.mask.f(hit4(i0, i1, i2, i3, Nu.n22()), R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}));
+  \{Cd.Code.stuck: P.mask.f(hit4(i0, i1, i2, i3, Nu.n23()), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}
 
 def code.at.f4(+i0: Nat, +i1: Nat, +i2: Nat, +i3: Nat, -R: Type, c: Cd.Code, -f: Cd.Code -> R, -d: Cd.Code -> R, -G: Cd.Code -> R -> Type,
   hd: @+x: Cd.Code -> G(x, d(x)),
@@ -715,14 +716,14 @@ def code.at.f4(+i0: Nat, +i1: Nat, +i2: Nat, +i3: Nat, -R: Type, c: Cd.Code, -f:
     case Cd.Code.open{+x, +c0}: at_f4(i0, i1, i2, i3, 13n, R, f(Cd.Code.open{x, c0}), d(Cd.Code.open{x, c0}), r => G(Cd.Code.open{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.open{x, c0}), P.point(Cd.Code, R, Cd.Code.open{x, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.open{x, c0}), {==}), h0, h1, h2, h3, h => h(x, c0))
     case Cd.Code.split{+b, +x, +c0}: at_f4(i0, i1, i2, i3, 14n, R, f(Cd.Code.split{b, x, c0}), d(Cd.Code.split{b, x, c0}), r => G(Cd.Code.split{b, x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.split{b, x, c0}), P.point(Cd.Code, R, Cd.Code.split{b, x, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.split{b, x, c0}), {==}), h0, h1, h2, h3, h => h(b, x, c0))
     case Cd.Code.unpair{+x, +c0}: at_f4(i0, i1, i2, i3, 15n, R, f(Cd.Code.unpair{x, c0}), d(Cd.Code.unpair{x, c0}), r => G(Cd.Code.unpair{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.unpair{x, c0}), P.point(Cd.Code, R, Cd.Code.unpair{x, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.unpair{x, c0}), {==}), h0, h1, h2, h3, h => h(x, c0))
-    case Cd.Code.data{+x, +c0}: at_f4(i0, i1, i2, i3, 16n, R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}), r => G(Cd.Code.data{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.data{x, c0}), P.point(Cd.Code, R, Cd.Code.data{x, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.data{x, c0}), {==}), h0, h1, h2, h3, h => h(x, c0))
-    case Cd.Code.mat{+x, +k, +h00, +m0}: at_f4(i0, i1, i2, i3, 17n, R, f(Cd.Code.mat{x, k, h00, m0}), d(Cd.Code.mat{x, k, h00, m0}), r => G(Cd.Code.mat{x, k, h00, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.mat{x, k, h00, m0}), P.point(Cd.Code, R, Cd.Code.mat{x, k, h00, m0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.mat{x, k, h00, m0}), {==}), h0, h1, h2, h3, h => h(x, k, h00, m0))
-    case Cd.Code.case{+x, +k, +n, +h00, +m0}: at_f4(i0, i1, i2, i3, 18n, R, f(Cd.Code.case{x, k, n, h00, m0}), d(Cd.Code.case{x, k, n, h00, m0}), r => G(Cd.Code.case{x, k, n, h00, m0}, r), n0 => Code.HitF(n0, R, f, G), hd(Cd.Code.case{x, k, n, h00, m0}), P.point(Cd.Code, R, Cd.Code.case{x, k, n, h00, m0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.case{x, k, n, h00, m0}), {==}), h0, h1, h2, h3, h => h(x, k, n, h00, m0))
-    case Cd.Code.rfl{+x, +c0}: at_f4(i0, i1, i2, i3, 19n, R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}), r => G(Cd.Code.rfl{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.rfl{x, c0}), P.point(Cd.Code, R, Cd.Code.rfl{x, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.rfl{x, c0}), {==}), h0, h1, h2, h3, h => h(x, c0))
-    case Cd.Code.min{+x, +y}: at_f4(i0, i1, i2, i3, 20n, R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}), r => G(Cd.Code.min{x, y}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.min{x, y}), P.point(Cd.Code, R, Cd.Code.min{x, y}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.min{x, y}), {==}), h0, h1, h2, h3, h => h(x, y))
-    case Cd.Code.cut{+as, +c0}: at_f4(i0, i1, i2, i3, 21n, R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}), r => G(Cd.Code.cut{as, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.cut{as, c0}), P.point(Cd.Code, R, Cd.Code.cut{as, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.cut{as, c0}), {==}), h0, h1, h2, h3, h => h(as, c0))
-    case Cd.Code.more{+x, +h00, +m0}: at_f4(i0, i1, i2, i3, 22n, R, f(Cd.Code.more{x, h00, m0}), d(Cd.Code.more{x, h00, m0}), r => G(Cd.Code.more{x, h00, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.more{x, h00, m0}), P.point(Cd.Code, R, Cd.Code.more{x, h00, m0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.more{x, h00, m0}), {==}), h0, h1, h2, h3, h => h(x, h00, m0))
-    case Cd.Code.stuck{}: at_f4(i0, i1, i2, i3, 23n, R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{}), r => G(Cd.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.stuck{}), P.point(Cd.Code, R, Cd.Code.stuck{}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.stuck{}), {==}), h0, h1, h2, h3, h => h)
+    case Cd.Code.data{+x, +c0}: at_f4(i0, i1, i2, i3, Nu.n16(), R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}), r => G(Cd.Code.data{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.data{x, c0}), P.point(Cd.Code, R, Cd.Code.data{x, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.data{x, c0}), {==}), h0, h1, h2, h3, h => h(x, c0))
+    case Cd.Code.mat{+x, +k, +h00, +m0}: at_f4(i0, i1, i2, i3, Nu.n17(), R, f(Cd.Code.mat{x, k, h00, m0}), d(Cd.Code.mat{x, k, h00, m0}), r => G(Cd.Code.mat{x, k, h00, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.mat{x, k, h00, m0}), P.point(Cd.Code, R, Cd.Code.mat{x, k, h00, m0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.mat{x, k, h00, m0}), {==}), h0, h1, h2, h3, h => h(x, k, h00, m0))
+    case Cd.Code.case{+x, +k, +n, +h00, +m0}: at_f4(i0, i1, i2, i3, Nu.n18(), R, f(Cd.Code.case{x, k, n, h00, m0}), d(Cd.Code.case{x, k, n, h00, m0}), r => G(Cd.Code.case{x, k, n, h00, m0}, r), n0 => Code.HitF(n0, R, f, G), hd(Cd.Code.case{x, k, n, h00, m0}), P.point(Cd.Code, R, Cd.Code.case{x, k, n, h00, m0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.case{x, k, n, h00, m0}), {==}), h0, h1, h2, h3, h => h(x, k, n, h00, m0))
+    case Cd.Code.rfl{+x, +c0}: at_f4(i0, i1, i2, i3, Nu.n19(), R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}), r => G(Cd.Code.rfl{x, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.rfl{x, c0}), P.point(Cd.Code, R, Cd.Code.rfl{x, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.rfl{x, c0}), {==}), h0, h1, h2, h3, h => h(x, c0))
+    case Cd.Code.min{+x, +y}: at_f4(i0, i1, i2, i3, Nu.n20(), R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}), r => G(Cd.Code.min{x, y}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.min{x, y}), P.point(Cd.Code, R, Cd.Code.min{x, y}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.min{x, y}), {==}), h0, h1, h2, h3, h => h(x, y))
+    case Cd.Code.cut{+as, +c0}: at_f4(i0, i1, i2, i3, Nu.n21(), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}), r => G(Cd.Code.cut{as, c0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.cut{as, c0}), P.point(Cd.Code, R, Cd.Code.cut{as, c0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.cut{as, c0}), {==}), h0, h1, h2, h3, h => h(as, c0))
+    case Cd.Code.more{+x, +h00, +m0}: at_f4(i0, i1, i2, i3, Nu.n22(), R, f(Cd.Code.more{x, h00, m0}), d(Cd.Code.more{x, h00, m0}), r => G(Cd.Code.more{x, h00, m0}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.more{x, h00, m0}), P.point(Cd.Code, R, Cd.Code.more{x, h00, m0}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.more{x, h00, m0}), {==}), h0, h1, h2, h3, h => h(x, h00, m0))
+    case Cd.Code.stuck{}: at_f4(i0, i1, i2, i3, Nu.n23(), R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{}), r => G(Cd.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Cd.Code.stuck{}), P.point(Cd.Code, R, Cd.Code.stuck{}, code.sees(R, code.mask_f4(i0, i1, i2, i3, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Cd.Code.stuck{}), {==}), h0, h1, h2, h3, h => h)
 
 # Structural induction on the four child shapes of Cd.Code (24 ctors)
 # -------------------------------------------------------------------------

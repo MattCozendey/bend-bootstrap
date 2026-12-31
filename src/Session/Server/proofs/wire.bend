@@ -18,6 +18,7 @@ import ../../../Incremental/Engine/spec.bend as Is
 import ../impl.bend as Sv
 import ../spec.bend as Sp
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Yes(b: Bool) -> Data: {b == True{} : Bool}
 def Pieces() -> Data: List<&2, Lk.Piece>
@@ -49,19 +50,19 @@ def high.add(k: Nat, +m: Nat, +a: Word(m), +b: Word(m)) -> {Word.adc(Nat.add(k, 
 def Z(n: Nat) -> Word(n): Word.zero(n)
 
 # where the bits of each byte are in the number
-def first(a: Word(8n)) -> {Sd.Byte.to_u32(a) == U32{Sd.Word.cat(8n, 24n, a, Z(24n))} : U32}:
+def first(a: Word(8n)) -> {Sd.Byte.to_u32(a) == U32{Sd.Word.cat(8n, Nu.n24(), a, Z(Nu.n24()))} : U32}:
   match a:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}: {==}
 
-def second(b: Word(8n)) -> {U32.shln(Sd.Byte.to_u32(b), 8n) == U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n)))} : U32}:
+def second(b: Word(8n)) -> {U32.shln(Sd.Byte.to_u32(b), 8n) == U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16())))} : U32}:
   match b:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}: {==}
 
-def third(c: Word(8n)) -> {U32.shln(Sd.Byte.to_u32(c), 16n) == U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), Sd.Word.cat(8n, 8n, c, Z(8n))))} : U32}:
+def third(c: Word(8n)) -> {U32.shln(Sd.Byte.to_u32(c), Nu.n16()) == U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), Sd.Word.cat(8n, 8n, c, Z(8n))))} : U32}:
   match c:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}: {==}
 
-def fourth(d: Word(8n)) -> {U32.shln(Sd.Byte.to_u32(d), 24n) == U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), Sd.Word.cat(8n, 8n, Z(8n), d)))} : U32}:
+def fourth(d: Word(8n)) -> {U32.shln(Sd.Byte.to_u32(d), Nu.n24()) == U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), Sd.Word.cat(8n, 8n, Z(8n), d)))} : U32}:
   match d:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}: {==}
 
@@ -69,44 +70,44 @@ def Add(n: Nat, a: Word(n), b: Word(n)) -> Word(n): Word.adc(n, a, b, False{}, F
 
 # the number with the bits of a, then those of b, c and d
 def Cat(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> U32:
-  U32{Sd.Word.cat(8n, 24n, a, Sd.Word.cat(8n, 16n, b, Sd.Word.cat(8n, 8n, c, d)))}
+  U32{Sd.Word.cat(8n, Nu.n24(), a, Sd.Word.cat(8n, Nu.n16(), b, Sd.Word.cat(8n, 8n, c, d)))}
 
 def cat.is(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n)) -> {Sp.Number.of(a, b, c, d) == Cat(a, b, c, d) : U32}:
   +cd = Sd.Word.cat(8n, 8n, c, d)
-  +bd = Sd.Word.cat(8n, 16n, b, cd)
+  +bd = Sd.Word.cat(8n, Nu.n16(), b, cd)
   +c0 = Sd.Word.cat(8n, 8n, c, Z(8n))
   +d0 = Sd.Word.cat(8n, 8n, Z(8n), d)
-  %Equal.sym(U32, Sd.Byte.to_u32(a), U32{Sd.Word.cat(8n, 24n, a, Z(24n))}, first(a)) : {U32.add(_, U32.add(U32.shln(Sd.Byte.to_u32(b), 8n), U32.add(U32.shln(Sd.Byte.to_u32(c), 16n), U32.shln(Sd.Byte.to_u32(d), 24n)))) == Cat(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Sd.Byte.to_u32(b), 8n), U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n)))}, second(b)) : {U32.add(U32{Sd.Word.cat(8n, 24n, a, Z(24n))}, U32.add(_, U32.add(U32.shln(Sd.Byte.to_u32(c), 16n), U32.shln(Sd.Byte.to_u32(d), 24n)))) == Cat(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Sd.Byte.to_u32(c), 16n), U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), c0))}, third(c)) :
-    {U32.add(U32{Sd.Word.cat(8n, 24n, a, Z(24n))}, U32.add(U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n)))}, U32.add(_, U32.shln(Sd.Byte.to_u32(d), 24n)))) == Cat(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Sd.Byte.to_u32(d), 24n), U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), d0))}, fourth(d)) :
-    {U32.add(U32{Sd.Word.cat(8n, 24n, a, Z(24n))}, U32.add(U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n)))}, U32.add(U32{Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), c0))}, _))) == Cat(a, b, c, d) : U32}
-  +e1 = {Equal.trans(Word(32n), Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), c0)), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), d0))), Sd.Word.cat(8n, 24n, Z(8n), Add(24n, Sd.Word.cat(8n, 16n, Z(8n), c0), Sd.Word.cat(8n, 16n, Z(8n), d0))), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), cd)),
-    high.add(8n, 24n, Sd.Word.cat(8n, 16n, Z(8n), c0), Sd.Word.cat(8n, 16n, Z(8n), d0)),
-    Equal.cong(Word(24n), Word(32n), w => Sd.Word.cat(8n, 24n, Z(8n), w), Add(24n, Sd.Word.cat(8n, 16n, Z(8n), c0), Sd.Word.cat(8n, 16n, Z(8n), d0)), Sd.Word.cat(8n, 16n, Z(8n), cd),
-      Equal.trans(Word(24n), Add(24n, Sd.Word.cat(8n, 16n, Z(8n), c0), Sd.Word.cat(8n, 16n, Z(8n), d0)), Sd.Word.cat(8n, 16n, Z(8n), Add(16n, c0, d0)), Sd.Word.cat(8n, 16n, Z(8n), cd), high.add(8n, 16n, c0, d0),
-        Equal.cong(Word(16n), Word(24n), w => Sd.Word.cat(8n, 16n, Z(8n), w), Add(16n, c0, d0), cd, low.add(8n, 8n, c, d))))) :
-    {Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), c0)), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), d0))) == Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), cd)) : Word(32n)}}
-  +e2 = {Equal.trans(Word(32n), Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n))), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), cd))), Sd.Word.cat(8n, 24n, Z(8n), Add(24n, Sd.Word.cat(8n, 16n, b, Z(16n)), Sd.Word.cat(8n, 16n, Z(8n), cd))), Sd.Word.cat(8n, 24n, Z(8n), bd),
-    high.add(8n, 24n, Sd.Word.cat(8n, 16n, b, Z(16n)), Sd.Word.cat(8n, 16n, Z(8n), cd)),
-    Equal.cong(Word(24n), Word(32n), w => Sd.Word.cat(8n, 24n, Z(8n), w), Add(24n, Sd.Word.cat(8n, 16n, b, Z(16n)), Sd.Word.cat(8n, 16n, Z(8n), cd)), bd, low.add(8n, 16n, b, cd))) :
-    {Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n))), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), cd))) == Sd.Word.cat(8n, 24n, Z(8n), bd) : Word(32n)}}
-  Equal.cong(Word(32n), U32, w => U32{w}, Add(32n, Sd.Word.cat(8n, 24n, a, Z(24n)), Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n))), Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), c0)), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), d0))))), Sd.Word.cat(8n, 24n, a, bd),
-    (%Equal.sym(Word(32n), Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), c0)), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), d0))), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), cd)), e1) :
-       {Add(32n, Sd.Word.cat(8n, 24n, a, Z(24n)), Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n))), _)) == Sd.Word.cat(8n, 24n, a, bd) : Word(32n)};
-     %Equal.sym(Word(32n), Add(32n, Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, b, Z(16n))), Sd.Word.cat(8n, 24n, Z(8n), Sd.Word.cat(8n, 16n, Z(8n), cd))), Sd.Word.cat(8n, 24n, Z(8n), bd), e2) :
-       {Add(32n, Sd.Word.cat(8n, 24n, a, Z(24n)), _) == Sd.Word.cat(8n, 24n, a, bd) : Word(32n)};
-     low.add(8n, 24n, a, bd)))
+  %Equal.sym(U32, Sd.Byte.to_u32(a), U32{Sd.Word.cat(8n, Nu.n24(), a, Z(Nu.n24()))}, first(a)) : {U32.add(_, U32.add(U32.shln(Sd.Byte.to_u32(b), 8n), U32.add(U32.shln(Sd.Byte.to_u32(c), Nu.n16()), U32.shln(Sd.Byte.to_u32(d), Nu.n24())))) == Cat(a, b, c, d) : U32}
+  %Equal.sym(U32, U32.shln(Sd.Byte.to_u32(b), 8n), U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16())))}, second(b)) : {U32.add(U32{Sd.Word.cat(8n, Nu.n24(), a, Z(Nu.n24()))}, U32.add(_, U32.add(U32.shln(Sd.Byte.to_u32(c), Nu.n16()), U32.shln(Sd.Byte.to_u32(d), Nu.n24())))) == Cat(a, b, c, d) : U32}
+  %Equal.sym(U32, U32.shln(Sd.Byte.to_u32(c), Nu.n16()), U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0))}, third(c)) :
+    {U32.add(U32{Sd.Word.cat(8n, Nu.n24(), a, Z(Nu.n24()))}, U32.add(U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16())))}, U32.add(_, U32.shln(Sd.Byte.to_u32(d), Nu.n24())))) == Cat(a, b, c, d) : U32}
+  %Equal.sym(U32, U32.shln(Sd.Byte.to_u32(d), Nu.n24()), U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0))}, fourth(d)) :
+    {U32.add(U32{Sd.Word.cat(8n, Nu.n24(), a, Z(Nu.n24()))}, U32.add(U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16())))}, U32.add(U32{Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0))}, _))) == Cat(a, b, c, d) : U32}
+  +e1 = {Equal.trans(Word(Nu.n32()), Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0)), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0))), Sd.Word.cat(8n, Nu.n24(), Z(8n), Add(Nu.n24(), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0))), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd)),
+    high.add(8n, Nu.n24(), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0)),
+    Equal.cong(Word(Nu.n24()), Word(Nu.n32()), w => Sd.Word.cat(8n, Nu.n24(), Z(8n), w), Add(Nu.n24(), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0)), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd),
+      Equal.trans(Word(Nu.n24()), Add(Nu.n24(), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0)), Sd.Word.cat(8n, Nu.n16(), Z(8n), Add(Nu.n16(), c0, d0)), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd), high.add(8n, Nu.n16(), c0, d0),
+        Equal.cong(Word(Nu.n16()), Word(Nu.n24()), w => Sd.Word.cat(8n, Nu.n16(), Z(8n), w), Add(Nu.n16(), c0, d0), cd, low.add(8n, 8n, c, d))))) :
+    {Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0)), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0))) == Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd)) : Word(Nu.n32())}}
+  +e2 = {Equal.trans(Word(Nu.n32()), Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16()))), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd))), Sd.Word.cat(8n, Nu.n24(), Z(8n), Add(Nu.n24(), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16())), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd))), Sd.Word.cat(8n, Nu.n24(), Z(8n), bd),
+    high.add(8n, Nu.n24(), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16())), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd)),
+    Equal.cong(Word(Nu.n24()), Word(Nu.n32()), w => Sd.Word.cat(8n, Nu.n24(), Z(8n), w), Add(Nu.n24(), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16())), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd)), bd, low.add(8n, Nu.n16(), b, cd))) :
+    {Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16()))), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd))) == Sd.Word.cat(8n, Nu.n24(), Z(8n), bd) : Word(Nu.n32())}}
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), a, Z(Nu.n24())), Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16()))), Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0)), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0))))), Sd.Word.cat(8n, Nu.n24(), a, bd),
+    (%Equal.sym(Word(Nu.n32()), Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), c0)), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), d0))), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd)), e1) :
+       {Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), a, Z(Nu.n24())), Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16()))), _)) == Sd.Word.cat(8n, Nu.n24(), a, bd) : Word(Nu.n32())};
+     %Equal.sym(Word(Nu.n32()), Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), b, Z(Nu.n16()))), Sd.Word.cat(8n, Nu.n24(), Z(8n), Sd.Word.cat(8n, Nu.n16(), Z(8n), cd))), Sd.Word.cat(8n, Nu.n24(), Z(8n), bd), e2) :
+       {Add(Nu.n32(), Sd.Word.cat(8n, Nu.n24(), a, Z(Nu.n24())), _) == Sd.Word.cat(8n, Nu.n24(), a, bd) : Word(Nu.n32())};
+     low.add(8n, Nu.n24(), a, bd)))
 
-def number.cat(x: U32) -> {Cat(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, 16n)), Sd.Byte.from_u32(U32.shrn(x, 24n))) == x : U32}:
+def number.cat(x: U32) -> {Cat(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, Nu.n16())), Sd.Byte.from_u32(U32.shrn(x, Nu.n24()))) == x : U32}:
   match x:
     case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}: {==}
 
 # FACT: the 4 bytes of a number say it
-def number(+x: U32) -> {Sp.Number.of(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, 16n)), Sd.Byte.from_u32(U32.shrn(x, 24n))) == x : U32}:
-  Equal.trans(U32, Sp.Number.of(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, 16n)), Sd.Byte.from_u32(U32.shrn(x, 24n))), Cat(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, 16n)), Sd.Byte.from_u32(U32.shrn(x, 24n))), x,
-    cat.is(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, 16n)), Sd.Byte.from_u32(U32.shrn(x, 24n))), number.cat(x))
+def number(+x: U32) -> {Sp.Number.of(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, Nu.n16())), Sd.Byte.from_u32(U32.shrn(x, Nu.n24()))) == x : U32}:
+  Equal.trans(U32, Sp.Number.of(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, Nu.n16())), Sd.Byte.from_u32(U32.shrn(x, Nu.n24()))), Cat(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, Nu.n16())), Sd.Byte.from_u32(U32.shrn(x, Nu.n24()))), x,
+    cat.is(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.shrn(x, 8n)), Sd.Byte.from_u32(U32.shrn(x, Nu.n16())), Sd.Byte.from_u32(U32.shrn(x, Nu.n24()))), number.cat(x))
 
 # Pieces
 # ------
@@ -115,7 +116,7 @@ def number(+x: U32) -> {Sp.Number.of(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.s
 def Short(p: Lk.Piece) -> Data:
   match p:
     case H.Piece{+k, _, bs}:
-      K.P2({Sd.Byte.to_u32(Sd.Byte.from_u32(k)) == k : U32}, Yes(N.fits(32n, List.length(&2, Word(8n), bs))))
+      K.P2({Sd.Byte.to_u32(Sd.Byte.from_u32(k)) == k : U32}, Yes(N.fits(Nu.n32(), List.length(&2, Word(8n), bs))))
 
 def All.short(ps: Pieces()) -> Data:
   match ps:
@@ -128,16 +129,16 @@ def Read(+m: Nat, +k: U32, +i: U32, +z: U32, +rest: Sp.Bytes()) -> Pieces():
 
 def read.is(+m: Nat, +k: Word(8n), +i: U32, +z: U32, +rest: Sp.Bytes()) ->
   {Sp.Pieces.read(1n+m, Con{k, Lk.Put.number(i, Lk.Put.number(z, rest))}) ==
-    Read(m, Sd.Byte.to_u32(k), Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, 16n)), Sd.Byte.from_u32(U32.shrn(i, 24n))),
-      Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), rest) : Pieces()}:
+    Read(m, Sd.Byte.to_u32(k), Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, Nu.n16())), Sd.Byte.from_u32(U32.shrn(i, Nu.n24()))),
+      Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, Nu.n16())), Sd.Byte.from_u32(U32.shrn(z, Nu.n24()))), rest) : Pieces()}:
   {==}
 
 def read.now(+m: Nat, +k: Word(8n), +i: U32, +z: U32, +rest: Sp.Bytes()) -> {Sp.Pieces.read(1n+m, Con{k, Lk.Put.number(i, Lk.Put.number(z, rest))}) == Read(m, Sd.Byte.to_u32(k), i, z, rest) : Pieces()}:
-  Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Con{k, Lk.Put.number(i, Lk.Put.number(z, rest))}), Read(m, Sd.Byte.to_u32(k), Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, 16n)), Sd.Byte.from_u32(U32.shrn(i, 24n))),
-      Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), rest), Read(m, Sd.Byte.to_u32(k), i, z, rest), read.is(m, k, i, z, rest),
-    (%Equal.sym(U32, Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, 16n)), Sd.Byte.from_u32(U32.shrn(i, 24n))), i, number(i)) :
-       {Read(m, Sd.Byte.to_u32(k), _, Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), rest) == Read(m, Sd.Byte.to_u32(k), i, z, rest) : Pieces()};
-     %Equal.sym(U32, Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), z, number(z)) :
+  Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Con{k, Lk.Put.number(i, Lk.Put.number(z, rest))}), Read(m, Sd.Byte.to_u32(k), Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, Nu.n16())), Sd.Byte.from_u32(U32.shrn(i, Nu.n24()))),
+      Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, Nu.n16())), Sd.Byte.from_u32(U32.shrn(z, Nu.n24()))), rest), Read(m, Sd.Byte.to_u32(k), i, z, rest), read.is(m, k, i, z, rest),
+    (%Equal.sym(U32, Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, Nu.n16())), Sd.Byte.from_u32(U32.shrn(i, Nu.n24()))), i, number(i)) :
+       {Read(m, Sd.Byte.to_u32(k), _, Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, Nu.n16())), Sd.Byte.from_u32(U32.shrn(z, Nu.n24()))), rest) == Read(m, Sd.Byte.to_u32(k), i, z, rest) : Pieces()};
+     %Equal.sym(U32, Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, Nu.n16())), Sd.Byte.from_u32(U32.shrn(z, Nu.n24()))), z, number(z)) :
        {Read(m, Sd.Byte.to_u32(k), i, _, rest) == Read(m, Sd.Byte.to_u32(k), i, z, rest) : Pieces()};
      {==}))
 

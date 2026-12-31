@@ -20,6 +20,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The work with the core that stays
 # =================================
@@ -203,7 +204,7 @@ def pay_by(r: V.Run, +t: V.Tried, +i: D.Instance, +names: Ctx.Marks(), +over: Ct
   G(V.Work.pay(r, t, i, names, over, qs, again, st)):
   match r hr:
     case V.Run{+j, 1n+(1n++left)} Sp.And{hj, fits}:
-      k((V.Work.run{t, V.Run{j, 1n+left}}, st), Sp.And{h, Sp.And{hj, N.fits.pred(32n, 1n+left, fits)}}, G.same(t), hs, sf)
+      k((V.Work.run{t, V.Run{j, 1n+left}}, st), Sp.And{h, Sp.And{hj, N.fits.pred(Nu.n32(), 1n+left, fits)}}, G.same(t), hs, sf)
     case V.Run{+j, 1n} Sp.And{hj, _}:
       ran_by(V.Job.stays(j), j, t, i, st, {==}, hj, h, hs, sf, ew, y => G(V.Work.ran(y, i, names, over, qs, again)), y => ht => g => hs2 => sf2 => work_ran(y, t, i, names, over, qs, again, ht, g, hs2, sf2, G, k))
     case V.Run{+j, 0n} Sp.And{hj, _}:

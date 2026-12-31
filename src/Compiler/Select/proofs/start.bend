@@ -9,6 +9,7 @@ import ../../Runtime/impl.bend as Rt
 import ../../../Shared/proofs/kit.bend as K
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/program.bend as Rup
+import ../../../Shared/proofs/nums.bend as Nu
 
 # two lists have the same words, one by one: this takes one field at a time out of Start.regs,
 # without counting it
@@ -55,6 +56,6 @@ def regs.main(~memory: Rt.Layout) -> {Rup.Start.regs(~memory) == Gc.Regs.words(G
   same.eq(Rup.Start.regs(~memory), Gc.Regs.words(Gc.Start.regs(memory)), regs.of(~memory, memory, {==}))
 
 # the most pages of a memory, as the laws of Select and those of the heap have it
-def pages.most() -> {U32.to_nat(Gc.Pages.most()) == 65536n : Nat}:
-  %{{==} : {65536 == Gc.Pages.most() : U32}} : {U32.to_nat(_) == 65536n : Nat}
+def pages.most() -> {U32.to_nat(Gc.Pages.most()) == Nu.n65536() : Nat}:
+  %{{==} : {65536 == Gc.Pages.most() : U32}} : {U32.to_nat(_) == Nu.n65536() : Nat}
   K.most.number()

@@ -30,17 +30,18 @@ import ./num_at.bend as At
 import ./num_members.bend as Me
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../shared/parts.bend as Pt
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Numbers that are there
 # ----------------------
 
 
-def fits.more(+n: Nat, h: {N.fits(27n, n) == True{} : Bool}) -> {N.fits(32n, n) == True{} : Bool}:
-  N.fits.more(27n, 5n, n, h)
+def fits.more(+n: Nat, h: {N.fits(Nu.n27(), n) == True{} : Bool}) -> {N.fits(Nu.n32(), n) == True{} : Bool}:
+  N.fits.more(Nu.n27(), 5n, n, h)
 
 # there are fewer than 2^32 numbers
-def total.fits(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +g: W.Good(deep, l), +w: W.Fits(deep, l), +fits: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(32n, P.Total(W.All(deep, l))) == True{} : Bool}:
-  %W.size(deep, l, dp, g, w) : {N.fits(32n, _) == True{} : Bool}
+def total.fits(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +g: W.Good(deep, l), +w: W.Fits(deep, l), +fits: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(Nu.n32(), P.Total(W.All(deep, l))) == True{} : Bool}:
+  %W.size(deep, l, dp, g, w) : {N.fits(Nu.n32(), _) == True{} : Bool}
   fits.more(Lk.Linked.size(l), Fi.fits.size(l, fits))
 
 # The runtime
@@ -70,7 +71,7 @@ def runtime.at(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +g: G.Reg(), +rt: 
     (%Equal.sym(F.Fns(), Lk.Home.funcs(i, rt, Nil{}), F.Fns.of(Lk.Obj.bodies(rt), i, 0n, Nil{}), F.home.funcs(i, rt, Nil{})) : {List.get(&2, Nb.Slot, Nb.Slots.of(Lk.Funcs.slots(_, fr), s), u) == Some{Nb.Slot.fn{i, u, b}} : Maybe<&2, Nb.Slot>};
      funcs.get(Lk.Obj.bodies(rt), u, i, 0n, fr, s, b, fn))) : {List.get(&2, Nb.Slot, Nb.Parts.slots(W.All(deep, l)), u) == Some{Nb.Slot.fn{i, u, b}} : Maybe<&2, Nb.Slot>}}
   +lt = {(%P.len(W.All(deep, l)) : {Nat.is_lt(u, _) == True{} : Bool}; Ls.get.lt(Nb.Slot, Nb.Parts.slots(W.All(deep, l)), u, Nb.Slot.fn{i, u, b}, at)) : {Nat.is_lt(u, P.Total(W.All(deep, l))) == True{} : Bool}}
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(u)), u, U321.to.from(u, N.fits.le(32n, u, P.Total(W.All(deep, l)), K.lt.weak(u, P.Total(W.All(deep, l)), lt), f))) : {List.get(&2, Nb.Slot, Nb.Parts.slots(W.All(deep, l)), _) == Some{Nb.Slot.fn{i, u, b}} : Maybe<&2, Nb.Slot>}
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(u)), u, U321.to.from(u, N.fits.le(Nu.n32(), u, P.Total(W.All(deep, l)), K.lt.weak(u, P.Total(W.All(deep, l)), lt), f))) : {List.get(&2, Nb.Slot, Nb.Parts.slots(W.All(deep, l)), _) == Some{Nb.Slot.fn{i, u, b}} : Maybe<&2, Nb.Slot>}
   at
 
 # The homes
@@ -96,19 +97,19 @@ def count.le(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G
       count.if(G.cmp(G.Key(h), Pt.Part{i, p}), i, p, o, rest, h, e, q => count.le(rest, h, o, q))
 
 # so the number of a function in its home is small
-def number.small(-deep: Nat, +l: Lk.Linked, +g: G.Reg(), +i: Nt.Home, +o: Ob.Obj, +u: Nat, +b: Ob.Body, +fits: {Lk.Linked.fits(l) == True{} : Bool}, +h: St.Paged(deep, g, l), +e: {G.Get(g, i) == Some{o} : G.Obj()}, +fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}) -> {N.fits(32n, u) == True{} : Bool}:
+def number.small(-deep: Nat, +l: Lk.Linked, +g: G.Reg(), +i: Nt.Home, +o: Ob.Obj, +u: Nat, +b: Ob.Body, +fits: {Lk.Linked.fits(l) == True{} : Bool}, +h: St.Paged(deep, g, l), +e: {G.Get(g, i) == Some{o} : G.Obj()}, +fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}) -> {N.fits(Nu.n32(), u) == True{} : Bool}:
   (ec, _) = h
   +c = Lk.Linked.count(l)
   +lt = {(%E.count.len(o) : {Nat.is_lt(u, _) == True{} : Bool}; Ls.get.lt(Ob.Body, Lk.Obj.bodies(o), u, b, fn)) : {Nat.is_lt(u, Lk.Obj.count(o)) == True{} : Bool}}
-  N.fits.pred(32n, u, fits.more(1n+u, N.fits.le(27n, 1n+u, c, K.le.trans(1n+u, Lk.Obj.count(o), c, K.lt.le(u, Lk.Obj.count(o), lt), (%Equal.sym(Nat, c, St.Count(g), ec) : {Nat.is_le(Lk.Obj.count(o), _) == True{} : Bool}; count.le(g, i, o, e))), Fi.fits.count(l, fits))))
+  N.fits.pred(Nu.n32(), u, fits.more(1n+u, N.fits.le(Nu.n27(), 1n+u, c, K.le.trans(1n+u, Lk.Obj.count(o), c, K.lt.le(u, Lk.Obj.count(o), lt), (%Equal.sym(Nat, c, St.Count(g), ec) : {Nat.is_le(Lk.Obj.count(o), _) == True{} : Bool}; count.le(g, i, o, e))), Fi.fits.count(l, fits))))
 
 # a function that is there is at its number
-def place(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +f: {N.fits(32n, P.Total(W.All(deep, l))) == True{} : Bool}, t: At.There(St.Parts.where(W.All(deep, l), z), 0n, P.Total(W.All(deep, l)), Nb.Parts.slots(W.All(deep, l)), z)) ->
+def place(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +f: {N.fits(Nu.n32(), P.Total(W.All(deep, l))) == True{} : Bool}, t: At.There(St.Parts.where(W.All(deep, l), z), 0n, P.Total(W.All(deep, l)), Nb.Parts.slots(W.All(deep, l)), z)) ->
   {List.get(&2, Nb.Slot, Nb.Parts.slots(W.All(deep, l)), U32.to_nat(Maybe.default(&2, U32, St.Parts.where(W.All(deep, l), z), 0))) == Some{Nb.Slot.fn{F.H(z), F.U(z), F.B(z)}} : Maybe<&2, Nb.Slot>}:
   match t:
     case Tuple{+k, Tuple{e, Tuple{+lt, g}}}:
       %Equal.sym(Maybe<&2, U32>, St.Parts.where(W.All(deep, l), z), Some{L.U(k)}, e) : {List.get(&2, Nb.Slot, Nb.Parts.slots(W.All(deep, l)), U32.to_nat(Maybe.default(&2, U32, _, 0))) == Some{Nb.Slot.fn{F.H(z), F.U(z), F.B(z)}} : Maybe<&2, Nb.Slot>}
-      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, N.fits.le(32n, k, P.Total(W.All(deep, l)), K.lt.weak(k, P.Total(W.All(deep, l)), lt), f))) : {List.get(&2, Nb.Slot, Nb.Parts.slots(W.All(deep, l)), _) == Some{Nb.Slot.fn{F.H(z), F.U(z), F.B(z)}} : Maybe<&2, Nb.Slot>}
+      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, N.fits.le(Nu.n32(), k, P.Total(W.All(deep, l)), K.lt.weak(k, P.Total(W.All(deep, l)), lt), f))) : {List.get(&2, Nb.Slot, Nb.Parts.slots(W.All(deep, l)), _) == Some{Nb.Slot.fn{F.H(z), F.U(z), F.B(z)}} : Maybe<&2, Nb.Slot>}
       g
 
 # FACT: the function u of a home of ps is at the number of its first slot

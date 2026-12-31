@@ -9,6 +9,7 @@ import ./conv_sucs.bend as Cs
 import ./store_loose.bend as Lo
 import ./top_nums.bend as Tn
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What is left of a price that is paid in two parts
 # =================================================
@@ -119,7 +120,7 @@ def n(x: U32) -> Nat:
 def le_is(x: U32, y: U32) -> {U32.is_le(x, y) == Nat.is_le(n(x), n(y)) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_le(c), U32.cmp(x, y), Nat.cmp(n(x), n(y)), Na.cmp.to(x, y))
 
-def add_is(+x: U32, +y: U32, +h: Bo.True(N.fits(32n, Nat.add(n(x), n(y))))) -> {n(U32.add(x, y)) == Nat.add(n(x), n(y)) : Nat}:
+def add_is(+x: U32, +y: U32, +h: Bo.True(N.fits(Nu.n32(), Nat.add(n(x), n(y))))) -> {n(U32.add(x, y)) == Nat.add(n(x), n(y)) : Nat}:
   +s = Nat.add(n(x), n(y))
   %Tn.u_nat(x) : {n(U32.add(_, y)) == s : Nat}
   %Tn.u_nat(y) : {n(U32.add(U.U(n(x)), _)) == s : Nat}
@@ -141,9 +142,9 @@ def no_need(+p: U32, +q: U32, +f: U32, h: Bo.False(U32.is_le(T.U32.less(p, q), f
   %le_is(T.U32.less(p, q), f) : Bo.False(_)
   h
 
-def paid_fits(+p: U32, +q: U32, +f: U32, h: Bo.False(U32.is_le(T.U32.less(p, q), f))) -> Bo.True(N.fits(32n, Nat.add(n(q), n(f)))):
-  N.fits.le(32n, Nat.add(n(q), n(f)), Mg.Most(n(p), n(q)), paid_low(n(p), n(q), n(f), no_need(p, q, f, h)),
-    (%Lo.max(p, q) : Bo.True(N.fits(32n, _)); Na.to.fits(U32.max(p, q))))
+def paid_fits(+p: U32, +q: U32, +f: U32, h: Bo.False(U32.is_le(T.U32.less(p, q), f))) -> Bo.True(N.fits(Nu.n32(), Nat.add(n(q), n(f)))):
+  N.fits.le(Nu.n32(), Nat.add(n(q), n(f)), Mg.Most(n(p), n(q)), paid_low(n(p), n(q), n(f), no_need(p, q, f, h)),
+    (%Lo.max(p, q) : Bo.True(N.fits(Nu.n32(), _)); Na.to.fits(U32.max(p, q))))
 
 # the need before is f and the need after
 def need_after(+p: U32, +q: U32, +f: U32, +h: Bo.False(U32.is_le(T.U32.less(p, q), f))) -> {n(T.U32.less(p, q)) == Nat.add(n(f), n(T.U32.less(p, U32.add(q, f)))) : Nat}:
@@ -180,14 +181,14 @@ def left_after(+p: U32, +q: U32, +f: U32, +g: U32, +k: U32, +ek: Sum(k, f, g), +
 
 # when k is not enough either, all of k is paid
 def paid_after(+p: U32, +q: U32, +f: U32, +g: U32, +k: U32, +ek: Sum(k, f, g), +h: Bo.False(U32.is_le(T.U32.less(p, q), f)), +hk: Bo.False(U32.is_le(T.U32.less(p, q), k))) -> {U32.add(U32.add(q, f), g) == U32.add(q, k) : U32}:
-  +w : Bo.True(N.fits(32n, Nat.add(n(q), n(k)))) = paid_fits(p, q, k, hk)
+  +w : Bo.True(N.fits(Nu.n32(), Nat.add(n(q), n(k)))) = paid_fits(p, q, k, hk)
   +e : {Nat.add(n(U32.add(q, f)), n(g)) == Nat.add(n(q), n(k)) : Nat} =
     (%Equal.sym(Nat, n(U32.add(q, f)), Nat.add(n(q), n(f)), add_is(q, f, paid_fits(p, q, f, h))) : {Nat.add(_, n(g)) == Nat.add(n(q), n(k)) : Nat};
      %Equal.sym(Nat, n(k), Nat.add(n(f), n(g)), ek) : {Nat.add(Nat.add(n(q), n(f)), n(g)) == Nat.add(n(q), _) : Nat};
      K.add.assoc(n(q), n(f), n(g)))
   Tn.to_inj(U32.add(U32.add(q, f), g), U32.add(q, k),
     Equal.trans(Nat, n(U32.add(U32.add(q, f), g)), Nat.add(n(U32.add(q, f)), n(g)), n(U32.add(q, k)),
-      add_is(U32.add(q, f), g, (%Equal.sym(Nat, Nat.add(n(U32.add(q, f)), n(g)), Nat.add(n(q), n(k)), e) : Bo.True(N.fits(32n, _)); w)),
+      add_is(U32.add(q, f), g, (%Equal.sym(Nat, Nat.add(n(U32.add(q, f)), n(g)), Nat.add(n(q), n(k)), e) : Bo.True(N.fits(Nu.n32(), _)); w)),
       Equal.trans(Nat, Nat.add(n(U32.add(q, f)), n(g)), Nat.add(n(q), n(k)), n(U32.add(q, k)), e, Equal.sym(Nat, n(U32.add(q, k)), Nat.add(n(q), n(k)), add_is(q, k, w)))))
 
 # A price that f is enough for

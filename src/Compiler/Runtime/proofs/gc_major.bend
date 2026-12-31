@@ -39,6 +39,7 @@ import ./gc_funs.bend as Fu
 import ./gc_num.bend as Nm
 import ./gc_marks.bend as Mk
 import ./gc_young.bend as Yo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # the code c ends a collection that started with the engine g
 def Ends(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
@@ -186,8 +187,8 @@ def major.low(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: L
 # The old space after the slide
 # -----------------------------
 
-def kept.sum(+u: Nat, +t: Nat, +top: Nat, +w: Nat, +n: Nat, +l: Nat, +e: Sp.Le(Nat.add(t, u), top), +le: Sp.Le(top, Nat.add(w, Nat.add(n, t))), +hw: Sp.Le(w, l), +hn: Sp.Le(n, 40n)) -> Sp.Le(u, Nat.add(40n, l)):
-  L.le.less(t, u, Nat.add(40n, l), L.lin([u, t, top, w, n, l], L.P{L.V{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{40n}, L.V{5n}}}, [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{1n}}}}, L.F{L.V{3n}, L.V{5n}}, L.F{L.V{4n}, L.C{40n}}],
+def kept.sum(+u: Nat, +t: Nat, +top: Nat, +w: Nat, +n: Nat, +l: Nat, +e: Sp.Le(Nat.add(t, u), top), +le: Sp.Le(top, Nat.add(w, Nat.add(n, t))), +hw: Sp.Le(w, l), +hn: Sp.Le(n, Nu.n40())) -> Sp.Le(u, Nat.add(Nu.n40(), l)):
+  L.le.less(t, u, Nat.add(Nu.n40(), l), L.lin([u, t, top, w, n, l], L.P{L.V{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{Nu.n40()}, L.V{5n}}}, [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{1n}}}}, L.F{L.V{3n}, L.V{5n}}, L.F{L.V{4n}, L.C{Nu.n40()}}],
     (e, (le, (hw, (hn, Unit{})))), {==}))
 
 # all cells are young; or the memory up to end is there to collect all of them later, with a
@@ -213,7 +214,7 @@ def Low.bound(+y: Rt.Layout, +lq: Sp.Lim, +g: Hp.Eng, +a: Nat, +b: Nat, +u: Nat,
 
 # the bounds of a run hold for the new Reg.full
 def bound.full(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +xs: Sp.Tree, +a: Nat, +t: Nat, +top: Nat, +b: Nat, +u: Nat, bd: Re.Bound(y, lq, g, full), k: Sp.Lim.asks(lq, xs, a), eb: {b == Rt.Layout.old(y) : Nat}, +e: Sp.Le(Nat.add(t, u), top),
-  +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), 40n), +end: Nat) -> Low.bound(y, lq, g, a, b, u, Far(y, b, u), end):
+  +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), Nu.n40()), +end: Nat) -> Low.bound(y, lq, g, a, b, u, Far(y, b, u), end):
   match lq bd k:
     case Sp.Lim.none{} _ _:
       (Unit{}, Unit{})
@@ -234,7 +235,7 @@ def bound.later(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +a: Nat, +t: 
       (d, Inr{Rm.ready.le(y, Nat.add(a, Nat.add(u, b)), Nat.add(a, t), end, end, r, K.le.mono(a, Nat.add(u, b), t, ub), K.le.refl(end))})
 
 def bound.low(eq: Bool, +y: Rt.Layout, +lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +xs: Sp.Tree, +a: Nat, +t: Nat, +top: Nat, +b: Nat, +u: Nat, +end: Nat, bd: Re.Bound(y, lq, g, full), k: Sp.Lim.asks(lq, xs, a), lt: Later(y, lq, b, a, t, end), +same: {Nat.is_eq(b, Rt.Layout.old(y)) == eq : Bool},
-  +e: Sp.Le(Nat.add(t, u), top), +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), 40n), +ub: Sp.Le(Nat.add(u, b), t)) -> Low.bound(y, lq, g, a, b, u, Bool.pick(Nat, eq, Far(y, b, u), full), end):
+  +e: Sp.Le(Nat.add(t, u), top), +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), Nu.n40()), +ub: Sp.Le(Nat.add(u, b), t)) -> Low.bound(y, lq, g, a, b, u, Bool.pick(Nat, eq, Far(y, b, u), full), end):
   match eq:
     case True{}:
       bound.full(y, lq, g, full, xs, a, t, top, b, u, bd, k, K.eq.nat(b, Rt.Layout.old(y), same), e, le, few, end)
@@ -258,7 +259,7 @@ def Low.rest(+y: Rt.Layout, +b: Nat, +u: Nat, +full: Nat, +end: Nat, +next: Nt.W
   Rm.Rest{Nt.Wd.adr{b}, Nt.Wd.adr{Wide(y, b, u)}, Nat.add(u, b), Full.of(y, b, u, full), end, next}
 
 def rest.low(+y: Rt.Layout, +lq: Sp.Lim, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +t: Nat, +b: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +ok: En.Engine(g),
-  +bt: Sp.Le(b, t), +shut: Yo.Shut(rest, Rt.Layout.old(y), b), +fit: Sp.Spots.fit(ns, Nat.add(Sp.Tree.count(xs), t), top), +te: Sp.Le(top, end), +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), 40n),
+  +bt: Sp.Le(b, t), +shut: Yo.Shut(rest, Rt.Layout.old(y), b), +fit: Sp.Spots.fit(ns, Nat.add(Sp.Tree.count(xs), t), top), +te: Sp.Le(top, end), +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), Nu.n40()),
   +bd: Re.Bound(y, lq, g, full), +k: Sp.Lim.asks(lq, xs, a), +lt: Later(y, lq, b, a, t, end), +ub: Sp.Le(Nat.add(Nat.sub(top, t), b), t)) ->
   Rm.Rest.is(y, Low.rest(y, b, Nat.sub(top, t), full, end, next), lq, g, Kp.app(Lw.Shift.spots(Nat.sub(t, b), ns), rest), b, xs, a):
   +n = Sp.Tree.count(xs)
@@ -301,10 +302,10 @@ def flat.low(+m: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +a: Nat, +fl: Nt.Wd, two
 
 # the trees xs of the roots, a words of room, in a linked program, within the bounds of lq
 def Good(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat) -> Data:
-  Sp.And(Sp.Layout.fine(y), Sp.And(Sp.Funs.in(Rt.Runtime.funs.of(y), fs), Sp.And(Sp.Le(Sp.Tree.count(xs), 40n), Sp.And(Sp.Lim.asks(lq, xs, a), Sp.Le(a, U32.to_nat(Sp.Ask.most()))))))
+  Sp.And(Sp.Layout.fine(y), Sp.And(Sp.Funs.in(Rt.Runtime.funs.of(y), fs), Sp.And(Sp.Le(Sp.Tree.count(xs), Nu.n40()), Sp.And(Sp.Lim.asks(lq, xs, a), Sp.Le(a, U32.to_nat(Sp.Ask.most()))))))
 
 # for a variable a: Bend would count for a sum
-def good.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, fine: Sp.Layout.fine(y), linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), few: Sp.Le(Sp.Tree.count(xs), 40n), asks: Sp.Lim.asks(lq, xs, a), ask: Sp.Le(a, U32.to_nat(Sp.Ask.most()))) ->
+def good.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, fine: Sp.Layout.fine(y), linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), few: Sp.Le(Sp.Tree.count(xs), Nu.n40()), asks: Sp.Lim.asks(lq, xs, a), ask: Sp.Le(a, U32.to_nat(Sp.Ask.most()))) ->
   Good(y, lq, fs, xs, a):
   (fine, (linked, (few, (asks, ask))))
 
@@ -318,7 +319,7 @@ def good.linked(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree,
 
 def fine.start(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(4n, Rt.Layout.start(y)):
   (a, _) = fine
-  K.le.trans(4n, 32n, Rt.Layout.start(y), {==}, a)
+  K.le.trans(4n, Nu.n32(), Rt.Layout.start(y), {==}, a)
 
 def fine.spare(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)):
   (_, (_, (a, _))) = fine
@@ -415,13 +416,13 @@ def Code.major(+y: Rt.Layout) -> Nt.Ins:
 def Major.arg(+n: Nat, +t: Nat, +b: Nat) -> Nat:
   Nat.add(Nat.sub(t, b), Nat.add(n, t))
 
-def ask.few(+n: Nat, +l: U32, +few: Sp.Le(n, 40n), ok: {U32.is_le(40, l) == True{} : Bool}) -> Sp.Le(n, U32.to_nat(l)):
+def ask.few(+n: Nat, +l: U32, +few: Sp.Le(n, Nu.n40()), ok: {U32.is_le(40, l) == True{} : Bool}) -> Sp.Le(n, U32.to_nat(l)):
   K.le.trans(n, U32.to_nat(40), U32.to_nat(l), few, Nm.lit.le(40, l, ok))
 
-def roots.fit(+n: Nat, +t: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, 40n), +te: Sp.Le(t, end)) -> {Nt.Nat.fits(Nat.add(n, t)) == True{} : Bool}:
+def roots.fit(+n: Nat, +t: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, Nu.n40()), +te: Sp.Le(t, end)) -> {Nt.Nat.fits(Nat.add(n, t)) == True{} : Bool}:
   Ft.near(Nat.add(n, t), end, c, Rm.room.two(n, t, end, U32.to_nat(Sp.Ask.most()), ask.few(n, Sp.Ask.most(), few, {==}), te))
 
-def major.exp(+n: Nat, +t: Nat, +b: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, 40n), +te: Sp.Le(t, end), +bt: Sp.Le(b, t)) ->
+def major.exp(+n: Nat, +t: Nat, +b: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, Nu.n40()), +te: Sp.Le(t, end), +bt: Sp.Le(b, t)) ->
   {Nt.Wds.cons(Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{t}, Nt.Wd.num{n}), Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{t}, Nt.Wd.adr{b})), Some{Nil{}}) == Some{[Nt.Wd.adr{Major.arg(n, t, b)}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   +d = Nat.sub(t, b)
   +de = K.le.trans(d, t, end, Sl.sub.le(t, b, bt), te)

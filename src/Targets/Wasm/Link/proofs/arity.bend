@@ -21,6 +21,7 @@ import ../../shared/proofs/inst.bend as In
 import ./fits.bend as Fi
 import ./state.bend as Sa
 import ./world.bend as Wl
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Us() -> Data:
   List<&2, U32>
@@ -122,30 +123,30 @@ def count.get(n: Nat, i: Nat, +j: Nat, l: {Nat.is_lt(i, n) == True{} : Bool}) ->
       count.get(p, d, 1n+j, l)
 
 # the type of k words has its own index
-def index(+w: Nat, +k: Nat, +hw: {N.fits(32n, 2n+w) == True{} : Bool}, +l: {Nat.is_lt(k, w) == True{} : Bool}) -> {Ex.Wasm.at(U32, Count(2n+w, 0n), Em.Type.words(k)) == Some{U.U(2n+k)} : Maybe<&2, U32>}:
+def index(+w: Nat, +k: Nat, +hw: {N.fits(Nu.n32(), 2n+w) == True{} : Bool}, +l: {Nat.is_lt(k, w) == True{} : Bool}) -> {Ex.Wasm.at(U32, Count(2n+w, 0n), Em.Type.words(k)) == Some{U.U(2n+k)} : Maybe<&2, U32>}:
   %Equal.sym(U32, Em.Type.words(k), U.U(2n+k), Fi.type.nat(k)) : {Ex.Wasm.at(U32, Count(2n+w, 0n), _) == Some{U.U(2n+k)} : Maybe<&2, U32>}
-  Equal.trans(Maybe<&2, U32>, Ex.Wasm.at(U32, Count(2n+w, 0n), U.U(2n+k)), List.get(&2, U32, Count(2n+w, 0n), 2n+k), Some{U.U(2n+k)}, I.at(U32, Count(2n+w, 0n), 2n+k, N.fits.le(32n, 2n+k, 2n+w, K.lt.weak(k, w, l), hw)),
+  Equal.trans(Maybe<&2, U32>, Ex.Wasm.at(U32, Count(2n+w, 0n), U.U(2n+k)), List.get(&2, U32, Count(2n+w, 0n), 2n+k), Some{U.U(2n+k)}, I.at(U32, Count(2n+w, 0n), 2n+k, N.fits.le(Nu.n32(), 2n+k, 2n+w, K.lt.weak(k, w, l), hw)),
     (%K.add.zero(2n+k) : {List.get(&2, U32, Count(2n+w, 0n), 2n+k) == Some{U.U(_)} : Maybe<&2, U32>}; count.get(2n+w, 2n+k, 0n, l) : {List.get(&2, U32, Count(2n+w, 0n), 2n+k) == Some{U.U(2n+k)} : Maybe<&2, U32>}))
 
-def eq.nat(+a: Nat, +b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fits(32n, b) == True{} : Bool}) -> {U32.is_eq(U.U(a), U.U(b)) == Nat.is_eq(a, b) : Bool}:
+def eq.nat(+a: Nat, +b: Nat, +ha: {N.fits(Nu.n32(), a) == True{} : Bool}, +hb: {N.fits(Nu.n32(), b) == True{} : Bool}) -> {U32.is_eq(U.U(a), U.U(b)) == Nat.is_eq(a, b) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), U32.cmp(U.U(a), U.U(b)), Nat.cmp(a, b), U.cmp(a, b, ha, hb))
 
 # Functions
 # ---------
 
 # the module with the functions gs
-def Fx(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, lim: Word(64n), bits: List<&2, Bool>) -> Ex.Wasm.Fixed:
+def Fx(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, lim: Word(Nu.n64()), bits: List<&2, Bool>) -> Ex.Wasm.Fixed:
   In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits)
 
-def arity(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +k: Nat, +m: Nat, +hw: {N.fits(32n, 2n+w) == True{} : Bool}, +hk: {Nat.is_lt(k, w) == True{} : Bool}, +hm: {Nat.is_lt(m, w) == True{} : Bool}) ->
+def arity(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(Nu.n64()), -bits: List<&2, Bool>, +k: Nat, +m: Nat, +hw: {N.fits(Nu.n32(), 2n+w) == True{} : Bool}, +hk: {Nat.is_lt(k, w) == True{} : Bool}, +hm: {Nat.is_lt(m, w) == True{} : Bool}) ->
   Wl.Arity(Fx(w, gs, a, r, ns, lim, bits), k, m):
   +all = It.Tys.types(Mp.Types(w))
   %Equal.sym(Us(), Vd.Wasm.valid.canon(all, all, Nil{}, 0), Count(2n+w, 0n), canon.all(w)) : {Ex.Wasm.is_same(_, Em.Type.words(k), Em.Type.words(m)) == Nat.is_eq(k, m) : Bool}
   %Equal.sym(Maybe<&2, U32>, Ex.Wasm.at(U32, Count(2n+w, 0n), Em.Type.words(k)), Some{U.U(2n+k)}, index(w, k, hw, hk)) : {Ex.Wasm.is_same.of(_, Ex.Wasm.at(U32, Count(2n+w, 0n), Em.Type.words(m))) == Nat.is_eq(k, m) : Bool}
   %Equal.sym(Maybe<&2, U32>, Ex.Wasm.at(U32, Count(2n+w, 0n), Em.Type.words(m)), Some{U.U(2n+m)}, index(w, m, hw, hm)) : {Ex.Wasm.is_same.of(Some{U.U(2n+k)}, _) == Nat.is_eq(k, m) : Bool}
-  eq.nat(2n+k, 2n+m, N.fits.le(32n, 2n+k, 2n+w, K.lt.weak(k, w, hk), hw), N.fits.le(32n, 2n+m, 2n+w, K.lt.weak(m, w, hm), hw))
+  eq.nat(2n+k, 2n+m, N.fits.le(Nu.n32(), 2n+k, 2n+w, K.lt.weak(k, w, hk), hw), N.fits.le(Nu.n32(), 2n+m, 2n+w, K.lt.weak(m, w, hm), hw))
 
-def upto(d: Nat, +w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +k: Nat, +m: Nat, +hw: {N.fits(32n, 2n+w) == True{} : Bool}, +hk: {Nat.is_lt(k, w) == True{} : Bool}, +hm: {Nat.is_lt(Nat.add(d, m), w) == True{} : Bool}) ->
+def upto(d: Nat, +w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(Nu.n64()), -bits: List<&2, Bool>, +k: Nat, +m: Nat, +hw: {N.fits(Nu.n32(), 2n+w) == True{} : Bool}, +hk: {Nat.is_lt(k, w) == True{} : Bool}, +hm: {Nat.is_lt(Nat.add(d, m), w) == True{} : Bool}) ->
   Wl.Upto(d, Fx(w, gs, a, r, ns, lim, bits), k, m):
   match d:
     case 0n:
@@ -155,7 +156,7 @@ def upto(d: Nat, +w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, W
         upto(e, w, gs, a, r, ns, lim, bits, k, 1n+m, hw, hk, (%Equal.sym(Nat, Nat.add(e, 1n+m), 1n+Nat.add(e, m), K.add.succ(e, m)) : {Nat.is_lt(_, w) == True{} : Bool}; hm : {Nat.is_lt(Nat.add(e, 1n+m), w) == True{} : Bool})))
 
 # the functions fs take fewer than w words
-def kinds(fs: List<&2, Nt.Fun>, +w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +k: Nat, +hw: {N.fits(32n, 2n+w) == True{} : Bool}, +hk: {Nat.is_lt(k, w) == True{} : Bool}, +hb: {Fi.Below(fs, w) == True{} : Bool}) ->
+def kinds(fs: List<&2, Nt.Fun>, +w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(Nu.n64()), -bits: List<&2, Bool>, +k: Nat, +hw: {N.fits(Nu.n32(), 2n+w) == True{} : Bool}, +hk: {Nat.is_lt(k, w) == True{} : Bool}, +hb: {Fi.Below(fs, w) == True{} : Bool}) ->
   Wl.Kinds(fs, Fx(w, gs, a, r, ns, lim, bits), k):
   match fs:
     case Nil{}:

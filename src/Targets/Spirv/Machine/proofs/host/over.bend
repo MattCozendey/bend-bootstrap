@@ -130,11 +130,11 @@ def after(+m: Mm.Buffers, +t: Nat, +j: U32, +y: U32, +g: Lo.Big(m), a: Yes(W.Apa
   stays(m1, 2, U32.from_nat(t), Md.Ready(m, t), j, y, Lo.wrote(m1, 2, U32.from_nat(t), Lo.big.move(m, m1, g, W.size(m, 0, 0, 0, m1, 0, w1)), {==}), b, stays(m, 0, 0, m1, j, y, w1, a, r))
 
 # what is left when the driver has given the turns of a dispatch
-def Later(ts: List<&2, Nat>, gs: List<&2, Maybe<&2, Nat>>, xs: Md.Bytes(), qs: Md.Bytes()) -> Md.Rest:
-  Md.Rest{Sv.Spirv.rest(Nat, ts), gs, xs, qs}
+def Later(ts: List<&2, Sv.Spirv.Round>, gs: List<&2, Maybe<&2, Nat>>, xs: Md.Bytes(), qs: Md.Bytes()) -> Md.Rest:
+  Md.Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}
 
 # LAW: the next dispatch goes on where the last one stopped
-def next(+m: Mm.Buffers, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +g: Lo.Big(m), nz: Yes(U32.is_ne(fp, 0)), one: Reads(m, 0, 1, 0),
+def next(+m: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +g: Lo.Big(m), nz: Yes(U32.is_ne(fp, 0)), one: Reads(m, 0, 1, 0),
   r4: Reads(m, 3, 4, two), k: Kept(m, pc, fp, alt, sp, acc)) ->
   Li.Live(Md.Next(m, Md.Rest{ts, gs, xs, qs}), Again(m, Sv.Spirv.turn(ts), pc, fp, alt, sp, two, acc), 1n+Sv.Spirv.turn(ts), Later(ts, gs, xs, qs)):
   (k6, k1) = k

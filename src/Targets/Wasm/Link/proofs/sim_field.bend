@@ -30,6 +30,7 @@ import ../../shared/proofs/code.bend as C
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../../../Program/impl.bend as Pg
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # What Native gives
 # -----------------
@@ -37,7 +38,7 @@ import ../../../../Shared/proofs/u32.bend as U321
 def if.ok(b: Bool, -m: Sa.Wds(), -pages: Nat, x: Nt.Wd, -i: Nat, -w: Nt.Wd, e: {Nt.Exp.field.if(b, m, pages, x, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {b == True{} : Bool}:
   match b:
     case True{}: {==}
-    case False{}: Nv.wd.at.f(99n, Maybe<&2, Nt.Wd>, x, v => Nt.Exp.field.if(False{}, m, pages, v, i), _ => None{}, _ => r => {r == Some{w} : Maybe<&2, Nt.Wd>} -> {False{} == True{} : Bool}, _ => e0 => K.none.some(Nt.Wd, {False{} == True{} : Bool}, w, e0), {==}, Unit{})(e)
+    case False{}: Nv.wd.at.f(Nms.n99(), Maybe<&2, Nt.Wd>, x, v => Nt.Exp.field.if(False{}, m, pages, v, i), _ => None{}, _ => r => {r == Some{w} : Maybe<&2, Nt.Wd>} -> {False{} == True{} : Bool}, _ => e0 => K.none.some(Nt.Wd, {False{} == True{} : Bool}, w, e0), {==}, Unit{})(e)
 
 def ptr.load(b: Bool, -m: Sa.Wds(), -pages: Nat, -t: Nt.Cell, -d: Bool, -a: Nat, -u: Bool, -i: Nat, -w: Nt.Wd, e: {Nt.Exp.field.if(b, m, pages, Nt.Wd.ptr{t, d, a, u}, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.Mem.load(m, pages, Nt.Wd.ptr{t, d, a, u}, i) == Some{w} : Maybe<&2, Nt.Wd>}:
   match b:
@@ -83,11 +84,11 @@ def succ.num(i: Nat, +c: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +
     case 1n++j:
       K.lt.zero(Sr.Gets(p, Em.Field.put(Nt.Special.succ{}, 1n+j, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), j, if.ok(Nat.is_lt(j, 0n), m, pages, Nt.Wd.nat{1n+c}, 1n+j, w, e))
 
-def u32.num(i: Nat, +x0: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hx: U32, +lx: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Sa.Wds(), +pages: Nat, +md: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +wh: Re.Whole(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +e: {Nt.Exp.field.run(m, pages, Nt.Name.u32(), Some{Nt.Wd.u32{x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Field.put(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
+def u32.num(i: Nat, +x0: Word(Nms.n32()), +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hx: U32, +lx: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Sa.Wds(), +pages: Nat, +md: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +wh: Re.Whole(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx), +e: {Nt.Exp.field.run(m, pages, Nt.Name.u32(), Some{Nt.Wd.u32{x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Field.put(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   match i:
     case 0n:
-      %K.some.inj(Nt.Wd, Nt.Wd.word{32n, x0}, w, e) : Sr.Gets(p, Em.Field.put(Nt.Special.u32{}, 0n, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, _)
-      is.num(Nt.Special.u32{}, Nt.Wd.u32{x0}, p, 0n, ps, st, h, l, hx, lx, Nt.Wd.word{32n, x0}, r, md, wh, {==}, {==}, Pa.u32(x0, 0n, Ps.In(p, ps, st), Nil{}, st, hx, lx, Pa.in.ready(p, ps, st, r), (%Equal.sym(Nu.Nums, Pc.Pl.n(Ps.In(p, ps, st)), Pc.Pl.n(p), Ps.In.n(p, ps, st)) : Re.Is(_, Nt.Wd.u32{x0}, hx, lx); rx : Re.Is(Pc.Pl.n(Ps.In(p, ps, st)), Nt.Wd.u32{x0}, hx, lx))))
+      %K.some.inj(Nt.Wd, Nt.Wd.word{Nms.n32(), x0}, w, e) : Sr.Gets(p, Em.Field.put(Nt.Special.u32{}, 0n, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, _)
+      is.num(Nt.Special.u32{}, Nt.Wd.u32{x0}, p, 0n, ps, st, h, l, hx, lx, Nt.Wd.word{Nms.n32(), x0}, r, md, wh, {==}, {==}, Pa.u32(x0, 0n, Ps.In(p, ps, st), Nil{}, st, hx, lx, Pa.in.ready(p, ps, st, r), (%Equal.sym(Nu.Nums, Pc.Pl.n(Ps.In(p, ps, st)), Pc.Pl.n(p), Ps.In.n(p, ps, st)) : Re.Is(_, Nt.Wd.u32{x0}, hx, lx); rx : Re.Is(Pc.Pl.n(Ps.In(p, ps, st)), Nt.Wd.u32{x0}, hx, lx))))
     case 1n++j:
       K.lt.zero(Sr.Gets(p, Em.Field.put(Nt.Special.u32{}, 1n+j, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), j, if.ok(Nat.is_lt(j, 0n), m, pages, Nt.Wd.u32{x0}, 1n+j, w, e))
 
@@ -152,7 +153,7 @@ def field.by(fk: FieldK, +v: Nt.Wd, -m: Sa.Wds(), -pages: Nat, -k: Tb.Key(), -i:
   h_odd: @+k0: Tb.Key() -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.odd{k0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.odd{k0}),
   h_nat: @+c: Nat -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.nat{c}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.nat{c}),
   h_word: @+c: Nat -> @+x0: Word(c) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.word{c, x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.word{c, x0}),
-  h_u32: @+x0: Word(32n) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.u32{x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.u32{x0})) -> FieldK.d(fk, v, m, pages, k, i, w, P):
+  h_u32: @+x0: Word(Nms.n32()) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.u32{x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.u32{x0})) -> FieldK.d(fk, v, m, pages, k, i, w, P):
   match fk:
     case FieldK.ptr{+k0, +c, +d, +a, +u}: h_ptr(k0, c, d, a, u)
     case FieldK.ctor{+k0}: h_ctor(k0)
@@ -186,7 +187,7 @@ def field.elim(+x: Nt.Wd, -m: Sa.Wds(), -pages: Nat, -k: Tb.Key(), -i: Nat, -w: 
   h_odd: @+k0: Tb.Key() -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.odd{k0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.odd{k0}),
   h_nat: @+c: Nat -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.nat{c}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.nat{c}),
   h_word: @+c: Nat -> @+x0: Word(c) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.word{c, x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.word{c, x0}),
-  h_u32: @+x0: Word(32n) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.u32{x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.u32{x0})) -> P(x):
+  h_u32: @+x0: Word(Nms.n32()) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.u32{x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Wd.u32{x0})) -> P(x):
   f : {Nt.Exp.field.run(m, pages, k, Some{x}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(x) = (%Equal.sym(Type, {Nt.Exp.field.run(m, pages, k, Some{x}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> P(x), FieldK.d(FieldK.of(x), x, m, pages, k, i, w, P), field.eq(x, m, pages, k, i, w, P)) : _; field.by(FieldK.of(x), x, m, pages, k, i, w, P, h_ptr, h_ctor, h_odd, h_nat, h_word, h_u32))
   f(e)
 
@@ -213,7 +214,7 @@ def of.spec(+s0: Nt.Special, +k: Tb.Key(), x: Nt.Wd, +p: Pc.Pl, +i: Nat, +ps: Pc
   ep: {Em.Field.put(s0, i, Pc.Pl.t(p), ps) == Em.Put.tee(Pc.Pl.t(p), Em.Is.packed(Con{Em.Instr.if{Em.Special.field(s0, i, Pc.Pl.t(p), Nil{}), Em.Put.get(Pc.Pl.t(p), Em.Put.load(i, Nil{}))}, ps})) : Pc.Is()},
   h_nat: @+c: Nat -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.nat{c}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> @+rx0: Re.Is(Pc.Pl.n(p), Nt.Wd.nat{c}, hx, lx) -> Sr.Gets(p, Em.Field.put(s0, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w),
   h_word: @+c: Nat -> @+x0: Word(c) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.word{c, x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> @+rx0: Re.Is(Pc.Pl.n(p), Nt.Wd.word{c, x0}, hx, lx) -> Sr.Gets(p, Em.Field.put(s0, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w),
-  h_u32: @+x0: Word(32n) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.u32{x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> @+rx0: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx) -> Sr.Gets(p, Em.Field.put(s0, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w)) -> Sr.Gets(p, Em.Field.put(s0, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
+  h_u32: @+x0: Word(Nms.n32()) -> {Nt.Exp.field.run(m, pages, k, Some{Nt.Wd.u32{x0}}, i) == Some{w} : Maybe<&2, Nt.Wd>} -> @+rx0: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx) -> Sr.Gets(p, Em.Field.put(s0, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w)) -> Sr.Gets(p, Em.Field.put(s0, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   field.elim(x, m, pages, k, i, w, v => @+rx0: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Sr.Gets(p, Em.Field.put(s0, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), e,
     +k0 => +c => +d => +a => +u => e0 => +rx0 => (%Equal.sym(Pc.Is(), Em.Field.put(s0, i, Pc.Pl.t(p), ps), Em.Put.tee(Pc.Pl.t(p), Em.Is.packed(Con{Em.Instr.if{Em.Special.field(s0, i, Pc.Pl.t(p), Nil{}), Em.Put.get(Pc.Pl.t(p), Em.Put.load(i, Nil{}))}, ps})), ep) : Sr.Gets(p, _, Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w); is.cell(s0, Nt.Wd.ptr{Nt.Cell.ctor{k0, c}, d, a, u}, p, i, ps, st, h, l, hx, lx, w, r, hp, ws, m, gs, pages, few, s, md, rx0, rx0, {==}, {==}, ptr.load(Sd.Name.is_eq(k0, k) && Nat.is_lt(i, c), m, pages, Nt.Cell.ctor{k0, c}, d, a, u, i, w, e0))),
     +k0 => e0 => _ => bare(Sr.Gets(p, Em.Field.put(s0, i, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), Sd.Name.is_eq(k0, k), i, m, pages, Nt.Wd.ctor{k0}, w, e0),

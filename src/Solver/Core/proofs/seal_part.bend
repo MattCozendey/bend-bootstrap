@@ -25,6 +25,7 @@ import ../../../Theory/proofs/part_fill.bend as Pf
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/bools.bend as Bos
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The answer of a check, in a part with a head for each opaque def
 # ================================================================
@@ -62,14 +63,14 @@ def two_ran(+ds: Sf2.Defs(), +ks: Pc.Ks(), +self: U32, -c: St.Ctx, +ed: {St.Ctx.
       Pp.two_of(Se.Sealed(F), j, k, T, v, False{}, Sb.get_sealed(F, j, Bk.Def{k, T, v, False{}}, Pf.at_filled(ds, ks, n, k, T, v, False{}, hk, at)),
         (%Rc.one_index(Se.Sealed(F), self, i, j, (%ed : St.Placed(_, self, i); ps), Tl.placed(F, self, j, Rc.place_cut(ds, n, ks, self, k, T, v, False{}, hk, at, pn))) : I.Good<Se.Sealed(F), _>; (%ed : I.Good<_, i>; g)))
 
-def two_asked(+ds: Sf2.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bos.True(N.fits(32n, List.length(&2, Bk.Def, ds))), -c: St.Ctx, ed: {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()}, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term,
+def two_asked(+ds: Sf2.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bos.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, ds))), -c: St.Ctx, ed: {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()}, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term,
   +hk: Bos.True(Th.Names.has(ks, k)), +at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, +j: Nat, +ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>,
   f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Bo.Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
-  +e : {U32.to_nat(i) == j : Nat} = Pp.self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
+  +e : {U32.to_nat(i) == j : Nat} = Pp.self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(Nu.n32(), j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
   +pi : St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i)) = Pp.place_of(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i), j, e, ps)
   two_ran(ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), c, ed, U32.to_nat(i), pi, k, T, v, hk, at, f(Tl.Plain{U32.to_nat(i), k, T, v, pi, at}, Pp.asked_at(ds, ks, i, hn, k, T, v, False{}, at, hk, j, ps, g)))
 
-def two_first(+ds: Sf2.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bos.True(N.fits(32n, List.length(&2, Bk.Def, ds))), -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Sf2.Defs()}, ed: {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()},
+def two_first(+ds: Sf2.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bos.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, ds))), -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Sf2.Defs()}, ed: {St.Ctx.ds(Bo.Both(c, ks)) == Se.Sealed(Pf.filled(ds, ks)) : Sf2.Defs()},
   +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +hk: Bos.True(Th.Names.has(ks, k)), +at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: I.Told<c, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>,
   f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Bo.Both(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Pp.Two<Se.Sealed(Pf.filled(ds, ks)), T, v>:
   match t:
@@ -85,7 +86,7 @@ def two_found(+ds: Sf2.Defs(), +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), -n: Nat,
       +t2 : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> = (%ex : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>; t)
       +xe = Equal.sym(Sf2.Defs(), St.Ctx.ds(x), ds, ex)
       two_part(ds, ks, T, v,
-        two_first(ds, ks, i, (%ex : Bos.True(N.fits(32n, List.length(&2, Bk.Def, _))); nb), x, ex, ds_boths(x, ds, ks, ex, Pp.Held{x, {==}}), k, T, v, hk,
+        two_first(ds, ks, i, (%ex : Bos.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, _))); nb), x, ex, ds_boths(x, ds, ks, ex, Pp.Held{x, {==}}), k, T, v, hk,
           (%en : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}; at), Co.told_ran(x, self, t2),
           a => b => Pr.told_both_ran(x, ks, (%xe : Rc.Closed.in(_, ks); hw), self, (%xe : Tl.Plain<_, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>; a), (%xe : Rc.Asked<_, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>; b), t2)))
 

@@ -29,6 +29,7 @@ import ./flat.bend as Ft
 import ./flat_ops.bend as Fo
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The code
 # --------
@@ -90,7 +91,7 @@ def count.code(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +s: Nat, +k: Nat, u: Bool, +e:
     case False{}: count.code.f(p, ps, lx, s, k, 16, e, st, h, l, r, {==})
     case True{}: count.code.f(p, ps, lx, s, k, 80, e, st, h, l, r, {==})
 
-def arr.code(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +k: Nat, +n: Nat, +f: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +e: {Nt.Flat.fits(0n, k) == True{} : Bool}, +en: {Nt.Flat.size(k) == n : Nat}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.arr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(n)}, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}}, h, l, ps, Em.Hi(Em.Flat.kind(0n, k), 80), Op.Al(a), st):
+def arr.code(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +k: Nat, +n: Nat, +f: {N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}, +e: {Nt.Flat.fits(0n, k) == True{} : Bool}, +en: {Nt.Flat.size(k) == n : Nat}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.arr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(n)}, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}}, h, l, ps, Em.Hi(Em.Flat.kind(0n, k), 80), Op.Al(a), st):
   Op.as(p, Em.Op.fin(Nt.Op.arr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(n)}, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}}, h, l, ps, st, U32.or(U32.or(Op.Ah(a), U32.shln(U32.or(U32.from_nat(n), 16777216), 7n)), 80), U32.or(U32.or(Op.Al(a), 0), 0), Em.Hi(Em.Flat.kind(0n, k), 80), Op.Al(a), (%Equal.sym(U32, Op.Ah(a), 0, Tw.high0(a, f)) : {U32.or(U32.or(_, U32.shln(U32.or(U32.from_nat(n), 16777216), 7n)), 80) == Em.Hi(Em.Flat.kind(0n, k), 80) : U32};
       %Equal.sym(U32, U32.or(0, U32.shln(U32.or(U32.from_nat(n), 16777216), 7n)), U32.shln(U32.or(U32.from_nat(n), 16777216), 7n), H.u32.zero.or(U32.shln(U32.or(U32.from_nat(n), 16777216), 7n))) : {U32.or(_, 80) == Em.Hi(Em.Flat.kind(0n, k), 80) : U32};
       %en : {Em.Hi(U32.or(U32.from_nat(_), 16777216), 80) == Em.Hi(Em.Flat.kind(0n, k), 80) : U32};
@@ -102,10 +103,10 @@ def num.code(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32
   Op.as(p, Em.Op.fin(Nt.Op.num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, U32.and(hx, 0), U32.and(lx, 4294967295), 0, lx, H.u32.and.zero(hx), H.u32.and.ones(lx),
     Pc.frag(p, Em.Op.fin(Nt.Op.num{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 4294967295}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.w{U32.and(hx, 0), U32.and(lx, 4294967295)}, st}, h, l, r, {==}, {==}))
 
-def mul.code(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +c: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +f: {N.fits(32n, Nat.mul(c, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.mul{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, ps, 0, U32.from_nat(Nat.mul(c, a)), st):
-  Op.word(p, Em.Op.fin(Nt.Op.mul{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, ps, st, H.hi(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), H.lo(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), 0, U32.from_nat(Nat.mul(c, a)),
-    Op.to.num(Nat.mul(c, a), H.W64(H.hi(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), H.lo(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))))), f, Equal.trans(Word(64n), H.W64(H.hi(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), H.lo(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))))), Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))), N.from(64n, Nat.mul(c, a)), H.eta(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), (%Li.mul.flip(a, c) : {Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))) == N.from(64n, _) : Word(64n)}; U.mul64(a, c, fa, fc)))),
-    Pc.frag(p, Em.Op.fin(Nt.Op.mul{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.mul{}}}}], Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, Con{Fg.El.w{H.hi(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), H.lo(Word.mul(64n, H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))))}, st}, h, l, r, {==}, {==}))
+def mul.code(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +c: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fc: {N.fits(Nms.n32(), c) == True{} : Bool}, +f: {N.fits(Nms.n32(), Nat.mul(c, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.mul{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, ps, 0, U32.from_nat(Nat.mul(c, a)), st):
+  Op.word(p, Em.Op.fin(Nt.Op.mul{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, ps, st, H.hi(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), H.lo(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), 0, U32.from_nat(Nat.mul(c, a)),
+    Op.to.num(Nat.mul(c, a), H.W64(H.hi(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), H.lo(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))))), f, Equal.trans(Word(Nms.n64()), H.W64(H.hi(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), H.lo(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))))), Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))), N.from(Nms.n64(), Nat.mul(c, a)), H.eta(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), (%Li.mul.flip(a, c) : {Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))) == N.from(Nms.n64(), _) : Word(Nms.n64())}; U.mul64(a, c, fa, fc)))),
+    Pc.frag(p, Em.Op.fin(Nt.Op.mul{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.mul{}}}}], Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, Con{Fg.El.w{H.hi(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c)))), H.lo(Word.mul(Nms.n64(), H.W64(0, U32.from_nat(a)), H.W64(0, U32.from_nat(c))))}, st}, h, l, r, {==}, {==}))
 
 # The words
 # ---------
@@ -133,7 +134,7 @@ def left.k(k: Nat, +y: Nt.Wd, +a: Nat, +s: Nat, +u: Bool) -> Oc.Proof(Nt.Op.left
             ((fv, Unit{}), left.code(p, ps, Op.Al(a), s, j, u, arr.fits(Pc.Pl.n(p), a, s, 1n+j, u, ox), K.and.r(Nt.Nat.fits8(a), Nt.Flat.fits(s, j), Fit.cond(Nt.Nat.fits8(a) && Nt.Flat.fits(s, j), v, v, fv)), st, h, l, r))))
 
 def left(x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.left{}, x, y):
-  Oc.left(17n, Nt.Op.left{}, x, y, {==}, +a => +s => +k => +u =>
+  Oc.left(Nms.n17(), Nt.Op.left{}, x, y, {==}, +a => +s => +k => +u =>
     left.k(k, y, a, s, u))
 
 def right.k(k: Nat, +y: Nt.Wd, +a: Nat, +s: Nat, +u: Bool) -> Oc.Proof(Nt.Op.right{}, Nt.Wd.arr{a, s, k, u}, y):
@@ -147,11 +148,11 @@ def right.k(k: Nat, +y: Nt.Wd, +a: Nat, +s: Nat, +u: Bool) -> Oc.Proof(Nt.Op.rig
             ((fv, Unit{}), right.code(p, ps, Op.Al(a), s, j, u, arr.fits(Pc.Pl.n(p), a, s, 1n+j, u, ox), K.and.r(Nt.Nat.fits8(a), Nt.Flat.fits(Nat.add(Nt.Flat.size(j), s), j), Fit.cond(Nt.Nat.fits8(a) && Nt.Flat.fits(Nat.add(Nt.Flat.size(j), s), j), v, v, fv)), st, h, l, r))))
 
 def right(x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.right{}, x, y):
-  Oc.left(17n, Nt.Op.right{}, x, y, {==}, +a => +s => +k => +u =>
+  Oc.left(Nms.n17(), Nt.Op.right{}, x, y, {==}, +a => +s => +k => +u =>
     right.k(k, y, a, s, u))
 
 def from(x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.from{}, x, y):
-  Oc.left(17n, Nt.Op.from{}, x, y, {==}, +a => +s => +k => +u =>
+  Oc.left(Nms.n17(), Nt.Op.from{}, x, y, {==}, +a => +s => +k => +u =>
     +v = {Nt.Wd.num{s} : Nt.Wd}
     Oc.run(Nt.Op.from{}, Nt.Wd.arr{a, s, k, u}, y, True{}, v, {==}, _ => _ => {==},
       +p => +ps => +st => +h => +l => +r => _ => +ox => _ => _ => +fv =>
@@ -159,7 +160,7 @@ def from(x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.from{}, x, y):
           ((fv, Unit{}), from.code(p, ps, Op.Al(a), s, k, u, arr.fits(Pc.Pl.n(p), a, s, k, u, ox), st, h, l, r)))))
 
 def count(x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.count{}, x, y):
-  Oc.left(17n, Nt.Op.count{}, x, y, {==}, +a => +s => +k => +u =>
+  Oc.left(Nms.n17(), Nt.Op.count{}, x, y, {==}, +a => +s => +k => +u =>
     +v = {Nt.Number.wd(Nt.Number.u32{U32.from_nat(Nt.Flat.size(k))}) : Nt.Wd}
     Oc.run(Nt.Op.count{}, Nt.Wd.arr{a, s, k, u}, y, True{}, v, {==}, _ => _ => {==},
       +p => +ps => +st => +h => +l => +r => _ => +ox => _ => _ => _ =>
@@ -174,8 +175,8 @@ def num(x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.num{}, x, y):
         ((fv, Unit{}), (%Equal.sym(U32, U32.from_nat(U32.to_nat(U32{x0})), U32{x0}, U321.back(U32{x0})) : Op.Gives(p, Em.Op.fin(Nt.Op.num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, U32{x0}}, st}, h, l, ps, 0, _, st); num.code(p, ps, 2192, U32{x0}, st, h, l, r)))))
 
 def mul(x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.mul{}, x, y):
-  Oc.left(16n, Nt.Op.mul{}, x, y, {==}, +a =>
-    Oc.right(16n, Nt.Op.mul{}, Nt.Wd.num{a}, y, {==}, +c =>
+  Oc.left(Nms.n16(), Nt.Op.mul{}, x, y, {==}, +a =>
+    Oc.right(Nms.n16(), Nt.Op.mul{}, Nt.Wd.num{a}, y, {==}, +c =>
       +v = {Nt.Wd.num{Nat.mul(c, a)} : Nt.Wd}
       Oc.run(Nt.Op.mul{}, Nt.Wd.num{a}, Nt.Wd.num{c}, True{}, v, {==}, _ => _ => {==},
         +p => +ps => +st => +h => +l => +r => _ => +ox => +oy => _ => +fv =>
@@ -224,4 +225,4 @@ def arr.of(+a: Nat, +c: Nat, frame: Oc.Step(Nt.Op.arr{}, Nt.Wd.adr{a}, Nt.Wd.num
 
 def arr(x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.arr{}, x, y):
   Oc.left(15n, Nt.Op.arr{}, x, y, {==}, +a =>
-    Oc.right(16n, Nt.Op.arr{}, Nt.Wd.adr{a}, y, {==}, +c => frame => arr.of(a, c, frame)))
+    Oc.right(Nms.n16(), Nt.Op.arr{}, Nt.Wd.adr{a}, y, {==}, +c => frame => arr.of(a, c, frame)))

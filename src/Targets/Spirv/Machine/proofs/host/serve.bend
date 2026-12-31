@@ -5,6 +5,7 @@ import ../../../Model/impl.bend as Sv
 import ../../../Model/shared/memory.bend as Mm
 import ./model.bend as M
 import ./settle.bend as Se
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # What the host does after a dispatch is what the model says
 # ==========================================================
@@ -13,15 +14,15 @@ def Grows() -> Data:
   List<&2, Maybe<&2, Nat>>
 
 # both start a dispatch, with the same buffers but for the marks
-def Starts(+h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +c: M.Cfg) -> Data:
+def Starts(+h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +x: Sv.Spirv.Next, +c: M.Cfg) -> Data:
   Sigma<&2, &2, Mm.Buffers, +ds => Sigma<&2, &2, Grows(), +gs => Sigma<&2, &2, M.Bytes(), +xs => Sigma<&2, &2, M.Bytes(), +qs =>
     K.P2({x == Sv.Spirv.dispatch(h, ds, order, ts, gs, xs, qs) : Sv.Spirv.Next}, {c == M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}) : M.Cfg})>>>>
 
 # the model is where nothing is defined, or the host x and the model c end the same way, or both start a dispatch
-def Rel(+h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +c: M.Cfg) -> Data:
+def Rel(+h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +x: Sv.Spirv.Next, +c: M.Cfg) -> Data:
   Either<&2, &2, {c == M.Cfg.bad{} : M.Cfg}, Either<&2, &2, Sigma<&2, &2, Oc.Outcome, +o => K.P2({x == Sv.Spirv.Next.end{o} : Sv.Spirv.Next}, {c == M.Cfg.end{o} : M.Cfg})>, Starts(h, order, ts, x, c)>>
 
-def next(m: Maybe<&2, Mm.Buffers>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
+def next(m: Maybe<&2, Mm.Buffers>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Sv.Spirv.Next, cs => Sv.Spirv.dispatch(h, cs, order, ts, gs, xs, qs), m)), M.Next.if(Se.Still(m), M.Rest{ts, gs, xs, qs})):
   match m:
     case None{}:
@@ -29,7 +30,7 @@ def next(m: Maybe<&2, Mm.Buffers>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts
     case Some{+ds}:
       Inr{Inr{(ds, (gs, (xs, (qs, ({==}, {==})))))}}
 
-def input.if(ok: Bool, +x: List<&2, Word(8n)>, +rest: M.Bytes(), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +qs: M.Bytes()) ->
+def input.if(ok: Bool, +x: List<&2, Word(8n)>, +rest: M.Bytes(), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.input.if(ok, x, rest, h, ds, a, n, order, ts, gs, qs), M.Input.if(ok, Mm.Buffers.settle(ds), a, n, x, rest, ts, gs, qs)):
   match ok:
     case True{}:
@@ -40,7 +41,7 @@ def input.if(ok: Bool, +x: List<&2, Word(8n)>, +rest: M.Bytes(), +h: Sv.Spirv.Ho
     case False{}:
       Inr{Inl{(Oc.Outcome.out_of_memory{}, ({==}, {==}))}}
 
-def input(ins: M.Bytes(), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +qs: M.Bytes()) ->
+def input(ins: M.Bytes(), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.input(ins, h, ds, a, n, order, ts, gs, qs), M.Input(Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, ins, qs})):
   match ins:
     case Nil{}:
@@ -48,7 +49,7 @@ def input(ins: M.Bytes(), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, 
     case Con{+x, +rest}:
       input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), x, rest, h, ds, a, n, order, ts, gs, qs)
 
-def halt(out: Maybe<&2, List<&2, Word(8n)>>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
+def halt(out: Maybe<&2, List<&2, Word(8n)>>, +h: Sv.Spirv.Host, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Sv.Spirv.Next, out => Sv.Spirv.Next.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}}, out)),
     M.Halt(out, M.Rest{ts, gs, xs, qs})):
   match out:
@@ -57,7 +58,7 @@ def halt(out: Maybe<&2, List<&2, Word(8n)>>, +h: Sv.Spirv.Host, +order: List<&2,
     case Some{+y}:
       Inr{Inl{(Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), y}, ({==}, {==}))}}
 
-def ask(q: Maybe<&2, List<&2, Word(8n)>>, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
+def ask(q: Maybe<&2, List<&2, Word(8n)>>, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Sv.Spirv.Next, q => Sv.Spirv.dispatch(h, ds, order, ts, gs, xs, Con{q, qs}), q)), M.Ask(q, Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs})):
   match q:
     case None{}:
@@ -108,31 +109,31 @@ def constant(n: Nat, -x: M.Cfg) -> Cases(n, _ => {x == x : M.Cfg}):
     case 0n: {==}
     case 1n+p: (r => {==}, constant(p, x))
 
-def high(b0: Bool, b1: Bool, b2: Bool, w: Word(29n), +m: Mm.Buffers, +a: U32, +n: U32, +r: M.Rest, +most: U32, z: {Zero(29n, w) == False{} : Bool}) ->
+def high(b0: Bool, b1: Bool, b2: Bool, w: Word(Nu.n29()), +m: Mm.Buffers, +a: U32, +n: U32, +r: M.Rest, +most: U32, z: {Zero(Nu.n29(), w) == False{} : Bool}) ->
   {M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}:
   match b0 b1 b2:
     case False{} False{} False{}:
-      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case True{} False{} False{}:
-      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case False{} True{} False{}:
-      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case True{} True{} False{}:
-      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case False{} False{} True{}:
-      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case True{} False{} True{}:
-      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case False{} True{} True{}:
-      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case True{} True{} True{}:
-      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
 
 # The others
 # ----------
 
-def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
-  Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(29n)}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(29n)}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
+def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
+  Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match b0 b1 b2:
     case False{} False{} False{}:
       Inr{Inr{(ds, (gs, (xs, (qs, ({==}, {==})))))}}
@@ -159,19 +160,19 @@ def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U3
     case True{} True{} True{}:
       Inl{{==}}
 
-def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(29n), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), e: {Zero(29n, w) == z : Bool}) ->
+def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(Nu.n29()), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), e: {Zero(Nu.n29(), w) == z : Bool}) ->
   Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match z:
     case True{}:
-      %Equal.sym(Word(29n), w, Word.zero(29n), zero.is(29n, w, e)) :
+      %Equal.sym(Word(Nu.n29()), w, Word.zero(Nu.n29()), zero.is(Nu.n29(), w, e)) :
         Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, _}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, _}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))
       low(b0, b1, b2, h, ds, a, n, order, ts, gs, xs, qs)
     case False{}:
       Inl{high(b0, b1, b2, w, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h), e)}
 
 # LAW: the two are the same for each status
-def serve(s: U32, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
+def serve(s: U32, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
   Rel(h, order, ts, Sv.Spirv.serve(s, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(s, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match s:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, +w}}}}:
-      by(Zero(29n, w), b0, b1, b2, w, h, ds, a, n, order, ts, gs, xs, qs, {==})
+      by(Zero(Nu.n29(), w), b0, b1, b2, w, h, ds, a, n, order, ts, gs, xs, qs, {==})

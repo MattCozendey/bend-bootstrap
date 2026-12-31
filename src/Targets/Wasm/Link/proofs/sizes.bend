@@ -27,6 +27,7 @@ import ../../shared/proofs/module.bend as M
 import ./bodies.bend as Bo
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -124,51 +125,51 @@ def ten.le(+a: Nat, +b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_l
 def both.go(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, 5n+b) == True{} : Bool}, g: {Nat.is_le(b, c) == True{} : Bool}) -> {Nat.is_le(a, 15n+c) == True{} : Bool}:
   K.le.trans(a, 5n+b, 15n+c, h, K.le.trans(b, c, 10n+c, g, (%K.add.comm(c, 10n) : {Nat.is_le(c, _) == True{} : Bool}; K.le.add(c, 10n) : {Nat.is_le(c, 10n+c) == True{} : Bool})))
 
-def limit.words() -> {N.fits(16n, 1n+Nt.Fun.limit()) == True{} : Bool}:
-  N.fits.pred(16n, 1n+Nt.Fun.limit(), Nh.limit.fits())
+def limit.words() -> {N.fits(Nu.n16(), 1n+Nt.Fun.limit()) == True{} : Bool}:
+  N.fits.pred(Nu.n16(), 1n+Nt.Fun.limit(), Nh.limit.fits())
 
-def limit.type() -> {Nat.is_le(Nat.add(Nt.Fun.limit(), 16n), Q.times2(16n, 1n)) == True{} : Bool}:
+def limit.type() -> {Nat.is_le(Nat.add(Nt.Fun.limit(), Nu.n16()), Q.times2(Nu.n16(), 1n)) == True{} : Bool}:
   {==}
 
 # the types of the functions of fewer than w words
-def types.fit(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Ty, Mp.Types(w)), It.Tys.bytes(Mp.Types(w), Nil{})))) == True{} : Bool}:
+def types.fit(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, It.Ty, Mp.Types(w)), It.Tys.bytes(Mp.Types(w), Nil{})))) == True{} : Bool}:
   +m = It.Tys.bytes(Mp.Types.words(w, 0n), Nil{})
   +c = It.Tys.bytes(Mp.Types(w), Nil{})
   +j = U32.from_nat(List.length(&2, It.Ty, Mp.Types(w)))
-  +b = Nat.add(w, 16n)
+  +b = Nat.add(w, Nu.n16())
   +z = Nat.mul(w, b)
-  +s1 = {words.size(w, 0n, b, K.le.mono(w, 8n, 16n, {==})) : {Nat.is_le(F.len(m), z) == True{} : Bool}}
+  +s1 = {words.size(w, 0n, b, K.le.mono(w, 8n, Nu.n16(), {==})) : {Nat.is_le(F.len(m), z) == True{} : Bool}}
   +s2 = {K.le.trans(F.len(L.Uleb(j, c)), 16n+F.len(m), 16n+z, uleb.size(j, c), s1) : {Nat.is_le(F.len(L.Uleb(j, c)), 16n+z) == True{} : Bool}}
-  +s3 = {Bi.le.add2(16n, z, b, z, (%K.add.comm(16n, w) : {Nat.is_le(16n, _) == True{} : Bool}; K.le.add(16n, w) : {Nat.is_le(16n, b) == True{} : Bool}), K.le.refl(z)) : {Nat.is_le(16n+z, Nat.add(b, z)) == True{} : Bool}}
-  +fb = {K.le.trans(b, Nat.add(Nt.Fun.limit(), 16n), Q.times2(16n, 1n), Bi.le.add2(w, 16n, Nt.Fun.limit(), 16n, h, {==}), limit.type()) : {Nat.is_le(b, Q.times2(16n, 1n)) == True{} : Bool}}
-  N.fits.le(32n, F.len(L.Uleb(j, c)), Nat.mul(1n+w, b), K.le.trans(F.len(L.Uleb(j, c)), 16n+z, Nat.add(b, z), s2, s3), mul.fits(16n, 16n, 1n+w, b, fb, N.fits.le(16n, 1n+w, 1n+Nt.Fun.limit(), K.le.both(w, Nt.Fun.limit(), h), limit.words())))
+  +s3 = {Bi.le.add2(Nu.n16(), z, b, z, (%K.add.comm(Nu.n16(), w) : {Nat.is_le(Nu.n16(), _) == True{} : Bool}; K.le.add(Nu.n16(), w) : {Nat.is_le(Nu.n16(), b) == True{} : Bool}), K.le.refl(z)) : {Nat.is_le(16n+z, Nat.add(b, z)) == True{} : Bool}}
+  +fb = {K.le.trans(b, Nat.add(Nt.Fun.limit(), Nu.n16()), Q.times2(Nu.n16(), 1n), Bi.le.add2(w, Nu.n16(), Nt.Fun.limit(), Nu.n16(), h, {==}), limit.type()) : {Nat.is_le(b, Q.times2(Nu.n16(), 1n)) == True{} : Bool}}
+  N.fits.le(Nu.n32(), F.len(L.Uleb(j, c)), Nat.mul(1n+w, b), K.le.trans(F.len(L.Uleb(j, c)), 16n+z, Nat.add(b, z), s2, s3), mul.fits(Nu.n16(), Nu.n16(), 1n+w, b, fb, N.fits.le(Nu.n16(), 1n+w, 1n+Nt.Fun.limit(), K.le.both(w, Nt.Fun.limit(), h), limit.words())))
 
 # 5 bytes for each of n numbers of functions, and some more
-def nums.fit(+n: Nat, +h: {N.fits(27n, n) == True{} : Bool}) -> {N.fits(32n, 15n+Nat.mul(n, 5n)) == True{} : Bool}:
+def nums.fit(+n: Nat, +h: {N.fits(Nu.n27(), n) == True{} : Bool}) -> {N.fits(Nu.n32(), 15n+Nat.mul(n, 5n)) == True{} : Bool}:
   +z = Nat.mul(n, 5n)
-  Bo.fits.sum(15n, z, 31n, {==}, N.fits.le(31n, z, z, K.le.refl(z), mul.fits(4n, 27n, n, 5n, {==}, h)))
+  Bo.fits.sum(15n, z, Nu.n31(), {==}, N.fits.le(Nu.n31(), z, z, K.le.refl(z), mul.fits(4n, Nu.n27(), n, 5n, {==}, h)))
 
 # the sections of the types of the functions, of the table and of what is in it
-def funcs.fit(+n: Nat, +xs: List<&2, U32>, +e: {List.length(&2, U32, xs) == n : Nat}, +h: {N.fits(27n, n) == True{} : Bool}) -> {N.fits(32n, F.len(Sc.List.of(n, It.Nums.bytes(xs, Nil{})))) == True{} : Bool}:
+def funcs.fit(+n: Nat, +xs: List<&2, U32>, +e: {List.length(&2, U32, xs) == n : Nat}, +h: {N.fits(Nu.n27(), n) == True{} : Bool}) -> {N.fits(Nu.n32(), F.len(Sc.List.of(n, It.Nums.bytes(xs, Nil{})))) == True{} : Bool}:
   +m = It.Nums.bytes(xs, Nil{})
   +z = Nat.mul(n, 5n)
   +s = {(%e : {Nat.is_le(F.len(m), Nat.mul(_, 5n)) == True{} : Bool}; nums.size(xs) : {Nat.is_le(F.len(m), z) == True{} : Bool}) : {Nat.is_le(F.len(m), z) == True{} : Bool}}
-  N.fits.le(32n, F.len(L.Uleb(U32.from_nat(n), m)), 15n+z, both.go(F.len(L.Uleb(U32.from_nat(n), m)), F.len(m), z, uleb.size(U32.from_nat(n), m), s), nums.fit(n, h))
+  N.fits.le(Nu.n32(), F.len(L.Uleb(U32.from_nat(n), m)), 15n+z, both.go(F.len(L.Uleb(U32.from_nat(n), m)), F.len(m), z, uleb.size(U32.from_nat(n), m), s), nums.fit(n, h))
 
-def table.fit(+x: U32) -> {N.fits(32n, F.len(Sc.Table.bytes(x))) == True{} : Bool}:
-  N.fits.le(32n, F.len(Sc.Table.bytes(x)), 8n, uleb.size(x, Nil{}), {==})
+def table.fit(+x: U32) -> {N.fits(Nu.n32(), F.len(Sc.Table.bytes(x))) == True{} : Bool}:
+  N.fits.le(Nu.n32(), F.len(Sc.Table.bytes(x)), 8n, uleb.size(x, Nil{}), {==})
 
-def elem.fit(+n: Nat, +h: {N.fits(27n, n) == True{} : Bool}) -> {N.fits(32n, F.len(Sc.Elem.bytes(M.Upto(n, 0n)))) == True{} : Bool}:
+def elem.fit(+n: Nat, +h: {N.fits(Nu.n27(), n) == True{} : Bool}) -> {N.fits(Nu.n32(), F.len(Sc.Elem.bytes(M.Upto(n, 0n)))) == True{} : Bool}:
   +xs = M.Upto(n, 0n)
   +m = It.Nums.bytes(xs, Nil{})
   +z = Nat.mul(n, 5n)
   +j = U32.from_nat(List.length(&2, U32, xs))
   +s = {(%M.upto.len(n, 0n) : {Nat.is_le(F.len(m), Nat.mul(_, 5n)) == True{} : Bool}; nums.size(xs) : {Nat.is_le(F.len(m), z) == True{} : Bool}) : {Nat.is_le(F.len(m), z) == True{} : Bool}}
-  N.fits.le(32n, F.len(Sc.Elem.bytes(xs)), 15n+z, K.le.trans(5n+F.len(L.Uleb(j, m)), 10n+F.len(m), 15n+z, uleb.size(j, m), ten.le(F.len(m), z, s)), nums.fit(n, h))
+  N.fits.le(Nu.n32(), F.len(Sc.Elem.bytes(xs)), 15n+z, K.le.trans(5n+F.len(L.Uleb(j, m)), 10n+F.len(m), 15n+z, uleb.size(j, m), ten.le(F.len(m), z, s)), nums.fit(n, h))
 
 # the functions
-def code.fit(+n: Nat, +m: Bs(), +h: {N.fits(32n, 5n+F.len(m)) == True{} : Bool}) -> {N.fits(32n, F.len(Sc.List.of(n, m))) == True{} : Bool}:
-  N.fits.le(32n, F.len(Sc.List.of(n, m)), 5n+F.len(m), uleb.size(U32.from_nat(n), m), h)
+def code.fit(+n: Nat, +m: Bs(), +h: {N.fits(Nu.n32(), 5n+F.len(m)) == True{} : Bool}) -> {N.fits(Nu.n32(), F.len(Sc.List.of(n, m))) == True{} : Bool}:
+  N.fits.le(Nu.n32(), F.len(Sc.List.of(n, m)), 5n+F.len(m), uleb.size(U32.from_nat(n), m), h)
 
 # The registers: a bound for any addresses, so that no checker evaluates the real ones
 # a signed number is k bytes or fewer
@@ -192,36 +193,36 @@ def regs.size(as: List<&2, U32>) -> {Nat.is_le(F.len(It.Gls.bytes(Mp.Regs(as), N
       +m = It.Gls.bytes(Mp.Regs(rest), Nil{})
       le.app(F.len(It.Gl.bytes(Mp.Reg(a), m)), 14n, F.len(m), 14n+Nat.mul(List.length(&2, U32, rest), 14n), reg.size(0, U32.shln(a, 3n), m), regs.size(rest))
 
-def regs.any(+as: List<&2, U32>, h: {N.fits(32n, 19n+Nat.mul(List.length(&2, U32, as), 14n)) == True{} : Bool}) ->
-  {N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(as)), It.Gls.bytes(Mp.Regs(as), Nil{})))) == True{} : Bool}:
+def regs.any(+as: List<&2, U32>, h: {N.fits(Nu.n32(), 19n+Nat.mul(List.length(&2, U32, as), 14n)) == True{} : Bool}) ->
+  {N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(as)), It.Gls.bytes(Mp.Regs(as), Nil{})))) == True{} : Bool}:
   +m = It.Gls.bytes(Mp.Regs(as), Nil{})
-  code.fit(List.length(&2, List<&2, C.As>, Mp.Regs(as)), m, N.fits.le(32n, 5n+F.len(m), 19n+Nat.mul(List.length(&2, U32, as), 14n), regs.size(as), h))
+  code.fit(List.length(&2, List<&2, C.As>, Mp.Regs(as)), m, N.fits.le(Nu.n32(), 5n+F.len(m), 19n+Nat.mul(List.length(&2, U32, as), 14n), regs.size(as), h))
 
 # the names
-def names.fit(+ns: Bs(), +h: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {N.fits(32n, F.len(F.Sized(M.Name.names(), Mp.Names(ns)))) == True{} : Bool}:
+def names.fit(+ns: Bs(), +h: {N.fits(Nu.n32(), 11n+F.len(ns)) == True{} : Bool}) -> {N.fits(Nu.n32(), F.len(F.Sized(M.Name.names(), Mp.Names(ns)))) == True{} : Bool}:
   +s = F.Sized(ns, Nil{})
-  N.fits.le(32n, F.len(F.Sized(M.Name.names(), Mp.Names(ns))), 11n+F.len(ns),
+  N.fits.le(Nu.n32(), F.len(F.Sized(M.Name.names(), Mp.Names(ns))), 11n+F.len(ns),
     (%Equal.sym(Bs(), List.append(&2, Word(8n), ns, Nil{}), ns, K.app.nil(Word(8n), ns)) : {Nat.is_le(6n+F.len(L.Uleb(U32.from_nat(F.len(ns)), _)), 11n+F.len(ns)) == True{} : Bool};
       uleb.size(U32.from_nat(F.len(ns)), ns) : {Nat.is_le(F.len(F.Sized(M.Name.names(), Mp.Names(ns))), 11n+F.len(ns)) == True{} : Bool}), h)
 
 # the exports
-def exports.fit(+a: Nat, +r: Nat) -> {N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})))) == True{} : Bool}:
+def exports.fit(+a: Nat, +r: Nat) -> {N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})))) == True{} : Bool}:
   +t = F.Sized(Mp.Name.flat(), U321.Put(2, U321.Put(1, Nil{})))
   +l = F.Sized(Mp.Name.load(), U321.Put(0, L.Uleb(U32.from_nat(2n+r), t)))
   +s = F.Sized(Mp.Name.save(), U321.Put(0, L.Uleb(U32.from_nat(1n+r), l)))
   +y = F.Sized(Mp.Name.run(), U321.Put(0, L.Uleb(U32.from_nat(r), s)))
-  N.fits.le(32n, F.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))), 61n,
-    K.le.trans(17n+F.len(L.Uleb(U32.from_nat(a), y)), 22n+F.len(y), 61n, uleb.size(U32.from_nat(a), y),
-      K.le.trans(27n+F.len(L.Uleb(U32.from_nat(r), s)), 32n+F.len(s), 61n, uleb.size(U32.from_nat(r), s),
-        K.le.trans(38n+F.len(L.Uleb(U32.from_nat(1n+r), l)), 43n+F.len(l), 61n, uleb.size(U32.from_nat(1n+r), l), uleb.size(U32.from_nat(2n+r), t)))), {==})
+  N.fits.le(Nu.n32(), F.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))), Nu.n61(),
+    K.le.trans(17n+F.len(L.Uleb(U32.from_nat(a), y)), 22n+F.len(y), Nu.n61(), uleb.size(U32.from_nat(a), y),
+      K.le.trans(27n+F.len(L.Uleb(U32.from_nat(r), s)), 32n+F.len(s), Nu.n61(), uleb.size(U32.from_nat(r), s),
+        K.le.trans(38n+F.len(L.Uleb(U32.from_nat(1n+r), l)), 43n+F.len(l), Nu.n61(), uleb.size(U32.from_nat(1n+r), l), uleb.size(U32.from_nat(2n+r), t)))), {==})
 
 # A closed fact, a module of any parts, and the parts of one: each stands alone, since the kernel
 # in Lean computes a part anew at each place where it is not the same text on both sides
-def regs.fit() -> {N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Tune.layout()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Tune.layout())), Nil{})))) == True{} : Bool}:
+def regs.fit() -> {N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Tune.layout()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Tune.layout())), Nil{})))) == True{} : Bool}:
   regs.any(Md.Regs.start(Tune.layout()), {==})
 
 def mod.fit(+ts: List<&2, It.Ty>, +fs: List<&2, F.Fn>, +p: U32, +gs: List<&2, List<&2, C.As>>, +xs: List<&2, It.Xp>, +ns: Maybe<&2, Bs()>) ->
-  {N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{})))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{})))) && (N.fits(32n, F.len(Sc.Table.bytes(U32.from_nat(List.length(&2, F.Fn, fs))))) && (N.fits(32n, F.len(Sc.Mem.bytes(p))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, List<&2, C.As>, gs), It.Gls.bytes(gs, Nil{})))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{})))) && (N.fits(32n, F.len(Sc.Elem.bytes(M.Upto(List.length(&2, F.Fn, fs), 0n)))) && (N.fits(32n, F.len(Sc.List.of(List.length(&2, F.Fn, fs), F.Fns.bytes(fs, Nil{})))) && Sc.Secs.fit(M.names.secs(ns))))))))) == Sc.Secs.fit(M.Mod.secs(M.Mod{ts, fs, p, gs, xs, ns})) : Bool}:
+  {N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{})))) && (N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{})))) && (N.fits(Nu.n32(), F.len(Sc.Table.bytes(U32.from_nat(List.length(&2, F.Fn, fs))))) && (N.fits(Nu.n32(), F.len(Sc.Mem.bytes(p))) && (N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, List<&2, C.As>, gs), It.Gls.bytes(gs, Nil{})))) && (N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{})))) && (N.fits(Nu.n32(), F.len(Sc.Elem.bytes(M.Upto(List.length(&2, F.Fn, fs), 0n)))) && (N.fits(Nu.n32(), F.len(Sc.List.of(List.length(&2, F.Fn, fs), F.Fns.bytes(fs, Nil{})))) && Sc.Secs.fit(M.names.secs(ns))))))))) == Sc.Secs.fit(M.Mod.secs(M.Mod{ts, fs, p, gs, xs, ns})) : Bool}:
   {==}
 
 def mod.of(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs()) ->
@@ -229,8 +230,8 @@ def mod.of(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs()) ->
   {==}
 
 # all sections
-def fit(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +hw: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +hn: {N.fits(27n, List.length(&2, F.Fn, fs)) == True{} : Bool},
-  +hc: {N.fits(32n, 5n+F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, +hs: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {Sc.Secs.fit(M.Mod.secs(Mp.Mod(w, fs, a, r, ns))) == True{} : Bool}:
+def fit(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +hw: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +hn: {N.fits(Nu.n27(), List.length(&2, F.Fn, fs)) == True{} : Bool},
+  +hc: {N.fits(Nu.n32(), 5n+F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, +hs: {N.fits(Nu.n32(), 11n+F.len(ns)) == True{} : Bool}) -> {Sc.Secs.fit(M.Mod.secs(Mp.Mod(w, fs, a, r, ns))) == True{} : Bool}:
   +n = List.length(&2, F.Fn, fs)
   +rg = Mp.Regs(Md.Regs.start(Tune.layout()))
   +c1 = Sc.List.of(List.length(&2, It.Ty, Mp.Types(w)), It.Tys.bytes(Mp.Types(w), Nil{}))
@@ -242,19 +243,19 @@ def fit(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +hw: {Nat.is_
   +c9 = Sc.Elem.bytes(M.Upto(n, 0n))
   +c10 = Sc.List.of(n, F.Fns.bytes(fs, Nil{}))
   +c0 = F.Sized(M.Name.names(), Mp.Names(ns))
-  +f0 = {K.and.i(N.fits(32n, F.len(c0)), True{}, names.fit(ns, hs), {==}) : {Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})) == True{} : Bool}}
-  +f10 = K.and.i(N.fits(32n, F.len(c10)), Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})), code.fit(n, F.Fns.bytes(fs, Nil{}), hc), f0)
-  +f9 = K.and.i(N.fits(32n, F.len(c9)), N.fits(32n, F.len(c10)) && Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})), elem.fit(n, hn), f10)
-  +t9 = N.fits(32n, F.len(c9)) && (N.fits(32n, F.len(c10)) && Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})))
-  +f7 = K.and.i(N.fits(32n, F.len(c7)), t9, exports.fit(a, r), f9)
-  +t7 = N.fits(32n, F.len(c7)) && t9
-  +f6 = K.and.i(N.fits(32n, F.len(c6)), t7, regs.fit(), f7)
-  +t6 = N.fits(32n, F.len(c6)) && t7
-  +f5 = K.and.i(N.fits(32n, F.len(c5)), t6, {==}, f6)
-  +t5 = N.fits(32n, F.len(c5)) && t6
-  +f4 = K.and.i(N.fits(32n, F.len(c4)), t5, table.fit(U32.from_nat(n)), f5)
-  +t4 = N.fits(32n, F.len(c4)) && t5
-  +f3 = K.and.i(N.fits(32n, F.len(c3)), t4, funcs.fit(n, F.Fns.types(fs), M.types.len(fs), hn), f4)
+  +f0 = {K.and.i(N.fits(Nu.n32(), F.len(c0)), True{}, names.fit(ns, hs), {==}) : {Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})) == True{} : Bool}}
+  +f10 = K.and.i(N.fits(Nu.n32(), F.len(c10)), Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})), code.fit(n, F.Fns.bytes(fs, Nil{}), hc), f0)
+  +f9 = K.and.i(N.fits(Nu.n32(), F.len(c9)), N.fits(Nu.n32(), F.len(c10)) && Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})), elem.fit(n, hn), f10)
+  +t9 = N.fits(Nu.n32(), F.len(c9)) && (N.fits(Nu.n32(), F.len(c10)) && Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})))
+  +f7 = K.and.i(N.fits(Nu.n32(), F.len(c7)), t9, exports.fit(a, r), f9)
+  +t7 = N.fits(Nu.n32(), F.len(c7)) && t9
+  +f6 = K.and.i(N.fits(Nu.n32(), F.len(c6)), t7, regs.fit(), f7)
+  +t6 = N.fits(Nu.n32(), F.len(c6)) && t7
+  +f5 = K.and.i(N.fits(Nu.n32(), F.len(c5)), t6, {==}, f6)
+  +t5 = N.fits(Nu.n32(), F.len(c5)) && t6
+  +f4 = K.and.i(N.fits(Nu.n32(), F.len(c4)), t5, table.fit(U32.from_nat(n)), f5)
+  +t4 = N.fits(Nu.n32(), F.len(c4)) && t5
+  +f3 = K.and.i(N.fits(Nu.n32(), F.len(c3)), t4, funcs.fit(n, F.Fns.types(fs), M.types.len(fs), hn), f4)
   %mod.of(w, fs, a, r, ns) : {Sc.Secs.fit(M.Mod.secs(_)) == True{} : Bool}
   %mod.fit(Mp.Types(w), fs, U32.from_nat(Rt.Start.pages(~Tune.layout())), rg, Mp.Exports(a, r), Some{Mp.Names(ns)}) : {_ == True{} : Bool}
-  K.and.i(N.fits(32n, F.len(c1)), N.fits(32n, F.len(c3)) && t4, types.fit(w, hw), f3)
+  K.and.i(N.fits(Nu.n32(), F.len(c1)), N.fits(Nu.n32(), F.len(c3)) && t4, types.fit(w, hw), f3)

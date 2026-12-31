@@ -35,13 +35,14 @@ import ./host_turn.bend as T
 import ./host_good.bend as Gd
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/homes.bend as Hm
+import ../../../Shared/proofs/nums.bend as Nu
 
 # One step
 # --------
 
 # the new number of a function, its place now and its place before
 def step.rel(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: Sa.Paged(deep, g, o),
-  +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) ->
+  +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) ->
   Re.Rel(Me.Last(T.Ps(o, rt, es, deep), F.Fn(h, u, c0)), Mb.Nums(deep, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), F.Fn(h, u, c0)), Mb.Nums(deep, o, F.Fn(h, u, c0))):
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
@@ -123,8 +124,8 @@ def kept.linked(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), g: T.Goes(deep, t, ts,
     Equal.sym(Lk.Step, Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep), g))
 
 def edited.few(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), g: T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), f: La.Few(Tn.Turns.linked(Con{t, ts}))) -> La.Few(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))):
-  %Ne.step.count(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep) : {N.fits(27n, _) == True{} : Bool}
-  %Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep)), Tn.Turns.linked(Con{t, ts}), kept.linked(deep, t, ts, g)) : {N.fits(27n, Lk.Linked.count(_)) == True{} : Bool}
+  %Ne.step.count(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep) : {N.fits(Nu.n27(), _) == True{} : Bool}
+  %Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep)), Tn.Turns.linked(Con{t, ts}), kept.linked(deep, t, ts, g)) : {N.fits(Nu.n27(), Lk.Linked.count(_)) == True{} : Bool}
   f
 
 # the turn t after u and ts

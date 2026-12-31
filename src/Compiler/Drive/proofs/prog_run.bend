@@ -18,6 +18,7 @@ import ./world_grows.bend as G
 import ./world_fits.bend as F
 import ./world_run.bend as U
 import ./val_num.bend as Nu
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Jumps
 # -----
@@ -432,7 +433,7 @@ def shape.then(r: Maybe<&2, Nat>, -yes: Nat -> Dr.Driven, -no: Unit -> Dr.Driven
     case None{}:
       z
     case Some{+n}:
-      shape.if(Nat.is_lt(n, 16n), n, yes, no, cx, t, lo, w0, y, z)
+      shape.if(Nat.is_lt(n, Nms.n16()), n, yes, no, cx, t, lo, w0, y, z)
 
 # The run
 # -------

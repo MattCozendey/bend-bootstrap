@@ -5,6 +5,7 @@ import Base
 import ./kit.bend as K
 import ./num.bend as N
 import ./numop.bend as Q
+import ./nums.bend as Nu
 
 def double.add(a: Nat, +b: Nat) -> {Nat.double(Nat.add(a, b)) == Nat.add(Nat.double(a), Nat.double(b)) : Nat}:
   match a:
@@ -67,5 +68,5 @@ def lt.unbit(b: Bool, +n: Nat, +k: Nat, h: {Nat.is_lt(Q.bit(b, n), Nat.double(k)
       %Q.cmp.more(n, k) : {Cmp.is_lt(_) == True{} : Bool}
       h
 
-def u32.number(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {U32.to_nat(U32{N.from(32n, n)}) == n : Nat}:
-  N.fits.eq(32n, n, h)
+def u32.number(+n: Nat, h: {N.fits(Nu.n32(), n) == True{} : Bool}) -> {U32.to_nat(U32{N.from(Nu.n32(), n)}) == n : Nat}:
+  N.fits.eq(Nu.n32(), n, h)

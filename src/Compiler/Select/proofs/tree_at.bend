@@ -44,6 +44,7 @@ import ./tree_kit.bend as Tk
 import ./tree_run.bend as Tu
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The code
 # --------
@@ -390,8 +391,8 @@ def walk(e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live:
     case 1n+(+p):
       step(1n+p, q, x, fine, h, live, room, v, f, w, holds, n, i, fe, fn, fi, steps, v2 => w2 => n2 => i2 => q2 => f2 => h2 => fe2 => fn2 => fi2 => s2 => walk(p, q2, x, fine, h, live, room, v2, f2, w2, h2, n2, i2, fe2, fn2, fi2, s2))
 
-def all.steps(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h)) -> Gc.Le(Nat.add(32n, 12n+Tu.End(h)), Nd.Enough(x)):
-  L.lin([Tu.End(h), Tu.Most(x), Nd.Enough(x)], L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{2n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{64n}, L.V{1n}}, L.V{2n}}], (Tu.end.max(x, h, live), (Tu.enough(x), Unit{})), {==})
+def all.steps(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h)) -> Gc.Le(Nat.add(Nu.n32(), 12n+Tu.End(h)), Nd.Enough(x)):
+  L.lin([Tu.End(h), Tu.Most(x), Nd.Enough(x)], L.P{L.C{Nu.n32()}, L.P{L.C{12n}, L.V{0n}}}, L.V{2n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{Nu.n64()}, L.V{1n}}, L.V{2n}}], (Tu.end.max(x, h, live), (Tu.enough(x), Unit{})), {==})
 
 def u.word(+a: U32) -> {Tn.Wn(U32.to_nat(a)) == Ts.Wu(a) : Nt.Wd}:
   Equal.cong(U32, Nt.Wd, u => Ts.Wu(u), U.U(U32.to_nat(a)), a, U321.back(a))
@@ -404,4 +405,4 @@ def all.args(+w: Nt.Wd, +a: U32, +b: U32) -> {Args(w, U32.to_nat(a), U32.to_nat(
 def Ts.look(x, fine, h, live, room, v, term, good, a, b, w, holds, n):
   Tu.later(x, Sl.Row.most(), h, Fl.Val.look(v, U32.to_nat(a), U32.to_nat(b)), n, Sl.Rt.tree.at(), [w, Ts.Wu(a), Ts.Wu(b)],
     (%all.args(w, a, b) : Fd(x, h, Fl.Val.look(v, U32.to_nat(a), U32.to_nat(b)), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.tree.at(), _, h));
-      walk(32n, Nd.Enough(x), x, fine, h, live, room, v, (term, good), w, holds, U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(a), Dou.fits.u32(b), all.steps(x, h, live))))
+      walk(Nu.n32(), Nd.Enough(x), x, fine, h, live, room, v, (term, good), w, holds, U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(a), Dou.fits.u32(b), all.steps(x, h, live))))
