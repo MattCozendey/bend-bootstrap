@@ -5,9 +5,12 @@ THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
         Build/proofs/lanes_owner_pass.bend: the pass from the stage 9 to the end of Owner.start, in each mode (Law, by decides); 2015
         Machine/proofs/owner_rest.bend: when the board gives nothing, Rest is Last (rests), and a lane that asked the host again is done (waits); 666
         all judged on wip/lanesbase 2134c381, small books
-  next  RUN: in Mode.many the lane may GIVE offers (Given, X.First of Machine/proofs/takes_text.bend, closed by lanesboard), then Lates and Top (Turn, Ends of decides_text.bend, closed): join them behind lanes_owner_pass.
-        STATE: from Decides to Saved (lanes_lane.bend of wip/simrow). It needs that the clauses of N stay when the words of Lo.End.words change. simrow has such lemmas for the end of a lane (lanes_still*.bend): copy them with
-        other lists of words (Is.host, Is.link). They stand on three clauses that lanescells has to add first.
+  THE RUN IS DONE: Build/proofs/lanes_owner_done.bend (Law, by done), 2742 of 2742 defs: the whole pass, from the stage 9 to its end, in each mode, with the offers that the lane gives, Lates and Top. Its parts:
+        Build/proofs/lanes_far.bend 1039 (writes in the first slice leave the boards of all lanes), Machine/proofs/owner_gives.bend 1497 (Work.start), Machine/proofs/owner_marks.bend 372, Build/proofs/lanes_owner_work.bend 1172, Build/proofs/lanes_owner_last.bend 1454
+        Build/proofs/lanes_owner_real.bend 3020: all premises hold together on the memory of lanes_real_offer.bend. There the board of the first lane has no new offer; the case that it marks offers is not shown on a memory with all premises
+        generators: mk_lanes_owner_last.py, mk_lanes_owner_done.py, mk_lanes_owner_real.py. Three false variants of the statements are refused, as they must be
+  next  THE STATE: from Decides to Saved (lanes_lane.bend of wip/simrow). (1) the premises of lanes_owner_done from Decides and N.Within. (2) Works, Over from its Goal: Knows, Watches. (3) Open after Save.code: the clauses of N stay when the words of
+        Lo.End.words, the marks and the two words of Top change. simrow has such lemmas for the end of a lane (lanes_still*.bend): copy them with other lists of words. They stand on clauses that lanescells has to add first.
   found Decides missed a clause: the variables of Group.start (Fail 0 ..); repaired by simrow (d42c1d5b). In Mode.asked the state says nothing of At.many and At.less, which the real Went needs; the supervisor has it.
 
 Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.
