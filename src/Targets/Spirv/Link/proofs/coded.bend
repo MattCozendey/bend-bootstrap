@@ -102,8 +102,8 @@ def inside(+b: Cd.Body, +tail: Bodies(), +ordered: Bodies(), +gaps: List<&2, Nat
   +placed = Rl.Bodies.pad(ys, gaps)
   +n = {Re.Nums{Lk.Bodies.places(placed), ls, Nil{}} : Re.Nums}
   Mv.inside.order(xs, ys, keep, n, m,
-    Mv.inside.pad(ys, gaps, n, m,
-      Ly.bodies.link.places(placed, ls, m, Mv.length.pad(ys, gaps, Mv.length.order(xs, ys, keep, hlen)), Mv.distinct.pad(ys, gaps, Mv.distinct.order(xs, ys, keep, hdist)), hc)))
+    Ly.plains.in(ys, n, m, Mv.inside.pad(ys, gaps, n, m,
+      Ly.bodies.link.plains(placed, ls, m, Mv.length.pad(ys, gaps, Mv.length.order(xs, ys, keep, hlen)), Mv.distinct.pad(ys, gaps, Mv.distinct.order(xs, ys, keep, hdist)), hc))))
 
 # Rl.Boot is the boot of the fresh link
 def Regs() -> List<&2, Nt.Wd>: Lk.Box.regs(Lk.Box{})

@@ -2,12 +2,12 @@
 
 import Base
 import ../../../../Book/impl.bend as Bk
-import ../../impl.bend as Sl
 import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../rel.bend as Re
 import ../../../Native/impl.bend as Nt
+import ../rel.bend as Re
+import ../../impl.bend as Sl
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../rt_links.bend as Me9
 import ../../../../Shared/proofs/kit.bend as K
@@ -18,12 +18,12 @@ import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_val.bend as SvQ
 import ../sim_pt.bend as Sp
 import ./sim_heap.bend as ShQ
-import ../rt_kit.bend as Rk
 import ../../../Flow/spec.bend as Fs
+import ../rt_kit.bend as Rk
 import ../../../Runtime/impl.bend as Rt
 import ../../../../Shared/proofs/nums.bend as Nu
-import ../sim_heap.bend as Sh
 import ../../../../Program/impl.bend as Pg
+import ../sim_heap.bend as Sh
 import ./sim_pt.bend as SpQ
 import ./sim_atoms.bend as SaQ
 import ./rt_kit.bend as RkQ

@@ -11,7 +11,7 @@ import ../../../Shader/proofs/shader.bend as S
 import ../../impl.bend as Ma
 import ../run.bend as R
 import ../together.bend as T
-import ../may.bend as My
+import ../may_answer.bend as My
 import ../touched.bend as To
 import ../wait.bend as Wa
 import ../group_turn.bend as Gt
@@ -203,30 +203,30 @@ def loop.after(y: Maybe<&2, Me.St>, +p: Nat, +q: Nat, +r: Md.Rest, +most: U32, +
     case Some{Me.St{+ws, +ds}} h0:
       ih(ws)(ds)(q)(le)(h0)
 
-def loop.turn(b: Nat, +p: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +most: U32, +le: L.Le(1n+p, b), +t: Yes(Su.Turn.may(vs, m)), h: Yes(Hm.Steps.may(p, Md.Turn(b, vs, m, r), most)), ih: Again(p, r, most)) ->
+def loop.turn(b: Nat, +p: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +most: U32, +le: L.Le(1n+p, b), +t: Yes(Su.Turn.may(vs, m, r)), h: Yes(Hm.Steps.may(p, Md.Turn(b, vs, m, r), most)), ih: Again(p, r, most)) ->
   Yes(Free(T.Both(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), T.After(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m), ws => ds => T.Loop.touches(p, Ma.V(Ma.Run()), Ma.Turn(), 0, ws, ds))))):
   match b le h:
     case 0n le0 _:
       K.ff(Yes(Free(T.Both(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), T.After(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m), ws => ds => T.Loop.touches(p, Ma.V(Ma.Run()), Ma.Turn(), 0, ws, ds))))), le0)
     case 1n++q +le0 h0:
       free.both(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), T.After(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m), ws => ds => T.Loop.touches(p, Ma.V(Ma.Run()), Ma.Turn(), 0, ws, ds)),
-        free.may(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), Maybe.default(&2, U32, Me.At(U32, vs, Ma.Two(), 0), 0), t),
+        free.may(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), Maybe.default(&2, U32, Me.At(U32, vs, Ma.Two(), 0), 0), Su.touches(vs, m, r, t)),
         loop.after(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m), p, q, r, most, le0, h0, ih))
 
 def loop.pick(z: Bool, +w: Word(Nu.n32()), +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +most: U32, +n: {U32.is_ne(U32{w}, 0) == z : Bool}, +le: L.Le(1n+p, b),
-  +h: Yes(Hm.Run.may(Some{U32{w}}, vs, m) && Hm.Steps.may(p, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), most)), ih: Again(p, r, most)) ->
+  +h: Yes(Hm.Run.may(Some{U32{w}}, vs, m, r) && Hm.Steps.may(p, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), most)), ih: Again(p, r, most)) ->
   Yes(Free(Bool.pick(T.Touches(), z, T.Both(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), T.After(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m), ws => ds => T.Loop.touches(p, Ma.V(Ma.Run()), Ma.Turn(), 0, ws, ds))), Nil{}))):
   match z:
     case True{}:
       +o = Tu.is_zero(Sr.Zero(Nu.n32(), w), w, {==}, n)
       loop.turn(b, p, vs, m, r, most, le,
-        (%K.p2.snd({Su.Step.on(Some{U32{w}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Hm.Run.may(Some{U32{w}}, vs, m) == Su.Turn.may(vs, m) : Bool}, Hm.another(w, vs, m, b, r, most, o)) : Yes(_);
-          K.and.l(Hm.Run.may(Some{U32{w}}, vs, m), Hm.Steps.may(p, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), most), h)),
-        (%Tu.another(w, vs, m, b, r, most, o) : Yes(Hm.Steps.may(p, _, most)); K.and.r(Hm.Run.may(Some{U32{w}}, vs, m), Hm.Steps.may(p, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), most), h)), ih)
+        (%K.p2.snd({Su.Step.on(Some{U32{w}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Hm.Run.may(Some{U32{w}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}, Hm.another(w, vs, m, b, r, most, o)) : Yes(_);
+          K.and.l(Hm.Run.may(Some{U32{w}}, vs, m, r), Hm.Steps.may(p, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), most), h)),
+        (%Tu.another(w, vs, m, b, r, most, o) : Yes(Hm.Steps.may(p, _, most)); K.and.r(Hm.Run.may(Some{U32{w}}, vs, m, r), Hm.Steps.may(p, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), most), h)), ih)
     case False{}:
       {==}
 
-def loop.next(y: Maybe<&2, U32>, +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +most: U32, +le: L.Le(1n+p, b), h: Yes(Hm.Run.may(y, vs, m) && Hm.Steps.may(p, Md.Step.on(y, vs, m, b, r, most), most)), ih: Again(p, r, most)) ->
+def loop.next(y: Maybe<&2, U32>, +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +most: U32, +le: L.Le(1n+p, b), h: Yes(Hm.Run.may(y, vs, m, r) && Hm.Steps.may(p, Md.Step.on(y, vs, m, b, r, most), most)), ih: Again(p, r, most)) ->
   Yes(Free(T.Next(y, x => Bool.pick(T.Touches(), U32.is_ne(x, 0), T.Both(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), T.After(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m), ws => ds => T.Loop.touches(p, Ma.V(Ma.Run()), Ma.Turn(), 0, ws, ds))), Nil{})))):
   match y h:
     case None{} _:

@@ -927,9 +927,8 @@ def prog.valid.funs(+w: Bool, c: Rp.Source, +ds: List<&2, Nat>,
   {Va.Fun.all_valid(w, Ic.Program.funs(c), Ic.Program.funs(c), ds) == True{} : Bool}:
   match c h:
     case Rp.Source{+rs, +ss, +ps} +h0:
-      +all_ps : List<&2, Nt.Part> = Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps}
       +fs = Ic.Program.funs(Rp.Source{rs, ss, ps})
-      K.and.r((Nt.Parts.are_named(all_ps) && Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)) && Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n),
+      K.and.r(Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n) && Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n),
         Va.Fun.all_valid(w, fs, fs, ds), h0)
 
 def body_in.unpack.of(+xs: List<&2, Cd.Instr>, +arity: Nat, +n: Re.Nums, +m: Mm.Buffers, +f: Nt.Fn, +at_f: U32,

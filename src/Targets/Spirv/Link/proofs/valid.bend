@@ -99,7 +99,7 @@ def Program.is_valid(+w: Bool, p: Nt.Program, +ds: List<&2, Nat>) -> Bool:
   match p:
     case Nt.Program{+ps, alloc, run, _, _}:
       +fs = Nt.Parts.funs(ps)
-      Nt.Parts.are_named(ps) && Nt.Fun.is_in(fs, Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(fs, Nt.Fn.rt{run}, 2n) && Fun.all_valid(w, fs, fs, ds)
+      Nt.Fun.is_in(fs, Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(fs, Nt.Fn.rt{run}, 2n) && Fun.all_valid(w, fs, fs, ds)
 
 
 # The two ranges of slots
@@ -225,4 +225,10 @@ def funs(gs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: {Nt
 def of_native(p: Nt.Program, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(p, ds) == True{} : Bool}) -> {Program.is_valid(True{}, p, ds) == True{} : Bool}:
   match p h:
     case Nt.Program{+ps, +alloc, +run, _, _} +h0:
-      K.and.i(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Fun.all_valid(True{}, Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), K.and.i(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), K.and.i(Nt.Parts.are_named(ps), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), K.and.l(Nt.Parts.are_named(ps), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Nt.Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), h0))), K.and.r(Nt.Parts.are_named(ps), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Nt.Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), h0)))), K.and.r(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Nt.Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), h0))), funs(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds, K.and.r(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Nt.Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), h0)))
+      +fs = Nt.Parts.funs(ps)
+      +a = Nt.Parts.are_named(ps)
+      +b = Nt.Fun.is_in(fs, Nt.Fn.rt{alloc}, 1n)
+      +c = Nt.Fun.is_in(fs, Nt.Fn.rt{run}, 2n)
+      +d = Nt.Fun.all_valid(fs, fs, ds)
+      +h3 = K.and.l(a && b && c, d, h0)
+      K.and.i(b && c, Fun.all_valid(True{}, fs, fs, ds), K.and.i(b, c, K.and.r(a, b, K.and.l(a && b, c, h3)), K.and.r(a && b, c, h3)), funs(fs, fs, ds, K.and.r(a && b && c, d, h0)))

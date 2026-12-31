@@ -133,10 +133,10 @@ def after(+m: Mm.Buffers, +t: Nat, +j: U32, +y: U32, +g: Lo.Big(m), a: Yes(W.Apa
 def Later(ts: List<&2, Sv.Spirv.Round>, gs: List<&2, Maybe<&2, Nat>>, xs: Md.Bytes(), qs: Md.Bytes()) -> Md.Rest:
   Md.Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}
 
-# LAW: the next dispatch goes on where the last one stopped
-def next(+m: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +g: Lo.Big(m), nz: Yes(U32.is_ne(fp, 0)), one: Reads(m, 0, 1, 0),
+# LAW: the next dispatch goes on where the last one stopped, and no turn was taken yet
+def next.fresh(+m: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +g: Lo.Big(m), nz: Yes(U32.is_ne(fp, 0)), one: Reads(m, 0, 1, 0),
   r4: Reads(m, 3, 4, two), k: Kept(m, pc, fp, alt, sp, acc)) ->
-  Li.Live(Md.Next(m, Md.Rest{ts, gs, xs, qs}), Again(m, Sv.Spirv.turn(ts), pc, fp, alt, sp, two, acc), 1n+Sv.Spirv.turn(ts), Later(ts, gs, xs, qs)):
+  Li.Fresh(Md.Next(m, Md.Rest{ts, gs, xs, qs}), Again(m, Sv.Spirv.turn(ts), pc, fp, alt, sp, two, acc), 1n+Sv.Spirv.turn(ts), Later(ts, gs, xs, qs)):
   (k6, k1) = k
   (k7, k2) = k1
   (k8, k3) = k2
@@ -145,9 +145,15 @@ def next(+m: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, 
   +r = Later(ts, gs, xs, qs)
   +l = ready(m, t, g)
   %Equal.sym(U32, Sv.Spirv.control(m, 1), 0, Lo.control(m, 1, 0, one)) :
-    Li.Live(Bool.pick(Md.Cfg, U32.is_eq(_, 0), Md.On(Md.Load(Md.Ready(m, t)), 1n+t, r), Md.Cfg.bad{}), Again(m, t, pc, fp, alt, sp, two, acc), 1n+t, r)
+    Li.Fresh(Bool.pick(Md.Cfg, U32.is_eq(_, 0), Md.On(Md.Load(Md.Ready(m, t)), 1n+t, r), Md.Cfg.bad{}), Again(m, t, pc, fp, alt, sp, two, acc), 1n+t, r)
   %Equal.sym(Maybe<&2, Me.St>, Md.Load(Md.Ready(m, t)), Some{Me.St{Re.Woken(U32.from_nat(t), pc, fp, alt, sp, two, acc), Md.Ready(m, t)}},
     Re.wakes(Md.Ready(m, t), U32.from_nat(t), pc, fp, alt, sp, two, acc, nz, turns(m, t, g), Equal.trans(Maybe<&2, U32>, Me.Read(Md.Ready(m, t), 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Given(t), m, Md.Ready(m, t), 3, 4, l, {==}), r4),
       after(m, t, 6, pc, g, {==}, {==}, k6), after(m, t, 7, fp, g, {==}, {==}, k7), after(m, t, 8, alt, g, {==}, {==}, k8), after(m, t, 9, sp, g, {==}, {==}, k9), after(m, t, 10, acc, g, {==}, {==}, k10))) :
-    Li.Live(Md.On(_, 1n+t, r), Again(m, t, pc, fp, alt, sp, two, acc), 1n+t, r)
-  (Li.Other{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, fp, 0, 0, 0, 0}, {==})
+    Li.Fresh(Md.On(_, 1n+t, r), Again(m, t, pc, fp, alt, sp, two, acc), 1n+t, r)
+  (Li.Other{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, fp, 0, 0, 0, 0}, ({==}, {==}))
+
+def next(+m: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +g: Lo.Big(m), nz: Yes(U32.is_ne(fp, 0)), one: Reads(m, 0, 1, 0),
+  r4: Reads(m, 3, 4, two), k: Kept(m, pc, fp, alt, sp, acc)) ->
+  Li.Live(Md.Next(m, Md.Rest{ts, gs, xs, qs}), Again(m, Sv.Spirv.turn(ts), pc, fp, alt, sp, two, acc), 1n+Sv.Spirv.turn(ts), Later(ts, gs, xs, qs)):
+  +t = Sv.Spirv.turn(ts)
+  Li.fresh.live(Md.Next(m, Md.Rest{ts, gs, xs, qs}), Again(m, t, pc, fp, alt, sp, two, acc), 1n+t, Later(ts, gs, xs, qs), next.fresh(m, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g, nz, one, r4, k))

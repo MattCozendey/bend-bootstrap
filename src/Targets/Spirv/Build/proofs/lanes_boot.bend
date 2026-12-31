@@ -338,7 +338,7 @@ def ends(r: Ln.Res, +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +
       Inr{(gs, ready.of(q0, q1, q2, ans, rs, nn, top, two, turn, max, oks, all, c, m, xs, qs, most, gs, hw, e2, t24, k, m2, hk, s3, s2, means, g, oks.more(nn, Bt.start.regs.ok(nn)), hat))}
 
 # LAW: the machine at the steps of the start is out of memory, or it comes to the first turn
-def runs(+on: Bool, +forks: Bool, +a: U32, +pc: U32, +kc: U32, +gs: Ln.Grants(), +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, +c: Md.Cfg, +m: Mm.Buffers, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(nn, Lk.Fn.turn(), turn), +hw: {Re.Nums.has_host(nn) == True{} : Bool}, +e2: {two == U32.from_nat(Nat.double(top)) : U32}, +t24: {N.fits(Nms.n24(), top) == True{} : Bool}, g: Ln.Means(Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, two, m),
+def runs(+on: Bool, +forks: Bool, +a: U32, +pc: U32, +kc: U32, +gs: Ln.Grants(), +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, +c: Md.Cfg, +m: Mm.Buffers, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(nn, Lk.Fn.turn(), turn), +hw: {Re.Nums.has_host(nn) == True{} : Bool}, +e2: {two == U32.from_nat(Nat.double(top)) : U32}, +t24: {N.fits(Nms.n24(), top) == True{} : Bool}, g: Ln.Means(Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, two, m),
   hbl: Bl.Block(Ln.Lines(Steps(on, Lk.Frames.pages(U32.from_nat(top)), all, forks)), nn, m, pc, kc), hat: Aw.At(c, m, pc, 64, U32.from_nat(Fr.Alt(0n, top, False{})), 0, two, 4294967295, gs, xs, qs)) -> Ends(nn, top, two, turn, max, oks, all, c, m, xs, qs, most):
   +n = Lk.Frames.pages(U32.from_nat(top))
   +ds = Steps(on, n, all, forks)
@@ -346,7 +346,7 @@ def runs(+on: Bool, +forks: Bool, +a: U32, +pc: U32, +kc: U32, +gs: Ln.Grants(),
   +r = Ln.Run(ds, nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs)
   ends(r, nn, top, two, turn, max, oks, all, c, m, xs, qs, most, hw, e2, t24, steps.facts(forks, on, nn, most, n, all, a, gs, hm),
     Ln.reach.more(r, Ln.Bound(ds), 90n, c, nn, m, two, alt, turn, xs, qs, most, steps.bound(U32.is_lt(1, n), on, n, all, forks),
-      Ln.goes(ds, nn, two, alt, turn, xs, qs, most, hm, hp, steps.good(U32.is_lt(1, n), on, n, all, forks, two))(Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]})(gs)(c)(m)(pc)(kc)(g)(hbl)(hat)))
+      Ln.goes(ds, nn, two, alt, turn, xs, qs, most, hq, hm, hp, steps.good(U32.is_lt(1, n), on, n, all, forks, two))(Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]})(gs)(c)(m)(pc)(kc)(g)(hbl)(hat)))
 
 # The entry
 # ---------
@@ -407,6 +407,15 @@ def entry(+x: U32, +y: U32, +tl: List<&2, U32>, +two: U32, +rounds: List<&2, Sv.
 # The start
 # ---------
 
+# no jump of the start has a mark: the turn is not a function of a def
+def lines.here(ds: List<&2, Ln.Do>, +nn: Re.Nums) -> {Re.Instrs.here(nn, Ln.Lines(ds)) == Ln.Lines(ds) : List<&2, Cd.Instr>}:
+  match ds:
+    case Nil{}: {==}
+    case Con{Ln.Do.ask{+b, +r}, +rest}: Equal.cong(List<&2, Cd.Instr>, List<&2, Cd.Instr>, xs => Con{Ln.Ins(Ln.Do.ask{b, r}, U32.from_nat(2n+Ln.Len(rest))), xs}, Re.Instrs.here(nn, Ln.Lines(rest)), Ln.Lines(rest), lines.here(rest, nn))
+    case Con{Ln.Do.less{+k, +on}, +rest}: Equal.cong(List<&2, Cd.Instr>, List<&2, Cd.Instr>, xs => Con{Ln.Ins(Ln.Do.less{k, on}, U32.from_nat(2n+Ln.Len(rest))), xs}, Re.Instrs.here(nn, Ln.Lines(rest)), Ln.Lines(rest), lines.here(rest, nn))
+    case Con{Ln.Do.set{+i, +x}, +rest}: Equal.cong(List<&2, Cd.Instr>, List<&2, Cd.Instr>, xs => Con{Ln.Ins(Ln.Do.set{i, x}, U32.from_nat(2n+Ln.Len(rest))), xs}, Re.Instrs.here(nn, Ln.Lines(rest)), Ln.Lines(rest), lines.here(rest, nn))
+    case Con{Ln.Do.said{+i}, +rest}: Equal.cong(List<&2, Cd.Instr>, List<&2, Cd.Instr>, xs => Con{Ln.Ins(Ln.Do.said{i}, U32.from_nat(2n+Ln.Len(rest))), xs}, Re.Instrs.here(nn, Ln.Lines(rest)), Ln.Lines(rest), lines.here(rest, nn))
+
 # the code of the start in the memory gives its steps
 def block.of(+n: U32, +all: U32, +forks: Bool, +nn: Re.Nums, +m: Mm.Buffers, +at: U32, h: De.Code(De.Link.words(Re.Body.here(nn, La.Body.ws(Cd.Out.body(Bg.Boot.out(n, all, forks), Lk.Fn.boot(), 0n))), nn, Nil{}), m, at)) ->
   Sigma<&2, &2, U32, kc => Bl.Block(Ln.Lines(Steps(On(), n, all, forks)), nn, m, U32.add(at, 1), kc)>:
@@ -415,7 +424,8 @@ def block.of(+n: U32, +all: U32, +forks: Bool, +nn: Re.Nums, +m: Mm.Buffers, +at
   +e = Equal.trans(Cd.Out, Bg.Boot.out(n, all, forks), Ln.Line(ds), o, boot.is(n, all, forks), Ln.line.is(ds))
   +r = La.out.body.block(U32.from_nat(2n+Ln.Len(ds)), 0n, Ln.Lines(ds), Lk.Fn.boot(), 0n, nn, m, at,
     Equal.cong(Nat, U32, x => U32.from_nat(x), 2n+Ln.Len(ds), List.length(&2, Cd.Instr, Ln.Lines(ds)), Equal.sym(Nat, List.length(&2, Cd.Instr, Ln.Lines(ds)), 2n+Ln.Len(ds), Ln.lines.len(ds))),
-    (%e : De.Code(De.Link.words(Re.Body.here(nn, La.Body.ws(Cd.Out.body(_, Lk.Fn.boot(), 0n))), nn, Nil{}), m, at); h))
+    (%Equal.sym(List<&2, Cd.Instr>, Re.Instrs.here(nn, Ln.Lines(ds)), Ln.Lines(ds), lines.here(ds, nn)) : De.Code(De.Link.words(Re.Body.here(nn, La.Body.ws(Cd.Out.body(Cd.Out{U32.from_nat(2n+Ln.Len(ds)), 0n, _}, Lk.Fn.boot(), 0n))), nn, Nil{}), m, at);
+     %e : De.Code(De.Link.words(Re.Body.here(nn, La.Body.ws(Cd.Out.body(_, Lk.Fn.boot(), 0n))), nn, Nil{}), m, at); h))
   +kc = U32.add(U32.add(at, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ln.Lines(ds))), 2n))
   (kc, K.p2.snd(F.At(m, 3, at, 0), Bl.Block(Ln.Lines(ds), nn, m, U32.add(at, 1), kc), r))
 
@@ -437,7 +447,7 @@ def start.block(+forks: Bool, +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +m
   b: Sigma<&2, &2, U32, kc => Bl.Block(Ln.Lines(Steps(On(), Lk.Frames.pages(U32.from_nat(top)), all, forks)), nn, m, 89, kc)>) -> Started(nn, top, two, turn, max, oks, all, Md.Start(Code(two, linked), rounds, grows, ins), Sv.Spirv.first(Code(two, linked)), ins, Nil{}, most):
   (+kc, bl) = b
   ends.after(nn, top, two, turn, max, oks, all, 1n, Md.Start(Code(two, linked), rounds, grows, ins), Sv.Spirv.first(Code(two, linked)), m, ins, Nil{}, most, {==}, s3, s2,
-    runs(On(), forks, 0, 89, kc, grows, nn, top, two, turn, max, oks, all, Sure.Steps(1n, Md.Start(Code(two, linked), rounds, grows, ins), most), m, ins, Nil{}, most, hm, hp, hw, e2, t24, means, bl, hat))
+    runs(On(), forks, 0, 89, kc, grows, nn, top, two, turn, max, oks, all, Sure.Steps(1n, Md.Start(Code(two, linked), rounds, grows, ins), most), m, ins, Nil{}, most, {==}, hm, hp, hw, e2, t24, means, bl, hat))
 
 def start.of(+forks: Bool, +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(nn, Lk.Fn.turn(), turn), +hw: {Re.Nums.has_host(nn) == True{} : Bool}, +e2: {two == U32.from_nat(Nat.double(top)) : U32}, +t24: {N.fits(Nms.n24(), top) == True{} : Bool},
   +ea: {U32.add(64, O.Right(two, 1n)) == U32.from_nat(Fr.Alt(0n, top, False{})) : U32},

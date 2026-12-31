@@ -5,6 +5,7 @@ import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ./run.bend as R
 import ./together.bend as T
+import ./may_answer.bend as An
 import ./touched.bend as To
 
 # The words of control that the turns of a program touch
@@ -12,7 +13,7 @@ import ./touched.bend as To
 #
 # One fact for the two modules of a program with forks. The first module (./wait.bend) counts and asks in the words 1, 3 and 46 to 49 of control: a turn reads none of them, and
 # writes none of them but the word 3, its request. And the lanes have their words behind the machine of the first one (../../Build/proofs/lanes_first.bend): a turn writes none
-# of the words from the end of the frames on. A turn may touch each word of the other buffers.
+# of the words from the end of the frames on. A turn may touch each word of the other buffers. Nor does a turn read the words 2 and 6 to 10: how many turns the dispatch has, and where the machine was at the end of the last one.
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -29,7 +30,7 @@ def End(two: U32) -> U32:
   U32.add(128, U32.mul(two, 32))
 
 def Reads(+i: U32) -> Bool:
-  Bool.not(Among([1, 3, 46, 47, 48, 49], i))
+  Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i))
 
 def Writes(+two: U32, +i: U32) -> Bool:
   Bool.not(Among([1, 46, 47, 48, 49], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
@@ -61,6 +62,31 @@ def Fine(+two: U32, +c: Sh.Code, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Bu
 
 def Fine.exp(+two: U32, +e: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers) -> Data:
   Yes(Touches.may(two, T.Exp.touches(e, 0, vs, m)))
+
+def loose.or(a: Bool, +b: Bool, +c: Bool, h: Yes(a || (b && c))) -> Yes(a || b):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      K.and.l(b, c, h)
+
+# What a turn may touch, one that reads the answer may touch too (./may_answer.bend)
+def loose.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(An.Touch.may(two, t)):
+  match t h:
+    case T.Touch{False{}, +b, +i} h0:
+      loose.or(Bool.not(U32.is_eq(b, 0)), Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), h0)
+    case T.Touch{True{}, +b, +i} h0:
+      h0
+
+def loose.con(+two: U32, +t: T.Touch, +rest: T.Touches(), +h: Yes(Touch.may(two, t) && Touches.may(two, rest)), r: Yes(An.Touches.may(two, rest))) -> Yes(An.Touches.may(two, Con{t, rest})):
+  K.and.i(An.Touch.may(two, t), An.Touches.may(two, rest), loose.touch(two, t, K.and.l(Touch.may(two, t), Touches.may(two, rest), h)), r)
+
+def loose(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> Yes(An.Touches.may(two, ts)):
+  match ts:
+    case Nil{}:
+      {==}
+    case Con{+t, +rest}:
+      loose.con(two, t, rest, h, loose(rest, two, K.and.r(Touch.may(two, t), Touches.may(two, rest), h)))
 
 # Parts
 # -----
