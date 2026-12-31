@@ -1,0 +1,1 @@
+cd "$(git rev-parse --show-toplevel)"; bun tools/bend-synth/preflight.ts src/Targets/Spirv/Build/proofs/$1.bend | tail -4; bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/$1 ${2:-14} 2>&1 | cut -c1-${3:-700}
