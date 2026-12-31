@@ -117,6 +117,8 @@ flat('bare_no',xt(bs='Con{e, bs}'),xt(),[],[],xold={'Xb':con('bs','e')},xch={'Xb
 flat('tidy_no',xt('Nil{}',zs='Con{e, zs}'),xt('Nil{}'),[([],orr(no(a('P',e)),a('O',e),no(a('Z',e))),'hp'),([],orr(no(an(a('O',e),a('An',e),no(a('G',e)))),a('Xr',e)),'hr')],
  [hb('hp','Bool.not(I.c.has(l, e)) || (I.c.open(l, e) || Bool.not(I.c.idle(l, e)))'),hb('hr',f"Bool.not(I.c.open(l, e) && (I.c.silent(l, e) && Bool.not(I.c.goes(l, e)))) || I.x.freed(l, {xt('Nil{}',zs='Con{e, zs}')}, e)")],
  xold={'Xt':con('zs','e'),'Xs':lambda A,j:F},xch={'Xt':plain('zs')})
+# an open call that somebody stops for another reason
+flat('to_stop',xt('Nil{}'),xt('[e]'),[([],a('O',e),'ho')],[hb('ho','I.c.open(l, e)')],xold={'Xs':lambda A,j:F},xch={'Xs':lambda A,j:(orr(E(e,j),F),'{==}')})
 # the calls outside of e are freed next
 N0=xt(rs='Nil{}',os='Nil{}'); N1=xt(rs='[e]',os='Tr.Tree.keys(~Unit, away)')
 add(mk('to_close',common(None,FLD.format(o='+is_open: Bool, +runs: L.Runs, +ans: L.Answer, ')+', '),call(),(N0,N1),[],{'Aw':lambda k:C('aw0',k)},[],['+hf: Ks.Fit(Unit, away)'],consts=['e'],
@@ -130,7 +132,7 @@ flat('closed',xt(rs='[e]',os='Nil{}'),xt(rs='Nil{}',os='Nil{}'),[(['j'],so(a('Xr
 flat('roots',xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),[([],no(a('O',e)),'ho')],[hb('ho','Bool.not(I.c.open(l, e))')],xold={'Xs':lambda A,j:F,'Xp':lambda A,j:F})
 flat('facts',xt(),xt(),[],[],xold={})
 flat('direct',xt(ps='Nil{}'),xt(ps='Nil{}'),[],[],xold={'Xp':lambda A,j:F})
-GOALS={'facts':{'role_part':so(a('Pt',e,'k'),no(a('F','k','out'))),'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
+GOALS={'facts':{'no_parts':so(an(a('P',e),no(a('A',e,'one')),no(a('A',e,'two')),no(a('A',e,'out')),no(a('S',e,'one')),no(a('S',e,'two')),no(a('S',e,'out'))),no(a('Pt',e,'k'))),'gone':so(a('Wk','v',e),orr(a('N',e,'v'),a('A',e,'v'),a('S',e,'v'))),'role_part':so(a('Pt',e,'k'),no(a('F','k','out'))),'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
  'direct':{'lists':so(an(a('O',e),a('U',e,'k')),a('Pt','k',e))},
  'roots':{'part':so(an(a('O','c'),a('R','c',e)),a('Ui','c')),
  'up':so(an(a('O','c'),a('An','c'),a('R','c',e),a('U','c','k')),an(a('O','k'),a('An','k'),a('R','k',e),a('Lw','k','c')))}}
@@ -197,14 +199,18 @@ def bare():
         i=op.stages.index(st)+1
         return {'Pt':lambda A,k,j:(ite(E(e,k),F,A('Pt',k,j)),f"Ed.bare.part({op.T(i-1)}, e, {uterm(k)}, {uterm(j)})")}
     return step_at(st,late)
-def bare_op(name,kind):
+def bare_op(name,kind,waits=True):
     X=call(r='L.Runs.%s{w0}'%kind)
     add(mk(name,common(X,FLD.format(o='+is_open: Bool, +w0: L.Who, +ans: L.Answer, ')+', '),X,(xt(ps='Nil{}'),xt(ps='Tr.Tree.keys(~Unit, parts)',bs='Con{e, bs}')),[bare()],dict(base(C('o0'),C('an0')),**runs_(kind)),
-     [(['j'],so(C('nw'),no(a('Nm','w0','j'))),"Ed.nil.no(I.Wait.names(L.Side.wait(L.Link.side(l, w0))), {j})"),([],orr(a('Rn','w0'),a('Xo','w0'),C('nw')),'hn')],
-     ['+hf: Ks.Fit(Unit, parts)',hb('hn',f"I.s.runs(l, w0) || (I.x.over({xt(ps='Nil{}')}, w0) || Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0))))))")],
+     [(['j'],so(C('nw'),no(a('Nm','w0','j'))),"Ed.nil.no(I.Wait.names(L.Side.wait(L.Link.side(l, w0))), {j})"),([],orr(a('Rn','w0'),a('Xo','w0'),C('nw')),'hn')] if waits else [],
+     ['+hf: Ks.Fit(Unit, parts)']+([hb('hn',f"I.s.runs(l, w0) || (I.x.over({xt(ps='Nil{}')}, w0) || Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0))))))")] if waits else []),
      ctx={'nw':'Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0)))))'},
      xold={'Xp':lambda A,j:F,'Xb':lambda A,j:A('bs0',j)},xch={'Xp':lambda A,j:(A('pt0',j),f"Ks.keys(~Unit, parts, {uterm(j)}, hf)"),'Xb':more('bs')}))
-bare_op('bare_at','at'); bare_op('bare_stop','stop')
+bare_op('bare_at','at'); bare_op('bare_stop','stop'); bare_op('bare_new','new',False)
+# nobody runs it, so it listed nothing before
+X=call(r='L.Runs.none{}')
+add(mk('bare_none',common(X,FLD.format(o='+is_open: Bool, +ans: L.Answer, ')+', '),X,(xt(ps='Nil{}'),xt(ps='Nil{}',bs='Con{e, bs}')),[bare()],dict(base(C('o0'),C('an0')),**runs_('none')),[],[],consts=['e'],
+     xold={'Xp':lambda A,j:F,'Xb':lambda A,j:A('bs0',j)},xch={'Xb':more('bs')}))
 # the answer is a value: its node has one user more
 def use():
     st=Step('use','n1, sh',lambda p:f"Us.use.link({p}, n1, sh)",{})
@@ -223,7 +229,30 @@ add(mk('answer_value',common(X,FLD.format(o='+runs: L.Runs, +n1: U32, +sh: L.Sha
  [([],orr(C('z0'),C('cs0',e),C('sp0')),'hr'),([],a('Vl','n1'),'hv'),([],a('Nd','n1'),'hn')],
  [f"+hr: {{{BB} == True{{}} : Bool}}",hb('hv','I.d.value(d, n1)'),hb('hn','I.l.node(l, n1)'),f"+hs1: {{I.shape({S1V}, n1) == Some{{sh}} : Maybe<&2, L.Shape>}}"],
  consts=['e','w1','t0','n1'],ctx={'z0':'L.Runs.is_none(runs)','sp0':'I.Runs.stops(runs)'},xold={'Xs':lambda A,j:A('cs0',j),'Xt':lambda A,j:A('zs0',j),'Xp':lambda A,j:A('ps0',j)}))
-USES=('answer_value',)
+def KA(q):
+    m=re.search(r'L\.Side\.open\(s\), (\w+)\), (\w+)\)',q)
+    if m: return f', {m.group(1)}, {m.group(2)}'
+    m=re.search(r'L\.Side\.work\(s\), (\w+)\)',q); return f', {m.group(1)}'
+def ending():
+    st=Step('end','w0',lambda p:f"L.Link.set({p}, w0, L.Side.end(L.Link.side({p}, w0)))",{})
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1); s_=f"L.Side.end(L.Link.side({p}, w0))"
+        def ch(n,val):
+            def f(A,v,*x):
+                w=[uterm(z_) for z_ in x]
+                return ite(W('w0',v),val,A(n,v,*x)),f"At.set.new2({p}, w0, {s_}, {uterm(v)}, {QS[n].format(*w)}, {'True{}' if val==T else 'False{}'}, Dy.{'dead' if val==T else 'none.'+n}(L.Link.side({p}, w0){''.join(', '+z_ for z_ in w)}))"
+            return f
+        d={n:ch(n,F) for n in ('Ce','Ha','Ky','Aws','Nr','Fs','Qa','Qs','Qc','Nm','Wak','Wu','Wd','Rn')}; d['D']=ch('D',T); return d
+    st.main=lambda op,i:f"At.set.main({op.T(i-1)}, w0, L.Side.end(L.Link.side({op.T(i-1)}, w0)))"
+    st.shapes=lambda op,i:f"At.set.shapes({op.T(i-1)}, w0, L.Side.end(L.Link.side({op.T(i-1)}, w0)))"
+    st.call=lambda op,i,c,q:f"At.of.to({op.T(i-1)}, {op.T(i)}, {c}, {q}, At.set.calls({op.T(i-1)}, w0, L.Side.end(L.Link.side({op.T(i-1)}, w0))))"
+    st.side=lambda op,i,n,v,q:f"At.set.keep({op.T(i-1)}, w0, L.Side.end(L.Link.side({op.T(i-1)}, w0)), {v}, {q}, Dy.keep.{n}(L.Link.side({op.T(i-1)}, w0){KA(q)}))"
+    return step_at(st,late)
+par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS
+dx=lambda di:f"I.X{{Nil{{}}, zs, rs, os, ps, bs, ov, {di}}}"
+add(Oper('dies',par.replace(', +di: Maybe<&2, L.Who>','')+f", +old: W.Spots(y => I.Local(l, d, g, {dx('None{}')}, y)), +hw: {{Bool.not(L.Who.is_same(w0, L.Who.out{{}})) == True{{}} : Bool}}",[],[ending()],{},[([],no(W('w0','out')),'hw')],
+ xx='',xt=(dx('None{}'),dx('Some{w0}')),sparams="+l: L.Link, +w0: L.Who",sargs="l, w0",ctx=CT,consts=['w0'],xold={'Xs':lambda A,j:F,'Xd':lambda A,v:F},xch={'Xd':lambda A,v:(W('w0',v),'{==}')}))
+USES=('answer_value','dies')
 def tops(s):
     # splits 'a, b' where no bracket is open
     o=[];d=0;c=''
@@ -237,7 +266,7 @@ def tup(xs,end):
     for x in reversed(xs): end=f"Tuple{{{x}, {end}}}"
     return end
 def whole(op):
-    ps=[p[1:].split(': ',1) for p in tops(op.params)]; k=[n for n,_ in ps].index('di')+1
+    ps=[p[1:].split(': ',1) for p in tops(op.params)]; nn=[n for n,_ in ps]; k=nn.index('di' if 'di' in nn else 'ov')+1
     data,hy=ps[:k],ps[k:]; n=op.name; N=n.replace('_','.'); fs=', '.join('+'+a_ for a_,_ in data); vs=', '.join(a_ for a_,_ in data)
     lam=f"I.Local({op.T(op.n)}, d, g, {op.xt[1]}, y)"
     ty='Unit'
@@ -271,7 +300,7 @@ import ./edits.bend as Ed
 import ./every.bend as Ev
 __USE__'''
     for nm in sys.argv[1:]:
-        op=OPS[nm]; out=[HEAD.replace('__USE__','import ./rest_use.bend as Us\n' if nm in USES else ''),op.defs()]; bad=0; stats=[]; GL=GOALS.get(nm)
+        op=OPS[nm]; out=[HEAD.replace('__USE__',('import ./rest_use.bend as Us\n' if nm=='answer_value' else 'import ./end_side.bend as Dy\n') if nm in USES else ''),op.defs()]; bad=0; stats=[]; GL=GOALS.get(nm)
         for cl in (GL or CLS):
             g,c=run(op,cl,goalf=GL and GL[cl])
             if g is None: print(nm,cl,'FAILS',c[:int(os.environ.get('SHOW','12'))]); bad+=1; continue

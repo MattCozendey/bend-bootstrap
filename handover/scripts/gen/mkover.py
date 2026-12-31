@@ -33,6 +33,7 @@ import ./bare_at.bend as Ba
 import ./bare_stop.bend as Bs
 import ./leave_at.bend as La
 import ./leave_stop.bend as Lv
+import ./leave_new.bend as Ln
 
 '''
 o+=f'''# A call that is not open any longer
@@ -203,7 +204,7 @@ def first.and(+c: U32, -b: Bool) -> Cs.So((U32.is_eq(c, c) || b) && True{{}}):
   {{==}}
 """
 YN=CX('is_open','L.Runs.none{}')
-for k,al in (('at','La'),('stop','Lv')):
+for k,al in (('at','La'),('stop','Lv'),('new','Ln')):
     x=CX('is_open',f'L.Runs.{k}{{w0}}')
     o+=f"""
 def leave.{k}(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), {RECT}, +is_open: Bool, +w0: L.Who, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +h: {HX(x)}, f: {FB('l')}) ->
