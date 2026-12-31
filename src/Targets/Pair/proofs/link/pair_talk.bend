@@ -8,6 +8,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../partner.bend as Pa
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../shared/target.bend as T
+import ../../Model/host.bend as H
 import ../../body.bend as Bo
 import ../../role.bend as Ro
 import ../../nest.bend as Ne
@@ -307,3 +308,78 @@ def nothing(-x: Unit) -> Nat -> Nat -> Maybe<&2, T.Bytes()>:
 # a use, so that the book has the templates
 def use(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +m: Ro.Tell, +u: Ro.Talk, -N: (Ro.Talk -> Type), h: Ro.Tell.is_right(~Unit, ~nothing, m, r, main, ns, Unit{}, u, N)) -> Next(N, Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(u))):
   message(~Unit, ~nothing, r, main, ns, m, Unit{}, u, N, h)
+
+# A message with another end
+# --------------------------
+
+def Carry(-P: (Ro.Talk -> Type), -Q: (Ro.Talk -> Type)) -> Type:
+  @+v: Ro.Talk -> P(v) -> Q(v)
+
+def note.map(n: Ro.Note, +r: Ro.Run, +main: Bool, u: Ro.Talk, -P: (Ro.Talk -> Type), -Q: (Ro.Talk -> Type), k: Carry(P, Q), h: Ro.Note.is_right(n, r, main, u, P)) -> Ro.Note.is_right(n, r, main, u, Q):
+  match n u h:
+    case Ro.Note.fork{+p, +j, +at} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{a, Tuple{b, Tuple{+o, Tuple{c, Tuple{d, q}}}}}:
+      Tuple{a, Tuple{b, Tuple{o, Tuple{c, Tuple{d, k(Ro.Talk{got, sent, lent, wait, Ro.Table.put(~Ro.Open, open, j, Ro.Open{p, o}), work, rest, asked})(q)}}}}}
+    case Ro.Note.ready{+j, +at} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{a, Tuple{b, Tuple{c, Tuple{d, Tuple{e, q}}}}}:
+      Tuple{a, Tuple{b, Tuple{c, Tuple{d, Tuple{e, k(Ro.Talk{got, sent, lent, wait, Ro.Opens.without(open, j), Ro.Table.del(~Pa.Offer, work, j), rest, asked})(q)}}}}}
+    case Ro.Note.none{+j} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{a, q}:
+      Tuple{a, k(Ro.Talk{got, sent, lent, wait, Ro.Opens.without(open, j), Ro.Table.del(~Pa.Offer, work, j), rest, asked})(q)}
+    case Ro.Note.drop{+j} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{a, q}:
+      Tuple{a, k(Ro.Talk{got, sent, lent, wait, Ro.Table.del(~Ro.Open, open, j), work, rest, asked})(q)}
+
+def notes.map(ns: List<&2, Ro.Note>, +r: Ro.Run, +main: Bool, +u: Ro.Talk, -P: (Ro.Talk -> Type), -Q: (Ro.Talk -> Type), k: Carry(P, Q), h: Ro.Notes.are_right(ns, r, main, u, P)) -> Ro.Notes.are_right(ns, r, main, u, Q):
+  match ns:
+    case Nil{}:
+      k(u)(h)
+    case Con{+n, +rest}:
+      note.map(n, r, main, u, v => Ro.Notes.are_right(rest, r, main, v, P), v => Ro.Notes.are_right(rest, r, main, v, Q), +v => q => notes.map(rest, r, main, v, P, Q, k, q), h)
+
+def ask.map(r: Ro.Run, -main: Bool, u: Ro.Talk, -bs: Maybe<&2, T.Bytes()>, -P: (Ro.Talk -> Type), -Q: (Ro.Talk -> Type), k: Carry(P, Q), h: Ro.Told.ask(r, main, u, bs, P)) -> Ro.Told.ask(r, main, u, bs, Q):
+  match r u h:
+    case Ro.Run{_, _, _, _} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{a, Tuple{+q, Tuple{b, Tuple{c, Tuple{d, n}}}}}:
+      Tuple{a, Tuple{q, Tuple{b, Tuple{c, Tuple{d, k(Ro.Talk{got, sent, lent, Ro.Wait.response{}, open, work, rest, List.append(&2, T.Bytes(), asked, [q])})(n)}}}}}
+
+def wait.map(+ts: List<&2, U32>, u: Ro.Talk, -P: (Ro.Talk -> Type), -Q: (Ro.Talk -> Type), k: Carry(P, Q), h: Ro.Told.wait(ts, u, P)) -> Ro.Told.wait(ts, u, Q):
+  match u h:
+    case Ro.Talk{+got, +sent, +lent, +wait0, +open, +work, +rest, +asked} Tuple{a, n}:
+      Tuple{a, k(Ro.Talk{got, sent, lent, Ro.Wait.any{Ro.Waits.of(ts, open)}, open, work, rest, asked})(n)}
+
+def last.map(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, x: Ro.Last, +r: Ro.Run, +main: Bool, +y: X, +u: Ro.Talk, -P: (Ro.Talk -> Type), -Q: (Ro.Talk -> Type), k: Carry(P, Q), h: Ro.Last.is_right(~X, ~read, x, r, main, y, u, P)) -> Ro.Last.is_right(~X, ~read, x, r, main, y, u, Q):
+  match x:
+    case Ro.Last.go{}:
+      k(u)(h)
+    case Ro.Last.ask{Ro.Spot{+a, +n}}:
+      ask.map(r, main, u, read(y)(a)(n), P, Q, k, h)
+    case Ro.Last.wait{+ts}:
+      wait.map(ts, u, P, Q, k, h)
+
+def sent.map(s: Ro.Sent, u: Ro.Talk, -P: (Ro.Talk -> Type), -Q: (Ro.Talk -> Type), k: Carry(P, Q), h: Ro.Sent.next(u, s, P)) -> Ro.Sent.next(u, s, Q):
+  match s u:
+    case Ro.Sent{+sent, +x} Ro.Talk{+got, _, _, +wait, +open, +work, +rest, +asked}:
+      k(Ro.Talk{got, sent, x, wait, open, work, rest, asked})(h)
+
+# LAW: a right message is right for each end that follows from its end
+def tell.map(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, m: Ro.Tell, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +y: X, +u: Ro.Talk, -P: (Ro.Talk -> Type), -Q: (Ro.Talk -> Type), k: Carry(P, Q), h: Ro.Tell.is_right(~X, ~read, m, r, main, ns, y, u, P)) ->
+  Ro.Tell.is_right(~X, ~read, m, r, main, ns, y, u, Q):
+  match m h:
+    case Ro.Tell{+es, +nt, +x} Tuple{+s, Tuple{e, n}}:
+      Tuple{s, Tuple{e, sent.map(s, u, w => Ro.Notes.are_right(nt, r, main, w, v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, P)), w => Ro.Notes.are_right(nt, r, main, w, v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, Q)),
+        +w => q => notes.map(nt, r, main, w, v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, P), v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, Q), +v => p => last.map(~X, ~read, x, r, main, y, v, P, Q, k, p), q), n)}}
+
+def pulse.reply(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +y: X, +bs: T.Bytes(), +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: Bo.Names, +u: Ro.Talk, -P: (X -> Ro.Talk -> Type), -Q: (X -> Ro.Talk -> Type), k: Carry(P(y), Q(y)), h: Ro.Pulse.is_right(~X, ~read, Some{H.Pulse.reply{y, bs}}, r, main, due, ns, u, P)) ->
+  Ro.Pulse.is_right(~X, ~read, Some{H.Pulse.reply{y, bs}}, r, main, due, ns, u, Q):
+  match h:
+    case Tuple{+w, Tuple{a, Tuple{b, t}}}:
+      Tuple{w, Tuple{a, Tuple{b, tell.map(~X, ~read, w, r, main, ns, y, u, P(y), Q(y), k, t)}}}
+
+def pulse.map(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: Maybe<&2, H.Pulse<X>>, +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: Bo.Names, +u: Ro.Talk, -P: (X -> Ro.Talk -> Type), -Q: (X -> Ro.Talk -> Type), k: @+y: X -> Carry(P(y), Q(y)), h: Ro.Pulse.is_right(~X, ~read, p, r, main, due, ns, u, P)) ->
+  Ro.Pulse.is_right(~X, ~read, p, r, main, due, ns, u, Q):
+  match p:
+    case None{}:
+      h
+    case Some{H.Pulse.end{_, _}}:
+      h
+    case Some{H.Pulse.reply{+y, +bs}}:
+      pulse.reply(~X, ~read, y, bs, r, main, due, ns, u, P, Q, k(y), h)
+
+def use.map(p: Maybe<&2, H.Pulse<Unit>>, +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: Bo.Names, +u: Ro.Talk, -P: (Unit -> Ro.Talk -> Type), -Q: (Unit -> Ro.Talk -> Type), k: @+y: Unit -> Carry(P(y), Q(y)), h: Ro.Pulse.is_right(~Unit, ~nothing, p, r, main, due, ns, u, P)) -> Ro.Pulse.is_right(~Unit, ~nothing, p, r, main, due, ns, u, Q):
+  pulse.map(~Unit, ~nothing, p, r, main, due, ns, u, P, Q, k, h)

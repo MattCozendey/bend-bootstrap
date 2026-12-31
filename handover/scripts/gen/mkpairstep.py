@@ -44,3 +44,13 @@ for i,(n,t) in enumerate(NS):
     ac+=f"def get.{n}(~A: Data, ~B: Data, ~read_a: {RD%'A'}, ~read_b: {RD%'B'}, h: Parts(~A, ~B, ~read_a, ~read_b)) -> {t}:\n  match h:\n    case {p}:\n      x\n\ndef p.{n}({PD}) -> {t}:\n  get.{n}(~A, ~B, ~read_a, ~read_b, ps)\n\n"
 o=o.replace('$ACCESS\n',ac)
 open(P,'w').write(o)
+
+# the role
+SD='~Da: Data, ~Db: Data, ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B'
+SG='~Da, ~Db, ~start_a, ~start_b'
+RP='src/Targets/Pair/proofs/link/pair_role.bend'
+o=open('handover/scripts/gen/pair_role.tpl').read()
+RDX='~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, '+D+', ~size_a: Da -> Sa, ~size_b: Db -> Sb, ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B, ~names: Fs.Prog -> Bo.Names'
+RGX='~Da, ~Db, ~Sa, ~Sb, '+G+', ~size_a, ~size_b, ~start_a, ~start_b, ~names'
+for a,b in [('$H',G[len('~A, ~B, '):]),('$SD',D+', '+SD),('$SG',G+', '+SG),('$RD',RDX),('$RG',RGX),('$PD',D+', ~ps: St.Parts(~A, ~B, ~read_a, ~read_b)'),('$PG',G+', ~ps'),('$D',D),('$G',G)]: o=o.replace(a,b)
+open(RP,'w').write(o)
