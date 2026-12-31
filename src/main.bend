@@ -148,6 +148,9 @@ import ./Front/Gate/proof.bend as GateProof
 import ./Front/Load/proofs.bend as LoadProof
 import ./Demand/proof.bend as DemandProof
 import ./front.bend as Front
+import ./Targets/shared/roles/proofs/trees_like.bend as RolesTreesLike
+import ./Targets/shared/roles/proofs/turns_ends.bend as RolesTurnsEnds
+import ./Targets/shared/roles/proofs/turns_book.bend as RolesTurnsBook
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
