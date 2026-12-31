@@ -93,6 +93,15 @@ import ./Targets/shared/roles/proofs/field_write.bend as RolesFieldWrite
 import ./Targets/shared/roles/proofs/field_read.bend as RolesFieldRead
 import ./Targets/shared/roles/proofs/field_size.bend as RolesFieldSize
 import ./Targets/shared/roles/proofs/names_fine.bend as RolesNames
+import ./Targets/shared/roles/proofs/slots_table.bend as RolesSlotsTable
+import ./Targets/shared/roles/proofs/slots_run.bend as RolesSlotsRun
+import ./Targets/shared/roles/proofs/slots_free.bend as RolesSlotsFree
+import ./Targets/shared/roles/proofs/row_bytes.bend as RolesRowBytes
+import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
+import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
+import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
+import ./Targets/shared/roles/proofs/message_put.bend as RolesMessagePut
+import ./Targets/shared/roles/proofs/message_bytes.bend as RolesMessageBytes
 import ./Targets/shared/roles/proofs/valid_codec.bend as RolesCodecValid
 import ./Targets/shared/roles/proofs/valid_more.bend as RolesMoreValid
 import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
