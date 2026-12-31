@@ -104,6 +104,17 @@ def stays.lanes(ss: List<&2, S.Lane>, ts: List<&2, S.Lane>, +lo: Nat, h: Stays(s
     case Con{_, _} Nil{} e:
       match e:
 
+def stays.tails(ss: List<&2, S.Lane>, ts: List<&2, S.Lane>, +lo: Nat, h: Stays(ss, ts)) -> Tu.Tails.go(ts, ss, lo):
+  match ss ts h:
+    case Nil{} Nil{} _:
+      Unit{}
+    case Con{S.Lane{_, _}, rest} Con{S.Lane{_, _}, +more} Tuple{_, t}:
+      stays.lanes(rest, more, lo, t)
+    case Nil{} Con{_, _} e:
+      match e:
+    case Con{_, _} Nil{} e:
+      match e:
+
 def stays.rises(ss: List<&2, S.Lane>, ts: List<&2, S.Lane>, h: Stays(ss, ts)) -> Tu.Rises(ss, ts):
   match ss ts h:
     case Nil{} Nil{} _:
@@ -151,7 +162,7 @@ def had.refl(notes: H.Spots()) -> Tu.Had(notes, notes):
 # LEMMA: a turn in which the places stay
 def goes(+y: Rt.Layout, +l: Nat, +lo: Nat, +mo: U32, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m2: H.Mem(), +notes2: H.Spots(), +ss2: List<&2, S.Lane>, +s: S.Space, +k: Nat, +e: Ap.Of(ss, l, s), w: S.Wrote(m, m2, Tu.Own(y, l, s, notes, k)), +hn: Tu.Had(notes2, notes), +st: Stays(ss, ss2)) ->
   Tu.Goes(y, l, lo, mo, m, shown, notes, ss, m2, shown, notes2, ss2):
-  ((s, (k, (e, w))), ((Nil{}, ({==}, Unit{})), (notes.had(notes2, notes, ss, lo, hn), (stays.lanes(ss, ss2, lo, st), (stays.rises(ss, ss2, st), Inr{(stays.still(ss, ss2, l, s, e, st), ({==}, hn))})))))
+  ((s, (k, (e, w))), ((Nil{}, ({==}, Unit{})), (notes.had(notes2, notes, ss, lo, hn), ((stays.lanes(ss, ss2, lo, st), stays.tails(ss, ss2, lo, st)), (stays.rises(ss, ss2, st), Inr{(stays.still(ss, ss2, l, s, e, st), ({==}, hn))})))))
 
 # The registers of one lane
 # -------------------------

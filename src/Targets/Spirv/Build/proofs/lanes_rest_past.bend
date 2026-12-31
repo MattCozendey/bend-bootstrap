@@ -134,6 +134,100 @@ def spaces.past(+ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +l: Nat, +y: Rt.L
   +p: N.Spaces.past(ss, c), g: N.Notes.past(gone, c)) -> N.Spaces.past(ss2, c):
   join.past(ss2, l, y, c, (%e : N.Spaces.past(_, c); less.past(ss, l, c, p)), cover.past(Re.Own.room(ss2, l, y), Ap.app(Re.Own.room(ss, l, y), gone), c, h, app.past(Re.Own.room(ss, l, y), gone, c, room.past(ss, l, y, c, p), g)))
 
+# The lanes from 1 on
+# -------------------
+
+def SpansPast(+ss: List<&2, S.Lane>, +y: Rt.Layout, +c: Nat) -> Data:
+  N.Notes.past(S.Spaces.spans(ss, y), c)
+
+def spans.less.pick(b: Bool, +k: Nat, s: S.Space, +rest: List<&2, S.Lane>, +less: List<&2, S.Lane>, +y: Rt.Layout, +c: Nat, h: SpansPast(Con{S.Lane{k, s}, rest}, y, c), i: SpansPast(rest, y, c) -> SpansPast(less, y, c)) -> SpansPast(Bool.pick(List<&2, S.Lane>, b, rest, Con{S.Lane{k, s}, less}), y, c):
+  match b s h:
+    case True{} S.Space{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, t}}}:
+      t
+    case False{} S.Space{_, _, _, _, _, _} Tuple{e, Tuple{f, Tuple{o, t}}}:
+      (e, (f, (o, i(t))))
+
+def spans.less(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +c: Nat, h: SpansPast(ss, y, c)) -> SpansPast(P.Lanes.less(ss, l), y, c):
+  match ss h:
+    case Nil{} _:
+      Unit{}
+    case Con{S.Lane{+k, +s}, +rest} h0:
+      spans.less.pick(Nat.is_eq(k, l), k, s, rest, P.Lanes.less(rest, l), y, c, h0, t => spans.less(rest, l, y, c, t))
+
+def spans.only.pick(b: Bool, +k: Nat, s: S.Space, +rest: List<&2, S.Lane>, +only: List<&2, S.Lane>, +y: Rt.Layout, +c: Nat, h: SpansPast(Con{S.Lane{k, s}, rest}, y, c), i: SpansPast(rest, y, c) -> SpansPast(only, y, c)) -> SpansPast(Bool.pick(List<&2, S.Lane>, b, [S.Lane{k, s}], only), y, c):
+  match b s h:
+    case True{} S.Space{_, _, _, _, _, _} Tuple{e, Tuple{f, Tuple{o, _}}}:
+      (e, (f, (o, Unit{})))
+    case False{} S.Space{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, t}}}:
+      i(t)
+
+def spans.only(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +c: Nat, h: SpansPast(ss, y, c)) -> SpansPast(Re.Lanes.only(ss, l), y, c):
+  match ss h:
+    case Nil{} _:
+      Unit{}
+    case Con{S.Lane{+k, +s}, +rest} h0:
+      spans.only.pick(Nat.is_eq(k, l), k, s, rest, Re.Lanes.only(rest, l), y, c, h0, t => spans.only(rest, l, y, c, t))
+
+def spans.join.pick(b: Bool, +k: Nat, s: S.Space, +rest: List<&2, S.Lane>, +less: List<&2, S.Lane>, +only: List<&2, S.Lane>, +y: Rt.Layout, +c: Nat, h: SpansPast(Bool.pick(List<&2, S.Lane>, b, rest, Con{S.Lane{k, s}, less}), y, c), g: SpansPast(Bool.pick(List<&2, S.Lane>, b, [S.Lane{k, s}], only), y, c),
+  i: SpansPast(less, y, c) -> SpansPast(only, y, c) -> SpansPast(rest, y, c)) -> SpansPast(Con{S.Lane{k, s}, rest}, y, c):
+  match b s h g:
+    case True{} S.Space{_, _, _, _, _, _} t Tuple{e, Tuple{f, Tuple{o, _}}}:
+      (e, (f, (o, t)))
+    case False{} S.Space{_, _, _, _, _, _} Tuple{e, Tuple{f, Tuple{o, t}}} r:
+      (e, (f, (o, i(t, r))))
+
+def spans.join(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +c: Nat, h: SpansPast(P.Lanes.less(ss, l), y, c), g: SpansPast(Re.Lanes.only(ss, l), y, c)) -> SpansPast(ss, y, c):
+  match ss:
+    case Nil{}:
+      Unit{}
+    case Con{S.Lane{+k, +s}, +rest}:
+      spans.join.pick(Nat.is_eq(k, l), k, s, rest, P.Lanes.less(rest, l), Re.Lanes.only(rest, l), y, c, h, g, t => r => spans.join(rest, l, y, c, t, r))
+
+def spans.past(+ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +gone: H.Spots(), +c: Nat, +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, h: P.Cover(Re.Own.spans(ss2, l, y), Ap.app(Re.Own.spans(ss, l, y), gone)), +p: SpansPast(ss, y, c), g: N.Notes.past(gone, c)) -> SpansPast(ss2, y, c):
+  spans.join(ss2, l, y, c, (%e : SpansPast(_, y, c); spans.less(ss, l, y, c, p)), cover.past(Re.Own.spans(ss2, l, y), Ap.app(Re.Own.spans(ss, l, y), gone), c, h, app.past(Re.Own.spans(ss, l, y), gone, c, spans.only(ss, l, y, c, p), g)))
+
+# the first lane stands first
+def Led(ss: List<&2, S.Lane>) -> Data:
+  match ss:
+    case Nil{}:
+      Empty
+    case Con{S.Lane{k, _}, _}:
+      {k == 0n : Nat}
+
+def led(+y: Rt.Layout, +shown: H.Spots(), +ns: H.Spots(), ss: List<&2, S.Lane>, h: S.Cells.last(y, shown, ns, ss)) -> Led(ss):
+  match ss h:
+    case Nil{} e:
+      match e:
+    case Con{S.Lane{_, S.Space{_, _, _, _, _, _}}, _} Tuple{z, _}:
+      z
+
+def lanes.tail(ss: List<&2, S.Lane>) -> List<&2, S.Lane>:
+  match ss:
+    case Nil{}:
+      Nil{}
+    case Con{_, rest}:
+      rest
+
+# LEMMA: the lanes from 1 on are behind the word b after the turn of such a lane
+def others.tail(+i: Nat, +s: S.Space, +s2: S.Space, +rest: List<&2, S.Lane>, +rest2: List<&2, S.Lane>, +y: Rt.Layout, +gone: H.Spots(), +c: Nat, +e: {P.Lanes.less(Con{S.Lane{0n, s}, rest}, 1n+i) == P.Lanes.less(Con{S.Lane{0n, s2}, rest2}, 1n+i) : List<&2, S.Lane>},
+  h: P.Cover(Re.Own.spans(Con{S.Lane{0n, s2}, rest2}, 1n+i, y), Ap.app(Re.Own.spans(Con{S.Lane{0n, s}, rest}, 1n+i, y), gone)), +p: SpansPast(rest, y, c), g: N.Notes.past(gone, c)) -> SpansPast(rest2, y, c):
+  spans.past(rest, rest2, 1n+i, y, gone, c, Equal.cong(List<&2, S.Lane>, List<&2, S.Lane>, t => lanes.tail(t), Con{S.Lane{0n, s}, P.Lanes.less(rest, 1n+i)}, Con{S.Lane{0n, s2}, P.Lanes.less(rest2, 1n+i)}, e), h, p, g)
+
+def others.past(l: Nat, +ne: {Nat.is_eq(l, 0n) == False{} : Bool}, +y: Rt.Layout, +b: Nat, +gone: H.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), ss: List<&2, S.Lane>, +m2: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), ss2: List<&2, S.Lane>, z1: Led(ss), z2: Led(ss2),
+  e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, h: P.Cover(Re.Own.spans(ss2, l, y), Ap.app(Re.Own.spans(ss, l, y), gone)), g: N.Notes.past(gone, b), n: N.Notes.past(ns2, b), o: N.Others.past(y, b, S.Cells{m, shown, ns, ss})) -> N.Others.past(y, b, S.Cells{m2, shown2, ns2, ss2}):
+  match l ne ss ss2 z1 z2 e h o:
+    case 0n ne _ _ _ _ _ _ _:
+      K.ft(N.Others.past(y, b, S.Cells{m2, shown2, ns2, ss2}), ne)
+    case 1n++i _ Nil{} _ z _ _ _ _:
+      match z:
+    case 1n++i _ Con{_, _} Nil{} _ z _ _ _:
+      match z:
+    case 1n++i _ Con{S.Lane{+k, +s}, +rest} Con{S.Lane{+k2, +s2}, +rest2} +z1 +z2 e h o:
+      Tu.past.join(ns2, S.Spaces.spans(rest2, y), b, n, others.tail(i, s, s2, rest, rest2, y, gone, b,
+        (%z2 : {P.Lanes.less(Con{S.Lane{0n, s}, rest}, 1n+i) == P.Lanes.less(Con{S.Lane{_, s2}, rest2}, 1n+i) : List<&2, S.Lane>}; %z1 : {P.Lanes.less(Con{S.Lane{_, s}, rest}, 1n+i) == P.Lanes.less(Con{S.Lane{k2, s2}, rest2}, 1n+i) : List<&2, S.Lane>}; e),
+        (%z2 : P.Cover(Re.Own.spans(Con{S.Lane{_, s2}, rest2}, 1n+i, y), Ap.app(Re.Own.spans(Con{S.Lane{0n, s}, rest}, 1n+i, y), gone)); %z1 : P.Cover(Re.Own.spans(Con{S.Lane{k2, s2}, rest2}, 1n+i, y), Ap.app(Re.Own.spans(Con{S.Lane{_, s}, rest}, 1n+i, y), gone)); h),
+        Tu.past.right(ns, S.Spaces.spans(rest, y), b, o), g))
+
 # Apart from a place
 # ------------------
 
@@ -229,11 +323,12 @@ def ends.refl(+v: Mm.Buffers) -> E.Ends.up(v, v):
 def kept(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spots(), +js: H.Spots(), +ns: H.Spots(), +ns2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +rs: Re.Recs(), +gone: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +b: Nat, +mo: U32,
   +f: Tu.Fine(N.Prog.layout(g), shown, ns, ss), +r: Re.Recs.now(rs, S.Cells{m, shown, ns, ss}, u, w), +hg: Re.All.had(gone, ns), +h2: Re.Notes.step(ns, ns2, Re.New.places(ss, l, N.Prog.layout(g), gone)), +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, +nw: Re.Shown.new(js, Ap.app(Re.Own.room(ss, l, N.Prog.layout(g)), gone)),
   +c1: P.Cover(Re.Own.spans(ss2, l, N.Prog.layout(g)), Ap.app(Re.Own.spans(ss, l, N.Prog.layout(g)), gone)), +c2: P.Cover(Re.Own.room(ss2, l, N.Prog.layout(g)), Ap.app(Re.Own.room(ss, l, N.Prog.layout(g)), gone)), +wr: S.Wrote(m, m2, Writes(N.Prog.layout(g), l, ss, rs, gone)),
-  +li: E.Links.same(E.Marks(), w, w, N.Prog.two(g)), +old: Gc.Le(Rt.Layout.old(N.Prog.layout(g)), b), kp: N.Check.kept(N.Prog.layout(g), Some{c}, b, mo, S.Cells{m, shown, ns, ss}), hd: E.Held(g, q, m, w, c, b)) ->
+  +li: E.Links.same(E.Marks(), w, w, N.Prog.two(g)), +old: Gc.Le(Rt.Layout.old(N.Prog.layout(g)), b), +ne: {Nat.is_eq(l, 0n) == False{} : Bool}, +z1: Led(ss), +z2: Led(ss2), kp: N.Check.kept(N.Prog.layout(g), Some{c}, b, mo, S.Cells{m, shown, ns, ss}), hd: E.Held(g, q, m, w, c, b)) ->
   Gc.And(N.Check.kept(N.Prog.layout(g), Some{c}, b, mo, S.Cells{m2, Ap.app(js, shown), ns2, ss2}), E.Held(g, q, m2, w, c, b)):
   ((+f1, +f2), (_, (+f4, +f5))) = f
-  ((+p, +cr), (sd, (cl, (rl, +np)))) = kp
+  ((+p, +cr), (sd, (cl, (rl, +ot)))) = kp
   +y = N.Prog.layout(g)
+  +np = Tu.others.notes(y, b, m, shown, ns, ss, ot)
   +x = Rt.Layout.old(y)
   +j = E.Below(y, b)
   +sp = S.Spaces.spans(ss, y)
@@ -251,7 +346,7 @@ def kept(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.S
   +lo = N.Shown.low(shown, b)
   (((spaces.past(ss, ss2, l, y, gone, b, e, c2, p, gp), P.apart.join(ns2, S.Spaces.spans(ss2, y), x, j, Tu.notes.clear(ns2, ns, ss, b, x, j, cn, Tu.past.less(ss, Nat.add(j, x), b, up, p), up, ng), spans.apart(ss, ss2, l, y, gone, x, j, e, c1, cs, Cl.had.apart(gone, ns, x, j, hg, cn)))),
     (Tu.sides.app(js, shown, ss, b, b, p, rf, nn, sd), ((%Equal.sym(H.Spots(), N.Shown.low(Ap.app(js, shown), b), lo, Tu.low.app(js, shown, ss, b, b, p, rf, nn)) : Lh.Closed(_, _, m2);
-      Lh.closed.stay(lo, lo, m, m2, (hs, Pl.wrote.words(m, m2, Writes(y, l, ss, rs, gone), Rt.Bottom.frame(), 2n, low, wr)), hs, cl)), (Tu.real.app(js, shown, ss, y, b, b, old, p, rf, nn, rl), Tu.notes.past(ns2, ns, ss, b, b, p, rf, np, ng))))),
+      Lh.closed.stay(lo, lo, m, m2, (hs, Pl.wrote.words(m, m2, Writes(y, l, ss, rs, gone), Rt.Bottom.frame(), 2n, low, wr)), hs, cl)), (Tu.real.app(js, shown, ss, y, b, b, old, p, rf, nn, rl), others.past(l, ne, y, b, gone, m, shown, ns, ss, m2, Ap.app(js, shown), ns2, ss2, z1, z2, e, c1, gp, Tu.notes.past(ns2, ns, ss, b, b, p, rf, np, ng), ot))))),
     E.stays(g, q, m, m2, w, w, c, b, Writes(y, l, ss, rs, gone), li, ends.refl(w), writes(y, l, m, shown, ns, ss, rs, gone, u, w, x, j, r, hg, cn, cs), low, wr, hd))
 
 # LEMMA: the hole stays empty
