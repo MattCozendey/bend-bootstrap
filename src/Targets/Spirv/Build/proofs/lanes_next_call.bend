@@ -104,13 +104,6 @@ def Far.next(l: Nat, i: N.Far) -> N.Far:
     case 1n+_:
       i
 
-def far.read(l: Nat, +i: N.Far) -> L.Walked(True{}, l, Far.next(l, i)):
-  match l:
-    case 0n:
-      {==}
-    case 1n+_:
-      Unit{}
-
 # what the owner of the jump shows of the own task: es before it, fs after it
 def Own.next(+h: L.Here, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +e: Ss.Call, +fs: List<&2, S.Entry>, +u: Mm.Buffers, +w: Mm.Buffers, +i: N.Far) -> Type:
   @+ep: U32 -> @+said: List<&2, Nat> -> @+cs: S.Cells -> S.Cells.fine(N.Prog.layout(Prog.of(L.Here.t(h))), cs) -> N.Task.goes.far(Some{i}, Prog.of(L.Here.t(h)), ep, said, cs, u, Runs(L.Here.l(h), own, c, es)) ->
@@ -256,13 +249,20 @@ def sizes(+a: Mm.Buffers, +b: Mm.Buffers, +c: Mm.Buffers, h: Bo.Sizes(a, b), k: 
     case Tuple{h0, Tuple{h1, Tuple{h2, h3}}} Tuple{k0, Tuple{k1, Tuple{k2, k3}}}:
       (Equal.trans(Mu(), W.Size(c, 0), W.Size(b, 0), W.Size(a, 0), k0, h0), (Equal.trans(Mu(), W.Size(c, 1), W.Size(b, 1), W.Size(a, 1), k1, h1), (Equal.trans(Mu(), W.Size(c, 2), W.Size(b, 2), W.Size(a, 2), k2, h2), Equal.trans(Mu(), W.Size(c, 3), W.Size(b, 3), W.Size(a, 3), k3, h3))))
 
+def walked(l: Nat, i: N.Far) -> L.Walked(True{}, l, Far.next(l, i)):
+  match l i:
+    case 0n _:
+      {==}
+    case 1n+_ _:
+      Unit{}
+
 def saved(moved: Bool, +h: L.Here, +y: Me.St, +w: Me.St, +u: Mm.Buffers, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +e: Ss.Call, +fs: List<&2, S.Entry>, +i: N.Far,
   aa: Is(moved, h, With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), i, u), kn: Gc.And(L.Known(h, y), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), y)), sv: {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>}, nx: Own.next(h, own, c, es, e, fs, u, C.St.bs(w), i),
   ot: Others(h, Runs(L.Here.l(h), own, c, es), Runs(L.Here.l(h), own, e, fs), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), u, C.St.bs(w), i), me: N.Means(L.Here.t(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck)), fi: Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)), Bo.Sizes(u, C.St.bs(w))),
   +ne: We.Near(L.Here.most(h), Far.next(L.Here.l(h), i)), st: We.Step(Nat.is_eq(L.Here.l(h), 0n), L.Here.t(h), We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), We.Left(L.Here.most(h), i), u, We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), C.St.bs(w)), We.Left(L.Here.most(h), Far.next(L.Here.l(h), i)), C.St.bs(w))) -> L.Saved(True{}, h, y):
   match aa fi:
     case Tuple{_, Tuple{op, Tuple{_, Tuple{sz, Tuple{_, we}}}}} Tuple{fit, sz2}:
-      (kn, (w, (sv, (With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), (Far.next(L.Here.l(h), i), (me, (ot(goes.on(i, h, own, c, es, e, fs, u, C.St.bs(w), nx), op), (fit, (sizes(L.Here.bs(h), u, C.St.bs(w), sz, sz2), ((ne, far.read(L.Here.l(h), i)), went(moved, L.Here.l(h), L.Here.t(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.bs(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.bs(h), We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), We.Left(L.Here.most(h), i), u, We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), C.St.bs(w)), We.Left(L.Here.most(h), Far.next(L.Here.l(h), i)), C.St.bs(w), we, st)))))))))))
+      (kn, (w, (sv, (With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), (Far.next(L.Here.l(h), i), (me, (ot(goes.on(i, h, own, c, es, e, fs, u, C.St.bs(w), nx), op), (fit, (sizes(L.Here.bs(h), u, C.St.bs(w), sz, sz2), ((ne, walked(L.Here.l(h), i)), went(moved, L.Here.l(h), L.Here.t(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.bs(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.bs(h), We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), We.Left(L.Here.most(h), i), u, We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), C.St.bs(w)), We.Left(L.Here.most(h), Far.next(L.Here.l(h), i)), C.St.bs(w), we, st)))))))))))
 
 # LAW
 def next() -> Next.law():

@@ -296,11 +296,20 @@ def offers(l: Nat, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers
     case 1n+_ Tuple{a, c}:
       (Q.link(b, r, two, v, u, 44n, 0, m, {==}, {==}, a), Q.link(b, r, two, v, u, 45n, 0, m, {==}, {==}, c))
 
+def blank.low(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), h: K.P2(Cc.Read(v, 17, 0), K.P2(Cc.Read(v, 19, 0), K.P2(Cc.Read(v, 21, 0), K.P2(Cc.Read(v, 23, 0), K.P2(Cc.Read(v, 25, 0), Cc.Read(v, 27, 0))))))) -> K.P2(Cc.Read(u, 17, 0), K.P2(Cc.Read(u, 19, 0), K.P2(Cc.Read(u, 21, 0), K.P2(Cc.Read(u, 23, 0), K.P2(Cc.Read(u, 25, 0), Cc.Read(u, 27, 0)))))):
+  match h:
+    case (a1, (a2, (a3, (a4, (a5, a6))))):
+      (Q.control(b, r, two, v, u, 17n, 0, m, {==}, {==}, a1), (Q.control(b, r, two, v, u, 19n, 0, m, {==}, {==}, a2), (Q.control(b, r, two, v, u, 21n, 0, m, {==}, {==}, a3), (Q.control(b, r, two, v, u, 23n, 0, m, {==}, {==}, a4), (Q.control(b, r, two, v, u, 25n, 0, m, {==}, {==}, a5), Q.control(b, r, two, v, u, 27n, 0, m, {==}, {==}, a6))))))
+
+def blank.high(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), h: K.P2(Cc.Read(v, 29, 0), K.P2(Cc.Read(v, 41, 0), K.P2(Cc.Read(v, 43, 0), K.P2(Cc.Read(v, 51, 0), Cc.Read(v, 55, 0)))))) -> K.P2(Cc.Read(u, 29, 0), K.P2(Cc.Read(u, 41, 0), K.P2(Cc.Read(u, 43, 0), K.P2(Cc.Read(u, 51, 0), Cc.Read(u, 55, 0))))):
+  match h:
+    case (a1, (a2, (a3, (a4, a5)))):
+      (Q.control(b, r, two, v, u, 29n, 0, m, {==}, {==}, a1), (Q.control(b, r, two, v, u, 41n, 0, m, {==}, {==}, a2), (Q.control(b, r, two, v, u, 43n, 0, m, {==}, {==}, a3), (Q.control(b, r, two, v, u, 51n, 0, m, {==}, {==}, a4), Q.control(b, r, two, v, u, 55n, 0, m, {==}, {==}, a5)))))
+
 def blank(+k: Lr.Nums, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w: Nt.Wd, +m: Q.Sim(b, r, two, v, u), h: Fc.Blank(k, v, w)) -> Fc.Blank(k, u, w):
   match h:
-    case (h1, (h2, ((r1, (r2, (r3, (r4, (r5, r6))))), (s1, (s2, (s3, (s4, s5))))))):
-      (L.has(k, w, b, r, two, v, u, 15n, 30n, {==}, {==}, m, {==}, {==}, {==}, h1), (L.has(k, Nt.Wd.num{0n}, b, r, two, v, u, 22n, 44n, {==}, {==}, m, {==}, {==}, {==}, h2),
-        ((Q.control(b, r, two, v, u, 17n, 0, m, {==}, {==}, r1), (Q.control(b, r, two, v, u, 19n, 0, m, {==}, {==}, r2), (Q.control(b, r, two, v, u, 21n, 0, m, {==}, {==}, r3), (Q.control(b, r, two, v, u, 23n, 0, m, {==}, {==}, r4), (Q.control(b, r, two, v, u, 25n, 0, m, {==}, {==}, r5), (Q.control(b, r, two, v, u, 27n, 0, m, {==}, {==}, r6)))))), (Q.control(b, r, two, v, u, 29n, 0, m, {==}, {==}, s1), (Q.control(b, r, two, v, u, 41n, 0, m, {==}, {==}, s2), (Q.control(b, r, two, v, u, 43n, 0, m, {==}, {==}, s3), (Q.control(b, r, two, v, u, 51n, 0, m, {==}, {==}, s4), (Q.control(b, r, two, v, u, 55n, 0, m, {==}, {==}, s5))))))))))
+    case (h1, (h2, (h3, h4))):
+      (L.has(k, w, b, r, two, v, u, 15n, 30n, {==}, {==}, m, {==}, {==}, {==}, h1), (L.has(k, Nt.Wd.num{0n}, b, r, two, v, u, 22n, 44n, {==}, {==}, m, {==}, {==}, {==}, h2), (blank.low(b, r, two, v, u, m, h3), blank.high(b, r, two, v, u, m, h4))))
 
 def has.memory(+k: Lr.Nums, +w: Nt.Wd, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat, +e: L.Memory.same(v, u), h: Ls.Has(k, w, v, 1, i)) -> Ls.Has(k, w, u, 1, i):
   match h:
@@ -725,11 +734,11 @@ def real(+y: Rt.Layout, ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: L.Mem
 def others(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +a: S.All, +us: Tasks(), +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +n: Ended(l, r, N.Prog.two(g), bs, cs), +an: Answer(ix, l, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o),
   h: N.Others.now.far(ix, N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, bs, p, k, c)) -> N.Others.now.far(ix, N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, cs, p, k, c):
   match h:
-    case (((a1, (a2, a0)), ((a3, +w3), a4)), (a5, (a6, ((a7, (a8, a9)), (b1, b2))))):
+    case (((a1, (a2, a0)), ((a3, +w3), a4)), (a5, (a6, (((a7, nt), (a8, a9)), (b1, b2))))):
       +two = {N.Prog.two(g) : Nat}
       +x = memory(l, r, two, bs, cs, n)
       +vs = {S.Said.ids(N.All.said(a)) : Nats()}
       +ts = {N.All.tasks(a) : Tasks()}
       (((a1, (real(N.Prog.layout(g), ks, bs, cs, x, a2), Se.cells.same(N.Prog.nums(g), N.Prog.marks(g), bs, cs, ks, L.back(bs, cs, 1, x), a0))), ((a3, w3), a4)), (tasks(us, ix, g, q, s, e, w, o, l, r, vs, ks, bs, cs, n, an, hw, w3, a5), (saids(N.All.said(a), g, q, s, e, w, o, l, r, ks, bs, cs, n, a6),
-        ((L.quiets(S.Tasks.wants(ts), vs, bs, cs, x, a7), (opens(N.Tasks.open(ts), g, q, s, e, w, o, l, r, List.append(&2, Nat, S.Tasks.owns(ts), vs), bs, cs, n, hw, ho, a8), L.flags(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), N.Tasks.lefts(ts), bs, cs, x, a9))),
+        (((L.quiets(S.Tasks.wants(ts), vs, bs, cs, x, a7), nt), (opens(N.Tasks.open(ts), g, q, s, e, w, o, l, r, List.append(&2, Nat, S.Tasks.owns(ts), vs), bs, cs, n, hw, ho, a8), L.flags(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), N.Tasks.lefts(ts), bs, cs, x, a9))),
           (echo(g, q, s, e, w, o, l, r, Nat.is_eq(0n, l), bs, cs, bs, cs, N.Cells.notes(ks), ts, vs, n, hw, ho, first(l, r, two, bs, cs, n), b1), lanes(63n, g, q, s, e, w, o, l, r, bs, cs, ts, vs, ks, p, k, c, n, hw, ho, {==}, b2))))))

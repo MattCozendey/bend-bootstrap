@@ -327,22 +327,14 @@ def Went.now(moved: Bool, +t: N.Turn, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffe
     case False{}:
       Gc.Alt(We.Went(t, l, a, j, bs, b, i, u), We.Went(t, 1n+l, a, j, bs, b, i, u))
 
-# No answer of the host waits: a turn came after the last one
-def Read.all(i: N.Far) -> Data:
-  match i:
-    case N.Far.on{_, last}:
-      {last == False{} : Bool}
-    case N.Far.to{_}:
-      Unit
-    case N.Far.gathers{_, last}:
-      {last == False{} : Bool}
-
-# The first lane has read the last answer when its turns are done. Its end writes the words where an answer stands (Owner.end of ../../Machine/group.bend), so one that waits would be lost
+# when the first lane made a turn, no answer of the host waits for it: what it says to the host at its end may stand where the answer was
 def Walked(moved: Bool, l: Nat, i: N.Far) -> Data:
-  match moved l:
-    case True{} 0n:
-      Read.all(i)
-    case _ _:
+  match moved l i:
+    case True{} 0n N.Far.on{_, last}:
+      {last == False{} : Bool}
+    case True{} 0n N.Far.gathers{_, last}:
+      {last == False{} : Bool}
+    case _ _ _:
       Unit
 
 # as After
