@@ -20,8 +20,8 @@ THE PREMISES, with their owners as the supervisor said on 2026-12-31 at 16:14. W
                idle                                    spirv; simfacts says that it has the whole run (M/idle_run)
   Back.law                                             lanesheap
   Turn.law     fails, lates, beside with the word 3    packet
-               pops, pushes, notes                     simflow
-               skips, joins, gets, beside              simspirv (?), not in the list of the supervisor
+               pops, pushes, notes, skips, joins       simflow
+               gets, beside                            simspirv (?), not in the list of the supervisor
                says, adopts, leaves                    lanesboard
                arrays                                  simwasm
                last                                    simsteps
