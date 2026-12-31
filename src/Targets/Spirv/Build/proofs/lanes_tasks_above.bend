@@ -86,18 +86,18 @@ def chain.above(j: Nat, +i: Nat, +bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +fs: P.
       P.above.on(i, k, bs, s, m, fs, q, above.full(i, bs, s, m, fs, a, q, z), (%sub.zero(k) : Ss.Above(_, bs, m, fs); b))
 
 # one way after another one, both above fs
-def chain(+bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +t: Fl.Step, +fs: P.Fs(), a: S.Comes.above(bs, s, m, fs), +z: Ss.Above(0n, bs, m, fs), b: S.Comes.above(bs, m, t, fs)) -> S.Comes.above(bs, s, t, fs):
+def chain(+bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +t: Fl.Step, +fs: P.Fs(), a: T.Comes.above(bs, s, m, fs), +z: Ss.Above(0n, bs, m, fs), b: T.Comes.above(bs, m, t, fs)) -> T.Comes.above(bs, s, t, fs):
   (+i, (+q, +a0)) = a
   (+j, (+r, +b0)) = b
   (Nat.add(i, j), (Equal.trans(Fl.Step, Fl.State.run(Nat.add(i, j), bs, s), Fl.State.run(j, bs, Fl.State.run(i, bs, s)), t, Rf.run.add(i, j, bs, s), (%Equal.sym(Fl.Step, Fl.State.run(i, bs, s), m, q) : {Fl.State.run(j, bs, _) == t : Fl.Step}; r)),
     chain.above(j, i, bs, s, m, fs, a0, q, z, b0)))
 
-def above.comes(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +fs: P.Fs(), a: S.Comes.above(bs, s, t, fs)) -> T.Comes(bs, s, t):
+def above.comes(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +fs: P.Fs(), a: T.Comes.above(bs, s, t, fs)) -> T.Comes(bs, s, t):
   (+n, (q, _)) = a
   (n, q)
 
 # what stays above hs stays above the frames below it
-def comes.down(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +hs: P.Fs(), +fs: P.Fs(), a: S.Comes.above(bs, s, t, hs), o: T.On(hs, fs)) -> S.Comes.above(bs, s, t, fs):
+def comes.down(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +hs: P.Fs(), +fs: P.Fs(), a: T.Comes.above(bs, s, t, hs), o: T.On(hs, fs)) -> T.Comes.above(bs, s, t, fs):
   (+n, (q, b)) = a
   (+js, +e) = o
   (n, (q, P.above.down(Nat.sub(n, 1n), bs, s, hs, js, fs, e, b)))
@@ -138,7 +138,7 @@ def path.run(+n: Nat, +bs: P.Bls(), +s: Fl.Step, +t: Fl.State, p: Ss.Path(n, bs,
   q
 
 # from s on inside of a block, to the state u whose step is t
-def goes.above(+n: Nat, +bs: P.Bls(), +s: Fl.Step, +u: Fl.State, +t: Fl.Step, +fs: P.Fs(), +h: Fg.Goes(n, bs, s, u), o: T.On(Ss.Step.frames(s), fs), +e: {Fl.State.step(bs, u) == t : Fl.Step}) -> S.Comes.above(bs, s, t, fs):
+def goes.above(+n: Nat, +bs: P.Bls(), +s: Fl.Step, +u: Fl.State, +t: Fl.Step, +fs: P.Fs(), +h: Fg.Goes(n, bs, s, u), o: T.On(Ss.Step.frames(s), fs), +e: {Fl.State.step(bs, u) == t : Fl.Step}) -> T.Comes.above(bs, s, t, fs):
   (1n+n, (Equal.trans(Fl.Step, Fl.State.run(1n+n, bs, s), Fl.State.step(bs, u), t, next.run(n, bs, s, u, path.run(n, bs, s, u, W.path(n, bs, s, u, h))), e),
     (%Equal.sym(Nat, Nat.sub(n, 0n), n, sub.zero(n)) : Ss.Above(_, bs, s, fs); path.down(s, n, bs, u, fs, W.path(n, bs, s, u, h), goes.first(n, bs, s, u, fs, h, o)))))
 

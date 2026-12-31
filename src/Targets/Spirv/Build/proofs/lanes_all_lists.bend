@@ -216,30 +216,30 @@ def Names() -> Data:
   S.Names()
 
 def Join(xs: Names(), ys: Names()) -> Names():
-  List.append(&2, S.Name, xs, ys)
+  List.append(&2, T.Named, xs, ys)
 
-def has.r(xs: Names(), +ys: Names(), +n: S.Name, h: S.Has(ys, n)) -> S.Has(Join(xs, ys), n):
+def has.r(xs: Names(), +ys: Names(), +n: T.Named, h: S.Has(ys, n)) -> S.Has(Join(xs, ys), n):
   match xs:
     case Nil{}:
       h
     case Con{_, +rest}:
       Inr{has.r(rest, ys, n, h)}
 
-def has.l.or(+x: S.Name, +rest: Names(), +ys: Names(), +n: S.Name, h: Gc.Alt({x == n : S.Name}, S.Has(rest, n)), ih: S.Has(rest, n) -> S.Has(Join(rest, ys), n)) -> S.Has(Join(Con{x, rest}, ys), n):
+def has.l.or(+x: T.Named, +rest: Names(), +ys: Names(), +n: T.Named, h: Gc.Alt({x == n : T.Named}, S.Has(rest, n)), ih: S.Has(rest, n) -> S.Has(Join(rest, ys), n)) -> S.Has(Join(Con{x, rest}, ys), n):
   match h:
     case Inl{e}:
       Inl{e}
     case Inr{k}:
       Inr{ih(k)}
 
-def has.l(xs: Names(), +ys: Names(), +n: S.Name, h: S.Has(xs, n)) -> S.Has(Join(xs, ys), n):
+def has.l(xs: Names(), +ys: Names(), +n: T.Named, h: S.Has(xs, n)) -> S.Has(Join(xs, ys), n):
   match xs:
     case Nil{}:
       Empty.absurd(S.Has(ys, n), h)
     case Con{+x, +rest}:
       has.l.or(x, rest, ys, n, h, k => has.l(rest, ys, n, k))
 
-def all.weak(xs: Names(), +y: S.Name, +ys: Names(), h: S.All.has(xs, ys)) -> S.All.has(xs, Con{y, ys}):
+def all.weak(xs: Names(), +y: T.Named, +ys: Names(), h: S.All.has(xs, ys)) -> S.All.has(xs, Con{y, ys}):
   match xs:
     case Nil{}:
       Unit{}
@@ -254,7 +254,7 @@ def all.refl(xs: Names()) -> S.All.has(xs, xs):
     case Con{+x, +rest}:
       (Inl{{==}}, all.weak(rest, x, rest, all.refl(rest)))
 
-def all.at.or(+x: S.Name, +rest: Names(), +ys: Names(), +n: S.Name, b: S.Has(ys, x), h: Gc.Alt({x == n : S.Name}, S.Has(rest, n)), ih: S.Has(rest, n) -> S.Has(ys, n)) -> S.Has(ys, n):
+def all.at.or(+x: T.Named, +rest: Names(), +ys: Names(), +n: T.Named, b: S.Has(ys, x), h: Gc.Alt({x == n : T.Named}, S.Has(rest, n)), ih: S.Has(rest, n) -> S.Has(ys, n)) -> S.Has(ys, n):
   match h:
     case Inl{e}:
       %e : S.Has(ys, _)
@@ -262,7 +262,7 @@ def all.at.or(+x: S.Name, +rest: Names(), +ys: Names(), +n: S.Name, b: S.Has(ys,
     case Inr{k}:
       ih(k)
 
-def all.at(xs: Names(), +ys: Names(), +n: S.Name, a: S.All.has(xs, ys), h: S.Has(xs, n)) -> S.Has(ys, n):
+def all.at(xs: Names(), +ys: Names(), +n: T.Named, a: S.All.has(xs, ys), h: S.Has(xs, n)) -> S.Has(ys, n):
   match xs:
     case Nil{}:
       Empty.absurd(S.Has(ys, n), h)
@@ -304,20 +304,81 @@ def all.l(xs: Names(), +ys: Names()) -> S.All.has(xs, Join(xs, ys)):
 def all.part(+a: Names(), +u: Names(), +t: Names(), +b: Names(), h: S.All.has(u, t)) -> S.All.has(Join(a, Join(u, b)), Join(a, Join(t, b))):
   all.join(a, Join(u, b), Join(a, Join(t, b)), all.l(a, Join(t, b)), all.trans(Join(u, b), Join(t, b), Join(a, Join(t, b)), all.join(u, b, Join(t, b), all.trans(u, t, Join(t, b), h, all.l(t, b)), all.r(t, b)), all.r(a, Join(t, b))))
 
-def one.sub(+xs: Names(), +ys: Names(), +a: S.All.has(xs, ys), o: S.One(ys)) -> S.One(xs):
-  +id => +p => +q => h => k => o(id, p, q, all.at(xs, ys, S.Name{id, p}, a, h), all.at(xs, ys, S.Name{id, q}, a, k))
-
-def name.id(n: S.Name) -> Nat:
+def name.id(n: T.Named) -> Nat:
   match n:
-    case S.Name{id, _}:
+    case T.Named{id, _}:
       id
 
-def name.offer(n: S.Name) -> T.Offer:
+def name.offer(n: T.Named) -> T.Offer:
   match n:
-    case S.Name{_, o}:
+    case T.Named{_, o}:
       o
 
-# an offer that is named has a number that is there
+def agrees.or(+rest: Names(), +id: Nat, +o: T.Offer, +q: T.Offer, +j: Nat, +u: T.Offer, b: Gc.Alt({Nat.is_eq(j, id) == False{} : Bool}, {u == o : T.Offer}), h: Gc.Alt({T.Named{j, u} == T.Named{id, q} : T.Named}, S.Has(rest, T.Named{id, q})), ih: S.Has(rest, T.Named{id, q}) -> {q == o : T.Offer}) -> {q == o : T.Offer}:
+  match b h:
+    case Inl{+n} Inl{+e}:
+      K.ft({q == o : T.Offer}, Equal.trans(Bool, True{}, Nat.is_eq(id, id), False{}, Equal.sym(Bool, Nat.is_eq(id, id), True{}, K.eq.refl(id)), (%Equal.cong(T.Named, Nat, z => name.id(z), T.Named{j, u}, T.Named{id, q}, e) : {Nat.is_eq(_, id) == False{} : Bool}; n)))
+    case Inr{+n} Inl{+e}:
+      Equal.trans(T.Offer, q, u, o, Equal.sym(T.Offer, u, q, Equal.cong(T.Named, T.Offer, z => name.offer(z), T.Named{j, u}, T.Named{id, q}, e)), n)
+    case Inl{_} Inr{k}:
+      ih(k)
+    case Inr{_} Inr{k}:
+      ih(k)
+
+def agrees.at(xs: Names(), +id: Nat, +o: T.Offer, +q: T.Offer, a: T.Named.agrees(xs, id, o), h: S.Has(xs, T.Named{id, q})) -> {q == o : T.Offer}:
+  match xs:
+    case Nil{}:
+      Empty.absurd({q == o : T.Offer}, h)
+    case Con{T.Named{+j, +u}, +rest}:
+      (b, c) = a
+      agrees.or(rest, id, o, q, j, u, b, h, k => agrees.at(rest, id, o, q, c, k))
+
+def agree.or(+rest: Names(), +id: Nat, +o: T.Offer, +q: T.Offer, +j: Nat, +u: T.Offer, c: T.Named.agrees(rest, j, u), a: Gc.Alt({T.Named{j, u} == T.Named{id, o} : T.Named}, S.Has(rest, T.Named{id, o})), b: Gc.Alt({T.Named{j, u} == T.Named{id, q} : T.Named}, S.Has(rest, T.Named{id, q})),
+  ih: S.Has(rest, T.Named{id, o}) -> S.Has(rest, T.Named{id, q}) -> {o == q : T.Offer}) -> {o == q : T.Offer}:
+  match a b:
+    case Inl{+e} Inl{+f}:
+      Equal.trans(T.Offer, o, u, q, Equal.sym(T.Offer, u, o, Equal.cong(T.Named, T.Offer, z => name.offer(z), T.Named{j, u}, T.Named{id, o}, e)), Equal.cong(T.Named, T.Offer, z => name.offer(z), T.Named{j, u}, T.Named{id, q}, f))
+    case Inl{+e} Inr{k}:
+      Equal.trans(T.Offer, o, u, q, Equal.sym(T.Offer, u, o, Equal.cong(T.Named, T.Offer, z => name.offer(z), T.Named{j, u}, T.Named{id, o}, e)),
+        Equal.sym(T.Offer, q, u, agrees.at(rest, j, u, q, c, (%Equal.sym(Nat, j, id, Equal.cong(T.Named, Nat, z => name.id(z), T.Named{j, u}, T.Named{id, o}, e)) : S.Has(rest, T.Named{_, q}); k))))
+    case Inr{k} Inl{+f}:
+      Equal.trans(T.Offer, o, u, q, agrees.at(rest, j, u, o, c, (%Equal.sym(Nat, j, id, Equal.cong(T.Named, Nat, z => name.id(z), T.Named{j, u}, T.Named{id, q}, f)) : S.Has(rest, T.Named{_, o}); k)),
+        Equal.cong(T.Named, T.Offer, z => name.offer(z), T.Named{j, u}, T.Named{id, q}, f))
+    case Inr{k} Inr{l}:
+      ih(k, l)
+
+# whoever speaks of one number speaks of one offer
+def agree.at(xs: Names(), +id: Nat, +o: T.Offer, +q: T.Offer, h: T.Named.agree(xs), a: S.Has(xs, T.Named{id, o}), b: S.Has(xs, T.Named{id, q})) -> {o == q : T.Offer}:
+  match xs:
+    case Nil{}:
+      Empty.absurd({o == q : T.Offer}, a)
+    case Con{T.Named{+j, +u}, +rest}:
+      (c, d) = h
+      agree.or(rest, id, o, q, j, u, c, a, b, k => l => agree.at(rest, id, o, q, d, k, l))
+
+def each.if(b: Bool, +ys: Names(), +id: Nat, +o: T.Offer, +j: Nat, +u: T.Offer, +e: {Nat.is_eq(j, id) == b : Bool}, h: T.Named.agree(ys), n: S.Has(ys, T.Named{id, o}), k: S.Has(ys, T.Named{j, u})) -> Gc.Alt({Nat.is_eq(j, id) == False{} : Bool}, {u == o : T.Offer}):
+  match b:
+    case True{}:
+      Inr{agree.at(ys, id, u, o, h, (%K.eq.nat(j, id, e) : S.Has(ys, T.Named{_, u}); k), n)}
+    case False{}:
+      Inl{e}
+
+def each.agrees(zs: Names(), +ys: Names(), +id: Nat, +o: T.Offer, a: S.All.has(zs, ys), +h: T.Named.agree(ys), +n: S.Has(ys, T.Named{id, o})) -> T.Named.agrees(zs, id, o):
+  match zs:
+    case Nil{}:
+      Unit{}
+    case Con{T.Named{+j, +u}, +rest}:
+      (b, c) = a
+      (each.if(Nat.is_eq(j, id), ys, id, o, j, u, {==}, h, n, b), each.agrees(rest, ys, id, o, c, h, n))
+
+def one.sub(xs: Names(), +ys: Names(), a: S.All.has(xs, ys), +h: T.Named.agree(ys)) -> T.Named.agree(xs):
+  match xs:
+    case Nil{}:
+      Unit{}
+    case Con{T.Named{+id, +o}, +rest}:
+      (b, +c) = a
+      (each.agrees(rest, ys, id, o, c, h, b), one.sub(rest, ys, c, h))
+
 def not.none(-G: Type, +n: Nat, h: {1n+n == 0n : Nat}) -> G:
   K.ft(G, Equal.sym(Bool, False{}, True{}, Equal.cong(Nat, Bool, z => Nat.is_eq(z, 0n), 1n+n, 0n, h)))
 
@@ -328,31 +389,20 @@ def add.none(a: Nat, +b: Nat, h: {Nat.add(a, b) == 0n : Nat}) -> {b == 0n : Nat}
     case 1n+(+p):
       not.none({b == 0n : Nat}, Nat.add(p, b), h)
 
-def fresh.or(-G: Type, +id: Nat, +o: T.Offer, +j: Nat, +q: T.Offer, +rest: Names(), +n: {Nat.add(Bit(Nat.is_eq(id, j)), S.Count(S.Names.ids(rest), id)) == 0n : Nat}, h: Gc.Alt({S.Name{j, q} == S.Name{id, o} : S.Name}, S.Has(rest, S.Name{id, o})),
-  ih: {S.Count(S.Names.ids(rest), id) == 0n : Nat} -> S.Has(rest, S.Name{id, o}) -> G) -> G:
-  match h:
-    case Inl{+e}:
-      not.none(G, S.Count(S.Names.ids(rest), id), (%K.eq.refl(id) : {Nat.add(Bit(_), S.Count(S.Names.ids(rest), id)) == 0n : Nat}; %Equal.cong(S.Name, Nat, z => name.id(z), S.Name{j, q}, S.Name{id, o}, e) : {Nat.add(Bit(Nat.is_eq(id, _)), S.Count(S.Names.ids(rest), id)) == 0n : Nat}; n))
-    case Inr{k}:
-      ih(add.none(Bit(Nat.is_eq(id, j)), S.Count(S.Names.ids(rest), id), n), k)
+def other.if(b: Bool, +id: Nat, +j: Nat, +n: Nat, +e: {Nat.is_eq(j, id) == b : Bool}, h: {Nat.add(Bit(Nat.is_eq(id, j)), n) == 0n : Nat}) -> {Nat.is_eq(j, id) == False{} : Bool}:
+  match b:
+    case True{}:
+      not.none({Nat.is_eq(j, id) == False{} : Bool}, n, (%K.eq.refl(id) : {Nat.add(Bit(_), n) == 0n : Nat}; %K.eq.nat(j, id, e) : {Nat.add(Bit(Nat.is_eq(id, _)), n) == 0n : Nat}; h))
+    case False{}:
+      e
 
-def fresh.not(xs: Names(), -G: Type, +id: Nat, +o: T.Offer, +n: {S.Count(S.Names.ids(xs), id) == 0n : Nat}, h: S.Has(xs, S.Name{id, o})) -> G:
+def fresh.agrees(xs: Names(), +id: Nat, +o: T.Offer, +n: {S.Count(S.Names.ids(xs), id) == 0n : Nat}) -> T.Named.agrees(xs, id, o):
   match xs:
     case Nil{}:
-      Empty.absurd(G, h)
-    case Con{S.Name{+j, +q}, +rest}:
-      fresh.or(G, id, o, j, q, rest, n, h, m => k => fresh.not(rest, G, id, o, m, k))
+      Unit{}
+    case Con{T.Named{+j, +u}, +rest}:
+      (Inl{other.if(Nat.is_eq(j, id), id, j, S.Count(S.Names.ids(rest), id), {==}, n)}, fresh.agrees(rest, id, o, add.none(Bit(Nat.is_eq(id, j)), S.Count(S.Names.ids(rest), id), n)))
 
-def one.more.or(+xs: Names(), +id: Nat, +o: T.Offer, +n: {S.Count(S.Names.ids(xs), id) == 0n : Nat}, h: S.One(xs), +j: Nat, +p: T.Offer, +q: T.Offer, a: Gc.Alt({S.Name{id, o} == S.Name{j, p} : S.Name}, S.Has(xs, S.Name{j, p})), b: Gc.Alt({S.Name{id, o} == S.Name{j, q} : S.Name}, S.Has(xs, S.Name{j, q}))) -> {p == q : T.Offer}:
-  match a b:
-    case Inl{+e} Inl{+f}:
-      Equal.trans(T.Offer, p, o, q, Equal.sym(T.Offer, o, p, Equal.cong(S.Name, T.Offer, z => name.offer(z), S.Name{id, o}, S.Name{j, p}, e)), Equal.cong(S.Name, T.Offer, z => name.offer(z), S.Name{id, o}, S.Name{j, q}, f))
-    case Inl{+e} Inr{k}:
-      fresh.not(xs, {p == q : T.Offer}, id, q, n, (%Equal.sym(Nat, id, j, Equal.cong(S.Name, Nat, z => name.id(z), S.Name{id, o}, S.Name{j, p}, e)) : S.Has(xs, S.Name{_, q}); k))
-    case Inr{k} Inl{+f}:
-      fresh.not(xs, {p == q : T.Offer}, id, p, n, (%Equal.sym(Nat, id, j, Equal.cong(S.Name, Nat, z => name.id(z), S.Name{id, o}, S.Name{j, q}, f)) : S.Has(xs, S.Name{_, p}); k))
-    case Inr{k} Inr{l}:
-      h(j, p, q, k, l)
-
-def one.more(+xs: Names(), +id: Nat, +o: T.Offer, +n: {S.Count(S.Names.ids(xs), id) == 0n : Nat}, h: S.One(xs)) -> S.One(Con{S.Name{id, o}, xs}):
-  +j => +p => +q => a => b => one.more.or(xs, id, o, n, h, j, p, q, a, b)
+# a new number may be of any offer
+def one.more(+xs: Names(), +id: Nat, +o: T.Offer, +n: {S.Count(S.Names.ids(xs), id) == 0n : Nat}, h: T.Named.agree(xs)) -> T.Named.agree(Con{T.Named{id, o}, xs}):
+  (fresh.agrees(xs, id, o, n), h)

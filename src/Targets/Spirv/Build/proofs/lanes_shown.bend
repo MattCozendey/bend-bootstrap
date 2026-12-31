@@ -93,30 +93,30 @@ def Helper() -> T.Task:
 def Parked() -> T.Task:
   T.Task{None{}, T.Hand.parks{}, T.Point.waits{1n, Off(), Bes(Five()), Nil{}}, Nil{}}
 
-def offers(+p: T.Phase, q: {Tk.Phase.is_self(p) == False{} : Bool}) -> Tk.Task.fine(Bs(), Start(), Task.a(Ent(p))):
+def offers(+p: T.Phase, q: {Tk.Phase.is_self(p) == False{} : Bool}) -> T.Task.fine(Bs(), Start(), Task.a(Ent(p))):
   match p:
     case T.Phase.open{}:
       ((0n, {==}), ({==}, ({==}, ((fine.off(), (Nil{}, {==})), Unit{}))))
     case T.Phase.given{}:
       ((0n, {==}), ({==}, ({==}, ((fine.off(), (Nil{}, {==})), Unit{}))))
     case T.Phase.self{_}:
-      K.ft(Tk.Task.fine(Bs(), Start(), Task.a(Ent(p))), q)
+      K.ft(T.Task.fine(Bs(), Start(), Task.a(Ent(p))), q)
 
 # a new task for the offer
-def shown.new() -> Tk.Task.fine(Bs(), Start(), Helper()):
+def shown.new() -> T.Task.fine(Bs(), Start(), Helper()):
   Ts.new()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, 1n, {==}, offers(T.Phase.given{}, {==}))
 
 # A gave 5: the first lane is at F, with its offer
-def shown.goes() -> Tk.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):
+def shown.goes() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):
   Ts.goes()(Bs(), Start(), None{}, 0n, Call.a(), Call.f(), Ent(T.Phase.given{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, offers(T.Phase.given{}, {==}), ({==}, ({==}, {==})), {==}, Unit{}, ((Nil{}, {==}), Unit{}))
 
 # the helper came from F to H
-def shown.helper() -> Tk.Task.fine(Bs(), Start(), T.Task{Some{T.Own{1n, Off(), Nil{}}}, T.Hand.runs{1n}, T.Point.call{Call.h(Fl.Val.opq{})}, Nil{}}):
+def shown.helper() -> T.Task.fine(Bs(), Start(), T.Task{Some{T.Own{1n, Off(), Nil{}}}, T.Hand.runs{1n}, T.Point.call{Call.h(Fl.Val.opq{})}, Nil{}}):
   Ts.goes()(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}, 1n, T.Offer.enter(Off(), Nil{}), Call.h(Fl.Val.opq{}), Nil{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Fl.Val.opq{}), [Fl.Frame{G(), One(Fl.Val.opq{})}]}, shown.new(), ({==}, ({==}, {==})), {==}, Inl{{==}}, Unit{})
 
 # F got 5, and somebody else has H
-def shown.waits() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), Sigma<Nc.Beside, r => Tk.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.parks{}, T.Point.waits{1n, Off(), r, Nil{}}, Nil{}}) &
-  Tk.Comes.above(Bs(), Tk.Beside.go(r, Nil{}), Ss.Call.step(Bs(), Call.h(Five())), Nc.Beside.frames(r, Nil{})) & T.On(T.Call.frames(Call.h(Five())), Nc.Beside.frames(r, Nil{}))>>:
+def shown.waits() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), Sigma<Nc.Beside, r => T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.parks{}, T.Point.waits{1n, Off(), r, Nil{}}, Nil{}}) &
+  T.Comes.above(Bs(), T.Beside.go(r, Nil{}), Ss.Call.step(Bs(), Call.h(Five())), Nc.Beside.frames(r, Nil{})) & T.On(T.Call.frames(Call.h(Five())), Nc.Beside.frames(r, Nil{}))>>:
   Tw.waits()(Bs(), Start(), None{}, 0n, Five(), Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Five()), [Fl.Frame{G(), One(Five())}]}, Call.h(Five()), T.Hand.parks{}, {==}, {==}, shown.goes(), ({==}, ({==}, {==})), {==})
 
 def frame.at(i: Nat, h: {Nc.Holes.has([0n, 1n], i) == False{} : Bool}) -> {Fl.Val.at(Fl.Val.con{Fl.Val.opq{}, One(Fl.Val.opq{})}, i) == Fl.Val.at(Fl.Val.con{Fl.Val.opq{}, One(Five())}, i) : Maybe<&2, Fl.Val>}:
@@ -132,23 +132,23 @@ def like() -> Nc.Beside.is_like(T.Offer.beside(Off()), Bes(Five())):
   ({==}, ({==}, ({==}, ({==}, (({==}, +i => h => Tw.hole.at(i, Fl.Val.nil{}, Fl.Val.opq{}, Five(), h)), ({==}, +i => h => frame.at(i, h)))))))
 
 # the same with this r: it is the case that the program is in
-def parked() -> Tk.Task.fine(Bs(), Start(), Parked()):
+def parked() -> T.Task.fine(Bs(), Start(), Parked()):
   ((2n, {==}), ((fine.off(), (like(), {==})), Unit{}))
 
 # the value of H, on all frames
-def said() -> Tk.Said.one(Bs(), Off(), Seven()):
+def said() -> T.Said.one(Bs(), Off(), Seven()):
   (fine.off(), (+f => +fs => (2n, {==}), {==}))
 
-def shown.said() -> Either<Tk.Task.wrong(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}), Tk.Said.one(Bs(), Off(), Seven())>:
+def shown.said() -> Either<Tk.Task.wrong(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}), T.Said.one(Bs(), Off(), Seven())>:
   Td.said()(Bs(), Start(), 1n, Off(), Nil{}, 1n, Seven(), Nil{}, (2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), ((fine.off(), Inr{((2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), (Nil{}, {==}))}), ({==}, Unit{})))
 
-def shown.gets() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), Tk.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.g(Five())}, Nil{}})>:
+def shown.gets() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.g(Five())}, Nil{}})>:
   Tg.gets()(Bs(), Start(), None{}, T.Hand.parks{}, 1n, Off(), Bes(Five()), Nil{}, Nil{}, 0n, Seven(), parked(), said())
 
-def shown.alone() -> Tk.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.h(Five())}, [T.Entry{1n, Off(), T.Phase.self{Bes(Five())}, Nil{}}]}):
+def shown.alone() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.h(Five())}, [T.Entry{1n, Off(), T.Phase.self{Bes(Five())}, Nil{}}]}):
   Tg.alone()(Bs(), Start(), None{}, T.Hand.parks{}, 1n, Off(), Bes(Five()), Nil{}, Nil{}, Call.h(Five()), parked(), {==}, (1n, ({==}, (Nil{}, {==}))), (Nil{}, {==}))
 
-def shown.less() -> Tk.Entries.fine(Nil{}, Bs(), Start(), T.Point.call{Call.f()}, 0n):
+def shown.less() -> T.Entries.fine(Nil{}, Bs(), Start(), T.Point.call{Call.f()}, 0n):
   Te.fewer()(Bs(), Start(), T.Point.call{Call.f()}, 0n, Ent(T.Phase.given{}), 1n, ({==}, ((fine.off(), (Nil{}, {==})), Unit{})))
 
 def shown.low() -> Tk.Entries.low(Nil{}, Nil{}):
@@ -158,7 +158,7 @@ def shown.low() -> Tk.Entries.low(Nil{}, Nil{}):
 # ------------------
 
 def All.of(ts: S.Tasks(), ss: List<&2, T.Said>, ck: Maybe<&2, Ss.Call>) -> Type:
-  S.All.fine(Bs(), Start(), T.All{ts, ss, ck})
+  T.All.fine(Bs(), Start(), T.All{ts, ss, ck})
 
 def begin() -> All.of([Task.a(Nil{})], Nil{}, None{}):
   P.back.of(Bs(), Start(), Call.a(), ((0n, {==}), {==}))

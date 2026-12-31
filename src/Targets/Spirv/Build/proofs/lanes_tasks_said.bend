@@ -107,7 +107,7 @@ def gives.run(n: Nat, +bs: P.Bls(), +c: Fl.Code, +e: Fl.Val, +y: Fl.Val, +g: Fl.
       +b = {(%B.sub.zero(m) : Ss.Above(_, bs, P.At(c, e, Nil{}, Con{g, fs}), Con{g, fs}); a) : Ss.Above(m, bs, P.At(c, e, Nil{}, Con{g, fs}), Con{g, fs})}
       gives.at(m, bs, c, e, y, g, fs, d, t, b, q, f, gs, run.over(m, bs, P.At(c, e, Nil{}, Con{g, fs}), Con{g, fs}, b))
 
-def gives(b: Nc.Beside, +bs: P.Bls(), +y: Fl.Val, +fs: P.Fs(), +d: Fl.Code, +t: I.Takes(bs, y, I.frame(b), d), u: E.Up(bs, S.Beside.go(b, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(b, fs)), Nc.Beside.frames(b, fs))) -> Nc.Beside.gives(bs, b, y):
+def gives(b: Nc.Beside, +bs: P.Bls(), +y: Fl.Val, +fs: P.Fs(), +d: Fl.Code, +t: I.Takes(bs, y, I.frame(b), d), u: E.Up(bs, T.Beside.go(b, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(b, fs)), Nc.Beside.frames(b, fs))) -> Nc.Beside.gives(bs, b, y):
   match b:
     case Nc.Beside{+c, +e, +hs, +g, +ks, +js}:
       (+n, (+q, +a)) = u
@@ -116,11 +116,11 @@ def gives(b: Nc.Beside, +bs: P.Bls(), +y: Fl.Val, +fs: P.Fs(), +d: Fl.Code, +t: 
 # THE VALUE OF THE OWN WORK
 # -------------------------
 
-def lost.wrong(+b: Nc.Beside, +bs: P.Bls(), +y: Fl.Val, +fs: P.Fs(), +h: I.Lost(bs, y, I.frame(b)), u: E.Up(bs, S.Beside.go(b, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(b, fs)), Nc.Beside.frames(b, fs))) -> T.Comes(bs, S.Beside.go(b, fs), Fl.Step.wrong{}):
-  I.lost.comes(b, bs, y, fs, h, G.up.comes(bs, S.Beside.go(b, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(b, fs)), Nc.Beside.frames(b, fs), u))
+def lost.wrong(+b: Nc.Beside, +bs: P.Bls(), +y: Fl.Val, +fs: P.Fs(), +h: I.Lost(bs, y, I.frame(b)), u: E.Up(bs, T.Beside.go(b, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(b, fs)), Nc.Beside.frames(b, fs))) -> T.Comes(bs, T.Beside.go(b, fs), Fl.Step.wrong{}):
+  I.lost.comes(b, bs, y, fs, h, G.up.comes(bs, T.Beside.go(b, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(b, fs)), Nc.Beside.frames(b, fs), u))
 
-def said.or(+bs: P.Bls(), +o: T.Offer, +fs: P.Fs(), +y: Fl.Val, f: T.Offer.fine(bs, o), +a: {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}, u: E.Up(bs, S.Beside.go(T.Offer.beside(o), fs), Fl.Step.ret(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)), Nc.Beside.frames(T.Offer.beside(o), fs)),
-  z: I.Took(bs, y, I.frame(T.Offer.beside(o)))) -> Either<T.Comes(bs, S.Beside.go(T.Offer.beside(o), fs), Fl.Step.wrong{}), S.Said.one(bs, o, y)>:
+def said.or(+bs: P.Bls(), +o: T.Offer, +fs: P.Fs(), +y: Fl.Val, f: T.Offer.fine(bs, o), +a: {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}, u: E.Up(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.ret(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)), Nc.Beside.frames(T.Offer.beside(o), fs)),
+  z: I.Took(bs, y, I.frame(T.Offer.beside(o)))) -> Either<T.Comes(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.wrong{}), T.Said.one(bs, o, y)>:
   match z:
     case Inl{+h}:
       Inl{lost.wrong(T.Offer.beside(o), bs, y, fs, h, u)}
@@ -132,11 +132,11 @@ def value.good(b: Nc.Beside, +y: Fl.Val, +fs: P.Fs(), h: {Ss.Call.is_good(Ss.Giv
     case Nc.Beside{_, _, _, Fl.Frame{+g, +vs}, _, +js}:
       K.and.l(Re.Val.is_good(y, Re.Place.value{}), Re.Val.is_good(vs, Re.Place.held{}), K.and.l(Re.Val.is_good(y, Re.Place.value{}) && Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(P.On(js, fs)), h))
 
-def said.whole(+bs: P.Bls(), +s: Fl.Step, +id: Nat, +o: T.Offer, +fs: P.Fs(), +l: Nat, +y: Fl.Val, +es: List<&2, T.Entry>, w: S.Comes.above(bs, S.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))), Nc.Beside.frames(T.Offer.beside(o), fs)),
-  k: S.Task.fine(bs, s, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))}, es})) -> Either<T.Comes(bs, S.Beside.go(T.Offer.beside(o), fs), Fl.Step.wrong{}), S.Said.one(bs, o, y)>:
+def said.whole(+bs: P.Bls(), +s: Fl.Step, +id: Nat, +o: T.Offer, +fs: P.Fs(), +l: Nat, +y: Fl.Val, +es: List<&2, T.Entry>, w: T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))), Nc.Beside.frames(T.Offer.beside(o), fs)),
+  k: T.Task.fine(bs, s, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))}, es})) -> Either<T.Comes(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.wrong{}), T.Said.one(bs, o, y)>:
   ((f, _), (g, _)) = k
-  said.or(bs, o, fs, y, f, value.good(T.Offer.beside(o), y, fs, g), E.up.of(bs, S.Beside.go(T.Offer.beside(o), fs), Fl.Step.ret(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)), Nc.Beside.frames(T.Offer.beside(o), fs),
-    (%C.give.step(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)) : S.Comes.above(bs, S.Beside.go(T.Offer.beside(o), fs), _, Nc.Beside.frames(T.Offer.beside(o), fs)); w)), I.takes.or(bs, y, I.frame(T.Offer.beside(o))))
+  said.or(bs, o, fs, y, f, value.good(T.Offer.beside(o), y, fs, g), E.up.of(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.ret(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)), Nc.Beside.frames(T.Offer.beside(o), fs),
+    (%C.give.step(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)) : T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), _, Nc.Beside.frames(T.Offer.beside(o), fs)); w)), I.takes.or(bs, y, I.frame(T.Offer.beside(o))))
 
 def said() -> S.Said.fine():
   +bs => +s => +id => +o => +fs => +l => +y => +es => w => k => said.whole(bs, s, id, o, fs, l, y, es, w, k)
