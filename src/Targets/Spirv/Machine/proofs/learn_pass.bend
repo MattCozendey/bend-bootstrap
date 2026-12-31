@@ -250,17 +250,21 @@ def none.end(+n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r
 # All passes
 # ----------
 
-# m passes, and the lane runs before each of them
+# the loop goes on, and its pass is one of the walk
+def Loops(+vs: Vals()) -> Data:
+  K.P2(Ps.Held(vs, Ma.Run(), 1), Ps.Held(vs, G.Stage(), 12))
+
+# m passes
 def Runs(m: Nat, +n: U32, +vs: Vals(), +v: Mm.Buffers, +ws: Vals(), +d: Mm.Buffers) -> Data:
   match m:
     case 0n:
       {Me.St{vs, v} == Me.St{ws, d} : Me.St}
     case 1n+q:
-      Sigma<&2, &2, Vals(), xs => Sigma<&2, &2, Mm.Buffers, x => K.P2(K.P2(Ps.Held(vs, Ma.Run(), 1), {Me.Code.run(G.Learn.pass(), n, 0, 0, vs, v) == Some{Me.St{xs, x}} : Maybe<&2, Me.St>}), Runs(q, n, xs, x, ws, d))>>
+      Sigma<&2, &2, Vals(), xs => Sigma<&2, &2, Mm.Buffers, x => K.P2(K.P2(Loops(vs), {Me.Code.run(G.Learn.pass(), n, 0, 0, vs, v) == Some{Me.St{xs, x}} : Maybe<&2, Me.St>}), Runs(q, n, xs, x, ws, d))>>
 
 # the last pass, which finds ws and d
 def Last(+n: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +ws: Vals(), +d: Mm.Buffers) -> Data:
-  K.P2(Ps.Held(ws, Ma.Run(), 1), Sigma<&2, &2, U32, l => Sigma<&2, &2, Vals(), xs => Sigma<&2, &2, Mm.Buffers, u => Either<&2, &2,
+  K.P2(Loops(ws), Sigma<&2, &2, U32, l => Sigma<&2, &2, Vals(), xs => Sigma<&2, &2, Mm.Buffers, u => Either<&2, &2,
     K.P2(Comes(G.Learn.end(G.K(0)), n, ws, d, xs, u), Sigma<&2, &2, Bool, noting => Sigma<&2, &2, Ls.Frames(), gs => Sigma<&2, &2, Mm.Buffers, y => At(noting, l, kl, kh, more, b, r, total, y, gs, xs, u)>>>),
     K.P2(Comes(G.Learn.end(G.V(G.Ent())), n, ws, d, xs, u), Found(l, kl, kh, more, total, w, xs, u))>>>>)
 
@@ -268,14 +272,14 @@ def Last(+n: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total
 def Walked(+n: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +vs: Vals(), +v: Mm.Buffers) -> Data:
   Sigma<&2, &2, Nat, m => Sigma<&2, &2, Vals(), ws => Sigma<&2, &2, Mm.Buffers, d => K.P2(Runs(m, n, vs, v, ws, d), Last(n, kl, kh, more, b, r, total, w, ws, d))>>>
 
-def run.of(+noting: Bool, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +fs: Ls.Frames(), +vs: Vals(), +v: Mm.Buffers, k: At(noting, l, kl, kh, more, b, r, total, w, fs, vs, v)) -> Ps.Held(vs, Ma.Run(), 1):
-  (_, (_, (_, (_, (((((_, (_, (x, _))), _), _), _), _))))) = k
-  x
+def run.of(+noting: Bool, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +fs: Ls.Frames(), +vs: Vals(), +v: Mm.Buffers, k: At(noting, l, kl, kh, more, b, r, total, w, fs, vs, v)) -> Loops(vs):
+  (_, (_, (_, (_, (((((_, (y, (x, _))), _), _), _), _))))) = k
+  (x, y)
 
 def walked.now(+n: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +vs: Vals(), +v: Mm.Buffers, h: Last(n, kl, kh, more, b, r, total, w, vs, v)) -> Walked(n, kl, kh, more, b, r, total, w, vs, v):
   (0n, (vs, (v, ({==}, h))))
 
-def walked.next(+n: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +vs: Vals(), +v: Mm.Buffers, +xs: Vals(), +x: Mm.Buffers, +hr: Ps.Held(vs, Ma.Run(), 1), +e: {Me.Code.run(G.Learn.pass(), n, 0, 0, vs, v) == Some{Me.St{xs, x}} : Maybe<&2, Me.St>}, h: Walked(n, kl, kh, more, b, r, total, w, xs, x)) -> Walked(n, kl, kh, more, b, r, total, w, vs, v):
+def walked.next(+n: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +vs: Vals(), +v: Mm.Buffers, +xs: Vals(), +x: Mm.Buffers, +hr: Loops(vs), +e: {Me.Code.run(G.Learn.pass(), n, 0, 0, vs, v) == Some{Me.St{xs, x}} : Maybe<&2, Me.St>}, h: Walked(n, kl, kh, more, b, r, total, w, xs, x)) -> Walked(n, kl, kh, more, b, r, total, w, vs, v):
   (+m, (+ws, (+d, (rs, la)))) = h
   (1n+m, (ws, (d, ((xs, (x, ((hr, e), rs))), la))))
 
@@ -334,7 +338,7 @@ def four(+noting: Bool, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loos
   four.of(noting, l, kl, kh, more, b, r, total, w, Lw.Drop(4n, fs), n, vs, v, Lw.steps(4n, n, noting, Keeps(l, kl, kh, more), b, r, total, w, fs, vs, v, free.of(l, kl, kh, more, ho), ft, k))
 
 # there are more frames: a turn less, or the end without entries
-def deep.if(q: Bool, +noting: Bool, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loose(more), +b: Nat, +r: Nat, +total: Nat, +y: Mm.Buffers, +w: Mm.Buffers, +gs: Ls.Frames(), +n: U32, +vs: Vals(), +v: Mm.Buffers, +ws: Vals(), +d: Mm.Buffers, +nl: {U32.is_ne(l, 0) == q : Bool}, +hr: Ps.Held(vs, Ma.Run(), 1), +f: Comes(Deep(), n, vs, v, ws, d), +k: At(noting, l, kl, kh, more, b, r, total, y, gs, ws, d),
+def deep.if(q: Bool, +noting: Bool, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loose(more), +b: Nat, +r: Nat, +total: Nat, +y: Mm.Buffers, +w: Mm.Buffers, +gs: Ls.Frames(), +n: U32, +vs: Vals(), +v: Mm.Buffers, +ws: Vals(), +d: Mm.Buffers, +nl: {U32.is_ne(l, 0) == q : Bool}, +hr: Loops(vs), +f: Comes(Deep(), n, vs, v, ws, d), +k: At(noting, l, kl, kh, more, b, r, total, y, gs, ws, d),
   next: @+xs: Vals() -> At(noting, U32.sub(l, 1), kl, kh, more, b, r, total, y, gs, xs, d) -> Walked(n, kl, kh, more, b, r, total, w, xs, d)) -> Walked(n, kl, kh, more, b, r, total, w, vs, v):
   match q:
     case True{}:
@@ -345,12 +349,12 @@ def deep.if(q: Bool, +noting: Bool, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(
     case False{}:
       walked.now(n, kl, kh, more, b, r, total, w, vs, v, (hr, (l, (ws, (d, Inl{(cut.at(n, noting, l, kl, kh, more, b, r, total, y, gs, vs, v, ws, d, nl, f, k), (noting, (gs, (y, k))))})))))
 
-def note.none(+n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +vs: Vals(), +v: Mm.Buffers, +hr: Ps.Held(vs, Ma.Run(), 1), f: Four(True{}, l, kl, kh, more, b, r, total, w, Nil{}, n, vs, v)) -> Walked(n, kl, kh, more, b, r, total, w, vs, v):
+def note.none(+n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, +vs: Vals(), +v: Mm.Buffers, +hr: Loops(vs), f: Four(True{}, l, kl, kh, more, b, r, total, w, Nil{}, n, vs, v)) -> Walked(n, kl, kh, more, b, r, total, w, vs, v):
   (+ws, (+d, (+f1, +k))) = f
   walked.now(n, kl, kh, more, b, r, total, w, vs, v, (hr, (l, (ws, (d, Inr{noted.end(n, l, kl, kh, more, b, r, total, w, vs, v, ws, d, over.at(n, True{}, l, kl, kh, more, b, r, total, w, vs, v, ws, d, f1, k), k)})))))
 
 # the second walk. j: at least as many passes as frames
-def note.at(+n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loose(more), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, gs: Ls.Frames(), +fs: Ls.Frames(), +eg: {Lw.Drop(4n, fs) == gs : Ls.Frames()}, +j: Nat, +le: Li.Le(Size(fs), 1n+j), +vs: Vals(), +v: Mm.Buffers, +hr: Ps.Held(vs, Ma.Run(), 1), f: Four(True{}, l, kl, kh, more, b, r, total, w, gs, n, vs, v),
+def note.at(+n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loose(more), +b: Nat, +r: Nat, +total: Nat, +w: Mm.Buffers, gs: Ls.Frames(), +fs: Ls.Frames(), +eg: {Lw.Drop(4n, fs) == gs : Ls.Frames()}, +j: Nat, +le: Li.Le(Size(fs), 1n+j), +vs: Vals(), +v: Mm.Buffers, +hr: Loops(vs), f: Four(True{}, l, kl, kh, more, b, r, total, w, gs, n, vs, v),
   next: @+hs: Ls.Frames() -> Li.Le(Size(hs), j) -> @+xs: Vals() -> @+x: Mm.Buffers -> At(True{}, U32.sub(l, 1), kl, kh, more, b, r, total, w, hs, xs, x) -> Walked(n, kl, kh, more, b, r, total, w, xs, x)) -> Walked(n, kl, kh, more, b, r, total, w, vs, v):
   match gs f:
     case Nil{} +f0:
@@ -381,7 +385,7 @@ def none.noted(fs: Ls.Frames(), +r: Nat, +v: Mm.Buffers, e: {Ls.Forks(fs) == 0n 
     case Con{Ls.Frame{_, _, False{}}, +rest}:
       none.noted(rest, r, v, e)
 
-def count.over(total: Nat, +n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loose(more), +b: Nat, +r: Nat, +v0: Mm.Buffers, +fs: Ls.Frames(), +ef: {Ls.Forks(fs) == total : Nat}, +s0: Ls.Stack(fs, kl, kh, r, v0), +ft: Pc.Fits(total), +vs: Vals(), +v: Mm.Buffers, +hr: Ps.Held(vs, Ma.Run(), 1), f: Four(False{}, l, kl, kh, more, b, r, total, v0, Nil{}, n, vs, v)) ->
+def count.over(total: Nat, +n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loose(more), +b: Nat, +r: Nat, +v0: Mm.Buffers, +fs: Ls.Frames(), +ef: {Ls.Forks(fs) == total : Nat}, +s0: Ls.Stack(fs, kl, kh, r, v0), +ft: Pc.Fits(total), +vs: Vals(), +v: Mm.Buffers, +hr: Loops(vs), f: Four(False{}, l, kl, kh, more, b, r, total, v0, Nil{}, n, vs, v)) ->
   Walked(n, kl, kh, more, b, r, total, Lw.All.noted(fs, r, v0), vs, v):
   match total f:
     case 0n Tuple{+ws, Tuple{+d, Tuple{+f1, +k}}}:
@@ -394,7 +398,7 @@ def count.over(total: Nat, +n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(
       walked.next(n, kl, kh, more, b, r, 1n+t, w, vs, v, zs, d, hr, K.p2.fst({Me.Code.run(G.Learn.pass(), n, 0, 0, vs, v) == Some{Me.St{zs, d}} : Maybe<&2, Me.St>}, At(True{}, l, kl, kh, more, b, r, 1n+t, w, fs, zs, d), x),
         note(Size(fs), n, l, kl, kh, more, ho, b, r, 1n+t, w, fs, K.le.refl(Size(fs)), zs, d, ft, K.p2.snd({Me.Code.run(G.Learn.pass(), n, 0, 0, vs, v) == Some{Me.St{zs, d}} : Maybe<&2, Me.St>}, At(True{}, l, kl, kh, more, b, r, 1n+t, w, fs, zs, d), x)))
 
-def count.at(gs: Ls.Frames(), +n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loose(more), +b: Nat, +r: Nat, +total: Nat, +v0: Mm.Buffers, +all: Ls.Frames(), +ef: {Ls.Forks(all) == total : Nat}, +s0: Ls.Stack(all, kl, kh, r, v0), +ft: Pc.Fits(total), +fs: Ls.Frames(), +eg: {Lw.Drop(4n, fs) == gs : Ls.Frames()}, +j: Nat, +le: Li.Le(Size(fs), 1n+j), +vs: Vals(), +v: Mm.Buffers, +hr: Ps.Held(vs, Ma.Run(), 1), f: Four(False{}, l, kl, kh, more, b, r, total, v0, gs, n, vs, v),
+def count.at(gs: Ls.Frames(), +n: U32, +l: U32, +kl: U32, +kh: U32, +more: Le.Sets(), +ho: Loose(more), +b: Nat, +r: Nat, +total: Nat, +v0: Mm.Buffers, +all: Ls.Frames(), +ef: {Ls.Forks(all) == total : Nat}, +s0: Ls.Stack(all, kl, kh, r, v0), +ft: Pc.Fits(total), +fs: Ls.Frames(), +eg: {Lw.Drop(4n, fs) == gs : Ls.Frames()}, +j: Nat, +le: Li.Le(Size(fs), 1n+j), +vs: Vals(), +v: Mm.Buffers, +hr: Loops(vs), f: Four(False{}, l, kl, kh, more, b, r, total, v0, gs, n, vs, v),
   next: @+hs: Ls.Frames() -> Li.Le(Size(hs), j) -> @+xs: Vals() -> @+x: Mm.Buffers -> At(False{}, U32.sub(l, 1), kl, kh, more, b, r, total, v0, hs, xs, x) -> Walked(n, kl, kh, more, b, r, total, Lw.All.noted(all, r, v0), xs, x)) -> Walked(n, kl, kh, more, b, r, total, Lw.All.noted(all, r, v0), vs, v):
   match gs f:
     case Nil{} +f0:
