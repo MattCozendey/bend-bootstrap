@@ -510,6 +510,22 @@ def holds.less(+r: Dr.Run, +fs: List<&2, Dr.Fr>, +x: R.Cx, +p: D.Rho(), +q: D.Rh
     (%L.then.use(D.Frs.den(R.Cx.defs(x), p, fs, R.Cx.frames(x)), g => D.Run.pos(r, R.Cx.defs(x), p, g), s, {R.Run.words(r, R.Cx.defs(x), p) == R.Run.words(r, R.Cx.defs(x), q) : Nat}, k,
         g => e => i => run.same(r, R.Cx.defs(x), p, q, l, g, s, i)) : R.Held(x, n, c, Nat.add(_, Sp.Frames.words(gs))); b)))
 
+def HoldsApp(-x: R.Cx, -n: Nat, -w: Nat, -m: Maybe<&2, List<&2, Cd.Frame>>) -> Data:
+  Sigma<&2, &2, List<&2, Cd.Frame>, gs => R.P3({m == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, R.Held(x, n, 0n, Nat.add(w, Sp.Frames.words(gs))), R.Had(x, R.Cx.at(x, n), gs))>
+
+def HoldsFs(-x: R.Cx, -n: Nat, -w: Nat, -m: Maybe<&2, List<&2, Cd.Frame>>) -> Data:
+  Sigma<&2, &2, List<&2, Cd.Frame>, gs => R.P2({m == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, R.Held(x, n, 0n, Nat.add(w, Sp.Frames.words(gs))))>
+
+# the frames stay the same
+def holds.with(-x: R.Cx, -n: Nat, -w: Nat, -m: Maybe<&2, List<&2, Cd.Frame>>, +gs: List<&2, Cd.Frame>, a: {m == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, hd: R.Had(x, R.Cx.at(x, n), gs), h: HoldsFs(x, n, w, m)) -> HoldsApp(x, n, w, m):
+  (+hs, (+e, q)) = h
+  (hs, (e, (q, (%K.some.inj(List<&2, Cd.Frame>, gs, hs, Equal.trans(Maybe<&2, List<&2, Cd.Frame>>, Some{gs}, m, Some{hs}, Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, m, Some{gs}, a), e)) : R.Had(x, R.Cx.at(x, n), _); hd))))
+
+def holds.app(-x: R.Cx, -n: Nat, -w: Nat, -m: Maybe<&2, List<&2, Cd.Frame>>, -m0: Maybe<&2, List<&2, Cd.Frame>>, -w0: Nat, h: HoldsApp(x, n, w0, m0), f: HoldsFs(x, n, w0, m0) -> HoldsFs(x, n, w, m),
+  g: @+gs: List<&2, Cd.Frame> -> @a: {m0 == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>} -> {m == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}) -> HoldsApp(x, n, w, m):
+  (+gs, (+a, (q, hd))) = h
+  holds.with(x, n, w, m, gs, g(gs, a), hd, f((gs, (a, q))))
+
 def room.less(r: Dr.Run, +fs: List<&2, Dr.Fr>, ev: Maybe<&2, List<&2, Dr.Sym>>, +x: R.Cx, +p: D.Rho(), +q: D.Rho(), +l: L.Less(p, q), -n: Nat, -s: Cd.Step,
   k: L.StepIs(D.Frames.then(D.Frs.den(R.Cx.defs(x), p, fs, R.Cx.frames(x)), gs => D.Run.pos(r, R.Cx.defs(x), p, gs)), s), h: R.Room(r, fs, ev, x, p, n)) -> R.Room(r, fs, ev, x, q, n):
   match r:
@@ -517,8 +533,9 @@ def room.less(r: Dr.Run, +fs: List<&2, Dr.Fr>, ev: Maybe<&2, List<&2, Dr.Sym>>, 
       kept.less(ev, fs, x, p, q, l, n, h)
     case Dr.Run.val{y}:
       holds.less(Dr.Run.val{y}, fs, x, p, q, l, n, 4n, s, k, h)
-    case Dr.Run.app{d, f, y}:
-      holds.less(Dr.Run.app{d, f, y}, fs, x, p, q, l, n, 0n, s, k, h)
+    case Dr.Run.app{+d, +f, +y}:
+      holds.app(x, n, R.Run.words(Dr.Run.app{d, f, y}, R.Cx.defs(x), q), D.Frs.den(R.Cx.defs(x), q, fs, R.Cx.frames(x)), D.Frs.den(R.Cx.defs(x), p, fs, R.Cx.frames(x)), R.Run.words(Dr.Run.app{d, f, y}, R.Cx.defs(x), p), h,
+        g => holds.less(Dr.Run.app{d, f, y}, fs, x, p, q, l, n, 0n, s, k, g), +gs => a => L.frs(R.Cx.defs(x), p, q, l, fs, R.Cx.frames(x), gs, a))
     case Dr.Run.args{d, a}:
       holds.less(Dr.Run.args{d, a}, fs, x, p, q, l, n, 2n, s, k, h)
 
