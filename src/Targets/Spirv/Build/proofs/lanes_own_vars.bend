@@ -301,9 +301,9 @@ def entry.stays(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +k: Nat, +vs: Vs(), +bs: 
 def Slot(+l: Nat, +two: Nat, +q: Nat, +x: U32, +yb: Mm.Buffers) -> Data:
   Bt.Slot.is(yb, two, l, q, x)
 
-# k + 1 entries, whose first one that it may offer is not the entry 0, and the phase of the last one is 1
+# k + 1 entries, none of which it may still offer, and the phase of the last one is 1
 def Worded(+l: Nat, +two: Nat, +yb: Mm.Buffers, +k: Nat, +f: U32) -> Data:
-  Gc.And({U32.is_eq(f, 0) == False{} : Bool}, Gc.And(Slot(l, two, 20n, Gr.U(1n+k), yb), Gc.And(Slot(l, two, 44n, f, yb), Slot(l, two, Spot.of(k), 1, yb))))
+  Gc.And(Gc.Le(1n+k, U32.to_nat(f)), Gc.And(Slot(l, two, 20n, Gr.U(1n+k), yb), Gc.And(Slot(l, two, 44n, f, yb), Slot(l, two, Spot.of(k), 1, yb))))
 
 def Words(+l: Nat, +two: Nat, +yb: Mm.Buffers) -> Data:
   Hp.Ex(Nat, k => Gc.And(Gc.Le(1n+k, 8n), Hp.Ex(U32, f => Worded(l, two, yb, k, f))))
@@ -326,7 +326,7 @@ def two.slots(r: Er.Rep, +en: U32, +jo: U32, +rd: U32, +l: Nat, +two: Nat, +yb: 
       (Ln.slot(yb, two, l, hf, 20n, en, Ln.halves(two), V.find(ps, 1n, 20, Ar.Num{en}, Areas(two), Ln.Start(l, two), yb, h, {==})),
         Ln.slot(yb, two, l, hf, 44n, f, Ln.halves(two), V.find(ps, 1n, 44, Ar.Num{f}, Areas(two), Ln.Start(l, two), yb, h, {==})))
 
-def next.some(k: Nat, q: Bool, h: Gc.Le(1n+k, 8n)) -> {U32.is_eq(U32.from_nat(Bool.pick(Nat, q, 2n+k, 1n+k)), 0) == False{} : Bool}:
+def next.some(k: Nat, q: Bool, h: Gc.Le(1n+k, 8n)) -> Gc.Le(1n+k, U32.to_nat(U32.from_nat(Bool.pick(Nat, q, 2n+k, 1n+k)))):
   match k q h:
     case 0n True{} _:
       {==}
@@ -361,17 +361,17 @@ def next.some(k: Nat, q: Bool, h: Gc.Le(1n+k, 8n)) -> {U32.is_eq(U32.from_nat(Bo
     case 7n False{} _:
       {==}
     case 8n+(+p) +q h:
-      K.ff({U32.is_eq(U32.from_nat(Bool.pick(Nat, q, 10n+p, 9n+p)), 0) == False{} : Bool}, h)
+      K.ff(Gc.Le(9n+p, U32.to_nat(U32.from_nat(Bool.pick(Nat, q, 10n+p, 9n+p)))), h)
 
-def skips.some(t: Et.Tail, +l: Nat, +b: Bool, +v: Ru.Vals, +p: U32, +c: Y.Recs, +k: Nat, +hk: Gc.Le(1n+k, 8n), e: {U32.to_nat(Ru.Vals.fc(v)) == 1n+k : Nat}) -> {U32.is_eq(U32.from_nat(Skips(Tl.Rep(l, b, v, p, c, t))), 0) == False{} : Bool}:
+def skips.some(t: Et.Tail, +l: Nat, +b: Bool, +v: Ru.Vals, +p: U32, +c: Y.Recs, +k: Nat, +hk: Gc.Le(1n+k, 8n), e: {U32.to_nat(Ru.Vals.fc(v)) == 1n+k : Nat}) -> Gc.Le(1n+k, U32.to_nat(U32.from_nat(Skips(Tl.Rep(l, b, v, p, c, t))))):
   match t:
     case Et.Tail{_, _, _, _, _, _, _, _, _}:
       +rp = Tl.Vals.rp(v)
-      %Equal.sym(Nat, U32.to_nat(Ru.Vals.fc(v)), 1n+k, e) : {U32.is_eq(U32.from_nat(Y.Skip(c, _, rp)), 0) == False{} : Bool}
+      %Equal.sym(Nat, U32.to_nat(Ru.Vals.fc(v)), 1n+k, e) : Gc.Le(1n+k, U32.to_nat(U32.from_nat(Y.Skip(c, _, rp))))
       next.some(k, (U32.is_lt(U32.from_nat(1n+k), rp) && U32.is_lt(U32.from_nat(1n+k), 8)) && U32.is_eq(Y.Rec(c, 1n+k), 0), hk)
 
 def words.reads(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +k: Nat, +us: Vs(), +ds: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +v: Ru.Vals, +hl: Gc.Le(1n+l, 64n), +f: Ef.Fix(l, two, b, w, us), +rm: L.Room(us), +g: Et.Longs(two, ds), +has: Ru.Vals.has(v, us), +hk: Gc.Le(1n+k, 8n), +ee: {Tl.Vals.en(v) == Gr.U(1n+k) : U32}, +ef: {U32.to_nat(Ru.Vals.fc(v)) == 1n+k : Nat},
-  +e2: {T.Code(Ef.Rest(), Gr.U(l), us, ds) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, x: Hp.Ex(U32, p => Tl.Reads(l, two, b, v, us, ds, p))) -> Hp.Ex(U32, f => Gc.And({U32.is_eq(f, 0) == False{} : Bool}, Gc.And(Gc.And(Slot(l, two, 20n, Gr.U(1n+k), yb), Slot(l, two, 44n, f, yb)), Ew.But(l, St.Six.xs(), two, ds, yb)))):
+  +e2: {T.Code(Ef.Rest(), Gr.U(l), us, ds) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, x: Hp.Ex(U32, p => Tl.Reads(l, two, b, v, us, ds, p))) -> Hp.Ex(U32, f => Gc.And(Gc.Le(1n+k, U32.to_nat(f)), Gc.And(Gc.And(Slot(l, two, 20n, Gr.U(1n+k), yb), Slot(l, two, 44n, f, yb)), Ew.But(l, St.Six.xs(), two, ds, yb)))):
   match x:
     case (+p, (+a, (+c, (+t, +hr)))):
       +r = {Tl.Rep(l, b, v, p, c, t) : Er.Rep}
@@ -399,7 +399,7 @@ def some.of(n: Nat, +en: U32, +ne: {U32.is_ne(en, 0) == True{} : Bool}, e: {U32.
       (p, e)
 
 def words.ran(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +k: Nat, +vs: Vs(), +bs: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +yb: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +al: Ew.All.fits(two), +fx: Ef.Fix(l, two, b, w, vs), +e: Stay.Runs(l, vs, bs, us, ds), +hk: Gc.Le(1n+k, 8n), +he: Ef.Has(vs, G.Ent(), Gr.U(1n+k)), +ev: Fm.Eval(Entry.word(), Gr.U(l), vs, bs, 1),
-  x: Hp.Ex(U32, f => Gc.And({U32.is_eq(f, 0) == False{} : Bool}, Gc.And(Gc.And(Slot(l, two, 20n, Gr.U(1n+k), yb), Slot(l, two, 44n, f, yb)), Ew.But(l, St.Six.xs(), two, ds, yb))))) -> Words(l, two, yb):
+  x: Hp.Ex(U32, f => Gc.And(Gc.Le(1n+k, U32.to_nat(f)), Gc.And(Gc.And(Slot(l, two, 20n, Gr.U(1n+k), yb), Slot(l, two, 44n, f, yb)), Ew.But(l, St.Six.xs(), two, ds, yb))))) -> Words(l, two, yb):
   match x:
     case (+f, (+nz, ((+a, +c), +bt))):
       +ft = {fits.at(k, hk) : Fits.at(k)}

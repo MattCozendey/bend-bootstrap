@@ -20,6 +20,8 @@ import ../../Machine/proofs/areas.bend as Ar
 import ../../Machine/proofs/areas_eval.bend as V
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
+import ../../../../Compiler/Native/impl.bend as Wd
+import ./lanes_fresh_code.bend as Fc
 import ./lanes_now.bend as N
 import ./lanes_links.bend as Ln
 import ./lanes_main.bend as M
@@ -38,7 +40,7 @@ import ./lanes_end_tasks.bend as Ta
 # -----------------------
 
 def Lane.one(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Sh.Tasks(), +said: Le.Ids(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
-  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), N.Status.right(v)), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
+  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Blank(N.Prog.nums(g), v, Wd.Wd.raw{Nil{}}))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
     Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), N.Lane.has(t, g, e, o, ts, said, cs, bs, v, p, n, c, l)))))
 
 def at.if(q: Bool, +j: Nat, +l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Sh.Tasks(), +said: Le.Ids(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +eq: {Nat.is_eq(l, j) == q : Bool}, +h: {Nat.is_lt(l, 1n+j) == True{} : Bool}, a: Lane.one(t, g, e, o, ts, said, cs, bs, p, n, c, j), next: {Nat.is_lt(l, j) == True{} : Bool} -> Lane.one(t, g, e, o, ts, said, cs, bs, p, n, c, l)) -> Lane.one(t, g, e, o, ts, said, cs, bs, p, n, c, l):
