@@ -60,6 +60,16 @@ WHAT FAILED, AND TRICKS
    compile_group.bend in its place judges the lane module with the gate unchanged.
 
 NEWS, newest first (this part rules over the text above)
+2026-12-31, 09:20, point 3 (part A) is built, and THE GATE HAS 0 FAILURES: tests/lanes.ts, unchanged, in parts, all 31 with seed 7, 17 of 31 with seed 4242; llvmpipe, warm cache of the driver.
+ HOW: the head of Machine/group.bend says it: records, the board, a lane that leaves, the lane that goes on in its place. peers.bend gives only the clocks and the parent bit now.
+ Blocks.hoist in Build/group.bend: a frame that a block pushes first, without the value that it waits for, is pushed before. Else the fork of work chain comes after half of its leaf.
+ TRAPS found on the way: a frame block can also be entered by a jump; frames of other homes have the same numbers; a block whose g is changed too; a taker must not note forks before
+   the call beside; the stop asked for room for a copy of the unused part of the first nursery, and was refused with 177 pages.
+ SIZE: size.py estimates what each function costs with all its copies. 103,098 words now. A cold build by llvmpipe takes about 2 s, the host waits 1.5 s: tests need a warm cache; variant.sh warms it.
+ LANE 0 REPEATS the call of another lane in 95% of the dispatches of work8 on 8 lanes, as it never leaves. Next: it parks its place and takes offers, then comes back (point 4).
+   A larger idea, not planned: at a stop each lane parks its work, so that nothing is lost, and lane 0 could leave too.
+ IDEA THAT FAILED: a nursery of 1 MiB for the helpers: work8 1354 in place of 565, since the threshold of the stops counts it.
+
 2026-12-31, 09:00, points 1 and 2 of the list of the supervisor of 08:34 (1 merge and E; 2 small pieces; 3 part A; 4 back to one lane; 5 compile steps; 6 part R):
  1 done: 6330825 = main-line 1f43b0e6 with E, 110,736 of 110,736. DO NOT JOIN 328554e or 6330825 for use: the high half of the count of watched frames was never written (repaired in aee138e).
  2 done: At.class makes pieces of 64, 32, 16 or 8 pages. keep13, 177 pages, 8 lanes: 3006 (limit of the gate about 4123, one lane 8787). A stop comes before the copy has no room (Early).
