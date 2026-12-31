@@ -1,0 +1,51 @@
+THE BINARIES OF bin/: from what, with what, in which order, and what CI compares. Tried on wip/w35 50f6d183 and on main. handover/scripts/binaries.sh TREE OUT makes them all in a folder, and changes nothing in bin/.
+
+THE MOST IMPORTANT
+ 1. ORDER: seed.wasm first, then all others. Each other binary is compiled by the NEW seed.wasm, and CI does it so too (the job verdict writes bin/seed.wasm, and then makes front.wasm with it). A front.wasm or solver.wasm made with the old seed has other bytes, so CI refuses it.
+    Seen on w35: front.wasm with the old seed 26224862 bytes a5989e67, with the new one 26230986 bytes 68d0dcb4.
+    So the front.wasm of engine (2eb32cf7a, 26224923 bytes 3fe3d3c6, from another tree) is good to work with, but it has to be made again at the end, after the new seed. The same holds for solver.wasm.
+ 2. The final binaries need Lean: the pruned book comes from src/Book/scripts/Write.lean, and Trusted.lean and the record solver.json too. This container has no Lean, and its network refuses the host of Lean (release.lean-lang.org). So: on a machine with Lean, or on GitHub.
+ 3. Without Lean the same bytes can be foreseen: our own front with REACH=1 gives the book of only what main needs. On main this gives exactly the committed seed.wasm, front.wasm and solver.wasm, byte for byte. That is a trial and no verdict.
+ 4. CI does not compare seed.spirv and coordinator.wasm with anything, and both are not in git, on main or on w35. tools/selfhost.ts writes both.
+
+EACH BINARY
+ seed.wasm        from: src/main.bend (its main is Compiler.compile of Targets/Wasm/impl.bend), pruned.
+                  command: FRESH=1 bun tools/selfhost.ts WORK (the old seed compiles the book, and the result compiles it again).
+                  before: the verdict of the whole book (tools/verdict.ts, inside selfhost.ts), Trusted.lean.
+                  CI: job verdict, cmp with one that it makes from the seed of the base. On a merge once more with BEND=1.
+                  read by: all of tools/ that compiles without the front, the tests, the solver's scripts.
+ solver.wasm      from: src/Solver/Program/main.bend, compiled by the new seed.
+                  command: the same run of selfhost.ts (writeBin of src/Solver/scripts/accepted.ts takes it from the accepted book).
+                  before: the verdict, and that the book has the laws of its solver (Lean).
+                  CI: job verdict, cmp.
+ solver.json      the record: the hashes of the book, the seed, the solver and the Lean library. The same command. CI compares only the line "library". Needs Lean.
+ seed.spirv       from: src/Targets/Spirv/tests/compile.bend (REACH=1). The new seed compiles it to WASM, and that compiles itself to SPIR-V.
+                  command: the same run of selfhost.ts. before: the seed. No verdict is about this book; src/main.bend has the same compiler with its proof.
+                  CI: does not compare it. read by: nothing in tools/ or src/ that I found. Section 8 of the handoff wants it from the self-host path.
+ coordinator.wasm from: src/coordinator.bend (REACH=1), compiled by the new seed.
+                  command: the same run of selfhost.ts. before: the seed. Nothing compares its defs with those of the judged book (the script says so).
+                  CI: does not compare it. read by: tools/run.ts, which cannot run a pair without it. The gate of the pair (src/Targets/Pair/tests/gate.ts) builds its own.
+ front.wasm       from: src/front.bend, all of its imports, and Base, compiled by the new seed.
+                  command: bun tools/frontSelfhost.ts WORK, AFTER selfhost.ts. It also shows that the front compiles itself twice to the same bytes.
+                  CI: job verdict, cmp, twice: from its own book, and with BEND=1.
+                  Its book on w35 is the same whether the old front, engine's or the new one writes it.
+
+ORDER AT THE END
+ 1. All sources are final (all tracks joined). Put engine's front.wasm there first when the old one has no memory for the whole book.
+ 2. FRESH=1 bun tools/selfhost.ts WORK  -> seed.wasm, seed.spirv, coordinator.wasm, solver.wasm, solver.json
+ 3. bun tools/frontSelfhost.ts WORK2    -> front.wasm. When its bytes are new, step 2 again must give the same bytes as before
+ 4. bun src/Front/tests/run.ts, the gates, then the commit of all of bin/ at once. bun has to be 1.5.0 (package.json); here it is 1.4.5, and the bytes of main came out the same.
+
+SIZES AND TIMES (bytes, first 8 of sha256; seconds in this container, 4 cores, one engine; each compile runs in bun and in node, and both gave the same bytes)
+                    main                    w35 50f6d183 with the new seed     book   bun    node
+ seed.wasm          15998228 0bc15306       16144852 c6e50daa  +0.9 %          5      11+11  12+13
+ solver.wasm        22381347 faea18fc       22270212 a45adc84  -0.5 %          16     13     15
+ front.wasm         25667089 59373055       26230986 68d0dcb4  +2.2 %          18     24     26
+ seed.spirv         not there               27081772 d0ddb5d5                  4      11+12  12+15
+ coordinator.wasm   not there                1720816 4657cdac                  1      2      1
+ The whole script: 4 minutes. The verdict (652 s with one thread on main) and the Lean build come on top of it for the real ones.
+
+TRIED HERE, NOTHING COMMITTED
+ passed:   the book and the bytes of all five binaries on w35; seed, front and solver on main, equal to bin/; the seed writes itself again.
+ blocked:  tools/selfhost.ts and tools/frontSelfhost.ts as they are, Trusted.lean, Write.lean, solver.json, KERNEL=1: no Lean here.
+ not tried: BEND=1 (the rules forbid bend -o to this track); seed.spirv on a device; src/Front/tests/run.ts.
