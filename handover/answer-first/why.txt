@@ -1,0 +1,49 @@
+Why the narrower clauses are no loss
+====================================
+
+For the owner. Two texts became more exact: the test on a turn (Turn.may of src/Targets/Spirv/Machine/proofs/host/sure.bend), and the state of a lane
+between two turns (Knows, Question and Turn.law of src/Targets/Spirv/Build/proofs/lanes_lane.bend). Each clause below says only what the host or
+the shader already does. The four laws of src/Targets/Spirv/Link/spec.bend do not change by one word. The run they speak of (Spirv.run) does not
+change either: Sure.Steps is a tool of their proof.
+
+1. The test on a turn
+---------------------
+
+A turn reads the words 4 and 5 of control only as the first turn of its dispatch, or while the program has said no request yet.
+
+Why it is needed. With many lanes, the end of a dispatch writes these two words again (Owner.end of src/Targets/Spirv/Machine/group.bend: the word 5
+is the offer to the host). So the answer of the host stands there only until the next dispatch ends. A program that read it later would read
+another number there.
+
+Why it is no loss. Three places in the code of a program read the answer (Reg.answer), and each does so in the instruction right after the request:
+  - the turn, for the length of the input or the response:  Turn.out of src/Targets/Spirv/Link/impl.bend, "Host.put(1, ..), move(Reg.answer)";
+  - a grow in the runtime, for the new number of pages:      dec.ins6 of Link/proofs/grow.bend, "Host.put(4, ..), set(q, Reg.answer)";
+  - the start (Pages.ask of Link/impl.bend), which first compares the answer and then stores it. These are up to three turns, so they are not all the
+    first one. But the program has said no request there, and that is the second half of the rule.
+A request ends the dispatch, and the host writes the answer before it starts the next one. So the instruction behind a request is the first turn.
+All three are proven: no run of a compiled program meets a turn that the test forbids (the laws go through Sure.Steps, which has no next state there).
+
+2. The state of a lane
+----------------------
+
+The status may be 6.                 Turn.out ends with it when a run gives nothing ("none = Stop(6, ..)"), and the shader writes it for a jump with a wrong
+                                     number of words. The host then ends with no_result. A state that forbids 6 forbids runs that exist.
+After status 4 the word 4 is the     Spirv.with_pages of Model/impl.bend writes the number of pages into the word 4. The word 5 is 0 because Owner.end writes
+new number of pages, the word 5 is 0. 0 there when the status is not 0 ("With a request, the word of the offer is 0").
+For a helper both words are 0.       Asked of Machine/group.bend: a helper gets no more pages than it has, and the shader itself writes 0 and 0.
+The buffer of a grow is 0, 1 or 2.   Spirv.grow of Model/impl.bend refuses any other one ("U32.is_lt(a, 3)"), and the run is no run of the device then.
+Buffer 3 has the linked code.        The host gives it once, at the start (Spirv.first of Model/impl.bend). No instruction of the shader writes it.
+The words 64 and 65 of the slice     Turn.out calls the program (Call.put): the call puts there the place behind it and its own frame, which is the frame 0.
+have the place behind the call and   So a program that returns with one frame left comes back to Turn.out. Any other number there would be a jump into nothing.
+the frame 0, when sp is 1. Only for   A helper has 0 and 0 there: its work ends in the shader and never returns to Turn.out.
+the lane 0.
+
+What was checked
+----------------
+
+With our solver, on wip/simspirv b2da0a252 with the three patches of this folder (git am, in order; 1 alone is unfinished):
+  - Link/spec.bend and Link/proofs/laws.bend, the four laws with their proofs: 10510 found, 0 refused, 0 unknown. spec.bend, laws.bend and session.bend
+    are not in the patches, so the laws are word for word the same.
+  - the 158 files that use a changed file, in parts: no def is refused that is not refused on b2da0a252 without the patches as well (same names).
+  - no book could be made, with and without the patches, of eight of them alone: Build/proofs/lane/all, sim_block, sim_code, sim_tree, tree_spec, walk_start,
+    Build/proofs/lane_start and Link/proofs/turn_next. So these eight are not checked. The whole book was not judged.

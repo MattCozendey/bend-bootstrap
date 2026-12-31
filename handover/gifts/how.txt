@@ -1,0 +1,22 @@
+Pages that the program did not ask for, in the host model (way A of ../follow.txt)
+==================================================================================
+
+`git am` these in order on wip/workroom 67b535cd7. 1 to 4 are ../answer-first on that base (4: the helper case of a grow). 5 has the new definitions
+and is UNFINISHED: the lemmas on them (host/may, act, over, grow.bend and what uses them) follow.
+
+WHAT CHANGES. Only the guarded steps, Su.Steps of Machine/proofs/host/sure.bend. Md.Steps of host/model.bend, the Rest of the host, its rounds and
+grants, host/law.bend and all types in the statements of Link/proofs stay as they are.
+  - A gift is a number of pages. It is in the round of the next dispatch, as its number of groups: the host model has no other use of that number.
+  - The pages come right before a turn that looks: one that reads the word 34, or that asks for pages of the memory. It must be the first turn of its
+    dispatch, the program must have said a request, and there must be a host. Before any other turn nothing changes, so the lemmas on those stay.
+  - Such a turn goes bad when the word 34 is not the number of pages, or when it reads the words 4 and 5 too (Turn.fits).
+  - With 0 groups in each round Su.Steps is Md.Steps. The runs of one lane are those. Md.Steps does not depend on the groups, so the four laws of
+    Link/spec.bend stay word for word.
+WHAT USERS SEE. Hm.free needs one premise more: no round has a gift. Host/walk.bend gets one more kind of step: a turn on the buffers with a gift.
+
+THE STATEMENT is Follow.law of src/Targets/Spirv/Build/proofs/lanes_follow.bend (this branch; judged on wip/lanesbase a41d38b76 with patch 5's
+host/sure.bend and rules: 807 found, 0 refused). It is open. For each walk of a lane without a marked turn there are k, the turns left, rounds and grants;
+and when Su.Steps is not bad after k steps, it meets the lane at the end of its walk, and at each step before somewhere on it, in this order of steps only
+as far as said: `Between` gives a place on the walk for each step of the model, not that the places go forward.
+It takes from the state, beside N.Break.puts and N.Break.next, one clause that is not there yet: Answers (the pages that there were, or at least the
+n more that were asked for; no more than most; and the word 34 says the pages when the memory got longer).
