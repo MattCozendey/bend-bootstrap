@@ -90,6 +90,7 @@ import ./cut_offer.bend as Cf2
 import ./stubs.bend as Sbs
 import ./offer_asks.bend as As
 import ./offer_sent.bend as Se
+import ./kinds_left.bend as Kl
 
 
 def front.of(+y: Rt.Layout, h: Cr.Laid(y)) -> Ks.Front(Sl.Layout.role(y), Rt.Layout.start(y), U32.to_nat(Sl.Slots.count())):
@@ -162,7 +163,7 @@ def good.ok(~limits: Cfg.Limits, +q: Fs.Prog, +p: S.Bytes(), +i: S.Bytes(), +rs:
 def levels.of(~limits: Cfg.Limits, kinds: St.Kinds.law(~limits), +q: Fs.Prog, +p: S.Bytes(), +i: S.Bytes(), +rs: List<&2, S.Bytes()>, +good: St.Run.good(~limits, Ro.Run{q, p, i, rs}), +path: Pa.Path, +f: Nt.Fn, +vs: Fl.Val,
   +fork: {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, [0n]}} : Maybe<&2, Pa.Place>}) -> {Sa.Levels.are_kinds(vs) == True{} : Bool}:
   (ks, _) = kinds
-  ks(q)(p)(i)(rs)(good)(path)(f)(vs)([0n])(fork)
+  Kl.whole(path, Fs.Prog.blocks(q), i, rs, f, vs, fork, ks(q)(p)(i)(rs)(good)(path)(f)(vs)([0n])(fork))
 
 # the words of a U32 in the text of the law and here
 def words.of(+ls: T.Mem(), +ws: T.Mem(), +f: Nt.Fn, name: U32, mask: U32, +g: Nt.Fn, h: {ls == List.append(&2, Nt.Wd, ws, [Nt.Wd.hdr{2n+List.length(&2, Nt.Wd, ws), f}, Bs.Wd.u32(name), Bs.Wd.u32(mask), Nt.Wd.fun{g}]) : T.Mem()}) ->
