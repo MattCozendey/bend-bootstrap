@@ -39,10 +39,10 @@ import ./took_pass.bend as Ps
 import ./took_moves.bend as Mv
 import ./took_turn.bend as Tu
 
-# How many steps the loop of a lane takes
-# =======================================
+# What is left of the weights after a pass that moves words, or on the board
+# ==========================================================================
 #
-# As ./passes_ends.bend, with weights: a pass takes its weight from what is left (pass), so the loop takes no more steps than all the weights, and three for its last test (loop).
+# As ./passes_ends.bend, with the weights of ./took_need.bend.
 
 # the steps before the moves are 23, and four after them
 def before(+t: Nat, +p: Nat, +a: Nat, +r: Nat, e: {t == 23n+p : Nat}, h: Li.Le(p, Nat.add(a, 346n+r))) -> Li.Le(t, Nat.add(Nat.add(369n, a), r)):
