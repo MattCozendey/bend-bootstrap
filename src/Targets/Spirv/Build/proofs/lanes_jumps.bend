@@ -94,15 +94,25 @@ def Last(n: Nat, +k: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +s: S.S
 def Bit(b: Bool) -> U32:
   S.Bit(b)
 
+# as Nw.Entries.count of the state. k: how many entries are before the first offer that may still be on a board, with the own work. No open one is among them, and those after it are open or closed
+def Split(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +k: Nat) -> Data:
+  Hp.Ex(List<&2, S.Entry>, ds => Hp.Ex(List<&2, S.Entry>, os => Gc.And({es == List.append(&2, S.Entry, ds, os) : List<&2, S.Entry>}, Gc.And({S.Entries.open(ds) == Nil{} : List<&2, Nat>}, Gc.And(Nw.Entries.wait(os), {k == Nat.add(S.Own.count(own), List.length(&2, S.Entry, ds)) : Nat})))))
+
+# x says that there are o offers of c entries. With 8 of them, as many as a lane has words for, it may count noted frames too
+def Ripe.is(+o: Nat, +c: Nat, +x: Nat) -> Data:
+  Gc.Alt({x == o : Nat}, Gc.And({o == 8n : Nat}, Gc.And(Gc.Le(8n, x), Gc.Le(x, c))))
+
+def Counted(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +c: Nat, +k: Nat, +vs: List<&2, U32>) -> Data:
+  Gc.And(Split(own, es, k), Gc.And(S.Vars.has(vs, G.Fc(), Gr.U(k)), Hp.Ex(Nat, x => Gc.And(S.Vars.has(vs, G.Ripe(), Gr.U(x)), Ripe.is(Offered(own, es), c, x)))))
+
 # THE LANE TRACKS its task: own, the offers es and the forks xs that it noted. enters: it is in the frame of its last entry, on the way to the call beside.
-# The words are those of S.Task.words, but how many there are and Join are in variables during a dispatch
+# The words are those of Nw.Task.words, but how many there are and Join are in variables during a dispatch
 def Tracks(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +hole: Bool, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +c: S.Cells, +s: S.Space) -> Data:
   match c:
     case S.Cells{+m, +shown, _, _}:
-      +k = Offered(own, es)
-      Gc.And(Gc.And(S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(S.Vars.has(vs, G.On(), 1), Gc.And(S.Vars.has(vs, G.Ent(), Gr.U(Count(own, es, xs))), Gc.And(S.Vars.has(vs, G.Fc(), Gr.U(k)), S.Vars.has(vs, G.Join(), Bit(enters)))))),
+      Hp.Ex(Nat, k => Gc.And(Gc.And(S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(S.Vars.has(vs, G.On(), 1), Gc.And(S.Vars.has(vs, G.Ent(), Gr.U(Count(own, es, xs))), Gc.And(Counted(own, es, Count(own, es, xs), k, vs), S.Vars.has(vs, G.Join(), Bit(enters)))))),
         Gc.And(Last(Count(own, es, xs), k, vs, v, two, s), Gc.And(S.Own.at(own, v, two), Gc.And(S.Offers.at(es, v, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own))))),
-          Gc.And(S.Watched.at(S.Watched.own(own, hole, S.Watched.entries(es, S.Watched.noted(xs))), m, S.Space.lay(s), shown, S.Space.watch(s, 0n)), Gc.And(S.Space.at(n, v, s), Lw.Words(m, n, ms, v, 1, 0n)))))))
+          Gc.And(S.Watched.at(S.Watched.own(own, hole, S.Watched.entries(es, S.Watched.noted(xs))), m, S.Space.lay(s), shown, S.Space.watch(s, 0n)), Gc.And(S.Space.at(n, v, s), Lw.Words(m, n, ms, v, 1, 0n))))))))
 
 # the word l, h is a pointer to the frame f on the frames fs
 def Frame.word(+n: Lr.Nums, +c: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32) -> Data:
@@ -342,16 +352,20 @@ def Jump.is_frame(+h: U32) -> Bool:
 def Jump.way(+c: U32, +xl: U32, +h: U32, +g: U32) -> Way:
   Bool.pick(Way, Jump.is_frame(h), Bool.pick(Way, Bool.and(Jump.is_goto(c), U32.is_eq(g, xl)), Way.back{}, Way.under{}), Way.none{})
 
+# whether the first lane looks now which forks are there (Learn): it was asked to (2 of its late value q), and has the turns k left
+def Jump.learns(+q: U32, +k: U32) -> Bool:
+  Bool.and(U32.is_ne(U32.shrn(q, 1n), 0), U32.is_ne(k, 0))
+
 # BEFORE A JUMP THE LANE KNOWS ITS FRAME l, h, and does what the way says. Not for a goto of the first word of a collection (1920) or to the bottom frame, the end of a turn, and
-# not when the first lane has a late value: these are other lemmas. c: the word of the instruction without its operands; d: where it goes to when that is known
+# not when a late value is there after the way (Late), or the first lane looks which forks are there before a jump with a frame (Learn): these are other lemmas. It may still have to look (2), when it has no turn left. c: the word of the instruction without its operands; d: where it goes to when that is known
 def Before.law() -> Type:
-  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: U32 -> @+xl: U32 -> @+xh: U32 -> @+yl: U32 -> @+yh: U32 -> @+d: U32 -> @+g: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
-  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) ->
+  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: U32 -> @+xl: U32 -> @+xh: U32 -> @+yl: U32 -> @+yh: U32 -> @+d: U32 -> @+g: U32 -> @+q: U32 -> @+k: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
+  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) -> S.Vars.has(vs, G.Late.var(), q) -> S.Vars.has(vs, Ma.Left(), k) ->
   {Bool.and(Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool} -> {Bool.and(Jump.is_goto(c), U32.is_eq(Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool} ->
-  Gc.Alt({Jump.is_frame(Jump.word(c, xh, yh)) == False{} : Bool}, {Me.Read(v, 1, U32.shrn(Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}) ->
+  Gc.Alt({Jump.is_frame(Jump.word(c, xh, yh)) == False{} : Bool}, Gc.And({Me.Read(v, 1, U32.shrn(Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}, {Jump.learns(q, k) == False{} : Bool})) ->
   Sigma<List<&2, U32>, ws => Sets(vs, ws, [G.KL(), G.KH(), G.KF(), G.Goes()]) & S.Vars.has(ws, G.KL(), Jump.word(c, xl, yl)) & S.Vars.has(ws, G.KH(), Jump.word(c, xh, yh)) &
     S.Vars.has(ws, G.KF(), Bool.pick(U32, Jump.is_goto(c), xl, d)) & S.Vars.has(ws, G.Goes(), U32.or(Bit(Jump.is_goto(c)), U32.shrn(c, 7n))) &
-      @+ds: List<&2, U32> -> @+u: Mm.Buffers -> Runs(Way.code(Jump.way(c, xl, Jump.word(c, xh, yh), g)), ws, v, ds, u) -> S.Vars.has(ds, G.Late.var(), 0) -> Runs(G.Before(), vs, v, ds, u)>
+      @+ds: List<&2, U32> -> @+u: Mm.Buffers -> Runs(Way.code(Jump.way(c, xl, Jump.word(c, xh, yh), g)), ws, v, ds, u) -> @+p: U32 -> S.Vars.has(ds, G.Late.var(), p) -> {U32.and(p, 1) == 0 : U32} -> Runs(G.Before(), vs, v, ds, u)>
 
 # Beside
 # ------

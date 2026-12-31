@@ -3,8 +3,8 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_spec.bend as Ss
 import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../rel.bend as Re
 import ../../../Flow/impl.bend as Fl

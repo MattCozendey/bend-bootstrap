@@ -928,7 +928,7 @@ def ProgBody(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nu
           K.P2(Li.Le(Ex.Out.top(out), top),
             K.P2(InstrWordsOk(Ex.Out.xs(out), n),
               K.P2(F.At(m, 3, at_f, U32.from_nat(arity)),
-                Bl.Block(Ex.Out.xs(out), n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(out))), 2n)))))))))>
+                Sigma<&2, &2, U32, to => K.P2(Ly.Lead(f, m, at_f, to), Bl.Block(Ex.Out.xs(out), n, m, U32.add(to, 1), Ly.Block.end(U32.add(to, 1), Ex.Out.xs(out))))>))))))>
 
 def prog.valid.funs(c: Rp.Source, +ds: List<&2, Nat>,
   h: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool}) ->
@@ -942,12 +942,10 @@ def prog.valid.funs(c: Rp.Source, +ds: List<&2, Nat>,
 
 def body_in.unpack.of(+xs: List<&2, Cd.Instr>, +arity: Nat, +n: Re.Nums, +m: Mm.Buffers, +f: Nt.Fn, +at_f: U32,
   hpl: Re.Place.at(n, f, at_f),
-  hb: K.P2(F.At(m, 3, at_f, U32.from_nat(arity)),
-    Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))))) ->
+  hb: K.P2(F.At(m, 3, at_f, U32.from_nat(arity)), Sigma<&2, &2, U32, to => K.P2(Ly.Lead(f, m, at_f, to), Bl.Block(xs, n, m, U32.add(to, 1), Ly.Block.end(U32.add(to, 1), xs)))>)) ->
   Sigma<&2, &2, U32, at0 =>
     K.P2(Re.Place.at(n, f, at0),
-      K.P2(F.At(m, 3, at0, U32.from_nat(arity)),
-        Bl.Block(xs, n, m, U32.add(at0, 1), U32.add(U32.add(at0, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n)))))>:
+      K.P2(F.At(m, 3, at0, U32.from_nat(arity)), Sigma<&2, &2, U32, to => K.P2(Ly.Lead(f, m, at0, to), Bl.Block(xs, n, m, U32.add(to, 1), Ly.Block.end(U32.add(to, 1), xs)))>))>:
   (hf_at, hbl) = hb
   (at_f, (hpl, (hf_at, hbl)))
 
@@ -957,10 +955,10 @@ def body_in.unpack(+o: Cd.Out, +f: Nt.Fn, +arity: Nat, +ps: Pl.Places, +ls: Lb.L
   Sigma<&2, &2, U32, at_f =>
     K.P2(Re.Place.at(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, f, at_f),
       K.P2(F.At(m, 3, at_f, U32.from_nat(arity)),
-        Bl.Block(Ex.Out.xs(o), Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(o))), 2n)))))>:
+        Sigma<&2, &2, U32, to => K.P2(Ly.Lead(f, m, at_f, to), Bl.Block(Ex.Out.xs(o), Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, U32.add(to, 1), Ly.Block.end(U32.add(to, 1), Ex.Out.xs(o))))>))>:
   match o hc hbi:
     case Cd.Out{+cnt, +top, +xs} +hc0 Tuple{+at_f, Tuple{hpl, hcode}}:
-      body_in.unpack.of(xs, arity, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, f, at_f, hpl, Ly.out.body.block(cnt, top, xs, f, arity, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, at_f, hc0, hcode))
+      body_in.unpack.of(xs, arity, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, f, at_f, hpl, Ly.out.body.codes(cnt, top, xs, f, arity, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, at_f, hc0, hcode))
 
 def prog_env.lookup.done(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
@@ -972,8 +970,7 @@ def prog_env.lookup.done(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Na
   hu: Sigma<&2, &2, U32, at_f =>
     K.P2(Re.Place.at(n, f, at_f),
       K.P2(F.At(m, 3, at_f, U32.from_nat(arity)),
-        Bl.Block(Ex.Out.xs(Cd.Ins.code(body, arity, Cd.Out{0, arity, Nil{}})), n, m, U32.add(at_f, 1),
-          U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(Cd.Ins.code(body, arity, Cd.Out{0, arity, Nil{}})))), 2n)))))>) ->
+        Sigma<&2, &2, U32, to => K.P2(Ly.Lead(f, m, at_f, to), Bl.Block(Ex.Out.xs(Cd.Ins.code(body, arity, Cd.Out{0, arity, Nil{}})), n, m, U32.add(to, 1), Ly.Block.end(U32.add(to, 1), Ex.Out.xs(Cd.Ins.code(body, arity, Cd.Out{0, arity, Nil{}})))))>))>) ->
   K.P2({f0 == f : Nt.Fn}, ProgBody(all_fs, ds, top, n, m, f, arity, body)):
   (+at_f, (hplat, (hf_at, hbl))) = hu
   (ef0, (at_f, (hplat, (hlt, (hvi, (hl1, (hiw, (hf_at, hbl))))))))
