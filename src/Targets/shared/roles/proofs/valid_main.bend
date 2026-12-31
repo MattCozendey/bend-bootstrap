@@ -237,7 +237,7 @@ def left(~limits: Cfg.Limits, +r: Funs(), +rs: Funs(), +ss: Funs(), +ps: List<&2
       +ea = {R.each.of(was, ow, V.Depths(), R.stay.homes(r, ss, was, g)) : R.Each(was, ow, V.Depths())}
       +f = Ma.Fun.answer(b, Ss.Slots.of(y))
       (run(w, d, kn, old), (role.ok(rs, ss, hs, y, ns, b, eb, fine, some, l, n, kn), R.each.all(hs, w, d, H.each(~limits, Mh.Sites(~limits, ps, 0n, b, Size(b, ns), ns), ps, e, f, ow, w, V.Depths(), zs, sub, M.answer.ok(b, Ss.Layout.role(y), Ss.Slots.of(y), fine, w, d, kn), ea,
-        Mh.each(~limits, ps, 0n, b, Size(b, ns), ns, ow, w, V.Depths(), zs, sub, offers(rs, ss, hs, y, ns, b, eb, l, n), R.each.fst(Cu.Parts.funs(~limits, ps), H.Hooked(~limits, ps, e), ow, V.Depths(), ea))))))
+        Mh.each(~limits, ps, 0n, b, Size(b, ns), ns, ow, w, V.Depths(), zs, sub, offers(rs, ss, hs, y, ns, b, eb, l, n), R.each.fst(Cu.Parts.funs(~limits, ps), H.Hooked(ps, e), ow, V.Depths(), ea))))))
 
 # the source with these functions
 def Source(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names) -> Rup.Source:
@@ -246,7 +246,7 @@ def Source(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, F
 def source.eq(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names) -> {Source(~memory, ~limits, ss, ps, b, ns) == Ma.Main.of(~memory, ~limits, ss, ps, b, ns, Blocks(b, ns)) : Rup.Source}:
   +f = Ma.Fun.answer(b, Ss.Slots.of(memory))
   Equal.sym(Rup.Source, Ma.Main.of(~memory, ~limits, ss, ps, b, ns, Blocks(b, ns)), Source(~memory, ~limits, ss, ps, b, ns),
-    Equal.cong(Parts(), Rup.Source, hs => Rup.Source{Rs(b, memory), R.Cat(ss, Gl(b, memory, ns)), hs}, Ma.Homes.parts(~limits, Ma.Parts.role(~limits, ps, 0n, Ma.Role{b, Size(b, ns), ns}), f), Hs(~limits, ps, b, memory, ns), Mh.homes.eq(~limits, ps, b, Size(b, ns), ns, f)))
+    Equal.cong(Parts(), Rup.Source, hs => Rup.Source{Rs(b, memory), R.Cat(ss, Gl(b, memory, ns)), hs}, Ma.Homes.parts(Ma.Parts.role(~limits, ps, 0n, Ma.Role{b, Size(b, ns), ns}), f), Hs(~limits, ps, b, memory, ns), Mh.homes.eq(~limits, ps, b, Size(b, ns), ns, f)))
 
 def Valid(~memory: Rt.Layout, src: Rup.Source, ds: Nats()) -> Data:
   {Nt.Program.is_valid(Rup.Source.program(~memory, src), ds) == True{} : Bool}
