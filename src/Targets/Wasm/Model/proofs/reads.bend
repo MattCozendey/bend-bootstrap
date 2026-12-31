@@ -7,6 +7,7 @@ import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../shared/proofs/access.bend as A
@@ -60,28 +61,28 @@ def most.of(+w: Bool, +k: Nat, +r: Nat, +e: {k == Kp.Bits(w) : Nat}, +f: {N.fits
   %Equal.sym(Nat, Q.times2(Nat.add(k, 16n), 1n), Q.times2(16n, Q.times2(k, 1n)), A.times2.twice(k, 16n, 1n)) : {Nat.is_le(Kp.Size(p), _) == True{} : Bool}
   Dou.times2.le(16n, N.to(64n, p), Q.times2(k, 1n), (%back : {Nat.is_le(N.to(64n, p), Q.times2(_, 1n)) == True{} : Bool}; hp))
 
-def number() -> {65536n == Q.times2(16n, 1n) : Nat}:
-  Equal.trans(Nat, 65536n, U32.to_nat(65536), Q.times2(16n, 1n), Equal.sym(Nat, U32.to_nat(65536), 65536n, K.most.number()), A.most())
+def number() -> {Nu.n65536() == Q.times2(16n, 1n) : Nat}:
+  Equal.trans(Nat, Nu.n65536(), U32.to_nat(65536), Q.times2(16n, 1n), Equal.sym(Nat, U32.to_nat(65536), Nu.n65536(), K.most.number()), A.most())
 
 # the size of a memory is under the bound of the reader
-def most(w: Bool, +p: Word(64n), +hp: Kp.Capped(Kp.Bits(w), p)) -> {Nat.is_le(Kp.Size(p), Nat.mul(65536n, Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w)))) == True{} : Bool}:
+def most(w: Bool, +p: Word(64n), +hp: Kp.Capped(Kp.Bits(w), p)) -> {Nat.is_le(Kp.Size(p), Nat.mul(Nu.n65536(), Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w)))) == True{} : Bool}:
   match w:
     case True{}:
-      most.of(True{}, 48n, 32n, {==}, {==}, p, hp, Mm.Wasm.Mem.grow.limit(True{}), {==}, 65536n, number())
+      most.of(True{}, 48n, 32n, {==}, {==}, p, hp, Mm.Wasm.Mem.grow.limit(True{}), {==}, Nu.n65536(), number())
     case False{}:
-      most.of(False{}, 16n, 64n, {==}, {==}, p, hp, Mm.Wasm.Mem.grow.limit(False{}), {==}, 65536n, number())
+      most.of(False{}, 16n, 64n, {==}, {==}, p, hp, Mm.Wasm.Mem.grow.limit(False{}), {==}, Nu.n65536(), number())
 
 def End(+w: Bool, +p: Word(64n)) -> Nat:
-  Nat.min(Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), Nat.mul(65536n, Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w))))
+  Nat.min(Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), Nat.mul(Nu.n65536(), Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w))))
 
 def end.in(+w: Bool, +p: Word(64n), +x: Nat, h: {Nat.is_le(x, End(w, p)) == True{} : Bool}) -> {Nat.is_le(x, Kp.Size(p)) == True{} : Bool}:
   %Kp.size.word(p) : {Nat.is_le(x, _) == True{} : Bool}
-  K.le.trans(x, End(w, p), Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), h, min.le(Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), Nat.mul(65536n, Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w)))))
+  K.le.trans(x, End(w, p), Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), h, min.le(Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), Nat.mul(Nu.n65536(), Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w)))))
 
 def in.end(+w: Bool, +p: Word(64n), +x: Nat, +hp: Kp.Capped(Kp.Bits(w), p), +h: {Nat.is_le(x, Kp.Size(p)) == True{} : Bool}) -> {Nat.is_le(x, End(w, p)) == True{} : Bool}:
-  le.min(x, Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), Nat.mul(65536n, Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w))),
+  le.min(x, Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), Nat.mul(Nu.n65536(), Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w))),
     (%Equal.sym(Nat, Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), Kp.Size(p), Kp.size.word(p)) : {Nat.is_le(x, _) == True{} : Bool}; h),
-    K.le.trans(x, Kp.Size(p), Nat.mul(65536n, Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w))), h, most(w, p, hp)))
+    K.le.trans(x, Kp.Size(p), Nat.mul(Nu.n65536(), Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w))), h, most(w, p, hp)))
 
 # The bytes
 # ---------
