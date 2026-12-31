@@ -37,8 +37,3 @@ STATE (newest last)
      Its premise Asks: the asked body is in the heap after the free, with the size that the link says. That is left for the heap part of the invariant (L9).
  MERGED: 17beee9f (packet, the taken-back Link.taken), 56bbaf2e (spirv, nest.bend). Judged as small books only. top_sim.bend and top_says.bend, which main.bend does not reach, still say N.Body.read: now Ro.Bytes.exact.
  LEFT FOR L9: the premises above hold in each state of the pair; the word of the user is not longer than its row; the bytes in the heap are those that the link counts; the number of steps from falls_whole.
-
-After the join of all parts (4dee78d76)
-The table of what is open is handover/link-open.txt. Only the induction for Ends of a main pair (packet2) is left of Pair.is_role, and Facts (1), (2), Begins for F (rolecall) of Coordinator.is_exact.
-A proof never goes into a ~ parameter: the front end evaluates it into each copy (no_ps.py). outs*.bend and outs_keep*.bend are written by handover/scripts/gen/outs*.py, keep*.py out of turns, lessens, goes_out and homes*.bend.
-Next: merge packet2 with the induction, judge pair_role with a real use, import it in src/main.bend, then the roots (handover/tools/join/split.ts 3).

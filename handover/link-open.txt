@@ -1,23 +1,37 @@
-What Pair.is_role (nest.bend) and Coordinator.is_exact (proofs/top_exact.bend) still need, on wip/linkgo. All files are in src/Targets/Pair/proofs/link/ unless said. "Proven": found by our solver in the small book of the file.
+What Pair.is_role (nest.bend) and Coordinator.is_exact (proofs/top_exact.bend) still need. All files are in src/Targets/Pair/proofs/link/ unless said. "Proven": found by our solver in the small book of the file.
 Nothing here is judged as a whole book.
 
-PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp.First) and ~ends (Ends). The text of the parts: pair_parts.bend
- premise                                state    where                                      who
- the 21 parts of a step                 proven   the files that handover/scripts/gen/no_ps.py names     linkgo, packet, link3
- pair_step.bend with these parts        proven   pair_join.bend real (28269 found), after no_ps.py: ~ps as a template value does not compile, so the parts are imports. pair_step.bend itself is not changed here yet     packet2 runs no_ps.py
- First                                  proven   pair_p_first.bend proven                   link3
- Ends (P5): a pair that is a helper     proven   pair_role.bend, not judged (a template)    packet2
- Ends (P5): a pair that is main         open     the induction over the steps               packet2
-   Falls                                proven   pair_falls.bend falls. Its text is not that of pair_last.bend: that one is false (role two runs, the last message was go, main waits for the outside)     linkgo
-   Bound, for the rank of pair_falls    proven   pair_bound.bend starts                     link3
-   Sight in each part of a step and in the first link     proven   pair_sight.bend          link3
-   User.law, the row with the word of the user     proven   pair_user.bend proven           packet
-   the talk after a message that waits   proven   pair_waits.bend heard                     packet
+PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp.First) and ~ends (Ends)
+ premise            state    where                              who
+ Hear.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Act.calm           proven   pair_calm.bend, told_calm.bend  linkgo
+ Wake.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Died.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Taken.calm         proven   pair_calm.bend, told_calm.bend  linkgo
+ Told.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Give.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Clean.calm         proven   pair_calm.bend, told_calm.bend  linkgo
+ Launch.full        proven   pair_calm.bend, told_calm.bend  linkgo
+ Say.full           proven   pair_calm.bend, told_calm.bend  linkgo
+ Hear               open     from says.bend, says_room.bend     linkgo
+ Act                open     from near.bend                     linkgo
+ Wake               open     from pair_quiet.bend wakes         linkgo
+ Died               open     from died.bend                     linkgo
+ Taken              FALSE as stated with the taken-back Link.taken: the wait of a role that runs is left in the link, and Mid after the take asks that the talk waits too. To be one part with Told: packet2 (told on 12-31)
+ Told (a and b)     open     from told.bend, told_names.bend    linkgo
+ Give               open                                        linkgo
+ Clean              open     from pair_quiet.bend clean         linkgo
+ Launch             open     from row_go.bend                   linkgo
+ Say                open     from out_law.bend                  linkgo; the asked body is in the heap after the free: packet
+ First              open                                        linkgo
+ Ends (P5)          open     goes*.bend, falls_whole.bend, sizes*.bend, dues.bend have the parts     packet2
+   for it: the word of the user is not longer than its row; the bytes that the link counts          packet
+ pair_step.bend and pair_role.bend are templates over ~ps, so nothing judges them until all of Parts is there.
 
-COORDINATOR.IS_EXACT: proofs/top_exact.bend has the text. spirv has it from Facts and Begins of proofs/top_facts.bend, for one F
- Facts (1), Facts (2), Begins           open     There.law (proofs/top_there.bend) and Once.law (proofs/top_once.bend) are proven; next Solo in each state, then runs or Ready     rolecall
- Facts (3), the message                 proven   proofs/top_goes.bend Said.law, from: Solo, main, main runs or Ready, Asks      linkgo
-   main runs or Ready                   proven   solo_ready.bend Started.law, from the invariant, Homes, Marks, Looks and G.Asks
-   Solo, Marks, Looks in each state     proven for each step of the link (homes_step, marks_step, looks_step); for the pair: in F      rolecall
-   Asks, the asked body is in the heap  proven   pair_say.bend, in Say                      packet
- The join at the top (Wasm.is_right, Spirv.is_right): proofs/right_join.bend                                     codec
+COORDINATOR.IS_EXACT: proofs/top_exact.bend has the text
+ Told.goes_on, Act.goes_on   proven for Said.law of proofs/top_goes.bend, from: Solo, main runs or Ready, and Asks (the asked body is in the heap)     linkgo
+ main runs or Ready          proven from the invariant: solo_ready.bend Started.law                 linkgo
+ Solo in each state          proven for each step of the link: homes_step.bend; open for the pair   linkgo
+ Marks, Looks in each state  proven for each step of the link: marks_step, looks_step; open for the pair     linkgo
+ Facts (1), (2), (3) and Begins of proofs/top_facts.bend                                            open, linkgo with packet2
+ proofs/top_says, top_all, top_whole, top_begin, top_law follow the text of the law before the exact one. They do not build here nor on wip/spirv     spirv
