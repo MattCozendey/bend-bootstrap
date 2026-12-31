@@ -18,6 +18,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../Machine/proofs/tests.bend as Ts
 import ../../Machine/proofs/step.bend as S
+import ../../Machine/proofs/pages.bend as Pa
 import ../../Model/shared/memory.bend as Mm
 import ../../Build/group.bend as Bg
 import ../../Code/impl.bend as Cd
@@ -321,6 +322,11 @@ def jump_two(+n: Re.Nums, +f: Cd.Word32) -> Plain(Re.Op.here(n, Ma.Op.jump_two{}
 def less(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: S.Ins(m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
   h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Rl.Turns(ru, two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
   (Rl.fine.other(ru, two, pc, fp, alt, sp, acc, m, Qu.other(m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i, below(neg))), Ts.turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, i, h, t))
+
+# the same for a turn that reads how many pages there are
+def less.pages(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Pa.step_Ins(m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
+  h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Rl.Turns.pages(ru, two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
+  (Rl.fine.other(ru, two, pc, fp, alt, sp, acc, m, Rl.pages.other(m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i, below(neg))), Pa.tests_turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, i, h, t))
 
 # A cell that the rule allows
 # ---------------------------

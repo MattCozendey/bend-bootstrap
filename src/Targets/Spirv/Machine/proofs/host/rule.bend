@@ -364,8 +364,8 @@ def seen.fine(o: Li.Other, +q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32
 def Takes(+q: Rule, +c: Md.Cfg, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32) -> Type:
   @+stop: Bool -> @+pc2: U32 -> @+fp2: U32 -> @+alt2: U32 -> @+sp2: U32 -> @+acc2: U32 -> @+m2: Mm.Buffers -> Turns.pages(q, two, pc, fp, alt, sp, acc, u, stop, pc2, fp2, alt2, sp2, acc2, m2) -> Aw.Then(stop, Step(q, c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs)
 
-def Looked(+q: Rule, +c: Md.Cfg, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32) -> Type:
-  Sigma<&2, &1, Mm.Buffers, u => Ac.More(m, u, most) & Takes(q, c, two, pc, fp, alt, sp, acc, u, gs, xs, qs, most)>
+def Looked(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32) -> Type:
+  Sigma<&2, &1, Mm.Buffers, u => Ac.More(m, u, most) & Ac.Seen(c, left, two, pc, fp, alt, sp, acc, m, u, b, Md.Rest{ts, gs, xs, qs}, most) & Takes(q, c, two, pc, fp, alt, sp, acc, u, gs, xs, qs, most)>
 
 def looks.turn(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +u: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, 
   se: Ac.Seen(c, left, two, pc, fp, alt, sp, acc, m, u, b, Md.Rest{ts, gs, xs, qs}, most), tk: Aw.Takes(c, two, pc, fp, alt, sp, acc, u, gs, xs, qs, most), t: Turns.pages(q, two, pc, fp, alt, sp, acc, u, stop, pc2, fp2, alt2, sp2, acc2, m2)) -> Aw.Then(stop, Step(q, c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
@@ -374,11 +374,11 @@ def looks.turn(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, 
   %Equal.sym(Md.Cfg, Step(q, c, most), Su.Step(c, most), step.same(q, c, most, seen.fine(o, q, c, left, two, pc, fp, alt, sp, acc, m, u, b, Md.Rest{ts, gs, xs, qs}, most, ok, e, e2, f))) : Aw.Then(stop, _, m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs)
   tk(stop)(pc2)(fp2)(alt2)(sp2)(acc2)(m2)(tn)
 
-def looks.by(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, h: Aw.Looked(c, left, two, pc, fp, alt, sp, acc, m, b, ts, gs, xs, qs, most)) -> Looked(q, c, two, pc, fp, alt, sp, acc, m, gs, xs, qs, most):
-  (+u, (mo, (se, tk))) = h
-  (u, (mo, +stop => +pc2 => +fp2 => +alt2 => +sp2 => +acc2 => +m2 => t => looks.turn(q, c, left, two, pc, fp, alt, sp, acc, m, u, b, ts, gs, xs, qs, most, stop, pc2, fp2, alt2, sp2, acc2, m2, se, tk, t)))
+def looks.by(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, h: Aw.Looked(c, left, two, pc, fp, alt, sp, acc, m, b, ts, gs, xs, qs, most)) -> Looked(q, c, left, two, pc, fp, alt, sp, acc, m, b, ts, gs, xs, qs, most):
+  (+u, (mo, (+se, tk))) = h
+  (u, (mo, (se, +stop => +pc2 => +fp2 => +alt2 => +sp2 => +acc2 => +m2 => t => looks.turn(q, c, left, two, pc, fp, alt, sp, acc, m, u, b, ts, gs, xs, qs, most, stop, pc2, fp2, alt2, sp2, acc2, m2, se, tk, t))))
 
-def looks(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Aw.Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), k: {Su.Told(m) == True{} : Bool}) -> Looked(q, c, two, pc, fp, alt, sp, acc, m, gs, xs, qs, most):
+def looks(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Aw.Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), k: {Su.Told(m) == True{} : Bool}) -> Looked(q, c, left, two, pc, fp, alt, sp, acc, m, b, ts, gs, xs, qs, most):
   looks.by(q, c, left, two, pc, fp, alt, sp, acc, m, b, ts, gs, xs, qs, most, Aw.looks(c, left, two, pc, fp, alt, sp, acc, m, b, ts, gs, xs, qs, most, u, k))
 
 def Served(+q: Rule, -c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, -r: Md.Rest, -most: U32, -st: U32, -a: U32, -n: U32) -> Data:

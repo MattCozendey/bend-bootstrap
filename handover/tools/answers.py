@@ -11,7 +11,7 @@ MAY = M + 'may.bend'
 DECODE = BASE + 'Link/proofs/decode.bend'
 KINDS = [(M + 'may_answer.bend', M + 'answers.bend', BASE + 'Link/proofs/decode_answers.bend', 'reads the answer of the host', 'may read the words 4 and 5 of control'),
          (M + 'may_pages.bend', M + 'pages.bend', BASE + 'Link/proofs/decode_pages.bend', 'reads how many pages there are', 'may read the word 34 of control')]
-ROOTS = [(M + 'does.bend', 'none'), (M + 'does.bend', 'one'), (M + 'tests.bend', 'turn'), (M + 'values.bend', 'move'), (M + 'changes.bend', 'set'),
+ROOTS = [(M + 'does.bend', 'none'), (M + 'does.bend', 'one'), (M + 'tests.bend', 'turn'), (M + 'values.bend', 'move'), (M + 'changes.bend', 'set'), (M + 'changes.bend', 'host'),
          (M + 'step.bend', 'Turns'), (DECODE, 'instr')]
 ORDER = ['operand', 'operand_may', 'step', 'given', 'op_may', 'does', 'tests', 'values', 'changes', 'decode']
 # they do not need the rule; only a short name in them looks like it

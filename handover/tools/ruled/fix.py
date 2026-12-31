@@ -51,6 +51,16 @@ def change(m,k,p):
         p=p[:h]+q+p[h+len(t):]; i=x.end()
         p=re.sub(r'(?m)^  ins: An\.step_Ins',r'  +ins: An.step_Ins',p)
     if m=='grow':
+        # a turn that reads how many pages there are
+        if k in('TurnQ','ask.turn'): p=p.replace('Pa.step_Turns(','Qr.Turns.pages(ru, ').replace('S.Turns(','Qr.Turns(ru, ')
+        p=p.replace('Pa.tests_turn(1, ','Qo.less.pages(ru, ')
+        i=0
+        while True:
+            x=re.compile(r'(?<![\w.])Pa\.does_(none|one)\(').search(p,i)
+            if not x: break
+            a,j=args(p,x.end()-1); ins=a[25 if x[1]=='none' else 26]; call=p[x.start():j+1]
+            q='(Qr.fine.other(ru, '+', '.join(a[1:7]+[a[13]])+', Qr.pages.other('+', '.join([a[13],a[2],a[3],a[0]]+a[7:13]+[ins,'{==}'])+')), '+call+')'
+            p=p[:x.start()]+q+p[j+1:]; i=x.start()+len(q)
         p=p.replace('def step.val.scratch.put(+op: U32, ','def step.val.scratch.put(+op: U32, +oo: Qu.Is(op), ')
         p=re.sub(r'(?<!def )(?<![\w.])step\.val\.scratch\.put\((\d+), ',r'step.val.scratch.put(\1, {==}, ',p)
     if m=='exp':
