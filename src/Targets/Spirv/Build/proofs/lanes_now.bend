@@ -1285,9 +1285,17 @@ def Root.room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +two:
     case _ _:
       Unit
 
+# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there
+def Check.told(ck: Maybe<&2, Ss.Call>, g: Prog, cs: S.Cells, +v: Mm.Buffers, +b: Nat) -> Data:
+  match ck g cs:
+    case None{} _ _:
+      Unit
+    case Some{_} Prog{_, +n, +y, _, +two, +ms} S.Cells{+m, _, _, _}:
+      Hp.Ex(Nat, t => Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 4), S.Bytes(t)), Gc.And(Gc.Le(t, b), Lw.Words(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y)))))
+
 # the checkpoint while the lanes work, and no stop is the last one of the turn
 def Check.now(+g: Prog, +q: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>) -> Data:
-  Hp.Ex(Nat, b => Gc.And(Check.at(g, q, cs, v, ck, b), Gc.And(Check.kept(Prog.layout(g), ck, b, m, cs), Gc.And(Hole.now(v, Prog.two(g), b, m, cs), Gc.And(S.Link.is(v, Prog.two(g), G.At.last(), 0), Gc.And(Root.rests(Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, m, ck, b), Root.room(ck, Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, b)))))))
+  Hp.Ex(Nat, b => Gc.And(Check.at(g, q, cs, v, ck, b), Gc.And(Check.kept(Prog.layout(g), ck, b, m, cs), Gc.And(Hole.now(v, Prog.two(g), b, m, cs), Gc.And(S.Link.is(v, Prog.two(g), G.At.last(), 0), Gc.And(Root.rests(Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, m, ck, b), Gc.And(Root.room(ck, Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, b), Check.told(ck, g, cs, v, b))))))))
 
 # the memory of each lane has whole pages, as many as the runtime starts with, or more
 def Regs.ends(r: Gc.Regs) -> Data:
