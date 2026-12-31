@@ -64,4 +64,16 @@ CHECKED ON REAL RUNS: 130 runs, 57,000 dispatches of wip/stop 820b205e8, with a 
  no dispatch is without a turn or a change of Place or Hand, but for the first ones of a program, before control has the slices of the lanes. One case to know: a parked lane may take a job and end it in one dispatch, so At.idle stays: Jobs.fell holds then.
  For the turns before the slices are there (Wait.shader and the first words of control) the number of the first module counts, not this one.
  The turns left count the way on which the host gives no more memory; a gift makes Room fall, which counts before them.
-NEXT  lanes_rank.bend: Ranked(t, z, a, r, bs, n) and Cap; a Step that is progress makes n fall, any other one keeps it; the start of a turn has Cap
+THE NUMBER IS PROVEN (all in src/Targets/Spirv/Build/proofs, 0 refused): lanes_rank.bend 2,709 found.
+ Rank(t, turns, a, r, bs, n): at most n dispatches are left. turns: no call takes more. r: the turns left in the call (Since)
+ went      Rank and Went(t, l, a, r, bs, b, q, u) and q <= turns give Leads: Rank(b, q, u, m) with m < n for l = 0, and m <= n for another lane
+ since     Since gives q <= turns
+ begins    at the start of a turn of b steps of Flow, with the program alone at a call: Rank with n = Cap(b, turns)
+ answered  the host answers (Answers): the same n
+ turned    another bank, epoch or width: the same n
+ The parts: Again (is there a way back), Live, Off, Room 1, Room 2, Pages, Class, Less, Own, Mode, Short, Waits, Work, Hand, Turns. The weight of a job is 10^c, c: the steps that it has left. 8 offers of a task at c steps and the task weigh less than 10^(c+1).
+ The way: left.bend, left_beside.bend, left_offer.bend (Native: an offer costs less than its task has left), lanes_table, lanes_costs, lanes_fold (the jobs), lanes_forward, lanes_gone (one step), lanes_rank.
+WENT CHANGED, for its provers: S.All.once(b); a task that did a step has begun (S.Call.is_own is false), has at most 8 entries, and its open offers wait on its frames: lanes_opens.bend new gives this from S.Task.fine.
+ Lost: an offer with the flag 3 in its record is free no more (found by packet). The way back is from the checkpoint, also at the value of the program (Again).
+OPEN  Went itself in Lane.law; the bound turns of one call, as a number of the program and the most pages.
+ QUESTION to the state: S.Call.is_own is true for each call that gives Val.opq to a frame, also when a helper gives this real value to an inner frame of its own work. A program has this value (Code.ret{Atom.opq} of Naive/impl.bend for a type).
