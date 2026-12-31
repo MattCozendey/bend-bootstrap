@@ -151,12 +151,12 @@ def vals.use(+as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.En
 
 # LEMMA. d: the code of the block after the frame is pushed
 def push.right(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +d: Fl.Code, +site: Nt.Fn, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, -vs: List<&2, K.Sh>, +ea: {K.Atoms.held(as, R.Cx.defs(x), Re.Lvs.shs(ls)) == Some{vs} : Maybe<&2, List<&2, K.Sh>>}, +eg: {Ps.Code.gives(f) == g : Bool},
-  +o: Owned(R.Cx.env(x), site, Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)), +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, hr: C.Here(Cd.Code.push{f, as, c2}, ls, n, g, x, n0, env, fs),
+  +o: Owned(R.Cx.env(x), site, Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)), +lw: K.Waits(f, List.length(&2, Cd.Atom, as), Ps.Code.gives(c2)), +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, hr: C.Here(Cd.Code.push{f, as, c2}, ls, n, g, x, n0, env, fs),
   k: @+fs2: List<&2, Fl.Frame> -> @here: C.Here(c2, ls, n, Ps.Code.gives(c2), x, n0, env, fs2) -> N.Runs(p, x, n0, q, Fl.State{d, env, fs2})) ->
   N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(d, c => Fl.Code.push{site, C.Held.atoms(Ps.Atoms.lvs(ls, as)), c}), env, fs}):
   En.here.use(Cd.Code.push{f, as, c2}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(d, c => Fl.Code.push{site, C.Held.atoms(Ps.Atoms.lvs(ls, as)), c}), env, fs}), hr, m => xs => kf => l => e => i => s => b0 =>
     vals.use(as, ls, xs, R.Cx.env(x), env, vs, N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(d, c => Fl.Code.push{site, C.Held.atoms(Ps.Atoms.lvs(ls, as)), c}), env, fs}), i, ea, X => eX => h => V => eV => dV =>
-      push.go(f, as, c2, d, site, p, x, ls, n, g, eg, o, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, X, eX, h, V, eV, dV, k)))
+      push.go(f, as, c2, d, site, p, x, ls, n, g, eg, o, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, X, eX, h, V, eV, dV, lw, k)))
 
 # Functions and thunks
 # --------------------
