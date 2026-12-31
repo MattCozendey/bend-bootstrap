@@ -88,6 +88,111 @@ def out.below(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, h: Spots.out(
     case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, Tuple{_, t}}:
       out.below(rest, lo, hi, at, t, a, le)
 
+# the same, but they may also start at ens or later: then nobody but another lane writes them
+def Spots.far(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Sp.Spot{+a, +k}, rest}:
+      Sp.And(Sp.Alt(Sp.Le(Nat.add(k, a), lo), Sp.Le(hi, a)), Sp.And(Sp.Alt(Sp.Le(Nat.add(k, a), at), Sp.And(Sp.Le(1n, k), Sp.And(Sp.Le(ens, a), {Nt.Nat.fits(a) == True{} : Bool}))), Spots.far(rest, lo, hi, at, ens)))
+
+# where they end does not count
+def Spots.off(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Sp.Spot{+a, +k}, rest}:
+      Sp.And(Sp.Alt(Sp.Le(Nat.add(k, a), lo), Sp.Le(hi, a)), Spots.off(rest, lo, hi))
+
+def far.of(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, h: Spots.out(ps, lo, hi, at)) -> Spots.far(ps, lo, hi, at, ens):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +k}, +rest} Tuple{o, Tuple{e, t}}:
+      (o, (Inl{e}, far.of(rest, lo, hi, at, ens, t)))
+
+def off.far(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, h: Spots.far(ps, lo, hi, at, ens)) -> Spots.off(ps, lo, hi):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +k}, +rest} Tuple{o, Tuple{_, t}}:
+      (o, off.far(rest, lo, hi, at, ens, t))
+
+def off.out(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, h: Spots.out(ps, lo, hi, at)) -> Spots.off(ps, lo, hi):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +k}, +rest} Tuple{o, Tuple{_, t}}:
+      (o, off.out(rest, lo, hi, at, t))
+
+def off.has(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Spots.off(ps, lo, hi), g: Sp.Spots.has(ps, a, k)) -> Sp.Alt(Sp.Le(Nat.add(k, a), lo), Sp.Le(hi, a)):
+  match ps h g:
+    case Nil{} _ g0:
+      match g0:
+    case Con{Sp.Spot{+c, +n}, _} Tuple{o, _} Inl{Tuple{e, f}}:
+      %e : Sp.Alt(Sp.Le(Nat.add(k, _), lo), Sp.Le(hi, _))
+      %f : Sp.Alt(Sp.Le(Nat.add(_, c), lo), Sp.Le(hi, c))
+      o
+    case Con{Sp.Spot{+c, +n}, +rest} Tuple{_, t} Inr{g1}:
+      off.has(rest, lo, hi, a, k, t, g1)
+
+def far.start(+c: Nat, +n: Nat, +at: Nat, +ens: Nat, h: Sp.Alt(Sp.Le(Nat.add(n, c), at), Sp.And(Sp.Le(1n, n), Sp.And(Sp.Le(ens, c), {Nt.Nat.fits(c) == True{} : Bool})))) -> Sp.Alt(Sp.Le(c, at), {Nt.Nat.fits(c) == True{} : Bool}):
+  match h:
+    case Inl{e}:
+      Inl{K.le.trans(c, Nat.add(n, c), at, L.le.up(n, c), e)}
+    case Inr{(_, (_, f))}:
+      Inr{f}
+
+# the address of each of them is below at, or it has 32 bits
+def far.end(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, +a: Nat, +k: Nat, h: Spots.far(ps, lo, hi, at, ens), g: Sp.Spots.has(ps, a, k)) -> Sp.Alt(Sp.Le(a, at), {Nt.Nat.fits(a) == True{} : Bool}):
+  match ps h g:
+    case Nil{} _ g0:
+      match g0:
+    case Con{Sp.Spot{+c, +n}, _} Tuple{_, Tuple{o, _}} Inl{Tuple{e, _}}:
+      %e : Sp.Alt(Sp.Le(_, at), {Nt.Nat.fits(_) == True{} : Bool})
+      far.start(c, n, at, ens, o)
+    case Con{Sp.Spot{+c, +n}, +rest} Tuple{_, Tuple{_, t}} Inr{g1}:
+      far.end(rest, lo, hi, at, ens, a, k, t, g1)
+
+def far.mark(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, h: Spots.far(ps, lo, hi, at, ens), +a: Nat, +from: Sp.Le(lo, a), +to: Sp.Le(1n+a, hi)) -> Hp.Spots.apart(ps, a, 1n):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+c, +k}, +rest} Tuple{o, Tuple{_, t}}:
+      (word.apart(c, k, lo, hi, a, o, from, to), far.mark(rest, lo, hi, at, ens, t, a, from, to))
+
+def far.one(+c: Nat, +k: Nat, +at: Nat, +ens: Nat, +a: Nat, +n: Nat, h: Sp.Alt(Sp.Le(Nat.add(k, c), at), Sp.And(Sp.Le(1n, k), Sp.And(Sp.Le(ens, c), {Nt.Nat.fits(c) == True{} : Bool}))), +le: Sp.Le(at, a), +up: Sp.Le(Nat.add(n, a), ens)) -> Sp.Alt(Sp.Le(Nat.add(n, a), c), Sp.Le(Nat.add(k, c), a)):
+  match h:
+    case Inl{e}:
+      Inr{K.le.trans(Nat.add(k, c), at, a, e, le)}
+    case Inr{(_, (e, _))}:
+      Inl{K.le.trans(Nat.add(n, a), ens, c, up, e)}
+
+# words between at and ens are in none of them
+def far.apart(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, h: Spots.far(ps, lo, hi, at, ens), +a: Nat, +n: Nat, +le: Sp.Le(at, a), +up: Sp.Le(Nat.add(n, a), ens)) -> Hp.Spots.apart(ps, a, n):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+c, +k}, +rest} Tuple{_, Tuple{e, t}}:
+      (far.one(c, k, at, ens, a, n, e, le, up), far.apart(rest, lo, hi, at, ens, t, a, n, le, up))
+
+# a cell from at on is not below their mark, which is no cell and ends below at
+def far.mark.low(+c: Nat, +at: Nat, +ens: Nat, h: Sp.Alt(Sp.Le(c, at), Sp.And(Sp.Le(1n, 0n), Sp.And(Sp.Le(ens, c), {Nt.Nat.fits(c) == True{} : Bool})))) -> Sp.Le(c, at):
+  match h:
+    case Inl{e}:
+      e
+    case Inr{(e, _)}:
+      K.ff(Sp.Le(c, at), e)
+
+def far.below(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, h: Spots.far(ps, lo, hi, at, ens), +a: Nat, +le: Sp.Le(at, a)) -> {Sp.Spots.below(ps, a) == False{} : Bool}:
+  match ps h:
+    case Nil{} _:
+      {==}
+    case Con{Sp.Spot{+c, 0n}, _} Tuple{_, Tuple{e, _}}:
+      O.not.lt(a, c, K.le.trans(c, at, a, far.mark.low(c, at, ens, e), le))
+    case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, Tuple{_, t}}:
+      far.below(rest, lo, hi, at, ens, t, a, le)
+
 # Words
 # -----
 
@@ -122,7 +227,7 @@ def Places(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: L
 # what the theorem asks: the cells new lie between lo and hi, and the others, the cells
 # old, do not. Those have not moved
 def Sim(+lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +cs: List<&2, Sp.Spot>) -> Data:
-  Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Spots.out(old, lo, hi, top),
+  Sp.And(Sp.Le(4n, lo), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Spots.off(old, lo, hi),
     Sp.And(Places(new, lo, hi, f, h, m, cs), Hp.Keeps(h, Nil{}, old, m, Nil{}, cs)))))
 
 # Pointers
@@ -263,7 +368,7 @@ def cell.moved(+t: Nt.Cell, +d: Bool, +o: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat
     case Inl{(+has, kids)}:
       cell.marked(t, d, o, xs, lo, hi, f, h, m, new, old, cs, a, b, mark, size, some, kids, place.at(new, a, Sp.Tree.count(xs), lo, hi, f, h, m, cs, pl, has), ih)
     case Inr{Inl{(+has, _)}}:
-      still.no(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, o}), lo, hi, a, 1n, {==}, out.first(lo, hi, a, Sp.Tree.count(xs), some, out.has(old, lo, hi, top, a, Sp.Tree.count(xs), fo, has)), from, to)
+      still.no(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, o}), lo, hi, a, 1n, {==}, out.first(lo, hi, a, Sp.Tree.count(xs), some, off.has(old, lo, hi, a, Sp.Tree.count(xs), fo, has)), from, to)
     case Inr{Inr{(_, (+g, _))}}:
       K.ff(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, o}), K.le.trans(4n, lo, Rt.Bottom.frame(), low, (%g : Sp.Le(lo, _); from : Sp.Le(lo, Rt.Bottom.frame()))))
 
