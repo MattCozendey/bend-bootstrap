@@ -246,3 +246,17 @@ def Space.end(+two: Nat, +a: Nat) -> U32:
 
 def Wrote(+zs: Kw.Places(), +two: Nat, +a: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
   Kw.Wrote(zs, Symbols(Rel(two), Space.end(two, a)), bs, cs)
+
+def Two() -> Kw.Places():
+  List.append(&2, Kw.Place, Last.places(), Save.places())
+
+def Three() -> Kw.Places():
+  List.append(&2, Kw.Place, Marks.places(), Two())
+
+# LAW. From the decision to the saved words. bs to ds: Owner.start; to cs: the marks; to es: the last entry; to y: Save.code
+def all(+two: Nat, +a: Nat, +f: Nat, +g: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +cs: Mm.Buffers, +es: Mm.Buffers, +y: Mm.Buffers, +hf: Gc.Le(Nat.add(g, f), 8n), h1: Wrote(Start.places(), two, a, bs, ds), h2: {Bt.Marked(g, f, ds, two, 0n) == Some{cs} : Maybe<&2, Mm.Buffers>}, h3: Wrote(Last.places(), two, a, cs, es), h4: Wrote(Save.places(), two, a, es, y)) ->
+  Wrote(Places(), two, a, bs, y):
+  +ss = Symbols(Rel(two), Space.end(two, a))
+  +w3 = {Kw.wrote.right(Marks.places(), Two(), ss, cs, y, Kw.wrote.then(Two(), ss, cs, es, y, Kw.wrote.left(Last.places(), Save.places(), ss, cs, es, h3), Kw.wrote.right(Last.places(), Save.places(), ss, es, y, h4))) : Kw.Wrote(Three(), ss, cs, y)}
+  +w2 = {Kw.wrote.then(Three(), ss, ds, cs, y, Kw.wrote.left(Marks.places(), Two(), ss, ds, cs, marks(g, f, two, Space.end(two, a), ds, cs, hf, h2)), w3) : Kw.Wrote(Three(), ss, ds, y)}
+  Kw.wrote.then(Places(), ss, bs, ds, y, Kw.wrote.left(Start.places(), Three(), ss, bs, ds, h1), Kw.wrote.right(Start.places(), Three(), ss, ds, y, w2))

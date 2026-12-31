@@ -184,6 +184,50 @@ def wrote.then(+zs: Places(), +ss: Us(), +m: Mm.Buffers, +k: Mm.Buffers, +u: Mm.
     case Tuple{+ps, Tuple{a, b}} Tuple{+qs, Tuple{+c, d}}:
       (List.append(&2, Put, ps, qs), (puts.app(ps, qs, m, k, u, a, c), in.app(ps, qs, zs, ss, b, d)))
 
+# More places
+# -----------
+
+def at.left(xs: Places(), +ys: Places(), +b: U32, +i: U32, +ss: Us(), h: At(xs, b, i, ss)) -> At(List.append(&2, Place, xs, ys), b, i, ss):
+  match xs h:
+    case Nil{} n:
+      Empty.absurd(At(ys, b, i, ss), n)
+    case Con{Place{_, _, _}, _} Inl{e}:
+      Inl{e}
+    case Con{Place{_, _, _}, +rest} Inr{g}:
+      Inr{at.left(rest, ys, b, i, ss, g)}
+
+def at.right(xs: Places(), +ys: Places(), +b: U32, +i: U32, +ss: Us(), h: At(ys, b, i, ss)) -> At(List.append(&2, Place, xs, ys), b, i, ss):
+  match xs:
+    case Nil{}:
+      h
+    case Con{Place{_, _, _}, +rest}:
+      Inr{at.right(rest, ys, b, i, ss, h)}
+
+def in.left(ps: List<&2, Put>, +xs: Places(), +ys: Places(), +ss: Us(), h: Puts.in(ps, xs, ss)) -> Puts.in(ps, List.append(&2, Place, xs, ys), ss):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Put{+b, +i, _}, +rest} Tuple{a, r}:
+      (at.left(xs, ys, b, i, ss, a), in.left(rest, xs, ys, ss, r))
+
+def in.right(ps: List<&2, Put>, +xs: Places(), +ys: Places(), +ss: Us(), h: Puts.in(ps, ys, ss)) -> Puts.in(ps, List.append(&2, Place, xs, ys), ss):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Put{+b, +i, _}, +rest} Tuple{a, r}:
+      (at.right(xs, ys, b, i, ss, a), in.right(rest, xs, ys, ss, r))
+
+# LEMMA
+def wrote.left(+xs: Places(), +ys: Places(), +ss: Us(), +m: Mm.Buffers, +u: Mm.Buffers, h: Wrote(xs, ss, m, u)) -> Wrote(List.append(&2, Place, xs, ys), ss, m, u):
+  match h:
+    case (+ps, (e, i)):
+      (ps, (e, in.left(ps, xs, ys, ss, i)))
+
+def wrote.right(+xs: Places(), +ys: Places(), +ss: Us(), +m: Mm.Buffers, +u: Mm.Buffers, h: Wrote(ys, ss, m, u)) -> Wrote(List.append(&2, Place, xs, ys), ss, m, u):
+  match h:
+    case (+ps, (e, i)):
+      (ps, (e, in.right(ps, xs, ys, ss, i)))
+
 # Codes
 # -----
 
