@@ -44,3 +44,27 @@ ORDER: main_step_law.bend comes before main_whole.bend in main_here.bend, else t
 
 FIFTH TASK, the join of Lane.law (SPIR-V, many lanes): lanes_lane.bend, lanes_lane_proof.bend in src/Targets/Spirv/Build/proofs, on wip/lanesbase 2b7d948f6. The counts, the premises, their owners and what I found: handover/lane-law-join.txt.
  Stand-ins: Since and Went, until simrole and lanescells have their last text. The whole book was not judged with these files.
+
+SIXTH TASK, End.law of lanes_lane.bend (the end of a lane gives the state). All files are in src/Targets/Spirv/Build/proofs.
+ The half on the state: lanes_still, _lane, _task, _state, _loaded, _first, _end (within: N.Within from As.Ended, Tells and Open).
+ What a board means: lanes_end_lead, _ids, _offers, _shown, _tasks, _piece, _pages, _bits, _says, _lanes, _other, _one; then _helper (lane 1 + i), _root (lane 0), _host (the words for the host).
+ The half on the code: lanes_end_words, _report, _step, _facts, _skip, _there, _own, _run, _move, _told, _count, _first, _near, _banks, _vars, _code, _stay, _ran, _rests (the last piece: helper, first).
+ The join: lanes_end_few (word 44 is 8 at most, in each state), _from (what the variables say), _join, _joins, _law. law.from: End.law from ONE named premise, Still: Since and Went stay from the saved words to the end, for some
+ number k of turns. simrole was asked for it. Counts on fe771a2f8 with the clauses a-f laid over lanes_now.bend: lanes_end_law 5832 found, 0 refused.
+ 57d022f2d is the merge of the closed state (wip/lanescells d5195d22e). ON IT THESE FILES DO NOT ALL CHECK YET. To adapt: Own.place (echo), Unread, the records that are notes and the flags (Lane.gone), Room.rests, Fc.Blank and
+ Se.Cells.told, Spaces.few, Task.due and Taken (Read.wide, Lane.waits), Pr.Loaded, Back.table, Lines and Lined, Heard.pages, Asks.fit, Check.told and Root.room, Halted.held. Offers.none has its arguments the other way round.
+ QUESTION to lanescells: Unread(True, ..) says that the words 3 to 5 stay while an answer waits, and Owner.end writes them. A clause that `last` is False for the first lane at its end is asked for.
+ The files lanes_end_* and lanes_still_* are not in src/main.bend yet.
+
+Own.law of the kind joins (176aa9653)
+-------------------------------------
+Proven: `own` of lanes_own_law.bend, the text of lanes_joins_law.bend at c6cb1c76e (with M.Fits). 4438 found, 0 refused, 0 unknown.
+On the base for all (2415c22c4 of wip/lanesbase), with nothing laid over: 4471 found, 0 refused, 0 unknown. The three clauses are in that base.
+The files, from the bottom: lanes_own_deed (the kind joins gives Phase 1), lanes_own_vars (Phase 1 gives the saved words 20, 44 and 65 + 2k), lanes_own_state (the state with these words has a task at a call with an offer),
+lanes_own_law (both joined, and the epoch of the first lane).
+The law itself, where lanes_joins_law.bend is there (checked with the files of c6cb1c76e in the local copy: 4448 found, 0 refused, 0 unknown):
+  import ./lanes_joins_law.bend as Jl
+  import ./lanes_own_law.bend as Ow
+  def holds() -> Jl.Own.law():
+    +h => +x => +u => +a => +hl => +dj => +wk => +rn => +op => +ft => Ow.own(h, x, u, a, hl, dj, wk, rn, op, ft)
+Ported with it: Lane.one of lanes_end_other.bend has Fc.Blank, so `at` and `now.of` hold on the closed state.

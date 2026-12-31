@@ -271,8 +271,8 @@ def place(own: Maybe<&2, S.Own>, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, 
   match own h:
     case None{} h:
       Q.link(b, r, two, v, u, 119n, 0, s, {==}, {==}, h)
-    case Some{_} _:
-      Unit{}
+    case Some{_} h:
+      Q.link(b, r, two, v, u, 104n, 0, s, {==}, {==}, h)
 
 def made(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +e: U32, +s: Q.Sim(b, r, two, v, u), h: N.Made.before(v, two, e)) -> N.Made.before(u, two, e):
   match h:
