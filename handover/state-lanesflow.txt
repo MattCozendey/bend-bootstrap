@@ -18,5 +18,14 @@ STATE (written by the track lanesflow)
  The flag 1 is the one of the compiler (Select/forks.bend, and Loud of Build/group.bend): Flag.fine in lanes_marks.
    Gives.up (lanes_quiet_choice): an offer without a call beside is given up at the end of the block, and the state of the lanes does not change.
  F4 DONE. lanes_end.bend: End.fine (a value), Over.fine (stuck or wrong while others work), Start.fine (the next turn). Proof lanes_end_proof, premises in lanes_shown.
- OPEN: "a hop stays inside one block" as a named def out of Select's proof of `block`. F4 for a table with both versions of a hoisted block, when stop has written them:
-   End.fine and Over.fine hold for each list of blocks, but each step of All.fine needs that Flow with one version does what Flow with the other one does.
+ lanes_offer_real.bend: Entry.real, New.real: each offer that a lane takes is one of the program, when the own offer of each task is one. S has no word for this yet: Own.real.
+ lanes_far.bend: Goes.far: a call goes on by Flow with only what the law block says. "A hop stays inside one block" is FALSE for Array.new: Fun.fast (Select/impl.bend) makes a
+   flat array in one step, and Flow calls itself for each half. Use Goes.far for a task that is past the call beside, and for the program.
+ lanes_hop.bend, Frame.hop DONE: the law block for a block of kind frame, with Flow in this block all the time. Proof: lanes_hop_proof.bend, small book 8339 of 8339. It stands on inside/, copies of the
+   defs of Select/proofs that say something of Ends (handover/inside/how.txt). 464,482 bytes.
+   Its premises hold on a real state: lanes_hop_shown.bend, 8418 of 8418. NOT imported in src/main.bend: import lanes_hop_shown.bend there when the supervisor says that the new front end is in.
+ OPEN: F4 for a table with both versions of a hoisted block, when stop has written them: End.fine and Over.fine hold for each list of blocks, but each step of All.fine needs that Flow with
+   one version does what Flow with the other one does.
+ lanes_quiet_only.bend: Quiet.only: a helper in a frame without a call beside is wrong or stuck only when the owner is, with any value that comes.
+ lanes_names.bend: Prog.once and Home.once (a block that stands in a program that is_ok, or in a home, is the one that Flow finds), Flag.finds (so the flag 1 is of the block that runs),
+   Hoist.names (the hoist keeps the names of a home), Frame.fun (the function of the block of a frame is Block.fun, never Fun.fast).

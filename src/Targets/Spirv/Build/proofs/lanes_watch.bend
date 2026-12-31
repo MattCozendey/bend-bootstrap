@@ -29,13 +29,13 @@ import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../Link/proofs/frames.bend as Fr
 import ../../Link/proofs/refs.bend as Rf
-import ../../Link/proofs/turn.bend as Tu
 import ../../Machine/proofs/floats/numbers.bend as Fn
 import ./lanes_state.bend as S
 import ./lanes_holds.bend as H
 import ./lanes_apart.bend as A
 import ./lanes_jumps.bend as J
 import ./lanes_steps.bend as T
+import ./lanes_words.bend as Lw
 
 # Where they are
 # --------------
@@ -156,7 +156,7 @@ def Pages(+v: Mm.Buffers, +q: Nat) -> Data:
 def Fits16(+q: Nat) -> Data:
   {N.fits(Nu.n16(), q) == True{} : Bool}
 
-def here(ws: H.Mem(), k: Nat, +n: Lr.Nums, +v: Mm.Buffers, +i: Nat, h: Ls.Words(ws, n, v, 1, i), le: Gc.Le(1n+k, Nv.Wds.length(ws))) -> J.Read.some(v, 1, Ls.At(Nat.add(k, i))):
+def here(ws: H.Mem(), k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +i: Nat, h: Lw.Words(ws, n, ms, v, 1, i), le: Gc.Le(1n+k, Nv.Wds.length(ws))) -> J.Read.some(v, 1, Ls.At(Nat.add(k, i))):
   match ws k h:
     case Nil{} k0 _:
       K.ff(J.Read.some(v, 1, Ls.At(Nat.add(k0, i))), le)
@@ -164,7 +164,7 @@ def here(ws: H.Mem(), k: Nat, +n: Lr.Nums, +v: Mm.Buffers, +i: Nat, h: Ls.Words(
       (lo, r)
     case Con{_, +rest} 1n++j Tuple{_, more}:
       %K.add.succ(j, i) : J.Read.some(v, 1, Ls.At(_))
-      here(rest, j, n, v, 1n+i, more, le)
+      here(rest, j, n, ms, v, 1n+i, more, le)
 
 def past(+p: Nat, +v: Mm.Buffers, +f: {N.fits(Nu.n32(), Nat.double(p)) == True{} : Bool}, +e: {W.Size(v, 1) == Some{Gr.U(Nat.double(p))} : Maybe<&2, U32>}, h: W.In(v, 1, Ls.At(p))) -> {False{} == True{} : Bool}:
   (+z, (+a, +b)) = h
@@ -173,18 +173,18 @@ def past(+p: Nat, +v: Mm.Buffers, +f: {N.fits(Nu.n32(), Nat.double(p)) == True{}
   %K.some.inj(U32, z, Gr.U(Nat.double(p)), Equal.trans(Maybe<&2, U32>, Some{z}, W.Size(v, 1), Some{Gr.U(Nat.double(p))}, Equal.sym(Maybe<&2, U32>, W.Size(v, 1), Some{z}, a), e)) : {U32.is_lt(Ls.At(p), _) == True{} : Bool}
   K.and.r(U32.is_lt(Ls.At(p), 1073741824), U32.is_lt(Ls.At(p), z), b)
 
-def long.if(+ws: H.Mem(), +n: Lr.Nums, +v: Mm.Buffers, +p: Nat, +f: {N.fits(Nu.n32(), Nat.double(p)) == True{} : Bool}, +e: {W.Size(v, 1) == Some{Gr.U(Nat.double(p))} : Maybe<&2, U32>}, h: Ls.Words(ws, n, v, 1, 0n), o: Gc.Alt(Gc.Le(Nv.Wds.length(ws), p), Gc.Le(1n+p, Nv.Wds.length(ws)))) -> Gc.Le(Nv.Wds.length(ws), p):
+def long.if(+ws: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +p: Nat, +f: {N.fits(Nu.n32(), Nat.double(p)) == True{} : Bool}, +e: {W.Size(v, 1) == Some{Gr.U(Nat.double(p))} : Maybe<&2, U32>}, h: Lw.Words(ws, n, ms, v, 1, 0n), o: Gc.Alt(Gc.Le(Nv.Wds.length(ws), p), Gc.Le(1n+p, Nv.Wds.length(ws)))) -> Gc.Le(Nv.Wds.length(ws), p):
   match o:
     case Inl{a}:
       a
     case Inr{b}:
-      K.ff(Gc.Le(Nv.Wds.length(ws), p), past(p, v, f, e, T.in.some(v, 1, Ls.At(p), (%K.add.zero(p) : J.Read.some(v, 1, Ls.At(_)); here(ws, p, n, v, 0n, h, b)))))
+      K.ff(Gc.Le(Nv.Wds.length(ws), p), past(p, v, f, e, T.in.some(v, 1, Ls.At(p), (%K.add.zero(p) : J.Read.some(v, 1, Ls.At(_)); here(ws, p, n, ms, v, 0n, h, b)))))
 
 # LEMMA: the memory is not longer than its buffer
-def long(+ws: H.Mem(), +n: Lr.Nums, +v: Mm.Buffers, +q: Nat, +fq: Fits16(q), +e: Pages(v, q), h: Ls.Words(ws, n, v, 1, 0n)) -> Gc.Le(Nv.Wds.length(ws), Q.times2(13n, q)):
+def long(+ws: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +q: Nat, +fq: Fits16(q), +e: Pages(v, q), h: Lw.Words(ws, n, ms, v, 1, 0n)) -> Gc.Le(Nv.Wds.length(ws), Q.times2(13n, q)):
   +p = Q.times2(13n, q)
   +f30 = D.fits.times2(14n, Nu.n16(), q, fq)
-  long.if(ws, n, v, p, (%Equal.sym(Nat, Nat.double(p), Q.times2(14n, q), Q.times2.out(13n, q)) : {N.fits(Nu.n32(), _) == True{} : Bool}; Fn.small(Nu.n30(), Q.times2(14n, q), {==}, f30)),
+  long.if(ws, n, ms, v, p, (%Equal.sym(Nat, Nat.double(p), Q.times2(14n, q), Q.times2.out(13n, q)) : {N.fits(Nu.n32(), _) == True{} : Bool}; Fn.small(Nu.n30(), Q.times2(14n, q), {==}, f30)),
     (%Equal.sym(Nat, Nat.double(p), Q.times2(14n, q), Q.times2.out(13n, q)) : {W.Size(v, 1) == Some{Gr.U(_)} : Maybe<&2, U32>};
       Equal.trans(Maybe<&2, U32>, W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, Some{Gr.U(Q.times2(14n, q))}, e, Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32.mul(U32.from_nat(q), 16384), Gr.U(Q.times2(14n, q)), Fr.u32.mul.page(q, fq)))),
     h, M.le.or(Nv.Wds.length(ws), p))
@@ -192,33 +192,118 @@ def long(+ws: H.Mem(), +n: Lr.Nums, +v: Mm.Buffers, +q: Nat, +fq: Fits16(q), +e:
 def fits31(+a: Nat, +q: Nat, fq: Fits16(q), le: Gc.Le(a, Q.times2(13n, q))) -> {N.fits(Nu.n31(), a) == True{} : Bool}:
   N.fits.le(Nu.n31(), a, Q.times2(13n, q), le, N.fits.more(Nu.n29(), 2n, Q.times2(13n, q), D.fits.times2(13n, Nu.n16(), q, fq)))
 
-def zero.in(+a: Nat, +f: {N.fits(Nu.n31(), a) == True{} : Bool}) -> {N.fits(Nu.n31(), Nat.add(a, 0n)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {N.fits(Nu.n31(), _) == True{} : Bool}
-  f
-
 def before(+k: Nat, +p: Nat, h: Gc.Le(1n+k, p)) -> Gc.Le(k, p):
   K.le.trans(k, 1n+k, p, K.le.succ(k, k, K.le.refl(k)), h)
 
-# LEMMA: two words of 32 bits are written, which are the word w
-def both(+ws: H.Mem(), +k: Nat, +n: Lr.Nums, +v: Mm.Buffers, +u: Mm.Buffers, +q: Nat, +w: Nt.Wd, +l: U32, +h: U32, +fq: Fits16(q), +e: Pages(v, q), +le: Gc.Le(1n+k, Q.times2(13n, q)), +p: W.Put(v, 1, Ls.At(k), l, h, u), r: Lr.Is(n, w, l, h), +x: Ls.Words(ws, n, v, 1, 0n)) ->
-  Ls.Words(Nt.Wds.set(ws, k, w), n, u, 1, 0n):
-  Rf.words.put.set(ws, k, v, 1, q, l, h, u, n, w, 0n, (%Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : W.Put(v, 1, Ls.At(_), l, h, u); p),
-    Equal.trans(Maybe<&2, U32>, W.Size(u, 1), W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, W.puts.size(v, 1, Ls.At(k), l, h, u, 1, p), e), fq,
-    (%Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : Li.Le(1n+_, Q.times2(13n, q)); le), zero.in(Nv.Wds.length(ws), fits31(Nv.Wds.length(ws), q, fq, long(ws, n, v, q, fq, e, x))), r, x)
+def ne.above(+a: Nat, +x: Nat, h: Gc.Le(1n+a, x)) -> {Nat.is_eq(x, a) == False{} : Bool}:
+  Equal.trans(Bool, Nat.is_eq(x, a), Nat.is_eq(a, x), False{}, Q.neq.sym(x, a), K.lt.ne(a, x, K.le.lt(a, x, h)))
 
-def low.of(+ws: H.Mem(), +k: Nat, +n: Lr.Nums, +v: Mm.Buffers, +u: Mm.Buffers, +q: Nat, +l: U32, +fq: Fits16(q), +e: Pages(v, q), +le: Gc.Le(1n+k, Q.times2(13n, q)), +p: {Me.Write(v, 1, Ls.At(k), l) == Some{u} : Maybe<&2, Mm.Buffers>}, +x: Ls.Words(ws, n, v, 1, 0n),
-  g: Ls.Has(n, Nt.Wd.raw{Nil{}}, v, 1, k)) -> Ls.Words(Nt.Wds.set(ws, k, Nt.Wd.raw{Nil{}}), n, u, 1, 0n):
-  (_, (+h, (_, (_, +r)))) = g
-  +z = K.add.zero(k)
-  +zk = Equal.sym(Nat, Nat.add(k, 0n), k, z)
-  Tu.words.write1.set.go(ws, k, v, 1, q, l, h, u, n, Nt.Wd.raw{Nil{}}, 0n, (%zk : Tu.Wrote(v, 1, Ls.At(_), l, u); p), (%zk : {Me.Read(v, 1, U32.add(Ls.At(_), 1)) == Some{h} : Maybe<&2, U32>}; r),
-    Equal.trans(Maybe<&2, U32>, W.Size(u, 1), W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, W.size(v, 1, Ls.At(k), l, u, 1, p), e), fq, fits31(Q.times2(13n, q), q, fq, K.le.refl(Q.times2(13n, q))),
-    zero.in(k, fits31(k, q, fq, before(k, Q.times2(13n, q), le))), (%zk : Li.Le(1n+_, Q.times2(13n, q)); le), zero.in(Nv.Wds.length(ws), fits31(Nv.Wds.length(ws), q, fq, long(ws, n, v, q, fq, e, x))), Unit{}, x)
+# A word of 64 bits is written: the writes cs go only to its two halves. All other words stay
+def Near(cs: St.Stores(), +k: Nat) -> Data:
+  match cs:
+    case Nil{}:
+      Unit
+    case Con{St.Store{b, i, _}, rest}:
+      Gc.And(Gc.And({b == 1 : U32}, Gc.Alt({i == Ls.At(k) : U32}, {i == U32.add(Ls.At(k), 1) : U32})), Near(rest, k))
 
-# LEMMA: the low half of a word is written, and nobody asks what the word is
-def low(+ws: H.Mem(), +k: Nat, +n: Lr.Nums, +v: Mm.Buffers, +u: Mm.Buffers, +q: Nat, +l: U32, +fq: Fits16(q), +e: Pages(v, q), +le: Gc.Le(1n+k, Q.times2(13n, q)), +p: {Me.Write(v, 1, Ls.At(k), l) == Some{u} : Maybe<&2, Mm.Buffers>}, +x: Ls.Words(ws, n, v, 1, 0n)) ->
-  Ls.Words(Nt.Wds.set(ws, k, Nt.Wd.raw{Nil{}}), n, u, 1, 0n):
-  low.of(ws, k, n, v, u, q, l, fq, e, le, p, x, Rf.raw.nil.in(n, v, 1, k, Rf.buf.in.slot(v, 1, q, k, e, fq, le)))
+def Fit31(+a: Nat) -> Data:
+  {N.fits(Nu.n31(), a) == True{} : Bool}
+
+# the two halves of the word j
+def Off(cs: St.Stores(), +j: Nat) -> Data:
+  Gc.And({St.Not(cs, 1, Ls.At(j)) == True{} : Bool}, {St.Not(cs, 1, U32.add(Ls.At(j), 1)) == True{} : Bool})
+
+def and.no(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def off.one(q: Bool, +b: U32, +m: Bool, h: {q == False{} : Bool}, g: {m == True{} : Bool}) -> {Bool.and(Bool.not(Bool.and(U32.is_eq(b, 1), q)), m) == True{} : Bool}:
+  match q:
+    case True{}:
+      K.ft({Bool.and(Bool.not(Bool.and(U32.is_eq(b, 1), True{})), m) == True{} : Bool}, h)
+    case False{}:
+      %Equal.sym(Bool, Bool.and(U32.is_eq(b, 1), False{}), False{}, and.no(U32.is_eq(b, 1))) : {Bool.and(Bool.not(_), m) == True{} : Bool}
+      g
+
+def not.apart(+b: U32, +i: U32, +c: U32, +j: U32, h: {W.Apart(b, i, b, j) == True{} : Bool}) -> {U32.is_eq(j, i) == False{} : Bool}:
+  St.not.false(U32.is_eq(j, i), (%Q.eq.same(b) : {Bool.or(Bool.not(_), Bool.not(U32.is_eq(j, i))) == True{} : Bool}; h))
+
+def off.at(+i: U32, +k: Nat, +j: Nat, +fk: Fit31(k), +fj: Fit31(j), +ne: {Nat.is_eq(j, k) == False{} : Bool}, h: Gc.Alt({i == Ls.At(k) : U32}, {i == U32.add(Ls.At(k), 1) : U32})) ->
+  Gc.And({U32.is_eq(i, Ls.At(j)) == False{} : Bool}, {U32.is_eq(i, U32.add(Ls.At(j), 1)) == False{} : Bool}):
+  match h:
+    case Inl{+e}:
+      %Equal.sym(U32, i, Ls.At(k), e) : Gc.And({U32.is_eq(_, Ls.At(j)) == False{} : Bool}, {U32.is_eq(_, U32.add(Ls.At(j), 1)) == False{} : Bool})
+      (Q.eq.sym(Ls.At(j), Ls.At(k), False{}, not.apart(1, Ls.At(k), 1, Ls.At(j), Ls.apart.at.ll(1, k, j, fk, fj, ne))), Q.eq.sym(U32.add(Ls.At(j), 1), Ls.At(k), False{}, not.apart(1, Ls.At(k), 1, U32.add(Ls.At(j), 1), Ls.apart.at.lh(1, k, j, fk, fj))))
+    case Inr{+e}:
+      %Equal.sym(U32, i, U32.add(Ls.At(k), 1), e) : Gc.And({U32.is_eq(_, Ls.At(j)) == False{} : Bool}, {U32.is_eq(_, U32.add(Ls.At(j), 1)) == False{} : Bool})
+      (Q.eq.sym(Ls.At(j), U32.add(Ls.At(k), 1), False{}, not.apart(1, U32.add(Ls.At(k), 1), 1, Ls.At(j), Ls.apart.at.hl(1, k, j, fk, fj))), Q.eq.sym(U32.add(Ls.At(j), 1), U32.add(Ls.At(k), 1), False{}, not.apart(1, U32.add(Ls.At(k), 1), 1, U32.add(Ls.At(j), 1), Ls.apart.at.hh(1, k, j, fk, fj, ne))))
+
+def off(cs: St.Stores(), +k: Nat, +j: Nat, +fk: Fit31(k), +fj: Fit31(j), +ne: {Nat.is_eq(j, k) == False{} : Bool}, h: Near(cs, k)) -> Off(cs, j):
+  match cs h:
+    case Nil{} _:
+      ({==}, {==})
+    case Con{St.Store{+b, +i, _}, +rest} Tuple{Tuple{_, +a}, more}:
+      +x = off.at(i, k, j, fk, fj, ne, a)
+      +y = off(rest, k, j, fk, fj, ne, more)
+      (off.one(U32.is_eq(i, Ls.At(j)), b, St.Not(rest, 1, Ls.At(j)), fst({U32.is_eq(i, Ls.At(j)) == False{} : Bool}, {U32.is_eq(i, U32.add(Ls.At(j), 1)) == False{} : Bool}, x), fst({St.Not(rest, 1, Ls.At(j)) == True{} : Bool}, {St.Not(rest, 1, U32.add(Ls.At(j), 1)) == True{} : Bool}, y)),
+        off.one(U32.is_eq(i, U32.add(Ls.At(j), 1)), b, St.Not(rest, 1, U32.add(Ls.At(j), 1)), snd({U32.is_eq(i, Ls.At(j)) == False{} : Bool}, {U32.is_eq(i, U32.add(Ls.At(j), 1)) == False{} : Bool}, x), snd({St.Not(rest, 1, Ls.At(j)) == True{} : Bool}, {St.Not(rest, 1, U32.add(Ls.At(j), 1)) == True{} : Bool}, y)))
+
+def has.stay(+n: Lr.Nums, +ms: Lw.Marks(), +w: Nt.Wd, +cs: St.Stores(), +v: Mm.Buffers, +j: Nat, +t: St.There(cs, v), o: Off(cs, j), h: Lw.Has(n, ms, w, v, 1, j)) -> Lw.Has(n, ms, w, St.After(cs, v), 1, j):
+  (oa, ob) = o
+  (+lo, (+hi, (r, (a, b)))) = h
+  (lo, (hi, (r, (Equal.trans(Maybe<&2, U32>, Me.Read(St.After(cs, v), 1, Ls.At(j)), Me.Read(v, 1, Ls.At(j)), Some{lo}, St.kept(cs, v, 1, Ls.At(j), t, oa), a),
+    Equal.trans(Maybe<&2, U32>, Me.Read(St.After(cs, v), 1, U32.add(Ls.At(j), 1)), Me.Read(v, 1, U32.add(Ls.At(j), 1)), Some{hi}, St.kept(cs, v, 1, U32.add(Ls.At(j), 1), t, ob), b)))))
+
+def up(-P: Nat -> Data, +a: Nat, +i: Nat, h: P(1n+Nat.add(a, i))) -> P(Nat.add(a, 1n+i)):
+  %Equal.sym(Nat, Nat.add(a, 1n+i), 1n+Nat.add(a, i), K.add.succ(a, i)) : P(_)
+  h
+
+# the words after the one that is written
+def after(ws: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +cs: St.Stores(), +v: Mm.Buffers, +q: Nat, +k: Nat, +i: Nat, +t: St.There(cs, v), +fq: Fits16(q), +c: Near(cs, k), +lk: Gc.Le(1n+k, i), +lw: Gc.Le(Nat.add(Nv.Wds.length(ws), i), Q.times2(13n, q)), h: Lw.Words(ws, n, ms, v, 1, i)) -> Lw.Words(ws, n, ms, St.After(cs, v), 1, i):
+  match ws h:
+    case Nil{} _:
+      Unit{}
+    case Con{+w, +rest} Tuple{x, more}:
+      +p = Q.times2(13n, q)
+      +li = {Li.le([i, Nv.Wds.length(rest), p], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Li.E.v{2n}}], Li.E.v{0n}, Li.E.v{2n}, (lw, Unit{}), {==}) : Gc.Le(i, p)}
+      (has.stay(n, ms, w, cs, v, i, t, off(cs, k, i, fits31(k, q, fq, K.le.trans(k, i, p, before(k, i, lk), li)), fits31(i, q, fq, li), ne.above(k, i, lk), c), x),
+        after(rest, n, ms, cs, v, q, k, 1n+i, t, fq, c, K.le.trans(1n+k, i, 1n+i, lk, K.le.succ(i, i, K.le.refl(i))), up(z => Gc.Le(z, p), Nv.Wds.length(rest), i, lw), more))
+
+def blank(+n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +q: Nat, +i: Nat, +fq: Fits16(q), +e: Pages(v, q), le: Gc.Le(1n+i, Q.times2(13n, q))) -> Lw.Has(n, ms, Nt.Wd.raw{Nil{}}, v, 1, i):
+  Rf.raw.nil.in(n, v, 1, i, Rf.buf.in.slot(v, 1, q, i, e, fq, le))
+
+def put.go(ws: H.Mem(), k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +cs: St.Stores(), +v: Mm.Buffers, +q: Nat, +w: Nt.Wd, +i: Nat, +t: St.There(cs, v), +fq: Fits16(q), +e: Pages(St.After(cs, v), q), +c: Near(cs, Nat.add(k, i)), +lk: Gc.Le(1n+Nat.add(k, i), Q.times2(13n, q)),
+  +lw: Gc.Le(Nat.add(Nv.Wds.length(ws), i), Q.times2(13n, q)), x: Lw.Has(n, ms, w, St.After(cs, v), 1, Nat.add(k, i)), h: Lw.Words(ws, n, ms, v, 1, i)) -> Lw.Words(Nt.Wds.set(ws, k, w), n, ms, St.After(cs, v), 1, i):
+  match ws k h:
+    case Nil{} 0n _:
+      (x, Unit{})
+    case Nil{} 1n++j _:
+      +p = Q.times2(13n, q)
+      +li = {Li.le([i, j, p], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (lk, Unit{}), {==}) : Gc.Le(1n+i, p)}
+      (blank(n, ms, St.After(cs, v), q, i, fq, e, li),
+        put.go(Nil{}, j, n, ms, cs, v, q, w, 1n+i, t, fq, e, up(z => Near(cs, z), j, i, c), up(z => Gc.Le(1n+z, p), j, i, lk), li, up(z => Lw.Has(n, ms, w, St.After(cs, v), 1, z), j, i, x), Unit{}))
+    case Con{_, +rest} 0n Tuple{_, more}:
+      (x, after(rest, n, ms, cs, v, q, i, 1n+i, t, fq, c, K.le.refl(1n+i), up(z => Gc.Le(z, Q.times2(13n, q)), Nv.Wds.length(rest), i, lw), more))
+    case Con{+y, +rest} 1n++j Tuple{a, more}:
+      +p = Q.times2(13n, q)
+      +li = {Li.le([i, j, p], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Li.E.v{2n}}], Li.E.v{0n}, Li.E.v{2n}, (lk, Unit{}), {==}) : Gc.Le(i, p)}
+      +kk : Nat = 1n+Nat.add(j, i)
+      (has.stay(n, ms, y, cs, v, i, t, off(cs, kk, i, fits31(kk, q, fq, before(kk, p, lk)), fits31(i, q, fq, li), K.lt.ne(i, kk, K.le.lt(i, kk, Li.le([i, j], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Unit{}, {==}))), c), a),
+        put.go(rest, j, n, ms, cs, v, q, w, 1n+i, t, fq, e, up(z => Near(cs, z), j, i, c), up(z => Gc.Le(1n+z, p), j, i, lk), up(z => Gc.Le(z, p), Nv.Wds.length(rest), i, lw), up(z => Lw.Has(n, ms, w, St.After(cs, v), 1, z), j, i, x), more))
+
+def at.zero(-P: Nat -> Data, +a: Nat, h: P(a)) -> P(Nat.add(a, 0n)):
+  %Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : P(_)
+  h
+
+# LEMMA: the word k of the memory is w after the writes
+def put(+ws: H.Mem(), +k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +cs: St.Stores(), +v: Mm.Buffers, +q: Nat, +w: Nt.Wd, +t: St.There(cs, v), +fq: Fits16(q), +e: Pages(v, q), +c: Near(cs, k), +lk: Gc.Le(1n+k, Q.times2(13n, q)), x: Lw.Has(n, ms, w, St.After(cs, v), 1, k), +h: Lw.Words(ws, n, ms, v, 1, 0n)) ->
+  Lw.Words(Nt.Wds.set(ws, k, w), n, ms, St.After(cs, v), 1, 0n):
+  +p = Q.times2(13n, q)
+  put.go(ws, k, n, ms, cs, v, q, w, 0n, t, fq, Equal.trans(Maybe<&2, U32>, W.Size(St.After(cs, v), 1), W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, St.after.size(cs, v, 1, t), e), at.zero(z => Near(cs, z), k, c), at.zero(z => Gc.Le(1n+z, p), k, lk),
+    at.zero(z => Gc.Le(z, p), Nv.Wds.length(ws), long(ws, n, ms, v, q, fq, e, h)), at.zero(z => Lw.Has(n, ms, w, St.After(cs, v), 1, z), k, x), h)
 
 # The watched frames in the memory
 # --------------------------------
@@ -340,9 +425,6 @@ def space0(+n: Lr.Nums, +v: Mm.Buffers, +u: Mm.Buffers, +e: Same0(v, u), s: S.Sp
 
 # Where a list of writes is
 # -------------------------
-
-def ne.above(+a: Nat, +x: Nat, h: Gc.Le(1n+a, x)) -> {Nat.is_eq(x, a) == False{} : Bool}:
-  Equal.trans(Bool, Nat.is_eq(x, a), Nat.is_eq(a, x), False{}, Q.neq.sym(x, a), K.lt.ne(a, x, K.le.lt(a, x, h)))
 
 def far.puts(n: Nat, +a: Nat, +x: Nat, +y: Nat, +w: Nt.Wd, +z: Nt.Wd, +le: Gc.Le(Nat.add(n, a), x), +lt: Gc.Le(1n+y, a)) -> Misses(n, [S.Put{x, w}, S.Put{y, z}], a):
   match n:
