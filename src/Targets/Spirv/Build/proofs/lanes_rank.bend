@@ -9,12 +9,14 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bits.bend as B
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Native/proofs/ends_above.bend as Ea
 import ../../../../Compiler/Native/proofs/left.bend as L
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
+import ../../Machine/proofs/writes.bend as Wr
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_digits.bend as D
@@ -442,8 +444,8 @@ def call.live(c: Ss.Call) -> T.Le(W.Point.live(S.Point.call{c}), 1n):
     case Ss.Call.call{_, _, _, _, _}:
       {==}
 
-def One(c: Ss.Call) -> S.All:
-  S.All{[S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}], Nil{}, None{}}
+def One(c: Ss.Call, ck: Maybe<&2, Ss.Call>) -> S.All:
+  S.All{[S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}], Nil{}, ck}
 
 def back.parts(+la: Nat, +lb: Nat, +fa: Bool, +fb: Bool, +ra: Ns(), +rb: Ns(), +ll: Long(rb, ra), ea: {la == 1n : Nat}, l: T.Le(lb, 1n), nf: {fa == False{} : Bool}, yf: {fb == True{} : Bool}) ->
   Below(True{}, Con{lb, Con{Bool.pick(Nat, fb, 0n, 1n), rb}}, Con{la, Con{Bool.pick(Nat, fa, 0n, 1n), ra}}):
@@ -452,25 +454,33 @@ def back.parts(+la: Nat, +lb: Nat, +fa: Bool, +fb: Bool, +ra: Ns(), +rb: Ns(), +
   %Equal.sym(Bool, fb, True{}, yf) : Below(True{}, Con{lb, Con{Bool.pick(Nat, _, 0n, 1n), rb}}, Con{1n, Con{1n, ra}})
   less.or(True{}, lb, 1n, Con{0n, rb}, Con{1n, ra}, ll, split(lb, 1n, l), Inl{({==}, ll)})
 
-def back.inv(+bl: C.Bs(), +s: Fl.Step, +most: Nat, +c: Ss.Call, +k: Nat, e: {Fl.State.run(k, bl, s) == Ss.Call.step(bl, c) : Fl.Step}, h: Fo.Any(bl, Fl.State.run(k, bl, s), most)) -> Sigma<&2, &2, Nat, d => Fo.Inv(bl, One(c), d, Nil{}, most)>:
+def back.inv(+bl: C.Bs(), +s: Fl.Step, +most: Nat, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +k: Nat, e: {Fl.State.run(k, bl, s) == Ss.Call.step(bl, c) : Fl.Step}, h: Fo.Any(bl, Fl.State.run(k, bl, s), most)) -> Sigma<&2, &2, Nat, d => Fo.Inv(bl, One(c, ck), d, Nil{}, most)>:
   (+d, (l, x)) = h
   (d, ((%e : L.Left(bl, Nil{}, _, d); x), (Unit{}, (Unit{}, (%Equal.sym(Nat, Nat.add(T.Weight(d), 0n), T.Weight(d), K.add.zero(T.Weight(d))) : T.Le(_, T.Weight(most)); T.weight.le(d, most, l))))))
 
+def any.weak(+bl: C.Bs(), +s: Fl.Step, +a: Nat, +b: Nat, l: T.Le(a, b), h: Fo.Any(bl, s, a)) -> Fo.Any(bl, s, b):
+  (+d, (m, x)) = h
+  (d, (K.le.trans(d, a, b, m, l), x))
+
+def any.later(+bl: C.Bs(), +s: Fl.Step, +most: Nat, +k: Nat, h: Fo.Any(bl, s, most)) -> Fo.Any(bl, Fl.State.run(k, bl, s), most):
+  (+d, (l, x)) = h
+  any.weak(bl, Fl.State.run(k, bl, s), d, most, l, Fo.any(k, d, s, bl, x))
+
 def back.to(+bl: C.Bs(), +two: Nat, +most: Nat, +a: S.All, +o: Nat, +t: T.Rows(), +r: Nat, +bs: Mm.Buffers, +c: Ss.Call, +q: Nat, +u: Mm.Buffers, la: {W.Root(a, p => W.Point.live(p)) == 1n : Nat}, nf: {W.At.is(two, bs, G.At.mode(), G.Mode.off()) == False{} : Bool}, yf: S.Yes(W.At.is(two, u, G.At.mode(), G.Mode.off())),
-  i: Sigma<&2, &2, Nat, d => Fo.Inv(bl, One(c), d, Nil{}, most)>) -> To(True{}, bl, two, most, a, o, t, r, bs, One(c), q, u):
+  i: Sigma<&2, &2, Nat, d => Fo.Inv(bl, One(c, None{}), d, Nil{}, most)>) -> To(True{}, bl, two, most, a, o, t, r, bs, One(c, None{}), q, u):
   (+d, x) = i
-  (d, (Nil{}, (x, back.parts(W.Root(a, p => W.Point.live(p)), W.Point.live(S.Point.call{c}), W.At.is(two, bs, G.At.mode(), G.Mode.off()), W.At.is(two, u, G.At.mode(), G.Mode.off()), Con{W.Room(bs, 1), Con{W.Room(bs, 2), Con{Nat.sub(N.Pages.most(), W.Pages(bs)), Con{Nat.sub(3n, W.At(two, bs, G.At.class())), Con{Nat.sub(6n, W.At(two, bs, G.At.less())), Con{o, On(W.Place(two, a, bs), Con{T.Sum(t), W.After(two, a, r, bs)})}}}}}}, Con{W.Room(u, 1), Con{W.Room(u, 2), Con{Nat.sub(N.Pages.most(), W.Pages(u)), Con{Nat.sub(3n, W.At(two, u, G.At.class())), Con{Nat.sub(6n, W.At(two, u, G.At.less())), Con{d, On(W.Place(two, One(c), u), Con{0n, W.After(two, One(c), q, u)})}}}}}}, Unit{}, la, call.live(c), nf, yf))))
+  (d, (Nil{}, (x, back.parts(W.Root(a, p => W.Point.live(p)), W.Point.live(S.Point.call{c}), W.At.is(two, bs, G.At.mode(), G.Mode.off()), W.At.is(two, u, G.At.mode(), G.Mode.off()), Con{W.Room(bs, 1), Con{W.Room(bs, 2), Con{Nat.sub(N.Pages.most(), W.Pages(bs)), Con{Nat.sub(3n, W.At(two, bs, G.At.class())), Con{Nat.sub(6n, W.At(two, bs, G.At.less())), Con{o, On(W.Place(two, a, bs), Con{T.Sum(t), W.After(two, a, r, bs)})}}}}}}, Con{W.Room(u, 1), Con{W.Room(u, 2), Con{Nat.sub(N.Pages.most(), W.Pages(u)), Con{Nat.sub(3n, W.At(two, u, G.At.class())), Con{Nat.sub(6n, W.At(two, u, G.At.less())), Con{d, On(W.Place(two, One(c, None{}), u), Con{0n, W.After(two, One(c, None{}), q, u)})}}}}}}, Unit{}, la, call.live(c), nf, yf))))
 
-def back(+bl: C.Bs(), +s: Fl.Step, +two: Nat, +most: Nat, +a: S.All, +o: Nat, +t: T.Rows(), +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, +st: L.Left(bl, Nil{}, s, most), h: W.Back.went(bl, s, two, a, bs, b, u)) -> To(True{}, bl, two, most, a, o, t, r, bs, b, q, u):
+def back(+bl: C.Bs(), +s: Fl.Step, +two: Nat, +most: Nat, +a: S.All, +o: Nat, +t: T.Rows(), +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, st: Fo.Any(bl, s, most), h: W.Back.went(bl, s, two, a, bs, b, u)) -> To(True{}, bl, two, most, a, o, t, r, bs, b, q, u):
   (la, (+c, (+k, (eb, (er, (nf, yf)))))) = h
-  %Equal.sym(S.All, b, One(c), eb) : To(True{}, bl, two, most, a, o, t, r, bs, _, q, u)
-  back.to(bl, two, most, a, o, t, r, bs, c, q, u, la, nf, yf, back.inv(bl, s, most, c, k, er, Fo.any(k, most, s, bl, st)))
+  %Equal.sym(S.All, b, One(c, None{}), eb) : To(True{}, bl, two, most, a, o, t, r, bs, _, q, u)
+  back.to(bl, two, most, a, o, t, r, bs, c, q, u, la, nf, yf, back.inv(bl, s, most, c, None{}, k, er, any.later(bl, s, most, k, st)))
 
-# the program takes most steps from the start of the turn
+# the program takes at most so many steps from the start of the turn
 def Begins(t: N.Turn, +most: Nat) -> Data:
   match t:
     case N.Turn{+g, _, +s, _, _, _}:
-      L.Left(N.Prog.blocks(g), Nil{}, s, most)
+      Fo.Any(N.Prog.blocks(g), s, most)
 
 def Lives(t: N.Turn, +most: Nat, +a: S.All, +o: Nat, +tb: T.Rows()) -> Data:
   match t:
@@ -492,3 +502,298 @@ def step(k: Bool, t0: N.Turn, +most: Nat, +a: S.All, +o: Nat, +t: T.Rows(), +r: 
     case False{} N.Turn{+g, +x, +s, +r0, +e, +w} +y:
       (ro, (j, c)) = y
       to.quiet(N.Prog.blocks(g), N.Prog.two(g), most, 0n, a, o, t, r, bs, b, q, u, c, Go.same(N.Prog.blocks(g), a, b, o, t, 0n, most, i, (ro, j)))
+
+# Some steps
+# ----------
+
+def toward.then(+m: Bool, +k: Bool, +bl: C.Bs(), +two: Nat, +most: Nat, +a: S.All, +o: Nat, +ta: T.Rows(), +r: Nat, +bs: Mm.Buffers, +c: S.All, +i: Nat, +v: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, +d: Nat, +tc: T.Rows(),
+  x: Below(m, Parts(two, c, d, T.Sum(tc), i, v), Parts(two, a, o, T.Sum(ta), r, bs)), y: To(k, bl, two, most, c, d, tc, i, v, b, q, u)) -> To(Bool.or(m, k), bl, two, most, a, o, ta, r, bs, b, q, u):
+  (+f, (+tb, (j, z))) = y
+  (f, (tb, (j, below.then(Parts(two, b, f, T.Sum(tb), q, u), Parts(two, c, d, T.Sum(tc), i, v), Parts(two, a, o, T.Sum(ta), r, bs), k, m, z, x))))
+
+def stays.at(t: N.Turn, +most: Nat, +a: S.All, +o: Nat, +ta: T.Rows(), +r: Nat, +bs: Mm.Buffers, i: Lives(t, most, a, o, ta)) -> Toward(False{}, t, most, a, o, ta, r, bs, a, r, bs):
+  match t:
+    case N.Turn{+g, +x0, +s, +r0, +e, +w}:
+      (o, (ta, (i, below.refl(Parts(N.Prog.two(g), a, o, T.Sum(ta), r, bs)))))
+
+def chain.more(t: N.Turn, +m: Bool, +k: Bool, +most: Nat, +a: S.All, +o: Nat, +ta: T.Rows(), +r: Nat, +bs: Mm.Buffers, +c: S.All, +i: Nat, +v: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, x: Toward(m, t, most, a, o, ta, r, bs, c, i, v),
+  ih: @+d: Nat -> @+tc: T.Rows() -> Lives(t, most, c, d, tc) -> Toward(k, t, most, c, d, tc, i, v, b, q, u)) -> Toward(Bool.or(m, k), t, most, a, o, ta, r, bs, b, q, u):
+  match t:
+    case N.Turn{+g, +x0, +s, +r0, +e, +w}:
+      (+d, (+tc, (j, y))) = x
+      toward.then(m, k, N.Prog.blocks(g), N.Prog.two(g), most, a, o, ta, r, bs, c, i, v, b, q, u, d, tc, y, ih(d)(tc)(j))
+
+def chain(ks: List<&2, Bool>, +t: N.Turn, +most: Nat, +a: S.All, +o: Nat, +ta: T.Rows(), +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, +st: Begins(t, most), i: Lives(t, most, a, o, ta), h: W.Chain(ks, t, a, r, bs, b, q, u)) -> Toward(W.Any(ks), t, most, a, o, ta, r, bs, b, q, u):
+  match ks:
+    case Nil{}:
+      (ea, (er, eb)) = h
+      %ea : Toward(False{}, t, most, a, o, ta, r, bs, _, q, u)
+      %er : Toward(False{}, t, most, a, o, ta, r, bs, a, _, u)
+      %eb : Toward(False{}, t, most, a, o, ta, r, bs, a, r, _)
+      stays.at(t, most, a, o, ta, r, bs, i)
+    case Con{+k, +rest}:
+      (+c, (+j, (+v, (x, y)))) = h
+      chain.more(t, k, W.Any(rest), most, a, o, ta, r, bs, c, j, v, b, q, u, step(k, t, most, a, o, ta, r, bs, c, j, v, st, i, x), +d => +tc => l => chain(rest, t, most, c, d, tc, j, v, b, q, u, st, l, y))
+
+# The bound
+# ---------
+
+# more than each part that is not of the program or of a call
+def Rest() -> Nat:
+  Nat.add(Nat.mul(N.Pages.most(), 16384n), Nat.add(N.Pages.most(), 300n))
+
+# more than each part. most: the steps of the program. turns: those of a call
+def Top(+most: Nat, +turns: Nat) -> Nat:
+  Nat.add(T.Weight(most), Nat.add(turns, Rest()))
+
+def Base(+most: Nat, +turns: Nat) -> Nat:
+  1n+Top(most, turns)
+
+def by.weight(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, T.Weight(most))) -> T.Le(x, Top(most, turns)):
+  K.le.trans(x, T.Weight(most), Top(most, turns), h, K.le.add(T.Weight(most), Nat.add(turns, Rest())))
+
+def by.turns(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, turns)) -> T.Le(x, Top(most, turns)):
+  K.le.trans(x, turns, Top(most, turns), h, K.le.trans(turns, Nat.add(turns, Rest()), Top(most, turns), K.le.add(turns, Rest()), L.le.right(T.Weight(most), Nat.add(turns, Rest()))))
+
+def by.rest(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, Rest())) -> T.Le(x, Top(most, turns)):
+  K.le.trans(x, Rest(), Top(most, turns), h, K.le.trans(Rest(), Nat.add(turns, Rest()), Top(most, turns), L.le.right(turns, Rest()), L.le.right(T.Weight(most), Nat.add(turns, Rest()))))
+
+def by.room(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, Nat.mul(N.Pages.most(), 16384n))) -> T.Le(x, Top(most, turns)):
+  by.rest(x, most, turns, K.le.trans(x, Nat.mul(N.Pages.most(), 16384n), Rest(), h, K.le.add(Nat.mul(N.Pages.most(), 16384n), Nat.add(N.Pages.most(), 300n))))
+
+def by.pages(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, N.Pages.most())) -> T.Le(x, Top(most, turns)):
+  by.rest(x, most, turns, K.le.trans(x, N.Pages.most(), Rest(), h, K.le.trans(N.Pages.most(), Nat.add(N.Pages.most(), 300n), Rest(), K.le.add(N.Pages.most(), 300n), L.le.right(Nat.mul(N.Pages.most(), 16384n), Nat.add(N.Pages.most(), 300n)))))
+
+def by.few(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, 300n)) -> T.Le(x, Top(most, turns)):
+  by.rest(x, most, turns, K.le.trans(x, 300n, Rest(), h, K.le.trans(300n, Nat.add(N.Pages.most(), 300n), Rest(), L.le.right(N.Pages.most(), 300n), L.le.right(Nat.mul(N.Pages.most(), 16384n), Nat.add(N.Pages.most(), 300n)))))
+
+def pick.few(b: Bool, +x: Nat, +y: Nat, +k: Nat, h: T.Le(x, k), g: T.Le(y, k)) -> T.Le(Bool.pick(Nat, b, x, y), k):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      g
+
+def live.few(p: S.Point) -> T.Le(W.Point.live(p), 300n):
+  match p:
+    case S.Point.call{+c}:
+      K.le.trans(W.Point.live(S.Point.call{c}), 1n, 300n, call.live(c), {==})
+    case S.Point.waits{_, _, _, _}:
+      {==}
+
+def parked.few(p: S.Point) -> T.Le(W.Point.parked(p), 300n):
+  match p:
+    case S.Point.call{_}:
+      {==}
+    case S.Point.waits{_, _, _, _}:
+      {==}
+
+def root.few(a: S.All, -f: S.Point -> Nat, h: @+p: S.Point -> T.Le(f(p), 300n)) -> T.Le(W.Root(a, f), 300n):
+  match a:
+    case S.All{Con{S.Task{_, _, +p, _}, _}, _, _}:
+      h(p)
+    case S.All{Nil{}, _, _}:
+      {==}
+
+def mode.few(+last: Bool, +m: Nat) -> T.Le(W.Mode(last, m), 300n):
+  pick.few(W.Has([G.Mode.stop()], m), Bool.pick(Nat, last, 5n, 4n), Bool.pick(Nat, W.Has([G.Mode.none(), G.Mode.asked()], m), 2n, Bool.pick(Nat, W.Has([G.Mode.many(), G.Mode.off()], m), 1n, 3n)), 300n, pick.few(last, 5n, 4n, 300n, {==}, {==}),
+    pick.few(W.Has([G.Mode.none(), G.Mode.asked()], m), 2n, Bool.pick(Nat, W.Has([G.Mode.many(), G.Mode.off()], m), 1n, 3n), 300n, {==}, pick.few(W.Has([G.Mode.many(), G.Mode.off()], m), 1n, 3n, 300n, {==}, {==})))
+
+def number.few(h: S.Hand, +new: Bool) -> T.Le(W.Hand.number(h, new), 300n):
+  match h:
+    case S.Hand.leaves{_}:
+      {==}
+    case S.Hand.runs{_}:
+      pick.few(new, 66n, Nat.mul(4n, 66n), 300n, {==}, {==})
+    case S.Hand.parks{}:
+      pick.few(new, 66n, Nat.mul(4n, 66n), 300n, {==}, {==})
+    case S.Hand.left{}:
+      pick.few(new, 66n, Nat.mul(4n, 66n), 300n, {==}, {==})
+
+def hands.few(ts: W.Tasks(), +idle: Nat) -> T.Le(W.Hands(ts, idle), 300n):
+  match ts:
+    case Nil{}:
+      K.le.trans(Nat.add(132n, Nat.sub(65n, idle)), Nat.add(132n, 65n), 300n, K.le.mono(132n, Nat.sub(65n, idle), 65n, K.sub.le(65n, idle)), {==})
+    case Con{S.Task{_, +h, +p, _}, +rest}:
+      pick.few(W.Is.first(h), W.Hand.number(h, W.Point.is_new(p)), W.Hands(rest, idle), 300n, number.few(h, W.Point.is_new(p)), hands.few(rest, idle))
+
+def hand.few(a: S.All, +idle: Nat) -> T.Le(W.Hand.of(a, idle), 300n):
+  match a:
+    case S.All{+ts, _, _}:
+      hands.few(S.Tasks.rest(ts), idle)
+
+def sub.few(+k: Nat, +x: Nat, h: T.Le(k, 300n)) -> T.Le(Nat.sub(k, x), 300n):
+  K.le.trans(Nat.sub(k, x), k, 300n, K.sub.le(k, x), h)
+
+# a call weighs more than its steps
+def weight.self(d: Nat) -> T.Le(d, T.Weight(d)):
+  match d:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      B.le.add2(1n, p, T.Weight(p), Nat.add(T.Weight(p), T.Eight(T.Weight(p))), T.weight.one(p), K.le.trans(p, T.Weight(p), Nat.add(T.Weight(p), T.Eight(T.Weight(p))), weight.self(p), K.le.add(T.Weight(p), T.Eight(T.Weight(p)))))
+
+# FACT: each part of a state is below the base
+def each(+two: Nat, +a: S.All, +d: Nat, +w: Nat, +r: Nat, +bs: Mm.Buffers, +most: Nat, +turns: Nat, +un: T.Le(Nat.add(T.Weight(d), w), T.Weight(most)), lr: T.Le(r, turns)) -> Each(Parts(two, a, d, w, r, bs), Base(most, turns)):
+  +P = Nat.mul(N.Pages.most(), 16384n)
+  (by.few(W.Root(a, p => W.Point.live(p)), most, turns, root.few(a, p => W.Point.live(p), +p => live.few(p))), (by.few(Bool.pick(Nat, W.At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n), most, turns, pick.few(W.At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n, 300n, {==}, {==})),
+    (by.room(W.Room(bs, 1), most, turns, K.sub.le(P, U32.to_nat(Maybe.default(&2, U32, Wr.Size(bs, 1), 0)))), (by.room(W.Room(bs, 2), most, turns, K.sub.le(P, U32.to_nat(Maybe.default(&2, U32, Wr.Size(bs, 2), 0)))), (by.pages(Nat.sub(N.Pages.most(), W.Pages(bs)), most, turns, K.sub.le(N.Pages.most(), W.Pages(bs))),
+    (by.few(Nat.sub(3n, W.At(two, bs, G.At.class())), most, turns, sub.few(3n, W.At(two, bs, G.At.class()), {==})), (by.few(Nat.sub(6n, W.At(two, bs, G.At.less())), most, turns, sub.few(6n, W.At(two, bs, G.At.less()), {==})),
+    (by.weight(d, most, turns, K.le.trans(d, T.Weight(d), T.Weight(most), weight.self(d), K.le.trans(T.Weight(d), Nat.add(T.Weight(d), w), T.Weight(most), K.le.add(T.Weight(d), w), un))),
+    (by.few(W.Mode(W.At.is(two, bs, G.At.last(), 2), W.At(two, bs, G.At.mode())), most, turns, mode.few(W.At.is(two, bs, G.At.last(), 2), W.At(two, bs, G.At.mode()))), (by.few(Nat.sub(3n, W.At(two, bs, G.At.short())), most, turns, sub.few(3n, W.At(two, bs, G.At.short()), {==})),
+    (by.few(W.Root(a, p => W.Point.parked(p)), most, turns, root.few(a, p => W.Point.parked(p), +p => parked.few(p))), (by.weight(w, most, turns, K.le.trans(w, Nat.add(T.Weight(d), w), T.Weight(most), L.le.right(T.Weight(d), w), un)),
+    (by.few(W.Hand.of(a, W.At(two, bs, G.At.idle())), most, turns, hand.few(a, W.At(two, bs, G.At.idle()))), (by.turns(r, most, turns, lr), Unit{}))))))))))))))
+
+# The number
+# ----------
+
+def Number(t: N.Turn, +turns: Nat, +a: S.All, +most: Nat, +o: Nat, +w: Nat, +r: Nat, +bs: Mm.Buffers) -> Nat:
+  match t:
+    case N.Turn{+g, _, _, _, _, _}:
+      D.Num(Parts(N.Prog.two(g), a, o, w, r, bs), Base(most, turns), 0n)
+
+# AT MOST n DISPATCHES ARE LEFT until the turn is over. a: what the lanes do. r: the turns that the first lane has left in its call (Since of lanes_went.bend). turns: no call takes more
+def Rank(+t: N.Turn, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +n: Nat) -> Data:
+  Hp.Ex(Nat, most => Hp.Ex(Nat, o => Hp.Ex(T.Rows(), ta => Gc.And(Begins(t, most), Gc.And(Lives(t, most, a, o, ta), T.Le(Number(t, turns, a, most, o, T.Sum(ta), r, bs), n))))))
+
+# for a turn that takes b steps of Flow. It knows nothing of the driver but the most turns of a call, which come from the most pages
+def Cap(+b: Nat, +turns: Nat) -> Nat:
+  D.Most(14n, Base(b, turns))
+
+# at most n in all, and m of them after the first. m < n when moved
+def Leads(+moved: Bool, +t: N.Turn, +turns: Nat, +b: S.All, +q: Nat, +u: Mm.Buffers, +n: Nat) -> Data:
+  Hp.Ex(Nat, m => Gc.And(T.Le(Nat.add(F.Bit(moved), m), n), Rank(t, turns, b, q, u, m)))
+
+def none.or(m: Bool, +x: Nat, +y: Nat, h: Either<&2, &2, T.Le(1n+x, y), {x == y : Nat}>) -> T.Le(x, y):
+  match h:
+    case Inl{l}:
+      K.le.trans(x, 1n+x, y, K.le.succ(x, x, K.le.refl(x)), l)
+    case Inr{e}:
+      (%e : T.Le(x, _); K.le.refl(x))
+
+def same.or(xs: Ns(), ys: Ns(), +b: Nat, +p: Nat, h: Below(False{}, xs, ys), e: Each(xs, b)) -> Either<&2, &2, T.Le(1n+D.Num(xs, b, p), D.Num(ys, b, p)), {D.Num(xs, b, p) == D.Num(ys, b, p) : Nat}>:
+  match xs ys h:
+    case Nil{} Nil{} _:
+      Inr{{==}}
+    case Con{+x, +r} Con{+y, +q} Inl{u}:
+      Inl{less(Con{x, r}, Con{y, q}, b, p, Inl{u}, e)}
+    case Con{+x, +r} Con{+y, +q} Inr{u}:
+      (d, f) = u
+      (_, c) = e
+      (%d : Either<&2, &2, T.Le(1n+D.Num(r, b, Nat.add(x, Nat.mul(p, b))), D.Num(q, b, Nat.add(_, Nat.mul(p, b)))), {D.Num(r, b, Nat.add(x, Nat.mul(p, b))) == D.Num(q, b, Nat.add(_, Nat.mul(p, b))) : Nat}>; same.or(r, q, b, Nat.add(x, Nat.mul(p, b)), f, c))
+    case Nil{} Con{+y, +q} +z:
+      K.ff(Either<&2, &2, T.Le(1n+p, D.Num(Con{y, q}, b, p)), {p == D.Num(Con{y, q}, b, p) : Nat}>, z)
+    case Con{+x, +r} Nil{} +z:
+      K.ff(Either<&2, &2, T.Le(1n+D.Num(Con{x, r}, b, p), p), {D.Num(Con{x, r}, b, p) == p : Nat}>, z)
+
+def number.le(m: Bool, +xs: Ns(), +ys: Ns(), +b: Nat, h: Below(m, xs, ys), e: Each(xs, b)) -> T.Le(Nat.add(F.Bit(m), D.Num(xs, b, 0n)), D.Num(ys, b, 0n)):
+  match m:
+    case True{}:
+      less(xs, ys, b, 0n, h, e)
+    case False{}:
+      none.or(False{}, D.Num(xs, b, 0n), D.Num(ys, b, 0n), same.or(xs, ys, b, 0n, h, e))
+
+def under.of(+bl: C.Bs(), +b: S.All, +d: Nat, +t2: T.Rows(), +most: Nat, h: Fo.Inv(bl, b, d, t2, most)) -> T.Le(Nat.add(T.Weight(d), T.Sum(t2)), T.Weight(most)):
+  (_, (_, (_, u))) = h
+  u
+
+def leads(t: N.Turn, +m: Bool, +turns: Nat, +a: S.All, +most: Nat, +o: Nat, +ta: T.Rows(), +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, +n: Nat, st: Begins(t, most), l: T.Le(Number(t, turns, a, most, o, T.Sum(ta), r, bs), n), +lq: T.Le(q, turns),
+  h: Toward(m, t, most, a, o, ta, r, bs, b, q, u)) -> Leads(m, t, turns, b, q, u, n):
+  match t:
+    case N.Turn{+g, +x0, +s, +r0, +e, +w}:
+      (+d, (+t2, (+i, z))) = h
+      +two = {N.Prog.two(g) : Nat}
+      +new = {D.Num(Parts(two, b, d, T.Sum(t2), q, u), Base(most, turns), 0n) : Nat}
+      (new, (K.le.trans(Nat.add(F.Bit(m), new), D.Num(Parts(two, a, o, T.Sum(ta), r, bs), Base(most, turns), 0n), n,
+        number.le(m, Parts(two, b, d, T.Sum(t2), q, u), Parts(two, a, o, T.Sum(ta), r, bs), Base(most, turns), z, each(two, b, d, T.Sum(t2), q, u, most, turns, under.of(N.Prog.blocks(g), b, d, t2, most, i), lq)), l),
+        (most, (d, (t2, (st, (i, K.le.refl(new))))))))
+
+# FACT: what the lane l did in its turn. A dispatch has the first lane in it, so the number falls
+def went(+t: N.Turn, +l: Nat, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, +n: Nat, h: Rank(t, turns, a, r, bs, n), w: W.Went(t, l, a, r, bs, b, q, u), lq: T.Le(q, turns)) -> Leads(Nat.is_eq(l, 0n), t, turns, b, q, u, n):
+  (+most, (+o, (+ta, (+st, (i, le))))) = h
+  (+ks, (e, c)) = w
+  %e : Leads(_, t, turns, b, q, u, n)
+  leads(t, W.Any(ks), turns, a, most, o, ta, r, bs, b, q, u, n, st, le, lq, chain(ks, t, most, a, o, ta, r, bs, b, q, u, st, i, c))
+
+# The start of a turn
+# -------------------
+
+def on.nil(js: C.Fs()) -> {List.append(&2, Fl.Frame, js, Nil{}) == js : C.Fs()}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{+x, +r}:
+      Equal.cong(C.Fs(), C.Fs(), l => Con{x, l}, List.append(&2, Fl.Frame, r, Nil{}), r, on.nil(r))
+
+def up.nil(t: Fl.State) -> L.Up(t, Nil{}):
+  match t:
+    case Fl.State{+c, +e, +js}:
+      (js, Equal.sym(C.Fs(), List.append(&2, Fl.Frame, js, Nil{}), js, on.nil(js)))
+
+def ended.up(+bl: C.Bs(), +t: Fl.State, +m: Nat, h: Fo.Any(bl, Fl.State.step(bl, t), m)) -> Fo.Any(bl, Fl.Step.next{t}, 1n+m):
+  (+d, (l, x)) = h
+  (1n+d, (l, (up.nil(t), x)))
+
+# a run that ends takes so many steps at most
+def ended(n: Nat, s: Fl.Step, +bl: C.Bs(), +v: Fl.Val, h: {Fl.State.run(n, bl, s) == Fl.Step.done{v} : Fl.Step}) -> Fo.Any(bl, s, n):
+  match n s:
+    case 1n+(+m) Fl.Step.next{+t}:
+      ended.up(bl, t, m, ended(m, Fl.State.step(bl, t), bl, v, h))
+    case +n0 Fl.Step.done{+w}:
+      (0n, (K.le.of_zero(n0), (w, {==})))
+    case 0n Fl.Step.next{+t}:
+      Ea.not.done(Fo.Any(bl, Fl.Step.next{t}, 0n), Fl.Step.next{t}, v, {==}, h)
+    case +n0 Fl.Step.stuck{}:
+      Ea.not.done(Fo.Any(bl, Fl.Step.stuck{}, n0), Fl.State.run(n0, bl, Fl.Step.stuck{}), v, Ea.run.stuck(n0, bl), h)
+    case +n0 Fl.Step.wrong{}:
+      Ea.not.done(Fo.Any(bl, Fl.Step.wrong{}, n0), Fl.State.run(n0, bl, Fl.Step.wrong{}), v, Ea.run.wrong(n0, bl), h)
+
+def begins.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +turns: Nat, +b: Nat, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +r: Nat, +bs: Mm.Buffers, lr: T.Le(r, turns), st: Fo.Any(N.Prog.blocks(g), s, b),
+  h: Sigma<&2, &2, Nat, d => Fo.Inv(N.Prog.blocks(g), One(c, ck), d, Nil{}, b)>) -> Rank(N.Turn{g, x, s, r0, e, w}, turns, One(c, ck), r, bs, Cap(b, turns)):
+  (+d, +i) = h
+  +ps = {Parts(N.Prog.two(g), One(c, ck), d, 0n, r, bs) : Ns()}
+  +nm = {D.Num(ps, Base(b, turns), 0n) : Nat}
+  (b, (d, (Nil{}, (st, (i, K.le.trans(nm, 1n+nm, Cap(b, turns), K.le.succ(nm, nm, K.le.refl(nm)), D.most(14n, ps, Base(b, turns), small.of(ps, D.Tops(14n, Base(b, turns)), Base(b, turns), each(N.Prog.two(g), One(c, ck), d, 0n, r, bs, b, turns, under.of(N.Prog.blocks(g), One(c, ck), d, Nil{}, b, i), lr), Unit{}))))))))
+
+# FACT: the turn ends with v after b steps of Flow, and the program is at its call c, alone, with r turns left in the call
+def begins(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +turns: Nat, +b: Nat, +v: Fl.Val, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +k: Nat, +r: Nat, +bs: Mm.Buffers, lr: T.Le(r, turns), +h: {Fl.State.run(b, N.Prog.blocks(g), s) == Fl.Step.done{v} : Fl.Step},
+  at: {Fl.State.run(k, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}) -> Rank(N.Turn{g, x, s, r0, e, w}, turns, N.Alone(c, ck), r, bs, Cap(b, turns)):
+  begins.of(g, x, s, r0, e, w, turns, b, c, ck, r, bs, lr, ended(b, s, N.Prog.blocks(g), v, h), back.inv(N.Prog.blocks(g), s, b, c, ck, k, at, any.later(N.Prog.blocks(g), s, b, k, ended(b, s, N.Prog.blocks(g), v, h))))
+
+# FACT: the next dispatch may have another bank, epoch and width
+def turned(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +x1: Ss.Fix, +r1: U32, +e1: U32, +w1: Nat, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +n: Nat, h: Rank(N.Turn{g, x, s, r0, e, w}, turns, a, r, bs, n)) -> Rank(N.Turn{g, x1, s, r1, e1, w1}, turns, a, r, bs, n):
+  h
+
+# The host
+# --------
+
+# The host answers: the lanes are where they were. The memory or the arrays have more pages, or nothing that counts is new and the first lane has as many turns left
+def Answers(t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +q: Nat, +u: Mm.Buffers) -> Data:
+  match t:
+    case N.Turn{+g, _, _, _, _, _}:
+      Gc.Alt(W.Lex(W.Before(N.Prog.two(g), a, bs), W.Before(N.Prog.two(g), a, u), W.No()), Gc.And({W.Before(N.Prog.two(g), a, bs) == W.Before(N.Prog.two(g), a, u) : Ns()}, Gc.And({W.Place(N.Prog.two(g), a, bs) == W.Place(N.Prog.two(g), a, u) : Ns()},
+        {W.After(N.Prog.two(g), a, r, bs) == W.After(N.Prog.two(g), a, q, u) : Ns()})))
+
+def answers.of(+two: Nat, +a: S.All, +o: Nat, +w: Nat, +r: Nat, +bs: Mm.Buffers, +q: Nat, +u: Mm.Buffers, +b: Nat, +e: Each(Parts(two, a, o, w, q, u), b), h: Gc.Alt(W.Lex(W.Before(two, a, bs), W.Before(two, a, u), W.No()), Gc.And({W.Before(two, a, bs) == W.Before(two, a, u) : Ns()}, Gc.And({W.Place(two, a, bs) == W.Place(two, a, u) : Ns()},
+  {W.After(two, a, r, bs) == W.After(two, a, q, u) : Ns()})))) -> T.Le(D.Num(Parts(two, a, o, w, q, u), b, 0n), D.Num(Parts(two, a, o, w, r, bs), b, 0n)):
+  match h:
+    case Inl{x}:
+      +new = {D.Num(Parts(two, a, o, w, q, u), b, 0n) : Nat}
+      K.le.trans(new, 1n+new, D.Num(Parts(two, a, o, w, r, bs), b, 0n), K.le.succ(new, new, K.le.refl(new)), less(Parts(two, a, o, w, q, u), Parts(two, a, o, w, r, bs), b, 0n,
+        lex.on(W.Before(two, a, bs), W.Before(two, a, u), W.No(), Con{o, On(W.Place(two, a, u), Con{w, W.After(two, a, q, u)})}, Con{o, On(W.Place(two, a, bs), Con{w, W.After(two, a, r, bs)})}, Unit{}, Unit{}, x,
+          z => K.ff(Below(True{}, Con{o, On(W.Place(two, a, u), Con{w, W.After(two, a, q, u)})}, Con{o, On(W.Place(two, a, bs), Con{w, W.After(two, a, r, bs)})}), z)), e))
+    case Inr{x}:
+      (eb, (ep, ea)) = x
+      number.le(False{}, Parts(two, a, o, w, q, u), Parts(two, a, o, w, r, bs), b, before.same(W.Before(two, a, bs), W.Before(two, a, u), eb, False{}, Con{o, On(W.Place(two, a, u), Con{w, W.After(two, a, q, u)})}, Con{o, On(W.Place(two, a, bs), Con{w, W.After(two, a, r, bs)})},
+        quiet.tail(0n, o, o, w, w, W.Place(two, a, u), W.Place(two, a, bs), W.After(two, a, q, u), W.After(two, a, r, bs), Unit{}, Unit{}, ep, ea, Inr{({==}, ({==}, K.le.refl(w)))})), e)
+
+def answered.of(t: N.Turn, +turns: Nat, +a: S.All, +most: Nat, +o: Nat, +ta: T.Rows(), +r: Nat, +bs: Mm.Buffers, +q: Nat, +u: Mm.Buffers, +n: Nat, st: Begins(t, most), +i: Lives(t, most, a, o, ta), l: T.Le(Number(t, turns, a, most, o, T.Sum(ta), r, bs), n), w: Answers(t, a, r, bs, q, u), lq: T.Le(q, turns)) -> Rank(t, turns, a, q, u, n):
+  match t:
+    case N.Turn{+g, +x0, +s, +r0, +e, +w0}:
+      (most, (o, (ta, (st, (i, K.le.trans(D.Num(Parts(N.Prog.two(g), a, o, T.Sum(ta), q, u), Base(most, turns), 0n), D.Num(Parts(N.Prog.two(g), a, o, T.Sum(ta), r, bs), Base(most, turns), 0n), n,
+        answers.of(N.Prog.two(g), a, o, T.Sum(ta), r, bs, q, u, Base(most, turns), each(N.Prog.two(g), a, o, T.Sum(ta), q, u, most, turns, under.of(N.Prog.blocks(g), a, o, ta, most, i), lq), w), l))))))
+
+# FACT
+def answered(+t: N.Turn, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +q: Nat, +u: Mm.Buffers, +n: Nat, h: Rank(t, turns, a, r, bs, n), w: Answers(t, a, r, bs, q, u), lq: T.Le(q, turns)) -> Rank(t, turns, a, q, u, n):
+  (+most, (+o, (+ta, (st, (i, l))))) = h
+  answered.of(t, turns, a, most, o, ta, r, bs, q, u, n, st, i, l, w, lq)
