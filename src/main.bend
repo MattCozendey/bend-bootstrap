@@ -99,6 +99,7 @@ import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
 import ./Compiler/Runtime/proofs/lane_down.bend as LaneDown
 import ./Compiler/Runtime/proofs/lane_sweep.bend as LaneSweep
+import ./Compiler/Runtime/proofs/lane_scan.bend as LaneScan
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof

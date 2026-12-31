@@ -28,6 +28,7 @@ import ./arr_heap.bend as Ah
 import ./arr_heal.bend as He
 import ./arr_sweep.bend as Sw
 import ./lane_regs.bend as Lr
+import ./lane_base.bend as Lb
 import ./lane_low.bend as Lo
 
 # A program that has each function
@@ -216,10 +217,10 @@ def put.entry(+u: Nat, +n: Nat, +c: Nt.Ins, +c2: Nt.Ins, +y: Rt.Layout, +q: Lr.P
   (n, (c, (new, ((%Equal.sym(Nt.Ins, Lr.Ins.put(c, y, q), c2, e) : {Nt.Fun.find(fs, Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, n, _}} : Maybe<&2, Nt.Fun>}; old
     : {Nt.Fun.find(fs, Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, n, Lr.Ins.put(c, y, q)}} : Maybe<&2, Nt.Fun>}), ok))))
 
-def entries(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Lr.Places, +fit: {N.fits(Nu.n32(), Old(q)) == True{} : Bool}, +fs: List<&2, Nt.Fun>, +gs: List<&2, Nt.Fun>, +old: Sp.Funs.in(Rt.Runtime.funs.of(Layout.at(y, Old(q))), fs), +new: Sp.Funs.in(Rl.Runtime.funs(y), gs)) ->
+def entries(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Lr.Places, +fit: {N.fits(Nu.n32(), Old(q)) == True{} : Bool}, +fs: List<&2, Nt.Fun>, +gs: List<&2, Nt.Fun>, +room: Nt.Fun, +major: Nt.Fun, +old: Sp.Funs.in(Rt.Runtime.funs.of(Layout.at(y, Old(q))), fs), +new: Sp.Funs.in(Lb.Lane.funs(y, room, major), gs)) ->
   Lr.Entries(Sweep.funs(), y, q, Sweep.funs(), fs, gs):
   +y2 = Layout.at(y, Old(q))
-  +ds = Rl.Runtime.funs(y)
+  +ds = Lb.Lane.funs(y, room, major)
   +us = Sweep.funs()
   +z = Rt.Sweep.pages()
   (low.entry(Nu.n74(), D.Fun.takes(Rt.Fun.array.old()), D.Fun.body(Rt.Fun.array.old()), y, fine, q, us, fs, gs, Fu.find(ds, Nu.n74(), Rl.Fun.of(Rt.Fun.array.old(), y), gs, new, {==}), Fu.array.old(y2, fs, old), {==}, {==}),
@@ -256,11 +257,11 @@ def swept.of(+ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +o: Nat, +max: Nat, +s:
 
 # the sweep of a lane whose places are ps, in the state s with the registers xs behind its own. Sure says what it needs: the words vs are all words from the
 # start of the old space of this lane to top
-def sweep.lane(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +ps: Lr.Places, +fit: {N.fits(Nu.n32(), Old(ps)) == True{} : Bool}, +xs: List<&2, Nt.Wd>, +placed: Lr.Placed(xs, ps), +gs: List<&2, Nt.Fun>, +new: Sp.Funs.in(Rl.Runtime.funs(y), gs),
+def sweep.lane(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +ps: Lr.Places, +fit: {N.fits(Nu.n32(), Old(ps)) == True{} : Bool}, +xs: List<&2, Nt.Wd>, +placed: Lr.Placed(xs, ps), +gs: List<&2, Nt.Fun>, +room: Nt.Fun, +major: Nt.Fun, +new: Sp.Funs.in(Lb.Lane.funs(y, room, major), gs),
   +o: Nat, +tp: Nat, +pages: Nat, +max: Nat, +ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +s: Nt.State, +eight: Lr.Eight(s), +ws: List<&2, Nt.Wd>, +pg: Nat, +sure: Sw.Sure(Layout.at(y, Old(ps)), Rt.Sweep.pages(), k, o, tp, pages, max, ds, vs, s, ws, pg)) ->
   Swept(ds, vs, o, max, s, xs, Sw.Sweep.run(1n+k, Lr.State.wide(s, xs), gs)):
   +y2 = Layout.at(y, Old(ps))
   +fs = Rt.Runtime.funs.of(y2)
   +self = funs.self(y2)
-  swept.of(ds, vs, o, max, s, xs, Sw.Sweep.run(1n+k, Lr.State.wide(s, xs), gs), Sw.Sweep.run(1n+k, s, fs), Lr.same(Nu.n93(), 1n+k, Nil{}, s, eight, y, ps, xs, placed, Sweep.funs(), fs, gs, entries(y, fine, ps, fit, fs, gs, self, new), {==}),
+  swept.of(ds, vs, o, max, s, xs, Sw.Sweep.run(1n+k, Lr.State.wide(s, xs), gs), Sw.Sweep.run(1n+k, s, fs), Lr.same(Nu.n93(), 1n+k, Nil{}, s, eight, y, ps, xs, placed, Sweep.funs(), fs, gs, entries(y, fine, ps, fit, fs, gs, room, major, self, new), {==}),
     Sw.sweep.run(y2, Rt.Sweep.pages(), k, o, tp, pages, max, ds, vs, s, ws, pg, fs, Ti.sweep.found(y2, Rt.Sweep.pages(), fs, self, self), sure))
