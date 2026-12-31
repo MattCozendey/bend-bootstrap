@@ -22,6 +22,8 @@ import ./gc_reach.bend as Re
 import ./gc_ensure.bend as En
 import ./gc_inv.bend as In
 import ./gc_done.bend as Dn
+import ./gc_lows.bend as Lws
+import ./gc_mem.bend as Mm
 import ./gc_low.bend as Lw
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
@@ -359,9 +361,14 @@ def Moving(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +dn: Boo
     Sp.And(Sp.And(Sp.Le(4n, Olds(y, b, o)), Sp.Le(Dest(y, b), t)), Sp.And(Yo.Shut(rest, Olds(y, b, o), Dest(y, b)), Sp.And(Sp.And(Sh.Cells(js), Sp.And(Sh.Closed(js, js, m0), Sh.Sub(js, ks))), Sp.And(Sp.And(Sh.High(ks), Sh.Stays(ks, m0, m1)),
       Sp.And(Fresh(dn, Olds(y, b, o), Dest(y, b)), Sp.And(Sp.Le(Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), end), Sp.And(Counted(lq, y, ys, Sp.Tree.count(xs), b, o, t), Sp.And(Re.Bound(y, lq, g, full), Mj.Later(y, lq, b, a, t, end))))))))))))))
 
+# the memory of arrays is below all cells
+def flat.low(+m: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +a: Nat, +fl: Nt.Wd, two: Sp.Le(2n, a), e: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}) -> {Nt.Mem.get(Nt.Mem.put(vs, m, a), Nt.Flat.at()) == fl : Nt.Wd}:
+  Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, m, a), Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, Mm.get.low(vs, m, a, Nt.Flat.at(), two), e)
+
+# the scan keeps the first two words
 def Zone.of(+b: Nat, +t: Nat, +ys: Spots(), +old: Spots(), +xs: Sp.Tree, +fl: Nt.Wd, +m1: List<&2, Nt.Wd>) -> In.Zone:
   +n = Sp.Tree.count(xs)
-  In.Zone{b, t, t, Nat.add(n, t), Nat.add(Mk.Size(ys), Nat.add(n, t)), ys, old, xs, fl, m1}
+  In.Zone{b, t, t, Nat.add(n, t), Nat.add(Mk.Size(ys), Nat.add(n, t)), ys, old, xs, Lws.Low{m1, 2n}, m1}
 
 # what the slide leaves in m3
 def Slid.is(+y: Rt.Layout, +b: Nat, +t: Nat, +ns: Spots(), +rest: Spots(), +js: Spots(), +ks: Spots(), +xs: Sp.Tree, +zs: Sp.Tree, +fl: Nt.Wd, +m2: List<&2, Nt.Wd>, +m3: List<&2, Nt.Wd>) -> Data:
