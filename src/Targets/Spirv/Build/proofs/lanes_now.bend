@@ -1100,12 +1100,12 @@ def Notes.past(ps: List<&2, Gc.Spot>, +b: Nat) -> Data:
     case Con{Gc.Spot{+a, _}, rest}:
       Gc.And(Gc.Le(b, a), Notes.past(rest, b))
 
-# with pieces there is a checkpoint, and without one no lane has shown a cell. No lane writes before the word b where the memory behind it starts, and the shown cells
+# with pieces there is a checkpoint, and without one no lane has shown a cell or made a note. No lane writes before the word b where the memory behind it starts, and the shown cells
 # before it point only to such ones: so a stop may leave them where they are
 def Check.kept(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +m: U32, cs: S.Cells) -> Data:
   match ck cs:
-    case None{} S.Cells{_, +shown, _, _}:
-      Gc.And({U32.is_eq(m, G.Mode.many()) == False{} : Bool}, {shown == Nil{} : List<&2, Gc.Spot>})
+    case None{} S.Cells{_, +shown, +notes, _}:
+      Gc.And({U32.is_eq(m, G.Mode.many()) == False{} : Bool}, Gc.And({shown == Nil{} : List<&2, Gc.Spot>}, {notes == Nil{} : List<&2, Gc.Spot>}))
     case Some{_} S.Cells{+k, +shown, +notes, +ss}:
       Gc.And(Gc.And(Spaces.past(ss, b), Hp.Spots.apart(List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)), Rt.Layout.old(y), Nat.sub(b, Rt.Layout.old(y)))), Gc.And(Shown.sides(shown, b), Gc.And(Lh.Closed(Shown.low(shown, b), Shown.low(shown, b), k), Gc.And(Shown.real(shown, y), Notes.past(notes, b)))))
 
