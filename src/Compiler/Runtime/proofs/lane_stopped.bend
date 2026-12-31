@@ -148,7 +148,7 @@ def then.of(ex: Lm.Aim, was: Lm.Was, e: Rm.Got, +us: Words(), +vs: Words(), +hs:
     case Lm.Aim{_, _, _} Lm.Was{_, _, _} Rm.Got.goes{_, _, _, _, _} g:
       (g, Unit{})
     case Lm.Aim{_, _, _} Lm.Was{_, _, _} Rm.Got.full{_, _, _} g:
-      g
+      (g, Unit{})
 
 def Res.adr(r: Nt.Res) -> Bool:
   match r:
@@ -381,6 +381,10 @@ def got.stays(+y: Rt.Layout, +q: R.Places, +f: Nt.Wd, +ks: Spots(), +ps: Spots()
   (_, ((_, (st, _)), _)) = h
   stays.right(ks, ps, w, m, n, st)
 
+def full.stays(+y: Rt.Layout, +q: R.Places, +f: Nt.Wd, +ks: Spots(), +ps: Spots(), +w: Nat, +m: Words(), +r: Nat, +g: Hp.Eng, +ys: Sp.Tree, +a: Nat, +n: Words(), +rg: Sp.Regs, +h2: Hp.Eng, h: Lm.Got.is(y, q, Hd.None(), f, False{}, C.Marked(Kp.app(ks, ps), w), Lm.Was{m, r, 0n}, g, ys, a, Rm.Got.full{n, rg, h2})) -> Hp.Spots.same(ps, m, n):
+  (_, (_, (_, st))) = h
+  stays.right(ks, ps, w, m, n, st)
+
 def Res.mem(r: Nt.Res) -> Words():
   match r:
     case Nt.Res.ret{_, Nt.State{m, _, _, _, _}}:
@@ -391,8 +395,14 @@ def Res.mem(r: Nt.Res) -> Words():
 def then.on(+f: Bool, +ps: Spots(), +ks: Spots(), +w: Nat, +y: Rt.Layout, +q: R.Places, +g: Hp.Eng, +a: Nat, +m: Words(), +r: Nat, +us: Words(), +vs: Words(), +res: Nt.Res, e: Rm.Got, +hs: Words(), +run: {res == R.Res.wide(Rm.Got.res(e), hs) : Nt.Res}, th: Cd.Then(Lm.Aim.off(Lm.Aim{f, ps, True{}}), Lm.Was{m, r, 0n}, e, us, vs, hs),
   e2: Rm.Got, +hs2: Words(), +f2: Nt.Wd, +ys2: Sp.Tree, +run2: {res == R.Res.wide(Rm.Got.res(e2), hs2) : Nt.Res}, got2: Lm.Got.is(y, q, Hd.None(), f2, False{}, C.Marked(Kp.app(ks, ps), w), Lm.Was{m, r, 0n}, g, ys2, a, e2)) -> Cd.Then(Lm.Aim{f, ps, True{}}, Lm.Was{m, r, 0n}, e, us, vs, hs):
   match e run th e2 run2 got2:
-    case Rm.Got.full{_, _, _} _ x _ _ _:
-      x
+    case Rm.Got.full{+n1, +rg1, +h1} +ea Tuple{ev, _} Rm.Got.full{+n2, +rg2, +h2} +eb +got:
+      +u = R.Res.wide(Rm.Got.res(Rm.Got.full{n1, rg1, h1}), hs)
+      +v = R.Res.wide(Rm.Got.res(Rm.Got.full{n2, rg2, h2}), hs2)
+      (ev, (%Equal.cong(Nt.Res, Words(), t => Res.mem(t), v, u, Equal.trans(Nt.Res, v, res, u, Equal.sym(Nt.Res, res, v, eb), ea)) : Hp.Spots.same(ps, m, _); full.stays(y, q, f2, ks, ps, w, m, r, g, ys2, a, n2, rg2, h2, got)))
+    case Rm.Got.full{+n1, +rg1, +h1} +ea _ Rm.Got.goes{+b2, +n2, +rg2, +h2, +c2} +eb _:
+      +u = R.Res.wide(Rm.Got.res(Rm.Got.full{n1, rg1, h1}), hs)
+      +v = R.Res.wide(Rm.Got.res(Rm.Got.goes{b2, n2, rg2, h2, c2}), hs2)
+      K.ft(Cd.Then(Lm.Aim{f, ps, True{}}, Lm.Was{m, r, 0n}, Rm.Got.full{n1, rg1, h1}, us, vs, hs), Equal.cong(Nt.Res, Bool, t => Res.adr(t), v, u, Equal.trans(Nt.Res, v, res, u, Equal.sym(Nt.Res, res, v, eb), ea)))
     case Rm.Got.goes{+b1, +n1, +rg1, +h1, +c1} +ea Tuple{ev, _} Rm.Got.goes{+b2, +n2, +rg2, +h2, +c2} +eb +got:
       +u = R.Res.wide(Rm.Got.res(Rm.Got.goes{b1, n1, rg1, h1, c1}), hs)
       +v = R.Res.wide(Rm.Got.res(Rm.Got.goes{b2, n2, rg2, h2, c2}), hs2)
@@ -448,7 +458,7 @@ def halted.end(+ex: Lm.Aim, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: 
 
 # LEMMA: a collection in a stop. All that the program needs comes to one old space, which starts at z, with the same trees and the same sharing, and with no gaps. Or there is no more
 # memory. Then the old space, which ended at top, was so short that a words and the spare ones had no room behind the moved cells; or no old cell has moved, and the words ps are as they were:
-# any words before top that are outside of the nursery and of the watched frames. on: ps end before the old space; then they stay also when there is memory
+# any words before top that are outside of the nursery and of the watched frames. on: ps end before the old space; then they stay in each case
 def Aim(+y: Rt.Layout, +a: Nat, +z: Nat, +top: Nat, +ps: Spots(), +on: Bool) -> Lm.Aim:
   Lm.Aim{Mr.Near(y, a, top, z), ps, on}
 
