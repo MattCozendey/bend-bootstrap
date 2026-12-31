@@ -138,11 +138,11 @@ def going(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp:
   %Equal.sym(Md.Cfg, Step(c, most), Su.Step(c, most), step.same(c, most, up.other(c, left, pc, fp, alt, sp, two, acc, m, b, Md.Rest{ts, gs, xs, qs}, l, o))) : Aw.At(_, m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs)
   Aw.going(c, left, two, pc, fp, alt, sp, acc, m, pc2, fp2, alt2, sp2, acc2, m2, b, ts, gs, xs, qs, most, (l, h), tn)
 
-def ending(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Aw.Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: Turns(two, pc, fp, alt, sp, acc, m, True{}, pc2, fp2, alt2, sp2, acc2, m2)) -> Aw.Stopped(Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
+def ending(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Aw.Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: Turns(two, pc, fp, alt, sp, acc, m, True{}, pc2, fp2, alt2, sp2, acc2, m2), s: {(Su.Question(m2) && Md.Gives(most)) == False{} : Bool}) -> Aw.Stopped(Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
   (+l, h) = u
   (+o, tn) = t
   %Equal.sym(Md.Cfg, Step(c, most), Su.Step(c, most), step.same(c, most, up.other(c, left, pc, fp, alt, sp, two, acc, m, b, Md.Rest{ts, gs, xs, qs}, l, o))) : Aw.Stopped(_, m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs)
-  Aw.ending(c, left, two, pc, fp, alt, sp, acc, m, pc2, fp2, alt2, sp2, acc2, m2, b, ts, gs, xs, qs, most, (l, h), tn)
+  Aw.ending(c, left, two, pc, fp, alt, sp, acc, m, pc2, fp2, alt2, sp2, acc2, m2, b, ts, gs, xs, qs, most, (l, h), tn, s)
 
 def Served(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, -r: Md.Rest, -most: U32, -st: U32, -a: U32, -n: U32) -> Data:
   Sigma<&2, &2, Mm.Buffers, m5 => K.P2({Step(c, most) == Md.Serve(st, m5, a, n, r, most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>

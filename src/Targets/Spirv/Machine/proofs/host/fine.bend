@@ -11,7 +11,7 @@ import ../../../Shader/proofs/shader.bend as S
 import ../../impl.bend as Ma
 import ../run.bend as R
 import ../together.bend as T
-import ../may_answer.bend as My
+import ../may_loose.bend as My
 import ../touched.bend as To
 import ../wait.bend as Wa
 import ../group_turn.bend as Gt
@@ -220,7 +220,7 @@ def loop.pick(z: Bool, +w: Word(Nu.n32()), +p: Nat, +b: Nat, +vs: List<&2, U32>,
     case True{}:
       +o = Tu.is_zero(Sr.Zero(Nu.n32(), w), w, {==}, n)
       loop.turn(b, p, vs, m, r, most, le,
-        (%K.p2.snd({Su.Step.on(Some{U32{w}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Hm.Run.may(Some{U32{w}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}, Hm.another(w, vs, m, b, r, most, o)) : Yes(_);
+        (%Hm.run.word(w, vs, m, r, o) : Yes(_);
           K.and.l(Hm.Run.may(Some{U32{w}}, vs, m, r), Hm.Steps.may(p, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), most), h)),
         (%Tu.another(w, vs, m, b, r, most, o) : Yes(Hm.Steps.may(p, _, most)); K.and.r(Hm.Run.may(Some{U32{w}}, vs, m, r), Hm.Steps.may(p, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), most), h)), ih)
     case False{}:

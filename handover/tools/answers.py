@@ -1,15 +1,17 @@
-# Makes src/Targets/Spirv/Machine/proofs/answers.bend and src/Targets/Spirv/Link/proofs/decode_answers.bend: the lemmas about one turn that need
-# May.Reads, copied for the wider rule of may_answer.bend (a turn that may read the words 4 and 5 of control).
+# Makes answers.bend and pages.bend of src/Targets/Spirv/Machine/proofs, and decode_answers.bend and decode_pages.bend of src/Targets/Spirv/Link/proofs:
+# the lemmas about one turn that need May.Reads, copied for the two wider rules: may_answer.bend (a turn that may read the words 4 and 5 of control)
+# and may_pages.bend (one that may read the word 34).
 # Use, from the root of the repo: python3 handover/tools/answers.py
 import glob, os, re
 from os.path import basename, dirname, join, normpath, relpath
 
 BASE = 'src/Targets/Spirv/'
 M = BASE + 'Machine/proofs/'
-MAY, ANSWER = M + 'may.bend', M + 'may_answer.bend'
+MAY = M + 'may.bend'
 DECODE = BASE + 'Link/proofs/decode.bend'
-OUT, OUT_DECODE = M + 'answers.bend', BASE + 'Link/proofs/decode_answers.bend'
-ROOTS = [(M + 'does.bend', 'none'), (M + 'does.bend', 'one'), (M + 'tests.bend', 'turn'), (M + 'values.bend', 'move'), (M + 'changes.bend', 'set'),
+KINDS = [(M + 'may_answer.bend', M + 'answers.bend', BASE + 'Link/proofs/decode_answers.bend', 'reads the answer of the host', 'may read the words 4 and 5 of control'),
+         (M + 'may_pages.bend', M + 'pages.bend', BASE + 'Link/proofs/decode_pages.bend', 'reads how many pages there are', 'may read the word 34 of control')]
+ROOTS = [(M + 'does.bend', 'none'), (M + 'does.bend', 'one'), (M + 'tests.bend', 'turn'), (M + 'values.bend', 'move'), (M + 'changes.bend', 'set'), (M + 'changes.bend', 'host'),
          (M + 'step.bend', 'Turns'), (DECODE, 'instr')]
 ORDER = ['operand', 'operand_may', 'step', 'given', 'op_may', 'does', 'tests', 'values', 'changes', 'decode']
 # they do not need the rule; only a short name in them looks like it
@@ -19,7 +21,7 @@ END = r'(?=^(?:def|type|#|import) |\Z)'
 
 text_of, defs, imports, ctors = {}, {}, {}, {}
 for f in glob.glob(BASE + '**/*.bend', recursive=True):
-    if f in (OUT, OUT_DECODE):
+    if any(f in k[1:3] for k in KINDS):
         continue
     t = text_of[f] = open(f).read()
     imports[f] = {m[2]: normpath(join(dirname(f), m[1])) for m in re.finditer(r'^import (\S+) as (\w+)', t, re.M)}
@@ -39,7 +41,7 @@ def refs(f, body):
 calls = {k: refs(k[0], v) for k, v in defs.items()}
 needs, more = {(MAY, 'Reads')}, True
 while more:
-    new = {k for k in defs if k not in needs and k[0] != ANSWER and calls[k] & needs}
+    new = {k for k in defs if k not in needs and k[0] not in [x[0] for x in KINDS] and calls[k] & needs}
     needs |= new
     more = bool(new)
 
@@ -61,20 +63,20 @@ for r in ROOTS:
 took = {k for k in took if (short(k[0]), k[1]) not in FREE}
 place = {k: [m[1] for m in re.finditer(r'^def ([\w.]+)', text_of[k[0]], re.M)].index(k[1]) for k in took}
 took_list = sorted(took, key=lambda k: (ORDER.index(short(k[0])), place[k]))
-target = lambda k: OUT_DECODE if k[0] == DECODE else OUT
 name = lambda k: short(k[0]) + '_' + k[1]
 
 
-def make(out, title):
+def make(rule, main, decode, out, title):
+    target = lambda k: decode if k[0] == DECODE else main
     used = {}
 
     def alias(p):
-        p = ANSWER if p == MAY else p
+        p = rule if p == MAY else p
         words = relpath(p, BASE)[:-5].replace('/', '_').split('_')
         return used.setdefault(p, 'In' + ''.join(w.capitalize() for w in words if w not in ('proofs', '..')))
 
     def put(k):
-        return name(k) if target(k) == out else alias(OUT) + '.' + name(k)
+        return name(k) if target(k) == out else alias(main) + '.' + name(k)
 
     parts = []
     for k in took_list:
@@ -107,14 +109,15 @@ def make(out, title):
     print(out, len(parts))
 
 
-make(OUT, '''# A turn that reads the answer of the host
-# ========================================
+for rule, main, decode, does, may in KINDS:
+    make(rule, main, decode, main, f'''# A turn that {does}
+# {'=' * (12 + len(does))}
 #
-# As the lemmas of ./operand.bend, ./step.bend, ./given.bend, ./does.bend, ./tests.bend, ./values.bend and ./changes.bend, for a turn that may
-# read the words 4 and 5 of control (./may_answer.bend). Made from these files by handover/tools/answers.py: run it again when one of them changes.
+# As the lemmas of ./operand.bend, ./step.bend, ./given.bend, ./does.bend, ./tests.bend, ./values.bend and ./changes.bend, for a turn that
+# {may} (./{basename(rule)}). Made from these files by handover/tools/answers.py: run it again when one of them changes.
 ''')
-make(OUT_DECODE, '''# The code of an instruction that reads the answer of the host
-# ============================================================
+    make(rule, main, decode, decode, f'''# The code of an instruction that {does}
+# {'=' * (32 + len(does))}
 #
-# As ./decode.bend, for ../../Machine/proofs/answers.bend. Made from it by handover/tools/answers.py: run it again when it changes.
+# As ./decode.bend, for ../../Machine/proofs/{basename(main)}. Made from it by handover/tools/answers.py: run it again when it changes.
 ''')

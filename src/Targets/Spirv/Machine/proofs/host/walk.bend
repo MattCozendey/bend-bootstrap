@@ -832,7 +832,7 @@ def asked.if(b: Bool, +m: Mm.Buffers, +most: U32, +u: Mm.Buffers, +hh: {Md.Has.h
     case True{} Tuple{o, _}:
       Inl{o}
     case False{} Tuple{o, Tuple{+n, Tuple{+x, g}}}:
-      Inr{(o, lt.of(U32.is_lt(Sv.Spirv.control(m, 3), 3), Maybe.map(&2, Mm.Buffer, Mm.Buffers, +b => Sv.Spirv.with_pages(m, Sv.Spirv.control(m, 3), b, Sv.Spirv.grown(x, Sv.Spirv.pages(b), n, most)), Mm.Buffers.at(m, Sv.Spirv.control(m, 3))), u, (%Md.granted.host(m, Sv.Spirv.control(m, 3), n, x, most, hh) : {_ == Some{u} : Maybe<&2, Mm.Buffers>}; g)))}
+      Inr{(o, lt.of(U32.is_lt(Sv.Spirv.control(m, 3), 3), Maybe.map(&2, Mm.Buffer, Mm.Buffers, +b => Sv.Spirv.with_pages(m, Sv.Spirv.control(m, 3), b, Sv.Spirv.grown(x, Sv.Spirv.pages(b), n, Md.Cap(most))), Mm.Buffers.at(m, Sv.Spirv.control(m, 3))), u, (%Md.granted.cap(m, Sv.Spirv.control(m, 3), n, x, most, hh) : {_ == Some{u} : Maybe<&2, Mm.Buffers>}; g)))}
 
 # LEMMA asked: when there is a host, between two such states the machine asks for nothing (0), or for pages (4) of one of the buffers 0, 1 and 2
 def asked(+m: Mm.Buffers, +most: U32, +u: Mm.Buffers, +hh: {Md.Has.host(most) == True{} : Bool}, h: Host(m, most, u)) -> Asked(m):

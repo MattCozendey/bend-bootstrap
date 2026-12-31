@@ -189,12 +189,12 @@ def first(ok: Bool, +p: Nat, +c: Md.Cfg, +most: U32, k: May.Case(Su.Step(c, most
       (e1, (%Equal.sym(N.Halfs(), Cfg.push(c, Md.Step(c, most)), Nil{}, push.no(c, most, e)) : {List.append(&2, N.Half, _, Pushes(p, Md.Step(c, most), most)) == Nil{} : N.Halfs()};
         (%b : {Pushes(p, _, most) == Nil{} : N.Halfs()}; e2)))
 
-def none(k: Nat, +c: Md.Cfg, +most: U32, h: Sound(Qu.Steps(k, c, most))) -> None.pushed(k, c, most):
+def none(k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, h: Sound(Qu.Steps(k, c, most))) -> None.pushed(k, c, most):
   match k h:
     case 0n _:
       ({==}, {==})
     case 1n++p h0:
-      first(Qu.Cfg.other(c), p, c, most, May.step.case(c, most), {==}, h0, +d => g => none(p, d, most, g))
+      first(Qu.Cfg.other(c), p, c, most, May.step.case(c, most, pl), {==}, h0, +d => g => none(p, d, most, pl, g))
 
 # Steps that keep a rule
 # ----------------------
@@ -273,10 +273,10 @@ def run.has(x: Maybe<&2, U32>, +k: Bool, +y: Bool, +d: Md.Cfg, +q: Ru.Rule, h: {
     case None{}:
       {==}
 
-def push.has(c: Md.Cfg, +d: Md.Cfg, +q: Ru.Rule, h: {Ru.Guard(q, c, d) == True{} : Bool}) -> {All.has(Cfg.push(c, d), q) == True{} : Bool}:
+def push.has(c: Md.Cfg, +d: Md.Cfg, +q: Ru.Rule, +most: U32, h: {Ru.Guard(q, c, d, most) == True{} : Bool}) -> {All.has(Cfg.push(c, d), q) == True{} : Bool}:
   match c:
-    case Md.Cfg.on{+vs, +m, _, _}:
-      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), Ru.Vars.may(q, vs, m), d, q, h)
+    case Md.Cfg.on{+vs, +m, _, +r}:
+      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), Ru.Vars.may(q, vs, Su.Turn.sees(vs, m, r, most)), d, q, h)
     case Md.Cfg.end{_}:
       {==}
     case Md.Cfg.bad{}:
@@ -288,4 +288,4 @@ def within(k: Nat, +q: Ru.Rule, +c: Md.Cfg, +most: U32, h: {Kt.Steps.kept(q, k, 
       {==}
     case 1n++p +h0:
       +d = Md.Step(c, most)
-      all.add(Cfg.push(c, d), Pushes(p, d, most), q, push.has(c, d, q, K.and.l(Ru.Guard(q, c, d), Kt.Steps.kept(q, p, d, most), h0)), within(p, q, d, most, K.and.r(Ru.Guard(q, c, d), Kt.Steps.kept(q, p, d, most), h0)))
+      all.add(Cfg.push(c, d), Pushes(p, d, most), q, push.has(c, d, q, most, K.and.l(Ru.Guard(q, c, d, most), Kt.Steps.kept(q, p, d, most), h0)), within(p, q, d, most, K.and.r(Ru.Guard(q, c, d, most), Kt.Steps.kept(q, p, d, most), h0)))

@@ -4047,7 +4047,7 @@ def GrowStep5(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +gs_r: List<&2,
           Sigma<&2, &1, List<&2, Maybe<&2, Nat>>, gs2 =>
             Ce.P2T(
               K.P2(Gw.GrantsKept(Sp.grants(io), gs2),
-                K.P2(Ic.OpenAllTrue(Md.Has.host(most), Sp.grants(io), oks1),
+                K.P2(Ic.OpenAllTrue(Md.Says(most), Sp.grants(io), oks1),
                   Step5(ru, bound, n, top, ws2, gs_r, pg2, Nt.Wds.snoc(vs, w_out), cs, bank, r, c, m, acc, Sp.Streams{gs2, Sp.inputs(io), Sp.replies(io)}, most))),
               @+tail: List<&2, Bool> ->
                 {mk(List.append(&2, Bool, oks1, tail)) == Nt.Made{w_out, Nt.State{ws2, gs_r, pg2, Md.Max(most), tail}} : Nt.Made})>>>>>

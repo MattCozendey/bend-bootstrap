@@ -231,8 +231,15 @@ def open_all_true.nil.go(h: Bool, g: Bool) -> Bool.pick(Data, h, Bool.pick(Data,
     case True{} False{}: Unit{}
     case False{} _: Unit{}
 
-def open_all_true.nil(+most: U32, +gs: List<&2, Maybe<&2, Nat>>) -> Ic.OpenAllTrue(Md.Has.host(most), gs, Nil{}):
-  open_all_true.nil.go(Md.Has.host(most), Sv.Spirv.grants(gs))
+def open_all_true.nil.by(w: Maybe<&2, Bool>, +gs: List<&2, Maybe<&2, Nat>>) -> Ic.OpenAllTrue(w, gs, Nil{}):
+  match w:
+    case None{}:
+      Unit{}
+    case Some{h}:
+      open_all_true.nil.go(h, Sv.Spirv.grants(gs))
+
+def open_all_true.nil(+most: U32, +gs: List<&2, Maybe<&2, Nat>>) -> Ic.OpenAllTrue(Md.Says(most), gs, Nil{}):
+  open_all_true.nil.by(Md.Says(most), gs)
 
 def open_all_true.one.go(g: Bool, +gs: List<&2, Maybe<&2, Nat>>, +b: Bool,
   eg: {Sv.Spirv.grants(gs) == g : Bool},
@@ -7717,7 +7724,7 @@ def GrowStep5(+bound: Nat, +n: Re.Nums, +top: Nat, +gs_r: List<&2, Nt.Wd>, +vs: 
           Sigma<&2, &1, List<&2, Maybe<&2, Nat>>, gs2 =>
             Ce.P2T(
               K.P2(Gw.GrantsKept(Sp.grants(io), gs2),
-                K.P2(Ic.OpenAllTrue(Md.Has.host(most), Sp.grants(io), oks1),
+                K.P2(Ic.OpenAllTrue(Md.Says(most), Sp.grants(io), oks1),
                   Step5(bound, n, top, ws2, gs_r, pg2, Nt.Wds.snoc(vs, w_out), cs, bank, r, c, m, acc, Sp.Streams{gs2, Sp.inputs(io), Sp.replies(io)}, most))),
               @+tail: List<&2, Bool> ->
                 {mk(List.append(&2, Bool, oks1, tail)) == Nt.Made{w_out, Nt.State{ws2, gs_r, pg2, Md.Max(most), tail}} : Nt.Made})>>>>>
@@ -7836,10 +7843,19 @@ def grow.open_true.by(h: Bool, in_b: Bool, gr_b: Bool, +gs: List<&2, Maybe<&2, N
     case False{} True{} _ _ og0: (og0, Unit{})
     case False{} False{} _ _ _: Unit{}
 
+def grow.open_true.kind(w: Maybe<&2, Bool>, +in_b: Bool, +gr_b: Bool, +gs: List<&2, Maybe<&2, Nat>>, +pg0: Nat, +xv: Nat, +most: U32,
+  +ein: {Nat.is_le(Nat.add(xv, pg0), Md.Max(most)) == in_b : Bool}, og: Gw.OpenGrew.by(w, gs, pg0, xv, most, gr_b)) ->
+  Ic.OpenAllTrue(w, gs, Bool.pick(List<&2, Bool>, in_b, [gr_b], Nil{})):
+  match w og:
+    case None{} _:
+      Unit{}
+    case Some{h} og0:
+      grow.open_true.by(h, in_b, gr_b, gs, pg0, xv, most, ein, og0)
+
 def grow.open_true(+in_b: Bool, +gr_b: Bool, +gs: List<&2, Maybe<&2, Nat>>, +pg0: Nat, +xv: Nat, +most: U32,
   +ein: {Nat.is_le(Nat.add(xv, pg0), Md.Max(most)) == in_b : Bool}, og: Gw.OpenGrew(gs, pg0, xv, most, gr_b)) ->
-  Ic.OpenAllTrue(Md.Has.host(most), gs, Bool.pick(List<&2, Bool>, in_b, [gr_b], Nil{})):
-  grow.open_true.by(Md.Has.host(most), in_b, gr_b, gs, pg0, xv, most, ein, og)
+  Ic.OpenAllTrue(Md.Says(most), gs, Bool.pick(List<&2, Bool>, in_b, [gr_b], Nil{})):
+  grow.open_true.kind(Md.Says(most), in_b, gr_b, gs, pg0, xv, most, ein, og)
 def grow.in_split(+b: Bool, in_lim: Bool, grew: Bool, +b1: Nat, +n: Re.Nums, +top: Nat,
   +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +xv: Nat, +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +kc2: U32, +acc: U32,

@@ -52,6 +52,17 @@ def change(m,k,p):
         p=p[:h]+q+p[h+len(t):]; i=x.end()
         p=re.sub(r'(?m)^  ins: An\.step_Ins',r'  +ins: An.step_Ins',p)
     if m=='grow':
+        # a turn that reads how many pages there are
+        if k in('TurnQ','ask.turn'): p=p.replace('Pa.step_Turns(','Qr.Turns.pages(ru, ').replace('S.Turns(','Qr.Turns(ru, ')
+        p=p.replace('Pa.tests_turn(1, ','Qo.less.pages(ru, ')
+        i=0
+        while True:
+            x=re.compile(r'(?<![\w.])Pa\.does_(none|one)\(').search(p,i)
+            if not x: break
+            a,j=args(p,x.end()-1); ins=a[25 if x[1]=='none' else 26]; call=p[x.start():j+1]
+            w=', '.join([a[13],a[2],a[3],a[0]]+a[7:13]); ats=[y.start() for y in re.finditer(r'(?<![\w.])'+re.escape(ins)+r'(?![\w.])',call)][0]
+            q='(Qr.fine.pages(ru, '+', '.join(a[:14])+f', {ins}, ({{==}}, {{==}})), '+call[:ats]+f'Qr.pages.plain(Qr.Rule.zo(ru), {w}, {ins})'+call[ats+len(ins):]+')'
+            p=p[:x.start()]+q+p[j+1:]; i=x.start()+len(q)
         p=p.replace('def step.val.scratch.put(+op: U32, ','def step.val.scratch.put(+op: U32, +oo: Qr.Calm(op), ')
         p=re.sub(r'(?<!def )(?<![\w.])step\.val\.scratch\.put\((\d+), ',r'step.val.scratch.put(\1, ({==}, {==}), ',p)
     if m=='exp':
@@ -270,20 +281,20 @@ ST='Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev))'
 POST[('ins_turns','Way')]=swap(('{May.Steps.may(k, '+ST+', I.Env.most(ev)) == True{} : Bool})','K.P2({May.Steps.may(k, '+ST+', I.Env.most(ev)) == True{} : Bool}, '+KEPT%('k','I.Env.qs(ev)','I.Env.most(ev)')+'))'))
 D_='Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev))'
 ON='Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, I.Env.xs(ev), I.Env.qs(ev)}}'
-POST[('ins_turns','steps')]=swap(
- (D_+', {==},\n    (%hx',D_+', {==},\n    Kt.sure(Iq.Host(nr), k, '+ST+', I.Env.most(ev), '+D_+', {==}, %hx'),
- ('   May.sure.may(k,','   (May.sure.may(k,'),
- ('(%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), k, '+ST+', I.Env.most(ev)), '+ON+', h) : May.Sound(_); {==})))',
-  '(%Equal.sym(Md.Cfg, Sl0.Steps(k, '+ST+', I.Env.most(ev)), '+ON+', Kt.sure(Iq.Host(nr), k, '+ST+', I.Env.most(ev), '+ON+', {==}, h)) : May.Sound(_); {==})),\n    Kt.kept(Iq.Host(nr), k, '+ST+', I.Env.most(ev), (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), k, '+ST+', I.Env.most(ev)), '+ON+', h) : May.Sound(_); {==}))))'))
-POST[('ins_turns','Fails')]=swap((', +most: U32)',', +most: U32, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), +qs: Md.Bytes())'),('Sigma<&2, &2, Nat, b => ','Sigma<&2, &2, Nat, b0 => '),
- ('{Md.Step(Md.Cfg.on{ws, m, b, r}, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg}','K.P2({Md.Step(Md.Cfg.on{ws, m, b0, r}, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg}, '+KEPT%('k','qs','most')+')'))
-FA=('I.Env.most(ev))>','I.Env.most(ev), b, ts, gs, I.Env.qs(ev))>')
-POST[('ins_turns','Ends')]=swap(FA)
-POST[('ins_turns','trap.walk')]=swap((', {==}, on), hq)',', {==}, Kt.sure(Iq.Host(nr), j, '+ST+', I.Env.most(ev), c, {==}, on)), hq)'))
+HO='Iq.Host(nr)'; MO='I.Env.most(ev)'; MAY='{May.Steps.may(k, '+ST+', '+MO+') == True{} : Bool}'
+def sound(steps,d,e): return '(%Equal.sym(Md.Cfg, '+steps+', '+d+', '+e+') : May.Sound(_); {==})'
+def same(k,c,m,d,e): return f'Kt.sure({HO}, {k}, {c}, {m}, pl, {d}, {{==}}, {e})'
+POST[('ins_turns','steps')]=swap((MAY+')','K.P2('+MAY+', '+KEPT%('k','I.Env.qs(ev)',MO)+'))'),
+ ('pl, '+D_+', {==}, e)','pl, '+D_+', {==}, '+same('k',ST,MO,D_,'e')+')'),
+ ('      May.sure.may(k,','      (May.sure.may(k,'),
+ (sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+')))',sound('Sl0.Steps(k, '+ST+', '+MO+')',D_,same('k',ST,MO,D_,'e'))+'),\n        Kt.kept('+HO+', k, '+ST+', '+MO+', pl, '+sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+'))))'))
+END='{Md.Step(%s, most) == stop : Md.Cfg}'
+def kept_end(c,k,b): return 'K.P2('+END%c+', '+(KEPT%(k,'I.Env.qs(ev)','most')).replace('Hw.Start(vs, v, b,','Hw.Start(vs, v, '+b+',')+')'
+POST[('ins_turns','Lost')]=swap((END%'Md.Cfg.on{ws, m, b, r}',kept_end('Md.Cfg.on{ws, m, b, r}','k','b0')))
+POST[('ins_turns','trap.walk')]=swap(('pl, c, {==}, on)','pl, c, {==}, '+same('j',ST,MO,'c','on')+')'))
 CO='Md.Cfg.on{ws, w, b2, r}'
-POST[('ins_turns','ends.trap')]=swap(FA,('+on))))))), +fin','+on))))))), +fin'),('    May.free(1n,','    (May.free(1n,'),
- ('stop, {==}, (%on','stop, {==}, Kt.sure(Iq.Host(nr), 1n, '+CO+', most, stop, {==}, %on'),
- ('; fin))))))))))','; fin)))),\n    Kt.kept(Iq.Host(nr), j, c0, most, (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), j, c0, most), '+CO+', on) : May.Sound(_); {==})))))))))'))
+POST[('ins_turns','ends.trap')]=swap((END%CO,kept_end(CO,'j','b')),
+ ('May.free(1n, '+CO+', most, pl, stop, {==}, last)','(May.free(1n, '+CO+', most, pl, stop, {==}, '+same('1n',CO,'most','stop','last')+'), Kt.kept('+HO+', j, c0, most, pl, '+sound('Sure.Steps('+HO+', j, c0, most)',CO,'on')+'))'))
 
 # The end of a dispatch asks as it should (Asks.fine of host/rule.bend): nz says it with no question open. A question to the host has it as the premise gap
 GAP=[('host_step',k) for k in ('host.serve.over','host.serve.woke','host.serve')]
@@ -299,6 +310,9 @@ for k,p in R['grow'][1].items():
         i=p.find('Hs.host.serve(',i)
         if i<0: break
         a,j=args(p,i+len('Hs.host.serve')); p=p[:j]+f', Qr.asked.pages({a[3]}, {a[9]}, nz, Qo.buf.asks(fl))'+p[j:]; i+=9
+    # a question for pages of the memory
+    i=p.find('Hs.host.serve.over(')
+    if i>=0: a,j=args(p,i+len('Hs.host.serve.over')); p=p[:j]+f', Qr.asked.pages({a[6]}, {a[12]}, nz, {{==}})'+p[j:]
     R['grow'][1][k]=p
 def overs(p):
     'the last argument of each Qr.over'

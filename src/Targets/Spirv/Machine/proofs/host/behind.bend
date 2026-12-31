@@ -16,7 +16,7 @@ import ../checks.bend as Ck
 import ../together.bend as T
 import ../touched.bend as To
 import ../writes.bend as W
-import ../may_answer.bend as My
+import ../may_loose.bend as My
 import ../left.bend as Lf
 import ./model.bend as M
 import ./serve.bend as Sr
@@ -327,7 +327,7 @@ def serve.low(b0: Bool, b1: Bool, b2: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +t
     case True{} True{} False{}:
       ask(Sv.Spirv.said(m, a, n), m, ts, gs, xs, qs, two, j, r, p, s)
     case False{} False{} True{}:
-      next.if(M.Granted(m, a, n, Sv.Spirv.answer(gs), most), M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}, two, j, r, p, granted(M.Has.host(most), m, a, n, Sv.Spirv.answer(gs), most, two, j, r, p, s))
+      next.if(M.Granted(m, a, n, Sv.Spirv.answer(gs), most), M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}, two, j, r, p, granted(M.Has.host(most), m, a, n, Sv.Spirv.answer(gs), M.Cap(most), two, j, r, p, s))
     case True{} False{} True{}:
       Unit{}
     case False{} True{} True{}:
@@ -370,7 +370,7 @@ def step.word(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +
     case False{}:
       %Equal.sym(M.Cfg, M.Step.on(Some{U32{w}}, vs, m, b, q, most), M.Turn(b, vs, m, q), Tu.another(w, vs, m, b, q, most, e)) : Keep(_, two, j, r)
       turn(b, vs, m, q, two, j, r, p, s, y,
-        (%K.p2.snd({Su.Step.on(Some{U32{w}}, vs, m, b, q, most) == Su.Turn.if(Su.Turn.may(vs, m, q), M.Turn(b, vs, m, q)) : M.Cfg}, {Hm.Run.may(Some{U32{w}}, vs, m, q) == Su.Turn.may(vs, m, q) : Bool}, Hm.another(w, vs, m, b, q, most, e)) : Yes(_); f))
+        (%Hm.run.word(w, vs, m, q, e) : Yes(_); f))
 
 def step.on(x: Maybe<&2, U32>, +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +q: M.Rest, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +y: Size(vs, two), +f: Yes(Hm.Run.may(x, vs, m, q))) -> Keep(M.Step.on(x, vs, m, b, q, most), two, j, r):
   match x f:

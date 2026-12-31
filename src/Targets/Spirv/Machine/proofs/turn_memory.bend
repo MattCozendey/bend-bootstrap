@@ -12,6 +12,7 @@ import ./may_memory.bend as My
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./operand_memory.bend as Om
 import ./answers.bend as An
+import ./pages.bend as Pa
 import ./together.bend as T0
 
 # GENERATED from step.bend by handover/tools/ruled/memory.py: the same for the words of the memory (./may_memory.bend)
@@ -35,6 +36,13 @@ def Ins.answer(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U3
       K.P2(K.P2({U32.and(c, 255) == n : U32}, K.P2({O.Right(c, 12n) == e : U32}, K.P2({U32.and(O.Right(c, 8n), 3) == O.Mode.number(p) : U32}, {U32.and(O.Right(c, 10n), 3) == O.Mode.number(q) : U32}))),
         K.P2(K.P2(An.operand_Arg(p, a, e, pc, fp, m, xl, xh), Om.Arg.fine(p, zo, e)), K.P2(An.operand_Arg(q, b, e, pc, fp, m, yl, yh), Om.Arg.fine(q, zo, e)))))>>>>>
 
+# the instruction of a turn that may read how many pages there are
+def Ins.pages(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32) -> Data:
+  Sigma<&2, &2, U32, c => Sigma<&2, &2, U32, a => Sigma<&2, &2, U32, b => Sigma<&2, &2, O.Mode, p => Sigma<&2, &2, O.Mode, q =>
+    K.P2(K.P2(F.At(m, 3, pc, c), K.P2(F.At(m, 3, U32.add(pc, 1), a), K.P2(F.At(m, 3, U32.add(pc, 2), b), F.At(m, 3, U32.add(pc, 3), d)))),
+      K.P2(K.P2({U32.and(c, 255) == n : U32}, K.P2({O.Right(c, 12n) == e : U32}, K.P2({U32.and(O.Right(c, 8n), 3) == O.Mode.number(p) : U32}, {U32.and(O.Right(c, 10n), 3) == O.Mode.number(q) : U32}))),
+        K.P2(K.P2(Pa.operand_Arg(p, a, e, pc, fp, m, xl, xh), Om.Arg.fine(p, zo, e)), K.P2(Pa.operand_Arg(q, b, e, pc, fp, m, yl, yh), Om.Arg.fine(q, zo, e)))))>>>>>
+
 def ins.got(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Ins(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Ins.got(zo, m, pc, fp, n, e, d, xl, xh, yl, yh):
   (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, zx), (y, zy))))))))) = i
   (c, (a, (b, (p, (q, (h, (g, ((Om.got(p, a, e, pc, fp, m, xl, xh, x), zx), (Om.got(q, b, e, pc, fp, m, yl, yh, y), zy)))))))))
@@ -42,6 +50,10 @@ def ins.got(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, 
 def answer.got(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Ins.answer(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Ins.got(zo, m, pc, fp, n, e, d, xl, xh, yl, yh):
   (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, zx), (y, zy))))))))) = i
   (c, (a, (b, (p, (q, (h, (g, ((Om.got.answer(p, a, e, pc, fp, m, xl, xh, x), zx), (Om.got.answer(q, b, e, pc, fp, m, yl, yh, y), zy)))))))))
+
+def pages.got(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Ins.pages(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Ins.got(zo, m, pc, fp, n, e, d, xl, xh, yl, yh):
+  (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, zx), (y, zy))))))))) = i
+  (c, (a, (b, (p, (q, (h, (g, ((Om.got.pages(p, a, e, pc, fp, m, xl, xh, x), zx), (Om.got.pages(q, b, e, pc, fp, m, yl, yh, y), zy)))))))))
 
 def Op.memory(+zo: Ck.Rule, +n: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m: Mm.Buffers, +run: U32, +left: U32, +pa: U32, +pb: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32) -> Data:
   My.Fine(zo, Ma.Ops.cases(Ma.Ops.all()), U32.and(n, 127), 0, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, n, e, pa, pb, d, xl, xh, yl, yh, xl, xh, 0, fp, ok, u, w, fs, fe, fm], m)

@@ -70,13 +70,17 @@ def AllFalse(bs: List<&2, Bool>) -> Data:
     case Con{b, rest}:
       K.P2({b == False{} : Bool}, AllFalse(rest))
 
-# What the host says to the requests for pages: yes to all, when it grants all. A lane without a host gets a no each time
-def OpenAllTrue(+w: Bool, +gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>) -> Data:
-  Bool.pick(Data, w, Bool.pick(Data, Sv.Spirv.grants(gs), AllTrue(oks), Unit), AllFalse(oks))
+# What the host says to the requests for pages: yes to all, when it grants all. A lane without a host gets a no each time. w: Md.Says of the host
+def OpenAllTrue(w: Maybe<&2, Bool>, +gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>) -> Data:
+  match w:
+    case None{}:
+      Unit
+    case Some{h}:
+      Bool.pick(Data, h, Bool.pick(Data, Sv.Spirv.grants(gs), AllTrue(oks), Unit), AllFalse(oks))
 
 # a call that takes more steps made no request so far: the host still has those of qs
-# w: whether there is a host; max: the most pages of the state
-def CallMore(+w: Bool, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+# w: Md.Says of the host; max: the most pages of the state
+def CallMore(+w: Maybe<&2, Bool>, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
   +pg: Nat, +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(OpenAllTrue(w, gs, oks),
     K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, max, oks}, fs) == Nt.Res.more{} : Nt.Res},

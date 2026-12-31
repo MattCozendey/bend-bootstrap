@@ -3,7 +3,7 @@
 ZO='Qr.Rule.zo(ru)'
 KEEP={('exp','GiveTurn'),('exp','give.turn.plain'),('ops_base','OpTurn'),('ops_base','plain.turn'),('exp','base.test.turn'),('exp','test.op.turn'),('ins_step','arg_dest.d_one'),('ins_step','arg_dest.d_both')} # these stay as they are: what they say has the instruction without the rule
 STEP='src/Targets/Spirv/Machine/proofs/step.bend'; OPERAND='src/Targets/Spirv/Machine/proofs/operand.bend'
-ANSWERS='src/Targets/Spirv/Machine/proofs/answers.bend'
+ANSWERS={'src/Targets/Spirv/Machine/proofs/answers.bend':'answer','src/Targets/Spirv/Machine/proofs/pages.bend':'pages'}
 HOLD={('exp','RefMatch'),('control','RefVal')}
 CKF=('Nt.Exp.run','Nt.Exp.runs','Nt.Exp.load.run','Nt.Exp.field.if','Nt.Exp.field.run','Nt.Exp.byte.run','Nt.Mem.load','Nt.Mem.byte')
 NOCK={'mem.load.decode','mem.byte.decode.place','asked.some','asked.some.by'} # these keep the run of Native without the rule, and those that say that a word is well counted
@@ -13,7 +13,7 @@ def touches(m,k):
     if (m,k) in HOLD: return True
     for w in set(TOK.findall(R[m][1][k])):
         a,_,r=w.partition('.'); q=AL[m].get(a)
-        if (q==STEP and r=='Ins') or (q==OPERAND and r=='Arg') or (q==ANSWERS and r=='step_Ins'): return True
+        if (q==STEP and r=='Ins') or (q==OPERAND and r=='Arg') or (q in ANSWERS and r=='step_Ins'): return True
         if w in CKF and m in('exp','exp_wits','ins_step') and (m,k) in CK: return True
     return False
 def touch_text(m,k,p):
@@ -21,7 +21,7 @@ def touch_text(m,k,p):
     if (m,k) in KEEP or m in INS: return p
     for a,q in AL[m].items():
         if q==STEP: p=re.sub(r'(?<![\w.])'+a+r'\.Ins\(','Mt.Ins('+ZO+', ',p)
-        if q==ANSWERS: p=re.sub(r'(?<![\w.])'+a+r'\.step_Ins\(','Mt.Ins.answer('+ZO+', ',p); p=re.sub(r'(?<![\w.])'+a+r'\.operand_Arg\((\w+), ',r'Qo.Arg.answer(\1, '+ZO+', ',p)
+        if q in ANSWERS: p=re.sub(r'(?<![\w.])'+a+r'\.step_Ins\(','Mt.Ins.'+ANSWERS[q]+'('+ZO+', ',p); p=re.sub(r'(?<![\w.])'+a+r'\.operand_Arg\(([a-z]\w*), ',r'Qo.Arg.'+ANSWERS[q]+r'(\1, '+ZO+', ',p)
         if q==OPERAND: p=re.sub(r'(?<![\w.])'+a+r'\.Arg\(('+(r'O\.Mode\.\w+\{\}|' if m in('control','decode') else '')+r'[a-z]\w*), ',r'Qo.Arg(\1, '+ZO+', ',p)
     if (m,k) in CK:
         for w in CKF: p=re.sub(r'(?<![\w.])'+re.escape(w)+r'\(',w.replace('Nt.','Ck.')+'('+ZO+', ',p)
@@ -45,7 +45,7 @@ def plain_modes(m):
     for k in R[m][2]:
         p=R[m][1][k]; i=0
         while True:
-            x=re.compile(r'(?<![\w.])(?:De\.instr|Dec\.decode_instr)\(').search(p,i)
+            x=re.compile(r'(?<![\w.])(?:De\.instr|De[cp]\.decode_instr)\(').search(p,i)
             if not x: break
             a,j=args(p,x.end()-1)
             for q,h in((-12,-2),(-11,-1)):
