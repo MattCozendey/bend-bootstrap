@@ -392,3 +392,101 @@ def seq(+a: Sh.Code, +d: Sh.Code, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, 
     {Me.Code.run(Sh.Code.if{Sh.Exp.k{1}, a, Sh.Code.end{}, d}, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, ws, cs) : Maybe<&2, Me.St>}:
   %Equal.sym(Maybe<&2, Me.St>, Me.Code.run(a, n, 0, 0, vs, bs), Some{Me.St{ws, cs}}, h) : {Me.St.then(_, us => ds => Me.Code.run(d, n, 0, 0, us, ds)) == Me.Code.run(d, n, 0, 0, ws, cs) : Maybe<&2, Me.St>}
   {==}
+
+# a write to a buffer
+def put(+b: U32, +at: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Sets(), +vs: List<&2, U32>, +bs: Mm.Buffers, +j: U32, +x: U32, +cs: Mm.Buffers, +r: Room(vs), +g: Yes(Sets.ok(us)),
+    h: {Ev(at, n, us, vs, bs) == Some{j} : Maybe<&2, U32>}, k: {Ev(e, n, us, vs, bs) == Some{x} : Maybe<&2, U32>}, w: {Me.Write(bs, b, j, x) == Some{cs} : Maybe<&2, Mm.Buffers>}) ->
+    {Me.Code.run(Sh.Code.put{b, at, e, d}, n, 0, 0, Puts(us, vs), bs) == Me.Code.run(d, n, 0, 0, Puts(us, vs), cs) : Maybe<&2, Me.St>}:
+  +vz = Puts(us, vs)
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(at, n, vz, bs), Some{j}, Equal.trans(Maybe<&2, U32>, Me.Exp.eval(at, n, vz, bs), Ev(at, n, us, vs, bs), Some{j}, ev(at, n, us, vs, bs, r, g), h)) :
+    {Maybe.bind(&2, U32, Me.St, _, +i => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e, n, vz, bs), y => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, i, y), ds => Me.Code.run(d, n, 0, 0, vz, ds)))) == Me.Code.run(d, n, 0, 0, vz, cs) : Maybe<&2, Me.St>}
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, n, vz, bs), Some{x}, Equal.trans(Maybe<&2, U32>, Me.Exp.eval(e, n, vz, bs), Ev(e, n, us, vs, bs), Some{x}, ev(e, n, us, vs, bs, r, g), k)) :
+    {Maybe.bind(&2, U32, Me.St, _, y => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, y), ds => Me.Code.run(d, n, 0, 0, vz, ds))) == Me.Code.run(d, n, 0, 0, vz, cs) : Maybe<&2, Me.St>}
+  %Equal.sym(Maybe<&2, Mm.Buffers>, Me.Write(bs, b, j, x), Some{cs}, w) : {Maybe.bind(&2, Mm.Buffers, Me.St, _, ds => Me.Code.run(d, n, 0, 0, vz, ds)) == Me.Code.run(d, n, 0, 0, vz, cs) : Maybe<&2, Me.St>}
+  {==}
+
+# values that were only read are as they were
+def but.known(+us: Sets(), +kn: Sets(), +ks: List<&2, U32>, +vs: List<&2, U32>, +r: Room(vs), +h: Has.all(kn, vs), +g: Yes(Sets.ok(us)), +a: Yes(Sets.of(us, ks))) -> Bt.Vars.but(ks, vs, Puts(us, Puts(kn, vs))):
+  %Equal.sym(List<&2, U32>, Puts(kn, vs), vs, selfs(kn, vs, h)) : Bt.Vars.but(ks, vs, Puts(us, _))
+  but(us, ks, vs, r, g, a)
+
+# Known values in one list
+# ------------------------
+
+def And.more(us: Sets(), ws: Sets()) -> Sets():
+  match us:
+    case Nil{}:
+      ws
+    case Con{x, rest}:
+      Con{x, And.more(rest, ws)}
+
+def has.more(us: Sets(), +ws: Sets(), +vs: List<&2, U32>, h: Has.all(us, vs), g: Has.all(ws, vs)) -> Has.all(And.more(us, ws), vs):
+  match us h:
+    case Nil{} _:
+      g
+    case Con{Known{+i, +x}, +rest} Tuple{a, b}:
+      (a, has.more(rest, ws, vs, b, g))
+
+# none of the names of us is in ks
+def Sets.not(us: Sets(), +ks: List<&2, U32>) -> Data:
+  match us:
+    case Nil{}:
+      Unit
+    case Con{Known{i, _}, rest}:
+      K.P2({Bt.Numbers.has(ks, i) == False{} : Bool}, Sets.not(rest, ks))
+
+# what a run did not set is still known
+def keep.one(+ks: List<&2, U32>, +vs: List<&2, U32>, +ws: List<&2, U32>, +i: U32, +x: U32, b: Bt.Vars.but(ks, vs, ws), h: Bt.Vars.has(vs, i, x), n: {Bt.Numbers.has(ks, i) == False{} : Bool}) -> Bt.Vars.has(ws, i, x):
+  Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, i, 0), Me.At(U32, vs, i, 0), Some{x}, b(i)(n), h)
+
+# what the list us says of the new variables
+def Looks(want: Sets(), +us: Sets(), +vs: List<&2, U32>) -> Data:
+  match want:
+    case Nil{}:
+      Unit
+    case Con{Known{+i, +x}, rest}:
+      K.P2({Look(us, vs, i) == Some{x} : Maybe<&2, U32>}, Looks(rest, us, vs))
+
+def looks(want: Sets(), +us: Sets(), +vs: List<&2, U32>, +r: Room(vs), +g: Yes(Sets.ok(us)), h: Looks(want, us, vs)) -> Has.all(want, Puts(us, vs)):
+  match want h:
+    case Nil{} _:
+      Unit{}
+    case Con{Known{+i, +x}, +rest} Tuple{a, b}:
+      (knows(us, vs, i, x, r, g, a), looks(rest, us, vs, r, g, b))
+
+# known values that a run did not set, none of its names is one of kp
+def keep(kp: Sets(), +us: Sets(), +ks: List<&2, U32>, +vs: List<&2, U32>, +r: Room(vs), +g: Yes(Sets.ok(us)), +a: Yes(Sets.of(us, ks)), h: Has.all(kp, vs), n: Sets.not(kp, ks)) -> Has.all(kp, Puts(us, vs)):
+  match kp h n:
+    case Nil{} _ _:
+      Unit{}
+    case Con{Known{+i, +x}, +rest} Tuple{b, c} Tuple{+m, o}:
+      (Equal.trans(Maybe<&2, U32>, Me.At(U32, Puts(us, vs), i, 0), Me.At(U32, vs, i, 0), Some{x}, Equal.trans(Maybe<&2, U32>, Me.At(U32, Puts(us, vs), i, 0), Look(us, vs, i), Me.At(U32, vs, i, 0), look(us, vs, i, r, g), look.but(us, ks, vs, i, a, m)), b),
+        keep(rest, us, ks, vs, r, g, a, c, o))
+
+def keep.known(+kp: Sets(), +us: Sets(), +kn: Sets(), +ks: List<&2, U32>, +vs: List<&2, U32>, +r: Room(vs), +k: Has.all(kn, vs), +g: Yes(Sets.ok(us)), +a: Yes(Sets.of(us, ks)), +h: Has.all(kp, vs), +n: Sets.not(kp, ks)) -> Has.all(kp, Puts(us, Puts(kn, vs))):
+  %Equal.sym(List<&2, U32>, Puts(kn, vs), vs, selfs(kn, vs, k)) : Has.all(kp, Puts(us, _))
+  keep(kp, us, ks, vs, r, g, a, h, n)
+
+# fewer names than ks are changed
+def Among(ks: List<&2, U32>, +js: List<&2, U32>) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{k, rest}:
+      Bool.and(Bt.Numbers.has(js, k), Among(rest, js))
+
+def among(ks: List<&2, U32>, +js: List<&2, U32>, +i: U32, +a: Yes(Among(ks, js)), +h: {Bt.Numbers.has(js, i) == False{} : Bool}) -> {Bt.Numbers.has(ks, i) == False{} : Bool}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      %Equal.sym(Bool, U32.is_eq(k, i), False{}, other.if(U32.is_eq(k, i), k, i, js, {==}, K.and.l(Bt.Numbers.has(js, k), Among(rest, js), a), h)) : {Bool.or(_, Bt.Numbers.has(rest, i)) == False{} : Bool}
+      among(rest, js, i, K.and.r(Bt.Numbers.has(js, k), Among(rest, js), a), h)
+
+def but.wide(+ks: List<&2, U32>, +js: List<&2, U32>, +vs: List<&2, U32>, +ws: List<&2, U32>, +a: Yes(Among(ks, js)), b: Bt.Vars.but(ks, vs, ws)) -> Bt.Vars.but(js, vs, ws):
+  +i => +h => b(i)(among(ks, js, i, a, h))
+
+# one of the known values
+def got(+us: Sets(), +vs: List<&2, U32>, +i: U32, +x: U32, +r: Room(vs), +g: Yes(Sets.ok(us)), +h: Has.all(us, vs), e: {Look(us, vs, i) == Some{x} : Maybe<&2, U32>}) -> Bt.Vars.has(vs, i, x):
+  %selfs(us, vs, h) : Bt.Vars.has(_, i, x)
+  knows(us, vs, i, x, r, g, e)

@@ -37,12 +37,12 @@ def Counted(+w: U32, +e: U32) -> U32:
   Bool.pick(U32, U32.is_eq(U32.shrn(w, 16n), U32.and(e, 65535)), w, 0)
 
 # xs is what n lanes from the number l on show in the bank b
-def Shown(xs: List<&2, U32>, +l: Nat, +bs: Mm.Buffers, +two: Nat, +b: Bool, +e: U32) -> Type:
+def Shown(xs: List<&2, U32>, +l: Nat, +bs: Mm.Buffers, +two: Nat, +b: Bool, +e: U32) -> Data:
   match xs:
     case Nil{}:
       Unit
     case Con{+x, rest}:
-      Sigma<U32, w => Slot.is(bs, two, l, Place(b, 0n), w) & {x == Counted(w, e) : U32}> & Shown(rest, 1n+l, bs, two, b, e)
+      K.P2(Sigma<&2, &2, U32, w => K.P2(Slot.is(bs, two, l, Place(b, 0n), w), {x == Counted(w, e) : U32})>, Shown(rest, 1n+l, bs, two, b, e))
 
 def Vars.has(+vs: List<&2, U32>, +i: U32, +x: U32) -> Data:
   {Me.At(U32, vs, i, 0) == Some{x} : Maybe<&2, U32>}
@@ -136,7 +136,7 @@ def Begins() -> Type:
   @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+b: Bool -> @+e: U32 -> @+w: Nat -> @+u: Nat ->
     A.Yes(Nat.is_le(w, 64n)) -> A.Yes(Nat.is_le(u, 64n)) -> Knows(vs, bs, two, l, b, e) -> Vars.has(vs, G.Vars(), Gr.U(w)) -> Vars.has(vs, Ma.Run(), 1) -> Slot.is(bs, two, 0n, Nat.add(82n, A.One(b)), Gr.U(u)) ->
       Sigma<List<&2, U32>, ws => {Me.Code.run(G.Group.slice(G.Board.begin()), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>} & Cleared(ws) &
-        Vars.has(ws, G.J(), Gr.U(Nat.min(w, u))) & Vars.but(Con{G.J(), Read.vars()}, vs, ws)>
+        Vars.has(ws, G.J(), Gr.U(Nat.min(u, w))) & Vars.but(Con{G.J(), Read.vars()}, vs, ws)>
 
 # after some passes of the loop the lane has read the board, no word of a buffer is another one, and it decides next
 def Reads() -> Type:
