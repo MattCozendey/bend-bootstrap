@@ -42,6 +42,7 @@ import ../core.bend as Sc
 import ../contract.bend as G
 import ./spirv_words.bend as W
 import ./logs_spirv.bend as Lg
+import ../../../Incremental/Engine/proofs/facts_spirv.bend as Fs
 
 # the program of the def k has the log lg, or no such side
 def Tells(+r: G.Bytes(), rt: Ed.Runtime, +kn: Bd.Known, +ds: G.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
@@ -274,7 +275,7 @@ def no.def(b: Bool, +n: Op.Seed<Ed.Runtime>, +ds: G.Book(), +s: Nt.Side, +k: Lis
       +ss = Ed.Runtime.homes(La.Start(~Tune.limits(), ~Ed.Runtime, ~Es.Obj(), ~Ed.Runtime.with, rt, 0n, ds))
       Lg.has.object(n, 0n, ds, h, {True{} == False{} : Bool}, eb, o => i =>
         K.none.some(Es.Obj(), {True{} == False{} : Bool}, o, Equal.trans(Maybe<&2, Es.Obj()>, None{}, La.Object(~Tune.limits(), ~Es.Obj(), ~C.Obj.of, 0n, ds, h), Some{o}, Equal.sym(Maybe<&2, Es.Obj()>, La.Object(~Tune.limits(), ~Es.Obj(), ~C.Obj.of, 0n, ds, h), None{}, no.object(ds, s, k, e)),
-          Po.home.made(~Tune.limits(), ~Es.Obj(), ~C.Obj.of, ~C.Bodies.homes, ~Es.Obj.names, h, o, g, t, ss, 0n, ds, Po.reached.at(~Tune.limits(), ~Es.Obj(), ~C.Obj.of, ~C.Bodies.homes, ~Es.Obj.names, g, h, o, i, g, t, ss, 0n, ds, prog.reached(g, t, ss, 0n, ds, La.the_fresh_program(~Tune.limits(), ~Ed.Runtime, ~Es.Obj(), ~Ed.Linked, ~C.Obj.of, ~C.Bodies.homes, ~Es.Obj.names, ~Ed.Runtime.homes, ~Ed.Runtime.with, ~Es.Link.none, rt, 0n, ds)))))))
+          Po.home.made(~Tune.limits(), ~Es.Obj(), ~C.Obj.of, ~C.Bodies.homes, ~Es.Obj.names, h, o, g, t, ss, 0n, ds, Po.reached.at(~Tune.limits(), ~Es.Obj(), ~C.Obj.of, ~C.Bodies.homes, ~Es.Obj.names, g, h, o, i, g, t, ss, 0n, ds, prog.reached(g, t, ss, 0n, ds, La.the_fresh_program(~Tune.limits(), ~Ed.Runtime, ~Es.Obj(), ~Ed.Linked, ~C.Obj.of, ~C.Bodies.homes, ~Es.Obj.names, ~Ed.Runtime.homes, ~Ed.Runtime.with, ~Es.Link.none, ~Fs.names.found, rt, 0n, ds)))))))
 
 def plain.tells(m: Maybe<&2, Bk.Def>, +n: Op.Seed<Ed.Runtime>, +ds: G.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, side: {Side(s) == True{} : Bool}, +e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}) ->
   Tells(Says(Maybe.map(&2, Bk.Def, Log(), d => None{}, m)), Op.Seed.runtime(Ed.Runtime, n), Op.Fresh(~Tune.limits(), 0n, ds), ds, s, k):

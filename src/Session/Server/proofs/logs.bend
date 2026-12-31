@@ -44,6 +44,7 @@ import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/Wasm/Build/proof.bend as Bup
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Incremental/Engine/proofs/wasm_after.bend as Wf
+import ../../../Incremental/Engine/proofs/prog_names.bend as Pn
 
 # A compile leaves no changes
 # ---------------------------
@@ -222,7 +223,7 @@ def has.object(+n: Op.Seed<Ob.Obj>, +f: Nat, +ds: Sp.Book(), +h: Nt.Home, -G: Ty
   go: @+o: Ob.Obj -> {G.Get(Ob.Obj, La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds), h) == Some{o} : Maybe<&2, Ob.Obj>} -> G) -> G:
   +rt = Op.Seed.runtime(Ob.Obj, n)
   +t = La.Walk.table(Ob.Obj, Bd.Book, La.Fresh.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, rt, f, ds))
-  got.some(G.Get(Ob.Obj, La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds), h), G, table.some(h, t, La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds), walk.has(n, f, ds, h, has), prog.table(La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds), t, Ob.Obj.homes(La.Start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, f, ds), Nil{}), f, ds, La.the_fresh_program(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, rt, f, ds))), go)
+  got.some(G.Get(Ob.Obj, La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds), h), G, table.some(h, t, La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds), walk.has(n, f, ds, h, has), prog.table(La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds), t, Ob.Obj.homes(La.Start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, f, ds), Nil{}), f, ds, La.the_fresh_program(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~Pn.names.found, rt, f, ds))), go)
 
 # Logs
 # ----
@@ -331,7 +332,7 @@ def no.def(b: Bool, +n: Op.Seed<Ob.Obj>, +ds: Sp.Book(), +s: Nt.Side, +k: List<&
       +ss = Ob.Obj.homes(La.Start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, 0n, ds), Nil{})
       has.object(n, 0n, ds, h, {True{} == False{} : Bool}, eb, o => i =>
         K.none.some(Ob.Obj, {True{} == False{} : Bool}, o, Equal.trans(Maybe<&2, Ob.Obj>, None{}, La.Object(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, 0n, ds, h), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, La.Object(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, 0n, ds, h), None{}, no.object(ds, s, k, e)),
-          Po.home.made(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, h, o, g, t, ss, 0n, ds, Po.reached.at(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, g, h, o, i, g, t, ss, 0n, ds, prog.reached(g, t, ss, 0n, ds, La.the_fresh_program(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, rt, 0n, ds)))))))
+          Po.home.made(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, h, o, g, t, ss, 0n, ds, Po.reached.at(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, g, h, o, i, g, t, ss, 0n, ds, prog.reached(g, t, ss, 0n, ds, La.the_fresh_program(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~Pn.names.found, rt, 0n, ds)))))))
 
 # FACT: what the engine says of a plain program
 def plain.tells(m: Maybe<&2, Bk.Def>, +n: Op.Seed<Ob.Obj>, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, side: {Side(s) == True{} : Bool}, +e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}) ->

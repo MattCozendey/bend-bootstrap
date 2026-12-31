@@ -66,7 +66,7 @@ def cut.engine(k: Sc.Cut<Ed.Packet>, +st: Es.Engine(), +rev: U32, +sv: W.Server(
 
 def compiled.engine(c: Es.Compiled(), +ps: W.Pending(), +rev: U32, +sv: W.Server()) -> {Turn.engine(Ss.Server.compiled(c, ps, rev), sv) == Wf.Compiled.engine(c) : Es.Engine()}:
   match c:
-    case Co.Compiled{+qs, +st, _}: cut.engine(W.Patches.cut(W.Patches.enqueue(ps, qs), Sc.Reply.room(), Nil{}), st, rev, sv)
+    case Co.Compiled{+qs, +st, _}: cut.engine(W.Patches.cut(W.Patches.enqueue(ps, Ed.Packets.of(qs)), Sc.Reply.room(), Nil{}), st, rev, sv)
 
 def takes.is(es: List<&2, Bk.Def>) -> {Sc.Defs.upserts(es) == G.Book.takes(es) : List<&2, Inc.DefDelta>}:
   match es:

@@ -224,7 +224,7 @@ def first.homes(+rt: Ed.Runtime, +f: Nat, +ds: Book()) ->
   {==}
 
 def first.fresh(+o: Bd.Own, +f: Nat, +ds: Book(), +ts: Turns(), eh: {Tn.Turns.homes(Ed.Runtime, Es.Obj(), ts) == Homes(Bo.Own(o), f, ds) : G.Reg(O())}) -> Bo.Fresh(First(o, f, ds), ts):
-  (La.a_fresh_program_is_new(~Tune.limits(), ~Ed.Runtime, ~Es.Obj(), ~Ed.Linked, ~C.Obj.of, ~C.Bodies.homes, ~Es.Obj.names, ~Ed.Runtime.homes, ~Ed.Runtime.with, ~Es.Link.none, Bo.Own(o), f, ds),
+  (La.a_fresh_program_is_new(~Tune.limits(), ~Ed.Runtime, ~Es.Obj(), ~Ed.Linked, ~C.Obj.of, ~C.Bodies.homes, ~Es.Obj.names, ~Ed.Runtime.homes, ~Ed.Runtime.with, ~Es.Link.none, ~Fs.names.found, Bo.Own(o), f, ds),
     Equal.trans(G.Reg(O()), G.Reg.edits(O(), First(o, f, ds), Nil{}), Homes(Bo.Own(o), f, ds), Tu.Turns.homes(Ed.Runtime, O(), ts),
       Equal.sym(G.Reg(O()), Homes(Bo.Own(o), f, ds), G.Reg.edits(O(), First(o, f, ds), Nil{}), first.homes(Bo.Own(o), f, ds)),
       Equal.sym(G.Reg(O()), Tn.Turns.homes(Ed.Runtime, Es.Obj(), ts), Homes(Bo.Own(o), f, ds), eh)))

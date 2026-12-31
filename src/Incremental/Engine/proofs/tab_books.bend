@@ -11,7 +11,6 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../impl.bend as Inc
-import ../impl.bend as Eg
 import ../spec.bend as Sp
 import ./sets.bend as St
 import ./moves.bend as Mv
@@ -20,10 +19,8 @@ import ./again.bend as Ag
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
 import ../core.bend as Co
-import ../../../Targets/Wasm/Object/impl.bend as Ob2
-import ../../../Targets/Wasm/Link/impl.bend as Lk2
-import ../../../Targets/Wasm/tuning.bend as Tune
-import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Compiler/shared.bend as Cfg
+import ../../../Compiler/Native/impl.bend as Nt
 
 def Name() -> Data: List<&2, Word(8n)>
 def M() -> Data: Maybe<&2, Bk.Def>
@@ -214,15 +211,15 @@ def edits.same(es: List<&2, Inc.DefDelta>, +t: Nm.Trie<Bk.Def>, +ds: List<&2, Bk
       edits.same(rest, Nm.Trie.set(Bk.Def, j, None{}, t), Inc.Book.remove(ds, j), k, map.remove.if(~Bd.Def.core, ~Bd.Defs.of, ~(+k0 => {==}), ~Tb.def.here, ~Tb.def.rest, Sd.Name.is_eq(j, k), j, t, ds, k, {==}, h))
 
 # FACT: the engine has the defs of this book
-def book.ok(h: Op.Ops(Ob2.Obj, Lk2.Linked), +n: Op.Seed<Ob2.Obj>, +k: Name()) -> {Ag.Def.at(Ob2.Obj, Ob2.Obj, Lk2.Linked, Op.run(~Tune.limits(), ~Ob2.Obj, ~Ob2.Obj, ~Lk2.Linked, ~Ob2.Obj.of, ~Bui.Obj.homes, ~Eg.Link.none, h, n), k) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(Ob2.Obj, Lk2.Linked, h))) : M()}:
+def book.ok(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~emp: TR -> TL, h: Op.Ops(TO, TL), +n: Op.Seed<TR>, +k: Name()) -> {Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(TO, TL, h))) : M()}:
   match h:
     case Nil{}: {==}
     case Con{Op.Op.move{Mv.Move.load{+ds}}, +rest}: {==}
-    case Con{Op.Op.move{Mv.Move.edit{+es}}, +rest}: edits.same(es, Eg.Engine.defs(Op.run(~Tune.limits(), ~Ob2.Obj, ~Ob2.Obj, ~Lk2.Linked, ~Ob2.Obj.of, ~Bui.Obj.homes, ~Eg.Link.none, rest, n)), Op.book(Ob2.Obj, Lk2.Linked, rest), k, book.ok(rest, n, k))
+    case Con{Op.Op.move{Mv.Move.edit{+es}}, +rest}: edits.same(es, Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n)), Op.book(TO, TL, rest), k, book.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k))
     case Con{Op.Op.made{+s, +j}, +rest}:
-      Hi.made.rest(~Tune.limits(), ~Ob2.Obj, ~Ob2.Obj, ~Lk2.Linked, ~Ob2.Obj.of, ~Bui.Obj.homes, rt => ds => kn => ws => {Nm.Trie.get(Bk.Def, k, ds) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(Ob2.Obj, Lk2.Linked, rest))) : M()}, s, j, Op.run(~Tune.limits(), ~Ob2.Obj, ~Ob2.Obj, ~Lk2.Linked, ~Ob2.Obj.of, ~Bui.Obj.homes, ~Eg.Link.none, rest, n), book.ok(rest, n, k))
+      Hi.made.rest(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, rt => ds => kn => ws => {Nm.Trie.get(Bk.Def, k, ds) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(TO, TL, rest))) : M()}, s, j, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), book.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k))
     case Con{Op.Op.last{+pl, +la}, +rest}:
-      Hi.last.case(Ob2.Obj, Ob2.Obj, Lk2.Linked, rt => ds => kn => es => us => ws => {Nm.Trie.get(Bk.Def, k, ds) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(Ob2.Obj, Lk2.Linked, rest))) : M()}, Op.run(~Tune.limits(), ~Ob2.Obj, ~Ob2.Obj, ~Lk2.Linked, ~Ob2.Obj.of, ~Bui.Obj.homes, ~Eg.Link.none, rest, n), pl, la, book.ok(rest, n, k))
+      Hi.last.case(TR, TO, TL, rt => ds => kn => es => us => ws => {Nm.Trie.get(Bk.Def, k, ds) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(TO, TL, rest))) : M()}, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), pl, la, book.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k))
 
 def got.core(d: Maybe<Bk.Def>) -> M(): got.val(~Bd.Def.core, d)
 

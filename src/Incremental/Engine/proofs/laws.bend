@@ -238,6 +238,7 @@ law a_fresh_program_is_new:
   for ~sth: TR -> List<&2, Nt.Home>
   for ~str: TR -> List<&2, Nt.Fun> -> TR
   for ~emp: TR -> TL
+  for ~namof: @+fs: List<&2, Nt.Fun> -> @+h: Nt.Home -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(mk(fs)), h) == True{} : Bool} -> {nam(mk(fs), h) == True{} : Bool}
   for +rt: TR
   for +f: Nat
   for +ds: List<&2, Bk.Def>
@@ -476,6 +477,7 @@ law the_fresh_program:
   for ~sth: TR -> List<&2, Nt.Home>
   for ~str: TR -> List<&2, Nt.Fun> -> TR
   for ~emp: TR -> TL
+  for ~namof: @+fs: List<&2, Nt.Fun> -> @+h: Nt.Home -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(mk(fs)), h) == True{} : Bool} -> {nam(mk(fs), h) == True{} : Bool}
   for +rt: TR
   for +f: Nat
   for +ds: List<&2, Bk.Def>
@@ -500,6 +502,7 @@ law the_walked_program:
   for ~hom: TO -> List<&2, Nt.Home>
   for ~nam: TO -> Nt.Home -> Bool
   for ~emp: TR -> TL
+  for ~namof: @+fs: List<&2, Nt.Fun> -> @+h: Nt.Home -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(mk(fs)), h) == True{} : Bool} -> {nam(mk(fs), h) == True{} : Bool}
   for +n: Op.Seed<TR>
   for +h: Op.Ops(TO, TL)
   for +ds: List<&2, Bk.Def>

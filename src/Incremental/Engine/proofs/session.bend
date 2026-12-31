@@ -35,6 +35,7 @@ import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/proofs/turns.bend as Tu
+import ./prog_names.bend as Pn
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -263,7 +264,7 @@ def linked.module(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, f: Tu.Fair(Ob
 
 # its edits are edits of no program
 def new.edits(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> Tu.Fair(Ob.Obj, La.Book.edits(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(~Tune.limits(), f, ds))), Bd.Book{Bd.Defs.of(ds), Op.Fresh(~Tune.limits(), f, ds)}), Nil{}):
-  La.a_fresh_program_is_new(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, rt, f, ds)
+  La.a_fresh_program_is_new(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~Pn.names.found, rt, f, ds)
 
 # FACT: a fresh compile gives the module of its homes; None{} when it is too large
 def fresh.module(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Bui.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(~Tune.limits(), f, ds)) == Lk.Linked.module(Nb.Parts.linked(La.Start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, f, ds), La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, rt, f, ds))) : Mod()}:

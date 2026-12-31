@@ -12,7 +12,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/label.bend as Lb
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/shared/proofs/home_order.bend as O
 import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Compiler/Select/impl.bend as Sl
@@ -185,7 +184,7 @@ def looked.fine(~lim: Cfg.Limits, ~R: Data, ~TO: Data, ~L: Data, ~P: Data, ~mk: 
 # A home of the last program
 # --------------------------
 
-def stay.if(~R: Data, ~TO: Data, ~L: Data, ~hom: TO -> List<&2, Nt.Home>, ~nam: TO -> Nt.Home -> Bool, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: TO, +o: TO, -m: Maybe<&2, Nb.Part>, +la: Co.Last<TO, L>, +st: Co.Engine<R, TO, L>, ec: {Hm.Home.cmp(h, i) == c : Cmp}, e: {G.Its(TO, Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : Maybe<&2, TO>},
+def stay.if(~R: Data, ~TO: Data, ~L: Data, ~hom: TO -> List<&2, Nt.Home>, ~nam: TO -> Nt.Home -> Bool, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: TO, +o: TO, -m: Maybe<&2, Pt.Part<TO>>, +la: Co.Last<TO, L>, +st: Co.Engine<R, TO, L>, ec: {Hm.Home.cmp(h, i) == c : Cmp}, e: {G.Its(TO, Lb.Sorted.find.if(Pt.Part<TO>, c, Pt.Part{i, q}, u => m)) == Some{o} : Maybe<&2, TO>},
   a: La.Stays(~R, ~TO, ~L, ~hom, ~nam, i, q, la, st), more: ({G.Its(TO, m) == Some{o} : Maybe<&2, TO>} -> La.Stays(~R, ~TO, ~L, ~hom, ~nam, h, o, la, st))) -> La.Stays(~R, ~TO, ~L, ~hom, ~nam, h, o, la, st):
   match c:
     case LT{}:

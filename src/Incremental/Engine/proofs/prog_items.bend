@@ -8,7 +8,6 @@ import Base
 import ../../../Shared/proofs/word.bend as Wo
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Native/proofs/same.bend as Same
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/shared/proofs/home_order.bend as Or
 import ../../../Targets/shared/proofs/label_sorted.bend as Sr
 import ../../../Targets/shared/proofs/registry.bend as G
@@ -171,7 +170,7 @@ def Gets(-TO: Data, gs: G.Reg(TO), +g: G.Reg(TO)) -> Data:
     case Con{Pt.Part{h, o}, rest}:
       K.P2({G.Get(TO, g, h) == Some{o} : Maybe<&2, TO>}, Gets(TO, rest, g))
 
-def gets.of(-TO: Data, gs: G.Reg(TO), +g: G.Reg(TO), a: Sr.All(Nb.Part, gs, x => G.Has(TO, g, x))) -> Gets(TO, gs, g):
+def gets.of(-TO: Data, gs: G.Reg(TO), +g: G.Reg(TO), a: Sr.All(Pt.Part<TO>, gs, x => G.Has(TO, g, x))) -> Gets(TO, gs, g):
   match gs:
     case Nil{}:
       Unit{}

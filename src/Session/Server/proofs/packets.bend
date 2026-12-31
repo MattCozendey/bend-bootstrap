@@ -11,6 +11,7 @@ import ../../../Shared/proofs/lin.bend as Li
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/Wasm/Link/proofs/num_form.bend as Nf
 import ../../../Targets/Spirv/Build/impl.bend as C
+import ../../../Targets/Spirv/Build/proofs/walk_prog.bend as Wp
 import ../../../Targets/Spirv/Link/edit.bend as Ed
 import ../../../Targets/Spirv/Link/words.bend as Wd
 import ../../../Targets/Spirv/Link/proofs/host_pieces.bend as Hp
@@ -49,10 +50,8 @@ def Host.patches(qs: Packets(), c: Pa.Pieces()) -> Pa.Pieces():
 # The bytes of a packet
 # ---------------------
 
-def word.same(x: U32, +r: G.Bytes()) -> {C.U32.bytes(x, r) == Wd.U32.bytes(x, r) : G.Bytes()}:
-  match x:
-    case U32{_}:
-      {==}
+def word.same(+x: U32, +r: G.Bytes()) -> {C.U32.bytes(x, r) == Wd.U32.bytes(x, r) : G.Bytes()}:
+  Wp.u32.bytes.same(x, r)
 
 def words.same(ws: List<&2, U32>, +r: G.Bytes()) -> {C.Words.bytes(ws, r) == Wd.Words.bytes(ws, r) : G.Bytes()}:
   match ws:

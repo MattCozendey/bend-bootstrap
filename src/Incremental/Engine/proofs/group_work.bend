@@ -9,7 +9,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/shared/label.bend as Lb
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/shared/proofs/home_order.bend as O
 import ../../../Shared/proofs/kit.bend as K
@@ -197,7 +196,7 @@ def try.goes(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~P: Data, ~mk: L
 # Programs
 # --------
 
-def had.if(-TR: Data, -TO: Data, -TL: Data, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: TO, +o: TO, -m: Maybe<&2, Nb.Part>, +st: Co.Engine<TR, TO, TL>, ec: {Hm.Home.cmp(h, i) == c : Cmp}, e: {G.Its(TO, Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : Maybe<&2, TO>}, a: {Co.Engine.object(TR, TO, TL, i, st) == Some{q} : Maybe<&2, TO>},
+def had.if(-TR: Data, -TO: Data, -TL: Data, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: TO, +o: TO, -m: Maybe<&2, Pt.Part<TO>>, +st: Co.Engine<TR, TO, TL>, ec: {Hm.Home.cmp(h, i) == c : Cmp}, e: {G.Its(TO, Lb.Sorted.find.if(Pt.Part<TO>, c, Pt.Part{i, q}, u => m)) == Some{o} : Maybe<&2, TO>}, a: {Co.Engine.object(TR, TO, TL, i, st) == Some{q} : Maybe<&2, TO>},
   more: ({G.Its(TO, m) == Some{o} : Maybe<&2, TO>} -> {Co.Engine.object(TR, TO, TL, h, st) == Some{o} : Maybe<&2, TO>})) -> {Co.Engine.object(TR, TO, TL, h, st) == Some{o} : Maybe<&2, TO>}:
   match c:
     case LT{}:

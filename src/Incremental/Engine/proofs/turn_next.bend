@@ -97,9 +97,9 @@ def tested(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~mk: List<&
       +ss = sth(rt)
       +ts = {Con{t, us} : Tn.Turns(R, O)}
       +ws = Ec.Engine.users(R, O, L, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, g, n))
-      Of.ends(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~namin, lnk(Ec.Last.linked(O, L, la), rt, es, ws, Ec.Last.odd(O, L, la)), n, h, ds, ts, g, ts, Tu.Turn{rt, es, ws, Ec.Last.odd(O, L, la)}, hs, k, ss, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, g, n), Equal.cong(L, Be.LinkOut<L, P>, x => lnk(x, rt, es, ws, Ec.Last.odd(O, L, la)), Ec.Last.linked(O, L, la), Tt.Linked(~R, ~O, ~L, ~P, ~emp, ~lnk, ts, Op.Seed.runtime(R, n)), kept.linked(~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, t, us, la, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, h, n), Op.Seed.runtime(R, n), kept)), {==}, {==}, Op.asks.book(O, L, as, h), {==}, er, (as, {==}), +l => +os => tested.good(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~hdefs, es, hs, la, n, h, g, ds, t, us, rt, er, k, l, os, kept, La.a_tested_program(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~namin, ~hdefs, ~namof, n, h, ds, same, t, us, kept, as, js, ps, ss, fine, l, k, os)))
+      Of.ends(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~namin, ~namof, lnk(Ec.Last.linked(O, L, la), rt, es, ws, Ec.Last.odd(O, L, la)), n, h, ds, ts, g, ts, Tu.Turn{rt, es, ws, Ec.Last.odd(O, L, la)}, hs, k, ss, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, g, n), Equal.cong(L, Be.LinkOut<L, P>, x => lnk(x, rt, es, ws, Ec.Last.odd(O, L, la)), Ec.Last.linked(O, L, la), Tt.Linked(~R, ~O, ~L, ~P, ~emp, ~lnk, ts, Op.Seed.runtime(R, n)), kept.linked(~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, t, us, la, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, h, n), Op.Seed.runtime(R, n), kept)), {==}, {==}, Op.asks.book(O, L, as, h), {==}, er, (as, {==}), +l => +os => tested.good(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~hdefs, es, hs, la, n, h, g, ds, t, us, rt, er, k, l, os, kept, La.a_tested_program(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~namin, ~hdefs, ~namof, n, h, ds, same, t, us, kept, as, js, ps, ss, fine, l, k, os)))
     case False{}:
-      Co.fresh(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~namin, ~none0, n, h, Op.asks(O, L, as, h), ds, Co.asks.same(O, L, as, h, ds, same), Con{t, us}, rt, er, Op.asks.book(O, L, as, h), (as, {==}))
+      Co.fresh(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~namin, ~none0, ~namof, n, h, Op.asks(O, L, as, h), ds, Co.asks.same(O, L, as, h, ds, same), Con{t, us}, rt, er, Op.asks.book(O, L, as, h), (as, {==}))
 
 # Both kinds of compile
 # ---------------------
@@ -117,7 +117,7 @@ def start(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~P: Data, ~mk: List<&2
   La.Ends(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, La.Compiled.start(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~emp, ~lnk, r, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, h, n), rt, sth(rt)), n, h, ds, ts):
   match r ts:
     case 0n +us:
-      Co.fresh(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~namin, ~none0, n, h, h, ds, same, us, rt, er, {==}, (Nil{}, {==}))
+      Co.fresh(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, ~namin, ~none0, ~namof, n, h, h, ds, same, us, rt, er, {==}, (Nil{}, {==}))
     case 1n++p Nil{}:
       none.rank(Ec.Last.rank(O, L, Ec.Engine.last(R, O, L, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, h, n))), p, La.Ends(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~lnk, La.Compiled.start(~lim, ~R, ~O, ~L, ~P, ~mk, ~hom, ~nam, ~emp, ~lnk, 1n+p, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, h, n), rt, sth(rt)), n, h, ds, Nil{}), kept, e)
     case 1n+_ Con{+t, +us}:

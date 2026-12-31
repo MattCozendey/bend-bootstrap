@@ -12,7 +12,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/label.bend as Lb
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/shared/proofs/home_order.bend as O
 import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
@@ -37,7 +36,7 @@ def is.some(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>, -o: TO, e: {Wk.Seen.obj(TO, m)
     case None{}:
       K.none.some(TO, {False{} == True{} : Bool}, o, e)
 
-def get.if(-TO: Data, c: Cmp, +j: Nt.Home, +i: Nt.Home, +p: TO, +q: TO, -m: Maybe<&2, Nb.Part>, +hs: Hm.Homes<Wk.Seen<TO>>, ec: {Hm.Home.cmp(j, i) == c : Cmp}, e: {G.Its(TO, Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, p}, u => m)) == Some{q} : Maybe<&2, TO>},
+def get.if(-TO: Data, c: Cmp, +j: Nt.Home, +i: Nt.Home, +p: TO, +q: TO, -m: Maybe<&2, Pt.Part<TO>>, +hs: Hm.Homes<Wk.Seen<TO>>, ec: {Hm.Home.cmp(j, i) == c : Cmp}, e: {G.Its(TO, Lb.Sorted.find.if(Pt.Part<TO>, c, Pt.Part{i, p}, u => m)) == Some{q} : Maybe<&2, TO>},
   a: {Wk.Seen.obj(TO, Hm.Homes.get(Wk.Seen<TO>, i, hs)) == Some{p} : Maybe<&2, TO>}, ih: {G.Its(TO, m) == Some{q} : Maybe<&2, TO>} -> {Maybe.is_some(&2, Wk.Seen<TO>, Hm.Homes.get(Wk.Seen<TO>, j, hs)) == True{} : Bool}) -> {Maybe.is_some(&2, Wk.Seen<TO>, Hm.Homes.get(Wk.Seen<TO>, j, hs)) == True{} : Bool}:
   match c:
     case LT{}:

@@ -13,7 +13,6 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/label.bend as Lb
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/shared/proofs/home_order.bend as O
 import ../../../Targets/shared/proofs/label_sorted.bend as S
 import ../../../Targets/shared/proofs/registry.bend as G
@@ -153,8 +152,8 @@ def home.there(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: T
   (_, (_, (_, d))) = x
   d
 
-def reached.if(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~nam: TO -> Nt.Home -> Bool, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: TO, +o: TO, -m: Maybe<&2, Nb.Part>, +g: G.Reg(TO), +t: Hm.Homes<Wk.Seen<TO>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, ec: {Hm.Home.cmp(h, i) == c : Cmp},
-  e: {G.Its(TO, Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, u => m)) == Some{o} : Maybe<&2, TO>}, a: Home(~lim, ~TO, ~mk, ~hom, ~nam, i, q, g, t, ss, f, ds), more: ({G.Its(TO, m) == Some{o} : Maybe<&2, TO>} -> Home(~lim, ~TO, ~mk, ~hom, ~nam, h, o, g, t, ss, f, ds))) -> Home(~lim, ~TO, ~mk, ~hom, ~nam, h, o, g, t, ss, f, ds):
+def reached.if(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~nam: TO -> Nt.Home -> Bool, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: TO, +o: TO, -m: Maybe<&2, Pt.Part<TO>>, +g: G.Reg(TO), +t: Hm.Homes<Wk.Seen<TO>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, ec: {Hm.Home.cmp(h, i) == c : Cmp},
+  e: {G.Its(TO, Lb.Sorted.find.if(Pt.Part<TO>, c, Pt.Part{i, q}, u => m)) == Some{o} : Maybe<&2, TO>}, a: Home(~lim, ~TO, ~mk, ~hom, ~nam, i, q, g, t, ss, f, ds), more: ({G.Its(TO, m) == Some{o} : Maybe<&2, TO>} -> Home(~lim, ~TO, ~mk, ~hom, ~nam, h, o, g, t, ss, f, ds))) -> Home(~lim, ~TO, ~mk, ~hom, ~nam, h, o, g, t, ss, f, ds):
   match c:
     case LT{}:
       K.none.some(TO, Home(~lim, ~TO, ~mk, ~hom, ~nam, h, o, g, t, ss, f, ds), o, e)
@@ -280,7 +279,7 @@ def into(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> L
 # --------------------
 
 def Part() -> Data:
-  Maybe<&2, Nb.Part>
+  Maybe<&2, Pt.Part<TO>>
 
 # more than the rank of m
 def Over(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>) -> Nat:
@@ -298,7 +297,7 @@ def over.is(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>) -> Under(TO, m, Over(TO, m)):
       Unit{}
 
 # the homes gs of the program g are in the program e
-def all.into(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~nam: TO -> Nt.Home -> Bool, ~namin: @o: TO -> @h: Nt.Home -> {nam(o, h) == True{} : Bool} -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(o), h) == True{} : Bool}, gs: G.Reg(TO), +ss: List<&2, Nt.Home>, +g: G.Reg(TO), +t: Hm.Homes<Wk.Seen<TO>>, +e: G.Reg(TO), +u: Hm.Homes<Wk.Seen<TO>>, +f: Nat, +ds: List<&2, Bk.Def>, +both: Both(~lim, ~TO, ~mk, ~hom, ~nam, ss, g, t, e, u, f, ds), h: S.All(Nb.Part, gs, x => G.Has(TO, g, x))) -> S.All(Nb.Part, gs, x => G.Has(TO, e, x)):
+def all.into(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~nam: TO -> Nt.Home -> Bool, ~namin: @o: TO -> @h: Nt.Home -> {nam(o, h) == True{} : Bool} -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(o), h) == True{} : Bool}, gs: G.Reg(TO), +ss: List<&2, Nt.Home>, +g: G.Reg(TO), +t: Hm.Homes<Wk.Seen<TO>>, +e: G.Reg(TO), +u: Hm.Homes<Wk.Seen<TO>>, +f: Nat, +ds: List<&2, Bk.Def>, +both: Both(~lim, ~TO, ~mk, ~hom, ~nam, ss, g, t, e, u, f, ds), h: S.All(Pt.Part<TO>, gs, x => G.Has(TO, g, x))) -> S.All(Pt.Part<TO>, gs, x => G.Has(TO, e, x)):
   match gs:
     case Nil{}:
       Unit{}

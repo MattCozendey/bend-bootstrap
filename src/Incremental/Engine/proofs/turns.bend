@@ -27,7 +27,7 @@ def Users() -> Data:
 def Turn(-R: Data, -O: Data) -> Data:
   Tu.Turn<R, O>
 
-def Turn.runtime(-R: Data, -O: Data, t: Turn(R, O)) -> O:
+def Turn.runtime(-R: Data, -O: Data, t: Turn(R, O)) -> R:
   Tu.Turn.runtime(R, O, t)
 
 def Turn.edits(-R: Data, -O: Data, t: Turn(R, O)) -> List<&2, Be.Edit<O>>:

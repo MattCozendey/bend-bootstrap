@@ -9,7 +9,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Targets/Wasm/Build/proofs/known.bend as Kn
+import ../../../Targets/shared/proofs/known.bend as Kn
 import ./tables.bend as Tb
 import ./prims.bend as Pr
 import ./again.bend as Ag
@@ -34,7 +34,7 @@ def Fd(~lim: Cfg.Limits, +ds: List<&2, Bk.Def>) -> Bool:
 # ------------
 
 def def.same(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~emp: TR -> TL, +h: Op.Ops(TO, TL), +n: Op.Seed<TR>, +ds: List<&2, Bk.Def>, +e: Op.Same(TO, TL, ds, h), +k: List<&2, Word(8n)>) -> {Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) : Maybe<&2, Bk.Def>}:
-  Equal.trans(Maybe<&2, Bk.Def>, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(TO, TL, h))), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Bo.book.ok(h, n, k),
+  Equal.trans(Maybe<&2, Bk.Def>, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(TO, TL, h))), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Bo.book.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n, k),
     Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(TO, TL, h))), Bo.same.get(ds, Op.book(TO, TL, h), k, e)))
 
 def sig.same(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~emp: TR -> TL, +h: Op.Ops(TO, TL), +n: Op.Seed<TR>, +ds: List<&2, Bk.Def>, +e: Op.Same(TO, TL, ds, h), +k: List<&2, Word(8n)>) -> {Nm.Trie.get(Nv.Sig, k, Ag.Sigs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))) == Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)) : Maybe<&2, Nv.Sig>}:

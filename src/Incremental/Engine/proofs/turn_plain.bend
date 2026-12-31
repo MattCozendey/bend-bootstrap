@@ -30,6 +30,7 @@ import ../../../Compiler/shared.bend as Cfg
 import ../../../Targets/Wasm/tuning.bend as Tune
 import ./facts.bend as Fa
 import ./prog_laws.bend as Pf
+import ./prog_names.bend as Pn
 
 def fair.of(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~emp: R -> L, -w: Wk.Walk<Co.Engine<R, O, L>, O>, -n: Op.Seed<R>, -h: Op.Ops(O, L), -ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, w, as, n, h, ds, ss)>) -> Tu.Fair(O, La.Walk.edits(O, Co.Engine<R, O, L>, w), Nil{}):
   (_, r1) = q
@@ -45,21 +46,21 @@ def program.of(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.
   (r, _) = r3
   r
 
-def walked(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~emp: R -> L, +s: Lo.Src<R, O, L>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(R, O, L, s, ds), +ss: List<&2, Nt.Home>) -> Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss), as, Lo.Src.seed(R, O, L, s), Lo.Src.ops(R, O, L, s), ds, ss)>:
-  La.the_walked_program(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.seed(R, O, L, s), Lo.Src.ops(R, O, L, s), ds, Lo.fits.same(R, O, L, s, ds, f), ss)
+def walked(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~emp: R -> L, ~namof: @+fs: List<&2, Nt.Fun> -> @+h: Nt.Home -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(mk(fs)), h) == True{} : Bool} -> {nam(mk(fs), h) == True{} : Bool}, +s: Lo.Src<R, O, L>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(R, O, L, s, ds), +ss: List<&2, Nt.Home>) -> Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss), as, Lo.Src.seed(R, O, L, s), Lo.Src.ops(R, O, L, s), ds, ss)>:
+  La.the_walked_program(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, ~namof, Lo.Src.seed(R, O, L, s), Lo.Src.ops(R, O, L, s), ds, Lo.fits.same(R, O, L, s, ds, f), ss)
 
 # FACT: the program of the book of s has each home once
-def fair(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~emp: R -> L, +s: Lo.Src<R, O, L>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(R, O, L, s, ds), +ss: List<&2, Nt.Home>) -> Tu.Fair(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), Nil{}):
+def fair(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~emp: R -> L, ~namof: @+fs: List<&2, Nt.Fun> -> @+h: Nt.Home -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(mk(fs)), h) == True{} : Bool} -> {nam(mk(fs), h) == True{} : Bool}, +s: Lo.Src<R, O, L>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(R, O, L, s, ds), +ss: List<&2, Nt.Home>) -> Tu.Fair(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), Nil{}):
   %Lo.edits.same(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ds, f, ss) : Tu.Fair(O, _, Nil{})
-  fair.of(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss), Lo.Src.seed(R, O, L, s), Lo.Src.ops(R, O, L, s), ds, ss, walked(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, s, ds, f, ss))
+  fair.of(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss), Lo.Src.seed(R, O, L, s), Lo.Src.ops(R, O, L, s), ds, ss, walked(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, ~namof, s, ds, f, ss))
 
 # FACT: it is the program of the book ds
-def program(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~emp: R -> L, +s: Lo.Src<R, O, L>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(R, O, L, s, ds), +ss: List<&2, Nt.Home>, +u: Nat, +e: {Op.Seed.fuel(R, Lo.Src.seed(R, O, L, s)) == u : Nat}) ->
+def program(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~emp: R -> L, ~namof: @+fs: List<&2, Nt.Fun> -> @+h: Nt.Home -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(mk(fs)), h) == True{} : Bool} -> {nam(mk(fs), h) == True{} : Bool}, +s: Lo.Src<R, O, L>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(R, O, L, s, ds), +ss: List<&2, Nt.Home>, +u: Nat, +e: {Op.Seed.fuel(R, Lo.Src.seed(R, O, L, s)) == u : Nat}) ->
   La.Program(~lim, ~O, ~mk, ~hom, ~nam, G.Reg.edits(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), Nil{}), La.Walk.table(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), ss, u, ds):
   %Lo.edits.same(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ds, f, ss) : La.Program(~lim, ~O, ~mk, ~hom, ~nam, G.Reg.edits(O, _, Nil{}), La.Walk.table(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), ss, u, ds)
   %Lo.table.same(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ds, f, ss) : La.Program(~lim, ~O, ~mk, ~hom, ~nam, G.Reg.edits(O, La.Walk.edits(O, Co.Engine<R, O, L>, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), Nil{}), _, ss, u, ds)
   %e : La.Program(~lim, ~O, ~mk, ~hom, ~nam, G.Reg.edits(O, La.Walk.edits(O, Co.Engine<R, O, L>, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), Nil{}), La.Walk.table(O, Co.Engine<R, O, L>, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), ss, _, ds)
-  program.of(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss), Lo.Src.seed(R, O, L, s), Lo.Src.ops(R, O, L, s), ds, ss, walked(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, s, ds, f, ss))
+  program.of(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.engine(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss), Lo.Src.seed(R, O, L, s), Lo.Src.ops(R, O, L, s), ds, ss, walked(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, ~namof, s, ds, f, ss))
 
 # A fresh compile
 # ---------------
@@ -76,24 +77,24 @@ def fresh.homes(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt
 def fresh.walk(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~emp: R -> L, +f: Nat, +rt: R, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>) -> {Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, Lo.Src.fresh{f, rt, ds}, ss) == Wk.Program.walk(~Bd.Book, ~O, ~hom, ~(u0 => u1 => Wk.Book.get(~lim, ~O, ~mk, u0, u1)), Bd.Defs.of(ds), ss, Op.Fresh.book(~lim, f, ds)) : Wk.Walk<Bd.Book, O>}:
   {==}
 
-def La.the_fresh_program(lim, R, O, L, mk, hom, nam, sth, str, emp, rt, f, ds):
+def La.the_fresh_program(lim, R, O, L, mk, hom, nam, sth, str, emp, namof, rt, f, ds):
   +ss = sth(La.Start(~lim, ~R, ~O, ~str, rt, f, ds))
   %fresh.homes(~lim, ~R, ~O, ~L, ~mk, ~hom, ~sth, ~emp, f, rt, ds, La.Start(~lim, ~R, ~O, ~str, rt, f, ds)) : La.Program(~lim, ~O, ~mk, ~hom, ~nam, _, La.Walk.table(O, Bd.Book, La.Fresh.walk(~lim, ~R, ~O, ~mk, ~hom, ~sth, ~str, rt, f, ds)), ss, f, ds)
   %fresh.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, f, rt, ds, ss) : La.Program(~lim, ~O, ~mk, ~hom, ~nam, G.Reg.edits(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, Lo.Src.fresh{f, rt, ds}, ss)), Nil{}), La.Walk.table(O, Bd.Book, _), ss, f, ds)
-  program(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.fresh{f, rt, ds}, ds, {==}, ss, f, {==})
+  program(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, ~namof, Lo.Src.fresh{f, rt, ds}, ds, {==}, ss, f, {==})
 
-def La.a_fresh_program_is_new(lim, R, O, L, mk, hom, nam, sth, str, emp, rt, f, ds):
+def La.a_fresh_program_is_new(lim, R, O, L, mk, hom, nam, sth, str, emp, namof, rt, f, ds):
   %fresh.edits(~lim, ~R, ~O, ~L, ~mk, ~hom, ~sth, ~emp, f, rt, ds, La.Start(~lim, ~R, ~O, ~str, rt, f, ds)) : Tu.Fair(O, _, Nil{})
-  fair(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, Lo.Src.fresh{f, rt, ds}, ds, {==}, sth(La.Start(~lim, ~R, ~O, ~str, rt, f, ds)))
+  fair(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, ~namof, Lo.Src.fresh{f, rt, ds}, ds, {==}, sth(La.Start(~lim, ~R, ~O, ~str, rt, f, ds)))
 
 # Without the optimizer
 # ---------------------
 
 # FACT: the homes are those of a fresh compile, when it starts with the same ones
-def homes(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~sth: R -> List<&2, Nt.Home>, ~str: R -> List<&2, Nt.Fun> -> R, ~emp: R -> L, ~namin: @o: O -> @h: Nt.Home -> {nam(o, h) == True{} : Bool} -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(o), h) == True{} : Bool}, +s: Lo.Src<R, O, L>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(R, O, L, s, ds), +rt: R, +u: Nat, +e: {Op.Seed.fuel(R, Lo.Src.seed(R, O, L, s)) == u : Nat}) ->
+def homes(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~sth: R -> List<&2, Nt.Home>, ~str: R -> List<&2, Nt.Fun> -> R, ~emp: R -> L, ~namin: @o: O -> @h: Nt.Home -> {nam(o, h) == True{} : Bool} -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(o), h) == True{} : Bool}, ~namof: @+fs: List<&2, Nt.Fun> -> @+h: Nt.Home -> {Be.Homes.are_in.by(~Nt.Home.is_eq, hom(mk(fs)), h) == True{} : Bool} -> {nam(mk(fs), h) == True{} : Bool}, +s: Lo.Src<R, O, L>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(R, O, L, s, ds), +rt: R, +u: Nat, +e: {Op.Seed.fuel(R, Lo.Src.seed(R, O, L, s)) == u : Nat}) ->
   {G.Reg.edits(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, sth(La.Start(~lim, ~R, ~O, ~str, rt, u, ds)))), Nil{}) == La.Fresh.homes(~lim, ~R, ~O, ~mk, ~hom, ~sth, ~str, rt, u, ds) : G.Reg(O)}:
   +ss = sth(La.Start(~lim, ~R, ~O, ~str, rt, u, ds))
-  La.one_program(~lim, ~O, ~mk, ~hom, ~nam, ~namin, u, ds, ss, G.Reg.edits(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), Nil{}), La.Walk.table(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), La.Fresh.homes(~lim, ~R, ~O, ~mk, ~hom, ~sth, ~str, rt, u, ds), La.Walk.table(O, Bd.Book, La.Fresh.walk(~lim, ~R, ~O, ~mk, ~hom, ~sth, ~str, rt, u, ds)), program(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, s, ds, f, ss, u, e), La.the_fresh_program(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, rt, u, ds))
+  La.one_program(~lim, ~O, ~mk, ~hom, ~nam, ~namin, u, ds, ss, G.Reg.edits(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), Nil{}), La.Walk.table(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, s, ss)), La.Fresh.homes(~lim, ~R, ~O, ~mk, ~hom, ~sth, ~str, rt, u, ds), La.Walk.table(O, Bd.Book, La.Fresh.walk(~lim, ~R, ~O, ~mk, ~hom, ~sth, ~str, rt, u, ds)), program(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, ~namof, s, ds, f, ss, u, e), La.the_fresh_program(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~sth, ~str, ~emp, ~namof, rt, u, ds))
 
 # two steps are compared by their parts, which are written alike
 def Step.same(c: Lk.Step, d: Lk.Step) -> Data:
@@ -122,7 +123,7 @@ def step.of(w: Wk.Walk<Bd.Book, Ob.Obj>, +rt: Ob.Obj) -> {Bui.Walk.step(w, rt) =
       step.eq(Bui.Walk.step(Wk.Walk{ns, hs, k, ts, st}, rt), Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(ts, hs, Nil{})), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 # the runtime rt with its start
-def Rt(~R: Data, ~O: Data, ~str: R -> List<&2, Nt.Fun> -> R, rt: R, kn: Bd.Known) -> O:
+def Rt(~R: Data, ~O: Data, ~str: R -> List<&2, Nt.Fun> -> R, rt: R, kn: Bd.Known) -> R:
   str(rt, Bd.Start.funs(kn))
 
 def book.step(+rt: Ob.Obj, +dt: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> {Bui.Book.step(rt, dt, kn) == Bui.Walk.step(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, dt, Ob.Obj.homes(Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), Nil{}), Bd.Book{dt, kn}), Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn)) : Lk.Step}:
@@ -150,4 +151,4 @@ def Li.the_plain_program(n, h, ds, same):
   +q = La.Start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), 0n, ds)
   (La.Walk.edits(Ob.Obj, Bd.Book, Lo.Src.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Lo.Src.bare{n, h}, Ob.Obj.homes(q, Nil{}))),
     (plain.step(n, h, q, start.is(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, n, h, ds, e)),
-      (fair(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, Lo.Src.bare{n, h}, ds, e, Ob.Obj.homes(q, Nil{})), homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~Fa.names.in, Lo.Src.bare{n, h}, ds, e, Op.Seed.runtime(Ob.Obj, n), 0n, {==}))))
+      (fair(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~Pn.names.found, Lo.Src.bare{n, h}, ds, e, Ob.Obj.homes(q, Nil{})), homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~Fa.names.in, ~Pn.names.found, Lo.Src.bare{n, h}, ds, e, Op.Seed.runtime(Ob.Obj, n), 0n, {==}))))

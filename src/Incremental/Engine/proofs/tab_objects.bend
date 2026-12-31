@@ -12,7 +12,7 @@ import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Prims/impl.bend as Pm
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Targets/Wasm/Build/proofs/known.bend as Kn
+import ../../../Targets/shared/proofs/known.bend as Kn
 import ../core.bend as Co
 import ./sets.bend as St
 import ./users.bend as Us
@@ -50,7 +50,7 @@ def sigs.agree(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, 
       Unit{}
     case Con{+j, +rest}:
       +p = {K.p2.fst(St.In(Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)), j), St.Sub(rest, Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k))), s) : St.In(Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)), j)}
-      +r = Hi.users.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n, k, j, Na.term.ok(h, n, k, j, p))
+      +r = Hi.users.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n, k, j, Na.term.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n, k, j, p))
       Tuple{Ag.sig.stays(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), j, Ag.not.in(Co.Names.has(Df.Ss(Ag.Found(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), j), Co.Names.has(Ag.Again(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), k), x => Ag.again.sig(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), j, k, x, p, r), o), Hi.sigs.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n, j)),
         sigs.agree(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, h, n, m, k, o, K.p2.snd(St.In(Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)), j), St.Sub(rest, Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k))), s))}
 
@@ -62,7 +62,7 @@ def iface.local(~lim: Cfg.Limits, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, 
   match d:
     case Some{+d0}:
       Equal.cong(Bd.Iface, Maybe<&2, Bd.Iface>, x => Some{x}, Bd.Def.iface(~lim, fd, f, t, d0), Bd.Def.iface(~lim, fd, g, u, d0),
-        Kn.iface.same(fd, d0, f, g, t, u, h, (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Pm.Prims.at(t, _) == Pm.Prims.at(u, _) : Maybe<&2, Pm.Prim>}; p : {Pm.Prims.at(t, Bd.Def.name(d0)) == Pm.Prims.at(u, Bd.Def.name(d0)) : Maybe<&2, Pm.Prim>})))
+        Kn.iface.same(~lim, fd, d0, f, g, t, u, h, (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Pm.Prims.at(t, _) == Pm.Prims.at(u, _) : Maybe<&2, Pm.Prim>}; p : {Pm.Prims.at(t, Bd.Def.name(d0)) == Pm.Prims.at(u, Bd.Def.name(d0)) : Maybe<&2, Pm.Prim>})))
     case None{}:
       {==}
 
@@ -84,7 +84,7 @@ def ifs.move(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, Nt
         {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))) == Co.Iface.of(~lim, _, Ag.Fd(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.sigs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.defs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))) : Maybe<&2, Bd.Iface>}
       Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), Co.Iface.of(~lim, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), Bd.Known.found(Co.Engine.known(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), Ag.Sigs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), Co.Iface.of(~lim, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), Ag.Fd(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.sigs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.defs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), ih,
        Equal.trans(Maybe<&2, Bd.Iface>, Co.Iface.of(~lim, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), Bd.Known.found(Co.Engine.known(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), Ag.Sigs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), Co.Iface.of(~lim, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), Ag.Fd(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Ag.Sigs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), Co.Iface.of(~lim, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), Ag.Fd(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.sigs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.defs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), Ag.fd.stays(~lim, ~TR, ~TO, ~TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k, Ag.Sigs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), e),
-        iface.local(~lim, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), k, Hi.named.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n, k), Ag.Fd(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Ag.Sigs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.sigs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.defs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), sigs.agree(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)), h, n, m, k, e, St.sub.refl(Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)))), Pr.at.same(Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.defs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), k, Na.looked.stay(TR, TO, TL, Co.Prims.names(Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), k), m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k, e, St.sub.refl(Co.Prims.names(Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), k)), Na.looks.ok(h, n, k))))))
+        iface.local(~lim, Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), k, Hi.named.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n, k), Ag.Fd(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Ag.Sigs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.sigs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.defs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), sigs.agree(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)), h, n, m, k, e, St.sub.refl(Co.Def.names(Ag.Def.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)))), Pr.at.same(Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), Mv.Move.defs(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), k, Na.looked.stay(TR, TO, TL, Co.Prims.names(Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), k), m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k, e, St.sub.refl(Co.Prims.names(Co.Engine.defs(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), k)), Na.looks.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n, k))))))
 
 # FACT: each Iface is the one of its def
 def ifs.ok(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~emp: TR -> TL, h: Op.Ops(TO, TL), +n: Op.Seed<TR>, +k: List<&2, Word(8n)>) -> Iface.right(~lim, ~TR, ~TO, ~TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k):
@@ -186,7 +186,7 @@ def made.local(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, d: Mayb
     case Some{+d0}:
       %Equal.sym(Bd.Known, kn, Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, known.eta(kn)) : {Some{Wk.Known.out(~lim, ~TO, ~mk, _, s, d0)} == Some{Wk.Known.out(~lim, ~TO, ~mk, Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s, d0)} : Maybe<&2, Wk.Out<TO>>}
       Equal.cong(Wk.Out<TO>, Maybe<&2, Wk.Out<TO>>, x => Some{x}, Wk.Known.out(~lim, ~TO, ~mk, Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, s, d0), Wk.Known.out(~lim, ~TO, ~mk, Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s, d0),
-        Kn.out.same(s, Bd.Known.fuel(kn), d0, Bd.Known.sigs(kn), g, Bd.Known.ifaces(kn), b, Bd.Known.found(kn), gd, h, (%Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Wk.Out<TO>>, Some{o}, Wk.Known.made(~lim, ~TO, ~mk, Some{d0}, kn, s), e)) : K.Same(Bd.Iface, _, Bd.Known.ifaces(kn), b); i : K.Same(Bd.Iface, Na.Scoped(d0, kn), Bd.Known.ifaces(kn), b)), (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Nm.Trie.get(Bd.Iface, _, Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, _, b) : Maybe<&2, Bd.Iface>}; r : {Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), b) : Maybe<&2, Bd.Iface>}), fq))
+        Kn.out.same(~lim, ~TO, ~mk, s, Bd.Known.fuel(kn), d0, Bd.Known.sigs(kn), g, Bd.Known.ifaces(kn), b, Bd.Known.found(kn), gd, h, (%Na.made.names(~lim, ~TO, ~mk, d0, kn, s, o, Equal.sym(Maybe<&2, Wk.Out<TO>>, Some{o}, Wk.Known.made(~lim, ~TO, ~mk, Some{d0}, kn, s), e)) : K.Same(Bd.Iface, _, Bd.Known.ifaces(kn), b); i : K.Same(Bd.Iface, Na.Scoped(~lim, d0, kn), Bd.Known.ifaces(kn), b)), (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Nm.Trie.get(Bd.Iface, _, Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, _, b) : Maybe<&2, Bd.Iface>}; r : {Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), b) : Maybe<&2, Bd.Iface>}), fq))
     case None{}:
       {==}
 
@@ -277,7 +277,7 @@ def sub.out(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, js: 
     case Nil{}:
       Unit{}
     case Con{+i, +rest}:
-      Tuple{Na.new.out(o, j, st, i, K.p2.fst(St.In(Wk.Out.names(TO, o), i), St.Sub(rest, Wk.Out.names(TO, o)), s)), sub.out(~TR, ~TO, ~TL, ~hom, rest, o, j, st, K.p2.snd(St.In(Wk.Out.names(TO, o), i), St.Sub(rest, Wk.Out.names(TO, o)), s))}
+      Tuple{Na.new.out(~TR, ~TO, ~TL, ~hom, o, j, st, i, K.p2.fst(St.In(Wk.Out.names(TO, o), i), St.Sub(rest, Wk.Out.names(TO, o)), s)), sub.out(~TR, ~TO, ~TL, ~hom, rest, o, j, st, K.p2.snd(St.In(Wk.Out.names(TO, o), i), St.Sub(rest, Wk.Out.names(TO, o)), s))}
 
 def homes.here(hs: List<&2, Nt.Home>, +r: Co.Picked, +g: St.Good(r)) -> Homed(hs, Co.Picked.names(Co.Homes.names(hs, r))):
   match hs:
@@ -382,7 +382,7 @@ def sub.used(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, js:
     case Nil{}:
       Unit{}
     case Con{+i, +rest}:
-      Tuple{Na.new.used(o, j, st, i, K.p2.fst(St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j)), i), St.Sub(rest, Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j))), s)),
+      Tuple{Na.new.used(~TR, ~TO, ~TL, ~hom, o, j, st, i, K.p2.fst(St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j)), i), St.Sub(rest, Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j))), s)),
         sub.used(~TR, ~TO, ~TL, ~hom, rest, o, j, st, K.p2.snd(St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j)), i), St.Sub(rest, Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j))), s))}
 
 def homed.used(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, hs: List<&2, Nt.Home>, +o: Wk.Out<TO>, +j: List<&2, Word(8n)>, +st: Co.Engine<TR, TO, TL>, +s: Homed(hs, Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j)))) -> Homed(hs, Co.Picked.names(Hi.New(~TR, ~TO, ~TL, ~hom, o, j, st))):
@@ -390,7 +390,7 @@ def homed.used(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, h
     case Nil{}:
       Unit{}
     case Con{Nt.Home.def{_, +k}, +rest}:
-      Tuple{Na.new.used(o, j, st, k, K.p2.fst(St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j)), k), Homed(rest, Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j))), s)),
+      Tuple{Na.new.used(~TR, ~TO, ~TL, ~hom, o, j, st, k, K.p2.fst(St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j)), k), Homed(rest, Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j))), s)),
         homed.used(~TR, ~TO, ~TL, ~hom, rest, o, j, st, K.p2.snd(St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j)), k), Homed(rest, Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j))), s))}
     case Con{Nt.Home.rt{}, +rest}:
       homed.used(~TR, ~TO, ~TL, ~hom, rest, o, j, st, s)

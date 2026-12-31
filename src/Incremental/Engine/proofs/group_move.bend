@@ -130,7 +130,7 @@ def known.all(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, N
 def made.sub(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, d: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Wk.Out<TO>, +ks: Names(), +c: Gr.Known(ks, ks, Bd.Known.ifaces(kn)), u: St.Sub(Co.Def.names(d), ks), e: {Some{o} == Wk.Known.made(~lim, ~TO, ~mk, d, kn, s) : Maybe<&2, Wk.Out<TO>>}) -> St.Sub(Wk.Out.names(TO, o), ks):
   match d:
     case Some{+d0}:
-      %Equal.sym(Names(), Wk.Out.names(TO, o), Na.Scoped(d0, kn), Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Wk.Out<TO>>, Some{o}, Wk.Known.made(~lim, ~TO, ~mk, Some{d0}, kn, s), e))) : St.Sub(_, ks)
+      %Equal.sym(Names(), Wk.Out.names(TO, o), Na.Scoped(~lim, d0, kn), Na.made.names(~lim, ~TO, ~mk, d0, kn, s, o, Equal.sym(Maybe<&2, Wk.Out<TO>>, Some{o}, Wk.Known.made(~lim, ~TO, ~mk, Some{d0}, kn, s), e))) : St.Sub(_, ks)
       Gr.scoped.sub(~lim, Bd.Def.names(d0), Bd.Known.ifaces(kn), ks, c, u)
     case None{}:
       Kt.none.some(Wk.Out<TO>, St.Sub(Wk.Out.names(TO, o), ks), o, Equal.sym(Maybe<&2, Wk.Out<TO>>, Some{o}, None{}, e))
