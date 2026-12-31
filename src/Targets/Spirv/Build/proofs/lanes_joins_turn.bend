@@ -64,7 +64,7 @@ def none(+v: Mm.Buffers) -> J.Writes(v, v, Nil{}, Nil{}):
 
 def goes(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space,
   +l: Pt.Long(vs), +hd: Pt.Reads(vs, v, xs, xl, p, e, alt, fp, g), +mark: Gt.Runs(G.Group.op(Ma.Op.goto_one{}), J.Goto(), J.Goto(), xs, v, Pt.On(xs, g), v), +re: Jo.Returns(xs, v, xl, xh, yl, yh, q, k), +again: S.Vars.has(vs, G.Again(), 0), +sl: Pt.Slot(v, two, alt, e), +h8: Gc.Le(J.Offered(own, es), 8n), quiet: Pt.Quiet(Jo.Joined.vars(), Pt.On(xs, g), v, xl, yl, yh, e, alt, fp),
-  h: Jo.Joined(own, es, ns, Pt.On(xs, g), v, n, ms, two, cs, s)) -> Pt.Closed(Mid(), own, es, ns, True{}, vs, v, Nil{}, xl, e, alt, fp, n, ms, two, cs, s):
+  h: Jo.Joined(own, es, ns, Pt.On(xs, g), v, n, ms, two, cs, s)) -> Pt.Closed(Mid(), own, es, ns, True{}, vs, v, Nil{}, xl, yl, yh, e, alt, fp, n, ms, two, cs, s):
   match hd re h:
     case Tuple{Tuple{+head, +jx}, Tuple{Tuple{+hm, +gn}, Tuple{+rd, Tuple{+x1, Tuple{+x2, Tuple{+x3, +x4}}}}}} Tuple{Tuple{+a1, Tuple{+a2, Tuple{_, Tuple{+a4, +a5}}}}, Tuple{Tuple{_, Tuple{+b2, _}}, _}} Tuple{+ds, Tuple{+jd, Tuple{+go, Tuple{+tk, Tuple{+bef, Tuple{+t, next}}}}}}:
       +y0 = {Pt.On(xs, g) : List<&2, U32>}
@@ -95,7 +95,7 @@ def goes(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>,
 # LEMMA
 def turn(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space,
   +l: Pt.Long(vs), +t: J.Tracks(own, es, ns, False{}, False{}, vs, v, n, ms, two, cs, s), +a: J.Last.is(vs, 1, yl), +again: S.Vars.has(vs, G.Again(), 0), +h8: Gc.Le(J.Offered(own, es), 8n), +hd: Pt.Reads(vs, v, xs, xl, p, e, alt, fp, g), +re: Jo.Returns(xs, v, xl, xh, yl, yh, q, k), +sl: Pt.Slot(v, two, alt, e), quiet: Pt.Quiet(Jo.Joined.vars(), Pt.On(xs, g), v, xl, yl, yh, e, alt, fp)) ->
-  Pt.Closed(Mid(), own, es, ns, True{}, vs, v, Nil{}, xl, e, alt, fp, n, ms, two, cs, s):
+  Pt.Closed(Mid(), own, es, ns, True{}, vs, v, Nil{}, xl, yl, yh, e, alt, fp, n, ms, two, cs, s):
   +jx = {K.p2.snd(J.Runs(Ks.Turn.head(), vs, v, xs, v), J.Sets(vs, xs, Pt.Head.vars()), Pt.head.of(vs, v, xs, xl, p, e, alt, fp, g, hd)) : J.Sets(vs, xs, Pt.Head.vars())}
   +rv = {T.room(vs, l) : Le.Room(vs)}
   +lx = {Jo.long.sets(vs, xs, Pt.Head.vars(), l, jx) : Pt.Long(xs)}

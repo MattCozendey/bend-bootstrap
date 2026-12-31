@@ -81,6 +81,7 @@ import ./lanes_went.bend as We
 import ./lanes_main.bend as M
 import ./lanes_sees.bend as Se
 import ./lanes_next_call.bend as Nx
+import ./lanes_plain_value.bend as Pv
 import ./lanes_sizes_on.bend as Sz
 
 # The parts
@@ -173,7 +174,7 @@ def Comes.law() -> Type:
 def Turned(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cells, +vs: List<&2, U32>, +bs: Mm.Buffers, +ws: List<&2, U32>, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +ws0: List<&2, U32>, +v0: Mm.Buffers, +xs: List<&2, U32>, +ns: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +s: S.Space) -> Data:
   Gc.And(Gc.And(V.Sees(vs, v, bs, At(h), Sl.Slice.size(L.Here.two(h))), V.Sees(ws, w, ds, At(h), Sl.Slice.size(L.Here.two(h)))), Gc.And(Gc.And(J.Runs(Ma.Turn(), vs, v, ws0, v0), Vt.Read(5n, L.Here.n(h), vs, v, xs, bs)),
     Gc.And(J.Tracks(own, es, ns, False{}, True{}, ws, w, Nw.Prog.nums(Book(h)), Nw.Prog.marks(Book(h)), L.Here.two(h), S.Cells.with(cs, m), s), Gc.And(Gc.And(J.Sets(vs, ws, Sets.on()), J.Writes(v, w, [Te.Spot(T.D(xs, Ma.Alt()), T.D(xs, Ma.PE())), U32.add(Te.Spot(T.D(xs, Ma.Alt()), T.D(xs, Ma.PE())), 1)], Nil{})),
-      Gc.And(Pt.Still(vs, ws), Gc.And(Po.Zeroed(ws), Gc.And(S.Vars.has(ws, Ma.Pc(), U32.add(T.D(xs, Ma.XL()), 1)), Gc.And(S.Vars.has(ws, Ma.Fp(), T.D(xs, Ma.Alt())), S.Vars.has(ws, Ma.Alt(), T.D(xs, Ma.Fp()))))))))))
+      Gc.And(Pt.Still(vs, ws), Gc.And(Po.Zeroed(ws), Pv.Same.turn(ws0, v0, ws, w)))))))
 
 # LAW, open
 def After.law() -> Type:
@@ -274,10 +275,11 @@ def pass(+h: L.Here, +vs: List<&2, U32>, +bs: Mm.Buffers, +ws: List<&2, U32>, +d
 def passed.of(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cells, +vs: List<&2, U32>, +bs: Mm.Buffers, +v: Mm.Buffers, +w: U32, +ws0: List<&2, U32>, +v0: Mm.Buffers, +xs: List<&2, U32>, +ns: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +s: S.Space, +ws: List<&2, U32>, +u: Mm.Buffers, +h1: S.Vars.has(vs, Ma.Run(), 1),
   la: Vt.Lane(vs, v, bs, At(h), Sl.Slice.size(L.Here.two(h)), w, ws0, v0), +rd: Vt.Read(5n, L.Here.n(h), vs, v, xs, bs), +sl: Vt.Slot(v, L.Here.two(h), xs), +tr: J.Tracks(own, es, ns, False{}, True{}, ws, u, Nw.Prog.nums(Book(h)), Nw.Prog.marks(Book(h)), L.Here.two(h), S.Cells.with(cs, m), s), +js: J.Sets(vs, ws, Sets.on()),
   +wt: J.Writes(v, u, [Te.Spot(T.D(xs, Ma.Alt()), T.D(xs, Ma.PE())), U32.add(Te.Spot(T.D(xs, Ma.Alt()), T.D(xs, Ma.PE())), 1)], Nil{}), +at: Gc.And(Pt.Still(vs, ws), Gc.And(Po.Zeroed(ws), Gc.And(S.Vars.has(ws, Ma.Pc(), U32.add(T.D(xs, Ma.XL()), 1)), Gc.And(S.Vars.has(ws, Ma.Fp(), T.D(xs, Ma.Alt())), S.Vars.has(ws, Ma.Alt(), T.D(xs, Ma.Fp())))))),
-  +run: J.Runs(G.Group.pass(), vs, v, ws, u), e: V.Ended(G.Group.pass(), L.Here.n(h), vs, bs, ws, u, At(h), Sl.Slice.size(L.Here.two(h)))) -> Passed(h, own, es, cs, vs, bs, v, ws0, v0, ns, m, s):
-  match la e:
-    case Tuple{Tuple{_, +se}, Tuple{_, Tuple{+pl, _}}} Tuple{+ds, Tuple{+e1, +s2}}:
-      (ws, (ds, (u, (xs, (pass(h, vs, bs, ws, ds, h1, e1), ((v, (u, (T.D(xs, Ma.Alt()), (T.D(xs, Ma.PE()), (((se, s2), (run, e1)), (sl, wt)))))), ((se, s2), ((pl, rd), (tr, ((js, wt), at))))))))))
+  +gv: Pt.Gave(v, u, Nil{}, T.D(xs, Ma.Alt()), T.D(xs, Ma.PE()), T.D(xs, Ma.YL()), T.D(xs, Ma.YHi())), +run: J.Runs(G.Group.pass(), vs, v, ws, u), e: V.Ended(G.Group.pass(), L.Here.n(h), vs, bs, ws, u, At(h), Sl.Slice.size(L.Here.two(h)))) -> Passed(h, own, es, cs, vs, bs, v, ws0, v0, ns, m, s):
+  match la rd at e:
+    case Tuple{Tuple{+l, +se}, Tuple{_, Tuple{+pl, _}}} Tuple{Tuple{+hd, +jx}, Tuple{+me, +su}} Tuple{+a1, Tuple{+a2, +a3}} Tuple{+ds, Tuple{+e1, +s2}}:
+      +sm = {Pv.same.turn(vs, v, xs, ws0, v0, ws, u, Sets.on(), l, Pv.value(vs, v, xs, ws0, v0, L.Here.two(h), l, hd, jx, Vt.met.goto(5n, L.Here.n(h), vs, v, xs, bs, me), su, sl, pl), gv, js, {==}, {==}, a3) : Pv.Same.turn(ws0, v0, ws, u)}
+      (ws, (ds, (u, (xs, (pass(h, vs, bs, ws, ds, h1, e1), ((v, (u, (T.D(xs, Ma.Alt()), (T.D(xs, Ma.PE()), (((se, s2), (run, e1)), (sl, wt)))))), ((se, s2), ((pl, ((hd, jx), (me, su))), (tr, ((js, wt), (a1, (a2, sm))))))))))))
 
 def sees(+vs: List<&2, U32>, +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +ws0: List<&2, U32>, +u0: Mm.Buffers, la: Vt.Lane(vs, v, bs, start, size, w, ws0, u0)) -> V.Sees(vs, v, bs, start, size):
   ((_, s), _) = la
@@ -289,15 +291,16 @@ def slot(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&
 
 def passed.run(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cells, +vs: List<&2, U32>, +bs: Mm.Buffers, +v: Mm.Buffers, +w: U32, +ws0: List<&2, U32>, +v0: Mm.Buffers, +xs: List<&2, U32>, +ns: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +s: S.Space, +h0: S.Vars.has(vs, G.Stage(), 0), +h1: S.Vars.has(vs, Ma.Run(), 1),
   +la: Vt.Lane(vs, v, bs, At(h), Sl.Slice.size(L.Here.two(h)), w, ws0, v0), +rd: Vt.Read(5n, L.Here.n(h), vs, v, xs, bs), +sl: Vt.Slot(v, L.Here.two(h), xs),
-  k: Pt.Closed(Jt.Mid(), own, es, ns, True{}, vs, v, Nil{}, T.D(xs, Ma.XL()), T.D(xs, Ma.PE()), T.D(xs, Ma.Alt()), T.D(xs, Ma.Fp()), Nw.Prog.nums(Book(h)), Nw.Prog.marks(Book(h)), L.Here.two(h), S.Cells.with(cs, m), s)) -> Passed(h, own, es, cs, vs, bs, v, ws0, v0, ns, m, s):
+  k: Pt.Closed(Jt.Mid(), own, es, ns, True{}, vs, v, Nil{}, T.D(xs, Ma.XL()), T.D(xs, Ma.YL()), T.D(xs, Ma.YHi()), T.D(xs, Ma.PE()), T.D(xs, Ma.Alt()), T.D(xs, Ma.Fp()), Nw.Prog.nums(Book(h)), Nw.Prog.marks(Book(h)), L.Here.two(h), S.Cells.with(cs, m), s)) -> Passed(h, own, es, cs, vs, bs, v, ws0, v0, ns, m, s):
   (+ws, k1) = k
   (+u, k2) = k1
   (+run, k3) = k2
   (+tr, k4) = k3
   (+js, k5) = k4
-  (+wt, +at) = k5
+  (+wt, k6) = k5
+  (+gv, +at) = k6
   +p = {Gt.skip(Ma.V(G.Stage()), Gt.Group.boards(), G.Group.turn(), 0, 0, vs, v, ws, u, h0, run) : J.Runs(G.Group.pass(), vs, v, ws, u)}
-  passed.of(h, own, es, cs, vs, bs, v, w, ws0, v0, xs, ns, m, s, ws, u, h1, la, rd, sl, tr, js, wt, at, p,
+  passed.of(h, own, es, cs, vs, bs, v, w, ws0, v0, xs, ns, m, s, ws, u, h1, la, rd, sl, tr, js, wt, at, gv, p,
     V.does(G.Group.pass(), L.Here.n(h), vs, v, bs, ws, u, At(h), Sl.Slice.size(L.Here.two(h)), Gt.pass.local(), sees(vs, v, bs, At(h), Sl.Slice.size(L.Here.two(h)), w, ws0, v0, la), p))
 
 def passed.read(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cells, +vs: List<&2, U32>, +bs: Mm.Buffers, +v: Mm.Buffers, +w: U32, +ws0: List<&2, U32>, +v0: Mm.Buffers, +ns: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +s: S.Space, +h0: S.Vars.has(vs, G.Stage(), 0), +h1: S.Vars.has(vs, Ma.Run(), 1),
