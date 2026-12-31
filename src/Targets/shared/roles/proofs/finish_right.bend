@@ -35,6 +35,7 @@ import ../message.bend as Ms
 import ../block.bend as Bl
 import ../worker.bend as Wk
 import ./closed.bend as Cl
+import ./mark.bend as Mk
 import ./names_spec.bend as Ns
 import ./block_spec.bend as S
 import ./slots_table.bend as T
@@ -144,7 +145,6 @@ def tells.of(+y0: Rt.Layout, +fine: Gc.Layout.fine(Sl.Layout.role(y0)), +max: Na
   +up: Gc.Le(Gc.Regs.end(Hp.Regs.keep(r, w)), end), +kn: Ah.Keeps(m, new, old, n, new, old), +same: S.Same.below(Hp.Regs.free(Sl.Layout.role(y0), Hp.Regs.keep(r, w)), m, n), s: Ro.Sent, +es: {Wb.Put(cs, os, 0n, sent, lent) == s : Ro.Sent}) -> St.Work.tells(Ns.Names.of(ns, us), prog, Sa.Role{Ss.Fix{Sl.Layout.role(y0), Gc.Lim.none{}, max, st, ps}, gs, b, Sl.Slots{Rt.Layout.start(y0), U32.to_nat(Sl.Slots.count())}, cuts, q}, Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, ut, ds, vs, Ss.Here{m, r, g, new, old}, e):
   match s es:
     case Ro.Sent{+sent2, +lent2} +es:
-      +y = {Sl.Layout.role(y0) : Rt.Layout}
       +ep = {Prn.pages.of(Sl.Layout.role(y0), Gc.Lim.none{}, max, Hp.Regs.keep(r, w), end, i, new, old, live2) : {end == Nat.mul(Hp.Eng.pages(i), Nt.Page.words()) : Nat}}
       +bl = {(%ep : Ps.Blocks(cs, os, Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(cs, os, 0n, Nil{}, Nil{})), z)), Ns.Names.of(ns, us), _); blocks) : Ps.Blocks(cs, os, Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(cs, os, 0n, Nil{}, Nil{})), z)), Ns.Names.of(ns, us), Nat.mul(Hp.Eng.pages(i), Nt.Page.words()))}
       +fit = {Wr.live.fit(Sl.Layout.role(y0), Gc.Lim.none{}, max, r, g, new, old, live0) : Gc.Regs.fit(Sl.Layout.role(y0), r, new, old)}
@@ -167,3 +167,99 @@ def ends.of(+y0: Rt.Layout, +fine: Gc.Layout.fine(Sl.Layout.role(y0)), +max: Nat
       Inr{Inl{Inl{(s, Equal.trans(Nt.Res, e, Gc.Fn.run(k, Nt.Fn.rt{Wk.Code.finish(b)}, [w], R.St(m, r, g), gs), Nt.Res.ret{Nt.Status.memory(), s}, ee, a))}}}
     case Inr{Inr{Tuple{+os, Tuple{+i, Tuple{+end, Tuple{+n, Tuple{+z, Tuple{+run, Tuple{+says, Tuple{+live2, Tuple{+blocks, Tuple{Tuple{_, +up}, Tuple{_, Tuple{+kn, +same}}}}}}}}}}}}}}:
       Inr{Inr{tells.of(y0, fine, max, b, gs, ns, nf, us, fd, fe, new, old, r, cs, c, ec, w, m, g, after, live0, few, hc, dn, st, ps, cuts, q, front, got, sent, lent, wait, open, work, rest, asked, ut, js, sc, ds, vs, qs, keeps, stops, flats, hold, lc, match9, prog, e, os, i, end, n, z, Equal.trans(Nt.Res, e, Gc.Fn.run(k, Nt.Fn.rt{Wk.Code.finish(b)}, [w], R.St(m, r, g), gs), Nt.Res.ret{Nt.Status.more(), R.St(Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(cs, os, 0n, Nil{}, Nil{})), z)), Hp.Regs.ended(Hp.Regs.keep(r, w), end), i)}, ee, run), says, live2, blocks, up, kn, same, Wb.Put(cs, os, 0n, sent, lent), {==})}}
+
+# The law
+# -------
+
+def cost.len(cs: Ps.Calls()) -> {Pi.Cost(cs, 1n) == List.length(&2, Ps.Call, cs) : Nat}:
+  match cs:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, Pi.Cost(rest, 1n), List.length(&2, Ps.Call, rest), cost.len(rest))
+
+def next.same(r: Gc.Regs) -> {Mk.Regs.next(r) == Gc.Regs.next(r) : Nt.Wd}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      {==}
+
+def front.of(+y: Rt.Layout, h: Ws.Slots.fit(y)) -> Ks.Front(Sl.Layout.role(y), Rt.Layout.start(y), U32.to_nat(Sl.Slots.count())):
+  (+lo, (_, +e)) = h
+  +c = U32.to_nat(Sl.Slots.count())
+  (K.le.trans(39n, 40n, Rt.Layout.start(y), {==}, lo), (L.eq.le(Nat.add(c, Nat.add(Rt.Layout.start(y), c)), Rt.Layout.start(Sl.Layout.role(y)), e), K.le.add(Rt.Layout.start(Sl.Layout.role(y)), Rt.Layout.nursery(Sl.Layout.role(y)))))
+
+def after.of(+y: Rt.Layout, h: Ws.Slots.fit(y)) -> Gc.Le(40n, Rt.Layout.start(Sl.Layout.role(y))):
+  (+lo, (_, +e)) = h
+  +s = Rt.Layout.start(y)
+  +c = U32.to_nat(Sl.Slots.count())
+  %Equal.sym(Nat, Rt.Layout.start(Sl.Layout.role(y)), Nat.add(c, Nat.add(s, c)), e) : Gc.Le(40n, _)
+  K.le.trans(40n, s, Nat.add(c, Nat.add(s, c)), lo, K.le.trans(s, Nat.add(s, c), Nat.add(c, Nat.add(s, c)), K.le.add(s, c), L.le.up(c, Nat.add(s, c))))
+
+# steps that are enough
+def Finish.count(r: Sa.Role) -> Nat:
+  match r:
+    case Sa.Role{Ss.Fix{_, _, +max, _, _}, _, _, _, _, +q}:
+      Finish.steps(max, Nm.Prog.names(q))
+
+def Role(~memory: Rt.Layout, ~limits: Cfg.Limits, +q: Fs.Prog, +src: Rup.Source, +max: Nat) -> Sa.Role:
+  Rf.Work.role(~memory, ~limits, q, src, Gc.Lim.none{}, max)
+
+def with.cs(+y0: Rt.Layout, +fine: Gc.Layout.fine(Sl.Layout.role(y0)), +max: Nat, +b: Nat, +gs: R.Funs(), +ns: Nm.Names, +nf: Ns.Names.fine(ns), +us: List<&2, B.Func>, +fd: Ff.Found(b, y0, ns, gs), +fe: Sb.Has.ensure(Sl.Layout.role(y0), gs), +new: Lv.Spots(), +old: Lv.Spots(), +r: Gc.Regs, +w: Nt.Wd, +m: T.Mem(), +g: Hp.Eng, +after: Gc.Le(40n, Rt.Layout.start(Sl.Layout.role(y0))), +live0: Hp.Live(Sl.Layout.role(y0), Gc.Lim.none{}, max, r, g, new, old),
+  +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +cuts: List<&2, Cu.Cut>, +q: Fs.Prog, +front: Ks.Front(Sl.Layout.role(y0), Rt.Layout.start(y0), U32.to_nat(Sl.Slots.count())), +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +wait: Ro.Wait, +open: Ro.Table(Ro.Open), +work: Ro.Table(Pa.Offer), +rest: List<&2, Tg.Bytes()>, +asked: List<&2, Tg.Bytes()>, +ut: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +sc: Sa.Stop, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +keeps: Sa.Work.keeps(Sa.Role{Ss.Fix{Sl.Layout.role(y0), Gc.Lim.none{}, max, st, ps}, gs, b, Sl.Slots{Rt.Layout.start(y0), U32.to_nat(Sl.Slots.count())}, cuts, q}, Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, js, ds, qs, Ss.Here{m, r, g, new, old}), +stops: Sa.Stop.fine(js, sc, cuts, Ss.Fix.bs(Ss.Fix{Sl.Layout.role(y0), Gc.Lim.none{}, max, st, ps}), ut), +flats: Ah.Flats(m, max), +hold: Ah.Holds(Sa.Stop.tree(b, sc), m, new, old, w), +prog: Nt.Program, +few: Gc.Le(List.length(&2, Th.Call, ds), Wk.Done.most()), +hc: {Nt.Mem.get(m, 34n) == Nt.Wd.num{List.length(&2, Th.Call, ds)} : Nt.Wd}, +df: Sa.Dones.fine(ds, vs, cuts, Ss.Fix.bs(Ss.Fix{Sl.Layout.role(y0), Gc.Lim.none{}, max, st, ps}), ut), +k: Nat, +e: Nt.Res, +ee: {e == Gc.Fn.run(k, Nt.Fn.rt{Wk.Code.finish(b)}, [w], R.St(m, r, g), gs) : Nt.Res}, out: Pt.Out(Sl.Layout.role(y0), m, r, new, old, ds, vs, Mk.Regs.next(r))) ->
+  Gc.Alt(Ss.Ends.more(Finish.steps(max, ns), k, e), Gc.Alt(St.Gives.up(e), St.Work.tells(Ns.Names.of(ns, us), prog, Sa.Role{Ss.Fix{Sl.Layout.role(y0), Gc.Lim.none{}, max, st, ps}, gs, b, Sl.Slots{Rt.Layout.start(y0), U32.to_nat(Sl.Slots.count())}, cuts, q}, Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, ut, ds, vs, Ss.Here{m, r, g, new, old}, e))):
+  (+cs, (+sm, +d)) = out
+  +lc = {Pt.same.count(cs, ds, vs, sm) : {List.length(&2, Ps.Call, cs) == List.length(&2, Th.Call, ds) : Nat}}
+  +ec = {Equal.trans(Nat, Pi.Cost(cs, 1n), List.length(&2, Ps.Call, cs), List.length(&2, Th.Call, ds), cost.len(cs), lc) : {Pi.Cost(cs, 1n) == List.length(&2, Th.Call, ds) : Nat}}
+  +dn = {(%next.same(r) : Ps.Done(cs, m, new, old, Hp.Regs.free(Sl.Layout.role(y0), r), _); d) : Ps.Done(cs, m, new, old, Hp.Regs.free(Sl.Layout.role(y0), r), Gc.Regs.next(r))}
+  ends.of(y0, fine, max, b, gs, ns, nf, us, fd, fe, new, old, r, cs, List.length(&2, Th.Call, ds), ec, w, m, g, after, live0, few, hc, dn, st, ps, cuts, q, front, got, sent, lent, wait, open, work, rest, asked, ut, js, sc, ds, vs, qs, keeps, stops, flats, hold, lc, Pt.blocks.same(cs, ds, vs, cuts, Ss.Fix.bs(Ss.Fix{Sl.Layout.role(y0), Gc.Lim.none{}, max, st, ps}), ut, sm, df), prog, k, e, ee, any(y0, fine, max, b, gs, ns, nf, us, fd, fe, new, old, r, cs, List.length(&2, Th.Call, ds), ec, w, m, g, after, live0, few, hc, dn, k))
+
+# LEMMA: with the program and the role by their parts
+def finish.at(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +names: B.Names, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +main: {Wk.Prog.worker(~memory, ~limits, ~Tu.pays(), Fs.Prog{st, ps}) == Some{src} : Maybe<&2, Rup.Source>},
+  fine: Rf.Role.fine(Role(~memory, ~limits, Fs.Prog{st, ps}, src, max)), built: Ws.Work.built(memory, Nm.Prog.names(Fs.Prog{st, ps}), names, Role(~memory, ~limits, Fs.Prog{st, ps}, src, max)),
+  t: Ro.Talk, +ut: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +sc: Sa.Stop, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +w: Nt.Wd, h: Ss.Here,
+  last: St.Work.last(Role(~memory, ~limits, Fs.Prog{st, ps}, src, max), t, ut, js, sc, ds, vs, qs, w, h), +n: Nat, +e: Nt.Res, +ee: {e == St.Role.call(Role(~memory, ~limits, Fs.Prog{st, ps}, src, max), u => Wk.Code.finish(u), n, [w], h) : Nt.Res}) ->
+  Gc.Alt(Ss.Ends.more(Finish.count(Role(~memory, ~limits, Fs.Prog{st, ps}, src, max)), n, e), Gc.Alt(St.Gives.up(e), St.Work.tells(names, Rup.Source.program(~memory, src), Role(~memory, ~limits, Fs.Prog{st, ps}, src, max), t, ut, ds, vs, h, e))):
+  match fine built t h last ee:
+    case Tuple{Tuple{+lf, _}, _} Tuple{Tuple{_, Tuple{_, +fit}}, Tuple{Tuple{+nf, Tuple{+us, Tuple{+en, _}}}, Tuple{_, Tuple{_, +own}}}} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Ss.Here{+m, +r, +g, +new, +old}
+        Tuple{Tuple{+keeps, +stops}, Tuple{+df, Tuple{Tuple{+z, Tuple{+dt, +nh}}, Tuple{Tuple{Tuple{Tuple{+live, +flats}, _}, +hold}, Tuple{Tuple{+hc, +few}, _}}}}} +ee:
+      +q = {Fs.Prog{st, ps} : Fs.Prog}
+      +ns = Nm.Prog.names(q)
+      +b = Rf.First(~limits, q)
+      +gs = Rf.Src.funs(~memory, src)
+      +y = Sl.Layout.role(memory)
+      +after = after.of(memory, fit)
+      %Equal.sym(B.Names, names, Ns.Names.of(ns, us), en) : Gc.Alt(Ss.Ends.more(Finish.count(Role(~memory, ~limits, q, src, max)), n, e), Gc.Alt(St.Gives.up(e), St.Work.tells(_, Rup.Source.program(~memory, src), Role(~memory, ~limits, q, src, max), Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, ut, ds, vs, Ss.Here{m, r, g, new, old}, e)))
+      with.cs(memory, lf, max, b, gs, ns, nf, us, Ff.found(b, memory, ns, Wk.Cuts.parts(Rf.Prog.cuts(q, Cu.End.call{}), ns), gs, own), Cw.core.ensure(b, memory, gs, Ar.worker(~memory, ~limits, q, src, main)), new, old, r,
+        w, m, g, after, live, Sel.Home.blocks(~limits, st), Rf.Homes(~limits, ps, Cu.End.call{}), Rf.Prog.cuts(q, Cu.End.call{}), q, front.of(memory, fit), got, sent, lent, wait, open, work, rest, asked, ut, js, sc, ds, vs, qs, keeps, stops, flats, hold, Rup.Source.program(~memory, src), few, hc, df, n, e, ee,
+        Pt.done(ds, vs, y, lf, K.le.trans(4n, 40n, Rt.Layout.start(y), {==}, after), Gc.Lim.none{}, max, m, r, g, new, old, live, z, Pt.goods(ds, vs, Rf.Prog.cuts(q, Cu.End.call{}), Ss.Fix.bs(Sa.Role.fix(Role(~memory, ~limits, q, src, max))), ut, df), dt, Mk.Regs.next(r), nh))
+
+def finish.eq(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, q: Fs.Prog, +main: {Wk.Prog.worker(~memory, ~limits, ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}, +er: {r == Role(~memory, ~limits, q, src, max) : Sa.Role}, +fine: Rf.Role.fine(r),
+  +built: Ws.Work.built(memory, Nm.Prog.names(q), names, r), +t: Ro.Talk, +ut: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +sc: Sa.Stop, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +w: Nt.Wd, +h: Ss.Here,
+  +last: St.Work.last(r, t, ut, js, sc, ds, vs, qs, w, h), +n: Nat, +e: Nt.Res, +ee: {e == St.Role.call(r, u => Wk.Code.finish(u), n, [w], h) : Nt.Res}) ->
+  Gc.Alt(Ss.Ends.more(Finish.count(r), n, e), Gc.Alt(St.Gives.up(e), St.Work.tells(names, Rup.Source.program(~memory, src), r, t, ut, ds, vs, h, e))):
+  match q main er built:
+    case Fs.Prog{+st, +ps} +main +er +built:
+      +R = Role(~memory, ~limits, Fs.Prog{st, ps}, src, max)
+      %Equal.sym(Sa.Role, r, R, er) : Gc.Alt(Ss.Ends.more(Finish.count(_), n, e), Gc.Alt(St.Gives.up(e), St.Work.tells(names, Rup.Source.program(~memory, src), _, t, ut, ds, vs, h, e)))
+      finish.at(~memory, ~limits, src, max, names, st, ps, main, (%er : Rf.Role.fine(_); fine), (%er : Ws.Work.built(memory, Nm.Prog.names(Fs.Prog{st, ps}), names, _); built), t, ut, js, sc, ds, vs, qs, w, h,
+        (%er : St.Work.last(_, t, ut, js, sc, ds, vs, qs, w, h); last), n, e, (%er : {e == St.Role.call(_, u => Wk.Code.finish(u), n, [w], h) : Nt.Res}; ee))
+
+# FACT: Finish.law of steps.bend
+def finish(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, run: Ro.Run, of: St.Work.is_of(~memory, ~limits, src, max, names, r, run),
+  +t: Ro.Talk, +ut: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +sc: Sa.Stop, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +w: Nt.Wd, +h: Ss.Here,
+  +last: St.Work.last(r, t, ut, js, sc, ds, vs, qs, w, h), +n: Nat, +e: Nt.Res, +ee: {e == St.Role.call(r, u => Wk.Code.finish(u), n, [w], h) : Nt.Res}) ->
+  Gc.Alt(Ss.Ends.more(Finish.count(r), n, e), Gc.Alt(St.Gives.up(e), St.Work.tells(names, Rup.Source.program(~memory, src), r, t, ut, ds, vs, h, e))):
+  match run of:
+    case Ro.Run{+q, +p, +i, +us2} Tuple{Tuple{_, +main}, Tuple{+er, Tuple{+fine, +built}}}:
+      finish.eq(~memory, ~limits, src, max, names, r, q, main, er, fine, built, t, ut, js, sc, ds, vs, qs, w, h, last, n, e, ee)
+
+# With the numbers of the targets
+# -------------------------------
+
+def wasm() -> St.Finish.law(~Tune.layout(), ~Tune.limits(), ~(r => Finish.count(r))):
+  +src => +max => +names => +r => +run => of => +t => +us => +js => +c => +ds => +vs => +qs => +w => +h => +last => +n => +e => +ee =>
+    finish(~Tune.layout(), ~Tune.limits(), src, max, names, r, run, of, t, us, js, c, ds, vs, qs, w, h, last, n, e, ee)
+
+def spirv() -> St.Finish.law(~Stu.layout(), ~Stu.limits(), ~(r => Finish.count(r))):
+  +src => +max => +names => +r => +run => of => +t => +us => +js => +c => +ds => +vs => +qs => +w => +h => +last => +n => +e => +ee =>
+    finish(~Stu.layout(), ~Stu.limits(), src, max, names, r, run, of, t, us, js, c, ds, vs, qs, w, h, last, n, e, ee)
