@@ -97,9 +97,8 @@ import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
-import ./Targets/Spirv/Machine/proofs/together_law.bend as LanesInEachOrder
-import ./Targets/Spirv/Machine/proofs/together_whole.bend as LaneOfShader
-import ./Targets/Spirv/Machine/proofs/together_start.bend as LaneOfDispatch
+import ./Targets/Spirv/Machine/proofs/together_try.bend as LanesInEachOrder
+import ./Targets/Spirv/Machine/proofs/touched.bend as LanesTouched
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
