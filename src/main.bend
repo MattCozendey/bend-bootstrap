@@ -297,6 +297,7 @@ import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
+import ./Targets/Wasm/proofs/role_plain.bend as RoleWasmPlainProof
 import ./Targets/Wasm/proofs/role_module.bend as RoleWasmProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
@@ -354,6 +355,7 @@ import ./Targets/shared/roles/proofs/kinds_left.bend as RolesKindsLeft
 import ./Targets/shared/roles/proofs/kinds_live.bend as RolesKindsLive
 import ./Targets/shared/roles/proofs/main_law.bend as RolesMainLaw
 import ./Targets/shared/roles/proofs/main_whole.bend as RolesMainWhole
+import ./Targets/shared/roles/proofs/main_block_done.bend as RolesMainBlockDone
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
