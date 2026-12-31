@@ -22,7 +22,6 @@ import ./top_test.bend as Te
 import ./top_take.bend as Tk
 import ./top_state.bend as S
 import ./top_next.bend as Nx
-import ./top_start.bend as Ta
 import ./link/roles.bend as Rk
 
 def So(b: Bool) -> Data:
