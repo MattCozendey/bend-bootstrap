@@ -1,9 +1,10 @@
 # Each offer that others work for is one of the program
 # =====================================================
 #
-# A helper runs a call that the program may never come to. That this call is not wrong needs to know where the offer is from: its frame waits in a run of the
-# program, or in one of the call beside of another such offer. The text S says this of the entries of the program and of a task whose own offer is one of these.
-# So only the own offer of a task has to keep it, and it does so from the step that makes the task on.
+# A helper runs a call that the program may never come to. That this call is not wrong needs to know where the offer is from: its frame waits where a block ends in a run of the
+# program, or in one of the call beside of another such offer (Real of lanes_live.bend). The text S says this of no offer, and it does not follow from it: the step of a stuck call
+# does not say which frames wait below it (handover/right_case.bend of wip/lanesmajor). So each task keeps two facts: its own offer is one of the program, and each frame that waits
+# below its call waits where a block ends (Held). Then an offer that is made for one of these frames is one of the program too, at any later time.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -12,36 +13,55 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
-import ../../../../Compiler/Select/proofs/lanes_path.bend as Lp
 import ./lanes_state.bend as T
 import ./lanes_tasks_above.bend as B
 import ./lanes_tasks_entries.bend as E
+import ./lanes_tasks_steps.bend as G
+import ./lanes_live.bend as V
 
-# from the step t on, Flow comes to a point where the frame f waits on the frames gs, which are above the frames under
-def Waits(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame) -> Type:
-  Sigma<T.Point, p => Sigma<T.Frames(), gs => T.Comes(bs, t, T.Point.step(bs, p)) & T.On(T.Point.stay(p), Con{f, gs}) & T.On(gs, under)>>
-
-# as Waits, and Flow stays above the frames under. So this is before a value comes back to them
-def Waits.above(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame) -> Type:
-  Sigma<T.Point, p => Sigma<T.Frames(), gs => T.Comes.above(bs, t, T.Point.step(bs, p), under) & T.On(T.Point.stay(p), Con{f, gs}) & T.On(gs, under)>>
-
-# k: how many offers are between o and the program, which starts at s
-def Is.real(k: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer) -> Type:
-  match k:
-    case 0n:
-      T.Offer.fine(bs, o) & Waits(bs, s, Nil{}, T.Offer.frame(o))
-    case 1n+m:
-      T.Offer.fine(bs, o) & Sigma<T.Offer, u => Sigma<T.Frames(), fs => Is.real(m, bs, s, u) & Waits.above(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o))>>
-
-def Real(+bs: T.Blocks(), +s: Fl.Step, +o: T.Offer) -> Type:
-  Sigma<Nat, k => Is.real(k, bs, s, o)>
-
-def Own.real(+bs: T.Blocks(), +s: Fl.Step, own: Maybe<&2, T.Own>) -> Type:
+def Own.real(+bs: T.Blocks(), +s: Fl.Step, own: Maybe<&2, T.Own>) -> Data:
   match own:
     case None{}:
       Unit
-    case Some{T.Own{_, o, _}}:
-      Real(bs, s, o)
+    case Some{T.Own{_, +o, _}}:
+      V.Real(bs, s, o)
+
+# the frame f waits where a block ends, in the run of the task: from the start s of the program, or from the call beside of the own offer on, before this call gives its value
+def Frame.real(own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame) -> Data:
+  match own:
+    case None{}:
+      V.Waits(bs, s, f)
+    case Some{T.Own{_, +u, +gs}}:
+      V.Waits.above(bs, T.Beside.go(T.Offer.beside(u), gs), Nc.Beside.frames(T.Offer.beside(u), gs), f)
+
+# each of the frames fs does, but for those below the own work
+def Held(fs: T.Frames(), +own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{+f, +rest}:
+      Gc.And(Gc.Alt(Gc.Le(1n+E.Len(rest), T.Own.depth(own)), Frame.real(own, bs, s, f)), Held(rest, own, bs, s))
+
+# the frames that wait, also those of the call beside that another lane has
+def Point.all(p: T.Point) -> T.Frames():
+  match p:
+    case T.Point.call{c}:
+      T.Call.frames(c)
+    case T.Point.waits{_, _, r, fs}:
+      Nc.Beside.frames(r, fs)
+
+def Task.real(+bs: T.Blocks(), +s: Fl.Step, t: T.Task) -> Data:
+  match t:
+    case T.Task{+own, _, +p, _}:
+      Gc.And(Own.real(bs, s, own), Held(Point.all(p), own, bs, s))
+
+# the call from which the program goes on after a stop
+def Check.real(+bs: T.Blocks(), +s: Fl.Step, ck: Maybe<&2, Ss.Call>) -> Data:
+  match ck:
+    case None{}:
+      Unit
+    case Some{+c}:
+      Held(T.Call.frames(c), None{}, bs, s)
 
 # the call beside of the offer has not started in this task
 def Phase.waits(q: T.Phase) -> Bool:
@@ -53,34 +73,49 @@ def Phase.waits(q: T.Phase) -> Bool:
     case T.Phase.self{_}:
       False{}
 
-# STATEMENT: an offer that waits among the entries of a fine task is one of the program, when the own offer of the task is one
+# STATEMENT: an offer that waits among the entries of a fine task is one of the program, when the task is of the program
 def Entry.real() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+h: T.Hand -> @+p: T.Point -> @+es: List<&2, T.Entry> -> @+us: List<&2, T.Entry> -> @+id: Nat -> @+o: T.Offer -> @+q: T.Phase -> @+fs: T.Frames() ->
-    {Phase.waits(q) == True{} : Bool} -> T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}) -> Own.real(bs, s, own) -> Real(bs, s, o)
+    {Phase.waits(q) == True{} : Bool} -> T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}) ->
+      Task.real(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}) -> V.Real(bs, s, o)
 
-# STATEMENT: so the task that takes this offer has a real one too
+# STATEMENT: so the task that takes this offer is of the program too
 def New.real() -> Type:
-  @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+h: T.Hand -> @+p: T.Point -> @+es: List<&2, T.Entry> -> @+us: List<&2, T.Entry> -> @+id: Nat -> @+o: T.Offer -> @+q: T.Phase -> @+fs: T.Frames() ->
-    {Phase.waits(q) == True{} : Bool} -> T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}) -> Own.real(bs, s, own) -> Own.real(bs, s, Some{T.Own{id, o, fs}})
+  @+bs: T.Blocks() -> @+s: Fl.Step -> @+l: Nat -> @+id: Nat -> @+o: T.Offer -> @+fs: T.Frames() -> V.Real(bs, s, o) -> Task.real(bs, s, T.Task.new(id, o, fs, l))
 
-# Frames
-# ------
+# The frames
+# ----------
 
-# xs and the frame f on gs are both among some frames, and xs is no longer than gs
-def tail.if(ks: P.Fs(), js: P.Fs(), +xs: P.Fs(), +f: Fl.Frame, +gs: P.Fs(), +q: {P.On(ks, Con{f, gs}) == P.On(js, xs) : P.Fs()}, +h: Gc.Le(E.Len(xs), E.Len(gs))) -> P.Over(gs, xs):
-  match ks js:
-    case Nil{} +js0:
-      E.over.drop(f, gs, xs, (js0, q), h)
-    case Con{+k, +rest} Nil{}:
-      E.no.longer(P.Over(gs, xs), E.Len(gs), K.le.trans(1n+E.Len(gs), E.Len(P.On(Con{k, rest}, Con{f, gs})), E.Len(gs), E.over.len(P.On(Con{k, rest}, Con{f, gs}), Con{f, gs}, (Con{k, rest}, {==})),
-        (%Equal.sym(P.Fs(), P.On(Con{k, rest}, Con{f, gs}), xs, q) : Gc.Le(E.Len(_), E.Len(gs)); h)))
-    case Con{+k, +rest} Con{+j, +more}:
-      tail.if(rest, more, xs, f, gs, Equal.cong(P.Fs(), P.Fs(), z => Lp.rest(z), P.On(Con{k, rest}, Con{f, gs}), P.On(Con{j, more}, xs), q), h)
+# how many frames the frames fs have below f: too few, or f is real
+def At(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame, +fs: P.Fs()) -> Data:
+  Gc.Alt(Gc.Le(1n+E.Len(fs), T.Own.depth(own)), Frame.real(own, bs, s, f))
 
-def tail(+all: P.Fs(), +xs: P.Fs(), +f: Fl.Frame, +gs: P.Fs(), a: P.Over(all, Con{f, gs}), b: P.Over(all, xs), +h: Gc.Le(E.Len(xs), E.Len(gs))) -> P.Over(gs, xs):
-  (+ks, p) = a
-  (+js, q) = b
-  tail.if(ks, js, xs, f, gs, Equal.trans(P.Fs(), P.On(ks, Con{f, gs}), all, P.On(js, xs), Equal.sym(P.Fs(), all, P.On(ks, Con{f, gs}), p), q), h)
+def held.over(js: P.Fs(), +xs: P.Fs(), +own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, h: Held(P.On(js, xs), own, bs, s)) -> Held(xs, own, bs, s):
+  match js:
+    case Nil{}:
+      h
+    case Con{+j, +rest}:
+      (_, a) = h
+      held.over(rest, xs, own, bs, s, a)
+
+def held.down(+gs: P.Fs(), +xs: P.Fs(), +own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, o: P.Over(gs, xs), +h: Held(gs, own, bs, s)) -> Held(xs, own, bs, s):
+  (+js, +e) = o
+  held.over(js, xs, own, bs, s, (%e : Held(_, own, bs, s); h))
+
+# frames that all are below the own work
+def held.few(fs: P.Fs(), +own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +n: Gc.Le(E.Len(fs), T.Own.depth(own))) -> Held(fs, own, bs, s):
+  match fs:
+    case Nil{}:
+      Unit{}
+    case Con{+f, +rest}:
+      (Inl{n}, held.few(rest, own, bs, s, E.le.pred(E.Len(rest), T.Own.depth(own), n)))
+
+def all.over(p: T.Point) -> P.Over(Point.all(p), T.Point.stay(p)):
+  match p:
+    case T.Point.call{+c}:
+      E.over.refl(T.Call.frames(c))
+    case T.Point.waits{+id, +o, +r, +fs}:
+      G.beside.over(r, fs)
 
 # The entry
 # ---------
@@ -107,47 +142,52 @@ def entry.parts(q: T.Phase, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +id: Nat,
     case T.Phase.self{+r}:
       K.ff(T.Offer.fine(bs, o) & T.On(T.Point.stay(p), Con{T.Offer.frame(o), fs}), w)
 
-def on.nil(+fs: T.Frames()) -> T.On(fs, Nil{}):
-  (fs, Equal.sym(T.Frames(), List.append(&2, Fl.Frame, fs, Nil{}), fs, K.app.nil(Fl.Frame, fs)))
-
-def enter.stay(u: T.Offer, +gs: T.Frames()) -> {T.Point.stay(T.Point.call{T.Offer.enter(u, gs)}) == Con{T.Offer.frame(u), gs} : T.Frames()}:
-  match u:
-    case T.Offer{Fl.Frame{_, _}, _}:
-      {==}
-
-def own.which(+bs: T.Blocks(), +s: Fl.Step, +u: T.Offer, +gs: T.Frames(), +p: T.Point, +o: T.Offer, +fs: T.Frames(), +k: Nat, r: Is.real(k, bs, s, u), f: T.Offer.fine(bs, o), +l: P.Over(T.Point.stay(p), Con{T.Offer.frame(o), fs}), +n: Gc.Le(E.Len(Nc.Beside.frames(T.Offer.beside(u), gs)), E.Len(fs)),
-  h: Either<{p == T.Point.call{T.Offer.enter(u, gs)} : T.Point}, T.Comes.above(bs, T.Beside.go(T.Offer.beside(u), gs), T.Point.step(bs, p), Nc.Beside.frames(T.Offer.beside(u), gs)) & T.On(T.Point.stay(p), Nc.Beside.frames(T.Offer.beside(u), gs))>) -> Real(bs, s, o):
-  match h:
-    case Inl{q}:
-      E.no.longer(Real(bs, s, o), E.Len(gs), K.le.trans(1n+E.Len(gs), E.Len(Nc.Beside.frames(T.Offer.beside(u), gs)), E.Len(gs), E.beside.len(T.Offer.beside(u), gs), K.le.trans(E.Len(Nc.Beside.frames(T.Offer.beside(u), gs)), E.Len(fs), E.Len(gs), n,
-        E.over.len(Con{T.Offer.frame(u), gs}, Con{T.Offer.frame(o), fs}, (%enter.stay(u, gs) : P.Over(_, Con{T.Offer.frame(o), fs}); %q : P.Over(T.Point.stay(_), Con{T.Offer.frame(o), fs}); l)))))
-    case Inr{w}:
-      (c, z) = w
-      (1n+k, (f, (u, (gs, (r, (p, (fs, (c, (B.over.on(T.Point.stay(p), Con{T.Offer.frame(o), fs}, l),
-        B.over.on(fs, Nc.Beside.frames(T.Offer.beside(u), gs), tail(T.Point.stay(p), Nc.Beside.frames(T.Offer.beside(u), gs), T.Offer.frame(o), fs, l, B.on.over(T.Point.stay(p), Nc.Beside.frames(T.Offer.beside(u), gs), z), n)))))))))))
-
-def task.real(own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +o: T.Offer, +fs: T.Frames(), c: T.Task.comes(bs, s, own, p), n: Gc.Le(T.Own.depth(own), E.Len(fs)), h: T.Offer.fine(bs, o) & T.On(T.Point.stay(p), Con{T.Offer.frame(o), fs}), r: Own.real(bs, s, own)) -> Real(bs, s, o):
+def real.is(own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +f: G.Fine(bs, o), r: Own.real(bs, s, own), w: Frame.real(own, bs, s, T.Offer.frame(o))) -> V.Real(bs, s, o):
   match own:
     case None{}:
-      (f, l) = h
-      (0n, (f, (p, (fs, (c, (l, on.nil(fs)))))))
+      (0n, (f, w))
     case Some{T.Own{+j, +u, +gs}}:
-      (_, w) = c
-      (f, l) = h
       (+k, z) = r
-      own.which(bs, s, u, gs, p, o, fs, k, z, f, B.on.over(T.Point.stay(p), Con{T.Offer.frame(o), fs}, l), n, w)
+      (1n+k, (f, (u, (gs, (z, w)))))
 
-def parts(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), w: {Phase.waits(q) == True{} : Bool}, c: T.Task.comes(bs, s, own, p), h: Gc.Le(T.Own.depth(own), E.Len(fs)) & T.Entry.fine(bs, T.Task.start(bs, s, own), p, T.Entry{id, o, q, fs}), r: Own.real(bs, s, own)) -> Real(bs, s, o):
-  (n, e) = h
-  task.real(own, bs, s, p, o, fs, c, n, entry.parts(q, bs, T.Task.start(bs, s, own), p, id, o, fs, w, e), r)
+def real.at(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +fs: T.Frames(), +f: G.Fine(bs, o), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), r: Own.real(bs, s, own), a: At(own, bs, s, T.Offer.frame(o), fs)) -> V.Real(bs, s, o):
+  match a:
+    case Inl{+l}:
+      E.no.longer(V.Real(bs, s, o), E.Len(fs), K.le.trans(1n+E.Len(fs), T.Own.depth(own), E.Len(fs), l, n))
+    case Inr{w}:
+      real.is(own, bs, s, o, f, r, w)
 
-def whole(+bs: T.Blocks(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +us: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), w: {Phase.waits(q) == True{} : Bool},
-  k: T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}), r: Own.real(bs, s, own)) -> Real(bs, s, o):
-  (c, (_, e)) = k
-  parts(own, bs, s, p, id, o, q, fs, w, c, pick(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), p, T.Entry{id, o, q, fs}, us, e), r)
+def held.first(+f: Fl.Frame, +fs: P.Fs(), +own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, h: Held(Con{f, fs}, own, bs, s)) -> At(own, bs, s, f, fs):
+  (a, _) = h
+  a
+
+# the offer o of a frame that waits in the task
+def real.of(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +o: T.Offer, +fs: T.Frames(), +f: G.Fine(bs, o), +l: P.Over(T.Point.stay(p), Con{T.Offer.frame(o), fs}), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), r: Gc.And(Own.real(bs, s, own), Held(Point.all(p), own, bs, s))) -> V.Real(bs, s, o):
+  (r1, +h) = r
+  real.at(own, bs, s, o, fs, f, n, r1, held.first(T.Offer.frame(o), fs, own, bs, s,
+    held.down(Point.all(p), Con{T.Offer.frame(o), fs}, own, bs, s, E.over.trans(Point.all(p), T.Point.stay(p), Con{T.Offer.frame(o), fs}, all.over(p), l), h)))
+
+def parts(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +o: T.Offer, +fs: T.Frames(), n: Gc.Le(T.Own.depth(own), E.Len(fs)), h: T.Offer.fine(bs, o) & T.On(T.Point.stay(p), Con{T.Offer.frame(o), fs}), r: Gc.And(Own.real(bs, s, own), Held(Point.all(p), own, bs, s))) -> V.Real(bs, s, o):
+  (f, l) = h
+  real.of(own, bs, s, p, o, fs, G.fine.of(bs, o, f), B.on.over(T.Point.stay(p), Con{T.Offer.frame(o), fs}, l), n, r)
+
+def whole(+bs: T.Blocks(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +p: T.Point, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), w: {Phase.waits(q) == True{} : Bool},
+  k: Gc.Le(T.Own.depth(own), E.Len(fs)) & T.Entry.fine(bs, T.Task.start(bs, s, own), p, T.Entry{id, o, q, fs}), r: Gc.And(Own.real(bs, s, own), Held(Point.all(p), own, bs, s))) -> V.Real(bs, s, o):
+  (n, e) = k
+  parts(own, bs, s, p, o, fs, n, entry.parts(q, bs, T.Task.start(bs, s, own), p, id, o, fs, w, e), r)
+
+def entry.with(+bs: T.Blocks(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +us: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), w: {Phase.waits(q) == True{} : Bool},
+  k: T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}), r: Gc.And(Own.real(bs, s, own), Held(Point.all(p), own, bs, s))) -> V.Real(bs, s, o):
+  (_, (_, e)) = k
+  whole(bs, s, own, p, id, o, q, fs, w, pick(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), p, T.Entry{id, o, q, fs}, us, e), r)
 
 def entry() -> Entry.real():
-  +bs => +s => +own => +h => +p => +es => +us => +id => +o => +q => +fs => w => k => r => whole(bs, s, own, h, p, es, us, id, o, q, fs, w, k, r)
+  +bs => +s => +own => +h => +p => +es => +us => +id => +o => +q => +fs => w => k => r => entry.with(bs, s, own, h, p, es, us, id, o, q, fs, w, k, r)
+
+def enter.few(o: T.Offer, +fs: T.Frames()) -> Gc.Le(E.Len(T.Call.frames(T.Offer.enter(o, fs))), E.Len(Nc.Beside.frames(T.Offer.beside(o), fs))):
+  match o:
+    case T.Offer{Fl.Frame{+g, +vs}, +b}:
+      E.beside.len(b, fs)
 
 def new() -> New.real():
-  +bs => +s => +own => +h => +p => +es => +us => +id => +o => +q => +fs => w => k => r => whole(bs, s, own, h, p, es, us, id, o, q, fs, w, k, r)
+  +bs => +s => +l => +id => +o => +fs => r => (r, held.few(T.Call.frames(T.Offer.enter(o, fs)), Some{T.Own{id, o, fs}}, bs, s, enter.few(o, fs)))
