@@ -14,6 +14,7 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../../Compiler/Build/program.bend as Pr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Select/proofs/join_spec.bend as Js
 import ../../spec.bend as Sp
 import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
@@ -273,6 +274,10 @@ def Ample.if(free: Bool, +ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: Bs(), +pages
     case False{}:
       Unit
 
+# the program that the lanes run: that of the book, with its blocks joined (../../../../Compiler/Select/proofs/join_spec.bend). A run of the one says what a run of the other says (join_turns.bend)
+def Joined(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Fs.Prog:
+  Js.Prog.join(~Tune.limits(), R.Prog(n, ds, hs))
+
 # STAND-IN, codec: in each turn of the session, l words of cells live at most, and no function asks for more than m
 def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
   Unit
@@ -285,11 +290,11 @@ def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pa
     case False{}:
       {lim == Gc.Lim.none{} : Gc.Lim}
 
-# the program is what the compiler makes of a book, and a driver that is free has memory enough
+# the program is what the compiler makes of a book that is not too large (is_ok), and a driver that is free has memory enough
 def Source(r: R.Run, +pages: Word(64n), +lim: Gc.Lim) -> Data:
   match r:
     case R.Run{+q, +i, +rs, +free}:
-      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And(Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), Gc.And({q == R.Prog(n, ds, hs) : Fs.Prog}, Gc.And(Ample.if(free, ds, i, rs, pages), Limited(free, lim, q, i, rs, pages)))))))
+      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And(Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), Gc.And({Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, Gc.And({q == Joined(n, ds, hs) : Fs.Prog}, Gc.And(Ample.if(free, ds, i, rs, pages), Limited(free, lim, q, i, rs, pages))))))))
 
 # what is true of the program, whatever the run is. Modules.of of Build/group.bend gives many lanes only to code with at most 256 registers
 def Made.fine(+m: Made, +q: Fs.Prog) -> Data:

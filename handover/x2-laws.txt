@@ -1,5 +1,5 @@
 X2 AND THE FOUR LAWS OF A PROGRAM WITH LANES. Track link3, 2026-12-31, on wip/lanesbase 2134c3811. B = src/Targets/Spirv/Build/proofs.
-PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 28,386 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
+PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 30,272 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
 WHAT THIS MEANS: the laws of the tracks fit together as they are written there. It does NOT mean that they are true: each premise is a statement, and stand-ins are Unit or 0.
 
 THE FILES, from the leaves up
@@ -53,4 +53,5 @@ MISFITS FOUND ON THE WAY, all told to the owners
  10 The Fix of N.Turn holds the pages of the driver and the memory limit, so it belongs to a run, not to the program. Fixed.x is made from the run now.
  11 The bound b was in no text: Built says it now, else Module.law had no reason to hold.
  12 A dispatch has at most 64 lanes (simrow asks for it): Lanes.fine.
+ 13 The lanes run the program with its blocks joined (Js.New), not the source program: Made.fine with the source's blocks was false for real books. The run is that of X.Joined now, and lanes_x2_right.bend goes to the source with says and back of join_turns.bend. New premise Small: is_ok of the source program (a book that is too large gets other modules).
  7 The number of dispatches may depend on the program, the pages and the run, not on the rounds, grants and order of the driver.
