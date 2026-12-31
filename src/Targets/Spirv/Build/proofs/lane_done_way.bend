@@ -3,6 +3,9 @@
 #
 # FACT ends: from a lane at the call of Rt.done, whatever the host answers, the machine comes before the return of the status that the turn ends with, or before that of no more memory; what it says to the host is then in the
 # memory. From ./lane_last.bend and `way` of ../../Link/proofs/lane_ways.bend. The number of steps is Ds.Done.steps, so no premise says that Native has enough of them.
+#
+# NOT YET FOR A LANE: the link allows 8 registers (StateInv of ../../Link/proofs/contracts.bend, and Exp.is_valid in ProgEnv), and a lane has more. Until the link allows them, the premises h and pe are false for a program for
+# lanes, so the FACT says nothing of it. The text needs no change then.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
