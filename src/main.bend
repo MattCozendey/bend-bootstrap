@@ -118,6 +118,7 @@ import ./Compiler/Runtime/proofs/lane_tidied.bend as LaneTidied
 import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
 import ./Compiler/Runtime/proofs/lane_outside.bend as LaneOutside
 import ./Compiler/Runtime/proofs/lane_due.bend as LaneDue
+import ./Targets/Spirv/Machine/proofs/passes_start.bend as LanePasses
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_outside.bend as LanesOutside
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
