@@ -186,6 +186,7 @@ def Parts.funs(~limits: Cfg.Limits, ps: List<&2, Fs.Part>) -> List<&2, Nt.Part>:
     case Con{Fs.Part{h, bs}, rest}:
       Con{Nt.Part{h, Sl.Home.funs(~limits, bs)}, Parts.funs(~limits, rest)}
 
-# the homes of a role: those of the program, the one of the cuts, and the hook f
-def Homes.role(~limits: Cfg.Limits, hs: List<&2, Nt.Part>, bs: List<&2, Fl.Block>, f: Nt.Fun) -> List<&2, Nt.Part>:
-  List.append(&2, Nt.Part, hs, [Nt.Part{Home.cuts(), Sl.Home.funs(~limits, bs)}, Nt.Part{Home.hook(), [f]}])
+# the homes of a role: those of the program, the one of the cuts, and the hook f. The blocks of a cut call nothing of
+# their own home, so there is nothing to join
+def Homes.role(hs: List<&2, Nt.Part>, bs: List<&2, Fl.Block>, f: Nt.Fun) -> List<&2, Nt.Part>:
+  List.append(&2, Nt.Part, hs, [Nt.Part{Home.cuts(), Sl.Blocks.sel(bs)}, Nt.Part{Home.hook(), [f]}])
