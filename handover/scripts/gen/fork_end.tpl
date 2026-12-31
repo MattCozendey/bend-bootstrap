@@ -173,4 +173,4 @@ def take(«MCX», +w2: L.Who, «GO», -other: L.Link -> L.Link, x: Mid(«MCV»))
   match x:
     case Tuple{+s, Tuple{+r, Tuple{+hx, b}}}:
       %Equal.sym(L.Link, L.Link.edit(m, c, z => L.Call.with_runs(z, L.Runs.new{w2})), «R1», edit.is(«MCV», w2, hx)) : End(l, L.Link.push(L.Link.set(_, w2, L.Side.add_work(L.Link.side(_, w2), c)), w2, False{}, L.What.submit{}, c), d, g, h, c, «PV»)
-      (Some{w2}, Tuple{Tuple{Sd.sends(m, d, g, c, node, w, t, under, root, w2, parts, away, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, I.Due{None{}, None{}}, hx, s, «GV»), take.rest(«MCV», w2, hx, r)}, take.born(«MCV», w2, b)})
+      (Some{w2}, Tuple{Tuple{Sd.send_new(m, d, g, c, node, w, t, under, root, w2, parts, away, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, I.Due{None{}, None{}}, hx, s, «GV»), take.rest(«MCV», w2, hx, r)}, take.born(«MCV», w2, b)})

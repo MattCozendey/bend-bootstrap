@@ -219,7 +219,7 @@ def grown.then(+l: L.Link, +m: L.Link, +n: L.Link, +v: L.Who, a: Grown(l, m, v),
     case Tuple{a1, a2} Tuple{b1, b2}:
       Tuple{Equal.trans(L.Wait, L.Side.wait(L.Link.side(n, v)), L.Side.wait(L.Link.side(m, v)), L.Side.wait(L.Link.side(l, v)), b1, a1), so.then(L.Link.is_full(l), L.Link.is_full(m), L.Link.is_full(n), a2, b2)}
 
-def full.if(b: Bool, -top: U32, h: {U32.is_eq(top, 4294967295) == b : Bool}) -> {Tt.so(b, U32.is_eq(Bool.pick(U32, b, top, U32.inc(top)), 4294967295)) == True{} : Bool}:
+def full.if(b: Bool, -top: U32, h: {U32.is_eq(top, 4294967295) == b : Bool}) -> {Tt.so(b, U32.is_eq(L.Supply.up(b, top), 4294967295)) == True{} : Bool}:
   match b:
     case True{}:
       h

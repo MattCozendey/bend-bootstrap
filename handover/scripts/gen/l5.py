@@ -508,14 +508,14 @@ def worked(w):
         return {'Wk':f}
     return step_at(st,late)
 X=call('True{}','L.Runs.none{}','L.Answer.none{}'); Y=call('True{}','L.Runs.new{w0}','L.Answer.none{}')
-add(mk('sends',common(X,FLD.format(o='+w0: L.Who, ')+', '),X,(X1,X0),
+add(mk('send_new',common(X,FLD.format(o='+w0: L.Who, ')+', '),X,(X1,X0),
  [put(X,Y,{'N':lambda v:W('w0',v),'G':lambda:T,'Nr0':lambda:C2('nra'),'Z':lambda:F}),worked('w0'),push('w0','L.What.submit{}','Qs')],dict(base(T,T),**runs_('none')),
  [([],no(W('w1','w0')),'hw'),([],no(a('D','w0')),'hd'),([],so(W('w0','one'),no(a('M'))),'hm'),([],orr(W('w0','out'),W('w1','out'),a('Nr','w1',e)),'hr'),([],same(C('nra'),no(W('w0','out'))),'Qu.near.is(w0)'),(['j'],so(C('u0','j'),no(a('Sp','j'))),"Ev.out(j => {Tt.so(I.is_at(under, j), Bool.not(I.c.stops(l, j))) == True{} : Bool}, hu, {j})"),([],no(a('Nm','w1',e)),'hn')],
  [hb('hw','Bool.not(L.Who.is_same(w1, w0))'),hb('hd','Bool.not(I.s.dead(l, w0))'),hb('hm','Tt.so(L.Who.is_same(w0, L.Who.one{}), Bool.not(L.Link.main(l)))'),hb('hr','L.Who.is_same(w0, L.Who.out{}) || (L.Who.is_same(w1, L.Who.out{}) || I.s.near(l, w1, e))'),EV('hu','Tt.so(I.is_at(under, j), Bool.not(I.c.stops(l, j)))'),hb('hn','Bool.not(I.s.named(l, w1, e))')],
  consts=['e','w0','w1','t0'],rs='Nil{}',ctx={'nra':'L.Runs.is_near(L.Runs.new{{w0}})'},
  xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xs':lambda A,j:orr(E(e,j),F),'Xt':lambda A,j:orr(E(e,j),F),**{n:(lambda A,j:F) for n in ('Xp','Xa','Xb','Xf')}},
- xch={'Xr':lambda A,j:(F,f"Ed.freed.none({OPS['sends'].T(3)}, {uterm(j)})"),**{n:(lambda A,j:(F,'{==}')) for n in ('Xs','Xt','Xp','Xa','Xb','Xf')}}))
-USES={**{n:'import ./build.bend as Nb\n' for n in ('add_node','add_key','del_key','add_call','add_near')},'sends':'import ./build.bend as Nb\nimport ./queues.bend as Qu\n','to_look':'import ./queues.bend as Qu\n','begins':'import ./queues.bend as Qu\n','unheard':'import ./queues.bend as Qu\n','keep':'import ./queues.bend as Qu\n','to_run':'import ./queues.bend as Qu\n','take':'import ./view.bend as Vw\n','unview':'import ./view.bend as Vw\n','gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
+ xch={'Xr':lambda A,j:(F,f"Ed.freed.none({OPS['send_new'].T(3)}, {uterm(j)})"),**{n:(lambda A,j:(F,'{==}')) for n in ('Xs','Xt','Xp','Xa','Xb','Xf')}}))
+USES={**{n:'import ./build.bend as Nb\n' for n in ('add_node','add_key','del_key','add_call','add_near')},'send_new':'import ./build.bend as Nb\nimport ./queues.bend as Qu\n','to_look':'import ./queues.bend as Qu\n','begins':'import ./queues.bend as Qu\n','unheard':'import ./queues.bend as Qu\n','keep':'import ./queues.bend as Qu\n','to_run':'import ./queues.bend as Qu\n','take':'import ./view.bend as Vw\n','unview':'import ./view.bend as Vw\n','gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
 def tops(s):
     # splits 'a, b' where no bracket is open
     o=[];d=0;c=''

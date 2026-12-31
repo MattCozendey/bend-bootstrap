@@ -134,7 +134,7 @@ def br.each(+q: Br, +hs: br.know(q), +j: U32) -> br.goal(q, j):
 def names.take(s: L.Supply, +n: Nat, h: W.Names.is(s, n), +ne: Su9.Fa(L.Supply.is_full(s))) -> W.Names.is(L.Supply.take(s), 1n+n):
   match s h:
     case L.Supply{+top, Nil{}} e:
-      %Equal.sym(Bool, U32.is_eq(top, 4294967295), False{}, ne) : {Nat.add(1n+n, 0n) == U32.to_nat(Bool.pick(U32, _, top, U32.inc(top))) : Nat}
+      %Equal.sym(Bool, U32.is_eq(top, 4294967295), False{}, ne) : {Nat.add(1n+n, 0n) == U32.to_nat(L.Supply.up(_, top)) : Nat}
       %Equal.sym(Nat, U32.to_nat(U32.inc(top)), 1n+U32.to_nat(top), Na9.inc.to(top, 4294967295, Su9.lt.max(top, ne))) : {Nat.add(1n+n, 0n) == _ : Nat}
       Equal.cong(Nat, Nat, z => 1n+z, Nat.add(n, 0n), U32.to_nat(top), e)
     case L.Supply{+top, Con{_, +r}} e:

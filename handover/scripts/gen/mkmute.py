@@ -1,5 +1,6 @@
 # mkmute.py: writes mute.bend out of fresh.bend: no word changes the wait of a side, and a full supply stays full
-import re
+import re,os
+R0=os.path.dirname(os.path.abspath(__file__))+'/'
 R='WORKTREE/src/Targets/Pair/proofs/link/'
 t=open(R+'fresh.bend').read()
 i=t.index('import Base'); t='''# What nothing that a side says changes
@@ -35,5 +36,5 @@ def sup(name):
   s=s.replace('L.Link{_, _, _, _,','L.Link{_, _, _, L.Supply{_, _},'); t=t[:i]+s+t[j:]
 for n in ('tidied.same',): sup(n)
 t=t.replace('import ../../role.bend as Ro','import ../../../../Shared/proofs/kit.bend as K\nimport ../../../../Shared/proofs/taut.bend as Tt\nimport ../../role.bend as Ro',1)
-t=t.rstrip()+'\n\n'+open('mute_tail.txt').read()
+t=t.rstrip()+'\n\n'+open(R0+'mute_tail.txt').read()
 open(R+'mute.bend','w').write(t)
