@@ -360,6 +360,11 @@ def Task.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: List<&2, S.E
 def Comes.above(+bs: S.Blocks(), +s: Fl.Step, +t: Fl.Step, +fs: S.Frames()) -> Data:
   Hp.Ex(Nat, n => Gc.And({Fl.State.run(n, bs, s) == t : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bs, s, fs)))
 
+# From the start of the call beside r on the frames fs, its block ends in a state that makes the call c. The state is named, since a frame waits where a block ends (lanes_live.bend)
+def Makes(+bs: S.Blocks(), +r: Nc.Beside, +fs: S.Frames(), +c: Ss.Call) -> Data:
+  Gc.And(Comes.above(bs, S.Beside.go(r, fs), Ss.Call.step(bs, c), Nc.Beside.frames(r, fs)), Gc.And(On(S.Call.frames(c), Nc.Beside.frames(r, fs)),
+    Hp.Ex(Fl.State, u => Gc.And(Comes.above(bs, S.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), {Ss.Tail.call(u) == Some{c} : Maybe<&2, Ss.Call>}))))
+
 # As S.Lane.runs, with answers of the host, and with more memory for the first lane. t is what the turns since the call left, with the notes
 def Lane.goes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   match g:
@@ -373,9 +378,8 @@ def Lane.goes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&
 def Lane.jumps(g: Prog, +l: Nat, +r: Nc.Beside, +fs: S.Frames(), +x: S.Cpu, +u: Mm.Buffers, +cs: S.Cells, +s: S.Space) -> Data:
   match g:
     case Prog{+bs, +n, _, +top, +two, +ms}:
-      +gs = Nc.Beside.frames(r, fs)
-      Hp.Ex(Ss.Call, c => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Gc.And(Comes.above(bs, S.Beside.go(r, fs), Ss.Call.step(bs, c), gs), Gc.And(On(S.Call.frames(c), gs), Gc.And({Ss.Call.is_good(c) == True{} : Bool},
-        Gc.And(S.Turns(1n, Gr.U(two), x, u, z, w), Hp.Ex(Nt.Wd, k => Call.at(n, ms, top, l, c, k, z, w, S.Cells.with(cs, S.Mem.of(l, S.Cells.mem(cs))), s)))))))))
+      Hp.Ex(Ss.Call, c => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Gc.And(Makes(bs, r, fs, c), Gc.And({Ss.Call.is_good(c) == True{} : Bool},
+        Gc.And(S.Turns(1n, Gr.U(two), x, u, z, w), Hp.Ex(Nt.Wd, k => Call.at(n, ms, top, l, c, k, z, w, S.Cells.with(cs, S.Mem.of(l, S.Cells.mem(cs))), s))))))))
 
 def Lane.leaves(+g: Prog, +l: Nat, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +k: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
@@ -754,19 +758,25 @@ def Stops.now(t: Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
 def Between(+t: Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   Gc.Alt(Works.now(t, a, bs), Stops.now(t, a, bs))
 
-# the work that others do for the program is of offers of the program. For the other offers of a task this follows (lanes_offer_real.bend)
-def Owns.real(ts: List<&2, S.Task>, +bs: S.Blocks(), +s: Fl.Step) -> Type:
+# each task is of the program (Task.real of lanes_offer_real.bend), so the offers of its frames are
+def Owns.real(ts: List<&2, S.Task>, +bs: S.Blocks(), +s: Fl.Step) -> Data:
   match ts:
     case Nil{}:
       Unit
-    case Con{S.Task{own, _, _, _}, rest}:
-      Of.Own.real(bs, s, own) & Owns.real(rest, bs, s)
+    case Con{t, rest}:
+      Gc.And(Of.Task.real(bs, s, t), Owns.real(rest, bs, s))
+
+# and the call after a stop is too
+def All.real(a: S.All, +bs: S.Blocks(), +s: Fl.Step) -> Data:
+  match a:
+    case S.All{ts, _, ck}:
+      Gc.And(Owns.real(ts, bs, s), Of.Check.real(bs, s, ck))
 
 # what the lanes do is what the program does, from the start of its turn
 def Means(t: Turn, +a: S.All) -> Type:
   match t:
     case Turn{+g, _, +s, _, _, _}:
-      S.All.fine(Prog.blocks(g), s, a) & Owns.real(All.tasks(a), Prog.blocks(g), s)
+      S.All.fine(Prog.blocks(g), s, a) & All.real(a, Prog.blocks(g), s)
 
 # The next dispatch begins with buffers without marks, so the state is said of those
 def State(+t: Turn, +bs: Mm.Buffers) -> Type:

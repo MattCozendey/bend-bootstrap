@@ -95,25 +95,33 @@ def boards.now(n: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +l: S.Yes(U
 # ---------------
 
 def Meant(+g: N.Prog, +s: Fl.Step, +a: S.All) -> Type:
-  S.All.fine(N.Prog.blocks(g), s, a) & N.Owns.real(N.All.tasks(a), N.Prog.blocks(g), s)
+  S.All.fine(N.Prog.blocks(g), s, a) & N.All.real(a, N.Prog.blocks(g), s)
 
-# the task that is left has the own offer that it had
-def stop.real(+g: N.Prog, +s: Fl.Step, +ts: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, h: N.Owns.real(ts, N.Prog.blocks(g), s)) -> N.Owns.real(N.All.tasks(S.All.stop(S.All{ts, ss, ck})), N.Prog.blocks(g), s):
+# the task that is left is of the program, as it was
+def stop.real(+g: N.Prog, +s: Fl.Step, +ts: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, h: N.All.real(S.All{ts, ss, ck}, N.Prog.blocks(g), s)) -> N.All.real(S.All.stop(S.All{ts, ss, ck}), N.Prog.blocks(g), s):
   match ts h:
-    case Nil{} _:
-      Unit{}
-    case Con{S.Task{_, _, _, _}, _} Tuple{x, _}:
-      (x, Unit{})
+    case Nil{} h0:
+      h0
+    case Con{S.Task{_, _, _, _}, _} Tuple{Tuple{x, _}, _}:
+      ((x, Unit{}), Unit{})
 
 def stops(+g: N.Prog, +s: Fl.Step, a: S.All, h: Meant(g, s, a)) -> Meant(g, s, S.All.stop(a)):
   match a h:
     case S.All{+ts, +ss, +ck} Tuple{f, o}:
       (Ap.stop.fine(N.Prog.blocks(g), s, S.All{ts, ss, ck}, f), stop.real(g, s, ts, ss, ck, o))
 
-def goes.back(+g: N.Prog, +s: Fl.Step, +a: S.All, h: Meant(g, s, a)) -> S.All.fine(N.Prog.blocks(g), s, S.All.back(a)):
-  match h:
-    case (f, _):
-      Ap.back.fine(N.Prog.blocks(g), s, a, f)
+# the call of the checkpoint is of the program
+def back.real(ck: Maybe<&2, Ss.Call>, +g: N.Prog, +s: Fl.Step, +ts: List<&2, S.Task>, +ss: List<&2, S.Said>, h: N.All.real(S.All{ts, ss, ck}, N.Prog.blocks(g), s)) -> N.All.real(S.All.back(S.All{ts, ss, ck}), N.Prog.blocks(g), s):
+  match ck h:
+    case None{} h0:
+      h0
+    case Some{+c} Tuple{_, +x}:
+      (((Unit{}, x), Unit{}), Unit{})
+
+def goes.back(+g: N.Prog, +s: Fl.Step, a: S.All, h: Meant(g, s, a)) -> Meant(g, s, S.All.back(a)):
+  match a h:
+    case S.All{+ts, +ss, +ck} Tuple{f, o}:
+      (Ap.back.fine(N.Prog.blocks(g), s, S.All{ts, ss, ck}, f), back.real(ck, g, s, ts, ss, o))
 
 def Closed(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +bs: Mm.Buffers) -> Type:
   Sigma<U32, e => Sigma<S.All, a => Meant(g, s, a) & N.Between(N.Turn{g, q, s, r, e, w}, a, bs)>>
@@ -170,7 +178,7 @@ def backs(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: N
     case (+c, (+eq, (_, (((+m, (+x, ((fine, order), goes))), +board), mode)))):
       +cs2 = {S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]} : S.Cells}
       +ts2 = {N.All.tasks(N.Alone(c)) : List<&2, S.Task>}
-      (U32.inc(e), (N.Alone(c), (((%eq : S.All.fine(N.Prog.blocks(g), s, _); goes.back(g, s, a, means)), (Unit{}, Unit{})),
+      (U32.inc(e), (N.Alone(c), ((%eq : Meant(g, s, _); goes.back(g, s, a, means)),
         Inl{(cs2, (G.Mode.off(), (0, (0, (0,
           ((((fine, (order, ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{goes}, Unit{}), (Unit{}, (Unit{}, lanes.old(Nat.sub(N.Lanes.most(), 1n), g, e, l, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0, 1n+w, ts2, Nil{}, cs2, 0, 0, 0, others))))),
             (boards.now(w, bs, N.Prog.two(g), r, e, l, ts2, board, known), (Inr{(Unit{}, boards.quiet(w, bs, N.Prog.two(g), r, e, l, zero, known))}, (check.none(g, q, cs2, bs), ((ep, Inl{{==}}), (mode, (Inr{({==}, {==})}, l2))))))),
