@@ -154,3 +154,7 @@ def parity(b: Bool, c: Nat, +w: U32, +h: Yes(Nat.is_lt(c, 6n))) -> Co.Has(C.Link
       {==}
     case True{} 6n++r:
       K.lt.zero(Co.Has(C.Links(0n, True{}, w), Nat.add(90n, 6n+r), Bool.pick(Nat, U32.is_lt(U32.shln(1, 6n+r), w), 0n, 1n)), r, h)
+
+# LAW: nobody writes the word 1, which says what module the host runs next. A write that ./flow.bend knows is in the zones of its lane, so it is another word; the open ones have a place that a variable says
+def module(+two: Nat, +b: Bool, +w: U32) -> Co.Has(C.Control(two, b, w), 1n, 0n):
+  {==}

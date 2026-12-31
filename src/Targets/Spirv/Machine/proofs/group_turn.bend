@@ -1004,7 +1004,7 @@ def turn.of(+k: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +xs: Vars(), +y
       Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, vs, v), R.Run(td, 0, 0, ys, z), turn.last(k, vs, v, xs, y, ys, z, h, a, c)), run))
 
 def Group.boards() -> Sh.Code:
-  Sh.Code.if{Ma.Lt(Ma.V(G.Stage()), Ma.K(9)), G.Board.pass(), Sh.Code.if{Ma.Eq(Ma.V(G.Stage()), Ma.K(9)), G.Group.decide(), G.Park.pass(), Ma.End()}, Ma.End()}
+  Sh.Code.if{Ma.Lt(Ma.V(G.Stage()), Ma.K(9)), G.Board.pass(), Sh.Code.if{Ma.Eq(Ma.V(G.Stage()), Ma.K(9)), G.Group.decide(), Sh.Code.if{Ma.Eq(Ma.V(G.Stage()), Ma.K(12)), G.Learn.pass(), G.Park.pass(), Ma.End()}, Ma.End()}, Ma.End()}
 
 # on the view: a pass of the loop is a turn
 def pass(+vs: Vars(), +more: Vars(), +v: Mm.Buffers, m: Mid, +ws: Vars(), +u: Mm.Buffers, +full: Full(vs), +goes: Own(more, G.Goes(), 0), +again: Own(more, G.Again(), 0), +stage: Own(more, G.Stage(), 0), mid: Mid.is(vs, v, m), quiet: Mid.quiet(m, more), run: Runs(Ma.Turn(), 0, 0, vs, v, ws, u)) ->
