@@ -94,12 +94,10 @@ def jump.ok(ok: Bool, w: Maybe<&2, Ma.Waiter>, +b: Nat, +bs: Nat, +g: Nt.Fn, +es
   +h: V.T(Nt.Ins.is_valid(Nt.Ins.jump{g, es}, n, gs, ds, 14n))) -> V.T(Nt.Ins.is_valid(Ma.Site.jump(ok, b, bs, w, g, es, List.length(&2, Nt.Exp, es)), n, gs, ds, 14n)):
   match ok w:
     case True{} Some{Ma.Waiter{_, +x, +mask, +f}}:
-      +m = List.length(&2, Nt.Exp, es)
-      +has = Nt.Fun.is_in(gs, g, m)
+      +has = Nt.Fun.is_in(gs, g, List.length(&2, Nt.Exp, es))
       +dep = Nat.is_le(Nt.Fn.depth(g, ds), 14n)
       +all = Nt.Exp.all_valid(es, n)
-      +o = Nt.Ins.is_valid(Rt.Go(Ma.Code.offer(b, m, bs), List.append(&2, Nt.Exp, es, [Rt.W(Nt.Wd.hdr{Nat.add(2n, m), g}), Cd.Exp.u32(x), Cd.Exp.u32(mask), Rt.W(Nt.Wd.fun{f})])), n, gs, ds, 14n)
-      K.and.i(o, all && has && dep, offer.ok(b, bs, x, mask, f, g, es, n, gs, ds, off, l, K.and.l(all, has, K.and.l(all && has, dep, h))), h)
+      offer.ok(b, bs, x, mask, f, g, es, n, gs, ds, off, l, K.and.l(all, has, K.and.l(all && has, dep, h)))
     case True{} None{}:
       h
     case False{} None{}:
@@ -158,12 +156,3 @@ def ends(fs: Funs()) -> Nats():
       Nil{}
     case Con{_, rest}:
       Con{14n, ends(rest)}
-
-# the functions of a home, with their sites
-def sites.ok(as: Funs(), +b: Nat, +bs: Nat, +ws: List<&2, Ma.Waiter>, +fs: Funs(), +gs: Funs(), +ds: Nats(), +zs: Nats(), +s: S.Sub(fs, gs), +off: Offers(Ma.Args.most(), b, bs, gs), h: N.Are(as, ends(as), fs, ds)) ->
-  N.Are(Ma.Funs.site(as, b, bs, ws), ends(as), gs, Join(ds, zs)):
-  match as h:
-    case Nil{} _:
-      Unit{}
-    case Con{Nt.Fun{_, +n, +c}, +rest} Tuple{Tuple{a, g}, r}:
-      ((a, site.ok(c, b, bs, ws, n, Nil{}, fs, gs, ds, zs, s, off, g)), sites.ok(rest, b, bs, ws, fs, gs, ds, zs, s, off, r))

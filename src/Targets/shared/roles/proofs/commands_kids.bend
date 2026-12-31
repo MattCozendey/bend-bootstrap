@@ -24,6 +24,7 @@ import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./row_bytes.bend as Rb
 import ./commands_evict.bend as Ev
+import ./slots_number.bend as Nu
 
 # the value of a slot that has one
 def Here(x: T.Slot()) -> Maybe<&2, Nt.Wd>:
@@ -58,14 +59,14 @@ def Kids.mem(ns: List<&2, U32>, +bs: S.Bytes(), +xs: T.Slots(), +m: T.Mem(), +k:
     case Nil{}:
       Nt.Wds.set(m, 24n, Nt.Wd.num{By.len(bs)})
     case Con{+v, rest}:
-      Kids.mem(rest, S.Plus(bs, S.Field(v)), xs, Kid.mem(Here(T.At(xs, Ev.Cell(v))), Ev.Read.mem(v, bs, m), k), 1n+k)
+      Kids.mem(rest, S.Plus(bs, S.Field(v)), xs, Kid.mem(Here(T.At(xs, Nu.Cell(v))), Ev.Read.mem(v, bs, m), k), 1n+k)
 
 def Kids.ok(ns: List<&2, U32>, +xs: T.Slots(), ok: Nt.Wd) -> Nt.Wd:
   match ns:
     case Nil{}:
       ok
     case Con{+v, rest}:
-      Kids.ok(rest, xs, Kid.ok(Here(T.At(xs, Ev.Cell(v))), ok))
+      Kids.ok(rest, xs, Kid.ok(Here(T.At(xs, Nu.Cell(v))), ok))
 
 # What a stored word leaves as it was
 # -----------------------------------
@@ -176,8 +177,8 @@ def cell.no(+j: Nat, +u: Nat, +b: Nat, +e: Nat, +x: Nt.Wd, +w: Nt.Wd, +k: Nat, +
         (Args(e, w, 1n+k, n, Nt.Wd.none{}), (again(m, r, g, end, eq, R.low.end(a, c, end, lo, le), w, e, x, k, n, ok, S.Wd.u32(v), Rt.W(Nt.Wd.none{}), Nt.Wd.none{}, R.fits(1n+k, end, cap, kl), fn, h, {==}), next)))}
 
 def cell.by(x: T.Slot(), +xs: T.Slots(), +u: Nat, +b: Nat, +e: Nat, +y: Nt.Wd, +w: Nt.Wd, +k: Nat, +n: Nat, +ok: Nt.Wd, +v: U32, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng,
-  +fs: R.Funs(), +z: Nt.Res, +a: Nat, +c: Nat, +end: Nat, +hx: {T.At(xs, Ev.Cell(v)) == x : T.Slot()}, +t: T.Table(xs, m, a, c), +p: R.Place(a, c, end, g), +kl: Gc.Le(2n+k, end), +kg: Gc.Le(32n, k), +fn: {Nt.Nat.fits(n) == True{} : Bool}, +h: {Nt.Mem.get(m, 24n) == w : Nt.Wd},
-  +hi: R.Num(m, r, g, Nt.Wds.snoc(Args(e, y, k, 1n+n, ok), S.Wd.u32(v)), Ss.Slot.cell(Rt.L(5n)), Ev.Cell(v)), +hs: R.Num(m, r, g, Nt.Wds.snoc(Args(e, y, k, 1n+n, ok), S.Wd.u32(v)), Ss.Slot.state(Ss.Slots{a, c}, Ss.Slot.cell(Rt.L(5n))), T.Slot.state(x)),
+  +fs: R.Funs(), +z: Nt.Res, +a: Nat, +c: Nat, +end: Nat, +hx: {T.At(xs, Nu.Cell(v)) == x : T.Slot()}, +t: T.Table(xs, m, a, c), +p: R.Place(a, c, end, g), +kl: Gc.Le(2n+k, end), +kg: Gc.Le(32n, k), +fn: {Nt.Nat.fits(n) == True{} : Bool}, +h: {Nt.Mem.get(m, 24n) == w : Nt.Wd},
+  +hi: R.Num(m, r, g, Nt.Wds.snoc(Args(e, y, k, 1n+n, ok), S.Wd.u32(v)), Ss.Slot.cell(Rt.L(5n)), Nu.Cell(v)), +hs: R.Num(m, r, g, Nt.Wds.snoc(Args(e, y, k, 1n+n, ok), S.Wd.u32(v)), Ss.Slot.state(Ss.Slots{a, c}, Ss.Slot.cell(Rt.L(5n))), T.Slot.state(x)),
   +next: Rest(u, b, e, w, k, n, Kid.ok(Here(x), ok), Kid.mem(Here(x), m, k), r, g, fs, z)) -> Do.Does(Code(b, a, c), u, Nt.Wds.snoc(Args(e, y, k, 1n+n, ok), S.Wd.u32(v)), R.St(m, r, g), fs, z):
   match x p:
     case None{} +p:
@@ -190,19 +191,19 @@ def cell.by(x: T.Slot(), +xs: T.Slots(), +u: Nat, +b: Nat, +e: Nat, +y: Nt.Wd, +
       +ls = {Nt.Wds.snoc(Args(e, y, k, 1n+n, ok), S.Wd.u32(v)) : T.Mem()}
       +m2 = {Nt.Wds.set(m, k, d) : T.Mem()}
       Inl{(R.test.of(m, r, g, ls, Nt.Test.eq{}, Ss.Slot.state(Ss.Slots{a, c}, Ss.Slot.cell(Rt.L(5n))), Rt.N(3n), 3n, 3n, True{}, hs, {==}, {==}),
-        (k, (d, (R.St(m2, r, g), ({==}, (R.value.exp(xs, m, r, g, a, c, end, (eq, (cap, (lo, le))), ls, Ss.Slot.cell(Rt.L(5n)), Ev.Cell(v), t, hi, 2n, d, hx),
+        (k, (d, (R.St(m2, r, g), ({==}, (R.value.exp(xs, m, r, g, a, c, end, (eq, (cap, (lo, le))), ls, Ss.Slot.cell(Rt.L(5n)), Nu.Cell(v), t, hi, 2n, d, hx),
           (O.store(m, r, g, end, k, d, eq, K.le.trans(1n+k, 2n+k, end, L.le.up(1n, 1n+k), kl), R.two(k, kg)),
             (Args(e, w, 1n+k, n, ok), (again(m2, r, g, end, eq, R.low.end(a, c, end, lo, le), w, e, y, k, n, ok, S.Wd.u32(v), Rt.L(4n), ok, R.fits(1n+k, end, cap, kl), fn, kid.next(Some{d}, m, k, w, kg, h), {==}), next)))))))))}
     case Some{T.Full{3n+(+j), _}} +p:
       cell.no(4n+j, u, b, e, y, w, k, n, ok, v, m, r, g, fs, z, a, c, end, p, kl, fn, h, hs, {==}, next)
 
-def cell.does(+x: T.Slot(), +xs: T.Slots(), +u: Nat, +b: Nat, +e: Nat, +y: Nt.Wd, +w: Nt.Wd, +k: Nat, +n: Nat, +ok: Nt.Wd, +v: U32, +sv: Ev.Small(v), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng,
-  +fs: R.Funs(), +z: Nt.Res, +a: Nat, +c: Nat, +end: Nat, +hx: {T.At(xs, Ev.Cell(v)) == x : T.Slot()}, +t: T.Table(xs, m, a, c), +p: R.Place(a, c, end, g), +kl: Gc.Le(2n+k, end), +kg: Gc.Le(32n, k), +fn: {Nt.Nat.fits(n) == True{} : Bool}, +h: {Nt.Mem.get(m, 24n) == w : Nt.Wd},
+def cell.does(+x: T.Slot(), +xs: T.Slots(), +u: Nat, +b: Nat, +e: Nat, +y: Nt.Wd, +w: Nt.Wd, +k: Nat, +n: Nat, +ok: Nt.Wd, +v: U32, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng,
+  +fs: R.Funs(), +z: Nt.Res, +a: Nat, +c: Nat, +end: Nat, +hx: {T.At(xs, Nu.Cell(v)) == x : T.Slot()}, +t: T.Table(xs, m, a, c), +p: R.Place(a, c, end, g), +kl: Gc.Le(2n+k, end), +kg: Gc.Le(32n, k), +fn: {Nt.Nat.fits(n) == True{} : Bool}, +h: {Nt.Mem.get(m, 24n) == w : Nt.Wd},
   +next: Rest(u, b, e, w, k, n, Kid.ok(Here(x), ok), Kid.mem(Here(x), m, k), r, g, fs, z)) -> Do.Does(Code(b, a, c), u, Nt.Wds.snoc(Args(e, y, k, 1n+n, ok), S.Wd.u32(v)), R.St(m, r, g), fs, z):
   +ls = {Nt.Wds.snoc(Args(e, y, k, 1n+n, ok), S.Wd.u32(v)) : T.Mem()}
   +i = Ss.Slot.cell(Rt.L(5n))
-  +hi = {Ev.cell.exp(m, r, g, ls, Rt.L(5n), v, {==}, sv) : R.Num(m, r, g, ls, i, Ev.Cell(v))}
-  +hs = {(%hx : R.Num(m, r, g, ls, Ss.Slot.state(Ss.Slots{a, c}, i), T.Slot.state(_)); R.state.exp(xs, m, r, g, a, c, end, p, ls, i, Ev.Cell(v), t, hi)) : R.Num(m, r, g, ls, Ss.Slot.state(Ss.Slots{a, c}, i), T.Slot.state(x))}
+  +hi = {Nu.cell.exp(m, r, g, ls, Rt.L(5n), v, {==}) : R.Num(m, r, g, ls, i, Nu.Cell(v))}
+  +hs = {(%hx : R.Num(m, r, g, ls, Ss.Slot.state(Ss.Slots{a, c}, i), T.Slot.state(_)); R.state.exp(xs, m, r, g, a, c, end, p, ls, i, Nu.Cell(v), t, hi)) : R.Num(m, r, g, ls, Ss.Slot.state(Ss.Slots{a, c}, i), T.Slot.state(x))}
   cell.by(x, xs, u, b, e, y, w, k, n, ok, v, m, r, g, fs, z, a, c, end, hx, t, p, kl, kg, fn, h, hi, hs, next)
 
 def Found(+b: Nat, +cd: Nat, +bl: Nat, +sl: Nat, +a: Nat, +c: Nat, +fs: R.Funs()) -> Data:
@@ -210,20 +211,20 @@ def Found(+b: Nat, +cd: Nat, +bl: Nat, +sl: Nat, +a: Nat, +c: Nat, +fs: R.Funs()
 
 # FACT: kids puts the values of the cells ns from k on, leaves the place after the names, and gives ok when all of them have a value
 def kids.run(ns: List<&2, U32>, q: Nat, +bs: S.Bytes(), +cs: S.Bytes(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +e: Nat, +k: Nat, +ok: Nt.Wd, +a: Nat, +c: Nat, +end: Nat, +p: R.Place(a, c, end, g), +b: Nat, +cd: Nat, +bl: Nat, +sl: Nat, +fs: R.Funs(),
-  +fd: Found(b, cd, bl, sl, a, c, fs), +row: Ev.Row(S.Plus(bs, Rb.Names(ns, cs)), m, e, a, c, end, g), +far: After(S.Plus(bs, Rb.Names(ns, cs)), e, k), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), k), +t: T.Table(xs, m, a, c), small: Ev.Smalls(ns),
+  +fd: Found(b, cd, bl, sl, a, c, fs), +row: Ev.Row(S.Plus(bs, Rb.Names(ns, cs)), m, e, a, c, end, g), +far: After(S.Plus(bs, Rb.Names(ns, cs)), e, k), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), k), +t: T.Table(xs, m, a, c),
   +fits: Gc.Le(1n+Nat.add(Ev.len(ns), k), end), +steps: Gc.Le(Nat.add(Ev.len(ns), 6n), q)) ->
   {Gc.Fn.run(q, Nt.Fn.rt{Cm.Code.kids(b)}, Args(e, Nt.Wd.num{By.len(bs)}, k, Ev.len(ns), ok), R.St(m, r, g), fs) == Nt.Res.ret{Kids.ok(ns, xs, ok), R.St(Kids.mem(ns, bs, xs, m, k), r, g)} : Nt.Res}:
-  match ns q p fd small:
-    case ns 0n _ _ _:
+  match ns q p fd:
+    case ns 0n _ _:
       K.ff({Gc.Fn.run(0n, Nt.Fn.rt{Cm.Code.kids(b)}, Args(e, Nt.Wd.num{By.len(bs)}, k, Ev.len(ns), ok), R.St(m, r, g), fs) == Nt.Res.ret{Kids.ok(ns, xs, ok), R.St(Kids.mem(ns, bs, xs, m, k), r, g)} : Nt.Res},
         K.le.trans(1n, Nat.add(Ev.len(ns), 6n), 0n, Ev.some.steps(Ev.len(ns), 5n), steps))
-    case Nil{} 1n+(+u) Tuple{+eq, Tuple{+cap, Tuple{+lo, +le}}} Tuple{+fk, _} _:
+    case Nil{} 1n+(+u) Tuple{+eq, Tuple{+cap, Tuple{+lo, +le}}} Tuple{+fk, _}:
       +low = {R.low.end(a, c, end, lo, le) : Gc.Le(32n, end)}
       +x = {Nt.Wd.num{By.len(bs)} : Nt.Wd}
       +m2 = {Nt.Wds.set(m, 24n, x) : T.Mem()}
       Do.fun.run(Cm.Fun.kids(Cm.Ways{b, cd, bl, sl, Ss.Slots{a, c}}), u, Args(e, x, k, 0n, ok), R.St(m, r, g), fs, Nt.Res.ret{ok, R.St(m2, r, g)}, fk, {==},
         Inl{({==}, (24n, (x, (R.St(m2, r, g), ({==}, ({==}, (O.store(m, r, g, end, 24n, x, eq, K.le.trans(25n, 32n, end, {==}, low), {==}), (ok, ({==}, {==})))))))))})
-    case Con{+v, +rest} 1n+(+u) Tuple{+eq, Tuple{+cap, Tuple{+lo, +le}}} Tuple{+fk, +fr} Tuple{+sv, +sr}:
+    case Con{+v, +rest} 1n+(+u) Tuple{+eq, Tuple{+cap, Tuple{+lo, +le}}} Tuple{+fk, +fr}:
       +n = Ev.len(rest)
       +ls = Args(e, Nt.Wd.num{By.len(bs)}, k, 1n+n, ok)
       +ys = Rb.Names(rest, cs)
@@ -231,7 +232,7 @@ def kids.run(ns: List<&2, U32>, q: Nat, +bs: S.Bytes(), +cs: S.Bytes(), +xs: T.S
       +bs2 = S.Plus(bs, S.Field(v))
       +w = {Nt.Wd.num{By.len(bs2)} : Nt.Wd}
       +m1 = {Ev.Read.mem(v, bs, m) : T.Mem()}
-      +y = {Here(T.At(xs, Ev.Cell(v))) : Maybe<&2, Nt.Wd>}
+      +y = {Here(T.At(xs, Nu.Cell(v))) : Maybe<&2, Nt.Wd>}
       +m2 = {Kid.mem(y, m1, k) : T.Mem()}
       +ok2 = {Kid.ok(y, ok) : Nt.Wd}
       +z = {Nt.Res.ret{Kids.ok(rest, xs, ok2), R.St(Kids.mem(rest, bs2, xs, m2, 1n+k), r, g)} : Nt.Res}
@@ -245,6 +246,6 @@ def kids.run(ns: List<&2, U32>, q: Nat, +bs: S.Bytes(), +cs: S.Bytes(), +xs: T.S
       Do.fun.run(Cm.Fun.kids(Cm.Ways{b, cd, bl, sl, Ss.Slots{a, c}}), u, ls, R.St(m, r, g), fs, z, fk, {==},
         Inr{({==}, ([Nt.Wd.adr{e}, Nt.Wd.num{By.len(bs)}, S.Wd.u32(0), S.Wd.u32(1)], (S.Wd.u32(v), (R.St(m1, r, g), ({==}, (
           read.run(fs, cd, fr, m, r, g, e, a, c, end, bs, v, ys, row, low, u, K.le.trans(5n, Nat.add(n, 6n), u, K.le.trans(5n, 6n, Nat.add(n, 6n), {==}, L.le.up(n, 6n)), su)),
-          cell.does(T.At(xs, Ev.Cell(v)), xs, u, b, e, Nt.Wd.num{By.len(bs)}, w, k, n, ok, v, sv, m1, r, g, fs, z, a, c, end, {==}, t1, (eq, (cap, (lo, le))), kl, kg, R.fits(n, end, cap, nl), Me.get.same(m, 24n, w),
+          cell.does(T.At(xs, Nu.Cell(v)), xs, u, b, e, Nt.Wd.num{By.len(bs)}, w, k, n, ok, v, m1, r, g, fs, z, a, c, end, {==}, t1, (eq, (cap, (lo, le))), kl, kg, R.fits(n, end, cap, nl), Me.get.same(m, 24n, w),
             kids.run(rest, u, bs2, cs, xs, m2, r, g, e, 1n+k, ok2, a, c, end, (eq, (cap, (lo, le))), b, cd, bl, sl, fs, (fk, fr), kid.row(y, S.Plus(bs2, ys), m1, k, e, a, c, end, g, row2, far1), after.next(v, bs, ys, e, k, far),
-              K.le.trans(Nat.add(c, Nat.add(a, c)), k, 1n+k, past, L.le.up(1n, k)), kid.table(y, xs, m1, k, a, c, lo, past, t1), sr, (%Equal.sym(Nat, Nat.add(n, 1n+k), 1n+Nat.add(n, k), K.add.succ(n, k)) : Gc.Le(1n+_, end); fits), su))))))))})
+              K.le.trans(Nat.add(c, Nat.add(a, c)), k, 1n+k, past, L.le.up(1n, k)), kid.table(y, xs, m1, k, a, c, lo, past, t1), (%Equal.sym(Nat, Nat.add(n, 1n+k), 1n+Nat.add(n, k), K.add.succ(n, k)) : Gc.Le(1n+_, end); fits), su))))))))})
