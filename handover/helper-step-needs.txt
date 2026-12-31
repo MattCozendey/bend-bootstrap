@@ -48,7 +48,7 @@ III. STATE OF THE REST (steps.bend b1ce3b8a has A to F, and the four points sent
   6  From Blocks of pack_spec to Ro.Entries.read and Notes.tell: PROVEN, work_blocks.bend, with the premise Owned (a value with a block has no function in it), which rolemsg can add to Blocks. OPEN: Finish.law whole.
   7  A value at the hook is a term: Works.wrong has the case (Job.loose), Kinds.law excludes it for the real call.
   8  The bound: PROVEN. The steps: work_ends.bend, from Ends.law. The bytes of the message: work_size.bend, at most (1 + Done.most) times the bytes of the memory of the role.
-  9  Next.law: helper.next also says which words stay; queue_calls.bend adds the calls that are done, and at most Room calls wait. OPEN: with Ins.start of simsteps and the collection of workroom, rolecall.
+  9  Next.law: PROVEN for WASM and SPIR-V with no premise, next_law.bend (wasm, spirv; next for any number of steps from Fu.Big(r) on). It joins work_room_next.bend (workroom), queue_next.bend `next.any` (any number of steps) and work_start.bend (simsteps).
 
 IV. A TRAP: DO NOT TAKE A LAW AS A TEMPLATE PARAMETER (~nx: Next.law(~memory, ~limits, ~steps))
   bend -o makes a wrapper for the general copy of the template. The wrapper has the type of the general copy, and the body of the closed one. Prog.worker and others are recursive with ~limits inside, so the two types are not
