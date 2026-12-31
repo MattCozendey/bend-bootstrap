@@ -16,6 +16,7 @@ import ../../Naive/turns.bend as Nu
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../../Select/proofs/run_flow.bend as Rf
 import ./den.bend as D
 import ./live.bend as Lv
 import ./live_walk.bend as Lw
@@ -52,17 +53,22 @@ def state.named(+c: Fl.Code, +e: Fl.Val, +fs: Lw.Frs(), +x: R.Cx, +p: Fs.Prog, h
   +g = {(%H.state.in(Fl.State{c, e, fs}, bk, ps) : R.True(_); h) : R.True(H.State.in(Fl.State{c, e, fs}, bk, ps))}
   Ktp.and.r(H.Val.in(e, bk, ps), H.Frames.in(fs, bk, ps), Ktp.and.r(H.Code.in(c, bk, ps), Bool.and(H.Val.in(e, bk, ps), H.Frames.in(fs, bk, ps)), g))
 
+# the step after a run
+def step.run(+k: Nat, +p: Fs.Prog, +s: Fl.State, +t: Fl.State, -r: Fl.Step, e: {Fl.State.run(k, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{t} : Fl.Step}, g: {Fl.State.step(Fs.Prog.blocks(p), t) == r : Fl.Step}) -> {Fl.State.run(Nat.add(k, 1n), Fs.Prog.blocks(p), Fl.Step.next{s}) == r : Fl.Step}:
+  +bs = Fs.Prog.blocks(p)
+  Equal.trans(Fl.Step, Fl.State.run(Nat.add(k, 1n), bs, Fl.Step.next{s}), Fl.State.run(1n, bs, Fl.State.run(k, bs, Fl.Step.next{s})), r, Rf.run.add(k, 1n, bs, Fl.Step.next{s}), (%Equal.sym(Fl.Step, Fl.State.run(k, bs, Fl.Step.next{s}), Fl.Step.next{t}, e) : {Fl.State.run(1n, bs, _) == r : Fl.Step}; g))
+
 def walked.got(~limits: Cfg.Limits, b: Bool, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +f: Fl.Frame, +fs: Lw.Frs(), +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), i: Named(Con{f, fs}, x, p), h: Lv.Right(~limits, Fl.Step.next{s}, p, x),
-  z: R.Data.if(b, Lw.Gives(Fl.Step.next{s}, p, f, fs), Lw.Kept(x, f, fs)), gift: Gift(~limits, p)) -> Got(~limits, p, x, f, fs):
+  z: R.Data.if(b, Lw.Comes(Fl.Step.next{s}, p, x, f, fs), Lw.Kept(x, f, fs)), gift: Gift(~limits, p)) -> Got(~limits, p, x, f, fs):
   match b:
     case True{}:
-      (+k, (+v, +e)) = z
-      (x, (v, ({==}, (%e : Lv.Right(~limits, _, p, x); Lw.right.run(~limits, k, Fl.Step.next{s}, p, x, h)))))
+      (+k, (+t, (+v, (+e, (_, (_, (_, +g))))))) = z
+      (x, (v, ({==}, (%step.run(k, p, s, t, Fl.Step.ret(Fs.Prog.blocks(p), v, Con{f, fs}), e, g) : Lv.Right(~limits, _, p, x); Lw.right.run(~limits, Nat.add(k, 1n), Fl.Step.next{s}, p, x, h)))))
     case False{}:
       (+top, st) = z
       gift(x)(w)(real)(top)(f)(fs)(i)(st)
 
-def walk.got(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +f: Fl.Frame, +fs: Lw.Frs(), +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), i: Named(Con{f, fs}, x, p), h: Lv.Right(~limits, Fl.Step.next{s}, p, x), z: Lw.Walked(Fl.Step.next{s}, p, x, f, fs), gift: Gift(~limits, p)) ->
+def walk.got(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +f: Fl.Frame, +fs: Lw.Frs(), +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), i: Named(Con{f, fs}, x, p), h: Lv.Right(~limits, Fl.Step.next{s}, p, x), z: Lw.Went(Fl.Step.next{s}, p, x, f, fs), gift: Gift(~limits, p)) ->
   Got(~limits, p, x, f, fs):
   (+b, g) = z
   walked.got(~limits, b, s, p, x, f, fs, w, real, i, h, g, gift)

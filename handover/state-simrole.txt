@@ -1,3 +1,5 @@
+NOW: Turns.live without the kinds is proven; see handover/live.txt. For the review: internal specs of the Drive proofs say more than before (N.Real, A.Takes, N.End.right, R.Act.is, N.Stack.takes, Pushes.make, R.Room; Flat K.Kd).
+
 Track simrole. STATE OF 2026-12-31 (this part is newer than all below). Files in src/Targets/shared/roles/proofs.
 DONE
  5  stubs.bend, home_found.bend, role_fine.bend, src/Targets/Spirv/proofs/roles_fine.bend. The whole book at e42c5b5: 111,260 of 111,260 defs.
