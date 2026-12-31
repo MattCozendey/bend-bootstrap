@@ -10,7 +10,9 @@ import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Native/proofs/leg.bend as Leg
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/turn_spec.bend as Ts
 import ../../../../Compiler/Select/proofs/run_open.bend as Op
@@ -21,7 +23,9 @@ import ../../../../Compiler/Select/proofs/own/last.bend as Ls
 import ../../../../Compiler/Select/proofs/own/last_runs.bend as Lr
 import ../../../../Compiler/Select/proofs/own/own_turn_spec.bend as TsN
 import ../../../../Compiler/Select/proofs/own/frames_good.bend as Sg
+import ./lane_open.bend as Lop
 import ./lane/sim_spec.bend as Ss9Q
+import ./lane/sim_makes.bend as MkQ
 import ./alone_here.bend as He
 import ./alone_tight.bend as Ti
 import ./alone_spec.bend as As
@@ -42,6 +46,10 @@ import ../../../../Compiler/Runtime/proofs/lane_code.bend as Lq
 import ../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Runtime/proofs/lane_marked_own.bend as Mw
+import ../../../../Compiler/Runtime/proofs/lane_reserve.bend as Rv
+import ../../../../Compiler/Runtime/proofs/lane_alloc.bend as Lal
+import ../../../../Compiler/Runtime/proofs/lane_reached.bend as Rh
+import ../../../../Compiler/Runtime/proofs/lane_asked.bend as Aq
 import ../../../../Compiler/Runtime/proofs/gc_marks.bend as Mk
 import ../../../../Compiler/Runtime/proofs/lane_shown.bend as Sh
 
@@ -144,3 +152,55 @@ def call.of(+y: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps:
       (%Equal.sym(Nt.Res, z1, Ss9Q.Go.leg(p, o, ws, s1), er) : {Leg.Last(_, fs) == Ss.Go.run(p, o, ws, As.state(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}, k), fs) : Nt.Res};
         (%state.eq(q, us, w, Own(q, us, w, m, r, g), m, r, g, k) : {Leg.Last(Ss9Q.Go.leg(p, o, ws, s1), fs) == Ss.Go.run(p, o, ws, _, fs) : Nt.Res}; Al.leg.last(o, p, ws, s1, fs)))),
     (names, (tight(y, lq, max, st, ps, q, us, w, m, r, g, new, old, side, k, live, si), (all.of(q, us, w, m, r, g, Ss.Call.trees(c), ws, k, al), Sg.plain(Own(q, us, w, m, r, g), c, good))))))))
+
+def leg.turn(+n: Nat, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> {Nt.Ins.run(n, Ts.Turn.code(), ls, s, fs) == Leg.Last(Leg.run(n, Ts.Turn.code(), ls, s, fs), fs) : Nt.Res}:
+  Leg.last(n, Ts.Turn.code(), ls, s, fs)
+
+def made(+y: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +q: R.Places, +us: Words(), +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +side: Side(y, lq, max, q, us, w, m, r, g, new, old), +c: Ss.Call, +n: Nat, +z0: Nt.Res, +z1: Nt.Res, +e: {z0 == Leg.Last(z1, As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w})) : Nt.Res},
+  h: MkQ.Makes(Own(q, us, w, m, r, g), As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}), Ss.Here{m, r, g, new, old}, Ss.Fix{y, lq, max, st, ps}, n, c, z1)) -> Makes(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}, n, c, z0):
+  match h:
+    case Inl{Tuple{+a, +b}}:
+      Inl{(a, Equal.trans(Nt.Res, z0, Leg.Last(z1, As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w})), Nt.Res.more{}, e, Equal.cong(Nt.Res, Nt.Res, x => Leg.Last(x, As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w})), z1, Nt.Res.more{}, b)))}
+    case Inr{Tuple{+p, Tuple{+a, b}}}:
+      Inr{(p, (a, call.of(y, lq, max, st, ps, q, us, w, m, r, g, new, old, side, c, p, z0, z1, e, b)))}
+
+def opens.of(+y: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +q: R.Places, +us: Words(), +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +side: Side(y, lq, max, q, us, w, m, r, g, new, old), +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +n: Nat, +z0: Nt.Res, +z1: Nt.Res, +e: {z0 == Leg.Last(z1, As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w})) : Nt.Res},
+  h: Lop.Opens(Own(q, us, w, m, r, g), As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}), Ss.Here{m, r, g, new, old}, Ss.Fix{y, lq, max, st, ps}, f, i, n, z1)) -> Opens(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}, f, i, n, z0):
+  match h:
+    case Inl{Tuple{+a, Tuple{+s, +b}}}:
+      Inl{(a, (s, Equal.trans(Nt.Res, z0, Leg.Last(z1, As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w})), Nt.Res.ret{Nt.Status.none(), s}, e, Equal.cong(Nt.Res, Nt.Res, x => Leg.Last(x, As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w})), z1, Leg.done(Nt.Status.none(), s), b))))}
+    case Inr{Tuple{+c, Tuple{+a, Tuple{+b, mk}}}}:
+      Inr{(c, (a, (b, made(y, lq, max, st, ps, q, us, w, m, r, g, new, old, side, c, n, z0, z1, e, mk))))}
+
+# FACT opens: from the code of Rt.turn, where the word v holds the input
+def opens(+y: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +q: R.Places, +us: Words(), +w: Nat, +fine: Gc.Layout.fine(y), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +side: Side(y, lq, max, q, us, w, m, r, g, new, old), +room: Gc.Regs.room(r, 0n), +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +v: Nt.Wd,
+  +hn: Ow.Holds(Own(q, us, w, m, r, g), Op.Next.tree(f), m, new, old, Gc.Regs.next(r)), +hv: Ow.Holds(Own(q, us, w, m, r, g), Re.Tree.of(Fs.Bytes.val(i)), m, new, old, v), +hk: Ow.Holds(Own(q, us, w, m, r, g), Re.Frames.tree(Nil{}), m, new, old, Ts.Turn.frame()), +n: Nat) ->
+  Opens(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}, f, i, n, Nt.Ins.run(n, Ts.Turn.code(), [v], As.state(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}, Ss.Here{m, r, g, new, old}), As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}))):
+  +o = Own(q, us, w, m, r, g)
+  +h = {Ss.Here{m, r, g, new, old} : Ss.Here}
+  +fs = As.fs(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w})
+  opens.of(y, lq, max, st, ps, q, us, w, m, r, g, new, old, side, f, i, n, Nt.Ins.run(n, Ts.Turn.code(), [v], As.state(As.Lone{Ss.Fix{y, lq, max, st, ps}, q, us, w}, h), fs), Leg.run(n, Ts.Turn.code(), [v], SsQ.Here.state(o, h), fs),
+    (%state.eq(q, us, w, o, m, r, g, h) : {Nt.Ins.run(n, Ts.Turn.code(), [v], _, fs) == Leg.Last(Leg.run(n, Ts.Turn.code(), [v], SsQ.Here.state(o, h), fs), fs) : Nt.Res}; leg.turn(n, [v], SsQ.Here.state(o, h), fs)),
+    Lop.opens(o, {==}, fs, f, Ss.Fix{y, lq, max, st, ps}, (fine, Unit{}), n, i, h, (He.into(lq, y, max, q, us, Nil{}, w, 0n, None{}, m, r, g, new, old, Gc.Tree.nil{}, st, ps, 0n, Ts.Turn.frame(), side), room), good, hn, v, hv, hk))
+
+# The input
+# ---------
+
+# the cells of the next function are those that count
+def live.picked(+l: Ls.Lane(), +y: Rt.Layout, +lq: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +hs: Spots(), live: Ls.Live(l, y, lq, max, r, g, new, old)) -> Ls.Live(l, y, lq, max, r, g, Rh.Picked(new, hs), Rh.Picked(old, hs)):
+  ((fit, rest), e) = live
+  ((Aq.fits.picked(y, Ls.q(l), r, new, old, hs, fit), rest), e)
+
+def within.of(lq: Gc.Lim, +z: Gc.Tree, +a: Nat, +n: Nat, asks: Gc.Lim.asks(lq, z, a), +le: Gc.Le(n, Gc.Tree.words(z))) -> Gc.And(Lm.Asked(lq, a), Lm.Within(lq, n)):
+  match lq asks:
+    case Gc.Lim.none{} _:
+      (Unit{}, Unit{})
+    case Gc.Lim.most{+l, +k} Tuple{e, d}:
+      (d, K.le.trans(n, Gc.Tree.words(z), l, le, e))
+
+def counts(+y: Rt.Layout, +lq: Gc.Lim, +q: R.Places, +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +m: Words(), +z: Gc.Tree, +a: Nat, +asks: Gc.Lim.asks(lq, z, a), +bo: Rv.Before(y, q), +fit: Lc.Fits(y, q, r, new, old), li: Gc.Lim.fits(y, lq, Hp.State.of(Nil{}, r, g), r)) ->
+  Lal.Counts(lq, y, r, g, Rh.Picked(new, Rh.Hits(z, m, Gc.At.word{Gc.Regs.next(r)})), Rh.Picked(old, Rh.Hits(z, m, Gc.At.word{Gc.Regs.next(r)})), a):
+  +hs = Rh.Hits(z, m, Gc.At.word{Gc.Regs.next(r)})
+  +n = Nat.add(Mk.Size(Rh.Picked(new, hs)), Mk.Size(Rh.Picked(old, hs)))
+  +t = {within.of(lq, z, a, n, asks, K.le.trans(n, Mk.Size(hs), Gc.Tree.words(z), Aq.fits.size(y, q, r, new, old, hs, bo, fit), Rh.hits.size(z, m, Gc.At.word{Gc.Regs.next(r)}))) : Gc.And(Lm.Asked(lq, a), Lm.Within(lq, n))}
+  (L.fst(Lm.Asked(lq, a), Lm.Within(lq, n), t), (L.snd(Lm.Asked(lq, a), Lm.Within(lq, n), t), li))
