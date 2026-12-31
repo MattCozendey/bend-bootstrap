@@ -63,7 +63,7 @@ def After(+y: Rt.Layout, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +zs: Gc.T
 
 def after.of(+y: Rt.Layout, +max: Nat, +a: Nat, +c: Nat, +la: Gc.Le(40n, a), +ss: Th.Seens(), +zs: Gc.Tree, +z: Gc.Tree, +ask: Nat, +m1: Ws(), +g0: Hp.Eng, +em: {Hp.Eng.max(g0) == max : Nat}, +new: Spots(), +old: Spots(), +bot: Ah.Holds(Re.Frames.tree(Nil{}), m1, new, old, Ts.Turn.frame()), +m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat,
   h: Ct.New(y, Sl.Slots{a, c}, m1, g0, zs, z, ss, ask, m, r, g, w, b)) -> After(y, max, a, c, ss, zs, z, ask, m1, m, r, g, w, b):
-  (+cs, (+sl, (+fit, (+pg, (+ok, (+gr, (+room, (sp, (+fl, (hx, (hz, (t, (+low, past))))))))))))) = h
+  (+cs, (+sl, (+fit, (+pg, (+ok, (+gr, ((+room, _), ((sp, _), (+fl, (hx, (hz, (t, (+low, past))))))))))))) = h
   +rk = Hp.Regs.keep(r, w)
   (cs, (sl, ((((({==}, (fit, (pg, En.engine.heap(g, ok)))), ((Unit{}, Unit{}), Equal.trans(Nat, Hp.Eng.max(g), Hp.Eng.max(g0), max, Rh.max.later(g0, g, gr), em))),
     ((%em : Ah.Flats(m, _); fl), (t, (Wh.bottom.move(m1, new, old, m, Nil{}, cs, low.same(a, c, m1, m, la, low, 0n, {==}), low.same(a, c, m1, m, la, low, 1n, {==}), bot), spans.at(rk, m, g, Nil{}, cs, sp))))),
