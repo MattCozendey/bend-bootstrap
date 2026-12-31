@@ -66,6 +66,10 @@ import ./Targets/Spirv/Build/proofs/lanes_front.bend as LanesFront
 import ./Targets/Spirv/Build/proofs/lanes_source.bend as LanesSource
 import ./Targets/Spirv/Build/proofs/lanes_made_runs.bend as LanesMadeRuns
 import ./Targets/Spirv/Build/proofs/lanes_linked_prog.bend as LanesLinkedProg
+import ./Targets/Spirv/Build/proofs/lanes_compiled.bend as LanesCompiled
+import ./Compiler/Build/proofs/small.bend as BookSmall
+import ./Targets/Spirv/Build/proofs/lanes_backs.bend as LanesBacks
+import ./Targets/Spirv/Build/proofs/lanes_real_compiled.bend as LanesRealCompiled
 import ./Targets/Spirv/Build/proofs/lanes_read.bend as LanesRead
 import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
 import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof
@@ -217,7 +221,6 @@ import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
 import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
 import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
 import ./Targets/Spirv/Build/proofs/lanes_open.bend as LanesOpen
-import ./Targets/Spirv/Build/proofs/lanes_host.bend as LanesHost
 import ./Targets/Spirv/Build/proofs/lanes_board_real.bend as LanesBoardReal
 import ./Targets/Spirv/Build/proofs/lanes_say.bend as LanesSay
 import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore

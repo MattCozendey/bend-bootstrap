@@ -56,7 +56,7 @@ def few.of(+bs: List<&2, Cd.Body>, +many: Bool, +code: List<&2, U32>, h: Lkd.Fit
   (_, f) = a
   f
 
-def few(+bs: List<&2, Cd.Body>, +many: Bool, +code: List<&2, U32>, +e: {Bg.Program.code(bs, many, Lkd.Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Dp.CodeFits(code):
+def few(+bs: List<&2, Cd.Body>, +many: Bool, +code: List<&2, U32>, +e: Lkd.Coded(bs, many, code)) -> Dp.CodeFits(code):
   few.of(bs, many, code, Lkd.code.is(bs, many, code, e))
 
 # LEMMA: from the modules with this code
@@ -70,14 +70,22 @@ def modules(many: Bool, +code: List<&2, U32>, few: Dp.CodeFits(code)) -> {Tm.Rea
 
 # LAW: the bytes out that the compiler makes of the book ds with the runtime rt
 def Reads(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +out: List<&2, Word(8n)>) -> Data:
-  Sigma<&2, &2, List<&2, U32>, code => K.P2({Bg.Program.code(Mr.Got(rt, n, ds), Mr.Many(rt, n, ds), Lkd.Top(Mr.Got(rt, n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>},
+  Sigma<&2, &2, List<&2, U32>, code => K.P2(Lkd.Coded(Mr.Got(rt, n, ds), Mr.Many(rt, n, ds), code),
     {Tm.Read(out) == Some{Sv.Spirv.Program{Parts(Mr.Many(rt, n, ds)), code}} : Maybe<&2, Sv.Spirv.Program>})>
 
 def read.of(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +out: List<&2, Word(8n)>,
-  h: Sigma<&2, &2, List<&2, U32>, code => K.P2({Bg.Program.code(Mr.Got(rt, n, ds), Mr.Many(rt, n, ds), Lkd.Top(Mr.Got(rt, n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}, {Bg.Modules.bytes(Mr.Many(rt, n, ds), code) == out : List<&2, Word(8n)>})>) -> Reads(rt, n, ds, out):
+  h: Sigma<&2, &2, List<&2, U32>, code => K.P2(Lkd.Coded(Mr.Got(rt, n, ds), Mr.Many(rt, n, ds), code), {Bg.Modules.bytes(Mr.Many(rt, n, ds), code) == out : List<&2, Word(8n)>})>) -> Reads(rt, n, ds, out):
   (+code, (+e, +w)) = h
   +bs = Mr.Got(rt, n, ds)
   (code, (e, (%w : {Tm.Read(_) == Some{Sv.Spirv.Program{Parts(Mr.Many(rt, n, ds)), code}} : Maybe<&2, Sv.Spirv.Program>}; modules(Mr.Many(rt, n, ds), code, few(bs, Mr.Many(rt, n, ds), code, e)))))
 
+def read.lim(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +lim: U32, +out: List<&2, Word(8n)>, e: {Bg.Bodies.bytes(Mr.Bodies(rt, n, ds), lim) == Some{out} : Maybe<&2, List<&2, Word(8n)>>}) -> Reads(rt, n, ds, out):
+  read.of(rt, n, ds, out, Mr.bytes(rt, n, ds, lim, out, e))
+
+# the first try
 def read(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +out: List<&2, Word(8n)>, e: {Bg.Fast(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) == Some{out} : Maybe<&2, List<&2, Word(8n)>>}) -> Reads(rt, n, ds, out):
-  read.of(rt, n, ds, out, Mr.bytes(rt, n, ds, out, e))
+  read.lim(rt, n, ds, Bui.Locals.few(), out, e)
+
+# the second try
+def read.plain(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +out: List<&2, Word(8n)>, e: {Bg.Plain(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) == Some{out} : Maybe<&2, List<&2, Word(8n)>>}) -> Reads(rt, n, ds, out):
+  read.lim(rt, n, ds, Bui.Locals.most(), out, e)

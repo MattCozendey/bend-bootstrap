@@ -222,7 +222,7 @@ def runs.of(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms:
 # most: the pages that the host allows
 def runs(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32, +code: List<&2, U32>,
   +hh: {Re.Marks.has_host(ms) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +valid: {Va.Program.is_valid(Re.Marks.has_host(ms), Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms),
-  +e: {Bg.Program.code(bs, forks, Lk2.Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
+  +e: Lk2.Coded(bs, forks, code)) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
   +nn = Lk2.Nums(bs, forks, ms)
   +len = Fr.lens(Ly.Source.here(nn, c), bs, nn, o, Fr.source.full(c, nn))
   runs.of(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hh, hm, valid, o, len,

@@ -27,6 +27,6 @@ def Of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> N.Prog:
   N.Prog{Fs.Prog.blocks(Ld.Joined(n, ds, hs)), Lk2.Nums(Ld.Got(n, ds), True{}, Ld.MarksOf(n, ds, hs)), Bg.Layout(), Lk2.Top(Ld.Got(n, ds)), Nat.double(Lk2.Top(Ld.Got(n, ds))), Ld.MarksOf(n, ds, hs)}
 
 # LAW: the code of the compiler is linked with it
-def linked(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +e: {Bg.Program.code(Ld.Got(n, ds), True{}, Lk2.Top(Ld.Got(n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
+def linked(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +e: Lk2.Coded(Ld.Got(n, ds), True{}, code)) ->
   Hp.Ex(List<&2, Nt.Home>, hs => Gc.And(Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), Linked(Of(n, ds, hs), code, Ld.Joined(n, ds, hs)))):
   Ld.linked(n, ds, code, e)

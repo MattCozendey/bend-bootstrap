@@ -90,16 +90,25 @@ def code.bind(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>, +lim: U32, +el:
   +y = Bg.Code.skip(Bg.Code.head(ws))
   code.in(bs, forks, code, ws, lim, el, t24, e, Pk.pick.some.none(List<&2, U32>, Nat.is_le(List.length(&2, U32, y), U32.to_nat(lim)), y, code, f))
 
-def code.go(ok: Bool, +bs: Bodies(), +forks: Bool, +code: List<&2, U32>, +top: {Nat.is_le(Top(bs), U32.to_nat(16777215)) == ok : Bool}, e: {Bg.Program.code.go(ok, forks, bs, U32.from_nat(Top(bs))) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Fits(bs, forks, code):
+# the most values that a function may have when the compiler allows lim (Program.code of ../group.bend)
+def Cap(+lim: U32) -> U32:
+  Bool.pick(U32, U32.is_lt(lim, 16777216), lim, 16777215)
+
+# THE COMPILER MAKES THIS CODE of the bodies bs, with some limit for the values of a function: it has one limit for its first try and one for the second
+def Coded(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>) -> Data:
+  Sigma<&2, &2, U32, lim => {Bg.Program.code(bs, forks, Top(bs), lim) == Some{code} : Maybe<&2, List<&2, U32>>}>
+
+def code.go(ok: Bool, +bs: Bodies(), +forks: Bool, +code: List<&2, U32>, +lim: U32, +top: {Nat.is_le(Top(bs), U32.to_nat(Cap(lim))) == ok : Bool}, e: {Bg.Program.code.go(ok, forks, bs, U32.from_nat(Top(bs))) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Fits(bs, forks, code):
   match ok top e:
     case False{} _ x: K.none.some(List<&2, U32>, Fits(bs, forks, code), code, x)
     case True{} +t x:
-      code.bind(bs, forks, code, Lk.Code.limit(), {==}, Pk.top.fits24(Top(bs), 16777215, t),
+      code.bind(bs, forks, code, Lk.Code.limit(), {==}, Pk.top.fits24(Top(bs), lim, t),
         Op.bind.some(List<&2, U32>, List<&2, U32>, Lk.Bodies.code(All(bs, forks), U32.from_nat(Top(bs))), ws => Lk.Code.fit.in(Bg.Code.skip(Bg.Code.head(ws)), Lk.Code.limit()), code, x))
 
 # LEMMA: the frames and the code fit, the code is this, all functions have names of their own, and the labels have their room
-def code.is(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>, e: {Bg.Program.code(bs, forks, Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Fits(bs, forks, code):
-  code.go(Nat.is_le(Top(bs), U32.to_nat(16777215)), bs, forks, code, {==}, e)
+def code.is(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>, c: Coded(bs, forks, code)) -> Fits(bs, forks, code):
+  (+lim, e) = c
+  code.go(Nat.is_le(Top(bs), U32.to_nat(Cap(lim))), bs, forks, code, lim, {==}, e)
 
 # LEMMA: each function is at its place
 def len.out(o: Cd.Out, +f: Nt.Fn, +rest: Bodies(), h: Ly.BodiesLen(rest)) -> Ly.BodiesLen(Con{Cd.Out.body(o, f, 0n), rest}):
@@ -209,5 +218,5 @@ def starts.in(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: Lis
   starts.of(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hh, hm, t24, len, fits, x)
 
 def starts(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hh: {Re.Marks.has_host(ms) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
-  +len: Ly.BodiesLen(bs), +e: {Bg.Program.code(bs, forks, Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
+  +len: Ly.BodiesLen(bs), +e: Coded(bs, forks, code)) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
   starts.in(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hh, hm, len, code.is(bs, forks, code, e))
