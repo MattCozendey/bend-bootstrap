@@ -33,6 +33,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Machine/proofs/host/rule.bend as Ru
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/num.bend as Nm
 
 # The way of a lane to its next call
 # ==================================
@@ -81,7 +82,7 @@ def Regs.fit(p: Bl.Where, +n: Lr.Nums, +v: Mm.Buffers) -> Data:
       Gc.And(St.Words(us, n, v, 0, 16n), Gc.And(St.Blanks(4n, us), Gc.Le(List.length(&2, Nt.Wd, us), 16n)))
 
 def Buffers.fit(+l: Nat, +two: Nat, +v: Mm.Buffers, +m: Bl.Words()) -> Data:
-  Gc.And({W.Size(v, 0) == Some{Gr.U(Sc.Slice.size(two))} : Maybe<&2, U32>}, Gc.And({Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, Arrays.fit(l, v, m)))
+  Gc.And(Gc.And({W.Size(v, 0) == Some{Gr.U(Sc.Slice.size(two))} : Maybe<&2, U32>}, {Nm.fits(Nu.n30(), Sc.Slice.size(two)) == True{} : Bool}), Gc.And({Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, Arrays.fit(l, v, m)))
 
 def Fits(+l: Nat, +g: N.Prog, +p: Bl.Where, +v: Mm.Buffers, +m: Bl.Words()) -> Data:
   Gc.And(Regs.fit(p, N.Prog.nums(g), v), Buffers.fit(l, N.Prog.two(g), v, m))
@@ -99,8 +100,8 @@ def Prog.has(g: N.Prog, +x: Ss.Fix, +v: Mm.Buffers) -> Data:
 # the words us are in the frame of the machine z
 def Words.at(g: N.Prog, z: S.Cpu, +v: Mm.Buffers, +us: Bl.Words()) -> Data:
   match g z:
-    case N.Prog{_, +n, _, +top, _, _} S.Cpu{_, +fp, _, _, _}:
-      Hp.Ex(Bool, bank => Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, St.Words(us, n, v, 0, Fr.Fp(1n, top, bank))))
+    case N.Prog{_, +n, _, +top, _, _} S.Cpu{_, +fp, +alt, _, _}:
+      Hp.Ex(Bool, bank => Gc.And(Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, {alt == Gr.U(Fr.Alt(1n, top, bank)) : U32}), St.Words(us, n, v, 0, Fr.Fp(1n, top, bank))))
 
 # s2 has the places of s: only its registers and its cells are of now
 def Space.like(s: S.Space, s2: S.Space) -> Data:
@@ -341,10 +342,13 @@ def Quits.all(+g: N.Prog, +x: Ss.Fix, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S
   @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+r: Nt.Res -> {r == Ss.Go.run(n, o, ws, Bl.Lane.state(p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks))), Bl.Lane.fs(x)) : Nt.Res} -> Next.end(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) ->
     Ends.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) -> {Shut(ps, q) == True{} : Bool} -> Qt.Is.end(r, l) -> Qt.End.arrays(l, S.Cells.mem(cs), r) -> Ends(True{}, q, ps, g, l, z, v, cs, as, r)
 
+# ALL PREMISES of the law, as one thing
+def Given(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs()) -> Data:
+  Gc.And(Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o), Gc.And(Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh), Hosted(as, False{}, l, N.Prog.two(g), z, v)))
+
 # LAW, open: a lane made the steps as since its call c. Then Native has some answers oks with which its run is this one: for each call d that the run from c with n steps comes to, the machine comes to d on the way as, or on
 # a way that goes on from it; and when the run ends with nothing, with no memory or in a trap, so for this end. At the next call, and at an end before it, the law says more (Nexts.all, Quits.all): what First.law of the state needs. The answers are the same for all four, since they decide which of them there is. zh, vh, hh: where the lane is now
 def Turns.law() -> Type:
   @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+n: Nat ->
-    @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o) -> Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh) ->
-      Hosted(as, False{}, l, N.Prog.two(g), z, v) ->
+    @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) ->
       Sigma<&2, &1, List<&2, Bool>, oks => Comes.all(g, x, l, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Nexts.all(g, x, l, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Ends.all(g, x, l, z, v, cs, s, p, e, ws, o, n, as, oks) & Quits.all(g, x, l, z, v, cs, s, p, e, ws, o, n, as, oks)))>
