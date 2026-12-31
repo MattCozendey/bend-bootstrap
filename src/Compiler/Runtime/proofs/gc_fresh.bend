@@ -165,7 +165,7 @@ def fresh(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: 
   +a: Nat, +ks: Sp.Tree, +cell: Cell.fine(z, h, m, a, ks), +t0: Nt.Cell, +d0: Bool, +ex: {So.Tree.at(q, c) == Sp.Tree.cell{t0, d0, ks} : Sp.Tree}) ->
   In.Inv(z, In.Phase{Cp.Copied(Sp.Tree.count(ks), h, a, top), Mv.Mem.moved(Sp.Tree.count(ks), m, a, top), Nat.add(Sp.Tree.count(ks), top), Con{Sp.Spot{top, Sp.Tree.count(ks)}, ns}, i, j, Li.Tree.app(q, ks), So.Flags.app(es, So.Flags.no(Sp.Tree.count(ks))), Li.Tree.app(zs, ks)}):
   match z fine inv cell:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, Tuple{all, Tuple{r, Tuple{hq, Tuple{hz, Tuple{hx, Tuple{pq, pz}}}}}}}}}}}}}}
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, Tuple{all, Tuple{r, Tuple{hq, Tuple{hz, Tuple{hx, Tuple{pq, Tuple{pz, Tuple{kk, wk}}}}}}}}}}}}}}}}
       Tuple{has, Tuple{some, Tuple{ws, Tuple{quiet, kids}}}}:
       +k = Sp.Tree.count(ks)
       +us = Hp.Mem.words(k, h, a)
@@ -200,4 +200,4 @@ def fresh(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: 
                     (count.up(Sp.Tree.count(zs), k, at, top, Sp.Tree.count(Li.Tree.app(zs, ks)), Li.count.app(zs, ks), all),
                       (r, (Li.holds.app(q, ks, h2, new, old, i, top, n, Hp.keep.list(q, h, new, old, h2, new, old, kp, i, M.put.low(us, cq, h, top, i, end), hq), hk),
                         (Li.holds.app(zs, ks, h2, new, old, at, top, all, Hp.keep.list(zs, h, new, old, h2, new, old, kp, at, M.put.low(us, Sp.Tree.count(zs), h, top, at, lz), hz), hk),
-                          (Hp.keep.list(xs, h, new, old, h2, new, old, kp, at, M.put.low(us, Sp.Tree.count(xs), h, top, at, lx), hx), (parts.app(q, ks, xs, pq, pk), parts.app(zs, ks, xs, pz, pk)))))))))))))))
+                          (Hp.keep.list(xs, h, new, old, h2, new, old, kp, at, M.put.low(us, Sp.Tree.count(xs), h, top, at, lx), hx), (parts.app(q, ks, xs, pq, pk), (parts.app(zs, ks, xs, pz, pk), (Hp.keeps.trans(km, new, old, h, new, old, h2, new, old, kk, kp), Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(Sp.Tree.count(xs), h2, at), Hp.Mem.words(Sp.Tree.count(xs), h, at), Hp.Mem.words(Sp.Tree.count(xs), km, at), M.put.low(us, Sp.Tree.count(xs), h, top, at, lx), wk)))))))))))))))))

@@ -222,6 +222,13 @@ def leaves.went(xs: Sp.Tree, +ss: Steps(), +m: Words(), +a: Nat, +n: Words(), +b
 def Stays(+ps: Spots(), +m: Words(), +n: Words()) -> Data:
   Sp.And(Hp.Spots.same(ps, m, n), {Hp.Mem.words(2n, n, Rt.Bottom.frame()) == Hp.Mem.words(2n, m, Rt.Bottom.frame()) : Words()})
 
+def same.back(ps: Spots(), +m: Words(), +n: Words(), h: Hp.Spots.same(ps, m, n)) -> Hp.Spots.same(ps, n, m):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +k}, +rest} Tuple{e, t}:
+      (Equal.sym(Words(), Hp.Mem.words(k, n, a), Hp.Mem.words(k, m, a), e), same.back(rest, m, n, t))
+
 # the same words at p and q
 def Link(+x: Sp.Tree, +m: Words(), +n: Words(), p: Sp.At, q: Sp.At) -> Data:
   match p q:

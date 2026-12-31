@@ -120,7 +120,7 @@ def scanned.of(+k: Nat, +v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat, +base: Nat, +e
   +funs: Lr.Entries(Lb.Base.funs(), y, q, Lb.Base.funs(), Lk.Env.fs(v), gs), +some: Sp.And(Sh.Cells(js), Sp.And(Sh.Closed(js, js, m), Sh.Sub(js, ks))), a: Al.All(v, Zone(lo, hi, at, base, ens, ys, Kp.app(own, js), xs, fl, m), k, m),
   b: Al.All(v, Zone(lo, hi, at, base, ens, ys, Kp.app(own, ks), xs, fl, m), k, m)) -> Scanned(k, v, lo, hi, at, base, ens, ys, own, ks, xs, fl, m, us, gs):
   (+m2, (+top, (+ns, (+zs, (+run, (+new, le)))))) = a
-  (+m3, (+top3, (_, (_, (run3, ((_, (_, (_, (_, (_, (_, (_, (_, (sm, (_, (_, bot))))))))))), _)))))) = b
+  (+m3, (+top3, (_, (_, (run3, ((_, (_, (_, (_, (_, (_, (_, ((_, (sm, (_, (_, bot)))), _))))))), _)))))) = b
   +z = Zone(lo, hi, at, base, ens, ys, Kp.app(own, js), xs, fl, m)
   +e = mem.same(v, lo, hi, at, base, ens, ys, Kp.app(own, js), Kp.app(own, ks), xs, fl, k, m, m2, top, m3, top3, run, run3)
   (js, (some, (m2, (top, (ns, (zs, (Equal.trans(Nt.Res, Lane.scan(k, v, z, m, base, at, us, gs), Lr.Res.wide(Sc.Scan(v, z, k, at, m, base), us), Nt.Res.ret{Nt.Wd.num{0n}, Lr.State.wide(Lk.Env.state(v, z, m2, top), us)}, lane.run(v, z, k, m, base, at, y, q, us, placed, gs, funs),

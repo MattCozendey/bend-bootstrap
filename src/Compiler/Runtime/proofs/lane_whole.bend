@@ -209,7 +209,7 @@ def two.scans(+k: Nat, +start: Nat, +lim: Nat, +b: Nat, +t: Nat, +full: Nat, +en
   Scanned(k, start, lim, b, t, full, end, next, g, us, fs, ys, old, ks, xs, fl, m1):
   (+m2, (+top, (+ns, (+zs, (+run1, (new, le)))))) = one
   (+m3, (+top3, (_, (_, (+run2, (new2, _)))))) = two
-  (_, (_, (_, (_, (_, (_, (_, keep))))))) = new2
+  (_, (_, (_, (_, (_, (_, (_, (keep, _)))))))) = new2
   +n = Sp.Tree.count(xs)
   +s0 = Hp.State.of(m1, M.Regs.major(start, lim, b, t, Nat.add(n, t), full, end, next), g)
   +r0 = {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.scan()}, [Nt.Wd.adr{t}], s0, f0) : Nt.Res}

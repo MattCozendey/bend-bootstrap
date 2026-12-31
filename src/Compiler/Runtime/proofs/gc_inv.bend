@@ -113,6 +113,10 @@ def parts.refl(xs: Sp.Tree) -> Parts(xs, xs):
     case Sp.Tree.con{+x, +rest}:
       (parts.left(x, x, rest, parts.refl(x)), parts.right(rest, rest, x, parts.refl(rest)))
 
+# h is the memory km from before the scan, with the cells that have moved at their new places too
+def First(+km: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: List<&2, Nt.Wd>, +xs: Sp.Tree, +at: Nat) -> Data:
+  Sp.And(Hp.Keeps(km, new, old, h, new, old), {Hp.Mem.words(Sp.Tree.count(xs), h, at) == Hp.Mem.words(Sp.Tree.count(xs), km, at) : List<&2, Nt.Wd>})
+
 def Inv(z: Zone, p: Phase) -> Data:
   match z p:
     case Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} Phase{+h, +m, +top, +ns, +i, +j, +q, +es, +zs}:
@@ -128,7 +132,7 @@ def Inv(z: Zone, p: Phase) -> Data:
                           Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), at), base),
                             Sp.And(Sp.Holds.list(q, h, new, old, i),
                               Sp.And(Sp.Holds.list(zs, h, new, old, at),
-                                Sp.And(Sp.Holds.list(xs, h, new, old, at), Sp.And(Parts(q, xs), Parts(zs, xs)))))))))))))))
+                                Sp.And(Sp.Holds.list(xs, h, new, old, at), Sp.And(Parts(q, xs), Sp.And(Parts(zs, xs), First(km, new, old, h, xs, at))))))))))))))))
 
 # the word w has become v
 def Moved.at(z: Zone, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd) -> Data:
