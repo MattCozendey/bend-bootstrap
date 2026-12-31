@@ -36,9 +36,10 @@ MERGED for it: 4f56b223 of wip/simsteps and 84709bec of wip/roles, with the new 
 FOURTH TASK, Main.step.law:
  main_step      step: from the bytes of the row to the pulse, with Main.enter.law, Act.law, the laws of the chain (Many) and Safe.law as premises. A row has more bytes than commands (says.lt). With fewer
                 steps than the row can take the step is not due, and it has too few or ends as with more (fn.more of tail_run). Small book 9,504 of 9,504 defs.
- main_step_law  step.law: Main.step.law at the layout and limits of the WASM target, for any bound; Act, Join, Offer and Done filled in. PREMISES: Main.block.law, Cut.law, Kinds.law, Safe.law (Open), Main.enter.law
-                (proven in enter_main.bend of wip/simoutput) and Turns.law of main_paid.bend (run.wasm of wip/turnsend). Small book with Done.law as a premise 14,824 of 14,824 defs.
- In src/main.bend these files come LAST: main_wrap reaches laws whose proofs must come before it ("expected a def whose body comes before its use").
+ main_step_law  Wasm.step.law, Spirv.step.law: Main.step.law at the bound of ends_law.bend, for any steps ~bk of Main.block.law. PREMISES (Open, n times): Main.block.law and Turns.live. All
+                other laws are filled in. Small book with their real proofs (ceb87dcc) 44,364 of 44,364 defs; it needs the front end of wip/engine 78ac8ac8 (front.sh, FRONT=) and its src/Front/short.ts.
+ MERGED for it: simoutput f2e9dd79, turnsend 4f0f01d3, sim a519953b, built 96ed3810, rolemsg c7643f08, codec 88479471. Repairs: Bytes.exact in end_main and done_law, Now.is_placed in cut_hook.
+ d81ea460 has no whole-book verdict: the old front end is out of memory there.
 
 FOR THE JOIN with a role.bend that has Bytes.exact (wip/rolecall e7315959): git apply handover/simrow_exact.patch (main_pulse, main_chain). In a copy of that tree main_pulse is 1,707 of 1,707 defs.
 
