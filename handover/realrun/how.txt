@@ -1,0 +1,4 @@
+The law of the lanes (`whole` of lanes_compiled.bend, wip/rolemsg 6ad81b70b) on a real program with a fork: `runs` of lanes_real_runs.bend. The only premise left is that the host allows fewer than 2^16 pages.
+Judged on that commit with these three files, small books: lanes_real_runs 16,168 found, lanes_real_book 5050 found, each 0 refused, 0 unknown.
+To take it: put the three files into src/Targets/Spirv/Build/proofs, and import lanes_real_runs.bend in src/main.bend. Two of them are also on wip/lanesslice, in an older form: Program.code there has no limit for the values of a function.
+The law says what one lane does, or that the start has no memory. It says nothing of the other lanes.
