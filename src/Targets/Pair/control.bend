@@ -78,19 +78,20 @@ def Table.change(+t: Table, c: H.Change) -> Maybe<&2, Changed>:
 # A table of directed physical links. Consecutive slots are not assumed
 # to be connected. A nested link can use the same endpoints as an outer one.
 type Link is Data:
-  Link{a: Nat, b: Nat, reach: R.Links, policy: H.Policy, waiting: List<&2, H.Waits>}
+  Link{a: Nat, b: Nat, reach: R.Links}
 
 def Links() -> Data:
   Tr.Tree<Maybe<&2, Link>>
 
-def Link.new(a: Nat, b: Nat, reach: R.Links, policy: H.Policy) -> Link:
-  Link{a, b, reach, policy, Nil{}}
+# fate: as in the driver
+type Net is Data:
+  Net{links: Links(), fate: List<&2, Bool>}
 
-def Links.pair(l: R.Links, p: H.Policy) -> Links():
-  Tn.Tree.nat.add(~Link, Tr.Tree.none{}, 0n, Link.new(0n, 1n, l, p))
+def Links.pair(l: R.Links) -> Links():
+  Tn.Tree.nat.add(~Link, Tr.Tree.none{}, 0n, Link{0n, 1n, l})
 
-def Links.nested(l: R.Links, p: H.Policy, m: R.Links, q: H.Policy) -> Links():
-  Tn.Tree.nat.add(~Link, Links.pair(l, p), 1n, Link.new(1n, 2n, m, q))
+def Links.nested(l: R.Links, m: R.Links) -> Links():
+  Tn.Tree.nat.add(~Link, Links.pair(l), 1n, Link{1n, 2n, m})
 
 def Routes() -> Data:
   Tr.Tree<Maybe<&2, Tr.Tree<Maybe<&2, R.Reach>>>>
@@ -101,7 +102,7 @@ def Routes.set(+m: Routes(), +a: Nat, b: Nat, reach: R.Reach) -> Routes():
 
 def Routes.add(m: Routes(), l: Maybe<&2, Link>) -> Routes():
   match l:
-    case Some{Link{+a, +b, R.Links{out, back}, _, _}}:
+    case Some{Link{+a, +b, R.Links{out, back}}}:
       Routes.set(Routes.set(m, a, b, out), b, a, back)
     case None{}:
       m
@@ -117,63 +118,12 @@ def Routes.get(m: Routes(), a: Nat, b: Nat) -> Maybe<&2, R.Reach>:
   Maybe.bind(&2, Tr.Tree<Maybe<&2, R.Reach>>, R.Reach, Tn.Tree.nat.get(~Tr.Tree<Maybe<&2, R.Reach>>, m, a),
     row => Tn.Tree.nat.get(~R.Reach, row, b))
 
-type Pick is Data:
-  Pick{link: Link, answer: H.Answer}
-
-def Waits.head(waiting: List<&2, H.Waits>) -> Maybe<&2, Bool>:
-  match waiting:
-    case Nil{}:
-      None{}
-    case Con{H.Waits{lost}, _}:
-      Some{lost}
-
-def Link.decide(l: Link, d: H.Decision) -> Pick:
-  match l d:
-    case Link{a, b, r, H.Policy{+cs, ws, os, ls}, rest} H.Decision.choice{}:
-      Pick{Link{a, b, r, H.Policy{H.List.rest(~Bool, cs), ws, os, ls}, rest}, H.Answer.bit{List.head(&2, Bool, cs)}}
-    case Link{a, b, r, H.Policy{cs, +ws, os, ls}, _} H.Decision.join{}:
-      next = Maybe.default(&2, List<&2, H.Waits>, List.head(&2, List<&2, H.Waits>, ws), Nil{})
-      Pick{Link{a, b, r, H.Policy{cs, H.List.rest(~List<&2, H.Waits>, ws), os, ls}, next}, H.Answer.ok{}}
-    case Link{a, b, r, p, +rest} H.Decision.wait{}:
-      Pick{Link{a, b, r, p, H.List.rest(~H.Waits, rest)}, H.Answer.bit{Waits.head(rest)}}
-    case Link{a, b, r, H.Policy{cs, ws, +os, ls}, rest} H.Decision.order{}:
-      Pick{Link{a, b, r, H.Policy{cs, ws, H.List.rest(~Bool, os), ls}, rest}, H.Answer.bit{List.head(&2, Bool, os)}}
-    case Link{a, b, r, H.Policy{cs, ws, os, +ls}, rest} H.Decision.loss{}:
-      Pick{Link{a, b, r, H.Policy{cs, ws, os, H.List.rest(~Bool, ls)}, rest}, H.Answer.bit{List.head(&2, Bool, ls)}}
-
-def Link.reach(l: Link) -> R.Links:
-  match l:
-    case Link{_, _, r, _, _}:
-      r
-
-def Link.pick(l: Maybe<&2, Link>, request: H.Request) -> Maybe<&2, Pick>:
-  match l request:
-    case Some{+link} H.Request.links{_}:
-      Some{Pick{link, H.Answer.links{Link.reach(link)}}}
-    case Some{link} H.Request.decision{_, d}:
-      Some{Link.decide(link, d)}
-    case _ _:
-      None{}
-
-type Chosen is Data:
-  Chosen{links: Links(), answer: H.Answer}
-
-def Links.with(links: Links(), key: Nat, value: Pick) -> Chosen:
-  match value:
-    case Pick{l, answer}:
-      Chosen{Tn.Tree.nat.add(~Link, links, key, l), answer}
-
-def Links.at(+links: Links(), +key: Nat, q: H.Request) -> Maybe<&2, Chosen>:
-  Maybe.map(&2, Pick, Chosen, pair => Links.with(links, key, pair), Link.pick(Tn.Tree.nat.get(~Link, links, key), q))
-
-def Links.choose(t: Links(), +q: H.Request) -> Maybe<&2, Chosen>:
-  match q:
-    case H.Request.links{k}:
-      Links.at(t, k, q)
-    case H.Request.decision{k, _}:
-      Links.at(t, k, q)
-    case _:
-      None{}
+# the answer to a request about a link, for its reach and the next decision
+def Link.answer(l: Maybe<&2, Link>, q: H.Request, yes: Bool) -> H.Answer:
+  match l q:
+    case Some{Link{_, _, reach}} H.Request.links{_}: H.Answer.links{reach}
+    case Some{_} H.Request.decision{_, _}: H.Answer.bit{yes}
+    case _ _: H.Answer.unsupported{}
 
 # Prune an empty path whenever a host reference is released. The values
 # passed by the host are references. This never descends into their contents.
