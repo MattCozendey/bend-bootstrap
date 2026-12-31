@@ -2,13 +2,14 @@
 # ==================================================
 #
 # FACT frame.at: f is a frame of the state of a Cf that is right, over the frames rest. Then f takes a type, or a list of types when it waits for the arguments
-# of a call: with it, f and rest are the state of a Cf that is right.
+# of a call: with it, f and rest are the state of a Cf that is right. Where f takes a list, the optimizer sees that its code waits for one (D.Top.waits).
 
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
+import ../../Drive/proofs/den.bend as D
 import ./kit.bend as K
 import ./pick.bend as P
 import ./nodes.bend as N
@@ -55,9 +56,24 @@ def Gives(c: S.Cf) -> Bool:
     case _:
       False{}
 
+def Gift.is_list(g: Gift) -> Bool:
+  match g:
+    case Gift.term{}:
+      False{}
+    case Gift.list{_}:
+      True{}
+
+# where the gift is a list, the first of the frames fs waits for one
+def Lists(g: Gift, -fs: Fms()) -> Data:
+  match g:
+    case Gift.term{}:
+      Unit
+    case Gift.list{_}:
+      {D.Top.waits(fs) == True{} : Bool}
+
 # the frame f over rest takes a gift
 def At(-ds: List<&2, Bk.Def>, -f: Cd.Frame, -rest: Fms()) -> Data:
-  Sigma<&2, &2, Gift, g => Sigma<&2, &2, S.Cf, c => K.P2(S.Ok(c, ds), K.P2({Gives(c) == True{} : Bool}, {S.kst(ds, c, Nil{}) == Cd.Step.ret(Gift.val(g), Con{f, rest}) : Cd.Step}))>>
+  Sigma<&2, &2, Gift, g => Sigma<&2, &2, S.Cf, c => K.P2(S.Ok(c, ds), K.P2({Gives(c) == True{} : Bool}, K.P2({S.kst(ds, c, Nil{}) == Cd.Step.ret(Gift.val(g), Con{f, rest}) : Cd.Step}, Lists(g, Con{f, rest}))))>>
 
 def Type.g() -> Gh.G:
   Gh.G.opq{Bk.Term.Typ{Bk.Term.Lab{Nil{}}}}
@@ -207,11 +223,11 @@ def spf.in(rs: List<&2, S.SI>, top: Fms(), +ds: List<&2, Bk.Def>, +k: List<&2, W
   match rs:
     case Nil{}:
       one(top, ds, Cd.Frame{Nv.Spine.call(Con{d, fl}, Nv.Atom.e(), 1n, k, Nil{}), Cd.Val.nil{}}, S.kfs(Nv.Sigs.of(ds), fs, Nil{}), f, rest, e,
-        (Gift.list{S.bln(fl)}, (spf.c(k, v, d, fl, Nil{}, es, fs), (spf.ok(ds, k, v, d, fl, Nil{}, es, fs, hd, hs, hf, hc), ({==}, spf.kst(ds, k, v, d, fl, Nil{}, es, fs))))), ih)
+        (Gift.list{S.bln(fl)}, (spf.c(k, v, d, fl, Nil{}, es, fs), (spf.ok(ds, k, v, d, fl, Nil{}, es, fs, hd, hs, hf, hc), ({==}, (spf.kst(ds, k, v, d, fl, Nil{}, es, fs), {==}))))), ih)
     case Con{S.SI{+q, +x}, +r}:
       +sis = {Con{S.SI{q, x}, r} : List<&2, S.SI>}
       one(top, ds, S.kf.x(Nv.Sigs.of(ds), Nv.Spine.next(), Cd.Quan.is_dead(q), x, es), S.spf(Nv.Sigs.of(ds), r, es, k, Con{Cd.Quan.is_dead(q), Con{d, fl}}, S.kfs(Nv.Sigs.of(ds), fs, Nil{})), f, rest, e,
-        (Gift.list{S.bln(fl)}, (spf.c(k, v, d, fl, sis, es, fs), (spf.ok(ds, k, v, d, fl, sis, es, fs, hd, hs, hf, hc), ({==}, spf.kst(ds, k, v, d, fl, sis, es, fs))))),
+        (Gift.list{S.bln(fl)}, (spf.c(k, v, d, fl, sis, es, fs), (spf.ok(ds, k, v, d, fl, sis, es, fs, hd, hs, hf, hc), ({==}, (spf.kst(ds, k, v, d, fl, sis, es, fs), {==}))))),
         +more => e2 => spf.in(r, more, ds, k, v, Cd.Quan.is_dead(q), Con{d, fl}, es, fs, hd, hs, hf, cnt.s(S.bln(fl), S.sln(r), v, hc), f, rest, e2, ih))
 
 def kf.let(+sg: Nm.Trie<Nv.Sig>, +q: Bk.Quan, +f0: Bk.Term, +es: Gh.G) -> Cd.Frame:
@@ -232,7 +248,7 @@ def slot.at(g: Cd.Frame, -w: Cd.Val, -ks: Fms(), -fs: Fms(), e: {K.Step.frames(C
 
 # the frame g over the frames of fs is that of the Fr h
 def term.at(+ds: List<&2, Bk.Def>, +h: S.Fr, +fs: List<&2, S.Fr>, +g: Cd.Frame, +ks: Fms(), ho: S.FrOk(h, ds), hf: S.FsOk(fs, ds), e: {S.kfr(Nv.Sigs.of(ds), h, S.kfs(Nv.Sigs.of(ds), fs, Nil{})) == Con{g, ks} : Fms()}) -> At(ds, g, ks):
-  (Gift.term{}, (S.Cf.ret{Type.g(), Con{h, fs}}, (({==}, ({==}, (ho, hf))), ({==}, Equal.cong(Fms(), Cd.Step, z => Cd.Step.ret(Cd.Val.opq{}, z), S.kfr(Nv.Sigs.of(ds), h, S.kfs(Nv.Sigs.of(ds), fs, Nil{})), Con{g, ks}, e)))))
+  (Gift.term{}, (S.Cf.ret{Type.g(), Con{h, fs}}, (({==}, ({==}, (ho, hf))), ({==}, (Equal.cong(Fms(), Cd.Step, z => Cd.Step.ret(Cd.Val.opq{}, z), S.kfr(Nv.Sigs.of(ds), h, S.kfs(Nv.Sigs.of(ds), fs, Nil{})), Con{g, ks}, e), Unit{})))))
 
 def fs.in(fs: List<&2, S.Fr>, top: Fms(), +ds: List<&2, Bk.Def>, +hf: S.FsOk(fs, ds), +f: Cd.Frame, +rest: Fms(), +e: {S.kfs(Nv.Sigs.of(ds), fs, Nil{}) == List.append(&2, Cd.Frame, top, Con{f, rest}) : Fms()}) -> At(ds, f, rest):
   match fs:
