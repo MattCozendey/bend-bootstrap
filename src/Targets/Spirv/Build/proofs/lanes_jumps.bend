@@ -29,6 +29,7 @@ import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/numop.bend as Q
 import ./lanes_state.bend as S
 
 # Running a piece of the turn
@@ -105,11 +106,13 @@ def Cells.lanes(c: S.Cells) -> List<&2, S.Lane>:
     case S.Cells{_, _, _, ss}:
       ss
 
+# the buffer of the cells has q pages, as Ls.Counts says it, and the word a of 64 bits is in them
+def Reaches(+v: Mm.Buffers, +a: Nat) -> Data:
+  Hp.Ex(Nat, q => Gc.And({N.fits(Nu.n16(), q) == True{} : Bool}, Gc.And({W.Size(v, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, Gc.Le(1n+a, Q.times2(13n, q)))))
+
 # the lane l has the memory s. So its watched frames are words that the buffer of the cells has, and that no cell and no other lane has: a jump writes there
 def Stands(+l: Nat, +c: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
-  match s:
-    case S.Space{_, _, +base, _, _, _}:
-      Gc.And(S.Cells.fine(Tune.layout(), c), Gc.And({S.Spaces.of(Cells.lanes(c), l) == Some{s} : Maybe<&2, S.Space>}, Gc.And({N.fits(Nu.n32(), Nat.mul(8n, base)) == True{} : Bool}, W.In(v, 1, Ls.At(base)))))
+  Gc.And(S.Cells.fine(Tune.layout(), c), Gc.And({S.Spaces.of(Cells.lanes(c), l) == Some{s} : Maybe<&2, S.Space>}, Reaches(v, S.Space.watch(s, 958n))))
 
 # Note and Pushed
 # ---------------
