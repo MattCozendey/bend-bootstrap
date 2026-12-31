@@ -102,6 +102,18 @@ def Marked(+n: Lr.Nums, +ms: Marks()) -> Lr.Nums:
 def Is(+n: Lr.Nums, +ms: Marks(), +w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
   Lr.Is(Marked(n, ms), w, lo, hi)
 
+# a number is no header, so the marks do not change it
+def number(+n: Lr.Nums, +ms: Marks(), +w: Cd.Word32) -> {Lr.Number(Marked(n, ms), w) == Lr.Number(n, w) : U32}:
+  match n:
+    case Lr.Nums{_, _, _}:
+      {==}
+
+# nor is a pointer to a frame
+def pointer(+n: Lr.Nums, +ms: Marks(), +a: Nat, +o: Bool, +lo: U32, +hi: U32, h: Lr.Is(n, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, o}, lo, hi)) -> Is(n, ms, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, o}, lo, hi):
+  match n h:
+    case Lr.Nums{_, _, _} h0:
+      h0
+
 # the word i of the buffer b is w
 def Has(+n: Lr.Nums, +ms: Marks(), +w: Nt.Wd, +v: Mm.Buffers, +b: U32, +i: Nat) -> Data:
   Ls.Has(Marked(n, ms), w, v, b, i)
