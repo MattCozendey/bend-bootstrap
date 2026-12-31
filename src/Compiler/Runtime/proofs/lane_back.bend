@@ -160,7 +160,7 @@ def topped.aged(+q: R.Places, r: Sp.Regs, +cs: Spots(), h: Lm.Topped(q, r, cs)) 
 
 # the state m, m2 with the roots at at, and the engine g that has become h
 def From(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +m2: Words(), +at: Nat, +g: Hp.Eng, +h: Hp.Eng, +ws: Words(), +xs: Sp.Tree, +zs: Sp.Tree, +new: Spots(), +old: Spots()) -> Data:
-  Sp.And(Sp.And(Sp.Le(4n, w), Sp.And(Sp.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), Sp.And(Sp.Le(Lm.Start(q), Lm.Old(q)), Sp.Le(Sp.Tree.count(zs), 64n)))),
+  Sp.And(Sp.And(Sp.Le(4n, w), Sp.And(Sp.Le(Nat.add(Rl.Watch.back(), w), Lm.Old(q)), Sp.Le(Sp.Tree.count(zs), 64n))),
     Sp.And(Sp.And(Sh.Cells(ks), Hp.Spots.apart(ks, w, Rl.Watch.back())), Sp.And(H.Same(new, old, ks, m, m2), Sp.And(Lc.Marks(m2, w, Sp.Tree.count(zs), x),
       Sp.And(Sp.And({Hp.Mem.words(Sp.Tree.count(xs), m2, at) == ws : Words()}, {Hp.Mem.words(Sp.Tree.count(zs), m2, Nat.add(Sp.Tree.count(xs), at)) == Hp.Mem.words(Sp.Tree.count(zs), m, 1n+w) : Words()}),
         Sp.And(Sp.And(C.Sees.all(xs, m, new, old, ks, ws), Sh.Sees.list(zs, m, new, old, ks, 1n+w)), Sp.And(Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Sp.And(En.Grown(g, h), Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)))))))))) 
@@ -170,7 +170,7 @@ def Mem(+m: Words(), +w: Nat, +n: Nat, +j: Nat, +b: Nat) -> Words():
 
 # as C.End.is, for the frames zs that are kept
 def Landed(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: Nat, +m0: Words(), +g0: Hp.Eng, +ws: Words(), +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +cs: Spots(), +vs: Words(), +ys: Sp.Tree, +fs: Sp.Tree) -> Data:
-  Sp.And(C.Space(y, q, lq, ks, w, x, m, r, g, Nil{}, cs, vs, ys, fs), Sp.And(Sp.Regs.room(r, a), Sp.And(En.Grown(g0, g), Sp.And(Sh.Stays(ks, m0, m),
+  Sp.And(Sp.And(Sp.And(Lm.Fit(y, q, r, Nil{}, cs), Lm.Topped(q, r, cs)), C.State(y, lq, ks, w, x, m, r, g, Nil{}, cs, vs, ys, fs)), Sp.And(Sp.Regs.room(r, a), Sp.And(En.Grown(g0, g), Sp.And(Sh.Stays(ks, m0, m),
     Sp.And(Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), Hp.Eng.max(g0), ds, Li.Tree.app(xs, zs), Li.Tree.app(ys, fs)),
       Hp.Ex(Gw.Steps(), ss => Sp.And(C.Went.all(xs, ss, m0, ws, m, vs), Gw.Went.at(zs, ss, m0, Sp.At.list{1n+w}, m, Sp.At.list{1n+w}))))))))
 
@@ -252,7 +252,7 @@ def landed.with(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat,
   now: Sp.And(Lc.Marks(m3, w, Sp.Tree.count(zs), x), Sh.Stays(ks, m2, m3)), see: Sp.And(Sh.Sees.list(y1, m3, Nil{}, cs, ks, b), Sh.Sees.list(y2, m3, Nil{}, cs, ks, Nat.add(Sp.Tree.count(y1), b))),
   went: Sp.And(Gw.Went.at(xs, ss, m2, Sp.At.list{at}, m3, Sp.At.list{b}), Gw.Went.at(zs, ss, m2, Sp.At.list{Nat.add(Sp.Tree.count(xs), at)}, m3, Sp.At.list{Nat.add(Sp.Tree.count(xs), b)}))) ->
   Landed(y, q, lq, ks, w, x, m, g, ws, xs, zs, a, ds, Mem(m3, w, Sp.Tree.count(xs), Sp.Tree.count(zs), b), rg, h2, cs, Hp.Mem.words(Sp.Tree.count(xs), Mem(m3, w, Sp.Tree.count(xs), Sp.Tree.count(zs), b), b), y1, y2):
-  ((+four, (+base, (+so, +small))), ((+ck, +ak), (+s, (_, ((+e1, +e2), ((+hx, +hz), (+sp, (+gr, +grants)))))))) = from
+  ((+four, (+wo, +small)), ((+ck, +ak), (+s, (_, ((+e1, +e2), ((+hx, +hz), (+sp, (+gr, +grants)))))))) = from
   (+mk, +st) = now
   (+see1, +see0) = see
   (+w1, +w2) = went
@@ -262,7 +262,6 @@ def landed.with(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat,
   +c1 = {Ol.sims.count(xs, y1, ds, es, s1) : {Sp.Tree.count(y1) == n : Nat}}
   +c2 = {Ol.sims.count(zs, y2, ds, es, s2) : {Sp.Tree.count(y2) == j : Nat}}
   +see2 = {(%c1 : Sh.Sees.list(y2, m3, Nil{}, cs, ks, Nat.add(_, b)); see0) : Sh.Sees.list(y2, m3, Nil{}, cs, ks, Nat.add(n, b))}
-  +wo = K.le.trans(Nat.add(Rl.Watch.back(), w), Lm.Start(q), Lm.Old(q), base, so)
   +sb = back.same(cs, ks, m3, w, n, j, b, Lm.Old(q), Rm.Top(rg), topped.aged(q, rg, cs, topped), four, wo, small, ak)
   +q9 = Nat.add(959n, w)
   +jb = K.le.trans(Nat.add(j, 1n+w), q9, b, watch.end(w, j, small), K.le.trans(q9, Nat.add(Rl.Watch.back(), w), b, K.le.succ(q9, q9, K.le.refl(q9)), K.le.trans(Nat.add(Rl.Watch.back(), w), Lm.Old(q), b, wo, ob)))
@@ -275,7 +274,7 @@ def landed.with(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat,
   +frames4 = {H.hold(y2, m3, m4, Nil{}, cs, ks, sb, Sp.At.list{Nat.add(n, b)}, Sp.At.list{1n+w}, ez, see2) : Sh.Sees.list(y2, m4, Nil{}, cs, ks, 1n+w)}
   +words1 = {Ro.list.all(y1, m4, Nil{}, cs, ks, b, H.hold(y1, m3, m4, Nil{}, cs, ks, sb, Sp.At.list{b}, Sp.At.list{b}, ey, see1)) : C.Sees.all(y1, m4, Nil{}, cs, ks, Hp.Mem.words(Sp.Tree.count(y1), m4, b))}
   +words4 = {(%c1 : C.Sees.all(y1, m4, Nil{}, cs, ks, Hp.Mem.words(_, m4, b)); words1) : C.Sees.all(y1, m4, Nil{}, cs, ks, vs)}
-  +space = {(fits.of(y, q, rg, cs, so, topped, fit), (pg, (ok, (J.pages.up(y, g, h2, sp, gr12), ((Cl.grants.later(y, lq, g, h2, gr12, grants), bounds), (marks4, (frames4, words4))))))) : C.Space(y, q, lq, ks, w, x, m4, rg, h2, Nil{}, cs, vs, y1, y2)}
+  +space = {((fit, topped), (pg, (ok, (J.pages.up(y, g, h2, sp, gr12), ((Cl.grants.later(y, lq, g, h2, gr12, grants), bounds), (marks4, (frames4, words4))))))) : Sp.And(Sp.And(Lm.Fit(y, q, rg, Nil{}, cs), Lm.Topped(q, rg, cs)), C.State(y, lq, ks, w, x, m4, rg, h2, Nil{}, cs, vs, y1, y2))}
   +stays = {Lm.stays.trans(ks, m, m3, m4, Lm.stays.trans(ks, m, m2, m3, stays.of(new, old, ks, m, m2, s), st), stays.of(Nil{}, cs, ks, m3, m4, sb)) : Sh.Stays(ks, m, m4)}
   +e0 = {Equal.trans(Nt.Wd, Nt.Mem.get(m4, Nt.Flat.at()), Nt.Mem.get(m3, Nt.Flat.at()), fl, M.get.low(Hp.Mem.words(j, m3, Nat.add(n, b)), m3, 1n+w, Nt.Flat.at(), K.le.trans(2n, 4n, 1n+w, {==}, K.le.trans(4n, w, 1n+w, four, K.le.succ(w, w, K.le.refl(w))))), ef) : {Nt.Mem.get(m4, Nt.Flat.at()) == fl : Nt.Wd}}
   +fisg = {(%Re.max.later(g, h, gr) : A.Flat.is(fl, es, _); fis) : A.Flat.is(fl, es, Hp.Eng.max(g))}
