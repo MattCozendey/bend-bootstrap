@@ -52,6 +52,9 @@ import ./step.bend as Sp
 import ./refs.bend as Rf
 import ./writes.bend as Wr
 import ./layout.bend as La
+import ./may_slots.bend as Ms
+import ./exp.bend as Ex
+import ../../Machine/proofs/may.bend as My
 import ./host_step.bend as Hs
 import ../../../../Shared/proofs/nums.bend as Nms
 
@@ -837,7 +840,7 @@ def inv.put.mem1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: L
        +fws => fa => words.write.buf(fws, m, 1, St.At(2n+a), lo, m2, n, 2, 0n, hw, {==}, fa),
        +fpg => fc => counts.write.buf(m, 1, St.At(2n+a), lo, m2, 2, Nms.n18(), fpg, hw, {==}, fc)))
   (calm.write.buf(m, 1, St.At(2n+a), lo, m2, two, hw, {==}, {==}, hcalm),
-   (Fr.room.move(m, m2, top, W.size(m, 1, St.At(2n+a), lo, m2, 0, hw), hroom),
+   (Fr.room.move(m, m2, top, W.size(m, 1, St.At(2n+a), lo, m2, 0, hw), W.other(m, 1, St.At(2n+a), lo, m2, 3, 4, hw, {==}), hroom),
     ((words.write.buf(gs, m, 1, St.At(2n+a), lo, m2, n, 0, 8n, hw, {==}, hgs),
       (words.write1.set.go(ws, 2n+a, m, 1, q, lo, hi, m2, n, w, 0n, hw0, hr1_0, hsz2, fq, f31q, hfk0, hle_q0, hws0, hr, hmem),
        (counts.write.buf(m, 1, St.At(2n+a), lo, m2, 1, Nms.n16(), pg, hw, {==}, (q, (hle_pq, (hlt_q, (hsz, (hcp, hcq)))))),
@@ -1809,11 +1812,12 @@ def turn.stop6(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp:
       +m1 => +ws0 => l0 => stop.ins(6, rest, n, m1, pc, kc, fp, Bl.block.same3(Con{Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}, rest}, n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l0), hbl))))
 
 def holds.local.arg(+k: Nat, +fp: Nat, +e: U32, +pc: U32, +m: Mm.Buffers, +l: U32, +h: U32,
-  hh: W.Holds(m, 0, St.At(Nat.add(fp, k)), l, h)) ->
+  hh: W.Holds(m, 0, St.At(Nat.add(fp, k)), l, h), ok: My.Yes(My.Loads(St.At(Nat.add(k, fp))))) ->
   O.Arg(O.Mode.local{}, U32.from_nat(k), e, pc, U32.from_nat(fp), m, l, h):
-  %St.at.place(k, fp) : O.Two(m, 0, _, l, h)
-  %K.add.comm(fp, k) : W.Holds(m, 0, St.At(_), l, h)
-  hh
+  ((%St.at.place(k, fp) : My.Yes(My.Loads(_)); ok),
+   (%St.at.place(k, fp) : O.Two(m, 0, _, l, h);
+    %K.add.comm(fp, k) : W.Holds(m, 0, St.At(_), l, h);
+    hh))
 
 def code22.const.ins(+op: Ma.Op, +d: U32, +x0: U32, +x1: U32, +y0: U32, +y1: U32,
   +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32,
@@ -1903,7 +1907,7 @@ def move.ans.ins(+rest: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U3
   (+hc, _) = hb
   +w0 = De.Pack(Ma.Op.number(Ma.Op.move{}), 3, 1, 0)
   +hc2 = code4.nums(n, w0, 2, 0, 0, m, pc, hc)
-  +hx : O.Arg(O.Mode.reg{}, 2, 0, pc, fp, m, ans, 0) = (r4c, r5)
+  +hx : O.Arg(O.Mode.reg{}, 2, 0, pc, fp, m, ans, 0) = ({==}, (r4c, r5))
   +hy = Bl.any.arg(w0, 2, 0, 0, m, 0, pc, fp, hc2)
   +at = U32.sub(kc, pc)
   %num.k(n, 0) : S.Ins(m, pc, fp, 6, 0, _, ans, 0, w0, 2)
@@ -1943,7 +1947,7 @@ def turn.move.ans.cps(-R: Type, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State,
               {T.Puts(m2, 0, _, U32.from_nat(len), 0) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp)
           hturn = D.one(6, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, 0, U32.from_nat(len), 0, w0, 2, m2,
             False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, U32.from_nat(len), 0, U32.from_nat(fp), m2, m3,
-            hins, V.move(U32.from_nat(len), 0, w0, 2, m2)(two)(pc)(U32.from_nat(fp))(U32.from_nat(alt))(0)(acc)(0)(0), ({==}, {==}), hp_pl)
+            hins, V.move(U32.from_nat(len), 0, w0, 2, m2)(two)(pc)(U32.from_nat(fp))(U32.from_nat(alt))(0)(acc)(0)(0), ({==}, {==}), hp_pl, Ms.inv.puts(n, top, two, s, Nil{}, Nil{}, bank, m2, 0n, hinv2, {==}, h1_top))
           +hat3 = Aw.going(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
             U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
           +hre : Re.Is(n, Nt.Wd.num{len}, U32.from_nat(len), 0) =
@@ -2006,12 +2010,12 @@ def turn.test.eq.cps(-R: Type, +neg: Bool, +n: Re.Nums, +top: Nat, +two: U32, +s
       +s3_1 = Bl.same3.low(ws, m, m2, lw)
       +hinv2 = Sp.inv.low(n, top, two, s, vs, Nil{}, bank, ws, m, m2, lw, hgs, hvs, {==}, hcalm2, hinv)
       +hloc2 = inv.loc(n, top, two, s, vs, Nil{}, bank, m2, hinv2)
-      with.local.arg(R, n, m2, w, i, 0, pc, U32.from_nat(fp), Bl.local.arg(vs, i, n, m2, fp, w, 0, pc, hloc2, eg),
+      with.local.arg(R, n, m2, w, i, 0, pc, U32.from_nat(fp), Bl.local.arg(vs, i, n, m2, fp, w, 0, pc, hloc2, eg, Ms.inv.loads(n, top, two, s, vs, Nil{}, bank, m2, i, hinv2, {==}, K.le.trans(1n+i, Nv.Wds.length(vs), top, Ex.get.lt.len(vs, i, w, eg), hvs))),
         +xl => +xh => +hrw => hx =>
           +hins = test.eq.ins(neg, i, yl, yh, d, rest, n, m2, pc, kc, U32.from_nat(fp), xl, xh, hx,
             Bl.block.same3(Con{Cd.Instr{Bool.pick(Ma.Op, neg, Ma.Op.no{Ma.Op.eq{}}, Ma.Op.eq{}), Cd.Local(i), Cd.Const(yl, yh), 0, Cd.Word32.k{d}}, rest}, n, m, m2, pc, kc, s3_1, hbl))
           hturn = Mt.turn(0, neg, U32.is_eq(xl, yl) && U32.is_eq(xh, yh), xl, xh, yl, yh, m2, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, d, hins,
-            Mt.eq(xl, xh, yl, yh, m2, neg, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, d), ({==}, ({==}, ({==}, {==}))))
+            Mt.eq(xl, xh, yl, yh, m2, neg, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, d), ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))
           +hat2 = Aw.going(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
             Mt.Next(neg, U32.is_eq(xl, yl) && U32.is_eq(xh, yh), pc, d), U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
           go(1n+k1)(m2)(xl)(xh)(ws)(hk1)(lw)(hrw)(s3_1)(r5_2)(hinv2)(
@@ -2080,7 +2084,7 @@ def turn.call.one.cps(-R: Type, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<
       +hpre_fit = N.fits.le(Nms.n31(), Nat.add(e_nat, fp1), Fr.Frame.end(top), hpre_end, Fr.room.fits.end(m2, top, hroom2))
       +h6_fp1 = Li.le([fp1], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (Fr.fp.ge64(1n, top, False{}), Unit{}), {==})
       +hpre2 = St.words.low.ctl(args_pre, ws, n, m, m2, fp1, lw, h6_fp1, hpre_fit, hpre_w)
-      with.local.arg(R, n, m2, w, i, U32.from_nat(e_nat), pc, U32.from_nat(fp), Bl.local.arg(vs, i, n, m2, fp, w, U32.from_nat(e_nat), pc, hloc2, eg),
+      with.local.arg(R, n, m2, w, i, U32.from_nat(e_nat), pc, U32.from_nat(fp), Bl.local.arg(vs, i, n, m2, fp, w, U32.from_nat(e_nat), pc, hloc2, eg, Ms.inv.loads(n, top, two, s, vs, Nil{}, bank, m2, i, hinv2, {==}, K.le.trans(1n+i, Nv.Wds.length(vs), top, Ex.get.lt.len(vs, i, w, eg), hvs))),
         +xl => +xh => +hrw => hx =>
           +hins = call.one.ins(i, f_u, U32.from_nat(e_nat), d, rest, n, m2, pc, kc, U32.from_nat(fp), xl, xh, at_f, he, hpl, hx,
             Bl.block.same3(Con{Cd.Instr{Ma.Op.call_one{}, Cd.Local(i), Lk.Runtime.ref(f_u), U32.from_nat(e_nat), Cd.Word32.k{d}}, rest}, n, m, m2, pc, kc, s3_1, hbl))
@@ -2110,7 +2114,8 @@ def turn.call.one.cps(-R: Type, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<
                       hturn = D.one(68, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, U32.from_nat(e_nat), d, xl, xh, at_f, 0, m2,
                         False{}, U32.add(at_f, 1), U32.add(64, U32.mul(1, two)), U32.add(U32.add(64, U32.mul(1, two)), O.Right(two, 1n)), 1, acc,
                         U32.from_nat(e_nat), xl, xh, U32.add(64, U32.mul(1, two)), m3, m4, hins,
-                        Ch.call_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, U32.from_nat(e_nat), d, xl, xh, at_f, 0, m2, m3, hp_save), ({==}, {==}), hp_arg_pl)
+                        Ch.call_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, U32.from_nat(e_nat), d, xl, xh, at_f, 0, m2, m3, hp_save, Ms.saved.puts(two, 0n, {==})), ({==}, {==}), hp_arg_pl,
+                        (%Equal.sym(U32, U32.add(64, U32.mul(1, two)), U32.from_nat(fp1), efp1) : My.Yes(My.Puts(two, S.Place(_, U32.from_nat(e_nat)))); Ms.local.puts(m3, top, two, 1n, False{}, e_nat, Sp.inv.r4(n, top, two, s, args_pre, [Fr.Saved{pc, bank, vs}], False{}, m3, hinv3), hroom3, {==}, hpre)))
                       +hat4 = Aw.going(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
                         U32.add(at_f, 1), U32.add(64, U32.mul(1, two)), U32.add(U32.add(64, U32.mul(1, two)), O.Right(two, 1n)), 1, acc, m4, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
                       +s3_all = Bf.trans(3, m4, m3, m,
@@ -2167,7 +2172,7 @@ def turn.call.arg0.cps(-R: Type, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List
       +hinv2 = Sp.inv.low(n, top, two, s, vs, Nil{}, bank, ws, m, m2, lw, hgs, hvs, {==}, hcalm2, hinv)
       +hroom2 = Sp.inv.room(n, top, two, s, vs, Nil{}, bank, m2, hinv2)
       +hloc2 = inv.loc(n, top, two, s, vs, Nil{}, bank, m2, hinv2)
-      with.local.arg(R, n, m2, w, i, 0, pc, U32.from_nat(fp), Bl.local.arg(vs, i, n, m2, fp, w, 0, pc, hloc2, eg),
+      with.local.arg(R, n, m2, w, i, 0, pc, U32.from_nat(fp), Bl.local.arg(vs, i, n, m2, fp, w, 0, pc, hloc2, eg, Ms.inv.loads(n, top, two, s, vs, Nil{}, bank, m2, i, hinv2, {==}, K.le.trans(1n+i, Nv.Wds.length(vs), top, Ex.get.lt.len(vs, i, w, eg), hvs))),
         +xl => +xh => +hrw => hx =>
           +w0 = De.Pack(Ma.Op.number(Ma.Op.call_arg{}), 0, 1, 0)
           +hins = call.arg.ins(i, 0, rest, n, m2, pc, kc, U32.from_nat(fp), xl, xh, hx,
@@ -2189,7 +2194,8 @@ def turn.call.arg0.cps(-R: Type, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List
                   {T.Puts(m2, 0, _, xl, xh) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp)
               hturn = D.one(53, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, 0, xl, xh, w0, U32.from_nat(i), m2,
                 False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, xl, xh, U32.add(64, U32.mul(1, two)), m2, m3,
-                hins, Ch.call_arg(two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, 0, xl, xh, w0, U32.from_nat(i), m2), ({==}, {==}), hp_pl)
+                hins, Ch.call_arg(two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, 0, xl, xh, w0, U32.from_nat(i), m2), ({==}, {==}), hp_pl,
+                (%Equal.sym(U32, U32.add(64, U32.mul(1, two)), U32.from_nat(fp1), efp1) : My.Yes(My.Puts(two, S.Place(_, 0))); Ms.local.puts(m2, top, two, 1n, False{}, 0n, Sp.inv.r4(n, top, two, s, vs, Nil{}, bank, m2, hinv2), hroom2, {==}, h1_top)))
               +hat3 = Aw.going(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
                 U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
               +s3_all = Bf.trans(3, m3, m2, m,
@@ -2241,7 +2247,7 @@ def turn.give.at7.cps(-R: Type, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State,
       +hinv2 = Sp.inv.low(n, top, two, s, vs, Nil{}, bank, ws, m, m2, lw, hgs, h2_top, {==}, hcalm2, hinv)
       +hroom2 = Sp.inv.room(n, top, two, s, vs, Nil{}, bank, m2, hinv2)
       +hloc2 = inv.loc(n, top, two, s, vs, Nil{}, bank, m2, hinv2)
-      with.local.arg(R, n, m2, Nt.Wd.num{len}, 0n, 0, pc, U32.from_nat(fp), Bl.local.arg(vs, 0n, n, m2, fp, Nt.Wd.num{len}, 0, pc, hloc2, {==}),
+      with.local.arg(R, n, m2, Nt.Wd.num{len}, 0n, 0, pc, U32.from_nat(fp), Bl.local.arg(vs, 0n, n, m2, fp, Nt.Wd.num{len}, 0, pc, hloc2, {==}, Ms.inv.loads(n, top, two, s, vs, Nil{}, bank, m2, 0n, hinv2, {==}, Li.le([top], [Li.Two{Li.E.k{5n}, Li.E.v{0n}}], Li.E.k{1n}, Li.E.v{0n}, (htop5, Unit{}), {==}))),
         +xl => +xh => +hre_x => hx =>
           +exl = re.is.lo(n, Nt.Wd.num{len}, xl, xh, hre_x)
           +exh = re.is.hi(n, Nt.Wd.num{len}, xl, xh, hre_x)
@@ -2261,7 +2267,7 @@ def turn.give.at7.cps(-R: Type, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State,
                   {T.Puts(m2, 0, _, rl_raw, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp)
               hturn = D.one(30, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, 4, U32.from_nat(len), 0, 7, 0, m2,
                 False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, 4, rl_raw, rh, U32.from_nat(fp), m2, m3,
-                hins, Rs.at(U32.from_nat(len), 0, 7, 0, m2)(two)(pc)(U32.from_nat(fp))(U32.from_nat(alt))(0)(acc)(0)(4), ({==}, {==}), hp_pl)
+                hins, Rs.at(U32.from_nat(len), 0, 7, 0, m2)(two)(pc)(U32.from_nat(fp))(U32.from_nat(alt))(0)(acc)(0)(4), ({==}, {==}), hp_pl, Ms.inv.puts(n, top, two, s, vs, Nil{}, bank, m2, 4n, hinv2, {==}, htop5))
               +hat3 = Aw.going(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
                 U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
               +hi5 = Sp.inv.put.scratch(n, top, two, s, vs, Nil{}, bank, 4n, rl_raw, rh, m2, m3, (hgs, ({==}, (htop5, {==}))),
@@ -2480,7 +2486,7 @@ def turn.host.copy(+n: Re.Nums, +top: Nat, +two: U32,
         +s3_0 = Bl.same3.low(ws0, m, m1, l)
         +hloc1 = St.words.low.ctl(vs, ws0, n, m, m1, fp, l, h6_fp, hfit_vs, hloc)
         with.local.arg(S.Ins(m1, pc, U32.from_nat(fp), 70, 0, 1, Cd.Low8(a), 0, n8, rh), n, m1, Nt.Wd.adr{a}, 1n, 0, pc, U32.from_nat(fp),
-          Bl.local.arg(vs, 1n, n, m1, fp, Nt.Wd.adr{a}, 0, pc, hloc1, {==}),
+          Bl.local.arg(vs, 1n, n, m1, fp, Nt.Wd.adr{a}, 0, pc, hloc1, {==}, Ms.inv.loads(n, top, two, Nt.State{ws, gs_r, pg, cap, ok}, vs, Nil{}, bank, m, 1n, hinv, {==}, h2_top)),
           +xl => +xh => +hre_x => hx =>
             +exl = re.is.lo(n, Nt.Wd.adr{a}, xl, xh, hre_x)
             +exh = re.is.hi(n, Nt.Wd.adr{a}, xl, xh, hre_x)
@@ -2492,7 +2498,7 @@ def turn.host.copy(+n: Re.Nums, +top: Nat, +two: U32,
             +hfit4 = Fr.room.fits(m, top, Nat.add(fp, 4n), hroom, Fr.local.lt.end(0n, top, bank, 4n, {==}, htop5))
             +hge6_4 = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.k{4n}}, (Fr.fp.ge64(0n, top, bank), Unit{}), {==})
             +h4_1 = St.holds.low(ws0, m, m1, 0, St.At(Nat.add(fp, 4n)), n8, rh, l, St.at.far.lo(Nat.add(fp, 4n), hfit4, hge6_4), St.at.far.hi(Nat.add(fp, 4n), hfit4, hge6_4), h4)
-            +hy1 = holds.local.arg(4n, fp, 0, pc, m1, n8, rh, h4_1)
+            +hy1 = holds.local.arg(4n, fp, 0, pc, m1, n8, rh, h4_1, Ms.inv.loads(n, top, two, Nt.State{ws, gs_r, pg, cap, ok}, vs, Nil{}, bank, m, 4n, hinv, {==}, htop5))
             host.locs.ins(1, 1n, 4n, rest_i, n, m1, pc, kc, U32.from_nat(fp), Cd.Low8(a), 0, n8, rh, hx1, hy1, Bl.block.same3(Con{Cd.Instr{Ma.Op.host{}, Cd.Local(1n), Cd.Local(4n), 0, Cd.Word32.k{1}}, rest_i}, n, m, m1, pc, kc, s3_0, hbl)))))
   with.host.serve(
     Sigma<&2, &2, Nat, k0 => Sigma<&2, &2, Mm.Buffers, m_fin =>
@@ -2631,7 +2637,7 @@ def turn.host.copy(+n: Re.Nums, +top: Nat, +two: U32,
                    mem.get.put.gt1(Nt.Bytes.words(x), ws, a0)) : St.Arrays(_, n, m_fin);
                  St.arrays.low(Nt.Mem.get(ws, Nt.Flat.at()), ws_r, n, m_wr, m_fin, l_r, harr_wr))
               +hmem_f2 = words.same.buf(Nt.Mem.put(Nt.Bytes.words(x), ws, a), n, m_r6_wr, m_fin, 1, 0n, hb1_mfin, hmem_wr_r)
-              +hroom_f2 = Fr.room.low(ws_r, m_wr, m_fin, top, l_r, Fr.room.move(m6, m_wr, top, hsz0_wr, hroom6))
+              +hroom_f2 = Fr.room.low(ws_r, m_wr, m_fin, top, l_r, Fr.room.move(m6, m_wr, top, hsz0_wr, Bl.same3.read(m6, m_wr, 4, hbuf3_eq), hroom6))
               +s3_all = Bf.trans(3, m_fin, m_wr, m,
                 Bl.same3.low(ws_r, m_wr, m_fin, l_r), Bf.trans(3, m_wr, m6, m, hbuf3_eq, s3_06))
               +sm_all = same_mem.trans(m, m_wr, m_fin,
@@ -2705,7 +2711,7 @@ def turn.load.scratch.cps(-R: Type, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.St
               {T.Puts(m2, 0, _, rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp)
           hturn = D.one(41, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, U32.from_nat(d), x_lo, 0, 0, 0, m2,
             False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, U32.from_nat(d), rl, rh, U32.from_nat(fp), m2, m3,
-            hins, Rs.load(x_lo, 0, 0, 0, m2, rl, rh, g0_2, g1_2)(two)(pc)(U32.from_nat(fp))(U32.from_nat(alt))(0)(acc)(0)(U32.from_nat(d)), ({==}, {==}), hp_pl)
+            hins, Rs.load(x_lo, 0, 0, 0, m2, rl, rh, g0_2, g1_2)(two)(pc)(U32.from_nat(fp))(U32.from_nat(alt))(0)(acc)(0)(U32.from_nat(d)), ({==}, {==}), hp_pl, Ms.inv.puts(n, top, two, s, vs, Nil{}, bank, m2, d, hinv2, {==}, hd_top))
           +hat3 = Aw.going(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
             U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
           +hi5 = Sp.inv.put.scratch(n, top, two, s, vs, Nil{}, bank, d, rl, rh, m2, m3, (hgs, (hvs_d, (hd_top, {==}))),
@@ -2860,8 +2866,8 @@ def turn.host.halt(+n: Re.Nums, +top: Nat, +two: U32,
       with.lows(S.Ins(m1, pc, U32.from_nat(fp), 70, 0, 2, Cd.Low8(out_a), h3, U32.from_nat(out_len), h4), ws0, m, m1, l0, +l =>
         +h3_1 = St.holds.low(ws0, m, m1, 0, St.At(Nat.add(fp, 3n)), Cd.Low8(out_a), h3, l, St.at.far.lo(Nat.add(fp, 3n), hfit3, hge6_3), St.at.far.hi(Nat.add(fp, 3n), hfit3, hge6_3), hloc3)
         +h4_1 = St.holds.low(ws0, m, m1, 0, St.At(Nat.add(fp, 4n)), U32.from_nat(out_len), h4, l, St.at.far.lo(Nat.add(fp, 4n), hfit4, hge6_4), St.at.far.hi(Nat.add(fp, 4n), hfit4, hge6_4), hloc4)
-        +hx = holds.local.arg(3n, fp, 0, pc, m1, Cd.Low8(out_a), h3, h3_1)
-        +hy = holds.local.arg(4n, fp, 0, pc, m1, U32.from_nat(out_len), h4, h4_1)
+        +hx = holds.local.arg(3n, fp, 0, pc, m1, Cd.Low8(out_a), h3, h3_1, Ms.inv.loads(n, top, two, Nt.State{ws, gs_r, pg, cap, ok}, vs, Nil{}, bank, m, 3n, hinv, {==}, h4_top))
+        +hy = holds.local.arg(4n, fp, 0, pc, m1, U32.from_nat(out_len), h4, h4_1, Ms.inv.loads(n, top, two, Nt.State{ws, gs_r, pg, cap, ok}, vs, Nil{}, bank, m, 4n, hinv, {==}, htop5))
         host.locs.ins(2, 3n, 4n, rest, n, m1, pc, kc, U32.from_nat(fp), Cd.Low8(out_a), h3, U32.from_nat(out_len), h4, hx, hy,
           Bl.block.same3(Con{Cd.Instr{Ma.Op.host{}, Cd.Local(3n), Cd.Local(4n), 0, Cd.Word32.k{2}}, rest}, n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l), hbl))))
   Hs.serve.halt(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, Cd.Low8(out_a), U32.from_nat(out_len), out, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hsrv,
@@ -2922,8 +2928,8 @@ def turn.host.ask.jump(+n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32,
       with.lows(S.Ins(m1, pc, U32.from_nat(fp), 70, 0, 3, Cd.Low8(out_a), h3, U32.from_nat(out_len), h4), ws0, m, m1, l0, +l =>
         +h3_1 = St.holds.low(ws0, m, m1, 0, St.At(Nat.add(fp, 3n)), Cd.Low8(out_a), h3, l, St.at.far.lo(Nat.add(fp, 3n), hfit3, hge6_3), St.at.far.hi(Nat.add(fp, 3n), hfit3, hge6_3), hloc3)
         +h4_1 = St.holds.low(ws0, m, m1, 0, St.At(Nat.add(fp, 4n)), U32.from_nat(out_len), h4, l, St.at.far.lo(Nat.add(fp, 4n), hfit4, hge6_4), St.at.far.hi(Nat.add(fp, 4n), hfit4, hge6_4), hloc4)
-        +hx = holds.local.arg(3n, fp, 0, pc, m1, Cd.Low8(out_a), h3, h3_1)
-        +hy = holds.local.arg(4n, fp, 0, pc, m1, U32.from_nat(out_len), h4, h4_1)
+        +hx = holds.local.arg(3n, fp, 0, pc, m1, Cd.Low8(out_a), h3, h3_1, Ms.inv.loads(n, top, two, Nt.State{ws, gs_r, pg, cap, ok}, vs, Nil{}, bank, m, 3n, hinv, {==}, h4_top))
+        +hy = holds.local.arg(4n, fp, 0, pc, m1, U32.from_nat(out_len), h4, h4_1, Ms.inv.loads(n, top, two, Nt.State{ws, gs_r, pg, cap, ok}, vs, Nil{}, bank, m, 4n, hinv, {==}, htop5))
         host.locs.ins(3, 3n, 4n, Nil{}, n, m1, pc, kc, U32.from_nat(fp), Cd.Low8(out_a), h3, U32.from_nat(out_len), h4, hx, hy,
           Bl.block.same3([Cd.Instr{Ma.Op.host{}, Cd.Local(3n), Cd.Local(4n), 0, Cd.Word32.k{3}}], n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l), hbl14))))
   with.serve.ask(TurnAsk.at(5n, n, top, two, at_turn, bank, s, q_out, c, m, acc, io, most),
