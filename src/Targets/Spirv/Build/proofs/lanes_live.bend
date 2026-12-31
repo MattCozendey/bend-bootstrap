@@ -30,12 +30,25 @@ def Never(+bs: T.Blocks(), +t: Fl.Step) -> Type:
 def Stops(+bs: T.Blocks(), +t: Fl.Step, +n: Nat, +u: Fl.State, +d: Ss.Call, +js: P.Fs(), +f: Fl.Frame, +gs: P.Fs()) -> Data:
   Gc.And({Fl.State.run(n, bs, t) == Fl.Step.next{u} : Fl.Step}, Gc.And({Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}, {T.Call.frames(d) == P.On(js, Con{f, gs}) : P.Fs()}))
 
+# A question to a run: is it wrong after n steps, or what does the frame f do that waits there. It is one question at a time, since an answer can be used only once
+type Ask is Data:
+  Ask.wrong{n: Nat}
+  Ask.waits{n: Nat, u: Fl.State, d: Ss.Call, js: P.Fs(), f: Fl.Frame, gs: P.Fs()}
+
+def Tells(+bs: T.Blocks(), +t: Fl.Step, a: Ask, G: Fl.Frame -> P.Fs() -> Type) -> Type:
+  match a:
+    case Ask.wrong{+n}:
+      {Fl.State.run(n, bs, t) == Fl.Step.wrong{} : Fl.Step} -> Empty
+    case Ask.waits{+n, +u, +d, +js, +f, +gs}:
+      Stops(bs, t, n, u, d, js, f, gs) -> G(f)(gs)
+
+# no run from t is wrong, and each frame that waits where a block ends goes on in the same way with some value y, k times
 def Live(k: Nat, +bs: T.Blocks(), +t: Fl.Step) -> Type:
   match k:
     case 0n:
       Never(bs, t)
     case 1n+(+m):
-      Never(bs, t) & (@+n: Nat -> @+u: Fl.State -> @+d: Ss.Call -> @+js: P.Fs() -> @+f: Fl.Frame -> @+gs: P.Fs() -> Stops(bs, t, n, u, d, js, f, gs) -> Sigma<Fl.Val, y => Live(m, bs, Fl.Step.ret(bs, y, Con{f, gs}))>)
+      @+a: Ask -> Tells(bs, t, a, +f => +gs => Sigma<Fl.Val, y => Live(m, bs, Fl.Step.ret(bs, y, Con{f, gs}))>)
 
 # the frame f waits in the run from t
 def Waits(+bs: T.Blocks(), +t: Fl.Step, +f: Fl.Frame) -> Data:
