@@ -77,7 +77,7 @@ def at.goes(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.
 
 def job.good(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, +d: Ss.Call, h: Hp.Ex(Nat, n => St.Jobs.at(cs, bs, us, k, n, d))) -> Ss.T(Ss.Call.is_good(d)):
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, g}}}}: g
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{g, _}}}}}: g
 
 def went.tight(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +run: List<&2, Th.Call>, +qs: Th.Nexts(), +k: Ss.Here, w: Went(x, gs, b, s, cs, pg, t, run, qs, k)) -> Ss.Here.tight(x, k):
   match w:

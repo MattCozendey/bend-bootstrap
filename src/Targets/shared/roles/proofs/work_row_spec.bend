@@ -62,7 +62,7 @@ def Work.new(r: Sa.Role, t: Ro.Talk, +h: Ss.Here) -> Data:
 
 # WHAT A HELPER HAS WHEN ITS STEP STARTS
 def Work.steps(+r: Sa.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +run: List<&2, Th.Call>, +c: Sa.Stop, +qs: Th.Nexts(), +h: Ss.Here) -> Data:
-  Gc.And(Sa.Work.talk(t), Gc.Alt(Gc.And(Sa.Work.rests(r, t, us, run, c, qs, h), Ms.Bottom.at(h)),
+  Gc.And(Sa.Work.talk(t), Gc.Alt(Gc.And(Sa.Work.rests(r, t, us, run, c, qs, h), Sa.Bottom.at(h)),
     Gc.And({run == Nil{} : List<&2, Th.Call>}, Gc.And({c == Sa.Stop.none{} : Sa.Stop}, Work.new(r, t, h)))))
 
 # After
@@ -89,7 +89,7 @@ def Work.goes(r: Sa.Role, +u: Ro.Talk, +us: Ro.Table(Pa.Offer), +run: List<&2, T
   match r:
     case Sa.Role{+x, +gs, +b, +s, +cs, +q}:
       Gc.And(Gc.And(Sa.Work.talk(u), Gc.And(Work.slots(Sa.Role{x, gs, b, s, cs, q}, u, run, qs, k), Sa.Stop.fine(run, c, cs, Ss.Fix.bs(x), us))),
-        Gc.And(Gc.And(Sa.Low.at(k, Wo.Done.at(), 0n), Gc.And(Sa.Low.at(k, Wo.Turns.at(), 0n), Gc.And(Ms.Low.stays(h, k, Wo.Made.at()), Sa.Made.at(run, k)))), Gc.And(Ss.Here.tight(x, k), Gc.And(Next.nil(k), Ms.Bottom.at(k)))))
+        Gc.And(Gc.And(Sa.Low.at(k, Wo.Done.at(), 0n), Gc.And(Sa.Low.at(k, Wo.Turns.at(), 0n), Gc.And(Ms.Low.stays(h, k, Wo.Made.at()), Sa.Made.at(run, k)))), Gc.And(Ss.Here.tight(x, k), Gc.And(Next.nil(k), Sa.Bottom.at(k)))))
 
 # a stop with a cell goes on
 def Resumes(r: Sa.Role, +c: Sa.Stop, k: Ss.Here, +f: Nat, +e: Nt.Res) -> Data:

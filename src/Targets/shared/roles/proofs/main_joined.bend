@@ -36,7 +36,7 @@ import ./main_mark.bend as Mm
 import ./main_cell.bend as Mc
 import ./main_goes.bend as Mg
 import ./main_rests.bend as Mr
-import ./main_talk.bend as Mt
+import ./main_offerless.bend as Mt
 import ./main_settled.bend as Sd
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
 import ../../../Pair/partner.bend as Pa

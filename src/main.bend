@@ -114,6 +114,9 @@ import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
 import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
+import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
+import ./Targets/shared/roles/proofs/commands_handle_spec.bend as RolesCommandsHandleSpec
+import ./Targets/shared/roles/proofs/commands_handle.bend as RolesCommandsHandle
 import ./Targets/shared/roles/proofs/main_row_spec.bend as RolesMainRowSpec
 import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
 import ./Targets/shared/roles/proofs/message_put.bend as RolesMessagePut
@@ -151,8 +154,10 @@ import ./Targets/shared/roles/proofs/main_act.bend as RolesMainAct
 import ./Targets/shared/roles/proofs/main_answer.bend as RolesMainAnswer
 import ./Targets/shared/roles/proofs/main_joined.bend as RolesMainJoined
 import ./Targets/shared/roles/proofs/main_pays.bend as RolesMainPays
-import ./Targets/shared/roles/proofs/work_reply.bend as Rwr
-import ./Targets/shared/roles/proofs/work_on.bend as Rwo
+import ./Targets/shared/roles/proofs/work_start.bend as RolesWorkStart
+import ./Targets/shared/roles/proofs/work_on.bend as RolesWorkOn
+import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
+import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal

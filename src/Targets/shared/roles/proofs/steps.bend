@@ -11,16 +11,16 @@
 #   20 from the bytes of the row to Rt.run                                  Main.enter.law, Work.enter.law
 #   12, 16 the commands of the row                                          Row.is_right of main_row_spec.bend and of work_row_spec.bend
 #   13 a main goes on after its row                                         Act.law
-#   10 a call of the program comes to the next call or to an offer          Main.block.law
+#   10 a call of the program comes to the next call or to an offer          Main.block.law, Main.stuck.law, Cut.law
 #   14 a main offers a call, or goes on without                             Offer.law
 #   13 a value comes to a frame with an offer                               Join.law
 #   15 the turn ends                                                        Done.law
 #   17 a helper goes on after its row, takes the next call, ends a call     Go.law, Next.law, Reply.law, Refuse.law
-#   11 a call of the program in a helper comes to the next call             Work.block.law
+#   11 a call of the program in a helper comes to the next call             Work.block.law, Stuck.law
 #   18 a helper says what is done                                           Finish.law
 #   9 a collection of either role, inside 10, 11 and 20
 #
-# The other premises are facts of Flow and of the source program: Safe.law, Never.law, Ends.law, Kinds.law, Told.law, Turns.law.
+# The other premises are facts of Flow and of the source program: Safe.law, Never.law, Answer.law, Ends.law, Kinds.law, Told.law, Turns.law.
 
 import Base
 import ../../../../Book/impl.bend as Bk
@@ -69,6 +69,18 @@ import ./main_end_spec.bend as Me
 
 # Ends that both roles have
 # -------------------------
+
+# Flow goes on from s. A step that is no next one stays where it is
+def Step.is_next(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.next{_}:
+      True{}
+    case Fl.Step.done{_}:
+      False{}
+    case Fl.Step.stuck{}:
+      False{}
+    case Fl.Step.wrong{}:
+      False{}
 
 # the run gives up, which a role always may
 def Gives.up(+e: Nt.Res) -> Data:
@@ -304,6 +316,13 @@ def Main.block.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> N
   @+n: Nat -> Either<Main.next(names, r, run, t, Runs.far(p, c, rs), steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r))),
     Main.offers(names, r, run, t, Runs.far(p, c, rs), steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)))>
 
+# Where the source program goes no further, and has no value either, the step ends
+def Main.stuck.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
+  @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Main.is_of(~memory, ~limits, src, max, names, r, run) ->
+  @+t: Ro.Talk -> @+p: Sa.Place -> @+c: Sa.Now -> @+rs: List<&2, Sa.Row> -> Now.is_call(c, rs) -> @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here ->
+  Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) -> {Step.is_next(Ss.Call.step(Fs.Prog.blocks(Run.prog(run)), Sa.Now.on(c, Sa.Rows.real(rs)))) == False{} : Bool} ->
+  @+n: Nat -> @+e: Nt.Res -> {e == Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} -> Gc.Alt(Run.wrong(run), Gc.Alt(Ss.Ends.more(steps(r), n, e), Gives.up(e)))
+
 # The cut of a frame comes to its hook, which gives the value of the offer to the frames that the block of the frame pushed
 def Cut.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Main.is_of(~memory, ~limits, src, max, names, r, run) ->
@@ -497,6 +516,13 @@ def Work.block.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> N
   @+g: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h) ->
   @+n: Nat -> Work.next(r, t, us, Runs.near(qs, i), steps(r), n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)))
 
+# Where Flow goes no further the step ends too. The states of Flow do not say it: a run of Flow that is stuck stays stuck for any number of steps
+def Stuck.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
+  @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Work.is_of(~memory, ~limits, src, max, names, r, run) ->
+  @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+k: U32 -> @+o: Pa.Offer -> @+i: Nat -> @+c: Ss.Call -> @+ds: List<&2, Th.Call> -> @+vs: List<&2, Maybe<&2, Fl.Val>> -> @+qs: Th.Nexts() ->
+  @+g: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h) -> {Step.is_next(Ss.Call.step(Ss.Fix.bs(Sa.Role.fix(r)), c)) == False{} : Bool} ->
+  @+n: Nat -> @+e: Nt.Res -> {e == Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} -> Gc.Alt(Sa.Works.wrong(r, us), Gc.Alt(Ss.Ends.more(steps(r), n, e), Gives.up(e)))
+
 # 18: the message of a helper
 # ---------------------------
 
@@ -577,16 +603,13 @@ def Safe.law(~limits: Cfg.Limits) -> Type:
 def Never.law(~limits: Cfg.Limits) -> Type:
   Nv.Never(~limits)
 
-def Step.is_next(s: Fl.Step) -> Bool:
-  match s:
-    case Fl.Step.next{_}:
-      True{}
-    case Fl.Step.done{_}:
-      False{}
-    case Fl.Step.stuck{}:
-      False{}
-    case Fl.Step.wrong{}:
-      False{}
+# What a call gives in a helper it gives in the source program too: v is the value of the call t for all frames that it is safe with. Told.ready of role.bend asks for it
+def Answer.law(~limits: Cfg.Limits) -> Type:
+  @+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Run.good(~limits, Ro.Run{q, p, i, rs}) -> @+path: Pa.Path -> @+k: Nat -> @+t: Pa.Offer ->
+  {Maybe.bind(&2, Pa.Place, Pa.Offer, Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs), x => Pa.Place.offer(k, Fs.Prog.blocks(q), x)) == Some{t} : Maybe<&2, Pa.Offer>} -> @+g: Nt.Fn -> Nv.Is.cut(q, g, t) -> @+m: Nat -> @+v: Fl.Val ->
+  {Nv.Helper.at(~limits, q, g, t, m) == Ss.Call.step(Fs.Prog.blocks(Rf.Flow(~limits, q, Cu.End.call{})), Ss.Give.call(v, [Sa.Hook.frame()])) : Fl.Step} ->
+  Sigma<Nc.Beside, b => {Pa.Offer.beside(k, Fs.Prog.blocks(q), t) == Some{b} : Maybe<&2, Nc.Beside>} &
+    (@+f: Fl.Frame -> @+fs: List<&2, Fl.Frame> -> Ro.Beside.is_safe(Fs.Prog.blocks(q), b, f, fs) -> Nc.Beside.gives(Fs.Prog.blocks(q), b, v))>
 
 # a number of steps for each session that comes to a trace. It can use the proof that the session does
 def Bounds(~limits: Cfg.Limits) -> Type:
@@ -599,30 +622,11 @@ def Ends.law(~limits: Cfg.Limits, ~bound: Bounds(~limits)) -> Type:
   @+gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
   @+u: Pa.Offer -> Nv.Real(q, i, rs, u) -> @+g: Nt.Fn -> Nv.Is.cut(q, g, u) -> {Step.is_next(Nv.Helper.at(~limits, q, g, u, bound(q, p, i, rs, good, ns, tr, gives))) == False{} : Bool}
 
-# a list of terms, which ends with nil
-def Val.is_list(v: Fl.Val) -> Bool:
-  match v:
-    case Fl.Val.nil{}:
-      True{}
-    case Fl.Val.con{a, b}:
-      Fl.Val.is_term(a) && Val.is_list(b)
-    case _:
-      False{}
-
-def Levels.are_kinds(vs: Fl.Val) -> Bool:
-  match vs:
-    case Fl.Val.nil{}:
-      True{}
-    case Fl.Val.con{+x, rest}:
-      Bool.or(Fl.Val.is_term(x), Val.is_list(x)) && Levels.are_kinds(rest)
-    case _:
-      False{}
-
 # THE KINDS OF THE VALUES of a program of a book: each level of a frame of its run is a term or a list of terms, and what the helper of a call that the
 # run has itself gives to its hook is a term
 def Kinds.law(~limits: Cfg.Limits) -> Type:
   (@+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Run.good(~limits, Ro.Run{q, p, i, rs}) ->
-    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Levels.are_kinds(vs))) &
+    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Sa.Levels.are_kinds(vs))) &
   (@+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Run.good(~limits, Ro.Run{q, p, i, rs}) ->
     @+u: Pa.Offer -> Nv.Real(q, i, rs, u) -> @+g: Nt.Fn -> Nv.Is.cut(q, g, u) -> @+m: Nat -> @+v: Fl.Val ->
     {Nv.Helper.at(~limits, q, g, u, m) == Ss.Call.step(Fs.Prog.blocks(Rf.Flow(~limits, q, Cu.End.call{})), Ss.Give.call(v, [Sa.Hook.frame()])) : Fl.Step} -> Ss.T(Fl.Val.is_term(v)))
@@ -767,15 +771,15 @@ def None.bound() -> Bounds(~Tune.limits()):
 
 # the laws, written out: the solver takes no template that nothing uses
 def Wasm.main() -> Type:
-  Main.enter.law(~Tune.layout(), ~Tune.limits(), ~(r => Two(r))) & Act.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Main.block.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Cut.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) &
+  Main.enter.law(~Tune.layout(), ~Tune.limits(), ~(r => Two(r))) & Act.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Main.block.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Main.stuck.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Cut.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) &
     Offer.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Join.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Done.law(~Tune.layout(), ~Tune.limits()) &
     Main.built.law(~Tune.layout(), ~Tune.limits()) & Main.law(~Tune.layout(), ~Tune.limits())
 
 def Wasm.work() -> Type:
   Work.enter.law(~Tune.layout(), ~Tune.limits(), ~(r => Two(r))) & Rest.law(~Tune.layout(), ~Tune.limits()) & Go.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Next.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) &
-    Reply.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Refuse.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Work.block.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Finish.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) &
+    Reply.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Refuse.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Work.block.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Stuck.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Finish.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) &
     Work.built.law(~Tune.layout(), ~Tune.limits()) & Work.law(~Tune.layout(), ~Tune.limits())
 
 def Wasm.facts() -> Type:
-  Safe.law(~Tune.limits()) & Never.law(~Tune.limits()) & Ends.law(~Tune.limits(), ~None.bound()) & Kinds.law(~Tune.limits()) & Told.law(~Tune.limits()) & Turns.law(~Tune.limits(), ~None.bound()) &
+  Safe.law(~Tune.limits()) & Never.law(~Tune.limits()) & Answer.law(~Tune.limits()) & Ends.law(~Tune.limits(), ~None.bound()) & Kinds.law(~Tune.limits()) & Told.law(~Tune.limits()) & Turns.law(~Tune.limits(), ~None.bound()) &
     Main.step.law(~Tune.layout(), ~Tune.limits(), ~None.bound(), ~(r => Four(r)), ~(r => One(r))) & Work.step.law(~Tune.layout(), ~Tune.limits(), ~None.bound(), ~(r => Three(r)), ~(r => One(r)))

@@ -93,7 +93,7 @@ def refused(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(
 # a call that ends with a value that is no term is none that the program needs
 def loose(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +us: Ro.Table(Pa.Offer), +k: U32, +i: Nat, +v: Fl.Val, +no: {Fl.Val.is_term(v) == False{} : Bool}, h: St.Jobs.at(cs, Ss.Fix.bs(x), us, k, i, Ss.Give.call(v, [St.Hook.frame()]))) -> St.Works.wrong(St.Role{x, gs, b, s, cs, pg}, us):
   match h:
-    case Tuple{+o, Tuple{+e, Tuple{+j, _}}}: (k, (o, (e, Inr{(i, (v, (j, no)))})))
+    case Tuple{+o, Tuple{+e, Tuple{+j, _}}}: (k, (o, (e, Inr{Inl{(i, (v, (j, no)))}})))
 
 def runs.job(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +g: Ss.Go, +ws: T.Mem(), +h: Ss.Here, w: St.Work.runs(St.Role{x, gs, b, s, cs, pg}, t, us, k, o, i, c, ds, vs, qs, g, ws, h)) ->
   St.Jobs.at(cs, Ss.Fix.bs(x), us, k, i, c):

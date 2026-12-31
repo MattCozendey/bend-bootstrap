@@ -38,7 +38,7 @@ import ./main_cell.bend as Mc
 import ./main_goes.bend as Mg
 import ./main_rests.bend as Mr
 import ./main_settle.bend as Se
-import ./main_talk.bend as Mt
+import ./main_offerless.bend as Mt
 import ./main_settled.bend as Sd
 
 # the value y, or the list of it: they have one word

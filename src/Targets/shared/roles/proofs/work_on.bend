@@ -37,7 +37,7 @@ def resumed.of(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, 
 
 def job.good(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, +i: Nat, +d: Ss.Call, h: St.Jobs.at(cs, bs, us, k, i, d)) -> Ss.T(Ss.Call.is_good(d)):
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, g}}}: g
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{g, _}}}}: g
 
 def holds.tight(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +h: Ss.Here, w: Ws.Work.holds(St.Role{x, gs, b, s, cs, pg}, t, us, k, o, ds, vs, qs, h)) -> Ss.Here.tight(x, h):
   match w:

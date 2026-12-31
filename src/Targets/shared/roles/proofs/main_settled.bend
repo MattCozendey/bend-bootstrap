@@ -36,7 +36,7 @@ import ./main_mark.bend as Mm
 import ./main_goes.bend as Mg
 import ./main_rests.bend as Mr
 import ./main_settle.bend as Se
-import ./main_talk.bend as Mt
+import ./main_offerless.bend as Mt
 
 # The cut of a frame
 # ------------------

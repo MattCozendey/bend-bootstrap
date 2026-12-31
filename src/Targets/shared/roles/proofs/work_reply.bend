@@ -480,8 +480,8 @@ def holds.runs(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, 
 
 def reply.two(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +go: Ss.Go, +ws: T.Mem(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl),
   +w: Ws.Work.holds(St.Role{x, gs, b, sl, cs, pg}, t, us, k, o, ds, vs, qs, Ss.Here{m, r, g, new, old}), +room: Ss.Here.room(Ss.Here{m, r, g, new, old}, 5n), +v: Maybe<&2, Fl.Val>, +kt: Gc.Tree, +av: Answer.fine(cs, Ss.Fix.bs(x), us, k, v), +names: {Ss.Go.fn(go) == Some{Cu.Hook.fn()} : Maybe<&2, Nt.Fn>}, +p: Nat,
-  p: Hp.Ex(Nt.Wd, a => Hp.Ex(Nt.Wd, b1 => Gc.And({ws == [a, b1] : T.Mem()}, Gc.And(Ah.Holds(St.Done.tree(v), m, new, old, a), Ah.Holds(kt, m, new, old, b1)))))) -> Stepped(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{v, vs}, qs, p, Ss.Go.run(p, go, ws, R.St(m, r, g), gs)):
-  match p:
+  at: Hp.Ex(Nt.Wd, a => Hp.Ex(Nt.Wd, b1 => Gc.And({ws == [a, b1] : T.Mem()}, Gc.And(Ah.Holds(St.Done.tree(v), m, new, old, a), Ah.Holds(kt, m, new, old, b1)))))) -> Stepped(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{v, vs}, qs, p, Ss.Go.run(p, go, ws, R.St(m, r, g), gs)):
+  match at:
     case Tuple{+vw, Tuple{+kw, Tuple{e, Tuple{+hv, _}}}}:
       %Equal.sym(T.Mem(), ws, [vw, kw], e) : Stepped(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{v, vs}, qs, p, Ss.Go.run(p, go, _, R.St(m, r, g), gs))
       %Equal.sym(Nt.Res, Ss.Go.run(p, go, [vw, kw], R.St(m, r, g), gs), Gc.Fn.run(p, Cu.Hook.fn(), [vw, kw], R.St(m, r, g), gs), Sb.go.run.of(go, p, Cu.Hook.fn(), names, 2n, Do.Fun.body(Wo.Fun.reply(b, pays)), [vw, kw], R.St(m, r, g), gs, found, {==})) :
