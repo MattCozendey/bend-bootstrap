@@ -97,6 +97,7 @@ import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
+import ./Targets/Spirv/Build/proofs/lanes_shown.bend as LanesShown
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
