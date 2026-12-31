@@ -1,3 +1,10 @@
+THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
+  done  Build/proofs/lanes_owner_start.bend: Owner.start in each mode as one law on the state (Law, by starts); 1522 of 1522 defs. End says which way it went, End.sets which variables, End.words which words may change.
+        Machine/proofs/near.bend: that each other word stays, as a fact that one can use often (Near, kept); 992. Machine/proofs/owner_wishes.bend: Y.Last with pieces (Wishes and Early in one run); 478
+        generators: handover/scripts/gen/mk_owner_wishes.py, mk_lanes_asks.py, mk_lanes_owner_start.py
+  next  the rest of the pass: Group.decide up to Owner.start (Machine/proofs/decides.bend Owner), Work.start of the first lane at its place (it may GIVE offers: Given), Last with Lates and Top. Then the state (simrow's lanes_still.bend and lanes_lane_end.bend)
+  found Decides misses a clause: the variables of Group.start (Fail 0 ..); simrow has it. In Mode.asked the state says nothing of At.many and At.less, which the real Went needs; the supervisor has it.
+
 Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.
   Machine/proofs/owner_asked.bend  the run of all of Owner.start on 12 words (start); 10994 of 10994 defs
   Build/proofs/lanes_asks.bend     the state (Law, proven by asks); 1334 of 1334 defs. How: there is memory (fits), or for smaller or fewer pieces (less), or it asks for those (again), or none are left (off)
