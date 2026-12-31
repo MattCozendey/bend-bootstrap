@@ -53,8 +53,8 @@ def No() -> Gc.Lim:
 def Bare(+y: Rt.Layout, +max: Nat) -> Ss.Fix:
   Ss.Fix{y, No(), max, Nil{}, Nil{}}
 
-def bare.fine(+y: Rt.Layout, +max: Nat, fine: Gc.Layout.fine(y)) -> Ss.Fix.fine(Bare(y, max)):
-  (fine, (({==}, {==}), {==}))
+def bare.fine(-o: Ow.Own, +y: Rt.Layout, +max: Nat, fine: Gc.Layout.fine(y)) -> SsQ.Fix.fine(o, Bare(y, max)):
+  (fine, Unit{})
 
 # the state of the lane with its registers us
 def At(+m: Words(), +r: Gc.Regs, +g: Hp.Eng, +us: Words()) -> Nt.State:
@@ -86,7 +86,7 @@ def ends(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(
       Rk.fn.run(n, Nt.Fn.rt{Sl.Rt.done()}, 2n, c, ws, At(m, r, g, us), fs, Fu.find(W.Funs(y), Sl.Rt.done(), Rl.Fun.of(Rt.Fun.done(y), y), fs, linked, {==}), {==}),
       (%Equal.sym(Nt.Res, r1, Nt.Ins.run(n, Ln.Done.at(y, Lm.Lim(Ls.q(l))), ws, Hp.State.of(m, r, g), f0), same) : {Nt.Ins.run(n, c, ws, At(m, r, g, us), fs) == R.Res.wide(_, us) : Nt.Res};
         Ln.done.wide(n, ws, Hp.State.of(m, r, g), W.eight(m, r, g), y, fine, wide, Ls.q(l), us, placed, f0, fs, Sk.linked(y, Nil{}, Nil{}), linked))),
-    DeN.done.goal(l, x, bare.fine(y, max, fine), n, v, good, h, live, a, frame, Unit{}, w, v0, holds)))
+    DeN.done.goal(l, x, bare.fine(Ls.own(l), y, max, fine), n, v, good, h, live, a, frame, Unit{}, w, v0, holds)))
 
 # The start
 # ---------

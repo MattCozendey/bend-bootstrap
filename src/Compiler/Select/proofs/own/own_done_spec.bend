@@ -1,14 +1,14 @@
 # done_spec.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own_done.py
 
 import Base
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_spec.bend as Ss
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
-import ../../../Flow/impl.bend as Fl
 import ../rel.bend as Re
+import ../../../Flow/impl.bend as Fl
 import ./sim_spec.bend as SsQ
 import ../done_spec.bend as Me9
 import ../../../Runtime/impl.bend as Rt
@@ -31,7 +31,7 @@ def Here.fields(+own9: Dp9.Deep(), h: Ss.Here, v: Fl.Val, +m: List<&2, Nt.Wd>, a
 law strict:
   for +own9: Dp9.Deep()
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(Dp9.own(own9), x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(Dp9.own(own9), x, h)
   for +spare: Me9.Here.spare(x, h)
@@ -52,7 +52,7 @@ law strict:
 law byte:
   for +own9: Dp9.Deep()
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(Dp9.own(own9), x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(Dp9.own(own9), x, h)
   for +spare: Me9.Here.spare(x, h)

@@ -1,10 +1,10 @@
 # done_later.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own_done.py
 
 import Base
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_spec.bend as Ss
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./last.bend as Ls
 import ./own_done_spec.bend as DsN

@@ -7,11 +7,11 @@ import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_spec.bend as Ss
 import ../done_later.bend as Dl
 import ./last.bend as Ls
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../done_spec.bend as Ds
 import ../../../Flow/impl.bend as Fl
 import ../../../Flow/spec.bend as Fs
-import ../done_spec.bend as Ds
 import ../rel.bend as Re
 import ../../../Runtime/impl.bend as Rt
 
@@ -32,7 +32,7 @@ def Goal(+own9: Ls.Lane(), +x: Ss.Fix, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +bs:
 law output:
   for +own9: Ls.Lane()
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(Ls.own(own9), x)
   for +a: Nat
   for +z: Maybe<&2, Gc.Tree>
   for +st1: Nt.Wd

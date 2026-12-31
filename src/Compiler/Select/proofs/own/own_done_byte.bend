@@ -3,14 +3,14 @@
 import Base
 import ./rt_fields.bend as RfQ
 import ./sim_spec.bend as SsQ
-import ../sim_spec.bend as Ss
 import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ./deep.bend as Dp9
 import ./own_done_spec.bend as DsN
-import ../../../Flow/impl.bend as Fl
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../done_spec.bend as Ds
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Flow/impl.bend as Fl
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../done_byte.bend as Me9
 import ../sim_run.bend as Sr
 import ./rt_kit.bend as RkQ
@@ -57,7 +57,7 @@ def call.goes(+own9: Dp9.Deep(), +x: Ss.Fix, +h: Ss.Here, +a: Nat, +k: Nat, +n: 
       %Equal.sym(Nt.Res, r1, Nt.Res.ret{Ds.Byte.word(Ds.Val.byte(v)), SsQ.Here.state(Dp9.own(own9), Ds.Here.with(h, m))}, e) : Goes(own9, x, h, a, k, 1n+n, d, ls, v, Me9.Next(x, 1n+n, d, ls, _))
       Inr{(m, (keeps, next.then(own9, Ds.Val.byte(v), x, 1n+n, d, ls, Ds.Here.with(h, m))))}
 
-def none.goes(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +d: Nt.Ins, +ls: List<&2, Nt.Wd>,
+def none.goes(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +d: Nt.Ins, +ls: List<&2, Nt.Wd>,
   +ev: {Nt.State.exp(SsQ.Here.state(Dp9.own(own9), h), Rt.L(5n), ls) == Some{w} : Maybe<&2, Nt.Wd>}, +test: {Nt.State.test(SsQ.Here.state(Dp9.own(own9), h), Nt.Test.num{Nt.Num.word{8n}}, Rt.L(5n), Sl.Exp.any(), ls) == Some{False{}} : Maybe<&2, Bool>}) -> Goes(own9, x, h, a, k, n, d, ls, v, RfQ.Runs(Dp9.own(own9), x, n, Me9.Byte.ins(d), ls, h)):
   match n:
     case 0n:
@@ -68,7 +68,7 @@ def none.goes(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: 
       %Equal.sym(Nt.Res, RfQ.Runs(Dp9.own(own9), x, 1n+p, Me9.Byte.ins(d), ls, h), Me9.Next(x, 1n+p, d, ls, r1), one) : Goes(own9, x, h, a, k, 1n+p, d, ls, v, _)
       call.goes(own9, x, h, a, k, p, d, ls, v, r1, BtN.byte.apart(own9, x, fine, h, live, spare, v, term, good, w, holds, a, k, past, p))
 
-def goes.if(+own9: Dp9.Deep(), yes: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +j: Sv.Ad, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), Sv.Val.word(v, j)), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>,
+def goes.if(+own9: Dp9.Deep(), yes: Bool, +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +j: Sv.Ad, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), Sv.Val.word(v, j)), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>,
   +ev: {Nt.State.exp(SsQ.Here.state(Dp9.own(own9), h), Rt.L(5n), ls) == Some{Sv.Val.word(v, j)} : Maybe<&2, Nt.Wd>}, +num: {Fl.Val.is_num(Nt.Num.word{8n}, v) == yes : Bool}, +test: {Nt.State.test(SsQ.Here.state(Dp9.own(own9), h), Nt.Test.num{Nt.Num.word{8n}}, Rt.L(5n), Sl.Exp.any(), ls) == Some{yes} : Maybe<&2, Bool>}) ->
   Goes(own9, x, h, a, k, n, d, ls, v, RfQ.Runs(Dp9.own(own9), x, n, Me9.Byte.ins(d), ls, h)):
   match yes:
@@ -78,7 +78,7 @@ def goes.if(+own9: Dp9.Deep(), yes: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h:
     case False{}:
       none.goes(own9, n, x, fine, h, live, spare, v, term, good, Sv.Val.word(v, j), holds, a, k, past, d, ls, ev, test)
 
-def goes(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w),
+def goes(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w),
   +ev: {Nt.State.exp(SsQ.Here.state(Dp9.own(own9), h), Rt.L(5n), ls) == Some{w} : Maybe<&2, Nt.Wd>}, o: Hp.Ex(Sv.Ad, j => {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd})) -> Goes(own9, x, h, a, k, n, d, ls, v, RfQ.Runs(Dp9.own(own9), x, n, Me9.Byte.ins(d), ls, h)):
   (+j, ew1) = o
   +ew = {ew1 : {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd}}

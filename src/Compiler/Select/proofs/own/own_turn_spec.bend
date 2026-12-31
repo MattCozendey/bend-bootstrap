@@ -2,12 +2,12 @@
 
 import Base
 import ../turn_spec.bend as Me9
-import ../sim_spec.bend as Ss
-import ../rel.bend as Re
-import ../../../Runtime/impl.bend as Rt
 import ../../../Native/impl.bend as Nt
-import ../../../Flow/spec.bend as Fs
+import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../rel.bend as Re
+import ../../../Flow/spec.bend as Fs
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ./sim_spec.bend as SsQ

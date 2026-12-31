@@ -136,6 +136,12 @@ def Here.pages(h: Ss.Here) -> Nat:
     case Ss.Here{_, _, g, _, _}:
       Hp.Eng.pages(g)
 
+# what is asked of the program does not look at the lane
+def fine.at(-a: Ow.Own, -b: Ow.Own, x: Ss.Fix, h: SsQ.Fix.fine(a, x)) -> SsQ.Fix.fine(b, x):
+  match x:
+    case Ss.Fix{_, _, _, _, _}:
+      h
+
 # as a block sees it
 def here.live(+l: Lane(), x: Ss.Fix, h: Ss.Here, a: Here.live(l, x, h)) -> SsQ.Here.live(at(l, Here.regs(h), Here.pages(h)), x, h):
   match x h a:

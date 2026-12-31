@@ -3,11 +3,11 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ./own_done_spec.bend as DsN
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_spec.bend as Ss
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../done_spec.bend as Ds
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ../../../../Shared/proofs/kit.bend as K
@@ -17,10 +17,10 @@ import ./rt_fields.bend as RfQ
 import ./rt_kit.bend as RkQ
 import ../sim_run.bend as Sr
 import ./own_ctor_open.bend as CoN
-import ../../../Flow/impl.bend as Fl
-import ../ctor_open.bend as Co
-import ../../impl.bend as Sl
 import ../../../Runtime/impl.bend as Rt
+import ../ctor_open.bend as Co
+import ../../../Flow/impl.bend as Fl
+import ../../impl.bend as Sl
 import ../../../../Program/impl.bend as Pg
 import ../done_read.bend as Dr
 import ../byte_read.bend as Rd
@@ -32,8 +32,8 @@ import ../../../Flow/spec.bend as Fs
 import ../turn_input.bend as Ti
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ./sim_arm.bend as SmQ
-import ../sim_val.bend as Sv
 import ../sim_arm.bend as Sm
+import ../sim_val.bend as Sv
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/nums.bend as Nu
 
@@ -122,7 +122,7 @@ def bit.goes(+own9: Dp9.Deep(), +x: Ss.Fix, +h: Ss.Here, +a: Nat, +k: Nat, +n: N
         bit.pick(own9, Co.Is.exact(Fl.Val.view(u), Me9.Bit.name(True{}), 0n), Co.Is.exact(Fl.Val.view(u), Me9.Bit.name(False{}), 0n), x, n, ls, c, exact.if(own9, x, n, Me9.Bit.name(True{}), 0n, 1n, Rt.Ret(Nt.Wd.ctor{Me9.Bit.name(True{})}), Me9.Bit.no(), ls, c, u, w3, {==}, {==}, o),
           exact.if(own9, x, n, Me9.Bit.name(False{}), 0n, 1n, Rt.Ret(Nt.Wd.ctor{Me9.Bit.name(False{})}), Me9.No(), ls, c, u, w3, {==}, {==}, o))))
 
-def bit.ends(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat) ->
+def bit.ends(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat) ->
   Ends(own9, h, a, k, 1n+Ss.Helper.steps(x), n, Me9.Bit.word(Rd.Bit.of(Dr.Read(v))), SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.bit(), [w], h)):
   ends.eq(own9, h, a, k, 1n+Ss.Helper.steps(x), n, Me9.Bit.word(Rd.Bit.of(Dr.Read(v))), SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.bit(), [w], h), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bit.code(), [w], h), Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.bit()}, 1n, Me9.Bit.code(), [w], SsQ.Here.state(Dp9.own(own9), h), Ss.Fix.fs(x), Me9.bit.found(x), {==}),
     bit.goes(own9, x, h, a, k, n, w, v, RfQ.Runs(Dp9.own(own9), x, n, Me9.Bit.code(), [w], h), CoN.open.run(own9, x, fine, h, live, spare, v, term, good, w, holds, a, k, past, n, Rt.L(0n), Me9.Bit.test(), [w], RkQ.exp.loc(Dp9.own(own9), h, 0n, [w], w, {==}))))
@@ -222,7 +222,7 @@ def step.then(+own9: Dp9.Deep(), +x: Ss.Fix, +a: Nat, +k: Nat, +p: Nat, +q: Nat,
       ends.after(own9, c, m, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), 1n+q, Me9.Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, mb, Pg.Program.unword(p, Fs.Val.term(r, False{})))), RfQ.Runs(Dp9.own(own9), x, 1n+q, Me9.Bits.more(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5, Me9.Bit.word(mb)], c2), keeps,
         step.bit(own9, mb, x, a, k, p, q, c2, with.live(own9, x, c, m, a, k, keeps, live), Me9.with.spare(x, c, m, spare), Me9.with.past(c, m, a, k, past), w, j, acc, fit, w3, w4, r, tr, gr, w5, with.holds(own9, c, m, a, k, keeps, Re.Tree.of(r), w5, hr), again))
 
-def step.call(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +b: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +w4: Nt.Wd, +hb: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(b), w4), +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +w5: Nt.Wd, +hr: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(r), w5), again: Again(own9, x, a, k, p)) ->
+def step.call(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +a: Nat, +k: Nat, +p: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +b: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +w4: Nt.Wd, +hb: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(b), w4), +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +w5: Nt.Wd, +hr: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(r), w5), again: Again(own9, x, a, k, p)) ->
   Ends(own9, c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Me9.Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.call(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5], c)):
   match n:
     case 0n:
@@ -234,7 +234,7 @@ def step.call(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: 
         Sr.run.call(q, Rt.Rt.bit(), [Rt.L(4n)], Me9.Bits.more(), ls, SsQ.Here.state(Dp9.own(own9), c), Ss.Fix.fs(x), [w4], r1, RkQ.exps.con(Dp9.own(own9), c, Rt.L(4n), Nil{}, ls, w4, Nil{}, RkQ.exp.loc(Dp9.own(own9), c, 4n, ls, w4, {==}), RkQ.exps.nil(Dp9.own(own9), c, ls)), {==}),
         step.then(own9, x, a, k, p, q, c, live, spare, past, w, j, acc, fit, w3, w4, r, tr, gr, w5, hr, Rd.Bit.of(Dr.Read(b)), r1, bit.ends(own9, x, fine, c, live, spare, b, tb, gb, w4, hb, a, k, past, q), again))
 
-def step.second(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +b: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +w4: Nt.Wd, +hb: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(b), w4), +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), f: SmQ.Field(Dp9.own(own9), c, [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], Rt.L(3n), Pg.Program.name.wcon(), 1n, r), again: Again(own9, x, a, k, p)) ->
+def step.second(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +b: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +w4: Nt.Wd, +hb: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(b), w4), +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), f: SmQ.Field(Dp9.own(own9), c, [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], Rt.L(3n), Pg.Program.name.wcon(), 1n, r), again: Again(own9, x, a, k, p)) ->
   Ends(own9, c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Me9.Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.rest(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], c)):
   match f:
     case Tuple{+w5, Tuple{e, h1}}:
@@ -242,7 +242,7 @@ def step.second(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +
       ends.eq(own9, c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Me9.Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.rest(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], c), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.call(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5], c), Sr.run.let(n, Nt.Exp.field{Pg.Program.name.wcon(), Rt.L(3n), 1n}, Me9.Bits.call(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], SsQ.Here.state(Dp9.own(own9), c), Ss.Fix.fs(x), w5, e),
         step.call(own9, n, x, fine, a, k, p, c, live, spare, past, w, j, acc, fit, w3, b, tb, gb, w4, hb, r, tr, gr, w5, hr, again))
 
-def step.first(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: CoN.Opened(own9, c, u, w3), +b: Fl.Val, +r: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(u)), Pg.Program.name.wcon())), +ar: {Fl.Val.at(Sm.Val.fields(u), 1n) == Some{r} : Maybe<&2, Fl.Val>}, f: SmQ.Field(Dp9.own(own9), c, [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], Rt.L(3n), Pg.Program.name.wcon(), 0n, b), again: Again(own9, x, a, k, p)) ->
+def step.first(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: CoN.Opened(own9, c, u, w3), +b: Fl.Val, +r: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(u)), Pg.Program.name.wcon())), +ar: {Fl.Val.at(Sm.Val.fields(u), 1n) == Some{r} : Maybe<&2, Fl.Val>}, f: SmQ.Field(Dp9.own(own9), c, [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], Rt.L(3n), Pg.Program.name.wcon(), 0n, b), again: Again(own9, x, a, k, p)) ->
   Ends(own9, c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Me9.Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.con(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], c)):
   match f:
     case Tuple{+w4, Tuple{e, h1}}:
@@ -251,7 +251,7 @@ def step.first(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k
       ends.eq(own9, c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Me9.Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.con(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], c), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.rest(), ls, c), Sr.run.let(n, Nt.Exp.field{Pg.Program.name.wcon(), Rt.L(3n), 0n}, Me9.Bits.rest(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], SsQ.Here.state(Dp9.own(own9), c), Ss.Fix.fs(x), w4, e),
         step.second(own9, x, fine, a, k, p, n, c, live, spare, past, w, j, acc, fit, w3, b, tb, gb, w4, hb, r, tr, gr, CoN.open.field(own9, u, 1n, x, fine, c, live, ls, Rt.L(3n), Pg.Program.name.wcon(), r, w3, RkQ.exp.loc(Dp9.own(own9), c, 3n, ls, w3, {==}), label, ar, {==}, o), again))
 
-def step.con(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: CoN.Opened(own9, c, u, w3), +b: Fl.Val, +r: Fl.Val, +k0: List<&2, Word(8n)>, +ev: {Fl.Val.view(u) == Some{Fl.View{k0, Fl.Val.con{b, Fl.Val.con{r, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k0, Pg.Program.name.wcon()) == True{} : Bool}, again: Again(own9, x, a, k, p)) ->
+def step.con(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: CoN.Opened(own9, c, u, w3), +b: Fl.Val, +r: Fl.Val, +k0: List<&2, Word(8n)>, +ev: {Fl.Val.view(u) == Some{Fl.View{k0, Fl.Val.con{b, Fl.Val.con{r, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k0, Pg.Program.name.wcon()) == True{} : Bool}, again: Again(own9, x, a, k, p)) ->
   Ends(own9, c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Me9.Out(1n+p, j, acc, Rd.Step.of(p, Fl.Val.view(u))), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.step(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], c)):
   +t = {Some{Fl.View{k0, Fl.Val.con{b, Fl.Val.con{r, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}
   +ls = {[w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3] : List<&2, Nt.Wd>}
@@ -270,7 +270,7 @@ def step.con(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: 
     step.first(own9, x, fine, a, k, p, n, c, live, spare, past, w, j, acc, fit, u, w3, o, b, r, Rk.field.term(b, vs, good), Rk.field.good(b, vs, good), Rk.field.term(r, Fl.Val.nil{}, gv), Rk.field.good(r, Fl.Val.nil{}, gv), label, ar,
       CoN.open.field(own9, u, 0n, x, fine, c, live, ls, Rt.L(3n), Pg.Program.name.wcon(), b, w3, RkQ.exp.loc(Dp9.own(own9), c, 3n, ls, w3, {==}), label, ab, {==}, o), again))
 
-def step.two(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: CoN.Opened(own9, c, u, w3), t: Me9.Two(p, Fl.Val.view(u)), again: Again(own9, x, a, k, p)) ->
+def step.two(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: CoN.Opened(own9, c, u, w3), t: Me9.Two(p, Fl.Val.view(u)), again: Again(own9, x, a, k, p)) ->
   Ends(own9, c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Me9.Out(1n+p, j, acc, Rd.Step.of(p, Fl.Val.view(u))), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.step(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], c)):
   match t:
     case Inl{Tuple{e1, e2}}:
@@ -283,7 +283,7 @@ def step.two(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: 
     case Inr{Tuple{+k0, Tuple{+b, Tuple{+r, Tuple{ev, ek}}}}}:
       step.con(own9, x, fine, a, k, p, n, c, live, spare, past, w, j, acc, fit, u, w3, o, b, r, k0, ev, ek, again)
 
-def step.goes(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +v: Fl.Val, +r: Nt.Res, g: CoN.Goes(own9, x, c, a, k, n, Me9.Bits.step(), Me9.Args(w, j, acc, 1n+p), Dr.Val.read(v), r), again: Again(own9, x, a, k, p)) ->
+def step.goes(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +v: Fl.Val, +r: Nt.Res, g: CoN.Goes(own9, x, c, a, k, n, Me9.Bits.step(), Me9.Args(w, j, acc, 1n+p), Dr.Val.read(v), r), again: Again(own9, x, a, k, p)) ->
   Ends(own9, c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Me9.Out(1n+p, j, acc, Rd.Step.of(p, Dr.Read(v))), r):
   match g:
     case Inl{o}:
@@ -312,7 +312,7 @@ def bits.pick(+own9: Dp9.Deep(), l: Nat, +x: Ss.Fix, +n: Nat, +c: Ss.Here, +w: N
       Equal.trans(Nt.Res, SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.bits(), ls, c), RfQ.Runs(Dp9.own(own9), x, n, Me9.Bits.code(), ls, c), RfQ.Runs(Dp9.own(own9), x, n, two, ls, c), Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.bits()}, 3n, Me9.Bits.code(), ls, SsQ.Here.state(Dp9.own(own9), c), Ss.Fix.fs(x), Me9.bits.found(x), {==}),
         Sr.run.if(n, False{}, Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), one, two, ls, SsQ.Here.state(Dp9.own(own9), c), Ss.Fix.fs(x), RkQ.test.two(Dp9.own(own9), c, Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), ls, Nt.Wd.num{1n+p}, Nt.Wd.num{0n}, Some{False{}}, RkQ.exp.loc(Dp9.own(own9), c, 2n, ls, Nt.Wd.num{1n+p}, {==}), RkQ.exp.imm(Dp9.own(own9), c, Nt.Wd.num{0n}, ls), {==})))
 
-def bits.ends(+own9: Dp9.Deep(), l: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(v), w), +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(l, j), 8n), +n: Nat) ->
+def bits.ends(+own9: Dp9.Deep(), l: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +a: Nat, +k: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(v), w), +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(l, j), 8n), +n: Nat) ->
   Ends(own9, c, a, k, Nat.add(l, 2n+Ss.Helper.steps(x)), n, Me9.Out(l, j, acc, Pg.Program.unword(l, Fs.Val.term(v, False{}))), SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.bits(), Me9.Args(w, j, acc, l), c)):
   match l:
     case 0n:
@@ -338,7 +338,7 @@ def byte.jump(+own9: Dp9.Deep(), +x: Ss.Fix, +q: Nat, +c: Ss.Here, +w: Nt.Wd) ->
   Sr.run.jump(q, Nt.Fn.rt{Rt.Rt.bits()}, [Rt.L(0n), Rt.W(y), Rt.N(8n)], [w], SsQ.Here.state(Dp9.own(own9), c), Ss.Fix.fs(x), [w, y, z],
     RkQ.exps.con(Dp9.own(own9), c, Rt.L(0n), [Rt.W(y), Rt.N(8n)], [w], w, [y, z], RkQ.exp.loc(Dp9.own(own9), c, 0n, [w], w, {==}), RkQ.exps.two(Dp9.own(own9), c, Rt.W(y), Rt.N(8n), [w], y, z, RkQ.exp.imm(Dp9.own(own9), c, y, [w]), RkQ.exp.imm(Dp9.own(own9), c, z, [w]))))
 
-def byte.ends(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(v), w)) -> Ends(own9, c, a, k, Ds.Byte.steps(x), n, Ds.Byte.word(Ds.Val.byte(v)), RfQ.Runs(Dp9.own(own9), x, n, Me9.Byte.code(), [w], c)):
+def byte.ends(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +a: Nat, +k: Nat, +c: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), c, Re.Tree.of(v), w)) -> Ends(own9, c, a, k, Ds.Byte.steps(x), n, Ds.Byte.word(Ds.Val.byte(v)), RfQ.Runs(Dp9.own(own9), x, n, Me9.Byte.code(), [w], c)):
   match n:
     case 0n:
       Inl{({==}, {==})}
@@ -348,7 +348,7 @@ def byte.ends(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: 
       ends.eq(own9, c, a, k, Ds.Byte.steps(x), 1n+q, out, RfQ.Runs(Dp9.own(own9), x, 1n+q, Me9.Byte.code(), [w], c), run, byte.jump(own9, x, q, c, w), ends.less(own9, c, a, k, 11n+Ss.Helper.steps(x), Ds.Byte.steps(x), L.lin([Ss.Helper.steps(x)], L.P{L.C{11n}, L.V{0n}}, L.P{L.C{Nu.n64()}, L.V{0n}}, Nil{}, Unit{}, {==}), 1n+q, out, run, ends.step(own9, c, a, k, 10n+Ss.Helper.steps(x), q, out, run,
         ends.word(own9, c, a, k, 10n+Ss.Helper.steps(x), q, out, Me9.Out(8n, 0n, WNil{}, Ds.Val.byte(v)), run, Me9.out.byte(Ds.Val.byte(v)), bits.ends(own9, 8n, x, fine, a, k, c, live, spare, past, v, term, good, w, holds, 0n, WNil{}, {==}, q)))))
 
-def byte.apart(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat) ->
+def byte.apart(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat) ->
   Gc.Alt(Ss.Ends.more(Ds.Byte.steps(x), n, SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.byte(), [w], h)),
     Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.byte(), [w], h) == Nt.Res.ret{Ds.Byte.word(Ds.Val.byte(v)), SsQ.Here.state(Dp9.own(own9), Ds.Here.with(h, m))} : Nt.Res}, DsN.Here.keeps(own9, h, m, a, k)))):
   ends.eq(own9, h, a, k, Ds.Byte.steps(x), n, Ds.Byte.word(Ds.Val.byte(v)), SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.byte(), [w], h), RfQ.Runs(Dp9.own(own9), x, n, Me9.Byte.code(), [w], h), Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.byte()}, 1n, Me9.Byte.code(), [w], SsQ.Here.state(Dp9.own(own9), h), Ss.Fix.fs(x), Me9.byte.found(x), {==}),

@@ -5,17 +5,17 @@ import ../done_grow.bend as Me9
 import ./sim_spec.bend as SsQ
 import ./rt_fields.bend as RfQ
 import ../done_put.bend as P
-import ../sim_spec.bend as Ss
-import ../../../Runtime/impl.bend as Rt
-import ../sim_run.bend as Sr
-import ../../impl.bend as Sl
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/impl.bend as Rt
+import ../../impl.bend as Sl
+import ../sim_spec.bend as Ss
+import ../sim_run.bend as Sr
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./last.bend as Ls
 import ./rt_kit.bend as RkQ
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Runtime/proofs/gc_ops.bend as O
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Runtime/proofs/gc_ops.bend as O
 import ../sim_good.bend as Sg
 import ./own_done_put.bend as PN
 import ./own_done_later.bend as DlN
@@ -23,9 +23,9 @@ import ../turn_bytes.bend as By
 import ../../../../Shared/proofs/kit.bend as K
 import ./last_grow.bend as Lg
 import ../../../Flow/impl.bend as Fl
-import ../done_bytes.bend as Db
-import ../done_later.bend as Dl
 import ../../../Flow/spec.bend as Fs
+import ../done_later.bend as Dl
+import ../done_bytes.bend as Db
 import ../sim_rstart.bend as Rs
 import ../../../Runtime/proofs/gc_mem.bend as M
 

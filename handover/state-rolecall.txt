@@ -65,7 +65,8 @@ STATE OF 2026-12-31
   FOUND on the way and repaired on wip/roles (b1e74c98): Read.call went wrong at each offer with a value, and took a wrong number of values.
 
 DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (src/Targets/Spirv/Build/proofs/lanes_boots.bend, Done.law). This branch has other lanes files than the lanes tracks, so my files do not build here:
- take them by path onto wip/lanesflow eb4ad5e60 (own/*, Runtime/proofs/lane_bytes and lane_alloc) or wip/lanesorder c376f9878 (lanes_road), and judge them there. No branch but this one is pushed.
+ take them by path onto wip/lanesflow db756295a (own/*, Runtime/proofs/lane_bytes, lane_alloc, lane_ends; own_done.py needs own.py of that commit) or wip/lanesorder 763a6352b (lanes_road, lanes_done_steps), and judge them there.
+ ALL OF THEM hold on one tree too: lanesorder 763a6352b with lanescells a41d38b76 and lanesflow db756295a merged (conflicts only in own.py, own_leg.py and main.bend). There: last_runs 4420, last_alloc 4701, last_read 3549, lane_alloc 4469, lane_ends 1326, lanes_road 1758, 0 refused. No branch but this one is pushed.
  PROVEN, each in its own book
   src/Targets/Spirv/Build/proofs/lanes_road.bend  longer, longer.by (a road of k steps is one of more), road (a road from an invariant), road.on (a road is made of parts: Stretch). 1758 found, 0 refused, on wip/lanesorder 763a6352b (with Placed).
   src/Targets/Spirv/Build/proofs/lanes_done_steps.bend  Done.steps, the number of steps that Done.law gives (925). That it is enough is not proven.
