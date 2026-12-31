@@ -96,15 +96,19 @@ def Parts.with(ps: List<&2, Part>, +bit: U32, +set: Bool) -> List<&2, Part>:
       +more = Parts.with(rest, bit, set)
       Bool.pick(List<&2, Part>, Bool.xor(U32.is_eq(U32.and(n, bit), 0), set), Con{Part{n, w}, more}, more)
 
+# there is no such part: a pointer, which can be told from a header. No test for none takes a header
+def Part.none() -> Nt.Wd:
+  Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}
+
 # the header for the number at the local 0; m: how many bits from bit on can tell them apart
 def Parts.tests(m: Nat, +bit: U32, ps: List<&2, Part>) -> Nt.Ins:
   match m ps:
     case _ Nil{}:
-      Bl.No()
+      Rt.Ret(Part.none())
     case _ Con{Part{n, w}, Nil{}}:
-      Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Ret(w), Bl.No())
+      Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Ret(w), Rt.Ret(Part.none()))
     case 0n _:
-      Bl.No()
+      Rt.Ret(Part.none())
     case 1n+(+p) +more:
       Rt.If.rel(Nt.Rel.eq{}, Cd.Exp.and(Rt.L(0n), Cd.Exp.u32(bit)), Cd.Exp.u32(0),
         Parts.tests(p, U32.shl(bit), Parts.with(more, bit, False{})), Parts.tests(p, U32.shl(bit), Parts.with(more, bit, True{})))
@@ -180,7 +184,7 @@ def Exp.inc(e: Nt.Exp) -> Nt.Exp:
 def Read.call(+b: Nat) -> Nt.Ins:
   +n = Rt.Op1(Nt.Op.num{}, Rt.L(6n))
   +a = {Nt.Exp.op{Nt.Op.minus{}, Rt.L(3n), Exp.inc(n)} : Nt.Exp}
-  Nt.Ins.call{Code.part(b), [Rt.L(4n)], Rt.If1(Nt.Test.none{}, Rt.L(7n), Bl.No(), Rt.Eq(n, Rt.N(0n), Nt.Ins.ret{Rt.L(7n)},
+  Nt.Ins.call{Code.part(b), [Rt.L(4n)], Rt.If1(Nt.Test.ptr{}, Rt.L(7n), Bl.No(), Rt.Eq(n, Rt.N(0n), Nt.Ins.ret{Rt.L(7n)},
     Nt.Ins.let{a, Nt.Ins.store{Rt.L(8n), 0n, Rt.L(7n), Nt.Ins.set{Nt.Reg.hp(), Rt.L(3n), Nt.Ins.ret{Exp.cell(Nt.Cell.fun{}, Rt.L(8n))}}}}))}
 
 # a word that the writer of a block refuses
