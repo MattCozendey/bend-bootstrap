@@ -30,6 +30,7 @@ import ./bare_at.bend as Ba
 import ./bare_stop.bend as Bs
 import ./leave_at.bend as La
 import ./leave_stop.bend as Lv
+import ./leave_new.bend as Ln
 
 # A call that is not open any longer
 # ----------------------------------
@@ -211,6 +212,18 @@ def leave.stop(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: L.
             Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, 0n), r)))},
         Tc.turn.then(l, j, L.Link.back(j, w0, root, c), Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h,
           St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.stop{w0}, L.Runs.none{}, ans, ans, parts, away), {==}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c))}
+
+def leave.new(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: L.Who, +t0: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +is_open: Bool, +w0: L.Who, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +h: {I.call(l, c) == Some{L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}} : Maybe<&2, L.Call>}, f: St.Fine(l, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n)) ->
+  Fr.Then(l, Fr.unrun(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Nil{}, [c]):
+  match f:
+    case Tuple{+old, +r}:
+      +m = {L.Link.put(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}) : L.Link}
+      +j = {L.Link.del_work(m, w0, c) : L.Link}
+      Tuple{Tuple{Ln.leave_new(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, Nil{}, Nil{}, Nil{}, Con{c, St.Mid.bs(q)}, St.Mid.ov(q), St.Mid.di(q), h, old, first.and(c, I.has(St.Mid.bs(q), c))),
+          Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, 0n, Rs.rest.work(m, w0, c, St.Mid.h(q), p, 0n, Rs.rest.put(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, p, 0n, p, 0n, h, {==}, Rs.fits.of(l, St.Mid.h(q), p, 0n, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, h, r),
+            Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, 0n), r)))},
+        Tc.turn.then(l, j, L.Link.back(j, w0, root, c), Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h,
+          St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, ans, parts, away), {==}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c))}
 
 # somebody has the call c
 def Had(-m: Maybe<&2, L.Call>, -u: Tc.Has) -> Data:
