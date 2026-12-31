@@ -15,6 +15,9 @@ import ../../Machine/proofs/step.bend as S
 import ./state.bend as St
 import ./frames.bend as Fr
 import ./writes.bend as Wr
+import ./step.bend as Sp
+import ./rel.bend as Re
+import ../../../../Compiler/Native/impl.bend as Nt
 
 # The slots of control that a linked program may touch
 # ====================================================
@@ -195,3 +198,22 @@ def second(+b: Nat, +i: Nat) -> {U32.add(S.Place(U32.from_nat(b), U32.from_nat(i
   %Equal.sym(U32, St.At(1n+Nat.add(b, i)), Gr.U(2n+Nat.double(Nat.add(b, i))), St.at.u(1n+Nat.add(b, i))) : {U32.add(Gr.U(Nat.double(Nat.add(b, i))), 2) == _ : U32}
   %K.add.comm(Nat.double(Nat.add(b, i)), 2n) : {U32.add(Gr.U(Nat.double(Nat.add(b, i))), 2) == Gr.U(_) : U32}
   Equal.sym(U32, Gr.U(Nat.add(Nat.double(Nat.add(b, i)), 2n)), U32.add(Gr.U(Nat.double(Nat.add(b, i))), 2), Gr.nat(Nat.double(Nat.add(b, i)), 2n))
+
+# From the invariant of the machine
+# ---------------------------------
+
+def inv.puts(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +d: Nat, +h: Sp.Inv(n, top, two, s, vs, cs, bank, m), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +hd: Li.Le(1n+d, top)) ->
+  My.Yes(My.Puts(two, S.Place(U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(d)))):
+  local.puts(m, top, two, Fr.Depth(cs), bank, d, Sp.inv.r4(n, top, two, s, vs, cs, bank, m, h), Sp.inv.room(n, top, two, s, vs, cs, bank, m, h), hsp, hd)
+
+def inv.loads(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +j: Nat, +h: Sp.Inv(n, top, two, s, vs, cs, bank, m), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +hj: Li.Le(1n+j, top)) ->
+  My.Yes(My.Loads(St.At(Nat.add(j, Fr.Fp(Fr.Depth(cs), top, bank))))):
+  local.loads(m, top, Fr.Depth(cs), bank, j, Sp.inv.room(n, top, two, s, vs, cs, bank, m, h), hsp, hj)
+
+def reg.puts(+two: U32, +i: Nat, +hi: Li.Le(1n+i, 8n)) -> My.Yes(My.Puts(two, St.At(Nat.add(8n, i)))):
+  puts.low(two, Nat.add(8n, i), (%K.add.comm(i, 8n) : My.Yes(My.Loads(St.At(_))); reg.loads(i, hi)),
+    Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{8n}, Li.E.v{0n}}}, Li.E.k{Nms.n64()}, (hi, Unit{}), {==}))
+
+# a slot of a frame whose number is small enough
+def frame.loads(+sp: Nat, +top: Nat, +bank: Bool, +j: Nat, +f: {N.fits(Nms.n31(), Nat.add(j, Fr.Fp(sp, top, bank))) == True{} : Bool}) -> My.Yes(My.Loads(St.At(Nat.add(j, Fr.Fp(sp, top, bank))))):
+  loads(Nat.add(j, Fr.Fp(sp, top, bank)), f, Li.le([Fr.Fp(sp, top, bank), j], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{25n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==}))
