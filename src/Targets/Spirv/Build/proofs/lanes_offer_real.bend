@@ -21,13 +21,17 @@ import ./lanes_tasks_entries.bend as E
 def Waits(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame) -> Type:
   Sigma<T.Point, p => Sigma<T.Frames(), gs => T.Comes(bs, t, T.Point.step(bs, p)) & T.On(T.Point.stay(p), Con{f, gs}) & T.On(gs, under)>>
 
+# as Waits, and Flow stays above the frames under. So this is before a value comes back to them
+def Waits.above(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame) -> Type:
+  Sigma<T.Point, p => Sigma<T.Frames(), gs => T.Comes.above(bs, t, T.Point.step(bs, p), under) & T.On(T.Point.stay(p), Con{f, gs}) & T.On(gs, under)>>
+
 # k: how many offers are between o and the program, which starts at s
 def Is.real(k: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer) -> Type:
   match k:
     case 0n:
       T.Offer.fine(bs, o) & Waits(bs, s, Nil{}, T.Offer.frame(o))
     case 1n+m:
-      T.Offer.fine(bs, o) & Sigma<T.Offer, u => Sigma<T.Frames(), fs => Is.real(m, bs, s, u) & Waits(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o))>>
+      T.Offer.fine(bs, o) & Sigma<T.Offer, u => Sigma<T.Frames(), fs => Is.real(m, bs, s, u) & Waits.above(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o))>>
 
 def Real(+bs: T.Blocks(), +s: Fl.Step, +o: T.Offer) -> Type:
   Sigma<Nat, k => Is.real(k, bs, s, o)>
@@ -119,7 +123,7 @@ def own.which(+bs: T.Blocks(), +s: Fl.Step, +u: T.Offer, +gs: T.Frames(), +p: T.
         E.over.len(Con{T.Offer.frame(u), gs}, Con{T.Offer.frame(o), fs}, (%enter.stay(u, gs) : P.Over(_, Con{T.Offer.frame(o), fs}); %q : P.Over(T.Point.stay(_), Con{T.Offer.frame(o), fs}); l)))))
     case Inr{w}:
       (c, z) = w
-      (1n+k, (f, (u, (gs, (r, (p, (fs, (B.above.comes(bs, T.Beside.go(T.Offer.beside(u), gs), T.Point.step(bs, p), Nc.Beside.frames(T.Offer.beside(u), gs), c), (B.over.on(T.Point.stay(p), Con{T.Offer.frame(o), fs}, l),
+      (1n+k, (f, (u, (gs, (r, (p, (fs, (c, (B.over.on(T.Point.stay(p), Con{T.Offer.frame(o), fs}, l),
         B.over.on(fs, Nc.Beside.frames(T.Offer.beside(u), gs), tail(T.Point.stay(p), Nc.Beside.frames(T.Offer.beside(u), gs), T.Offer.frame(o), fs, l, B.on.over(T.Point.stay(p), Nc.Beside.frames(T.Offer.beside(u), gs), z), n)))))))))))
 
 def task.real(own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +o: T.Offer, +fs: T.Frames(), c: T.Task.comes(bs, s, own, p), n: Gc.Le(T.Own.depth(own), E.Len(fs)), h: T.Offer.fine(bs, o) & T.On(T.Point.stay(p), Con{T.Offer.frame(o), fs}), r: Own.real(bs, s, own)) -> Real(bs, s, o):

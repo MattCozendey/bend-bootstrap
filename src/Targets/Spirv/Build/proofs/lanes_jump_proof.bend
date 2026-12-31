@@ -174,12 +174,16 @@ def waits.two(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame, h:
   (+p, (+gs, ((+n, +a), ((+us, +b), (+vs, +c))))) = h
   ((p, (gs, ((n, a), ((us, b), (vs, c))))), (p, (gs, ((n, a), ((us, b), (vs, c))))))
 
+def waits.above.two(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame, h: Of.Waits.above(bs, t, under, f)) -> Of.Waits.above(bs, t, under, f) & Of.Waits.above(bs, t, under, f):
+  (+p, (+gs, ((+n, (+a, +d)), ((+us, +b), (+vs, +c))))) = h
+  ((p, (gs, ((n, (a, d)), ((us, b), (vs, c))))), (p, (gs, ((n, (a, d)), ((us, b), (vs, c))))))
+
 def real.zero(+bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +f: G.Fine(bs, o), w: Of.Waits(bs, s, Nil{}, T.Offer.frame(o)) & Of.Waits(bs, s, Nil{}, T.Offer.frame(o))) -> Of.Is.real(0n, bs, s, o) & Of.Is.real(0n, bs, s, o):
   (a, b) = w
   ((G.fine.to(bs, o, f), a), (G.fine.to(bs, o, f), b))
 
 def real.succ(+m: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +u: T.Offer, +fs: T.Frames(), +f: G.Fine(bs, o), r: Of.Is.real(m, bs, s, u) & Of.Is.real(m, bs, s, u),
-  w: Of.Waits(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o)) & Of.Waits(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o))) -> Of.Is.real(1n+m, bs, s, o) & Of.Is.real(1n+m, bs, s, o):
+  w: Of.Waits.above(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o)) & Of.Waits.above(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o))) -> Of.Is.real(1n+m, bs, s, o) & Of.Is.real(1n+m, bs, s, o):
   (a, b) = r
   (c, d) = w
   ((G.fine.to(bs, o, f), (u, (fs, (a, c)))), (G.fine.to(bs, o, f), (u, (fs, (b, d)))))
@@ -191,7 +195,7 @@ def is.two(k: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, h: Of.Is.real(k, b
       real.zero(bs, s, o, G.fine.of(bs, o, f), waits.two(bs, s, Nil{}, T.Offer.frame(o), w))
     case 1n+(+m):
       (f, (+u, (+fs, (r, w)))) = h
-      real.succ(m, bs, s, o, u, fs, G.fine.of(bs, o, f), is.two(m, bs, s, u, r), waits.two(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o), w))
+      real.succ(m, bs, s, o, u, fs, G.fine.of(bs, o, f), is.two(m, bs, s, u, r), waits.above.two(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o), w))
 
 def real.pair(+k: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, h: Of.Is.real(k, bs, s, o) & Of.Is.real(k, bs, s, o)) -> Of.Real(bs, s, o) & Of.Real(bs, s, o):
   (a, b) = h
@@ -268,6 +272,18 @@ def alone(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss: J.Saids()
   (a1, (a2, (+a3, a4))) = a
   close(bs, s, xs, At(None{}, 0n, d, List.append(&2, T.Entry, es, [T.Entry{id, o, T.Phase.self{r}, fs}])), ys, ss, ck, (Tg.alone.whole(bs, s, None{}, h, id, o, r, fs, es, d, k, a3, E.up.to(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs), a1), B.over.on(T.Call.frames(d), Nc.Beside.frames(r, fs), a2)), w), m,
     Li.nice.alone(xs, h, id, o, r, fs, es, d, ys, ss, ck, n, a4))
+
+# the call beside again, in the lane l, with no entry for it
+def again.fine(+bs: T.Blocks(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +d: Ss.Call, +es: J.Entries(), +more: J.Entries(), k: T.Task.fine(bs, s, T.Task{own, T.Hand.runs{0n}, T.Point.call{d}, List.append(&2, T.Entry, es, more)})) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
+  (a, (b, c)) = k
+  (a, (b, Fi.first.part(es, more, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{d}, c)))
+
+def again(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss: J.Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, T.Own>, +h: T.Hand, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: T.Frames(), +es: J.Entries(), +l: Nat, +d: Ss.Call,
+  op: Open(bs, s, xs, T.Task{own, h, T.Point.waits{id, o, r, fs}, es}, ys, ss, ck), a: J.Jump.asks(J.Jump.again{own, h, id, o, r, fs, es, l, d}, bs, S.Tasks.at(xs, T.Task{own, h, T.Point.waits{id, o, r, fs}, es}, ys), ss)) -> J.Becomes(bs, s, xs, At(own, l, d, es), ys, ss, ck):
+  ((k, w), (m, n)) = op
+  (a1, (a2, (+a3, (a4, a5)))) = a
+  close(bs, s, xs, At(own, l, d, es), ys, ss, ck, (again.fine(bs, s, own, l, d, es, [T.Entry{id, o, T.Phase.self{r}, fs}], Tg.alone.whole(bs, s, own, h, id, o, r, fs, es, d, k, a3, E.up.to(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs), a1), B.over.on(T.Call.frames(d), Nc.Beside.frames(r, fs), a2))), w), m,
+    Li.nice.gets(xs, own, h, id, o, r, fs, es, l, d, ys, ss, ck, n, a4, a5))
 
 # A value that is there
 # ---------------------
@@ -708,6 +724,8 @@ def whole(k: J.Jump, +bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss
       gets(bs, s, xs, ys, ss, ck, own, h, id, o, r, fs, es, l, q, y, vs, ws, right, op, a)
     case J.Jump.alone{+h, +id, +o, +r, +fs, +es, +d}:
       alone(bs, s, xs, ys, ss, ck, h, id, o, r, fs, es, d, op, a)
+    case J.Jump.again{+own, +h, +id, +o, +r, +fs, +es, +l, +d}:
+      again(bs, s, xs, ys, ss, ck, own, h, id, o, r, fs, es, l, d, op, a)
     case J.Jump.late{+c, +es, +id, +o, +r, +fs, +more, +q, +y, +vs, +ws}:
       late(bs, s, xs, ys, ss, ck, c, es, id, o, r, fs, more, q, y, vs, ws, right, op, a)
     case J.Jump.offers{+own, +l, +c, +es, +id, +o, +fs}:
