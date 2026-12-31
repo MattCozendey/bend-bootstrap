@@ -65,16 +65,18 @@ STATE OF 2026-12-31
   FOUND on the way and repaired on wip/roles (b1e74c98): Read.call went wrong at each offer with a value, and took a wrong number of values.
 
 DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (src/Targets/Spirv/Build/proofs/lanes_boots.bend, Done.law). This branch has other lanes files than the lanes tracks, so my files do not build here:
- take them by path onto wip/lanesflow c19672b3f (own/*) or wip/lanesorder c376f9878 (lanes_road), and judge them there. No branch but this one is pushed.
+ take them by path onto wip/lanesflow eb4ad5e60 (own/*, Runtime/proofs/lane_bytes and lane_alloc) or wip/lanesorder c376f9878 (lanes_road), and judge them there. No branch but this one is pushed.
  PROVEN, each in its own book
   src/Targets/Spirv/Build/proofs/lanes_road.bend  longer, longer.by, road (a road from an invariant). 1716 found. It is for the text before 15138b740 of wip/lanesorder: Road.turn has a second case there now, so turn.on must follow.
   src/Compiler/Select/proofs/own/  the end of a turn in Native, for a lane whose memory may grow:
    own_byte 3526 (Rt.strict, Rt.byte), own_done_loop 4022 (Rt.output), own_done_ends 4148 (Rt.done: LEMMA done.goal; a run may end for want of memory, status memory, at any time).
    own_*.bend are made by handover/inside/own_done.py from ../done_*.bend and others (done_hand.py: the changes by hand). Written by hand: deep (the words 8 to 23 are in no cell), last (a lane whose memory grows: Live, Free, put),
    last_grow (Rt.ensure), last_read, last_code (the code of Rt.done with the place of the lane), last_ask.
+   own_turn_begin 2154 (Rt.run and Rt.input: LEMMA begins), last_alloc 4692 (LEMMA allocs: Rt.alloc and the bytes of the host give what begins asks, and the lane stays a lane).
+  src/Compiler/Runtime/proofs/lane_bytes.bend (1534) and lane_alloc.bend (4460): Rt.alloc for a lane, with the registers us behind the first eight, for a memory that is not counted.
   The registers of a lane behind the first eight are not in these states: R.same of Compiler/Runtime/proofs/lane_regs.bend gives the run with them. The end of the room for cells is a number in last_code, as R.Ins.put makes it.
  OPEN, in this order
-  1 Rt.alloc, Rt.run and Rt.input for a lane (../turn_input, ../turn_begin; lanesmajor's collect.lane), then the first call.
+  1 (done) Rt.alloc, Rt.run and Rt.input. The first call after them is Rt.start or an application: Block.law.
   2 from these runs to those of the functions of a lane, with R.same.
   3 the runs of Native as turns of the slice: Turns.law, turnsend.
   4 Done.law from 1 to 3 with lanes_road, once the text says: a turn of a walk starts with the status 0, the host leaves the status 0, an answer that is not read yet stays (lanescells).
