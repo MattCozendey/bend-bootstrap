@@ -6,7 +6,7 @@ import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ./sim_spec.bend as Ss9
 import ../closed.bend as Cl
 
-def call.good(+gs: Cl.Funs(), +x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, h: Ss9.Is.call(gs, x, c, p, r)) -> Ss.T(Ss.Call.is_good(c)):
+def call.good(+gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, h: Ss9.Is.call(gs, h0, x, c, p, r)) -> Ss.T(Ss.Call.is_good(c)):
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, good}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{good, _}}}}}}}}:
       good

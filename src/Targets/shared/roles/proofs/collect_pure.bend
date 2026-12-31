@@ -8,6 +8,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_list.bend as Li
@@ -172,7 +173,7 @@ def Holds(+s: Ss.Slots, +m: Ws(), +r: Sp.Regs, +new: Ch.Spots(), +old: Ch.Spots(
 # collect_keeps.bend, New
 def New(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat) -> Data:
   Hp.Ex(Ch.Spots(), cs => Sp.And(Sp.Regs.fit(y, Hp.Regs.keep(r, w), Nil{}, cs), Sp.And({Sp.Regs.end(Hp.Regs.keep(r, w)) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-    Sp.And(Sp.Regs.room(Hp.Regs.keep(r, w), a), Sp.And(Ck.Spans(Hp.Regs.keep(r, w)), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Trees(xs, z, vs, m, Nil{}, cs, b, w, Ss.Slots.values(s)), Ck.Lows(s, m0, m))))))))))
+    Sp.And(Ck.Rooms(y, Hp.Regs.keep(r, w), a), Sp.And(Ck.Sure(y, Hp.Regs.keep(r, w), b), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Trees(xs, z, vs, m, Nil{}, cs, b, w, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m), Ck.Past(y, r, Sp.Tree.count(xs), b)))))))))))
 
 # what the memory has for the trees of a role
 def Raw(+max: Nat, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +ds: List<&2, A.Blk>, +f: Nt.Wd) -> Data:
@@ -181,9 +182,9 @@ def Raw(+max: Nat, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: S
 def new.up(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +ds: List<&2, A.Blk>, +f: Nt.Wd, raw: Raw(Hp.Eng.max(g0), xs, z, vs, x1, z1, v1, ds, f), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat,
   h: Ck.New(y, s, m0, g0, x1, z1, v1, ds, a, m, r, g, w, b)) -> New(y, s, m0, g0, xs, z, vs, a, m, r, g, w, b):
   (+most, (+flat, (pures, (+e1, (+e2, (rx, (rz, rv))))))) = raw
-  (+cs, (+es, (fit, (pg, (ok, (gr, (room, (sp, (+fl, (after, lows)))))))))) = h
+  (+cs, (+es, (fit, (pg, (ok, (gr, (room, (sp, (+fl, (after, (lows, past))))))))))) = h
   +max = Hp.Eng.max(g0)
-  (cs, (fit, (pg, (ok, (gr, (room, (sp, ((es, fl), (after.up(max, most, f, ds, es, flat, xs, z, vs, x1, z1, v1, pures, Sp.Tree.count(xs), Sp.Tree.count(vs), {==}, {==}, e1, e2, rx, rz, rv, m, Ah.dir.in(m, es, max, most, fl), cs, b, w, Ss.Slots.values(s), after), lows)))))))))
+  (cs, (fit, (pg, (ok, (gr, (room, (sp, ((es, fl), (after.up(max, most, f, ds, es, flat, xs, z, vs, x1, z1, v1, pures, Sp.Tree.count(xs), Sp.Tree.count(vs), {==}, {==}, e1, e2, rx, rz, rv, m, Ah.dir.in(m, es, max, most, fl), cs, b, w, Ss.Slots.values(s), after), (lows, (%e1 : Ck.Past(y, r, _, b); past)))))))))))
 
 # the premises of the collector: the heap and the trees of it
 def Based(+s: Ss.Slots, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree) -> Data:
@@ -229,7 +230,7 @@ def few.same(+xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: Sp.Tree
   few
 
 def collect.of(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +f: Nt.Fn, +e: Nat, +c: Nt.Ins,
-  +heap: Ck.Heap(y, r, g, new, old, k), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Sp.Ask.most())), full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c),
+  +heap: Ck.Heap(y, r, g, new, old, k), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Ft.Ask.wide())), full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c),
   +ds: List<&2, A.Blk>, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +raw: Raw(Hp.Eng.max(g), xs, z, vs, x1, z1, v1, ds, Nt.Mem.get(m, Nt.Flat.at())), +hold: Ck.Holds(s, m, r, new, old, ws, x1, z1, v1), +arr: Ck.Arrays(m, g, x1, z1, v1, ds), +e1: {Sp.Tree.count(x1) == Sp.Tree.count(xs) : Nat}, +e2: {Sp.Tree.count(v1) == Sp.Tree.count(vs) : Nat}) ->
   Cd.Ends(P, Cd.Code(Sp.Tree.count(xs), s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs):
   %e1 : Cd.Ends(P, Cd.Code(_, s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs)
@@ -245,7 +246,7 @@ def raw.last(-max: Nat, -xs: Sp.Tree, -z: Sp.Tree, -vs: Sp.Tree, -x1: Sp.Tree, -
   e
 
 def collect.based(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +f: Nt.Fn, +e: Nat, +c: Nt.Ins,
-  +heap: Ck.Heap(y, r, g, new, old, k), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Sp.Ask.most())), full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c),
+  +heap: Ck.Heap(y, r, g, new, old, k), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Ft.Ask.wide())), full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c),
   h: Based(s, m, r, g, new, old, ws, xs, z, vs)) -> Cd.Ends(P, Cd.Code(Sp.Tree.count(xs), s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs):
   (+ds, (+x1, (+z1, (+v1, (+raw, (+hold, +arr)))))) = h
   +fw = Nt.Mem.get(m, Nt.Flat.at())
@@ -254,7 +255,7 @@ def collect.based(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs:
 
 # LEMMA: collect_role.bend, collect.run
 def collect.run(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +f: Nt.Fn, +e: Nat, +c: Nt.Ins,
-  +heap: Ck.Heap(y, r, g, new, old, k), +pures: Pures(xs, z, vs), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Sp.Ask.most())),
+  +heap: Ck.Heap(y, r, g, new, old, k), +pures: Pures(xs, z, vs), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Ft.Ask.wide())),
   full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c)) -> Cd.Ends(P, Cd.Code(Sp.Tree.count(xs), s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs):
   collect.based(P, y, s, k, fs, core, m, r, g, new, old, ws, xs, z, vs, a, f, e, c, heap, sl, few, small, full, goes, based(s, m, r, g, new, old, ws, xs, z, vs, Cd.heap.engine(y, r, g, new, old, k, heap), pures, flats, hold))
 
@@ -264,14 +265,14 @@ def collect.run(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: C
 # collect_role.bend, Row
 def Row(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +b: Nat, +hp: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng) -> Data:
   Hp.Ex(Ch.Spots(), cs => Sp.And(Sp.Regs.fit(y, r, Nil{}, cs), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g), Sp.And(Ck.Spans(r), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)),
-    Sp.And(Ah.Holds(z, m, Nil{}, cs, Sp.Regs.next(r)), Sp.And(Ah.Holds.list(vs, m, Nil{}, cs, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Hp.Spots.apart(cs, hp, Nt.Byte.words(b)))))))))))))
+    Sp.And(Ah.Holds(z, m, Nil{}, cs, Sp.Regs.next(r)), Sp.And(Ah.Holds.list(vs, m, Nil{}, cs, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Cl.Behind(y, r, b, hp)))))))))))))
 
 def RowEnds(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +b: Nat, +res: Nt.Res) -> Data:
   Sp.Alt(Hp.Ex(Nt.State, t => Sp.And({res == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Cd.Stopped(y, g0, t))),
     Hp.Ex(Nat, hp => Hp.Ex(Ws(), m => Hp.Ex(Sp.Regs, r => Hp.Ex(Hp.Eng, g => Sp.And({res == Nt.Res.ret{Nt.Wd.adr{hp}, Cr.St(m, r, g)} : Nt.Res}, Row(y, s, m0, g0, z, vs, b, hp, m, r, g)))))))
 
 def row.trees(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +b: Nat, +hp: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +cs: Ch.Spots(), +w: Nt.Wd, -at: Nat, fit: Sp.Regs.fit(y, r, Nil{}, cs), pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, ok: En.Engine(g), gr: En.Grown(g0, g), sp: Ck.Spans(r), fl: Ah.Flats(m, Hp.Eng.max(g0)),
-  +ew: {Sp.Regs.next(r) == w : Nt.Wd}, lows: Ck.Lows(s, m0, m), more: Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Hp.Spots.apart(cs, hp, Nt.Byte.words(b))), h: Trees(Sp.Tree.nil{}, z, vs, m, Nil{}, cs, at, w, Ss.Slots.values(s))) -> Row(y, s, m0, g0, z, vs, b, hp, m, r, g):
+  +ew: {Sp.Regs.next(r) == w : Nt.Wd}, lows: Ck.Lows(s, m0, m), more: Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Cl.Behind(y, r, b, hp))), h: Trees(Sp.Tree.nil{}, z, vs, m, Nil{}, cs, at, w, Ss.Slots.values(s))) -> Row(y, s, m0, g0, z, vs, b, hp, m, r, g):
   (_, (hz, hv)) = h
   (cs, (fit, (pg, (ok, (gr, (sp, (fl, ((%Equal.sym(Nt.Wd, Sp.Regs.next(r), w, ew) : Ah.Holds(z, m, Nil{}, cs, _); hz), (hv, (lows, more))))))))))
 
@@ -314,7 +315,7 @@ def holds.first(-s: Ss.Slots, -m: Ws(), -r: Sp.Regs, -new: Ch.Spots(), -old: Ch.
   x
 
 def alloc.of(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +b0: Nat, +found: Cs.Found(fs, b0, y), +other: {Nt.Fun.find(fs, Nt.Fn.rt{Co.Code.alloc(b0)}) == Some{Co.Fun.alloc(b0, s, y)} : Maybe<&2, Nt.Fun>}, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +z: Sp.Tree, +vs: Sp.Tree, +b: Nat,
-  +le: Sp.Le(b, Rt.Layout.input(y)), +heap: Ck.Heap(y, r, g, new, old, k), +spans: Ck.Spans(r), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), 1n+Sp.Tree.count(vs)), +ds: List<&2, A.Blk>, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +ex: {x1 == Sp.Tree.nil{} : Sp.Tree},
+  +le: Cl.Ask(y, b), +heap: Ck.Heap(y, r, g, new, old, k), +spans: Ck.Spans(r), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), 1n+Sp.Tree.count(vs)), +ds: List<&2, A.Blk>, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +ex: {x1 == Sp.Tree.nil{} : Sp.Tree},
   +raw0: Raw(Hp.Eng.max(g), Sp.Tree.nil{}, z, vs, x1, z1, v1, ds, Nt.Mem.get(m, Nt.Flat.at())), +hold0: Ck.Holds(s, m, r, new, old, Nil{}, x1, z1, v1), +arr0: Ck.Arrays(m, g, x1, z1, v1, ds), +e2: {Sp.Tree.count(v1) == Sp.Tree.count(vs) : Nat}) ->
   Sp.Alt(Cs.Free(y, m, r, g, new, old, b, Cs.Alloc(6n+k, b, m, r, g, fs)), RowEnds(y, s, m, g, z, vs, b, Cs.Alloc(6n+k, b, m, r, g, fs))):
   +fw = Nt.Mem.get(m, Nt.Flat.at())
@@ -325,7 +326,7 @@ def alloc.of(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(
     Cs.role.run(y, s, k, fs, core, b0, found, other, m, r, g, new, old, z1, v1, ds, b, le, heap, spans, hold, arr, (%Equal.sym(Nat, Sp.Tree.count(v1), Sp.Tree.count(vs), e2) : Ck.Slots(y, s, m, _); sl), (%Equal.sym(Nat, Sp.Tree.count(v1), Sp.Tree.count(vs), e2) : Gc.Few(Ck.Lq(), 1n+_); few)))
 
 def alloc.based(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +b0: Nat, +found: Cs.Found(fs, b0, y), +other: {Nt.Fun.find(fs, Nt.Fn.rt{Co.Code.alloc(b0)}) == Some{Co.Fun.alloc(b0, s, y)} : Maybe<&2, Nt.Fun>}, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +z: Sp.Tree, +vs: Sp.Tree, +b: Nat,
-  +le: Sp.Le(b, Rt.Layout.input(y)), +heap: Ck.Heap(y, r, g, new, old, k), +spans: Ck.Spans(r), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), 1n+Sp.Tree.count(vs)), h: Based(s, m, r, g, new, old, Nil{}, Sp.Tree.nil{}, z, vs)) ->
+  +le: Cl.Ask(y, b), +heap: Ck.Heap(y, r, g, new, old, k), +spans: Ck.Spans(r), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), 1n+Sp.Tree.count(vs)), h: Based(s, m, r, g, new, old, Nil{}, Sp.Tree.nil{}, z, vs)) ->
   Sp.Alt(Cs.Free(y, m, r, g, new, old, b, Cs.Alloc(6n+k, b, m, r, g, fs)), RowEnds(y, s, m, g, z, vs, b, Cs.Alloc(6n+k, b, m, r, g, fs))):
   (+ds, (+x1, (+z1, (+v1, (+raw, (+hold, +arr)))))) = h
   alloc.of(y, s, k, fs, core, b0, found, other, m, r, g, new, old, z, vs, b, le, heap, spans, sl, few, ds, x1, z1, v1, nil.only(x1, m, new, old, holds.first(s, m, r, new, old, Nil{}, x1, z1, v1, hold)), raw, hold, arr,
@@ -333,6 +334,6 @@ def alloc.based(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Co
 
 # LEMMA: collect_start.bend, role.run
 def alloc.run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +b0: Nat, +found: Cs.Found(fs, b0, y), +other: {Nt.Fun.find(fs, Nt.Fn.rt{Co.Code.alloc(b0)}) == Some{Co.Fun.alloc(b0, s, y)} : Maybe<&2, Nt.Fun>}, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +z: Sp.Tree, +vs: Sp.Tree, +b: Nat,
-  +le: Sp.Le(b, Rt.Layout.input(y)), +heap: Ck.Heap(y, r, g, new, old, k), +spans: Ck.Spans(r), pures: Pures(Sp.Tree.nil{}, z, vs), flats: Ah.Flats(m, Hp.Eng.max(g)), hold: Holds(s, m, r, new, old, Nil{}, Sp.Tree.nil{}, z, vs), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), 1n+Sp.Tree.count(vs))) ->
+  +le: Cl.Ask(y, b), +heap: Ck.Heap(y, r, g, new, old, k), +spans: Ck.Spans(r), pures: Pures(Sp.Tree.nil{}, z, vs), flats: Ah.Flats(m, Hp.Eng.max(g)), hold: Holds(s, m, r, new, old, Nil{}, Sp.Tree.nil{}, z, vs), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), 1n+Sp.Tree.count(vs))) ->
   Sp.Alt(Cs.Free(y, m, r, g, new, old, b, Cs.Alloc(6n+k, b, m, r, g, fs)), RowEnds(y, s, m, g, z, vs, b, Cs.Alloc(6n+k, b, m, r, g, fs))):
   alloc.based(y, s, k, fs, core, b0, found, other, m, r, g, new, old, z, vs, b, le, heap, spans, sl, few, based(s, m, r, g, new, old, Nil{}, Sp.Tree.nil{}, z, vs, Cd.heap.engine(y, r, g, new, old, k, heap), pures, flats, hold))

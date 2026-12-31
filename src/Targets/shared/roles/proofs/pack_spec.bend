@@ -23,6 +23,8 @@ import ./field_spec.bend as Fs
 import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./block_spec.bend as S
+import ./offer_sums.bend as Om
+import ./fits_spec.bend as Fi
 import ./said_base.bend as Sb
 import ./said_ask.bend as Sa
 import ./offer_levels.bend as Lv
@@ -102,13 +104,13 @@ def Entries(ds: Calls(), os: Outs(), +k: Nat, es: List<&2, Ro.Entry>) -> List<&2
     case _ _:
       es
 
-# each block is in the memory m of end words, and the law reads its value from it
+# each block is in the memory m of end words, and the law reads its value from it. A value with a function gets no block
 def Blocks(ds: Calls(), os: Outs(), +m: T.Mem(), +bn: B.Names, +end: Nat) -> Data:
   match ds os:
     case Nil{} Nil{}:
       Unit
-    case Con{Call{_, x, _}, rest} Con{Some{Block{+p, +bs}}, more}:
-      Gc.And(Gc.And(Gc.And(By.words(bs, m, p), Sa.In(p, By.len(bs), end)), {B.Body.is(bn, Nil{}, bs) == Some{B.Item.val{S.Val.sent(x)}} : Maybe<&2, B.Item>}), Blocks(rest, more, m, bn, end))
+    case Con{Call{_, +x, _}, rest} Con{Some{Block{+p, +bs}}, more}:
+      Gc.And(Gc.And(Gc.And(By.words(bs, m, p), Sa.In(p, By.len(bs), end)), Gc.And({B.Body.is(bn, Nil{}, bs) == Some{B.Item.val{S.Val.sent(x)}} : Maybe<&2, B.Item>}, {Fi.Val.is_own(x) == True{} : Bool})), Blocks(rest, more, m, bn, end))
     case Con{_, rest} Con{None{}, more}:
       Blocks(rest, more, m, bn, end)
     case _ _:
@@ -121,10 +123,19 @@ def Tell(+ds: Calls(), +os: Outs(), +k: Nat, +ns: List<&2, Ro.Note>, +es: List<&
 def Kept(+j: Nat, +b: Nat, +m: T.Mem(), +n: T.Mem()) -> Data:
   {Hp.Mem.words(j, n, b) == Hp.Mem.words(j, m, b) : T.Mem()}
 
+# all cells are the same, and all words before q
+def Stays(+q: Nat, +m: T.Mem(), +new: Lv.Spots(), +old: Lv.Spots(), +n: T.Mem()) -> Data:
+  Gc.And(Ah.Keeps(m, new, old, n, new, old), S.Same.below(q, m, n))
+
+def stays.trans(+q: Nat, +m: T.Mem(), +new: Lv.Spots(), +old: Lv.Spots(), +n: T.Mem(), +o: T.Mem(), h: Stays(q, m, new, old, n), g: Stays(q, n, new, old, o)) -> Stays(q, m, new, old, o):
+  (+a, +b) = h
+  (+c, +d) = g
+  (Ah.keeps.trans(m, new, old, n, new, old, o, new, old, a, c), Om.below.trans(q, m, n, o, b, d))
+
 # the run r ends the step with the message for ds, after the notes ns and the entries es whose blocks are the j words from b on. The
 # message is at the address z in the memory n, and the word 0 says so
 def Packs(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +bn: B.Names, +ds: Calls(), +k: Nat, +ns: List<&2, Ro.Note>, +es: List<&2, Ro.Entry>, +j: Nat, +b: Nat, +m: T.Mem(), +r: Gc.Regs, +new: Lv.Spots(), +old: Lv.Spots(), +run: Nt.Res) -> Data:
   Gc.Alt(Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, Hp.Ex(Nt.State, s => {run == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res})),
     Hp.Ex(Outs(), os => Hp.Ex(Hp.Eng, i => Hp.Ex(Nat, end => Hp.Ex(T.Mem(), n => Hp.Ex(Nat, z => Gc.And({run == Nt.Res.ret{Nt.Status.more(), R.St(Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), Hp.Regs.ended(r, end), i)} : Nt.Res},
       Gc.And(Sb.Says(Tell(ds, os, k, ns, es), R.St(Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), Hp.Regs.ended(r, end), i)), Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), i, new, old),
-        Gc.And(Blocks(ds, os, n, bn, end), Gc.And(Gc.Le(Nat.add(j, b), end), Gc.And(Kept(j, b, m, n), Ah.Keeps(m, new, old, n, new, old)))))))))))))
+        Gc.And(Blocks(ds, os, Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), bn, end), Gc.And(Gc.And(Gc.Le(Nat.add(j, b), end), Gc.Le(Gc.Regs.end(r), end)), Gc.And(Kept(j, b, m, n), Stays(Hp.Regs.free(y, r), m, new, old, n)))))))))))))

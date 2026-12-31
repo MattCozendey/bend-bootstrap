@@ -94,7 +94,7 @@ def with.spare(x: Ss.Fix, h: Ss.Here, -m: List<&2, Nt.Wd>, spare: Ds.Here.spare(
     case Ss.Fix{_, _, _, _, _} Ss.Here{_, _, _, _, _}:
       spare
 
-def with.past(h: Ss.Here, -m: List<&2, Nt.Wd>, -a: Nat, past: Ds.Here.past(h, a)) -> Ds.Here.past(Ds.Here.with(h, m), a):
+def with.past(h: Ss.Here, -m: List<&2, Nt.Wd>, -a: Nat, -k: Nat, past: Ds.Here.apart(h, a, k)) -> Ds.Here.apart(Ds.Here.with(h, m), a, k):
   match h:
     case Ss.Here{_, _, _, _, _}:
       past
@@ -179,10 +179,10 @@ def bit.goes(+x: Ss.Fix, +h: Ss.Here, +a: Nat, +k: Nat, +n: Nat, +w: Nt.Wd, +v: 
           exact.if(x, n, Bit.name(False{}), 0n, 1n, Rt.Ret(Nt.Wd.ctor{Bit.name(False{})}), No(), ls, c, u, w3, {==}, {==}, o))))
 
 # LEMMA: Rt.bit gives the bit that v is, or none
-def bit.ends(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +a: Nat, +past: Ds.Here.past(h, a), +k: Nat, +n: Nat) ->
+def bit.ends(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat) ->
   Ends(h, a, k, 1n+Ss.Helper.steps(x), n, Bit.word(Rd.Bit.of(Dr.Read(v))), Ss.Helper.run(x, n, Rt.Rt.bit(), [w], h)):
   ends.eq(h, a, k, 1n+Ss.Helper.steps(x), n, Bit.word(Rd.Bit.of(Dr.Read(v))), Ss.Helper.run(x, n, Rt.Rt.bit(), [w], h), Rf.Runs(x, n, Bit.code(), [w], h), Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.bit()}, 1n, Bit.code(), [w], Ss.Here.state(h), Ss.Fix.fs(x), bit.found(x), {==}),
-    bit.goes(x, h, a, k, n, w, v, Rf.Runs(x, n, Bit.code(), [w], h), Co.open.run(x, fine, h, live, spare, v, term, good, w, holds, a, past, k, n, Rt.L(0n), Bit.test(), [w], Rk.exp.loc(h, 0n, [w], w, {==}))))
+    bit.goes(x, h, a, k, n, w, v, Rf.Runs(x, n, Bit.code(), [w], h), Co.open.run(x, fine, h, live, spare, v, term, good, w, holds, a, k, past, n, Rt.L(0n), Bit.test(), [w], Rk.exp.loc(h, 0n, [w], w, {==}))))
 
 # The bits
 # --------
@@ -368,7 +368,7 @@ def opened.good(+u: Fl.Val, +c: Ss.Here, +w: Nt.Wd, o: Co.Opened(c, u, w)) -> Ss
 
 # what Rt.bits does with p bits left, in any heap
 def Again(+x: Ss.Fix, +a: Nat, +k: Nat, +p: Nat) -> Type:
-  @+c: Ss.Here -> @+live: Ss.Here.live(x, c) -> @+spare: Ds.Here.spare(x, c) -> @+past: Ds.Here.past(c, a) -> @+v: Fl.Val -> @+term: Ss.T(Fl.Val.is_term(v)) -> @+good: Ss.T(Re.Val.is_good(v, Re.Place.value{})) -> @+w: Nt.Wd -> @+holds: Ss.Here.holds(c, Re.Tree.of(v), w) ->
+  @+c: Ss.Here -> @+live: Ss.Here.live(x, c) -> @+spare: Ds.Here.spare(x, c) -> @+past: Ds.Here.apart(c, a, k) -> @+v: Fl.Val -> @+term: Ss.T(Fl.Val.is_term(v)) -> @+good: Ss.T(Re.Val.is_good(v, Re.Place.value{})) -> @+w: Nt.Wd -> @+holds: Ss.Here.holds(c, Re.Tree.of(v), w) ->
     @+j: Nat -> @+acc: Word(j) -> @+fit: Gc.Le(Nat.add(p, j), 8n) -> @+n: Nat ->
       Ends(c, a, k, Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(p, j, acc, Pg.Program.unword(p, Fs.Val.term(v, False{}))), Ss.Helper.run(x, n, Rt.Rt.bits(), Args(w, j, acc, p), c))
 
@@ -388,7 +388,7 @@ def bits.jump(+b: Bool, +x: Ss.Fix, +p: Nat, +q: Nat, +c: Ss.Here, +w: Nt.Wd, +j
         Rk.exps.con(c, e2, Nil{}, ls, z, Nil{}, Rk.exp.op(c, Nt.Op.sub{}, Rt.L(2n), Rt.N(1n), ls, Nt.Wd.num{1n+p}, Nt.Wd.num{1n}, Some{z}, Rk.exp.loc(c, 2n, ls, Nt.Wd.num{1n+p}, {==}), Rk.exp.imm(c, Nt.Wd.num{1n}, ls), Ti.one.less(p, left.fits(p, j, fit))), Rk.exps.nil(c, ls))))))
 
 # Rt.bit gave the bit mb, or none
-def step.bit(mb: Maybe<&2, Bool>, +x: Ss.Fix, +a: Nat, +k: Nat, +p: Nat, +q: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +w4: Nt.Wd, +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +w5: Nt.Wd, +hr: Ss.Here.holds(c, Re.Tree.of(r), w5), again: Again(x, a, k, p)) ->
+def step.bit(mb: Maybe<&2, Bool>, +x: Ss.Fix, +a: Nat, +k: Nat, +p: Nat, +q: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +w4: Nt.Wd, +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +w5: Nt.Wd, +hr: Ss.Here.holds(c, Re.Tree.of(r), w5), again: Again(x, a, k, p)) ->
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), 1n+q, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, mb, Pg.Program.unword(p, Fs.Val.term(r, False{})))), Rf.Runs(x, 1n+q, Bits.more(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5, Bit.word(mb)], c)):
   match mb:
     case Some{+b}:
@@ -407,7 +407,7 @@ def step.bit(mb: Maybe<&2, Bool>, +x: Ss.Fix, +a: Nat, +k: Nat, +p: Nat, +q: Nat
           Sr.run.if(1n+q, True{}, Nt.Test.none{}, Rt.L(6n), Sl.Exp.any(), No(), go, ls, Ss.Here.state(c), Ss.Fix.fs(x), Rk.test.one(c, Nt.Test.none{}, Rt.L(6n), ls, Nt.Wd.none{}, True{}, Rk.exp.loc(c, 6n, ls, Nt.Wd.none{}, {==}), {==})),
           no.run(x, 1n+q, ls, c)), Co.with.self(x, c, live, a, k)))
 
-def step.then(+x: Ss.Fix, +a: Nat, +k: Nat, +p: Nat, +q: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +w4: Nt.Wd, +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +w5: Nt.Wd, +hr: Ss.Here.holds(c, Re.Tree.of(r), w5), +mb: Maybe<&2, Bool>, +r1: Nt.Res, s: Ends(c, a, k, 1n+Ss.Helper.steps(x), q, Bit.word(mb), r1), again: Again(x, a, k, p)) ->
+def step.then(+x: Ss.Fix, +a: Nat, +k: Nat, +p: Nat, +q: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +w4: Nt.Wd, +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +w5: Nt.Wd, +hr: Ss.Here.holds(c, Re.Tree.of(r), w5), +mb: Maybe<&2, Bool>, +r1: Nt.Res, s: Ends(c, a, k, 1n+Ss.Helper.steps(x), q, Bit.word(mb), r1), again: Again(x, a, k, p)) ->
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), 1n+q, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, mb, Pg.Program.unword(p, Fs.Val.term(r, False{})))), Nt.Res.then(r1, v0 => s2 => Nt.Ins.run(1n+q, Bits.more(), Nt.Wds.snoc([w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5], v0), s2, Ss.Fix.fs(x)))):
   match s:
     case Inl{Tuple{e, lt}}:
@@ -418,9 +418,9 @@ def step.then(+x: Ss.Fix, +a: Nat, +k: Nat, +p: Nat, +q: Nat, +c: Ss.Here, +live
       +c2 = Ds.Here.with(c, m)
       %Equal.sym(Nt.Res, r1, Nt.Res.ret{Bit.word(mb), Ss.Here.state(c2)}, e) : Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), 1n+q, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, mb, Pg.Program.unword(p, Fs.Val.term(r, False{})))), Nt.Res.then(_, v0 => s2 => Nt.Ins.run(1n+q, Bits.more(), Nt.Wds.snoc([w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5], v0), s2, Ss.Fix.fs(x))))
       ends.after(c, m, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), 1n+q, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, mb, Pg.Program.unword(p, Fs.Val.term(r, False{})))), Rf.Runs(x, 1n+q, Bits.more(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5, Bit.word(mb)], c2), keeps,
-        step.bit(mb, x, a, k, p, q, c2, with.live(x, c, m, a, k, keeps, live), with.spare(x, c, m, spare), with.past(c, m, a, past), w, j, acc, fit, w3, w4, r, tr, gr, w5, with.holds(c, m, a, k, keeps, Re.Tree.of(r), w5, hr), again))
+        step.bit(mb, x, a, k, p, q, c2, with.live(x, c, m, a, k, keeps, live), with.spare(x, c, m, spare), with.past(c, m, a, k, past), w, j, acc, fit, w3, w4, r, tr, gr, w5, with.holds(c, m, a, k, keeps, Re.Tree.of(r), w5, hr), again))
 
-def step.call(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +b: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +w4: Nt.Wd, +hb: Ss.Here.holds(c, Re.Tree.of(b), w4), +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +w5: Nt.Wd, +hr: Ss.Here.holds(c, Re.Tree.of(r), w5), again: Again(x, a, k, p)) ->
+def step.call(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +b: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +w4: Nt.Wd, +hb: Ss.Here.holds(c, Re.Tree.of(b), w4), +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +w5: Nt.Wd, +hr: Ss.Here.holds(c, Re.Tree.of(r), w5), again: Again(x, a, k, p)) ->
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), Rf.Runs(x, n, Bits.call(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5], c)):
   match n:
     case 0n:
@@ -430,9 +430,9 @@ def step.call(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: N
       +r1 = Ss.Helper.run(x, q, Rt.Rt.bit(), [w4], c)
       ends.eq(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), 1n+q, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), Rf.Runs(x, 1n+q, Bits.call(), ls, c), Nt.Res.then(r1, v0 => s2 => Nt.Ins.run(1n+q, Bits.more(), Nt.Wds.snoc([w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5], v0), s2, Ss.Fix.fs(x))),
         Sr.run.call(q, Rt.Rt.bit(), [Rt.L(4n)], Bits.more(), ls, Ss.Here.state(c), Ss.Fix.fs(x), [w4], r1, Rk.exps.con(c, Rt.L(4n), Nil{}, ls, w4, Nil{}, Rk.exp.loc(c, 4n, ls, w4, {==}), Rk.exps.nil(c, ls)), {==}),
-        step.then(x, a, k, p, q, c, live, spare, past, w, j, acc, fit, w3, w4, r, tr, gr, w5, hr, Rd.Bit.of(Dr.Read(b)), r1, bit.ends(x, fine, c, live, spare, b, tb, gb, w4, hb, a, past, k, q), again))
+        step.then(x, a, k, p, q, c, live, spare, past, w, j, acc, fit, w3, w4, r, tr, gr, w5, hr, Rd.Bit.of(Dr.Read(b)), r1, bit.ends(x, fine, c, live, spare, b, tb, gb, w4, hb, a, k, past, q), again))
 
-def step.second(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +b: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +w4: Nt.Wd, +hb: Ss.Here.holds(c, Re.Tree.of(b), w4), +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), f: Sm.Field(c, [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], Rt.L(3n), Pg.Program.name.wcon(), 1n, r), again: Again(x, a, k, p)) ->
+def step.second(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +w3: Nt.Wd, +b: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +w4: Nt.Wd, +hb: Ss.Here.holds(c, Re.Tree.of(b), w4), +r: Fl.Val, +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), f: Sm.Field(c, [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], Rt.L(3n), Pg.Program.name.wcon(), 1n, r), again: Again(x, a, k, p)) ->
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), Rf.Runs(x, n, Bits.rest(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], c)):
   match f:
     case Tuple{+w5, Tuple{e, h1}}:
@@ -440,7 +440,7 @@ def step.second(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n
       ends.eq(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), Rf.Runs(x, n, Bits.rest(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], c), Rf.Runs(x, n, Bits.call(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5], c), Sr.run.let(n, Nt.Exp.field{Pg.Program.name.wcon(), Rt.L(3n), 1n}, Bits.call(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4], Ss.Here.state(c), Ss.Fix.fs(x), w5, e),
         step.call(n, x, fine, a, k, p, c, live, spare, past, w, j, acc, fit, w3, b, tb, gb, w4, hb, r, tr, gr, w5, hr, again))
 
-def step.first(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: Co.Opened(c, u, w3), +b: Fl.Val, +r: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(u)), Pg.Program.name.wcon())), +ar: {Fl.Val.at(Sm.Val.fields(u), 1n) == Some{r} : Maybe<&2, Fl.Val>}, f: Sm.Field(c, [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], Rt.L(3n), Pg.Program.name.wcon(), 0n, b), again: Again(x, a, k, p)) ->
+def step.first(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: Co.Opened(c, u, w3), +b: Fl.Val, +r: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +tr: Ss.T(Fl.Val.is_term(r)), +gr: Ss.T(Re.Val.is_good(r, Re.Place.value{})), +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(u)), Pg.Program.name.wcon())), +ar: {Fl.Val.at(Sm.Val.fields(u), 1n) == Some{r} : Maybe<&2, Fl.Val>}, f: Sm.Field(c, [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], Rt.L(3n), Pg.Program.name.wcon(), 0n, b), again: Again(x, a, k, p)) ->
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, Rd.Bit.of(Dr.Read(b)), Pg.Program.unword(p, Fs.Val.term(r, False{})))), Rf.Runs(x, n, Bits.con(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], c)):
   match f:
     case Tuple{+w4, Tuple{e, h1}}:
@@ -450,7 +450,7 @@ def step.first(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n:
         step.second(x, fine, a, k, p, n, c, live, spare, past, w, j, acc, fit, w3, b, tb, gb, w4, hb, r, tr, gr, Co.open.field(u, 1n, x, fine, c, live, ls, Rt.L(3n), Pg.Program.name.wcon(), r, w3, Rk.exp.loc(c, 3n, ls, w3, {==}), label, ar, {==}, o), again))
 
 # the constructor u in the local 3 is wcon with the fields b and r
-def step.con(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: Co.Opened(c, u, w3), +b: Fl.Val, +r: Fl.Val, +k0: List<&2, Word(8n)>, +ev: {Fl.Val.view(u) == Some{Fl.View{k0, Fl.Val.con{b, Fl.Val.con{r, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k0, Pg.Program.name.wcon()) == True{} : Bool}, again: Again(x, a, k, p)) ->
+def step.con(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: Co.Opened(c, u, w3), +b: Fl.Val, +r: Fl.Val, +k0: List<&2, Word(8n)>, +ev: {Fl.Val.view(u) == Some{Fl.View{k0, Fl.Val.con{b, Fl.Val.con{r, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k0, Pg.Program.name.wcon()) == True{} : Bool}, again: Again(x, a, k, p)) ->
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Rd.Step.of(p, Fl.Val.view(u))), Rf.Runs(x, n, Bits.step(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], c)):
   +t = {Some{Fl.View{k0, Fl.Val.con{b, Fl.Val.con{r, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}
   +ls = {[w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3] : List<&2, Nt.Wd>}
@@ -469,7 +469,7 @@ def step.con(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: N
     step.first(x, fine, a, k, p, n, c, live, spare, past, w, j, acc, fit, u, w3, o, b, r, Rk.field.term(b, vs, good), Rk.field.good(b, vs, good), Rk.field.term(r, Fl.Val.nil{}, gv), Rk.field.good(r, Fl.Val.nil{}, gv), label, ar,
       Co.open.field(u, 0n, x, fine, c, live, ls, Rt.L(3n), Pg.Program.name.wcon(), b, w3, Rk.exp.loc(c, 3n, ls, w3, {==}), label, ab, {==}, o), again))
 
-def step.two(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: Co.Opened(c, u, w3), t: Two(p, Fl.Val.view(u)), again: Again(x, a, k, p)) ->
+def step.two(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +u: Fl.Val, +w3: Nt.Wd, +o: Co.Opened(c, u, w3), t: Two(p, Fl.Val.view(u)), again: Again(x, a, k, p)) ->
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Rd.Step.of(p, Fl.Val.view(u))), Rf.Runs(x, n, Bits.step(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], c)):
   match t:
     case Inl{Tuple{e1, e2}}:
@@ -482,7 +482,7 @@ def step.two(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: N
     case Inr{Tuple{+k0, Tuple{+b, Tuple{+r, Tuple{ev, ek}}}}}:
       step.con(x, fine, a, k, p, n, c, live, spare, past, w, j, acc, fit, u, w3, o, b, r, k0, ev, ek, again)
 
-def step.goes(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +v: Fl.Val, +r: Nt.Res, g: Co.Goes(x, c, a, k, n, Bits.step(), Args(w, j, acc, 1n+p), Dr.Val.read(v), r), again: Again(x, a, k, p)) ->
+def step.goes(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +w: Nt.Wd, +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(1n+p, j), 8n), +v: Fl.Val, +r: Nt.Res, g: Co.Goes(x, c, a, k, n, Bits.step(), Args(w, j, acc, 1n+p), Dr.Val.read(v), r), again: Again(x, a, k, p)) ->
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Rd.Step.of(p, Dr.Read(v))), r):
   match g:
     case Inl{o}:
@@ -493,7 +493,7 @@ def step.goes(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: 
       +o = {o1 : Co.Opened(c1, u, w3)}
       +run = Rf.Runs(x, n, Bits.step(), [w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3], c1)
       ends.eq(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Rd.Step.of(p, Dr.Read(v))), r, run, e, ends.after(c, m, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Rd.Step.of(p, Dr.Read(v))), run, keeps,
-        step.two(x, fine, a, k, p, n, c1, with.live(x, c, m, a, k, keeps, live), with.spare(x, c, m, spare), with.past(c, m, a, past), w, j, acc, fit, u, w3, o, two.of(Fl.Val.view(u), p, opened.good(u, c1, w3, o)), again)))
+        step.two(x, fine, a, k, p, n, c1, with.live(x, c, m, a, k, keeps, live), with.spare(x, c, m, spare), with.past(c, m, a, k, past), w, j, acc, fit, u, w3, o, two.of(Fl.Val.view(u), p, opened.good(u, c1, w3, o)), again)))
 
 # the test of the number of the bits left
 def bits.pick(l: Nat, +x: Ss.Fix, +n: Nat, +c: Ss.Here, +w: Nt.Wd, +j: Nat, +acc: Word(j)) ->
@@ -513,7 +513,7 @@ def bits.pick(l: Nat, +x: Ss.Fix, +n: Nat, +c: Ss.Here, +w: Nt.Wd, +j: Nat, +acc
         Sr.run.if(n, False{}, Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), one, two, ls, Ss.Here.state(c), Ss.Fix.fs(x), Rk.test.two(c, Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), ls, Nt.Wd.num{1n+p}, Nt.Wd.num{0n}, Some{False{}}, Rk.exp.loc(c, 2n, ls, Nt.Wd.num{1n+p}, {==}), Rk.exp.imm(c, Nt.Wd.num{0n}, ls), {==})))
 
 # LEMMA: Rt.bits gives the bits acc and then the l bits that v is, or none
-def bits.ends(l: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(c, Re.Tree.of(v), w), +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(l, j), 8n), +n: Nat) ->
+def bits.ends(l: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(c, Re.Tree.of(v), w), +j: Nat, +acc: Word(j), +fit: Gc.Le(Nat.add(l, j), 8n), +n: Nat) ->
   Ends(c, a, k, Nat.add(l, 2n+Ss.Helper.steps(x)), n, Out(l, j, acc, Pg.Program.unword(l, Fs.Val.term(v, False{}))), Ss.Helper.run(x, n, Rt.Rt.bits(), Args(w, j, acc, l), c)):
   match l:
     case 0n:
@@ -522,7 +522,7 @@ def bits.ends(l: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: S
       +out = Out(0n, j, acc, Pg.Program.unword(0n, Fs.Val.term(v, False{})))
       +old = Out(0n, j, acc, Rd.Zero.of(Dr.Read(v)))
       ends.eq(c, a, k, 2n+Ss.Helper.steps(x), n, out, Ss.Helper.run(x, n, Rt.Rt.bits(), ls, c), run, bits.pick(0n, x, n, c, w, j, acc), ends.less(c, a, k, 1n+Ss.Helper.steps(x), 2n+Ss.Helper.steps(x), L.lin([Ss.Helper.steps(x)], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, Nil{}, Unit{}, {==}), n, out, run,
-        ends.word(c, a, k, 1n+Ss.Helper.steps(x), n, out, old, run, (%Rd.zero.read(v, good) : {Out(0n, j, acc, _) == out : Nt.Wd}; {==} : {old == out : Nt.Wd}), last.goes(x, c, a, k, n, w, j, acc, v, run, Co.open.run(x, fine, c, live, spare, v, term, good, w, holds, a, past, k, n, Rt.L(0n), Bits.last(), Args(w, j, acc, 0n), Rk.exp.loc(c, 0n, Args(w, j, acc, 0n), w, {==}))))))
+        ends.word(c, a, k, 1n+Ss.Helper.steps(x), n, out, old, run, (%Rd.zero.read(v, good) : {Out(0n, j, acc, _) == out : Nt.Wd}; {==} : {old == out : Nt.Wd}), last.goes(x, c, a, k, n, w, j, acc, v, run, Co.open.run(x, fine, c, live, spare, v, term, good, w, holds, a, k, past, n, Rt.L(0n), Bits.last(), Args(w, j, acc, 0n), Rk.exp.loc(c, 0n, Args(w, j, acc, 0n), w, {==}))))))
     case 1n+(+p):
       +ls = Args(w, j, acc, 1n+p)
       +run = Rf.Runs(x, n, Rt.Ctor(Rt.L(0n), Bits.step()), ls, c)
@@ -530,7 +530,7 @@ def bits.ends(l: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: S
       +old = Out(1n+p, j, acc, Rd.Step.of(p, Dr.Read(v)))
       ends.eq(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, out, Ss.Helper.run(x, n, Rt.Rt.bits(), ls, c), run, bits.pick(1n+p, x, n, c, w, j, acc),
         ends.word(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, out, old, run, (%Rd.step.read(v, p, good) : {Out(1n+p, j, acc, _) == out : Nt.Wd}; {==} : {old == out : Nt.Wd}),
-          step.goes(x, fine, a, k, p, n, c, live, spare, past, w, j, acc, fit, v, run, Co.open.run(x, fine, c, live, spare, v, term, good, w, holds, a, past, k, n, Rt.L(0n), Bits.step(), Args(w, j, acc, 1n+p), Rk.exp.loc(c, 0n, Args(w, j, acc, 1n+p), w, {==})),
+          step.goes(x, fine, a, k, p, n, c, live, spare, past, w, j, acc, fit, v, run, Co.open.run(x, fine, c, live, spare, v, term, good, w, holds, a, k, past, n, Rt.L(0n), Bits.step(), Args(w, j, acc, 1n+p), Rk.exp.loc(c, 0n, Args(w, j, acc, 1n+p), w, {==})),
             +c2 => +live2 => +spare2 => +past2 => +v2 => +term2 => +good2 => +w2 => +holds2 => +j2 => +acc2 => +fit2 => +n2 => bits.ends(p, x, fine, a, k, c2, live2, spare2, past2, v2, term2, good2, w2, holds2, j2, acc2, fit2, n2))))
 
 # Rt.byte
@@ -550,7 +550,7 @@ def byte.jump(+x: Ss.Fix, +q: Nat, +c: Ss.Here, +w: Nt.Wd) -> {Rf.Runs(x, 1n+q, 
   Sr.run.jump(q, Nt.Fn.rt{Rt.Rt.bits()}, [Rt.L(0n), Rt.W(y), Rt.N(8n)], [w], Ss.Here.state(c), Ss.Fix.fs(x), [w, y, z],
     Rk.exps.con(c, Rt.L(0n), [Rt.W(y), Rt.N(8n)], [w], w, [y, z], Rk.exp.loc(c, 0n, [w], w, {==}), Rk.exps.two(c, Rt.W(y), Rt.N(8n), [w], y, z, Rk.exp.imm(c, y, [w]), Rk.exp.imm(c, z, [w]))))
 
-def byte.ends(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.past(c, a), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(c, Re.Tree.of(v), w)) -> Ends(c, a, k, Ds.Byte.steps(x), n, Ds.Byte.word(Ds.Val.byte(v)), Rf.Runs(x, n, Byte.code(), [w], c)):
+def byte.ends(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: Ss.Here, +live: Ss.Here.live(x, c), +spare: Ds.Here.spare(x, c), +past: Ds.Here.apart(c, a, k), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(c, Re.Tree.of(v), w)) -> Ends(c, a, k, Ds.Byte.steps(x), n, Ds.Byte.word(Ds.Val.byte(v)), Rf.Runs(x, n, Byte.code(), [w], c)):
   match n:
     case 0n:
       Inl{({==}, {==})}
@@ -560,7 +560,13 @@ def byte.ends(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: S
       ends.eq(c, a, k, Ds.Byte.steps(x), 1n+q, out, Rf.Runs(x, 1n+q, Byte.code(), [w], c), run, byte.jump(x, q, c, w), ends.less(c, a, k, 11n+Ss.Helper.steps(x), Ds.Byte.steps(x), L.lin([Ss.Helper.steps(x)], L.P{L.C{11n}, L.V{0n}}, L.P{L.C{Nu.n64()}, L.V{0n}}, Nil{}, Unit{}, {==}), 1n+q, out, run, ends.step(c, a, k, 10n+Ss.Helper.steps(x), q, out, run,
         ends.word(c, a, k, 10n+Ss.Helper.steps(x), q, out, Out(8n, 0n, WNil{}, Ds.Val.byte(v)), run, out.byte(Ds.Val.byte(v)), bits.ends(8n, x, fine, a, k, c, live, spare, past, v, term, good, w, holds, 0n, WNil{}, {==}, q)))))
 
-# LAW: Rt.byte gives the byte that v is, or none
-def Ds.byte(x, fine, h, live, spare, v, term, good, w, holds, a, past, k, n):
+# FACT: Rt.byte, with any words that it does not write (Ds.Here.apart)
+def byte.apart(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat) ->
+  Gc.Alt(Ss.Ends.more(Ds.Byte.steps(x), n, Ss.Helper.run(x, n, Rt.Rt.byte(), [w], h)),
+    Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ss.Helper.run(x, n, Rt.Rt.byte(), [w], h) == Nt.Res.ret{Ds.Byte.word(Ds.Val.byte(v)), Ss.Here.state(Ds.Here.with(h, m))} : Nt.Res}, Ds.Here.keeps(h, m, a, k)))):
   ends.eq(h, a, k, Ds.Byte.steps(x), n, Ds.Byte.word(Ds.Val.byte(v)), Ss.Helper.run(x, n, Rt.Rt.byte(), [w], h), Rf.Runs(x, n, Byte.code(), [w], h), Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.byte()}, 1n, Byte.code(), [w], Ss.Here.state(h), Ss.Fix.fs(x), byte.found(x), {==}),
     byte.ends(n, x, fine, a, k, h, live, spare, past, v, term, good, w, holds))
+
+# LAW: Rt.byte gives the byte that v is, or none
+def Ds.byte(x, fine, h, live, spare, v, term, good, w, holds, a, past, k, n):
+  byte.apart(x, fine, h, live, spare, v, term, good, w, holds, a, k, Ds.past.apart(h, a, k, past), n)

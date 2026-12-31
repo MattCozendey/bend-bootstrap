@@ -11,6 +11,113 @@ import ./impl.bend as Sl
 type Entry is Data:
   Entry{body: Fl.Block, first: List<&2, Nc.Rejoin>}
 
+# Quiet frames
+# ------------
+#
+# Somebody may enter the block of a fork with a hole in the place of the value that its frame waits for. So a frame is a fork only when no branch of its
+# block uses this value before its call beside, or before its end. One walk of the code, as Code.scan of ../Native/calls.bend
+
+type Way is Data:
+  # there and calls are those of Nc.Reads, so both together say that the code is a call beside. ok: on every branch no hole is used before the call beside
+  # or the end of the block. The end may give a hole back, evaluate it or give it to a function, but not call it
+  Way{there: Bool, calls: Bool, ok: Bool}
+
+def Way.hide(there: Bool, w: Way) -> Way:
+  match w:
+    case Way{t, c, ok}:
+      Way{there && t, c, ok}
+
+def Way.op(there: Bool, hs: Maybe<&2, Nc.Holes()>, more: Nc.Holes() -> Way) -> Way:
+  match hs:
+    case Some{h}:
+      Way.hide(there, more(h))
+    case None{}:
+      Way{False{}, True{}, False{}}
+
+def Way.use(there: Bool, w: Way) -> Way:
+  match there:
+    case True{}:
+      w
+    case False{}:
+      Way{False{}, True{}, False{}}
+
+# the push of a frame with values that are there or not, before the code of w: when this code is a call beside, all is well from here on
+def Way.push(there: Bool, w: Way) -> Way:
+  match w:
+    case Way{True{}, True{}, _}:
+      Way{there, True{}, True{}}
+    case Way{t, _, ok}:
+      Way{t && there, True{}, ok}
+
+def Way.both(a: Way, b: Way) -> Way:
+  match a b:
+    case Way{t, c, ok} Way{t2, c2, ok2}:
+      Way{t && t2, Bool.or(c, c2), ok && ok2}
+
+def Code.way(c: Fl.Code, +n: Nat, +hs: Nc.Holes()) -> Way:
+  match c:
+    case Fl.Code.op{+o, d}:
+      Way.op(Nc.Op.is_there(o, hs), Nc.Op.holes(o, n, hs), h => Code.way(d, 1n+n, h))
+    case Fl.Code.push{_, as, d}:
+      Way.push(Nc.Atoms.are_there(as, hs), Code.way(d, n, hs))
+    case Fl.Code.open{a, d}:
+      Way.use(Nc.Atom.is_there(a, hs), Code.way(d, 2n+n, hs))
+    case Fl.Code.split{_, a, d}:
+      Way.use(Nc.Atom.is_there(a, hs), Code.way(d, 2n+n, hs))
+    case Fl.Code.unpair{a, d}:
+      Way.use(Nc.Atom.is_there(a, hs), Code.way(d, 3n+n, hs))
+    case Fl.Code.pair{_, a, d}:
+      Way.use(Nc.Atom.is_there(a, hs), Code.way(d, 2n+n, hs))
+    case Fl.Code.data{a, d}:
+      Way.use(Nc.Atom.is_there(a, hs), Code.way(d, n, hs))
+    case Fl.Code.rfl{a, d}:
+      Way.use(Nc.Atom.is_there(a, hs), Code.way(d, n, hs))
+    case Fl.Code.mat{a, _, h, m}:
+      Way.use(Nc.Atom.is_there(a, hs), Way.both(Code.way(h, n, hs), Code.way(m, n, hs)))
+    case Fl.Code.norm{a, d}:
+      Way.use(Nc.Atom.is_there(a, hs), Code.way(d, 1n+n, hs))
+    case Fl.Code.arm{a, _, k, h, o, m}:
+      Way.use(Nc.Atom.is_there(a, hs), Way.both(Code.way(h, Nat.add(k, n), hs), Way.both(Code.way(o, n, hs), Code.way(m, n, hs))))
+    case Fl.Code.more{a, h, m}:
+      Way.use(Nc.Atom.is_there(a, hs), Way.both(Code.way(h, n, hs), Code.way(m, n, hs)))
+    case Fl.Code.num{_, a, h, m}:
+      Way.use(Nc.Atom.is_there(a, hs), Way.both(Code.way(h, n, hs), Code.way(m, n, hs)))
+    case Fl.Code.test{_, a, b, h, m}:
+      Way.use(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), Way.both(Code.way(h, n, hs), Code.way(m, n, hs)))
+    case Fl.Code.len{a, h, m}:
+      Way.use(Nc.Atom.is_there(a, hs), Way.both(Code.way(h, 1n+n, hs), Code.way(m, n, hs)))
+    case Fl.Code.at{a, k, i, h, m}:
+      Way.use(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), Way.both(Code.way(h, 1n+n, hs), Code.way(m, n, hs)))
+    case Fl.Code.put{a, k, i, x, h, m}:
+      Way.use(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), Way.both(Code.way(h, 1n+n, hs), Code.way(m, n, hs)))
+    case Fl.Code.ret{a}:
+      Way{Nc.Atom.is_there(a, hs), False{}, True{}}
+    case Fl.Code.eval{a}:
+      Way{Nc.Atom.is_there(a, hs), True{}, True{}}
+    case Fl.Code.app{_, +f, x}:
+      Way{Nc.Atom.is_there(f, hs) && Nc.Atom.is_there(x, hs), True{}, Nc.Atom.is_there(f, hs)}
+    case Fl.Code.apply{_, f, p}:
+      +t = Nc.Atom.is_there(f, hs) && Nc.Atom.is_there(p, hs)
+      Way{t, True{}, t}
+    case Fl.Code.jump{_, as}:
+      Way{Nc.Atoms.are_there(as, hs), True{}, True{}}
+    case Fl.Code.min{a, b}:
+      +t = Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs)
+      Way{t, False{}, t}
+    case Fl.Code.stuck{}:
+      Way{True{}, False{}, True{}}
+
+def Way.is_ok(w: Way) -> Bool:
+  match w:
+    case Way{_, _, ok}:
+      ok
+
+# whether a helper may enter the block b with a hole in the place of the value that its frame waits for
+def Block.is_quiet(b: Fl.Block) -> Bool:
+  match b:
+    case Fl.Block{_, _, n, c}:
+      Way.is_ok(Code.way(c, n, [0n]))
+
 def Frames.add(ok: Bool, u: Nat, b: Fl.Block, ws: List<&2, Nc.Rejoin>, t: Bt.BitTree<Entry>) -> Bt.BitTree<Entry>:
   match ok ws:
     case True{} Con{w, rest}:
@@ -108,7 +215,7 @@ def Frames.index(bs: List<&2, Fl.Block>, t: Bt.BitTree<Entry>) -> Bt.BitTree<Ent
       match b:
         case Fl.Block{f, Fl.Way.frame{}, _, _}:
           +u = Sl.Fn.num(f)
-          Frames.index(rest, Frames.add(Nt.Nat.fits(u), u, b, Block.sure(b, Nc.Block.waits(b, [0n])), t))
+          Frames.index(rest, Frames.add(Nt.Nat.fits(u) && Block.is_quiet(b), u, b, Block.sure(b, Nc.Block.waits(b, [0n])), t))
         case _:
           Frames.index(rest, t)
 
