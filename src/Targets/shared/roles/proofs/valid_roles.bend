@@ -47,18 +47,18 @@ def good(~limits: Cfg.Limits, +z: Rt.Layout, +fits: V.T(Lm.Layout.fits(z)), +st:
   %sel.more(~limits, ps, qs) : R.Good(R.Cat(Rt.Runtime.funs.of(z), Sl.Home.funs(~limits, st)), _)
   R.good(z, fits, Sl.Home.recode(Sl.Home.joined(~limits, st)), J.Parts.join(~limits, qp), Be.ok(~limits, Fs.Prog{st, qp}, ok))
 
-def law(~limits: Cfg.Limits, +z: Rt.Layout, +fits: V.T(Lm.Layout.fits(z)), p: Fs.Prog, +e: Cu.End, ok: V.T(Fs.Prog.is_ok(H.Prog.more(p, e)))) -> H.Law(~limits, z, p, e):
+def ordinary(~limits: Cfg.Limits, +z: Rt.Layout, +fits: V.T(Lm.Layout.fits(z)), p: Fs.Prog, +e: Cu.End, ok: V.T(Fs.Prog.is_ok(H.Prog.more(p, e)))) -> H.Law(~limits, z, p, e):
   match p ok:
     case Fs.Prog{+st, +ps} +ok:
       good(~limits, z, fits, st, ps, e, ok)
 
 def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Ss.Layout.role(memory))), +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(H.Prog.more(p, Cu.End.value{}))),
   +src: Rup.Source, +e: {Ma.Prog.main(~memory, ~limits, p) == Some{src} : Maybe<&2, Rup.Source>}) -> {Nt.Program.is_valid(Rup.Source.program(~memory, src), M.Depths(~limits, p)) == True{} : Bool}:
-  M.prog(~memory, ~limits, fine, p, law(~limits, Ss.Layout.role(memory), fits, p, Cu.End.value{}, ok), src, e)
+  M.prog(~memory, ~limits, fine, p, ordinary(~limits, Ss.Layout.role(memory), fits, p, Cu.End.value{}, ok), src, e)
 
 def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Ss.Layout.role(memory))), +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(H.Prog.more(p, Cu.End.call{}))),
   +src: Rup.Source, +e: {Wo.Prog.worker(~memory, ~limits, p) == Some{src} : Maybe<&2, Rup.Source>}) -> {Nt.Program.is_valid(Rup.Source.program(~memory, src), W.Depths(~limits, p)) == True{} : Bool}:
-  W.prog(~memory, ~limits, fine, p, law(~limits, Ss.Layout.role(memory), fits, p, Cu.End.call{}, ok), src, e)
+  W.prog(~memory, ~limits, fine, p, ordinary(~limits, Ss.Layout.role(memory), fits, p, Cu.End.call{}, ok), src, e)
 
 # In the memory of the WASM target
 # --------------------------------
