@@ -20,7 +20,7 @@
 # (Compiler/Facts/proofs/types_law.bend). So are the laws of the calls that run side by side: a fork needs both
 # (Compiler/Native/calls.bend), so does a pair (Compiler/Native/proofs/pair.bend), and what goes over to another machine is
 # enough (Targets/Pair/partner.bend). And a call of a WASM module that no pair watches runs as it did before there was a watcher
-# (Targets/Wasm/Model/proofs/ordinary.bend). The resident SPIR-V machine runs no step that writes where the pair does not let it (Targets/Spirv/Model/proofs/guard.bend).
+# (Targets/Wasm/Model/proofs/ordinary.bend). The resident SPIR-V machine runs no step that writes where the pair does not let it (Targets/Spirv/Model/proofs/guard.bend), so a slice keeps the other bytes (drive.bend there).
 
 import Base
 import ./Targets/Wasm/impl.bend as C
@@ -30,7 +30,7 @@ import ./Compiler/Native/proofs/calls.bend as CallProof
 import ./Compiler/Native/proofs/pair.bend as PairCallProof
 import ./Targets/Pair/proofs/partner.bend as OfferProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
-import ./Targets/Spirv/Model/proofs/guard.bend as GuardProof
+import ./Targets/Spirv/Model/proofs/drive.bend as DriveProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Targets/shared/proofs/reach.bend as ReachProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
