@@ -70,6 +70,16 @@ STATE
            Calls.at must say Passes; so must the end of Block.law. Told to lanescells.
    PROVEN  src/Targets/Spirv/Machine/proofs/host/walk.bend (592 of 592): between two states of a program with a host, with no input and no request on the way, each step is a turn (Turned) or the end of a dispatch
            (Gap: the machine keeps its variables, the host does nothing or grows a buffer, the machine loads them again). This is a) below.
+   PROVEN  src/Compiler/Native/proofs/hop.bend (610 of 610): run, the run of Native up to the first function that a jump goes on with, or to its end; the result is written as a word of Nt.Res (tail, done).
+           comes: a run that Passes g goes there from the function that comes first. last: Ins.run is this run, then the function that comes.
+   THE PLAN for the lemma of the walk: Link/proofs/ins.bend again with run of hop.bend in place of Ins.run for the function of the lane, and exec.fn as it is for each call inside. Its result `returns` becomes
+           "before the first instruction of the function that comes, or before the return". Then over the functions of a turn with comes.
+   MISSING IN THE TEXT OF Turns.law AND Quits.law (no counterexample was run; read in the texts, 2026-12-31):
+           1. The answers of the host. The oks of Native are given, and the walk has some answers (Host.puts is free in each step). So the walk that the law gives may be another one than that of the lane. Way: as ExecOut of
+              ins.bend: for the answers of the host there are oks so that the run of Native with them is this walk.
+           2. The code. No premise says that the buffer 3 of v has the code of the program (Env.pe of ins.bend says it for the link).
+           3. A lane other than the first one: its Native has max = the pages of its piece. Link/proofs has max = the most of the host. With most = the pages of the buffer both refuse; the flat arrays are the open point.
+           4. The control of v is one slice. Fr.Room and Lo.Big ask for whole pages: workroom has this and the caller below a lane (Floor).
    WAY     Link/proofs has the run of one lane as steps of the host (Md.Steps), with ExecOut in ins.bend. Between the two:
            a) a step of the host is a turn, or the end of a dispatch and the answer of the host (Host.puts must let the words 6 to 10 change: asked of lanescells); turn_same.bend: the other variables do not matter;
            b) a lane is at sp = 1 and has no caller below it that the state knows: Fr.Calls asks for one;
