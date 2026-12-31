@@ -38,7 +38,7 @@ def told.of(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: G.Homes(),
       Unit{}
 
 def told.good(~limits: Cfg.Limits, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), good: St.Run.good(~limits, Ro.Run{q, p, i, rs})) -> Me.Told(Ro.Run{q, p, i, rs}):
-  (+n, (+ds, (+hs, (+r, (+ok, +eq))))) = good
+  (+n, (+ds, (+hs, (+r, (+ok, (+eq, _)))))) = good
   %Equal.sym(Fs.Prog, q, Pr.Book.prog(~limits, n, ds, hs), eq) : Me.Told(Ro.Run{_, p, i, rs})
   +t => +n1 => +m => +k => +j => +us => +asked => +h =>
     told.of(~limits, n, ds, hs, ok, p, r, i, rs, t, n1, m, k, j, us, asked, h, F.Turn(m, Fs.Prog.blocks(Pr.Book.prog(~limits, n, ds, hs)), k, j), {==})
@@ -81,7 +81,7 @@ def ends.of(+q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), +tr: Sn.Sess
   (b, end.of(b, q, p, i, rs, tr, f))
 
 def ends.good(~limits: Cfg.Limits, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), good: St.Run.good(~limits, Ro.Run{q, p, i, rs}), +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Ends(q, p, i, rs):
-  (+n, (+ds, (+hs, (+r, (+ok, +eq))))) = good
+  (+n, (+ds, (+hs, (+r, (+ok, (+eq, _)))))) = good
   %Equal.sym(Fs.Prog, q, Pr.Book.prog(~limits, n, ds, hs), eq) : Ends(_, p, i, rs)
   ends.of(Pr.Book.prog(~limits, n, ds, hs), p, i, rs, tr, G.back(~limits, n, ds, hs, ok, p, r, i, rs, ns, tr, gives))
 
