@@ -20,17 +20,16 @@ C5, ENOUGH MEMORY WITH MANY LANES, AND WHAT Host.law NEEDS. Track codec, 2026-12
    after Back.go         the pages that the host gave stay (28, Pages.used, Pages.all), so nothing is asked twice. The registers and the call are those of a state just after a collection.
    wrap of 32 bits       Pieces.want adds 131071 to an address. Near 2^32 this could come to a small number, but then the test only starts a collection, which asks for its own memory; Pieces.make tests again after it.
 
-3. WHAT E MUST SAY (proposal for the premise Memory of X2)
-   E1 (state)   in N.State, for the first lane: ground = 0 -> Gc.Lim.fits holds of its registers in a state just collected, with the bound w of live words of run_memory.bend (each state of Flow, not only the collections of one lane).
-   E2 (state)   ground > 0 -> the words from Old to ground, and the 6 words of At.back, are as they were when it was set, and Lim.fits holds of the saved registers.
-   E3 (step)    a dispatch that ends with status 5 has ground = 0 at its end.
-   E4           from E1, need <= memory and an open driver: with ground = 0 no request of the collector is refused. This is the law of one lane (gc_kept.bend: collect, enter, alloc from ANY state with Heap and Lim.fits).
-   E1 is needed after a collection that one lane would not make (Pieces.want): gc_kept gives Lim.fits after each collection, so this is the same lemma. E2 is new, and it is the work: no lane writes below ground.
+3. WHAT E STILL NEEDS, against the state of wip/lanescells c12aada3d (lanes_now.bend). Read, not judged here
+   HAS A TEXT THERE  E2 (state): Check.now. ground = 0 when there is no checkpoint; else ground = b, the words of the checkpoint are those of a tight state h of the call, and all lanes have their memory from b on (Check.kept, Spaces.past).
+                     m = 0: Halted.at says that the word behind the words of the call is 0, 0. So a stop that asks for words is refused by the solver, when Lane.law is proven with this text.
+   NO TEXT YET       E1 (state): with ground = 0 the registers of the first lane have Gc.Lim.fits for a bound w of the live words of the program, and so has h of Check.at. Ss.Here.tight does not say it (it is about places, not about need).
+                     w comes from run_memory.bend for each state of Flow. It must be in the state, or a second clause beside it, as only the first lane has it, and only while it runs the program itself.
+                     E3 (step): a dispatch that leaves the status 5 has ground = 0 before it and after it (Asked of G).
+                     E4: from E1, Spirv.need <= memory and an open driver, no request of the first lane with ground = 0 is refused. gc_kept.bend has it for one lane (collect, enter, alloc from any state with Heap and Lim.fits).
    E says nothing of progress: after Back.go the turn runs again from the checkpoint, once in a turn, so the number of P must fall there (Mode.off before the steps of Flow).
 
-4. Host.law, WHAT THE TEXTS HAVE
-   The steps of the host commute with settle already: Machine/proofs/host/settle.bend, laws control, with_control, said, put, grow.
-   Status 0, 3, 4: enough is that the buffers w which the next dispatch starts with are N.Host.puts of the buffers v of the last one (then N.Steps gets one step more). It needs of v, and nothing says it yet:
-     the size of the buffers 1 and 2 is a multiple of 16384 words, and at most 65535 pages. Spirv.with_pages writes pages * 16384 also after a refusal: from another size it would cut the buffer, and N.Longer were false.
-   Status 1: N.Host.puts does not cover it (F1 of link3), so it belongs to Solo.
-   Status 2, 5, 6 end the run. Status 7 comes only from the first module.
+4. Host.law: PROVEN for the status 0, 3 and 4. Build/proofs/lanes_host.bend, 1000 of 1000.
+   puts: what the next dispatch starts with is N.Host.puts of what the last one left. whole: the buffers 1 and 2 keep whole pages. said: the word 4 answers. open: the word 0 is 0. acts: Spirv.grow of the model is such a step, granted or refused.
+   Its premise Whole(bs, 1), Whole(bs, 2) goes into Fits of lanes_main.bend (decided); it holds of R.Bs() of lanes_real_offer.bend (judged). lanescells is asked who writes it.
+   The steps of the host commute with settle: Machine/proofs/host/settle.bend. Status 1 belongs to Solo (F1 of link3). Status 2, 5, 6 end the run. Status 7 comes only from the first module.

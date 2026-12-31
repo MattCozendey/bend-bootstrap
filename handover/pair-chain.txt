@@ -1,4 +1,4 @@
-THE CHAIN OF THE PAIR, from the two laws down to the leaves. Track codec, 2026-12-31, from the heads of 15:00.
+THE CHAIN OF THE PAIR, from the two laws down to the leaves. Track codec, 2026-12-31, from the heads of 15:00. NEWS at 15:32: A, B and S are CLOSED with no premise (wip/w37 0b59c28c: main_here.bend main, work_here.bend wasm and spirv). Open are only C and D.
 Marks: CLOSED a def with no premise (track in brackets when it is not on wip/w34 63fe19c6). JOIN all below it is closed, the def that puts it together is missing. OPEN not proven, with its owner. FALSE as stated.
 "Found": by our solver in a small book, unless a whole book is named. The marks of other tracks are taken from their own notes and commits. Run here: only the case of F1.
 R = src/Targets/shared/roles/proofs, L = src/Targets/Pair/proofs/link, Q = src/Targets/Pair/proofs

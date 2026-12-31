@@ -1,7 +1,7 @@
 # A pair of modules is right
 # ==========================
 #
-# The two statements of ../right.bend, from what is left of the roles and of the link: roles_right.bend gives the roles, pair_right.bend the pair.
+# The two statements of ../right.bend, from what is left of the link and of the coordinator. The roles are right: main_here.bend, work_here.bend, roles_right.bend. pair_right.bend gives the pair.
 # A function is used once, and a run of any length needs each law again. So the laws come as often as asked: when they are closed defs, a Stock is a recursion on its number.
 
 import Base
@@ -9,9 +9,8 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Flow/spec.bend as Fs
 import ../../shared/target.bend as T
-import ../../shared/roles/proofs/steps.bend as Sp
-import ../../Wasm/tuning.bend as Wt
-import ../../Spirv/tuning.bend as St
+import ../../shared/roles/proofs/main_here.bend as Mh
+import ../../shared/roles/proofs/work_here.bend as Wh
 import ../make.bend as M
 import ../right.bend as R
 import ./roles_right.bend as Rr
@@ -25,7 +24,7 @@ def MB() -> Data:
 
 # what is left for one use
 def Wasm.Laws() -> Type:
-  Sp.Main.law(~Wt.layout(), ~Wt.limits()) & Sp.Work.law(~Wt.layout(), ~Wt.limits()) & Pr.Wasm.exact() & Pr.Wasm.pair()
+  Pr.Wasm.exact() & Pr.Wasm.pair()
 
 def Wasm.Stock(k: Nat) -> Type:
   match k:
@@ -34,8 +33,7 @@ def Wasm.Stock(k: Nat) -> Type:
 
 def wasm.base(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +a: T.Bytes(), +b: T.Bytes(),
   +e: {M.Wasm.main(M.Book.prog(n, ds)) == Some{a} : MB()}, +h: {M.Wasm.helper(M.Book.prog(n, ds)) == Some{b} : MB()}, z: Wasm.Laws()) -> Pr.Wasm.Base(a, b, M.Book.prog(n, ds), p):
-  (main, (work, (exact, pair))) = z
-  (Rr.wasm.main(n, p, ds, read, few, a, e, main), (Rr.wasm.helper(n, p, ds, read, few, b, h, work), (exact, pair)))
+  (Rr.wasm.main(n, p, ds, read, few, a, e, Mh.main()), (Rr.wasm.helper(n, p, ds, read, few, b, h, Wh.wasm()), z))
 
 def wasm.many(k: Nat, +n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +a: T.Bytes(), +b: T.Bytes(),
   +e: {M.Wasm.main(M.Book.prog(n, ds)) == Some{a} : MB()}, +h: {M.Wasm.helper(M.Book.prog(n, ds)) == Some{b} : MB()}, z: Wasm.Stock(k)) -> Pr.Wasm.Many(a, b, M.Book.prog(n, ds), p, k):
@@ -63,7 +61,7 @@ def wasm(z1: Wasm.All(), z2: Wasm.All(), z3: Wasm.All(), z4: Wasm.All()) -> R.Wa
 
 # what is left for one use
 def Spirv.Laws() -> Type:
-  Sp.Main.law(~Wt.layout(), ~Wt.limits()) & Sp.Work.law(~St.layout(), ~St.limits()) & Pr.Spirv.exact() & Pr.Spirv.pair()
+  Pr.Spirv.exact() & Pr.Spirv.pair()
 
 def Spirv.Stock(k: Nat) -> Type:
   match k:
@@ -72,8 +70,7 @@ def Spirv.Stock(k: Nat) -> Type:
 
 def spirv.base(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +a: T.Bytes(), +b: T.Bytes(),
   +e: {M.Wasm.main(M.Book.prog(n, ds)) == Some{a} : MB()}, +h: {M.Spirv.helper(M.Book.prog(n, ds)) == Some{b} : MB()}, z: Spirv.Laws()) -> Pr.Spirv.Base(a, b, M.Book.prog(n, ds), p):
-  (main, (work, (exact, pair))) = z
-  (Rr.wasm.main(n, p, ds, read, few, a, e, main), (Rr.spirv.helper()(n)(p)(ds)(read)(few)(b)(h)(work), (exact, pair)))
+  (Rr.wasm.main(n, p, ds, read, few, a, e, Mh.main()), (Rr.spirv.helper()(n)(p)(ds)(read)(few)(b)(h)(Wh.spirv()), z))
 
 def spirv.many(k: Nat, +n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +a: T.Bytes(), +b: T.Bytes(),
   +e: {M.Wasm.main(M.Book.prog(n, ds)) == Some{a} : MB()}, +h: {M.Spirv.helper(M.Book.prog(n, ds)) == Some{b} : MB()}, z: Spirv.Stock(k)) -> Pr.Spirv.Many(a, b, M.Book.prog(n, ds), p, k):
