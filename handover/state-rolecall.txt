@@ -32,3 +32,8 @@ FAULT 1 (2026-12-31): Read.call (worker.bend) goes WRONG at each offer of one va
   Shown in handover/try_call.bend: copy it to src/Targets/shared/roles/proofs/zz_try.bend, then `bash handover/tools/ask2.sh zz_try`. c.head, c.wrong: found. t1, t4, t5: refused.
   NOT repaired. A way that a scratch copy there shows right on the same rows (n1 to n5): Parts.tests gives the pointer to the bottom frame, not none, when there is no such frame, and Read.call tests it
   with Test.ptr, which a header takes. Code.part has no other caller.
+
+STATEMENT (task 1): proofs/call_spec.bend (forms) and proofs/call_laws.bend (the law call.read, OPEN, imported by nothing). Its types pass our solver. With the code of today it is FALSE (fault 1).
+PLAN (task 2): make the finished reader proof general instead of a copy. In read_*.bend: Ctx.x becomes a B.Item (a value or a call); a hole on the stack is the word opq (St.Stk); Gd.Stack.ok lets a hole
+  through and a call count by its values. A call on the stack stays there, so a row with a word after the offer means nothing: only the last word can be an offer. Everything up to the word of the offer
+  does not depend on the repair. At the offer: the cell starts at s - 1, so the stack must start past the room for the cells (C.Room), and the bound for hp is n + s, not n + hp.
