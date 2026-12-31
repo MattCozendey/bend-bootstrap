@@ -60,16 +60,20 @@ def Rounds() -> Data:
 def Grants() -> Data:
   List<&2, Maybe<&2, Nat>>
 
+# k steps from vs and v to ws and w. Each word that a turn of them touches is one that Touch.may of ../../Machine/proofs/may.bend allows
+def Way(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +ev: I.Env, +ws: Hw.Vs(), +w: Mm.Buffers) -> Data:
+  K.P2(Hw.Walk(k, vs, v, I.Env.most(ev), ws, w), {May.Steps.may(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == True{} : Bool})
+
 # k steps from vs and v bring the machine before the first instruction of the function f, with its words and the memory st. gs2: the answers that are left
-def Comes(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: I.Env, +st: I.St) -> Data:
+def Comes(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: I.Env, +st: I.St) -> Data:
   Sigma<&2, &2, Mm.Buffers, m => Sigma<&2, &2, Bool, up => Sigma<&2, &2, U32, left => Sigma<&2, &2, Lv.Other, o => Sigma<&2, &2, Bool, bank => Sigma<&2, &2, U32, at_f =>
-    K.P2(Hw.Walk(k, vs, v, I.Env.most(ev), Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m),
+    K.P2(Way(k, vs, v, b, ts, gs, ev, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m),
       K.P2(Bl.Same3(v, m), K.P2(Re.Place.at(I.Env.n(ev), f, at_f), H.SI(ev, H.Cal{}, bank, us, st, m))))>>>>>>
 
 # they bring it before the return of the word w, in the function f
-def Returns(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +w: Nt.Wd, +ev: I.Env, +st: I.St) -> Data:
+def Returns(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +w: Nt.Wd, +ev: I.Env, +st: I.St) -> Data:
   Sigma<&2, &2, Mm.Buffers, m => Sigma<&2, &2, Bool, up => Sigma<&2, &2, U32, left => Sigma<&2, &2, Lv.Other, o => Sigma<&2, &2, Bool, bank => Sigma<&2, &2, U32, pc => Sigma<&2, &2, Nt.Fn, f => Sigma<&2, &2, List<&2, Nt.Wd>, us => Sigma<&2, &2, U32, kc => Sigma<&2, &2, Cd.Ref, re => Sigma<&2, &2, List<&2, Cd.Instr>, xs =>
-    K.P2(Hw.Walk(k, vs, v, I.Env.most(ev), Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m),
+    K.P2(Way(k, vs, v, b, ts, gs, ev, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m),
       K.P2(Bl.Same3(v, m), K.P2(H.SI(I.Env.at(ev, f), H.Cal{}, bank, us, st, m), K.P2(Bl.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(I.Env.at(ev, f)), m, pc, kc),
         Ct.RefHolds(re, I.Env.n(I.Env.at(ev, f)), w, m, Fr.Fp(1n, I.Env.top(ev), bank))))))>>>>>>>>>>>
 
@@ -77,12 +81,12 @@ def Returns(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +w: Nt.Wd, +ev: I.Env, +st: I
 def Fails(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +most: U32) -> Data:
   Sigma<&2, &2, Hw.Vs(), ws => Sigma<&2, &2, Mm.Buffers, m => Sigma<&2, &2, Nat, b => Sigma<&2, &2, Md.Rest, r => K.P2(Hw.Walk(k, vs, v, most, ws, m), {Md.Step(Md.Cfg.on{ws, m, b, r}, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>>>>
 
-def Ends(a: Wk.Aim, +vs: Hw.Vs(), +v: Mm.Buffers, +ev: I.Env) -> Data:
+def Ends(a: Wk.Aim, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +ev: I.Env) -> Data:
   match a:
     case Wk.Aim.stop{P.Stop{_, +f, +us, Nt.State{+w2, +g2, +p2, _, _}}}:
-      Sigma<&2, &2, Nat, k => K.P2(L.Le(1n, k), Comes(k, vs, v, f, us, ev, I.St{w2, g2, p2}))>
+      Sigma<&2, &2, Nat, k => K.P2(L.Le(1n, k), Comes(k, vs, v, b, ts, gs, f, us, ev, I.St{w2, g2, p2}))>
     case Wk.Aim.last{+w, Nt.State{+w2, +g2, +p2, _, _}}:
-      Sigma<&2, &2, Nat, k => Returns(k, vs, v, w, ev, I.St{w2, g2, p2})>
+      Sigma<&2, &2, Nat, k => Returns(k, vs, v, b, ts, gs, w, ev, I.St{w2, g2, p2})>
     case Wk.Aim.trap{}:
       Sigma<&2, &2, Nat, k => Fails(k, vs, v, I.Env.most(ev))>
 
@@ -91,17 +95,18 @@ def Begin(+ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs:
   I.Mch{Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), v, gs}
 
 def steps(+k: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +ws: Hw.Vs(), +w: Mm.Buffers, +b2: Nat, +ts2: Rounds(), +gs2: Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()},
-  h: {Sure.Steps(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, I.Env.xs(ev), I.Env.qs(ev)}} : Md.Cfg}) -> Hw.Walk(k, vs, v, I.Env.most(ev), ws, w):
-  Hw.walk(k, I.Env.most(ev), vs, v, b, ts, gs, I.Env.qs(ev), ws, w, b2, ts2, gs2, May.free(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), {==},
-    (%hx : {Sure.Steps(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, _, I.Env.qs(ev)}} : Md.Cfg}; h)))
+  +h: {Sure.Steps(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, I.Env.xs(ev), I.Env.qs(ev)}} : Md.Cfg}) -> Way(k, vs, v, b, ts, gs, ev, ws, w):
+  (Hw.walk(k, I.Env.most(ev), vs, v, b, ts, gs, I.Env.qs(ev), ws, w, b2, ts2, gs2, May.free(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), {==},
+    (%hx : {Sure.Steps(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, _, I.Env.qs(ev)}} : Md.Cfg}; h))),
+   May.sure.may(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), (%Equal.sym(Md.Cfg, Sure.Steps(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)), Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, I.Env.xs(ev), I.Env.qs(ev)}}, h) : May.Sound(_); {==})))
 
 def ends.stop(+f: Nt.Fn, +us: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, h: Wk.Reached(f, us, ev, st, Begin(ev, vs, v, b, ts, gs))) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(1n, k), Comes(k, vs, v, f, us, ev, st))>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(1n, k), Comes(k, vs, v, b, ts, gs, f, us, ev, st))>:
   (+k, (+m, (+gs2, (hk, (s3, (_, (+bank, (+at_f, (pl, (si, (+up, (+left, (+b2, (+ts2, ((+o, ec), _))))))))))))))) = h
   (k, (hk, (m, (up, (left, (o, (bank, (at_f, (steps(k, ev, vs, v, b, ts, gs, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m, b2, ts2, gs2, hx, ec), (s3, (pl, si)))))))))))
 
 def ends.last(+w: Nt.Wd, +st: I.St, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, h: Wk.Finished(w, ev, st, Begin(ev, vs, v, b, ts, gs))) ->
-  Sigma<&2, &2, Nat, k => Returns(k, vs, v, w, ev, st)>:
+  Sigma<&2, &2, Nat, k => Returns(k, vs, v, b, ts, gs, w, ev, st)>:
   (+k, (+m, (+gs2, (+f, (s3, (_, (+bank, (+us, (+pc, (+kc, (+re, (+xs, (si, (bl, (rh, (+up, (+left, (+b2, (+ts2, ((+o, ec), _)))))))))))))))))))) = h
   (k, (m, (up, (left, (o, (bank, (pc, (f, (us, (kc, (re, (xs, (steps(k, ev, vs, v, b, ts, gs, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m, b2, ts2, gs2, hx, ec), (s3, (si, (bl, rh))))))))))))))))
 
@@ -121,7 +126,7 @@ def ends.trap(+ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), 
     May.free(1n, Md.Cfg.on{ws, w, b2, r}, most, stop, {==}, (%on : {Sure.Step(_, most) == stop : Md.Cfg};
       (%Sp.steps.succ(j, c0, most) : {_ == stop : Md.Cfg}; (%ek : {Sure.Steps(_, c0, most) == stop : Md.Cfg}; fin))))))))))
 
-def ends(a: Wk.Aim, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, h: Wk.Got(a, ev, Begin(ev, vs, v, b, ts, gs))) -> Ends(a, vs, v, ev):
+def ends(a: Wk.Aim, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, h: Wk.Got(a, ev, Begin(ev, vs, v, b, ts, gs))) -> Ends(a, vs, v, b, ts, gs, ev):
   match a:
     case Wk.Aim.stop{P.Stop{_, +f, +us, Nt.State{+w2, +g2, +p2, _, _}}}:
       ends.stop(f, us, I.St{w2, g2, p2}, ev, vs, v, b, ts, gs, hx, h)
@@ -131,12 +136,12 @@ def ends(a: Wk.Aim, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Roun
       ends.trap(ev, vs, v, b, ts, gs, hx, h)
 
 def follows.of(+nf: Nat, +ev: I.Env, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), h: Wk.Walks(nf, c, us, st, ev, Begin(ev, vs, v, b, ts, gs))) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, ev))>:
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, b, ts, gs, ev))>:
   (+oks, (ho, go)) = h
   (oks, (ho, +a => t => ends(a, ev, vs, v, b, ts, gs, hx, go(a)(t))))
 
 # FACT follows: see the top of the file
 def follows(+nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(),
   +pe: I.Env.pe(ev, v), +e: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, h: H.Comes(f, us, ev, st, v, gs, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)))) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, ev))>:
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, b, ts, gs, ev))>:
   follows.of(nf, ev, hx, us, c, st, vs, v, b, ts, gs, Wk.walk(nf, ev, hm)(f)(us)(c)(st)(Begin(ev, vs, v, b, ts, gs))(pe)(e)(h))

@@ -20,9 +20,9 @@ def Vs() -> Data:
 def MS() -> Data:
   Maybe<&2, Me.St>
 
-# what the host does with the buffers m: nothing, or it grows the buffer a
+# what the host does with the buffers m: the word 0 of control is 0, and it does nothing; or it is 4, and the host grows the buffer that the word 3 names
 def Host(+m: Mm.Buffers, +most: U32, +u: Mm.Buffers) -> Data:
-  Sigma<&2, &2, Bool, b => Bool.pick(Data, b, {u == m : Mm.Buffers}, Sigma<&2, &2, U32, a => Sigma<&2, &2, U32, n => Sigma<&2, &2, Maybe<&2, Nat>, x => {Sv.Spirv.grow(m, a, n, x, most) == Some{u} : Maybe<&2, Mm.Buffers>}>>>)>
+  Sigma<&2, &2, Bool, b => Bool.pick(Data, b, K.P2({Sv.Spirv.control(m, 0) == 0 : U32}, {u == m : Mm.Buffers}), K.P2({Sv.Spirv.control(m, 0) == 4 : U32}, Sigma<&2, &2, U32, n => Sigma<&2, &2, Maybe<&2, Nat>, x => {Sv.Spirv.grow(m, Sv.Spirv.control(m, 3), n, x, most) == Some{u} : Maybe<&2, Mm.Buffers>}>>))>
 
 # the end of a dispatch with the variables vs and the buffers v, and the start of the next one, of 1 + t turns
 def Gap(+vs: Vs(), +v: Mm.Buffers, +most: U32, +ws: Vs(), +w: Mm.Buffers) -> Data:
@@ -91,11 +91,11 @@ def ask.good(+u: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<
   +t = Sv.Spirv.turn(ts)
   next.if(U32.is_eq(Sv.Spirv.control(u, 1), 0), u, t, 1n+t, Md.Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, Nil{}, Con{x, q}}, vs, v, most, q, +us => +w => l => ({==}, (False{}, (x, {==}))))
 
-def pages.good(g: Maybe<&2, Mm.Buffers>, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +vs: Vs(), +v: Mm.Buffers, +most: U32, +q: Md.Bytes(), +xs: Vs(), +m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +e: {Sv.Spirv.grow(m, a, n, x, most) == g : Maybe<&2, Mm.Buffers>}, +z: {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, v) == Some{Me.St{xs, m}} : MS()}) ->
+def pages.good(g: Maybe<&2, Mm.Buffers>, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +vs: Vs(), +v: Mm.Buffers, +most: U32, +q: Md.Bytes(), +xs: Vs(), +m: Mm.Buffers, +n: U32, +x: Maybe<&2, Nat>, +o: {Sv.Spirv.control(m, 0) == 4 : U32}, +e: {Sv.Spirv.grow(m, Sv.Spirv.control(m, 3), n, x, most) == g : Maybe<&2, Mm.Buffers>}, +z: {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, v) == Some{Me.St{xs, m}} : MS()}) ->
   Good(Md.Next.if(g, Md.Rest{ts, gs, Nil{}, q}), vs, v, most, q):
   match g:
     case Some{+u}:
-      next.good(u, ts, gs, vs, v, most, q, xs, m, z, (False{}, (a, (n, (x, e)))))
+      next.good(u, ts, gs, vs, v, most, q, xs, m, z, (False{}, (o, (n, (x, e)))))
     case None{}:
       Unit{}
 
@@ -114,18 +114,18 @@ def said.good(o: Maybe<&2, List<&2, Word(8n)>>, +u: Mm.Buffers, +ts: List<&2, Sv
       Unit{}
 
 # the host serves the status s. The model has one case for all numbers past 6; here each has its case by its lowest bit past the first three, since the checker does not split a number by itself
-def serve.good(s: U32, +a: U32, +n: U32, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +vs: Vs(), +v: Mm.Buffers, +most: U32, +q: Md.Bytes(), +xs: Vs(), +m: Mm.Buffers, +z: {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, v) == Some{Me.St{xs, m}} : MS()}) -> Good(Md.Serve(s, m, a, n, Md.Rest{ts, gs, Nil{}, q}, most), vs, v, most, q):
+def serve.good(s: U32, +n: U32, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +vs: Vs(), +v: Mm.Buffers, +most: U32, +q: Md.Bytes(), +xs: Vs(), +m: Mm.Buffers, +z: {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, v) == Some{Me.St{xs, m}} : MS()}, +o: {Sv.Spirv.control(m, 0) == s : U32}) -> Good(Md.Serve(s, m, Sv.Spirv.control(m, 3), n, Md.Rest{ts, gs, Nil{}, q}, most), vs, v, most, q):
   match s:
     case 0:
-      next.good(m, ts, gs, vs, v, most, q, xs, m, z, (True{}, {==}))
+      next.good(m, ts, gs, vs, v, most, q, xs, m, z, (True{}, (o, {==})))
     case 1:
       Unit{}
     case 2:
-      halt.good(Sv.Spirv.said(m, a, n), Md.Rest{ts, gs, Nil{}, q}, vs, v, most, q)
+      halt.good(Sv.Spirv.said(m, Sv.Spirv.control(m, 3), n), Md.Rest{ts, gs, Nil{}, q}, vs, v, most, q)
     case 3:
-      said.good(Sv.Spirv.said(m, a, n), m, ts, gs, vs, v, most, q)
+      said.good(Sv.Spirv.said(m, Sv.Spirv.control(m, 3), n), m, ts, gs, vs, v, most, q)
     case 4:
-      pages.good(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), vs, v, most, q, xs, m, a, n, Sv.Spirv.answer(gs), {==}, z)
+      pages.good(Sv.Spirv.grow(m, Sv.Spirv.control(m, 3), n, Sv.Spirv.answer(gs), most), ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), vs, v, most, q, xs, m, n, Sv.Spirv.answer(gs), o, {==}, z)
     case 5:
       Unit{}
     case 6:
@@ -600,7 +600,7 @@ def serve.good(s: U32, +a: U32, +n: U32, +ts: List<&2, Sv.Spirv.Round>, +gs: Lis
 def over.good(s: MS(), +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +vs: Vs(), +v: Mm.Buffers, +most: U32, +q: Md.Bytes(), +e: {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, v) == s : MS()}) -> Good(Md.Over(s, Md.Rest{ts, gs, Nil{}, q}, most), vs, v, most, q):
   match s:
     case Some{Me.St{+xs, +m}}:
-      serve.good(Sv.Spirv.control(m, 0), Sv.Spirv.control(m, 3), Sv.Spirv.control(m, 4), ts, gs, vs, v, most, q, xs, m, e)
+      serve.good(Sv.Spirv.control(m, 0), Sv.Spirv.control(m, 4), ts, gs, vs, v, most, q, xs, m, e, {==})
     case None{}:
       Unit{}
 
@@ -813,3 +813,28 @@ def walk.to(k: Nat, +most: U32, +c: Md.Cfg, +y: {is_on(c) == True{} : Bool}, +ws
 def walk(+k: Nat, +most: U32, +vs: Vs(), +v: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +q: Md.Bytes(), +ws: Vs(), +w: Mm.Buffers, +b2: Nat, +ts2: List<&2, Sv.Spirv.Round>, +gs2: List<&2, Maybe<&2, Nat>>,
   +h: {Md.Steps(k, Start(vs, v, b, ts, gs, q), most) == Start(ws, w, b2, ts2, gs2, q) : Md.Cfg}) -> Walk(k, vs, v, most, ws, w):
   walk.to(k, most, Start(ws, w, b2, ts2, gs2, q), {==}, ws, w, {==}, {==}, vs, v, b, ts, gs, q, h, {==})
+
+# What the machine asks on such a way
+# -----------------------------------
+
+def Asked(+m: Mm.Buffers) -> Data:
+  Either<&2, &2, {Sv.Spirv.control(m, 0) == 0 : U32}, K.P2({Sv.Spirv.control(m, 0) == 4 : U32}, {U32.is_lt(Sv.Spirv.control(m, 3), 3) == True{} : Bool})>
+
+def lt.of(b: Bool, +x: Maybe<&2, Mm.Buffers>, +u: Mm.Buffers, h: {Bool.pick(Maybe<&2, Mm.Buffers>, b, x, None{}) == Some{u} : Maybe<&2, Mm.Buffers>}) -> {b == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      K.none.some(Mm.Buffers, {False{} == True{} : Bool}, u, h)
+
+def asked.if(b: Bool, +m: Mm.Buffers, +most: U32, +u: Mm.Buffers, h: Bool.pick(Data, b, K.P2({Sv.Spirv.control(m, 0) == 0 : U32}, {u == m : Mm.Buffers}), K.P2({Sv.Spirv.control(m, 0) == 4 : U32}, Sigma<&2, &2, U32, n => Sigma<&2, &2, Maybe<&2, Nat>, x => {Sv.Spirv.grow(m, Sv.Spirv.control(m, 3), n, x, most) == Some{u} : Maybe<&2, Mm.Buffers>}>>))) -> Asked(m):
+  match b h:
+    case True{} Tuple{o, _}:
+      Inl{o}
+    case False{} Tuple{o, Tuple{+n, Tuple{+x, g}}}:
+      Inr{(o, lt.of(U32.is_lt(Sv.Spirv.control(m, 3), 3), Maybe.map(&2, Mm.Buffer, Mm.Buffers, +b => Sv.Spirv.with_pages(m, Sv.Spirv.control(m, 3), b, Sv.Spirv.grown(x, Sv.Spirv.pages(b), n, most)), Mm.Buffers.at(m, Sv.Spirv.control(m, 3))), u, g))}
+
+# LEMMA asked: between two such states the machine asks for nothing (0), or for pages (4) of one of the buffers 0, 1 and 2
+def asked(+m: Mm.Buffers, +most: U32, +u: Mm.Buffers, h: Host(m, most, u)) -> Asked(m):
+  (+b, k) = h
+  asked.if(b, m, most, u, k)
