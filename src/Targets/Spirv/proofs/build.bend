@@ -27,7 +27,7 @@ import ../../shared/proofs/build.bend as Sbu
 def Progs(+ds: List<&2, Bk.Def>, -P: Sbu.Bytes() -> Type) -> Type:
   @+n: Nat -> @+hs: List<&2, Nt.Home> -> @+hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs) -> @+most: U32 -> @+v: Sbu.Bytes() ->
     @+made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most) == Some{v} : Maybe<&2, List<&2, Word(8n)>>} ->
-    @+w: Sbu.Bytes() -> @+coded: Cdd.Coded(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), w) ->
+    @+w: Sbu.Bytes() -> @+coded: Cdd.Coded<Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), w> ->
     @lim: ({most == Sb.Locals.few() : U32} | {n == 0n : Nat}) ->
     P(w)
 

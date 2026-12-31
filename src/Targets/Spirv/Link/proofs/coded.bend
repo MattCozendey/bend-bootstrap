@@ -54,13 +54,14 @@ def placed.of(+top: U32, +tail: Bodies(), +w: Bytes(), m: Rl.Moved(top, tail, w)
   (ordered, (order, (gaps, (placed, (ep, (code, (ec, (ef, ew)))))))) = m
   (ordered, (order, (gaps, (placed, (ep, (code, (ec, (ef, ew))))))))
 
-# the bytes w are the fresh program of c, or that program moved
-def Coded(+c: Rp.Source, +w: Bytes()) -> Data:
-  Sigma<&2, &2, U32, most => Either<&2, &2, {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, Bytes()>},
-    Sigma<&2, &2, Bytes(), v => K.P2({Ls.Source.bytes(c, most) == Some{v} : Maybe<&2, Bytes()>}, Placed(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n)), Con{Turn(), Ls.Source.bodies(c)}, w))>>>
+# the bytes w are the fresh program of c, or that program moved. v: the fresh one. A type of its own, and no name for a
+# pair, so that nothing looks into the program c where the type is written
+type Coded<-c: Rp.Source, -w: Bytes()> is Data:
+  Coded.fresh{most: U32, made: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, Bytes()>}}
+  Coded.moved{most: U32, v: Bytes(), made: {Ls.Source.bytes(c, most) == Some{v} : Maybe<&2, Bytes()>}, placed: Placed(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n)), Con{Turn(), Ls.Source.bodies(c)}, w)}
 
-def fresh(-c: Rp.Source, +most: U32, -w: Bytes(), made: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, Bytes()>}) -> Coded(c, w):
-  (most, Inl{made})
+def fresh(-c: Rp.Source, +most: U32, -w: Bytes(), made: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, Bytes()>}) -> Coded<c, w>:
+  Coded.fresh{most, made}
 
 # The code of a moved program
 # ---------------------------
@@ -172,16 +173,10 @@ def moved.prog(+c: Rp.Source, +ds: List<&2, Nat>, +most: U32, +v: Bytes(), +w: B
             +ht8 => hlocs => +ht24 => hlfit => hdist => _ =>
               moved.regs(c, ds, w, regs, Lk.Bodies.top(Ls.Source.bodies(c), 8n), {==}, eregs, valid, ht8, hlocs, ht24, hlfit, hdist, p))))
 
-def compiled.if(+c: Rp.Source, +ds: List<&2, Nat>, +w: Bytes(), +most: U32, +valid: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
-  h: Either<&2, &2, {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, Bytes()>},
-    Sigma<&2, &2, Bytes(), v => K.P2({Ls.Source.bytes(c, most) == Some{v} : Maybe<&2, Bytes()>}, Placed(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n)), Con{Turn(), Ls.Source.bodies(c)}, w))>>) -> Ss.CompiledProg(c, ds, w):
-  match h:
-    case Inl{made}:
-      Ss.compiled.prog.of(c, ds, most, w, valid, made)
-    case Inr{Tuple{+v, Tuple{made, +p}}}:
-      moved.prog(c, ds, most, v, w, valid, made, p)
-
 # FACT: so is each program that Coded speaks of
-def compiled(+c: Rp.Source, +ds: List<&2, Nat>, +w: Bytes(), +valid: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, h: Coded(c, w)) -> Ss.CompiledProg(c, ds, w):
-  (+most, q) = h
-  compiled.if(c, ds, w, most, valid, q)
+def compiled(+c: Rp.Source, +ds: List<&2, Nat>, +w: Bytes(), +valid: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, h: Coded<c, w>) -> Ss.CompiledProg(c, ds, w):
+  match h:
+    case Coded.fresh{+most, made}:
+      Ss.compiled.prog.of(c, ds, most, w, valid, made)
+    case Coded.moved{+most, +v, made, +p}:
+      moved.prog(c, ds, most, v, w, valid, made, p)
