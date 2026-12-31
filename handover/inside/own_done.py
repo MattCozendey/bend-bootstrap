@@ -13,6 +13,7 @@ while todo:
 back=collections.defaultdict(set)
 for x in seen:
     for c in dep(x): back[c].add(x)
+seeds|={(SP+f+'.bend',n) for f,n in MORE}
 T=set(s for s in seen if s in seeds); todo=list(T)
 while todo:
     for b_ in back[todo.pop()]:
@@ -27,7 +28,14 @@ mine=copy-oldcopy
 OLD=out_of
 def out_at(x): return OUT+'own_'+os.path.basename(x[0]) if x in mine else OLD(x[0])
 new.update(NEW)
+# the files LAST speak of a lane only, with one parameter for all its places (own/last.bend): its memory may grow, and Own says where the registers were at the start. LIVE: what own/last.bend has
+def last(x): return x in mine and (base(x[0]) in LAST or (base(x[0]),x[1]) in LAST)
+def arg(x,y):
+    # the first argument of y in the lemma x
+    if last(x): return P if last(y) or (base(y[0]),y[1]) in LIVE else 'Ls.deep('+P+')' if y in mine else 'Ls.own('+P+')'
+    return P if y in mine else 'Dp9.own('+P+')'
 over.update(OVER)
+def kind(x): return 'Ls.Lane()' if last(x) else 'Dp9.Deep()'
 files=sorted({p for p,_ in mine})
 total=0; size=0; warn=[]
 for f in files:
@@ -51,24 +59,32 @@ for f in files:
                     q=(h if p!=f else 'Self')+('N' if (p,w) in mine else 'Q'); r=q+'.'+w; used[q]=out_at((p,w))
             elif (p,w) in T:
                 if (base(p),w) not in new: warn.append((base(f),n,base(p),w)); r=m[0]
-                else: r=new[(base(p),w)]; r=r if r.startswith('Dp.') else 'Ow.'+r; own=True
+                else: r=new[(base(p),w)]; r=r if r[:3] in('Dp9','Ls.') else 'Ow.'+r; own=True
             elif p==f: r='Me9.'+m[0]; used['Me9']=f
             else: continue
             e=m.end()
+            if own and not head_ and last((f,n)) and (base(p),w) in LIVE: r='Ls.'+LIVE[(base(p),w)]
             if own:
                 if e<len(t) and t[e]=='(':
-                    x=P if (p,w) in mine else 'Dp.own('+P+')'
-                    if head_ and re.match(r'\(\s*(~|[+-]?[\w.]+\s*:|\))',t[e:]): x='+'+P+': Dp.Deep()'
+                    x=arg((f,n),(p,w))
+                    if head_ and re.match(r'\(\s*(~|[+-]?[\w.]+\s*:|\))',t[e:]): x='+'+P+': '+kind((f,n))
                     r+='('+x+('' if t[e+1]==')' else ', '); e+=1
                 else: warn.append((base(f),n,m[0],'no ('))
             out.append(t[i:m.start()]+r); i=e
         t=''.join(out)+t[i:]
-        if t.startswith('law '): t=re.sub(r'^(law [^\n]*\n)',lambda m:m[1]+'  for +'+P+': Dp.Deep()\n',t)
-        t=hand(base(f),n,t)
-        t=re.sub(r'(?<![\w.])((?:Ow|\w+Q)\.[\w.]+)\('+P+r'\b',r'\1(Dp.own('+P+')',t)
+        if t.startswith('law '): t=re.sub(r'^(law [^\n]*\n)',lambda m:m[1]+'  for +'+P+': '+kind((f,n))+'\n',t)
+        if last((f,n)):
+            t=bare(lift(t))
+            if (base(f),n) in over: t=over[(base(f),n)](t)
+        else:
+            t=hand(base(f),n,t)
+            t=re.sub(r'(?<![\w.])((?:Ow|\w+Q)\.[\w.]+)\('+P+r'\b',r'\1(Dp9.own('+P+')',t)
         for h in set(x.split('.')[0] for x in pat.findall(t) if '.' in x):
             if h in imp: used.setdefault(h,imp[h])
-        used['Ow']=RP+'own_heap.bend'; used['Dp']=OUT+'deep.bend'
+        used['Ow']=RP+'own_heap.bend'; used['Dp9']=OUT+'deep.bend'
+        if 'Lr.' in t: used['Lr']=OUT+'last_read.bend'
+        if 'Lg.' in t: used['Lg']=OUT+'last_grow.bend'
+        if last((f,n)): used['Ls']=OUT+'last.bend'
         for h,g in {'Gce9':RP+'gc_cells.bend','Hp':RP+'gc_heap.bend','L':RP+'gc_lin.bend','K':root+'Shared/proofs/kit.bend'}.items():
             if re.search(r'(?<![\w.])'+h+r'\.',t): used.setdefault(h,g)
         body.append(t)
@@ -78,5 +94,7 @@ for f in files:
         p=os.path.relpath(q,OUT); s+=f'import {p if p.startswith(".") else "./"+p} as {a_}\n'
     s+='\n'+'\n'.join(body); total+=len(body); size+=len(s)
     open(g,'w').write(s)
+calls=collections.Counter(m for f in files for m in re.findall(r'(?<![\w.])Ls\.[\w.]+(?=\()',open(OUT+'own_'+os.path.basename(f)).read()))
+print(sorted(calls.items()))
 print(total,size,len(files),[base(f) for f in files])
 for w in warn: print(w)
