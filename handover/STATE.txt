@@ -1,4 +1,4 @@
-TRACK lanesslice, branch wip/lanesslice. 31 December 2026, 21:50 UTC. Base merged: wip/lanesbase 2415c22c4 (merge 899192655). MP = src/Targets/Spirv/Machine/proofs, BP = src/Targets/Spirv/Build/proofs.
+TRACK lanesslice, branch wip/lanesslice. 31 December 2026, 21:22 UTC. Base merged: wip/lanesbase 2415c22c4 (merge 899192655). MP = src/Targets/Spirv/Machine/proofs, BP = src/Targets/Spirv/Build/proofs.
 GOAL
  1 Decide.law(Way.away) of BP/lanes_lane.bend: the first lane, its program parked, decides in one pass; it lands in Works, Over or Backs. The cases: handover/away/table.txt.
  2 Before that, done: Module.law of BP/lanes_x2_laws.bend (wip/link3): from a start of the machine the two modules run as the lanes say, within the steps that they have.
