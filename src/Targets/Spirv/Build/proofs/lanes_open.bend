@@ -710,17 +710,11 @@ def echo.first(w0: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, o: Gc.Le(1n, w0), +
       Inr{(id, (%back(r, h2) : S.Link.is(bs, two, G.At.echo(), U32.add(S.Bytes(id), U32.shln(U32.add(2, _), 2n))); a))}
 
 # what the first lane said of the pieces
-def class.same(+bs: Mm.Buffers, +two: Nat, +c: U32, +l: S.Link.is(bs, two, G.At.class(), c), h: N.Root.now(bs, two)) -> Gc.Le(U32.to_nat(c), 3n):
-  match h:
-    case (_, (+x, (a, b))):
-      +e = {K.some.inj(U32, x, c, Equal.trans(Maybe<&2, U32>, Some{x}, S.Link(bs, two, G.At.class()), Some{c}, Equal.sym(Maybe<&2, U32>, S.Link(bs, two, G.At.class()), Some{x}, a), l)) : {x == c : U32}}
-      K.lt.le(U32.to_nat(c), 4n, (%Na.lt.to(c, 4) : S.Yes(_); (%e : S.Yes(U32.is_lt(_, 4)); b)))
-
 def pieces(+bs: Mm.Buffers, +two: Nat, +b: U32, +m: U32, +p: U32, +k: U32, +c: U32, +cs: S.Cells, +w: S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(m, p, k, c)), h: N.Pieces.are(bs, two, m, p, k, c, cs), +rn: N.Root.now(bs, two)) -> N.Read.pieces(bs, two, b, p, k, c, cs):
   match h:
     case Inl{(+e, (_, (_, (+l, (le, k63)))))}:
       +n = Nat.mul(U32.to_nat(k), N.Piece.pages(c))
-      Inl{((%e : S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(_, p, k, c)); w), (K.le.trans(U32.to_nat(p), Nat.add(8n, Nat.add(n, U32.to_nat(p))), U32.to_nat(65535), K.le.right(Nat.add(8n, n), U32.to_nat(p)), le), (k63, class.same(bs, two, c, l, rn))))}
+      Inl{((%e : S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(_, p, k, c)); w), (K.le.trans(U32.to_nat(p), Nat.add(8n, Nat.add(n, U32.to_nat(p))), U32.to_nat(65535), K.le.right(Nat.add(8n, n), U32.to_nat(p)), le), (k63, Rd.class.same(bs, two, c, l, rn))))}
     case Inr{(+ne, (_, al))}:
       Inr{((%ne : S.Link.is(bs, two, U32.add(G.At.pieces(), b), Bool.pick(U32, _, U32.or(p, U32.or(U32.shln(k, 16n), U32.shln(c, 24n))), 0)); w), al)}
 
@@ -780,9 +774,9 @@ def rest.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0:
   sh: N.Shows(xs, bs, N.Prog.two(g), N.Other(r), e), h: Gc.And(N.Body(N.Turn{g, q, s, N.Other(r), e, w0}, w0, S.All{Con{t, rest}, ss, ck}, cs, bs, m, p, k, c), Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, m, p, k, c), N.Banks.now(bs, N.Prog.two(g), N.Other(r), w0, w0)))) ->
   Gc.And(Rd.Wide(xs, bs, N.Prog.two(g), N.Other(r)), Rd.Rooms(g, N.Other(r), e, Con{t, rest}, S.Said.ids(ss), cs, bs, xs)):
   match h:
-    case ((((_, _), (_, (_, (_, (_, ls))))), (((_, ln), _), ((md, _), (_, ((_, (id, _)), _))))), ((_, (wi, _)), (lt, _))):
+    case ((((_, _), (_, (_, (_, (_, ls))))), (((_, ln), hp), ((md, _), (_, (((_, rn), (id, _)), (_, (pl, _))))))), ((_, (wi, pw)), (+lt, _))):
       (wide.of(bs, N.Prog.two(g), N.Other(r), e, m, Con{t, rest}, w0, w, xs, sm, lt, le, len, sh, md, wi),
-        (N.Turn{g, q, s, N.Other(r), e, w0}, (w0, (p, (k, (c, ((sm, ((%Equal.sym(Nat, List.length(&2, U32, xs), Nat.min(w, w0), len) : Gc.Le(_, w0); min.r(w, w0)), le)), (ln, (ls, id)))))))))
+        (N.Turn{g, q, s, N.Other(r), e, w0}, (w0, (p, (k, (c, ((sm, ((%Equal.sym(Nat, List.length(&2, U32, xs), Nat.min(w, w0), len) : Gc.Le(_, w0); min.r(w, w0)), le)), (ln, (ls, (id, (lt, (hp, (m, (pw, (pl, rn)))))))))))))))
 
 def works.list(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +o: Gc.Le(1n, w0), +h2: Two(r), +t: S.Task, +rest: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, +cs: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, +sm: Sw.Small(N.Prog.two(g)), +wm: Gc.Le(w0, N.Lanes.most()), +once: L.Once(S.Tasks.wants(Con{t, rest})),
   +op: N.Opens.now(N.Tasks.open(Con{t, rest}), N.Turn{g, q, s, N.Other(r), e, w0}, w0, L.On(S.Tasks.owns(Con{t, rest}), S.Said.ids(ss)), bs), +ts: N.Tasks.now(Con{t, rest}, N.Turn{g, q, s, N.Other(r), e, w0}, w0, S.Said.ids(ss), cs, bs),
