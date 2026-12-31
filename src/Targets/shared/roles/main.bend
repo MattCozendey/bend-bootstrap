@@ -13,7 +13,10 @@ import ./names.bend as Nm
 import ./codec.bend as Cd
 import ./block.bend as Bl
 import ./cut.bend as Cu
+import ./slots.bend as Ss
 import ./collect.bend as Co
+import ./message.bend as Me
+import ./commands.bend as Cm
 
 # The main that offers calls
 # ==========================
@@ -22,7 +25,9 @@ import ./collect.bend as Co
 # (Pair/role.bend). Where it pushes a frame F and calls A, it may offer the call B that F makes
 # after A: then it goes on with A under the frame of a join in place of F. And when A gives its
 # value there, it needs the answer to the offer. With a value of B, F goes on up to its push of G,
-# which gets this value; without one, F goes on as always. One offer is open at a time.
+# which gets this value; without one, F goes on as always. The call A can make offers of its own
+# before that, and the last one is the first that is needed: so the ticket of an offer is one more
+# than how many others wait for their frame.
 
 # Places
 # ------
@@ -38,13 +43,9 @@ def Mark.at() -> Nat:
 def Ticket.at() -> Nat:
   26n
 
-# the value that this row brought, or nil
+# the list of bytes that this row brought
 def Word.at() -> Nat:
   27n
-
-# the answer to the open offer: 0 none yet, 1 the role runs the call, 2 a value
-def Answer.at() -> Nat:
-  28n
 
 # what Reg.next is at the end of a step: 0 what the input goes to, 1 the call A that goes on after
 # an offer, 2 the value of A that waits for an answer
@@ -62,6 +63,10 @@ def Work.words() -> Nat:
 def Offer.words() -> Nat:
   1024n
 
+# how many offers can wait for their frame
+def Open.most() -> Nat:
+  64n
+
 # the most words of a call that waits while its offer goes over
 def Args.most() -> Nat:
   24n
@@ -78,26 +83,29 @@ def Code.act(b: Nat) -> Nat:
 def Code.input(b: Nat) -> Nat:
   Nat.add(2n, b)
 
-def Code.handle(b: Nat) -> Nat:
+def Code.levels(b: Nat) -> Nat:
   Nat.add(3n, b)
 
-def Code.skip(b: Nat) -> Nat:
+def Code.join(b: Nat) -> Nat:
   Nat.add(4n, b)
 
-def Code.levels(b: Nat) -> Nat:
+def Code.resume(b: Nat) -> Nat:
   Nat.add(5n, b)
 
-def Code.join(b: Nat) -> Nat:
+def Code.settle(b: Nat) -> Nat:
   Nat.add(6n, b)
 
-def Code.resume(b: Nat) -> Nat:
+def Code.slots(b: Nat) -> Nat:
   Nat.add(7n, b)
 
-def Code.settle(b: Nat) -> Nat:
-  Nat.add(8n, b)
+def Code.collect(b: Nat) -> Nat:
+  Nat.add(Ss.Code.count(), Code.slots(b))
+
+def Code.reads(b: Nat) -> Nat:
+  Nat.add(Co.Code.count(), Code.collect(b))
 
 def Code.codec(b: Nat) -> Nat:
-  Nat.add(9n, b)
+  Nat.add(Cm.Code.count(), Code.reads(b))
 
 def Code.block(b: Nat) -> Nat:
   Nat.add(Cd.Code.count(), Code.codec(b))
@@ -115,9 +123,9 @@ def Low.get(a: Nat) -> Nt.Exp:
 def Low.put(a: Nat, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
   Nt.Ins.store{Rt.A(a), 0n, e, c}
 
-# an address that no cell has
-def Exp.never() -> Nt.Exp:
-  Rt.A(U32.to_nat(536870911))
+# the slot of the ticket of the last offer that waits
+def Exp.last() -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.mul{}, Rt.Sub(Low.get(Ticket.at()), Rt.N(1n)), Rt.N(2n)}
 
 # the mark after which there are so many words of work. Past the end of the nursery, the next
 # collection starts it again
@@ -166,12 +174,12 @@ def Fun.commands(+b: Nat) -> Nt.Fun:
   +p = Rt.L(0n)
   +bytes = {Cd.Field.get(c, p, Rt.L(3n), Nt.Ins.let{Exp.next(), Nt.Ins.let{Nt.Exp.op{Nt.Op.add{}, Rt.L(5n), Rt.Op1(Nt.Op.num{}, Rt.L(4n))},
     Nt.Ins.call{Code.input(b), [p, Rt.L(5n), Rt.L(6n), Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()})], Low.put(Word.at(), Rt.L(7n), Go.commands(b, Rt.L(6n)))}}}) : Nt.Ins}
-  +begin = {Low.put(Ticket.at(), Rt.N(1n), Low.put(Rest.at(), Rt.N(0n), Low.put(Answer.at(), Rt.N(0n), Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 0n, Rt.W(Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}}),
-    Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 1n, Rt.W(Nt.Wd.none{}), bytes}}))) : Nt.Ins}
-  +local = {Cd.Field.get(c, p, Rt.L(3n), Low.put(Answer.at(), Rt.N(1n), Go.commands(b, Exp.next()))) : Nt.Ins}
-  +value = {Cd.Field.get(c, p, Rt.L(3n), Cd.Field.get(c, p, Exp.next(), Cd.Field.get(c, p, Exp.next(), Nt.Ins.call{Code.handle(b), [p, Exp.next(), Rt.L(5n), Rt.Op1(Nt.Op.num{}, Rt.L(6n)), Rt.W(Nt.Wd.none{})],
-    Rt.If1(Nt.Test.none{}, Rt.L(7n), Ret.none(), Low.put(Answer.at(), Rt.N(2n), Low.put(Word.at(), Rt.L(7n), Go.commands(b, Exp.next()))))}))) : Nt.Ins}
-  +evict = {Cd.Field.get(c, p, Rt.L(3n), Nt.Ins.call{Code.skip(b), [p, Exp.next(), Rt.Op1(Nt.Op.num{}, Rt.L(4n))], Go.commands(b, Rt.L(5n))}) : Nt.Ins}
+  +begin = {Low.put(Ticket.at(), Rt.N(1n), Low.put(Rest.at(), Rt.N(0n), Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 0n, Rt.W(Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}}),
+    Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 1n, Rt.W(Nt.Wd.none{}), bytes}})) : Nt.Ins}
+  +local = {Cd.Field.get(c, p, Rt.L(3n), Ss.Slot.put(Code.slots(b), Ss.Slot.ticket(Rt.L(4n)), Ss.State.local{}, Rt.W(Nt.Wd.nil{}), Go.commands(b, Exp.next()))) : Nt.Ins}
+  +value = {Cd.Field.get(c, p, Rt.L(3n), Cd.Field.get(c, p, Exp.next(), Cd.Field.get(c, p, Exp.next(), Nt.Ins.call{Cm.Code.handle(Code.reads(b)), [p, Exp.next(), Rt.L(5n), Rt.Op1(Nt.Op.num{}, Rt.L(6n))],
+    Rt.If1(Nt.Test.none{}, Rt.L(7n), Ret.none(), Ss.Slot.put(Code.slots(b), Ss.Slot.ticket(Rt.L(4n)), Ss.State.value{}, Rt.L(7n), Go.commands(b, Exp.next())))}))) : Nt.Ins}
+  +evict = {Cd.Field.get(c, p, Rt.L(3n), Nt.Ins.call{Cm.Code.evict(Code.reads(b)), [p, Exp.next(), Rt.Op1(Nt.Op.num{}, Rt.L(4n))], Go.commands(b, Rt.L(5n))}) : Nt.Ins}
   +hint = {Go.commands(b, Rt.L(3n)) : Nt.Ins}
   Rt.Def(Code.commands(b), 2n, Cd.Field.get(c, p, Rt.L(1n), Nt.Ins.let{Exp.next(),
     Tag.if(0, Rt.Go(Code.act(b), []), Tag.if(6, local, Tag.if(7, value, Tag.if(9, evict, Tag.if(11, hint, Tag.if(12, hint, Tag.if(2, bytes, Tag.if(1, begin, Ret.none()))))))))}))
@@ -181,32 +189,12 @@ def Fun.input(+b: Nat) -> Nt.Fun:
   Rt.Def(Code.input(b), 4n, Rt.Eq(Rt.L(1n), Rt.L(2n), Nt.Ins.ret{Rt.L(3n)}, Nt.Ins.let{Rt.Sub(Rt.L(2n), Rt.N(1n)),
     Nt.Ins.cell{Nt.Cell.ctor{Pg.Program.name.con(), 2n}, [Nt.Exp.byte{Rt.L(0n), Rt.L(4n)}, Rt.L(3n)], Rt.Go(Code.input(b), [Rt.L(0n), Rt.L(1n), Rt.L(4n), Rt.L(5n)])}}))
 
-# p, x, n: the place after n fields
-def Fun.skip(+b: Nat) -> Nt.Fun:
-  Rt.Def(Code.skip(b), 3n, Rt.Eq(Rt.L(2n), Rt.N(0n), Nt.Ins.ret{Rt.L(1n)},
-    Cd.Field.get(Code.codec(b), Rt.L(0n), Rt.L(1n), Rt.Go(Code.skip(b), [Rt.L(0n), Low.get(Cd.Place.at()), Rt.Sub(Rt.L(2n), Rt.N(1n))]))))
-
-# p, x, r, n, v: the value of the cell r in the n slices from the place x on, or v when none of
-# them is for r. The place after them goes to Place.at. A slice with children has no value here
-def Fun.handle(+b: Nat) -> Nt.Fun:
-  +c = Code.codec(b)
-  +p = Rt.L(0n)
-  +stack = {Rt.Plus(Rt.Reg(Nt.Reg.hp()), Rt.Op1(Nt.Op.words{}, Rt.Op1(Nt.Op.num{}, Rt.L(7n)))) : Nt.Exp}
-  +other = {Rt.Go(Code.handle(b), [p, Rt.L(9n), Rt.L(2n), Rt.Sub(Rt.L(3n), Rt.N(1n)), Rt.L(4n)]) : Nt.Ins}
-  +this = {Rt.Go(Code.handle(b), [p, Rt.L(9n), Rt.L(2n), Rt.Sub(Rt.L(3n), Rt.N(1n)), Rt.L(10n)]) : Nt.Ins}
-  Rt.Def(Code.handle(b), 5n, Rt.Eq(Rt.L(3n), Rt.N(0n), Low.put(Cd.Place.at(), Rt.L(1n), Nt.Ins.ret{Rt.L(4n)}),
-    Cd.Field.get(c, p, Rt.L(1n), Cd.Field.get(c, p, Exp.next(), Rt.If.rel(Nt.Rel.eq{}, Rt.L(6n), Cd.Exp.u32(0),
-      Cd.Field.get(c, p, Exp.next(), Nt.Ins.let{Exp.next(), Nt.Ins.let{Nt.Exp.op{Nt.Op.add{}, Rt.L(8n), Rt.Op1(Nt.Op.num{}, Rt.L(7n))},
-        Rt.If.rel(Nt.Rel.eq{}, Rt.L(5n), Rt.L(2n), Nt.Ins.call{Bl.Code.read(Code.block(b)), [p, Rt.L(8n), Rt.L(9n), stack], this}, other)}}),
-      Ret.none())))))
-
 # What goes on
 # ------------
 #
 # After an offer Reg.next is a cell with the function of A, the first part of F, and the words of the
 # call A, the frame F last. While the value of A waits, it is a cell of the frame of the join and this
-# value. The frame of a join has the frame F and its first part. While A runs, Reg.next is the value
-# that came for the open offer.
+# value. The frame of a join has the frame F and its first part.
 
 # the end of a row
 def Fun.act(+b: Nat) -> Nt.Fun:
@@ -214,8 +202,8 @@ def Fun.act(+b: Nat) -> Nt.Fun:
   +size = {Nt.Exp.op{Nt.Op.size{}, Nt.Exp.load{w, 0n}, w} : Nt.Exp}
   +frame = {Nt.Exp.load{Rt.Plus(Rt.Op1(Nt.Op.adr{}, w), Rt.Sub(size, Rt.N(1n))), 0n} : Nt.Exp}
   +call = {Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{3n, Nt.Fn.rt{Code.join(b)}}), frame, Nt.Exp.load{w, 1n}],
-    Nt.Ins.set{Nt.Reg.next(), Low.get(Word.at()), Rt.Go(Code.resume(b), [w, Rt.Sub(size, Rt.N(3n)), Rt.L(1n)])}} : Nt.Ins}
-  +wait = {Nt.Ins.set{Nt.Reg.next(), Low.get(Word.at()), Rt.Go(Code.settle(b), [Nt.Exp.load{w, 2n}, Nt.Exp.load{w, 1n}])} : Nt.Ins}
+    Nt.Ins.set{Nt.Reg.next(), Rt.W(Nt.Wd.nil{}), Rt.Go(Code.resume(b), [w, Rt.Sub(size, Rt.N(3n)), Rt.L(1n)])}} : Nt.Ins}
+  +wait = {Nt.Ins.set{Nt.Reg.next(), Rt.W(Nt.Wd.nil{}), Rt.Go(Code.settle(b), [Nt.Exp.load{w, 2n}, Nt.Exp.load{w, 1n}])} : Nt.Ins}
   Rt.Def(Code.act(b), 0n, Nt.Ins.let{Rt.Reg(Nt.Reg.next()), Rt.Eq(Low.get(Rest.at()), Rt.N(1n), Low.put(Rest.at(), Rt.N(0n), call),
     Rt.Eq(Low.get(Rest.at()), Rt.N(2n), Low.put(Rest.at(), Rt.N(0n), wait), Rt.Go(Rt.Rt.turn(), [Low.get(Word.at())])))})
 
@@ -237,24 +225,25 @@ def Resume.tests(n: Nat) -> Nt.Ins:
 def Fun.resume(b: Nat) -> Nt.Fun:
   Rt.Def(Code.resume(b), 3n, Resume.tests(Args.most()))
 
-# v, j: the offer has its answer: F goes on with the value v of A
-def Fun.settle(+b: Nat, +y: Rt.Layout) -> Nt.Fun:
+# v, j: the last offer has its answer: F goes on with the value v of A
+def Fun.settle(+b: Nat, +y: Rt.Layout, +s: Ss.Slots) -> Nt.Fun:
   +f = {Nt.Exp.load{Rt.L(1n), 1n} : Nt.Exp}
-  Rt.Def(Code.settle(b), 2n, Low.put(Mark.at(), Exp.mark(y), Nt.Ins.let{Low.get(Answer.at()), Low.put(Answer.at(), Rt.N(0n), Rt.Eq(Rt.L(2n), Rt.N(2n),
-    Nt.Ins.let{Rt.Reg(Nt.Reg.next()), Nt.Ins.set{Nt.Reg.next(), Rt.W(Nt.Wd.nil{}), Nt.Ins.goto{Nt.Exp.load{Rt.L(1n), 2n}, [Rt.L(0n), f, Rt.L(3n)]}}},
-    Nt.Ins.goto{Nt.Exp.load{f, 0n}, [Rt.L(0n), f]}))}))
+  Rt.Def(Code.settle(b), 2n, Low.put(Mark.at(), Exp.mark(y), Nt.Ins.let{Exp.last(), Nt.Ins.let{Ss.Slot.state(s, Rt.L(2n)), Nt.Ins.let{Ss.Slot.value(s, Rt.L(2n)),
+    Low.put(Ticket.at(), Rt.Sub(Low.get(Ticket.at()), Rt.N(1n)), Ss.Slot.free(Code.slots(b), Rt.L(2n),
+      Rt.Eq(Rt.L(3n), Rt.N(Ss.State.number(Ss.State.value{})), Nt.Ins.goto{Nt.Exp.load{Rt.L(1n), 2n}, [Rt.L(0n), f, Rt.L(4n)]},
+        Rt.Eq(Rt.L(3n), Rt.N(Ss.State.number(Ss.State.local{})), Nt.Ins.goto{Nt.Exp.load{f, 0n}, [Rt.L(0n), f]}, Ret.none()))))}}}))
 
 # Messages
 # --------
 
 # v, j: A gave v to the frame of a join. Without an answer yet, the step ends
-def Fun.join(+b: Nat, +y: Rt.Layout) -> Nt.Fun:
+def Fun.join(+b: Nat, +y: Rt.Layout, s: Ss.Slots) -> Nt.Fun:
   +p = Rt.L(3n)
   +ticket = Rt.Op1(Nt.Op.u32_of_num{}, Rt.Sub(Low.get(Ticket.at()), Rt.N(1n)))
   +wait = {Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{3n, Nt.Fn.rt{Code.join(b)}}), Rt.L(1n), Rt.L(0n)],
     Nt.Ins.set{Nt.Reg.next(), Rt.L(2n), Low.put(Rest.at(), Rt.N(2n), Nt.Ins.let{Rt.Exp.free(y), Ins.ensure(p, 8n, 4n,
-      Cd.Block.put([Cd.Exp.u32(3), Cd.Exp.u32(1), ticket], Code.codec(b), p, Rt.N(0n), 5n, x => _ => Ret.message(p, x)))})}} : Nt.Ins}
-  Sl.Fun.of(3n, Nt.Fn.rt{Code.join(b)}, 2n, Rt.Eq(Low.get(Answer.at()), Rt.N(0n), wait, Rt.Go(Code.settle(b), [Rt.L(0n), Rt.L(1n)])))
+      Me.Tell.put(Me.Last.wait([ticket]), Nil{}, Code.codec(b), p, Rt.N(0n), 5n, x => _ => Ret.message(p, x)))})}} : Nt.Ins}
+  Sl.Fun.of(3n, Nt.Fn.rt{Code.join(b)}, 2n, Ss.Slot.is(s, Exp.last(), Ss.State.open{}, wait, Rt.Go(Code.settle(b), [Rt.L(0n), Rt.L(1n)])))
 
 # p, s, f, i, m: entries for the words of the frame f from the last value down to the first, with
 # none for those that m says stay. i: how many are left. Gives the stack after them. The first
@@ -279,17 +268,17 @@ def Fun.offer(+b: Nat, +bs: Nat, +y: Rt.Layout, +n: Nat) -> Nt.Fun:
   +end = Rt.L(Nat.add(9n, n))
   +t = Rt.Op1(Nt.Op.u32_of_num{}, Low.get(Ticket.at()))
   +off = {Low.put(Mark.at(), Exp.mark(y), Nt.Ins.goto{g, args}) : Nt.Ins}
-  +say = {Cd.Block.put([Cd.Exp.u32(7), Cd.Exp.u32(2), t, Cd.Exp.u32(0)], c, p, end, Nat.add(10n, n), x => m =>
-    Cd.Entry.put(Exp.address(p), Exp.length(end), [Cd.Exp.u32(0), Cd.Exp.u32(0)], c, p, x, m, x2 => _ =>
-      Low.put(Ticket.at(), Nt.Exp.op{Nt.Op.add{}, Low.get(Ticket.at()), Rt.N(1n)}, Low.put(Mark.at(), Exp.never(), Low.put(Rest.at(), Rt.N(1n),
-        Nt.Ins.set{Nt.Reg.next(), Rt.L(Nat.add(4n, n)), Ret.message(Nt.Exp.op{Nt.Op.at{}, p, end}, Rt.Sub(x2, end))}))))) : Nt.Ins}
-  Sl.Fun.of(Nat.add(2n, n), Nt.Fn.rt{Code.offer(b, n, bs)}, Nat.add(4n, n),
+  +say = {Ss.Slot.put(Code.slots(b), Ss.Slot.ticket(t), Ss.State.open{}, Rt.W(Nt.Wd.nil{}),
+    Me.Tell.put(List.append(&2, Nt.Exp, Me.Last.go(), Me.Note.fork(t, Cd.Exp.u32(0))), Me.Entry.block(Exp.address(p), Exp.length(end), Cd.Exp.u32(0), Nil{}), c, p, end, Nat.add(11n, n), x => _ =>
+      Low.put(Ticket.at(), Nt.Exp.op{Nt.Op.add{}, Low.get(Ticket.at()), Rt.N(1n)}, Low.put(Mark.at(), Exp.mark(y), Low.put(Rest.at(), Rt.N(1n),
+        Nt.Ins.set{Nt.Reg.next(), Rt.L(Nat.add(4n, n)), Ret.message(Nt.Exp.op{Nt.Op.at{}, p, end}, Rt.Sub(x, end))}))))) : Nt.Ins}
+  Sl.Fun.of(Nat.add(2n, n), Nt.Fn.rt{Code.offer(b, n, bs)}, Nat.add(4n, n), Rt.Lt(Rt.N(Open.most()), Low.get(Ticket.at()), off,
     Nt.Ins.cell{Nt.Cell.frame{}, Con{g, Con{Rt.L(Nat.add(3n, n)), args}}, Nt.Ins.let{Rt.Exp.free(y),
       Nt.Ins.let{Rt.Sub(Nt.Exp.op{Nt.Op.size{}, Nt.Exp.load{frame, 0n}, frame}, Rt.N(2n)), Ins.ensure(p, Nat.add(256n, Nat.mul(3n, Offer.words())), Nat.add(7n, n),
         Nt.Ins.store{z, 0n, Rt.L(Nat.add(1n, n)), Nt.Ins.store{z, 1n, Bl.Entry.offer(levels),
           Nt.Ins.call{Code.levels(b), [p, Rt.Plus(z, Rt.N(2n)), frame, levels, Rt.L(Nat.add(2n, n))],
             Nt.Ins.call{Bl.Code.next(Code.block(b)), [p, Rt.N(0n), Rt.L(Nat.add(8n, n)), z, Rt.N(Offer.words())],
-              Rt.If1(Nt.Test.none{}, end, off, say)}}}})}}})
+              Rt.If1(Nt.Test.none{}, end, off, say)}}}})}}}))
 
 # v, a, x, st: Rt.output (Runtime/impl.bend), but a request ends the step with a message
 def Fun.output(+b: Nat, +y: Rt.Layout) -> Nt.Fun:
@@ -298,8 +287,7 @@ def Fun.output(+b: Nat, +y: Rt.Layout) -> Nt.Fun:
   +x = Rt.L(2n)
   +end = {Nt.Ins.store{Rt.A(0n), 0n, Nt.Exp.op{Nt.Op.slot{}, Nt.Exp.if{Nt.Test.eq{}, x, Rt.N(0n), Rt.A(0n), a}, x}, Nt.Ins.ret{Rt.L(3n)}} : Nt.Ins}
   +ask = {Nt.Ins.let{Rt.Plus(Nt.Exp.op{Nt.Op.at{}, a, x}, Rt.N(1n)), Ins.ensure(Rt.L(5n), 8n, 6n,
-    Cd.Block.put([Cd.Exp.u32(0)], Code.codec(b), Rt.L(5n), Rt.N(0n), 7n, x1 => m => Cd.Entry.put(Exp.address(a), Exp.length(x), Nil{}, Code.codec(b), Rt.L(5n), x1, m,
-      x2 => _ => Ret.message(Rt.L(5n), x2))))} : Nt.Ins}
+    Me.Tell.put(Me.Last.ask(), Me.Entry.request(Exp.address(a), Exp.length(x)), Code.codec(b), Rt.L(5n), Rt.N(0n), 7n, x1 => _ => Ret.message(Rt.L(5n), x1)))} : Nt.Ins}
   Rt.Def(Rt.Rt.output(), 4n, Rt.Ctor(Rt.L(0n), Rt.If.ctor(con, 2n, Rt.L(4n),
     Nt.Ins.let{Nt.Exp.field{con, Rt.L(4n), 0n}, Nt.Ins.let{Nt.Exp.field{con, Rt.L(4n), 1n},
       Nt.Ins.fix{Nt.Test.num{Nt.Num.word{8n}}, Rt.L(5n), Sl.Exp.any(), Rt.L(5n), Rt.Rt.byte(), [Rt.L(5n)],
@@ -476,13 +464,17 @@ def Funs.offers(n: Nat, +b: Nat, +bs: Nat, +y: Rt.Layout) -> List<&2, Nt.Fun>:
     case 1n+(+m):
       List.append(&2, Nt.Fun, Funs.offers(m, b, bs, y), [Fun.offer(b, bs, y, m)])
 
-def Role.funs(+b: Nat, +y: Rt.Layout, +blocks: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:
-  List.append(&2, Nt.Fun, [Fun.commands(b), Fun.act(b), Fun.input(b), Fun.handle(b), Fun.skip(b), Fun.levels(b), Fun.join(b, y), Fun.resume(b), Fun.settle(b, y)],
-    List.append(&2, Nt.Fun, Cd.Codec.funs(Code.codec(b)), List.append(&2, Nt.Fun, blocks, Funs.offers(Args.most(), b, List.length(&2, Nt.Fun, blocks), y))))
+# y: the layout of the role, and s its slots
+def Role.funs(+b: Nat, +y: Rt.Layout, +s: Ss.Slots, collect: List<&2, Nt.Fun>, +blocks: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:
+  List.append(&2, Nt.Fun, [Fun.commands(b), Fun.act(b), Fun.input(b), Fun.levels(b), Fun.join(b, y, s), Fun.resume(b), Fun.settle(b, y, s)],
+    List.append(&2, Nt.Fun, Ss.Slots.funs(Code.slots(b), s), List.append(&2, Nt.Fun, collect,
+      List.append(&2, Nt.Fun, Cm.Commands.funs(Cm.Ways{Code.reads(b), Code.codec(b), Code.block(b), Code.slots(b), s}),
+        List.append(&2, Nt.Fun, Cd.Codec.funs(Code.codec(b)), List.append(&2, Nt.Fun, blocks, Funs.offers(Args.most(), b, List.length(&2, Nt.Fun, blocks), y)))))))
 
 def Main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, +blocks: List<&2, Nt.Fun>) -> Rup.Source:
-  Rup.Source{Co.Funs.collect(Runtime.role(Rt.Runtime.funs(~memory), b, memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, blocks)),
-    Parts.role(~limits, ps, b, List.length(&2, Nt.Fun, blocks), ns)}
+  +y = Ss.Layout.role(memory)
+  Rup.Source{Runtime.role(Co.Runtime.funs(~(n => 0n), ~(u => n => a => Co.Go.on(u, n, a)), Code.collect(b), memory), b, y),
+    List.append(&2, Nt.Fun, st, Role.funs(b, y, Ss.Slots.of(memory), Co.Collect.funs(Code.collect(b), memory), blocks)), Parts.role(~limits, ps, b, List.length(&2, Nt.Fun, blocks), ns)}
 
 # the main of p that offers calls
 def Prog.main(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Rup.Source:
@@ -491,4 +483,4 @@ def Prog.main(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Rup.Sourc
       +ss = Sl.Home.funs(~limits, st)
       +b = Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss))
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      Main.of(~memory, ~limits, ss, ps, b, ns, Bl.Block.funs(Code.block(b), ns))
+      Main.of(~memory, ~limits, ss, ps, b, ns, Bl.Block.funs(Code.block(b), ns, Bl.No()))

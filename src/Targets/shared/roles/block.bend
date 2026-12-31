@@ -309,14 +309,14 @@ def Read.ctor(+b: Nat) -> Nt.Ins:
 
 # p, x, e, s: the value of the row from the place x to e from the address p on, after the
 # values below s; or none, when the row has no meaning here
-def Fun.read(+b: Nat) -> Nt.Fun:
+def Fun.read(+b: Nat, offer: Nt.Ins) -> Nt.Fun:
   +pair = {Tag.is(3, Read.two(b, Nt.Cell.pair{Bk.Quan.Q0{}}), Tag.is(4, Read.two(b, Nt.Cell.pair{Bk.Quan.Q1{}}), Read.two(b, Nt.Cell.pair{Bk.Quan.Q2{}}))) : Nt.Ins}
   +one = {Tag.is(0, Read.name(b, Read.push(b, Rt.L(3n), Rt.L(7n))), Tag.is(1, Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.rfl{})), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.opq{})))) : Nt.Ins}
   +num = {Tag.is(7, Read.push(b, Rt.L(3n), Low(Nt.Prim.u32_to_nat{}, Rt.L(4n))), Tag.is(8, Read.push(b, Rt.L(3n), Rt.L(4n)),
     Rt.Go(Code.bits(b), [Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.L(3n), Rt.L(4n), Rt.L(6n)]))) : Nt.Ins}
   +rest = {Tag.is(Tag.nil(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.nil{})), Tag.is(Tag.con(), Read.con(b),
     Tag.is(Tag.odd(), Read.name(b, Read.push(b, Rt.L(3n), Rt.Op1(Nt.Op.odd{}, Rt.L(7n)))), Tag.is(Tag.hole(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.opq{})),
-      Tag.is(Tag.child(), Read.push(b, Rt.L(3n), Nt.Exp.load{Rt.Plus(Nt.Exp.load{Rt.A(Kids.at()), 0n}, Rt.Op1(Nt.Op.num{}, Rt.L(4n))), 0n}), No()))))) : Nt.Ins}
+      Tag.is(Tag.child(), Read.push(b, Rt.L(3n), Nt.Exp.load{Rt.Plus(Nt.Exp.load{Rt.A(Kids.at()), 0n}, Rt.Op1(Nt.Op.num{}, Rt.L(4n))), 0n}), Tag.is(Tag.offer(), offer, No())))))) : Nt.Ins}
   Rt.Def(Code.read(b), 4n, Rt.Eq(Rt.L(1n), Rt.L(2n), Nt.Ins.ret{Nt.Exp.load{Read.top(1n), 0n}},
     Nt.Ins.let{Cd.Half.get(Rt.L(0n), Rt.L(1n)), Nt.Ins.let{Cd.Byte.get(Rt.L(0n), Cd.Exp.skip(Rt.L(1n), 4n)), Nt.Ins.let{Cd.Exp.right(Cd.Half.get(Rt.L(0n), Cd.Exp.skip(Rt.L(1n), 4n)), 8n),
       Tag.is(Tag.ctor(), Read.ctor(b), Tag.below(Tag.ctor(), Tag.below(3, one, pair), Tag.below(Tag.fun(), num, rest)))}}}))
@@ -346,8 +346,10 @@ def Bits.tests(m: Nat, +b: Nat) -> Nt.Ins:
 def Fun.bits(+b: Nat) -> Nt.Fun:
   Rt.Def(Code.bits(b), 6n, Rt.If.rel(Nt.Rel.eq{}, Rt.L(5n), Cd.Exp.u32(8), Read.push(b, Rt.L(3n), Low(Nt.Prim.u32_fit{8n}, Rt.L(4n))), Bits.tests(33n, b)))
 
-def Block.funs(+b: Nat, +ns: Nm.Names) -> List<&2, Nt.Fun>:
+# offer: what the reader does at the word of an offer, with the locals of Fun.read, and 4 to 6 the
+# name, the tag and the count of the word
+def Block.funs(+b: Nat, +ns: Nm.Names, offer: Nt.Ins) -> List<&2, Nt.Fun>:
   match ns:
     case Nm.Names{_, _, +ks, _}:
       Con{Fun.next(b), Con{Fun.push(b), Con{Fun.last(b), Con{Rt.Def(Code.name(b), 1n, Name.tests(24n, 1, Names.numbered(ks, ns))),
-        Con{Fun.read(b), Con{Fun.ctor(b), Con{Fun.bits(b), Label.funs(ks, ks, ns, Code.label(b))}}}}}}}
+        Con{Fun.read(b, offer), Con{Fun.ctor(b), Con{Fun.bits(b), Label.funs(ks, ks, ns, Code.label(b))}}}}}}}
