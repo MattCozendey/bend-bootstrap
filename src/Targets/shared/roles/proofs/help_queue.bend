@@ -154,21 +154,24 @@ def roots.of(+b: Nat, +c: Maybe<&2, Sm.Call>, +c2: Maybe<&2, Sm.Call>, +r: Gc.Re
   Lo.roots.keep(b, c2, r2, m, new, old, n, new, old, k, (x, next))
 
 # FACT: Loop holds again
+def again.at(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+  +r2: Gc.Regs, +fine2: Lo.Fine(s, r2), +up2: Gc.Le(Gc.Regs.hp(r2), h), +live2: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), Hp.Regs.at(r2, h), Lo.S.g(s), new, old), +n: T.Mem(), +u: Pr.Talk, +talk: Sa.Work.talk(u), +run2: List<&2, H.Call>, +c2: Maybe<&2, Sm.Call>, +qs2: H.Nexts(),
+  +kept: Lo.Kept(p, run2, c2, m), +next: Ah.Holds(Sa.Stop.tree(Lo.S.b(s), c2), m, new, old, Mk.Regs.next(r2)), +ss2: H.Seens(), +xs2: T.Slots(), +tb: H.Table(ss2, xs2, n, new, old, Lo.S.a(s), N()), +has: H.Worker.has(u, Lo.S.cs(s), run2, Nil{}, qs2, ss2, n), +k: Ah.Keeps(m, new, old, n, new, old), +st: W.Stays(m, n, Lo.S.e(s), J(s))) -> Lo.Loop(s, p, Lo.D{r2, h, n, new, old, ss2, xs2}, u, run2, c2, qs2):
+  +b = Lo.S.b(s)
+  +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
+  +fine = {Lo.fine.env(s, r, m, new, old, ss, Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)) : Cs.Env.fine(x)}
+  +inv = {Co.loop.inv(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l) : Cs.Inv(x, Cs.Now{h, m, new, old, ss, xs})}
+  +ok = {Sl2.inv.mem(x, h, m, new, old, ss, xs, inv) : Cs.Mem.ok(x, m, new, old, ss, xs)}
+  ((fine2, ((up2, live2), (Hd.evens.refl(Lo.S.k(s), ss2), (Ah.flats.move(m, n, Lo.S.max(s), stays.low(m, n, Lo.S.e(s), J(s), 1n, {==}, st), ok.flats(x, m, new, old, ss, xs, ok)),
+      ((%Equal.sym(Nat, Lo.S.c(s), N(), Cs.fine.count(x, fine)) : H.Table(ss2, xs2, n, new, old, Lo.S.a(s), _); tb), (Equal.trans(T.Mem(), Hp.Mem.words(J(s), n, Lo.S.e(s)), Hp.Mem.words(J(s), m, Lo.S.e(s)), Nt.Bytes.words(Lo.S.all(s)), stays.row(m, n, Lo.S.e(s), J(s), st), Bk.rows.of(x, m, new, old, ss, xs, ok)),
+        (Ah.keeps.refl(n, new, old), Hd.lows.refl(Lo.S.a(s), n)))))))),
+    (has, ((talk, Lo.kept.keep(p, run2, c2, m, n, stays.made(m, n, Lo.S.e(s), J(s), st), kept)), roots.of(b, c, c2, r, r2, m, new, old, n, k, next, Co.loop.roots(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)))))
+
 def again(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +r2: Gc.Regs, +fine2: Lo.Fine(s, r2), +up2: Gc.Le(Gc.Regs.hp(r2), h), +live2: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), Hp.Regs.at(r2, h), Lo.S.g(s), new, old), +n: T.Mem(), +u: Pr.Talk, +talk: Sa.Work.talk(u), +run2: List<&2, H.Call>, +c2: Maybe<&2, Sm.Call>, +qs2: H.Nexts(),
   +kept: Lo.Kept(p, run2, c2, m), +next: Ah.Holds(Sa.Stop.tree(Lo.S.b(s), c2), m, new, old, Mk.Regs.next(r2)), knows: Q.Knows(Pl(s, r, h, new, old), u, run2, qs2, n), +k: Ah.Keeps(m, new, old, n, new, old), +st: W.Stays(m, n, Lo.S.e(s), J(s))) -> Again(s, p, r2, h, n, new, old, u, run2, c2, qs2):
   match knows:
-    case Tuple{+ss2, Tuple{+xs2, Tuple{+tb, +has}}}:
-      +b = Lo.S.b(s)
-      +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
-      +fine = {Lo.fine.env(s, r, m, new, old, ss, Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)) : Cs.Env.fine(x)}
-      +inv = {Co.loop.inv(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l) : Cs.Inv(x, Cs.Now{h, m, new, old, ss, xs})}
-      +ok = {Sl2.inv.mem(x, h, m, new, old, ss, xs, inv) : Cs.Mem.ok(x, m, new, old, ss, xs)}
-      (ss2, (xs2, ((fine2, ((up2, live2), (Hd.evens.refl(Lo.S.k(s), ss2), (Ah.flats.move(m, n, Lo.S.max(s), stays.low(m, n, Lo.S.e(s), J(s), 1n, {==}, st), ok.flats(x, m, new, old, ss, xs, ok)),
-          ((%Equal.sym(Nat, Lo.S.c(s), N(), Cs.fine.count(x, fine)) : H.Table(ss2, xs2, n, new, old, Lo.S.a(s), _); tb), (Equal.trans(T.Mem(), Hp.Mem.words(J(s), n, Lo.S.e(s)), Hp.Mem.words(J(s), m, Lo.S.e(s)), Nt.Bytes.words(Lo.S.all(s)), stays.row(m, n, Lo.S.e(s), J(s), st), Bk.rows.of(x, m, new, old, ss, xs, ok)),
-            (Ah.keeps.refl(n, new, old), Hd.lows.refl(Lo.S.a(s), n)))))))),
-        (has, ((talk, Lo.kept.keep(p, run2, c2, m, n, stays.made(m, n, Lo.S.e(s), J(s), st), kept)), roots.of(b, c, c2, r, r2, m, new, old, n, k, next, Co.loop.roots(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)))))))
-
+    case Tuple{+ss2, Tuple{+xs2, Tuple{+tb, +has}}}: (ss2, (xs2, again.at(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, r2, fine2, up2, live2, n, u, talk, run2, c2, qs2, kept, next, ss2, xs2, tb, has, k, st)))
 
 # The cancel of a row
 # -------------------
