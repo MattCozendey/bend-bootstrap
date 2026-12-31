@@ -56,13 +56,13 @@ def then.state(+n: Nat, +c: Ctx, +rs: List<&2, T.Bytes()>, +t: Ro.Talk, +cs: Lis
     case Some{H.Pulse.end{_, _}} _: Unit{}
     case None{} no: no
 
-def known.take(~ps: Tk.Parts(), +n: Nat, c: Ctx, +cs: List<&2, N.Choice>, +t: Ro.Talk, +x: X.P(), +w: L.Who, +is_lost: Bool, h: Known(n, c, cs, t, x)) -> Fa.Took.keeps(y => Known(n, c, cs, t, y), Fa.take(x, w, is_lost)):
+def known.take(+n: Nat, c: Ctx, +cs: List<&2, N.Choice>, +t: Ro.Talk, +x: X.P(), +w: L.Who, +is_lost: Bool, h: Known(n, c, cs, t, x)) -> Fa.Took.keeps(y => Known(n, c, cs, t, y), Fa.take(x, w, is_lost)):
   match c h:
-    case Ctx{+r, +ns, +cap} k: Tk.take(~ps, n, r, ns, cap, cs, t, x, w, is_lost, k)
+    case Ctx{+r, +ns, +cap} k: Tk.take(n, r, ns, cap, cs, t, x, w, is_lost, k)
 
-def keeps.at(~ps: Tk.Parts(), +n: Nat, +c: Ctx, +rs: List<&2, T.Bytes()>, +x: X.P(), +w: L.Who, +is_lost: Bool, h: State(n, c, rs, x)) -> Fa.Took.keeps(y => State(n, c, rs, y), Fa.take(x, w, is_lost)):
+def keeps.at(+n: Nat, +c: Ctx, +rs: List<&2, T.Bytes()>, +x: X.P(), +w: L.Who, +is_lost: Bool, h: State(n, c, rs, x)) -> Fa.Took.keeps(y => State(n, c, rs, y), Fa.take(x, w, is_lost)):
   match h:
-    case Tuple{+t, Tuple{+cs, Tuple{e, k}}}: then.state(n, c, rs, t, cs, Fa.take(x, w, is_lost), e, known.take(~ps, n, c, cs, t, x, w, is_lost, k))
+    case Tuple{+t, Tuple{+cs, Tuple{e, k}}}: then.state(n, c, rs, t, cs, Fa.take(x, w, is_lost), e, known.take(n, c, cs, t, x, w, is_lost, k))
 
 def for.all(+c: Ctx, +rs: List<&2, T.Bytes()>, m: Maybe<&2, H.Pulse<X.P()>>, h: @+n: Nat -> Fa.Took.keeps(y => State(n, c, rs, y), m)) -> Fa.Took.keeps(F(c)(rs), m):
   match m:
@@ -71,8 +71,8 @@ def for.all(+c: Ctx, +rs: List<&2, T.Bytes()>, m: Maybe<&2, H.Pulse<X.P()>>, h: 
     case None{}: h(0n)
 
 # FACT: F holds again after a take
-def keeps(~ps: Tk.Parts(), +c: Ctx, +rs: List<&2, T.Bytes()>, +x: X.P(), +w: L.Who, +is_lost: Bool, h: F(c)(rs)(x)) -> Fa.Took.keeps(F(c)(rs), Fa.take(x, w, is_lost)):
-  for.all(c, rs, Fa.take(x, w, is_lost), +n => keeps.at(~ps, n, c, rs, x, w, is_lost, h(n)))
+def keeps(+c: Ctx, +rs: List<&2, T.Bytes()>, +x: X.P(), +w: L.Who, +is_lost: Bool, h: F(c)(rs)(x)) -> Fa.Took.keeps(F(c)(rs), Fa.take(x, w, is_lost)):
+  for.all(c, rs, Fa.take(x, w, is_lost), +n => keeps.at(n, c, rs, x, w, is_lost, h(n)))
 
 # The step of a role that runs
 # ----------------------------
@@ -115,12 +115,12 @@ def Fact(+c: Ctx, +rs: List<&2, T.Bytes()>, +x: X.P(), +w: L.Who, +is_lost: Bool
   ({runs(x, w) == True{} : Bool} -> Fa.Pulse.is_fair(w, Fa.step(x, w))) & Fa.Took.keeps(F(c)(rs), Fa.take(x, w, is_lost))
 
 # F has one use: for the take, when the test says that the step is fair. Else F gives the fair step, against the test
-def fact.with(~ps: Tk.Parts(), a: Bool, b: Bool, +c: Ctx, +rs: List<&2, T.Bytes()>, +x: X.P(), +w: L.Who, +is_lost: Bool, +ea: {runs(x, w) == a : Bool}, +eb: {Te.test(w, Fa.step(x, w)) == b : Bool}, h: F(c)(rs)(x)) -> Fact(c, rs, x, w, is_lost):
+def fact.with(a: Bool, b: Bool, +c: Ctx, +rs: List<&2, T.Bytes()>, +x: X.P(), +w: L.Who, +is_lost: Bool, +ea: {runs(x, w) == a : Bool}, +eb: {Te.test(w, Fa.step(x, w)) == b : Bool}, h: F(c)(rs)(x)) -> Fact(c, rs, x, w, is_lost):
   match a b:
-    case _ True{}: (_ => Te.sound(w, Fa.step(x, w), eb), keeps(~ps, c, rs, x, w, is_lost, h))
-    case False{} False{}: (hp => K.ft(Fa.Pulse.is_fair(w, Fa.step(x, w)), Equal.trans(Bool, True{}, runs(x, w), False{}, Equal.sym(Bool, runs(x, w), True{}, hp), ea)), keeps(~ps, c, rs, x, w, is_lost, h))
+    case _ True{}: (_ => Te.sound(w, Fa.step(x, w), eb), keeps(c, rs, x, w, is_lost, h))
+    case False{} False{}: (hp => K.ft(Fa.Pulse.is_fair(w, Fa.step(x, w)), Equal.trans(Bool, True{}, runs(x, w), False{}, Equal.sym(Bool, runs(x, w), True{}, hp), ea)), keeps(c, rs, x, w, is_lost, h))
     case True{} False{}: K.ft(Fact(c, rs, x, w, is_lost), Equal.trans(Bool, True{}, Te.test(w, Fa.step(x, w)), False{}, Equal.sym(Bool, Te.test(w, Fa.step(x, w)), True{}, Te.complete(w, Fa.step(x, w), fair(c, rs, x, w, h, ea))), eb))
 
 # LAW: Facts (1) of top_facts.bend, for F
-def one(~ps: Tk.Parts(), +c: Ctx) -> @+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> @+is_lost: Bool -> F(c)(rs)(x) -> Fact(c, rs, x, w, is_lost):
-  +rs => +x => +w => +is_lost => h => fact.with(~ps, runs(x, w), Te.test(w, Fa.step(x, w)), c, rs, x, w, is_lost, {==}, {==}, h)
+def one(+c: Ctx) -> @+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> @+is_lost: Bool -> F(c)(rs)(x) -> Fact(c, rs, x, w, is_lost):
+  +rs => +x => +w => +is_lost => h => fact.with(runs(x, w), Te.test(w, Fa.step(x, w)), c, rs, x, w, is_lost, {==}, {==}, h)

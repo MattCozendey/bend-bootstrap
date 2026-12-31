@@ -86,23 +86,23 @@ def opened(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.
     case Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{_, Tuple{_, Tuple{sa, sb}}}}}}: (ta, (tb, (St.good.open(St.full(l, h), Pp.Good(Tk.env(r, ns, cap), t, l, h, ta, tb), hf, g), (sa, sb))))
 
 # before the first start
-def stage.none(~ps: Tk.Parts(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, +cz: List<&2, N.Choice>, hf: {Full(l, h) == False{} : Bool},
+def stage.none(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, +cz: List<&2, N.Choice>, hf: {Full(l, h) == False{} : Bool},
   s: Tk.Known(1n, r, ns, cap, cs, t, N.Both{a, b, l, h, ha, hb, cz})) -> Stage(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb):
   opened(r, ns, cap, cs, t, a, b, L.Link.clean(l), h, ha, hb, cz, clean.full(l, h, hf),
-    St.cleaned(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~ps, N.Both{a, b, l, h, ha, hb, cz}, l, 1n, None{}, cs, Tk.env(r, ns, cap), t, St.less(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n, None{}, cs, Tk.env(r, ns, cap), t, N.Both{a, b, l, h, ha, hb, cz}, s)))
+    St.cleaned(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, N.Both{a, b, l, h, ha, hb, cz}, l, 1n, None{}, cs, Tk.env(r, ns, cap), t, St.less(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n, None{}, cs, Tk.env(r, ns, cap), t, N.Both{a, b, l, h, ha, hb, cz}, s)))
 
 def first(-A: Type, -P: Data, h: A & P) -> A:
   (a, _) = h
   a
 
 # after the start of the helper
-def stage.two(~ps: Tk.Parts(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, s: Stage(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb)) -> Stage(r, ns, cap, t, a, b, l2(l), h, ha, h2(l, hb, h)):
-  first(Stage(r, ns, cap, t, a, b, l2(l), h, ha, h2(l, hb, h)), St.No.word(l2(l), L.Who.two{}), St.launch.two(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~ps, 1n, None{}, Tk.env(r, ns, cap), t, a, b, L.Link.clean(l), h, ha, hb, covers(), s))
+def stage.two(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, s: Stage(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb)) -> Stage(r, ns, cap, t, a, b, l2(l), h, ha, h2(l, hb, h)):
+  first(Stage(r, ns, cap, t, a, b, l2(l), h, ha, h2(l, hb, h)), St.No.word(l2(l), L.Who.two{}), St.launch.two(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n, None{}, Tk.env(r, ns, cap), t, a, b, L.Link.clean(l), h, ha, hb, covers(), s))
 
 # after the start of main
-def stage.one(~ps: Tk.Parts(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, s: Stage(r, ns, cap, t, a, b, l2(l), h, ha, h2(l, hb, h))) ->
+def stage.one(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, s: Stage(r, ns, cap, t, a, b, l2(l), h, ha, h2(l, hb, h))) ->
   Stage(r, ns, cap, t, a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h)):
-  first(Stage(r, ns, cap, t, a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h)), St.No.word(l1(l), L.Who.one{}), St.launch.one(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~ps, 1n, None{}, Tk.env(r, ns, cap), t, a, b, l2(l), h, ha, h2(l, hb, h), covers(), s))
+  first(Stage(r, ns, cap, t, a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h)), St.No.word(l1(l), L.Who.one{}), St.launch.one(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n, None{}, Tk.env(r, ns, cap), t, a, b, l2(l), h, ha, h2(l, hb, h), covers(), s))
 
 # The bodies of the rows
 # ----------------------
@@ -123,16 +123,16 @@ def Has.room(+x: X.P()) -> Data:
   {Fa.is_full(x) == False{} : Bool}
 
 # FACT
-def there.two(~ps: Tk.Parts(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), hf: Has.room(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> There.two(x):
+def there.two(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), hf: Has.room(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> There.two(x):
   match x hf s:
-    case N.Both{+a, +b, +l, +h, +ha, +hb, +cz} hf1 s1: stage.there(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb, L.Who.two{}, Unit{}, stage.none(~ps, r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))
+    case N.Both{+a, +b, +l, +h, +ha, +hb, +cz} hf1 s1: stage.there(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb, L.Who.two{}, Unit{}, stage.none(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))
 
 # FACT
-def there.one(~ps: Tk.Parts(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), hf: Has.room(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> There.one(x):
+def there.one(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), hf: Has.room(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> There.one(x):
   match x hf s:
     case N.Both{+a, +b, +l, +h, +ha, +hb, +cz} hf1 s1:
       %Equal.sym(X.P(), N.Both.two(~I.X, ~I.X, Fa.cleaned(N.Both{a, b, l, h, ha, hb, cz})), N.Both{a, b, l2(l), h, ha, h2(l, hb, h), cz}, two.is(a, b, l, h, ha, hb, cz)) : Fa.Launch.is_there(L.Link.launch(Fa.link(_), L.Who.one{}), h)
-      stage.there(r, ns, cap, t, a, b, l2(l), h, ha, h2(l, hb, h), L.Who.one{}, Unit{}, stage.two(~ps, r, ns, cap, t, a, b, l, h, ha, hb, stage.none(~ps, r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1)))
+      stage.there(r, ns, cap, t, a, b, l2(l), h, ha, h2(l, hb, h), L.Who.one{}, Unit{}, stage.two(r, ns, cap, t, a, b, l, h, ha, hb, stage.none(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1)))
 
 # The bodies that go
 # ------------------
@@ -141,16 +141,16 @@ def stage.once(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.
   match s:
     case Tuple{+ta, Tuple{+tb, Tuple{g, _}}}: On.proven()(Tk.env(r, ns, cap))(t)(l)(h)(ta)(tb)(g)
 
-def stage.all(~ps: Tk.Parts(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, +cz: List<&2, N.Choice>, hf: {Full(l, h) == False{} : Bool}, s: Tk.Known(1n, r, ns, cap, cs, t, N.Both{a, b, l, h, ha, hb, cz})) ->
+def stage.all(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, +cz: List<&2, N.Choice>, hf: {Full(l, h) == False{} : Bool}, s: Tk.Known(1n, r, ns, cap, cs, t, N.Both{a, b, l, h, ha, hb, cz})) ->
   Stage(r, ns, cap, t, a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h)):
-  stage.one(~ps, r, ns, cap, t, a, b, l, h, ha, hb, stage.two(~ps, r, ns, cap, t, a, b, l, h, ha, hb, stage.none(~ps, r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf, s)))
+  stage.one(r, ns, cap, t, a, b, l, h, ha, hb, stage.two(r, ns, cap, t, a, b, l, h, ha, hb, stage.none(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf, s)))
 
 # FACT
-def once(~ps: Tk.Parts(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), hf: Has.room(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> He.Once(Fa.gone(x)):
+def once(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), hf: Has.room(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> He.Once(Fa.gone(x)):
   match x hf s:
     case N.Both{+a, +b, +l, +h, +ha, +hb, +cz} hf1 s1:
       %Equal.sym(X.P(), Fa.started(N.Both{a, b, l, h, ha, hb, cz}), N.Both{a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h), cz}, started.is(a, b, l, h, ha, hb, cz)) : He.Once(Fa.Out.gone(L.Link.out_of(Fa.link(_), False{})))
-      stage.once(r, ns, cap, t, a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h), stage.all(~ps, r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))
+      stage.once(r, ns, cap, t, a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h), stage.all(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))
 
 # The steps that start
 # --------------------
@@ -196,8 +196,8 @@ def stage.fine(w: L.Who, +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I
       side(L.Who.two{}, In.s.dead(l, L.Who.two{}), In.s.runs(l, L.Who.two{}), r, False{}, ns, cap, b, N.Held{lb, rb}, tb, alive(r, ns, cap, t, l, h, ta, tb, L.Who.two{}, g), sb)
 
 # FACT
-def fine(~ps: Tk.Parts(), +w: L.Who, +hw: Rk.is.role(w), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), hf: Has.room(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> Fa.Runs.fine(Fa.started(x), w):
+def fine(+w: L.Who, +hw: Rk.is.role(w), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), hf: Has.room(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> Fa.Runs.fine(Fa.started(x), w):
   match x hf s:
     case N.Both{+a, +b, +l, +h, +ha, +hb, +cz} hf1 s1:
       %Equal.sym(X.P(), Fa.started(N.Both{a, b, l, h, ha, hb, cz}), N.Both{a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h), cz}, started.is(a, b, l, h, ha, hb, cz)) : Fa.Runs.fine(_, w)
-      stage.fine(w, r, ns, cap, t, a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h), cz, hw, stage.all(~ps, r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))
+      stage.fine(w, r, ns, cap, t, a, b, l1(l), h, h1(l, ha, h), h2(l, hb, h), cz, hw, stage.all(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))

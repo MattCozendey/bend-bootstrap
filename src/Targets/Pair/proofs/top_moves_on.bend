@@ -146,13 +146,13 @@ def needs.at(~si: Sight.law(), +y: L.Link, +r: Ro.Run, +ns: B.Names, +cap: Nat, 
   match s:
     case Tuple{Tuple{+ta, Tuple{+tb, Tuple{g, _}}}, +w}: said(r, ns, cap, t, l, h, ta, tb, il, w, ends(y, r, ns, cap, t, l, h, ta, tb, q, o, el, si(r)(ns)(cap)(t)(l)(h)(ta)(tb)(g)))
 
-def one.start(~ps: Tk.Parts(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, s: S.Stage(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h))) ->
+def one.start(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, s: S.Stage(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h))) ->
   S.Stage(r, ns, cap, t, a, b, S.l1(l), h, S.h1(l, ha, h), S.h2(l, hb, h)) & St.No.word(S.l1(l), L.Who.one{}):
-  St.launch.one(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~Rc.Reach.never{}, ~Rc.Reach.never{}, ~Rc.Reach.never{}, ~Rc.Reach.never{}, ~ps, 1n, None{}, Tk.env(r, ns, cap), t, a, b, S.l2(l), h, ha, S.h2(l, hb, h), S.covers(), s)
+  St.launch.one(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~Rc.Reach.never{}, ~Rc.Reach.never{}, ~Rc.Reach.never{}, ~Rc.Reach.never{}, 1n, None{}, Tk.env(r, ns, cap), t, a, b, S.l2(l), h, ha, S.h2(l, hb, h), S.covers(), s)
 
-def needs(~ps: Tk.Parts(), ~si: Sight.law(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, +il: Bool, o: So0.Homes(L.Link.calls(S.l1(l))), s: Rested(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h))) -> Needs(S.l1(l), h, il):
+def needs(~si: Sight.law(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, +il: Bool, o: So0.Homes(L.Link.calls(S.l1(l))), s: Rested(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h))) -> Needs(S.l1(l), h, il):
   match s:
-    case Tuple{q, s1}: needs.at(~si, S.l2(l), r, ns, cap, t, a, b, S.l1(l), h, S.h1(l, ha, h), S.h2(l, hb, h), il, q, o, {==}, one.start(~ps, r, ns, cap, t, a, b, l, h, ha, hb, s1))
+    case Tuple{q, s1}: needs.at(~si, S.l2(l), r, ns, cap, t, a, b, S.l1(l), h, S.h1(l, ha, h), S.h2(l, hb, h), il, q, o, {==}, one.start(r, ns, cap, t, a, b, l, h, ha, hb, s1))
 
 # The pair
 # --------
@@ -170,11 +170,11 @@ def told(+x: X.P(), +il: Bool, +y: X.P(), +e: {Fa.started(x) == y : X.P()}, +h: 
       Go.said(x, il)((%j : So0.Solo(Fa.link(_)); Ho.solo(L.Who.one{}, Fa.link(y), h)))((%j : So(L.Link.main(Fa.link(_))); m))((%j : Pg.After(Fa.link(_)); k))((%j : Go.Asks(L.Link.out_of(Fa.link(_), il), N.Both.heap(~I.X, ~I.X, _)); q))
 
 # FACT
-def goes(~ps: Tk.Parts(), ~si: Sight.law(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), +il: Bool, hf: S.Has.room(x), +o: Hm.Homed(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> Nx.Goes(N.Both.say(~I.X, ~I.X, x, Nil{}, il)):
+def goes(~si: Sight.law(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), +il: Bool, hf: S.Has.room(x), +o: Hm.Homed(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> Nx.Goes(N.Both.say(~I.X, ~I.X, x, Nil{}, il)):
   match x hf o s:
     case N.Both{+a, +b, +l, +h, +ha, +hb, +cz} hf1 +o1 s1:
       +x1 = {N.Both{a, b, l, h, ha, hb, cz} : X.P()}
       +y = {N.Both{a, b, S.l1(l), h, S.h1(l, ha, h), S.h2(l, hb, h), cz} : X.P()}
       +e = {S.started.is(a, b, l, h, ha, hb, cz) : {Fa.started(x1) == y : X.P()}}
       +ho = {(%e : Hm.Homed(_); Hm.started(x1, o1)) : Hm.Homed(y)}
-      same(N.Both.say(~I.X, ~I.X, x1, Nil{}, il), told(x1, il, y, e, ho, needs(~ps, ~si, r, ns, cap, t, a, b, l, h, ha, hb, il, Ho.homes(L.Who.one{}, S.l1(l), ho), rested(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h), S.stage.two(~ps, r, ns, cap, t, a, b, l, h, ha, hb, S.stage.none(~ps, r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))))))
+      same(N.Both.say(~I.X, ~I.X, x1, Nil{}, il), told(x1, il, y, e, ho, needs(~si, r, ns, cap, t, a, b, l, h, ha, hb, il, Ho.homes(L.Who.one{}, S.l1(l), ho), rested(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h), S.stage.two(r, ns, cap, t, a, b, l, h, ha, hb, S.stage.none(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))))))
