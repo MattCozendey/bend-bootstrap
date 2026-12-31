@@ -5,7 +5,7 @@ Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.
   Judge: handover/tools/ask2.sh Targets/Spirv/Build/proofs/lanes_asks (10 seconds). tools/check.ts makes no book of the files of Build/proofs/lanes_*.
   All premises hold together on a written memory (two 8, 120 pages, 3 pieces of class 3): tried, not kept.
   Not in src/main.bend, as lanes_starts.bend is not.
-  REFUSED AT THE BASE 2b7d948f, not mine: Machine/proofs/owner_start.bend (hears, answers), Machine/proofs/pieces.bend (answer, want.no, want.asks, want.goes): the modes have new numbers, and Pieces.most reads At.epoch.
+  At the base 4f8f42c5 (merged): pieces 1017, owner_start 1120, lanes_starts 1348, owner_asked 522, lanes_asks 1334 defs, 0 refused.
 
 SECOND SESSION ON THE LINK (branch wip/packet2): L4 is done. L3 (Link.told) belongs to the session on wip/link3.
 
