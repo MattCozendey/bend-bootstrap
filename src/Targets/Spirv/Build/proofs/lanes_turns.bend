@@ -308,31 +308,27 @@ def wide(+t: N.Turn, +n: Nat, +m: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, l: G
 def le.mul(a: Nat, +b: Nat, +l: Co.Le(1n, b)) -> Co.Le(a, Nat.mul(a, b)):
   match a:
     case 0n:
-      {==}
-    case 1n+(+p):
-      B.le.add2(1n, p, b, Nat.mul(p, b), l, le.mul(p, b, l))
+      Gc.And(St.Counts(True{}, v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.most() : Nat})
+    case 1n+_:
+      Unit
 
-def pow.one(n: Nat, +b: Nat, +l: Co.Le(1n, b)) -> Co.Le(1n, Co.Pow(b, n)):
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+m):
-      K.le.trans(1n, Co.Pow(b, m), Nat.mul(Co.Pow(b, m), b), pow.one(m, b, l), le.mul(Co.Pow(b, m), b, l))
+def Eng.with(e: Hp.Eng, +oks: List<&2, Bool>) -> Hp.Eng:
+  match e:
+    case Hp.Eng{p, m, _}:
+      Hp.Eng{p, m, oks}
 
-def pow.le(n: Nat, m: Nat, +b: Nat, +l: Co.Le(1n, b), h: Co.Le(n, m)) -> Co.Le(Co.Pow(b, n), Co.Pow(b, m)):
-  match n m:
-    case 0n +m0:
-      pow.one(m0, b, l)
-    case 1n+(+p) 1n+(+q):
-      Co.mul.le(Co.Pow(b, p), Co.Pow(b, q), b, pow.le(p, q, b, l, h))
-    case 1n+(+p) 0n:
-      K.ff(Co.Le(Co.Pow(b, 1n+p), 1n), h)
+def Prog.has(g: N.Prog, +x: Ss.Fix, +v: Mm.Buffers) -> Data:
+  match g:
+    case N.Prog{+bs, +n, +y, +top, +two, +ms}:
+      Pr.Loaded(x, bs, n, y, top, two, ms, v)
 
-def most.any(+k: Nat, +s: Nat, +t: Nat, +a: Nat, +b: Nat, +c: Nat, +n1: Nat, +n2: Nat, +n3: Nat, h1: Co.Le(a, n1), h2: Co.Le(b, n2), h3: Co.Le(c, n3)) ->
-  Co.Le(Co.Pow(1n+t, Nat.add(k, Nat.add(s, Nat.add(a, Nat.add(b, Nat.add(c, 0n)))))), Co.Pow(1n+t, Nat.add(k, Nat.add(s, Nat.add(n1, Nat.add(n2, Nat.add(n3, 0n))))))):
-  pow.le(Nat.add(k, Nat.add(s, Nat.add(a, Nat.add(b, Nat.add(c, 0n))))), Nat.add(k, Nat.add(s, Nat.add(n1, Nat.add(n2, Nat.add(n3, 0n))))), 1n+t, K.le.of_zero(t),
-    K.le.mono(k, Nat.add(s, Nat.add(a, Nat.add(b, Nat.add(c, 0n)))), Nat.add(s, Nat.add(n1, Nat.add(n2, Nat.add(n3, 0n)))), K.le.mono(s, Nat.add(a, Nat.add(b, Nat.add(c, 0n))), Nat.add(n1, Nat.add(n2, Nat.add(n3, 0n))),
-      B.le.add2(a, Nat.add(b, Nat.add(c, 0n)), n1, Nat.add(n2, Nat.add(n3, 0n)), h1, B.le.add2(b, Nat.add(c, 0n), n2, Nat.add(n3, 0n), h2, B.le.add2(c, 0n, n3, 0n, h3, {==}))))))
+# The lane l stands at the call c, in the function o with the words ws: the first word of its code comes next, on the machine z with the slice v. e: the engine of Native, but for its answers
+def Stands(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go) -> Data:
+  Hp.Ex(Nt.Wd, w => Gc.And({N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, s, p), Gc.And(Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs),
+    Gc.And(Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws), Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Prog.has(g, x, v), Engine.is(l, v, e)))))))))
+
+# The law
+# -------
 
 # FACT: greater buffers have a greater bound. So the most pages of the driver give one number for a whole run
 def most.le(+two: Nat, +a: Nat, +b: Nat, +c: Nat, +n1: Nat, +n2: Nat, +n3: Nat, h1: Co.Le(a, n1), h2: Co.Le(b, n2), h3: Co.Le(c, n3)) -> Co.Le(Most(two, a, b, c), Most(two, n1, n2, n3)):
