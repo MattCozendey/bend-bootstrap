@@ -24,7 +24,7 @@
 # (Targets/Pair/Model/proofs, Targets/Pair/proofs).
 # So are the lemmas on the guard of a WASM machine in a pair: a step that it allows keeps every byte that is not safe to write, one that it
 # forbids does not run, and a call that it lets end is the ordinary one (Targets/Wasm/Model/proofs/guard.bend). So a slice of the
-# resident WASM machine keeps the other bytes (facts.bend there).
+# resident WASM machine keeps the other bytes (facts.bend there), and a replay with the requests so far is the ordinary session (restores.bend there).
 # The resident SPIR-V machine runs no step that writes where the pair does not let it (Targets/Spirv/Model/proofs/guard.bend),
 # so a slice keeps the other bytes (drive.bend there).
 # So is the proof that the host of a pair sees only what its coordinator says (Targets/Pair/Model/proofs/follows.bend).
@@ -46,6 +46,7 @@ import ./Targets/Pair/proofs/erase.bend as PairEraseProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
 import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
 import ./Targets/Wasm/Model/proofs/facts.bend as WasmFactsProof
+import ./Targets/Wasm/Model/proofs/restores.bend as WasmRestoreProof
 import ./Targets/Spirv/Model/proofs/drive.bend as SpirvGuardProof
 import ./Targets/Pair/Model/proofs/follows.bend as PairFollowsProof
 import ./Targets/Pair/proofs/packet.bend as PairPacketProof

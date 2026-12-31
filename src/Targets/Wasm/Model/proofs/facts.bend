@@ -11,7 +11,6 @@ import ../../../Pair/Model/host.bend as H
 import ../../../Pair/Model/proofs/facts.bend as F
 import ../../../Pair/Model/proofs/host.bend as S
 import ../../../shared/target.bend as T
-import ../../../shared/outcome.bend as Oc
 import ../shared/shared/syntax.bend as Sx
 import ../shared/shared/memory.bend as Mm
 import ../shared/decode.bend as Dc
