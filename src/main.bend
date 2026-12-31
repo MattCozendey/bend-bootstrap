@@ -169,6 +169,7 @@ import ./Front/Gate/proof.bend as GateProof
 import ./Front/Load/proofs.bend as LoadProof
 import ./Demand/proof.bend as DemandProof
 import ./front.bend as Front
+import ./Targets/Pair/right.bend as PairRight
 import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
 import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
