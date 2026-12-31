@@ -1,4 +1,4 @@
-STATE OF 8c: PROVEN in its small books. The whole book: see the last line of this part.
+STATE OF 8c: PROVEN, in the whole book.
   LAW-LIKE RESULT  src/Targets/Spirv/proofs/role_right.bend, right: Right(c, names(q), main, q, p) and the program w of c (Ls.Source.bytes(c, most) == Some{w}, valid) => Role.is_right(Driver, Size, Resident, Size.of, resident, read, Rg.drive, never, never, names, main, w, q, p).
                    Rg.drive is Spirv.drive with the window that src/Targets/Pair/instances.bend chooses. role_try.bend only uses the template.
   THE PREMISE IS ON Paged, NOT ON Cell  src/Targets/shared/roles/proofs/paged.bend: Cell of state.bend, but each step gets new answers of the host to its requests for pages; the slot of Live names them. Why: a SPIR-V module asks
@@ -14,7 +14,7 @@ STATE OF 8c: PROVEN in its small books. The whole book: see the last line of thi
   LIMIT            gives = takes = Never, window local. Nothing is said of a helper with Into.
   TO DELETE AT THE END  src/Targets/Spirv/proofs/role_try.bend and its import: it only uses the template right, which roles_right.bend of wip/simfacts then does.
   SMALL BOOK       role_try 11138 of 11138 on the base 1d8a78d3 (handover/tools/ask2.sh).
-  WHOLE BOOK       not judged yet when this was written: the run was still going.
+  WHOLE BOOK       968b49c8: the solver finds 114751 of 114751 defs, and role_right.right is among them. Only this file changed after it.
 
 Track simspirv: a role as a SPIR-V program is the role in the low language (Native). TASK:
   8c for SPIR-V: one step of the program (the drive of src/Targets/Pair/Model for SPIR-V, with windows) with the row bs is Cell.drive of state.bend, and the reads of memory are the same. The ordinary laws say this for a whole run: look at src/Targets/Spirv/proofs, Build and Machine.
