@@ -32,9 +32,9 @@ def six(n: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: S.Words.both(
     case 1n++p Tuple{x, more} Tuple{y, rest}:
       (Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), Me.Read(u, 0, Gr.U(p)), x, Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), y)), six(p, w, v, u, more, rest))
 
-def zero(+w: Mm.Buffers, +v: Mm.Buffers, a: S.Words.both(6n, w, 0, 0n, v, 0, 0n), z: S.Control.is(v, 0, 0)) -> S.Control.is(w, 0, 0):
+def zero(+w: Mm.Buffers, +v: Mm.Buffers, a: S.Words.both(5n, w, 0, 0n, v, 0, 0n), z: S.Control.is(v, 0, 0)) -> S.Control.is(w, 0, 0):
   match a:
-    case (_, (_, (_, (_, (_, (x, _)))))):
+    case (_, (_, (_, (_, (x, _))))):
       Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, 0), Me.Read(v, 0, 0), Some{0}, x, z)
 
 def status(+w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, s: Q.Status(v, u, 0n), h: N.Status.now(w, v)) -> N.Status.now(w, u):
@@ -42,7 +42,7 @@ def status(+w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, s: Q.Status(v, u, 0n)
     case _ Inl{a}:
       Inl{a}
     case Inl{e} Inr{a}:
-      Inr{six(6n, w, v, u, a, e)}
+      Inr{six(5n, w, v, u, a, e)}
     case Inr{Tuple{z, _}} Inr{a}:
       Inl{zero(w, v, a, z)}
 

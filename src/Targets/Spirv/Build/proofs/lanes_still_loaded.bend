@@ -1,0 +1,64 @@
+# The program stays, when a lane ends
+# ==================================
+#
+# N.Loaded of ./lanes_now.bend: the buffer 3 has the program, and the word 34 of control says no more pages than the memory has. The end of a lane writes neither (Near of ./lanes_still.bend).
+
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/slice.bend as Sc
+import ../../Code/impl.bend as Cd
+import ../../Link/proofs/rel.bend as Re
+import ../../Link/proofs/block.bend as Bl
+import ../../Link/proofs/layout.bend as Ly
+import ./lanes_state.bend as S
+import ./lanes_now.bend as N
+import ./lanes_program.bend as Pr
+import ./lanes_words.bend as Lw
+import ./lanes_still.bend as Q
+import ./lanes_still_state.bend as A
+
+def body(+n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, b: Cd.Body, +s: Bl.Same3(m, m2), h: Ly.BodyIn(n, m, b)) -> Ly.BodyIn(n, m2, b):
+  match b h:
+    case Cd.Body{+f, _, _, +ws} Tuple{+at, Tuple{a, c}}:
+      (at, (a, Ly.codes.same3(f, Re.Nums.at(n, f), m, m2, at, Re.Body.here(Re.Nums.at(n, f), ws), s, c)))
+
+def bodies(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +s: Bl.Same3(m, m2), h: Ly.BodiesIn(bs, n, m)) -> Ly.BodiesIn(bs, n, m2):
+  match bs h:
+    case Nil{} _:
+      Unit{}
+    case Con{+b, +rest} Tuple{a, c}:
+      (body(n, m, m2, b, s, a), bodies(rest, n, m, m2, s, c))
+
+def program(q: Ss.Fix, +blocks: Pr.Blocks(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +m: Mm.Buffers, +m2: Mm.Buffers, +s: Bl.Same3(m, m2), h: Pr.Loaded(q, blocks, n, y, top, two, ms, m)) -> Pr.Loaded(q, blocks, n, y, top, two, ms, m2):
+  match q h:
+    case Ss.Fix{_, _, _, +st, +ps} Tuple{a, Tuple{c, Tuple{d, Tuple{+ds, Tuple{e1, Tuple{e2, Tuple{e3, Tuple{e4, Tuple{e5, Tuple{e6, Tuple{e7, e8}}}}}}}}}}}:
+      +k = {Re.Nums{Lw.Nums.ps(n), Lw.Nums.ls(n), ms} : Re.Nums}
+      (a, (c, (d, (ds, (e1, (e2, (e3, (e4, (e5, (e6, (e7, bodies(Ly.Source.here(k, Pr.Source(y, st, ps)), k, m, m2, s, e8))))))))))))
+
+def counted(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, two, bs, cs), +e: {Mm.Buffers.at(cs, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, h: N.Counted(bs)) -> N.Counted(cs):
+  match h:
+    case (+p, (+m, (a, (c, d)))):
+      (p, (m, (Q.control(Nat.is_eq(0n, l), r, two, bs, cs, 34n, p, A.first(l, r, two, bs, cs, n), {==}, {==}, a), (Equal.trans(Maybe<&2, U32>, W.Size(cs, 1), W.Size(bs, 1), Some{m}, Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, b => W.Size.of(b), Mm.Buffers.at(cs, 1), Mm.Buffers.at(bs, 1), e), c), d))))
+
+def shared(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, n: A.Ended(l, r, two, bs, cs)) -> Sc.Shared.same(cs, bs):
+  match n:
+    case (_, (_, (e, _))):
+      e
+
+def loaded.of(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r1: U32, +e: U32, +w: Nat, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), sh: Sc.Shared.same(cs, bs), h: N.Loaded(N.Turn{g, q, s, r1, e, w}, bs)) -> N.Loaded(N.Turn{g, q, s, r1, e, w}, cs):
+  match g n sh h:
+    case N.Prog{+ps, +k, +y, +top, +two, +ms} +n Tuple{e1, Tuple{_, e3}} Tuple{a, Tuple{c, d}}:
+      (a, (program(q, ps, k, y, top, two, ms, bs, cs, e3, c), counted(l, r, two, bs, cs, n, e1, d)))
+
+# THE PROGRAM STAYS
+def loaded(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r1: U32, +e: U32, +w: Nat, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), h: N.Loaded(N.Turn{g, q, s, r1, e, w}, bs)) -> N.Loaded(N.Turn{g, q, s, r1, e, w}, cs):
+  loaded.of(g, q, s, r1, e, w, l, r, bs, cs, n, shared(l, r, N.Prog.two(g), bs, cs, n), h)

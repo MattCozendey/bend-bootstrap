@@ -62,7 +62,7 @@ def Same.at(+u: Mm.Buffers, +v: Mm.Buffers, +p: Nat) -> Data:
 
 # The status, and the words of a question. bs, cs: before and after; at: where the slice starts. They stay, or nothing was asked for, and perhaps the lane asks for pages now
 def Status(+bs: Mm.Buffers, +cs: Mm.Buffers, +at: Nat) -> Data:
-  Gc.Alt(S.Words.both(6n, cs, 0, at, bs, 0, at), Gc.And(S.Control.is(bs, Gr.U(at), 0), Gc.Alt(S.Control.is(cs, Gr.U(at), 0), S.Control.is(cs, Gr.U(at), 4))))
+  Gc.Alt(S.Words.both(5n, cs, 0, at, bs, 0, at), Gc.And(S.Control.is(bs, Gr.U(at), 0), Gc.Alt(S.Control.is(cs, Gr.U(at), 0), S.Control.is(cs, Gr.U(at), 4))))
 
 # b: whether it is the lane that ends
 def Sim(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
@@ -244,7 +244,7 @@ def seen.zero(+i: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +x: U32, +vw:
 def seen.status(+i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +vw: Sc.Words.same(Sl.Slice.size(two), v, bs, Sw.At(i, two)), +uw: Sc.Words.same(Sl.Slice.size(two), u, cs, Sw.At(i, two)), h: Status(bs, cs, Nat.mul(i, Sl.Slice.size(two)))) -> Status(v, u, 0n):
   match h:
     case Inl{a}:
-      Inl{seen.six(6n, i, two, v, u, bs, cs, vw, uw, {==}, a)}
+      Inl{seen.six(5n, i, two, v, u, bs, cs, vw, uw, {==}, a)}
     case Inr{Tuple{a, Inl{c}}}:
       Inr{(seen.zero(i, two, v, bs, 0, vw, a), Inl{seen.zero(i, two, u, cs, 0, uw, c)})}
     case Inr{Tuple{a, Inr{c}}}:

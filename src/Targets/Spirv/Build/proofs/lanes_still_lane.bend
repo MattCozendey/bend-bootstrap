@@ -82,9 +82,9 @@ def left.offers(es: List<&2, S.Entry>, c: S.Cells, +v: Mm.Buffers, +u: Mm.Buffer
 
 def left.at(c: S.Cells, +v: Mm.Buffers, +u: Mm.Buffers, +b: U32, t: S.Task, +e: Memory.same(v, u), h: N.Left.at(c, v, b, t)) -> N.Left.at(c, u, b, t):
   match c t h:
-    case S.Cells{+m, +shown, +notes, +ss} S.Task{Some{S.Own{+own, S.Offer{_, +ob}, +ofs}}, _, S.Point.waits{+id, _, +r, +fs}, +es} Tuple{+a, Tuple{x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{x5, Tuple{x6, Tuple{x7, Tuple{x8, x9}}}}}}}}}:
+    case S.Cells{+m, +shown, +notes, +ss} S.Task{Some{S.Own{+own, S.Offer{_, +ob}, +ofs}}, _, S.Point.waits{+id, _, +r, +fs}, +es} Tuple{+a, Tuple{x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{x5, Tuple{x6, Tuple{x7, Tuple{x8, Tuple{x9, x10}}}}}}}}}}:
       (a, (x1, (note(v, u, id, U32.add(6, b), 1, e, x2), (note(v, u, id, 8, S.Bytes(a), e, x3), (note(v, u, a, 0, Gr.U(1n+List.length(&2, S.Entry, es)), e, x4), (x5, (x6, (note(v, u, 3n+a, 0, S.Bytes(own), e, x7), (note(v, u, 3n+a, 1, 3, e, x8),
-        left.offers(es, S.Cells{m, shown, notes, ss}, v, u, 4n+a, e, x9))))))))))
+        (left.offers(es, S.Cells{m, shown, notes, ss}, v, u, 4n+a, e, x9), x10))))))))))
     case S.Cells{_, _, _, _} S.Task{None{}, _, _, _} h:
       h
     case S.Cells{_, _, _, _} S.Task{Some{S.Own{_, S.Offer{_, _}, _}}, _, S.Point.call{_}, _} h:
@@ -249,8 +249,8 @@ def entries.count(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers,
 
 def join.now(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +c: Ss.Call, +own: Bool, +xs: List<&2, S.Frames()>, +s: Q.Sim(b, r, two, v, u), h: N.Join.now(v, two, c, own, xs)) -> N.Join.now(u, two, c, own, xs):
   match h:
-    case Inl{Tuple{x, y}}:
-      Inl{(Q.link(b, r, two, v, u, 21n, 1, s, {==}, {==}, x), y)}
+    case Inl{Tuple{x, Tuple{Tuple{+z, Tuple{z1, Tuple{z2, z3}}}, y}}}:
+      Inl{(Q.link(b, r, two, v, u, 21n, 1, s, {==}, {==}, x), ((z, (Q.link(b, r, two, v, u, 20n, z, s, {==}, {==}, z1), (Q.link(b, r, two, v, u, 44n, z, s, {==}, {==}, z2), z3))), y))}
     case Inr{Tuple{x, y}}:
       Inr{(Q.link(b, r, two, v, u, 21n, 0, s, {==}, {==}, x), y)}
 
