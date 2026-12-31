@@ -517,12 +517,13 @@ def Work.block.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> N
   @+g: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h) ->
   @+n: Nat -> Work.next(r, t, us, Runs.near(qs, i), steps(r), n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)))
 
-# Where Flow goes no further the step ends too. The states of Flow do not say it: a run of Flow that is stuck stays stuck for any number of steps
+# Where Flow goes no further the step ends too. The states of Flow do not say it: a run of Flow that is stuck stays stuck for any number of steps. A
+# function that asks for room first can close the step, and the next step gets stuck
 def Stuck.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Work.is_of(~memory, ~limits, src, max, names, r, run) ->
   @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+k: U32 -> @+o: Pa.Offer -> @+i: Nat -> @+c: Ss.Call -> @+ds: List<&2, Th.Call> -> @+vs: List<&2, Maybe<&2, Fl.Val>> -> @+qs: Th.Nexts() ->
   @+g: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h) -> {Step.is_next(Ss.Call.step(Ss.Fix.bs(Sa.Role.fix(r)), c)) == False{} : Bool} ->
-  @+n: Nat -> @+e: Nt.Res -> {e == Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} -> Gc.Alt(Sa.Works.wrong(r, us), Gc.Alt(Ss.Ends.more(steps(r), n, e), Gives.up(e)))
+  @+n: Nat -> @+e: Nt.Res -> {e == Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} -> Gc.Alt(Sa.Works.wrong(r, us), Gc.Alt(Ss.Ends.more(steps(r), n, e), Gc.Alt(Gives.up(e), Work.closes(r, t, us, Runs.near(qs, i), steps(r), n, e))))
 
 # 18: the message of a helper
 # ---------------------------
