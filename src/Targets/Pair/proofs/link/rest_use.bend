@@ -171,21 +171,22 @@ def node.pick(b: Bool, -s: Re.Seen, +n: U32, +y: L.Shape, +k: U32, -z: Maybe<&2,
       h
 
 # x: what the calls use. One use of n more, in the calls
-def node.used(+s: Re.Seen, +x: Nat, -h: I.Ranks(), +n: U32, +y: L.Shape, +k: U32, +hy: {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, h0: Re.Node.of(s, x, h, k)) -> Re.Node.of(used(s, n, y), Nat.add(I.one_if(U32.is_eq(n, k)), x), h, k):
+def node.used(+s: Re.Seen, +x: Nat, +h: Re.Held, +n: U32, +y: L.Shape, +k: U32, +hy: {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, h0: Re.Node.of(s, x, h, k)) -> Re.Node.of(used(s, n, y), Nat.add(I.one_if(U32.is_eq(n, k)), x), h, k):
   match h0:
     case Tuple{a, b}:
-      Tuple{(%Equal.sym(Maybe<&2, L.Shape>, Re.shape(used(s, n, y), k), Tb.pick(L.Shape, U32.is_eq(n, k), Some{more(y)}, Re.shape(s, k)), shape.used(s, n, y, k)) :
-            W.Node.is(_, Tr.Tree.get(~Nat, h, k), Re.others(used(s, n, y), Nat.add(I.one_if(U32.is_eq(n, k)), x), k));
-          %Equal.sym(Nat, Re.others(used(s, n, y), Nat.add(I.one_if(U32.is_eq(n, k)), x), k), Nat.add(I.one_if(U32.is_eq(n, k)), Re.others(s, x, k)), others.used(s, n, y, I.one_if(U32.is_eq(n, k)), x, k, hy)) :
-            W.Node.is(Tb.pick(L.Shape, U32.is_eq(n, k), Some{more(y)}, Re.shape(s, k)), Tr.Tree.get(~Nat, h, k), _);
-          node.pick(U32.is_eq(n, k), s, n, y, k, Tr.Tree.get(~Nat, h, k), Re.others(s, x, k), {==}, hy, a)),
-        (%Equal.sym(Nat, Re.bodies(used(s, n, y), k), Re.bodies(s, k), bodies.used(s, n, y, k, hy)) : {_ == I.one_if(L.Dict.has(~Nat, h, k)) : Nat}; b)}
+      Tuple{(%Equal.sym(Nat, Nat.add(I.times(Re.Held.v(h), k), Nat.add(I.one_if(U32.is_eq(n, k)), x)), Nat.add(I.one_if(U32.is_eq(n, k)), Nat.add(I.times(Re.Held.v(h), k), x)), K.add.swap(I.one_if(U32.is_eq(n, k)), I.times(Re.Held.v(h), k), x)) : W.Node.is(Re.shape(used(s, n, y), k), Tr.Tree.get(~Nat, Re.Held.h(h), k), Re.others(used(s, n, y), _, k));
+          %Equal.sym(Maybe<&2, L.Shape>, Re.shape(used(s, n, y), k), Tb.pick(L.Shape, U32.is_eq(n, k), Some{more(y)}, Re.shape(s, k)), shape.used(s, n, y, k)) :
+            W.Node.is(_, Tr.Tree.get(~Nat, Re.Held.h(h), k), Re.others(used(s, n, y), Nat.add(I.one_if(U32.is_eq(n, k)), Re.owed(h, x, k)), k));
+          %Equal.sym(Nat, Re.others(used(s, n, y), Nat.add(I.one_if(U32.is_eq(n, k)), Re.owed(h, x, k)), k), Nat.add(I.one_if(U32.is_eq(n, k)), Re.others(s, Re.owed(h, x, k), k)), others.used(s, n, y, I.one_if(U32.is_eq(n, k)), Re.owed(h, x, k), k, hy)) :
+            W.Node.is(Tb.pick(L.Shape, U32.is_eq(n, k), Some{more(y)}, Re.shape(s, k)), Tr.Tree.get(~Nat, Re.Held.h(h), k), _);
+          node.pick(U32.is_eq(n, k), s, n, y, k, Tr.Tree.get(~Nat, Re.Held.h(h), k), Re.others(s, Re.owed(h, x, k), k), {==}, hy, a)),
+        (%Equal.sym(Nat, Re.bodies(used(s, n, y), k), Re.bodies(s, k), bodies.used(s, n, y, k, hy)) : {_ == I.one_if(L.Dict.has(~Nat, Re.Held.h(h), k)) : Nat}; b)}
 
 # An answer that is a value
 # -------------------------
 
 type Use is Data:
-  Use{s: Re.Seen, t: L.Dict(L.Call), h: I.Ranks(), c: U32, x: L.Call, y: L.Call, n: U32, sh: L.Shape}
+  Use{s: Re.Seen, t: L.Dict(L.Call), h: Re.Held, c: U32, x: L.Call, y: L.Call, n: U32, sh: L.Shape}
 
 def use.know(q: Use) -> Data:
   match q:
@@ -225,7 +226,7 @@ def views.used(s: Re.Seen, -n: U32, -y: L.Shape, h: Re.Views(s)) -> Re.Views(use
     case Re.Seen{_, _, _, _, _, _, _, _, _, _, _, _, _}:
       h
 
-def table.used(+s: Re.Seen, +t: L.Dict(L.Call), +h: I.Ranks(), +c: U32, +x: L.Call, +y: L.Call, +n: U32, +sh: L.Shape, +p: Nat, +o: Nat, +hx: {Tr.Tree.get(~L.Call, t, c) == Some{x} : Maybe<&2, L.Call>},
+def table.used(+s: Re.Seen, +t: L.Dict(L.Call), +h: Re.Held, +c: U32, +x: L.Call, +y: L.Call, +n: U32, +sh: L.Shape, +p: Nat, +o: Nat, +hx: {Tr.Tree.get(~L.Call, t, c) == Some{x} : Maybe<&2, L.Call>},
   +ex: {Re.weight(x) == Re.Weight{L.Call.node(x), None{}} : Re.Weight}, +ey: {Re.weight(y) == Re.Weight{L.Call.node(x), Some{n}} : Re.Weight}, +hn: {Re.shape(s, n) == Some{sh} : Maybe<&2, L.Shape>},
   +hf: W.Fits.call(Some{y}), d: Re.Step(x, y, p, o, p, o), hs: Re.Table(s, t, h, p, o)) -> Re.Table(used(s, n, sh), Tr.Tree.add(~L.Call, t, c, y), h, p, o):
   match hs:
@@ -236,7 +237,7 @@ def table.used(+s: Re.Seen, +t: L.Dict(L.Call), +h: I.Ranks(), +c: U32, +x: L.Ca
             Tuple{Re.count.put(Re.spare(s), t, c, x, y, p, o, p, o, hx, d, h3), Tuple{Su.put(~L.Call, Re.spare(s), c, t, y, h4, Re.has.some(L.Call, Tr.Tree.get(~L.Call, t, c), x, hx)), views.used(s, n, sh, h5)}})}}
 
 # the call c gets the value n
-def rest.value(+l: L.Link, +h: I.Ranks(), +c: U32, +x: L.Call, +y: L.Call, +n: U32, +sh: L.Shape, +p: Nat, +o: Nat, +hx: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>},
+def rest.value(+l: L.Link, +h: Re.Held, +c: U32, +x: L.Call, +y: L.Call, +n: U32, +sh: L.Shape, +p: Nat, +o: Nat, +hx: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>},
   +ex: {Re.weight(x) == Re.Weight{L.Call.node(x), None{}} : Re.Weight}, +ey: {Re.weight(y) == Re.Weight{L.Call.node(x), Some{n}} : Re.Weight}, +hn: {I.shape(l, n) == Some{sh} : Maybe<&2, L.Shape>},
   +hf: W.Fits.call(Some{y}), d: Re.Step(x, y, p, o, p, o), r: Rs.Rest(l, h, p, o)) -> Rs.Rest(use.link(L.Link.put(l, c, y), n, sh), h, p, o):
   match r:

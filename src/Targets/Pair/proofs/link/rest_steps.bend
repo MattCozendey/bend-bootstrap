@@ -22,7 +22,7 @@ import ./rest_out.bend as Ro
 def Fitted(+l: L.Link) -> Data:
   W.Sides(w => W.Fits.side(L.Link.side(l, w)))
 
-def Rest(+l: L.Link, -h: I.Ranks(), -p: Nat, -o: Nat) -> Data:
+def Rest(+l: L.Link, +h: Re.Held, -p: Nat, -o: Nat) -> Data:
   K.P2(Ro.Link.table(l, h, p, o), Fitted(l))
 
 # The sides
@@ -91,30 +91,30 @@ def fit.work(b: Bool, s: L.Side, +c: U32, h: W.Fits.side(s)) -> W.Fits.side(L.Si
 # A step that keeps the calls, and what is seen
 # ---------------------------------------------
 
-def rest.keep(-l: L.Link, -m: L.Link, -h: I.Ranks(), -p: Nat, -o: Nat, es: {Re.seen(m) == Re.seen(l) : Re.Seen}, ec: {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}, f: Fitted(m), t: Ro.Link.table(l, h, p, o)) -> Rest(m, h, p, o):
+def rest.keep(-l: L.Link, -m: L.Link, +h: Re.Held, -p: Nat, -o: Nat, es: {Re.seen(m) == Re.seen(l) : Re.Seen}, ec: {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}, f: Fitted(m), t: Ro.Link.table(l, h, p, o)) -> Rest(m, h, p, o):
   Tuple{(%Equal.sym(Re.Seen, Re.seen(m), Re.seen(l), es) : Re.Table(_, L.Link.calls(m), h, p, o);
     %Equal.sym(L.Dict(L.Call), L.Link.calls(m), L.Link.calls(l), ec) : Re.Table(Re.seen(l), _, h, p, o); t), f}
 
-def rest.push(+l: L.Link, +w: L.Who, +f: Bool, +x: L.What, +c: U32, -h: I.Ranks(), -p: Nat, -o: Nat, r: Rest(l, h, p, o)) -> Rest(L.Link.push(l, w, f, x, c), h, p, o):
+def rest.push(+l: L.Link, +w: L.Who, +f: Bool, +x: L.What, +c: U32, +h: Re.Held, -p: Nat, -o: Nat, r: Rest(l, h, p, o)) -> Rest(L.Link.push(l, w, f, x, c), h, p, o):
   match r:
     case Tuple{t, +g}:
       rest.keep(l, L.Link.push(l, w, f, x, c), h, p, o, Re.push.seen(l, w, f, x, c), At.push.calls(l, w, f, x, c),
         fitted.push.if(L.Side.is_dead(L.Link.side(l, w)), l, w, L.Side.push(L.Link.side(l, w), f, x, c), fit.push(L.Link.side(l, w), f, x, c, fitted.at(l, w, g)), g), t)
 
-def rest.far(+l: L.Link, +w: L.Who, +c: U32, -h: I.Ranks(), -p: Nat, -o: Nat, r: Rest(l, h, p, o)) -> Rest(L.Link.far(l, w, c), h, p, o):
+def rest.far(+l: L.Link, +w: L.Who, +c: U32, +h: Re.Held, -p: Nat, -o: Nat, r: Rest(l, h, p, o)) -> Rest(L.Link.far(l, w, c), h, p, o):
   match r:
     case Tuple{t, +g}:
       rest.keep(l, L.Link.far(l, w, c), h, p, o, Re.far.seen(l, w, c), At.set.calls(l, w, L.Side.with_near(L.Link.side(l, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(l, w)), c))),
         fitted.set(l, w, L.Side.with_near(L.Link.side(l, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(l, w)), c)),
           fit.near(L.Link.side(l, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(l, w)), c), fitted.at(l, w, g)), g), t)
 
-def rest.unopen(+l: L.Link, +w: L.Who, +c: U32, -h: I.Ranks(), -p: Nat, -o: Nat, r: Rest(l, h, p, o)) -> Rest(L.Link.unopen(l, w, c), h, p, o):
+def rest.unopen(+l: L.Link, +w: L.Who, +c: U32, +h: Re.Held, -p: Nat, -o: Nat, r: Rest(l, h, p, o)) -> Rest(L.Link.unopen(l, w, c), h, p, o):
   match r:
     case Tuple{t, +g}:
       rest.keep(l, L.Link.unopen(l, w, c), h, p, o, Re.unopen.seen(l, w, c), At.set.calls(l, w, L.Side.with_open(L.Link.side(l, w), Tr.Tree.del(~U32, L.Side.open(L.Link.side(l, w)), c))),
         fitted.set(l, w, L.Side.with_open(L.Link.side(l, w), Tr.Tree.del(~U32, L.Side.open(L.Link.side(l, w)), c)), fit.open(L.Link.side(l, w), c, fitted.at(l, w, g)), g), t)
 
-def rest.work(+l: L.Link, +w: L.Who, +c: U32, -h: I.Ranks(), -p: Nat, -o: Nat, r: Rest(l, h, p, o)) -> Rest(L.Link.del_work(l, w, c), h, p, o):
+def rest.work(+l: L.Link, +w: L.Who, +c: U32, +h: Re.Held, -p: Nat, -o: Nat, r: Rest(l, h, p, o)) -> Rest(L.Link.del_work(l, w, c), h, p, o):
   match r:
     case Tuple{t, +g}:
       rest.keep(l, L.Link.del_work(l, w, c), h, p, o, Re.drop.seen(l, w, c), At.set.calls(l, w, L.Side.del_work(L.Link.side(l, w), c)),
@@ -123,7 +123,7 @@ def rest.work(+l: L.Link, +w: L.Who, +c: U32, -h: I.Ranks(), -p: Nat, -o: Nat, r
 # A step that changes one call
 # ----------------------------
 
-def rest.put(+l: L.Link, +h: I.Ranks(), +c: U32, +x: L.Call, +y: L.Call, +p: Nat, +o: Nat, +p2: Nat, +o2: Nat, +hx: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, +hw: {Re.weight(y) == Re.weight(x) : Re.Weight},
+def rest.put(+l: L.Link, +h: Re.Held, +c: U32, +x: L.Call, +y: L.Call, +p: Nat, +o: Nat, +p2: Nat, +o2: Nat, +hx: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, +hw: {Re.weight(y) == Re.weight(x) : Re.Weight},
   +hf: W.Fits.call(Some{y}), d: Re.Step(x, y, p, o, p2, o2), r: Rest(l, h, p, o)) -> Rest(L.Link.put(l, c, y), h, p2, o2):
   match r:
     case Tuple{t, g}:
@@ -133,7 +133,7 @@ def rest.put(+l: L.Link, +h: I.Ranks(), +c: U32, +x: L.Call, +y: L.Call, +p: Nat
         fitted.put(l, c, y, g)}
 
 # what is known of the call c
-def fits.of(+l: L.Link, -h: I.Ranks(), -p: Nat, -o: Nat, +c: U32, -x: L.Call, hx: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, r: Rest(l, h, p, o)) -> W.Fits.call(Some{x}):
+def fits.of(+l: L.Link, +h: Re.Held, -p: Nat, -o: Nat, +c: U32, -x: L.Call, hx: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, r: Rest(l, h, p, o)) -> W.Fits.call(Some{x}):
   match r:
     case Tuple{Tuple{f, _}, _}:
       %hx : W.Fits.call(_)
@@ -155,7 +155,7 @@ def fits.unpart(+parts: L.Marks(), +away: L.Marks(), +c: U32, h: K.P2(Ks.Fit(Uni
     case Tuple{a, b}:
       Tuple{Ks.fit.del(~Unit, parts, c, a), b}
 
-def rest.back.at(m: Maybe<&2, L.Call>, +l: L.Link, +k: U32, +c: U32, +h: I.Ranks(), +p: Nat, +o: Nat, +hm: {I.call(l, k) == m : Maybe<&2, L.Call>}, +r: Rest(l, h, p, o)) ->
+def rest.back.at(m: Maybe<&2, L.Call>, +l: L.Link, +k: U32, +c: U32, +h: Re.Held, +p: Nat, +o: Nat, +hm: {I.call(l, k) == m : Maybe<&2, L.Call>}, +r: Rest(l, h, p, o)) ->
   Rest(L.Link.edit.if(Maybe.is_some(&2, L.Call, m), l, k, Ed.back.f(c, Maybe.default(&2, L.Call, m, L.Call.none()))), h, p, o):
   match m:
     case Some{L.Call{+node, +w, +t, +under, +root, +is_open, +runs, +ans, +parts, +away}}:
@@ -173,7 +173,7 @@ def fits.bare(-parts: L.Marks(), -away: L.Marks(), h: K.P2(Ks.Fit(Unit, parts), 
 def step.bare(+a: Nat, +b: Nat, +p: Nat, +o: Nat) -> Li.Le(Nat.add(Nat.add(0n, b), Nat.add(Nat.add(a, p), o)), Nat.add(Nat.add(a, b), Nat.add(p, o))):
   Li.le([a, b, p, o], Nil{}, Li.E.a{Li.E.a{Li.E.k{0n}, Li.E.v{1n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.v{3n}}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}, Unit{}, {==})
 
-def rest.back(+l: L.Link, w: L.Who, root: Maybe<&2, U32>, +c: U32, +h: I.Ranks(), +p: Nat, +o: Nat, +r: Rest(l, h, p, o)) -> Rest(L.Link.back(l, w, root, c), h, p, o):
+def rest.back(+l: L.Link, w: L.Who, root: Maybe<&2, U32>, +c: U32, +h: Re.Held, +p: Nat, +o: Nat, +r: Rest(l, h, p, o)) -> Rest(L.Link.back(l, w, root, c), h, p, o):
   match w root:
     case L.Who.out{} Some{+k}:
       rest.back.at(I.call(l, k), l, k, c, h, p, o, {==}, r)
@@ -208,7 +208,7 @@ def step.less(+a: Nat, +a2: Nat, +b: Nat, +g: Nat, +p: Nat, +o: Nat, e: {a == Na
   Li.le([a, a2, b, g, p, o], [Li.Two{Li.E.a{Li.E.v{3n}, Li.E.v{1n}}, Li.E.v{0n}}], Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, Li.E.a{Li.E.v{4n}, Li.E.a{Li.E.v{3n}, Li.E.v{5n}}}},
     Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.v{4n}, Li.E.v{5n}}}, Tuple{Re.le.eq(Nat.add(g, a2), a, Equal.sym(Nat, a, Nat.add(g, a2), e)), Unit{}}, {==})
 
-def rest.unpart.at(m: Maybe<&2, L.Call>, +l: L.Link, +k: U32, +c: U32, +h: I.Ranks(), +p: Nat, +o: Nat, +hm: {I.call(l, k) == m : Maybe<&2, L.Call>},
+def rest.unpart.at(m: Maybe<&2, L.Call>, +l: L.Link, +k: U32, +c: U32, +h: Re.Held, +p: Nat, +o: Nat, +hm: {I.call(l, k) == m : Maybe<&2, L.Call>},
   +r: Rest(l, h, p, Nat.add(I.one_if(I.there(L.Call, m, x => L.Dict.has(~Unit, L.Call.parts(x), c))), o))) ->
   Rest(L.Link.edit.if(Maybe.is_some(&2, L.Call, m), l, k, Ed.unpart.f(c, Maybe.default(&2, L.Call, m, L.Call.none()))), h, p, o):
   match m:
@@ -220,7 +220,7 @@ def rest.unpart.at(m: Maybe<&2, L.Call>, +l: L.Link, +k: U32, +c: U32, +h: I.Ran
     case None{}:
       r
 
-def rest.unpart(+l: L.Link, m: Maybe<&2, U32>, +c: U32, +h: I.Ranks(), +p: Nat, +o: Nat, +r: Rest(l, h, p, Nat.add(I.one_if(is_listed(m, l, c)), o))) -> Rest(L.Link.unpart(l, m, c), h, p, o):
+def rest.unpart(+l: L.Link, m: Maybe<&2, U32>, +c: U32, +h: Re.Held, +p: Nat, +o: Nat, +r: Rest(l, h, p, Nat.add(I.one_if(is_listed(m, l, c)), o))) -> Rest(L.Link.unpart(l, m, c), h, p, o):
   match m:
     case Some{+k}:
       rest.unpart.at(I.call(l, k), l, k, c, h, p, o, {==}, r)
@@ -228,7 +228,7 @@ def rest.unpart(+l: L.Link, m: Maybe<&2, U32>, +c: U32, +h: I.Ranks(), +p: Nat, 
       r
 
 # all that it listed is missing now
-def rest.bare(+l: L.Link, +c: U32, +h: I.Ranks(), +node: U32, +w: L.Who, +t: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +is_open: Bool, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +o: Nat,
+def rest.bare(+l: L.Link, +c: U32, +h: Re.Held, +node: U32, +w: L.Who, +t: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +is_open: Bool, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +o: Nat,
   +hx: {I.call(l, c) == Some{L.Call{node, w, t, under, root, is_open, runs, ans, parts, away}} : Maybe<&2, L.Call>}, +r: Rest(l, h, p, o)) -> Rest(L.Link.edit(l, c, y => L.Call.with_parts(y, Tr.Tree.none{})), h, Nat.add(W.count(~Unit, parts), p), o):
   %Equal.sym(Maybe<&2, L.Call>, I.call(l, c), Some{L.Call{node, w, t, under, root, is_open, runs, ans, parts, away}}, hx) :
     Rest(L.Link.edit.if(Maybe.is_some(&2, L.Call, _), l, c, L.Call.with_parts(Maybe.default(&2, L.Call, _, L.Call.none()), Tr.Tree.none{})), h, Nat.add(W.count(~Unit, parts), p), o)

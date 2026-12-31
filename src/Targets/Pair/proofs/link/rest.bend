@@ -164,16 +164,33 @@ def bodies(s: Seen, +n: U32) -> Nat:
 def users(l: L.Link, +n: U32) -> Nat:
   I.sum(~L.Call, ~I.call.uses, L.Link.calls(l), n)
 
-def Node.of(-s: Seen, -x: Nat, -h: I.Ranks(), +n: U32) -> Data:
-  K.P2(W.Node.is(shape(s, n), Tr.Tree.get(~Nat, h, n), others(s, x, n)), {bodies(s, n) == I.one_if(L.Dict.has(~Nat, h, n)) : Nat})
+# h: how many bytes each body has. v: nodes that lost a user, which is not said yet
+type Held is Data:
+  Held{h: I.Ranks(), v: L.Us()}
 
-def node.of(-l: L.Link, -h: I.Ranks(), +n: U32, h0: W.Node.at(l, h, n)) -> Node.of(seen(l), users(l, n), h, n):
+def Held.h(h: Held) -> I.Ranks():
+  match h:
+    case Held{a, _}:
+      a
+
+def Held.v(h: Held) -> L.Us():
+  match h:
+    case Held{_, v}:
+      v
+
+def owed(h: Held, x: Nat, n: U32) -> Nat:
+  Nat.add(I.times(Held.v(h), n), x)
+
+def Node.of(-s: Seen, -x: Nat, +h: Held, +n: U32) -> Data:
+  K.P2(W.Node.is(shape(s, n), Tr.Tree.get(~Nat, Held.h(h), n), others(s, owed(h, x, n), n)), {bodies(s, n) == I.one_if(L.Dict.has(~Nat, Held.h(h), n)) : Nat})
+
+def node.of(-l: L.Link, -hh: I.Ranks(), +n: U32, h0: W.Node.at(l, hh, n)) -> Node.of(seen(l), users(l, n), Held{hh, Nil{}}, n):
   h0
 
 # a step that keeps all but the calls, and what these use
-def node.keep(-l: L.Link, -m: L.Link, -h: I.Ranks(), +n: U32, e: {seen(m) == seen(l) : Seen}, u: {users(m, n) == users(l, n) : Nat}, h0: W.Node.at(l, h, n)) -> W.Node.at(m, h, n):
-  %Equal.sym(Seen, seen(m), seen(l), e) : Node.of(_, users(m, n), h, n)
-  %Equal.sym(Nat, users(m, n), users(l, n), u) : Node.of(seen(l), _, h, n)
+def node.keep(-l: L.Link, -m: L.Link, -hh: I.Ranks(), +n: U32, e: {seen(m) == seen(l) : Seen}, u: {users(m, n) == users(l, n) : Nat}, h0: W.Node.at(l, hh, n)) -> W.Node.at(m, hh, n):
+  %Equal.sym(Seen, seen(m), seen(l), e) : Node.of(_, users(m, n), Held{hh, Nil{}}, n)
+  %Equal.sym(Nat, users(m, n), users(l, n), u) : Node.of(seen(l), _, Held{hh, Nil{}}, n)
   h0
 
 # The table of the calls
@@ -290,12 +307,12 @@ def Views(s: Seen) -> Data:
     case Seen{_, _, _, _, _, _, _, _, _, v1, v2, _, _}:
       K.P2(Su.Free(~U32, W.names(v1), L.View.cells(v1)), Su.Free(~U32, W.names(v2), L.View.cells(v2)))
 
-def Table(+s: Seen, -t: L.Dict(L.Call), -h: I.Ranks(), -p: Nat, -o: Nat) -> Data:
+def Table(+s: Seen, -t: L.Dict(L.Call), +h: Held, -p: Nat, -o: Nat) -> Data:
   K.P2(Ev.Every(c => W.Fits.call(Tr.Tree.get(~L.Call, t, c))), K.P2(Ev.Every(n => Node.of(s, I.sum(~L.Call, ~I.call.uses, t, n), h, n)),
     K.P2(Count(spare(s), t, p, o), K.P2(Su.Free(~L.Call, spare(s), t), Views(s)))))
 
 type Put is Data:
-  Put{s: Seen, t: L.Dict(L.Call), h: I.Ranks(), c: U32, x: L.Call, y: L.Call}
+  Put{s: Seen, t: L.Dict(L.Call), h: Held, c: U32, x: L.Call, y: L.Call}
 
 def Put.fits.know(q: Put) -> Data:
   match q:
@@ -341,7 +358,7 @@ def has.some(-A: Data, -m: Maybe<&2, A>, -x: A, hx: {m == Some{x} : Maybe<&2, A>
   {==}
 
 # a call changes, but not what it uses
-def table.put(+s: Seen, +t: L.Dict(L.Call), +h: I.Ranks(), +c: U32, +x: L.Call, +y: L.Call, +p: Nat, +o: Nat, +p2: Nat, +o2: Nat, +hx: {Tr.Tree.get(~L.Call, t, c) == Some{x} : Maybe<&2, L.Call>},
+def table.put(+s: Seen, +t: L.Dict(L.Call), +h: Held, +c: U32, +x: L.Call, +y: L.Call, +p: Nat, +o: Nat, +p2: Nat, +o2: Nat, +hx: {Tr.Tree.get(~L.Call, t, c) == Some{x} : Maybe<&2, L.Call>},
   +hw: {weight(y) == weight(x) : Weight}, +hf: W.Fits.call(Some{y}), d: Step(x, y, p, o, p2, o2), hs: Table(s, t, h, p, o)) -> Table(s, Tr.Tree.add(~L.Call, t, c, y), h, p2, o2):
   match hs:
     case Tuple{+h1, Tuple{+h2, Tuple{h3, Tuple{h4, h5}}}}:
