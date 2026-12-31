@@ -29,6 +29,7 @@ import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_words.bend as Lw
+import ./lanes_pieces.bend as P
 import ./lanes_now.bend as N
 import ./lanes_links.bend as Ln
 import ./lanes_make_numbers.bend as Mn
@@ -101,15 +102,63 @@ def some.miss(q: Hr.Vals, +two: Nat, +sm: Sw.Small(two)) -> R.Miss(Hr.Before(q),
 def number.fits(+g: Nat, +h: Mn.Near(g)) -> Mn.Fits(g):
   Ei.small.fits(g, Hn.bytes.fits(g, h))
 
+# the class is less than 4, and the machine has it still
+def class.lt(+c: U32, h: Mn.Class(c)) -> S.Yes(U32.is_lt(c, 4)):
+  match h:
+    case Inl{+e}:
+      %Equal.sym(U32, c, 0, e) : S.Yes(U32.is_lt(_, 4))
+      {==}
+    case Inr{Inl{+e}}:
+      %Equal.sym(U32, c, 1, e) : S.Yes(U32.is_lt(_, 4))
+      {==}
+    case Inr{Inr{Inl{+e}}}:
+      %Equal.sym(U32, c, 2, e) : S.Yes(U32.is_lt(_, 4))
+      {==}
+    case Inr{Inr{Inr{+e}}}:
+      %Equal.sym(U32, c, 3, e) : S.Yes(U32.is_lt(_, 4))
+      {==}
+
+def Classed(+q: Hr.Vals, +c: U32) -> Data:
+  Gc.And({Hx.Class(q) == c : U32}, S.Yes(U32.is_lt(c, 4)))
+
+def classed(q: Hr.Vals, +mo: U32, +pc: U32, +b: Nat, +hn: Nat, +us: List<&2, Nat>, +c: U32, h: Reads(q, mo, pc, b, hn, us, c)) -> Classed(q, c):
+  match q h:
+    case Hr.Vals{+la, +gd, +ho, +many, +ud, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} Tuple{_, Tuple{_, Tuple{Tuple{e, _}, Tuple{l, _}}}}:
+      (e, class.lt(c, l))
+
+# where the cells go in a stop that is not the last one
+def Room(+x: U32, +b: Nat, +z: Nat, +c: U32) -> Data:
+  Gc.Alt({x == 1 : U32}, {z == Nat.add(N.Nursery.words(c), b) : Nat})
+
+def room.of(+d: Ss.Call, +cs: Mm.Buffers, +two: Nat, +x: U32, +b: Nat, +z: Nat, +c: U32, +e: S.Yes(U32.is_lt(c, 4)), +l: S.Link.is(cs, two, G.At.class(), c), h: Room(x, b, z, c)) -> N.Halted.room(Some{d}, two, cs, b, x, z):
+  match h:
+    case Inl{e1}:
+      Inl{e1}
+    case Inr{e2}:
+      Inr{(c, (l, (e, e2)))}
+
+def snd.are(+a: Nat, +n: Nat, +xs: Spots(), h: P.Are(Con{Gc.Spot{a, n}, xs})) -> P.Are(xs):
+  (_, t) = h
+  t
+
+def left.are(+xs: Spots(), +ys: Spots(), h: P.Split(xs, ys)) -> P.Are(xs):
+  (r, _) = h
+  r
+
+def shown.are(+y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), h: S.Cells.fine(y, S.Cells{m, ks, notes, ss})) -> P.Are(ks):
+  (_, (_, +a)) = h
+  left.are(ks, List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)), P.are.split(ks, List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)), snd.are(0n, 4n, List.append(&2, Gc.Spot, ks, List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y))), P.are.of(Con{S.Low.words(), List.append(&2, Gc.Spot, ks, List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)))}, a))))
+
 # one of the two ways: o and z are where the stop starts and where the cells go, fn the words of the first nursery that it takes
 def finish(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: U32, +mo: U32, +pc: U32, +wi: U32, +y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +b: Nat, +hn: Nat, +us: List<&2, Nat>, +p: U32, +c: U32, +bs: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +cs: Mm.Buffers, +fn: Nat, +o: Nat, +z: Nat,
   +h: Hr.Ready(q, vs, bu, two, n, 0, mo, pc, wi), +dn: Hr.Done(q, vs, bu, two, n, 0, mo, pc, wi, cs), +al: V.All(R.State.ps(Hr.After(q, 0, mo, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs), +mem: Memory(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, k, ws, xs), +mac: Machine(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, two, bu), +near: Hp0.Alls(hp, l, start, lim, od), +nt: Mn.Near(top), +no: Mn.Near(o), +nz: Mn.Near(z),
-  +four: Gc.Le(4n, Rt.Layout.start(y)), +up: Gc.Le(Rt.Layout.start(y), o), +sides: Hi.Sides(ks, Rt.Layout.start(y), o), +closed: Sh.Closed(Hi.Low(ks, o), Hi.Low(ks, o), m), +pl: Hp0.Placed(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, fn, o, z), +w: Hr0.Means(q, 0, mo, pc, wi, o, z, Hd.Gaps(fn, hp, l, start, lim, hn, us, c)), +fr: N.Halted.from(Some{d}, y, b, Hr0.Way(q, 0, mo, pc, wi), o, z), +ps: Gc.Le(b, start)) ->
+  +four: Gc.Le(4n, Rt.Layout.start(y)), +up: Gc.Le(Rt.Layout.start(y), o), +sides: Hi.Sides(ks, Rt.Layout.start(y), o), +closed: Sh.Closed(Hi.Low(ks, o), Hi.Low(ks, o), m), +pl: Hp0.Placed(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, fn, o, z), +w: Hr0.Means(q, 0, mo, pc, wi, o, z, Hd.Gaps(fn, hp, l, start, lim, hn, us, c)), +fr: N.Halted.from(Some{d}, y, b, Hr0.Way(q, 0, mo, pc, wi), Hi.Low(ks, o), o, z), +ps: Gc.Le(b, start), +eb: {base == Rt.Layout.start(y) : Nat}, +cq: Classed(q, c), +rm: Room(Hr0.Way(q, 0, mo, pc, wi), b, z, c), +ka: P.Are(ks), +so: Hi.Sides(ks, Rt.Layout.old(y), b), +te: Gc.Le(top, end)) ->
   N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, fx, k, Some{d}, ws, m, cs):
   (+held, (_, (+flats, +paged))) = mem
   (+rb, (+ar, +ck)) = mac
   (+n1, (+n2, (+n3, (+n4, +nd)))) = near
   (+pp, +ng) = pl
+  (+ec, +lt) = cq
   +sm = Hr0.ready.small(q, vs, bu, two, n, 0, mo, pc, wi, h)
   +rd = Hr0.ready.all(q, vs, bu, two, n, 0, mo, pc, wi, h)
   +gr = Hx.ground(q, bu, cs, two, 0, mo, pc, wi, rd, al)
@@ -117,21 +166,21 @@ def finish(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: U32,
   Hm.stop(bs, nn, y, tp, two, ms, fx, k, d, ws, xs, m, cs, ks, start, lim, base, od, o, z, gp, Gc.Regs{hp, l, from, to, top, full, end, next}, hp, l, top, end, next, new, olds, b, Hr0.Way(q, 0, mo, pc, wi), four, up, sides, closed, pp, held,
     (Hr0.regs(q, vs, bu, two, n, 0, mo, pc, wi, cs, nn, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, o, z, gp, h, dn, al, rb, w, (n1, (n2, (nt, (n3, (n4, (no, nz)))))), nd, number.fits(gp, ng)),
       (Hx.arrays.go(bu, cs, nn, m, end, Hx.counted(q, vs, bu, two, n, 0, mo, pc, wi, cs, h, dn, sm, Hx.pages(q, bu, cs, two, 0, mo, pc, wi, rd, al)), Hx.others(q, vs, bu, two, n, 0, mo, pc, wi, cs, 1, dn, {==}), Hx.others(q, vs, bu, two, n, 0, mo, pc, wi, cs, 2, dn, {==}), ar),
-        (Hx.check(N.Prog{bs, nn, y, tp, two, ms}, fx, S.Cells{m, ks, notes, Con{S.Lane{0n, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)}, rest}}, Nil{}, Nil{}, Nil{}, bu, cs, d, b, Hx.marks(q, vs, bu, two, n, 0, mo, pc, wi, cs, h, dn, sm, gr), ck), Hx.last(q, cs, two, 0, mo, pc, wi, al)))), (flats, paged), fr, ps)
+        (Hx.check(N.Prog{bs, nn, y, tp, two, ms}, fx, S.Cells{m, ks, notes, Con{S.Lane{0n, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)}, rest}}, Nil{}, Nil{}, Nil{}, bu, cs, d, b, Hx.marks(q, vs, bu, two, n, 0, mo, pc, wi, cs, h, dn, sm, gr), ck), Hx.last(q, cs, two, 0, mo, pc, wi, al)))), (flats, paged), fr, ps, eb, room.of(d, cs, two, Hr0.Way(q, 0, mo, pc, wi), b, z, c, lt, (%ec : S.Link.is(cs, two, G.At.class(), _); Hx.class(q, cs, two, 0, mo, pc, wi, al)), rm), ka, so, te)
 
 def both.way(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: U32, +mo: U32, +pc: U32, +wi: U32, +y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +b: Nat, +hn: Nat, +us: List<&2, Nat>, +p: U32, +c: U32, +bs: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +cs: Mm.Buffers, +fl: Gc.Layout.fine(y), +sn: Gc.Le(Rt.Layout.spare(y), N.Nursery.words(c)),
   +h: Hr.Ready(q, vs, bu, two, n, 0, mo, pc, wi), +dn: Hr.Done(q, vs, bu, two, n, 0, mo, pc, wi, cs), +al: V.All(R.State.ps(Hr.After(q, 0, mo, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs), +mem: Memory(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, k, ws, xs), +mac: Machine(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, two, bu), +bf: Hp0.Before(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c), +near: Hp0.Alls(hp, l, start, lim, od),
   +nt: Mn.Near(top), +nz: Mn.Near(Nat.add(N.Nursery.words(c), b)), +nb0: Mn.Near(b), +no: Mn.Near(Rt.Layout.old(y)), +sb: Hi.Sides(ks, Rt.Layout.start(y), b), +sa: Hi.Sides(ks, Rt.Layout.start(y), Rt.Layout.start(y)), +four: Gc.Le(4n, Rt.Layout.start(y)), +ps: Gc.Le(b, start), +up: Gc.Le(Rt.Layout.start(y), b),
-  +cb: Sh.Closed(Hi.Low(ks, b), Hi.Low(ks, b), m), +ca: Sh.Closed(Hi.Low(ks, Rt.Layout.start(y)), Hi.Low(ks, Rt.Layout.start(y)), m), de: Hd.Decides(y, q, mo, pc, wi, hp, l, start, lim, b, hn, us, c)) -> N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, fx, k, Some{d}, ws, m, cs):
+  +cb: Sh.Closed(Hi.Low(ks, b), Hi.Low(ks, b), m), +ca: Sh.Closed(Hi.Low(ks, Rt.Layout.start(y)), Hi.Low(ks, Rt.Layout.start(y)), m), +eb: {base == Rt.Layout.start(y) : Nat}, +cq: Classed(q, c), +ka: P.Are(ks), +so: Hi.Sides(ks, Rt.Layout.old(y), b), +te: Gc.Le(top, end), de: Hd.Decides(y, q, mo, pc, wi, hp, l, start, lim, b, hn, us, c)) -> N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, fx, k, Some{d}, ws, m, cs):
   match de:
     case Inl{Tuple{+f, +w}}:
-      finish(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, cs, 0n, b, Nat.add(N.Nursery.words(c), b), h, dn, al, mem, mac, near, nt, nb0, nz, four, up, sb, cb, Hp0.keeps(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bf, sn), w, Inl{(f, {==})}, ps)
+      finish(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, cs, 0n, b, Nat.add(N.Nursery.words(c), b), h, dn, al, mem, mac, near, nt, nb0, nz, four, up, sb, cb, Hp0.keeps(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bf, sn), w, Inl{(f, {==})}, ps, eb, cq, Inr{{==}}, ka, so, te)
     case Inr{Tuple{+f, +w}}:
       +s0 = Rt.Layout.start(y)
-      finish(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, cs, Rt.Layout.nursery(y), s0, Rt.Layout.old(y), h, dn, al, mem, mac, near, nt, Hn.near.up(s0, Rt.Layout.old(y), K.le.add(s0, Rt.Layout.nursery(y)), no), no, four, K.le.refl(s0), sa, ca, Hp0.drops(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bf, fl), w, Inr{(f, ({==}, {==}))}, ps)
+      finish(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, cs, Rt.Layout.nursery(y), s0, Rt.Layout.old(y), h, dn, al, mem, mac, near, nt, Hn.near.up(s0, Rt.Layout.old(y), K.le.add(s0, Rt.Layout.nursery(y)), no), no, four, K.le.refl(s0), sa, ca, Hp0.drops(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bf, fl), w, Inr{(f, (Hm.low.none(ks, s0, s0, sa, K.le.refl(s0)), ({==}, {==})))}, ps, eb, cq, Inl{f}, ka, so, te)
 
 def both(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: U32, +mo: U32, +pc: U32, +wi: U32, +y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +b: Nat, +hn: Nat, +us: List<&2, Nat>, +p: U32, +c: U32, +bs: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +cs: Mm.Buffers, +fl: Gc.Layout.fine(y), +sn: Gc.Le(Rt.Layout.spare(y), N.Nursery.words(c)),
-  +h: Hr.Ready(q, vs, bu, two, n, 0, mo, pc, wi), +dn: Hr.Done(q, vs, bu, two, n, 0, mo, pc, wi, cs), +al: V.All(R.State.ps(Hr.After(q, 0, mo, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs), +mem: Memory(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, k, ws, xs), +mac: Machine(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, two, bu), +bf: Hp0.Before(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c), +near: Hp0.Alls(hp, l, start, lim, od),
+  +h: Hr.Ready(q, vs, bu, two, n, 0, mo, pc, wi), +dn: Hr.Done(q, vs, bu, two, n, 0, mo, pc, wi, cs), +al: V.All(R.State.ps(Hr.After(q, 0, mo, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs), +mem: Memory(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, k, ws, xs), +mac: Machine(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, two, bu), +bf: Hp0.Before(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c), +near: Hp0.Alls(hp, l, start, lim, od), +cq: Classed(q, c),
   de: Hd.Decides(y, q, mo, pc, wi, hp, l, start, lim, b, hn, us, c)) -> N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, fx, k, Some{d}, ws, m, cs):
   (_, (+cl, _)) = mem
   (+fine, (+sp, (+low, (+eb, (+sides, (+ob, (+kb, (+nb, (+nh, (+pa, (+hs, (+nu, (+used, (+big, (+ne, +te))))))))))))))) = bf
@@ -148,7 +197,7 @@ def both(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: U32, +
   +sa = Hp0.sides.all(ks, old, b, s0, so, sides)
   +four = K.le.trans(4n, Nat.add(4n, S.Watch.words()), s0, {==}, K.le.trans(Nat.add(4n, S.Watch.words()), base, s0, low, L.le.eq(base, s0, eb)))
   +nt = Hn.near.up(top, end, te, ne)
-  both.way(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, cs, fl, sn, h, dn, al, mem, mac, bf, near, nt, nz, nb0, no, sb, sa, four, K.le.trans(b, Nat.add(hn, b), start, L.le.up(hn, b), hs), K.le.trans(s0, old, b, so, bo), Hm.closed.at(ks, m, s0, b, sb, cl), Hm.closed.none(ks, m, s0, s0, sa, K.le.refl(s0)), de)
+  both.way(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, cs, fl, sn, h, dn, al, mem, mac, bf, near, nt, nz, nb0, no, sb, sa, four, K.le.trans(b, Nat.add(hn, b), start, L.le.up(hn, b), hs), K.le.trans(s0, old, b, so, bo), Hm.closed.at(ks, m, s0, b, sb, cl), Hm.closed.none(ks, m, s0, s0, sa, K.le.refl(s0)), eb, cq, shown.are(y, m, ks, notes, Con{S.Lane{0n, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)}, rest}, fine), sides, te, de)
 
 def near.four(+hp: Nat, +l: Nat, +start: Nat, +lim: Nat, +od: Nat, h: Hp0.Alls(hp, l, start, lim, od)) -> Hd.Near.all(hp, l, start, lim):
   (a, (b, (c, (d, _)))) = h
@@ -173,7 +222,7 @@ def enter.vals(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: 
 def enter.go(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: U32, +mo: U32, +pc: U32, +wi: U32, +y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +b: Nat, +hn: Nat, +us: List<&2, Nat>, +p: U32, +c: U32, +bs: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +cs: Mm.Buffers, +fl: Gc.Layout.fine(y), +la: Hd.Lays(y), +sn: Gc.Le(Rt.Layout.spare(y), N.Nursery.words(c)), +h: Hr.Ready(q, vs, bu, two, n, 0, mo, pc, wi), +rs: Reads(q, mo, pc, b, hn, us, c), +bf: Hp0.Before(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c), +mem: Memory(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, k, ws, xs), +mac: Machine(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, two, bu),
   +dn: Hr.Done(q, vs, bu, two, n, 0, mo, pc, wi, cs), +al: V.All(R.State.ps(Hr.After(q, 0, mo, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs), nf: Gc.And(Hp0.Alls(hp, l, start, lim, od), Hn.Few(us, N.Piece.pages(c)))) -> N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, fx, k, Some{d}, ws, m, cs):
   (+near, +few) = nf
-  both(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, cs, fl, sn, h, dn, al, mem, mac, bf, near,
+  both(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, cs, fl, sn, h, dn, al, mem, mac, bf, near, classed(q, mo, pc, b, hn, us, c, rs),
     Hd.decides(y, la, q, mo, pc, wi, hp, l, top, start, lim, b, hn, us, c, known(q, mo, pc, hp, l, top, start, lim, b, hn, us, c, few, enter.vals(q, vs, bu, two, n, mo, pc, wi, y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, h, mac), rs), near.four(hp, l, start, lim, od, near), placed.near(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, 0n, b, Nat.add(N.Nursery.words(c), b), Hp0.keeps(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bf, sn)), placed.near(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, Rt.Layout.nursery(y), Rt.Layout.start(y), Rt.Layout.old(y), Hp0.drops(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bf, fl)), not.last(q, mo, pc, b, hn, us, c, rs)))
 
 def enter.got(+q: Hr.Vals, +vs: List<&2, U32>, +bu: Mm.Buffers, +two: Nat, +n: U32, +mo: U32, +pc: U32, +wi: U32, +y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +b: Nat, +hn: Nat, +us: List<&2, Nat>, +p: U32, +c: U32, +bs: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +fl: Gc.Layout.fine(y), +la: Hd.Lays(y), +sn: Gc.Le(Rt.Layout.spare(y), N.Nursery.words(c)), +h: Hr.Ready(q, vs, bu, two, n, 0, mo, pc, wi), +rs: Reads(q, mo, pc, b, hn, us, c), +bf: Hp0.Before(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c), +mem: Memory(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, k, ws, xs), +mac: Machine(y, m, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, b, hn, us, p, c, bs, nn, tp, ms, fx, k, d, ws, xs, two, bu),

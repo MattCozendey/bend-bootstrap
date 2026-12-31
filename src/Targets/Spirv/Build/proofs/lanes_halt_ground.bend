@@ -149,13 +149,13 @@ def ground.end(+a: Nat, +b: Nat, +ab: Gc.Le(a, b)) -> Gc.Le(Nat.add(Nat.sub(b, a
 
 def stop.way(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +f: Nt.Fn, +shown: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat, +r: Gc.Regs, +p: Nat, +ds: Blks(), +xs: List<&2, S.Noted>, +b: Nat, +x: U32,
   +far: Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b), +bs: Gc.Le(b, start), +low: Gc.Le(base, Rt.Layout.old(y)), +cg: Sh.Cells(Ground(y, b)), +gb: Gc.Le(Nat.add(Nat.sub(b, Rt.Layout.old(y)), Rt.Layout.old(y)), b), +wi: Ap.Within(Ground(y, b), base, start),
-  way: Gc.Alt(Gc.And({U32.is_eq(x, 1) == False{} : Bool}, {o == b : Nat}), Gc.And({x == 1 : U32}, Gc.And({o == Rt.Layout.start(y) : Nat}, {z == Rt.Layout.old(y) : Nat}))),
+  way: Gc.Alt(Gc.And({U32.is_eq(x, 1) == False{} : Bool}, {o == b : Nat}), Gc.And({x == 1 : U32}, Gc.And({shown == Nil{} : Spots()}, Gc.And({o == Rt.Layout.start(y) : Nat}, {z == Rt.Layout.old(y) : Nat})))),
   goes: T.Stop.goes(T.Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, y, fs, oks, m, c, ws, 0n, f)) -> Stop.leaves(T.Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, y, fs, oks, m, c, ws, f):
   match way:
     case Inl{Tuple{_, +eo}}:
       (True{}, grounded.on(x, Ground(y, b), y, fs, shown, start, lim, base, z, r, P.Us(start, lim, base, o, z, gaps), m, T.Eng(p, oks), ds, c, ws, xs, 0n, f,
         goes(Ground(y, b), True{}, cg, wi, ((low, (%Equal.sym(Nat, o, b, eo) : Gc.Le(Nat.add(Nat.sub(b, Rt.Layout.old(y)), Rt.Layout.old(y)), _); gb)), Unit{}))))
-    case Inr{Tuple{+is1, Tuple{_, +ez}}}:
+    case Inr{Tuple{+is1, Tuple{_, Tuple{_, +ez}}}}:
       (False{}, (%Equal.sym(Nat, z, Rt.Layout.old(y), ez) : Grounded(x, False{}, Ground(y, b), y, fs, shown, start, lim, base, _, r, P.Us(start, lim, base, o, _, gaps), m, T.Eng(p, oks), ds, c, ws, xs, 0n, f);
         grounded.last(x, is1, Ground(y, b), y, b, far, fs, shown, start, bs, lim, base, r, P.Us(start, lim, base, o, Rt.Layout.old(y), gaps), m, T.Eng(p, oks), ds, c, ws, xs, f,
           (%ez : T.Collected(Ground(y, b), False{}, y, fs, shown, start, lim, base, _, r, P.Us(start, lim, base, o, _, gaps), m, T.Eng(p, oks), ds, c, ws, xs, 0n, f); goes(Ground(y, b), False{}, cg, wi, Unit{})))))

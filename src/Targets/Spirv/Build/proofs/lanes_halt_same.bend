@@ -154,3 +154,14 @@ def last(q: Hr.Vals, +cs: Mm.Buffers, +two: Nat, +me: U32, +m: U32, +pc: U32, +w
   match q z:
     case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +z0:
       link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 127n, Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), z0, {==})
+
+# the class of the pieces stays too
+def Class(q: Hr.Vals) -> U32:
+  match q:
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st}:
+      cl
+
+def class(q: Hr.Vals, +cs: Mm.Buffers, +two: Nat, +me: U32, +m: U32, +pc: U32, +wi: U32, +z: V.All(R.State.ps(Hr.After(q, me, m, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs)) -> S.Link.is(cs, two, G.At.class(), Class(q)):
+  match q z:
+    case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} +z0:
+      link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 100n, cl, z0, {==})

@@ -193,15 +193,25 @@ def within.low(ps: H.Spots(), +lo: Nat, +mid: Nat, +hi: Nat, +le: Gc.Le(lo, mid)
 # ------------------------
 
 # an old space with no cell, that starts at a. The memory ends at e
+# The old space starts at a with no cell. t: how far it may fill before a collection. The machine adds with 32 bits, so near the end of 4 GB it is any address: then a collection comes sooner
+def Regs.slack(+t: Nat, +hp: Nat, +lim: Nat, +a: Nat, +e: Nat, next: Nt.Wd) -> Gc.Regs:
+  Gc.Regs{hp, lim, Nt.Wd.adr{a}, Nt.Wd.adr{t}, a, t, e, next}
+
 def Regs.empty(+k: Nat, +hp: Nat, +lim: Nat, +a: Nat, +e: Nat, next: Nt.Wd) -> Gc.Regs:
-  Gc.Regs{hp, lim, Nt.Wd.adr{a}, Nt.Wd.adr{Nat.add(k, a)}, a, Nat.add(k, a), e, next}
+  Regs.slack(Nat.add(k, a), hp, lim, a, e, next)
 
 # a lane with no cell, whose nursery goes on at hp
+def Space.slack(+t: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +e: Nat, next: Nt.Wd) -> S.Space:
+  S.Space{hp, lim, base, a, Regs.slack(t, hp, lim, a, e, next), S.Lay{Nil{}, Nil{}}}
+
 def Space.empty(+k: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +e: Nat, next: Nt.Wd) -> S.Space:
-  S.Space{hp, lim, base, a, Regs.empty(k, hp, lim, a, e, next), S.Lay{Nil{}, Nil{}}}
+  Space.slack(Nat.add(k, a), hp, lim, base, a, e, next)
+
+def empty.fit.slack(+y: Rt.Layout, +t: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +e: Nat, +next: Nt.Wd, b: Gc.Le(Rt.Layout.start(y), base), n: Gc.Le(hp, Nat.add(Rt.Layout.spare(y), lim)), o: Gc.Le(a, e)) -> S.Space.fit(y, Space.slack(t, hp, lim, base, a, e, next)):
+  (b, Inl{({==}, (K.le.refl(hp), (n, (({==}, ({==}, ({==}, K.le.refl(a)))), o))))})
 
 def empty.fit(+y: Rt.Layout, +k: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +e: Nat, +next: Nt.Wd, b: Gc.Le(Rt.Layout.start(y), base), n: Gc.Le(hp, Nat.add(Rt.Layout.spare(y), lim)), o: Gc.Le(a, e)) -> S.Space.fit(y, Space.empty(k, hp, lim, base, a, e, next)):
-  (b, Inl{({==}, (K.le.refl(hp), (n, (({==}, ({==}, ({==}, K.le.refl(a)))), o))))})
+  empty.fit.slack(y, Nat.add(k, a), hp, lim, base, a, e, next, b, n, o)
 
 def Near(+y: Rt.Layout, +lim: Nat) -> Nat:
   Nat.add(Rt.Layout.spare(y), lim)
@@ -213,15 +223,15 @@ def Watch(+base: Nat) -> Gc.Spot:
 # ----
 
 # a lane that is in its nursery: its cells and the notes ns behind them, up to p, stay where they are. The nursery goes on at p, and the old space at its end
-def show.small(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
+def show.small.slack(+y: Rt.Layout, +t: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
   +new: H.Spots(), +olds: H.Spots(), +p: Nat, +ns: H.Spots(), +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}}),
   +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base), +fn: Gc.Spots.fit(new, start, hp), +fo: Gc.Spots.aged(olds, old, top, Gc.Wd.place(from)), +te: Gc.Le(top, end), +fs: Gc.Spots.fit(ns, hp, p), +near: Gc.Le(p, Near(y, lim)),
-  +last: S.Cells.last(y, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, p, lim, base, top, end, next))),
+  +last: S.Cells.last(y, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.slack(t, p, lim, base, top, end, next))),
   own: P.Are(S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}}))) ->
-  S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, p, lim, base, top, end, next))}):
+  S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.slack(t, p, lim, base, top, end, next))}):
   ((+wx, (+wz, _)), ((+xz, _), _)) = own
   +s = {S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}} : S.Space}
-  +s2 = Space.empty(k, p, lim, base, top, end, next)
+  +s2 = Space.slack(t, p, lim, base, top, end, next)
   +qs = S.Space.spans(y, s)
   +x = {[Sub(start, Near(y, lim))] : H.Spots()}
   +z = {[Sub(old, end)] : H.Spots()}
@@ -259,19 +269,27 @@ def show.small(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H
   P.change(y, m, shown, notes, ss, l, s2, Ap.app(c1, c2), ns, qs, fits(y, m, shown, notes, ss, fine), P.world(y, m, shown, notes, ss, l, fine), P.free.own(y, m, shown, notes, ss, l, s, e, fine),
     P.cover.app(c1, c2, qs, sub.cover(c1, start, Near(y, lim), qs, wn2, sn, jx), sub.cover(c2, old, end, qs, wo2, oe, jz)), sub.cover(ns, start, Near(y, lim), qs, ws2, sn, jx),
     (in.first(Nat.sub(base, S.Watch.words()), S.Watch.words(), [Sub(start, Near(y, lim)), Sub(old, end)]), P.cover.app(x1, z1, qs, sub.cover(x1, start, Near(y, lim), qs, wx2, sn, jx), sub.cover(z1, old, end, qs, wz2, oe, jz))),
-    (%K.app.nil(Gc.Spot, ns) : P.Are(Ap.app(Ap.app(c1, c2), Ap.app(_, S.Space.spans(y, s2)))); are), empty.fit(y, k, p, lim, base, top, end, next, low, near, te),
+    (%K.app.nil(Gc.Spot, ns) : P.Are(Ap.app(Ap.app(c1, c2), Ap.app(_, S.Space.spans(y, s2)))); are), empty.fit.slack(y, t, p, lim, base, top, end, next, low, near, te),
     (%Equal.sym(H.Spots(), Ap.app(Ap.app(c1, c2), shown), Ap.app(c1, Ap.app(c2, shown)), K.app.assoc(Gc.Spot, c1, c2, shown)) : S.Cells.last(y, _, Ap.app(ns, notes), P.Lanes.put(ss, l, s2)); last))
 
+def show.small(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
+  +new: H.Spots(), +olds: H.Spots(), +p: Nat, +ns: H.Spots(), +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}}),
+  +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base), +fn: Gc.Spots.fit(new, start, hp), +fo: Gc.Spots.aged(olds, old, top, Gc.Wd.place(from)), +te: Gc.Le(top, end), +fs: Gc.Spots.fit(ns, hp, p), +near: Gc.Le(p, Near(y, lim)),
+  +last: S.Cells.last(y, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, p, lim, base, top, end, next))),
+  own: P.Are(S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}}))) ->
+  S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, p, lim, base, top, end, next))}):
+  show.small.slack(y, Nat.add(k, top), m, shown, notes, ss, l, start, lim, base, old, hp, from, to, top, full, end, next, new, olds, p, ns, e, fine, low, fn, fo, te, fs, near, last, own)
+
 # a lane that is in a room at the end of its old space, up to hp: the notes are behind that, and the old space goes on at p. The nursery is the old one, and empty
-def show.room(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +r: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
+def show.room.slack(+y: Rt.Layout, +t: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +r: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
   +olds: H.Spots(), +p: Nat, +ns: H.Spots(), +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}}),
   +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base), +sn: Gc.Le(start, Near(y, lim)), +fo: Gc.Spots.aged(olds, old, hp, Gc.Wd.place(from)), +fs: Gc.Spots.fit(ns, hp, p), +pe: Gc.Le(p, end),
-  +last: S.Cells.last(y, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, start, lim, base, p, end, next))),
+  +last: S.Cells.last(y, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.slack(t, start, lim, base, p, end, next))),
   own: P.Are(S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}}))) ->
-  S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, start, lim, base, p, end, next))}):
+  S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.slack(t, start, lim, base, p, end, next))}):
   ((+wx, (+wz, _)), ((+xz, _), _)) = own
   +s = {S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}} : S.Space}
-  +s2 = Space.empty(k, start, lim, base, p, end, next)
+  +s2 = Space.slack(t, start, lim, base, p, end, next)
   +qs = S.Space.spans(y, s)
   +x = {[Sub(start, Near(y, lim))] : H.Spots()}
   +z = {[Sub(old, end)] : H.Spots()}
@@ -297,4 +315,12 @@ def show.room(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.
     side(c2, z1, old, p, end, Ap.within.up(c2, old, hp, p, hps, wo), sub.within(p, p, end, K.le.refl(p), pe)), side(ns, z1, hp, p, end, ws, sub.within(p, p, end, K.le.refl(p), pe)))
   P.change(y, m, shown, notes, ss, l, s2, c2, ns, qs, fits(y, m, shown, notes, ss, fine), P.world(y, m, shown, notes, ss, l, fine), P.free.own(y, m, shown, notes, ss, l, s, e, fine),
     sub.cover(c2, old, end, qs, wo2, oe, jz), sub.cover(ns, old, end, qs, ws2, oe, jz), (in.first(Nat.sub(base, S.Watch.words()), S.Watch.words(), [Sub(start, Near(y, lim)), Sub(old, end)]), (jx, sub.cover(z1, old, end, qs, wz2, oe, jz))),
-    are, empty.fit(y, k, start, lim, base, p, end, next, low, sn, pe), last)
+    are, empty.fit.slack(y, t, start, lim, base, p, end, next, low, sn, pe), last)
+
+def show.room(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +r: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
+  +olds: H.Spots(), +p: Nat, +ns: H.Spots(), +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}}),
+  +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base), +sn: Gc.Le(start, Near(y, lim)), +fo: Gc.Spots.aged(olds, old, hp, Gc.Wd.place(from)), +fs: Gc.Spots.fit(ns, hp, p), +pe: Gc.Le(p, end),
+  +last: S.Cells.last(y, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, start, lim, base, p, end, next))),
+  own: P.Are(S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}}))) ->
+  S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, start, lim, base, p, end, next))}):
+  show.room.slack(y, Nat.add(k, p), m, shown, notes, ss, l, start, lim, base, old, hp, r, from, to, top, full, end, next, olds, p, ns, e, fine, low, sn, fo, fs, pe, last, own)
