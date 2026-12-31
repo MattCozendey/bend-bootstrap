@@ -11,6 +11,7 @@ import ./lanes_state.bend as S
 import ./lanes_program.bend as Pr
 import ./lanes_quits.bend as Qt
 import ./lanes_track.bend as Tr
+import ../../../../Compiler/Select/impl.bend as Sl
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may_memory.bend as Mo
@@ -115,10 +116,15 @@ def Last.is(r: Nt.Res) -> Nt.Res:
     case r0:
       r0
 
-# the run ends with r before a next call: no function but the last one makes a frame
+# The code c ends the run with r: at once, or it goes on with Rt.output, which does (a block that finds that a word does not hold its number: it may have made a frame before). Rt.output is no start of N.Enters
+def Quits.with(+x: Ss.Fix, +p: Bl.Where, +j: Nat, +c: Nt.Ins, +vs: Bl.Words(), +h: Ss.Here, +r: Nt.Res) -> Data:
+  Gc.Alt({Ho.run(j, c, vs, Bl.Lane.state(p, h), Bl.Lane.fs(x)) == Last.is(r) : Nt.Res}, Hp.Ex(Nat, i => Hp.Ex(Bl.Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Ins, d =>
+    Gc.And({Ho.run(j, c, vs, Bl.Lane.state(p, h), Bl.Lane.fs(x)) == Ho.tail(i, Nt.Fn.rt{Sl.Rt.output()}, us, Bl.Lane.state(p, k)) : Nt.Res}, Gc.And(Code.is(x, Nt.Fn.rt{Sl.Rt.output()}, us, d), {Ho.run(i, d, us, Bl.Lane.state(p, k), Bl.Lane.fs(x)) == Last.is(r) : Nt.Res})))))))
+
+# the run ends with r before a next call: no function before the one that ends it makes a frame
 def Next.end(+x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Bl.Words(), +r: Nt.Res) -> Data:
   Hp.Ex(Nt.Fn, f => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(Bl.Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, c => Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1),
-    Gc.And(Code.is(x, f1, vs, c), {Ho.run(j1, c, vs, Bl.Lane.state(p, h1), Bl.Lane.fs(x)) == Last.is(r) : Nt.Res})))))))))
+    Gc.And(Code.is(x, f1, vs, c), Quits.with(x, p, j1, c, vs, h1, r))))))))))
 
 # The run that keeps a rule of the memory
 # ---------------------------------------

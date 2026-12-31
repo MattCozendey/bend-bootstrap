@@ -46,15 +46,15 @@ def stop6.served(+ru: Qr.Rule, +c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32,
 
 def stop6.words(+ru: Qr.Rule, +c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +two: U32, +acc2: U32,
   +left2: U32, +b2: Nat, +ts2: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  hk1: L.Le(k1, 1n), +g2: Lo.Big(m2), r0: Ov.Reads(m2, 0, 0, 6),
+  hk1: L.Le(k1, 1n), +g2: Lo.Big(m2), +r0: Ov.Reads(m2, 0, 0, 6),
   +hlive: Lv.Live(Sure.Step(ru, Sure.Steps(ru, k1, c, most), most), T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, Sp.Rest(ts2, io)),
   h3: Sigma<&2, &2, U32, a => Ov.Reads(m2, 0, 3, a)>,
   h4: Sigma<&2, &2, U32, nv => Ov.Reads(m2, 0, 4, nv)>) ->
   Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hsq.Stop(ru, c, k, Oc.Outcome.no_result{}, Sp.replies(io), most))>:
-  (+a, ha) = h3
+  (+a, +ha) = h3
   (+nv, hn) = h4
   stop6.served(ru, c, k1, m2, pc2, fp2, alt2, sp2, acc2, Sp.Rest(ts2, io), most, a, nv, Sp.replies(io), hk1,
-    Qr.over(ru, Sure.Step(ru, Sure.Steps(ru, k1, c, most), most), m2, left2, pc2, fp2, alt2, sp2, two, acc2, b2, Sp.Rest(ts2, io), most, 6, a, nv, g2, hlive, r0, ha, hn),
+    Qr.over(ru, Sure.Step(ru, Sure.Steps(ru, k1, c, most), most), m2, left2, pc2, fp2, alt2, sp2, two, acc2, b2, Sp.Rest(ts2, io), most, 6, a, nv, g2, hlive, r0, ha, hn, Qr.asked(m2, fp2, 6, a, r0, ha, {==})),
     Hsq.shut.of(ru, c, k1, T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, ts2, io, most, hlive))
 
 def stop6.none(+ru: Qr.Rule, +c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +two: U32, +acc2: U32,

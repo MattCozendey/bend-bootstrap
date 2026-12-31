@@ -59,14 +59,14 @@ def wake.idle.in(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +
 
 def wake.idle(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Own.Streams, +most: U32,
-  +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
+  +g: Lo.Big(m), +nz: Ov.Yes(U32.is_ne(fp, 0)), +st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
   l: Lv.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, Own.Rest(ts, io)),
   h3: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)>, h4: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)>) ->
   WokeCalm(ru, c, m, pc, fp, alt, sp, two, acc, io, most):
-  (+a, i) = h3
+  (+a, +i) = h3
   (+n, j) = h4
   wake.idle.in(ru, c, m, pc, fp, alt, sp, two, acc, ts, io, most, a, n, g, nz, one, r4,
-    Qr.over(ru, c, m, left, pc, fp, alt, sp, two, acc, b, Own.Rest(ts, io), most, 0, a, n, g, l, st, i, j))
+    Qr.over(ru, c, m, left, pc, fp, alt, sp, two, acc, b, Own.Rest(ts, io), most, 0, a, n, g, l, st, i, j, Qr.asked(m, fp, 0, a, st, i, nz)))
 
 def wake.calm.of(+ru: Qr.Rule, up: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Own.Streams, +most: U32,
