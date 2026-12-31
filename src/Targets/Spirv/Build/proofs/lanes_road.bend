@@ -205,3 +205,33 @@ def longer.by(n: Nat, +k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Carry(R
       +keep => +o => +xs => +z => +v => h => h
     case 1n++p:
       +keep => +o => +xs => +z => +v => h => longer(Nat.add(p, k), d, g, s)(keep)(o)(xs)(z)(v)(longer.by(p, k, d, g, s)(keep)(o)(xs)(z)(v)(h))
+
+# A road from an invariant
+# ------------------------
+#
+# I(k) says what holds k steps before the end at the latest. When each step takes I(1n+k) to I(k), for all that may change before it, I(k) is a road of k steps. So a proof of a road looks at one step only
+
+def Invariant() -> Type:
+  Nat -> B.Later()
+
+def Keeps(-I: Invariant(), +k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Type:
+  @+keep: Bool -> @+o: B.Says -> @+xs: Md.Bytes() -> @+z: S.Cpu -> @+v: Mm.Buffers -> I(1n+k)(keep)(o)(xs)(z)(v) -> @+u: Mm.Buffers -> B.Near(keep, N.Prog.two(g), v, u) -> B.Road.at(I(k), d, g, s, xs, z, u, B.Status(u), o)
+
+def Ends(-I: Invariant()) -> Type:
+  @+keep: Bool -> @+o: B.Says -> @+xs: Md.Bytes() -> @+z: S.Cpu -> @+v: Mm.Buffers -> I(0n)(keep)(o)(xs)(z)(v) -> Empty
+
+# each of the last k steps keeps it
+def Kept(-I: Invariant(), k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Type:
+  match k:
+    case 0n:
+      Ends(I)
+    case 1n++p:
+      Keeps(I, p, d, g, s) & Kept(I, p, d, g, s)
+
+# LAW road
+def road(-I: Invariant(), k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, h: Kept(I, k, d, g, s)) -> Carry(I(k), Roads(k, d, g, s)):
+  match k h:
+    case 0n ends:
+      +keep => +o => +xs => +z => +v => i => Empty.absurd(Roads(0n, d, g, s)(keep)(o)(xs)(z)(v), ends(keep)(o)(xs)(z)(v)(i))
+    case 1n++p Tuple{step, rest}:
+      +keep => +o => +xs => +z => +v => i => +u => near => at.on(I(p), Roads(p, d, g, s), road(I, p, d, g, s, rest), d, g, s, xs, z, u, B.Status(u), o, step(keep)(o)(xs)(z)(v)(i)(u)(near))
