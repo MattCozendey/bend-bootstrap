@@ -841,18 +841,32 @@ def Modes.instr(x: Mode, y: Mode, o: U32, e: U32, d: Word32, r: List<&2, Word32>
       Con{Word32.k{U32.or(U32.or(o, U32.shln(m, 8n)), U32.or(U32.shln(l, 10n), U32.shln(U32.or(e, U32.or(i, j)), 12n)))},
         Con{Word32.k{a}, Con{Word32.k{b}, Con{d, r}}}}
 
+# where the constants after those of r go
+def At.next(r: Ref, at: U32) -> U32:
+  match r:
+    case Ref.const{_, _}:
+      U32.add(at, 2)
+    case _:
+      at
+
+# the constants of r, on ks, the last word first
+def Ref.push(r: Ref, ks: List<&2, Word32>) -> List<&2, Word32>:
+  match r:
+    case Ref.const{l, h}:
+      Con{h, Con{l, ks}}
+    case _:
+      ks
+
 # the words of the instructions, then their constants. at: how far the next constant is from the first
-# instruction; ks: the constants before it, the last word first
+# instruction; ks: the constants before it, the last word first. No let holds a mode, which has at in it: the kernel writes out a sum that nobody
+# computes in each place where it is, so that the text of a program would double from one instruction to the next
 def Instrs.words(xs: List<&2, Instr>, +at: U32, ks: List<&2, Word32>) -> List<&2, Word32>:
   match xs:
     case Nil{}:
       List.reverse(&2, Word32, ks)
-    case Con{Instr{o, x, y, e, d}, rest}:
-      +m = Ref.mode(x, at)
-      +a2 = U32.add(at, Mode.size(m))
-      +l = Ref.mode(y, a2)
-      Modes.instr(m, l, Ma.Op.number(o), e, d, Instrs.words(rest, U32.sub(U32.add(a2, Mode.size(l)), 4),
-        List.reverse.go(&2, Word32, Mode.words(m, Mode.words(l, Nil{})), ks)))
+    case Con{Instr{o, +x, +y, e, d}, rest}:
+      Modes.instr(Ref.mode(x, at), Ref.mode(y, At.next(x, at)), Ma.Op.number(o), e, d,
+        Instrs.words(rest, U32.sub(At.next(y, At.next(x, at)), 4), Ref.push(y, Ref.push(x, ks))))
 
 def Words.count(ws: List<&2, Word32>) -> U32:
   U32.from_nat(List.length(&2, Word32, ws))
