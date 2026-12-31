@@ -310,7 +310,7 @@ def slice.words(n: Nat, +two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers
       +le = Ls.inside(1n+q1, two, p, hq, hn)
       +fj = Nu.fits.more(Nm.n30(), 2n, j, Nu.fits.le(Nm.n30(), j, Nat.mul(64n, z), K.le.trans(j, 1n+j, Nat.mul(64n, z), K.le.succ(j, j, K.le.refl(j)), le), f30))
       +up = K.le.trans(z, Nat.mul(1n+q1, z), j, K.le.add(z, Nat.mul(q1, z)), K.le.add(Nat.mul(1n+q1, z), p))
-      (Equal.trans(Maybe<&2, U32>, Me.Read(zs, 0, Gr.U(j)), Me.Read(c, 0, Gr.U(j)), Me.Read(bs, 0, Gr.U(j)), last.kept(two, b, r, vs, bs, v, k, w, c, zs, 1n+q1, p, hq, hn, {==}, h), first.kept(two, b, r, vs, bs, v, k, w, c, zs, j, Ap.misses(Old.cells(b, r), 0n, two, j, fs, fj, Inr{Inl{up}}, ins(b, r, two)), h)),
+      (Equal.trans(Maybe<&2, U32>, Me.Read(zs, 0, Gr.U(j)), Me.Read(c, 0, Gr.U(j)), Me.Read(bs, 0, Gr.U(j)), last.kept(two, b, r, vs, bs, v, k, w, c, zs, 1n+q1, p, hq, hn, {==}, h), first.kept(two, b, r, vs, bs, v, k, w, c, zs, j, Bw.misses(Old.cells(b, r), two, j, fs, fj, ins(b, r, two), nots.past(Old.cells(b, r), two, j, up, ins(b, r, two))), h)),
         slice.words(p, two, b, r, vs, bs, v, k, w, c, zs, q1, hq, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), hn), h))
 
 def slices(m: Nat, +two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +hm: Gc.Le(m, 64n), +h: Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> Af.Slices.kept(m, 0n, two, bs, zs):

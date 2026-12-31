@@ -324,7 +324,7 @@ def Open.stop(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
 
 # THE STATE WHEN THE LANE l HAS SAVED ITS WORDS, and has told nobody yet. A lane from 1 on has the epoch that it read, also when the first lane began a new one: so its board says this epoch
 def Open.far(+i: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Alt(Open.on.far(i, t, l, w0, a, bs), Gc.Alt(Open.off.far(i, t, l, w0, a, bs), Open.stop.far(i, t, l, w0, a, bs))), Either.lane(l, Question.open(bs, N.Turn.two(t)), N.Question.now(bs, N.Turn.two(t)))),
+  Gc.And(Gc.And(Gc.Alt(Open.on.far(i, t, l, w0, a, bs), Gc.Alt(Open.off.far(i, t, l, w0, a, bs), Open.stop.far(i, t, l, w0, a, bs))), Gc.And(Either.lane(l, Question.open(bs, N.Turn.two(t)), N.Question.now(bs, N.Turn.two(t))), N.Asks.fit(a, bs))),
     Gc.And(Either.lane(l, Unit, N.Lane.link(bs, N.Turn.two(t), l, G.At.epoch(), Turn.e(t))), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(t, bs))))
 
 def Open(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
