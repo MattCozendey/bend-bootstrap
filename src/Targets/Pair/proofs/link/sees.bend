@@ -20,6 +20,7 @@ import ./atoms.bend as At
 import ./tables.bend as Tb
 import ./opens.bend as Op
 import ./traces.bend as Tc
+import ./over.bend as Ov
 
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -32,12 +33,10 @@ def Turns(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us()) -> Data:
   Ev.Every(k => Tc.Turn.at(l, m, cut, done, k))
 
 def turn.opn(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), t: Turns(l, m, cut, done), k: U32) -> {Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}:
-  K.p2.fst({Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}, {Tc.has(m, k) == Tb.pick(Tc.Has, I.has(done, k), None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>},
-    Ev.out(j => Tc.Turn.at(l, m, cut, done, j), t, k))
+  Ov.turn.opn(l, m, cut, done, k, Ev.out(j => Tc.Turn.at(l, m, cut, done, j), t, k))
 
 def turn.has(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), t: Turns(l, m, cut, done), k: U32) -> {Tc.has(m, k) == Tb.pick(Tc.Has, I.has(done, k), None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>}:
-  K.p2.snd({Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}, {Tc.has(m, k) == Tb.pick(Tc.Has, I.has(done, k), None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>},
-    Ev.out(j => Tc.Turn.at(l, m, cut, done, j), t, k))
+  Ov.turn.has(l, m, cut, done, k, Ev.out(j => Tc.Turn.at(l, m, cut, done, j), t, k))
 
 # The call of a ticket
 # --------------------

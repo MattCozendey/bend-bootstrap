@@ -214,7 +214,7 @@ def shut.turn(+l: L.Link, +c: U32, +node: U32, +w1: L.Who, +t0: U32, +under: May
   +b = {L.Link.far(a, w1, c) : L.Link}
   +k = {L.Link.unopen(b, w1, t0) : L.Link}
   Tc.turn.then(l, k, L.Link.unpart(k, under, c), [c], Nil{}, Nil{}, Nil{}, Tc.turn.then(l, b, k, [c], Nil{}, Nil{}, Nil{}, Tc.turn.then(l, a, b, [c], Nil{}, Nil{}, Nil{},
-    Tc.turn.put(True{}, False{}, l, c, L.Call{node, w1, t0, under, root, True{}, runs, ans, parts, away}, L.Call{node, w1, t0, under, root, False{}, runs, ans, parts, Tr.Tree.none{}}, hx, {==}, shut.has(runs, node, w1, t0, under, root, ans, parts, away)), Tc.turn.far(a, w1, c)), Tc.turn.unopen(b, w1, t0)), Tc.turn.unpart(k, under, c))
+    Tc.turn.put(True{}, False{}, l, c, L.Call{node, w1, t0, under, root, True{}, runs, ans, parts, away}, L.Call{node, w1, t0, under, root, False{}, runs, ans, parts, Tr.Tree.none{}}, hx, {==}, shut.has(runs, node, w1, t0, under, root, ans, parts, away), Tc.new.ans(runs, node, w1, t0, under, root, True{}, False{}, ans, ans, parts, away, Tr.Tree.none{}), Unit{}), Tc.turn.far(a, w1, c)), Tc.turn.unopen(b, w1, t0)), Tc.turn.unpart(k, under, c))
 
 # After it
 # --------
