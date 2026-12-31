@@ -29,14 +29,46 @@ def So(b: Bool) -> Data:
 def Fine(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X) -> Data:
   W.Spots(y => I.Local(l, d, g, x, y))
 
+# what a step does to the open calls, and to those that somebody runs
+def Look.at(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), +k: U32) -> Data:
+  K.P2({Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}, {Tc.has(m, k) == Tb.pick(Tc.Has, I.has(done, k), None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>})
+
 def Turns(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us()) -> Data:
-  Ev.Every(k => Tc.Turn.at(l, m, cut, done, k))
+  Ev.Every(k => Look.at(l, m, cut, done, k))
+
+def look.of(-b: Bool, -l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), +k: U32, h: Tc.Turn.on(b, l, m, cut, done, k)) -> Look.at(l, m, cut, done, k):
+  match h:
+    case Tuple{x, Tuple{y, _}}:
+      Tuple{x, y}
+
+type Lk is Data:
+  Lk{b: Bool, l: L.Link, m: L.Link, cut: L.Us(), done: L.Us()}
+
+def look.know(q: Lk) -> Data:
+  match q:
+    case Lk{+b, l, m, +cut, +done}:
+      Ev.Every(k => Tc.Turn.on(b, l, m, cut, done, k))
+
+def look.goal(q: Lk, +k: U32) -> Data:
+  match q:
+    case Lk{_, l, m, +cut, +done}:
+      Look.at(l, m, cut, done, k)
+
+def look.each(+q: Lk, +h: look.know(q), +k: U32) -> look.goal(q, k):
+  match q:
+    case Lk{+b, +l, +m, +cut, +done}:
+      look.of(b, l, m, cut, done, k, Ev.out(j => Tc.Turn.on(b, l, m, cut, done, j), h, k))
+
+def looks(+b: Bool, +l: L.Link, +m: L.Link, +cut: L.Us(), +done: L.Us(), t: Tc.Turns(b, l, m, cut, done)) -> Turns(l, m, cut, done):
+  match t:
+    case Tuple{_, +e}:
+      Ev.in(~Lk, ~look.know, ~look.goal, ~look.each, Lk{b, l, m, cut, done}, e)
 
 def turn.opn(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), t: Turns(l, m, cut, done), k: U32) -> {Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}:
-  Ov.turn.opn(l, m, cut, done, k, Ev.out(j => Tc.Turn.at(l, m, cut, done, j), t, k))
+  K.p2.fst({Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}, {Tc.has(m, k) == Tb.pick(Tc.Has, I.has(done, k), None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>}, Ev.out(j => Look.at(l, m, cut, done, j), t, k))
 
 def turn.has(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), t: Turns(l, m, cut, done), k: U32) -> {Tc.has(m, k) == Tb.pick(Tc.Has, I.has(done, k), None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>}:
-  Ov.turn.has(l, m, cut, done, k, Ev.out(j => Tc.Turn.at(l, m, cut, done, j), t, k))
+  K.p2.snd({Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}, {Tc.has(m, k) == Tb.pick(Tc.Has, I.has(done, k), None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>}, Ev.out(j => Look.at(l, m, cut, done, j), t, k))
 
 # The call of a ticket
 # --------------------

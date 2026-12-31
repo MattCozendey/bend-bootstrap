@@ -171,7 +171,7 @@ def Told(-l: L.Link, -c: U32, -w: L.Who) -> Data:
   {Bool.not(I.c.open(l, c) && (I.c.from(l, c, w) && Bool.not(I.c.silent(l, c)))) == True{} : Bool}
 
 def cut.opn(+l: L.Link, +m: L.Link, +c: U32, t: Tc.Turn(l, m, [c], Nil{})) -> {Tc.opn(m, c) == None{} : Maybe<&2, Tc.Opn>}:
-  Equal.trans(Maybe<&2, Tc.Opn>, Tc.opn(m, c), Tb.pick(Tc.Opn, I.has([c], c), None{}, Tc.opn(l, c)), None{}, Se.turn.opn(l, m, [c], Nil{}, Ov.turn.every(l, m, [c], Nil{}, t), c),
+  Equal.trans(Maybe<&2, Tc.Opn>, Tc.opn(m, c), Tb.pick(Tc.Opn, I.has([c], c), None{}, Tc.opn(l, c)), None{}, Se.turn.opn(l, m, [c], Nil{}, Se.looks(False{}, l, m, [c], Nil{}, t), c),
     (%Equal.sym(Bool, U32.is_eq(c, c), True{}, At.eq.refl(c)) : {Tb.pick(Tc.Opn, _ || False{}, None{}, Tc.opn(l, c)) == None{} : Maybe<&2, Tc.Opn>}; {==}))
 
 def told.cut(+l: L.Link, +m: L.Link, +c: U32, +w: L.Who, t: Tc.Turn(l, m, [c], Nil{})) -> Told(m, c, w):

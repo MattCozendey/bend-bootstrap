@@ -57,9 +57,16 @@ def All(ss: Bl.Slices(), +b: Bytes()) -> Data:
     case Con{Ro.Slice{_, _, L.Body{+n, +size}}, r}:
       K.P2(Sized(b, n, size), All(r, b))
 
-# h says how many bytes each body has
+# h says how many bytes each body has that is there
+def Weighed(m: MB(), -s: Maybe<&2, Nat>) -> Data:
+  match m:
+    case None{}:
+      Unit
+    case Some{+bs}:
+      {s == Some{Ro.size(bs)} : Maybe<&2, Nat>}
+
 def Weighs(-h: I.Ranks(), -b: Bytes()) -> Data:
-  Ev.Every(n => {Tr.Tree.get(~Nat, h, n) == Maybe.map(&2, T.Bytes(), Nat, bs => Ro.size(bs), Tr.Tree.get(~T.Bytes(), b, n)) : Maybe<&2, Nat>})
+  Ev.Every(n => Weighed(Tr.Tree.get(~T.Bytes(), b, n), Tr.Tree.get(~Nat, h, n)))
 
 def read.is(m: MB(), +size: Nat, h: {Maybe.map(&2, T.Bytes(), Nat, bs => Ro.size(bs), m) == Some{size} : Maybe<&2, Nat>}) -> {Ne.Body.read(m, size) == m : MB()}:
   match m:
@@ -70,9 +77,16 @@ def read.is(m: MB(), +size: Nat, h: {Maybe.map(&2, T.Bytes(), Nat, bs => Ro.size
       %Equal.sym(Bool, Nat.is_eq(Ro.size(bs), Ro.size(bs)), True{}, K.eq.refl(Ro.size(bs))) : {Bool.pick(MB(), _, Some{bs}, None{}) == Some{bs} : MB()}
       {==}
 
+def weighed.map(m: MB(), -s: Maybe<&2, Nat>, +size: Nat, h: Weighed(m, s), e: {s == Some{size} : Maybe<&2, Nat>}) -> {Ne.Body.read(m, size) == m : MB()}:
+  match m:
+    case None{}:
+      {==}
+    case Some{+bs}:
+      read.is(Some{bs}, size, Equal.trans(Maybe<&2, Nat>, Some{Ro.size(bs)}, s, Some{size}, Equal.sym(Maybe<&2, Nat>, s, Some{Ro.size(bs)}, h), e))
+
 def sized(+b: Bytes(), +h: I.Ranks(), +n: U32, +size: Nat, +hw: Weighs(h, b), e: {Tr.Tree.get(~Nat, h, n) == Some{size} : Maybe<&2, Nat>}) -> Sized(b, n, size):
   %Equal.sym(U32, U32.from_nat(U32.to_nat(n)), n, Na.from.to(n)) : {Ne.Body.read(Tr.Tree.get(~T.Bytes(), b, _), size) == Tr.Tree.get(~T.Bytes(), b, n) : MB()}
-  read.is(Tr.Tree.get(~T.Bytes(), b, n), size, (%Ev.out(j => {Tr.Tree.get(~Nat, h, j) == Maybe.map(&2, T.Bytes(), Nat, bs => Ro.size(bs), Tr.Tree.get(~T.Bytes(), b, j)) : Maybe<&2, Nat>}, hw, n) : {_ == Some{size} : Maybe<&2, Nat>}; e))
+  weighed.map(Tr.Tree.get(~T.Bytes(), b, n), Tr.Tree.get(~Nat, h, n), size, Ev.out(j => Weighed(Tr.Tree.get(~T.Bytes(), b, j), Tr.Tree.get(~Nat, h, j)), hw, n), e)
 
 # The blocks of the cut
 # ---------------------

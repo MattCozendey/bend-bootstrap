@@ -46,7 +46,7 @@ def cut.none(-A: Data, a: Maybe<&2, U32>, l: L.Link, -q: Tc.Opn -> Maybe<&2, A>)
 
 # the offers and the calls of w
 def open(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +y: I.X, +w: L.Who, +k: U32, +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +t: Tc.Turn(l, m, Nil{}, Nil{})) -> {I.role.open(d, m, w, k) == I.role.open(d, l, w, k) : Maybe<&2, Ro.Open>}:
-  +u = {Ov.turn.every(l, m, Nil{}, Nil{}, t) : Se.Turns(l, m, Nil{}, Nil{})}
+  +u = {Se.looks(False{}, l, m, Nil{}, Nil{}, t) : Se.Turns(l, m, Nil{}, Nil{})}
   Equal.trans(Maybe<&2, Ro.Open>, I.role.open(d, m, w, k), Se.cut.at(Ro.Open, Se.tick(l, w, k), l, Nil{}, o => Se.see.open(d, o)), I.role.open(d, l, w, k), Se.role.open.turn(l, m, d, g, x, y, hl, hm, Nil{}, Nil{}, u, w, k),
     Equal.trans(Maybe<&2, Ro.Open>, Se.cut.at(Ro.Open, Se.tick(l, w, k), l, Nil{}, o => Se.see.open(d, o)), Se.by.tick(Ro.Open, Se.tick(l, w, k), l, o => Se.see.open(d, o)), I.role.open(d, l, w, k), cut.none(Ro.Open, Se.tick(l, w, k), l, o => Se.see.open(d, o)),
       Equal.sym(Maybe<&2, Ro.Open>, I.role.open(d, l, w, k), Se.by.tick(Ro.Open, Se.tick(l, w, k), l, o => Se.see.open(d, o)), Se.role.open(l, d, g, x, hl, w, k))))
@@ -54,10 +54,10 @@ def open(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +y: I.X,
 def role(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +y: I.X, +w: L.Who, +k: U32, +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +t: Tc.Turn(l, m, Nil{}, Nil{})) -> {Ta.role4(d, m, w, k) == Ta.role4(d, l, w, k) : Ta.Four}:
   +e = {En.side.turn(l, m, Nil{}, Nil{}, w, t) : {Tc.calm.side(L.Link.side(m, w)) == Tc.calm.side(L.Link.side(l, w)) : Tc.CalmSide}}
   Ta.four.eq(I.role.got(d, m, w, k), I.role.got(d, l, w, k), I.role.sent(d, m, w, k), I.role.sent(d, l, w, k), I.role.open(d, m, w, k), I.role.open(d, l, w, k), I.role.work(d, m, w, k), I.role.work(d, l, w, k),
-    Ta.got.calm(d, l, m, w, k, e), Ta.sent.calm(d, l, m, w, k, e), open(l, m, d, g, x, y, w, k, hl, hm, t), Se.role.work.turn(l, m, d, Nil{}, Nil{}, Ov.turn.every(l, m, Nil{}, Nil{}, t), w, k))
+    Ta.got.calm(d, l, m, w, k, e), Ta.sent.calm(d, l, m, w, k, e), open(l, m, d, g, x, y, w, k, hl, hm, t), Se.role.work.turn(l, m, d, Nil{}, Nil{}, Se.looks(False{}, l, m, Nil{}, Nil{}, t), w, k))
 
 def work.out(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +y: I.X, +k: U32, +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +t: Tc.Turn(l, m, Nil{}, Nil{})) -> {I.out.work(d, m, k) == I.out.work(d, l, k) : Maybe<&2, Pa.Offer>}:
-  +u = {Ov.turn.every(l, m, Nil{}, Nil{}, t) : Se.Turns(l, m, Nil{}, Nil{})}
+  +u = {Se.looks(False{}, l, m, Nil{}, Nil{}, t) : Se.Turns(l, m, Nil{}, Nil{})}
   Equal.trans(Maybe<&2, Pa.Offer>, I.out.work(d, m, k), Se.cut.at(Pa.Offer, Se.tick(l, L.Who.out{}, k), l, Nil{}, o => Se.see.offer(d, o)), I.out.work(d, l, k), Se.out.work.turn(l, m, d, g, x, y, hl, hm, Nil{}, Nil{}, u, k),
     Equal.trans(Maybe<&2, Pa.Offer>, Se.cut.at(Pa.Offer, Se.tick(l, L.Who.out{}, k), l, Nil{}, o => Se.see.offer(d, o)), Se.by.tick(Pa.Offer, Se.tick(l, L.Who.out{}, k), l, o => Se.see.offer(d, o)), I.out.work(d, l, k), cut.none(Pa.Offer, Se.tick(l, L.Who.out{}, k), l, o => Se.see.offer(d, o)),
       Equal.sym(Maybe<&2, Pa.Offer>, I.out.work(d, l, k), Se.by.tick(Pa.Offer, Se.tick(l, L.Who.out{}, k), l, o => Se.see.offer(d, o)), Se.out.work(l, d, g, x, hl, k))))
@@ -65,7 +65,7 @@ def work.out(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +y: 
 def out(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +y: I.X, +k: U32, +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +t: Tc.Turn(l, m, Nil{}, Nil{})) -> {Ta.out4(d, m, k) == Ta.out4(d, l, k) : Ta.Four}:
   +e = {En.side.turn(l, m, Nil{}, Nil{}, L.Who.out{}, t) : {Tc.calm.side(L.Link.side(m, L.Who.out{})) == Tc.calm.side(L.Link.side(l, L.Who.out{})) : Tc.CalmSide}}
   Ta.four.eq(I.out.got(d, m, k), I.out.got(d, l, k), I.out.sent(d, m, k), I.out.sent(d, l, k), I.out.open(d, m, k), I.out.open(d, l, k), I.out.work(d, m, k), I.out.work(d, l, k),
-    Ta.sent.calm(d, l, m, L.Who.out{}, k, e), Ta.got.calm(d, l, m, L.Who.out{}, k, e), Se.out.open.turn(l, m, d, g, x, y, hl, hm, Nil{}, Nil{}, Ov.turn.every(l, m, Nil{}, Nil{}, t), k), work.out(l, m, d, g, x, y, k, hl, hm, t))
+    Ta.sent.calm(d, l, m, L.Who.out{}, k, e), Ta.got.calm(d, l, m, L.Who.out{}, k, e), Se.out.open.turn(l, m, d, g, x, y, hl, hm, Nil{}, Nil{}, Se.looks(False{}, l, m, Nil{}, Nil{}, t), k), work.out(l, m, d, g, x, y, k, hl, hm, t))
 
 type Pn is Data:
   Pn{l: L.Link, m: L.Link, d: I.Items(), g: I.Ranks(), x: I.X, y: I.X, v: L.Who, u: Ro.Talk}
@@ -142,8 +142,8 @@ def seen.open(m: Maybe<&2, L.Call>) -> {Maybe.is_some(&2, Tc.Opn, I.by(L.Call, T
     case Some{L.Call{_, _, _, _, _, False{}, _, _, _, _}}:
       {==}
 
-def opn.same(-l: L.Link, -m: L.Link, +k: U32, t: Tc.Turn(l, m, Nil{}, Nil{})) -> {Tc.opn(m, k) == Tc.opn(l, k) : Maybe<&2, Tc.Opn>}:
-  Se.turn.opn(l, m, Nil{}, Nil{}, Ov.turn.every(l, m, Nil{}, Nil{}, t), k)
+def opn.same(+l: L.Link, +m: L.Link, +k: U32, t: Tc.Turn(l, m, Nil{}, Nil{})) -> {Tc.opn(m, k) == Tc.opn(l, k) : Maybe<&2, Tc.Opn>}:
+  Se.turn.opn(l, m, Nil{}, Nil{}, Se.looks(False{}, l, m, Nil{}, Nil{}, t), k)
 
 def open.same(+l: L.Link, +m: L.Link, +k: U32, t: Tc.Turn(l, m, Nil{}, Nil{})) -> {I.c.open(m, k) == I.c.open(l, k) : Bool}:
   %seen.open(I.call(m, k)) : {_ == I.c.open(l, k) : Bool}

@@ -109,7 +109,7 @@ def runs.no(s: L.Side, h: {L.Side.is_idle(s) == True{} : Bool}) -> So(Bool.not(L
 
 def stays.open(+l: L.Link, +m: L.Link, +c: U32, t: Tc.Turn(l, m, Nil{}, [c]), h: So(I.c.open(l, c))) -> So(I.c.open(m, c)):
   Equal.trans(Bool, I.c.open(m, c), Maybe.is_some(&2, Tc.Opn, Tc.opn(m, c)), True{}, Equal.sym(Bool, Maybe.is_some(&2, Tc.Opn, Tc.opn(m, c)), I.c.open(m, c), Sl.seen.open(I.call(m, c))),
-    Equal.trans(Bool, Maybe.is_some(&2, Tc.Opn, Tc.opn(m, c)), Maybe.is_some(&2, Tc.Opn, Tc.opn(l, c)), True{}, Equal.cong(Maybe<&2, Tc.Opn>, Bool, z => Maybe.is_some(&2, Tc.Opn, z), Tc.opn(m, c), Tc.opn(l, c), Se.turn.opn(l, m, Nil{}, [c], Ov.turn.every(l, m, Nil{}, [c], t), c)),
+    Equal.trans(Bool, Maybe.is_some(&2, Tc.Opn, Tc.opn(m, c)), Maybe.is_some(&2, Tc.Opn, Tc.opn(l, c)), True{}, Equal.cong(Maybe<&2, Tc.Opn>, Bool, z => Maybe.is_some(&2, Tc.Opn, z), Tc.opn(m, c), Tc.opn(l, c), Se.turn.opn(l, m, Nil{}, [c], Se.looks(False{}, l, m, Nil{}, [c], t), c)),
       Equal.trans(Bool, Maybe.is_some(&2, Tc.Opn, Tc.opn(l, c)), I.c.open(l, c), True{}, Sl.seen.open(I.call(l, c)), h)))
 
 def new.know(m: Maybe<&2, L.Call>, +w: L.Who, h: {I.by(L.Call, Tc.Has, m, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}) -> So(Bool.not(I.there(L.Call, m, x => L.Runs.is_new(L.Call.runs(x), w)))):
