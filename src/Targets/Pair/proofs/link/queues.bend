@@ -51,3 +51,21 @@ def runs(s: L.Side) -> {L.Side.runs(L.Side.with_runs(s, True{})) == True{} : Boo
   match s:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
+
+def near.new(w: L.Who, h: {Bool.not(L.Who.is_same(w, L.Who.out{})) == True{} : Bool}) -> {L.Runs.is_near(L.Runs.new{w}) == True{} : Bool}:
+  match w:
+    case L.Who.one{}:
+      {==}
+    case L.Who.two{}:
+      {==}
+    case L.Who.out{}:
+      h
+
+def near.at(w: L.Who, h: {Bool.not(L.Who.is_same(w, L.Who.out{})) == True{} : Bool}) -> {L.Runs.is_near(L.Runs.at{w}) == True{} : Bool}:
+  match w:
+    case L.Who.one{}:
+      {==}
+    case L.Who.two{}:
+      {==}
+    case L.Who.out{}:
+      h
