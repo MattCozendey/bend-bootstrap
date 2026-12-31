@@ -40,7 +40,6 @@ import ./lanes_show.bend as Sh
 import ./lanes_watch.bend as Wa
 import ./lanes_jumps.bend as J
 import ./lanes_enter.bend as E
-import ./lanes_enter_pass.bend as Ep
 import ./lanes_enter_again.bend as Ea
 import ./lanes_clean.bend as Cl
 import ./lanes_clean_code.bend as Cc
@@ -49,6 +48,8 @@ import ./lanes_begin.bend as Be
 import ./lanes_topped.bend as Td2
 import ./lanes_told.bend as Td
 import ./lanes_atop.bend as At
+import ./lanes_note_law.bend as Nl
+import ./lanes_enter_counted.bend as Ec
 
 def Lanes() -> Data:
   List<&2, S.Lane>
@@ -281,12 +282,17 @@ def Got(+m: H.Mem(), +shown: H.Spots(), +xs: H.Spots(), +ys: H.Spots(), +ss: Lan
   S.Cells{Td2.Mem(m, Head(b), x, z), shown, Ap.app(xs, ys), P.Lanes.put(ss, 1n+l, s)}
 
 def Out(+n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +shown: H.Spots(), +xs: H.Spots(), +ys: H.Spots(), +ss: Lanes(), +l: Nat, +b: Nat, +s: S.Space, +u: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, x => Hp.Ex(Nat, z => E.Has(n, ms, 1n+l, Got(m, shown, xs, ys, ss, l, b, s, x, z), s, u)))
+  Hp.Ex(Nat, x => Hp.Ex(Nat, z => Gc.And(Ec.Numbers(Td2.Mem(m, Head(b), x, z), s), E.Has(n, ms, 1n+l, Got(m, shown, xs, ys, ss, l, b, s, x, z), s, u))))
 
 def out(+n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +shown: H.Spots(), +xs: H.Spots(), +ys: H.Spots(), +ss: Lanes(), +l: Nat, +b: Nat, +s: S.Space, +cs: St.Stores(), +v: Mm.Buffers, +t: St.There(cs, v), +o: {Ea.Off(cs, 1) == True{} : Bool}, +f: S.Cells.fine(Tune.layout(), S.Cells{m, shown, Ap.app(xs, ys), P.Lanes.put(ss, 1n+l, s)}),
-  r: J.Reaches(St.After(cs, v), S.Space.watch(s, 958n)), a: S.Space.at(n, St.After(cs, v), s), +y: {S.Space.lay(s) == S.Lay{Nil{}, Nil{}} : S.Lay}, h: Two(m, b, n, ms, v)) -> Out(n, ms, m, shown, xs, ys, ss, l, b, s, St.After(cs, v)):
+  r: J.Reaches(St.After(cs, v), S.Space.watch(s, 958n)), a: S.Space.at(n, St.After(cs, v), s), +y: {S.Space.lay(s) == S.Lay{Nil{}, Nil{}} : S.Lay}, nu: @+x: Nat -> @+z: Nat -> Ec.Numbers(Td2.Mem(m, Head(b), x, z), s), h: Two(m, b, n, ms, v)) -> Out(n, ms, m, shown, xs, ys, ss, l, b, s, St.After(cs, v)):
   (+x, (+z, w)) = h
-  (x, (z, ((f, (of(ss, 1n+l, s), r)), (y, (a, Ea.words(Td2.Mem(m, Head(b), x, z), Lw.Marked(n, ms), cs, v, 1, 0n, t, o, w))))))
+  (x, (z, (nu(x)(z), ((f, (of(ss, 1n+l, s), r)), (y, (a, Ea.words(Td2.Mem(m, Head(b), x, z), Lw.Marked(n, ms), cs, v, 1, 0n, t, o, w)))))))
+
+def numbers(+m: H.Mem(), +k: Nat, +h: Nat, +b: Nat, +j: Nat, +next: Nt.Wd, +x: Nat, +z: Nat) -> Ec.Numbers(Td2.Mem(m, Head(b), x, z), Mine(k, h, b, j, next)):
+  %Equal.sym(Nat, Nat.sub(Nl.Spot(Head(b), 0n), 1n), Head(b), At.spot.count(Head(b))) : Hp.Ex(Nat, i => Hp.Ex(Nat, y => Gc.And({Nt.Mem.get(Td2.Mem(m, Head(b), x, z), _) == Nt.Wd.num{i} : Nt.Wd}, {Nt.Mem.get(Td2.Mem(m, Head(b), x, z), Nl.Spot(Head(b), 958n)) == Nt.Wd.num{y} : Nt.Wd})))
+  %Equal.sym(Nat, Nl.Spot(Head(b), 958n), Td2.Late(Head(b)), At.spot.late(Head(b))) : Hp.Ex(Nat, i => Hp.Ex(Nat, y => Gc.And({Nt.Mem.get(Td2.Mem(m, Head(b), x, z), Head(b)) == Nt.Wd.num{i} : Nt.Wd}, {Nt.Mem.get(Td2.Mem(m, Head(b), x, z), _) == Nt.Wd.num{y} : Nt.Wd})))
+  (x, (z, Td2.found(m, Head(b), x, z)))
 
 def pages.two(+cs: St.Stores(), +v: Mm.Buffers, +q: Nat, +t: St.There(cs, v), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +a: Nat, le: Gc.Le(1n+a, Page.words(q))) -> J.Reaches(St.After(cs, v), a):
   (q, (fq, (Td.pages(cs, v, q, t, pg), le)))
@@ -306,5 +312,5 @@ def first(+n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +shown: H.Spots(), +xs: H.S
   +cs = Be.Cleaned(Nat.add(Rt.Layout.start(y), b), Nat.add(d, b), Nat.add(Nat.add(h, Rt.Layout.start(y)), b), rel)
   +la = {last(ss, y, shown, xs, b, j, ys, l, s, inside(y, k, h, b, j, next, {==}, sh, hj), last.of(m, shown, Ap.app(xs, Con{Gc.Spot{b, j}, ys}), ss, fine)) : S.Cells.last(y, shown, Ap.app(xs, ys), P.Lanes.put(ss, 1n+l, s))}
   out(n, ms, m, shown, xs, ys, ss, l, b, s, cs, v, u, {==}, Cl.fresh.fine(y, k, m, shown, xs, ys, ss, 1n+l, h, b, j, next, fine, {==}, sh, hj, la),
-    pages.two(cs, v, q, u, fq, Td.pages(Fc.Freshed(Cd.Low8(b), pc, rel, e), bs, q, t, pg), S.Space.watch(s, 958n), (%Equal.sym(Nat, S.Space.watch(s, 958n), Td2.Late(Head(b)), At.spot.late(Head(b))) : Gc.Le(1n+_, Page.words(q)); le)), a, {==},
+    pages.two(cs, v, q, u, fq, Td.pages(Fc.Freshed(Cd.Low8(b), pc, rel, e), bs, q, t, pg), S.Space.watch(s, 958n), (%Equal.sym(Nat, S.Space.watch(s, 958n), Td2.Late(Head(b)), At.spot.late(Head(b))) : Gc.Le(1n+_, Page.words(q)); le)), a, {==}, x => z => numbers(m, k, h, b, j, next, x, z),
     fresh(m, b, n, ms, bs, pc, rel, e, q, fq, pg, le, t, w))

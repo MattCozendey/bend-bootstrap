@@ -36,12 +36,14 @@ import ../../Link/proofs/exp.bend as Ex
 import ../../Link/proofs/frames.bend as Fr
 import ./lanes_words.bend as Lw
 import ./lanes_state.bend as S
+import ./lanes_apart.bend as Ap
 import ./lanes_now.bend as Nw
 import ./lanes_jumps.bend as J
 import ./lanes_steps.bend as St
 import ./lanes_links.bend as Ln
 import ./lanes_enter.bend as E
-import ./lanes_enter_top.bend as Et
+import ./lanes_enter_counted.bend as Ec
+import ./lanes_stands.bend as Sd
 import ./lanes_takes_on.bend as To
 
 def Xs() -> Data:
@@ -158,7 +160,7 @@ def len.of(+vs: Xs(), +ws: Xs(), +js: Xs(), h: J.Sets(vs, ws, js), +e: {List.len
 def Done(+r: Maybe<&2, Me.St>, +l: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +us: Xs(), +bs: Mm.Buffers, +u1: Mm.Buffers, +c: S.Cells, +s: S.Space, +w: Nt.Wd, +at: U32) -> Type:
   Sigma<Xs(), ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m => Sigma<Xs(), xs => Sigma<Mm.Buffers, y => Sigma<List<&2, Nt.Wd>, m2 =>
     To.Ran(r, l, two, bs, xs, y) & J.Tracks(Some{S.Own{id, o, fs}}, Nil{}, Nil{}, True{}, True{}, xs, y, n, ms, two, S.Cells.with(S.Cells.with(c, m), m2), s) & E.Cpu(ws, top, at) & E.Trees(S.Cells.with(c, m), s, o, fs, w) &
-      E.Counted(S.Cells.mem(S.Cells.with(c, m)), m2, s) & S.Wrote(S.Cells.mem(c), m, [Gc.Spot{S.Space.watch(s, 0n), 1n}]) & S.Wrote(S.Cells.mem(S.Cells.with(c, m)), m2, [J.Watch.spot(s)]) &
+      Nw.Room.now(m2, s, 1n) & S.Wrote(S.Cells.mem(c), m, [Gc.Spot{S.Space.watch(s, 0n), 1n}]) & S.Wrote(S.Cells.mem(S.Cells.with(c, m)), m2, [J.Watch.spot(s)]) &
         J.Sets(us, ws, E.Enter.vars()) & J.Sets(Ee.Runs(ws), xs, J.Top.vars()) & J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))]) & J.Writes(u, y, Nil{}, J.Top.words(s))>>>>>>
 
 # that the record of the task says nothing in the bank b, after Enter: it writes into its own room only
@@ -169,7 +171,7 @@ def topped(+l: Nat, +nn: U32, +vs0: Xs(), +n: Lr.Nums, +ms: Lw.Marks(), +two: Na
     +ko: L.Has.all(V.Un(Old(Ln.Start(l, two), b, me, md, lt, fl), To.Rs(two)), us), +first: {T.Code(X.First(), nn, vs0, bs) == T.Code(G.Enter(), nn, us, bs) : Maybe<&2, Me.St>}, +st: J.Stands(l, c, s, u1),
     +run: J.Runs(G.Enter(), us, v, ws, u), +wk: E.Works(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s), cp: E.Cpu(ws, top, at), tr: E.Trees(S.Cells.with(c, m), s, o, fs, w), +h17: S.Link.is(u, two, 17, 1), +hd: S.Vars.has(ws, G.Ready(), 0), wr: S.Wrote(S.Cells.mem(c), m, [Gc.Spot{S.Space.watch(s, 0n), 1n}]),
     +js: J.Sets(us, ws, E.Enter.vars()), wt: J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))]), +q: S.Note.is(u, id, U32.add(9, Me.Bit(b)), 0), +rw: L.Room(ws), t: Sigma<Xs(), xs => Sigma<Mm.Buffers, y => Sigma<List<&2, Nt.Wd>, m2 =>
-      J.Runs(G.Top(), Ee.Runs(ws), u, xs, y) & J.Tracks(Some{S.Own{id, o, fs}}, Nil{}, Nil{}, True{}, True{}, xs, y, n, ms, two, S.Cells.with(S.Cells.with(c, m), m2), s) & E.Counted(S.Cells.mem(S.Cells.with(c, m)), m2, s) & S.Wrote(S.Cells.mem(S.Cells.with(c, m)), m2, [J.Watch.spot(s)]) &
+      J.Runs(G.Top(), Ee.Runs(ws), u, xs, y) & J.Tracks(Some{S.Own{id, o, fs}}, Nil{}, Nil{}, True{}, True{}, xs, y, n, ms, two, S.Cells.with(S.Cells.with(c, m), m2), s) & Nw.Room.now(m2, s, 1n) & S.Wrote(S.Cells.mem(S.Cells.with(c, m)), m2, [J.Watch.spot(s)]) &
         J.Sets(Ee.Runs(ws), xs, J.Top.vars()) & J.Writes(u, y, Nil{}, J.Top.words(s))>>>) -> Done(T.Code(Y.Rest(), nn, vs0, bs), l, n, ms, two, top, id, o, fs, us, bs, u1, c, s, w, at):
   (+xs, t1) = t
   (+y, t2) = t1
@@ -182,16 +184,51 @@ def topped(+l: Nat, +nn: U32, +vs0: Xs(), +n: Lr.Nums, +ms: Lw.Marks(), +two: Na
   (ws, (u, (m, (xs, (y, (m2, (To.takes(l, two, nn, vs0, v, bs, us, ws, u, xs, y, id, b, me, md, lt, fl, Cd.Low8(Space.start(s)), sm, vw, nz, rw, fi, ba, news(two, s0, b, me, md, lt, fl, ws, fc.of(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s, wk), hd, k2), se, first, run, rn),
     (tk, (cp, (tr, (co, (wr, (wr2, (js, (js2, (wt, wt2))))))))))))))))
 
+def at.if(q: Bool, +y: Rt.Layout, +l: Nat, +u: S.Space, +s: S.Space, +rest: List<&2, S.Lane>, h: {Bool.pick(Maybe<&2, S.Space>, q, Some{u}, S.Spaces.of(rest, l)) == Some{s} : Maybe<&2, S.Space>}, f: Gc.And(S.Space.fit(y, u), S.Spaces.fit(rest, y)), go: @_: Ap.Of(rest, l, s) -> @_: S.Spaces.fit(rest, y) -> S.Space.fit(y, s)) -> S.Space.fit(y, s):
+  match q:
+    case True{}:
+      (a, _) = f
+      %K.some.inj(S.Space, u, s, h) : S.Space.fit(y, _)
+      a
+    case False{}:
+      (_, r) = f
+      go(h)(r)
+
+# the memory of one of the lanes is fit
+def fit.of(ss: List<&2, S.Lane>, +y: Rt.Layout, +l: Nat, +s: S.Space, h: Ap.Of(ss, l, s), f: S.Spaces.fit(ss, y)) -> S.Space.fit(y, s):
+  match ss:
+    case Nil{}:
+      K.none.some(S.Space, S.Space.fit(y, s), s, h)
+    case Con{S.Lane{+k, +u}, +rest}:
+      at.if(Nat.is_eq(k, l), y, l, u, s, rest, h, f, g => x => fit.of(rest, y, l, s, g, x))
+
+def fit.at(c: S.Cells, +y: Rt.Layout, +l: Nat, +s: S.Space, h: Ap.Of(J.Cells.lanes(c), l, s), f: S.Cells.fine(y, c)) -> S.Space.fit(y, s):
+  match c f:
+    case S.Cells{_, _, _, +ss} Tuple{a, _}:
+      fit.of(ss, y, l, s, h, a)
+
+# the first watched frame is behind the first 960 words
+def low(+l: Nat, +c: S.Cells, +s: S.Space, +v: Mm.Buffers, h: J.Stands(l, c, s, v)) -> Gc.Le(960n, Sd.Base(s)):
+  (f, (e, _)) = h
+  Sd.low.of(s, fit.at(c, Tune.layout(), l, s, e, f))
+
+def counts(c: S.Cells, +m: List<&2, Nt.Wd>, +s: S.Space, h: Ec.Numbers(m, s)) -> Ec.Numbers(S.Cells.mem(S.Cells.with(c, m)), s):
+  match c:
+    case S.Cells{_, _, _, _}:
+      h
+
+# nu: the two words that count are numbers
 def entered(+l: Nat, +nn: U32, +vs0: Xs(), +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +us: Xs(), +v: Mm.Buffers, +bs: Mm.Buffers, +c: S.Cells, +s: S.Space, +u1: Mm.Buffers, +w: Nt.Wd, +at: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), +nz: {U32.is_eq(me, 0) == False{} : Bool}, +hs: {U32.is_ne(Cd.Low8(Space.start(s)), 0) == True{} : Bool}, +fi: Ar.Areas.fine(O.Areas(Ln.Halves(two), id)), +ba: Sc.Based(us, Ln.Start(l, two)), +ru: L.Room(us), +len: {List.length(&2, U32, us) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat},
-    +ko: L.Has.all(V.Un(Old(Ln.Start(l, two), b, me, md, lt, fl), To.Rs(two)), us), +first: {T.Code(X.First(), nn, vs0, bs) == T.Code(G.Enter(), nn, us, bs) : Maybe<&2, Me.St>}, +st: J.Stands(l, c, s, u1), qu: Quiet(u1, two, top, s, id, b),
+    +ko: L.Has.all(V.Un(Old(Ln.Start(l, two), b, me, md, lt, fl), To.Rs(two)), us), +first: {T.Code(X.First(), nn, vs0, bs) == T.Code(G.Enter(), nn, us, bs) : Maybe<&2, Me.St>}, +st: J.Stands(l, c, s, u1), +nu: Ec.Numbers(S.Cells.mem(c), s), qu: Quiet(u1, two, top, s, id, b),
     g: Sigma<Xs(), ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m => J.Runs(G.Enter(), us, v, ws, u) & E.Works(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s) & E.Cpu(ws, top, at) & Ls.Words(E.Words(w), n, u, 0, Fr.Fp(1n, top, False{})) & E.Trees(S.Cells.with(c, m), s, o, fs, w) &
       S.Link.is(u, two, 17, 1) & S.Vars.has(ws, G.Ripe(), 1) & S.Vars.has(ws, G.Ready(), 0) & S.Wrote(S.Cells.mem(c), m, [Gc.Spot{S.Space.watch(s, 0n), 1n}]) & J.Sets(us, ws, E.Enter.vars()) & J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))])>>>) -> Done(T.Code(Y.Rest(), nn, vs0, bs), l, n, ms, two, top, id, o, fs, us, bs, u1, c, s, w, at):
   (+ws, g1) = g
   (+u, g2) = g1
   (+m, g3) = g2
-  (+run, (+wk, (cp, (_, (tr, (+h17, (+hr, (+hd, (wr, (+js, +wt)))))))))) = g3
+  (+run, (+wk, (cp, (_, (tr, (+h17, (+hr, (+hd, (+wr, (+js, +wt)))))))))) = g3
   +rw = St.room.run(G.Enter(), us, v, ws, u, run, len)
   +k2 = olds(two, Ln.Start(l, two), b, me, md, lt, fl, us, ws, ru, js, ko)
   +ln = len.of(ws, Ee.Runs(ws), [Ma.Run()], ([L.Known{Ma.Run(), 1}], ({==}, ({==}, {==}))), len.of(us, ws, E.Enter.vars(), js, len))
   topped(l, nn, vs0, n, ms, two, top, id, o, fs, us, v, bs, c, s, u1, w, at, b, me, md, lt, fl, ws, u, m, sm, vw, nz, hs, fi, ba, ru, len, ko, first, st, run, wk, cp, tr, h17, hd, wr, js, wt, qu(u)(wt), rw,
-    Et.enter.top.law()(n, ms, two, l, id, o, fs, Ee.Runs(ws), u, S.Cells.with(c, m), s, ln, stands(l, c, m, s, u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))], wt, st), run.stay(ws, G.On(), 1, rw, {==}, on.of(two, Ln.Start(l, two), b, me, md, lt, fl, ws, k2)), run.stay(ws, G.Ripe(), 1, rw, {==}, hr), works.run(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s, rw, wk)))
+    Ec.all(n, ms, two, l, id, o, fs, Ee.Runs(ws), u, S.Cells.with(c, m), s, St.room(Ee.Runs(ws), ln), run.stay(ws, G.On(), 1, rw, {==}, on.of(two, Ln.Start(l, two), b, me, md, lt, fl, ws, k2)), run.stay(ws, G.Ripe(), 1, rw, {==}, hr),
+      stands(l, c, m, s, u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))], wt, st), counts(c, m, s, Ec.kept(S.Cells.mem(c), m, s, low(l, c, s, u1, st), wr, nu)), works.run(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s, rw, wk)))

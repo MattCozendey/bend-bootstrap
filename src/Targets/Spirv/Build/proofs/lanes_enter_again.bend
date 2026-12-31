@@ -237,29 +237,6 @@ def Wrote(s: S.Space, +rel: U32) -> St.Stores():
     case S.Space{+start, +lim, _, +old, _, _}:
       Be.Cleaned(start, lim, old, rel)
 
-def at.if(q: Bool, +y: Rt.Layout, +l: Nat, +u: S.Space, +s: S.Space, +rest: Lanes(), h: {Bool.pick(Maybe<&2, S.Space>, q, Some{u}, S.Spaces.of(rest, l)) == Some{s} : Maybe<&2, S.Space>}, f: Gc.And(S.Space.fit(y, u), S.Spaces.fit(rest, y)), go: @_: Finds(rest, l, s) -> @_: S.Spaces.fit(rest, y) -> S.Space.fit(y, s)) -> S.Space.fit(y, s):
-  match q:
-    case True{}:
-      (a, _) = f
-      %one(u, s, h) : S.Space.fit(y, _)
-      a
-    case False{}:
-      (_, r) = f
-      go(h)(r)
-
-# the memory of one of the lanes is fit
-def fit.of(ss: Lanes(), +y: Rt.Layout, +l: Nat, +s: S.Space, h: Finds(ss, l, s), f: S.Spaces.fit(ss, y)) -> S.Space.fit(y, s):
-  match ss:
-    case Nil{}:
-      K.none.some(S.Space, S.Space.fit(y, s), s, h)
-    case Con{S.Lane{+k, +u}, +rest}:
-      at.if(Nat.is_eq(k, l), y, l, u, s, rest, h, f, g => x => fit.of(rest, y, l, s, g, x))
-
-def fit.at(c: S.Cells, +y: Rt.Layout, +l: Nat, +s: S.Space, h: Finds(J.Cells.lanes(c), l, s), f: S.Cells.fine(y, c)) -> S.Space.fit(y, s):
-  match c f:
-    case S.Cells{_, _, _, +ss} Tuple{a, _}:
-      fit.of(ss, y, l, s, h, a)
-
 def mem.with(c: S.Cells, +l: Nat, +t: S.Space) -> {S.Cells.mem(With(c, l, t)) == S.Cells.mem(c) : List<&2, Nt.Wd>}:
   match c:
     case S.Cells{_, _, _, _}:
@@ -318,7 +295,7 @@ def again(+n: Lr.Nums, +ms: Lw.Marks(), +l: Nat, +c: S.Cells, +s: S.Space, +k: N
   +v2 = St.After(Wrote(s, rel), v1)
   +b = {begun.is(s, lo, pc, rel, v) : {Begun(s, lo, pc, rel, v) == v2 : Mm.Buffers}}
   +z = {(%Equal.sym(Mm.Buffers, Begun(s, lo, pc, rel, v), v2, b) : {W.Size(_, 1) == W.Size(v, 1) : Maybe<&2, U32>}; size(Ag.Ended(lo, pc), Wrote(s, rel), v, t, u)) : {W.Size(Begun(s, lo, pc, rel, v), 1) == W.Size(v, 1) : Maybe<&2, U32>}}
-  ((fine(y, c, l, s, t1, blank.fit(y, s, k, fit.at(c, y, l, s, e, f)), blank.spans(y, s, k), blank.old(s, k), e, f), (lanes.with(c, l, s, t1, e),
+  ((fine(y, c, l, s, t1, blank.fit(y, s, k, Ep.fit.at(c, y, l, s, e, f)), blank.spans(y, s, k), blank.old(s, k), e, f), (lanes.with(c, l, s, t1, e),
       (%Equal.sym(Nat, S.Space.watch(t1, 958n), S.Space.watch(s, 958n), blank.watch(s, k)) : J.Reaches(Begun(s, lo, pc, rel, v), _); Ep.reaches(v, Begun(s, lo, pc, rel, v), S.Space.watch(s, 958n), z, r)))),
     (blank.lay(s, k), (a, (%Equal.sym(List<&2, Nt.Wd>, S.Cells.mem(With(c, l, t1)), S.Cells.mem(c), mem.with(c, l, t1)) : Lw.Words(_, n, ms, Begun(s, lo, pc, rel, v), 1, 0n);
       (%Equal.sym(Mm.Buffers, Begun(s, lo, pc, rel, v), v2, b) : Lw.Words(S.Cells.mem(c), n, ms, _, 1, 0n);
