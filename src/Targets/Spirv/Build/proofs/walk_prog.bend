@@ -279,4 +279,4 @@ def prog.of(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +w: List<&2, Word(8n)>,
 
 # LAW: a compiled SPIR-V program of the book ds is that of its program with some closed homes hs
 def Spb.program.prog(n, ds, most, w, e):
-  prog.of(n, ds, most, w, walk.from.subst(Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), n, ds, So.runtime.eq(~Tune.layout()), walk.from(Rt.Runtime.funs.of(Tune.layout()), n, ds)), e)
+  prog.of(n, ds, most, w, walk.from.subst(Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), n, ds, So.runtime.eq.at(~Tune.layout(), Tune.layout(), {==}), walk.from(Rt.Runtime.funs.of(Tune.layout()), n, ds)), e)

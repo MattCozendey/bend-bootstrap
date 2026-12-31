@@ -40,22 +40,23 @@ def Next.set(x: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
   Nt.Ins.store{Rt.A(Cd.Place.at()), 0n, x, c}
 
 # p, x, r, n: read the n slices from the place x on, and give the value of the cell r; or none when
-# it is not here. The slot of a slice that has no value here stays as it is, and the place after
+# it is not here. The slot of a slice that has no value here is free after it, and the place after
 # all of them is known in any case. A slice has room for its children and its cells: a word of
 # memory for each byte of it
 def Fun.handle(w: Ways) -> Nt.Fun:
   match w:
-    case Ways{+b, +c, bl, sl, +s}:
+    case Ways{+b, +c, bl, +sl, +s}:
       +p = Rt.L(0n)
       +root = Ss.Slot.cell(Rt.L(2n))
       +hp = Rt.Reg(Nt.Reg.hp())
       +next = Rt.Go(Code.handle(b), [p, Rt.L(10n), Rt.L(2n), Rt.Sub(Rt.L(3n), Rt.N(1n))])
+      +lost = Ss.Slot.free(sl, Ss.Slot.cell(Rt.L(4n)), next)
       Rt.Def(Code.handle(b), 4n, Rt.Eq(Rt.L(3n), Rt.N(0n), Next.set(Rt.L(1n), Ss.Slot.is(s, root, Ss.State.value{}, Nt.Ins.ret{Ss.Slot.value(s, root)}, Ret.none())),
         Cd.Field.get(c, p, Rt.L(1n), Cd.Field.get(c, p, Exp.next(), Nt.Ins.let{hp, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(hp, Rt.Op1(Nt.Op.num{}, Rt.L(5n))),
           Nt.Ins.call{Code.kids(b), [p, Exp.next(), Rt.L(6n), Rt.Op1(Nt.Op.num{}, Rt.L(5n)), Rt.W(Nt.Wd.num{0n})],
-            Cd.Field.get(c, p, Exp.next(), Nt.Ins.let{Exp.next(), Nt.Ins.let{Nt.Exp.op{Nt.Op.add{}, Rt.L(9n), Rt.Op1(Nt.Op.num{}, Rt.L(8n))}, Rt.If1(Nt.Test.none{}, Rt.L(7n), next,
+            Cd.Field.get(c, p, Exp.next(), Nt.Ins.let{Exp.next(), Nt.Ins.let{Nt.Exp.op{Nt.Op.add{}, Rt.L(9n), Rt.Op1(Nt.Op.num{}, Rt.L(8n))}, Rt.If1(Nt.Test.none{}, Rt.L(7n), lost,
               Nt.Ins.store{Rt.A(Bl.Kids.at()), 0n, Rt.L(6n), Nt.Ins.call{Bl.Code.read(bl), [p, Rt.L(9n), Rt.L(10n), Rt.Plus(hp, Rt.Op1(Nt.Op.words{}, Rt.Op1(Nt.Op.num{}, Rt.L(8n))))],
-                Rt.If1(Nt.Test.none{}, Rt.L(11n), next, Ss.Slot.put(sl, Ss.Slot.cell(Rt.L(4n)), Ss.State.value{}, Rt.Op1(Nt.Op.share{}, Rt.L(11n)), next))}})}})}}}))))
+                Rt.If1(Nt.Test.none{}, Rt.L(11n), lost, Ss.Slot.put(sl, Ss.Slot.cell(Rt.L(4n)), Ss.State.value{}, Rt.Op1(Nt.Op.share{}, Rt.L(11n)), next))}})}})}}}))))
 
 def Kids.next(b: Nat, ok: Nt.Exp) -> Nt.Ins:
   Rt.Go(Code.kids(b), [Rt.L(0n), Exp.next(), Rt.Plus(Rt.L(2n), Rt.N(1n)), Rt.Sub(Rt.L(3n), Rt.N(1n)), ok])

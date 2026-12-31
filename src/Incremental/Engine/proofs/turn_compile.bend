@@ -72,7 +72,7 @@ def fresh.of(w: Wk.Walk<En.Engine, Ob.Obj>, +l: Lk.Linked, +n: Op.Seed<Ob.Obj>, 
       +ss = Ob.Obj.homes(rt, Nil{})
       +r = {Mk.reached(u, hs, ss, Op.Seed.fuel(Ob.Obj, n), ds, prog) : La.Reached(u, u, hs, ss, Op.Seed.fuel(Ob.Obj, n), ds)}
       Of.ends(En.Link.step(l, rt, es, us, Nil{}), n, h, ds, ts, g, Nil{}, t, hs, k, ss, st,
-        Equal.cong(Lk.Linked, Be.LinkOut<Lk.Linked, Lk.Patch>, x => En.Link.step(x, rt, es, us, Nil{}), l, En.Link.none(Op.Seed.runtime(Ob.Obj, n)), el), {==}, e,
+        Tu.first.out(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, l, rt, es, us, Nil{}, Op.Seed.runtime(Ob.Obj, n), el), {==}, e,
         Equal.trans(List<&2, Bk.Def>, Op.book(Ob.Obj, Lk.Linked, Op.asks(Ob.Obj, Lk.Linked, as, c)), Op.book(Ob.Obj, Lk.Linked, c), Op.book(Ob.Obj, Lk.Linked, h), Op.asks.book(Ob.Obj, Lk.Linked, as, c), eb), Unit{}, er, asks.more(Ob.Obj, Lk.Linked, as, c, h, ec),
         +l1 => +os => ((fair, (Mk.makes(es, Nil{}, Nil{}, Unit{}, fair, u, {==}, hs, ss, Op.Seed.fuel(Ob.Obj, n), ds, r), Mk.own(t, Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds, er))), (Unit{}, (({==}, (Unit{}, Unit{})), (prog,
           Nw.stay(u, u, hs, ss, n, g, ds, asks.same(Ob.Obj, Lk.Linked, as, c, ds, same), l1, k, os, r, r, had))))))

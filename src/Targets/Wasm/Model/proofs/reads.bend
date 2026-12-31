@@ -64,13 +64,25 @@ def most.of(+w: Bool, +k: Nat, +r: Nat, +e: {k == Kp.Bits(w) : Nat}, +f: {N.fits
 def number() -> {Nu.n65536() == Q.times2(16n, 1n) : Nat}:
   Equal.trans(Nat, Nu.n65536(), U32.to_nat(65536), Q.times2(16n, 1n), Equal.sym(Nat, U32.to_nat(65536), Nu.n65536(), K.most.number()), A.most())
 
+# the same number with the size of its word in another spelling. All are variables: a checker that knows them counts to 2^64
+def most.to(+n: Nat, +w: Word(n), +s: Nat, +m: Nat, h: {Nat.is_le(s, Nat.mul(m, N.to(n, w))) == True{} : Bool}) -> {Nat.is_le(s, Nat.mul(m, Word.to_nat(n, w))) == True{} : Bool}:
+  h
+
+def most.cast(+a: Nat, +n: Nat, +w: Word(a), +v: Word(n), +ev: {Sd.Word.resize(a, n, w) == v : Word(n)}, le: {Nat.is_le(a, n) == True{} : Bool}, +s: Nat, +m: Nat, h: {Nat.is_le(s, Nat.mul(m, N.to(a, w))) == True{} : Bool}) ->
+  {Nat.is_le(s, Nat.mul(m, Word.to_nat(n, v))) == True{} : Bool}:
+  %ev : {Nat.is_le(s, Nat.mul(m, Word.to_nat(n, _))) == True{} : Bool}
+  most.to(n, Sd.Word.resize(a, n, w), s, m,
+    (%Equal.sym(Nat, N.to(n, Sd.Word.resize(a, n, w)), N.to(a, w), Q.resize(a, n, w, le)) : {Nat.is_le(s, Nat.mul(m, _)) == True{} : Bool}; h))
+
 # the size of a memory is under the bound of the reader
 def most(w: Bool, +p: Word(64n), +hp: Kp.Capped(Kp.Bits(w), p)) -> {Nat.is_le(Kp.Size(p), Nat.mul(Nu.n65536(), Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w)))) == True{} : Bool}:
   match w:
     case True{}:
-      most.of(True{}, 48n, 32n, {==}, {==}, p, hp, Mm.Wasm.Mem.grow.limit(True{}), {==}, Nu.n65536(), number())
+      most.cast(Nat.add(48n, 32n), 80n, Mm.Wasm.Mem.grow.limit(True{}), Mm.Wasm.Mem.grow.limit(True{}), {==}, {==}, Kp.Size(p), Nu.n65536(),
+        most.of(True{}, 48n, 32n, {==}, {==}, p, hp, Mm.Wasm.Mem.grow.limit(True{}), {==}, Nu.n65536(), number()))
     case False{}:
-      most.of(False{}, 16n, 64n, {==}, {==}, p, hp, Mm.Wasm.Mem.grow.limit(False{}), {==}, Nu.n65536(), number())
+      most.cast(Nat.add(16n, 64n), 80n, Mm.Wasm.Mem.grow.limit(False{}), Mm.Wasm.Mem.grow.limit(False{}), {==}, {==}, Kp.Size(p), Nu.n65536(),
+        most.of(False{}, 16n, 64n, {==}, {==}, p, hp, Mm.Wasm.Mem.grow.limit(False{}), {==}, Nu.n65536(), number()))
 
 def End(+w: Bool, +p: Word(64n)) -> Nat:
   Nat.min(Word.to_nat(80n, Mm.Wasm.Mem.size_bytes(p)), Nat.mul(Nu.n65536(), Word.to_nat(80n, Mm.Wasm.Mem.grow.limit(w))))

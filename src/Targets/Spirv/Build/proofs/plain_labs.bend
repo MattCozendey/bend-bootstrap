@@ -885,13 +885,16 @@ def add.lit(+a: U32, +b: U32, +c: U32, hc: {H.carry(a, b) == False{} : Bool}, he
   %he : {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(_) : Nat}
   Gn.lit.add(a, b, hc)
 
+def bodies.names.all(+bs: List<&2, Cd.Body>) -> {M.Len(Bodies.names(bs, Nil{})) == Rl.Bodies.labs(bs) : Nat}:
+  Equal.trans(Nat, M.Len(Bodies.names(bs, Nil{})), Nat.add(Rl.Bodies.labs(bs), 0n), Rl.Bodies.labs(bs), bodies.names.len(bs, Nil{}), K.add.zero(Rl.Bodies.labs(bs)))
+
 def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool) ->
   BodiesBound(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{})), Nms.n2000()):
   +rs = Rt.Runtime.funs.of(y)
   +st = Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{})
   +bs_rt = Ls.Funs.bodies(rs, Nil{})
   +xs = Bodies.names(bs_rt, Nil{})
-  +elen = Equal.trans(Nat, M.Len(xs), Nat.add(Rl.Bodies.labs(bs_rt), 0n), Rl.Bodies.labs(bs_rt), bodies.names.len(bs_rt, Nil{}), K.add.zero(Rl.Bodies.labs(bs_rt)))
+  +elen = bodies.names.all(bs_rt)
   (xs,
     ((%Equal.sym(List<&2, Cd.Body>, Ls.Funs.bodies(rs, st), List.append(&2, Cd.Body, bs_rt, st), St.funs.bodies.app(rs, st)) : Bodies.only(_, xs);
       bodies.only.app(bs_rt, st, xs, bodies.names.only(bs_rt, Nil{}), bodies.only.mono(st, Nil{}, xs, Unit{}, start.bodies.only(sg, ifs, fd)))),

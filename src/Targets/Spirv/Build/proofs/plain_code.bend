@@ -5707,6 +5707,16 @@ def fun.none.both.alg(+cw: Nat, +vw: Nat, +tw: Nat, +ct: Nat, +vt: Nat, +tt: Nat
         Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.v{1n}}, Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}}],
        Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}, Li.Ex.k{Nms.n5256()}}, {==}, (htt, (hf, {==}))))))
 
+# the same over any blocks, so that a checker need not write out those of a def
+def fun.none.blocks(+c_bs: List<&2, Fl.Block>, +v_bs: List<&2, Fl.Block>, +t_bs: List<&2, Fl.Block>, +f: Nat, +n: Nat,
+  hsides: K.P2(Le(Nat.add(Blocks.w(c_bs), Blocks.w(v_bs)), Nat.mul(4n, Nat.add(Nms.n1060(), Nat.mul(Nms.n279(), List.length(&2, Bool, Nil{}))))),
+    K.P2(Le(Blocks.top0(c_bs), Nms.n328()), Le(Blocks.top0(v_bs), Nms.n328()))),
+  +hf: Le(Nat.add(Nms.n1372(), f), Nat.mul(Nms.n64(), n)),
+  htree: K.P2(Le(Blocks.w(t_bs), Nat.add(Nat.mul(4n, f), Nms.n1248())), Le(Nat.mul(Nms.n16(), Blocks.top0(t_bs)), Nat.add(f, Nms.n5256())))) -> DefBoth(c_bs, v_bs, t_bs, n):
+  (hsvw, (hct, hvt)) = hsides
+  (htw, htt) = htree
+  fun.none.both.alg(Blocks.w(c_bs), Blocks.w(v_bs), Blocks.w(t_bs), Blocks.top0(c_bs), Blocks.top0(v_bs), Blocks.top0(t_bs), f, n, hsvw, htw, hf, hct, hvt, htt)
+
 def fun.none.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) ->
   DefBoth(Fa.Def.call(ns, [dead], Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
           Fa.Def.value([dead], Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
@@ -5714,8 +5724,6 @@ def fun.none.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: N
           Least(List.length(&2, Word(8n), k), v)):
   +l = List.length(&2, Word(8n), k)
   +n = Least(l, v)
-  +cw = Who.Code.with(fd, Def.fun(sg, k, v))
-  +d : Cd0.Def = Cd0.Def.fun{k, dead, cw}
   +x1 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.small{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
   +x2 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.mid{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
   +x3 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.large{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
@@ -5724,22 +5732,25 @@ def fun.none.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: N
     none.sum(Nms.n5000(), {==}, 0n, l, 3n, Pg.Form.size.term(v), x1, x2, x3,
       fun.main(sg, k, v, False{}, Pc.Size.small{}), fun.main(sg, k, v, False{}, Pc.Size.mid{}), fun.main(sg, k, v, False{}, Pc.Size.large{}),
       {==}, {==})
-  +hsides = sides.fun.both(ns, k, dead, cw, Nil{}, {==})
-  Asw = Le(Nat.add(Blocks.w(Fa.Def.call(ns, [dead], d)), Blocks.w(Fa.Def.value([dead], d))), Nat.mul(4n, Nat.add(Nms.n1060(), Nat.mul(Nms.n279(), List.length(&2, Bool, Nil{})))))
-  Act = Le(Blocks.top0(Fa.Def.call(ns, [dead], d)), Nms.n328())
-  Avt = Le(Blocks.top0(Fa.Def.value([dead], d)), Nms.n328())
-  +hsvw = K.p2.fst(Asw, K.P2(Act, Avt), hsides)
-  +hcvt = K.p2.snd(Asw, K.P2(Act, Avt), hsides)
-  +hct = K.p2.fst(Act, Avt, hcvt)
-  +hvt = K.p2.snd(Act, Avt, hcvt)
-  +htree = tree.side.both(fd, sg, nt, k, v, dead)
-  Atw = Le(Blocks.w(Fa.Def.tree(nt, d)), Nat.add(Nat.mul(4n, f), Nms.n1248()))
-  Att = Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.tree(nt, d))), Nat.add(f, Nms.n5256()))
-  +htw = K.p2.fst(Atw, Att, htree)
-  +htt = K.p2.snd(Atw, Att, htree)
-  fun.none.both.alg(Blocks.w(Fa.Def.call(ns, [dead], d)), Blocks.w(Fa.Def.value([dead], d)), Blocks.w(Fa.Def.tree(nt, d)),
-    Blocks.top0(Fa.Def.call(ns, [dead], d)), Blocks.top0(Fa.Def.value([dead], d)), Blocks.top0(Fa.Def.tree(nt, d)), f, n,
-    hsvw, htw, hf, hct, hvt, htt)
+  fun.none.blocks(Fa.Def.call(ns, [dead], Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}), Fa.Def.value([dead], Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+    Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}), f, n,
+    sides.fun.both(ns, k, dead, Who.Code.with(fd, Def.fun(sg, k, v)), Nil{}, {==}), hf, tree.side.both(fd, sg, nt, k, v, dead))
+
+# flags with two names: a checker compares the names, not the blocks
+def fun.flags.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +rs: List<&2, Bool>, e: {qs == rs : List<&2, Bool>},
+  h: DefBoth(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.value(Con{dead, qs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Least(List.length(&2, Word(8n), k), v))) ->
+  DefBoth(Fa.Def.call(ns, Con{dead, rs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.value(Con{dead, rs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Least(List.length(&2, Word(8n), k), v)):
+  %e : DefBoth(Fa.Def.call(ns, Con{dead, _}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.value(Con{dead, _}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
+          Least(List.length(&2, Word(8n), k), v))
+  h
 
 def fun.of.both(r: Maybe<&2, List<&2, Bool>>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool,
   e: {Fc.Term.flags(v) == r : Maybe<&2, List<&2, Bool>>}) ->
@@ -5753,12 +5764,12 @@ def fun.of.both(r: Maybe<&2, List<&2, Bool>>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +
       +h = take.few(Nms.n18(), ds)
       +h1 = K.p2.fst(Le(List.length(&2, Bool, qs), Nms.n18()), Le(List.length(&2, Bool, qs), List.length(&2, Bool, ds)), h)
       +h2 = K.p2.snd(Le(List.length(&2, Bool, qs), Nms.n18()), Le(List.length(&2, Bool, qs), List.length(&2, Bool, ds)), h)
-      fun.some.both(fd, sg, ns, nt, k, v, dead, qs, h1,
-        (%Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e0) : Le(1n+List.length(&2, Bool, qs), Te.Flags.count(_)); h2))
+      fun.flags.both(fd, sg, ns, nt, k, v, dead, qs, Rest(Some{Con{x, ds}}), {==}, fun.some.both(fd, sg, ns, nt, k, v, dead, qs, h1,
+        (%Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e0) : Le(1n+List.length(&2, Bool, qs), Te.Flags.count(_)); h2)))
     case Some{Nil{}} _:
-      fun.none.both(fd, sg, ns, nt, k, v, dead)
+      fun.flags.both(fd, sg, ns, nt, k, v, dead, Nil{}, Rest(Some{Nil{}}), {==}, fun.none.both(fd, sg, ns, nt, k, v, dead))
     case None{} _:
-      fun.none.both(fd, sg, ns, nt, k, v, dead)
+      fun.flags.both(fd, sg, ns, nt, k, v, dead, Nil{}, Rest(None{}), {==}, fun.none.both(fd, sg, ns, nt, k, v, dead))
 
 def def.with.fun(fd: Bool, +k: List<&2, Word(8n)>, +dead: Bool, +c0: Cd0.Code) ->
   {Who.Def.with(fd, Cd0.Def.fun{k, dead, c0}) == Cd0.Def.fun{k, dead, Who.Code.with(fd, c0)} : Cd0.Def}:
@@ -7690,5 +7701,5 @@ def Spb.program.plain(ds, few):
     Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}),
     +few_m =>
       plain.bytes.def(ds,
-        plain.bytes.subst(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), ds, Sb.Locals.most(), Se.runtime.eq(~Tune.layout()),
+        plain.bytes.subst(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), ds, Sb.Locals.most(), Se.runtime.eq.at(~Tune.layout(), Tune.layout(), {==}),
           plain.bytes.at(Lk.Box{}, Tune.layout(), ds, Sb.Locals.most(), few_m, {==}))))
