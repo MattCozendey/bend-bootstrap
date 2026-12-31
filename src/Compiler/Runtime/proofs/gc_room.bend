@@ -20,6 +20,7 @@ import ./gc_free.bend as Fe
 import ./gc_ensure.bend as En
 import ./gc_need.bend as Nd
 import ./gc_reach.bend as Re
+import ./gc_lows.bend as Lws
 import ../../../Shared/proofs/nums.bend as Nu
 
 # The end of a collection
@@ -58,10 +59,10 @@ def Dense(dn: Bool, +y: Rt.Layout, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, 
       Unit
 
 # the engine was g0; fl is the memory of arrays; the roots hold the trees xs, and there is room for a words
-def Got.is(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +g0: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Got) -> Data:
+def Got.is(+y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +g0: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Got) -> Data:
   match e:
     case Got.goes{+r, +m, +rg, +g, +cs}:
-      Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Sp.Regs.fit(y, rg, Nil{}, cs), Sp.And({Sp.Regs.end(rg) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
+      Sp.And(Lws.Low.rooted(y, m, fl, r), Sp.And(Sp.Regs.fit(y, rg, Nil{}, cs), Sp.And({Sp.Regs.end(rg) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
         Sp.And(Sp.Holds.list(xs, m, Nil{}, cs, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Sp.Regs.end(rg)), Sp.And(Topped(y, rg, cs), Sp.And(Sp.Le(Top(rg), Sp.Regs.end(rg)), Dense(dn, y, m, cs, Top(rg), Sp.Tree.count(xs), r, xs))))))))))))
     case Got.full{_, _, +g}:
       Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g0, g)))
@@ -132,7 +133,7 @@ def Rest.is(+y: Rt.Layout, s: Rest, +lq: Sp.Lim, +g: Hp.Eng, +cs: List<&2, Sp.Sp
       Sp.And({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(Ft.Cap(Sp.Pages.most(), end), Sp.And(En.Engine(g), Sp.And(Sp.Regs.aged(from, to, cs, Rt.Layout.old(y), top), Sp.And(Sp.Le(top, end),
         Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), top), Sp.And(Re.Bound(y, lq, g, full), Asks(y, lq, a, top, full, end))))))))
 
-def Roomed(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +k: Nat, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +s: Rest, +g: Hp.Eng, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>) -> Data:
+def Roomed(+y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +k: Nat, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +s: Rest, +g: Hp.Eng, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>) -> Data:
   Hp.Ex(Got, e => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.room()}, [Nt.Wd.adr{r}, Nt.Wd.num{a}], Hp.State.of(m, Rest.regs(y, s), g), fs) == Got.res(e) : Nt.Res}, Got.is(y, lq, fl, dn, g, xs, a, e)))
 
 def small.fits(+a: Nat, +spare: Nat, +nur: Nat, +st: Nat, +lim: Nat, +ns: Nat, +h: Sp.Le(a, ns), +e: {Nat.add(spare, ns) == nur : Nat}, +g: {Nat.add(spare, lim) == Nat.add(st, nur) : Nat}) -> Sp.Le(Nat.add(a, st), lim):
@@ -140,8 +141,8 @@ def small.fits(+a: Nat, +spare: Nat, +nur: Nat, +st: Nat, +lim: Nat, +ns: Nat, +
     (h, (L.le.eq(Nat.add(spare, ns), nur, e), (L.eq.le(Nat.add(st, nur), Nat.add(spare, lim), g), Unit{}))), {==}))
 
 # the nursery is large enough
-def room.small(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>}, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
-  +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +le: Sp.Le(a, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)))) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
+def room.small(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>}, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
+  +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: Lws.Low.rooted(y, m, fl, r), +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +le: Sp.Le(a, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)))) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
   match s dense facts:
     case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{pg, Tuple{c, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}}:
       +st = Rt.Layout.start(y)
@@ -179,8 +180,8 @@ def room.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.m
     Mv.with(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{top}, Nt.Wd.num{a}), Nt.Wd.adr{Nat.add(a, top)}, Nt.Wd.num{s}, Some{Nt.Wd.adr{Room.arg(y, a, top)}}, O.plus(top, a, room.fit(a, top, end, c, ask, te)),
       O.plus(Nat.add(a, top), s, Ft.near(Nat.add(s, Nat.add(a, top)), end, c, room.sum(s, a, top, end, U32.to_nat(Sp.Ask.most()), se, ask, te)))))
 
-def room.big(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>}, +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
-  +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +lt: Sp.Le(1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), a),
+def room.big(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>}, +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
+  +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: Lws.Low.rooted(y, m, fl, r), +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +lt: Sp.Le(1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), a),
   +re: Re.Reach(y, lq, q, Room.arg(y, a, Rest.top(s)), m, Rest.regs(y, s), g, fs)) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
   match s dense facts re:
     case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{pg, Tuple{c, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}} Inl{Tuple{h, Tuple{end2, Tuple{run, Tuple{pg2, Tuple{gr, Tuple{up, le}}}}}}}:
@@ -233,9 +234,9 @@ def enough.end(+q: Nat, +end: Nat, +p: Nat, +h: Sp.Le(4n+p, q), +g: Sp.Le(end, p
   K.le.trans(4n+end, 4n+p, q, g, h)
 
 # the whole function
-def room.run(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>},
+def room.run(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>},
   +ensure: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)), +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
-  +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +enough: Sp.Le(2n+Hp.Eng.max(g), q),
+  +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: Lws.Low.rooted(y, m, fl, r), +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +enough: Sp.Le(2n+Hp.Eng.max(g), q),
   o: Sp.Alt(Sp.Le(a, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y))), Sp.Le(1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), a))) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
   match s dense facts o:
     case Rest{+from, +to, +top, +full, +end, +next} +dense f Inl{le}:
@@ -246,7 +247,7 @@ def room.run(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl:
         Re.reach.eng(q, y, lq, fs, ensure, some, Room.arg(y, a, top), m, Rest.regs(y, s0), g, pg, ok, enough, roomy(y, lq, g, a, top, full, end, pg, Wr.old.le(from, to, cs, Rt.Layout.old(y), top, fit), b, k)))
 
 # an end, for the engine before some grows
-def got.back(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +g: Hp.Eng, +h: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Got, +gr: En.Grown(g, h), got: Got.is(y, lq, fl, dn, h, xs, a, e)) -> Got.is(y, lq, fl, dn, g, xs, a, e):
+def got.back(+y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +g: Hp.Eng, +h: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Got, +gr: En.Grown(g, h), got: Got.is(y, lq, fl, dn, h, xs, a, e)) -> Got.is(y, lq, fl, dn, g, xs, a, e):
   match e got:
     case Got.goes{+r, +m, +rg, +k, +cs} Tuple{fm, Tuple{f, Tuple{p, Tuple{ok, Tuple{gk, rest}}}}}:
       (fm, (f, (p, (ok, (Re.grown.join(g, h, k, gr, gk), rest)))))
