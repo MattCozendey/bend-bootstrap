@@ -8,7 +8,7 @@ SINCE THE MOVE TO A MACHINE OF ITS OWN (this part rules over the older text belo
 - It.old in block_items.bend says now that its word is a pointer (Wd.is_ptr): a flat array would fit it otherwise.
 - The count of an offer: P/offer_count.bend. The machine makes no frame with more than Cell.limit = 262,143 words (made), so the count has 24 bits (counted), and the two expressions of Fun.offer give it
   and the flag of the law (size.is, flag.is). Only frames of at most 31 values wait at all (site.few). NOT proven: the run of Fun.offer as a whole. limit.fits takes about 7 s of the solver.
-- All counts are from the scratch copy without the open laws of other tracks. The whole book has not been judged yet, and src/main.bend imports none of these files yet.
+- src/main.bend imports block_write, offer_count and block_read, which import all the others. The whole book of this branch: 95,552 of 95,552 defs found by our own solver (THREADS=2, FRESH=1).
 - Traps found: a pattern variable in an impossible case can hide a name of the goal (nat{+n}); Op.size.of does not compute for an unknown first word, so give it a case for each word;
   "the kernel cannot say this program" names no def, so cut the file in halves (compile a root file that imports the cut file and names_fine, field_read and field_size).
 
