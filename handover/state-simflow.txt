@@ -231,13 +231,13 @@ TURN.LAW for notes, pushes, pops, skips and joins (lanes_lane.bend, text of simr
           Jo.tracks: Tracks whatever other variables are set. lanes_popped.bend 2312 of 2312 is changed: Held says that other variables may change between Back and Top (P.Idle); Back.pops.law is as it was
   PREMISES, to be given from the turn: Jo.Returns (the words of the instruction, no late value, no Learn, a frame), Jo.Moves (the run of goto_one from there, Goes 1, no Due, no Soon: is.joins and is.pops of
           lanes_kinds have the last ones as answers), in lanes_pops Goes too (goto_one sets only Goto.vars and writes no buffer)
+  DONE    lanes_goes.bend goes, 705 of 705: the run of goto_one, which gives Goes (and Moves, its second part) but for `no lane is to stop or to show`
   NEXT    skips (Back forgets the entry because Join is on, and may look at the frame again), then notes and pushes from note.law and pushed.law with the same steps; then G.Group.turn as in lanes_turn_marked of simsteps
   NEEDS   from simwasm: a walk gets one turn longer, and one turn of the walk is one of the lane on what it sees (lanes_walk_more, lanes_own_view, lanes_own_notes on wip/simwasm)
           from nobody yet: the clauses of the OTHER lanes stay when this lane writes in its cells. N.Lane.goes of each lane names the whole memory (S.View.same), so its walk must be run on the changed memory. Each
           Turn.law whose turn writes a cell needs it
   KEPT, a premise of Back.pops: lanes_kept.bend kept, 646 of 646, gives it from S.Records.at and N.Cells.real of the state, for what the lane sees and its number of pages. No clause of the state is missing for it.
-  DECIDED, and written: the narrow text of N.Lane.goes, N.Lane.leaves and N.Root.parks. lanes_sees.bend has the text and its laws (827 defs with what follows it), handover/lane-sees.patch puts it into the state
-          (on 0ab4756e7 of wip/lanesbase; lanescells applies it). A lane holds m and ks, the memory and the shown cells of the time of its call. They are tied to now at the bottom frame, ks and its own spans;
+  DECIDED, and written: the narrow text of N.Lane.goes, N.Lane.leaves and N.Root.parks. lanes_sees.bend has the text and its laws (827 defs with what follows it), and it is in the state since a41d38b76 of wip/lanescells. A lane holds m and ks, the memory and the shown cells of the time of its call. They are tied to now at the bottom frame, ks and its own spans;
           for the first lane also at all from its old space on. LAW held.keeps: what others write, show or give back changes nothing. spots.wrote: one write in a place of others.
           Cells.told, once in Others.now and Root.back: the buffer has the words of the memory of the state at the bottom frame, the shown cells and the notes. For who takes a value or a task
           Root.parks said nothing of the code and the arrays (buffers 3 and 2): now they are those of the lane that parked
