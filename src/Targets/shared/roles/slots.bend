@@ -59,9 +59,12 @@ def Used.at() -> Nat:
 def Exp.used() -> Nt.Exp:
   Nt.Exp.load{Rt.A(Used.at()), 0n}
 
-# the slot of the ticket or of the cell with the number e, a U32
+# the slot of the ticket or of the cell with the number e, a U32. A number from Pt.slots() on is past
+# all slots: twice as much could have more than 32 bits, and be the slot of another one
 def Slot.ticket(e: Nt.Exp) -> Nt.Exp:
-  Nt.Exp.op{Nt.Op.mul{}, Rt.Op1(Nt.Op.num{}, e), Rt.N(2n)}
+  +n = Rt.Op1(Nt.Op.num{}, e)
+  +most = Rt.N(U32.to_nat(Pt.slots()))
+  Nt.Exp.op{Nt.Op.mul{}, Nt.Exp.if{Nt.Test.lt{}, n, most, n, most}, Rt.N(2n)}
 
 def Slot.cell(e: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.add{}, Slot.ticket(e), Rt.N(1n)}
