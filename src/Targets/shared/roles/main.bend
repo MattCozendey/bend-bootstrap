@@ -93,11 +93,8 @@ def Code.resume(b: Nat) -> Nat:
 def Code.settle(b: Nat) -> Nat:
   Nat.add(6n, b)
 
-def Code.answer(b: Nat) -> Nat:
-  Nat.add(7n, b)
-
 def Code.slots(b: Nat) -> Nat:
-  Nat.add(8n, b)
+  Nat.add(7n, b)
 
 def Code.collect(b: Nat) -> Nat:
   Nat.add(Ss.Code.count(), Code.slots(b))
@@ -230,7 +227,7 @@ def Fun.resume(b: Nat) -> Nt.Fun:
   Rt.Def(Code.resume(b), 3n, Resume.tests(Args.most()))
 
 # v, j: the last offer has its answer, and F goes on with the value v of A: with its own code, or with
-# the one that asks Fun.answer for the value of B. No offer comes before that
+# the one that asks the hook for the value of B. No offer comes before that
 def Fun.settle(+b: Nat, +y: Rt.Layout, +s: Ss.Slots) -> Nt.Fun:
   +f = {Nt.Exp.load{Rt.L(1n), 1n} : Nt.Exp}
   Rt.Def(Code.settle(b), 2n, Low.put(Mark.at(), Exp.mark(y), Nt.Ins.let{Exp.last(), Nt.Ins.let{Ss.Slot.state(s, Rt.L(2n)),
@@ -238,9 +235,9 @@ def Fun.settle(+b: Nat, +y: Rt.Layout, +s: Ss.Slots) -> Nt.Fun:
       Rt.Eq(Rt.L(3n), Rt.N(Ss.State.number(Ss.State.value{})), Nt.Ins.goto{Nt.Exp.load{Rt.L(1n), 2n}, [Rt.L(0n), f]},
         Rt.Eq(Rt.L(3n), Rt.N(Ss.State.number(Ss.State.local{})), Ss.Slot.free(Code.slots(b), Rt.L(2n), Nt.Ins.goto{Nt.Exp.load{f, 0n}, [Rt.L(0n), f]}), Ret.none())))}}))
 
-# f, x, k: give the value that came for the offer that Fun.settle ended
-def Fun.answer(+b: Nat, +s: Ss.Slots) -> Nt.Fun:
-  Rt.Def(Code.answer(b), 3n, Nt.Ins.let{Exp.next_slot(), Nt.Ins.let{Ss.Slot.value(s, Rt.L(3n)), Ss.Slot.free(Code.slots(b), Rt.L(3n), Sl.Ins.give(Rt.L(4n), Rt.L(2n)))}})
+# the hook f, x, k: give the value that came for the offer that Fun.settle ended
+def Fun.answer(b: Nat, +s: Ss.Slots) -> Nt.Fun:
+  Nt.Fun{Cu.Hook.fn(), 3n, Nt.Ins.let{Exp.next_slot(), Nt.Ins.let{Ss.Slot.value(s, Rt.L(3n)), Ss.Slot.free(Code.slots(b), Rt.L(3n), Sl.Ins.give(Rt.L(4n), Rt.L(2n)))}}}
 
 # Messages
 # --------
@@ -429,24 +426,19 @@ def Home.role(+h: Nt.Home, fs: List<&2, Nt.Fun>, +cs: List<&2, Cu.Cut>, r: Role,
     case Role{b, bs, ns}:
       Homes.con(Nt.Part{h, Funs.site(fs, b, bs, Cuts.waits(cs, ns))}, cs, more)
 
-def Role.end(r: Role) -> Cu.End:
-  match r:
-    case Role{b, _, _}:
-      Cu.End.value{Nt.Fn.rt{Code.answer(b)}}
-
 # the homes ps with their sites, and the new blocks, from the number u on
 def Parts.role(~limits: Cfg.Limits, ps: List<&2, Fs.Part>, +u: Nat, +r: Role) -> Homes:
   match ps:
     case Nil{}:
       Homes{Nil{}, Nil{}}
     case Con{Fs.Part{h, +bs}, rest}:
-      +cs = Cu.Blocks.cuts(bs, u, Role.end(r))
+      +cs = Cu.Blocks.cuts(bs, u, Cu.End.value{})
       Home.role(h, Sl.Home.funs(~limits, bs), cs, r, Parts.role(~limits, rest, Nat.add(List.length(&2, Cu.Cut, cs), u), r))
 
-def Homes.parts(~limits: Cfg.Limits, h: Homes) -> List<&2, Nt.Part>:
+def Homes.parts(~limits: Cfg.Limits, h: Homes, answer: Nt.Fun) -> List<&2, Nt.Part>:
   match h:
     case Homes{hs, bs}:
-      List.append(&2, Nt.Part, hs, [Nt.Part{Cu.Home.cuts(), Sl.Home.funs(~limits, bs)}])
+      Cu.Homes.role(~limits, hs, bs, answer)
 
 # the runtime with the functions of a role in place of those that a program starts with and ends with
 def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout) -> List<&2, Nt.Fun>:
@@ -466,7 +458,7 @@ def Funs.offers(n: Nat, +b: Nat, +bs: Nat, +y: Rt.Layout) -> List<&2, Nt.Fun>:
 
 # y: the layout of the role, and s its slots
 def Role.funs(+b: Nat, +y: Rt.Layout, +s: Ss.Slots, collect: List<&2, Nt.Fun>, +blocks: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:
-  List.append(&2, Nt.Fun, [Fun.commands(b), Fun.act(b), Fun.input(b), Fun.levels(b), Fun.join(b, y, s), Fun.resume(b), Fun.settle(b, y, s), Fun.answer(b, s)],
+  List.append(&2, Nt.Fun, [Fun.commands(b), Fun.act(b), Fun.input(b), Fun.levels(b), Fun.join(b, y, s), Fun.resume(b), Fun.settle(b, y, s)],
     List.append(&2, Nt.Fun, Ss.Slots.funs(Code.slots(b), s), List.append(&2, Nt.Fun, collect,
       List.append(&2, Nt.Fun, Cm.Commands.funs(Cm.Ways{Code.reads(b), Code.codec(b), Code.block(b), Code.slots(b), s}),
         List.append(&2, Nt.Fun, Cd.Codec.funs(Code.codec(b)), List.append(&2, Nt.Fun, blocks, Funs.offers(Args.most(), b, List.length(&2, Nt.Fun, blocks), y)))))))
@@ -474,7 +466,7 @@ def Role.funs(+b: Nat, +y: Rt.Layout, +s: Ss.Slots, collect: List<&2, Nt.Fun>, +
 def Main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, +blocks: List<&2, Nt.Fun>) -> Rup.Source:
   +y = Ss.Layout.role(memory)
   Rup.Source{Runtime.role(Co.Runtime.funs(~(n => 0n), ~(u => n => a => Co.Go.on(u, n, a)), Code.collect(b), memory), b, y),
-    List.append(&2, Nt.Fun, st, Role.funs(b, y, Ss.Slots.of(memory), Co.Collect.funs(Code.collect(b), memory), blocks)), Homes.parts(~limits, Parts.role(~limits, ps, 0n, Role{b, List.length(&2, Nt.Fun, blocks), ns}))}
+    List.append(&2, Nt.Fun, st, Role.funs(b, y, Ss.Slots.of(memory), Co.Collect.funs(Code.collect(b), memory), blocks)), Homes.parts(~limits, Parts.role(~limits, ps, 0n, Role{b, List.length(&2, Nt.Fun, blocks), ns}), Fun.answer(b, Ss.Slots.of(memory)))}
 
 def Main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
   match few:
