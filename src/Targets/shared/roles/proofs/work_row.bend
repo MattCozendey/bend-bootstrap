@@ -102,7 +102,7 @@ def words.some(n: Nat, h: Gc.Le(1n, n)) -> Gc.Le(1n, Nt.Byte.words(n)):
     case 8n+(+p) _: K.le.of_zero(Nt.Byte.words(p))
 
 def fine.of(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +ns: Nm.Names, +us2: List<&2, B.Func>, +eng: Hp.Eng, +a: Nat, +all: Fs.Bytes(), +g: Gc.Regs, +new: Cs.Spots(), +old: Cs.Spots(), +le40: Gc.Le(40n, Rt.Layout.start(y)), +lf: Gc.Layout.fine(y2), +e3: {Rt.Layout.start(y2) == Nat.add(Hq.N(), Nat.add(Rt.Layout.start(y), Hq.N())) : Nat}, +live: Hp.Live(y2, lq, max, g, eng, new, old),
-  +sa: Gc.Le(Rt.Layout.start(y2), a), +up: Gc.Le(Nat.add(Nt.Byte.words(By.len(all)), a), Gc.Regs.hp(g)), +some: Gc.Le(1n, By.len(all)), +room: Gc.Le(Gc.Regs.hp(g), Hp.Regs.lim(g))) -> Lo.Fine(Sof(y, y2, lq, max, gs, b, cs, ns, us2, eng, Gc.Regs.end(g), a, all), g):
+  +sa: Gc.Le(Rt.Layout.start(y2), a), +up: Gc.Le(Nat.add(Nt.Byte.words(By.len(all)), a), Gc.Regs.hp(g)), +some: Gc.Le(1n, By.len(all)), +room: Gc.Le(Gc.Regs.hp(g), Hp.Regs.lim(g)), +sp: Lo.Spans(g, eng)) -> Lo.Fine(Sof(y, y2, lq, max, gs, b, cs, ns, us2, eng, Gc.Regs.end(g), a, all), g):
   +end = Gc.Regs.end(g)
   +st = Rt.Layout.start(y)
   +c = Hq.N()
@@ -121,7 +121,7 @@ def fine.of(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +gs: List<&2,
   +sta = {Kd.past.low(st, c, a, ta) : Gc.Le(st, a)}
   +a40 = {K.le.trans(40n, st, a, le40, sta) : Gc.Le(40n, a)}
   +one = {K.le.trans(1n+Rt.Layout.start(y2), 1n+a, hp, sa, K.le.trans(1n+a, Nat.add(j, a), hp, L.le.both(1n, j, a, a, words.some(By.len(all), some), K.le.refl(a)), up)) : Gc.Le(1n+Rt.Layout.start(y2), hp)}
-  (le40, ((lf, (t2, K.le.trans(top, Rt.Layout.start(y2), Rt.Layout.old(y2), t2, K.le.add(Rt.Layout.start(y2), Rt.Layout.nursery(y2))))), (({==}, {==}), ((ep, (cap, (K.le.trans(32n, 40n, st, {==}, le40), K.le.trans(top, a, end, ta, ae)))),
+  ((le40, sp), ((lf, (t2, K.le.trans(top, Rt.Layout.start(y2), Rt.Layout.old(y2), t2, K.le.add(Rt.Layout.start(y2), Rt.Layout.nursery(y2))))), (({==}, {==}), ((ep, (cap, (K.le.trans(32n, 40n, st, {==}, le40), K.le.trans(top, a, end, ta, ae)))),
     ((ep, (cap, (K.le.trans(2n, 40n, a, {==}, a40), je))), (ta, (up, one)))))))
 
 # When the step starts
@@ -215,6 +215,14 @@ def nil.keep(r: Gc.Regs, +h: Nat) -> {Mk.Regs.next(G2(r, h)) == Nt.Wd.nil{} : Nt
   match r:
     case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
 
+def spans.keep(r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +eng: Hp.Eng, sp: Lo.Spans(r, eng)) -> Sa.Spans.at(Sm.Here{m, G2(r, h), eng, new, old}):
+  match r sp:
+    case Gc.Regs{_, _, _, _, _, _, _, _} sp: sp
+
+def spans.regs(g: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +eng: Hp.Eng, sp: Sa.Spans.at(Sm.Here{m, g, eng, new, old})) -> Lo.Spans(g, eng):
+  match g sp:
+    case Gc.Regs{_, _, _, _, _, _, _, _} sp: sp
+
 def Kh(+r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +eng: Hp.Eng) -> Sm.Here:
   Sm.Here{m, G2(r, h), eng, new, old}
 
@@ -265,7 +273,7 @@ def goes.of(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2,
       Inr{(run2, (c2, (qs2, (Kh(r, h, m2, new2, old2, eng), (f, (eq, (stays, (
         ((Co.loop.talk(s, p, r, h, m2, new2, old2, ss, xs, u, run2, c2, qs2, l), ((ss, ((xs, Hq.ok.table(x, m2, new2, old2, ss, xs, ok)), Co.loop.has(s, p, r, h, m2, new2, old2, ss, xs, u, run2, c2, qs2, l))), stop.stays(run, c, run2, c2, cs, Sm.Fix.bs(Sm.Fix{y2, lq, max, st, ps}), us, sf, stays))),
           ((d34, (d35, (L.fst({Nt.Mem.get(m2, Wk.Made.at()) == Nt.Mem.get(m, Wk.Made.at()) : Nt.Wd}, W.Run.stays(run, c, run2, c2), kept), made.move(run2, Sm.Here{m, g, eng, new, old}, m2, G2(r, h), eng, new2, old2, L.fst({Nt.Mem.get(m2, Wk.Made.at()) == Nt.Mem.get(m, Wk.Made.at()) : Nt.Wd}, W.Run.stays(run, c, run2, c2), kept), made.stays(run, c, run2, c2, Sm.Here{m, g, eng, new, old}, stays, ma))))),
-            (((Hq.live.keep(s, r, h, new2, old2, Sl2.inv.live(x, h, m2, new2, old2, ss, xs, inv)), Hq.ok.flats(x, m2, new2, old2, ss, xs, ok)), room.keep(r, h, room)), (nil.keep(r, h), roots.bottom(b, c2, r, m2, new2, old2, Co.loop.roots(s, p, r, h, m2, new2, old2, ss, xs, u, run2, c2, qs2, l)))))),
+            (((Hq.live.keep(s, r, h, new2, old2, Sl2.inv.live(x, h, m2, new2, old2, ss, xs, inv)), Hq.ok.flats(x, m2, new2, old2, ss, xs, ok)), room.keep(r, h, room)), (nil.keep(r, h), (roots.bottom(b, c2, r, m2, new2, old2, Co.loop.roots(s, p, r, h, m2, new2, old2, ss, xs, u, run2, c2, qs2, l)), spans.keep(r, h, m2, new2, old2, eng, Lo.fine.spans(s, r, Co.loop.fine(s, p, r, h, m2, new2, old2, ss, xs, u, run2, c2, qs2, l)))))))),
         begins.starts(c2, s, Sm.Fix{y2, lq, max, st, ps}, Ss.Slots.of(y), qp, r, h, m2, new2, old2, ss, xs, f, e, be)))))))))}
 
 # The law
@@ -299,7 +307,7 @@ def each.resume(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, +ps: List<&2, Wk.Part>, +
 # before the first row, by its parts
 def New(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fw.Part>, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +qp: Fw.Prog, +m: T.Mem(), +g: Gc.Regs, +eng: Hp.Eng, +new: Cs.Spots(), +old: Cs.Spots(), +t: Pr.Talk) -> Data:
   Gc.And(Gc.And({Pr.Talk.got(t) == Nil{} : Pr.Blocks()}, Hr.open.nil(t)), Gc.And(Gc.And(H.Table(Nil{}, Nil{}, m, new, old, Rt.Layout.start(y), Hq.N()), Gc.And({Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{0n} : Nt.Wd})),
-    Gc.And(Gc.And(Hp.Live(y2, lq, max, g, eng, new, old), Ah.Flats(m, max)), {Mk.Regs.next(g) == Nt.Wd.nil{} : Nt.Wd})))
+    Gc.And(Gc.And(Hp.Live(y2, lq, max, g, eng, new, old), Ah.Flats(m, max)), Gc.And({Mk.Regs.next(g) == Nt.Wd.nil{} : Nt.Wd}, Sa.Spans.at(Sm.Here{m, g, eng, new, old})))))
 
 def new.parts(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fw.Part>, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +qp: Fw.Prog, +m: T.Mem(), +g: Gc.Regs, +eng: Hp.Eng, +new: Cs.Spots(), +old: Cs.Spots(), t: Pr.Talk, h: W.Work.new(Sa.Role{Sm.Fix{y2, lq, max, st, ps}, gs, b, Ss.Slots.of(y), cs, qp}, t, Sm.Here{m, g, eng, new, old})) -> New(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t):
   match t h:
@@ -308,7 +316,7 @@ def new.parts(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&
 def begin.new(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fw.Part>, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +qp: Fw.Prog, +ns: Nm.Names, +us2: List<&2, B.Func>, +ys: List<&2, Pr.Say<Fs.Bytes()>>, +a: Nat, +m: T.Mem(), +g: Gc.Regs, +eng: Hp.Eng, +new: Cs.Spots(), +old: Cs.Spots(), +t: Pr.Talk, +us: Pr.Table(Pa.Offer), +run: List<&2, H.Call>, +c: Sa.Stop,
   +fine: Lo.Fine(Sof(y, y2, lq, max, gs, b, cs, ns, us2, eng, Gc.Regs.end(g), a, Pr.Says.bytes(ys)), g), +row: By.words(Pr.Says.bytes(ys), m, a), +talk: Sa.Work.talk(t), +e4: Gc.Le(4n, a), +er: {run == Nil{} : List<&2, H.Call>}, +ec: {c == Sa.Stop.none{} : Sa.Stop}, n: New(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t)) -> Begin(Sof(y, y2, lq, max, gs, b, cs, ns, us2, eng, Gc.Regs.end(g), a, Pr.Says.bytes(ys)), g, m, new, old, t, run, c, Sm.Fix.bs(Sm.Fix{y2, lq, max, st, ps}), us):
   match n:
-    case Tuple{Tuple{+g0, +o0}, Tuple{Tuple{+tb, Tuple{+b0, +f0}}, Tuple{Tuple{+live, +flats}, +nx}}}: new.begin(Sof(y, y2, lq, max, gs, b, cs, ns, us2, eng, Gc.Regs.end(g), a, Pr.Says.bytes(ys)), g, m, new, old, t, run, c, Sm.Fix.bs(Sm.Fix{y2, lq, max, st, ps}), us, fine, row, talk, er, ec, g0, o0, tb, b0, f0, live, flats, nx, e4)
+    case Tuple{Tuple{+g0, +o0}, Tuple{Tuple{+tb, Tuple{+b0, +f0}}, Tuple{Tuple{+live, +flats}, Tuple{+nx, _}}}}: new.begin(Sof(y, y2, lq, max, gs, b, cs, ns, us2, eng, Gc.Regs.end(g), a, Pr.Says.bytes(ys)), g, m, new, old, t, run, c, Sm.Fix.bs(Sm.Fix{y2, lq, max, st, ps}), us, fine, row, talk, er, ec, g0, o0, tb, b0, f0, live, flats, nx, e4)
 
 def four.of(+s: Lo.Sta, +g: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +fine: Lo.Fine(s, g)) -> Gc.Le(4n, Lo.S.e(s)):
   +x = {Lo.Env(s, g, m, new, old, Nil{}) : Cs.Env}
@@ -354,7 +362,7 @@ def row.runs(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2
 # FACT
 def row.known(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fw.Part>, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +qp: Fw.Prog, +ns: Nm.Names, +us2: List<&2, B.Func>, +le40: Gc.Le(40n, Rt.Layout.start(y)), +e3: {Rt.Layout.start(y2) == Nat.add(Hq.N(), Nat.add(Rt.Layout.start(y), Hq.N())) : Nat}, +nf: Ns.Names.fine(ns), +cn: C.Cuts.named(cs, ns, us2), +lf: Gc.Layout.fine(y2),
   +frun: {Nt.Fun.find(gs, Nt.Fn.rt{Rt.Rt.run()}) == Some{Wk.Fun.run(b)} : Maybe<&2, Nt.Fun>}, +funs: Gc.Funs.in(Wk.Role.funs(b, y, ns, Wk.Cuts.parts(cs, ns)), gs), +m: T.Mem(), +g: Gc.Regs, +eng: Hp.Eng, +new: Cs.Spots(), +old: Cs.Spots(), +t: Pr.Talk, +us: Pr.Table(Pa.Offer), +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(),
-  +live: Hp.Live(y2, lq, max, g, eng, new, old), +steps: W.Work.steps(Sa.Role{Sm.Fix{y2, lq, max, st, ps}, gs, b, Ss.Slots.of(y), cs, qp}, t, us, run, c, qs, Sm.Here{m, g, eng, new, old}), +ys: List<&2, Pr.Say<Fs.Bytes()>>, +u: Pr.Talk, +cl: List<&2, Pr.Claim>, +said: {Pr.Says.hear(ys, False{}, Ns.Names.of(ns, us2), t) == Some{Pr.Heard{u, cl}} : Maybe<&2, Pr.Heard>},
+  +live: Hp.Live(y2, lq, max, g, eng, new, old), +sp: Lo.Spans(g, eng), +steps: W.Work.steps(Sa.Role{Sm.Fix{y2, lq, max, st, ps}, gs, b, Ss.Slots.of(y), cs, qp}, t, us, run, c, qs, Sm.Here{m, g, eng, new, old}), +ys: List<&2, Pr.Say<Fs.Bytes()>>, +u: Pr.Talk, +cl: List<&2, Pr.Claim>, +said: {Pr.Says.hear(ys, False{}, Ns.Names.of(ns, us2), t) == Some{Pr.Heard{u, cl}} : Maybe<&2, Pr.Heard>},
   +a: Nat, +row: By.words(Pr.Says.bytes(ys), m, a), +sa: Gc.Le(Rt.Layout.start(y2), a), +up: Gc.Le(Nat.add(Nt.Byte.words(By.len(Pr.Says.bytes(ys))), a), Gc.Regs.hp(g)), +room: Gc.Regs.room(g, Nat.add(By.len(Pr.Says.bytes(ys)), By.len(Pr.Says.bytes(ys)))),
   +q: Nat, +fuel: Gc.Le(W.Row.steps(By.len(Pr.Says.bytes(ys)), Hq.N()), q), laws: Hr.Laws(ys)) ->
   W.Row.goes(Sa.Role{Sm.Fix{y2, lq, max, st, ps}, gs, b, Ss.Slots.of(y), cs, qp}, u, us, run, c, ys, Sm.Here{m, g, eng, new, old}, q, Gc.Fn.run(q, Nt.Fn.rt{Rt.Rt.run()}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(Pr.Says.bytes(ys))}], R.St(m, g, eng), gs)):
@@ -364,7 +372,7 @@ def row.known(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&
   +rl = {room.le(g, Nat.add(n, n), room) : Gc.Le(Nat.add(Nat.add(n, n), hp), Hp.Regs.lim(g))}
   +r0 = {K.le.trans(hp, Nat.add(Nat.add(n, n), hp), Hp.Regs.lim(g), L.le.up(Nat.add(n, n), hp), rl) : Gc.Le(hp, Hp.Regs.lim(g))}
   +r1 = {L.lin([n, hp, Hp.Regs.lim(g)], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (rl, Unit{}), {==}) : Gc.Le(Nat.add(n, hp), Hp.Regs.lim(g))}
-  +fine = {fine.of(y, y2, lq, max, gs, b, cs, ns, us2, eng, a, Pr.Says.bytes(ys), g, new, old, le40, lf, e3, live, sa, up, bytes.some(ys), r0) : Lo.Fine(s, g)}
+  +fine = {fine.of(y, y2, lq, max, gs, b, cs, ns, us2, eng, a, Pr.Says.bytes(ys), g, new, old, le40, lf, e3, live, sa, up, bytes.some(ys), r0, sp) : Lo.Fine(s, g)}
   +x = {Lo.Env(s, g, m, new, old, Nil{}) : Cs.Env}
   +fe = {Lo.fine.env(s, g, m, new, old, Nil{}, fine) : Cs.Env.fine(x)}
   +eb = {Sr.says.row(ys, a, Gc.Regs.end(g), eng, Cs.fine.room(x, fe)) : {Pr.Says.bytes(ys) == Sr.Says.row(ys) : Fs.Bytes()}}
@@ -379,10 +387,19 @@ def row.known(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&
 
 def new.live(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fw.Part>, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +qp: Fw.Prog, +m: T.Mem(), +g: Gc.Regs, +eng: Hp.Eng, +new: Cs.Spots(), +old: Cs.Spots(), +t: Pr.Talk, h: New(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t)) -> Hp.Live(y2, lq, max, g, eng, new, old): (_, (_, ((live, _), _))) = h; live
 
+def new.spans(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fw.Part>, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +qp: Fw.Prog, +m: T.Mem(), +g: Gc.Regs, +eng: Hp.Eng, +new: Cs.Spots(), +old: Cs.Spots(), +t: Pr.Talk, h: New(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t)) -> Lo.Spans(g, eng):
+  (_, (_, (_, (_, sp)))) = h
+  spans.regs(g, m, new, old, eng, sp)
+
 def live.of(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fw.Part>, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +qp: Fw.Prog, +m: T.Mem(), +g: Gc.Regs, +eng: Hp.Eng, +new: Cs.Spots(), +old: Cs.Spots(), +t: Pr.Talk, +us: Pr.Table(Pa.Offer), +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), h: W.Work.steps(Sa.Role{Sm.Fix{y2, lq, max, st, ps}, gs, b, Ss.Slots.of(y), cs, qp}, t, us, run, c, qs, Sm.Here{m, g, eng, new, old})) -> Hp.Live(y2, lq, max, g, eng, new, old):
   match h:
     case Tuple{_, Inl{Tuple{Tuple{_, Tuple{_, Tuple{Tuple{live, _}, _}}}, _}}}: live
     case Tuple{_, Inr{Tuple{_, Tuple{_, n}}}}: new.live(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t, new.parts(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t, n))
+
+def spans.of(+y: Rt.Layout, +y2: Rt.Layout, +lq: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fw.Part>, +gs: List<&2, Nt.Fun>, +b: Nat, +cs: Cs.Cuts(), +qp: Fw.Prog, +m: T.Mem(), +g: Gc.Regs, +eng: Hp.Eng, +new: Cs.Spots(), +old: Cs.Spots(), +t: Pr.Talk, +us: Pr.Table(Pa.Offer), +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), h: W.Work.steps(Sa.Role{Sm.Fix{y2, lq, max, st, ps}, gs, b, Ss.Slots.of(y), cs, qp}, t, us, run, c, qs, Sm.Here{m, g, eng, new, old})) -> Lo.Spans(g, eng):
+  match h:
+    case Tuple{_, Inl{Tuple{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, sp}}}}}, _}, _}}}: spans.regs(g, m, new, old, eng, sp)
+    case Tuple{_, Inr{Tuple{_, Tuple{_, n}}}}: new.spans(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t, new.parts(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t, n))
 
 def row.open(r: Sa.Role, h: Sm.Here, +y: Rt.Layout, +ns: Nm.Names, +names: B.Names, built: W.Work.built(y, ns, names, r), +t: Pr.Talk, +us: Pr.Table(Pa.Offer), +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +steps: W.Work.steps(r, t, us, run, c, qs, h),
   +ys: List<&2, Pr.Say<Fs.Bytes()>>, +u: Pr.Talk, +cl: List<&2, Pr.Claim>, +said: {Pr.Says.hear(ys, False{}, names, t) == Some{Pr.Heard{u, cl}} : Maybe<&2, Pr.Heard>}, +a: Nat, there: Mr.Row.there(Mr.Role.y(r), ys, a, h), +q: Nat, +fuel: Gc.Le(W.Row.steps(By.len(Pr.Says.bytes(ys)), Mr.Role.slots(r)), q), laws: Hr.Laws(ys)) ->
@@ -394,7 +411,7 @@ def row.open(r: Sa.Role, h: Sm.Here, +y: Rt.Layout, +ns: Nm.Names, +names: B.Nam
       +sd = {(%en : {Pr.Says.hear(ys, False{}, _, t) == Some{Pr.Heard{u, cl}} : Maybe<&2, Pr.Heard>}; said) : {Pr.Says.hear(ys, False{}, Ns.Names.of(ns, us2), t) == Some{Pr.Heard{u, cl}} : Maybe<&2, Pr.Heard>}}
       +fl = {(%e2 : Gc.Le(W.Row.steps(By.len(Pr.Says.bytes(ys)), Ss.Slots.most(_)), q); fuel) : Gc.Le(W.Row.steps(By.len(Pr.Says.bytes(ys)), Hq.N()), q)}
       %Equal.sym(Ss.Slots, sl, Ss.Slots.of(y), e2) : W.Row.goes(Sa.Role{Sm.Fix{y2, lq, max, st, ps}, gs, b, _, cs, qp}, u, us, run, c, ys, Sm.Here{m, g, eng, new, old}, q, Gc.Fn.run(q, Nt.Fn.rt{Rt.Rt.run()}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(Pr.Says.bytes(ys))}], R.St(m, g, eng), gs))
-      row.known(y, y2, lq, max, st, ps, gs, b, cs, qp, ns, us2, le40, e4, nf, cn, lf, frun, funs, m, g, eng, new, old, t, us, run, c, qs, live.of(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t, us, run, c, qs, stp), stp, ys, u, cl, sd, a, row, sa, up, room, q, fl, laws)
+      row.known(y, y2, lq, max, st, ps, gs, b, cs, qp, ns, us2, le40, e4, nf, cn, lf, frun, funs, m, g, eng, new, old, t, us, run, c, qs, live.of(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t, us, run, c, qs, stp), spans.of(y, y2, lq, max, st, ps, gs, b, cs, qp, m, g, eng, new, old, t, us, run, c, qs, stp), stp, ys, u, cl, sd, a, row, sa, up, room, q, fl, laws)
 
 # THE ROW OF A HELPER, from the laws on Fun.submit and Fun.cancel
 def row.is_right(laws: @+ys: List<&2, Pr.Say<Fs.Bytes()>> -> Hr.Laws(ys)) -> W.Row.is_right():

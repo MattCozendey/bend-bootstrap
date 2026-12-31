@@ -121,8 +121,12 @@ def Env(+s: Sta, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +
   +b = S.b(s)
   Cs.Env{S.gs(s), Wk.Code.values(b), Wk.Code.codec(b), Wk.Code.block(b), Wk.Code.slots(b), S.a(s), S.c(s), S.k(s), S.ns(s), S.us(s), Wk.Read.call(b), b, S.cs(s), S.y(s), S.l(s), S.max(s), r, S.g(s), S.e(s), S.end(s), S.all(s), m, new, old, ss}
 
+# what a collection asks of the registers
+def Spans(+r: Gc.Regs, +g: Hp.Eng) -> Data:
+  Sa.Spans.at(Sm.Here{Nil{}, r, g, Nil{}, Nil{}})
+
 def Fine(+s: Sta, +r: Gc.Regs) -> Data:
-  Gc.And(Gc.Le(40n, S.a(s)), Cs.Env.fine(Env(s, r, Nil{}, Nil{}, Nil{}, Nil{})))
+  Gc.And(Gc.And(Gc.Le(40n, S.a(s)), Spans(r, S.g(s))), Cs.Env.fine(Env(s, r, Nil{}, Nil{}, Nil{}, Nil{})))
 
 # all functions that a row uses
 def Linked(+s: Sta) -> Data:
@@ -193,7 +197,8 @@ def talk.cells(t: Pr.Talk, +got: Pr.Blocks(), h: Sa.Work.talk(t)) -> Sa.Work.tal
   match t h:
     case Pr.Talk{_, _, _, _, _, _, _, _} h: h
 
-def fine.low(+s: Sta, +r: Gc.Regs, h: Fine(s, r)) -> Gc.Le(40n, S.a(s)): (x, _) = h; x
+def fine.low(+s: Sta, +r: Gc.Regs, h: Fine(s, r)) -> Gc.Le(40n, S.a(s)): ((x, _), _) = h; x
+def fine.spans(+s: Sta, +r: Gc.Regs, h: Fine(s, r)) -> Spans(r, S.g(s)): ((_, x), _) = h; x
 def fine.env(+s: Sta, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), h: Fine(s, r)) -> Cs.Env.fine(Env(s, r, m, new, old, ss)): (_, x) = h; x
 
 def few.two(+x: Cs.Env, +fine: Cs.Env.fine(x), +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +ok: Cs.Mem.ok(x, m, new, old, ss, xs)) -> Gc.Le(Ts.Len(ss), Nat.mul(2n, Cs.E.k(x))):
