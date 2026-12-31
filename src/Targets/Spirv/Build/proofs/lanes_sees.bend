@@ -34,6 +34,8 @@ import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/floats/numbers.bend as Fn
 import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/state.bend as Ls
+import ../../Link/proofs/refs.bend as Rf
 import ./lanes_state.bend as S
 import ./lanes_words.bend as Lw
 import ./lanes_holds.bend as H
@@ -85,13 +87,28 @@ def Lane.memory(+ks: H.Spots(), +cs: S.Cells, +m: H.Mem()) -> Data:
 def Lane.held(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +cs: S.Cells, +s: S.Space, +m: H.Mem(), +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(Lane.memory(ks, cs, m), Lane.view(l, y, ks, s, u, v, two))
 
+# the buffer 1 has the word of the memory. Behind its end the memory says nothing: there are the pieces of lanes that have not come yet
+def Word.told(w: Maybe<&2, Nt.Wd>, +n: Lr.Nums, +ms: Lw.Marks(), +bs: Mm.Buffers, +a: Nat) -> Data:
+  match w:
+    case None{}:
+      Unit
+    case Some{w}:
+      Lw.Has(n, ms, w, bs, 1, a)
+
+def Words.told(k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +bs: Mm.Buffers, +a: Nat) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n+p:
+      Gc.And(Word.told(Nt.Wds.get(m, a), n, ms, bs, a), Words.told(p, n, ms, m, bs, 1n+a))
+
 # the buffer 1 has the words of the places ps
 def Spots.told(ps: H.Spots(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +bs: Mm.Buffers) -> Data:
   match ps:
     case Nil{}:
       Unit
     case Con{Gc.Spot{+a, +k}, rest}:
-      Gc.And(Lw.Words(Hp.Mem.words(k, m, a), n, ms, bs, 1, a), Spots.told(rest, n, ms, m, bs))
+      Gc.And(Words.told(k, n, ms, m, bs, a), Spots.told(rest, n, ms, m, bs))
 
 # ONE CLAUSE FOR ALL LANES: the memory of the state is that of the buffers where more than one lane looks. Who takes an offer, a value or a task that was left reads it from here
 def Cells.told(+n: Lr.Nums, +ms: Lw.Marks(), +bs: Mm.Buffers, c: S.Cells) -> Data:
@@ -170,6 +187,65 @@ def rest.trans(l: Nat, s: S.Space, +t: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffer
     case 1n+_ _ _ _:
       Unit{}
 
+# When a buffer has the whole memory
+# ----------------------------------
+
+def read.same(+u: Mm.Buffers, +v: Mm.Buffers, +i: U32, +x: U32, e: Sc.Buffer.same(u, v, 1), h: {Me.Read(u, 1, i) == Some{x} : Mu()}) -> {Me.Read(v, 1, i) == Some{x} : Mu()}:
+  Equal.trans(Mu(), Me.Read(v, 1, i), Me.Read(u, 1, i), Some{x}, Equal.sym(Mu(), Me.Read(u, 1, i), Me.Read(v, 1, i), Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), d => W.Read.at(d, i), Mm.Buffers.at(u, 1), Mm.Buffers.at(v, 1), e)), h)
+
+def has.same(+n: Lr.Nums, +w: Nt.Wd, +u: Mm.Buffers, +v: Mm.Buffers, +a: Nat, +e: Sc.Buffer.same(u, v, 1), h: Ls.Has(n, w, u, 1, a)) -> Ls.Has(n, w, v, 1, a):
+  match h:
+    case (+lo, (+hi, (z, (x, y)))):
+      (lo, (hi, (z, (read.same(u, v, Ls.At(a), lo, e, x), read.same(u, v, U32.add(Ls.At(a), 1), hi, e, y)))))
+
+def word.told(q: Maybe<&2, Nt.Wd>, +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +u: Mm.Buffers, +v: Mm.Buffers, +a: Nat, +e: Sc.Buffer.same(u, v, 1), h: Lw.Words(m, n, ms, u, 1, 0n), f: {Nt.Wds.get(m, a) == q : Maybe<&2, Nt.Wd>}) -> Word.told(q, n, ms, v, a):
+  match q f:
+    case None{} _:
+      Unit{}
+    case Some{+w} f:
+      has.same(Lw.Marked(n, ms), w, u, v, a, e, (%K.add.zero(a) : Ls.Has(Lw.Marked(n, ms), w, u, 1, _); Ls.word.get(m, a, Lw.Marked(n, ms), u, 1, 0n, w, h, Equal.trans(Maybe<&2, Nt.Wd>, List.get(&2, Nt.Wd, m, a), Nt.Wds.get(m, a), Some{w}, Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(m, a), List.get(&2, Nt.Wd, m, a), Rf.wds.get.eq(m, a)), f))))
+
+def words.told(k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +u: Mm.Buffers, +v: Mm.Buffers, +a: Nat, +e: Sc.Buffer.same(u, v, 1), +h: Lw.Words(m, n, ms, u, 1, 0n)) -> Words.told(k, n, ms, m, v, a):
+  match k:
+    case 0n:
+      Unit{}
+    case 1n+p:
+      (word.told(Nt.Wds.get(m, a), n, ms, m, u, v, a, e, h, {==}), words.told(p, n, ms, m, u, v, 1n+a, e, h))
+
+# whatever the places are
+def spots.told(ps: H.Spots(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +u: Mm.Buffers, +v: Mm.Buffers, +e: Sc.Buffer.same(u, v, 1), +h: Lw.Words(m, n, ms, u, 1, 0n)) -> Spots.told(ps, n, ms, m, v):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{Gc.Spot{+a, +k}, rest}:
+      (words.told(k, n, ms, m, u, v, a, e, h), spots.told(rest, n, ms, m, u, v, e, h))
+
+def word.same(q: Maybe<&2, Nt.Wd>, +n: Lr.Nums, +ms: Lw.Marks(), +u: Mm.Buffers, +v: Mm.Buffers, +a: Nat, +e: Sc.Buffer.same(u, v, 1), h: Word.told(q, n, ms, u, a)) -> Word.told(q, n, ms, v, a):
+  match q h:
+    case None{} _:
+      Unit{}
+    case Some{+w} h:
+      has.same(Lw.Marked(n, ms), w, u, v, a, e, h)
+
+def words.same(k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +u: Mm.Buffers, +v: Mm.Buffers, +a: Nat, +e: Sc.Buffer.same(u, v, 1), h: Words.told(k, n, ms, m, u, a)) -> Words.told(k, n, ms, m, v, a):
+  match k h:
+    case 0n _:
+      Unit{}
+    case 1n+p Tuple{x, xs}:
+      (word.same(Nt.Wds.get(m, a), n, ms, u, v, a, e, x), words.same(p, n, ms, m, u, v, 1n+a, e, xs))
+
+def spots.same(ps: H.Spots(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +u: Mm.Buffers, +v: Mm.Buffers, +e: Sc.Buffer.same(u, v, 1), h: Spots.told(ps, n, ms, m, u)) -> Spots.told(ps, n, ms, m, v):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{+a, +k}, rest} Tuple{x, xs}:
+      (words.same(k, n, ms, m, u, v, a, e, x), spots.same(rest, n, ms, m, u, v, e, xs))
+
+def cells.same(+n: Lr.Nums, +ms: Lw.Marks(), +u: Mm.Buffers, +v: Mm.Buffers, c: S.Cells, +e: Sc.Buffer.same(u, v, 1), h: Cells.told(n, ms, u, c)) -> Cells.told(n, ms, v, c):
+  match c h:
+    case S.Cells{+m, +shown, +notes, _} h:
+      spots.same(Con{Bottom(), List.append(&2, Gc.Spot, shown, notes)}, n, ms, m, u, v, e, h)
+
 # What others do changes nothing
 # ------------------------------
 
@@ -193,6 +269,65 @@ def held.keeps(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +cs: S.Cells, +cs2: S.Cel
     case Tuple{Tuple{Tuple{+js, +e}, Tuple{a0, a}}, x} Tuple{b0, b}:
       ((more.trans(ks, Cells.shown(cs), Cells.shown(cs2), (js, e), more), same.on(Con{Bottom(), ks}, S.Cells.mem(cs), S.Cells.mem(cs2), m, (a0, a), (b0, same.end(js, ks, S.Cells.mem(cs), S.Cells.mem(cs2), (%e : Hp.Spots.same(_, S.Cells.mem(cs), S.Cells.mem(cs2)); b))))),
         view.end(l, y, js, ks, s, t, u, v, two, x, (%e : Lane.view(l, y, _, s, u, v, two); w)))
+
+# The start: a lane that is at its call now
+# -----------------------------------------
+
+def same.refl(ps: H.Spots(), +m: H.Mem()) -> Hp.Spots.same(ps, m, m):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{Gc.Spot{+a, +n}, rest}:
+      ({==}, same.refl(rest, m))
+
+def rest.refl(l: Nat, s: S.Space, +v: Mm.Buffers, +n: U32, +e: {W.Size(v, 1) == Some{n} : Maybe<&2, U32>}) -> Rest.both(l, s, v, v):
+  match l s:
+    case 0n S.Space{_, _, _, +old, _, _}:
+      (words.refl(4n, v, 1, 0n), ({==}, (n, (e, (e, words.refl(Nat.sub(U32.to_nat(n), Nat.double(old)), v, 1, Nat.double(old)))))))
+    case 1n+_ _:
+      Unit{}
+
+def view.refl(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space, +v: Mm.Buffers, +two: Nat, +n: U32, +e: {W.Size(v, 1) == Some{n} : Maybe<&2, U32>}) -> Lane.view(l, y, ks, s, v, v, two):
+  (spots.refl(Con{Bottom(), ks}, v), (spots.refl(S.Space.spans(y, s), v), (rest.refl(l, s, v, n, e), ({==}, words.refl(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n)))))
+
+def held.refl(+l: Nat, +y: Rt.Layout, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +two: Nat, +n: U32, +e: {W.Size(v, 1) == Some{n} : Maybe<&2, U32>}) -> Lane.held(l, y, Cells.shown(cs), cs, s, S.Cells.mem(cs), v, v, two):
+  (((Nil{}, {==}), same.refl(Con{Bottom(), Cells.shown(cs)}, S.Cells.mem(cs))), view.refl(l, y, Cells.shown(cs), s, v, two, n, e))
+
+# When the memory, the arrays and the code are the same buffers
+# --------------------------------------------------------------
+
+def words.moved(n: Nat, +t: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffers, +i: Nat, +e: Sc.Buffer.same(u, v, 1), h: S.Words.both(n, t, 1, i, u, 1, i)) -> S.Words.both(n, t, 1, i, v, 1, i):
+  match n h:
+    case 0n _:
+      Unit{}
+    case 1n++p Tuple{x, xs}:
+      +q = {Gr.U(Nat.add(i, p)) : U32}
+      (Equal.trans(Mu(), Me.Read(t, 1, q), Me.Read(u, 1, q), Me.Read(v, 1, q), x, Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), d => W.Read.at(d, q), Mm.Buffers.at(u, 1), Mm.Buffers.at(v, 1), e)), words.moved(p, t, u, v, i, e, xs))
+
+def spots.moved(ps: H.Spots(), +t: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffers, +e: Sc.Buffer.same(u, v, 1), h: Spots.both(ps, t, u)) -> Spots.both(ps, t, v):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{+a, +n}, rest} Tuple{x, xs}:
+      (words.moved(Nat.double(n), t, u, v, Nat.double(a), e, x), spots.moved(rest, t, u, v, e, xs))
+
+def size.moved(+u: Mm.Buffers, +v: Mm.Buffers, +n: U32, e: Sc.Buffer.same(u, v, 1), h: {W.Size(u, 1) == Some{n} : Maybe<&2, U32>}) -> {W.Size(v, 1) == Some{n} : Maybe<&2, U32>}:
+  %e : {W.Size.of(_) == Some{n} : Maybe<&2, U32>}
+  h
+
+def rest.moved(l: Nat, s: S.Space, +t: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffers, +e: Sc.Buffer.same(u, v, 1), +f: Sc.Buffer.same(u, v, 2), h: Rest.both(l, s, t, u)) -> Rest.both(l, s, t, v):
+  match l s h:
+    case 0n S.Space{_, _, _, +old, _, _} Tuple{a, Tuple{b, Tuple{+n, Tuple{c, Tuple{d, x}}}}}:
+      (words.moved(4n, t, u, v, 0n, e, a), (buffer(t, u, v, 2, b, f), (n, (c, (size.moved(u, v, n, e, d), words.moved(Nat.sub(U32.to_nat(n), Nat.double(old)), t, u, v, Nat.double(old), e, x))))))
+    case 1n+_ _ _:
+      Unit{}
+
+# control: that the words from the registers on are there too
+def held.moved(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +cs: S.Cells, +s: S.Space, +m: H.Mem(), +t: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +e: Sc.Buffer.same(u, v, 1), +f: Sc.Buffer.same(u, v, 2), g: Sc.Buffer.same(u, v, 3),
+  control: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n), h: Lane.held(l, y, ks, cs, s, m, t, u, two)) -> Lane.held(l, y, ks, cs, s, m, t, v, two):
+  match h:
+    case Tuple{a, Tuple{b, Tuple{c, Tuple{d, Tuple{x, z}}}}}:
+      (a, (spots.moved(Con{Bottom(), ks}, t, u, v, e, b), (spots.moved(S.Space.spans(y, s), t, u, v, e, c), (rest.moved(l, s, t, u, v, e, f, d), (buffer(t, u, v, 3, x, g), control(z))))))
 
 # A write in a place of others
 # ----------------------------
