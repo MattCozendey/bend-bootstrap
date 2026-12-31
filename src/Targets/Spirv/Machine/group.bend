@@ -1326,17 +1326,18 @@ def Behind() -> Sh.Exp:
 # the pages that a stop needs: all up to the end of the old space, and a copy of what is in use, as far as the first lane knows. When the memory has
 # little more than that, it asks for more, and after a refusal it stops the others while a copy still has room
 def Early() -> Sh.Code:
-  Hold(K(At.need()), Ma.Add(Ma.Shr(Reg(24), 16), Ma.Add(Used.pages(), Ma.Add(K(Margin.pages()), Ma.Shr(Ma.Sub(Ma.Add(Behind(), Ma.Shl(M(K(At.base())), 16)),
+  Hold(K(At.need()), Ma.Add(Ma.Shr(Reg(24), 16), Ma.Add(M(K(At.used())), Ma.Add(K(Margin.pages()), Ma.Shr(Ma.Sub(Ma.Add(Behind(), Ma.Shl(M(K(At.base())), 16)),
       Ma.Add(Ma.Add(K(Old.bytes()), M(K(At.hole()))), Nursery.rest())), 16)))),
     When(Ma.Ge(M(K(At.need())), Reg(Pages.all())), Sh.Code.if{Ma.Eq(M(K(At.short())), K(3)), Ma.Let(Wish(), K(1), Ma.End()), Short(), Ma.End()}))
 
-# how much memory the lanes filled since the pieces came, and how much there was then, in bytes; with much more of it, or with
-# a full piece, or with more lanes than pieces, a stop helps
+# how much memory the lanes filled since the pieces came, and how much there was then, in bytes; with much more of it, a stop helps, and with
+# a full piece, or with more lanes than pieces, when it is not little: else lanes that come and go make one stop after the other. What a lane that is
+# away has filled does not count here: when that is too little, the stop gets no memory, and the turn goes back to the checkpoint
 def Wishes() -> Sh.Code:
-  Ma.Let(T(), Ma.Add(Ma.Sub(Behind(), Nursery.bytes()), Ma.Shl(Used.pages(), 16)),
+  Ma.Let(T(), Ma.Add(Ma.Sub(Behind(), Nursery.bytes()), Ma.Shl(M(K(At.used())), 16)),
     Ma.Let(T2(), M(K(At.live())),
       Ma.Let(Wish(), Ma.Join(Ma.Lt(Ma.Add(Ma.Add(V(T2()), K(U32.shrn(Stop.bytes(), 1n))), Ma.Shl(M(K(At.many())), 18)), Ma.Shr(V(T()), 1)),
-        Ma.Join(Ma.And(Ma.Ne(Ma.Add(M(K(At.full())), Used.full()), K(0)), Ma.Lt(Ma.Shr(V(T2()), 1), V(T()))), Ma.Lt(M(K(At.many())), Pieces.most()))), Early())))
+        Ma.And(Ma.Join(Ma.Ne(Ma.Add(M(K(At.full())), Used.full()), K(0)), Ma.Lt(M(K(At.many())), Pieces.most())), Ma.Lt(Ma.Shr(V(T2()), 1), V(T())))), Early())))
 
 # the first lane at the start of a dispatch. It offers, and shows its cells, only while there are pieces: the checkpoint has a nursery that starts where
 # that of one lane does
