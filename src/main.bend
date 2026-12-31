@@ -234,6 +234,7 @@ import ./Targets/Spirv/Build/proofs/lanes_boots_kept.bend as LanesBootsKept
 import ./Targets/Spirv/Machine/proofs/echo_touched.bend as LanesEchoTouched
 import ./Targets/Spirv/Machine/proofs/together_seq.bend as LanesSeq
 import ./Targets/Spirv/Build/proofs/lanes_echo_touched.bend as LanesEchoOwner
+import ./Targets/Spirv/Build/proofs/lanes_boots_deal.bend as LanesBootsDeal
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown

@@ -1,5 +1,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
@@ -209,3 +210,43 @@ def apart(+w: Nat, +s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +ds: D.Deals(), +
 # LAW: and each of them ends alone
 def alone(+w: Nat, +s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +ds: D.Deals(), +m: Mm.Buffers, +fine: Yes(D.Deals.fine(ds)), h: Seq(w, 0n, s, vs, k, ds, m)) -> Alone(w, 0n, s, vs, k, m):
   K.p2.snd(Zo.All.inside(Tl.Touches.of(w, 0n, s, vs, k, m), D.Lanes(w, 0n, ds)), Alone(w, 0n, s, vs, k, m), each(w, 0n, s, vs, k, ds, m, m, fine, {==}, h))
+
+# A word that nobody writes
+# -------------------------
+
+# no lane from l on, w of them, may write the word j of the buffer b
+def Nobody(w: Nat, +l: Nat, +ds: D.Deals(), +b: U32, +j: U32) -> Data:
+  match w:
+    case 0n:
+      Unit
+    case 1n++p:
+      K.P2({Zo.Zones.have(D.Zones(l, ds), T.Touch{True{}, b, j}) == False{} : Bool}, Nobody(p, 1n+l, ds, b, j))
+
+def no.write(v: Bool, p: Bool, q: Bool, +c: U32, +i: U32, +b: U32, +j: U32, +zs: Zo.Zones(), +ep: {U32.is_eq(b, c) == p : Bool}, +eq: {U32.is_eq(j, i) == q : Bool}, a: Yes(Zo.Zones.have(zs, T.Touch{v, c, i})), n: {Zo.Zones.have(zs, T.Touch{True{}, b, j}) == False{} : Bool}) ->
+    Yes(Bool.or(Bool.not(v), Bool.or(Bool.not(p), Bool.not(q)))):
+  match v p q ep eq a:
+    case False{} _ _ _ _ _:
+      {==}
+    case True{} False{} _ _ _ _:
+      {==}
+    case True{} True{} False{} _ _ _:
+      {==}
+    case True{} True{} True{} +e1 +e2 a1:
+      Equal.trans(Bool, False{}, Zo.Zones.have(zs, T.Touch{True{}, b, j}), True{}, Equal.sym(Bool, Zo.Zones.have(zs, T.Touch{True{}, b, j}), False{}, n), (%Equal.sym(U32, b, c, Q.eq.of(b, c, e1)) : Yes(Zo.Zones.have(zs, T.Touch{True{}, _, j})); %Equal.sym(U32, j, i, Q.eq.of(j, i, e2)) : Yes(Zo.Zones.have(zs, T.Touch{True{}, c, _})); a1))
+
+def none(ts: T.Touches(), +zs: Zo.Zones(), +b: U32, +j: U32, h: Zo.Inside(ts, zs), +n: {Zo.Zones.have(zs, T.Touch{True{}, b, j}) == False{} : Bool}) -> Yes(Sp.Spares(ts, b, j)):
+  match ts h:
+    case Nil{} _:
+      {==}
+    case Con{T.Touch{+v, +c, +i}, +rest} Tuple{a, r}:
+      K.and.i(Sp.Touch.spares(T.Touch{v, c, i}, b, j), Sp.Spares(rest, b, j), no.write(v, U32.is_eq(b, c), U32.is_eq(j, i), c, i, b, j, zs, {==}, {==}, a, n), none(rest, zs, b, j, r, n))
+
+# LAW: lanes that stay in their deal keep a word that nobody may write
+def still(w: Nat, +l: Nat, +s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +ds: D.Deals(), +u: Mm.Buffers, +z: Mm.Buffers, +b: U32, +j: U32, h: Seq(w, l, s, vs, k, ds, u), n: Nobody(w, l, ds, b, j), +r: {T.Runs(w, l, s, vs, k, u) == Some{z} : Maybe<&2, Mm.Buffers>}) -> {Me.Read(z, b, j) == Me.Read(u, b, j) : Mu()}:
+  match w h n:
+    case 0n _ _:
+      %K.some.inj(Mm.Buffers, u, z, r) : {Me.Read(_, b, j) == Me.Read(u, b, j) : Mu()}
+      {==}
+    case 1n++p Tuple{+x, Tuple{+e, Tuple{i, rest}}} Tuple{no, more}:
+      Equal.trans(Mu(), Me.Read(z, b, j), Me.Read(T.St.buffers(x), b, j), Me.Read(u, b, j), still(p, 1n+l, s, vs, k, ds, T.St.buffers(x), z, b, j, rest, more, (%e : {Maybe.bind(&2, Me.St, Mm.Buffers, _, y => T.Runs(p, 1n+l, s, vs, k, T.St.buffers(y))) == Some{z} : Maybe<&2, Mm.Buffers>}; r)),
+        (%buffers.of(x) : {Me.Read(_, b, j) == Me.Read(u, b, j) : Mu()}; K.p2.fst({Me.Read(C.St.bs(x), b, j) == Me.Read(u, b, j) : Mu()}, {W.Size(C.St.bs(x), b) == W.Size(u, b) : Mu()}, spared(s, vs, k, Gr.U(l), u, x, b, j, e, none(T.Touched(s, vs, k, Gr.U(l), u), D.Zones(l, ds), b, j, i, no)))))
