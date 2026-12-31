@@ -1300,10 +1300,15 @@ def Enter() -> Sh.Code:
           Ma.Let(T2(), Ma.Shl(V(Ma.Fp()), 1), Ma.Put(0, V(T2()), K(0), Ma.Put(0, Ma.Add(V(T2()), K(1)), K(Wo.High(Wo.Kind.opq(), 0)), Ma.Put(0, Ma.Add(V(T2()), K(2)), V(GL()), Ma.Put(0, Ma.Add(V(T2()), K(3)), V(GH()),
             Ma.Let(Ma.Pc(), Ma.Add(Sh.Exp.at{1, Ma.Shr(V(GL()), 2)}, K(1)), Ma.Let(Ma.Acc(), None32(), Ma.End())))))))))))))))))))))))
 
-# a lane that is about to leave: when the result is there now, it goes on, from the same jump. Else it is free, and what it said is in the other bank too
+# whether this lane was in the last dispatch
+def Was.here() -> Sh.Exp:
+  Ma.Join(Ma.Eq(V(Me()), K(0)), Ma.Lt(V(Me()), First(Ma.Add(K(At.width()), V(Bank())))))
+
+# a lane that is about to leave: when the result is there now, it goes on, from the same jump. Else it is free, and what it said is in the other bank too. A lane
+# that was away waits until it has seen both banks, and until whoever has its work reads the bank that it wrote
 def Leave.end() -> Sh.Code:
   Ma.Let(T(), M(Last(0)), Sh.Code.if{Rec(V(T()), Ma.Add(K(2), V(Bank()))), Hold(K(17), K(1), Ma.End()),
-    Rec.put(V(T()), Ma.Add(K(6), Later()), K(1), Hold(K(17), K(0), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Ma.End())))))), Ma.End()})
+    When(Ma.And(Was.here(), Rec(V(T()), Ma.Add(K(6), V(Bank())))), Rec.put(V(T()), Ma.Add(K(6), Later()), K(1), Hold(K(17), K(0), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Ma.End()))))))), Ma.End()})
 
 # Work that does not count any more ends like work that failed: at the end of this dispatch. So the first lane looks for its own place in the next one
 # the offers that others take; then, for a lane that does the work of offers, one that it takes, whether it leaves, and whether its work counts
@@ -1348,15 +1353,20 @@ def Owner.start() -> Sh.Code:
     Seq(When(Ma.Eq(M(K(At.short())), K(2)), Sh.Code.if{Ma.Lt(Reg(Pages.all()), Sh.Exp.at{0, K(4)}), Ma.Put(0, K(Pages.all()), Sh.Exp.at{0, K(4)}, Hold(K(At.short()), K(0), Ma.End())), Hold(K(At.short()), K(3), Ma.End()), Ma.End()}),
     Sh.Code.if{Ma.Eq(V(Mode()), K(Mode.many())), Wishes(), Ma.Let(Allowed(), K(0), Ma.End()), Ma.End()}))))
 
+# what this lane said of its work goes to the other bank too, in the first dispatch that does not read it: a lane that was away may wait one more. It gets no
+# work before that, as only a lane that was in the last dispatch does
+def Echo() -> Sh.Code:
+  When(Ma.And(Ma.Ne(M(K(At.echo())), K(0)), Ma.Ne(Ma.And(Ma.Shr(M(K(At.echo())), 2), K(1)), V(Bank()))),
+    Ma.Put(1, Ma.Shr(M(K(At.echo())), 2), M(K(U32.add(At.echo(), 1))), Hold(K(At.echo()), K(0), Ma.End())))
+
 # what a lane reads first; then the board, when it needs that
 def Group.start() -> Sh.Code:
   Seq(Ma.Machine.resume(V(Turns())), Ma.Let(Rel(), Ma.Add(K(128), Ma.Shl(V(Ma.Two()), 5)), When(V(On()), Ma.Let(Ma.Run(), K(1), Ma.Let(Stage(), K(9),
     Ma.Let(Ent(), M(K(20)), Ma.Let(Join(), M(K(21)), Ma.Let(Spec(), M(K(22)), Ma.Let(Ready(), M(K(At.ready())), Ma.Let(Fc(), M(K(44)), Ma.Let(Ripe(), M(K(45)), Ma.Let(Bank(), M(K(At.parity())), Ma.Let(Early.var(), Ma.Join(V(Me()), M(K(At.ground()))),
       Sh.Code.if{V(Me()), Ma.Let(Bank(), Ma.Xor(V(Bank()), First(Ma.Add(K(At.away()), Sh.Exp.ones{Ma.Sub(V(Pr.Peer.parent_bit()), K(1))}))),
-          Seq(Epoch.see(), Seq(When(M(K(At.echo())), Ma.Put(1, Ma.Shr(M(K(At.echo())), 2), M(K(U32.add(At.echo(), 1))), Hold(K(At.echo()), K(0), Ma.End()))),
-            Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 24)), Ma.Let(T(), Ma.And(Board(V(Me()), K(0)), K(29)), Ma.End()))))),
+          Seq(Epoch.see(), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 24)), Ma.Let(T(), Ma.And(Board(V(Me()), K(0)), K(29)), Ma.End())))),
         Ma.Let(Mode(), M(K(At.mode())), Ma.Let(Aside(), M(K(At.park())), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), M(K(At.class()))), Ma.Let(T(), Ma.Eq(V(Mode()), K(Mode.many())), Ma.End())))),
-        When(V(T()), Board.begin())})))))))))))))
+        Seq(Echo(), When(V(T()), Board.begin()))})))))))))))))
 
 # then what it does in this dispatch, by what it read
 def Group.decide() -> Sh.Code:
