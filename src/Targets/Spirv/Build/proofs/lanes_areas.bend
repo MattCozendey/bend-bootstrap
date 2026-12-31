@@ -29,6 +29,7 @@ import ../../Machine/proofs/cells.bend as C
 import ../../Machine/proofs/finish_text.bend as F
 import ../../Machine/proofs/leave_text.bend as Y
 import ../../Machine/proofs/adopt_text.bend as X
+import ../../Link/proofs/frames.bend as Fr
 import ./lanes_now.bend as N
 import ./lanes_apart.bend as Ap
 import ./lanes_links.bend as Ln
@@ -557,3 +558,25 @@ def watch.word(s: S.Space, +i: Nat, h: Gc.Le(4n, Watch(s))) -> {S.Space.watch(s,
     case S.Space{+start, +lim, +base, +old, +rr, +yy} +h:
       %Equal.sym(Nat, Nat.sub(base, 959n), 1n+Nat.sub(base, 960n), sub.one(base, 959n, K.le.trans(1n, 4n, Nat.sub(base, 960n), {==}, h))) : {Nat.add(_, i) == Nat.add(1n+i, Nat.sub(base, 960n)) : Nat}
       Equal.cong(Nat, Nat, x => 1n+x, Nat.add(Nat.sub(base, 960n), i), Nat.add(i, Nat.sub(base, 960n)), K.add.comm(Nat.sub(base, 960n), i))
+
+# A frame of a call
+# -----------------
+
+# the state has the call of a lane at the depth 1, with frames of top words. So the first k words of its frame are between the machine and the links
+def framed.of(bank: Bool, +top: Nat, +k: Nat, +h: Gc.Le(k, top)) -> Framed(Nat.double(top), Fr.Fp(1n, top, bank), k):
+  match bank:
+    case True{}:
+      ((%Li.ev.ex(Li.E.a{Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}, Li.E.v{0n}}, [top, k]) : Li.Le(64n, _); Li.lin([top, k], [], Li.Ex.k{64n}, Li.E.ex(Li.E.a{Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}, Li.E.v{0n}}), {==}, {==})), (%Li.ev.ex(Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}, Li.E.v{0n}}}, [top, k]) : Li.Le(_, Nat.add(64n, Nat.mul(16n, Nat.double(top)))); %Li.ev.ex(Li.E.d{Li.E.v{0n}}, [top, k]) : Li.Le(Li.ev(Li.E.ex(Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}, Li.E.v{0n}}}), [top, k]), Nat.add(64n, Nat.mul(16n, _))); Li.lin([top, k], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{0n}}], Li.E.ex(Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}, Li.E.v{0n}}}), Li.Ex.add{Li.Ex.k{64n}, Li.Ex.mul{16n, Li.E.ex(Li.E.d{Li.E.v{0n}})}}, {==}, (h, {==}))))
+    case False{}:
+      ((%Li.ev.ex(Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}, [top, k]) : Li.Le(64n, _); Li.lin([top, k], [], Li.Ex.k{64n}, Li.E.ex(Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}), {==}, {==})), (%Li.ev.ex(Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}}, [top, k]) : Li.Le(_, Nat.add(64n, Nat.mul(16n, Nat.double(top)))); %Li.ev.ex(Li.E.d{Li.E.v{0n}}, [top, k]) : Li.Le(Li.ev(Li.E.ex(Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}}), [top, k]), Nat.add(64n, Nat.mul(16n, _))); Li.lin([top, k], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{0n}}], Li.E.ex(Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.k{0n}}}}), Li.Ex.add{Li.Ex.k{64n}, Li.Ex.mul{16n, Li.E.ex(Li.E.d{Li.E.v{0n}})}}, {==}, (h, {==}))))
+
+def framed(+bank: Bool, +top: Nat, +two: Nat, +k: Nat, +e: {two == Nat.double(top) : Nat}, +h: Gc.Le(k, top)) -> Framed(two, Fr.Fp(1n, top, bank), k):
+  %Equal.sym(Nat, two, Nat.double(top), e) : Framed(_, Fr.Fp(1n, top, bank), k)
+  framed.of(bank, top, k, h)
+
+def framed.alt(bank: Bool, +top: Nat, +two: Nat, +k: Nat, +e: {two == Nat.double(top) : Nat}, +h: Gc.Le(k, top)) -> Framed(two, Fr.Alt(1n, top, bank), k):
+  match bank:
+    case True{}:
+      framed(False{}, top, two, k, e, h)
+    case False{}:
+      framed(True{}, top, two, k, e, h)
