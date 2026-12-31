@@ -27,7 +27,13 @@ THE KINDS OF TURNS, for N.Memory.now: lanes_goes.bend (1010 of 1010). within: a 
   (Back.enters.law) writes nothing in the memory: within, with Ap.wrote.refl.
   lanes_goes_runs.bend (1534 of 1534): notes, pops, joins: the results of the laws of lanes_jumps.bend (Notes, Pops, a run that writes nothing), each with Saves: N.Memory.now holds after the turn, for all buffers bs2 where the words Marks() of the
   first slice stay. first.marks gives this for the first lane from Writes; lanes_goes_touches.bend, marks (1116 of 1116) gives it for any lane from Touches of Machine/proofs/turn_touches.bend.
-  skips: Back.first of lanes_jumps.bend has no law yet. When its run is a Pops, pops takes it.
+  skips: the run of Back.first is a Pops: `first` of lanes_skips.bend on wip/simflow 8df504ffa, from Start(vs), so pops takes it. NOT joined here yet.
+THE BUFFER HAS THE WORDS OF THE CHECKPOINT: N.Check.told of lanes_now.bend, the last clause of N.Check.now, on wip/lanescells 4864bf752. It names the word t by the link back + 4 (the top at the checkpoint, not past b) and says that
+  buffer 1 has the words of the memory from Layout.old up to t. Not up to b: from t to the end of the page nobody says what the buffer has. A turn keeps it when it shows Quiet (lanes_ground_turn.bend): for each b that no lane's
+  nursery, old space, note or place comes before, the words of buffer 1 from Layout.old up to b stay. memory, within, called, noted.memory, popped.memory, notes, pops and joins ask for Quiet too (lanes_goes_runs 1629 of 1629).
+  lanes_told_words.bend: moved and kept take such words from one buffer to another. Pieces.make: Comes.now says Mk.Told (the words up to the top of now), Alone.now says N.Check.told; both hold in the two states of lanes_make_real.bend
+  and N.Check.told in that of lanes_real_offer.bend (checking that file takes 106 s; it took 100 s before).
+  Spaces.pages says of each lane too that its old space does not end past its memory (Regs.ends): Grows gives it (Bounds: both ends stay; Paged: whole pages, and this).
 GAP FOR THE ORDINARY TURN (plain, inner, calls): within and called ask for S.Wrote(memory now, memory then, places of the lane). Nobody gives it. 1. The walk of turnsend says which words of CONTROL a turn may touch, not which of the memory.
   2. The clause N.Stay(N.Lane.others(l, y, cs), ..) of N.Lane.goes, and with it Turns.law and Where.is of lanes_block.bend, name the bottom frame, the shown cells, the notes and the places of other lanes, but not the words of the checkpoint
   (Layout.old up to b): the words of its call are no cell and no note. So Check.at does not follow from it. Block.law itself holds for any list ks that is apart from the lane, so it can take these words too.
