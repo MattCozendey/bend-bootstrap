@@ -204,3 +204,105 @@ def kids.place(ns: List<&2, U32>, +bs: Fs.Bytes(), +xs: T.Slots(), +m: T.Mem(), 
   match ns:
     case Nil{}: Me.get.same(m, 24n, Nt.Wd.num{By.len(bs)})
     case Con{+v, +rest}: kids.place(rest, Fs.Plus(bs, Fs.Field(v)), xs, Kd.Kid.mem(Kd.Here(T.At(xs, Nu.Cell(v))), Ev.Read.mem(v, bs, m), k), 1n+k)
+
+def slots.held(+x: Cs.Env, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), ok: Cs.Mem.ok(x, m, new, old, ss, xs)) -> H.Seens.held(ss, xs, m, new, old):
+  (_, ((_, (_, h)), _)) = ok
+  h
+
+# the values of the children, from the memory after the look
+def held.of(all: Bool, +x: Cs.Env, +fine: Cs.Env.fine(x), +t: Nat, +up: Gc.Le(Gc.Regs.hp(Cs.E.r(x)), t), +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +live: Cs.Live(x, t, new, old), +got: Pr.Blocks(), +seen: H.Got.seen(got, Cs.E.cs(x), ss), +ns: List<&2, U32>, +vs: B.Vals(), +bs: Fs.Bytes(), +w: Nt.Wd,
+  +vals: {Pr.Blocks.values(got, ns) == Some{vs} : Maybe<&2, B.Vals()>}, +ok: Cs.Mem.ok(x, Kd.Kids.mem(ns, bs, xs, m, t), new, old, ss, xs), +e: {Hd.Kids.all(ns, xs) == all : Bool}) -> Held(all, vs, Nt.Wds.set(Kd.Kids.mem(ns, bs, xs, m, t), 24n, w), new, old, t):
+  match all:
+    case False{}: Unit{}
+    case True{}:
+      +o = {Kd.Kids.mem(ns, bs, xs, m, t) : T.Mem()}
+      +hv = {Hd.have(ns, vs, got, Cs.E.cs(x), ss, xs, o, new, old, seen, slots.held(x, o, new, old, ss, xs, ok), e, vals) : Hd.Have(ns, vs, xs, o, new, old)}
+      Bk.kids.move(vs, o, new, old, 24n, w, t, Bk.low.past(x, fine, 24n, {==}, t, up), Cs.one.keeps(x, fine, t, o, new, old, live, 24n, w, Cs.low.free(x, t, 24n, {==}, {==}, {==})),
+        Hd.kids.at(ns, vs, bs, xs, m, t, o, new, old, K.le.trans(32n, Cs.E.a(x), t, Cs.fine.low(x, fine), Cs.high.a(x, fine, Gc.Regs.hp(Cs.E.r(x)), K.le.refl(Gc.Regs.hp(Cs.E.r(x))), t, up)), {==}, hv))
+
+def len.con(+k: U32, +rest: List<&2, U32>, +got: Pr.Blocks(), +vs: B.Vals(), h: Hd.Split(Pr.Table.get(~B.Item, got, k), Pr.Blocks.values(got, rest), vs), more: @+ws: B.Vals() -> {Pr.Blocks.values(got, rest) == Some{ws} : Maybe<&2, B.Vals()>} -> {Rd.Len(ws) == Ev.len(rest) : Nat}) -> {Rd.Len(vs) == 1n+Ev.len(rest) : Nat}:
+  match h:
+    case Tuple{+v, Tuple{+ws, Tuple{_, Tuple{e, +ev}}}}:
+      %Equal.sym(B.Vals(), vs, Con{v, ws}, ev) : {Rd.Len(_) == 1n+Ev.len(rest) : Nat}
+      Equal.cong(Nat, Nat, n => 1n+n, Rd.Len(ws), Ev.len(rest), more(ws, e))
+
+def len.vals(ns: List<&2, U32>, +got: Pr.Blocks(), +vs: B.Vals(), +h: {Pr.Blocks.values(got, ns) == Some{vs} : Maybe<&2, B.Vals()>}) -> {Rd.Len(vs) == Ev.len(ns) : Nat}:
+  match ns h:
+    case Nil{} +h: (%K.some.inj(B.Vals(), Nil{}, vs, h) : {Rd.Len(_) == 0n : Nat}; {==})
+    case Con{+k, +rest} +h: len.con(k, rest, got, vs, Hd.split(Pr.Table.get(~B.Item, got, k), Pr.Blocks.values(got, rest), vs, h), +ws => e => len.vals(rest, got, ws, e))
+
+def hang.does(+x: Cs.Env, +fine: Cs.Env.fine(x), +fr: Reader(x), +kl: Kids.linked(x), +t: Nat, +h: Nat, +m: T.Mem(), +xs: T.Slots(), +ns: List<&2, U32>, +bs: Fs.Bytes(), +lb: U32, +ys: Fs.Bytes(), +at: {Cs.E.all(x) == Fs.Plus(bs, Rb.Names(ns, Rb.Name(lb, ys))) : Fs.Bytes()}, +row: By.words(Cs.E.all(x), m, Cs.E.e(x)), +row3: By.words(Cs.E.all(x), Kd.Kids.mem(ns, bs, xs, m, t), Cs.E.e(x)),
+  +up: Gc.Le(Gc.Regs.hp(Cs.E.r(x)), t), +eh: {Nat.add(Ev.len(ns), t) == h : Nat}, +hl: Gc.Le(1n+h, Cs.E.end(x)), +tb: T.Table(xs, m, Cs.E.a(x), Cs.E.c(x)), +w1: Nt.Wd, +root: U32, +n: Nat, +k: U32, +c: U32, +ec: {U32.to_nat(c) == Ev.len(ns) : Nat}, +now: {Nt.Mem.get(m, 24n) == Nt.Wd.num{By.len(bs)} : Nt.Wd}, +q: Nat, +steps: Gc.Le(Nat.add(Ev.len(ns), 6n), q), +z: Nt.Res,
+  d: Do.Does(Bk.TC(x), q, Ls8(x, w1, root, n, k, Fs.Wd.u32(c), Nt.Wd.adr{t}, Kd.Kids.ok(ns, xs, Nt.Wd.num{0n}), Fs.Wd.u32(lb)), Sl2.St(x, h, Ev.Read.mem(lb, Rb.End(ns, bs), Kd.Kids.mem(ns, bs, xs, m, t))), Cs.E.fs(x), z)) ->
+  Do.Does(Hang(x), q, Nt.Wds.snoc(Ls6(x, w1, root, n, k, c), Nt.Wd.adr{t}), Sl2.St(x, h, m), Cs.E.fs(x), z):
+  +j = Ev.len(ns)
+  +ls = {Nt.Wds.snoc(Ls6(x, w1, root, n, k, c), Nt.Wd.adr{t}) : T.Mem()}
+  +r = {Hp.Regs.at(Cs.E.r(x), h) : Gc.Regs}
+  +g = Cs.E.g(x)
+  +a = {Nt.Wd.adr{Cs.E.e(x)} : Nt.Wd}
+  +b = {Nt.Wd.num{By.len(bs)} : Nt.Wd}
+  +ok = {Kd.Kids.ok(ns, xs, Nt.Wd.num{0n}) : Nt.Wd}
+  +o = {Kd.Kids.mem(ns, bs, xs, m, t) : T.Mem()}
+  +cs = {Rb.Name(lb, ys) : Fs.Bytes()}
+  +top = {K.le.trans(Cs.E.top(x), Cs.E.e(x), t, Cs.fine.past(x, fine), K.le.trans(Cs.E.e(x), Nat.add(Cs.E.words(x), Cs.E.e(x)), t, L.le.up(Cs.E.words(x), Cs.E.e(x)), K.le.trans(Nat.add(Cs.E.words(x), Cs.E.e(x)), Gc.Regs.hp(Cs.E.r(x)), t, Cs.fine.row(x, fine), up))) : Gc.Le(Cs.E.top(x), t)}
+  ([a, b, Nt.Wd.adr{t}, Nt.Wd.num{j}, Nt.Wd.num{0n}], (ok, (Sl2.St(x, h, o), (kids.args(m, r, g, ls, a, b, Nt.Wd.adr{t}, j, {==}, next.does(x, fine, h, m, b, ls, now), {==}, Bk.count.exp(m, r, g, ls, Rt.L(5n), c, j, ec, {==})),
+    (Kd.kids.run(ns, q, bs, cs, xs, m, r, g, Cs.E.e(x), t, Nt.Wd.num{0n}, Cs.E.a(x), Cs.E.c(x), Cs.E.end(x), Cs.fine.place(x, fine), Cs.E.v(x), Cs.E.cd(x), Cs.E.bl(x), Cs.E.sl(x), Cs.E.fs(x), kl, row.of(x, fine, m, Fs.Plus(bs, Rb.Names(ns, cs)), at, row),
+        (%at : Kd.After(_, Cs.E.e(x), t); K.le.trans(Nat.add(Cs.E.words(x), Cs.E.e(x)), Gc.Regs.hp(Cs.E.r(x)), t, Cs.fine.row(x, fine), up)), top, tb, (%Equal.sym(Nat, Nat.add(j, t), h, eh) : Gc.Le(1n+_, Cs.E.end(x)); hl), steps),
+      get.does(x, fine, fr, h, o, row3, Rb.End(ns, bs), lb, ys, Equal.trans(Fs.Bytes(), Cs.E.all(x), Fs.Plus(bs, Rb.Names(ns, cs)), Fs.Plus(Rb.End(ns, bs), cs), at, Equal.sym(Fs.Bytes(), Fs.Plus(Rb.End(ns, bs), cs), Fs.Plus(bs, Rb.Names(ns, cs)), Rb.end.is(ns, bs, cs))), Bk.TC(x), Cm.Exp.next(), q,
+        K.le.trans(5n, Nat.add(j, 6n), q, K.le.trans(5n, 6n, Nat.add(j, 6n), {==}, L.le.up(j, 6n)), steps), Nt.Wds.snoc(ls, ok), {==}, next.does(x, fine, h, o, Nt.Wd.num{By.len(Rb.End(ns, bs))}, Nt.Wds.snoc(ls, ok), kids.place(ns, bs, xs, m, t)), z, d))))))
+
+# What the law reads
+# ------------------
+
+def read.none(ss: Sr.Slices(), +ns: B.Names, +g: Pr.Blocks(), -d: Data, h: {Pr.Slices.read(ss, ns, None{}) == Some{g} : Maybe<&2, Pr.Blocks()>}) -> d:
+  match ss h:
+    case Nil{} e: K.none.some(Pr.Blocks(), d, g, e)
+    case Con{Pr.Slice{_, _, _}, _} e: K.none.some(Pr.Blocks(), d, g, e)
+
+# the values vs of the children, and the item i of the block
+def Reads(+ns: B.Names, +got: Pr.Blocks(), +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +rest: Sr.Slices(), +got2: Pr.Blocks()) -> Data:
+  Hp.Ex(B.Vals(), vs => Hp.Ex(B.Item, i => Gc.And({Pr.Blocks.values(got, kids) == Some{vs} : Maybe<&2, B.Vals()>}, Gc.And({B.Body.is(ns, vs, body) == Some{i} : Maybe<&2, B.Item>},
+    {Pr.Slices.read(rest, ns, Some{Pr.Table.put(~B.Item, got, cell, i)}) == Some{got2} : Maybe<&2, Pr.Blocks()>}))))
+
+def reads.item(o: Maybe<&2, B.Item>, +ns: B.Names, +got: Pr.Blocks(), +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +rest: Sr.Slices(), +got2: Pr.Blocks(), +vs: B.Vals(), +ev: {Pr.Blocks.values(got, kids) == Some{vs} : Maybe<&2, B.Vals()>}, +eo: {B.Body.is(ns, vs, body) == o : Maybe<&2, B.Item>},
+  h: {Pr.Slices.read(rest, ns, Maybe.map(&2, B.Item, Pr.Blocks(), x => Pr.Table.put(~B.Item, got, cell, x), o)) == Some{got2} : Maybe<&2, Pr.Blocks()>}) -> Reads(ns, got, cell, kids, body, rest, got2):
+  match o eo h:
+    case None{} _ e: read.none(rest, ns, got2, Reads(ns, got, cell, kids, body, rest, got2), e)
+    case Some{+i} eo e: (vs, (i, (ev, (eo, e))))
+
+def reads.vals(v: Maybe<&2, B.Vals()>, +ns: B.Names, +got: Pr.Blocks(), +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +rest: Sr.Slices(), +got2: Pr.Blocks(), +ev: {Pr.Blocks.values(got, kids) == v : Maybe<&2, B.Vals()>},
+  h: {Pr.Slices.read(rest, ns, Maybe.map(&2, B.Item, Pr.Blocks(), x => Pr.Table.put(~B.Item, got, cell, x), Maybe.bind(&2, B.Vals(), B.Item, v, vs => Maybe.bind(&2, Fs.Bytes(), B.Item, Some{body}, b => B.Body.is(ns, vs, b))))) == Some{got2} : Maybe<&2, Pr.Blocks()>}) -> Reads(ns, got, cell, kids, body, rest, got2):
+  match v ev h:
+    case None{} _ e: read.none(rest, ns, got2, Reads(ns, got, cell, kids, body, rest, got2), e)
+    case Some{+vs} +ev e: reads.item(B.Body.is(ns, vs, body), ns, got, cell, kids, body, rest, got2, vs, ev, {==}, e)
+
+def reads(+ns: B.Names, +got: Pr.Blocks(), +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +rest: Sr.Slices(), +got2: Pr.Blocks(), h: {Pr.Slices.read(Con{Pr.Slice{cell, kids, body}, rest}, ns, Some{got}) == Some{got2} : Maybe<&2, Pr.Blocks()>}) -> Reads(ns, got, cell, kids, body, rest, got2):
+  reads.vals(Pr.Blocks.values(got, kids), ns, got, cell, kids, body, rest, got2, {==}, h)
+
+# How long
+# --------
+
+# all: the row; it is pre and then so many bytes
+def rest.le(+x: Cs.Env, +pre: Fs.Bytes(), +ys: Fs.Bytes(), +e: {Cs.E.all(x) == Fs.Plus(pre, ys) : Fs.Bytes()}) -> Gc.Le(By.len(ys), By.len(Cs.E.all(x))):
+  %Equal.sym(Fs.Bytes(), Cs.E.all(x), Fs.Plus(pre, ys), e) : Gc.Le(By.len(ys), By.len(_))
+  %Equal.sym(Nat, By.len(Fs.Plus(pre, ys)), Nat.add(By.len(pre), By.len(ys)), K.len.app(Word(8n), pre, ys)) : Gc.Le(By.len(ys), _)
+  L.le.up(By.len(pre), By.len(ys))
+
+def count.is(+x: Cs.Env, +fine: Cs.Env.fine(x), +n: Nat, +le: Gc.Le(n, By.len(Cs.E.all(x)))) -> {U32.to_nat(Sr.Count(n)) == n : Nat}:
+  U.to.from(n, Sr.short.le(n, Cs.E.all(x), le, Sr.room.short(Cs.E.all(x), Cs.E.e(x), Cs.E.end(x), Cs.E.g(x), Cs.fine.room(x, fine))))
+
+def Row3(+body: Fs.Bytes(), +zs: Fs.Bytes()) -> Fs.Bytes():
+  Rb.Name(Sr.Count(By.len(body)), Fs.Plus(body, zs))
+
+def Row1(+kids: List<&2, U32>, +body: Fs.Bytes(), +zs: Fs.Bytes()) -> Fs.Bytes():
+  Rb.Name(Sr.Count(Ev.len(kids)), Rb.Names(kids, Row3(body, zs)))
+
+# a slice has more bytes than it has children and words
+def slice.long(+cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +zs: Fs.Bytes()) -> Gc.Le(1n+Nat.add(Ev.len(kids), Nat.add(By.len(body), By.len(zs))), By.len(Rb.Name(cell, Row1(kids, body, zs)))):
+  +y3 = Row3(body, zs)
+  +y1 = Row1(kids, body, zs)
+  +j = Ev.len(kids)
+  +l = Nat.add(By.len(body), By.len(zs))
+  +a = {(%K.len.app(Word(8n), body, zs) : Gc.Le(_, By.len(y3)); Sr.put.le(U32.to_nat(Sr.Count(By.len(body))), Fs.Plus(body, zs))) : Gc.Le(l, By.len(y3))}
+  +b = {K.le.trans(Nat.add(j, By.len(y3)), By.len(Rb.Names(kids, y3)), By.len(y1), Sr.names.le(kids, y3), Sr.put.le(U32.to_nat(Sr.Count(j)), Rb.Names(kids, y3))) : Gc.Le(Nat.add(j, By.len(y3)), By.len(y1))}
+  K.le.trans(1n+Nat.add(j, l), 1n+By.len(y1), By.len(Rb.Name(cell, y1)), K.le.trans(Nat.add(j, l), Nat.add(j, By.len(y3)), By.len(y1), L.le.both(j, j, l, By.len(y3), K.le.refl(j), a), b), Sr.put.some(U32.to_nat(cell), y1))
