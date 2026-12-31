@@ -60,6 +60,9 @@ def tr(n,p):
         p=p.replace('Nt.Wd.fn(wg)), Nv.Wds.length(ws_args), _ => Ho.tail(p, g,','Nt.Wd.fn(wg)), Nv.Wds.length(ws_args), _ => Ho.tail(p, Ho.Name(Nt.Wd.fn(wg)),').replace('z => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), z), Nv.Wds.length(ws_args), _ => Ho.tail(p, g,','+z => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), z), Nv.Wds.length(ws_args), _ => Ho.tail(p, Ho.Name(z),')
     if n in ('exec.jump.arity','exec.goto.arity'): p=jump_true(n,p)
     if n=='exec.ins': p=ins_fix(p)
+    # the steps of Native are the same before and after each part but a jump
+    if n in ('out.lift_ex','out.lift'): p=p.replace('  +hmore: L.Le(nf, Nat.add(k1, nf2)),','  +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat},').replace('hmore, Gw.','hmore, enf, Gw.')
+    if n in ('out.lift_grow','step5.to_out','exec.fix.true','exec.fix.false.arity'): p=re.sub(r'(Unit\{\}, \{==\}\),)(\s+(?:hgr1, ho1, erun|erun,|\+oks => Equal\.trans\(Nt\.Res, InsRun\(nf, Nt\.Ins\.fix|_ => \{==\}, sub_rem))',r'\1 {==},\2',p)
     if n=='out.lift_ex': p=lift4(p)
     if n=='out.chain_fix.ret_check': p=ret_check(p)
     if n in ('out.chain_fix','exec.fix.false.arity'): p=nodat(p)

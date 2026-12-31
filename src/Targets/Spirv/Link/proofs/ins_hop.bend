@@ -3,7 +3,7 @@
 #
 # As ./ins.bend, for the function that a lane runs. Nobody is known below it (Low), so it does not return. The run of Native is that of ../../../../Compiler/Native/proofs/hop.bend: it ends where the function goes on with another one,
 # or with its last word. Then the machine is before the first instruction of the other function (Comes), or before the return with this word (Before). A call inside comes back, and ./ins.bend says all of it.
-# LAW exec.ins. The text of the instructions is that of ./ins.bend.
+# FACT exec.ins. The text of the instructions is that of ./ins.bend.
 
 import Base
 import ../../../../Shared/proofs/max.bend as Mx
@@ -117,13 +117,13 @@ def There.at(n: Nat, +ws: List<&2, Nt.Wd>, +ev: I.Env, +st: I.St, +m: Mm.Buffers
     case 1n+_:
       There.fun(ws, ev, st, m, gs, c)
 
-# a function that comes has fewer steps left: each one that is spent took a step of the machine
+# a function that comes has one step less, and it took a step of the machine
 def Spent.at(n: Nat, +nf: Nat, +k: Nat) -> Data:
   match n:
     case 0n:
       Unit
     case 1n+(+p):
-      L.Le(nf, Nat.add(k, p))
+      K.P2({nf == 1n+p : Nat}, L.Le(nf, Nat.add(k, p)))
 
 def Spent(w: Nt.Wd, +nf: Nat, +k: Nat) -> Data:
   match w:
@@ -132,17 +132,18 @@ def Spent(w: Nt.Wd, +nf: Nat, +k: Nat) -> Data:
     case _:
       Unit
 
-def spent.add.at(n: Nat, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf, Nat.add(k1, nf2)), h: Spent.at(n, nf2, k2)) -> Spent.at(n, nf, Nat.add(k1, k2)):
+def spent.add.at(n: Nat, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat}, h: Spent.at(n, nf2, k2)) -> Spent.at(n, nf, Nat.add(k1, k2)):
   match n:
     case 0n:
       Unit{}
     case 1n+(+p):
-      Li.le([nf, k1, nf2, k2, p], [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}], Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{3n}}, Li.E.v{4n}}, (hmore, (h, Unit{})), {==})
+      (e, h2) = h
+      (Equal.trans(Nat, nf, nf2, 1n+p, enf, e), Li.le([nf, k1, nf2, k2, p], [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}], Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{3n}}, Li.E.v{4n}}, (hmore, (h2, Unit{})), {==}))
 
-def spent.add(w: Nt.Wd, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf, Nat.add(k1, nf2)), h: Spent(w, nf2, k2)) -> Spent(w, nf, Nat.add(k1, k2)):
+def spent.add(w: Nt.Wd, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat}, h: Spent(w, nf2, k2)) -> Spent(w, nf, Nat.add(k1, k2)):
   match w:
     case Nt.Wd.flat{_, +n}:
-      spent.add.at(n, nf, nf2, k1, k2, hmore, h)
+      spent.add.at(n, nf, nf2, k1, k2, hmore, enf, h)
     case Nt.Wd.ptr{_, _, _, _}:
       Unit{}
     case Nt.Wd.ctor{_}:
@@ -420,7 +421,7 @@ def out.lift_ex(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: I.Env
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
   +st: I.St, +st2: I.St, +mc: I.Mch, +k1: Nat, +m1: Mm.Buffers, +gs1: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
   +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(I.Mch.m(mc), m1),
-  +hmore: L.Le(nf, Nat.add(k1, nf2)),
+  +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat},
   +hgr1: Gw.GrantsKept(I.Mch.gs(mc), gs1), +ho1: Ss.OpenAllTrue(I.Mch.gs(mc), oks1),
   erun: @+tail: List<&2, Bool> ->
     {HopRun(nf, body, vs, st, ev, List.append(&2, Bool, oks1, tail)) == HopRun(nf2, body2, vs2, st2, ev, tail) : Nt.Res},
@@ -453,7 +454,7 @@ def out.lift_ex(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: I.Env
           (Ss.grants.kept.trans(I.Mch.gs(mc), gs1, gs2, hgr1, hgr2),
            (Ss.open_all_true.app(I.Mch.gs(mc), gs1, oks1, oks2, hgr1, ho1, ho2),
             (I.same3.trans(I.Mch.m(mc), m1, m2, s3_2, s3_1),
-             (spent.add(w_out, nf, nf2, k1, k2, hmore, hs2), (%Equal.sym(Md.Cfg, Sure.Steps(Nat.add(k1, k2), I.Mch.cfg(mc), I.Env.most(ev)),
+             (spent.add(w_out, nf, nf2, k1, k2, hmore, enf, hs2), (%Equal.sym(Md.Cfg, Sure.Steps(Nat.add(k1, k2), I.Mch.cfg(mc), I.Env.most(ev)),
                 Sure.Steps(k2, Sure.Steps(k1, I.Mch.cfg(mc), I.Env.most(ev)), I.Env.most(ev)), Hs.steps.add(k1, k2, I.Mch.cfg(mc), I.Env.most(ev))) :
                 There(w_out, ev, I.St{ws3, gs_r3, pg3}, m2, gs2, _);
               ht2)))))),
@@ -471,12 +472,12 @@ def out.lift(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: I.Env, +
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
   +st: I.St, +st2: I.St, +mc: I.Mch, +k1: Nat, +m1: Mm.Buffers,
   +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(I.Mch.m(mc), m1),
-  +hmore: L.Le(nf, Nat.add(k1, nf2)),
+  +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat},
   erun: @+oks: List<&2, Bool> -> {HopRun(nf, body, vs, st, ev, oks) == HopRun(nf2, body2, vs2, st2, ev, oks) : Nt.Res},
   sub: ExecOut(b2, nf2, ev, cl, body2, vs2, st2, I.Mch.step0(mc, ev, k1, m1))) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   out.lift_ex(b1, b2, bound, nf, nf2, ev, cl, body, body2, vs, vs2, st, st2, mc, k1, m1, I.Mch.gs(mc), Nil{},
-    hle, hk1, s3_1, hmore, Gw.grants.kept.same(I.Mch.gs(mc)), Ss.open_all_true.nil(I.Mch.gs(mc)), erun, sub)
+    hle, hk1, s3_1, hmore, enf, Gw.grants.kept.same(I.Mch.gs(mc)), Ss.open_all_true.nil(I.Mch.gs(mc)), erun, sub)
 
 def out.lift_grow(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Cal,
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
@@ -487,7 +488,7 @@ def out.lift_grow(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Ca
   sub: ExecOut(b2, nf, ev, cl, body2, vs2, st2, I.Mch.step(mc, ev, k1, m1, gs1))) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   out.lift_ex(b1, b2, bound, nf, nf, ev, cl, body, body2, vs, vs2, st, st2, mc, k1, m1, gs1, oks1,
-    hle, hk1, s3_1, Li.le([nf, k1], [], Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Unit{}, {==}), hgr1, ho1, erun, sub)
+    hle, hk1, s3_1, Li.le([nf, k1], [], Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Unit{}, {==}), {==}, hgr1, ho1, erun, sub)
 
 def out.chain_call(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: I.Env, +cl: Cal, +bank: Bool,
   +body: Nt.Ins, +body_f: Nt.Ins, +d_ins: Nt.Ins,
@@ -750,7 +751,7 @@ def step5.to_out(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Cal
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   (+k1, (+m1, (+pc1, (+kc1, (+hk1, (+s3_1, (hb1, (hsi1, at1)))))))) = st5
   out.lift(b1, b2, bound, nf, nf, ev, cl, body, body2, vs, vs2, st, st2, mc, k1, m1, hle, hk1, s3_1,
-    Li.le([nf, k1], [], Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Unit{}, {==}), erun,
+    Li.le([nf, k1], [], Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Unit{}, {==}), {==}, erun,
     go(k1)(m1)(pc1)(kc1)(s3_1)(hb1)(hsi1)(at1))
 
 def ins.run.let(nf: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) ->
@@ -2048,7 +2049,7 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
                   AtF(ev, cl, bank, I.Mch{_, m_g, I.Mch.gs(mc)}, pc_g); at_g)
               out.lift(b1, I.InsBound(nf, d_ins, I.Env.fs(ev)), I.InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, I.Env.fs(ev)), nf, nf, ev, cl,
                 Nt.Ins.fix{o, x, y, a, u, es, d_ins}, d_ins, vs, vs2, st, st, mc, k_all, m_g, hle, hk_all, s3_all,
-                Li.le([nf, k_all], [], Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Unit{}, {==}),
+                Li.le([nf, k_all], [], Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Unit{}, {==}), {==},
                 +oks => Equal.trans(Nt.Res, HopRun(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, ev, oks),
                   Nt.Res.word(I.ExpRun(a, vs, st), w => HopRun(nf, d_ins, Nt.Wds.snoc(vs, w), st, ev, oks)),
                   HopRun(nf, d_ins, vs2, st, ev, oks), ins.run.fix.true(nf, o, x, y, a, u, es, d_ins, vs, st, ev, oks, et_st),
@@ -2183,7 +2184,7 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
               out.lift(bt, b_rem, I.InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, I.Env.fs(ev)), 1n+p, 1n+p, ev, cl,
                 Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, vs, st, st, mc, k_t, m_t,
                 K.le.refl(I.InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, I.Env.fs(ev))), hk_t, s3_t,
-                Li.le([k_t, p], [], Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Unit{}, {==}),
+                Li.le([k_t, p], [], Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Unit{}, {==}), {==},
                 _ => {==}, sub_rem)))
 
 def exec.fix.false.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
@@ -2425,7 +2426,7 @@ def exec.jump.arity(ok: Bool, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.
                     Nt.Fun.find(I.Env.fs(ev), f), Some{Nt.Fun{f0, ar, body_f}}, hfind),
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), _ => Ho.tail(p, f, ws_args, I.St.nt(st, ev, oks))),
                     Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
-                Ct.le.add(1n, k1, p, p, hge1, K.le.refl(p)), (Bool.not(bank), (at_f, (hpl_f, (hsi_1, at_1)))))))
+                ({==}, Ct.le.add(1n, k1, p, p, hge1, K.le.refl(p))), (Bool.not(bank), (at_f, (hpl_f, (hsi_1, at_1)))))))
 
 def exec.jump.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +ev: I.Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +pc: U32, +kc: U32, +d: Nat,
@@ -2588,7 +2589,7 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
                     Nt.Fun.find(I.Env.fs(ev), g), Some{Nt.Fun{f0, ar, body_g}}, hfind),
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.goto.if(k, body_g, _ => Ho.tail(p, g, ws_args, I.St.nt(st, ev, oks))),
                     Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
-                Ct.le.add(1n, k1, p, p, hge1, K.le.refl(p)), (Bool.not(bank), (at_g, (hpl_g, (hsi_1, at_1)))))))
+                ({==}, Ct.le.add(1n, k1, p, p, hge1, K.le.refl(p))), (Bool.not(bank), (at_g, (hpl_g, (hsi_1, at_1)))))))
 
 def exec.goto.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +wg: Nt.Wd, +g: Nt.Fn,

@@ -204,6 +204,7 @@ import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
 import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
 import ./Targets/Spirv/Link/proofs/lane_floor.bend as LaneFloor
 import ./Targets/Spirv/Link/proofs/ins_hop.bend as LaneHop
+import ./Targets/Spirv/Link/proofs/ins_walk.bend as LaneWalk
 import ./Targets/Spirv/Build/proofs/lanes_enter_law.bend as LanesEnterLaw
 import ./Targets/Spirv/Build/proofs/lanes_enter_top.bend as LanesEnterTop
 import ./Targets/Spirv/Build/proofs/lanes_enter_real.bend as LanesEnterReal

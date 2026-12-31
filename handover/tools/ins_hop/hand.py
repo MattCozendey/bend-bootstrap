@@ -3,7 +3,7 @@ HEAD='''# From a call of a lane to the next function
 #
 # As ./ins.bend, for the function that a lane runs. Nobody is known below it (Low), so it does not return. The run of Native is that of ../../../../Compiler/Native/proofs/hop.bend: it ends where the function goes on with another one,
 # or with its last word. Then the machine is before the first instruction of the other function (Comes), or before the return with this word (Before). A call inside comes back, and ./ins.bend says all of it.
-# LAW exec.ins. The text of the instructions is that of ./ins.bend.
+# FACT exec.ins. The text of the instructions is that of ./ins.bend.
 
 '''
 AT=lambda bank,pc,gs='gs',c='c',m='m':f'''Aw.At({c}, {m}, {pc}, U32.from_nat(Fr.Fp(1n, Env.top(ev), {bank})), U32.from_nat(Fr.Alt(1n, Env.top(ev), {bank})), 1, Env.two(ev), 4294967295, {gs}, Env.xs(ev), Env.qs(ev))'''
@@ -63,13 +63,13 @@ def There.at(n: Nat, +ws: List<&2, Nt.Wd>, +ev: Env, +st: St, +m: Mm.Buffers, +g
     case 1n+_:
       There.fun(ws, ev, st, m, gs, c)
 
-# a function that comes has fewer steps left: each one that is spent took a step of the machine
+# a function that comes has one step less, and it took a step of the machine
 def Spent.at(n: Nat, +nf: Nat, +k: Nat) -> Data:
   match n:
     case 0n:
       Unit
     case 1n+(+p):
-      L.Le(nf, Nat.add(k, p))
+      K.P2({nf == 1n+p : Nat}, L.Le(nf, Nat.add(k, p)))
 
 def Spent(w: Nt.Wd, +nf: Nat, +k: Nat) -> Data:
   match w:
@@ -78,17 +78,18 @@ def Spent(w: Nt.Wd, +nf: Nat, +k: Nat) -> Data:
     case _:
       Unit
 
-def spent.add.at(n: Nat, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf, Nat.add(k1, nf2)), h: Spent.at(n, nf2, k2)) -> Spent.at(n, nf, Nat.add(k1, k2)):
+def spent.add.at(n: Nat, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat}, h: Spent.at(n, nf2, k2)) -> Spent.at(n, nf, Nat.add(k1, k2)):
   match n:
     case 0n:
       Unit{}
     case 1n+(+p):
-      Li.le([nf, k1, nf2, k2, p], [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}], Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{3n}}, Li.E.v{4n}}, (hmore, (h, Unit{})), {==})
+      (e, h2) = h
+      (Equal.trans(Nat, nf, nf2, 1n+p, enf, e), Li.le([nf, k1, nf2, k2, p], [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}], Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{3n}}, Li.E.v{4n}}, (hmore, (h2, Unit{})), {==}))
 
-def spent.add(w: Nt.Wd, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf, Nat.add(k1, nf2)), h: Spent(w, nf2, k2)) -> Spent(w, nf, Nat.add(k1, k2)):
+def spent.add(w: Nt.Wd, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat}, h: Spent(w, nf2, k2)) -> Spent(w, nf, Nat.add(k1, k2)):
   match w:
     case Nt.Wd.flat{_, +n}:
-      spent.add.at(n, nf, nf2, k1, k2, hmore, h)
+      spent.add.at(n, nf, nf2, k1, k2, hmore, enf, h)
     case Nt.Wd.ptr{_, _, _, _}:
       Unit{}
     case Nt.Wd.ctor{_}:
@@ -314,7 +315,7 @@ def jump_true(n,p):
     return p[:i]+f'''              out.end({b1}, InsBound(1n+p, {I_}, Env.fs(ev)), 1n+p, ev, cl, {I_}, vs, st, mc, Nt.Wd.flat{{Con{{Nt.Wd.fun{{{F}}}, ws_args}}, 1n+p}}, k1, m1,
                 {hle}, hk1, s3_1,
 {er},
-                Ct.le.add(1n, k1, p, p, hge1, K.le.refl(p)), (Bool.not(bank), ({at}, ({hpl}, (hsi_1, at_1)))))))
+                ({{==}}, Ct.le.add(1n, k1, p, p, hge1, K.le.refl(p))), (Bool.not(bank), ({at}, ({hpl}, (hsi_1, at_1)))))))
 '''
 def ins_fix(p):
     # callee
@@ -334,7 +335,7 @@ def lift4(p):
     q=p[i:]
     q=q.replace('Tuple{s3_2, Tuple{hsi2, at2}}','Tuple{s3_2, Tuple{hs2, ht2}}')
     a=q.index('             (hsi2,\n'); b=q.index('at2))))),')
-    q=q[:a]+'''             (spent.add(w_out, nf, nf2, k1, k2, hmore, hs2), (%Equal.sym(Md.Cfg, Sure.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
+    q=q[:a]+'''             (spent.add(w_out, nf, nf2, k1, k2, hmore, enf, hs2), (%Equal.sym(Md.Cfg, Sure.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
                 Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev))) :
                 There(w_out, ev, St{ws3, gs_r3, pg3}, m2, gs2, _);
               ht2)))))),'''+q[b+len('at2))))),'):]
