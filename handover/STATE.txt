@@ -5,6 +5,7 @@ GOAL
 DONE (small books of the solver, 0 refused each)
  The rule is Hk.Wd(w, ks, max, n9) of kept_here.bend: Rule{lo 0, seen = bottom frame + shown cells ks, off = [words 1 .. w-1, the 1+n9 words from the end of the piece on], shut = ks, forks None}. The word 0 is free: an end without memory stores it.
  lanes_kept.bend 11867, FACT kept: Block.law with Goes.kept to the same d (Is.next here) and with Ends.kept at each end (Ends.last: or the function takes another number of words). The texts are those of wip/turnsend lanes_turns.bend.
+ lanes_shut.bend 422, FACT shut: Shut(N.Lane.others(l, y, cs), Lk.Rule(n9, x, p)) == True{}, from Bl.Where.is. So that rule may stand for q in Nexts.all and Quits.all of Turns.law.
  seen_law/lane_law.bend 11723: open.law, Goal = Block.law where each run keeps Wd: its Is.next has Pc.Passes (checked_passes.bend) for the same d, j, o2, us, k; its ends speak of the checked run. This is Goes.kept and Ends.kept in content.
  kept_here 1030, kept_ends 1206, seen_far/plain_lane_enter 5486 (entry), seen_col/plain_lane_enter 5249 (collector), seen/sim_block 7822 (blocks), wide_seen 1014, low_seen 947, own_seen 1898, checked_more 635, checked_leg 579, checked_pass 653, checked_high 626.
  Every def of seen/, seen_col/, seen_far/, seen_law/ is in a judged book. JUDGED WITH THREE FILES OF wip/codec 7716688ff in place of those of the base: Compiler/Runtime/proofs/lane_collected.bend, lane_room.bend and lane_start.bend here.
@@ -12,13 +13,12 @@ DONE (small books of the solver, 0 refused each)
  handover/turn-reads.patch (for the owner of may.bend) and Machine/proofs/cut.bend 511, host/may_walk 608, host/cut_walk 814: no turn reads the words 0, 2, 6-15 of control.
 OPEN
  1. The same on lanesflow's new Block.law with Next.call and Next.end (wip/lanesflow 0f5f6b38b), for the SAME d: Nexts.all of lanes_turns.bend needs both.
- 2. Shut(ps, Wd): the rule lets no word of N.Lane.others be written (the other lanes' places are behind the piece or in ks).
- 3. Touch.law: control words with turnsend (wip/turnsend b09a9bc87 has the memory words of a whole turn that keeps a rule).
+ 2. Touch.law: control words with turnsend (wip/turnsend b09a9bc87 has the memory words of a whole turn that keeps a rule).
 NEXT
- 1. lanes_kept.bend: a lemma shut, Sy.Shut(N.Lane.others(l, y, cs), Rule(n9, x, p)) == True{}, from Bl.Where.is (the notes and shown cells are ks, the spans of the other lanes are behind the piece or in ks).
- 2. For OPEN 1: run seen_col.py far on the new lane_enter.bend with goes.came kept plain (arguments of lane_comes.bend stay plain, `eq` made plain by checked_same leg); in the new lane_law keep Leg.run of a leg plain and use
+ 1. For OPEN 1: run seen_col.py far on the new lane_enter.bend with goes.came kept plain (arguments of lane_comes.bend stay plain, `eq` made plain by checked_same leg); in the new lane_law keep Leg.run of a leg plain and use
     "Flow is wrong, or the checked leg is the plain leg" (from seen/ with kept_ends round.up) at rt.law and bl.law.
 TRAPS
+ lanes_since, lanes_walk_forks, lanes_walk_quiet and heads_turn are gone: nothing used them, and they did not fit the base (commit before: 5ecb3f79b).
  Do not weaken the rule by lo = w: the end without memory stores the word 0. shut must have ks: shown cells lie inside the piece, and N.Lane.others has them.
  Two laws with their own "there is a d" cannot be joined afterwards (fuel 3n + j leaves two places): one body must give both.
  checked_passes.bend here is the unchanged copy of wip/turnsend. Never edit the generated folders by hand: the makers are in handover/inside.
