@@ -40,7 +40,7 @@ def Premises(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +v: Mm.Buf
 # STATEMENT. The variables after it are those of Lo.End.sets over those that the first part gives (De.Met)
 def Goal(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +m: U32, {fp}, {hs}) -> Data:
   Hp.Ex(Lo.End, e => Hp.Ex(Nat, k => Hp.Ex(Mm.Buffers, cs => Gc.And({{Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs) == T.Code(De.Rest(), n, L.Puts(V.Un(Lo.End.sets(e), {AR}), {MET}), cs) : Maybe<&2, Me.St>}},
-    Gc.And(Nr.Near(k, {AR}, 0, Lo.End.words(e), bs, cs), Gc.And(Lo.Common(two, bs, cs, Lo.End.mode(e, m)), Lo.End.says(e, n, {MET}, two, bs, cs, m, t2, u0, fl, fh)))))))
+    Gc.And(Gc.And({{T.Code(G.Owner.start(), n, {MET}, bs) == Some{{Me.St{{L.Puts(V.Un(Lo.End.sets(e), {AR}), {MET}), cs}}}} : Maybe<&2, Me.St>}}, Nr.Near(k, {AR}, 0, Lo.End.words(e), bs, cs)), Gc.And(Lo.Common(two, bs, cs, Lo.End.mode(e, m)), Lo.End.says(e, n, {MET}, two, bs, cs, m, t2, u0, fl, fh)))))))
 
 def Law() -> Type:
   @+n: U32 -> @+vs: List<&2, U32> -> @+two: Nat -> @+bs: Mm.Buffers -> @+v: Mm.Buffers -> @+m: U32 -> @+cl: U32 -> @+t2: U32 -> @+u0: U32 -> @+fl: U32 -> @+fh: U32 -> @+w: U32 -> @{hs.replace(", "," -> @").replace("b: Bool","b: Bool")} -> Premises(n, vs, two, bs, v, m, cl, {fa}, {ha}) -> Goal(n, vs, two, bs, m, {fa}, {ha})
@@ -82,10 +82,10 @@ def still(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +v: Mm.Buffer
 
 def ends(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +m: U32, {fp}, {hs}, +e1: {{Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs) == T.Goes(T.Code(G.Owner.start(), n, {MET}, bs), De.Rest(), n) : Maybe<&2, Me.St>}}, h: Lo.Goal(n, {MET}, two, bs, m, t2, u0, fl, fh)) -> Goal(n, vs, two, bs, m, {fa}, {ha}):
   match h:
-    case (+e, (+k, (+cs, (+run, rest)))):
+    case (+e, (+k, (+cs, (+run, (near, rest))))):
       +ws = {{L.Puts(V.Un(Lo.End.sets(e), {AR}), {MET}) : List<&2, U32>}}
       (e, (k, (cs, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), T.Goes(T.Code(G.Owner.start(), n, {MET}, bs), De.Rest(), n), T.Code(De.Rest(), n, ws, cs), e1,
-        Equal.cong(Maybe<&2, Me.St>, Maybe<&2, Me.St>, q => T.Goes(q, De.Rest(), n), T.Code(G.Owner.start(), n, {MET}, bs), Some{{Me.St{{ws, cs}}}}, run)), rest))))
+        Equal.cong(Maybe<&2, Me.St>, Maybe<&2, Me.St>, q => T.Goes(q, De.Rest(), n), T.Code(G.Owner.start(), n, {MET}, bs), Some{{Me.St{{ws, cs}}}}, run)), ((run, near), rest)))))
 
 def by(+sm: Sw.Small(two), h: Unit) -> Unit:
   h
