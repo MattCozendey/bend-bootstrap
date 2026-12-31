@@ -180,12 +180,12 @@ def Stay(ps: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>, +k: List<&2, Nt.Wd>) -> Dat
     case Con{Gc.Spot{+a, +n}, rest}:
       Gc.And({Hp.Mem.words(n, m, a) == Hp.Mem.words(n, k, a) : List<&2, Nt.Wd>}, Stay(rest, m, k))
 
-# where the lane l never writes: the words 0, 2 and 3, all that is shown, the notes, and what the others have. A record is a note too: its halves are words that no turn
+# where the lane l never writes: the bottom frame, all that is shown, the notes, and what the others have. A record is a note too: its halves are words that no turn
 # reads or writes, but those of the jumps that have to do with forks. The first lane may get more words at the end of its memory; those are in none of these places
 def Lane.others(+l: Nat, +y: Rt.Layout, c: S.Cells) -> List<&2, Gc.Spot>:
   match c:
     case S.Cells{_, +shown, +notes, +ss}:
-      Con{Gc.Spot{0n, 1n}, Con{Gc.Spot{2n, 2n}, List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, S.Spaces.spans(P.Lanes.less(ss, l), y)))}}
+      Con{Gc.Spot{2n, 2n}, List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, S.Spaces.spans(P.Lanes.less(ss, l), y)))}
 
 # as S.Call.at, with the marks of the headers in the memory
 def Call.at(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space) -> Data:
@@ -194,6 +194,11 @@ def Call.at(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, x: S.
       Hp.Ex(Bool, bank => Hp.Ex(U32, at => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Gc.And({sp == 1 : U32}, Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, {alt == Gr.U(Fr.Alt(1n, top, bank)) : U32})),
         Gc.And(Lr.Place.at(n, Ss.Call.fn(c), at), Gc.And({pc == U32.inc(at) : U32},
           Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws), Gc.And(Lw.Words(m, n, ms, v, 1, 0n), Gc.And(S.Space.at(n, v, s), Gc.And(S.Space.is_tight(s), S.Arrays.at(l, n, v, m, s))))))))))))
+
+def Prog.calls(g: Prog, +l: Nat, +c: Ss.Call, +x: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space) -> Data:
+  match g:
+    case Prog{_, +n, _, +top, _, +ms}:
+      Call.at(n, ms, top, l, c, x, v, cs, s)
 
 # as S.On, S.Noted.fine and S.Comes.above
 def On(+js: S.Frames(), +fs: S.Frames()) -> Data:

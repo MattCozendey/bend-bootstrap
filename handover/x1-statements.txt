@@ -44,3 +44,6 @@ A REAL STATE: lanes_real_now.bend computes N.State, M.Fits and M.Answered for 4 
  It has no offer, no helper at work, no value that was said and no stop. So those clauses are not shown to hold together yet.
 NOT IN THE TEXT YET: the ground of stop (5990bb6d), where nobody writes before the turn ends.
 OPEN: Lane.law, Alone.law, Open.law, Apart.law, Right. Rest.law is proven by lanesboard (width.bend, rests), and not joined with its form here.
+ 17 The law `block` holds only for a memory with the places of Rt.Layout and without shown cells. So no lane is joined with Flow by it. Stated for a lane: lanes_block.bend, Block.law. No owner.
+ 18 Link/proofs says the words of the memory by Lr.Is, where a header has no flags. Stated for a lane with flags: lanes_block.bend, Turns.law. No owner.
+THE SPLIT of Lane.law with owners: handover/lane-law-split.txt.
