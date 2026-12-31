@@ -1,7 +1,7 @@
 # What stays of the state: the boards, the banks and the numbers in control
 # =========================================================================
 #
-# UNFINISHED: Pages.law and Deal.law have no proof. See ./lanes_rest.bend: u and cs are before the turn of the lane l, w and cs2 after it.
+# UNFINISHED: Deal.law has no proof. See ./lanes_rest.bend: u and cs are before the turn of the lane l, w and cs2 after it.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -28,7 +28,7 @@ def Boards.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
     @+k: Nat -> @+b: U32 -> @+e: U32 -> @+ts: Re.Tasks() -> Gc.Le(k, 64n) -> S.Yes(U32.is_lt(b, 2)) -> N.Boards.now(k, u, N.Prog.two(g), b, e, ts) -> N.Boards.now(k, w, N.Prog.two(g), b, e, ts)
 
-# LAW, open. What the boards say of the pages, for the lanes from 1 to k: all before l, as l itself may get its space in this turn. p, n and c are the pieces that the first lane has
+# LAW. What the boards say of the pages, for the lanes from 1 to k: all before l, as l itself may get its space in this turn. p, n and c are the pieces that the first lane has
 def Pages.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
     @+k: Nat -> @+b: U32 -> @+e: U32 -> @+p: U32 -> @+n: U32 -> @+c: U32 -> @+m: U32 -> N.Pieces.are(u, N.Prog.two(g), m, p, n, c) -> N.Class.now(u, N.Prog.two(g)) -> Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)) -> S.Yes(U32.is_lt(b, 2)) -> N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c)
@@ -341,7 +341,10 @@ def pages.of(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +g
       +hi = under(i, l, hk)
       (page(g, l, rs, ls, gone, cs, u, w, cs2, i, b, e, m, p, n, c, hl, hb, hi, bf, st, a), pages.of(i, g, l, rs, ls, gone, cs, u, w, cs2, b, e, m, p, n, c, hl, hb, Inr{K.le.trans(1n+i, 2n+i, l, K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), hi)}, bf, st, r))
 
-def pages(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.miss(ls), +m: U32, +p: U32, +n: U32, +c: U32, +pa: N.Pieces.are(u, N.Prog.two(g), m, p, n, c), +cl: N.Class.now(u, N.Prog.two(g)), +k: Nat, +b: U32, +e: U32, +hk: Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)), +hb: S.Yes(U32.is_lt(b, 2)), h: N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c)) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c):
+def pages.all(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.miss(ls), +m: U32, +p: U32, +n: U32, +c: U32, +pa: N.Pieces.are(u, N.Prog.two(g), m, p, n, c), +cl: N.Class.now(u, N.Prog.two(g)), +k: Nat, +b: U32, +e: U32, +hk: Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)), +hb: S.Yes(U32.is_lt(b, 2)), h: N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c)) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c):
   match st:
     case Tuple{Tuple{+hl, _}, Tuple{_, Tuple{+cst, Tuple{Tuple{+gr, _}, _}}}}:
       pages.of(k, g, l, rs, ls, gone, cs, u, w, cs2, b, e, m, p, n, c, hl, hb, hk, ((cl, pa), (cst, gr)), Wo.pre(g, l, rs, ls, gone, cs, cs2, u, w, st, miss), h)
+
+def pages() -> Pages.law():
+  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +miss => +k => +b => +e => +p => +n => +c => +m => +pa => +cl => +hk => +hb => h => pages.all(g, l, rs, ls, gone, cs, u, w, cs2, st, miss, m, p, n, c, pa, cl, k, b, e, hk, hb, h)
