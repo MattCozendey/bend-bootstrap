@@ -41,7 +41,7 @@ def push(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +
   +k = put.keeps(c, m, new, old, p, w, lo, hi, room)
   push.of(c, h, m, new, old, st, v, w, live, keeps, room, hold, k,
     St.rest.off(c, [w], p, m, new, old, new, old, st, k, St.off.in([w], p, St.C.n(c), St.C.s(c), St.C.rows(c), St.C.a(c), lo, hi, St.row.stack(c)), St.off.in([w], p, St.C.n(c), St.C.s(c), St.C.kn(c), St.C.t(c), lo, hi, St.kid.stack(c)),
-      K.le.trans(30n, St.C.s(c), p, St.low.s(c), lo), Inr{K.le.refl(p)}, rest))
+      K.le.trans(St.Lo(c), St.C.s(c), p, St.min.ge(St.C.hp(c), St.C.s(c)), lo), Inr{K.le.refl(p)}, rest))
 
 def pop.stk(i: B.Item, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +s: Nat, h: St.Stk(Con{i, st}, m, new, old, s)) -> St.Stk(st, m, new, old, s):
   match i h:
@@ -102,7 +102,7 @@ def cell.of(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots()
   +o2 = Hp.Old.add(small, sp, old)
   (n2, (o2, (made, (((live, (Ah.keeps.trans(St.C.m0(c), St.C.new(c), St.C.old(c), m, new, old, Nt.Mem.put(ws, m, h), n2, o2, keeps, k), room.add(small, c, h, M.len(ws), new, old, spot.off(c, h, M.len(ws), lo, hi, St.heap.stack(c)), room))),
     St.rest.off(c, ws, h, m, new, old, n2, o2, st, k, St.off.in(ws, h, St.C.n(c), St.C.hp(c), St.C.rows(c), St.C.a(c), lo, hi, St.row.heap(c)), St.off.in(ws, h, St.C.n(c), St.C.hp(c), St.C.kn(c), St.C.t(c), lo, hi, St.kid.heap(c)),
-      K.le.trans(30n, St.C.hp(c), h, St.low.h(c), lo), stack.off(c, ws, h, St.Len(st), ll, lo, hi, St.heap.stack(c)), rest)), hold))))
+      K.le.trans(St.Lo(c), St.C.hp(c), h, St.min.le(St.C.hp(c), St.C.s(c)), lo), stack.off(c, ws, h, St.Len(st), ll, lo, hi, St.heap.stack(c)), rest)), hold))))
 
 # FACT: a new cell
 def cell(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +xs: Gc.Tree, +ll: Gc.Le(St.Len(st), St.C.n(c)), +lo: Gc.Le(St.C.hp(c), h), +hi: Gc.Le(Nat.add(M.len(ws), h), Nat.add(St.C.n(c), St.C.hp(c))), +hall: Ah.Holds.all(xs, m, new, old, ws), +shape: Hp.Cell.shape(t, ws), inv: St.Inv(c, h, m, new, old, st)) -> Celled(c, h, m, new, old, st, t, ws, xs):

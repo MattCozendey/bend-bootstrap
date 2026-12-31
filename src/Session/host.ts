@@ -21,9 +21,8 @@ export type Stop = { readonly isEnd: boolean; readonly bytes: Bytes };
 
 type Piece = { readonly kind: string; readonly index: number; readonly bytes: Bytes };
 
-// Keep payloads separate across a partial update. Copying their unchanged neighbors would
-// charge a small edit for functions that the server never sent.
-type Block = { readonly pieces: readonly Bytes[]; readonly chunks: readonly Bytes[] };
+// The pieces, and their bytes joined: getModule then joins few long parts after any number of edits.
+type Block = { readonly pieces: readonly Bytes[]; readonly bytes: Bytes };
 type Entry = readonly [number, Block];
 type Index = { readonly children?: readonly (Index | undefined)[]; readonly entry?: Entry };
 type Blocks = Iterable<Entry> & { readonly index: Index; readonly get: (key: number) => Block | undefined };
@@ -212,8 +211,7 @@ export const compile = (
     const index = [...changed].reduce((tree, [k, news]) => {
       const old = row.blocks.get(k)?.pieces ?? EMPTY_PIECES;
       const all = news.reduce((prior, { index, bytes }) => prior.with(index & MASK, bytes), old);
-      const chunks = old === EMPTY_PIECES ? [Buffer.concat(all)] : all;
-      return getChanged(tree, [k, { pieces: all, chunks }]);
+      return getChanged(tree, [k, { pieces: all, bytes: Buffer.concat(all) }]);
     }, row.blocks.index);
     return [kind, { ...row, count, blocks: getBlocks(index) }] as const;
   });
@@ -228,7 +226,7 @@ export const getModule = (pieces: Pieces): Bytes =>
         const block = blocks.get(k);
         if (!block) return [];
         const size = count - k * BLOCK;
-        return size < BLOCK ? block.pieces.slice(0, size) : block.chunks;
+        return size < BLOCK ? block.pieces.slice(0, size) : [block.bytes];
       }).flat(),
     ),
   );
