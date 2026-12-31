@@ -293,19 +293,24 @@ def Boot.rest(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: N
       Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
         Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))
 
+# what holds of each of two programs holds of the one that b picks. P and both programs are variables, so
+# that a checker does not write a program out to see what was picked
+def pick.of(-P: Cd.Out -> Data, b: Bool, -x: Cd.Out, -y: Cd.Out, p: P(x), q: P(y)) -> P(Bool.pick(Cd.Out, b, x, y)):
+  match b:
+    case True{}: p
+    case False{}: q
+
+def out.len.le(+o: Cd.Out, h: {Nat.is_le(1n+Rln.Out.w(o), Nms.n500()) == True{} : Bool}) -> {Nat.is_le(Rln.Body.len(Cd.Out.body(o, Lk.Fn.boot(), 0n)), Nms.n500()) == True{} : Bool}:
+  %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(o, Lk.Fn.boot(), 0n)), 1n+Rln.Out.w(o), Rln.out.body.len(o, Lk.Fn.boot(), 0n)) : {Nat.is_le(_, Nms.n500()) == True{} : Bool}
+  h
+
+def out.labs.none(+o: Cd.Out, h: {Rl.Out.labs(o) == 0n : Nat}) -> {Rl.Body.labs(Cd.Out.body(o, Lk.Fn.boot(), 0n)) == 0n : Nat}:
+  Equal.trans(Nat, Rl.Body.labs(Cd.Out.body(o, Lk.Fn.boot(), 0n)), Rl.Out.labs(o), 0n, Rl.out.body.labs(o, Lk.Fn.boot(), 0n), h)
+
 def boot.len.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +m: U32, +n: U32) ->
   {Nat.is_le(Rln.Body.len(Cd.Out.body(Bool.pick(Cd.Out, b, Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)), Nms.n500()) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)),
-        1n+Rln.Out.w(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6))),
-        Rln.out.body.len(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, Nms.n500()) == True{} : Bool}
-      {==}
-    case False{}:
-      %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Boot.rest(r0, r1, r2, r3, r4, r5, r6), Lk.Fn.boot(), 0n)),
-        1n+Rln.Out.w(Boot.rest(r0, r1, r2, r3, r4, r5, r6)),
-        Rln.out.body.len(Boot.rest(r0, r1, r2, r3, r4, r5, r6), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, Nms.n500()) == True{} : Bool}
-      {==}
+  pick.of(o => {Nat.is_le(Rln.Body.len(Cd.Out.body(o, Lk.Fn.boot(), 0n)), Nms.n500()) == True{} : Bool}, b, Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Boot.rest(r0, r1, r2, r3, r4, r5, r6),
+    out.len.le(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), {==}), out.len.le(Boot.rest(r0, r1, r2, r3, r4, r5, r6), {==}))
 
 def turn.len.le() -> {Nat.is_le(Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), Nms.n500()) == True{} : Bool}:
   %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), 1n+Rln.Out.w(Lk.Turn.out()),
@@ -414,9 +419,8 @@ def bodies.labs.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>) ->
 
 def boot.labs.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +m: U32, +n: U32) ->
   {Rl.Body.labs(Cd.Out.body(Bool.pick(Cd.Out, b, Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)) == 0n : Nat}:
-  match b:
-    case True{}: Rl.out.body.labs(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)
-    case False{}: Rl.out.body.labs(Boot.rest(r0, r1, r2, r3, r4, r5, r6), Lk.Fn.boot(), 0n)
+  pick.of(o => {Rl.Body.labs(Cd.Out.body(o, Lk.Fn.boot(), 0n)) == 0n : Nat}, b, Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Boot.rest(r0, r1, r2, r3, r4, r5, r6),
+    out.labs.none(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), {==}), out.labs.none(Boot.rest(r0, r1, r2, r3, r4, r5, r6), {==}))
 
 def boot.labs.eq(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +n: U32) ->
   {Rl.Body.labs(Cd.Out.body(Lk.Boot.out.of(Regs8(r0, r1, r2, r3, r4, r5, r6), n), Lk.Fn.boot(), 0n)) == 0n : Nat}:
@@ -698,7 +702,7 @@ def status.bytes.eq(+none: Bool) ->
     Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}), Sb.Locals.few()),
     Po.source.bytes.def(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}, Sb.Locals.few())) :
     {_ == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
-  status.bytes.subst(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), none, Se.runtime.eq(~Tune.layout()), status.bytes.at(Lk.Box{}, Tune.layout(), none))
+  status.bytes.subst(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), none, Se.runtime.eq.at(~Tune.layout(), Tune.layout(), {==}), status.bytes.at(Lk.Box{}, Tune.layout(), none))
 
 def Spb.program.status(none):
   status.bytes.eq(none)

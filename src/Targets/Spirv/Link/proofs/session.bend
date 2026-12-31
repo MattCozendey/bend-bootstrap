@@ -80,11 +80,20 @@ def le.add.r(+a: Nat, +b: Nat, +c: Nat, h: L.Le(a, b)) -> L.Le(a, Nat.add(b, c))
 def le.add.l(+a: Nat, +b: Nat, +c: Nat, h: L.Le(a, c)) -> L.Le(a, Nat.add(b, c)):
   K.le.trans(a, c, Nat.add(b, c), h, (%K.add.comm(c, b) : L.Le(c, _); K.le.add(c, b)))
 
+# the bound in its own words, so that a checker need not count the steps of the machine to compare the two
+def lw.bound.is(+k: Nat, +peak: U32) -> {Nat.mul(k, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(peak), 71n))) == Lw.Bound(k, peak) : Nat}:
+  {==}
+
+def lw.bound.rounds(+k1: Nat, +k2: Nat, +peak: U32, hle: L.Le(k1, k2)) -> L.Le(Lw.Bound(k1, peak), Lw.Bound(k2, peak)):
+  %lw.bound.is(k1, peak) : L.Le(_, Lw.Bound(k2, peak))
+  %lw.bound.is(k2, peak) : L.Le(Nat.mul(k1, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(peak), 71n))), _)
+  Fr.mul.le.l(k1, k2, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(peak), 71n)), hle)
+
 # The fuel is chosen before the driver gives its rounds. Every peak fits in a U32.
 def lw.bound.mono(+limit: U32, +full: {limit == O.Page.never() : U32}, +k1: Nat, +k2: Nat, +peak: U32, hle: L.Le(k1, k2)) ->
   L.Le(Lw.Bound(k1, peak), Lw.Bound(k2, limit)):
   K.le.trans(Lw.Bound(k1, peak), Lw.Bound(k2, peak), Lw.Bound(k2, limit),
-    Fr.mul.le.l(k1, k2, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(peak), Nu.n71())), hle),
+    lw.bound.rounds(k1, k2, peak, hle),
     Lwp.bound.width(k2, peak, limit, Q.le.nat(peak, limit,
       (%Equal.sym(U32, limit, O.Page.never(), full) : {U32.is_le(peak, _) == True{} : Bool}; Ord.never.le(peak)))))
 

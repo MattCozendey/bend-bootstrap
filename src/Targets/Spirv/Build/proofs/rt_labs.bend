@@ -34,7 +34,12 @@ def out.body.labs(o: Cd.Out, +f: Nt.Fn, +k: Nat) -> {Body.labs(Cd.Out.body(o, f,
 def rt.labs.bound(+y: Rt.Layout) -> {Nat.is_le(Rln.Funs.m(0n, Rt.Runtime.funs.of(y)), Nu.n2000()) == True{} : Bool}:
   {==}
 
+# over any bodies bs, so that a checker does not write the runtime out to compare two spellings of a count
+def labs.le(+bs: List<&2, Cd.Body>, +n: Nat, h: {Nat.is_le(Rln.Bodies.m(0n, bs), n) == True{} : Bool}) -> {Nat.is_le(Bodies.labs(bs), n) == True{} : Bool}:
+  h
+
 def rt.labs.le(+y: Rt.Layout) ->
   {Nat.is_le(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), Nu.n2000()) == True{} : Bool}:
-  K.le.trans(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), Rln.Funs.m(0n, Rt.Runtime.funs.of(y)), Nu.n2000(),
-    Rln.funs.m.le(0n, Rt.Runtime.funs.of(y)), rt.labs.bound(y))
+  labs.le(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), Nu.n2000(),
+    K.le.trans(Rln.Bodies.m(0n, Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), Rln.Funs.m(0n, Rt.Runtime.funs.of(y)), Nu.n2000(),
+      Rln.funs.m.le(0n, Rt.Runtime.funs.of(y)), rt.labs.bound(y)))
