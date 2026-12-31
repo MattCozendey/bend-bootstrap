@@ -14,6 +14,7 @@ import ./run_flow.bend as Rf
 import ./sim_spec.bend as Ss
 import ./lanes_spec.bend as L
 import ./lanes_calls.bend as C
+import ./lanes_frames.bend as Fr
 import ./lanes_fork.bend as F
 import ./lanes_proof.bend as P
 
@@ -69,8 +70,8 @@ def ahead.left(+j: Nat, +bs: C.Bls(), +s: Fl.Step, +t: Fl.Step, h: C.Reaches(bs,
 # Traces
 # ------
 
-def Counts(+bs: C.Bls(), +c: Ss.Call, +d: Ss.Call, +base: C.Fs(), +k: Nat) -> Type:
-  @+gs: C.Fs() -> C.Like(gs, base) -> @+m: Nat -> Ended(bs, P.At(bs, c, gs), m) -> Left(bs, P.At(bs, c, gs), P.At(bs, d, gs), k, m)
+def Counts(+bs: C.Bls(), +c: Ss.Call, +d: Ss.Call, +base: Fr.Fs(), +k: Nat) -> Type:
+  @+gs: Fr.Fs() -> C.Like(gs, base) -> @+m: Nat -> Ended(bs, P.At(bs, c, gs), m) -> Left(bs, P.At(bs, c, gs), P.At(bs, d, gs), k, m)
 
 def counts.after(+bs: C.Bls(), +s: Fl.Step, +t: Fl.Step, +u: Fl.Step, +k: Nat, +i: Nat, +m: Nat, h: Left(bs, s, t, k, m), +d: Ended(bs, s, m), g: @+j: Nat -> Ended(bs, t, j) -> Left(bs, t, u, i, j)) -> Left(bs, s, u, Nat.add(k, i), m):
   (+j, (+a, +e)) = h
@@ -85,39 +86,39 @@ def no.more(+bs: C.Bls(), -s: Fl.Step, -t: Fl.Step, +k: Nat, +m: Nat, h: Left(bs
   %K.add.zero(k) : Left(bs, s, t, _, m)
   h
 
-def goes.counts(+bs: C.Bls(), +i: Nat, +c: Ss.Call, +c0: Ss.Call, +d: Ss.Call, +base: C.Fs(), +k: Nat, h: L.Goes(bs, i, L.Call.bare(c0), d, C.On(L.Call.frames(c0), base)), g: Counts(bs, c, c0, base, k)) ->
+def goes.counts(+bs: C.Bls(), +i: Nat, +c: Ss.Call, +c0: Ss.Call, +d: Ss.Call, +base: Fr.Fs(), +k: Nat, h: L.Goes(bs, i, L.Call.bare(c0), d, Fr.On(L.Call.frames(c0), base)), g: Counts(bs, c, c0, base, k)) ->
   Counts(bs, c, L.Call.over(d, L.Call.frames(c0)), base, 1n+k):
   +gs => +l => +m => +e => one.more(bs, P.At(bs, c, gs), P.At(bs, L.Call.over(d, L.Call.frames(c0)), gs), k, m,
     counts.after(bs, P.At(bs, c, gs), P.At(bs, c0, gs), P.At(bs, L.Call.over(d, L.Call.frames(c0)), gs), k, 1n, m, g(gs, l, m, e), e,
       +j => w => step.left(i, j, bs, P.At(bs, c0, gs), P.At(bs, L.Call.over(d, L.Call.frames(c0)), gs), P.hop(bs, i, c0, d, base, h, gs, l), w)))
 
-def Both(+bs: C.Bls(), +x: Fl.Val, +fr: Fl.Frame, +r: Nc.Beside, +y: Fl.Val, +fs: C.Fs()) -> Type:
+def Both(+bs: C.Bls(), +x: Fl.Val, +fr: Fl.Frame, +r: Nc.Beside, +y: Fl.Val, +fs: Fr.Fs()) -> Type:
   C.Reaches(bs, Fl.Step.ret(bs, x, Con{fr, fs}), F.Beside.start_of(r, fs)) & C.Reaches(bs, F.Beside.start_of(r, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(r, fs)))
 
-def second(+bs: C.Bls(), +x: Fl.Val, +fr: Fl.Frame, +r: Nc.Beside, +y: Fl.Val, +fs: C.Fs(), h: Both(bs, x, fr, r, y, fs)) -> C.Reaches(bs, F.Beside.start_of(r, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(r, fs))):
+def second(+bs: C.Bls(), +x: Fl.Val, +fr: Fl.Frame, +r: Nc.Beside, +y: Fl.Val, +fs: Fr.Fs(), h: Both(bs, x, fr, r, y, fs)) -> C.Reaches(bs, F.Beside.start_of(r, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(r, fs))):
   (_, g) = h
   g
 
-def to.value(+bs: C.Bls(), +fr: Fl.Frame, +x: Fl.Val, +r: Nc.Beside, +e: Ss.Call, +y: Fl.Val, +fs: C.Fs(), +gs: C.Fs(), +q: Cc.Free(r), m: L.Makes(bs, r, e),
-  h: Both(bs, x, fr, r, y, C.On(fs, gs))) -> C.Reaches(bs, P.At(bs, L.Call.over(e, Nc.Beside.frames(r, fs)), gs), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs)):
-  C.reaches.from(bs, P.At(bs, L.Call.over(e, Nc.Beside.frames(r, fs)), gs), Ss.Call.step(bs, L.Call.over(e, Nc.Beside.frames(r, C.On(fs, gs)))), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), P.late.step(bs, e, r, fs, gs),
-    C.reaches.to(bs, Ss.Call.step(bs, L.Call.over(e, Nc.Beside.frames(r, C.On(fs, gs)))), Fl.Step.ret(bs, y, Nc.Beside.frames(r, C.On(fs, gs))), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), P.next.step(bs, y, r, fs, gs),
-      F.ahead(bs, r, e, y, C.On(fs, gs), q, m, second(bs, x, fr, r, y, C.On(fs, gs), h))))
+def to.value(+bs: C.Bls(), +fr: Fl.Frame, +x: Fl.Val, +r: Nc.Beside, +e: Ss.Call, +y: Fl.Val, +fs: Fr.Fs(), +gs: Fr.Fs(), +q: Cc.Free(r), m: L.Makes(bs, r, e),
+  h: Both(bs, x, fr, r, y, Fr.On(fs, gs))) -> C.Reaches(bs, P.At(bs, L.Call.over(e, Nc.Beside.frames(r, fs)), gs), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs)):
+  C.reaches.from(bs, P.At(bs, L.Call.over(e, Nc.Beside.frames(r, fs)), gs), Ss.Call.step(bs, L.Call.over(e, Nc.Beside.frames(r, Fr.On(fs, gs)))), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), P.late.step(bs, e, r, fs, gs),
+    C.reaches.to(bs, Ss.Call.step(bs, L.Call.over(e, Nc.Beside.frames(r, Fr.On(fs, gs)))), Fl.Step.ret(bs, y, Nc.Beside.frames(r, Fr.On(fs, gs))), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), P.next.step(bs, y, r, fs, gs),
+      F.ahead(bs, r, e, y, Fr.On(fs, gs), q, m, second(bs, x, fr, r, y, Fr.On(fs, gs), h))))
 
 # from the call e on, in the call beside, its value lies ahead; or the run from x on is wrong
-def value.left(+bs: C.Bls(), +fr: Fl.Frame, +x: Fl.Val, +fs: C.Fs(), +r: Nc.Beside, +e: Ss.Call, +y: Fl.Val, +base: C.Fs(), +w: Nat, +q: Cc.Free(r), +gs: C.Fs(), +l: C.Like(gs, base), +j: Nat, +d: Ended(bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), j),
+def value.left(+bs: C.Bls(), +fr: Fl.Frame, +x: Fl.Val, +fs: Fr.Fs(), +r: Nc.Beside, +e: Ss.Call, +y: Fl.Val, +base: Fr.Fs(), +w: Nat, +q: Cc.Free(r), +gs: Fr.Fs(), +l: C.Like(gs, base), +j: Nat, +d: Ended(bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), j),
   o: F.Owned(bs, fr, x, r, y), m: L.Makes(bs, r, e), h: Counts(bs, Ss.Give.call(x, Con{fr, fs}), L.Call.over(e, Nc.Beside.frames(r, fs)), base, w)) ->
   Left(bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), w, j):
   match o:
     case Inl{bad}:
       C.end.no_wrong(Left(bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), w, j), bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), j, d,
-        C.reaches.from(bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), Fl.Step.ret(bs, x, Con{fr, C.On(fs, gs)}), Fl.Step.wrong{}, P.back.step(bs, x, fr, fs, gs), bad(C.On(fs, gs))))
+        C.reaches.from(bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), Fl.Step.ret(bs, x, Con{fr, Fr.On(fs, gs)}), Fl.Step.wrong{}, P.back.step(bs, x, fr, fs, gs), bad(Fr.On(fs, gs))))
     case Inr{good}:
       no.more(bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), w, j,
         counts.after(bs, P.At(bs, Ss.Give.call(x, Con{fr, fs}), gs), P.At(bs, L.Call.over(e, Nc.Beside.frames(r, fs)), gs), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), w, 0n, j, h(gs, l, j, d), d,
-          +i => z => ahead.left(i, bs, P.At(bs, L.Call.over(e, Nc.Beside.frames(r, fs)), gs), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), to.value(bs, fr, x, r, e, y, fs, gs, q, m, good(C.On(fs, gs))), z)))
+          +i => z => ahead.left(i, bs, P.At(bs, L.Call.over(e, Nc.Beside.frames(r, fs)), gs), P.At(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs)), gs), to.value(bs, fr, x, r, e, y, fs, gs, q, m, good(Fr.On(fs, gs))), z)))
 
-def takes.counts(+bs: C.Bls(), +c: Ss.Call, q: L.Fork, +base: C.Fs(), +k: Nat, +w: Nat, g: Counts(bs, c, L.Fork.back(q), base, k), h: Counts(bs, L.Fork.back(q), L.Fork.late(q), base, w),
+def takes.counts(+bs: C.Bls(), +c: Ss.Call, q: L.Fork, +base: Fr.Fs(), +k: Nat, +w: Nat, g: Counts(bs, c, L.Fork.back(q), base, k), h: Counts(bs, L.Fork.back(q), L.Fork.late(q), base, w),
   v: F.Kept(bs, L.Fork.first(q), Ss.Call.done{L.Fork.value(q)}, L.Fork.base(q)), f: L.Fork.is(bs, q)) -> Counts(bs, c, L.Fork.next(q), base, Nat.add(k, w)):
   match q:
     case L.Fork{+i, +hs, +f0, +vs, +js, +ws, +x, +fs, +b, +r, +d, +e, +y}:
@@ -126,7 +127,7 @@ def takes.counts(+bs: C.Bls(), +c: Ss.Call, q: L.Fork, +base: C.Fs(), +k: Nat, +
         +j => +u => value.left(bs, Fl.Frame{f0, ws}, x, fs, r, e, y, base, w, Cc.find.free(i, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f0, ws}, Nil{}}), hs, r, own), gs, l, j, u,
           F.owned(i, bs, hs, f0, vs, ws, x, b, r, d, y, js, like, found, own, m, v), m2, h))
 
-def counts(-Has: Nt.State -> Gc.Tree -> List<&2, Nt.Wd> -> Data, +bs: C.Bls(), -ns: List<&2, Nt.Fun>, t: L.Trace, -a: L.At, +c: Ss.Call, +base: C.Fs(), h: L.Trace.is(Has, bs, ns, t, a, c, base)) ->
+def counts(-Has: Nt.State -> Gc.Tree -> List<&2, Nt.Wd> -> Data, +bs: C.Bls(), -ns: List<&2, Nt.Fun>, t: L.Trace, -a: L.At, +c: Ss.Call, +base: Fr.Fs(), h: L.Trace.is(Has, bs, ns, t, a, c, base)) ->
   Counts(bs, c, L.Trace.call(t, c), base, L.Trace.count(t)):
   match t:
     case L.Trace.here{}:

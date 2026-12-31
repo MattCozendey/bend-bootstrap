@@ -34,9 +34,9 @@ def stopped(+g: Nat, +m: Mo.Module, +p: Raw.Raw.Plan<I.X>, +vs: List<&2, Raw.Raw
   +e: {F.talk(~St.State, ~St.step, Sh.answered(g, m, p, vs), St.start()) == Sh.says(Sh.answered(g, m, p, vs), m) : List<&2, F.Said>}) ->
   {Sh.run(g, m, p, vs) == Sh.run.stopped(g, Sh.count(g, m, p, vs), Sh.stop(g, m, p, vs), p, vs) : Oc.Outcome}:
   Equal.sym(Oc.Outcome, Sh.run.stopped(g, Sh.count(g, m, p, vs), Sh.stop(g, m, p, vs), p, vs), Sh.run(g, m, p, vs),
-    Fo.session.same(~I.X, ~Sh.drive, ~I.read, ~I.restore, ~F.Cut<St.State>, ~(k => x => F.Cut.next(~St.State, ~St.step, k, x)), ~Mo.Module, ~Mo.Module.next, g,
-      F.Cut{Sh.count(g, m, p, vs), Sh.stop(g, m, p, vs), St.start()}, m, p, vs,
-      Fo.cut.same(~St.State, ~St.step, ~Mo.Module, ~Mo.Module.next, Sh.heard(g, m, p, vs), St.start(), m, e)))
+    Fo.session.stopped(~I.X, ~Sh.drive, ~I.read, ~I.restore, ~St.State, ~St.step, ~Mo.Module, ~Mo.Module.next, g,
+      Sh.count(g, m, p, vs), Sh.stop(g, m, p, vs), St.start(), m, p, vs,
+      Fo.cut.same(~St.State, ~St.step, ~Mo.Module, ~Mo.Module.next, Sh.heard(g, p, vs), St.start(), m, e)))
 
 def Sh.shipped_is_silent(g, m, p, vs, hears):
   stopped(g, m, p, vs,
@@ -46,7 +46,7 @@ def Sh.shipped_is_silent(g, m, p, vs, hears):
 def Sh.answers_are_a_trace(g, f, w, e, p, vs, i, rs, hears):
     %Mp.session_is_talk(f, w, i, rs, e) : {Sh.is_trace(_) == True{} : Bool}
     %hears : {Sh.is_trace(Mp.trace(Sh.says(_, Mo.Module.new{f, w, e}))) == True{} : Bool}
-    Mp.before(Sh.heard(g, Mo.Module.new{f, w, e}, p, vs), Mo.Module.new{f, w, e})
+    Mp.before(Sh.heard(g, p, vs), Mo.Module.new{f, w, e})
 
 def Sh.shipped_is_stopped(g, f, w, e, p, vs, i, rs, hears, same):
   stopped(g, Mo.Module.new{f, w, e}, p, vs,
@@ -55,6 +55,39 @@ def Sh.shipped_is_stopped(g, f, w, e, p, vs, i, rs, hears, same):
       Equal.sym(List<&2, F.Said>, Sh.steps(Con{i, rs}), F.talk(~St.State, ~St.step, Con{i, rs}, St.start()), from.is(Con{i, rs}, St.start())), same,
       Equal.sym(List<&2, F.Said>, Sh.says(Con{i, rs}, Mo.Module.new{f, w, e}), Sh.words(W.Wasm.run_session(f, w, i, rs, e)),
         Mp.session.words(f, w, i, rs, e, Sh.answers_are_a_trace(g, f, w, e, p, vs, i, rs, hears)))))
+
+# a session that comes to its end does not stop by its fuel
+def done.cons(+q: T.Bytes(), o: Oc.Outcome, e: {Sh.is_done(W.Wasm.session.cons(q, o)) == True{} : Bool}) -> {Sh.is_done(o) == True{} : Bool}:
+  match o:
+    case Oc.Outcome.halt{_, _}: {==}
+    case Oc.Outcome.yield{_}: {==}
+    case Oc.Outcome.out_of_memory{}: {==}
+    case Oc.Outcome.out_of_stack{}: {==}
+    case Oc.Outcome.refused{}: {==}
+    case Oc.Outcome.no_result{}: {==}
+    case Oc.Outcome.unsupported{}: {==}
+    case Oc.Outcome.trap{}: {==}
+    case Oc.Outcome.not_done{}: e
+
+def last.done(ss: List<&2, F.Said>, e: {Sh.is_done(Mp.trace(ss)) == True{} : Bool}) -> {Sh.is_done(F.Cut.last(ss)) == True{} : Bool}:
+  match ss:
+    case Nil{}: {==}
+    case Con{F.Said.asks{+q}, +rest}: last.done(rest, done.cons(q, Mp.trace(rest), e))
+    case Con{F.Said.ends{Oc.Outcome.halt{_, _}}, _}: {==}
+    case Con{F.Said.ends{Oc.Outcome.yield{_}}, _}: {==}
+    case Con{F.Said.ends{Oc.Outcome.out_of_memory{}}, _}: {==}
+    case Con{F.Said.ends{Oc.Outcome.out_of_stack{}}, _}: {==}
+    case Con{F.Said.ends{Oc.Outcome.refused{}}, _}: {==}
+    case Con{F.Said.ends{Oc.Outcome.no_result{}}, _}: {==}
+    case Con{F.Said.ends{Oc.Outcome.unsupported{}}, _}: {==}
+    case Con{F.Said.ends{Oc.Outcome.trap{}}, _}: {==}
+    case Con{F.Said.ends{Oc.Outcome.not_done{}}, _}: e
+
+def Sh.enough_fuel_does_not_stop(g, f, w, e, p, vs, i, rs, hears, done):
+  last.done(Sh.says(Sh.heard(g, p, vs), Mo.Module.new{f, w, e}),
+    %Equal.sym(List<&2, T.Bytes()>, Sh.heard(g, p, vs), Con{i, rs}, hears) : {Sh.is_done(Mp.trace(Sh.says(_, Mo.Module.new{f, w, e}))) == True{} : Bool}
+    %Equal.sym(Oc.Outcome, Mp.trace(Sh.says(Con{i, rs}, Mo.Module.new{f, w, e})), W.Wasm.run_session(f, w, i, rs, e), Mp.session_is_talk(f, w, i, rs, e)) : {Sh.is_done(_) == True{} : Bool}
+    done)
 
 # a step of the coordinator
 def Says(p: H.Pulse<St.State>) -> Type:
@@ -67,7 +100,7 @@ def told.none() -> Says(H.Pulse.reply{St.State.ends{Nil{}}, Nil{}}):
 def told(p: H.Pulse<Lo.Low<To.Top>>) -> Says(St.told(p)):
   match p:
     case H.Pulse.reply{+s, Con{+x, +xs}}: Inl{(St.State.runs{s}, (Con{x, xs}, {==}))}
-    case H.Pulse.reply{+s, Nil{}}: told.none()
+    case H.Pulse.reply{+s, Nil{}}: Inl{(St.State.runs{s}, (St.nothing(), {==}))}
     case H.Pulse.end{_, Oc.Outcome.halt{_, +bs}}: Inl{(St.State.ends{bs}, (Nil{}, {==}))}
     case H.Pulse.end{_, Oc.Outcome.yield{_}}: told.none()
     case H.Pulse.end{_, Oc.Outcome.out_of_memory{}}: told.none()

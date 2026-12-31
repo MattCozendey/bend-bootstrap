@@ -100,6 +100,12 @@ def Turns.out(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~empty: R -> L, ~link: L -
   t: Turn<R, O>, us: Turns(R, O), rt: R) -> Be.LinkOut<L, P>:
   Turn.out(~R, ~O, ~L, ~P, ~link, t, Turns.linked(~R, ~O, ~L, ~P, ~empty, ~link, us, rt))
 
+# the first turn, when the program l before it is the empty one. Turns.linked is written out, so that a
+# checker compares equal spellings and need not compute what the linker does
+def first.out(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~empty: R -> L, ~link: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
+  +l: L, +rt: R, +es: List<&2, Be.Edit<O>>, +us: Users(), +os: List<&2, Nt.Home>, +r0: R, el: {l == empty(r0) : L}) -> {link(l, rt, es, us, os) == Turns.out(~R, ~O, ~L, ~P, ~empty, ~link, Turn{rt, es, us, os}, Nil{}, r0) : Be.LinkOut<L, P>}:
+  Equal.cong(L, Be.LinkOut<L, P>, x => link(x, rt, es, us, os), l, Turns.linked(~R, ~O, ~L, ~P, ~empty, ~link, Nil{}, r0), el)
+
 # Edits that are fair
 # -------------------
 
