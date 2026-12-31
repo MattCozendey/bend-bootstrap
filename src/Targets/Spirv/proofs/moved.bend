@@ -34,22 +34,17 @@ import ./modules.bend as Mo
 
 def Bytes() -> Data: List<&2, Word(8n)>
 
-# the source of the program of ds with the homes hs
-def Src(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Rup.Source:
-  Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs))
+# The functions and the source of the program are written out in each place: under a name of their own, a checker builds them to compare.
 
 # a program w of the book ds: v is the fresh one
 def Program(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +v: Bytes(), +w: Bytes()) -> Data:
   Sigma<&2, &2, List<&2, Nt.Home>, hs => Sigma<&2, &2, Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), _ =>
-    K.P2({Ls.Source.bytes(Src(n, ds, hs), most) == Some{v} : Maybe<&2, Bytes()>}, Cdd.Coded<Src(n, ds, hs), w>)>>
-
-def Funs(+n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Cd.Body>:
-  Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds))
+    K.P2({Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most) == Some{v} : Maybe<&2, Bytes()>}, Cdd.Coded<Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), w>)>>
 
 def program.of(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +v: Bytes(), +w: Bytes(),
   h: Wp.WalkFrom(Rt.Runtime.funs(~Tune.layout()), n, ds),
-  +e: {Sb.Bodies.bytes.of(Lk.Box{}, Funs(n, ds), most) == Some{v} : Maybe<&2, Bytes()>},
-  +m: Cdd.Placed(U32.from_nat(Lk.Bodies.top(Funs(n, ds), 8n)), Con{Cdd.Turn(), Funs(n, ds)}, w)) -> Program(n, ds, most, v, w):
+  +e: {Sb.Bodies.bytes.of(Lk.Box{}, Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), most) == Some{v} : Maybe<&2, Bytes()>},
+  +m: Cdd.Placed(U32.from_nat(Lk.Bodies.top(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), 8n)), Con{Cdd.Turn(), Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds))}, w)) -> Program(n, ds, most, v, w):
   (+hs, (+ok, +eb)) = h
   +c : Rup.Source = Rup.Source{Rt.Runtime.funs(~Tune.layout()), Sl.Home.funs(~Tune.limits(), Pr.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), n, ds))), Ss.Parts.native(~Tune.limits(), Pr.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)))}
   +made : {Ls.Source.bytes(c, most) == Some{v} : Maybe<&2, Bytes()>} =
@@ -64,9 +59,18 @@ def program.of(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +v: Bytes(), +w: Byte
 def walk(+n: Nat, +ds: List<&2, Bk.Def>) -> Wp.WalkFrom(Rt.Runtime.funs(~Tune.layout()), n, ds):
   Wp.walk.from.subst(Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), n, ds, So.runtime.eq.at(~Tune.layout(), Tune.layout(), {==}), Wp.walk.from(Rt.Runtime.funs.of(Tune.layout()), n, ds))
 
-def program(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +v: Bytes(), +w: Bytes(), f: Rl.From(Funs(n, ds), most, w, v)) -> Program(n, ds, most, v, w):
+def from.placed(+bs: List<&2, Cd.Body>, +most: U32, +v: Bytes(), +w: Bytes(), f: Rl.From(bs, most, w, v)) ->
+  K.P2({Sb.Bodies.bytes.of(Lk.Box{}, bs, most) == Some{v} : Maybe<&2, Bytes()>}, Cdd.Placed(U32.from_nat(Lk.Bodies.top(bs, 8n)), Con{Cdd.Turn(), bs}, w)):
   (e, m) = f
-  program.of(n, ds, most, v, w, walk(n, ds), e, Cdd.placed.of(U32.from_nat(Lk.Bodies.top(Funs(n, ds), 8n)), Con{Cdd.Turn(), Funs(n, ds)}, w, m))
+  (e, Cdd.placed.of(U32.from_nat(Lk.Bodies.top(bs, 8n)), Con{Cdd.Turn(), bs}, w, m))
+
+def program.with(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +v: Bytes(), +w: Bytes(),
+  h: K.P2({Sb.Bodies.bytes.of(Lk.Box{}, Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), most) == Some{v} : Maybe<&2, Bytes()>}, Cdd.Placed(U32.from_nat(Lk.Bodies.top(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), 8n)), Con{Cdd.Turn(), Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds))}, w))) -> Program(n, ds, most, v, w):
+  (e, m) = h
+  program.of(n, ds, most, v, w, walk(n, ds), e, m)
+
+def program(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +v: Bytes(), +w: Bytes(), f: Rl.From(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), most, w, v)) -> Program(n, ds, most, v, w):
+  program.with(n, ds, most, v, w, from.placed(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), most, v, w, f))
 
 def with(+ds: List<&2, Bk.Def>, -P: Bytes() -> Type, +n: Nat, +most: U32, +v: Bytes(), +w: Bytes(),
   lim: {most == Sb.Locals.few() : U32} | {n == 0n : Nat}, h: Program(n, ds, most, v, w), progs: Bu.Progs(ds, P)) -> P(w):
@@ -84,20 +88,20 @@ def each(+ds: List<&2, Bk.Def>, -P: Bytes() -> Type, +n: Nat, +v: Bytes(), +w: B
     case Inr{+a}:
       with(ds, P, 0n, Sb.Locals.most(), v, w, Inr{{==}}, a, progs)
 
-def which(+n: Nat, +ds: List<&2, Bk.Def>, +w: Bytes(), +v: Bytes(), h: Rl.Chosen(Funs(n, ds), Funs(0n, ds), w, v)) -> Which(n, ds, w, v):
+def which(+n: Nat, +ds: List<&2, Bk.Def>, +w: Bytes(), +v: Bytes(), h: Rl.Chosen(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), w, v)) -> Which(n, ds, w, v):
   match h:
     case Inl{f}:
       Inl{program(n, ds, Sb.Locals.few(), v, w, f)}
     case Inr{Tuple{_, f}}:
-      Inr{program(0n, ds, Sb.Locals.most(), v, w, (%Bu.locals.most.def() : Rl.From(Funs(0n, ds), _, w, v); f))}
+      Inr{program(0n, ds, Sb.Locals.most(), v, w, (%Bu.locals.most.def() : Rl.From(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), _, w, v); f))}
 
 # the words of Rl.Same for these functions
 def chosen(+n: Nat, +ds: List<&2, Bk.Def>, +w: Bytes(), +v: Bytes(), o: Bd.Own,
   h: Rl.Chosen(Sb.Book.bodies.of(Bd.Own.funs(~Tune.layout(), o), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)),
-    Sb.Book.bodies.of(Bd.Own.funs(~Tune.layout(), o), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), w, v)) -> Rl.Chosen(Funs(n, ds), Funs(0n, ds), w, v):
+    Sb.Book.bodies.of(Bd.Own.funs(~Tune.layout(), o), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), w, v)) -> Rl.Chosen(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), w, v):
   match o:
     case Bd.Own{}:
-      %Sbu.form.plain(~Tune.limits(), n, ds) : Rl.Chosen(Funs(n, ds), Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), _), w, v)
+      %Sbu.form.plain(~Tune.limits(), n, ds) : Rl.Chosen(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), _), w, v)
       %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(~Tune.layout()), Bd.Own.funs(~Tune.layout(), Bd.Own{}), Sbu.own.is(~Tune.layout())) :
         Rl.Chosen(Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), w, v)
       h
@@ -111,12 +115,16 @@ def right.read(+p: Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == So
     each(ds, u => Mo.Inside(u), n, v, w, h, La.inside.progs(ds, p, read, few)))
 
 # the program that Build gives for the bytes p
+# for any box and runtime, so that a checker does not build the program
+def build.some(+b: Lk.Box, +o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) -> {Sb.Book.build(b, o, n, ds) == Sb.Bytes.build.of(b, o, True{}, n, Some{ds}) : Bytes()}:
+  {==}
+
 def build.read(+n: Nat, +p: Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}) ->
   {Sb.Book.build(Lk.Box{}, Bd.Own{}, n, ds) == Sb.Bytes.build(n, p) : Bytes()}:
   %Bu.form.build(n, p) : {Sb.Book.build(Lk.Box{}, Bd.Own{}, n, ds) == _ : Bytes()}
   %Equal.sym(Bool, Bd.Bytes.are_few(p, 0), True{}, few) : {Sb.Book.build(Lk.Box{}, Bd.Own{}, n, ds) == Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, _, n, Bk.Book.read(p)) : Bytes()}
   %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, read) : {Sb.Book.build(Lk.Box{}, Bd.Own{}, n, ds) == Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, True{}, n, _) : Bytes()}
-  {==}
+  build.some(Lk.Box{}, Bd.Own{}, n, ds)
 
 def right.fresh(+n: Nat, +p: Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
   o: Bd.Own, +w: Bytes(), e: {w == Sb.Book.build(Lk.Box{}, o, n, ds) : Bytes()}) -> Sp.Right(w, p):

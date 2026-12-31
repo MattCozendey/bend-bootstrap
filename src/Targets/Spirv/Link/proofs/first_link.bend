@@ -266,6 +266,56 @@ def pack.if(free: Bool, fit: Bool, +bs: Fi.Bodies(), +room: Bool, +sized: M.Size
         M.news.reals(Tail(bs), p, ({==}, sized))), {==})))
       update.moved(d, bs, w, n, good, en, s, start, hs, most, h)
 
+# What a pack makes
+# -----------------
+#
+# The linker writes boot, turn and the widths in its own words. Each name is changed here alone. When two packs are compared that differ in a name,
+# a checker opens all that a pack makes to look for it, and never ends.
+
+def pack.any(+b: Lk.Box, +bs: Fi.Bodies(), +start: Fi.Bodies(), +hs: Rl.Objects()) ->
+  {Rl.Update.pack(b, start, hs, bs) == Rl.Update.of(Rl.Relocation.news(Con{Rl.Turn.body(), bs}, Fi.Boot.write(Rl.Boot.body(b, Lk.Bodies.top(Con{Rl.Turn.body(), bs}, 8n)), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Con{Rl.Turn.body(), bs}, Nat.add(5n, U32.to_nat(Lk.Body.size(Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(b), 2), Lk.Fn.boot(), 0n))))), U32.to_nat(Lk.Box.limit(b))), U32.to_nat(Lk.Body.size(Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(b), 2), Lk.Fn.boot(), 0n))), R.Size(Rl.Boot.body(b, Lk.Bodies.top(Con{Rl.Turn.body(), bs}, 8n)))))), start, hs, True{}, 0n) : Rl.Update}:
+  {==}
+
+def tail.is(+bs: Fi.Bodies()) -> {Con{Rl.Turn.body(), bs} == Tail(bs) : Fi.Bodies()}:
+  {==}
+
+def top.is(+bs: Fi.Bodies()) -> {Lk.Bodies.top(Con{Rl.Turn.body(), bs}, 8n) == Lk.Bodies.top(bs, 8n) : Nat}:
+  {==}
+
+def boot.at(+n: Nat) -> {Rl.Boot.body(Lk.Box{}, n) == Re.Boot(U32.from_nat(n)) : Cd.Body}:
+  {==}
+
+def boot.is(+bs: Fi.Bodies()) -> {Rl.Boot.body(Lk.Box{}, Lk.Bodies.top(bs, 8n)) == Boot(bs) : Cd.Body}:
+  Equal.trans(Cd.Body, Rl.Boot.body(Lk.Box{}, Lk.Bodies.top(bs, 8n)), Re.Boot(U32.from_nat(Lk.Bodies.top(bs, 8n))), Boot(bs), boot.at(Lk.Bodies.top(bs, 8n)),
+    Equal.cong(U32, Cd.Body, x => Re.Boot(x), U32.from_nat(Lk.Bodies.top(bs, 8n)), Top(bs), {==}))
+
+# FACT: a pack writes boot, then turn and the functions
+def pack.is(+bs: Fi.Bodies(), +start: Fi.Bodies(), +hs: Rl.Objects()) ->
+  {Rl.Update.pack(Lk.Box{}, start, hs, bs) == Rl.Update.of(Rl.Relocation.news(Tail(bs), Fi.Boot.write(Boot(bs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Boot(bs))))), start, hs, True{}, 0n) : Rl.Update}:
+  %tail.is(bs) : {Rl.Update.pack(Lk.Box{}, start, hs, bs) == Rl.Update.of(Rl.Relocation.news(_, Fi.Boot.write(Boot(bs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(_, Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Boot(bs))))), start, hs, True{}, 0n) : Rl.Update}
+  %boot.is(bs) : {Rl.Update.pack(Lk.Box{}, start, hs, bs) == Rl.Update.of(Rl.Relocation.news(Con{Rl.Turn.body(), bs}, Fi.Boot.write(_, Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Con{Rl.Turn.body(), bs}, Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(_)))), start, hs, True{}, 0n) : Rl.Update}
+  %top.is(bs) : {Rl.Update.pack(Lk.Box{}, start, hs, bs) == Rl.Update.of(Rl.Relocation.news(Con{Rl.Turn.body(), bs}, Fi.Boot.write(Rl.Boot.body(Lk.Box{}, _), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Con{Rl.Turn.body(), bs}, Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Rl.Boot.body(Lk.Box{}, _))))), start, hs, True{}, 0n) : Rl.Update}
+  %B.most.is(Unit{}) : {Rl.Update.pack(Lk.Box{}, start, hs, bs) == Rl.Update.of(Rl.Relocation.news(Con{Rl.Turn.body(), bs}, Fi.Boot.write(Rl.Boot.body(Lk.Box{}, Lk.Bodies.top(Con{Rl.Turn.body(), bs}, 8n)), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Con{Rl.Turn.body(), bs}, Nat.add(5n, _)), U32.to_nat(Lk.Box.limit(Lk.Box{}))), _, R.Size(Rl.Boot.body(Lk.Box{}, Lk.Bodies.top(Con{Rl.Turn.body(), bs}, 8n)))))), start, hs, True{}, 0n) : Rl.Update}
+  pack.any(Lk.Box{}, bs, start, hs)
+
+def step.any(+b: Lk.Box, +r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>, +most: U32) ->
+  {Ed.Linked.step(Ed.Linked.empty(b), r, es, most) == Ed.Step.install(Rl.Update.pack(b, Ed.Runtime.start(r), Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())), Rl.Objects.first(es, List.append(&2, Cd.Body, Ed.Runtime.rt(r), Ed.Runtime.start(r)))), Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, b, most) : M.Out()}:
+  {==}
+
+def install.is(+u: Rl.Update, +most: U32) -> {Ed.Step.install(u, Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, Lk.Box{}, most) == First(u, most) : M.Out()}:
+  {==}
+
+# FACT: the first step packs. bs, hs: the functions and the objects that it starts with
+def first.step(+r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>, +most: U32, +bs: Fi.Bodies(), +hs: Rl.Objects(), +e: {Rl.Objects.first(es, List.append(&2, Cd.Body, Ed.Runtime.rt(r), Ed.Runtime.start(r))) == bs : Fi.Bodies()}, +eh: {Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())) == hs : Rl.Objects()}) ->
+  {Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most) == First(Rl.Update.of(Rl.Relocation.news(Tail(bs), Fi.Boot.write(Boot(bs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Boot(bs))))), Ed.Runtime.start(r), hs, True{}, 0n), most) : M.Out()}:
+  +u0 = Rl.Update.pack(Lk.Box{}, Ed.Runtime.start(r), hs, bs)
+  +u1 = Rl.Update.of(Rl.Relocation.news(Tail(bs), Fi.Boot.write(Boot(bs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Boot(bs))))), Ed.Runtime.start(r), hs, True{}, 0n)
+  K.trans3(M.Out(), Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most), Ed.Step.install(u0, Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, Lk.Box{}, most), Ed.Step.install(u1, Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, Lk.Box{}, most), First(u1, most),
+    (%e : {Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most) == Ed.Step.install(Rl.Update.pack(Lk.Box{}, Ed.Runtime.start(r), hs, _), Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, Lk.Box{}, most) : M.Out()};
+     %eh : {Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most) == Ed.Step.install(Rl.Update.pack(Lk.Box{}, Ed.Runtime.start(r), _, Rl.Objects.first(es, List.append(&2, Cd.Body, Ed.Runtime.rt(r), Ed.Runtime.start(r)))), Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, Lk.Box{}, most) : M.Out()};
+     step.any(Lk.Box{}, r, es, most)),
+    Equal.cong(Rl.Update, M.Out(), u => Ed.Step.install(u, Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, True{}, Lk.Box{}, most), u0, u1, pack.is(bs, Ed.Runtime.start(r), hs)), install.is(u1, most))
+
 # LAW: the first link that fits
 def first.moved(+r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>, +most: U32, +h: Ho.Host,
   +sized: M.Sized(Rl.Objects.first(es, List.append(&2, Cd.Body, Ed.Runtime.rt(r), Ed.Runtime.start(r))))) ->
@@ -275,5 +325,7 @@ def first.moved(+r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>, +most: U32,
   +boot = Boot(bs)
   +p = Rl.Body.pieces(boot)
   +room = Nat.is_le(Rl.Bodies.width(Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{})))
+  %Equal.sym(M.Out(), Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most), First(Rl.Update.of(Rl.Relocation.news(Tail(bs), Fi.Boot.write(Boot(bs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Boot(bs))))), Ed.Runtime.start(r), Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())), True{}, 0n), most),
+    first.step(r, es, most, bs, Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())), {==}, {==})) : M.Moves(_, Top(bs), Tail(bs), h)
   pack.if(Fi.Free(Tail(bs), Fi.Boot.names(boot), p), Nt.Nat.fits(Fi.End(Tail(bs), p)), bs, room, sized, Ed.Runtime.start(r), Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())), most, h, {==}, {==},
     boot.ends(boot, Bool.pick(Nat, room, B.Boot.most(), R.Size(boot)), Tail(bs)))
