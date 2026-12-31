@@ -10,7 +10,8 @@ for (const [g, fs] of extra) if (g !== main) deps.set(g, [...new Set([...deps.ge
 const reach = (rs: string[]) => { const s = new Set<string>(); const go = (f: string) => { if (s.has(f) || !deps.has(f)) return; s.add(f); deps.get(f)!.forEach(go); }; rs.forEach(go); return s; };
 const text = readFileSync(main, "utf8").split("\n"); const imports = text.filter((l) => /^import\s+\S+\.bend/.test(l)); const body = text.filter((l) => !/^import\s/.test(l)).join("\n"); const others = text.filter((l) => /^import\s/.test(l) && !/\.bend/.test(l));
 const file = (l: string) => resolve("src", /^import\s+(\S+)/.exec(l)![1]!); const used = (l: string) => { const n = /\sas\s+(\S+)/.exec(l)?.[1]; return n !== undefined && new RegExp(`\\b${n}\\.`).test(body.replace(/^#.*$/gm, "")); };
-const always = imports.filter(used); const rest = imports.filter((l) => !used(l)).map((l) => ({ l, r: reach([file(l)]) }));
+const held = (l: string) => used(l) || /role_plain\.bend|proofs\/role_goes\.bend/.test(l); // the files that use the templates of goes_map and goes_slot
+const always = imports.filter(held); const rest = imports.filter((l) => !held(l)).map((l) => ({ l, r: reach([file(l)]) }));
 const sum = (s: Iterable<string>) => { let n = 0; for (const f of s) n += size.get(f) ?? 0; return n; };
 const base = reach(always.map(file)); const sets = Array.from({ length: N }, () => new Set(base)); const parts: string[][] = Array.from({ length: N }, () => []);
 rest.sort((a, b) => sum(b.r) - sum(a.r)); const left = [...rest];
