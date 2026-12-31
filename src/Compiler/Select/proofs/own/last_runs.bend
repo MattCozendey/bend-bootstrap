@@ -43,17 +43,14 @@ def Funs() -> Data:
 def Words() -> Data:
   List<&2, Nt.Wd>
 
-def No() -> Gc.Lim:
-  Gc.Lim.none{}
-
 # The end
 # -------
 
 # the program with no block
-def Bare(+y: Rt.Layout, +max: Nat) -> Ss.Fix:
-  Ss.Fix{y, No(), max, Nil{}, Nil{}}
+def Bare(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat) -> Ss.Fix:
+  Ss.Fix{y, lq, max, Nil{}, Nil{}}
 
-def bare.fine(-o: Ow.Own, +y: Rt.Layout, +max: Nat, fine: Gc.Layout.fine(y)) -> SsQ.Fix.fine(o, Bare(y, max)):
+def bare.fine(+lq: Gc.Lim, -o: Ow.Own, +y: Rt.Layout, +max: Nat, fine: Gc.Layout.fine(y)) -> SsQ.Fix.fine(o, Bare(lq, y, max)):
   (fine, Unit{})
 
 # the state of the lane with its registers us
@@ -68,14 +65,14 @@ def state.eq(+l: Ls.Lane(), +m: Words(), r: Gc.Regs, +g: Hp.Eng) -> {Ow.state(Ls
 def Done.run(+n: Nat, +w: Nt.Wd, +v0: Nt.Wd, +s: Nt.State, +fs: Funs()) -> Nt.Res:
   Gc.Fn.run(n, Nt.Fn.rt{Sl.Rt.done()}, [w, v0], s, fs)
 
-def Ends(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +v: Fl.Val, +n: Nat, +us: Words(), +r0: Nt.Res) -> Data:
-  Hp.Ex(Nt.Res, r => Gc.And({r0 == R.Res.wide(r, us) : Nt.Res}, DeN.Goal(l, Bare(y, max), v, n, r)))
+def Ends(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +v: Fl.Val, +n: Nat, +us: Words(), +r0: Nt.Res) -> Data:
+  Hp.Ex(Nt.Res, r => Gc.And({r0 == R.Res.wide(r, us) : Nt.Res}, DeN.Goal(l, Bare(lq, y, max), v, n, r)))
 
 # LEMMA ends
-def ends(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +us: Words(), +placed: R.Placed(us, Ls.q(l)), +fs: Funs(), +linked: Gc.Funs.in(W.Funs(y), fs), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})),
-  +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Here.live(l, Bare(y, max), Ss.Here{m, r, g, new, old}), +a: Nat, +frame: DlN.Frame(l, Bare(y, max), Ss.Here{m, r, g, new, old}, a, None{}), +w: Nt.Wd, +v0: Nt.Wd,
-  +holds: SsQ.Here.holds(Ls.own(l), Ss.Here{m, r, g, new, old}, Re.Tree.of(v), w)) -> Ends(l, y, max, v, n, us, Done.run(n, w, v0, At(m, r, g, us), fs)):
-  +x = Bare(y, max)
+def ends(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +us: Words(), +placed: R.Placed(us, Ls.q(l)), +fs: Funs(), +linked: Gc.Funs.in(W.Funs(y), fs), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})),
+  +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Here.live(l, Bare(lq, y, max), Ss.Here{m, r, g, new, old}), +a: Nat, +frame: DlN.Frame(l, Bare(lq, y, max), Ss.Here{m, r, g, new, old}, a, None{}), +w: Nt.Wd, +v0: Nt.Wd,
+  +holds: SsQ.Here.holds(Ls.own(l), Ss.Here{m, r, g, new, old}, Re.Tree.of(v), w), +need: Ls.Need.of(y, lq, max, a, Gc.Tree.words(Re.Tree.of(v)))) -> Ends(lq, l, y, max, v, n, us, Done.run(n, w, v0, At(m, r, g, us), fs)):
+  +x = Bare(lq, y, max)
   +h = {Ss.Here{m, r, g, new, old} : Ss.Here}
   +ws = {[w, v0] : Words()}
   +f0 = Ss.Fix.fs(x)
@@ -86,7 +83,7 @@ def ends(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(
       Rk.fn.run(n, Nt.Fn.rt{Sl.Rt.done()}, 2n, c, ws, At(m, r, g, us), fs, Fu.find(W.Funs(y), Sl.Rt.done(), Rl.Fun.of(Rt.Fun.done(y), y), fs, linked, {==}), {==}),
       (%Equal.sym(Nt.Res, r1, Nt.Ins.run(n, Ln.Done.at(y, Lm.Lim(Ls.q(l))), ws, Hp.State.of(m, r, g), f0), same) : {Nt.Ins.run(n, c, ws, At(m, r, g, us), fs) == R.Res.wide(_, us) : Nt.Res};
         Ln.done.wide(n, ws, Hp.State.of(m, r, g), W.eight(m, r, g), y, fine, wide, Ls.q(l), us, placed, f0, fs, Sk.linked(y, Nil{}, Nil{}), linked))),
-    DeN.done.goal(l, x, bare.fine(Ls.own(l), y, max, fine), n, v, good, h, live, a, frame, Unit{}, w, v0, holds)))
+    DeN.done.goal(l, x, bare.fine(lq, Ls.own(l), y, max, fine), n, v, good, h, live, a, frame, need, w, v0, holds)))
 
 # The start
 # ---------
@@ -99,9 +96,9 @@ def With.deep(+l: Ls.Lane(), +r: Gc.Regs, +pg: Nat, +us: Words()) -> Dp.Deep():
   (With(l, r, pg, us), Ls.deep.of(Ls.rec(l), Ls.is.deep(l)))
 
 # LEMMA starts: from the input of last_alloc.bend
-def starts(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +us: Words(), +fs: Funs(), +linked: Gc.Funs.in(W.Funs(y), fs), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +ws: Words(),
-  +fl: Nt.Wd, +same: Bf.Since(With(l, r, Hp.Eng.pages(g), us), m, fl), input: Dp.Input.is(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old}), +free: Ss.T(Ts.Tree.is_free(z))) ->
-  Sigma<&1, &1, Nt.Wd, w => Sigma<&1, &1, Ss.Here, h => Sigma<&1, &1, TsN.Begun(With.deep(l, r, Hp.Eng.pages(g), us), y, No(), max, fl, z, i, h, w), b =>
+def starts(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +us: Words(), +fs: Funs(), +linked: Gc.Funs.in(W.Funs(y), fs), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +ws: Words(),
+  +fl: Nt.Wd, +same: Bf.Since(With(l, r, Hp.Eng.pages(g), us), m, fl), input: Dp.Input.is(Ls.at(l, r, Hp.Eng.pages(g)), y, lq, max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old}), +free: Ss.T(Ts.Tree.is_free(z))) ->
+  Sigma<&1, &1, Nt.Wd, w => Sigma<&1, &1, Ss.Here, h => Sigma<&1, &1, TsN.Begun(With.deep(l, r, Hp.Eng.pages(g), us), y, lq, max, fl, z, i, h, w), b =>
     Sigma<&1, &1, (@+p: Nat -> {Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), Ow.state(With(l, r, Hp.Eng.pages(g), us), m, r, g), fs) == Nt.Ins.run(p, Ts.Turn.code(), [w], SsQ.Here.state(With(l, r, Hp.Eng.pages(g), us), h), fs) : Nt.Res}), u =>
       (@+p: Nat -> Gc.Lt(p, 2n+List.length(&2, Word(8n), i)) -> {Ts.Turn.run(p, a, List.length(&2, Word(8n), i), Ow.state(With(l, r, Hp.Eng.pages(g), us), m, r, g), fs) == Nt.Res.more{} : Nt.Res})>>>>:
-  TsN.begins(With.deep(l, r, Hp.Eng.pages(g), us), y, fine, fs, Bf.lane(y, fine, fs, linked), No(), max, m, r, g, new, old, z, i, a, ws, fl, same, input, free)
+  TsN.begins(With.deep(l, r, Hp.Eng.pages(g), us), y, fine, fs, Bf.lane(y, fine, fs, linked), lq, max, m, r, g, new, old, z, i, a, ws, fl, same, input, free)
