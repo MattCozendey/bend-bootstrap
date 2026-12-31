@@ -160,3 +160,36 @@ STATE-SIM  proofs S3, S4, S5 of the roles (P3, P4, P5). Branch wip/sim, worktree
 
 6. WBOOK (trial program) .cache/merge/out/wbook.bend of wt/sim; it runs here at 8ddea589. The input is ONE byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None (Prog.main) or a link error.
  Build: UNCHECKED=1 REACH=1 bun tools/compile.ts scratch/wbook.bend made/wbook.book, then runModule("bin/seed.wasm", book, wasm). The books of work and keep are made by the same tools/compile.ts. No page limit is set. The cause of "no_result" elsewhere is not known to me.
+
+ENTER (W4, W5), base fc0588e5. All by our solver, small books, 0 refused, 0 unknown.
+  lanes_enter.bend            the statements Enter.law and Enter.top.law
+  lanes_enter_run.bend        517    the run of the rest of Enter in three pieces
+  lanes_enter_control.bend    972    writes to control behind the word 64 keep the registers, the memory and the pages
+  lanes_enter_places.bend     952    where Enter writes, what is there after it
+  lanes_place.bend           1019    the machine finds the place of the function of a held frame
+  lanes_enter_law.bend       2023    PROVEN: Enter.law
+  lanes_enter_top.bend       1802    PROVEN: Enter.top.law
+  lanes_enter_real.bend      1304    one real state for each of the two
+  Not checked: the whole book. These files are not in src/main.bend yet.
+  NEXT, mine: the law that joins Works (takes_text.bend), Begin (first in lanes_begin.bend, later in lanes_again.bend) and Enter. Nobody else has it.
+
+THE LINK WITH THE FLAGS OF FORKS (Turns.law in lanes_block.bend). Read only, nothing proven yet.
+  1. The relation: Link/proofs looks at the high half of a header at about ten places (block 215, cells 2831, exp 4177, ins 187, ins_step 1071 and 1366, ops_op 86, ops_tag size, tests). So no copy: Lr.Nums
+     gets the marks, and Lr.Is of a header becomes Header of lanes_words.bend. Without marks it is the relation of now (plain* of lanes_words.bend), so the four laws stay as they are. The change by hand is
+     small, but the pattern Nums{ps, ls} is about 950 times in 24 files.
+  2. The code: Bodies.flags changes two things in the words of the program: the two flags in the constant of a header, and the bit 128 of a jump that says where it goes (Body.marks). Turn takes the
+     instruction & 127, so it goes the same way; but the decoding of Link/proofs reads & 255 (decode.bend 229). So BodiesIn must hold for these words too.
+  3. A GAP IN THE STATEMENT: nothing in N.Prog.calls, in N.State or in Fits says that the program is in the buffer 3. Fits says only its word 4. The real state of lanes_real_now.bend has a buffer 3 with this
+     word alone, so the state holds where there is no code. Turns.law needs BodiesIn of the flagged program, and that x (Ss.Fix) and g (N.Prog) are of the same source. Lane.law needs it from its state too.
+     This is read, not refuted in the solver.
+
+THE FLAGS IN THE LINK, the way that I take (base wip/w35 50f6d183, commit 69fac634). Done: Nums has the field ms (handover/tools/link_marks.ts). Not done: all below.
+  1. A header of a function f does not always have the same flags: they depend on the body that pushes it (the flag 2 by Fk.Frames.first of that body, both by the tables of its def). In one body they are always
+     the same. So a mark also says the body: Mark{c, f, fork, beside}, and Look(ms, c, f) gives the two flags, none when there is no mark. The high half of a header is right when there is a body c with these flags:
+     this is exact, and no weaker than lanes_words.bend now.
+  2. While a body runs, Nums must know which one: an element Mark.at{c} at the front of ms, that Look skips. Lr.Hi of a constant [fn f, high of a header] has the flags of Look(ms, c, f). Then an operand of the code and
+     the word of Native go together as now, and RefMatch, exp.place.match and all that stands on them keep their text.
+  3. Block (block.bend) says the words of an instruction with these constants, and the bit 128 in the first word of a jump. All other code comes through Block, but for BodiesIn in layout.bend, which has to split the
+     flagged words of a body into instructions: Words.flags looks at two words side by side, so a lemma has to say that the word of an instruction is never the high half of a header (its low 8 bits are the number of an op, never 128).
+  4. A jump goes to another body, so the state goes from one Nums to the other: Is, Has, Words, Calls and Inv do not look at Mark.at. Six small inductions.
+  Files: rel, block, layout, decode (the bit 128), control (RefVal, RefHolds), exp (RefMatch, ok.is.whole), ins (the jumps), ops_tag (size), tests, cells (one place).

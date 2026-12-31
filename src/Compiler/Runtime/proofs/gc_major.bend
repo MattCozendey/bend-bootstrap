@@ -301,10 +301,10 @@ def scan.wrap(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +fs:
 
 # the trees xs of the roots, a words of room, in a linked program, within the bounds of lq
 def Good(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat) -> Data:
-  Sp.And(Sp.Layout.fine(y), Sp.And(Cr.Core(y, fs), Sp.And(Cr.Few(lq, Sp.Tree.count(xs)), Sp.And(Sp.Lim.asks(lq, xs, a), Sp.Le(a, U32.to_nat(Sp.Ask.most()))))))
+  Sp.And(Sp.Layout.fine(y), Sp.And(Cr.Core(y, fs), Sp.And(Cr.Few(lq, Sp.Tree.count(xs)), Sp.And(Sp.Lim.asks(lq, xs, a), Sp.Le(a, U32.to_nat(Ft.Ask.wide()))))))
 
 # for a variable a: Bend would count for a sum
-def good.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, fine: Sp.Layout.fine(y), linked: Cr.Core(y, fs), few: Cr.Few(lq, Sp.Tree.count(xs)), asks: Sp.Lim.asks(lq, xs, a), ask: Sp.Le(a, U32.to_nat(Sp.Ask.most()))) ->
+def good.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, fine: Sp.Layout.fine(y), linked: Cr.Core(y, fs), few: Cr.Few(lq, Sp.Tree.count(xs)), asks: Sp.Lim.asks(lq, xs, a), ask: Sp.Le(a, U32.to_nat(Ft.Ask.wide()))) ->
   Good(y, lq, fs, xs, a):
   (fine, (linked, (few, (asks, ask))))
 

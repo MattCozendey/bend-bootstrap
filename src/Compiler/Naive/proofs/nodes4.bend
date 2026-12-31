@@ -6,6 +6,7 @@ import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./kit.bend as K
+import ./calm.bend as Ca
 import ./vals.bend as V
 import ./ops.bend as O
 import ./pick.bend as P
@@ -241,25 +242,25 @@ def arg0() -> List<&2, Nv.Pend>:
   [Nv.Pend.arg{False{}}]
 
 def clo.lam(+q: Bk.Quan, o: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KV(kd, N.St(Nv.Out.code(Nv.Lam.out(None{}, Nil{}, q, o)), P.en1(P.pick(N.ms(Nv.Lam.out(None{}, Nil{}, q, o)), vs)), fs),
+  Ca.Kv(kd, N.St(Nv.Out.code(Nv.Lam.out(None{}, Nil{}, q, o)), P.en1(P.pick(N.ms(Nv.Lam.out(None{}, Nil{}, q, o)), vs)), fs),
     clov(Cd.Quan.is_dead(q), Nv.Lam.out(None{}, arg0(), q, o), vs), fs):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
-      (1n, {==})
+      ((1n, {==}), (1n, ({==}, ({==}, {==}))))
 
 def clo.prj(o: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KV(kd, N.St(Nv.Out.code(Nv.Prj.out(None{}, Nil{}, o)), P.en1(P.pick(N.ms(Nv.Prj.out(None{}, Nil{}, o)), vs)), fs),
+  Ca.Kv(kd, N.St(Nv.Out.code(Nv.Prj.out(None{}, Nil{}, o)), P.en1(P.pick(N.ms(Nv.Prj.out(None{}, Nil{}, o)), vs)), fs),
     clov(False{}, Nv.Prj.out(None{}, arg0(), o), vs), fs):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
-      (1n, {==})
+      ((1n, {==}), (1n, ({==}, ({==}, {==}))))
 
 def clo.mat(+m: Nv.Mode, +k: List<&2, Word(8n)>, h: Nv.Out, d: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KV(kd, N.St(Nv.Out.code(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), P.en1(P.pick(N.ms(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), vs)), fs),
+  Ca.Kv(kd, N.St(Nv.Out.code(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), P.en1(P.pick(N.ms(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), vs)), fs),
     clov(False{}, Nv.Mat.out(None{}, arg0(), m, k, h, d), vs), fs):
   match h d:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
-      (1n, {==})
+      ((1n, {==}), (1n, ({==}, ({==}, {==}))))
 
 def bool.eq.t(a: Bool, b: Bool, h: {Cd.Bool.is_eq(a, b) == True{} : Bool}) -> {a == b : Bool}:
   match a b:
