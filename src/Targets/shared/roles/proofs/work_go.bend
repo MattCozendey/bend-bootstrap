@@ -50,11 +50,11 @@ def Went(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut
 def nil.holds(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +e: {Mk.Regs.next(r) == Nt.Wd.nil{} : Nt.Wd}) -> Hp.Ex(Gc.Tree, z => Gc.And(St.Dones.tree(Nil{}, Nil{}, z), St.Next.holds(Ss.Here{m, r, g, new, old}, z))):
   (Gc.Tree.leaf{Nt.Wd.nil{}}, ({==}, (%Equal.sym(Nt.Wd, Mk.Regs.next(r), Nt.Wd.nil{}, e) : Ah.Holds(Gc.Tree.leaf{Nt.Wd.nil{}}, m, new, old, _); Sp.leaf.here(Ss.Here{m, r, g, new, old}, Nt.Wd.nil{}, {==}))))
 
-def went(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +run: List<&2, Th.Call>, +c: St.Stop, +qs: Th.Nexts(), +h: Ss.Here, k: Ss.Here, sp: St.Spans.at(k), base: St.Base.at(k), w: Ro2.Work.goes(St.Role{x, gs, b, s, cs, pg}, t, us, run, c, qs, h, k)) ->
+def went(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +run: List<&2, Th.Call>, +c: St.Stop, +qs: Th.Nexts(), +h: Ss.Here, k: Ss.Here, base: St.Base.at(k), w: Ro2.Work.goes(St.Role{x, gs, b, s, cs, pg}, t, us, run, c, qs, h, k)) ->
   Went(x, gs, b, s, cs, pg, t, run, qs, k):
-  match k sp base w:
-    case Ss.Here{+m, +r, +g, +new, +old} sp base Tuple{Tuple{tk, Tuple{Tuple{+ss, Tuple{tb, has}}, _}}, Tuple{Tuple{e34, Tuple{e35, Tuple{_, md}}}, Tuple{ti, Tuple{+nn, bt}}}}:
-      ((md, (ss, (tb, (has, (bt, sp))))), (nil.holds(m, r, g, new, old, nn), (ti, (((e34, {==}), ((0n, (e35, {==})), base)), tk))))
+  match k base w:
+    case Ss.Here{+m, +r, +g, +new, +old} base Tuple{Tuple{tk, Tuple{Tuple{+ss, Tuple{tb, has}}, _}}, Tuple{Tuple{e34, Tuple{e35, Tuple{_, md}}}, Tuple{ti, Tuple{+nn, bt}}}}:
+      ((md, (ss, (tb, (has, bt)))), (nil.holds(m, r, g, new, old, nn), (ti, (((e34, {==}), ((0n, (e35, {==})), base)), tk))))
 
 # Too few steps
 # -------------

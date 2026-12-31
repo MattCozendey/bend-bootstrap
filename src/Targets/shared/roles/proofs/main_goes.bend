@@ -33,6 +33,7 @@ import ../slots.bend as Sl2
 import ../main.bend as Ma
 import ../pays.bend as Py
 import ./closed.bend as Cl
+import ../../../../Compiler/Runtime/proofs/gc_zero.bend as Dz
 import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./slots_free.bend as Fe
@@ -326,14 +327,15 @@ def made.stand(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -a: Nat, -c: Nat, -ss: Th.S
 
 # what is given for the run
 def Run(+q: Nat, +b: Nat, +y: Rt.Layout, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +gs: R.Funs(), +f: Nt.Wd, +zs: Gc.Tree, +ws1: T.Mem(), +d: Nat) -> Data:
-  Hp.Ex(T.Mem(), ws => Gc.And({Gc.Fn.run(2n+q, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs) == Gc.Wd.run(q, f, ws, Ss.Here.state(Goes.here(y, m, r, g, new, old, ws1, d)), gs) : Nt.Res}, Ss.Here.all(Goes.here(y, m, r, g, new, old, ws1, d), zs, ws)))
+  Hp.Ex(T.Mem(), ws => Gc.And(Gc.And({Gc.Fn.run(2n+q, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs) == Gc.Wd.run(q, f, ws, Ss.Here.state(Goes.here(y, m, r, g, new, old, ws1, d)), gs) : Nt.Res}, {Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}), Ss.Here.all(Goes.here(y, m, r, g, new, old, ws1, d), zs, ws)))
 
 # the first word of Fun.act: a call waits
 def act.enter(+b: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +gs: R.Funs(), +found: Name(gs, Ma.Fun.act(b)), +u: Nat, +z: Nt.Res, +e30: {Nt.State.exp(R.St(m, r, g), Ma.Low.get(30n), [Mk.Regs.next(r)]) == Some{Nt.Wd.num{1n}} : Maybe<&2, Nt.Wd>},
   +st: {Nt.State.store(R.St(m, r, g), 30n, Nt.Wd.num{0n}) == Some{R.St(Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), r, g)} : Maybe<&2, Nt.State>}, go: Do.Does(Act.call(b), u, [Mk.Regs.next(r)], R.St(Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), r, g), gs, z)) ->
-  {Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs) == z : Nt.Res}:
-  Do.fun.run(Ma.Fun.act(b), u, Nil{}, R.St(m, r, g), gs, z, found, {==}, (Mk.Regs.next(r), (next.exp(m, r, g, Nil{}),
-    Inl{(R.test.of(m, r, g, [Mk.Regs.next(r)], Nt.Test.eq{}, Ma.Low.get(30n), Rt.N(1n), 1n, 1n, True{}, e30, {==}, {==}), (30n, (Nt.Wd.num{0n}, (R.St(Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), r, g), ({==}, ({==}, (st, go)))))))})))
+  Gc.And({Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs) == z : Nt.Res}, {Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}):
+  +does = {(Mk.Regs.next(r), (next.exp(m, r, g, Nil{}),
+    Inl{(R.test.of(m, r, g, [Mk.Regs.next(r)], Nt.Test.eq{}, Ma.Low.get(30n), Rt.N(1n), 1n, 1n, True{}, e30, {==}, {==}), (30n, (Nt.Wd.num{0n}, (R.St(Nt.Wds.set(m, 30n, Nt.Wd.num{0n}), r, g), ({==}, ({==}, (st, go)))))))})) : Do.Does(Do.Fun.body(Ma.Fun.act(b)), u, Nil{}, R.St(m, r, g), gs, z)}
+  (Do.fun.run(Ma.Fun.act(b), u, Nil{}, R.St(m, r, g), gs, z, found, {==}, does), Dz.fun(Ma.Fun.act(b), u, Nil{}, R.St(m, r, g), gs, z, found, {==}, {==}, does))
 
 def few3(+n: Nat, +h: Gc.Le(1n+n, Ma.Args.most())) -> Gc.Le(3n+n, 27n):
   K.le.trans(3n+n, 26n, 27n, h, {==})

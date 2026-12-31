@@ -181,8 +181,9 @@ import ./Targets/shared/roles/proofs/work_start.bend as RolesWorkStart
 import ./Targets/shared/roles/proofs/work_on.bend as RolesWorkOn
 import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
 import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
-import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
 import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
+import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
+import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
@@ -190,6 +191,7 @@ import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
 import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
 import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
+import ./Targets/shared/roles/proofs/work_row_law.bend as RolesWorkRowLaw
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
