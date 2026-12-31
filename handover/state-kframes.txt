@@ -1,0 +1,11 @@
+Track kframes: the pair proof, each frame of a run of the plain code goes on with some value and is never wrong
+WHY: a main offers the call beside when it pushes a frame. If what runs above that frame has no end or gets stuck, no real value ever comes, but the helper runs the call all the same. The lemma Never (a real call is never wrong for a helper) rests on this fact about K alone.
+THE TASK: Goes, the text in src/Compiler/Drive/proofs/k_frames.bend: in a turn of a session K has the frames top ++ [f] ++ rest after n steps; then there is a value, opq or a list of opq, with which ret(value, f :: rest) never goes wrong.
+The track simrole (session_01S71dGjuQCKXVE5FZrjPnYd) wrote the text and proves the side of Flow with Goes as a premise. Ask it when a point of the text is not clear.
+WHAT IT FOUND BY READING
+- Kinds (Code/proofs/kinds.bend) do not say that a called def is there, nor how a list of arguments is built. Both can make K wrong.
+- The shapes of Flat/proofs/run_kind.bend do not know the lists of arguments either.
+- The states Cf and Fr of Naive/proofs/state.bend say it at the end of each coarse step. Inside a coarse step a dead argument runs over frames that are pushed and popped in between (rawk.bend, const.bend). So K.KE, K.KP and Pk.KB must also say that all frames on the way are good: about 100 places, most of them mechanical.
+FIRST look for a smaller way, for half an hour at most: an invariant of the code of K (well formed code: every called def is there with its number of arguments, lists are built and taken where the code says so) that the translation Nv.Book.code(ds) gives for each book, and that each step of K keeps for all frames, whatever the values are. If wrong can come only from the form of the code and never from a value, then the invariant has no values in it, no coarse step is needed, and Goes follows at once for each frame. Look for the proofs that say "Book.code gives well formed code" already (Compiler/Code, Compiler/Naive, Drive/proofs/rel.bend, valid_*).
+THEN tell the supervisor and simrole in a few lines which way you go, and do it. If you find a program that breaks Goes, that is the most important result: send it at once.
+Allowed: more facts in proofs of Drive, Flat, Naive. Not allowed: a change of a law, of a model or of executed code.
