@@ -171,15 +171,15 @@ def Low.stays(h: Ss.Here, k: Ss.Here, +a: Nat) -> Data:
 def Steers.stay(+h: Ss.Here, +k: Ss.Here) -> Data:
   Gc.And(Low.stays(h, k, Ma.Dist.at()), Gc.And(Low.stays(h, k, Ma.Carry.at()), Low.stays(h, k, Ma.Most.at())))
 
-# the numbers that steer main. The first command sets two of them, and Rt.turn the third one
+# the numbers that steer main. The first command sets two of them, and Rt.turn the third one. While offers wait they are small
 def Steers(s: Sa.Rest, w: Built, +h: Ss.Here, +k: Ss.Here) -> Data:
   match s w:
     case Sa.Rest.new{} Built{_, _, +pays}:
       Gc.And(Sa.Low.at(k, Ma.Dist.at(), Py.Pays.work(pays)), Sa.Low.at(k, Ma.Most.at(), Py.Pays.least(pays)))
     case Sa.Rest.offered{_} _:
-      Steers.stay(h, k)
+      Gc.And(Steers.stay(h, k), Sa.Free.at(k))
     case Sa.Rest.waits{_} _:
-      Steers.stay(h, k)
+      Gc.And(Steers.stay(h, k), Sa.Free.at(k))
     case Sa.Rest.asked{_} _:
       Steers.stay(h, k)
 
