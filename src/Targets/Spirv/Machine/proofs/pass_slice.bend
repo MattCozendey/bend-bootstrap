@@ -81,8 +81,8 @@ def part.local(walks: Bool) -> Sc.Yes(Sc.Code.is_local(Part(walks))):
 def Lifted(+n: U32, +start: U32, +size: Nat, +vs: S.Vals(), +bs: Mm.Buffers, +ws: S.Vals(), +u: Mm.Buffers, +q: U32) -> Data:
   Sc.Ends(Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), start, size, bs, ws, u, q)
 
-# LEMMA
-def lifted(+walks: Bool, +st: U32, +n: U32, +start: U32, +size: Nat, +vs: S.Vals(), +v: Mm.Buffers, +bs: Mm.Buffers, +ws: S.Vals(), +u: Mm.Buffers, +q: U32, +fs: Sc.Yes(N.fits(Nu.n32(), size)), +hs: S.Held(vs, G.Stage(), st), +hl: Late(st, walks), +hb: Sc.Based(vs, start), +vw: Sc.View(v, bs, start, size), +e: {Me.Code.run(Part(walks), n, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}) ->
+# LEMMA. k: the lane that the part runs on in the view, which it does not ask for
+def lifted(+walks: Bool, +st: U32, +n: U32, +k: U32, +start: U32, +size: Nat, +vs: S.Vals(), +v: Mm.Buffers, +bs: Mm.Buffers, +ws: S.Vals(), +u: Mm.Buffers, +q: U32, +fs: Sc.Yes(N.fits(Nu.n32(), size)), +hs: S.Held(vs, G.Stage(), st), +hl: Late(st, walks), +hb: Sc.Based(vs, start), +vw: Sc.View(v, bs, start, size), +e: {Me.Code.run(Part(walks), k, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}) ->
   Lifted(n, start, size, vs, bs, ws, u, q):
   Sc.ends.run(Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), Me.Code.run(G.Group.slice(Part(walks)), n, 0, 0, vs, bs), start, size, bs, ws, u, q, Equal.sym(Maybe<&2, Me.St>, Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), Me.Code.run(G.Group.slice(Part(walks)), n, 0, 0, vs, bs), goes(walks, st, n, vs, bs, hs, hl)),
-    Sc.slice(Part(walks), n, n, 0, 0, vs, v, bs, start, size, ws, u, q, fs, part.local(walks), hb, vw, e))
+    Sc.slice(Part(walks), n, k, 0, 0, vs, v, bs, start, size, ws, u, q, fs, part.local(walks), hb, vw, e))
