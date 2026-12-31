@@ -14,9 +14,9 @@ STATE, 2026-12-31: PROVEN. Files of this track, all in src/Targets/shared/roles/
  help_linked    the functions are there, and a row has more bytes than commands
  help_entry     Fun.run, the bottom frame, the first Loop
  work_row       row.is_right: Row.is_right() of work_row_spec.bend, from Laws(ys): the laws on Fun.submit and Fun.cancel, once for each command
-ON THIS BRANCH the statement has c: Maybe<Ss.Call>, and the two laws are not proven here. Small book of work_row: 4,349 of 4,349 defs.
-ON wip/rolecall (3d871d3c, which has the new Stop of state.bend): handover/simrow-on-rolecall.patch.
- Merge, take work_row_spec.bend and brief.txt of rolecall, then git apply the patch. It has work_row_law.bend: row.is_right with no premise. Small book there: 4,600 of 4,600 defs.
+ work_row_law   row.is_right: Row.is_right() with no premise, from helper.submit and helper.cancel of queue_laws.bend
+MERGED: 459aa178 of wip/rolecall, then 52faba4c of wip/sim. The text of work_row_spec.bend is theirs, unchanged. Small book of work_row_law: 4,600 of 4,600 defs.
+OPEN, for the supervisor: Work.goes ends with Bottom.at(k), not with Floor.at(k), in 52faba4c and in all branches. With Floor.at, Work.new needs Spans.at(h) too: the case before the first row does not say it.
 STEPS: Row.steps = 16 * bytes + 64 + 4 * slots.
 
 COMMON
