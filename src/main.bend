@@ -127,7 +127,7 @@ import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
-import ./Targets/Spirv/Build/proofs/lanes_real_now.bend as LanesRealNow
+import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
 import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
 import ./Targets/Spirv/Build/proofs/lanes_open.bend as LanesOpen
 import ./Targets/Spirv/Build/proofs/lanes_say.bend as LanesSay

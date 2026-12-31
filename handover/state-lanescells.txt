@@ -18,7 +18,7 @@ STATE (2026-12-31, by lanescells)
  Tools: Machine/proofs/stores.bend (known words over unknown buffers), rows.bend (law `row`: a code of sets and writes is run by computing it; `ask` for a question). They use lets.bend of lanesboard.
  Real states: lanes_real.bend, lanes_real_code.bend, lanes_real_more.bend run each main law once on real numbers.
  X1 (a dispatch keeps the state of all lanes): lanes_now.bend (the state), lanes_main.bend (the statements), lanes_main_proof.bend (X1 from its premises, proven), lanes_close.bend (Close.law, proven).
-  lanes_real_now.bend: a real state of four lanes for it. lanes_block.bend: the two laws that join a lane with Flow, stated only. handover/x1-statements.txt: the points that do not fit.
+  lanes_real_offer.bend: a real state of four lanes for it, with an offer and a helper at work. lanes_block.bend: the two laws that join a lane with Flow, stated only. handover/x1-statements.txt: the points that do not fit.
   handover/lane-law-split.txt: Lane.law by part and owner. NEXT: the offers of the board in Open.law (lanes_open.bend has the rest); stop's ground in the state and D7 of the split, when his
   commit is joined: Freeze, Nursery.put, Pieces.start and Fresh change in it, and lanes_clean_code, lanes_fresh_code, lanes_begin and lanes_again stand on two of them.
   The whole book of the join does not fit in the 4 GB of the front. Small books: 50 of 50 top files on the merge of all tracks.
