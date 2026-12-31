@@ -1,7 +1,8 @@
-# The law on the end of a turn of a main (main_end_spec.bend)
-# ===========================================================
+# How a turn of a main ends
+# =========================
 #
 # The last call gives v to the empty stack. Rt.done of the main ends the step as Flow ends the turn, and the session of the book says the same.
+# Done.law of steps.bend is this fact (done_law.bend).
 
 import Base
 import ../../target.bend as T
@@ -176,6 +177,32 @@ def any.goal(+gs: Cl.Funs(), +b: Nat, +x: Ss.Fix, +ag: Ed.Env(gs, x, b), +found:
       Tk.two(h, Re.Tree.of(v), Re.Frames.tree(Nil{}), ws, us => Eo.Goal(x, Lows(x), Lh.Here.mem(h), h, Fs.Val.turn(v), v, n, Ss.Go.run(n, o, us, Ss.Here.state(h), gs)), all,
         +w => +v0 => +hw => _ => call.goal(gs, b, x, ag, found, fine, none, far, v, good, h, tight, o, names, n, w, v0, hw))
 
+# How a turn ends
+# ---------------
+
+def Place.turn(p: Sa.Place) -> Nat:
+  match p:
+    case Sa.Place{t, _, _, _, _, _}:
+      t
+
+# the state after the request: nothing was offered, and the program waits for the response
+def Main.asked(+r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +f: Fl.Val, +h: Ss.Here) -> Ro.Talk -> Type:
+  u => Sigma<Sa.Place, p1 => {Place.turn(p1) == Place.turn(p) : Nat} & Sa.Main.rests(r, run, u, p1, Sa.Rest.asked{f}, Nil{}, h)>
+
+# the run e with n steps ends the step of a main at the talk t:
+def End.goes(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +v: Fl.Val, +n: Nat, +e: Nt.Res) -> Type:
+  # n is too small,
+  Either<Ss.Ends.more(Es.End.steps(Es.Role.max(r), v), n, e),
+    # there is no memory, or no result
+    Either<Gc.Alt(Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.memory(), z} : Nt.Res}), Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.none(), z} : Nt.Res})),
+      # it halts with the output of the session,
+      Either<Sigma<Nt.State, z => Sigma<T.Bytes(), out => {e == Nt.Res.ret{Nt.Status.ok(), z} : Nt.Res} & {Nt.State.read(z) == Some{out} : Maybe<&2, T.Bytes()>} &
+          (@+due: Bool -> Ro.End.is_right(Oc.Outcome.halt{Nil{}, out}, run, True{}, due, t))>>,
+        # or it asks, and the bytes at the spot of its message are the next request of the session. a: the address of the first byte
+        Sigma<Ss.Here, h => Sigma<Nat, a => Sigma<Nat, k => Sigma<Fl.Val, f => {e == Nt.Res.ret{Nt.Status.more(), Ss.Here.state(h)} : Nt.Res} &
+          {Nt.State.read(Ss.Here.state(h)) == Some{Ro.Tell.bytes(Es.Tell.ask(a, k))} : Maybe<&2, T.Bytes()>} &
+          (@+g: Nt.Program -> Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, Ro.Last.ask{Ro.Spot{a, k}}, run, True{}, Sa.Cell.at(Ss.Here.state(h), g), t, Main.asked(r, run, p, f, h)))>>>>>>>
+
 # The new state
 # -------------
 
@@ -207,6 +234,11 @@ def Place.after(p: Sa.Place, req: T.Bytes()) -> Sa.Place:
   match p:
     case Sa.Place{t, m, k, j, us, asked}:
       Sa.Place{t, m, k, j, us, List.append(&2, T.Bytes(), asked, [req])}
+
+def after.turn(p: Sa.Place, +req: T.Bytes()) -> {Place.turn(Place.after(p, req)) == Place.turn(p) : Nat}:
+  match p:
+    case Sa.Place{_, _, _, _, _, _}:
+      {==}
 
 def after.like(t: Ro.Talk, +req: T.Bytes()) -> Ek.Talk.like(t, Talk.after(t, req)):
   match t:
@@ -255,8 +287,8 @@ def after.rests(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +req: T.Byt
         (Ek.keeps.stay(Sa.Role{x, gs, b, s, cs, q}, y, t, Talk.after(t, req), after.like(t, req), Nil{}, h, k, below, low, still, spans, keeps),
           (Ek.low.at(30n, end, h, k, low, {==}, K.le.trans(31n, 39n, end, {==}, far), 0n, rest), (live, next.of(k, Re.Tree.of(f), next)))))))
 
-# The law
-# -------
+# The proof
+# ---------
 
 # the message is right, and the state after it
 def ask.in(ns: List<&2, Nat>, +y: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +q: Fs.Prog, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +w: Ro.Wait, +open: Ro.Table(Ro.Open), +work: Ro.Table(Pa.Offer), +rest: List<&2, T.Bytes()>, +asked: List<&2, T.Bytes()>, +req: T.Bytes(), +s: Nt.State, +g: Nt.Program, +a: Nat, -next: Ro.Talk -> Type,
@@ -282,7 +314,7 @@ def call.live(x: Ss.Fix, +c: Ss.Call, o: Ss.Go, +ws: List<&2, Nt.Wd>, h: Ss.Here
       L.fst(Ss.Here.live(x, h), Ss.Here.room(h, 0n), tight)
 
 def over.goes(tn: Fs.Turn, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +v: Fl.Val, +n: Nat, +r0: Nt.Res, +y: Rt.Layout, +lo: Nat, +h: Ss.Here, +talk: Sa.Main.talks(t, p), +turn: Turn.at(run, p, tn), told: Run.told(run, tn, p), +below: Es.Slots.below(Ek.Role.slots(r), y), +el: {lo == Nat.sub(Rt.Layout.start(y), 24n) : Nat}, +keeps: Sa.Main.keeps(r, Nil{}, t, h), +rest: Sa.Low.at(h, Ma.Rest.at(), 0n), +lh: Ss.Here.live(Role.fix(r), h), +pg: Rp.P(Ek.Here.pages(h), r0),
-  o: Eo.Over(Role.fix(r), lo, Lh.Here.mem(h), h, tn, r0)) -> Es.End.goes(r, run, t, p, v, n, r0):
+  o: Eo.Over(Role.fix(r), lo, Lh.Here.mem(h), h, tn, r0)) -> End.goes(r, run, t, p, v, n, r0):
   match tn told o:
     case Fs.Turn.halt{+out} told Tuple{+s, Tuple{+e, +rd}}:
       Inr{Inr{Inl{(s, (out, (e, (rd, +due => halt.right(run, t, p, out, due, talk, told)))))}}}
@@ -291,16 +323,16 @@ def over.goes(tn: Fs.Turn, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place,
       +up = {pages.up(Ek.Here.pages(h), k, (%e : Rp.P(Ek.Here.pages(h), _); pg)) : Gc.Le(Ek.Here.pages(h), Ek.Here.pages(k))}
       +spans = {Ek.spans.stay(Role.fix(r), h, k, still, lh, live, up, keeps.spans(r, t, h, keeps)) : Sa.Spans.at(k)}
       Inr{Inr{Inr{(k, (Db.eight(a), (By.len(req), (f, (e, (rd, +g =>
-        ask.right(run, t, p, req, Ss.Here.state(k), g, Db.eight(a), f, Es.Main.asked(r, run, p, f, k), talk, tx, told, (Place.after(p, req), after.rests(r, run, t, p, req, f, h, k, y, talk, turn, good, below, low, still, keeps, rest, spans, live, next))))))))) }}}
+        ask.right(run, t, p, req, Ss.Here.state(k), g, Db.eight(a), f, Main.asked(r, run, p, f, k), talk, tx, told, (Place.after(p, req), (after.turn(p, req), after.rests(r, run, t, p, req, f, h, k, y, talk, turn, good, below, low, still, keeps, rest, spans, live, next)))))))))) }}}
     case Fs.Turn.none{} _ o:
       Inr{Inl{Inr{o}}}
     case Fs.Turn.wrong{} _ o:
-      Empty.absurd(Es.End.goes(r, run, t, p, v, n, r0), o)
+      Empty.absurd(End.goes(r, run, t, p, v, n, r0), o)
     case Fs.Turn.more{} _ o:
-      Empty.absurd(Es.End.goes(r, run, t, p, v, n, r0), o)
+      Empty.absurd(End.goes(r, run, t, p, v, n, r0), o)
 
 def goal.goes(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +v: Fl.Val, +n: Nat, +r0: Nt.Res, +y: Rt.Layout, +lo: Nat, +h: Ss.Here, +talk: Sa.Main.talks(t, p), +turn: Turn.at(run, p, Fs.Val.turn(v)), told: Run.told(run, Fs.Val.turn(v), p), +below: Es.Slots.below(Ek.Role.slots(r), y), +el: {lo == Nat.sub(Rt.Layout.start(y), 24n) : Nat}, +keeps: Sa.Main.keeps(r, Nil{}, t, h), +rest: Sa.Low.at(h, Ma.Rest.at(), 0n), +lh: Ss.Here.live(Role.fix(r), h), +pg: Rp.P(Ek.Here.pages(h), r0),
-  +em: {Ss.Fix.max(Role.fix(r)) == Es.Role.max(r) : Nat}, g: Eo.Goal(Role.fix(r), lo, Lh.Here.mem(h), h, Fs.Val.turn(v), v, n, r0)) -> Es.End.goes(r, run, t, p, v, n, r0):
+  +em: {Ss.Fix.max(Role.fix(r)) == Es.Role.max(r) : Nat}, g: Eo.Goal(Role.fix(r), lo, Lh.Here.mem(h), h, Fs.Val.turn(v), v, n, r0)) -> End.goes(r, run, t, p, v, n, r0):
   match g:
     case Inl{e}:
       Inl{(%em : Ss.Ends.more(Es.End.steps(_, v), n, r0); e)}
@@ -309,7 +341,8 @@ def goal.goes(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +v: Fl.Val, 
     case Inr{Inr{o}}:
       over.goes(Fs.Val.turn(v), r, run, t, p, v, n, r0, y, lo, h, talk, turn, told, below, el, keeps, rest, lh, pg, o)
 
-def end.goes(r: Sa.Role, +run: Ro.Run, +pays: Py.Pays, fits: Es.Main.fits(r, run, pays), told: Es.Told(run), +t: Ro.Talk, +p: Sa.Place, +c: Sa.Now, +v: Fl.Val, +ec: {Sa.Now.on(c, Nil{}) == Ss.Call.done{v} : Ss.Call}, +o: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here, goes: Sa.Main.runs(r, run, p, c, Nil{}, t, o, ws, h), +n: Nat) -> Es.End.goes(r, run, t, p, v, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Es.Role.funs(r))):
+# FACT: from the last call of the program, where it gives v to the empty stack
+def end.goes(r: Sa.Role, +run: Ro.Run, +pays: Py.Pays, fits: Es.Main.fits(r, run, pays), told: Es.Told(run), +t: Ro.Talk, +p: Sa.Place, +c: Sa.Now, +v: Fl.Val, +ec: {Sa.Now.on(c, Nil{}) == Ss.Call.done{v} : Ss.Call}, +o: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here, goes: Sa.Main.runs(r, run, p, c, Nil{}, t, o, ws, h), +n: Nat) -> End.goes(r, run, t, p, v, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Es.Role.funs(r))):
   match r run fits goes:
     case Sa.Role{Ss.Fix{+y, +q, +max, +st, +ps}, +gs, +b, +s, +cs, +qr} Ro.Run{+q2, +yp, +i, +rs} Tuple{Tuple{+fine, +none}, Tuple{Tuple{Tuple{Tuple{+ag, +lb}, Tuple{+fd, Tuple{+fo, Tuple{_, +fw}}}}, +below}, _}} Tuple{+at, Tuple{_, Tuple{+keeps, Tuple{Tuple{_, +rest}, Tuple{+call, +talk}}}}}:
       +x = {Ss.Fix{y, q, max, st, ps} : Ss.Fix}
@@ -319,8 +352,3 @@ def end.goes(r: Sa.Role, +run: Ro.Run, +pays: Py.Pays, fits: Es.Main.fits(r, run
       +far = Ek.far.of(s, y, below)
       goal.goes(r1, run1, t, p, v, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), gs), y, Lows(x), h, talk, turn, run.told(run1, p, Fs.Val.turn(v), told, turn), below, {==}, keeps, rest, call.live(x, Sa.Now.on(c, Nil{}), o, ws, h, call), Rp.call(Ek.Here.pages(h), n, o, ws, Ss.Here.state(h), gs, pages.self(h)), {==},
         any.goal(gs, b, x, (ag, (lb, (fo, fw))), fd, fine, none, K.le.trans(24n, 39n, Rt.Layout.start(y), {==}, far), v, o, ws, h, (%ec : Sa.Call.at(x, _, o, ws, h); call), n))
-
-# THE LAW End.is_right
-def end.right() -> Es.End.is_right():
-  +r => +run => +pays => fits => told => +t => +p => +c => +v => +ec => +o => +ws => +h => goes => +n =>
-    end.goes(r, run, pays, fits, told, t, p, c, v, ec, o, ws, h, goes, n)

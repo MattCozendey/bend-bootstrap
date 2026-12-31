@@ -153,30 +153,6 @@ def Turn.is_right() -> Type:
 def End.steps(+max: Nat, +v: Fl.Val) -> Nat:
   Nat.add(16n, Nat.add(Ds.Done.steps(max, v), Gc.Steps(max)))
 
+# the message of a request: its n bytes are at the address a
 def Tell.ask(+a: Nat, +n: Nat) -> Ro.Tell:
   Ro.Tell{Nil{}, Nil{}, Ro.Last.ask{Ro.Spot{a, n}}}
-
-# the state after the request: nothing was offered, and the program waits for the response
-def Main.asked(+r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +f: Fl.Val, +h: Ss.Here) -> Ro.Talk -> Type:
-  u => Sigma<Sa.Place, p1 => Sa.Main.rests(r, run, u, p1, Sa.Rest.asked{f}, Nil{}, h)>
-
-# the run e with n steps ends the step of a main at the talk t:
-def End.goes(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +v: Fl.Val, +n: Nat, +e: Nt.Res) -> Type:
-  # n is too small,
-  Either<Ss.Ends.more(End.steps(Role.max(r), v), n, e),
-    # there is no memory, or no result
-    Either<Gc.Alt(Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.memory(), z} : Nt.Res}), Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.none(), z} : Nt.Res})),
-      # it halts with the output of the session,
-      Either<Sigma<Nt.State, z => Sigma<T.Bytes(), out => {e == Nt.Res.ret{Nt.Status.ok(), z} : Nt.Res} & {Nt.State.read(z) == Some{out} : Maybe<&2, T.Bytes()>} &
-          (@+due: Bool -> Ro.End.is_right(Oc.Outcome.halt{Nil{}, out}, run, True{}, due, t))>>,
-        # or it asks, and the bytes at the spot of its message are the next request of the session. a: the address of the first byte
-        Sigma<Ss.Here, h => Sigma<Nat, a => Sigma<Nat, k => Sigma<Fl.Val, f => {e == Nt.Res.ret{Nt.Status.more(), Ss.Here.state(h)} : Nt.Res} &
-          {Nt.State.read(Ss.Here.state(h)) == Some{Ro.Tell.bytes(Tell.ask(a, k))} : Maybe<&2, T.Bytes()>} &
-          (@+g: Nt.Program -> Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, Ro.Last.ask{Ro.Spot{a, k}}, run, True{}, Sa.Cell.at(Ss.Here.state(h), g), t, Main.asked(r, run, p, f, h)))>>>>>>>
-
-# HOW A TURN ENDS: from the last call of the program, where it gives v to the empty stack
-def End.is_right() -> Type:
-  @+r: Sa.Role -> @+run: Ro.Run -> @+pays: Py.Pays -> Main.fits(r, run, pays) -> Told(run) ->
-  @+t: Ro.Talk -> @+p: Sa.Place -> @+c: Sa.Now -> @+v: Fl.Val -> {Sa.Now.on(c, Nil{}) == Ss.Call.done{v} : Ss.Call} ->
-  @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Main.runs(r, run, p, c, Nil{}, t, o, ws, h) ->
-  @+n: Nat -> End.goes(r, run, t, p, v, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Role.funs(r)))

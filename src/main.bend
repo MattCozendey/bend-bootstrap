@@ -157,6 +157,7 @@ import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
 import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
 import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
+import ./Targets/shared/roles/proofs/done_law.bend as RolesDoneLaw
 import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
 import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
