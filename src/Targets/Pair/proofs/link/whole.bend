@@ -19,11 +19,19 @@ import ./supply.bend as Su
 # For all sides and numbers
 # -------------------------
 
+# Each of these is a type of its own. A def that opens to a property of something is no such type: our solver opens it
+# to P(x) with a P that has no type, and then does not take a proof of it as a value that one can use twice
+type Three<-P: L.Who -> Data> is Data:
+  Three{one: P(L.Who.one{}), two: P(L.Who.two{}), out: P(L.Who.out{})}
+
 def Sides(-P: L.Who -> Data) -> Data:
-  K.P2(P(L.Who.one{}), K.P2(P(L.Who.two{}), P(L.Who.out{})))
+  Three<P>
+
+type Holds<-P: I.Spots -> Data> is Data:
+  Holds{all: Sides(v => Ev.Every(c => Ev.Every(k => Ev.Every(r => P(I.Spots{v, c, k, r})))))}
 
 def Spots(-P: I.Spots -> Data) -> Data:
-  Sides(v => Ev.Every(c => Ev.Every(k => Ev.Every(r => P(I.Spots{v, c, k, r})))))
+  Holds<P>
 
 def Unless(b: Bool, P: Data) -> Data:
   match b:

@@ -10,16 +10,21 @@ import ./whole.bend as W
 
 def side(-P: L.Who -> Data, h: W.Sides(P), v: L.Who) -> P(v):
   match h v:
-    case Tuple{x, _} L.Who.one{}:
+    case W.Three{x, _, _} L.Who.one{}:
       x
-    case Tuple{_, Tuple{x, _}} L.Who.two{}:
+    case W.Three{_, x, _} L.Who.two{}:
       x
-    case Tuple{_, Tuple{_, x}} L.Who.out{}:
+    case W.Three{_, _, x} L.Who.out{}:
+      x
+
+def all(-P: I.Spots -> Data, h: W.Spots(P)) -> W.Sides(v => Ev.Every(c => Ev.Every(k => Ev.Every(r => P(I.Spots{v, c, k, r}))))):
+  match h:
+    case W.Holds{x}:
       x
 
 def spot(-P: I.Spots -> Data, h: W.Spots(P), v: L.Who, +c: U32, +k: U32, +r: U32) -> P(I.Spots{v, c, k, r}):
   Ev.out(z => P(I.Spots{v, c, k, z}), Ev.out(y => Ev.Every(z => P(I.Spots{v, c, y, z})), Ev.out(x => Ev.Every(y => Ev.Every(z => P(I.Spots{v, x, y, z}))),
-    side(w => Ev.Every(x => Ev.Every(y => Ev.Every(z => P(I.Spots{w, x, y, z})))), h, v), c), k), r)
+    side(w => Ev.Every(x => Ev.Every(y => Ev.Every(z => P(I.Spots{w, x, y, z})))), all(P, h), v), c), k), r)
 
 # From a proof for each side and each number
 # ------------------------------------------
@@ -67,7 +72,7 @@ def in.v(~C: Data, ~H: C -> Data, ~P: C -> I.Spots -> Data, ~f: @+c: C -> @+h: H
   Ev.in(~In<C>, ~q => H(In.c(C, q)), ~q => x => Ev.Every(k => Ev.Every(r => P(In.c(C, q))(In.at(C, In.k(C, In.x(C, q, x), k), r)))), ~in.x(~C, ~H, ~P, ~f), In{c, v, 0, 0}, h)
 
 def in(~C: Data, ~H: C -> Data, ~P: C -> I.Spots -> Data, ~f: @+c: C -> @+h: H(c) -> @+y: I.Spots -> P(c)(y), +c: C, +h: H(c)) -> W.Spots(P(c)):
-  Tuple{in.v(~C, ~H, ~P, ~f, c, h, L.Who.one{}), Tuple{in.v(~C, ~H, ~P, ~f, c, h, L.Who.two{}), in.v(~C, ~H, ~P, ~f, c, h, L.Who.out{})}}
+  W.Holds{W.Three{in.v(~C, ~H, ~P, ~f, c, h, L.Who.one{}), in.v(~C, ~H, ~P, ~f, c, h, L.Who.two{}), in.v(~C, ~H, ~P, ~f, c, h, L.Who.out{})}}
 
 # A use with real arguments
 def real.at(+l: U32, +h: Unit, +y: I.Spots) -> {l == l : U32}:
