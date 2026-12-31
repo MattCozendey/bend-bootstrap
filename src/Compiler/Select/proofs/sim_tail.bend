@@ -5,6 +5,7 @@
 # of a block, or one of the runtime.
 
 import Base
+import ./sim_path.bend as Ph
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -37,7 +38,7 @@ def end.goto(n: Nat, +x: Ss.Fix, +s: Fl.State, +c: Ss.Call, +es: List<&2, Nt.Exp
     case 0n:
       Sn.ends.more(x, Sn.Code.steps(x), 1n, 0n, Fl.Step.next{s}, Nt.Ins.run(0n, Nt.Ins.goto{i, es}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), {==}, {==})
     case 1n+(+p):
-      Inr{Inr{Inr{Inr{(0n, (s, (c, (p, ({==}, (step, (tail, ((K.le.lt(p, 1n+p, K.le.refl(p)), K.le.refl(1n+p)), (Ss.Go.goto{w}, (ws, (h, (Sr.run.goto(p, i, es, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, w, exps, exp), ((fn, {==}), (live, (all, good)))))))))))))))}}}}
+      Inr{Inr{Inr{Inr{(0n, (s, (c, (p, (Ph.here(Ss.Fix.bs(x), s), (step, (tail, ((K.le.lt(p, 1n+p, K.le.refl(p)), K.le.refl(1n+p)), (Ss.Go.goto{w}, (ws, (h, (Sr.run.goto(p, i, es, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, w, exps, exp), ((fn, {==}), (live, (all, good)))))))))))))))}}}}
 
 # s calls c by the name of the function
 def end.jump(n: Nat, +x: Ss.Fix, +s: Fl.State, +c: Ss.Call, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, suits: Ss.T(Ss.Go.suits(Ss.Go.jump{Ss.Call.fn(c)}, c)), step: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step}, tail: {Ss.Tail.call(s) == Some{c} : Maybe<&2, Ss.Call>}, live: Ss.Here.tight(x, h), all: Ss.Here.all(h, Ss.Call.trees(c), ws), good: Ss.T(Ss.Call.is_good(c))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Nt.Ins.run(n, Nt.Ins.jump{Ss.Call.fn(c), es}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
@@ -45,7 +46,7 @@ def end.jump(n: Nat, +x: Ss.Fix, +s: Fl.State, +c: Ss.Call, +es: List<&2, Nt.Exp
     case 0n:
       Sn.ends.more(x, Sn.Code.steps(x), 1n, 0n, Fl.Step.next{s}, Nt.Ins.run(0n, Nt.Ins.jump{Ss.Call.fn(c), es}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), {==}, {==})
     case 1n+(+p):
-      Inr{Inr{Inr{Inr{(0n, (s, (c, (p, ({==}, (step, (tail, ((K.le.lt(p, 1n+p, K.le.refl(p)), K.le.refl(1n+p)), (Ss.Go.jump{Ss.Call.fn(c)}, (ws, (h, (Sr.run.jump(p, Ss.Call.fn(c), es, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, exps), (({==}, suits), (live, (all, good)))))))))))))))}}}}
+      Inr{Inr{Inr{Inr{(0n, (s, (c, (p, (Ph.here(Ss.Fix.bs(x), s), (step, (tail, ((K.le.lt(p, 1n+p, K.le.refl(p)), K.le.refl(1n+p)), (Ss.Go.jump{Ss.Call.fn(c)}, (ws, (h, (Sr.run.jump(p, Ss.Call.fn(c), es, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, exps), (({==}, suits), (live, (all, good)))))))))))))))}}}}
 
 # The frame below
 # ---------------

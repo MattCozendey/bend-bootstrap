@@ -10,6 +10,8 @@ import ../Model/proofs/pack.bend as Pk
 import ../../shared/target.bend as T
 import ../../shared/outcome.bend as Oc
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/num.bend as Num
+import ../../../Shared/shared.bend as Sd
 
 # the numbers of an operation, and of a list of them
 def code(o: Raw.Raw) -> List<&2, Nat>:
@@ -66,10 +68,34 @@ def codes.app(os: List<&2, Raw.Raw>, +ps: List<&2, Raw.Raw>) -> {codes(K.app(Raw
 # The bytes of a message
 # ----------------------
 
+def byte.is(+n: Nat) -> {Lo.Number.byte(n) == Sd.Word.from_nat(8n, n) : Word(8n)}:
+  %Equal.sym(U32, U32.from_nat(n), U32{Num.from(32n, n)}, Num.u32.from(n)) : {Sd.Byte.from_u32(_) == Sd.Word.from_nat(8n, n) : Word(8n)}
+  Num.low(n, 8n, 24n)
+
+# a number has the bytes that Field.put gives it
+def put.if(b: Bool, +j: Nat, +n: Nat, +tail: T.Bytes(), +h: {Lo.Number.go(j, Nat.is_lt(Nat.div(n, 128n), 128n), Nat.div(n, 128n), tail) == Fi.Field.go(j, Nat.div(n, 128n), tail) : T.Bytes()}) ->
+  {Lo.Number.go(1n+j, b, n, tail) == Fi.Field.write(b, n, tail, m => bs => Fi.Field.go(j, m, bs)) : T.Bytes()}:
+  match b:
+    case True{}: Equal.cong(Word(8n), T.Bytes(), x => Con{x, tail}, Lo.Number.byte(n), Sd.Word.from_nat(8n, n), byte.is(n))
+    case False{}:
+      %h : {Con{Lo.Number.byte(Nat.add(128n, Nat.mod(n, 128n))), Lo.Number.go(j, Nat.is_lt(Nat.div(n, 128n), 128n), Nat.div(n, 128n), tail)} == Con{Sd.Word.from_nat(8n, Nat.add(128n, Nat.mod(n, 128n))), _} : T.Bytes()}
+      Equal.cong(Word(8n), T.Bytes(), x => Con{x, Lo.Number.go(j, Nat.is_lt(Nat.div(n, 128n), 128n), Nat.div(n, 128n), tail)}, Lo.Number.byte(Nat.add(128n, Nat.mod(n, 128n))),
+        Sd.Word.from_nat(8n, Nat.add(128n, Nat.mod(n, 128n))), byte.is(Nat.add(128n, Nat.mod(n, 128n))))
+
+def put.go(k: Nat, +n: Nat, +tail: T.Bytes()) -> {Lo.Number.go(k, Nat.is_lt(n, 128n), n, tail) == Fi.Field.go(k, n, tail) : T.Bytes()}:
+  match k:
+    case 0n: Equal.cong(Word(8n), T.Bytes(), x => Con{x, tail}, Lo.Number.byte(n), Sd.Word.from_nat(8n, n), byte.is(n))
+    case 1n+(+j): put.if(Nat.is_lt(n, 128n), j, n, tail, put.go(j, Nat.div(n, 128n), tail))
+
+def put.is(+n: Nat, +tail: T.Bytes()) -> {Lo.Number.put(n, tail) == Fi.Field.put(n, tail) : T.Bytes()}:
+  put.go(n, n, tail)
+
 def write.is(rs: List<&2, Nat>, +ns: List<&2, Nat>) -> {Lo.Numbers.write(rs, Raw.Raw.write(ns)) == Raw.Raw.write(K.rev(Nat, rs, ns)) : T.Bytes()}:
   match rs:
     case Nil{}: {==}
-    case Con{+n, +before}: write.is(before, Con{n, ns})
+    case Con{+n, +before}:
+      %Equal.sym(T.Bytes(), Lo.Number.put(n, Raw.Raw.write(ns)), Fi.Field.put(n, Raw.Raw.write(ns)), put.is(n, Raw.Raw.write(ns))) : {Lo.Numbers.write(before, _) == Raw.Raw.write(K.rev(Nat, before, Con{n, ns})) : T.Bytes()}
+      write.is(before, Con{n, ns})
 
 # a field has at least one byte
 def Longer(bs: T.Bytes(), +tail: T.Bytes()) -> Data:

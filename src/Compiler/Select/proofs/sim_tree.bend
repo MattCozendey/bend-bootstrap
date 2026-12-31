@@ -158,7 +158,7 @@ def len.given(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +c: Fl.Co
 def sim.len(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(b)), i1: Sn.Continue(x, n, c, room), i2: Sn.Continue(x, n, d, room)) -> Sn.Sim(x, n, Fl.Code.len{b, c, d}, p):
   +s = {Fl.State{Fl.Code.len{b, c, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St.ends.or(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(c, Sl.Env.snoc(Sp.Pt.env(p), Sp.Pt.loc(p)), Sp.Pt.k(p), 1n+Sp.Pt.n(p)), Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.k(p), 1n+Sp.Pt.n(p)), ch => cm => Sl.Size.ins(Sp.Pt.exp(p, b), Nt.Ins.if{Nt.Test.nil{}, Sp.Pt.loc(p), Sl.Exp.any(), cm, ch}), Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, b, fits, s, v => Fl.Step.found(Fl.Val.size(v), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Size.ins(Sp.Pt.exp(p, b), Rest(Nt.Test.nil{}, c, d, p))),
+    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, b, fits, s, {==}, v => Fl.Step.found(Fl.Val.size(v), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Size.ins(Sp.Pt.exp(p, b), Rest(Nt.Test.nil{}, c, d, p))),
       Sn.one.step(Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => Fl.Step.found(Fl.Val.size(v), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), {==}, {==}),
       +v => +a => ev => term => given => len.given(x, fine, n, b, c, d, room, p, at, v, a, term, given, i1, i2)))
 
@@ -402,7 +402,7 @@ def sim.at(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +an: Fl.Atom
   +g2 = Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.k(p), 1n+Sp.Pt.n(p))
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Gen.or(g1, g2, ch => cm => Sl.Look.call(an, Sp.Pt.env(p), b, ai, Nt.Ins.if{Nt.Test.none{}, Sp.Pt.loc(p), Sl.Exp.any(), cm, ch})), Sl.Row.most(), i => i, Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
   St.ends.or(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, g1, g2, ch => cm => Sl.Look.call(an, Sp.Pt.env(p), b, ai, Nt.Ins.if{Nt.Test.none{}, Sp.Pt.loc(p), Sl.Exp.any(), cm, ch}), Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Sl.Row.most(), room), at, b, fits, s, v => Look.step(an, ai, c, d, Sp.Pt.e(p), Sp.Pt.fs(p), v), Sn.Pt.run(x, p, n, Sl.Look.call(an, Sp.Pt.env(p), b, ai, Rest(Nt.Test.none{}, c, d, p))),
+    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Sl.Row.most(), room), at, b, fits, s, {==}, v => Look.step(an, ai, c, d, Sp.Pt.e(p), Sp.Pt.fs(p), v), Sn.Pt.run(x, p, n, Sl.Look.call(an, Sp.Pt.env(p), b, ai, Rest(Nt.Test.none{}, c, d, p))),
       Sn.one.step(Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => Look.step(an, ai, c, d, Sp.Pt.e(p), Sp.Pt.fs(p), v), {==}, {==}),
       +v => +a => ev => term => given => look.given(x, fine, n, b, an, ai, fn, fi, c, d, room, p, at, v, a, term, given, i1, i2))))
 
@@ -515,6 +515,6 @@ def sim.put(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +an: Fl.Ato
   +g2 = Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.k(p), 1n+Sp.Pt.n(p))
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Gen.or(g1, g2, ch => cm => Sl.Write.call(an, Sp.Pt.env(p), b, ai, bx, Nt.Ins.if{Nt.Test.none{}, Sp.Pt.loc(p), Sl.Exp.any(), cm, ch})), Fl.Put.room(), i => i, Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
   St.ends.or(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, g1, g2, ch => cm => Sl.Write.call(an, Sp.Pt.env(p), b, ai, bx, Nt.Ins.if{Nt.Test.none{}, Sp.Pt.loc(p), Sl.Exp.any(), cm, ch}), Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    Sw.with.two(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Put.room(), room), at, b, bx, fits, fx, s, +v => w => Fl.Val.is_term(v) && (Fl.Val.is_term(w) || Fl.Val.skips(Fl.Atom.is_nil(an), v, Sp.Pt.val(p, ai))), v => w => Write.step(an, ai, c, d, Sp.Pt.e(p), Sp.Pt.fs(p), v, w), Sn.Pt.run(x, p, n, Sl.Write.call(an, Sp.Pt.env(p), b, ai, bx, Rest(Nt.Test.none{}, c, d, p))),
+    Sw.with.two(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Put.room(), room), at, b, bx, fits, fx, s, {==}, +v => w => Fl.Val.is_term(v) && (Fl.Val.is_term(w) || Fl.Val.skips(Fl.Atom.is_nil(an), v, Sp.Pt.val(p, ai))), v => w => Write.step(an, ai, c, d, Sp.Pt.e(p), Sp.Pt.fs(p), v, w), Sn.Pt.run(x, p, n, Sl.Write.call(an, Sp.Pt.env(p), b, ai, bx, Rest(Nt.Test.none{}, c, d, p))),
       Sw.two.step(Sp.Pt.val(p, b), Sp.Pt.val(p, bx), Ss.Fix.bs(x), s, +v => w => Fl.Val.is_term(v) && (Fl.Val.is_term(w) || Fl.Val.skips(Fl.Atom.is_nil(an), v, Sp.Pt.val(p, ai))), v => w => Write.step(an, ai, c, d, Sp.Pt.e(p), Sp.Pt.fs(p), v, w), {==}, {==}),
       +v => +w => +a => +j => t => g => h2 => write.given(x, fine, n, b, an, ai, bx, fn, fi, c, d, room, p, at, v, w, a, j, t, g, h2, i1, i2))))

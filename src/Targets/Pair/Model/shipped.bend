@@ -21,7 +21,7 @@ def run(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) 
 
 # the run with the steps, which end with o after n inputs
 def run.stopped(g: Nat, n: Nat, o: Oc.Outcome, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
-  Raw.Raw.session(~I.X, ~drive, ~I.read, ~I.restore, ~F.Cut<St.State()>, ~(k => x => F.Cut.next(~St.State(), ~St.step, k, x)), g, F.Cut{n, o, St.start()}, p, vs)
+  Raw.Raw.session(~I.X, ~drive, ~I.read, ~I.restore, ~F.Cut<St.State>, ~(k => x => F.Cut.next(~St.State, ~St.step, k, x)), g, F.Cut{n, o, St.start()}, p, vs)
 
 # the inputs of the module in its run, and what it says to them
 def heard(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> List<&2, T.Bytes()>:
@@ -31,12 +31,12 @@ def says(as: List<&2, T.Bytes()>, m: Mo.Module) -> List<&2, F.Said>:
   F.talk(~Mo.Module, ~Mo.Module.next, as, m)
 
 # the same for the steps, from the state s
-def steps.one(turn: H.Pulse<St.State()>, more: St.State() -> List<&2, F.Said>) -> List<&2, F.Said>:
+def steps.one(turn: H.Pulse<St.State>, more: St.State -> List<&2, F.Said>) -> List<&2, F.Said>:
   match turn:
     case H.Pulse.reply{s, q}: Con{F.Said.asks{q}, more(s)}
     case H.Pulse.end{_, o}: [F.Said.ends{o}]
 
-def steps.from(as: List<&2, T.Bytes()>, s: St.State()) -> List<&2, F.Said>:
+def steps.from(as: List<&2, T.Bytes()>, s: St.State) -> List<&2, F.Said>:
   match as:
     case Nil{}: Nil{}
     case Con{a, rest}: steps.one(St.step(s, a), t => steps.from(rest, t))
@@ -111,7 +111,7 @@ law answers_are_a_trace:
 
 # LAW, a step gives a request, or a result of bytes and no requests with it
 law a_step_asks_or_ends:
-  for +s: St.State()
+  for +s: St.State
   for +a: T.Bytes()
-  Either<Sigma<St.State(), t => Sigma<T.Bytes(), q => {St.step(s, a) == H.Pulse.reply{t, q} : H.Pulse<St.State()>}>>,
-    Sigma<St.State(), t => Sigma<T.Bytes(), bs => {St.step(s, a) == H.Pulse.end{t, Oc.Outcome.halt{Nil{}, bs}} : H.Pulse<St.State()>}>>>
+  Either<Sigma<St.State, t => Sigma<T.Bytes(), q => {St.step(s, a) == H.Pulse.reply{t, q} : H.Pulse<St.State>}>>,
+    Sigma<St.State, t => Sigma<T.Bytes(), bs => {St.step(s, a) == H.Pulse.end{t, Oc.Outcome.halt{Nil{}, bs}} : H.Pulse<St.State>}>>>

@@ -2,6 +2,7 @@
 # ==========================================
 
 import Base
+import ./sim_path.bend as Ph
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
@@ -40,13 +41,13 @@ def has.step(m: Maybe<&2, Fl.Val>, b: Bool, +bs: List<&2, Fl.Block>, +s: Fl.Stat
     case None{} b0:
       Inl{Sw.step.bad(b0, bs, s, e, g)}
 
-def with.op(-x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: Has(Ss.Fix.bs(x), s, m, b, f),
+def with.op(+x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: Has(Ss.Fix.bs(x), s, m, b, f),
   go: @+v: Fl.Val -> {m == Some{v} : Maybe<&2, Fl.Val>} -> Ss.T(b) -> Ss.Ends(x, y, k, n, f(v), r)) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
   match o:
     case Inl{e}:
       Sn.ends.wrong(x, y, k, n, s, r, e)
     case Inr{Tuple{+v, Tuple{+ev, Tuple{fine, es}}}}:
-      Sn.ends.go(x, y, k, n, s, f(v), r, r, es, {==}, go(v, ev, fine))
+      Sn.ends.go(x, y, k, n, s, l, f(v), r, r, es, {==}, go(v, ev, fine))
 
 # An ordinary operation writes one local before the continuation.
 def step.op(+x: Ss.Fix, +n: Nat, +pt: Sp.Pt, +o: Fl.Op, +d: Fl.Code,
@@ -57,7 +58,7 @@ def step.op(+x: Ss.Fix, +n: Nat, +pt: Sp.Pt, +o: Fl.Op, +d: Fl.Code,
   +s = {Fl.State{Fl.Code.op{o, d}, Sp.Pt.e(pt), Sp.Pt.fs(pt)} : Fl.State}
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.snoc(Sp.Pt.env(pt), Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt)), Fl.Op.room(o),
     i => Sl.Op.ins(o, Sp.Pt.env(pt), Sp.Pt.n(pt), i), Sp.Pt.ls(pt), Sp.Pt.state(pt), Ss.Fix.fs(x),
-    with.op(x, Sn.Code.steps(x), 1n, n, s, Fl.Op.run(o, Sp.Pt.e(pt)), Fl.Op.is_fine(o, Sp.Pt.e(pt)), v => Sn.Pt.next(pt, d, v),
+    with.op(x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Op.run(o, Sp.Pt.e(pt)), Fl.Op.is_fine(o, Sp.Pt.e(pt)), v => Sn.Pt.next(pt, d, v),
       Sn.Pt.run(x, pt, n, Sl.Op.ins(o, Sp.Pt.env(pt), Sp.Pt.n(pt), Sn.Pt.bind(pt, d))),
       has.step(Fl.Op.run(o, Sp.Pt.e(pt)), Fl.Op.is_fine(o, Sp.Pt.e(pt)), Ss.Fix.bs(x), s, v => Sn.Pt.next(pt, d, v), {==}, {==}), go))
 
@@ -318,7 +319,7 @@ def push.op(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2,
 def sim.push(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room)), +fits: Vd.T(Fl.Atoms.hold(as, 2n)), ih: Sn.Continue(x, n, d, room)) -> Sn.Sim(x, n, Fl.Code.push{f, as, d}, p):
   +s = {Fl.State{Fl.Code.push{f, as, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.loc(p), 1n+Sp.Pt.n(p)), Nat.add(2n, List.length(&2, Fl.Atom, as)), i => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(p), Sp.Pt.exps(p, as)}}, i}, Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    with.op(x, Sn.Code.steps(x), 1n, n, s, Fl.Atom.vals(Sp.Pt.e(p), as), True{}, vs => Fl.Step.next{Fl.State{d, Sp.Pt.e(p), Con{Fl.Frame{f, vs}, Sp.Pt.fs(p)}}}, Sn.Pt.run(x, p, n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(p), Sp.Pt.exps(p, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.loc(p), 1n+Sp.Pt.n(p)))}),
+    with.op(x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Atom.vals(Sp.Pt.e(p), as), True{}, vs => Fl.Step.next{Fl.State{d, Sp.Pt.e(p), Con{Fl.Frame{f, vs}, Sp.Pt.fs(p)}}}, Sn.Pt.run(x, p, n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(p), Sp.Pt.exps(p, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.loc(p), 1n+Sp.Pt.n(p)))}),
       has.step(Fl.Atom.vals(Sp.Pt.e(p), as), True{}, Ss.Fix.bs(x), s, vs => Fl.Step.next{Fl.State{d, Sp.Pt.e(p), Con{Fl.Frame{f, vs}, Sp.Pt.fs(p)}}}, {==}, {==}),
       +vs => +ev => _ => push.op(x, fine, n, f, as, d, room, p, at, vs, ev, push.high(as, fits), ih)))
 

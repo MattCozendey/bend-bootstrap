@@ -199,7 +199,7 @@ def Top.clear(l: L.Link, +h: Heap()) -> Act():
   Top.send(At.cleared{}, l, h, H.Request.change{H.Change{Nil{}, Heap.all(h)}})
 
 # a step that runs can not be stopped, so its memory stays
-def Top.close(runs: Bool, w: L.Who, l: L.Link, h: Heap(), next: L.Link -> Heap() -> Act()) -> Act():
+def Top.close(runs: Bool, +w: L.Who, l: L.Link, h: Heap(), next: L.Link -> Heap() -> Act()) -> Act():
   match runs:
     case True{}: next(l)(h)
     case False{}: Top.send(At.closed{w}, l, h, H.Request.stop{Who.slot(w)})
@@ -240,12 +240,12 @@ def Top.ask(r: Maybe<&2, H.Range>, l: L.Link, h: Heap()) -> Act():
     case Some{r}: Top.send(At.asked{}, l, h, H.Request.ask{r})
     case None{}: Top.bad()
 
-def Top.last(last: Ro.Last, +l: L.Link, h: Heap()) -> Act():
+def Top.last(last: Ro.Last, +l: L.Link, +h: Heap()) -> Act():
   match last:
     case Ro.Last.ask{Ro.Spot{n, _}}: Top.ask(N.Heap.get(~H.Range, h, U32.from_nat(n)), l, h)
     case _: Top.picks(L.Side.runs(L.Link.side(l, L.Who.one{})), L.Side.runs(L.Link.side(l, L.Who.two{})), l, h)
 
-def Top.frees(ns: L.Us(), last: Ro.Last, l: L.Link, h: Heap()) -> Act():
+def Top.frees(ns: L.Us(), last: Ro.Last, l: L.Link, +h: Heap()) -> Act():
   match ns:
     case Nil{}: Top.last(last, l, h)
     case Con{n, rest}:
@@ -265,7 +265,7 @@ def Top.outs(x: L.Out, +h: Heap()) -> Act():
 def Top.out(l: L.Link, h: Heap()) -> Act():
   Top.outs(L.Link.out_of(l, False{}), h)
 
-def Top.launch(x: L.Launch, w: L.Who, +h: Heap(), none: L.Link -> Heap() -> Act()) -> Act():
+def Top.launch(x: L.Launch, +w: L.Who, +h: Heap(), none: L.Link -> Heap() -> Act()) -> Act():
   match x:
     case L.Launch{l, Some{ss}}: Top.send(At.begun{w}, l, h, H.Request.step{Who.slot(w), H.Change{Nil{}, Nil{}}, Put.row(ss, h)})
     case L.Launch{l, None{}}: none(l)(h)
