@@ -177,13 +177,12 @@ def work.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: List<&2, Fl.Block>, 
 def main.join(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +st: List<&2, Fl.Block>, +ps: Pts(), +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>,
   +good: Sp.Run.good(~limits, Ro.Run{Fs.Prog{st, ps}, p, i, rs}), +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), Fs.Prog{st, ps}) == Some{src} : Maybe<&2, Rup.Source>}, +slots: Ms.Slots.fit(memory), +below: Me.Slots.below(Sl.Slots.of(memory), Sl.Layout.role(memory)),
   fine: Rf.Role.fine(Rf.Main.role(~memory, ~limits, Fs.Prog{st, ps}, src, Gc.Lim.none{}, max)), +names: Ns.Names.fine(Nm.Prog.names(Fs.Prog{st, ps})),
-  +cuts: C.Cuts.named(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Nm.Prog.names(Fs.Prog{st, ps}), Ns.Names.funcs(Nm.Prog.names(Fs.Prog{st, ps}))),
   funs: Main.funs(memory, Nm.Prog.names(Fs.Prog{st, ps}), Ba.At(Se.Home.funs(~limits, st)), List.append(&2, Fl.Block, Se.Home.blocks(~limits, st), Sa.Stubs(Sb.Next(Se.Home.blocks(~limits, st)))), Rf.Homes(~limits, ps, Cu.End.value{}), Rf.Src.funs(~memory, src))) ->
   Sp.Main.is_of(~memory, ~limits, src, max, Ns.Names.law(Nm.Prog.names(Fs.Prog{st, ps})), Rf.Main.role(~memory, ~limits, Fs.Prog{st, ps}, src, Gc.Lim.none{}, max), Ro.Run{Fs.Prog{st, ps}, p, i, rs}):
   match fine funs:
     case Tuple{+fix, +hv} Tuple{+own, Tuple{+run, +end}}:
       +us = Ns.Names.funcs(Nm.Prog.names(Fs.Prog{st, ps}))
-      ((good, e), ({==}, ((fix, hv), ((({==}, ({==}, slots)), ((({==}, {==}), (names, (us, ({==}, cuts)))), (fix, (run, own)))), ((fix, {==}), ((end, below), ({==}, {==})))))))
+      ((good, e), ({==}, ((fix, hv), ((({==}, ({==}, slots)), ((({==}, {==}), (names, (us, {==}))), (fix, (run, own)))), ((fix, {==}), ((end, below), ({==}, {==})))))))
 
 def main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: Rup.Source, +max: Nat, +st: List<&2, Fl.Block>, +ps: Pts(), +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>,
   +good: Sp.Run.good(~limits, Ro.Run{Fs.Prog{st, ps}, p, i, rs}), +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +few: {(Cu.Parts.are_apart(ps) && Nm.Names.are_few(Nm.Prog.names(Fs.Prog{st, ps}))) == True{} : Bool},
@@ -197,7 +196,7 @@ def main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: 
       +fn = {Cu.End.value{} : Cu.End}
       +fine = {Rf.main(~memory, ~limits, lay, q, ok, src, e, Gc.Lim.none{}, max) : Rf.Role.fine(Rf.Main.role(~memory, ~limits, q, src, Gc.Lim.none{}, max))}
       main.join(~memory, ~limits, src, max, st, ps, p, i, rs, good, e, slots, below, fine,
-        names.fine(q, K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), Cn.built(st, ps, Cu.End.value{}, K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)),
+        names.fine(q, K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)),
         main.with(~memory, ~limits, st, ps, ns, List.append(&2, Fl.Block, s2, Sa.Stubs(Sb.Next(s2))), Rf.Homes(~limits, ps, fn), Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, main.in(~memory, ~limits, fit, st, ps, ns, ok, K.and.l(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), e))
 
 def work.join(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +st: List<&2, Fl.Block>, +ps: Pts(), +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>,

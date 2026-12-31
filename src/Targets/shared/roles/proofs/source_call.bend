@@ -18,6 +18,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/join_end.bend as Je
 import ../../../../Compiler/Select/proofs/join_spec.bend as Js
 import ../../../../Compiler/Select/proofs/join_tail.bend as Ta
+import ../../../../Compiler/Select/proofs/join_turn.bend as Jt
 import ../../../../Compiler/Select/proofs/lanes_frames.bend as Fr
 import ../../../../Compiler/Select/proofs/lanes_path.bend as Lp
 import ../../../../Compiler/Select/proofs/lanes_spec.bend as L
@@ -277,9 +278,9 @@ def then.over(c: Ss.Call, +fs: M.Fs()) -> {Th.Call.then(L.Call.over(c, fs)) == T
 # What the source program does
 # ----------------------------
 
-# the program comes from s to the call d after 1+m steps, and the last one of them is a real one
+# the program comes from s to the call d: from the end of a block (J.To), or in some steps of the runtime
 def Comes(+bs: M.Bs(), +s: Fl.Step, +d: Ss.Call) -> Data:
-  J.Ex(Nat, m => J.Ex(Fl.State, u => K.P2({Fl.State.run(m, bs, s) == Fl.Step.next{u} : Fl.Step}, {Fl.State.run(1n+m, bs, s) == Ss.Call.step(bs, d) : Fl.Step})))
+  Either<&2, &2, J.To(bs, s, d), J.Ex(Nat, m => {Fl.State.run(m, bs, s) == Ss.Call.step(bs, d) : Fl.Step})>
 
 # d is the call d0 on the frames fs, and the source program p comes from c to d0 on its frames gs; or it is wrong
 def Follows(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs()) -> Data:
@@ -290,12 +291,12 @@ def source.follows(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{Tuple{+d0, Tuple{+e, Tuple{+m, Tuple{+u, Tuple{+g, Tuple{_, +w}}}}}}}:
-      Inr{(d0, (e, (m, (u, (g, w)))))}
+    case Inr{Tuple{+d0, Tuple{+e, +t}}}:
+      Inr{(d0, (e, Inl{t}))}
 
-# d is the call d0 on the frames fs, and the source program p does the same step from c and from d0 on its frames gs
-def Passes(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs()) -> Data:
-  J.Ex(Ss.Call, +d0 => K.P2({d == L.Call.over(d0, fs) : Ss.Call}, {Ss.Call.step(Js.Raw(p), L.Call.over(c, gs)) == Ss.Call.step(Js.Raw(p), L.Call.over(d0, gs)) : Fl.Step}))
+# at once
+def same.comes(+bs: M.Bs(), +s: Fl.Step, +d: Ss.Call, e: {s == Ss.Call.step(bs, d) : Fl.Step}) -> Comes(bs, s, d):
+  Inr{(0n, (%Jt.zero.run(bs, s) : {_ == Ss.Call.step(bs, d) : Fl.Step}; e))}
 
 # The call goes over into the next one
 # ------------------------------------
@@ -336,16 +337,16 @@ def pass.step(+bs: M.Bs(), c: Ss.Call, +d: Ss.Call, +e: {Th.Call.then(c) == Th.T
     case Ss.Call.call{+t, +q, +f, +x, +fs}:
       (%e : Nx.Is.then(bs, _, Ss.Call.step(bs, Ss.Call.call{t, q, f, x, fs})); Nx.the_next_call(bs, Ss.Call.call{t, q, f, x, fs}))
 
-def over.pass(t: Th.Then, +p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), +q: {Th.Call.then(c) == t : Th.Then}, +e: {Then.over(t, fs) == Th.Then.pass{d} : Th.Then}) -> Passes(p, c, d, fs, gs):
+def over.pass(t: Th.Then, +p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), +q: {Th.Call.then(c) == t : Th.Then}, +e: {Then.over(t, fs) == Th.Then.pass{d} : Th.Then}) -> Follows(p, c, d, fs, gs):
   match t:
     case Th.Then.pass{+d0}:
-      (d0, (Equal.sym(Ss.Call, L.Call.over(d0, fs), d, Equal.cong(Th.Then, Ss.Call, z => Pass.of(z, d), Th.Then.pass{L.Call.over(d0, fs)}, Th.Then.pass{d}, e)),
-        pass.step(Js.Raw(p), L.Call.over(c, gs), L.Call.over(d0, gs),
-          Equal.trans(Th.Then, Th.Call.then(L.Call.over(c, gs)), Then.over(Th.Call.then(c), gs), Then.over(Th.Then.pass{d0}, gs), then.over(c, gs), Equal.cong(Th.Then, Th.Then, z => Then.over(z, gs), Th.Call.then(c), Th.Then.pass{d0}, q)))))
+      Inr{(d0, (Equal.sym(Ss.Call, L.Call.over(d0, fs), d, Equal.cong(Th.Then, Ss.Call, z => Pass.of(z, d), Th.Then.pass{L.Call.over(d0, fs)}, Th.Then.pass{d}, e)),
+        same.comes(Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs)), L.Call.over(d0, gs), pass.step(Js.Raw(p), L.Call.over(c, gs), L.Call.over(d0, gs),
+          Equal.trans(Th.Then, Th.Call.then(L.Call.over(c, gs)), Then.over(Th.Call.then(c), gs), Then.over(Th.Then.pass{d0}, gs), then.over(c, gs), Equal.cong(Th.Then, Th.Then, z => Then.over(z, gs), Th.Call.then(c), Th.Then.pass{d0}, q))))))}
     case Th.Then.eval{+v, +js}:
-      Empty.absurd(Passes(p, c, d, fs, gs), not.pass(v, Fr.On(js, fs), d, e))
+      Empty.absurd(Follows(p, c, d, fs, gs), not.pass(v, Fr.On(js, fs), d, e))
     case Th.Then.none{}:
-      Empty.absurd(Passes(p, c, d, fs, gs), no.pass(d, e))
+      Empty.absurd(Follows(p, c, d, fs, gs), no.pass(d, e))
 
 # the value and the frames of an eval
 def Eval.val(c: Ss.Call, v: Fl.Val) -> Fl.Val:
@@ -379,24 +380,25 @@ def ctor.step(+bs: M.Bs(), +k: List<&2, Word(8n)>, +vs: Fl.Val, +fs: M.Fs(), +a:
   {==}
 
 def ctor.goes(c: Ss.Call, +p: Fs.Prog, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), +k: List<&2, Word(8n)>, +vs: Fl.Val, +ks: M.Fs(), +e: {L.Call.over(c, fs) == Ss.Call.eval{Fl.Val.ctor{k, vs}, ks} : Ss.Call}, +g: {d == Ss.Call.eval{Th.Pair.val(k, vs), ks} : Ss.Call},
-  +a: {Fl.Val.is_data(Fl.Val.ctor{k, vs}) == False{} : Bool}, +b: {Fl.Val.is_data(Th.Pair.val(k, vs)) == False{} : Bool}) -> Passes(p, c, d, fs, gs):
+  +a: {Fl.Val.is_data(Fl.Val.ctor{k, vs}) == False{} : Bool}, +b: {Fl.Val.is_data(Th.Pair.val(k, vs)) == False{} : Bool}) -> Follows(p, c, d, fs, gs):
   match c:
     case Ss.Call.eval{+v, +js}:
       +ev = {Equal.cong(Ss.Call, Fl.Val, z => Eval.val(z, v), Ss.Call.eval{v, Fr.On(js, fs)}, Ss.Call.eval{Fl.Val.ctor{k, vs}, ks}, e) : {v == Fl.Val.ctor{k, vs} : Fl.Val}}
       +ef = {Equal.cong(Ss.Call, M.Fs(), z => L.Call.frames(z), Ss.Call.eval{v, Fr.On(js, fs)}, Ss.Call.eval{Fl.Val.ctor{k, vs}, ks}, e) : {Fr.On(js, fs) == ks : M.Fs()}}
-      (Ss.Call.eval{Th.Pair.val(k, vs), js}, ((%Equal.sym(M.Fs(), Fr.On(js, fs), ks, ef) : {d == Ss.Call.eval{Th.Pair.val(k, vs), _} : Ss.Call}; g),
-        (%Equal.sym(Fl.Val, v, Fl.Val.ctor{k, vs}, ev) : {Ss.Call.step(Js.Raw(p), Ss.Call.eval{_, Fr.On(js, gs)}) == Ss.Call.step(Js.Raw(p), Ss.Call.eval{Th.Pair.val(k, vs), Fr.On(js, gs)}) : Fl.Step}; ctor.step(Js.Raw(p), k, vs, Fr.On(js, gs), a, b))))
+      Inr{(Ss.Call.eval{Th.Pair.val(k, vs), js}, ((%Equal.sym(M.Fs(), Fr.On(js, fs), ks, ef) : {d == Ss.Call.eval{Th.Pair.val(k, vs), _} : Ss.Call}; g),
+        same.comes(Js.Raw(p), Ss.Call.step(Js.Raw(p), Ss.Call.eval{v, Fr.On(js, gs)}), Ss.Call.eval{Th.Pair.val(k, vs), Fr.On(js, gs)},
+          (%Equal.sym(Fl.Val, v, Fl.Val.ctor{k, vs}, ev) : {Ss.Call.step(Js.Raw(p), Ss.Call.eval{_, Fr.On(js, gs)}) == Ss.Call.step(Js.Raw(p), Ss.Call.eval{Th.Pair.val(k, vs), Fr.On(js, gs)}) : Fl.Step}; ctor.step(Js.Raw(p), k, vs, Fr.On(js, gs), a, b)))))}
     case Ss.Call.done{+v}:
-      no.eval(Passes(p, Ss.Call.done{v}, d, fs, gs), Ss.Give.call(v, fs), Fl.Val.ctor{k, vs}, ks, e, h => give.eval(v, fs, h))
+      no.eval(Follows(p, Ss.Call.done{v}, d, fs, gs), Ss.Give.call(v, fs), Fl.Val.ctor{k, vs}, ks, e, h => give.eval(v, fs, h))
     case Ss.Call.block{+f, +w, +xs, +js}:
-      no.eval(Passes(p, Ss.Call.block{f, w, xs, js}, d, fs, gs), Ss.Call.block{f, w, xs, Fr.On(js, fs)}, Fl.Val.ctor{k, vs}, ks, e, h => h)
+      no.eval(Follows(p, Ss.Call.block{f, w, xs, js}, d, fs, gs), Ss.Call.block{f, w, xs, Fr.On(js, fs)}, Fl.Val.ctor{k, vs}, ks, e, h => h)
     case Ss.Call.apply{+t, +f, +xs, +js}:
-      no.eval(Passes(p, Ss.Call.apply{t, f, xs, js}, d, fs, gs), Ss.Call.apply{t, f, xs, Fr.On(js, fs)}, Fl.Val.ctor{k, vs}, ks, e, h => h)
+      no.eval(Follows(p, Ss.Call.apply{t, f, xs, js}, d, fs, gs), Ss.Call.apply{t, f, xs, Fr.On(js, fs)}, Fl.Val.ctor{k, vs}, ks, e, h => h)
     case Ss.Call.call{+t, +q, +f, +x, +js}:
-      no.eval(Passes(p, Ss.Call.call{t, q, f, x, js}, d, fs, gs), Ss.Call.call{t, q, f, x, Fr.On(js, fs)}, Fl.Val.ctor{k, vs}, ks, e, h => h)
+      no.eval(Follows(p, Ss.Call.call{t, q, f, x, js}, d, fs, gs), Ss.Call.call{t, q, f, x, Fr.On(js, fs)}, Fl.Val.ctor{k, vs}, ks, e, h => h)
 
 # LAW: the call c on the frames fs goes over into d (Round.pass). Then so it does in the source program, on its frames gs
-def passes(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), h: Th.Goes.over(L.Call.over(c, fs), d)) -> Passes(p, c, d, fs, gs):
+def pass.follows(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), h: Th.Goes.over(L.Call.over(c, fs), d)) -> Follows(p, c, d, fs, gs):
   match h:
     case Inl{+e}:
       over.pass(Th.Call.then(c), p, c, d, fs, gs, {==}, Equal.trans(Th.Then, Then.over(Th.Call.then(c), fs), Th.Call.then(L.Call.over(c, fs)), Th.Then.pass{d}, Equal.sym(Th.Then, Th.Call.then(L.Call.over(c, fs)), Then.over(Th.Call.then(c), fs), then.over(c, fs)), e))
@@ -438,9 +440,9 @@ def eval.does(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), +
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{Tuple{+m, Tuple{+u, Tuple{+g, Tuple{_, +r}}}}}:
-      Inr{(Ss.Call.eval{v, js}, (e, (m, (u, (g, (%Equal.sym(Fl.Step, Fl.Step.eval(Js.Raw(p), v, Fr.On(js, gs)), Ss.Call.step(Js.Raw(p), Ss.Eval.call(Fl.Val.is_data(v), v, Fr.On(js, gs))), Rk.eval.step(Js.Raw(p), v, Fr.On(js, gs))) :
-        {Fl.State.run(1n+m, Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs))) == _ : Fl.Step}; r))))))}
+    case Inr{Tuple{+m, Tuple{+u, Tuple{_, Tuple{_, +r}}}}}:
+      Inr{(Ss.Call.eval{v, js}, (e, Inr{(1n+m, (%Equal.sym(Fl.Step, Fl.Step.eval(Js.Raw(p), v, Fr.On(js, gs)), Ss.Call.step(Js.Raw(p), Ss.Eval.call(Fl.Val.is_data(v), v, Fr.On(js, gs))), Rk.eval.step(Js.Raw(p), v, Fr.On(js, gs))) :
+        {Fl.State.run(1n+m, Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs))) == _ : Fl.Step}; r))}))}
 
 def eval.wrong(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), h: Vj.Else(Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs)), Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs)), Fl.Step.wrong{})) -> Follows(p, c, d, fs, gs):
   match h:
@@ -868,21 +870,17 @@ def steps.follow(~limits: Cfg.Limits, c: Ss.Call, +p: Fs.Prog, +bs: M.Bs(), +d: 
     case Ss.Call.call{+t, +u, +f, +x, +js}:
       Inr{call.at(~limits, p, bs, t, u, f, x, js, d, fs, gs, z, h)}
 
-# both
-def Then.source(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs()) -> Data:
-  Either<&2, &2, Passes(p, c, d, fs, gs), Follow(p, c, d, fs, gs)>
-
 # LAW: a role is at the call c on the frames fs, and the law round gives its next call d: c goes over into d, or some steps lead to d. Then its source
 # program comes from c on its frames gs to the same call on gs, or it is wrong. Else (Hands) c gives its value to the first frame of fs at once
 def the_source_follows(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Je.Ok(p), +bs: M.Bs(), +has: Rc.Has(Js.New(~limits, p), bs), +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), +n: {L.Frames.is_none(gs) == L.Frames.is_none(fs) : Bool},
-  h: Either<&2, &2, Th.Goes.over(L.Call.over(c, fs), d), Steps(bs, c, d, fs)>) -> Then.source(p, c, d, fs, gs):
+  h: Either<&2, &2, Th.Goes.over(L.Call.over(c, fs), d), Steps(bs, c, d, fs)>) -> Follow(p, c, d, fs, gs):
   match h:
     case Inl{g}:
-      Inl{passes(p, c, d, fs, gs, g)}
+      Inr{pass.follows(p, c, d, fs, gs, g)}
     case Inr{g}:
-      Inr{steps.follow(~limits, c, p, bs, d, fs, gs, (ok, (has, n)), g)}
+      steps.follow(~limits, c, p, bs, d, fs, gs, (ok, (has, n)), g)
 
 # with the limits of a target, so that the solver sees it
 def wasm.follows(+p: Fs.Prog, +ok: Je.Ok(p), +bs: M.Bs(), +has: Rc.Has(Js.New(~Tune.limits(), p), bs), +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), +n: {L.Frames.is_none(gs) == L.Frames.is_none(fs) : Bool},
-  h: Either<&2, &2, Th.Goes.over(L.Call.over(c, fs), d), Steps(bs, c, d, fs)>) -> Then.source(p, c, d, fs, gs):
+  h: Either<&2, &2, Th.Goes.over(L.Call.over(c, fs), d), Steps(bs, c, d, fs)>) -> Follow(p, c, d, fs, gs):
   the_source_follows(~Tune.limits(), p, ok, bs, has, c, d, fs, gs, n, h)

@@ -253,7 +253,7 @@ def inc.exp(+m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +ls: Ws(), +end: Nat, +pg: {end =
   {Nt.State.exp(Cr.St(m, r, g), Wo.Exp.inc(Ma.Low.get(35n)), ls) == Some{Nt.Wd.num{1n+i}} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Cr.St(m, r, g), Ma.Low.get(35n), ls), Some{Nt.Mem.get(m, 35n)}, O.load(m, Hp.Eng.pages(g), end, 35n, 0n, pg, K.le.trans(36n, 40n, end, {==}, le))) : {Nt.Exp.op.run(Nt.Op.add{}, _, Some{Nt.Wd.num{1n}}) == Some{Nt.Wd.num{1n+i}} : Maybe<&2, Nt.Wd>}
   %Equal.sym(Nt.Wd, Nt.Mem.get(m, 35n), Nt.Wd.num{i}, hi) : {Nt.Exp.op.run(Nt.Op.add{}, Some{_}, Some{Nt.Wd.num{1n}}) == Some{Nt.Wd.num{1n+i}} : Maybe<&2, Nt.Wd>}
-  O.add(i, 1n, Ft.fits.le(1n+i, 1024, K.lt.le(i, 1024n, few)))
+  O.add(i, 1n, Ft.fits.le(1n+i, 4, K.lt.le(i, 4n, few)))
 
 def then.with(+b: Nat, +n: Nat, +f: Nt.Fn, +i: Nat, +m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +q: Nat, +fs: Cr.Fs(), +ls: Ws(), +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Gc.Le(40n, end), +hi: {Nt.Mem.get(m, 35n) == Nt.Wd.num{i} : Nt.Wd}, +few: Gc.Lt(i, Wo.Turns.most()),
   h: Ran(Rt.Lt(Turn.exp(), Rt.N(Wo.Turns.most()), Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, Rt.L(4n+n), 0n)}, Stop.code(b, n)), b, n, f, i, m, Low(m, Gc.Regs.hp(r), i), r, g, a, q, ls, fs)) -> Ran(Then.code(b, n), b, n, f, i, m, m, r, g, a, q, ls, fs):

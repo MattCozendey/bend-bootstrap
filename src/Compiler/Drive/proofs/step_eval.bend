@@ -133,13 +133,13 @@ def one.fits(+y: Cd.Val, t: R.True(Ks.Val.is_term(y))) -> R.True(D.Vals.fit(D.Fi
   K.and.i(Ks.Val.is_term(y), True{}, t, {==})
 
 # the frame f of the code k waits, for a term. Its value c is z in K
-def wait.right(-p: Fs.Prog, +x: R.Cx, +f: Nt.Fn, +k: Cd.Code, +a: Fl.Val, +y: Cd.Val, +c: Fl.Val, +z: Cd.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, -w: Nat, h: Wa.Waits(R.Cx.env(x), f, k), lw: {Dr.List.waits(k, 1n) == False{} : Bool}, e: {D.Fn.gets(R.Cx.env(x), f) == D.Fit.terms{} : D.Fit}, da: R.Is(D.Val.den(R.Cx.env(x), a), y),
+def wait.right(-p: Fs.Prog, +x: R.Cx, +f: Nt.Fn, +k: Cd.Code, +a: Fl.Val, +y: Cd.Val, +c: Fl.Val, +z: Cd.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, -w: Nat, h: Wa.Waits(R.Cx.env(x), f, k), e: {D.Fn.gets(R.Cx.env(x), f) == D.Fit.terms{} : D.Fit}, da: R.Is(D.Val.den(R.Cx.env(x), a), y),
   dc: R.Is(D.Val.den(R.Cx.env(x), c), z), ty: R.True(Ks.Val.is_term(y)), +tz: R.True(Ks.Val.is_term(z)), b: N.Below(R.Cx.env(x), False{}, fs, kf),
   g: N.Gets(x, n, Cd.Step.next{Cd.State{Cd.Code.eval{Cd.Atom.loc{0n}}, Cd.Val.con{y, Cd.Val.nil{}}, Con{Cd.Frame{k, Cd.Val.con{z, Cd.Val.nil{}}}, kf}}}, 0n, w)) ->
   S.Step.right(Fl.Step.next{Fl.State{Fl.Code.eval{Fl.Atom.loc{0n}}, Fl.Val.con{a, Fl.Val.nil{}}, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}}}, p, x, n, q):
   (+m, (l, (at, _))) = g
   evals.mk(p, x, a, y, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}, Con{Cd.Frame{k, Cd.Val.con{z, Cd.Val.nil{}}}, kf}, n, m, q, l, da, ty,
-    Wa.frame.below(f, k, R.Cx.env(x), c, z, fs, kf, h, dc, (%Equal.sym(D.Fit, D.Fn.gets(R.Cx.env(x), f), D.Fit.terms{}, e) : R.True(D.Vals.fit(_, Cd.Val.con{z, Cd.Val.nil{}})); one.fits(z, tz)), W.one.term(z, tz), lw, b), at)
+    Wa.frame.below(f, k, R.Cx.env(x), c, z, fs, kf, h, dc, (%Equal.sym(D.Fit, D.Fn.gets(R.Cx.env(x), f), D.Fit.terms{}, e) : R.True(D.Vals.fit(_, Cd.Val.con{z, Cd.Val.nil{}})); one.fits(z, tz)), W.one.term(z, tz), b), at)
 
 # the frames of a pair hold terms
 def first.gets(E: D.Env, q: Bk.Quan) -> {D.Fn.gets(E, Fl.Rt.pair_a(q)) == D.Fit.terms{} : D.Fit}:
@@ -164,11 +164,11 @@ def pair.right(r: Bk.Quan, -p: Fs.Prog, +x: R.Cx, +a: Fl.Val, +c: Fl.Val, +y: Cd
   ty: R.True(Ks.Val.is_term(y)), tz: R.True(Ks.Val.is_term(z)), b: N.Below(R.Cx.env(x), False{}, fs, kf), g: N.Gets(x, n, Cd.Step.eval(Cd.Val.tup{r, y, z}, kf), 0n, w)) -> S.Step.right(Fl.Step.eval.pair(Cd.Quan.is_dead(r), r, a, c, fs), p, x, n, q):
   match r:
     case Bk.Quan.Q0{}:
-      wait.right(p, x, Fl.Rt.pair_b(Bk.Quan.Q0{}), Cd.Code.pair_b(Bk.Quan.Q0{}), c, z, a, y, fs, kf, n, q, w, Wa.second.waits(R.Cx.env(x), Bk.Quan.Q0{}), {==}, second.gets(R.Cx.env(x), Bk.Quan.Q0{}), dc, da, tz, ty, b, g)
+      wait.right(p, x, Fl.Rt.pair_b(Bk.Quan.Q0{}), Cd.Code.pair_b(Bk.Quan.Q0{}), c, z, a, y, fs, kf, n, q, w, Wa.second.waits(R.Cx.env(x), Bk.Quan.Q0{}), second.gets(R.Cx.env(x), Bk.Quan.Q0{}), dc, da, tz, ty, b, g)
     case Bk.Quan.Q1{}:
-      wait.right(p, x, Fl.Rt.pair_a(Bk.Quan.Q1{}), Cd.Code.pair_a(Bk.Quan.Q1{}), a, y, c, z, fs, kf, n, q, w, Wa.first.waits(R.Cx.env(x), Bk.Quan.Q1{}, {==}), {==}, first.gets(R.Cx.env(x), Bk.Quan.Q1{}), da, dc, ty, tz, b, g)
+      wait.right(p, x, Fl.Rt.pair_a(Bk.Quan.Q1{}), Cd.Code.pair_a(Bk.Quan.Q1{}), a, y, c, z, fs, kf, n, q, w, Wa.first.waits(R.Cx.env(x), Bk.Quan.Q1{}, {==}), first.gets(R.Cx.env(x), Bk.Quan.Q1{}), da, dc, ty, tz, b, g)
     case Bk.Quan.Q2{}:
-      wait.right(p, x, Fl.Rt.pair_a(Bk.Quan.Q2{}), Cd.Code.pair_a(Bk.Quan.Q2{}), a, y, c, z, fs, kf, n, q, w, Wa.first.waits(R.Cx.env(x), Bk.Quan.Q2{}, {==}), {==}, first.gets(R.Cx.env(x), Bk.Quan.Q2{}), da, dc, ty, tz, b, g)
+      wait.right(p, x, Fl.Rt.pair_a(Bk.Quan.Q2{}), Cd.Code.pair_a(Bk.Quan.Q2{}), a, y, c, z, fs, kf, n, q, w, Wa.first.waits(R.Cx.env(x), Bk.Quan.Q2{}, {==}), first.gets(R.Cx.env(x), Bk.Quan.Q2{}), da, dc, ty, tz, b, g)
 
 # Values
 # ------

@@ -157,7 +157,7 @@ def told.eyes(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, c: Bool,
   Sigma<Ro.Talk, v => N(v) & {Ro.Talk.lent(v) == Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(Pp.pick(w, a, b))) : List<&2, Ro.Spot>} & Pp.Good(e, t, Pp.Now.l(Pp.now(~X, ~read, m, y, L.Link.taken(l, w), h, w)), Pp.Now.h(Pp.now(~X, ~read, m, y, L.Link.taken(l, w), h, w)), Pp.put.one(w, a, v), Pp.put.two(w, b, v)) & Pl.Eyes(c, Pp.Now.l(Pp.now(~X, ~read, m, y, L.Link.taken(l, w), h, w)))>:
   match c:
     case True{}:
-      Ts.told(~X, ~read)(e)(t)(l)(h)(a)(b)(w)(m)(y)(N)(i)(g)(hr)(fr)(kp)(z)(ey)
+      Ts.proven(~X, ~read)(e)(t)(l)(h)(a)(b)(w)(m)(y)(N)(i)(g)(hr)(fr)(kp)(z)(ey)
     case False{}:
       and.unit(N, v => {Ro.Talk.lent(v) == Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(Pp.pick(w, a, b))) : List<&2, Ro.Spot>}, v => Pp.Good(e, t, Pp.Now.l(Pp.now(~X, ~read, m, y, L.Link.taken(l, w), h, w)), Pp.Now.h(Pp.now(~X, ~read, m, y, L.Link.taken(l, w), h, w)), Pp.put.one(w, a, v), Pp.put.two(w, b, v)), Jt.proven(~X, ~read)(e)(t)(l)(h)(a)(b)(w)(m)(y)(N)(i)(g)(hr)(fr)(kp)(z))
 

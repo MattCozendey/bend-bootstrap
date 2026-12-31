@@ -47,7 +47,6 @@ import ../Link/proofs/boot.bend as Bt
 import ../Link/proofs/rel.bend as Re
 import ../Link/proofs/decode_prog.bend as De
 import ./role_step.bend as Rs
-import ../Machine/impl.bend as Ma
 import ./role_goes.bend as Rg
 
 # The start of the role
@@ -87,26 +86,28 @@ def goes.enough(+c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +n: Nat, +r: R
 # A driver that gives up
 # ----------------------
 
-# It does in Lw.Bound(Nu.n48(), O.Page.never()) steps.
+# the steps in which it does
+def Quick() -> Nat:
+  Lw.Bound(Nu.n48(), O.Page.never())
 
 # the boot of a module on too few pages
-def few.boot(+top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +linked: List<&2, U32>, +regs: List<&2, Nt.Wd>, +due: Bool, +i: Nat, +f: Nat, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +t: Rs.Time(due, Lw.Bound(Nu.n48(), O.Page.never()), f), +el: {Nat.is_le(Pages(), Most(m)) == False{} : Bool}, h: Bt.BootEither.of(regs, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), turn, U32.to_nat(Sv.Spirv.most(m)), Nil{}, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), [bs], Nil{}, Sv.Spirv.most(m))) ->
-  Rg.Ended(due, Sc.Adv(i, f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), Rg.Group(groups), Sv.Spirv.most(m)), Rs.Here(List.length(&2, U32, Ma.Machine.words()), Rg.Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs))):
+def few.boot(+top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +linked: List<&2, U32>, +regs: List<&2, Nt.Wd>, +due: Bool, +i: Nat, +f: Nat, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +t: Rs.Time(due, Quick(), f), +el: {Nat.is_le(Pages(), Most(m)) == False{} : Bool}, h: Bt.BootEither.of(regs, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), turn, U32.to_nat(Sv.Spirv.most(m)), Nil{}, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), [bs], Nil{}, Sv.Spirv.most(m))) ->
+  Rg.Ended(due, Sc.Adv(i, f, Lw.Host(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m)), Rs.Here(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs))):
   match h:
     case Inl{hoom}:
       Rg.boot.none(top, linked, due, i, f, m, grows, ts, groups, os, bs, t, hoom)
     case Inr{Tuple{_, Tuple{_, Tuple{+mb, Tuple{_, Tuple{_, Tuple{_, Tuple{+z1, Tuple{_, Tuple{_, Tuple{+inv, _}}}}}}}}}}}:
-      K.ft(Rg.Ended(due, Sc.Adv(i, f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), Rg.Group(groups), Sv.Spirv.most(m)), Rs.Here(List.length(&2, U32, Ma.Machine.words()), Rg.Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs))), Equal.trans(Bool, True{}, Nat.is_le(Pages(), Most(m)), False{}, Equal.sym(Bool, Nat.is_le(Pages(), Most(m)), True{},
+      K.ft(Rg.Ended(due, Sc.Adv(i, f, Lw.Host(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m)), Rs.Here(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs))), Equal.trans(Bool, True{}, Nat.is_le(Pages(), Most(m)), False{}, Equal.sym(Bool, Nat.is_le(Pages(), Most(m)), True{},
         Ss.boot.pages.le(regs, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), Most(m), mb, Sv.Spirv.most(m), inv, Ss.size_most.to.bound(mb, 1, Sv.Spirv.most(m), De.most.lt65536(m), z1))), el))
 
-def few.at(+c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +due: Bool, +i: Nat, +f: Nat, +m: Word(64n), +grows: Sr.Grows(), ok: Bool, +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +t: Rs.Time(due, Lw.Bound(Nu.n48(), O.Page.never()), f), +el: {(ok && Nat.is_le(Pages(), Most(m))) == False{} : Bool}, h: Ss.CompiledProg(c, ds, w)) ->
+def few.at(+c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +due: Bool, +i: Nat, +f: Nat, +m: Word(64n), +grows: Sr.Grows(), ok: Bool, +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +t: Rs.Time(due, Quick(), f), +el: {(ok && Nat.is_le(Pages(), Most(m))) == False{} : Bool}, h: Ss.CompiledProg(c, ds, w)) ->
   Rg.Ended(due, Sh.Spirv.drive(Gs.Slot(i), Sh.Spirv.Window.local{}, f, Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, ok, ts, groups, os}}, bs)):
   match ok h:
     case False{} Tuple{+regs, Tuple{+top, Tuple{+ps, Tuple{+ls, Tuple{+linked, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ew, Tuple{+hf, _}}}}}}}}}}}}}}}:
       %Equal.sym(Sc.Slice(), Sh.Spirv.drive(Gs.Slot(i), Sh.Spirv.Window.local{}, f, Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, False{}, ts, groups, os}}, bs), Sc.Ends(Oc.Outcome.refused{}), Rg.opened(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), w, i, f, False{}, m, grows, ts, groups, os, bs, ew, hf)) : Rg.Ended(due, _)
       Inl{{==}}
     case True{} Tuple{+regs, Tuple{+top, Tuple{+ps, Tuple{+ls, Tuple{+linked, Tuple{+eregs, Tuple{_, Tuple{+hl, Tuple{+turn, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ew, Tuple{+hf, Tuple{_, Tuple{+t24, Tuple{+p1, _}}}}}}}}}}}}}}}}}}:
-      %Equal.sym(Sc.Slice(), Sh.Spirv.drive(Gs.Slot(i), Sh.Spirv.Window.local{}, f, Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, True{}, ts, groups, os}}, bs), Sc.Adv(i, f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), Rg.Group(groups), Sv.Spirv.most(m)), Rs.Here(List.length(&2, U32, Ma.Machine.words()), Rg.Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs)), Rg.opened(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), w, i, f, True{}, m, grows, ts, groups, os, bs, ew, hf)) : Rg.Ended(due, _)
+      %Equal.sym(Sc.Slice(), Sh.Spirv.drive(Gs.Slot(i), Sh.Spirv.Window.local{}, f, Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, True{}, ts, groups, os}}, bs), Sc.Adv(i, f, Lw.Host(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m)), Rs.Here(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs)), Rg.opened(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), w, i, f, True{}, m, grows, ts, groups, os, bs, ew, hf)) : Rg.Ended(due, _)
       few.boot(top, ps, ls, turn, linked, regs, due, i, f, m, grows, ts, groups, os, bs, t, el, Rg.boot.of(c, top, ps, ls, turn, linked, regs, eregs, m, grows, ts, groups, os, bs, hl, t24, p1, hf))
 
 # whether the driver takes the program and has the pages
@@ -116,14 +117,14 @@ def Holds(d: Sv.Spirv.Driver) -> Bool:
       ok && Nat.is_le(Pages(), Most(m))
 
 # with a fuel qk that has the steps of the boot
-def quick.of(+qk: Nat, +due: Bool, +f: Nat, +long: Nat, +mo: Nat, +n: Nat, hq: Rs.Time(due, Lw.Bound(Nu.n48(), O.Page.never()), qk), h: Ro.Due.is_met(Ro.Due{due, qk, long, mo}, f, n)) -> Rs.Time(due, Lw.Bound(Nu.n48(), O.Page.never()), f):
+def quick.of(+qk: Nat, +due: Bool, +f: Nat, +long: Nat, +mo: Nat, +n: Nat, hq: Rs.Time(due, Quick(), qk), h: Ro.Due.is_met(Ro.Due{due, qk, long, mo}, f, n)) -> Rs.Time(due, Quick(), f):
   match due:
     case True{}:
-      K.le.trans(Lw.Bound(Nu.n48(), O.Page.never()), qk, f, hq, K.and.l(Nat.is_le(qk, f), Nat.is_le(n, long), h))
+      K.le.trans(Quick(), qk, f, hq, K.and.l(Nat.is_le(qk, f), Nat.is_le(n, long), h))
     case False{}:
       Unit{}
 
-def goes.few(+qk: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +n: Nat, +r: Ro.Run, +main: Bool, +due: Bool, +hq: Rs.Time(due, Lw.Bound(Nu.n48(), O.Page.never()), qk), +long: Nat, +mo: Nat, +ns: B.Names, d: Sv.Spirv.Driver, +t: Ro.Talk, +k: Ss.CompiledProg(c, ds, w), +el: {Holds(d) == False{} : Bool}) -> Spirv(1n+n, r, main, Ro.Due{due, qk, long, mo}, ns, Sh.Spirv.Resident.new{w, d}, t):
+def goes.few(+qk: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +n: Nat, +r: Ro.Run, +main: Bool, +due: Bool, +hq: Rs.Time(due, Quick(), qk), +long: Nat, +mo: Nat, +ns: B.Names, d: Sv.Spirv.Driver, +t: Ro.Talk, +k: Ss.CompiledProg(c, ds, w), +el: {Holds(d) == False{} : Bool}) -> Spirv(1n+n, r, main, Ro.Due{due, qk, long, mo}, ns, Sh.Spirv.Resident.new{w, d}, t):
   match d:
     case Sv.Spirv.Driver{+m, +grows, +ok, +ts, +groups, +os}:
       +x : Rs.Res() = Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, ok, ts, groups, os}}
@@ -179,7 +180,7 @@ def safe.at(b: Bool, n: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +
       goes.few(0n, c, ds, w, j, r, main, False{}, Unit{}, 0n, 0n, ns, d, t, k, e)
 
 # a role that is due
-def due.at(b: Bool, n: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +r: Ro.Run, +main: Bool, +fx: Nat, +fy: Nat, +long: Nat, +mo: Nat, +ns: B.Names, +t: Ro.Talk, +k: Ss.CompiledProg(c, ds, w), +ft: Rs.Fits(True{}, fx, fy, c), +hq: Rs.Time(True{}, Lw.Bound(Nu.n48(), O.Page.never()), fx), +d: Sv.Spirv.Driver, +e: {Holds(d) == b : Bool},
+def due.at(b: Bool, n: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +r: Ro.Run, +main: Bool, +fx: Nat, +fy: Nat, +long: Nat, +mo: Nat, +ns: B.Names, +t: Ro.Talk, +k: Ss.CompiledProg(c, ds, w), +ft: Rs.Fits(True{}, fx, fy, c), +hq: Rs.Time(True{}, Quick(), fx), +d: Sv.Spirv.Driver, +e: {Holds(d) == b : Bool},
   +l: {Nat.is_le(1n, n) == True{} : Bool}, g: {Nat.is_le(Pages(), Driver.max(d)) == True{} : Bool} -> Goes(n, r, main, Ro.Due{True{}, fy, long, mo}, ns, First(c, Driver.max(d)), t)) -> Spirv(n, r, main, Ro.Due{True{}, fx, long, mo}, ns, Sh.Spirv.Resident.new{w, d}, t):
   match b n:
     case True{} +j:
@@ -211,11 +212,11 @@ def size.fits(z: Spec.Size) -> {Nat.is_le(Size.max(z), U32.to_nat(Gc.Pages.most(
 
 # a fuel of the host for the fuel fy of the low language, and for the boot
 def Paid(+c: Rp.Source, +fy: Nat, +fx: Nat) -> Data:
-  K.P2(Rs.Fits(True{}, fx, fy, c), Rs.Time(True{}, Lw.Bound(Nu.n48(), O.Page.never()), fx))
+  K.P2(Rs.Fits(True{}, fx, fy, c), Rs.Time(True{}, Quick(), fx))
 
 def paid.of(+c: Rp.Source, +fy: Nat, +fx: Nat, +e: {Rs.Cost(c, fy) == fx : Nat}) -> Paid(c, fy, fx):
   ((%e : L.Le(Rs.Cost(c, fy), _); K.le.refl(Rs.Cost(c, fy))),
-    (%e : L.Le(Lw.Bound(Nu.n48(), O.Page.never()), _); Rg.boot.cost(c, fy)))
+    (%e : L.Le(Quick(), _); Ss.lw.bound.mono(O.Page.never(), {==}, Nu.n48(), Nat.add(Nu.n48(), Rs.Turns(c, fy)), O.Page.never(), K.le.add(Nu.n48(), Rs.Turns(c, fy)))))
 
 def paid(+c: Rp.Source, +fy: Nat) -> &fx: Nat -> Paid(c, fy, fx):
   (Rs.Cost(c, fy), paid.of(c, fy, Rs.Cost(c, fy), {==}))
@@ -258,7 +259,7 @@ def small.of(d: Sv.Spirv.Driver, h: {Nat.is_le(Pages(), Driver.max(d)) == False{
 def small(+d: Sv.Spirv.Driver, +z: Spec.Size, +e: {Spec.Size.of(d) == z : Spec.Size}, +el: {Nat.is_le(Pages(), Size.max(z)) == False{} : Bool}) -> {Holds(d) == False{} : Bool}:
   small.of(d, (%Equal.sym(Nat, Driver.max(d), Size.max(z), size.max(d, z, e)) : {Nat.is_le(Pages(), _) == False{} : Bool}; el))
 
-def few.steps(n: Nat, +fx: Nat, +hq: Rs.Time(True{}, Lw.Bound(Nu.n48(), O.Page.never()), fx), +c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +r: Ro.Run, +main: Bool, +long: Nat, +ns: B.Names, +t: Ro.Talk, +k: Ss.CompiledProg(c, ds, w), +d: Sv.Spirv.Driver, +e: {Holds(d) == False{} : Bool}, l: {Nat.is_le(1n, n) == True{} : Bool}) ->
+def few.steps(n: Nat, +fx: Nat, +hq: Rs.Time(True{}, Quick(), fx), +c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +r: Ro.Run, +main: Bool, +long: Nat, +ns: B.Names, +t: Ro.Talk, +k: Ss.CompiledProg(c, ds, w), +d: Sv.Spirv.Driver, +e: {Holds(d) == False{} : Bool}, l: {Nat.is_le(1n, n) == True{} : Bool}) ->
   Spirv(n, r, main, Ro.Due{True{}, fx, long, 0n}, ns, Sh.Spirv.Resident.new{w, d}, t):
   match n:
     case 0n:

@@ -63,127 +63,127 @@ def flag.in(dead: Bool, +ks: Ks(), h: Base(ks)) -> R.True(mem(ks, Cd.Name.quan(d
       base.at(17n, Cd.Name.quan(True{}), ks, {==}, h)
 
 # no function has a label
-def Fn.in(-f: Nt.Fn, -bk: Ks()) -> Bool:
+def Fn.in(-f: Nt.Fn, -bk: Ks(), -ps: Base(bk)) -> Bool:
   True{}
 
-def Val.has(v: Fl.Val, +bk: Ks()) -> Bool:
+def Val.in(v: Fl.Val, +bk: Ks(), +ps: Base(bk)) -> Bool:
   match v:
     case Fl.Val.tup{_, a, b}:
-      Bool.and(Val.has(a, bk), Val.has(b, bk))
+      Bool.and(Val.in(a, bk, ps), Val.in(b, bk, ps))
     case Fl.Val.lab{+k}:
       mem(bk, k)
     case Fl.Val.odd{+k}:
       mem(bk, k)
     case Fl.Val.ctor{+k, vs}:
-      Bool.and(mem(bk, k), Val.has(vs, bk))
-    case Fl.Val.fun{_, vs}:
-      Val.has(vs, bk)
-    case Fl.Val.exp{_, vs}:
-      Val.has(vs, bk)
+      Bool.and(mem(bk, k), Val.in(vs, bk, ps))
+    case Fl.Val.fun{f, vs}:
+      Bool.and(Fn.in(f, bk, ps), Val.in(vs, bk, ps))
+    case Fl.Val.exp{f, vs}:
+      Bool.and(Fn.in(f, bk, ps), Val.in(vs, bk, ps))
     case Fl.Val.con{a, b}:
-      Bool.and(Val.has(a, bk), Val.has(b, bk))
+      Bool.and(Val.in(a, bk, ps), Val.in(b, bk, ps))
     case _:
       True{}
 
-def Atom.has(a: Fl.Atom, +bk: Ks()) -> Bool:
+def Atom.in(a: Fl.Atom, +bk: Ks(), +ps: Base(bk)) -> Bool:
   match a:
     case Fl.Atom.loc{_}:
       True{}
     case Fl.Atom.imm{v}:
-      Val.has(v, bk)
+      Val.in(v, bk, ps)
 
-def Atoms.has(as: List<&2, Fl.Atom>, +bk: Ks()) -> Bool:
+def Atoms.in(as: List<&2, Fl.Atom>, +bk: Ks(), +ps: Base(bk)) -> Bool:
   match as:
     case Nil{}:
       True{}
     case Con{a, rest}:
-      Bool.and(Atom.has(a, bk), Atoms.has(rest, bk))
+      Bool.and(Atom.in(a, bk, ps), Atoms.in(rest, bk, ps))
 
-def Op.has(o: Fl.Op, +bk: Ks()) -> Bool:
+def Op.in(o: Fl.Op, +bk: Ks(), +ps: Base(bk)) -> Bool:
   match o:
     case Fl.Op.tup{_, a, b}:
-      Bool.and(Atom.has(a, bk), Atom.has(b, bk))
+      Bool.and(Atom.in(a, bk, ps), Atom.in(b, bk, ps))
     case Fl.Op.con{a, b}:
-      Bool.and(Atom.has(a, bk), Atom.has(b, bk))
+      Bool.and(Atom.in(a, bk, ps), Atom.in(b, bk, ps))
     case Fl.Op.ctor{+k, as}:
-      Bool.and(mem(bk, k), Atoms.has(as, bk))
-    case Fl.Op.fun{_, as}:
-      Atoms.has(as, bk)
-    case Fl.Op.exp{_, as}:
-      Atoms.has(as, bk)
+      Bool.and(mem(bk, k), Atoms.in(as, bk, ps))
+    case Fl.Op.fun{f, as}:
+      Bool.and(Fn.in(f, bk, ps), Atoms.in(as, bk, ps))
+    case Fl.Op.exp{f, as}:
+      Bool.and(Fn.in(f, bk, ps), Atoms.in(as, bk, ps))
     case Fl.Op.prim{_, _, _}:
       True{}
     case Fl.Op.pick{_, _, _, x, y}:
-      Bool.and(Atom.has(x, bk), Atom.has(y, bk))
+      Bool.and(Atom.in(x, bk, ps), Atom.in(y, bk, ps))
     case Fl.Op.whole{x}:
-      Atom.has(x, bk)
+      Atom.in(x, bk, ps)
 
-def Code.has(c: Fl.Code, +bk: Ks()) -> Bool:
+def Code.in(c: Fl.Code, +bk: Ks(), +ps: Base(bk)) -> Bool:
   match c:
     case Fl.Code.op{o, d}:
-      Bool.and(Op.has(o, bk), Code.has(d, bk))
-    case Fl.Code.push{_, as, d}:
-      Bool.and(Atoms.has(as, bk), Code.has(d, bk))
+      Bool.and(Op.in(o, bk, ps), Code.in(d, bk, ps))
+    case Fl.Code.push{f, as, d}:
+      Bool.and(Fn.in(f, bk, ps), Bool.and(Atoms.in(as, bk, ps), Code.in(d, bk, ps)))
     case Fl.Code.open{a, d}:
-      Bool.and(Atom.has(a, bk), Code.has(d, bk))
+      Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.split{_, a, d}:
-      Bool.and(Atom.has(a, bk), Code.has(d, bk))
+      Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.unpair{a, d}:
-      Bool.and(Atom.has(a, bk), Code.has(d, bk))
+      Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.pair{_, a, d}:
-      Bool.and(Atom.has(a, bk), Code.has(d, bk))
+      Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.data{a, d}:
-      Bool.and(Atom.has(a, bk), Code.has(d, bk))
+      Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.rfl{a, d}:
-      Bool.and(Atom.has(a, bk), Code.has(d, bk))
+      Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.mat{a, _, h, m}:
-      Bool.and(Atom.has(a, bk), Bool.and(Code.has(h, bk), Code.has(m, bk)))
+      Bool.and(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)))
     case Fl.Code.norm{a, d}:
-      Bool.and(Atom.has(a, bk), Code.has(d, bk))
+      Bool.and(Atom.in(a, bk, ps), Code.in(d, bk, ps))
     case Fl.Code.arm{a, _, _, h, o, m}:
-      Bool.and(Atom.has(a, bk), Bool.and(Code.has(h, bk), Bool.and(Code.has(o, bk), Code.has(m, bk))))
+      Bool.and(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Bool.and(Code.in(o, bk, ps), Code.in(m, bk, ps))))
     case Fl.Code.more{a, h, m}:
-      Bool.and(Atom.has(a, bk), Bool.and(Code.has(h, bk), Code.has(m, bk)))
+      Bool.and(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)))
     case Fl.Code.num{_, a, h, m}:
-      Bool.and(Atom.has(a, bk), Bool.and(Code.has(h, bk), Code.has(m, bk)))
+      Bool.and(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)))
     case Fl.Code.test{_, _, _, h, m}:
-      Bool.and(Code.has(h, bk), Code.has(m, bk))
+      Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps))
     case Fl.Code.len{a, h, m}:
-      Bool.and(Atom.has(a, bk), Bool.and(Code.has(h, bk), Code.has(m, bk)))
+      Bool.and(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)))
     case Fl.Code.at{a, _, _, h, m}:
-      Bool.and(Atom.has(a, bk), Bool.and(Code.has(h, bk), Code.has(m, bk)))
+      Bool.and(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)))
     case Fl.Code.put{a, _, _, x, h, m}:
-      Bool.and(Atom.has(a, bk), Bool.and(Atom.has(x, bk), Bool.and(Code.has(h, bk), Code.has(m, bk))))
+      Bool.and(Atom.in(a, bk, ps), Bool.and(Atom.in(x, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps))))
     case Fl.Code.ret{a}:
-      Atom.has(a, bk)
+      Atom.in(a, bk, ps)
     case Fl.Code.eval{a}:
-      Atom.has(a, bk)
+      Atom.in(a, bk, ps)
     case Fl.Code.app{_, f, x}:
-      Bool.and(Atom.has(f, bk), Atom.has(x, bk))
+      Bool.and(Atom.in(f, bk, ps), Atom.in(x, bk, ps))
     case Fl.Code.apply{_, f, p}:
-      Bool.and(Atom.has(f, bk), Atom.has(p, bk))
-    case Fl.Code.jump{_, as}:
-      Atoms.has(as, bk)
+      Bool.and(Atom.in(f, bk, ps), Atom.in(p, bk, ps))
+    case Fl.Code.jump{f, as}:
+      Bool.and(Fn.in(f, bk, ps), Atoms.in(as, bk, ps))
     case Fl.Code.min{a, b}:
-      Bool.and(Atom.has(a, bk), Atom.has(b, bk))
+      Bool.and(Atom.in(a, bk, ps), Atom.in(b, bk, ps))
     case Fl.Code.stuck{}:
       True{}
 
-def Frames.has(fs: List<&2, Fl.Frame>, +bk: Ks()) -> Bool:
+def Frames.in(fs: List<&2, Fl.Frame>, +bk: Ks(), +ps: Base(bk)) -> Bool:
   match fs:
     case Nil{}:
       True{}
-    case Con{Fl.Frame{_, vs}, rest}:
-      Bool.and((Val.has(vs, bk)), Frames.has(rest, bk))
+    case Con{Fl.Frame{f, vs}, rest}:
+      Bool.and(Bool.and(Fn.in(f, bk, ps), Val.in(vs, bk, ps)), Frames.in(rest, bk, ps))
 
-def Blocks.has(bs: List<&2, Fl.Block>, +bk: Ks()) -> Bool:
+def Blocks.in(bs: List<&2, Fl.Block>, +bk: Ks(), +ps: Base(bk)) -> Bool:
   match bs:
     case Nil{}:
       True{}
     case Con{Fl.Block{_, _, _, c}, rest}:
-      Bool.and(Code.has(c, bk), Blocks.has(rest, bk))
+      Bool.and(Code.in(c, bk, ps), Blocks.in(rest, bk, ps))
 
-def State.has(s: Fl.State, +bk: Ks()) -> Bool:
+def State.in(s: Fl.State, +bk: Ks(), +ps: Base(bk)) -> Bool:
   match s:
     case Fl.State{c, e, fs}:
-      Bool.and(Code.has(c, bk), Bool.and(Val.has(e, bk), Frames.has(fs, bk)))
+      Bool.and(Code.in(c, bk, ps), Bool.and(Val.in(e, bk, ps), Frames.in(fs, bk, ps)))

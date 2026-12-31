@@ -37,10 +37,9 @@ def Done.most() -> Nat:
   64n
 
 # how many collections a step can have while no call is done. Two at least: the first one can be
-# the one that the last step ended at, and then nothing ran yet. Many, since a helper whose step ended
-# stands still until the step of main ends
+# the one that the last step ended at, and then nothing ran yet
 def Turns.most() -> Nat:
-  1024n
+  4n
 
 # the most words of a value
 def Value.words() -> Nat:

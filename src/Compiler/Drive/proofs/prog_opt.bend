@@ -38,7 +38,6 @@ import ./prog_find.bend as P
 import ./prog_list.bend as L
 import ./prog_run.bend as J
 import ./prog_land.bend as A
-import ./act_push.bend as Pu
 import ./fast_run.bend as Fr
 
 # The jumps of blocks
@@ -77,7 +76,7 @@ def drive.of(~limits: Cfg.Limits, s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, 
     case Some{+s0}:
       %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(~limits, Some{s0}, cx, t, w, h), Dr.Drive.run(~limits, Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(~limits, cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(~limits, s0, cx, t, w, h)) : J.Driven.good(_, cx, t, lo, Dr.World.plain(w, None{}))
       J.run.go(~limits, Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(~limits, cx, s0, Dr.World.plain(w, None{})), h, lo, Dr.World.plain(w, None{}),
-        U.next.of(~limits, Dr.World.plain(w, None{}), cx, s0, t, lo, Dr.World.plain(w, None{}), f, G.grows.refl(Dr.World.plain(w, None{}))), Pu.ok.World.next(~limits, cx, s0, Dr.World.plain(w, None{})))
+        U.next.of(~limits, Dr.World.plain(w, None{}), cx, s0, t, lo, Dr.World.plain(w, None{}), f, G.grows.refl(Dr.World.plain(w, None{}))))
     case None{}: Unit{}
 
 def drive.good(~limits: Cfg.Limits, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: W.World.fits(Dr.World.plain(w, None{}), t, lo)) -> J.Driven.good(Dr.Tpl.drive(~limits, t, cx, w, h), cx, t, lo, Dr.World.plain(w, None{})):
@@ -219,28 +218,6 @@ def own.lands(~limits: Cfg.Limits, -f: Nt.Fn, +as: List<&2, Fl.Atom>, +bs: List<
       %Equal.sym(Nt.Fn, f, Nt.Home.fn(o, u), a) : R.True(Fs.Block.takes(Fl.Block.find(Fa.Blocks.rev(bs, Nil{}), _), List.length(&2, Fl.Atom, as)))
       there.takes(Fa.Blocks.rev(bs, Nil{}), o, u, t, as, c, there.rev(~limits, bs, td, o, d, ns, lo, w, bs0, n, k, u, t, b))
 
-# the block of a frame takes what the frame captures, and a value more
-def tpl.waits(t: Dr.Tpl, -f: Nt.Fn, -c: Fl.Code, +as: List<&2, Fl.Atom>, h: Pu.Fine(t, as)) -> R.True(A.Block.waits(Some{Dr.Tpl.block(t, f, c)}, List.length(&2, Fl.Atom, as))):
-  match t:
-    case Dr.Tpl{Fl.Way.run{}, _, +t2, _}: h
-    case Dr.Tpl{Fl.Way.fun{_}, _, +t2, _}: h
-    case Dr.Tpl{Fl.Way.exp{}, _, +t2, _}: h
-    case Dr.Tpl{Fl.Way.frame{}, _, +t2, _}:
-      %Equal.sym(Nat, Dr.Tab.vals(t2), 1n+List.length(&2, Fl.Atom, as), h) : R.True(Nat.is_eq(_, 1n+List.length(&2, Fl.Atom, as)))
-      Nu.nat.same(1n+List.length(&2, Fl.Atom, as))
-
-def there.waits(-bs: List<&2, Fl.Block>, -o: Nt.Home, -u: Nat, +t: Dr.Tpl, +as: List<&2, Fl.Atom>, h: Pu.Fine(t, as), g: Tpl.there(bs, o, u, t)) -> R.True(A.Block.waits(Fl.Block.find(bs, Nt.Home.fn(o, u)), List.length(&2, Fl.Atom, as))):
-  (+c, e) = g
-  %Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(bs, Nt.Home.fn(o, u)), Some{Dr.Tpl.block(t, Nt.Home.fn(o, u), c)}, e) : R.True(A.Block.waits(_, List.length(&2, Fl.Atom, as)))
-  tpl.waits(t, Nt.Home.fn(o, u), c, as, h)
-
-def own.waits(~limits: Cfg.Limits, -f: Nt.Fn, +as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +o: Nt.Home, -d: Cd.Def, -ns: Dr.Infos, -lo: Nat, -w: Dr.World, +bs0: List<&2, Fl.Block>, +n: Nat, k: Known.blocks(~limits, bs, td, o, d, ns, lo, w, bs0, n),
-  h: J.Push.to(f, as, Dr.Ctx{o, d, ns}, td)) -> R.True(A.Block.waits(Fl.Block.find(Fa.Blocks.rev(bs, Nil{}), f), List.length(&2, Fl.Atom, as))):
-  match h:
-    case (+u, (+t, (a, (b, c)))):
-      %Equal.sym(Nt.Fn, f, Nt.Home.fn(o, u), a) : R.True(A.Block.waits(Fl.Block.find(Fa.Blocks.rev(bs, Nil{}), _), List.length(&2, Fl.Atom, as)))
-      there.waits(Fa.Blocks.rev(bs, Nil{}), o, u, t, as, c, there.rev(~limits, bs, td, o, d, ns, lo, w, bs0, n, k, u, t, b))
-
 def info.takes(i: Maybe<&2, Fc.Info>, +as: List<&2, Fl.Atom>, h: R.True(Dr.Info.takes(i, as))) -> R.True(Pl.Info.takes(i, List.length(&2, Fl.Atom, as))):
   match i:
     case Some{Fc.Info{+ds, _, _, _, +il}}: eq.sym(List.length(&2, Fl.Atom, as), List.length(&2, Bool, ds), h)
@@ -258,9 +235,7 @@ def opt.code(~limits: Cfg.Limits, c: Fl.Code, +bs: List<&2, Fl.Block>, +td: List
   +k: Known.blocks(~limits, bs, td, o, d, Dr.Infos{A.Known.infos(~limits, ow, js, ds), lp}, lo, w, bs0, n), h: J.Code.to(c, Dr.Ctx{o, d, Dr.Infos{A.Known.infos(~limits, ow, js, ds), lp}}, td)) -> A.Code.land(~limits, c, Fa.Blocks.rev(bs, Nil{}), ds):
   match c:
     case Fl.Code.op{_, c2}: opt.code(~limits, c2, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, h)
-    case Fl.Code.push{f, +as, c2}:
-      (x, y) = h
-      (own.waits(~limits, f, as, bs, td, o, d, Dr.Infos{A.Known.infos(~limits, ow, js, ds), lp}, lo, w, bs0, n, k, x), opt.code(~limits, c2, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, y))
+    case Fl.Code.push{_, _, c2}: opt.code(~limits, c2, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, h)
     case Fl.Code.open{_, c2}: opt.code(~limits, c2, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, h)
     case Fl.Code.split{_, _, c2}: opt.code(~limits, c2, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, h)
     case Fl.Code.unpair{_, c2}: opt.code(~limits, c2, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, h)

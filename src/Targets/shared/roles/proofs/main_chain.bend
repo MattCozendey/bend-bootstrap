@@ -73,7 +73,7 @@ def short.back(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, 
 def last.back(l: Ro.Last, +r: Ro.Run, +main: Bool, +x: Sa.Cell, +t: Ro.Talk, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k: @+v: Ro.Talk -> p(v) -> q(v), h: Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, l, r, main, x, t, p)) -> Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, l, r, main, x, t, q):
   match l:
     case Ro.Last.go{}: k(t)(h)
-    case Ro.Last.ask{Ro.Spot{+a, +n}}: Gm.ask.map(r, main, t, Ro.Bytes.exact(Sa.Cell.read(x, a, n), n), Ro.Bytes.exact(Sa.Cell.read(x, a, n), n), +bs => g => g, p, q, k, h)
+    case Ro.Last.ask{Ro.Spot{+a, +n}}: Gm.ask.map(r, main, t, Sa.Cell.read(x, a, n), Sa.Cell.read(x, a, n), +bs => g => g, p, q, k, h)
     case Ro.Last.wait{+ts}: Gm.wait.map(ts, t, p, q, k, h)
 
 def tell.back(w: Ro.Tell, +r: Ro.Run, +main: Bool, +ns: B.Names, +x: Sa.Cell, +t: Ro.Talk, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k: @+v: Ro.Talk -> p(v) -> q(v), h: Ro.Tell.is_right(~Sa.Cell, ~Sa.Cell.read, w, r, main, ns, x, t, p)) -> Ro.Tell.is_right(~Sa.Cell, ~Sa.Cell.read, w, r, main, ns, x, t, q):

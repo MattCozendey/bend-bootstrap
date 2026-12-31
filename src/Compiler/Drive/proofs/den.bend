@@ -733,33 +733,6 @@ def Stack.den(+E: Env, fs: List<&2, Fl.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
     case Con{Fl.Frame{+f, +vs}, rest}:
       Frame.den(Spec.at(E, f), Env.defs(E), Fn.gets(E, f), vs, Val.den(E, vs), Stack.den(E, rest))
 
-# What a frame waits for
-# ----------------------
-
-# the values of the list v
-def Val.count(v: Cd.Val) -> Nat:
-  match v:
-    case Cd.Val.con{_, b}:
-      1n+Val.count(b)
-    case _:
-      0n
-
-# the first of the frames fs waits for a list
-def Top.waits(fs: List<&2, Cd.Frame>) -> Bool:
-  match fs:
-    case Con{Cd.Frame{f, vs}, _}:
-      Dr.List.waits(f, Val.count(vs))
-    case Nil{}:
-      False{}
-
-# the same of the frames m, if there are any
-def Tops.waits(m: Maybe<&2, List<&2, Cd.Frame>>) -> Bool:
-  match m:
-    case Some{fs}:
-      Top.waits(fs)
-    case None{}:
-      False{}
-
 # Places of a run of K
 # --------------------
 #

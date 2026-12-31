@@ -426,19 +426,14 @@ def push.parts(-f: Cd.Code, +as: List<&2, Cd.Atom>, -c: Cd.Code, +kd: List<&2, C
 # LEMMA: the frame f of Code.push, and the code c after it
 def push.fit(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.push{f, as, c}, kd, ls, g)) ->
   K.P3({Ps.Code.gives(f) == g : Bool}, Fit(f, kd, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c))]), g), Fit(c, kd, ls, Ps.Code.gives(c))):
-  (+hs, (_, k)) = h
+  (+hs, k) = h
   with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c, kd, Re.Lvs.shs(ls), Ps.Code.gives(c)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c))]), g)),
     K.P3({Ps.Code.gives(f) == g : Bool}, Fit(f, kd, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c))]), g), Fit(c, kd, ls, Ps.Code.gives(c))), k,
     vs => e => k2 => push.parts(f, as, c, kd, ls, vs, Ps.Code.gives(c), g, hs, e, k2))
 
-# LEMMA: it waits for what that code gives
-def push.waits(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c: Cd.Code, -kd: List<&2, Cd.Def>, -ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.push{f, as, c}, kd, ls, g)) -> K.Waits(f, List.length(&2, Cd.Atom, as), Ps.Code.gives(c)):
-  (_, (lw, _)) = h
-  lw
-
 # LEMMA: what it captured
 def push.caught(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.push{f, as, c}, kd, ls, g)) -> Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), 1n):
-  (+hs, (_, k)) = h
+  (+hs, k) = h
   with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c, kd, Re.Lvs.shs(ls), Ps.Code.gives(c)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c))]), g)),
     Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), 1n), k, vs => e => k2 => caught.of(as, ls, kd, 1n, vs, hs, e))
 

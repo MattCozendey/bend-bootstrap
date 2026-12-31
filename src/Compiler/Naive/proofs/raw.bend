@@ -9,7 +9,6 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./kit.bend as K
-import ./calm.bend as Ca
 import ./nodes4.bend as L
 import ./ghost.bend as Gh
 import ./pend.bend as Pd
@@ -193,16 +192,16 @@ def takes.rest(u: Bk.Term) -> Bool:
 
 # a node with no argument gives its closure
 def clo.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, -kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {El.Term.takes(u) == True{} : Bool}) ->
-  Ca.Kv(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf):
+  K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf):
   Vt.term.at.f2(7n, 11n, Bool, u, El.Term.takes, takes.rest,
-    v => fl => {fl == True{} : Bool} -> Ca.Kv(kd, Pd.stE(sg, v, es, kf), Pd.clo(sg, v, es), kf),
+    v => fl => {fl == True{} : Bool} -> K.KV(kd, Pd.stE(sg, v, es, kf), Pd.clo(sg, v, es), kf),
     +v => Vt.term.at.f2(14n, 15n, Bool, v, takes.rest, _ => False{},
-      w => fl => {fl == True{} : Bool} -> Ca.Kv(kd, Pd.stE(sg, w, es, kf), Pd.clo(sg, w, es), kf),
-      +w => h0 => K.ff(Ca.Kv(kd, Pd.stE(sg, w, es, kf), Pd.clo(sg, w, es), kf), h0), {==},
+      w => fl => {fl == True{} : Bool} -> K.KV(kd, Pd.stE(sg, w, es, kf), Pd.clo(sg, w, es), kf),
+      +w => h0 => K.ff(K.KV(kd, Pd.stE(sg, w, es, kf), Pd.clo(sg, w, es), kf), h0), {==},
       +k => +a => +m => _ =>
         (+o = Nv.Mat.mode(L.arg0(), Nv.Mat.fields(a));
          L.clo.mat(o, k, Nv.Term.out(sg, a, Gh.tns(es), None{}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), None{}, None{}, Nv.Mat.miss(o, L.arg0())), kd, Gh.val(sg, es), kf)),
-      _ => ((1n, {==}), (1n, ({==}, ({==}, {==}))))),
+      _ => (1n, {==})),
     {==},
     +q => +b => _ =>
       (+a0 = L.arg0();

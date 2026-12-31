@@ -28,7 +28,6 @@ import ../collect.bend as Co
 import ../pays.bend as Py
 import ../main.bend as Ma
 import ./names_spec.bend as Ns
-import ./call_spec.bend as C
 import ./talk_held.bend as Th
 import ./state.bend as Sa
 
@@ -58,7 +57,7 @@ def Role.y(r: Sa.Role) -> Rt.Layout:
 def Main.built(w: Built, +names: B.Names, r: Sa.Role) -> Data:
   match w r:
     case Built{+y, +ns, +pays} Sa.Role{+x, +gs, +b, +s, +cs, +q}:
-      Gc.And(Gc.And({Role.y(Sa.Role{x, gs, b, s, cs, q}) == Sl.Layout.role(y) : Rt.Layout}, Gc.And({s == Sl.Slots.of(y) : Sl.Slots}, Slots.fit(y))), Gc.And(Gc.And(Pays.fit(pays), Gc.And(Ns.Names.fine(ns), Hp.Ex(List<&2, B.Func>, us => Gc.And({names == Ns.Names.of(ns, us) : B.Names}, C.Cuts.named(cs, ns, us))))),
+      Gc.And(Gc.And({Role.y(Sa.Role{x, gs, b, s, cs, q}) == Sl.Layout.role(y) : Rt.Layout}, Gc.And({s == Sl.Slots.of(y) : Sl.Slots}, Slots.fit(y))), Gc.And(Gc.And(Pays.fit(pays), Gc.And(Ns.Names.fine(ns), Hp.Ex(List<&2, B.Func>, us => {names == Ns.Names.of(ns, us) : B.Names}))),
         Gc.And(Ss.Fix.fine(x), Gc.And({Nt.Fun.find(gs, Nt.Fn.rt{Rt.Rt.run()}) == Some{Ma.Fun.run(b)} : Maybe<&2, Nt.Fun>},
           Gc.Funs.in(Ma.Role.funs(b, Sl.Layout.role(y), pays, s, Co.Collect.funs(Ma.Code.collect(b), y), Bl.Block.funs(Ma.Code.block(b), ns, Bl.No())), gs)))))
 

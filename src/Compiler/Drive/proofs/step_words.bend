@@ -333,13 +333,13 @@ def ends(e: Fl.State, +x: R.Cx, -n: Nat, -q: Nat, r: N.End.right(e, x, n, q)) ->
           gets.ever(x, n, Cd.Step.eval(u, kf), 0n, R.Hands(u, kf), Nat.add(Fs.Atom.words(env, a), Fs.Frames.words(fs)), {==},
             hands.words(R.Cx.env(x), Fs.Atom.words(env, a), False{}, fs, u, kf, atom.words(Fl.Atom.val(env, a), R.Cx.env(x), u, d), b), g)
         case Fl.Code.app{+d, +f, +a}:
-          (+u, (+v, (+kf, ((du, _), ((dv, _), (b, (g, _))))))) = r
+          (+u, (+v, (+kf, ((du, _), ((dv, _), (b, g)))))) = r
           both.ever(x, Fs.Atom.words(env, f), Fs.Atom.words(env, a), False{}, fs, u, v, kf, n, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), atom.words(Fl.Atom.val(env, f), R.Cx.env(x), u, du), atom.words(Fl.Atom.val(env, a), R.Cx.env(x), v, dv), b, g)
         case Fl.Code.apply{+t, +f, +a}:
-          (+u, (+v, (+kf, ((du, _), (dv, (_, (b, (g, _)))))))) = r
+          (+u, (+v, (+kf, ((du, _), (dv, (_, (b, g))))))) = r
           both.ever(x, Fs.Atom.words(env, f), Fs.Atom.words(env, a), False{}, fs, u, v, kf, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), atom.words(Fl.Atom.val(env, f), R.Cx.env(x), u, du), atom.words(Fl.Atom.val(env, a), R.Cx.env(x), v, dv), b, g)
         case Fl.Code.min{+a, +c0}:
-          (+u, (+v, (+kf, ((du, _), ((dv, _), (b, (g, _))))))) = r
+          (+u, (+v, (+kf, ((du, _), ((dv, _), (b, g)))))) = r
           both.ever(x, Fs.Atom.words(env, a), Fs.Atom.words(env, c0), False{}, fs, u, v, kf, n, Cd.Step.min(u, v, kf), atom.words(Fl.Atom.val(env, a), R.Cx.env(x), u, du), atom.words(Fl.Atom.val(env, c0), R.Cx.env(x), v, dv), b, g)
         case Fl.Code.jump{+g, +as}:
           (+vs, (ea, h)) = r

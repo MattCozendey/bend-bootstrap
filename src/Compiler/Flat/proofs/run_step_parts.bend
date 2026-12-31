@@ -40,25 +40,25 @@ def In(-c: Fl.Code, -p: Fs.Prog, -E: D.Env) -> Data:
   R.True(H.Code.in(c, S.Env.names(E), S.Prog.parts(p)))
 
 # what is known of the code c, whose sites have the numbers from u on
-def Part(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool) -> Data:
+def Part(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool) -> Data:
   R.P3(F.Fit(c, D.Env.defs(E), ls, g), Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), E), In(C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), p, E))
 
-def part.fit(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> F.Fit(c, D.Env.defs(E), ls, g):
+def part.fit(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> F.Fit(c, D.Env.defs(E), ls, g):
   match x:
     case Tuple{a, _}:
       a
 
-def part.kd(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> K.Kd(c, D.Env.defs(E), Re.Lvs.shs(ls), g):
+def part.kd(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> K.Kd(c, D.Env.defs(E), Re.Lvs.shs(ls), g):
   match x:
     case Tuple{Tuple{_, k}, _}:
       k
 
-def part.has(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), E):
+def part.has(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), E):
   match x:
     case Tuple{_, Tuple{o, _}}:
       o
 
-def part.in(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> In(C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), p, E):
+def part.in(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> In(C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), p, E):
   match x:
     case Tuple{_, Tuple{_, w}}:
       w
@@ -320,7 +320,7 @@ def case.second(+a: Cd.Atom, +k: List<&2, Word(8n)>, +r0: Nat, +h1: Cd.Code, +m1
 # -----
 
 # what the law knows at a site f of the code, whose block is site
-def Push(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c2: Cd.Code, -site: Nt.Fn, -v: Nat, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool) -> Data:
+def Push(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c2: Cd.Code, -site: Nt.Fn, -v: Nat, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool) -> Data:
   R.P4(Sigma<&2, &2, List<&2, K.Sh>, vs => {K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)) == Some{vs} : Maybe<&2, List<&2, K.Sh>>}>, {Ps.Code.gives(f) == g : Bool},
     Si.Owned(E, site, Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)), Part(c2, p, E, h, ns, ls, n, 1n+v, Ps.Code.gives(c2)))
 
@@ -341,7 +341,7 @@ def push.of(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +p: Fs.Prog, +E: 
 
 def push.part(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +x: Part(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g)) -> Push(f, as, c2, Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), p, E, h, ns, ls, n, u, g):
   +w = {part.in(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x) : In(C.Code.plain(Cd.Code.push{f, as, c2}, Fa.Place{h, ns}, ls, n, u), p, E)}
-  push.of(f, as, c2, p, E, h, ns, ls, n, u, g, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), held.of(K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, D.Env.defs(E), Re.Lvs.shs(ls), Ps.Code.gives(c2)), K.Kd(f, D.Env.defs(E), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), snd(K.Waits(f, List.length(&2, Cd.Atom, as), Ps.Code.gives(c2)), K.With(K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, D.Env.defs(E), Re.Lvs.shs(ls), Ps.Code.gives(c2)), K.Kd(f, D.Env.defs(E), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g))), part.kd(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x))),
+  push.of(f, as, c2, p, E, h, ns, ls, n, u, g, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), held.of(K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, D.Env.defs(E), Re.Lvs.shs(ls), Ps.Code.gives(c2)), K.Kd(f, D.Env.defs(E), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), part.kd(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x)),
     F.push.fit(f, as, c2, D.Env.defs(E), ls, g, part.fit(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x)), snd(Pl.Owns(Ps.Code.sites(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), h, u, E), Pl.Owns(Con{Ps.Site{Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), E), Pl.owns.app(Ps.Code.sites(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), Con{Ps.Site{Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, u, E, part.has(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x))), w)
 
 def clo.site(+q0: Bool, +f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, x: Part(Cd.Code.clo{q0, f, as, c2}, p, E, h, ns, ls, n, u, g)) -> Si.Owned(E, Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(False{})]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), Fl.Way.fun{q0}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), False{}, False{}):

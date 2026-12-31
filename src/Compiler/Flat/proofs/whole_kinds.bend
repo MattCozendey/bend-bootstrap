@@ -10,8 +10,6 @@ import ../../Code/impl.bend as Cd
 import ../../Code/proofs/view.bend as Cv
 import ../../Code/proofs/whole.bend as W
 import ./specs.bend as Ps
-import ../../Drive/impl.bend as Dr
-import ../../Drive/proofs/waits_whole.bend as Ww
 import ./run_kind.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Code/proofs/whole_kinds.bend as Ck
@@ -314,11 +312,10 @@ def kd.program(+c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, K.Sh>, +g: Bool
       (p, (q, r)) = h
       (p, (tp(s => K.True(K.Sh.is_term(s)), K.Atom.sh(a, kd, ss), K.Atom.sh(a, W.Defs.whole(kd), ss), sh.whole(a, kd, ss), q), tp(s => K.True(K.Sh.is_term(s)), K.Atom.sh(b, kd, ss), K.Atom.sh(b, W.Defs.whole(kd), ss), sh.whole(b, kd, ss), r)))
     case Cd.Code.push{+f, +as, +c2}:
-      (lw, h0) = h
-      (lw, with.whole(K.Atoms.held(as, kd, ss), K.Atoms.held(as, W.Defs.whole(kd), ss), held.whole(as, kd, ss), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ss, Ps.Code.gives(c2)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, W.Defs.whole(kd), ss, Ps.Code.gives(c2)), K.Kd(f, W.Defs.whole(kd), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), h0,
+      with.whole(K.Atoms.held(as, kd, ss), K.Atoms.held(as, W.Defs.whole(kd), ss), held.whole(as, kd, ss), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ss, Ps.Code.gives(c2)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, W.Defs.whole(kd), ss, Ps.Code.gives(c2)), K.Kd(f, W.Defs.whole(kd), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), h,
         +vs => x => p3.map({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ss, Ps.Code.gives(c2)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g),
           {Ps.Code.gives(f) == g : Bool}, K.Kd(c2, W.Defs.whole(kd), ss, Ps.Code.gives(c2)), K.Kd(f, W.Defs.whole(kd), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g),
-          y => y, y => kd.program(c2, kd, ss, Ps.Code.gives(c2), y), y => kd.program(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g, y), x)))
+          y => y, y => kd.program(c2, kd, ss, Ps.Code.gives(c2), y), y => kd.program(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g, y), x))
     case Cd.Code.clo{_, +f, +as, +c2}:
       with.whole(K.Atoms.held(as, kd, ss), K.Atoms.held(as, W.Defs.whole(kd), ss), held.whole(as, kd, ss), vs => K.P4(K.False(g), K.Last(c2, K.Shs.length(ss)), K.False(Ps.Code.gives(f)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.term{}]), False{})), vs => K.P4(K.False(g), K.Last(c2, K.Shs.length(ss)), K.False(Ps.Code.gives(f)), K.Kd(f, W.Defs.whole(kd), K.Shs.append(vs, [K.Sh.term{}]), False{})), h,
         +vs => x => p4.map(K.False(g), K.Last(c2, K.Shs.length(ss)), K.False(Ps.Code.gives(f)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.term{}]), False{}),
@@ -382,14 +379,12 @@ def code.whole(+c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, K.Sh>, +g: Bool
     case Cd.Code.min{_, _}:
       h
     case Cd.Code.push{+f, +as, +c2}:
-      (lw, h0) = h
-      (Equal.trans(Bool, Dr.List.waits(Cd.Code.whole(f), List.length(&2, Cd.Atom, as)), Dr.List.waits(f, List.length(&2, Cd.Atom, as)), Ps.Code.gives(Cd.Code.whole(c2)), Ww.waits(f, List.length(&2, Cd.Atom, as)),
-        Equal.trans(Bool, Dr.List.waits(f, List.length(&2, Cd.Atom, as)), Ps.Code.gives(c2), Ps.Code.gives(Cd.Code.whole(c2)), lw, Equal.sym(Bool, Ps.Code.gives(Cd.Code.whole(c2)), Ps.Code.gives(c2), gives.whole(c2)))), with.at(K.Atoms.held(as, kd, ss), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ss, Ps.Code.gives(c2)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), vs => K.P3({Ps.Code.gives(Cd.Code.whole(f)) == g : Bool}, K.Kd(Cd.Code.whole(c2), kd, ss, Ps.Code.gives(Cd.Code.whole(c2))), K.Kd(Cd.Code.whole(f), kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(Cd.Code.whole(c2)))]), g)), h0,
+      with.at(K.Atoms.held(as, kd, ss), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ss, Ps.Code.gives(c2)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), vs => K.P3({Ps.Code.gives(Cd.Code.whole(f)) == g : Bool}, K.Kd(Cd.Code.whole(c2), kd, ss, Ps.Code.gives(Cd.Code.whole(c2))), K.Kd(Cd.Code.whole(f), kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(Cd.Code.whole(c2)))]), g)), h,
         +vs => x => p3.map({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ss, Ps.Code.gives(c2)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g),
           {Ps.Code.gives(Cd.Code.whole(f)) == g : Bool}, K.Kd(Cd.Code.whole(c2), kd, ss, Ps.Code.gives(Cd.Code.whole(c2))), K.Kd(Cd.Code.whole(f), kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(Cd.Code.whole(c2)))]), g),
           y => Equal.trans(Bool, Ps.Code.gives(Cd.Code.whole(f)), Ps.Code.gives(f), g, gives.whole(f), y),
           y => tpb(t => K.Kd(Cd.Code.whole(c2), kd, ss, t), Ps.Code.gives(c2), Ps.Code.gives(Cd.Code.whole(c2)), gives.whole(c2), code.whole(c2, kd, ss, Ps.Code.gives(c2), y)),
-          y => tpb(t => K.Kd(Cd.Code.whole(f), kd, K.Shs.append(vs, [K.Sh.first(t)]), g), Ps.Code.gives(c2), Ps.Code.gives(Cd.Code.whole(c2)), gives.whole(c2), code.whole(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g, y)), x)))
+          y => tpb(t => K.Kd(Cd.Code.whole(f), kd, K.Shs.append(vs, [K.Sh.first(t)]), g), Ps.Code.gives(c2), Ps.Code.gives(Cd.Code.whole(c2)), gives.whole(c2), code.whole(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g, y)), x))
     case Cd.Code.clo{_, +f, +as, +c2}:
       with.at(K.Atoms.held(as, kd, ss), vs => K.P4(K.False(g), K.Last(c2, K.Shs.length(ss)), K.False(Ps.Code.gives(f)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.term{}]), False{})), vs => K.P4(K.False(g), K.Last(Cd.Code.whole(c2), K.Shs.length(ss)), K.False(Ps.Code.gives(Cd.Code.whole(f))), K.Kd(Cd.Code.whole(f), kd, K.Shs.append(vs, [K.Sh.term{}]), False{})), h,
         +vs => x => p4.map(K.False(g), K.Last(c2, K.Shs.length(ss)), K.False(Ps.Code.gives(f)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.term{}]), False{}),

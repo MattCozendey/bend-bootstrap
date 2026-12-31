@@ -14,7 +14,6 @@ import ../commands.bend as Cm
 import ../../../Pair/tuning.bend as Tu
 import ./valid_need.bend as N
 import ./valid_fine.bend as F
-import ./valid_big.bend as Bg
 
 def Rows(+b: Nat) -> N.Sigs():
   [N.Sig{8n, 1n, 0n}, N.Sig{9n, 3n, 0n}, N.Sig{13n, 1n, 1n}, N.Sig{92n, 4n, 5n}, N.Sig{28n, 1n, 6n}, N.Sig{26n, 1n, 14n}, N.Sig{27n, 4n, 7n}, N.Sig{31n, 1n, 4n}, N.Sig{42n, 2n, 14n},
@@ -60,7 +59,7 @@ def resume.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.
 def settle.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ma.Fun.settle(b, Tu.pays(), s), 14n, fs, ds):
   F.one(Ma.Fun.settle(b, Tu.pays(), s), 14n, [N.C{57n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (Bg.most(), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))))))))))
 
 def put.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ss.Fun.put(Ma.Code.slots(b), s), 0n, fs, ds):

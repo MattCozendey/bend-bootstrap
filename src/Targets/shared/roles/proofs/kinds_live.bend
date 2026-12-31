@@ -53,7 +53,6 @@ import ../../../../Compiler/Native/proofs/terms.bend as Te
 import ./never_end.bend as Ne
 import ./never_held.bend as Nh
 import ./never_live.bend as Nl
-import ./turns_live.bend as Tl
 import ./kinds_left.bend as Kl
 import ./steps.bend as Sp
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
@@ -577,9 +576,9 @@ def kinds.law(~limits: Cfg.Limits, a: Nl.Turns.live(~limits, True{}), b: Nl.Turn
   (+q => +p => +i => +rs => +good => +path => +f => +vs => +gs => +e => frame(Fs.Prog.blocks(q), Nl.has.app(q), i, rs, turns(~limits, True{}, q, p, i, rs, a, good), path, f, vs, gs, e),
     +q => +p => +i => +rs => +good => +u => r => +g => +cut => +m => +v => +h => value.good(~limits, q, i, rs, good.fine(~limits, q, p, i, rs, good), u, r, turns(~limits, False{}, q, p, i, rs, b, good), turns(~limits, True{}, q, p, i, rs, c, good), g, cut, m, v, h))
 
-# for the targets: turns_live.bend has the turns without the kinds, so only those with the kinds are open
-def wasm.kinds(a: Nl.Turns.live(~Tune.limits(), True{}), c: Nl.Turns.live(~Tune.limits(), True{})) -> Sp.Kinds.law(~Tune.limits()):
-  kinds.law(~Tune.limits(), a, Tl.wasm.turns(), c)
+# with the limits of the targets, so that the solver sees it
+def wasm.kinds(a: Nl.Turns.live(~Tune.limits(), True{}), b: Nl.Turns.live(~Tune.limits(), False{}), c: Nl.Turns.live(~Tune.limits(), True{})) -> Sp.Kinds.law(~Tune.limits()):
+  kinds.law(~Tune.limits(), a, b, c)
 
-def spirv.kinds(a: Nl.Turns.live(~Tuns.limits(), True{}), c: Nl.Turns.live(~Tuns.limits(), True{})) -> Sp.Kinds.law(~Tuns.limits()):
-  kinds.law(~Tuns.limits(), a, Tl.spirv.turns(), c)
+def spirv.kinds(a: Nl.Turns.live(~Tuns.limits(), True{}), b: Nl.Turns.live(~Tuns.limits(), False{}), c: Nl.Turns.live(~Tuns.limits(), True{})) -> Sp.Kinds.law(~Tuns.limits()):
+  kinds.law(~Tuns.limits(), a, b, c)

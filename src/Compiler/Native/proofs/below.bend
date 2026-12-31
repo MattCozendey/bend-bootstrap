@@ -243,123 +243,56 @@ def inner(+bs: Bls(), +c: Fl.Code, +e: Fl.Val, +js: Fs(), +fs: Fs(), +t: A.T(Ac.
   +o = Wa.Does(bs, c, Nil{}, e, t)
   inner.two(bs, c, e, js, fs, o, Wa.does(bs, c, Nil{}, e, t, o, {==}, e, A.same.refl(Nil{}, e), On(js, fs)), Wa.does(bs, c, Nil{}, e, t, o, {==}, e, A.same.refl(Nil{}, e), js))
 
-# a value that goes to no frame ends the run, and it must be a term
-def Goes(c: Fl.Code, js: Fs()) -> Data:
-  match c js:
-    case Fl.Code.ret{_} Nil{}:
-      Empty
-    case _ _:
-      Unit
-
-def adds.ret(js: Fs(), +bs: Bls(), +a: Fl.Atom, +e: Fl.Val, +fs: Fs(), o: Goes(Fl.Code.ret{a}, js)) -> Adds(bs, js, fs, z => Fl.State.step(bs, Fl.State{Fl.Code.ret{a}, e, z})):
-  match js:
-    case Nil{}:
-      Empty.absurd(Adds(bs, Nil{}, fs, z => Fl.State.step(bs, Fl.State{Fl.Code.ret{a}, e, z})), o)
-    case Con{+f, +more}:
-      with(Fl.Atom.val(e, a), bs, Con{f, more}, fs, v => z => Fl.Step.ret(bs, v, z), +v => ret(bs, Con{f, more}, fs, v))
-
-# FACT: one step is the same with more frames below
-def adds(c: Fl.Code, +bs: Bls(), +e: Fl.Val, +js: Fs(), +fs: Fs(), o: Goes(c, js)) -> Adds(bs, js, fs, z => Fl.State.step(bs, Fl.State{c, e, z})):
-  match c:
-    case Fl.Code.op{+o, +d}:
-      inner(bs, Fl.Code.op{o, d}, e, js, fs, Oc.op.nil(o))
-    case Fl.Code.open{+a, +d}:
-      inner(bs, Fl.Code.open{a, d}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.split{+z, +a, +d}:
-      inner(bs, Fl.Code.split{z, a, d}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.unpair{+a, +d}:
-      inner(bs, Fl.Code.unpair{a, d}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.pair{+z, +a, +d}:
-      inner(bs, Fl.Code.pair{z, a, d}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.data{+a, +d}:
-      inner(bs, Fl.Code.data{a, d}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.rfl{+a, +d}:
-      inner(bs, Fl.Code.rfl{a, d}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.mat{+a, +k, +h, +m}:
-      inner(bs, Fl.Code.mat{a, k, h, m}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.norm{+a, +d}:
-      inner(bs, Fl.Code.norm{a, d}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.arm{+a, +k, +n, +h, +o, +m}:
-      inner(bs, Fl.Code.arm{a, k, n, h, o, m}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.more{+a, +h, +m}:
-      inner(bs, Fl.Code.more{a, h, m}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.num{+z, +a, +h, +m}:
-      inner(bs, Fl.Code.num{z, a, h, m}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.len{+a, +h, +m}:
-      inner(bs, Fl.Code.len{a, h, m}, e, js, fs, Oc.atom.nil(a))
-    case Fl.Code.test{+z, +a, +b, +h, +m}:
-      inner(bs, Fl.Code.test{z, a, b, h, m}, e, js, fs, K.and.i(Nc.Atom.is_there(a, Nil{}), Nc.Atom.is_there(b, Nil{}), Oc.atom.nil(a), Oc.atom.nil(b)))
-    case Fl.Code.at{+a, +k, +i, +h, +m}:
-      inner(bs, Fl.Code.at{a, k, i, h, m}, e, js, fs, K.and.i(Nc.Atom.is_there(a, Nil{}) && Nc.Atom.is_there(k, Nil{}), Nc.Atom.is_there(i, Nil{}), K.and.i(Nc.Atom.is_there(a, Nil{}), Nc.Atom.is_there(k, Nil{}), Oc.atom.nil(a), Oc.atom.nil(k)), Oc.atom.nil(i)))
-    case Fl.Code.put{+a, +k, +i, +x, +h, +m}:
-      inner(bs, Fl.Code.put{a, k, i, x, h, m}, e, js, fs, K.and.i(Nc.Atom.is_there(a, Nil{}) && Nc.Atom.is_there(k, Nil{}) && Nc.Atom.is_there(i, Nil{}), Nc.Atom.is_there(x, Nil{}), K.and.i(Nc.Atom.is_there(a, Nil{}) && Nc.Atom.is_there(k, Nil{}), Nc.Atom.is_there(i, Nil{}), K.and.i(Nc.Atom.is_there(a, Nil{}), Nc.Atom.is_there(k, Nil{}), Oc.atom.nil(a), Oc.atom.nil(k)), Oc.atom.nil(i)), Oc.atom.nil(x)))
-    case Fl.Code.push{+f, +as, +d}:
-      with(Fl.Atom.vals(e, as), bs, js, fs, vs => z => Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{f, vs}, z}}}, +vs => {==})
-    case Fl.Code.eval{+a}:
-      gate(Fl.Atom.is_term(e, a), bs, Fl.Code.eval{a}, e, js, fs, with(Fl.Atom.val(e, a), bs, js, fs, v => z => Fl.Step.eval(bs, v, z), +v => eval(Fl.Val.is_data(v), bs, js, fs, v)))
-    case Fl.Code.app{+d, +a, +b}:
-      gate(Fl.Atom.is_term(e, a), bs, Fl.Code.app{d, a, b}, e, js, fs, with2(Fl.Atom.val(e, a), Fl.Atom.val(e, b), bs, js, fs, v => w => z => Fl.Step.app(bs, d, v, w, z), +v => +w => app(bs, js, fs, d, v, w)))
-    case Fl.Code.apply{+d, +a, +b}:
-      gate(Fl.Atom.is_term(e, a), bs, Fl.Code.apply{d, a, b}, e, js, fs, with2(Fl.Atom.val(e, a), Fl.Atom.val(e, b), bs, js, fs, v => w => z => Fl.Step.apply(bs, d, v, w, z), +v => +w => apply(bs, js, fs, d, v, w)))
-    case Fl.Code.jump{+f, +as}:
-      gate(True{}, bs, Fl.Code.jump{f, as}, e, js, fs, with(Fl.Atom.vals(e, as), bs, js, fs, vs => z => Fl.Step.enter(Fl.Block.find(bs, f), Fl.Way.run{}, vs, z), +vs => enter(Fl.Block.find(bs, f), bs, js, fs, Fl.Way.run{}, vs)))
-    case Fl.Code.min{+a, +b}:
-      gate(Fl.Atom.is_term(e, a) && Fl.Atom.is_term(e, b), bs, Fl.Code.min{a, b}, e, js, fs, with2(Fl.Atom.val(e, a), Fl.Atom.val(e, b), bs, js, fs, v => w => z => Fl.Step.min(v, w, bs, z), +v => +w => min(bs, js, fs, v, w)))
-    case Fl.Code.stuck{}:
-      gate(True{}, bs, Fl.Code.stuck{}, e, js, fs, {==})
-    case Fl.Code.ret{+a}:
-      adds.ret(js, bs, a, e, fs, o)
-
 def next(c: Fl.Code, +bs: Bls(), +e: Fl.Val, +js: Fs(), +fs: Fs(), +u: Fl.State, +q: {Fl.State.step(bs, Fl.State{c, e, js}) == Fl.Step.next{u} : Fl.Step}) -> Next(bs, c, e, js, fs, u):
   match c:
     case Fl.Code.op{+o, +d}:
-      next.of(bs, Fl.Code.op{o, d}, e, js, fs, u, adds(Fl.Code.op{o, d}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.op{o, d}, e, js, fs, u, inner(bs, Fl.Code.op{o, d}, e, js, fs, Oc.op.nil(o)), q)
     case Fl.Code.open{+a, +d}:
-      next.of(bs, Fl.Code.open{a, d}, e, js, fs, u, adds(Fl.Code.open{a, d}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.open{a, d}, e, js, fs, u, inner(bs, Fl.Code.open{a, d}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.split{+z, +a, +d}:
-      next.of(bs, Fl.Code.split{z, a, d}, e, js, fs, u, adds(Fl.Code.split{z, a, d}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.split{z, a, d}, e, js, fs, u, inner(bs, Fl.Code.split{z, a, d}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.unpair{+a, +d}:
-      next.of(bs, Fl.Code.unpair{a, d}, e, js, fs, u, adds(Fl.Code.unpair{a, d}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.unpair{a, d}, e, js, fs, u, inner(bs, Fl.Code.unpair{a, d}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.pair{+z, +a, +d}:
-      next.of(bs, Fl.Code.pair{z, a, d}, e, js, fs, u, adds(Fl.Code.pair{z, a, d}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.pair{z, a, d}, e, js, fs, u, inner(bs, Fl.Code.pair{z, a, d}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.data{+a, +d}:
-      next.of(bs, Fl.Code.data{a, d}, e, js, fs, u, adds(Fl.Code.data{a, d}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.data{a, d}, e, js, fs, u, inner(bs, Fl.Code.data{a, d}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.rfl{+a, +d}:
-      next.of(bs, Fl.Code.rfl{a, d}, e, js, fs, u, adds(Fl.Code.rfl{a, d}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.rfl{a, d}, e, js, fs, u, inner(bs, Fl.Code.rfl{a, d}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.mat{+a, +k, +h, +m}:
-      next.of(bs, Fl.Code.mat{a, k, h, m}, e, js, fs, u, adds(Fl.Code.mat{a, k, h, m}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.mat{a, k, h, m}, e, js, fs, u, inner(bs, Fl.Code.mat{a, k, h, m}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.norm{+a, +d}:
-      next.of(bs, Fl.Code.norm{a, d}, e, js, fs, u, adds(Fl.Code.norm{a, d}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.norm{a, d}, e, js, fs, u, inner(bs, Fl.Code.norm{a, d}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.arm{+a, +k, +n, +h, +o, +m}:
-      next.of(bs, Fl.Code.arm{a, k, n, h, o, m}, e, js, fs, u, adds(Fl.Code.arm{a, k, n, h, o, m}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.arm{a, k, n, h, o, m}, e, js, fs, u, inner(bs, Fl.Code.arm{a, k, n, h, o, m}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.more{+a, +h, +m}:
-      next.of(bs, Fl.Code.more{a, h, m}, e, js, fs, u, adds(Fl.Code.more{a, h, m}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.more{a, h, m}, e, js, fs, u, inner(bs, Fl.Code.more{a, h, m}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.num{+z, +a, +h, +m}:
-      next.of(bs, Fl.Code.num{z, a, h, m}, e, js, fs, u, adds(Fl.Code.num{z, a, h, m}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.num{z, a, h, m}, e, js, fs, u, inner(bs, Fl.Code.num{z, a, h, m}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.len{+a, +h, +m}:
-      next.of(bs, Fl.Code.len{a, h, m}, e, js, fs, u, adds(Fl.Code.len{a, h, m}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.len{a, h, m}, e, js, fs, u, inner(bs, Fl.Code.len{a, h, m}, e, js, fs, Oc.atom.nil(a)), q)
     case Fl.Code.test{+z, +a, +b, +h, +m}:
-      next.of(bs, Fl.Code.test{z, a, b, h, m}, e, js, fs, u, adds(Fl.Code.test{z, a, b, h, m}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.test{z, a, b, h, m}, e, js, fs, u, inner(bs, Fl.Code.test{z, a, b, h, m}, e, js, fs, K.and.i(Nc.Atom.is_there(a, Nil{}), Nc.Atom.is_there(b, Nil{}), Oc.atom.nil(a), Oc.atom.nil(b))), q)
     case Fl.Code.at{+a, +k, +i, +h, +m}:
-      next.of(bs, Fl.Code.at{a, k, i, h, m}, e, js, fs, u, adds(Fl.Code.at{a, k, i, h, m}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.at{a, k, i, h, m}, e, js, fs, u, inner(bs, Fl.Code.at{a, k, i, h, m}, e, js, fs, K.and.i(Nc.Atom.is_there(a, Nil{}) && Nc.Atom.is_there(k, Nil{}), Nc.Atom.is_there(i, Nil{}), K.and.i(Nc.Atom.is_there(a, Nil{}), Nc.Atom.is_there(k, Nil{}), Oc.atom.nil(a), Oc.atom.nil(k)), Oc.atom.nil(i))), q)
     case Fl.Code.put{+a, +k, +i, +x, +h, +m}:
-      next.of(bs, Fl.Code.put{a, k, i, x, h, m}, e, js, fs, u, adds(Fl.Code.put{a, k, i, x, h, m}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.put{a, k, i, x, h, m}, e, js, fs, u, inner(bs, Fl.Code.put{a, k, i, x, h, m}, e, js, fs, K.and.i(Nc.Atom.is_there(a, Nil{}) && Nc.Atom.is_there(k, Nil{}) && Nc.Atom.is_there(i, Nil{}), Nc.Atom.is_there(x, Nil{}), K.and.i(Nc.Atom.is_there(a, Nil{}) && Nc.Atom.is_there(k, Nil{}), Nc.Atom.is_there(i, Nil{}), K.and.i(Nc.Atom.is_there(a, Nil{}), Nc.Atom.is_there(k, Nil{}), Oc.atom.nil(a), Oc.atom.nil(k)), Oc.atom.nil(i)), Oc.atom.nil(x))), q)
     case Fl.Code.push{+f, +as, +d}:
-      next.of(bs, Fl.Code.push{f, as, d}, e, js, fs, u, adds(Fl.Code.push{f, as, d}, bs, e, js, fs, Unit{}), q)
-    case Fl.Code.eval{+a}:
-      next.of(bs, Fl.Code.eval{a}, e, js, fs, u, adds(Fl.Code.eval{a}, bs, e, js, fs, Unit{}), q)
-    case Fl.Code.app{+d, +a, +b}:
-      next.of(bs, Fl.Code.app{d, a, b}, e, js, fs, u, adds(Fl.Code.app{d, a, b}, bs, e, js, fs, Unit{}), q)
-    case Fl.Code.apply{+d, +a, +b}:
-      next.of(bs, Fl.Code.apply{d, a, b}, e, js, fs, u, adds(Fl.Code.apply{d, a, b}, bs, e, js, fs, Unit{}), q)
-    case Fl.Code.jump{+f, +as}:
-      next.of(bs, Fl.Code.jump{f, as}, e, js, fs, u, adds(Fl.Code.jump{f, as}, bs, e, js, fs, Unit{}), q)
-    case Fl.Code.min{+a, +b}:
-      next.of(bs, Fl.Code.min{a, b}, e, js, fs, u, adds(Fl.Code.min{a, b}, bs, e, js, fs, Unit{}), q)
-    case Fl.Code.stuck{}:
-      next.of(bs, Fl.Code.stuck{}, e, js, fs, u, adds(Fl.Code.stuck{}, bs, e, js, fs, Unit{}), q)
+      next.of(bs, Fl.Code.push{f, as, d}, e, js, fs, u, with(Fl.Atom.vals(e, as), bs, js, fs, vs => z => Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{f, vs}, z}}}, +vs => {==}), q)
     case Fl.Code.ret{+a}:
       ret.next(js, bs, a, e, fs, u, q)
+    case Fl.Code.eval{+a}:
+      next.of(bs, Fl.Code.eval{a}, e, js, fs, u, gate(Fl.Atom.is_term(e, a), bs, Fl.Code.eval{a}, e, js, fs, with(Fl.Atom.val(e, a), bs, js, fs, v => z => Fl.Step.eval(bs, v, z), +v => eval(Fl.Val.is_data(v), bs, js, fs, v))), q)
+    case Fl.Code.app{+d, +a, +b}:
+      next.of(bs, Fl.Code.app{d, a, b}, e, js, fs, u, gate(Fl.Atom.is_term(e, a), bs, Fl.Code.app{d, a, b}, e, js, fs, with2(Fl.Atom.val(e, a), Fl.Atom.val(e, b), bs, js, fs, v => w => z => Fl.Step.app(bs, d, v, w, z), +v => +w => app(bs, js, fs, d, v, w))), q)
+    case Fl.Code.apply{+d, +a, +b}:
+      next.of(bs, Fl.Code.apply{d, a, b}, e, js, fs, u, gate(Fl.Atom.is_term(e, a), bs, Fl.Code.apply{d, a, b}, e, js, fs, with2(Fl.Atom.val(e, a), Fl.Atom.val(e, b), bs, js, fs, v => w => z => Fl.Step.apply(bs, d, v, w, z), +v => +w => apply(bs, js, fs, d, v, w))), q)
+    case Fl.Code.jump{+f, +as}:
+      next.of(bs, Fl.Code.jump{f, as}, e, js, fs, u, gate(True{}, bs, Fl.Code.jump{f, as}, e, js, fs, with(Fl.Atom.vals(e, as), bs, js, fs, vs => z => Fl.Step.enter(Fl.Block.find(bs, f), Fl.Way.run{}, vs, z), +vs => enter(Fl.Block.find(bs, f), bs, js, fs, Fl.Way.run{}, vs))), q)
+    case Fl.Code.min{+a, +b}:
+      next.of(bs, Fl.Code.min{a, b}, e, js, fs, u, gate(Fl.Atom.is_term(e, a) && Fl.Atom.is_term(e, b), bs, Fl.Code.min{a, b}, e, js, fs, with2(Fl.Atom.val(e, a), Fl.Atom.val(e, b), bs, js, fs, v => w => z => Fl.Step.min(v, w, bs, z), +v => +w => min(bs, js, fs, v, w))), q)
+    case Fl.Code.stuck{}:
+      next.of(bs, Fl.Code.stuck{}, e, js, fs, u, gate(True{}, bs, Fl.Code.stuck{}, e, js, fs, {==}), q)
 
 # A run
 # -----

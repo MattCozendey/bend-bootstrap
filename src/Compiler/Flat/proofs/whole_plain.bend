@@ -26,7 +26,6 @@ import ./calm.bend as Cm
 import ./sides.bend as Si
 import ./names.bend as Na
 import ./jumps.bend as Pj
-import ./frames.bend as Fr
 import ./cost.bend as C
 import ./asks.bend as A
 import ./room.bend as Pr
@@ -161,12 +160,6 @@ def names(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d
       +en = Equal.trans(List<&2, Word(8n)>, Cd.Def.name(Def.with(fd, c)), Cd.Def.name(c), k, name.with(fd, c), Na.code.name(g, sg, k, v))
       %en : G.Ok(Fs.Blocks.are_of(Pl.Side.blocks(s, ns, Fc.Def.args(Nv.Term.is_fun(v), v), Def.with(fd, c)), Nt.Home.def{s, _}, 0n))
       Na.side.is(s, ns, Fc.Def.args(Nv.Term.is_fun(v), v), Def.with(fd, c))
-
-# each frame of these blocks has a block among them
-def frames(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.Def) -> Fr.Every(Blocks(fd, s, sg, ns, d), Blocks(fd, s, sg, ns, d)):
-  match d:
-    case Bk.Def{+k, +T, +v, +x}:
-      Fr.side(s, ns, Fc.Def.args(Nv.Term.is_fun(v), v), Def.with(fd, Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, k, v)))
 
 def jumps(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.Def,
   own: {Nm.Trie.get(Nv.Sig, Sp.Def.name(d), sg) == Nm.Trie.get(Nv.Sig, Sp.Def.name(d), Nv.Sigs.of([d])) : Maybe<&2, Nv.Sig>},

@@ -37,10 +37,9 @@ type Em is Data:
     gs: Tr.Tree<Maybe<&2, Group>>, st: List<&2, Item>, grew: Bool, cs: Tr.Tree<Maybe<&2, U32>>, fin: Tr.Tree<Maybe<&2, Bool>>}
 
 # now, model: what of the book shows (Eval/wnf.bend); said: whether each type that the source wrote goes out, so that the solver
-# judges it. Without it, those go out that the kernel needs, as in a book of `bend -o`. ag: the ~ arguments of the items, each once,
-# by the number of its key
+# judges it. Without it, those go out that the kernel needs, as in a book of `bend -o`
 type St is Data:
-  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, said: Bool, em: Em, tt: Tr.Tree<Maybe<&2, U32>>, ag: Tr.Tree<Maybe<&2, T.Term>>}
+  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, said: Bool, em: Em, tt: Tr.Tree<Maybe<&2, U32>>}
 
 type Exn is Data:
   # the def k is refused
@@ -146,73 +145,68 @@ def C.set(s: St) -> C(Unit):
 
 def St.heap(s: St) -> H.Heap:
   match s:
-    case St{h, _, _, _, _, _, _, _, _}:
+    case St{h, _, _, _, _, _, _, _}:
       h
 
 def St.book(s: St) -> T.Book:
   match s:
-    case St{_, bk, _, _, _, _, _, _, _}:
+    case St{_, bk, _, _, _, _, _, _}:
       bk
 
 def St.names(s: St) -> X.Names:
   match s:
-    case St{_, _, ns, _, _, _, _, _, _}:
+    case St{_, _, ns, _, _, _, _, _}:
       ns
 
 def St.em(s: St) -> Em:
   match s:
-    case St{_, _, _, _, _, _, em, _, _}:
+    case St{_, _, _, _, _, _, em, _}:
       em
 
 def St.said(s: St) -> Bool:
   match s:
-    case St{_, _, _, _, _, said, _, _, _}:
+    case St{_, _, _, _, _, said, _, _}:
       said
 
 # the kernel's names that ../items.bend's Name.tt gave, by the names of the source
 def St.tt(s: St) -> Tr.Tree<Maybe<&2, U32>>:
   match s:
-    case St{_, _, _, _, _, _, _, tt, _}:
+    case St{_, _, _, _, _, _, _, tt}:
       tt
-
-def St.args(s: St) -> Tr.Tree<Maybe<&2, T.Term>>:
-  match s:
-    case St{_, _, _, _, _, _, _, _, ag}:
-      ag
 
 def St.with_tt(s: St, k: U32, j: U32) -> St:
   match s:
-    case St{h, bk, ns, now, model, said, em, tt, ag}:
-      St{h, bk, ns, now, model, said, em, Tr.Tree.add(~U32, tt, k, j), ag}
+    case St{h, bk, ns, now, model, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, Tr.Tree.add(~U32, tt, k, j)}
 
 def St.with_heap(s: St, h: H.Heap) -> St:
   match s:
-    case St{_, bk, ns, now, model, said, em, tt, ag}:
-      St{h, bk, ns, now, model, said, em, tt, ag}
+    case St{_, bk, ns, now, model, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.with_book(s: St, bk: T.Book) -> St:
   match s:
-    case St{h, _, ns, now, model, said, em, tt, ag}:
-      St{h, bk, ns, now, model, said, em, tt, ag}
+    case St{h, _, ns, now, model, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.with_names(s: St, ns: X.Names) -> St:
   match s:
-    case St{h, bk, _, now, model, said, em, tt, ag}:
-      St{h, bk, ns, now, model, said, em, tt, ag}
+    case St{h, bk, _, now, model, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.with_em(s: St, em: Em) -> St:
   match s:
-    case St{h, bk, ns, now, model, said, _, tt, ag}:
-      St{h, bk, ns, now, model, said, em, tt, ag}
+    case St{h, bk, ns, now, model, said, _, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.at(s: St, now: U32, model: Bool) -> St:
   match s:
-    case St{h, bk, ns, _, _, said, em, tt, ag}:
-      St{h, bk, ns, now, model, said, em, tt, ag}
+    case St{h, bk, ns, _, _, said, em, tt}:
+      St{h, bk, ns, now, model, said, em, tt}
 
 def St.view(s: St, rigid: Bool) -> W.View:
   match s:
-    case St{_, bk, _, now, model, _, _, _, _}:
+    case St{_, bk, _, now, model, _, _, _}:
       W.View{bk, rigid, now, model}
 
 def C.said() -> C(Bool):
@@ -247,22 +241,6 @@ def Run.name(w: Run, k: X.Bytes) -> Out<U32>:
 # the number of the name k
 def C.name(k: X.Bytes) -> C(U32):
   w => Run.name(w, k)
-
-def Args.got(m: Maybe<&2, T.Term>, a: U32, x: T.Term, +s: St, v: Q.Ses) -> Out<T.Term>:
-  match m s:
-    case Some{y} s:
-      Got{Run{s, v}, y}
-    case None{} St{h, bk, ns, now, model, said, em, tt, ag}:
-      +x = x
-      Got{Run{St{h, bk, ns, now, model, said, em, tt, Tr.Tree.add(~T.Term, ag, a, x)}, v}, x}
-
-def Run.arg(w: Run, +a: U32, x: T.Term) -> Out<T.Term>:
-  Run{+s, v} = w
-  Args.got(Tr.Tree.get(~T.Term, St.args(s), a), a, x, s, v)
-
-# the ~ argument x, whose key has the number a, as the first item that had it has it
-def C.arg(a: U32, x: T.Term) -> C(T.Term):
-  w => Run.arg(w, a, x)
 
 def Run.key(w: Run, k: X.Bytes) -> Out<U32>:
   Run{+s, v} = w
@@ -681,15 +659,15 @@ def Em.empty() -> Em:
 # drop book and emission tables once only names are needed (commands U, C, R)
 def St.only_names(s: St) -> St:
   match s:
-    case St{_, _, ns, _, _, said, _, _, _}:
-      St{H.Heap.first, T.Book{Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, 0}, ns, 0, False{}, said, Em.empty, Tr.Tree.none{}, Tr.Tree.none{}}
+    case St{_, _, ns, _, _, said, _, _}:
+      St{H.Heap.first, T.Book{Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, 0}, ns, 0, False{}, said, Em.empty, Tr.Tree.none{}}
 
 # keep book and names, drop emission tables and heap (commands M, S, B)
 def St.clean(s: St) -> St:
   match s:
-    case St{_, bk, ns, now, model, said, _, _, _}:
-      St{H.Heap.first, bk, ns, now, model, said, Em.empty, Tr.Tree.none{}, Tr.Tree.none{}}
+    case St{_, bk, ns, now, model, said, _, _}:
+      St{H.Heap.first, bk, ns, now, model, said, Em.empty, Tr.Tree.none{}}
 
 # the state that the emission of the book bk begins with
 def St.first(bk: T.Book, ns: X.Names, said: Bool) -> St:
-  St{H.Heap.first, bk, ns, 4294967295, False{}, said, Em.empty, Tr.Tree.none{}, Tr.Tree.none{}}
+  St{H.Heap.first, bk, ns, 4294967295, False{}, said, Em.empty, Tr.Tree.none{}}

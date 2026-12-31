@@ -22,7 +22,6 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
 import ../../Flat/proofs/plain.bend as Pl
-import ../../Flat/proofs/frames.bend as Fr
 import ../../Build/impl.bend as Bd
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -33,9 +32,6 @@ import ./val_kit.bend as K
 import ./call_defs.bend as Cf
 import ./code_kit.bend as Ki
 import ./prog_ctx.bend as X
-import ./prog_find.bend as P
-import ./prog_list.bend as L
-import ../../Native/proofs/same.bend as Same
 import ../../../Shared/proofs/nums.bend as Nu
 
 # The calls of the def k of the book ds give n values
@@ -129,17 +125,10 @@ def Lands(~limits: Cfg.Limits, -f: Nt.Fn, -n: Nat, -cs: List<&2, Fl.Block>, -ds:
       N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, k => R.P3({f == Nt.Fn.tree(k) : Nt.Fn}, R.True(Nat.is_eq(n, 1n)), Is_fun(ds, k))>,
         R.P2({f == Nt.Fn.rt{Nu.n67()} : Nt.Fn}, R.True(Nat.is_eq(n, 3n))))))
 
-# b is a frame that takes n values and the one that it waits for
-def Block.waits(b: Maybe<&2, Fl.Block>, n: Nat) -> Bool:
-  match b:
-    case Some{Fl.Block{_, Fl.Way.frame{}, m, _}}: Nat.is_eq(m, 1n+n)
-    case _: False{}
-
-# the jumps and the frames of c may stand in an object with the blocks cs
 def Code.land(~limits: Cfg.Limits, c: Fl.Code, -cs: List<&2, Fl.Block>, -ds: List<&2, Bk.Def>) -> Data:
   match c:
     case Fl.Code.op{_, d}: Code.land(~limits, d, cs, ds)
-    case Fl.Code.push{f, as, d}: R.P2(R.True(Block.waits(Fl.Block.find(cs, f), List.length(&2, Fl.Atom, as))), Code.land(~limits, d, cs, ds))
+    case Fl.Code.push{_, _, d}: Code.land(~limits, d, cs, ds)
     case Fl.Code.open{_, d}: Code.land(~limits, d, cs, ds)
     case Fl.Code.split{_, _, d}: Code.land(~limits, d, cs, ds)
     case Fl.Code.unpair{_, d}: Code.land(~limits, d, cs, ds)
@@ -164,60 +153,6 @@ def Blocks.land(~limits: Cfg.Limits, bs: List<&2, Fl.Block>, -cs: List<&2, Fl.Bl
       Unit
     case Con{Fl.Block{_, _, _, c}, rest}:
       R.P2(Code.land(~limits, c, cs, ds), Blocks.land(~limits, rest, cs, ds))
-
-# Frames of the plain code
-# ------------------------
-
-def le.back(i: Nat, j: Nat, h: Ki.Le(1n+i, j)) -> Ki.Le(i, j):
-  match i j:
-    case 0n 0n: {==}
-    case 0n 1n+_: {==}
-    case 1n+(+p) 0n: h
-    case 1n+(+p) 1n+(+q): le.back(p, q, h)
-
-def name.up(+h: Nt.Home, +i: Nat, +f: Nt.Fn, g: Sigma<&2, &2, Nat, j => R.P2({f == Nt.Home.fn(h, j) : Nt.Fn}, Ki.Le(1n+i, j))>) -> Sigma<&2, &2, Nat, j => R.P2({f == Nt.Home.fn(h, j) : Nt.Fn}, Ki.Le(i, j))>:
-  (+j, (e, l)) = g
-  (j, (e, le.back(i, j, l)))
-
-# a frame of the blocks cs has a number from i on, when they have the numbers from i on
-def has.name(cs: List<&2, Fl.Block>, +h: Nt.Home, +i: Nat, +f: Nt.Fn, +n: Nat, +o: R.True(Fs.Blocks.are_of(cs, h, i)), g: Fr.Has(cs, f, n)) -> Sigma<&2, &2, Nat, j => R.P2({f == Nt.Home.fn(h, j) : Nt.Fn}, Ki.Le(i, j))>:
-  match cs g:
-    case Nil{} x: Empty.absurd(Sigma<&2, &2, Nat, j => R.P2({f == Nt.Home.fn(h, j) : Nt.Fn}, Ki.Le(i, j))>, x)
-    case Con{Fl.Block{+b, Fl.Way.frame{}, +m, +c}, +rest} Inl{x}:
-      (e, _) = x
-      (i, (Equal.trans(Nt.Fn, f, b, Nt.Home.fn(h, i), e, Same.fn.eq(b, Nt.Home.fn(h, i), K.and.l(Nt.Fn.is_eq(b, Nt.Home.fn(h, i)), Fs.Blocks.are_of(rest, h, 1n+i), o))), Ki.le.refl(i)))
-    case Con{Fl.Block{+b, Fl.Way.run{}, +m, +c}, +rest} Inl{x}: Empty.absurd(Sigma<&2, &2, Nat, j => R.P2({f == Nt.Home.fn(h, j) : Nt.Fn}, Ki.Le(i, j))>, x)
-    case Con{Fl.Block{+b, Fl.Way.exp{}, +m, +c}, +rest} Inl{x}: Empty.absurd(Sigma<&2, &2, Nat, j => R.P2({f == Nt.Home.fn(h, j) : Nt.Fn}, Ki.Le(i, j))>, x)
-    case Con{Fl.Block{+b, Fl.Way.fun{+d}, +m, +c}, +rest} Inl{x}: Empty.absurd(Sigma<&2, &2, Nat, j => R.P2({f == Nt.Home.fn(h, j) : Nt.Fn}, Ki.Le(i, j))>, x)
-    case Con{+b, +rest} Inr{x}: name.up(h, i, f, has.name(rest, h, 1n+i, f, n, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, i)), Fs.Blocks.are_of(rest, h, 1n+i), o), x))
-
-def waits.head(+b: Fl.Block, +rest: List<&2, Fl.Block>, +f: Nt.Fn, +n: Nat, x: Fr.At(b, f, n)) -> R.True(Block.waits(Fl.Block.find(Con{b, rest}, f), n)):
-  match b:
-    case Fl.Block{+g, Fl.Way.frame{}, +m, +c}:
-      (e, k) = x
-      %Equal.sym(Nt.Fn, f, g, e) : R.True(Block.waits(Fl.Block.find(Con{Fl.Block{g, Fl.Way.frame{}, m, c}, rest}, _), n))
-      %Equal.sym(Bool, Nt.Fn.is_eq(g, g), True{}, Same.fn.refl(g)) : R.True(Block.waits(Fl.Block.find.if(_, Fl.Block{g, Fl.Way.frame{}, m, c}, u => Fl.Block.find(rest, g)), n))
-      %Equal.sym(Nat, m, 1n+n, k) : R.True(Nat.is_eq(_, 1n+n))
-      Wk.eq.refl(1n+n)
-    case Fl.Block{+g, Fl.Way.run{}, +m, +c}: Empty.absurd(R.True(Block.waits(Fl.Block.find(Con{Fl.Block{g, Fl.Way.run{}, m, c}, rest}, f), n)), x)
-    case Fl.Block{+g, Fl.Way.exp{}, +m, +c}: Empty.absurd(R.True(Block.waits(Fl.Block.find(Con{Fl.Block{g, Fl.Way.exp{}, m, c}, rest}, f), n)), x)
-    case Fl.Block{+g, Fl.Way.fun{+d}, +m, +c}: Empty.absurd(R.True(Block.waits(Fl.Block.find(Con{Fl.Block{g, Fl.Way.fun{d}, m, c}, rest}, f), n)), x)
-
-def waits.next(+b: Fl.Block, +rest: List<&2, Fl.Block>, +h: Nt.Home, +i: Nat, +f: Nt.Fn, +n: Nat, o: R.True(Fl.Block.is_at(b, Nt.Home.fn(h, i))), g: Sigma<&2, &2, Nat, j => R.P2({f == Nt.Home.fn(h, j) : Nt.Fn}, Ki.Le(1n+i, j))>, x: R.True(Block.waits(Fl.Block.find(rest, f), n))) ->
-  R.True(Block.waits(Fl.Block.find(Con{b, rest}, f), n)):
-  (+j, (e, l)) = g
-  %Equal.sym(Bool, Fl.Block.is_at(b, f), False{}, Equal.trans(Bool, Fl.Block.is_at(b, f), Nt.Fn.is_eq(Nt.Home.fn(h, i), f), False{}, P.at.name(b, Nt.Home.fn(h, i), f, o),
-    (%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, j), e) : {Nt.Fn.is_eq(Nt.Home.fn(h, i), _) == False{} : Bool}; L.home.other(h, i, j, L.eq.less(i, j, l))))) : R.True(Block.waits(Fl.Block.find.if(_, b, u => Fl.Block.find(rest, f)), n))
-  x
-
-# the blocks have different names, so the block of a frame is the one that its name finds
-def has.waits(cs: List<&2, Fl.Block>, +h: Nt.Home, +i: Nat, +f: Nt.Fn, +n: Nat, +o: R.True(Fs.Blocks.are_of(cs, h, i)), g: Fr.Has(cs, f, n)) -> R.True(Block.waits(Fl.Block.find(cs, f), n)):
-  match cs g:
-    case Nil{} x: Empty.absurd(R.True(Block.waits(Fl.Block.find(Nil{}, f), n)), x)
-    case Con{+b, +rest} Inl{x}: waits.head(b, rest, f, n, x)
-    case Con{+b, +rest} Inr{+x}:
-      +q = K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, i)), Fs.Blocks.are_of(rest, h, 1n+i), o)
-      waits.next(b, rest, h, i, f, n, K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, i)), Fs.Blocks.are_of(rest, h, 1n+i), o), has.name(rest, h, 1n+i, f, n, q, x), has.waits(rest, h, 1n+i, f, n, q, x))
 
 # The plain code
 # --------------
@@ -298,44 +233,27 @@ def two.of(-A: Data, -B: Data, -C: Data, -T: Data, h: R.P2(A, T), k: T -> R.P2(B
   (a, t) = h
   pair.up(A, B, C, a, k(t))
 
-def plain.code(~limits: Cfg.Limits, c: Fl.Code, +r: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>, +o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +h: Own.is(~limits, o, ds), +e: Told(~limits, Pl.Code.jumps(c, r), cs, ds, o, js), +g: Nt.Home, +nm: R.True(Fs.Blocks.are_of(cs, g, 0n)), q: Fr.Frs(c, cs)) -> R.P2(Code.land(~limits, c, cs, ds), Told(~limits, r, cs, ds, o, js)):
+def plain.code(~limits: Cfg.Limits, c: Fl.Code, +r: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>, +o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +h: Own.is(~limits, o, ds), +e: Told(~limits, Pl.Code.jumps(c, r), cs, ds, o, js)) -> R.P2(Code.land(~limits, c, cs, ds), Told(~limits, r, cs, ds, o, js)):
   match c:
-    case Fl.Code.op{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q)
-    case Fl.Code.push{+f, +as, +d}:
-      (q1, q2) = q
-      pair.up(R.True(Block.waits(Fl.Block.find(cs, f), List.length(&2, Fl.Atom, as))), Code.land(~limits, d, cs, ds), Told(~limits, r, cs, ds, o, js), has.waits(cs, g, 0n, f, List.length(&2, Fl.Atom, as), nm, q1), plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q2))
-    case Fl.Code.open{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q)
-    case Fl.Code.split{_, _, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q)
-    case Fl.Code.unpair{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q)
-    case Fl.Code.pair{_, _, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q)
-    case Fl.Code.data{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q)
-    case Fl.Code.rfl{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q)
-    case Fl.Code.norm{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e, g, nm, q)
-    case Fl.Code.mat{_, _, +a, +b}:
-      (q1, q2) = q
-      two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e, g, nm, q1), z => plain.code(~limits, b, r, cs, ds, o, js, h, z, g, nm, q2))
-    case Fl.Code.more{_, +a, +b}:
-      (q1, q2) = q
-      two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e, g, nm, q1), z => plain.code(~limits, b, r, cs, ds, o, js, h, z, g, nm, q2))
-    case Fl.Code.num{_, _, +a, +b}:
-      (q1, q2) = q
-      two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e, g, nm, q1), z => plain.code(~limits, b, r, cs, ds, o, js, h, z, g, nm, q2))
-    case Fl.Code.test{_, _, _, +a, +b}:
-      (q1, q2) = q
-      two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e, g, nm, q1), z => plain.code(~limits, b, r, cs, ds, o, js, h, z, g, nm, q2))
-    case Fl.Code.len{_, +a, +b}:
-      (q1, q2) = q
-      two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e, g, nm, q1), z => plain.code(~limits, b, r, cs, ds, o, js, h, z, g, nm, q2))
-    case Fl.Code.at{_, _, _, +a, +b}:
-      (q1, q2) = q
-      two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e, g, nm, q1), z => plain.code(~limits, b, r, cs, ds, o, js, h, z, g, nm, q2))
-    case Fl.Code.put{_, _, _, _, +a, +b}:
-      (q1, q2) = q
-      two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e, g, nm, q1), z => plain.code(~limits, b, r, cs, ds, o, js, h, z, g, nm, q2))
+    case Fl.Code.op{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.push{_, _, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.open{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.split{_, _, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.unpair{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.pair{_, _, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.data{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.rfl{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.norm{_, +d}: plain.code(~limits, d, r, cs, ds, o, js, h, e)
+    case Fl.Code.mat{_, _, +a, +b}: two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(~limits, b, r, cs, ds, o, js, h, z))
+    case Fl.Code.more{_, +a, +b}: two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(~limits, b, r, cs, ds, o, js, h, z))
+    case Fl.Code.num{_, _, +a, +b}: two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(~limits, b, r, cs, ds, o, js, h, z))
+    case Fl.Code.test{_, _, _, +a, +b}: two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(~limits, b, r, cs, ds, o, js, h, z))
+    case Fl.Code.len{_, +a, +b}: two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(~limits, b, r, cs, ds, o, js, h, z))
+    case Fl.Code.at{_, _, _, +a, +b}: two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(~limits, b, r, cs, ds, o, js, h, z))
+    case Fl.Code.put{_, _, _, _, +a, +b}: two.of(Code.land(~limits, a, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(~limits, b, r, cs, ds, o, js, h, z))
     case Fl.Code.arm{_, _, _, +a, +l, +b}:
-      (q1, (q2, q3)) = q
-      two.of(Code.land(~limits, a, cs, ds), R.P2(Code.land(~limits, l, cs, ds), Code.land(~limits, b, cs, ds)), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(l, Pl.Code.jumps(b, r)), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(l, Pl.Code.jumps(b, r)), cs, ds, o, js, h, e, g, nm, q1),
-        y => two.of(Code.land(~limits, l, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, l, Pl.Code.jumps(b, r), cs, ds, o, js, h, y, g, nm, q2), z => plain.code(~limits, b, r, cs, ds, o, js, h, z, g, nm, q3)))
+      two.of(Code.land(~limits, a, cs, ds), R.P2(Code.land(~limits, l, cs, ds), Code.land(~limits, b, cs, ds)), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(l, Pl.Code.jumps(b, r)), cs, ds, o, js), plain.code(~limits, a, Pl.Code.jumps(l, Pl.Code.jumps(b, r)), cs, ds, o, js, h, e),
+        y => two.of(Code.land(~limits, l, cs, ds), Code.land(~limits, b, cs, ds), Told(~limits, r, cs, ds, o, js), Told(~limits, Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(~limits, l, Pl.Code.jumps(b, r), cs, ds, o, js, h, y), z => plain.code(~limits, b, r, cs, ds, o, js, h, z)))
     case Fl.Code.jump{+f, +as}:
       (plain.jump(~limits, f, List.length(&2, Fl.Atom, as), cs, ds, o, js, h, K.and.l(Pl.Jump.is_known(Pl.Jump{f, List.length(&2, Fl.Atom, as)}, cs, Nv.Sigs.of(ds), Known.infos(~limits, o, js, ds)), Pl.Jumps.are_known(r, cs, Nv.Sigs.of(ds), Known.infos(~limits, o, js, ds)), e)),
         K.and.r(Pl.Jump.is_known(Pl.Jump{f, List.length(&2, Fl.Atom, as)}, cs, Nv.Sigs.of(ds), Known.infos(~limits, o, js, ds)), Pl.Jumps.are_known(r, cs, Nv.Sigs.of(ds), Known.infos(~limits, o, js, ds)), e))
@@ -346,11 +264,10 @@ def plain.code(~limits: Cfg.Limits, c: Fl.Code, +r: List<&2, Pl.Jump>, +cs: List
     case Fl.Code.min{_, _}: (Unit{}, e)
     case Fl.Code.stuck{}: (Unit{}, e)
 
-def plain.blocks(~limits: Cfg.Limits, bs: List<&2, Fl.Block>, +cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>, +o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +h: Own.is(~limits, o, ds), e: Told(~limits, Pl.Blocks.jumps(bs), cs, ds, o, js), +g: Nt.Home, +nm: R.True(Fs.Blocks.are_of(cs, g, 0n)), q: Fr.Every(bs, cs)) -> Blocks.land(~limits, bs, cs, ds):
+def plain.blocks(~limits: Cfg.Limits, bs: List<&2, Fl.Block>, +cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>, +o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +h: Own.is(~limits, o, ds), e: Told(~limits, Pl.Blocks.jumps(bs), cs, ds, o, js)) -> Blocks.land(~limits, bs, cs, ds):
   match bs:
     case Nil{}:
       Unit{}
     case Con{Fl.Block{_, _, _, +c}, +rest}:
-      (q1, q2) = q
-      Ki.p2.use(Code.land(~limits, c, cs, ds), Told(~limits, Pl.Blocks.jumps(rest), cs, ds, o, js), Blocks.land(~limits, Con{Fl.Block{Nt.Fn.rt{0n}, Fl.Way.run{}, 0n, c}, rest}, cs, ds), plain.code(~limits, c, Pl.Blocks.jumps(rest), cs, ds, o, js, h, e, g, nm, q1),
-        a => z => (a, plain.blocks(~limits, rest, cs, ds, o, js, h, z, g, nm, q2)))
+      Ki.p2.use(Code.land(~limits, c, cs, ds), Told(~limits, Pl.Blocks.jumps(rest), cs, ds, o, js), Blocks.land(~limits, Con{Fl.Block{Nt.Fn.rt{0n}, Fl.Way.run{}, 0n, c}, rest}, cs, ds), plain.code(~limits, c, Pl.Blocks.jumps(rest), cs, ds, o, js, h, e),
+        a => z => (a, plain.blocks(~limits, rest, cs, ds, o, js, h, z)))

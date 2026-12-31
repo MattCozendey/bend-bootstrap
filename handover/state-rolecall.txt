@@ -2,9 +2,11 @@ NOW: THE PREMISES OF THE COORDINATOR'S LAW (12-31). The older text below is fini
   Task: Facts and Begins of src/Targets/Pair/proofs/top_facts.bend and top_law.bend, for one F of a pair of two right roles. spirv joins them to Coordinator.is_exact.
   F(c) of top_pair.bend: for each n, State(n, c, rs, x) (the pair is known for n steps: St.Known of link/pair_step.bend, 1n+n for a role that runs) and Homed(x) (only the user is outside).
   F has one use and Facts gives many things. So each conclusion is a test (top_test.bend, top_two.bend), and top_pair.cut uses F against the test when it fails, else keeps it.
-  STATE
-    Coordinator.is_exact (top_proof.bend, spirv): 39010 found; the only refused def is told of link/pair_told_sight.bend, a stub that link3 writes (6 copies of it). No law is a parameter of these files.
+  STATE: DONE. Coordinator.is_exact is found with nothing open: top_proof.bend, 39117 found, 0 refused, 0 unknown. The whole book was not judged. No review sweep.
     Facts: top_pair.bend facts(c). Begins: top_begins.bend. Sight comes out of the state: top_start.stage.seen.
+    src/Targets/Pair is that of packet2 d6c01512f (taken by path) with the top_*.bend of this track and spirv. roles_right.bend and pair_right.bend came with it and need src/Targets/Wasm/proofs/role_plain.bend, which is
+    not on this branch: they do not build here.
+  NEXT TASK: Done.law of src/Targets/Spirv/Build/proofs/lanes_boots.bend (wip/lanesorder 8dfc99bb7). It is FALSE until lanescells repairs N.Host.puts (word 0 of v is 0 or 4).
   FILES
     top_take      St.take, when the pulse says nothing          top_next    F after the next row
     top_start     the rows that start, the steps, the bodies    top_there   There.law (the bodies of a row that starts are there)      top_once   Once.law

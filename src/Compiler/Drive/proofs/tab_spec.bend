@@ -250,11 +250,11 @@ law exp.tpl:
   for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
   Made.closes(Dr.Exp.tpl(~limits, t, f, vs), x, env, r, Cd.Val.exp{f, xs})
 
-# the pushes make the frames hs on the frames gs, and no list goes from one of them to the next one
-def Pushes.make(ps: Dr.Pushes, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +gs: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>) -> Data:
+# the pushes make the frames hs on the frames gs
+def Pushes.make(ps: Dr.Pushes, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -gs: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>) -> Data:
   match ps:
-    case Dr.Pushes.ok{+ps0}:
-      R.P2({R.Pushes.den(ps0, R.Cx.env(x), env, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}, R.True(R.Tails(ps0, R.Cx.env(x), env, gs)))
+    case Dr.Pushes.ok{ps0}:
+      {R.Pushes.den(ps0, R.Cx.env(x), env, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
     case Dr.Pushes.miss{i}:
       R.Named(r, i)
     case Dr.Pushes.no{}:

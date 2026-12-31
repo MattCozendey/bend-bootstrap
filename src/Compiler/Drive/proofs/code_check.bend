@@ -98,8 +98,8 @@ def data.of(~limits: Cfg.Limits, d: Dr.Dat, +a: Cd.Atom, +c2: Cd.Code, +e: List<
       St.go.same(Cd.Code.data{a, c2}, e, fs, t, o, x, env, r, n, h, c2, e, gs, p, xs, b, step.goes(x, 1n+n, Cd.Val.is_data(v), Cd.State{c2, xs, gs}, k,
         Equal.trans(Bool, Cd.Val.is_data(v), Da.all_data(Sy.one(v)), True{}, Equal.sym(Bool, Da.all_data(Sy.one(v)), Cd.Val.is_data(v), Da.one.data(v)), i)))
     case Dr.Dat.no{}:
-      (R.Cx.frames(x), ({==}, ({==}, (Unit{}, step.stuck(x, 1n+n, Cd.Val.is_data(v), Cd.State{c2, xs, gs}, k,
-        Equal.trans(Bool, Cd.Val.is_data(v), Da.all_data(Sy.one(v)), False{}, Equal.sym(Bool, Da.all_data(Sy.one(v)), Cd.Val.is_data(v), Da.one.data(v)), i))))))
+      (R.Cx.frames(x), ({==}, step.stuck(x, 1n+n, Cd.Val.is_data(v), Cd.State{c2, xs, gs}, k,
+        Equal.trans(Bool, Cd.Val.is_data(v), Da.all_data(Sy.one(v)), False{}, Equal.sym(Bool, Da.all_data(Sy.one(v)), Cd.Val.is_data(v), Da.one.data(v)), i))))
     case Dr.Dat.ask{+j}:
       Ki.sig.use(Cd.Val, w => R.P2(R.Is(D.Rho.at(r, j), w), {Bool.and(Da.all_data(Sy.one(v)), Bool.not(Cd.Val.is_data(w))) == False{} : Bool}),
         R.Act.is(Dr.Look.all(~limits, Dr.Look.nam{j, Dr.Tab.at(t, j)}, Se.at(Cd.Code.data{a, c2}, e, fs, t, o)), x, env), i,

@@ -157,12 +157,8 @@ const getPairEnd = (file: string): Uint8Array => {
   }
   const [ordinary = NONE, main, wasm = NONE, spirv = NONE] = programs;
   const isReady = existsSync(COORDINATOR);
-  // each machine loads its program on its own thread, so all of them start before one is needed
-  const [coordinator, first] = main === undefined || !isReady ? [] : [readFileSync(COORDINATOR), main].map(getWasmMachine);
   const helper = main === undefined || !isReady ? undefined : process.env.HELPER === "wasm" ? getWasmMachine(wasm) : trySpirvMachine(spirv);
-  if (coordinator === undefined || first === undefined || !helper?.isOpen()) {
-    coordinator?.stop();
-    first?.stop();
+  if (main === undefined || !helper?.isOpen()) {
     const why =
       main === undefined
         ? "the program has no pair"
@@ -175,8 +171,8 @@ const getPairEnd = (file: string): Uint8Array => {
     return getWasmEnd(new WebAssembly.Module(ordinary));
   }
   const end = getOutcome({
-    coordinator: () => coordinator,
-    roles: [() => first, () => helper],
+    coordinator: () => getWasmMachine(readFileSync(COORDINATOR)),
+    roles: [() => getWasmMachine(main), () => helper],
     ordinary: () => getWasmMachine(ordinary),
     input: NONE,
     ask: getAnswer,

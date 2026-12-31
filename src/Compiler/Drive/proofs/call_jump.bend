@@ -12,7 +12,6 @@ import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./waits.bend as Wa
 import ./act_spec.bend as A
 import ./info_spec.bend as Is
 import ./code_kit.bend as Ki
@@ -94,19 +93,19 @@ def jump.held(+x: R.Cx, +n: Nat, +k: List<&2, Word(8n)>, +xs: Cd.Val, +gs: List<
 
 # the block ends with a jump to the block of the def k
 def jump.tail(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o}, x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>,
-  +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}} : Cd.Step}, +k1: {R.Cx.at(x, 1n+n) == Cd.Step.jump(Cd.Def.find(R.Cx.defs(x), k), gs) : Cd.Step}, +tp: R.Plain(gs), w: R.Fine(x, 1n+n)) ->
+  +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}} : Cd.Step}, +k1: {R.Cx.at(x, 1n+n) == Cd.Step.jump(Cd.Def.find(R.Cx.defs(x), k), gs) : Cd.Step}, w: R.Fine(x, 1n+n)) ->
   R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o}, True{}, Nil{}, Dr.Fin.call{k}), x, env):
   +s = {Dr.St{Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o} : Dr.St}
   jump.use(Cd.Def.find(R.Cx.defs(x), k), gs, R.Cx.at(x, 1n+n), R.Act.is(Dr.St.tail(~limits, s, True{}, Nil{}, Dr.Fin.call{k}), x, env), k1, w,
     j => c => q => k2 => St.ok.use(Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.tail(~limits, s, True{}, Nil{}, Dr.Fin.call{k}), x, env), h,
-      _ => _ => went => _ => _ => _ => Tl.tail.ok(~limits, Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o, True{}, Nil{}, Dr.Fin.call{k}, x, env, r, n, h, gs, a, Cd.Val.nil{}, {==}, tp,
+      _ => _ => went => _ => _ => _ => Tl.tail.ok(~limits, Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o, True{}, Nil{}, Dr.Fin.call{k}, x, env, r, n, h, gs, a, Cd.Val.nil{}, {==},
         as => ea => ws => _ => Ca.end.ok(~limits, as, k, Cd.Def.run{j, c}, Nil{}, x, env, 1n+n, Cd.Val.nil{}, gs, ea, ws, Unit{}, St.went.next(Dr.Mode.goes(o), x, n, went), q, k2,
           Ru.held.more(x, 1n+n, 0n, 2n, Sp.Frames.words(gs), jump.held(x, n, k, xs, gs, k0)), Df.run.flags(D.Env.book(R.Cx.env(x)), k, j, c, q)))))
 
 # The rows that end with jump.tail take some seconds to check: Bend compares the fuel of
 # Dr.St.tail one by one (code_tail.bend).
 def jump.of(~limits: Cfg.Limits, bd: Maybe<&2, Fc.Body>, stays: Bool, +k: List<&2, Word(8n)>, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o}, x, env, r, n), +xs: Cd.Val,
-  +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}} : Cd.Step}, +k1: {R.Cx.at(x, 1n+n) == Cd.Step.jump(Cd.Def.find(R.Cx.defs(x), k), gs) : Cd.Step}, +tp: R.Plain(gs), w: R.Fine(x, 1n+n), hb: Bodied(~limits, bd, R.Cx.env(x), k)) ->
+  +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}} : Cd.Step}, +k1: {R.Cx.at(x, 1n+n) == Cd.Step.jump(Cd.Def.find(R.Cx.defs(x), k), gs) : Cd.Step}, w: R.Fine(x, 1n+n), hb: Bodied(~limits, bd, R.Cx.env(x), k)) ->
   R.Act.is(Dr.St.jump.of(~limits, bd, stays, Dr.St{Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o}, k), x, env):
   match bd stays:
     case Some{Fc.Body.val{+v}} _:
@@ -124,18 +123,18 @@ def jump.of(~limits: Cfg.Limits, bd: Maybe<&2, Fc.Body>, stays: Bool, +k: List<&
           (%q : {R.Cx.at(x, 1n+n) == Cd.Step.jump(_, gs) : Cd.Step}; k1), went, Ru.held.more(x, 1n+n, 0n, 4n, Sp.Frames.words(gs), jump.held(x, n, k, xs, gs, k0)), tk, pl)))),
         (r, (n, Cs.stay.ok(s, x, env, r, n, h))))
     case Some{Fc.Body{_, Cd.Def.run{_, _}}} True{}:
-      jump.tail(~limits, k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, tp, w)
+      jump.tail(~limits, k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, w)
     case Some{Fc.Body{+z, Cd.Def.fun{+j, +d, +c}}} _:
       (+i, p) = hb
       (hi, hd) = p
       Se.not.wrong(R.Act.is(Dr.St.jump.of(~limits, Some{Fc.Body{z, Cd.Def.fun{j, d, c}}}, stays, Dr.St{Dr.Run.code{Cd.Code.jump{k}, e}, fs, t, o}, k), x, env), R.Cx.at(x, 1n+n),
         (%Is.info.code(~limits, D.Env.book(R.Cx.env(x)), k, i, hi, z, Cd.Def.fun{j, d, c}, hd) : {R.Cx.at(x, 1n+n) == Cd.Step.jump(_, gs) : Cd.Step}; k1), w)
     case Some{Fc.Body.rec{_, _}} _:
-      jump.tail(~limits, k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, tp, w)
+      jump.tail(~limits, k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, w)
     case None{} _:
-      jump.tail(~limits, k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, tp, w)
+      jump.tail(~limits, k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, w)
 
 def code.jump(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +k: List<&2, Word(8n)>, kn: Ca.Known(~limits, Dr.Ctx.info(cx, k), R.Cx.env(x), k), +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
-  +h: R.StOk(Se.at(Cd.Code.jump{k}, e, fs, t, o), x, env, r, n), w: R.Fine(x, 1n+n), hn: A.Sane(x, n)) -> A.Code.right(~limits, Cd.Code.jump{k}, e, fs, t, o, cx, x, env):
+  +h: R.StOk(Se.at(Cd.Code.jump{k}, e, fs, t, o), x, env, r, n), w: R.Fine(x, 1n+n)) -> A.Code.right(~limits, Cd.Code.jump{k}, e, fs, t, o, cx, x, env):
   Se.step.use(Cd.Code.jump{k}, e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.jump{k}, e, fs, t, o, cx, x, env), h,
-    xs => gs => a => _ => k0 => k1 => jump.of(~limits, Dr.Body.fit(~limits, Dr.Info.body(Dr.Ctx.info(cx, k)), d => Dr.Ctx.runs(cx, Dr.Info.chain(Dr.Ctx.info(cx, k)), d), u => False{}), Dr.Mode.stays(o), k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, Wa.plain.of(Cd.Code.jump{k}, xs, gs, Se.waits.at(x, n, Cd.State{Cd.Code.jump{k}, xs, gs}, k0, hn), {==}), w, Ca.fit.or(~limits, Dr.Info.body(Dr.Ctx.info(cx, k)), d => Dr.Ctx.runs(cx, Dr.Info.chain(Dr.Ctx.info(cx, k)), d), False{}, z => Bodied(~limits, z, R.Cx.env(x), k), body.of(~limits, Dr.Ctx.info(cx, k), R.Cx.env(x), k, kn), Unit{})))
+    xs => gs => a => _ => k0 => k1 => jump.of(~limits, Dr.Body.fit(~limits, Dr.Info.body(Dr.Ctx.info(cx, k)), d => Dr.Ctx.runs(cx, Dr.Info.chain(Dr.Ctx.info(cx, k)), d), u => False{}), Dr.Mode.stays(o), k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, w, Ca.fit.or(~limits, Dr.Info.body(Dr.Ctx.info(cx, k)), d => Dr.Ctx.runs(cx, Dr.Info.chain(Dr.Ctx.info(cx, k)), d), False{}, z => Bodied(~limits, z, R.Cx.env(x), k), body.of(~limits, Dr.Ctx.info(cx, k), R.Cx.env(x), k, kn), Unit{})))

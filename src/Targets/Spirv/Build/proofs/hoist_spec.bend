@@ -46,8 +46,8 @@ def New(p: Fs.Prog) -> List<&2, Fl.Block>:
 # --------------------------------
 #
 # What hoisting needs of a program, and what Prog.is_ok does not say, as no step looks at it before the frame gets its value:
-# a block pushes only frames of its own home or of the runtime, with as many values as their blocks take. Each program of the builder
-# is so (framed_book.bend).
+# a block pushes only frames of its own home or of the runtime, with as many values as their blocks take; and a frame
+# that starts with a push names only levels that it has. Each program of the builder has to be so.
 
 def Fn.is_rt(f: Nt.Fn) -> Bool:
   match f:
@@ -128,24 +128,17 @@ def Atoms.are_below(as: List<&2, Fl.Atom>, +n: Nat) -> Bool:
     case Con{a, rest}:
       Bool.and(Atom.is_below(a, n), Atoms.are_below(rest, n))
 
-def Atom.is_early(a: Fl.Atom) -> Bool:
-  match a:
-    case Fl.Atom.loc{i}:
-      Bool.not(Nat.is_eq(i, 0n))
-    case Fl.Atom.imm{_}:
-      True{}
-
-def Atoms.are_early(as: List<&2, Fl.Atom>) -> Bool:
-  match as:
-    case Nil{}:
-      True{}
-    case Con{a, rest}:
-      Bool.and(Atom.is_early(a), Atoms.are_early(rest))
-
-def Block.is_framed(b: Fl.Block, h: Nt.Home, all: List<&2, Fl.Block>) -> Bool:
+def Start.is_below(b: Fl.Block) -> Bool:
   match b:
-    case Fl.Block{_, _, _, c}:
-      Code.is_framed(c, h, all)
+    case Fl.Block{_, Fl.Way.frame{}, n, Fl.Code.push{_, as, _}}:
+      Atoms.are_below(as, n)
+    case _:
+      True{}
+
+def Block.is_framed(+b: Fl.Block, h: Nt.Home, all: List<&2, Fl.Block>) -> Bool:
+  match b:
+    case Fl.Block{f, w, n, +c}:
+      Bool.and(Start.is_below(Fl.Block{f, w, n, c}), Code.is_framed(c, h, all))
 
 def Blocks.are_framed(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Bool:
   match bs:

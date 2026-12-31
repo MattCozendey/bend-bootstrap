@@ -471,12 +471,9 @@ def top.nat() -> {U32.to_nat(8388608) == 1n+Word.to_nat(23n, Ones(23n)) : Nat}:
   %top.next() : {U32.to_nat(_) == 1n+Word.to_nat(23n, Ones(23n)) : Nat}
   Equal.trans(Nat, Word.to_nat(32n, Word.inc(32n, Top())), 1n+Word.to_nat(32n, Top()), 1n+Word.to_nat(23n, Ones(23n)), N.inc.nat(32n, Top()), Equal.cong(Nat, Nat, n => 1n+n, Word.to_nat(32n, Top()), Word.to_nat(23n, Ones(23n)), N.to.pad(23n, 9n, Ones(23n))))
 
-# with any number t in the place of the large one: a proof with the number itself makes the kernel count to it
-def lt.fits.of(+n: Nat, +w: Nat, +t: Nat, +x: Word(w), +e: {t == 1n+N.to(w, x) : Nat}, h: {Nat.is_lt(n, t) == True{} : Bool}) -> {N.fits(w, n) == True{} : Bool}:
-  N.fits.le(w, n, N.to(w, x), K.lt.le(n, 1n+N.to(w, x), (%e : {Nat.is_lt(n, _) == True{} : Bool}; h)), Db.fits.to(w, x))
-
 def lt.fits(+n: Nat, +h: {Nat.is_lt(n, U32.to_nat(8388608)) == True{} : Bool}) -> {N.fits(23n, n) == True{} : Bool}:
-  lt.fits.of(n, 23n, U32.to_nat(8388608), Ones(23n), top.nat(), h)
+  +l = {(%top.nat() : {Nat.is_lt(n, _) == True{} : Bool}; h) : {Nat.is_lt(n, 1n+Word.to_nat(23n, Ones(23n))) == True{} : Bool}}
+  N.fits.le(23n, n, Word.to_nat(23n, Ones(23n)), K.lt.le(n, 1n+Word.to_nat(23n, Ones(23n)), l), Db.fits.to(23n, Ones(23n)))
 
 # FACT: a role is built only for a program with few frames
 def names.few(ns: Nm.Names, h: {Nm.Names.are_few(ns) == True{} : Bool}) -> Names.few(ns):

@@ -15,7 +15,7 @@ import ./tab_names.bend as Tn
 
 # K is stuck after m steps
 def stuck.act(+x: R.Cx, +env: Fl.Val, +m: Nat, k: {R.Cx.at(x, m) == Cd.Step.stuck{} : Cd.Step}) -> R.Act.is(Dr.Act.stuck(), x, env):
-  (R.Cx.frames(x), ({==}, ({==}, (Unit{}, (m, k)))))
+  (R.Cx.frames(x), ({==}, (m, k)))
 
 # build the name i first
 def task.act(+s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(s, x, env, r, n), +i: Nat, k: R.Named(r, i)) -> R.Act.is(Dr.Act.step{Dr.St.task(s, i)}, x, env):

@@ -43,12 +43,6 @@ def gets.move(-E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat, -kf: List<
     case Tuple{+m, Tuple{a, Tuple{b, d}}}:
       (m, (a, (b, held.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, m, c, v, d))))
 
-def had.move(-E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat, -kf: List<&2, Cd.Frame>, -kf2: List<&2, Cd.Frame>, -pl: Bool, -pl2: Bool, -p: Cd.Step, -gs: List<&2, Cd.Frame>, h: R.Had(R.Cx{E, s0, w0, nb, kf, pl}, p, gs)) -> R.Had(R.Cx{E, s0, w0, nb2, kf2, pl2}, p, gs):
-  h
-
-def made.move(-E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat, -kf: List<&2, Cd.Frame>, -kf2: List<&2, Cd.Frame>, -pl: Bool, -pl2: Bool, -gs: List<&2, Cd.Frame>, h: R.Made(R.Cx{E, s0, w0, nb, kf, pl}, gs)) -> R.Made(R.Cx{E, s0, w0, nb2, kf2, pl2}, gs):
-  h
-
 # Starts
 # ------
 
@@ -124,16 +118,16 @@ def end.move(e: Fl.State, -E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat
           (u, (gs, (a, (b, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.eval(u, gs), 0n, R.Hands(u, gs), d)))))
     case Fl.State{Fl.Code.app{+z, _, _}, +env, +fs}:
       match h:
-        case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, Tuple{d, d2}}}}}}}:
-          (u, (v, (gs, (a, (b, (c, (gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.app(D.Env.defs(E), z, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d), had.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, Cd.Step.app(D.Env.defs(E), z, u, v, gs), gs, d2))))))))
+        case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, d}}}}}}:
+          (u, (v, (gs, (a, (b, (c, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.app(D.Env.defs(E), z, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d)))))))
     case Fl.State{Fl.Code.apply{+z, _, _}, +env, +fs}:
       match h:
-        case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, Tuple{c2, Tuple{d, d2}}}}}}}}:
-          (u, (v, (gs, (a, (b, (c, (c2, (gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.apply(D.Env.defs(E), z, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d), made.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, gs, d2)))))))))
+        case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, Tuple{c2, d}}}}}}}:
+          (u, (v, (gs, (a, (b, (c, (c2, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.apply(D.Env.defs(E), z, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d))))))))
     case Fl.State{Fl.Code.min{_, _}, +env, +fs}:
       match h:
-        case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, Tuple{d, d2}}}}}}}:
-          (u, (v, (gs, (a, (b, (c, (gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d), made.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, gs, d2))))))))
+        case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, d}}}}}}:
+          (u, (v, (gs, (a, (b, (c, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d)))))))
     case Fl.State{Fl.Code.jump{+g, _}, +env, +fs}:
       match h:
         case Tuple{+vs, Tuple{a, b}}:

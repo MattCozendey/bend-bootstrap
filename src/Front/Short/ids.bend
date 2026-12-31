@@ -10,11 +10,7 @@ import ../../Shared/tree.bend as Tr
 #
 # The bytes that Short.book (./impl.bend) gives for packed kernel defs, written from those defs at once: a name
 # goes by its number among the names of the front end, so no text is made or hashed but the one of each name in the table.
-#
-# They have four kinds more. A byte from 128 on is a variable of a number below 128. 21 and a number n stand for n times the
-# constructor Succ around the term that follows, 22 and a name for the constructor of this name with no fields, and 23 for the
-# label (). In the kernel a constructor is pairs of the quantity Q1: its label, its fields, and the label ().
-# Output bytes accumulate in Pk.Buf chunks (2.15 bytes for each) and unpack to List<&2, Word(8n)> once all other structures are dead.
+# Output bytes accumulate in Pk.Buf chunks (~2.29 bytes/byte) and unpack to List<&2, Word(8n)> once all other structures are dead.
 
 # ids: the place of each name in the table, by its number among the names; n: how many names there are; ks: their numbers, the
 # last one first. out: the packed bytes after them
@@ -30,6 +26,11 @@ def St.num(i: U32, s: St) -> St:
   match s:
     case St{ids, n, ks, out}:
       St{ids, n, ks, Pk.Buf.num(i, out)}
+
+def St.var_small(idx: U32, s: St) -> St:
+  match s:
+    case St{ids, n, ks, out}:
+      St{ids, n, ks, Pk.Buf.push(0, Pk.Buf.push(idx, out))}
 
 def St.name.if(old: Maybe<&2, U32>, +k: U32, s: St) -> St:
   match old s:
@@ -65,9 +66,7 @@ def Step.op.at(k: Nat, +b: U32, r: Pk.Rd, s: St) -> Step:
     case 13n: Step.num(r, k => r2 => Step{Pk.Rd.pop(r2), St.kind(13, St.name(k, s))})
     case 14n: Step.num(r, k => r2 => Step{Pk.Rd.pop(r2), St.kind(14, St.name(k, s))})
     case 19n: Step.num(r, k => r2 => Step{Pk.Rd.pop(r2), St.name(k, s)})
-    case 20n: Step.num(r, _ => r2 => Step{Pk.Rd.pop(r2), St.kind(128, s)})
-    case 21n: Step.num(r, n => r2 => Step{Pk.Rd.pop(r2), St.kind(21, St.num(n, s))})
-    case 22n: Step.num(r, k => r2 => Step{Pk.Rd.pop(r2), St.kind(22, St.name(k, s))})
+    case 20n: Step.num(r, _ => r2 => Step{Pk.Rd.pop(r2), St.var_small(0, s)})
     case _: Step{Pk.Rd.pop(r), St.kind(b, s)}
 
 def Step.op(+b: U32, r: Pk.Rd, s: St) -> Step:
@@ -76,7 +75,7 @@ def Step.op(+b: U32, r: Pk.Rd, s: St) -> Step:
 def Step.byte.if(fast: Bool, +b: U32, r: Pk.Rd, s: St) -> Step:
   match fast:
     case True{}:
-      Step{Pk.Rd.pop(r), St.kind(b, s)}
+      Step{Pk.Rd.pop(r), St.var_small(U32.sub(b, 128), s)}
     case False{}:
       Step.op(b, r, s)
 

@@ -1,20 +1,56 @@
-# Turns.law of steps.bend, from the facts of turns_gives.bend
-# ============================================================
+# Told.law and Turns.law of steps.bend, from the facts of turns_gives.bend
+# ========================================================================
 
 import Base
 import ../../target.bend as T
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Book/impl.bend as Bk
 import ../../../../Session/impl.bend as Sn
 import ../../../../Compiler/shared.bend as Cfg
 import ../../../../Compiler/Build/program.bend as Pr
+import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
+import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../Pair/role.bend as Ro
 import ../../../Wasm/tuning.bend as Tune
+import ./main_end_spec.bend as Me
 import ./turns_flow.bend as F
 import ./turns_gives.bend as G
 import ./steps.bend as St
+
+# Each turn is one of the session
+# -------------------------------
+
+def told.of(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: G.Homes(), +ok: Pr.Homes.are_ok(~limits, n, ds, hs), +p: T.Bytes(), +r: G.Reads(p, ds), +i: T.Bytes(), +rs: F.Bs(), +t: Nat, +n1: Nat, +m: Nat, +k: F.Fn(), +j: T.Bytes(), +us: F.Bs(), +asked: F.Bs(),
+  +h: F.At(t, n1, Fs.Prog.blocks(Pr.Book.prog(~limits, n, ds, hs)), None{}, i, rs, us, asked, k, j), u: Fs.Turn, +e: {F.Turn(m, Fs.Prog.blocks(Pr.Book.prog(~limits, n, ds, hs)), k, j) == u : Fs.Turn}) -> Me.Turn.told(u, p, i, rs, asked):
+  match u:
+    case Fs.Turn.halt{+out}:
+      G.halts(~limits, n, ds, hs, ok, p, r, t, n1, m, i, rs, us, asked, k, j, out, h, e)
+    case Fs.Turn.ask{+a, +f}:
+      G.asks(~limits, n, ds, hs, ok, p, r, t, n1, m, i, rs, us, asked, k, j, a, f, h, e)
+    case Fs.Turn.none{}:
+      Unit{}
+    case Fs.Turn.wrong{}:
+      Unit{}
+    case Fs.Turn.more{}:
+      Unit{}
+
+def told.good(~limits: Cfg.Limits, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), good: St.Run.good(~limits, Ro.Run{q, p, i, rs})) -> Me.Told(Ro.Run{q, p, i, rs}):
+  (+n, (+ds, (+hs, (+r, (+ok, (+eq, _)))))) = good
+  %Equal.sym(Fs.Prog, q, Pr.Book.prog(~limits, n, ds, hs), eq) : Me.Told(Ro.Run{_, p, i, rs})
+  +t => +n1 => +m => +k => +j => +us => +asked => +h =>
+    told.of(~limits, n, ds, hs, ok, p, r, i, rs, t, n1, m, k, j, us, asked, h, F.Turn(m, Fs.Prog.blocks(Pr.Book.prog(~limits, n, ds, hs)), k, j), {==})
+
+def told.run(~limits: Cfg.Limits, run: Ro.Run) -> St.Run.good(~limits, run) -> Me.Told(run):
+  match run:
+    case Ro.Run{+q, +p, +i, +rs}:
+      good => told.good(~limits, q, p, i, rs, good)
+
+# FACT
+def told(~limits: Cfg.Limits) -> St.Told.law(~limits):
+  +run => told.run(~limits, run)
 
 # With a trace each turn ends
 # ---------------------------
@@ -69,6 +105,9 @@ def turns(~limits: Cfg.Limits) -> St.Turns.law(~limits, ~bound(~limits)):
 
 # With the limits of the WASM target
 # ----------------------------------
+
+def told.wasm() -> St.Told.law(~Tune.limits()):
+  told(~Tune.limits())
 
 def turns.wasm() -> St.Turns.law(~Tune.limits(), ~bound(~Tune.limits())):
   turns(~Tune.limits())

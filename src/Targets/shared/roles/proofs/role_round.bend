@@ -39,7 +39,7 @@ def Stops(+x: Ss.Fix, +b: Nat, +n: Nat, +c: Ss.Call, +r: Nt.Res) -> Data:
 
 # the role, which began on the heap h0, makes the call d next, with p of its n steps left, and the source program p0 follows from c on the frames ks
 def Goes(+gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +k: Nat, +n: Nat, +r: Nt.Res, +p0: Fs.Prog, +c: Ss.Call, +fs: M.Fs(), +ks: M.Fs()) -> Data:
-  J.Ex(Ss.Call, +d => J.Ex(Nat, +p => K.P2(Rd.Fuel(n, k, p), K.P2(Ss9.Is.call(gs, h0, x, d, p, r), So.Then.source(p0, c, d, fs, ks)))))
+  J.Ex(Ss.Call, +d => J.Ex(Nat, +p => K.P2(Rd.Fuel(n, k, p), K.P2(Ss9.Is.call(gs, h0, x, d, p, r), So.Follow(p0, c, d, fs, ks)))))
 
 def Next(+gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +r: Nt.Res, +p0: Fs.Prog, +c: Ss.Call, +fs: M.Fs(), +ks: M.Fs()) -> Data:
   Either<&2, &2, Stops(x, b, n, L.Call.over(c, fs), r), Goes(gs, h0, x, k, n, r, p0, c, fs, ks)>

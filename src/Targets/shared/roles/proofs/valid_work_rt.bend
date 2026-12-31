@@ -85,22 +85,14 @@ def All.go(fs: N.Funs(), es: N.Nats()) -> Bool:
     case _ _:
       False{}
 
-# the two spellings of a place. The kernel must not open a collection to see that they are one
-def at.zero(+i: Nat) -> {i == Nat.add(0n, i) : Nat}:
-  {==}
-
-def at.next(+q: Nat, +i: Nat) -> {Nat.add(q, 1n+i) == Nat.add(1n+q, i) : Nat}:
-  Equal.sym(Nat, 1n+Nat.add(q, i), Nat.add(q, 1n+i), G.add.succ(q, i))
-
 def coll.at(n: Nat, j: Nat, +i: Nat, +b: Nat, +s: Ss.Slots, +fs: N.Funs(), +ds: N.Nats(), h: C.Colls(n, i, b, s, fs, ds), l: V.T(Nat.is_lt(j, n))) -> N.Is(C.Coll(b, s, Nat.add(j, i)), 14n, fs, ds):
   match n j h l:
     case 0n +j _ l:
       K.lt.zero(N.Is(C.Coll(b, s, Nat.add(j, i)), 14n, fs, ds), j, l)
     case 1n+_ 0n Tuple{x, _} _:
-      %at.zero(i) : N.Is(C.Coll(b, s, _), 14n, fs, ds)
       x
     case 1n+(+p) 1n+(+q) Tuple{_, h} l:
-      %at.next(q, i) : N.Is(C.Coll(b, s, _), 14n, fs, ds)
+      %Equal.sym(Nat, 1n+Nat.add(q, i), Nat.add(q, 1n+i), G.add.succ(q, i)) : N.Is(C.Coll(b, s, _), 14n, fs, ds)
       coll.at(p, q, 1n+i, b, s, fs, ds, h, l)
 
 # the new functions

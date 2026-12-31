@@ -44,7 +44,7 @@ def early(r: Dr.Driven, -t: Dr.Tpl, -lo: Nat, +w0: Dr.World, +cx: Dr.Ctx, +x: R.
 # Binds
 # -----
 
-def bind.stop(b: Dr.Bind, -c: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, e: {Fl.State.step(Nil{}, Fl.State{Dr.Bind.code(b, c), env, fs}) == Fl.Step.stuck{} : Fl.Step}, k: N.Halts(x, fs)) ->
+def bind.stop(b: Dr.Bind, -c: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, e: {Fl.State.step(Nil{}, Fl.State{Dr.Bind.code(b, c), env, fs}) == Fl.Step.stuck{} : Fl.Step}, k: R.Stuck(x)) ->
   N.End.right(Fl.State{Dr.Bind.code(b, c), env, fs}, x, n, q):
   match b:
     case Dr.Bind.op{_}:
@@ -61,7 +61,7 @@ def bind.stop(b: Dr.Bind, -c: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -x
       (e, k)
 
 # K is stuck, and so is the bind
-def bind.stuck(+b: Dr.Bind, r: Dr.Driven, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, -p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +e: {R.Bind.ran(b, env) == R.Ran.stuck{} : R.Ran}, +k: N.Halts(x, fs)) -> Does(Dr.Driven.bind(b, r), cx, x, q, p, env, fs):
+def bind.stuck(+b: Dr.Bind, r: Dr.Driven, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, -p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +e: {R.Bind.ran(b, env) == R.Ran.stuck{} : R.Ran}, +k: R.Stuck(x)) -> Does(Dr.Driven.bind(b, r), cx, x, q, p, env, fs):
   match r:
     case Dr.Driven{Some{+c}, _, _}:
       own => calls => Kt.end(p, x, R.Cx.start(x), q, Fl.State{Dr.Bind.code(b, c), env, fs}, bind.stop(b, c, env, fs, x, R.Cx.start(x), q, Op.bind.then(b, c, env, fs, Nil{}, R.Ran.stuck{}, e), k))
@@ -80,12 +80,12 @@ def bind.next(+b: Dr.Bind, r: Dr.Driven, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.
 # r: what the bind b does alone. The code after it goes on with the state s
 def bind.does(r: R.Ran, +b: Dr.Bind, d: Dr.Driven, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -s: Dr.St, +e: {R.Bind.ran(b, env) == r : R.Ran},
   +v: R.Ever(x, Fs.State.words(Fl.State{Dr.Bind.code(b, Fl.Code.stuck{}), env, Nil{}})), i: R.Ran.is(r, x, s),
-  hs: N.Stands(x, fs), k: @+env2: Fl.Val -> @+e: {R.Bind.ran(b, env) == R.Ran.ok{env2} : R.Ran} -> @+h: R.Right(s, x, env2) -> Does(d, cx, x, q, p, env2, fs)) -> Does(Dr.Driven.bind(b, d), cx, x, q, p, env, fs):
+  k: @+env2: Fl.Val -> @+e: {R.Bind.ran(b, env) == R.Ran.ok{env2} : R.Ran} -> @+h: R.Right(s, x, env2) -> Does(d, cx, x, q, p, env2, fs)) -> Does(Dr.Driven.bind(b, d), cx, x, q, p, env, fs):
   match r:
     case R.Ran.ok{+env2}:
       bind.next(b, d, cx, x, q, p, env, env2, fs, e, v, k(env2)(e)(i))
     case R.Ran.stuck{}:
-      bind.stuck(b, d, cx, x, q, p, env, fs, e, (i, hs))
+      bind.stuck(b, d, cx, x, q, p, env, fs, e, i)
     case R.Ran.wrong{}:
       Empty.absurd(Does(Dr.Driven.bind(b, d), cx, x, q, p, env, fs), i)
 
@@ -132,7 +132,7 @@ def Ways(w: R.Way, r: Dr.Driven, r2: Dr.Driven, -o: Fl.Code, -cx: Dr.Ctx, -x: R.
     case R.Way.wrong{}:
       Empty
 
-def fork.stop(f: Dr.Fork, -o: Fl.Code, -c: Fl.Code, -d: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, e: {Fl.State.step(Nil{}, Fl.State{Dr.Fork.code(f, o, c, d), env, fs}) == Fl.Step.stuck{} : Fl.Step}, k: N.Halts(x, fs)) ->
+def fork.stop(f: Dr.Fork, -o: Fl.Code, -c: Fl.Code, -d: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, e: {Fl.State.step(Nil{}, Fl.State{Dr.Fork.code(f, o, c, d), env, fs}) == Fl.Step.stuck{} : Fl.Step}, k: R.Stuck(x)) ->
   N.End.right(Fl.State{Dr.Fork.code(f, o, c, d), env, fs}, x, n, q):
   match f:
     case Dr.Fork.test{_, _, _}:
@@ -146,7 +146,7 @@ def fork.stop(f: Dr.Fork, -o: Fl.Code, -c: Fl.Code, -d: Fl.Code, -env: Fl.Val, -
 
 # w1, h1: the world and the choices after the first branch
 def fork.of(w: R.Way, r2: Dr.Driven, +f: Dr.Fork, +o: Fl.Code, +c: Fl.Code, +w1: Dr.World, -h1: Dr.Chooser, -t: Dr.Tpl, -lo: Nat, +cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>,
-  +e: {R.Fork.way(f, env) == w : R.Way}, g: Ru.Driven.fits(r2, t, lo, w1), i: Ways(w, Dr.Driven{Some{c}, w1, h1}, r2, o, cx, x, q, p, env, fs), hs: N.Stands(x, fs)) -> Does(Dr.Driven.fork.of(f, o, c, r2), cx, x, q, p, env, fs):
+  +e: {R.Fork.way(f, env) == w : R.Way}, g: Ru.Driven.fits(r2, t, lo, w1), i: Ways(w, Dr.Driven{Some{c}, w1, h1}, r2, o, cx, x, q, p, env, fs)) -> Does(Dr.Driven.fork.of(f, o, c, r2), cx, x, q, p, env, fs):
   match w r2:
     case R.Way.yes{+env2} Dr.Driven{Some{+d}, +w2, _}:
       own => calls => Kt.step(p, x, R.Cx.start(x), q, Fl.State{Dr.Fork.code(f, o, c, d), env, fs}, Fl.State{c, env2, fs}, Op.fork.then(f, o, c, d, env, fs, Fs.Prog.blocks(p), R.Way.yes{env2}, e),
@@ -158,7 +158,7 @@ def fork.of(w: R.Way, r2: Dr.Driven, +f: Dr.Fork, +o: Fl.Code, +c: Fl.Code, +w1:
       own => calls => Kt.step(p, x, R.Cx.start(x), q, Fl.State{Dr.Fork.code(f, o, c, d), env, fs}, Fl.State{o, env, fs}, Op.fork.then(f, o, c, d, env, fs, Fs.Prog.blocks(p), R.Way.other{}, e),
         (%Op.fork.words(f, o, c, d, env, fs) : R.Ever(x, _); Kt.ever.zero(x)), i)
     case R.Way.stuck{} Dr.Driven{Some{+d}, +w2, _}:
-      own => calls => Kt.end(p, x, R.Cx.start(x), q, Fl.State{Dr.Fork.code(f, o, c, d), env, fs}, fork.stop(f, o, c, d, env, fs, x, R.Cx.start(x), q, Op.fork.then(f, o, c, d, env, fs, Nil{}, R.Way.stuck{}, e), (i, hs)))
+      own => calls => Kt.end(p, x, R.Cx.start(x), q, Fl.State{Dr.Fork.code(f, o, c, d), env, fs}, fork.stop(f, o, c, d, env, fs, x, R.Cx.start(x), q, Op.fork.then(f, o, c, d, env, fs, Nil{}, R.Way.stuck{}, e), i))
     case R.Way.wrong{} Dr.Driven{Some{+d}, +w2, +h2}:
       Empty.absurd(Does(Dr.Driven{Some{Dr.Fork.code(f, o, c, d)}, w2, h2}, cx, x, q, p, env, fs), i)
     case _ Dr.Driven{None{}, _, _}:
@@ -194,11 +194,11 @@ def paths.ways(w: R.Way, -r: Dr.Driven, -next: Dr.World -> Dr.Chooser -> Dr.Driv
 
 def fork.does(r: Dr.Driven, +w: R.Way, +f: Dr.Fork, +o: Fl.Code, next: Dr.World -> Dr.Chooser -> Dr.Driven, +t: Dr.Tpl, +lo: Nat, -w0: Dr.World, +cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>,
   +e: {R.Fork.way(f, env) == w : R.Way}, g: Ru.Driven.fits(r, t, lo, w0), g2: @+w: Dr.World -> @+h: Dr.Chooser -> @f: W.World.fits(w, t, lo) -> Ru.Driven.fits(next(w, h), t, lo, w),
-  i: Paths(w, r, next, o, t, lo, cx, x, q, p, env, fs), hs: N.Stands(x, fs)) -> Does(Dr.Driven.fork(f, o, r, next), cx, x, q, p, env, fs):
+  i: Paths(w, r, next, o, t, lo, cx, x, q, p, env, fs)) -> Does(Dr.Driven.fork(f, o, r, next), cx, x, q, p, env, fs):
   match r:
     case Dr.Driven{Some{+c}, +w1, +h1}:
       (+f1, _) = g
-      fork.of(w, next(w1, h1), f, o, c, w1, h1, t, lo, cx, x, q, p, env, fs, e, g2(w1)(h1)(f1), paths.ways(w, Dr.Driven{Some{c}, w1, h1}, next, o, t, lo, cx, x, q, p, env, fs, w1, h1, f1, i), hs)
+      fork.of(w, next(w1, h1), f, o, c, w1, h1, t, lo, cx, x, q, p, env, fs, e, g2(w1)(h1)(f1), paths.ways(w, Dr.Driven{Some{c}, w1, h1}, next, o, t, lo, cx, x, q, p, env, fs, w1, h1, f1, i))
     case Dr.Driven{None{}, _, _}:
       Unit{}
 
