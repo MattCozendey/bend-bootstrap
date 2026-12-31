@@ -43,7 +43,7 @@ import ./lanes_starts.bend as Lt
 # The memory of ./lanes_real_offer.bend: 4 lanes go on, and the board said 12 pages, 3 of full pieces, and that the lanes 2 and 3 are free.
 
 def Vs() -> List<&2, U32>:
-  L.Puts([L.Known{G.Rel(), 384}, L.Known{G.Mode(), 2}, L.Known{G.T2(), 12}, L.Known{G.U0(), 3}, L.Known{G.FL(), 12}], L.Puts([L.Known{G.Vars(), 4}], Sr.Zeros(90n)))
+  L.Puts([L.Known{G.Rel(), 384}, L.Known{G.Mode(), 4}, L.Known{G.T2(), 12}, L.Known{G.U0(), 3}, L.Known{G.FL(), 12}], L.Puts([L.Known{G.Vars(), 4}], Sr.Zeros(90n)))
 
-def opens() -> Sigma<Mm.Buffers, cs => {Me.Code.run(G.Group.slice(G.Owner.start()), 0, 0, 0, Vs(), Re.Bs()) == T.Code(Y.Last(), 0, Vs(), cs) : Maybe<&2, Me.St>} & Lt.Opened(8n, Re.Bs(), cs, 2, 12, 3, 12, 0) & Lt.Others(8n, Re.Bs(), cs)>:
-  Lt.opens()(Vs())(Re.Bs())(8n)(0)(Re.V(0n))(2)(12)(3)(12)(0)(4)(({==}, {==}))({==})(({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))(Re.view(0n, {==}))(Re.reads(433, 2, {==}))({==})((0, (Re.reads(507, 0, {==}), {==})))(Re.answered())
+def opens() -> Sigma<Mm.Buffers, cs => {Me.Code.run(G.Group.slice(G.Owner.start()), 0, 0, 0, Vs(), Re.Bs()) == T.Code(Y.Last(), 0, Vs(), cs) : Maybe<&2, Me.St>} & Lt.Opened(8n, Re.Bs(), cs, 4, 12, 3, 12, 0) & Lt.Others(8n, Re.Bs(), cs)>:
+  Lt.opens()(Vs())(Re.Bs())(8n)(0)(Re.V(0n))(4)(12)(3)(12)(0)(4)(({==}, {==}))({==})(({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))(Re.view(0n, {==}))(Re.reads(433, 4, {==}))({==})((0, (Re.reads(507, 0, {==}), {==})))(Re.answered())

@@ -3,23 +3,23 @@
 import Base
 import ../tree_job.bend as Me9
 import ./sim_spec.bend as SsQ
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../tree_up.bend as Tup
-import ../tree_kit.bend as Tk
 import ../walk_val.bend as W
-import ../rel.bend as Re
-import ../../../../Shared/proofs/num.bend as N
+import ../tree_up.bend as Tup
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_spec.bend as Ss
+import ../tree_kit.bend as Tk
+import ../../../../Shared/proofs/num.bend as N
+import ../rel.bend as Re
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./tree_spec.bend as TsQ
 import ../../../Flow/impl.bend as Fl
 import ../../../Native/impl.bend as Nt
+import ./tree_kit.bend as TkQ
 import ./tree_run.bend as TuQ
 import ../tree_run.bend as Tu
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ./rt_kit.bend as RkQ
 import ../../../Runtime/impl.bend as Rt
-import ./tree_kit.bend as TkQ
 import ./tree_up.bend as TupQ
 
 def Ok(+own9: Ow.Own, +x: Ss.Fix, +j: Me9.Job) -> Data:
@@ -89,8 +89,8 @@ def gives.is(+own9: Ow.Own, +x: Ss.Fix, +j: Me9.Job, +o: Maybe<&2, Fl.Val>, +r: 
   %Equal.sym(Maybe<&2, Fl.Val>, Me9.J.write(j), o, e) : Gives(own9, x, j, _, r)
   g
 
-def none(+own9: Ow.Own, +x: Ss.Fix, +j: Me9.Job, +ok: Ok(own9, x, j), +n: Nat, +ls: List<&2, Nt.Wd>, +e: {Me9.J.write(j) == None{} : Maybe<&2, Fl.Val>}) -> Want(own9, x, j, Tk.Run(x, n, Tu.None.code(), ls, Me9.J.h(j))):
-  gives.is(own9, x, j, None{}, Tk.Run(x, n, Tu.None.code(), ls, Me9.J.h(j)), e, TuQ.none.run(own9, x, n, Me9.J.room(j), ls, Me9.J.h(j), ok.live(own9, x, j, ok), None{}, {==}))
+def none(+own9: Ow.Own, +x: Ss.Fix, +j: Me9.Job, +ok: Ok(own9, x, j), +n: Nat, +ls: List<&2, Nt.Wd>, +e: {Me9.J.write(j) == None{} : Maybe<&2, Fl.Val>}) -> Want(own9, x, j, TkQ.Run(own9, x, n, Tu.None.code(), ls, Me9.J.h(j))):
+  gives.is(own9, x, j, None{}, TkQ.Run(own9, x, n, Tu.None.code(), ls, Me9.J.h(j)), e, TuQ.none.run(own9, x, n, Me9.J.room(j), ls, Me9.J.h(j), ok.live(own9, x, j, ok), None{}, {==}))
 
 def after.le(+own9: Ow.Own, +a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, +le: Gc.Le(a, b), one: SsQ.Here.after(own9, a, h, k)) -> SsQ.Here.after(own9, b, h, k):
   match h k one:
@@ -105,7 +105,7 @@ def finds.after(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, +b: Nat, +c: Nat, +h: Ss.Her
       (m, (e, (live, after.le(own9, Nat.add(a, b), c, h, m, le, RkQ.after.join(own9, a, b, h, k, m, one, two)))))
 
 def Go(+own9: Ow.Own, +x: Ss.Fix, +j: Me9.Job) -> Data:
-  Want(own9, x, j, Ss.Helper.run(x, Me9.J.q(j), Rt.Rt.tree.down(), Me9.Args(j), Me9.J.h(j)))
+  Want(own9, x, j, SsQ.Helper.run(own9, x, Me9.J.q(j), Rt.Rt.tree.down(), Me9.Args(j), Me9.J.h(j)))
 
 law down:
   for +own9: Ow.Own
