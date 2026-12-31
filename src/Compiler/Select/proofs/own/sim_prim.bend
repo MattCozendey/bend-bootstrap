@@ -2,10 +2,10 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../../../Flow/impl.bend as Fl
-import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
 import ../../impl.bend as Sl
+import ../../../Flow/impl.bend as Fl
+import ../sim_spec.bend as Ss
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_heap.bend as ShQ
 import ./sim_val.bend as SvQ

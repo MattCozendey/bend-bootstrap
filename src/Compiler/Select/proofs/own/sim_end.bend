@@ -5,12 +5,12 @@ import ./sim_pt.bend as SpQ
 import ./sim_env.bend as SeQ
 import ./sim_spec.bend as SsQ
 import ../../../Flow/impl.bend as Fl
-import ../rel.bend as Re
-import ../sim_pt.bend as Sp
 import ../../../../Shared/proofs/kit.bend as K
+import ../sim_pt.bend as Sp
+import ../../impl.bend as Sl
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_spec.bend as Ss
-import ../../impl.bend as Sl
+import ../rel.bend as Re
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Native/impl.bend as Nt
 

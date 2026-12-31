@@ -4,19 +4,19 @@ import Base
 import ./sim_spec.bend as SsQ
 import ../sim_node.bend as Me9
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_steps.bend as Gt
-import ../../../Runtime/proofs/arr_node.bend as An
 import ../../../Runtime/proofs/arr_spec.bend as A
+import ../../../Runtime/proofs/arr_node.bend as An
 import ../../../Runtime/proofs/arr_join.bend as Aj
 import ../../../Runtime/proofs/gc_new.bend as Gn
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Runtime/impl.bend as Rt
 import ../../../Native/proofs/view.bend as Nv
+import ../../../Runtime/impl.bend as Rt
 import ./sim_heap.bend as ShQ
 import ../sim_heap.bend as Sh
 import ../sim_flat.bend as Sf
@@ -28,9 +28,9 @@ import ../../../Runtime/proofs/arr_dir.bend as Ad
 import ./sim_row.bend as SwQ
 import ../../impl.bend as Sl
 import ../sim_funs.bend as Sd
+import ../sim_row.bend as Sw
 import ../../../../Shared/proofs/nums.bend as Nms
 import ../../../Runtime/proofs/gc_mem.bend as M
-import ../sim_row.bend as Sw
 import ../../../Runtime/proofs/arr_cell.bend as Ace
 import ../../../Runtime/proofs/gc_lin.bend as L
 

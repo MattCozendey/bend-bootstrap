@@ -4,21 +4,21 @@ import Base
 import ./sim_spec.bend as SsQ
 import ./rt_kit.bend as RkQ
 import ../../../Runtime/impl.bend as Rt
-import ../sim_run.bend as Sr
 import ../sim_spec.bend as Ss
+import ../sim_run.bend as Sr
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../rt_min.bend as Me9
 import ../../../../Book/impl.bend as Bk
 import ../../../../Eval/impl.bend as El
+import ../../impl.bend as Sl
 import ../../../Flow/impl.bend as Fl
 import ../sim_val.bend as Sv
-import ../../impl.bend as Sl
 import ./sim_pt.bend as SpQ
 import ../rel.bend as Re
 import ./sim_val.bend as SvQ
-import ../rt_kit.bend as Rk
 import ../sim_pt.bend as Sp
+import ../rt_kit.bend as Rk
 
 def ret.imm(+own9: Ow.Own, +n: Nat, +w: Nt.Wd, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>) -> {Nt.Ins.run(n, Rt.Ret(w), ls, SsQ.Here.state(own9, h), fs) == Nt.Res.ret{w, SsQ.Here.state(own9, h)} : Nt.Res}:
   Sr.run.ret(n, Nt.Exp.imm{w}, ls, SsQ.Here.state(own9, h), fs, w, RkQ.exp.imm(own9, h, w, ls))

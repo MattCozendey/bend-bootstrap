@@ -5,19 +5,18 @@ import ./sim_makes.bend as Mk9Q
 import ./sim_round.bend as Rd9Q
 import ./sim_rstart.bend as Rs9Q
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Select/proofs/sim_then.bend as Th
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../../Shared/proofs/nums.bend as Nu
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../../Compiler/Select/proofs/sim_round.bend as Rd
-import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
+import ../../../../../Shared/proofs/nums.bend as Nu
 import ../../../../../Compiler/Select/proofs/sim_rkit.bend as Own9
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_then.bend as Th
+import ../../../../../Compiler/Select/proofs/sim_round.bend as Rd
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Flow/spec.bend as Fs
-import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
-import ../../../../../Compiler/Select/proofs/own/sim_end.bend as SnQ
+import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 
 def pass(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, to: Th.Goes.over(c, d), rank: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
   words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), Nat.add(Nu.n17(), Rd.Call.words(c))), mk: Mk9Q.Makes(own9, gs, x, n, d, r)) -> Rd9Q.Round(own9, gs, x, Sn.Code.steps(x), 1n, n, c, r):
@@ -35,7 +34,7 @@ def next(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl
     case Inr{Tuple{+p, Tuple{+np, +is2}}}:
       Inr{Inr{Inr{Inr{Inl{(0n, (s, (d, (p, (Own9.run.none(Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s, e1), (e2, (to, (words(Rs9Q.call.good(own9, gs, x, d, p, r, is2)), (Own9.fuel.one(n, p, np), is2)))))))))}}}}}
 
-def halt(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, +s: Nt.State, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.stuck{} : Fl.Step}, g: {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}) -> Rd9Q.Round(own9, gs, x, Sn.Code.steps(x), 1n, n, c, r):
+def halt(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, +s: Nt.State, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.stuck{} : Fl.Step}, g: {r == Leg.done(Nt.Status.none(), s) : Nt.Res}) -> Rd9Q.Round(own9, gs, x, Sn.Code.steps(x), 1n, n, c, r):
   Inr{Inl{((0n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.stuck{}, e) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.stuck{} : Fl.Step}; {==})), Inl{(s, g)})}}
 
 def wrong(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.wrong{} : Fl.Step}) -> Rd9Q.Round(own9, gs, x, Sn.Code.steps(x), 1n, n, c, r):

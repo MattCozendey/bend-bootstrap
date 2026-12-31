@@ -4,25 +4,24 @@ import Base
 import ../../../../../Compiler/Select/proofs/own/walk_runs.bend as Own9Q
 import ./sim_spec.bend as Ss9Q
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
-import ../../../../../Compiler/Select/proofs/sim_node.bend as Nd
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Runtime/proofs/gc_steps.bend as Gt
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_node.bend as Nd
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/sim_node.bend as NdQ
-import ../../../../../Compiler/Select/proofs/rel.bend as Re
-import ../../../../../Compiler/Select/impl.bend as Sl
-import ../../../../../Compiler/Runtime/proofs/arr_spec.bend as A
-import ../../../../../Compiler/Runtime/proofs/arr_tree.bend as At
-import ../../../../../Compiler/Runtime/proofs/arr_shape.bend as Ash
-import ../../../../shared/roles/proofs/any/fine.bend as Hv
-import ../../../../../Compiler/Select/proofs/walk_runs.bend as Own9
-import ../../../../../Compiler/Runtime/proofs/arr_new.bend as Aw
-import ../../../../shared/roles/proofs/any/sim_funs.bend as Sd9
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ./fine.bend as HvQ
+import ../../../../../Compiler/Select/proofs/walk_runs.bend as Own9
+import ../../../../shared/roles/proofs/any/fine.bend as Hv
+import ../../../../shared/roles/proofs/any/sim_funs.bend as Sd9
+import ../../../../../Compiler/Runtime/proofs/arr_new.bend as Aw
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../../Compiler/Runtime/proofs/arr_tree.bend as At
+import ../../../../../Compiler/Runtime/proofs/arr_spec.bend as A
+import ../../../../../Compiler/Select/impl.bend as Sl
+import ../../../../../Compiler/Runtime/proofs/arr_shape.bend as Ash
 
 def tries.later(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +u: Nat, +ws: List<&2, Nt.Wd>, g: Own9Q.Tried(own9, x, h, z, Ss9Q.Helper.run(own9, gs, x, Nd.Enough(x), u, ws, h))) -> Own9Q.Tries(own9, x, h, z, n, Ss9Q.Helper.run(own9, gs, x, n, u, ws, h)):
   match g:

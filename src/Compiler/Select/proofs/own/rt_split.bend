@@ -2,12 +2,12 @@
 
 import Base
 import ../rt_split.bend as Me9
-import ../../../Runtime/impl.bend as Rt
-import ../../../Runtime/proofs/gc_fits.bend as Ft
-import ../../../Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/impl.bend as Rt
+import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_spec.bend as SsQ
 import ../sim_spec.bend as Ss
@@ -38,14 +38,14 @@ import ./sim_seen.bend as SkQ
 import ../sim_heap.bend as Sh
 import ./sim_node.bend as NdQ
 import ../sim_node.bend as Nd
-import ../sim_array.bend as Sy
-import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../sim_flat.bend as Sf
+import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/arr_spec.bend as A
+import ../sim_array.bend as Sy
 import ./sim_array.bend as SyQ
 import ../sim_open.bend as Op
-import ../../../Flow/proofs/view.bend as Fv
 import ../sim_val.bend as Sv
+import ../../../Flow/proofs/view.bend as Fv
 import ./sim_val.bend as SvQ
 import ./sim_open.bend as OpQ
 import ./sim_flat.bend as SfQ

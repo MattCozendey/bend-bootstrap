@@ -2,13 +2,13 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../sim_spec.bend as Ss
 import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../tree_kit.bend as Me9
 import ./sim_test.bend as StQ
-import ../sim_run.bend as Sr
 import ../../impl.bend as Sl
+import ../sim_run.bend as Sr
 import ./rt_kit.bend as RkQ
 import ../../../Runtime/impl.bend as Rt
 import ../rt_kit.bend as Rk
@@ -17,15 +17,15 @@ import ../walk_val.bend as W
 import ../tree_view.bend as Tv
 import ./sim_val.bend as SvQ
 import ../../../Flow/impl.bend as Fl
-import ../rel.bend as Re
 import ../sim_pt.bend as Sp
+import ../rel.bend as Re
 import ../tree_flow.bend as Tf
-import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_heap.bend as ShQ
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Runtime/proofs/arr_half.bend as Af
 import ../sim_array.bend as Ar
+import ../../../Runtime/proofs/arr_half.bend as Af
 import ./sim_array.bend as ArQ
 import ./sim_pt.bend as SpQ
 import ./sim_seen.bend as SkQ

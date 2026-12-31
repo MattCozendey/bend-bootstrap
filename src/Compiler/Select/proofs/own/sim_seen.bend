@@ -3,10 +3,10 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../sim_seen.bend as Me9
-import ../../../Native/impl.bend as Nt
+import ../../impl.bend as Sl
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../impl.bend as Sl
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_val.bend as SvQ
 import ./sim_node.bend as NdQ

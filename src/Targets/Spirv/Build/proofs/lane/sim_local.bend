@@ -8,32 +8,33 @@ import ./sim_test.bend as St9Q
 import ../../../../../Compiler/Select/proofs/own/sim_test.bend as StQ
 import ./sim_two.bend as Sw9Q
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/closed.bend as Cl
-import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
 import ../../../../../Compiler/Select/proofs/sim_val.bend as Sv
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Compiler/Select/impl.bend as Sl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/proofs/own/sim_local.bend as Own9Q
 import ../../../../../Compiler/Select/proofs/own/sim_heap.bend as ShQ
-import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Select/proofs/sim_local.bend as Own9
 import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Select/proofs/own/sim_env.bend as SeQ
 import ../../../../../Compiler/Select/proofs/own/sim_atoms.bend as SaQ
-import ../../../../../Compiler/Select/proofs/own/sim_val.bend as SvQ
-import ../../../../../Compiler/Select/proofs/own/sim_end.bend as SnQ
+import ../../../../../Compiler/Native/proofs/leg.bend as Leg
+import ../../../../../Compiler/Select/proofs/leg_run.bend as Lr
+import ./leg_test.bend as LtQ
 
 def num.at(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +pt: Sp.Pt, +z: Nt.Exp, +v: Fl.Val, +a: Sv.Ad, term: Ss.T(Fl.Val.is_term(v)), g: {Nt.State.exp(SpQ.Pt.state(own9, pt), z, Sp.Pt.ls(pt)) == Some{Sv.Val.word(v, a)} : Maybe<&2, Nt.Wd>},
   i1: Sn9Q.Sim(own9, gs, x, n, c, pt), i2: Sn9Q.Sim(own9, gs, x, n, d, pt)) -> Ss9Q.Ends(own9, gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q.Pt.run(own9, gs, x, pt, n, Sn.Gen.code(Sl.Gen.or(Sl.Code.gen(c, Sp.Pt.env(pt), Sp.Pt.k(pt), Sp.Pt.n(pt)), Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.k(pt), Sp.Pt.n(pt)), ch => cm => Nt.Ins.if{Nt.Test.num{t}, z, Sl.Exp.any(), ch, cm})))):
   +b = Fl.Val.is_num(t, v)
   St9Q.ends.or(own9, gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sl.Code.gen(c, Sp.Pt.env(pt), Sp.Pt.k(pt), Sp.Pt.n(pt)), Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.k(pt), Sp.Pt.n(pt)), ch => cm => Nt.Ins.if{Nt.Test.num{t}, z, Sl.Exp.any(), ch, cm}, Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs,
     St9Q.ends.same(own9, gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q.Pt.run(own9, gs, x, pt, n, Nt.Ins.if{Nt.Test.num{t}, z, Sl.Exp.any(), Sn.Pt.code(pt, c), Sn.Pt.code(pt, d)}), Sn9Q.Pt.run(own9, gs, x, pt, n, Sr.Pick(b, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d))),
-      StQ.run.one(own9, n, b, Nt.Test.num{t}, z, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, Sv.Val.word(v, a), g, Sv.test.num(v, t, a, Nt.Wd.none{}, term)), Sw9Q.pick.go(own9, gs, b, x, n, c, d, pt, i1, i2)))
+      LtQ.run.one(own9, n, b, Nt.Test.num{t}, z, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, Sv.Val.word(v, a), g, Sv.test.num(v, t, a, Nt.Wd.none{}, term)), Sw9Q.pick.go(own9, gs, b, x, n, c, d, pt, i1, i2)))
 
 def num.next(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +live: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), +i: Nat, +z: Nt.Exp, +v: Fl.Val, +ev: {Fl.Val.at(Sp.Pt.e(pt), i) == Some{v} : Maybe<&2, Fl.Val>},
   load: Ss.T(Own9.Is.load(Sl.Env.at(Sp.Pt.env(pt), i))), +term: Ss.T(Fl.Val.is_term(v)), +w: Nt.Wd, g: {Nt.State.exp(SpQ.Pt.state(own9, pt), z, Sp.Pt.ls(pt)) == Some{w} : Maybe<&2, Nt.Wd>}, +holds: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(v), w), r: Hp.Ex(Sv.Ad, a => StQ.Has(own9, Sp.Pt.h(pt), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.loc(pt), v, a)),
@@ -45,7 +46,7 @@ def num.next(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +t: Nt.Num, +c:
       +p2 = {Sp.Pt{Sl.Env.set(Sp.Pt.env(pt), i, Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.h(pt), Sp.Pt.e(pt), Sp.Pt.fs(pt)} : Sp.Pt}
       +hl = SpQ.at.last(own9, x, room, pt, at, w, Sp.Pt.h(pt), Re.Tree.of(v), holds)
       +a2 = Own9Q.at.set(own9, x, room, pt, i, w, v, ev, load, hl, SpQ.at.local(own9, x, 0n, room, pt, at, w, Sp.Pt.h(pt), live, ShQ.after.refl(own9, Sp.Pt.h(pt))))
-      St9Q.ends.same(own9, gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q.Pt.run(own9, gs, x, pt, n, Nt.Ins.let{z, y}), Nt.Ins.run(n, y, Nt.Wds.snoc(Sp.Pt.ls(pt), w), SpQ.Pt.state(own9, pt), gs), Sr.run.let(n, z, y, Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs, w, g),
+      St9Q.ends.same(own9, gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q.Pt.run(own9, gs, x, pt, n, Nt.Ins.let{z, y}), Leg.run(n, y, Nt.Wds.snoc(Sp.Pt.ls(pt), w), SpQ.Pt.state(own9, pt), gs), Lr.run.let(n, z, y, Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs, w, g),
         num.at(own9, gs, x, n, t, c, d, Sp.Pt{Sl.Env.set(Sp.Pt.env(pt), i, Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.h(pt), Sp.Pt.e(pt), Sp.Pt.fs(pt)}, Sp.Pt.loc(pt), v, a, term, g2, i1(p2, a2), i2(p2, a2)))
 
 def num.by(+own9: Ow.Own, +gs: Cl.Funs(), z: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +live: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), +i: Nat, +v: Fl.Val, +a: Sv.Ad,

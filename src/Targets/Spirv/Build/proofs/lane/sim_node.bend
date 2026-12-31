@@ -4,26 +4,24 @@ import Base
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./sim_spec.bend as Ss9Q
 import ../../../../../Compiler/Select/proofs/own/sim_node.bend as Own9Q
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../../Compiler/Select/proofs/sim_node.bend as Own9
 import ../../../../../Compiler/Runtime/proofs/gc_steps.bend as Gt
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../../Compiler/Select/proofs/sim_node.bend as Own9
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/sim_flat.bend as Sf
-import ../../../../shared/roles/proofs/any/sim_funs.bend as Sd9
 import ../../../../shared/roles/proofs/any/fine.bend as Hv
-import ../../../../../Compiler/Runtime/proofs/arr_node.bend as An
 import ../../../../../Compiler/Runtime/proofs/arr_spec.bend as A
+import ../../../../../Compiler/Runtime/proofs/arr_node.bend as An
+import ../../../../shared/roles/proofs/any/sim_funs.bend as Sd9
 import ../../../../shared/roles/proofs/any/sim_node.bend as Me9
-import ../../../../../Compiler/Runtime/proofs/arr_join.bend as Aj
 import ../../../../../Compiler/Select/impl.bend as Sl
+import ../../../../../Compiler/Runtime/proofs/arr_join.bend as Aj
 import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../../Compiler/Select/proofs/own/sim_row.bend as SwQ
 import ../../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
-import ../../../../../Compiler/Select/proofs/own/sim_flat.bend as SfQ
-import ./fine.bend as HvQ
 
 def ends(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +a: Nat, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +u: Nat, +ws: List<&2, Nt.Wd>, g: SsQ.Gives(own9, x, a, h, z, Ss9Q.Helper.run(own9, gs, x, Own9.Enough(x), u, ws, h))) -> Own9Q.Ends(own9, x, a, h, z, n, Ss9Q.Helper.run(own9, gs, x, n, u, ws, h)):
   (+w, (+k, (e, (live, (after, holds))))) = g

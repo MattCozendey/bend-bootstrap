@@ -3,23 +3,22 @@
 import Base
 import ./sim_spec.bend as Ss9Q
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
 import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Own9
-import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
-import ../../../../../Compiler/Select/proofs/own/sim_end.bend as Own9Q
+import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 
 def ends.wrong(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, r):
   Inl{(1n, e)}
 
 def ends.stuck(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, +t: Nt.State, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.stuck{} : Fl.Step},
-  g: {r == Nt.Res.ret{Nt.Status.none(), t} : Nt.Res}) -> Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, r):
+  g: {r == Leg.done(Nt.Status.none(), t) : Nt.Res}) -> Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, r):
   Inr{Inl{((1n, e), Inl{(t, g)})}}
 
 def ends.more(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, g: {r == Nt.Res.more{} : Nt.Res}, l: Gc.Lt(n, b)) -> Ss9Q.Ends(own9, gs, x, b, k, n, t, r):
@@ -46,7 +45,7 @@ def ends.go(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat
   ends.step(own9, gs, x, b, k, n, s, q, l, (%Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), t, e) : Ss9Q.Ends(own9, gs, x, b, k, n, _, q); h))
 
 def Pt.run(+own9: Ow.Own, +gs: Cl.Funs(), x: Ss.Fix, +p: Sp.Pt, n: Nat, i: Nt.Ins) -> Nt.Res:
-  Nt.Ins.run(n, i, Sp.Pt.ls(p), SpQ.Pt.state(own9, p), gs)
+  Leg.run(n, i, Sp.Pt.ls(p), SpQ.Pt.state(own9, p), gs)
 
 def Sim(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Fl.Code, +p: Sp.Pt) -> Data:
   Ss9Q.Ends(own9, gs, x, Own9.Code.steps(x), 1n, n, Own9.Pt.step(p, c), Pt.run(own9, gs, x, p, n, Own9.Pt.code(p, c)))

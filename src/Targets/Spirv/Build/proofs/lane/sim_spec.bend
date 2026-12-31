@@ -2,21 +2,48 @@
 
 import Base
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as Own9Q
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Own9
+import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ./fine.bend as HvQ
-import ../../../../../Compiler/Select/proofs/rel.bend as Re
-import ../../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../../../Compiler/Select/impl.bend as Sl
+import ../../../../shared/roles/proofs/any/fine.bend as Hv
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../shared/roles/proofs/any/sim_spec.bend as Me9
+import ../../../../../Compiler/Native/proofs/leg.bend as Leg
+
+# as Ends.stuck and Ends.memory of Select/proofs/sim_spec.bend, where r is the run up to its first jump
+def Ends.stuck(+gs: Cl.Funs(), x: Own9.Fix, t: Fl.Step, r: Nt.Res) -> Data:
+  Gc.And(Hp.Ex(Nat, i => {Fl.State.run(i, Own9.Fix.bs(x), t) == Fl.Step.stuck{} : Fl.Step}),
+    Gc.Alt(Hp.Ex(Nt.State, s => {r == Leg.done(Nt.Status.none(), s) : Nt.Res}), {r == Nt.Res.trap{} : Nt.Res}))
+
+def Ends.memory(+gs: Cl.Funs(), x: Own9.Fix, t: Fl.Step, r: Nt.Res) -> Data:
+  Gc.And(Hp.Ex(Nt.State, s => {Leg.Last(r, gs) == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}),
+    Gc.Alt({Hp.Lim.is_none(Own9.Fix.q(x)) == True{} : Bool},
+      Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Own9.Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Own9.Is.large(u))))))
+
+# the end with no memory, from a run that gives what the code c gives
+def memory.of(+gs: Cl.Funs(), +x: Own9.Fix, +t: Fl.Step, +r: Nt.Res, +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +e: {r == Leg.run(n, c, ls, s, gs) : Nt.Res}, ex: Hp.Ex(Nt.State, u => {Nt.Ins.run(n, c, ls, s, gs) == Nt.Res.ret{Nt.Status.memory(), u} : Nt.Res}),
+  why: Gc.Alt({Hp.Lim.is_none(Own9.Fix.q(x)) == True{} : Bool}, Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Own9.Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Own9.Is.large(u)))))) -> Ends.memory(gs, x, t, r):
+  match ex:
+    case Tuple{+s2, em}:
+      ((s2, (%Equal.sym(Nt.Res, r, Leg.run(n, c, ls, s, gs), e) : {Leg.Last(_, gs) == Nt.Res.ret{Nt.Status.memory(), s2} : Nt.Res};
+        Equal.trans(Nt.Res, Leg.Last(Leg.run(n, c, ls, s, gs), gs), Nt.Ins.run(n, c, ls, s, gs), Nt.Res.ret{Nt.Status.memory(), s2}, Equal.sym(Nt.Res, Nt.Ins.run(n, c, ls, s, gs), Leg.Last(Leg.run(n, c, ls, s, gs), gs), Leg.last(n, c, ls, s, gs)), em))), why)
+
+# the jump that makes a call
+def Go.leg(+p: Nat, o: Own9.Go, ws: List<&2, Nt.Wd>, s: Nt.State) -> Nt.Res:
+  match o:
+    case Own9.Go.jump{f}:
+      Leg.jump(p, f, ws, s)
+    case Own9.Go.goto{w}:
+      Leg.goto(p, w, ws, s)
 
 def Is.call(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +c: Own9.Call, +p: Nat, r: Nt.Res) -> Data:
-  Hp.Ex(Own9.Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Own9.Here, h => Gc.And({r == Own9.Go.run(p, o, ws, Own9Q.Here.state(own9, h), gs) : Nt.Res},
+  Hp.Ex(Own9.Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Own9.Here, h => Gc.And({r == Go.leg(p, o, ws, Own9Q.Here.state(own9, h)) : Nt.Res},
     Gc.And(Gc.And({Own9.Go.fn(o) == Some{Own9.Call.fn(c)} : Maybe<&2, Nt.Fn>}, Own9.T(Own9.Go.suits(o, c))), Gc.And(Own9Q.Here.tight(own9, x, h), Gc.And(Own9Q.Here.all(own9, h, Own9.Call.trees(c), ws), Own9.T(Own9.Call.is_good(c)))))))))
 
 def Ends.call(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
@@ -25,7 +52,7 @@ def Ends.call(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +k: Nat, +n: Nat, +t:
       Gc.And(Gc.And(Gc.Lt(p, n), Gc.Le(n, Nat.add(k, p))), Is.call(own9, gs, x, c, p, r)))))))))
 
 def Ends(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
-  Gc.Alt(Own9.Ends.wrong(x, t), Gc.Alt(Own9.Ends.stuck(x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Own9.Ends.memory(x, t, r), Ends.call(own9, gs, x, k, n, t, r)))))
+  Gc.Alt(Own9.Ends.wrong(x, t), Gc.Alt(Ends.stuck(gs, x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Ends.memory(gs, x, t, r), Ends.call(own9, gs, x, k, n, t, r)))))
 
 def Helper.run(+own9: Ow.Own, +gs: Cl.Funs(), x: Own9.Fix, +n: Nat, u: Nat, +ws: List<&2, Nt.Wd>, h: Own9.Here) -> Nt.Res:
   Gc.Fn.run(n, Nt.Fn.rt{u}, ws, Own9Q.Here.state(own9, h), gs)
@@ -43,7 +70,7 @@ def cons(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Own9.Fix, +fine: O
   Own9Q.cons(own9, x, fine, h, live, room, a, b, good, v, w, one, two, n)
 
 def box(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Own9.Fix, +fine: Own9.Fix.fine(x), +h: Own9.Here, +live: Own9Q.Here.live(own9, x, h), +k: List<&2, Word(8n)>, +vs: Fl.Val, +boxed: Own9.T(Own9.Box.is(Nt.Special.of(k))), +all: {Fl.Val.length(vs) == Own9.Box.takes(Nt.Special.of(k)) : Nat}, +room: Own9.Here.room(h, Fl.Val.length(vs)), +good: Own9.T(Re.Val.is_good(vs, Re.Place.fields{})), +ws: List<&2, Nt.Wd>, +holds: Own9Q.Here.all(own9, h, Re.Val.tree(vs, True{}), ws), +n: Nat) -> Own9Q.Gives(own9, x, Fl.Val.length(vs), h, Re.Tree.of(Fl.Val.ctor{k, vs}), Helper.run(own9, gs, x, n, Sl.Rt.box(Nt.Special.of(k)), ws, h)):
-  %HvQ.helper(own9, gs, ag, x, n, Sl.Rt.box(Nt.Special.of(k)), ws, h, Me9.box.in(Nt.Special.of(k), boxed)) : Own9Q.Gives(own9, x, Fl.Val.length(vs), h, Re.Tree.of(Fl.Val.ctor{k, vs}), _)
+  %HvQ.helper(own9, gs, ag, x, n, Sl.Rt.box(Nt.Special.of(k)), ws, h, Hv.runs.in(Sl.Rt.box(Nt.Special.of(k)), Me9.box.in(Nt.Special.of(k), boxed))) : Own9Q.Gives(own9, x, Fl.Val.length(vs), h, Re.Tree.of(Fl.Val.ctor{k, vs}), _)
   Own9Q.box(own9, x, fine, h, live, k, vs, boxed, all, room, good, ws, holds, n)
 
 def min(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Own9.Fix, +fine: Own9.Fix.fine(x), +h: Own9.Here, +live: Own9Q.Here.live(own9, x, h), +a: Fl.Val, +b: Fl.Val, +one: Own9.T(Fl.Val.is_term(a)), +two: Own9.T(Fl.Val.is_term(b)), +v: Nt.Wd, +w: Nt.Wd, +ha: Own9Q.Here.holds(own9, h, Re.Tree.of(a), v), +hb: Own9Q.Here.holds(own9, h, Re.Tree.of(b), w), +n: Nat) -> Own9Q.Gives.maybe(own9, x, 0n, h, Own9.Min.val(Fl.Step.min(a, b, Nil{}, Nil{})), Helper.run(own9, gs, x, n, Sl.Rt.min(), [v, w], h)):

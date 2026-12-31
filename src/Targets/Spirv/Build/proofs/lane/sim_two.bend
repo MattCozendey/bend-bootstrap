@@ -7,24 +7,23 @@ import ./sim_spec.bend as Ss9Q
 import ./sim_end.bend as Sn9Q
 import ../../../../../Compiler/Select/proofs/own/sim_end.bend as SnQ
 import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
+import ../../../../../Compiler/Select/proofs/sim_val.bend as Sv
+import ../../../../../Compiler/Select/proofs/sim_two.bend as Own9
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
 import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/closed.bend as Cl
-import ../../../../../Compiler/Select/proofs/sim_val.bend as Sv
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../../Compiler/Select/proofs/sim_two.bend as Own9
-import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
-import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
+import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 import ./sim_test.bend as St9Q
 import ../../../../../Compiler/Select/proofs/own/sim_two.bend as Own9Q
 import ../../../../../Compiler/Select/proofs/sim_num.bend as Su
-import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Select/impl.bend as Sl
-import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
-import ../../../../../Compiler/Select/proofs/own/sim_val.bend as SvQ
+import ../../../../../Compiler/Select/proofs/leg_run.bend as Lr
 
 def with.two(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: SpQ.At(own9, x, p, room), +a: Fl.Atom, +b: Fl.Atom, fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)), +s: Fl.State, +l: Ph.Inner(s),
   -q: Fl.Val -> Fl.Val -> Bool, -f: Fl.Val -> Fl.Val -> Fl.Step, -r: Nt.Res, o: Own9.Two(Ss.Fix.bs(x), s, Sp.Pt.val(p, a), Sp.Pt.val(p, b), q, f),
@@ -51,7 +50,7 @@ def test.go(+own9: Ow.Own, +gs: Cl.Funs(), t: Maybe<&2, Bool>, +x: Ss.Fix, +n: N
   match t g1 g2:
     case Some{+b} Tuple{h1, _} Tuple{h2, _}:
       St9Q.ends.same(own9, gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(b, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q.Pt.run(own9, gs, x, pt, n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d)}), Sn9Q.Pt.run(own9, gs, x, pt, n, Sr.Pick(b, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d))),
-        Sr.run.if(n, b, Nt.Test.rel{r}, ea, eb, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d), Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs,
+        Lr.run.if(n, b, Nt.Test.rel{r}, ea, eb, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d), Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs,
           Own9Q.test.two(own9, Sp.Pt.h(pt), Nt.Test.rel{r}, ea, eb, Sp.Pt.ls(pt), Sv.Val.word(v, i), Sv.Val.word(w, j), b, h1, h2, Su.test.rel(v, r, w, i, j, b, second, e1))),
         pick.go(own9, gs, b, x, n, c, d, pt, i1, i2))
     case None{} _ _:

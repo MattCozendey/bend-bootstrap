@@ -2,19 +2,19 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../../../Native/impl.bend as Nt
+import ../../impl.bend as Sl
 import ../../../Native/proofs/view.bend as Nv
 import ../../../../Shared/proofs/kit.bend as K
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/gc_enter.bend as En
-import ../../impl.bend as Sl
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./rt_kit.bend as RkQ
 import ../rt_box.bend as Me9
 import ../../../Flow/impl.bend as Fl
-import ../rel.bend as Re
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_env.bend as Se
+import ../rel.bend as Re
 import ./sim_atoms.bend as SaQ
 import ../rt_kit.bend as Rk
 import ./sim_env.bend as SeQ

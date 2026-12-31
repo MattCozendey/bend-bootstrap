@@ -7,12 +7,12 @@ import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./walk_fast.bend as FaQ
 import ../walk_start.bend as Me9
-import ../../../Flow/impl.bend as Fl
-import ../rel.bend as Re
-import ../../../Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../rel.bend as Re
+import ../../../Native/impl.bend as Nt
 import ./sim_entry.bend as EQ
 import ../../../Flow/proofs/view.bend as Fv
 import ./sim_pt.bend as SpQ

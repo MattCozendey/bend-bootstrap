@@ -2,28 +2,28 @@
 
 import Base
 import ../walk_row.bend as Me9
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/arr_spec.bend as A
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Runtime/proofs/gc_cells.bend as Ce
-import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/arr_row.bend as Aw
-import ../../../Runtime/impl.bend as Rt
+import ../../../Runtime/proofs/gc_cells.bend as Ce
+import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Native/proofs/view.bend as Nv
+import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_size.bend as Gs
 import ../../../Runtime/proofs/gc_list.bend as Gl
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/arr_shape.bend as Ash
-import ../sim_node.bend as Nd
 import ../sim_spec.bend as Ss
+import ../sim_node.bend as Nd
 import ./sim_spec.bend as SsQ
 import ../../../Flow/impl.bend as Fl
-import ../rel.bend as Re
 import ../sim_make.bend as Sm
+import ../rel.bend as Re
 import ./sim_node.bend as NdQ
 
 def says(+own9: Ow.Own, +ds: List<&2, A.Blk>, +x: Gc.Tree, y: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, r: A.Rep(ds, x, y), h: Ow.Sees(own9, y, m, new, old, w)) -> Me9.Says(ds, x, w):
