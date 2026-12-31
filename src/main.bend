@@ -128,6 +128,10 @@ import ./Targets/shared/roles/proofs/helper_answer.bend as RolesHelperAnswer
 import ./Targets/shared/roles/proofs/answer_law.bend as RolesAnswerLaw
 import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
 import ./Targets/shared/roles/proofs/free_flow.bend as RolesFreeFlow
+import ./Targets/shared/roles/proofs/work_role.bend as RolesWorkRole
+import ./Targets/shared/roles/proofs/work_step.bend as RolesWorkStep
+import ./Targets/shared/roles/proofs/work_found.bend as RolesWorkFound
+import ./Targets/shared/roles/proofs/work_place.bend as RolesWorkPlace
 import ./Targets/shared/roles/proofs/frames_over.bend as RolesFramesOver
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
