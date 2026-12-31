@@ -3,7 +3,7 @@ All in src/Targets/shared/roles/proofs/ unless it says otherwise. "Small": our o
 
 DONE
 1. The code around a collection of a helper. work_room.bend has the statement (Law), work_collect.bend its proof, work_uses.bend the three uses: runs (a call that runs), idle (Fun.next), refuses (a call that could not be read). Under it: code_hole, code_fill, collect_any (a collection with any number of steps), work_then, work_heap, work_after.
-   work_few.bend: a call of the program has at most 40 words or goes wrong; it asks for at most Fs.Room.most. work_role.bend: Role.asks and Has from Work.is_of, for both targets. So no premise of the law is open.
+   work_few.bend: a call of the program has at most 40 words or goes wrong; it asks for at most Fs.Room.most. role_asks.bend: Role.asks and Has from Work.is_of, for both targets. So no premise of the law is open.
 2. Rt.alloc for a row: done by the track codec, alloc_any.bend and alloc_here.bend.
 3. Fun.next with room or without: work_room_next.bend, `next`. It ends at the premises Q.Place.room and Work.idle for helper.next (queue_laws.bend). Q.Place.fine is not given there: main_kept.bend `place` and `low.cells` have its heap parts.
 4. Rest.law: work_rest.bend. Proven in the tree of 9df2d7a7 (wip/simsteps), where Work.goes has Floor.at. In this branch Work.goes has only Bottom.at, so the file is NOT proven here and not imported. After a merge of that tree: import it in src/main.bend and judge it.
