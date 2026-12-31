@@ -296,7 +296,7 @@ Do not judge the whole book with the kernel before track 5, unless a smaller che
 
 **Laws:** ask before each new law, test or check (`AGENTS.md` 2.3.1). What this file names is approved as a goal, but the owner still sees the exact text. Touching proven code needs a question about review sweeps, each time.
 
-**Proofs:** start with `preflight.ts` and `bun run synth prove`, check with `tools/bend-synth/chk.sh`, and see what is left with `remaining.sh` (`AGENTS.md` 2.1.6).
+**Proofs:** start with `preflight.ts` and `bun run synth prove`, check with `bun run check FILE.bend ..` (our own solver), and see what is left with `remaining.sh` (`AGENTS.md` 2.1.6).
 
 **Who does what:** Codex (`gpt-6.3-astra`, effort `ultra`, Fast tier) does the work and leads its own subagents. Claude supervises: it reads progress and commits, checks each finished track from a clean copy, and runs the gates. The owner sees the prompt before it is sent.
 
