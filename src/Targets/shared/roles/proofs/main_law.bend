@@ -139,3 +139,27 @@ def joined.next(now: Th.Now, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat
       after.next(Th.Now.local{}, n, names, St.Role{x, gs, b, s, cs, q}, run, p, v, fr, cut, path, k, real, o, rest, t, z, 0n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(s), big, {==}, l4), {==}, hf, a, mr)
     case Th.Now.value{+y} +hf _ +a mr:
       after.next(Th.Now.value{y}, n, names, St.Role{x, gs, b, s, cs, q}, run, p, v, fr, cut, path, k, real, o, rest, t, z, 0n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(s), big, {==}, l4), {==}, hf, a, mr)
+
+# the numbers that steer main, as main_mark.bend has them
+def loose.of(h: Ss.Here, f: St.Free.at(h)) -> Mm.Loose(Mr.Here.mem(h)):
+  match h f:
+    case Ss.Here{+m, _, _, _, _} Tuple{+d, Tuple{+c, Tuple{+k, Tuple{Tuple{e1, Tuple{e2, e3}}, Tuple{h1, Tuple{h2, h3}}}}}}: (d, (c, (k, ((e1, h1), ((e2, h2), (e3, h3))))))
+
+def join.at(h: Ss.Here, +now: Th.Now, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +rest: List<&2, St.Row>, +go: Ss.Go, +ws: T.Mem(),
+  +linked: Jd.Fun.linked(x, b, pays, s, gs), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, s), +same: Mr.Same(run, q), +room: Ss.Here.room(h, 3n), +n: Nat, +big: Nat, +l4: Gc.Le(4n+Sl2.Slots.most(s), big), +l8: Gc.Le(8n+Jd.Fix.max(x), big),
+  runs: St.Main.runs(St.Role{x, gs, b, s, cs, q}, run, p, St.Now.give{v}, Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, now}}}}, rest}, t, go, ws, h), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, now}}}}, rest}))) ->
+  Sb.Main.next(names, St.Role{x, gs, b, s, cs, q}, run, t, At.far(p, 0n), big, n, Ss.Go.run(n, go, ws, Ss.Here.state(h), gs)):
+  match h runs:
+    case Ss.Here{+m, +r, +g, +new, +old} Tuple{+at, Tuple{Tuple{+hf, +rf}, Tuple{Tuple{+fa, Tuple{+ss, Tuple{+tb, Tuple{+has, +fo}}}}, +more}}}:
+      +hh = {Ss.Here{m, r, g, new, old} : Ss.Here}
+      joined.next(now, names, x, gs, b, s, cs, q, run, p, v, fr, cut, path, k, real, o, rest, t, n, Ss.Go.run(n, go, ws, Ss.Here.state(hh), gs), big, l4, l8, hf, ss, m, has,
+        Jd.join(x, gs, b, pays, hp, s, cs, q, run, t, p, v, fr, cut, path, k, real, o, now, rest, go, ws, hh, linked, fine, in, same, (at, ((hf, rf), ((fa, (ss, (tb, (has, fo)))), more))), room, loose.of(hh, fa), n), mr)
+
+# LEMMA: Join.law of steps.bend with room for 3 words
+def join(p: St.Place, h1: St.Held, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +v: Fl.Val, +fr: Fl.Frame, +rest: List<&2, St.Row>, +go: Ss.Go, +ws: T.Mem(), +h: Ss.Here,
+  +linked: Jd.Fun.linked(x, b, pays, s, gs), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, s), +same: Mr.Same(run, q), +room: Ss.Here.room(h, 3n), +n: Nat, +big: Nat, +l4: Gc.Le(4n+Sl2.Slots.most(s), big), +l8: Gc.Le(8n+Jd.Fix.max(x), big),
+  runs: St.Main.runs(St.Role{x, gs, b, s, cs, q}, run, p, St.Now.give{v}, Con{St.Row{fr, Some{h1}}, rest}, t, go, ws, h), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{fr, Some{h1}}, rest}))) ->
+  Sb.Main.next(names, St.Role{x, gs, b, s, cs, q}, run, t, Sb.Runs.far(p, St.Now.give{v}, Con{St.Row{fr, Some{h1}}, rest}), big, n, Ss.Go.run(n, go, ws, Ss.Here.state(h), gs)):
+  match p h1 runs mr:
+    case St.Place{+t1, +m1, +k1, +j1, +us, +asked} St.Held{+cut, +path, +k, +real, Th.Mine{+o, +now}} runs mr:
+      join.at(h, now, names, x, gs, b, pays, hp, s, cs, q, run, t, St.Place{t1, m1, k1, j1, us, asked}, v, fr, cut, path, k, real, o, rest, go, ws, linked, fine, in, same, room, n, big, l4, l8, runs, mr)
