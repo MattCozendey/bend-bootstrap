@@ -11,6 +11,7 @@ import ./lanes_state.bend as S
 import ./lanes_program.bend as Pr
 import ./lanes_quits.bend as Qt
 import ./lanes_track.bend as Tr
+import ./lanes_follow.bend as Fo
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together.bend as T
@@ -24,6 +25,8 @@ import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Compiler/Native/proofs/checked_passes.bend as Pc
 import ../../../../Compiler/Native/proofs/checked_hop.bend as Hc
 import ../../Link/proofs/state.bend as St
+import ../../Link/proofs/frames.bend as Fr
+import ../../Machine/proofs/host/rule.bend as Ru
 import ../../../../Shared/proofs/nums.bend as Nu
 
 # The way of a lane to its next call
@@ -33,6 +36,7 @@ import ../../../../Shared/proofs/nums.bend as Nu
 # - the walk goes by a schedule: what the machine does at each step, and what the host puts. A lane has made some steps since its call, and the law speaks of the way that goes on from there, not of some way with other answers;
 # - the answers oks of the engine in Native come from the schedule, and are the same for all calls d that the run comes to;
 # - the buffer 3 has the program;
+# - the host puts what a host puts (Hosted): a number of pages that no host gives is no answer that the model of it gives;
 # - the engine e has as many pages as the program of the first lane counts. With more in e, Native makes a cell where the machine asks the host, who may refuse. What is asked here of c is there at d again;
 # - the forks that the lane pushed wait at d only when d is the NEXT call. A run comes to more calls than one: when c pushes a fork and the next call returns at once, the frame of this fork is gone at the call after it. So Nexts.all says it, for a run with
 #   no new frame before the last function on the way (Next.call, about Native alone). There a lane with a fork is at no start of a function before d either;
@@ -51,7 +55,7 @@ def Along(+as: Tr.Acts(), +bs: Tr.Acts()) -> Data:
 def Engine.is(l: Nat, +v: Mm.Buffers, +e: Hp.Eng) -> Data:
   match l:
     case 0n:
-      Gc.And(St.Counts(v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.most() : Nat})
+      Gc.And(St.Counts(True{}, v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.most() : Nat})
     case 1n+_:
       Unit
 
@@ -65,9 +69,21 @@ def Prog.has(g: N.Prog, +x: Ss.Fix, +v: Mm.Buffers) -> Data:
     case N.Prog{+bs, +n, +y, +top, +two, +ms}:
       Pr.Loaded(x, bs, n, y, top, two, ms, v)
 
-# The lane l stands at the call c, in the function o with the words ws: the first word of its code comes next, on the machine z with the slice v. e: the engine of Native, but for its answers
+# the words us are in the frame of the machine z
+def Words.at(g: N.Prog, z: S.Cpu, +v: Mm.Buffers, +us: Bl.Words()) -> Data:
+  match g z:
+    case N.Prog{_, +n, _, +top, _, _} S.Cpu{_, +fp, _, _, _}:
+      Hp.Ex(Bool, bank => Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, St.Words(us, n, v, 0, Fr.Fp(1n, top, bank))))
+
+# s2 has the places of s: only its registers and its cells are of now
+def Space.like(s: S.Space, s2: S.Space) -> Data:
+  match s s2:
+    case S.Space{+start, +lim, +base, +old, _, _} S.Space{+start2, +lim2, +base2, +old2, _, _}:
+      Gc.And({start2 == start : Nat}, Gc.And({lim2 == lim : Nat}, Gc.And({base2 == base : Nat}, {old2 == old : Nat})))
+
+# The lane l stands at the call c, in the function o with the words ws, which are those in the frame: the first word of its code comes next, on the machine z with the slice v. e: the engine of Native, but for its answers
 def Stands(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go) -> Data:
-  Hp.Ex(Nt.Wd, w => Gc.And({N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, s, p), Gc.And(Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs),
+  Hp.Ex(Nt.Wd, w => Gc.And({N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, Gc.And(Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Words.at(g, z, v, ws)), Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, s, p), Gc.And(Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs),
     Gc.And(Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws), Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Prog.has(g, x, v), Engine.is(l, v, e)))))))))
 
 # The next call, in Native
@@ -159,7 +175,9 @@ def Shut(ps: Bl.Spots(), +q: Ck.Rule) -> Bool:
 #   no start    a machine with a fork is at no start of a function
 #   touches     a turn touches in the memory only what q allows, and in control only what a turn of the first module may (../../Machine/proofs/may_answer.bend)
 #   places      the places ps have the same words in the memory after the step. A word that the memory has not got yet may come with new pages
+#   status      after a turn the machine asks nothing (0), or for pages (4) of the memory or of the flat arrays, and its frame is not 0. A turn that ends the run may leave the status of this end
 #   asked       behind the steps that the lane has made, the host puts something only when the machine asks: with no question open the next step is a turn
+#   marks       and a turn with a mark comes there only behind another one: a scan that the lane is in goes on so
 
 # each of the n half words from i on is the same in the memory of v and of u, when v has it
 def Halves.same(n: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat) -> Data:
@@ -179,14 +197,36 @@ def Places.same(ps: Bl.Spots(), +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def Asks(+v: Mm.Buffers) -> Data:
   Hp.Ex(U32, x => Gc.And(S.Control.is(v, 0, x), {U32.is_eq(x, 0) == False{} : Bool}))
 
-# old: the lane has made the step already. at: the machine may not be at a start with a fork here. hs: the forks up to the end of the step
-def Step.says(a: Tr.Act, +old: Bool, +at: Bool, +q: Ck.Rule, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +hs: N.Halfs()) -> Data:
+# st: the status. more: the way goes on behind this turn
+def Status.of(st: Maybe<&2, U32>, more: Bool, asks: Bool) -> Bool:
+  match st more:
+    case Some{0} _:
+      asks
+    case Some{4} _:
+      asks
+    case Some{_} False{}:
+      True{}
+    case Some{_} True{}:
+      False{}
+    case None{} _:
+      False{}
+
+def Cpu.fp(d: S.Cpu) -> U32:
+  match d:
+    case S.Cpu{_, fp, _, _, _}:
+      fp
+
+def Status(+d: S.Cpu, +u: Mm.Buffers, +more: Bool) -> Data:
+  {Status.of(Me.Read(u, 0, 0), more, Ru.Asks.of(Me.Read(u, 0, 0), Some{Cpu.fp(d)}, Me.Read(u, 0, 3), Me.Read(u, 0, 5))) == True{} : Bool}
+
+# old: the lane has made the step already. mark: the step before was a turn with a mark. at: the machine may not be at a start with a fork here. hs: the forks up to the end of the step
+def Step.says(a: Tr.Act, +old: Bool, +mark: Bool, +at: Bool, +more: Bool, +q: Ck.Rule, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs()) -> Data:
   match a:
     case Tr.Act.turn{}:
-      Gc.And(Bool.pick(Data, at, Gc.Alt({N.Enters(g, d1) == False{} : Bool}, {hs == Nil{} : N.Halfs()}), Unit),
-        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(N.Prog.two(g), vs, d), Gc.And({An.Touches.may(Gr.U(N.Prog.two(g)), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)))))))
+      Gc.And(Bool.pick(Data, at, Gc.Alt({N.Enters(g, d1) == False{} : Bool}, {hs == Nil{} : N.Halfs()}), Unit), Gc.And(Status(d1, u, more),
+        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(N.Prog.two(g), vs, d), Gc.And({An.Touches.may(Gr.U(N.Prog.two(g)), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v))))))))
     case Tr.Act.bulk{_, _}:
-      Unit
+      Bool.pick(Data, old || mark, Unit, Empty)
     case Tr.Act.host{_}:
       Bool.pick(Data, old, Unit, Asks(v))
 
@@ -197,6 +237,13 @@ def Is.more(all: Bool, as: Tr.Acts()) -> Bool:
     case _ _:
       True{}
 
+def Is.mark(a: Tr.Act) -> Bool:
+  match a:
+    case Tr.Act.bulk{_, _}:
+      True{}
+    case _:
+      False{}
+
 def Is.old(n: Nat) -> Bool:
   match n:
     case 0n:
@@ -205,35 +252,58 @@ def Is.old(n: Nat) -> Bool:
       True{}
 
 # From d and v on, along as. old: how many of its steps the lane has made. Without all, the last turn may come to a start with a fork: there is the next call. hs: the forks from before
-def Says(as: Tr.Acts(), +old: Nat, +all: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +hs: N.Halfs()) -> Data:
+def Says(as: Tr.Acts(), +old: Nat, +mark: Bool, +all: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +hs: N.Halfs()) -> Data:
   match as:
     case Nil{}:
       Unit
     case Con{+a, +rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, N.Prog.two(g), d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), Is.more(all, rest), q, g, d, v, d1, List.append(&2, N.Half, hs, gs)),
-        Gc.And(Places.same(ps, v, u), Says(rest, Nat.sub(old, 1n), all, q, ps, g, d1, u, List.append(&2, N.Half, hs, gs))))))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, N.Prog.two(g), d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), mark, Is.more(all, rest), Is.more(False{}, rest), q, g, d, v, d1, u, List.append(&2, N.Half, hs, gs)),
+        Gc.And(Places.same(ps, v, u), Says(rest, Nat.sub(old, 1n), Is.mark(a), all, q, ps, g, d1, u, List.append(&2, N.Half, hs, gs))))))))
+
+# The host
+# --------
+
+def Is.first(l: Nat) -> Bool:
+  match l:
+    case 0n:
+      True{}
+    case 1n+_:
+      False{}
+
+# What the host puts on the way as is what a host puts: an answer stays until the program has read it (N.Break.next; waits: whether there is one), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
+# than the first one has no host
+def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match as:
+    case Nil{}:
+      Unit
+    case Con{Tr.Act.host{+w}, rest}:
+      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w)), Hosted(rest, b, l, two, d, w)))
+    case Con{Tr.Act.turn{}, rest}:
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, l, two, d1, u)))))
+    case Con{Tr.Act.bulk{+d1, +u}, rest}:
+      Hosted(rest, False{}, l, two, d1, u)
 
 # The law
 # -------
 
 # along the schedule as, or a longer one, the machine comes to the call d in the memory of k, in one step or more. next: d is the next call, so the forks of the way wait there, and Says holds on the way
-def Arrives(+next: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +d: Ss.Call, +k: Ss.Here) -> Data:
+def Arrives(+next: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +as: Tr.Acts(), +d: Ss.Call, +vs: Bl.Words(), +k: Ss.Here) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Bl.Words(), m => Hp.Ex(S.Space, s2 => Hp.Ex(Nt.Wd, w2 => Hp.Ex(N.Halfs(), hs => Gc.And(Along(as, bs), Gc.And(Gc.Le(1n, List.length(&2, Tr.Act, bs)), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
-    Gc.And(Gc.And(N.Prog.calls(g, l, d, w2, z2, u, S.Cells.with(cs, m), s2), Gc.And({k == Bl.Space.here(s2, m, Bl.Here.eng(k)) : Ss.Here}, Gc.And(Prog.has(g, x, u), Engine.is(l, u, Bl.Here.eng(k))))), Gc.And(Bool.pick(Data, next, Gc.And(Bl.Forks.at(hs, N.Prog.nums(g), d, m, w2, 0n), Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, g, z, v, Nil{})), Unit), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))))))
+    Gc.And(Gc.And(Gc.And(N.Prog.calls(g, l, d, w2, z2, u, S.Cells.with(cs, m), s2), Gc.And(Words.at(g, z2, u, vs), Space.like(s, s2))), Gc.And({k == Bl.Space.here(s2, m, Bl.Here.eng(k)) : Ss.Here}, Gc.And(Prog.has(g, x, u), Engine.is(l, u, Bl.Here.eng(k))))), Gc.And(Bool.pick(Data, next, Gc.And(Bl.Forks.at(hs, N.Prog.nums(g), d, m, w2, 0n), Says(bs, List.length(&2, Tr.Act, as), False{}, False{}, q, ps, g, z, v, Nil{})), Unit), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))))))
 
 # or it comes to the end r of the run. No step at all when the code of c is only this return. next: there is no call before
 def Ends(+next: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +r: Nt.Res) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Bl.Words(), m => Hp.Ex(N.Halfs(), hs => Gc.And(Along(as, bs), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
-    Gc.And(Qt.Quits(N.Prog.nums(g), N.Prog.two(g), z2, u, r), Gc.And(Qt.Memory.is(g, m, u), Gc.And(Bool.pick(Data, next, Says(bs, List.length(&2, Tr.Act, as), True{}, q, ps, g, z, v, Nil{}), Unit), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))))
+    Gc.And(Qt.Quits(N.Prog.nums(g), N.Prog.two(g), z2, u, r), Gc.And(Qt.Memory.is(g, m, u), Gc.And(Bool.pick(Data, next, Says(bs, List.length(&2, Tr.Act, as), False{}, True{}, q, ps, g, z, v, Nil{}), Unit), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))))
 
 def Comes.all(+g: N.Prog, +x: Ss.Fix, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>) -> Type:
   @+d: Ss.Call -> @+j: Nat -> @+o2: Ss.Go -> @+vs: Bl.Words() -> @+k: Ss.Here -> @+i: Nat -> Gc.Lt(j, n) -> Bl.Calls.at(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), zs, d, j, o2, vs, k, i, n, o, ws) ->
-    Bl.Same.arrays(l, Bl.Space.here(s, S.Cells.mem(cs), e), k) -> Arrives(False{}, Ck.Rule.all(), Nil{}, g, x, l, z, v, cs, as, d, k)
+    Bl.Same.arrays(l, Bl.Space.here(s, S.Cells.mem(cs), e), k) -> Arrives(False{}, Ck.Rule.all(), Nil{}, g, x, l, z, v, cs, s, as, d, vs, k)
 
 def Nexts.all(+g: N.Prog, +x: Ss.Fix, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>) -> Type:
   @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+d: Ss.Call -> @+j: Nat -> @+o2: Ss.Go -> @+vs: Bl.Words() -> @+k: Ss.Here -> @+i: Nat -> Gc.Lt(j, n) -> Bl.Calls.at(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), zs, d, j, o2, vs, k, i, n, o, ws) ->
     Next.call(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, d, j, o2, vs, k) ->
-    Goes.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, j, o2, vs, k) -> {Shut(ps, q) == True{} : Bool} -> Bl.Same.arrays(l, Bl.Space.here(s, S.Cells.mem(cs), e), k) -> Arrives(True{}, q, ps, g, x, l, z, v, cs, as, d, k)
+    Goes.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, j, o2, vs, k) -> {Shut(ps, q) == True{} : Bool} -> Bl.Same.arrays(l, Bl.Space.here(s, S.Cells.mem(cs), e), k) -> Arrives(True{}, q, ps, g, x, l, z, v, cs, s, as, d, vs, k)
 
 def Ends.all(+g: N.Prog, +x: Ss.Fix, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>) -> Type:
   @+r: Nt.Res -> {r == Ss.Go.run(n, o, ws, Bl.Lane.state(p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks))), Bl.Lane.fs(x)) : Nt.Res} -> Qt.Is.end(r, l) -> Qt.End.arrays(l, S.Cells.mem(cs), r) -> Ends(False{}, Ck.Rule.all(), Nil{}, g, l, z, v, cs, as, r)
@@ -247,4 +317,5 @@ def Quits.all(+g: N.Prog, +x: Ss.Fix, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S
 def Turns.law() -> Type:
   @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+n: Nat ->
     @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o) -> Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh) ->
+      Hosted(as, False{}, l, N.Prog.two(g), z, v) ->
       Sigma<&2, &1, List<&2, Bool>, oks => Comes.all(g, x, l, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Nexts.all(g, x, l, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Ends.all(g, x, l, z, v, cs, s, p, e, ws, o, n, as, oks) & Quits.all(g, x, l, z, v, cs, s, p, e, ws, o, n, as, oks)))>
