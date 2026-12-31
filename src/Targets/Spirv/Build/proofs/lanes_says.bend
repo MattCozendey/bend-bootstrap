@@ -11,6 +11,7 @@ import ./lanes_follow.bend as Fo
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may_memory.bend as Mo
+import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Shader/proofs/meaning.bend as Me
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
@@ -50,14 +51,14 @@ def Is.first(l: Nat) -> Bool:
     case 1n+_:
       False{}
 
-# What the host puts on the way as is what a host puts: an answer stays until the program has read it (N.Break.next; waits: whether there is one), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
+# What the host puts on the way as is what a host puts: only an answer to a question (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
 # than the first one has no host
 def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
       Unit
     case Con{Tr.Act.host{+w}, rest}:
-      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w)), Hosted(rest, b, l, two, d, w)))
+      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(v, b), Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w)), Hosted(rest, b, l, two, d, w)))
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, l, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
@@ -72,13 +73,21 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
 #   asked       behind the steps that the lane has made, the host puts something only when the machine asks: with no question open the next step is a turn
 #   marks       and a turn with a mark comes there only behind another one: a scan that the lane is in goes on so
 
+# A memory of this size has no half word k. The number k is no word of 32 bits: past the last one it would name another word
+def Lacks(size: Maybe<&2, U32>, +k: Nat) -> Data:
+  match size:
+    case None{}:
+      Unit
+    case Some{s}:
+      Gc.Le(U32.to_nat(s), k)
+
 # each of the n half words from i on is the same in the memory of v and of u, when v has it
 def Halves.same(n: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat) -> Data:
   match n:
     case 0n:
       Unit
     case 1n++p:
-      Gc.And(Gc.Alt({Me.Read(v, 1, Gr.U(Nat.add(i, p))) == None{} : Maybe<&2, U32>}, {Me.Read(u, 1, Gr.U(Nat.add(i, p))) == Me.Read(v, 1, Gr.U(Nat.add(i, p))) : Maybe<&2, U32>}), Halves.same(p, v, u, i))
+      Gc.And(Gc.Alt(Lacks(W.Size(v, 1), Nat.add(i, p)), {Me.Read(u, 1, Gr.U(Nat.add(i, p))) == Me.Read(v, 1, Gr.U(Nat.add(i, p))) : Maybe<&2, U32>}), Halves.same(p, v, u, i))
 
 def Places.same(ps: Bl.Spots(), +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   match ps:
