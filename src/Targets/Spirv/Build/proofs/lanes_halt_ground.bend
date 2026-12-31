@@ -28,6 +28,8 @@ import ../../Model/shared/memory.bend as Mm
 import ./lanes_state.bend as S
 import ./lanes_apart.bend as Ap
 import ./lanes_now.bend as N
+import ./lanes_words.bend as Lw
+import ./lanes_enter_control.bend as Cc
 import ./lanes_halt_places.bend as P
 import ./lanes_halt_trees.bend as T
 
@@ -130,12 +132,6 @@ def grounded.last(+x: U32, +is1: {x == 1 : U32}, +gd: Spots(), +y: Rt.Layout, +b
 # From the state
 # --------------
 
-# the spare words have room in the checkpoint, and it ends before the nursery
-def Far(+y: Rt.Layout, e: T.Stop) -> Data:
-  match e:
-    case T.Stop{_, +start, _, _, _, _, _, _, _, _, _, +b, _}:
-      Gc.And(Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b), Gc.Le(b, start))
-
 # qs: the words that stay beside the shown cells
 def Stop.leaves(e: T.Stop, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +f: Nt.Fn) -> Type:
   match e:
@@ -165,24 +161,44 @@ def ground.end(+a: Nat, +b: Nat, +ab: Gc.Le(a, b)) -> Gc.Le(Nat.add(Nat.sub(b, a
 
 def stop.way(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +f: Nt.Fn, +shown: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat, +r: Gc.Regs, +p: Nat, +ds: Blks(), +xs: List<&2, S.Noted>, +b: Nat, +x: U32,
   +far: Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b), +bs: Gc.Le(b, start), +low: Gc.Le(base, Rt.Layout.old(y)), +cg: Sh.Cells(Ground(y, b)), +gb: Gc.Le(Nat.add(Nat.sub(b, Rt.Layout.old(y)), Rt.Layout.old(y)), b), +wi: Ap.Within(Ground(y, b), base, start),
-  way: Gc.Alt(Gc.And({U32.is_eq(x, 1) == False{} : Bool}, {o == b : Nat}), Gc.And({x == 1 : U32}, Gc.And({o == Rt.Layout.start(y) : Nat}, {z == Rt.Layout.old(y) : Nat}))),
+  way: Gc.Alt(Gc.And({U32.is_eq(x, 1) == False{} : Bool}, {o == b : Nat}), Gc.And({x == 1 : U32}, Gc.And({shown == Nil{} : Spots()}, Gc.And({o == Rt.Layout.start(y) : Nat}, {z == Rt.Layout.old(y) : Nat})))),
   goes: T.Stop.goes(T.Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, y, fs, oks, m, c, ws, 0n, f)) -> Stop.leaves(T.Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, y, fs, oks, m, c, ws, f):
   match way:
     case Inl{Tuple{_, +eo}}:
       (Ground(y, b), grounded.on(x, Ground(y, b), y, fs, shown, start, lim, base, z, r, P.Us(start, lim, base, o, z, gaps), m, T.Eng(p, oks), ds, c, ws, xs, 0n, f,
         goes(Ground(y, b), Ground(y, b), cg, wi, cg, ((low, (%Equal.sym(Nat, o, b, eo) : Gc.Le(Nat.add(Nat.sub(b, Rt.Layout.old(y)), Rt.Layout.old(y)), _); gb)), Unit{}))))
-    case Inr{Tuple{+is1, Tuple{_, +ez}}}:
+    case Inr{Tuple{+is1, Tuple{_, Tuple{_, +ez}}}}:
       (Nil{}, (%Equal.sym(Nat, z, Rt.Layout.old(y), ez) : Grounded(x, Ground(y, b), y, fs, shown, start, lim, base, _, r, P.Us(start, lim, base, o, _, gaps), m, T.Eng(p, oks), ds, c, ws, xs, 0n, f);
         grounded.last(x, is1, Ground(y, b), y, b, far, fs, shown, start, bs, lim, base, r, P.Us(start, lim, base, o, Rt.Layout.old(y), gaps), m, T.Eng(p, oks), ds, c, ws, xs, f,
           (%ez : T.Collected(Ground(y, b), y, fs, shown, start, lim, base, _, r, P.Us(start, lim, base, o, _, gaps), m, T.Eng(p, oks), ds, c, ws, xs, 0n, f); goes(Ground(y, b), Nil{}, cg, wi, Unit{}, Unit{})))))
 
 # LEMMA: what a stop leaves of the checkpoint of the call d. It is all there after each stop but the last one of a turn, and also after that one when it finds no memory
-def ground(e: T.Stop, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +n: Lr.Nums, +two: Nat, +d: Ss.Call, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +v: Mm.Buffers, +c: Ss.Call, +ws: Words(), +f: Nt.Fn, has: T.Stop.is(e, y, n, two, Some{d}, m, v), far: Far(y, e),
+def ground(e: T.Stop, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +n: Lr.Nums, +two: Nat, +d: Ss.Call, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +v: Mm.Buffers, +c: Ss.Call, +ws: Words(), +f: Nt.Fn, has: T.Stop.is(e, y, n, two, Some{d}, m, v),
   goes: T.Stop.goes(e, y, fs, oks, m, c, ws, 0n, f)) -> Stop.leaves(e, y, fs, oks, m, c, ws, f):
-  match e has far goes:
-    case T.Stop{+shown, +start, +lim, +base, +o, +z, +gaps, +r, +p, +ds, +xs, +b, +x} Tuple{_, Tuple{_, Tuple{+low, Tuple{_, way}}}} Tuple{+fa, +bs} go:
+  match e has goes:
+    case T.Stop{+shown, +start, +lim, +base, +o, +z, +gaps, +r, +p, +ds, +xs, +b, +x} Tuple{_, Tuple{_, Tuple{+low, Tuple{_, Tuple{way, Tuple{+bs, +fa}}}}}} go:
       +old = Rt.Layout.old(y)
       +ab = K.le.trans(old, Nat.add(Rt.Layout.spare(y), old), b, L.le.up(Rt.Layout.spare(y), old), fa)
       stop.way(y, fs, oks, m, c, ws, f, shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x, fa, bs, K.le.trans(base, Rt.Layout.start(y), old, low, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y))),
         ground.cells(Nat.sub(b, old), old, less.one(Rt.Layout.spare(y), old, b, spare.one(y, fine), fa)), ground.end(old, b, ab),
         ((K.le.trans(base, Rt.Layout.start(y), old, low, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y))), K.le.trans(Nat.add(Nat.sub(b, old), old), b, start, ground.end(old, b, ab), bs)), Unit{}), way, go)
+
+# From the state as it is written down
+# ------------------------------------
+
+def Leaves.at(+y: Rt.Layout, +n: Lr.Nums, +two: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +d: Ss.Call, +m: Words(), +v: Mm.Buffers, +c: Ss.Call, +ws: Words(), +f: Nt.Fn) -> Type:
+  Sigma<&1, &1, T.Stop, e => Sigma<&1, &1, T.Stop.is(e, y, n, two, Some{d}, m, v), u => Stop.leaves(e, y, fs, oks, m, c, ws, f)>>
+
+def leaves.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +n: Lr.Nums, +two: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +d: Ss.Call, +m: Words(), +v: Mm.Buffers, +c: Ss.Call, +ws: Words(), +f: Nt.Fn, h: T.Stopped(y, n, two, fs, oks, Some{d}, m, v, c, ws, 0n, f)) -> Leaves.at(y, n, two, fs, oks, d, m, v, c, ws, f):
+  match h:
+    case Tuple{+e, Tuple{+has, goes}}:
+      (e, (has, ground(e, y, fine, n, two, d, fs, oks, m, v, c, ws, f, has, goes)))
+
+def prog.fine(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +k: Nat, h: T.Program(y, fs, k, 0n)) -> Gc.Layout.fine(y):
+  (e, _) = h
+  e
+
+# LEMMA: in the state of a stop at the call c, with the checkpoint of the call d, the collection ends as Finished says, and it leaves of the checkpoint what Left says
+def leaves(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +d: Ss.Call, +ws: Words(), +m: Words(), +v: Mm.Buffers, +links: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +f: Nt.Fn,
+  +size: Cc.Size(v, links), +prog: T.Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), 0n), h: N.Halted.memory(N.Prog{bs, n, y, top, two, ms}, q, c, Some{d}, ws, m, v)) -> Leaves.at(y, n, two, fs, oks, d, m, v, c, ws, f):
+  leaves.of(y, prog.fine(y, fs, Gc.Tree.count(Ss.Call.trees(c)), prog), n, two, fs, oks, d, m, v, c, ws, f, T.stopped(bs, n, y, top, two, ms, q, c, Some{d}, ws, m, v, links, fs, oks, 0n, f, size, prog, h))

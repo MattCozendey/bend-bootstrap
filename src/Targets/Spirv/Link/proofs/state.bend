@@ -51,6 +51,102 @@ def Counts(+m: Mm.Buffers, +b: U32, +i: Nat, +p: Nat) -> Data:
 def Arrays(+w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers) -> Data:
   K.P2(Words(Nt.Flat.ws(w), n, m, 2, 0n), Counts(m, 2, Nms.n18(), Nt.Flat.pages(w)))
 
+# The registers of the program, in the slots from 8 on. One lane has 8 of them. The runtime of a lane among others has up to 24, and the counts of pages stand in the slots 16 to 19:
+# so its registers 8 to 11 are blank, a word of which nothing is known, and no code uses them (./valid.bend)
+def Blank() -> Nt.Wd:
+  Nt.Wd.raw{Nil{}}
+
+def Blanks(k: Nat, gs: List<&2, Nt.Wd>) -> Data:
+  match k gs:
+    case 0n _:
+      Unit
+    case 1n+_ Nil{}:
+      Unit
+    case 1n+p Con{w, rest}:
+      K.P2({w == Blank() : Nt.Wd}, Blanks(p, rest))
+
+# the first k words, and then 4 blanks
+def Gap(k: Nat, gs: List<&2, Nt.Wd>) -> Data:
+  match k gs:
+    case 0n gs0:
+      Blanks(4n, gs0)
+    case 1n+_ Nil{}:
+      Unit
+    case 1n+p Con{_, rest}:
+      Gap(p, rest)
+
+def Regs(+gs: List<&2, Nt.Wd>) -> Data:
+  K.P2(Li.Le(Nv.Wds.length(gs), 24n), Gap(8n, gs))
+
+def regs.le(+gs: List<&2, Nt.Wd>, h: Regs(gs)) -> Li.Le(Nv.Wds.length(gs), 24n):
+  (l, _) = h
+  l
+
+def gap.nil(k: Nat) -> Gap(k, Nil{}):
+  match k:
+    case 0n:
+      Unit{}
+    case 1n+_:
+      Unit{}
+
+def gap.few(k: Nat, gs: List<&2, Nt.Wd>, h: Li.Le(Nv.Wds.length(gs), k)) -> Gap(k, gs):
+  match k gs h:
+    case 0n Nil{} _:
+      Unit{}
+    case 0n Con{w, rest} h0:
+      K.ff(Gap(0n, Con{w, rest}), h0)
+    case 1n+_ Nil{} _:
+      Unit{}
+    case 1n+p Con{_, rest} h0:
+      gap.few(p, rest, h0)
+
+# one lane
+def regs.one(+gs: List<&2, Nt.Wd>, +h: Li.Le(Nv.Wds.length(gs), 8n)) -> Regs(gs):
+  (K.le.trans(Nv.Wds.length(gs), 8n, 24n, h, {==}), gap.few(8n, gs, h))
+
+def gap.set(k: Nat, gs: List<&2, Nt.Wd>, i: Nat, +w: Nt.Wd, l: Li.Le(1n+i, k), h: Gap(k, gs)) -> Gap(k, Nt.Wds.set(gs, i, w)):
+  match k gs i l h:
+    case 0n gs0 i0 l0 _:
+      K.ff(Gap(0n, Nt.Wds.set(gs0, i0, w)), l0)
+    case 1n+p Nil{} 0n _ _:
+      gap.nil(p)
+    case 1n+(+p) Nil{} 1n+j l0 _:
+      gap.set(p, Nil{}, j, w, l0, gap.nil(p))
+    case 1n+_ Con{_, _} 0n _ h0:
+      h0
+    case 1n+p Con{_, rest} 1n+j l0 h0:
+      gap.set(p, rest, j, w, l0, h0)
+
+def blanks.nil(k: Nat) -> Blanks(k, Nil{}):
+  match k:
+    case 0n:
+      Unit{}
+    case 1n+_:
+      Unit{}
+
+# behind the gap. A list that ends before gets blanks up to there
+def blanks.far(k: Nat, gs: List<&2, Nt.Wd>, i: Nat, +w: Nt.Wd, l: Li.Le(k, i), h: Blanks(k, gs)) -> Blanks(k, Nt.Wds.set(gs, i, w)):
+  match k gs i l h:
+    case 0n _ _ _ _:
+      Unit{}
+    case 1n+p gs0 0n l0 _:
+      K.ff(Blanks(1n+p, Nt.Wds.set(gs0, 0n, w)), l0)
+    case 1n+(+p) Nil{} 1n+j l0 _:
+      ({==}, blanks.far(p, Nil{}, j, w, l0, blanks.nil(p)))
+    case 1n+p Con{_, rest} 1n+j l0 Tuple{e, more}:
+      (e, blanks.far(p, rest, j, w, l0, more))
+
+def gap.far(k: Nat, gs: List<&2, Nt.Wd>, i: Nat, +w: Nt.Wd, l: Li.Le(Nat.add(k, 4n), i), h: Gap(k, gs)) -> Gap(k, Nt.Wds.set(gs, i, w)):
+  match k gs i l h:
+    case 0n gs0 i0 l0 h0:
+      blanks.far(4n, gs0, i0, w, l0, h0)
+    case 1n+p gs0 0n l0 _:
+      K.ff(Gap(1n+p, Nt.Wds.set(gs0, 0n, w)), l0)
+    case 1n+(+p) Nil{} 1n+j l0 _:
+      gap.far(p, Nil{}, j, w, l0, gap.nil(p))
+    case 1n+p Con{_, rest} 1n+j l0 h0:
+      gap.far(p, rest, j, w, l0, h0)
+
 def Is(+n: Re.Nums, s: Nt.State, +m: Mm.Buffers) -> Data:
   match s:
     case Nt.State{+ws, gs, +p, _, _}:

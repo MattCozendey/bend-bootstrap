@@ -1,4 +1,5 @@
 import Base
+import ./valid.bend as Va
 import ../../../shared/proofs/fit.bend as Fit
 import ../../../../Shared/proofs/sized.bend as Sz
 import ../../../shared/proofs/word.bend as Wp
@@ -484,7 +485,7 @@ def KeepOther(t: Nat, +d: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +fp: Nat) -> Dat
 
 # Every register slot 8+i (i < 8) is unchanged (pure Data!)
 def SameRegs(+m: Mm.Buffers, +m2: Mm.Buffers) -> Data:
-  KeepBelow(8n, m, m2, 8n)
+  KeepBelow(24n, m, m2, 8n)
 
 # Every buffer-1 word is unchanged (expression evaluation never writes to heap)
 def Same1(+m: Mm.Buffers, +m2: Mm.Buffers) -> Data:
@@ -674,45 +675,45 @@ def keep.other.trans(t: Nat, +d: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.B
       (keep.other.slot.trans(Nat.is_eq(p, d), p, m, m1, m2, fp, s1, s2), keep.other.trans(p, d, m, m1, m2, fp, r1, r2))
 
 def same_regs.refl(+m: Mm.Buffers) -> SameRegs(m, m):
-  keep.refl(8n, m, 8n)
+  keep.refl(24n, m, 8n)
 
 def same_regs.trans(+m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers, r1: SameRegs(m, m1), r2: SameRegs(m1, m2)) -> SameRegs(m, m2):
-  keep.below.trans(8n, m, m1, m2, 8n, r1, r2)
+  keep.below.trans(24n, m, m1, m2, 8n, r1, r2)
 
-def same_regs.low.go(t: Nat, +vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(vs, m, m2), +ht: Li.Le(t, 8n)) ->
+def same_regs.low.go(t: Nat, +vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(vs, m, m2), +ht: Li.Le(t, 24n)) ->
   KeepBelow(t, m, m2, 8n):
   match t ht:
     case 0n _:
       Unit{}
     case 1n++i +hi:
-      +hfit = N.fits.le(Nms.n31(), Nat.add(i, 8n), Nms.n16(), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n16()}, (hi, Unit{}), {==}), {==})
+      +hfit = N.fits.le(Nms.n31(), Nat.add(i, 8n), Nms.n32(), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{24n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n32()}, (hi, Unit{}), {==}), {==})
       +hge6 = Li.le([i], [], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Unit{}, {==})
       ((Lo.other(vs, m, m2, 0, St.At(Nat.add(i, 8n)), l, St.at.far.lo(Nat.add(i, 8n), hfit, hge6)),
         Lo.other(vs, m, m2, 0, U32.add(St.At(Nat.add(i, 8n)), 1), l, St.at.far.hi(Nat.add(i, 8n), hfit, hge6))),
-       same_regs.low.go(i, vs, m, m2, l, Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.v{0n}, Li.E.k{8n}, (hi, Unit{}), {==})))
+       same_regs.low.go(i, vs, m, m2, l, Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{24n}}], Li.E.v{0n}, Li.E.k{24n}, (hi, Unit{}), {==})))
 
 def same_regs.low(+vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(vs, m, m2)) -> SameRegs(m, m2):
-  same_regs.low.go(8n, vs, m, m2, l, {==})
+  same_regs.low.go(24n, vs, m, m2, l, {==})
 
 def same_regs.put.local.go(t: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32,
-  +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool}, +hge64: Li.Le(Nms.n64(), k), +ht: Li.Le(t, 8n)) ->
+  +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool}, +hge64: Li.Le(Nms.n64(), k), +ht: Li.Le(t, 24n)) ->
   KeepBelow(t, m, m2, 8n):
   match t ht:
     case 0n _:
       Unit{}
     case 1n++i +hi:
       +r = Nat.add(i, 8n)
-      +hfit = N.fits.le(Nms.n31(), r, Nms.n16(), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n16()}, (hi, Unit{}), {==}), {==})
-      +hlt = Li.le([i, k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}, Li.Two{Li.E.k{Nms.n64()}, Li.E.v{1n}}],
+      +hfit = N.fits.le(Nms.n31(), r, Nms.n32(), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{24n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n32()}, (hi, Unit{}), {==}), {==})
+      +hlt = Li.le([i, k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{24n}}, Li.Two{Li.E.k{Nms.n64()}, Li.E.v{1n}}],
         Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}}, Li.E.v{1n}, (hi, (hge64, Unit{})), {==})
       +hne = K.lt.ne(r, k, K.le.lt(r, k, hlt))
       ((W.puts.other(m, 0, St.At(k), l0, h0, m2, 0, St.At(r), p, St.apart.at.ll(0, k, r, hk, hfit, hne), St.apart.at.hl(0, k, r, hk, hfit)),
         W.puts.other(m, 0, St.At(k), l0, h0, m2, 0, U32.add(St.At(r), 1), p, St.apart.at.lh(0, k, r, hk, hfit), St.apart.at.hh(0, k, r, hk, hfit, hne))),
-       same_regs.put.local.go(i, m, m2, k, l0, h0, p, hk, hge64, Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.v{0n}, Li.E.k{8n}, (hi, Unit{}), {==})))
+       same_regs.put.local.go(i, m, m2, k, l0, h0, p, hk, hge64, Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{24n}}], Li.E.v{0n}, Li.E.k{24n}, (hi, Unit{}), {==})))
 
 def same_regs.put.local(+m: Mm.Buffers, +m2: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32,
   +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool}, +hge64: Li.Le(Nms.n64(), k)) -> SameRegs(m, m2):
-  same_regs.put.local.go(8n, m, m2, k, l0, h0, p, hk, hge64, {==})
+  same_regs.put.local.go(24n, m, m2, k, l0, h0, p, hk, hge64, {==})
 
 def keep.low.go(t: Nat, +vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +sp: Nat, +top: Nat, +bank: Bool,
   +l: Lo.Lows(vs, m, m2), +hr: Fr.Room(m, top), +hsp: Li.Le(1n+sp, Nms.n16()), +ht: Li.Le(t, top)) ->
@@ -1058,7 +1059,7 @@ def has.same_slot(+n: Re.Nums, +w: Nt.Wd, +m: Mm.Buffers, +m2: Mm.Buffers, +b: U
 # LAW: writing (rl, rh) at any free local d >= len(vs), d < top preserves Inv and writes St.Has at d
 def inv.put.local(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +d: Nat, +w: Nt.Wd, +rl: U32, +rh: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -1077,7 +1078,7 @@ def inv.put.local(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2,
   +hge64 = Li.le([d, fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{1n}}], Li.E.k{Nms.n64()}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hge6 = Li.le([k], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (hge64, Unit{}), {==})
   +hge20 = Li.le([k], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{Nms.n20()}, Li.E.v{0n}, (hge64, Unit{}), {==})
-  +hgs_k = Li.le([Nv.Wds.length(St.State.regs(s)), k], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}, Li.Two{Li.E.k{Nms.n64()}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.v{1n}, (hgs, (hge64, Unit{})), {==})
+  +hgs_k = Li.le([Nv.Wds.length(St.State.regs(s)), k], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}, Li.Two{Li.E.k{Nms.n64()}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.v{1n}, (St.regs.le(St.State.regs(s), hgs), (hge64, Unit{})), {==})
   +hvs_k = Li.le([Nv.Wds.length(vs), d, fp], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, (hvs_d, Unit{}), {==})
   +hge_base = Li.le([Fr.Base(sp, top), fp, d], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, (Fr.fp.ge.base(sp, top, bank), Unit{}), {==})
   +hsp16 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hsp, Unit{}), {==})
@@ -1106,7 +1107,7 @@ def RefMatch(r: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +lo: U32, +hi: U3
     case Cd.Ref.reg{ridx}:
       Sigma<&2, &2, Nat, k =>
         K.P2({ridx == U32.add(8, U32.from_nat(k)) : U32},
-          K.P2(Li.Le(1n+k, 8n), W.Holds(m, 0, St.At(Nat.add(k, 8n)), lo, hi)))>
+          K.P2({Va.Reg.is_valid(k) == True{} : Bool}, W.Holds(m, 0, St.At(Nat.add(k, 8n)), lo, hi)))>
     case Cd.Ref.any{}:
       Unit
 
@@ -1201,7 +1202,7 @@ def ref.match.keep_below(r: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers
         (Equal.trans(Maybe<&2, U32>, Me.Read(m2, 1, addr), Me.Read(m, 1, addr), Some{lo}, same1.read(m, m2, addr, s1), hl),
          Equal.trans(Maybe<&2, U32>, Me.Read(m2, 1, U32.add(addr, 1)), Me.Read(m, 1, U32.add(addr, 1)), Some{hi}, same1.read(m, m2, U32.add(addr, 1), s1), hh)))))
     case Cd.Ref.reg{_} _ Tuple{+k, Tuple{ek, Tuple{+hk, hh}}}:
-      (k, (ek, (hk, holds.same_slot(m, m2, 0, Nat.add(k, 8n), lo, hi, keep.below.at(8n, k, m, m2, 8n, hk, sr), hh))))
+      (k, (ek, (hk, holds.same_slot(m, m2, 0, Nat.add(k, 8n), lo, hi, keep.below.at(24n, k, m, m2, 8n, Va.small(k, hk), sr), hh))))
     case Cd.Ref.any{} _ _:
       Unit{}
 
@@ -1211,7 +1212,7 @@ def ref.match.no_local(r: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, 
     case Cd.Ref.const{_, _} _ h0:
       h0
     case Cd.Ref.reg{_} _ Tuple{+k, Tuple{ek, Tuple{+hk, hh}}}:
-      (k, (ek, (hk, holds.same_slot(m, m2, 0, Nat.add(k, 8n), lo, hi, keep.below.at(8n, k, m, m2, 8n, hk, sr), hh))))
+      (k, (ek, (hk, holds.same_slot(m, m2, 0, Nat.add(k, 8n), lo, hi, keep.below.at(24n, k, m, m2, 8n, Va.small(k, hk), sr), hh))))
     case Cd.Ref.any{} _ _:
       Unit{}
     case Cd.Ref.local{+i} e _:
@@ -1681,11 +1682,13 @@ def TestOk(o: Nt.Test, +n: Re.Nums) -> Data:
     case _:
       Unit
 
-# Every immediate constant and test label in e is valid in the linked program
+# Every immediate constant and test label in e is valid in the linked program, and a code may read its registers
 def ExpOk(e: Nt.Exp, +n: Re.Nums) -> Data:
   match e:
     case Nt.Exp.imm{w}:
       Re.Ok(n, w)
+    case Nt.Exp.reg{+i}:
+      {Va.Reg.is_valid(i) == True{} : Bool}
     case Nt.Exp.load{x, _}:
       ExpOk(x, n)
     case Nt.Exp.field{_, x, _}:
@@ -1866,7 +1869,7 @@ def place.loc.of(+i: Nat, +ok: Bool, +rf: Cd.Ref, +w: Nt.Wd, +n: Re.Nums, +m: Mm
      (hh, (hi, (Unit{}, pick.leaves.true(ok, Cd.Ref.local{i}, {==}))))))))
 
 def place.reg.of(+i: Nat, +ok: Bool, +rf: Cd.Ref, +w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +len_vs: Nat,
-  +erf: {rf == Cd.Ref.reg{U32.add(8, U32.from_nat(i))} : Cd.Ref}, hi8: Li.Le(1n+i, 8n),
+  +erf: {rf == Cd.Ref.reg{U32.add(8, U32.from_nat(i))} : Cd.Ref}, hi8: {Va.Reg.is_valid(i) == True{} : Bool},
   has: St.Has(n, w, m, 0, Nat.add(i, 8n))) ->
   Sigma<&2, &2, U32, lo => Sigma<&2, &2, U32, hi =>
     K.P2(Re.Is(n, w, lo, hi),
@@ -1929,7 +1932,7 @@ def exp.place.match(e: Nt.Exp, +ok: Bool, +rf: Cd.Ref, +w: Nt.Wd,
   +n: Re.Nums, +top: Nat, +two: U32,
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hok: ExpOk(e, n),
   ep: {Cd.Exp.place(e, ok) == Some{rf} : Maybe<&2, Cd.Ref>},
   ev: {Nt.Exp.run(e, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>},
@@ -1954,11 +1957,10 @@ def exp.place.match(e: Nt.Exp, +ok: Bool, +rf: Cd.Ref, +w: Nt.Wd,
         ((%ew : Re.Is(n, _, Re.Lo(n, Cd.Wd.ref(w0)), Re.Hi(n, Cd.Wd.ref(w0))); ok.is.whole(n, w0, hok0)),
          (%Equal.sym(Cd.Ref, rf, Cd.Wd.ref(w0), erf) : K.P2(RefMatch(_, n, m, fp, Re.Lo(n, Cd.Wd.ref(w0)), Re.Hi(n, Cd.Wd.ref(w0))), K.P2(RefBound(_, Nv.Wds.length(vs)), K.P2(NotAny(_), Bool.pick(Data, ok, Unit, {Cd.Ref.leaves(_) == True{} : Bool}))));
           (wd.ref.match(n, w0, m, fp), (wd.ref.bound(w0, Nv.Wds.length(vs)), (wd.ref.not_any(w0), pick.leaves.true(ok, Cd.Wd.ref(w0), wd.ref.leaves(w0)))))))))
-    case Nt.Exp.reg{+i} _ ep0 ev0 Tuple{_, Tuple{_, Tuple{Tuple{hreg, _}, _}}}:
+    case Nt.Exp.reg{+i} hi8 ep0 ev0 Tuple{_, Tuple{_, Tuple{Tuple{hreg, _}, _}}}:
       +fp = Fr.Fp(Fr.Depth(cs), top, bank)
       +erf = Equal.sym(Cd.Ref, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, rf, K.some.inj(Cd.Ref, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, rf, ep0))
       +elg = Equal.trans(Maybe<&2, Nt.Wd>, List.get(&2, Nt.Wd, gs, i), Nt.Wds.get(gs, i), Some{w}, Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(gs, i), List.get(&2, Nt.Wd, gs, i), Rf.wds.get.eq(gs, i)), ev0)
-      +hi8 = K.le.trans(1n+i, Nv.Wds.length(gs), 8n, get.lt.len(gs, i, w, elg), hgs)
       place.reg.of(i, ok, rf, w, n, m, fp, Nv.Wds.length(vs), erf, hi8,
         St.word.get(gs, i, n, m, 0, 8n, w, hreg, elg))
     case Nt.Exp.load{+x, +i} _ ep0 ev0 hinv0:
@@ -2184,7 +2186,7 @@ def give.step.exact(+op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out,
   +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -2214,7 +2216,7 @@ def give.step(+op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out,
   +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -2321,7 +2323,7 @@ def go.step(+k_tgt: U32, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
   +htop: Li.Le(1n, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -2522,7 +2524,7 @@ def test.step(+to: TestOp, +x: Cd.Ref, +y: Cd.Ref, +k_tgt: U32, +r: Cd.Out, +res
   +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
   +htop: Li.Le(1n, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -2680,7 +2682,7 @@ def block.ins.tail(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +e: U32, +d: Cd.Word32, +r
 def steps.put(ss: List<&2, Cd.Step>, +h: U32, +k_tgt: U32, +r: Cd.Out, +res: Bool,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
   +htop: Li.Le(1n, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -3134,7 +3136,7 @@ def calc.budget.le4(c: Cd.Calc) -> Li.Le(Calc.budget(c), 4n):
 def calc.put(c: Cd.Calc, +d: Nat, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +cfg: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -3957,7 +3959,7 @@ def field.put.ptr.case(sp0: Nt.Special, +i: Nat, +xr: Cd.Ref, +d: Nat, +r: Cd.Ou
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +k0: Re.Bs(), +cm: Nat, +dd: Bool, +a: Nat, +u: Bool, +w: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -3994,7 +3996,7 @@ def field.put.nat(+k: Re.Bs(), i: Nat, +p: Nat, +xr: Cd.Ref, +d: Nat, +r: Cd.Out
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -4031,7 +4033,7 @@ def field.put.wcon(+k: Re.Bs(), i: Nat, +p: Nat, +b: Bool, +t: Word(p), +xr: Cd.
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -4091,7 +4093,7 @@ def field.put.u32(+k: Re.Bs(), i: Nat, +w0: Word(Nms.n32()), +xr: Cd.Ref, +d: Na
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -4130,7 +4132,7 @@ def field.put.of(+k: Re.Bs(), +i: Nat, +xr: Cd.Ref, +d: Nat, +r: Cd.Out,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   xw: Nt.Wd, +w: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -4812,7 +4814,7 @@ def byte.put(+xr: Cd.Ref, +yr: Cd.Ref, +d: Nat, +r: Cd.Out,
   +xw: Nt.Wd, +yw: Nt.Wd, +w: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +mgs: List<&2, Maybe<&2, Nat>>, +mxs: Md.Bytes(), +mqs: Md.Bytes(), +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hd: Li.Le(1n+d, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -5105,7 +5107,7 @@ def need.of_put.go(mp: Maybe<&2, Cd.Ref>, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +ew: Nt.Wd, +budget: Nat, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
   +htop_o: Li.Le(Out.top(Cd.Exp.need(e, ok, t, r)), top),
@@ -5141,7 +5143,7 @@ def need.of_put(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +ew: Nt.Wd, +budget: Nat, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
   +htop_o: Li.Le(Out.top(Cd.Exp.need(e, ok, t, r)), top),
@@ -5278,7 +5280,7 @@ def exp.if.some(+o: Nt.Test, mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +ma: Ma
 def exp.put.place_move(+rf: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +ht_top: Li.Le(t, top),
   +hd: Li.Le(1n+d, top),
@@ -5328,7 +5330,7 @@ def exp.put.load.need(+x: Nt.Exp, +i: Nat, +d: Nat, +t: Nat, +r: Cd.Out,
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
@@ -5362,7 +5364,7 @@ def exp.put.load.case(mp: Maybe<&2, Cd.Ref>, +x: Nt.Exp, +i: Nat, +d: Nat, +t: N
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
@@ -5422,7 +5424,7 @@ def exp.put.field.of(+k: Re.Bs(), +x: Nt.Exp, +i: Nat, +d: Nat, +t: Nat, +r: Cd.
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
@@ -5457,7 +5459,7 @@ def exp.put.byte.of(+x: Nt.Exp, +y: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
@@ -5521,7 +5523,7 @@ def exp.put.op.of(+op: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.O
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
@@ -5587,7 +5589,7 @@ def exp.put.op.of(+op: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.O
 def exp.put.if.peel_true(+a: Nt.Exp, +b: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +pc_h: U32,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +ht_top: Li.Le(t, top),
   +hd: Li.Le(1n+d, top),
@@ -5622,7 +5624,7 @@ def exp.put.if.peel_false(+b: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +pc_m: U32,
 def exp.put.if.branch(res: Bool, +ss: List<&2, Cd.Step>, +a: Nt.Exp, +b: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +ht_top: Li.Le(t, top),
   +hd: Li.Le(1n+d, top),
@@ -5697,7 +5699,7 @@ def exp.put.if.of(+op: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +b: Nt.Exp, 
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
@@ -5796,7 +5798,7 @@ def exp.put(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Nv.Wds.length(vs), d),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
@@ -5920,7 +5922,7 @@ def exp.need(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_t: Li.Le(Nv.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
   +htop_o: Li.Le(Out.top(Cd.Exp.need(e, ok, t, r)), top),

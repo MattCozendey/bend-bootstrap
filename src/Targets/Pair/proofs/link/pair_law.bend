@@ -15,6 +15,7 @@ import ../../nest.bend as Ne
 import ./inv.bend as I
 import ./rows.bend as R
 import ./pair_state.bend as Ps
+import ./pair_sight.bend as Sh
 
 # no trace is known, so no step must come far
 def free() -> Ro.Due:
@@ -83,6 +84,18 @@ def fix(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +t: Ro.Talk, +l: L.Link, h: Ne.H
     case Ne.Heap{names, b}:
       R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, b}
 
+# what role one sees (pair_sight.bend), when it is the main of a main pair
+def Eyes(b: Bool, +l: L.Link) -> Data:
+  match b:
+    case True{}:
+      Sh.Sight(l)
+    case False{}:
+      Unit
+
+# the pair between two steps
+def Begin(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk) -> Type:
+  Ps.Start(f, a, b) & Eyes(R.Fix.main(f), R.Fix.l0(f))
+
 # x is right after the talk t. tp: at most so many steps of the first role are left. k: the steps of a role that runs, n: of one that waits. Is: Start or Mid of pair_state.bend
 def Stands(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
@@ -102,7 +115,7 @@ def Law(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~r
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
   ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach) -> Type:
   @+n: Nat -> @+r: Ro.Run -> @+main: Bool -> @+dues: Ps.Dues -> @+ns: Bo.Names -> @+x: Ne.Both<A, B> -> @+t: Ro.Talk -> @+f: Nat -> @+live: H.Live -> @+mapped: Bool -> @+ss: List<&2, Ro.Say<T.Bytes()>> -> @+u: Ro.Talk -> @+cs: List<&2, Ro.Claim> ->
-    Ps.Covers(dues) -> Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), 1n+n, 1n+n, None{}, r, main, dues, ns, x, t) ->
+    Ps.Covers(dues) -> Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Begin(w, a, b), 1n+n, 1n+n, None{}, r, main, dues, ns, x, t) ->
     {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>} -> Ro.Claims.hold(r, cs) -> Ro.Due.is_met(Ps.Dues.all(dues), f, Ro.size(Ro.Says.bytes(ss))) ->
     Ro.Pulse.is_right(~Ne.Both<A, B>, ~Ne.Both.read(~A, ~B), Ne.Both.drive(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, live, mapped, f, x, Ro.Says.bytes(ss)), r, main, Ps.Dues.all(dues), ns, u,
-      y => v => Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), n, n, None{}, r, main, dues, ns, y, v))
+      y => v => Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Begin(w, a, b), n, n, None{}, r, main, dues, ns, y, v))

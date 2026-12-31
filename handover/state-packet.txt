@@ -1,3 +1,27 @@
+THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
+  done  Build/proofs/lanes_owner_start.bend: Owner.start in each mode as one law on the state (Law, by starts); 1522 of 1522 defs. End says which way it went, End.sets which variables, End.words which words may change.
+        Machine/proofs/near.bend: that each other word stays, as a fact that one can use often (Near, kept); 992. Machine/proofs/owner_wishes.bend: Y.Last with pieces (Wishes and Early in one run); 478
+        generators: handover/scripts/gen/mk_owner_wishes.py, mk_lanes_asks.py, mk_lanes_owner_start.py
+        Build/proofs/lanes_owner_pass.bend: the pass from the stage 9 to the end of Owner.start, in each mode (Law, by decides); 2015
+        Machine/proofs/owner_rest.bend: when the board gives nothing, Rest is Last (rests), and a lane that asked the host again is done (waits); 666
+        all judged on wip/lanesbase 2134c381, small books
+  THE RUN IS DONE: Build/proofs/lanes_owner_done.bend (Law, by done), 2742 of 2742 defs: the whole pass, from the stage 9 to its end, in each mode, with the offers that the lane gives, Lates and Top. Its parts:
+        Build/proofs/lanes_first_writes.bend 1039 (writes in the first slice leave the boards of all lanes), Machine/proofs/owner_gives.bend 1497 (Work.start), Machine/proofs/owner_marks.bend 372, Build/proofs/lanes_owner_work.bend 1172, Build/proofs/lanes_owner_last.bend 1454
+        Build/proofs/lanes_owner_real.bend 3020: all premises hold together on the memory of lanes_real_offer.bend. There the board of the first lane has no new offer; the case that it marks offers is not shown on a memory with all premises
+        generators: mk_lanes_owner_last.py, mk_lanes_owner_done.py, mk_lanes_owner_real.py. Three false variants of the statements are refused, as they must be
+  next  THE STATE: from Decides to Saved (lanes_lane.bend of wip/simrow). (1) the premises of lanes_owner_done from Decides and N.Within. (2) Works, Over from its Goal: Knows, Watches. (3) Open after Save.code: the clauses of N stay when the words of
+        Lo.End.words, the marks and the two words of Top change. simrow has such lemmas for the end of a lane (lanes_still*.bend): copy them with other lists of words. Its clauses are in the base since 3fad10b3.
+  found Decides missed a clause: the variables of Group.start (Fail 0 ..); repaired by simrow (d42c1d5b). In Mode.asked the state says nothing of At.many and At.less, which the real Went needs; the supervisor has it.
+
+Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.
+  Machine/proofs/owner_asked.bend  the run of all of Owner.start on 12 words (start); 10994 of 10994 defs
+  Build/proofs/lanes_asks.bend     the state (Law, proven by asks); 1334 of 1334 defs. How: there is memory (fits), or for smaller or fewer pieces (less), or it asks for those (again), or none are left (off)
+  Both are written by handover/scripts/gen/mk_owner_asked.py and mk_lanes_asks.py (from the repo root).
+  Judge: handover/tools/ask2.sh Targets/Spirv/Build/proofs/lanes_asks (10 seconds). tools/check.ts makes no book of the files of Build/proofs/lanes_*.
+  All premises hold together on a written memory (two 8, 120 pages, 3 pieces of class 3): tried, not kept.
+  Not in src/main.bend, as lanes_starts.bend is not.
+  At the base 4f8f42c5 (merged): pieces 1017, owner_start 1120, lanes_starts 1348, owner_asked 522, lanes_asks 1334 defs, 0 refused.
+
 SECOND SESSION ON THE LINK (branch wip/packet2): L4 is done. L3 (Link.told) belongs to the session on wip/link3.
 
 L4: THE LAW IS says_law.bend (Law), PROVEN BY says.bend (says). All files are in src/Targets/Pair/proofs/link.

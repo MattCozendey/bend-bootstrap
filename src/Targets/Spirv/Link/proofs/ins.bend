@@ -1,4 +1,5 @@
 import Base
+import ./valid.bend as Va
 import ../../../../Shared/proofs/max.bend as Mx
 import ../../../shared/outcome.bend as Oc
 import ../../../../Shared/proofs/kit.bend as K
@@ -440,7 +441,7 @@ def EnvOk(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat) -> Data:
 def CodeOk(+ev: Env, +c: Nt.Ins, +r: Cd.Out, +vs: List<&2, Nt.Wd>, +m: Mm.Buffers, +pc: U32, +kc: U32, +d: Nat) -> Data:
   +t = Nv.Wds.length(vs)
   +out = Cd.Ins.code(c, t, r)
-  K.P2({Nt.Ins.is_valid(c, t, Env.fs(ev), Env.ds(ev), d) == True{} : Bool},
+  K.P2({Va.Ins.is_valid(c, t, Env.fs(ev), Env.ds(ev), d) == True{} : Bool},
     K.P2(Li.Le(t, Env.top(ev)),
       K.P2(BTop(ev, out),
         K.P2(Iwo(ev, out),
@@ -470,12 +471,12 @@ def post.snoc(+ev: Env, +d_ins: Nt.Ins, +r: Cd.Out, +vs: List<&2, Nt.Wd>, +w: Nt
 
 def code_ok.snoc(+ev: Env, +d_ins: Nt.Ins, +r: Cd.Out, +vs: List<&2, Nt.Wd>, +w: Nt.Wd,
   +m: Mm.Buffers, +pc: U32, +kc: U32, +d: Nat,
-  +hvd: {Nt.Ins.is_valid(d_ins, 1n+Nv.Wds.length(vs), Env.fs(ev), Env.ds(ev), d) == True{} : Bool},
+  +hvd: {Va.Ins.is_valid(d_ins, 1n+Nv.Wds.length(vs), Env.fs(ev), Env.ds(ev), d) == True{} : Bool},
   pc0: PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w), m, pc, kc)) ->
   CodeOk(ev, d_ins, r, Nt.Wds.snoc(vs, w), m, pc, kc, d):
-  +hvd2 : {Nt.Ins.is_valid(d_ins, Nv.Wds.length(Nt.Wds.snoc(vs, w)), Env.fs(ev), Env.ds(ev), d) == True{} : Bool} =
+  +hvd2 : {Va.Ins.is_valid(d_ins, Nv.Wds.length(Nt.Wds.snoc(vs, w)), Env.fs(ev), Env.ds(ev), d) == True{} : Bool} =
     (%Equal.sym(Nat, Nv.Wds.length(Nt.Wds.snoc(vs, w)), 1n+Nv.Wds.length(vs), Ct.snoc.len(vs, w)) :
-      {Nt.Ins.is_valid(d_ins, _, Env.fs(ev), Env.ds(ev), d) == True{} : Bool}; hvd)
+      {Va.Ins.is_valid(d_ins, _, Env.fs(ev), Env.ds(ev), d) == True{} : Bool}; hvd)
   (hvd2, pc0)
 
 def ExecRet(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +oks: List<&2, Bool>) -> Type:
@@ -687,7 +688,7 @@ def with.prog_lead(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +b
   lu: K.P2({f0 == f : Nt.Fn}, Is.ProgBody(Env.fs(ev), Env.ds(ev), Env.top(ev), Env.n(Env.at(ev, f)), m, f, ar, body)),
   k: @+at_f: U32 -> Re.Place.at(Env.n(ev), f, at_f) ->
     {Nat.is_lt(ar, Nt.Fun.limit()) == True{} : Bool} ->
-    {Nt.Ins.is_valid(body, ar, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool} ->
+    {Va.Ins.is_valid(body, ar, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool} ->
     BTop(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
     Iwo(Env.at(ev, f), Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
     F.At(m, 3, at_f, U32.from_nat(ar)) -> @+to: U32 -> Ly.Lead(f, m, at_f, to) ->
@@ -700,7 +701,7 @@ def with.prog_body(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +b
   lu: K.P2({f0 == f : Nt.Fn}, Is.ProgBody(Env.fs(ev), Env.ds(ev), Env.top(ev), Env.n(Env.at(ev, f)), m, f, ar, body)),
   k: @+at_f: U32 -> Re.Place.at(Env.n(ev), f, at_f) ->
     {Nat.is_lt(ar, Nt.Fun.limit()) == True{} : Bool} ->
-    {Nt.Ins.is_valid(body, ar, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool} ->
+    {Va.Ins.is_valid(body, ar, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool} ->
     BTop(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
     Iwo(Env.at(ev, f), Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
     F.At(m, 3, at_f, U32.from_nat(ar)) ->
@@ -711,14 +712,14 @@ def with.prog_body(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +b
 def prog_body.code_ok(+ev: Env, +m: Mm.Buffers, +m1: Mm.Buffers, +f: Nt.Fn, +ar: Nat, +body: Nt.Ins,
   +at_f: U32, +ws_args: List<&2, Nt.Wd>,
   +s3: Bl.Same3(m, m1), +ear: {ar == Nv.Wds.length(ws_args) : Nat},
-  +hvi: {Nt.Ins.is_valid(body, ar, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool},
+  +hvi: {Va.Ins.is_valid(body, ar, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool},
   +htop: BTop(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})),
   +hiw: Iwo(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})),
   +hb: Blk(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(body, ar, at_f))) ->
   CodeOk(ev, body, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ws_args, m1, U32.add(at_f, 1), ProgBodyKc(body, Nv.Wds.length(ws_args), at_f), Nt.Fn.depth(f, Env.ds(ev))):
   +n_a = Nv.Wds.length(ws_args)
-  +hvi2 : {Nt.Ins.is_valid(body, n_a, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool} =
-    (%ear : {Nt.Ins.is_valid(body, _, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool}; hvi)
+  +hvi2 : {Va.Ins.is_valid(body, n_a, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool} =
+    (%ear : {Va.Ins.is_valid(body, _, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool}; hvi)
   +htop2 : BTop(ev, Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}})) =
     (%ear : BTop(ev, Cd.Ins.code(body, _, Cd.Out{0, _, Nil{}})); htop)
   +hiw2 : Iwo(ev, Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}})) =
@@ -1490,7 +1491,7 @@ def GoTail(+p: Nat, +ev: Env, +cl: Cal, +bank: Bool, +st: St, +mc: Mch) -> Type:
 def exec.let.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Exp.put(e, Nv.Wds.length(vs), Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hiw: Iwo(ev, Cd.Exp.put(e, Nv.Wds.length(vs), Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
@@ -1586,7 +1587,7 @@ def exec.if.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.
   +evx: {ExpRun(x, vs, st) == Some{xw} : Maybe<&2, Nt.Wd>}, +evy: {ExpRun(y, vs, st) == Some{yw} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Va.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool}, +hvy: {Va.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -1621,7 +1622,7 @@ def exec.if.of(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test
   emx: {ExpRun(x, vs, st) == mx : Maybe<&2, Nt.Wd>}, emy: {ExpRun(y, vs, st) == my : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Va.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool}, +hvy: {Va.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -1658,7 +1659,7 @@ def exec.cell.ok(ok: Bool, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins
   +evws: {ExpsRun(es, vs, St{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg}) == Some{vals} : Maybe<&2, List<&2, Nt.Wd>>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
-  +hv: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hv: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi: SI(ev, cl, bank, vs, St{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg}, Mch.m(mc)),
   hb: Blk(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), Mch.m(mc), pc, kc),
@@ -1721,7 +1722,7 @@ def exec.cell.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +nf: Nat, +ct: Nt.Cell, +es: L
   +emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
-  +hv: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hv: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), Mch.m(mc), pc, kc),
@@ -1769,7 +1770,7 @@ def exec.store.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: N
   +eve: {ExpRun(e, vs, st) == Some{ew} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -1830,7 +1831,7 @@ def exec.store.e(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp
   +eva: {ExpRun(a, vs, st) == Some{aw} : Maybe<&2, Nt.Wd>}, +eplus: {Nt.Wd.plus(Some{aw}, i) == Some{b} : Maybe<&2, Nat>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -1858,7 +1859,7 @@ def exec.store.plus(mp: Maybe<&2, Nat>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Ex
   emp: {Nt.Wd.plus(Some{aw}, i) == mp : Maybe<&2, Nat>}, +eva: {ExpRun(a, vs, st) == Some{aw} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -1883,7 +1884,7 @@ def exec.store.of(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Ex
   ema: {ExpRun(a, vs, st) == ma : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -1905,9 +1906,9 @@ def exec.store.of(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Ex
 def exec.set.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +i: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
-  +hi8: Li.Le(1n+i, 8n), +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +hi8: {Va.Reg.is_valid(i) == True{} : Bool}, +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -1965,9 +1966,9 @@ def exec.put.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: 
   +eraw: {Nt.Raw.put(j, Nt.Mem.get(St.ws(st), b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvx: {Va.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2050,9 +2051,9 @@ def exec.put.raw(mr: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.
   +eve: {ExpRun(e, vs, st) == Some{Nt.Wd.word{8n, byte}} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvx: {Va.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2086,9 +2087,9 @@ def exec.put.e(pl: Nt.Place, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_in
   +evx: {ExpRun(x, vs, st) == Some{Nt.Wd.num{off}} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvx: {Va.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2115,9 +2116,9 @@ def exec.put.of(+nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r
     {Nt.Wd.place(ExpRun(a, vs, st), ExpRun(x, vs, st)) == None{} : Maybe<&2, Nt.Place>}>,
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvx: {Va.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2191,7 +2192,7 @@ def exec.grow.step(is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.O
   +eve: {ExpRun(e, vs, st) == Some{Nt.Wd.num{xv}} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2231,7 +2232,7 @@ def exec.grow.of(+is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Ou
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2255,7 +2256,7 @@ def exec.flat_get.ok(ok: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +eve: {ExpRun(e, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2305,7 +2306,7 @@ def exec.flat_get.of(+nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2333,7 +2334,7 @@ def exec.flat_set.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins,
   +eve: {ExpRun(e, vs, st) == Some{ew} : Maybe<&2, Nt.Wd>}, +eva: {ExpRun(a, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2390,7 +2391,7 @@ def exec.flat_set.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_
   +eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2429,7 +2430,7 @@ def exec.ret.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +r: Cd.Out,
   eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.ret{e}, Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.ret{e}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.ret{e}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2474,7 +2475,7 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
   +hfind: {Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}) == Some{Nt.Fun{f0, ar, body_f}} : Maybe<&2, Nt.Fun>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
@@ -2574,7 +2575,7 @@ def exec.call.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
@@ -2605,7 +2606,7 @@ def exec.call.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +u: Nat, +es: List<&2
   emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
@@ -2633,7 +2634,7 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
   +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(Mch.m(mc), m_t),
   +et_st: {TestRun(o, x, y, vs, st) == Some{True{}} : Maybe<&2, Bool>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
   +ht_h0: BTop(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hiw_h0: Iwo(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi_t: SI(ev, cl, bank, vs, st, m_t),
@@ -2717,7 +2718,7 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +hfind: {Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}) == Some{Nt.Fun{f0, ar, body_f}} : Maybe<&2, Nt.Fun>},
   +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
   +ht_m0: BTop(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hiw_m0: Iwo(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
@@ -2841,7 +2842,7 @@ def exec.fix.false.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +o: Nt.Test, +x: Nt.Exp,
   +ef_st: {TestRun(o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
   +ht_m0: BTop(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hiw_m0: Iwo(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
@@ -2875,7 +2876,7 @@ def exec.fix.false.exps(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +o: Nt.Test, +
   +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(Mch.m(mc), m_t),
   +ef_st: {TestRun(o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>},
   +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
   +ht_m0: BTop(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hiw_m0: Iwo(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
@@ -2914,7 +2915,7 @@ def exec.fix.branch(res: Bool, nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a:
   +evx: {ExpRun(x, vs, st) == Some{xw} : Maybe<&2, Nt.Wd>}, +evy: {ExpRun(y, vs, st) == Some{yw} : Maybe<&2, Nt.Wd>},
   +evt: {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
-  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
   +ht_h0: BTop(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hiw_h0: Iwo(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   st5: Step5R(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), ev, cl, bank, vs, st,
@@ -2950,8 +2951,8 @@ def exec.fix.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt
   +evx: {ExpRun(x, vs, st) == Some{xw} : Maybe<&2, Nt.Wd>}, +evy: {ExpRun(y, vs, st) == Some{yw} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
-  +hvy: {Nt.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool}, +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Va.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvy: {Va.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool}, +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -2985,8 +2986,8 @@ def exec.fix.of(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Tes
   emx: {ExpRun(x, vs, st) == mx : Maybe<&2, Nt.Wd>}, emy: {ExpRun(y, vs, st) == my : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
-  +hvy: {Nt.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool}, +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Va.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvy: {Va.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool}, +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hb: Blk(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
@@ -3016,7 +3017,7 @@ def exec.jump.arity(ok: Bool, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.
   +hfind: {Nt.Fun.find(Env.fs(ev), f) == Some{Nt.Fun{f0, ar, body_f}} : Maybe<&2, Nt.Fun>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_le: {Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
@@ -3093,7 +3094,7 @@ def exec.jump.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.E
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_le: {Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
@@ -3119,7 +3120,7 @@ def exec.jump.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +f: Nt.Fn, +es: List<
   emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_le: {Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
@@ -3163,8 +3164,8 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
   +hfind: {Nt.Fun.find(Env.fs(ev), g) == Some{Nt.Fun{f0, ar, body_g}} : Maybe<&2, Nt.Fun>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hany: {Nt.Fun.any_takes(Env.fs(ev), List.length(&2, Nt.Exp, es)) == True{} : Bool},
   +hd14: {Nat.is_le(Nt.Call.limit(), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
@@ -3272,8 +3273,8 @@ def exec.goto.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.
   +eve: {ExpRun(e, vs, st) == Some{wg} : Maybe<&2, Nt.Wd>}, +efn: {Nt.Wd.fn(wg) == Some{g} : Maybe<&2, Nt.Fn>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hany: {Nt.Fun.any_takes(Env.fs(ev), List.length(&2, Nt.Exp, es)) == True{} : Bool},
   +hd14: {Nat.is_le(Nt.Call.limit(), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
@@ -3300,8 +3301,8 @@ def exec.goto.fn(mg: Maybe<&2, Nt.Fn>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp
   +eve: {ExpRun(e, vs, st) == Some{wg} : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hany: {Nt.Fun.any_takes(Env.fs(ev), List.length(&2, Nt.Exp, es)) == True{} : Bool},
   +hd14: {Nat.is_le(Nt.Call.limit(), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
@@ -3331,8 +3332,8 @@ def exec.goto.of(mws: Maybe<&2, List<&2, Nt.Wd>>, me: Maybe<&2, Nt.Wd>, +p: Nat,
   emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>}, eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
   +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
-  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
-  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hany: {Nt.Fun.any_takes(Env.fs(ev), List.length(&2, Nt.Exp, es)) == True{} : Bool},
   +hd14: {Nat.is_le(Nt.Call.limit(), d) == True{} : Bool},
   +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
@@ -3378,8 +3379,8 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.let{+e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hve = K.and.l(Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.let.of(ExpRun(e, vs, st), nf0, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hve, hvs_top, htop0, hiw0, hsi, hb0, at,
         +w => +st2 => +k1 => +m1 => +pc1 => +kc1 => +gs1 => +s3 => pc0 => hsi1 => at1 =>
@@ -3388,14 +3389,14 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.if{+o, +x, +y, +h_ins, +m_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), Nt.Ins.is_valid(m_ins, t, fs, Env.ds(ev), d), hvi0)
-      +hvm = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), Nt.Ins.is_valid(m_ins, t, fs, Env.ds(ev), d), hvi0)
-      +v2 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t), Nt.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), v1)
-      +hvh = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t), Nt.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), v1)
-      +v3 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(y, t), v2)
-      +hvy = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(y, t), v2)
-      +hvo = K.and.l(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, t), v3)
-      +hvx = K.and.r(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, t), v3)
+      +v1 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), Va.Ins.is_valid(m_ins, t, fs, Env.ds(ev), d), hvi0)
+      +hvm = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), Va.Ins.is_valid(m_ins, t, fs, Env.ds(ev), d), hvi0)
+      +v2 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t), Va.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), v1)
+      +hvh = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t), Va.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), v1)
+      +v3 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t), Va.Exp.is_valid(y, t), v2)
+      +hvy = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t), Va.Exp.is_valid(y, t), v2)
+      +hvo = K.and.l(Nt.Test.is_valid(o), Va.Exp.is_valid(x, t), v3)
+      +hvx = K.and.r(Nt.Test.is_valid(o), Va.Exp.is_valid(x, t), v3)
       exec.if.of(ExpRun(x, vs, st), ExpRun(y, vs, st), nf0, o, x, y, h_ins, m_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, {==}, eo, hvs_top, htop0, hvo, hvx, hvy, hiw0, hsi, hb0, at,
         +st2 => +k1 => +m1 => +pc1 => +kc1 => +s3 => po => hsi1 => at1 =>
@@ -3407,8 +3408,8 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.cell{+ct, +es, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +hves = K.and.l(Nt.Exp.all_valid(es, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.all_valid(es, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hves = K.and.l(Va.Exp.all_valid(es, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.all_valid(es, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.cell.of(ExpsRun(es, vs, st), nf0, ct, es, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hves, hiw0, hsi, hb0, at,
         +w => +st2 => +k1 => +m1 => +pc1 => +kc1 => +gs1 => +s3 => pc0 => hsi1 => at1 =>
@@ -3417,10 +3418,10 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.store{+a, +i, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
-      +hva = K.and.l(Nt.Exp.is_valid(a, t), Nt.Exp.is_valid(e, t), v1)
-      +hve = K.and.r(Nt.Exp.is_valid(a, t), Nt.Exp.is_valid(e, t), v1)
+      +v1 = K.and.l(Va.Exp.is_valid(a, t) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.is_valid(a, t) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
+      +hva = K.and.l(Va.Exp.is_valid(a, t), Va.Exp.is_valid(e, t), v1)
+      +hve = K.and.r(Va.Exp.is_valid(a, t), Va.Exp.is_valid(e, t), v1)
       exec.store.of(ExpRun(a, vs, st), nf0, a, i, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hva, hve, hiw0, hsi, hb0, at,
         +st2 => +k1 => +m1 => +pc1 => +kc1 => +s3 => po => hsi1 => at1 =>
@@ -3429,10 +3430,10 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.set{+i, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
-      +hi8 = K.lt.le(i, 8n, K.and.l(Nat.is_lt(i, 8n), Nt.Exp.is_valid(e, t), v1))
-      +hve = K.and.r(Nat.is_lt(i, 8n), Nt.Exp.is_valid(e, t), v1)
+      +v1 = K.and.l(Va.Reg.is_valid(i) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Reg.is_valid(i) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
+      +hi8 = K.and.l(Va.Reg.is_valid(i), Va.Exp.is_valid(e, t), v1)
+      +hve = K.and.r(Va.Reg.is_valid(i), Va.Exp.is_valid(e, t), v1)
       exec.set.of(ExpRun(e, vs, st), nf0, i, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, hi8, eo, hvs_top, htop0, hve, hiw0, hsi, hb0, at,
         +st2 => +k1 => +m1 => +pc1 => +kc1 => +s3 => po => hsi1 => at1 =>
@@ -3441,12 +3442,12 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.put{+a, +x, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
-      +v2 = K.and.l(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(e, t), v1)
-      +hve = K.and.r(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(e, t), v1)
-      +hva = K.and.l(Nt.Exp.is_valid(a, t), Nt.Exp.is_valid(x, t), v2)
-      +hvx = K.and.r(Nt.Exp.is_valid(a, t), Nt.Exp.is_valid(x, t), v2)
+      +v1 = K.and.l(Va.Exp.is_valid(a, t) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.is_valid(a, t) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
+      +v2 = K.and.l(Va.Exp.is_valid(a, t) && Va.Exp.is_valid(x, t), Va.Exp.is_valid(e, t), v1)
+      +hve = K.and.r(Va.Exp.is_valid(a, t) && Va.Exp.is_valid(x, t), Va.Exp.is_valid(e, t), v1)
+      +hva = K.and.l(Va.Exp.is_valid(a, t), Va.Exp.is_valid(x, t), v2)
+      +hvx = K.and.r(Va.Exp.is_valid(a, t), Va.Exp.is_valid(x, t), v2)
       exec.put.of(nf0, a, x, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         wd.place.split(ExpRun(a, vs, st), ExpRun(x, vs, st)), eo, hvs_top, htop0, hva, hvx, hve, hiw0, hsi, hb0, at,
         +st2 => +k1 => +m1 => +pc1 => +kc1 => +s3 => po => hsi1 => at1 =>
@@ -3455,8 +3456,8 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.grow{+e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hve = K.and.l(Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.grow.of(False{}, nf0, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         eo, hvs_top, htop0, hve, hiw0, hsi, hb0, at,
         +w => +st2 => +k1 => +m1 => +pc1 => +kc1 => +gs1 => +s3 => pc0 => hsi1 => at1 =>
@@ -3465,8 +3466,8 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.flat_get{+e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hve = K.and.l(Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.flat_get.of(nf0, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         eo, hvs_top, htop0, hve, hiw0, hsi, hb0, at,
         +w => +st2 => +k1 => +m1 => +pc1 => +kc1 => +gs1 => +s3 => pc0 => hsi1 => at1 =>
@@ -3475,10 +3476,10 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.flat_set{+a, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
-      +hva = K.and.l(Nt.Exp.is_valid(a, t), Nt.Exp.is_valid(e, t), v1)
-      +hve = K.and.r(Nt.Exp.is_valid(a, t), Nt.Exp.is_valid(e, t), v1)
+      +v1 = K.and.l(Va.Exp.is_valid(a, t) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.is_valid(a, t) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
+      +hva = K.and.l(Va.Exp.is_valid(a, t), Va.Exp.is_valid(e, t), v1)
+      +hve = K.and.r(Va.Exp.is_valid(a, t), Va.Exp.is_valid(e, t), v1)
       exec.flat_set.of(ExpRun(e, vs, st), nf0, a, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hva, hve, hiw0, hsi, hb0, at,
         +st2 => +k1 => +m1 => +pc1 => +kc1 => +s3 => po => hsi1 => at1 =>
@@ -3487,8 +3488,8 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case +nf0 Nt.Ins.flat_grow{+e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hve = K.and.l(Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.is_valid(e, t), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.grow.of(True{}, nf0, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         eo, hvs_top, htop0, hve, hiw0, hsi, hb0, at,
         +w => +st2 => +k1 => +m1 => +pc1 => +kc1 => +gs1 => +s3 => pc0 => hsi1 => at1 =>
@@ -3504,10 +3505,10 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case 1n++p Nt.Ins.call{+u, +es, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hves = K.and.l(Nt.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
-      +hcv = K.and.r(Nt.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
+      +v1 = K.and.l(Va.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hves = K.and.l(Va.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
+      +hcv = K.and.r(Va.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
       +hd_lt = K.and.r(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es)), Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d), hcv)
       exec.call.of(ExpsRun(es, vs, st), p, u, es, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hves, hd_lt, hiw0, hsi, hb0, at,
@@ -3522,16 +3523,16 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case 0n Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +v2 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
-      +v3 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t), Nt.Exp.all_valid(es, t), v2)
-      +v4 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t), Nt.Exp.is_valid(a, t), v3)
-      +hva = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t), Nt.Exp.is_valid(a, t), v3)
-      +v5 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(y, t), v4)
-      +hvy = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(y, t), v4)
-      +hvo = K.and.l(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, t), v5)
-      +hvx = K.and.r(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, t), v5)
+      +v1 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t) && Va.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t) && Va.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +v2 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t) && Va.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
+      +v3 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t), Va.Exp.all_valid(es, t), v2)
+      +v4 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t), Va.Exp.is_valid(a, t), v3)
+      +hva = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t), Va.Exp.is_valid(a, t), v3)
+      +v5 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t), Va.Exp.is_valid(y, t), v4)
+      +hvy = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t), Va.Exp.is_valid(y, t), v4)
+      +hvo = K.and.l(Nt.Test.is_valid(o), Va.Exp.is_valid(x, t), v5)
+      +hvx = K.and.r(Nt.Test.is_valid(o), Va.Exp.is_valid(x, t), v5)
       exec.fix.of(ExpRun(x, vs, st), ExpRun(y, vs, st), 0n, o, x, y, a, u, es, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, {==}, eo, hvs_top, htop0, hvo, hvx, hvy, hva, hiw0, hsi, hb0, at,
         +wa => +st2 => +k_all => +m_d => +pc_d => +kc_d => +gs1 => +s3 => pc0 => hsi_d => at_d =>
@@ -3542,19 +3543,19 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case 1n++p Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
-      +v2 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
-      +hcv = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
+      +v1 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t) && Va.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t) && Va.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Va.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
+      +v2 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t) && Va.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
+      +hcv = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t) && Va.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
       +hd_lt = K.and.r(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es)), Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d), hcv)
-      +v3 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t), Nt.Exp.all_valid(es, t), v2)
-      +hves = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t), Nt.Exp.all_valid(es, t), v2)
-      +v4 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t), Nt.Exp.is_valid(a, t), v3)
-      +hva = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t), Nt.Exp.is_valid(a, t), v3)
-      +v5 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(y, t), v4)
-      +hvy = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(y, t), v4)
-      +hvo = K.and.l(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, t), v5)
-      +hvx = K.and.r(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, t), v5)
+      +v3 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t), Va.Exp.all_valid(es, t), v2)
+      +hves = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t) && Va.Exp.is_valid(a, t), Va.Exp.all_valid(es, t), v2)
+      +v4 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t), Va.Exp.is_valid(a, t), v3)
+      +hva = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t) && Va.Exp.is_valid(y, t), Va.Exp.is_valid(a, t), v3)
+      +v5 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t), Va.Exp.is_valid(y, t), v4)
+      +hvy = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, t), Va.Exp.is_valid(y, t), v4)
+      +hvo = K.and.l(Nt.Test.is_valid(o), Va.Exp.is_valid(x, t), v5)
+      +hvx = K.and.r(Nt.Test.is_valid(o), Va.Exp.is_valid(x, t), v5)
       +m0 = FixM0(u, es, t, Cd.Ins.code(d_ins, 1n+t, r))
       exec.fix.of(ExpRun(x, vs, st), ExpRun(y, vs, st), 1n+p, o, x, y, a, u, es, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, {==}, eo, hvs_top, htop0, hvo, hvx, hvy, hva, hiw0, hsi, hb0, at,
@@ -3583,9 +3584,9 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case 1n++p Nt.Ins.jump{+f, +es} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Exp.all_valid(es, t) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d), hvi0)
-      +hd_le = K.and.r(Nt.Exp.all_valid(es, t) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d), hvi0)
-      +hves = K.and.l(Nt.Exp.all_valid(es, t), Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), v1)
+      +v1 = K.and.l(Va.Exp.all_valid(es, t) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d), hvi0)
+      +hd_le = K.and.r(Va.Exp.all_valid(es, t) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d), hvi0)
+      +hves = K.and.l(Va.Exp.all_valid(es, t), Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), v1)
       exec.jump.of(ExpsRun(es, vs, st), p, f, es, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hves, hd_le, hiw0, hsi, hb0, at,
         +ws_args => +g => +body_f => +at_f => +k1 => +m1 => +kc_f => eo1 => co1 => hsi_1 => at_1 =>
@@ -3597,12 +3598,12 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
     case 1n++p Nt.Ins.goto{+e, +es} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Nt.Exp.is_valid(e, t) && Nt.Exp.all_valid(es, t) && Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Call.limit(), d), hvi0)
-      +hd14 = K.and.r(Nt.Exp.is_valid(e, t) && Nt.Exp.all_valid(es, t) && Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Call.limit(), d), hvi0)
-      +v2 = K.and.l(Nt.Exp.is_valid(e, t) && Nt.Exp.all_valid(es, t), Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), v1)
-      +hany = K.and.r(Nt.Exp.is_valid(e, t) && Nt.Exp.all_valid(es, t), Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), v1)
-      +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Exp.all_valid(es, t), v2)
-      +hves = K.and.r(Nt.Exp.is_valid(e, t), Nt.Exp.all_valid(es, t), v2)
+      +v1 = K.and.l(Va.Exp.is_valid(e, t) && Va.Exp.all_valid(es, t) && Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Call.limit(), d), hvi0)
+      +hd14 = K.and.r(Va.Exp.is_valid(e, t) && Va.Exp.all_valid(es, t) && Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Call.limit(), d), hvi0)
+      +v2 = K.and.l(Va.Exp.is_valid(e, t) && Va.Exp.all_valid(es, t), Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), v1)
+      +hany = K.and.r(Va.Exp.is_valid(e, t) && Va.Exp.all_valid(es, t), Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), v1)
+      +hve = K.and.l(Va.Exp.is_valid(e, t), Va.Exp.all_valid(es, t), v2)
+      +hves = K.and.r(Va.Exp.is_valid(e, t), Va.Exp.all_valid(es, t), v2)
       exec.goto.of(ExpsRun(es, vs, st), ExpRun(e, vs, st), p, e, es, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, {==}, eo, hvs_top, htop0, hve, hves, hany, hd14, hiw0, hsi, hb0, at,
         +ws_args => +g => +body_g => +at_g => +k1 => +m1 => +kc_g => eo1 => co1 => hsi_1 => at_1 =>

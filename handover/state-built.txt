@@ -1,0 +1,29 @@
+TRACK built: Back.go and the pieces as laws, first of words, then in the state of all lanes (N.*.now of lanes_now.bend). Branch wip/built.
+
+M = src/Targets/Spirv/Machine/proofs, B = src/Targets/Spirv/Build/proofs. "n of n" is the small book of what the file reaches, judged by our own solver.
+
+DONE, PIECES
+  M/pieces_text, pieces, pieces_make, pieces_case           Pieces.want, ask, answer, make on words, and on real words
+  B/lanes_checkpoint(_proof)                                the places of the memory after Pieces.make
+  B/lanes_make.bend, lanes_make_proof.bend                  Makes: Pieces.make gives N.Memory.now with the mode many. 2430 of 2430
+      none.at gives also the first checkpoint with its words (Begun), for lanes_ground_start.bend
+      lanes_make_numbers, words, places, regs, space, links, memory, common, ready, shown, ends: its parts
+  B/lanes_make_real.bend                                    the law on two states that are written down, without and with a checkpoint. 2621 of 2621
+
+DONE, THE WAY BACK
+  M/back_text, back, back_case; back_flat_text, back_flat, back_flat_case      Back.go on words, without and with flat arrays
+  B/lanes_home.bend, lanes_home_proof.bend                  Home.law: N.Root.back from Was, Leaves and Comes. 1609 of 1609
+  B/lanes_ticks.bend                                        turns one after another make N.Steps. 1010 of 1010
+  B/lanes_loads.bend, _turns, _proof                        Loads.law: Back.fn(i) loads the words of the call and comes to its start: gives Comes. 2098 of 2098
+      code.is: the instructions are those of the compiler (Cd.Goto.put)
+
+OPEN
+  1 that the turn with Back.go leaves Leaves (lanes_home.bend): Back.go, then Top at the end of the turn, then Save.code of lanes_lane.bend (simrow)
+  2 the memory of the checkpoint: a memory m that has the words below the checkpoint and says nothing of the others, out of Backs of lanes_ground.bend (simoutput)
+  3 the start of Loads.law: that the module has Lo.Code at the place that Back.go reads, and Keep (lanes_loads.bend)
+  4 real states for Home.law and Loads.law
+  5 Turn.law(Deed.again{}) and Turn.law(Deed.wants{}) of lanes_lane.bend (simrow) from all this
+
+ASKED OF OTHERS
+  Whole and Comes.now of lanes_make.bend: what a collection has to give before the first pieces (old is that of the layout, no arrays, closed cells, the words of the call below top)
+  no scan is at work when the program asks the host for memory: Leaves needs At.follow and At.copy 0, and Back.go does not write them

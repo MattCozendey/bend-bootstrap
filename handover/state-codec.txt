@@ -1,0 +1,148 @@
+STATE OF THE TRACK CODEC (branch wip/codec), newest first
+================================================================
+A COLLECTION OF A ROLE (collect.bend; P = src/Targets/shared/roles/proofs)
+- The collector's own lemmas ask only for the collector's functions (gc_core.bend) and not for Rt.alloc and Rt.collect, so they hold for a role. A collection keeps every word before the nursery (gc_lows.bend: Low; at the end Ti.Stays,
+  the words from 2 on, since a sweep changes word 1), and its roots are in the old space after it (Low.rooted). Rt.copy to a lower address: gc_back.bend.
+- Order of the files: collect_run (save and load of the roots), collect_heap (the memory: Rooted before, After, Moved), collect_mid (from the save to the load, with the call of Rt.tidy), collect_keeps (the two calls of the runtime: Out),
+  collect_does (the first call; both.of joins it all), collect_role (Fun.collect: collect.run; Fun.alloc: alloc.run), collect_start (Fun.start: role.run, first.run), collect_pure (all that with the relation of arr_hold.bend),
+  collect_table (T.Table after it), collect_talk (with Table of talk_held.bend: the same ss before and after). collect_main and collect_work: the functions of the runtime of each role, by their places.
+- What to use: collect_talk.collect.run and collect_talk.alloc.run; core, start and collect of collect_main or collect_work.
+- collect.run is about the code after `first`, up to `on`: P holds for the result when it holds for the end without memory (Full) and for the run of `on` (Goes), which gets the new heap (New) and its locals: Ls2 of the function's locals, and the words at b.
+- Premises: Room (the slots end where the nursery starts, 32 <= the values, n + 1 + the slots <= 1,048,576); Ck.Spans (Reg.from is an address <= Reg.top <= the end; each collection gives it again); Heap with the steps k (Ti.Much).
+  The value of slots() is nowhere in them. Only for Lim.none: the runtime's bound for Lim.most counts at most 40 roots.
+- ANY NUMBER OF STEPS: code_hole (a code with a hole), code_walk (any short code in it), code_fill (the codes of a collection are such) and collect_any.run, which has no P: it says how the run ends. code_hole, code_fill and collect_any
+  are of the track workroom. The exact lemmas stay below it. alloc_any.bend: the same for a row, for both roles: collect (the function that collects) and alloc (Rt.alloc, with Cs.Goal in place of Cs.Found).
+  Both functions end with a word, so gc_steps.later is enough there.
+- A MAIN: collect_mark (Mark.set), collect_bottom (the frame at the bottom, by its two words), collect_site.run (the whole function, over ss), collect_here (in the words of state.bend: collect over Free.at, Table.at and Floor.at; runs for
+  Main.runs; cuts for Main.cuts; the premise Asks). collect_room and collect_laid: Room holds for the layouts of both targets.
+- What a row of Rt.alloc says of its place: Behind in collect_role.bend. What a collection says of the words: Rooms, Sure and Past in collect_keeps.bend.
+- asks_role.bend: the role that Prog.main gives has Asks (main), and the runtime of a helper is in what Prog.worker gives (worker); with an instance of each for both targets, since a template without a use is in no book.
+- Rt.alloc of a main between two steps, over Free.at, Table.at, Floor.at and Next.holds: alloc_here.bend of 22a4287b, found in full and dropped, since enter_main.bend of simoutput does it from alloc_any.bend.
+- NOT in it: a helper (work_room, work_collect of workroom; enter_* of simwasm), and the first row of a main, before any other step (collect_start.first.run and collect_room.first.heap are there for it).
+- FAST CHECK: handover/tools/ask2.sh NAME judges the book of only what a file reaches, in about 10 seconds; it takes collect_talk and collect_here too.
+- The whole book: at 53184719, 115,577 of 115,577 defs found by our own solver (THREADS=2, FRESH=1).
+- collect_talk.bend makes no book with tools/check.ts (template main.fine~memory, as own_*): use ask2.sh, or the whole book.
+
+SINCE THE MOVE TO A MACHINE OF ITS OWN (this part rules over the older text below)
+- Merged e603c66d. Seed 64 of the writer runs passed, all 150 cases: 140 in tests of ten, ten as tests of one case (the ten together are too large for the solver).
+- block.write and block.writes are PROVEN: P/block_write.bend, laws in P/block_laws.bend with the text they had.
+- The files, in the order of their imports: block_sense, block_state (the context Ctx, the invariant Ok = Inv, Num, Mn, and one word more), block_known, block_one (entries of one word), block_run and
+  block_last (raw runs for a value with a cell), block_count (a value and its fields), block_load (the loop), block_first, block_cell (a new value with a cell), block_own (its own words), block_write.
+- It.old in block_items.bend says now that its word is a pointer (Wd.is_ptr): a flat array would fit it otherwise.
+- The count of an offer: P/offer_count.bend. The machine makes no frame with more than Cell.limit = 262,143 words (made), so the count has 24 bits (counted), and the two expressions of Fun.offer give it
+  and the flag of the law (size.is, flag.is). Only frames of at most 31 values wait at all (site.few). NOT proven: the run of Fun.offer as a whole. limit.fits takes about 7 s of the solver.
+- src/main.bend imports block_write, offer_count and block_read, which import all the others. The whole book of this branch: 95,552 of 95,552 defs found by our own solver (THREADS=2, FRESH=1).
+- Traps found: a pattern variable in an impossible case can hide a name of the goal (nat{+n}); Op.size.of does not compute for an unknown first word, so give it a case for each word;
+  "the kernel cannot say this program" names no def, so cut the file in halves (compile a root file that imports the cut file and names_fine, field_read and field_size).
+
+ALL FOUR LAWS ARE PROVEN, with the text that they had and no new premise
+- block.read and block.reads: P/block_read.bend, 8872 of 8872 defs. Their text is in P/read_laws.bend. block_open.bend is gone: no law on blocks is open.
+- block.reads was false as stated (one label two times in ks). The supervisor decided: Name.tests (block.bend) asks for the first entry when no bit is left. handover/reads-counterexample.txt shows the old state;
+  our solver refuses it now. block_name.bend says that the search gives none only when the law reads no label; the lemmas on bits are in name_bits.bend.
+- The files, in the order of their imports: read_good (a stack with a hole, a call or a value that is not good never ends as a good value), read_bytes, read_words, read_state (Ctx, Inv, Num), read_ops, read_code, read_take,
+  read_ctor (raw runs for each tag), read_step (from one word to the next: Ok, Next), read_tags, read_deep, read_held, read_big (a constructor with fields), read_word (any word), read_go (all words), block_read.
+- The laws do not say that the address of the row is 2 or more. Rc.Low is what follows: it is, or all of the row is below the word Kids.at.
+- Controls: with a wrong value, without good, or without known, the law is refused; with the old Name.tests, block_name is refused.
+- Trial programs that link the whole main (Ma.Prog.main) or the whole helper (Wo.Prog.worker) for WASM give no result on this branch, also before my change. I did not look why.
+
+THE RULE: MAIN OFFERS A CALL ONLY WHEN IT PAYS (base df61b716; code in roles/main, worker, collect, block, pays .bend and Pair/tuning.bend; numbers in handover/pays/rule-numbers.txt)
+- No law text changes: "none" and "local" are answers that the pair may give at any time. A value that is too large, or an offer that main gives up, counts like "local".
+- Distance: the first push offers its call; after an offer that helped 16,384 words; after one that did not the double, up to 2^24. The most words of an offer: 32, or the distance / 4,096, up to 1,024;
+  after an offer that helped 1,024. The helper gives a value of at most (words that the call made) / 16.
+- Low words: every distance is below 2^25, hp below 2^29, and only addresses are added, so no sum passes 32 bits. The count of a call in the helper stays at 2^30 words.
+- The mark: Reg.next, while the program runs (nothing reads it between Rt.turn and Rt.done). A function that pushes tests it in place of Reg.lim; when only the mark is in the way it goes on in a second code of its own that makes
+  the offer. So a push has no test. What does not fit before the next collection is in Carry.at(), and the collection of main takes it from there: before, the marks were wrong after a collection.
+- Ways that did not do: (1) no test where the second call is small, and (2) only in recursive functions: in keep each push is in build, turn or fold, and the second call is the function itself, so both drop nothing. (3) Reg.lim itself as the mark:
+  functions without a push use the mark up, and work made no offer at all.
+- The first distance must be 0: the first pushes have the largest calls. From 64 words on work gains 29% and not 64%. This one number stands on an edge, the others do not (halves and doubles are in the numbers).
+- A row (collect.bend): it goes to the free nursery. It starts a collection past half of the nursery when few young cells live, else at the end; and this is an ordinary collection, not one of the whole old space. PROVEN in proofs/row_free.bend: the
+  way without a collection. NOT proven: the way with one; tried with more than 100,000 rows (distance 64), all outputs right.
+- Seen, not changed: the slots of a role take 1/16 of its nursery (8,192 slots, and main can have 64 offers open). This moves the collections: main WITHOUT offers is between -6.1% and +2.3% on the program late.
+- The whole book of this branch with the rule: 103,580 of 103,580 defs (FRESH=1, 2 threads, both shares full). The modules of ordinary programs have the same bytes as at df61b716; main is 12% to 13% larger.
+- TRAP: ONLY in the environment makes src/Solver/scripts/host.ts check only the share of that def. With a name that is not in the book it checks NOTHING and still says that it finds all ("with 0 threads").
+
+WHEN A HELPER PAYS (base 4971a868; numbers and patches in handover/pays; exact instructions of main on WASM). Nothing is built yet, the supervisor decides
+- keep is slow with a helper because of collections, not of blocks: Rt.alloc of a role (Fun.alloc of collect.bend) collects all live cells for each row that comes. keep 12: 48.4M of the 52.5M more. keep 10: 5.6M of 8.0M.
+- alloc.diff.txt puts a row into the free room of the nursery when it fits: keep 12 from 61.8M to 16.8M, keep 10 from 10.4M to 4.8M, all outputs right. A trial, not proven. It moves the marks for offers: work makes 10 offers, not 33.
+- The mark for the next offer is 0 at the start, so main offers at its first chance, whatever it did before.
+- Main without any offer: keep 2.1% to 2.9% more than the ordinary program (the test at each push), all other runs at most 1.2%.
+- A word costs main about 700 instructions to send and 250 to read (keep 10). There is no Native instruction that puts or reads more than a byte of a row.
+- ARRAYS ARE LATER WORK (decided). To go on: the list of depths of block.valid, nine lemmas (below), and the change of commands.bend in df56bd28.
+
+THE ARRAY CODE IS NOT IN THE SOURCE ANY MORE. It is at 4616cb6456d08bcd18d6a1c72d56206233e90a99 of wip/codec (array.bend, block.bend, commands.bend), taken out after it with git revert.
+ARRAYS IN A BLOCK (tag 16), IN WORK. The last commit with all proofs is 2dfa4b12
+- Code: src/Targets/shared/roles/array.bend, 15 functions, called from Leaf.value and Fun.read of block.bend. The functions for the labels come after them, so Code.label(b) is 22 + b now.
+- The laws stay as they are, with two limits of the code: the writer takes only the newest version of an array (a search in the log could take more steps than block.write allows), and the reader never grows the
+  memory of arrays and looks at no gap (block.read promises the same engine and 16n + 32 steps): it takes room at the end of it, or gives none. commands.bend must make that room before it reads a row: NOT done.
+- Runs: 1,600 random arrays (scalars, rows of 1 to 8 fields, halves, inside of a pair), checked against B.Body.is; written, read, and written again give the same bytes; 600 of them with exactly the words and steps of
+  the laws. Refused: one word less, no room, an old version. Four wrong versions of the code are caught, each by its own check. handover/arrays has the trial: cases.py SEED N writes the cases into trial.bend.txt,
+  which goes to a folder beside src, is compiled with tools/compile.ts (REACH=1) and bin/seed.wasm, and runs as a WASM module. NOT run: elements that are opq, odd or a function (they give none), real programs.
+- Broken proofs, all others hold: valid_block (by.names, read.ok, next.ok, leaf.label: other places of functions, new calls), block_one.found.of, read_code.no10 and no11 (one more test), and the two that are the real
+  work: block_leaf.arr.no and read_code.no16 said that an array gives none.
+- STOPPED ON block.valid (valid_block_spec.bend): its text names a depth of calls for each function (Block.depths), and 15 functions more do not fit it. By hand from the code: next, push and last would go from 2 to 4, read,
+  ctor and bits from 2 to 5, and 15 depths come in. That changes the text of a law, so the supervisor decides. The four laws on blocks do not name these depths.
+- Lemmas to use: Runtime/proofs/arr_seal, arr_take, arr_made (a new block), arr_hold (Flat, Keeps, Grows), arr_get (an element of the newest version).
+
+CAPTURED VALUES (tags 10, 11): LATER WORK, decided by the supervisor. They stay refused, which is legal: main then runs the call itself. For the final report:
+  Native code has no test and no operation that says which function a word or a header has (Test.fun and Test.exp only say that it is one), so the writer has no name for the low half.
+  Way A: a new Native test "x has the code f", like Test.lab, for the word of a function or a thunk and for a header. It costs nothing in hot code, but touches Native/impl.bend and both linkers with their proofs.
+  names.bend numbers only frames, so all functions need numbers, and the laws need a statement that ties the list us to them.
+ARRAYS IN SLOTS, from reading: slots.bend has nothing to change. Roots.save puts the values of the slots into the same place of roots as Rt.collect puts the words of a function, and those can be arrays today. Rt.tidy moves them,
+  its sweep heals and marks each array between the old space and Reg.top, and Roots.load takes them back. Not run yet.
+wbook.bend: the old one is ill typed (Prog.main and Prog.worker give a Maybe now, and an unchecked build does not say so). handover/arrays/wbook.bend.txt is repaired. With it, the whole modules of main and helper for
+  work and keep are the same bytes before and after the change of Name.tests.
+MEASURED (handover/arrays: numbers.txt, measure.ts.txt, gives, takes): exact instructions of main with a real helper on WASM, one after the other. Programs without arrays: the same numbers with and without tag 16. Each role
+  module is 9,858 bytes larger. Shared values: no offer of keep, share or work was lost to sharing; keep loses 2 of 8 and 6 of 21 to size.
+SLOTS WITH ARRAYS, run (handover/arrays: slot.bend, slot.ts): the host keeps one array in the slot of a cell and gives it for many calls. Main writes to that array each time, so the slot has an older version, and large arrays
+  that die make sweeps. 120 random programs, the slot was used 2,172 times, 692 sweeps of Rt.tidy.sweep: all outputs are those of the ordinary program. A collector that forgets only that slot: 19 of 20 are wrong.
+SHARED VALUES AS BLOCKS: LATER WORK, decided by the supervisor. No code. The design, from reading only:
+  1. Fun.offer decides, only after the writer gave none: the ordinary path, and an offer that fits, get no instruction more.
+  2. A cell whose pointer has no bit of one owner (Test.unique) is published: it may be shared. No search and no counts.
+  3. The offer is written again: the first visit of such a cell writes a block of its own, a later one writes the word 17. Children come first.
+  4. A table address -> key of at most 64 entries lives during this one offer. More, or a block over Offer.words: given up, as today.
+  5. Nobody keeps a key: the message has the blocks, the offer, then a retire for each child. role.bend reads entries in order. Not tested at the coordinator.
+  6. So there are no new roots, slots.bend stays, and no old value is kept alive.
+  7. It does not help a large value that is not shared, and nothing is used again between two offers.
+  8. The four laws cover each block with its children. Not covered: that the listed children are those of the row, the retires, and the room for the blocks.
+  Why not now: work, keep and share lost no offer to sharing. Only a value like the one of share "given" at depth 30 (30 cells, about 2^31 words) would gain, and that program made no offer in the run at depth 14.
+
+THE OLDER TEXT
+==============
+Paths are relative to the repo. P = src/Targets/shared/roles/proofs. <WT> = the root of the worktree, <S> = a scratch folder.
+Older notes, still true: .cache/merge/roles-codec.txt and its folder.
+
+TASK (decision of the coordinator, no new premise on any of the four laws)
+Prove in this order, one commit each: block.write, block.writes, then block.read, block.reads (statements: P/block_open.bend).
+When a law is proven: move it out of block_open.bend into a spec file, and in a commit of its own import its proof into
+src/main.bend, with the number of defs that you expect it to add. Never import an *_open file there. Do not run the whole book.
+block.read: when a value body is found where the premise "o" (the code for an offer) IS reached, stop and report it.
+block.reads: when "the search always finds a known number" is false, stop with the counterexample.
+Report in under 20 lines when block.write and block.writes are proven, or when blocked.
+Machine rule of the old machine: every check through heavy.sh, in the background; a run with no verdict line is no verdict.
+
+DONE
+- 078213a2 merge of 10596083. d08ea21b: Entry.child / Entry.offer (tags 17, 15) and Label.all (an empty table has a function, too);
+  valid_block repaired. The only flag of 2 or more on the writer's stack comes from Fun.offer in roles/main.bend (Bl.Entry.offer);
+  Bl.Entry.child is defined, but nothing uses it yet. No third one.
+- 0251b19e: the count n of S.Entry.offer is now a Word(24n), because a word of a row has 24 bits for it. Entry.at says
+  num{17 + 256 * n}. This is a small change of the TYPE that the coordinator decided on (it had n: Nat): tell the coordinator.
+Checked alone in the scratch copy (see CHECK). Counts are "N of N defs":
+  P/block_spec.bend   7148   the types above
+  P/block_items.bend  7175   It.new{entry} / It.old{value}, Top, At, at.keep (a write outside the stack leaves it), Free, write.keeps, write.below
+  P/block_leaf.bend   7504   run(1+q, next) == run(q, next) after one word: nil rfl opq hole u32 nat lab ctor (no field);
+                             lab.no ctor.no fun.no exp.no odd.no arr.no fun.cell.no exp.cell.no (give none)
+Proven before the merge, their counts were NOT run again after it or after d08ea21b / 0251b19e. (block_leaf imports block_put and block_step,
+block_step imports block_row: these three were checked again with it.)
+  P/block_row.bend 6421, block_mean.bend 7312 (FACT body.is), block_put.bend 6590, block_step.bend 7447 (FACT leaf),
+  block_label.bend 7157 (FACT found: Code.label gives Named), block_name.bend 7158 (FACT found: Code.name)
+  valid_block.bend: 3595, after d08ea21b, before 0251b19e (which it does not use)
+None of these files is imported in src/main.bend. No review sweep was made. The whole book was not run.
+
+RANDOM RUNS OF THE WRITER (statement of block.write + block.writes, exact step bound, the 24-bit form)
+Seeds 61 62 63 65 66 67 68 passed. Seed 64 (size 40, 150 cases) has NO verdict: stopped two times. Run it again first:
+  SEEDS=64 bash manyx.sh
+Not generated: flat arrays (Wd.arr). Reader runs: all passed, before the entry type changed (its statement did not change).
+
+OPEN, AND THE EXACT NEXT STEP
+Cut.law is proven for both targets with no premise: cut_done.bend (handover/cut-law.txt has the parts). This track has no open task. main_there.bend of workroom has the functions of the blocks of a main.
+The import order of src/main.bend: main_wrap.bend comes after block_write.bend and block_fits.bend, or the book does not build.

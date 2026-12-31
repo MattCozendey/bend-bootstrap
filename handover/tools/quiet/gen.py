@@ -1,0 +1,84 @@
+# Writes src/Targets/Spirv/Link/proofs/quiet_*.bend from the files beside them: python3 handover/tools/quiet/gen.py, from the root. Run it again when one of MODS changes.
+# They are the lemmas on the steps of an instruction once more, for the steps of Machine/proofs/host/quiet.bend: steps that make no cell. fix.py says what is not the same.
+import re,os,sys
+D='src/Targets/Spirv/Link/proofs/'
+MODS=['host_step','step','exp','exp_wits','control','grow','cells','ins_step']
+SURE='src/Targets/Spirv/Machine/proofs/host/sure.bend'
+def read(n):
+    s=open(D+n+'.bend').read(); imps=[]; defs={}; order=[]
+    for m in re.finditer(r'(?m)^import (\S+) as (\S+)$',s): imps.append((m[1],m[2]))
+    for p in re.split(r'(?m)^(?=def |type )',s)[1:]:
+        p=re.split(r'(?m)^#',p)[0].rstrip()+'\n'
+        k=re.match(r'(?:def|type) ([\w.]+)',p)[1]; defs[k]=p; order.append(k)
+    return imps,defs,order
+def path(p): return os.path.normpath(D+p) if p.startswith('.') else p
+R={m:read(m) for m in MODS}
+CON={m:{c for k in R[m][2] if R[m][1][k].startswith('type ') for c in re.findall(r'(?m)^  ([A-Z][\w.]*)\{',R[m][1][k])} for m in MODS}
+AL={m:{a:path(p) for p,a in R[m][0]} for m in MODS}
+MOF={os.path.normpath(D+m+'.bend'):m for m in MODS}
+AW='src/Targets/Spirv/Machine/proofs/host/awake.bend'; AC='src/Targets/Spirv/Machine/proofs/host/act.bend'
+TOK=re.compile(r'(?<![\w.])[A-Za-z_][\w]*(?:\.\w+)*')
+def deps(m,k):
+    out=set(); code=R[m][1][k]
+    for w in set(TOK.findall(code)):
+        a,_,r=w.partition('.')
+        if a in AL[m] and r:
+            q=AL[m][a]
+            if q==SURE: out.add(('!',r))
+            elif q in MOF: out.add((MOF[q],r))
+            elif q==AW and r in('going','ending'): out.add(('!',r))
+            elif q==AC and r in('over','Served'): out.add(('!',r))
+        elif w in R[m][1] and w!=k: out.add((m,w))
+    return out
+G={(m,k):deps(m,k) for m in MODS for k in R[m][2]}
+T={('!',x) for x in('Steps','Step','going','ending','over','Served')}
+T|={('step','Advance')}
+go=True
+while go:
+    go=False
+    for x,d in G.items():
+        if x not in T and d&T: T.add(x); go=True
+exec(open('handover/tools/quiet/fix.py').read())
+S=set(); st=list(ROOTS)
+while st:
+    x=st.pop()
+    if x in S or x not in T or x[0]=='!': continue
+    if x not in G: sys.exit('no such def: '+str(x))
+    S.add(x); st+=list(deps_of(x) if x in HAND else G[x])
+def copy(m,k):
+    if (m,k) in HAND: p=HAND[(m,k)]
+    else: p=R[m][1][k]
+    p=change(m,k,p)
+    p=PRE.get((m,k),lambda x:x)(p)
+    def f(w):
+        t=w[0]; a,_,r=t.partition('.')
+        if a in AL[m] and r:
+            q=AL[m][a]
+            if q in MOF and (MOF[q],r) in S: return a+'q.'+r
+            return t
+        if t in CON[m] and p[w.end():w.end()+1]=='{': return 'Own.'+t
+        if t in R[m][1] and (m,t) not in S and not re.search(r'(?<![\w])[+-]$',p[:w.start()]) : return 'Own.'+t
+        return t
+    p=re.sub(r'(?<![\w.])[A-Za-z_]\w*(?:\.\w+)*',f,p)
+    for a,q in AL[m].items():
+        if q==AW: p=re.sub(r'\b'+a+r'\.(going|ending)\(',r'Qu.\1(',p)
+        if q==AC: p=re.sub(r'\b'+a+r'\.(over|Served)\(',r'Qu.\1(',p)
+    return POST.get((m,k),lambda x:x)(p)
+n=0
+for m in MODS:
+    ks=[k for k in R[m][2] if (m,k) in S]
+    if not ks: continue
+    body='\n'.join(copy(m,k) for k in ks)
+    imps=[]
+    for p,a in R[m][0]:
+        q=path(p)
+        if q==SURE: imps.append('import '+p.replace('sure.bend','quiet.bend')+' as '+a)
+        else: imps.append(f'import {p} as {a}')
+        if q in MOF and re.search(r'(?<![\w.])'+a+r'q\.',body): imps.append(f'import ./quiet_{MOF[q]}.bend as {a}q')
+    imps+=['import ../../Machine/proofs/host/quiet.bend as Qu','import ./quiet_ops.bend as Qo']
+    if re.search(r'(?<![\w.])Own\.',body): imps.append(f'import ./{m}.bend as Own')
+    imps=[l for l in imps if l=='import Base' or re.search(r'(?<![\w.])'+re.escape(l.split(' as ')[-1])+r'\.',body)]
+    t=f'import Base\n'+'\n'.join(imps)+f'\n\n# Generated from {m}.bend by handover/tools/quiet/gen.py: the same lemmas for steps that make no cell (../../Machine/proofs/host/quiet.bend)\n\n'+body
+    open(D+f'quiet_{m}.bend','w').write(t); n+=t.count('\n')
+    print(m,len(ks),'defs',t.count('\n'),'lines')
+print(n,'lines')

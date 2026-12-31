@@ -1,0 +1,13 @@
+CUT.LAW OF steps.bend: the cases, and the lemma for each (track codec). [is]: proven; [me]: to prove here; [open]: nobody has it
+The state: Main.cuts. The role runs the cut g of the frame f on the value v; the source program gives v to f; the offer of f has the value y, which waits in a slot.
+ 1 no steps, or too few        Ends.more: cut_step.bend few.big [is]
+ 2 g asks for room, no room    collect_here.cuts, joined in cut_step.bend enter, asked, after [is]
+ 3 g has room                  cut_role.bend main [is]: a main has the cut g under its name, as a block in Flow and as the function that Select makes of it; hook [is]: it has Fun.answer under the name of the hook
+ 4 the body of g               any/sim_block.plain.body, joined in cut_step.bend roomed, ended [is]. What the main keeps up to the next call: since_here.bend [is], from Since of any/since.bend
+ 5 which call d is             cut_way.comes, cut_way.not.wrong [is]
+ 6 the hook                    main_answer.answer [is]
+ 7 the end                     cut_hook.hooked [is]
+The join, in the text of Cut.law: cut_law.bend wasm, spirv [is, small book]. Its only premise is Safe.law, four times (a function is used once). cut_done.bend: with no premise, from run_safe.bend.
+JUDGED: small book cut_law 16101 of 16101 on the text of c7643f08; whole book 122286 of 122296, with cut_done.bend found. The ten that are refused are in main_chain, main_pulse, work_one, work_chain, done_law and end_main, which other tracks have.
+The steps: Cs.Big(r) of cut_step.bend: Gc.Steps(max) + 9 + the number of the slots.
+For Main.block.law: since_here.bend (keeps, same, marked), cut_step.bend (run.at and asks.at: the test for room of a function in a main), collect_here.runs.

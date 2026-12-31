@@ -1,4 +1,5 @@
 import Base
+import ./state.bend as St
 import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
@@ -88,7 +89,7 @@ def run.may(+c: Rp.Source, +ds: List<&2, Nat>, +regs: List<&2, Nt.Wd>, +top: Nat
   +hmost_lt = Dp.most.lt65536(m)
   +emost = Dp.most.to_nat(m)
   +elen_regs = {(%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==}) : {Nv.Wds.length(regs) == 8n : Nat}}
-  +hgs_regs = {(%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Li.Le(Nv.Wds.length(_), 8n); {==}) : Li.Le(Nv.Wds.length(regs), 8n)}
+  +hgs_regs = {(%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : St.Regs(_); ({==}, Unit{})) : St.Regs(regs)}
   +hrok = {(%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Bt.AllOk(_, Re.Nums{ps, ls, Nil{}}); Bt.start.regs.ok(Re.Nums{ps, ls, Nil{}})) : Bt.AllOk(regs, Re.Nums{ps, ls, Nil{}})}
   +start = Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs})
   Ss.with.code.fits({Hm.Steps.may(k, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == True{} : Bool}, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,

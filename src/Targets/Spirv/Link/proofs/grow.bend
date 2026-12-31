@@ -157,7 +157,7 @@ def TurnCont(+n: Re.Nums, +top: Nat, +two: U32, +s2: Nt.State, +vs2: List<&2, Nt
 
 def wake.turn.go(+n: Re.Nums, +top: Nat, +two: U32, +s1: Nt.State, +vs1: List<&2, Nt.Wd>, +s2: Nt.State, +vs2: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +pc2: U32, +acc2: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s1)), 8n), +hvs: Li.Le(Nv.Wds.length(vs1), top),
+  +hgs: St.Regs(St.State.regs(s1)), +hvs: Li.Le(Nv.Wds.length(vs1), top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hi: Sp.Inv(n, top, two, s1, vs1, cs, bank, m),
   -P: Mm.Buffers -> Data,
@@ -187,7 +187,7 @@ def wake.turn.go(+n: Re.Nums, +top: Nat, +two: U32, +s1: Nt.State, +vs1: List<&2
 
 def wake.turn(+n: Re.Nums, +top: Nat, +two: U32, +s1: Nt.State, +vs1: List<&2, Nt.Wd>, +s2: Nt.State, +vs2: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +pc2: U32, +acc2: U32, +io: Sp.Streams, +most: U32,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s1)), 8n), +hvs: Li.Le(Nv.Wds.length(vs1), top),
+  +hgs: St.Regs(St.State.regs(s1)), +hvs: Li.Le(Nv.Wds.length(vs1), top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +htop: Li.Le(1n, top),
   hi5: Sp.Inv5(n, top, two, s1, vs1, cs, bank, m),
   hat: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io),
@@ -462,6 +462,62 @@ def words.set.flat.any(ws: List<&2, Nt.Wd>, +n: Re.Nums, +m2: Mm.Buffers, +pg: N
   +hflat1 = has.flat.of(n, m2, fws, fpg2, Rf.raw.nil.in(n, m2, 1, 1n, Rf.buf.in.slot(m2, 1, q1, 1n, hsz1, fq1, h2_lt)))
   words.set.flat.of(ws, n, m2, fws, fpg2, hraw0, hflat1, h)
 
+# the counts stand where the registers have a gap
+def gap.put.one(b: Bool, +m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +w: Nt.Wd, +i: Nat, +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool}, +hi: {N.fits(Nms.n31(), i) == True{} : Bool},
+  +e: {Nat.is_eq(i, k) == b : Bool}, +ew: {w == St.Blank() : Nt.Wd}, h: St.Has(n, w, m, 0, i)) -> St.Has(n, w, m2, 0, i):
+  match b:
+    case True{}:
+      %Equal.sym(Nt.Wd, w, St.Blank(), ew) : St.Has(n, _, m2, 0, i)
+      %Equal.sym(Nat, i, k, K.eq.nat(i, k, e)) : St.Has(n, St.Blank(), m2, 0, _)
+      (l0, (h0, (Unit{}, W.puts.there(m, 0, St.At(k), l0, h0, m2, St.at.ne.next(k, hk), p))))
+    case False{}:
+      St.word.put.at(m, 0, k, l0, h0, m2, n, w, i, p, hk, hi, e, h)
+
+def gap.put.above(+w: Nt.Wd, +rest: List<&2, Nt.Wd>, +m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +i: Nat, +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool},
+  +hf: {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(Con{w, rest}), i)) == True{} : Bool}, +e: Li.Le(1n+k, i), h: St.Words(Con{w, rest}, n, m, 0, i)) -> St.Words(Con{w, rest}, n, m2, 0, i):
+  Rf.words.put.below(Con{w, rest}, m, 0, k, l0, h0, m2, n, i, p, hk, hf, e, h)
+
+def gap.put.blank(j: Nat, gs: List<&2, Nt.Wd>, +m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +i: Nat, +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool},
+  +hf: {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(gs), i)) == True{} : Bool}, +e: Li.Le(1n+k, Nat.add(j, i)), g: St.Blanks(j, gs), h: St.Words(gs, n, m, 0, i)) -> St.Words(gs, n, m2, 0, i):
+  match j gs g h:
+    case 0n Nil{} _ _:
+      Unit{}
+    case 0n Con{+w, +rest} _ Tuple{x, xs}:
+      gap.put.above(w, rest, m, k, l0, h0, m2, n, i, p, hk, hf, e, (x, xs))
+    case 1n+_ Nil{} _ _:
+      Unit{}
+    case 1n+(+q) Con{+w, +rest} Tuple{+ew, more} Tuple{x, xs}:
+      +hi = N.fits.le(Nms.n31(), i, 1n+Nat.add(Nv.Wds.length(rest), i), Li.le([i, Nv.Wds.length(rest)], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Unit{}, {==}), hf)
+      (gap.put.one(Nat.is_eq(i, k), m, k, l0, h0, m2, n, w, i, p, hk, hi, {==}, ew, x),
+        gap.put.blank(q, rest, m, k, l0, h0, m2, n, 1n+i, p, hk, (%Equal.sym(Nat, Nat.add(Nv.Wds.length(rest), 1n+i), 1n+Nat.add(Nv.Wds.length(rest), i), K.add.succ(Nv.Wds.length(rest), i)) : {N.fits(Nms.n31(), _) == True{} : Bool}; hf),
+          (%Equal.sym(Nat, Nat.add(q, 1n+i), 1n+Nat.add(q, i), K.add.succ(q, i)) : Li.Le(1n+k, _); e), more, xs))
+
+def gap.put.four(+w: Nt.Wd, +rest: List<&2, Nt.Wd>, +m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +i: Nat, +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool},
+  +hf: {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(Con{w, rest}), i)) == True{} : Bool}, +e: Li.Le(1n+k, Nat.add(4n, i)), g: St.Blanks(4n, Con{w, rest}), h: St.Words(Con{w, rest}, n, m, 0, i)) -> St.Words(Con{w, rest}, n, m2, 0, i):
+  gap.put.blank(4n, Con{w, rest}, m, k, l0, h0, m2, n, i, p, hk, hf, e, g, h)
+
+def gap.put.go(j: Nat, gs: List<&2, Nt.Wd>, +m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +i: Nat, +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool},
+  +hf: {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(gs), i)) == True{} : Bool}, +lo: Li.Le(Nat.add(j, i), k), +e: Li.Le(1n+k, Nat.add(4n, Nat.add(j, i))), g: St.Gap(j, gs), h: St.Words(gs, n, m, 0, i)) -> St.Words(gs, n, m2, 0, i):
+  match j gs g h:
+    case 0n Nil{} _ _:
+      Unit{}
+    case 0n Con{+w, +rest} g0 Tuple{x, xs}:
+      gap.put.four(w, rest, m, k, l0, h0, m2, n, i, p, hk, hf, e, g0, (x, xs))
+    case 1n+_ Nil{} _ _:
+      Unit{}
+    case 1n+(+q) Con{+w, +rest} g0 Tuple{x, xs}:
+      +hi = N.fits.le(Nms.n31(), i, 1n+Nat.add(Nv.Wds.length(rest), i), Li.le([i, Nv.Wds.length(rest)], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Unit{}, {==}), hf)
+      +lt = {Li.le([q, i, k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}, (lo, Unit{}), {==}) : Li.Le(1n+i, k)}
+      (St.word.put.at(m, 0, k, l0, h0, m2, n, w, i, p, hk, hi, K.lt.ne(i, k, K.le.lt(i, k, lt)), x),
+        gap.put.go(q, rest, m, k, l0, h0, m2, n, 1n+i, p, hk, (%Equal.sym(Nat, Nat.add(Nv.Wds.length(rest), 1n+i), 1n+Nat.add(Nv.Wds.length(rest), i), K.add.succ(Nv.Wds.length(rest), i)) : {N.fits(Nms.n31(), _) == True{} : Bool}; hf),
+          (%Equal.sym(Nat, Nat.add(q, 1n+i), 1n+Nat.add(q, i), K.add.succ(q, i)) : Li.Le(_, k); lo), (%Equal.sym(Nat, Nat.add(q, 1n+i), 1n+Nat.add(q, i), K.add.succ(q, i)) : Li.Le(1n+k, Nat.add(4n, _)); e), g0, xs))
+
+# LEMMA: a write into a count leaves the registers alone
+def gap.put(+gs: List<&2, Nt.Wd>, +m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool}, +lo: Li.Le(Nms.n16(), k), +e: Li.Le(1n+k, Nms.n20()), +g: St.Regs(gs), h: St.Words(gs, n, m, 0, 8n)) ->
+  St.Words(gs, n, m2, 0, 8n):
+  (+l, +g0) = g
+  gap.put.go(8n, gs, m, k, l0, h0, m2, n, 8n, p, hk, N.fits.le(Nms.n31(), Nat.add(Nv.Wds.length(gs), 8n), Nms.n32(), Li.le([Nv.Wds.length(gs)], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n32()}, (l, Unit{}), {==}), {==}), lo, e, g0, h)
+
 def inv.put.ctl16.p(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +pg2: Nat, +q: Nat, +m: Mm.Buffers, +m2: Mm.Buffers,
@@ -476,7 +532,6 @@ def inv.put.ctl16.p(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   ((hcalm, (+hroom, ((hgs_w, (hmem, (_, harr))), (hvs_w, hcalls)))), r5) = hi5
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
-  +hgs_k = Li.le([Nv.Wds.length(gs)], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n16()}, (hgs, Unit{}), {==})
   +hfp_lt = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{Nms.n17()}, Li.E.v{0n}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hend = Li.le([Nv.Wds.length(vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(Nms.n16(), Nat.double(top))],
     [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.k{Nms.n64()}, Li.E.v{3n}}}, Li.Two{Li.E.v{3n}, Li.E.v{4n}}],
@@ -489,7 +544,7 @@ def inv.put.ctl16.p(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
        holds.put.ctl.other(m, Nms.n16(), U32.from_nat(pg2), 0, m2, Nms.n17(), U32.from_nat(q), 0, p, {==}, {==}, {==}, hq))))))
   ((St.calm.put.ctl(m, Nms.n16(), U32.from_nat(pg2), 0, m2, two, p, {==}, {==}, hcalm),
     (Fr.room.put(m, 0, {==}, St.At(Nms.n16()), U32.from_nat(pg2), 0, m2, top, p, hroom),
-     ((St.words.put.above(gs, m, 0, Nms.n16(), U32.from_nat(pg2), 0, m2, n, 8n, p, {==}, hgs_k, hgs_w),
+     ((gap.put(gs, m, Nms.n16(), U32.from_nat(pg2), 0, m2, n, p, {==}, {==}, {==}, hgs, hgs_w),
        (St.words.put.buf(ws, m, 0, St.At(Nms.n16()), U32.from_nat(pg2), 0, m2, n, 1, 0n, p, {==}, hmem),
         (hcnt2,
          St.arrays.map(Nt.Mem.get(ws, Nt.Flat.at()), n, m, m2, harr,
@@ -515,7 +570,6 @@ def inv.put.ctl18.p(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
   +fws = Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
-  +hgs_k = Li.le([Nv.Wds.length(gs)], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n18()}, (hgs, Unit{}), {==})
   +hfp_lt = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{Nms.n19()}, Li.E.v{0n}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hend = Li.le([Nv.Wds.length(vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(Nms.n16(), Nat.double(top))],
     [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.k{Nms.n64()}, Li.E.v{3n}}}, Li.Two{Li.E.v{3n}, Li.E.v{4n}}],
@@ -533,7 +587,7 @@ def inv.put.ctl18.p(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs
      (St.words.put.buf(fws, m, 0, St.At(Nms.n18()), U32.from_nat(fpg2), 0, m2, n, 2, 0n, p, {==}, hfmem), hfcnt2))
   ((St.calm.put.ctl(m, Nms.n18(), U32.from_nat(fpg2), 0, m2, two, p, {==}, {==}, hcalm),
     (Fr.room.put(m, 0, {==}, St.At(Nms.n18()), U32.from_nat(fpg2), 0, m2, top, p, hroom),
-     ((St.words.put.above(gs, m, 0, Nms.n18(), U32.from_nat(fpg2), 0, m2, n, 8n, p, {==}, hgs_k, hgs_w),
+     ((gap.put(gs, m, Nms.n18(), U32.from_nat(fpg2), 0, m2, n, p, {==}, {==}, {==}, hgs, hgs_w),
        (words.set.flat.any(ws, n, m2, pg, fws, fpg2, hpg1, hcnt2, St.words.put.buf(ws, m, 0, St.At(Nms.n18()), U32.from_nat(fpg2), 0, m2, n, 1, 0n, p, {==}, hmem)),
         (hcnt2,
          harr2))),
@@ -655,7 +709,7 @@ def gb.inv.put_p(fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.W
   +hle_pq: Li.Le(p2, q), +hlt_q: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool},
   +hsz: {W.Size(m, Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
   hq: W.Holds(m, 0, St.At(Gb.qn(fl)), U32.from_nat(q), 0),
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
+  +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hi5: Sp.Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m)) ->
   Sp.Inv5(n, top, two, Gb.st(fl, ws, gs, pg, cap, ok, p2), vs, cs, bank, m2):
@@ -1411,7 +1465,7 @@ def inv.grow.setq.mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +hle_pq: Li.Le(pg, q), +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hsz1: {W.Size(m, 1) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>},
   hp0: W.Holds(m, 0, St.At(Nms.n16()), U32.from_nat(pg), 0),
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
+  +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hcalm: Aw.Calm(m, two), +hroom: Fr.Room(m, top),
   hgs_w: St.Words(gs, n, m, 0, 8n), hmem: St.Words(ws, n, m, 1, 0n),
@@ -1426,7 +1480,6 @@ def inv.grow.setq.mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
   +st = Nat.add(t, fp)
-  +hgs_k = Li.le([Nv.Wds.length(gs)], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n17()}, (hgs, Unit{}), {==})
   +hfp_lt = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{Nms.n18()}, Li.E.v{0n}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hend = Li.le([Nv.Wds.length(vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(Nms.n16(), Nat.double(top))],
     [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.k{Nms.n64()}, Li.E.v{3n}}}, Li.Two{Li.E.v{3n}, Li.E.v{4n}}],
@@ -1443,7 +1496,7 @@ def inv.grow.setq.mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +
       (holds.put.ctl.other(m, Nms.n17(), U32.from_nat(q2), 0, m2, Nms.n16(), U32.from_nat(pg), 0, p, {==}, {==}, {==}, hp0), hq2_h)))))
   (((St.calm.put.ctl(m, Nms.n17(), U32.from_nat(q2), 0, m2, two, p, {==}, {==}, hcalm),
      (Fr.room.put(m, 0, {==}, St.At(Nms.n17()), U32.from_nat(q2), 0, m2, top, p, hroom),
-      ((St.words.put.above(gs, m, 0, Nms.n17(), U32.from_nat(q2), 0, m2, n, 8n, p, {==}, hgs_k, hgs_w),
+      ((gap.put(gs, m, Nms.n17(), U32.from_nat(q2), 0, m2, n, p, {==}, {==}, {==}, hgs, hgs_w),
         (St.words.put.buf(ws, m, 0, St.At(Nms.n17()), U32.from_nat(q2), 0, m2, n, 1, 0n, p, {==}, hmem),
          (hcnt2,
           St.arrays.map(Nt.Mem.get(ws, Nt.Flat.at()), n, m, m2, harr,
@@ -1462,7 +1515,7 @@ def inv.grow.setq.flat(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, 
   +hle_pq: Li.Le(Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())), q), +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hsz2_m: {W.Size(m, 2) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>},
   hp0: W.Holds(m, 0, St.At(Nms.n18()), U32.from_nat(Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), 0),
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
+  +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hcalm: Aw.Calm(m, two), +hroom: Fr.Room(m, top),
   hgs_w: St.Words(gs, n, m, 0, 8n), hmem: St.Words(ws, n, m, 1, 0n),
@@ -1479,7 +1532,6 @@ def inv.grow.setq.flat(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, 
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
   +st = Nat.add(t, fp)
-  +hgs_k = Li.le([Nv.Wds.length(gs)], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n19()}, (hgs, Unit{}), {==})
   +hfp_lt = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{Nms.n20()}, Li.E.v{0n}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hend = Li.le([Nv.Wds.length(vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(Nms.n16(), Nat.double(top))],
     [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.k{Nms.n64()}, Li.E.v{3n}}}, Li.Two{Li.E.v{3n}, Li.E.v{4n}}],
@@ -1498,7 +1550,7 @@ def inv.grow.setq.flat(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, 
     (St.words.put.buf(fws, m, 0, St.At(Nms.n19()), U32.from_nat(q2), 0, m2, n, 2, 0n, p, {==}, hfmem), hfcnt2)
   (((St.calm.put.ctl(m, Nms.n19(), U32.from_nat(q2), 0, m2, two, p, {==}, {==}, hcalm),
      (Fr.room.put(m, 0, {==}, St.At(Nms.n19()), U32.from_nat(q2), 0, m2, top, p, hroom),
-      ((St.words.put.above(gs, m, 0, Nms.n19(), U32.from_nat(q2), 0, m2, n, 8n, p, {==}, hgs_k, hgs_w),
+      ((gap.put(gs, m, Nms.n19(), U32.from_nat(q2), 0, m2, n, p, {==}, {==}, {==}, hgs, hgs_w),
         (St.words.put.buf(ws, m, 0, St.At(Nms.n19()), U32.from_nat(q2), 0, m2, n, 1, 0n, p, {==}, hmem),
          (counts.put.other(m, Nms.n19(), U32.from_nat(q2), 0, m2, 1, Nms.n16(), pg, p, {==}, {==}, {==}, {==}, hcnt),
           harr2))),
@@ -1549,8 +1601,8 @@ def gb.mid.low(+fl: Bool, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs: Lis
   (+hroom, (hgs_w, (hmem, (hmid, (hvs_w, hcalls))))) = mid
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
-  +hgs_f = N.fits.le(Nms.n31(), Nat.add(Nv.Wds.length(gs), 8n), Nms.n16(),
-    Li.le([Nv.Wds.length(gs)], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n16()}, (hgs, Unit{}), {==}), {==})
+  +hgs_f = N.fits.le(Nms.n31(), Nat.add(Nv.Wds.length(gs), 8n), Nms.n32(),
+    Li.le([Nv.Wds.length(gs)], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n32()}, (St.regs.le(gs, hgs), Unit{}), {==}), {==})
   +h6f = Li.le([fp], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hend = Li.le([Nv.Wds.length(vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(Nms.n16(), Nat.double(top))],
     [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.k{Nms.n64()}, Li.E.v{3n}}}, Li.Two{Li.E.v{3n}, Li.E.v{4n}}],
@@ -1599,7 +1651,7 @@ def gb.mid.setq(fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd
   +hle_pq: Li.Le(Gb.pg(fl, ws, pg), q), +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hsz: {W.Size(m, Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>},
   hp0: W.Holds(m, 0, St.At(Gb.pn(fl)), U32.from_nat(Gb.pg(fl, ws, pg)), 0),
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
+  +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hcalm: Aw.Calm(m, two),
   mid: Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m),
@@ -1676,7 +1728,7 @@ def step.host.grow.gen.put(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: Li
   +hle_pq: Li.Le(Gb.pg(fl, ws, pg), q), +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hsz1: {W.Size(m1, Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>},
   hp0: W.Holds(m1, 0, St.At(Gb.pn(fl)), U32.from_nat(Gb.pg(fl, ws, pg)), 0),
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
+  +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hcalm1: Aw.Calm(m1, two),
   mid1: Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m1),
@@ -1725,7 +1777,7 @@ def step.host.grow.gen.woke(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: L
   +hle_pq: Li.Le(Gb.pg(fl, ws, pg), q), +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hsz_f: {W.Size(m_fin, Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>},
   hp_f: W.Holds(m_fin, 0, St.At(Gb.pn(fl)), U32.from_nat(Gb.pg(fl, ws, pg)), 0),
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
+  +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   +mid_f: Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m_fin),
   hlt_f: W.Holds(m_fin, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), lv, 0),
@@ -1761,7 +1813,7 @@ def step.host.grow.gen.of(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: Lis
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +hle_pq: Li.Le(Gb.pg(fl, ws, pg), q), +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hsz_le: {U32.is_le(U32.mul(U32.from_nat(q), 16384), U32.mul(U32.from_nat(q2), 16384)) == True{} : Bool},
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
+  +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hp0: W.Holds(m, 0, St.At(Gb.pn(fl)), U32.from_nat(Gb.pg(fl, ws, pg)), 0),
   +mid: Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m),
@@ -1836,7 +1888,7 @@ def step.host.grow.gen(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&
   +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.from_nat(q), U32.from_nat(need), most) : U32},
   +hsz: {W.Size(m, Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
   hp0: W.Holds(m, 0, St.At(Gb.pn(fl)), U32.from_nat(Gb.pg(fl, ws, pg)), 0),
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
+  +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hlt: W.Holds(m, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), lv, 0),
   hi5: Sp.Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
@@ -2621,7 +2673,7 @@ def step.sub.scratch.q(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: Lis
   +b: U32, +q_nat: Nat, +q: Nat, +t: Nat, +lv: U32, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
   +hge6_q: Li.Le(6n, q_nat), +hq64: Li.Le(1n+q_nat, Nms.n64()), +hfq: {N.fits(Nms.n31(), q_nat) == True{} : Bool},
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +ht_lo: Li.Le(Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hlt: W.Holds(m, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), lv, 0),
@@ -2681,7 +2733,7 @@ def step.move.snoc.num.q(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: L
   +b: U32, +q_nat: Nat, +q: Nat, +pv: Nat, +t: Nat, +lv: U32, +y1: U32, +y2: U32, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
   +hge6_q: Li.Le(6n, q_nat), +hq64: Li.Le(1n+q_nat, Nms.n64()), +hfq: {N.fits(Nms.n31(), q_nat) == True{} : Bool},
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(1n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   +hpv: {N.fits(Nms.n32(), pv) == True{} : Bool},
@@ -2761,7 +2813,7 @@ def exec.yes.gen(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.
   +c: Md.Cfg, +m: Mm.Buffers, +pc8: U32, +kc8: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +hex: Gb.Extra(fl, pg),
   +hle_pq: Li.Le(p2, q), +hlt_q: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool}, +hp_fit: {N.fits(Nms.n32(), Gb.pg(fl, ws, pg)) == True{} : Bool},
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(1n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hlt: W.Holds(m, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), U32.from_nat(p2), 0),
@@ -3004,7 +3056,7 @@ def exec.host.gen(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt
   +hlt_qsum: {Nat.is_lt(q, sum) == True{} : Bool}, +hsum_lt: {Nat.is_lt(sum, Nms.n65536()) == True{} : Bool},
   +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.from_nat(q), U32.from_nat(Nat.sub(sum, q)), most) : U32},
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +ht_lo: Li.Le(Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   +hlt: W.Holds(m, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), U32.from_nat(sum), 0),
@@ -3194,7 +3246,7 @@ def grow.big_sum.gen(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<
   +hpv_lt: {Nat.is_lt(pv, Nms.n65536()) == True{} : Bool},
   +hx_lt: {Nat.is_lt(xv, Nms.n65536()) == True{} : Bool},
   +hsum_ge: {Nat.is_lt(Nat.add(pv, xv), Nms.n65536()) == False{} : Bool},
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(1n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hQ: HoldsQ(b, q_nat, q, m),
@@ -3272,7 +3324,7 @@ def grow.gen.cached(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, 
   +hex: Gb.Extra(fl, pg),
   +hlt_q: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool},
   +hle_sum_q: Li.Le(Nat.add(Gb.pg(fl, ws, pg), xv), q),
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(1n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hQ: HoldsQ(Gb.buf(fl), Gb.qn(fl), q, m),
@@ -3385,7 +3437,7 @@ def grow.gen.host_ok(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2,
   +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hle_sum_q2: Li.Le(Nat.add(Gb.pg(fl, ws, pg), xv), q2),
   +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.from_nat(q), U32.from_nat(Nat.sub(Nat.add(Gb.pg(fl, ws, pg), xv), q)), most) : U32},
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hQ: HoldsQ(Gb.buf(fl), Gb.qn(fl), q, m),
@@ -3519,7 +3571,7 @@ def grow.gen.host_fail(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&
   +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hlt_q2_sum: {Nat.is_lt(q2, Nat.add(Gb.pg(fl, ws, pg), xv)) == True{} : Bool},
   +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.from_nat(q), U32.from_nat(Nat.sub(Nat.add(Gb.pg(fl, ws, pg), xv), q)), most) : U32},
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hQ: HoldsQ(Gb.buf(fl), Gb.qn(fl), q, m),
@@ -3707,7 +3759,7 @@ def grow.gen.dispatch(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2
   +hfx: {N.fits(Nms.n32(), xv) == True{} : Bool},
   +hle_pq: Li.Le(Gb.pg(fl, ws, pg), q), +hlt_q: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool},
   decision: Growth<xv, Gb.pg(fl, ws, pg), q, Sp.grants(io), most>,
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   +hmost: {Nat.is_lt(U32.to_nat(most), Nms.n65536()) == True{} : Bool},
@@ -3816,7 +3868,7 @@ def grow.gen.of(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.W
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +hex: Gb.Extra(fl, pg),
   +hfx: {N.fits(Nms.n32(), xv) == True{} : Bool},
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   +hmost: {Nat.is_lt(U32.to_nat(most), Nms.n65536()) == True{} : Bool},
@@ -3840,7 +3892,7 @@ def grow.mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hfx: {N.fits(Nms.n32(), xv) == True{} : Bool},
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   +hmost: {Nat.is_lt(U32.to_nat(most), Nms.n65536()) == True{} : Bool},
@@ -3863,7 +3915,7 @@ def grow.flat(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List
   +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hpg1: Li.Le(1n, pg),
   +hfx: {N.fits(Nms.n32(), xv) == True{} : Bool},
-  +hgs: Li.Le(Nv.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   +hmost: {Nat.is_lt(U32.to_nat(most), Nms.n65536()) == True{} : Bool},

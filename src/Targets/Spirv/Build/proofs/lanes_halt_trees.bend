@@ -467,12 +467,32 @@ def engine.of(+y: Rt.Layout, +m: Words(), +r: Gc.Regs, +v: Mm.Buffers, +p: Nat, 
 type Stop is Data:
   Stop{shown: Spots(), start: Nat, lim: Nat, base: Nat, o: Nat, z: Nat, gaps: Nat, r: Gc.Regs, p: Nat, ds: Blks(), xs: List<&2, S.Noted>, b: Nat, x: U32}
 
+# the spare words have room in the checkpoint
+def Roomy(ck: Maybe<&2, Ss.Call>, +y: Rt.Layout, +b: Nat) -> Data:
+  match ck:
+    case None{}:
+      Unit
+    case Some{_}:
+      Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b)
+
+def sure.room(+y: Rt.Layout, h: Ss.Here, +m: Words(), +a: Nat, +n: Nat, +b: Nat, e: N.Check.sure(y, h, m, a, n, b)) -> Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b):
+  match h e:
+    case Ss.Here{_, _, _, _, _} Tuple{Tuple{_, Tuple{_, r}}, _}:
+      r
+
+def check.room(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +m: Words(), +v: Mm.Buffers, ck: Maybe<&2, Ss.Call>, +b: Nat, h: N.Check.at(N.Prog{bs, n, y, top, two, ms}, q, S.Cells{m, Nil{}, Nil{}, Nil{}}, v, ck, b)) -> Roomy(ck, y, b):
+  match ck h:
+    case None{} _:
+      Unit{}
+    case Some{_} Tuple{+h0, Tuple{+a, Tuple{_, Tuple{+ws, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, su}}}}}}}}}}}}}:
+      sure.room(y, h0, m, a, List.length(&2, Nt.Wd, ws), b, su)
+
 # the machine has them, and the old space goes from o to z, as the checkpoint asks. The first nursery is before that of one lane
 def Stop.is(e: Stop, +y: Rt.Layout, +n: Lr.Nums, +two: Nat, +ck: Maybe<&2, Ss.Call>, +m: Words(), +v: Mm.Buffers) -> Data:
   match e:
     case Stop{_, +start, +lim, +base, +o, +z, +gaps, +r, +p, _, _, +b, +x}:
       Gc.And(Gc.And(Ls.Words(Gc.Regs.words(r), n, v, 0, 8n), Ls.Words(P.Us(start, lim, base, o, z, gaps), n, v, 0, 16n)), Gc.And(Gc.And(Ls.Counts(v, 1, 16n, p), Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v)),
-        Gc.And(Gc.Le(base, Rt.Layout.start(y)), Gc.And(S.Link.is(v, two, G.At.last(), x), N.Halted.from(ck, y, b, x, o, z)))))
+        Gc.And(Gc.Le(base, Rt.Layout.start(y)), Gc.And(S.Link.is(v, two, G.At.last(), x), Gc.And(N.Halted.from(ck, y, b, x, o, z), Gc.And(N.Halted.past(ck, b, start), Roomy(ck, y, b)))))))
 
 def Stop.goes(e: Stop, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +a: Nat, +f: Nt.Fn) -> Type:
   match e:
@@ -485,8 +505,8 @@ def Stopped(+y: Rt.Layout, +n: Lr.Nums, +two: Nat, +fs: List<&2, Nt.Fun>, +oks: 
 # LEMMA: in the state of a stop at the call c, the collection ends as Finished says, whatever the host answers
 def stopped(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +ws: Words(), +m: Words(), +v: Mm.Buffers, +links: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +a: Nat, +f: Nt.Fn,
   +size: Cc.Size(v, links), +prog: Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), a), h: N.Halted.memory(N.Prog{bs, n, y, top, two, ms}, q, c, ck, ws, m, v)) -> Stopped(y, n, two, fs, oks, ck, m, v, c, ws, a, f):
-  (+shown, (+news, (+olds, (+r, (+start, (+lim, (+base, (+o, (+z, (+gaps, (+xs, (+b, (+x, ((+places, (+named, ((+flat, (+p, (+end, +counts))), ((+ds, +arrays), ((+p2, (+end2, (+le2, _))), _))))), ((+holds, +watched), (_, (+last, +from))))))))))))))))) = h
+  (+shown, (+news, (+olds, (+r, (+start, (+lim, (+base, (+o, (+z, (+gaps, (+xs, (+b, (+x, ((+places, (+named, ((+flat, (+p, (+end, +counts))), ((+ds, +arrays), ((+p2, (+end2, (+le2, _))), _))))), ((+holds, +watched), (+chk, (+last, (+from, +past)))))))))))))))))) = h
   +same = pages.eq(p2, p, Nt.Page.words(), {==}, Equal.trans(Nat, Nat.mul(p2, Nt.Page.words()), Gc.Regs.end(r), Nat.mul(p, Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r), Nat.mul(p2, Nt.Page.words()), end2), end))
   +least = {(%same : Gc.Le(Rt.Layout.pages(y), _); le2) : Gc.Le(Rt.Layout.pages(y), p)}
-  (Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, ((P.regs(n, v, links, size, start, lim, base, o, z, gaps, r, named), ((counts, flat), (base.low(y, shown, news, olds, start, lim, base, o, z, gaps, r, places), (last, from)))),
+  (Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, ((P.regs(n, v, links, size, start, lim, base, o, z, gaps, r, named), ((counts, flat), (base.low(y, shown, news, olds, start, lim, base, o, z, gaps, r, places), (last, (from, (past, check.room(bs, n, y, top, two, ms, q, m, v, ck, b, chk))))))),
     +ps => +qs => +cp => +wi => +cq => +wq => collect(ps, qs, y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f, prog, engine.of(y, m, r, v, p, oks, ds, arrays, end, least, counts), places, P.named(start, lim, base, o, z, gaps), holds, watched, cp, wi, cq, wq)))

@@ -1,0 +1,29 @@
+THE FINAL LAW OF THE PAIR, IN PLAIN WORDS, AND EACH PREMISE THAT STAYS IN ITS TEXT. For the owner. Track codec, 2026-12-31.
+The text: src/Targets/Pair/right.bend, Wasm.is_right.any and Spirv.is_right.any. The proof: src/Targets/Pair/proofs/right_join.bend, defs wasm.any and spirv.any. No premise is about a proof.
+The narrow forms (Wasm.is_right, Spirv.is_right; defs wasm, spirv) are the same with the ordinary module of our own builder in the place of w.
+
+WHAT IT SAYS. Take a book, its ordinary module w, and the two role modules that src/Targets/Pair/make.bend makes of the book: main (WASM) and the helper (WASM in one law, SPIR-V in the other). Packed into one file they are
+right for the book, in the same four senses in which one module is right (src/Targets/shared/target.bend):
+  1 no wrong trace       what the pair gives is what Eval gives
+  2 no other failure     when Eval gives a trace, the pair gives it, or ends at a limit of the ordinary module (memory, call stack, refused). One fuel is enough for all drivers of a size
+  3 enough memory        when the memory is enough for the ordinary module alone and its engine refuses nothing, the pair gives the trace. The helper may refuse all, get lost, or have no memory: this law asks nothing of it
+  4 inside of the model  the pair never does what the model of the machines does not cover
+For each input, all responses, and each driver: the engines of the three modules, what the clocks show, when a machine is lost, and when the coordinator stops.
+
+THE PREMISES
+  read    The bytes p are a book: Book.read(p) == Some{ds}.
+          Why: the roles are made of its defs. src/pair.bend reads the book by itself and writes no pair for bytes that are none, so a pair that exists has this premise.
+  few     The book has fewer than 2^26 bytes.
+          Why: a larger one cannot run in one module; the ordinary builder writes a module that says so. src/pair.bend tests it by itself too, and writes no pair.
+  main, helper   make.bend gave the modules a and b for this book (it did not answer None).
+          Why: not each book has a pair. None means that the ordinary module runs alone, and nothing is lost. It is what the builder answered, so whoever has the two files can check it by a run of the builder.
+  rights  (wide form only) The ordinary module w is right for p.
+          Why: the pair falls back to w after each failure, so it cannot be better than w. The narrow form needs no such premise, as the module of our own builder is proven right.
+          It is there "k times for each k" since a proof that is a function can be used only once in Bend. That is no more than "w is right".
+  n, m    For ALL n and m: how many defs the optimizer may put in the place of calls. No premise, only the freedom of the builder.
+
+WHAT IS NOT IN THE LAW
+  - That a pair is faster, or that a helper gets any work: speed is measured, not proven.
+  - Which books have a pair: when the builder answers None the law is silent.
+  - The compiled src/coordinator.bend, the server and the host programs: the law is about the model of the coordinator in src/Targets/Pair/Model.
+  - The SPIR-V module here is the one of today, with one lane at work. The module with many lanes is another proof, still open.

@@ -1,0 +1,55 @@
+THE JOIN OF LANE.LAW. Track simrow, 2026-12-31, on wip/lanesbase 2b7d948f6 (with the code of stop 9523abe4). B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs.
+B/lanes_lane.bend: the texts. B/lanes_lane_proof.bend: `lane` gives L.Lane.law from the laws below. Small book: 2773 found, 2 refused, 0 unknown. The two are not of the join: pass.is and turns.stays of
+M/passes_step.bend do not fit the new code (Learn); lanesheap has them (1184e11aa). So Pa.Ends.law, which the join uses, is open on this base. No premise of the join has a proof yet.
+Two passes of the lane are joined by STATES, so each owner proves one kind of pass alone, and no proof looks at the pass before or after it.
+
+THE STATE IN THE MIDDLE OF A TURN (Works) is said in this way, and not a second time beside lanes_now.bend:
+  Here      what does not change in the turn of the lane: t, d, l, w0, and where it began: a (what the lanes do), j (how many turns the first lane is after its call), bs. So the state before and after has names, as simrole asks
+  Rests     when the lane ends here, the last code of the shader gives After: Means and Within for some b, Fits, Since (j, a stand-in), and Went (a stand-in). This is no trick: the word 2 of control may end the loop after any turn
+            Went asks some progress of the first lane. In Works it has perhaps done no turn yet: there it may also be Went of another lane, which leaves all that counts as it was (Went.now). In Over it is Went itself
+  Knows     what the variables have and the lane does not save. Mostly: the code that sets them, run once more here, changes nothing (Stays)
+  Watches   the watched frame and the phase were right (Top changes nothing) at some state of this turn, and stay since. Not "are right now": a collection at work moves the words that they are read from
+Decides: the state after l lanes still holds, for the same a and j, the lane knows the epoch and does not owe the next bank an echo, and the bits of the boards are read. Backs: the first lane goes back to its place. Over: Run is 0, and Rests.
+Proven in the join: each pass that the loop comes to has a meaning (G1), the loop ends (Pa.Ends.law), and the run of the whole shader is these runs one after another.
+
+THE PREMISES. "closed" = the owner has it in its own words; to give the premise it still has to be joined with the state here. A name with (?) is my guess from the notes, nobody has said it.
+  Start.law            first code, boards      lanesboard: M/start, epoch, banks_*, reads (closed); lanesheap: M/start_all, start_means (closed); packet: B/lanes_echo (closed)
+  Decide.law, by Way:
+    owner              first lane, at its place  lanesboard: M/owner_start, wishes, decides, top, B/lanes_starts (closed); built: Pieces.answer (closed); packet: Early (closed)
+    away               first lane, parked        packet: B/lanes_work, lanes_park Look (closed); with an offer for it: as enters
+    enters             the board gives an offer  simspirv: B/lanes_enter*; lanesboard: M/takes, work_start (closed); the tasks: Jump.takes, lanesflow (closed)
+    leaves             word 17 is 4              lanesboard: M/leave_end (closed); the tasks: Jump.gets, Jump.left (closed)
+    ended              nobody needs the work     packet: B/lanes_work Works, lanes_fails (closed)
+    works, idle                                  packet: B/lanes_work Works, Idles (closed); lanesboard: M/work_start (closed)
+  Back.law             the parked place comes back  lanesheap: M/park_back, park_round (closed in words); the tasks: Jump.gets, Jump.alone
+  Turn.law, by Deed:
+    fails              GiveUp, wherever it is    packet: B/lanes_fails (closed); the tasks: Jump.drops
+    plain, inner, calls  the run of the call goes on, or comes to the next one   lanesflow: Block.law (OPEN); simspirv, turnsend: Turns.law, Quits (OPEN); lanesslice: M/group_turn, turn_same (closed); lanesmajor: Right
+    arrays             the instructions of arrays  as plain for the first lane; a helper reads 0 for the first words: NO OWNER known to me
+    bulk               the collector in bulk; the way to the blocks for lanes    lanesproof: border, turn_bulk; both_* (OPEN)
+    pushes, notes      a fork gets watched       simspirv: B/lanes_note*, lanes_jumps
+    asks               a question to the host    NO OWNER known to me (At.asks, and that a helper gets no pages)
+    again              Back.go                   built: Back.go (closed); the tasks: Back.law of B/lanes_jump_proof.bend, lanesflow (closed)
+    returns            the program ends          NO OWNER known to me; for a helper it is fails
+    collected          after a collection        lanesmajor: lane_collected, lanes_halt_* (closed in part); built: Pieces.make; lanescells: Settle, Nursery.next (OPEN)
+    last               the value of the turn     lanesflow: B/lanes_end (closed) for the tasks; the code: NO OWNER known to me. With a checkpoint it is halts
+    skips, joins, pops, beside, gets             simspirv: B/lanes_jumps (partly); the tasks: Jump.runs, waits, gets (closed)
+    says, adopts       Finish                    lanesboard: B/lanes_finish, lanes_adopt, lanes_takes (closed)
+    leaves             Leave                     lanesboard: B/lanes_leave (closed up to Show)
+    parks              Park, with its passes     lanesheap: M/park_*, B/lanes_parked (closed in words)
+    learns             the walk down the stack, with its passes (code 12)   simspirv, stop (?): NO TEXT known to me
+    lates              Late                      packet: B/lanes_late (closed)
+    halts              Halt                      lanesboard: M/halt (closed up to Collect); lanesmajor: B/lanes_halt_places, lanes_halt_trees
+    wants              Pieces.want               built: Pieces (closed)
+    shows              Record, Show              lanescells: B/lanes_show, lanes_fresh (the code OPEN); the tasks: Jump.offers, closes (closed)
+  FOR ALL OF THEM: that the end of a lane gives the state from the words of the slice (Rests). Parts: lanesboard B/lanes_report, lanes_owner, M/banks_end (closed); lanesheap M/end_means, end_quits (closed). The join of these parts
+    from one state in the middle has NO OWNER. I can take it next: it is one lemma, and each law above needs it
+STAND-INS: Since (simrole, lanescells): the first lane is j turns after its call; j has to come out of N.Lane.goes. Went (simrole, lanes_went.bend of wip/simrole): it is not on this base.
+
+FOUND
+ 1. RIGHT COMES TOO FEW TIMES in Lane.law of B/lanes_main.bend. M.Right is a function, and a function can be used once, but a lane uses it at each jump. L.Lane.law takes it 3 + k times (k: the passes that the loop may have). Right of
+    lanesmajor is a closed law and gives as many as one wants. handover/lane-rights.patch makes only this change in lanes_main.bend and lanes_main_proof.bend (2980 found, 0 refused, 0 unknown, on this base). When lanescells
+    takes the whole text of L.Lane.law, the patch is not needed.
+ 2. REPAIRED on this base: on d1e087e1 Lane.law was false for an empty response. N.Host.rest now asks for the status 0 or 4, so N.State ends at the question for the next input, and the premise Unsaid is gone.
+ 3. L.Fits is about k >= turns + 16 + a parked place twice. Learn has passes that do not count a turn: one between its two walks and the last one. They fit in the 16 on paper (8 boards, 1 decision). lanesheap has the proof.
+NOT DONE: no check of the premises on a written-out state. I read each clause against the code of src/Targets/Spirv/Machine/group.bend. The whole book is not judged.

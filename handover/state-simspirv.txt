@@ -160,3 +160,75 @@ STATE-SIM  proofs S3, S4, S5 of the roles (P3, P4, P5). Branch wip/sim, worktree
 
 6. WBOOK (trial program) .cache/merge/out/wbook.bend of wt/sim; it runs here at 8ddea589. The input is ONE byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None (Prog.main) or a link error.
  Build: UNCHECKED=1 REACH=1 bun tools/compile.ts scratch/wbook.bend made/wbook.book, then runModule("bin/seed.wasm", book, wasm). The books of work and keep are made by the same tools/compile.ts. No page limit is set. The cause of "no_result" elsewhere is not known to me.
+<<<<<<<< HEAD:handover/state-simspirv.txt
+========
+
+WORK.BLOCK.LAW AND STUCK.LAW (done, 505e4974): both in the text of a8c8f1ab, with ~(r => Steps(r, 3n)), instances wasm and spirv
+  work_block.bend block.law, work_stuck.bend stuck.law. Small books 16370 and 16124, no refused def. The chain: enter, turn, and again while the rank goes down.
+  Below them, each with no refused def in its small book:
+  free_flow.bend run: from Run.good alone, the blocks of a helper push no hook and have it (Ready of frames_over.bend), for both targets.
+  run_keeps.bend what a helper keeps from h0 to h; work_round.bend and work_turn.bend from the end of a call to an end of Work.next or a call of a lower rank;
+  work_block_room.bend no room at c; work_enter.bend a call runs its code with the room; work_step.bend one call in both forms; work_bodies.bend the bodies of any/.
+  helper_known.bend known and enters, from Work.is_of alone; work_found.bend eval, apply and call in the helper; work_place.bend Covers from Role.asks.
+  A call can pass to the hook without a step of Flow. Near is not less then: replied of work_any.bend (Reply.law) starts at the same Near.
+TOOLS
+  handover/tools/roles.sh: one book of all roles files of src/main.bend, 3 minutes. src/main.bend itself is out of the memory of the front end since 505e4974.
+  handover/tools/shake.ts orders the files of proofs by the defs that use a law. One cycle is left (gc_keep and gc_write), and it does no harm.
+
+MAIN.OFFERS (done, bcc98a06b): main_offers.bend `offers` (wasm: `wasm.offers`), small book 4943 of 4943
+  From Nc.Runs at h0, Nc.From (the call block{f,w,vs,Nil} over the rows rs0), Path, Tail.call(s) == Some{d}, Fuel(n, 1n, m), Facts (tight, all, is_good, Since) and
+  Offered of any/site.bend for d  ->  Main.offers(names, r, run, t, Runs.far(p, n0, rs), 1n, n, e).
+  Known: Je.Ok, Has, Fits, the names (names == Names.of(ns, fb) AND Cuts.named(cuts, ns, fb)), Mid. Also needed: Nh.All (from Turns.live(~limits, False)) and Right of the source.
+  Ms.Main.built without Cuts.named is too weak: with us = Nil no name has a function, and Offer.at asks one. The track built changes it.
+  Below: offer_held.bend (Cuts.at, Held.fine), stick_or.bend (code with a cut comes to its push, or sticks, or is wrong), rows_wrong.bend (role wrong, then the source too).
+MAIN.GOES (done): main_next_call.bend `goes`, main_passes.bend `passes`, source_call.bend `Passes`. The track workroom uses them in main_block.bend.
+MAIN.BLOCK.LAW (done by the track workroom, ecd177ac7, merged here): main_block_done.bend wasm and spirv, no premise. Judged again on this tree: small book 39741 of 39741.
+  main_block.bend uses main_offers.bend of this track. src/main.bend is the version of workroom: it loads main_block_done.bend, and that one reaches the files above.
+  The joint book (roles.sh) does not pass the front end: turns_law.bend asks there first for prog.complete with the numbers of a target, and the chain of templates is 65 long
+  (the limit is 64). src/main.bend is not hit: Targets/Wasm/proof.bend and Targets/Spirv/proof.bend come first and ask from a lower depth. workroom: ecd177ac7 whole passed the front end.
+
+LANES, PIECE D (done, small book 3337 of 3337): src/Targets/Spirv/Build/proofs/lanes_joined.bend, each fact with an instance for SPIR-V
+  ret, call, at      no run of the blocks of p is wrong from a value that comes to frames, a call, one step  ->  no run after Select's join is
+  live.ret/call/at   the same for Live(k, ..): also each frame that waits at a call has a value with which it goes on so, k times
+  offer              for one value x of its frame no run is wrong before the join  ->  the call beside of the offer is not wrong on all frames after it
+  offer.takes        the frame of the call beside takes a value after the join
+  Live speaks of frames at a call d (Tail.call(u) == Some{d}), not at each state: inside a block the join pushes at other places.
+  OPEN, track lanesmajor: Live of the blocks of p from K, and that a frame that waits is at such a call.
+  Live is the text of lanes_live.bend (track lanesmajor) now, and its live.right gives Right. lanes_joined.bend: 3384 of 3384.
+
+LANES, RUNS.PAST (done, small book 1405 of 1405): src/Targets/Spirv/Build/proofs/lanes_past.bend
+  at       the watched words of N.Task.words, for a call that does not enter the frame of the own work
+  stays    the last watched word is not the word of the frames of the call  ->  Runs.past(bs, own, c, es, [])
+  forgets  the last watched frame is a noted one, and the lane forgets it   ->  Runs.past(bs, own, c, es, [])
+  pops     it is that of the entry e, and the lane forgets e                ->  Runs.past(bs, own, c, es, [e])
+  low.apart  the lane compares low halves; when they differ, the words do
+  PREMISE that the state does not give: Up(xs, deep of es), a noted frame is above the last entry and above the notes before it. N.Noted.fine says only that it is a frame of the call.
+  Without it the statement is false: Low.call and low.past at the end of the file. Forks.at of lanes_block.bend has the same order (its number k), so Noted.fine can have it too.
+  frees      a call that gives no value to a frame, and goes on: Runs.past(bs, own, c, es, []), or its step gives a value to its frames, and this is Jump.values
+  back.stays KL is not Watch (Back.past of lanes_jumps.bend, proven): each entry stays. From J.Last, Lw.Words, the watched words, and Up
+  back.pops  the lane forgets its last note or entry (Popped of lanes_jumps.bend): es = as ++ more, and Runs.past(bs, own, c, as, more)
+  jump       all in one, for link3: N.Task.words at the call c and Did (what the code did: no Back, another frame, or Popped) give one J.Jump k with J.Jump.task(k) the task, Which (runs with the
+             entries as, or values) and Asks(k). asks.all takes Asks to J.Jump.asks for any other tasks and values
+  OPEN: the code of Back does Popped (Back.pops.law) and Back.enters.law, track simspirv. The place in the join of Lane.law, track link3.
+  A stuck call: Fr.Far keeps it out. A helper at the first call of its work: that is Jump.enters.
+  THE ORDER Up ON REAL RUNS: handover/trials/lanes of the commit 5024f59a (from wip/trials 81bda305, with one more clause in look.rs). After each dispatch, for each lane that runs and is not in the runtime,
+  the walk down from each watched frame comes to the one before it. work_even, work8, work_chain, work_four, keep, keep11 at 300:8 and at 300:8,500:2: 88463 notes and 68669 entries, none wrong,
+  each output right. With the frames exchanged the clause is false each time, so the reader sees it.
+
+LANES, BACK, NOTE, PUSHED (done). Statements: lanes_jumps.bend. The base is 2b7d948f6 of wip/lanesbase
+  Back.enters  lanes_back.bend back.enters.law 1095 of 1095        Back.pops  lanes_popped.bend back.pops.law 2302 of 2302
+  Note         lanes_noted.bend note.law 2131 of 2131              Pushed     lanes_pushed.bend pushed.law 2158 of 2158
+  Pushed.still, Under, Back.past, Back.finish hold as before (lanes_note 974, lanes_jumps_proof 1093)
+  REAL STATES  lanes_note_real.bend 1365 of 1365: all premises of Note, Pushed and Back.pops in a state that there is, each with its computed run
+  TEXTS CHANGED, each was false or empty before:
+    Tracks     it said that Fc is the number of ALL offers. The state (N.Entries.count) has the number of those before the first open one. In real runs they differ in most states
+               (11791 of 15148 in work8 500:8), so no law with Tracks said anything there. Now: a number k with Split (es == ds ++ os, no open one in ds, os waits, k = own + |ds|), Fc = k,
+               and Ripe counts all (Ripe.is, as the word 45 of the state). Last has this k. A proof opens one pair more: (k, (vars, (last, ..)))
+    Note, Pushed, Back.pops   Top writes a second word too, how many words a collection may keep (Top.words); Room.now of the state holds before and after
+    Back.pops  premises: Frame.word (with no entry Watch is 4294967295, and l could be it), the bank 0 or 1, Kept (each record is a note of 6 words that the buffer reaches)
+  OPEN         Beside.gets and Beside.alone have the same faults in their texts; track packet writes them. Enter.top has them too (lanes_enter.bend); track workroom
+  REAL RUNS    handover/pops-clauses.rs, clauses for the reader of wip/trials: none is false in 7 runs, each output right
+  FILES  lanes_top.bend the run of Top; lanes_topped.bend its memory; lanes_atop.bend `top` and `tops.of`: the task of a lane after Top, from ANY change of its entries;
+         lanes_pop.bend the run of Pop and Drop; lanes_told.bend the memory after Drop; lanes_note_law.bend only places and lists now
+  lanes_past.bend 1415 of 1415: jump takes N.Noted.fine of the state, no premise Up. lanes_joined 3387 of 3387
+>>>>>>>> origin/wip/packet:handover/state-simflow.txt
