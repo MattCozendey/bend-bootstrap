@@ -998,14 +998,14 @@ def boot.grow.b0(is0: Bool, +c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res:
 
 def num.k(n: Re.Nums, +x: U32) -> {Re.Number(n, Cd.Word32.k{x}) == x : U32}:
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       {==}
 
 def code.link4(n: Re.Nums, +w0: U32, +w1: U32, +w2: U32, +w3: Cd.Word32, +m: Mm.Buffers, +pc: U32,
   hc: De.Code(De.Link.words([Cd.Word32.k{w0}, Cd.Word32.k{w1}, Cd.Word32.k{w2}, w3], n, Nil{}), m, pc)) ->
   De.Code([w0, w1, w2, Re.Number(n, w3)], m, pc):
   match n hc:
-    case Re.Nums{_, _} hc0:
+    case Re.Nums{_, _, _} hc0:
       hc0
 
 def host.const.ins(+b: U32, +req: U32, +rest: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32,
@@ -1924,7 +1924,7 @@ def boot.done.weaken(+b1: Nat, +b2: Nat, +regs: List<&2, Nt.Wd>, +n: Re.Nums, +t
 def fn.number.eq(n: Re.Nums, +f: Nt.Fn, +at_f: U32, hpl: Re.Place.at(n, f, at_f)) ->
   {Re.Number(n, Cd.Word32.fn{f}) == at_f : U32}:
   match n hpl:
-    case Re.Nums{+ps, _} +hpl0:
+    case Re.Nums{+ps, _, +ms} +hpl0:
       %Equal.sym(Maybe<&2, U32>, Pl.Places.get(ps, Lk.Fn.key(f), 5), Some{at_f}, hpl0) : {Lk.Found(_) == at_f : U32}
       {==}
 

@@ -119,7 +119,7 @@ def ref.eq.of(a: Cd.Ref, b: Cd.Ref, h: {Ref.is_eq(a, b) == True{} : Bool}) -> {a
 
 def LabelsInj(n: Re.Nums) -> Type:
   match n:
-    case Re.Nums{_, ls}:
+    case Re.Nums{_, ls, +ms}:
       @+j: Re.Bs() -> @+k: Re.Bs() -> @+x: U32 ->
         {Lk.Label.of(j, ls) == x : U32} ->
         {Lk.Label.of(k, ls) == x : U32} ->
@@ -128,7 +128,7 @@ def LabelsInj(n: Re.Nums) -> Type:
 
 def BoolsOk(n: Re.Nums) -> Data:
   match n:
-    case Re.Nums{_, ls}:
+    case Re.Nums{_, ls, +ms}:
       K.P2({Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
            {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32})
 
@@ -193,8 +193,8 @@ def near.one(+x1: U32, +x2: U32, +c: U32) -> {TestVal(Ma.Op.near{}, x1, x2, 1, c
 # Label equality under LabelsInj & RefOk rewrite helpers
 # ------------------------------------------------------
 
-def label.eq.ne(c: Bool, +ps: Pl.Places, +ls: Lb.Labels, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
-  hinj: LabelsInj(Re.Nums{ps, ls}), gj: {Lk.Label.of(j, ls) == xj : U32}, gk: {Lk.Label.of(k, ls) == xk : U32},
+def label.eq.ne(c: Bool, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
+  hinj: LabelsInj(Re.Nums{ps, ls, ms}), gj: {Lk.Label.of(j, ls) == xj : U32}, gk: {Lk.Label.of(k, ls) == xk : U32},
   h63k: {U32.is_lt(63, xk) == True{} : Bool}, eb: {Sd.Name.is_eq(j, k) == False{} : Bool}, ec: {U32.is_eq(xj, xk) == c : Bool}) ->
   {c == False{} : Bool}:
   match c ec:
@@ -204,34 +204,34 @@ def label.eq.ne(c: Bool, +ps: Pl.Places, +ls: Lb.Labels, +j: Re.Bs(), +k: Re.Bs(
       K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Sd.Name.is_eq(k, k), False{},
         Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Nmp.name.refl(k)), (%ejk : {Sd.Name.is_eq(_, k) == False{} : Bool}; eb)))
 
-def label.eq.if(b: Bool, +ps: Pl.Places, +ls: Lb.Labels, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
-  hinj: LabelsInj(Re.Nums{ps, ls}), gj: {Lk.Label.of(j, ls) == xj : U32}, gk: {Lk.Label.of(k, ls) == xk : U32},
+def label.eq.if(b: Bool, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
+  hinj: LabelsInj(Re.Nums{ps, ls, ms}), gj: {Lk.Label.of(j, ls) == xj : U32}, gk: {Lk.Label.of(k, ls) == xk : U32},
   h63k: {U32.is_lt(63, xk) == True{} : Bool}, eb: {Sd.Name.is_eq(j, k) == b : Bool}) -> {U32.is_eq(xj, xk) == b : Bool}:
   match b eb:
     case True{} eb0:
       +ex = Equal.trans(U32, xj, Lk.Label.of(k, ls), xk, Equal.sym(U32, Lk.Label.of(k, ls), xj, (%Nmp.name.eq(j, k, eb0) : {Lk.Label.of(_, ls) == xj : U32}; gj)), gk)
       %Equal.sym(U32, xj, xk, ex) : {U32.is_eq(_, xk) == True{} : Bool}
       Q.eq.same(xk)
-    case False{} eb0: label.eq.ne(U32.is_eq(xj, xk), ps, ls, j, k, xj, xk, hinj, gj, gk, h63k, eb0, {==})
+    case False{} eb0: label.eq.ne(U32.is_eq(xj, xk), ps, ls, ms, j, k, xj, xk, hinj, gj, gk, h63k, eb0, {==})
 
 def label.eq(n: Re.Nums, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
   hinj: LabelsInj(n), hj: Re.Label.at(n, j, xj), hk: Re.Label.at(n, k, xk)) -> {U32.is_eq(xj, xk) == Sd.Name.is_eq(j, k) : Bool}:
   match n hinj hj hk:
-    case Re.Nums{+ps, +ls} hinj0 Tuple{+gj, _} Tuple{+gk, Tuple{+h63k, _}}:
-      label.eq.if(Sd.Name.is_eq(j, k), ps, ls, j, k, xj, xk, hinj0, gj, gk, h63k, {==})
+    case Re.Nums{+ps, +ls, +ms} hinj0 Tuple{+gj, _} Tuple{+gk, Tuple{+h63k, _}}:
+      label.eq.if(Sd.Name.is_eq(j, k), ps, ls, ms, j, k, xj, xk, hinj0, gj, gk, h63k, {==})
 
 def num.label(n: Re.Nums, +k: Re.Bs(), +xk: U32, hl: Re.Label.at(n, k, xk)) -> {Re.Number(n, Cd.Word32.label{k}) == xk : U32}:
   match n hl:
-    case Re.Nums{_, _} Tuple{eg, _}: eg
+    case Re.Nums{_, _, _} Tuple{eg, _}: eg
 
 def num.k(n: Re.Nums, +v: U32) -> {Re.Number(n, Cd.Word32.k{v}) == v : U32}:
   match n:
-    case Re.Nums{_, _}: {==}
+    case Re.Nums{_, _, _}: {==}
 
 def num.high(n: Re.Nums, +k: Re.Bs(), +xk: U32, +fl: U32, hl: Re.Label.at(n, k, xk)) ->
   {Re.Number(n, Cd.Word32.high{k, fl}) == Wo.High(xk, fl) : U32}:
   match n hl:
-    case Re.Nums{_, +ls} Tuple{eg, _}: Equal.cong(U32, U32, m => U32.or(U32.shln(m, 7n), fl), Lk.Label.of(k, ls), xk, eg)
+    case Re.Nums{_, +ls, +ms} Tuple{eg, _}: Equal.cong(U32, U32, m => U32.or(U32.shln(m, 7n), fl), Lk.Label.of(k, ls), xk, eg)
 
 def val.xy(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U32, +y1: U32, +y2: U32, hr: RefOk(n, rx, ry, x1, x2, y1, y2)) ->
   {TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Ref.lo(n, rx, x1, y1, ry), Ref.hi(n, rx, x2, y2, ry)) == TestVal(o, x1, x2, y1, y2) : Bool}:
@@ -374,11 +374,11 @@ def low8.ne.max(+a: Nat) -> {U32.is_eq(Cd.Low8(a), 4294967295) == False{} : Bool
 
 def label.at.gt63(n: Re.Nums, +k: Re.Bs(), +x: U32, h: Re.Label.at(n, k, x)) -> {U32.is_lt(63, x) == True{} : Bool}:
   match n h:
-    case Re.Nums{_, _} Tuple{_, Tuple{h63, _}}: h63
+    case Re.Nums{_, _, _} Tuple{_, Tuple{h63, _}}: h63
 
 def label.at.lt24(n: Re.Nums, +k: Re.Bs(), +x: U32, h: Re.Label.at(n, k, x)) -> {U32.is_lt(x, 16777216) == True{} : Bool}:
   match n h:
-    case Re.Nums{_, _} Tuple{_, Tuple{_, h24}}: h24
+    case Re.Nums{_, _, _} Tuple{_, Tuple{_, h24}}: h24
 
 def whole.fit(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, hw: Re.Whole(n, w, lo, hi)) -> {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}:
   (hw1, _) = hw
@@ -1615,8 +1615,8 @@ def ctor.unbit.ne(+ls: Lb.Labels, +k: Re.Bs(), +t: Re.Bs(), +xk: U32, +xt: U32,
   Nmp.name.ne(k, t, ek => K.ft(Empty, Equal.trans(Bool, True{}, U32.is_eq(xt, xt), False{}, Equal.sym(Bool, U32.is_eq(xt, xt), True{}, Q.eq.same(xt)),
     (%Equal.trans(U32, xk, Lk.Label.of(t, ls), xt, Equal.sym(U32, Lk.Label.of(t, ls), xk, (%ek : {Lk.Label.of(_, ls) == xk : U32}; gk)), gt) : {U32.is_eq(_, xt) == False{} : Bool}; hne))))
 
-def ctor.bits.step2(c2: Bool, +ps: Pl.Places, +ls: Lb.Labels, +k: Re.Bs(), +xk: U32,
-  hinj: LabelsInj(Re.Nums{ps, ls}), +gk: {Lk.Label.of(k, ls) == xk : U32}, +gf: {Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32}, +gt: {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32},
+def ctor.bits.step2(c2: Bool, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +k: Re.Bs(), +xk: U32,
+  hinj: LabelsInj(Re.Nums{ps, ls, ms}), +gk: {Lk.Label.of(k, ls) == xk : U32}, +gf: {Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32}, +gt: {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32},
   e1: {U32.is_eq(xk, 64) == False{} : Bool}, e2: {U32.is_eq(xk, 65) == c2 : Bool}) -> {c2 == Maybe.is_some(&2, Bool, Pg.Program.unbit(k)) : Bool}:
   match c2 e2:
     case True{} e20:
@@ -1630,20 +1630,20 @@ def ctor.bits.step2(c2: Bool, +ps: Pl.Places, +ls: Lb.Labels, +k: Re.Bs(), +xk: 
         {False{} == Maybe.is_some(&2, Bool, Pg.Program.unbit.if(False{}, _)) : Bool}
       {==}
 
-def ctor.bits.step1(c1: Bool, +ps: Pl.Places, +ls: Lb.Labels, +k: Re.Bs(), +xk: U32,
-  hinj: LabelsInj(Re.Nums{ps, ls}), +gk: {Lk.Label.of(k, ls) == xk : U32}, +gf: {Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32}, +gt: {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32},
+def ctor.bits.step1(c1: Bool, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +k: Re.Bs(), +xk: U32,
+  hinj: LabelsInj(Re.Nums{ps, ls, ms}), +gk: {Lk.Label.of(k, ls) == xk : U32}, +gf: {Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32}, +gt: {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32},
   e1: {U32.is_eq(xk, 64) == c1 : Bool}) -> {(c1 || U32.is_eq(xk, 65)) == Maybe.is_some(&2, Bool, Pg.Program.unbit(k)) : Bool}:
   match c1 e1:
     case True{} e10:
       +ek = hinj(k)(Nt.Name.bool(False{}))(64)((%Q.eq.of(xk, 64, e10) : {Lk.Label.of(k, ls) == _ : U32}; gk))(gf)({==})
       %Equal.sym(Re.Bs(), k, Nt.Name.bool(False{}), ek) : {True{} == Maybe.is_some(&2, Bool, Pg.Program.unbit(_)) : Bool}
       {==}
-    case False{} e10: ctor.bits.step2(U32.is_eq(xk, 65), ps, ls, k, xk, hinj, gk, gf, gt, e10, {==})
+    case False{} e10: ctor.bits.step2(U32.is_eq(xk, 65), ps, ls, ms, k, xk, hinj, gk, gf, gt, e10, {==})
 
 def ctor.bits.eq(n: Re.Nums, +k: Re.Bs(), +xk: U32, hinj: LabelsInj(n), hbool: BoolsOk(n), hk: Re.Label.at(n, k, xk)) ->
   {(U32.is_eq(xk, 64) || U32.is_eq(xk, 65)) == Maybe.is_some(&2, Bool, Pg.Program.unbit(k)) : Bool}:
   match n hinj hbool hk:
-    case Re.Nums{+ps, +ls} hinj0 Tuple{+gf, +gt} Tuple{+gk, _}: ctor.bits.step1(U32.is_eq(xk, 64), ps, ls, k, xk, hinj0, gk, gf, gt, {==})
+    case Re.Nums{+ps, +ls, +ms} hinj0 Tuple{+gf, +gt} Tuple{+gk, _}: ctor.bits.step1(U32.is_eq(xk, 64), ps, ls, ms, k, xk, hinj0, gk, gf, gt, {==})
 
 def sort.not_val(-A: Data, +s: Nt.Sort, h: {s == Nt.Sort.value{} : Nt.Sort}, hnf: {Nt.Sort.is_value(s) == False{} : Bool}) -> A:
   K.ff(A, Equal.trans(Bool, False{}, Nt.Sort.is_value(s), True{}, Equal.sym(Bool, Nt.Sort.is_value(s), False{}, hnf), Equal.cong(Nt.Sort, Bool, v => Nt.Sort.is_value(v), s, Nt.Sort.value{}, h)))

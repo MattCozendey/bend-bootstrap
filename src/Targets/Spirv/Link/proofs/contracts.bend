@@ -32,9 +32,9 @@ import ../../../../Shared/proofs/nums.bend as Nu
 # condition. Keeping these projections here avoids converting witnesses
 # each time a simulated call returns to the driver.
 
-def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers) -> Data:
+def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers) -> Data:
   +bs = Ls.Source.bodies(c)
-  +n : Re.Nums = Re.Nums{ps, ls}
+  +n : Re.Nums = Re.Nums{ps, ls, ms}
   K.P2({Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
     K.P2(Li.Le(8n, top),
       K.P2({N.fits(Nu.n24(), top) == True{} : Bool},

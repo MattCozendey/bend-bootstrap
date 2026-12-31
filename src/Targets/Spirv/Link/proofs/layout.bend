@@ -315,11 +315,11 @@ def out.body.block(+cnt: U32, +top: Nat, +xs: List<&2, Cd.Instr>, +f: Nt.Fn, +ar
   K.P2(F.At(m, 3, at_f, U32.from_nat(arity)),
     Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n)))):
   match n hc:
-    case Re.Nums{+ps, +ls} Tuple{ha, hrest}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{ha, hrest}:
       +hrest2 = {(%ecnt :
-        De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(_, 2n), Nil{}), Re.Nums{ps, ls}, Nil{}), m, U32.add(at_f, 1)); hrest) :
-        De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}), Re.Nums{ps, ls}, Nil{}), m, U32.add(at_f, 1))}
-      (ha, instrs.block(xs, Re.Nums{ps, ls}, m, U32.add(at_f, 1), hrest2))
+        De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(_, 2n), Nil{}), Re.Nums{ps, ls, ms}, Nil{}), m, U32.add(at_f, 1)); hrest) :
+        De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}), Re.Nums{ps, ls, ms}, Nil{}), m, U32.add(at_f, 1))}
+      (ha, instrs.block(xs, Re.Nums{ps, ls, ms}, m, U32.add(at_f, 1), hrest2))
 
 # Bodies.link -> per-body De.Code at Places.of offsets
 # ----------------------------------------------------
@@ -341,35 +341,35 @@ def BodiesCode(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +at: U32) -> 
       K.P2(De.Code(De.Link.words(ws, n, Nil{}), m, at), BodiesCode(rest, n, m, U32.add(at, len)))
 
 def bodies.link.step(+len: U32, +ws: List<&2, Cd.Word32>, +rest: List<&2, Cd.Body>,
-  +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers, +at: U32,
+  +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32,
   +elen: {len == U32.from_nat(List.length(&2, Cd.Word32, ws)) : U32},
-  hsplit: K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), m, at),
-    De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{})))))),
-  go: De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, len)) -> BodiesCode(rest, Re.Nums{ps, ls}, m, U32.add(at, len))) ->
-  K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), m, at), BodiesCode(rest, Re.Nums{ps, ls}, m, U32.add(at, len))):
+  hsplit: K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{}), m, at),
+    De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{})))))),
+  go: De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, len)) -> BodiesCode(rest, Re.Nums{ps, ls, ms}, m, U32.add(at, len))) ->
+  K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{}), m, at), BodiesCode(rest, Re.Nums{ps, ls, ms}, m, U32.add(at, len))):
   (hws, hrest0) = hsplit
-  +ecnt : {U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{}))) == len : U32} =
-    Equal.trans(U32, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{}))),
+  +ecnt : {U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{}))) == len : U32} =
+    Equal.trans(U32, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{}))),
       U32.from_nat(List.length(&2, Cd.Word32, ws)), len,
-      Equal.cong(Nat, U32, k => U32.from_nat(k), List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{})),
-        List.length(&2, Cd.Word32, ws), link.len.nil(ws, Re.Nums{ps, ls})),
+      Equal.cong(Nat, U32, k => U32.from_nat(k), List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{})),
+        List.length(&2, Cd.Word32, ws), link.len.nil(ws, Re.Nums{ps, ls, ms})),
       Equal.sym(U32, len, U32.from_nat(List.length(&2, Cd.Word32, ws)), elen))
   +hrest = {(%ecnt : De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, _)); hrest0) : De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, len))}
   (hws, go(hrest))
 
 # LAW: Bodies.link in buffer 3 yields De.Code for every body in bs at its running offset
-def bodies.link.at(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers, +at: U32,
+def bodies.link.at(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32,
   hlen: BodiesLen(bs), hc: De.Code(Lk.Bodies.link(bs, ps, ls), m, at)) ->
-  BodiesCode(bs, Re.Nums{ps, ls}, m, at):
+  BodiesCode(bs, Re.Nums{ps, ls, ms}, m, at):
   match bs hlen:
     case Nil{} _:
       Unit{}
     case Con{Cd.Body{_, _, +len, +ws}, +rest} Tuple{+elen, hlen_r}:
-      +hca = {(%Bl.link.words.app(ws, Re.Nums{ps, ls}, Lk.Bodies.link(rest, ps, ls)) :
-        De.Code(_, m, at); hc) : De.Code(List.append(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), Lk.Bodies.link(rest, ps, ls)), m, at)}
-      bodies.link.step(len, ws, rest, ps, ls, m, at, elen,
-        Bl.code.split(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), Lk.Bodies.link(rest, ps, ls), m, at, hca),
-        hr => bodies.link.at(rest, ps, ls, m, U32.add(at, len), hlen_r, hr))
+      +hca = {(%Bl.link.words.app(ws, Re.Nums{ps, ls, ms}, Lk.Bodies.link(rest, ps, ls)) :
+        De.Code(_, m, at); hc) : De.Code(List.append(&2, U32, De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{}), Lk.Bodies.link(rest, ps, ls)), m, at)}
+      bodies.link.step(len, ws, rest, ps, ls, ms, m, at, elen,
+        Bl.code.split(De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{}), Lk.Bodies.link(rest, ps, ls), m, at, hca),
+        hr => bodies.link.at(rest, ps, ls, ms, m, U32.add(at, len), hlen_r, hr))
 
 # Combined Place.at + De.Code per body
 def BodyIn(+n: Re.Nums, +m: Mm.Buffers, b: Cd.Body) -> Data:
@@ -393,11 +393,11 @@ def bodies.places.code(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +at: 
       ((at, (hp0, hc0)), bodies.places.code(rest, n, m, U32.add(at, len), hpr, hcr))
 
 # LAW: Bodies.link with Bodies.places yields Place.at and De.Code at the same offset for every body
-def bodies.link.places(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +m: Mm.Buffers,
+def bodies.link.places(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
   hlen: BodiesLen(bs), hdist: Ln.DistinctKeys(bs),
   hc: De.Code(Lk.Bodies.link(bs, Lk.Bodies.places(bs), ls), m, 5)) ->
-  BodiesIn(bs, Re.Nums{Lk.Bodies.places(bs), ls}, m):
+  BodiesIn(bs, Re.Nums{Lk.Bodies.places(bs), ls, ms}, m):
   +ps = Lk.Bodies.places(bs)
-  bodies.places.code(bs, Re.Nums{ps, ls}, m, 5,
-    Ln.places.of(bs, ls, hdist),
-    bodies.link.at(bs, ps, ls, m, 5, hlen, hc))
+  bodies.places.code(bs, Re.Nums{ps, ls, ms}, m, 5,
+    Ln.places.of(bs, ls, ms, hdist),
+    bodies.link.at(bs, ps, ls, ms, m, 5, hlen, hc))

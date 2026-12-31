@@ -81,13 +81,13 @@ def Out.xs(o: Cd.Out) -> List<&2, Cd.Instr>:
 
 def num.k(n: Re.Nums, +x: U32) -> {Re.Number(n, Cd.Word32.k{x}) == x : U32}:
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       {==}
 
 def fn.number.eq(n: Re.Nums, +f: Nt.Fn, +at_f: U32, hpl: Re.Place.at(n, f, at_f)) ->
   {Re.Number(n, Cd.Word32.fn{f}) == at_f : U32}:
   match n hpl:
-    case Re.Nums{+ps, _} +hpl0:
+    case Re.Nums{+ps, _, +ms} +hpl0:
       %Equal.sym(Maybe<&2, U32>, Pl.Places.get(ps, Lk.Fn.key(f), 5), Some{at_f}, hpl0) : {Lk.Found(_) == at_f : U32}
       {==}
 
@@ -1754,14 +1754,14 @@ def code4.nums(n: Re.Nums, +a: U32, +b: U32, +c: U32, +d: U32, +m: Mm.Buffers, +
   hc: De.Code(De.Link.words([Cd.Word32.k{a}, Cd.Word32.k{b}, Cd.Word32.k{c}, Cd.Word32.k{d}], n, Nil{}), m, pc)) ->
   De.Code([a, b, c, d], m, pc):
   match n hc:
-    case Re.Nums{_, _} hc0:
+    case Re.Nums{_, _, _} hc0:
       hc0
 
 def code4.fn.nums(n: Re.Nums, +a: U32, +f: Nt.Fn, +m: Mm.Buffers, +pc: U32,
   hc: De.Code(De.Link.words([Cd.Word32.k{a}, Cd.Word32.k{0}, Cd.Word32.k{0}, Cd.Word32.fn{f}], n, Nil{}), m, pc)) ->
   De.Code([a, 0, 0, Re.Number(n, Cd.Word32.fn{f})], m, pc):
   match n hc:
-    case Re.Nums{_, _} hc0:
+    case Re.Nums{_, _, _} hc0:
       hc0
 
 def test.op.num(neg: Bool) -> {Ma.Op.number(Bool.pick(Ma.Op, neg, Ma.Op.no{Ma.Op.eq{}}, Ma.Op.eq{})) == Mt.Test(0, neg) : U32}:
@@ -3125,7 +3125,7 @@ def modes.instr.d(mx: Cd.Mode, my: Cd.Mode, +op: U32, +e: U32, +d: U32, n: Re.Nu
   hc: De.Code(De.Link.words(Cd.Modes.instr(mx, my, op, e, Cd.Word32.k{d}, Nil{}), n, Nil{}), m, pc)) ->
   F.At(m, 3, U32.add(pc, 3), d):
   match mx my n hc:
-    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _} Re.Nums{_, _} Tuple{_, Tuple{_, Tuple{_, Tuple{hd, _}}}}:
+    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _} Re.Nums{_, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{hd, _}}}}:
       %u32.add111(pc) : F.At(m, 3, _, d)
       hd
 

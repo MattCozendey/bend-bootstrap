@@ -178,7 +178,7 @@ def Fine(e: Prog) -> Data:
   match e:
     case Prog{+c, _, +top, +ps, +ls, +turn, +alloc, +run, +ba, +br, +words, +g, +most}:
       K.P2({U32.is_lt(most, 65536) == True{} : Bool}, K.P2({N.fits(Nu.n24(), top) == True{} : Bool}, K.P2(Li.Le(5n, top),
-        K.P2(Re.Place.at(Re.Nums{ps, ls}, Lk.Fn.turn(), turn), K.P2(Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.alloc()}, alloc), K.P2(Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.run()}, run),
+        K.P2(Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), turn), K.P2(Re.Place.at(Re.Nums{ps, ls, Nil{}}, Nt.Fn.rt{Rt.Rt.alloc()}, alloc), K.P2(Re.Place.at(Re.Nums{ps, ls, Nil{}}, Nt.Fn.rt{Rt.Rt.run()}, run),
           K.P2({Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, ba}} : Maybe<&2, Nt.Fun>},
             K.P2({Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{Rt.Rt.run()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, br}} : Maybe<&2, Nt.Fun>},
               K.P2(L.Le(Lw.Single(), words), R.Yes(U32.is_lt(0, g)))))))))))
@@ -458,7 +458,7 @@ def owes.of(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +p
     does(fx, fy, c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most, few, some, due, fine, ft, i, f, db, os, ts, gs, bs, j, hj, long, mo, Ro.size(bs), met.back(due, fx, f, long, mo, Ro.size(bs), met), bank,
       Nt.Program.turn(Fuel(due, fy, f, ts), Rp.Source.program(~Tune.layout(), c), bs, Nt.State{ws, gr, pg, U32.to_nat(most), oks}), Nt.State{ws, gr, pg, U32.to_nat(most), oks}, d))))
 
-def begun.at(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +alloc: U32, +run: U32, +ba: Nt.Ins, +br: Nt.Ins, +words: Nat, +g: U32, +most: U32, +lt: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nu.n24(), top) == True{} : Bool}, +t5: Li.Le(5n, top), +p1: Re.Place.at(Re.Nums{ps, ls}, Lk.Fn.turn(), turn), +p2: Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.alloc()}, alloc), +p3: Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.run()}, run),
+def begun.at(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +alloc: U32, +run: U32, +ba: Nt.Ins, +br: Nt.Ins, +words: Nat, +g: U32, +most: U32, +lt: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nu.n24(), top) == True{} : Bool}, +t5: Li.Le(5n, top), +p1: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), turn), +p2: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Nt.Fn.rt{Rt.Rt.alloc()}, alloc), +p3: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Nt.Fn.rt{Rt.Rt.run()}, run),
   +f1: {Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, ba}} : Maybe<&2, Nt.Fun>}, +f2: {Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{Rt.Rt.run()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, br}} : Maybe<&2, Nt.Fun>}, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)),
   +due: Bool, +fine: Fine(Prog{c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most}), +ft: Fits(due, fx, fy, c), +i: Nat, +f: Nat, +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes(), +j: Nat, +hj: L.Le(j, Nu.n48()), +long: Nat, +mo: Nat, +met: Met(due, fx, f, long, Ro.size(bs)),
   +bank: Bool, +ws: List<&2, Nt.Wd>, +gr: List<&2, Nt.Wd>, +pg: Nat, +ok0: List<&2, Bool>, +m: Mm.Buffers, +g2: Sr.Grows(), co: Comes(Prog{c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most}, ws, gr, pg, bank, db, ts, gs, j, m, g2, [bs], Nil{})) ->

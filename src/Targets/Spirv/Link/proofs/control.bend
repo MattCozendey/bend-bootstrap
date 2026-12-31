@@ -68,7 +68,7 @@ def out.ins.xs(o: Cd.Out, +i: Cd.Instr) -> {Out.xs(Cd.Out.ins(o, i)) == Con{i, O
 
 def number.k(n: Re.Nums, +x: U32) -> {Re.Number(n, Cd.Word32.k{x}) == x : U32}:
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       {==}
 
 def snoc.len(ws: List<&2, Nt.Wd>, +w: Nt.Wd) -> {Nv.Wds.length(Nt.Wds.snoc(ws, w)) == 1n+Nv.Wds.length(ws) : Nat}:
@@ -272,19 +272,19 @@ def hk.for.y(x: Cd.Ref, +y: Cd.Ref, +at: U32, n: Re.Nums, +m: Mm.Buffers, +kc: U
   hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, at), Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Nil{})), n, Nil{}), m, kc)) ->
   De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Nil{}), n, Nil{}), m, U32.add(kc, Cd.Mode.size(Cd.Ref.mode(x, at)))):
   match x n hk:
-    case Cd.Ref.local{_} Re.Nums{_, _} h0:
+    case Cd.Ref.local{_} Re.Nums{_, _, _} h0:
       %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 0)), Nil{}), n, Nil{}), m, _)
       h0
-    case Cd.Ref.const{_, _} Re.Nums{_, _} Tuple{_, Tuple{_, h2}}:
+    case Cd.Ref.const{_, _} Re.Nums{_, _, _} Tuple{_, Tuple{_, h2}}:
       %De.add.two(kc) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 2)), Nil{}), n, Nil{}), m, _)
       h2
-    case Cd.Ref.cell{_, _} Re.Nums{_, _} h0:
+    case Cd.Ref.cell{_, _} Re.Nums{_, _, _} h0:
       %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 0)), Nil{}), n, Nil{}), m, _)
       h0
-    case Cd.Ref.reg{_} Re.Nums{_, _} h0:
+    case Cd.Ref.reg{_} Re.Nums{_, _, _} h0:
       %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 0)), Nil{}), n, Nil{}), m, _)
       h0
-    case Cd.Ref.any{} Re.Nums{_, _} h0:
+    case Cd.Ref.any{} Re.Nums{_, _, _} h0:
       %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 0)), Nil{}), n, Nil{}), m, _)
       h0
 
@@ -293,7 +293,7 @@ def any.arg.of(mx: Cd.Mode, my: Cd.Mode, +o: U32, +e0: U32, +d: Cd.Word32, n: Re
   hc: De.Code(De.Link.words(Cd.Modes.instr(mx, my, o, e0, d, Nil{}), n, Nil{}), m, pc)) ->
   Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, h => O.Arg(O.Mode.const{}, 0, ee, pc, fp, m, l, h)>>:
   match mx my n hc:
-    case Cd.Mode{+mv, +av, +iv, _} Cd.Mode{+lv, +bv, +jv, _} Re.Nums{+ps, +ls} Tuple{h0, Tuple{h1, _}}:
+    case Cd.Mode{+mv, +av, +iv, _} Cd.Mode{+lv, +bv, +jv, _} Re.Nums{+ps, +ls, +ms} Tuple{h0, Tuple{h1, _}}:
       +w0 = De.Pack(o, mv, lv, U32.or(e0, U32.or(iv, jv)))
       (w0, (av,
         ((%Equal.sym(U32, U32.add(pc, 0), pc, H.u32.add.zero(pc)) : F.At(m, 3, _, w0); h0),
@@ -608,7 +608,7 @@ def block.d.at.of(mx: Cd.Mode, my: Cd.Mode, +o: Ma.Op, +e0: U32, +d: Cd.Word32, 
   hc: De.Code(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(o), e0, d, Nil{}), n, Nil{}), m, pc)) ->
   F.At(m, 3, U32.add(pc, 3), Re.Number(n, d)):
   match mx my n hc:
-    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _} Re.Nums{_, _} Tuple{_, Tuple{_, Tuple{_, Tuple{h3, _}}}}:
+    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _} Re.Nums{_, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{h3, _}}}}:
       %De.add.three(pc) : F.At(m, 3, _, Re.Number(n, d))
       h3
 
@@ -781,7 +781,7 @@ def far.num(n: Re.Nums, +kn: Nat, +cnt: U32, +top_r: Nat, +rxs: List<&2, Cd.Inst
   +hle: Li.Le(kn, List.length(&2, Cd.Instr, rxs))) ->
   {Re.Number(n, Cd.Far(U32.from_nat(kn), Cd.Out{cnt, top_r, rxs})) == U32.add(4, U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)) : U32}:
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       +skip = Nat.sub(List.length(&2, Cd.Instr, rxs), kn)
       %Equal.sym(U32, cnt, U32.from_nat(List.length(&2, Cd.Instr, rxs)), ecnt) : {U32.shln(U32.sub(U32.inc(_), U32.from_nat(kn)), 2n) == U32.add(4, U32.shln(U32.from_nat(skip), 2n)) : U32}
       %Equal.sym(U32, U32.sub(U32.inc(U32.from_nat(List.length(&2, Cd.Instr, rxs))), U32.from_nat(kn)), U32.from_nat(1n+skip), far.u32.sub(List.length(&2, Cd.Instr, rxs), kn, hle)) :

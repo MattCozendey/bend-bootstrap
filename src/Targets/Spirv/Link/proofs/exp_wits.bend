@@ -39,17 +39,17 @@ import ../../../../Shared/proofs/nums.bend as Nu
 
 def bool.labels(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ob.BoolLabels(n):
   match n hb:
-    case Re.Nums{_, _} hb0:
+    case Re.Nums{_, _, _} hb0:
       hb0
 
 def bools.ok(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ts.BoolsOk(n):
   match n hb:
-    case Re.Nums{_, _} hb0:
+    case Re.Nums{_, _, _} hb0:
       hb0
 
 def labels.inj(n: Re.Nums, +hu: Ln.Inj(Ex.Nums.ls(n))) -> Ts.LabelsInj(n):
   match n hu:
-    case Re.Nums{_, +ls} +hu0:
+    case Re.Nums{_, +ls, +ms} +hu0:
       +j => +k => +x => hj => hk => h63 => Ln.inj.get(ls, j, k, x, hu0, hj, hk, h63)
 
 def compat.sym(x: Cd.Ref, y: Cd.Ref, h: Ex.Compat(x, y)) -> Ex.Compat(y, x):

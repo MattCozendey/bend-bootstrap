@@ -91,14 +91,14 @@ def Quick() -> Nat:
   Lw.Bound(Nu.n48(), O.Page.never())
 
 # the boot of a module on too few pages
-def few.boot(+top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +linked: List<&2, U32>, +regs: List<&2, Nt.Wd>, +due: Bool, +i: Nat, +f: Nat, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +t: Rs.Time(due, Quick(), f), +el: {Nat.is_le(Pages(), Most(m)) == False{} : Bool}, h: Bt.BootEither.of(regs, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), turn, U32.to_nat(Sv.Spirv.most(m)), Nil{}, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), [bs], Nil{}, Sv.Spirv.most(m))) ->
+def few.boot(+top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +linked: List<&2, U32>, +regs: List<&2, Nt.Wd>, +due: Bool, +i: Nat, +f: Nat, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +t: Rs.Time(due, Quick(), f), +el: {Nat.is_le(Pages(), Most(m)) == False{} : Bool}, h: Bt.BootEither.of(regs, Re.Nums{ps, ls, Nil{}}, top, U32.mul(2, U32.from_nat(top)), turn, U32.to_nat(Sv.Spirv.most(m)), Nil{}, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), [bs], Nil{}, Sv.Spirv.most(m))) ->
   Rg.Ended(due, Sc.Adv(i, f, Lw.Host(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m)), Rs.Here(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs))):
   match h:
     case Inl{hoom}:
       Rg.boot.none(top, linked, due, i, f, m, grows, ts, groups, os, bs, t, hoom)
     case Inr{Tuple{_, Tuple{_, Tuple{+mb, Tuple{_, Tuple{_, Tuple{_, Tuple{+z1, Tuple{_, Tuple{_, Tuple{+inv, _}}}}}}}}}}}:
       K.ft(Rg.Ended(due, Sc.Adv(i, f, Lw.Host(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m)), Rs.Here(Rg.Words(), Rg.Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs))), Equal.trans(Bool, True{}, Nat.is_le(Pages(), Most(m)), False{}, Equal.sym(Bool, Nat.is_le(Pages(), Most(m)), True{},
-        Ss.boot.pages.le(regs, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), Most(m), mb, Sv.Spirv.most(m), inv, Ss.size_most.to.bound(mb, 1, Sv.Spirv.most(m), De.most.lt65536(m), z1))), el))
+        Ss.boot.pages.le(regs, Re.Nums{ps, ls, Nil{}}, top, U32.mul(2, U32.from_nat(top)), Most(m), mb, Sv.Spirv.most(m), inv, Ss.size_most.to.bound(mb, 1, Sv.Spirv.most(m), De.most.lt65536(m), z1))), el))
 
 def few.at(+c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +due: Bool, +i: Nat, +f: Nat, +m: Word(64n), +grows: Sr.Grows(), ok: Bool, +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +t: Rs.Time(due, Quick(), f), +el: {(ok && Nat.is_le(Pages(), Most(m))) == False{} : Bool}, h: Ss.CompiledProg(c, ds, w)) ->
   Rg.Ended(due, Sh.Spirv.drive(Gs.Slot(i), Sh.Spirv.Window.local{}, f, Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, ok, ts, groups, os}}, bs)):
