@@ -135,7 +135,7 @@ import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
 import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/shared/roles/proofs/role_form.bend as RolesForm
 import ./Compiler/Naive/proofs/good.bend as NaiveGood
-import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
+import ./Targets/Pair/proofs/prog_ok.bend as PairProgOk
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof

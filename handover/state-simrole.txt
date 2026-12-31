@@ -23,8 +23,8 @@ SECOND LIST (decisions of the supervisor)
     such a Cf take opq. OPEN: the frames inside a coarse step.
     (ii) N.Real gets a second case, a start that is any state of (i). (iii) with run_long.bend: a frame that the program pushed goes on right with some value. (iv) the paths of partner.bend, the code of a cut, the joined blocks.
  2  role_form.bend, FACTS main, worker: 927 of 927 in its small book.
- 3  src/Targets/Pair/proofs/make_homes.bend, FACTS ok, is_ok (premises: the book is read, and its bytes are few). The defs of this file are written with those of make.bend, which is not on this branch.
-    Its small book refuses one def that is not ours, Build/proofs/walk_sel.bend op.has; it is refused in the small book of walk_sel.bend alone too. The whole book decides.
+ 3  The homes of make.bend are with simfacts (make_homes.bend of wip/simfacts). Here is only src/Targets/Pair/proofs/prog_ok.bend, FACT is_ok (premises: homes that are right, the book is read, its bytes are few).
+ NOW  Goes (k_frames.bend) is proven by the track kframes. This track does the side of Flow of Never, with Goes as a premise. The text is Never.law of steps.bend on wip/sim (d60b14f9).
 TOOL  shake.ts puts the files of proofs in the order of the whole book now, so ask2.sh judges the Build and Drive proofs.
 NEXT  the proof of Never.
 
