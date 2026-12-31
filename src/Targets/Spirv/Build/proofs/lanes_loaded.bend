@@ -64,7 +64,7 @@ def There(+ms: Re.Marks()) -> Re.Marks():
 
 # THE CODE IS THAT OF THE PROGRAM q WITH THE LAYOUT y. bs: what the linker gets, the bodies of q with their marks. The places, the labels and the registers are those of bs
 def Made(+bs: Bs(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, U32>, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>) -> Data:
-  Gc.And(Gc.And({Bg.Program.code(bs, True{}, Lk2.Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}, Se.Of(Pr.Source(y, st, ps), bs, True{}, There(ms))),
+  Gc.And(Gc.And(Lk2.Coded(bs, True{}, code), Se.Of(Pr.Source(y, st, ps), bs, True{}, There(ms))),
     Gc.And(Gc.And({n == Lk2.Nums(bs, True{}, ms) : Re.Nums}, {ms == Pr.Marks(y, st, ps) : Lw.Marks()}), Gc.And({top == Lk2.Top(bs) : Nat}, {two == Nat.double(top) : Nat})))
 
 def Linked(+n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, U32>, q: Fs.Prog) -> Data:
@@ -131,13 +131,13 @@ def of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, h: Se.Of(Lf.Sourc
   %marks(n, ds, hs) : Se.Of(Lf.Source(Mr.Rts(), n, ds, hs), Got(n, ds), True{}, _)
   h
 
-def linked.of(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +e: {Bg.Program.code(Got(n, ds), True{}, Lk2.Top(Got(n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>},
+def linked.of(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +e: Lk2.Coded(Got(n, ds), True{}, code),
   w: Lf.Linked(Mr.Rts(), n, ds, Lk2.Places(Got(n, ds), True{}), Lk2.Labels(Got(n, ds), True{}), Nt.Fn.rt{0n})) -> Links(n, ds, code):
   (+hs, (+ok, f)) = w
   (hs, (ok, (Got(n, ds), ((e, of(n, ds, hs, Mr.of(Mr.Rts(), n, ds, hs, True{}, Lf.runtime.of(Bg.Layout()), ok, f))), (({==}, {==}), ({==}, {==}))))))
 
 # LAW: the code that the compiler makes for many lanes is that of a program of the book, with its blocks joined
-def linked(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +e: {Bg.Program.code(Got(n, ds), True{}, Lk2.Top(Got(n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Links(n, ds, code):
+def linked(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +e: Lk2.Coded(Got(n, ds), True{}, code)) -> Links(n, ds, code):
   linked.of(n, ds, code, e, Lf.linked(Mr.Rts(), n, ds, Lk2.Places(Got(n, ds), True{}), Lk2.Labels(Got(n, ds), True{}), Nt.Fn.rt{0n}, Lf.runtime.of(Bg.Layout())))
 
 # The memory
@@ -153,7 +153,7 @@ def env.at(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code:
 
 # LEMMA: the first buffers have the program
 def env(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code: List<&2, U32>, +valid: {Va.Program.is_valid(Re.Marks.has_host(ms), Se.Prog(c), os) == True{} : Bool}, +o: Se.Of(c, bs, True{}, ms),
-  +e: {Bg.Program.code(bs, True{}, Lk2.Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Ic.ProgEnv(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), ms, Sv.Spirv.first(code)):
+  +e: Lk2.Coded(bs, True{}, code)) -> Ic.ProgEnv(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), ms, Sv.Spirv.first(code)):
   env.at(c, os, bs, ms, code, valid, o, Lk2.code.is(bs, True{}, code, e))
 
 def host(+y: Rt.Layout, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +ms: Re.Marks(), e: {ms == Pr.Marks(y, st, ps) : Re.Marks()}) -> {Re.Marks.has_host(There(ms)) == True{} : Bool}:
@@ -200,7 +200,7 @@ def valid.of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +os: List<&
 
 def whole.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +os: List<&2, Nat>, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,
   +ok: Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), +valid: {Va.Program.is_valid(True{}, Se.Prog(Src(n, ds, hs)), os) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
-  +e: {Bg.Program.code(Got(n, ds), True{}, Lk2.Top(Got(n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>},
+  +e: Lk2.Coded(Got(n, ds), True{}, code),
   +l: Linked(Lk2.Nums(Got(n, ds), True{}, MarksOf(n, ds, hs)), Bg.Layout(), Lk2.Top(Got(n, ds)), Nat.double(Lk2.Top(Got(n, ds))), MarksOf(n, ds, hs), code, Joined(n, ds, hs)),
   +o: Se.Of(Src(n, ds, hs), Got(n, ds), True{}, There(MarksOf(n, ds, hs)))) -> Whole(n, ds, code, nf, rounds, grows, i, qs, most):
   (hs, ((ok, (l, Se.runs(Src(n, ds, hs), os, Got(n, ds), True{}, There(MarksOf(n, ds, hs)), nf, rounds, grows, i, qs, most, code, host(Bg.Layout(), St(n, ds), Ps(n, ds, hs), MarksOf(n, ds, hs), {==}), hm,
@@ -208,7 +208,7 @@ def whole.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +os: List<&
     +lim => +max => +v => +s3 => loaded(Lk2.Nums(Got(n, ds), True{}, MarksOf(n, ds, hs)), Bg.Layout(), Lk2.Top(Got(n, ds)), Nat.double(Lk2.Top(Got(n, ds))), MarksOf(n, ds, hs), code, St(n, ds), Ps(n, ds, hs), lim, max, os, v, valid, s3, l)))
 
 def whole.of(+n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,
-  valid: Mr.Valid(Mr.Rts(), n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +e: {Bg.Program.code(Got(n, ds), True{}, Lk2.Top(Got(n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>},
+  valid: Mr.Valid(Mr.Rts(), n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +e: Lk2.Coded(Got(n, ds), True{}, code),
   w: Lf.Linked(Mr.Rts(), n, ds, Lk2.Places(Got(n, ds), True{}), Lk2.Labels(Got(n, ds), True{}), Nt.Fn.rt{0n})) -> Whole(n, ds, code, nf, rounds, grows, i, qs, most):
   (+hs, (+ok, f)) = w
   +o = {of(n, ds, hs, Mr.of(Mr.Rts(), n, ds, hs, True{}, Lf.runtime.of(Bg.Layout()), ok, f)) : Se.Of(Src(n, ds, hs), Got(n, ds), True{}, There(MarksOf(n, ds, hs)))}
@@ -216,6 +216,6 @@ def whole.of(+n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>, +code: List<&2,
 
 # LAW: `made` of lanes_made_runs.bend, Linked and Loaded are true of one program of the book. The premises are those of `made`
 def whole(+n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,
-  valid: Mr.Valid(Mr.Rts(), n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +e: {Bg.Program.code(Got(n, ds), True{}, Lk2.Top(Got(n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
+  valid: Mr.Valid(Mr.Rts(), n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +e: Lk2.Coded(Got(n, ds), True{}, code)) ->
   Whole(n, ds, code, nf, rounds, grows, i, qs, most):
   whole.of(n, ds, os, code, nf, rounds, grows, i, qs, most, valid, hm, e, Lf.linked(Mr.Rts(), n, ds, Lk2.Places(Got(n, ds), True{}), Lk2.Labels(Got(n, ds), True{}), Nt.Fn.rt{0n}, Lf.runtime.of(Bg.Layout())))

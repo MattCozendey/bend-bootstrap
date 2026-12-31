@@ -484,7 +484,7 @@ def Stopped(+y: Rt.Layout, +n: Lr.Nums, +two: Nat, +fs: List<&2, Nt.Fun>, +oks: 
 
 # LEMMA: in the state of a stop at the call c, the collection ends as Finished says, whatever the host answers
 def stopped(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +ws: Words(), +m: Words(), +v: Mm.Buffers, +links: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +a: Nat, +f: Nt.Fn,
-  +size: Cc.Size(v, links), +prog: Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), a), h: N.Halted.memory(N.Prog{bs, n, y, top, two, ms}, q, c, ck, ws, m, v)) -> Stopped(y, n, two, fs, oks, ck, m, v, c, ws, a, f):
+  +pl: Spots(), +size: Cc.Size(v, links), +prog: Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), a), h: N.Halted.memory(N.Prog{bs, n, y, top, two, ms}, q, c, ck, ws, m, v, pl)) -> Stopped(y, n, two, fs, oks, ck, m, v, c, ws, a, f):
   (+shown, (+news, (+olds, (+r, (+start, (+lim, (+base, (+o, (+z, (+gaps, (+xs, (+b, (+x, ((+places, (+named, ((+flat, (+p, (+end, +counts))), ((+ds, +arrays), ((+p2, (+end2, (+le2, _))), _))))), ((+holds, +watched), (_, (+last, (+from, _)))))))))))))))))) = h
   +same = pages.eq(p2, p, Nt.Page.words(), {==}, Equal.trans(Nat, Nat.mul(p2, Nt.Page.words()), Gc.Regs.end(r), Nat.mul(p, Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r), Nat.mul(p2, Nt.Page.words()), end2), end))
   +least = {(%same : Gc.Le(Rt.Layout.pages(y), _); le2) : Gc.Le(Rt.Layout.pages(y), p)}

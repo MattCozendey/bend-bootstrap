@@ -84,6 +84,15 @@ import ./Targets/Spirv/Machine/proofs/marked_slide.bend as SlideNextProof
 import ./Targets/Spirv/Link/proofs/marked_real.bend as SlideNextRealProof
 import ./Targets/Spirv/Machine/proofs/spared.bend as SparedProof
 import ./Targets/Spirv/Link/proofs/turn_border.bend as ScanBorderProof
+import ./Targets/Spirv/Machine/proofs/lane_same.bend as LaneSameProof
+import ./Targets/Spirv/Machine/proofs/turn_touches.bend as TurnTouchesProof
+import ./Targets/Spirv/Build/proofs/lanes_walk_more.bend as LanesWalkMoreProof
+import ./Targets/Spirv/Build/proofs/lanes_scan_view.bend as LanesScanViewProof
+import ./Targets/Spirv/Build/proofs/lanes_bulk.bend as LanesBulkProof
+import ./Targets/Spirv/Build/proofs/lanes_saved_places.bend as LanesSavedPlacesProof
+import ./Targets/Spirv/Build/proofs/lanes_saved_memory.bend as LanesSavedMemoryProof
+import ./Targets/Spirv/Build/proofs/lanes_bulk_touches.bend as LanesBulkTouchesProof
+import ./Targets/Spirv/Build/proofs/lanes_scan_ends.bend as LanesScanEndsProof
 import ./Targets/Spirv/Build/proofs/back.bend as BackProof
 import ./Targets/Spirv/Machine/proofs/dispatch_tree.bend as LaneTreeProof
 import ./Targets/Spirv/Machine/proofs/turn_same.bend as LaneTurnSameProof
@@ -491,6 +500,14 @@ import ./Targets/Spirv/Build/proofs/lanes_beside.bend as LanesBeside
 import ./Targets/Spirv/Build/proofs/lanes_x2_right.bend as SpirvLanesRight
 import ./Targets/Spirv/Build/proofs/lanes_x2_legal.bend as SpirvLanesLegal
 import ./Targets/Spirv/Build/proofs/lanes_x2_bytes.bend as SpirvLanesBytes
+import ./Targets/Spirv/Build/proofs/lane_named_real.bend as LaneNamedReal
+import ./Targets/Spirv/Build/proofs/lanes_takes_on.bend as LanesTakesOn
+import ./Targets/Spirv/Build/proofs/lanes_enter_again_real.bend as LanesEnterAgainReal
+import ./Targets/Spirv/Build/proofs/lanes_enter_first_real.bend as LanesEnterFirstReal
+import ./Targets/Spirv/Build/proofs/lanes_enter_drops_real.bend as LanesEnterDropsReal
+import ./Targets/Spirv/Build/proofs/lanes_enter_begins_real.bend as LanesEnterBeginsReal
+import ./Targets/Spirv/Build/proofs/lanes_enter_step.bend as LanesEnterStep
+import ./Targets/Spirv/Build/proofs/lanes_enter_decides.bend as LanesEnterDecides
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
