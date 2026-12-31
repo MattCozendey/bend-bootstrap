@@ -91,9 +91,9 @@ def Cells(+on: Bool, +n: U32, +all: U32, +forks: Bool) -> List<&2, Ln.Do>:
 def Steps(+on: Bool, +n: U32, +all: U32, +forks: Bool) -> List<&2, Ln.Do>:
   Bool.pick(List<&2, Ln.Do>, U32.is_lt(1, n), Con{Ln.Do.ask{Ln.Buf.control{}, U32.sub(n, 1)}, Con{Ln.Do.less{n, False{}}, Cells(on, n, all, forks)}}, Cells(on, n, all, forks))
 
-# whether the start goes on when the host refuses the pages of the slices: it does not, in the text of ../group.bend as it is here
+# whether the start goes on when the host refuses the pages of the slices
 def On() -> Bool:
-  False{}
+  True{}
 
 # LAW: the start is these steps
 def boot.is.of(b: Bool, +n: U32, +all: U32, forks: Bool) ->
