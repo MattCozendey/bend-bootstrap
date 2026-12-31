@@ -3,9 +3,9 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../sim_node.bend as Me9
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Shared/proofs/kit.bend as K
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Native/impl.bend as Nt
@@ -28,9 +28,9 @@ import ../../../Runtime/proofs/arr_dir.bend as Ad
 import ./sim_row.bend as SwQ
 import ../../impl.bend as Sl
 import ../sim_funs.bend as Sd
-import ../sim_row.bend as Sw
-import ../../../../Shared/proofs/nums.bend as Nms
 import ../../../Runtime/proofs/gc_mem.bend as M
+import ../../../../Shared/proofs/nums.bend as Nms
+import ../sim_row.bend as Sw
 import ../../../Runtime/proofs/arr_cell.bend as Ace
 import ../../../Runtime/proofs/gc_lin.bend as L
 
