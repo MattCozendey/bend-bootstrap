@@ -168,6 +168,8 @@ import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
 import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
 import ./Targets/shared/roles/proofs/turns_law.bend as RolesTurnsLaw
 import ./Targets/shared/roles/proofs/ends_law.bend as RolesEndsLaw
+import ./Targets/shared/roles/proofs/turns_known.bend as RolesTurnsKnown
+import ./Compiler/Drive/proofs/live_next.bend as DriveLiveNext
 import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
 import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
