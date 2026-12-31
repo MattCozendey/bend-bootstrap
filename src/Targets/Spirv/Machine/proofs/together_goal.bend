@@ -1,4 +1,5 @@
 import Base
+import ../../Model/shared/shared/tree.bend as Tr
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/lane.bend as Ln
 import ../../Model/shared/dispatch.bend as Ds
@@ -12,6 +13,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../group.bend as G
 import ./together.bend as T
+import ./together_marks.bend as Ma
 
 # The lanes of a dispatch, in each order
 # ======================================
@@ -53,9 +55,9 @@ def Runs(w: Nat, +l: Nat, +s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +m: Mm.Buf
 # What each lane of the module gives
 # ----------------------------------
 
-# whatever is in the buffers u: when the shader means something on the lane n, the lane l of the model that is alone with u ends within r steps, and leaves that
-def Alone(+s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +c: Ln.Code, +r: Nat, +n: U32, +l: Ln.Lane) -> Type:
-  @+u: Mm.Buffers -> @+x: Me.St -> @+h: {Run(s, vs, k, n, Mm.Buffers.settle(u)) == Some{x} : Maybe<&2, Me.St>} -> L.Goes(r, c, T.St.buffers(x), l, Mm.Buffers.settle(u))
+# whatever is in the buffers u, which have the sizes of m: when the shader means something on the lane n, the lane l of the model that is alone with u ends within r steps, and leaves that
+def Alone(+s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +c: Ln.Code, +r: Nat, +n: U32, +l: Ln.Lane, +m: Mm.Buffers) -> Type:
+  @+u: Mm.Buffers -> @+z: {Ma.Sizes(m) == Ma.Sizes(u) : Tr.Tree<U32>} -> @+x: Me.St -> @+h: {Run(s, vs, k, n, Mm.Buffers.settle(u)) == Some{x} : Maybe<&2, Me.St>} -> L.Goes(r, c, T.St.buffers(x), l, Mm.Buffers.settle(u))
 
 # TO PROVE. From
 #   apart    of the lanes 0 to w - 1, no two touch one word that one of them writes: Touches.apart of what they touch from m on
