@@ -87,6 +87,7 @@ import ./Targets/Spirv/Build/proofs/lanes_walk_more.bend as LanesWalkMoreProof
 import ./Targets/Spirv/Build/proofs/lanes_scan_view.bend as LanesScanViewProof
 import ./Targets/Spirv/Build/proofs/lanes_bulk.bend as LanesBulkProof
 import ./Targets/Spirv/Build/proofs/lanes_saved_places.bend as LanesSavedPlacesProof
+import ./Targets/Spirv/Build/proofs/lanes_saved_memory.bend as LanesSavedMemoryProof
 import ./Targets/Spirv/Build/proofs/lanes_bulk_touches.bend as LanesBulkTouchesProof
 import ./Targets/Spirv/Build/proofs/lanes_scan_ends.bend as LanesScanEndsProof
 import ./Targets/Spirv/Build/proofs/back.bend as BackProof

@@ -62,7 +62,8 @@ WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 11
                                      slide, early: both words stay. So where another instruction runs, as the one that asks the host (Back.go), no scan is at work, when the ordinary turns leave these two words alone.
  OPEN: Saved(h, x) -> Saved(h, y), the ONE lemma for turns that stay in their call (the supervisor, 16:50), on wip/lanesbase a41d38b76. the STATEMENT is Saved.law of Build/proofs/lanes_saved.bend, no proof yet. What reading says:
   Build/proofs/lanes_saved_places.bend, PROVEN: keeps (a word in none of the zones is as before), of.runs (Keeps from the touches of the turn and of Save.code).
-  TO DO: the clauses, after the model of lanes_still* of simrow (about 1900 lines; about 20 of its lemmas take the same memory, Memory.same).
+  Build/proofs/lanes_saved_memory.bend, PROVEN: rest (what is shown, the notes and the spans of each other lane have the same words; for places whose words have numbers of 32 bits, Fit, from N.Cells.real).
+  TO DO, next: Se.held.keeps of each other lane from `rest`; the words of the bottom frame; then the clauses, after the model of lanes_still* of simrow (about 1900 lines; about 20 of its lemmas take the same memory, Memory.same).
   Before a41d38b76: N.Lane.goes of ANOTHER lane had S.View.same(l, t, v, two): its walk ends with the very buffer 1 that is there now. When this lane writes a cell of its own, that clause does not carry over: the other walk would have to be
   run again on the changed memory, which needs all words that it touched. Not shown to be false, as the buffers of its start are "there is".
   handover/lane-sees.patch of wip/simflow 15adcf7a5 says only the words that the lane sees (Lane.view), and held.keeps of its lanes_sees.bend is then the half on the other lanes. It fits this tree (git apply --check), and is not applied here.
