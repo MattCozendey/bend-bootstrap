@@ -1,6 +1,7 @@
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/impl.bend as Rt
+import ../../Pair/tuning.bend as Pt
 
 # Slots
 # =====
@@ -31,17 +32,15 @@ def State.number(s: State) -> Nat:
     case State.value{}:
       3n
 
-# how many slots there are with the layout y of the target: each one takes two words
-def Slots.count(y: Rt.Layout) -> U32:
-  match y:
-    case Rt.Layout{_, nursery, _, _, _, _, _, _}:
-      U32.shrn(nursery, 5n)
+# how many slots there are: one for each ticket and one for each cell. Each slot takes two words
+def Slots.count() -> U32:
+  U32.shl(Pt.slots())
 
 # the layout y, with the slots in front of a smaller nursery. The old space starts where it did
-def Layout.role(+y: Rt.Layout) -> Rt.Layout:
+def Layout.role(y: Rt.Layout) -> Rt.Layout:
   match y:
     case Rt.Layout{start, nursery, spare, slack, pages, grow, input, extra}:
-      +size = U32.shl(Slots.count(y))
+      +size = U32.shl(Slots.count())
       Rt.Layout{U32.add(start, size), U32.sub(nursery, size), spare, slack, pages, grow, input, extra}
 
 # where the slots are, and how many
@@ -49,8 +48,8 @@ type Slots is Data:
   Slots{at: Nat, count: Nat}
 
 # y: the layout of the target
-def Slots.of(+y: Rt.Layout) -> Slots:
-  Slots{Rt.Layout.start(y), U32.to_nat(Slots.count(y))}
+def Slots.of(y: Rt.Layout) -> Slots:
+  Slots{Rt.Layout.start(y), U32.to_nat(Slots.count())}
 
 # the word of the memory, one of those that no function of the runtime uses, that has the number
 # of slots up to the last one that is used
@@ -60,9 +59,12 @@ def Used.at() -> Nat:
 def Exp.used() -> Nt.Exp:
   Nt.Exp.load{Rt.A(Used.at()), 0n}
 
-# the slot of the ticket or of the cell with the number e, a U32
+# the slot of the ticket or of the cell with the number e, a U32. A number from Pt.slots() on is past
+# all slots: twice as much could have more than 32 bits, and be the slot of another one
 def Slot.ticket(e: Nt.Exp) -> Nt.Exp:
-  Nt.Exp.op{Nt.Op.mul{}, Rt.Op1(Nt.Op.num{}, e), Rt.N(2n)}
+  +n = Rt.Op1(Nt.Op.num{}, e)
+  +most = Rt.N(U32.to_nat(Pt.slots()))
+  Nt.Exp.op{Nt.Op.mul{}, Nt.Exp.if{Nt.Test.lt{}, n, most, n, most}, Rt.N(2n)}
 
 def Slot.cell(e: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.add{}, Slot.ticket(e), Rt.N(1n)}
