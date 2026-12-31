@@ -132,7 +132,7 @@ def Counted(+m0: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +s: S.Space) -> Type:
 # TOP SAYS WHAT THE LAST ENTRY IS, after the lane has entered: then it tracks its task
 def Enter.top.law() -> Type:
   @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+lane: Nat -> @+id: Nat -> @+o: S.Offer -> @+fs: S.Frames() -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: S.Cells -> @+s: S.Space ->
-  {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> J.Stands(lane, c, s, v) -> S.Vars.has(vs, G.On(), 1) -> Works(id, o, fs, vs, v, n, ms, two, c, s) ->
+  {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> J.Stands(lane, c, s, v) -> S.Vars.has(vs, G.On(), 1) -> S.Vars.has(vs, G.Ripe(), 1) -> Works(id, o, fs, vs, v, n, ms, two, c, s) ->
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m =>
     J.Runs(G.Top(), vs, v, ws, u) & J.Tracks(Some{S.Own{id, o, fs}}, Nil{}, Nil{}, True{}, True{}, ws, u, n, ms, two, S.Cells.with(c, m), s) & Counted(S.Cells.mem(c), m, s) & S.Wrote(S.Cells.mem(c), m, [J.Watch.spot(s)]) &
       J.Sets(vs, ws, J.Top.vars()) & J.Writes(v, u, Nil{}, J.Top.words(s))>>>

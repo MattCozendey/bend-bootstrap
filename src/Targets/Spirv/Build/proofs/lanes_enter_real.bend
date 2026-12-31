@@ -148,9 +148,9 @@ def enter.run() -> {Pc(Me.Code.run(G.Enter(), 0, 0, 0, Vars(), Buffers())) == So
 # ---------
 # The lane of lanes_note_real.bend, in the frame of the offer whose work it does.
 
-def top() -> Gc.And({List.length(&2, U32, Nre.Own.vars(1)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Stands(0n, Nre.Cells(), Nre.Space(), Nre.Buffers()), Gc.And(S.Vars.has(Nre.Own.vars(1), G.On(), 1),
-  E.Works(U32.to_nat(1000), S.Offer{Nre.Frame(), Nre.Beside()}, Nil{}, Nre.Own.vars(1), Nre.Buffers(), Jr.Names(), Nre.Marks(), 8n, Nre.Cells(), Nre.Space())))):
-  ({==}, (Nre.stands(), ({==}, (({==}, ({==}, ({==}, {==}))), (({==}, ({==}, {==})), ((Nre.holds(), Unit{}), (Nre.space(), Nre.memory())))))))
+def top() -> Gc.And({List.length(&2, U32, Nre.Own.vars(1)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Stands(0n, Nre.Cells(), Nre.Space(), Nre.Buffers()), Gc.And(S.Vars.has(Nre.Own.vars(1), G.On(), 1), Gc.And(S.Vars.has(Nre.Own.vars(1), G.Ripe(), 1),
+  E.Works(U32.to_nat(1000), S.Offer{Nre.Frame(), Nre.Beside()}, Nil{}, Nre.Own.vars(1), Nre.Buffers(), Jr.Names(), Nre.Marks(), 8n, Nre.Cells(), Nre.Space()))))):
+  ({==}, (Nre.stands(), ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), (({==}, ({==}, {==})), ((Nre.holds(), Unit{}), (Nre.space(), Nre.memory()))))))))
 
 def top.run() -> {Nre.Entries(Me.Code.run(G.Top(), 0, 0, 0, Nre.Own.vars(1), Nre.Buffers())) == Some{1} : Maybe<&2, U32>}:
   {==}

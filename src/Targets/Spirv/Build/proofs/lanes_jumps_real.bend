@@ -122,4 +122,4 @@ def start() -> S.Space.at(Names(), Back.buffers(), Start()):
 
 def back() -> Gc.And({List.length(&2, U32, Back.vars()) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Tracks(None{}, Nil{}, Nil{}, False{}, False{}, Back.vars(), Back.buffers(), Names(), Nil{}, 8n, S.Cells{Nil{}, Nil{}, Nil{}, [S.Lane{0n, Start()}]}, Start()),
   Gc.And(S.Vars.has(Back.vars(), G.KL(), 8240), Gc.And(S.Vars.has(Back.vars(), G.KH(), 1536), Gc.And(J.Last.is(Back.vars(), 0, 4294967295), {U32.is_eq(8240, 4294967295) == False{} : Bool}))))):
-  ({==}, ((({==}, ({==}, ({==}, ({==}, {==})))), (({==}, {==}), (Unit{}, (Unit{}, (Unit{}, (start(), Unit{})))))), ({==}, ({==}, (({==}, {==}), {==})))))
+  ({==}, ((0n, (({==}, ({==}, ({==}, (((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, {==}))))), ({==}, (0n, ({==}, Inl{{==}})))), {==})))), (({==}, {==}), (Unit{}, (Unit{}, (Unit{}, (start(), Unit{}))))))), ({==}, ({==}, (({==}, {==}), {==})))))
