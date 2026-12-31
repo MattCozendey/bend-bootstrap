@@ -40,6 +40,7 @@ import ../../Link/proofs/frames.bend as Fr
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Runtime/proofs/lane_shown.bend as Lh
 import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
+import ./lanes_memory.bend as Em
 import ./lanes_state.bend as S
 import ./lanes_apart.bend as Ap
 import ./lanes_clean_code.bend as Cc
@@ -736,10 +737,21 @@ def Made.before(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
   Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), S.Yes(U32.is_lt(x, U32.inc(e)))))
 
 # The memory of the lane 1 + l in the epoch e: it has used its piece, or its piece is a note, or there is none for it. busy: whether it has a task, which says more then
+# the places of a lane are in its piece, and its memory ends where the piece does
+def Piece.has(x: Gc.Spot, +ps: List<&2, Gc.Spot>, +end: Nat) -> Data:
+  match x:
+    case Gc.Spot{+a, +n}:
+      Gc.And(Ap.Within(ps, a, Nat.add(n, a)), {end == Nat.add(n, a) : Nat})
+
+def Space.last(s: S.Space) -> Nat:
+  match s:
+    case S.Space{_, _, _, _, r, _}:
+      Gc.Regs.end(r)
+
 def Piece.now(+g: Prog, +e: U32, +l: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool) -> Data:
   match cs:
     case S.Cells{_, _, +notes, +ss}:
-      Gc.Alt(Gc.And(S.Link.is(v, Prog.two(g), G.At.made(), U32.inc(e)), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(ss, 1n+l) == Some{s} : Maybe<&2, S.Space>}, Gc.Alt(S.Yes(busy), Space.idle(Prog.nums(g), v, s))))),
+      Gc.Alt(Gc.And(S.Link.is(v, Prog.two(g), G.At.made(), U32.inc(e)), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(ss, 1n+l) == Some{s} : Maybe<&2, S.Space>}, Gc.And(Piece.has(Piece.spot(l, p, c), S.Space.spans(Prog.layout(g), s), Space.last(s)), Gc.Alt(S.Yes(busy), Space.idle(Prog.nums(g), v, s)))))),
         Gc.And(Made.before(v, Prog.two(g), e), Gc.And({S.Spaces.of(ss, 1n+l) == None{} : Maybe<&2, S.Space>},
           Gc.Alt(Gc.Le(1n+U32.to_nat(k), 1n+l), Notes.have(notes, Piece.spot(l, p, c))))))
 
@@ -756,7 +768,7 @@ def Lane.gone(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Sp
     Gc.And(Gc.Spots.has(notes, id, S.Record.words()), Gc.And(S.Yes(Bool.not(S.Nats.has(wants, id))), Gc.And(S.Yes(Bool.not(S.Nats.has(said, id))), Gc.And(S.Note.is(bs, id, 2, 0), S.Note.is(bs, id, 3, 0))))))))))
 
 def Lane.free(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +wants: List<&2, Nat>, +said: List<&2, Nat>) -> Data:
-  Gc.Alt(S.Link.is(v, two, 17, 0), Lane.gone(two, v, bs, notes, wants, said))
+  Gc.Alt(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))), Lane.gone(two, v, bs, notes, wants, said))
 
 # what the lane 1 + l has when it knows the epoch
 def Lane.has(+t: Turn, +g: Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
@@ -966,13 +978,30 @@ def Hole.now(+v: Mm.Buffers, +two: Nat, +b: Nat, +m: U32, cs: S.Cells) -> Data:
     case S.Cells{_, +shown, +notes, +ss}:
       Hp.Ex(Nat, n => Gc.And(S.Link.is(v, two, G.At.hole(), S.Bytes(n)), Gc.Alt({n == 0n : Nat}, Gc.And({m == G.Mode.many() : U32}, Gc.And(Spaces.past(ss, Nat.add(n, b)), Hp.Spots.apart(List.append(&2, Gc.Spot, shown, notes), b, n))))))
 
-# with pieces there is a checkpoint. No lane writes before the word where the memory behind it starts
+# the shown cells that end before the word b
+def Shown.low(ps: List<&2, Gc.Spot>, +b: Nat) -> List<&2, Gc.Spot>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Gc.Spot{+a, +n}, +rest}:
+      Bool.pick(List<&2, Gc.Spot>, Nat.is_le(Nat.add(n, a), b), Con{Gc.Spot{a, n}, Shown.low(rest, b)}, Shown.low(rest, b))
+
+# each shown cell is before the word b, or behind it
+def Shown.sides(ps: List<&2, Gc.Spot>, +b: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{+a, +n}, rest}:
+      Gc.And(Gc.Alt(Gc.Le(Nat.add(n, a), b), Gc.Le(b, a)), Shown.sides(rest, b))
+
+# with pieces there is a checkpoint. No lane writes before the word b where the memory behind it starts, and the shown cells
+# before it point only to such ones: so a stop may leave them where they are
 def Check.kept(ck: Maybe<&2, Ss.Call>, +b: Nat, +m: U32, cs: S.Cells) -> Data:
   match ck cs:
     case None{} _:
       {U32.is_eq(m, G.Mode.many()) == False{} : Bool}
-    case Some{_} S.Cells{_, _, _, +ss}:
-      Spaces.past(ss, b)
+    case Some{_} S.Cells{+k, +shown, _, +ss}:
+      Gc.And(Spaces.past(ss, b), Gc.And(Shown.sides(shown, b), Lh.Closed(Shown.low(shown, b), Shown.low(shown, b), k)))
 
 # the checkpoint while the lanes work, and no stop is the last one of the turn
 def Check.now(+g: Prog, +q: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>) -> Data:
@@ -986,9 +1015,17 @@ def Spaces.pages(ss: List<&2, S.Lane>, +y: Rt.Layout) -> Data:
     case Con{S.Lane{_, S.Space{_, _, _, _, +r, _}}, rest}:
       Gc.And(Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, Pages.most())))), Spaces.pages(rest, y))
 
+# the first lane watches its frames before the first nursery of one lane. Without a checkpoint its registers have the limit of the turn (lanes_memory.bend)
+def Root.limits(ss: List<&2, S.Lane>, +y: Rt.Layout, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>) -> Data:
+  match ss:
+    case Con{S.Lane{_, S.Space{_, _, +base, _, +r, _}}, _}:
+      Gc.And({base == Rt.Layout.start(y) : Nat}, Em.First(q, ck, r))
+    case Nil{}:
+      Unit
+
 # the memory behind the checkpoint and before it
 def Memory.now(+g: Prog, +q: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>) -> Data:
-  Gc.And(Check.now(g, q, cs, v, m, ck), Spaces.pages(Cells.lanes(cs), Prog.layout(g)))
+  Gc.And(Check.now(g, q, cs, v, m, ck), Gc.And(Spaces.pages(Cells.lanes(cs), Prog.layout(g)), Root.limits(Cells.lanes(cs), Prog.layout(g), q, ck)))
 
 # At the last call of the turn the mode is none, or new when the first lane came to no frame since this machine runs: the jump to the bottom frame ends the mode off, and with a checkpoint it stops the lanes
 def Done.task(t: S.Task, +m: U32) -> Data:
