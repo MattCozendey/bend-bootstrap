@@ -74,7 +74,7 @@ def Table(+ss: Seens(), +xs: T.Slots(), +m: T.Mem(), +new: List<&2, Gc.Spot>, +o
 # v is the function that a helper makes of the offer o (call.read of call_laws.bend). cs: the cuts of the helper
 def Offer.made(o: Pa.Offer, +cs: List<&2, Cu.Cut>, +v: Fl.Val) -> Data:
   match o:
-    case Pa.Offer{+f, +vs, _}: Hp.Ex(Nt.Fn, k => Gc.And(C.Cuts.has(cs, f, k), {v == Fl.Val.fun{k, vs} : Fl.Val}))
+    case Pa.Offer{+f, +vs, _}: Hp.Ex(Nt.Fn, k => Gc.And(C.Cuts.has(cs, f, k, Fl.Val.length(vs)), {v == Fl.Val.fun{k, vs} : Fl.Val}))
 
 def Item.made(x: B.Item, +cs: List<&2, Cu.Cut>, +v: Fl.Val) -> Data:
   match x:
