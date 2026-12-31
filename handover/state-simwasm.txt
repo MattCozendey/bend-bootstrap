@@ -177,5 +177,10 @@ Targets/Spirv/Build/proofs/seen/ (made by handover/inside/seen.py + seen_hand.py
 functions of the runtime (node, cons, head, tail, min, split, norm, fields, arrays), for Gv9.Leg.run. All defs of the folder are in a judged book with 0 refused; seen/sim_block: 7764.
 What the rule says for a lane: load: own words from Start(q) on that are not in ts, or ks, or the bottom frame. Store: own words, not in ts, not in ks. For Own.all everything.
 The store of the word 0 at an end with no memory comes after the jump, so it is not in this run (lane/memory.bend stays plain).
-OPEN: 1. the collector: Block.law of lane_law.bend runs it before the body, and about 500 more defs (arr_*, gc_*, lane_* of Runtime/proofs) speak of its run. 2. no frame of a fork is asked for (forks = None{}).
-3. from the checked run to Touch.law: the words of the control part and the notes.
+THE COLLECTOR: Runtime/proofs/low_seen.bend (rule: no word before 4n+own9) and Targets/Spirv/Build/proofs/seen_col/ (made by handover/inside/seen_col.py + seen_col_hand.py): collect.lane and the entry of a function of a lane
+(lane_enter.bend) for this rule, with own9 = w - 4, w the list of watched frames.
+checked_kept.bend, own_kept.bend: a word that the rule does not let a run store is as before.
+OPEN: 1. ONE rule for a call of a lane: Rule{lo = w, seen = bottom frame + ks, off = from the end of the piece on, shut = Nil, forks = None}. Way: (a) a run with lo alone in a memory of p pages is the run that has the end too
+(checked_high, to be made as checked_same.bend; the pages stay below max); (b) lane_far.call then gives the run in the big memory with the end; (c) the block lemmas (rule of an Ow.Own) go up to the bigger rule (a rule that
+allows more has the same run); (d) lane_law.bend with checked_passes.bend of wip/turnsend.
+2. no frame of a fork is asked for (forks = None{}). 3. from the checked run to Touch.law: the words of the control part and the notes.

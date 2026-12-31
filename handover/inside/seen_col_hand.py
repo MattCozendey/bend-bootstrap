@@ -75,6 +75,11 @@ ARG[(P9+'lane_tidied','swept.run')]=[('Sw0.sweep.lane','(%Equal.sym(Nat, 2n+o, o
 for n,cs in[('major.at','J0.major.young'),('majors','major.at')]: PARAM[(P9+'lane_gathered',n)]='+fo9: '+Le9('o')+', +lr9: '+Le9('r')
 ARG[(P9+'lane_gathered','major.at')]=[('J0.major.young','lr9')]; ARG[(P9+'lane_gathered','majors')]=[('major.at','fo9, lr9')]
 for n,c in[('major.there','Cp0.copy.run'),('major.two','major.there'),('major.run','major.two'),('major.young','major.run')]: PARAM[(P9+'lane_majored',n)]='+lr9: '+Le9('r'); ARG[(P9+'lane_majored',n)]=[(c,'lr9')]
+# the same up to the jump
+for n in('ends.end','ends.back'): PARAM[(P9+'lane_leg',n)]=LW('b')
+ARG[(P9+'lane_leg','ends.end')]=[('Lc0.loads','low9')]; ARG[(P9+'lane_leg','ends.back')]=[('ends.end','low9')]
+for n in('ends.all','zero'): ARG[(P9+'lane_leg',n)]=[('Lc0.keep.exp','two')]
+ARG[(P9+'lane_start','back.of')]=[('Ll0.ends.back',ARG[(P9+'lane_collected','back.of')][0][1])]; ARG[(P9+'lane_start','saved.of')]=ARG[(P9+'lane_collected','saved.of')]
 def hand(f,n,t):
     k=(f,n)
     if k==('plain_gc_ops','load'): return newbody(param(t,'+lw: '+Le9('Nat.add(i, a)')),'Gv9.load.of(own9, m, pages, Nt.Wd.adr{a}, i, Some{Nt.Mem.get(m, Nat.add(i, a))}, lw, Me0.load(m, pages, end, a, i, e, h))')
@@ -82,6 +87,13 @@ def hand(f,n,t):
     if k==('plain_gc_ops','store'): return newbody(t.replace(', two:',', +two:'),'Gv9.store.of(own9, Hp.State.of(m, r, g), a, w, Some{Hp.State.of(Nt.Wds.set(m, a, w), r, g)}, two, Me0.store(m, r, g, end, a, w, e, h, Gv9.two(own9, a, two)))')
     if k==('plain_arr_heap','store'): return newbody(t.replace(', two:',', +two:').replace(' s: Nt.State',' +s: Nt.State'),'Gv9.store.of(own9, s, x, w, Some{Me0.Write(s, x, w)}, two, Me0.store(s, x, w, in, Gv9.two(own9, x, two)))')
     if k==('plain_lane_code','store'): return newbody(t.replace(', two:',', +two:'),'Gv9.store.of(own9, Lm.St(m, r, g, us), a, w, Some{Lm.St(Nt.Wds.set(m, a, w), r, g, us)}, two, Me0.store(m, r, g, us, end, a, w, e, h, Gv9.two(own9, a, two)))')
+    if f=='plain_lane_here' and n in('apart','apart.watch'): t=t.replace('  ((st, (bo','  ((Gv9.four(own9, Lm.Start(q), st), (bo').replace('(four, Unit{}))','(Gv9.four(own9, w, four), Unit{}))')
+    if k==('plain_lane_enter','ask.fits'): t=t.replace('Gc.Le('+LOW+', top)','Gc.Le(4n, top)')
+    if k==('plain_lane_room_test','ask.exps'): return t.replace('Gv9.locs.run(o, ','Gv9.locs.run(own9, o, ')
+    if k==('plain_lane_pages','load'): return newbody(t,'pick.mono(own9, Nt.Wd, Ck.Ok(Gv9.rule(own9), Ck.Adr(w, i)), Nt.Mem.load(m, q, w, i), Nt.Mem.load(m, p, w, i), Me0.load(m, w, i, p, q, le))').replace(' w: Nt.Wd',' +w: Nt.Wd')
+    if k==('plain_lane_pages','store.next'): return newbody(t,'pick.next(own9, Ck.Put.ok(Gv9.rule(own9), a), Nt.State.store(Me0.State.paged(s, q), a, w), Nt.State.store(s, a, w), q, p, Me0.store.next(s, a, w, p, q, le, f))').replace(' s: Nt.State',' +s: Nt.State')
+    if k==('plain_lane_pages','cell.next'): return newbody(t,"""%Equal.sym(Nat, Gv9.State.next(Me0.State.paged(s, q)), Gv9.State.next(s), next.paged(own9, s, q)) : Me0.Next.made(Bool.pick(Nt.Made, Ck.Cell.ok(Gv9.rule(own9), t, _, List.length(&2, Nt.Wd, ws)), Nt.State.cell(Me0.State.paged(s, q), t, ws), Nt.Made.wrong{}), Gv9.State.cell(own9, s, t, ws), q, p)
+  pick.made(own9, Ck.Cell.ok(Gv9.rule(own9), t, Gv9.State.next(s), List.length(&2, Nt.Wd, ws)), Nt.State.cell(Me0.State.paged(s, q), t, ws), Nt.State.cell(s, t, ws), q, p, Me0.cell.next(s, t, ws, p, q, le, f))""").replace(' s: Nt.State',' +s: Nt.State')
     if k==('plain_lane_regs','store.next'): return newbody(t,'pick.next(own9, Ck.Put.ok(Gv9.rule(own9), a), Nt.State.store(Me0.State.wide(s, xs), a, w), Nt.State.store(s, a, w), xs, Me0.store.next(s, a, w, xs, len))')
     if k==('plain_lane_regs','cell.next'): return newbody(t,"""%Equal.sym(Nat, Gv9.State.next(Me0.State.wide(s, xs)), Gv9.State.next(s), next.wide(own9, s, xs, len)) : Me0.Next.made(Bool.pick(Nt.Made, Ck.Cell.ok(Gv9.rule(own9), t, _, List.length(&2, Nt.Wd, ws)), Nt.State.cell(Me0.State.wide(s, xs), t, ws), Nt.Made.wrong{}), Gv9.State.cell(own9, s, t, ws), xs)
   pick.made(own9, Ck.Cell.ok(Gv9.rule(own9), t, Gv9.State.next(s), List.length(&2, Nt.Wd, ws)), Nt.State.cell(Me0.State.wide(s, xs), t, ws), Nt.State.cell(s, t, ws), xs, Me0.cell.next(s, t, ws, xs, len))""").replace('len: Me0.Eight(s)','+len: Me0.Eight(s)').replace('++','+').replace(', s: Nt.State',', +s: Nt.State')
@@ -108,6 +120,32 @@ def hand(f,n,t):
     return t
 WORDS='ptr{_, _, _, _} ctor{_} odd{_} lab{_} rfl{} opq{} nil{} nat{_} word{_, _} u32{_} fun{_} exp{_} none{} hdr{_, _} fwd{_} num{_} arr{_, _, _, _} flat{_, _} slot{_, _} raw{_}'
 def extra(f):
+    if f=='plain_lane_pages': return """def pick.mono(+own9: Nat, -A: Data, b: Bool, -x: Maybe<&2, A>, -y: Maybe<&2, A>, h: Me0.Mono(A, x, y)) -> Me0.Mono(A, Bool.pick(Maybe<&2, A>, b, x, None{}), Bool.pick(Maybe<&2, A>, b, y, None{})):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+def pick.next(+own9: Nat, b: Bool, -x: Maybe<&2, Nt.State>, -y: Maybe<&2, Nt.State>, -q: Nat, -p: Nat, h: Me0.Next.maybe(x, y, q, p)) -> Me0.Next.maybe(Bool.pick(Maybe<&2, Nt.State>, b, x, None{}), Bool.pick(Maybe<&2, Nt.State>, b, y, None{}), q, p):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+def pick.made(+own9: Nat, b: Bool, -x: Nt.Made, -y: Nt.Made, -q: Nat, -p: Nat, h: Me0.Next.made(x, y, q, p)) -> Me0.Next.made(Bool.pick(Nt.Made, b, x, Nt.Made.wrong{}), Bool.pick(Nt.Made, b, y, Nt.Made.wrong{}), q, p):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+def next.paged(+own9: Nat, s: Nt.State, +q: Nat) -> {Gv9.State.next(Me0.State.paged(s, q)) == Gv9.State.next(s) : Nat}:
+  match s:
+    case Nt.State{_, Nil{}, _, _, _}:
+      {==}
+"""+''.join('    case Nt.State{_, Con{Nt.Wd.'+w+', _}, _, _, _}:\n      {==}\n' for w in ['adr{_}']+re.findall(r'\w+\{[^}]*\}',WORDS))
     if f=='plain_lane_regs': return """def pick.next(+own9: Nat, b: Bool, -x: Maybe<&2, Nt.State>, -y: Maybe<&2, Nt.State>, -xs: List<&2, Nt.Wd>, h: Me0.Next.maybe(x, y, xs)) -> Me0.Next.maybe(Bool.pick(Maybe<&2, Nt.State>, b, x, None{}), Bool.pick(Maybe<&2, Nt.State>, b, y, None{}), xs):
   match b:
     case True{}:
@@ -138,4 +176,4 @@ def next.wide(+own9: Nat, s: Nt.State, +xs: List<&2, Nt.Wd>, len: Me0.Eight(s)) 
     return ''
 M0=lambda x:{'Me0':R9+x+'.bend'}
 WR={'Wr':R9+'gc_write.bend','L':R9+'gc_lin.bend'}
-extra_imports={'plain_lane_tidied':WR,'plain_lane_gathered':WR,'plain_gc_ops':M0('gc_ops'),'plain_arr_heap':M0('arr_heap'),'plain_lane_code':M0('lane_code'),'plain_arr_row':{**M0('arr_row'),'Ck':'src/Compiler/Native/proofs/checked.bend'},'plain_lane_regs':{**M0('lane_regs'),'Ck':'src/Compiler/Native/proofs/checked.bend'}}
+extra_imports={'plain_lane_tidied':WR,'plain_lane_gathered':WR,'plain_gc_ops':M0('gc_ops'),'plain_arr_heap':M0('arr_heap'),'plain_lane_code':M0('lane_code'),'plain_arr_row':{**M0('arr_row'),'Ck':'src/Compiler/Native/proofs/checked.bend'},'plain_lane_pages':{**M0('lane_pages'),'Ck':'src/Compiler/Native/proofs/checked.bend'},'plain_lane_regs':{**M0('lane_regs'),'Ck':'src/Compiler/Native/proofs/checked.bend'}}

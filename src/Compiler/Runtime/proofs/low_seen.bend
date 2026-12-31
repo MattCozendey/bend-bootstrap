@@ -10,7 +10,11 @@ import ../../Native/proofs/checked.bend as Ck
 import ../../Native/proofs/checked_same.bend as Cs
 import ../../Native/proofs/leg.bend as Lg
 import ./gc_spec.bend as Sp
-import ./checked_kept.bend as Kp
+import ./gc_heap.bend as Hp
+import ./gc_locals.bend as Ll
+import ./own_heap.bend as Ow
+import ../../Native/proofs/view.bend as Nv
+import ../../Select/impl.bend as Sl
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -127,3 +131,12 @@ def load.of(+own9: Nat, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat, +r: Maybe<
 def store.of(+own9: Nat, +s: Nt.State, +a: Nat, +w: Nt.Wd, +r: Maybe<&2, Nt.State>, +h: Sp.Le(Lo(own9), a), e: {Nt.State.store(s, a, w) == r : Maybe<&2, Nt.State>}) -> {State.store(own9, s, a, w) == r : Maybe<&2, Nt.State>}:
   %Equal.sym(Bool, Ck.Put.ok(rule(own9), a), True{}, put(own9, a, h)) : {Bool.pick(Maybe<&2, Nt.State>, _, Nt.State.store(s, a, w), None{}) == r : Maybe<&2, Nt.State>}
   e
+
+# LEMMA: own_heap.bend, locs.run
+def locs.run(+own9: Nat, +o: Ow.Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp>, +vs2: Words(), +ls: Words(), +m: Words(), +r: Sp.Regs, +g: Hp.Eng, h: Ll.Gets(ls, i, vs), +e: {State.exps(own9, Ow.state(o, m, r, g), es, ls) == Some{vs2} : Maybe<&2, Words()>}) ->
+  {State.exps(own9, Ow.state(o, m, r, g), Sl.Exp.locs(Nv.Wds.length(vs), i, es), ls) == Some{Ll.app(vs, vs2)} : Maybe<&2, Words()>}:
+  match vs h:
+    case Nil{} _:
+      e
+    case Con{+w, +rest} Tuple{a, t}:
+      Ll.cons.to(Nt.Wds.get(ls, i), State.exps(own9, Ow.state(o, m, r, g), Sl.Exp.locs(Nv.Wds.length(rest), 1n+i, es), ls), w, Ll.app(rest, vs2), a, locs.run(own9, o, rest, 1n+i, es, vs2, ls, m, r, g, t, e))

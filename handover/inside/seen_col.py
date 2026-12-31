@@ -3,7 +3,7 @@ import re,os,glob,collections,shutil
 OUT='src/Targets/Spirv/Build/proofs/seen_col/'
 NT='src/Compiler/Native/impl.bend'; OW='src/Compiler/Runtime/proofs/own_heap.bend'; GS='src/Compiler/Runtime/proofs/low_seen.bend'
 LEG='src/Compiler/Native/proofs/leg.bend'
-O=['src/Compiler/Runtime/proofs/lane_collected.bend']
+O=['src/Compiler/Runtime/proofs/lane_collected.bend','src/Targets/Spirv/Build/proofs/lane_enter.bend']
 P='own9'
 C={}
 def D(p):

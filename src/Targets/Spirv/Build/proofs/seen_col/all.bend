@@ -17,6 +17,7 @@ import ./plain_arr_seal.bend as PlainArrSeal
 import ./plain_arr_sweep.bend as PlainArrSweep
 import ./plain_arr_take.bend as PlainArrTake
 import ./plain_arr_walk.bend as PlainArrWalk
+import ./plain_closed.bend as PlainClosed
 import ./plain_gc_all.bend as PlainGcAll
 import ./plain_gc_back.bend as PlainGcBack
 import ./plain_gc_code.bend as PlainGcCode
@@ -40,20 +41,34 @@ import ./plain_gc_steps.bend as PlainGcSteps
 import ./plain_lane_code.bend as PlainLaneCode
 import ./plain_lane_collect.bend as PlainLaneCollect
 import ./plain_lane_collected.bend as PlainLaneCollected
+import ./plain_lane_enter.bend as PlainLaneEnter
+import ./plain_lane_far.bend as PlainLaneFar
 import ./plain_lane_gather.bend as PlainLaneGather
 import ./plain_lane_gathered.bend as PlainLaneGathered
+import ./plain_lane_here.bend as PlainLaneHere
+import ./plain_lane_leg.bend as PlainLaneLeg
 import ./plain_lane_major.bend as PlainLaneMajor
 import ./plain_lane_majored.bend as PlainLaneMajored
+import ./plain_lane_paged.bend as PlainLanePaged
+import ./plain_lane_pages.bend as PlainLanePages
 import ./plain_lane_regs.bend as PlainLaneRegs
 import ./plain_lane_reserve.bend as PlainLaneReserve
 import ./plain_lane_room.bend as PlainLaneRoom
+import ./plain_lane_room_test.bend as PlainLaneRoomTest
 import ./plain_lane_rooted.bend as PlainLaneRooted
 import ./plain_lane_scan.bend as PlainLaneScan
 import ./plain_lane_slide.bend as PlainLaneSlide
+import ./plain_lane_start.bend as PlainLaneStart
 import ./plain_lane_sweep.bend as PlainLaneSweep
 import ./plain_lane_tidied.bend as PlainLaneTidied
 import ./plain_lane_tidy.bend as PlainLaneTidy
 import ./plain_lane_whole.bend as PlainLaneWhole
+import ./plain_leg.bend as PlainLeg
+import ./plain_leg_run.bend as PlainLegRun
+import ./plain_passes.bend as PlainPasses
+import ./plain_rt_kit.bend as PlainRtKit
+import ./plain_sim_begin.bend as PlainSimBegin
+import ./plain_sim_run.bend as PlainSimRun
 
 def all() -> Bool:
   True{}
