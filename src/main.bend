@@ -99,6 +99,7 @@ import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
 import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
+import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
