@@ -79,7 +79,7 @@ def from.of(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +
       Inl{(h, (end1, (D0.fun.run(own9, Me0.From.fun(), k, [Nt.Wd.num{n}], Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end, next}, g, us), fs, Nt.Res.ret{Nt.Wd.adr{top}, Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, Nat.add(n, top), full, end1, next}, h, us)}, found, {==},
           (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(n, top)}, (O.plus(top, n, Me0.sum.fit(n, top, end, c, few, te)), ([Nt.Wd.adr{Me0.Arg(Lm.Start(q), hp, n, top)}], (Nt.Wd.num{0n}, (Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end1, next}, h, us), (Me0.from.exp(us, Lm.Start(q), hp, n, top, end, es, c, few, te, sh, he), (run,
             Inr{({==}, (Nt.Wd.adr{Nat.add(n, top)}, ({==}, (Nt.Wd.adr{top}, ({==}, {==})))))})))))))))), (pg1, (gr, (up, le))))))}
-    case Inr{(+h, (+end1, (+run, why)))}:
+    case Inr{(+h, (+end1, (+run, (_, why))))}:
       Inr{(h, (Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end1, next}, (D0.fun.run(own9, Me0.From.fun(), k, [Nt.Wd.num{n}], Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end, next}, g, us), fs, Nt.Res.ret{Nt.Wd.none{}, Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end1, next}, h, us)}, found, {==},
           (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(n, top)}, (O.plus(top, n, Me0.sum.fit(n, top, end, c, few, te)), ([Nt.Wd.adr{Me0.Arg(Lm.Start(q), hp, n, top)}], (Nt.Wd.none{}, (Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end1, next}, h, us), (Me0.from.exp(us, Lm.Start(q), hp, n, top, end, es, c, few, te, sh, he), (run,
             Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))})))))))))), why)))}
