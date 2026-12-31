@@ -257,6 +257,6 @@ def whole.op(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Cod
 def sim.whole(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, Nat.add(2n, room)), +fits: Ss.T(Fl.Op.fits(Fl.Op.whole{a})), ih: Sn.Continue(x, n, d, room)) -> Sn.Sim(x, n, Fl.Code.op{Fl.Op.whole{a}, d}, p):
   +s = {Fl.State{Fl.Code.op{Fl.Op.whole{a}, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.snoc(Sp.Pt.env(p), Nt.Exp.loc{1n+Sp.Pt.n(p)}), Sp.Pt.k(p), 2n+Sp.Pt.n(p)), 2n, i => Sl.Whole.ins(Sp.Pt.exp(p, a), Sp.Pt.n(p), i), Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    So.with.op(x, Sn.Code.steps(x), 1n, n, s, Fl.Op.run(Fl.Op.whole{a}, Sp.Pt.e(p)), Fl.Op.is_fine(Fl.Op.whole{a}, Sp.Pt.e(p)), v => Sn.Pt.next(p, d, v), Sn.Pt.run(x, p, n, Sl.Whole.ins(Sp.Pt.exp(p, a), Sp.Pt.n(p), Rest(d, p))),
+    So.with.op(x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Op.run(Fl.Op.whole{a}, Sp.Pt.e(p)), Fl.Op.is_fine(Fl.Op.whole{a}, Sp.Pt.e(p)), v => Sn.Pt.next(p, d, v), Sn.Pt.run(x, p, n, Sl.Whole.ins(Sp.Pt.exp(p, a), Sp.Pt.n(p), Rest(d, p))),
       So.has.step(Fl.Op.run(Fl.Op.whole{a}, Sp.Pt.e(p)), Fl.Op.is_fine(Fl.Op.whole{a}, Sp.Pt.e(p)), Ss.Fix.bs(x), s, v => Sn.Pt.next(p, d, v), {==}, {==}),
       +v => +ev => +terms => whole.op(x, fine, n, a, d, room, p, at, fits, v, So.mapped(Sp.Pt.val(p, a), u => Fl.Val.whole(u), v, ev), terms, ih)))

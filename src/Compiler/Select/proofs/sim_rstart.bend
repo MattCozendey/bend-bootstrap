@@ -68,7 +68,7 @@ def call.good(+x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, h: Ss.Is.call(x, c, 
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, good}}}}}}}:
       good
 
-def call.of(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, +i: Nat, +s: Fl.State, +d: Ss.Call, +p: Nat, e1: {Fl.State.run(i, Ss.Fix.bs(x), t) == Fl.Step.next{s} : Fl.Step}, e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
+def call.of(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, +i: Nat, +s: Fl.State, +d: Ss.Call, +p: Nat, e1: Ss.Path(i, Ss.Fix.bs(x), t, s), e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
   e3: {Ss.Tail.call(s) == Some{d} : Maybe<&2, Ss.Call>}, fuel: Rd.Fuel(n, k, p), +mk: Ss.Is.call(x, d, p, r)) -> Rd.Round.next(x, k, n, t, r):
   (i, (s, (d, (p, (e1, (e2, (Wo.tail(s, d, e3, call.good(x, d, p, r, mk)), (fuel, mk))))))))
 

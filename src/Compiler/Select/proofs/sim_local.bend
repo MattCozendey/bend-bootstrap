@@ -293,6 +293,6 @@ def num.atom(b: Fl.Atom, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Num,
 def sim.num(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Num, +b: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(b)), i1: Sn.Continue(x, n, c, room), i2: Sn.Continue(x, n, d, room)) ->
   Sn.Sim(x, n, Fl.Code.num{t, b, c, d}, p):
   +s = {Fl.State{Fl.Code.num{t, b, c, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
-  St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, b, fits, s, v => Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sn.Gen.code(Sl.Code.gen(Fl.Code.num{t, b, c, d}, Sp.Pt.env(p), Sp.Pt.k(p), Sp.Pt.n(p)))),
+  St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, b, fits, s, {==}, v => Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sn.Gen.code(Sl.Code.gen(Fl.Code.num{t, b, c, d}, Sp.Pt.env(p), Sp.Pt.k(p), Sp.Pt.n(p)))),
     Sn.one.step(Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), {==}, {==}),
     +v => +a => ev => term => given => num.atom(b, x, fine, n, t, c, d, room, p, at, Sa.at.live(x, room, p, at), v, a, ev, term, given, i1, i2))
