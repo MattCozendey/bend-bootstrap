@@ -1,0 +1,59 @@
+ONE STEP OF A HELPER: what it needs from whom, and what nobody has. Track rolecall, 2026-12-31.
+Read at: steps.bend and state.bend d60b14f9 (wip/sim), work_row_spec.bend 2e2245f0 (simrow), work_resume.bend 821912ff (simsteps), collect_* a9d78465 (codec), finish_run.bend 0ae83e17 (rolemsg),
+source_call and next_call 4c3dcba0 (simflow), queue_* 1dc7ea7c (rolecall). All of this is from reading the code and the texts; no case below was run.
+
+THE STATEMENT is Work.step.law of steps.bend. No second one is needed. The laws of its stretches do not hold yet, or do not fit, at the places A to F.
+
+I. WHERE A TEXT IS FALSE OR TOO WEAK (the executed code is right in all of them)
+
+A  A helper can stop when NO call runs. state.bend: Stop.fine, Stop.tree, Work.rests; steps.bend: Work.last, Next.law; work_row_spec.bend: Starts.
+   Case: one call is done (Reg.next is no nil), Fun.next comes, and Reg.lim < Reg.hp + 2. Sl.Fun.of(2n, ..) jumps to Rt.collect(0n), and Collect.then compares Turns.most() with Turns.most(), as Reg.next is no nil: the step
+   ends. Busy.at() is 0, so run = [], and Fun.finish gets a cell of two words [hdr{2n, resume(b, 0n)}, hdr{0n, next(b)}]. Work.last with run = [] asks for the word nil. The same with no call done and the fourth collection.
+   The next step goes over Fun.resume(b, 0n) to Fun.next, and Starts says for None that Code.next(b) comes at once.
+B  A helper can stop at a call that it could not read. Same texts.
+   Case: one call is done, the next one is opq in its slot, and Reg.hp + 2 <= Reg.lim < Reg.hp + 5. Ins.start jumps to the hook with [fun{Rt.done}, nil] and takes no word; Fun.reply wants 5 and collects: the step ends as in A. Now
+   run = [k], and the cell has the words fun{Rt.done} and nil. No Ss.Call has these words (the second one is a frame), and Jobs.at does not hold for it.
+C  The word of the function in the cell of a stop is hdr{0n, f}, and Stop.tree says fun{f}. state.bend: Stop.tree; with it resume of work_resume.bend (simsteps).
+   Sl.Fun.of gives Rt.collect(n) the word hdr{0n, f}, Collect.then stores this word at 1. So Work.rests holds for no helper that stopped at a call. The run is the same: goto takes both words (Wd.fn).
+   One text for A, B and C: in place of c: Maybe<Ss.Call> a type
+     Stop.none{}       run = []    leaf nil
+     Stop.next{}       run = []    Kept.tree(hdr{2n, resume(b, 0n)}, [hdr{0n, next(b)}])
+     Stop.refused{}    run = [k]   Kept.tree(hdr{4n, resume(b, 2n)}, [hdr{0n, Hook.fn}, fun{Rt.done}, nil])
+     Stop.at{d}        run = [k]   as today, with leaf{hdr{0n, Ss.Call.fn(d)}} as its first tree
+D  Go.law of steps.bend has no premise on the word Made.at(). Ws.Work.goes says only that h and k have the same word there; h is any heap. With nil there in both, the premises can hold, but Work.runs asks for a number.
+   Repair: Sa.Made.at(run, k) in Ws.Work.goes. simrow has it from Work.rests of h.
+E  finish.run (rolemsg) says nothing of the low words and the slots after the step: its Packs has j = 0n in Kept(j, b, m, n), and Ah.Keeps speaks of cells only. Work.is_at after the step needs the words 32 to 39 and the 2 * slots() words
+   of the table as they were. Repair: words 1 to Rt.Layout.start(y) of n are those of m (the word 0 has the message).
+F  Dones.tree of state.bend lets the word 4 of a frame that is done be any U32. Worth (pack_spec.bend) asks for one of at most Value.words(). Fun.reply gives that (Ma.Exp.least). Repair: Gc.Le(U32.to_nat(n), Wo.Value.words()) in Dones.tree.
+
+II. WHAT COMES FROM WHOM
+  20 Work.enter.law    collect_talk.alloc.run (codec) for the place of the row. The way from Nt.Program.turn to Rt.run: I found it in no branch.
+  16 Row.is_right      simrow, statement there, proof in work. Needs A, B, D.
+     submit, cancel    PROVEN, queue_laws.bend.
+  17 Go.law            simsteps, resume is proven in the small book, for the word of C. Open: B (from the resume to the hook with the refused word).
+     Next.law          queue_next.bend is PROVEN up to Ins.start when there is room. Open: Ins.start (simsteps), no room (codec's lemma, then A), and the words 34, 35 and those of the row after helper.next (rolecall).
+     Reply.law         simsteps, not begun in the branch. Must also take the refused word (B), which is no Work.runs.
+  11 Work.block.law    any/sim_block for the block, round for eval, apply, call; codec's lemma for a collection.
+  9  collections       codec: collect.run and alloc.run are proven. The lemma in the words of Work.runs does not cover A and B: there Work.runs does not hold. It must also be there for the state of Work.idle and for the refused word.
+  18 Finish.law        rolemsg: finish.run is proven. Needs E and F.
+  Flow                 Never.law, Ends.law of steps.bend. the_source_follows of simflow is about the source beside the role of a main; one step of a helper needs it only through these two.
+
+III. STATE OF THE REST (steps.bend b1ce3b8a has A to F, and the four points sent later: Call.over in Jobs.at, Answer.law, Offer.mixed in Works.wrong, Stuck.law)
+  1  The chain: PROVEN, work_chain.bend. From what a stretch comes to, the step ends: one of us is wrong, too few steps, given up, or Work.tells with Work.last. With a bound y on the steps of each call, too few means fewer than
+     Ne.Most(y, steps(r), near) = (1 + Left) * steps(r) (work_near.bend).
+  2  Fuel: was there already (gc_heap.bend, gc_more.bend).
+  3  The calls us of the old talk and of the new one: PROVEN, work_pull.bend, work_mix.bend, work_one.bend.
+  4  All us at once, and Offer.gives from Answer.law: PROVEN, work_gives.bend, work_notes.bend, work_ended.bend. The whole step: work_step.bend, step; Wasm.law has the type Work.step.law of steps.bend.
+  5  Worker.has after the message: PROVEN, queue_ends.bend done.says.
+  6  From Blocks of pack_spec to Ro.Entries.read and Notes.tell: PROVEN, work_blocks.bend, with the premise Owned (a value with a block has no function in it), which rolemsg can add to Blocks. OPEN: Finish.law whole.
+  7  A value at the hook is a term: Works.wrong has the case (Job.loose), Kinds.law excludes it for the real call.
+  8  The bound: PROVEN. The steps: work_ends.bend, from Ends.law. The bytes of the message: work_size.bend, at most (1 + Done.most) times the bytes of the memory of the role.
+  9  Next.law: helper.next also says which words stay; queue_calls.bend adds the calls that are done, and at most Room calls wait. OPEN: with Ins.start of simsteps and the collection of workroom, rolecall.
+
+IV. A TRAP: DO NOT TAKE A LAW AS A TEMPLATE PARAMETER (~nx: Next.law(~memory, ~limits, ~steps))
+  bend -o makes a wrapper for the general copy of the template. The wrapper has the type of the general copy, and the body of the closed one. Prog.worker and others are recursive with ~limits inside, so the two types are not
+  convertible, and the solver refuses the wrapper, with a real proof too (tried with the identity on Work.is_of). A small example without recursion passes, so a small trial does not show it.
+  A plain parameter can be used only once, as a function type is no Data. Where a law is used many times, take a list: Many(~memory, ~limits, ~steps, s) of work_chain.bend has the laws s times, and a proven law fills it by
+  recursion on s.
+  The same holds for ~bound of Ends.law. So work_ends.bend takes what the law says of one run (Enough), and Wasm.law of work_step.bend is written for the number None.bound of steps.bend. With the number of the proven
+  Ends.law the same lines (Wasm.paid, Wasm.law) give Work.step.law. The copies of the laws (first, more) come from the proven laws by recursion on their number.
