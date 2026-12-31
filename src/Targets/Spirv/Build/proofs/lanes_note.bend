@@ -57,5 +57,5 @@ def still(+vs: List<&2, U32>, +v: Mm.Buffers, +l: U32, +g: U32, +sp: U32, hj: S.
 
 # LEMMA
 def pushed.still.law() -> J.Pushed.still.law():
-  +own => +es => +xs => +vs => +v => +n => +two => +cs => +s => +hole => _ => t => +l => +h => +g => +sp => hl => _ => hs => e =>
-    still(vs, v, l, g, sp, Jp.joined(own, es, xs, hole, True{}, vs, v, n, two, cs, s, t), hl, hs, e)
+  +own => +es => +xs => +vs => +v => +n => +ms => +two => +cs => +s => +hole => _ => t => +l => +h => +g => +sp => hl => _ => hs => e =>
+    still(vs, v, l, g, sp, Jp.joined(own, es, xs, hole, True{}, vs, v, n, ms, two, cs, s, t), hl, hs, e)

@@ -14,6 +14,7 @@ import ../../Machine/proofs/run.bend as R
 import ../../Link/proofs/rel.bend as Lr
 import ../../../../Shared/proofs/numop.bend as U
 import ./lanes_state.bend as S
+import ./lanes_words.bend as Lw
 import ./lanes_jumps.bend as J
 
 # a, then nothing
@@ -43,7 +44,7 @@ def under.law() -> J.Under.law():
 def eq(+i: U32, +b: Sh.Exp, +vs: List<&2, U32>, +v: Mm.Buffers, +x: U32, +y: U32, +c: Bool, ha: R.Is(G.V(i), vs, v, x), hb: R.Is(b, vs, v, y), +hc: {U32.is_eq(x, y) == c : Bool}) -> R.Is(Ma.Eq(G.V(i), b), vs, v, Me.Bit(c)):
   R.bin(Sh.Bin.eq{}, G.V(i), b, vs, v, x, y, Me.Bit(c), ha, hb, Equal.cong(Bool, Maybe<&2, U32>, z => Some{Me.Bit(z)}, U32.is_eq(x, y), c, hc))
 
-def joined(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +hole: Bool, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +two: Nat, cs: S.Cells, +s: S.Space, h: J.Tracks(own, es, xs, hole, enters, vs, v, n, two, cs, s)) -> S.Vars.has(vs, G.Join(), J.Bit(enters)):
+def joined(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +hole: Bool, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, h: J.Tracks(own, es, xs, hole, enters, vs, v, n, ms, two, cs, s)) -> S.Vars.has(vs, G.Join(), J.Bit(enters)):
   match cs h:
     case S.Cells{_, _, _, _} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, e}}}}, _}:
       e
@@ -84,9 +85,9 @@ def finish(+vs: List<&2, U32>, +v: Mm.Buffers, +l: U32, hj: S.Vars.has(vs, G.Joi
 
 # LEMMAS
 def back.past.law() -> J.Back.past.law():
-  +own => +es => +xs => +vs => +v => +n => +two => +cs => +s => +f => +fs => +l => +h => _ => t => hl => _ => +x => +w => la => ne =>
-    past(vs, v, l, w, joined(own, es, xs, False{}, False{}, vs, v, n, two, cs, s, t), hl, K.p2.snd(S.Vars.has(vs, G.Phase(), x), S.Vars.has(vs, G.Watch(), w), la), ne)
+  +own => +es => +xs => +vs => +v => +n => +ms => +two => +cs => +s => +f => +fs => +l => +h => _ => t => hl => _ => +x => +w => la => ne =>
+    past(vs, v, l, w, joined(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s, t), hl, K.p2.snd(S.Vars.has(vs, G.Phase(), x), S.Vars.has(vs, G.Watch(), w), la), ne)
 
 def back.finish.law() -> J.Back.finish.law():
-  +own => +es => +xs => +vs => +v => +n => +two => +cs => +s => +f => +fs => +l => +h => _ => t => hl => _ => +la =>
-    finish(vs, v, l, joined(own, es, xs, False{}, False{}, vs, v, n, two, cs, s, t), hl, K.p2.snd(S.Vars.has(vs, G.Phase(), 3), S.Vars.has(vs, G.Watch(), l), la), K.p2.fst(S.Vars.has(vs, G.Phase(), 3), S.Vars.has(vs, G.Watch(), l), la))
+  +own => +es => +xs => +vs => +v => +n => +ms => +two => +cs => +s => +f => +fs => +l => +h => _ => t => hl => _ => +la =>
+    finish(vs, v, l, joined(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s, t), hl, K.p2.snd(S.Vars.has(vs, G.Phase(), 3), S.Vars.has(vs, G.Watch(), l), la), K.p2.fst(S.Vars.has(vs, G.Phase(), 3), S.Vars.has(vs, G.Watch(), l), la))

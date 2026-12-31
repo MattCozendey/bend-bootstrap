@@ -1,15 +1,17 @@
-W4, STEP NOW: lanes_words.bend is the repaired relation of words (marks of forks in a header). lanescells puts it into lanes_now.bend; then Note, Pushed, lanes_watch and lanes_frame move to it.
-Before.law is proven too (lanes_before.bend); real states: Say, Under, Before, Back.past.
-
-W4, STATE (2026-12-31, second part)
- DEFECT OF S, REPORTED: Lr.Is gives the header of a frame the high half High.hdr(m), whose first bit is 0, and the module writes the flags of the forks there (Build/group.bend, Words.flags). So no state of S
-  holds a frame that is a fork: lanes_no_fork.bend, no.fork (1000 of 1000). The case "noted" of Note.law and Pushed.law is empty until S is repaired. Delete lanes_no_fork.bend then.
- PROVEN: Under, Back.past, Back.finish (lanes_jumps_proof.bend), Say (lanes_say.bend), Pushed.still (lanes_note.bend), Note (lanes_note_law.bend, 1912 of 1912), Pushed (lanes_pushed.bend, 1944 of 1944).
- REAL STATES (lanes_jumps_real.bend): only Say. Note and Pushed cannot have one before the repair. Open for Under, Back.past, Back.finish, Pushed.still.
- STATEMENTS CHANGED: Stands is a new premise of Note, Pushed, Back.pops and the three of Beside: they were false without it.
- TOOLS: lanes_steps.bend (runs with known variables, go.*), lanes_watch.bend (what the lane writes at its watched frames changes nothing that it holds; control stays), lanes_frame.bend (the header of a held frame),
-  lanes_note_run.bend (the run of Note and Top on any values).
- NOT DONE: Before; Back.enters, Back.pops, Beside (after stop); Back while Join is 1; Beside when the record says 3; the link to Lane.runs. No whole book.
+W4, STATE (2026-12-31, third part; the base is 622b05cd of wip/lanescells)
+ All files are in src/Targets/Spirv/Build/proofs. Statements: lanes_jumps.bend. Each file: bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME.
+ PROVEN, each with a real state: Under, Back.past, Back.finish (lanes_jumps_proof), Say (lanes_say), Before (lanes_before), Pushed.still (lanes_note), Note (lanes_note_law), Pushed (lanes_pushed).
+  The real states are in lanes_jumps_real and lanes_note_real; in the last one the lane notes a fork.
+ REPAIRED: a header of the memory has the marks of the forks, lanes_words.bend (Lw.Words in place of Ls.Words, with the marks ms). Before, no state had a frame that is a fork (91171235, lanes_no_fork.bend, deleted).
+  Tracks and my proofs use it. lanes_state.bend (S) does not yet: lanescells puts it into lanes_now.bend.
+ STATEMENTS CHANGED after they were approved: Stands is a premise of all that write to the watched frames; Before says when the way is Back, Under or none; Tracks has ms.
+ TOOLS: lanes_steps (runs with known variables, go.*; a run keeps the number of variables), lanes_watch (writes to one word of the memory, put; what the lane writes at its watched frames changes nothing that it holds; control stays),
+  lanes_frame (the header of a held frame), lanes_note_run (the run of Note and Top on any values).
+ DATA FORMS: a jump says what it changed by J.Writes (writes to words of control and of the cells) and J.Sets (variables). They chain: writes.then, sets.then, stay, sets.stay of lanes_steps.
+ STANDS: lanes_stands.bend gives it from the cells and the pages of the first lane; S must still say that the base of the first lane is not past its old space (Base.fine; lanescells knows it).
+ NEXT, after stop says that the code of the lanes stands still: Back.enters, Back.pops, Beside; Back while Join is 1; Beside when the record says 3 (0, 1 and 3 all happen); then the link to N.Lane.goes of lanes_now.bend.
+  For Back: the watched word will be the same word as in the chain of the frames, not only one with the same tree.
+ NOT CHECKED: the whole book, also not after the five new imports in src/main.bend (LanesSay, LanesBefore, LanesPushed, LanesNoteReal, LanesStands). That no Op.eq compares two headers: read, not proven.
 
 W4, THE JUMPS OF A LANE (task of 2026-12-31, 10:33). Files: src/Targets/Spirv/Build/proofs/lanes_jumps.bend (13 statements, X.law) and lanes_jumps_proof.bend. Neither is in src/main.bend.
   PROVEN   Under, Back.past, Back.finish (small book: 1037 of 1037).
