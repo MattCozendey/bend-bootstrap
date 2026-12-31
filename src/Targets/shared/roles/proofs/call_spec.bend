@@ -34,9 +34,10 @@ def Cuts.named(cs: List<&2, Cu.Cut>, +ns: Nm.Names, +us: List<&2, B.Func>) -> Da
 def Part.fun(+b: Nat, cs: List<&2, Cu.Cut>, +ns: Nm.Names) -> Nt.Fun:
   Rt.Def(Wk.Code.part(b), 2n, Wk.Parts.tests(24n, 1, Wk.Cuts.parts(cs, ns)))
 
-# the stack comes after the room for the cells, since the cell of the call is made in the stack
+# the stack starts where the room for the cells ends: the first word of the cell of the call goes in front of the stack, and
+# anywhere else it could be a word of the row
 def Room(+y: Rt.Layout, +r: Gc.Regs, +n: Nat, +s: Nat) -> Data:
-  Gc.And(Gc.Le(Nat.add(n, Gc.Regs.hp(r)), s), Gc.Le(Nat.add(n, s), Hp.Regs.most(y, r)))
+  Gc.And({Nat.add(n, Gc.Regs.hp(r)) == s : Nat}, Gc.Le(Nat.add(n, s), Hp.Regs.most(y, r)))
 
 # the run gives none; or the frame f has a cut g, and the run gives the function g with the values vs
 def Called(+cs: List<&2, Cu.Cut>, +f: Nt.Fn, +vs: Fl.Val, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +s: Gc.Regs, +g: Hp.Eng, +top: Nat, +r: Nt.Res) -> Data:

@@ -20,6 +20,7 @@ import ./block_spec.bend as S
 import ./names_spec.bend as Ns
 import ./block_items.bend as I
 import ../cut.bend as Cu
+import ../worker.bend as Wk
 import ./read_good.bend as Gd
 import ./call_spec.bend as Cs
 
@@ -29,18 +30,17 @@ def Spots() -> Data:
 # What stays
 # ----------
 
-# what the reader has to know when the row is a call. OPEN: the step at the word of an offer is not proven, so no row that is
-# a call comes here yet
-def Ext(x: B.Item, +r: Gc.Regs, +y: Rt.Layout, +n: Nat, +s: Nat) -> Data:
+# what the reader has to know when the row is a call
+def Ext(x: B.Item, +o: Nt.Ins, +fs: List<&2, Nt.Fun>, +ns: Nm.Names, +us: List<&2, B.Func>, +d: Nat, +cs: List<&2, Cu.Cut>, +r: Gc.Regs, +y: Rt.Layout, +n: Nat, +s: Nat) -> Data:
   match x:
     case B.Item.val{_}: Unit
     case B.Item.hole{}: Empty
-    case B.Item.call{_}: Gc.And(Cs.Room(y, r, n, s), Empty)
+    case B.Item.call{_}: Gc.And(Cs.Room(y, r, n, s), Gc.And({o == Wk.Read.call(d) : Nt.Ins}, Gc.And({Nt.Fun.find(fs, Nt.Fn.rt{Wk.Code.part(d)}) == Some{Cs.Part.fun(d, cs, ns)} : Maybe<&2, Nt.Fun>}, Cs.Cuts.named(cs, ns, us))))
 
 # all: the bytes of the whole row; the block ends at the place e of it, and has n words, which mean x. u: the reader knows each word. d, cs: the number of the function that
 # knows the frames, and their cuts
 type Ctx is Data:
-  Ctx{fs: List<&2, Nt.Fun>, b: Nat, ns: Nm.Names, o: Nt.Ins, linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs), fine: Ns.Names.fine(ns), us: List<&2, B.Func>, kids: B.Vals(), y: Rt.Layout, fit: Gc.Layout.fine(y), l: Gc.Lim, max: Nat, m0: List<&2, Nt.Wd>, r: Gc.Regs, g: Hp.Eng, new: List<&2, Gc.Spot>, old: List<&2, Gc.Spot>, live: Hp.Live(y, l, max, r, g, new, old), all: List<&2, Word(8n)>, a: Nat, n: Nat, e: Nat, s: Nat, t: Nat, places: S.Places(y, m0, r, new, old, n, a, By.len(all), s, t, List.length(&2, Fl.Val, kids)), x: B.Item, good: {Gd.Item.ok(x) == True{} : Bool}, u: Bool, d: Nat, cs: List<&2, Cu.Cut>, call: Ext(x, r, y, n, s)}
+  Ctx{fs: List<&2, Nt.Fun>, b: Nat, ns: Nm.Names, o: Nt.Ins, linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs), fine: Ns.Names.fine(ns), us: List<&2, B.Func>, kids: B.Vals(), y: Rt.Layout, fit: Gc.Layout.fine(y), l: Gc.Lim, max: Nat, m0: List<&2, Nt.Wd>, r: Gc.Regs, g: Hp.Eng, new: List<&2, Gc.Spot>, old: List<&2, Gc.Spot>, live: Hp.Live(y, l, max, r, g, new, old), all: List<&2, Word(8n)>, a: Nat, n: Nat, e: Nat, s: Nat, t: Nat, places: S.Places(y, m0, r, new, old, n, a, By.len(all), s, t, List.length(&2, Fl.Val, kids)), x: B.Item, good: {Gd.Item.ok(x) == True{} : Bool}, u: Bool, d: Nat, cs: List<&2, Cu.Cut>, call: Ext(x, o, fs, ns, us, d, cs, r, y, n, s)}
 
 def C.fs(c: Ctx) -> List<&2, Nt.Fun>:
   match c:
@@ -162,7 +162,7 @@ def C.cs(c: Ctx) -> List<&2, Cu.Cut>:
   match c:
     case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, cs, _}: cs
 
-def C.call(c: Ctx) -> Ext(C.x(c), C.r(c), C.y(c), C.n(c), C.s(c)):
+def C.call(c: Ctx) -> Ext(C.x(c), C.o(c), C.fs(c), C.ns(c), C.us(c), C.d(c), C.cs(c), C.r(c), C.y(c), C.n(c), C.s(c)):
   match c:
     case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, call}: call
 

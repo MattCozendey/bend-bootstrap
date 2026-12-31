@@ -74,11 +74,14 @@ def Top(x: B.Item, +n: Nat, +hp: Nat, +s: Nat) -> Nat:
     case B.Item.hole{}: Nat.add(n, hp)
     case B.Item.call{_}: Nat.add(n, s)
 
-def top.le(x: B.Item, +r: Gc.Regs, +y: Rt.Layout, +n: Nat, +s: Nat, e: St.Ext(x, r, y, n, s)) -> Gc.Le(Nat.add(n, Gc.Regs.hp(r)), Top(x, n, Gc.Regs.hp(r), s)):
+def room.le(+r: Gc.Regs, +n: Nat, +s: Nat, +e: {Nat.add(n, Gc.Regs.hp(r)) == s : Nat}) -> Gc.Le(Nat.add(n, Gc.Regs.hp(r)), Nat.add(n, s)):
+  K.le.trans(Nat.add(n, Gc.Regs.hp(r)), s, Nat.add(n, s), L.le.eq(Nat.add(n, Gc.Regs.hp(r)), s, e), L.le.up(n, s))
+
+def top.le(+c: St.Ctx, x: B.Item, e: St.Ext(x, St.C.o(c), St.C.fs(c), St.C.ns(c), St.C.us(c), St.C.d(c), St.C.cs(c), St.C.r(c), St.C.y(c), St.C.n(c), St.C.s(c))) -> Gc.Le(Nat.add(St.C.n(c), St.C.hp(c)), Top(x, St.C.n(c), St.C.hp(c), St.C.s(c))):
   match x e:
-    case B.Item.val{_} _: K.le.refl(Nat.add(n, Gc.Regs.hp(r)))
-    case B.Item.hole{} _: K.le.refl(Nat.add(n, Gc.Regs.hp(r)))
-    case B.Item.call{_} Tuple{Tuple{a, _}, _}: K.le.trans(Nat.add(n, Gc.Regs.hp(r)), s, Nat.add(n, s), a, L.le.up(n, s))
+    case B.Item.val{_} _: K.le.refl(Nat.add(St.C.n(c), St.C.hp(c)))
+    case B.Item.hole{} _: K.le.refl(Nat.add(St.C.n(c), St.C.hp(c)))
+    case B.Item.call{_} Tuple{Tuple{+a, _}, _}: room.le(St.C.r(c), St.C.n(c), St.C.s(c), a)
 
 # S.Took, and what stays as it was
 def Full.at(+c: St.Ctx, x: B.Item, +top: Nat, +r: Nt.Res) -> Data:
@@ -111,7 +114,7 @@ def absurd(u: Bool, -d: Data, h: I.Cond(u, Empty)) -> I.Cond(u, d):
     case False{} _: Unit{}
 
 def top.of(+c: St.Ctx, +h: Nat, le: Gc.Le(h, Nat.add(St.C.n(c), St.C.hp(c)))) -> Gc.Le(h, Top(St.C.x(c), St.C.n(c), St.C.hp(c), St.C.s(c))):
-  K.le.trans(h, Nat.add(St.C.n(c), St.C.hp(c)), Top(St.C.x(c), St.C.n(c), St.C.hp(c), St.C.s(c)), le, top.le(St.C.x(c), St.C.r(c), St.C.y(c), St.C.n(c), St.C.s(c), St.C.call(c)))
+  K.le.trans(h, Nat.add(St.C.n(c), St.C.hp(c)), Top(St.C.x(c), St.C.n(c), St.C.hp(c), St.C.s(c)), le, top.le(c, St.C.x(c), St.C.call(c)))
 
 # FACT: the reader may give none
 def none(+c: St.Ctx, +r: Nt.Res, +h: Nat, +j: Nat, +q: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), inv: St.Inv(c, h, m, new, old, st), num: St.Num(c, q, h, j, St.Len(st)), +e: {r == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))} : Nt.Res}, no: I.Cond(St.C.u(c), Empty)) -> Res(c, r):
