@@ -530,3 +530,184 @@ def move(+n: Re.Nums, +top: Nat, +two: U32, +ws: Ws(), +ws2: Ws(), +gs: Ws(), +a
         ((adr(n, J, v, u, x, x2, fx, fx2, high(e, J, v, u, J, je, c), nx, hx), Unit{}), calls(cs, e, J, je, n, top, v, u, jb, Li.le([Fr.Depth(cs)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (sp, Unit{}), {==}), c, hc))))),
     (small(J, e, je, j64, v, u, 5n, {==}, 0, c, r5), ((%back : Ce.FlatZero(u, Nv.Wds.length(Nt.Flat.ws(_))); (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 2), Mm.Buffers.at(v, 2), at2) : Ce.BufTreeZero(_, Nat.double(Nv.Wds.length(Nt.Flat.ws(Flat(ws))))); fz)),
       (Gw.size.bound.same(v, u, 1, most, s1, b1), (Gw.size.bound.same(v, u, 2, most, s2, b2), (pg1, gaps(gs, a, a2, (gl, gp))))))))
+
+# The end of the old space
+# ------------------------
+
+# it is not behind the end of the memory, and the local is not behind it
+def Bound(+end: Nat, s: S.Pass) -> Data:
+  match s:
+    case S.Pass{_, +top, +x, _}:
+      K.P2(Li.Le(x, top), Li.Le(top, end))
+
+def bound.pick(c: Bool, +end: Nat, +s: S.Pass, +t: S.Pass, h: Bound(end, s), g: Bound(end, t)) -> Bound(end, Bool.pick(S.Pass, c, s, t)):
+  match c:
+    case True{}:
+      h
+    case False{}:
+      g
+
+# a cell that has not moved yet
+def grown.is(f: Nt.Wd, +t: Nt.Cell, +d: Bool, +o: Bool, +b: Nat, +ws: Ws(), +a: Nat, +top: Nat, +x: Nat, h: {Nt.Test.run(Nt.Test.fwd{}, f, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> {S.Moved(f, t, d, o, b, ws, a, top, x) == S.Grown(Nt.Op.size.of(t, f), t, d, o, b, ws, a, top, x) : S.Pass}:
+  match f:
+    case Nt.Wd.ptr{_, _, _, _}:
+      {==}
+    case Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.fwd{+c}:
+      K.ft({S.Moved(Nt.Wd.fwd{c}, t, d, o, b, ws, a, top, x) == S.Grown(Nt.Op.size.of(t, Nt.Wd.fwd{c}), t, d, o, b, ws, a, top, x) : S.Pass}, K.some.inj(Bool, True{}, False{}, h))
+    case Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.raw{_}:
+      {==}
+
+def bound.cell(+b: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +ws: Ws(), +a: Nat, +top: Nat, +x: Nat, +lo: Nat, +hi: Nat, +end: Nat, +xt: Li.Le(x, top), +te: Li.Le(top, end), h: S.Cell(t, b, ws, top, lo, hi, end)) -> Bound(end, S.Moved(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x)):
+  match h:
+    case Tuple{_, Inl{Tuple{+c, Tuple{+e, _}}}}:
+      %Equal.sym(Nt.Wd, Nt.Mem.get(ws, b), Nt.Wd.fwd{c}, e) : Bound(end, S.Moved(_, t, d, o, b, ws, a, top, x))
+      (xt, te)
+    case Tuple{_, Inr{Tuple{+k, Tuple{Tuple{+nf, +sz}, Tuple{_, Tuple{_, Tuple{_, +le}}}}}}}:
+      %Equal.sym(S.Pass, S.Moved(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x), S.Grown(Nt.Op.size.of(t, Nt.Mem.get(ws, b)), t, d, o, b, ws, a, top, x), grown.is(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x, nf)) : Bound(end, _)
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, Nt.Mem.get(ws, b)), Some{Nt.Wd.num{k}}, sz) : Bound(end, S.Grown(_, t, d, o, b, ws, a, top, x))
+      (Li.le([x, top, k], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, (xt, Unit{}), {==}), le)
+
+def past.if(c: Bool, +z: Bool, +lo: Nat, +b: Nat, +e: {Nat.is_le(lo, b) == c : Bool}, +l: Li.Le(1n+b, lo)) -> {Bool.and(c, z) == False{} : Bool}:
+  match c:
+    case True{}:
+      K.ft({z == False{} : Bool}, Equal.trans(Bool, True{}, Nat.is_eq(b, b), False{}, Equal.sym(Bool, Nat.is_eq(b, b), True{}, K.eq.refl(b)), Gm.ne.lt(b, b, K.le.trans(1n+b, lo, b, l, e))))
+    case False{}:
+      {==}
+
+def past.lt(c: Bool, +z: Bool, +b: Nat, +hi: Nat, +e: {Nat.is_lt(b, hi) == c : Bool}, +l: Li.Le(hi, b)) -> {Bool.and(z, c) == False{} : Bool}:
+  match c:
+    case True{}:
+      K.ft({Bool.and(z, True{}) == False{} : Bool}, Equal.trans(Bool, True{}, Nat.is_eq(b, b), False{}, Equal.sym(Bool, Nat.is_eq(b, b), True{}, K.eq.refl(b)), Gm.ne.lt(b, b, K.le.trans(1n+b, hi, b, K.lt.le(b, hi, e), l))))
+    case False{}:
+      K.and.f(z)
+
+# the pointer points past the cells that move
+def past.no(+b: Nat, +lo: Nat, +hi: Nat, h: Either<&2, &2, Li.Le(1n+b, lo), Li.Le(hi, b)>) -> {Bool.and(Nat.is_le(lo, b), Nat.is_lt(b, hi)) == False{} : Bool}:
+  match h:
+    case Inl{+l}:
+      past.if(Nat.is_le(lo, b), Nat.is_lt(b, hi), lo, b, {==}, l)
+    case Inr{+l}:
+      past.lt(Nat.is_lt(b, hi), Nat.is_le(lo, b), b, hi, {==}, l)
+
+# a word that is no pointer
+def bound.no(w: Nt.Wd, +ws: Ws(), +a: Nat, +top: Nat, +x: Nat, +lo: Nat, +hi: Nat, +end: Nat, +xt: Li.Le(x, top), +te: Li.Le(top, end), h: {Nt.Test.run(Nt.Test.ptr{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> Bound(end, S.Pass.at(w, ws, a, top, x, lo, hi)):
+  match w:
+    case Nt.Wd.ptr{+t, +d, +b, +o}:
+      K.ft(Bound(end, S.Pass.at(Nt.Wd.ptr{t, d, b, o}, ws, a, top, x, lo, hi)), K.some.inj(Bool, True{}, False{}, h))
+    case Nt.Wd.ctor{_}:
+      (xt, te)
+    case Nt.Wd.odd{_}:
+      (xt, te)
+    case Nt.Wd.lab{_}:
+      (xt, te)
+    case Nt.Wd.rfl{}:
+      (xt, te)
+    case Nt.Wd.opq{}:
+      (xt, te)
+    case Nt.Wd.nil{}:
+      (xt, te)
+    case Nt.Wd.nat{_}:
+      (xt, te)
+    case Nt.Wd.word{_, _}:
+      (xt, te)
+    case Nt.Wd.u32{_}:
+      (xt, te)
+    case Nt.Wd.fun{_}:
+      (xt, te)
+    case Nt.Wd.exp{_}:
+      (xt, te)
+    case Nt.Wd.none{}:
+      (xt, te)
+    case Nt.Wd.hdr{_, _}:
+      (xt, te)
+    case Nt.Wd.fwd{_}:
+      (xt, te)
+    case Nt.Wd.adr{_}:
+      (xt, te)
+    case Nt.Wd.num{_}:
+      (xt, te)
+    case Nt.Wd.arr{_, _, _, _}:
+      (xt, te)
+    case Nt.Wd.flat{_, _}:
+      (xt, te)
+    case Nt.Wd.slot{_, _}:
+      (xt, te)
+    case Nt.Wd.raw{_}:
+      (xt, te)
+
+def bound.at(+w: Nt.Wd, +ws: Ws(), +a: Nat, +top: Nat, +x: Nat, +lo: Nat, +hi: Nat, +end: Nat, +xt: Li.Le(x, top), +te: Li.Le(top, end), h: S.Word.fine(w, ws, top, lo, hi, end)) -> Bound(end, S.Pass.at(w, ws, a, top, x, lo, hi)):
+  match h:
+    case Inl{+e}:
+      bound.no(w, ws, a, top, x, lo, hi, end, xt, te, e)
+    case Inr{Tuple{+t, Tuple{+d, Tuple{+b, Tuple{+o, Tuple{+e, Inl{Tuple{_, +p}}}}}}}}:
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, b, o}, e) : Bound(end, S.Pass.at(_, ws, a, top, x, lo, hi))
+      %Equal.sym(Bool, Bool.and(Nat.is_le(lo, b), Nat.is_lt(b, hi)), False{}, past.no(b, lo, hi, p)) : Bound(end, Bool.pick(S.Pass, _, S.Moved(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x), S.Pass{ws, top, x, False{}}))
+      (xt, te)
+    case Inr{Tuple{+t, Tuple{+d, Tuple{+b, Tuple{+o, Tuple{+e, Inr{+c}}}}}}}:
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, b, o}, e) : Bound(end, S.Pass.at(_, ws, a, top, x, lo, hi))
+      bound.pick(Bool.and(Nat.is_le(lo, b), Nat.is_lt(b, hi)), end, S.Moved(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x), S.Pass{ws, top, x, False{}}, bound.cell(b, t, d, o, ws, a, top, x, lo, hi, end, xt, te, c), (xt, te))
+
+def bound.next(last: Bool, +ws: Ws(), +top: Nat, +x: Nat, +lo: Nat, +hi: Nat, +end: Nat, +xt: Li.Le(x, top), +te: Li.Le(top, end), +m: {S.Pass.more(S.Pass{ws, top, x, last}) == True{} : Bool}, h: S.Pass.fine(S.Pass{ws, top, x, last}, lo, hi, end)) -> Bound(end, S.Pass.next(ws, top, x, last, lo, hi)):
+  match last:
+    case True{}:
+      bound.at(Nt.Mem.get(ws, S.Before(top)), ws, S.Before(top), top, x, lo, hi, end, xt, te, h)
+    case False{}:
+      bound.at(Nt.Mem.get(ws, x), ws, x, top, 1n+x, lo, hi, end, K.lt.le(x, top, m), te, h)
+
+def bound.step(s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +m: {S.Pass.more(s) == True{} : Bool}, b: Bound(end, s), h: S.Pass.fine(s, lo, hi, end)) -> Bound(end, S.Pass.step(s, lo, hi)):
+  match s:
+    case S.Pass{+ws, +top, +x, +last}:
+      (+xt, +te) = b
+      bound.next(last, ws, top, x, lo, hi, end, xt, te, m, h)
+
+def bound.if(c: Bool, +end: Nat, +s: S.Pass, +t: S.Pass, -F: Data, b: Bound(end, s), +e: {S.Pass.more(s) == c : Bool}, h: S.If(c, F), more: {S.Pass.more(s) == True{} : Bool} -> Bound(end, s) -> (@+g: F -> Bound(end, t))) -> Bound(end, Bool.pick(S.Pass, c, t, s)):
+  match c:
+    case True{}:
+      more(e, b, h)
+    case False{}:
+      b
+
+# LAW: the steps of a scan stay in the memory
+def bound.steps(k: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, b: Bound(end, s), h: S.Fine(k, s, lo, hi, end)) -> Bound(end, S.Pass.steps(k, s, lo, hi)):
+  match k:
+    case 0n:
+      b
+    case 1n++p:
+      +t = S.Pass.step(s, lo, hi)
+      bound.if(S.Pass.more(s), end, s, S.Pass.steps(p, t, lo, hi), K.P2(S.Pass.fine(s, lo, hi, end), S.Fine(p, t, lo, hi, end)), b, {==}, h, m => b2 => +g => bound.steps(p, t, lo, hi, end, bound.step(s, lo, hi, end, m, b2, K.p2.fst(S.Pass.fine(s, lo, hi, end), S.Fine(p, t, lo, hi, end), g)), K.p2.snd(S.Pass.fine(s, lo, hi, end), S.Fine(p, t, lo, hi, end), g)))
