@@ -14,21 +14,21 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
 import ../group.bend as Gb
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
-import ../../../../Shared/bittree.bend as Bt
 
 # Programs
 # --------
 
-# what Blocks.hoist does with the blocks bs of a home
+# which frames of the home with the blocks bs have a new block
 def Home.hoists(+bs: List<&2, Fl.Block>) -> Gb.Hoists():
-  Gb.Hoists.of(bs, Gb.Hoists.all(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
+  Gb.Blocks.hoists(bs)
 
+# each home has its blocks as they are, and behind them the new ones
 def Parts.hoist(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match ps:
     case Nil{}:
       Nil{}
-    case Con{Fs.Part{h, bs}, rest}:
-      Con{Fs.Part{h, Gb.Blocks.hoist(bs)}, Parts.hoist(rest)}
+    case Con{Fs.Part{h, +bs}, rest}:
+      Con{Fs.Part{h, List.append(&2, Fl.Block, bs, Gb.Blocks.early(bs, Home.hoists(bs)))}, Parts.hoist(rest)}
 
 # the blocks of the start stay as they are
 def Prog.hoist(p: Fs.Prog) -> Fs.Prog:
