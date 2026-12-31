@@ -50,6 +50,9 @@ import ./stick_term.bend as St
 import ../../../Pair/proofs/partner.bend as Pp
 import ../../../../Compiler/Native/proofs/terms.bend as Te
 
+import ./cut_first.bend as Cf
+import ./call_end.bend as Ce
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ./never_end.bend as Ne
 import ./never_held.bend as Nh
 import ./never_live.bend as Nl
@@ -312,104 +315,6 @@ def held.frame(+bs: M.Bs(), +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), h: Nl.Held(
 def frame(+bs: M.Bs(), +ha: V.Has.app(bs), +i: Tg.Bytes(), +rs: Bs(), h: Nl.Starts(True{}, bs, i, rs), +path: Pa.Path, +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), +e: {Pa.Path.fork(bs, path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>}) -> Kl.Left(vs, gs, 1n):
   held.frame(bs, f, vs, gs, Nl.path(path, True{}, 0n, bs, ha, i, rs, Pa.Place{Fl.Frame{f, vs}, gs}, e, h))
 
-# The call beside makes a call at its end
-# ---------------------------------------
-
-def Calls(b: Nc.Beside) -> Data:
-  match b:
-    case Nc.Beside{+c, +e, +hs, _, _, _}:
-      T(Nc.Reads.is_beside(Nc.Code.scan(c, Fl.Val.length(e), hs, Nil{})))
-
-def with.calls(ok: Bool, m: A.MV(), +g: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +e: Fl.Val, +hs: Nc.Holes(), +js: Ac.Fs(), +b: Nc.Beside, p: {Re.Is.b(d, e, hs) == ok : Bool},
-  h: {Nc.Beside.with(ok, m, g, as, d, e, hs, js) == Some{b} : Wa.MB()}) -> Calls(b):
-  match ok m:
-    case True{} Some{+ws}:
-      %K.some.inj(Nc.Beside, Nc.Beside{d, e, hs, Fl.Frame{g, ws}, Nc.Holes.frame(as, hs), js}, b, h) : Calls(_)
-      p
-    case True{} None{}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case False{} Some{_}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case False{} None{}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-
-def here.calls(c: Fl.Code, +e: Fl.Val, +hs: Nc.Holes(), +js: Ac.Fs(), +b: Nc.Beside, h: {Nc.Beside.here(c, e, hs, js) == Some{b} : Wa.MB()}) -> Calls(b):
-  match c:
-    case Fl.Code.push{+g, +as, +d}:
-      with.calls(Re.Is.b(d, e, hs), Fl.Atom.vals(e, as), g, as, d, e, hs, js, b, {==}, h)
-    case Fl.Code.op{_, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.open{_, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.split{_, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.unpair{_, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.pair{_, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.data{_, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.rfl{_, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.mat{_, _, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.norm{_, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.arm{_, _, _, _, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.more{_, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.num{_, _, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.test{_, _, _, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.len{_, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.at{_, _, _, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.put{_, _, _, _, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.ret{_}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.eval{_}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.app{_, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.apply{_, _, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.jump{_, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.min{_, _}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case Fl.Code.stuck{}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-
-def or.calls(m: Wa.MB(), hs: Maybe<&2, Nc.Holes()>, -more: Nc.Holes() -> Wa.MB(), +b: Nc.Beside, f: {m == Some{b} : Wa.MB()} -> Calls(b), g: @+k: Nc.Holes() -> {more(k) == Some{b} : Wa.MB()} -> Calls(b),
-  h: {Nc.Beside.or(m, hs, more) == Some{b} : Wa.MB()}) -> Calls(b):
-  match m hs:
-    case Some{+x} Some{_}:
-      f(h)
-    case Some{+x} None{}:
-      f(h)
-    case None{} Some{+k}:
-      g(k, h)
-    case None{} None{}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-
-def find.calls(k: Nat, +bs: List<&2, Fl.Block>, s: Fl.Step, +hs: Nc.Holes(), +b: Nc.Beside, h: {Nc.Beside.find(k, bs, s, hs) == Some{b} : Wa.MB()}) -> Calls(b):
-  match k s:
-    case 0n _:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case 1n+(+m) Fl.Step.next{Fl.State{+c, +e, +js}}:
-      or.calls(Nc.Beside.here(c, e, hs, js), Nc.Code.holes(c, Fl.Val.length(e), hs), hs3 => Nc.Beside.find(m, bs, Fl.State.step(bs, Fl.State{c, e, js}), hs3), b,
-        p => here.calls(c, e, hs, js, b, p), +hs3 => p => find.calls(m, bs, Fl.State.step(bs, Fl.State{c, e, js}), hs3, b, p), h)
-    case 1n+_ Fl.Step.done{_}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case 1n+_ Fl.Step.stuck{}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-    case 1n+_ Fl.Step.wrong{}:
-      K.none.some(Nc.Beside, Calls(b), b, h)
-
 # What comes back
 # ---------------
 
@@ -417,37 +322,57 @@ def back.says(+bs: M.Bs(), +v: Fl.Val, +a: Nl.Ask, +e: {a == a : Nl.Ask}, h: T(F
   (x, _) = h
   x
 
-def back.ask(+bs: M.Bs(), +s: Fl.Step, l: Nl.Live(True{}, 1n, bs, s), +n: Nat, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +fs: Ac.Fs(), +hs: Nc.Holes(), +v: Fl.Val,
-  +q: {Fl.State.run(n, bs, s) == Fl.Step.next{Fl.State{Fl.Code.push{g, as, c}, e, fs}} : Fl.Step}, +w: {Fl.Atom.vals(e, as) == Some{vs} : A.MV()}, +b: T(Nc.Reads.is_beside(Nc.Code.scan(c, Fl.Val.length(e), hs, Nil{}))),
-  r: Sigma<Nat, m => {Fl.State.run(m, bs, Wa.St(c, e, Con{Fl.Frame{g, vs}, fs})) == Fl.Step.ret(bs, v, Con{Fl.Frame{g, vs}, fs}) : Fl.Step}>) -> T(Fl.Val.is_term(v)):
-  (+m, +t) = r
-  +a = {Nl.Ask.back{n, g, as, c, e, vs, fs, hs, m, v} : Nl.Ask}
-  back.says(bs, v, a, {==}, l(a)(({==}, ((q, Equal.trans(Fl.Step, Fl.State.run(1n+n, bs, s), Fl.State.step(bs, Fl.State{Fl.Code.push{g, as, c}, e, fs}), Fl.Step.next{Fl.State{c, e, Con{Fl.Frame{g, vs}, fs}}},
-    P.next.run(n, bs, s, Fl.Code.push{g, as, c}, e, fs, q), Re.push.on(bs, g, as, c, e, vs, fs, w))), (b, t)))))
+# the run returns v to the frame that it pushed
+def back.ask(+bs: M.Bs(), +s: Fl.Step, l: Nl.Live(True{}, 1n, bs, s), +n: Nat, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +fs: Ac.Fs(), +v: Fl.Val, +o: Cf.Offers(bs, g),
+  +q: {Fl.State.run(n, bs, s) == Fl.Step.next{Fl.State{Fl.Code.push{g, as, c}, e, fs}} : Fl.Step}, +w: {Fl.Atom.vals(e, as) == Some{vs} : A.MV()}, r: Ce.Back(bs, Wa.St(c, e, Con{Fl.Frame{g, vs}, fs}), v, Con{Fl.Frame{g, vs}, fs})) -> T(Fl.Val.is_term(v)):
+  (+m, (+a, (+u, (+t, +z)))) = r
+  +k = {Nl.Ask.back{n, g, as, c, e, vs, fs, m, a, u, v} : Nl.Ask}
+  back.says(bs, v, k, {==}, l(k)(({==}, ((q, Equal.trans(Fl.Step, Fl.State.run(1n+n, bs, s), Fl.State.step(bs, Fl.State{Fl.Code.push{g, as, c}, e, fs}), Fl.Step.next{Fl.State{c, e, Con{Fl.Frame{g, vs}, fs}}},
+    P.next.run(n, bs, s, Fl.Code.push{g, as, c}, e, fs, q), Re.push.on(bs, g, as, c, e, vs, fs, w))), (o, (t, z))))))
+
+def back.end(+bs: M.Bs(), +s: Fl.Step, l: Nl.Live(True{}, 1n, bs, s), +n: Nat, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +fs: Ac.Fs(), +v: Fl.Val, +o: Cf.Offers(bs, g),
+  +q: {Fl.State.run(n, bs, s) == Fl.Step.next{Fl.State{Fl.Code.push{g, as, c}, e, fs}} : Fl.Step}, +w: {Fl.Atom.vals(e, as) == Some{vs} : A.MV()}, h: Gc.Alt(T(Fl.Val.is_term(v)), Ce.Back(bs, Wa.St(c, e, Con{Fl.Frame{g, vs}, fs}), v, Con{Fl.Frame{g, vs}, fs}))) -> T(Fl.Val.is_term(v)):
+  match h:
+    case Inl{t}:
+      t
+    case Inr{r}:
+      back.ask(bs, s, l, n, g, as, c, e, vs, fs, v, o, q, w, r)
+
+def to.ex(+bs: M.Bs(), +c: Fl.Code, +u: Fl.Val, +v: Fl.Val, h: Sigma<Nat, n => {Fl.State.run(n, bs, Wa.St(c, u, [V.T()])) == Fl.Step.ret(bs, v, [V.T()]) : Fl.Step}>) -> A.Ex(Nat, n => V.Eq(Fl.State.run(n, bs, Wa.St(c, u, [V.T()])), Fl.Step.ret(bs, v, [V.T()]))):
+  (+n, e) = h
+  (n, e)
 
 # b gives v, and r is the same call in the run
-def back.call(+bs: M.Bs(), +s: Fl.Step, l: Nl.Live(True{}, 1n, bs, s), b: Nc.Beside, r: Nc.Beside, +fs: Ac.Fs(), +v: Fl.Val, +q: Cc.Free(b), k: Wa.Like(b, r), +y: Calls(r), h: Nl.Comes(bs, s, r, fs), g: Nc.Beside.gives(bs, b, v)) -> T(Fl.Val.is_term(v)):
+def back.call(+bs: M.Bs(), +ha: V.Has.app(bs), +s: Fl.Step, l: Nl.Live(True{}, 1n, bs, s), b: Nc.Beside, r: Nc.Beside, +fs: Ac.Fs(), +v: Fl.Val, +q: Cc.Free(b), k: Wa.Like(b, r), +o: Cf.Offers(bs, Cf.Beside.fn(r)), h: Nl.Comes(bs, s, r, fs), g: Nc.Beside.gives(bs, b, v)) -> T(Fl.Val.is_term(v)):
   match b r:
     case Nc.Beside{+c, +e, +hs, Fl.Frame{+g1, +vs}, +gs, +js} Nc.Beside{+c2, +u, +hs2, Fl.Frame{+g2, +ws}, +gs2, +js2}:
       (+ec, (_, (_, (_, (+a, _))))) = k
       (+j, (+as, (+p, +w))) = h
       +over = {List.append(&2, Fl.Frame, js2, fs) : Ac.Fs()}
-      back.ask(bs, s, l, j, g2, as, c2, u, ws, over, hs2, v, p, w, y, (%ec : Sigma<Nat, m => {Fl.State.run(m, bs, Wa.St(_, u, Con{Fl.Frame{g2, ws}, over})) == Fl.Step.ret(bs, v, Con{Fl.Frame{g2, ws}, over}) : Fl.Step}>;
-        Cc.gives.back(bs, c, e, u, hs, v, Fl.Frame{g2, ws}, over, q, a, g(Fl.Frame{g2, ws})(over))))
+      back.end(bs, s, l, j, g2, as, c2, u, ws, over, v, o, p, w, (%ec : Gc.Alt(T(Fl.Val.is_term(v)), Ce.Back(bs, Wa.St(_, u, Con{Fl.Frame{g2, ws}, over}), v, Con{Fl.Frame{g2, ws}, over}));
+        Ce.found(bs, ha, c, u, v, Fl.Frame{g2, ws}, over, to.ex(bs, c, u, v, Cc.gives.back(bs, c, e, u, hs, v, V.T(), Nil{}, q, a, g(V.T())(Nil{}))))))
 
-def back.comes(+k: Nat, +bs: M.Bs(), +hs: Nc.Holes(), +b: Nc.Beside, +q: Cc.Free(b), +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), +v: Fl.Val, h: Nc.Beside.comes(k, bs, hs, b, Fl.Frame{f, ws}, y), l: Nl.Live(True{}, 1n, bs, Nh.On(bs, f, ws, y, fs)), g: Nc.Beside.gives(bs, b, v)) -> T(Fl.Val.is_term(v)):
+# the block of f has a cut
+def Cuts(+bs: M.Bs(), +f: Nt.Fn, +hs: Nc.Holes()) -> Data:
+  K.P2(Q.In([0n], hs), A.Ex(Nat, n => A.Ex(Fl.Code, c => A.Ex(Fl.Code, r => Ha.Site(bs, f, n, c, r)))))
+
+def offers(+k: Nat, +bs: M.Bs(), +hs: Nc.Holes(), +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +r: Nc.Beside, o: Cuts(bs, f, hs), h: {Nc.Beside.find(k, bs, Fl.Step.ret(bs, y, [Fl.Frame{f, ws}]), hs) == Some{r} : Wa.MB()}) -> Cf.Offers(bs, Cf.Beside.fn(r)):
+  (u, (+n, (+c, (+c2, (d, t))))) = o
+  Cf.offers(k, bs, f, n, c, c2, ws, y, hs, r, u, d, t, h)
+
+def back.comes(+k: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +hs: Nc.Holes(), +b: Nc.Beside, +q: Cc.Free(b), +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), +v: Fl.Val, +o: Cuts(bs, f, hs), h: Nc.Beside.comes(k, bs, hs, b, Fl.Frame{f, ws}, y), l: Nl.Live(True{}, 1n, bs, Nh.On(bs, f, ws, y, fs)), g: Nc.Beside.gives(bs, b, v)) -> T(Fl.Val.is_term(v)):
   (+r, h1) = h
   (+e, h2) = h1
   (k2, _) = h2
-  back.call(bs, Nh.On(bs, f, ws, y, fs), l, b, r, fs, v, q, Hs.like.data(b, r, k2), find.calls(k, bs, Fl.Step.ret(bs, y, [Fl.Frame{f, ws}]), hs, r, e), Nl.comes.on(bs, f, ws, y, fs, r, Nl.reached(k, bs, Fl.Step.ret(bs, y, [Fl.Frame{f, ws}]), hs, r, e)), g)
+  back.call(bs, ha, Nh.On(bs, f, ws, y, fs), l, b, r, fs, v, q, Hs.like.data(b, r, k2), offers(k, bs, hs, f, ws, y, r, o, e), Nl.comes.on(bs, f, ws, y, fs, r, Nl.reached(k, bs, Fl.Step.ret(bs, y, [Fl.Frame{f, ws}]), hs, r, e)), g)
 
-def back.ends(+k: Nat, +bs: M.Bs(), +gs: Nc.Holes(), +t: Pa.Offer, +b: Nc.Beside, +q: Cc.Free(b), +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), +v: Fl.Val, h: Nh.Ends(k, bs, gs, t, b, f, ws, y), l: Nl.Live(True{}, 1n, bs, Nh.On(bs, f, ws, y, fs)), g: Nc.Beside.gives(bs, b, v)) -> T(Fl.Val.is_term(v)):
+def back.ends(+k: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +gs: Nc.Holes(), +t: Pa.Offer, +b: Nc.Beside, +q: Cc.Free(b), +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), +v: Fl.Val, +o: Cuts(bs, f, Pa.Offer.gaps(t)), h: Nh.Ends(k, bs, gs, t, b, f, ws, y), l: Nl.Live(True{}, 1n, bs, Nh.On(bs, f, ws, y, fs)), g: Nc.Beside.gives(bs, b, v)) -> T(Fl.Val.is_term(v)):
   match h:
     case Inl{x}:
       (_, w) = x
       Nl.fails(T(Fl.Val.is_term(v)), True{}, 0n, bs, Nh.On(bs, f, ws, y, fs), l, w(fs))
     case Inr{c}:
-      back.comes(1n+k, bs, Pa.Offer.gaps(t), b, q, f, ws, y, fs, v, c, l, g)
+      back.comes(1n+k, bs, ha, Pa.Offer.gaps(t), b, q, f, ws, y, fs, v, o, c, l, g)
 
 def Given(+k: Nat, +bs: M.Bs(), +t: Pa.Offer, +v: Fl.Val) -> Type:
   Sigma<Nc.Beside, b => {Pa.Offer.beside(k, bs, t) == Some{b} : MB()} & Nc.Beside.gives(bs, b, v)>
@@ -460,27 +385,42 @@ def given(+k: Nat, +bs: M.Bs(), +t: Pa.Offer, +v: Fl.Val, c: Nh.Called(k, bs, t)
   (+e2, a2) = a1
   (b, (e, Nh.safe.gives(bs, b, v, s, (%Hs.same.beside(Pa.Offer.beside(k, bs, t), b, b2, e, e2) : @+f: Fl.Frame -> @+fs: List<&2, Fl.Frame> -> Ro.Beside.is_safe(bs, _, f, fs) -> Nc.Beside.gives(bs, _, v); a2))))
 
-def value.both(+k: Nat, +bs: M.Bs(), +gs: Nc.Holes(), +t: Pa.Offer, +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), +v: Fl.Val, h: Nh.Known(k, bs, gs, t, f, ws, y), l: Nl.Live(True{}, 1n, bs, Nh.On(bs, f, ws, y, fs)), g: Given(k, bs, t, v)) -> T(Fl.Val.is_term(v)):
+def value.both(+k: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +gs: Nc.Holes(), +t: Pa.Offer, +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), +v: Fl.Val, +c: Cuts(bs, f, Pa.Offer.gaps(t)), h: Nh.Known(k, bs, gs, t, f, ws, y), l: Nl.Live(True{}, 1n, bs, Nh.On(bs, f, ws, y, fs)), g: Given(k, bs, t, v)) -> T(Fl.Val.is_term(v)):
   (+b, h1) = h
   (+e, o) = h1
   (+b2, g1) = g
   (+e2, g2) = g1
-  back.ends(k, bs, gs, t, b, Ha.free.of(k, bs, t, b, e), f, ws, y, fs, v, o, l, (%Hs.same.beside(Pa.Offer.beside(k, bs, t), b, b2, e, e2) : Nc.Beside.gives(bs, _, v); g2))
+  back.ends(k, bs, ha, gs, t, b, Ha.free.of(k, bs, t, b, e), f, ws, y, fs, v, c, o, l, (%Hs.same.beside(Pa.Offer.beside(k, bs, t), b, b2, e, e2) : Nc.Beside.gives(bs, _, v); g2))
 
-def value.held(+k: Nat, +bs: M.Bs(), +path: Pa.Path, +i: Tg.Bytes(), +rs: Bs(), +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), +t: Pa.Offer, +pl: {Pa.Path.fork(bs, path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>},
-  +of: {Pa.Place.offer(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}) == Some{t} : Maybe<&2, Pa.Offer>}, +v: Fl.Val, h: Nl.Held(True{}, 1n, bs, Pa.Place{Fl.Frame{f, vs}, gs}), g: Given(k, bs, t, v)) -> T(Fl.Val.is_term(v)):
+# the frame of the offer is the frame of its place
+def Offer.cuts(+bs: M.Bs(), t: Pa.Offer) -> Data:
+  match t:
+    case Pa.Offer{+f, _, +hs}:
+      Cuts(bs, f, hs)
+
+def cuts.of(m: MB(), +k: Nat, +bs: M.Bs(), +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), +t: Pa.Offer, h: {Pa.Offer.if(m, Pa.Offer.make(k, bs, Pa.Place{Fl.Frame{f, vs}, gs})) == Some{t} : Maybe<&2, Pa.Offer>}, c: Offer.cuts(bs, t)) -> Cuts(bs, f, Pa.Offer.gaps(t)):
+  match m:
+    case Some{_}:
+      +e = {K.some.inj(Pa.Offer, Pa.Offer.make(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}), t, h) : {Pa.Offer.make(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}) == t : Pa.Offer}}
+      %e : Cuts(bs, f, Pa.Offer.gaps(_))
+      (%Equal.sym(Pa.Offer, Pa.Offer.make(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}), t, e) : Offer.cuts(bs, _); c)
+    case None{}:
+      K.none.some(Pa.Offer, Cuts(bs, f, Pa.Offer.gaps(t)), t, h)
+
+def value.held(+k: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +path: Pa.Path, +i: Tg.Bytes(), +rs: Bs(), +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), +t: Pa.Offer, +pl: {Pa.Path.fork(bs, path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>},
+  +of: {Pa.Place.offer(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}) == Some{t} : Maybe<&2, Pa.Offer>}, +v: Fl.Val, c: Offer.cuts(bs, t), h: Nl.Held(True{}, 1n, bs, Pa.Place{Fl.Frame{f, vs}, gs}), g: Given(k, bs, t, v)) -> T(Fl.Val.is_term(v)):
   (+y, h1) = h
   (+ws, h2) = h1
   (+fs, h3) = h2
   (h4, l) = h3
   (+s, _) = h4
-  value.both(k, bs, gs, t, f, ws, y, fs, v, Nh.known(k, bs, path, i, rs, f, vs, gs, t, pl, of, ws, y, A.alike.of(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{y, ws}, s)), l, g)
+  value.both(k, bs, ha, gs, t, f, ws, y, fs, v, cuts.of(Pa.Place.beside(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}), k, bs, f, vs, gs, t, of, c), Nh.known(k, bs, path, i, rs, f, vs, gs, t, pl, of, ws, y, A.alike.of(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{y, ws}, s)), l, g)
 
 def value.place(p: Maybe<&2, Pa.Place>, +bs: M.Bs(), +ha: V.Has.app(bs), +path: Pa.Path, +i: Tg.Bytes(), +rs: Bs(), +k: Nat, +t: Pa.Offer, +pl: {Pa.Path.fork(bs, path, i, rs) == p : Maybe<&2, Pa.Place>},
-  +of: {Maybe.bind(&2, Pa.Place, Pa.Offer, p, x => Pa.Place.offer(k, bs, x)) == Some{t} : Maybe<&2, Pa.Offer>}, +v: Fl.Val, h: Nl.Starts(True{}, bs, i, rs), g: Given(k, bs, t, v)) -> T(Fl.Val.is_term(v)):
+  +of: {Maybe.bind(&2, Pa.Place, Pa.Offer, p, x => Pa.Place.offer(k, bs, x)) == Some{t} : Maybe<&2, Pa.Offer>}, +v: Fl.Val, c: Offer.cuts(bs, t), h: Nl.Starts(True{}, bs, i, rs), g: Given(k, bs, t, v)) -> T(Fl.Val.is_term(v)):
   match p:
     case Some{Pa.Place{Fl.Frame{+f, +vs}, +gs}}:
-      value.held(k, bs, path, i, rs, f, vs, gs, t, pl, of, v, Nl.path(path, True{}, 1n, bs, ha, i, rs, Pa.Place{Fl.Frame{f, vs}, gs}, pl, h), g)
+      value.held(k, bs, ha, path, i, rs, f, vs, gs, t, pl, of, v, c, Nl.path(path, True{}, 1n, bs, ha, i, rs, Pa.Place{Fl.Frame{f, vs}, gs}, pl, h), g)
     case None{}:
       K.none.some(Pa.Offer, T(Fl.Val.is_term(v)), t, of)
 
@@ -530,12 +470,29 @@ def stuck(~limits: Cfg.Limits, +st: M.Bs(), +ps: List<&2, Fs.Part>, +ok: T(Fs.Pr
 # The value of a helper
 # ---------------------
 
+def cuts.site(+bs: M.Bs(), +cs: M.Bs(), +f: Nt.Fn, +g: Nt.Fn, +hs: Nc.Holes(), +z: {Ro.Holes.are_in([0n], hs) == True{} : Bool}, h: Ha.Runs(bs, cs, f, g)) -> Cuts(bs, f, hs):
+  (+n, (+c, (+r, (s, _)))) = h
+  (Hs.in.zero(hs, z), (n, (c, (r, s))))
+
+def cuts.at(~limits: Cfg.Limits, +st: M.Bs(), +ps: List<&2, Fs.Part>, +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps})), t: Pa.Offer, +g: Nt.Fn, h: Rf.Prog.has(Fs.Prog{st, ps}, Cu.End.call{}, Ha.Flow(~limits, st, ps)), i: Nv.Is.cut(Fs.Prog{st, ps}, g, t), +k: Nat, r: Ha.Real(k, Js.Raw(Fs.Prog{st, ps}), t)) -> Offer.cuts(Js.Raw(Fs.Prog{st, ps}), t):
+  match t:
+    case Pa.Offer{+f, +us, +hs}:
+      (a, _) = h
+      ((+z, _), _) = r
+      cuts.site(Js.Raw(Fs.Prog{st, ps}), Ha.Flow(~limits, st, ps), f, g, hs, z, Ha.runs.in(st, ps, ok, Ha.Flow(~limits, st, ps), f, g, Fl.Val.length(us), a, Cr.has.in(Cu.Parts.cuts(ps, 0n, Cu.End.call{}), f, g, Fl.Val.length(us), i)))
+
+def cuts.in(~limits: Cfg.Limits, q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +t: Pa.Offer, +g: Nt.Fn, i: Nv.Is.cut(q, g, t), +k: Nat, r: Ha.Real(k, Fs.Prog.blocks(q), t)) -> Offer.cuts(Fs.Prog.blocks(q), t):
+  match q:
+    case Fs.Prog{+st, +ps}:
+      +p = {Fs.Prog{st, ps} : Fs.Prog}
+      cuts.at(~limits, st, ps, ok, t, g, Rf.has(~limits, p, Cu.End.call{}, Rf.flow(~limits, p, Cu.End.call{}, ok, ap)), i, k, r)
+
 def needed(~limits: Cfg.Limits, +q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +t: Pa.Offer, n: Nv.Needed(q, i, rs, t), a: Nl.Starts(False{}, Fs.Prog.blocks(q), i, rs), b: Nl.Starts(True{}, Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, t), +m: Nat, +v: Fl.Val,
   +h: {Nv.Helper.at(~limits, q, g, t, m) == Ss.Call.step(Fs.Prog.blocks(Rf.Flow(~limits, q, Cu.End.call{})), Ss.Give.call(v, [Sa.Hook.frame()])) : Fl.Step}) -> T(Fl.Val.is_term(v)):
   (+path, n1) = n
   (+k, +of) = n1
   +bs = Fs.Prog.blocks(q)
-  value.place(Pa.Path.fork(bs, path, i, rs), bs, Nl.has.app(q), path, i, rs, k, t, {==}, of, v, b,
+  value.place(Pa.Path.fork(bs, path, i, rs), bs, Nl.has.app(q), path, i, rs, k, t, {==}, of, v, cuts.in(~limits, q, ok, ap, t, g, cut, k, Ha.real.at(Pa.Path.fork(bs, path, i, rs), k, bs, path, i, rs, t, {==}, of)), b,
     given(k, bs, t, v, Nh.place.called(Pa.Path.fork(bs, path, i, rs), bs, path, i, rs, k, t, {==}, of, Nl.all(bs, Nl.has.app(q), i, rs, a)), Ha.answer(~limits, q, ok, ap, path, i, rs, k, t, of, g, cut, m, v, h)))
 
 def stuck.gives(~limits: Cfg.Limits, q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +t: Pa.Offer, s: Nv.Stuck(q, i, rs, t), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, t), +m: Nat, +v: Fl.Val,
