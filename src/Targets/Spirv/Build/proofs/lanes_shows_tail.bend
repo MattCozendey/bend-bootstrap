@@ -348,8 +348,9 @@ def end.is() -> {End.code() == Sh.Code.if{Ma.Lt(Pe.Op(), G.K(6)), Pe.Test(), Inn
 def Goes(+c: Sh.Code, +vs: Vs(), +ws: Vs(), +g: Gave, +j: U32) -> Type:
   @+v: Bs() -> St.There(Gives(g, j), v) -> Lv.Ran(c, 0, vs, v, ws, St.After(Gives(g, j), v))
 
+# twice, as a proof has a function once
 def Ends(+c: Sh.Code, +vs: Vs(), +ws: Vs(), +j: U32, +i: Nat, +top: Nat) -> Type:
-  Sigma<&2, &1, Gave, g => Within(g, i, top) & Goes(c, vs, ws, g, j)>
+  Sigma<&2, &1, Gave, g => Within(g, i, top) & Goes(c, vs, ws, g, j) & Goes(c, vs, ws, g, j)>
 
 # To, PD and Many: j is the first word of the values
 def Aim(+vs: Vs(), +j: U32, +i: Nat, +top: Nat) -> Data:
@@ -358,13 +359,13 @@ def Aim(+vs: Vs(), +j: U32, +i: Nat, +top: Nat) -> Data:
 def given.one(+vs: Vs(), +j: U32, +i: Nat, +top: Nat, +a: U32, +b: U32, +r: Le.Room(vs), +ha: Tw.Is(vs, Ma.To(), a), +hb: Tw.Is(vs, Ma.PD(), b), +e: {Me.Bin.eval(Sh.Bin.shl{}, U32.add(a, b), 1) == Some{j} : Maybe<&2, U32>}, +hm: Tw.Is(vs, Ma.Many.var(), 1), +l: Gc.Le(2n+i, top), hl: Hp.Ex(U32, x => Tw.Is(vs, Ma.RL(), x)), hh: Hp.Ex(U32, x => Tw.Is(vs, Ma.RH(), x))) -> Ends(Ma.Given(), vs, With.u(vs, j), j, i, top):
   match hl hh:
     case Tuple{+lo, +hl} Tuple{+hi, +hh}:
-      (Gave.one{lo, hi}, (l, +v => t => one(vs, v, a, b, j, lo, hi, r, ha, hb, e, hm, hl, hh, t)))
+      (Gave.one{lo, hi}, (l, (+v => t => one(vs, v, a, b, j, lo, hi, r, ha, hb, e, hm, hl, hh, t), +v => t => one(vs, v, a, b, j, lo, hi, r, ha, hb, e, hm, hl, hh, t))))
 
 def given.two(+vs: Vs(), +j: U32, +i: Nat, +top: Nat, +a: U32, +b: U32, +r: Le.Room(vs), +ha: Tw.Is(vs, Ma.To(), a), +hb: Tw.Is(vs, Ma.PD(), b), +e: {Me.Bin.eval(Sh.Bin.shl{}, U32.add(a, b), 1) == Some{j} : Maybe<&2, U32>}, +hm: Tw.Is(vs, Ma.Many.var(), 2), +l: Gc.Le(4n+i, top), hl: Hp.Ex(U32, x => Tw.Is(vs, Ma.RL(), x)), hh: Hp.Ex(U32, x => Tw.Is(vs, Ma.RH(), x)),
   hy: Hp.Ex(U32, x => Tw.Is(vs, Ma.YL(), x)), hz: Hp.Ex(U32, x => Tw.Is(vs, Ma.YHi(), x))) -> Ends(Ma.Given(), vs, With.u(vs, j), j, i, top):
   match hl hh hy hz:
     case Tuple{+lo, +hl} Tuple{+hi, +hh} Tuple{+yl, +hy} Tuple{+yh, +hz}:
-      (Gave.two{lo, hi, yl, yh}, (l, +v => t => two(vs, v, a, b, j, lo, hi, yl, yh, r, ha, hb, e, hm, hl, hh, hy, hz, t)))
+      (Gave.two{lo, hi, yl, yh}, (l, (+v => t => two(vs, v, a, b, j, lo, hi, yl, yh, r, ha, hb, e, hm, hl, hh, hy, hz, t), +v => t => two(vs, v, a, b, j, lo, hi, yl, yh, r, ha, hb, e, hm, hl, hh, hy, hz, t))))
 
 def given(+vs: Vs(), +j: U32, +i: Nat, +top: Nat, +r: Le.Room(vs), h: Aim(vs, j, i, top)) -> Ends(Ma.Given(), vs, With.u(vs, j), j, i, top):
   match h:
@@ -423,9 +424,10 @@ def middle.view(+o: Bool, +n: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +
 def inner.join(+n: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +ws: Vs(), +j: U32, +i: Nat, +top: Nat, +x: U32, +hx: {Lv.Eval(Ma.Lt(Pe.Op(), G.K(71)), n, vs, bs) == Some{x} : Maybe<&2, U32>}, +h: {Lv.Arm(U32.is_ne(x, 0), Ma.End(), Pe.Floats(), n, vs, bs) == Some{Me.St{us, ds}} : Maybe<&2, Me.St>},
   +e: {ws == With.u(us, j) : Vs()}, k: Ends(Ma.Given(), us, With.u(us, j), j, i, top)) -> Ends(Inner(), vs, ws, j, i, top):
   match k:
-    case (+g, (l, f)):
-      (g, (l, +v => t => asked(Ma.Lt(Pe.Op(), G.K(71)), Ma.End(), Pe.Floats(), Ma.Given(), vs, v, us, v, ws, St.After(Gives(g, j), v), x, ev.to(Ma.Lt(Pe.Op(), G.K(71)), n, vs, bs, v, x, {==}, hx), middle.view(U32.is_ne(x, 0), n, vs, bs, us, ds, v, h),
-        (%Equal.sym(Vs(), ws, With.u(us, j), e) : Lv.Ran(Ma.Given(), 0, us, v, _, St.After(Gives(g, j), v)); f(v)(t)))))
+    case (+g, (l, (f1, f2))):
+      (g, (l, (+v => t => asked(Ma.Lt(Pe.Op(), G.K(71)), Ma.End(), Pe.Floats(), Ma.Given(), vs, v, us, v, ws, St.After(Gives(g, j), v), x, ev.to(Ma.Lt(Pe.Op(), G.K(71)), n, vs, bs, v, x, {==}, hx), middle.view(U32.is_ne(x, 0), n, vs, bs, us, ds, v, h),
+        (%Equal.sym(Vs(), ws, With.u(us, j), e) : Lv.Ran(Ma.Given(), 0, us, v, _, St.After(Gives(g, j), v)); f1(v)(t))), +v => t => asked(Ma.Lt(Pe.Op(), G.K(71)), Ma.End(), Pe.Floats(), Ma.Given(), vs, v, us, v, ws, St.After(Gives(g, j), v), x, ev.to(Ma.Lt(Pe.Op(), G.K(71)), n, vs, bs, v, x, {==}, hx), middle.view(U32.is_ne(x, 0), n, vs, bs, us, ds, v, h),
+        (%Equal.sym(Vs(), ws, With.u(us, j), e) : Lv.Ran(Ma.Given(), 0, us, v, _, St.After(Gives(g, j), v)); f2(v)(t))))))
 
 def inner.vars(+n: U32, +us: Vs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +j: U32, +i: Nat, +top: Nat, +a: Aim(us, j, i, top), m: Hp.Ex(U32, m => Gc.And(Tw.Is(us, Ma.Many.var(), m), {U32.is_ne(m, 0) == True{} : Bool})), +r: Lv.Ran(Pe.Given(), n, us, ds, ws, cs)) -> {ws == With.u(us, j) : Vs()}:
   match m:
@@ -449,9 +451,10 @@ def Arm.code(o: Bool) -> Sh.Code:
 def arm(o: Bool, +n: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +j: U32, +i: Nat, +top: Nat, +r: Le.Room(vs), +a: Aim(vs, j, i, top), h: {Lv.Arm(o, Pe.Test(), Sh.Code.if{Ma.Lt(Pe.Op(), G.K(71)), Ma.End(), Pe.Floats(), Pe.Given()}, n, vs, bs) == Some{Me.St{us, ds}} : Maybe<&2, Me.St>}) -> Ends(Arm.code(o), vs, us, j, i, top):
   match o h:
     case True{} +h:
-      (Gave.none{}, (Unit{}, +v => _ => snd({ds == bs : Bs()}, Lv.Ran(Pe.Test(), 0, vs, v, us, v), still(Pe.Test(), {==})(n)(vs)(bs)(v)(us)(ds)(h))))
+      (Gave.none{}, (Unit{}, (+v => _ => snd({ds == bs : Bs()}, Lv.Ran(Pe.Test(), 0, vs, v, us, v), still(Pe.Test(), {==})(n)(vs)(bs)(v)(us)(ds)(h)), +v => _ => snd({ds == bs : Bs()}, Lv.Ran(Pe.Test(), 0, vs, v, us, v), still(Pe.Test(), {==})(n)(vs)(bs)(v)(us)(ds)(h)))))
     case False{} h:
       inner(n, vs, bs, us, ds, j, i, top, r, a, Lv.chose(Ma.Lt(Pe.Op(), G.K(71)), Ma.End(), Pe.Floats(), Pe.Given(), n, vs, bs, us, ds, h))
+
 
 def arm.run(o: Bool, +vs: Vs(), +v: Bs(), +us: Vs(), +u: Bs(), h: Lv.Ran(Arm.code(o), 0, vs, v, us, u)) -> {Lv.Arm(o, Pe.Test(), Inner(), 0, vs, v) == Some{Me.St{us, u}} : Maybe<&2, Me.St>}:
   match o:
@@ -465,8 +468,8 @@ def step.view(+n: U32, +us: Vs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +h:
 
 def tail.join(+n: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +j: U32, +i: Nat, +top: Nat, +x: U32, +hx: {Lv.Eval(Ma.Lt(Pe.Op(), G.K(6)), n, vs, bs) == Some{x} : Maybe<&2, U32>}, +s: Lv.Ran(Pe.Step(), n, us, ds, ws, cs), k: Ends(Arm.code(U32.is_ne(x, 0)), vs, us, j, i, top)) -> Ends(End.code(), vs, ws, j, i, top):
   match k:
-    case (+g, (l, f)):
-      (g, (l, +v => t => asked(Ma.Lt(Pe.Op(), G.K(6)), Pe.Test(), Inner(), Pe.Step(), vs, v, us, St.After(Gives(g, j), v), ws, St.After(Gives(g, j), v), x, ev.to(Ma.Lt(Pe.Op(), G.K(6)), n, vs, bs, v, x, {==}, hx), arm.run(U32.is_ne(x, 0), vs, v, us, St.After(Gives(g, j), v), f(v)(t)), step.view(n, us, ds, ws, cs, St.After(Gives(g, j), v), s))))
+    case (+g, (l, (f1, f2))):
+      (g, (l, (+v => t => asked(Ma.Lt(Pe.Op(), G.K(6)), Pe.Test(), Inner(), Pe.Step(), vs, v, us, St.After(Gives(g, j), v), ws, St.After(Gives(g, j), v), x, ev.to(Ma.Lt(Pe.Op(), G.K(6)), n, vs, bs, v, x, {==}, hx), arm.run(U32.is_ne(x, 0), vs, v, us, St.After(Gives(g, j), v), f1(v)(t)), step.view(n, us, ds, ws, cs, St.After(Gives(g, j), v), s)), +v => t => asked(Ma.Lt(Pe.Op(), G.K(6)), Pe.Test(), Inner(), Pe.Step(), vs, v, us, St.After(Gives(g, j), v), ws, St.After(Gives(g, j), v), x, ev.to(Ma.Lt(Pe.Op(), G.K(6)), n, vs, bs, v, x, {==}, hx), arm.run(U32.is_ne(x, 0), vs, v, us, St.After(Gives(g, j), v), f2(v)(t)), step.view(n, us, ds, ws, cs, St.After(Gives(g, j), v), s)))))
 
 def tail.of(+n: U32, +vs: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +j: U32, +i: Nat, +top: Nat, +r: Le.Room(vs), +a: Aim(vs, j, i, top), s: Lv.Chose(Ma.Lt(Pe.Op(), G.K(6)), Pe.Test(), Sh.Code.if{Ma.Lt(Pe.Op(), G.K(71)), Ma.End(), Pe.Floats(), Pe.Given()}, Pe.Step(), n, vs, bs, ws, cs)) -> Ends(End.code(), vs, ws, j, i, top):
   match s:
