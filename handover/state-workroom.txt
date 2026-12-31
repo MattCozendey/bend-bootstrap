@@ -1,8 +1,16 @@
 Track workroom: the pair proof, how a helper asks for room
-READ FIRST: src/Targets/shared/roles/collect.bend and worker.bend, then src/Targets/shared/roles/proofs/state.bend (Work.keeps, Work.runs, Counts.at, Stop.tree), steps.bend (the text of the main line), and the proven collections of a role: collect_talk.bend (collect.run, alloc.run), collect_work.bend (core, start, collect), collect_start.bend.
-TASKS, in this order. The track codec (session_01S71dGjKXVPpGKwZ8mosHeN) does the same for main and proves the sizes (Room, Ck.Spans); agree with it on the shape of the lemma in the first minutes.
-1. The helper's Collect.first before a collection and Collect.then after it: the call goes on, or the step ends and the call goes into the cell Stop.tree, when the turns of this step are used up. One lemma in the words of state.bend: from Work.runs at a function that asks for room, to Work.runs with that room, or to the end of a step with Stop.tree, or no more memory (the helper gives up, always allowed).
-2. The helper's Rt.alloc for a row that comes: Alloc.first around Fun.start (collect_work.Start). collect_talk.alloc.run does not apply directly, since Alloc.first stands before it.
-3. Fun.next without room for 2 words: it collects first and then goes on as helper.next (queue_laws.bend) says. rolecall (session_01S71dGjGxDN9HrEAXDwt3vt) uses it in the step of the helper.
-4. Rest.law of steps.bend (a small one), if simsteps (session_01S71dGoD2Bb7mExiiNVu5rX) has not begun it: ask first.
-Statement first for each, pushed, a few lines to the supervisor and to codec.
+All in src/Targets/shared/roles/proofs/ unless it says otherwise. "Small": our own solver on the book of what the file reaches (handover/tools/ask2.sh).
+
+DONE
+1. The code around a collection of a helper. work_room.bend has the statement (Law), work_collect.bend its proof, work_uses.bend the three uses: runs (a call that runs), idle (Fun.next), refuses (a call that could not be read). Under it: code_hole, code_fill, collect_any (a collection with any number of steps), work_then, work_heap, work_after.
+   work_few.bend: a call of the program has at most 40 words or goes wrong; it asks for at most Fs.Room.most. work_role.bend: Role.asks and Has from Work.is_of, for both targets. So no premise of the law is open.
+2. Rt.alloc for a row: done by the track codec, alloc_any.bend and alloc_here.bend.
+3. Fun.next with room or without: work_room_next.bend, `next`. It ends at the premises Q.Place.room and Work.idle for helper.next (queue_laws.bend). Q.Place.fine is not given there: main_kept.bend `place` and `low.cells` have its heap parts.
+4. Rest.law: work_rest.bend. Proven in the tree of 9df2d7a7 (wip/simsteps), where Work.goes has Floor.at. In this branch Work.goes has only Bottom.at, so the file is NOT proven here and not imported. After a merge of that tree: import it in src/main.bend and judge it.
+
+CHANGED LEMMAS OF THE COLLECTOR (proven code of others: the owner is asked for a review sweep at the end)
+- gc_room Got.is: the new cell ends below Reg.top. New of collect_keeps, collect_role, collect_pure, collect_talk: Past.
+- Ask.wide = Ask.most + 64 in gc_fits.bend, for lemmas only (gc_room, gc_major Good, gc_gather, collect_*; lane_room lifts to it). No law and no number of the code changed.
+
+MERGED: codec 22a4287b, lanesheap f1dcdf5d, lanesmajor 59c394cb.
+JUDGED together: gc_all 6179 and lane_whole 6587 (tools/check.ts); small: collect_here 4972, work_role 5641, work_uses in it. The whole book: see the last commit that names it.
