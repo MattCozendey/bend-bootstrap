@@ -155,3 +155,11 @@ def sound.part(a: Nat, +k: Nat, +c: Md.Cfg, +most: U32, h: Sound(Su.Steps(Nat.ad
       sound.start(c, k, most, h0)
     case 1n+p h0:
       sound.part(p, k, Su.Step(c, most), most, h0)
+
+# the steps after the first a
+def later(a: Nat, +k: Nat, +c: Md.Cfg, +most: U32, h: {Steps.may(Nat.add(a, k), c, most) == True{} : Bool}) -> {Steps.may(k, Md.Steps(a, c, most), most) == True{} : Bool}:
+  match a h:
+    case 0n h0:
+      h0
+    case 1n+p h0:
+      later(p, k, Md.Step(c, most), most, K.and.r(Cfg.may(c), Steps.may(Nat.add(p, k), Md.Step(c, most), most), h0))

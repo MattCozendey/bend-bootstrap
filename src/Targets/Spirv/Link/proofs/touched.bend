@@ -19,6 +19,12 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/may.bend as Hm
+import ../../Machine/proofs/host/fine.bend as Fi
+import ../../Machine/proofs/wait.bend as Wa
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/run.bend as R
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Shader/proofs/shader.bend as S
 import ../impl.bend as Lk
 import ../spec.bend as Ls
 import ./rel.bend as Re
@@ -128,3 +134,35 @@ def touched() -> Statement():
           +i => +rs => +m => +grows => +rounds => +k => ne =>
             run.may(c, ds, regs, top, ps, ls, linked, eregs, elinked, at_turn, at_alloc, at_run, body_alloc, body_run, hlim, ht8, ht24, hpl_turn, hpl_alloc, hpl_run, hfind_alloc, hfind_run, henv, hbl,
               i, rs, m, grows, rounds, k, ne))))
+
+# The module that counts and asks
+# -------------------------------
+#
+# LEMMA waits, B1 for each program that the builder links and whose run in Native is never wrong: when a step of its run begins a dispatch on d, and the machine ends it in k turns, then
+# Wait.shader ends with the same variables, and like the machine, but for the words of its question. The only premises are about the control that the host gives.
+
+def waits.at(+c: Rp.Source, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: Md.Bytes(), +m: Word(Nu.n64()), +grows: List<&2, Maybe<&2, Nat>>, +rounds: List<&2, Sv.Spirv.Round>, +j: Nat, +d: Mm.Buffers, +b: Nat, +r: Md.Rest,
+  +e: {Md.Steps(j, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.On(Md.Load(d), b, r) : Md.Cfg}, +k: Nat, +vs: List<&2, U32>, +d2: Mm.Buffers, +le: L.Le(k, b), +run: {S.Shader.run(Ma.Machine.shader(), k, 0, d) == Some{Me.St{vs, d2}} : R.End()},
+  h: {Hm.Steps.may(Nat.add(j, k), Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == True{} : Bool}) -> {Wa.Touches.are_fine(Wa.Touched(k, d), Wa.Asks()) == True{} : Bool}:
+  Fi.ended(k, d, vs, d2, b, r, Sv.Spirv.most(m), le, run, (%e : {Hm.Steps.may(k, _, Sv.Spirv.most(m)) == True{} : Bool}; Hm.later(j, k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), h)))
+
+def Waits(+c: Rp.Source, +p: List<&2, Word(8n)>) -> Type:
+  Sigma<&2, &1, List<&2, U32>, code => {p == Ls.Code.bytes(Ma.Machine.words(), code) : List<&2, Word(8n)>} & (
+      @+i: List<&2, Word(8n)> -> @+rs: Md.Bytes() -> @+m: Word(Nu.n64()) -> @+grows: List<&2, Maybe<&2, Nat>> -> @+rounds: List<&2, Sv.Spirv.Round> ->
+        (@+f: Nat -> @+oks: List<&2, Bool> -> {Nt.Program.run(f, Rp.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), oks) != Nt.End.wrong{} : Nt.End}) ->
+        @+j: Nat -> @+d: Mm.Buffers -> @+b: Nat -> @+r: Md.Rest -> {Md.Steps(j, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == Md.On(Md.Load(d), b, r) : Md.Cfg} ->
+        @+k: Nat -> @+vs: List<&2, U32> -> @+d2: Mm.Buffers -> L.Le(k, b) -> {S.Shader.run(Ma.Machine.shader(), k, 0, d) == Some{Me.St{vs, d2}} : R.End()} ->
+        @+w: Mm.Buffers -> @+size: Nat -> @+a: Bool -> {N.fits(Nu.n30(), size) == True{} : Bool} -> {Nat.is_le(64n, size) == True{} : Bool} -> Wa.Start(w, d, size, a) ->
+          Sigma<&2, &2, Mm.Buffers, w2 => K.P2({S.Shader.run(G.Wait.shader(), k, 0, w) == Some{Me.St{vs, w2}} : R.End()}, Wa.Ends(w, w2, d2, size, Wa.Touched(k, d)))>)>
+
+def waits.of(+c: Rp.Source, +p: List<&2, Word(8n)>, h: Sigma<&2, &1, List<&2, U32>, code => {p == Ls.Code.bytes(Ma.Machine.words(), code) : List<&2, Word(8n)>} & (
+    @+i: List<&2, Word(8n)> -> @+rs: Md.Bytes() -> @+m: Word(Nu.n64()) -> @+grows: List<&2, Maybe<&2, Nat>> -> @+rounds: List<&2, Sv.Spirv.Round> -> @+k: Nat ->
+      (@+f: Nat -> @+oks: List<&2, Bool> -> {Nt.Program.run(f, Rp.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), oks) != Nt.End.wrong{} : Nt.End}) ->
+        {Hm.Steps.may(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == True{} : Bool})>) -> Waits(c, p):
+  match h:
+    case Tuple{+code, Tuple{ep, go}}:
+      (code, (ep, +i => +rs => +m => +grows => +rounds => ne => +j => +d => +b => +r => +e => +k => +vs => +d2 => +le => +run => +w => +size => +a => fits => room => start =>
+        Wa.wait(k, w, d, size, a, vs, d2, fits, room, start, waits.at(c, code, i, rs, m, grows, rounds, j, d, b, r, e, k, vs, d2, le, run, go(i)(rs)(m)(grows)(rounds)(Nat.add(j, k))(ne)), run)))
+
+def waits(+c: Rp.Source, +ds: List<&2, Nat>, +p: List<&2, Word(8n)>, comp: Ss.CompiledProg(c, ds, p)) -> Waits(c, p):
+  waits.of(c, p, touched()(c)(ds)(p)(comp))

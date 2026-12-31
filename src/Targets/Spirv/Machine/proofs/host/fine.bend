@@ -5,6 +5,7 @@ import ../../../Model/shared/memory.bend as Mm
 import ../../../Shader/impl.bend as Sh
 import ../../../Shader/proofs/lane.bend as L
 import ../../../Shader/proofs/meaning.bend as Me
+import ../../../Shader/proofs/code.bend as C
 import ../../../Shader/proofs/loop.bend as Lo
 import ../../../Shader/proofs/shader.bend as S
 import ../../impl.bend as Ma
@@ -256,3 +257,10 @@ def dispatch(+k: Nat, +m: Mm.Buffers, +us: List<&2, U32>, +m1: Mm.Buffers, +vs: 
   +tc = T.Code.touches(Wa.Ended.code(), 0, 0, 0, vs, m2)
   fine.of(T.Both(ta, T.Both(tl, tc)), Wa.Asks(), {==}, free.both(ta, T.Both(tl, tc), outside(Wa.Begin.code(), Wa.Zeros(), m, {==}, {==}),
     free.both(tl, tc, loop(k, us, m1, b, r, most, le, h), outside(Wa.Ended.code(), vs, m2, {==}, {==}))))
+
+# LEMMA. The same for a dispatch that ends, from the buffers m that the host gives it
+def ended(+k: Nat, +m: Mm.Buffers, +ws: List<&2, U32>, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +le: L.Le(k, b), run: {S.Shader.run(Ma.Machine.shader(), k, 0, m) == Some{Me.St{ws, m2}} : R.End()},
+  +h: Yes(Hm.Steps.may(k, Md.On(Md.Load(m), b, r), most))) -> Yes(Wa.Touches.are_fine(Wa.Touched(k, m), Wa.Asks())):
+  C.ran(Yes(Wa.Touches.are_fine(Wa.Touched(k, m), Wa.Asks())), Me.St.then(R.Run(Wa.Begin.code(), 0, 0, Wa.Zeros(), m), vs => u => Wa.Loops(k, vs, u)), vs => u => R.Run(Wa.Ended.code(), 0, 0, vs, u), Me.St{ws, m2}, run, vs => mb => q => _ =>
+    C.ran(Yes(Wa.Touches.are_fine(Wa.Touched(k, m), Wa.Asks())), R.Run(Wa.Begin.code(), 0, 0, Wa.Zeros(), m), vs => u => Wa.Loops(k, vs, u), Me.St{vs, mb}, q, us => ma => +x => y =>
+      dispatch(k, m, us, ma, vs, mb, b, r, most, le, x, y, (%x : Yes(Hm.Steps.may(k, Md.On(_, b, r), most)); h))))
