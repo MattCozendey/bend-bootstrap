@@ -4,7 +4,8 @@
 # Lane.law of lanes_main.bend, from laws that each say what one kind of pass does (lanes_lane_proof.bend). handover/lane-law-join.txt says who owns which.
 #
 # THE STATE IN THE MIDDLE OF A TURN is not written down a second time. The word 2 of control may end the loop after any turn, so after each turn the last code of the shader has to
-# leave the state after 1 + l lanes. This is what Rests says: when the lane ended here, all is well. What the lane only has in its variables, and does not save, is in Knows.
+# leave the state after 1 + l lanes: this is Rests. A law of one kind of turn shows a little less, Saved: the state when the lane has saved its words. End.law gives Rests from it, and it is used once, for the end.
+# What the lane only has in its variables, and does not save, is in Knows.
 #
 # A lane reads the board (Start.law), decides (Decide.law), and does its turns (Turn.law), one law for each kind. A step may be more than one pass: to park a place takes many.
 
@@ -12,6 +13,7 @@ import Base
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
@@ -122,22 +124,14 @@ def End() -> Sh.Code:
 # The state
 # ---------
 
-# before its first turn the first lane made no progress yet: then it is as another lane, which left all as it was
-def Went.now(moved: Bool, +t: N.Turn, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
-  match moved:
-    case True{}:
-      We.Went(t, l, a, j, bs, b, i, u)
-    case False{}:
-      Gc.Alt(We.Went(t, l, a, j, bs, b, i, u), We.Went(t, 1n+l, a, j, bs, b, i, u))
-
 # THE STATE AFTER THE LANE, in the buffers u: what the lanes do now, how far the first one is, and what this one did. No buffer gets longer or shorter
-def After(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
+def After(+h: Here, +u: Mm.Buffers) -> Type:
   Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(Here.t(h), b) & Gc.And(N.Within(Here.t(h), 1n+Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
-    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(We.Since(Here.t(h), Here.most(h), b, i, u), Went.now(moved, Here.t(h), Here.l(h), Here.a(h), Here.j(h), Here.bs(h), b, i, u)))))>>
+    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(We.Since(Here.t(h), Here.most(h), b, i, u), We.Went(Here.t(h), Here.l(h), Here.a(h), Here.j(h), Here.bs(h), b, i, u)))))>>
 
 # WHEN THE LANE ENDS HERE, this is the state after it
-def Rests(moved: Bool, +h: Here, +x: Me.St) -> Type:
-  Sigma<&2, &1, Me.St, y => {Run(End(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & After(moved, h, C.St.bs(y))>
+def Rests(+h: Here, +x: Me.St) -> Type:
+  Sigma<&2, &1, Me.St, y => {Run(End(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & After(h, C.St.bs(y))>
 
 # the variables that no code changes after the first one, as Group.wide and Group.start of ../../Machine/group.bend set them
 def Fixed.code() -> Sh.Code:
@@ -187,17 +181,112 @@ def Watches(+n: U32, +x: Me.St) -> Data:
 def Knows(+h: Here, +x: Me.St) -> Data:
   Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Var(x, G.Again(), 0))))))
 
+# What the lane saves
+# -------------------
+
+# Group.end is two things: Save.code, by which what the lane has in its variables goes to its slice, and before that it says that its work failed; and then what the lane says to the others and to the host: its board, its
+# bank, how many collections it did, and of the first lane the words that all others read (Owner.end). Open is the state between the two: that of the tasks after 1 + l lanes, and that of the boards, the banks and the words
+# of the first lane after l lanes. So a law of one kind of turn speaks only of the slice.
+
+# The first half of Group.end, in its order. Skip and the seven words come after the board there, which reads none of these words
+def Fail.code() -> Sh.Code:
+  G.When(Ma.And(G.V(G.Fail()), Ma.Ne(G.Lent(), G.K(0))), G.Seq(G.Drops(G.K(0)), Ma.Let(G.Ent(), G.K(0), Ma.Let(G.Fc(), G.K(0), Ma.Let(G.Ripe(), G.K(0), Ma.Let(G.Join(), G.K(0), G.Say(G.K(3), Ma.End())))))))
+
+def Kept.code() -> Sh.Code:
+  G.Hold(G.K(45), G.V(G.Ripe()), G.Hold(G.K(20), G.V(G.Ent()), G.Hold(G.K(21), G.V(G.Join()), G.Hold(G.K(22), G.V(G.Spec()), G.Hold(G.K(44), G.V(G.Fc()), G.Hold(G.K(G.At.ready()), G.V(G.Ready()), Ma.End()))))))
+
+def Save.code() -> Sh.Code:
+  G.Seq(G.Wrong(), G.Seq(Fail.code(), G.Seq(Ma.Machine.save(), G.Seq(G.Skip(), Kept.code()))))
+
+# The state between
+# -----------------
+
+# As N.Question.now. The end of the first lane may ask for more memory, when it is short and nothing else was asked for, and it writes the word 5
+def Question.open(+bs: Mm.Buffers, +two: Nat) -> Data:
+  Hp.Ex(U32, s => Hp.Ex(U32, x => Hp.Ex(U32, a => Hp.Ex(U32, p => Hp.Ex(U32, m => Gc.And(Gc.And(S.Control.is(bs, 0, s), Gc.And(S.Control.is(bs, 3, x), Gc.And(S.Link.is(bs, two, G.At.asks(), a), Gc.And(S.Link.is(bs, two, G.At.short(), p), S.Link.is(bs, two, G.At.mode(), m))))),
+    Gc.And(Gc.And({U32.is_eq(p, 2) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})),
+      Gc.And({s == 4 : U32}, Gc.Alt(Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, {m == G.Mode.asked() : U32})), Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
+      Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt({s == 5 : U32}, Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0))))))))))))
+
+# for the first lane f, for another one g
+def Either.lane(l: Nat, f: Data, g: Data) -> Data:
+  match l:
+    case 0n:
+      f
+    case 1n+_:
+      g
+
+# as N.Body
+def Body(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
+  match t:
+    case N.Turn{+g, +q, +s, +r, +e, +w}:
+      Gc.And(N.Others.now(N.Turn{g, q, s, r, e, w}, 1n+l, a, N.All.tasks(a), cs, bs, p, k, c), Gc.And(Gc.And(N.Boards.now(l, bs, N.Prog.two(g), r, e, N.All.tasks(a)), N.Boards.pages(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e, cs, p, k, c)),
+        Gc.And(Gc.And(N.Mode.now(bs, N.Prog.two(g), r, e, N.All.tasks(a), l, m), N.Done.mode(N.All.tasks(a), m)), Gc.And(N.Memory.now(g, q, cs, bs, m, N.All.check(a)),
+          Gc.And(Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), N.Root.idle(g, N.All.tasks(a), cs, bs)), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c), S.Yes(U32.is_lt(e, 4294967294)))))))))
+
+# as N.Mid.on
+def Open.on(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
+  match t:
+    case N.Turn{+g, +q, +s, +r, +e, +w}:
+      Hp.Ex(S.Cells, cs => Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
+        Gc.And(Body(N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs)),
+          Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, w)))))))))
+
+# as N.Root.new, for the first lane that did not write its board yet
+def Root.new(+g: N.Prog, +q: Ss.Fix, +e: U32, +a: S.All, +bs: Mm.Buffers) -> Data:
+  Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({N.All.halt(a) == N.Alone(c, N.All.check(a)) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.at(g, q, c, N.All.check(a), v))), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop())))),
+    Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == N.Alone(c, None{}) : S.All}, Gc.And({N.All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(N.Root.back(g, q, U32.inc(e), c, bs), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.off()))))))
+
+# as N.Mid.off
+def Open.off(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
+  match t:
+    case N.Turn{+g, +q, +s, +r, +e, +w}:
+      Hp.Ex(S.Cells, cs => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
+        Gc.And(N.Others.now(N.Turn{g, q, s, r, e, w}, 1n+l, a, S.Tasks.rest(N.All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs)),
+          Gc.And(Either.lane(l, Root.new(g, q, e, a, bs), Gc.And(N.Root.new(g, q, r, e, a, bs), Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)))),
+            Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294))))))))))))
+
+# as N.Mid.stop
+def Open.stop(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
+  match t:
+    case N.Turn{+g, +q, +s, +r, +e, +w}:
+      Gc.And(Hp.Ex(Ss.Call, c => Hp.Ex(Maybe<&2, Ss.Call>, ck => Gc.And({a == N.Alone(c, ck) : S.All}, Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.at(g, q, c, ck, v)))))),
+        Gc.And(N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, w}, g, e, 1n+l, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), Gc.And(N.Boards.quiet(l, bs, N.Prog.two(g), r, e),
+          Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop()), S.Yes(U32.is_lt(e, 4294967294))),
+            Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, G.Mode.stop(), 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)), Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, G.Mode.stop(), 0, 0, 0)), N.Banks.now(bs, N.Prog.two(g), r, l, w))))))))
+
+# THE STATE WHEN THE LANE l HAS SAVED ITS WORDS, and has told nobody yet
+def Open(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
+  Gc.And(Gc.Alt(Open.on(t, l, w0, a, bs), Gc.Alt(Open.off(t, l, w0, a, bs), Open.stop(t, l, w0, a, bs))), Either.lane(l, Question.open(bs, N.Turn.two(t)), N.Question.now(bs, N.Turn.two(t))))
+
+# before its first turn the first lane made no progress yet: then it is as another lane, which left all as it was
+def Went.now(moved: Bool, +t: N.Turn, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+  match moved:
+    case True{}:
+      We.Went(t, l, a, j, bs, b, i, u)
+    case False{}:
+      Gc.Alt(We.Went(t, l, a, j, bs, b, i, u), We.Went(t, 1n+l, a, j, bs, b, i, u))
+
+# as After
+def After.open(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
+  Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(Here.t(h), b) & Gc.And(Open(Here.t(h), Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
+    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(We.Since(Here.t(h), Here.most(h), b, i, u), Went.now(moved, Here.t(h), Here.l(h), Here.a(h), Here.j(h), Here.bs(h), b, i, u)))))>>
+
+# WHAT AN OWNER SHOWS OF x: the lane has its constant variables, and when it saves its words here, the state is Open
+def Saved(moved: Bool, +h: Here, +x: Me.St) -> Type:
+  Gc.And(Known(h, x), Stays(Lo.code(Here.l(h)), Here.n(h), x)) & Sigma<&2, &1, Me.St, y => {Does(Save.code(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & After.open(moved, h, C.St.bs(y))>
+
 # THE LANE DOES ITS TURNS
 def Works(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Watches(Here.n(h), x)))) & Rests(False{}, h, x)
+  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Watches(Here.n(h), x)))) & Saved(False{}, h, x)
 
 # THE LANE IS DONE
 def Over(+h: Here, +x: Me.St) -> Type:
-  Stopped(Here.n(h), x) & Rests(True{}, h, x)
+  Stopped(Here.n(h), x) & Saved(True{}, h, x)
 
 # THE FIRST LANE GOES BACK TO ITS PLACE. It has read no word of it yet, and when it ended here it would be away still
 def Backs(+h: Here, +x: Me.St) -> Type:
-  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Known(h, x))))) & Rests(False{}, h, x)
+  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Known(h, x))))) & Saved(False{}, h, x)
 
 # Before the turns
 # ----------------
@@ -266,6 +355,10 @@ def Goal(+h: Here, +y: Me.St) -> Type:
 # one pass or more, and then the lane works on, or it is done
 def Goes(+h: Here, +x: Me.St) -> Type:
   Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Passes(1n+j, Here.n(h), x, y) & Goal(h, y)>>
+
+# LAW, open. The end of a lane gives the state
+def End.law() -> Type:
+  @+h: Here -> @+x: Me.St -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> Saved(True{}, h, x) -> Rests(h, x)
 
 # LAW, open. The first code, and the passes that read the board
 def Start.law() -> Type:
@@ -491,4 +584,4 @@ def Rights(k: Nat, +t: N.Turn) -> Type:
 # (Went), so the state before and after has names
 def Lane.law() -> Type:
   @+h: Here -> Rights(3n+M.Disp.k(Here.d(h)), Here.t(h)) -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), Here.bs(h)) -> M.Ready(Here.l(h), Here.two(h), Here.bs(h)) -> Before(h, Here.bs(h)) ->
-    Sigma<&2, &1, Me.St, x => {M.Run(Here.d(h), Here.l(h), Here.bs(h)) == Some{x} : Maybe<&2, Me.St>} & After(True{}, h, C.St.bs(x))>
+    Sigma<&2, &1, Me.St, x => {M.Run(Here.d(h), Here.l(h), Here.bs(h)) == Some{x} : Maybe<&2, Me.St>} & After(h, C.St.bs(x))>

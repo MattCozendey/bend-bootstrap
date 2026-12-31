@@ -1,5 +1,5 @@
 THE JOIN OF LANE.LAW. Track simrow, 2026-12-31, on wip/lanesbase 4f8f42c5. B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs.
-B/lanes_lane.bend: the texts. B/lanes_lane_proof.bend: `lane` gives L.Lane.law from the laws below. Small book: 2861 found, 2 refused, 0 unknown. The two are not of the join: pass.is and turns.stays of
+B/lanes_lane.bend: the texts. B/lanes_lane_proof.bend: `lane` gives L.Lane.law from the laws below. Small book: 2876 found, 2 refused, 0 unknown. The two are not of the join: pass.is and turns.stays of
 M/passes_step.bend do not fit the new code (Learn); lanesheap has them (1184e11aa). So Pa.Ends.law, which the join uses, is open on this base. No premise of the join has a proof yet.
 Two passes of the lane are joined by STATES, so each owner proves one kind of pass alone, and no proof looks at the pass before or after it.
 
@@ -12,7 +12,7 @@ THE STATE IN THE MIDDLE OF A TURN (Works) is said in this way, and not a second 
 Decides: the state after l lanes still holds, for the same a and j, the lane knows the epoch and does not owe the next bank an echo, and the bits of the boards are read. Backs: the first lane goes back to its place. Over: Run is 0, and Rests.
 Proven in the join: each pass that the loop comes to has a meaning (G1), the loop ends (Pa.Ends.law), and the run of the whole shader is these runs one after another.
 
-THE PREMISES, with their owners as the supervisor said on 2026-12-31 at 16:14. Each one shows Saved of B/lanes_lane_end.bend for the state that it comes to, and End.law gives Rests from it.
+THE PREMISES, with their owners as the supervisor said on 2026-12-31 at 16:14. Works, Backs and Over hold Saved, so an owner goes from Saved to Saved. End.law is used once, for Over.
   Start.law                                            lanesboard (M/start, epoch, banks_*, reads), lanesheap (start_all), packet (Echo)
   Decide.law   owner                                   packet2 with lanesboard; Pieces.answer: built
                enters, leaves                          lanesboard
