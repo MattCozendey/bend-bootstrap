@@ -1,0 +1,10 @@
+THE KINDS OF A TURN, BY FAMILY (31 December). Deed of Build/proofs/lanes_lane.bend has 27 kinds. Do not prove them one by one: one law for each family, then L.Turn.law of each kind is a use of it.
+
+F1 INSIDE   plain, arrays, bulk, pushes, inner, and each jump that comes to no known function. The lane stays in its call: the list of tasks and the cells stay, only the number of the turns since the call grows
+            (N.Since of lanes_now.bend, Ns.Far), and Went stays. One law: Inside.law, for each x whose pass does not end at a known function and does not fail.
+F2 COMES    calls, notes, pops, joins, skips, gets, adopts, beside, collected, lates, learns: the pass ends at a known function (Comes of lanes_lane_call.bend). `jump` of lanes_lane_quiet.bend gives L.Goes for all of them
+            from Behind.law, Halts.law, Wants.law, Shows.law. So the parts (Own, Lens, Comes, After, Count of lanes_joins_law.bend) are to be stated for each jump, and not for the kind joins only.
+F3 ENDS     fails, says, leaves, parks, returns, last, asks, again, halts, wants, shows: the lane gives its place or its task away, or asks.
+WAYS        Decide.law of owner, away, enters, leaves, ended, works, idle (lanes_lane.bend). The state after the pass is After.law of lanes_left_law, lanes_enter_decides, lanes_away_law, lanes_ended_law; owner, works, idle have no top file yet.
+
+WHO         turns: Follow, Ways, Turns. joins: F2. room: F3, first fails. ends: Boots, End, Done, Stay, solo. inside: F1. main agent: the ways.

@@ -210,9 +210,13 @@ def Pages.are(+v: Mm.Buffers, +b: U32, +p: U32) -> Data:
 def Pages.more(+v: Mm.Buffers, +b: U32, +q: U32) -> Data:
   Hp.Ex(U32, y => Hp.Ex(U32, p => Gc.And(S.Control.is(v, 4, y), Gc.And(Pages.are(v, b, p), Gc.Alt({p == q : U32}, Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q)))))))
 
-# when the memory got longer, the word 34 of the first lane says so, whoever asked. A helper has 0 there
+# the program asked for the memory itself, and nobody wrote the word 34 yet: it does so when it goes on (Grow.put of ../../Code/impl.bend). So it is in the first module, which has no Owner.start
+def Pages.asked(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 1)), {Me.Read(w, 0, 34) == Me.Read(v, 0, 34) : Maybe<&2, U32>})
+
+# when the memory got longer, the word 34 of the first lane says so, whoever asked, or the program writes it (Pages.asked). A helper has 0 there
 def Pages.known(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages.are(v, 1, p), Pages.are(w, 1, q)), Gc.And(S.Yes(U32.is_le(p, q)), Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(w, 34, q), S.Control.is(w, 34, 0)))))))
+  Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages.are(v, 1, p), Pages.are(w, 1, q)), Gc.And(S.Yes(U32.is_le(p, q)), Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(w, 34, q), Gc.Alt(S.Control.is(w, 34, 0), Pages.asked(v, w))))))))
 
 # What the host puts for a question of the program, for pages of the memory or of the arrays: how many pages there are now, more than before or as many. A helper gets none, and nothing changes (Asked of
 # ../../Machine/group.bend). The high half of the answer, the word 5, is 0
@@ -733,9 +737,9 @@ def Lane.leaves(+g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry
     Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Space.regs(Prog.nums(g), v, s)))))))))))))
 
 # the memory of the first lane when it comes back to its place: all that it showed stays, and all else is free (Clean of ../../Machine/group.bend)
-def Space.clean(s: S.Space) -> S.Space:
+def Space.clean(s: S.Space, +end: Nat, +next: Nt.Wd) -> S.Space:
   match s:
-    case S.Space{+start, +lim, +base, +old, Gc.Regs{_, _, _, _, _, _, end, next}, _}:
+    case S.Space{+start, +lim, +base, +old, _, _}:
       +o = Nat.add(U32.to_nat(G.Slack()), old)
       S.Space{start, lim, base, old, Gc.Regs{start, lim, Nt.Wd.adr{old}, Nt.Wd.adr{o}, old, o, end, next}, S.Lay{Nil{}, Nil{}}}
 
@@ -758,7 +762,7 @@ def Root.parks(+g: Prog, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(),
   +k = {1n+List.length(&2, S.Entry, es) : Nat}
   Hp.Ex(Nat, a => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(U32, rs => Gc.And(S.Link.is(v, two, G.At.park(), S.Bytes(a)), Gc.And(S.Link.is(v, two, G.At.wait(), S.Bytes(id)), Gc.And(Gc.And(Gc.Spots.has(Cells.notes(cs), a, Nat.add(24n, two)), Gc.And(Pieces.before(v, two, a), {Me.Read(v, 2, 0) == Some{0} : Maybe<&2, U32>})),
     Gc.And(S.Parked.at(Prog.old(g), a, x, u, v), Gc.And(Gc.And(S.Note.is(v, Nat.add(a, two), 32, Gr.U(k)), Gc.And(S.Note.is(v, Nat.add(a, two), 33, Gr.U(k)), Gc.And(S.Note.is(v, Nat.add(a, two), 34, Gr.U(k)), Gc.And(S.Note.is(v, Nat.add(a, two), 35, rs), Gc.And(S.Words.both(16n, u, 1, Nat.double(S.Space.watch(s, 0n)), v, 1, Nat.add(Nat.double(Nat.add(a, two)), 16n)), Gc.And({Me.Read(v, 1, U32.add(Ls.At(Nat.sub(S.Space.watch(s, 0n), 1n)), 1)) == Some{0} : Maybe<&2, U32>}, {Me.Read(v, 1, U32.add(Ls.At(S.Space.watch(s, 958n)), 1)) == Some{0} : Maybe<&2, U32>})))))),
-      Gc.And(Gc.And(Gc.Le(k, Offers.most()), Gc.And(Ready.now(rs, 0n, es, said), Waits.at(u, two, None{}, es, id))), Gc.And(Gc.And(Se.Lane.memory(ks, cs, m), Gc.And(Sc.Buffer.same(u, v, 2), Sc.Buffer.same(u, v, 3))), Lane.jumps(g, 0n, None{}, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), Space.clean(s)))))))))))))))
+      Gc.And(Gc.And(Gc.Le(k, Offers.most()), Gc.And(Ready.now(rs, 0n, es, said), Waits.at(u, two, None{}, es, id))), Gc.And(Gc.And(Se.Lane.memory(ks, cs, m), Gc.And(Sc.Buffer.same(u, v, 2), Sc.Buffer.same(u, v, 3))), Hp.Ex(Nat, end => Hp.Ex(Nt.Wd, next => Lane.jumps(g, 0n, None{}, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), Space.clean(s, end, next)))))))))))))))))
 
 # Tasks
 # -----

@@ -432,15 +432,36 @@ def lane.if(b: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +g
     case False{} Tuple{+pr, +more} Tuple{+v, Tuple{Tuple{+y, st}, h}}:
       Inr{seen(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, i, eq, (pr, more), v, shared(u, 1n+i, N.Prog.two(g), v, y), st, h, new.view(i, g, l, rs, ls, gone, cs, cs2, u, w, Ids(ts, said), eq, hi, pr, v, y))}
 
-def all(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ts: Re.Tasks(), +said: Re.Nats(), +m: U32, +p: U32, +n: U32, +c: U32, +hk: Gc.Le(1n+k, 64n), +pr: Pre(g, l, rs, ls, gone, cs, cs2, u, w, Ids(ts, said)), +mo: Many(g, cs, u, m, p, n, c), +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), h: N.Lanes.now(k, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs, u, p, n, c)) -> Re.Lanes.but(k, l, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs2, w, p, n, c):
+def lane.or(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ts: Re.Tasks(), +said: Re.Nats(), +m: U32, +p: U32, +n: U32, +c: U32, +i: Nat, +hi: Gc.Le(2n+i, 64n), of: Of(g, l, rs, ls, gone, cs, cs2, u, w, r, wd, o, ts, said, m, p, n, c),
+  h: Gc.Alt({1n+i == l : Nat}, Re.Own.lane(N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs, u, p, n, c, i))) -> Gc.Alt({1n+i == l : Nat}, Re.Own.lane(N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs2, w, p, n, c, i)):
+  match h:
+    case Inl{e1}:
+      Inl{e1}
+    case Inr{a}:
+      lane.if(Nat.is_eq(1n+i, l), g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, i, {==}, hi, of, a)
+
+def all(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ts: Re.Tasks(), +said: Re.Nats(), +m: U32, +p: U32, +n: U32, +c: U32, +hk: Gc.Le(1n+k, 64n), +pr: Pre(g, l, rs, ls, gone, cs, cs2, u, w, Ids(ts, said)), +mo: Many(g, cs, u, m, p, n, c), +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), h: Re.Lanes.but(k, l, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs, u, p, n, c)) -> Re.Lanes.but(k, l, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs2, w, p, n, c):
   match k hk h:
     case 0n _ _:
       Unit{}
     case 1n++i +hk Tuple{a, more}:
-      (lane.if(Nat.is_eq(1n+i, l), g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, i, {==}, hk, (pr, (mo, (ho, (hw, hr)))), a), all(i, g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, K.le.trans(1n+i, 2n+i, 64n, K.le.succ(i, i, K.le.refl(i)), hk), pr, mo, ho, hw, hr, more))
+      (lane.or(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, i, hk, (pr, (mo, (ho, (hw, hr)))), a), all(i, g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, K.le.trans(1n+i, 2n+i, 64n, K.le.succ(i, i, K.le.refl(i)), hk), pr, mo, ho, hw, hr, more))
+
+# what is known of the lane l is left out
+def forget(k: Nat, +l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Re.Tasks(), +said: Re.Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, h: N.Lanes.now(k, t, g, e, o, ts, said, cs, bs, p, n, c)) -> Re.Lanes.but(k, l, t, g, e, o, ts, said, cs, bs, p, n, c):
+  match k h:
+    case 0n _:
+      Unit{}
+    case 1n++i Tuple{a, more}:
+      (Inr{a}, forget(i, l, t, g, e, o, ts, said, cs, bs, p, n, c, more))
 
 # LAW: Lanes.law
 def lanes() -> La.Lanes.law():
+  +g => +q => +s => +r => +e => +wd => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +k => +ts => +said => +o => +p => +n => +c => +m => pi => cl => hk => ho => hw => re => kn => _ => hr => mb => h =>
+    all(k, g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, hk, pre(g, l, rs, ls, gone, cs, cs2, u, w, Ids(ts, said), st, re, kn, mb), (pi, cl), ho, hw, hr, forget(k, l, N.Turn{g, q, s, r, e, wd}, g, e, o, ts, said, cs, u, p, n, c, h))
+
+# LAW: Buts.law
+def buts() -> La.Buts.law():
   +g => +q => +s => +r => +e => +wd => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +k => +ts => +said => +o => +p => +n => +c => +m => pi => cl => hk => ho => hw => re => kn => _ => hr => mb => h =>
     all(k, g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, hk, pre(g, l, rs, ls, gone, cs, cs2, u, w, Ids(ts, said), st, re, kn, mb), (pi, cl), ho, hw, hr, h)
 

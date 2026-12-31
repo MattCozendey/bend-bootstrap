@@ -524,7 +524,7 @@ def Told(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat) -> Data:
 def Cases(+s: U32, +b: U32, +a: U32, +p: U32, +m: U32) -> Data:
   Gc.Alt(Gc.And(No(U32.is_eq(s, 4)), Gc.And({a == 0 : U32}, Gc.And(No(U32.is_eq(p, 2)), No(U32.is_eq(m, G.Mode.asked()))))),
     Gc.Alt(Gc.And({s == 4 : U32}, Gc.And({b == 1 : U32}, Gc.And({a == 0 : U32}, Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, No(U32.is_eq(p, 2))), Gc.And(No(U32.is_eq(m, G.Mode.asked())), {p == 2 : U32}))))),
-      Gc.And({s == 4 : U32}, Gc.And(Gc.And({b == a : U32}, S.Yes(U32.is_lt(a, 3))), Gc.And(No(U32.is_eq(p, 2)), No(U32.is_eq(m, G.Mode.asked())))))))
+      Gc.And({s == 4 : U32}, Gc.And(Gc.And({b == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), Gc.And(No(U32.is_eq(p, 2)), No(U32.is_eq(m, G.Mode.asked())))))))
 
 def answered.of(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +f: Fine(v, x), ac: Acted(v, x), old: Told(v, x, t, two), +s: U32, +b: U32, +a: U32, +p: U32, +m: U32,
   hs: S.Control.is(v, 0, s), hb: S.Control.is(v, 3, b), wa: S.Link.is(To(v, x, t), two, G.At.asks(), a), wp: S.Link.is(To(v, x, t), two, G.At.short(), p), wm: S.Link.is(To(v, x, t), two, G.At.mode(), m),
