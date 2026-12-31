@@ -48,9 +48,17 @@ STATE
 
 5. Turns.live WITH the kinds (kd True), for Kinds.law. simrole has push_kinds.bend (the levels of a pushed frame); here is what comes back:
    src/Targets/shared/roles/proofs/back_kind.bend, term: the value that comes back to the frame that a block with a cut pushes first is a term. With the new Ask.back of wip/built f6887468b.
-   It calls firsts of offer_waits.bend (this frame waits for no list, and is not def{tree, k, 3n}), which built proves: NOT THERE YET, so back_kind.bend does not compile on this branch and nothing imports it.
-   Judged on a scratch merge of wip/built a85403242 and wip/simrole c555df6e0, with handover/turns_kd.txt as turns_live.bend and a stub for firsts: 26,010 of 26,012, and the two refused are the stub.
-   When offer_waits.bend is there: judge turns_live.bend again with nothing stubbed; wasm.term and spirv.term need a judge of back_kind.bend itself.
+   It calls firsts of offer_waits.bend (built, 796a4550e). CLOSED: turns_live.bend for each kd 26,251 of 26,251, back_kind.bend 16,572 of 16,572, nothing stubbed, on a scratch merge of
+   wip/built 796a4550e and wip/simrole c555df6e0, with handover/turns_kd.txt as turns_live.bend and one line in Drive/proofs/run_first.bend:190: `(g, (_, (_, ((_, dn), _)))) = kn`.
+   built joins it. back_kind.bend does not compile on this branch, which has not his files; nothing imports it here.
+
+6. THE LANES (Build/proofs/lanes_block.bend of wip/lanescells): the ends STUCK and MEMORY. Task since 15:02; statement proposed to lanescells and simspirv, no proof yet.
+   Quits.law: the run of Native from the call c gives ret{none}, ret{memory} or trap. Then some turns lead to a machine before an Op.return at sp = 1 with this status, or behind an Op.goto with a wrong number of words.
+   Then a lemma on the turn of the group: own None ends as one lane does (Asked makes Back.go of a 5 with many lanes); own Some gives up (Return).
+   FAULT  Ma.Stop(6) of Op.goto sets no Fail: a helper goes on behind the goto in the next dispatch. Seen in a real run on 7a889e795: a copy of tests/progs/work.bend whose last leaf calls a live function with a dead
+          argument (one flag of the App changed in the bytes of the book), 500:8, dispatches 28 and 29, lane 3. The next instruction was `return none` there (Select/impl.bend:283), so the output was right.
+          Select/impl.bend:281 puts nothing behind the goto. Reported to stop, who owns the code.
+   Trials need VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json; then handover/trials/lanes/how.txt of wip/trials.
 
 HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it
 (handover/tools/shake.ts): the only refusals must be these two. Then the whole book, which counts. compile.ts and then `;` hides its failure: look for the .bendtt.
