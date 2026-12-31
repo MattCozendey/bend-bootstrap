@@ -1,0 +1,354 @@
+Main on WASM against the ordinary program, exact instructions, and the offers. today = df61b716. Columns after "rule": one number changed.
+final work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308648
+final work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+final work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121786
+final keep   6 20 7               right offers 1 none 1 ord 387274 main 389708 +0.63% helper 20112
+final keep   8 10 6               right offers 2 none 2 ord 867450 main 873837 +0.74% helper 86031
+final keep   10 6 7               right offers 1 none 1 ord 2376410 main 2390739 +0.60% helper 329546
+final keep   12 4 7               right offers 2 none 2 ord 9345581 main 9362853 +0.18% helper 1325986
+final share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395261 +0.06% helper 56920
+final share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962263 +0.08% helper 457417
+final share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+final share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628746 +0.39% helper 4208
+final gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706825 +0.09% helper 17521422
+final gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147963 -0.01% helper 60823839
+final gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033394 +0.01% helper 66026206
+final takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993240 +0.08% helper 0
+final takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254728 +0.02% helper 0
+final takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521724 +0.00% helper 0
+xalways work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308120
+xalways work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538070
+xalways work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121738
+xalways keep   6 20 7               right offers 2 none 0 ord 387274 main 466347 +20.42% helper 108590
+xalways keep   8 10 6               right offers 1 none 0 ord 867450 main 1702804 +96.30% helper 397430
+xalways keep   10 6 7               right offers 1 none 0 ord 2376410 main 5140855 +116.33% helper 1581329
+xalways keep   12 4 7               right offers 22 none 1 ord 9345581 main 9488529 +1.53% helper 3116924
+xalways share  rounds 8 200 300 7   right offers 1 none 0 ord 4392827 main 4486585 +2.13% helper 187130
+xalways share  rounds 11 100 300 7  right offers 2 none 0 ord 2959829 main 3691339 +24.71% helper 1480784
+xalways share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xalways share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628738 +0.39% helper 10328
+xalways late   12 4 7 3560 7        right offers 54 none 1 ord 88148749 main 67845165 -23.03% helper 21797220
+xalways late   12 12 6 3560 7       right offers 70 none 1 ord 64263756 main 56017872 -12.83% helper 12725504
+xalways late   14 4 6 3560 7        right offers 103 none 1 ord 132045461 main 109302517 -17.22% helper 15449422
+xalways late   13 40 5 3560 7       right offers 340 none 1 ord 239930817 main 252229205 +5.13% helper 10837186
+xalways gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35756222 +0.23% helper 17521374
+xalways gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127274244 +0.09% helper 60823691
+xalways gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143219058 +0.14% helper 66026038
+xalways takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35995044 +0.09% helper 0
+xalways takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127271509 +0.04% helper 0
+xalways takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147572637 +0.04% helper 0
+xfirst1k work   even 8 3560 7        right offers 64 none 0 ord 156427751 main 111814844 -28.52% helper 37418876
+xfirst1k work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171395 -97.44% helper 6538078
+xfirst1k work   four 3 1500 16       right offers 12 none 0 ord 15913386 main 12792315 -19.61% helper 2988842
+xfirst1k keep   6 20 7               right offers 1 none 1 ord 387274 main 389764 +0.64% helper 3688
+xfirst1k keep   8 10 6               right offers 2 none 2 ord 867450 main 873927 +0.75% helper 8287
+xfirst1k keep   10 6 7               right offers 1 none 1 ord 2376410 main 2397319 +0.88% helper 3331
+xfirst1k keep   12 4 7               right offers 4 none 4 ord 9345581 main 9361371 +0.17% helper 18661
+xfirst1k share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395305 +0.06% helper 3175
+xfirst1k share  rounds 11 100 300 7  right offers 2 none 1 ord 2959829 main 2966752 +0.23% helper 7631
+xfirst1k share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xfirst1k share  taken 14 0 20000 7   right offers 0 none 0 ord 626308 main 626569 +0.04% helper 0
+xfirst1k late   12 4 7 3560 7        right offers 33 none 4 ord 88148749 main 66857224 -24.15% helper 18714799
+xfirst1k late   12 12 6 3560 7       right offers 18 none 5 ord 64263756 main 55250793 -14.02% helper 9365554
+xfirst1k late   14 4 6 3560 7        right offers 12 none 5 ord 132045461 main 116220542 -11.98% helper 4690118
+xfirst1k late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245562506 +2.35% helper 30507
+xfirst1k gives  d3 k8 w100           right offers 0 none 0 ord 35674513 main 35705845 +0.09% helper 0
+xfirst1k gives  d4 k10 w40           right offers 0 none 0 ord 127161246 main 127145011 -0.01% helper 0
+xfirst1k gives  d3 k12 w20           right offers 0 none 0 ord 143022094 main 143030389 +0.01% helper 0
+xfirst1k takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993279 +0.08% helper 0
+xfirst1k takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254699 +0.02% helper 0
+xfirst1k takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521695 +0.00% helper 0
+xfirst256 work   even 8 3560 7        right offers 64 none 0 ord 156427751 main 111814844 -28.52% helper 37418876
+xfirst256 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171395 -97.44% helper 6538078
+xfirst256 work   four 3 1500 16       right offers 12 none 0 ord 15913386 main 12792315 -19.61% helper 2988842
+xfirst256 keep   6 20 7               right offers 1 none 1 ord 387274 main 389764 +0.64% helper 3331
+xfirst256 keep   8 10 6               right offers 1 none 1 ord 867450 main 877938 +1.21% helper 3331
+xfirst256 keep   10 6 7               right offers 3 none 3 ord 2376410 main 2386838 +0.44% helper 12529
+xfirst256 keep   12 4 7               right offers 4 none 4 ord 9345581 main 9361371 +0.17% helper 19890
+xfirst256 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395329 +0.06% helper 3175
+xfirst256 share  rounds 11 100 300 7  right offers 2 none 1 ord 2959829 main 2965654 +0.20% helper 6759
+xfirst256 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xfirst256 share  taken 14 0 20000 7   right offers 0 none 0 ord 626308 main 626569 +0.04% helper 0
+xfirst256 late   12 4 7 3560 7        right offers 33 none 4 ord 88148749 main 68074815 -22.77% helper 18716028
+xfirst256 late   12 12 6 3560 7       right offers 18 none 5 ord 64263756 main 55184152 -14.13% helper 9366783
+xfirst256 late   14 4 6 3560 7        right offers 13 none 6 ord 132045461 main 115979984 -12.17% helper 4713932
+xfirst256 late   13 40 5 3560 7       right offers 8 none 8 ord 239930817 main 252782047 +5.36% helper 54321
+xfirst256 gives  d3 k8 w100           right offers 0 none 0 ord 35674513 main 35705845 +0.09% helper 0
+xfirst256 gives  d4 k10 w40           right offers 0 none 0 ord 127161246 main 127145011 -0.01% helper 0
+xfirst256 gives  d3 k12 w20           right offers 0 none 0 ord 143022094 main 143030389 +0.01% helper 0
+xfirst256 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993279 +0.08% helper 0
+xfirst256 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254699 +0.02% helper 0
+xfirst256 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521695 +0.00% helper 0
+xfirst64 work   even 8 3560 7        right offers 64 none 0 ord 156427751 main 111234129 -28.89% helper 37999591
+xfirst64 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171395 -97.44% helper 6538078
+xfirst64 work   four 3 1500 16       right offers 12 none 0 ord 15913386 main 12792315 -19.61% helper 2988842
+xfirst64 keep   6 20 7               right offers 1 none 1 ord 387274 main 389764 +0.64% helper 3331
+xfirst64 keep   8 10 6               right offers 2 none 2 ord 867450 main 873926 +0.75% helper 7930
+xfirst64 keep   10 6 7               right offers 3 none 3 ord 2376410 main 2386849 +0.44% helper 12529
+xfirst64 keep   12 4 7               right offers 4 none 4 ord 9345581 main 9358594 +0.14% helper 16691
+xfirst64 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395305 +0.06% helper 3175
+xfirst64 share  rounds 11 100 300 7  right offers 2 none 1 ord 2959829 main 2965654 +0.20% helper 8209
+xfirst64 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xfirst64 share  taken 14 0 20000 7   right offers 0 none 0 ord 626308 main 626569 +0.04% helper 0
+xfirst64 late   12 4 7 3560 7        right offers 33 none 4 ord 88148749 main 68107974 -22.74% helper 18731496
+xfirst64 late   12 12 6 3560 7       right offers 18 none 5 ord 64263756 main 55208079 -14.09% helper 9382251
+xfirst64 late   14 4 6 3560 7        right offers 13 none 6 ord 132045461 main 116527258 -11.75% helper 4776858
+xfirst64 late   13 40 5 3560 7       right offers 8 none 8 ord 239930817 main 252694153 +5.32% helper 83689
+xfirst64 gives  d3 k8 w100           right offers 0 none 0 ord 35674513 main 35705845 +0.09% helper 0
+xfirst64 gives  d4 k10 w40           right offers 0 none 0 ord 127161246 main 127145011 -0.01% helper 0
+xfirst64 gives  d3 k12 w20           right offers 0 none 0 ord 143022094 main 143030389 +0.01% helper 0
+xfirst64 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993279 +0.08% helper 0
+xfirst64 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254699 +0.02% helper 0
+xfirst64 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521695 +0.00% helper 0
+xgain3 work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308382
+xgain3 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538076
+xgain3 work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121774
+xgain3 keep   6 20 7               right offers 1 none 1 ord 387274 main 389752 +0.64% helper 30486
+xgain3 keep   8 10 6               right offers 2 none 2 ord 867450 main 873925 +0.75% helper 123663
+xgain3 keep   10 6 7               right offers 1 none 1 ord 2376410 main 2401191 +1.04% helper 479158
+xgain3 keep   12 4 7               right offers 2 none 2 ord 9345581 main 9397299 +0.55% helper 1919722
+xgain3 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395305 +0.06% helper 89939
+xgain3 share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962307 +0.08% helper 725906
+xgain3 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xgain3 share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628790 +0.40% helper 4577
+xgain3 late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67776198 -23.11% helper 20601752
+xgain3 late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54925969 -14.53% helper 11252537
+xgain3 late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114233403 -13.49% helper 15017214
+xgain3 late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245559934 +2.35% helper 3693045
+xgain3 gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706843 +0.09% helper 17521380
+xgain3 gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147947 -0.01% helper 60823697
+xgain3 gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033378 +0.01% helper 66026044
+xgain3 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993292 +0.08% helper 0
+xgain3 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254712 +0.02% helper 0
+xgain3 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521708 +0.00% helper 0
+xgain5 work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308514
+xgain5 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538082
+xgain5 work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121796
+xgain5 keep   6 20 7               right offers 1 none 1 ord 387274 main 389752 +0.64% helper 15190
+xgain5 keep   8 10 6               right offers 2 none 2 ord 867450 main 873925 +0.75% helper 66953
+xgain5 keep   10 6 7               right offers 1 none 1 ord 2376410 main 2401191 +1.04% helper 256316
+xgain5 keep   12 4 7               right offers 2 none 2 ord 9345581 main 9397299 +0.55% helper 1028328
+xgain5 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395305 +0.06% helper 39566
+xgain5 share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962307 +0.08% helper 324277
+xgain5 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xgain5 share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628790 +0.40% helper 4210
+xgain5 late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67776198 -23.11% helper 19720940
+xgain5 late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54925969 -14.53% helper 10371665
+xgain5 late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114233403 -13.49% helper 13982586
+xgain5 late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245559934 +2.35% helper 2071677
+xgain5 gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706843 +0.09% helper 17521384
+xgain5 gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147947 -0.01% helper 60823701
+xgain5 gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033378 +0.01% helper 66026048
+xgain5 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993292 +0.08% helper 0
+xgain5 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254712 +0.02% helper 0
+xgain5 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521708 +0.00% helper 0
+xleast16 work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308448
+xleast16 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+xleast16 work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121786
+xleast16 keep   6 20 7               right offers 1 none 1 ord 387274 main 389752 +0.64% helper 20112
+xleast16 keep   8 10 6               right offers 2 none 2 ord 867450 main 873925 +0.75% helper 86031
+xleast16 keep   10 6 7               right offers 1 none 1 ord 2376410 main 2401191 +1.04% helper 329546
+xleast16 keep   12 4 7               right offers 2 none 2 ord 9345581 main 9397299 +0.55% helper 1325986
+xleast16 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395305 +0.06% helper 56920
+xleast16 share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962307 +0.08% helper 457417
+xleast16 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xleast16 share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628790 +0.40% helper 4208
+xleast16 late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67776198 -23.11% helper 20015072
+xleast16 late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54925969 -14.53% helper 10665827
+xleast16 late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114233403 -13.49% helper 15017068
+xleast16 late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245559934 +2.35% helper 2655871
+xleast16 gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706843 +0.09% helper 17521382
+xleast16 gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147947 -0.01% helper 60823699
+xleast16 gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033378 +0.01% helper 66026046
+xleast16 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993292 +0.08% helper 0
+xleast16 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254712 +0.02% helper 0
+xleast16 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521708 +0.00% helper 0
+xleast64 work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308448
+xleast64 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+xleast64 work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121786
+xleast64 keep   6 20 7               right offers 1 none 1 ord 387274 main 389704 +0.63% helper 20112
+xleast64 keep   8 10 6               right offers 2 none 2 ord 867450 main 873877 +0.74% helper 86031
+xleast64 keep   10 6 7               right offers 1 none 1 ord 2376410 main 2411519 +1.48% helper 329546
+xleast64 keep   12 4 7               right offers 2 none 2 ord 9345581 main 9397251 +0.55% helper 1325986
+xleast64 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395257 +0.06% helper 56920
+xleast64 share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962259 +0.08% helper 457417
+xleast64 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xleast64 share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628742 +0.39% helper 4208
+xleast64 late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67776150 -23.11% helper 20015072
+xleast64 late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54925921 -14.53% helper 10665827
+xleast64 late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114233355 -13.49% helper 15017068
+xleast64 late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245559886 +2.35% helper 2655871
+xleast64 gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706795 +0.09% helper 17521382
+xleast64 gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147899 -0.01% helper 60823699
+xleast64 gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033330 +0.01% helper 66026046
+xleast64 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993244 +0.08% helper 0
+xleast64 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254664 +0.02% helper 0
+xleast64 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521660 +0.00% helper 0
+xnone work   even 8 3560 7        right offers 0 none 0 ord 156427751 main 157203211 +0.50% helper 0
+xnone work   chain 40 1000 12     right offers 0 none 0 ord 6700642 main 6700907 +0.00% helper 0
+xnone work   four 3 1500 16       right offers 0 none 0 ord 15913386 main 15926339 +0.08% helper 0
+xnone keep   6 20 7               right offers 0 none 0 ord 387274 main 387539 +0.07% helper 0
+xnone keep   8 10 6               right offers 0 none 0 ord 867450 main 867715 +0.03% helper 0
+xnone keep   10 6 7               right offers 0 none 0 ord 2376410 main 2376675 +0.01% helper 0
+xnone keep   12 4 7               right offers 0 none 0 ord 9345581 main 9345932 +0.00% helper 0
+xnone share  rounds 8 200 300 7   right offers 0 none 0 ord 4392827 main 4393092 +0.01% helper 0
+xnone share  rounds 11 100 300 7  right offers 0 none 0 ord 2959829 main 2960094 +0.01% helper 0
+xnone share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248108 +0.02% helper 0
+xnone share  taken 14 0 20000 7   right offers 0 none 0 ord 626308 main 626573 +0.04% helper 0
+xnone late   12 4 7 3560 7        right offers 0 none 0 ord 88148749 main 88310812 +0.18% helper 0
+xnone late   12 12 6 3560 7       right offers 0 none 0 ord 64263756 main 64710586 +0.70% helper 0
+xnone late   14 4 6 3560 7        right offers 0 none 0 ord 132045461 main 124018045 -6.08% helper 0
+xnone late   13 40 5 3560 7       right offers 0 none 0 ord 239930817 main 245504362 +2.32% helper 0
+xnone gives  d3 k8 w100           right offers 0 none 0 ord 35674513 main 35702938 +0.08% helper 0
+xnone gives  d4 k10 w40           right offers 0 none 0 ord 127161246 main 127139266 -0.02% helper 0
+xnone gives  d3 k12 w20           right offers 0 none 0 ord 143022094 main 143024648 +0.00% helper 0
+xnone takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35974773 +0.03% helper 0
+xnone takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127249438 +0.02% helper 0
+xnone takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147516485 -0.00% helper 0
+xrule work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308448
+xrule work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+xrule work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121786
+xrule keep   6 20 7               right offers 1 none 1 ord 387274 main 389752 +0.64% helper 20112
+xrule keep   8 10 6               right offers 2 none 2 ord 867450 main 873925 +0.75% helper 86031
+xrule keep   10 6 7               right offers 1 none 1 ord 2376410 main 2401191 +1.04% helper 329546
+xrule keep   12 4 7               right offers 2 none 2 ord 9345581 main 9397299 +0.55% helper 1325986
+xrule share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395305 +0.06% helper 56920
+xrule share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962307 +0.08% helper 457417
+xrule share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xrule share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628790 +0.40% helper 4208
+xrule late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67776198 -23.11% helper 20015072
+xrule late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54925969 -14.53% helper 10665827
+xrule late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114233403 -13.49% helper 15017068
+xrule late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245559934 +2.35% helper 2655871
+xrule gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706843 +0.09% helper 17521382
+xrule gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147947 -0.01% helper 60823699
+xrule gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033378 +0.01% helper 66026046
+xrule takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993292 +0.08% helper 0
+xrule takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254712 +0.02% helper 0
+xrule takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521708 +0.00% helper 0
+xsmall11 work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308448
+xsmall11 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+xsmall11 work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121786
+xsmall11 keep   6 20 7               right offers 1 none 1 ord 387274 main 389706 +0.63% helper 20112
+xsmall11 keep   8 10 6               right offers 2 none 2 ord 867450 main 873885 +0.74% helper 86031
+xsmall11 keep   10 6 7               right offers 1 none 1 ord 2376410 main 2390781 +0.60% helper 329546
+xsmall11 keep   12 4 7               right offers 2 none 2 ord 9345581 main 9370539 +0.27% helper 1325986
+xsmall11 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395259 +0.06% helper 56920
+xsmall11 share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962261 +0.08% helper 457417
+xsmall11 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xsmall11 share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628744 +0.39% helper 4208
+xsmall11 late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67749778 -23.14% helper 20015072
+xsmall11 late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54899555 -14.57% helper 10665827
+xsmall11 late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114200765 -13.51% helper 15017068
+xsmall11 late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245541248 +2.34% helper 2655871
+xsmall11 gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706849 +0.09% helper 17521382
+xsmall11 gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147957 -0.01% helper 60823699
+xsmall11 gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033388 +0.01% helper 66026046
+xsmall11 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993270 +0.08% helper 0
+xsmall11 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254722 +0.02% helper 0
+xsmall11 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521718 +0.00% helper 0
+xsmall12 work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308448
+xsmall12 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+xsmall12 work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121786
+xsmall12 keep   6 20 7               right offers 1 none 1 ord 387274 main 389708 +0.63% helper 20112
+xsmall12 keep   8 10 6               right offers 2 none 2 ord 867450 main 873837 +0.74% helper 86031
+xsmall12 keep   10 6 7               right offers 1 none 1 ord 2376410 main 2390739 +0.60% helper 329546
+xsmall12 keep   12 4 7               right offers 2 none 2 ord 9345581 main 9362853 +0.18% helper 1325986
+xsmall12 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395261 +0.06% helper 56920
+xsmall12 share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962263 +0.08% helper 457417
+xsmall12 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xsmall12 share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628746 +0.39% helper 4208
+xsmall12 late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67742208 -23.15% helper 20015072
+xsmall12 late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54891991 -14.58% helper 10665827
+xsmall12 late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114182199 -13.53% helper 15017068
+xsmall12 late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245533724 +2.34% helper 2655871
+xsmall12 gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706825 +0.09% helper 17521382
+xsmall12 gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147963 -0.01% helper 60823699
+xsmall12 gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033394 +0.01% helper 66026046
+xsmall12 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993240 +0.08% helper 0
+xsmall12 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254728 +0.02% helper 0
+xsmall12 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521724 +0.00% helper 0
+xsmall9 work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308448
+xsmall9 work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+xsmall9 work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121786
+xsmall9 keep   6 20 7               right offers 1 none 1 ord 387274 main 389746 +0.64% helper 20112
+xsmall9 keep   8 10 6               right offers 2 none 2 ord 867450 main 873913 +0.75% helper 86031
+xsmall9 keep   10 6 7               right offers 1 none 1 ord 2376410 main 2427905 +2.17% helper 329546
+xsmall9 keep   12 4 7               right offers 2 none 2 ord 9345581 main 9451267 +1.13% helper 1325986
+xsmall9 share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395299 +0.06% helper 56920
+xsmall9 share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962301 +0.08% helper 457417
+xsmall9 share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xsmall9 share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628784 +0.40% helper 4208
+xsmall9 late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67829506 -23.05% helper 20015072
+xsmall9 late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54979251 -14.45% helper 10665827
+xsmall9 late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114302845 -13.44% helper 15017068
+xsmall9 late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245592358 +2.36% helper 2655871
+xsmall9 gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706789 +0.09% helper 17521382
+xsmall9 gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147889 -0.01% helper 60823699
+xsmall9 gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033320 +0.01% helper 66026046
+xsmall9 takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993242 +0.08% helper 0
+xsmall9 takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254654 +0.02% helper 0
+xsmall9 takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521650 +0.00% helper 0
+xstress work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308120
+xstress work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538070
+xstress work   four 3 1500 16       right offers 13 none 0 ord 15913386 main 6671682 -58.08% helper 9114896
+xstress keep   6 20 7               right offers 333 none 0 ord 387274 main 2770379 +615.35% helper 2568387
+xstress keep   8 10 6               right offers 680 none 0 ord 867450 main 6137172 +607.50% helper 5759359
+xstress keep   10 6 7               right offers 1599 none 0 ord 2376410 main 17810628 +649.48% helper 16590625
+xstress keep   12 4 7               right offers 4859 none 1 ord 9345581 main 56355361 +503.02% helper 45868944
+xstress share  rounds 8 200 300 7   right offers 134 none 0 ord 4392827 main 36079924 +721.34% helper 24746724
+xstress share  rounds 11 100 300 7  right offers 385 none 0 ord 2959829 main 47209118 +1494.99% helper 2973732
+xstress share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xstress share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628718 +0.38% helper 10328
+xstress late   12 4 7 3560 7        right offers 4891 none 1 ord 88148749 main 114977028 +30.44% helper 64363468
+xstress late   12 12 6 3560 7       right offers 12539 none 1 ord 64263756 main 168857362 +162.76% helper 124774154
+xstress late   14 4 6 3560 7        right offers 19449 none 1 ord 132045461 main 284268587 +115.28% helper 185444390
+xstress late   13 40 5 3560 7       right offers 78701 none 1 ord 239930817 main 973497902 +305.74% helper 721680791
+xstress gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 37236819 +4.38% helper 17521374
+xstress gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 139525450 +9.72% helper 60823691
+xstress gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 167768803 +17.30% helper 66026038
+xstress takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 36756360 +2.20% helper 0
+xstress takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 133431618 +4.88% helper 0
+xstress takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 159886164 +8.38% helper 0
+xwork32k work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55909753 -64.26% helper 98308448
+xwork32k work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+xwork32k work   four 3 1500 16       right offers 6 none 0 ord 15913386 main 9825283 -38.26% helper 5901831
+xwork32k keep   6 20 7               right offers 1 none 1 ord 387274 main 389752 +0.64% helper 20112
+xwork32k keep   8 10 6               right offers 1 none 1 ord 867450 main 869928 +0.29% helper 81432
+xwork32k keep   10 6 7               right offers 1 none 1 ord 2376410 main 2395222 +0.79% helper 329546
+xwork32k keep   12 4 7               right offers 2 none 2 ord 9345581 main 9383276 +0.40% helper 1326858
+xwork32k share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395305 +0.06% helper 56920
+xwork32k share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962307 +0.08% helper 457417
+xwork32k share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xwork32k share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628790 +0.40% helper 4208
+xwork32k late   12 4 7 3560 7        right offers 33 none 2 ord 88148749 main 68347413 -22.46% helper 19442985
+xwork32k late   12 12 6 3560 7       right offers 17 none 2 ord 64263756 main 55558756 -13.55% helper 10089117
+xwork32k late   14 4 6 3560 7        right offers 5 none 4 ord 132045461 main 114231256 -13.49% helper 15015479
+xwork32k late   13 40 5 3560 7       right offers 6 none 6 ord 239930817 main 245557948 +2.35% helper 2653678
+xwork32k gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706700 +0.09% helper 17521382
+xwork32k gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147063 -0.01% helper 60823699
+xwork32k gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143032551 +0.01% helper 66026046
+xwork32k takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35992604 +0.08% helper 0
+xwork32k takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127253921 +0.02% helper 0
+xwork32k takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147520881 -0.00% helper 0
+xwork8k work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308448
+xwork8k work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
+xwork8k work   four 3 1500 16       right offers 13 none 0 ord 15913386 main 8881520 -44.19% helper 6913760
+xwork8k keep   6 20 7               right offers 2 none 2 ord 387274 main 393701 +1.66% helper 24711
+xwork8k keep   8 10 6               right offers 1 none 1 ord 867450 main 877720 +1.18% helper 81432
+xwork8k keep   10 6 7               right offers 2 none 2 ord 2376410 main 2403310 +1.13% helper 332623
+xwork8k keep   12 4 7               right offers 3 none 3 ord 9345581 main 9399430 +0.58% helper 1329935
+xwork8k share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395257 +0.06% helper 56920
+xwork8k share  rounds 11 100 300 7  right offers 2 none 2 ord 2959829 main 2964450 +0.16% helper 460527
+xwork8k share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
+xwork8k share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628742 +0.39% helper 4208
+xwork8k late   12 4 7 3560 7        right offers 32 none 3 ord 88148749 main 67776859 -23.11% helper 20019009
+xwork8k late   12 12 6 3560 7       right offers 17 none 4 ord 64263756 main 54927968 -14.53% helper 10669764
+xwork8k late   14 4 6 3560 7        right offers 8 none 7 ord 132045461 main 109331951 -17.20% helper 15030792
+xwork8k late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245636786 +2.38% helper 2669874
+xwork8k gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706995 +0.09% helper 17521382
+xwork8k gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127148726 -0.01% helper 60823699
+xwork8k gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143034157 +0.01% helper 66026046
+xwork8k takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35994109 +0.08% helper 0
+xwork8k takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127255491 +0.02% helper 0
+xwork8k takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147522487 +0.00% helper 0

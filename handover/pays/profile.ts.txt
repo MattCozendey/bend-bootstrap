@@ -1,0 +1,17 @@
+import { compile, helper, until, value, local, session, readFileSync, type Row } from "./mhelper.ts";
+import { getCounted, getCounts } from "../../../src/Compiler/bench/counters.ts";
+import { getKeepCase, getShareCase, getWorkCase } from "../../../src/Targets/shared/tests/gates.ts";
+const S = "WORK_FOLDER"; const g = globalThis as any; const gen = readFileSync(`${S}/v_${process.env.V ?? "pays"}/made/wbook.wasm`);
+const ROLE = ["commands", "act", "input", "levels", "join", "resume", "settle", "slot.put", "slot.free", "slot.trim", "alloc", "handle", "kids", "evict", "field.read", "field.write", "block.next(write)", "block.push(write)", "block.last(write)", "block.name", "block.read", "block.ctor(read)", "block.bits", "block.label"];
+const RT: Record<number, string> = {};
+for (const [f, a] of [["keep", getKeepCase(10, 6, 7)], ["keep", getKeepCase(12, 4, 7)], ["work", getWorkCase("even", 8, 3560, 7)]] as [string, any][]) {
+  const book = readFileSync(`${S}/meas/made/${f}.book`); const main = getCounted(new Uint8Array(compile(gen, 1, book))), one = getCounted(new Uint8Array(compile(gen, 0, book))), work = compile(gen, 3, book);
+  const rts = [...main.names.values()].map((n) => /^rt\((\d+)\)$/.exec(n)).filter(Boolean).map((m) => Number(m![1])); const b = 129;
+  const label = (n: string) => { const m = /^rt\((\d+)\)$/.exec(n); if (!m) return "PROGRAM"; const k = Number(m[1]) - b; return k < 0 ? `runtime ${m[1]}` : k < ROLE.length ? ROLE[k]! : "offer"; };
+  const per = (inst: any, c: any) => { const m = new Map<string, number>(); getCounts(inst, c).forEach((n: number, k: number) => { const r = c.runs[k]; if (!n) return; const l = label(c.names.get(r.fn) ?? `f${r.fn}`); m.set(l, (m.get(l) ?? 0) + Number(n) * r.all); }); return m; };
+  const tot = (m: Map<string, number>) => [...m.values()].reduce((x, y) => x + y, 0);
+  g.insts = []; const o = session.length; const x = new WebAssembly.Instance(new WebAssembly.Module(one.wasm), {}) as any; const at = x.exports.alloc(a.input.length) >>> 0; new Uint8Array(x.exports.memory.buffer).set(a.input, at); x.exports.run(at, a.input.length); const O = per(x, one);
+  const go = (mode: string) => { const h = helper(work); let sent = 0, back = 0, offers = 0; const s = session(main.wasm, a.input, (q) => { offers++;  sent += q.row.length; if (mode === "local") return local(q.t); const r = until(h, h.step([{ submit: [q.t % 7, q.t % 5, q.row] }]), q.t % 7); if (!r) return local(q.t); back += r.length; return value(q.t, r as Row); }); return { m: per(g.insts.at(-1), main), offers, sent, back }; };
+  for (const mode of ["local"]) { const r = go(mode); console.log(`== ${a.label} | ${mode} | ordinary ${tot(O)} | main ${tot(r.m)} | offers ${r.offers}, words sent ${r.sent}, back ${r.back} | start of role functions rt(${b})`);
+    console.log([...r.m].map(([l, n]) => [l, n, n - (O.get(l) ?? 0)] as const).sort((p, q) => q[2] - p[2]).filter(([, , d], i) => i < 14 && d !== 0).map(([l, n, d]) => `   ${l.padEnd(20)} ${String(n).padStart(11)}  more than ordinary ${d}`).join("\n")); const less = [...O].map(([l, n]) => [l, n - (r.m.get(l) ?? 0)] as const).filter(([, d]) => d > 1000); console.log("   saved:", less.map(([l, d]) => `${l} ${d}`).join(", ")); }
+}

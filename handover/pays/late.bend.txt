@@ -1,0 +1,25 @@
+# Many calls that do not pay (keep), then a tree of calls that do (work). The numbers: the depth and the rounds of keep, the depth
+# and the size of work, the seed
+import Base
+import ../../../../Compiler/bench/shared.bend as S
+import ./shared.bend as G
+import ./keep.bend as Ke
+import ./work.bend as Wk
+
+def two(+k: U32, g: Wk.Got) -> List<&2, Word(8n)>:
+  match g:
+    case Wk.Got{m, _}:
+      S.u32_bytes(G.mix(k, m))
+
+def late(+k: U32, +e: U32, +w: U32) -> List<&2, Word(8n)>:
+  two(k, Wk.even(U32.to_nat(e), U32.to_nat(w), k))
+
+def start(xs: List<&2, U32>) -> List<&2, Word(8n)>:
+  match xs:
+    case Con{d, Con{n, Con{e, Con{w, Con{i, _}}}}}:
+      late(Ke.fold(Ke.rounds(U32.to_nat(n), Ke.build(U32.to_nat(d), i))), e, w)
+    case _:
+      Nil{}
+
+def main(i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  start(G.numbers(i))
