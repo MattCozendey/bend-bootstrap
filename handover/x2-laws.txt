@@ -25,7 +25,7 @@ THE PREMISES OF right, WITH THEIR OWNERS
   Boots.law                a dispatch between two turns, with the first call in it                  lanesorder, simfacts
   Boots.host.law           the host after it, sizes and the module stay                            lanesorder; the sizes codec
   Done.law                 after the last call of a turn                                           lanesorder, rolecall
-  Right.law                not a premise of right: the tracks take it from Legal                   lanesmajor
+  Right.law                PROVEN: lanes_x2_legal.bend `proven`, from spirv.right of lanesmajor. The tracks take M.Right from Legal (Data) as often as they want
  Laws, lanes_x2_join.bend and lanes_x2_start.bend
   First.law, First.host.law, First.start.law    the first module, also when it stays alone for ever    lanesorder, lanesslice
   Fit.law                  (lanes_x2_laws.bend) with the memory of the law an input that STARTS A TURN has fewer than 2^32 bytes    codec; a fact of numbers
