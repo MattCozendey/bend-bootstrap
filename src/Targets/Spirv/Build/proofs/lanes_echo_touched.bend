@@ -99,6 +99,6 @@ def echo(+x: Ow.Lanes, +c: Bool, +b: Bool, +id: Nat, +l: Nat, +h: Yes(Nm.fits(Nu
       %Equal.sym(Nat, Ow.Find(echoes, id), 1n+l, f0) : Yes(Zo.Zones.have(D.Zones(l, C.Row(Cu.Record(b, _, 0n, Ow.Else(Ow.Waiter(ts, id), Ow.Find(gone, id)), Ow.Waiter(ts, id)), 1, Nat.double(id))), T.Touch{True{}, 1, Aims(id, c)}))
       record(c, b, id, l, 0n, Ow.Else(Ow.Waiter(ts, id), Ow.Find(gone, id)), Ow.Waiter(ts, id), h, o)
 
-# its premises can hold together: the lane 3 has to say the word 3 of the record 5, and this dispatch reads the bank 0
-def holds() -> Yes(Zo.Zones.have(D.Zones(2n, C.Row(Ow.Record(Ow.Lanes{Nil{}, [Ow.Late{5n, 3n}], Nil{}, Nil{}}, False{}, 5n), 1, 10n)), T.Touch{True{}, 1, 13})):
-  echo(Ow.Lanes{Nil{}, [Ow.Late{5n, 3n}], Nil{}, Nil{}}, True{}, False{}, 5n, 2n, {==}, {==}, {==}, {==})
+# its premises can hold together: the lane 2 has to say the word 3 of the record 5, and this dispatch reads the bank 0
+def holds() -> Yes(Zo.Zones.have(D.Zones(2n, C.Row(Ow.Record(Ow.Lanes{Nil{}, [Ow.Late{5n, 2n}], Nil{}, Nil{}}, False{}, 5n), 1, Nat.double(5n))), T.Touch{True{}, 1, Aims(5n, True{})})):
+  echo(Ow.Lanes{Nil{}, [Ow.Late{5n, 2n}], Nil{}, Nil{}}, True{}, False{}, 5n, 2n, {==}, {==}, {==}, {==})
