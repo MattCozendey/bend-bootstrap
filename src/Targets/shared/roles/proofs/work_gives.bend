@@ -28,6 +28,7 @@ import ./role_fine.bend as Rf
 import ./never.bend as Nv
 import ./state.bend as Sa
 import ./steps.bend as Sp
+import ./go_spec.bend as Gs
 import ./main_row_spec.bend as Ms
 import ./work_row_spec.bend as Ws
 import ./work_chain.bend as Ch
@@ -194,13 +195,13 @@ def Rounds(+c: Step) -> Nat:
 
 # the laws for one list, and once more those that say that a real call is not wrong
 def Laws(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, ~enter: Sa.Role -> Nat -> Nat, +n: Nat) -> Type:
-  Sp.Never.law(~limits) & Sp.Kinds.law(~limits) & Sp.Never.law(~limits) & Sp.Kinds.law(~limits) & Sp.Work.enter.law(~memory, ~limits, ~enter) & Ch.Many(~memory, ~limits, ~steps, 1n+n) & Sp.Rest.law(~memory, ~limits) & Sp.Go.law(~memory, ~limits, ~steps) & Ws.Row.is_right() & Sp.Answer.law(~limits)
+  Sp.Never.law(~limits) & Sp.Kinds.law(~limits) & Sp.Never.law(~limits) & Sp.Kinds.law(~limits) & Sp.Work.enter.law(~memory, ~limits, ~enter) & Ch.Many(~memory, ~limits, ~steps, 1n+n) & Sp.Rest.law(~memory, ~limits) & Gs.Go.law(~memory, ~limits, ~steps) & Ws.Row.is_right() & Sp.Answer.law(~limits)
 
 def Shown(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, ~enter: Sa.Role -> Nat -> Nat, +c: Step, +ws: Li.Tab(), +y: Maybe<&2, Nat>) -> Data:
   On.Shown(Step.names(c), Prog(~memory, c), Step.r(c), Step.u(c), ws, y, Step.f(c), On.Most(Step.r(c), Step.ss(c), enter(Step.r(c))(On.Length(Step.ss(c))), y, steps(Step.r(c))), Turn(~memory, c))
 
 # FACT: one list, with a step in one value
-def one(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, ~enter: Sa.Role -> Nat -> Nat, nv: Sp.Never.law(~limits), kd: Sp.Kinds.law(~limits), en: Sp.Work.enter.law(~memory, ~limits, ~enter), +c: Step, laws: Ch.Many(~memory, ~limits, ~steps, 1n+Rounds(c)), rest: Sp.Rest.law(~memory, ~limits), go: Sp.Go.law(~memory, ~limits, ~steps), rw: Ws.Row.is_right(),
+def one(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, ~enter: Sa.Role -> Nat -> Nat, nv: Sp.Never.law(~limits), kd: Sp.Kinds.law(~limits), en: Sp.Work.enter.law(~memory, ~limits, ~enter), +c: Step, laws: Ch.Many(~memory, ~limits, ~steps, 1n+Rounds(c)), rest: Sp.Rest.law(~memory, ~limits), go: Gs.Go.law(~memory, ~limits, ~steps), rw: Ws.Row.is_right(),
   h: Fine(~memory, ~limits, c), +ws: Li.Tab(), +same: Sa.Works.same(Sa.Talk.work(Step.u(c)), ws), +y: Maybe<&2, Nat>, +kn: Ch.Known(y, Step.r(c), ws)) -> Shown(~memory, ~limits, ~steps, ~enter, c, ws, y):
   match h:
     case Tuple{+of, Tuple{+state, Tuple{+few, Tuple{+hear, +own}}}}:
@@ -354,7 +355,7 @@ def right.value(~memory: Rt.Layout, ~limits: Cfg.Limits, an: Sp.Answer.law(~limi
       answer.run(~memory, ~limits, an, Step.src(c), Step.max(c), Step.names(c), Step.r(c), Step.run(c), of, path, k, t, e, w, v, (%ew : Sa.Level.same(_, v); l), job.same(Sa.Role.cuts(Step.r(c)), Ch.Role.bs(Step.r(c)), ws, j, t, Ss.Give.call(v, [Sa.Hook.frame()]), g, n))
 
 # FACT: a list of real calls has a report
-def reported(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, ~enter: Sa.Role -> Nat -> Nat, nv: Sp.Never.law(~limits), kd: Sp.Kinds.law(~limits), n2: Sp.Never.law(~limits), k2: Sp.Kinds.law(~limits), en: Sp.Work.enter.law(~memory, ~limits, ~enter), +c: Step, laws: Ch.Many(~memory, ~limits, ~steps, 1n+Rounds(c)), rest: Sp.Rest.law(~memory, ~limits), go: Sp.Go.law(~memory, ~limits, ~steps), rw: Ws.Row.is_right(),
+def reported(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, ~enter: Sa.Role -> Nat -> Nat, nv: Sp.Never.law(~limits), kd: Sp.Kinds.law(~limits), n2: Sp.Never.law(~limits), k2: Sp.Kinds.law(~limits), en: Sp.Work.enter.law(~memory, ~limits, ~enter), +c: Step, laws: Ch.Many(~memory, ~limits, ~steps, 1n+Rounds(c)), rest: Sp.Rest.law(~memory, ~limits), go: Gs.Go.law(~memory, ~limits, ~steps), rw: Ws.Row.is_right(),
   +h: Fine(~memory, ~limits, c), +ws: Li.Tab(), +same: Sa.Works.same(Sa.Talk.work(Step.u(c)), ws), +rl: Real(Step.run(c), ws), +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +s: Ro.Sent, +z: Nt.State, +told: Told(~memory, c, es, ns, s, z)) -> Report(c, ws, ns, s, z):
   report.if(~memory, ~limits, n2, k2, c, fine.of(~memory, ~limits, c, h), ws, rl, ns, s, z,
     Rp.later(Step.names(c), Prog(~memory, c), Step.r(c), Step.u(c), ws, None{}, Step.f(c), On.Most(Step.r(c), Step.ss(c), enter(Step.r(c))(On.Length(Step.ss(c))), None{}, steps(Step.r(c))), Turn(~memory, c), es, ns, s, z, K.p2.fst({Turn(~memory, c) == Rp.Asks(es, ns, z) : Nt.Turn}, Rp.Reads(Step.names(c), Prog(~memory, c), Step.u(c), es, s, z), told), K.p2.snd({Turn(~memory, c) == Rp.Asks(es, ns, z) : Nt.Turn}, Rp.Reads(Step.names(c), Prog(~memory, c), Step.u(c), es, s, z), told),
