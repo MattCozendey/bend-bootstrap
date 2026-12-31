@@ -1,6 +1,6 @@
-# Makes answers.bend and pages.bend of src/Targets/Spirv/Machine/proofs, and decode_answers.bend and decode_pages.bend of src/Targets/Spirv/Link/proofs:
-# the lemmas about one turn that need May.Reads, copied for the two wider rules: may_answer.bend (a turn that may read the words 4 and 5 of control)
-# and may_pages.bend (one that may read the word 34).
+# Makes answers.bend, pages.bend and arrays.bend of src/Targets/Spirv/Machine/proofs, and decode_answers.bend, decode_pages.bend and decode_arrays.bend of src/Targets/Spirv/Link/proofs:
+# the lemmas about one turn that need May.Reads, copied for the three wider rules: may_answer.bend (a turn that may read the words 4 and 5 of control),
+# may_pages.bend (one that may read the word 34) and may_arrays.bend (one that may read the word 38).
 # Use, from the root of the repo: python3 handover/tools/answers.py
 import glob, os, re
 from os.path import basename, dirname, join, normpath, relpath
@@ -10,7 +10,8 @@ M = BASE + 'Machine/proofs/'
 MAY = M + 'may.bend'
 DECODE = BASE + 'Link/proofs/decode.bend'
 KINDS = [(M + 'may_answer.bend', M + 'answers.bend', BASE + 'Link/proofs/decode_answers.bend', 'reads the answer of the host', 'may read the words 4 and 5 of control'),
-         (M + 'may_pages.bend', M + 'pages.bend', BASE + 'Link/proofs/decode_pages.bend', 'reads how many pages there are', 'may read the word 34 of control')]
+         (M + 'may_pages.bend', M + 'pages.bend', BASE + 'Link/proofs/decode_pages.bend', 'reads how many pages there are', 'may read the word 34 of control'),
+         (M + 'may_arrays.bend', M + 'arrays.bend', BASE + 'Link/proofs/decode_arrays.bend', 'reads how many pages the arrays have', 'may read the word 38 of control')]
 ROOTS = [(M + 'does.bend', 'none'), (M + 'does.bend', 'one'), (M + 'tests.bend', 'turn'), (M + 'values.bend', 'move'), (M + 'changes.bend', 'set'), (M + 'changes.bend', 'host'),
          (M + 'step.bend', 'Turns'), (DECODE, 'instr')]
 ORDER = ['operand', 'operand_may', 'step', 'given', 'op_may', 'does', 'tests', 'values', 'changes', 'decode']

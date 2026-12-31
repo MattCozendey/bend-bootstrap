@@ -1,6 +1,7 @@
 import Base
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/nums.bend as Nu
+import ../../../Model/impl.bend as Sv
 import ../../../Model/shared/memory.bend as Mm
 import ../../../Shader/proofs/meaning.bend as Me
 import ../../impl.bend as Ma
@@ -10,6 +11,7 @@ import ./serve.bend as Sr
 import ./turns.bend as Tu
 import ./sure.bend as Su
 import ../may_pages.bend as Pg
+import ../may_loose.bend as Ls
 
 # The words of control that the steps of a program touch
 # ======================================================
@@ -60,11 +62,56 @@ def and.no(a: Bool, +c: Bool, e: {c == False{} : Bool}) -> {(a && c) == False{} 
     case False{}:
       {==}
 
-def plain.on(+vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> {Su.Turn.on(vs, m, Su.Turn.sees(vs, m, r, most), b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}:
-  %Equal.sym(Bool, Su.Looks(vs, m) && Md.Gives(most), False{}, and.no(Su.Looks(vs, m), Md.Gives(most), pl)) :
-    {Su.Turn.if((Bool.not(_) || (Su.Told(m) && Pg.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, Bool.pick(Mm.Buffers, _ && Su.First(vs), Su.Given(m, Su.Gift(Su.Rest.rounds(r)), most), m))))) && Su.Turn.may(vs, Bool.pick(Mm.Buffers, _ && Su.First(vs), Su.Given(m, Su.Gift(Su.Rest.rounds(r)), most), m), r),
-      Md.Turn(b, vs, Bool.pick(Mm.Buffers, _ && Su.First(vs), Su.Given(m, Su.Gift(Su.Rest.rounds(r)), most), m), r)) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}
+def and.not(a: Bool, +c: Bool, e: {a == False{} : Bool}) -> {(a && c) == False{} : Bool}:
+  match a e:
+    case True{} e0:
+      K.ft({c == False{} : Bool}, e0)
+    case False{} _:
+      {==}
+
+def counts.on(+vs: List<&2, U32>, +m: Mm.Buffers, +most: U32, pl: {Md.Gives(most) == False{} : Bool}) -> {Su.Turn.counts(vs, m, most) == True{} : Bool}:
+  %Equal.sym(Bool, Ls.Touches.arrays(Su.Turn.touches(vs, m)) && Md.Gives(most), False{}, and.no(Ls.Touches.arrays(Su.Turn.touches(vs, m)), Md.Gives(most), pl)) : {(Bool.not(_) || Su.Counted(Mm.Buffers.at(m, 2), Sv.Spirv.control(m, 38))) == True{} : Bool}
   {==}
+
+def turn.on(+vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> {Su.Turn.on(vs, m, Su.Turn.sees(vs, m, r, most), b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}:
+  %Equal.sym(Bool, Su.Looks(vs, m) && Md.Gives(most), False{}, and.no(Su.Looks(vs, m), Md.Gives(most), pl)) :
+    {Su.Turn.if(((Bool.not(_) || (Su.Told(m) && Pg.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m))))) && Su.Turn.counts(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m), most)) && Su.Turn.may(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m), r),
+      Md.Turn(b, vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m), r)) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}
+  %Equal.sym(Bool, Su.Turn.counts(vs, m, most), True{}, counts.on(vs, m, most, pl)) : {Su.Turn.if(_ && Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}
+  {==}
+
+def plain.on(+vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> {Su.Turns.on(Su.Short(vs, most), Su.Full(Su.Short(vs, most), vs), m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}:
+  %Equal.sym(Bool, Su.Short(vs, most), False{}, and.not(Md.Gives(most), U32.is_eq(Su.Var(vs, Ma.Left()), 0), pl)) : {Su.Turns.on(_, Su.Full(_, vs), m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}
+  turn.on(vs, m, b, r, most, pl)
+
+# the end of a dispatch
+def Cases.after(n: Nat, +c: Md.Cfg) -> Sr.Cases(n, _ => {c == c : Md.Cfg}):
+  match n:
+    case 0n: {==}
+    case 1n+p: (r => {==}, Cases.after(p, c))
+
+def after.if(z: Bool, +w: Word(Nu.n32()), +c: Md.Cfg, +most: U32, e: {Sr.Zero(Nu.n32(), w) == z : Bool}, i: {Su.Idle(Md.Gives(most), c) == c : Md.Cfg}) -> {Su.After(U32{w}, c, most) == c : Md.Cfg}:
+  match z:
+    case True{}:
+      %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : {Su.After(U32{_}, c, most) == c : Md.Cfg}
+      i
+    case False{}:
+      Sr.lowest(Nu.n32(), x => {Su.After(U32{x}, c, most) == c : Md.Cfg}, w, e, Cases.after(Nu.n32(), c))
+
+def after.word(s: U32, +c: Md.Cfg, +most: U32, i: {Su.Idle(Md.Gives(most), c) == c : Md.Cfg}) -> {Su.After(s, c, most) == c : Md.Cfg}:
+  match s:
+    case U32{+w}:
+      after.if(Sr.Zero(Nu.n32(), w), w, c, most, {==}, i)
+
+def after.on(s: U32, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> {Su.After(s, c, most) == c : Md.Cfg}:
+  after.word(s, c, most, (%Equal.sym(Bool, Md.Gives(most), False{}, pl) : {Su.Idle(_, c) == c : Md.Cfg}; {==}))
+
+def over.on(s: Maybe<&2, Me.St>, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> {Su.Over(s, r, most) == Md.Over(s, r, most) : Md.Cfg}:
+  match s:
+    case Some{Me.St{_, +m}}:
+      after.on(Sv.Spirv.control(m, 0), Md.Serve(Sv.Spirv.control(m, 0), m, Sv.Spirv.control(m, 3), Sv.Spirv.control(m, 4), r, most), most, pl)
+    case None{}:
+      {==}
 
 def turn.case(ok: Bool, +b: Md.Cfg) -> Case(Su.Turn.if(ok, b), b, ok):
   match ok:
@@ -87,7 +134,7 @@ def Cases.may(n: Nat, +o: Bool) -> Sr.Cases(n, _ => {o == o : Bool}):
 def another(w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, z: {Sr.Zero(Nu.n32(), w) == False{} : Bool}) ->
   K.P2({Su.Step.on(Some{U32{w}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Run.may(Some{U32{w}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}):
   Sr.lowest(Nu.n32(), x => K.P2({Su.Step.on(Some{U32{x}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Run.may(Some{U32{x}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}), w, z,
-    Cases.word(Nu.n32(), Su.Turn.on(vs, m, Su.Turn.sees(vs, m, r, most), b, r, most), Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)), Su.Turn.may(vs, m, r), plain.on(vs, m, b, r, most, pl)))
+    Cases.word(Nu.n32(), Su.Turns.on(Su.Short(vs, most), Su.Full(Su.Short(vs, most), vs), m, b, r, most), Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)), Su.Turn.may(vs, m, r), plain.on(vs, m, b, r, most, pl)))
 
 def run.word(w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, z: {Sr.Zero(Nu.n32(), w) == False{} : Bool}) -> {Run.may(Some{U32{w}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}:
   Sr.lowest(Nu.n32(), x => {Run.may(Some{U32{x}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}, w, z, Cases.may(Nu.n32(), Su.Turn.may(vs, m, r)))
@@ -97,7 +144,7 @@ def word.case(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +
   match z:
     case True{}:
       %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : Case(Su.Step.on(Some{U32{_}}, vs, m, b, r, most), Md.Step.on(Some{U32{_}}, vs, m, b, r, most), Run.may(Some{U32{_}}, vs, m, r))
-      Inr{({==}, {==})}
+      Inr{(over.on(Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, m), r, most, pl), {==})}
     case False{}:
       %Equal.sym(Md.Cfg, Su.Step.on(Some{U32{w}}, vs, m, b, r, most), Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)), K.p2.fst({Su.Step.on(Some{U32{w}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Run.may(Some{U32{w}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}, another(w, vs, m, b, r, most, pl, e))) : Case(_, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), Run.may(Some{U32{w}}, vs, m, r))
       %Equal.sym(Bool, Run.may(Some{U32{w}}, vs, m, r), Su.Turn.may(vs, m, r), K.p2.snd({Su.Step.on(Some{U32{w}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Run.may(Some{U32{w}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}, another(w, vs, m, b, r, most, pl, e))) : Case(Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)), Md.Step.on(Some{U32{w}}, vs, m, b, r, most), _)

@@ -3,7 +3,7 @@
 ZO='Qr.Rule.zo(ru)'
 KEEP={('exp','GiveTurn'),('exp','give.turn.plain'),('ops_base','OpTurn'),('ops_base','plain.turn'),('exp','base.test.turn'),('exp','test.op.turn'),('ins_step','arg_dest.d_one'),('ins_step','arg_dest.d_both')} # these stay as they are: what they say has the instruction without the rule
 STEP='src/Targets/Spirv/Machine/proofs/step.bend'; OPERAND='src/Targets/Spirv/Machine/proofs/operand.bend'
-ANSWERS={'src/Targets/Spirv/Machine/proofs/answers.bend':'answer','src/Targets/Spirv/Machine/proofs/pages.bend':'pages'}
+ANSWERS={'src/Targets/Spirv/Machine/proofs/answers.bend':'answer','src/Targets/Spirv/Machine/proofs/pages.bend':'pages','src/Targets/Spirv/Machine/proofs/arrays.bend':'arrays'}
 HOLD={('exp','RefMatch'),('control','RefVal')}
 CKF=('Nt.Exp.run','Nt.Exp.runs','Nt.Exp.load.run','Nt.Exp.field.if','Nt.Exp.field.run','Nt.Exp.byte.run','Nt.Mem.load','Nt.Mem.byte')
 NOCK={'mem.load.decode','mem.byte.decode.place','asked.some','asked.some.by'} # these keep the run of Native without the rule, and those that say that a word is well counted
@@ -45,7 +45,7 @@ def plain_modes(m):
     for k in R[m][2]:
         p=R[m][1][k]; i=0
         while True:
-            x=re.compile(r'(?<![\w.])(?:De\.instr|De[cp]\.decode_instr)\(').search(p,i)
+            x=re.compile(r'(?<![\w.])(?:De\.instr|De[cpa]\.decode_instr)\(').search(p,i)
             if not x: break
             a,j=args(p,x.end()-1)
             for q,h in((-12,-2),(-11,-1)):
