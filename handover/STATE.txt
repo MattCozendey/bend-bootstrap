@@ -1,0 +1,35 @@
+STATE of the branch wip/packet (31 December 2026, 21:25 UTC). For a reader who knows nothing. P = src/Targets/Spirv/Build/proofs. Read handover/brief.txt first.
+
+GOAL. Several lanes of a GPU run one program. State.next says: after each turn of a lane the state still holds. My part is the turns in which a lane
+ fails, is late, or comes to its call beside:
+ - fails: L.Turn.law(L.Deed.fails{}): a turn in which the work fails ends with the state saved (or over).  P/lanes_fails_law.bend
+ - lates: L.Turn.law for a lane that hears late of an offer.  P/lanes_late*.bend, lanes_before.bend, lanes_late_view.bend
+ - beside: gets (the value is there), alone (runs it itself), none (nobody gives it).  P/lanes_beside_*.bend
+DONE on the base wip/lanesbase 2415c22c4 (merged in 122cef061), all 0 refused ("N found")
+ lanes_fails_law 3920: fails() from three named premises. lanes_fail_writes 1330 (1 minute): what such a turn writes (LEMMA turn.wrote), and Calm.
+ lanes_turn_fails 3526, lanes_saves 1354, lanes_failed 1287, lanes_given_up 1206, lanes_gives_up 1746, lanes_gives_back 1081, lanes_lost 1280
+ lanes_beside_last 1121 (Reads, of.tracks, of.waiting), _gets 2447 (gets.law, gets.back), _alone 2377 (alone.law, alone.back), _none 2424
+   (none.law, none.back), _real 2663. The names .back start from Waiting (lanes_waiting.bend of lanesheap), the names .law from J.Tracks.
+ lanes_late_zero 988, lanes_late 1405, lanes_late_view 1444, lanes_before 1044 (lates.law), lanes_atop 1990, lanes_enter_counted 1994, _top 2005, _first 1548
+ the records in Rest.law: lanes_rest_records 879 (statements), _saids 1602, _echo 893, _opens 959, _half 972, _flags 1011, _quiet 802
+OPEN
+ 1. Place.law of lanes_fails_law.bend (owner: packet): before the fail the turn either collected, or never comes back to the watched frame with phase 3 (Calm).
+ 2. Settles.law, same file (packet, after 1): a failing turn that moved the cells. Take the lemma for moved cells of lanesmajor (Halts, Deed.collected).
+ 3. Quits.law, same file (owner: engine, wip/engine lanes_quits_state.bend).
+ 4. L.Turn.law(L.Deed.lates{}) (packet). 5. The saved steps of gets, none, alone, as whole kinds (packet, with lanesproof's Rest and Fill).
+ 6. simspirv needs after Quit: Fail 1, word 17 = 5, the task that is due gone. It comes out of 3.
+ Refused in this tree and also on the base (owner lanesproof): lanes_rest_all, _first, _lane, _lanes, _kinds, _parks, _root, _tasks_law, _waits, _walk;
+   no book: _boards, _join, _memory, _others, _past.
+NEXT
+ a. Place.law. Start: lanes_fail_writes.bend, `sound`, with the facts of the head (Fw.Head()). Cases: the code is not Goto -> Grd.jumps; the head decided 1920
+    -> Collected; Join 0 -> Calm; Mode off -> the first lane without a parked place; Join 1 with phase 3 -> the frame of the next call is not the watched one.
+ b. Settles.law with lanesmajor's lemma. c. The kind lates: lates.law of lanes_before.bend, then `quiet`, `tail` of lanes_lane_quiet.bend (wip/lanesmajor
+    18d88da2c), `saved`, `keeps` (wip/rest-root 1433c1271), `sizes` (wip/simflow).
+TRAPS
+ - Commit 9c90794d5 says 0 refused, but it had 9 refused; a96d82da9 repaired it. Read the verdict before you commit.
+ - Word.quiet of the state says 0 or 3. "No word became 2" does not give it, since a failing lane writes 1 into other words. Use quiet.law of lanes_rest_flags.
+ - After a merge put handover back to your own side, and take the state files (lanes_now, lanes_state, lanes_lane ...) from the base.
+ - The solver refuses a default arm `case _` when a hypothesis depends on the matched value: list all constructors, and match those hypotheses too.
+ - A def with ~ arguments that nobody uses is not in the book, so it is not checked.
+HOW. bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME 40     (NAME without .bend; the last line must say "0 refused, 0 unknown";
+ "NO BOOK" is not a pass). Three at a time on 4 cores. Whole book, Lean and the bend binary: not here.
