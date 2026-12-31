@@ -6,13 +6,15 @@ HOW IT WAS COMPARED: the defs that this statement reaches (shake.ts, def by def)
 The statement does not reach R/steps.bend or R/state.bend. Of P/role.bend, P/nest.bend and P/partner.bend it reaches types only: no Offer.is_real, Bytes.exact, Role.goes or Pair.is_role.
 So a lemma can not make the final law weaker by its text. It can only do so when a PREMISE stays open at the top. These are listed in part D.
 
-A. THE FINAL STATEMENT ITSELF: ONE CHANGE, AND IT IS NARROWER. PLEASE DECIDE ON IT.
+A. THE FINAL STATEMENT ITSELF: ONE CHANGE, WHICH MADE IT NARROWER. THE WIDE TEXT IS BACK BESIDE IT.
  A1 right.bend, both statements (285021ab)
-    old  for each w with Ws.Right(w, p), the pair with the ordinary module w is right
-    new  for each m, the pair with the ordinary module Bui.Bytes.build(m, p) is right
-    The new text is one case of the old one: w = build(m, p), and spec.bend has the proof that this w is right. It says nothing about a pair with another right module.
-    Why it can be enough: README 2.5 speaks of the program that our compiler gives, and this is the module that it gives, for each m. If a pair must also hold with a module of
-    another builder, the new text is too weak.
+    first    for each w with Ws.Right(w, p), the pair with the ordinary module w is right
+    then     for each m, the pair with the ordinary module Bui.Bytes.build(m, p) is right: one case of the first text, since spec.bend proves that this w is right
+    now      Wasm.is_right.any and Spirv.is_right.any: for each w that is right for p, whoever made it. Wasm.is_right and Spirv.is_right keep the narrow text, and are proven from the wide one.
+    ONE DIFFERENCE TO THE FIRST TEXT: the premise is not Ws.Right(w, p) once, but as often as asked (Rights(w, p, k) for each k; the proof takes 18). Ws.Right is a function, and Bend lets a
+    premise that is a function be used once; each of the four laws of the pair needs it. It asks no other fact of w. Who has a proof of Ws.Right(w, p) as a def without a premise has it as
+    often as asked (To.built of right_top.bend does this for our builder). With a single copy neither simfacts nor simrow sees a proof; it is not proven that there is none.
+    Judged: right_top 58,234, pair_right 60,934, and right_join of wip/codec 7512ec8c with the two wide laws 70,377 found, 0 refused, 0 unknown.
  No other def of the statement changed its meaning by its text: shared/target.bend, the models of WASM, SPIR-V and the pair, and Size.is_enough are the same. What else changed is part B.
 
 B. THE CODE THAT THE FINAL LAW SPEAKS ABOUT (not a law text, but the law holds for the new code only)
@@ -61,7 +63,7 @@ C. THE LAWS OF THE ROLES (R/steps.bend; first text d60b14f9). None of them is in
     A main may offer more, so its side is easier. A helper must be right for more calls, so its side is harder. Both sides are proven with the new text. The link must hold with it too.
  C15 Bytes.exact (98618ed3): MORE IS ASKED OF A ROLE: a block or a request counts only when the read gives as many bytes as the message says. Stronger for the roles; proven.
 
-D. WHAT IS STILL A PREMISE AT THE TOP (P/proofs/right_join.bend of wip/codec 83566860)
+D. WHAT IS STILL A PREMISE AT THE TOP (P/proofs/right_join.bend of wip/codec 83566860; the file is newer since 7512ec8c)
  main, work   Main.law and Work.law. Proven with no premise: main_here.bend and work_here.bend of f7389238.
  exact        Pr.Wasm.exact, Pr.Spirv.exact: Coordinator.is_exact of P/proofs/top_exact.bend. OPEN there.
  pair         Pr.Wasm.pair, Pr.Spirv.pair: Pair.is_role of P/nest.bend. OPEN there.
