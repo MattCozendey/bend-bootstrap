@@ -16,6 +16,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/view.bend as Nv
+import ../../Native/proofs/checked.bend as Ck
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -42,209 +43,99 @@ def Words() -> Data:
 # The places
 # ----------
 
-def In(ps: Ow.Spots(), +x: Nat) -> Bool:
+def Spans.of(ps: Ow.Spots()) -> Ck.Spans():
   match ps:
     case Nil{}:
-      False{}
-    case Con{Sp.Spot{+a, +n}, rest}:
-      (Nat.is_le(a, x) && Nat.is_lt(x, Nat.add(n, a))) || In(rest, x)
+      Nil{}
+    case Con{Sp.Spot{a, n}, rest}:
+      Con{Ck.Span{a, n}, Spans.of(rest)}
 
-def Bottom() -> Ow.Spots():
-  [Sp.Spot{Rt.Bottom.frame(), 2n}]
+def In(+ps: Ow.Spots(), +x: Nat) -> Bool:
+  Ck.In(Spans.of(ps), x)
+
+# the bottom frame and the shown cells
+def Shown(+ks: Ow.Spots()) -> Ow.Spots():
+  Con{Sp.Spot{Rt.Bottom.frame(), 2n}, ks}
 
 def Mine(+q: R.Places, +ts: Ow.Spots(), +x: Nat) -> Bool:
   Nat.is_le(Lm.Start(q), x) && Bool.not(In(ts, x))
 
-# THE LANE MAY LOAD THE WORD x
-def Ok(o: Ow.Own, +x: Nat) -> Bool:
+# THE RULE OF A LANE. For a program everything is allowed
+def rule(o: Ow.Own) -> Ck.Rule:
   match o:
     case Ow.Own.all{}:
-      True{}
+      Ck.Rule.all()
     case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _}:
-      Mine(q, ts, x) || (In(ks, x) || In(Bottom(), x))
+      Ck.Rule{Lm.Start(q), Spans.of(Shown(ks)), Spans.of(ts), Spans.of(ks), None{}}
 
-# THE LANE MAY STORE THE WORD x
-def Put.ok(o: Ow.Own, +x: Nat) -> Bool:
-  match o:
-    case Ow.Own.all{}:
-      True{}
-    case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _}:
-      Mine(q, ts, x) && Bool.not(In(ks, x))
+# the lane may load the word x
+def Ok(+o: Ow.Own, +x: Nat) -> Bool:
+  Ck.Ok(rule(o), x)
+
+# the lane may store the word x
+def Put.ok(+o: Ow.Own, +x: Nat) -> Bool:
+  Ck.Put.ok(rule(o), x)
 
 # n words from a on
-def Puts.ok(+o: Ow.Own, +a: Nat, n: Nat) -> Bool:
-  match n:
-    case 0n:
-      True{}
-    case 1n++p:
-      Put.ok(o, Nat.add(p, a)) && Puts.ok(o, a, p)
+def Puts.ok(+o: Ow.Own, +a: Nat, +n: Nat) -> Bool:
+  Ck.Puts.ok(rule(o), a, n)
 
-# the address of the word i of w
-def Adr(w: Nt.Wd, +i: Nat) -> Nat:
-  match w:
-    case Nt.Wd.ptr{_, _, a, _}:
-      Nat.add(i, a)
-    case Nt.Wd.adr{a}:
-      Nat.add(i, a)
-    case _:
-      0n
+def Adr(+w: Nt.Wd, +i: Nat) -> Nat:
+  Ck.Adr(w, i)
 
-# The runs
-# --------
+def State.next(+s: Nt.State) -> Nat:
+  Ck.State.next(s)
 
-def Mem.load(+own9: Ow.Own, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat) -> Maybe<&2, Nt.Wd>:
-  Bool.pick(Maybe<&2, Nt.Wd>, Ok(own9, Adr(w, i)), Nt.Mem.load(m, pages, w, i), None{})
-
-def Mem.byte(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, p: Nt.Place) -> Maybe<&2, Nt.Wd>:
-  match p:
-    case Nt.Place{a, i}:
-      Nt.Raw.get(Mem.load(own9, m, pages, Nt.Wd.adr{a}, 0n), i)
-
-def Exp.load.run(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, w: Maybe<&2, Nt.Wd>, i: Nat) -> Maybe<&2, Nt.Wd>:
-  match w:
-    case Some{x}:
-      Mem.load(own9, m, pages, x, i)
-    case None{}:
-      None{}
-
-def Exp.field.if(+own9: Ow.Own, ok: Bool, m: List<&2, Nt.Wd>, pages: Nat, w: Nt.Wd, i: Nat) -> Maybe<&2, Nt.Wd>:
-  match ok w:
-    case True{} Nt.Wd.ptr{t, d, a, u}:
-      Mem.load(own9, m, pages, Nt.Wd.ptr{t, d, a, u}, i)
-    case True{} w0:
-      Nt.Wd.part(w0, i)
-    case False{} _:
-      None{}
-
-def Exp.field.run(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, k: List<&2, Word(8n)>, w: Maybe<&2, Nt.Wd>, +i: Nat) -> Maybe<&2, Nt.Wd>:
-  match w:
-    case Some{+x}:
-      Exp.field.if(own9, Nt.Label.is(Nt.Wd.label(x), k) && Nat.is_lt(i, Nt.Wd.count(x)), m, pages, x, i)
-    case None{}:
-      None{}
-
-def Exp.byte.run(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, a: Maybe<&2, Nt.Wd>, x: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
-  match a x:
-    case Some{Nt.Wd.adr{b}} Some{Nt.Wd.num{n}}:
-      Mem.byte(own9, m, pages, Nt.Place.of(n, b))
-    case _ _:
-      None{}
-
-def Exp.run(+own9: Ow.Own, e: Nt.Exp, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat) -> Maybe<&2, Nt.Wd>:
-  match e:
-    case Nt.Exp.loc{i}:
-      Nt.Wds.get(ls, i)
-    case Nt.Exp.imm{w}:
-      Some{w}
-    case Nt.Exp.reg{i}:
-      Nt.Wds.get(gs, i)
-    case Nt.Exp.load{x, i}:
-      Exp.load.run(own9, m, pages, Exp.run(own9, x, ls, m, gs, pages), i)
-    case Nt.Exp.field{k, x, i}:
-      Exp.field.run(own9, m, pages, k, Exp.run(own9, x, ls, m, gs, pages), i)
-    case Nt.Exp.byte{x, y}:
-      Exp.byte.run(own9, m, pages, Exp.run(own9, x, ls, m, gs, pages), Exp.run(own9, y, ls, m, gs, pages))
-    case Nt.Exp.op{o, x, y}:
-      Nt.Exp.op.run(o, Exp.run(own9, x, ls, m, gs, pages), Exp.run(own9, y, ls, m, gs, pages))
-    case Nt.Exp.if{o, x, y, a, b}:
-      Nt.Exp.if.run(Nt.Exp.test.run(o, Exp.run(own9, x, ls, m, gs, pages), Exp.run(own9, y, ls, m, gs, pages)),
-        Exp.run(own9, a, ls, m, gs, pages), Exp.run(own9, b, ls, m, gs, pages))
-
-def Exp.runs(+own9: Ow.Own, es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat) -> Maybe<&2, List<&2, Nt.Wd>>:
-  match es:
-    case Nil{}:
-      Some{Nil{}}
-    case Con{e, rest}:
-      Nt.Wds.cons(Exp.run(own9, e, ls, m, gs, pages), Exp.runs(own9, rest, ls, m, gs, pages))
+# The runs of the rule
+# --------------------
 
 def State.exp(+own9: Ow.Own, s: Nt.State, e: Nt.Exp, ls: List<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
-  match s:
-    case Nt.State{m, gs, pages, _, _}:
-      Exp.run(own9, e, ls, m, gs, pages)
+  Ck.State.exp(rule(own9), s, e, ls)
 
 def State.exps(+own9: Ow.Own, s: Nt.State, es: List<&2, Nt.Exp>, ls: List<&2, Nt.Wd>) -> Maybe<&2, List<&2, Nt.Wd>>:
-  match s:
-    case Nt.State{m, gs, pages, _, _}:
-      Exp.runs(own9, es, ls, m, gs, pages)
+  Ck.State.exps(rule(own9), s, es, ls)
 
 def State.test(+own9: Ow.Own, +s: Nt.State, o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +ls: List<&2, Nt.Wd>) -> Maybe<&2, Bool>:
-  Nt.Exp.test.run(o, State.exp(own9, s, x, ls), State.exp(own9, s, y, ls))
+  Ck.State.test(rule(own9), s, o, x, y, ls)
 
-# the word at a gets w
-def State.store(+own9: Ow.Own, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
-  Bool.pick(Maybe<&2, Nt.State>, Put.ok(own9, a), Nt.State.store(s, a, w), None{})
+def Exp.run(+own9: Ow.Own, e: Nt.Exp, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat) -> Maybe<&2, Nt.Wd>:
+  Ck.Exp.run(rule(own9), e, ls, m, gs, pages)
 
-def State.put.of(+own9: Ow.Own, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat) -> Maybe<&2, Nt.State>:
-  match w:
-    case Some{+x}:
-      State.store(own9, s, a, x)
-    case None{}:
-      None{}
+def Exp.runs(+own9: Ow.Own, es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat) -> Maybe<&2, List<&2, Nt.Wd>>:
+  Ck.Exp.runs(rule(own9), es, ls, m, gs, pages)
 
-def State.put(+own9: Ow.Own, +s: Nt.State, p: Nt.Place, b: Word(8n)) -> Maybe<&2, Nt.State>:
-  match p:
-    case Nt.Place{+a, i}:
-      State.put.of(own9, Nt.Raw.put(i, Nt.State.get(s, a), b), s, a)
+def Exp.load.run(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, w: Maybe<&2, Nt.Wd>, i: Nat) -> Maybe<&2, Nt.Wd>:
+  Ck.Exp.load.run(rule(own9), m, pages, w, i)
 
-# where the next cell goes
-def State.next(s: Nt.State) -> Nat:
-  match s:
-    case Nt.State{_, Con{Nt.Wd.adr{h}, _}, _, _, _}:
-      h
-    case _:
-      0n
+def Exp.field.run(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, k: List<&2, Word(8n)>, w: Maybe<&2, Nt.Wd>, +i: Nat) -> Maybe<&2, Nt.Wd>:
+  Ck.Exp.field.run(rule(own9), m, pages, k, w, i)
 
-def State.cell(+own9: Ow.Own, +s: Nt.State, +t: Nt.Cell, +ws: Words()) -> Nt.Made:
-  Bool.pick(Nt.Made, Puts.ok(own9, State.next(s), Nv.Wds.length(ws)), Nt.State.cell(s, t, ws), Nt.Made.wrong{})
+def Exp.field.if(+own9: Ow.Own, ok: Bool, m: List<&2, Nt.Wd>, pages: Nat, w: Nt.Wd, i: Nat) -> Maybe<&2, Nt.Wd>:
+  Ck.Exp.field.if(rule(own9), ok, m, pages, w, i)
+
+def Exp.byte.run(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, a: Maybe<&2, Nt.Wd>, x: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
+  Ck.Exp.byte.run(rule(own9), m, pages, a, x)
+
+def Mem.load(+own9: Ow.Own, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat) -> Maybe<&2, Nt.Wd>:
+  Ck.Mem.load(rule(own9), m, pages, w, i)
+
+def Mem.byte(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, p: Nt.Place) -> Maybe<&2, Nt.Wd>:
+  Ck.Mem.byte(rule(own9), m, pages, p)
 
 def Ins.run(+own9: Ow.Own, n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
-  match n c:
-    case +n0 Nt.Ins.let{e, d}:
-      Nt.Res.word(State.exp(own9, s, e, ls), w => Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs))
-    case +n0 Nt.Ins.if{o, x, y, h, m}:
-      Nt.Res.if(State.test(own9, s, o, x, y, ls), u => Ins.run(own9, n0, h, ls, s, fs), u => Ins.run(own9, n0, m, ls, s, fs))
-    case +n0 Nt.Ins.cell{t, es, d}:
-      Nt.Res.words(State.exps(own9, s, es, ls), ws => Nt.Res.made(State.cell(own9, s, t, ws), w => s2 => Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s2, fs)))
-    case +n0 Nt.Ins.store{a, i, e, d}:
-      Nt.Res.adr(Nt.Wd.plus(State.exp(own9, s, a, ls), i), b => Nt.Res.word(State.exp(own9, s, e, ls), w =>
-        Nt.Res.state(State.store(own9, s, b, w), s2 => Ins.run(own9, n0, d, ls, s2, fs))))
-    case +n0 Nt.Ins.set{i, e, d}:
-      Nt.Res.word(State.exp(own9, s, e, ls), w => Ins.run(own9, n0, d, ls, Nt.State.set(s, i, w), fs))
-    case +n0 Nt.Ins.put{a, x, e, d}:
-      Nt.Res.place(Nt.Wd.place(State.exp(own9, s, a, ls), State.exp(own9, s, x, ls)), p => Nt.Res.byte(State.exp(own9, s, e, ls), b =>
-        Nt.Res.state(State.put(own9, s, p, b), s2 => Ins.run(own9, n0, d, ls, s2, fs))))
-    case +n0 Nt.Ins.grow{e, d}:
-      Nt.Res.num(State.exp(own9, s, e, ls), k => Nt.Res.made(Nt.State.grow(s, k), w => s2 => Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s2, fs)))
-    case +n0 Nt.Ins.flat_get{e, d}:
-      Nt.Res.word(Nt.Flat.get(Nt.State.flat(s), State.exp(own9, s, e, ls)), w => Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs))
-    case +n0 Nt.Ins.flat_set{a, e, d}:
-      Nt.Res.word(State.exp(own9, s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), State.exp(own9, s, a, ls), w), s), s2 => Ins.run(own9, n0, d, ls, s2, fs)))
-    case +n0 Nt.Ins.flat_grow{e, d}:
-      Nt.Res.num(State.exp(own9, s, e, ls), k => Nt.Res.made(Nt.State.flat.grow(s, k), w => s2 => Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s2, fs)))
-    case 0n Nt.Ins.call{_, _, _}:
-      Nt.Res.more{}
-    case 1n+(+p) Nt.Ins.call{f, es, +d}:
-      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
-        Nt.Res.then(Ins.run(own9, p, b, ws, s, fs), w => s2 => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))
-    case 0n Nt.Ins.fix{o, x, y, a, _, _, d}:
-      Nt.Res.fix(State.test(own9, s, o, x, y, ls), State.exp(own9, s, a, ls), w => Ins.run(own9, 0n, d, Nt.Wds.snoc(ls, w), s, fs), u => Nt.Res.more{})
-    case 1n+(+p) Nt.Ins.fix{o, x, y, a, f, es, +d}:
-      Nt.Res.fix(State.test(own9, s, o, x, y, ls), State.exp(own9, s, a, ls), w => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), u =>
-        Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
-          Nt.Res.need(Ins.run(own9, p, b, ws, s, fs), w => s2 => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))
-    case 0n Nt.Ins.jump{_, _}:
-      Nt.Res.more{}
-    case 1n+p Nt.Ins.jump{f, es}:
-      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Ins.run(own9, p, b, ws, s, fs)))
-    case 0n Nt.Ins.goto{_, _}:
-      Nt.Res.more{}
-    case 1n+p Nt.Ins.goto{i, es}:
-      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.word(State.exp(own9, s, i, ls), x =>
-        Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ins.run(own9, p, b, ws, s, fs))))
-    case _ Nt.Ins.ret{e}:
-      Nt.Res.word(State.exp(own9, s, e, ls), w => Nt.Res.ret{w, s})
-    case _ Nt.Ins.trap{}:
-      Nt.Res.trap{}
+  Ck.Ins.run(rule(own9), n, c, ls, s, fs)
+
+def State.store(+own9: Ow.Own, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
+  Ck.State.store(rule(own9), s, a, w)
+
+def State.put(+own9: Ow.Own, +s: Nt.State, p: Nt.Place, b: Word(8n)) -> Maybe<&2, Nt.State>:
+  Ck.State.put(rule(own9), s, p, b)
+
+def State.put.of(+own9: Ow.Own, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat) -> Maybe<&2, Nt.State>:
+  Ck.State.put.of(rule(own9), w, s, a)
+
+def State.cell(+own9: Ow.Own, +s: Nt.State, +t: Nt.Cell, +ws: Words()) -> Nt.Made:
+  Ck.State.cell(rule(own9), s, t, ws)
 
 # arr_row.bend, State.at
 def State.at(+own9: Ow.Own, s: Nt.State, +a: Nat) -> Maybe<&2, Nt.Wd>:
@@ -409,10 +300,11 @@ def Free(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +a: Nat, +n: Nat) -> Da
 def mine(+q: R.Places, +ts: Ow.Spots(), +a: Nat, +n: Nat, +i: Nat, +lt: Sp.Le(1n+i, n), s: Sp.Le(Lm.Start(q), a), h: Hp.Spots.apart(ts, a, n)) -> {Mine(q, ts, Nat.add(i, a)) == True{} : Bool}:
   and.two(Nat.is_le(Lm.Start(q), Nat.add(i, a)), Bool.not(In(ts, Nat.add(i, a))), K.le.trans(Lm.Start(q), a, Nat.add(i, a), s, from(a, i)), not.true(In(ts, Nat.add(i, a)), apart.in(ts, a, n, i, lt, h)))
 
-def free.put(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +a: Nat, +n: Nat, +i: Nat, +lt: Sp.Le(1n+i, n), h: Free(q, ks, ts, a, n)) -> {(Mine(q, ts, Nat.add(i, a)) && Bool.not(In(ks, Nat.add(i, a)))) == True{} : Bool}:
+def free.put(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +a: Nat, +n: Nat, +i: Nat, +lt: Sp.Le(1n+i, n), h: Free(q, ks, ts, a, n)) -> {(Nat.is_le(Lm.Start(q), Nat.add(i, a)) && (Bool.not(In(ts, Nat.add(i, a))) && Bool.not(In(ks, Nat.add(i, a))))) == True{} : Bool}:
   match h:
     case Tuple{s, Tuple{t, k}}:
-      and.two(Mine(q, ts, Nat.add(i, a)), Bool.not(In(ks, Nat.add(i, a))), mine(q, ts, a, n, i, lt, s, t), not.true(In(ks, Nat.add(i, a)), apart.in(ks, a, n, i, lt, k)))
+      and.two(Nat.is_le(Lm.Start(q), Nat.add(i, a)), Bool.not(In(ts, Nat.add(i, a))) && Bool.not(In(ks, Nat.add(i, a))), K.le.trans(Lm.Start(q), a, Nat.add(i, a), s, from(a, i)),
+        and.two(Bool.not(In(ts, Nat.add(i, a))), Bool.not(In(ks, Nat.add(i, a))), not.true(In(ts, Nat.add(i, a)), apart.in(ts, a, n, i, lt, t)), not.true(In(ks, Nat.add(i, a)), apart.in(ks, a, n, i, lt, k))))
 
 # The words of a cell of the lane, and the free ones
 # --------------------------------------------------
@@ -450,11 +342,11 @@ def old.from(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Ow.Spots(), +old: Ow
 def Lane(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens: Nat, +r: Sp.Regs, +new: Ow.Spots(), +old: Ow.Spots()) -> Data:
   Sp.And(Lc.Fits(y, q, r, new, old), Sp.And(Lh.Apart(y, q, ks, ens), Sp.And(Lh.Apart(y, q, ts, ens), Sp.Le(Sp.Regs.end(r), ens))))
 
-def word.or(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +x: Nat, h: {Mine(q, ts, x) == True{} : Bool}) -> {(Mine(q, ts, x) || (In(ks, x) || In(Bottom(), x))) == True{} : Bool}:
-  or.l(Mine(q, ts, x), In(ks, x) || In(Bottom(), x), h)
+def word.or(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +x: Nat, h: {Mine(q, ts, x) == True{} : Bool}) -> {(Mine(q, ts, x) || In(Shown(ks), x)) == True{} : Bool}:
+  or.l(Mine(q, ts, x), In(Shown(ks), x), h)
 
 def Seen(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +x: Nat) -> Data:
-  {(Mine(q, ts, x) || (In(ks, x) || In(Bottom(), x))) == True{} : Bool}
+  {(Mine(q, ts, x) || In(Shown(ks), x)) == True{} : Bool}
 
 def pair.mine(+q: R.Places, +ts: Ow.Spots(), +a: Nat, +n: Nat, +i: Nat, +lt: Sp.Le(1n+i, n), h: Sp.And(Sp.Le(Lm.Start(q), a), Hp.Spots.apart(ts, a, n))) -> {Mine(q, ts, Nat.add(i, a)) == True{} : Bool}:
   match h:
@@ -471,10 +363,10 @@ def spot.ok(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens:
       word.or(q, ks, ts, Nat.add(i, a), mine(q, ts, a, Sp.Tree.count(xs), i, lt, K.le.trans(Lm.Start(q), Lm.Old(q), a, start.old(y, q, be, start.lim(y, q, r, new, old, fit)), o),
         Lh.far.aged(ts, Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), ens, a, Sp.Tree.count(xs), o, K.le.trans(Nat.add(Sp.Tree.count(xs), a), Sp.Regs.end(r), ens, Lh.old.end(y, q, r, new, old, fit, a, Sp.Tree.count(xs), some, has), le), far)))
     case _ Tuple{_, Tuple{_, Inr{Inr{Inl{Tuple{has, _}}}}}}:
-      or.r(Mine(q, ts, Nat.add(i, a)), In(ks, Nat.add(i, a)) || In(Bottom(), Nat.add(i, a)), or.l(In(ks, Nat.add(i, a)), In(Bottom(), Nat.add(i, a)), in.has(ks, a, Sp.Tree.count(xs), i, lt, has)))
+      or.r(Mine(q, ts, Nat.add(i, a)), In(Shown(ks), Nat.add(i, a)), or.r(Nat.is_le(Rt.Bottom.frame(), Nat.add(i, a)) && Nat.is_lt(Nat.add(i, a), Nat.add(2n, Rt.Bottom.frame())), In(ks, Nat.add(i, a)), in.has(ks, a, Sp.Tree.count(xs), i, lt, has)))
     case _ Tuple{_, Tuple{_, Inr{Inr{Inr{Tuple{_, Tuple{+g, Tuple{+n, _}}}}}}}}:
-      or.r(Mine(q, ts, Nat.add(i, a)), In(ks, Nat.add(i, a)) || In(Bottom(), Nat.add(i, a)), or.r(In(ks, Nat.add(i, a)), In(Bottom(), Nat.add(i, a)),
-        in.has(Bottom(), a, Sp.Tree.count(xs), i, lt, Inl{(Equal.sym(Nat, a, Rt.Bottom.frame(), g), Equal.sym(Nat, Sp.Tree.count(xs), 2n, n))})))
+      or.r(Mine(q, ts, Nat.add(i, a)), In(Shown(ks), Nat.add(i, a)),
+        in.has(Shown(ks), a, Sp.Tree.count(xs), i, lt, Inl{(Equal.sym(Nat, a, Rt.Bottom.frame(), g), Equal.sym(Nat, Sp.Tree.count(xs), 2n, n))}))
 
 def raw.ok(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens: Nat, +r: Sp.Regs, +m: Words(), +new: Ow.Spots(), +old: Ow.Spots(), +ln: Lane(y, q, ks, ts, ens, r, new, old), +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +w: Nt.Wd, h: Sh.Cell.of(t, d, xs, m, new, old, ks, w),
   +i: Nat, +lt: Sp.Le(1n+i, Sp.Tree.count(xs))) -> Seen(q, ks, ts, Adr(w, i)):
@@ -491,12 +383,18 @@ def cell.ok(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens:
     case Inr{Tuple{+ds, Tuple{_, Tuple{+ys, Tuple{rep, p}}}}}:
       raw.ok(y, q, ks, ts, ens, r, m, new, old, ln, t, d, ys, w, Sh.cell.inv(t, d, ys, m, new, old, ks, w, p), i, (%Equal.sym(Nat, Sp.Tree.count(ys), Sp.Tree.count(xs), Ah.less.count(xs, ys, Ah.rep.less(ds, xs, ys, rep))) : Sp.Le(1n+i, _); lt))
 
+def all.may(+x: Nat) -> {Ck.Ok(Ck.Rule.all(), x) == True{} : Bool}:
+  or.l(Nat.is_le(0n, x) && True{}, False{}, and.two(Nat.is_le(0n, x), True{}, K.le.of_zero(x), {==}))
+
+def all.put(+x: Nat) -> {Ck.Put.ok(Ck.Rule.all(), x) == True{} : Bool}:
+  and.two(Nat.is_le(0n, x), True{}, K.le.of_zero(x), {==})
+
 # LEMMA. The lane may load each word of a cell that it sees
 def ok(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), live: Ow.Live(o, y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +w: Nt.Wd, h: Ow.Cell(o, t, d, xs, m, new, old, w),
   +i: Nat, +lt: Sp.Le(1n+i, Sp.Tree.count(xs))) -> {Ok(o, Adr(w, i)) == True{} : Bool}:
   match o live h:
     case Ow.Own.all{} _ _:
-      {==}
+      all.may(Adr(w, i))
     case Ow.Own.lane{+p, +ks, +ens, _, _, _, +ts, _} Tuple{f, Tuple{Tuple{Tuple{ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}} h0:
       cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, h0, i, lt)
 
@@ -544,7 +442,7 @@ def all.free(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens: Nat, +r0: Sp.
     case 0n:
       {==}
     case 1n++p:
-      and.two(Mine(q, ts, Nat.add(p, a)) && Bool.not(In(ks, Nat.add(p, a))), Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg}, a, p), free.put(q, ks, ts, a, k, p, le, h),
+      and.two(Nat.is_le(Lm.Start(q), Nat.add(p, a)) && (Bool.not(In(ts, Nat.add(p, a))) && Bool.not(In(ks, Nat.add(p, a)))), Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg}, a, p), free.put(q, ks, ts, a, k, p, le, h),
         all.free(q, ks, ts, ens, r0, m0, us, pg, a, p, k, K.le.trans(p, 1n+p, k, K.le.succ(p, p, K.le.refl(p)), le), h))
 
 def all.puts(+a: Nat, n: Nat) -> {Puts.ok(Ow.Own.all{}, a, n) == True{} : Bool}:
@@ -552,7 +450,7 @@ def all.puts(+a: Nat, n: Nat) -> {Puts.ok(Ow.Own.all{}, a, n) == True{} : Bool}:
     case 0n:
       {==}
     case 1n++p:
-      all.puts(a, p)
+      and.two(Ck.Put.ok(Ck.Rule.all(), Nat.add(p, a)), Puts.ok(Ow.Own.all{}, a, p), all.put(Nat.add(p, a)), all.puts(a, p))
 
 # LEMMA. The lane may store each of the free words from hp on
 def room(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), live: Ow.Live(o, y, q, max, r, g, new, old), +n: Nat, +room: Sp.Le(Nat.add(n, Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> {Puts.ok(o, Sp.Regs.hp(r), n) == True{} : Bool}:
@@ -562,12 +460,19 @@ def room(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.En
     case Ow.Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg} Tuple{f, Tuple{Tuple{Tuple{ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}}:
       all.free(p, ks, ts, ens, r0, m0, us, pg, Sp.Regs.hp(r), n, n, K.le.refl(n), lane.free(y, p, ks, ts, ens, r, new, old, (f, (ak, (at, le))), n, room))
 
+def and.head(a: Bool, +b: Bool, +c: Bool, h: {(a && (b && c)) == True{} : Bool}) -> {(a && b) == True{} : Bool}:
+  match a:
+    case True{}:
+      and.fst(b, c, h)
+    case False{}:
+      K.ff({(False{} && b) == True{} : Bool}, h)
+
 def put.load(o: Ow.Own, +x: Nat, h: {Put.ok(o, x) == True{} : Bool}) -> {Ok(o, x) == True{} : Bool}:
   match o h:
     case Ow.Own.all{} _:
-      {==}
+      all.may(x)
     case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _} g:
-      or.l(Mine(q, ts, x), In(ks, x) || In(Bottom(), x), and.fst(Mine(q, ts, x), Bool.not(In(ks, x)), g))
+      or.l(Mine(q, ts, x), In(Shown(ks), x), and.head(Nat.is_le(Lm.Start(q), x), Bool.not(In(ts, x)), Bool.not(In(ks, x)), g))
 
 # LEMMA. One free word: from hp on, and before the end of the spare words
 def word(+o: Ow.Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), +live: Ow.Live(o, y, q, max, r, g, new, old), +a: Nat, +past: Sp.Le(Sp.Regs.hp(r), a), +up: Sp.Le(1n+a, Hp.Regs.most(y, r))) -> {Put.ok(o, a) == True{} : Bool}:
@@ -581,6 +486,119 @@ def store(+o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.
   {State.store(o, Ow.state(o, m, r, g), a, w) == Some{Ow.state(o, Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}:
   %Equal.sym(Bool, Put.ok(o, a), True{}, k) : {Bool.pick(Maybe<&2, Nt.State>, _, Nt.State.store(Ow.state(o, m, r, g), a, w), None{}) == Some{Ow.state(o, Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}
   Ow.store(o, y, q, max, m, r, g, new, old, live, a, w, le, no)
+
+# own_heap.bend, Cell.made
+def Cell.made(+o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree) -> Data:
+  +a = Sp.Regs.hp(r)
+  +n = Nv.Wds.length(ws)
+  +sm = Ow.small(o, y, r)
+  +new2 = Hp.New.add(sm, Sp.Spot{a, n}, new)
+  +old2 = Hp.Old.add(sm, Sp.Spot{a, n}, old)
+  +m2 = Nt.Mem.put(ws, m, a)
+  +r2 = Hp.Regs.at(r, Nat.add(n, a))
+  +d = Nt.Cell.is_data(t, ws)
+  Sp.And({State.cell(o, Ow.state(o, m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, d, a, True{}}, Ow.state(o, m2, r2, g)} : Nt.Made},
+    Sp.And(Ow.Live(o, y, q, max, r2, g, new2, old2), Sp.And(Ow.Keeps(o, m, new, old, m2, new2, old2),
+      Ow.Holds(o, Sp.Tree.cell{t, d, xs}, m2, new2, old2, Nt.Wd.ptr{t, d, a, True{}}))))
+
+# this rule allows a frame wherever a cell may be
+def fork.ok(o: Ow.Own, t: Nt.Cell, +a: Nat) -> {Ck.Fork.ok(rule(o), t, a) == True{} : Bool}:
+  match o t:
+    case Ow.Own.all{} _:
+      {==}
+    case Ow.Own.lane{_, _, _, _, _, _, _, _} _:
+      {==}
+
+def cell.test(+o: Ow.Own, +t: Nt.Cell, +a: Nat, +n: Nat, k: {Puts.ok(o, a, n) == True{} : Bool}) -> {Ck.Cell.ok(rule(o), t, a, n) == True{} : Bool}:
+  and.two(Ck.Fork.ok(rule(o), t, a), Puts.ok(o, a, n), fork.ok(o, t, a), k)
+
+def made.with(+o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree, +k: {Puts.ok(o, State.next(Ow.state(o, m, r, g)), Nv.Wds.length(ws)) == True{} : Bool},
+  h: Ow.Cell.made(o, y, q, max, m, r, g, new, old, t, ws, xs)) -> Cell.made(o, y, q, max, m, r, g, new, old, t, ws, xs):
+  (+e, z) = h
+  +a = Sp.Regs.hp(r)
+  ((%Equal.sym(Bool, Ck.Cell.ok(rule(o), t, State.next(Ow.state(o, m, r, g)), Nv.Wds.length(ws)), True{}, cell.test(o, t, State.next(Ow.state(o, m, r, g)), Nv.Wds.length(ws), k)) : {Bool.pick(Nt.Made, _, Nt.State.cell(Ow.state(o, m, r, g), t, ws), Nt.Made.wrong{}) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), a, True{}}, Ow.state(o, Nt.Mem.put(ws, m, a), Hp.Regs.at(r, Nat.add(Nv.Wds.length(ws), a)), g)} : Nt.Made}; e), z)
+
+def next.hp(+o: Ow.Own, +m: Words(), r: Sp.Regs, +g: Hp.Eng) -> {State.next(Ow.state(o, m, r, g)) == Sp.Regs.hp(r) : Nat}:
+  match r:
+    case Sp.Regs{_, _, _, _, _, _, _, _}:
+      {==}
+
+# LEMMA: own_heap.bend, cell
+def cell(+o: Ow.Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), +live: Ow.Live(o, y, q, max, r, g, new, old), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree,
+  h: Ow.Holds.all(o, xs, m, new, old, ws), +shape: Hp.Cell.shape(t, ws), +room0: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Cell.made(o, y, q, max, m, r, g, new, old, t, ws, xs):
+  made.with(o, y, q, max, m, r, g, new, old, t, ws, xs, (%Equal.sym(Nat, State.next(Ow.state(o, m, r, g)), Sp.Regs.hp(r), next.hp(o, m, r, g)) : {Puts.ok(o, _, Nv.Wds.length(ws)) == True{} : Bool}; room(o, y, q, max, r, g, new, old, live, Nv.Wds.length(ws), room0)),
+    Ow.cell(o, y, fine, q, max, m, r, g, new, old, live, t, ws, xs, h, shape, room0))
+
+# Facts of these checks
+# ---------------------
+
+def and.snd(a: Bool, +b: Bool, h: {(a && b) == True{} : Bool}) -> {b == True{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      K.ff({b == True{} : Bool}, h)
+
+def less.one(i: Nat, p: Nat, h: Sp.Le(1n+i, 1n+p), ne: {Nat.is_eq(i, p) == False{} : Bool}) -> Sp.Le(1n+i, p):
+  match i p h ne:
+    case 0n 0n _ ne:
+      K.ft(Sp.Le(1n, 0n), ne)
+    case 0n 1n+r _ _:
+      K.le.of_zero(r)
+    case 1n+s 0n h _:
+      K.ff(Sp.Le(2n+s, 0n), h)
+    case 1n+s 1n+r h ne:
+      less.one(s, r, h, ne)
+
+def puts.if(s: Bool, +o: Ow.Own, +a: Nat, +p: Nat, +i: Nat, +e: {Nat.is_eq(i, p) == s : Bool}, +lt: Sp.Le(1n+i, 1n+p), +h: {(Put.ok(o, Nat.add(p, a)) && Puts.ok(o, a, p)) == True{} : Bool}, next: Sp.Le(1n+i, p) -> {Put.ok(o, Nat.add(i, a)) == True{} : Bool}) -> {Put.ok(o, Nat.add(i, a)) == True{} : Bool}:
+  match s:
+    case True{}:
+      %Equal.sym(Nat, i, p, K.eq.nat(i, p, e)) : {Put.ok(o, Nat.add(_, a)) == True{} : Bool}
+      and.fst(Put.ok(o, Nat.add(p, a)), Puts.ok(o, a, p), h)
+    case False{}:
+      next(less.one(i, p, lt, e))
+
+# LEMMA. Each of n words that may be stored
+def puts.at(+o: Ow.Own, +a: Nat, n: Nat, +i: Nat, +lt: Sp.Le(1n+i, n), +h: {Puts.ok(o, a, n) == True{} : Bool}) -> {Put.ok(o, Nat.add(i, a)) == True{} : Bool}:
+  match n:
+    case 0n:
+      K.ff({Put.ok(o, Nat.add(i, a)) == True{} : Bool}, lt)
+    case 1n++p:
+      puts.if(Nat.is_eq(i, p), o, a, p, i, {==}, lt, h, k => puts.at(o, a, p, i, k, and.snd(Put.ok(o, Nat.add(p, a)), Puts.ok(o, a, p), h)))
+
+# LEMMA. So the first ones of them
+def puts.less(+o: Ow.Own, +a: Nat, n: Nat, +k: Nat, +le: Sp.Le(n, k), +h: {Puts.ok(o, a, k) == True{} : Bool}) -> {Puts.ok(o, a, n) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      and.two(Put.ok(o, Nat.add(p, a)), Puts.ok(o, a, p), puts.at(o, a, k, p, le, h), puts.less(o, a, p, k, K.le.trans(p, 1n+p, k, K.le.succ(p, p, K.le.refl(p)), le), h))
+
+# FACT: a store and a cell that may be made are those of Native
+def store.of(+o: Ow.Own, +s: Nt.State, +a: Nat, +w: Nt.Wd, +r: Maybe<&2, Nt.State>, k: {Put.ok(o, a) == True{} : Bool}, e: {Nt.State.store(s, a, w) == r : Maybe<&2, Nt.State>}) -> {State.store(o, s, a, w) == r : Maybe<&2, Nt.State>}:
+  %Equal.sym(Bool, Put.ok(o, a), True{}, k) : {Bool.pick(Maybe<&2, Nt.State>, _, Nt.State.store(s, a, w), None{}) == r : Maybe<&2, Nt.State>}
+  e
+
+def cell.of(+o: Ow.Own, +s: Nt.State, +t: Nt.Cell, +ws: Words(), +r: Nt.Made, k: {Puts.ok(o, State.next(s), Nv.Wds.length(ws)) == True{} : Bool}, e: {Nt.State.cell(s, t, ws) == r : Nt.Made}) -> {State.cell(o, s, t, ws) == r : Nt.Made}:
+  %Equal.sym(Bool, Ck.Cell.ok(rule(o), t, State.next(s), Nv.Wds.length(ws)), True{}, cell.test(o, t, State.next(s), Nv.Wds.length(ws), k)) : {Bool.pick(Nt.Made, _, Nt.State.cell(s, t, ws), Nt.Made.wrong{}) == r : Nt.Made}
+  e
+
+def Made.is(r: Nt.Made) -> Bool:
+  match r:
+    case Nt.Made{_, _}:
+      True{}
+    case Nt.Made.wrong{}:
+      False{}
+
+def cell.plain.if(b: Bool, +x: Nt.Made, +w: Nt.Wd, +u: Nt.State, e: {Bool.pick(Nt.Made, b, x, Nt.Made.wrong{}) == Nt.Made{w, u} : Nt.Made}) -> {x == Nt.Made{w, u} : Nt.Made}:
+  match b:
+    case True{}:
+      e
+    case False{}:
+      K.ff({x == Nt.Made{w, u} : Nt.Made}, Equal.cong(Nt.Made, Bool, r => Made.is(r), Nt.Made.wrong{}, Nt.Made{w, u}, e))
+
+def cell.plain(+o: Ow.Own, +s: Nt.State, +t: Nt.Cell, +ws: Words(), +w: Nt.Wd, +u: Nt.State, e: {State.cell(o, s, t, ws) == Nt.Made{w, u} : Nt.Made}) -> {Nt.State.cell(s, t, ws) == Nt.Made{w, u} : Nt.Made}:
+  cell.plain.if(Ck.Cell.ok(rule(o), t, State.next(s), Nv.Wds.length(ws)), Nt.State.cell(s, t, ws), w, u, e)
 
 # LEMMA: own_heap.bend, locs.run
 def locs.run(+o: Ow.Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp>, +vs2: Words(), +ls: Words(), +m: Words(), +r: Sp.Regs, +g: Hp.Eng, h: Ll.Gets(ls, i, vs), +e: {State.exps(o, Ow.state(o, m, r, g), es, ls) == Some{vs2} : Maybe<&2, Words()>}) ->
