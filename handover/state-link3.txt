@@ -1,0 +1,7 @@
+Track link3: what a role says to the coordinator. Split off from the track packet2, which goes on with L4.
+Goal of the link proof: Pair.is_role (last def of src/Targets/Pair/nest.bend). Plan: handover/3b-pair/plan-proof.txt of the branch handover/2026-12-30, section 3. The older notes in handover/state-old.txt are those of packet2.
+TASK: L3: from Tell.is_right (src/Targets/Pair/role.bend) to Link.told (src/Targets/Pair/link.bend): the invariant (whole.bend) holds after the message of a role, by induction on the entries and the notes (fork, ready, none, drop, wait, ask).
+ FIRST the statement, as a law text like that of L4 (proofs/link/says_law.bend, def Law): push it and send me its name; the track packet takes it as a premise for L7 and L9.
+ Offer.is_real of role.bend changes now on wip/simrole (a second case: an offer whose frame gets stuck before the call). Take Offer.is_real as a black box.
+ packet2 has written a generator for such proofs (handover/scripts/gen, dsl.py) and lemmas for a new block, a new call and for the users of the nodes: use them. Do not change files of proofs/link that packet2 is working on (says_*.bend); a new clause of the invariant or a change of inv.bend, whole.bend or link.bend goes through me.
+ L2, the message to the outside, is proven on wip/packet (out_law.bend, law message): look at it for the shape.
