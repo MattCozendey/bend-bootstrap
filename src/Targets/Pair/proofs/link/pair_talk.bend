@@ -383,3 +383,113 @@ def pulse.map(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: Maybe
 
 def use.map(p: Maybe<&2, H.Pulse<Unit>>, +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: Bo.Names, +u: Ro.Talk, -P: (Unit -> Ro.Talk -> Type), -Q: (Unit -> Ro.Talk -> Type), k: @+y: Unit -> Carry(P(y), Q(y)), h: Ro.Pulse.is_right(~Unit, ~nothing, p, r, main, due, ns, u, P)) -> Ro.Pulse.is_right(~Unit, ~nothing, p, r, main, due, ns, u, Q):
   pulse.map(~Unit, ~nothing, p, r, main, due, ns, u, P, Q, k, h)
+
+# A main that has nothing more to do
+# ----------------------------------
+
+def Over(-t: Ro.Talk) -> Data:
+  {Ro.Talk.is_over(t) == True{} : Bool}
+
+def Overs(h: Maybe<&2, Ro.Heard>) -> Data:
+  match h:
+    case Some{Ro.Heard{u, _}}:
+      Over(u)
+    case None{}:
+      Unit
+
+def over.open(m: Maybe<&2, Ro.Open>, -f: Ro.Open -> Ro.Heard, h: @o: Ro.Open -> Overs(Some{f(o)})) -> Overs(Maybe.map(&2, Ro.Open, Ro.Heard, f, m)):
+  match m:
+    case Some{o}:
+      h(o)
+    case None{}:
+      Unit{}
+
+def over.bind(m: Maybe<&2, Ro.Open>, -f: Ro.Open -> Maybe<&2, Ro.Heard>, h: @o: Ro.Open -> Overs(f(o))) -> Overs(Maybe.bind(&2, Ro.Open, Ro.Heard, m, f)):
+  match m:
+    case Some{o}:
+      h(o)
+    case None{}:
+      Unit{}
+
+def over.map(m: Maybe<&2, Fl.Val>, -f: Fl.Val -> Ro.Heard, h: @o: Fl.Val -> Overs(Some{f(o)})) -> Overs(Maybe.map(&2, Fl.Val, Ro.Heard, f, m)):
+  match m:
+    case Some{o}:
+      h(o)
+    case None{}:
+      Unit{}
+
+def over.value(l: Maybe<&2, Ro.Landed>, +k: U32, -got0: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +open: Ro.Table(Ro.Open), +work: Ro.Table(Pa.Offer), +asked: List<&2, T.Bytes()>) -> Overs(Ro.Talk.value(Ro.Talk{got0, sent, lent, Ro.Wait.response{}, open, work, Nil{}, asked}, k, l)):
+  match l:
+    case Some{Ro.Landed{+got, +x}}:
+      over.bind(Ro.Table.get(~Ro.Open, open, k), o => Maybe.map(&2, Fl.Val, Ro.Heard, v => Ro.Heard{Ro.Talk{got, sent, lent, Ro.Wait.response{}, Ro.Table.del(~Ro.Open, open, k), work, Nil{}, asked}, [Ro.Claim.gives{Ro.Open.offer(o), v}]}, Ro.Item.value(x)),
+        (+o) => over.map(Ro.Item.value(x), v => Ro.Heard{Ro.Talk{got, sent, lent, Ro.Wait.response{}, Ro.Table.del(~Ro.Open, open, k), work, Nil{}, asked}, [Ro.Claim.gives{Ro.Open.offer(o), v}]}, _ => {==}))
+    case None{}:
+      Unit{}
+
+def over.say(s: Ro.Say<T.Bytes()>, +ns: Bo.Names, t: Ro.Talk, h: Over(t)) -> Overs(Ro.Say.hear(s, True{}, ns, t)):
+  match s t h:
+    case +s0 Ro.Talk{+got, +sent, +lent, Ro.Wait.none{}, +open, +work, Nil{}, +asked} no:
+      K.ff(Overs(Ro.Say.hear(s0, True{}, ns, Ro.Talk{got, sent, lent, Ro.Wait.none{}, open, work, Nil{}, asked})), no)
+    case +s0 Ro.Talk{+got, +sent, +lent, Ro.Wait.none{}, +open, +work, Con{+r1, +r2}, +asked} no:
+      K.ff(Overs(Ro.Say.hear(s0, True{}, ns, Ro.Talk{got, sent, lent, Ro.Wait.none{}, open, work, Con{r1, r2}, asked})), no)
+    case +s0 Ro.Talk{+got, +sent, +lent, Ro.Wait.begin{}, +open, +work, Nil{}, +asked} no:
+      K.ff(Overs(Ro.Say.hear(s0, True{}, ns, Ro.Talk{got, sent, lent, Ro.Wait.begin{}, open, work, Nil{}, asked})), no)
+    case +s0 Ro.Talk{+got, +sent, +lent, Ro.Wait.begin{}, +open, +work, Con{+r1, +r2}, +asked} no:
+      K.ff(Overs(Ro.Say.hear(s0, True{}, ns, Ro.Talk{got, sent, lent, Ro.Wait.begin{}, open, work, Con{r1, r2}, asked})), no)
+    case +s0 Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Con{+r1, +r2}, +asked} no:
+      K.ff(Overs(Ro.Say.hear(s0, True{}, ns, Ro.Talk{got, sent, lent, Ro.Wait.response{}, open, work, Con{r1, r2}, asked})), no)
+    case +s0 Ro.Talk{+got, +sent, +lent, Ro.Wait.any{+ts}, +open, +work, Nil{}, +asked} no:
+      K.ff(Overs(Ro.Say.hear(s0, True{}, ns, Ro.Talk{got, sent, lent, Ro.Wait.any{ts}, open, work, Nil{}, asked})), no)
+    case +s0 Ro.Talk{+got, +sent, +lent, Ro.Wait.any{+ts}, +open, +work, Con{+r1, +r2}, +asked} no:
+      K.ff(Overs(Ro.Say.hear(s0, True{}, ns, Ro.Talk{got, sent, lent, Ro.Wait.any{ts}, open, work, Con{r1, r2}, asked})), no)
+    case Ro.Say.begin{_} Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      Unit{}
+    case Ro.Say.response{_} Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      Unit{}
+    case Ro.Say.submit{_, _} Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      Unit{}
+    case Ro.Say.cancel{_} Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      Unit{}
+    case Ro.Say.evict{_} Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      {==}
+    case Ro.Say.welcome{_} Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      {==}
+    case Ro.Say.local{+k} Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      over.open(Ro.Table.get(~Ro.Open, open, k), _ => Ro.Heard{Ro.Talk{got, sent, lent, Ro.Wait.response{}, Ro.Table.del(~Ro.Open, open, k), work, Nil{}, asked}, Nil{}}, _ => {==})
+    case Ro.Say.value{+k, +hd} Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      over.value(Ro.Handle.read(ns, got, hd), k, got, sent, lent, open, work, asked)
+
+def over.ready(t: Ro.Talk, h: Over(t)) -> {Ro.Talk.ready(t) == None{} : Maybe<&2, Ro.Heard>}:
+  match t h:
+    case Ro.Talk{+got, +sent, +lent, Ro.Wait.none{}, +open, +work, Nil{}, +asked} no:
+      K.ff({Ro.Talk.ready(Ro.Talk{got, sent, lent, Ro.Wait.none{}, open, work, Nil{}, asked}) == None{} : Maybe<&2, Ro.Heard>}, no)
+    case Ro.Talk{+got, +sent, +lent, Ro.Wait.none{}, +open, +work, Con{+r1, +r2}, +asked} no:
+      K.ff({Ro.Talk.ready(Ro.Talk{got, sent, lent, Ro.Wait.none{}, open, work, Con{r1, r2}, asked}) == None{} : Maybe<&2, Ro.Heard>}, no)
+    case Ro.Talk{+got, +sent, +lent, Ro.Wait.begin{}, +open, +work, Nil{}, +asked} no:
+      K.ff({Ro.Talk.ready(Ro.Talk{got, sent, lent, Ro.Wait.begin{}, open, work, Nil{}, asked}) == None{} : Maybe<&2, Ro.Heard>}, no)
+    case Ro.Talk{+got, +sent, +lent, Ro.Wait.begin{}, +open, +work, Con{+r1, +r2}, +asked} no:
+      K.ff({Ro.Talk.ready(Ro.Talk{got, sent, lent, Ro.Wait.begin{}, open, work, Con{r1, r2}, asked}) == None{} : Maybe<&2, Ro.Heard>}, no)
+    case Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Nil{}, +asked} _:
+      {==}
+    case Ro.Talk{+got, +sent, +lent, Ro.Wait.response{}, +open, +work, Con{+r1, +r2}, +asked} no:
+      K.ff({Ro.Talk.ready(Ro.Talk{got, sent, lent, Ro.Wait.response{}, open, work, Con{r1, r2}, asked}) == None{} : Maybe<&2, Ro.Heard>}, no)
+    case Ro.Talk{+got, +sent, +lent, Ro.Wait.any{+ts}, +open, +work, Nil{}, +asked} no:
+      K.ff({Ro.Talk.ready(Ro.Talk{got, sent, lent, Ro.Wait.any{ts}, open, work, Nil{}, asked}) == None{} : Maybe<&2, Ro.Heard>}, no)
+    case Ro.Talk{+got, +sent, +lent, Ro.Wait.any{+ts}, +open, +work, Con{+r1, +r2}, +asked} no:
+      K.ff({Ro.Talk.ready(Ro.Talk{got, sent, lent, Ro.Wait.any{ts}, open, work, Con{r1, r2}, asked}) == None{} : Maybe<&2, Ro.Heard>}, no)
+
+def over.also(h: Maybe<&2, Ro.Heard>, more: Ro.Talk -> Maybe<&2, Ro.Heard>, a: Overs(h), ih: @+u: Ro.Talk -> Over(u) -> {more(u) == None{} : Maybe<&2, Ro.Heard>}) -> {Ro.Heard.next(h, more) == None{} : Maybe<&2, Ro.Heard>}:
+  match h:
+    case Some{Ro.Heard{+u, +cs}}:
+      %Equal.sym(Maybe<&2, Ro.Heard>, more(u), None{}, ih(u)(a)) : {Ro.Heard.also(cs, _) == None{} : Maybe<&2, Ro.Heard>}
+      {==}
+    case None{}:
+      {==}
+
+# LAW: such a main hears no row
+def over.none(ss: List<&2, Ro.Say<T.Bytes()>>, +ns: Bo.Names, +t: Ro.Talk, +h: Over(t)) -> {Ro.Says.hear(ss, True{}, ns, t) == None{} : Maybe<&2, Ro.Heard>}:
+  match ss:
+    case Nil{}:
+      over.ready(t, h)
+    case Con{+s, +rest}:
+      over.also(Ro.Say.hear(s, True{}, ns, t), u => Ro.Says.hear(rest, True{}, ns, u), over.say(s, ns, t, h), +u => g => over.none(rest, ns, u, g))
