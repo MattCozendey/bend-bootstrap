@@ -16,26 +16,15 @@ import ../block.bend as Bl
 import ./block_spec.bend as S
 import ./block_one.bend as One
 import ./read_good.bend as Gd
+import ./fits_spec.bend as Fs
 
 # A value as a row has it
 # -----------------------
 
-# a constructor that fits no test ends no list. The writer gives none for it; as the last field of a row it is no term
-def Tail.fits(b: Fl.Val) -> Bool:
-  match b:
-    case Fl.Val.con{_, c}: Tail.fits(c)
-    case Fl.Val.odd{_}: False{}
-    case _: True{}
-
-def Val.fits(x: Fl.Val) -> Bool:
-  match x:
-    case Fl.Val.con{_, b}: Tail.fits(b)
-    case _: True{}
-
 def one.good(+v: Fl.Val, +t: {Fl.Val.is_term(v) == True{} : Bool}, +g: {Gd.Good(v) == True{} : Bool}) -> {Gd.Good(Fl.Val.con{v, Fl.Val.nil{}}) == True{} : Bool}:
   K.and.i(Fl.Val.is_term(v) && Gd.Good(v), True{}, K.and.i(Fl.Val.is_term(v), Gd.Good(v), t, g), {==})
 
-def tail.good(b: Fl.Val, f: {Tail.fits(b) == True{} : Bool}, g: {Gd.Good(b) == True{} : Bool}) -> {Gd.Good(S.Tail.sent(b)) == True{} : Bool}:
+def tail.good(b: Fl.Val, f: {Fs.Tail.fits(b) == True{} : Bool}, g: {Gd.Good(b) == True{} : Bool}) -> {Gd.Good(S.Tail.sent(b)) == True{} : Bool}:
   match b f g:
     case Fl.Val.nil{} _ _: {==}
     case Fl.Val.con{+a, +c} +e +g1:
@@ -55,11 +44,11 @@ def tail.good(b: Fl.Val, f: {Tail.fits(b) == True{} : Bool}, g: {Gd.Good(b) == T
 def con.sent(+a: Fl.Val, +b: Fl.Val, +c: Fl.Val, +g: {Gd.Good(Fl.Val.con{a, b}) == True{} : Bool}, +h: {Gd.Good(c) == True{} : Bool}) -> {Gd.Good(Fl.Val.con{a, c}) == True{} : Bool}:
   K.and.i(Fl.Val.is_term(a) && Gd.Good(a), Gd.Good(c), K.and.l(Fl.Val.is_term(a) && Gd.Good(a), Gd.Good(b), g), h)
 
-def con.tail(+a: Fl.Val, +b: Fl.Val, +f: {Tail.fits(b) == True{} : Bool}, +g: {Gd.Good(Fl.Val.con{a, b}) == True{} : Bool}) -> {Gd.Good(Fl.Val.con{a, S.Tail.sent(b)}) == True{} : Bool}:
+def con.tail(+a: Fl.Val, +b: Fl.Val, +f: {Fs.Tail.fits(b) == True{} : Bool}, +g: {Gd.Good(Fl.Val.con{a, b}) == True{} : Bool}) -> {Gd.Good(Fl.Val.con{a, S.Tail.sent(b)}) == True{} : Bool}:
   con.sent(a, b, S.Tail.sent(b), g, tail.good(b, f, K.and.r(Fl.Val.is_term(a) && Gd.Good(a), Gd.Good(b), g)))
 
 # FACT: a good value is good as a row has it, too
-def sent.good(x: Fl.Val, f: {Val.fits(x) == True{} : Bool}, g: {Gd.Good(x) == True{} : Bool}) -> {Gd.Good(S.Val.sent(x)) == True{} : Bool}:
+def sent.good(x: Fl.Val, f: {Fs.Val.fits(x) == True{} : Bool}, g: {Gd.Good(x) == True{} : Bool}) -> {Gd.Good(S.Val.sent(x)) == True{} : Bool}:
   match x f g:
     case Fl.Val.con{+a, Fl.Val.nil{}} _ +g1: K.and.r(Fl.Val.is_term(a), Gd.Good(a), K.and.l(Fl.Val.is_term(a) && Gd.Good(a), True{}, g1))
     case Fl.Val.con{+a, Fl.Val.con{+b, +c}} +e +g1: con.tail(a, Fl.Val.con{b, c}, e, g1)
@@ -99,7 +88,7 @@ def Got.ok(g: Gd.Got()) -> Data:
 def Entries.ok(es: List<&2, S.Entry>) -> Data:
   match es:
     case Nil{}: Unit
-    case Con{S.Entry.val{+x}, rest}: Gc.And(Gc.And({Val.fits(x) == True{} : Bool}, {Gd.Good(x) == True{} : Bool}), Entries.ok(rest))
+    case Con{S.Entry.val{+x}, rest}: Gc.And(Gc.And({Fs.Val.fits(x) == True{} : Bool}, {Gd.Good(x) == True{} : Bool}), Entries.ok(rest))
     case Con{_, rest}: Entries.ok(rest)
 
 def Vals.ok(vs: B.Vals()) -> Data:
@@ -181,3 +170,19 @@ def item.is(+es: List<&2, S.Entry>, +bn: B.Names, +kids: B.Vals(), +i: B.Item, +
   +g = {one.item(i, no, (%e : Got.ok(_); read.ok(es, bn, kids, Some{B.Got{Nil{}, Nil{}}}, k, o, {==}))) : {B.Item.is_good(i) == True{} : Bool}}
   %Equal.sym(Bool, B.Item.is_good(i), True{}, g) : {Bool.pick(Maybe<&2, B.Item>, _, Some{i}, None{}) == Some{i} : Maybe<&2, B.Item>}
   {==}
+
+# the entries that the writer got are good (S.Entries.at). fit: what block.fits says
+def ok.of(es: List<&2, S.Entry>, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +z: Nat, s: Nat, h: S.Entries.at(es, m, new, old, z, s), fit: Fs.Entries.fit(es)) -> Entries.ok(es):
+  match es s h fit:
+    case Nil{} _ _ _: Unit{}
+    case Con{S.Entry.val{+x}, +rest} 2n+(+t) Tuple{Tuple{Tuple{a, _}, _}, more} Tuple{f, after}: ((f, a), ok.of(rest, m, new, old, z, t, more, after))
+    case Con{S.Entry.hole{}, +rest} 2n+(+t) Tuple{_, more} after: ok.of(rest, m, new, old, z, t, more, after)
+    case Con{S.Entry.child{_}, +rest} 2n+(+t) Tuple{_, more} after: ok.of(rest, m, new, old, z, t, more, after)
+    case Con{S.Entry.offer{_, _}, +rest} 2n+(+t) Tuple{_, more} after: ok.of(rest, m, new, old, z, t, more, after)
+    case Con{+e, +rest} 0n h1 _: Empty.absurd(Entries.ok(Con{e, rest}), h1)
+    case Con{+e, +rest} 1n h1 _: Empty.absurd(Entries.ok(Con{e, rest}), h1)
+
+# FACT: so a row that the writer gave, for entries that leave one value or one call, means this one
+def given(+es: List<&2, S.Entry>, +bn: B.Names, +kids: B.Vals(), +i: B.Item, +no: Is.item(i), +k: Vals.ok(kids), +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +z: Nat, +s: Nat, +at: S.Entries.at(es, m, new, old, z, s), +fit: Fs.Entries.fit(es),
+  +e: {S.Entries.read(es, bn, kids, Some{B.Got{Nil{}, Nil{}}}) == Some{B.Got{[i], Nil{}}} : Gd.Got()}) -> {S.Entries.item(es, bn, kids) == Some{i} : Maybe<&2, B.Item>}:
+  item.is(es, bn, kids, i, no, k, ok.of(es, m, new, old, z, s, at, fit), e)
