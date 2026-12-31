@@ -1599,9 +1599,8 @@ def Link.act_of(+l: Link, +w: Who, other: Link -> Acting) -> Acting:
 def Link.act(l: Link, +w: Who) -> Acting:
   Link.act_of(l, w, m => Link.act_of(m, Who.other(w), k => Acting{k, Act.idle{}}))
 
-# the wait of w ended with its row, and its step says the next one
 def Link.taken(+l: Link, +w: Who) -> Link:
-  Link.set(l, w, Side.rests(Side.with_runs(Link.side(l, w), False{}), Wait.none{}, Tr.Tree.none{}, Nil{}))
+  Link.set(l, w, Side.with_runs(Link.side(l, w), False{}))
 
 # The outside read the last request. So its body can go
 def Link.next(l: Link, places: List<&2, Who>) -> Link:
