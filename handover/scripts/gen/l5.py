@@ -345,6 +345,9 @@ rowop('row_f','qf',orr(a('Xo','w0'),no(an(a('O',e),a('F',e,'w0'),no(a('An',e)),a
 def xo(ov): return f"I.X{{cs, zs, rs, os, ps, bs, {ov}, di}}"
 add(Oper('to_over',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS.replace('+ov: Maybe<&2, L.Who>, ','')+f", +old: W.Spots(y => I.Local(l, d, g, {xo('None{}')}, y))",[],[],{},[],
  xx='',xt=(xo('None{}'),xo('Some{w0}')),sparams='+l: L.Link',sargs='l',ctx=CT,consts=['w0'],xold={'Xo':lambda A,v:F},xch={'Xo':lambda A,v:(W('w0',v),'{==}')}))
+# the message to the outside is over: it never waited
+add(Oper('out_over',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), "+LISTS.replace('+ov: Maybe<&2, L.Who>, ','')+f", +old: W.Spots(y => I.Local(l, d, g, {xo('Some{L.Who.out{}}')}, y))",[],[],{},[],
+ xx='',xt=(xo('Some{L.Who.out{}}'),xo('None{}')),sparams='+l: L.Link',sargs='l',ctx=CT,consts=['out'],xold={'Xo':lambda A,v:W('out',v)},xch={'Xo':lambda A,v:(F,'{==}')}))
 def side_op(name,txt,vals,params,hyps,pre,xt_,xold,xch,ctx,kp=None):
     def late(op):
         i=op.stages.index(st)+1; p=op.T(i-1)
