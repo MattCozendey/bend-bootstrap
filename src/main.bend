@@ -522,6 +522,9 @@ import ./Targets/Spirv/Build/proofs/lanes_enter_had.bend as LanesEnterHad
 import ./Targets/Spirv/Build/proofs/lanes_enter_back.bend as LanesEnterBack
 import ./Targets/Spirv/Build/proofs/lanes_enter_piece.bend as LanesEnterPiece
 import ./Targets/Spirv/Build/proofs/lanes_enter_table.bend as LanesEnterTable
+import ./Targets/Spirv/Build/proofs/lanes_enter_all.bend as LanesEnterAll
+import ./Targets/Spirv/Build/proofs/lanes_enter_links.bend as LanesEnterLinks
+import ./Targets/Spirv/Build/proofs/lanes_enter_told.bend as LanesEnterTold
 import ./Compiler/Select/proofs/own/all.bend as SelectOwnAll
 import ./Targets/Spirv/Build/proofs/lane/all.bend as SpirvLaneAll
 import ./Targets/Spirv/Build/proofs/lane_law.bend as SpirvLaneLaw

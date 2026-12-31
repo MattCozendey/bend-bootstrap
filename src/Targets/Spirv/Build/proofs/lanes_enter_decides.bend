@@ -24,9 +24,9 @@ def Runs.law() -> Type:
 
 # THE STATE RIGHT AFTER THE PASS. Open. q: the lane has turns
 def After.law() -> Type:
-  @+h: La.Here -> @+x: Me.St -> M.Right(La.Here.t(h)) -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.enters{} : La.Way} -> La.Decides(h, x) -> @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> La.Saved(Bool.not(q), h, y)
+  @+h: La.Here -> @+x: Me.St -> M.Right(La.Here.t(h)) -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.enters{} : La.Way} -> La.Decides(h, x) -> @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Ll.Now(q, h, y)
 
-def pick(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, r: Gc.Alt(Ll.Good(La.Here.n(h), vs, bs), Ll.Rest(La.Here.n(h), vs, bs)), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> La.Saved(Bool.not(q), h, y)) -> La.Decided(h, Me.St{vs, bs}):
+def pick(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, r: Gc.Alt(Ll.Good(La.Here.n(h), vs, bs), Ll.Rest(La.Here.n(h), vs, bs)), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Ll.Now(q, h, y)) -> La.Decided(h, Me.St{vs, bs}):
   match r:
     case Inl{+g}:
       Ll.go.works(h, vs, bs, g, after)

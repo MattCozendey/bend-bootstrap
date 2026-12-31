@@ -83,7 +83,7 @@ def ended(+v: Mm.Buffers, +two: Nat, +lo: U32, +pc: U32, +h: Sized(v, two)) -> S
   (reg(v, two, 28n, h, {==}), Unit{})
 
 def cleaned(+v: Mm.Buffers, +two: Nat, +a: Nat, +b: Nat, +c: Nat, +h: Sized(v, two)) -> St.There(Be.Cleaned(a, b, c, Rel(two)), v):
-  (reg(v, two, 26n, h, {==}), (reg(v, two, 22n, h, {==}), (reg(v, two, 24n, h, {==}), (reg(v, two, 20n, h, {==}), (reg(v, two, 56n, h, {==}), (reg(v, two, 42n, h, {==}), (link(v, two, 97n, h, {==}), (link(v, two, 96n, h, {==}), (reg(v, two, 18n, h, {==}), (reg(v, two, 16n, h, {==}), Unit{}))))))))))
+  (reg(v, two, 27n, h, {==}), (reg(v, two, 26n, h, {==}), (reg(v, two, 23n, h, {==}), (reg(v, two, 22n, h, {==}), (reg(v, two, 24n, h, {==}), (reg(v, two, 20n, h, {==}), (reg(v, two, 56n, h, {==}), (reg(v, two, 42n, h, {==}), (link(v, two, 97n, h, {==}), (link(v, two, 96n, h, {==}), (reg(v, two, 18n, h, {==}), (reg(v, two, 16n, h, {==}), Unit{}))))))))))))
 
 def far.nat(+j: Nat, +f: {Nu.fits(Nm.n32(), j) == True{} : Bool}, +le: Gc.Le(64n, j)) -> {U32.is_le(64, Gr.U(j)) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_le(64, Gr.U(j)), Nat.is_le(64n, U32.to_nat(Gr.U(j))), Na.le.to(64, Gr.U(j))) : {_ == True{} : Bool}
@@ -139,7 +139,7 @@ def lows(+start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +sp: Nat, +p:
   +oe = {K.le.trans(old, 1n+old, Mn.W(p), K.le.right(1n, old), ho) : Gc.Le(old, Mn.W(p))}
   +hn = {K.le.trans(Nat.add(sp, lim), old, Mn.W(p), c, oe) : Gc.Le(Nat.add(sp, lim), Mn.W(p))}
   +hs = {K.le.trans(start, Nat.add(sp, lim), Mn.W(p), b, hn) : Gc.Le(start, Mn.W(p))}
-  (low(start, q, wider(start, p, hs), g), (low(lim, q, wider(lim, p, K.le.trans(lim, Nat.add(sp, lim), Mn.W(p), K.le.right(sp, lim), hn)), g), (low(base, q, wider(base, p, K.le.trans(base, start, Mn.W(p), a, hs)), g), (low(old, q, wider(old, p, oe), g), (low(end, q, wider(end, p, he), g), low(Nat.add(Slack(), old), q, slack.le(old, p, ho), g))))))
+  (low(start, q, wider(start, p, hs), g), (low(lim, q, wider(lim, p, K.le.trans(lim, Nat.add(sp, lim), Mn.W(p), K.le.right(sp, lim), hn)), g), (low(base, q, wider(base, p, K.le.trans(base, start, Mn.W(p), a, hs)), g), (low(old, q, wider(old, p, oe), g), (low(end, q, wider(end, p, he), g), ({==}, {==}))))))
 
 # A lane that has its piece
 # -------------------------

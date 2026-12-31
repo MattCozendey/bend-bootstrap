@@ -28,13 +28,13 @@ def Ended(+lo: U32, +pc: U32) -> St.Stores():
 # the only word that Fresh writes then says again where the piece ends
 def later.idle(+n: Lr.Nums, +bs: Mm.Buffers, +lo: U32, +pc: U32, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +next: Nt.Wd, +t: St.There(Ended(lo, pc), bs), +ends: {U32.add(lo, O.Left(pc, 16n)) == Cd.Low8(end) : U32},
   id: Cc.Idle(n, bs, start, lim, base, old, end, next)) -> Cc.Idle(n, St.After(Ended(lo, pc), bs), start, lim, base, old, end, next):
-  (((+a1, +a2), ((+m1, +m2), ((+b1, +b2), ((+o1, +o2), (_, +e2))))), (nx, (ze, (+h17, (+h19, (+h21, (+h23, (+h25, +h27)))))))) = id
+  (((+a1, +a2), ((+m1, +m2), ((+b1, +b2), ((+o1, +o2), (_, +e2))))), (nx, (ze, (+h17, (+h19, (+h21, +h25)))))) = id
   +cs = Ended(lo, pc)
   +ds = St.After(cs, bs)
   (((Cc.now(cs, bs, 40, Cd.Low8(start), t, a1), Cc.now(cs, bs, 41, 0, t, a2)), ((Cc.now(cs, bs, 50, Cd.Low8(lim), t, m1), Cc.now(cs, bs, 51, 0, t, m2)), ((Cc.now(cs, bs, 54, Cd.Low8(base), t, b1), Cc.now(cs, bs, 55, 0, t, b2)),
       ((Cc.now(cs, bs, 42, Cd.Low8(old), t, o1), Cc.now(cs, bs, 43, 0, t, o2)), (Cc.now(cs, bs, 28, Cd.Low8(end), t, Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32.add(lo, O.Left(pc, 16n)), Cd.Low8(end), ends)), Cc.now(cs, bs, 29, 0, t, e2)))))),
     (Cc.has.kept(n, next, bs, ds, 15n, St.kept(cs, bs, 0, 30, t, {==}), St.kept(cs, bs, 0, 31, t, {==}), nx), (Cc.has.kept(n, Nt.Wd.num{0n}, bs, ds, 22n, St.kept(cs, bs, 0, 44, t, {==}), St.kept(cs, bs, 0, 45, t, {==}), ze),
-      (Cc.now(cs, bs, 17, 0, t, h17), (Cc.now(cs, bs, 19, 0, t, h19), (Cc.now(cs, bs, 21, 0, t, h21), (Cc.now(cs, bs, 23, 0, t, h23), (Cc.now(cs, bs, 25, 0, t, h25), Cc.now(cs, bs, 27, 0, t, h27)))))))))
+      (Cc.now(cs, bs, 17, 0, t, h17), (Cc.now(cs, bs, 19, 0, t, h19), (Cc.now(cs, bs, 21, 0, t, h21), Cc.now(cs, bs, 25, 0, t, h25)))))))
 
 # the buffers after both
 def Begun(+lo: U32, +pc: U32, +rel: U32, +start: Nat, +lim: Nat, +old: Nat, +bs: Mm.Buffers) -> Mm.Buffers:

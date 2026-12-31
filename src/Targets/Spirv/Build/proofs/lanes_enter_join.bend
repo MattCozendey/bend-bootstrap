@@ -130,10 +130,10 @@ def both(+n: Lr.Nums, +w: Nt.Wd, +v: Mm.Buffers, +two: Nat, +id: Nat, +k: Nat, +
     (%eh : {Me.Read(E.Named(v, two, id), 0, _) == Some{hi} : Maybe<&2, U32>}; reg(v, two, id, 1n+Nat.double(k), hi, sz, le, (%Equal.sym(U32, Gr.U(1n+Nat.double(k)), U32.add(Ls.At(k), 1), eh) : {Me.Read(v, 0, _) == Some{hi} : Maybe<&2, U32>}; b)))))))
 
 def named.idle(+n: Lr.Nums, +v: Mm.Buffers, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +next: Nt.Wd, +two: Nat, +id: Nat, +sz: Eb0.Sized(v, two), h: Cc.Idle(n, v, start, lim, base, old, end, next)) -> Cc.Idle(n, E.Named(v, two, id), start, lim, base, old, end, next):
-  (((a1, a2), ((b1, b2), ((c1, c2), ((d1, d2), (e1, e2))))), (x, (z, (h17, (h19, (h21, (h23, (h25, h27)))))))) = h
+  (((a1, a2), ((b1, b2), ((c1, c2), ((d1, d2), (e1, e2))))), (x, (z, (h17, (h19, (h21, h25)))))) = h
   (((reg(v, two, id, 40n, Cd.Low8(start), sz, {==}, a1), reg(v, two, id, 41n, 0, sz, {==}, a2)), ((reg(v, two, id, 50n, Cd.Low8(lim), sz, {==}, b1), reg(v, two, id, 51n, 0, sz, {==}, b2)), ((reg(v, two, id, 54n, Cd.Low8(base), sz, {==}, c1), reg(v, two, id, 55n, 0, sz, {==}, c2)),
     ((reg(v, two, id, 42n, Cd.Low8(old), sz, {==}, d1), reg(v, two, id, 43n, 0, sz, {==}, d2)), (reg(v, two, id, 28n, Cd.Low8(end), sz, {==}, e1), reg(v, two, id, 29n, 0, sz, {==}, e2)))))),
-    (both(n, next, v, two, id, 15n, sz, {==}, {==}, {==}, x), (both(n, Nt.Wd.num{0n}, v, two, id, 22n, sz, {==}, {==}, {==}, z), (reg(v, two, id, 17n, 0, sz, {==}, h17), (reg(v, two, id, 19n, 0, sz, {==}, h19), (reg(v, two, id, 21n, 0, sz, {==}, h21), (reg(v, two, id, 23n, 0, sz, {==}, h23), (reg(v, two, id, 25n, 0, sz, {==}, h25), reg(v, two, id, 27n, 0, sz, {==}, h27)))))))))
+    (both(n, next, v, two, id, 15n, sz, {==}, {==}, {==}, x), (both(n, Nt.Wd.num{0n}, v, two, id, 22n, sz, {==}, {==}, {==}, z), (reg(v, two, id, 17n, 0, sz, {==}, h17), (reg(v, two, id, 19n, 0, sz, {==}, h19), (reg(v, two, id, 21n, 0, sz, {==}, h21), reg(v, two, id, 25n, 0, sz, {==}, h25)))))))
 
 def named.blank(+n: Lr.Nums, +v: Mm.Buffers, +next: Nt.Wd, +two: Nat, +id: Nat, +sz: Eb0.Sized(v, two), h: Fc.Blank(n, v, next)) -> Fc.Blank(n, E.Named(v, two, id), next):
   (x, (z, ((h17, (h19, (h21, (h23, (h25, h27))))), (h29, (h41, (h43, (h51, h55))))))) = h
@@ -169,7 +169,7 @@ def link.past(+two: Nat, +i: U32, +no: {U32.is_eq(i, G.At.own()) == False{} : Bo
   ne.if(U32.is_eq(J.Link.word(two, i), J.Link.word(two, G.At.own())), Gr.U(Sl.Slice.links(two)), i, G.At.own(), {==}, no)
 
 def cleaned.past(+two: Nat, +a: Nat, +b: Nat, +c: Nat, +f: {Nu.fits(Nm.n30(), Nat.add(128n, Sl.Slice.links(two))) == True{} : Bool}) -> Past(Be.Cleaned(a, b, c, Eb0.Rel(two)), J.Link.word(two, G.At.own())):
-  (Inr{reg.past(two, 26n, f, {==})}, (Inr{reg.past(two, 22n, f, {==})}, (Inr{reg.past(two, 24n, f, {==})}, (Inr{reg.past(two, 20n, f, {==})}, (Inr{reg.past(two, 56n, f, {==})}, (Inr{reg.past(two, 42n, f, {==})}, (Inr{link.past(two, 97, {==})}, (Inr{link.past(two, 96, {==})}, (Inr{reg.past(two, 18n, f, {==})}, (Inr{reg.past(two, 16n, f, {==})}, Unit{}))))))))))
+  (Inr{reg.past(two, 27n, f, {==})}, (Inr{reg.past(two, 26n, f, {==})}, (Inr{reg.past(two, 23n, f, {==})}, (Inr{reg.past(two, 22n, f, {==})}, (Inr{reg.past(two, 24n, f, {==})}, (Inr{reg.past(two, 20n, f, {==})}, (Inr{reg.past(two, 56n, f, {==})}, (Inr{reg.past(two, 42n, f, {==})}, (Inr{link.past(two, 97, {==})}, (Inr{link.past(two, 96, {==})}, (Inr{reg.past(two, 18n, f, {==})}, (Inr{reg.past(two, 16n, f, {==})}, Unit{}))))))))))))
 
 def ended.past(+two: Nat, +lo: U32, +pc: U32, +f: {Nu.fits(Nm.n30(), Nat.add(128n, Sl.Slice.links(two))) == True{} : Bool}) -> Past(Ag.Ended(lo, pc), J.Link.word(two, G.At.own())):
   (Inr{reg.past(two, 28n, f, {==})}, Unit{})
