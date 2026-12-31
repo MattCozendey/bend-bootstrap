@@ -274,3 +274,31 @@ CO='Md.Cfg.on{ws, w, b2, r}'
 POST[('ins_turns','ends.trap')]=swap(FA,('+on))))))), +fin','+on))))))), +fin'),('    May.free(1n,','    (May.free(1n,'),
  ('stop, {==}, (%on','stop, {==}, Kt.sure(Iq.Host(nr), 1n, '+CO+', most, stop, {==}, %on'),
  ('; fin))))))))))','; fin)))),\n    Kt.kept(Iq.Host(nr), j, c0, most, (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), j, c0, most), '+CO+', on) : May.Sound(_); {==})))))))))'))
+
+# The end of a dispatch asks as it should (Asks.fine of host/rule.bend): nz says it with no question open. A question to the host has it as the premise gap
+GAP=[('host_step',k) for k in ('host.serve.over','host.serve.woke','host.serve')]
+for m,k in GAP:
+    p=R[m][1][k]; j=args(p,p.index('('))[1]; p=p[:j]+', +gap: {Qr.Asks.of(Some{st}, Some{fp}, Some{x1}, Some{0}) == True{} : Bool}'+p[j:]
+    for _,c in GAP:
+        i=p.find('  '+c+'('); 
+        if i>0: j=args(p,i+2+len(c))[1]; p=p[:j]+', gap'+p[j:]
+    R[m][1][k]=p
+for k,p in R['grow'][1].items():
+    i=0
+    while True:
+        i=p.find('Hs.host.serve(',i)
+        if i<0: break
+        a,j=args(p,i+len('Hs.host.serve')); p=p[:j]+f', Qr.asked.pages({a[3]}, {a[9]}, nz, Qo.buf.asks(fl))'+p[j:]; i+=9
+    R['grow'][1][k]=p
+def overs(p):
+    'the last argument of each Qr.over'
+    i=0
+    while True:
+        i=p.find('Qr.over(',i)
+        if i<0: return p
+        a,j=args(p,i+7); _,c,m,left,pc,fp,alt,sp,two,acc,b,r,most,st,x,n,g,l,s0,i0,j0=a
+        e='nz' if st=='0' else '{==}' if st=='6' else f'Qr.asked.five({m}, {fp}, {st}, {x}, r5_4, gap)'
+        p=p[:j]+f', Qr.asked({m}, {fp}, {st}, {x}, {s0}, {i0}, {e})'+p[j:]
+        for v in (s0,i0,'nz' if st=='0' else 'r5_4'):
+            p=re.sub(r'(?<![\w.+])'+re.escape(v)+r': ','+'+v+': ',p); p=re.sub(r'\((\+\w+), '+re.escape(v)+r'\) = ',r'(\1, +'+v+') = ',p)
+        i=p.index('Qr.over(',i)+8

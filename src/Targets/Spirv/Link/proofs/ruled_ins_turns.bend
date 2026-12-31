@@ -9,12 +9,12 @@ import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/rule.bend as Sure
 import ../../Code/impl.bend as Cd
 import ./ruled_step.bend as Spq
+import ./contracts.bend as Ic
 import ./rel.bend as Re
 import ./frames.bend as Fr
 import ./block.bend as Bl
 import ./cells.bend as Ce
 import ./control.bend as Ct
-import ./session.bend as Ss
 import ./ins.bend as I
 import ./ruled_ins.bend as Iq
 import ./ins_hop.bend as H
@@ -103,11 +103,11 @@ def ends(+nr: Ck.Rule, a: Wk.Aim, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: 
       ends.trap(nr, ev, vs, v, b, ts, gs, hx, h)
 
 def follows.of(+nr: Ck.Rule, +nf: Nat, +ev: I.Env, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), h: Wkq.Walks(nr, nf, c, us, st, ev, Own.Begin(ev, vs, v, b, ts, gs))) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wkq.To(nr, a, Hq.HopRun(nr, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(nr, a, vs, v, b, ts, gs, ev))>:
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), @+a: Wk.Aim -> Wkq.To(nr, a, Hq.HopRun(nr, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(nr, a, vs, v, b, ts, gs, ev))>:
   (+oks, (ho, go)) = h
   (oks, (ho, +a => t => ends(nr, a, ev, vs, v, b, ts, gs, hx, go(a)(t))))
 
-def follows(+nr: Ck.Rule, +nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(),
+def follows(+nr: Ck.Rule, +nf: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(),
   +pe: I.Env.pe(ev, v), +e: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, h: H.Comes(f, us, ev, H.Low(), st, v, gs, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)))) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wkq.To(nr, a, Hq.HopRun(nr, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(nr, a, vs, v, b, ts, gs, ev))>:
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), @+a: Wk.Aim -> Wkq.To(nr, a, Hq.HopRun(nr, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(nr, a, vs, v, b, ts, gs, ev))>:
   follows.of(nr, nf, ev, hx, us, c, st, vs, v, b, ts, gs, Wkq.walk(nr, nf, ev, hm)(f)(us)(c)(st)(Own.Begin(ev, vs, v, b, ts, gs))(pe)(e)(h))

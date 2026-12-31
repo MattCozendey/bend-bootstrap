@@ -256,27 +256,27 @@ def Cases.has(n: Nat, +b: Bool, +hs: N.Halfs()) -> Sr.Cases(n, _ => K.P2({b == b
     case 0n: {==}
     case 1n+p: (r => ({==}, {==}), Cases.has(p, b, hs))
 
-def word.has(z: Bool, +w: Word(Nu.n32()), +d: Md.Cfg, +q: Ru.Rule, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, h: {Ru.Run.fine(Some{U32{w}}, q, d) == True{} : Bool}) -> {All.has(Run.push(Some{U32{w}}, d), q) == True{} : Bool}:
+def word.has(z: Bool, +k: Bool, +w: Word(Nu.n32()), +d: Md.Cfg, +q: Ru.Rule, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, h: {Ru.Run.fine(Some{U32{w}}, k, q, d) == True{} : Bool}) -> {All.has(Run.push(Some{U32{w}}, d), q) == True{} : Bool}:
   match z:
     case True{}:
       %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : {All.has(Run.push(Some{U32{_}}, d), q) == True{} : Bool}
       {==}
     case False{}:
-      +s = Sr.lowest(Nu.n32(), x => K.P2({Ru.Run.fine(Some{U32{x}}, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{x}}, d) == Cfg.half(d) : N.Halfs()}), w, e, Cases.has(Nu.n32(), Ru.Cfg.fine(q, d), Cfg.half(d)))
-      %Equal.sym(N.Halfs(), Run.push(Some{U32{w}}, d), Cfg.half(d), K.p2.snd({Ru.Run.fine(Some{U32{w}}, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, s)) : {All.has(_, q) == True{} : Bool}
-      cfg.has(d, q, (%K.p2.fst({Ru.Run.fine(Some{U32{w}}, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, s) : {_ == True{} : Bool}; h))
+      +s = Sr.lowest(Nu.n32(), x => K.P2({Ru.Run.fine(Some{U32{x}}, k, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{x}}, d) == Cfg.half(d) : N.Halfs()}), w, e, Cases.has(Nu.n32(), Ru.Cfg.fine(q, d), Cfg.half(d)))
+      %Equal.sym(N.Halfs(), Run.push(Some{U32{w}}, d), Cfg.half(d), K.p2.snd({Ru.Run.fine(Some{U32{w}}, k, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, s)) : {All.has(_, q) == True{} : Bool}
+      cfg.has(d, q, (%K.p2.fst({Ru.Run.fine(Some{U32{w}}, k, q, d) == Ru.Cfg.fine(q, d) : Bool}, {Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, s) : {_ == True{} : Bool}; h))
 
-def run.has(x: Maybe<&2, U32>, +d: Md.Cfg, +q: Ru.Rule, h: {Ru.Run.fine(x, q, d) == True{} : Bool}) -> {All.has(Run.push(x, d), q) == True{} : Bool}:
+def run.has(x: Maybe<&2, U32>, +k: Bool, +d: Md.Cfg, +q: Ru.Rule, h: {Ru.Run.fine(x, k, q, d) == True{} : Bool}) -> {All.has(Run.push(x, d), q) == True{} : Bool}:
   match x:
     case Some{U32{+w}}:
-      word.has(Sr.Zero(Nu.n32(), w), w, d, q, {==}, h)
+      word.has(Sr.Zero(Nu.n32(), w), k, w, d, q, {==}, h)
     case None{}:
       {==}
 
 def push.has(c: Md.Cfg, +d: Md.Cfg, +q: Ru.Rule, h: {Ru.Guard(q, c, d) == True{} : Bool}) -> {All.has(Cfg.push(c, d), q) == True{} : Bool}:
   match c:
-    case Md.Cfg.on{+vs, _, _, _}:
-      run.has(Me.At(U32, vs, 0, 0), d, q, h)
+    case Md.Cfg.on{+vs, +m, _, _}:
+      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), d, q, h)
     case Md.Cfg.end{_}:
       {==}
     case Md.Cfg.bad{}:
