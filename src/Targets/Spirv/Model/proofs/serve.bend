@@ -291,7 +291,7 @@ def input(+live: H.Live, +m0: MB(), +w: Sh.Spirv.Window, +h: S.Spirv.Host, +bs: 
     case Con{+xs, +rest}:
       input.if(S.Spirv.input.fits(List.length(&2, Word(8n), xs)), live, m0, w, h, bs, a, n, order, rounds, grows, xs, rest, reqs, {==}, ask, g, hw)
 
-# LEMMA: each status. The model has one case for all numbers past 6. Here each has its case by its lowest bit past the first three, since the checker does not split a number by itself
+# LEMMA: each status. The model has one case for all numbers past 7. Here each has its case by its lowest bit past the first three, since the checker does not split a number by itself
 def serve(s: U32, +live: H.Live, +m0: MB(), +w: Sh.Spirv.Window, +h: S.Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +rounds: Gu.Rounds(), +grows: Gu.Grows(), +ins: Gu.Bss(), +reqs: Gu.Bss(), +hm: Pg.Low(S.Spirv.Host.most(h)), +ask: Asks(live, s, a, n, ins),
   g: Up.Ups(live, m0, Mm.Buffers.at(bs, 1)), hw: Win(live, w)) -> Fine(live, m0, Next(w, s, a, n, ins), S.Spirv.serve(s, h, bs, a, n, order, rounds, grows, ins, reqs)):
   match s:
@@ -317,7 +317,9 @@ def serve(s: U32, +live: H.Live, +m0: MB(), +w: Sh.Spirv.Window, +h: S.Spirv.Hos
     case 6:
       Unit{}
     case 7:
-      Unit{}
+      +cs = S.Spirv.with_control(bs, 4, S.Spirv.ready(rounds))
+      dispatch(live, m0, Next(w, 7, a, n, ins), h, cs, order, rounds, grows, ins, reqs,
+        (%Equal.sym(MB(), Mm.Buffers.at(cs, 1), Mm.Buffers.at(bs, 1), control(bs, 4, S.Spirv.ready(rounds))) : Up.Ups(live, m0, _); g), next.old(live, w, 7, a, n, ins, {==}, hw))
     case U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, _}}}}}:
       Unit{}
     case U32{WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, _}}}}}}:
