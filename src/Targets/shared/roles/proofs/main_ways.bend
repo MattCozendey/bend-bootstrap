@@ -63,14 +63,14 @@ def goes.give(r: St.Role, +run: Ro.Run, p: St.Place, +v: Fl.Val, +fr: Fl.Frame, 
   Sb.Main.goes(r, run, t, At.far(p, i), big, n, z):
   match r p g mr:
     case St.Role{+x, +gs, +b, +s, +cs, +q} St.Place{+t1, +m1, +k1, +j1, +us, +asked} Tuple{+o, Tuple{+ws, Tuple{+h, Tuple{+e, Tuple{+runs, _}}}}} mr:
-      (St.Place{t1, m1, k1, j1, us, asked}, (St.Now.give{v}, (Con{St.Row{fr, None{}}, rest}, (o, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 5n, lt), (runs, mr)))))))))))
+      (St.Place{t1, m1, k1, j1, us, asked}, (St.Now.give{v}, (Con{St.Row{fr, None{}}, rest}, (o, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 5n, lt), (runs, (Unit{}, mr))))))))))))
 
 # the call c goes on
-def goes.call(r: St.Role, +run: Ro.Run, p: St.Place, +c: Ss.Call, +rs: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 2n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u), g: Mr.Main.goes(r, run, p, St.Now.call{c}, rs, t, u, z), mr: Th.Mines.right(run, St.Rows.mines(rs))) ->
+def goes.call(r: St.Role, +run: Ro.Run, p: St.Place, +c: Ss.Call, +rs: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 2n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u), g: Mr.Main.goes(r, run, p, St.Now.call{c}, rs, t, u, z), +pl: Sb.Now.is_placed(St.Now.call{c}, rs), mr: Th.Mines.right(run, St.Rows.mines(rs))) ->
   Sb.Main.goes(r, run, t, At.far(p, i), big, n, z):
   match r p g mr:
     case St.Role{+x, +gs, +b, +s, +cs, +q} St.Place{+t1, +m1, +k1, +j1, +us, +asked} Tuple{+o, Tuple{+ws, Tuple{+h, Tuple{+e, Tuple{+runs, _}}}}} mr:
-      (St.Place{t1, m1, k1, j1, us, asked}, (St.Now.call{c}, (rs, (o, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 2n, lt), (runs, mr)))))))))))
+      (St.Place{t1, m1, k1, j1, us, asked}, (St.Now.call{c}, (rs, (o, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 2n, lt), (runs, (pl, mr))))))))))))
 
 # the cut of fr goes on, with the value y of its offer
 def goes.cut(r: St.Role, +run: Ro.Run, p: St.Place, +v: Fl.Val, +y: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +rest: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 5n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u),

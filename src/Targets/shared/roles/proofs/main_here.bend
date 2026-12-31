@@ -9,7 +9,7 @@ import ../../../Pair/role.bend as Ro
 import ../../../Wasm/tuning.bend as Tune
 import ./state.bend as Sa
 import ./steps.bend as Sp
-import ./main_law.bend as Ml
+import ./main_ways.bend as Ml
 import ./ends_law.bend as En
 
 def Bound() -> Sp.Bounds(~Tune.limits()):

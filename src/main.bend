@@ -187,6 +187,8 @@ import ./Targets/shared/roles/proofs/helper_step.bend as RolesHelperStep
 import ./Targets/shared/roles/proofs/next_law.bend as RolesNextLaw
 import ./Targets/shared/roles/proofs/work_blocks.bend as RolesWorkBlocks
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
+import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
+import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
@@ -273,8 +275,6 @@ import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
 import ./Targets/shared/roles/proofs/main_step.bend as MainStepP
 import ./Targets/Wasm/proofs/role_module.bend as RoleWasmProof
-import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
-import ./Targets/Spirv/proofs/role_try.bend as RoleSpirvProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
