@@ -152,6 +152,8 @@ import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
 import ./Targets/shared/roles/proofs/collect_talk.bend as RolesCollectTalk
 import ./Targets/shared/roles/proofs/collect_site.bend as RolesCollectSite
 import ./Targets/shared/roles/proofs/collect_here.bend as RolesCollectSiteHere
+import ./Targets/shared/roles/proofs/asks_role.bend as RolesAsks
+import ./Targets/shared/roles/proofs/alloc_any.bend as RolesAllocAny
 import ./Targets/shared/roles/proofs/collect_laid.bend as RolesCollectLaid
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
 import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
@@ -170,6 +172,8 @@ import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
 import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
 import ./Targets/shared/roles/proofs/done_law.bend as RolesDoneLaw
+import ./Targets/shared/roles/proofs/enter_main.bend as RolesEnterMain
+import ./Targets/shared/roles/proofs/run_pages.bend as RolesRunPages
 import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
 import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
 import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
