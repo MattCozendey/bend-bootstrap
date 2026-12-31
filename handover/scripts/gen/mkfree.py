@@ -48,8 +48,22 @@ def with(+q: St.Mid, {Z4}) -> St.Mid:
   St.Mid{{St.Mid.d(q), St.Mid.g(q), St.Mid.h(q), zs, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}}
 
 # after a step: the link is fine, and so much changed for the talks
+# b: a call that is done can have a new value
+def Thens(+b: Bool, +l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us()) -> Data:
+  K.P2(St.Fine(m, q, cs, p, o), Tc.Turns(b, l, m, cut, done))
+
 def Then(+l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us()) -> Data:
-  K.P2(St.Fine(m, q, cs, p, o), Tc.Turn(l, m, cut, done))
+  Thens(False{{}}, l, m, q, cs, p, o, cut, done)
+
+def thens.fine(-b: Bool, +l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us(), h: Thens(b, l, m, q, cs, p, o, cut, done)) -> St.Fine(m, q, cs, p, o):
+  match h:
+    case Tuple{{f, _}}:
+      f
+
+def thens.turn(+b: Bool, +l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us(), h: Thens(b, l, m, q, cs, p, o, cut, done)) -> Tc.Turns(b, l, m, cut, done):
+  match h:
+    case Tuple{{_, t}}:
+      t
 
 def then.fine(+l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us(), h: Then(l, m, q, cs, p, o, cut, done)) -> St.Fine(m, q, cs, p, o):
   match h:
@@ -254,7 +268,7 @@ def none.goal(q: Tc.Four, +k: U32) -> Data:
 def none.each(+q: Tc.Four, +hs: none.know(q), +k: U32) -> none.goal(q, k):
   match q hs:
     case Tc.Four{+l, _, +cs, _} Tuple{+hs, +hn}:
-      Tuple{{==}, Tuple{Equal.sym(Maybe<&2, Tc.Has>, Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)), Tc.has(l, k), Ev.out(j => {Tb.pick(Tc.Has, I.has(cs, j), None{}, Tc.has(l, j)) == Tc.has(l, j) : Maybe<&2, Tc.Has>}, hs, k)), Tuple{Ev.out(j => Tc.Gone(Tc.Has, I.has(cs, j), Tc.new(l, j), Tc.new(l, j)), hn, k), Tc.less.of(Tc.Val, I.has(cs, k), Tc.val(l, k), Tc.val(l, k), Tc.few.same(Tc.Val, Tc.val(l, k)))}}}
+      Tuple{{==}, Tuple{Equal.sym(Maybe<&2, Tc.Has>, Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)), Tc.has(l, k), Ev.out(j => {Tb.pick(Tc.Has, I.has(cs, j), None{}, Tc.has(l, j)) == Tc.has(l, j) : Maybe<&2, Tc.Has>}, hs, k)), Tuple{Ev.out(j => Tc.Gone(Tc.Has, I.has(cs, j), Tc.new(l, j), Tc.new(l, j)), hn, k), Tc.few.same(Tc.Val, Tc.val(l, k))}}}
 
 type First is Data:
   First{l: L.Link, c: U32}
@@ -353,11 +367,16 @@ def free.{k}(+l: L.Link, +q: St.Mid, +c: U32, {Z4}, {RECT}, +is_open: Bool, +w0:
   +g = {{Tuple{{{al}.free_{k}({PRE()}, {REC}, is_open, w0, ans, parts, away, {LS()}, h, old),
     Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, o, Rs.rest.work(m, w0, c, St.Mid.h(q), p, o, Rs.rest.put(l, St.Mid.h(q), c, {x}, {YN}, p, o, p, o, h, {{==}}, Rs.fits.of(l, St.Mid.h(q), p, o, c, {x}, h, r),
       Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r)))}} : {FI('b','Con{c, zs}')}}}
-  +t = {{Tc.turn.then(l, j, b, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.then(l, m, j, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, True{{}}, l, c, {x}, {YN}, h, St.turn.opn(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {hs}, {{==}}, Unit{{}}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{{}}, [c])}}
+  +t = {{Tc.turn.then(l, j, b, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.then(l, m, j, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, True{{}}, l, c, {x}, {YN}, h, St.turn.opn(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {hs}, {{==}}, Tc.val.runs(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, parts, away)), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{{}}, [c])}}
   +hr = {{or.true(Bool.not({DUE('b')}), {XF('b','Con{c, zs}')}, Equal.trans(Bool, I.of(b, c, {QX}), I.of(l, c, {QX}), True{{}}, root.free(l, c, {x}, {YN}, w0, root, rs, h, {{==}}), rooted(l, q, c, zs, rs, os, ps, {x}, h, old))) : {HR('b')}}}
   then.more(l, b, L.Link.tidy(b, c), {MW()}, p, o, Nil{{}}, [c], t, tidy.one(I.call(b, c), b, q, c, zs, rs, os, ps, p, o, {{==}}, g, hr))
 '''
 o+=f'''
+def thens.more(+b0: Bool, +l: L.Link, +a: L.Link, +m: L.Link, +q: St.Mid, -p: Nat, -o: Nat, +cut: L.Us(), +done: L.Us(), t: Tc.Turns(b0, l, a, cut, done), g: Then(a, m, q, Nil{{}}, p, o, {N2})) -> Thens(b0, l, m, q, Nil{{}}, p, o, cut, done):
+  match g:
+    case Tuple{{f, u}}:
+      Tuple{{f, Tc.turns.then(b0, l, a, m, cut, done, Nil{{}}, Nil{{}}, t, Tc.turn.weak(b0, a, m, Nil{{}}, Nil{{}}, u))}}
+
 def then.more(+l: L.Link, +a: L.Link, +m: L.Link, +q: St.Mid, -p: Nat, -o: Nat, +cut: L.Us(), +done: L.Us(), t: Tc.Turn(l, a, cut, done), g: Then(a, m, q, Nil{{}}, p, o, {N2})) -> Then(l, m, q, Nil{{}}, p, o, cut, done):
   match g:
     case Tuple{{f, u}}:

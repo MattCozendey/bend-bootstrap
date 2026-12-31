@@ -317,7 +317,7 @@ def seen.move(+v: L.View, +n: U32, +t: U32, +r: {JS}, +h: So(Cu.seen(v, n)), g: 
 # the jobs of one node: its children, and then the node
 def open.jobs(+l: L.Link, +v: L.View, +a: I.Ranks(), +n: U32, +y: L.Shape, +r: {JS}, +e: {{I.shape(l, n) == Some{{y}} : Maybe<&2, L.Shape>}}, +hs: So(Bool.not(Cu.seen(v, n))), hn: Cu.Nodes(L.Shape.kids(y), l),
   +ho: Ev.Every(k => So(Tt.so(I.has(L.Shape.kids(y), k), I.g.less(a, k, n)))), g: Cu.Jobs(r, l, v, a, [n])) -> Cu.Jobs(L.Jobs.visit(L.Shape.kids(y), Con{{L.Job.emit{{n, y}}, r}}), l, v, a, Nil{{}}):
-  +z = {{Kids{{l, St.Mid{{Tr.Tree.none{{}}, Tr.Tree.none{{}}, Re.Held{{Tr.Tree.none{{}}, Nil{{}}}}, Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, None{{}}, None{{}}}}, Nil{{}}, n, y, a, v, Nil{{}}}} : Kids}}
+  +z = {{Kids{{l, St.Mid{{Tr.Tree.none{{}}, Tr.Tree.none{{}}, Re.Held{{Tr.Tree.none{{}}, Nil{{}}}}, Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, None{{}}, I.Due{{None{{}}, None{{}}}}}}, Nil{{}}, n, y, a, v, Nil{{}}}} : Kids}}
   +zs = {{Cu.back(L.Shape.kids(y), Nil{{}}) : L.Us()}}
   Cu.visits(L.Shape.kids(y), Con{{L.Job.emit{{n, y}}, r}}, l, v, a, Nil{{}}, hn, Tuple{{Tuple{{e, Tuple{{hs, Ev.in(~Kids, ~wait.know, ~wait.goal, ~wait.each, z, ho)}}}},
     Cu.jobs.over(r, l, v, v, a, [n], Con{{n, zs}}, n, Ev.in(~Cu.Shift, ~Cu.open.know, ~Cu.open.goal, ~Cu.open.each, Cu.Shift{{v, v, a, [n], zs, n, 0, Nil{{}}, 0}}, Ev.in(~Kids, ~wait.know, ~old.goal, ~old.each, z, ho)), g)}})

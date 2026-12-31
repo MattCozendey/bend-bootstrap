@@ -33,7 +33,7 @@ ATOMS={
  'Of':('ld','I.d.offer({0}, {1}, {2})'),'Avok':('ld','I.d.answer({0}, {1}, {2})'),
  'It':('d','I.d.item({0}, {1})'),'Vl':('d','I.d.value({0}, {1})'),
  # what is allowed for a while
- 'Xs':('x','I.x.stops({0}, {1})'),'Xt':('x','I.x.tidies({0}, {1})'),'Xr':('lx','I.x.freed({0}, {1}, {2})'),'Xp':('x','I.x.parts({0}, {1})'),'Xo':('x','I.x.over({0}, {1})'),'Xd':('x','I.x.dies({0}, {1})'),'Xf':('x','I.x.is_freed({0}, {1})'),'Xa':('x','I.x.outs({0}, {1})'),'Xb':('x','I.x.bares({0}, {1})'),
+ 'Xs':('x','I.x.stops({0}, {1})'),'Xt':('x','I.x.tidies({0}, {1})'),'Xr':('lx','I.x.freed({0}, {1}, {2})'),'Xp':('x','I.x.parts({0}, {1})'),'Xo':('x','I.x.over({0}, {1})'),'Xd':('x','I.x.dies({0}, {1})'),'Ra':('x','I.x.row_a({0}, {1}, {2})'),'Rs':('x','I.x.row_s({0}, {1}, {2})'),'Rc':('x','I.x.row_c({0}, {1}, {2})'),'Rf':('x','I.x.row_f({0}, {1}, {2})'),'Xf':('x','I.x.is_freed({0}, {1})'),'Xa':('x','I.x.outs({0}, {1})'),'Xb':('x','I.x.bares({0}, {1})'),
   'Lw':('g','I.g.less({0}, {1}, {2})'),
  'E':('','U32.is_eq({0}, {1})'),'W':('','L.Who.is_same({0}, {1})'),
 }
@@ -59,10 +59,10 @@ CL=[
  ('parts','what a call lists is open, and a part of it',so(a('Pt',c,k),an(O(k),a('U',k,c)))),
  ('away','a root lists the calls that the outside has',so(P(c),same(a('Aw',c,k),an(a('R',k,c),wth(k,'out'))))),
  ('root','the outside has parts only of its open calls',so(an(a('R',c,k),wth(c,'out')),an(O(k),a('F',k,'out')))),
- ('submit','v will hear of a new call',so(an(a('N',c,v),no(a('Xd',v))),a('Qs',v,c))),
- ('cancel','v will hear that nobody needs the call',so(an(a('S',c,v),no(a('Xd',v))),a('Qc',v,c))),
- ('heard','v will hear the answer',so(an(O(c),a('F',c,v),no(a('An',c)),no(a('Xd',v))),a('Qa',v,c))),
- ('first','an answer that v waits for by its name comes first',so(an(no(a('Rn',v)),no(a('Xo',v)),no(a('Xd',v)),O(c),a('F',c,v),no(a('An',c)),a('Aws',v,c)),a('Fs',v,c))),
+ ('submit','v will hear of a new call',so(an(a('N',c,v),no(a('Xd',v))),orr(a('Qs',v,c),a('Rs',v,c)))),
+ ('cancel','v will hear that nobody needs the call',so(an(a('S',c,v),no(a('Xd',v))),orr(a('Qc',v,c),a('Rc',v,c)))),
+ ('heard','v will hear the answer',so(an(O(c),a('F',c,v),no(a('An',c)),no(a('Xd',v))),orr(a('Qa',v,c),a('Ra',v,c)))),
+ ('first','an answer that v waits for by its name comes first',so(an(no(a('Rn',v)),no(a('Xo',v)),no(a('Xd',v)),O(c),a('F',c,v),no(a('An',c)),a('Aws',v,c)),orr(a('Fs',v,c),a('Rf',v,c)))),
  ('near','an offer that the other role has is near',so(an(no(a('W',v,'out')),no(a('Xd',v)),O(c),a('F',c,v),a('An',c),a('Nr0',c)),a('Nr',v,c))),
  ('goes','an open offer without an answer is with somebody',so(an(O(c),a('An',c)),orr(a('G',c),a('Xt',c),a('Xr',c)))),
  ('stopped','a part of a call that nobody needs has its answer',so(an(O(c),a('U',c,k),a('Sp',k)),orr(no(a('An',c)),a('Xs',c),a('Xp',c)))),

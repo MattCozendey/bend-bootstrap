@@ -5,6 +5,7 @@ KP='Tr.Tree.keys(~Unit, parts)'
 MQ=MW(ps='Nil{}'); QB='Fr.with(Ov.barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{})'
 RT=RECT
 HP='Bool.not(I.c.has(l, c))'
+THS=lambda b,*x,**k: TH(*x,**k).replace('Fr.Then(','Fr.Thens('+b+', ',1)
 o='''# All calls of a role that ended
 # ==============================
 #
@@ -160,13 +161,13 @@ o+=head('new',xn,'+w0: L.Who, ','')+f'''  +ha = {{edited(l, c, {xn}, hx) : {HX(y
 def en(k,x,extra,args,hyp,hargs):
     return f'''
 def ended.{k}({common_}, {extra}+ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +a: L.Answer, +p: Nat, +hx: {HX(x)}, {hyp}+g: En.Good(a, St.Mid.d(q), l), +f: {FI('l',ps='Nil{}')}) ->
-  {TH('l','L.Link.ended(l, c, a)',MQ,'Nil{}','[c]')}:
+  {THS('En.valued(a)','l','L.Link.ended(l, c, a)',MQ,'Nil{}','[c]')}:
   +m = {{light({x}, l, c) : L.Link}}
   +r = {{light.{k}(l, q, c, zs, {REC}, is_open, {args}ans, parts, away, p, hx, {hargs}f) : {OVR('m')}}}
   +t = {{Fr.then.turn(l, m, {QB}, Nil{{}}, p, 0n, Nil{{}}, [c], Ov.over.is(l, m, {QB}, p, Nil{{}}, c, r)) : Tc.Turn(l, m, Nil{{}}, [c])}}
-  %Equal.sym(Maybe<&2, L.Call>, I.call(l, c), Some{{{x}}}, hx) : {TH('l','L.Link.tidy(L.Link.answer(Ov.over.of(St.read(_), l, c), c, a), c)',MQ,'Nil{}','[c]')}
+  %Equal.sym(Maybe<&2, L.Call>, I.call(l, c), Some{{{x}}}, hx) : {THS('En.valued(a)','l','L.Link.tidy(L.Link.answer(Ov.over.of(St.read(_), l, c), c, a), c)',MQ,'Nil{}','[c]')}
   %Equal.sym(L.Us(), {KP}, Nil{{}}, parts.nil(l, q, c, zs, {x}, Fr.fine.spots(l, {MQ}, Nil{{}}, p, 0n, f), hx, {{==}}, Ov.fit.parts(parts, away, Rs.fits.of(l, St.Mid.h(q), p, 0n, c, {x}, hx, Fr.fine.rest(l, {MQ}, Nil{{}}, p, 0n, f))))) :
-    {TH('l','L.Link.tidy(L.Link.answer(L.Link.free(L.Link.close_all(_, L.Link.edit(l, c, y => L.Call.with_parts(y, Tr.Tree.none{}))), c), c, a), c)',MQ,'Nil{}','[c]')}
+    {THS('En.valued(a)','l','L.Link.tidy(L.Link.answer(L.Link.free(L.Link.close_all(_, L.Link.edit(l, c, y => L.Call.with_parts(y, Tr.Tree.none{}))), c), c, a), c)',MQ,'Nil{}','[c]')}
   En.ended.then(l, m, q, c, zs, a, p, Nil{{}}, t, Ov.over.idle(l, m, {QB}, p, Nil{{}}, c, r), En.good.on(a, St.Mid.d(q), l, m, Nil{{}}, [c], t, g), En.unbarred(m, q, c, zs, p, Fr.then.fine(l, m, {QB}, Nil{{}}, p, 0n, Nil{{}}, [c], Ov.over.is(l, m, {QB}, p, Nil{{}}, c, r))))
 '''
 o+=en('none',xz,'','','','')+en('new',xn,'+w0: L.Who, ','w0, ','','')

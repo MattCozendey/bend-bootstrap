@@ -217,7 +217,7 @@ def leave.{k}(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), {RECT}, +is_open: Bo
           Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, 0n, Rs.rest.work(m, w0, c, St.Mid.h(q), p, 0n, Rs.rest.put(l, St.Mid.h(q), c, {x}, {YN}, p, 0n, p, 0n, h, {{==}}, Rs.fits.of(l, St.Mid.h(q), p, 0n, c, {x}, h, r),
             Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, 0n), r)))}},
         Tc.turn.then(l, j, L.Link.back(j, w0, root, c), Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.then(l, m, j, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, True{{}}, l, c, {x}, {YN}, h,
-          St.turn.opn(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {{==}}, {{==}}, Unit{{}}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c))}}
+          St.turn.opn(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {{==}}, {{==}}, Tc.val.runs(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, parts, away)), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c))}}
 """
 o+=f"""
 # somebody has the call c

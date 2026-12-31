@@ -102,7 +102,7 @@ checks=f'''def check(+ks: Us(), +cs: Us(), +e: E) -> U32:
   or2(loc(ks, E.link(e), E.items(e), I.X.none()), _ => {chain(chk)})
 
 def check.ops(+w: L.Who, +ks: Us(), +cs: Us(), +e: E) -> U32:
-  or2(loc(ks, E.link(e), E.items(e), I.X{{Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Some{{w}}, None{{}}}}), _ => {chain(chk[:nops])})
+  or2(loc(ks, E.link(e), E.items(e), I.X{{Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Some{{w}}, I.Due{{None{{}}, None{{}}}}}}), _ => {chain(chk[:nops])})
 
 '''
 rest=s[D:]

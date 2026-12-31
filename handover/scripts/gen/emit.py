@@ -92,7 +92,7 @@ class Oper:
         for i in range(1,s.n+1): o+=f"\ndef {s.name}.s{i}({s.sparams}) -> L.Link:\n  {s.stages[i-1].text(s.T(i-1))}\n"
         return o
     def X(s,i): return s.xt[1] if i==s.n and s.n else s.xt[0] if s.n else (s.xt[i] if i<2 else s.xt[1])
-XX=['Xs','Xt','Xp','Xo','Xd','Xf','Xa','Xb']
+XX=['Xs','Xt','Xp','Xo','Xd','Xf','Xa','Xb','Ra','Rs','Rc','Rf']
 def last(op): return str(max(op.n,1))
 def lift(op,f):
     """facts of an atom that is not of state 0"""

@@ -17,7 +17,7 @@ def runs_(n): # none new at stop
     for q,m in(('N','new'),('A','at'),('S','stop')): d[q]=(lambda v:W('w0',v)) if m==n else (lambda v:F)
     d['Z']=lambda:T if n=='none' else F; d['G']=lambda:T if n in('new','at') else F; d['Sp']=lambda:T if n=='stop' else F
     return d
-def common(X,extra=''): return f"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +e: U32, {extra}+cs: L.Us(), +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +bs: L.Us(), +ov: Maybe<&2, L.Who>, +di: Maybe<&2, L.Who>"
+def common(X,extra=''): return f"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +e: U32, {extra}+cs: L.Us(), +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +bs: L.Us(), +ov: Maybe<&2, L.Who>, +di: I.Due"
 def P(op): return f"{op.params}"
 def mk(name,params,xx,xt_,stages,at,pre,hyps,**k):
     old=f"+old: W.Spots(y => I.Local(l, d, g, {xt_[0]}, y))"
@@ -92,7 +92,7 @@ C2=lambda n,*x:('s','',n)+x
 def has_no(n,xs): return (['j'],so(C(n),no(C(xs+'0','j'))),f"Ed.nil.no({xs}, {{j}})")
 def L_(x): return 'L.Who.%s{}'%x
 BASE_="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +e: U32, "
-LISTS="+cs: L.Us(), +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +bs: L.Us(), +ov: Maybe<&2, L.Who>, +di: Maybe<&2, L.Who>"
+LISTS="+cs: L.Us(), +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +bs: L.Us(), +ov: Maybe<&2, L.Who>, +di: I.Due"
 def flat(name,old,new,pre,hyps,extra='',rec=False,**k):
     """the same link, other lists. rec: with the record of the call e"""
     k.setdefault('consts',['e'])
@@ -250,8 +250,8 @@ def ending():
     return step_at(st,late)
 par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS
 dx=lambda di:f"I.X{{Nil{{}}, zs, rs, os, ps, bs, ov, {di}}}"
-add(Oper('dies',par.replace(', +di: Maybe<&2, L.Who>','')+f", +old: W.Spots(y => I.Local(l, d, g, {dx('None{}')}, y)), +hw: {{Bool.not(L.Who.is_same(w0, L.Who.out{{}})) == True{{}} : Bool}}",[],[ending()],{},[([],no(W('w0','out')),'hw')],
- xx='',xt=(dx('None{}'),dx('Some{w0}')),sparams="+l: L.Link, +w0: L.Who",sargs="l, w0",ctx=CT,consts=['w0'],xold={'Xs':lambda A,j:F,'Xd':lambda A,v:F},xch={'Xd':lambda A,v:(W('w0',v),'{==}')}))
+add(Oper('dies',par.replace(', +di: I.Due','')+f", +old: W.Spots(y => I.Local(l, d, g, {dx('I.Due{None{}, None{}}')}, y)), +hw: {{Bool.not(L.Who.is_same(w0, L.Who.out{{}})) == True{{}} : Bool}}",[],[ending()],{},[([],no(W('w0','out')),'hw')],
+ xx='',xt=(dx('I.Due{None{}, None{}}'),dx('I.Due{Some{w0}, None{}}')),sparams="+l: L.Link, +w0: L.Who",sargs="l, w0",ctx=CT,consts=['w0'],xold={'Xs':lambda A,j:F,'Xd':lambda A,v:F,**{n:(lambda A,v,j:F) for n in ('Ra','Rs','Rc','Rf')}},xch={'Xd':lambda A,v:(W('w0',v),'{==}')}))
 def bury():
     st=Step('bury','n1, sh',lambda p:f"Un.buried({p}, n1, sh)",{})
     def late(op):
@@ -302,9 +302,59 @@ add(Oper('take',par+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hc: Vw
  xx='',xt=(xt(),xt()),sparams="+l: L.Link, +w0: L.Who, +v1: L.View",sargs="l, w0, v1",ctx=CT,consts=['w0','n1','k1'],xold={}))
 # a side that has nothing more is dead
 par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS
-add(Oper('gone',par.replace(', +di: Maybe<&2, L.Who>','')+f", +old: W.Spots(y => I.Local(l, d, g, {dx('Some{w0}')}, y)), +he: Em.Bare(l, w0)",[],[],{},
+add(Oper('gone',par.replace(', +di: I.Due','')+f", +old: W.Spots(y => I.Local(l, d, g, {dx('I.Due{Some{w0}, None{}}')}, y)), +he: Em.Bare(l, w0)",[],[],{},
  [(['c','k'],an(no(a('Ce','w0','c','k')),no(a('Ky','w0','c','k')),no(an(a('O','c'),a('F','c','w0'))),no(a('Wk','w0','c')),no(a('Rn','w0'))),"Ge.spot(y => Em.Bare.at(l, w0, y), he, L.Who.one{}, {c}, {k}, 0)")],
- xx='',xt=(dx('Some{w0}'),dx('None{}')),sparams="+l: L.Link, +w0: L.Who",sargs="l, w0",ctx=CT,consts=['w0'],xold={'Xs':lambda A,j:F,'Xd':lambda A,v:W('w0',v)},xch={'Xd':lambda A,v:(F,'{==}')}))
+ xx='',xt=(dx('I.Due{Some{w0}, None{}}'),dx('I.Due{None{}, None{}}')),sparams="+l: L.Link, +w0: L.Who",sargs="l, w0",ctx=CT,consts=['w0'],xold={'Xs':lambda A,j:F,'Xd':lambda A,v:W('w0',v),**{n:(lambda A,v,j:F) for n in ('Ra','Rs','Rc','Rf')}},xch={'Xd':lambda A,v:(F,'{==}')}))
+# ---- the row that the side w0 gets
+RP="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, +e: U32, +qa: L.Us(), +qs: L.Us(), +qc: L.Us(), +qf: L.Us(), "+LISTS.replace(', +di: I.Due','')
+CR={'qa0':'I.has(qa, {0})','qs0':'I.has(qs, {0})','qc0':'I.has(qc, {0})','qf0':'I.has(qf, {0})'}
+def xr(qa='qa',qs='qs',qc='qc',qf='qf',ov='ov',row=True): 
+    r=f"Some{{I.Row{{w0, {qa}, {qs}, {qc}, {qf}}}}}" if row else 'None{}'
+    return f"I.X{{cs, zs, rs, os, ps, bs, {ov}, I.Due{{None{{}}, {r}}}}}"
+def rows(more=None,off=False):
+    d={'Xd':lambda A,v:F}
+    for n,q in (('Ra','qa'),('Rs','qs'),('Rc','qc'),('Rf','qf')):
+        d[n]=(lambda n,q:(lambda A,v,j:F if off else an(W('w0',v),orr(E(e,j),C2(q+'0',j)) if q==more else C2(q+'0',j))))(n,q)
+    return d
+pfy=lambda d:{k:(lambda f:(lambda A,*x:(f(A,*x),'{==}')))(f) for k,f in d.items()}
+def rowop(name,q,cond,hyp_):
+    old,newx=xr(**{q:'Con{e, %s}'%q}),xr()
+    add(Oper(name,RP+f", +old: W.Spots(y => I.Local(l, d, g, {old}, y)), "+hyp_,[],[],{},[([],cond,'ha')],xx='',xt=(old,newx),sparams='+l: L.Link',sargs='l',ctx=dict(CT,**CR),consts=['e','w0'],xold=rows(q),xch=pfy(rows())))
+rowop('row_a','qa',no(an(a('O',e),a('F',e,'w0'),no(a('An',e)))),hb('ha','Bool.not(I.c.open(l, e) && (I.c.from(l, e, w0) && Bool.not(I.c.silent(l, e))))'))
+rowop('row_s','qs',no(a('N',e,'w0')),hb('ha','Bool.not(I.c.new(l, e, w0))'))
+rowop('row_c','qc',no(a('S',e,'w0')),hb('ha','Bool.not(I.c.stop(l, e, w0))'))
+XF_=xr(qf='Con{e, qf}')
+rowop('row_f','qf',orr(a('Xo','w0'),no(an(a('O',e),a('F',e,'w0'),no(a('An',e)),a('Aws','w0',e)))),hb('ha',f'I.x.over({XF_}, w0) || Bool.not(I.c.open(l, e) && (I.c.from(l, e, w0) && (Bool.not(I.c.silent(l, e)) && I.s.awaits(l, w0, e))))'))
+def xo(ov): return f"I.X{{cs, zs, rs, os, ps, bs, {ov}, di}}"
+add(Oper('to_over',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS.replace('+ov: Maybe<&2, L.Who>, ','')+f", +old: W.Spots(y => I.Local(l, d, g, {xo('None{}')}, y))",[],[],{},[],
+ xx='',xt=(xo('None{}'),xo('Some{w0}')),sparams='+l: L.Link',sargs='l',ctx=CT,consts=['w0'],xold={'Xo':lambda A,v:F},xch={'Xo':lambda A,v:(W('w0',v),'{==}')}))
+def side_op(name,txt,vals,params,hyps,pre,xt_,xold,xch,ctx,kp=None):
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1)
+        def ch(n,val,lem):
+            def f(A,v,*x):
+                w=[uterm(z_) for z_ in x]; u=val(A,*x)
+                return ite(W('w0',v),u,A(n,v,*x)),f"At.set.new2({p}, w0, {st.new(p)}, {uterm(v)}, {QS[n].format(*w)}, {btxt(op,u)}, {lem(f'L.Link.side({p}, w0)',*w)})"
+            return f
+        return {n:ch(n,v_,le_) for n,(v_,le_) in vals.items()}
+    st=Set('w0',txt,{}); step_at(st,late)
+    add(Oper(name,params+f", +old: W.Spots(y => I.Local(l, d, g, {xt_[0]}, y))"+''.join(', '+h for h in hyps),[],[st],{},pre,xx='',xt=xt_,sparams=params.split(', +d:')[0]+', +w0: L.Who'+(', +n1: L.News' if '+n1' in params else ''),sargs='l, w0'+(', n1' if '+n1' in params else ''),ctx=ctx,consts=['w0'],xold=xold,xch=xch))
+EV=lambda n,f:f"+{n}: Ev.Every(j => {{{f} == True{{}} : Bool}})"
+UH=[('hqa','Tt.so(I.s.answers(l, w0, j), I.has(qa, j))',so(a('Qa','w0','j'),C('qa0','j'))),('hqs','Tt.so(I.s.submits(l, w0, j), I.has(qs, j))',so(a('Qs','w0','j'),C('qs0','j'))),
+ ('hqc','Tt.so(I.s.cancels(l, w0, j), I.has(qc, j))',so(a('Qc','w0','j'),C('qc0','j'))),('hqf','Tt.so(I.s.first(l, w0, j), I.has(qf, j))',so(a('Fs','w0','j'),C('qf0','j')))]
+RN=RP.replace(', +e: U32','')
+side_op('unheard',lambda s:f"L.Side.unheard({s})",dict({n:((lambda A,*x:F),(lambda n:(lambda s,*w:f"Qu.none.{n}({', '.join((s,)+w)})"))(n)) for n in ('Qa','Qs','Qc','Fs','Wd')}),RN,[EV(n,t) for n,t,_ in UH],
+ [(['j'],f,f"Ev.out(j => {{{t} == True{{}} : Bool}}, {n}, {{j}})") for n,t,f in UH],(xr(row=False),xr()),rows(off=True),pfy(rows()),dict(CT,**CR))
+KH=[('hqa','Tt.so(I.s.answers(l, w0, j) || I.has(qa, j), I.in_queue(I.answers(n1), j))',so(orr(a('Qa','w0','j'),C('qa0','j')),C('na0','j'))),('hqs','Tt.so(I.s.submits(l, w0, j) || I.has(qs, j), I.in_queue(I.submits(n1), j))',so(orr(a('Qs','w0','j'),C('qs0','j')),C('ns0','j'))),
+ ('hqc','Tt.so(I.s.cancels(l, w0, j) || I.has(qc, j), I.in_queue(I.cancels(n1), j))',so(orr(a('Qc','w0','j'),C('qc0','j')),C('nc0','j'))),('hqf',f"Tt.so(I.has(qf, j), I.x.over({xr()}, w0))",so(C('qf0','j'),a('Xo','w0')))]
+side_op('keep',lambda s:f"L.Side.with_news({s}, n1)",{n:((lambda q:(lambda A,j:C2(q,j)))(q),(lambda n:(lambda s,*w:f"Qu.news.{n}({s}, n1, {w[0]})"))(n)) for n,q in (('Qa','na0'),('Qs','ns0'),('Qc','nc0'))},RN.replace('+w0: L.Who, ','+w0: L.Who, +n1: L.News, '),[EV(n,t) for n,t,_ in KH],
+ [(['j'],f,f"Ev.out(j => {{{t} == True{{}} : Bool}}, {n}, {{j}})") for n,t,f in KH],(xr(),xr(row=False)),rows(),pfy(rows(off=True)),dict(CT,**CR,na0='I.in_queue(I.answers(n1), {0})',ns0='I.in_queue(I.submits(n1), {0})',nc0='I.in_queue(I.cancels(n1), {0})'))
+side_op('to_run',lambda s:f"L.Side.with_runs({s}, True{{}})",{'Rn':((lambda A:T),(lambda s:f"Qu.runs({s})"))},"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS.replace('+ov: Maybe<&2, L.Who>, ',''),[hb('hd','Bool.not(I.s.dead(l, w0))')],[([],no(a('D','w0')),'hd')],(xo('Some{w0}'),xo('None{}')),{'Xo':lambda A,v:W('w0',v)},{'Xo':lambda A,v:(F,'{==}')},CT)
+# w0 hears of the new call e
+X=call(r='L.Runs.new{w0}'); Y=call(r='L.Runs.at{w0}')
+add(mk('begins',common(X,FLD.format(o='+is_open: Bool, +w0: L.Who, +ans: L.Answer, ')+', '),X,(xt(),xt()),
+ [put(X,Y,{'N':lambda v:F,'A':lambda v:W('w0',v),'Nr0':lambda:C2('nrb')})],dict(base(C('o0'),C('an0')),**dict(runs_('new'),Nr0=lambda:C('nra'))),[([],no(W('w0','out')),'hw'),([],C('nra'),'Qu.near.new(w0, hw)'),([],C('nrb'),'Qu.near.at(w0, hw)')],[hb('hw','Bool.not(L.Who.is_same(w0, L.Who.out{}))')],
+ xold={},ctx={'nra':'L.Runs.is_near(L.Runs.new{{w0}})','nrb':'L.Runs.is_near(L.Runs.at{{w0}})'}))
 def alike():
     st=Step('alike','',lambda p:"m",{})
     def late(op):
@@ -321,7 +371,7 @@ def KB(n,q):
     m=re.fullmatch(pt,q); return ''.join(', '+m.group(g) for g in sorted(m.groupdict()))
 add(Oper('alike',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +m: L.Link, "+LISTS+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hl: Lo.Alike(l, m)",[],[alike()],{},[],
  xx='',xt=(xt(),xt()),sparams="+l: L.Link, +m: L.Link",sargs="l, m",ctx=CT,consts=[],xold={}))
-USES={'take':'import ./view.bend as Vw\n','unview':'import ./view.bend as Vw\n','gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
+USES={'begins':'import ./queues.bend as Qu\n','unheard':'import ./queues.bend as Qu\n','keep':'import ./queues.bend as Qu\n','to_run':'import ./queues.bend as Qu\n','take':'import ./view.bend as Vw\n','unview':'import ./view.bend as Vw\n','gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
 def tops(s):
     # splits 'a, b' where no bracket is open
     o=[];d=0;c=''
