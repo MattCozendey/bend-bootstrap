@@ -38,9 +38,11 @@ import ../../proofs/modules.bend as Mo
 import ../../spec.bend as Sp
 import ../../tuning.bend as Tune
 import ./lanes_state.bend as S
+import ./lanes_now.bend as N
 import ./lanes_four.bend as R
 import ./lanes_x2.bend as X
 import ./lanes_x2_one.bend as O
+import ./lanes_x2_laws.bend as L
 
 # The session with the answers that it uses
 # -----------------------------------------
@@ -162,3 +164,94 @@ def limit(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.
     case Tuple{+p, Tuple{+ns, Tuple{+tr, Tuple{+rd, Tuple{+g, +big}}}}}:
       limit.used(n, ds, hs, hk, ok, i, rs, pages, ns, tr, Mo.big.drop(Pg.Form.size.defs(ds), Se3.Session.largest.of(Some{ds}, ns, i, rs), Nms.n16777216(), Ls.Pages(pages), O.big.of(ds, p, i, rs, ns, pages, rd, big)),
         An.eval.used(ds, ns, i, rs, tr, (%rd : {Se3.Session.gives.of(_, ns, i, rs) == Some{tr} : Maybe<&2, Se3.Session.Trace>}; g)))
+
+# The turn at hand
+# ----------------
+
+def at.step(+p: Nat, +bs: S.Blocks(), +k0: F.Fn(), +i0: T.Bytes(), +r: T.Bytes(), +rest: X.Bs(), +a: T.Bytes(), +f: Fl.Val, +l: Nat, +m: Nat, +e: {F.Turn(p, bs, k0, i0) == Fs.Turn.ask{a, f} : Fs.Turn}, v: X.Live.next(Con{r, rest}, F.Turn(p, bs, k0, i0), p, bs, l, m)) ->
+  Gc.And(X.Live.turn(p, bs, Some{f}, r, l, m), X.Live.next(rest, F.Turn(p, bs, Some{f}, r), p, bs, l, m)):
+  (%e : X.Live.next(Con{r, rest}, _, p, bs, l, m); v)
+
+# from the turn of k0 on i0 to that of k on j
+def at.go(t: Nat, +p: Nat, +bs: S.Blocks(), +k0: F.Fn(), +i0: T.Bytes(), rs: X.Bs(), +us: X.Bs(), asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +l: Nat, +m: Nat, h: F.At(t, p, bs, k0, i0, rs, us, asked, k, j), a: X.Live.turn(p, bs, k0, i0, l, m), v: X.Live.next(rs, F.Turn(p, bs, k0, i0), p, bs, l, m)) -> X.Live.turn(p, bs, k, j, l, m):
+  match t rs asked h v:
+    case 0n _ Nil{} Tuple{+ek, Tuple{+ej, _}} _:
+      %ek : X.Live.turn(p, bs, _, j, l, m)
+      %ej : X.Live.turn(p, bs, k0, _, l, m)
+      a
+    case 0n _ Con{_, _} h0 _:
+      Empty.absurd(X.Live.turn(p, bs, k, j, l, m), h0)
+    case 1n+_ Nil{} _ h0 _:
+      Empty.absurd(X.Live.turn(p, bs, k, j, l, m), h0)
+    case 1n+_ Con{_, _} Nil{} h0 _:
+      Empty.absurd(X.Live.turn(p, bs, k, j, l, m), h0)
+    case 1n+t2 Con{+r, +rest} Con{+q, +more} Tuple{+f, Tuple{+e, +g}} v0:
+      +w = {at.step(p, bs, k0, i0, r, rest, q, f, l, m, e, v0) : Gc.And(X.Live.turn(p, bs, Some{f}, r, l, m), X.Live.next(rest, F.Turn(p, bs, Some{f}, r), p, bs, l, m))}
+      at.go(t2, p, bs, Some{f}, r, rest, us, more, k, j, l, m, g, K.p2.fst(X.Live.turn(p, bs, Some{f}, r, l, m), X.Live.next(rest, F.Turn(p, bs, Some{f}, r), p, bs, l, m), w), K.p2.snd(X.Live.turn(p, bs, Some{f}, r, l, m), X.Live.next(rest, F.Turn(p, bs, Some{f}, r), p, bs, l, m), w))
+
+# what is known of a turn: p steps are enough for it, and it stays in the limits
+def Here(+z: X.Fixed, +k: F.Fn(), +j: T.Bytes(), +l: Nat, +m: Nat) -> Data:
+  Hp.Ex(Nat, p => X.Live.turn(p, X.Fixed.blocks(z), k, j, l, m))
+
+# LEMMA, for who has the limit of a run: it holds in each turn that starts
+def at(+z: X.Fixed, +l: Nat, +m: Nat, +eb: {Fs.Prog.blocks(X.Run.q(X.Fixed.run(z))) == X.Fixed.blocks(z) : S.Blocks()}, h: X.Lives(X.Run.q(X.Fixed.run(z)), X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z)), l, m),
+  +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +g: F.At(t, n, X.Fixed.blocks(z), None{}, X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z)), us, asked, k, j)) -> Here(z, k, j, l, m):
+  match h:
+    case Tuple{_, Tuple{+p, Tuple{+tr, Tuple{+e, Tuple{+a, +v}}}}}:
+      +bs = {X.Fixed.blocks(z) : S.Blocks()}
+      +i = {X.Run.i(X.Fixed.run(z)) : T.Bytes()}
+      +rs = {X.Run.rs(X.Fixed.run(z)) : X.Bs()}
+      +e2 = {(%eb : {Fs.Flow.run.of(p, _, i, rs) == Nu.Trace.end(tr) : Nt.End}; e) : {Fs.Flow.run.of(p, bs, i, rs) == Nu.Trace.end(tr) : Nt.End}}
+      Tuple{p, at.go(t, p, bs, None{}, i, rs, us, asked, k, j, l, m, K.p2.fst(F.At(t, p, bs, None{}, i, rs, us, asked, k, j), F.Fits(F.Turn(p, bs, k, j), us, asked, tr), F.back(p, bs, i, rs, tr, e2, t, n, us, asked, k, j, g)),
+        (%eb : X.Live.turn(p, _, None{}, i, l, m); a), (%eb : X.Live.next(rs, F.Turn(p, _, None{}, i), p, _, l, m); v))}
+
+# An input that starts a turn
+# ---------------------------
+
+def double.le(n: Nat) -> Gc.Le(n, Nat.double(n)):
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      K.le.succ(p, Nat.double(p), double.le(p))
+
+def room.length(+j: T.Bytes()) -> Gc.Le(List.length(&2, Word(8n), j), Fs.Input.room(j)):
+  +n = {List.length(&2, Word(8n), j) : Nat}
+  Jo.le.trans(n, Nat.double(n), Nat.add(Nat.double(n), Nt.Byte.words(n)), double.le(n), K.le.add(Nat.double(n), Nt.Byte.words(n)))
+
+def fits.of(+j: T.Bytes(), +pages: Word(64n), +l: Nat, +m: Nat, +r: Gc.Le(Fs.Input.room(j), m), +g: Gc.Lim.grants(Tune.layout(), Rm.Bounds(l, m), U32.to_nat(Sv.Spirv.most(pages)), Nil{})) -> {Sv.Spirv.input.fits(List.length(&2, Word(8n), j)) == True{} : Bool}:
+  match g:
+    case Tuple{_, +big}:
+      +n = {List.length(&2, Word(8n), j) : Nat}
+      +w = {Nat.mul(U32.to_nat(Sv.Spirv.most(pages)), Nt.Page.words()) : Nat}
+      +a = {Rm.part.r(Nat.add(Nms.n36(), l), Nat.add(Nms.n35(), m), Gc.Need.fixed(Tune.layout()), w, big) : Gc.Le(Nat.add(Nms.n35(), m), w)}
+      Rm.part.fits(n, U32.to_nat(Sv.Spirv.most(pages)), O.few(pages), Jo.le.trans(n, m, w, Jo.le.trans(n, Fs.Input.room(j), m, room.length(j), r), Jo.le.trans(m, Nat.add(Nms.n35(), m), w, K.le.right(Nms.n35(), m), a)))
+
+def fit.is(+z: X.Fixed, +j: T.Bytes(), +pages: Word(64n), +l: Nat, +m: Nat, +k: F.Fn(), +g: Gc.Lim.grants(Tune.layout(), Rm.Bounds(l, m), U32.to_nat(Sv.Spirv.most(pages)), Nil{}), h: Here(z, k, j, l, m)) -> {Sv.Spirv.input.fits(List.length(&2, Word(8n), j)) == True{} : Bool}:
+  match h:
+    case Tuple{_, Tuple{_, +r}}:
+      fits.of(j, pages, l, m, r, g)
+
+def fit.free(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +ma: X.Made, +pages: Word(64n), +kk: Word(16n), +lim: Gc.Lim, +eb: {Fs.Prog.blocks(q) == N.Prog.blocks(X.Made.g(ma)) : S.Blocks()}, h: X.Limited(free, lim, q, i, rs, pages),
+  +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +at0: F.At(t, n, N.Prog.blocks(X.Made.g(ma)), None{}, i, rs, us, asked, k, j)) -> Gc.Alt({free == False{} : Bool}, {Sv.Spirv.input.fits(List.length(&2, Word(8n), j)) == True{} : Bool}):
+  match free h:
+    case False{} _:
+      Inl{{==}}
+    case True{} Tuple{+l, Tuple{+m, Tuple{+el, Tuple{+g, +v}}}}:
+      +z = {O.Of(q, ma, i, rs, True{}, pages, kk, lim) : X.Fixed}
+      Inr{fit.is(z, j, pages, l, m, k, (%el : Gc.Lim.grants(Tune.layout(), _, U32.to_nat(Sv.Spirv.most(pages)), Nil{}); g), at(z, l, m, eb, v, t, n, us, asked, k, j, at0))}
+
+def limited(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +lim: Gc.Lim, h: X.Source(R.Run{q, i, rs, free}, pages, lim)) -> X.Limited(free, lim, q, i, rs, pages):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +l}}}}}}}:
+      l
+
+def fit.at(z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), fi: X.Fixed.fine(z), +at0: F.At(t, n, X.Fixed.blocks(z), None{}, X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z)), us, asked, k, j)) ->
+  Gc.Alt({X.Run.free(X.Fixed.run(z)) == False{} : Bool}, {Sv.Spirv.input.fits(List.length(&2, Word(8n), j)) == True{} : Bool}):
+  match z fi at0:
+    case X.Fixed{R.Run{+q, +i, +rs, +free}, +ma, +pages, +kk, +lim} Tuple{Tuple{+eb, _}, Tuple{_, +src}} +at1:
+      fit.free(q, i, rs, free, ma, pages, kk, lim, eb, limited(q, i, rs, free, pages, lim, src), t, n, us, asked, k, j, at1)
+
+# LAW: Fit.law of lanes_x2_laws.bend
+def fit() -> L.Fit.law():
+  +z => +t => +n => +us => +asked => +k => +j => +fi => +at0 => fit.at(z, t, n, us, asked, k, j, fi, at0)
