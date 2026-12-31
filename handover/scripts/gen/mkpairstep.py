@@ -54,3 +54,11 @@ RDX='~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, '+D+', ~size_a: Da -> Sa, ~size
 RGX='~Da, ~Db, ~Sa, ~Sb, '+G+', ~size_a, ~size_b, ~start_a, ~start_b, ~names'
 for a,b in [('$H',G[len('~A, ~B, '):]),('$SD',D+', '+SD),('$SG',G+', '+SG),('$RD',RDX),('$RG',RGX),('$PD',D+', ~ps: St.Parts(~A, ~B, ~read_a, ~read_b)'),('$PG',G+', ~ps'),('$D',D),('$G',G)]: o=o.replace(a,b)
 open(RP,'w').write(o)
+
+# P5 of a main pair
+ND=', ~rank: L.Link -> Nat, ~most: Nat, ~bound: La.Bound(~rank, ~most), ~falls: La.Falls(~rank)'
+NG=', ~rank, ~most, ~bound, ~falls'
+PS=', ~ps: St.Parts(~A, ~B, ~read_a, ~read_b)'
+o=open('handover/scripts/gen/pair_main.tpl').read()
+for a,b in [('$MD',D+PS+ND),('$MG',G+', ~ps'+NG),('$ED',RDX+PS+', ~first: Pp.First(Unit{})'+ND),('$EG',RGX+', ~ps, ~first'+NG),('$H',G[len('~A, ~B, '):]),('$SG',G+', '+SG),('$RD',RDX),('$RG',RGX),('$PD',D+PS),('$PG',G+', ~ps'),('$D',D),('$G',G)]: o=o.replace(a,b)
+open('src/Targets/Pair/proofs/link/pair_main.bend','w').write(o)

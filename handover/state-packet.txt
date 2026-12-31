@@ -14,6 +14,15 @@ L4: THE LAW IS says_law.bend (Law), PROVEN BY says.bend (says). All files are in
  Two changes that L4 needed, both approved and joined: Supply.take keeps a full supply full, and Node.is(None) says that nothing uses a number that is no node.
  scripts/q.sh NAMES asks files with short names in the output.
 
+L7, L9: Pair.is_role FROM THE PARTS OF A STEP (all in src/Targets/Pair/proofs/link; the tpl files and mkpairstep.py of handover/scripts/gen write pair_step, pair_role and pair_main).
+ The words: pair_state (Start, Mid, dues), pair_law (Law of a step; tp: at most so many steps of role one are left), pair_parts (what a step needs of the link, one def for each part), pair_last (Bound and Falls: the number of the link).
+ The proofs: pair_talk (talks and messages), pair_keep and pair_quiet (what stays), pair_step (whole: the step, with a count and a free goal after it; step: Law), pair_role (P3, P4, P5 of a helper pair), pair_end (small facts and the number), pair_main (P5 of a main pair; role: Pair.is_role).
+ Good of pair_step holds as long as no last number is given. After that the pair ends with out_of_memory, so nothing more is asked.
+ P5 of a main pair: (choices + steps of main) * (3 + most) + (1 when main runs, else 2 + rank of the link) falls with each step. Hear a row when main is over: never (over.none).
+ A template that nothing uses is not checked. So a book with stubs for the open premises asks pair_main (zz_main.bend, not in git): only the stubs and what hands them on are refused.
+ OPEN: the parts (wip/linkgo, wip/link3, wip/packet), First, Bound and Falls (wip/linkgo). Then: use pair_main.role with them, import it in src/main.bend, and the whole book.
+ A number in the kernel is unary. So the bound of the rank must be a def with a product in it, and no big literal.
+
 STATE OF wip/packet
 Goal: Pair.is_role (last def of src/Targets/Pair/nest.bend). Order: L5 (close, stops, over, tidy), then L1, L2, L3 (handover/3b-pair/plan-proof.txt of the branch handover/2026-12-30, section 3).
 The scripts are files now: handover/scripts (WORKTREE = root of the repo, SCRATCH = a folder outside of git: replace both).

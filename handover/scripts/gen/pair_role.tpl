@@ -1,7 +1,7 @@
 # A pair is a role
 # ================
 #
-# Written by mkpairstep.py. The law of the step gives Role.goes for each number of steps, and both roles start as the pair does. So a pair of two right roles is a right role (Pair.is_role of nest.bend).
+# Written by mkpairstep.py. The law of the step gives Role.goes for each number of steps, and both roles start as the pair does. pair_main.bend has the rest: P5 of a main pair, and Pair.is_role of nest.bend.
 
 import Base
 import ../../../../Shared/shared.bend as Sd
@@ -241,37 +241,9 @@ def helper($RD, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), ~first: Pp.First(Unit{}
       False{}, Ne.Both.program(False{}, wa, wb), q, p, i, rs):
   +nr => +tr => +m => +e => helper.sized($RG, ~ps, ~first, q, p, wa, wb, i, rs, ca, cb, nr, tr, m, e)
 
-# with a trace a pair that is main comes to its end when both roles do. This is what is left of P5
+# with a trace a pair that is main comes to its end when both roles do. Proven in pair_main.bend
 def Ends($RD) -> Type:
   @+q: Fs.Prog -> @+p: T.Bytes() -> @+wa: T.Bytes() -> @+wb: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> ->
     Comes(~Da, ~Sa, ~A, ~size_a, ~start_a, ~read_a, ~drive_a, ~gives_a, ~takes_a, ~names, True{}, wa, q, p, i, rs) -> Comes(~Db, ~Sb, ~B, ~size_b, ~start_b, ~read_b, ~drive_b, ~gives_b, ~takes_b, ~names, False{}, wb, q, p, i, rs) ->
     Comes(~Ne.Driver<Da, Db>, ~Ne.Size<Sa, Sb>, ~Ne.Both<A, B>, ~Ne.Driver.size(~Da, ~Db, ~Sa, ~Sb, ~size_a, ~size_b), ~Ne.Both.start(~Da, ~Db, ~A, ~B, ~start_a, ~start_b), ~Ne.Both.read(~A, ~B), ~Ne.Both.drive($G), ~Rc.Reach.never{}, ~Rc.Reach.always{}, ~names,
       True{}, Ne.Both.program(True{}, wa, wb), q, p, i, rs)
-
-def p.ends($RD, ~ends: Ends($RG)) -> Ends($RG):
-  ends
-
-def ends.both($RD, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), ~first: Pp.First(Unit{}), ~ends: Ends($RG), main: Bool, +q: Fs.Prog, +p: T.Bytes(), +wa: T.Bytes(), +wb: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, ca: Comes(~Da, ~Sa, ~A, ~size_a, ~start_a, ~read_a, ~drive_a, ~gives_a, ~takes_a, ~names, main, wa, q, p, i, rs), cb: Comes(~Db, ~Sb, ~B, ~size_b, ~start_b, ~read_b, ~drive_b, ~gives_b, ~takes_b, ~names, False{}, wb, q, p, i, rs)) ->
-  Comes(~Ne.Driver<Da, Db>, ~Ne.Size<Sa, Sb>, ~Ne.Both<A, B>, ~Ne.Driver.size(~Da, ~Db, ~Sa, ~Sb, ~size_a, ~size_b), ~Ne.Both.start(~Da, ~Db, ~A, ~B, ~start_a, ~start_b), ~Ne.Both.read(~A, ~B), ~Ne.Both.drive($G), ~Rc.Reach.never{}, ~Rc.Reach.always{}, ~names,
-      main, Ne.Both.program(main, wa, wb), q, p, i, rs):
-  match main:
-    case True{}:
-      p.ends($RG, ~ends)(q)(p)(wa)(wb)(i)(rs)(ca)(cb)
-    case False{}:
-      helper($RG, ~ps, ~first, q, p, wa, wb, i, rs, ca, cb)
-
-def halves($RD, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), ~first: Pp.First(Unit{}), ~ends: Ends($RG), +main: Bool, +q: Fs.Prog, +p: T.Bytes(), +wa: T.Bytes(), +wb: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>,
-  ha: Safe(~Da, ~A, ~start_a, ~read_a, ~drive_a, ~gives_a, ~takes_a, ~names, main, wa, q, p, i, rs) & Comes(~Da, ~Sa, ~A, ~size_a, ~start_a, ~read_a, ~drive_a, ~gives_a, ~takes_a, ~names, main, wa, q, p, i, rs),
-  hb: Safe(~Db, ~B, ~start_b, ~read_b, ~drive_b, ~gives_b, ~takes_b, ~names, False{}, wb, q, p, i, rs) & Comes(~Db, ~Sb, ~B, ~size_b, ~start_b, ~read_b, ~drive_b, ~gives_b, ~takes_b, ~names, False{}, wb, q, p, i, rs)) ->
-  Safe(~Ne.Driver<Da, Db>, ~Ne.Both<A, B>, ~Ne.Both.start(~Da, ~Db, ~A, ~B, ~start_a, ~start_b), ~Ne.Both.read(~A, ~B), ~Ne.Both.drive($G), ~Rc.Reach.never{}, ~Rc.Reach.always{}, ~names, main, Ne.Both.program(main, wa, wb), q, p, i, rs) &
-    Comes(~Ne.Driver<Da, Db>, ~Ne.Size<Sa, Sb>, ~Ne.Both<A, B>, ~Ne.Driver.size(~Da, ~Db, ~Sa, ~Sb, ~size_a, ~size_b), ~Ne.Both.start(~Da, ~Db, ~A, ~B, ~start_a, ~start_b), ~Ne.Both.read(~A, ~B), ~Ne.Both.drive($G), ~Rc.Reach.never{}, ~Rc.Reach.always{}, ~names,
-      main, Ne.Both.program(main, wa, wb), q, p, i, rs):
-  match ha hb:
-    case Tuple{sa, ca} Tuple{sb, cb}:
-      Tuple{safe.all($SG, ~names, ~ps, main, q, p, wa, wb, i, rs, p.first(~first), sa, sb),
-        ends.both($RG, ~ps, ~first, ~ends, main, q, p, wa, wb, i, rs, ca, cb)}
-
-# LAW: Pair.is_role of nest.bend, from the parts of a step, the first state and P5
-def role($RD, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), ~first: Pp.First(Unit{}), ~ends: Ends($RG)) ->
-  Ne.Pair.is_role(~Da, ~Db, ~Sa, ~Sb, ~A, ~B, ~size_a, ~size_b, ~start_a, ~start_b, $H, ~names):
-  +main => +q => +p => +wa => +wb => ha => hb => +i => +rs => halves($RG, ~ps, ~first, ~ends, main, q, p, wa, wb, i, rs, ha(i)(rs), hb(i)(rs))
