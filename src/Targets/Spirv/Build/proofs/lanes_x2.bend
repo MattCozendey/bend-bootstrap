@@ -13,6 +13,8 @@ import ../../../../Session/impl.bend as Sn
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Compiler/Build/program.bend as Pr
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Select/proofs/join_spec.bend as Js
 import ../../spec.bend as Sp
 import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
@@ -41,6 +43,12 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_boots.bend as Br
+import ./lanes_boots_act.bend as Ba
+import ./lanes_solo.bend as So
+import ./lanes_first.bend as Fi
+import ./lanes_offer_real.bend as Of
+import ../../Machine/proofs/wait.bend as Wa
+import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_four.bend as R
 import ./lanes_loop.bend as Lo
 
@@ -56,72 +64,33 @@ def Grows() -> Data:
 # What does not change in a run
 # -----------------------------
 
-# What the compiler made of the program. g, x: the program as the lanes run it, with its layout and its marks. b: at most so many steps of the host in a dispatch. parts, code: the two modules and the words of the code
+# What the compiler made of the program. g: the program as the lanes run it, with its layout and its marks. b: at most so many steps of the host in a dispatch. parts, code: the two modules and the words of the code
 type Made is Data:
-  Made{g: N.Prog, x: Ss.Fix, b: Nat, parts: List<&2, Sv.Spirv.Part>, code: List<&2, U32>}
+  Made{g: N.Prog, b: Nat, parts: List<&2, Sv.Spirv.Part>, code: List<&2, U32>}
 
-# run: the program in Flow, the input, the responses, and whether the driver is free of limits. pages, groups: the size of the driver, as Size of ../../spec.bend: one number of steps has to do for all drivers of a size
+# run: the program in Flow, the input, the responses, and whether the driver is free of limits. pages, groups: the size of the driver, as Size of ../../spec.bend: one number of steps has to do for all drivers of a size. lim: the limit of the memory that the state of the lanes says (N.Turn has it in its Fix): none with a driver that has limits
 type Fixed is Data:
-  Fixed{run: R.Run, m: Made, pages: Word(64n), groups: Word(16n)}
+  Fixed{run: R.Run, m: Made, pages: Word(64n), groups: Word(16n), lim: Gc.Lim}
 
 def Made.g(m: Made) -> N.Prog:
   match m:
-    case Made{g, _, _, _, _}:
+    case Made{g, _, _, _}:
       g
-
-def Made.x(m: Made) -> Ss.Fix:
-  match m:
-    case Made{_, x, _, _, _}:
-      x
 
 def Made.b(m: Made) -> Nat:
   match m:
-    case Made{_, _, b, _, _}:
+    case Made{_, b, _, _}:
       b
 
 def Made.parts(m: Made) -> List<&2, Sv.Spirv.Part>:
   match m:
-    case Made{_, _, _, ps, _}:
+    case Made{_, _, ps, _}:
       ps
 
 def Made.code(m: Made) -> List<&2, U32>:
   match m:
-    case Made{_, _, _, _, ws}:
+    case Made{_, _, _, ws}:
       ws
-
-def Fixed.run(z: Fixed) -> R.Run:
-  match z:
-    case Fixed{r, _, _, _}:
-      r
-
-def Fixed.m(z: Fixed) -> Made:
-  match z:
-    case Fixed{_, m, _, _}:
-      m
-
-def Fixed.g(z: Fixed) -> N.Prog:
-  Made.g(Fixed.m(z))
-
-def Fixed.x(z: Fixed) -> Ss.Fix:
-  Made.x(Fixed.m(z))
-
-def Fixed.b(z: Fixed) -> Nat:
-  Made.b(Fixed.m(z))
-
-# the most pages of a buffer
-def Fixed.most(z: Fixed) -> U32:
-  match z:
-    case Fixed{_, _, pages, _}:
-      Sv.Spirv.most(pages)
-
-# how many lanes a dispatch has when the driver says nothing
-def Fixed.groups(z: Fixed) -> U32:
-  match z:
-    case Fixed{_, _, _, k}:
-      U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
-
-def Fixed.host(+z: Fixed) -> Sv.Spirv.Host:
-  Sv.Spirv.Host{Made.parts(Fixed.m(z)), Fixed.groups(z), Fixed.most(z)}
 
 def Run.q(r: R.Run) -> Fs.Prog:
   match r:
@@ -142,6 +111,50 @@ def Run.free(r: R.Run) -> Bool:
   match r:
     case R.Run{_, _, _, f}:
       f
+
+def Fixed.run(z: Fixed) -> R.Run:
+  match z:
+    case Fixed{r, _, _, _, _}:
+      r
+
+def Fixed.m(z: Fixed) -> Made:
+  match z:
+    case Fixed{_, m, _, _, _}:
+      m
+
+def Fixed.g(z: Fixed) -> N.Prog:
+  Made.g(Fixed.m(z))
+
+def Fixed.b(z: Fixed) -> Nat:
+  Made.b(Fixed.m(z))
+
+# the most pages of a buffer
+def Fixed.most(z: Fixed) -> U32:
+  match z:
+    case Fixed{_, _, pages, _, _}:
+      Sv.Spirv.most(pages)
+
+def Fixed.lim(z: Fixed) -> Gc.Lim:
+  match z:
+    case Fixed{_, _, _, _, lim}:
+      lim
+
+def Fix.of(q: Fs.Prog, y: Rt.Layout, lim: Gc.Lim, max: Nat) -> Ss.Fix:
+  match q:
+    case Fs.Prog{st, ps}:
+      Ss.Fix{y, lim, max, st, ps}
+
+def Fixed.x(+z: Fixed) -> Ss.Fix:
+  Fix.of(Run.q(Fixed.run(z)), N.Prog.layout(Fixed.g(z)), Fixed.lim(z), U32.to_nat(Fixed.most(z)))
+
+# how many lanes a dispatch has when the driver says nothing
+def Fixed.groups(z: Fixed) -> U32:
+  match z:
+    case Fixed{_, _, _, k, _}:
+      U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
+
+def Fixed.host(+z: Fixed) -> Sv.Spirv.Host:
+  Sv.Spirv.Host{Made.parts(Fixed.m(z)), Fixed.groups(z), Fixed.most(z)}
 
 def Fixed.blocks(z: Fixed) -> S.Blocks():
   N.Prog.blocks(Fixed.g(z))
@@ -236,9 +249,18 @@ def Fixed.two(z: Fixed) -> Nat:
 def Fixed.driver(+z: Fixed) -> Br.Driver:
   Br.Driver{Run.free(Fixed.run(z)), Fixed.most(z)}
 
-# STAND-IN, link3 with lanesslice and simspirv: m is what Build/group.bend makes of the program q: the modules, the code with its marks, the layout, the fix, and b
-def Built(m: Made, q: Fs.Prog) -> Data:
+# STAND-IN, lanesslice: the most steps that the model takes for a dispatch of the module of many lanes, whose code has `two` registers. It has to do for each number of turns and of lanes, as Module.law says
+def Dispatch.most(+two: Nat) -> Nat:
+  0n
+
+# STAND-IN, lanesslice and simspirv: the code is that of the bodies of q, and g has the places and the numbers of its functions, their marks, and how many registers there are
+def Linked(g: N.Prog, code: List<&2, U32>, q: Fs.Prog) -> Data:
   Unit
+
+# m is what Build/group.bend makes of the program q: Wait.shader and Group.shader, as the model takes them, and the code
+def Built(+m: Made, +q: Fs.Prog) -> Data:
+  Hp.Ex(Sv.Spirv.Part, a => Hp.Ex(Sv.Spirv.Part, b => Gc.And(Gc.And({Sv.Spirv.part(G.Wait.words()) == Some{a} : Maybe<&2, Sv.Spirv.Part>}, Gc.And({Sv.Spirv.part(G.Group.words()) == Some{b} : Maybe<&2, Sv.Spirv.Part>}, {Made.parts(m) == [a, b] : List<&2, Sv.Spirv.Part>})),
+    Gc.And({Made.b(m) == Dispatch.most(N.Prog.two(Made.g(m))) : Nat}, Gc.And({N.Prog.layout(Made.g(m)) == Tune.layout() : Rt.Layout}, Linked(Made.g(m), Made.code(m), q))))))
 
 # The book bytes p with the measure ns give a trace, and a driver with so many pages has the memory that the law asks for
 def Ample(+ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
@@ -252,11 +274,27 @@ def Ample.if(free: Bool, +ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: Bs(), +pages
     case False{}:
       Unit
 
-# the program is what the compiler makes of a book, and a driver that is free has memory enough
-def Source(r: R.Run, +pages: Word(64n)) -> Data:
+# the program that the lanes run: that of the book, with its blocks joined (../../../../Compiler/Select/proofs/join_spec.bend). A run of the one says what a run of the other says (join_turns.bend)
+def Joined(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Fs.Prog:
+  Js.Prog.join(~Tune.limits(), R.Prog(n, ds, hs))
+
+# STAND-IN, codec: in each turn of the session, l words of cells live at most, and no function asks for more than m
+def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
+  Unit
+
+# the limit that the state says: none with a driver that has limits. Else the memory is enough for it, and the program stays in it
+def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
+  match free:
+    case True{}:
+      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Gc.Lim.most{l, m} : Gc.Lim}, Gc.And(Gc.Le(Gc.Need.words(Tune.layout(), l, m), Nat.mul(U32.to_nat(Sv.Spirv.most(pages)), Nt.Page.words())), Lives(q, i, rs, l, m)))))
+    case False{}:
+      {lim == Gc.Lim.none{} : Gc.Lim}
+
+# the program is what the compiler makes of a book that is not too large (is_ok), and a driver that is free has memory enough
+def Source(r: R.Run, +pages: Word(64n), +lim: Gc.Lim) -> Data:
   match r:
     case R.Run{+q, +i, +rs, +free}:
-      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And(Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), Gc.And({q == R.Prog(n, ds, hs) : Fs.Prog}, Ample.if(free, ds, i, rs, pages))))))
+      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And(Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), Gc.And({Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, Gc.And({q == Joined(n, ds, hs) : Fs.Prog}, Gc.And(Ample.if(free, ds, i, rs, pages), Limited(free, lim, q, i, rs, pages))))))))
 
 # what is true of the program, whatever the run is. Modules.of of Build/group.bend gives many lanes only to code with at most 256 registers
 def Made.fine(+m: Made, +q: Fs.Prog) -> Data:
@@ -264,17 +302,114 @@ def Made.fine(+m: Made, +q: Fs.Prog) -> Data:
 
 def Fixed.source(z: Fixed) -> Data:
   match z:
-    case Fixed{+r, _, +pages, _}:
-      Source(r, pages)
+    case Fixed{+r, _, +pages, _, +lim}:
+      Source(r, pages, lim)
 
 # what is true of the program and of the host in the whole run. An address has 32 bits, so a buffer has fewer than 2^16 pages
 def Fixed.fine(+z: Fixed) -> Data:
   Gc.And(Made.fine(Fixed.m(z), Run.q(Fixed.run(z))), Gc.And(S.Yes(U32.is_lt(Fixed.most(z), 65536)), Fixed.source(z)))
 
-# STAND-IN for the state of the first module between two dispatches (lanesorder, lanesslice). said: the host has answered. One lane runs the program there. It asks for the other module after each eighth dispatch, and the
-# driver may say each time that it is not ready. So this is a state at any point of the session, also behind the first call of a turn, and a run may stay in it to its end. c: so many dispatches the whole rest takes then
-def First(said: Bool, c: Maybe<&2, Nat>, +d: Br.Driver, o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +bs: Mm.Buffers) -> Type:
-  Unit
+# a driver that is free refuses no pages
+def Grants(free: Bool, +gs: Grows()) -> Data:
+  match free:
+    case True{}:
+      {Sv.Spirv.grants(gs) == True{} : Bool}
+    case False{}:
+      Unit
+
+# The first module
+# ----------------
+#
+# One lane runs the program there, as the machine of today does (../../Machine/proofs/wait.bend): m is what that machine has in the place of bs. The module asks for the other one after each eighth dispatch, and the driver may say
+# each time that it is not ready. So First is a state at any point of the session, also behind the first call of a turn, and a run may stay in it to its end. It says two things: how the whole rest ends when the module
+# never changes (Rest.one), and where the program is, for the change (Middle)
+
+# what the machine of today does next: the next dispatch, or the host's answer to the last one
+def One.next(said: Bool, +m: Mm.Buffers, +r: Md.Rest, +most: U32) -> Md.Cfg:
+  match said:
+    case True{}:
+      Md.Next(m, r)
+    case False{}:
+      Md.Serve(Sv.Spirv.control(m, 0), m, Sv.Spirv.control(m, 3), Sv.Spirv.control(m, 4), r, most)
+
+def One.fine(c: Md.Cfg, +z: Fixed) -> Type:
+  match c:
+    case Md.Cfg.on{_, _, _, _}:
+      Unit
+    case Md.Cfg.end{+o}:
+      R.Good(Fixed.run(z), o)
+    case Md.Cfg.bad{}:
+      Empty
+
+def Cfg.is_end(c: Md.Cfg) -> Bool:
+  match c:
+    case Md.Cfg.end{_}:
+      True{}
+    case _:
+      False{}
+
+def One.stops(c: Maybe<&2, Nat>, +x: Md.Cfg, +most: U32) -> Data:
+  match c:
+    case Some{+a}:
+      {Cfg.is_end(Md.Steps(a, x, most)) == True{} : Bool}
+    case None{}:
+      Unit
+
+# whatever the driver does from here on, that machine ends as Flow does, or is not at its end; and with c it is at its end after so many turns
+def Rest.one(+said: Bool, +c: Maybe<&2, Nat>, +z: Fixed, +xs: Bs(), +qs: Bs(), +m: Mm.Buffers) -> Type:
+  @+ts: Rounds() -> @+gs: Grows() -> Grants(Run.free(Fixed.run(z)), gs) ->
+    (@+f: Nat -> One.fine(Md.Steps(f, One.next(said, m, Md.Rest{ts, gs, xs, qs}, Fixed.most(z)), Fixed.most(z)), z)) & One.stops(c, One.next(said, m, Md.Rest{ts, gs, xs, qs}, Fixed.most(z)), Fixed.most(z))
+
+# bs, without marks, against m. Before a dispatch the host has cleared the status and said how many turns come: n, less 1
+def One.like(said: Bool, +bs: Mm.Buffers, +m: Mm.Buffers) -> Data:
+  match said:
+    case True{}:
+      Hp.Ex(Nat, size => Hp.Ex(Nat, n => Hp.Ex(Bool, a => Wa.Start(bs, Md.Ready(m, n), size, a))))
+    case False{}:
+      Hp.Ex(Nat, size => Gc.Alt(Gc.And(Wa.Like(bs, m, size, Wa.Asks()), Wa.Has(bs, G.Wait.asked(), 0)), Wa.Asked(bs, m, size)))
+
+# k steps are not more than c turns
+def Under(c: Maybe<&2, Nat>, +k: Nat) -> Data:
+  match c:
+    case Some{+a}:
+      Lo.Le(k, a)
+    case None{}:
+      Unit
+
+def Nonzero(+x: U32) -> Bool:
+  Bool.not(U32.is_eq(x, 0))
+
+# the status, and whether the words of a question stay (keep of lanes_boots.bend). Without an answer yet they stay when there is a question
+def Kept.by(said: Bool, +keep: Bool, +v: Mm.Buffers) -> Data:
+  match said:
+    case True{}:
+      S.Control.is(v, 0, 0)
+    case False{}:
+      {keep == Nonzero(Sv.Spirv.control(v, 0)) : Bool}
+
+# before the first call of the turn at s: the premises of Solo of lanes_solo.bend, with Early there in place of Way. Early is a Way, or control has no slices for all lanes. Then the module does not change, and the
+# host may never give them; when it does, a Way begins
+def Ahead(+said: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
+  Sigma<Mm.Buffers, v => Sigma<S.Cpu, x => Sigma<Bool, keep => Gc.And(Gc.And(S.View.of(m, 0n, Fixed.two(z), v), Gc.And(S.Cpu.saved(x, v), Kept.by(said, keep, v))), Gc.And(Gc.And(So.Blank(v, Fixed.two(z)), Ba.Rest(Fixed.g(z), 0, 0, 1n, m)), Gc.And(Br.Kept(keep, v), Gc.And(Br.Memory(v), Br.Count.zero(v))))) &
+    So.Early(k, Fixed.driver(z), Fixed.g(z), s, keep, o, xs, x, v)>>>
+
+# behind a call of the turn at s: the premises of `first` in lanes_first.bend
+def Called(g: N.Prog, +c: Ss.Call, +k: List<&2, Nt.Wd>, +x: S.Space, +m: Mm.Buffers) -> Data:
+  match g:
+    case N.Prog{_, +n, +y, +top, +two, +ms}:
+      Fi.Solo(n, y, top, two, ms, c, k, x, Fi.Slice(m, 0n, two))
+
+def Behind(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Mm.Buffers) -> Type:
+  Sigma<Ss.Call, c => Sigma<List<&2, Nt.Wd>, k => Sigma<S.Space, x => S.Comes(N.Prog.blocks(g), s, Ss.Call.step(N.Prog.blocks(g), c)) & Of.Held(S.Call.frames(c), None{}, N.Prog.blocks(g), s) & Gc.And({Ss.Call.is_good(c) == True{} : Bool},
+    Gc.And(Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), Fi.One(k, x)), N.Cells.real(N.Prog.layout(g), m, Fi.One(k, x))), Gc.And(N.Spaces.order([S.Lane{0n, x}], N.Prog.layout(g)), N.Spaces.pages([S.Lane{0n, x}], N.Prog.layout(g)))),
+      Gc.And(Gc.And(N.Root.limits([S.Lane{0n, x}], N.Prog.layout(g), q, None{}), N.Rested(N.Prog.layout(g), None{}, 0n, 0, x)), Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Gc.And(Fi.Behind(m, N.Prog.two(g)), Called(g, c, k, x, m))))))>>>
+
+def Middle(+said: Bool, +c: Maybe<&2, Nat>, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
+  Either<(Sigma<Nat, k => Under(c, k) & Ahead(said, k, z, o, s, xs, m)>), ({o == Br.Says.has{} : Br.Says} & Behind(Fixed.g(z), Fixed.x(z), s, m))>
+
+# THE STATE OF THE FIRST MODULE between two dispatches. said: the host has answered. c: after so many turns the whole rest is done, if it stays here
+def First(+said: Bool, +c: Maybe<&2, Nat>, +o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +qs: Bs(), +bs: Mm.Buffers) -> Type:
+  Sigma<Mm.Buffers, m => One.like(said, Mm.Buffers.settle(bs), m) & Rest.one(said, c, z, xs, qs, m) & Middle(said, c, z, o, s, xs, m)>
 
 # STAND-IN for the text of codec (handover/lanes-memory.txt): what holds of the memory when the driver is free, so that no status 5 comes
 def Room(free: Bool, +t: N.Turn, +bs: Mm.Buffers) -> Data:
@@ -323,11 +458,15 @@ def Pos.turn(+z: Fixed, w: Pos) -> N.Turn:
     case Pos{_, _, _, _, _, _, _, s, _, _, odd, e, w0, _}:
       Turn.of(z, s, Bank(odd), e, w0)
 
+# so many lanes may take part in a dispatch
+def Lanes.fine(+w: Nat) -> Data:
+  Gc.And(Gc.Le(1n, w), Gc.Le(w, N.Lanes.most()))
+
 # the epoch may get one more, as Few of lanes_main.bend
 def Pos.few(w: Pos) -> Data:
   match w:
     case Pos{_, _, _, _, _, _, _, _, _, _, _, e, w0, _}:
-      Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), Gc.Le(1n, w0))
+      Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), Lanes.fine(w0))
 
 # which module runs next
 def Place.module(p: Place) -> U32:
@@ -417,17 +556,17 @@ def Pos.at(w: Pos) -> Place:
     case Pos{p, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       p
 
-def Place.holds(p: Place, said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
+def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   match p:
-    case Place.first{o, c}:
-      First(said, c, Fixed.driver(z), o, z, Pos.s(w), Pos.xs(w), bs)
+    case Place.first{+o, +c}:
+      First(said, c, o, z, Pos.s(w), Pos.xs(w), Pos.qs(w), bs)
     case Place.boots{+o, +k}:
       Br.Boots(said, k, Fixed.driver(z), o, Pos.turn(z, w), Pos.xs(w), bs) & Sized(Fixed.two(z), Fixed.most(z), Mm.Buffers.settle(bs))
     case Place.works{+c}:
       Work(z, Pos.turn(z, w), bs, c) & Gc.And(Sized(Fixed.two(z), Fixed.most(z), Mm.Buffers.settle(bs)), Gc.And(Asks(said, Fixed.two(z), Run.free(Fixed.run(z)), Mm.Buffers.settle(bs)), Room(Run.free(Fixed.run(z)), Pos.turn(z, w), Mm.Buffers.settle(bs))))
 
 # WHAT HOLDS OF THE BUFFERS bs. said: the host has answered, and the next dispatch may begin. Else a dispatch just ended
-def Held(said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
+def Held(+said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   Place.holds(Pos.at(w), said, z, w, bs) & Gc.And(Where(z, w), Gc.And(Fixed.fine(z), Gc.And(Gc.And(Pos.few(w), S.Control.is(Mm.Buffers.settle(bs), 1, Place.module(Pos.at(w)))),
     Counts(Pos.left(w), Pos.at(w), z, Pos.s(w), Pos.xs(w)))))
 
@@ -450,14 +589,6 @@ def Left(+z: Fixed, +k: Nat, +w: Pos) -> Data:
 # what the host does next, for the buffers bs that it has: the next dispatch, with its rounds and grows
 def Goes(+z: Fixed, +w: Pos, +order: List<&2, Nat>, +ts: Rounds(), +gs: Grows(), +bs: Mm.Buffers) -> Sv.Spirv.Next:
   Sv.Spirv.dispatch(Fixed.host(z), bs, order, ts, gs, Pos.xs(w), Pos.qs(w))
-
-# a driver that is free refuses no pages
-def Grants(free: Bool, +gs: Grows()) -> Data:
-  match free:
-    case True{}:
-      {Sv.Spirv.grants(gs) == True{} : Bool}
-    case False{}:
-      Unit
 
 # BEFORE A DISPATCH: x is its start
 def Ready(+z: Fixed, +w: Pos, +order: List<&2, Nat>, +ts: Rounds(), +gs: Grows(), +bs: Mm.Buffers, +x: Sv.Spirv.Next) -> Type:
