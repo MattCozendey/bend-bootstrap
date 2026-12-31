@@ -1,0 +1,13 @@
+A LANE THAT IS ALONE: what Alone of src/Targets/Spirv/Machine/proofs/together_goal.bend asked, and asks now
+============================================================================================================
+
+Before: for ANY buffers u with the sizes of the real ones, a run of the shader that means something on u ends in the model.
+That is false for a dispatch with few turns, so Starts (lanes_main.bend) and Module.law (link3) were false there:
+  the model gives a lane (1 + t) * |words of the module| steps; t is the turns of the REAL dispatch, less 1; the module has 112,402 words.
+  u may name other turns. COUNTEREXAMPLE, for t = 0 and two = 256 (so the loop has 528 passes at least):
+    control word 2 = 510 (turns), word 6 = 16 (the place), the code: 600 times the float add (op 71) from word 16 on, word 4 of the code = 256, the rest 0.
+    The run ends in the 528 passes, and takes 169,071 steps. The lane has 112,402.
+  (The steps are those of took.bend, counted by a small program with the same costs. It was not run in the model.)
+
+Now: u is as m on each word that the lane touches from m on (Ma.View), and the shader means something on m too.
+The only use, `ran` of together_law.bend, has both facts. X1 asks less of the lanes, so it says more.

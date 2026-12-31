@@ -51,45 +51,53 @@ def Enough(+g: Weights) -> Data:
 def by(+t: Nat, +a: Nat, +b: Nat, +r: Nat, h: Li.Le(t, Nat.add(a, r)), g: Li.Le(a, b)) -> Li.Le(t, Nat.add(b, r)):
   Li.lin([t, a, b, r], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==}, (h, (g, {==})))
 
-# all the moves of one lane: 65 passes of 369 steps, for two <= 256
+# all the moves of one lane: 129 passes of 369 steps, for two <= 512
 def Moves.all() -> Nat:
-  23985n
+  47601n
 
-# for q turns after this one, and to park then
-def Round(+g: Weights, +q: Nat) -> Nat:
-  Nat.add(Nat.mul(1n+q, Wt(g)), Nat.add(Moves.all(), Wr(g)))
+# to park, and to be parked
+def Parks(+g: Weights) -> Nat:
+  Nat.add(Moves.all(), Wr(g))
+
+# 1 + q turns or passes of the walk. The lane may park only in a turn that is not the last one, and l come after this one
+def Rounds(+g: Weights, +q: Nat, +l: Nat) -> Nat:
+  Nat.add(Nat.mul(1n+q, Wt(g)), Nat.mul(l, Parks(g)))
+
+# l turns come after this one. y: the passes for a walk
+def Round(+g: Weights, +y: Nat, +l: Nat) -> Nat:
+  Rounds(g, Nat.add(y, l), l)
 
 # from the board on
-def Top(+g: Weights, +q: Nat) -> Nat:
-  Nat.add(Wd(g), Nat.add(Moves.all(), Nat.add(Wr(g), Round(g, q))))
+def Top(+g: Weights, +l: Nat) -> Nat:
+  Nat.add(Wd(g), Nat.add(Moves.all(), Nat.add(Wr(g), Round(g, 2n, l))))
 
 def Moves(+e: Nat, +w: Nat, +vs: S.Vals(), +two: Nat) -> Data:
   Either<&2, &2, Li.Le(Nat.add(e, Moves.all()), w), Sigma<&2, &2, U32, c => K.P2(S.Held(vs, G.CH(), c), K.P2(Li.Le(1n+U32.to_nat(c), S.Two(two)),
     Sigma<&2, &2, Nat, j => K.P2(Li.Le(S.Two(two), Nat.add(U32.to_nat(c), Nat.mul(8n, j))), Li.Le(Nat.add(e, Nat.mul(369n, j)), w))>))>>
 
-def Look(+g: Weights, +w: Nat, +vs: S.Vals(), +q: Nat) -> Data:
-  Sigma<&2, &2, Nat, s => K.P2(S.Held(vs, G.Stage(), Gr.U(s)), K.P2(K.P2(Li.Le(1n, s), Li.Le(s, 9n)), Li.Le(Nat.add(Nat.mul(9n, Wb(g)), Top(g, q)), Nat.add(w, Nat.mul(s, Wb(g))))))>
+def Look(+g: Weights, +w: Nat, +vs: S.Vals(), +l: Nat) -> Data:
+  Sigma<&2, &2, Nat, s => K.P2(S.Held(vs, G.Stage(), Gr.U(s)), K.P2(K.P2(Li.Le(1n, s), Li.Le(s, 9n)), Li.Le(Nat.add(Nat.mul(9n, Wb(g)), Top(g, l)), Nat.add(w, Nat.mul(s, Wb(g))))))>
 
-def Phase3(+g: Weights, +w: Nat, +vs: S.Vals(), +two: Nat, +q: Nat) -> Data:
-  Either<&2, &2, K.P2(S.Held(vs, G.Stage(), 11), Moves(Nat.add(Wr(g), Round(g, q)), w, vs, two)),
-    Either<&2, &2, K.P2(S.Held(vs, G.Stage(), 0), Li.Le(Round(g, q), w)), K.P2(S.Held(vs, G.Stage(), 10), Moves(Wr(g), w, vs, two))>>
+def Phase3(+g: Weights, +w: Nat, +vs: S.Vals(), +two: Nat, +y: Nat, +l: Nat) -> Data:
+  Either<&2, &2, K.P2(S.Held(vs, G.Stage(), 11), Moves(Nat.add(Wr(g), Round(g, y, l)), w, vs, two)),
+    Either<&2, &2, K.P2(S.Held(vs, G.Stage(), 0), Li.Le(Round(g, y, l), w)), K.P2(S.Held(vs, G.Stage(), 10), Moves(Wr(g), w, vs, two))>>
 
-def Phase(+g: Weights, +w: Nat, +vs: S.Vals(), +two: Nat, +q: Nat) -> Data:
-  Either<&2, &2, Look(g, w, vs, q), Phase3(g, w, vs, two, q)>
+def Phase(+g: Weights, +w: Nat, +vs: S.Vals(), +two: Nat, +l: Nat) -> Data:
+  Either<&2, &2, Look(g, w, vs, l), Phase3(g, w, vs, two, 2n, l)>
 
 def Walk(+g: Weights, +w: Nat, +vs: S.Vals(), +q: Nat) -> Data:
-  K.P2(S.Held(vs, G.Stage(), 12), K.P2(S.Walked(vs), Li.Le(Nat.add(Nat.mul(S.Extra(Me.At(U32, vs, G.J(), 0)), Wt(g)), Round(g, q)), w)))
+  K.P2(S.Held(vs, G.Stage(), 12), K.P2(S.Walked(vs), Li.Le(Nat.add(Nat.mul(S.Extra(Me.At(U32, vs, G.J(), 0)), Wt(g)), Round(g, 0n, q)), w)))
 
 def Need(+g: Weights, +w: Nat, +vs: S.Vals(), +two: Nat) -> Data:
   K.P2(S.Held(vs, Ma.Two(), Gr.U(two)), Sigma<&2, &2, U32, l => K.P2(S.Held(vs, Ma.Left(), l),
-    Either<&2, &2, K.P2(S.May(vs), Phase(g, w, vs, two, Nat.add(2n, U32.to_nat(l)))), Either<&2, &2, K.P2(S.Walked(vs), Phase3(g, w, vs, two, U32.to_nat(l))), Walk(g, w, vs, U32.to_nat(l))>>)>)
+    Either<&2, &2, K.P2(S.May(vs), Phase(g, w, vs, two, U32.to_nat(l))), Either<&2, &2, K.P2(S.Walked(vs), Phase3(g, w, vs, two, 0n, U32.to_nat(l))), Walk(g, w, vs, U32.to_nat(l))>>)>)
 
 def Goes(+g: Weights, +w: Nat, +vs: S.Vals(), +two: Nat) -> Data:
   Either<&2, &2, S.Held(vs, Ma.Run(), 0), Need(g, w, vs, two)>
 
 # the same, without Late.var. y: the passes for a walk
 def Later(+g: Weights, +y: Nat, +w: Nat, +vs: S.Vals(), +two: Nat) -> Data:
-  Either<&2, &2, S.Held(vs, Ma.Run(), 0), K.P2(S.Held(vs, Ma.Two(), Gr.U(two)), Sigma<&2, &2, U32, l => K.P2(S.Held(vs, Ma.Left(), l), Phase3(g, w, vs, two, Nat.add(y, U32.to_nat(l))))>)>
+  Either<&2, &2, S.Held(vs, Ma.Run(), 0), K.P2(S.Held(vs, Ma.Two(), Gr.U(two)), Sigma<&2, &2, U32, l => K.P2(S.Held(vs, Ma.Left(), l), Phase3(g, w, vs, two, y, U32.to_nat(l)))>)>
 
 def later.may(+g: Weights, +w: Nat, +vs: S.Vals(), +two: Nat, h: Later(g, 2n, w, vs, two), m: S.May(vs)) -> Goes(g, w, vs, two):
   match h:
@@ -160,7 +168,7 @@ def done.j(j: Nat, +e: Nat, +w: Nat, +c: Nat, +two: Nat, h: Li.Le(1n+c, S.Two(tw
 def moves.done(+e: Nat, +w: Nat, +vs: S.Vals(), +two: Nat, m: Moves(e, w, vs, two)) -> Li.Le(Nat.add(369n, e), w):
   match m:
     case Inl{h}:
-      Li.lin([e, w], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{23985n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{369n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (h, {==}))
+      Li.lin([e, w], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{47601n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{369n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (h, {==}))
     case Inr{Tuple{+c, Tuple{_, Tuple{lt, Tuple{+j, Tuple{ge, i}}}}}}:
       done.j(j, e, w, U32.to_nat(c), two, lt, ge, i)
 
@@ -174,11 +182,11 @@ def next.j(j: Nat, +e: Nat, +v: Nat, +c: Nat, +d: Nat, +two: Nat, +ed: {d == Nat
           Li.lin([c, k, two], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}}], Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{0n}}, Li.Ex.mul{8n, Li.Ex.v{1n}}}, {==}, (g, {==}))),
         Li.lin([e, k, v], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{369n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{369n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{369n, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (i, {==}))))
 
-def moves.next(+e: Nat, +v: Nat, +vs: S.Vals(), +ws: S.Vals(), +two: Nat, +c: U32, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +hc: S.Held(vs, G.CH(), c), +hn: S.Held(ws, G.CH(), U32.add(c, 8)), +lt: Li.Le(1n+U32.to_nat(U32.add(c, 8)), S.Two(two)), m: Moves(e, Nat.add(369n, v), vs, two)) -> Moves(e, v, ws, two):
+def moves.next(+e: Nat, +v: Nat, +vs: S.Vals(), +ws: S.Vals(), +two: Nat, +c: U32, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +hc: S.Held(vs, G.CH(), c), +hn: S.Held(ws, G.CH(), U32.add(c, 8)), +lt: Li.Le(1n+U32.to_nat(U32.add(c, 8)), S.Two(two)), m: Moves(e, Nat.add(369n, v), vs, two)) -> Moves(e, v, ws, two):
   match m:
     case Inl{h}:
-      Inr{(U32.add(c, 8), (hn, (lt, (64n, (Li.lin([U32.to_nat(U32.add(c, 8)), two], [Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.k{256n}}], Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{8n, Li.Ex.k{64n}}}, {==}, (sm, {==})),
-        Li.lin([e, v], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{23985n}}, Li.Ex.add{Li.Ex.k{369n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{369n, Li.Ex.k{64n}}}, Li.Ex.v{1n}, {==}, (h, {==})))))))}
+      Inr{(U32.add(c, 8), (hn, (lt, (128n, (Li.lin([U32.to_nat(U32.add(c, 8)), two], [Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.k{512n}}], Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{8n, Li.Ex.k{128n}}}, {==}, (sm, {==})),
+        Li.lin([e, v], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{47601n}}, Li.Ex.add{Li.Ex.k{369n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{369n, Li.Ex.k{128n}}}, Li.Ex.v{1n}, {==}, (h, {==})))))))}
     case Inr{Tuple{+c0, Tuple{h0, Tuple{+lt0, Tuple{+j, Tuple{ge, i}}}}}}:
       +e0 = S.held.one(vs, G.CH(), c0, c, h0, hc)
       +lt1 = {(%e0 : Li.Le(1n+U32.to_nat(_), S.Two(two)); lt0) : Li.Le(1n+U32.to_nat(c), S.Two(two))}

@@ -51,7 +51,7 @@ import ./group_ok.bend as Go
 
 # what the loop weighs at most: the lane begins at the first pass on the board
 def Whole(+g: Nd.Weights, +t: Nat) -> Nat:
-  Nat.add(Nat.mul(8n, Nd.Wb(g)), Nd.Top(g, 2n+t))
+  Nat.add(Nat.mul(8n, Nd.Wb(g)), Nd.Top(g, t))
 
 # the first and the last code, the last test of the loop, and two jumps
 def Around() -> Nat:
@@ -60,13 +60,13 @@ def Around() -> Nat:
 def Steps(+g: Nd.Weights, +t: Nat) -> Nat:
   Nat.add(Around(), Whole(g, t))
 
-def at.turn(+g: Nd.Weights, +t: Nat) -> Li.Le(Nd.Round(g, 2n+t), Whole(g, t)):
-  Li.lin([Nd.Wb(g), Nd.Wd(g), Nd.Wr(g), Nd.Round(g, 2n+t)], Nil{}, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{23985n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==})
+def at.turn(+g: Nd.Weights, +t: Nat) -> Li.Le(Nd.Round(g, 2n, t), Whole(g, t)):
+  Li.lin([Nd.Wb(g), Nd.Wd(g), Nd.Wr(g), Nd.Round(g, 2n, t)], Nil{}, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{47601n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==})
 
-def at.look(+g: Nd.Weights, +t: Nat, +s: Nat, +lo: Li.Le(1n, s)) -> Li.Le(Nat.add(Nat.mul(9n, Nd.Wb(g)), Nd.Top(g, 2n+t)), Nat.add(Whole(g, t), Nat.mul(s, Nd.Wb(g)))):
-  Li.lin([Nd.Wb(g), Nd.Top(g, 2n+t), Nat.mul(s, Nd.Wb(g))], [Li.Hy{1n, Li.Ex.mul{1n, Li.Ex.v{0n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{9n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (Cm.mul.mono.l(1n, s, Nd.Wb(g), lo), {==}))
+def at.look(+g: Nd.Weights, +t: Nat, +s: Nat, +lo: Li.Le(1n, s)) -> Li.Le(Nat.add(Nat.mul(9n, Nd.Wb(g)), Nd.Top(g, t)), Nat.add(Whole(g, t), Nat.mul(s, Nd.Wb(g)))):
+  Li.lin([Nd.Wb(g), Nd.Top(g, t), Nat.mul(s, Nd.Wb(g))], [Li.Hy{1n, Li.Ex.mul{1n, Li.Ex.v{0n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{9n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (Cm.mul.mono.l(1n, s, Nd.Wb(g), lo), {==}))
 
-def phase(+g: Nd.Weights, +ws: S.Vals(), +turns: U32, +two: Nat, h: St.Stage(ws)) -> Nd.Phase(g, Whole(g, U32.to_nat(turns)), ws, two, Nat.add(2n, U32.to_nat(turns))):
+def phase(+g: Nd.Weights, +ws: S.Vals(), +turns: U32, +two: Nat, h: St.Stage(ws)) -> Nd.Phase(g, Whole(g, U32.to_nat(turns)), ws, two, U32.to_nat(turns)):
   match h:
     case Tuple{+x, Tuple{+hx, Inl{+e}}}:
       Inr{Inr{Inl{(S.held.eq(ws, G.Stage(), x, 0, e, hx), at.turn(g, U32.to_nat(turns)))}}}
@@ -108,7 +108,7 @@ def Rest(+k: Nat, +n: U32, +us: S.Vals(), +cs: Mm.Buffers) -> Nat:
   Tk.On.state(Lo.Loop.run(k, Pa.Test(), Pa.Pass(), n, us, cs), +ws => +ds => Ps.T(Go.Z(), n, ws, ds, 1n))
 
 # LAW: the steps of a lane on the way that it goes
-def shader(+g: Nd.Weights, +en: Nd.Enough(g), +n: U32, +w: U32, +size: U32, +turns: U32, +two: Nat, +k: Nat, +bs: Mm.Buffers, +y: Me.St, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +r2: {Me.Read(bs, 0, 2) == Some{turns} : Maybe<&2, U32>}, +r3: {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>},
+def shader(+g: Nd.Weights, +en: Nd.Enough(g), +n: U32, +w: U32, +size: U32, +turns: U32, +two: Nat, +k: Nat, +bs: Mm.Buffers, +y: Me.St, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +r2: {Me.Read(bs, 0, 2) == Some{turns} : Maybe<&2, U32>}, +r3: {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>},
   h: {Me.St.then(Me.St.then(Me.Code.run(Pa.Start(), n, 0, 0, St.Vars(w, size), bs), ws => ds => Lo.Loop.run(k, Pa.Test(), Pa.Pass(), n, ws, ds)), ws => ds => Me.Code.run(Go.Z(), n, 0, 0, ws, ds)) == Some{y} : Maybe<&2, Me.St>}) ->
     Li.Le(Tk.Shader.took(Pa.Start(), Pa.Test(), Pa.Pass(), Go.Z(), k, n, St.Vars(w, size), bs), Steps(g, U32.to_nat(turns))):
   +vs = St.Vars(w, size)

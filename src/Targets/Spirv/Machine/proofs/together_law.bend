@@ -379,10 +379,10 @@ def bind.some(-m: Maybe<&2, Me.St>, +x: Me.St, -f: Me.St -> Maybe<&2, Mm.Buffers
 # what the lane n does to u is what it does to m
 def ran(+s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +c: Ln.Code, +r: Nat, +n: U32, +x: Ln.Lane, +m: Mm.Buffers, +u: Mm.Buffers, +y: Me.St, +em: Clean(m), +eu: Clean(u),
   +e: {T.Run(s, vs, k, n, u) == Some{y} : Maybe<&2, Me.St>}, +g: Or.Goes(r, c, Who(n), T.Touched(s, vs, k, n, m), Alone.gives(T.Run(s, vs, k, n, m), m), x, m),
-  +v: Ma.View(T.Touched(s, vs, k, n, m), n, m, u), alone: G.Alone(s, vs, k, c, r, n, x, m)) -> {T.St.buffers(y) == Wr.Dos(Or.Log(r, c, x, m), u) : Mm.Buffers}:
+  +v: Ma.View(T.Touched(s, vs, k, n, m), n, m, u), +some: Yes(Maybe.is_some(&2, Me.St, T.Run(s, vs, k, n, m))), alone: G.Alone(s, vs, k, c, r, n, x, m)) -> {T.St.buffers(y) == Wr.Dos(Or.Log(r, c, x, m), u) : Mm.Buffers}:
   same.end(r, r, c, T.St.buffers(y), Wr.Dos(Or.Log(r, c, x, m), u), x, u,
     (%eu : L.Goes(r, c, T.St.buffers(y), x, _);
-      alone(u)(K.p2.fst({Ma.Sizes(m) == Ma.Sizes(u) : Tr.Tree<U32>}, Ma.All(T.Touched(s, vs, k, n, m), n, m, u), v))(y)((%Equal.sym(Mm.Buffers, Mm.Buffers.settle(u), u, eu) : {T.Run(s, vs, k, n, _) == Some{y} : Maybe<&2, Me.St>}; e))),
+      alone(u)(v)(some)(y)((%Equal.sym(Mm.Buffers, Mm.Buffers.settle(u), u, eu) : {T.Run(s, vs, k, n, _) == Some{y} : Maybe<&2, Me.St>}; e))),
     (%eu : L.Goes(r, c, Wr.Dos(Or.Log(r, c, x, m), _), x, u);
       solo(r, c, Who(n), T.Touched(s, vs, k, n, m), Alone.gives(T.Run(s, vs, k, n, m), m), x, m, u, g,
         (%em : Ma.View(T.Touched(s, vs, k, n, m), n, _, _); start(T.Touched(s, vs, k, n, m), n, m)), v)))
@@ -393,14 +393,14 @@ def Runs.are(w: Nat, l: Nat, ls: Od.Lanes(), +s: Sh.Shader, +vs: List<&2, U32>, 
 def runs.go(+p: Nat, +l: Nat, +x: Ln.Lane, +rest: Od.Lanes(), +s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +c: Ln.Code, +r: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +em: Clean(m), +eu: Clean(u),
   y: Sigma<&2, &2, Me.St, y => {T.Run(s, vs, k, Gr.U(l), u) == Some{y} : Maybe<&2, Me.St>}>,
   +g: Or.Goes(r, c, Who(Gr.U(l)), T.Touched(s, vs, k, Gr.U(l), m), Alone.gives(T.Run(s, vs, k, Gr.U(l), m), m), x, m),
-  +v: Ma.View(T.Touched(s, vs, k, Gr.U(l), m), Gr.U(l), m, u), alone: G.Alone(s, vs, k, c, r, Gr.U(l), x, m),
+  +v: Ma.View(T.Touched(s, vs, k, Gr.U(l), m), Gr.U(l), m, u), +some: Yes(Maybe.is_some(&2, Me.St, T.Run(s, vs, k, Gr.U(l), m))), alone: G.Alone(s, vs, k, c, r, Gr.U(l), x, m),
   next: Runs.are(p, 1n+l, rest, s, vs, k, c, r, m, Wr.Dos(Or.Log(r, c, x, m), u))) -> Runs.are(1n+p, l, Con{x, rest}, s, vs, k, c, r, m, u):
   match y:
     case (+y, +e):
       +es = Or.Log(r, c, x, m)
       +more = Or.Left(Parts.of(p, 1n+l, rest, s, vs, k, r, m), c)
       bind.some(T.Run(s, vs, k, Gr.U(l), u), y, z => T.Runs(p, 1n+l, s, vs, k, T.St.buffers(z)), Some{Wr.Dos(List.append(&2, Wr.Ev, es, more), u)}, e,
-        (%Equal.sym(Mm.Buffers, T.St.buffers(y), Wr.Dos(es, u), ran(s, vs, k, c, r, Gr.U(l), x, m, u, y, em, eu, e, g, v, alone)) :
+        (%Equal.sym(Mm.Buffers, T.St.buffers(y), Wr.Dos(es, u), ran(s, vs, k, c, r, Gr.U(l), x, m, u, y, em, eu, e, g, v, some, alone)) :
           {T.Runs(p, 1n+l, s, vs, k, _) == Some{Wr.Dos(List.append(&2, Wr.Ev, es, more), u)} : Maybe<&2, Mm.Buffers>};
           Equal.trans(Maybe<&2, Mm.Buffers>, T.Runs(p, 1n+l, s, vs, k, Wr.Dos(es, u)), Some{Wr.Dos(more, Wr.Dos(es, u))}, Some{Wr.Dos(List.append(&2, Wr.Ev, es, more), u)}, next,
             Equal.cong(Mm.Buffers, Maybe<&2, Mm.Buffers>, z => Some{z}, Wr.Dos(more, Wr.Dos(es, u)), Wr.Dos(List.append(&2, Wr.Ev, es, more), u),
@@ -418,7 +418,7 @@ def runs(w: Nat, +l: Nat, ls: Od.Lanes(), +s: Sh.Shader, +vs: List<&2, U32>, +k:
       Empty.absurd(Runs.are(1n+p, l, Nil{}, s, vs, k, c, r, m, u), z)
     case 1n++p Con{+x, +rest} Tuple{(+a, +b), h2} Tuple{one, more} Tuple{+g1, +g2} Tuple{+v1, +v2}:
       +i = Or.log.in(r, c, Who(Gr.U(l)), T.Touched(s, vs, k, Gr.U(l), m), Alone.gives(T.Run(s, vs, k, Gr.U(l), m), m), x, m, b)
-      runs.go(p, l, x, rest, s, vs, k, c, r, m, u, em, eu, run.other(s, vs, k, Gr.U(l), m, u, a, v1), b, v1, one,
+      runs.go(p, l, x, rest, s, vs, k, c, r, m, u, em, eu, run.other(s, vs, k, Gr.U(l), m, u, a, v1), b, v1, a, one,
         runs(p, 1n+l, rest, s, vs, k, c, r, m, Wr.Dos(Or.Log(r, c, x, m), u), em, clean.dos(Or.Log(r, c, x, m), u, eu), h2, more, g2,
           sees.dos(p, 1n+l, s, vs, k, m, u, Or.Log(r, c, x, m), T.Touched(s, vs, k, Gr.U(l), m), i, g1, v2, eu)))
 
