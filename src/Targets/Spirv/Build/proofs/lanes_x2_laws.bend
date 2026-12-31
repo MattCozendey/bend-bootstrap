@@ -8,7 +8,7 @@
 #   Right.law       lanesmajor    M.Right at the start of each turn of a session. The other laws have the premise Legal and take it from there
 #   Boots.law       lanesorder    Turn.law of lanes_boots.bend, and what the next dispatch and the host need when the first call came in it
 #   Done.law        lanesorder    Done.law of lanes_boots.bend, with the number of steps as a function
-#   Host.law of lanes_boots.bend is taken as it is there
+#   Boots.host.law  lanesorder    Host.law of lanes_boots.bend, and that the buffers keep their sizes and the module
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -108,6 +108,27 @@ def Works.host.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.A
 # LAW, codec, and simrole for the rank: bs is what the lanes left, with or without marks, and the next round has 1 + n turns. With the status 5 the run ends
 def Works.host.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+a: S.All -> @+c: Maybe<&2, Nat> -> @+x: Maybe<&2, Nat> -> @+n: Nat -> @+bs: Mm.Buffers -> Works.host.goes(z, s, r, e, w, a, c, x, n, bs)
+
+# after the host's answer h: Host.keeps of lanes_boots.bend, and the buffers have all that they have in the whole run
+def Boots.keeps(h: Br.Served.to, +z: X.Fixed, +t: N.Turn, +k: Nat) -> Type:
+  match h:
+    case Br.Served.on{+o, +xs, +bs}:
+      Sigma<Nat, j => Lo.Le(j, k) & Br.Boots(True{}, j, X.Fixed.driver(z), o, t, xs, bs) & Kept(z, Mm.Buffers.settle(bs))>
+    case Br.Served.end{}:
+      Unit
+    case Br.Served.bad{}:
+      Empty
+
+# for the status q
+def Boots.host.after(+q: Nat, +z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +k: Nat, +o: Br.Says, +xs: X.Bs(), +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:
+  Br.Host.fits(q, o, X.Fixed.driver(z), Br.Host.said(bs)) & Boots.keeps(Br.Host.does(q, bs, o, xs, x, X.Fixed.most(z), n), z, X.Turn.of(z, s, r, e, w), k)
+
+def Boots.host.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +k: Nat, +o: Br.Says, +xs: X.Bs(), +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:
+  X.Fixed.fine(z) -> Br.Driver.gives(X.Fixed.driver(z), x) -> Br.Boots(False{}, k, X.Fixed.driver(z), o, X.Turn.of(z, s, r, e, w), xs, Mm.Buffers.settle(bs)) -> Kept(z, Mm.Buffers.settle(bs)) -> Boots.host.after(Br.Status(bs), z, s, r, e, w, k, o, xs, x, n, bs)
+
+# LAW, lanesorder: Host.law of lanes_boots.bend, with Kept
+def Boots.host.law() -> Type:
+  @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+k: Nat -> @+o: Br.Says -> @+xs: X.Bs() -> @+x: Maybe<&2, Nat> -> @+n: Nat -> @+bs: Mm.Buffers -> Boots.host.goes(z, s, r, e, w, k, o, xs, x, n, bs)
 
 # LAW, lanesorder: Br.Done.law with the number of steps X.Done.steps
 def Done.law() -> Type:
