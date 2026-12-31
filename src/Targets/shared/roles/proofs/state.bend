@@ -114,15 +114,15 @@ def Turns.at(t: Nat, +n: Nat, +bs: List<&2, Fl.Block>, +k0: Maybe<&2, Fl.Val>, +
     case _ _ _:
       Empty
 
-# where the run of the source program is: in the turn t of the function k on j, after some steps, at s
+# where the run of the source program is: in the turn t of the function k on j, after m steps, at s
 type Place is Data:
-  Place{t: Nat, k: Maybe<&2, Fl.Val>, j: T.Bytes(), us: List<&2, T.Bytes()>, asked: List<&2, T.Bytes()>}
+  Place{t: Nat, m: Nat, k: Maybe<&2, Fl.Val>, j: T.Bytes(), us: List<&2, T.Bytes()>, asked: List<&2, T.Bytes()>}
 
 def Run.at(r: Ro.Run, p: Place, +s: Fl.Step) -> Data:
   match r p:
-    case Ro.Run{+q, _, +i, +rs} Place{+t, +k, +j, +us, +asked}:
-      Hp.Ex(Nat, n => Hp.Ex(Nat, m => Gc.And(Turns.at(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j),
-        {Fl.State.run(m, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}) == s : Fl.Step})))
+    case Ro.Run{+q, _, +i, +rs} Place{+t, +m, +k, +j, +us, +asked}:
+      Hp.Ex(Nat, n => Gc.And(Turns.at(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j),
+        {Fl.State.run(m, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}) == s : Fl.Step}))
 
 # The frames of a main
 # --------------------
@@ -219,10 +219,13 @@ def Table.at(+s: Sl2.Slots, +ss: Th.Seens(), h: Ss.Here) -> Data:
 # ----
 
 # the numbers that steer main. d: words up to the next offer, c: those after the next collection, m: the most words of an offer.
-# They change no result, so nothing is said of them but that each is a number of 32 bits
+# They change no result. The code adds d or c to an address, so they are small
+def Small(+n: Nat) -> Data:
+  Gc.Le(n, U32.to_nat(1073741824))
+
 def Free.at(+h: Ss.Here) -> Data:
   Hp.Ex(Nat, d => Hp.Ex(Nat, c => Hp.Ex(Nat, m => Gc.And(Gc.And(Low.at(h, Ma.Dist.at(), d), Gc.And(Low.at(h, Ma.Carry.at(), c), Low.at(h, Ma.Most.at(), m))),
-    Gc.And({Nt.Nat.fits(d) == True{} : Bool}, Gc.And({Nt.Nat.fits(c) == True{} : Bool}, {Nt.Nat.fits(m) == True{} : Bool}))))))
+    Gc.And(Small(d), Gc.And(Small(c), {Nt.Nat.fits(m) == True{} : Bool}))))))
 
 # what main keeps in its low words and slots while the offers of rs wait. t: only its cells, offers and calls are read
 def Main.keeps(r: Role, +rs: List<&2, Row>, +t: Ro.Talk, +h: Ss.Here) -> Data:
@@ -339,9 +342,9 @@ def Rest.now(s: Rest) -> Maybe<&2, Now>:
 
 def Rest.is_at(s: Rest, +run: Ro.Run, p: Place, +rs: List<&2, Row>) -> Data:
   match s run p:
-    case Rest.new{} Ro.Run{_, _, +i, +us} Place{+t, +k, +j, +vs, +asked}:
-      Gc.And({rs == Nil{} : List<&2, Row>}, {Place{t, k, j, vs, asked} == Place{0n, None{}, i, us, Nil{}} : Place})
-    case Rest.asked{+f} Ro.Run{+q, +y, +i, +us} Place{+t, +k, +j, +vs, +asked}:
+    case Rest.new{} Ro.Run{_, _, +i, +us} Place{+t, +m, +k, +j, +vs, +asked}:
+      Gc.And({rs == Nil{} : List<&2, Row>}, {Place{t, m, k, j, vs, asked} == Place{0n, 0n, None{}, i, us, Nil{}} : Place})
+    case Rest.asked{+f} Ro.Run{+q, +y, +i, +us} Place{+t, _, +k, +j, +vs, +asked}:
       Gc.And({rs == Nil{} : List<&2, Row>}, Hp.Ex(Nat, n => Hp.Ex(T.Bytes(), a => Hp.Ex(List<&2, T.Bytes()>, bs => Gc.And({asked == List.append(&2, T.Bytes(), bs, [a]) : List<&2, T.Bytes()>},
         Gc.And(Turns.at(t, n, Fs.Prog.blocks(q), None{}, i, us, vs, bs, k, j), {Fs.Flow.turn(n, Fs.Prog.blocks(q), k, j) == Fs.Turn.ask{a, f} : Fs.Turn}))))))
     case Rest.offered{+c} Ro.Run{+q, +y, +i, +us} +p1:
@@ -349,15 +352,38 @@ def Rest.is_at(s: Rest, +run: Ro.Run, p: Place, +rs: List<&2, Row>) -> Data:
     case Rest.waits{+v} Ro.Run{+q, +y, +i, +us} +p1:
       Run.at(Ro.Run{q, y, i, us}, p1, Ss.Call.step(Fs.Prog.blocks(q), Ss.Give.call(v, Rows.real(rs))))
 
-# the words of Reg.next are good, and few enough to go on
+# whether the last word of the call c has its frames: an offer comes at the jump of such a call only
+def Call.ends_with_frames(c: Ss.Call) -> Bool:
+  match c:
+    case Ss.Call.done{_}:
+      False{}
+    case Ss.Call.block{_, Fl.Way.run{}, _, _}:
+      True{}
+    case Ss.Call.block{_, Fl.Way.fun{d}, _, _}:
+      Bool.not(d)
+    case Ss.Call.block{_, Fl.Way.exp{}, _, _}:
+      True{}
+    case Ss.Call.block{_, Fl.Way.frame{}, _, _}:
+      False{}
+    case Ss.Call.eval{_, _}:
+      True{}
+    case Ss.Call.apply{_, _, _, _}:
+      True{}
+    case Ss.Call.call{_, _, _, _, _}:
+      True{}
+
+def Rows.are_offered(+rs: List<&2, Row>) -> Data:
+  Ss.T(Maybe.is_some(&2, Nt.Fn, Rows.cut(rs)))
+
+# the words of Reg.next are good, and few enough to go on. After an offer and while main waits, the frame on top has an offer
 def Rest.fine(+b: Nat, s: Rest, +rs: List<&2, Row>) -> Data:
   match s:
     case Rest.new{}:
       Unit
     case Rest.offered{+c}:
-      Gc.And(Ss.T(Ss.Call.is_good(Call.on(c, Rows.role(b, rs)))), Gc.Lt(Gc.Tree.count(Ss.Call.trees(c)), 1n+Ma.Args.most()))
+      Gc.And(Gc.And(Rows.are_offered(rs), Ss.T(Call.ends_with_frames(c))), Gc.And(Ss.T(Ss.Call.is_good(Call.on(c, Rows.role(b, rs)))), Gc.Lt(Gc.Tree.count(Ss.Call.trees(c)), 1n+Ma.Args.most())))
     case Rest.waits{+v}:
-      Ss.T(Ss.Call.is_good(Ss.Give.call(v, Rows.role(b, rs))))
+      Gc.And(Rows.are_offered(rs), Ss.T(Ss.Call.is_good(Ss.Give.call(v, Rows.role(b, rs)))))
     case Rest.asked{+k}:
       Gc.And(Ss.T(Fl.Val.is_term(k)), Ss.T(Re.Val.is_good(k, Re.Place.value{})))
 
@@ -375,7 +401,7 @@ def Rest.wait(s: Rest, n: Nat) -> Ro.Wait:
 # what the talk says of the turns
 def Main.talk(t: Ro.Talk, +s: Rest, p: Place, +rs: List<&2, Row>) -> Data:
   match t p:
-    case Ro.Talk{_, _, _, +wait, _, _, +rest, +asked2} Place{_, _, _, +us, +asked}:
+    case Ro.Talk{_, _, _, +wait, _, _, +rest, +asked2} Place{_, _, _, _, +us, +asked}:
       Gc.And({rest == us : List<&2, T.Bytes()>}, Gc.And({asked2 == asked : List<&2, T.Bytes()>}, {wait == Rest.wait(s, List.length(&2, Th.Mine, Rows.mines(rs))) : Ro.Wait}))
 
 # the word of Reg.next holds the tree z
@@ -425,16 +451,16 @@ def Works.same(work: Ro.Table(Pa.Offer), us: Ro.Table(Pa.Offer)) -> Data:
 def Hook.frame() -> Fl.Frame:
   Fl.Frame{Cu.Hook.fn(), Fl.Val.nil{}}
 
-# the call o runs in the blocks bs from the cut of its frame to the call c, over the hook
-def Job.at(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, o: Pa.Offer, +c: Ss.Call) -> Data:
+# the call o runs in the blocks bs from the cut of its frame to the call c in n steps, over the hook
+def Job.at(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, o: Pa.Offer, +n: Nat, +c: Ss.Call) -> Data:
   match o:
     case Pa.Offer{+f, +vs, +hs}:
-      Hp.Ex(Nt.Fn, +g => Hp.Ex(Nat, n => Gc.And(C.Cuts.has(cs, f, g, Fl.Val.length(vs)),
-        {Fl.State.run(n, bs, Fl.Step.app(bs, False{}, Fl.Val.fun{g, vs}, Fl.Val.nullary(Pg.Program.name.nil()), [Hook.frame()])) == Ss.Call.step(bs, c) : Fl.Step})))
+      Hp.Ex(Nt.Fn, +g => Gc.And(C.Cuts.has(cs, f, g, Fl.Val.length(vs)),
+        {Fl.State.run(n, bs, Fl.Step.app(bs, False{}, Fl.Val.fun{g, vs}, Fl.Val.nullary(Pg.Program.name.nil()), [Hook.frame()])) == Ss.Call.step(bs, c) : Fl.Step}))
 
-# the call with the ticket t is at c. us: the calls
-def Jobs.at(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +t: U32, +c: Ss.Call) -> Data:
-  Hp.Ex(Pa.Offer, o => Gc.And({Ro.Table.get(~Pa.Offer, us, t) == Some{o} : Maybe<&2, Pa.Offer>}, Gc.And(Job.at(cs, bs, o, c), Ss.T(Ss.Call.is_good(c)))))
+# the call with the ticket t is at c after n steps. us: the calls
+def Jobs.at(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +t: U32, +n: Nat, +c: Ss.Call) -> Data:
+  Hp.Ex(Pa.Offer, o => Gc.And({Ro.Table.get(~Pa.Offer, us, t) == Some{o} : Maybe<&2, Pa.Offer>}, Gc.And(Job.at(cs, bs, o, n, c), Ss.T(Ss.Call.is_good(c)))))
 
 # how many words the call made. They change no result: a value can always be refused
 def Made.at(+h: Ss.Here) -> Data:
@@ -472,15 +498,15 @@ def Dones.fine(ds: List<&2, Th.Call>, vs: List<&2, Maybe<&2, Fl.Val>>, +cs: List
     case Con{_, rest} Con{None{}, more}:
       Dones.fine(rest, more, cs, bs, us)
     case Con{Th.Call{+t, _}, rest} Con{Some{+v}, more}:
-      Gc.And(Gc.And(Ss.T(Fl.Val.is_term(v)), Jobs.at(cs, bs, us, t, Ss.Give.call(v, [Hook.frame()]))), Dones.fine(rest, more, cs, bs, us))
+      Gc.And(Gc.And(Ss.T(Fl.Val.is_term(v)), Hp.Ex(Nat, n => Jobs.at(cs, bs, us, t, n, Ss.Give.call(v, [Hook.frame()])))), Dones.fine(rest, more, cs, bs, us))
     case _ _:
       Empty
 
-# WHILE A CALL OF A HELPER RUNS: that with the ticket k, at the call c, with the words ws in the heap h. vs: the values of those of ds
-def Work.runs(r: Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +u: Pa.Offer, +c: Ss.Call, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +o: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here) -> Data:
+# WHILE A CALL OF A HELPER RUNS: that with the ticket k, after i steps at the call c, with the words ws in the heap h. vs: the values of those of ds
+def Work.runs(r: Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +u: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +o: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here) -> Data:
   match r:
     case Role{+x, +gs, +b, +s, +cs, +q}:
-      Gc.And(Work.keeps(Role{x, gs, b, s, cs, q}, t, [Th.Call{k, u}], ds, qs, h), Gc.And(Gc.And(Jobs.at(cs, Ss.Fix.bs(x), us, k, c), Dones.fine(ds, vs, cs, Ss.Fix.bs(x), us)),
+      Gc.And(Work.keeps(Role{x, gs, b, s, cs, q}, t, [Th.Call{k, u}], ds, qs, h), Gc.And(Gc.And(Jobs.at(cs, Ss.Fix.bs(x), us, k, i, c), Dones.fine(ds, vs, cs, Ss.Fix.bs(x), us)),
         Gc.And(Hp.Ex(Gc.Tree, z => Gc.And(Dones.tree(ds, vs, z), Next.holds(h, z))), Call.at(x, c, o, ws, h))))
 
 # what Reg.next has at the end of a step: the call that did not come to its end
@@ -498,7 +524,7 @@ def Stop.fine(run: List<&2, Th.Call>, c: Maybe<&2, Ss.Call>, +cs: List<&2, Cu.Cu
     case Nil{} None{}:
       Unit
     case Con{Th.Call{+k, _}, Nil{}} Some{+d}:
-      Gc.And(Jobs.at(cs, bs, us, k, d), Gc.Lt(Gc.Tree.count(Ss.Call.trees(d)), Wo.Words.most()))
+      Gc.And(Hp.Ex(Nat, n => Jobs.at(cs, bs, us, k, n, d)), Gc.Lt(Gc.Tree.count(Ss.Call.trees(d)), Wo.Words.most()))
     case _ _:
       Empty
 
