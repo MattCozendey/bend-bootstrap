@@ -209,6 +209,17 @@ import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
 import ./Targets/shared/roles/proofs/main_end.bend as MainEndProof
 import ./Targets/shared/roles/proofs/names_law.bend as NamesLawProof
 import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
+import ./Targets/shared/roles/proofs/main_act.bend as RolesMainAct
+import ./Targets/shared/roles/proofs/main_answer.bend as RolesMainAnswer
+import ./Targets/shared/roles/proofs/main_joined.bend as RolesMainJoined
+import ./Targets/shared/roles/proofs/main_pays.bend as RolesMainPays
+import ./Targets/shared/roles/proofs/work_start.bend as RolesWorkStart
+import ./Targets/shared/roles/proofs/work_on.bend as RolesWorkOn
+import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
+import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
+import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
+import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
+import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal

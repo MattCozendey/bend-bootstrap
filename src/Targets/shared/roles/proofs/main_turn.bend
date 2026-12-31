@@ -38,7 +38,7 @@ import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../Compiler/Select/proofs/done_ends.bend as De
 import ./closed.bend as Cl
 import ./state.bend as S
-import ./main_mark.bend as Mm
+import ./mark_set.bend as Mm
 
 # The statement
 # -------------
