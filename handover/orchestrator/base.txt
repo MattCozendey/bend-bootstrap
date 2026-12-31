@@ -1,0 +1,36 @@
+THE ONE BASE FOR ALL: wip/lanesbase, now 2415c22c4 (31 December, 21:00 UTC)
+
+What it is: wip/simrole 732a0891d and one repaired line. In it: the closed state of the rules (lanescells 4efd45af6), the final
+code of the GPU (stop dd27accc4: 1,250 runs near the limit of the memory, 0 bad), Since / Went / Far (simrole), L.Knows with
+Phase.code, Sound and Stops (simrow 913faae87), lanesflow 0016b6050, simoutput 085d48b49, lanes_lane_call of lanesmajor 71bfd8b1e,
+Opens.law and the files of simsteps 43c95313a, lanesproof 855034e2e.
+
+What you do
+ 1. Merge it now, once. In a conflict in a file of the state (lanes_now, lanes_state, lanes_lane, lanes_went, lanes_rank, lanes_turns,
+    lanes_next_call, lanes_lane_call, group.bend) the text of the base wins. No rebase, no force-push.
+ 2. Judge your own files as small books, repair them, push, and send ONE line: hash, how many files hold, what is refused by a cause that is not yours.
+ 3. Then go on with your law. A text of the state changes from now on only when it is shown FALSE by numbers or by a run. A clause that you
+    miss is a named premise; tell lanescells.
+
+What comes on top, on wip/lanesbase, in the next minutes (merge it when it touches you)
+ - N.Check.ends says only the end e of the memory: Low(to) is false with much live data, Low(full) is not needed (built, lanescells).
+ - imports of simrole's new files in src/main.bend, and what else the build of the whole book finds. I repair the whole build; do not do it in parallel.
+
+Proven once for every kind of turn. Use it, do not prove it again
+ - end of a turn that is in a call again: `quiet`, `tail`, `turn`, `jump` of lanes_lane_quiet.bend (wip/lanesmajor 18d88da2c, 4,031). The owner
+   shows Behind(h, x) for his kind; the rest is there.
+ - the turn touched only what is its own: `keeps` of lanes_turn_keeps.bend (wip/rest-root 1433c1271, 876); the save writes only in the control
+   zones: `saved`, `quiet` of lanes_save_keeps.bend, lanes_save_quiet.bend (8ef6276af, 662 and 775).
+ - sizes after a turn: `sizes` of lanes_sizes_on.bend (wip/simflow, 1,623).
+ - the other lanes stay as they are: Rest.law; the state is whole again: Fill.law. The helper and lanesproof put both on the base now, with one new premise
+   Ro.Alone.right beside Ro.Grows (the first lane has a space in cs2; another lane that takes a piece saw the word of the pieces).
+ - Went stays at the end of a lane: lanes_went_still.bend (wip/simrole 2e05d04c4, 1,064).
+ - no lane touches the memory of another: Within from the lists js, ks (as for `keeps`) and rs, hs (what is read): lanes_stay_words.bend (wip/lanesorder, 1,318).
+ - runs on buffers that differ only in control words that the code does not touch: blind.bend, blind_text.bend (wip/built, 434 and 631).
+
+Facts that changed a law today
+ - The Fix x of the lane laws is free for each lane: x.max is 65,536 for the first one, the end of its piece for a helper.
+ - Words of the buffer 2 behind the directory are often NOT 0 when there are no arrays (after a way back). FlatZero is true only with the list of the old array words kept in m.
+ - Pages of the arrays in m are at most those of now, and equal while the program is parked, since dd27accc4.
+
+The one link for all is 6f51692f7 of wip/linkgo, with the repair of workroom for the build that follows. It joins the base in codec's next round, not in yours.
