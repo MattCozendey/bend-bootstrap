@@ -127,8 +127,34 @@ def clear(+b: Nat, +x: Nat, +n: Nat, +p: Nat, +nb: Nat, +k: Nat, +base: Nat, +e:
 def Notes.below(+notes: H.Spots(), +old: Nat, h: S.Spots.below(notes, old), +k: Nat, +eo: {old == Rt.Layout.old(Tu.layout()) : Nat}) -> Hp.Spots.apart(notes, Rt.Layout.old(Tu.layout()), k):
   Eg.notes.before(notes, Rt.Layout.old(Tu.layout()), k, (%eo : S.Spots.below(notes, _); h))
 
+# What is shown has words, behind the start of the old space, and the notes are behind the checkpoint
+# ---------------------------------------------------------------------------------------------------
+
+def real.cells(ps: H.Spots(), +y: Rt.Layout, +lo: Nat, +hi: Nat, +ol: Gc.Le(Rt.Layout.old(y), lo), h: Ap.Within(ps, lo, hi)) -> N.Shown.real(H.Spots.cells(ps), y):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{_, 0n}, rest} Tuple{_, t}:
+      real.cells(rest, y, lo, hi, ol, t)
+    case Con{Gc.Spot{+a, 1n+(+n)}, rest} Tuple{Tuple{l, _}, t}:
+      ((K.le.of_zero(n), K.le.trans(Rt.Layout.old(y), lo, a, ol, l)), real.cells(rest, y, lo, hi, ol, t))
+
+def real.join(xs: H.Spots(), +ys: H.Spots(), +y: Rt.Layout, h: N.Shown.real(xs, y), g: N.Shown.real(ys, y)) -> N.Shown.real(Ap.app(xs, ys), y):
+  match xs h:
+    case Nil{} _:
+      g
+    case Con{Gc.Spot{_, _}, rest} Tuple{c, t}:
+      (c, real.join(rest, ys, y, t, g))
+
+def pieces.past(n: Nat, +x: Nat, +p: Nat, +notes: H.Spots(), +b: Nat, +bx: Gc.Le(b, x), g: N.Notes.past(notes, b)) -> N.Notes.past(Ap.app(Fr.Pieces(n, x, p), notes), b):
+  match n:
+    case 0n:
+      g
+    case 1n+j:
+      (bx, pieces.past(j, Nat.add(p, x), p, notes, b, K.le.trans(b, x, Nat.add(p, x), bx, K.le.right(p, x)), g))
+
 # LEMMA: the first checkpoint
-def none.kept(+d: Ss.Call, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +olds: H.Spots(), +s: S.Space, +old: Nat, +top: Nat, +mark: Nat, +x: Nat, +n: Nat, +p: Nat, +nb: Nat, +k: Nat, +base: Nat, +e: Nat, +next: Nt.Wd, +ag: Gc.Spots.aged(olds, old, top, mark), +tx: Gc.Le(top, x), +eo: {old == Rt.Layout.old(Tu.layout()) : Nat}, +eb: {base == Rt.Layout.start(Tu.layout()) : Nat},
+def none.kept(+d: Ss.Call, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +olds: H.Spots(), +s: S.Space, +old: Nat, +top: Nat, +mark: Nat, +x: Nat, +n: Nat, +p: Nat, +nb: Nat, +k: Nat, +base: Nat, +e: Nat, +next: Nt.Wd, +ag: Gc.Spots.aged(olds, old, top, mark), +tx: Gc.Le(top, x), +eo: {old == Rt.Layout.old(Tu.layout()) : Nat}, +eb: {base == Rt.Layout.start(Tu.layout()) : Nat}, +zs: {shown == Nil{} : H.Spots()}, +zn: {notes == Nil{} : H.Spots()},
   bs: S.Spots.below(shown, old), bn: S.Spots.below(notes, old), cl: Lh.Closed(Ap.app(H.Spots.cells(olds), shown), Ap.app(H.Spots.cells(olds), shown), m), past: N.Spaces.past([S.Lane{0n, Ck.After(Tu.layout(), k, base, n, x, p, nb, e, next)}], x)) -> N.Check.kept(Tu.layout(), Some{d}, x, G.Mode.many(), S.Cells{m, Ap.app(H.Spots.cells(olds), shown), Ap.app(Fr.Pieces(n, x, p), notes), [S.Lane{0n, Ck.After(Tu.layout(), k, base, n, x, p, nb, e, next)}]}):
   +ox = {K.le.trans(old, top, x, Ap.aged.le(olds, old, top, mark, ag), tx) : Gc.Le(old, x)}
   +cw = {Mx.widen(H.Spots.cells(olds), old, top, x, tx, Sh.cells.within(olds, old, top, Ap.aged.within(olds, old, top, mark, ag))) : Ap.Within(H.Spots.cells(olds), 0n, x)}
@@ -136,16 +162,17 @@ def none.kept(+d: Ss.Call, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +o
   +lx = {(%eo : Gc.Le(_, x); ox) : Gc.Le(Rt.Layout.old(Tu.layout()), x)}
   ((past, clear(x, x, n, p, nb, k, base, e, next, notes, lx, K.le.refl(x), eb, Notes.below(notes, old, bn, Nat.sub(x, Rt.Layout.old(Tu.layout())), eo))),
     (sides.app(H.Spots.cells(olds), shown, x, sides.before(H.Spots.cells(olds), 0n, x, cw), sides.before(shown, 0n, x, sw)),
-      (%Equal.sym(H.Spots(), N.Shown.low(Ap.app(H.Spots.cells(olds), shown), x), Ap.app(H.Spots.cells(olds), shown), low.all(Ap.app(H.Spots.cells(olds), shown), 0n, x, Mx.within.app(H.Spots.cells(olds), shown, 0n, x, cw, sw))) : Lh.Closed(_, _, m); cl)))
+      ((%Equal.sym(H.Spots(), N.Shown.low(Ap.app(H.Spots.cells(olds), shown), x), Ap.app(H.Spots.cells(olds), shown), low.all(Ap.app(H.Spots.cells(olds), shown), 0n, x, Mx.within.app(H.Spots.cells(olds), shown, 0n, x, cw, sw))) : Lh.Closed(_, _, m); cl), (real.join(H.Spots.cells(olds), shown, Tu.layout(), real.cells(olds, Tu.layout(), old, top, (%eo : Gc.Le(_, old); K.le.refl(old)), Ap.aged.within(olds, old, top, mark, ag)), (%Equal.sym(H.Spots(), shown, Nil{}, zs) : N.Shown.real(_, Tu.layout()); Unit{})),
+        pieces.past(n, x, p, notes, x, K.le.refl(x), (%Equal.sym(H.Spots(), notes, Nil{}, zn) : N.Notes.past(_, x); Unit{}))))))
 
 # LEMMA: a checkpoint that stays
 def some.kept(+d: Ss.Call, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +olds: H.Spots(), +ss: List<&2, S.Lane>, +old: Nat, +top: Nat, +mark: Nat, +b: Nat, +x: Nat, +n: Nat, +p: Nat, +nb: Nat, +k: Nat, +base: Nat, +e: Nat, +next: Nt.Wd, +ag: Gc.Spots.aged(olds, old, top, mark), +lb: Gc.Le(Rt.Layout.old(Tu.layout()), b), +bo: Gc.Le(1n+b, old), +bx: Gc.Le(b, x), +eb: {base == Rt.Layout.start(Tu.layout()) : Nat},
   was: N.Check.kept(Tu.layout(), Some{d}, b, G.Mode.off(), S.Cells{m, shown, notes, ss}), past: N.Spaces.past([S.Lane{0n, Ck.After(Tu.layout(), k, base, n, x, p, nb, e, next)}], b)) -> N.Check.kept(Tu.layout(), Some{d}, b, G.Mode.many(), S.Cells{m, Ap.app(H.Spots.cells(olds), shown), Ap.app(Fr.Pieces(n, x, p), notes), [S.Lane{0n, Ck.After(Tu.layout(), k, base, n, x, p, nb, e, next)}]}):
   match was:
-    case ((_, ap), (sd, cl)):
+    case ((_, ap), (sd, (cl, (rl, np)))):
       +cw = {Sh.cells.within(olds, old, top, Ap.aged.within(olds, old, top, mark, ag)) : Ap.Within(H.Spots.cells(olds), old, top)}
       +le = {K.le.trans(b, 1n+b, old, K.le.right(1n, b), bo) : Gc.Le(b, old)}
       ((past, clear(b, x, n, p, nb, k, base, e, next, notes, lb, bx, eb, L.fst(Hp.Spots.apart(notes, Rt.Layout.old(Tu.layout()), Nat.sub(b, Rt.Layout.old(Tu.layout()))), Hp.Spots.apart(S.Spaces.spans(ss, Tu.layout()), Rt.Layout.old(Tu.layout()), Nat.sub(b, Rt.Layout.old(Tu.layout()))), Ap.apart.app(notes, S.Spaces.spans(ss, Tu.layout()), Rt.Layout.old(Tu.layout()), Nat.sub(b, Rt.Layout.old(Tu.layout())), ap)))),
         (sides.app(H.Spots.cells(olds), shown, b, sides.behind(H.Spots.cells(olds), old, top, b, le, cw), sd),
-          (%Equal.sym(H.Spots(), N.Shown.low(Ap.app(H.Spots.cells(olds), shown), b), N.Shown.low(shown, b), Equal.trans(H.Spots(), N.Shown.low(Ap.app(H.Spots.cells(olds), shown), b), Ap.app(N.Shown.low(H.Spots.cells(olds), b), N.Shown.low(shown, b)), N.Shown.low(shown, b), low.app(H.Spots.cells(olds), shown, b),
-            (%Equal.sym(H.Spots(), N.Shown.low(H.Spots.cells(olds), b), Nil{}, low.none(H.Spots.cells(olds), old, top, b, bo, cw)) : {Ap.app(_, N.Shown.low(shown, b)) == N.Shown.low(shown, b) : H.Spots()}; {==}))) : Lh.Closed(_, _, m); cl)))
+          ((%Equal.sym(H.Spots(), N.Shown.low(Ap.app(H.Spots.cells(olds), shown), b), N.Shown.low(shown, b), Equal.trans(H.Spots(), N.Shown.low(Ap.app(H.Spots.cells(olds), shown), b), Ap.app(N.Shown.low(H.Spots.cells(olds), b), N.Shown.low(shown, b)), N.Shown.low(shown, b), low.app(H.Spots.cells(olds), shown, b),
+            (%Equal.sym(H.Spots(), N.Shown.low(H.Spots.cells(olds), b), Nil{}, low.none(H.Spots.cells(olds), old, top, b, bo, cw)) : {Ap.app(_, N.Shown.low(shown, b)) == N.Shown.low(shown, b) : H.Spots()}; {==}))) : Lh.Closed(_, _, m); cl), (real.join(H.Spots.cells(olds), shown, Tu.layout(), real.cells(olds, Tu.layout(), old, top, K.le.trans(Rt.Layout.old(Tu.layout()), b, old, lb, le), Ap.aged.within(olds, old, top, mark, ag)), rl), pieces.past(n, x, p, notes, b, bx, np)))))
