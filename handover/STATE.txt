@@ -1,25 +1,24 @@
-STATE of wip/simflow, 2026-12-31. Written for a reader who knows nothing of it. Paths: P = src/Targets/Spirv/Build/proofs
+STATE of wip/simflow, 2026-12-31, second one. Written for a reader who knows nothing of it. Paths: P = src/Targets/Spirv/Build/proofs
 GOAL
  L.Turn.law(L.Deed.<kind>) of P/lanes_lane.bend for the kinds joins, pops, skips (later notes, pushes): one turn of a lane, of this kind, keeps the state. joins comes first, whole, before the second kind.
  joins: a lane gives a value to the frame of an offer that another lane has. Text and assembly: P/lanes_joins_law.bend (`joins`), top: `joins` of P/lanes_joins_after.bend, which takes the four open laws below.
-DONE (base: lanesbase a41d38b76 with rest-root c6cb1c76e; NOT yet on the base for all 2415c22c4). "N" = found by our solver, 0 refused, 0 unknown
- lanes_joins_after 4135  After.law (`after`): the lane saves, and the clause of its task holds at the next call; `joins` from Own, Lens, Comes, Count
- lanes_joins_law 3800    the assembly | lanes_knows_on 1683, lanes_known_on 1571, lanes_stays 484: L.Knows and L.Watches after ANY pass that does not set these variables
- lanes_sizes_on 1623 (`sizes`), lanes_run_sizes 816 (`run`): M.Fits and all lengths of buffers, for ANY kind of turn
- lanes_start_saved 1451 (`start`): ANY turn that ends a call: from Turned to Nx.Task.start in the cells Now | lanes_saves_on 1160 (`saves`, `found`): L.Save.code from any variables | lanes_records_stay 566
+DONE (on the base for all, lanesbase 2415c22c4). "N" = found by our solver, 0 refused, 0 unknown
+ lanes_joins_after 5186  After.law (`after`): the lane saves, and the clause of its task holds at the next call; `joins` from Own, Lens, Comes, Count
+ lanes_joins_law 4858    the assembly | lanes_ends_on 1605, lanes_knows_on 1699, lanes_known_on, lanes_stays: L.Knows and L.Watches after ANY pass that does not set these variables
+ lanes_sizes_on 1644 (`sizes`), lanes_run_sizes 816 (`run`): M.Fits and all lengths of buffers, for ANY kind of turn
+ lanes_start_saved 1459 (`start`): ANY turn that ends a call: from Turned to Nx.Task.start in the cells Now | lanes_saves_on 1160 (`saves`, `found`): L.Save.code from any variables | lanes_records_stay 566
  lanes_plain_value 946+ (`value`, `same.turn`, `cpu`): the lane has the buffers and the machine of the plain machine after a return with one value
  lanes_value_turn 3259 (`joins`, `pops`): the whole turn on the view of the lane, for both kinds | lanes_pops_turn, lanes_joins_turn, lanes_value_met 1522, lanes_value_deed 1317, lanes_on_view 806
  lanes_skips 2325: the jump of the kind skips, not yet the whole turn
 OPEN for joins (each is a def ending in .law in P/lanes_joins_law.bend)
- Own.law    the state has a task for the lane, at a call, with an offer. PROVEN by simrow (wip/simrow, `own` of P/lanes_own_law.bend, 4471, on base 2415c22c4); only to be put in
+ Own.law    the state has a task for the lane, at a call, with an offer. Proven by simrow for L.Open (wip/simrow, `own` of P/lanes_own_law.bend, 4471); here it is asked for L.Open.far(Some{i}), and First.on has the same i
  Lens.law   the state is whole again with a new clause for the task (Whole). Owner: the helper of the main session, wip/rest-root. NOTE: Whole speaks now of any cells cs2 with Nx.Cells.next(.., cs, cs2)
  Comes.law  there is a next call e: variables and view of the lane (Began), the plain machine at e, memory m and space s of now (Comes), e is not wrong, N.Means. Owners: simsteps (the next call, Means; Meets.law of
             P/lanes_meets.bend, `turn` of lanes_turn_fit.bend on wip/simsteps) and simflow (J.Tracks at the start of the turn, from N.Task.goes on what was saved: in Began, Vt.Few)
  Count.law  how many turns the first lane has left (We.Since, We.Step). Owner: simrole
 NEXT
- 1 merge origin/wip/lanesbase (2415c22c4) once; read `git show origin/wip/orchestrator:handover/orchestrator/base.txt`. L.Knows has more clauses there (Learns, epoch link, Phase.code, Stops, Sound): show them in `knows` of
-   lanes_knows_on.bend and in `after.knows` of lanes_joins_law.bend: the turn sets none of Ent, Fc, Phase, and writes only one value in the frames (`link` and `left` of lanes_knows_on.bend say that a link or a low word stays)
- 2 import lanes_own_law.bend and give `own` to `joins` (simrow's line: +h => +x => +u => +a => +hl => +dj => +wk => +rn => +op => +ft => Ow.own(h, x, u, a, hl, dj, wk, rn, op, ft))
+ 1 give `own` to `joins` of lanes_joins_after.bend when simrow has it for Open.far(Some{i}) (his line: +h => +x => +u => +a => +i => +hl => +dj => +wk => +rn => +op => +ft => Ow.own(..))
+ 2 the same for Lens.law (rest-root) and Count.law (simrole: Stepped of lanes_joins_law.bend, which is We.Near and We.Step with Far.next, as Next.law of lanes_next_call.bend has them)
  3 the Tracks half of Comes.law in a new file: from L.Works(h, x), the save (`found` of lanes_saves_on.bend gives the slice that was saved, `Six` of lanes_start_saved.bend its six links) and N.Lane.goes to J.Tracks(own, es, ns, False, False, ..)
  Then pops the same way: `start`, `sizes`, `knows` and `value` are said for any kind.
 TRAPS

@@ -321,3 +321,16 @@ def start(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +o
   +six6 = {written(two, ws, w, sz) : Six(two, ws, w)}
   (re, (Out(two, ws, w), (vi, (on(two, ws, w, G.At.epoch(), ep, stays(two, ws, w, 47n, sz, {==}, six(47, {==}, {==}, {==}, {==}, {==}, {==})), lo), ((on(two, ws, w, 17, S.Doing(l, own), stays(two, ws, w, 17n, sz, {==}, six(17, {==}, {==}, {==}, {==}, {==}, {==})), l17), (place(own, two, ws, w, sz, pl), (T.D(ws, G.Ready()), (six.ready(two, ws, w, six6), rn)))),
     (s, (now.space(l, cs, m, s), (xs, (m, (Se.Cells.shown(cs), (k, (z, (w, at.start(g, l, own, e, es, xs, cs, m, s, k, z, ws, w, sz, a, b, d, t, c, r, j))))))))))))))
+
+# No question is open
+# -------------------
+
+def calm.at(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, +k: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space, h: Nw.Call.at(n, ms, top, l, c, k, x, v, cs, s)) -> S.Control.is(v, 0, 0):
+  match x cs h:
+    case S.Cpu{_, _, _, _, _} S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{a, _}, _}}}}}}}}}}}}}}}:
+      a
+
+def calm(g: Nw.Prog, +l: Nat, +c: Ss.Call, +k: Nt.Wd, +x: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, h: Nw.Prog.calls(g, l, c, k, x, v, cs, s)) -> S.Control.is(v, 0, 0):
+  match g:
+    case Nw.Prog{_, +n, _, +top, _, +ms}:
+      calm.at(n, ms, top, l, c, k, x, v, cs, s, h)
