@@ -16,6 +16,13 @@ import ../../../../Compiler/Runtime/proofs/lane_regs.bend as R
 import ../../../../Compiler/Runtime/proofs/lane_shown.bend as Sh
 import ../../../../Compiler/Runtime/proofs/lane_whole.bend as W
 import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../Link/proofs/refs.bend as Rf
+import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/state.bend as Ls
+import ../../Machine/proofs/writes.bend as Wr
+import ../../Model/shared/memory.bend as Mm
+import ./lanes_enter_control.bend as Cc
 import ./lanes_state.bend as S
 import ./lanes_apart.bend as Ap
 import ./lanes_now.bend as N
@@ -80,3 +87,25 @@ def fits(+y: Rt.Layout, +shown: Spots(), +news: Spots(), +olds: Spots(), +start:
       (hp0, (l, (top0, (end, (next, (hp, (top, ((%Equal.sym(Nt.Wd, from, Nt.Wd.adr{o}, ef) : {Gc.Regs{hp0, l, _, to, top0, full, end, next} == Gc.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next} : Gc.Regs};
         %Equal.sym(Nt.Wd, to, Nt.Wd.adr{0n}, et) : {Gc.Regs{hp0, l, Nt.Wd.adr{o}, _, top0, full, end, next} == Gc.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next} : Gc.Regs};
         %Equal.sym(Nat, full, 0n, eu) : {Gc.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, _, end, next} == Gc.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next} : Gc.Regs}; {==}), f))))))))
+
+# The registers
+# -------------
+
+# those registers, where a word that nothing is said of may be anything
+def Us(+start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat) -> Words():
+  +x = {Nt.Wd.raw{Nil{}} : Nt.Wd}
+  [x, x, x, x, Nt.Wd.adr{start}, Nt.Wd.adr{o}, Nt.Wd.num{gaps}, x, x, Nt.Wd.adr{lim}, x, Nt.Wd.adr{base}, Nt.Wd.adr{z}]
+
+def named(+start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat) -> Named(Us(start, lim, base, o, z, gaps), start, lim, base, o, z, gaps):
+  (({==}, ({==}, {==})), ({==}, ({==}, {==})))
+
+# the word i of the machine is some word
+def there(+n: Lr.Nums, +v: Mm.Buffers, +a: Nat, +h: Cc.Size(v, a), +i: Nat, +j: Nat, +le: Gc.Le(2n+j, 128n), +e0: {Gr.U(j) == Ls.At(i) : U32}, +e1: {Gr.U(1n+j) == U32.add(Ls.At(i), 1) : U32}) -> Ls.Has(n, Nt.Wd.raw{Nil{}}, v, 0, i):
+  +far = {K.le.trans(2n+j, 128n, Nat.add(128n, a), le, K.le.add(128n, a)) : Gc.Le(2n+j, Nat.add(128n, a))}
+  Rf.has.raw.nil(n, v, 0, i, (%e0 : Wr.In(v, 0, _); Cc.in.slice(v, a, j, K.le.trans(1n+j, 2n+j, Nat.add(128n, a), L.le.up(1n, 1n+j), far), h)), (%e1 : Wr.In(v, 0, _); Cc.in.slice(v, a, 1n+j, far, h)))
+
+# LEMMA: the machine has these registers in a stop
+def regs(+n: Lr.Nums, +v: Mm.Buffers, +a: Nat, +size: Cc.Size(v, a), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat, +r: Gc.Regs, h: N.Halted.regs(n, v, start, lim, base, o, z, gaps, r)) ->
+  Gc.And(Ls.Words(Gc.Regs.words(r), n, v, 0, 8n), Ls.Words(Us(start, lim, base, o, z, gaps), n, v, 0, 16n)):
+  (rs, (h20, (h21, (h22, (h25, (h27, h28)))))) = h
+  (rs, (there(n, v, a, size, 16n, 32n, {==}, {==}, {==}), (there(n, v, a, size, 17n, 34n, {==}, {==}, {==}), (there(n, v, a, size, 18n, 36n, {==}, {==}, {==}), (there(n, v, a, size, 19n, 38n, {==}, {==}, {==}), (h20, (h21, (h22, (there(n, v, a, size, 23n, 46n, {==}, {==}, {==}), (there(n, v, a, size, 24n, 48n, {==}, {==}, {==}), (h25, (there(n, v, a, size, 26n, 52n, {==}, {==}, {==}), (h27, (h28, Unit{}))))))))))))))
