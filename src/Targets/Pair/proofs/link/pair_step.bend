@@ -1,0 +1,1287 @@
+# The step of a pair is right
+# ===========================
+#
+# Written by mkpairstep.py. The parts of pair_parts.bend, one after the other: the pair hears a row, takes in the steps of the roles, starts their next steps, and speaks. When a number is the last one, nothing is known of the link any more. Then the
+# pair ends after the step, whatever the roles do.
+
+import Base
+import ../../../../Shared/tree.bend as Tr
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/taut.bend as Tt
+import ../../../shared/target.bend as T
+import ../../../shared/outcome.bend as Oc
+import ../../../shared/reach.bend as Rc
+import ../../Model/host.bend as H
+import ../../body.bend as Bo
+import ../../role.bend as Ro
+import ../../read.bend as Rd
+import ../../../../Session/impl.bend as Sn
+import ../../link.bend as L
+import ../../nest.bend as Ne
+import ../live_fair.bend as Lf
+import ./inv.bend as I
+import ./whole.bend as W
+import ./free.bend as Fr
+import ./gets.bend as Ge
+import ./rows.bend as R
+import ./row_start.bend as Rw
+import ./roles.bend as Rk
+import ./supply.bend as Su
+import ./row_submit.bend as Sm
+import ./grows.bend as Gr
+import ./grows_bodies.bend as Gb
+import ./commands.bend as Cm
+import ./message.bend as Ms
+import ./says_law.bend as Sl
+import ./pair_state.bend as Ps
+import ./pair_law.bend as Pl
+import ./pair_parts.bend as Pp
+import ./pair_talk.bend as Pt
+
+# The parts
+# ---------
+
+def Parts(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>) -> Type:
+  Pp.Hear(Unit{}) & Pp.Hear.calm(Unit{}) & Pp.Act(Unit{}) & Pp.Act.calm(Unit{}) & Pp.Wake(Unit{}) & Pp.Wake.calm(Unit{}) & Pp.Died(Unit{}) & Pp.Died.calm(Unit{}) & Pp.Taken(Unit{}) & Pp.Taken.calm(Unit{}) &
+    Pp.Told(~A, ~read_a) & Pp.Told(~B, ~read_b) & Pp.Told.calm(Unit{}) & Pp.Give(Unit{}) & Pp.Give.calm(Unit{}) & Pp.Clean(Unit{}) & Pp.Clean.calm(Unit{}) & Pp.Launch(Unit{}) & Pp.Launch.full(Unit{}) & Pp.Say(Unit{}) & Pp.Say.full(Unit{})
+
+def get.hear(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Hear(Unit{}):
+  match h:
+    case Tuple{x, _}:
+      x
+
+def p.hear(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Hear(Unit{}):
+  get.hear(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.hear.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Hear.calm(Unit{}):
+  match h:
+    case Tuple{_, Tuple{x, _}}:
+      x
+
+def p.hear.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Hear.calm(Unit{}):
+  get.hear.calm(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.act(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Act(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{x, _}}}:
+      x
+
+def p.act(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Act(Unit{}):
+  get.act(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.act.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Act.calm(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}:
+      x
+
+def p.act.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Act.calm(Unit{}):
+  get.act.calm(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.wake(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Wake(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}:
+      x
+
+def p.wake(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Wake(Unit{}):
+  get.wake(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.wake.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Wake.calm(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}:
+      x
+
+def p.wake.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Wake.calm(Unit{}):
+  get.wake.calm(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.died(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Died(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}:
+      x
+
+def p.died(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Died(Unit{}):
+  get.died(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.died.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Died.calm(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}:
+      x
+
+def p.died.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Died.calm(Unit{}):
+  get.died.calm(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.taken(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Taken(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}:
+      x
+
+def p.taken(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Taken(Unit{}):
+  get.taken(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.taken.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Taken.calm(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}:
+      x
+
+def p.taken.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Taken.calm(Unit{}):
+  get.taken.calm(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.told.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Told(~A, ~read_a):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}:
+      x
+
+def p.told.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Told(~A, ~read_a):
+  get.told.one(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.told.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Told(~B, ~read_b):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}:
+      x
+
+def p.told.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Told(~B, ~read_b):
+  get.told.two(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.told.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Told.calm(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}:
+      x
+
+def p.told.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Told.calm(Unit{}):
+  get.told.calm(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.give(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Give(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}}:
+      x
+
+def p.give(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Give(Unit{}):
+  get.give(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.give.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Give.calm(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}}}:
+      x
+
+def p.give.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Give.calm(Unit{}):
+  get.give.calm(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.clean(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Clean(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}}}}:
+      x
+
+def p.clean(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Clean(Unit{}):
+  get.clean(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.clean.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Clean.calm(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}}}}}:
+      x
+
+def p.clean.calm(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Clean.calm(Unit{}):
+  get.clean.calm(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.launch(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Launch(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}}}}}}:
+      x
+
+def p.launch(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Launch(Unit{}):
+  get.launch(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.launch.full(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Launch.full(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}}}}}}}:
+      x
+
+def p.launch.full(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Launch.full(Unit{}):
+  get.launch.full(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.say(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Say(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}}}}}}}}:
+      x
+
+def p.say(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Say(Unit{}):
+  get.say(~A, ~B, ~read_a, ~read_b, ps)
+
+def get.say.full(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Say.full(Unit{}):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}}}}}}}}}}}}}}}}}:
+      x
+
+def p.say.full(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b)) -> Pp.Say.full(Unit{}):
+  get.say.full(~A, ~B, ~read_a, ~read_b, ps)
+
+# No number is given twice
+# ------------------------
+
+def Unless(b: Bool, P: Type) -> Type:
+  match b:
+    case True{}:
+      Unit
+    case False{}:
+      P
+
+def full(l: L.Link, h: Pp.Heap()) -> Bool:
+  L.Link.is_full(l) || Ne.Heap.is_full(T.Bytes(), h)
+
+# the state in a step, as long as there are numbers
+def Good(+e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +ta: Ro.Talk, +tb: Ro.Talk) -> Type:
+  Unless(full(l, h), Pp.Good(e, t, l, h, ta, tb))
+
+def or.no(a: Bool, b: Bool, h: {a || b == False{} : Bool}) -> K.P2(Su.Fa(a), Su.Fa(b)):
+  match a:
+    case True{}:
+      K.ft(K.P2(Su.Fa(True{}), Su.Fa(b)), h)
+    case False{}:
+      Tuple{{==}, h}
+
+def or.both(a: Bool, -b: Bool, x: Su.Fa(a), y: Su.Fa(b)) -> {a || b == False{} : Bool}:
+  match a:
+    case True{}:
+      K.ft({True{} || b == False{} : Bool}, x)
+    case False{}:
+      y
+
+def back.at(+l: L.Link, +h: Pp.Heap(), +m: L.Link, +k: Pp.Heap(), on: Gr.On(l, m), oh: Gb.On(T.Bytes(), h, k), e: K.P2(Su.Fa(L.Link.is_full(m)), Su.Fa(Ne.Heap.is_full(T.Bytes(), k)))) -> Pp.Free(l, h):
+  match e:
+    case Tuple{x, y}:
+      or.both(L.Link.is_full(l), Ne.Heap.is_full(T.Bytes(), h), Gr.not_full(l, m, on, x), Gb.not_full(T.Bytes(), h, k, oh, y))
+
+# LAW: no last number at the end, so there was none before
+def full.back(+l: L.Link, +h: Pp.Heap(), +m: L.Link, +k: Pp.Heap(), on: Gr.On(l, m), oh: Gb.On(T.Bytes(), h, k), e: Pp.Free(m, k)) -> Pp.Free(l, h):
+  back.at(l, h, m, k, on, oh, or.no(L.Link.is_full(m), Ne.Heap.is_full(T.Bytes(), k), e))
+
+def good.open(b: Bool, -P: Type, e: {b == False{} : Bool}, g: Unless(b, P)) -> P:
+  match b:
+    case True{}:
+      K.ft(P, e)
+    case False{}:
+      g
+
+def good.if(b: Bool, +e: Pp.Env, -t: Ro.Talk, -u: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: L.Link, +k: Pp.Heap(), -ta: Ro.Talk, -tb: Ro.Talk, -va: Ro.Talk, -vb: Ro.Talk, on: Gr.On(l, m), oh: Gb.On(T.Bytes(), h, k), +eb: {full(m, k) == b : Bool},
+  f: Pp.Free(m, k) -> Pp.Good(e, t, l, h, ta, tb) -> Pp.Good(e, u, m, k, va, vb), g: Good(e, t, l, h, ta, tb)) -> Unless(b, Pp.Good(e, u, m, k, va, vb)):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      f(eb)(good.open(full(l, h), Pp.Good(e, t, l, h, ta, tb), full.back(l, h, m, k, on, oh, eb), g))
+
+# from one state to the next
+def good(+e: Pp.Env, -t: Ro.Talk, -u: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: L.Link, +k: Pp.Heap(), -ta: Ro.Talk, -tb: Ro.Talk, -va: Ro.Talk, -vb: Ro.Talk, on: Gr.On(l, m), oh: Gb.On(T.Bytes(), h, k),
+  f: Pp.Free(m, k) -> Pp.Good(e, t, l, h, ta, tb) -> Pp.Good(e, u, m, k, va, vb), g: Good(e, t, l, h, ta, tb)) -> Good(e, u, m, k, va, vb):
+  good.if(full(m, k), e, t, u, l, h, m, k, ta, tb, va, vb, on, oh, {==}, f, g)
+
+# What is known always
+# --------------------
+
+# a role that ended does not run
+def Alive(-l: L.Link, -v: L.Who) -> Data:
+  Su.Fa(I.s.dead(l, v) && I.s.runs(l, v))
+
+# main that runs asked nothing that the outside does not know
+def Asked(b: Bool, -ta: Ro.Talk, -t: Ro.Talk) -> Data:
+  match b:
+    case True{}:
+      {W.asked(ta) == W.asked(t) : List<&2, T.Bytes()>}
+    case False{}:
+      Unit
+
+def Facts(-e: Pp.Env, +l: L.Link, -ta: Ro.Talk, -t: Ro.Talk) -> Data:
+  K.P2({L.Link.main(l) == Pp.Env.main(e) : Bool}, K.P2(Alive(l, L.Who.one{}), K.P2(Alive(l, L.Who.two{}), K.P2({I.s.runs(l, L.Who.out{}) == False{} : Bool}, Asked(I.s.runs(l, L.Who.one{}), ta, t)))))
+
+def alive.flags(-l: L.Link, -m: L.Link, -v: L.Who, f: Pp.Flags(l, m, v), h: Alive(l, v)) -> Alive(m, v):
+  match f:
+    case Tuple{r, d}:
+      %Equal.sym(Bool, I.s.runs(m, v), I.s.runs(l, v), r) : Su.Fa(I.s.dead(m, v) && _)
+      %Equal.sym(Bool, I.s.dead(m, v), I.s.dead(l, v), d) : Su.Fa(_ && I.s.runs(l, v))
+      h
+
+def out.flags(-l: L.Link, -m: L.Link, f: Pp.Flags(l, m, L.Who.out{}), h: {I.s.runs(l, L.Who.out{}) == False{} : Bool}) -> {I.s.runs(m, L.Who.out{}) == False{} : Bool}:
+  match f:
+    case Tuple{r, _}:
+      Equal.trans(Bool, I.s.runs(m, L.Who.out{}), I.s.runs(l, L.Who.out{}), False{}, r, h)
+
+def asked.flags(-l: L.Link, -m: L.Link, -ta: Ro.Talk, -t: Ro.Talk, f: Pp.Flags(l, m, L.Who.one{}), h: Asked(I.s.runs(l, L.Who.one{}), ta, t)) -> Asked(I.s.runs(m, L.Who.one{}), ta, t):
+  match f:
+    case Tuple{r, _}:
+      %Equal.sym(Bool, I.s.runs(m, L.Who.one{}), I.s.runs(l, L.Who.one{}), r) : Asked(_, ta, t)
+      h
+
+def facts(-e: Pp.Env, -l: L.Link, -m: L.Link, -ta: Ro.Talk, -t: Ro.Talk, +c: Pp.Calm(l, m), h: Facts(e, l, ta, t)) -> Facts(e, m, ta, t):
+  match c h:
+    case Tuple{+em, Tuple{_, Tuple{+f1, Tuple{+f2, f3}}}} Tuple{e0, Tuple{a1, Tuple{a2, Tuple{o, q}}}}:
+      Tuple{Equal.trans(Bool, L.Link.main(m), L.Link.main(l), Pp.Env.main(e), em, e0), Tuple{alive.flags(l, m, L.Who.one{}, f1, a1), Tuple{alive.flags(l, m, L.Who.two{}, f2, a2), Tuple{out.flags(l, m, f3, o), asked.flags(l, m, ta, t, f1, q)}}}}
+
+def calm.on(-l: L.Link, -m: L.Link, c: Pp.Calm(l, m)) -> Gr.On(l, m):
+  match c:
+    case Tuple{_, Tuple{x, _}}:
+      x
+
+def calm.one(-l: L.Link, -m: L.Link, c: Pp.Calm(l, m)) -> Pp.Flags(l, m, L.Who.one{}):
+  match c:
+    case Tuple{_, Tuple{_, Tuple{x, _}}}:
+      x
+
+def calm.two(-l: L.Link, -m: L.Link, c: Pp.Calm(l, m)) -> Pp.Flags(l, m, L.Who.two{}):
+  match c:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}:
+      x
+
+# The pair
+# --------
+
+def Side_a(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +l: L.Link, +k: Nat, +n: Nat, +e: Pp.Env, +a: A, +ha: Ne.Held, +ta: Ro.Talk) -> Type:
+  Pl.Does(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(l, L.Who.one{}), I.s.runs(l, L.Who.one{}), k, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, ha, ta)
+
+def Side_b(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +l: L.Link, +k: Nat, +n: Nat, +e: Pp.Env, +b: B, +hb: Ne.Held, +tb: Ro.Talk) -> Type:
+  Pl.Does(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(l, L.Who.two{}), I.s.runs(l, L.Who.two{}), k, n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, hb, tb)
+
+# in a step: t is the talk of the outside after its row. k: the steps of a role that runs, n: of one that waits
+def Known(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, x: Ne.Both<A, B>) -> Type:
+  match x:
+    case Ne.Both{+a, +b, +l, +h, +ha, +hb, _}:
+      Sigma<Ro.Talk, ta => Sigma<Ro.Talk, tb => Good(e, t, l, h, ta, tb) & Facts(e, l, ta, t) & Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta) & Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb)>>
+
+# what the step gives
+def Then(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +e: Pp.Env, +t: Ro.Talk, m: Maybe<&2, H.Pulse<Ne.Both<A, B>>>) -> Type:
+  Ro.Pulse.is_right(~Ne.Both<A, B>, ~Ne.Both.read(~A, ~B), m, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), t, y => v => Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), n, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), y, v))
+
+def side_a(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +l: L.Link, +m: L.Link, +k: Nat, +n: Nat, +e: Pp.Env, +a: A, +ha: Ne.Held, +ta: Ro.Talk, f: Pp.Flags(l, m, L.Who.one{}), s: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta)) -> Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, m, k, n, e, a, ha, ta):
+  match f:
+    case Tuple{r, d}:
+      %Equal.sym(Bool, I.s.runs(m, L.Who.one{}), I.s.runs(l, L.Who.one{}), r) : Pl.Does(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(m, L.Who.one{}), _, k, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, ha, ta)
+      %Equal.sym(Bool, I.s.dead(m, L.Who.one{}), I.s.dead(l, L.Who.one{}), d) : Pl.Does(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, _, I.s.runs(l, L.Who.one{}), k, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, ha, ta)
+      s
+
+def side_b(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +l: L.Link, +m: L.Link, +k: Nat, +n: Nat, +e: Pp.Env, +b: B, +hb: Ne.Held, +tb: Ro.Talk, f: Pp.Flags(l, m, L.Who.two{}), s: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb)) -> Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, m, k, n, e, b, hb, tb):
+  match f:
+    case Tuple{r, d}:
+      %Equal.sym(Bool, I.s.runs(m, L.Who.two{}), I.s.runs(l, L.Who.two{}), r) : Pl.Does(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(m, L.Who.two{}), _, k, n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, hb, tb)
+      %Equal.sym(Bool, I.s.dead(m, L.Who.two{}), I.s.dead(l, L.Who.two{}), d) : Pl.Does(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, _, I.s.runs(l, L.Who.two{}), k, n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, hb, tb)
+      s
+
+# the link goes from l to m, and no talk sees it
+def moves(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, x: Ne.Both<A, B>, +m: L.Link, +c: Pp.Calm(Ne.Both.link(~A, ~B, x), m), f: @+h: Pp.Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> Pp.Good(e, t, Ne.Both.link(~A, ~B, x), h, a, b) -> Pp.Good(e, t, m, h, a, b),
+  s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, x)) -> Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both.with_link(~A, ~B, x, m)):
+  match x s:
+    case Ne.Both{+a, +b, +l, +h, +ha, +hb, _} Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{+q, Tuple{sa, sb}}}}}:
+      Tuple{ta, Tuple{tb, Tuple{good(e, t, t, l, h, m, h, ta, tb, ta, tb, calm.on(l, m, c), Gb.self(T.Bytes(), h), _ => f(h)(ta)(tb), g), Tuple{facts(e, l, m, ta, t, c, q),
+        Tuple{side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, m, k, n, e, a, ha, ta, calm.one(l, m, c), sa), side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, m, k, n, e, b, hb, tb, calm.two(l, m, c), sb)}}}}}
+
+# Fewer steps
+# -----------
+
+def le.back(+n: Nat, +i: Nat, h: {Nat.is_le(1n+n, i) == True{} : Bool}) -> {Nat.is_le(n, i) == True{} : Bool}:
+  K.le.trans(n, 1n+n, i, K.le.succ(n, n, K.le.refl(n)), h)
+
+def ready.less(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, +t: Ro.Talk,
+  h: Pl.Ready(~X, ~read, ~drive, ~gives, ~takes, 1n+n, r, main, ns, x, t)) -> Pl.Ready(~X, ~read, ~drive, ~gives, ~takes, n, r, main, ns, x, t):
+  match h:
+    case Tuple{+i, Tuple{l, g}}:
+      Tuple{i, Tuple{le.back(n, i, l), g}}
+
+def busy.less(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, +row: T.Bytes(), +u: Ro.Talk,
+  h: Pl.Busy(~X, ~read, ~drive, ~gives, ~takes, 1n+n, r, main, ns, x, row, u)) -> Pl.Busy(~X, ~read, ~drive, ~gives, ~takes, n, r, main, ns, x, row, u):
+  match h:
+    case Tuple{+t, Tuple{+ss, Tuple{+cs, Tuple{e, Tuple{c, Tuple{w, g}}}}}}:
+      Tuple{t, Tuple{ss, Tuple{cs, Tuple{e, Tuple{c, Tuple{w, ready.less(~X, ~read, ~drive, ~gives, ~takes, n, r, main, ns, x, t, g)}}}}}}
+
+# a role that waits has one step more
+def does.wait(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, d: Bool, p: Bool, +k: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, h: Ne.Held, +u: Ro.Talk,
+  s: Pl.Does(~X, ~read, ~drive, ~gives, ~takes, d, p, k, 1n+n, r, main, ns, x, h, u)) -> Pl.Does(~X, ~read, ~drive, ~gives, ~takes, d, p, k, n, r, main, ns, x, h, u):
+  match d p h s:
+    case True{} _ _ _:
+      Unit{}
+    case False{} True{} Ne.Held{_, +row} s1:
+      s1
+    case False{} False{} Ne.Held{_, _} Tuple{e, g}:
+      Tuple{e, ready.less(~X, ~read, ~drive, ~gives, ~takes, n, r, main, ns, x, u, g)}
+
+# and one that runs too
+def does.run(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, d: Bool, p: Bool, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, h: Ne.Held, +u: Ro.Talk,
+  s: Pl.Does(~X, ~read, ~drive, ~gives, ~takes, d, p, 1n+n, n, r, main, ns, x, h, u)) -> Pl.Does(~X, ~read, ~drive, ~gives, ~takes, d, p, n, n, r, main, ns, x, h, u):
+  match d p h s:
+    case True{} _ _ _:
+      Unit{}
+    case False{} False{} Ne.Held{_, _} s1:
+      s1
+    case False{} True{} Ne.Held{_, +row} Tuple{e, g}:
+      Tuple{e, busy.less(~X, ~read, ~drive, ~gives, ~takes, n, r, main, ns, x, row, u, g)}
+
+def less(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +e: Pp.Env, +t: Ro.Talk, x: Ne.Both<A, B>, s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) -> Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, n, e, t, x):
+  match x s:
+    case Ne.Both{+a, +b, +l, +h, +ha, +hb, _} Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{+q, Tuple{sa, sb}}}}}:
+      Tuple{ta, Tuple{tb, Tuple{g, Tuple{q, Tuple{does.run(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(l, L.Who.one{}), I.s.runs(l, L.Who.one{}), n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, ha, ta, sa), does.run(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(l, L.Who.two{}), I.s.runs(l, L.Who.two{}), n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, hb, tb, sb)}}}}}
+
+# The row of the outside
+# ----------------------
+
+def dead.pick(d: Bool, r: Bool, +a: Bool, +b: Bool, +c: Bool, +o: Bool, h: Su.Tr2(Tt.so(d && True{}, Bool.not(a) && (Bool.not(b) && (Bool.not(c) && (Bool.not(o) && Bool.not(r))))))) -> Su.Fa(d && r):
+  match d r:
+    case False{} _:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      K.ff(Su.Fa(True{}), K.and.r(Bool.not(o), False{}, K.and.r(Bool.not(c), Bool.not(o) && False{}, K.and.r(Bool.not(b), Bool.not(c) && (Bool.not(o) && False{}), K.and.r(Bool.not(a), Bool.not(b) && (Bool.not(c) && (Bool.not(o) && False{})), h)))))
+
+def dead.runs(+l: L.Link, +d: I.Items(), +g: I.Ranks(), +v: L.Who, +sp: W.Spots(y => I.Local(l, d, g, I.X.none(), y))) -> Alive(l, v):
+  dead.pick(I.s.dead(l, v), I.s.runs(l, v), I.s.cell(l, v, 0, 0), I.s.key(l, v, 0, 0), I.s.open(l, v, 0, 0), I.s.work(l, v, 0), Ge.dead(l, d, g, I.X.none(), sp, v, 0, 0, 0))
+
+def not.so(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      K.ff({True{} == False{} : Bool}, h)
+    case False{}:
+      {==}
+
+# what is always so at the start
+def Seen(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk) -> Type:
+  K.P2({L.Link.main(R.Fix.l0(f)) == R.Fix.main(f) : Bool}, K.P2(Alive(R.Fix.l0(f), L.Who.one{}), K.P2(Alive(R.Fix.l0(f), L.Who.two{}), K.P2({I.s.runs(R.Fix.l0(f), L.Who.out{}) == False{} : Bool}, {W.asked(a) == W.asked(R.Fix.t(f)) : List<&2, T.Bytes()>})))) & Ps.Start(f, a, b)
+
+def start.facts(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, h: Ps.Start(f, a, b)) -> Seen(f, a, b):
+  match h:
+    case Tuple{Tuple{tk, Tuple{Tuple{+fl, Tuple{k1, Tuple{k2, Tuple{k3, +aw}}}}, Tuple{+em, x}}}, Tuple{u, Tuple{q1, Tuple{+q2, q3}}}}:
+      +sp = {Fr.fine.spots(R.Fix.l0(f), Rw.base(f), Nil{}, 0n, 0n, fl) : W.Spots(y => I.Local(R.Fix.l0(f), R.Fix.d(f), R.Fix.g(f), I.X.none(), y))}
+      Tuple{Tuple{Equal.sym(Bool, R.Fix.main(f), L.Link.main(R.Fix.l0(f)), em), Tuple{dead.runs(R.Fix.l0(f), R.Fix.d(f), R.Fix.g(f), L.Who.one{}, sp), Tuple{dead.runs(R.Fix.l0(f), R.Fix.d(f), R.Fix.g(f), L.Who.two{}, sp), Tuple{not.so(I.s.runs(R.Fix.l0(f), L.Who.out{}), Sm.runs.no(L.Link.side(R.Fix.l0(f), L.Who.out{}), aw)), q2}}}},
+        Tuple{Tuple{tk, Tuple{Tuple{fl, Tuple{k1, Tuple{k2, Tuple{k3, aw}}}}, Tuple{em, x}}}, Tuple{u, Tuple{q1, Tuple{q2, q3}}}}}
+
+def asked.start(b: Bool, -ta: Ro.Talk, -t: Ro.Talk, -u: Ro.Talk, h: {W.asked(ta) == W.asked(t) : List<&2, T.Bytes()>}, g: {W.asked(u) == W.asked(t) : List<&2, T.Bytes()>}) -> Asked(b, ta, u):
+  match b:
+    case True{}:
+      Equal.trans(List<&2, T.Bytes()>, W.asked(ta), W.asked(t), W.asked(u), h, Equal.sym(List<&2, T.Bytes()>, W.asked(u), W.asked(t), g))
+    case False{}:
+      Unit{}
+
+def same.asked(-t: Ro.Talk, -u: Ro.Talk, h: Pt.Same(t, u)) -> {W.asked(u) == W.asked(t) : List<&2, T.Bytes()>}:
+  match h:
+    case Tuple{_, x}:
+      x
+
+def same.lent(-t: Ro.Talk, -u: Ro.Talk, h: Pt.Same(t, u)) -> {Ro.Talk.lent(u) == Ro.Talk.lent(t) : List<&2, Ro.Spot>}:
+  match h:
+    case Tuple{x, _}:
+      x
+
+def begin.if(b: Bool, -P: Type, f: {b == False{} : Bool} -> P) -> Unless(b, P):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      f({==})
+
+# the names of the row are given, and the link heard it
+def heard.at(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), x: Ne.Says<T.Bytes()>, +n: Nat, +e: Pp.Env, -t: Ro.Talk, +u: Ro.Talk, +a: A, +b: B, +l: L.Link, +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ps0: List<&2, L.Who>, +ta: Ro.Talk, +tb: Ro.Talk, +q: Facts(e, l, ta, u),
+  f: Pp.Free(Sl.said(x, L.Link.next(l, ps0)), Sl.heap.of(x)) -> Pp.Good(e, u, Sl.said(x, L.Link.next(l, ps0)), Sl.heap.of(x), ta, tb), sa: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, 1n+n, n, e, a, ha, ta), sb: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, 1n+n, n, e, b, hb, tb), -h: Pp.Heap(), -rest: List<&2, Ne.Choice>) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, u, Ne.Row.heard(~A, ~B, x, Ne.Both{a, b, l, h, ha, hb, rest}, ps0, cs)):
+  match x:
+    case Ne.Says{+k, +ss}:
+      +m = {L.Link.says(ss, L.Link.next(l, ps0)) : L.Link}
+      +c = {p.hear.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(l)(ss)(ps0) : Pp.Calm(l, m)}
+      Tuple{ta, Tuple{tb, Tuple{begin.if(full(m, k), Pp.Good(e, u, m, k, ta, tb), f), Tuple{facts(e, l, m, ta, u, c, q), Tuple{side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, m, 1n+n, n, e, a, ha, ta, calm.one(l, m, c), sa), side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, m, 1n+n, n, e, b, hb, tb, calm.two(l, m, c), sb)}}}}}
+
+def heard.on(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +t: Ro.Talk, +u: Ro.Talk, +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, +a: A, +b: B, +l: L.Link, +names: L.Supply, +bs: L.Dict(T.Bytes()), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ps0: List<&2, L.Who>, +ta: Ro.Talk, +tb: Ro.Talk,
+  +d: I.Items(), +g: I.Ranks(), +z: I.Ranks(), +o: I.Ranks(), sf: Seen(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, ta, tb), sa: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, 1n+n, 1n+n, Pp.Env{r, main, ns}, a, ha, ta), sb: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, 1n+n, 1n+n, Pp.Env{r, main, ns}, b, hb, tb),
+  +he: {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, hc: Ro.Claims.hold(r, cl), -rest: List<&2, Ne.Choice>) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, Pp.Env{r, main, ns}, u, Ne.Row.heard(~A, ~B, Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Ne.Heap{names, bs}, Nil{}}), Ne.Both{a, b, l, Ne.Heap{names, bs}, ha, hb, rest}, ps0, cs)):
+  match sf:
+    case Tuple{Tuple{em, Tuple{a1, Tuple{a2, Tuple{ro, +q}}}}, s1}:
+      heard.at(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Ne.Heap{names, bs}, Nil{}}), n, Pp.Env{r, main, ns}, t, u, a, b, l, ha, hb, cs, ps0, ta, tb,
+        Tuple{em, Tuple{a1, Tuple{a2, Tuple{ro, asked.start(I.s.runs(l, L.Who.one{}), ta, t, u, q, same.asked(t, u, Pt.heard(ss, main, ns, t, u, cl, he)))}}}},
+        fr => p.hear(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(Pp.Env{r, main, ns})(t)(l)(Ne.Heap{names, bs})(ta)(tb)(ss)(ps0)(u)(cl)(Tuple{d, Tuple{g, Tuple{z, Tuple{o, s1}}}})(he)(hc)(fr),
+        does.wait(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(l, L.Who.one{}), I.s.runs(l, L.Who.one{}), 1n+n, n, r, main, ns, a, ha, ta, sa), does.wait(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(l, L.Who.two{}), I.s.runs(l, L.Who.two{}), 1n+n, n, r, False{}, ns, b, hb, tb, sb), Ne.Heap{names, bs}, rest)
+
+def heard(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +t: Ro.Talk, +u: Ro.Talk, +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, x: Ne.Both<A, B>, +cs: List<&2, Ne.Choice>, +ps0: List<&2, L.Who>,
+  s: Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), 1n+n, 1n+n, r, main, ns, x, t), +he: {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, hc: Ro.Claims.hold(r, cl)) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, Pp.Env{r, main, ns}, u, Ne.Row.heard(~A, ~B, Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Ne.Both.heap(~A, ~B, x), Nil{}}), x, ps0, cs)):
+  match x s:
+    case Ne.Both{+a, +b, +l, Ne.Heap{+names, +bs}, +ha, +hb, +rest} Tuple{+ta, Tuple{+tb, Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{s1, Tuple{sa, sb}}}}}}}}:
+      heard.on(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, n, r, main, ns, t, u, ss, cl, a, b, l, names, bs, ha, hb, cs, ps0, ta, tb, d, g, z, o, start.facts(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, ta, tb, s1), sa, sb, he, hc, rest)
+
+# A step of a role
+# ----------------
+
+# the row of a role that runs. After its step it is right for n steps or more
+def busy.goes(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, +i: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, +t: Ro.Talk, +u: Ro.Talk, +ss: List<&2, Ro.Say<T.Bytes()>>, +cs: List<&2, Ro.Claim>,
+  +f: Nat, +live: H.Live, +mapped: Bool, +lent: List<&2, Ro.Spot>, +el: {lent == Ro.Talk.lent(t) : List<&2, Ro.Spot>}, he: {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>}, hc: Ro.Claims.hold(r, cs), l: {Nat.is_le(1n+n, i) == True{} : Bool},
+  g: Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, i, r, main, Pl.free(), ns, x, t)) ->
+  Sigma<Nat, j => {Nat.is_le(n, j) == True{} : Bool} & Ro.Pulse.is_right(~X, ~read, drive(Ne.Live.of(live, Ro.Lent.by(gives, lent)))(Ne.Mapped.of(takes, mapped))(f)(x)(Ro.Says.bytes(ss)), r, main, Pl.free(), ns, u,
+    y => v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, j, r, main, Pl.free(), ns, y, v))>:
+  match i:
+    case 0n:
+      K.ff(Sigma<Nat, j => {Nat.is_le(n, j) == True{} : Bool} & Ro.Pulse.is_right(~X, ~read, drive(Ne.Live.of(live, Ro.Lent.by(gives, lent)))(Ne.Mapped.of(takes, mapped))(f)(x)(Ro.Says.bytes(ss)), r, main, Pl.free(), ns, u,
+        y => v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, j, r, main, Pl.free(), ns, y, v))>, l)
+    case 1n+(+j):
+      Tuple{j, Tuple{l, g(f)(Ne.Live.of(live, Ro.Lent.by(gives, lent)))(Ne.Mapped.of(takes, mapped))(ss)(u)(cs)(he)(hc)(Unit{})((%el : Ro.Live.is_fair(Ne.Live.of(live, Ro.Lent.by(gives, lent)), Ro.Lent.by(gives, _)); Lf.live(live, Ro.Lent.by(gives, lent))))(Lf.mapped(takes, mapped))}}
+
+def busy.step(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, +row: T.Bytes(), +u: Ro.Talk,
+  +f: Nat, +live: H.Live, +mapped: Bool, +lent: List<&2, Ro.Spot>, +el: {lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>}, h: Pl.Busy(~X, ~read, ~drive, ~gives, ~takes, 1n+n, r, main, ns, x, row, u)) ->
+  Sigma<Nat, j => {Nat.is_le(n, j) == True{} : Bool} & Ro.Pulse.is_right(~X, ~read, drive(Ne.Live.of(live, Ro.Lent.by(gives, lent)))(Ne.Mapped.of(takes, mapped))(f)(x)(row), r, main, Pl.free(), ns, u,
+    y => v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, j, r, main, Pl.free(), ns, y, v))>:
+  match h:
+    case Tuple{+t, Tuple{+ss, Tuple{+cs, Tuple{+he, Tuple{hc, Tuple{w, Tuple{+i, Tuple{l, g}}}}}}}}:
+      %Equal.sym(T.Bytes(), row, Ro.Says.bytes(ss), w) : Sigma<Nat, j => {Nat.is_le(n, j) == True{} : Bool} & Ro.Pulse.is_right(~X, ~read, drive(Ne.Live.of(live, Ro.Lent.by(gives, lent)))(Ne.Mapped.of(takes, mapped))(f)(x)(_), r, main, Pl.free(), ns, u,
+        y => v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, j, r, main, Pl.free(), ns, y, v))>
+      busy.goes(~X, ~read, ~drive, ~gives, ~takes, i, n, r, main, ns, x, t, u, ss, cs, f, live, mapped, lent, Equal.trans(List<&2, Ro.Spot>, lent, Ro.Talk.lent(u), Ro.Talk.lent(t), el, same.lent(t, u, Pt.heard(ss, main, ns, t, u, cs, he))), he, hc, l, g)
+
+# a role that runs
+def does.busy(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, d: Bool, p: Bool, +k: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, +lent: List<&2, Ro.Spot>, +row: T.Bytes(), +u: Ro.Talk,
+  hp: {p == True{} : Bool}, ha: Su.Fa(d && p), s: Pl.Does(~X, ~read, ~drive, ~gives, ~takes, d, p, k, n, r, main, ns, x, Ne.Held{lent, row}, u)) -> {lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>} & Pl.Busy(~X, ~read, ~drive, ~gives, ~takes, k, r, main, ns, x, row, u):
+  match d p s:
+    case False{} True{} s1:
+      s1
+    case _ False{} _:
+      K.ff({lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>} & Pl.Busy(~X, ~read, ~drive, ~gives, ~takes, k, r, main, ns, x, row, u), hp)
+    case True{} True{} _:
+      K.ft({lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>} & Pl.Busy(~X, ~read, ~drive, ~gives, ~takes, k, r, main, ns, x, row, u), ha)
+
+def alive.no(d: Bool, p: Bool, hp: {p == True{} : Bool}, ha: Su.Fa(d && p)) -> {d == False{} : Bool}:
+  match d p:
+    case False{} _:
+      {==}
+    case True{} False{}:
+      K.ff({True{} == False{} : Bool}, hp)
+    case True{} True{}:
+      ha
+
+def fst(-P: Type, -Q: Data, h: P & Q) -> P:
+  match h:
+    case Tuple{x, _}:
+      x
+
+# after the step of the role is taken in
+# --------------------------------------
+
+def off(d: Bool, -p: Bool, h: {p == False{} : Bool}) -> Su.Fa(d && p):
+  match d:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def Unless.data(b: Bool, P: Data) -> Data:
+  match b:
+    case True{}:
+      Unit
+    case False{}:
+      P
+
+def data.open(b: Bool, -P: Data, e: {b == False{} : Bool}, g: Unless.data(b, P)) -> P:
+  match b:
+    case True{}:
+      K.ft(P, e)
+    case False{}:
+      g
+
+def not.asked(b: Bool, -ta: Ro.Talk, -t: Ro.Talk, h: {b == False{} : Bool}) -> Asked(b, ta, t):
+  match b:
+    case True{}:
+      K.ft(Asked(True{}, ta, t), h)
+    case False{}:
+      Unit{}
+
+# the link m is l without the step of w
+def Off(-l: L.Link, -m: L.Link, w: L.Who) -> Data:
+  K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2({I.s.runs(m, w) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.other(w)), Pp.Flags(l, m, L.Who.out{}))))
+
+def facts.one(-e: Pp.Env, +l: L.Link, +m: L.Link, -ta: Ro.Talk, -t: Ro.Talk, o: Off(l, m, L.Who.one{}), h: Facts(e, l, ta, t)) -> Facts(e, m, ta, t):
+  match o h:
+    case Tuple{em, Tuple{+r, Tuple{f2, f3}}} Tuple{e0, Tuple{_, Tuple{a2, Tuple{o3, _}}}}:
+      Tuple{Equal.trans(Bool, L.Link.main(m), L.Link.main(l), Pp.Env.main(e), em, e0), Tuple{off(I.s.dead(m, L.Who.one{}), I.s.runs(m, L.Who.one{}), r), Tuple{alive.flags(l, m, L.Who.two{}, f2, a2), Tuple{out.flags(l, m, f3, o3), not.asked(I.s.runs(m, L.Who.one{}), ta, t, r)}}}}
+
+def facts.two(-e: Pp.Env, +l: L.Link, +m: L.Link, -ta: Ro.Talk, -t: Ro.Talk, o: Off(l, m, L.Who.two{}), h: Facts(e, l, ta, t)) -> Facts(e, m, ta, t):
+  match o h:
+    case Tuple{em, Tuple{+r, Tuple{+f1, f3}}} Tuple{e0, Tuple{a1, Tuple{_, Tuple{o3, q}}}}:
+      Tuple{Equal.trans(Bool, L.Link.main(m), L.Link.main(l), Pp.Env.main(e), em, e0), Tuple{alive.flags(l, m, L.Who.one{}, f1, a1), Tuple{off(I.s.dead(m, L.Who.two{}), I.s.runs(m, L.Who.two{}), r), Tuple{out.flags(l, m, f3, o3), asked.flags(l, m, ta, t, f1, q)}}}}
+
+def off.other(-l: L.Link, -m: L.Link, -w: L.Who, o: Off(l, m, w)) -> Pp.Flags(l, m, L.Who.other(w)):
+  match o:
+    case Tuple{_, Tuple{_, Tuple{f, _}}}:
+      f
+
+def taken.off(-l: L.Link, -m: L.Link, -w: L.Who, -D: Data, c: K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2(Gr.On(l, m), K.P2({I.s.runs(m, w) == False{} : Bool}, K.P2(D, K.P2(Pp.Flags(l, m, L.Who.other(w)), Pp.Flags(l, m, L.Who.out{}))))))) -> Off(l, m, w):
+  match c:
+    case Tuple{a, Tuple{_, Tuple{b, Tuple{_, f}}}}:
+      Tuple{a, Tuple{b, f}}
+
+def second.on(-P: Data, -l: L.Link, -m: L.Link, -Q: Data, c: K.P2(P, K.P2(Gr.On(l, m), Q))) -> Gr.On(l, m):
+  match c:
+    case Tuple{_, Tuple{x, _}}:
+      x
+
+def died.off(-l: L.Link, -m: L.Link, -w: L.Who, c: K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2(Gr.On(l, m), K.P2({I.s.dead(m, w) == True{} : Bool}, K.P2({I.s.runs(m, w) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.other(w)), Pp.Flags(l, m, L.Who.out{}))))))) -> Off(l, m, w):
+  match c:
+    case Tuple{a, Tuple{_, Tuple{_, Tuple{b, f}}}}:
+      Tuple{a, Tuple{b, f}}
+
+def died.dead(-l: L.Link, -m: L.Link, -w: L.Who, -Q: Data, c: K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2(Gr.On(l, m), K.P2({I.s.dead(m, w) == True{} : Bool}, Q)))) -> {I.s.dead(m, w) == True{} : Bool}:
+  match c:
+    case Tuple{_, Tuple{_, Tuple{b, _}}}:
+      b
+
+# nothing is asked of a role that ended
+def does.dead(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, d: Bool, +p: Bool, +k: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, h: Ne.Held, +u: Ro.Talk, hd: {d == True{} : Bool}) ->
+  Pl.Does(~X, ~read, ~drive, ~gives, ~takes, d, p, k, n, r, main, ns, x, h, u):
+  match d:
+    case True{}:
+      Unit{}
+    case False{}:
+      K.ff(Pl.Does(~X, ~read, ~drive, ~gives, ~takes, False{}, p, k, n, r, main, ns, x, h, u), hd)
+
+# a role that waits now
+def does.ready(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach, d: Bool, p: Bool, +k: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, +lent: List<&2, Ro.Spot>, +row: T.Bytes(), +u: Ro.Talk,
+  hp: {p == False{} : Bool}, el: {lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>}, g: Pl.Ready(~X, ~read, ~drive, ~gives, ~takes, n, r, main, ns, x, u)) -> Pl.Does(~X, ~read, ~drive, ~gives, ~takes, d, p, k, n, r, main, ns, x, Ne.Held{lent, row}, u):
+  match d p:
+    case True{} _:
+      Unit{}
+    case False{} False{}:
+      Tuple{el, g}
+    case False{} True{}:
+      K.ft(Pl.Does(~X, ~read, ~drive, ~gives, ~takes, False{}, True{}, k, n, r, main, ns, x, Ne.Held{lent, row}, u), hp)
+
+# The message of a role
+# ---------------------
+
+def Now.on(-l: L.Link, -h: Pp.Heap(), x: Pp.Now) -> Data:
+  match x:
+    case Pp.Now{+m, k}:
+      K.P2(Pp.Calm(l, m), Gb.On(T.Bytes(), h, k))
+
+def now.parts.on(p: Ne.Parts<T.Bytes()>, +l: L.Link, -h: Pp.Heap(), w: L.Who, ns: List<&2, Ro.Note>, last: Ro.Last, q: Maybe<&2, L.Body>, c: @+l: L.Link -> @+w: L.Who -> @+ps: List<&2, L.Part> -> @+ns: List<&2, Ro.Note> -> @+last: Ro.Last -> @+q: Maybe<&2, L.Body> -> Pp.Calm(l, L.Link.told(l, w, ps, ns, last, q)),
+  g: Gb.On(T.Bytes(), h, Gb.Parts.heap(T.Bytes(), p))) -> Now.on(l, h, Pp.now.parts(p, l, w, ns, last, q)):
+  match p:
+    case Ne.Parts{_, +ps}:
+      Tuple{c(l)(w)(ps)(ns)(last)(q), g}
+
+def now.asked.on(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, k: Ne.Asked<T.Bytes()>, +y: X, +l: L.Link, +h: Pp.Heap(), w: L.Who, +es: List<&2, Ro.Entry>, ns: List<&2, Ro.Note>, last: Ro.Last, c: @+l: L.Link -> @+w: L.Who -> @+ps: List<&2, L.Part> -> @+ns: List<&2, Ro.Note> -> @+last: Ro.Last -> @+q: Maybe<&2, L.Body> -> Pp.Calm(l, L.Link.told(l, w, ps, ns, last, q)),
+  g: Gb.On(T.Bytes(), h, Gb.Asked.heap(T.Bytes(), k))) -> Now.on(l, h, Pp.now.asked(~X, ~read, k, y, l, w, es, ns, last)):
+  match k:
+    case Ne.Asked{+h1, +q}:
+      now.parts.on(Ne.Parts.name(~T.Bytes(), ~X, ~read, ~Nil{}, es, y, Ne.Parts{h1, Nil{}}), l, h, w, ns, last, q, c, Gb.then(T.Bytes(), h, h1, Gb.Parts.heap(T.Bytes(), Ne.Parts.name(~T.Bytes(), ~X, ~read, ~Nil{}, es, y, Ne.Parts{h1, Nil{}})), g, Gb.parts(~T.Bytes(), ~X, ~read, ~Nil{}, es, y, Ne.Parts{h1, Nil{}})))
+
+def now.on(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, m: Ro.Tell, +y: X, +l: L.Link, +h: Pp.Heap(), +w: L.Who, c: @+l: L.Link -> @+w: L.Who -> @+ps: List<&2, L.Part> -> @+ns: List<&2, Ro.Note> -> @+last: Ro.Last -> @+q: Maybe<&2, L.Body> -> Pp.Calm(l, L.Link.told(l, w, ps, ns, last, q))) -> Now.on(l, h, Pp.now(~X, ~read, m, y, l, h, w)):
+  match m:
+    case Ro.Tell{+es, +ns, +last}:
+      now.asked.on(~X, ~read, Ne.Last.name(~T.Bytes(), ~X, ~read, ~Nil{}, last, y, h), y, l, h, w, es, ns, last, c, Gb.last(~T.Bytes(), ~X, ~read, ~Nil{}, last, y, h))
+
+def now.calm(-l: L.Link, -h: Pp.Heap(), x: Pp.Now, o: Now.on(l, h, x)) -> Pp.Calm(l, Pp.Now.l(x)):
+  match x o:
+    case Pp.Now{_, _} Tuple{c, _}:
+      c
+
+def now.bodies(-l: L.Link, -h: Pp.Heap(), x: Pp.Now, o: Now.on(l, h, x)) -> Gb.On(T.Bytes(), h, Pp.Now.h(x)):
+  match x o:
+    case Pp.Now{_, _} Tuple{_, g}:
+      g
+
+def flags.runs(-l: L.Link, -m: L.Link, -v: L.Who, f: Pp.Flags(l, m, v)) -> {I.s.runs(m, v) == I.s.runs(l, v) : Bool}:
+  match f:
+    case Tuple{r, _}:
+      r
+
+def lent.eq(+m: Ro.Tell, -a: List<&2, Ro.Spot>, -b: List<&2, Ro.Spot>, -v: List<&2, Ro.Spot>, e: {a == b : List<&2, Ro.Spot>}, ev: {v == Ne.Entries.lend(Pp.entries(m), b) : List<&2, Ro.Spot>}) -> {Ne.Entries.lend(Pp.entries(m), a) == v : List<&2, Ro.Spot>}:
+  Equal.trans(List<&2, Ro.Spot>, Ne.Entries.lend(Pp.entries(m), a), Ne.Entries.lend(Pp.entries(m), b), v, Equal.cong(List<&2, Ro.Spot>, List<&2, Ro.Spot>, z => Ne.Entries.lend(Pp.entries(m), z), a, b, e), Equal.sym(List<&2, Ro.Spot>, v, Ne.Entries.lend(Pp.entries(m), b), ev))
+
+# another talk of a main that does not run
+def facts.talk(-e: Pp.Env, +m: L.Link, -ta: Ro.Talk, -t: Ro.Talk, -v: Ro.Talk, hr: {I.s.runs(m, L.Who.one{}) == False{} : Bool}, h: Facts(e, m, ta, t)) -> Facts(e, m, v, t):
+  match h:
+    case Tuple{a, Tuple{b, Tuple{c, Tuple{d, _}}}}:
+      Tuple{a, Tuple{b, Tuple{c, Tuple{d, not.asked(I.s.runs(m, L.Who.one{}), v, t, hr)}}}}
+
+def told.facts.one(-e: Pp.Env, +l: L.Link, +m: L.Link, -ta: Ro.Talk, -t: Ro.Talk, -v: Ro.Talk, +c: Pp.Calm(l, m), hr: {I.s.runs(l, L.Who.one{}) == False{} : Bool}, q: Facts(e, l, ta, t)) -> Facts(e, m, v, t):
+  facts.talk(e, m, ta, t, v, Equal.trans(Bool, I.s.runs(m, L.Who.one{}), I.s.runs(l, L.Who.one{}), False{}, flags.runs(l, m, L.Who.one{}, calm.one(l, m, c)), hr), facts(e, l, m, ta, t, c, q))
+
+def told.facts.two(-e: Pp.Env, +l: L.Link, +m: L.Link, -ta: Ro.Talk, -t: Ro.Talk, +c: Pp.Calm(l, m), -hr: {I.s.runs(l, L.Who.two{}) == False{} : Bool}, q: Facts(e, l, ta, t)) -> Facts(e, m, ta, t):
+  facts(e, l, m, ta, t, c, q)
+
+# the pair after the message m of role one
+def with.one(~A: Data, ~B: Data, x: Pp.Now, a: A, b: B, ha: Ne.Held, hb: Ne.Held, cs: List<&2, Ne.Choice>) -> Ne.Both<A, B>:
+  match x:
+    case Pp.Now{l, h}:
+      Ne.Both{a, b, l, h, ha, hb, cs}
+
+def parts.one(~A: Data, ~B: Data, p: Ne.Parts<T.Bytes()>, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +es: List<&2, Ro.Entry>, -ns: List<&2, Ro.Note>, -last: Ro.Last, -q: Maybe<&2, L.Body>) ->
+  {Ne.Parts.told(~A, ~B, p, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.one{}, es, ns, last, q) == with.one(~A, ~B, Pp.now.parts(p, l, L.Who.one{}, ns, last, q), a, b, Ne.Held.lend(ha, es), hb, cs) : Ne.Both<A, B>}:
+  match p:
+    case Ne.Parts{_, _}:
+      {==}
+
+def asked.one(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, k: Ne.Asked<T.Bytes()>, +y: X, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +es: List<&2, Ro.Entry>, -ns: List<&2, Ro.Note>, -last: Ro.Last) ->
+  {Ne.Asked.told(~A, ~B, ~X, ~read, k, y, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.one{}, es, ns, last) == with.one(~A, ~B, Pp.now.asked(~X, ~read, k, y, l, L.Who.one{}, es, ns, last), a, b, Ne.Held.lend(ha, es), hb, cs) : Ne.Both<A, B>}:
+  match k:
+    case Ne.Asked{+h1, +q}:
+      parts.one(~A, ~B, Ne.Parts.name(~T.Bytes(), ~X, ~read, ~Nil{}, es, y, Ne.Parts{h1, Nil{}}), a, b, l, h, ha, hb, cs, es, ns, last, q)
+
+def told.is.one(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, m: Ro.Tell, +y: X, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>) ->
+  {Ne.Both.told(~A, ~B, ~X, ~read, m, y, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.one{}) == with.one(~A, ~B, Pp.now(~X, ~read, m, y, l, h, L.Who.one{}), a, b, Ne.Held.lend(ha, Pp.entries(m)), hb, cs) : Ne.Both<A, B>}:
+  match m:
+    case Ro.Tell{+es, +ns, +last}:
+      asked.one(~A, ~B, ~X, ~read, Ne.Last.name(~T.Bytes(), ~X, ~read, ~Nil{}, last, y, h), y, a, b, l, h, ha, hb, cs, es, ns, last)
+
+def with.put.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, x: Pp.Now, +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, g: Good(e, t, Pp.Now.l(x), Pp.Now.h(x), ta, tb), +q: Facts(e, Pp.Now.l(x), ta, t), sa: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Pp.Now.l(x), k, n, e, a, ha, ta), sb: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Pp.Now.l(x), k, n, e, b, hb, tb)) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, with.one(~A, ~B, x, a, b, ha, hb, cs)):
+  match x:
+    case Pp.Now{+l, +h}:
+      Tuple{ta, Tuple{tb, Tuple{g, Tuple{q, Tuple{sa, sb}}}}}
+
+# what a message leaves: the talk v after it, for which the role is right
+def Left.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +y: A, +ta: Ro.Talk, +tb: Ro.Talk, x: Pp.Now) -> Type:
+  Sigma<Ro.Talk, v => Pl.Ready(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), y, v) & {Ro.Talk.lent(v) == Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(ta)) : List<&2, Ro.Spot>} & Good(e, t, Pp.Now.l(x), Pp.Now.h(x), v, tb)>
+
+def left.good.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +y: A, +ta: Ro.Talk, +tb: Ro.Talk, +x: Pp.Now, +hj: {Nat.is_le(n, j) == True{} : Bool}, +en: {full(Pp.Now.l(x), Pp.Now.h(x)) == False{} : Bool},
+  z: Sigma<Ro.Talk, v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), y, v) & {Ro.Talk.lent(v) == Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(ta)) : List<&2, Ro.Spot>} & Pp.Good(e, t, Pp.Now.l(x), Pp.Now.h(x), v, tb)>) -> Left.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, l, h, m, y, ta, tb, x):
+  match z:
+    case Tuple{+v, Tuple{g, Tuple{el, s}}}:
+      Tuple{v, Tuple{Tuple{j, Tuple{hj, g}}, Tuple{el, (%Equal.sym(Bool, full(Pp.Now.l(x), Pp.Now.h(x)), False{}, en) : Unless(_, Pp.Good(e, t, Pp.Now.l(x), Pp.Now.h(x), v, tb)); s)}}}
+
+def left.full.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +y: A, +ta: Ro.Talk, +tb: Ro.Talk, +x: Pp.Now, +hj: {Nat.is_le(n, j) == True{} : Bool}, +en: {full(Pp.Now.l(x), Pp.Now.h(x)) == True{} : Bool},
+  z: Pt.Next(v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), y, v), Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(ta)))) -> Left.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, l, h, m, y, ta, tb, x):
+  match z:
+    case Tuple{+v, Tuple{g, el}}:
+      Tuple{v, Tuple{Tuple{j, Tuple{hj, g}}, Tuple{el, (%Equal.sym(Bool, full(Pp.Now.l(x), Pp.Now.h(x)), True{}, en) : Unless(_, Pp.Good(e, t, Pp.Now.l(x), Pp.Now.h(x), v, tb)); Unit{})}}}
+
+def left.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), b0: Bool, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +y: A, +ta: Ro.Talk, +tb: Ro.Talk, +hj: {Nat.is_le(n, j) == True{} : Bool}, +on: Now.on(l, h, Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{})), +en: {full(Pp.Now.l(Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{})), Pp.Now.h(Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{}))) == b0 : Bool},
+  g: Good(e, t, l, h, ta, tb), +rn: Unless.data(full(l, h), Pp.Ran(l, L.Who.one{})), z: Ro.Tell.is_right(~A, ~read_a, m, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), y, ta, v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), y, v))) ->
+  Left.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, l, h, m, y, ta, tb, Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{})):
+  match b0:
+    case True{}:
+      left.full.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, j, e, t, l, h, m, y, ta, tb, Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{}), hj, en, Pt.message(~A, ~read_a, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), m, y, ta, v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), y, v), z))
+    case False{}:
+      +fr = {full.back(l, h, Pp.Now.l(Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{})), Pp.Now.h(Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{})), calm.on(l, Pp.Now.l(Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{})), now.calm(l, h, Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{}), on)), now.bodies(l, h, Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{}), on), en) : Pp.Free(l, h)}
+      left.good.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, j, e, t, l, h, m, y, ta, tb, Pp.now(~A, ~read_a, m, y, l, h, L.Who.one{}), hj, en, p.told.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(l)(h)(ta)(tb)(L.Who.one{})(m)(y)(v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), y, v))(Unit{})(good.open(full(l, h), Pp.Good(e, t, l, h, ta, tb), fr, g))(data.open(full(l, h), Pp.Ran(l, L.Who.one{}), fr, rn))(en)(z))
+
+def told.put.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +a: A, +b: B, +lent: List<&2, Ro.Spot>, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +x: Pp.Now, +c: Pp.Calm(l, Pp.Now.l(x)), +el: {lent == Ro.Talk.lent(ta) : List<&2, Ro.Spot>},
+  +q: Facts(e, l, ta, t), +hr: {I.s.runs(l, L.Who.one{}) == False{} : Bool}, so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb), ex: {x == Pp.now(~A, ~read_a, m, a, l, h, L.Who.one{}) : Pp.Now}, z: Left.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, l, h, m, a, ta, tb, x)) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both.told(~A, ~B, ~A, ~read_a, m, a, Ne.Both{a, b, l, h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{})):
+  match z:
+    case Tuple{+v, Tuple{g, Tuple{ev, s}}}:
+      +n1 = {Pp.Now.l(x) : L.Link}
+      +hm = {Equal.trans(Bool, I.s.runs(n1, L.Who.one{}), I.s.runs(l, L.Who.one{}), False{}, flags.runs(l, n1, L.Who.one{}, calm.one(l, n1, c)), hr) : {I.s.runs(n1, L.Who.one{}) == False{} : Bool}}
+      %Equal.sym(Ne.Both<A, B>, Ne.Both.told(~A, ~B, ~A, ~read_a, m, a, Ne.Both{a, b, l, h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{}), with.one(~A, ~B, Pp.now(~A, ~read_a, m, a, l, h, L.Who.one{}), a, b, Ne.Held{Ne.Entries.lend(Pp.entries(m), lent), Nil{}}, hb, cs),
+        told.is.one(~A, ~B, ~A, ~read_a, m, a, a, b, l, h, Ne.Held{lent, Nil{}}, hb, cs)) : Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, _)
+      %ex : Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, with.one(~A, ~B, _, a, b, Ne.Held{Ne.Entries.lend(Pp.entries(m), lent), Nil{}}, hb, cs))
+      with.put.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, x, k, n, e, t, a, b, Ne.Held{Ne.Entries.lend(Pp.entries(m), lent), Nil{}}, hb, cs, v, tb, s, told.facts.one(e, l, n1, ta, t, v, c, hr, q),
+        does.ready(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(n1, L.Who.one{}), I.s.runs(n1, L.Who.one{}), k, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, Ne.Entries.lend(Pp.entries(m), lent), Nil{}, v, hm, lent.eq(m, lent, Ro.Talk.lent(ta), Ro.Talk.lent(v), el, ev), g), side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, n1, k, n, e, b, hb, tb, calm.two(l, n1, c), so))
+
+# LAW: the pair took in the message of role one
+def told.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +a: A, +b: B, +lent: List<&2, Ro.Spot>, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +hj: {Nat.is_le(n, j) == True{} : Bool}, +el: {lent == Ro.Talk.lent(ta) : List<&2, Ro.Spot>},
+  g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), +hr: {I.s.runs(l, L.Who.one{}) == False{} : Bool}, +rn: Unless.data(full(l, h), Pp.Ran(l, L.Who.one{})), so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb),
+  z: Ro.Tell.is_right(~A, ~read_a, m, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, ta, v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), a, v))) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both.told(~A, ~B, ~A, ~read_a, m, a, Ne.Both{a, b, l, h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{})):
+  +x = {Pp.now(~A, ~read_a, m, a, l, h, L.Who.one{}) : Pp.Now}
+  +on = {now.on(~A, ~read_a, m, a, l, h, L.Who.one{}, p.told.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)) : Now.on(l, h, x)}
+  told.put.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, e, t, l, h, m, a, b, lent, hb, cs, ta, tb, x, now.calm(l, h, x, on), el, q, hr, so, {==}, left.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, full(Pp.Now.l(x), Pp.Now.h(x)), n, j, e, t, l, h, m, a, ta, tb, hj, on, {==}, g, rn, z))
+# the pair after the message m of role two
+def with.two(~A: Data, ~B: Data, x: Pp.Now, a: A, b: B, ha: Ne.Held, hb: Ne.Held, cs: List<&2, Ne.Choice>) -> Ne.Both<A, B>:
+  match x:
+    case Pp.Now{l, h}:
+      Ne.Both{a, b, l, h, ha, hb, cs}
+
+def parts.two(~A: Data, ~B: Data, p: Ne.Parts<T.Bytes()>, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +es: List<&2, Ro.Entry>, -ns: List<&2, Ro.Note>, -last: Ro.Last, -q: Maybe<&2, L.Body>) ->
+  {Ne.Parts.told(~A, ~B, p, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.two{}, es, ns, last, q) == with.two(~A, ~B, Pp.now.parts(p, l, L.Who.two{}, ns, last, q), a, b, ha, Ne.Held.lend(hb, es), cs) : Ne.Both<A, B>}:
+  match p:
+    case Ne.Parts{_, _}:
+      {==}
+
+def asked.two(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, k: Ne.Asked<T.Bytes()>, +y: X, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +es: List<&2, Ro.Entry>, -ns: List<&2, Ro.Note>, -last: Ro.Last) ->
+  {Ne.Asked.told(~A, ~B, ~X, ~read, k, y, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.two{}, es, ns, last) == with.two(~A, ~B, Pp.now.asked(~X, ~read, k, y, l, L.Who.two{}, es, ns, last), a, b, ha, Ne.Held.lend(hb, es), cs) : Ne.Both<A, B>}:
+  match k:
+    case Ne.Asked{+h1, +q}:
+      parts.two(~A, ~B, Ne.Parts.name(~T.Bytes(), ~X, ~read, ~Nil{}, es, y, Ne.Parts{h1, Nil{}}), a, b, l, h, ha, hb, cs, es, ns, last, q)
+
+def told.is.two(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, m: Ro.Tell, +y: X, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>) ->
+  {Ne.Both.told(~A, ~B, ~X, ~read, m, y, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.two{}) == with.two(~A, ~B, Pp.now(~X, ~read, m, y, l, h, L.Who.two{}), a, b, ha, Ne.Held.lend(hb, Pp.entries(m)), cs) : Ne.Both<A, B>}:
+  match m:
+    case Ro.Tell{+es, +ns, +last}:
+      asked.two(~A, ~B, ~X, ~read, Ne.Last.name(~T.Bytes(), ~X, ~read, ~Nil{}, last, y, h), y, a, b, l, h, ha, hb, cs, es, ns, last)
+
+def with.put.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, x: Pp.Now, +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, g: Good(e, t, Pp.Now.l(x), Pp.Now.h(x), ta, tb), +q: Facts(e, Pp.Now.l(x), ta, t), sa: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Pp.Now.l(x), k, n, e, a, ha, ta), sb: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Pp.Now.l(x), k, n, e, b, hb, tb)) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, with.two(~A, ~B, x, a, b, ha, hb, cs)):
+  match x:
+    case Pp.Now{+l, +h}:
+      Tuple{ta, Tuple{tb, Tuple{g, Tuple{q, Tuple{sa, sb}}}}}
+
+# what a message leaves: the talk v after it, for which the role is right
+def Left.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +y: B, +ta: Ro.Talk, +tb: Ro.Talk, x: Pp.Now) -> Type:
+  Sigma<Ro.Talk, v => Pl.Ready(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, n, Pp.Env.r(e), False{}, Pp.Env.ns(e), y, v) & {Ro.Talk.lent(v) == Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(tb)) : List<&2, Ro.Spot>} & Good(e, t, Pp.Now.l(x), Pp.Now.h(x), ta, v)>
+
+def left.good.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +y: B, +ta: Ro.Talk, +tb: Ro.Talk, +x: Pp.Now, +hj: {Nat.is_le(n, j) == True{} : Bool}, +en: {full(Pp.Now.l(x), Pp.Now.h(x)) == False{} : Bool},
+  z: Sigma<Ro.Talk, v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), y, v) & {Ro.Talk.lent(v) == Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(tb)) : List<&2, Ro.Spot>} & Pp.Good(e, t, Pp.Now.l(x), Pp.Now.h(x), ta, v)>) -> Left.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, l, h, m, y, ta, tb, x):
+  match z:
+    case Tuple{+v, Tuple{g, Tuple{el, s}}}:
+      Tuple{v, Tuple{Tuple{j, Tuple{hj, g}}, Tuple{el, (%Equal.sym(Bool, full(Pp.Now.l(x), Pp.Now.h(x)), False{}, en) : Unless(_, Pp.Good(e, t, Pp.Now.l(x), Pp.Now.h(x), ta, v)); s)}}}
+
+def left.full.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +y: B, +ta: Ro.Talk, +tb: Ro.Talk, +x: Pp.Now, +hj: {Nat.is_le(n, j) == True{} : Bool}, +en: {full(Pp.Now.l(x), Pp.Now.h(x)) == True{} : Bool},
+  z: Pt.Next(v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), y, v), Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(tb)))) -> Left.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, l, h, m, y, ta, tb, x):
+  match z:
+    case Tuple{+v, Tuple{g, el}}:
+      Tuple{v, Tuple{Tuple{j, Tuple{hj, g}}, Tuple{el, (%Equal.sym(Bool, full(Pp.Now.l(x), Pp.Now.h(x)), True{}, en) : Unless(_, Pp.Good(e, t, Pp.Now.l(x), Pp.Now.h(x), ta, v)); Unit{})}}}
+
+def left.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), b0: Bool, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +y: B, +ta: Ro.Talk, +tb: Ro.Talk, +hj: {Nat.is_le(n, j) == True{} : Bool}, +on: Now.on(l, h, Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{})), +en: {full(Pp.Now.l(Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{})), Pp.Now.h(Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{}))) == b0 : Bool},
+  g: Good(e, t, l, h, ta, tb), +rn: Unless.data(full(l, h), Pp.Ran(l, L.Who.two{})), z: Ro.Tell.is_right(~B, ~read_b, m, Pp.Env.r(e), False{}, Pp.Env.ns(e), y, tb, v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), y, v))) ->
+  Left.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, l, h, m, y, ta, tb, Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{})):
+  match b0:
+    case True{}:
+      left.full.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, j, e, t, l, h, m, y, ta, tb, Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{}), hj, en, Pt.message(~B, ~read_b, Pp.Env.r(e), False{}, Pp.Env.ns(e), m, y, tb, v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), y, v), z))
+    case False{}:
+      +fr = {full.back(l, h, Pp.Now.l(Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{})), Pp.Now.h(Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{})), calm.on(l, Pp.Now.l(Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{})), now.calm(l, h, Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{}), on)), now.bodies(l, h, Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{}), on), en) : Pp.Free(l, h)}
+      left.good.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, j, e, t, l, h, m, y, ta, tb, Pp.now(~B, ~read_b, m, y, l, h, L.Who.two{}), hj, en, p.told.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(l)(h)(ta)(tb)(L.Who.two{})(m)(y)(v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), y, v))(Unit{})(good.open(full(l, h), Pp.Good(e, t, l, h, ta, tb), fr, g))(data.open(full(l, h), Pp.Ran(l, L.Who.two{}), fr, rn))(en)(z))
+
+def told.put.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +a: A, +b: B, +lent: List<&2, Ro.Spot>, +ha: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +x: Pp.Now, +c: Pp.Calm(l, Pp.Now.l(x)), +el: {lent == Ro.Talk.lent(tb) : List<&2, Ro.Spot>},
+  +q: Facts(e, l, ta, t), +hr: {I.s.runs(l, L.Who.two{}) == False{} : Bool}, so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta), ex: {x == Pp.now(~B, ~read_b, m, b, l, h, L.Who.two{}) : Pp.Now}, z: Left.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, l, h, m, b, ta, tb, x)) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both.told(~A, ~B, ~B, ~read_b, m, b, Ne.Both{a, b, l, h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{})):
+  match z:
+    case Tuple{+v, Tuple{g, Tuple{ev, s}}}:
+      +n1 = {Pp.Now.l(x) : L.Link}
+      +hm = {Equal.trans(Bool, I.s.runs(n1, L.Who.two{}), I.s.runs(l, L.Who.two{}), False{}, flags.runs(l, n1, L.Who.two{}, calm.two(l, n1, c)), hr) : {I.s.runs(n1, L.Who.two{}) == False{} : Bool}}
+      %Equal.sym(Ne.Both<A, B>, Ne.Both.told(~A, ~B, ~B, ~read_b, m, b, Ne.Both{a, b, l, h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{}), with.two(~A, ~B, Pp.now(~B, ~read_b, m, b, l, h, L.Who.two{}), a, b, ha, Ne.Held{Ne.Entries.lend(Pp.entries(m), lent), Nil{}}, cs),
+        told.is.two(~A, ~B, ~B, ~read_b, m, b, a, b, l, h, ha, Ne.Held{lent, Nil{}}, cs)) : Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, _)
+      %ex : Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, with.two(~A, ~B, _, a, b, ha, Ne.Held{Ne.Entries.lend(Pp.entries(m), lent), Nil{}}, cs))
+      with.put.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, x, k, n, e, t, a, b, ha, Ne.Held{Ne.Entries.lend(Pp.entries(m), lent), Nil{}}, cs, ta, v, s, told.facts.two(e, l, n1, ta, t, c, hr, q),
+        side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, n1, k, n, e, a, ha, ta, calm.one(l, n1, c), so),
+          does.ready(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(n1, L.Who.two{}), I.s.runs(n1, L.Who.two{}), k, n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, Ne.Entries.lend(Pp.entries(m), lent), Nil{}, v, hm, lent.eq(m, lent, Ro.Talk.lent(tb), Ro.Talk.lent(v), el, ev), g))
+
+# LAW: the pair took in the message of role two
+def told.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +m: Ro.Tell, +a: A, +b: B, +lent: List<&2, Ro.Spot>, +ha: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +hj: {Nat.is_le(n, j) == True{} : Bool}, +el: {lent == Ro.Talk.lent(tb) : List<&2, Ro.Spot>},
+  g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), +hr: {I.s.runs(l, L.Who.two{}) == False{} : Bool}, +rn: Unless.data(full(l, h), Pp.Ran(l, L.Who.two{})), so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta),
+  z: Ro.Tell.is_right(~B, ~read_b, m, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, tb, v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), b, v))) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both.told(~A, ~B, ~B, ~read_b, m, b, Ne.Both{a, b, l, h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{})):
+  +x = {Pp.now(~B, ~read_b, m, b, l, h, L.Who.two{}) : Pp.Now}
+  +on = {now.on(~B, ~read_b, m, b, l, h, L.Who.two{}, p.told.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)) : Now.on(l, h, x)}
+  told.put.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, e, t, l, h, m, a, b, lent, ha, cs, ta, tb, x, now.calm(l, h, x, on), el, q, hr, so, {==}, left.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, full(Pp.Now.l(x), Pp.Now.h(x)), n, j, e, t, l, h, m, b, ta, tb, hj, on, {==}, g, rn, z))
+
+# A role that ends
+# ----------------
+
+# what the pair does after
+def More(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B)) -> Type:
+  @+x: Ne.Both<A, B> -> Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, x) -> Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, next(x))
+
+# what the end of main says is what the end of the pair says
+def end.same(o: Oc.Outcome, r: Ro.Run, main: Bool, a: Ro.Talk, t: Ro.Talk, e: {W.asked(a) == W.asked(t) : List<&2, T.Bytes()>}, h: Ro.End.is_right(o, r, main, False{}, a)) -> Ro.End.is_right(o, r, main, False{}, t):
+  match o r a t:
+    case Oc.Outcome.halt{+qs, +out} Ro.Run{+q, +p, +i, +rs} Ro.Talk{_, _, _, _, _, _, _, +x} Ro.Talk{_, _, _, _, _, _, _, +y}:
+      %e : {main == True{} : Bool} & {qs == Nil{} : List<&2, T.Bytes()>} & Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{Sn.Session.Trace.halt{_, out}} : Maybe<&2, Sn.Session.Trace>}>
+      h
+    case Oc.Outcome.yield{_} Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      h
+    case Oc.Outcome.unsupported{} Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      h
+    case Oc.Outcome.not_done{} Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      h
+    case Oc.Outcome.out_of_memory{} Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+    case Oc.Outcome.out_of_stack{} Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+    case Oc.Outcome.refused{} Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+    case Oc.Outcome.no_result{} Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+    case Oc.Outcome.trap{} Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+
+def end.none(r: Ro.Run, -main: Bool, t: Ro.Talk) -> Ro.End.is_right(Oc.Outcome.no_result{}, r, main, False{}, t):
+  match r t:
+    case Ro.Run{_, _, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+
+# only main has this
+def So.lead(b: Bool, P: Data) -> Data:
+  match b:
+    case True{}:
+      P
+    case False{}:
+      Unit
+
+def lead.open(b: Bool, -P: Data, e: {b == True{} : Bool}, h: So.lead(b, P)) -> P:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      K.ff(P, e)
+
+def end.lead(o: Oc.Outcome, r: Ro.Run, +b: Bool, +main: Bool, +a: Ro.Talk, +t: Ro.Talk, +e: {b == True{} : Bool}, +em: {main == b : Bool}, q: So.lead(b, {W.asked(a) == W.asked(t) : List<&2, T.Bytes()>}), h: Ro.End.is_right(o, r, b, False{}, a)) -> Ro.End.is_right(o, r, main, False{}, t):
+  %Equal.sym(Bool, main, b, em) : Ro.End.is_right(o, r, _, False{}, t)
+  end.same(o, r, b, a, t, lead.open(b, {W.asked(a) == W.asked(t) : List<&2, T.Bytes()>}, e, q), h)
+
+def and.true(a: Bool) -> {a && True{} == a : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def and.false(a: Bool) -> {a && False{} == False{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def main.is(-e: Pp.Env, -l: L.Link, -ta: Ro.Talk, -t: Ro.Talk, q: Facts(e, l, ta, t)) -> {L.Link.main(l) == Pp.Env.main(e) : Bool}:
+  match q:
+    case Tuple{x, _}:
+      x
+
+# LAW: role one ended, and the pair lives on
+def died.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +hl: {Pp.Env.main(e) == False{} : Bool}, g: Good(e, t, l, h, ta, tb), q: Facts(e, l, ta, t), so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb)) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both{a, b, L.Link.died(l, L.Who.one{}), h, ha, hb, cs}):
+  +m = {L.Link.died(l, L.Who.one{}) : L.Link}
+  +c = {p.died.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(l)(L.Who.one{})(Unit{}) :
+    K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2(Gr.On(l, m), K.P2({I.s.dead(m, L.Who.one{}) == True{} : Bool}, K.P2({I.s.runs(m, L.Who.one{}) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.two{}), Pp.Flags(l, m, L.Who.out{}))))))}
+  +o = {died.off(l, m, L.Who.one{}, c) : Off(l, m, L.Who.one{})}
+  +d = {died.dead(l, m, L.Who.one{}, K.P2({I.s.runs(m, L.Who.one{}) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.two{}), Pp.Flags(l, m, L.Who.out{}))), c) : {I.s.dead(m, L.Who.one{}) == True{} : Bool}}
+  Tuple{ta, Tuple{tb, Tuple{good(e, t, t, l, h, m, h, ta, tb, ta, tb, second.on({L.Link.main(m) == L.Link.main(l) : Bool}, l, m, K.P2({I.s.dead(m, L.Who.one{}) == True{} : Bool}, K.P2({I.s.runs(m, L.Who.one{}) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.two{}), Pp.Flags(l, m, L.Who.out{})))), c), Gb.self(T.Bytes(), h), _ => x => p.died(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(l)(h)(ta)(tb)(L.Who.one{})(Unit{})(hl)(x), g),
+    Tuple{facts.one(e, l, m, ta, t, o, q), Tuple{does.dead(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(m, L.Who.one{}), I.s.runs(m, L.Who.one{}), k, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, ha, ta, d), side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, m, k, n, e, b, hb, tb, off.other(l, m, L.Who.one{}, o), so)}}}}}
+# LAW: role two ended, and the pair lives on
+def died.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +hl: {False{} == False{} : Bool}, g: Good(e, t, l, h, ta, tb), q: Facts(e, l, ta, t), so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta)) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both{a, b, L.Link.died(l, L.Who.two{}), h, ha, hb, cs}):
+  +m = {L.Link.died(l, L.Who.two{}) : L.Link}
+  +c = {p.died.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(l)(L.Who.two{})(Unit{}) :
+    K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2(Gr.On(l, m), K.P2({I.s.dead(m, L.Who.two{}) == True{} : Bool}, K.P2({I.s.runs(m, L.Who.two{}) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.one{}), Pp.Flags(l, m, L.Who.out{}))))))}
+  +o = {died.off(l, m, L.Who.two{}, c) : Off(l, m, L.Who.two{})}
+  +d = {died.dead(l, m, L.Who.two{}, K.P2({I.s.runs(m, L.Who.two{}) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.one{}), Pp.Flags(l, m, L.Who.out{}))), c) : {I.s.dead(m, L.Who.two{}) == True{} : Bool}}
+  Tuple{ta, Tuple{tb, Tuple{good(e, t, t, l, h, m, h, ta, tb, ta, tb, second.on({L.Link.main(m) == L.Link.main(l) : Bool}, l, m, K.P2({I.s.dead(m, L.Who.two{}) == True{} : Bool}, K.P2({I.s.runs(m, L.Who.two{}) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.one{}), Pp.Flags(l, m, L.Who.out{})))), c), Gb.self(T.Bytes(), h), _ => x => p.died(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(l)(h)(ta)(tb)(L.Who.two{})(Unit{})(hl)(x), g),
+    Tuple{facts.two(e, l, m, ta, t, o, q), Tuple{side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, m, k, n, e, a, ha, ta, off.other(l, m, L.Who.two{}, o), so), does.dead(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(m, L.Who.two{}), I.s.runs(m, L.Who.two{}), k, n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, hb, tb, d)}}}}}
+
+def ends.if.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), over: Bool, +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +o: Oc.Outcome, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +eo: {Pp.Env.main(e) == over : Bool},
+  ho: {Pp.Env.main(e) == True{} : Bool} -> Ro.End.is_right(o, Pp.Env.r(e), Pp.Env.main(e), False{}, t), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, next), g: Good(e, t, l, h, ta, tb), q: Facts(e, l, ta, t), so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end.if(~A, ~B, over, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.one{}, o, next)):
+  match over:
+    case True{}:
+      ho(eo)
+    case False{}:
+      hn(Ne.Both{a, b, L.Link.died(l, L.Who.one{}), h, ha, hb, cs})(died.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, e, t, a, b, l, h, ha, hb, cs, ta, tb, eo, g, q, so))
+
+# LAW: role one ended with o
+def ends.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +o: Oc.Outcome, -next: Ne.Both<A, B> -> Ne.Pulses(A, B),
+  ho: {Pp.Env.main(e) == True{} : Bool} -> Ro.End.is_right(o, Pp.Env.r(e), Pp.Env.main(e), False{}, t), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, next), g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end(~A, ~B, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.one{}, o, next)):
+  %Equal.sym(Bool, L.Link.main(l), Pp.Env.main(e), main.is(e, l, ta, t, q)) : Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end.if(~A, ~B, _ && True{}, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.one{}, o, next))
+  %Equal.sym(Bool, Pp.Env.main(e) && True{}, Pp.Env.main(e), and.true(Pp.Env.main(e))) : Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end.if(~A, ~B, _, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.one{}, o, next))
+  ends.if.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, Pp.Env.main(e), k, n, e, t, a, b, l, h, ha, hb, cs, ta, tb, o, next, {==}, ho, hn, g, q, so)
+
+# The step of role one
+# ---------------------
+
+# m is l after the step
+def Went.one(-l: L.Link, -m: L.Link) -> Data:
+  K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2(Gr.On(l, m), K.P2({I.s.runs(m, L.Who.one{}) == False{} : Bool}, K.P2({I.s.dead(m, L.Who.one{}) == I.s.dead(l, L.Who.one{}) : Bool}, K.P2(Pp.Flags(l, m, L.Who.two{}), Pp.Flags(l, m, L.Who.out{}))))))
+
+def went.runs.one(-l: L.Link, -m: L.Link, c: Went.one(l, m)) -> {I.s.runs(m, L.Who.one{}) == False{} : Bool}:
+  match c:
+    case Tuple{_, Tuple{_, Tuple{x, _}}}:
+      x
+
+# the message is read back
+def reply.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +bs: T.Bytes(), +l: L.Link, +h: Pp.Heap(), +lent: List<&2, Ro.Spot>, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +hj: {Nat.is_le(n, j) == True{} : Bool}, +el: {lent == Ro.Talk.lent(ta) : List<&2, Ro.Spot>},
+  hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, next), g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), +hr: {I.s.runs(l, L.Who.one{}) == False{} : Bool}, +rn: Unless.data(full(l, h), Pp.Ran(l, L.Who.one{})), so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb),
+  z: Ro.Pulse.is_right(~A, ~read_a, Some{H.Pulse.reply{a, bs}}, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), ta, y => v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), y, v))) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Tell.heard(~A, ~B, ~A, ~read_a, Rd.Tell.read(bs), a, Ne.Both{a, b, l, h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{}, next)):
+  match z:
+    case Tuple{+m, Tuple{+eb, Tuple{_, r}}}:
+      %Equal.sym(Maybe<&2, Ro.Tell>, Rd.Tell.read(bs), Some{m}, (%Equal.sym(T.Bytes(), bs, Ro.Tell.bytes(m), eb) : {Rd.Tell.read(_) == Some{m} : Maybe<&2, Ro.Tell>}; Ms.tell.back(m))) :
+        Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Tell.heard(~A, ~B, ~A, ~read_a, _, a, Ne.Both{a, b, l, h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{}, next))
+      hn(Ne.Both.told(~A, ~B, ~A, ~read_a, m, a, Ne.Both{a, b, l, h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{}))(told.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, j, e, t, l, h, m, a, b, lent, hb, cs, ta, tb, hj, el, g, q, hr, rn, so, r))
+
+# LAW: the pulse of role one is taken in
+def pulse.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), p: Maybe<&2, H.Pulse<A>>, +k: Nat, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +b: B, +l: L.Link, +h: Pp.Heap(), +lent: List<&2, Ro.Spot>, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +hj: {Nat.is_le(n, j) == True{} : Bool}, +el: {lent == Ro.Talk.lent(ta) : List<&2, Ro.Spot>},
+  +qa: So.lead(Pp.Env.main(e), {W.asked(ta) == W.asked(t) : List<&2, T.Bytes()>}), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, next), g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), +hr: {I.s.runs(l, L.Who.one{}) == False{} : Bool}, +rn: Unless.data(full(l, h), Pp.Ran(l, L.Who.one{})), so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, b, hb, tb),
+  z: Ro.Pulse.is_right(~A, ~read_a, p, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), ta, y => v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), y, v))) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.taken(~A, ~B, ~A, ~read_a, p, y => Ne.Both{y, b, l, h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{}, next)):
+  match p:
+    case None{}:
+      Empty.absurd(Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, None{}), z)
+    case Some{H.Pulse.end{+a, +o}}:
+      ends.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, e, t, a, b, l, h, Ne.Held{lent, Nil{}}, hb, cs, ta, tb, o, next, +x => end.lead(o, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.main(e), ta, t, x, {==}, qa, z), hn, g, q, so)
+    case Some{H.Pulse.reply{+a, +bs}}:
+      reply.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, j, e, t, a, b, bs, l, h, lent, hb, cs, ta, tb, next, hj, el, hn, g, q, hr, rn, so, z)
+def ends.if.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), over: Bool, +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +o: Oc.Outcome, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +eo: {False{} == over : Bool},
+  ho: {False{} == True{} : Bool} -> Ro.End.is_right(o, Pp.Env.r(e), Pp.Env.main(e), False{}, t), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, next), g: Good(e, t, l, h, ta, tb), q: Facts(e, l, ta, t), so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end.if(~A, ~B, over, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.two{}, o, next)):
+  match over:
+    case True{}:
+      ho(eo)
+    case False{}:
+      hn(Ne.Both{a, b, L.Link.died(l, L.Who.two{}), h, ha, hb, cs})(died.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, e, t, a, b, l, h, ha, hb, cs, ta, tb, eo, g, q, so))
+
+# LAW: role two ended with o
+def ends.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +ha: Ne.Held, +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, +o: Oc.Outcome, -next: Ne.Both<A, B> -> Ne.Pulses(A, B),
+  ho: {False{} == True{} : Bool} -> Ro.End.is_right(o, Pp.Env.r(e), Pp.Env.main(e), False{}, t), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, next), g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end(~A, ~B, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.two{}, o, next)):
+  %Equal.sym(Bool, L.Link.main(l), Pp.Env.main(e), main.is(e, l, ta, t, q)) : Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end.if(~A, ~B, _ && False{}, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.two{}, o, next))
+  %Equal.sym(Bool, Pp.Env.main(e) && False{}, False{}, and.false(Pp.Env.main(e))) : Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end.if(~A, ~B, _, Ne.Both{a, b, l, h, ha, hb, cs}, L.Who.two{}, o, next))
+  ends.if.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, False{}, k, n, e, t, a, b, l, h, ha, hb, cs, ta, tb, o, next, {==}, ho, hn, g, q, so)
+
+# The step of role two
+# ---------------------
+
+# m is l after the step
+def Went.two(-l: L.Link, -m: L.Link) -> Data:
+  K.P2({L.Link.main(m) == L.Link.main(l) : Bool}, K.P2(Gr.On(l, m), K.P2({I.s.runs(m, L.Who.two{}) == False{} : Bool}, K.P2({I.s.dead(m, L.Who.two{}) == I.s.dead(l, L.Who.two{}) : Bool}, K.P2(Pp.Flags(l, m, L.Who.one{}), Pp.Flags(l, m, L.Who.out{}))))))
+
+def went.runs.two(-l: L.Link, -m: L.Link, c: Went.two(l, m)) -> {I.s.runs(m, L.Who.two{}) == False{} : Bool}:
+  match c:
+    case Tuple{_, Tuple{_, Tuple{x, _}}}:
+      x
+
+# the message is read back
+def reply.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +k: Nat, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +bs: T.Bytes(), +l: L.Link, +h: Pp.Heap(), +lent: List<&2, Ro.Spot>, +ha: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +hj: {Nat.is_le(n, j) == True{} : Bool}, +el: {lent == Ro.Talk.lent(tb) : List<&2, Ro.Spot>},
+  hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, next), g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), +hr: {I.s.runs(l, L.Who.two{}) == False{} : Bool}, +rn: Unless.data(full(l, h), Pp.Ran(l, L.Who.two{})), so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta),
+  z: Ro.Pulse.is_right(~B, ~read_b, Some{H.Pulse.reply{b, bs}}, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), tb, y => v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), y, v))) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Tell.heard(~A, ~B, ~B, ~read_b, Rd.Tell.read(bs), b, Ne.Both{a, b, l, h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{}, next)):
+  match z:
+    case Tuple{+m, Tuple{+eb, Tuple{_, r}}}:
+      %Equal.sym(Maybe<&2, Ro.Tell>, Rd.Tell.read(bs), Some{m}, (%Equal.sym(T.Bytes(), bs, Ro.Tell.bytes(m), eb) : {Rd.Tell.read(_) == Some{m} : Maybe<&2, Ro.Tell>}; Ms.tell.back(m))) :
+        Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Tell.heard(~A, ~B, ~B, ~read_b, _, b, Ne.Both{a, b, l, h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{}, next))
+      hn(Ne.Both.told(~A, ~B, ~B, ~read_b, m, b, Ne.Both{a, b, l, h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{}))(told.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, j, e, t, l, h, m, a, b, lent, ha, cs, ta, tb, hj, el, g, q, hr, rn, so, r))
+
+# LAW: the pulse of role two is taken in
+def pulse.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), p: Maybe<&2, H.Pulse<B>>, +k: Nat, +n: Nat, +j: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +l: L.Link, +h: Pp.Heap(), +lent: List<&2, Ro.Spot>, +ha: Ne.Held, +cs: List<&2, Ne.Choice>, +ta: Ro.Talk, +tb: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +hj: {Nat.is_le(n, j) == True{} : Bool}, +el: {lent == Ro.Talk.lent(tb) : List<&2, Ro.Spot>},
+  +qa: So.lead(False{}, {W.asked(tb) == W.asked(t) : List<&2, T.Bytes()>}), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, next), g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), +hr: {I.s.runs(l, L.Who.two{}) == False{} : Bool}, +rn: Unless.data(full(l, h), Pp.Ran(l, L.Who.two{})), so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, k, n, e, a, ha, ta),
+  z: Ro.Pulse.is_right(~B, ~read_b, p, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), tb, y => v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), y, v))) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.taken(~A, ~B, ~B, ~read_b, p, y => Ne.Both{a, y, l, h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{}, next)):
+  match p:
+    case None{}:
+      Empty.absurd(Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, None{}), z)
+    case Some{H.Pulse.end{+b, +o}}:
+      ends.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, e, t, a, b, l, h, ha, Ne.Held{lent, Nil{}}, cs, ta, tb, o, next, +x => end.lead(o, Pp.Env.r(e), False{}, Pp.Env.main(e), tb, t, x, K.ft({Pp.Env.main(e) == False{} : Bool}, Equal.sym(Bool, False{}, True{}, x)), qa, z), hn, g, q, so)
+    case Some{H.Pulse.reply{+b, +bs}}:
+      reply.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, k, n, j, e, t, a, b, bs, l, h, lent, ha, cs, ta, tb, next, hj, el, hn, g, q, hr, rn, so, z)
+
+def ran.open(b: Bool, -P: Type, -Q: Data, z: Unless(b, P & Q)) -> Unless(b, P) & Unless.data(b, Q):
+  match b:
+    case True{}:
+      Tuple{Unit{}, Unit{}}
+    case False{}:
+      z
+
+def names.taken(l: L.Link, w: L.Who) -> {L.Link.is_full(L.Link.taken(l, w)) == L.Link.is_full(l) : Bool}:
+  match l w:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+
+def full.taken(+l: L.Link, +w: L.Who, +h: Pp.Heap()) -> {full(L.Link.taken(l, w), h) == full(l, h) : Bool}:
+  Equal.cong(Bool, Bool, z => z || Ne.Heap.is_full(T.Bytes(), h), L.Link.is_full(L.Link.taken(l, w)), L.Link.is_full(l), names.taken(l, w))
+
+def good.map(b: Bool, -P: Type, -Q: Type, f: P -> Q, g: Unless(b, P)) -> Unless(b, Q):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      f(g)
+
+def ran.one(b: Bool, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +ta: Ro.Talk, +tb: Ro.Talk, +en: {full(l, h) == b : Bool}, +fb: {full(L.Link.taken(l, L.Who.one{}), h) == b : Bool}, z: Unless(b, Pp.Good(e, t, L.Link.taken(l, L.Who.one{}), h, ta, tb) & Pp.Ran(L.Link.taken(l, L.Who.one{}), L.Who.one{}))) ->
+  Good(e, t, L.Link.taken(l, L.Who.one{}), h, ta, tb) & Unless.data(full(L.Link.taken(l, L.Who.one{}), h), Pp.Ran(L.Link.taken(l, L.Who.one{}), L.Who.one{})):
+  %Equal.sym(Bool, full(L.Link.taken(l, L.Who.one{}), h), b, fb) : Unless(_, Pp.Good(e, t, L.Link.taken(l, L.Who.one{}), h, ta, tb)) & Unless.data(_, Pp.Ran(L.Link.taken(l, L.Who.one{}), L.Who.one{}))
+  ran.open(b, Pp.Good(e, t, L.Link.taken(l, L.Who.one{}), h, ta, tb), Pp.Ran(L.Link.taken(l, L.Who.one{}), L.Who.one{}), z)
+def ran.two(b: Bool, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +ta: Ro.Talk, +tb: Ro.Talk, +en: {full(l, h) == b : Bool}, +fb: {full(L.Link.taken(l, L.Who.two{}), h) == b : Bool}, z: Unless(b, Pp.Good(e, t, L.Link.taken(l, L.Who.two{}), h, ta, tb) & Pp.Ran(L.Link.taken(l, L.Who.two{}), L.Who.two{}))) ->
+  Good(e, t, L.Link.taken(l, L.Who.two{}), h, ta, tb) & Unless.data(full(L.Link.taken(l, L.Who.two{}), h), Pp.Ran(L.Link.taken(l, L.Who.two{}), L.Who.two{})):
+  %Equal.sym(Bool, full(L.Link.taken(l, L.Who.two{}), h), b, fb) : Unless(_, Pp.Good(e, t, L.Link.taken(l, L.Who.two{}), h, ta, tb)) & Unless.data(_, Pp.Ran(L.Link.taken(l, L.Who.two{}), L.Who.two{}))
+  ran.open(b, Pp.Good(e, t, L.Link.taken(l, L.Who.two{}), h, ta, tb), Pp.Ran(L.Link.taken(l, L.Who.two{}), L.Who.two{}), z)
+
+def one.asked(b: Bool, -r: Bool, -ta: Ro.Talk, -t: Ro.Talk, hr: {r == True{} : Bool}, h: Asked(r, ta, t)) -> So.lead(b, {W.asked(ta) == W.asked(t) : List<&2, T.Bytes()>}):
+  match b:
+    case True{}:
+      %hr : Asked(_, ta, t)
+      h
+    case False{}:
+      Unit{}
+
+def facts.asked(-e: Pp.Env, -l: L.Link, -ta: Ro.Talk, -t: Ro.Talk, q: Facts(e, l, ta, t)) -> Asked(I.s.runs(l, L.Who.one{}), ta, t):
+  match q:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}:
+      x
+
+def facts.alive.one(-e: Pp.Env, -l: L.Link, -ta: Ro.Talk, -t: Ro.Talk, q: Facts(e, l, ta, t)) -> Alive(l, L.Who.one{}):
+  match q:
+    case Tuple{_, Tuple{x, _}}:
+      x
+
+def facts.alive.two(-e: Pp.Env, -l: L.Link, -ta: Ro.Talk, -t: Ro.Talk, q: Facts(e, l, ta, t)) -> Alive(l, L.Who.two{}):
+  match q:
+    case Tuple{_, Tuple{_, Tuple{x, _}}}:
+      x
+
+def facts.out(-e: Pp.Env, -l: L.Link, -ta: Ro.Talk, -t: Ro.Talk, q: Facts(e, l, ta, t)) -> {I.s.runs(l, L.Who.out{}) == False{} : Bool}:
+  match q:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}:
+      x
+
+def step.at.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +lent: List<&2, Ro.Spot>, +row: T.Bytes(), +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +f: Nat, +live: H.Live, +mapped: Bool, +ta: Ro.Talk, +tb: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +el: {lent == Ro.Talk.lent(ta) : List<&2, Ro.Spot>}, +hp: {I.s.runs(l, L.Who.one{}) == True{} : Bool},
+  hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), +q: Facts(e, l, ta, t), +c: Went.one(l, L.Link.taken(l, L.Who.one{})), so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, 1n+n, n, e, b, hb, tb), rg: Good(e, t, L.Link.taken(l, L.Who.one{}), h, ta, tb) & Unless.data(full(L.Link.taken(l, L.Who.one{}), h), Pp.Ran(L.Link.taken(l, L.Who.one{}), L.Who.one{})),
+  z: Sigma<Nat, j => {Nat.is_le(n, j) == True{} : Bool} & Ro.Pulse.is_right(~A, ~read_a, drive_a(Ne.Live.of(live, Ro.Lent.by(gives_a, lent)))(Ne.Mapped.of(takes_a, mapped))(f)(a)(row), Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), ta,
+    y => v => Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, j, Pp.Env.r(e), Pp.Env.main(e), Pl.free(), Pp.Env.ns(e), y, v))>) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.taken(~A, ~B, ~A, ~read_a, drive_a(Ne.Live.of(live, Ro.Lent.by(gives_a, lent)))(Ne.Mapped.of(takes_a, mapped))(f)(a)(row), y => Ne.Both{y, b, L.Link.taken(l, L.Who.one{}), h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{}, next)):
+  match rg z:
+    case Tuple{g, +rn} Tuple{+j, Tuple{+hj, r}}:
+      +m = {L.Link.taken(l, L.Who.one{}) : L.Link}
+      +o = {taken.off(l, m, L.Who.one{}, {I.s.dead(m, L.Who.one{}) == I.s.dead(l, L.Who.one{}) : Bool}, c) : Off(l, m, L.Who.one{})}
+      pulse.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, drive_a(Ne.Live.of(live, Ro.Lent.by(gives_a, lent)))(Ne.Mapped.of(takes_a, mapped))(f)(a)(row), 1n+n, n, j, e, t, b, m, h, lent, hb, cs, ta, tb, next, hj, el, one.asked(Pp.Env.main(e), I.s.runs(l, L.Who.one{}), ta, t, hp, facts.asked(e, l, ta, t, q)), hn, g, facts.one(e, l, m, ta, t, o, q), went.runs.one(l, m, c), rn,
+        side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, m, 1n+n, n, e, b, hb, tb, off.other(l, m, L.Who.one{}, o), so), r)
+
+def split.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +n: Nat, +e: Pp.Env, +t: Ro.Talk, +a: A, +b: B, +l: L.Link, +h: Pp.Heap(), +lent: List<&2, Ro.Spot>, +row: T.Bytes(), +hb: Ne.Held, +cs: List<&2, Ne.Choice>, +f: Nat, +live: H.Live, +mapped: Bool, +ta: Ro.Talk, +tb: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +hp: {I.s.runs(l, L.Who.one{}) == True{} : Bool},
+  hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), so: Side_b(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, 1n+n, n, e, b, hb, tb), s: {lent == Ro.Talk.lent(ta) : List<&2, Ro.Spot>} & Pl.Busy(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, 1n+n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, row, ta)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.taken(~A, ~B, ~A, ~read_a, drive_a(Ne.Live.of(live, Ro.Lent.by(gives_a, lent)))(Ne.Mapped.of(takes_a, mapped))(f)(a)(row), y => Ne.Both{y, b, L.Link.taken(l, L.Who.one{}), h, Ne.Held{lent, Nil{}}, hb, cs}, L.Who.one{}, next)):
+  match s:
+    case Tuple{+el, bz}:
+      step.at.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, n, e, t, a, b, l, h, lent, row, hb, cs, f, live, mapped, ta, tb, next, el, hp, hn, q, p.taken.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(l)(L.Who.one{})(Unit{}), so,
+        ran.one(full(l, h), e, t, l, h, ta, tb, {==}, full.taken(l, L.Who.one{}, h), good.map(full(l, h), Pp.Good(e, t, l, h, ta, tb), Pp.Good(e, t, L.Link.taken(l, L.Who.one{}), h, ta, tb) & Pp.Ran(L.Link.taken(l, L.Who.one{}), L.Who.one{}), x => p.taken(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(l)(h)(ta)(tb)(L.Who.one{})(Unit{})(hp)(x), g)),
+        busy.step(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, row, ta, f, live, mapped, lent, el, bz))
+def step.at.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +n: Nat, +e: Pp.Env, +t: Ro.Talk, +b: B, +a: A, +l: L.Link, +h: Pp.Heap(), +lent: List<&2, Ro.Spot>, +row: T.Bytes(), +ha: Ne.Held, +cs: List<&2, Ne.Choice>, +f: Nat, +live: H.Live, +mapped: Bool, +ta: Ro.Talk, +tb: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +el: {lent == Ro.Talk.lent(tb) : List<&2, Ro.Spot>}, +hp: {I.s.runs(l, L.Who.two{}) == True{} : Bool},
+  hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), +q: Facts(e, l, ta, t), +c: Went.two(l, L.Link.taken(l, L.Who.two{})), so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, 1n+n, n, e, a, ha, ta), rg: Good(e, t, L.Link.taken(l, L.Who.two{}), h, ta, tb) & Unless.data(full(L.Link.taken(l, L.Who.two{}), h), Pp.Ran(L.Link.taken(l, L.Who.two{}), L.Who.two{})),
+  z: Sigma<Nat, j => {Nat.is_le(n, j) == True{} : Bool} & Ro.Pulse.is_right(~B, ~read_b, drive_b(Ne.Live.of(live, Ro.Lent.by(gives_b, lent)))(Ne.Mapped.of(takes_b, mapped))(f)(b)(row), Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), tb,
+    y => v => Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, j, Pp.Env.r(e), False{}, Pl.free(), Pp.Env.ns(e), y, v))>) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.taken(~A, ~B, ~B, ~read_b, drive_b(Ne.Live.of(live, Ro.Lent.by(gives_b, lent)))(Ne.Mapped.of(takes_b, mapped))(f)(b)(row), y => Ne.Both{a, y, L.Link.taken(l, L.Who.two{}), h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{}, next)):
+  match rg z:
+    case Tuple{g, +rn} Tuple{+j, Tuple{+hj, r}}:
+      +m = {L.Link.taken(l, L.Who.two{}) : L.Link}
+      +o = {taken.off(l, m, L.Who.two{}, {I.s.dead(m, L.Who.two{}) == I.s.dead(l, L.Who.two{}) : Bool}, c) : Off(l, m, L.Who.two{})}
+      pulse.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, drive_b(Ne.Live.of(live, Ro.Lent.by(gives_b, lent)))(Ne.Mapped.of(takes_b, mapped))(f)(b)(row), 1n+n, n, j, e, t, a, m, h, lent, ha, cs, ta, tb, next, hj, el, Unit{}, hn, g, facts.two(e, l, m, ta, t, o, q), went.runs.two(l, m, c), rn,
+        side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, m, 1n+n, n, e, a, ha, ta, off.other(l, m, L.Who.two{}, o), so), r)
+
+def split.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +n: Nat, +e: Pp.Env, +t: Ro.Talk, +b: B, +a: A, +l: L.Link, +h: Pp.Heap(), +lent: List<&2, Ro.Spot>, +row: T.Bytes(), +ha: Ne.Held, +cs: List<&2, Ne.Choice>, +f: Nat, +live: H.Live, +mapped: Bool, +ta: Ro.Talk, +tb: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +hp: {I.s.runs(l, L.Who.two{}) == True{} : Bool},
+  hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), g: Good(e, t, l, h, ta, tb), +q: Facts(e, l, ta, t), so: Side_a(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, l, 1n+n, n, e, a, ha, ta), s: {lent == Ro.Talk.lent(tb) : List<&2, Ro.Spot>} & Pl.Busy(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, 1n+n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, row, tb)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.taken(~A, ~B, ~B, ~read_b, drive_b(Ne.Live.of(live, Ro.Lent.by(gives_b, lent)))(Ne.Mapped.of(takes_b, mapped))(f)(b)(row), y => Ne.Both{a, y, L.Link.taken(l, L.Who.two{}), h, ha, Ne.Held{lent, Nil{}}, cs}, L.Who.two{}, next)):
+  match s:
+    case Tuple{+el, bz}:
+      step.at.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, n, e, t, b, a, l, h, lent, row, ha, cs, f, live, mapped, ta, tb, next, el, hp, hn, q, p.taken.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(l)(L.Who.two{})(Unit{}), so,
+        ran.two(full(l, h), e, t, l, h, ta, tb, {==}, full.taken(l, L.Who.two{}, h), good.map(full(l, h), Pp.Good(e, t, l, h, ta, tb), Pp.Good(e, t, L.Link.taken(l, L.Who.two{}), h, ta, tb) & Pp.Ran(L.Link.taken(l, L.Who.two{}), L.Who.two{}), x => p.taken(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(l)(h)(ta)(tb)(L.Who.two{})(Unit{})(hp)(x), g)),
+        busy.step(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, row, tb, f, live, mapped, lent, el, bz))
+
+# The acts
+# --------
+
+
+def act.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +f: Nat, +live: H.Live, +mapped: Bool, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +hp: {I.s.runs(Ne.Both.link(~A, ~B, x), L.Who.one{}) == True{} : Bool}, hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, L.Act.take{L.Who.one{}}, x, f, live, mapped, next)):
+  match x s:
+    case Ne.Both{+a, +b, +l, +h, Ne.Held{+lent, +row}, Ne.Held{+lb, +rb}, +cs} Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{+q, Tuple{sa, sb}}}}}:
+      split.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, n, e, t, a, b, l, h, lent, row, Ne.Held{lb, rb}, cs, f, live, mapped, ta, tb, next, hp, hn, g, q, sb, does.busy(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(l, L.Who.one{}), I.s.runs(l, L.Who.one{}), 1n+n, n, Pp.Env.r(e), Pp.Env.main(e), Pp.Env.ns(e), a, lent, row, ta, hp, facts.alive.one(e, l, ta, t, q), sa))
+def act.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +f: Nat, +live: H.Live, +mapped: Bool, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), +hp: {I.s.runs(Ne.Both.link(~A, ~B, x), L.Who.two{}) == True{} : Bool}, hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, L.Act.take{L.Who.two{}}, x, f, live, mapped, next)):
+  match x s:
+    case Ne.Both{+a, +b, +l, +h, +ha, Ne.Held{+lent, +row}, +cs} Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{+q, Tuple{sa, sb}}}}}:
+      split.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, n, e, t, b, a, l, h, lent, row, ha, cs, f, live, mapped, ta, tb, next, hp, hn, g, q, sa, does.busy(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(l, L.Who.two{}), I.s.runs(l, L.Who.two{}), 1n+n, n, Pp.Env.r(e), False{}, Pp.Env.ns(e), b, lent, row, tb, hp, facts.alive.two(e, l, ta, t, q), sb))
+
+def act.wake(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +x: Ne.Both<A, B>, +c: U32, +n: Nat, +e: Pp.Env, +t: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, next(Ne.Both.with_link(~A, ~B, x, L.Link.wake(Ne.Both.link(~A, ~B, x), c)))):
+  hn(Ne.Both.with_link(~A, ~B, x, L.Link.wake(Ne.Both.link(~A, ~B, x), c)))(moves(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x, L.Link.wake(Ne.Both.link(~A, ~B, x), c), p.wake.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(Ne.Both.link(~A, ~B, x))(c), +h => +a => +b => g => p.wake(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(Ne.Both.link(~A, ~B, x))(h)(a)(b)(c)(g), s))
+
+def act(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), w: L.Act, +x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +f: Nat, +live: H.Live, +mapped: Bool, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), tk: Pp.Takes(L.Acting{Ne.Both.link(~A, ~B, x), w}), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w, x, f, live, mapped, next)):
+  match w tk:
+    case L.Act.take{L.Who.one{}} hp:
+      act.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, x, n, e, t, f, live, mapped, next, hp, hn, s)
+    case L.Act.take{L.Who.two{}} hp:
+      act.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, x, n, e, t, f, live, mapped, next, hp, hn, s)
+    case L.Act.take{L.Who.out{}} no:
+      Empty.absurd(Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, L.Act.take{L.Who.out{}}, x, f, live, mapped, next)), no)
+    case L.Act.wake{+c} _:
+      act.wake(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, x, c, n, e, t, next, hn, s)
+    case L.Act.idle{} _:
+      hn(x)(s)
+
+def link.with(~A: Data, ~B: Data, x: Ne.Both<A, B>, -l: L.Link) -> {Ne.Both.link(~A, ~B, Ne.Both.with_link(~A, ~B, x, l)) == l : L.Link}:
+  match x:
+    case Ne.Both{_, _, _, _, _, _, _}:
+      {==}
+
+def acting(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), y: L.Acting, x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +f: Nat, +live: H.Live, +mapped: Bool, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), tk: Pp.Takes(y), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, Ne.Both.with_link(~A, ~B, x, Pp.act.link(y)))) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.acting(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, y, x, f, live, mapped, next)):
+  match y x:
+    case L.Acting{+l, +w} Ne.Both{+a, +b, _, +h, +ha, +hb, +cs}:
+      act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, w, Ne.Both{a, b, l, h, ha, hb, cs}, n, e, t, f, live, mapped, next, tk, hn, s)
+
+def p2.fst(-P: Data, -Q: Data, h: K.P2(P, Q)) -> P:
+  match h:
+    case Tuple{x, _}:
+      x
+
+def p2.snd(-P: Data, -Q: Data, h: K.P2(P, Q)) -> Q:
+  match h:
+    case Tuple{_, x}:
+      x
+
+def known.out(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, -k: Nat, -n: Nat, -e: Pp.Env, -t: Ro.Talk, x: Ne.Both<A, B>, s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, x)) -> {I.s.runs(Ne.Both.link(~A, ~B, x), L.Who.out{}) == False{} : Bool} & Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, x):
+  match x s:
+    case Ne.Both{+a, +b, +l, +h, +ha, +hb, _} Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{+q, Tuple{sa, sb}}}}}:
+      Tuple{facts.out(e, l, ta, t, q), Tuple{ta, Tuple{tb, Tuple{g, Tuple{q, Tuple{sa, sb}}}}}}
+
+def does(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +w: L.Who, +x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +f: Nat, +live: H.Live, +mapped: Bool, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: {I.s.runs(Ne.Both.link(~A, ~B, x), L.Who.out{}) == False{} : Bool} & Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.acting(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, L.Link.act(Ne.Both.link(~A, ~B, x), w), x, f, live, mapped, next)):
+  match s:
+    case Tuple{+ro, s1}:
+      +l = {Ne.Both.link(~A, ~B, x) : L.Link}
+      +c = {p.act.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(l)(w)(ro) : K.P2(Pp.Calm(l, Pp.act.link(L.Link.act(l, w))), Pp.Takes(L.Link.act(l, w)))}
+      acting(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, L.Link.act(l, w), x, n, e, t, f, live, mapped, next, p2.snd(Pp.Calm(l, Pp.act.link(L.Link.act(l, w))), Pp.Takes(L.Link.act(l, w)), c), hn,
+        moves(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x, Pp.act.link(L.Link.act(l, w)), p2.fst(Pp.Calm(l, Pp.act.link(L.Link.act(l, w))), Pp.Takes(L.Link.act(l, w)), c), +h => +a => +b => g => p.act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(l)(h)(a)(b)(w)(g), s1))
+
+# the machine of role one is lost
+def lost.one(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) -> Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end(~A, ~B, x, L.Who.one{}, Oc.Outcome.no_result{}, next)):
+  match x s:
+    case Ne.Both{+a, +b, +l, +h, +ha, +hb, +cs} Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{+q, Tuple{sa, sb}}}}}:
+      ends.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, 1n+n, n, e, t, a, b, l, h, ha, hb, cs, ta, tb, Oc.Outcome.no_result{}, next, _ => end.none(Pp.Env.r(e), Pp.Env.main(e), t), hn, g, q, sb)
+# the machine of role two is lost
+def lost.two(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) -> Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.end(~A, ~B, x, L.Who.two{}, Oc.Outcome.no_result{}, next)):
+  match x s:
+    case Ne.Both{+a, +b, +l, +h, +ha, +hb, +cs} Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{+q, Tuple{sa, sb}}}}}:
+      ends.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, 1n+n, n, e, t, a, b, l, h, ha, hb, cs, ta, tb, Oc.Outcome.no_result{}, next, _ => end.none(Pp.Env.r(e), Pp.Env.main(e), t), hn, g, q, sa)
+
+# LAW: one take
+def take(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), tk: Ne.Take, +f: Nat, +x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.take(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, tk, f, x, next)):
+  match tk:
+    case Ne.Take{L.Who.one{}, _, _, True{}}:
+      lost.one(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, x, n, e, t, next, hn, s)
+    case Ne.Take{L.Who.two{}, _, _, True{}}:
+      lost.two(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, x, n, e, t, next, hn, s)
+    case Ne.Take{L.Who.one{}, +live, +mapped, False{}}:
+      does(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, L.Who.one{}, x, n, e, t, f, live, mapped, next, hn, known.out(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x, s))
+    case Ne.Take{L.Who.two{}, +live, +mapped, False{}}:
+      does(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, L.Who.two{}, x, n, e, t, f, live, mapped, next, hn, known.out(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x, s))
+    case Ne.Take{L.Who.out{}, +live, +mapped, _}:
+      does(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, L.Who.out{}, x, n, e, t, f, live, mapped, next, hn, known.out(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x, s))
+
+# LAW: all takes, one after the other
+def takes(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), ts: List<&2, Ne.Take>, +f: Nat, +x: Ne.Both<A, B>, +n: Nat, +e: Pp.Env, +t: Ro.Talk, -next: Ne.Both<A, B> -> Ne.Pulses(A, B), hn: More(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, next), s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, 1n+n, n, e, t, x)) ->
+  Then(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, e, t, Ne.Both.takes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ts, f, x, next)):
+  match ts:
+    case Nil{}:
+      hn(x)(s)
+    case Con{+tk, +rest}:
+      take(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, tk, f, x, n, e, t, y => Ne.Both.takes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, rest, f, y, next), +y => s1 => takes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, rest, f, y, n, e, t, next, hn, s1), s)
+
+# Before the pair speaks
+# ----------------------
+
+# b: whether the last number is given
+def Fits(-b: Bool, -l: L.Link, -h: Pp.Heap()) -> Data:
+  {full(l, h) == b : Bool}
+
+def with.self(~A: Data, ~B: Data, x: Ne.Both<A, B>) -> {x == Ne.Both.with_link(~A, ~B, x, Ne.Both.link(~A, ~B, x)) : Ne.Both<A, B>}:
+  match x:
+    case Ne.Both{_, _, _, _, _, _, _}:
+      {==}
+
+def give.next(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), +es: List<&2, Ne.Evict>, -k: Nat, -n: Nat, -e: Pp.Env, -t: Ro.Talk, x: Ne.Both<A, B>, -m: L.Link, s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both.with_link(~A, ~B, Ne.Both.with_link(~A, ~B, x, m), Ne.Evicts.give_up(es, Ne.Both.link(~A, ~B, Ne.Both.with_link(~A, ~B, x, m)))))) ->
+  Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both.with_link(~A, ~B, x, Ne.Evicts.give_up(es, m))):
+  match x:
+    case Ne.Both{_, _, _, _, _, _, _}:
+      s
+
+def give.all(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: Parts(~A, ~B, ~read_a, ~read_b), es: List<&2, Ne.Evict>, +k: Nat, +n: Nat, +e: Pp.Env, +t: Ro.Talk, +x: Ne.Both<A, B>, s: Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, x)) -> Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, Ne.Both.with_link(~A, ~B, x, Ne.Evicts.give_up(es, Ne.Both.link(~A, ~B, x)))):
+  match es:
+    case Nil{}:
+      %with.self(~A, ~B, x) : Known(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, _)
+      s
+    case Con{Ne.Evict{+w, +c}, +rest}:
+      +l = {Ne.Both.link(~A, ~B, x) : L.Link}
+      +m = {L.Link.give_up(l, w, c) : L.Link}
+      give.next(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, rest, k, n, e, t, x, m, give.all(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, rest, k, n, e, t, Ne.Both.with_link(~A, ~B, x, m), moves(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, k, n, e, t, x, m, p.give.calm(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(l)(w)(c), +h => +a => +b => g => p.give(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(e)(t)(l)(h)(a)(b)(w)(c)(g), s)))

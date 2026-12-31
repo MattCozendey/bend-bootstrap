@@ -1,0 +1,309 @@
+# The talk after a row and after a message
+# =======================================
+#
+# A row lends nothing and asks nothing. A right message gives the talk after it, that has what the message lent.
+
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../partner.bend as Pa
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../shared/target.bend as T
+import ../../body.bend as Bo
+import ../../role.bend as Ro
+import ../../nest.bend as Ne
+import ./whole.bend as W
+import ./pair_parts.bend as Pp
+
+# A row
+# -----
+
+def Same(-t: Ro.Talk, -u: Ro.Talk) -> Data:
+  K.P2({Ro.Talk.lent(u) == Ro.Talk.lent(t) : List<&2, Ro.Spot>}, {W.asked(u) == W.asked(t) : List<&2, T.Bytes()>})
+
+def same.then(-t: Ro.Talk, -u: Ro.Talk, -v: Ro.Talk, a: Same(t, u), b: Same(u, v)) -> Same(t, v):
+  match a b:
+    case Tuple{x, y} Tuple{z, w}:
+      Tuple{Equal.trans(List<&2, Ro.Spot>, Ro.Talk.lent(v), Ro.Talk.lent(u), Ro.Talk.lent(t), z, x), Equal.trans(List<&2, T.Bytes()>, W.asked(v), W.asked(u), W.asked(t), w, y)}
+
+def Kept(-t: Ro.Talk, h: Maybe<&2, Ro.Heard>) -> Data:
+  match h:
+    case Some{Ro.Heard{u, _}}:
+      Same(t, u)
+    case None{}:
+      Unit
+
+def submit.of(m: Maybe<&2, Pa.Offer>, -t: Ro.Talk, -f: Pa.Offer -> Ro.Heard, h: @o: Pa.Offer -> Kept(t, Some{f(o)})) -> Kept(t, Maybe.map(&2, Pa.Offer, Ro.Heard, f, m)):
+  match m:
+    case Some{o}:
+      h(o)
+    case None{}:
+      Unit{}
+
+def value.of(m: Maybe<&2, Fl.Val>, -t: Ro.Talk, -f: Fl.Val -> Ro.Heard, h: @o: Fl.Val -> Kept(t, Some{f(o)})) -> Kept(t, Maybe.map(&2, Fl.Val, Ro.Heard, f, m)):
+  match m:
+    case Some{o}:
+      h(o)
+    case None{}:
+      Unit{}
+
+def open.of(m: Maybe<&2, Ro.Open>, -t: Ro.Talk, -f: Ro.Open -> Ro.Heard, h: @o: Ro.Open -> Kept(t, Some{f(o)})) -> Kept(t, Maybe.map(&2, Ro.Open, Ro.Heard, f, m)):
+  match m:
+    case Some{o}:
+      h(o)
+    case None{}:
+      Unit{}
+
+def bind.of(m: Maybe<&2, Ro.Open>, -t: Ro.Talk, -f: Ro.Open -> Maybe<&2, Ro.Heard>, h: @o: Ro.Open -> Kept(t, f(o))) -> Kept(t, Maybe.bind(&2, Ro.Open, Ro.Heard, m, f)):
+  match m:
+    case Some{o}:
+      h(o)
+    case None{}:
+      Unit{}
+
+def pick.of(b: Bool, -t: Ro.Talk, -x: Ro.Heard, h: Kept(t, Some{x})) -> Kept(t, Bool.pick(Maybe<&2, Ro.Heard>, b, Some{x}, None{})):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+def submit(t: Ro.Talk, +k: U32, l: Maybe<&2, Ro.Landed>) -> Kept(t, Ro.Talk.submit(t, k, l)):
+  match t l:
+    case Ro.Talk{+got0, +sent, +lent, +wait, +open, +work, +rest, +asked} Some{Ro.Landed{+got, +x}}:
+      submit.of(Ro.Work.new(Ro.Table.get(~Pa.Offer, work, k), x), Ro.Talk{got0, sent, lent, wait, open, work, rest, asked}, (+o) => Ro.Heard{Ro.Talk{got, sent, lent, Ro.Wait.none{}, open, Ro.Table.put(~Pa.Offer, work, k, o), rest, asked}, [Ro.Claim.real{o}]}, _ => Tuple{{==}, {==}})
+    case Ro.Talk{_, _, _, _, _, _, _, _} None{}:
+      Unit{}
+
+def value(t: Ro.Talk, +k: U32, l: Maybe<&2, Ro.Landed>) -> Kept(t, Ro.Talk.value(t, k, l)):
+  match t l:
+    case Ro.Talk{+got0, +sent, +lent, +wait, +open, +work, +rest, +asked} Some{Ro.Landed{+got, +x}}:
+      bind.of(Ro.Table.get(~Ro.Open, open, k), Ro.Talk{got0, sent, lent, wait, open, work, rest, asked}, o => Maybe.map(&2, Fl.Val, Ro.Heard, v => Ro.Heard{Ro.Talk{got, sent, lent, wait, Ro.Table.del(~Ro.Open, open, k), work, rest, asked}, [Ro.Claim.gives{Ro.Open.offer(o), v}]}, Ro.Item.value(x)),
+        (+o) => value.of(Ro.Item.value(x), Ro.Talk{got0, sent, lent, wait, open, work, rest, asked}, v => Ro.Heard{Ro.Talk{got, sent, lent, wait, Ro.Table.del(~Ro.Open, open, k), work, rest, asked}, [Ro.Claim.gives{Ro.Open.offer(o), v}]}, _ => Tuple{{==}, {==}}))
+    case Ro.Talk{_, _, _, _, _, _, _, _} None{}:
+      Unit{}
+
+def local(t: Ro.Talk, +k: U32) -> Kept(t, Ro.Talk.local(t, k)):
+  match t:
+    case Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked}:
+      open.of(Ro.Table.get(~Ro.Open, open, k), Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, _ => Ro.Heard{Ro.Talk{got, sent, lent, wait, Ro.Table.del(~Ro.Open, open, k), work, rest, asked}, Nil{}}, _ => Tuple{{==}, {==}})
+
+def cancel(t: Ro.Talk, +k: U32) -> Kept(t, Ro.Talk.cancel(t, k)):
+  match t:
+    case Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked}:
+      pick.of(Maybe.is_some(&2, Pa.Offer, Ro.Table.get(~Pa.Offer, work, k)), Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, Ro.Heard{Ro.Talk{got, sent, lent, wait, Ro.Opens.without(open, k), Ro.Table.del(~Pa.Offer, work, k), rest, asked}, Nil{}}, Tuple{{==}, {==}})
+
+def ready(t: Ro.Talk) -> Kept(t, Ro.Talk.ready(t)):
+  match t:
+    case Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked}:
+      pick.of(Ro.Wait.is_over(wait, open), Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, Ro.Heard{Ro.Talk{got, sent, lent, Ro.Wait.none{}, open, work, rest, asked}, Nil{}}, Tuple{{==}, {==}})
+
+def say(s: Ro.Say<T.Bytes()>, main: Bool, +ns: Bo.Names, t: Ro.Talk) -> Kept(t, Ro.Say.hear(s, main, ns, t)):
+  match s main t:
+    case Ro.Say.begin{_} True{} Ro.Talk{_, _, _, Ro.Wait.none{}, _, _, _, _}:
+      Unit{}
+    case Ro.Say.begin{_} True{} Ro.Talk{_, _, _, Ro.Wait.begin{}, _, _, _, _}:
+      Tuple{{==}, {==}}
+    case Ro.Say.begin{_} True{} Ro.Talk{_, _, _, Ro.Wait.response{}, _, _, _, _}:
+      Unit{}
+    case Ro.Say.begin{_} True{} Ro.Talk{_, _, _, Ro.Wait.any{_}, _, _, _, _}:
+      Unit{}
+    case Ro.Say.begin{_} False{} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+    case Ro.Say.response{_} True{} Ro.Talk{_, _, _, Ro.Wait.none{}, _, _, _, _}:
+      Unit{}
+    case Ro.Say.response{_} True{} Ro.Talk{_, _, _, Ro.Wait.begin{}, _, _, _, _}:
+      Unit{}
+    case Ro.Say.response{_} True{} Ro.Talk{_, _, _, Ro.Wait.response{}, _, _, Con{_, _}, _}:
+      Tuple{{==}, {==}}
+    case Ro.Say.response{_} True{} Ro.Talk{_, _, _, Ro.Wait.response{}, _, _, Nil{}, _}:
+      Unit{}
+    case Ro.Say.response{_} True{} Ro.Talk{_, _, _, Ro.Wait.any{_}, _, _, _, _}:
+      Unit{}
+    case Ro.Say.response{_} False{} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+    case Ro.Say.submit{+k, +h} False{} +u:
+      submit(u, k, Ro.Handle.read(ns, Ro.Talk.got(u), h))
+    case Ro.Say.submit{_, _} True{} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+    case Ro.Say.cancel{+k} False{} +u:
+      cancel(u, k)
+    case Ro.Say.cancel{_} True{} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Unit{}
+    case Ro.Say.local{+k} True{} +u:
+      local(u, k)
+    case Ro.Say.value{+k, +h} True{} +u:
+      value(u, k, Ro.Handle.read(ns, Ro.Talk.got(u), h))
+    case Ro.Say.evict{_} True{} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Tuple{{==}, {==}}
+    case Ro.Say.welcome{_} True{} +u:
+      Tuple{{==}, {==}}
+    case Ro.Say.local{+k} False{} +u:
+      local(u, k)
+    case Ro.Say.value{+k, +h} False{} +u:
+      value(u, k, Ro.Handle.read(ns, Ro.Talk.got(u), h))
+    case Ro.Say.evict{_} False{} Ro.Talk{_, _, _, _, _, _, _, _}:
+      Tuple{{==}, {==}}
+    case Ro.Say.welcome{_} False{} +u:
+      Tuple{{==}, {==}}
+
+def also(-cs: List<&2, Ro.Claim>, h: Maybe<&2, Ro.Heard>, -t: Ro.Talk, -u: Ro.Talk, a: Same(t, u), k: Kept(u, h)) -> Kept(t, Ro.Heard.also(cs, h)):
+  match h:
+    case Some{Ro.Heard{+v, _}}:
+      same.then(t, u, v, a, k)
+    case None{}:
+      Unit{}
+
+def next(h: Maybe<&2, Ro.Heard>, -t: Ro.Talk, more: Ro.Talk -> Maybe<&2, Ro.Heard>, k: Kept(t, h), ih: @+u: Ro.Talk -> Kept(u, more(u))) -> Kept(t, Ro.Heard.next(h, more)):
+  match h:
+    case Some{Ro.Heard{+u, +cs}}:
+      also(cs, more(u), t, u, k, ih(u))
+    case None{}:
+      Unit{}
+
+def says(ss: List<&2, Ro.Say<T.Bytes()>>, +main: Bool, +ns: Bo.Names, +t: Ro.Talk) -> Kept(t, Ro.Says.hear(ss, main, ns, t)):
+  match ss:
+    case Nil{}:
+      ready(t)
+    case Con{+s, +rest}:
+      next(Ro.Say.hear(s, main, ns, t), t, u => Ro.Says.hear(rest, main, ns, u), say(s, main, ns, t), +u => says(rest, main, ns, u))
+
+# LAW: a row changes neither the memory that the role lent nor its requests
+def heard(+ss: List<&2, Ro.Say<T.Bytes()>>, +main: Bool, +ns: Bo.Names, +t: Ro.Talk, -u: Ro.Talk, -cs: List<&2, Ro.Claim>, e: {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>}) -> Same(t, u):
+  %e : Kept(t, _)
+  says(ss, main, ns, t)
+
+# A message
+# ---------
+
+def Next(-N: (Ro.Talk -> Type), -lent: List<&2, Ro.Spot>) -> Type:
+  Sigma<Ro.Talk, v => N(v) & {Ro.Talk.lent(v) == lent : List<&2, Ro.Spot>}>
+
+def next.lent(-N: (Ro.Talk -> Type), -a: List<&2, Ro.Spot>, -b: List<&2, Ro.Spot>, e: {a == b : List<&2, Ro.Spot>}, h: Next(N, a)) -> Next(N, b):
+  match h:
+    case Tuple{v, Tuple{n, l}}:
+      Tuple{v, Tuple{n, Equal.trans(List<&2, Ro.Spot>, Ro.Talk.lent(v), a, b, l, e)}}
+
+def fork(+r: Ro.Run, +main: Bool, +p: Maybe<&2, U32>, +k: U32, +at: U32, u: Ro.Talk, -Q: (Ro.Talk -> Type), -G: Type, h: Ro.Told.fork(r, main, p, k, at, u, Q), f: @+v: Ro.Talk -> {Ro.Talk.lent(v) == Ro.Talk.lent(u) : List<&2, Ro.Spot>} -> Q(v) -> G) -> G:
+  match u h:
+    case Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{_, Tuple{_, Tuple{+o, Tuple{_, Tuple{_, q}}}}}:
+      f(Ro.Talk{got, sent, lent, wait, Ro.Table.put(~Ro.Open, open, k, Ro.Open{p, o}), work, rest, asked})({==})(q)
+
+def ready.told(+r: Ro.Run, +k: U32, +at: U32, u: Ro.Talk, -Q: (Ro.Talk -> Type), -G: Type, h: Ro.Told.ready(r, k, at, u, Q), f: @+v: Ro.Talk -> {Ro.Talk.lent(v) == Ro.Talk.lent(u) : List<&2, Ro.Spot>} -> Q(v) -> G) -> G:
+  match u h:
+    case Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, q}}}}}:
+      f(Ro.Talk{got, sent, lent, wait, Ro.Opens.without(open, k), Ro.Table.del(~Pa.Offer, work, k), rest, asked})({==})(q)
+
+def none.told(+k: U32, u: Ro.Talk, -Q: (Ro.Talk -> Type), -G: Type, h: Ro.Told.none(k, u, Q), f: @+v: Ro.Talk -> {Ro.Talk.lent(v) == Ro.Talk.lent(u) : List<&2, Ro.Spot>} -> Q(v) -> G) -> G:
+  match u h:
+    case Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{_, q}:
+      f(Ro.Talk{got, sent, lent, wait, Ro.Opens.without(open, k), Ro.Table.del(~Pa.Offer, work, k), rest, asked})({==})(q)
+
+def drop.told(+k: U32, u: Ro.Talk, -Q: (Ro.Talk -> Type), -G: Type, h: Ro.Told.drop(k, u, Q), f: @+v: Ro.Talk -> {Ro.Talk.lent(v) == Ro.Talk.lent(u) : List<&2, Ro.Spot>} -> Q(v) -> G) -> G:
+  match u h:
+    case Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{_, q}:
+      f(Ro.Talk{got, sent, lent, wait, Ro.Table.del(~Ro.Open, open, k), work, rest, asked})({==})(q)
+
+def note(n: Ro.Note, +r: Ro.Run, +main: Bool, +u: Ro.Talk, -Q: (Ro.Talk -> Type), -G: Type, h: Ro.Note.is_right(n, r, main, u, Q), f: @+v: Ro.Talk -> {Ro.Talk.lent(v) == Ro.Talk.lent(u) : List<&2, Ro.Spot>} -> Q(v) -> G) -> G:
+  match n:
+    case Ro.Note.fork{+p, +k, +at}:
+      fork(r, main, p, k, at, u, Q, G, h, f)
+    case Ro.Note.ready{+k, +at}:
+      ready.told(r, k, at, u, Q, G, h, f)
+    case Ro.Note.none{+k}:
+      none.told(k, u, Q, G, h, f)
+    case Ro.Note.drop{+k}:
+      drop.told(k, u, Q, G, h, f)
+
+def notes(ns: List<&2, Ro.Note>, +r: Ro.Run, +main: Bool, +u: Ro.Talk, -Q: (Ro.Talk -> Type), h: Ro.Notes.are_right(ns, r, main, u, Q)) -> Next(Q, Ro.Talk.lent(u)):
+  match ns:
+    case Nil{}:
+      Tuple{u, Tuple{h, {==}}}
+    case Con{+n, +rest}:
+      note(n, r, main, u, v => Ro.Notes.are_right(rest, r, main, v, Q), Next(Q, Ro.Talk.lent(u)), h, +v => e => q => next.lent(Q, Ro.Talk.lent(v), Ro.Talk.lent(u), e, notes(rest, r, main, v, Q, q)))
+
+def ask(r: Ro.Run, -main: Bool, u: Ro.Talk, -bs: Maybe<&2, T.Bytes()>, -Q: (Ro.Talk -> Type), h: Ro.Told.ask(r, main, u, bs, Q)) -> Next(Q, Ro.Talk.lent(u)):
+  match r u h:
+    case Ro.Run{_, _, _, _} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{_, Tuple{+q, Tuple{_, Tuple{_, Tuple{_, n}}}}}:
+      Tuple{Ro.Talk{got, sent, lent, Ro.Wait.response{}, open, work, rest, List.append(&2, T.Bytes(), asked, [q])}, Tuple{n, {==}}}
+
+def wait(+ts: List<&2, U32>, u: Ro.Talk, -Q: (Ro.Talk -> Type), h: Ro.Told.wait(ts, u, Q)) -> Next(Q, Ro.Talk.lent(u)):
+  match u h:
+    case Ro.Talk{+got, +sent, +lent, +wait0, +open, +work, +rest, +asked} Tuple{_, n}:
+      Tuple{Ro.Talk{got, sent, lent, Ro.Wait.any{Ro.Waits.of(ts, open)}, open, work, rest, asked}, Tuple{n, {==}}}
+
+def last(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, x: Ro.Last, +r: Ro.Run, +main: Bool, +y: X, +u: Ro.Talk, -Q: (Ro.Talk -> Type), h: Ro.Last.is_right(~X, ~read, x, r, main, y, u, Q)) -> Next(Q, Ro.Talk.lent(u)):
+  match x:
+    case Ro.Last.go{}:
+      Tuple{u, Tuple{h, {==}}}
+    case Ro.Last.ask{Ro.Spot{+a, +n}}:
+      ask(r, main, u, read(y)(a)(n), Q, h)
+    case Ro.Last.wait{+ts}:
+      wait(ts, u, Q, h)
+
+# the entries lend what the pair says that they lend
+def sent.lent(m: Maybe<&2, Ro.Sent>, -lent: List<&2, Ro.Spot>) -> Data:
+  match m:
+    case Some{Ro.Sent{_, x}}:
+      {x == lent : List<&2, Ro.Spot>}
+    case None{}:
+      Unit
+
+def lends.next(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, m: Maybe<&2, Ro.Blocks()>, es: List<&2, Ro.Entry>, +ns: Bo.Names, +y: X, +lent: List<&2, Ro.Spot>, -to: List<&2, Ro.Spot>, no: sent.lent(Ro.Entries.read(~X, ~read, es, ns, y, None{}), to),
+  ih: @+s: Ro.Blocks() -> sent.lent(Ro.Entries.read(~X, ~read, es, ns, y, Some{Ro.Sent{s, lent}}), to)) -> sent.lent(Ro.Entries.read(~X, ~read, es, ns, y, Ro.Sent.with(lent, m)), to):
+  match m:
+    case Some{+s}:
+      ih(s)
+    case None{}:
+      no
+
+def lends.none(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<&2, Ro.Entry>, -ns: Bo.Names, -y: X, -to: List<&2, Ro.Spot>) -> sent.lent(Ro.Entries.read(~X, ~read, es, ns, y, None{}), to):
+  match es:
+    case Nil{}:
+      Unit{}
+    case Con{Ro.Entry.block{Ro.Spot{_, _}, _, _}, _}:
+      Unit{}
+    case Con{Ro.Entry.retire{_}, _}:
+      Unit{}
+
+def lends(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<&2, Ro.Entry>, +ns: Bo.Names, +y: X, +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>) -> sent.lent(Ro.Entries.read(~X, ~read, es, ns, y, Some{Ro.Sent{sent, lent}}), Ne.Entries.lend(es, lent)):
+  match es:
+    case Nil{}:
+      {==}
+    case Con{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, +rest}:
+      lends.next(~X, ~read, Ro.Blocks.add(ns, sent, k, kids, read(y)(a)(n)), rest, ns, y, Con{Ro.Spot{a, n}, lent}, Ne.Entries.lend(rest, Con{Ro.Spot{a, n}, lent}), lends.none(~X, ~read, rest, ns, y, Ne.Entries.lend(rest, Con{Ro.Spot{a, n}, lent})),
+        +s => lends(~X, ~read, rest, ns, y, s, Con{Ro.Spot{a, n}, lent}))
+    case Con{Ro.Entry.retire{+k}, +rest}:
+      lends(~X, ~read, rest, ns, y, Ro.Table.del(~Bo.Item, sent, k), lent)
+
+def sent.is(s: Ro.Sent, -lent: List<&2, Ro.Spot>, u: Ro.Talk, -Q: (Ro.Talk -> Type), e: sent.lent(Some{s}, lent), h: Ro.Sent.next(u, s, Q)) -> Next(Q, lent):
+  match s u:
+    case Ro.Sent{+sent, +x} Ro.Talk{+got, _, _, +wait, +open, +work, +rest, +asked}:
+      Tuple{Ro.Talk{got, sent, x, wait, open, work, rest, asked}, Tuple{h, e}}
+
+def told.sent(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +ns: Bo.Names, +y: X, +es: List<&2, Ro.Entry>, u: Ro.Talk, -Q: (Ro.Talk -> Type), h: Ro.Told.sent(~X, ~read, ns, y, es, u, Q)) -> Next(Q, Ne.Entries.lend(es, Ro.Talk.lent(u))):
+  match u h:
+    case Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Tuple{+s, Tuple{e, n}}:
+      sent.is(s, Ne.Entries.lend(es, lent), Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, Q, (%e : sent.lent(_, Ne.Entries.lend(es, lent)); lends(~X, ~read, es, ns, y, sent, lent)), n)
+
+def told.last(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +x: Ro.Last, +r: Ro.Run, +main: Bool, +y: X, -lent: List<&2, Ro.Spot>, -Q: (Ro.Talk -> Type), h: Next(v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, Q), lent)) -> Next(Q, lent):
+  match h:
+    case Tuple{+v, Tuple{n, e}}:
+      next.lent(Q, Ro.Talk.lent(v), lent, e, last(~X, ~read, x, r, main, y, v, Q, n))
+
+def told.notes(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +ns: List<&2, Ro.Note>, +x: Ro.Last, +r: Ro.Run, +main: Bool, +y: X, -lent: List<&2, Ro.Spot>, -Q: (Ro.Talk -> Type), h: Next(u => Ro.Notes.are_right(ns, r, main, u, v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, Q)), lent)) -> Next(Q, lent):
+  match h:
+    case Tuple{+u, Tuple{n, e}}:
+      told.last(~X, ~read, x, r, main, y, lent, Q, next.lent(v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, Q), Ro.Talk.lent(u), lent, e, notes(ns, r, main, u, v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, Q), n)))
+
+# LAW: Heard of pair_parts.bend
+def message(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +r: Ro.Run, +main: Bool, +ns: Bo.Names, m: Ro.Tell, +y: X, +u: Ro.Talk, -N: (Ro.Talk -> Type), h: Ro.Tell.is_right(~X, ~read, m, r, main, ns, y, u, N)) -> Next(N, Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(u))):
+  match m:
+    case Ro.Tell{+es, +nt, +x}:
+      told.notes(~X, ~read, nt, x, r, main, y, Ne.Entries.lend(es, Ro.Talk.lent(u)), N, told.sent(~X, ~read, ns, y, es, u, w => Ro.Notes.are_right(nt, r, main, w, v => Ro.Last.is_right(~X, ~read, x, r, main, y, v, N)), h))
+
+def nothing(-x: Unit) -> Nat -> Nat -> Maybe<&2, T.Bytes()>:
+  _ => _ => None{}
+
+# a use, so that the book has the templates
+def use(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +m: Ro.Tell, +u: Ro.Talk, -N: (Ro.Talk -> Type), h: Ro.Tell.is_right(~Unit, ~nothing, m, r, main, ns, Unit{}, u, N)) -> Next(N, Ne.Entries.lend(Pp.entries(m), Ro.Talk.lent(u))):
+  message(~Unit, ~nothing, r, main, ns, m, Unit{}, u, N, h)
