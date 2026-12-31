@@ -56,7 +56,7 @@ def Starts() -> Sh.Exp:
   Ma.And(Ma.Eq(G.V(G.Stage()), G.K(0)), Ma.And(G.V(Ma.Run()), Ma.Ne(G.Reg(G.Reg.start()), G.K(0))))
 
 def Tops() -> Sh.Code:
-  G.Seq(G.When(Ma.Eq(G.V(G.Me()), G.K(0)), Ma.Let(G.Flat(), Ma.Ne(Sh.Exp.at{2, G.K(0)}, G.K(0)), Ma.End())), G.Seq(G.Lates(), G.Top()))
+  Ws.Rest(Dt.Last())
 
 def last.is() -> {Dt.Last() == G.When(Starts(), Tops()) : Sh.Code}:
   {==}

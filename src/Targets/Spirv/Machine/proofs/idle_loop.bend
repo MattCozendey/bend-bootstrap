@@ -47,8 +47,12 @@ def Loops() -> Type:
 # Proof
 # -----
 
+# at another stage
+def Other() -> Sh.Code:
+  Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(12)), G.Learn.pass(), G.Park.pass(), Ma.End()}
+
 def Inner() -> Sh.Code:
-  Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(9)), G.Group.decide(), G.Park.pass(), Ma.End()}
+  Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(9)), G.Group.decide(), Other(), Ma.End()}
 
 def Outer() -> Sh.Code:
   Sh.Code.if{Ma.Lt(G.V(G.Stage()), G.K(9)), G.Board.pass(), Inner(), Ma.End()}
@@ -63,7 +67,7 @@ def decides(+vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +s: U32, +n: U32, 
   %Equal.sym(Sh.Code, G.Group.pass(), Sh.Code.if{G.V(G.Stage()), Outer(), G.Group.turn(), Ma.End()}, pass.is()) : {T.Code(_, n, vs, bs) == T.Code(G.Group.decide(), n, vs, bs) : Maybe<&2, Me.St>}
   Equal.trans(Maybe<&2, Me.St>, T.Code(Sh.Code.if{G.V(G.Stage()), Outer(), G.Group.turn(), Ma.End()}, n, vs, bs), T.Code(Outer(), n, vs, bs), T.Code(G.Group.decide(), n, vs, bs), T.ask(G.V(G.Stage()), Outer(), G.Group.turn(), n, Nil{}, vs, fs, Nil{}, bs, W.Areas(links), s, A.Num{9}, r, fi, su, {==}),
     Equal.trans(Maybe<&2, Me.St>, T.Code(Outer(), n, vs, bs), T.Code(Inner(), n, vs, bs), T.Code(G.Group.decide(), n, vs, bs), T.ask(Ma.Lt(G.V(G.Stage()), G.K(9)), G.Board.pass(), Inner(), n, Nil{}, vs, fs, Nil{}, bs, W.Areas(links), s, A.Num{0}, r, fi, su, {==}),
-      T.ask(Ma.Eq(G.V(G.Stage()), G.K(9)), G.Group.decide(), G.Park.pass(), n, Nil{}, vs, fs, Nil{}, bs, W.Areas(links), s, A.Num{1}, r, fi, su, {==})))
+      T.ask(Ma.Eq(G.V(G.Stage()), G.K(9)), G.Group.decide(), Other(), n, Nil{}, vs, fs, Nil{}, bs, W.Areas(links), s, A.Num{1}, r, fi, su, {==})))
 
 def halts.on(+p: Nat, +b: Sh.Code, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +h: Bt.Vars.has(vs, Ma.Run(), 0)) -> {Lo.Loop.run(1n+p, Ma.V(Ma.Run()), b, n, vs, bs) == Some{Me.St{vs, bs}} : Maybe<&2, Me.St>}:
   %Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, Ma.Run(), 0), Some{0}, h) : {Maybe.bind(&2, U32, Me.St, _, x => Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), Me.St.then(Me.Code.run(b, n, 0, 0, vs, bs), us => ds => Lo.Loop.run(p, Ma.V(Ma.Run()), b, n, us, ds)), Some{Me.St{vs, bs}})) == Some{Me.St{vs, bs}} : Maybe<&2, Me.St>}
