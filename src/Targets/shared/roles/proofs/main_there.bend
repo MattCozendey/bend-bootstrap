@@ -55,6 +55,8 @@ import ./valid_roles.bend as Vr
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ./mark.bend as Mk
 import ./valid_sub.bend as S
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 def Bls() -> Data:
   List<&2, Fl.Block>
@@ -354,8 +356,8 @@ def there(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.
 # with the numbers of the targets, so that the solver sees them
 def wasm(+src: Rup.Source, +q: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(q)), +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}, +f: Nt.Fn, +no: {Nt.Fn.is_eq(Cu.Hook.fn(), f) == False{} : Bool}, +x: Fl.Block,
   +g: {Fl.Block.find(Fs.Prog.blocks(Rf.Flow(~Tune.limits(), q, Cu.End.value{})), f) == Some{x} : MB()}) -> Main.has(~Tune.layout(), ~Tune.limits(), q, src, f, x):
-  there(~Tune.layout(), ~Tune.limits(), {==}, src, q, ok, e, f, no, x, g)
+  there(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), src, q, ok, e, f, no, x, g)
 
 def spirv(+src: Rup.Source, +q: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(q)), +e: {Ma.Prog.main(~Stu.layout(), ~Stu.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}, +f: Nt.Fn, +no: {Nt.Fn.is_eq(Cu.Hook.fn(), f) == False{} : Bool}, +x: Fl.Block,
   +g: {Fl.Block.find(Fs.Prog.blocks(Rf.Flow(~Stu.limits(), q, Cu.End.value{})), f) == Some{x} : MB()}) -> Main.has(~Stu.layout(), ~Stu.limits(), q, src, f, x):
-  there(~Stu.layout(), ~Stu.limits(), {==}, src, q, ok, e, f, no, x, g)
+  there(~Stu.layout(), ~Stu.limits(), Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), src, q, ok, e, f, no, x, g)

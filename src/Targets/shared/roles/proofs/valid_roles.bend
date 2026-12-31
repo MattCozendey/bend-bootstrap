@@ -29,6 +29,7 @@ import ./cut_ok.bend as Ck
 import ./unjoined.bend as Un
 import ./valid_fine.bend as F
 import ./valid_big.bend as Bg
+import ./layout_fits.bend as Lf
 import ./valid_hook.bend as H
 import ./valid_main.bend as M
 import ./valid_role.bend as R
@@ -112,17 +113,14 @@ def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Ss
 # In the memory of the WASM target
 # --------------------------------
 
-# FACTS: the layout of this target, by running the tests. With no parameter in scope the kernel evaluates each number once
-def fits() -> V.T(Lm.Layout.fits(Ss.Layout.role(Tune.layout()))):
-  Bg.fits(Ss.Layout.role(Tune.layout()), ({==}, ({==}, {==})), {==})
-
+# FACT: the layout of this target, by running the tests. With no parameter in scope the kernel evaluates each number once
 def fine() -> F.Fine(Ss.Layout.role(Tune.layout()), Ss.Slots.of(Tune.layout())):
   Bg.fine(Tune.layout(), ({==}, ({==}, {==})))
 
 def main.wasm(+p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) ->
   {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), src), M.Depths(~Tune.limits(), p)) == True{} : Bool}:
-  main(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, fits()), Bg.fine.at(~Tune.layout(), Tune.layout(), {==}, fine()), p, ok, src, e)
+  main(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), Bg.fine.at(~Tune.layout(), Tune.layout(), {==}, fine()), p, ok, src, e)
 
 def worker.wasm(+p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) ->
   {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), src), W.Depths(~Tune.limits(), p)) == True{} : Bool}:
-  worker(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, fits()), Bg.fine.at(~Tune.layout(), Tune.layout(), {==}, fine()), p, ok, src, e)
+  worker(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), Bg.fine.at(~Tune.layout(), Tune.layout(), {==}, fine()), p, ok, src, e)

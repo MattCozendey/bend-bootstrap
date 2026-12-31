@@ -64,6 +64,8 @@ import ./work_room.bend as Wr
 import ./work_round.bend as Wd
 import ./work_step.bend as Ws
 import ./work_turn.bend as Wt
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 def Wds() -> Data:
   List<&2, Nt.Wd>
@@ -267,8 +269,8 @@ def reply(+y: Rt.Layout, r: Sa.Role, kn: Helper(y, r), +t: Ro.Talk, +us: Wd.Us()
 # The helper of the builder
 # -------------------------
 
-# what a target has to say of its layout
-def Target(+memory: Rt.Layout) -> Data:
+# what a target has to say of its layout. It is erased, so the kernel does not write out its numbers in this type
+def Target(-memory: Rt.Layout) -> Data:
   K.P2(Cr.Laid(memory), Ss.T(Lm.Layout.fits(Sl2.Layout.role(memory))))
 
 def words.same(+y: Rt.Layout, r: Sa.Role, h: Wr.Role.asks(y, r), c: Rk.Covers(Wp.Words(Sl2.Layout.role(y)), Rk.Role.slots(r))) -> Rk.Covers(Wb.Words(Wb.Fix.of(r)), Rk.Role.slots(r)):
@@ -447,7 +449,7 @@ def block.law(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory)) -> S
 
 # with the numbers of the targets, so that the solver sees them
 def wasm() -> St.Work.block.law(~Tune.layout(), ~Tune.limits(), ~(r => Steps(r, 3n))):
-  block.law(~Tune.layout(), ~Tune.limits(), (La.wasm(), {==}))
+  block.law(~Tune.layout(), ~Tune.limits(), (La.wasm(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm())))
 
 def spirv() -> St.Work.block.law(~Tuns.layout(), ~Tuns.limits(), ~(r => Steps(r, 3n))):
-  block.law(~Tuns.layout(), ~Tuns.limits(), (La.spirv(), {==}))
+  block.law(~Tuns.layout(), ~Tuns.limits(), (La.spirv(), Bg.fits.at(~Tuns.layout(), Tuns.layout(), {==}, Lf.spirv())))
