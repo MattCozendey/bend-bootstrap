@@ -44,13 +44,8 @@ def Back(bs: Name()) -> U32:
 
 def back.bytes(x: U32) -> {Back(C.U32.bytes(x, Nil{})) == x : U32}:
   match x:
-    case U32{+w}:
-      +l = Sd.Word.low(16n, 16n, w)
-      +h = Sd.Word.high(16n, 16n, w)
-      %Equal.sym(Word(16n), W.cat(8n, 8n, Sd.Word.low(8n, 8n, l), Sd.Word.high(8n, 8n, l)), l, W.cat.eta(8n, 8n, l)) :
-        {U32{W.cat(16n, 16n, _, W.cat(8n, 8n, Sd.Word.low(8n, 8n, h), Sd.Word.high(8n, 8n, h)))} == U32{w} : U32}
-      %Equal.sym(Word(16n), W.cat(8n, 8n, Sd.Word.low(8n, 8n, h), Sd.Word.high(8n, 8n, h)), h, W.cat.eta(8n, 8n, h)) : {U32{W.cat(16n, 16n, l, _)} == U32{w} : U32}
-      Equal.cong(Word(32n), U32, v => U32{v}, W.cat(16n, 16n, l, h), w, W.cat.eta(16n, 16n, w))
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+      {==}
 
 # the index that a name has
 def Unkey(k: Name()) -> U32:

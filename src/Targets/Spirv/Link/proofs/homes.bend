@@ -227,16 +227,16 @@ def first.new(p: Maybe<&2, O()>, +h: Nt.Home, +es: List<&2, Be.Edit<O()>>, +r: O
       {==}
 
 def fresh.first(ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O()>>, +es: List<&2, Be.Edit<O()>>, +r: O()) ->
-  {Rl.Objects.first(Be.Edits.new(~O(), ~Be.Edit<O()>, ~Edit, ts, hs, es), r) == Rl.Objects.first(es, C.Homes.bodies(ts, hs, r)) : O()}:
+  {Rl.Objects.first(Be.Edits.new(O(), ts, hs, es), r) == Rl.Objects.first(es, C.Homes.bodies(ts, hs, r)) : O()}:
   match ts:
     case Nil{}:
       {==}
     case Con{+h, +rest}:
       +obj = Wk.Seen.obj(O(), Hm.Homes.get(Wk.Seen<O()>, h, hs))
-      %first.new(obj, h, es, C.Homes.bodies(rest, hs, r)) : {Rl.Objects.first(Be.Edits.new(~O(), ~Be.Edit<O()>, ~Edit, rest, hs, Con{Edit(h, None{}, obj), es}), r) == _ : O()}
+      %first.new(obj, h, es, C.Homes.bodies(rest, hs, r)) : {Rl.Objects.first(Be.Edits.new(O(), rest, hs, Con{Edit(h, None{}, obj), es}), r) == _ : O()}
       fresh.first(rest, hs, Con{Edit(h, None{}, obj), es}, r)
 
 # the program of a walk
 def fresh.bodies(+ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O()>>, +r: O()) ->
-  {Rl.Objects.first(Be.Edits.new(~O(), ~Be.Edit<O()>, ~Edit, ts, hs, Nil{}), r) == C.Homes.bodies(ts, hs, r) : O()}:
+  {Rl.Objects.first(Be.Edits.new(O(), ts, hs, Nil{}), r) == C.Homes.bodies(ts, hs, r) : O()}:
   fresh.first(ts, hs, Nil{}, r)
