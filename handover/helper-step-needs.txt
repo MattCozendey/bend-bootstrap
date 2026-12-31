@@ -1,0 +1,50 @@
+ONE STEP OF A HELPER: what it needs from whom, and what nobody has. Track rolecall, 2026-12-31.
+Read at: steps.bend and state.bend d60b14f9 (wip/sim), work_row_spec.bend 2e2245f0 (simrow), work_resume.bend 821912ff (simsteps), collect_* a9d78465 (codec), finish_run.bend 0ae83e17 (rolemsg),
+source_call and next_call 4c3dcba0 (simflow), queue_* 1dc7ea7c (rolecall). All of this is from reading the code and the texts; no case below was run.
+
+THE STATEMENT is Work.step.law of steps.bend. No second one is needed. The laws of its stretches do not hold yet, or do not fit, at the places A to F.
+
+I. WHERE A TEXT IS FALSE OR TOO WEAK (the executed code is right in all of them)
+
+A  A helper can stop when NO call runs. state.bend: Stop.fine, Stop.tree, Work.rests; steps.bend: Work.last, Next.law; work_row_spec.bend: Starts.
+   Case: one call is done (Reg.next is no nil), Fun.next comes, and Reg.lim < Reg.hp + 2. Sl.Fun.of(2n, ..) jumps to Rt.collect(0n), and Collect.then compares Turns.most() with Turns.most(), as Reg.next is no nil: the step
+   ends. Busy.at() is 0, so run = [], and Fun.finish gets a cell of two words [hdr{2n, resume(b, 0n)}, hdr{0n, next(b)}]. Work.last with run = [] asks for the word nil. The same with no call done and the fourth collection.
+   The next step goes over Fun.resume(b, 0n) to Fun.next, and Starts says for None that Code.next(b) comes at once.
+B  A helper can stop at a call that it could not read. Same texts.
+   Case: one call is done, the next one is opq in its slot, and Reg.hp + 2 <= Reg.lim < Reg.hp + 5. Ins.start jumps to the hook with [fun{Rt.done}, nil] and takes no word; Fun.reply wants 5 and collects: the step ends as in A. Now
+   run = [k], and the cell has the words fun{Rt.done} and nil. No Ss.Call has these words (the second one is a frame), and Jobs.at does not hold for it.
+C  The word of the function in the cell of a stop is hdr{0n, f}, and Stop.tree says fun{f}. state.bend: Stop.tree; with it resume of work_resume.bend (simsteps).
+   Sl.Fun.of gives Rt.collect(n) the word hdr{0n, f}, Collect.then stores this word at 1. So Work.rests holds for no helper that stopped at a call. The run is the same: goto takes both words (Wd.fn).
+   One text for A, B and C: in place of c: Maybe<Ss.Call> a type
+     Stop.none{}       run = []    leaf nil
+     Stop.next{}       run = []    Kept.tree(hdr{2n, resume(b, 0n)}, [hdr{0n, next(b)}])
+     Stop.refused{}    run = [k]   Kept.tree(hdr{4n, resume(b, 2n)}, [hdr{0n, Hook.fn}, fun{Rt.done}, nil])
+     Stop.at{d}        run = [k]   as today, with leaf{hdr{0n, Ss.Call.fn(d)}} as its first tree
+D  Go.law of steps.bend has no premise on the word Made.at(). Ws.Work.goes says only that h and k have the same word there; h is any heap. With nil there in both, the premises can hold, but Work.runs asks for a number.
+   Repair: Sa.Made.at(run, k) in Ws.Work.goes. simrow has it from Work.rests of h.
+E  finish.run (rolemsg) says nothing of the low words and the slots after the step: its Packs has j = 0n in Kept(j, b, m, n), and Ah.Keeps speaks of cells only. Work.is_at after the step needs the words 32 to 39 and the 2 * slots() words
+   of the table as they were. Repair: words 1 to Rt.Layout.start(y) of n are those of m (the word 0 has the message).
+F  Dones.tree of state.bend lets the word 4 of a frame that is done be any U32. Worth (pack_spec.bend) asks for one of at most Value.words(). Fun.reply gives that (Ma.Exp.least). Repair: Gc.Le(U32.to_nat(n), Wo.Value.words()) in Dones.tree.
+
+II. WHAT COMES FROM WHOM
+  20 Work.enter.law    collect_talk.alloc.run (codec) for the place of the row. The way from Nt.Program.turn to Rt.run: I found it in no branch.
+  16 Row.is_right      simrow, statement there, proof in work. Needs A, B, D.
+     submit, cancel    PROVEN, queue_laws.bend.
+  17 Go.law            simsteps, resume is proven in the small book, for the word of C. Open: B (from the resume to the hook with the refused word).
+     Next.law          queue_next.bend is PROVEN up to Ins.start when there is room. Open: Ins.start (simsteps), no room (codec's lemma, then A), and the words 34, 35 and those of the row after helper.next (rolecall).
+     Reply.law         simsteps, not begun in the branch. Must also take the refused word (B), which is no Work.runs.
+  11 Work.block.law    any/sim_block for the block, round for eval, apply, call; codec's lemma for a collection.
+  9  collections       codec: collect.run and alloc.run are proven. The lemma in the words of Work.runs does not cover A and B: there Work.runs does not hold. It must also be there for the state of Work.idle and for the refused word.
+  18 Finish.law        rolemsg: finish.run is proven. Needs E and F.
+  Flow                 Never.law, Ends.law of steps.bend. the_source_follows of simflow is about the source beside the role of a main; one step of a helper needs it only through these two.
+
+III. WHAT NOBODY HAS (I take 1 to 6)
+  1  The chain: from Row.goes over Go / Next / block / Reply to Finish, by induction on the steps.
+  2  Fuel: Row.is_right speaks only of enough steps, but Work.step.law without due has any number. Needed: a run that does not end in more{} is the same with more steps.
+  3  The calls us: the row has them for the old talk, Next.law for the new one. For each us of Works.likes(work of the new talk) there is one of the old talk that has the same calls for the tickets that stay and is not wrong. For a
+     cancelled ticket this takes the real call (Works.stand, Never.law).
+  4  All us at once: two readings of one message are the same message (tell.back of link/message.bend), so the notes are the same for all us, and Offer.gives gets the value for the real call.
+  5  Worker.has after the message: the tickets of ds leave Talk.work, and Table.cut goes with it.
+  6  From Blocks of pack_spec to Ro.Entries.read of the message, and that a call with no value (fun{Rt.done}) never has a block (block_good.bend).
+  7  A value that comes to the hook is a term: Reply.law gives Dones.fine, which asks for Fl.Val.is_term(v), but Call.is_good of a frame with values does not say it. Owner open.
+  8  The bound of the steps for P5: the sum over the queue, with the bound of Ends.law for each call. Owner open.
