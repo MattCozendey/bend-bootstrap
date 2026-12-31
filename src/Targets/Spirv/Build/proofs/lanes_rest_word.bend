@@ -179,7 +179,7 @@ def links.same(ls: Links(), +a: Nat, +two: Nat, +i: U32, +j: U32, +e: {U32.to_na
   match ls m:
     case Nil{} _:
       {==}
-    case Con{+x, +rest} Tuple{Tuple{+g, _}, r}:
+    case Con{+x, +rest} Tuple{+g, r}:
       +c = Nat.add(a, Sl.Slice.links(two))
       Sm.or.no(Zo.Zone.has(Sa.One.word(Nat.add(c, U32.to_nat(x))), At0(j)), Zo.Zones.have(Re.Link.zones(rest, a, two), At0(j)), has.move(True{}, 0, U32.to_nat(x), 1n, c, i, j, e, one.no(U32.to_nat(x), U32.to_nat(i), q => differ(x, i, Re.Told.links(), h, g, q))), links.same(rest, a, two, i, j, e, h, r))
 
@@ -214,12 +214,12 @@ def arrays.no(l: Nat, +j: U32) -> No(Zo.Zones.have(Sa.Arrays(l), At0(j))):
 def same(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +i: U32, +j: U32, +t: Yes(Re.Told.has(Re.Told.links(), i)), +m: Re.Links.miss(ls), +e: {U32.to_nat(j) == Nat.add(Nat.add(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), Sl.Slice.links(N.Prog.two(g))), U32.to_nat(i)) : Nat}) -> No(Tt.Writes(Re.Zones(g, l, cs, rs, ls, gone), 0, j)):
   +two = N.Prog.two(g)
   +a = Nat.mul(l, Sl.Slice.size(two))
-  +last = Sa.Spots(S.Spaces.spans(Re.Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g)))
+  +last = Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))
   +z5 = List.append(&2, Zo.Zone, Sa.Spots(gone), last)
   +z4 = List.append(&2, Zo.Zone, Sa.Arrays(l), z5)
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z4)
   app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), z3), At0(j), control.same(a, two, i, j, e, t), app(Re.Link.zones(ls, a, two), z3, At0(j), links.same(ls, a, two, i, j, e, t, m), app(Re.Rec.zones(rs), z4, At0(j), recs.no(rs, j),
-    app(Sa.Arrays(l), z5, At0(j), arrays.no(l, j), app(Sa.Spots(gone), last, At0(j), spots.no(gone, j), spots.no(S.Spaces.spans(Re.Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g)), j))))))
+    app(Sa.Arrays(l), z5, At0(j), arrays.no(l, j), app(Sa.Spots(gone), last, At0(j), spots.no(gone, j), spots.no(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), j))))))
 
 # A word of any lane
 # ------------------
@@ -228,14 +228,14 @@ def same(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: Links(), +gone:
 def Raw(+k: Nat, +two: Nat, +i: U32) -> U32:
   U32.add(Gr.U(Nat.mul(k, Sl.Slice.size(two))), Gr.U(Nat.add(Sl.Slice.links(two), U32.to_nat(i))))
 
-def read.if(q: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +i: U32, +e: {Nat.is_eq(k, l) == q : Bool}, +t: Yes(Re.Told.has(Re.Told.links(), i)), +miss: Re.Links.miss(ls), +room: Re.Room(N.Prog.two(g)), +hk: Gc.Le(1n+k, 64n),
+def read.if(q: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +i: U32, +e: {Nat.is_eq(k, l) == q : Bool}, +t: Yes(Re.Told.has(Re.Told.links(), i)), +miss: Re.Links.miss(ls), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +hk: Gc.Le(1n+k, 64n),
   h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> Sp.Same(u, w, 0, Raw(k, N.Prog.two(g), i)):
   match q:
     case False{}:
       +two = N.Prog.two(g)
       +p = Nat.add(Sl.Slice.links(two), U32.to_nat(i))
       +hp = Sl.link.word(two, U32.to_nat(i), told.low(i, t))
-      V.word(g, l, rs, ls, gone, cs, u, w, k, p, miss, room, hk, e, hp, h)
+      V.word(g, l, rs, ls, gone, cs, u, w, k, p, fine, room, hk, e, hp, h)
     case True{}:
       +two = N.Prog.two(g)
       +p = Nat.add(Sl.Slice.links(two), U32.to_nat(i))
@@ -247,21 +247,21 @@ def read.if(q: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: R
         Equal.trans(Nat, U32.to_nat(j), Nat.add(a, p), Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), V.here(k, two, p, V.places.fit(k, two, p, hk, hp, V.fits(two, room))), Equal.sym(Nat, Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), Nat.add(a, p), K.add.assoc(a, Sl.Slice.links(two), U32.to_nat(i)))))), h)
 
 # LEMMA. The word itself, and the size of control
-def read(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +k: Nat, +i: U32, +hk: Gc.Le(1n+k, 64n), +t: Yes(Re.Told.has(Re.Told.links(), i))) -> Sp.Same(u, w, 0, Raw(k, N.Prog.two(g), i)):
+def read(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.miss(ls), +k: Nat, +i: U32, +hk: Gc.Le(1n+k, 64n), +t: Yes(Re.Told.has(Re.Told.links(), i))) -> Sp.Same(u, w, 0, Raw(k, N.Prog.two(g), i)):
   match st:
-    case Tuple{Tuple{_, room}, Tuple{keep, Tuple{_, Tuple{_, miss}}}}:
-      read.if(Nat.is_eq(k, l), g, l, rs, ls, gone, cs, u, w, k, i, {==}, t, miss, room, hk, keep)
+    case Tuple{Tuple{_, room}, Tuple{keep, Tuple{_, Tuple{_, Tuple{fine, _}}}}}:
+      read.if(Nat.is_eq(k, l), g, l, rs, ls, gone, cs, u, w, k, i, {==}, t, miss, fine, room, hk, keep)
 
 def link.nat(+two: Nat, +i: U32) -> {U32.add(Gr.U(Sl.Slice.links(two)), i) == Gr.U(Nat.add(Sl.Slice.links(two), U32.to_nat(i))) : U32}:
   %Equal.sym(U32, Gr.U(Nat.add(Sl.Slice.links(two), U32.to_nat(i))), U32.add(Gr.U(Sl.Slice.links(two)), Gr.U(U32.to_nat(i))), Gr.nat(Sl.Slice.links(two), U32.to_nat(i))) : {U32.add(Gr.U(Sl.Slice.links(two)), i) == _ : U32}
   Equal.cong(U32, U32, c => U32.add(Gr.U(Sl.Slice.links(two)), c), i, Gr.U(U32.to_nat(i)), Equal.sym(U32, Gr.U(U32.to_nat(i)), i, Pc.u.to(i)))
 
 # LEMMA, for the first lane, whose slice starts at 0
-def first(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +i: U32, +x: U32, +t: Yes(Re.Told.has(Re.Told.links(), i)), h: S.Link.is(u, N.Prog.two(g), i, x)) -> S.Link.is(w, N.Prog.two(g), i, x):
+def first(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.miss(ls), +i: U32, +x: U32, +t: Yes(Re.Told.has(Re.Told.links(), i)), h: S.Link.is(u, N.Prog.two(g), i, x)) -> S.Link.is(w, N.Prog.two(g), i, x):
   +two = N.Prog.two(g)
   +j = U32.add(Gr.U(Sl.Slice.links(two)), i)
   +e = {Equal.trans(U32, Raw(0n, two, i), Gr.U(Nat.add(Sl.Slice.links(two), U32.to_nat(i))), j, Gr.zero.l(Gr.U(Nat.add(Sl.Slice.links(two), U32.to_nat(i)))), Equal.sym(U32, j, Gr.U(Nat.add(Sl.Slice.links(two), U32.to_nat(i))), link.nat(two, i))) : {Raw(0n, two, i) == j : U32}}
-  Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, j), Me.Read(u, 0, j), Some{x}, V.same.read(u, w, 0, j, (%e : Sp.Same(u, w, 0, _); read(g, l, rs, ls, gone, cs, cs2, u, w, st, 0n, i, {==}, t))), h)
+  Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, j), Me.Read(u, 0, j), Some{x}, V.same.read(u, w, 0, j, (%e : Sp.Same(u, w, 0, _); read(g, l, rs, ls, gone, cs, cs2, u, w, st, miss, 0n, i, {==}, t))), h)
 
 def small(+two: Nat, +r: Re.Room(two)) -> Sw.Small(two):
   +z = Sl.Slice.size(two)
@@ -296,5 +296,5 @@ def room.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots()
       r
 
 # LEMMA, for any lane k, l itself too
-def lane.link(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +k: Nat, +i: U32, +x: U32, +hk: Gc.Le(1n+k, 64n), +t: Yes(Re.Told.has(Re.Told.links(), i)), h: N.Lane.link(u, N.Prog.two(g), k, i, x)) -> N.Lane.link(w, N.Prog.two(g), k, i, x):
-  lane.view(k, N.Prog.two(g), i, x, u, w, small(N.Prog.two(g), room.of(g, l, rs, ls, gone, cs, cs2, u, w, st)), told.low(i, t), read(g, l, rs, ls, gone, cs, cs2, u, w, st, k, i, hk, t), h)
+def lane.link(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.miss(ls), +k: Nat, +i: U32, +x: U32, +hk: Gc.Le(1n+k, 64n), +t: Yes(Re.Told.has(Re.Told.links(), i)), h: N.Lane.link(u, N.Prog.two(g), k, i, x)) -> N.Lane.link(w, N.Prog.two(g), k, i, x):
+  lane.view(k, N.Prog.two(g), i, x, u, w, small(N.Prog.two(g), room.of(g, l, rs, ls, gone, cs, cs2, u, w, st)), told.low(i, t), read(g, l, rs, ls, gone, cs, cs2, u, w, st, miss, k, i, hk, t), h)
