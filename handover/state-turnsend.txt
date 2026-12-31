@@ -19,7 +19,8 @@ STATE
 3. Ends.law: proven in the small book (eval.flow stubbed there); THE WHOLE BOOK HAS NOT JUDGED IT YET. src/Targets/shared/roles/proofs/ends_law.bend (ends, ends.wasm), imported in src/main.bend. No text of a law changed; is_ok(q) and Apart(q) come from Run.good (merge of a11b069).
    ONE BOUND for Ends.law and Turns.law: `bound` of ends_law.bend, with `turns` / `turns.wasm` for Turns.law at this bound. Use bound(~Tune.limits()) with ends.wasm and turns.wasm of ends_law.bend.
    The bound of turns_law.bend is the smaller one, for Turns.law only: do not mix the two.
-   b: the steps of the trace (turns_gives.back). Time = size(blocks of the helper) + 1 + Few(b). bound = b + Time. It does not depend on the offer, on its values or on the cut.
+   Also `run` / `run.wasm`: at this bound Flow.run.of of the whole run is not `more` (the form of main_paid.bend of simrow).
+   b: the steps of the trace (eval.flow of Compiler/proofs/core.bend). Time = size(blocks of the helper) + 1 + Few(b). bound = b + Time. It does not depend on the offer, on its values or on the cut.
    The way of the proof:
    ends_place.bend   each place of a session with a trace is good: with some real values the run goes on from there to an end in b steps
    steps_bound.bend  a run of the program that ends in n steps ends in Few(n) steps in the joined and recoded blocks (with code_size.bend: a stretch with no call is no longer than its code)

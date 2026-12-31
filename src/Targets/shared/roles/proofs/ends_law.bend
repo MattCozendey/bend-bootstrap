@@ -29,6 +29,8 @@ import ../../../Pair/partner.bend as Pa
 import ../../../Pair/role.bend as Ro
 import ../../../Pair/proofs/partner.bend as Pp
 import ../../../Wasm/tuning.bend as Tune
+import ../../../../Compiler/proofs/core.bend as Co2
+import ../../../../Compiler/Naive/turns.bend as Nu
 import ./code_size.bend as Z
 import ./cut_ok.bend as Ck
 import ./cut_real.bend as Cr
@@ -315,24 +317,37 @@ def later.last(-X: Data, +b: Nat, +p: Nat, +bs: Z.Bs(), +k: F.Fn(), +j: T.Bytes(
 def both.turns(+b: Nat, +c: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), +tr: Sn.Session.Trace, h: G.Enough(b, Fs.Prog.blocks(q), i, rs, tr)) -> St.Turns.end(Nat.add(b, c), Ro.Run{q, p, i, rs}):
   +t => +n => +us => +asked => +k => +j => at => +e => later.last(F.At(t, b, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j), b, c, Fs.Prog.blocks(q), k, j, us, asked, tr, h(t)(n)(us)(asked)(k)(j)(at), e)
 
-# a number of steps that is enough for each turn of the session
+# a number of steps with which the run of the program says the trace
 def Enough(+q: Fs.Prog, +i: T.Bytes(), +rs: F.Bs(), +tr: Sn.Session.Trace) -> Type:
-  Sigma<Nat, b => G.Enough(b, Fs.Prog.blocks(q), i, rs, tr)>
+  &b: Nat -> {Fs.Flow.run(b, q, i, rs) == Nu.Trace.end(tr) : Nt.End}
 
 def enough(~limits: Cfg.Limits, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), good: St.Run.good(~limits, Ro.Run{q, p, i, rs}), +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Enough(q, i, rs, tr):
   (+n, (+ds, (+hs, (+r, (+ok, (+eq, _)))))) = good
   %Equal.sym(Fs.Prog, q, Pr.Book.prog(~limits, n, ds, hs), eq) : Enough(_, i, rs, tr)
-  G.back(~limits, n, ds, hs, ok, p, r, i, rs, ns, tr, gives)
+  Co2.eval.flow(~limits, n, ds, hs, ok, i, rs, ns, tr, (%r : {Sn.Session.gives.of(_, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}; gives))
 
 def enough.steps(+q: Fs.Prog, +i: T.Bytes(), +rs: F.Bs(), +tr: Sn.Session.Trace, h: Enough(q, i, rs, tr)) -> Nat:
   match h:
     case Tuple{b, _}:
       b
 
+def enough.says(+q: Fs.Prog, +i: T.Bytes(), +rs: F.Bs(), +tr: Sn.Session.Trace, h: Enough(q, i, rs, tr)) -> {Fs.Flow.run.of(enough.steps(q, i, rs, tr, h), Fs.Prog.blocks(q), i, rs) == Nu.Trace.end(tr) : Nt.End}:
+  match h:
+    case Tuple{+b, e}:
+      e
+
+# it is enough for each turn of the session
 def enough.holds(+q: Fs.Prog, +i: T.Bytes(), +rs: F.Bs(), +tr: Sn.Session.Trace, h: Enough(q, i, rs, tr)) -> G.Enough(enough.steps(q, i, rs, tr, h), Fs.Prog.blocks(q), i, rs, tr):
   match h:
-    case Tuple{+b, f}:
-      f
+    case Tuple{+b, +e}:
+      +t => +n => +us => +asked => +k => +j => at => F.back(b, Fs.Prog.blocks(q), i, rs, tr, e, t, n, us, asked, k, j, at)
+
+# the run says the same with more steps
+def run.more(+b: Nat, +c: Nat, +bs: Z.Bs(), +i: T.Bytes(), +rs: F.Bs(), +tr: Sn.Session.Trace, +e: {Fs.Flow.run.of(b, bs, i, rs) == Nu.Trace.end(tr) : Nt.End}) -> F.Ends(Fs.Flow.run.of(Nat.add(b, c), bs, i, rs)):
+  +w = {(%Equal.sym(Nt.End, Fs.Flow.run.of(b, bs, i, rs), Nu.Trace.end(tr), e) : F.Ends(_); F.ends.not(tr)) : F.Ends(Fs.Flow.run.of(b, bs, i, rs))}
+  %Equal.sym(Fs.Turn, F.Turn(Nat.add(b, c), bs, None{}, i), F.Turn(b, bs, None{}, i), Rf.turn.stays(b, c, bs, None{}, i, Rf.turns.more(rs, F.Turn(b, bs, None{}, i), b, bs, w))) : F.Ends(Fs.Flow.turns(rs, _, Nat.add(b, c), bs))
+  %Equal.sym(Nt.End, Fs.Flow.turns(rs, F.Turn(b, bs, None{}, i), Nat.add(b, c), bs), Fs.Flow.turns(rs, F.Turn(b, bs, None{}, i), b, bs), Rf.turns.stays(rs, F.Turn(b, bs, None{}, i), b, c, bs, w)) : F.Ends(_)
+  w
 
 # the bound of both laws
 def bound(~limits: Cfg.Limits) -> St.Bounds(~limits):
@@ -353,6 +368,11 @@ def turns(~limits: Cfg.Limits) -> St.Turns.law(~limits, ~bound(~limits)):
   +q => +p => +i => +rs => +good => +ns => +tr => +gives => both.turns(enough.steps(q, i, rs, tr, enough(~limits, q, p, i, rs, good, ns, tr, gives)), Er.Time(~limits, q, enough.steps(q, i, rs, tr, enough(~limits, q, p, i, rs, good, ns, tr, gives))), q, p, i, rs, tr,
     enough.holds(q, i, rs, tr, enough(~limits, q, p, i, rs, good, ns, tr, gives)))
 
+# FACT: with this number of steps for each turn the whole run ends
+def run(~limits: Cfg.Limits, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), +good: St.Run.good(~limits, Ro.Run{q, p, i, rs}), +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) ->
+  F.Ends(Fs.Flow.run.of(bound(~limits)(q)(p)(i)(rs)(good)(ns)(tr)(gives), Fs.Prog.blocks(q), i, rs)):
+  run.more(enough.steps(q, i, rs, tr, enough(~limits, q, p, i, rs, good, ns, tr, gives)), Er.Time(~limits, q, enough.steps(q, i, rs, tr, enough(~limits, q, p, i, rs, good, ns, tr, gives))), Fs.Prog.blocks(q), i, rs, tr, enough.says(q, i, rs, tr, enough(~limits, q, p, i, rs, good, ns, tr, gives)))
+
 # With the limits of the WASM target
 # ----------------------------------
 
@@ -361,3 +381,7 @@ def ends.wasm() -> St.Ends.law(~Tune.limits(), ~bound(~Tune.limits())):
 
 def turns.wasm() -> St.Turns.law(~Tune.limits(), ~bound(~Tune.limits())):
   turns(~Tune.limits())
+
+def run.wasm(+q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), +good: St.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs}), +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) ->
+  F.Ends(Fs.Flow.run.of(bound(~Tune.limits())(q)(p)(i)(rs)(good)(ns)(tr)(gives), Fs.Prog.blocks(q), i, rs)):
+  run(~Tune.limits(), q, p, i, rs, good, ns, tr, gives)
