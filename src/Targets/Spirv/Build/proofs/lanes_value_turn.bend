@@ -183,11 +183,15 @@ def pops(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&
         ((rm, (st, (nu, (none(lane, vs, v, xs, cs, s, 0, T.D(xs, Ma.Left()), st, re), kp)))), ((ag, (hb, bb)), ((kept(vs, xs, G.Phase(), l, jx, {==}, {==}), wv), (p1, p3)))), rs, re, sl,
         Qu.turn(m, Po.First.set(), vs, v, xs, bs, start, size, w, T.D(xs, Ma.XL()), T.D(xs, Ma.XHi()), T.D(xs, Ma.YL()), T.D(xs, Ma.YHi()), 0, T.D(xs, Ma.Left()), T.D(xs, Ma.PD()), T.D(xs, Ma.PE()), T.D(xs, Ma.Alt()), T.D(xs, Ma.Fp()), g, {==}, l, hw, rs, re, mk, se, q))
 
+# for joins less is enough: the lane keeps its entries, and writes no list
+def Few(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space) -> Data:
+  Gc.And(J.Tracks(own, es, ns, False{}, False{}, vs, v, n, ms, two, cs, s), Gc.And(Gc.Le(J.Offered(own, es), 8n), Slot(v, two, xs)))
+
 # LEMMA: a value for the frame that waits for a call beside too. The lane keeps its entries, and goes on in the frame of the last one
-def joins(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: U32, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +ws0: List<&2, U32>, +u0: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32,
-  la: Lane(vs, v, bs, start, size, w, ws0, u0), rd: Read(5n, m, vs, v, xs, bs), pl: Place(lane, own, es, ns, vs, v, xs, n, ms, two, cs, s, b)) -> Pt.Closed(own, es, ns, True{}, vs, v, Nil{}, T.D(xs, Ma.XL()), T.D(xs, Ma.PE()), T.D(xs, Ma.Alt()), T.D(xs, Ma.Fp()), n, ms, two, cs, s):
+def joins(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: U32, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +ws0: List<&2, U32>, +u0: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space,
+  la: Lane(vs, v, bs, start, size, w, ws0, u0), rd: Read(5n, m, vs, v, xs, bs), pl: Few(own, es, ns, vs, v, xs, n, ms, two, cs, s)) -> Pt.Closed(Jt.Mid(), own, es, ns, True{}, vs, v, Nil{}, T.D(xs, Ma.XL()), T.D(xs, Ma.YL()), T.D(xs, Ma.YHi()), T.D(xs, Ma.PE()), T.D(xs, Ma.Alt()), T.D(xs, Ma.Fp()), n, ms, two, cs, s):
   match la rd pl:
-    case Tuple{Tuple{+l, +se}, Tuple{Tuple{+hw, Tuple{_, Tuple{_, +ag}}}, _}} Tuple{Tuple{+hd, +jx}, Tuple{Tuple{Tuple{+re, +wa}, Tuple{+p1, Tuple{Tuple{+g, Tuple{Tuple{+hm, +gn}, +mk}}, +q}}}, +su}} Tuple{+t, Tuple{Tuple{Tuple{_, +h8}, _}, Tuple{+sl, _}}}:
+    case Tuple{Tuple{+l, +se}, Tuple{Tuple{+hw, Tuple{_, Tuple{_, +ag}}}, _}} Tuple{Tuple{+hd, +jx}, Tuple{Tuple{Tuple{+re, +wa}, Tuple{+p1, Tuple{Tuple{+g, Tuple{Tuple{+hm, +gn}, +mk}}, +q}}}, +su}} Tuple{+t, Tuple{+h8, +sl}}:
       +r = {T.room(xs, Jo.long.sets(vs, xs, Pt.Head.vars(), l, jx)) : Le.Room(xs)}
       +rs = {reads(vs, v, xs, g, r, hd, jx, hm, gn, su) : Pt.Reads(vs, v, xs, T.D(xs, Ma.XL()), T.D(xs, Ma.PD()), T.D(xs, Ma.PE()), T.D(xs, Ma.Alt()), T.D(xs, Ma.Fp()), g)}
       +wv = {(%Equal.sym(U32, T.D(xs, Ma.YL()), T.D(xs, G.Watch()), wa) : S.Vars.has(vs, G.Watch(), _); kept(vs, xs, G.Watch(), l, jx, {==}, {==})) : S.Vars.has(vs, G.Watch(), T.D(xs, Ma.YL()))}

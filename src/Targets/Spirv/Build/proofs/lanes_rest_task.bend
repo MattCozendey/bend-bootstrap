@@ -20,6 +20,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/rel.bend as Rl
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/writes.bend as W
@@ -155,6 +156,6 @@ def records(es: Es(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +
 # The way back
 # ------------
 
-# another lane than l has the first one's place, and l writes no memory
-def Way(+l: Nat, +g: N.Prog, +rs: Re.Recs(), +gone: Re.Spots(), +ss: List<&2, S.Lane>) -> Data:
-  Gc.Alt({l == 0n : Nat}, Gc.And({rs == Nil{} : Re.Recs()}, Gc.And({gone == Nil{} : Re.Spots()}, {Re.Own.spans(ss, l, N.Prog.layout(g)) == Nil{} : Re.Spots()})))
+# Re.Back.fine, on the lanes ss: l is the first lane, or it writes no memory, or there are many lanes
+def Way(+l: Nat, +g: N.Prog, +rs: Re.Recs(), +gone: Re.Spots(), +ss: List<&2, S.Lane>, +u: Mm.Buffers) -> Data:
+  Gc.Alt({l == 0n : Nat}, Gc.Alt(Gc.And({rs == Nil{} : Re.Recs()}, Gc.And({gone == Nil{} : Re.Spots()}, {Re.Own.spans(ss, l, N.Prog.layout(g)) == Nil{} : Re.Spots()})), S.Link.is(u, N.Prog.two(g), G.At.mode(), G.Mode.many())))

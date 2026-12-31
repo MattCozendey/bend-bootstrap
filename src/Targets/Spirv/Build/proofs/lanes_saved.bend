@@ -27,6 +27,7 @@ import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/zones.bend as Zo
 import ../../Machine/proofs/note_code.bend as Nc
+import ../../Machine/proofs/writes.bend as W
 import ./lanes_own_view.bend as O
 import ../../Machine/proofs/turn_touches.bend as Tt
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
@@ -77,10 +78,37 @@ def Puts.in(ps: O.Ps(), +zs: Zo.Zones()) -> Data:
 def From(+zs: Zo.Zones(), +z: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Hp.Ex(O.Ps(), ps => Gc.And({O.Puts(ps, z) == Some{u} : O.Ms()}, Puts.in(ps, zs)))
 
-# Only words of the zones zs are different in u and w: both come from the same buffers by writes there. For a turn these are the buffers before it: u has what the lane saves then, w the writes of the turn and what it saves after
-# it. It is Data, as a proof uses it for each word
+# one of the zones is in the buffer b
+def Zones.on(zs: Zo.Zones(), +b: U32) -> Bool:
+  match zs:
+    case Nil{}:
+      False{}
+    case Con{Zo.Zone{_, c, _, _}, rest}:
+      U32.is_eq(b, c) || Zones.on(rest, b)
+
+# how many words the buffer b has
+def Long(+z: Mm.Buffers, +b: U32) -> Nat:
+  U32.to_nat(Maybe.default(&2, U32, W.Size(z, b), 0))
+
+# the first n words of the buffer b are the same, but for those that a write in the zones can reach
+def Words.but(n: Nat, +zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +b: U32) -> Data:
+  match n:
+    case 0n:
+      Unit
+    case 1n+(+p):
+      Gc.And(Gc.Alt({Tt.Writes(zs, b, Gr.U(p)) == True{} : Bool}, {Me.Read(z, b, Gr.U(p)) == Me.Read(y, b, Gr.U(p)) : Maybe<&2, U32>}), Words.but(p, zs, z, y, b))
+
+# the buffer b is the same, or a zone is in it: then it has the same size, and the same words outside of the zones
+def Like.at(+zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +b: U32) -> Data:
+  Gc.Alt({Mm.Buffers.at(z, b) == Mm.Buffers.at(y, b) : Maybe<&2, Mm.Buffer>}, Gc.And({Zones.on(zs, b) == True{} : Bool}, Gc.And({W.Size(z, b) == W.Size(y, b) : Maybe<&2, U32>}, Words.but(Long(z, b), zs, z, y, b))))
+
+def Like(+zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers) -> Data:
+  Gc.And(Like.at(zs, z, y, 0), Gc.And(Like.at(zs, z, y, 1), Gc.And(Like.at(zs, z, y, 2), Like.at(zs, z, y, 3))))
+
+# Only words of the zones zs are different in u and w: they come by writes there from z and y, which are alike. For a turn these are the buffers before and after it: u has what the lane saves before, w what it saves after it.
+# What a turn did is known word by word, on the view of the lane, so y need not be z after some writes. It is Data, as a proof uses it for each word
 def Keeps(+zs: Zo.Zones(), +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Hp.Ex(Mm.Buffers, z => Gc.And(From(zs, z, u), From(zs, z, w)))
+  Hp.Ex(Mm.Buffers, z => Hp.Ex(Mm.Buffers, y => Gc.And(Like(zs, z, y), Gc.And(From(zs, z, u), From(zs, y, w)))))
 
 # The zones are of the lane. In a stop the state has no cells: then only those of control count, and the memory is of the first lane alone
 def Mine.all(+h: L.Here, +g: N.Prog, +zs: Zo.Zones()) -> Type:

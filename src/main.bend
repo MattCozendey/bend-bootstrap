@@ -214,6 +214,12 @@ import ./Targets/Spirv/Build/proofs/lanes_lane_proof.bend as LanesLane
 import ./Targets/Spirv/Build/proofs/lanes_lane_call.bend as LanesLaneCall
 import ./Targets/Spirv/Build/proofs/lanes_lane_ends.bend as LanesLaneEnds
 import ./Targets/Spirv/Build/proofs/lanes_lane_quiet.bend as LanesLaneQuiet
+import ./Targets/Spirv/Build/proofs/lanes_went_ends.bend as LanesWentEnds
+import ./Targets/Spirv/Build/proofs/lanes_most_turns.bend as LanesMostTurns
+import ./Targets/Spirv/Build/proofs/lanes_next_call.bend as LanesNextCall
+import ./Targets/Spirv/Build/proofs/lanes_went_still.bend as LanesWentStill
+import ./Targets/Spirv/Build/proofs/lanes_turn_steps.bend as LanesTurnSteps
+import ./Targets/Spirv/Build/proofs/lanes_sure_real.bend as LanesSureReal
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_first.bend as LanesFirst
 import ./Targets/Spirv/Build/proofs/lanes_linked.bend as LanesLinked
@@ -573,6 +579,7 @@ import ./Targets/Spirv/Build/proofs/lanes_skips.bend as SpirvLanesSkips
 import ./Targets/Spirv/Build/proofs/lanes_value_met.bend as SpirvLanesValueMet
 import ./Targets/Spirv/Build/proofs/lanes_plain_goto.bend as SpirvLanesPlainGoto
 import ./Targets/Spirv/Build/proofs/lanes_value_turn.bend as SpirvLanesValueTurn
+import ./Targets/Spirv/Build/proofs/lanes_joins_after.bend as SpirvLanesJoinsAfter
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/live_laws.bend as RolesLiveLaws

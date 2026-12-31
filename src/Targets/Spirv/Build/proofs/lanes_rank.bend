@@ -644,6 +644,62 @@ def hand.few(a: S.All, +idle: Nat) -> T.Le(W.Hand.of(a, idle), 300n):
     case S.All{+ts, _, _}:
       hands.few(S.Tasks.rest(ts), idle)
 
+def eval.few(v: Fl.Val) -> T.Le(W.Eval.passes(v), 300n):
+  match v:
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      {==}
+
+def call.few(c: Ss.Call) -> T.Le(W.Call.passes(c), 300n):
+  match c:
+    case Ss.Call.done{_}:
+      {==}
+    case Ss.Call.block{_, _, _, _}:
+      {==}
+    case Ss.Call.eval{v, _}:
+      eval.few(v)
+    case Ss.Call.apply{_, _, _, _}:
+      {==}
+    case Ss.Call.call{_, _, _, _, _}:
+      {==}
+
+def point.few(p: S.Point) -> T.Le(W.Point.passes(p), 300n):
+  match p:
+    case S.Point.call{c}:
+      call.few(c)
+    case S.Point.waits{_, _, _, _}:
+      {==}
+
+def passes.few(ts: W.Tasks()) -> T.Le(W.Passes(ts), 300n):
+  match ts:
+    case Nil{}:
+      {==}
+    case Con{S.Task{_, h, +p, _}, +rest}:
+      pick.few(W.Is.first(h), W.Point.passes(p), W.Passes(rest), 300n, point.few(p), passes.few(rest))
+
 def sub.few(+k: Nat, +x: Nat, h: T.Le(k, 300n)) -> T.Le(Nat.sub(k, x), 300n):
   K.le.trans(Nat.sub(k, x), k, 300n, K.sub.le(k, x), h)
 
@@ -664,7 +720,7 @@ def each(+two: Nat, +a: S.All, +d: Nat, +w: Nat, +r: Nat, +bs: Mm.Buffers, +most
     (by.weight(d, most, turns, K.le.trans(d, T.Weight(d), T.Weight(most), weight.self(d), K.le.trans(T.Weight(d), Nat.add(T.Weight(d), w), T.Weight(most), K.le.add(T.Weight(d), w), un))),
     (by.few(W.Mode(W.At.is(two, bs, G.At.last(), 2), W.At(two, bs, G.At.mode())), most, turns, mode.few(W.At.is(two, bs, G.At.last(), 2), W.At(two, bs, G.At.mode()))), (by.few(Nat.sub(3n, W.At(two, bs, G.At.short())), most, turns, sub.few(3n, W.At(two, bs, G.At.short()), {==})),
     (by.few(W.Root(a, p => W.Point.parked(p)), most, turns, root.few(a, p => W.Point.parked(p), +p => parked.few(p))), (by.weight(w, most, turns, K.le.trans(w, Nat.add(T.Weight(d), w), T.Weight(most), L.le.right(T.Weight(d), w), un)),
-    (by.few(W.Hand.of(a, W.At(two, bs, G.At.idle())), most, turns, hand.few(a, W.At(two, bs, G.At.idle()))), (by.turns(r, most, turns, lr), Unit{})))))))))))))))
+    (by.few(W.Hand.of(a, W.At(two, bs, G.At.idle())), most, turns, hand.few(a, W.At(two, bs, G.At.idle()))), (by.few(W.Passes(N.All.tasks(a)), most, turns, passes.few(N.All.tasks(a))), (by.turns(r, most, turns, lr), Unit{}))))))))))))))))
 
 # The number
 # ----------
@@ -680,7 +736,7 @@ def Rank(+t: N.Turn, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +n: Nat) 
 
 # for a turn that takes b steps of Flow. It knows nothing of the driver but the most turns of a call, which come from the most pages
 def Cap(+b: Nat, +turns: Nat) -> Nat:
-  D.Most(15n, Base(b, turns))
+  D.Most(16n, Base(b, turns))
 
 # at most n in all, and m of them after the first. m < n when moved
 def Leads(+moved: Bool, +t: N.Turn, +turns: Nat, +b: S.All, +q: Nat, +u: Mm.Buffers, +n: Nat) -> Data:
@@ -775,7 +831,7 @@ def begins.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +
   (+d, +i) = h
   +ps = {Parts(N.Prog.two(g), One(c, ck), d, 0n, r, bs) : Ns()}
   +nm = {D.Num(ps, Base(b, turns), 0n) : Nat}
-  (b, (d, (Nil{}, (st, (i, K.le.trans(nm, 1n+nm, Cap(b, turns), K.le.succ(nm, nm, K.le.refl(nm)), D.most(15n, ps, Base(b, turns), small.of(ps, D.Tops(15n, Base(b, turns)), Base(b, turns), each(N.Prog.two(g), One(c, ck), d, 0n, r, bs, b, turns, under.of(N.Prog.blocks(g), One(c, ck), W.Lost(One(c, ck), bs), d, Nil{}, b, i), lr), Unit{}))))))))
+  (b, (d, (Nil{}, (st, (i, K.le.trans(nm, 1n+nm, Cap(b, turns), K.le.succ(nm, nm, K.le.refl(nm)), D.most(16n, ps, Base(b, turns), small.of(ps, D.Tops(16n, Base(b, turns)), Base(b, turns), each(N.Prog.two(g), One(c, ck), d, 0n, r, bs, b, turns, under.of(N.Prog.blocks(g), One(c, ck), W.Lost(One(c, ck), bs), d, Nil{}, b, i), lr), Unit{}))))))))
 
 # FACT: the turn ends with v after b steps of Flow, and the program is at its call c, alone, with r turns left in the call
 def begins(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +turns: Nat, +b: Nat, +v: Fl.Val, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +k: Nat, +r: Nat, +bs: Mm.Buffers, lr: T.Le(r, turns), +h: {Fl.State.run(b, N.Prog.blocks(g), s) == Fl.Step.done{v} : Fl.Step},

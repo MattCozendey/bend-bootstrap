@@ -319,7 +319,7 @@ def half.same(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Sp
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z2)
   Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 1, j, have.app(Sa.Control(at, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, at, two), z3), t, V.free.none(Sa.Control(at, two), 1, j, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))),
     have.app(Re.Link.zones(ls, at, two), z3, t, V.free.none(Re.Link.zones(ls, at, two), 1, j, V.free.links(ls, at, two, 1, {==})), have.app(Re.Rec.zones(rs), z2, t, recs.free(rs, a, p, j, n, k, ej, ri, h3),
-      have.app(Sa.Arrays(l), z1, t, V.free.none(Sa.Arrays(l), 1, j, free.arrays(l)), have.app(Sa.Spots(gone), Sa.Spots(own), t, Me2.free.spots(gone, a, 1n, p, j, ej, k, h2), Me2.free.spots(own, a, 1n, p, j, ej, k, h1)))))), keep)
+      have.app(Sa.Arrays(l), z1, t, V.free.none(Sa.Arrays(l), 1, j, free.arrays(l)), have.app(Sa.Spots(gone), Sa.Spots(own), t, Me2.free.spots(gone, a, 1n, p, j, ej, k, h2), Me2.free.spots(own, a, 1n, p, j, ej, k, h1)))))), keep, {==})
 
 # One word
 # --------
@@ -621,7 +621,7 @@ def told.ex(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spot
   t: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, S.Cells{m, shown, notes, ss})) -> Se.Spots.told(Con{Se.Bottom(), app(app(js, shown), app(ns, ks))}, N.Prog.nums(g), N.Prog.marks(g), m2, w):
   match z r:
     case Tuple{+n, Tuple{+sz, +mo}} Tuple{+k, Tuple{+sk, +i}}:
-      +e = K.some.inj(U32, k, n, K.trans3(Mu(), Some{k}, W.Size(u, 1), W.Size(w, 1), Some{n}, Equal.sym(Mu(), W.Size(u, 1), Some{k}, sk), Equal.sym(Mu(), W.Size(w, 1), W.Size(u, 1), R.size.keeps(Re.Zones(g, l, S.Cells{m, shown, notes, ss}, rs, ls, gone), u, w, 1, keep)), sz))
+      +e = K.some.inj(U32, k, n, K.trans3(Mu(), Some{k}, W.Size(u, 1), W.Size(w, 1), Some{n}, Equal.sym(Mu(), W.Size(u, 1), Some{k}, sk), Equal.sym(Mu(), W.Size(w, 1), W.Size(u, 1), R.size.keeps(Re.Zones(g, l, S.Cells{m, shown, notes, ss}, rs, ls, gone), u, w, 1, keep, {==})), sz))
       told.size(g, l, rs, ls, gone, m, shown, notes, ss, m2, js, ns, ks, u, w, n, mo, keep, wr, sz, (%e : Ap.Within(app(shown, app(notes, S.Spaces.spans(ss, N.Prog.layout(g)))), 0n, Words(_)); i), fine, rn, had, hg, ag, tf, t)
 
 def told.cells(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), cs: S.Cells, cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, keep: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), st: Re.Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), rn: Re.Recs.now(rs, cs, u, w), +z: Re.Memory.fits(w),

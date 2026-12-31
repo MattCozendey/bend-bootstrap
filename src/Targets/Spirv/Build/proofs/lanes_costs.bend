@@ -198,14 +198,24 @@ def went.first(+bs: Bs(), +id: Nat, +o: S.Offer, +fs: Fs(), +p: S.Point, +q: S.P
       (b, _) = x
       new.begun(o, Next(bs, Some{S.Own{id, o, fs}}, q, n, c), id, fs, p, b, pe)
 
+# a call that goes over into another one costs the same
+def went.over(+bs: Bs(), +id: Nat, +o: S.Offer, +fs: Fs(), +p: S.Point, +q: S.Point, +c: Nat, a: W.Point.begun(Some{S.Own{id, o, fs}}, p), b: W.Point.begun(Some{S.Own{id, o, fs}}, q), g: {S.Point.step(bs, p) == S.Point.step(bs, q) : Fl.Step}, j: Job(bs, Some{S.Own{id, o, fs}}, p, c)) ->
+  Job(bs, Some{S.Own{id, o, fs}}, q, c):
+  match j:
+    case Inl{Tuple{e, _}}:
+      new.begun(o, Job(bs, Some{S.Own{id, o, fs}}, q, c), id, fs, p, a, e)
+    case Inr{Tuple{_, Tuple{st, l}}}:
+      Inr{(b, (st, (%g : L.Left(bs, Nc.Beside.frames(S.Offer.beside(o), fs), _, c); l)))}
+
 # FACT
 def went(+bs: Bs(), own: Maybe<&2, S.Own>, +p: S.Point, +q: S.Point, +n: Nat, +c: Nat, j: Job(bs, own, p, c), nw: Now(own, q, n), h: W.Point.went(own, bs, p, q, n)) -> Next(bs, own, q, n, c):
   match own h:
     case None{} _:
       K.ff(Next(bs, None{}, q, n, c), j)
-    case Some{S.Own{+id, +o, +fs}} Inl{x}:
-      (e, g) = x
+    case Some{S.Own{+id, +o, +fs}} Inl{Tuple{e, Inl{g}}}:
       (c, (Inl{(e, {==})}, (%g : Job(bs, Some{S.Own{id, o, fs}}, _, c); j)))
+    case Some{S.Own{+id, +o, +fs}} Inl{Tuple{e, Inr{Tuple{Tuple{a, b}, g}}}}:
+      (c, (Inl{(e, {==})}, went.over(bs, id, o, fs, p, q, c, a, b, g, j)))
     case Some{S.Own{+id, +o, +fs}} Inr{Inl{x}}:
       (l, (r, a)) = x
       went.later(bs, id, o, fs, p, q, n, c, j, nw, l, r, a)

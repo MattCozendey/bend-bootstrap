@@ -19,6 +19,8 @@ import ../../Shader/proofs/meaning.bend as Me
 import ./lanes_own_view.bend as O
 import ./lanes_pieces.bend as P
 import ./lanes_saved.bend as Sa
+import ./lanes_saved_places.bend as Pl
+import ../../Machine/proofs/slice.bend as Sc
 import ./lanes_state.bend as S
 import ./lanes_sees.bend as Se
 import ./lanes_apart.bend as Ap
@@ -294,10 +296,10 @@ def size.puts(ps: O.Ps(), +z: Mm.Buffers, +u: Mm.Buffers, +c: U32, h: {O.Puts(ps
       size.mid(Me.Write(z, b, i, x), rest, z, u, b, i, x, c, {==}, h, +k => q => size.puts(rest, k, u, c, q))
 
 # LEMMA. No write changes how long a buffer is
-def size.keeps(+zs: List<&2, Zo.Zone>, +u: Mm.Buffers, +w: Mm.Buffers, +c: U32, h: Sa.Keeps(zs, u, w)) -> {W.Size(w, c) == W.Size(u, c) : Mu()}:
+def size.keeps(+zs: List<&2, Zo.Zone>, +u: Mm.Buffers, +w: Mm.Buffers, +c: U32, h: Sa.Keeps(zs, u, w), +k: Pl.Yes(Sc.Buffer.is_known(c))) -> {W.Size(w, c) == W.Size(u, c) : Mu()}:
   match h:
-    case Tuple{+z, Tuple{Tuple{+ps, Tuple{a, _}}, Tuple{+qs, Tuple{d, _}}}}:
-      Equal.trans(Mu(), W.Size(w, c), W.Size(z, c), W.Size(u, c), size.puts(qs, z, w, c, d), Equal.sym(Mu(), W.Size(u, c), W.Size(z, c), size.puts(ps, z, u, c, a)))
+    case Tuple{+z, Tuple{+y, Tuple{l, Tuple{Tuple{+ps, Tuple{a, _}}, Tuple{+qs, Tuple{d, _}}}}}}:
+      Equal.trans(Mu(), W.Size(w, c), W.Size(y, c), W.Size(u, c), size.puts(qs, y, w, c, d), Equal.trans(Mu(), W.Size(y, c), W.Size(z, c), W.Size(u, c), Equal.sym(Mu(), W.Size(z, c), W.Size(y, c), Pl.like.size(zs, z, y, c, Pl.like.pick(zs, z, y, c, k, l))), Equal.sym(Mu(), W.Size(u, c), W.Size(z, c), size.puts(ps, z, u, c, a))))
 
 def Head(ss: List<&2, S.Lane>) -> Maybe<&2, S.Lane>:
   match ss:
@@ -399,7 +401,7 @@ def real.cells(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: R
 def real.step(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), h: N.Cells.real(N.Prog.layout(g), u, cs)) -> N.Cells.real(N.Prog.layout(g), w, cs2):
   match st:
     case Tuple{_, Tuple{k, Tuple{c, Tuple{_, Tuple{_, Tuple{en, _}}}}}}:
-      real.cells(g, l, rs, ls, gone, cs, cs2, u, w, size.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 1, k), c, en, h)
+      real.cells(g, l, rs, ls, gone, cs, cs2, u, w, size.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 1, k, {==}), c, en, h)
 
 # LAW
 def real() -> Ce.Real.law():

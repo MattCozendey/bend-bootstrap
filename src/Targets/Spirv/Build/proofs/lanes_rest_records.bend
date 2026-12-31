@@ -63,7 +63,7 @@ def Quiet.law() -> Type:
 # LAW: opens.law of ./lanes_rest_opens.bend. The offers that nobody has. This clause reads only control, and there also the board of the lane l itself
 def Opens.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ids: Re.Nats() -> @+owns: Re.Nats() -> @+o: Nat -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> N.Opens.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, u) -> N.Opens.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, w)
+    @+ids: Re.Nats() -> @+owns: Re.Nats() -> @+o: Nat -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> S.Yes(U32.is_lt(r, 2)) -> Re.Links.boards(ls) -> N.Opens.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, u) -> N.Opens.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, w)
 
 # LAW: flags.law of ./lanes_rest_flags.bend. Who gave a task up
 def Flags.law() -> Type:

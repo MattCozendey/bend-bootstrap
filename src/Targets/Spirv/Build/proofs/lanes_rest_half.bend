@@ -314,7 +314,7 @@ def half.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.S
         Ss.have.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), z3), t, V.free.none(Sa.Control(a, two), 1, j, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))),
           Ss.have.app(Re.Link.zones(ls, a, two), z3, t, V.free.none(Re.Link.zones(ls, a, two), 1, j, V.free.links(ls, a, two, 1, {==})),
             Ss.have.app(Re.Rec.zones(rs), z2, t, n, Ss.have.app(Sa.Arrays(l), z1, t, V.free.none(Sa.Arrays(l), 1, j, arrays.one(l)),
-              Ss.have.app(Sa.Spots(gone), z0, t, Me2.free.spots(gone, id, 6n, U32.to_nat(i), j, e, hi, a1), Me2.free.spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), id, 6n, U32.to_nat(i), j, e, hi, a2)))))), k))}
+              Ss.have.app(Sa.Spots(gone), z0, t, Me2.free.spots(gone, id, 6n, U32.to_nat(i), j, e, hi, a1), Me2.free.spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), id, 6n, U32.to_nat(i), j, e, hi, a2)))))), k, {==}))}
 
 def half.clear(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +i: U32, -G: U32 -> Data, +hi: Gc.Le(1n+U32.to_nat(i), 12n), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), n: Re.Recs.now(rs, cs, u, w), gs: Goods(rs, id, i, G), c: Clear(N.Prog.layout(g), l, gone, cs, id)) -> Half(u, w, id, i, G):
   match c:
