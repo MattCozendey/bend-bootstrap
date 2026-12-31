@@ -27,6 +27,8 @@
 # The resident SPIR-V machine runs no step that writes where the pair does not let it (Targets/Spirv/Model/proofs/guard.bend),
 # so a slice keeps the other bytes (drive.bend there).
 # So is the proof that the host of a pair sees only what its coordinator says (Targets/Pair/Model/proofs/follows.bend).
+# So are the laws on the code that a role of a pair adds to the runtime: its fields, the numbers of its labels, and that its codec is valid
+# (Targets/shared/roles/proofs).
 # And so are the laws of many lanes (Compiler/Select/proofs/lanes_spec.bend): nothing uses them yet, and the module that runs the
 # lanes owes their premises.
 
@@ -54,6 +56,12 @@ import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Targets/shared/proofs/reach.bend as ReachProof
+import ./Targets/shared/roles/proofs/field_write.bend as RolesFieldWrite
+import ./Targets/shared/roles/proofs/field_read.bend as RolesFieldRead
+import ./Targets/shared/roles/proofs/field_size.bend as RolesFieldSize
+import ./Targets/shared/roles/proofs/names_fine.bend as RolesNames
+import ./Targets/shared/roles/proofs/valid_codec.bend as RolesCodecValid
+import ./Targets/shared/roles/proofs/valid_more.bend as RolesMoreValid
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
