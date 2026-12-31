@@ -103,6 +103,7 @@ import ./Compiler/Runtime/proofs/lane_majored.bend as LaneMajored
 import ./Compiler/Runtime/proofs/lane_sweep.bend as LaneSweep
 import ./Compiler/Runtime/proofs/lane_scan.bend as LaneScan
 import ./Compiler/Runtime/proofs/lane_gathered.bend as LaneGathered
+import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_apart.bend as LanesApart
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
