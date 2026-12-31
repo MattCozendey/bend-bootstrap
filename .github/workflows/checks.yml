@@ -1,0 +1,47 @@
+# Only on the branches checks/**, never in a pull request: the whole book of a commit through our own solver.
+# A diagnosis: the verdict is the job of milestones.yml.
+
+name: checks
+
+on:
+  push:
+    branches: ["checks/**"]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  book:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Write the book
+        run: |
+          mkdir -p work
+          time UNCHECKED=1 bun tools/compile.ts src/main.bend work/whole.bendtt
+          wc -c work/whole.bendtt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book
+          path: work/whole.bendtt
+          retention-days: 2
+      - name: Solve
+        run: |
+          time FRESH=1 THREADS=1 bun src/Solver/scripts/host.ts bin/solver.wasm work/whole.bendtt work/solver.bytes work/solver.log > work/said.log 2>&1 || echo "the solver ended with $?"
+          grep -E 'NOT FOUND|the solver finds|rror' work/said.log | cut -c1-400 || tail -20 work/said.log
+          line="$(grep -oE 'the solver finds [0-9]+ of [0-9]+ defs' work/said.log | tail -1)"
+          read -r found all <<< "$(echo "$line" | grep -oE '[0-9]+' | tr '\n' ' ')"
+          test -n "$all" && test "$found" = "$all"
