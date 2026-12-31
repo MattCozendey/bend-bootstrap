@@ -34,6 +34,7 @@ import ./lanes_jump_lists.bend as Li
 import ./lanes_jump_fine.bend as Fi
 import ./lanes_jump_late.bend as Lt
 import ./lanes_jump_held.bend as H
+import ./lanes_jump_pass.bend as Pa
 
 # All, apart at one task
 # ----------------------
@@ -241,6 +242,34 @@ def values(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss: J.Saids(
   o: Open(bs, s, xs, At(own, l, c, es), ys, ss, ck), a: J.Jump.asks(J.Jump.values{own, l, c, v, es}, bs, S.Tasks.at(xs, At(own, l, c, es), ys), ss)) -> J.Becomes(bs, s, xs, At(own, l, Ss.Give.call(v, T.Call.frames(c)), es), ys, ss, ck):
   ((k, w), (r, n)) = o
   close(bs, s, xs, At(own, l, Ss.Give.call(v, T.Call.frames(c)), es), ys, ss, ck, (Fi.values(bs, s, own, l, c, v, es, k, a), real.give(own, bs, s, T.Call.frames(c), v, w)), r, nice.call(xs, own, l, c, Ss.Give.call(v, T.Call.frames(c)), es, ys, ss, ck, n))
+
+# a call goes over into another one
+def passes.with(+bs: T.Blocks(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: J.Entries(), k: T.Task.fine(bs, s, At(own, l, c, es)), w: Of.Own.real(bs, s, own), +a: {Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, +n: {J.Call.gives(c) == False{} : Bool},
+  g: {Ss.Call.is_good(d) == True{} : Bool}, h: Pa.Kept(own, bs, s, c, d)) -> Ok(bs, s, At(own, l, d, es)):
+  (+b, r) = h
+  (Pa.fine(bs, s, own, l, c, d, es, k, a, b, n, g), (w, r))
+
+def passes.close(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss: J.Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: J.Entries(), o: Open(bs, s, xs, At(own, l, c, es), ys, ss, ck),
+  +a: {Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, +n: {J.Call.gives(c) == False{} : Bool}, +g: {Ss.Call.is_good(d) == True{} : Bool}, t: J.Rt.there(bs),
+  f: Gc.Alt({T.Call.frames(d) == T.Call.frames(c) : Ph.Fs()}, Hp.Ex(Bool, t => Hp.Ex(Fl.Val, v => {T.Call.frames(d) == Con{Pa.Rest(t, v), T.Call.frames(c)} : Ph.Fs()})))) -> J.Becomes(bs, s, xs, At(own, l, d, es), ys, ss, ck):
+  ((k, (w, w2)), (r, m)) = o
+  close(bs, s, xs, At(own, l, d, es), ys, ss, ck, passes.with(bs, s, own, l, c, d, es, k, w, a, n, g, Pa.kept(own, bs, s, c, d, t, w2, f)), r, nice.call(xs, own, l, c, d, es, ys, ss, ck, m))
+
+def passes.if(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss: J.Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: J.Entries(), o: Open(bs, s, xs, At(own, l, c, es), ys, ss, ck),
+  +a: {Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, +n: {J.Call.gives(c) == False{} : Bool}, +g: {Ss.Call.is_good(d) == True{} : Bool}, t: J.Rt.there(bs), f: Pa.Fits(T.Call.frames(c), d)) -> J.Becomes(bs, s, xs, At(own, l, d, es), ys, ss, ck):
+  match f:
+    case Inl{Tuple{+v, +e}}:
+      +e2 = {Equal.sym(Ss.Call, d, Ss.Give.call(v, T.Call.frames(c)), e) : {Ss.Give.call(v, T.Call.frames(c)) == d : Ss.Call}}
+      (%e2 : J.Becomes(bs, s, xs, At(own, l, _, es), ys, ss, ck);
+        values(bs, s, xs, ys, ss, ck, own, l, c, v, es, o, (Equal.trans(Fl.Step, Ss.Call.step(bs, c), Ss.Call.step(bs, Ss.Give.call(v, T.Call.frames(c))), Fl.Step.ret(bs, v, T.Call.frames(c)), (%e : {Ss.Call.step(bs, c) == Ss.Call.step(bs, _) : Fl.Step}; a), C.give.step(bs, v, T.Call.frames(c))),
+          (n, (%e : {Ss.Call.is_good(_) == True{} : Bool}; g)))))
+    case Inr{f}:
+      passes.close(bs, s, xs, ys, ss, ck, own, l, c, d, es, o, a, n, g, t, f)
+
+def passes(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss: J.Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: J.Entries(),
+  o: Open(bs, s, xs, At(own, l, c, es), ys, ss, ck), a: J.Jump.asks(J.Jump.passes{own, l, c, d, es}, bs, S.Tasks.at(xs, At(own, l, c, es), ys), ss)) -> J.Becomes(bs, s, xs, At(own, l, d, es), ys, ss, ck):
+  (+q, (+h, (+g, t))) = a
+  passes.if(bs, s, xs, ys, ss, ck, own, l, c, d, es, o, q, Pa.gives(c, d, h), g, t, Pa.fits(c, d, h))
 
 def enter.makes(o: T.Offer, +bs: T.Blocks(), +fs: T.Frames(), +d: Ss.Call, +i: Nat, +u: Fl.State, f: G.Fine(bs, o), +h: G.Jump(bs, i, u, Ss.Call.step(bs, T.Offer.enter(o, fs)), d)) -> N.Makes(bs, T.Offer.beside(o), fs, d):
   match o:
@@ -781,6 +810,8 @@ def whole(k: J.Jump, +bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss
       runs(bs, s, xs, ys, ss, ck, own, l, c, d, i, u, es, more, op, a)
     case J.Jump.values{+own, +l, +c, +v, +es}:
       values(bs, s, xs, ys, ss, ck, own, l, c, v, es, op, a)
+    case J.Jump.passes{+own, +l, +c, +d, +es}:
+      passes(bs, s, xs, ys, ss, ck, own, l, c, d, es, op, a)
     case J.Jump.enters{+id, +o, +fs, +l, +d, +i, +u, +es}:
       enters(bs, s, xs, ys, ss, ck, id, o, fs, l, d, i, u, es, op, a)
     case J.Jump.waits{+own, +l, +x, +id, +o, +q, +fs, +d, +i, +u, +es}:
