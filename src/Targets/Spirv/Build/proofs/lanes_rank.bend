@@ -797,3 +797,16 @@ def answered.of(t: N.Turn, +turns: Nat, +a: S.All, +most: Nat, +o: Nat, +ta: T.R
 def answered(+t: N.Turn, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +q: Nat, +u: Mm.Buffers, +n: Nat, h: Rank(t, turns, a, r, bs, n), w: Answers(t, a, r, bs, q, u), lq: T.Le(q, turns)) -> Rank(t, turns, a, q, u, n):
   (+most, (+o, (+ta, (st, (i, l))))) = h
   answered.of(t, turns, a, most, o, ta, r, bs, q, u, n, st, i, l, w, lq)
+
+def since.of(c: Maybe<&2, Ss.Call>, t: N.Turn, +turns: Nat, +r: Nat, +bs: Mm.Buffers, h: W.Since.call(c, t, turns, r, bs)) -> T.Le(r, turns):
+  match c t:
+    case None{} N.Turn{_, _, _, _, _, _}:
+      %Equal.sym(Nat, r, 0n, h) : T.Le(_, turns)
+      K.le.of_zero(turns)
+    case Some{+d} N.Turn{+g, _, _, _, _, _}:
+      ((_, l), _) = h
+      l
+
+# FACT: Since says so of the turns that are left
+def since(+t: N.Turn, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, h: W.Since(t, turns, a, r, bs)) -> T.Le(r, turns):
+  since.of(W.First.call(N.All.tasks(a)), t, turns, r, bs, h)
