@@ -1,7 +1,7 @@
 # A right main with its user
 # ==========================
 #
-# session runs a machine X that is a main alone with its user: he gives the input and the responses, and no value for a call. LEMMA run: when X is a right main
+# Te.session (top_exact.bend) runs a machine X that is a main alone with its user: he gives the input and the responses, and no value for a call. LEMMA run: when X is a right main
 # (Role.goes of ../role.bend), each request that the user has seen is the next one of the book (Asked), and an end is a trace of the book, or X gave up when each
 # request had its response. When X is due, n steps are enough for the end (P5). The use: X is the pair of nest.bend.
 
@@ -21,6 +21,7 @@ import ../nest.bend as N
 import ../../Wasm/Model/host.bend as Wh
 import ./link/message.bend as Me
 import ./right_facts.bend as Rf
+import ./top_exact.bend as Te
 
 def Bs() -> Data:
   List<&2, T.Bytes()>
@@ -34,70 +35,36 @@ def Row() -> Data:
 def Cat(xs: Bs(), ys: Bs()) -> Bs():
   List.append(&2, T.Bytes(), xs, ys)
 
-# The session
-# -----------
-
-# qs: the requests until then
-type Run is Data:
-  Run.end{qs: Bs(), o: Oc.Outcome}
-  # n steps are not enough
-  Run.short{qs: Bs()}
-  # a message with a note or a wait, one that has no meaning, or a forbidden write
-  Run.other{}
-
-def asked(~X: Data, q: MB(), rs: Bs(), qs: Bs(), more: Row() -> Bs() -> Bs() -> Run) -> Run:
-  match q rs:
-    case Some{q} Con{r, rest}: more([Ro.Say.response{r}])(rest)(Cat(qs, [q]))
-    case Some{q} Nil{}: Run.end{Cat(qs, [q]), Oc.Outcome.yield{Nil{}}}
-    case None{} _: Run.other{}
-
-def heard(~X: Data, ~read: X -> Nat -> Nat -> MB(), w: Maybe<&2, Ro.Tell>, x: X, rs: Bs(), qs: Bs(), more: Row() -> Bs() -> Bs() -> Run) -> Run:
-  match w:
-    case Some{Ro.Tell{_, Nil{}, Ro.Last.ask{Ro.Spot{a, n}}}}: asked(~X, read(x)(a)(n), rs, qs, more)
-    case Some{Ro.Tell{_, Nil{}, Ro.Last.go{}}}: more(Nil{})(rs)(qs)
-    case _: Run.other{}
-
-def pulse(~X: Data, ~read: X -> Nat -> Nat -> MB(), m: Maybe<&2, H.Pulse<X>>, rs: Bs(), qs: Bs(), more: X -> Row() -> Bs() -> Bs() -> Run) -> Run:
-  match m:
-    case Some{H.Pulse.reply{+x, bs}}: heard(~X, ~read, Rd.Tell.read(bs), x, rs, qs, more(x))
-    case Some{H.Pulse.end{_, o}}: Run.end{qs, o}
-    case None{}: Run.other{}
-
-def session(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, n: Nat, +f: Nat, x: X, row: Row(), rs: Bs(), qs: Bs()) -> Run:
-  match n:
-    case 0n: Run.short{qs}
-    case 1n+m: pulse(~X, ~read, drive(N.Live.none())(False{})(f)(x)(Ro.Says.bytes(row)), rs, qs, y => row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs))
-
 # More steps
 # ----------
 
-def is_end(x: Run) -> Bool:
+def is_end(x: Te.Run) -> Bool:
   match x:
-    case Run.end{_, _}: True{}
+    case Te.Run.end{_, _}: True{}
     case _: False{}
 
-def Ends(x: Run) -> Data:
+def Ends(x: Te.Run) -> Data:
   {is_end(x) == True{} : Bool}
 
 def More(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, +n: Nat, +k: Nat, +f: Nat) -> Type:
-  @+y: X -> @+row: Row() -> @+rs: Bs() -> @+qs: Bs() -> Ends(session(~X, ~read, ~drive, n, f, y, row, rs, qs)) ->
-    {session(~X, ~read, ~drive, Nat.add(n, k), f, y, row, rs, qs) == session(~X, ~read, ~drive, n, f, y, row, rs, qs) : Run}
+  @+y: X -> @+row: Row() -> @+rs: Bs() -> @+qs: Bs() -> Ends(Te.session(~X, ~read, ~drive, n, f, y, row, rs, qs)) ->
+    {Te.session(~X, ~read, ~drive, Nat.add(n, k), f, y, row, rs, qs) == Te.session(~X, ~read, ~drive, n, f, y, row, rs, qs) : Te.Run}
 
-def Same(-a: Run, -b: Run) -> Type:
-  Ends(a) -> {b == a : Run}
+def Same(-a: Te.Run, -b: Te.Run) -> Type:
+  Ends(a) -> {b == a : Te.Run}
 
-def Go(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, +n: Nat, +f: Nat, +y: X) -> Row() -> Bs() -> Bs() -> Run:
-  row => rs => qs => session(~X, ~read, ~drive, n, f, y, row, rs, qs)
+def Go(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, +n: Nat, +f: Nat, +y: X) -> Row() -> Bs() -> Bs() -> Te.Run:
+  row => rs => qs => Te.session(~X, ~read, ~drive, n, f, y, row, rs, qs)
 
 def asked.stays(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, +n: Nat, +k: Nat, +f: Nat, +y: X, q: MB(), rs: Bs(), +qs: Bs(), ih: More(~X, ~read, ~drive, n, k, f)) ->
-  Same(asked(~X, q, rs, qs, Go(~X, ~read, ~drive, n, f, y)), asked(~X, q, rs, qs, Go(~X, ~read, ~drive, Nat.add(n, k), f, y))):
+  Same(Te.asked(q, rs, qs, Go(~X, ~read, ~drive, n, f, y)), Te.asked(q, rs, qs, Go(~X, ~read, ~drive, Nat.add(n, k), f, y))):
   match q rs:
     case Some{+r} Con{+x, +rest}: h => ih(y)([Ro.Say.response{x}])(rest)(Cat(qs, [r]))(h)
     case Some{_} Nil{}: h => {==}
     case None{} _: h => {==}
 
 def heard.stays(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, +n: Nat, +k: Nat, +f: Nat, w: Maybe<&2, Ro.Tell>, +y: X, +rs: Bs(), +qs: Bs(), ih: More(~X, ~read, ~drive, n, k, f)) ->
-  Same(heard(~X, ~read, w, y, rs, qs, Go(~X, ~read, ~drive, n, f, y)), heard(~X, ~read, w, y, rs, qs, Go(~X, ~read, ~drive, Nat.add(n, k), f, y))):
+  Same(Te.heard(~X, ~read, w, y, rs, qs, Go(~X, ~read, ~drive, n, f, y)), Te.heard(~X, ~read, w, y, rs, qs, Go(~X, ~read, ~drive, Nat.add(n, k), f, y))):
   match w:
     case Some{Ro.Tell{_, Nil{}, Ro.Last.ask{Ro.Spot{+a, +m}}}}: asked.stays(~X, ~read, ~drive, n, k, f, y, read(y)(a)(m), rs, qs, ih)
     case Some{Ro.Tell{_, Nil{}, Ro.Last.go{}}}: h => ih(y)(Nil{})(rs)(qs)(h)
@@ -106,17 +73,17 @@ def heard.stays(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool
     case None{}: h => {==}
 
 def pulse.stays(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, +n: Nat, +k: Nat, +f: Nat, m: Maybe<&2, H.Pulse<X>>, +rs: Bs(), +qs: Bs(), ih: More(~X, ~read, ~drive, n, k, f)) ->
-  Same(pulse(~X, ~read, m, rs, qs, y => Go(~X, ~read, ~drive, n, f, y)), pulse(~X, ~read, m, rs, qs, y => Go(~X, ~read, ~drive, Nat.add(n, k), f, y))):
+  Same(Te.pulse(~X, ~read, m, rs, qs, y => Go(~X, ~read, ~drive, n, f, y)), Te.pulse(~X, ~read, m, rs, qs, y => Go(~X, ~read, ~drive, Nat.add(n, k), f, y))):
   match m:
     case Some{H.Pulse.reply{+y, +bs}}: heard.stays(~X, ~read, ~drive, n, k, f, Rd.Tell.read(bs), y, rs, qs, ih)
     case Some{H.Pulse.end{_, _}}: h => {==}
     case None{}: h => {==}
 
 # LEMMA: a session that ended does so with more steps
-def session.stays(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, n: Nat, +k: Nat, +f: Nat, +x: X, +row: Row(), +rs: Bs(), +qs: Bs(), h: Ends(session(~X, ~read, ~drive, n, f, x, row, rs, qs))) ->
-  {session(~X, ~read, ~drive, Nat.add(n, k), f, x, row, rs, qs) == session(~X, ~read, ~drive, n, f, x, row, rs, qs) : Run}:
+def session.stays(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, n: Nat, +k: Nat, +f: Nat, +x: X, +row: Row(), +rs: Bs(), +qs: Bs(), h: Ends(Te.session(~X, ~read, ~drive, n, f, x, row, rs, qs))) ->
+  {Te.session(~X, ~read, ~drive, Nat.add(n, k), f, x, row, rs, qs) == Te.session(~X, ~read, ~drive, n, f, x, row, rs, qs) : Te.Run}:
   match n:
-    case 0n: K.ff({session(~X, ~read, ~drive, k, f, x, row, rs, qs) == Run.short{qs} : Run}, h)
+    case 0n: K.ff({Te.session(~X, ~read, ~drive, k, f, x, row, rs, qs) == Te.Run.short{qs} : Te.Run}, h)
     case 1n+(+m): pulse.stays(~X, ~read, ~drive, m, k, f, drive(N.Live.none())(False{})(f)(x)(Ro.Says.bytes(row)), rs, qs, +y => +row => +rs => +qs => g => session.stays(~X, ~read, ~drive, m, k, f, y, row, rs, qs, g))(h)
 
 # What it gives
@@ -130,11 +97,11 @@ def Fate(+p: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +due: Bool, +qs: Bs(), o: Oc.O
     case Oc.Outcome.yield{_}: Rf.Gives(p, i, rs, Sn.Session.Trace.yield{qs})
     case _: Rf.Yes(Nat.is_le(Rf.Len(qs), Rf.Len(rs)))
 
-def Told(+p: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +due: Bool, x: Run) -> Type:
+def Told(+p: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +due: Bool, x: Te.Run) -> Type:
   match x:
-    case Run.end{+qs, o}: Rf.Asked(p, i, rs, qs) & Rf.Yes(Nat.is_le(Rf.Len(qs), 1n+Rf.Len(rs))) & Fate(p, i, rs, due, qs, o)
-    case Run.short{+qs}: Rf.Asked(p, i, rs, qs) & Rf.Yes(Nat.is_le(Rf.Len(qs), Rf.Len(rs))) & {due == False{} : Bool}
-    case Run.other{}: Unit
+    case Te.Run.end{+qs, o}: Rf.Asked(p, i, rs, qs) & Rf.Yes(Nat.is_le(Rf.Len(qs), 1n+Rf.Len(rs))) & Fate(p, i, rs, due, qs, o)
+    case Te.Run.short{+qs}: Rf.Asked(p, i, rs, qs) & Rf.Yes(Nat.is_le(Rf.Len(qs), Rf.Len(rs))) & {due == False{} : Bool}
+    case Te.Run.other{}: Unit
 
 # Lists
 # -----
@@ -303,13 +270,13 @@ def Before(+f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due:
 def Claim(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +m: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names) -> Type:
   @+y: X -> @+t: Ro.Talk -> @+row: Row() -> @+got: Ro.Blocks() -> @+sent: Ro.Blocks() -> @+lent: List<&2, Ro.Spot> -> @+rest: Bs() -> @+qs: Bs() -> @+old: Bs() -> @+cs: List<&2, Ro.Claim> ->
     Before(f, q, p, i, all, due, fuel, long, most, ns, t, row, got, sent, lent, rest, qs, old, cs) -> Ro.Claims.hold(Ro.Run{q, p, i, all}, cs) -> Rf.Asked(p, i, all, qs) -> Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, m, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, y, t) ->
-    Told(p, i, all, due, session(~X, ~read, ~drive, m, f, y, row, rest, qs))
+    Told(p, i, all, due, Te.session(~X, ~read, ~drive, m, f, y, row, rest, qs))
 
 # a request
 def step.ask(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +m: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, +y: X, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, rest: Bs(), +qs: Bs(), +old: Bs(), +r: T.Bytes(),
   +fed: Fed(due, f, fuel, long, rest), +sp: Split(all, old, rest, qs), a: Rf.Asked(p, i, all, qs), +g: Next(p, i, all, qs, r), ih: Claim(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns),
   h: Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, m, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, y, Ro.Talk{got, sent, lent, Ro.Wait.response{}, Nil{}, Nil{}, rest, Cat(qs, [r])})) ->
-  Told(p, i, all, due, asked(~X, Some{r}, rest, qs, row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
+  Told(p, i, all, due, Te.asked(Some{r}, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
   match rest:
     case Nil{}: (asked.more(p, i, all, qs, r, a, g), ((%Equal.sym(Nat, Rf.Len(Cat(qs, [r])), 1n+Rf.Len(qs), len.more(qs, r)) : Rf.Yes(Nat.is_le(_, 1n+Rf.Len(all))); split.le(all, old, Nil{}, qs, sp)), split.last(p, i, all, old, qs, r, sp, g)))
     case Con{+x, +xs}:
@@ -319,7 +286,7 @@ def step.ask(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool ->
 def step.last(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +m: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, last: Ro.Last, +es: List<&2, Ro.Entry>, +y: X, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +rest: Bs(), +qs: Bs(), +old: Bs(),
   +fed: Fed(due, f, fuel, long, rest), +sp: Split(all, old, rest, qs), a: Rf.Asked(p, i, all, qs), ih: Claim(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns),
   h: Ro.Last.is_right(~X, ~read, last, Ro.Run{q, p, i, all}, True{}, y, U(got, sent, lent, rest, qs), v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, m, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, y, v))) ->
-  Told(p, i, all, due, heard(~X, ~read, Some{Ro.Tell{es, Nil{}, last}}, y, rest, qs, row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
+  Told(p, i, all, due, Te.heard(~X, ~read, Some{Ro.Tell{es, Nil{}, last}}, y, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
   match last:
     case Ro.Last.go{}:
       ih(y)(U(got, sent, lent, rest, qs))(Nil{})(got)(sent)(lent)(rest)(qs)(old)(Nil{})(({==}, ({==}, (fed.go(due, f, fuel, long, rest, fed), (fed, sp)))))(Unit{})(a)(h)
@@ -329,21 +296,21 @@ def step.last(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -
       (+us, h3) = h2
       (+er, h4) = h3
       (+eg, h5) = h4
-      %Equal.sym(MB(), read(y)(at)(n), Some{r}, er) : Told(p, i, all, due, asked(~X, _, rest, qs, row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs)))
+      %Equal.sym(MB(), read(y)(at)(n), Some{r}, er) : Told(p, i, all, due, Te.asked(_, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs)))
       step.ask(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns, y, got, sent, lent, rest, qs, old, r, fed, sp, a, (us, eg), ih, h5)
     case Ro.Last.wait{_}: Unit{}
 
 def step.sent(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +m: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, s: Ro.Sent, +last: Ro.Last, +es: List<&2, Ro.Entry>, +y: X, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +rest: Bs(), +qs: Bs(), +old: Bs(),
   +fed: Fed(due, f, fuel, long, rest), +sp: Split(all, old, rest, qs), a: Rf.Asked(p, i, all, qs), ih: Claim(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns),
   h: Ro.Sent.next(U(got, sent, lent, rest, qs), s, u => Ro.Last.is_right(~X, ~read, last, Ro.Run{q, p, i, all}, True{}, y, u, v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, m, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, y, v)))) ->
-  Told(p, i, all, due, heard(~X, ~read, Some{Ro.Tell{es, Nil{}, last}}, y, rest, qs, row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
+  Told(p, i, all, due, Te.heard(~X, ~read, Some{Ro.Tell{es, Nil{}, last}}, y, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
   match s:
     case Ro.Sent{+now, +lent2}: step.last(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns, last, es, y, got, now, lent2, rest, qs, old, fed, sp, a, ih, h)
 
 def step.tell(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +m: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, w: Ro.Tell, +y: X, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +rest: Bs(), +qs: Bs(), +old: Bs(),
   +fed: Fed(due, f, fuel, long, rest), +sp: Split(all, old, rest, qs), a: Rf.Asked(p, i, all, qs), ih: Claim(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns),
   h: Ro.Tell.is_right(~X, ~read, w, Ro.Run{q, p, i, all}, True{}, ns, y, U(got, sent, lent, rest, qs), v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, m, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, y, v))) ->
-  Told(p, i, all, due, heard(~X, ~read, Some{w}, y, rest, qs, row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
+  Told(p, i, all, due, Te.heard(~X, ~read, Some{w}, y, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
   match w:
     case Ro.Tell{+es, Nil{}, +last}:
       (+s, h1) = h
@@ -371,7 +338,7 @@ def fate(o: Oc.Outcome, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +
 def step.pulse(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +m: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, mx: Maybe<&2, H.Pulse<X>>, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +rest: Bs(), +qs: Bs(), +old: Bs(),
   +fed: Fed(due, f, fuel, long, rest), +sp: Split(all, old, rest, qs), a: Rf.Asked(p, i, all, qs), ih: Claim(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns),
   h: Ro.Pulse.is_right(~X, ~read, mx, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, U(got, sent, lent, rest, qs), y => v => Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, m, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, y, v))) ->
-  Told(p, i, all, due, pulse(~X, ~read, mx, rest, qs, y => row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
+  Told(p, i, all, due, Te.pulse(~X, ~read, mx, rest, qs, y => row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs))):
   match mx:
     case None{}: Unit{}
     case Some{H.Pulse.end{_, +o}}: (a, (K.le.succ(Rf.Len(qs), Rf.Len(all), split.le(all, old, rest, qs, sp)), fate(o, q, p, i, all, due, got, sent, lent, rest, qs, split.le(all, old, rest, qs, sp), h)))
@@ -379,8 +346,8 @@ def step.pulse(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool 
       (+w, h1) = h
       (+e, h2) = h1
       (_, h3) = h2
-      %Equal.sym(T.Bytes(), bs, Ro.Tell.bytes(w), e) : Told(p, i, all, due, heard(~X, ~read, Rd.Tell.read(_), y, rest, qs, row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs)))
-      %Equal.sym(Maybe<&2, Ro.Tell>, Rd.Tell.read(Ro.Tell.bytes(w)), Some{w}, Me.tell.back(w)) : Told(p, i, all, due, heard(~X, ~read, _, y, rest, qs, row => rs => qs => session(~X, ~read, ~drive, m, f, y, row, rs, qs)))
+      %Equal.sym(T.Bytes(), bs, Ro.Tell.bytes(w), e) : Told(p, i, all, due, Te.heard(~X, ~read, Rd.Tell.read(_), y, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs)))
+      %Equal.sym(Maybe<&2, Ro.Tell>, Rd.Tell.read(Ro.Tell.bytes(w)), Some{w}, Me.tell.back(w)) : Told(p, i, all, due, Te.heard(~X, ~read, _, y, rest, qs, row => rs => qs => Te.session(~X, ~read, ~drive, m, f, y, row, rs, qs)))
       step.tell(~X, ~read, ~drive, ~gives, ~takes, m, f, q, p, i, all, due, fuel, long, most, ns, w, y, got, sent, lent, rest, qs, old, fed, sp, a, ih, h3)
 
 def mapped.fair(takes: R.Reach) -> Ro.Mapped.is_fair(takes, False{}):
@@ -397,7 +364,7 @@ def late(+t: Ro.Talk, due: Bool, +o: {Ro.Talk.is_over(t) == False{} : Bool}, +fu
 # LEMMA
 def run(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, n: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, +x: X, +t: Ro.Talk, +row: Row(), +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +rest: Bs(), +qs: Bs(), +old: Bs(), +cs: List<&2, Ro.Claim>,
   b: Before(f, q, p, i, all, due, fuel, long, most, ns, t, row, got, sent, lent, rest, qs, old, cs), hc: Ro.Claims.hold(Ro.Run{q, p, i, all}, cs), a: Rf.Asked(p, i, all, qs), h: Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Ro.Run{q, p, i, all}, True{}, Ro.Due{due, fuel, long, most}, ns, x, t)) ->
-  Told(p, i, all, due, session(~X, ~read, ~drive, n, f, x, row, rest, qs)):
+  Told(p, i, all, due, Te.session(~X, ~read, ~drive, n, f, x, row, rest, qs)):
   match n:
     case 0n:
       (+he, b1) = b
@@ -423,7 +390,7 @@ def row.first(+i: T.Bytes()) -> Row():
 # LAW: a right main that is not due
 def user.safe(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +n: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +ns: B.Names, +x: X,
   h: Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Ro.Run{q, p, i, all}, True{}, Ro.Due{False{}, 0n, 0n, 0n}, ns, x, Ro.Talk.new(True{}, all))) ->
-  Told(p, i, all, False{}, session(~X, ~read, ~drive, n, f, x, row.first(i), all, Nil{})):
+  Told(p, i, all, False{}, Te.session(~X, ~read, ~drive, n, f, x, row.first(i), all, Nil{})):
   run(~X, ~read, ~drive, ~gives, ~takes, n, f, q, p, i, all, False{}, 0n, 0n, 0n, ns, x, Ro.Talk.new(True{}, all), row.first(i), Nil{}, Nil{}, Nil{}, all, Nil{}, Nil{}, [Ro.Claim.input{i}],
     ({==}, ({==}, (Unit{}, (Unit{}, ({==}, {==}))))), ({==}, Unit{}), asked.none(p, i, all), h)
 
@@ -463,7 +430,7 @@ def long.rest(+i: T.Bytes(), +rs: Bs()) -> Rf.Yes(Nat.is_le(Sum(rs), Long(i, rs)
 # LAW: and one that is due, with a fuel for the rows of the user, comes to an end
 def user.ends(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, +n: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +fuel: Nat, +most: Nat, +ns: B.Names, +x: X, +l: Rf.Yes(Nat.is_le(fuel, f)),
   h: Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Ro.Run{q, p, i, all}, True{}, Ro.Due{True{}, fuel, Long(i, all), most}, ns, x, Ro.Talk.new(True{}, all))) ->
-  Told(p, i, all, True{}, session(~X, ~read, ~drive, n, f, x, row.first(i), all, Nil{})):
+  Told(p, i, all, True{}, Te.session(~X, ~read, ~drive, n, f, x, row.first(i), all, Nil{})):
   run(~X, ~read, ~drive, ~gives, ~takes, n, f, q, p, i, all, True{}, fuel, Long(i, all), most, ns, x, Ro.Talk.new(True{}, all), row.first(i), Nil{}, Nil{}, Nil{}, all, Nil{}, Nil{}, [Ro.Claim.input{i}],
     ({==}, ({==}, (fits(f, fuel, Long(i, all), row.first(i), l, long.first(i, all)), ((fits(f, fuel, Long(i, all), Nil{}, l, long.go(i, all)), all.fit(all, f, fuel, Long(i, all), l, long.rest(i, all))), ({==}, {==}))))), ({==}, Unit{}), asked.none(p, i, all), h)
 
@@ -481,14 +448,14 @@ def two.drive(live: H.Live, mapped: Bool, f: Nat, x: Two(), bs: T.Bytes()) -> Ma
 
 def two.safe(+n: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +ns: B.Names, +x: Two(),
   h: Ro.Role.goes(~Two(), ~two.read, ~two.drive, ~R.Reach.never{}, ~R.Reach.always{}, n, Ro.Run{q, p, i, all}, True{}, Ro.Due{False{}, 0n, 0n, 0n}, ns, x, Ro.Talk.new(True{}, all))) ->
-  Told(p, i, all, False{}, session(~Two(), ~two.read, ~two.drive, n, f, x, row.first(i), all, Nil{})):
+  Told(p, i, all, False{}, Te.session(~Two(), ~two.read, ~two.drive, n, f, x, row.first(i), all, Nil{})):
   user.safe(~Two(), ~two.read, ~two.drive, ~R.Reach.never{}, ~R.Reach.always{}, n, f, q, p, i, all, ns, x, h)
 
 def two.ends(+n: Nat, +f: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +all: Bs(), +fuel: Nat, +most: Nat, +ns: B.Names, +x: Two(), +l: Rf.Yes(Nat.is_le(fuel, f)),
   h: Ro.Role.goes(~Two(), ~two.read, ~two.drive, ~R.Reach.never{}, ~R.Reach.always{}, n, Ro.Run{q, p, i, all}, True{}, Ro.Due{True{}, fuel, Long(i, all), most}, ns, x, Ro.Talk.new(True{}, all))) ->
-  Told(p, i, all, True{}, session(~Two(), ~two.read, ~two.drive, n, f, x, row.first(i), all, Nil{})):
+  Told(p, i, all, True{}, Te.session(~Two(), ~two.read, ~two.drive, n, f, x, row.first(i), all, Nil{})):
   user.ends(~Two(), ~two.read, ~two.drive, ~R.Reach.never{}, ~R.Reach.always{}, n, f, q, p, i, all, fuel, most, ns, x, l, h)
 
-def two.stays(+n: Nat, +k: Nat, +f: Nat, +x: Two(), +row: Row(), +rs: Bs(), +qs: Bs(), h: Ends(session(~Two(), ~two.read, ~two.drive, n, f, x, row, rs, qs))) ->
-  {session(~Two(), ~two.read, ~two.drive, Nat.add(n, k), f, x, row, rs, qs) == session(~Two(), ~two.read, ~two.drive, n, f, x, row, rs, qs) : Run}:
+def two.stays(+n: Nat, +k: Nat, +f: Nat, +x: Two(), +row: Row(), +rs: Bs(), +qs: Bs(), h: Ends(Te.session(~Two(), ~two.read, ~two.drive, n, f, x, row, rs, qs))) ->
+  {Te.session(~Two(), ~two.read, ~two.drive, Nat.add(n, k), f, x, row, rs, qs) == Te.session(~Two(), ~two.read, ~two.drive, n, f, x, row, rs, qs) : Te.Run}:
   session.stays(~Two(), ~two.read, ~two.drive, n, k, f, x, row, rs, qs, h)

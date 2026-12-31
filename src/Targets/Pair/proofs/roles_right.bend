@@ -132,30 +132,30 @@ def low(+src: Rup.Source, +main: Bool, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes()
   (+n => +max => +oks => l => u => Rp.goes.plain(n, Ro.Run{q, p, i, rs}, main, False{}, 0n, 0n, 0n, Na.Prog.names(q), Rr.First(src, max, oks), Ro.Talk.new(main, rs), a(i)(rs)(n)(max)(fits(max, l, u))(oks)),
     +us => +tr => +max => g => l => u => ends.plain(src, main, q, p, i, rs, max, b(i)(rs)(us)(tr)(max)(fits(max, l, u))(g)))
 
+# The facts for any program q: with the program of the book in each type the compiler needs much memory
+
 # FACT
-def wasm.main.of(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +a: T.Bytes(),
-  h: Made(Ma.Prog.main(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), M.Book.prog(n, ds)), a), lw: Sp.Main.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(True{}, a, M.Book.prog(n, ds), p):
+def wasm.main.of(+q: Fs.Prog, +p: T.Bytes(), +ok: {Fs.Prog.is_ok(q) == True{} : Bool}, gd: V.T(Ck.Apart(q)) -> Sp.Run.good(~Wt.limits(), Ro.Run{q, p, Nil{}, Nil{}}), +a: T.Bytes(),
+  h: Made(Ma.Prog.main(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), q), a), lw: Sp.Main.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(True{}, a, q, p):
   (+src, h1) = h
   (+e, +made) = h1
-  +q = {M.Book.prog(n, ds) : Fs.Prog}
-  Rr.right(~Na.Prog.names, src, Vm.Depths(~Wt.limits(), q), a, Vr.main.wasm(q, ok(n, p, ds, read, few), src, e), made, True{}, q, p,
-    +i => +rs => low(src, True{}, q, p, i, rs, lw(src)(q)(p)(good(n, p, ds, read, few, Vr.main.apart(~Wt.layout(), ~Wt.limits(), q, src, e)))(e)))
+  Rr.right(~Na.Prog.names, src, Vm.Depths(~Wt.limits(), q), a, Vr.main.wasm(q, ok, src, e), made, True{}, q, p,
+    +i => +rs => low(src, True{}, q, p, i, rs, lw(src)(q)(p)(gd(Vr.main.apart(~Wt.layout(), ~Wt.limits(), q, src, e)))(e)))
 
 def wasm.main(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +a: T.Bytes(),
   +e: {M.Wasm.main(M.Book.prog(n, ds)) == Some{a} : MB()}, lw: Sp.Main.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(True{}, a, M.Book.prog(n, ds), p):
-  wasm.main.of(n, p, ds, read, few, a, made(Ma.Prog.main(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), M.Book.prog(n, ds)), a, e), lw)
+  wasm.main.of(M.Book.prog(n, ds), p, ok(n, p, ds, read, few), ap => good(n, p, ds, read, few, ap), a, made(Ma.Prog.main(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), M.Book.prog(n, ds)), a, e), lw)
 
-def wasm.helper.of(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +b: T.Bytes(),
-  h: Made(Wo.Prog.worker(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b), lw: Sp.Work.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(False{}, b, M.Book.prog(n, ds), p):
+def wasm.helper.of(+q: Fs.Prog, +p: T.Bytes(), +ok: {Fs.Prog.is_ok(q) == True{} : Bool}, gd: V.T(Ck.Apart(q)) -> Sp.Run.good(~Wt.limits(), Ro.Run{q, p, Nil{}, Nil{}}), +b: T.Bytes(),
+  h: Made(Wo.Prog.worker(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), q), b), lw: Sp.Work.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(False{}, b, q, p):
   (+src, h1) = h
   (+e, +made) = h1
-  +q = {M.Book.prog(n, ds) : Fs.Prog}
-  Rr.right(~Na.Prog.names, src, Vw.Depths(~Wt.limits(), q), b, Vr.worker.wasm(q, ok(n, p, ds, read, few), src, e), made, False{}, q, p,
-    +i => +rs => low(src, False{}, q, p, i, rs, lw(src)(q)(p)(good(n, p, ds, read, few, Vr.worker.apart(~Wt.layout(), ~Wt.limits(), q, src, e)))(e)))
+  Rr.right(~Na.Prog.names, src, Vw.Depths(~Wt.limits(), q), b, Vr.worker.wasm(q, ok, src, e), made, False{}, q, p,
+    +i => +rs => low(src, False{}, q, p, i, rs, lw(src)(q)(p)(gd(Vr.worker.apart(~Wt.layout(), ~Wt.limits(), q, src, e)))(e)))
 
 def wasm.helper(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +b: T.Bytes(),
   +e: {M.Wasm.helper(M.Book.prog(n, ds)) == Some{b} : MB()}, lw: Sp.Work.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(False{}, b, M.Book.prog(n, ds), p):
-  wasm.helper.of(n, p, ds, read, few, b, made(Wo.Prog.worker(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b, e), lw)
+  wasm.helper.of(M.Book.prog(n, ds), p, ok(n, p, ds, read, few), ap => good(n, p, ds, read, few, ap), b, made(Wo.Prog.worker(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b, e), lw)
 
 # From the low language to SPIR-V
 # -------------------------------
@@ -190,14 +190,13 @@ def spirv.low(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: 
 def spirv.fine() -> F.Fine(Sl.Layout.role(St.layout()), Sl.Slots.of(St.layout())):
   (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))), ({==}, ({==}, {==})))
 
-def spirv.helper.of(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +b: T.Bytes(),
-  h: Bound(Wo.Prog.worker(~St.layout(), ~St.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b), lw: Sp.Work.law(~St.layout(), ~St.limits())) -> Spirv.role(b, M.Book.prog(n, ds), p):
+def spirv.helper.of(+q: Fs.Prog, +p: T.Bytes(), +ok: {Fs.Prog.is_ok(q) == True{} : Bool}, gd: V.T(Ck.Apart(q)) -> Sp.Run.good(~Wt.limits(), Ro.Run{q, p, Nil{}, Nil{}}), +b: T.Bytes(),
+  h: Bound(Wo.Prog.worker(~St.layout(), ~St.limits(), ~Pt.pays(), q), b), lw: Sp.Work.law(~St.layout(), ~St.limits())) -> Spirv.role(b, q, p):
   (+src, h1) = h
   (+e, +made) = h1
-  +q = {M.Book.prog(n, ds) : Fs.Prog}
-  Rs.right(~Na.Prog.names, src, Vw.Depths(~St.limits(), q), Sb.Locals.few(), b, Vr.worker(~St.layout(), ~St.limits(), {==}, spirv.fine(), q, ok(n, p, ds, read, few), src, e), made, False{}, q, p,
-    +i => +rs => spirv.low(src, q, p, i, rs, lw(src)(q)(p)(good(n, p, ds, read, few, Vr.worker.apart(~St.layout(), ~St.limits(), q, src, e)))(e)))
+  Rs.right(~Na.Prog.names, src, Vw.Depths(~St.limits(), q), Sb.Locals.few(), b, Vr.worker(~St.layout(), ~St.limits(), {==}, spirv.fine(), q, ok, src, e), made, False{}, q, p,
+    +i => +rs => spirv.low(src, q, p, i, rs, lw(src)(q)(p)(gd(Vr.worker.apart(~St.layout(), ~St.limits(), q, src, e)))(e)))
 
 # FACT
 def spirv.helper() -> Spirv.is_helper():
-  +n => +p => +ds => +read => +few => +b => +e => lw => spirv.helper.of(n, p, ds, read, few, b, bound(Wo.Prog.worker(~St.layout(), ~St.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b, e), lw)
+  +n => +p => +ds => +read => +few => +b => +e => lw => spirv.helper.of(M.Book.prog(n, ds), p, ok(n, p, ds, read, few), ap => good(n, p, ds, read, few, ap), b, bound(Wo.Prog.worker(~St.layout(), ~St.limits(), ~Pt.pays(), M.Book.prog(n, ds)), b, e), lw)

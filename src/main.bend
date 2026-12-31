@@ -192,7 +192,6 @@ import ./front.bend as Front
 import ./Targets/Pair/proofs/right_top.bend as PairRight
 import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
-import ./Targets/Pair/proofs/roles_right.bend as PairRolesRight
 import ./Targets/Pair/proofs/user_right.bend as PairUserRight
 import ./Targets/shared/roles/proofs/work_law.bend as RolesWorkLaw
 import ./Targets/shared/roles/proofs/main_law.bend as RolesMainLaw
