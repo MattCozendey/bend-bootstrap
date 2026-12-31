@@ -2986,9 +2986,8 @@ def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: M
   k: @+at_f: U32 -> Re.Place.at(n, f, at_f) -> De.Code(De.Link.words(Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(o, f, ar))), Re.Nums.at(n, f), Nil{}), m, at_f) -> A) -> A:
   match o h k:
     case Cd.Out{+c0, +t0, +x0} h0 k0:
-      +o1 = {Cd.Out{c0, t0, x0} : Cd.Out}
       (+at_f, (hpl, hcd)) = h0
-      k0(at_f)(hpl)(Ly.codes.plain(f, Re.Nums.at(n, f), m, at_f, Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(o1, f, ar))), no, hcd))
+      k0(at_f)(hpl)(Ly.codes.plain(f, Re.Nums.at(n, f), m, at_f, Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(Cd.Out{c0, t0, x0}, f, ar))), no, hcd))
 
 def code.fst(b1: Cd.Body, +rest: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
   h: Ly.BodiesCode(Con{b1, rest}, n, m, pc)) ->
