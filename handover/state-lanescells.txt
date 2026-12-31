@@ -14,9 +14,12 @@ STATE (2026-12-31, by lanescells)
  The text S is that of bb2cca0a (the file only). All files below are in src/Targets/Spirv/Build/proofs if no folder is named.
  C1 done: lanes_holds.bend (what a word holds), lanes_apart.bend (what one lane writes changes nothing for the others). Statements: handover/c1-statements.txt.
  C6 done for the memory: lanes_pieces.bend (change: a lane changes its memory in free places), lanes_show.bend (Show), lanes_fresh.bend (Nursery.next, Pieces.start), lanes_last.bend (S.Cells.last after a change). Statements: handover/c6-statements.txt.
- C7 done, memory and code: lanes_clean.bend, then lanes_clean_code.bend (Freeze, Clean), lanes_fresh_code.bend (Fresh), lanes_begin.bend (both, to S.Space.at of the piece with no cell).
+ C7 done, memory and code: lanes_clean.bend, then lanes_clean_code.bend (Freeze, Clean), lanes_fresh_code.bend (Fresh), lanes_begin.bend (both, to S.Space.at of the piece with no cell), lanes_again.bend (a later work in the same epoch).
  Tools: Machine/proofs/stores.bend (known words over unknown buffers), rows.bend (law `row`: a code of sets and writes is run by computing it; `ask` for a question). They use lets.bend of lanesboard.
- Real states: lanes_real.bend, lanes_real_code.bend run each main law once on real numbers.
+ Real states: lanes_real.bend, lanes_real_code.bend, lanes_real_more.bend run each main law once on real numbers.
+ X1 (a dispatch keeps the state of all lanes): lanes_now.bend (the state), lanes_main.bend (the statements), lanes_main_proof.bend (X1 from its premises, proven), lanes_close.bend (Close.law, proven).
+  handover/x1-statements.txt: who owes which premise, and the 15 points that do not fit. NEXT: split Lane.law into start, passes and end, when jumps of simspirv, banks of lanesboard and repairs of stop are on one base; then
+  Open.law (W3 and Add of F2). Not done: a real state for lanes_now.bend, so a clause of it may be false.
  OPEN C6: that the code of Show, Nursery.next, Settle and Pieces.start computes the functions of lanes_show.bend and lanes_fresh.bend. stop repairs these four; begin when his commit is joined.
  OPEN C5: not begun. stop has not chosen the way back yet, and asked to wait with it.
  Each file: bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME, a few seconds. tools/check.ts gives no book for them (main.fine~memory): the whole book judges them.
