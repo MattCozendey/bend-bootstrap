@@ -1,0 +1,32 @@
+Track lanesmajor: the proof of the GPU lanes, the collector in registers, second half
+The owner keeps the GPU lanes in this PR. The track stop (session_01S71dGkyjgTTWQmzQwwwE6F, branch wip/stop) wrote the program for many lanes, its state as Bend text and the list of all lemmas (handover/lemmas.txt). READ FIRST: src/Targets/Spirv/Machine/group.bend and src/Targets/Spirv/Build/group.bend whole, then the two texts: T = src/Targets/Spirv/Machine/proofs/together.bend, S = src/Targets/Spirv/Build/proofs/lanes_state.bend, then handover/lemmas.txt whole.
+TASKS: C2, parts d (Room), e (Major when not in a stop), f (Collect with the watched frames), then C3 (a collection in a stop). The first half (a Ins.at, b Slide, c Gather, g arrays) has the track lanesheap: take its statements as premises, and agree with it on the statement of a (Ins.at) in the first minutes.
+
+RULES OF THIS PART
+ Statement first for each lemma, pushed, a few lines to me and to stop (send_message). Then the proof.
+ When a definition of S or T is false or not what a proof can give, tell stop and me with the case: the text changes, not the truth. You do not change S, T or the executed code yourself.
+ If the executed code is wrong for some program or some schedule, that is the most important report.
+ Files of your own beside S or T (or where the thing you prove stands), with a name that says what they prove; import the last one of your files in src/main.bend.
+ Six other sessions prove the other parts at the same time; the names are in handover/lemmas.txt under WHO. Before you prove a fact outside your part, look there who has it, and ask that session.
+ The lanes are not used by the product yet, so no law of today changes. No review sweep, no question to the owner.
+
+STATE 2026-12-31, 14:45 (track lanesmajor): C2 d, e, f and C3 are proven. All files are in src/Compiler/Runtime/proofs.
+ d ROOM: lane_room.bend, room.run. For any place of the nursery, also one that starts in the spare words after its end: after it there is room for the words asked for, or the memory is at its end. No word changes.
+ e MAJOR: lane_majored.bend, major.run (premises There, any end place z) and major.young (outside of a stop the registers and the places of the lane stay).
+ f COLLECT outside of a stop: lane_collected.bend, collect.lane, and lane_asked.bend, collect.among: with the watched frames of the other lanes (lane_reached.bend). Real states: lane_real_collect.bend, lane_real_asked.bend.
+ C3 COLLECT in a stop: lane_stopped.bend, collect.stop. Real state, for each fine layout: lane_real_stop.bend. Its Rt.gather is gather.stop in lane_halted.bend.
+ Also: lane_back (what the end of the collector gives to the caller), lane_reserve (the nursery after it), lane_rooted.
+
+WHAT collect.stop ASKS FOR (who shows Halted must give this)
+ Registers: Reg.old = Reg.from = o, Reg.slide = z, Reg.gaps = gp, Reg.to = Reg.full = 0. The nursery lies inside the old space.
+ Order: base <= o <= start <= hp <= top <= end, o <= z <= top, start and hp <= spare + lim, gp + size(olds) <= top - o.
+ The new and the old cells are two sorted lists that fit (Spots.fit): new in start..hp, old in o..top, and they are apart. The shown cells ks lie outside of o..most.
+ Nothing is asked about the arrays but C.Arrays: also a collection that sweeps the arrays is proven (gather.stop with dn = True, then Td.swept.run).
+ At the end the old space starts at z; the memory is not counted in a stop (Lim.none).
+
+WHAT WAITS
+ The lemmas are about the lanes.bend of wip/stop cfc3a0b58 (Reg.slide; handover/major-slide.patch is the change of Major in it). This branch has the older lanes.bend. So one def is not found here: runtime in lane_real.bend, the guard that
+ says the lemmas and the executed functions are the same. With that file it is found by {==}. When a base has it: merge, check the lane files, then the whole book.
+
+FAULTS FOUND IN THE EXECUTED CODE, all taken by stop
+ handover/show_case.bend: a nursery that starts past its end. Reg.from after a stop. handover/slide_case.bend: Major moved young cells onto live older ones when Reg.from was behind Reg.old.

@@ -2,8 +2,13 @@ THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
   done  Build/proofs/lanes_owner_start.bend: Owner.start in each mode as one law on the state (Law, by starts); 1522 of 1522 defs. End says which way it went, End.sets which variables, End.words which words may change.
         Machine/proofs/near.bend: that each other word stays, as a fact that one can use often (Near, kept); 992. Machine/proofs/owner_wishes.bend: Y.Last with pieces (Wishes and Early in one run); 478
         generators: handover/scripts/gen/mk_owner_wishes.py, mk_lanes_asks.py, mk_lanes_owner_start.py
-  next  the rest of the pass: Group.decide up to Owner.start (Machine/proofs/decides.bend Owner), Work.start of the first lane at its place (it may GIVE offers: Given), Last with Lates and Top. Then the state (simrow's lanes_still.bend and lanes_lane_end.bend)
-  found Decides misses a clause: the variables of Group.start (Fail 0 ..); simrow has it. In Mode.asked the state says nothing of At.many and At.less, which the real Went needs; the supervisor has it.
+        Build/proofs/lanes_owner_pass.bend: the pass from the stage 9 to the end of Owner.start, in each mode (Law, by decides); 2015
+        Machine/proofs/owner_rest.bend: when the board gives nothing, Rest is Last (rests), and a lane that asked the host again is done (waits); 666
+        all judged on wip/lanesbase 2134c381, small books
+  next  RUN: in Mode.many the lane may GIVE offers (Given, X.First of Machine/proofs/takes_text.bend, closed by lanesboard), then Lates and Top (Turn, Ends of decides_text.bend, closed): join them behind lanes_owner_pass.
+        STATE: from Decides to Saved (lanes_lane.bend of wip/simrow). It needs that the clauses of N stay when the words of Lo.End.words change. simrow has such lemmas for the end of a lane (lanes_still*.bend): copy them with
+        other lists of words (Is.host, Is.link). They stand on three clauses that lanescells has to add first.
+  found Decides missed a clause: the variables of Group.start (Fail 0 ..); repaired by simrow (d42c1d5b). In Mode.asked the state says nothing of At.many and At.less, which the real Went needs; the supervisor has it.
 
 Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.
   Machine/proofs/owner_asked.bend  the run of all of Owner.start on 12 words (start); 10994 of 10994 defs
