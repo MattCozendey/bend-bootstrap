@@ -2,8 +2,8 @@
 
 import Base
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/proofs/sim_arm.bend as Me9
@@ -14,8 +14,8 @@ import ../../../../../Shared/proofs/nums.bend as Nu
 import ../../../../../Compiler/Select/proofs/own/sim_seen.bend as SkQ
 import ../../../../../Compiler/Names/proof.bend as Np
 import ../../../../../Shared/shared.bend as Sd
-import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
 import ../../../../../Compiler/Select/proofs/sim_seen.bend as Sk
+import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
 import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 import ./leg_test.bend as LtQ
 
