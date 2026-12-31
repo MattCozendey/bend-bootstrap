@@ -963,7 +963,7 @@ def Space.lay(s: Space) -> Lay:
 def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
   match l s:
     case 0n Space{_, _, _, _, +r, _}:
-      Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(v, 1, 16n, p))))
+      Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, v, 1, 16n, p))))
     case 1n+_ _:
       Words.zero(17n, v, 2)
 

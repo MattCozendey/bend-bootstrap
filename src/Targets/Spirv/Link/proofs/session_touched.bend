@@ -1,4 +1,5 @@
 import Base
+import ./state.bend as St
 import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
@@ -88,7 +89,7 @@ def run.may(+c: Rp.Source, +ds: List<&2, Nat>, +regs: List<&2, Nt.Wd>, +top: Nat
   +hmost_lt = Dp.most.lt65536(m)
   +emost = Dp.most.to_nat(m)
   +elen_regs = {(%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==}) : {Nv.Wds.length(regs) == 8n : Nat}}
-  +hgs_regs = {(%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Li.Le(Nv.Wds.length(_), 8n); {==}) : Li.Le(Nv.Wds.length(regs), 8n)}
+  +hgs_regs = {(%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : St.Regs(_); ({==}, Unit{})) : St.Regs(regs)}
   +hrok = {(%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Bt.AllOk(_, Re.Nums{ps, ls, Nil{}}); Bt.start.regs.ok(Re.Nums{ps, ls, Nil{}})) : Bt.AllOk(regs, Re.Nums{ps, ls, Nil{}})}
   +start = Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs})
   Ss.with.code.fits({Hm.Steps.may(k, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == True{} : Bool}, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
@@ -96,19 +97,19 @@ def run.may(+c: Rp.Source, +ds: List<&2, Nat>, +regs: List<&2, Nt.Wd>, +top: Nat
       Ss.with.boot.run({Hm.Steps.may(k, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == True{} : Bool},
         regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
         Bt.start.boot.run(regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
-          hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
+          (hpl_turn, {==}), elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
           +mb => hcd => Ss.boot.code.extract.go(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n, ps, ls, linked, mb, elinked, hcd)),
         +kb => _ => eoom => before.end(kb, k, start, most, Oc.Outcome.out_of_memory{}, eoom),
         +gs_b => +kb => +mb => _ => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
           +sb1_b = Ss.size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
-          +hpg_le = Ss.boot.pages.le(regs, Re.Nums{ps, ls, Nil{}}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
+          +hpg_le = Ss.boot.pages.le(regs, Re.Nums{ps, ls, Nil{}}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hmost_lt, hinv_b, sb1_b)
           +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
           Ss.with.session({Hm.Steps.may(k, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), Sv.Spirv.most(m)) == True{} : Bool},
             Ss.TurnsBound(rs, fb), k, prog, i, rs, Nil{}, regs, Rt.Start.pages(~Tune.layout()), Sure.Steps(kb, start, most), gs_b, Nil{}, most,
             Ss.run.turns(rs, fb, k, c, ds, top, ps, ls, Nil{}, at_turn, at_alloc, at_run, body_alloc, body_run,
               Nil{}, regs, Rt.Start.pages(~Tune.layout()), True{}, i, Sure.Steps(kb, start, most), mb, gs_b, Nil{}, most,
               hmost_lt, ht24, htop5, hpl_turn, hpl_alloc, hpl_run, hfind_alloc, hfind_run,
-              Ss.prog_env.same3(c, ds, top, ps, ls, Nil{}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3_b, henv),
+              Ss.env.same3(c, ds, top, ps, ls, Nil{}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3_b, henv),
               Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_b, hbl),
               (hinv_b, (r5_b, (Ss.flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2_b), (sb1_b, (Ss.size_most.to.bound(mb, 2, most, hmost_lt, sm2_b), ({==}, hgs_regs)))))),
               hat_b, Lw.exec.pool(rs, c, k)),

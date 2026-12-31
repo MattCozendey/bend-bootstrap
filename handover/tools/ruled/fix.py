@@ -168,7 +168,8 @@ def picked(b: Bool, +a: Nt.Made, +e: {a == Nt.Made.wrong{} : Nt.Made}) -> {Bool.
 SES=open(D+'session.bend').read(); CTR=open(D+'contracts.bend').read()
 def text(s,k): return re.search(r'(?m)^def '+re.escape(k)+r'\([\s\S]*?(?=^(?:def|type|#)|\Z)',s)[0].rstrip()+'\n\n'
 for t in (text(SES,'CallWrong'),text(CTR,'CallMore'),text(SES,'CallTrap')):
-    t=t.replace('Nt.Ins.run(','Ck.Ins.run(nr, ').replace('Hs.Stop(','Hsq.Stop(Host(nr), ').replace('Sure.Steps(','Sure.Steps(Host(nr), ').replace('OpenAllTrue(','Ss.OpenAllTrue(')
+    t=t.replace('Nt.Ins.run(','Ck.Ins.run(nr, ').replace('Hs.Stop(','Hsq.Stop(Host(nr), ').replace('Sure.Steps(','Sure.Steps(Host(nr), ')
+    t=re.sub(r'(?<![\w.])OpenAllTrue\(','Ic.OpenAllTrue(',t)
     INS_HEAD+=re.sub(r'^def (\w+)\(',r'def \1(+nr: Ck.Rule, ',t)
 # evidence of a value under the rule: its name in a def -> the expression and the value
 one=lambda n,e,w,s='ws(st) gs_r(st) pg(st)':(n,'plain(nr, %s, vs, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), %s, %s)'%(e,w,n))

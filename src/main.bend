@@ -208,6 +208,7 @@ import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
 import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
 import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
 import ./Targets/Spirv/Link/proofs/lane_floor.bend as LaneFloor
+import ./Targets/Spirv/Link/proofs/valid_lane.bend as LaneValid
 import ./Targets/Spirv/Link/proofs/ins_hop.bend as LaneHop
 import ./Targets/Spirv/Link/proofs/ins_walk.bend as LaneWalk
 import ./Targets/Spirv/Link/proofs/ins_turns.bend as LaneTurns
@@ -476,6 +477,7 @@ import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
+import ./Targets/Spirv/Build/proofs/lanes_beside.bend as LanesBeside
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

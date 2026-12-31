@@ -16,7 +16,7 @@ import ../checks.bend as Ck
 import ../together.bend as T
 import ../touched.bend as To
 import ../writes.bend as W
-import ../may.bend as My
+import ../may_answer.bend as My
 import ../left.bend as Lf
 import ./model.bend as M
 import ./serve.bend as Sr
@@ -89,13 +89,13 @@ def turn.on(y: Maybe<&2, Me.St>, +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +q
     case Some{Me.St{+ws, +d}} e0 h0:
       (h0, turn.size(vs, m, ws, d, two, e0, z))
 
-def turn(b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +q: M.Rest, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +z: Size(vs, two), +f: Yes(Su.Turn.may(vs, m))) -> Keep(M.Turn(b, vs, m, q), two, j, r):
+def turn(b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +q: M.Rest, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +z: Size(vs, two), +f: Yes(Su.Turn.may(vs, m, q))) -> Keep(M.Turn(b, vs, m, q), two, j, r):
   match b:
     case 0n:
       Unit{}
     case 1n++n:
       turn.on(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m), vs, m, n, q, two, j, r, {==},
-        code(Ma.Turn(), vs, m, two, j, r, p, s, (%z : Yes(My.Touches.may(Maybe.default(&2, U32, _, 0), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m))); f), {==}, {==}), z)
+        code(Ma.Turn(), vs, m, two, j, r, p, s, (%z : Yes(My.Touches.may(Maybe.default(&2, U32, _, 0), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m))); Su.touches(vs, m, q, f)), {==}, {==}), z)
 
 # The host writes control
 # -----------------------
@@ -280,6 +280,13 @@ def grow.if(b: Bool, +y: Maybe<&2, Mm.Buffers>, +two: Word(Nu.n32()), +j: U32, +
 def grow(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), s: Stay(m, two, j, r)) -> Stays(Sv.Spirv.grow(m, a, n, x, most), two, j, r):
   grow.if(U32.is_lt(a, 3), Maybe.map(&2, Mm.Buffer, Mm.Buffers, +b => Sv.Spirv.with_pages(m, a, b, Sv.Spirv.grown(x, Sv.Spirv.pages(b), n, most)), Mm.Buffers.at(m, a)), two, j, r, grow.at(Mm.Buffers.at(m, a), m, a, n, x, most, two, j, r, p, {==}, s))
 
+def granted(b: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), s: Stay(m, two, j, r)) -> Stays(M.Granted.if(b, m, a, n, x, most), two, j, r):
+  match b:
+    case True{}:
+      grow(m, a, n, x, most, two, j, r, p, s)
+    case False{}:
+      control(m, 4, 0, two, j, r, p, {==}, s)
+
 def input.if(ok: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: List<&2, Word(8n)>, +xs: M.Bytes(), +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +qs: M.Bytes(), +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r)) -> Keep(M.Input.if(ok, m, a, n, x, xs, ts, gs, qs), two, j, r):
   match ok:
     case True{}:
@@ -320,7 +327,7 @@ def serve.low(b0: Bool, b1: Bool, b2: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +t
     case True{} True{} False{}:
       ask(Sv.Spirv.said(m, a, n), m, ts, gs, xs, qs, two, j, r, p, s)
     case False{} False{} True{}:
-      next.if(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}, two, j, r, p, grow(m, a, n, Sv.Spirv.answer(gs), most, two, j, r, p, s))
+      next.if(M.Granted(m, a, n, Sv.Spirv.answer(gs), most), M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}, two, j, r, p, granted(M.Has.host(most), m, a, n, Sv.Spirv.answer(gs), most, two, j, r, p, s))
     case True{} False{} True{}:
       Unit{}
     case False{} True{} True{}:
@@ -353,7 +360,7 @@ def over(y: Maybe<&2, Me.St>, +q: M.Rest, +most: U32, +two: Word(Nu.n32()), +j: 
 # Steps
 # -----
 
-def step.word(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +q: M.Rest, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +y: Size(vs, two), +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, +f: Yes(Hm.Run.may(Some{U32{w}}, vs, m))) ->
+def step.word(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +q: M.Rest, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +y: Size(vs, two), +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, +f: Yes(Hm.Run.may(Some{U32{w}}, vs, m, q))) ->
   Keep(M.Step.on(Some{U32{w}}, vs, m, b, q, most), two, j, r):
   match z:
     case True{}:
@@ -363,9 +370,9 @@ def step.word(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +
     case False{}:
       %Equal.sym(M.Cfg, M.Step.on(Some{U32{w}}, vs, m, b, q, most), M.Turn(b, vs, m, q), Tu.another(w, vs, m, b, q, most, e)) : Keep(_, two, j, r)
       turn(b, vs, m, q, two, j, r, p, s, y,
-        (%K.p2.snd({Su.Step.on(Some{U32{w}}, vs, m, b, q, most) == Su.Turn.if(Su.Turn.may(vs, m), M.Turn(b, vs, m, q)) : M.Cfg}, {Hm.Run.may(Some{U32{w}}, vs, m) == Su.Turn.may(vs, m) : Bool}, Hm.another(w, vs, m, b, q, most, e)) : Yes(_); f))
+        (%K.p2.snd({Su.Step.on(Some{U32{w}}, vs, m, b, q, most) == Su.Turn.if(Su.Turn.may(vs, m, q), M.Turn(b, vs, m, q)) : M.Cfg}, {Hm.Run.may(Some{U32{w}}, vs, m, q) == Su.Turn.may(vs, m, q) : Bool}, Hm.another(w, vs, m, b, q, most, e)) : Yes(_); f))
 
-def step.on(x: Maybe<&2, U32>, +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +q: M.Rest, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +y: Size(vs, two), +f: Yes(Hm.Run.may(x, vs, m))) -> Keep(M.Step.on(x, vs, m, b, q, most), two, j, r):
+def step.on(x: Maybe<&2, U32>, +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +q: M.Rest, +most: U32, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +y: Size(vs, two), +f: Yes(Hm.Run.may(x, vs, m, q))) -> Keep(M.Step.on(x, vs, m, b, q, most), two, j, r):
   match x f:
     case None{} _:
       Unit{}

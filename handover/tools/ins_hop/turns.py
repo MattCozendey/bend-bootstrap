@@ -82,9 +82,9 @@ def ends(a: Wk.Aim, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Roun
       ends.trap(ev, vs, v, b, ts, gs, hx, h)
 
 # FACT follows: see the top of the file
-def follows(+nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(),
+def follows(+nf: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(),
   +pe: I.Env.pe(ev, v), +e: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, h: H.Comes(f, us, ev, H.Low(), st, v, gs, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)))) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, b, ts, gs, ev))>:
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, b, ts, gs, ev))>:
   follows.of(nf, ev, hx, us, c, st, vs, v, b, ts, gs, Wk.walk(nf, ev, hm)(f)(us)(c)(st)(Begin(ev, vs, v, b, ts, gs))(pe)(e)(h))
 '''
 o=o.replace('''def reqs.eq(+k: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +ws: Hw.Vs(), +w: Mm.Buffers, +b2: Nat, r: Md.Rest) -> Unit:
@@ -106,7 +106,7 @@ def trap.walk(r: Md.Rest, +j: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b:
       Hw.walk.to(j, I.Env.most(ev), c, {==}, ws, w, {==}, {==}, vs, v, b, ts, gs, I.Env.qs(ev), May.free(j, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), c, {==}, on), hq)
 ''')
 o=o.replace('# FACT follows: see the top','''def follows.of(+nf: Nat, +ev: I.Env, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), h: Wk.Walks(nf, c, us, st, ev, Begin(ev, vs, v, b, ts, gs))) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, b, ts, gs, ev))>:
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, b, ts, gs, ev))>:
   (+oks, (ho, go)) = h
   (oks, (ho, +a => t => ends(a, ev, vs, v, b, ts, gs, hx, go(a)(t))))
 

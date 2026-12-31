@@ -69,7 +69,7 @@ def Got(a: Aim, +ev: I.Env, +mc: I.Mch) -> Data:
       Failed(ev, mc)
 
 def Walks(+nf: Nat, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +mc: I.Mch) -> Type:
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(I.Mch.gs(mc), oks), @+a: Aim -> To(a, H.HopRun(nf, b, us, st, ev, oks), I.Env.fs(ev)) -> Got(a, ev, mc))>
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), I.Mch.gs(mc), oks), @+a: Aim -> To(a, H.HopRun(nf, b, us, st, ev, oks), I.Env.fs(ev)) -> Got(a, ev, mc))>
 
 # Runs with no end
 # ----------------
@@ -224,18 +224,19 @@ def ends.of(w: Nt.Wd, '''+CTX+''', h: H.There(w, '''+CXL+''')) -> Where(w, '''+C
 
 def si.in(+ev: I.Env, +f: Nt.Fn, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +m: Mm.Buffers, h: H.SI(ev, H.Low(), bank, vs, st, m)) -> H.SI(I.Env.at(ev, f), H.Low(), bank, vs, st, m):
   (hi, rest) = h
-  (Al.inv.like(I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), U32.to_nat(I.Env.most(ev)), Nil{}}, vs, H.Cal.saved(H.Low()), bank,
+  (Al.inv.like(I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nil{}}, vs, H.Cal.saved(H.Low()), bank,
     I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), Re.Marks.at(I.Env.ms(ev), f), Al.like.at(I.Env.ms(ev), f), m, hi), rest)
 
 def si.back(+ev: I.Env, +f: Nt.Fn, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +m: Mm.Buffers, h: H.SI(I.Env.at(ev, f), H.Low(), bank, vs, st, m)) -> H.SI(ev, H.Low(), bank, vs, st, m):
   (hi, rest) = h
-  (Al.inv.like(I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), U32.to_nat(I.Env.most(ev)), Nil{}}, vs, H.Cal.saved(H.Low()), bank,
+  (Al.inv.like(I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nil{}}, vs, H.Cal.saved(H.Low()), bank,
     I.Env.ps(ev), I.Env.ls(ev), Re.Marks.at(I.Env.ms(ev), f), I.Env.ms(ev), Al.like.back(I.Env.ms(ev), f), m, hi), rest)
 
 def pe.in(+ev: I.Env, +f: Nt.Fn, +m: Mm.Buffers, h: I.Env.pe(ev, m)) -> I.Env.pe(I.Env.at(ev, f), m):
   (hv, (h8, (h24, (hl, (hk, (hb, (hd, hin))))))) = h
   +bs = Ls.Source.bodies(I.Env.c(ev))
-  (hv, (h8, (h24, (hl, (hk, (Al.bodies.labels.like(bs, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), Re.Marks.at(I.Env.ms(ev), f), hb),
+  +eh = Re.host.at(I.Env.ms(ev), f)
+  ((%eh : {Va.Program.is_valid(_, Rp.Source.program(~Tune.layout(), I.Env.c(ev)), I.Env.ds(ev)) == True{} : Bool}; hv), (h8, (h24, (hl, (hk, (Al.bodies.labels.like(bs, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), Re.Marks.at(I.Env.ms(ev), f), hb),
     (hd, Al.source.like(I.Env.c(ev), f, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), m, hin))))))))
 
 def place.back(g: Nt.Fn, +ev: I.Env, +f: Nt.Fn, +a: U32, h: Re.Place.at(I.Env.n(I.Env.at(ev, f)), g, a)) -> Re.Place.at(I.Env.n(ev), g, a):

@@ -105,10 +105,41 @@ def Ask(q: Maybe<&2, List<&2, Word(8n)>>, +m: Mm.Buffers, r: Rest) -> Cfg:
     case None{} _:
       Cfg.bad{}
 
+# whether there is a host that may give pages. `most` is the most pages that it gives, and a buffer has fewer than 65536. The lanes besides the first one have none: with 65536 or more,
+# the answer to each request for pages is 0, as Asked of ../../group.bend gives it, and no buffer grows
+def Has.host(most: U32) -> Bool:
+  U32.is_lt(most, 65536)
+
+# the most pages of a state of Native: those of the host, or what `most` has past 65536. A lane has a piece of the memory, and Native gives it no more pages than that piece has
+def Max(+most: U32) -> Nat:
+  Bool.pick(Nat, Has.host(most), U32.to_nat(most), U32.to_nat(U32.sub(most, 65536)))
+
+def max.host(+most: U32, h: {Has.host(most) == True{} : Bool}) -> {U32.to_nat(most) == Max(most) : Nat}:
+  %Equal.sym(Bool, Has.host(most), True{}, h) : {U32.to_nat(most) == Bool.pick(Nat, _, U32.to_nat(most), U32.to_nat(U32.sub(most, 65536))) : Nat}
+  {==}
+
+def Granted.if(b: Bool, +m: Mm.Buffers, a: U32, n: U32, x: Maybe<&2, Nat>, most: U32) -> Maybe<&2, Mm.Buffers>:
+  match b:
+    case True{}:
+      Sv.Spirv.grow(m, a, n, x, most)
+    case False{}:
+      Some{Sv.Spirv.with_control(m, 4, 0)}
+
+def Granted(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32) -> Maybe<&2, Mm.Buffers>:
+  Granted.if(Has.host(most), m, a, n, x, most)
+
+def granted.host(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +h: {Has.host(most) == True{} : Bool}) -> {Granted(m, a, n, x, most) == Sv.Spirv.grow(m, a, n, x, most) : Maybe<&2, Mm.Buffers>}:
+  %Equal.sym(Bool, Has.host(most), True{}, h) : {Granted.if(_, m, a, n, x, most) == Sv.Spirv.grow(m, a, n, x, most) : Maybe<&2, Mm.Buffers>}
+  {==}
+
+def granted.none(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +h: {Has.host(most) == False{} : Bool}) -> {Granted(m, a, n, x, most) == Some{Sv.Spirv.with_control(m, 4, 0)} : Maybe<&2, Mm.Buffers>}:
+  %Equal.sym(Bool, Has.host(most), False{}, h) : {Granted.if(_, m, a, n, x, most) == Some{Sv.Spirv.with_control(m, 4, 0)} : Maybe<&2, Mm.Buffers>}
+  {==}
+
 def Pages(m: Mm.Buffers, a: U32, n: U32, r: Rest, most: U32) -> Cfg:
   match r:
     case Rest{ts, +gs, xs, qs}:
-      Next.if(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs})
+      Next.if(Granted(m, a, n, Sv.Spirv.answer(gs), most), Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs})
 
 def Serve(s: U32, +m: Mm.Buffers, +a: U32, +n: U32, r: Rest, most: U32) -> Cfg:
   match s:

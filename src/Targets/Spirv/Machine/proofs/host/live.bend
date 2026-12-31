@@ -97,3 +97,16 @@ def whole(e: R.End(), +z: T.Kept, h: T.Is(e, z)) -> Whole(e, z):
 # c is in a dispatch between two turns, with the variables and the buffers of z, and may take b turns more
 def Live(-c: Md.Cfg, +z: T.Kept, -b: Nat, -r: Md.Rest) -> Data:
   Sigma<&2, &2, Other, o => {c == Md.Cfg.on{Vars(z, o), Mem(z), b, r} : Md.Cfg}>
+
+def Other.next(o: Other) -> U32:
+  match o:
+    case Other{next, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      next
+
+# as Live, and no turn of this dispatch was taken yet
+def Fresh(-c: Md.Cfg, +z: T.Kept, -b: Nat, -r: Md.Rest) -> Data:
+  Sigma<&2, &2, Other, o => K.P2({Other.next(o) == 0 : U32}, {c == Md.Cfg.on{Vars(z, o), Mem(z), b, r} : Md.Cfg})>
+
+def fresh.live(+c: Md.Cfg, +z: T.Kept, +b: Nat, +r: Md.Rest, h: Fresh(c, z, b, r)) -> Live(c, z, b, r):
+  (+o, (_, e)) = h
+  (o, e)

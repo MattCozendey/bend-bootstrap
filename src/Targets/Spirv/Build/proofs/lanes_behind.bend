@@ -18,7 +18,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/left.bend as Lf
-import ../../Machine/proofs/may.bend as My
+import ../../Machine/proofs/may_answer.bend as My
 import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/floats/numbers.bend as Fn
