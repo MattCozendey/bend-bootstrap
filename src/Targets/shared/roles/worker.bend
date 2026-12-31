@@ -280,8 +280,8 @@ def Fun.next(+b: Nat, +s: Ss.Slots) -> Nt.Fun:
   +after = {Nt.Exp.if{Nt.Test.eq{}, Rt.L(2n), Rt.N(1n), Rt.N(0n), Rt.Sub(Rt.L(2n), Rt.N(1n))} : Nt.Exp}
   Sl.Fun.of(2n, Nt.Fn.rt{Code.next(b)}, 0n, Rt.Eq(Ma.Low.get(First.at()), Rt.N(0n), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]),
     Nt.Ins.let{Rt.Op1(Nt.Op.u32_of_num{}, Rt.Sub(Ma.Low.get(First.at()), Rt.N(1n))), Nt.Ins.let{Ss.Slot.ticket(Rt.L(0n)), Nt.Ins.let{Ss.Slot.state(s, i), Nt.Ins.let{Ss.Slot.value(s, i),
-      Ma.Low.put(First.at(), after, Ss.Slots.set(s, i, Rt.N(0n), Rt.W(Nt.Wd.nil{}), Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []),
-        Ma.Low.put(Ticket.at(), Rt.L(0n), Ins.start(b, w, 4n)))))}}}}))
+      Ma.Low.put(First.at(), after, Ss.Slot.free(Code.slots(b), i, Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []),
+        Ma.Low.put(Ticket.at(), Rt.L(0n), Ins.start(b, w, 5n)))))}}}}))
 
 # The commands of a row
 # ---------------------
@@ -470,10 +470,17 @@ def Worker.of(~memory: Rt.Layout, h: Homes, st: List<&2, Nt.Fun>, +b: Nat, ns: N
     case Homes{ps, hs}:
       Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, ps)), hs}
 
-# the helper of the program p
-def Prog.worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Rup.Source:
+def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, b: Nat, +ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
+  match few:
+    case True{}:
+      Some{Worker.of(~memory, Parts.role(~limits, ps, ns), st, b, ns)}
+    case False{}:
+      None{}
+
+# the helper of the program p; none when p has too many names
+def Prog.worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Maybe<&2, Rup.Source>:
   match p:
     case Fs.Prog{+st, +ps}:
       +ss = Sl.Home.funs(~limits, st)
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      Worker.of(~memory, Parts.role(~limits, ps, ns), ss, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns)
+      Worker.with(~memory, ~limits, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Nm.Names.are_few(ns))
