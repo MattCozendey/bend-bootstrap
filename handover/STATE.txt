@@ -1,0 +1,34 @@
+TRACK turnsend (branch wip/turnsend). The code is right up to a turn; this track carries "a turn" to "a call to the next call" for ONE lane of the GPU.
+GOAL (all in src/Targets/Spirv/Build/proofs)
+ 1 Turns.law (lanes_turns.bend, end of file). For a lane that made the steps `as` since its call c (Given = Stands, Track, Hosted) there are answers `oks` of the memory,
+   the same for all four parts: Comes.all (each call d of the run with n steps is reached on `as` or a longer way), Nexts.all (the next call: also forks, Calm, Says),
+   Ends.all (each end of the run is an end of the machine), Quits.all (an end before any call: also Calm, Says). Its text is closed: only a proof that it is false opens it.
+ 2 Ways.law (lanes_ways.bend, end of file). The same, one level lower: where the run of Native under the rule q goes (Wr.To, aims next/stop/last/trap), there the lane is
+   (Reaches: Along, Track, Meets, Says).
+ 3 Says (lanes_says.bend): on the way each turn touches only words that q allows, the words in the places ps stay, and marks come only after the first `old` steps.
+DONE (found by our solver as small books, 0 refused; own base = 9b393ed00 = workroom c70aae9d6 + mine)
+ host/rule 1210, host/kept 707, turn_memory 617, op_memory 454, ruled_ops 1316, ruled_control 1768, ruled_exp 2706, ruled_grow 2560, ruled_cells 2356, ruled_ins_step 7114,
+ ruled_ins 7692, ruled_ins_turns 8055 (each turn of a run that keeps q touches only words that q allows), lanes_pushes 990.
+ In a scratch merge of 845f20d6d + linkgo c2a4b7816 + lanescells 4efd45af6: lanes_follow 1210, lanes_says 1097, lanes_turns 2958, lanes_ways 1924 (these four are TEXT, laws open).
+ The whole book was not run. lanes_link and lanes_turns_real are not judged again on this base.
+OPEN
+ Ways.law: needs Follow.law (lanes_follow.bend, owner linkgo, no proof yet; the form of c2a4b7816 carries my proof).
+ Turns.law: needs Ways.law and Block.law (PROVEN, wip/lanesflow 0f5f6b38b, lane_law.bend, 11642). Open premises of `first` in lanes_link.bend: a host that nobody asked, one page from Lane.tight.
+ Text under check: the places ps have no upper bound, but Halves.same names words by Gr.U, which wraps at 2^32; Shut counts in Nat. With a place at 2^31 or more the claim
+   may speak of another word (read, not run). Way out: Spot.shut also asks that the place fits.
+ Wishes of simsteps (First.law from Turns.law): Calm.at also "the turn was no sure jump" (Tr.Jumps), the way of Arrives ends with a turn (Tr.Ends.turn), a part for lanes l > 0 that make an array.
+   They make the law stronger; the supervisor has not decided them.
+ Marked turns: with lanes_scans.bend of workroom (2746). Helper lanes: FlatZero(v, m) for them needs a walk on buffers with empty arrays.
+NEXT
+ 1 Merge wip/lanesbase 2415c22c4. There N.Break.next has the arguments (v, next) and no `waits`: repair lanes_says, lanes_follow (Hosted), lanes_ways, lanes_turns. The name lanes_turns.bend
+   is taken there by another file: rename mine. Drop my Next.call and Next.end for Bl.Next.call and Bl.Next.end of lanesflow.
+ 2 Prove "a word that no touch may write stays" for Places.same: start from Sp.code in Machine/proofs/spared.bend; the touches come from Su.touches in host/sure.bend.
+ 3 The main step of Ways.law as a lemma for any aim P (rolecall waits for it): from Par of lanes_follow.bend and ruled_ins_turns.bend to Reaches. Then Ways.law with Follow.law as a premise.
+TRAPS
+ Do not merge linkgo by yourself: the joined link of workroom has the repairs. may_answer.bend forbids word 34, but a turn that grows the memory reads it: Says uses may_loose.bend.
+ Never edit Link/proofs/ruled_*.bend, turn_memory, may_memory, operand_memory, op_memory by hand: they are generated. "expected a parameter to match on": a match or a destructuring stands
+ before all statements. "an application past its head's known type": an argument too many, search it by halves of the file.
+HOW (from the root of the repo; needs bin/solver.wasm)
+ Generators, in this order: python3 handover/tools/ins_hop/{gen,walk,turns}.py, then handover/tools/ruled/memory.py, then handover/tools/ruled/gen.py
+ Judge F.bend: bun tools/bend-synth/preflight.ts F.bend ; UNCHECKED=1 bun tools/compile.ts F.bend b.bendtt ; FRESH=1 bun src/Solver/scripts/host.ts bin/solver.wasm b.bendtt b.bytes b.vlog
+ It holds only when the last lines say that the solver finds N of N defs. Longer notes: handover/state-turnsend.txt (older).
