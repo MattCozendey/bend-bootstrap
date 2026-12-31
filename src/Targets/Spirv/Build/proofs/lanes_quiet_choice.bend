@@ -21,14 +21,14 @@ import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_state.bend as T
 import ./lanes_tasks_ways.bend as W
 import ./lanes_tasks_above.bend as B
-import ./lanes_flags.bend as Lf
+import ../../../../Compiler/Select/forks.bend as Fk
 import ./lanes_quiet.bend as S
 import ./lanes_quiet_next.bend as N
 import ./lanes_quiet_proof.bend as Qp
 
 # STATEMENT: a frame f with the values vs, whose block a is quiet
 def Quiet.choice() -> Type:
-  @+bs: P.Bls() -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+a: Fl.Block -> {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>} -> A.T(Lf.Block.is_quiet(a)) ->
+  @+bs: P.Bls() -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+a: Fl.Block -> {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>} -> A.T(Fk.Block.is_quiet(a)) ->
     Either<Sigma<Nc.Beside, b => T.Offer.fine(bs, T.Offer{Fl.Frame{f, vs}, b})>,
       (@+k: Nat -> {Nc.Frame.beside(k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : W.MB()}) &
         (@+x: Fl.Val -> @+js: P.Fs() -> @+j: Nat -> @+t: Fl.State -> Fg.Goes(j, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, vs}, js}), t) ->
@@ -417,7 +417,7 @@ def never(+k: Nat, +bs: P.Bls(), +f: Nt.Fn, +vs: Fl.Val, +a: Fl.Block, +e: {Fl.B
   +h: {Nc.Frame.beside(Block.size(a), bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : W.MB()}) -> {Nc.Frame.beside(k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : W.MB()}:
   none.of(Nc.Frame.beside(k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}), +r => g => ask.none(Fl.Block.find(bs, f), a, bs, Fl.Val.con{Fl.Val.opq{}, vs}, k, r, e, h, g))
 
-def chosen(m: W.MB(), +bs: P.Bls(), +f: Nt.Fn, +vs: Fl.Val, +a: Fl.Block, +e: {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>}, +q: A.T(Lf.Block.is_quiet(a)),
+def chosen(m: W.MB(), +bs: P.Bls(), +f: Nt.Fn, +vs: Fl.Val, +a: Fl.Block, +e: {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>}, +q: A.T(Fk.Block.is_quiet(a)),
   +h: {Nc.Frame.beside(Block.size(a), bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == m : W.MB()}) -> Either<Sigma<Nc.Beside, b => T.Offer.fine(bs, T.Offer{Fl.Frame{f, vs}, b})>,
     (@+k: Nat -> {Nc.Frame.beside(k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : W.MB()}) &
       (@+x: Fl.Val -> @+js: P.Fs() -> @+j: Nat -> @+t: Fl.State -> Fg.Goes(j, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, vs}, js}), t) -> Twin(bs, f, vs, js, j, t))>:

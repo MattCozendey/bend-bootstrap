@@ -1,7 +1,7 @@
 # A helper in a quiet frame finds the call beside, or does what the owner does until its block ends
 # ==================================================================================================
 #
-# The frame F has the flag 1 when its block is quiet: lanes_flags.bend. Its owner enters it with the value x that came, a helper with a hole. As long as no
+# The frame F has the flag 1 when its block is quiet: Block.is_quiet of Select/forks.bend. Its owner enters it with the value x that came, a helper with a hole. As long as no
 # call beside is found, each state of the owner in this block has one of the helper, with the same code and the same number of steps. Its next
 # step is not wrong or stuck unless that of the owner is.
 
@@ -16,7 +16,7 @@ import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_tasks_ways.bend as W
 import ./lanes_tasks_above.bend as B
-import ./lanes_flags.bend as Lf
+import ../../../../Compiler/Select/forks.bend as Fk
 
 # the frames fs and gs have the same names and as many values
 def Frames.are_like(fs: P.Fs(), gs: P.Fs()) -> Bool:
@@ -75,7 +75,7 @@ def Next.fine(+bs: P.Bls(), +t: Fl.State, +v: Fl.State) -> Data:
 # STATEMENT: j steps of the owner inside the block a of the frame f after it got x, down to the state t
 def Quiet.fine() -> Type:
   @+bs: P.Bls() -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+x: Fl.Val -> @+a: Fl.Block -> @+js: P.Fs() -> @+j: Nat -> @+t: Fl.State ->
-    {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>} -> A.T(Lf.Block.is_quiet(a)) -> Fg.Goes(j, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, vs}, js}), t) ->
+    {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>} -> A.T(Fk.Block.is_quiet(a)) -> Fg.Goes(j, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, vs}, js}), t) ->
       Gc.Alt(Hp.Ex(Nc.Beside, r => {Nc.Frame.beside(j, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == Some{r} : W.MB()}),
         Hp.Ex(Fl.State, v => Gc.And(Fg.Goes(j, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, js}), v),
           Gc.And({W.Code.of(v) == W.Code.of(t) : Fl.Code}, Gc.And(A.T(Frames.are_like(B.frames.of(t), B.frames.of(v))), Next.fine(bs, t, v))))))

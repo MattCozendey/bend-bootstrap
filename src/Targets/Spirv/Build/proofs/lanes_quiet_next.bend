@@ -20,7 +20,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ../../../../Compiler/Select/proofs/sim_atoms.bend as Sm
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
-import ./lanes_flags.bend as Lf
+import ../../../../Compiler/Select/forks.bend as Fk
 import ./lanes_quiet_way.bend as Q
 import ./lanes_quiet.bend as S
 

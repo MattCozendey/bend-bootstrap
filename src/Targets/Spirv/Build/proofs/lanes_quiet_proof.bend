@@ -23,7 +23,7 @@ import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_tasks_ways.bend as W
 import ./lanes_tasks_above.bend as B
 import ./lanes_walk.bend as Lw
-import ./lanes_flags.bend as Lf
+import ../../../../Compiler/Select/forks.bend as Fk
 import ./lanes_quiet_way.bend as Q
 import ./lanes_quiet.bend as S
 import ./lanes_quiet_next.bend as N
@@ -112,15 +112,15 @@ def cell.out(b: Bool, n: A.MV(), +m: Nat, +bs: P.Bls(), +o: Fl.Op, +d: Fl.Code, 
 # A push
 # ------
 
-def rest.ok(w: Lf.Way, r: Nc.Reads, +b: Bool, a: Q.Alike(w, r), n: A.F(Nc.Reads.is_beside(r)), ok: A.T(Lf.Way.is_ok(Lf.Way.push(b, w)))) -> A.T(Lf.Way.is_ok(w)):
+def rest.ok(w: Fk.Way, r: Nc.Reads, +b: Bool, a: Q.Alike(w, r), n: A.F(Nc.Reads.is_beside(r)), ok: A.T(Fk.Way.is_ok(Fk.Way.push(b, w)))) -> A.T(Fk.Way.is_ok(w)):
   match w r:
-    case Lf.Way{True{}, True{}, +k} Nc.Reads{+t, +c, _}:
+    case Fk.Way{True{}, True{}, +k} Nc.Reads{+t, +c, _}:
       K.ft(A.T(k), Equal.trans(Bool, True{}, t && c, False{}, Equal.cong(Nc.Reads, Bool, z => Q.R.there(z) && Q.R.calls(z), Nc.Reads{True{}, True{}, Nil{}}, Nc.Reads{t, c, Nil{}}, a), n))
-    case Lf.Way{True{}, False{}, _} Nc.Reads{_, _, _}:
+    case Fk.Way{True{}, False{}, _} Nc.Reads{_, _, _}:
       ok
-    case Lf.Way{False{}, True{}, _} Nc.Reads{_, _, _}:
+    case Fk.Way{False{}, True{}, _} Nc.Reads{_, _, _}:
       ok
-    case Lf.Way{False{}, False{}, _} Nc.Reads{_, _, _}:
+    case Fk.Way{False{}, False{}, _} Nc.Reads{_, _, _}:
       ok
 
 def push.like(+g: Nt.Fn, +ws: Fl.Val, +ws2: Fl.Val, +fs: P.Fs(), +gs: P.Fs(), n: {Fl.Val.length(ws) == Fl.Val.length(ws2) : Nat}, l: A.T(S.Frames.are_like(fs, gs))) -> A.T(S.Frames.are_like(Con{Fl.Frame{g, ws}, fs}, Con{Fl.Frame{g, ws2}, gs})):
@@ -137,7 +137,7 @@ def push.on(ok2: Bool, +m: Nat, +bs: P.Bls(), +g: Nt.Fn, +as: List<&2, Fl.Atom>,
       out.up(m, bs, Fl.Code.push{g, as, d}, hs, u, gs, js, t, d, hs, u, Con{Fl.Frame{g, ws2}, gs}, Con{Fl.Frame{g, ws2}, js}, {==},
         Re.pushed(m, bs, g, as, d, u, hs, js, False{}, Some{ws2}, Re.same.b(d, e, u, hs, False{}, A.same.length(hs, e, u, s), p), q2), Re.push.on(bs, g, as, d, u, ws2, gs, q2),
         ih(d, hs, e, u, Con{Fl.Frame{g, ws}, fs}, Con{Fl.Frame{g, ws2}, gs}, Con{Fl.Frame{g, ws2}, js}, t, s, ts, push.like(g, ws, ws2, fs, gs, N.vals.long(e, u, as, ws, ws2, q, q2), l),
-          rest.ok(Lf.Code.way(d, Fl.Val.length(e), hs), Nc.Code.scan(d, Fl.Val.length(e), hs, Nil{}), Nc.Atoms.are_there(as, hs), Q.alike(d, Fl.Val.length(e), hs, Nil{}), p, ok), h))
+          rest.ok(Fk.Code.way(d, Fl.Val.length(e), hs), Nc.Code.scan(d, Fl.Val.length(e), hs, Nil{}), Nc.Atoms.are_there(as, hs), Q.alike(d, Fl.Val.length(e), hs, Nil{}), p, ok), h))
 
 def push.got(+m: Nat, +bs: P.Bls(), +g: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +fs: P.Fs(), +gs: P.Fs(), +js: P.Fs(), +t: Fl.State, +s: A.Same(hs, e, u), +ts: Te.Terms(True{}, e, u),
   +l: A.T(S.Frames.are_like(fs, gs)), +ok: Q.Ok(Fl.Code.push{g, as, d}, Fl.Val.length(e), hs), +ws: Fl.Val, +q: {Fl.Atom.vals(e, as) == Some{ws} : A.MV()}, w: Te.Got(Fl.Atom.vals(u, as)),
@@ -224,12 +224,12 @@ def start.res(b: Bool, +w: Fl.Way, +n: Nat, +f: Nt.Fn, +c: Fl.Code, +bs: P.Bls()
     Hp.Ex(Fl.State, v => Gc.And(Fg.Goes(j, bs, Fl.Step.start(_, c, Fl.Val.con{Fl.Val.opq{}, vs}, js), v), Twin(bs, t, v))))
   start.go(b, w, n, c, bs, x, vs, js, j, t, e, ok, h)
 
-def block.quiet(b: Fl.Block, +a: Fl.Block, e: {Some{b} == Some{a} : Maybe<&2, Fl.Block>}, q: A.T(Lf.Block.is_quiet(a))) -> A.T(Lf.Block.is_quiet(b)):
+def block.quiet(b: Fl.Block, +a: Fl.Block, e: {Some{b} == Some{a} : Maybe<&2, Fl.Block>}, q: A.T(Fk.Block.is_quiet(a))) -> A.T(Fk.Block.is_quiet(b)):
   +c = b
-  %Equal.sym(Fl.Block, c, a, K.some.inj(Fl.Block, c, a, e)) : A.T(Lf.Block.is_quiet(_))
+  %Equal.sym(Fl.Block, c, a, K.some.inj(Fl.Block, c, a, e)) : A.T(Fk.Block.is_quiet(_))
   q
 
-def enter.res(m: Maybe<&2, Fl.Block>, +a: Fl.Block, +bs: P.Bls(), +x: Fl.Val, +vs: Fl.Val, +js: P.Fs(), +j: Nat, +t: Fl.State, e: {m == Some{a} : Maybe<&2, Fl.Block>}, q: A.T(Lf.Block.is_quiet(a)),
+def enter.res(m: Maybe<&2, Fl.Block>, +a: Fl.Block, +bs: P.Bls(), +x: Fl.Val, +vs: Fl.Val, +js: P.Fs(), +j: Nat, +t: Fl.State, e: {m == Some{a} : Maybe<&2, Fl.Block>}, q: A.T(Fk.Block.is_quiet(a)),
   h: Fg.Goes(j, bs, Fl.Step.enter(m, Fl.Way.frame{}, Fl.Val.con{x, vs}, js), t)) -> Res(m, bs, vs, js, j, t):
   match m:
     case Some{Fl.Block{+f, +w, +n, +c}}:
