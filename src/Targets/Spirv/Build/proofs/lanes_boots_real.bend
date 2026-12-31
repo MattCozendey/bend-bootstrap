@@ -185,7 +185,7 @@ def Zero(+l: Nat) -> Bool:
   Is(U32.add(Start(l), Gr.U(0n)), 0) && Nulls(A.Halves(), l)
 
 def calm(+l: Nat, +hl: Low(l), +h: Yes(Zero(l))) -> A.Sound(Names(), V(l)):
-  ((0, (at(l, 0n, 0, hl, {==}, K.and.l(Is(U32.add(Start(l), Gr.U(0n)), 0), Nulls(A.Halves(), l), h)), {==})), blank(l, hl, K.and.r(Is(U32.add(Start(l), Gr.U(0n)), 0), Nulls(A.Halves(), l), h)))
+  (at(l, 0n, 0, hl, {==}, K.and.l(Is(U32.add(Start(l), Gr.U(0n)), 0), Nulls(A.Halves(), l), h)), blank(l, hl, K.and.r(Is(U32.add(Start(l), Gr.U(0n)), 0), Nulls(A.Halves(), l), h)))
 
 # a lane of the last dispatch. m: the word 86
 def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2)), f: Yes(T(l, 87n, 0))) -> Rested(l):

@@ -139,7 +139,7 @@ def pick(k: Nat, +nn: Lr.Nums, +l: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers, a: 
 
 # what the lane needs of its own words
 def Own(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32) -> Data:
-  Gc.And(Rd.Rests(bs, two, l, e), S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))))
+  Gc.And(Rd.Rests(bs, two, l, e), Gc.And(S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))), {Ls.Get(bs, two, l, 0n, 0) == 0 : U32}))
 
 
 def made(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +e: U32, h: Ac.Made(v, two, e)) -> S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))):
@@ -151,9 +151,24 @@ def made(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits
 def own.of(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +e: U32, +hr: N.Status.right(v), h: Ac.Ages(v, two, e)) -> Own(bs, two, l, e):
   match h:
     case Inl{Tuple{+old, +m}}:
-      (Sa.rests(bs, two, l, v, f, vw, e, hr, Inl{(old, m)}), made(bs, two, l, v, f, vw, e, m))
+      (Sa.rests(bs, two, l, v, f, vw, e, hr, Inl{(old, m)}), (made(bs, two, l, v, f, vw, e, m), Sa.status(bs, two, l, v, f, vw, 0, hr)))
     case Inr{Tuple{+k, Tuple{+f0, Tuple{+a, Tuple{+b, +m}}}}}:
-      (Sa.rests(bs, two, l, v, f, vw, e, hr, Inr{(k, (f0, (a, (b, m))))}), made(bs, two, l, v, f, vw, e, m))
+      (Sa.rests(bs, two, l, v, f, vw, e, hr, Inr{(k, (f0, (a, (b, m))))}), (made(bs, two, l, v, f, vw, e, m), Sa.status(bs, two, l, v, f, vw, 0, hr)))
+
+def own.zero(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, h: Own(bs, two, l, e)) -> {Ls.Get(bs, two, l, 0n, 0) == 0 : U32}:
+  match h:
+    case Tuple{_, Tuple{_, a}}:
+      a
+
+def own.rests(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, h: Own(bs, two, l, e)) -> Rd.Rests(bs, two, l, e):
+  match h:
+    case Tuple{a, _}:
+      a
+
+def own.made(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, h: Own(bs, two, l, e)) -> S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))):
+  match h:
+    case Tuple{_, Tuple{a, _}}:
+      a
 
 def own(+nn: Lr.Nums, +bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), h: Mi.Lane(nn, bs, two, e, l)) -> Own(bs, two, l, e):
   match h:
@@ -253,8 +268,8 @@ def after(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: 
       +old = pick(63n, N.Prog.nums(g), l, two, e, bs, ac, lt)
       +ow = own(N.Prog.nums(g), bs, two, 1n+l, e, f, old)
       +vu = view(N.Prog.nums(g), bs, ds, two, 1n+l, e, sm, sz, old)
-      +hy = K.p2.fst({U32.is_eq(Ls.Get(bs, two, 1n+l, 0n, 0), 6) == False{} : Bool}, K.P2({U32.is_eq(Ls.Get(bs, two, 1n+l, 1n, 86), U32.add(e, 1)) == False{} : Bool}, Rd.Ages(bs, two, 1n+l, e)), K.p2.fst(Rd.Rests(bs, two, 1n+l, e), S.Yes(U32.is_lt(Ls.Get(bs, two, 1n+l, 1n, 86), U32.inc(e))), ow))
-      +hm = K.p2.snd(Rd.Rests(bs, two, 1n+l, e), S.Yes(U32.is_lt(Ls.Get(bs, two, 1n+l, 1n, 86), U32.inc(e))), ow)
+      +hy = own.zero(bs, two, 1n+l, e, ow)
+      +hm = own.made(bs, two, 1n+l, e, ow)
       +nl = Mi.lane.new(N.Prog.nums(g), bs, ds, two, 1n+l, b, e, br, fg, sm, al, hy, hm, hg, kp, old, vu)
       +er = Sa.other.bit(r, hr)
       +e2 = Equal.sym(U32, Me.Bit(U32.is_eq(r, 1)), r, Br.bit.of(r, hr))
@@ -295,7 +310,7 @@ def boards.known(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Na
       +lt = K.le.trans(2n+l, w, 64n, hl, wide.in(n, w, ew))
       +f = Ln.fits(two, Rd.fit.small(bs, two, size, fi))
       +ow = own(N.Prog.nums(g), bs, two, 1n+l, e, f, pick(63n, N.Prog.nums(g), l, two, e, bs, ac, lt))
-      starts(g, q, s0, r, e, w, n, size, kk, l, w0, k, h, o, xs, bs, fw, hl, hw0, hr, ac, bq, f0, b0, f1, bk, fi, ew, hn, a, ys, u, K.le.trans(u, w0, 64n, le, hw0), (fi, (Lo2.host.two(n, size, two, bs, host(two, w, n, size, kk, bs, fw)), (Sa.bank(bs, two, 1n+l, r, w, f, K.le.of_zero(l), lt, hl, bk), (to, ((len, (ca, sh)), K.p2.fst(Rd.Rests(bs, two, 1n+l, e), S.Yes(U32.is_lt(Ls.Get(bs, two, 1n+l, 1n, 86), U32.inc(e))), ow)))))), turns(two, w, n, size, kk, bs, fw))
+      starts(g, q, s0, r, e, w, n, size, kk, l, w0, k, h, o, xs, bs, fw, hl, hw0, hr, ac, bq, f0, b0, f1, bk, fi, ew, hn, a, ys, u, K.le.trans(u, w0, 64n, le, hw0), (fi, (Lo2.host.two(n, size, two, bs, host(two, w, n, size, kk, bs, fw)), (Sa.bank(bs, two, 1n+l, r, w, f, K.le.of_zero(l), lt, hl, bk), (to, ((len, (ca, sh)), own.rests(bs, two, 1n+l, e, ow)))))), turns(two, w, n, size, kk, bs, fw))
 
 # its run, when the words that it reads are known. u: how many lanes the last dispatch says it had, ys: their boards
 def runs(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), x: Sa.Told(bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e, w0), y: @+u: Nat -> Li.Le(u, w0) -> Sa.Listed(Nat.min(u, Wt.Wide(n)), 0n, bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e)) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):

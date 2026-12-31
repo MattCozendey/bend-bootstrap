@@ -191,12 +191,12 @@ def both(n: Nat, +i: Nat, +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +hs: Puts()
     case 1n+(+p):
       (kept(hs, k, u, Gr.U(Nat.add(Nat.mul(1n+i, Sl.Slice.size(two)), p)), other(i, two, p, f, hi, hn), o, h), both(p, i, two, k, u, hs, f, hi, K.le.trans(p, 1n+p, Sl.Slice.size(two), K.le.right(1n, p), hn), o, h))
 
-def status(i: Nat, +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +hs: Puts(), +f: Fa.Fit(two), +hi: Gc.Le(1n+i, 64n), +o: Ws.All.host(hs), +h: {Kw.Puts(hs, k) == Some{u} : Mb()}, +st: Q.Status(k, u, 0n)) -> Q.Status(k, u, Nat.mul(i, Sl.Slice.size(two))):
+def status(i: Nat, +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +hs: Puts(), +f: Fa.Fit(two), +hi: Gc.Le(1n+i, 64n), +o: Ws.All.host(hs), +h: {Kw.Puts(hs, k) == Some{u} : Mb()}, +st: Q.Status(k, u, 0n)) -> Q.Status.of(i, k, u, Nat.mul(i, Sl.Slice.size(two))):
   match i:
     case 0n:
       st
     case 1n+(+i):
-      Inl{both(5n, i, two, k, u, hs, f, hi, {==}, o, h)}
+      both(5n, i, two, k, u, hs, f, hi, {==}, o, h)
 
 def slices(n: Nat, +r: Bool, +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +hs: Puts(), +sm: Sw.Small(two), +f: Fa.Fit(two), +hn: Gc.Le(n, 64n), +o: Ws.All.host(hs), +h: {Kw.Puts(hs, k) == Some{u} : Mb()}, +st: Q.Status(k, u, 0n)) -> Q.Slices.sim(n, 0n, r, two, k, u):
   match n:

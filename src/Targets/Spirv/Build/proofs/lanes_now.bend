@@ -1151,9 +1151,9 @@ def Lane.has(+t: Turn, +g: Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said:
 
 # The lanes from 1 to k. The high halves of the registers of a lane are 0 at all times, as they are in the slices of the start: Fresh of ../../Machine/group.bend writes the low ones only when the lane makes its nursery.
 # A lane with an older epoch forgets all in its next dispatch; none has a later one
-# a lane that is not the first one has no wrong jump behind it: its failure was seen in the dispatch in which it was
+# the status of a lane that is not the first one is 0: only the first lane asks the host, and a wrong jump was seen in the dispatch in which it was
 def Status.right(+v: Mm.Buffers) -> Data:
-  Hp.Ex(U32, x => Gc.And(S.Control.is(v, 0, x), {U32.is_eq(x, 6) == False{} : Bool}))
+  S.Control.is(v, 0, 0)
 
 def Lanes.now(k: Nat, +t: Turn, +g: Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32) -> Data:
   match k:
