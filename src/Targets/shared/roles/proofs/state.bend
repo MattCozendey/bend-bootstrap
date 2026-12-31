@@ -510,13 +510,13 @@ def Talk.first(run: Ro.Run, +main: Bool, +t: Ro.Talk) -> Data:
     case Ro.Run{_, _, _, rs}:
       {t == Ro.Talk.new(main, rs) : Ro.Talk}
 
-# nothing ran yet. y: the layout of the target, whose nursery has the slots too
-def Role.starts(+y: Rt.Layout, +main: Bool, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Data:
-  Gc.And(Talk.first(run, main, t), Hp.Ex(Nat, max => Hp.Ex(List<&2, Bool>, oks => Gc.And({st == Gc.Start.state(y, max, oks) : Nt.State}, Gc.And(Gc.Le(Rt.Layout.pages(y), max), Gc.Le(max, U32.to_nat(Gc.Pages.most())))))))
+# nothing ran yet. y: the layout of the target, whose nursery has the slots too; max: the pages that the engine can give
+def Role.starts(+y: Rt.Layout, +max: Nat, +main: Bool, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Data:
+  Gc.And(Talk.first(run, main, t), Hp.Ex(List<&2, Bool>, oks => Gc.And({st == Gc.Start.state(y, max, oks) : Nt.State}, Gc.And(Gc.Le(Rt.Layout.pages(y), max), Gc.Le(max, U32.to_nat(Gc.Pages.most()))))))
 
 # THE STATE st OF A MAIN STANDS FOR THE TALK t
 def Main.state(+y: Rt.Layout, +r: Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Type:
-  Either<Role.starts(y, True{}, run, t, st),
+  Either<Role.starts(y, Ss.Fix.max(Role.fix(r)), True{}, run, t, st),
     Sigma<Place, p => Sigma<Rest, s => Sigma<List<&2, Row>, rs => Sigma<Ss.Here, h =>
       {st == Ss.Here.state(h) : Nt.State} & Main.rests(r, run, t, p, s, rs, h) & Th.Mines.right(run, Rows.mines(rs))>>>>>
 
@@ -850,5 +850,5 @@ def Works.stand(+run: Ro.Run, work: Ro.Table(Pa.Offer)) -> Data:
 
 # THE STATE st OF A HELPER STANDS FOR THE TALK t: for all calls that those of the talk can stand for, but those that are wrong
 def Work.state(+y: Rt.Layout, +r: Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Type:
-  Either<Role.starts(y, False{}, run, t, st),
+  Either<Role.starts(y, Ss.Fix.max(Role.fix(r)), False{}, run, t, st),
     Work.talk(t) & Works.stand(run, Talk.work(t)) & Work.all(Works.likes(Talk.work(t)), r, t, st)>
