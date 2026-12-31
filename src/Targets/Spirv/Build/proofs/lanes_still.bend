@@ -30,23 +30,14 @@ def Has(xs: List<&2, Nat>, +n: Nat) -> Bool:
     case Con{x, rest}:
       Nat.is_eq(n, x) || Has(rest, n)
 
+# The words that the end of a lane may change. Another piece of code has other lists: then the same text says what it leaves, as each proof here only computes with them
 # of the first words of a slice, those that the host reads
 def Is.host(+p: Nat) -> Bool:
   Has([0n, 3n, 4n, 5n, 13n, 14n, 15n], p)
 
-# behind the machine: those of neither bank, those of the bank 0, and those of the bank 1
-def Is.free(+q: Nat) -> Bool:
-  Has([48n, 89n, 90n, 91n, 92n, 93n, 94n, 95n], q)
-
-def Is.zero(+q: Nat) -> Bool:
-  Has([50n, 52n, 82n, 107n, 109n, 110n, 111n, 112n, 113n], q)
-
-def Is.one(+q: Nat) -> Bool:
-  Has([51n, 53n, 83n, 108n, 114n, 115n, 116n, 117n, 118n], q)
-
-# whether the word q behind the machine may change
+# behind the machine, for each bank: the bank, the classes of the lanes that are away, and At.short; for the bank 0, and for the bank 1: the epoch, the pieces, the lanes, the free ones, and the board
 def Is.link(+r: Bool, +q: Nat) -> Bool:
-  Is.free(q) || (Bool.and(Is.zero(q), Bool.not(r)) || Bool.and(Is.one(q), r))
+  Has([48n, 89n, 90n, 91n, 92n, 93n, 94n, 95n], q) || (Bool.and(Has([50n, 52n, 82n, 107n, 109n, 110n, 111n, 112n, 113n], q), Bool.not(r)) || Bool.and(Has([51n, 53n, 83n, 108n, 114n, 115n, 116n, 117n, 118n], q), r))
 
 # whether the word p of the slice may change. links: where the machine ends
 def Is.loose(+r: Bool, +links: Nat, +p: Nat) -> Bool:
@@ -65,9 +56,16 @@ def Words.sim(n: Nat, +b: Bool, +r: Bool, +links: Nat, +v: Mm.Buffers, +u: Mm.Bu
     case 1n++p:
       Gc.And(Word.sim(b, r, links, v, u, p), Words.sim(p, b, r, links, v, u))
 
+def Same.at(+u: Mm.Buffers, +v: Mm.Buffers, +p: Nat) -> Data:
+  {Me.Read(u, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Maybe<&2, U32>}
+
+# the status: when it changes, nothing was asked for, and now the lane asks for pages
+def Status(+a: Maybe<&2, U32>, +c: Maybe<&2, U32>) -> Data:
+  Gc.Alt({c == a : Maybe<&2, U32>}, Gc.And({a == Some{0} : Maybe<&2, U32>}, {c == Some{4} : Maybe<&2, U32>}))
+
 # b: whether it is the lane that ends
 def Sim(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And(Words.sim(Sl.Slice.size(two), b, r, Sl.Slice.links(two), v, u), Sc.Shared.same(u, v))
+  Gc.And(Words.sim(Sl.Slice.size(two), b, r, Sl.Slice.links(two), v, u), Gc.And(Status(Me.Read(v, 0, 0), Me.Read(u, 0, 0)), Sc.Shared.same(u, v)))
 
 # All lanes
 # ---------
@@ -79,12 +77,15 @@ def Raw.sim(n: Nat, +b: Bool, +r: Bool, +links: Nat, +start: U32, +bs: Mm.Buffer
     case 1n++p:
       Gc.And(Gc.Alt(S.Yes(b && Is.loose(r, links, p)), {Me.Read(cs, 0, U32.add(start, Gr.U(p))) == Me.Read(bs, 0, U32.add(start, Gr.U(p))) : Maybe<&2, U32>}), Raw.sim(p, b, r, links, start, bs, cs))
 
+def One.sim(+i: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  Gc.And(Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs), Status(Me.Read(bs, 0, U32.add(Sw.At(i, two), Gr.U(0n))), Me.Read(cs, 0, U32.add(Sw.At(i, two), Gr.U(0n)))))
+
 def Slices.sim(k: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
   match k:
     case 0n:
       Unit
     case 1n++i:
-      Gc.And(Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs), Slices.sim(i, l, r, two, bs, cs))
+      Gc.And(One.sim(i, l, r, two, bs, cs), Slices.sim(i, l, r, two, bs, cs))
 
 # the lane l ended: from bs to cs
 def Near(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
@@ -92,9 +93,6 @@ def Near(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data
 
 # One word
 # --------
-
-def Same.at(+u: Mm.Buffers, +v: Mm.Buffers, +p: Nat) -> Data:
-  {Me.Read(u, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Maybe<&2, U32>}
 
 def loose.no(b: Bool, +q: Bool, +h: {q == False{} : Bool}) -> {b && q == False{} : Bool}:
   match b:
@@ -131,8 +129,13 @@ def same(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +p: Nat,
     case (w, _):
       word.of(b, r, Sl.Slice.links(two), v, u, p, nl, words(Sl.Slice.size(two), p, b, r, Sl.Slice.links(two), v, u, hp, w))
 
+def host.no(+two: Nat, +q: Nat) -> {Is.host(Nat.add(Sl.Slice.links(two), q)) == False{} : Bool}:
+  {==}
+
 def link.loose(+b: Bool, +r: Bool, +two: Nat, +q: Nat, +nl: {b && Is.link(r, q) == False{} : Bool}) -> {b && Is.loose(r, Sl.Slice.links(two), Nat.add(Sl.Slice.links(two), q)) == False{} : Bool}:
-  %Equal.sym(Nat, Nat.sub(Nat.add(Sl.Slice.links(two), q), Sl.Slice.links(two)), q, K.sub.add(Sl.Slice.links(two), q)) : {b && Is.link(r, _) == False{} : Bool}
+  +z = Sl.Slice.links(two)
+  %Equal.sym(Bool, Is.host(Nat.add(z, q)), False{}, host.no(two, q)) : {b && (_ || Is.link(r, Nat.sub(Nat.add(z, q), z))) == False{} : Bool}
+  %Equal.sym(Nat, Nat.sub(Nat.add(z, q), z), q, K.sub.add(z, q)) : {b && Is.link(r, _) == False{} : Bool}
   nl
 
 # A link stays
@@ -158,12 +161,17 @@ def control(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +p: N
 
 def shared(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(b, r, two, v, u)) -> Sc.Shared.same(u, v):
   match s:
-    case (_, e):
+    case (_, (_, e)):
+      e
+
+def status(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(b, r, two, v, u)) -> Status(Me.Read(v, 0, 0), Me.Read(u, 0, 0)):
+  match s:
+    case (_, (e, _)):
       e
 
 def memory(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(b, r, two, v, u)) -> {Mm.Buffers.at(u, 1) == Mm.Buffers.at(v, 1) : Maybe<&2, Mm.Buffer>}:
   match s:
-    case (_, (e, _)):
+    case (_, (_, (e, _))):
       e
 
 # a word of the memory stays
@@ -185,19 +193,19 @@ def raw.of(n: Nat, +b: Bool, +r: Bool, +links: Nat, +start: U32, +size: Nat, +bs
           Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, U32.add(start, Gr.U(p))), Me.Read(bs, 0, U32.add(start, Gr.U(p))), Me.Read(v, 0, Gr.U(p)), e, Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, Gr.U(p)), Me.Read(bs, 0, U32.add(start, Gr.U(p))), Sc.words.at(size, v, bs, start, p, hp, vw))))},
         raw.of(p, b, r, links, start, size, bs, cs, v, u, K.le.trans(p, 1n+p, size, K.le.succ(p, p, K.le.refl(p)), hn), rest, vw, uw))
 
-def all.if(q: Bool, +k: Nat, +i: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: {Nat.is_eq(i, k) == q : Bool}, +h: {Nat.is_lt(i, 1n+k) == True{} : Bool}, +x: Raw.sim(Sl.Slice.size(two), Nat.is_eq(k, l), r, Sl.Slice.links(two), Sw.At(k, two), bs, cs),
-  next: {Nat.is_lt(i, k) == True{} : Bool} -> Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs)) -> Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs):
+def all.if(q: Bool, +k: Nat, +i: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: {Nat.is_eq(i, k) == q : Bool}, +h: {Nat.is_lt(i, 1n+k) == True{} : Bool}, +x: One.sim(k, l, r, two, bs, cs),
+  next: {Nat.is_lt(i, k) == True{} : Bool} -> One.sim(i, l, r, two, bs, cs)) -> One.sim(i, l, r, two, bs, cs):
   match q:
     case True{}:
-      %Equal.sym(Nat, i, k, K.eq.nat(i, k, e)) : Raw.sim(Sl.Slice.size(two), Nat.is_eq(_, l), r, Sl.Slice.links(two), Sw.At(_, two), bs, cs)
+      %Equal.sym(Nat, i, k, K.eq.nat(i, k, e)) : One.sim(_, l, r, two, bs, cs)
       x
     case False{}:
       next(K.lt.before(i, k, h, e))
 
-def all(k: Nat, +i: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +h: {Nat.is_lt(i, k) == True{} : Bool}, w: Slices.sim(k, l, r, two, bs, cs)) -> Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs):
+def all(k: Nat, +i: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +h: {Nat.is_lt(i, k) == True{} : Bool}, w: Slices.sim(k, l, r, two, bs, cs)) -> One.sim(i, l, r, two, bs, cs):
   match k w:
     case 0n _:
-      K.lt.zero((Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs)), i, h)
+      K.lt.zero((One.sim(i, l, r, two, bs, cs)), i, h)
     case 1n++k Tuple{+x, +rest}:
       all.if(Nat.is_eq(i, k), k, i, l, r, two, bs, cs, {==}, h, x, g => all(k, i, l, r, two, bs, cs, g, rest))
 
@@ -213,10 +221,18 @@ def same.trans(+u: Mm.Buffers, +cs: Mm.Buffers, +bs: Mm.Buffers, +v: Mm.Buffers,
     case Tuple{a1, Tuple{a2, a3}} Tuple{b1, Tuple{b2, b3}} Tuple{c1, Tuple{c2, c3}}:
       (same.one(u, cs, bs, v, 1, a1, b1, c1), (same.one(u, cs, bs, v, 2, a2, b2, c2), same.one(u, cs, bs, v, 3, a3, b3, c3)))
 
-def seen.of(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +w: Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), bs, cs), +sh: Sc.Shared.same(cs, bs), vw: S.View.of(bs, i, two, v), x: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, i, two, u)>) -> Seen(Nat.is_eq(i, l), r, i, two, v, cs):
-  match vw x:
-    case Tuple{+a, Tuple{_, +b}} Tuple{+u, Tuple{+c, Tuple{+d, +e}}}:
-      (u, ((c, (d, e)), (raw.of(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), Sl.Slice.size(two), bs, cs, v, u, K.le.refl(Sl.Slice.size(two)), w, a, c), same.trans(u, cs, bs, v, e, sh, b))))
+def seen.status(+i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +vw: Sc.Words.same(Sl.Slice.size(two), v, bs, Sw.At(i, two)), +uw: Sc.Words.same(Sl.Slice.size(two), u, cs, Sw.At(i, two)), h: Status(Me.Read(bs, 0, U32.add(Sw.At(i, two), Gr.U(0n))), Me.Read(cs, 0, U32.add(Sw.At(i, two), Gr.U(0n))))) ->
+  Status(Me.Read(v, 0, Gr.U(0n)), Me.Read(u, 0, Gr.U(0n))):
+  +a = Me.Read(v, 0, Gr.U(0n))
+  +c = Me.Read(u, 0, Gr.U(0n))
+  %Equal.sym(Maybe<&2, U32>, a, Me.Read(bs, 0, U32.add(Sw.At(i, two), Gr.U(0n))), Sc.words.at(Sl.Slice.size(two), v, bs, Sw.At(i, two), 0n, {==}, vw)) : Status(_, c)
+  %Equal.sym(Maybe<&2, U32>, c, Me.Read(cs, 0, U32.add(Sw.At(i, two), Gr.U(0n))), Sc.words.at(Sl.Slice.size(two), u, cs, Sw.At(i, two), 0n, {==}, uw)) : Status(Me.Read(bs, 0, U32.add(Sw.At(i, two), Gr.U(0n))), _)
+  h
+
+def seen.of(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, w: One.sim(i, l, r, two, bs, cs), +sh: Sc.Shared.same(cs, bs), vw: S.View.of(bs, i, two, v), x: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, i, two, u)>) -> Seen(Nat.is_eq(i, l), r, i, two, v, cs):
+  match w vw x:
+    case Tuple{+w, +st} Tuple{+a, Tuple{_, +b}} Tuple{+u, Tuple{+c, Tuple{+d, +e}}}:
+      (u, ((c, (d, e)), (raw.of(Sl.Slice.size(two), Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), Sl.Slice.size(two), bs, cs, v, u, K.le.refl(Sl.Slice.size(two)), w, a, c), (seen.status(i, two, v, u, bs, cs, a, c, st), same.trans(u, cs, bs, v, e, sh, b)))))
 
 # EACH LANE SEES THE SAME, but for the words that may change
 def seen(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +hi: {Nat.is_lt(i, 64n) == True{} : Bool}, +sm: Sw.Small(two), n: Near(l, r, two, bs, cs), +vw: S.View.of(bs, i, two, v)) -> Seen(Nat.is_eq(i, l), r, i, two, v, cs):
@@ -234,7 +250,12 @@ def raw.first(n: Nat, +b: Bool, +r: Bool, +links: Nat, +bs: Mm.Buffers, +cs: Mm.
     case 1n++p Tuple{Inr{e}, rest}:
       (Inr{(%Gr.zero.l(Gr.U(p)) : {Me.Read(cs, 0, _) == Me.Read(bs, 0, _) : Maybe<&2, U32>}; e)}, raw.first(p, b, r, links, bs, cs, rest))
 
+def first.of(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +sh: Sc.Shared.same(cs, bs), h: One.sim(0n, l, r, two, bs, cs)) -> Sim(Nat.is_eq(0n, l), r, two, bs, cs):
+  match h:
+    case (w, st):
+      (raw.first(Sl.Slice.size(two), Nat.is_eq(0n, l), r, Sl.Slice.links(two), bs, cs, w), (st, sh))
+
 def first(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, n: Near(l, r, two, bs, cs)) -> Sim(Nat.is_eq(0n, l), r, two, bs, cs):
   match n:
     case (_, (+sh, +w)):
-      (raw.first(Sl.Slice.size(two), Nat.is_eq(0n, l), r, Sl.Slice.links(two), bs, cs, all(64n, 0n, l, r, two, bs, cs, {==}, w)), sh)
+      first.of(l, r, two, bs, cs, sh, all(64n, 0n, l, r, two, bs, cs, {==}, w))

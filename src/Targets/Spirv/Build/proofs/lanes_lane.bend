@@ -286,7 +286,7 @@ def Over(+h: Here, +x: Me.St) -> Type:
 
 # THE FIRST LANE GOES BACK TO ITS PLACE. It has read no word of it yet, and when it ended here it would be away still
 def Backs(+h: Here, +x: Me.St) -> Type:
-  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Known(h, x))))) & Saved(False{}, h, x)
+  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Knows(h, x))))) & Saved(False{}, h, x)
 
 # Before the turns
 # ----------------
@@ -338,9 +338,23 @@ def Turn.e(t: N.Turn) -> U32:
 def Before(+h: Here, +u: Mm.Buffers) -> Type:
   N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within(Here.t(h), Here.l(h), Here.w0(h), Here.a(h), u), We.Since(Here.t(h), Here.most(h), Here.a(h), Here.j(h), u))
 
+# the machine is as it was saved, with all turns to go, and nothing happened yet: Group.start set these variables, and to read the boards leaves them
+def Fresh.code() -> Sh.Code:
+  Ma.Let(G.Early.var(), Ma.Join(G.V(G.Me()), G.M(G.K(G.At.ground()))), Ma.End())
+
+def Zeros(vs: List<&2, U32>, +x: Me.St) -> Data:
+  match vs:
+    case Nil{}:
+      Unit
+    case Con{+i, rest}:
+      Gc.And(Var(x, i, 0), Zeros(rest, x))
+
+def Fresh(+h: Here, +x: Me.St) -> Data:
+  Gc.And(Stays(Ma.Machine.resume(G.V(G.Turns())), Here.n(h), x), Gc.And(Stays(Fresh.code(), Here.n(h), x), Zeros([G.Fail(), G.Goes(), G.Again(), G.Taken(), G.Wish(), G.Flat(), G.Late.var()], x)))
+
 # THE LANE DECIDES. The state is still the one after l lanes, and now this lane knows the epoch
 def Decides(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Gc.And(Var(x, G.Stage(), 9), Var(x, Ma.Run(), 1)), Gc.And(Known(h, x), Gc.And(Loaded(h, x), Gc.And(Boarded(h, x), Gc.And(Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))),
+  Gc.And(Gc.And(Var(x, G.Stage(), 9), Gc.And(Var(x, Ma.Run(), 1), Fresh(h, x))), Gc.And(Known(h, x), Gc.And(Loaded(h, x), Gc.And(Boarded(h, x), Gc.And(Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))),
     Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), C.St.bs(x)), M.Ready(Here.l(h), Here.two(h), C.St.bs(x))))))))) & Before(h, C.St.bs(x))
 
 # The laws
