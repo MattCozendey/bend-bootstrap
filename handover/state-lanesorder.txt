@@ -78,3 +78,11 @@ STATE OF 2026-12-31, 17:15 (newer than the parts before)
  OPEN  The general Apart.law from Seq: a cell that an earlier lane shows in this dispatch is in the part of that lane in the deal of the start. So Lane.law must say that a later lane reaches only cells shown at the start, or
        it must hold for the lane l after only o <= l lanes (o = 0 gives Apart and Alone at once). This is for simrow and lanescells to choose.
        First.law and First.host.law for Solo and Early. lanes_starts.bend (lanescells) has 4 refused defs since the constants of the mode changed.
+
+STATE OF 2026-12-31, 17:45 (newer than the parts before)
+ BASE  3fad10b31 of wip/lanescells is merged. All files below were judged on it, each in its own book, 0 refused: boots 3398, over 2833, act 1092, last 2188, host 2560, kept 2440, real 2504, solo_host 2451, solo_real 2235, deal 1404,
+       lanes_echo_touched 389, lanes_first 2990.
+ HOST OF THE FIRST MODULE  lanes_solo_host.bend `host` (Host.law there): an answer keeps the state before the first call when the first module runs (Asks before it, Solo after it). lanes_solo_real.bend: its premises hold together on a
+       real state, turns.bend that ends in its 22nd dispatch. It speaks of the machine without the questions of Wait.shader (status 7): wait.bend and wait_host.bend relate the two.
+ OPEN PREMISE  lanes_boots_kept.bend `Not.control`: N.Question.now lets a question for pages be for control (0), and then the host would make control longer. lanescells is asked for the clause that was there before (1 or 2).
+ OPEN  An answer keeps Early (it may give pages of control, so the view of the first lane gets a longer buffer behind it). A dispatch of the first module keeps Way (First.law). The general Apart.law.

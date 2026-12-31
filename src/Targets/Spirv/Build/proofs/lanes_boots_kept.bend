@@ -23,6 +23,7 @@ import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/settle.bend as Se
 import ../../Machine/proofs/wait_host.bend as Wh
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/slice.bend as Sc
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
@@ -320,22 +321,31 @@ def asks.read(+bs: Mm.Buffers, +s: U32, +x: U32, cs: {Sv.Spirv.control(Mm.Buffer
   %Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(bs), 0), s, cs) : Asks(U32.to_nat(_), Sv.Spirv.control(Mm.Buffers.settle(bs), 3))
   low(s, Sv.Spirv.control(Mm.Buffers.settle(bs), 3), x, Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(bs), 3), x, cx), h)
 
-def same.x(+x: U32, +a: U32, +e: {x == a : U32}, h: Gc.Alt({a == 1 : U32}, {a == 2 : U32})) -> Gc.Alt({x == 1 : U32}, {x == 2 : U32}):
-  match h:
-    case Inl{o}:
-      Inl{Equal.trans(U32, x, a, 1, e, o)}
-    case Inr{o}:
-      Inr{Equal.trans(U32, x, a, 2, e, o)}
+# OPEN PREMISE of question: N.Question.now allows a question for control (0) too, where N.Answer.puts has only the memory and the arrays. lanescells is asked for the clause
+def Not.control(+bs: Mm.Buffers) -> Data:
+  Gc.Alt({U32.is_eq(Sv.Spirv.control(Mm.Buffers.settle(bs), 0), 4) == False{} : Bool}, S.Yes(U32.is_lt(0, Sv.Spirv.control(Mm.Buffers.settle(bs), 3))))
+
+def same.x(+x: U32, +a: U32, +e: {x == a : U32}, h: S.Yes(U32.is_lt(a, 3)), z: S.Yes(U32.is_lt(0, x))) -> Gc.Alt({x == 1 : U32}, {x == 2 : U32}):
+  H.two.of(x, y => Gc.Alt({y == 1 : U32}, {y == 2 : U32}), z, (%Equal.sym(U32, x, a, e) : S.Yes(U32.is_lt(_, 3)); h), Inl{{==}}, Inr{{==}})
+
+# the status is 4, so the word 3 is not 0
+def not.control(+bs: Mm.Buffers, +s: U32, +x: U32, +cs: {Sv.Spirv.control(Mm.Buffers.settle(bs), 0) == s : U32}, +cx: {Sv.Spirv.control(Mm.Buffers.settle(bs), 3) == x : U32}, +f: {s == 4 : U32}, z: Not.control(bs)) -> S.Yes(U32.is_lt(0, x)):
+  match z:
+    case Inl{n}:
+      Sc.no(U32.is_eq(4, 4), S.Yes(U32.is_lt(0, x)), {==}, (%Equal.trans(U32, Sv.Spirv.control(Mm.Buffers.settle(bs), 0), s, 4, cs, f) : {U32.is_eq(_, 4) == False{} : Bool}; n))
+    case Inr{y}:
+      %cx : S.Yes(U32.is_lt(0, _))
+      y
 
 # LEMMA: after a dispatch of all lanes the question is such a one
-def question(+bs: Mm.Buffers, +two: Nat, h: N.Question.now(Mm.Buffers.settle(bs), two)) -> Asks(B.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)):
+def question(+bs: Mm.Buffers, +two: Nat, z: Not.control(bs), h: N.Question.now(Mm.Buffers.settle(bs), two)) -> Asks(B.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)):
   match h:
     case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+cs, Tuple{+cx, _}}, Tuple{Inl{Tuple{n, _}}, _}}}}}}}:
       asks.read(bs, s, x, H.control(Mm.Buffers.settle(bs), 0, s, cs), H.control(Mm.Buffers.settle(bs), 3, x, cx), Inl{n})
     case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+cs, Tuple{+cx, _}}, Tuple{Inr{Inl{Tuple{_, Tuple{o, _}}}}, _}}}}}}}:
       asks.read(bs, s, x, H.control(Mm.Buffers.settle(bs), 0, s, cs), H.control(Mm.Buffers.settle(bs), 3, x, cx), Inr{Inl{o}})
-    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+cs, Tuple{+cx, _}}, Tuple{Inr{Inr{Tuple{_, Tuple{Tuple{+e, o}, _}}}}, _}}}}}}}:
-      asks.read(bs, s, x, H.control(Mm.Buffers.settle(bs), 0, s, cs), H.control(Mm.Buffers.settle(bs), 3, x, cx), Inr{same.x(x, a, e, o)})
+    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+cs, Tuple{+cx, _}}, Tuple{Inr{Inr{Tuple{+f, Tuple{Tuple{+e, o}, _}}}}, _}}}}}}}:
+      asks.read(bs, s, x, H.control(Mm.Buffers.settle(bs), 0, s, cs), H.control(Mm.Buffers.settle(bs), 3, x, cx), Inr{same.x(x, a, e, o, not.control(bs, s, x, H.control(Mm.Buffers.settle(bs), 0, s, cs), H.control(Mm.Buffers.settle(bs), 3, x, cx), f, z))})
 
 # what the first lane or the program asks, on the view of the first lane
 def root.asks(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +h: H.Side(g, r, e, w, z, v, Mm.Buffers.settle(bs)), n: B.Root.now(False{}, k, dr, g, s, o, xs, z, v)) ->

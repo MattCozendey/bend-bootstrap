@@ -154,7 +154,7 @@ def body.pad(ws: List<&2, Cd.Word32>, +gap: Nat, n: Re.Nums, +m: Mm.Buffers, +pc
     case Nil{} Re.Nums{_, _, _} _: Unit{}
     case Con{+w, +rest} +n c: body.pad.of(w, rest, gap, n, m, pc, here.pad(rest, gap, n), c)
 
-def inside.pad(+xs: List<&2, Cd.Body>, +gaps: List<&2, Nat>, +n: Re.Nums, +m: Mm.Buffers, placed: Ly.BodiesIn(Rl.Bodies.pad(xs, gaps), n, m)) -> Ly.BodiesIn(xs, n, m):
+def inside.pad(+xs: List<&2, Cd.Body>, +gaps: List<&2, Nat>, +n: Re.Nums, +m: Mm.Buffers, placed: Ly.Plains(Rl.Bodies.pad(xs, gaps), n, m)) -> Ly.Plains(xs, n, m):
   match xs gaps placed:
     case Nil{} _ _:
       Unit{}

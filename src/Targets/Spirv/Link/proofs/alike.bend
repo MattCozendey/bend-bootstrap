@@ -20,6 +20,7 @@ import ./step.bend as Sp
 import ./nums.bend as Ln
 import ./layout.bend as Ly
 import ./decode.bend as De
+import ../../../../Compiler/Runtime/program.bend as Rp
 
 def Marks.all(ms: Re.Marks()) -> Re.Marks():
   match ms:
@@ -120,6 +121,8 @@ def call.like(+top: Nat, +d: Nat, c: Fr.Saved, +ps: Pl.Places, +ls: Lb.Labels, +
   match c h:
     case Fr.Saved{_, +bank, +vs} Tuple{h0, Tuple{h1, h2}}:
       (h0, (h1, words.like(vs, ps, ls, ms, m2, e, m, 0, Fr.Fp(d, top, bank), h2)))
+    case Fr.Floor{} _:
+      Unit{}
 
 def calls.like(cs: List<&2, Fr.Saved>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m2: Re.Marks(), +e: Like(ms, m2), +m: Mm.Buffers,
   h: Fr.Calls(cs, Re.Nums{ps, ls, ms}, top, m)) -> Fr.Calls(cs, Re.Nums{ps, ls, m2}, top, m):
@@ -156,13 +159,40 @@ def bodies.labels.like(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +m
     case Nil{} _: Unit{}
     case Con{Cd.Body{_, _, _, +ws}, +rest} Tuple{h0, hr}: (labels.like(ws, ps, ls, ms, m2, h0), bodies.labels.like(rest, ps, ls, ms, m2, hr))
 
-def body.like(b: Cd.Body, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ly.BodyIn(Re.Nums{ps, ls, ms}, m, b)) -> Ly.BodyIn(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, b):
-  match b h:
-    case Cd.Body{+g, _, _, +ws} Tuple{+at, Tuple{hp, hc}}:
-      (at, (hp, (%Equal.sym(Re.Marks(), Re.Marks.at(Re.Marks.at(ms, f), g), Re.Marks.at(ms, g), at.at(ms, f, g)) : De.Code(De.Link.words(Re.Body.here(Re.Nums{ps, ls, _}, ws), Re.Nums{ps, ls, _}, Nil{}), m, at); hc)))
-
 # the bodies are the same ones when f runs
-def bodies.like(bs: List<&2, Cd.Body>, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ly.BodiesIn(bs, Re.Nums{ps, ls, ms}, m)) -> Ly.BodiesIn(bs, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m):
-  match bs h:
-    case Nil{} _: Unit{}
-    case Con{+b, +rest} Tuple{h0, hr}: (body.like(b, f, ps, ls, ms, m, h0), bodies.like(rest, f, ps, ls, ms, m, hr))
+def out.like(o: Cd.Out, +g: Nt.Fn, +k: Nat, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
+  h: Ly.BodyIn(Re.Nums{ps, ls, ms}, m, Cd.Out.body(Re.Out.here(Re.Nums{ps, ls, Re.Marks.at(ms, g)}, o), g, k))) ->
+  Ly.BodyIn(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, Cd.Out.body(Re.Out.here(Re.Nums{ps, ls, Re.Marks.at(Re.Marks.at(ms, f), g)}, o), g, k)):
+  match o h:
+    case Cd.Out{+c, +top, +xs} Tuple{+at, Tuple{hp, hc}}:
+      (at, (hp, (%Equal.sym(Re.Marks(), Re.Marks.at(Re.Marks.at(ms, f), g), Re.Marks.at(ms, g), at.at(ms, f, g)) :
+        Ly.Codes(g, Re.Nums{ps, ls, _}, m, at, Re.Body.here(Re.Nums{ps, ls, _}, Ly.Body.ws(Cd.Out.body(Re.Out.here(Re.Nums{ps, ls, _}, Cd.Out{c, top, xs}), g, k)))); hc)))
+
+def fun.like(x: Nt.Fun, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ly.BodyIn(Re.Nums{ps, ls, ms}, m, Ly.Fun.here(Re.Nums{ps, ls, ms}, x))) ->
+  Ly.BodyIn(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, Ly.Fun.here(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, x)):
+  match x h:
+    case Nt.Fun{+g, +k, +c} h0: out.like(Cd.Ins.code(c, k, Cd.Out{0, k, Nil{}}), g, k, f, ps, ls, ms, m, h0)
+
+def funs.like(fs: List<&2, Nt.Fun>, +r: List<&2, Cd.Body>, +t: List<&2, Cd.Body>, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ly.BodiesIn(Ly.Funs.here(Re.Nums{ps, ls, ms}, fs, r), Re.Nums{ps, ls, ms}, m),
+  k: Ly.BodiesIn(r, Re.Nums{ps, ls, ms}, m) -> Ly.BodiesIn(t, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m)) -> Ly.BodiesIn(Ly.Funs.here(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, fs, t), Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m):
+  match fs h:
+    case Nil{} h0: k(h0)
+    case Con{+x, +rest} Tuple{h0, hr}: (fun.like(x, f, ps, ls, ms, m, h0), funs.like(rest, r, t, f, ps, ls, ms, m, hr, k))
+
+def parts.like(qs: List<&2, Nt.Part>, +r: List<&2, Cd.Body>, +t: List<&2, Cd.Body>, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ly.BodiesIn(Ly.Parts.here(Re.Nums{ps, ls, ms}, qs, r), Re.Nums{ps, ls, ms}, m),
+  k: Ly.BodiesIn(r, Re.Nums{ps, ls, ms}, m) -> Ly.BodiesIn(t, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m)) -> Ly.BodiesIn(Ly.Parts.here(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, qs, t), Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m):
+  match qs h:
+    case Nil{} h0: k(h0)
+    case Con{Nt.Part{_, +fs}, +rest} h0:
+      funs.like(fs, Ly.Parts.here(Re.Nums{ps, ls, ms}, rest, r), Ly.Parts.here(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, rest, t), f, ps, ls, ms, m, h0,
+        hb => parts.like(rest, r, t, f, ps, ls, ms, m, hb, k))
+
+def source.like(c: Rp.Source, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ly.BodiesIn(Ly.Source.here(Re.Nums{ps, ls, ms}, c), Re.Nums{ps, ls, ms}, m)) ->
+  Ly.BodiesIn(Ly.Source.here(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, c), Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m):
+  match c h:
+    case Rp.Source{+rs, +ss, +qs} h0:
+      +n : Re.Nums = Re.Nums{ps, ls, ms}
+      +n2 : Re.Nums = Re.Nums{ps, ls, Re.Marks.at(ms, f)}
+      parts.like(qs, Ly.Funs.here(n, rs, Ly.Funs.here(n, ss, Nil{})), Ly.Funs.here(n2, rs, Ly.Funs.here(n2, ss, Nil{})), f, ps, ls, ms, m, h0,
+        h1 => funs.like(rs, Ly.Funs.here(n, ss, Nil{}), Ly.Funs.here(n2, ss, Nil{}), f, ps, ls, ms, m, h1,
+          h2 => funs.like(ss, Nil{}, Nil{}, f, ps, ls, ms, m, h2, _ => Unit{})))

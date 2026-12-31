@@ -164,8 +164,8 @@ def calm(+l: Nat, +hl: Low(l), h: Yes(Zero(l))) -> N.Status.right(V(l)):
   (0, (at(l, 0n, 0, hl, {==}, h), {==}))
 
 # a lane of the last dispatch. m: the word 86
-def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2))) -> Rested(l):
-  (V(l), ((view(l, hl), calm(l, hl, hs)), Inr{(link(l, 47n, 1, hl, {==}, a), (link(l, 104n, 0, hl, {==}, b), ((link(l, 17n, 0, hl, {==}, c), (link(l, 44n, 0, hl, {==}, c4), link(l, 45n, 0, hl, {==}, c5))), (m, (link(l, 86n, m, hl, {==}, d), e)))))}))
+def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2)), f: Yes(T(l, 87n, 0))) -> Rested(l):
+  (V(l), ((view(l, hl), calm(l, hl, hs)), Inr{(link(l, 47n, 1, hl, {==}, a), (Inl{link(l, 87n, 0, hl, {==}, f)}, (link(l, 104n, 0, hl, {==}, b), ((link(l, 17n, 0, hl, {==}, c), (link(l, 44n, 0, hl, {==}, c4), link(l, 45n, 0, hl, {==}, c5))), (m, (link(l, 86n, m, hl, {==}, d), e))))))}))
 
 # a lane that has never been there
 def Old(+l: Nat) -> Bool:
@@ -189,8 +189,8 @@ def old(+l: Nat, +h0: Yes(Old(l) && Zero(l))) -> Rested(l):
 def quiet(n: Nat, +h: Yes(Olds(n))) -> A.Quiet(Nat.add(n, 7n), Two(), 1, Bs()):
   match n:
     case 0n:
-      (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-        (young(3n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(2n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(1n, 1, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Unit{})))))))
+      (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
+        (young(3n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(2n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(1n, 1, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Unit{})))))))
     case 1n++p:
       ((%K.add.comm(7n, p) : Rested(1n+_); old(8n+p, K.and.l(Old(8n+p) && Zero(8n+p), Olds(p), h))), quiet(p, K.and.r(Old(8n+p) && Zero(8n+p), Olds(p), h)))
 

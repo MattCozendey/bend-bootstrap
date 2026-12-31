@@ -54,10 +54,10 @@ def enters.run(+vs: List<&2, U32>, +v: Mm.Buffers, +l: U32, hj: S.Vars.has(vs, G
 def enters.tracks(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, +r: Le.Room(vs), t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s)) ->
   J.Tracks(own, es, xs, False{}, True{}, Le.Puts(Join.on(), vs), v, n, ms, two, cs, s):
   match cs t:
-    case S.Cells{_, _, _, _} Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{d, _}}}}, Tuple{f, rest}}:
-      ((Le.knows(Join.on(), vs, G.Rel(), Gr.U(Sl.Slice.links(two)), r, {==}, a), (Le.knows(Join.on(), vs, G.On(), 1, r, {==}, b), (Le.knows(Join.on(), vs, G.Ent(), Gr.U(J.Count(own, es, xs)), r, {==}, c),
-        (Le.knows(Join.on(), vs, G.Fc(), Gr.U(J.Offered(own, es)), r, {==}, d), Le.knows(Join.on(), vs, G.Join(), 1, r, {==}, {==}))))),
-        (last(J.Count(own, es, xs), J.Offered(own, es), Join.on(), vs, v, two, s, r, {==}, {==}, {==}, f), rest))
+    case S.Cells{_, _, _, _} Tuple{+k, Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{Tuple{sp, Tuple{d, Tuple{+x, Tuple{e, ri}}}}, _}}}}, Tuple{f, rest}}}:
+      (k, ((Le.knows(Join.on(), vs, G.Rel(), Gr.U(Sl.Slice.links(two)), r, {==}, a), (Le.knows(Join.on(), vs, G.On(), 1, r, {==}, b), (Le.knows(Join.on(), vs, G.Ent(), Gr.U(J.Count(own, es, xs)), r, {==}, c),
+        ((sp, (Le.knows(Join.on(), vs, G.Fc(), Gr.U(k), r, {==}, d), (x, (Le.knows(Join.on(), vs, G.Ripe(), Gr.U(x), r, {==}, e), ri)))), Le.knows(Join.on(), vs, G.Join(), 1, r, {==}, {==}))))),
+        (last(J.Count(own, es, xs), k, Join.on(), vs, v, two, s, r, {==}, {==}, {==}, f), rest)))
 
 # LEMMA
 def back.enters.law() -> J.Back.enters.law():

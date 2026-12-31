@@ -3,12 +3,12 @@
 import Base
 import ./sim_env.bend as SeQ
 import ../sim_local.bend as Me9
-import ../sim_env.bend as Se
 import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Native/impl.bend as Nt
-import ../../impl.bend as Sl
 import ../rel.bend as Re
+import ../sim_env.bend as Se
+import ../../impl.bend as Sl
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../../Shared/proofs/kit.bend as K
@@ -20,6 +20,7 @@ import ./sim_val.bend as SvQ
 import ./sim_end.bend as SnQ
 import ./sim_atoms.bend as SaQ
 import ./sim_test.bend as StQ
+import ./sim_two.bend as SwQ
 
 def set.after(+own9: Ow.Own, e: Fl.Val, +env: Sl.Env, +i: Nat, +z: Nt.Exp, +j: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +li: Gc.Lt(i, Se.Env.size(env)), +lt: Gc.Lt(i, j), rel: SeQ.Env.rel(own9, e, env, j, ls, h)) -> SeQ.Env.rel(own9, e, Sl.Env.set(env, i, z), j, ls, h):
   match e rel:
