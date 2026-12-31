@@ -78,6 +78,8 @@ def Mark.high(+m: Nat, k: Lr.Mark) -> U32:
       High(m, a, b)
     case Lr.Mark.at{_}:
       High(m, False{}, False{})
+    case Lr.Mark.lane{}:
+      High(m, False{}, False{})
 
 # LEMMA: the constant of a header in the block c, after Words.flags
 def module(+c: Nt.Fn, +f: Nt.Fn, +m: Nat, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>) ->

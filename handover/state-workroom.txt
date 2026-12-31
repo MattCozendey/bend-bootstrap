@@ -1,4 +1,19 @@
 Track workroom: the pair proof, how a helper asks for room
+THE LINK FOR LANES (Link/proofs; base wip/simspirv 5ed3ca6e6)
+- Part 1, 24 registers: valid.bend has the link's own validity (registers 0-7, 12-14, 17-23), state.bend Regs has the room for them (8-11 are blank: the counts of pages stand there). valid_lane.bend: the runtime of the lanes is valid but for Rt.turn.
+- Part 2, a lane without a host: Re.Mark.lane{} in the marks says that a lane among others reads the words; Re.Nums.has_host(n) is False then. St.Counts(w, ..): it reads 0 in both registers of the pages, and the buffer has q pages all the same.
+  `most` from 65536 on: no host (host/model.bend Has.host, Granted), and Native's max is most - 65536 (Md.Max). A growth gets 0 pages and "none", so all oks are False (Ic.OpenAllTrue). It may only ask for a fixed count that is not 0 (Va.Exp.is_asked).
+  grow.bend: HostStep is the step to the host; host.own has a host, host.lane has none; the rest of a failed growth is one proof for both. grow.gen.of is the law for both kinds. EnvOk: Md.Has.host(most) == Re.Nums.has_host(n).
+- The texts of the four laws (Link/spec.bend, Link/proofs/laws.bend) did not change by one letter. New premise `small` (most < 65536) in the three laws of Machine/proofs/host/law.bend, as the supervisor said.
+  Build/proofs/lanes_boot.bend and lanes_linked.bend: the start of the first lane has the premise that the marks say "has a host" (hw); it holds by computation for the marks that the compiler makes.
+- Judged, 0 refused: ins 6997, ins_step 6652, session 6220, turn_out 2589, grow 2038, boot 2106, cells 1957, state 859, valid 200, valid_lane 750, role_step, role_goes, role_right. Of the 170 files that import a changed one, each that has refusals has
+  as many as at f8f7cc621: scan_word (4, and turn_bulk, turn_move, turn_next, turn_real, turn_row on it), turn_border 1, lanes_boots_host, lanes_boots_real, lanes_solo, lanes_given_up, lanes_ground, lanes_boot block.of (and
+  lanes_linked), and lanes_make and its parts, which src/main.bend does not reach. lanes_state gives no book, as before. NOT judged: the whole book.
+- For the review sweep, proven code before: rel, head, alike, state, may_slots, writes, cells, exp, exp_wits, control, step, grow, turn, turn_out, ins_step, ins, contracts, session, session_touched, lead, decode_prog, boot, boot_line of Link/proofs; model, behind, past, walk, serve, run, law, proof,
+  slice, stand of Machine/proofs/host; lanes_boot, lanes_linked, lanes_words, lanes_state, lanes_halt_trees, lanes_stands, lanes_make_space of Build/proofs; role_step, role_goes, role_right, role_read.
+- session_touched run.may, refused since the base, is repaired: it called boot.code.extract.go with an old list of arguments (7976).
+- linkgo owns host/*, awake, host_step, grow and boot from 74fef46a7 on.
+
 THE NEW CODE OF STOP (base wip/lanesbase 4f8f42c5 with simflow 5cec866db)
 - Build/proofs: lanes_before 1043, lanes_jumps_real 1222, lanes_enter_top 2003, lanes_enter_real 1338, lanes_beside 2023; Link/proofs: lane_floor 724, boot 2089. All found; of the 46 small books judged on this base (these and what stands on them) 45 have no refusal.
   The other one is lanes_boots_real.bend (root.quiet): lanesorder has a newer one, 15138b740.

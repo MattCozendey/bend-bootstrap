@@ -107,7 +107,7 @@ def spots(s: S.Space, +low: Gc.Le(960n, Base(s))) -> Gc.Le(1n+S.Space.watch(s, 9
 # The law
 # -------
 
-def reaches(+v: Mm.Buffers, +i: Nat, +p: Nat, +a: Nat, +le: Gc.Le(1n+a, Q.times2(13n, p)), h: Ls.Counts(v, 1, i, p)) -> J.Reaches(v, a):
+def reaches(+v: Mm.Buffers, +i: Nat, +p: Nat, +a: Nat, +le: Gc.Le(1n+a, Q.times2(13n, p)), h: Ls.Counts(True{}, v, 1, i, p)) -> J.Reaches(v, a):
   (+q, (+pq, (+lt, (size, _)))) = h
   (q, (Wr.lt.fits.of(Nu.n16(), q, K.lt.le(q, Q.times2(Nu.n16(), 1n), lt)), (size, K.le.trans(1n+a, Q.times2(13n, p), Q.times2(13n, q), le, D.times2.le(13n, p, q, pq)))))
 
@@ -116,7 +116,7 @@ def parts(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss:
   (a, b)
 
 def fine(+l: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +r: S.Space, +s: S.Space, +v: Mm.Buffers, +i: Nat, +p: Nat, +f: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +er: A.Of(ss, 0n, r), +e: A.Of(ss, l, s), +hr: Base.fine(r),
-  ep: {A.Space.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, h: Ls.Counts(v, 1, i, p)) -> J.Stands(l, S.Cells{m, shown, notes, ss}, s, v):
+  ep: {A.Space.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, h: Ls.Counts(True{}, v, 1, i, p)) -> J.Stands(l, S.Cells{m, shown, notes, ss}, s, v):
   +y = {Tune.layout() : Rt.Layout}
   +pt = parts(y, m, shown, notes, ss, f)
   +fit = Wa.fst(S.Spaces.fit(ss, y), S.Cells.last(y, shown, notes, ss), pt)
@@ -130,7 +130,7 @@ def fine(+l: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&
 
 # LAW: r is the memory of the first lane, and the machine counts p pages for it in the register i. Then each lane has its watched frames
 def stands(+l: Nat, c: S.Cells, +r: S.Space, +s: S.Space, +v: Mm.Buffers, +i: Nat, +p: Nat, f: S.Cells.fine(Tune.layout(), c), er: A.Of(J.Cells.lanes(c), 0n, r), e: A.Of(J.Cells.lanes(c), l, s), +hr: Base.fine(r),
-  ep: {A.Space.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, h: Ls.Counts(v, 1, i, p)) -> J.Stands(l, c, s, v):
+  ep: {A.Space.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, h: Ls.Counts(True{}, v, 1, i, p)) -> J.Stands(l, c, s, v):
   match c f er e:
     case S.Cells{+m, +shown, +notes, +ss} +f0 +er0 +e0:
       fine(l, m, shown, notes, ss, r, s, v, i, p, f0, er0, e0, hr, ep, h)

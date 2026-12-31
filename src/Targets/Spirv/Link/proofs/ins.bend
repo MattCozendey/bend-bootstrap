@@ -3641,13 +3641,16 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
   +ds => +top => +ps => +ls => +ms => +u => +at_f => +body =>
   +vs_args => +vs_caller => +bank => +pc_call =>
   +ws => +gs_r => +pg =>
-  +cfg => +m => +gs => +xs => +qs => +most => +nb => +hh =>
-  +hmost => +henv => +hpl => +hfind => +hdat => +hvc_top => +hsi0 => hat0 =>
+  +cfg => +m => +gs => +xs => +qs => +most => +nb =>
+  +hmost => +henv0 => +hpl => +hfind => +hdat => +hvc_top => +hsi0 => hat0 =>
     +ev : Env = Env{c_src, ds, top, ps, ls, xs, qs, most, ms}
     +cl : Cal = Cal{bank, pc_call, vs_caller, Nil{}}
     +ef : Env = Env.at(ev, Nt.Fn.rt{u})
     +st : St = St{ws, gs_r, pg}
     +mc : Mch = Mch{cfg, m, gs}
+    +hw : {Re.Marks.has_host(ms) == True{} : Bool} = K.p2.fst({Re.Marks.has_host(ms) == True{} : Bool}, Env.pe(ev, m), henv0)
+    +henv : Env.pe(ev, m) = K.p2.snd({Re.Marks.has_host(ms) == True{} : Bool}, Env.pe(ev, m), henv0)
+    +htie : {Md.Has.host(most) == Re.Marks.has_host(ms) : Bool} = Equal.trans(Bool, Md.Has.host(most), True{}, Re.Marks.has_host(ms), hmost, Equal.sym(Bool, Re.Marks.has_host(ms), True{}, hw))
     +ar = Nv.Wds.length(vs_args)
     +etwo = Is.two.eq(top)
     +hsi : SI(ev, cl, False{}, vs_args, st, m) =
@@ -3669,7 +3672,7 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
           Li.le([Nt.Fn.depth(Nt.Fn.rt{u}, ds)], [Li.Two{Li.E.v{0n}, Li.E.k{14n}}], Li.E.a{Li.E.v{0n}, Li.E.k{1n}}, Li.E.k{15n}, (fn.depth.le14(Nt.Fn.rt{u}, ds), Unit{}), {==})
         res = out.weaken(InsBound(nf, body, Env.fs(ev)), FnBound(nf, Env.fs(ev)), nf, ev, cl, body, vs_args, st, mc,
           fn.bound.find(nf, Env.fs(ev), Nt.Fn.rt{u}, Nt.Fn.rt{u}, ar, body, hfind),
-          exec.sub(nf, ev, Nt.Fn.rt{u}, cl, False{}, body, vs_args, st, mc, Nt.Fn.depth(Nt.Fn.rt{u}, ds), ((%Equal.sym(Bool, Re.Marks.has_host(ms), True{}, hh) : {Md.Has.host(most) == _ : Bool}; hmost), (henv, (hdat, (hvc_top, hd_sp)))), hsi,
+          exec.sub(nf, ev, Nt.Fn.rt{u}, cl, False{}, body, vs_args, st, mc, Nt.Fn.depth(Nt.Fn.rt{u}, ds), (htie, (henv, (hdat, (hvc_top, hd_sp)))), hsi,
             +eo2 => +hsi2 => exec.ins(nf, body, Cd.Out{0, ar, Nil{}}, ef, cl, False{}, vs_args, st, mc, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, ds),
               eo2, (hvi, (hvs_top, (htop_f, (hiw_f, hb_f)))), hsi2, hat)))
         %Equal.sym(U32, U32.mul(2, U32.from_nat(top)), Env.two(ev), etwo) :

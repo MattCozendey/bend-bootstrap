@@ -374,11 +374,11 @@ def set.goes(x: Cd.Ref, +s: State, +i: Nat, +rest: List<&2, Cd.Instr>, +gs: Gran
     case Cd.Ref.reg{_} e _: Empty.absurd(Moved(State.put(s, i, 0, 0), gs, U32.add(pc, 4), c, m, two, alt, xs, qs, most), e)
     case Cd.Ref.any{} e _: Empty.absurd(Moved(State.put(s, i, 0, 0), gs, U32.add(pc, 4), c, m, two, alt, xs, qs, most), e)
 
-def said.goes(+s: State, +i: Nat, +rest: List<&2, Cd.Instr>, +gs: Grants(), +pc: U32, +kc: U32, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+def said.goes(+s: State, +i: Nat, +rest: List<&2, Cd.Instr>, +gs: Grants(), +pc: U32, +kc: U32, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool},
   +gi: Li.Le(6n, i), +good: Bt.Slot.good(two, i), +fi: {N.fits(Nms.n31(), i) == True{} : Bool}, +calm: Aw.Calm(m, two), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 0, 4, State.ans(s)), +zs: Sizes(s, m), +rs: Held(State.rs(s), m),
   hbl: Bl.Block(Con{Cd.Instr{Ma.Op.set{}, Lk.Reg.answer(), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, pc, kc), hat: Aw.At(c, m, pc, 64, alt, 0, two, 4294967295, gs, xs, qs)) ->
   Moved(State.put(s, i, State.ans(s), 0), gs, U32.add(pc, 4), c, m, two, alt, xs, qs, most):
-  Bt.boot.reg.ans.cps(Moved(State.put(s, i, State.ans(s), 0), gs, U32.add(pc, 4), c, m, two, alt, xs, qs, most), c, n, m, pc, kc, 64, alt, 0, two, 4294967295, State.ans(s), i, rest, Sp.Streams{gs, xs, qs}, most, gi, good, calm, r4, r5, {==}, hbl, hat,
+  Bt.boot.reg.ans.cps(Moved(State.put(s, i, State.ans(s), 0), gs, U32.add(pc, 4), c, m, two, alt, xs, qs, most), c, n, m, pc, kc, 64, alt, 0, two, 4294967295, State.ans(s), i, rest, Sp.Streams{gs, xs, qs}, most, hq, gi, good, calm, r4, r5, {==}, hbl, hat,
     +k => +m2 => +m3 => +ws => hk => +lw => +hp => s3 => calm3 => r43 => r53 => at3 =>
       set.done(s, i, State.ans(s), 0, gs, U32.add(pc, 4), c, n, m, two, alt, xs, qs, most, gi, fi, zs, rs, k, m2, m3, ws, hk, lw, hp, s3, calm3, r43, r53, at3))
 
@@ -580,12 +580,12 @@ def one.ask(+rest: List<&2, Do>, +b: Buf, +req: U32, +c: Md.Cfg, +n: Re.Nums, +m
     moved.goes(rest, State.grow(s, b, Got(s, b, req, gs, most)), Sv.Spirv.rest(Maybe<&2, Nat>, gs), pc, kc2, c, n, m, two, alt, turn, xs, qs, most, b2,
       ask.goes(s, b, req, Lines(rest), gs, pc, kc, c, n, m, two, alt, xs, qs, most, hm, calm, r5, zs, rs, hbl, hat), go))
 
-def one.less(+rest: List<&2, Do>, +k: U32, +on: Bool, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +turn: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(n, Lk.Fn.turn(), turn), good: Good(Con{Do.less{k, on}, rest}, two), +s: State, +gs: Grants(), +pc: U32, +kc: U32, h: Means(s, two, m), +hbl: Bl.Block(Con{Cd.Instr{Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(k, 0), 0, Cd.Word32.k{Skip(on, Len(rest))}}, Lines(rest)}, n, m, pc, kc), hat: Aw.At(c, m, pc, 64, alt, 0, two, 4294967295, gs, xs, qs),
+def one.less(+rest: List<&2, Do>, +k: U32, +on: Bool, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +turn: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(n, Lk.Fn.turn(), turn), good: Good(Con{Do.less{k, on}, rest}, two), +s: State, +gs: Grants(), +pc: U32, +kc: U32, h: Means(s, two, m), +hbl: Bl.Block(Con{Cd.Instr{Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(k, 0), 0, Cd.Word32.k{Skip(on, Len(rest))}}, Lines(rest)}, n, m, pc, kc), hat: Aw.At(c, m, pc, 64, alt, 0, two, 4294967295, gs, xs, qs),
   go: Goes(rest, n, two, alt, turn, xs, qs, most)) -> Reach(Run(Con{Do.less{k, on}, rest}, n, most, s, gs), 3n+Bound(rest), c, m, two, alt, turn, xs, qs, most):
   (+calm, (r5, (r4, (zs, rs)))) = h
   Bt.block.step.cps(Reach(Run(Con{Do.less{k, on}, rest}, n, most, s, gs), 3n+Bound(rest), c, m, two, alt, turn, xs, qs, most), Cd.Instr{Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(k, 0), 0, Cd.Word32.k{Skip(on, Len(rest))}}, Lines(rest), n, m, pc, kc, hbl, +kc2 => +b =>
     less.goes(k, on, rest, s, gs, pc, kc2, c, n, m, two, alt, turn, xs, qs, most, hp, zs, rs, b,
-      Bt.boot.test.no_lt(c, n, m, pc, kc, 64, alt, 0, two, 4294967295, State.ans(s), k, Skip(on, Len(rest)), Lines(rest), gs, xs, qs, most, calm, r4, r5, {==}, hbl, hat), go))
+      Bt.boot.test.no_lt(c, n, m, pc, kc, 64, alt, 0, two, 4294967295, State.ans(s), k, Skip(on, Len(rest)), Lines(rest), gs, xs, qs, most, hq, calm, r4, r5, {==}, hbl, hat), go))
 
 def good.fits(+two: U32, +i: Nat, g: Bt.Slot.good(two, i)) -> {N.fits(Nms.n31(), i) == True{} : Bool}:
   (f, _) = g
@@ -599,19 +599,19 @@ def one.set(+rest: List<&2, Do>, +i: Nat, +x: Cd.Ref, +c: Md.Cfg, +n: Re.Nums, +
     moved.goes(rest, State.put(s, i, Re.Lo(n, x), Re.Hi(n, x)), gs, pc, kc2, c, n, m, two, alt, turn, xs, qs, most, b,
       set.goes(x, s, i, Lines(rest), gs, pc, kc, c, n, m, two, alt, xs, qs, most, gi, g, ok, good.fits(two, i, g), calm, r5, r4, zs, rs, hbl, hat), go))
 
-def one.said(+rest: List<&2, Do>, +i: Nat, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +turn: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(n, Lk.Fn.turn(), turn), good: Good(Con{Do.said{i}, rest}, two), +s: State, +gs: Grants(), +pc: U32, +kc: U32, h: Means(s, two, m), +hbl: Bl.Block(Con{Cd.Instr{Ma.Op.set{}, Lk.Reg.answer(), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, Lines(rest)}, n, m, pc, kc), hat: Aw.At(c, m, pc, 64, alt, 0, two, 4294967295, gs, xs, qs),
+def one.said(+rest: List<&2, Do>, +i: Nat, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +turn: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(n, Lk.Fn.turn(), turn), good: Good(Con{Do.said{i}, rest}, two), +s: State, +gs: Grants(), +pc: U32, +kc: U32, h: Means(s, two, m), +hbl: Bl.Block(Con{Cd.Instr{Ma.Op.set{}, Lk.Reg.answer(), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, Lines(rest)}, n, m, pc, kc), hat: Aw.At(c, m, pc, 64, alt, 0, two, 4294967295, gs, xs, qs),
   go: Goes(rest, n, two, alt, turn, xs, qs, most)) -> Reach(Run(Con{Do.said{i}, rest}, n, most, s, gs), 3n+Bound(rest), c, m, two, alt, turn, xs, qs, most):
   ((+gi, +g), _) = good
   (+calm, (r5, (r4, (zs, rs)))) = h
   Bt.block.step.cps(Reach(Run(Con{Do.said{i}, rest}, n, most, s, gs), 3n+Bound(rest), c, m, two, alt, turn, xs, qs, most), Cd.Instr{Ma.Op.set{}, Lk.Reg.answer(), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, Lines(rest), n, m, pc, kc, hbl, +kc2 => +b =>
     moved.goes(rest, State.put(s, i, State.ans(s), 0), gs, pc, kc2, c, n, m, two, alt, turn, xs, qs, most, b,
-      said.goes(s, i, Lines(rest), gs, pc, kc, c, n, m, two, alt, xs, qs, most, gi, g, good.fits(two, i, g), calm, r5, r4, zs, rs, hbl, hat), go))
+      said.goes(s, i, Lines(rest), gs, pc, kc, c, n, m, two, alt, xs, qs, most, hq, gi, g, good.fits(two, i, g), calm, r5, r4, zs, rs, hbl, hat), go))
 
 # LAW: the machine does what the line says
-def goes(ds: List<&2, Do>, +n: Re.Nums, +two: U32, +alt: U32, +turn: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(n, Lk.Fn.turn(), turn), good: Good(ds, two)) -> Goes(ds, n, two, alt, turn, xs, qs, most):
+def goes(ds: List<&2, Do>, +n: Re.Nums, +two: U32, +alt: U32, +turn: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(n, Lk.Fn.turn(), turn), good: Good(ds, two)) -> Goes(ds, n, two, alt, turn, xs, qs, most):
   match ds good:
     case Nil{} _: +s => +gs => +c => +m => +pc => +kc => h => +b => at => end.goes(s, gs, pc, kc, c, n, m, two, alt, turn, xs, qs, most, hp, h, b, at)
-    case Con{Do.ask{+b0, +req}, +rest} +g: +s => +gs => +c => +m => +pc => +kc => h => +b => at => one.ask(rest, b0, req, c, n, m, two, alt, turn, xs, qs, most, hm, hp, g, s, gs, pc, kc, h, b, at, goes(rest, n, two, alt, turn, xs, qs, most, hm, hp, g))
-    case Con{Do.less{+k, +on}, +rest} +g: +s => +gs => +c => +m => +pc => +kc => h => +b => at => one.less(rest, k, on, c, n, m, two, alt, turn, xs, qs, most, hm, hp, g, s, gs, pc, kc, h, b, at, goes(rest, n, two, alt, turn, xs, qs, most, hm, hp, g))
-    case Con{Do.set{+i, +x}, +rest} Tuple{+a, +t}: +s => +gs => +c => +m => +pc => +kc => h => +b => at => one.set(rest, i, x, c, n, m, two, alt, turn, xs, qs, most, hm, hp, (a, t), s, gs, pc, kc, h, b, at, goes(rest, n, two, alt, turn, xs, qs, most, hm, hp, t))
-    case Con{Do.said{+i}, +rest} Tuple{+a, +t}: +s => +gs => +c => +m => +pc => +kc => h => +b => at => one.said(rest, i, c, n, m, two, alt, turn, xs, qs, most, hm, hp, (a, t), s, gs, pc, kc, h, b, at, goes(rest, n, two, alt, turn, xs, qs, most, hm, hp, t))
+    case Con{Do.ask{+b0, +req}, +rest} +g: +s => +gs => +c => +m => +pc => +kc => h => +b => at => one.ask(rest, b0, req, c, n, m, two, alt, turn, xs, qs, most, hm, hp, g, s, gs, pc, kc, h, b, at, goes(rest, n, two, alt, turn, xs, qs, most, hq, hm, hp, g))
+    case Con{Do.less{+k, +on}, +rest} +g: +s => +gs => +c => +m => +pc => +kc => h => +b => at => one.less(rest, k, on, c, n, m, two, alt, turn, xs, qs, most, hq, hm, hp, g, s, gs, pc, kc, h, b, at, goes(rest, n, two, alt, turn, xs, qs, most, hq, hm, hp, g))
+    case Con{Do.set{+i, +x}, +rest} Tuple{+a, +t}: +s => +gs => +c => +m => +pc => +kc => h => +b => at => one.set(rest, i, x, c, n, m, two, alt, turn, xs, qs, most, hm, hp, (a, t), s, gs, pc, kc, h, b, at, goes(rest, n, two, alt, turn, xs, qs, most, hq, hm, hp, t))
+    case Con{Do.said{+i}, +rest} Tuple{+a, +t}: +s => +gs => +c => +m => +pc => +kc => h => +b => at => one.said(rest, i, c, n, m, two, alt, turn, xs, qs, most, hq, hm, hp, (a, t), s, gs, pc, kc, h, b, at, goes(rest, n, two, alt, turn, xs, qs, most, hq, hm, hp, t))

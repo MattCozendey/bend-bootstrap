@@ -183,7 +183,7 @@ def starts.at(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: Lis
   +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +d: Nu.DistinctKeys(All(bs, forks)), +lim: U32, +el: {lim == 1073725440 : U32}, +hlim: {Nat.is_le(List.length(&2, U32, Lo.Code(Two(bs), Linked(bs, forks))), U32.to_nat(lim)) == True{} : Bool},
   +r: Rest(bs, forks, Sv.Spirv.first(Lo.Code(Two(bs), Linked(bs, forks))))) -> Starts(bs, forks, ms, max, oks, Lo.Code(Two(bs), Linked(bs, forks)), rounds, grows, ins, most):
   +p = turn.place(bs, forks, ms, K.p2.snd(Ly.BodiesCode(Con{Turn(), bs}, Nums(bs, forks, Nil{}), Sv.Spirv.first(Lo.Code(Two(bs), Linked(bs, forks))), TurnAt(bs, forks)), Nu.PlacesAt(Con{Turn(), bs}, TurnAt(bs, forks), Nums(bs, forks, Nil{})), r))
-  ((r, p), Lo.start(forks, Nums(bs, forks, ms), Top(bs), TurnAt(bs, forks), max, oks, Bg.Slices.pages(U32.from_nat(Top(bs))), 0, Place0(bs, forks), Tail(bs, forks), rounds, grows, ins, most, hm, hh, p, t24, lim,
+  ((r, p), Lo.start(forks, Nums(bs, forks, ms), Top(bs), TurnAt(bs, forks), max, oks, Bg.Slices.pages(U32.from_nat(Top(bs))), 0, Place0(bs, forks), Tail(bs, forks), rounds, grows, ins, most, hm, p, hh, t24, lim,
     (%Equal.sym(U32, lim, 1073725440, el) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlim, +m => h => boot.at(bs, forks, ms, m, len, d, h)))
 
 def code.rest(+bs: Bodies(), +forks: Bool, +m: Mm.Buffers, +len: Ly.BodiesLen(bs), +d: Nu.DistinctKeys(All(bs, forks)), h: De.Code(Lo.Code(Two(bs), Linked(bs, forks)), m, 0)) -> Rest(bs, forks, m):
