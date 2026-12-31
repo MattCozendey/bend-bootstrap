@@ -86,9 +86,10 @@ def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
       Gc.And(Gc.And(Pages.near(v, u, 34, 1), Pages.near(v, u, 38, 2)), Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)),
         Gc.And(Memory.near(v, u), Gc.And(Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
 
-# The first lane writes how many frames it watches into the memory at the start of each dispatch, once it has registers (Top of ../../Machine/group.bend): that is 0, and the word is 0 already
+# The first lane writes how many frames it watches into the memory at the start of each dispatch, once it has registers (Top of ../../Machine/group.bend): that is 0, and the word is 0 already. The register of
+# its watched frames is the one of the start: so with whole pages both words that Top writes are there (simfacts)
 def Count.zero(+v: Mm.Buffers) -> Data:
-  Gc.Alt(S.Control.is(v, G.Reg.start(), 0), Hp.Ex(U32, b => Gc.And(S.Control.is(v, G.Reg.base(), b), {Me.Read(v, 1, U32.sub(U32.shrn(b, 2n), 1920)) == Some{0} : Maybe<&2, U32>})))
+  Gc.Alt(S.Control.is(v, G.Reg.start(), 0), Gc.And(S.Control.is(v, G.Reg.base(), G.Start.bytes()), {Me.Read(v, 1, 128) == Some{0} : Maybe<&2, U32>}))
 
 # A turn of the first lane
 # ------------------------
