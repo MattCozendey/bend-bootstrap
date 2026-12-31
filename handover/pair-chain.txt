@@ -1,4 +1,7 @@
 THE CHAIN OF THE PAIR, from the two laws down to the leaves. Track codec, 2026-12-31, from the heads of 15:00. NEWS at 15:32: A, B and S are CLOSED with no premise (wip/w37 0b59c28c: main_here.bend main, work_here.bend wasm and spirv). Open are only C and D.
+NEWS at 16:55: C and D are CLOSED too (wip/w39 c3a53b8c: link/pair_main.bend role, top_proof.bend exact). So all of the chain is, and right_join.bend has no premise about a proof. In its own book of 141,805 defs our solver
+finds wasm.exact, wasm.pair, Main.law, Work.law for both and roles_right wasm.main, each with all that it rests on. A def with ALL that it rests on (79,410 defs for wasm.base) does not fit in one session of 4 GB, so the last
+step is judged in the whole book, where each def is judged against the types of the others: the supervisor runs it (wip/w40 d4bc7cea). The parts C and D below are the state of 15:00.
 Marks: CLOSED a def with no premise (track in brackets when it is not on wip/w34 63fe19c6). JOIN all below it is closed, the def that puts it together is missing. OPEN not proven, with its owner. FALSE as stated.
 "Found": by our solver in a small book, unless a whole book is named. The marks of other tracks are taken from their own notes and commits. Run here: only the case of F1.
 R = src/Targets/shared/roles/proofs, L = src/Targets/Pair/proofs/link, Q = src/Targets/Pair/proofs
