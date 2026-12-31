@@ -6,7 +6,7 @@ import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 
 law more:
-  for +own9: Nat
+  for +own9: Gv9.Low
   for +n: Nat
   for +k: Nat
   for +c: Nt.Ins

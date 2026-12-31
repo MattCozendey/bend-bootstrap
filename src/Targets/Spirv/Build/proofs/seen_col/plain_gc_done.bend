@@ -15,7 +15,7 @@ import ../../../../../Compiler/Runtime/proofs/gc_words.bend as W
 import ../../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 
-def scan.end(+own9: Nat, z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +j: Nat, +zs: Sp.Tree, +fine: In0.Zone.fine(own9, z), +inv: In.Inv(z, In.Phase{h, m, top, ns, top, j, Sp.Tree.nil{}, Nil{}, zs})) -> Me0.Heap.new(z, m, top, ns, zs):
+def scan.end(+own9: Gv9.Low, z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +j: Nat, +zs: Sp.Tree, +fine: In0.Zone.fine(own9, z), +inv: In.Inv(z, In.Phase{h, m, top, ns, top, j, Sp.Tree.nil{}, Nil{}, zs})) -> Me0.Heap.new(z, m, top, ns, zs):
   match z fine inv:
     case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} Tuple{Tuple{four, _}, Tuple{fn, Tuple{Tuple{_, fo}, ab}}} Tuple{cells, Tuple{Tuple{keeps, Tuple{fk, sk}}, Tuple{mv, Tuple{_, Tuple{fit, Tuple{left, Tuple{e, Tuple{_, Tuple{all, Tuple{r, Tuple{_, Tuple{hz, Tuple{hx, Tuple{_, Tuple{pz, Tuple{kk, wk}}}}}}}}}}}}}}}}:
       +cs = Kp.app(ns, old)

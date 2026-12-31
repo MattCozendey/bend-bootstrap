@@ -20,7 +20,7 @@ import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 import ../../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 
-def fresh(+own9: Nat, z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +fine: In0.Zone.fine(own9, z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}),
+def fresh(+own9: Gv9.Low, z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +fine: In0.Zone.fine(own9, z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}),
   +a: Nat, +ks: Sp.Tree, +cell: Me0.Cell.fine(z, h, m, a, ks), +t0: Nt.Cell, +d0: Bool, +ex: {So.Tree.at(q, c) == Sp.Tree.cell{t0, d0, ks} : Sp.Tree}) ->
   In.Inv(z, In.Phase{Cp.Copied(Sp.Tree.count(ks), h, a, top), Mv.Mem.moved(Sp.Tree.count(ks), m, a, top), Nat.add(Sp.Tree.count(ks), top), Con{Sp.Spot{top, Sp.Tree.count(ks)}, ns}, i, j, Li.Tree.app(q, ks), So.Flags.app(es, So.Flags.no(Sp.Tree.count(ks))), Li.Tree.app(zs, ks)}):
   match z fine inv cell:

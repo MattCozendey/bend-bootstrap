@@ -8,11 +8,11 @@ import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
+import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ./plain_gc_ensure.bend as En0
 import ./plain_gc_reach.bend as Re0
 import ../../../../../Compiler/Runtime/proofs/lane_regs.bend as R
 import ../../../../../Compiler/Runtime/proofs/gc_room.bend as Rm
-import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ../../../../../Compiler/Runtime/lanes.bend as Rl
 import ./plain_gc_does.bend as D0
@@ -23,14 +23,14 @@ import ../../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../../Compiler/Runtime/proofs/gc_mem.bend as M
 
-def Reach(+own9: Nat, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>) -> Data:
+def Reach(+own9: Gv9.Low, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>) -> Data:
   Sp.Alt(
     Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Sp.And({Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Me0.St(m, r, g, xs), fs) == Nt.Res.ret{Nt.Wd.num{0n}, Me0.St(m, Hp.Regs.ended(r, end), h, xs)} : Nt.Res},
       Sp.And({end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, Sp.And(En.Grown(g, h), Sp.And(Sp.Le(Sp.Regs.end(r), end), Sp.Le(e, end))))))),
     Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Sp.And({Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Me0.St(m, r, g, xs), fs) == Nt.Res.ret{Nt.Wd.none{}, Me0.St(m, Hp.Regs.ended(r, end), h, xs)} : Nt.Res},
       Sp.And(En.Grown(g, h), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g, h)))))))
 
-def reach.wide(+own9: Nat, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>,
+def reach.wide(+own9: Gv9.Low, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>,
   same: {Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Me0.St(m, r, g, xs), fs) == R.Res.wide(En0.Ensure(own9, k, e, m, r, g, f0), xs) : Nt.Res}, re: Re0.Reach(own9, y, lq, k, e, m, r, g, f0)) -> Reach(own9, y, lq, k, e, m, r, g, xs, fs):
   match re:
     case Inl{(+h, (+end, (run, rest)))}:
@@ -40,10 +40,10 @@ def reach.wide(+own9: Nat, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: Lis
       Inr{(h, (end, (Equal.trans(Nt.Res, Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Me0.St(m, r, g, xs), fs), R.Res.wide(En0.Ensure(own9, k, e, m, r, g, f0), xs), Nt.Res.ret{Nt.Wd.none{}, Me0.St(m, Hp.Regs.ended(r, end), h, xs)}, same,
         Equal.cong(Nt.Res, Nt.Res, z => R.Res.wide(z, xs), En0.Ensure(own9, k, e, m, r, g, f0), Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, Hp.Regs.ended(r, end), h)}, run)), rest)))}
 
-def Roomed(+own9: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Me0.Was, +k: Nat, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +s: Rm.Rest, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>) -> Data:
+def Roomed(+own9: Gv9.Low, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Me0.Was, +k: Nat, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +s: Rm.Rest, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>) -> Data:
   Hp.Ex(Rm.Got, e => Sp.And({Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.room()}, [Nt.Wd.adr{r}, Nt.Wd.num{a}], Me0.St(m, Me0.Rest.regs(q, s), g, us), fs) == R.Res.wide(Rm.Got.res(e), us) : Nt.Res}, Me0.Got.is(y, q, lq, fl, dn, ks, was, g, xs, a, e)))
 
-def test.room(+own9: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +q: R.Places, +r: Nat, +a: Nat, +b: Bool, placed: R.Placed(us, q), fit: {Nt.Nat.fits(Nat.add(a, Me0.Start(q))) == True{} : Bool},
+def test.room(+own9: Gv9.Low, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +q: R.Places, +r: Nat, +a: Nat, +b: Bool, placed: R.Placed(us, q), fit: {Nt.Nat.fits(Nat.add(a, Me0.Start(q))) == True{} : Bool},
   h: {Nt.Test.run(Nt.Test.lt{}, Nt.Wd.adr{Me0.Lim(q)}, Nt.Wd.adr{Nat.add(a, Me0.Start(q))}) == Some{b} : Maybe<&2, Bool>}) ->
   {Gv9.State.test(own9, Me0.St(m, rg, g, us), Nt.Test.lt{}, Nt.Exp.reg{Rl.Reg.lim()}, Rt.Plus(Nt.Exp.reg{Rl.Reg.start()}, Rt.L(1n)), [Nt.Wd.adr{r}, Nt.Wd.num{a}]) == Some{b} : Maybe<&2, Bool>}:
   match rg q placed fit h:
@@ -53,7 +53,7 @@ def test.room(+own9: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +us: Li
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{start}, Nt.Wd.num{a}), Some{Nt.Wd.adr{Nat.add(a, start)}}, O.plus(start, a, f)) : {Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.adr{lim}}, _) == Some{b} : Maybe<&2, Bool>}
       t
 
-def room.small(+own9: Nat, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Me0.Was, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Me0.Room.fun(y)} : Maybe<&2, Nt.Fun>},
+def room.small(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Me0.Was, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Me0.Room.fun(y)} : Maybe<&2, Nt.Fun>},
   +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +m: List<&2, Nt.Wd>, s: Rm.Rest, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, bf: Me0.Before(y, q, lq, fl, dn, ks, was, r, a, m, s, g, us, cs, xs), +le: Sp.Le(Nat.add(a, Me0.Start(q)), Me0.Lim(q))) ->
   Roomed(own9, y, q, lq, fl, dn, ks, was, 1n+k, r, a, m, s, g, us, xs, fs):
   match s bf:
@@ -66,7 +66,7 @@ def room.small(+own9: Nat, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q:
         (wf, (same, (Inl{({==}, (K.le.refl(Me0.Start(q)), (hs, (fit, te))))}, (pg, (ok, (En.grown.refl(g, Re.engine.le(g, ok)), (holds, (le, (Me0.bounds.small(y, fine, q, lq, g, a, Me0.Start(q), from, to, top, full, end, next, al, ot, b, as),
           (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end, rn, te), ((fit, Inl{{==}}), (te, dense))))))))))))))
 
-def room.big(+own9: Nat, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Me0.Was, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Me0.Room.fun(y)} : Maybe<&2, Nt.Fun>},
+def room.big(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Me0.Was, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Me0.Room.fun(y)} : Maybe<&2, Nt.Fun>},
   +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +m: List<&2, Nt.Wd>, s: Rm.Rest, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, bf: Me0.Before(y, q, lq, fl, dn, ks, was, r, a, m, s, g, us, cs, xs), +lt: Sp.Le(1n+Me0.Lim(q), Nat.add(a, Me0.Start(q))),
   +sp: Sp.Le(Rt.Layout.spare(y), Sp.Regs.end(Me0.Rest.regs(q, s))), re: Reach(own9, y, lq, k, Rm.Room.arg(y, a, Rm.Rest.top(s)), m, Me0.Rest.regs(q, s), g, us, fs)) -> Roomed(own9, y, q, lq, fl, dn, ks, was, 1n+k, r, a, m, s, g, us, xs, fs):
   match s bf sp re:
@@ -94,11 +94,11 @@ def room.big(+own9: Nat, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R
             Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}))))))}),
         (gr, (no, (why, Me0.since.kept(Me0.Old(q), ks, was, xs, m, r, same))))))
 
-def Ensures(+own9: Nat, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +us: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>) -> Type:
+def Ensures(+own9: Gv9.Low, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +us: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>) -> Type:
   @+e: Nat -> @+m: List<&2, Nt.Wd> -> @+r: Sp.Regs -> @+g: Hp.Eng -> @+pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat} -> @+ok: En.Engine(g) -> @+fuel: Sp.Le(2n+Hp.Eng.max(g), k) -> @+room: Re.Roomy(y, lq, g, e) ->
     Reach(own9, y, lq, k, e, m, r, g, us, fs)
 
-def room.run(+own9: Nat, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Me0.Was, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Me0.Room.fun(y)} : Maybe<&2, Nt.Fun>},
+def room.run(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Me0.Was, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Me0.Room.fun(y)} : Maybe<&2, Nt.Fun>},
   +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +m: List<&2, Nt.Wd>, s: Rm.Rest, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, bf: Me0.Before(y, q, lq, fl, dn, ks, was, r, a, m, s, g, us, cs, xs),
   +sp: Sp.Le(Rt.Layout.spare(y), Sp.Regs.end(Me0.Rest.regs(q, s))), +enough: Sp.Le(2n+Hp.Eng.max(g), k), ens: Ensures(own9, y, lq, k, us, fs), o: Sp.Alt(Sp.Le(Nat.add(a, Me0.Start(q)), Me0.Lim(q)), Sp.Le(1n+Me0.Lim(q), Nat.add(a, Me0.Start(q))))) -> Roomed(own9, y, q, lq, fl, dn, ks, was, 1n+k, r, a, m, s, g, us, xs, fs):
   match s bf sp o:
@@ -109,6 +109,6 @@ def room.run(+own9: Nat, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R
       room.big(own9, k, y, fine, q, lq, fl, dn, ks, was, fs, found, r, a, ask, m, s0, g, us, cs, xs, (placed, (al, (pf, (holds, (wf, (same, (dense, (pg, (c, (ok, (fit, (te, (rn, (b, as)))))))))))))), lt, sp0,
         ens(Rm.Room.arg(y, a, top), m, Me0.Rest.regs(q, s0), g, pg, ok, enough, Me0.roomy(y, q, lq, g, a, top, full, end, al, pg, Wr.old.le(from, to, cs, Me0.Old(q), top, fit), b, as)))
 
-def ensures.of(+own9: Nat, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +us: List<&2, Nt.Wd>, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(f0, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)),
+def ensures.of(+own9: Gv9.Low, +y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +us: List<&2, Nt.Wd>, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(f0, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)),
   same: @+e: Nat -> @+m: List<&2, Nt.Wd> -> @+r: Sp.Regs -> @+g: Hp.Eng -> {Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Me0.St(m, r, g, us), fs) == R.Res.wide(En0.Ensure(own9, k, e, m, r, g, f0), us) : Nt.Res}) -> Ensures(own9, y, lq, k, us, fs):
   +e => +m => +r => +g => +pg => +ok => +fuel => +room => reach.wide(own9, y, lq, k, e, m, r, g, us, f0, fs, same(e, m, r, g), Re0.reach.eng(own9, k, y, lq, f0, found, some, e, m, r, g, pg, ok, fuel, room))

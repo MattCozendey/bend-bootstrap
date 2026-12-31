@@ -1,7 +1,7 @@
 # A run in words from a place on
 # ==============================
 #
-# The runs of ../../Native/proofs/checked.bend with the rule that no word before 4n+own9 is loaded, stored or made. A collection of a lane is such a run, from the list of watched frames on (../../../Targets/Spirv/Build/proofs/seen_col).
+# The runs of ../../Native/proofs/checked.bend with the rule that no word before 4n+w9 is loaded, stored or made, and none of the places ks9 is stored. A collection of a lane is such a run, from the list of watched frames on (../../../Targets/Spirv/Build/proofs/seen_col).
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -13,17 +13,56 @@ import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_locals.bend as Ll
 import ./own_heap.bend as Ow
+import ./own_seen.bend as Os
+import ./gc_ensure.bend as Ne
+import ./gc_ops.bend as Oo
+import ./gc_inv.bend as In
+import ./gc_sim.bend as Sm
+import ./gc_marks.bend as Mk
+import ./gc_lin.bend as L
+import ../lanes.bend as Rl
+import ./lane_shown.bend as Sh
+import ./lane_scan.bend as Ln
+import ./lane_whole.bend as W
+import ./lane_rooted.bend as Ro
+import ./lane_gather.bend as G
+import ./gc_room.bend as Rm
+import ./lane_collected.bend as Lcd
 import ../../Native/proofs/view.bend as Nv
 import ../../Select/impl.bend as Sl
 
 def Words() -> Data:
   List<&2, Nt.Wd>
 
-def Lo(+own9: Nat) -> Nat:
-  4n+own9
+# w9: the first word that it may touch is 4n+w9. ks9: the places where it never stores, though they are behind this word: the shown cells and all other words that are not its own
+type Low is Data:
+  Low{w9: Nat, ks9: List<&2, Sp.Spot>}
 
-def rule(+own9: Nat) -> Ck.Rule:
-  Ck.Rule{Lo(own9), Nil{}, Nil{}, Nil{}, None{}}
+def Low.first(o: Low) -> Nat:
+  match o:
+    case Low{w, _}:
+      w
+
+def Low.shut(o: Low) -> List<&2, Sp.Spot>:
+  match o:
+    case Low{_, ks}:
+      ks
+
+def Lo(+own9: Low) -> Nat:
+  4n+Low.first(own9)
+
+def rule(+own9: Low) -> Ck.Rule:
+  Ck.Rule{Lo(own9), Nil{}, Nil{}, Os.Spans.of(Low.shut(own9)), None{}}
+
+# none of the n words from a on is shut
+def Free(+own9: Low, +a: Nat, +n: Nat) -> Data:
+  Hp.Spots.apart(Low.shut(own9), a, n)
+
+# nor one that a scan of the zone z touches
+def Far(+own9: Low, z: In.Zone) -> Data:
+  match z:
+    case In.Zone{+lo, +hi, +at, _, +ens, _, _, _, _, _}:
+      Sm.Spots.far(Low.shut(own9), lo, hi, at, ens)
 
 def State.next(+s: Nt.State) -> Nat:
   Ck.State.next(s)
@@ -31,64 +70,64 @@ def State.next(+s: Nt.State) -> Nat:
 # The runs of the rule
 # --------------------
 
-def State.exp(+own9: Nat, s: Nt.State, e: Nt.Exp, ls: Words()) -> Maybe<&2, Nt.Wd>:
+def State.exp(+own9: Low, s: Nt.State, e: Nt.Exp, ls: Words()) -> Maybe<&2, Nt.Wd>:
   Ck.State.exp(rule(own9), s, e, ls)
 
-def State.exps(+own9: Nat, s: Nt.State, es: List<&2, Nt.Exp>, ls: Words()) -> Maybe<&2, Words()>:
+def State.exps(+own9: Low, s: Nt.State, es: List<&2, Nt.Exp>, ls: Words()) -> Maybe<&2, Words()>:
   Ck.State.exps(rule(own9), s, es, ls)
 
-def State.test(+own9: Nat, +s: Nt.State, o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +ls: Words()) -> Maybe<&2, Bool>:
+def State.test(+own9: Low, +s: Nt.State, o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +ls: Words()) -> Maybe<&2, Bool>:
   Ck.State.test(rule(own9), s, o, x, y, ls)
 
-def Exp.run(+own9: Nat, e: Nt.Exp, +ls: Words(), +m: Words(), +gs: Words(), +pages: Nat) -> Maybe<&2, Nt.Wd>:
+def Exp.run(+own9: Low, e: Nt.Exp, +ls: Words(), +m: Words(), +gs: Words(), +pages: Nat) -> Maybe<&2, Nt.Wd>:
   Ck.Exp.run(rule(own9), e, ls, m, gs, pages)
 
-def Exp.runs(+own9: Nat, es: List<&2, Nt.Exp>, +ls: Words(), +m: Words(), +gs: Words(), +pages: Nat) -> Maybe<&2, Words()>:
+def Exp.runs(+own9: Low, es: List<&2, Nt.Exp>, +ls: Words(), +m: Words(), +gs: Words(), +pages: Nat) -> Maybe<&2, Words()>:
   Ck.Exp.runs(rule(own9), es, ls, m, gs, pages)
 
-def Exp.load.run(+own9: Nat, m: Words(), pages: Nat, w: Maybe<&2, Nt.Wd>, i: Nat) -> Maybe<&2, Nt.Wd>:
+def Exp.load.run(+own9: Low, m: Words(), pages: Nat, w: Maybe<&2, Nt.Wd>, i: Nat) -> Maybe<&2, Nt.Wd>:
   Ck.Exp.load.run(rule(own9), m, pages, w, i)
 
-def Exp.field.run(+own9: Nat, m: Words(), pages: Nat, k: List<&2, Word(8n)>, w: Maybe<&2, Nt.Wd>, +i: Nat) -> Maybe<&2, Nt.Wd>:
+def Exp.field.run(+own9: Low, m: Words(), pages: Nat, k: List<&2, Word(8n)>, w: Maybe<&2, Nt.Wd>, +i: Nat) -> Maybe<&2, Nt.Wd>:
   Ck.Exp.field.run(rule(own9), m, pages, k, w, i)
 
-def Exp.field.if(+own9: Nat, ok: Bool, m: Words(), pages: Nat, w: Nt.Wd, i: Nat) -> Maybe<&2, Nt.Wd>:
+def Exp.field.if(+own9: Low, ok: Bool, m: Words(), pages: Nat, w: Nt.Wd, i: Nat) -> Maybe<&2, Nt.Wd>:
   Ck.Exp.field.if(rule(own9), ok, m, pages, w, i)
 
-def Exp.byte.run(+own9: Nat, m: Words(), pages: Nat, a: Maybe<&2, Nt.Wd>, x: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
+def Exp.byte.run(+own9: Low, m: Words(), pages: Nat, a: Maybe<&2, Nt.Wd>, x: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
   Ck.Exp.byte.run(rule(own9), m, pages, a, x)
 
-def Mem.load(+own9: Nat, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat) -> Maybe<&2, Nt.Wd>:
+def Mem.load(+own9: Low, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat) -> Maybe<&2, Nt.Wd>:
   Ck.Mem.load(rule(own9), m, pages, w, i)
 
-def Mem.byte(+own9: Nat, m: Words(), pages: Nat, p: Nt.Place) -> Maybe<&2, Nt.Wd>:
+def Mem.byte(+own9: Low, m: Words(), pages: Nat, p: Nt.Place) -> Maybe<&2, Nt.Wd>:
   Ck.Mem.byte(rule(own9), m, pages, p)
 
-def Ins.run(+own9: Nat, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+def Ins.run(+own9: Low, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Ck.Ins.run(rule(own9), n, c, ls, s, fs)
 
-def State.store(+own9: Nat, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
+def State.store(+own9: Low, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
   Ck.State.store(rule(own9), s, a, w)
 
-def State.put(+own9: Nat, +s: Nt.State, p: Nt.Place, b: Word(8n)) -> Maybe<&2, Nt.State>:
+def State.put(+own9: Low, +s: Nt.State, p: Nt.Place, b: Word(8n)) -> Maybe<&2, Nt.State>:
   Ck.State.put(rule(own9), s, p, b)
 
-def State.put.of(+own9: Nat, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat) -> Maybe<&2, Nt.State>:
+def State.put.of(+own9: Low, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat) -> Maybe<&2, Nt.State>:
   Ck.State.put.of(rule(own9), w, s, a)
 
-def State.cell(+own9: Nat, +s: Nt.State, +t: Nt.Cell, +ws: Words()) -> Nt.Made:
+def State.cell(+own9: Low, +s: Nt.State, +t: Nt.Cell, +ws: Words()) -> Nt.Made:
   Ck.State.cell(rule(own9), s, t, ws)
 
 # leg.bend, run
-def Leg.run(+own9: Nat, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+def Leg.run(+own9: Low, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Cs.Run(rule(own9), n, c, ls, s, fs)
 
 # FACT: a run in the places of the lane that is not wrong is the run
-def leg.same(+own9: Nat, +n: Nat, +c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Cs.Sub(Leg.run(own9, n, c, ls, s, fs), Lg.run(n, c, ls, s, fs)):
+def leg.same(+own9: Low, +n: Nat, +c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Cs.Sub(Leg.run(own9, n, c, ls, s, fs), Lg.run(n, c, ls, s, fs)):
   Cs.leg(rule(own9), n, c, ls, s, fs)
 
 # arr_row.bend, State.at
-def State.at(+own9: Nat, s: Nt.State, +a: Nat) -> Maybe<&2, Nt.Wd>:
+def State.at(+own9: Low, s: Nt.State, +a: Nat) -> Maybe<&2, Nt.Wd>:
   match s:
     case Nt.State{+m, _, +pages, _, _}:
       Mem.load(own9, m, pages, Nt.Wd.adr{a}, 0n)
@@ -111,29 +150,206 @@ def or.one(a: Bool, h: {a == True{} : Bool}) -> {(a || False{}) == True{} : Bool
       h
 
 # a word from there on may be loaded, and stored
-def may(+own9: Nat, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
+def may(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
   or.one(Nat.is_le(Lo(own9), x) && True{}, and.two(Nat.is_le(Lo(own9), x), True{}, h, {==}))
 
-def put(+own9: Nat, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
-  and.two(Nat.is_le(Lo(own9), x), True{}, h, {==})
+def in.not(a: Bool, +b: Bool, h: {a == False{} : Bool}) -> {(a && b) == False{} : Bool}:
+  match a:
+    case True{}:
+      K.ft({(True{} && b) == False{} : Bool}, h)
+    case False{}:
+      {==}
 
-def two(+own9: Nat, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> Sp.Le(2n, x):
-  K.le.trans(2n, Lo(own9), x, K.le.of_zero(2n+own9), h)
+def in.past(a: Bool, +b: Bool, h: {b == False{} : Bool}) -> {(a && b) == False{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      {==}
 
-def four(+own9: Nat, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> Sp.Le(4n, x):
-  K.le.trans(4n, Lo(own9), x, K.le.of_zero(own9), h)
+def or.none(a: Bool, +b: Bool, h: {a == False{} : Bool}, g: {b == False{} : Bool}) -> {(a || b) == False{} : Bool}:
+  match a:
+    case True{}:
+      K.ft({(True{} || b) == False{} : Bool}, h)
+    case False{}:
+      g
+
+def out.one(+b: Nat, +k: Nat, +x: Nat, h: Sp.Alt(Sp.Le(1n+x, b), Sp.Le(Nat.add(k, b), x))) -> {(Nat.is_le(b, x) && Nat.is_lt(x, Nat.add(k, b))) == False{} : Bool}:
+  match h:
+    case Inl{+l}:
+      in.not(Nat.is_le(b, x), Nat.is_lt(x, Nat.add(k, b)), Ne.not.le(b, x, l))
+    case Inr{+l}:
+      in.past(Nat.is_le(b, x), Nat.is_lt(x, Nat.add(k, b)), Oo.not.lt(x, Nat.add(k, b), l))
+
+def out.of(ps: List<&2, Sp.Spot>, +x: Nat, h: Hp.Spots.apart(ps, x, 1n)) -> {Ck.In(Os.Spans.of(ps), x) == False{} : Bool}:
+  match ps h:
+    case Nil{} _:
+      {==}
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{a, r}:
+      or.none(Nat.is_le(b, x) && Nat.is_lt(x, Nat.add(k, b)), Ck.In(Os.Spans.of(rest), x), out.one(b, k, x, a), out.of(rest, x, r))
+
+def not.of(a: Bool, h: {a == False{} : Bool}) -> {Bool.not(a) == True{} : Bool}:
+  match a:
+    case True{}:
+      K.ft({Bool.not(True{}) == True{} : Bool}, h)
+    case False{}:
+      {==}
+
+def put(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
+  and.two(Nat.is_le(Lo(own9), x), True{} && Bool.not(Ck.In(Os.Spans.of(Low.shut(own9)), x)), h, not.of(Ck.In(Os.Spans.of(Low.shut(own9)), x), out.of(Low.shut(own9), x, nk)))
+
+# a part of free words is free
+def cut.of(ps: List<&2, Sp.Spot>, +b: Nat, +n: Nat, +i: Nat, +p: Nat, +le: Sp.Le(Nat.add(i, p), n), h: Hp.Spots.apart(ps, b, n)) -> Hp.Spots.apart(ps, Nat.add(i, b), p):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +k}, +rest} Tuple{Inl{+l}, r}:
+      (Inl{L.lin([i, p, n, b, a], L.P{L.V{1n}, L.P{L.V{0n}, L.V{3n}}}, L.V{4n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}], (le, (l, Unit{})), {==})}, cut.of(rest, b, n, i, p, le, r))
+    case Con{Sp.Spot{+a, +k}, +rest} Tuple{Inr{+l}, r}:
+      (Inr{K.le.trans(Nat.add(k, a), b, Nat.add(i, b), l, L.le.up(i, b))}, cut.of(rest, b, n, i, p, le, r))
+
+def cut(+own9: Low, +b: Nat, +n: Nat, +i: Nat, +p: Nat, +le: Sp.Le(Nat.add(i, p), n), +h: Free(own9, b, n)) -> Free(own9, Nat.add(i, b), p):
+  cut.of(Low.shut(own9), b, n, i, p, le, h)
+
+# none of the words from a up to y is shut
+def Till.of(ps: List<&2, Sp.Spot>, +a: Nat, +y: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Sp.Spot{+b, +k}, rest}:
+      Sp.And(Sp.Alt(Sp.Le(y, b), Sp.Le(Nat.add(k, b), a)), Till.of(rest, a, y))
+
+def Till(+own9: Low, +a: Nat, +y: Nat) -> Data:
+  Till.of(Low.shut(own9), a, y)
+
+def till.up.of(ps: List<&2, Sp.Spot>, +a: Nat, +y: Nat, +i: Nat, h: Till.of(ps, a, y)) -> Till.of(ps, Nat.add(i, a), y):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inl{+l}, r}:
+      (Inl{l}, till.up.of(rest, a, y, i, r))
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{+l}, r}:
+      (Inr{K.le.trans(Nat.add(k, b), a, Nat.add(i, a), l, L.le.up(i, a))}, till.up.of(rest, a, y, i, r))
+
+def till.up(+own9: Low, +a: Nat, +y: Nat, +i: Nat, +h: Till(own9, a, y)) -> Till(own9, Nat.add(i, a), y):
+  till.up.of(Low.shut(own9), a, y, i, h)
+
+def till.free.of(ps: List<&2, Sp.Spot>, +a: Nat, +y: Nat, +n: Nat, +le: Sp.Le(Nat.add(n, a), y), h: Till.of(ps, a, y)) -> Hp.Spots.apart(ps, a, n):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inl{+l}, r}:
+      (Inl{K.le.trans(Nat.add(n, a), y, b, le, l)}, till.free.of(rest, a, y, n, le, r))
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{+l}, r}:
+      (Inr{l}, till.free.of(rest, a, y, n, le, r))
+
+def till.free(+own9: Low, +a: Nat, +y: Nat, +n: Nat, +le: Sp.Le(Nat.add(n, a), y), +h: Till(own9, a, y)) -> Free(own9, a, n):
+  till.free.of(Low.shut(own9), a, y, n, le, h)
+
+# words that a scan touches: a cell between lo and hi, and what is from at on
+def far.cell(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, +a: Nat, +l: Sp.Le(lo, a), +h: Sp.Le(1n+a, hi), f: Sm.Spots.far(ps, lo, hi, at, ens)) -> Hp.Spots.apart(ps, a, 1n):
+  match ps f:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inl{+e}, Tuple{_, r}}:
+      (Inr{K.le.trans(Nat.add(k, b), lo, a, e, l)}, far.cell(rest, lo, hi, at, ens, a, l, h, r))
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{+e}, Tuple{_, r}}:
+      (Inl{K.le.trans(1n+a, hi, b, h, e)}, far.cell(rest, lo, hi, at, ens, a, l, h, r))
+
+def far.high(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, +a: Nat, +n: Nat, +l: Sp.Le(at, a), +h: Sp.Le(Nat.add(n, a), ens), f: Sm.Spots.far(ps, lo, hi, at, ens)) -> Hp.Spots.apart(ps, a, n):
+  match ps f:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{_, Tuple{Inl{+e}, r}}:
+      (Inr{K.le.trans(Nat.add(k, b), at, a, e, l)}, far.high(rest, lo, hi, at, ens, a, n, l, h, r))
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{_, Tuple{Inr{Tuple{_, Tuple{+e, _}}}, r}}:
+      (Inl{K.le.trans(Nat.add(n, a), ens, b, h, e)}, far.high(rest, lo, hi, at, ens, a, n, l, h, r))
+
+def zone.cell(+own9: Low, z: In.Zone, +a: Nat, f: Far(own9, z), r: In.Zone.in(z, a)) -> Free(own9, a, 1n):
+  match z f r:
+    case In.Zone{+lo, +hi, +at, _, +ens, _, _, _, _, _} f0 Tuple{+l, +h}:
+      far.cell(Low.shut(own9), lo, hi, at, ens, a, l, h, f0)
+
+def zone.slot(+own9: Low, z: In.Zone, +h: Words(), +m: Words(), +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +b: Nat, +n: Nat, f: Far(own9, z), inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +ib: Sp.Le(i, b), +le: Sp.Le(Nat.add(n, b), top)) -> Free(own9, b, n):
+  match z f inv:
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} f0 Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+te, Tuple{+ij, _}}}}}}}:
+      +ai = {(%ij : Sp.Le(at, _); L.le.up(j, at)) : Sp.Le(at, i)}
+      far.high(Low.shut(own9), lo, hi, at, ens, b, n, K.le.trans(at, i, b, ai, ib), K.le.trans(Nat.add(n, b), top, ens, le, K.le.trans(top, Nat.add(Mk.Left(new, m), top), ens, L.le.up(Mk.Left(new, m), top), te)), f0)
+
+def two(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> Sp.Le(2n, x):
+  K.le.trans(2n, Lo(own9), x, K.le.of_zero(2n+Low.first(own9)), h)
+
+def four(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> Sp.Le(4n, x):
+  K.le.trans(4n, Lo(own9), x, K.le.of_zero(Low.first(own9)), h)
+
+# The shut places at the lane
+# ---------------------------
+#
+# ks: all places where a lane never writes; the shut ones are some of them
+
+def apart.one(+a: Nat, +n: Nat, ks: List<&2, Sp.Spot>, +b: Nat, +k: Nat, h: Hp.Spots.apart(ks, a, n), g: Sp.Spots.has(ks, b, k)) -> Sp.Alt(Sp.Le(Nat.add(n, a), b), Sp.Le(Nat.add(k, b), a)):
+  match ks h g:
+    case Nil{} _ z:
+      Empty.absurd(Sp.Alt(Sp.Le(Nat.add(n, a), b), Sp.Le(Nat.add(k, b), a)), z)
+    case Con{Sp.Spot{+c, +j}, _} Tuple{e, _} Inl{Tuple{+p, +q}}:
+      %p : Sp.Alt(Sp.Le(Nat.add(n, a), _), Sp.Le(Nat.add(k, _), a))
+      %q : Sp.Alt(Sp.Le(Nat.add(n, a), c), Sp.Le(Nat.add(_, c), a))
+      e
+    case Con{_, rest} Tuple{_, r} Inr{z}:
+      apart.one(a, n, rest, b, k, r, z)
+
+def apart.sub(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +a: Nat, +n: Nat, +h: Hp.Spots.apart(ks, a, n), s: Sh.Sub(js, ks)) -> Hp.Spots.apart(js, a, n):
+  match js s:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+b, +k}, rest} Tuple{g, t}:
+      (apart.one(a, n, ks, b, k, h, g), apart.sub(rest, ks, a, n, h, t))
+
+def lane.watch(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +a: Nat, +n: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Sh.Sub(Low.shut(own9), ks), +wa: Sp.Le(w, a), +le: Sp.Le(Nat.add(n, a), Nat.add(Rl.Watch.back(), w))) -> Free(own9, a, n):
+  apart.sub(Low.shut(own9), ks, a, n, Ro.apart.part(ks, w, Rl.Watch.back(), a, n, ak, wa, le), sk9)
+
+def lane.count(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Sh.Sub(Low.shut(own9), ks)) -> Free(own9, w, 1n):
+  lane.watch(own9, ks, w, w, 1n, ak, sk9, K.le.refl(w), L.le.right(1n, Rl.Watch.back(), w, {==}))
+
+def lane.back(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +j: Nat, +st: Nat, +js: Sp.Le(j, 64n), +base: Sp.Le(Nat.add(Rl.Watch.back(), w), st), +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Sh.Sub(Low.shut(own9), ks)) -> Free(own9, 1n+w, j):
+  lane.watch(own9, ks, w, 1n+w, j, ak, sk9, L.le.up(1n, w), K.le.trans(Nat.add(j, 1n+w), Nat.add(959n, w), Nat.add(Rl.Watch.back(), w), Ro.watch.end(w, j, st, js, base), L.le.up(1n, Nat.add(959n, w))))
+
+def lane.high(+own9: Low, +ks: List<&2, Sp.Spot>, +st: Nat, +o: Nat, +most: Nat, +a: Nat, +n: Nat, far: Hp.Ex(Nat, e => Sm.Spots.far(ks, st, e, o, most)), +sk9: Sh.Sub(Low.shut(own9), ks), +oa: Sp.Le(o, a), +le: Sp.Le(Nat.add(n, a), most)) -> Free(own9, a, n):
+  match far:
+    case Tuple{+e, +f}:
+      far.high(Low.shut(own9), st, e, o, most, a, n, oa, le, Ln.far.sub(Low.shut(own9), ks, st, e, o, most, f, sk9))
+
+def lane.most(+g: Hp.Eng, +h: Hp.Eng, +end: Nat, +gr: Ne.Grown(g, h), +ok: Ne.Engine(h), +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}) -> Sp.Le(end, G.Most(g)):
+  %Lcd.most.eq(g, h, gr) : Sp.Le(end, _)
+  Rm.end.most(h, end, ok, pg)
+
+def lane.out(+own9: Low, +ks: List<&2, Sp.Spot>, +o: Nat, +hi: Nat, +a: Nat, +n: Nat, +out: W.Outside(ks, o, hi), +sk9: Sh.Sub(Low.shut(own9), ks), +oa: Sp.Le(o, a), +le: Sp.Le(Nat.add(n, a), hi)) -> Free(own9, a, n):
+  +e = Nat.add(n, a)
+  far.high(Low.shut(own9), a, e, a, e, a, n, K.le.refl(a), K.le.refl(e), W.outside.far(Low.shut(own9), o, hi, a, e, a, e, W.outside.sub(Low.shut(own9), ks, o, hi, out, sk9), oa, oa, le, le))
+
+def till.out(ps: List<&2, Sp.Spot>, +o: Nat, +hi: Nat, h: W.Outside(ps, o, hi)) -> Till.of(ps, o, hi):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inl{+l}, r}:
+      (Inr{l}, till.out(rest, o, hi, r))
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{Tuple{_, Tuple{+l, _}}}, r}:
+      (Inl{l}, till.out(rest, o, hi, r))
+
+def lane.till(+own9: Low, +ks: List<&2, Sp.Spot>, +o: Nat, +hi: Nat, +out: W.Outside(ks, o, hi), +sk9: Sh.Sub(Low.shut(own9), ks)) -> Till(own9, o, hi):
+  till.out(Low.shut(own9), o, hi, W.outside.sub(Low.shut(own9), ks, o, hi, out, sk9))
 
 # LEMMAS: a load and a store there are those of ../../Native/impl.bend
-def load.of(+own9: Nat, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat, +r: Maybe<&2, Nt.Wd>, +h: Sp.Le(Lo(own9), Ck.Adr(w, i)), e: {Nt.Mem.load(m, pages, w, i) == r : Maybe<&2, Nt.Wd>}) -> {Mem.load(own9, m, pages, w, i) == r : Maybe<&2, Nt.Wd>}:
+def load.of(+own9: Low, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat, +r: Maybe<&2, Nt.Wd>, +h: Sp.Le(Lo(own9), Ck.Adr(w, i)), e: {Nt.Mem.load(m, pages, w, i) == r : Maybe<&2, Nt.Wd>}) -> {Mem.load(own9, m, pages, w, i) == r : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Bool, Ck.Ok(rule(own9), Ck.Adr(w, i)), True{}, may(own9, Ck.Adr(w, i), h)) : {Bool.pick(Maybe<&2, Nt.Wd>, _, Nt.Mem.load(m, pages, w, i), None{}) == r : Maybe<&2, Nt.Wd>}
   e
 
-def store.of(+own9: Nat, +s: Nt.State, +a: Nat, +w: Nt.Wd, +r: Maybe<&2, Nt.State>, +h: Sp.Le(Lo(own9), a), e: {Nt.State.store(s, a, w) == r : Maybe<&2, Nt.State>}) -> {State.store(own9, s, a, w) == r : Maybe<&2, Nt.State>}:
-  %Equal.sym(Bool, Ck.Put.ok(rule(own9), a), True{}, put(own9, a, h)) : {Bool.pick(Maybe<&2, Nt.State>, _, Nt.State.store(s, a, w), None{}) == r : Maybe<&2, Nt.State>}
+def store.of(+own9: Low, +s: Nt.State, +a: Nat, +w: Nt.Wd, +r: Maybe<&2, Nt.State>, +h: Sp.Le(Lo(own9), a), +nk: Free(own9, a, 1n), e: {Nt.State.store(s, a, w) == r : Maybe<&2, Nt.State>}) -> {State.store(own9, s, a, w) == r : Maybe<&2, Nt.State>}:
+  %Equal.sym(Bool, Ck.Put.ok(rule(own9), a), True{}, put(own9, a, h, nk)) : {Bool.pick(Maybe<&2, Nt.State>, _, Nt.State.store(s, a, w), None{}) == r : Maybe<&2, Nt.State>}
   e
 
 # LEMMA: own_heap.bend, locs.run
-def locs.run(+own9: Nat, +o: Ow.Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp>, +vs2: Words(), +ls: Words(), +m: Words(), +r: Sp.Regs, +g: Hp.Eng, h: Ll.Gets(ls, i, vs), +e: {State.exps(own9, Ow.state(o, m, r, g), es, ls) == Some{vs2} : Maybe<&2, Words()>}) ->
+def locs.run(+own9: Low, +o: Ow.Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp>, +vs2: Words(), +ls: Words(), +m: Words(), +r: Sp.Regs, +g: Hp.Eng, h: Ll.Gets(ls, i, vs), +e: {State.exps(own9, Ow.state(o, m, r, g), es, ls) == Some{vs2} : Maybe<&2, Words()>}) ->
   {State.exps(own9, Ow.state(o, m, r, g), Sl.Exp.locs(Nv.Wds.length(vs), i, es), ls) == Some{Ll.app(vs, vs2)} : Maybe<&2, Words()>}:
   match vs h:
     case Nil{} _:

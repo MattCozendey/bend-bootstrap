@@ -9,7 +9,7 @@ import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 import ../../../../../Compiler/Runtime/proofs/gc_does.bend as Me0
 import ../../../../../Compiler/Native/proofs/view.bend as Nv
 
-def Does(+own9: Nat, c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res) -> Data:
+def Does(+own9: Gv9.Low, c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res) -> Data:
   match c:
     case Nt.Ins.let{+e, +d}:
       Hp.Ex(Nt.Wd, w => Sp.And({Gv9.State.exp(own9, s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, Does(own9, d, q, Nt.Wds.snoc(ls, w), s, fs, r)))
@@ -58,7 +58,7 @@ def Does(+own9: Nat, c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs
       Hp.Ex(Nat, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Sp.And({Gv9.State.exp(own9, s, e, ls) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>},
         Sp.And({Nt.State.flat.grow(s, k) == Nt.Made{w, t} : Nt.Made}, Does(own9, d, q, Nt.Wds.snoc(ls, w), t, fs, r))))))
 
-def does.ok(+own9: Nat, c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, h: Does(own9, c, q, ls, s, fs, r)) -> {Gv9.Ins.run(own9, 1n+q, c, ls, s, fs) == r : Nt.Res}:
+def does.ok(+own9: Gv9.Low, c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, h: Does(own9, c, q, ls, s, fs, r)) -> {Gv9.Ins.run(own9, 1n+q, c, ls, s, fs) == r : Nt.Res}:
   match c h:
     case Nt.Ins.let{+e, +d} Tuple{+w, Tuple{g, k}}:
       Me0.word.to(Gv9.State.exp(own9, s, e, ls), w, w => Gv9.Ins.run(own9, 1n+q, d, Nt.Wds.snoc(ls, w), s, fs), r, g, does.ok(own9, d, q, Nt.Wds.snoc(ls, w), s, fs, r, k))
@@ -117,7 +117,7 @@ def does.ok(+own9: Nat, c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, 
       Me0.num.to(Gv9.State.exp(own9, s, e, ls), n, n => Nt.Res.made(Nt.State.flat.grow(s, n), w => s2 => Gv9.Ins.run(own9, 1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)), r, g1,
         Me0.made.to(Nt.State.flat.grow(s, n), w, t, w => s2 => Gv9.Ins.run(own9, 1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g2, does.ok(own9, d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
 
-def fun.run(+own9: Nat, d: Nt.Fun, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, find: {Nt.Fun.find(fs, Me0.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>},
+def fun.run(+own9: Gv9.Low, d: Nt.Fun, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, find: {Nt.Fun.find(fs, Me0.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>},
   len: {Nat.is_eq(Me0.Fun.takes(d), Nv.Wds.length(ws)) == True{} : Bool}, h: Does(own9, Me0.Fun.body(d), q, ws, s, fs, r)) -> {Sp0.Fn.run(own9, 1n+q, Me0.Fun.name(d), ws, s, fs) == r : Nt.Res}:
   match d:
     case Nt.Fun{+f, +n, +c}:

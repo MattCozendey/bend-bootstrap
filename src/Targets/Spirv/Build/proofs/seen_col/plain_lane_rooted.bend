@@ -14,10 +14,10 @@ import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 
-def Nums(+own9: Nat, +w: Nat, +start: Nat, +hp: Nat, +o: Nat, +at: Nat, +n: Nat, +j: Nat, +hi: Nat) -> Data:
+def Nums(+own9: Gv9.Low, +w: Nat, +start: Nat, +hp: Nat, +o: Nat, +at: Nat, +n: Nat, +j: Nat, +hi: Nat) -> Data:
   Sp.And(Sp.Le(Gv9.Lo(own9), w), Sp.And(Sp.And(Sp.Le(Nat.add(Rl.Watch.back(), w), start), Sp.Le(Nat.add(Rl.Watch.back(), w), o)), Sp.And(Sp.And(Sp.Le(start, at), Sp.Le(hp, at)), Sp.And(Sp.Le(o, at), Sp.And(Sp.Le(j, 64n), Sp.Le(Nat.add(j, Nat.add(n, at)), hi))))))
 
-def rooted.same(+own9: Nat, +new: Me0.Spots(), +old: Me0.Spots(), +ks: Me0.Spots(), +ws: Me0.Words(), +n: Nat, +len: {Nv.Wds.length(ws) == n : Nat}, +m: Me0.Words(), +w: Nat, +j: Nat, +at: Nat, +start: Nat, +hp: Nat, +o: Nat, +b: Nat, +hi: Nat, +nums: Nums(own9, w, start, hp, o, at, n, j, hi), +cells: Me0.Cells(new, old, ks, w, start, hp, o, at, b, hi)) ->
+def rooted.same(+own9: Gv9.Low, +new: Me0.Spots(), +old: Me0.Spots(), +ks: Me0.Spots(), +ws: Me0.Words(), +n: Nat, +len: {Nv.Wds.length(ws) == n : Nat}, +m: Me0.Words(), +w: Nat, +j: Nat, +at: Nat, +start: Nat, +hp: Nat, +o: Nat, +b: Nat, +hi: Nat, +nums: Nums(own9, w, start, hp, o, at, n, j, hi), +cells: Me0.Cells(new, old, ks, w, start, hp, o, at, b, hi)) ->
   H.Same(new, old, ks, m, Me0.Mem(ws, n, m, w, j, at)):
   (+four, ((+base, +bo), ((+sa, +ha), (+oa, (_, +top))))) = nums
   (+fn, (+fo, (+aw, +fk))) = cells

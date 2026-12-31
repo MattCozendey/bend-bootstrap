@@ -4,6 +4,7 @@ import Base
 import ./plain_gc_spec.bend as Sp0
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Runtime/proofs/arr_walk.bend as Me0
 import ./plain_arr_gap.bend as Agp0
 import ./plain_arr_live.bend as Li0
@@ -26,10 +27,10 @@ import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../../Compiler/Runtime/proofs/arr_live.bend as Li
 import ../../../../../Compiler/Runtime/proofs/arr_look.bend as Al
 
-def Walk.run(+own9: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+def Walk.run(+own9: Gv9.Low, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp0.Fn.run(own9, q, Nt.Fn.rt{Rt.Rt.tidy.walk()}, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}], s, fs)
 
-def step.run(+own9: Nat, s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +v: Nat, +top: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +cap: Ft.Cap(Sp.Pages.most(), top), +lt: Sp.Le(1n+b, c), +ce: Sp.Le(c, e),
+def step.run(+own9: Gv9.Low, s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +v: Nat, +top: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +cap: Ft.Cap(Sp.Pages.most(), top), +lt: Sp.Le(1n+b, c), +ce: Sp.Le(c, e),
   +fy: Sp.Le(Nat.add(Mk.Group(e), e), top), +nx: {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res},
   +lv: {Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{v}, s} : Nt.Res},
   h: D0.Does(own9, Me0.Step.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{v}], s, fs, o)) -> {Walk.run(own9, 1n+q, b, g, e, f, k, s, fs) == o : Nt.Res}:
@@ -60,13 +61,13 @@ def step.run(+own9: Nat, s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, 
           (Ao.cons(Nt.Exp.op.run(Nt.Op.plus{}, Some{we}, g1), Nt.Wd.adr{x}, Nt.Wds.cons(Nt.Exp.op.run(Nt.Op.plus{}, Some{we}, g2), Some{Nil{}}), [Nt.Wd.adr{zz}], a1, Ao.cons(Nt.Exp.op.run(Nt.Op.plus{}, Some{we}, g2), Nt.Wd.adr{zz}, Some{Nil{}}, Nil{}, a2, {==})),
             (lv, h)))))))))))})
 
-def step.dead(+own9: Nat, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, h: {Walk.run(own9, q, c, g, e, f, k, s, fs) == o : Nt.Res}) ->
+def step.dead(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, h: {Walk.run(own9, q, c, g, e, f, k, s, fs) == o : Nt.Res}) ->
   D0.Does(own9, Me0.Step.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{0n}], s, fs, o):
   match s:
     case Nt.State{_, _, _, _, _}:
       Inl{({==}, ([Nt.Wd.adr{c}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}], ({==}, h)))}
 
-def step.bare(+own9: Nat, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +x: A.Blk, +ws: List<&2, Nt.Wd>, +pg: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +hb: Sp.Le(2n+b, Nat.mul(pg, Nt.Page.words())),
+def step.bare(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +x: A.Blk, +ws: List<&2, Nt.Wd>, +pg: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +hb: Sp.Le(2n+b, Nat.mul(pg, Nt.Page.words())),
   +top: Agp.Tops(x, b), +hw: A.Is(ws, b, Nt.Wd.num{Ab.Head(x, b)}), h: D0.Does(own9, Me0.Live.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{1n}, Nt.Wd.num{Ab.Head(x, b)}], Mk.At(s, ws, pg, b, Nt.Wd.num{Ab.Head(Ab.Bare(x), b)}), fs, o)) ->
   D0.Does(own9, Me0.Step.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{1n}], s, fs, o):
   match s:
@@ -79,13 +80,13 @@ def step.bare(+own9: Nat, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: N
       +in = {K.le.trans(1n+b, 2n+b, end, L.le.up(1n, 1n+b), hb) : Sp.Le(1n+b, end)}
       Inr{({==}, (w, (Ao.fetch(s0, f0, Some{Nt.Wd.adr{b}}, b, w, hf, {==}, in, hw), (v, (Mk.At(s0, ws, pg, b, v), (Ab.first.exp(x, b, Ft.below(2n+b, end, cap, hb), top), (Ao.store(s0, f0, Some{Nt.Wd.adr{b}}, b, v, hf, {==}, in), h)))))))}
 
-def step.same(+own9: Nat, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +p: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +eq: {g == b : Nat}, h: {Walk.run(own9, q, c, c, e, f, k, s, fs) == o : Nt.Res}) ->
+def step.same(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +p: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +eq: {g == b : Nat}, h: {Walk.run(own9, q, c, c, e, f, k, s, fs) == o : Nt.Res}) ->
   D0.Does(own9, Me0.Live.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{1n}, Nt.Wd.num{p}], s, fs, o):
   match s:
     case Nt.State{_, _, _, _, _}:
       Inl{(O.some(Bool, Nat.is_eq(g, b), True{}, (%eq : {Nat.is_eq(g, _) == True{} : Bool}; K.eq.refl(g))), ([Nt.Wd.adr{c}, Nt.Wd.adr{c}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}], ({==}, h)))}
 
-def step.gap(+own9: Nat, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +k2: Nat, +c: Nat, +p: Nat, +m: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +eb: {2n+Nat.add(m, g) == b : Nat}, +hb: Sp.Le(b, Nat.mul(pg, Nt.Page.words())),
+def step.gap(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +k2: Nat, +c: Nat, +p: Nat, +m: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +eb: {2n+Nat.add(m, g) == b : Nat}, +hb: Sp.Le(b, Nat.mul(pg, Nt.Page.words())),
   +ek: {Me0.Most.exp(Some{Nt.Wd.num{k}}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{b}, Nt.Wd.adr{g})) == Some{Nt.Wd.num{k2}} : Maybe<&2, Nt.Wd>}, h: {Walk.run(own9, q, c, c, e, Me0.Pick(f, g), k2, Me0.Two.s(s, ws, pg, g, m), fs) == o : Nt.Res}) ->
   D0.Does(own9, Me0.Live.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{1n}, Nt.Wd.num{p}], s, fs, o):
   match s:
@@ -112,7 +113,7 @@ def step.gap(+own9: Nat, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Na
               Ao.cons(Some{Nt.Wd.adr{e}}, Nt.Wd.adr{e}, Nt.Wds.cons(xf, Nt.Wds.cons(xk, Some{Nil{}})), [Nt.Wd.num{Me0.Pick(f, g)}, Nt.Wd.num{k2}], {==},
                 Ao.cons(xf, Nt.Wd.num{Me0.Pick(f, g)}, Nt.Wds.cons(xk, Some{Nil{}}), [Nt.Wd.num{k2}], Me0.pick.exp(f, g, fg), Ao.cons(xk, Nt.Wd.num{k2}, Some{Nil{}}, Nil{}, ek, {==}))))), h)))))))))))}
 
-def walk.end(+own9: Nat, s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +w: Nt.Wd, +h: Nat, +m: Nat, +tp: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.end(+own9: Gv9.Low, s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +w: Nt.Wd, +h: Nat, +m: Nat, +tp: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +be: {b == e : Nat}, +t8: Sp.Le(8n, Nat.mul(pg, Nt.Page.words())), +fg: {Nt.Nat.fits(g) == True{} : Bool}, +iw: A.Is(Nt.Flat.sets(Nt.Flat.sets(ws, 0n, Nt.Wd.num{g}), 2n, Nt.Wd.num{f}), 1n+f, w), +hw: Sp.Le(2n+f, Nat.mul(pg, Nt.Page.words())), +eh: {Me0.End.exp(f, w) == Some{Nt.Wd.num{h}} : Maybe<&2, Nt.Wd>},
   +tt: Me0.Top.is(s, tp), +em: {Me0.Left.exp(z, y, tp, g) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>}) -> {Walk.run(own9, 1n+q, b, g, e, f, k, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, Me0.End.s(s, ws, pg, g, f, h, k, m)} : Nt.Res}:
   match s:
@@ -140,10 +141,10 @@ def walk.end(+own9: Nat, s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, 
                     (Nt.Wd.num{m}, (s5, ((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(gs, 4n), Some{Nt.Wd.adr{tp}}, tt) : {Me0.Most.exp(Nt.Op.run(Nt.Op.mul{}, Nt.Wd.num{Nt.Page.words()}, Nt.Wd.num{z}), Me0.Most.exp(Nt.Exp.op.run(Nt.Op.span{}, _, Some{Nt.Wd.adr{Rt.Layout.old(y)}}), Mk.Half.exp(Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{g}, Nt.Wd.adr{0n})))) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>}; em),
                       (Ao.store(s4, Nt.Wd.flat{w4, pg}, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{m}, Ao.flat.with(s3, Nt.Wd.flat{w4, pg}), {==}, K.le.trans(5n, 8n, top, {==}, t8)), (Nt.Wd.num{0n}, ({==}, {==})))))))))))))))))))))))))})
 
-def Walk.less(+own9: Nat, +xs: List<&2, A.Blk>, +q: Nat, +b: Nat, +e: Nat, +pg: Nat, +max: Nat, +tp: Nat, +fs: List<&2, Nt.Fun>) -> Type:
+def Walk.less(+own9: Gv9.Low, +xs: List<&2, A.Blk>, +q: Nat, +b: Nat, +e: Nat, +pg: Nat, +max: Nat, +tp: Nat, +fs: List<&2, Nt.Fun>) -> Type:
   @+s: Nt.State -> @+ws: List<&2, Nt.Wd> -> @+es: List<&2, A.Blk> -> @+g: Nat -> @+f: Nat -> @+k: Nat -> {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd} -> Me0.Top.is(s, tp) -> Me0.Stand(xs, b, g, e, f, k, es, ws, pg, max) -> Me0.Swept(xs, b, es, ws, max, e, s, Walk.run(own9, q, b, g, e, f, k, s, fs))
 
-def end.word(+own9: Nat, +g: Nat, +f: Nat, +k: Nat, +b: Nat, +e: Nat, +w: Nt.Wd, +h: Nat, +m: Nat, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def end.word(+own9: Gv9.Low, +g: Nat, +f: Nat, +k: Nat, +b: Nat, +e: Nat, +w: Nt.Wd, +h: Nat, +m: Nat, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +be: {b == e : Nat}, +t8: Sp.Le(8n, Nat.mul(pg, Nt.Page.words())), +gt: Sp.Le(g, Nat.mul(pg, Nt.Page.words())), +kt: Sp.Le(k, Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +in: A.Dir.in(es, ws), +eg: {A.Dir.end(es) == g : Nat}, +low: Me0.Low(ws, pg, max), +bs: Ab.Bares(es),
   +iw: A.Is(Nt.Flat.sets(Nt.Flat.sets(ws, 0n, Nt.Wd.num{g}), 2n, Nt.Wd.num{f}), 1n+f, w), +hw: Sp.Le(2n+f, Nat.mul(pg, Nt.Page.words())), +eh: {Me0.End.exp(f, w) == Some{Nt.Wd.num{h}} : Maybe<&2, Nt.Wd>}, +o: Me0.First.end(es, f, h), +em: {Me0.Left.exp(z, y, tp, g) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>}, +fm: {Nt.Nat.fits(m) == True{} : Bool}) ->
   Me0.Swept(Nil{}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
@@ -162,14 +163,14 @@ def end.word(+own9: Nat, +g: Nat, +f: Nat, +k: Nat, +b: Nat, +e: Nat, +w: Nt.Wd,
     (Ak.step.moves(s, s4, Nt.Wd.flat{w5, pg}, Ak.step.moves(s, s3, Nt.Wd.flat{w4, pg}, Ak.step.moves(s, s2, Nt.Wd.flat{w3, pg}, Ak.step.moves(s, s1, Nt.Wd.flat{w2, pg}, As.moves.with(s, Nt.Wd.flat{w1, pg}))))),
       ((%Equal.sym(Nt.Wd, Nt.State.flat(s5), Nt.Wd.flat{w5, pg}, Ao.flat.with(s4, Nt.Wd.flat{w5, pg})) : A.Flat.is(_, es, max); Me0.end.flat(es, g, f, h, k, m, ws, pg, max, in, eg, gt, Ft.below(k, top, cap, kt), fm, o, bs, low)), (Me0.sub.refl(es), Unit{}))))))
 
-def end.left(+own9: Nat, +g: Nat, +f: Nat, +k: Nat, +b: Nat, +e: Nat, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def end.left(+own9: Gv9.Low, +g: Nat, +f: Nat, +k: Nat, +b: Nat, +e: Nat, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +be: {b == e : Nat}, +t8: Sp.Le(8n, Nat.mul(pg, Nt.Page.words())), +gt: Sp.Le(g, Nat.mul(pg, Nt.Page.words())), +kt: Sp.Le(k, Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +in: A.Dir.in(es, ws), +eg: {A.Dir.end(es) == g : Nat}, +low: Me0.Low(ws, pg, max), +bs: Ab.Bares(es),
   h: Me0.First.word(es, f, Nt.Flat.sets(Nt.Flat.sets(ws, 0n, Nt.Wd.num{g}), 2n, Nt.Wd.num{f}), Nat.mul(pg, Nt.Page.words())), n: Me0.Fit.num(Me0.Left.exp(z, y, tp, g))) -> Me0.Swept(Nil{}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
   (+w, (+h0, (iw, (hw, (eh, o))))) = h
   (+m, (em, fm)) = n
   end.word(own9, g, f, k, b, e, w, h0, m, y, z, q, tp, s, es, ws, pg, max, fs, found, hf, cap, be, t8, gt, kt, tt, in, eg, low, bs, iw, hw, eh, o, em, fm)
 
-def walk.nil(+own9: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.nil(+own9: Gv9.Low, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +be: {b == e : Nat}, +et: Sp.Le(e, Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +ot: Sp.Le(Rt.Layout.old(y), tp), +ft: {Nt.Nat.fits(tp) == True{} : Bool}, h: Me0.Stand(Nil{}, b, g, e, f, k, es, ws, pg, max)) -> Me0.Swept(Nil{}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
   ((+in, (+eg, sp)), ((fst, kt), (_, (_, (low, bs))))) = h
   +top = Nat.mul(pg, Nt.Page.words())
@@ -180,7 +181,7 @@ def walk.nil(+own9: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +y: Rt.Lay
   end.left(own9, g, f, k, b, e, y, z, q, tp, s, es, ws, pg, max, fs, found, hf, cap, be, t8, gt, kt, tt, in, eg, low, bs,
     Me0.first.word(es, f, Am.Puts(ps, ws), top, cap, t8, le, Am.dir.out(es, ps, ws, (Inl{{==}}, (Inl{{==}}, Unit{})), in), fst), Me0.left.exp(z, fz, y, tp, g, ot, ft, Ft.below(g, top, cap, gt)))
 
-def walk.dead(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.dead(+own9: Gv9.Low, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +ec: {Nat.add(A.Blk.size(x), b) == c : Nat}, +ce: Sp.Le(c, e), +fy: Sp.Le(Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +nx: {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res},
   +lv: {Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}, ih: Walk.less(own9, rest, q, c, e, pg, max, tp, fs), +st: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +d: Me0.Dead(ws, e, b, x)) ->
   Me0.Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
@@ -190,7 +191,7 @@ def walk.dead(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: 
   Me0.swept.dead(x, rest, b, es, ws, max, e, s, Walk.run(own9, q, c, g, e, f, k, s, fs), Walk.run(own9, 1n+q, b, g, e, f, k, s, fs), d, +w => r => step.run(own9, s, y, z, q, b, g, e, f, k, c, 0n, top, w, fs, found, cap, lt, ce, fy, nx, lv, step.dead(own9, s, q, b, g, e, f, k, c, w, fs, r)),
     (%Equal.sym(Nat, Nat.add(A.Blk.size(x), b), c, ec) : Me0.Swept(rest, _, es, ws, max, e, s, Walk.run(own9, q, c, g, e, f, k, s, fs)); ih(s, ws, es, g, f, k, hf, tt, (%ec : Me0.Stand(rest, _, g, e, f, k, es, ws, pg, max); Me0.stand.dead(x, rest, b, g, e, f, k, es, ws, pg, max, st)))))
 
-def walk.same(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.same(+own9: Gv9.Low, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +ec: {Nat.add(A.Blk.size(x), b) == c : Nat}, +ce: Sp.Le(c, e), +fy: Sp.Le(Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +nx: {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res},
   +lv: {Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}, ih: Walk.less(own9, rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +st: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +gb: {g == b : Nat}) ->
   Me0.Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
@@ -208,7 +209,7 @@ def walk.same(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: 
     +w => r => step.run(own9, s, y, z, q, b, g, e, f, k, c, 1n, top, w, fs, found, cap, lt, ce, fy, nx, lv, step.bare(own9, s, q, b, g, e, f, k, c, x, ws, pg, w, fs, hf, cap, Me0.room.two(x, b, c, e, top, ec, ce, fy), tb, Me0.stand.head(x, rest, b, g, e, f, k, es, ws, pg, max, st), step.same(own9, s1, q, b, g, e, f, k, c, Ab.Head(x, b), w, fs, gb, r))),
     (%Equal.sym(Nat, Nat.add(A.Blk.size(x), b), c, ec) : Me0.Swept(rest, _, Con{Ab.Bare(x), es}, ws1, max, e, s1, Walk.run(own9, q, c, c, e, f, k, s1, fs)); ih(s1, ws1, Con{Ab.Bare(x), es}, c, f, k, Ao.flat.with(s, f1), Me0.top.with(s, f1, tp, tt), (%ec : Me0.Stand(rest, _, _, e, f, k, Con{Ab.Bare(x), es}, ws1, pg, max); Me0.stand.same(x, rest, b, g, e, f, k, es, ws1, pg, max, eb, st1)))))
 
-def walk.gap.of(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +m: Nat, +k2: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.gap.of(+own9: Gv9.Low, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +m: Nat, +k2: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +ec: {Nat.add(A.Blk.size(x), b) == c : Nat}, +ce: Sp.Le(c, e), +fy: Sp.Le(Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +nx: {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res},
   +lv: {Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}, ih: Walk.less(own9, rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +st: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +eb: {2n+Nat.add(m, g) == b : Nat}, +ek: {Me0.Most.exp(Some{Nt.Wd.num{k}}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{b}, Nt.Wd.adr{g})) == Some{Nt.Wd.num{k2}} : Maybe<&2, Nt.Wd>}, +k2t: Sp.Le(k2, Nat.mul(pg, Nt.Page.words()))) ->
   Me0.Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
@@ -236,14 +237,14 @@ def walk.gap.of(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z
     (%Equal.sym(Nat, Nat.add(A.Blk.size(x), b), c, ec) : Me0.Swept(rest, _, Con{Ab.Bare(x), Con{A.Gap{m}, es}}, w2, max, e, s2, o2); ih(s2, w2, Con{Ab.Bare(x), Con{A.Gap{m}, es}}, c, Me0.Pick(f, g), k2, Ao.flat.with(s1, Nt.Wd.flat{w2, pg}), Me0.top.with(s1, Nt.Wd.flat{w2, pg}, tp, Me0.top.with(s0, Nt.Wd.flat{w1, pg}, tp, Me0.top.with(s, f1, tp, tt))),
       (%ec : Me0.Stand(rest, _, _, e, Me0.Pick(f, g), k2, Con{Ab.Bare(x), Con{A.Gap{m}, es}}, w2, pg, max); Me0.stand.gap(x, rest, b, g, e, f, k, k2, m, es, ws1, pg, max, eb, eg, be, k2t, st1)))))
 
-def walk.gap.at(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +m: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.gap.at(+own9: Gv9.Low, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +m: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +ec: {Nat.add(A.Blk.size(x), b) == c : Nat}, +ce: Sp.Le(c, e), +fy: Sp.Le(Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +nx: {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res},
   +lv: {Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}, ih: Walk.less(own9, rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +st: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +eb: {2n+Nat.add(m, g) == b : Nat}, h: Hp.Ex(Nat, k2 => Sp.And({Me0.Most.exp(Some{Nt.Wd.num{k}}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{b}, Nt.Wd.adr{g})) == Some{Nt.Wd.num{k2}} : Maybe<&2, Nt.Wd>}, Sp.Le(k2, Nat.mul(pg, Nt.Page.words()))))) ->
   Me0.Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
   (+k2, (ek, k2t)) = h
   walk.gap.of(own9, x, rest, y, z, q, b, g, e, f, k, c, m, k2, tp, s, es, ws, pg, max, fs, found, tb, b8, hf, cap, ec, ce, fy, tt, nx, lv, ih, eg, st, eb, ek, k2t)
 
-def walk.gap(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +m: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.gap(+own9: Gv9.Low, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +m: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +ec: {Nat.add(A.Blk.size(x), b) == c : Nat}, +ce: Sp.Le(c, e), +fy: Sp.Le(Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +nx: {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res},
   +lv: {Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}, ih: Walk.less(own9, rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +kt: Sp.Le(k, Nat.mul(pg, Nt.Page.words())), +st: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +eb: {2n+Nat.add(m, g) == b : Nat}) ->
   Me0.Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
@@ -255,7 +256,7 @@ def walk.gap(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: N
   walk.gap.at(own9, x, rest, y, z, q, b, g, e, f, k, c, m, tp, s, es, ws, pg, max, fs, found, tb, b8, hf, cap, ec, ce, fy, tt, nx, lv, ih, eg, st, eb,
     Me0.most.exp(Some{Nt.Wd.num{k}}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{b}, Nt.Wd.adr{g}), k, 2n+m, top, {==}, Me0.span.at(b, g, m, eb, Ft.below(2n+m, top, cap, mt)), kt, mt, M.le.or(2n+m, k)))
 
-def walk.live(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.live(+own9: Gv9.Low, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +ec: {Nat.add(A.Blk.size(x), b) == c : Nat}, +ce: Sp.Le(c, e), +fy: Sp.Le(Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +nx: {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res},
   +lv: {Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}, ih: Walk.less(own9, rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +kt: Sp.Le(k, Nat.mul(pg, Nt.Page.words())), +st: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), sp: Me0.Space(g, b)) ->
   Me0.Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
@@ -265,7 +266,7 @@ def walk.live(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: 
     case Inr{Tuple{+m, eb}}:
       walk.gap(own9, x, rest, y, z, q, b, g, e, f, k, c, m, tp, s, es, ws, pg, max, fs, found, tb, b8, hf, cap, ec, ce, fy, tt, nx, lv, ih, eg, kt, st, eb)
 
-def walk.of(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.of(+own9: Gv9.Low, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +tb: Agp.Tops(x, b), +b8: Sp.Le(8n, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +ec: {Nat.add(A.Blk.size(x), b) == c : Nat}, +ce: Sp.Le(c, e), +fy: Sp.Le(Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), +nx: {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res}, ih: Walk.less(own9, rest, q, c, e, pg, max, tp, fs), +st: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +eg: {A.Dir.end(es) == g : Nat}, +kt: Sp.Le(k, Nat.mul(pg, Nt.Page.words())), sp: Me0.Space(g, b),
   h: Li.Lives(Me0.Span(b, x), ws, Nat.add(Mk.Group(b), e), s, Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs))) ->
   Me0.Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
@@ -275,7 +276,7 @@ def walk.of(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Na
     case Inr{lv}:
       walk.live(own9, x, rest, y, z, q, b, g, e, f, k, c, tp, s, es, ws, pg, max, fs, found, tb, b8, hf, cap, ec, ce, fy, tt, nx, lv, ih, eg, kt, st, sp)
 
-def look.at(+own9: Nat, +n: Nat, +gb: Nat, +gl: Nat, +ge: Nat, +q: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Li.Live.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +j: Nat, +ej: {Nat.add(n, 1n+j) == q : Nat}, +en: {Nat.add(gb, n) == gl : Nat}, +hl: Sp.Le(gl, ge), +fy: Sp.Le(1n+Nat.add(ge, e), top), bits: Mk.Bits(1n+ge, ws, e)) ->
+def look.at(+own9: Gv9.Low, +n: Nat, +gb: Nat, +gl: Nat, +ge: Nat, +q: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Li.Live.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +j: Nat, +ej: {Nat.add(n, 1n+j) == q : Nat}, +en: {Nat.add(gb, n) == gl : Nat}, +hl: Sp.Le(gl, ge), +fy: Sp.Le(1n+Nat.add(ge, e), top), bits: Mk.Bits(1n+ge, ws, e)) ->
   Li.Lives(n, ws, Nat.add(gb, e), s, Li0.Live.run(own9, q, Nat.add(gb, e), Nat.add(gl, e), s, fs)):
   %ej : Li.Lives(n, ws, Nat.add(gb, e), s, Li0.Live.run(own9, _, Nat.add(gb, e), Nat.add(gl, e), s, fs))
   Li0.live.run(own9, n, j, Nat.add(gb, e), Nat.add(gl, e), s, Nt.Wd.flat{ws, pg}, fs, found, hf, (%et : Ft.Cap(Sp.Pages.most(), _); cap),
@@ -283,28 +284,28 @@ def look.at(+own9: Nat, +n: Nat, +gb: Nat, +gl: Nat, +ge: Nat, +q: Nat, +e: Nat,
     (%et : Sp.Le(1n+Nat.add(gl, e), _); K.le.trans(1n+Nat.add(gl, e), 1n+Nat.add(ge, e), top, L.le.right(gl, ge, e, hl), fy)),
     Me0.bits.at(gb, 1n+ge, 1n+n, ws, e, L.lin([gb, n, gl, ge], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{3n}}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], (L.le.eq(Nat.add(gb, n), gl, en), (hl, Unit{})), {==}), bits))
 
-def look.of(+own9: Nat, +n: Nat, +gb: Nat, +gl: Nat, +ge: Nat, +q: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Li.Live.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +en: {Nat.add(gb, n) == gl : Nat}, +hl: Sp.Le(gl, ge), +fy: Sp.Le(1n+Nat.add(ge, e), top), +hq: Sp.Le(1n+ge, q), bits: Mk.Bits(1n+ge, ws, e)) ->
+def look.of(+own9: Gv9.Low, +n: Nat, +gb: Nat, +gl: Nat, +ge: Nat, +q: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Li.Live.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +en: {Nat.add(gb, n) == gl : Nat}, +hl: Sp.Le(gl, ge), +fy: Sp.Le(1n+Nat.add(ge, e), top), +hq: Sp.Le(1n+ge, q), bits: Mk.Bits(1n+ge, ws, e)) ->
   Li.Lives(n, ws, Nat.add(gb, e), s, Li0.Live.run(own9, q, Nat.add(gb, e), Nat.add(gl, e), s, fs)):
   +nl = {L.lin([gb, n, gl, ge], L.V{1n}, L.V{3n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], (L.le.eq(Nat.add(gb, n), gl, en), (hl, Unit{})), {==}) : Sp.Le(n, ge)}
   +j = Nat.sub(q, 1n+n)
   look.at(own9, n, gb, gl, ge, q, e, s, ws, pg, top, et, fs, found, hf, cap, j, Equal.trans(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), q, L.ring([n, j], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==}), K.le.sub(1n+n, q, K.le.trans(1n+n, 1n+ge, q, nl, hq))), en, hl, fy, bits)
 
-def walk.look(+own9: Nat, +x: A.Blk, +q: Nat, +b: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Li.Live.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +ce: Sp.Le(Nat.add(A.Blk.size(x), b), e), +fy: Sp.Le(1n+Nat.add(Mk.Group(e), e), top), +hq: Sp.Le(1n+Mk.Group(e), q), bits: Mk.Bits(1n+Mk.Group(e), ws, e)) ->
+def walk.look(+own9: Gv9.Low, +x: A.Blk, +q: Nat, +b: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Li.Live.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +ce: Sp.Le(Nat.add(A.Blk.size(x), b), e), +fy: Sp.Le(1n+Nat.add(Mk.Group(e), e), top), +hq: Sp.Le(1n+Mk.Group(e), q), bits: Mk.Bits(1n+Mk.Group(e), ws, e)) ->
   Li.Lives(Me0.Span(b, x), ws, Nat.add(Mk.Group(b), e), s, Li0.Live.run(own9, q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Me0.Last(b, x)), e), s, fs)):
   +c = Nat.add(A.Blk.size(x), b)
   +l = Me0.Last(b, x)
   look.of(own9, Me0.Span(b, x), Mk.Group(b), Mk.Group(l), Mk.Group(e), q, e, s, ws, pg, top, et, fs, found, hf, cap, K.le.sub(Mk.Group(b), Mk.Group(l), Mk.group.up(b, l, Me0.last.ge(b, c, Me0.block.lt(x, b)))), Mk.group.up(l, e, K.le.trans(l, c, e, Me0.sub.one(c), ce)), fy, hq, bits)
 
-def next.of(+own9: Nat, +x: A.Blk, +q: Nat, +b: Nat, +s: Nt.State, +f: Nt.Wd, +top: Nat, +et: {top == A.Flat.end(f) : Nat}, +fs: List<&2, Nt.Fun>, +found: Agp.Next.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +j: Nat, +hq: {1n+j == q : Nat}, +tp: Agp.Tops(x, b), +is0: Al.Block.is(x, b, Nt.Flat.ws(f), top)) ->
+def next.of(+own9: Gv9.Low, +x: A.Blk, +q: Nat, +b: Nat, +s: Nt.State, +f: Nt.Wd, +top: Nat, +et: {top == A.Flat.end(f) : Nat}, +fs: List<&2, Nt.Fun>, +found: Agp.Next.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +j: Nat, +hq: {1n+j == q : Nat}, +tp: Agp.Tops(x, b), +is0: Al.Block.is(x, b, Nt.Flat.ws(f), top)) ->
   {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Blk.size(x), b)}, s} : Nt.Res}:
   %hq : {Agp0.Next.run(own9, _, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Blk.size(x), b)}, s} : Nt.Res}
   Agp0.next.run(own9, j, b, x, s, f, fs, found, hf, (%et : Ft.Cap(Sp.Pages.most(), _); cap), tp, (%et : Al.Block.is(x, b, Nt.Flat.ws(f), _); is0))
 
-def walk.next(+own9: Nat, +x: A.Blk, +q: Nat, +b: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Agp.Next.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +hq: Sp.Le(1n, q), +tp: Agp.Tops(x, b), +is0: Al.Block.is(x, b, ws, top)) ->
+def walk.next(+own9: Gv9.Low, +x: A.Blk, +q: Nat, +b: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Agp.Next.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +hq: Sp.Le(1n, q), +tp: Agp.Tops(x, b), +is0: Al.Block.is(x, b, ws, top)) ->
   {Agp0.Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Blk.size(x), b)}, s} : Nt.Res}:
   next.of(own9, x, q, b, s, Nt.Wd.flat{ws, pg}, top, et, fs, found, hf, cap, Nat.sub(q, 1n), K.le.sub(1n, q, hq), tp, is0)
 
-def walk.con(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +fw: Me0.Walk.found(y, z, fs), found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
+def walk.con(+own9: Gv9.Low, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +fw: Me0.Walk.found(y, z, fs), found: Me0.Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +tb: Agp.Tops(x, b), +low: Sp.Le(8n, b), +ue: {Me0.Up.end(rest, Nat.add(A.Blk.size(x), b)) == e : Nat}, +hq: Sp.Le(1n+Mk.Group(e), q), +fy: Sp.Le(1n+Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Me0.Top.is(s, tp), ih: Walk.less(own9, rest, q, Nat.add(A.Blk.size(x), b), e, pg, max, tp, fs), +st: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), h: Me0.Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max)) ->
   Me0.Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(own9, 1n+q, b, g, e, f, k, s, fs)):
   (_, (fn, fl)) = found
@@ -317,7 +318,7 @@ def walk.con(+own9: Nat, +x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: N
   walk.of(own9, x, rest, y, z, q, b, g, e, f, k, c, tp, s, es, ws, pg, max, fs, fw, tb, low, hf, cap, {==}, ce, fz, tt, walk.next(own9, x, q, b, s, ws, pg, top, Me0.flat.end(ws, pg), fs, fn, hf, cap, K.le.trans(1n, 1n+Mk.Group(e), q, K.le.of_zero(Mk.Group(e)), hq), tb, (here, (low, K.le.trans(c, e, top, ce, et)))), ih, st, eg, kt, sp,
     walk.look(own9, x, q, b, e, s, ws, pg, top, Me0.flat.end(ws, pg), fs, fl, hf, cap, ce, fy, hq, bits))
 
-def walk.run(+own9: Nat, xs: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +j: Nat, +b: Nat, +e: Nat, +pg: Nat, +max: Nat, +tp: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +low: Sp.Le(8n, b), tops: Me0.Up.tops(xs, b), +ue: {Me0.Up.end(xs, b) == e : Nat}, +hj: Sp.Le(1n+Mk.Group(e), j), +fy: Sp.Le(1n+Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())),
+def walk.run(+own9: Gv9.Low, xs: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +j: Nat, +b: Nat, +e: Nat, +pg: Nat, +max: Nat, +tp: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Walk.found(y, z, fs), +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +low: Sp.Le(8n, b), tops: Me0.Up.tops(xs, b), +ue: {Me0.Up.end(xs, b) == e : Nat}, +hj: Sp.Le(1n+Mk.Group(e), j), +fy: Sp.Le(1n+Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())),
   +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +ot: Sp.Le(Rt.Layout.old(y), tp), +ft: {Nt.Nat.fits(tp) == True{} : Bool}, +s: Nt.State, +ws: List<&2, Nt.Wd>, +es: List<&2, A.Blk>, +g: Nat, +f: Nat, +k: Nat, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +tt: Me0.Top.is(s, tp), +st: Me0.Stand(xs, b, g, e, f, k, es, ws, pg, max)) ->
   Me0.Swept(xs, b, es, ws, max, e, s, Walk.run(own9, Nat.add(Me0.Up.len(xs), 1n+j), b, g, e, f, k, s, fs)):
   match xs tops:

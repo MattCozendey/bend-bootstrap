@@ -7,10 +7,10 @@ import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Shared/proofs/kit.bend as K
 import ./plain_gc_spec.bend as Gc0
 
-def Enter(+own9: Nat, d: Maybe<&2, Nt.Fun>, +p: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: Me0.Funs(), k: Nt.Res -> Nt.Res) -> Nt.Res:
+def Enter(+own9: Gv9.Low, d: Maybe<&2, Nt.Fun>, +p: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: Me0.Funs(), k: Nt.Res -> Nt.Res) -> Nt.Res:
   Nt.Res.code(Nt.Fun.code(d, List.length(&2, Nt.Wd, ws)), b => k(Gv9.Ins.run(own9, p, b, ws, s, fs)))
 
-def enter(+own9: Nat, +u: Nat, +p: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +us: Me0.Us(), +fs: Me0.Funs(), +gs: Me0.Funs(), o: Me0.One(u, us, fs, gs), -k: Nt.Res -> Nt.Res, -l: Nt.Res -> Nt.Res,
+def enter(+own9: Gv9.Low, +u: Nat, +p: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +us: Me0.Us(), +fs: Me0.Funs(), +gs: Me0.Funs(), o: Me0.One(u, us, fs, gs), -k: Nt.Res -> Nt.Res, -l: Nt.Res -> Nt.Res,
   go: @+b: Nt.Ins -> @+hb: Me0.T(Me0.within(b, us)) -> Me0.Eq(Gv9.Ins.run(own9, p, b, ws, s, fs), Gv9.Ins.run(own9, p, b, ws, s, gs)), same: @+r: Nt.Res -> Me0.Eq(k(r), l(r))) ->
   Me0.Eq(Enter(own9, Nt.Fun.find(fs, Nt.Fn.rt{u}), p, ws, s, fs, r => k(r)), Enter(own9, Nt.Fun.find(gs, Nt.Fn.rt{u}), p, ws, s, gs, r => l(r))):
   (+e, +w) = o
@@ -19,7 +19,7 @@ def enter(+own9: Nat, +u: Nat, +p: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +us:
   Me0.code(Nt.Fun.code(d, List.length(&2, Nt.Wd, ws)), b => k(Gv9.Ins.run(own9, p, b, ws, s, fs)), b => l(Gv9.Ins.run(own9, p, b, ws, s, gs)), +b => q =>
     (%go(b)(Me0.code.in(d, List.length(&2, Nt.Wd, ws), b, us, q, w)) : Me0.Eq(k(Gv9.Ins.run(own9, p, b, ws, s, fs)), l(_)); same(Gv9.Ins.run(own9, p, b, ws, s, fs))))
 
-def goes(+own9: Nat, n: Nat, c: Nt.Ins, +us: Me0.Us(), +fs: Me0.Funs(), +gs: Me0.Funs(), +a: Me0.Agree(us, us, fs, gs), +ls: List<&2, Nt.Wd>, +s: Nt.State, +h: Me0.T(Me0.within(c, us))) -> Me0.Eq(Gv9.Ins.run(own9, n, c, ls, s, fs), Gv9.Ins.run(own9, n, c, ls, s, gs)):
+def goes(+own9: Gv9.Low, n: Nat, c: Nt.Ins, +us: Me0.Us(), +fs: Me0.Funs(), +gs: Me0.Funs(), +a: Me0.Agree(us, us, fs, gs), +ls: List<&2, Nt.Wd>, +s: Nt.State, +h: Me0.T(Me0.within(c, us))) -> Me0.Eq(Gv9.Ins.run(own9, n, c, ls, s, fs), Gv9.Ins.run(own9, n, c, ls, s, gs)):
   match n c:
     case +n0 Nt.Ins.let{+e, +d}:
       Me0.word(Gv9.State.exp(own9, s, e, ls), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, gs), +w => goes(own9, n0, d, us, fs, gs, a, Nt.Wds.snoc(ls, w), s, h))
@@ -89,5 +89,5 @@ def goes(+own9: Nat, n: Nat, c: Nt.Ins, +us: Me0.Us(), +fs: Me0.Funs(), +gs: Me0
     case _ Nt.Ins.trap{}:
       {==}
 
-def helper(+own9: Nat, +n: Nat, +u: Nat, +us: Me0.Us(), +fs: Me0.Funs(), +gs: Me0.Funs(), +a: Me0.Agree(us, us, fs, gs), +ws: List<&2, Nt.Wd>, +s: Nt.State, +h: Me0.T(Me0.has(us, u))) -> Me0.Eq(Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, s, fs), Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, s, gs)):
+def helper(+own9: Gv9.Low, +n: Nat, +u: Nat, +us: Me0.Us(), +fs: Me0.Funs(), +gs: Me0.Funs(), +a: Me0.Agree(us, us, fs, gs), +ws: List<&2, Nt.Wd>, +s: Nt.State, +h: Me0.T(Me0.has(us, u))) -> Me0.Eq(Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, s, fs), Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, s, gs)):
   enter(own9, u, n, ws, s, us, fs, gs, Me0.agree.at(us, u, us, fs, gs, a, h), r => r, r => r, +b => +hb => goes(own9, n, b, us, fs, gs, a, ws, s, hb), +r => {==})

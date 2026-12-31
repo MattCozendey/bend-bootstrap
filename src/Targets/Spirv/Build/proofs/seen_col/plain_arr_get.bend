@@ -5,6 +5,7 @@ import ./plain_gc_spec.bend as Sp0
 import ../../../../../Compiler/Runtime/proofs/arr_spec.bend as A
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Runtime/proofs/arr_get.bend as Me0
 import ./plain_arr_look.bend as Al0
 import ./plain_gc_does.bend as D0
@@ -19,10 +20,10 @@ import ../../../../../Compiler/Runtime/proofs/arr_push.bend as Au
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 
-def Find.run(+own9: Nat, +k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+def Find.run(+own9: Gv9.Low, +k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.array.find()}, [Nt.Wd.adr{a}, A.Sh.wd(t, b), Nt.Wd.num{j}], s, fs)
 
-def find.go(+own9: Nat, +k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Nat, s: Nt.State, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}, +end: Nat, +ee: {A.Flat.end(Nt.State.flat(s)) == end : Nat}, +c: Ft.Cap(Sp.Pages.most(), end),
+def find.go(+own9: Gv9.Low, +k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Nat, s: Nt.State, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}, +end: Nat, +ee: {A.Flat.end(Nt.State.flat(s)) == end : Nat}, +c: Ft.Cap(Sp.Pages.most(), end),
   +in: Sp.Le(Me0.Place(A.Sh.r(t), j, b), end), +fr: Sp.Le(A.Sh.r(t), end), +fit: {Nt.Nat.fits(q) == True{} : Bool}, +top: A.Is(Nt.Flat.ws(Nt.State.flat(s)), b, Nt.Wd.num{q}),
   h: Sp.Alt(Sp.And({Nat.is_eq(q, a) == True{} : Bool}, {Nt.Res.ret{Nt.Wd.adr{Me0.Place(A.Sh.r(t), j, b)}, s} == u : Nt.Res}), Sp.And({Nat.is_eq(q, a) == False{} : Bool}, {Al0.Old.run(own9, k, a, q, j, Me0.Place(A.Sh.r(t), j, b), s, fs) == u : Nt.Res}))) -> {Find.run(own9, 1n+k, a, t, b, j, s, fs) == u : Nt.Res}:
   match s h:
@@ -49,12 +50,12 @@ def find.go(+own9: Nat, +k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Nat, s
           (Nt.Wd.num{q}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{q}, {==}, hb, (%Equal.sym(Nat, A.Flat.end(f), end, ee) : Sp.Le(1n+b, _); L.lin([b, end, Nat.mul(j, r)], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==})), top),
             Inr{(Al.is.at(q, a, False{}, fit, e), ([Nt.Wd.adr{a}, Nt.Wd.num{q}, Nt.Wd.num{j}, Nt.Wd.adr{x}], ({==}, g)))})))))
 
-def find.old(+own9: Nat, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +q: Nat, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))),
+def find.old(+own9: Gv9.Low, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +q: Nat, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))),
   +in: Sp.Le(Me0.Place(A.Sh.r(t), j, b), A.Flat.end(Nt.State.flat(s))), +fr: Sp.Le(A.Sh.r(t), A.Flat.end(Nt.State.flat(s))), +fit: {Nt.Nat.fits(q) == True{} : Bool}, +top: A.Is(Nt.Flat.ws(Nt.State.flat(s)), b, Nt.Wd.num{q}), +ne: {Nat.is_eq(q, a) == False{} : Bool},
   h: Al.Found(ds, A.Sh.r(t), ea, j, s, Al0.Old.run(own9, k, a, q, j, Me0.Place(A.Sh.r(t), j, b), s, fs))) -> Al.Found(ds, A.Sh.r(t), ea, j, s, Find.run(own9, 1n+k, a, t, b, j, s, fs)):
   Al.found.move(ds, A.Sh.r(t), ea, j, s, Al0.Old.run(own9, k, a, q, j, Me0.Place(A.Sh.r(t), j, b), s, fs), Find.run(own9, 1n+k, a, t, b, j, s, fs), find.go(own9, k, a, t, b, j, q, s, fs, Al0.Old.run(own9, k, a, q, j, Me0.Place(A.Sh.r(t), j, b), s, fs), found, A.Flat.end(Nt.State.flat(s)), {==}, c, in, fr, fit, top, Inr{(ne, {==})}), h)
 
-def find.case(+own9: Nat, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +ea: List<&2, A.Row()>, +w: A.Row(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))),
+def find.case(+own9: Gv9.Low, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +ea: List<&2, A.Row()>, +w: A.Row(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))),
   +in: Sp.Le(Me0.Place(A.Sh.r(t), j, b), A.Flat.end(Nt.State.flat(s))), +fr: Sp.Le(A.Sh.r(t), A.Flat.end(Nt.State.flat(s))), +fit: {Nt.Nat.fits(A.Olds.top(us, 2n+b)) == True{} : Bool}, +top: A.Is(Nt.Flat.ws(Nt.State.flat(s)), b, Nt.Wd.num{A.Olds.top(us, 2n+b)}), +at: {A.Vers.at(us, es, 2n+b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>},
   +get: {A.Els.get(es, j) == Some{w} : Maybe<&2, A.Row()>}, here: Al.Row.at(ds, A.Sh.r(t), w, Nt.State.flat(s), Me0.Place(A.Sh.r(t), j, b)), h: Al.Found(ds, A.Sh.r(t), ea, j, s, Al0.Old.run(own9, k, a, A.Olds.top(us, 2n+b), j, Me0.Place(A.Sh.r(t), j, b), s, fs)), e: Ae.Known(Nat.is_eq(A.Olds.top(us, 2n+b), a))) -> Al.Found(ds, A.Sh.r(t), ea, j, s, Find.run(own9, 1n+k, a, t, b, j, s, fs)):
   match e:
@@ -64,7 +65,7 @@ def find.case(+own9: Nat, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: 
     case Inr{+g}:
       find.old(own9, k, ds, a, t, j, b, A.Olds.top(us, 2n+b), ea, s, fs, found, c, in, fr, fit, top, g, h)
 
-def find.el(+own9: Nat, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +kb: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +ea: List<&2, A.Row()>, +w: A.Row(), +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Me0.Find.found(fs), +m: Me0.Reads(ds, Nt.State.flat(s)), +steps: Sp.Le(A.Flat.end(Nt.State.flat(s)), k),
+def find.el(+own9: Gv9.Low, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +kb: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +ea: List<&2, A.Row()>, +w: A.Row(), +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Me0.Find.found(fs), +m: Me0.Reads(ds, Nt.State.flat(s)), +steps: Sp.Le(A.Flat.end(Nt.State.flat(s)), k),
   +has: A.Dir.has(ds, b, A.Blk{t, kb, es, us}), h: Al.Block.is(A.Blk{t, kb, es, us}, b, Nt.Flat.ws(Nt.State.flat(s)), A.Dir.end(ds)), +at: {A.Vers.at(us, es, 2n+b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, +get: {A.Els.get(es, j) == Some{w} : Maybe<&2, A.Row()>}) -> Al.Found(ds, A.Sh.r(t), ea, j, s, Find.run(own9, 1n+k, a, t, b, j, s, fs)):
   (+ff, +fo2) = found
   ((+fine, (+top, in3)), _) = h
@@ -89,12 +90,12 @@ def find.el(+own9: Nat, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Na
   find.case(own9, k, ds, a, t, j, b, es, us, ea, w, s, fs, ff, cap, in, fr, fitt, top, at, get, here,
     Al0.look(own9, k, us, ds, t, b, es, a, ea, j, w, x, s, fs, fo2, mm, fitb, links, fo, K.le.trans(1n+A.Olds.len(us), A.Flat.end(f), k, Me0.reads.few(ds, f, b, blk, m, has), steps), at, get, here), Ae.known(Nat.is_eq(A.Olds.top(us, 2n+b), a)))
 
-def find.some(+own9: Nat, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +kb: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Me0.Find.found(fs), +m: Me0.Reads(ds, Nt.State.flat(s)), +steps: Sp.Le(A.Flat.end(Nt.State.flat(s)), k),
+def find.some(+own9: Gv9.Low, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +kb: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Me0.Find.found(fs), +m: Me0.Reads(ds, Nt.State.flat(s)), +steps: Sp.Le(A.Flat.end(Nt.State.flat(s)), k),
   +has: A.Dir.has(ds, b, A.Blk{t, kb, es, us}), +at: {A.Vers.at(us, es, 2n+b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, x: Hp.Ex(A.Row(), e => {A.Els.get(es, j) == Some{e} : Maybe<&2, A.Row()>})) -> Al.Found(ds, A.Sh.r(t), ea, j, s, Find.run(own9, 1n+k, a, t, b, j, s, fs)):
   (+w, get) = x
   find.el(own9, k, ds, a, t, j, b, kb, es, us, ea, w, s, fs, found, m, steps, has, Al.dir.block(ds, Nt.Flat.ws(Nt.State.flat(s)), b, A.Blk{t, kb, es, us}, Al.memory.in(ds, Nt.State.flat(s), Me0.reads.memory(ds, Nt.State.flat(s), m)), has), at, get)
 
-def find.run(+own9: Nat, k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, x: A.Blk, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Me0.Find.found(fs), +m: Me0.Reads(ds, Nt.State.flat(s)), steps: Sp.Le(1n+A.Flat.end(Nt.State.flat(s)), k),
+def find.run(+own9: Gv9.Low, k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, x: A.Blk, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Me0.Find.found(fs), +m: Me0.Reads(ds, Nt.State.flat(s)), steps: Sp.Le(1n+A.Flat.end(Nt.State.flat(s)), k),
   +has: A.Dir.has(ds, b, x), sh: {A.Blk.sh(x) == t : A.Sh}, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, +lt: Sp.Le(1n+j, A.Els.len(ea))) -> Al.Found(ds, A.Sh.r(t), ea, j, s, Find.run(own9, k, a, t, b, j, s, fs)):
   match k x:
     case 0n _:
