@@ -125,11 +125,26 @@ def Tabs.spot(+t: Tabs, r: H.Range) -> Maybe<&2, Spot>:
 # The operations that wait
 # ------------------------
 
+# Word.from_nat(8n, n), which counts up to n
+def Number.byte(n: Nat) -> Word(8n):
+  Sd.Byte.from_u32(U32.from_nat(n))
+
+# F.Field.put without a function as an argument, so that the compiler makes its own code for it (proofs/low_ops.bend: put.is)
+def Number.go(steps: Nat, is_last: Bool, +n: Nat, tail: T.Bytes()) -> T.Bytes():
+  match steps is_last:
+    case 1n+k False{}:
+      +m = Nat.div(n, 128n)
+      Con{Number.byte(Nat.add(128n, Nat.mod(n, 128n))), Number.go(k, Nat.is_lt(m, 128n), m, tail)}
+    case _ _: Con{Number.byte(n), tail}
+
+def Number.put(+n: Nat, tail: T.Bytes()) -> T.Bytes():
+  Number.go(n, Nat.is_lt(n, 128n), n, tail)
+
 # the bytes of the numbers ns, the last one first, before tail
 def Numbers.write(ns: List<&2, Nat>, tail: T.Bytes()) -> T.Bytes():
   match ns:
     case Nil{}: tail
-    case Con{n, before}: Numbers.write(before, F.Field.put(n, tail))
+    case Con{n, before}: Numbers.write(before, Number.put(n, tail))
 
 def Low.sends(~C: Data, t: Tabs, more: Tabs -> Low<C>) -> H.Pulse<Low<C>>:
   match t:
@@ -257,19 +272,27 @@ def Low.does(+t: Tabs, q: H.Request) -> Did:
 def Numbers.bytes(ns: List<&2, Nat>) -> T.Bytes():
   match ns:
     case Nil{}: Nil{}
-    case Con{n, rest}: Con{Sd.Word.from_nat(8n, n), Numbers.bytes(rest)}
+    case Con{n, rest}: Con{Number.byte(n), Numbers.bytes(rest)}
 
 def Low.part(x: Named, +head: T.Bytes(), more: Tabs -> H.Part -> Did) -> Did:
   match x:
     case Named{t, r}: more(t)(H.Part{r, head})
 
+# an entry of bytes alone. A match of the numbers with 0n would take them apart, and the compiler keeps a number only when it is whole
+def Low.is_bare(a: Nat, n: Nat, head: T.Bytes()) -> Bool:
+  Nat.is_eq(Nat.add(a, n), 0n) && Bool.not(List.is_empty(&2, Word(8n), head))
+
+def Low.apart(is_bare: Bool, a: Nat, +n: Nat, k: Nat, t: Tabs) -> Named:
+  match is_bare:
+    case True{}: Named{t, H.Range{0n, 0n, 0n, 0n}}
+    case False{}: Tabs.fresh(Tabs.push(t, [n, a, k, 5n]), n)
+
 # the entries of a message of the slot k: the host makes a handle of each one with a size or without a head, in their order
 def Low.parts(entries: List<&2, Q.Entry>, +k: Nat, head: T.Bytes(), +t: Tabs, rev: List<&2, H.Part>) -> Did:
   match entries:
     case Nil{}: Did.say{t, H.Answer.output{head, List.reverse(&2, H.Part, rev)}}
-    case Con{Q.Entry{0n, 0n, Con{b, bs}}, tail}: Low.parts(tail, k, head, t, Con{H.Part{H.Range{0n, 0n, 0n, 0n}, Con{b, bs}}, rev})
-    case Con{Q.Entry{a, +n, h}, +tail}:
-      Low.part(Tabs.fresh(Tabs.push(t, [n, a, k, 5n]), n), h, u => p => Low.parts(tail, k, head, u, Con{p, rev}))
+    case Con{Q.Entry{+a, +n, +h}, +tail}:
+      Low.part(Low.apart(Low.is_bare(a, n, h), a, n, k, t), h, u => p => Low.parts(tail, k, head, u, Con{p, rev}))
 
 def Low.packet(+k: Nat, p: Maybe<&2, Q.Packet>, t: Tabs) -> Did:
   match p:
