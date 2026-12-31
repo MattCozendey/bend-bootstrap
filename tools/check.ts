@@ -84,7 +84,7 @@ const isFound = (roots: readonly string[], folder: string): boolean => {
   const lines = said.split("\n").filter((line) => /NOT FOUND|the solver finds|rror/.test(line));
   console.log(lines.map((line) => `  ${line}`).join("\n"));
   const [, found, all] = /the solver finds (\d+) of (\d+)/.exec(said) ?? [];
-  return found !== undefined && found === all;
+  return found !== undefined && Number(found) > 0 && found === all;
 };
 
 // side effects
