@@ -106,5 +106,7 @@ THE CODE WITH A LIMIT: Program.code has a limit for each try. Coded (lanes_linke
 Merged: wip/simspirv 6f14457aa (its lane_named_both.bend needs both_find.bend, which its branch has not: it is back here).
 TABLE, DONE: Build/proofs/lanes_backs.bend (10,002), `table`: the word 1 of the code is 5, and the word 5 + 42 + i is the place of Back.fn(i), for i below 41, in each memory with the code of the compiler and for any marks.
   Its text Table is a copy of that in lanes_home_loader.bend of wip/built (25a61e6c2), which is not merged here: keep one of the two when they come together.
+A REAL PROGRAM: lanes_real_compiled.bend (16,178), `premises` and `says`: `whole` and `made` hold for the book with a fork of lanesslice (lanes_real_book.bend, lanes_linker_takes.bend: taken from its 98c44050d, with the limit
+  of Program.code put in; not a merge of its branch). Free: most below 2^16.
 NEXT: the merge onto the base for all, when the supervisor names it.
   shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; a merge of wip/lanesbase takes it away again (seen as one refused def, walk_sel.op.has).
