@@ -213,11 +213,21 @@ def Far.small(far: Maybe<&2, Nat>) -> Data:
     case Some{+n}:
       Gc.Le(n, U32.to_nat(Gc.Pages.most()))
 
-# and in a lane: the most words of roots that a collection may not have (Where.is), as many frames as the watch area has words for, and no flat array in the trees of these frames
+# each tree is that of a frame
+def Watches(zs: Gc.Tree) -> Data:
+  match zs:
+    case Gc.Tree.nil{}:
+      Unit
+    case Gc.Tree.con{Gc.Tree.cell{t, _, _}, rest}:
+      Gc.And({t == Nt.Cell.frame{} : Nt.Cell}, Watches(rest))
+    case _:
+      Empty
+
+# and in a lane: the most words of roots that a collection may not have (Where.is), as many frames as the watch area has words for, which are frames, and no flat array in their trees
 def Where.fine(p: Where, +zs: Gc.Tree) -> Data:
   match p:
     case Where{_, _, _, _, +k, +far}:
-      Gc.And(Gc.Le(k, 24n), Gc.And(Far.small(far), Gc.And(Gc.Le(Gc.Tree.count(zs), 958n), Ak.Pure(zs))))
+      Gc.And(Gc.Le(k, 24n), Gc.And(Far.small(far), Gc.And(Gc.Le(Gc.Tree.count(zs), 958n), Gc.And(Watches(zs), Ak.Pure(zs)))))
 
 # LAW, proven in lane_law.bend: as the law `round` of ../../../../Compiler/Select/proofs/sim_round.bend, for a lane: each call but the last one of a turn runs until the next one, or stops, as Flow does. b: the steps that are enough.
 # Nothing is asked of the answers of the engine in h: the next call is for these answers
