@@ -20,6 +20,8 @@ import ../../../../Compiler/Native/calls.bend as Nc
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/rel.bend as Rl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../Link/proofs/rel.bend as Lr
+import ./lanes_words.bend as Lw
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/zones.bend as Zo
 import ../../Machine/proofs/assign.bend as As
@@ -126,35 +128,41 @@ def still(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
     case Tuple{Tuple{Tuple{kp, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, wr}}}}}}, _}, Tuple{_, Tuple{_, js}}} Tuple{+e1, Tuple{+e2, +e3}}:
       still.of(g, l, ls, rs, gone, Re.Own.spans(ss, l, N.Prog.layout(g)), m, shown, k, shown2, u, w, e1, e2, e3, wr, js, kp)
 
-# the whole of the buffers
-def whole(+b: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, h: Sc.Shared.same(b, v), e1: Sc.Buffer.same(x, v, 1), e2: Sc.Buffer.same(x, v, 2), e3: Sc.Buffer.same(x, v, 3)) -> Sc.Shared.same(b, x):
+def back.same(+m: H.Mem(), +two: Nat, +b: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e0: La.Ctl(v, x), h: N.Loads.same(m, b, v, two), +e1: Sc.Buffer.same(x, v, 1), +e2: Sc.Buffer.same(x, v, 2), +e3: Sc.Buffer.same(x, v, 3)) -> N.Loads.same(m, b, x, two):
   match h:
-    case Tuple{a1, Tuple{a2, a3}}:
-      (Hd.through(v, v, b, x, 1, a1, {==}, e1), (Hd.through(v, v, b, x, 2, a2, {==}, e2), Hd.through(v, v, b, x, 3, a3, {==}, e3)))
+    case Tuple{a1, Tuple{a2, Tuple{a3, c}}}:
+      (La.right(Nat.double(List.length(&2, Nt.Wd, m)), b, v, x, 1, 0n, e1, a1), (Hd.through(v, v, b, x, 2, a2, {==}, e2), (Hd.through(v, v, b, x, 3, a3, {==}, e3), La.right(Nat.sub(Sl.Slice.links(two), 16n), b, v, x, 0, 16n, e0, c))))
 
-def back.same(+two: Nat, +b: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e0: La.Ctl(v, x), h: S.View.same(0n, b, v, two), e1: Sc.Buffer.same(x, v, 1), e2: Sc.Buffer.same(x, v, 2), e3: Sc.Buffer.same(x, v, 3)) -> S.View.same(0n, b, x, two):
-  match h:
-    case Tuple{a, c}:
-      (whole(b, v, x, a, e1, e2, e3), La.right(Nat.sub(Sl.Slice.links(two), 16n), b, v, x, 0, 16n, e0, c))
+# of the cells it takes the memory and what is shown
+def way.cells(j: Nat, +n: Lr.Nums, +mk: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss.Call, +q: Nt.Wd, a: S.Cpu, +b: Mm.Buffers, +t: S.Space, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +em: {k == m : H.Mem()}, +ed: {shown2 == shown : H.Spots()}, h: N.Loads.way(j, n, mk, top, two, c, q, a, b, S.Cells{m, shown, ns, ss}, t)) -> N.Loads.way(j, n, mk, top, two, c, q, a, b, S.Cells{k, shown2, ns2, ss2}, t):
+  match j a h:
+    case 0n S.Cpu{+r1, +r2, +r3, +r4, +r5} ca:
+      %Equal.sym(H.Mem(), k, m, em) : N.Call.at(n, mk, top, 0n, c, q, S.Cpu{r1, r2, r3, r4, r5}, b, S.Cells{_, shown2, ns2, ss2}, t)
+      %Equal.sym(H.Spots(), shown2, shown, ed) : N.Call.at(n, mk, top, 0n, c, q, S.Cpu{r1, r2, r3, r4, r5}, b, S.Cells{m, _, ns2, ss2}, t)
+      ca
+    case 1n+(+i) +a x:
+      %Equal.sym(H.Mem(), k, m, em) : N.Loads.at(1n+i, n, mk, top, two, c, q, a, b, S.Cells{_, shown2, ns2, ss2}, t)
+      %Equal.sym(H.Spots(), shown2, shown, ed) : N.Loads.at(1n+i, n, mk, top, two, c, q, a, b, S.Cells{m, _, ns2, ss2}, t)
+      x
 
 def comes.of(nr: Maybe<&2, N.Far>, g: N.Prog, i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +t: S.Space, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +v: Mm.Buffers, +x: Mm.Buffers, +em: {k == m : H.Mem()}, +ed: {shown2 == shown : H.Spots()}, +e0: La.Ctl(v, x),
   +e1: Sc.Buffer.same(x, v, 1), +e2: Sc.Buffer.same(x, v, 2), +e3: Sc.Buffer.same(x, v, 3), h: N.Lane.comes.far(nr, g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v)) -> N.Lane.comes.far(nr, g, i, own, c, es, S.Cells{k, shown2, ns2, ss2}, t, x):
   match nr g i h:
-    case None{} N.Prog{_, +n, _, +top, +two, +mk} +i Tuple{b0, Tuple{+a, Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{+b, Tuple{+o, Tuple{+j, Tuple{+q, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{s5, Tuple{Tuple{ca, rk}, tw}}}}}}}}}}:
-      (b0, (a, (S.Cpu{r1, r2, r3, r4, r5}, (b, (o, (j, (q, ((La.saved(a, v, x, e0, s1), (back.same(two, b, v, x, e0, s2, e1, e2, e3), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), (s5,
-        (((%Equal.sym(H.Mem(), k, m, em) : N.Call.at(n, mk, top, 0n, c, q, S.Cpu{r1, r2, r3, r4, r5}, o, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Call.at(n, mk, top, 0n, c, q, S.Cpu{r1, r2, r3, r4, r5}, o, S.Cells{m, _, ns2, ss2}, t); ca), (%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk)),
+    case None{} N.Prog{_, +n, _, +top, +two, +mk} +i Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}:
+      (b0, (a, (b, (j, (q, ((La.saved(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
+        ((%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk),
           (%Equal.sym(H.Mem(), k, m, em) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{m, _, ns2, ss2}, t);
-            La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw))))))))))))
-    case Some{_} N.Prog{_, +n, _, +top, +two, +mk} 0n Tuple{b0, Tuple{+a, Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{+b, Tuple{+o, Tuple{+j, Tuple{+q, Tuple{e9, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{s5, Tuple{Tuple{ca, rk}, tw}}}}}}}}}}}:
-      (b0, (a, (S.Cpu{r1, r2, r3, r4, r5}, (b, (o, (j, (q, (e9, ((La.saved(a, v, x, e0, s1), (back.same(two, b, v, x, e0, s2, e1, e2, e3), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), (s5,
-        (((%Equal.sym(H.Mem(), k, m, em) : N.Call.at(n, mk, top, 0n, c, q, S.Cpu{r1, r2, r3, r4, r5}, o, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Call.at(n, mk, top, 0n, c, q, S.Cpu{r1, r2, r3, r4, r5}, o, S.Cells{m, _, ns2, ss2}, t); ca), (%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk)),
+            La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw))))))))))
+    case Some{_} N.Prog{_, +n, _, +top, +two, +mk} 0n Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{e9, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}}:
+      (b0, (a, (b, (j, (q, (e9, ((La.saved(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
+        ((%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk),
           (%Equal.sym(H.Mem(), k, m, em) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{m, _, ns2, ss2}, t);
-            La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw)))))))))))))
-    case Some{_} N.Prog{_, +n, _, +top, +two, +mk} 1n+(+i) Tuple{b0, Tuple{+a, Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{+b, Tuple{+o, Tuple{+j, Tuple{+q, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{s5, Tuple{Tuple{ca, rk}, tw}}}}}}}}}}:
-      (b0, (a, (S.Cpu{r1, r2, r3, r4, r5}, (b, (o, (j, (q, ((La.saved(a, v, x, e0, s1), (back.same(two, b, v, x, e0, s2, e1, e2, e3), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), (s5,
-        (((%Equal.sym(H.Mem(), k, m, em) : N.Call.at(n, mk, top, 0n, c, q, S.Cpu{r1, r2, r3, r4, r5}, o, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Call.at(n, mk, top, 0n, c, q, S.Cpu{r1, r2, r3, r4, r5}, o, S.Cells{m, _, ns2, ss2}, t); ca), (%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk)),
+            La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw)))))))))))
+    case Some{_} N.Prog{_, +n, _, +top, +two, +mk} 1n+(+i) Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}:
+      (b0, (a, (b, (j, (q, ((La.saved(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
+        ((%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk),
           (%Equal.sym(H.Mem(), k, m, em) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{m, _, ns2, ss2}, t);
-            La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw))))))))))))
+            La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw))))))))))
 
 def later(+l: Nat, +i: Nat, +e: {i == 0n : Nat}, h: No(Nat.is_eq(l, i))) -> No(Nat.is_eq(l, 0n)):
   %e : No(Nat.is_eq(l, _))
@@ -203,7 +211,7 @@ def zero.of(+nr: Maybe<&2, N.Far>, +g: N.Prog, +i: Nat, +own: Maybe<&2, S.Own>, 
 
 def few.of.plain(g: N.Prog, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +t: S.Space, +v: Mm.Buffers, h: N.Lane.comes(g, i, own, c, es, cs, t, v)) -> Mode.few(N.Prog.two(g), v):
   match g h:
-    case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, m}}}}, _}}}}}}}}:
+    case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, m}}}}, _}}}}}}:
       m
 
 def few.of(+nr: Maybe<&2, N.Far>, +g: N.Prog, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +t: S.Space, +v: Mm.Buffers, h: N.Lane.comes.far(nr, g, i, own, c, es, cs, t, v)) -> Mode.few(N.Prog.two(g), v):

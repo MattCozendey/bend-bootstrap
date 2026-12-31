@@ -1,8 +1,8 @@
 # lanes: the words of the call that goes on after the way back
 # ===========================================================
 #
-# The function Back.fn(i) of ../../../../Compiler/Runtime/lanes.bend loads i words, which are at the address of its first local, and goes on with the function of its second one. This is some turns of the machine (Loads.law), and
-# they are what Home.law of lanes_home.bend asks (Comes).
+# The function Back.fn(i) of ../../../../Compiler/Runtime/lanes.bend loads i words, which are at the address of its first local, and goes on with the function of its second one. The texts are in ./lanes_now.bend (Loads.at).
+# Loads.law: at its first instruction the machine is on the way that Home.law of lanes_home.bend asks for (Comes).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -37,19 +37,11 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 # The code
 # --------
 
-# the word i of the call goes to the local 2
 def Moves(+i: Nat) -> Cd.Instr:
-  Cd.Instr{Ma.Op.move{}, Cd.Ref.cell{0n, i}, Cd.Ref.any{}, 0, Cd.Word32.k{2}}
+  N.Loads.moves(i)
 
-# the instructions for 1 + k words from the word i on, of ar words in all
-def Code(k: Nat, +i: Nat, +ar: U32) -> List<&2, Cd.Instr>:
-  match k:
-    case 0n:
-      [Moves(i), Cd.Instr{Ma.Op.goto_one{}, Cd.Ref.local{1n}, Cd.Ref.local{2n}, U32.from_nat(i), Cd.Word32.k{ar}}]
-    case 1n:
-      Con{Cd.Instr{Ma.Op.arg{}, Cd.Ref.cell{0n, i}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, Code(0n, 1n+i, ar)}
-    case 2n+j:
-      Con{Moves(1n+i), Con{Cd.Instr{Ma.Op.arg_two{}, Cd.Ref.cell{0n, i}, Cd.Ref.local{2n}, 0, Cd.Word32.k{U32.from_nat(i)}}, Code(j, 2n+i, ar)}}
+def Code(+k: Nat, +i: Nat, +ar: U32) -> List<&2, Cd.Instr>:
+  N.Loads.code(k, i, ar)
 
 def Out.xs(o: Cd.Out) -> List<&2, Cd.Instr>:
   match o:
@@ -124,25 +116,20 @@ def code.is(k: Nat, +i: Nat, +ar: U32, +lo: Gc.Le(Nat.add(k, 1n+i), 1000n)) -> {
 
 # What the turns need, and leave as it was
 # ----------------------------------------
-#
-# The call is one deep. The first frame of this depth has the two locals of the function, and the words of the call go to the second one, which is the frame of the next function
 
 def F(+tp: Nat) -> Nat:
-  Fr.Fp(1n, tp, False{})
+  N.Loads.frame(tp)
 
 def A(+tp: Nat) -> Nat:
-  Fr.Fp(1n, tp, True{})
+  N.Loads.next(tp)
 
-# the words of the call: ar words from the word a on
 def Words(+m: H.Mem(), +a: Nat, +ar: U32) -> H.Mem():
-  Hp.Mem.words(U32.to_nat(ar), m, a)
+  N.Loads.words(m, a, ar)
 
-# a: where these words are; fw: the place of the next function, which has ar of them; hf: the high half of its name. s and m: the memory of the lane
 def Keep(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +v: Mm.Buffers) -> Data:
-  Gc.And(Fr.Room(v, tp), Gc.And(N.Calm(v), Gc.And({Me.Read(v, 0, Ls.At(F(tp))) == Some{Cd.Low8(a)} : Maybe<&2, U32>}, Gc.And(W.Holds(v, 0, Ls.At(1n+F(tp)), fw, hf), Gc.And(Fe.At(v, 3, fw, ar), Gc.And(Ls.Words(Words(m, a, ar), nn, v, 1, a),
-    Gc.And(S.Space.at(nn, v, s), Gc.And(Gc.And(N.Highs.zero(v), Ls.Has(nn, Nt.Wd.adr{N.Space.old(s)}, v, 0, 28n)), Gc.And(N.Ground.frame(0n, nn, tp, v), Gc.And(S.Arrays.at(0n, nn, v, m, s), Lw.Words(m, nn, ms, v, 1, 0n)))))))))))
+  N.Loads.keep(nn, ms, m, s, tp, a, fw, hf, ar, v)
 
-# STATEMENT. Back.fn: the machine is at the code of the function for the 1 + k words of the call c, at the word a, with this address and the function of c in its two locals. In some turns it is at the start of c. A frame has 41 words of 64
+# STATEMENT. Back.fn: the machine is at the code of the function for the 1 + k words of the call c, at the word a, with this address and the function of c in its two locals. Then it is on the way to the start of c. A frame has 41 words of 64
 # bits or more, or as many as the call has
 def Loads.law() -> Type:
   @+nn: Lr.Nums -> @+ms: Lw.Marks() -> @+m: H.Mem() -> @+s: S.Space -> @+tp: Nat -> @+two: Nat -> @+a: Nat -> @+fw: U32 -> @+hf: U32 -> @+ar: U32 -> @+k: Nat -> @+pc: U32 -> @+kc: U32 -> @+v: Mm.Buffers -> @+c: Ss.Call ->

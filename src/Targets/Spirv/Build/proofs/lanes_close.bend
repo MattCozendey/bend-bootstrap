@@ -27,6 +27,7 @@ import ./lanes_bridge.bend as Br
 import ./lanes_boards.bend as B
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
+import ./lanes_stood.bend as St
 
 def Lim() -> U32:
   4294967294
@@ -382,7 +383,7 @@ def off(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat
   match h:
     case (+cs, (+p, (+k, (+c, (_, ((_, (_, (_, (_, (_, +lanes))))), ((+known, +zero), (_, (root, (+ep, (+firsts, (+banks, (+l, +l2))))))))))))):
       +n = {(%sub.zero(w) : N.Boards.known(_, bs, N.Prog.two(g), r, e); known) : Known(g, r, e, w, bs)}
-      off.root(g, q, s, r, e, w, w0, a, cs, p, k, c, bs, means, l, l2, lanes, n, zero, ep, firsts, banks, root, fit)
+      off.root(g, q, s, r, e, w, w0, a, cs, p, k, c, bs, means, l, l2, lanes, n, zero, ep, firsts, banks, St.new(None{}, g, q, r, e, a, cs, bs, root), fit)
 
 def loaded(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, +e2: U32, l: N.Loaded(N.Turn{g, q, s, r, e, w}, bs)) -> N.Loaded(N.Turn{g, q, s, r, e2, w}, bs):
   match g:

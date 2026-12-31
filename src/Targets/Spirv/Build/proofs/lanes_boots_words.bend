@@ -55,15 +55,22 @@ def one(+two: Nat, +r: Nat, +q: U32, +j: Nat, +fs: Fits(Sl.Slice.size(two)), +fj
   %Equal.sym(Bool, U32.is_eq(Gr.U(j), Gr.U(x)), False{}, Pp.other.word(j, x, fj, fx, n)) : {Bool.not(U32.is_eq(0, 0)) || Bool.not(_) == True{} : Bool}
   {==}
 
+# the cells are words of control or of the slice, below 128. As Ap.Ins, for a lane that has work: it may write each of them
+def In(ps: V.Cells()) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{V.Cell{+r, +q, _}, rest}:
+      (Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && In(rest)
+
 # LEMMA: a word of control
-def misses(ps: V.Cells(), +two: Nat, +j: Nat, +fs: Fits(Sl.Slice.size(two)), +fj: Fits(j), +h: L.Yes(Ap.Ins(ps, Ln.Areas(Ln.Halves(two)))), n: Nots(ps, two, j)) -> R.Miss(ps, Ln.Areas(Ln.Halves(two)), 0, 0, Gr.U(j)):
+def misses(ps: V.Cells(), +two: Nat, +j: Nat, +fs: Fits(Sl.Slice.size(two)), +fj: Fits(j), +h: L.Yes(In(ps)), n: Nots(ps, two, j)) -> R.Miss(ps, Ln.Areas(Ln.Halves(two)), 0, 0, Gr.U(j)):
   match ps n:
     case Nil{} _:
       Unit{}
     case Con{V.Cell{+r, +q, +v}, +rest} Tuple{+a, more}:
-      +rs = Ln.Areas(Ln.Halves(two))
-      +i = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Fair(r, q), K.and.l((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ap.Fair(r, q), Ap.Ins(rest, rs), h))
-      (one(two, r, q, j, fs, fj, a, K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i)), misses(rest, two, j, fs, fj, K.and.r((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ap.Fair(r, q), Ap.Ins(rest, rs), h), more))
+      +i = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), In(rest), h)
+      (one(two, r, q, j, fs, fj, a, K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i)), misses(rest, two, j, fs, fj, K.and.r(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), In(rest), h), more))
 
 # What the host's answer changes
 # ------------------------------

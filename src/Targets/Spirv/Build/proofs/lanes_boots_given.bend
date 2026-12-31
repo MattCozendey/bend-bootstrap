@@ -156,14 +156,13 @@ def fits.off(+two: Nat, +r: Nat, +q: U32, +fs: Bw.Fits(Sl.Slice.size(two)), +hq:
 def after.one(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), +r: Nat, +q: U32, +x: U32, +hr: {Nat.is_lt(r, 2n) == True{} : Bool}, +hq: {U32.is_lt(q, 128) == True{} : Bool}, +n: Clear(two, r, q), h: V.Holds(r, q, x, RS(two), 0, bs)) -> V.Holds(r, q, x, RS(two), 0, cs):
   Bs.cell(two, r, q, x, bs, cs, hr, Br.kept(bs, cs, two, Ap.Off(two, r, q), fs, fits.off(two, r, q, fs, hq), n, p), h)
 
-def after.all(ps: V.Cells(), +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), +i: {Ap.Ins(ps, Ln.Areas(Ln.Halves(two))) == True{} : Bool}, n: Clears(ps, two), h: V.All(ps, RS(two), 0, bs)) -> V.All(ps, RS(two), 0, cs):
+def after.all(ps: V.Cells(), +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +p: Ck.Put(bs, cs, two, 0n), +i: {Bw.In(ps) == True{} : Bool}, n: Clears(ps, two), h: V.All(ps, RS(two), 0, bs)) -> V.All(ps, RS(two), 0, cs):
   match ps n h:
     case Nil{} _ _:
       Unit{}
     case Con{V.Cell{+r, +q, +v}, +rest} Tuple{+a, more} Tuple{+b, mores}:
-      +rs = Ln.Areas(Ln.Halves(two))
-      +j = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Fair(r, q), K.and.l((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ap.Fair(r, q), Ap.Ins(rest, rs), i))
-      (after.one(two, bs, cs, fs, p, r, q, A.Real(v, RS(two)), K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), a, b), after.all(rest, two, bs, cs, fs, p, K.and.r((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ap.Fair(r, q), Ap.Ins(rest, rs), i), more, mores))
+      +j = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Bw.In(rest), i)
+      (after.one(two, bs, cs, fs, p, r, q, A.Real(v, RS(two)), K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), a, b), after.all(rest, two, bs, cs, fs, p, K.and.r(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Bw.In(rest), i), more, mores))
 
 def freed.hold(+two: Nat, +bs: Mm.Buffers, +q: U32, +x: U32, +g: {A.Has(RS(two), 1n, q) == True{} : Bool}, h: {Me.Read(bs, 0, U32.add(A.First(RS(two), 1n), q)) == Some{x} : Maybe<&2, U32>}) -> V.Holds(1n, q, x, RS(two), 0, bs):
   ((%Equal.sym(U32, U32.add(0, U32.add(A.First(RS(two), 1n), q)), U32.add(A.First(RS(two), 1n), q), Gr.zero.l(U32.add(A.First(RS(two), 1n), q))) : {Me.Read(bs, 0, _) == Some{x} : Maybe<&2, U32>}; h), g)

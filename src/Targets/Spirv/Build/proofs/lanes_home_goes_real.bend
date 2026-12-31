@@ -253,5 +253,5 @@ def p6() -> {List.length(&2, Nt.Wd, [Ro.Bottom()]) == U32.to_nat(1) : Nat}:
   {==}
 
 # GOES.LAW, there: after the turn and the save the first lane is back, in the epoch 2
-def goes() -> Hp.Ex(Mm.Buffers, cs => Hp.Ex(Mm.Buffers, ds => Gc.And(Hk.Runs(False{}, Vs(), Bs(), 8n, 0, 600, 1, 299, 3, cs, ds), N.Root.back(Prog(), Mr.Fix(), U32.add(1, 1), Mr.C(), ds)))):
+def goes() -> Hp.Ex(Mm.Buffers, cs => Hp.Ex(Mm.Buffers, ds => Gc.And(Hk.Runs(False{}, Vs(), Bs(), 8n, 0, 600, 1, 299, 3, cs, ds), N.Root.aside.far(None{}, Prog(), Mr.Fix(), U32.add(1, 1), Mr.C(), U32.to_nat(263232), ds)))):
   Gp.goes()(False{})(Vs())(Bs())(0)(600)(1)(299)(3)(Prog())(Mr.Fix())(Mr.C())(U32.to_nat(263232))(Mem())(U32.to_nat(270336))(33n)(Nt.Wd.num{0n})(Raw())(Here())(U32.to_nat(263169))(5)([Ro.Bottom()])(1)(0n)(300)(1)(p0())(p1())(p2())(p3())(p4())(ready())(p5())(kept())(sure())(p6())(ends())(cells())(rest())(loader())

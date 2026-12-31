@@ -38,6 +38,7 @@ import ./lanes_end_report.bend as Er
 import ./lanes_end_says.bend as Sa
 import ./lanes_end_shown.bend as Sh
 import ./lanes_end_tasks.bend as Ta
+import ./lanes_stood.bend as Sd
 
 # what is known without the state. r: whether the lane writes the bank 1
 def Knows(+q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +two: Nat, +r: Bool, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers) -> Data:
@@ -245,7 +246,7 @@ def off.epoch(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, 
   match h:
     case (+ks, (+p, (+k, (+c, (_, (_, (ne, ((+ep, _), _)))))))):
       +two = {N.Prog.two(g) : Nat}
-      quiet.fine(q, two, r, z, U32.inc(e), epoch.of(q, two, yb, U32.inc(e), small(q, en, jo, rd, two, r, yb, cs, z, kn), ep, see(q, en, jo, rd, two, r, yb, cs, z, kn), vs), said(q, en, jo, rd, two, r, yb, cs, z, kn), new.fine(g, q0, e, a, q, yb, whole(q, en, jo, rd, two, r, yb, cs, z, kn), see(q, en, jo, rd, two, r, yb, cs, z, kn), ne))
+      quiet.fine(q, two, r, z, U32.inc(e), epoch.of(q, two, yb, U32.inc(e), small(q, en, jo, rd, two, r, yb, cs, z, kn), ep, see(q, en, jo, rd, two, r, yb, cs, z, kn), vs), said(q, en, jo, rd, two, r, yb, cs, z, kn), new.fine(g, q0, e, a, q, yb, whole(q, en, jo, rd, two, r, yb, cs, z, kn), see(q, en, jo, rd, two, r, yb, cs, z, kn), Sd.lane(None{}, g, q0, e, a, ks, yb, ne)))
 
 # LEMMA. The epoch is a link of yb here
 def off.back(+g: N.Prog, +q0: Ss.Fix, +r: Bool, +e: U32, +c: Ss.Call, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), +ep: S.Link.is(yb, N.Prog.two(g), G.At.epoch(), e), h: N.Root.back(g, q0, e, c, yb)) -> N.Board.now(z, N.Prog.two(g), Me.Bit(r), e, N.All.tasks(N.Alone(c, None{})), 0n):

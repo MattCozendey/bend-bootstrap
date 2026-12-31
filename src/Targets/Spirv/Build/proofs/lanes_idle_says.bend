@@ -130,10 +130,8 @@ def rests.old(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu
       (hy, (made(bs, two, l, v, f, vw, e, m), Inl{(%Equal.sym(U32, Ls.Get(bs, two, l, 1n, 47), x, link(bs, two, l, v, f, vw, 47n, x, k)) : {U32.is_ne(e, _) == True{} : Bool}; ne.sym(x, e, le))}))
 
 def right(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), h: N.Status.right(v)) -> {U32.is_eq(Ls.Get(bs, two, l, 0n, 0), 6) == False{} : Bool}:
-  match h:
-    case Tuple{+x, Tuple{+k, +n}}:
-      %Equal.sym(U32, Ls.Get(bs, two, l, 0n, 0), x, status(bs, two, l, v, f, vw, x, k)) : {U32.is_eq(_, 6) == False{} : Bool}
-      n
+  %Equal.sym(U32, Ls.Get(bs, two, l, 0n, 0), 0, status(bs, two, l, v, f, vw, 0, h)) : {U32.is_eq(_, 6) == False{} : Bool}
+  {==}
 
 # LEMMA. A lane without work, or with an older epoch
 def rests(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +e: U32, +hr: N.Status.right(v), h: Ac.Ages(v, two, e)) -> Rd.Rests(bs, two, l, e):

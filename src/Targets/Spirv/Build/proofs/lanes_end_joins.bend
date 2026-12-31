@@ -94,6 +94,7 @@ import ./lanes_still_end.bend as E
 import ./lanes_end_other.bend as Ot
 import ./lanes_boots.bend as Boots
 import ./lanes_end_join.bend as J
+import ./lanes_stood.bend as Sd
 
 def Vs() -> Data:
   List<&2, U32>
@@ -186,7 +187,7 @@ def off(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +w0: N
   h: Lane.Open.off(E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb)) -> E.Tells.off(g, r, e, Bn.Pow(c), 0n, z):
   match h:
     case (+ks, (+p, (+k, (+cl, (+x1, (+x2, (+ne, ((+ep, +x3), +x4)))))))):
-      (Unit{}, Inr{(Root.off.epoch(g, q0, s, r, e, Bn.Pow(c), w0, q, en, jo, rd, a, yb, cs, z, kn, vw, (ks, (p, (k, (cl, (x1, (x2, (ne, ((ep, x3), x4))))))))), off.join(N.Prog.two(g), r, c, yb, cs, w, v, z, U32.inc(e), ep, ho, new.mode(g, q0, e, a, yb, ne)))})
+      (Unit{}, Inr{(Root.off.epoch(g, q0, s, r, e, Bn.Pow(c), w0, q, en, jo, rd, a, yb, cs, z, kn, vw, (ks, (p, (k, (cl, (x1, (x2, (ne, ((ep, x3), x4))))))))), off.join(N.Prog.two(g), r, c, yb, cs, w, v, z, U32.inc(e), ep, ho, new.mode(g, q0, e, a, yb, Sd.lane(None{}, g, q0, e, a, ks, yb, ne))))})
 
 def stops(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +vw: Root.View(N.Prog.two(g), yb), +kn: Root.Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +ho: Hosts(N.Prog.two(g), r, c, yb, cs, w, v, z),
   h: Lane.Open.stop(E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb)) -> E.Tells.stop(g, r, e, Bn.Pow(c), 0n, z):
