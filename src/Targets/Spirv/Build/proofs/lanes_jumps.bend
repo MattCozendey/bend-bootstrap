@@ -17,6 +17,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../shared/word.bend as Wo
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
@@ -271,16 +272,31 @@ def Way.code(w: Way) -> Sh.Code:
 def Goto() -> U32:
   Ma.Op.number(Ma.Op.goto_one{})
 
-# A JUMP TO THE FUNCTION OF THE FRAME that it goes on with is a return. Not for the first word of a collection (1920), for the end of a turn (the bottom frame), and
-# not when the first lane has a late value: these are other lemmas. c: the word of the instruction without its operands; d: where it goes to when that is known; g: the header of the frame
+def Jump.is_goto(+c: U32) -> Bool:
+  U32.is_eq(c, Goto())
+
+# the word of the frame under which the instruction c goes on: the first operand of a jump with one value, else the second one
+def Jump.word(+c: U32, +x: U32, +y: U32) -> U32:
+  Bool.pick(U32, U32.is_eq(U32.and(c, 127), Ma.Op.number(Ma.Op.jump_one{})), x, y)
+
+# whether the high half h is of a pointer to a frame
+def Jump.is_frame(+h: U32) -> Bool:
+  U32.is_eq(U32.shrn(h, 7n), Wo.Kind.frame())
+
+# a goto to the function of the frame itself is a return: xl is where it goes to, and g the first word of the frame
+def Jump.way(+c: U32, +xl: U32, +h: U32, +g: U32) -> Way:
+  Bool.pick(Way, Jump.is_frame(h), Bool.pick(Way, Bool.and(Jump.is_goto(c), U32.is_eq(g, xl)), Way.back{}, Way.under{}), Way.none{})
+
+# BEFORE A JUMP THE LANE KNOWS ITS FRAME l, h, and does what the way says. Not for a goto of the first word of a collection (1920) or to the bottom frame, the end of a turn, and
+# not when the first lane has a late value: these are other lemmas. c: the word of the instruction without its operands; d: where it goes to when that is known
 def Before.law() -> Type:
   @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: U32 -> @+xl: U32 -> @+xh: U32 -> @+yl: U32 -> @+yh: U32 -> @+d: U32 -> @+g: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
-  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) -> S.Vars.has(vs, G.On(), 1) -> S.Vars.has(vs, G.Late.var(), 0) ->
-  {U32.is_eq(xh, 1920) == False{} : Bool} -> {U32.is_eq(yl, G.Bottom.bytes()) == False{} : Bool} -> {Me.Read(v, 1, U32.shrn(yl, 2n)) == Some{g} : Maybe<&2, U32>} ->
-  Sigma<List<&2, U32>, ws => Sigma<U32, l => Sigma<U32, h => Sigma<Way, w =>
-    Vars.only(vs, ws, [G.KL(), G.KH(), G.KF(), G.Goes()]) & S.Vars.has(ws, G.KL(), l) & S.Vars.has(ws, G.KH(), h) & Gc.Alt(Gc.And({l == yl : U32}, {h == yh : U32}), Gc.And({l == xl : U32}, {h == xh : U32})) &
-      Gc.Alt(Gc.And({w == Way.back{} : Way}, Gc.And({U32.is_eq(c, Goto()) == True{} : Bool}, {g == xl : U32})), Gc.Alt({w == Way.under{} : Way}, {w == Way.none{} : Way})) &
-        @+ds: List<&2, U32> -> @+u: Mm.Buffers -> Runs(Way.code(w), ws, v, ds, u) -> S.Vars.has(ds, G.Late.var(), 0) -> Runs(G.Before(), vs, v, ds, u)>>>>
+  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) ->
+  {Bool.and(Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool} -> {Bool.and(Jump.is_goto(c), U32.is_eq(Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool} ->
+  Gc.Alt({Jump.is_frame(Jump.word(c, xh, yh)) == False{} : Bool}, {Me.Read(v, 1, U32.shrn(Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}) ->
+  Sigma<List<&2, U32>, ws => Vars.only(vs, ws, [G.KL(), G.KH(), G.KF(), G.Goes()]) & S.Vars.has(ws, G.KL(), Jump.word(c, xl, yl)) & S.Vars.has(ws, G.KH(), Jump.word(c, xh, yh)) &
+    S.Vars.has(ws, G.KF(), Bool.pick(U32, Jump.is_goto(c), xl, d)) & S.Vars.has(ws, G.Goes(), U32.or(Bit(Jump.is_goto(c)), U32.shrn(c, 7n))) &
+      @+ds: List<&2, U32> -> @+u: Mm.Buffers -> Runs(Way.code(Jump.way(c, xl, Jump.word(c, xh, yh), g)), ws, v, ds, u) -> S.Vars.has(ds, G.Late.var(), 0) -> Runs(G.Before(), vs, v, ds, u)>
 
 # Beside
 # ------

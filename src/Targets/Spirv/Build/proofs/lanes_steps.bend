@@ -241,3 +241,117 @@ def go.yes(+a: Sh.Exp, +d: Sh.Code, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.
 def go.no(+a: Sh.Exp, +d: Sh.Code, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +x: U32, r: Le.Room(vs), g: Le.Yes(Le.Sets.ok(us)), t: St.There(cs, v), h: Ev(a, us, vs, cs, v, x), y: {U32.is_ne(x, 0) == False{} : Bool}) ->
   Go(G.When(a, d), us, vs, cs, v, Some{Me.St{Le.Puts(us, vs), St.After(cs, v)}}):
   R.if.no(o => {o == Some{Me.St{Le.Puts(us, vs), St.After(cs, v)}} : R.End()}, a, d, Ma.End(), Ma.End(), 0, 0, Le.Puts(us, vs), St.After(cs, v), x, ev.is(a, us, vs, cs, v, x, r, g, t, h), y, {==})
+
+# How many variables there are
+# ----------------------------
+
+def with.if(q: Bool, +a: U32, +x: U32, +rest: List<&2, U32>, +ws: List<&2, U32>, h: {List.length(&2, U32, ws) == List.length(&2, U32, rest) : Nat}) ->
+  {List.length(&2, U32, Bool.pick(List<&2, U32>, q, Con{x, rest}, Con{a, ws})) == 1n+List.length(&2, U32, rest) : Nat}:
+  match q:
+    case True{}:
+      {==}
+    case False{}:
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, U32, ws), List.length(&2, U32, rest), h)
+
+def with.len(xs: List<&2, U32>, +i: U32, +j: U32, +x: U32) -> {List.length(&2, U32, Me.With(U32, xs, i, j, x)) == List.length(&2, U32, xs) : Nat}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+a, +rest}:
+      with.if(U32.is_eq(j, i), a, x, rest, Me.With(U32, rest, i, U32.inc(j), x), with.len(rest, i, U32.inc(j), x))
+
+# the end e has as many variables as vs
+def Same(+vs: List<&2, U32>, e: R.End()) -> Data:
+  match e:
+    case None{}:
+      Unit
+    case Some{Me.St{ws, _}}:
+      {List.length(&2, U32, ws) == List.length(&2, U32, vs) : Nat}
+
+def same.bind(-A: Data, m: Maybe<&2, A>, +vs: List<&2, U32>, -f: A -> R.End(), next: @+x: A -> Same(vs, f(x))) -> Same(vs, Maybe.bind(&2, A, Me.St, m, f)):
+  match m:
+    case None{}:
+      Unit{}
+    case Some{+x}:
+      next(x)
+
+def same.on(e: R.End(), +vs: List<&2, U32>, +ws: List<&2, U32>, +g: {List.length(&2, U32, ws) == List.length(&2, U32, vs) : Nat}, h: Same(ws, e)) -> Same(vs, e):
+  match e h:
+    case None{} _:
+      Unit{}
+    case Some{Me.St{+zs, _}} h0:
+      Equal.trans(Nat, List.length(&2, U32, zs), List.length(&2, U32, ws), List.length(&2, U32, vs), h0, g)
+
+def same.then(e: R.End(), +vs: List<&2, U32>, f: List<&2, U32> -> Mm.Buffers -> R.End(), h: Same(vs, e), next: @+ws: List<&2, U32> -> @+u: Mm.Buffers -> Same(ws, f(ws)(u))) -> Same(vs, Me.St.then(e, f)):
+  match e h:
+    case None{} _:
+      Unit{}
+    case Some{Me.St{+ws, +u}} +g:
+      same.on(f(ws)(u), vs, ws, g, next(ws)(u))
+
+def same.pick(q: Bool, +vs: List<&2, U32>, +a: R.End(), +b: R.End(), h: Same(vs, a), g: Same(vs, b)) -> Same(vs, Bool.pick(R.End(), q, a, b)):
+  match q:
+    case True{}:
+      h
+    case False{}:
+      g
+
+# LEMMA
+def same(c: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: List<&2, U32>, +v: Mm.Buffers) -> Same(vs, Me.Code.run(c, n, k, i, vs, v)):
+  match c:
+    case Sh.Code.end{}:
+      {==}
+    case Sh.Code.set{+j, +e, +d}:
+      same.bind(U32, Me.Exp.eval(e, n, vs, v), vs, x => Me.Code.run(d, n, k, i, Me.With(U32, vs, j, 0, x), v), +x => same.on(Me.Code.run(d, n, k, i, Me.With(U32, vs, j, 0, x), v), vs, Me.With(U32, vs, j, 0, x), with.len(vs, j, 0, x), same(d, n, k, i, Me.With(U32, vs, j, 0, x), v)))
+    case Sh.Code.put{+b, +a, +e, +d}:
+      same.bind(U32, Me.Exp.eval(a, n, vs, v), vs, +j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e, n, vs, v), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(v, b, j, x), u => Me.Code.run(d, n, k, i, vs, u))),
+        +j => same.bind(U32, Me.Exp.eval(e, n, vs, v), vs, x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(v, b, j, x), u => Me.Code.run(d, n, k, i, vs, u)),
+          +x => same.bind(Mm.Buffers, Me.Write(v, b, j, x), vs, u => Me.Code.run(d, n, k, i, vs, u), +u => same(d, n, k, i, vs, u))))
+    case Sh.Code.if{+t, +a, +b, +d}:
+      same.bind(U32, Me.Exp.eval(t, n, vs, v), vs, x => Me.St.then(Bool.pick(R.End(), U32.is_ne(x, 0), Me.Code.run(a, n, k, i, vs, v), Me.Code.run(b, n, k, i, vs, v)), ws => u => Me.Code.run(d, n, k, i, ws, u)),
+        +x => same.then(Bool.pick(R.End(), U32.is_ne(x, 0), Me.Code.run(a, n, k, i, vs, v), Me.Code.run(b, n, k, i, vs, v)), vs, ws => u => Me.Code.run(d, n, k, i, ws, u),
+          same.pick(U32.is_ne(x, 0), vs, Me.Code.run(a, n, k, i, vs, v), Me.Code.run(b, n, k, i, vs, v), same(a, n, k, i, vs, v), same(b, n, k, i, vs, v)), +ws => +u => same(d, n, k, i, ws, u)))
+    case Sh.Code.switch{+e, +cs, +d}:
+      same.bind(U32, Me.Exp.eval(e, n, vs, v), vs, x => Me.St.then(Me.Code.run(cs, n, x, 0, vs, v), ws => u => Me.Code.run(d, n, k, i, ws, u)),
+        +x => same.then(Me.Code.run(cs, n, x, 0, vs, v), vs, ws => u => Me.Code.run(d, n, k, i, ws, u), same(cs, n, x, 0, vs, v), +ws => +u => same(d, n, k, i, ws, u)))
+    case Sh.Code.case{+a, +rest}:
+      same.pick(U32.is_eq(i, k), vs, Me.Code.run(a, n, k, i, vs, v), Me.Code.run(rest, n, k, U32.inc(i), vs, v), same(a, n, k, i, vs, v), same(rest, n, k, U32.inc(i), vs, v))
+
+# after a run all variables are there still
+def room.run(+c: Sh.Code, +vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, h: J.Runs(c, vs, v, ws, u), l: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}) -> Le.Room(ws):
+  room(ws, Equal.trans(Nat, List.length(&2, U32, ws), List.length(&2, U32, vs), Nat.add(U32.to_nat(G.Vars()), 2n), (%h : Same(vs, _); same(c, 0, 0, 0, vs, v)), l))
+
+# What the variables hold
+# -----------------------
+
+def D(+vs: List<&2, U32>, +i: U32) -> U32:
+  Maybe.default(&2, U32, Me.At(U32, vs, i, 0), 0)
+
+def held.of(a: Maybe<&2, U32>, h: Le.Yes(Maybe.is_some(&2, U32, a))) -> {a == Some{Maybe.default(&2, U32, a, 0)} : Maybe<&2, U32>}:
+  match a:
+    case Some{_}:
+      {==}
+    case None{}:
+      K.ff({None{} == Some{0} : Maybe<&2, U32>}, h)
+
+def held(+vs: List<&2, U32>, +i: U32, r: Le.Room(vs), ok: Le.Yes(Le.Ok(i))) -> S.Vars.has(vs, i, D(vs, i)):
+  held.of(Me.At(U32, vs, i, 0), Le.there(vs, i, r, ok))
+
+# Words of 7 bits
+# ---------------
+
+def shr7.is(x: U32) -> {O.Right(x, 7n) == U32.shrn(x, 7n) : U32}:
+  match x:
+    case U32{+w}:
+      {==}
+
+def shr7(+x: U32) -> {Me.Bin.eval(Sh.Bin.shr{}, x, 7) == Some{U32.shrn(x, 7n)} : Maybe<&2, U32>}:
+  %shr7.is(x) : {Me.Bin.eval(Sh.Bin.shr{}, x, 7) == Some{_} : Maybe<&2, U32>}
+  Wo.shr(x, 7)
+
+def puts.len(us: Le.Sets(), +vs: List<&2, U32>) -> {List.length(&2, U32, Le.Puts(us, vs)) == List.length(&2, U32, vs) : Nat}:
+  match us:
+    case Nil{}:
+      {==}
+    case Con{Le.Known{+i, +x}, +rest}:
+      Equal.trans(Nat, List.length(&2, U32, Me.With(U32, Le.Puts(rest, vs), i, 0, x)), List.length(&2, U32, Le.Puts(rest, vs)), List.length(&2, U32, vs), with.len(Le.Puts(rest, vs), i, 0, x), puts.len(rest, vs))
