@@ -74,6 +74,14 @@ def Comes.now(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +e: Hp.Eng, +m: H.Mem(), +r: 
   Hp.Ex(Nat, a => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Ls.Has(N.Prog.nums(g), Nt.Wd.adr{a}, bs, 0, fr), Gc.And(Lr.Place.at(N.Prog.nums(g), Ss.Call.fn(c), fx), Gc.And({ws == Hp.Mem.words(List.length(&2, Nt.Wd, ws), m, a) : List<&2, Nt.Wd>},
     Gc.And(Ss.Here.tight(q, Ss.Here{m, r, e, Nil{}, olds}), Gc.And(Ss.Here.all(Ss.Here{m, r, e, Nil{}, olds}, Ss.Call.trees(c), ws), N.Call.goes(c))))))))
 
+# With a checkpoint only the machine has to say such a word: the first lane has its nursery and its old space behind the checkpoint then, so its memory is not that of one lane, of which Ss.Here speaks
+def Comes.if(ck: Maybe<&2, Ss.Call>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +e: Hp.Eng, +m: H.Mem(), +r: Gc.Regs, +olds: H.Spots(), +fr: Nat, +fx: U32, +bs: Mm.Buffers) -> Data:
+  match ck:
+    case None{}:
+      Comes.now(g, q, c, e, m, r, olds, fr, fx, bs)
+    case Some{_}:
+      Hp.Ex(Nat, a => Ls.Has(N.Prog.nums(g), Nt.Wd.adr{a}, bs, 0, fr))
+
 # The state after
 # ---------------
 
@@ -124,10 +132,14 @@ def Fix.layout(q: Ss.Fix) -> Rt.Layout:
     case Ss.Fix{y, _, _, _, _}:
       y
 
+# what there is after the run
+def Makes.done(+g: N.Prog, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +c: Ss.Call, +cl: U32, +le: U32, +ep: U32, +w: U32, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +base: Nat, +top: Nat, +olds: H.Spots(), +next: Nt.Wd, +vs: List<&2, U32>, +bs: Mm.Buffers, +n: U32) -> Type:
+  Sigma<&2, &2, List<&2, U32>, ws => Sigma<&2, &2, Mm.Buffers, cs => Sigma<&2, &2, Nat, e2 => Gc.And({Me.Code.run(G.Group.slice(G.Pieces.make()), n, 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}, Pieces.now(g, q, Check.next(ck, c), Page.of(top), Pt.Most(w, le, ep), cl, Cells.next(N.Prog.layout(g), m, shown, notes, olds, base, Page.of(top), Pt.Most(w, le, ep), cl, e2, next), Behind(N.Prog.layout(g), base, Page.of(top), Pt.Most(w, le, ep), cl, e2, next), cs))>>>
+
 # STATEMENT. The first lane is alone, has just collected, and there is memory for the pieces: they are there after Pieces.make, and the call c, which goes on now, is the checkpoint when there was none. fp, pd: the variables of the
 # machine that say where the frame of the call is. The layout is that of the module
 def Makes.of(+g: N.Prog, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +c: Ss.Call, +b: Nat, +cl: U32, +le: U32, +ep: U32, +w: U32, +pg: U32, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e: Hp.Eng, +fr: Nat, +fp: U32, +pd: U32, +fx: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +n: U32, +v: Mm.Buffers) -> Type:
-  {Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Sw.Small(N.Prog.two(g)) -> S.View.of(bs, 0n, N.Prog.two(g), v) -> Ae.Framed(N.Prog.two(g), fr, 1n) -> {U32.add(fp, U32.add(pd, 6)) == Gr.U(fr) : U32} -> Le.Room(vs) -> Le.Has.all(V.Un(Pt.Facts(0, fp, pd, fx, w, Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(N.Prog.two(g)))), vs) -> {Me.Read(bs, 0, G.Pages.all()) == Some{pg} : Maybe<&2, U32>} -> Alone.now(g, q, ck, b, cl, le, ep, S.Cells{m, shown, notes, [S.Lane{0n, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds)}]}, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds), bs) -> Comes.now(g, q, c, e, m, Gc.Regs{hp, lim, from, to, top, full, end, next}, olds, fr, fx, bs) -> Fits(top, w, le, ep, cl, pg) -> Sigma<&2, &2, List<&2, U32>, ws => Sigma<&2, &2, Mm.Buffers, cs => Sigma<&2, &2, Nat, e2 => Gc.And({Me.Code.run(G.Group.slice(G.Pieces.make()), n, 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}, Pieces.now(g, q, Check.next(ck, c), Page.of(top), Pt.Most(w, le, ep), cl, Cells.next(N.Prog.layout(g), m, shown, notes, olds, base, Page.of(top), Pt.Most(w, le, ep), cl, e2, next), Behind(N.Prog.layout(g), base, Page.of(top), Pt.Most(w, le, ep), cl, e2, next), cs))>>>
+  {Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Sw.Small(N.Prog.two(g)) -> S.View.of(bs, 0n, N.Prog.two(g), v) -> Ae.Framed(N.Prog.two(g), fr, 1n) -> {U32.add(fp, U32.add(pd, 6)) == Gr.U(fr) : U32} -> Le.Room(vs) -> Le.Has.all(V.Un(Pt.Facts(0, fp, pd, fx, w, Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(N.Prog.two(g)))), vs) -> {Me.Read(bs, 0, G.Pages.all()) == Some{pg} : Maybe<&2, U32>} -> Alone.now(g, q, ck, b, cl, le, ep, S.Cells{m, shown, notes, [S.Lane{0n, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds)}]}, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds), bs) -> Comes.if(ck, g, q, c, e, m, Gc.Regs{hp, lim, from, to, top, full, end, next}, olds, fr, fx, bs) -> Fits(top, w, le, ep, cl, pg) -> Makes.done(g, q, ck, c, cl, le, ep, w, m, shown, notes, base, top, olds, next, vs, bs, n)
 
 def Makes() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+ck: Maybe<&2, Ss.Call> -> @+c: Ss.Call -> @+b: Nat -> @+cl: U32 -> @+le: U32 -> @+ep: U32 -> @+w: U32 -> @+pg: U32 -> @+m: H.Mem() -> @+shown: H.Spots() -> @+notes: H.Spots() -> @+lim: Nat -> @+base: Nat -> @+old: Nat -> @+hp: Nat -> @+from: Nt.Wd -> @+to: Nt.Wd -> @+top: Nat -> @+full: Nat -> @+end: Nat -> @+next: Nt.Wd -> @+olds: H.Spots() -> @+e: Hp.Eng -> @+fr: Nat -> @+fp: U32 -> @+pd: U32 -> @+fx: U32 -> @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+n: U32 -> @+v: Mm.Buffers -> {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> Makes.of(g, q, ck, c, b, cl, le, ep, w, pg, m, shown, notes, lim, base, old, hp, from, to, top, full, end, next, olds, e, fr, fp, pd, fx, vs, bs, n, v)
