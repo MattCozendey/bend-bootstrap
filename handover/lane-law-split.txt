@@ -18,13 +18,13 @@ LANE.LAW SPLIT BY PART. The law: src/Targets/Spirv/Build/proofs/lanes_main.bend,
    D6 a collection             with the watched frames                                                lane_collected.bend, lanesmajor                       proven
    D7 Show, Nursery.next, Settle, Pieces.start: the code does what lanes_show and lanes_fresh say     lanescells                                            open
    D8 Halt, and a collection in a stop                                                                C3, lanesmajor                                        open
-   D9 Park                     the place of the first lane goes to shown words and back               W5, lanesheap after W8                                open
+   D9 Park                     the place of the first lane goes to shown words and back               M/park_away, park_home, lanesheap                    proven, not joined with Look and the state
  E the step of the task        for each of these: N.Means of the next state                           lanes_all, lanes_tasks, lanes_far, lanes_hop, lanesflow   the single steps proven, not joined
  F end                         Report (the board), Owner.end, Say 3                                   banks_end.bend, lanesboard                            banks proven, Report open
  G it ends                     passes enough: Ends.law, from any buffers                              passes_start.bend, lanesheap                          proven (4385 of 4385)
    G1 Fine                     each pass that the lane comes to has a meaning                         from Lane.law, pass by pass                          open
-   G2 the first code           Pa.Start() has a meaning for each lane                                 lanesheap                                            open
-   G3 the last code            the last code of the shader has a meaning after the loop               lanesheap                                            open
+   G2 the first code           Pa.Start() has a meaning for each lane                                 start_all.bend, lanesheap                            proven
+   G3 the last code            the last code of the shader has a meaning after the loop               end_means.bend, lanesheap                            proven
  H what it touches             Apart.law                                                              cuts.bend and others, lanesorder                      in work
 
 WHY D1 IS LARGE. The law `block` (Compiler/Select/proofs/sim_spec.bend) takes Ss.Here.tight: the nursery and the old space are those of Rt.Layout, and each cell is in one of them. A lane has places of its own,
