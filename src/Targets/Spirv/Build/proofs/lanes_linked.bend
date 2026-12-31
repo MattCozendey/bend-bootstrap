@@ -179,34 +179,34 @@ def turn.place(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), h: Nu.PlacesAt(Con{
   (p, _) = h
   p
 
-def starts.at(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
-  +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +d: Nu.DistinctKeys(All(bs, forks)), +lim: U32, +el: {lim == 1073725440 : U32}, +hlim: {Nat.is_le(List.length(&2, U32, Lo.Code(Two(bs), Linked(bs, forks))), U32.to_nat(lim)) == True{} : Bool},
+def starts.at(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hh: {Re.Marks.has_host(ms) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +d: Nu.DistinctKeys(All(bs, forks)), +lim: U32, +el: {lim == 1073725440 : U32}, +hlim: {Nat.is_le(List.length(&2, U32, Lo.Code(Two(bs), Linked(bs, forks))), U32.to_nat(lim)) == True{} : Bool},
   +r: Rest(bs, forks, Sv.Spirv.first(Lo.Code(Two(bs), Linked(bs, forks))))) -> Starts(bs, forks, ms, max, oks, Lo.Code(Two(bs), Linked(bs, forks)), rounds, grows, ins, most):
   +p = turn.place(bs, forks, ms, K.p2.snd(Ly.BodiesCode(Con{Turn(), bs}, Nums(bs, forks, Nil{}), Sv.Spirv.first(Lo.Code(Two(bs), Linked(bs, forks))), TurnAt(bs, forks)), Nu.PlacesAt(Con{Turn(), bs}, TurnAt(bs, forks), Nums(bs, forks, Nil{})), r))
-  ((r, p), Lo.start(forks, Nums(bs, forks, ms), Top(bs), TurnAt(bs, forks), max, oks, Bg.Slices.pages(U32.from_nat(Top(bs))), 0, Place0(bs, forks), Tail(bs, forks), rounds, grows, ins, most, hm, p, hw, t24, lim,
+  ((r, p), Lo.start(forks, Nums(bs, forks, ms), Top(bs), TurnAt(bs, forks), max, oks, Bg.Slices.pages(U32.from_nat(Top(bs))), 0, Place0(bs, forks), Tail(bs, forks), rounds, grows, ins, most, hm, p, hh, t24, lim,
     (%Equal.sym(U32, lim, 1073725440, el) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlim, +m => h => boot.at(bs, forks, ms, m, len, d, h)))
 
 def code.rest(+bs: Bodies(), +forks: Bool, +m: Mm.Buffers, +len: Ly.BodiesLen(bs), +d: Nu.DistinctKeys(All(bs, forks)), h: De.Code(Lo.Code(Two(bs), Linked(bs, forks)), m, 0)) -> Rest(bs, forks, m):
   (_, (_, (_, (_, (_, l))))) = h
   K.p2.snd(De.Code(De.Link.words(Ly.Body.ws(Boot(Top(bs), forks)), Nums(bs, forks, Nil{}), Nil{}), m, 88), Rest(bs, forks, m), rest.of(Boot(Top(bs), forks), Turn(), bs, Nums(bs, forks, Nil{}), m, placed(bs, forks, m, len, d, l)))
 
-def starts.fits(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
-  +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +d: Nu.DistinctKeys(All(bs, forks)), +e: {code == Lo.Code(Two(bs), Linked(bs, forks)) : List<&2, U32>}, +fits: Dp.CodeFits(Lo.Code(Two(bs), Linked(bs, forks)))) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
+def starts.fits(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hh: {Re.Marks.has_host(ms) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +d: Nu.DistinctKeys(All(bs, forks)), +e: {code == Lo.Code(Two(bs), Linked(bs, forks)) : List<&2, U32>}, +fits: Dp.CodeFits(Lo.Code(Two(bs), Linked(bs, forks)))) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
   (+lim, (+el, +hl)) = fits
   %Equal.sym(List<&2, U32>, code, Lo.Code(Two(bs), Linked(bs, forks)), e) : Starts(bs, forks, ms, max, oks, _, rounds, grows, ins, most)
-  starts.at(bs, forks, ms, max, oks, rounds, grows, ins, most, hm, hw, t24, len, d, lim, el, hl,
+  starts.at(bs, forks, ms, max, oks, rounds, grows, ins, most, hh, hm, t24, len, d, lim, el, hl,
     code.rest(bs, forks, Sv.Spirv.first(Lo.Code(Two(bs), Linked(bs, forks))), len, d, Dp.first.code(Lo.Code(Two(bs), Linked(bs, forks)), (lim, (el, hl)))))
 
-def starts.of(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
-  +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +fits: Dp.CodeFits(code), h: K.P2({code == Lo.Code(Two(bs), Linked(bs, forks)) : List<&2, U32>}, K.P2(Nu.DistinctKeys(All(bs, forks)), {Lk.Labels.fit(Labels(bs, forks)) == True{} : Bool}))) ->
+def starts.of(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hh: {Re.Marks.has_host(ms) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +fits: Dp.CodeFits(code), h: K.P2({code == Lo.Code(Two(bs), Linked(bs, forks)) : List<&2, U32>}, K.P2(Nu.DistinctKeys(All(bs, forks)), {Lk.Labels.fit(Labels(bs, forks)) == True{} : Bool}))) ->
   Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
   (+e, (+d, _)) = h
-  starts.fits(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hm, hw, t24, len, d, e, (%e : Dp.CodeFits(_); fits))
+  starts.fits(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hh, hm, t24, len, d, e, (%e : Dp.CodeFits(_); fits))
 
-def starts.in(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+def starts.in(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hh: {Re.Marks.has_host(ms) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
   +len: Ly.BodiesLen(bs), h: Fits(bs, forks, code)) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
   ((+t24, +fits), x) = h
-  starts.of(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hm, t24, len, fits, x)
+  starts.of(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hh, hm, t24, len, fits, x)
 
 def starts(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
   +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +fits: Dp.CodeFits(code), +e: {Bg.Program.code(bs, forks) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
