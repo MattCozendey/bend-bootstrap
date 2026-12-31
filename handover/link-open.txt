@@ -9,10 +9,10 @@ PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp
  Ends (P5): a pair that is a helper     proven   pair_role.bend, not judged (a template)    packet2
  Ends (P5): a pair that is main         open     the induction over the steps               packet2
    Falls                                proven   pair_falls.bend falls. Its text is not that of pair_last.bend: that one is false (role two runs, the last message was go, main waits for the outside)     linkgo
-   Bound, for the rank of pair_falls    open                                                link3
-   Sight (Marks, Looks of main) in each part of a step and in the first link     open       link3
-   User.law, the row with the word of the user     open     pair_user.bend                  packet
-   the talk after a message that waits   open     pair_waits.bend                           packet
+   Bound, for the rank of pair_falls    proven   pair_bound.bend starts                     link3
+   Sight in each part of a step and in the first link     proven   pair_sight.bend          link3
+   User.law, the row with the word of the user     proven   pair_user.bend proven           packet
+   the talk after a message that waits   proven   pair_waits.bend heard                     packet
 
 COORDINATOR.IS_EXACT: proofs/top_exact.bend has the text. spirv has it from Facts and Begins of proofs/top_facts.bend, for one F
  Facts (1), Facts (2), Begins           open     needs the parts above for F                                     rolecall
