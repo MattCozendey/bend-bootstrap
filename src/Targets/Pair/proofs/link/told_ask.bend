@@ -22,7 +22,11 @@ import ./release_run.bend as Rn
 import ./rest.bend as Re
 import ./rest_steps.bend as Rs
 import ./talk_steps.bend as Ts
+import ./talks.bend as Ta
+import ./rows.bend as R
+import ./line.bend as Ln
 import ./told_law.bend as Tl
+import ./told_state.bend as S
 import ./told_kids.bend as Kd
 import ./told_heap.bend as Hp
 
@@ -220,3 +224,37 @@ def due.each(+q: Hd, +hs: due.know(q), +n: U32) -> due.goal(q, n):
 
 def heap(+h: I.Ranks(), +b: L.Dict(T.Bytes()), +n0: U32, +sz: Nat, +hs: Ev.Every(n => Hp.Due.at(Some{L.Body{n0, sz}}, h, b, n))) -> Ev.Every(n => {Tr.Tree.get(~Nat, Tr.Tree.add(~Nat, h, n0, sz), n) == Hp.weigh(Tr.Tree.get(~T.Bytes(), b, n)) : Maybe<&2, Nat>}):
   Ev.in(~Hd, ~due.know, ~due.goal, ~due.each, Hd{h, b, n0, sz}, hs)
+
+# The talks
+# ---------
+
+type Tq is Data:
+  Tq{l: L.Link, n0: U32, sz: Nat, d: I.Items(), w: L.Who, v: Ro.Talk}
+
+def seen.same(+l: L.Link, +n0: U32, +sz: Nat, +w: L.Who) -> {Ts.seen(L.Link.side(with(l, n0, sz), w)) == Ts.seen(L.Link.side(l, w)) : Ts.Seen}:
+  Equal.cong(L.Side, Ts.Seen, z => Ts.seen(z), L.Link.side(with(l, n0, sz), w), L.Link.side(l, w), side.is(l, n0, sz, w))
+
+def tq.know(q: Tq) -> Data:
+  Unit
+
+def tq.goal(q: Tq, +k: U32) -> Data:
+  match q:
+    case Tq{_, _, _, _, _, +v}:
+      {Ta.talk4(v, k) == Ta.talk4(v, k) : Ta.Four}
+
+def tq.each(+q: Tq, +h: Unit, +k: U32) -> tq.goal(q, k):
+  match q:
+    case Tq{_, _, _, _, _, +v}:
+      {==}
+
+def see(+l: L.Link, +n0: U32, +sz: Nat, +w: L.Who, +v: L.Who) -> W.Unless(L.Who.is_same(w, v), {Ts.seen(L.Link.side(with(l, n0, sz), v)) == Ts.seen(L.Link.side(l, v)) : Ts.Seen}):
+  S.unless(L.Who.is_same(w, v), {Ts.seen(L.Link.side(with(l, n0, sz), v)) == Ts.seen(L.Link.side(l, v)) : Ts.Seen}, seen.same(l, n0, sz, v))
+
+def talks(+l: L.Link, +n0: U32, +sz: Nat, +d: I.Items(), +w: L.Who, +v: Ro.Talk, h: Ta.Talks(l, d, w, v)) -> Ta.Talks(with(l, n0, sz), d, w, v):
+  Ln.talks.same(l, with(l, n0, sz), d, w, v, v, h, Ev.in(~Tq, ~tq.know, ~tq.goal, ~tq.each, Tq{l, n0, sz, d, w, v}, Unit{}), o => o, calls.is(l, n0, sz), seen.same(l, n0, sz, w))
+
+# LAW: the others see nothing of it
+def beside(+l: L.Link, +n0: U32, +sz: Nat, +d: I.Items(), +w: L.Who, +b: L.Dict(T.Bytes())) -> Tl.Beside.of(w, d, l, b, d, with(l, n0, sz), b):
+  +m = {with(l, n0, sz) : L.Link}
+  +ec = {calls.is(l, n0, sz) : {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}}
+  Tuple{aside.is(l, n0, sz, w), Tuple{Ts.others.same(d, l, m, w, ec, W.Three{see(l, n0, sz, w, L.Who.one{}), see(l, n0, sz, w, L.Who.two{}), see(l, n0, sz, w, L.Who.out{})}), Tuple{S.older.few(l, m, w, R.older.calls(l, m, ec)), S.fewer.self(b)}}}
