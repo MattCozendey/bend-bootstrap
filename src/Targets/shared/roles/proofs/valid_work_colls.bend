@@ -7,6 +7,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../worker.bend as Wo
 import ../message.bend as Ms
+import ../cut.bend as Cu
 import ../slots.bend as Ss
 import ../collect.bend as Co
 import ../commands.bend as Cm
@@ -24,7 +25,7 @@ def Coll(+b: Nat, s: Ss.Slots, n: Nat) -> Nt.Fun:
 def rows.ok(+b: Nat, +fs: N.Funs(), +ds: N.Nats(), know: N.Know(M.Rows(b), fs, ds)) -> N.Know(Rows(b), fs, ds):
   match know:
     case Tuple{+t, many}:
-      ((N.got(M.Rows(b), 2n, fs, ds, t), (N.got(M.Rows(b), 1n, fs, ds, t), (N.got(M.Rows(b), 3n, fs, ds, t), ((%Equal.sym(Nat, Nat.sub(b, 0n), b, K.sub.zero(b)) : N.Sig.ok(N.Sig{Nat.add(3n, _), 1n, 14n}, fs, ds); N.got(M.Rows(b), 52n, fs, ds, t)), Unit{})))), many)
+      ((N.got(M.Rows(b), 2n, fs, ds, t), (N.got(M.Rows(b), 1n, fs, ds, t), (N.got(M.Rows(b), 3n, fs, ds, t), ((%Equal.sym(Nat, Nat.sub(b, 0n), b, K.sub.zero(b)) : N.Sig.ok(N.Sig{Nat.add(2n, _), 1n, 14n}, fs, ds); N.got(M.Rows(b), 51n, fs, ds, t)), Unit{})))), many)
 
 def coll0.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Coll(b, s, 0n), 14n, fs, ds):

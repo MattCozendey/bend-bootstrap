@@ -10,7 +10,6 @@ import ../../../../Compiler/Native/proofs/head.bend as Nh
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Select/proofs/valid.bend as V
 import ../codec.bend as Cd
-import ../cut.bend as Cu
 import ../main.bend as Ma
 import ./valid_more.bend as M
 import ./valid_need.bend as N
@@ -120,7 +119,7 @@ def site.ok(c: Nt.Ins, +b: Nat, +bs: Nat, +ws: List<&2, Ma.Waiter>, +n: Nat, +hs
     case Nt.Ins.let{+x, +d}:
       M.and.more(Nt.Exp.is_valid(x, n), Nt.Ins.is_valid(d, 1n+n, fs, ds, 14n), Nt.Ins.is_valid(Ma.Site.ins(d, b, bs, ws, 1n+n, hs), 1n+n, gs, Join(ds, zs), 14n), z => site.ok(d, b, bs, ws, 1n+n, hs, fs, gs, ds, zs, s, off, z), h)
     case Nt.Ins.cell{+t, +es, +d}:
-      M.and.more(Nt.Exp.all_valid(es, n), Nt.Ins.is_valid(d, 1n+n, fs, ds, 14n), Nt.Ins.is_valid(Ma.Site.ins(d, b, bs, ws, 1n+n, Ma.Held.add(n, Maybe.bind(&2, Nt.Fn, Ma.Waiter, Cu.Frame.fn(t, es), f => Ma.Waits.find(ws, f)), hs)), 1n+n, gs, Join(ds, zs), 14n), z => site.ok(d, b, bs, ws, 1n+n, Ma.Held.add(n, Maybe.bind(&2, Nt.Fn, Ma.Waiter, Cu.Frame.fn(t, es), f => Ma.Waits.find(ws, f)), hs), fs, gs, ds, zs, s, off, z), h)
+      M.and.more(Nt.Exp.all_valid(es, n), Nt.Ins.is_valid(d, 1n+n, fs, ds, 14n), Nt.Ins.is_valid(Ma.Site.ins(d, b, bs, ws, 1n+n, Ma.Held.add(n, Maybe.bind(&2, Nt.Fn, Ma.Waiter, Ma.Frame.fn(t, es), f => Ma.Waits.find(ws, f)), hs)), 1n+n, gs, Join(ds, zs), 14n), z => site.ok(d, b, bs, ws, 1n+n, Ma.Held.add(n, Maybe.bind(&2, Nt.Fn, Ma.Waiter, Ma.Frame.fn(t, es), f => Ma.Waits.find(ws, f)), hs), fs, gs, ds, zs, s, off, z), h)
     case Nt.Ins.store{+a, +i, +x, +d}:
       M.and.more(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n), Nt.Ins.is_valid(d, n, fs, ds, 14n), Nt.Ins.is_valid(Ma.Site.ins(d, b, bs, ws, n, hs), n, gs, Join(ds, zs), 14n), z => site.ok(d, b, bs, ws, n, hs, fs, gs, ds, zs, s, off, z), h)
     case Nt.Ins.set{+i, +x, +d}:

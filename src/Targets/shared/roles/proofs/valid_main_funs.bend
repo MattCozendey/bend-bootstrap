@@ -58,7 +58,7 @@ def resume.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.
 def settle.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ma.Fun.settle(b, z, s), 14n, fs, ds):
   F.one(Ma.Fun.settle(b, z, s), 14n, [N.C{57n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, (F.mark(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))
+    ({==}, ({==}, ({==}, (F.mark(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))
 
 def put.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ss.Fun.put(Ma.Code.slots(b), s), 0n, fs, ds):
@@ -94,6 +94,11 @@ def evict.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.F
   N.Is(Cm.Fun.evict(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 1n, fs, ds):
   F.one(Cm.Fun.evict(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 1n, [N.C{63n}, N.C{57n}, N.J{62n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
     ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))
+
+def answer.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
+  N.Is(Ma.Fun.answer(b, s), 14n, fs, ds):
+  F.one(Ma.Fun.answer(b, s), 14n, [N.C{57n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
+    ({==}, ({==}, (F.values(z, s, fine), Unit{}))))
 
 def start.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Co.Fun.start(Ma.Code.collect(b), z), 6n, fs, ds):

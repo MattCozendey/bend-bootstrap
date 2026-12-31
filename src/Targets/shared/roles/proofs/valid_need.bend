@@ -20,11 +20,12 @@ def Nats() -> Data:
 # Asks
 # ----
 
-# a code calls the function u of the runtime with m words, or goes on with it. No code here goes on with a def
+# a code calls the function u of the runtime with m words, or goes on with it, or with a function f of a home
 type Ask is Data:
   Ask.call{u: Nat, m: Nat}
   Ask.jump{u: Nat, m: Nat}
-  Ask.def{}
+  Ask.def{f: Nt.Fn, m: Nat}
+  Ask.none{}
 
 def Asks() -> Data:
   List<&2, Ask>
@@ -40,8 +41,8 @@ def Fn.ask(f: Nt.Fn, m: Nat) -> Ask:
   match f:
     case Nt.Fn.rt{u}:
       Ask.jump{u, m}
-    case Nt.Fn.def{_, _, _}:
-      Ask.def{}
+    case Nt.Fn.def{s, k, i}:
+      Ask.def{Nt.Fn.def{s, k, i}, m}
 
 def Ins.asks(c: Nt.Ins) -> Asks():
   match c:
@@ -120,7 +121,9 @@ def Ask.ok(a: Ask, +fs: Funs(), +ds: Nats(), +d: Nat) -> Data:
       V.T(Nt.Call.is_valid(u, m, fs, ds, d))
     case Ask.jump{+u, +m}:
       K.P2(V.T(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, m)), V.T(Nat.is_le(Nt.Fn.depth(Nt.Fn.rt{u}, ds), d)))
-    case Ask.def{}:
+    case Ask.def{+f, +m}:
+      K.P2(V.T(Nt.Fun.is_in(fs, f, m)), V.T(Nat.is_le(Nt.Fn.depth(f, ds), d)))
+    case Ask.none{}:
       Empty
 
 def Asks.ok(as: Asks(), +fs: Funs(), +ds: Nats(), +d: Nat) -> Data:
@@ -191,8 +194,10 @@ def jump.lax(f: Nt.Fn, +p: Bool, +m: Nat, +fs: Funs(), +ds: Nats(), +d: Nat, +h:
     case Nt.Fn.rt{+u} Tuple{Tuple{a, b}, _}:
       +i = Nt.Fun.is_in(fs, Nt.Fn.rt{u}, m)
       K.and.i(p && i, Nat.is_le(Nt.Fn.depth(Nt.Fn.rt{u}, ds), d), K.and.i(p, i, h, a), b)
-    case Nt.Fn.def{+s, +k, +i} Tuple{a, _}:
-      Empty.absurd(V.T(p && Nt.Fun.is_in(fs, Nt.Fn.def{s, k, i}, m) && Nat.is_le(Nt.Fn.depth(Nt.Fn.def{s, k, i}, ds), d)), a)
+    case Nt.Fn.def{+s, +k, +i} Tuple{Tuple{a, b}, _}:
+      +f = {Nt.Fn.def{s, k, i} : Nt.Fn}
+      +z = Nt.Fun.is_in(fs, f, m)
+      K.and.i(p && z, Nat.is_le(Nt.Fn.depth(f, ds), d), K.and.i(p, z, h, a), b)
 
 def goto.lax(+p: Bool, +m: Nat, +fs: Funs(), +d: Nat, +many: Many(fs), +h: V.T(p && Nat.is_le(m, Goto.most()) && Nat.is_le(Nt.Call.limit(), d))) -> V.T(p && Nt.Fun.any_takes(fs, m) && Nat.is_le(Nt.Call.limit(), d)):
   +q = Nat.is_le(m, Goto.most())
@@ -244,9 +249,10 @@ def lax(c: Nt.Ins, +n: Nat, +fs: Funs(), +ds: Nats(), +d: Nat, +many: Many(fs), 
 # Tables
 # ------
 
-# the function u takes m words and has the bound e
+# the function u takes m words and has the bound e; f is one of a home, and has the largest bound
 type Sig is Data:
   Sig{u: Nat, m: Nat, e: Nat}
+  Def{f: Nt.Fn, m: Nat}
 
 def Sigs() -> Data:
   List<&2, Sig>
@@ -255,6 +261,8 @@ def Sig.ok(s: Sig, +fs: Funs(), +ds: Nats()) -> Data:
   match s:
     case Sig{+u, m, e}:
       K.P2(V.T(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, m)), {Nt.Fn.depth(Nt.Fn.rt{u}, ds) == e : Nat})
+    case Def{+f, m}:
+      K.P2(V.T(Nt.Fun.is_in(fs, f, m)), {Nt.Fn.depth(f, ds) == 14n : Nat})
 
 def Sigs.ok(ts: Sigs(), +fs: Funs(), +ds: Nats()) -> Data:
   match ts:
@@ -282,15 +290,19 @@ def Pick.call(s: Maybe<&2, Sig>) -> Ask:
   match s:
     case Some{Sig{u, m, _}}:
       Ask.call{u, m}
+    case Some{Def{f, m}}:
+      Ask.def{f, m}
     case None{}:
-      Ask.def{}
+      Ask.none{}
 
 def Pick.jump(s: Maybe<&2, Sig>) -> Ask:
   match s:
     case Some{Sig{u, m, _}}:
       Ask.jump{u, m}
+    case Some{Def{f, m}}:
+      Ask.def{f, m}
     case None{}:
-      Ask.def{}
+      Ask.none{}
 
 def Pick(h: Hint, ts: Sigs()) -> Ask:
   match h:
@@ -310,6 +322,8 @@ def Deep.call(s: Maybe<&2, Sig>, d: Nat) -> Bool:
   match s:
     case Some{Sig{_, _, e}}:
       Nat.is_lt(e, d)
+    case Some{Def{_, _}}:
+      False{}
     case None{}:
       False{}
 
@@ -317,6 +331,8 @@ def Deep.jump(s: Maybe<&2, Sig>, d: Nat) -> Bool:
   match s:
     case Some{Sig{_, _, e}}:
       Nat.is_le(e, d)
+    case Some{Def{_, _}}:
+      Nat.is_le(14n, d)
     case None{}:
       False{}
 
@@ -356,6 +372,8 @@ def call.ok(s: Maybe<&2, Sig>, +fs: Funs(), +ds: Nats(), +d: Nat, g: Got(s, fs, 
   match s g:
     case Some{Sig{+u, +m, +e}} Tuple{a, b}:
       K.and.i(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, m), Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, ds), d), a, (%Equal.sym(Nat, Nt.Fn.depth(Nt.Fn.rt{u}, ds), e, b) : V.T(Nat.is_lt(_, d)); h))
+    case Some{Def{+f, +m}} _:
+      K.ff(Ask.ok(Ask.def{f, m}, fs, ds, d), h)
     case None{} _:
       K.ff(Empty, h)
 
@@ -363,6 +381,8 @@ def jump.ok(s: Maybe<&2, Sig>, +fs: Funs(), +ds: Nats(), +d: Nat, g: Got(s, fs, 
   match s g:
     case Some{Sig{+u, +m, +e}} Tuple{a, b}:
       (a, (%Equal.sym(Nat, Nt.Fn.depth(Nt.Fn.rt{u}, ds), e, b) : V.T(Nat.is_le(_, d)); h))
+    case Some{Def{+f, +m}} Tuple{a, b}:
+      (a, (%Equal.sym(Nat, Nt.Fn.depth(f, ds), 14n, b) : V.T(Nat.is_le(_, d)); h))
     case None{} _:
       K.ff(Empty, h)
 
