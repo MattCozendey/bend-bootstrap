@@ -30,6 +30,7 @@
 # So is the proof that the host of a pair sees only what its coordinator says (Targets/Pair/Model/proofs/follows.bend).
 # So are the laws on the code that a role of a pair adds to the runtime: its fields, the numbers of its labels, and that its codec is valid
 # (Targets/shared/roles/proofs).
+# So is the proof that after a first SPIR-V link that fits, the host has the fresh program, moved (Targets/Spirv/Link/proofs/first_link.bend).
 # And so are the laws of many lanes (Compiler/Select/proofs/lanes_spec.bend): nothing uses them yet, and the module that runs the
 # lanes owes their premises.
 
@@ -56,6 +57,7 @@ import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
 import ./Targets/Spirv/Link/proofs/homes.bend as LinkHomesProof
 import ./Targets/Spirv/Link/proofs/slot_sums.bend as LinkSumsProof
 import ./Targets/Spirv/Link/proofs/cells_same.bend as LinkCellsProof
+import ./Targets/Spirv/Link/proofs/first_link.bend as LinkFirstProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
 import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
 import ./Targets/Wasm/Model/proofs/facts.bend as WasmFactsProof

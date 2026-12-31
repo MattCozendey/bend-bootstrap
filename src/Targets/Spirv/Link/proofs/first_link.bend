@@ -262,7 +262,7 @@ def pack.if(free: Bool, fit: Bool, +bs: Fi.Bodies(), +room: Bool, +sized: M.Size
       +d = Rl.Relocation.news(Tail(bs), Fi.Boot.write(boot, w))
       +s = Fi.pack.state(boot, w, Tail(bs), n, small, K.le.refl(n), ef)
       +cs = Cells(bs, w)
-      +good = (small, (state.row(d, cs, n, s, c), ((M.real.out(Lk.Boot.out.of(Lk.Box.regs(Lk.Box{}), Lk.Frames.pages(Top(bs))), Lk.Fn.boot(), 0n, 0n, w, p, B.width.le(room, Lk.Frames.pages(Top(bs)))),
+      +good : Sa.Good(cs, n) = (small, (state.row(d, cs, n, s, c), ((M.real.out(Lk.Boot.out.of(Lk.Box.regs(Lk.Box{}), Lk.Frames.pages(Top(bs))), Lk.Fn.boot(), 0n, 0n, w, p, B.width.le(room, Lk.Frames.pages(Top(bs)))),
         M.news.reals(Tail(bs), p, ({==}, sized))), {==})))
       update.moved(d, bs, w, n, good, en, s, start, hs, most, h)
 
