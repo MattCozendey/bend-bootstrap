@@ -116,6 +116,6 @@ def Early() -> Spots():
 
 # of the program: it has the functions of a lane, and Rt.collect of two words as the lanes have it
 def collected(+fs: List<&2, Nt.Fun>, +funs: Gc.Funs.in(W.Funs(Y()), fs), +has: {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(2n)}) == Some{Lc.Collect.fun(2n)} : Maybe<&2, Nt.Fun>}, +f: Nt.Fn) ->
-  T.Collected(Early(), False{}, Y(), fs, Shown(), 1026n, 1026n, 1024n, 1088n, Hands(), Regs(), Mem(), Rr.Eng(Y()), Nil{}, Call(), [To.pair(), To(1026n)], Noted(), 1n, f):
+  T.Collected(Early(), False{}, Y(), fs, Shown(), New(), Old(), 1026n, 1026n, 1024n, 1088n, Hands(), Regs(), Mem(), Rr.Eng(Y()), Nil{}, Call(), [To.pair(), To(1026n)], Noted(), 1n, f):
   T.collect(Early(), False{}, Y(), fs, Shown(), New(), Old(), 1026n, 1026n, 1024n, 1024n, 1088n, 62n, Hands(), Regs(), Mem(), Rr.Eng(Y()), Nil{}, Call(), [To.pair(), To(1026n)], Noted(), 1n, f,
     (Gl.fine(Y(), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), ({==}, ((funs, has), ({==}, Nm.lit.le(1, Gc.Ask.most(), {==}))))), engine(), places(), named(), holds(), watched(), Unit{}, (({==}, {==}), Unit{}), Unit{})
