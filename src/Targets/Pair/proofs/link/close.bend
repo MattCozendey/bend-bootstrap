@@ -69,7 +69,7 @@ def fuel.le(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +e: Nat, +p: Nat, h1: Li.Le(a, b
     Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{1n}, Li.E.v{4n}}, Tuple{h1, Tuple{h2, Tuple{h3, Tuple{h4, Unit{}}}}}, {==})
 
 # one call is pending: the parts are at most the calls, and these at most the numbers that were ever used
-def fuel(+l: L.Link, -h: I.Ranks(), +p: Nat, r: Rs.Rest(l, h, p, 0n)) -> Li.Le(Nat.add(1n, St.left(L.Link.calls(l))), 1n+U32.to_nat(L.Supply.top(L.Link.names(l)))):
+def fuel(+l: L.Link, +h: Re.Held, +p: Nat, r: Rs.Rest(l, h, p, 0n)) -> Li.Le(Nat.add(1n, St.left(L.Link.calls(l))), 1n+U32.to_nat(L.Supply.top(L.Link.names(l)))):
   match r:
     case Tuple{Tuple{_, Tuple{_, Tuple{Tuple{ha, hb}, _}}}, _}:
       fuel.le(St.left(L.Link.calls(l)), Re.parts(L.Link.calls(l)), Re.parted(L.Link.calls(l)), Re.all(L.Link.calls(l)), U32.to_nat(L.Supply.top(L.Link.names(l))), p,
@@ -187,7 +187,7 @@ def fits.none(-parts: L.Marks(), -away: L.Marks(), h: K.P2(Ks.Fit(Unit, parts), 
       Tuple{a, Unit{}}
 
 # p: how many calls are not listed by the one that they are a part of. The call c is one of them, or it is listed
-def shut.rest(+l: L.Link, +h: I.Ranks(), +c: U32, +node: U32, +w1: L.Who, +t0: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +p2: Nat, +hx: {I.call(l, c) == Some{L.Call{node, w1, t0, under, root, True{}, runs, ans, parts, away}} : Maybe<&2, L.Call>},
+def shut.rest(+l: L.Link, +h: Re.Held, +c: U32, +node: U32, +w1: L.Who, +t0: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +p2: Nat, +hx: {I.call(l, c) == Some{L.Call{node, w1, t0, under, root, True{}, runs, ans, parts, away}} : Maybe<&2, L.Call>},
   +hc: Li.Le(Nat.add(I.one_if(Maybe.is_some(&2, U32, under)), p2), Nat.add(I.one_if(Rs.is_listed(under, l, c)), p)), +r: Rs.Rest(l, h, p, 0n)) -> Rs.Rest(shut.link(l, c, node, w1, t0, under, root, runs, ans, parts), h, p2, 0n):
   +a = {L.Link.put(l, c, L.Call{node, w1, t0, under, root, False{}, runs, ans, parts, Tr.Tree.none{}}) : L.Link}
   +b = {L.Link.far(a, w1, c) : L.Link}

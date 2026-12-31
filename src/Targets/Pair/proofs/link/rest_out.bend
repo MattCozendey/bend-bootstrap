@@ -68,18 +68,19 @@ def bodies.after(s: Re.Seen, -c: U32, -w: Re.Weight, +n: U32) -> {Re.bodies(afte
     case Re.Seen{_, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-def node.after(+s: Re.Seen, +c: U32, +w: Re.Weight, +y: Nat, -x: Nat, -h: I.Ranks(), +n: U32, e: {x == Nat.add(Re.Weight.uses(w, n), y) : Nat}, h0: Re.Node.of(s, x, h, n)) -> Re.Node.of(after(s, c, w), y, h, n):
-  %Equal.sym(Maybe<&2, L.Shape>, Re.shape(after(s, c, w), n), Re.shape(s, n), shape.after(s, c, w, n)) : K.P2(W.Node.is(_, Tr.Tree.get(~Nat, h, n), Re.others(after(s, c, w), y, n)), {Re.bodies(after(s, c, w), n) == I.one_if(L.Dict.has(~Nat, h, n)) : Nat})
-  %Equal.sym(Nat, Re.bodies(after(s, c, w), n), Re.bodies(s, n), bodies.after(s, c, w, n)) : K.P2(W.Node.is(Re.shape(s, n), Tr.Tree.get(~Nat, h, n), Re.others(after(s, c, w), y, n)), {_ == I.one_if(L.Dict.has(~Nat, h, n)) : Nat})
-  %Equal.sym(Nat, Re.others(after(s, c, w), y, n), Re.others(s, Nat.add(Re.Weight.uses(w, n), y), n), others.lost(s, c, w, y, n)) : K.P2(W.Node.is(Re.shape(s, n), Tr.Tree.get(~Nat, h, n), _), {Re.bodies(s, n) == I.one_if(L.Dict.has(~Nat, h, n)) : Nat})
-  %e : K.P2(W.Node.is(Re.shape(s, n), Tr.Tree.get(~Nat, h, n), Re.others(s, _, n)), {Re.bodies(s, n) == I.one_if(L.Dict.has(~Nat, h, n)) : Nat})
+def node.after(+s: Re.Seen, +c: U32, +w: Re.Weight, +y: Nat, -x: Nat, +h: Re.Held, +n: U32, e: {x == Nat.add(Re.Weight.uses(w, n), y) : Nat}, h0: Re.Node.of(s, x, h, n)) -> Re.Node.of(after(s, c, w), y, h, n):
+  %Equal.sym(Maybe<&2, L.Shape>, Re.shape(after(s, c, w), n), Re.shape(s, n), shape.after(s, c, w, n)) : K.P2(W.Node.is(_, Tr.Tree.get(~Nat, Re.Held.h(h), n), Re.others(after(s, c, w), Re.owed(h, y, n), n)), {Re.bodies(after(s, c, w), n) == I.one_if(L.Dict.has(~Nat, Re.Held.h(h), n)) : Nat})
+  %Equal.sym(Nat, Re.bodies(after(s, c, w), n), Re.bodies(s, n), bodies.after(s, c, w, n)) : K.P2(W.Node.is(Re.shape(s, n), Tr.Tree.get(~Nat, Re.Held.h(h), n), Re.others(after(s, c, w), Re.owed(h, y, n), n)), {_ == I.one_if(L.Dict.has(~Nat, Re.Held.h(h), n)) : Nat})
+  %Equal.sym(Nat, Re.others(after(s, c, w), Re.owed(h, y, n), n), Re.others(s, Nat.add(Re.Weight.uses(w, n), Re.owed(h, y, n)), n), others.lost(s, c, w, Re.owed(h, y, n), n)) : K.P2(W.Node.is(Re.shape(s, n), Tr.Tree.get(~Nat, Re.Held.h(h), n), _), {Re.bodies(s, n) == I.one_if(L.Dict.has(~Nat, Re.Held.h(h), n)) : Nat})
+  %Equal.sym(Nat, Nat.add(Re.Weight.uses(w, n), Re.owed(h, y, n)), Re.owed(h, Nat.add(Re.Weight.uses(w, n), y), n), K.add.swap(I.times(Re.Held.v(h), n), Re.Weight.uses(w, n), y)) : K.P2(W.Node.is(Re.shape(s, n), Tr.Tree.get(~Nat, Re.Held.h(h), n), Re.others(s, _, n)), {Re.bodies(s, n) == I.one_if(L.Dict.has(~Nat, Re.Held.h(h), n)) : Nat})
+  %e : K.P2(W.Node.is(Re.shape(s, n), Tr.Tree.get(~Nat, Re.Held.h(h), n), Re.others(s, Re.owed(h, _, n), n)), {Re.bodies(s, n) == I.one_if(L.Dict.has(~Nat, Re.Held.h(h), n)) : Nat})
   h0
 
 # The table
 # ---------
 
 type Out is Data:
-  Out{s: Re.Seen, t: L.Dict(L.Call), h: I.Ranks(), c: U32, x: L.Call}
+  Out{s: Re.Seen, t: L.Dict(L.Call), h: Re.Held, c: U32, x: L.Call}
 
 def Out.fits.know(q: Out) -> Data:
   match q:
@@ -145,7 +146,7 @@ def views.after(s: Re.Seen, -c: U32, -w: Re.Weight, h: Re.Views(s)) -> Re.Views(
     case Re.Seen{_, _, _, _, _, _, _, _, _, _, _, _, _}:
       h
 
-def table.out(+s: Re.Seen, +t: L.Dict(L.Call), +h: I.Ranks(), +c: U32, +x: L.Call, +p: Nat, +o: Nat, +hx: {Tr.Tree.get(~L.Call, t, c) == Some{x} : Maybe<&2, L.Call>}, no: {L.Call.is_open(x) == False{} : Bool},
+def table.out(+s: Re.Seen, +t: L.Dict(L.Call), +h: Re.Held, +c: U32, +x: L.Call, +p: Nat, +o: Nat, +hx: {Tr.Tree.get(~L.Call, t, c) == Some{x} : Maybe<&2, L.Call>}, no: {L.Call.is_open(x) == False{} : Bool},
   hs: Re.Table(s, t, h, p, o)) -> Re.Table(after(s, c, Re.weight(x)), Tr.Tree.del(~L.Call, t, c), h, p, o):
   match hs:
     case Tuple{+h1, Tuple{+h2, Tuple{Tuple{ha, hb}, Tuple{h4, h5}}}}:
@@ -160,10 +161,10 @@ def table.out(+s: Re.Seen, +t: L.Dict(L.Call), +h: I.Ranks(), +c: U32, +x: L.Cal
               views.after(s, c, Re.weight(x), h5)}}}}
 
 # the same for the link
-def Link.table(+l: L.Link, -h: I.Ranks(), -p: Nat, -o: Nat) -> Data:
+def Link.table(+l: L.Link, +h: Re.Held, -p: Nat, -o: Nat) -> Data:
   Re.Table(Re.seen(l), L.Link.calls(l), h, p, o)
 
-def out.rest(+l: L.Link, +h: I.Ranks(), +c: U32, +x: L.Call, +p: Nat, +o: Nat, +hx: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, no: {L.Call.is_open(x) == False{} : Bool}, hs: Link.table(l, h, p, o)) ->
+def out.rest(+l: L.Link, +h: Re.Held, +c: U32, +x: L.Call, +p: Nat, +o: Nat, +hx: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, no: {L.Call.is_open(x) == False{} : Bool}, hs: Link.table(l, h, p, o)) ->
   Link.table(L.Link.tidy.if(True{}, l, c, x), h, p, o):
   %Equal.sym(Re.Seen, Re.seen(L.Link.tidy.if(True{}, l, c, x)), after(Re.seen(l), c, Re.weight(x)), out.seen(l, c, x)) : Re.Table(_, L.Link.calls(L.Link.tidy.if(True{}, l, c, x)), h, p, o)
   %Equal.sym(L.Dict(L.Call), L.Link.calls(L.Link.tidy.if(True{}, l, c, x)), Tr.Tree.del(~L.Call, L.Link.calls(l), c), Ed.out.calls(l, c, x)) : Re.Table(after(Re.seen(l), c, Re.weight(x)), _, h, p, o)

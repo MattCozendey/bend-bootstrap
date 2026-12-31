@@ -143,7 +143,7 @@ o=o.replace("# Link.tidy\n# ---------\n",f'''# Link.tidy
 def fitted.out(+l: L.Link, +c: U32, +x: L.Call, g: Rs.Fitted(l)) -> Rs.Fitted(L.Link.tidy.if(True{{}}, l, c, x)):
   Rs.fitted.same(l, L.Link.tidy.if(True{{}}, l, c, x), L.Link.side(l, L.Who.one{{}}), Ed.out.side(l, c, x, L.Who.one{{}}), Ed.out.side(l, c, x, L.Who.two{{}}), Ed.out.side(l, c, x, L.Who.out{{}}), g)
 
-def rest.out(+l: L.Link, +h: I.Ranks(), +c: U32, +x: L.Call, +p: Nat, +o: Nat, +hx: {HX('x')}, no: {{L.Call.is_open(x) == False{{}} : Bool}}, r: Rs.Rest(l, h, p, o)) -> Rs.Rest(L.Link.tidy.if(True{{}}, l, c, x), h, p, o):
+def rest.out(+l: L.Link, +h: Re.Held, +c: U32, +x: L.Call, +p: Nat, +o: Nat, +hx: {HX('x')}, no: {{L.Call.is_open(x) == False{{}} : Bool}}, r: Rs.Rest(l, h, p, o)) -> Rs.Rest(L.Link.tidy.if(True{{}}, l, c, x), h, p, o):
   match r:
     case Tuple{{t, g}}:
       Tuple{{Ro.out.rest(l, h, c, x, p, o, hx, no, t), fitted.out(l, c, x, g)}}

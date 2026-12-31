@@ -1,7 +1,7 @@
 # writes stops.bend: the loop Link.stops
 B='WORKTREE/src/Targets/Pair/proofs/link/'
 MID=['d','g','h','zs','rs','os','ps','bs','ov','di']
-TY={'d':'I.Items()','g':'I.Ranks()','h':'I.Ranks()','ov':'Maybe<&2, L.Who>','di':'Maybe<&2, L.Who>'}
+TY={'d':'I.Items()','g':'I.Ranks()','h':'Re.Held','ov':'Maybe<&2, L.Who>','di':'Maybe<&2, L.Who>'}
 m=lambda n:f'Mid.{n}(q)'
 LISTS=lambda cs:', '.join([cs]+[m(n) for n in ('zs','rs','os','ps','bs','ov','di')])
 PRE='l, Mid.d(q), Mid.g(q), c'

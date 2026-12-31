@@ -67,7 +67,7 @@ def turn.gone(+l: L.Link, +c: U32, h: {{Tc.opn(l, c) == None{{}} : Maybe<&2, Tc.
 def count.less(+a: Nat, +b: Nat, +p: Nat, h: Li.Le(Nat.add(a, 1n+p), Nat.add(b, 0n))) -> Li.Le(Nat.add(a, p), Nat.add(b, 0n)):
   Li.le([a, b, p], [Li.Two{{Li.E.a{{Li.E.v{{0n}}, Li.E.a{{Li.E.k{{1n}}, Li.E.v{{2n}}}}}}, Li.E.a{{Li.E.v{{1n}}, Li.E.k{{0n}}}}}}], Li.E.a{{Li.E.v{{0n}}, Li.E.v{{2n}}}}, Li.E.a{{Li.E.v{{1n}}, Li.E.k{{0n}}}}, Tuple{{h, Unit{{}}}}, {{==}})
 
-def rest.less(+l: L.Link, -h: I.Ranks(), +p: Nat, r: Rs.Rest(l, h, 1n+p, 0n)) -> Rs.Rest(l, h, p, 0n):
+def rest.less(+l: L.Link, +h: Re.Held, +p: Nat, r: Rs.Rest(l, h, 1n+p, 0n)) -> Rs.Rest(l, h, p, 0n):
   match r:
     case Tuple{{Tuple{{a, Tuple{{b, Tuple{{Tuple{{c, d}}, e}}}}}}, f}}:
       Tuple{{Tuple{{a, Tuple{{b, Tuple{{Tuple{{c, count.less(Re.parts(L.Link.calls(l)), Re.parted(L.Link.calls(l)), p, d)}}, e}}}}}}, f}}
