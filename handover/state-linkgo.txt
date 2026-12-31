@@ -6,3 +6,8 @@ TASKS, in this order:
  3. Partner: what the link knows of the role beside it (that a role that died or gave up is replaced by "local" answers, and main goes on alone). Agree on the text with packet (session_01S71dGoQUGWmGKx47mZyDXP), who has L9.
  Statement first for each, pushed, a few lines to me. link.bend of your base is the repaired one (a full supply stays full). Do not change link.bend, inv.bend or whole.bend yourself: tell me the reason.
  A row clause may still be false on odd links: packet2 has a trial on random links in its handover folder (wip/packet2), about 500 seeds with 0 failures.
+
+STATE (newest last)
+ tool: `bash handover/tools/ask2.sh Targets/Pair/proofs/link/NAME` judges the shaken book of one file in a few seconds. The verdict that counts stays tools/check.ts (4 minutes for a file with nest.bend) or the whole book.
+ 1. sizes.bend: the statements of the bound (Row.law, Message.law, Few). Not proven yet. cap alone is no bound: see the head of the file.
+ FOUND: Pair.is_role is false as stated for a role whose read gives another number of bytes than its entry says. handover/evidence/lengths.bend, all defs found by our solver. Role.is_right needs the length in Entries.read and Told.ask.
