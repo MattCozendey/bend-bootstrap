@@ -259,7 +259,6 @@ import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
 import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
 import ./Targets/shared/roles/proofs/main_end.bend as MainEndProof
 import ./Targets/shared/roles/proofs/names_law.bend as NamesLawProof
-import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
 import ./Targets/shared/roles/proofs/main_act.bend as RolesMainAct
 import ./Targets/shared/roles/proofs/main_answer.bend as RolesMainAnswer
 import ./Targets/shared/roles/proofs/main_joined.bend as RolesMainJoined
