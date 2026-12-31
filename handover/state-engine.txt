@@ -33,26 +33,20 @@ TASK A. fresh.of in src/Incremental/Engine/proofs/turn_compile.bend
     The meter never frees memory and has no garbage collection, so this may be a fault of the meter and is NOT shown for Lean.
     The comment above digits.some says that the author knew of the Lean checker there. Look at them first.
 
-TASK B. The six SPIR-V laws: nothing proven yet, only read. No law was found false.
-  Where the laws are stated now, for WASM only:
-    src/Incremental/Engine/spec.bend:126   incremental_equals_fresh          filled in src/Incremental/Engine/proof.bend:76
-    src/Session/Server/spec.bend:134       a_client_has_the_fresh_module     filled in src/Session/Server/proof.bend:204
-    src/Session/Server/spec.bend:227       the_server_tells_the_log          filled in src/Session/Server/proof.bend:269
-    src/Session/Server/spec.bend:298       an_untouched_group_is_not_optimized_again   filled in src/Session/Server/proof.bend:323
-    incremental_is_right and a_client_has_a_right_module: filled in src/Targets/Wasm/proof.bend:86 and :89
-    For SPIR-V there is no text in a spec file (an open law stops the whole book). laws-3c.txt, end of part B, says so.
-  Already general over R, O, L (or ~ link): Targets/shared/proofs: registry, home_order, home_map, turns, made, log; Session/Server: contract.bend, core.bend;
-    Incremental/Engine: core.bend, steps.bend, proofs/ops, and After, after.last, after.defs, Asks in turn_of. All of laws, told, turns, prog_*, tab_*, turn_*, group_* still name Ob.Obj, Lk.Linked, Lk.Patch.
-  What the SPIR-V engine is made of: src/Incremental/Engine/spirv.bend (R = Sp.Runtime, O = List of Cd.Body, L = Sp.Linked, P = Sp.Patch; obj_of = Bui.Obj.of, obj_homes = Bui.Bodies.homes,
-    obj_names = Sp.Bodies.names, start = Sp.Runtime.with, start homes = Sp.Runtime.homes, empty = Sp.Linked.empty of Runtime.box). The statements S1 to S8 are in 3c-log/border/border.bend.
-  Facts of a target that stage B needs as ~ facts: S1, S2 (names == listed; WASM has only Obj.of -> names), S3 (none.start in facts.bend), S4, names.in and obj.defs (prog_one, tab_laws), names.found (prog_names).
-    WASM trap: Told.Used and Known speak of Bui.Obj.homes; Ob.Obj.homes(rt, Nil{}) is a start (R) in some places and an object (O) in others. gen2.py must tell them apart (sth/str in the notes).
-    A ~ proof whose type names a function at ~limits or ~layout is refused by our solver. Give such a fact in a form that names only ~ parameters.
-  NEXT STEPS: 1. gen2.py as a dry run on this tree (it was written before the last joins; paths WORKTREE, SCRATCH in it must be set). 2. The three facts by hand. 3. Convert in the order
-    ops, moves, laws, tab_*, prog_*, turn_*, one check at a time with a SPIR-V use of each file, so that the templates are in the book. 4. group_users, group_move, group_work and
-    Session/Server/proofs/untouched.bend, then the shared statement of an_untouched_group_is_not_optimized_again with its SPIR-V use. 5. The five others; S6, S7, S8 come from wip/spirv
-    (src/Targets/Spirv/Link/proofs), S9 (the wire: Client.module of the replies == J.Host.bytes of the patches) is still to be written here.
-    What wip/spirv does not have yet goes as a named open lemma into a file that src/main.bend does not reach.
+TASK 3, THE SIX SPIR-V LAWS (31 December).
+  an_untouched_group_is_not_optimized_again: a law of src/Targets/Spirv/spec.bend, filled in src/Session/Server/proofs/reuse_spirv.bend. No premise. Commit 0902819d, 75,562 of 75,562 defs.
+  incremental_equals_fresh, incremental_is_right, a_client_has_the_fresh_module, a_client_has_a_right_module, the_server_tells_the_log:
+    src/Targets/Spirv/proofs/edit_laws.bend gives each from S6, S7, S8 of the linker as premises (the log needs S6 only). Same commit, same book.
+    With wip/spirv at db0cbf23 joined they are laws of spec.bend without premises: src/Targets/Spirv/proofs/edits.bend. The book of the engine, the server and both targets then has
+    77,334 of 77,334 defs.
+  Each law is stated by the any-target contract src/Session/Server/contract.bend. The WASM laws and their spec files did not change.
+  Form of the proofs: the files of Incremental/Engine/proofs take ~lim ~TR ~TO ~TL ~mk ~hom ~emp .. (runtime, object, linked and the functions of a target). *_spirv.bend are the SPIR-V half.
+  Traps that cost time
+    TR and TO are both Ob.Obj for WASM, so a swap of the two passes there and fails only for SPIR-V.
+    A helper that names a WASM def inside a def with ~ arguments also passes for WASM only.
+    Two walks with other ~get arguments are not equal by {==}: walk_get.bend goes round by round.
+    "the kernel cannot say this program: an unknown name" was a def with a free name and no user (it names no def).
+    The compiler of the book holds at most 4 GB: a def -> Data that names a whole compile must be a real type (Link/proofs/coded.bend).
 
 HELPERS
   1. A check that keeps its flat book (KEEP=file). In the root of the worktree (.cache is outside git):
