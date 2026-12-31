@@ -1,10 +1,24 @@
-Track simrow: the row that a helper gets. Split off from the track roles, whose author has the same row for a main.
-TASK: lemma 16: the row of a helper: Fun.commands, submit, cancel, Ins.go, from Work.rests (state.bend) to just before Fun.next, with Worker.has of the new talk (talk_held.bend) and Low.Word = the list of bytes.
- Copy the FORM of src/Targets/shared/roles/proofs/main_row_spec.bend (lemma 12, found by our solver): Row.is_right there is the text for a main. commands_held.bend has what is true between two slices of a handle, for both roles.
- submit, cancel and next themselves are proven by the track rolecall: the statements are in queue_spec.bend and queue_laws.bend. Take them as premises with their names.
- The slices: call_read.bend, block_read.bend. A value of a message that is not good gives no block now (body.bend, Got.end).
- Work.state is changing on wip/sim to a finite conjunction over the calls us that are like the sent ones (some call of us is wrong in Flow, or Work.rests(us); each sent call has a us that is real). Work.rests stays for one fixed us: state your lemma on Work.rests.
- Statement first, judged by the solver, pushed; then the proof. Then the number of steps: a bound from the bytes of the row and the slots, as Row.steps of main_row_spec.bend.
+Track simrow: the row that a helper gets. Lemma 16.
+STATE, 2026-12-31: PROVEN. Files of this track, all in src/Targets/shared/roles/proofs, in the order in which they use each other:
+ read_above     a reader never lowers Reg.hp
+ help_state     what is known while a row is read (Env, Now, Inv), and which words can change
+ help_read      the reader of a block, for a helper;  help_slot, help_block  the slot and the block of one slice
+ help_handle    handle.run: Fun.handle reads its slices as Slices.read does
+ help_known     Worker.has stays when only cells change
+ help_loop      Loop: what holds between two commands. settle: Loop again after a change of cells
+ help_commands  a command starts with its tag;  help_evict  hints and evict
+ help_queue     what the laws on Fun.submit and Fun.cancel ask for, from Loop, and Loop again;  cancel.step
+ help_submit    submit.step
+ help_end       Ins.go: the counts, and the function that goes on
+ help_rows      rows: all commands, by induction on the row
+ help_linked    the functions are there, and a row has more bytes than commands
+ help_entry     Fun.run, the bottom frame, the first Loop
+ work_row       row.is_right: Row.is_right() of work_row_spec.bend, from Laws(ys): the laws on Fun.submit and Fun.cancel, once for each command
+ON THIS BRANCH the statement has c: Maybe<Ss.Call>, and the two laws are not proven here. Small book of work_row: 4,349 of 4,349 defs.
+ON wip/rolecall (3d871d3c, which has the new Stop of state.bend): handover/simrow-on-rolecall.patch.
+ Merge, take work_row_spec.bend and brief.txt of rolecall, then git apply the patch. It has work_row_law.bend: row.is_right with no premise. Small book there: 4,600 of 4,600 defs.
+STEPS: Row.steps = 16 * bytes + 64 + 4 * slots.
+
 COMMON
   Files of your own in src/Targets/shared/roles/proofs (or where the text says). Do not change files that others own: state.bend (wip/sim), talk_held.bend and talk_slots.bend (wip/roles), block_* and call_* (wip/rolecall), collect_* (wip/codec).
   If a statement below or a def of state.bend is false or not what you can prove, send me the case at once and go on with the next one: then the text changes, not the truth. If the executed code is wrong, that is the most important report.
