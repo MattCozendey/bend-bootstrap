@@ -35,6 +35,8 @@ import ../Machine/proofs/host/run.bend as R
 import ../Machine/proofs/host/awake.bend as Aw
 import ../Machine/proofs/host/serve.bend as Sr
 import ../Machine/proofs/host/past.bend as Pa
+import ../Machine/proofs/host/may.bend as Hm
+import ../Machine/proofs/host/sure.bend as Sure
 import ../Machine/proofs/host/slice.bend as Sc
 import ../Machine/proofs/host/stand.bend as Sd
 import ../Machine/proofs/host/loads.bend as Ld
@@ -176,7 +178,7 @@ def Fine(e: Prog) -> Data:
   match e:
     case Prog{+c, _, +top, +ps, +ls, +turn, +alloc, +run, +ba, +br, +words, +g, +most}:
       K.P2({U32.is_lt(most, 65536) == True{} : Bool}, K.P2({N.fits(Nu.n24(), top) == True{} : Bool}, K.P2(Li.Le(5n, top),
-        K.P2(Re.Place.at(Re.Nums{ps, ls}, Lk.Fn.turn(), turn), K.P2(Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.alloc()}, alloc), K.P2(Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.run()}, run),
+        K.P2(Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), turn), K.P2(Re.Place.at(Re.Nums{ps, ls, Nil{}}, Nt.Fn.rt{Rt.Rt.alloc()}, alloc), K.P2(Re.Place.at(Re.Nums{ps, ls, Nil{}}, Nt.Fn.rt{Rt.Rt.run()}, run),
           K.P2({Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, ba}} : Maybe<&2, Nt.Fun>},
             K.P2({Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{Rt.Rt.run()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, br}} : Maybe<&2, Nt.Fun>},
               K.P2(L.Le(Lw.Single(), words), R.Yes(U32.is_lt(0, g)))))))))))
@@ -276,7 +278,7 @@ def At(rel: Res() -> St.Cell -> Data, +due: Bool, +t: Nt.Turn, +y: St.Cell, +i: 
 # The turn goes on
 def goes.on(-rel: Res() -> St.Cell -> Data, due: Bool, +fb: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +bank: Bool, +t: Nt.Turn, +y: St.Cell, +i: Nat, +f: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)),
   +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes(), +j: Nat, +et: {t == Nt.Turn.more{} : Nt.Turn},
-  h: To.Goes(Ss.TurnContext{fb, Fuel(due, fy, f, ts), c, ds, top, ps, ls, turn, bank, Nil{}, Nil{}, most}, Md.Steps(j, Begin(db, ts, gs, bs), most))) -> At(rel, due, t, y, i, f, words, g, most, db, os, ts, gs, bs):
+  h: To.Goes(Ss.TurnContext{fb, Fuel(due, fy, f, ts), c, ds, top, ps, ls, Nil{}, turn, bank, Nil{}, Nil{}, most}, Md.Steps(j, Begin(db, ts, gs, bs), most))) -> At(rel, due, t, y, i, f, words, g, most, db, os, ts, gs, bs):
   match due h:
     case True{} _:
       %Equal.sym(Nt.Turn, t, Nt.Turn.more{}, et) : At(rel, True{}, _, y, i, f, words, g, most, db, os, ts, gs, bs)
@@ -285,7 +287,7 @@ def goes.on(-rel: Res() -> St.Cell -> Data, due: Bool, +fb: Nat, +fy: Nat, +c: R
       %Equal.sym(Nt.Turn, t, Nt.Turn.more{}, et) : At(rel, False{}, _, y, i, f, words, g, most, db, os, ts, gs, bs)
       %Equal.sym(Sc.Slice(), Sc.Adv(i, f, Lw.Host(words, g, most), Here(words, g, most, db, os, ts, gs, bs)), Sc.Ends(Oc.Outcome.not_done{}),
         Sd.works(i, words, g, most, few, some, Nat.add(j, k), db, os, ts, gs, [bs], vs, mb, b, r, hq,
-          Equal.trans(Md.Cfg, Md.Steps(Nat.add(j, k), Begin(db, ts, gs, bs), most), Md.Steps(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most), Md.Cfg.on{vs, mb, b, r}, Sc.steps.add(j, k, Begin(db, ts, gs, bs), most), on),
+          Equal.trans(Md.Cfg, Md.Steps(Nat.add(j, k), Begin(db, ts, gs, bs), most), Md.Steps(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most), Md.Cfg.on{vs, mb, b, r}, Sc.steps.add(j, k, Begin(db, ts, gs, bs), most), Hm.free(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most, Md.Cfg.on{vs, mb, b, r}, {==}, on)),
           f, K.le.trans(Lw.Long(f, ts), k, Nat.add(j, k), hk, K.le.right(j, k)))) : Same(rel, False{}, St.Turn.pulse(Nt.Turn.more{}, y), _)
       Inr{Inl{{==}}}
 
@@ -296,14 +298,14 @@ def end.steps(+j: Nat, +d: Nat, +k: Nat, +c: Md.Cfg, +most: U32, +o: Oc.Outcome,
 
 def ends(-rel: Res() -> St.Cell -> Data, +due: Bool, +fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +bank: Bool, +t: Nt.Turn, +y: St.Cell, +i: Nat, +f: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)),
   +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes(), +j: Nat, +hj: L.Le(j, Nu.n48()), +long: Nat, +mo: Nat, +size: Nat, met: Ro.Due.is_met(Ro.Due{due, fx, long, mo}, f, size), +ft: Fits(due, fx, fy, c),
-  h: To.Ends(Ss.TurnContext{In.FnBound(Fuel(due, fy, f, ts), Ss.Program.funs(c)), Fuel(due, fy, f, ts), c, ds, top, ps, ls, turn, bank, Nil{}, Nil{}, most}, t, Md.Steps(j, Begin(db, ts, gs, bs), most))) -> At(rel, due, t, y, i, f, words, g, most, db, os, ts, gs, bs):
+  h: To.Ends(Ss.TurnContext{In.FnBound(Fuel(due, fy, f, ts), Ss.Program.funs(c)), Fuel(due, fy, f, ts), c, ds, top, ps, ls, Nil{}, turn, bank, Nil{}, Nil{}, most}, t, Md.Steps(j, Begin(db, ts, gs, bs), most))) -> At(rel, due, t, y, i, f, words, g, most, db, os, ts, gs, bs):
   (+k, (+o, (+eo, (+hk, ((+d, (+vs, (+mb, (+b, (+r, (+ek, (+hq, +on))))))), +e))))) = h
   by(rel, i, f, Lw.Host(words, g, most), Here(words, g, most, db, os, ts, gs, bs), Sc.Ends(o), due, t, y, over(rel, due, t, y, o, eo),
     seen(due, i, f, words, g, most, Lw.Bound(1n+Nat.add(j, d), Lw.Peak(g, ts)), Here(words, g, most, db, os, ts, gs, bs), Sc.Ends(o),
       in.time(due, c, fx, fy, f, long, mo, size, ts, g, 1n+Nat.add(j, d), met, ft, (%K.add.succ(j, d) : L.Le(_, Nat.add(Nu.n48(), Turns(c, Fuel(due, fy, f, ts)))); %ek : L.Le(Nat.add(j, _), Nat.add(Nu.n48(), Turns(c, Fuel(due, fy, f, ts)))); sums(j, k, Turns(c, Fuel(due, fy, f, ts)), hj, hk))),
       Sd.stops(i, words, g, most, few, some, Nat.add(j, d), db, os, ts, gs, [bs], vs, mb, b, r, hq,
-        Equal.trans(Md.Cfg, Md.Steps(Nat.add(j, d), Begin(db, ts, gs, bs), most), Md.Steps(d, Md.Steps(j, Begin(db, ts, gs, bs), most), most), Md.Cfg.on{vs, mb, b, r}, Sc.steps.add(j, d, Begin(db, ts, gs, bs), most), on),
-        o, end.steps(j, d, k, Begin(db, ts, gs, bs), most, o, ek, e))))
+        Equal.trans(Md.Cfg, Md.Steps(Nat.add(j, d), Begin(db, ts, gs, bs), most), Md.Steps(d, Md.Steps(j, Begin(db, ts, gs, bs), most), most), Md.Cfg.on{vs, mb, b, r}, Sc.steps.add(j, d, Begin(db, ts, gs, bs), most), Hm.free(d, Md.Steps(j, Begin(db, ts, gs, bs), most), most, Md.Cfg.on{vs, mb, b, r}, {==}, on)),
+        o, end.steps(j, d, k, Begin(db, ts, gs, bs), most, o, ek, Hm.free(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most, Md.Cfg.end{o}, {==}, e)))))
 
 # The turn asks
 # -------------
@@ -316,6 +318,11 @@ def asks.end(+j2: Nat, +r: Nat, +k2: Nat, +c1: Md.Cfg, +n: Md.Cfg, +most: U32, +
 
 def starts.quiet(+top: Nat, +turn: U32, +bank: Bool, +c: Md.Cfg, +m: Mm.Buffers, +g3: Sr.Grows(), +xs: Md.Bytes(), +qs: Md.Bytes(), h: To.Starts(top, turn, bank, c, m, g3, xs, qs)) -> To.Quiet(c, xs, qs):
   To.quiet.of(c, c, m, U32.add(turn, 1), U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, g3, xs, qs, {==}, h)
+
+def quiet.sound(+c: Md.Cfg, +xs: Md.Bytes(), +qs: Md.Bytes(), h: To.Quiet(c, xs, qs)) -> Hm.Sound(c):
+  (+v1, (+m1, (+b1, (+r1, (_, (_, +e)))))) = h
+  %Equal.sym(Md.Cfg, c, Md.Cfg.on{v1, m1, b1, r1}, e) : Hm.Sound(_)
+  {==}
 
 def asks.view(+r: Nat, +ms: Mm.Buffers, +t2: List<&2, Sv.Spirv.Round>, +g3: Sr.Grows(), +q: T.Bytes(), +most: U32, h: To.Quiet(Md.Steps(r, Md.Next(ms, Md.Rest{t2, g3, Nil{}, [q]}), most), Nil{}, [q])) -> Sd.View(ms, t2, g3, Nil{}, [q]):
   (+v1, (+m1, (+b1, (+r1, (_, (_, +e)))))) = h
@@ -376,12 +383,21 @@ def asks.viewed(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat
       Equal.trans(Md.Cfg, Md.Steps(1n, Md.Cfg.on{vs, mb, b, s}, most), Md.Next(ms, Md.Rest{t2, g3, Nil{}, [q]}), Md.Cfg.on{us, dd, n, rr}, en, ev)))
 
 def asks(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +alloc: U32, +run: U32, +ba: Nt.Ins, +br: Nt.Ins, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +due: Bool, +fine: Fine(Prog{c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most}), +ft: Fits(due, fx, fy, c), +i: Nat, +f: Nat, +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes(), +j: Nat, +hj: L.Le(j, Nu.n48()), +long: Nat, +mo: Nat, +size: Nat, met: Ro.Due.is_met(Ro.Due{due, fx, long, mo}, f, size),
-  +bank: Bool, +t: Nt.Turn, +z: Nt.State, h: To.Asks(Ss.TurnContext{In.FnBound(Fuel(due, fy, f, ts), Ss.Program.funs(c)), Fuel(due, fy, f, ts), c, ds, top, ps, ls, turn, bank, Nil{}, Nil{}, most}, t, Md.Steps(j, Begin(db, ts, gs, bs), most))) ->
+  +bank: Bool, +t: Nt.Turn, +z: Nt.State, h: To.Asks(Ss.TurnContext{In.FnBound(Fuel(due, fy, f, ts), Ss.Program.funs(c)), Fuel(due, fy, f, ts), c, ds, top, ps, ls, Nil{}, turn, bank, Nil{}, Nil{}, most}, t, Md.Steps(j, Begin(db, ts, gs, bs), most))) ->
   Same(a => y => Live(due, fx, fy, a, y), due, St.Turn.pulse(t, St.Cell{Rp.Source.program(~Tune.layout(), c), z}), Sc.Adv(i, f, Lw.Host(words, g, most), Here(words, g, most, db, os, ts, gs, bs))):
-  (+q, (+ws, (+gr, (+pg, (+m3, (+g3, (+k1, (+k2, (+et, ((+hb, +h15), (+qu, (+sd, (+st0, (+j2, (+r, (+ms, (+t2, (+vs, (+mb, (+b, (+s, (+ek, (+hq, (+on, (+en, +hm))))))))))))))))))))))))) = h
+  (+q, (+ws, (+gr, (+pg, (+m3, (+g3, (+k1, (+k2, (+et, ((+hb, +h15), (+qu0, (+sd, (+st1, (+j2, (+r, (+ms, (+t2, (+vs, (+mb, (+b, (+s, (+ek, (+hq, (+on0, (+en0, +hm))))))))))))))))))))))))) = h
   +nb = Bool.not(bank)
-  +c1 = Md.Steps(k1, Md.Steps(j, Begin(db, ts, gs, bs), most), most)
+  +c0 = Md.Steps(j, Begin(db, ts, gs, bs), most)
+  +c1 = Md.Steps(k1, c0, most)
   +n = Md.Next(ms, Md.Rest{t2, g3, Nil{}, [q]})
+  +e1 = Hm.same(k1, c0, most, quiet.sound(Sure.Steps(k1, c0, most), Nil{}, Nil{}, qu0))
+  +qu = {(%e1 : To.Quiet(_, Nil{}, Nil{}); qu0) : To.Quiet(c1, Nil{}, Nil{})}
+  +st2 = {(%e1 : To.Starts(top, turn, nb, Sure.Steps(k2, _, most), m3, g3, Nil{}, [q]); st1) : To.Starts(top, turn, nb, Sure.Steps(k2, c1, most), m3, g3, Nil{}, [q])}
+  +fine2 = quiet.sound(Sure.Steps(k2, c1, most), Nil{}, [q], starts.quiet(top, turn, nb, Sure.Steps(k2, c1, most), m3, g3, Nil{}, [q], st2))
+  +st0 = {(%Hm.same(k2, c1, most, fine2) : To.Starts(top, turn, nb, _, m3, g3, Nil{}, [q]); st2) : To.Starts(top, turn, nb, Md.Steps(k2, c1, most), m3, g3, Nil{}, [q])}
+  +on = Hm.free(j2, c1, most, Md.Cfg.on{vs, mb, b, s}, {==}, (%e1 : {Sure.Steps(j2, _, most) == Md.Cfg.on{vs, mb, b, s} : Md.Cfg}; on0))
+  +en1 = {(%e1 : {Sure.Steps(1n+j2, _, most) == n : Md.Cfg}; en0) : {Sure.Steps(1n+j2, c1, most) == n : Md.Cfg}}
+  +en = Hm.free(1n+j2, c1, most, n, (%en1 : Hm.Sound(_); Hm.sound.part(1n+j2, r, c1, most, (%ek : Hm.Sound(Sure.Steps(_, c1, most)); fine2))), en1)
   +e2 = asks.end(j2, r, k2, c1, n, most, ek, en)
   +sts = {(%e2 : To.Starts(top, turn, nb, _, m3, g3, Nil{}, [q]); st0) : To.Starts(top, turn, nb, Md.Steps(r, n, most), m3, g3, Nil{}, [q])}
   asks.viewed(fx, fy, c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most, few, some, due, fine, ft, i, f, db, os, ts, gs, bs, j, hj, long, mo, size, met, nb, ws, gr, pg, m3, g3, q, r, ms, t2, sd, sts, asks.late(j2, r, k2, ek, h15), hm, t, et, z,
@@ -395,7 +411,7 @@ def asks(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: 
 # --------
 
 def does(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +alloc: U32, +run: U32, +ba: Nt.Ins, +br: Nt.Ins, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +due: Bool, +fine: Fine(Prog{c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most}), +ft: Fits(due, fx, fy, c), +i: Nat, +f: Nat, +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes(), +j: Nat, +hj: L.Le(j, Nu.n48()), +long: Nat, +mo: Nat, +size: Nat, met: Ro.Due.is_met(Ro.Due{due, fx, long, mo}, f, size),
-  +bank: Bool, +t: Nt.Turn, +z: Nt.State, h: To.Does(Ss.TurnContext{In.FnBound(Fuel(due, fy, f, ts), Ss.Program.funs(c)), Fuel(due, fy, f, ts), c, ds, top, ps, ls, turn, bank, Nil{}, Nil{}, most}, t, Md.Steps(j, Begin(db, ts, gs, bs), most))) ->
+  +bank: Bool, +t: Nt.Turn, +z: Nt.State, h: To.Does(Ss.TurnContext{In.FnBound(Fuel(due, fy, f, ts), Ss.Program.funs(c)), Fuel(due, fy, f, ts), c, ds, top, ps, ls, Nil{}, turn, bank, Nil{}, Nil{}, most}, t, Md.Steps(j, Begin(db, ts, gs, bs), most))) ->
   Same(a => y => Live(due, fx, fy, a, y), due, St.Turn.pulse(t, St.Cell{Rp.Source.program(~Tune.layout(), c), z}), Sc.Adv(i, f, Lw.Host(words, g, most), Here(words, g, most, db, os, ts, gs, bs))):
   match h:
     case Inl{+e}:
@@ -434,7 +450,7 @@ def Owes(+due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +mo: Nat, +bs: T.Bytes(), +
   Gs.Step(Res(), St.Cell, a => y => Live(due, fx, fy, a, y), due, fy, long, mo, Ro.size(bs), k => g => Pg.drive(Gs.Slot(k), False{}, g, y, bs), mx)
 
 def owes.of(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +alloc: U32, +run: U32, +ba: Nt.Ins, +br: Nt.Ins, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +due: Bool, +fine: Fine(Prog{c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most}), +ft: Fits(due, fx, fy, c), +i: Nat, +f: Nat, +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes(), +j: Nat, +hj: L.Le(j, Nu.n48()), +long: Nat, +mo: Nat, +met: Met(due, fx, f, long, Ro.size(bs)),
-  +bank: Bool, +ws: List<&2, Nt.Wd>, +gr: List<&2, Nt.Wd>, +pg: Nat, +ok0: List<&2, Bool>, h: To.Out(Ss.TurnContext{In.FnBound(Fuel(due, fy, f, ts), Ss.Program.funs(c)), Fuel(due, fy, f, ts), c, ds, top, ps, ls, turn, bank, Nil{}, Nil{}, most}, bs, ws, gr, pg, Md.Steps(j, Begin(db, ts, gs, bs), most))) ->
+  +bank: Bool, +ws: List<&2, Nt.Wd>, +gr: List<&2, Nt.Wd>, +pg: Nat, +ok0: List<&2, Bool>, h: To.Out(Ss.TurnContext{In.FnBound(Fuel(due, fy, f, ts), Ss.Program.funs(c)), Fuel(due, fy, f, ts), c, ds, top, ps, ls, Nil{}, turn, bank, Nil{}, Nil{}, most}, bs, ws, gr, pg, Md.Steps(j, Begin(db, ts, gs, bs), most))) ->
   Owes(due, fx, fy, long, mo, bs, Low(c, ws, gr, pg, most, ok0), Sc.Adv(i, f, Lw.Host(words, g, most), Here(words, g, most, db, os, ts, gs, bs))):
   (+oks, d) = h
   (Pg.slot(oks), (Fuel(due, fy, f, ts), (fuel.met(due, fx, fy, f, ts, long, mo, Ro.size(bs), met.back(due, fx, f, long, mo, Ro.size(bs), met)),
@@ -442,7 +458,7 @@ def owes.of(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +p
     does(fx, fy, c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most, few, some, due, fine, ft, i, f, db, os, ts, gs, bs, j, hj, long, mo, Ro.size(bs), met.back(due, fx, f, long, mo, Ro.size(bs), met), bank,
       Nt.Program.turn(Fuel(due, fy, f, ts), Rp.Source.program(~Tune.layout(), c), bs, Nt.State{ws, gr, pg, U32.to_nat(most), oks}), Nt.State{ws, gr, pg, U32.to_nat(most), oks}, d))))
 
-def begun.at(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +alloc: U32, +run: U32, +ba: Nt.Ins, +br: Nt.Ins, +words: Nat, +g: U32, +most: U32, +lt: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nu.n24(), top) == True{} : Bool}, +t5: Li.Le(5n, top), +p1: Re.Place.at(Re.Nums{ps, ls}, Lk.Fn.turn(), turn), +p2: Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.alloc()}, alloc), +p3: Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.run()}, run),
+def begun.at(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +alloc: U32, +run: U32, +ba: Nt.Ins, +br: Nt.Ins, +words: Nat, +g: U32, +most: U32, +lt: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nu.n24(), top) == True{} : Bool}, +t5: Li.Le(5n, top), +p1: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), turn), +p2: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Nt.Fn.rt{Rt.Rt.alloc()}, alloc), +p3: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Nt.Fn.rt{Rt.Rt.run()}, run),
   +f1: {Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, ba}} : Maybe<&2, Nt.Fun>}, +f2: {Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{Rt.Rt.run()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, br}} : Maybe<&2, Nt.Fun>}, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)),
   +due: Bool, +fine: Fine(Prog{c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most}), +ft: Fits(due, fx, fy, c), +i: Nat, +f: Nat, +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes(), +j: Nat, +hj: L.Le(j, Nu.n48()), +long: Nat, +mo: Nat, +met: Met(due, fx, f, long, Ro.size(bs)),
   +bank: Bool, +ws: List<&2, Nt.Wd>, +gr: List<&2, Nt.Wd>, +pg: Nat, +ok0: List<&2, Bool>, +m: Mm.Buffers, +g2: Sr.Grows(), co: Comes(Prog{c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most}, ws, gr, pg, bank, db, ts, gs, j, m, g2, [bs], Nil{})) ->

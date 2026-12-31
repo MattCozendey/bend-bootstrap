@@ -112,17 +112,17 @@ def shown.new() -> T.Task.fine(Bs(), Start(), Helper()):
 
 # A gave 5: the first lane is at F, with its offer
 def shown.goes() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):
-  Ts.goes()(Bs(), Start(), None{}, 0n, Call.a(), Call.f(), Ent(T.Phase.given{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, offers(T.Phase.given{}, {==}), ({==}, ({==}, {==})), {==}, Unit{}, ((Nil{}, {==}), Unit{}))
+  Ts.goes()(Bs(), Start(), None{}, 0n, Call.a(), Call.f(), Ent(T.Phase.given{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, offers(T.Phase.given{}, {==}), ({==}, (Inl{{==}}, {==})), {==}, Unit{}, ((Nil{}, {==}), Unit{}))
 
 # the helper came from F to H
 def shown.helper() -> T.Task.fine(Bs(), Start(), T.Task{Some{T.Own{1n, Off(), Nil{}}}, T.Hand.runs{1n}, T.Point.call{Call.h(Fl.Val.opq{})}, Nil{}}):
-  Ts.goes()(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}, 1n, T.Offer.enter(Off(), Nil{}), Call.h(Fl.Val.opq{}), Nil{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Fl.Val.opq{}), [Fl.Frame{G(), One(Fl.Val.opq{})}]}, shown.new(), ({==}, ({==}, {==})), {==}, Inl{{==}}, Unit{})
+  Ts.goes()(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}, 1n, T.Offer.enter(Off(), Nil{}), Call.h(Fl.Val.opq{}), Nil{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Fl.Val.opq{}), [Fl.Frame{G(), One(Fl.Val.opq{})}]}, shown.new(), ({==}, (Inl{{==}}, {==})), {==}, Inl{{==}}, Unit{})
 
 # F got 5, and somebody else has H
 def shown.waits() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), Sigma<Nc.Beside, r => T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.parks{}, T.Point.waits{1n, Off(), r, Nil{}}, Nil{}}) &
   T.Comes.above(Bs(), T.Beside.go(r, Nil{}), Ss.Call.step(Bs(), Call.h(Five())), Nc.Beside.frames(r, Nil{})) & T.On(T.Call.frames(Call.h(Five())), Nc.Beside.frames(r, Nil{})) &
     Sigma<Nat, k => {Nc.Frame.beside(k, Bs(), [0n], Fr(), Five()) == Some{r} : Maybe<&2, Nc.Beside>}>>>:
-  Tw.waits()(Bs(), Start(), None{}, 0n, Five(), Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Five()), [Fl.Frame{G(), One(Five())}]}, Call.h(Five()), T.Hand.parks{}, {==}, {==}, shown.goes(), ({==}, ({==}, {==})), {==})
+  Tw.waits()(Bs(), Start(), None{}, 0n, Five(), Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Five()), [Fl.Frame{G(), One(Five())}]}, Call.h(Five()), T.Hand.parks{}, {==}, {==}, shown.goes(), ({==}, (Inl{{==}}, {==})), {==})
 
 def frame.at(i: Nat, h: {Nc.Holes.has([0n, 1n], i) == False{} : Bool}) -> {Fl.Val.at(Fl.Val.con{Fl.Val.opq{}, One(Fl.Val.opq{})}, i) == Fl.Val.at(Fl.Val.con{Fl.Val.opq{}, One(Five())}, i) : Maybe<&2, Fl.Val>}:
   match i:
@@ -233,10 +233,14 @@ def shown.over() -> T.Comes(Stuck.bs(), Stuck.start(), Fl.Step.stuck{}) &
   (@+n: Nat -> @+e: Fl.Step -> {Fl.State.run(n, Stuck.bs(), Stuck.start()) == e : Fl.Step} -> {E.Step.is_over(e) == True{} : Bool} -> {e == Fl.Step.stuck{} : Fl.Step}):
   Ep.over()(Stuck.bs(), Stuck.start(), Nil{}, T.Hand.runs{0n}, Stuck.call(), Nil{}, Nil{}, Nil{}, None{}, 0n, Fl.State{Fl.Code.stuck{}, Fl.Val.nil{}, Nil{}}, Ep.start()(Stuck.bs(), Stuck.call(), {==}), {==}, {==})
 
-# The offer that the lane 1 takes is one of the program
-def shown.real() -> R.Own.real(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}):
-  R.new()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), Unit{})
+# The frame of the program waits where the block of A ends
+def held.a() -> R.Held([Fr()], None{}, Bs(), Start()):
+  (Inr{Inr{(0n, (Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, (Call.f(), (Nil{}, (Nil{}, ({==}, ({==}, {==})))))))}}, Unit{})
+
+# The offer that the lane 1 takes is one of the program, and so is its task
+def shown.real(+id: Nat) -> R.Task.real(Bs(), Start(), T.Task.new(id, Off(), Nil{}, 1n)):
+  R.new()(Bs(), Start(), 1n, id, Off(), Nil{}, R.entry()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), (Unit{}, held.a())))
 
 # The first call of the program, with what the law block says of it
 def shown.far() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):
-  Fa.far()(Bs(), Start(), None{}, 0n, Call.a(), Call.f(), Ent(T.Phase.given{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, offers(T.Phase.given{}, {==}), (({==}, (Nil{}, {==})), ({==}, {==})), {==}, Unit{}, ((Nil{}, {==}), Unit{}))
+  Fa.far()(Bs(), Start(), None{}, 0n, Call.a(), Call.f(), Ent(T.Phase.given{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, offers(T.Phase.given{}, {==}), (({==}, (Nil{}, {==})), ({==}, Inl{{==}})), {==}, Unit{}, ((Nil{}, {==}), Unit{}))

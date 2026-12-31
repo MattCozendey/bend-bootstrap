@@ -100,9 +100,9 @@ def Answers() -> Sh.Code:
 def Shorts() -> Sh.Code:
   G.When(Ma.Eq(G.M(G.K(G.At.short())), G.K(2)), Sh.Code.if{Ma.Lt(G.Reg(G.Pages.all()), Sh.Exp.at{0, G.K(4)}), Ma.Put(0, G.K(G.Pages.all()), Sh.Exp.at{0, G.K(4)}, G.Hold(G.K(G.At.short()), G.K(0), Ma.End())), G.Hold(G.K(G.At.short()), G.K(3), Ma.End()), Ma.End()})
 
-# whether it wants a stop now
+# whether it wants a stop now. Without pieces nothing is offered
 def Last() -> Sh.Code:
-  G.When(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), G.Wishes())
+  Sh.Code.if{Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), G.Wishes(), Ma.Let(G.Allowed(), G.K(0), Ma.End()), Ma.End()}
 
 # STATEMENTS. i and j: any other word
 # -----------------------------------
@@ -113,9 +113,9 @@ def Premises(+vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +k: Ask, +r4: U32
 # up to the answer for the pieces, in each mode
 def Begins() -> Type:
   @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+links: Nat -> @+n: U32 -> @+k: Ask -> @+r4: U32 -> @+all: U32 -> @+two: U32 -> @+many: U32 -> @+us: U32 -> @+fu: U32 -> @+fr: U32 -> @+aw: U32 -> @+sh: U32 -> @+m: U32 -> @+t2: U32 -> @+u0: U32 -> @+fl: U32 -> @+fh: U32 -> @+w: U32 -> @+i: U32 -> @+j: U32 -> Premises(vs, bs, links, k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, i, j) ->
-    T.Until(Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs), G.Seq(Answers(), G.Seq(Shorts(), Last())), R.State{Nil{}, Heard(U32.is_eq(m, 2), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, n, vs, Facts(m, t2, u0, fl, fh, w), bs, Areas(links), 0, i, j)
+    T.Until(Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs), G.Seq(Answers(), G.Seq(Shorts(), Last())), R.State{Nil{}, Heard(U32.is_eq(m, G.Mode.many()), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, n, vs, Facts(m, t2, u0, fl, fh, w), bs, Areas(links), 0, i, j)
 
 # up to the wish, when no pieces were asked for
 def Starts() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+links: Nat -> @+n: U32 -> @+k: Ask -> @+r4: U32 -> @+all: U32 -> @+two: U32 -> @+many: U32 -> @+us: U32 -> @+fu: U32 -> @+fr: U32 -> @+aw: U32 -> @+sh: U32 -> @+m: U32 -> @+t2: U32 -> @+u0: U32 -> @+fl: U32 -> @+fh: U32 -> @+w: U32 -> @+i: U32 -> @+j: U32 -> L.Yes(Bool.not(U32.is_eq(m, 1))) -> Premises(vs, bs, links, k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, i, j) ->
-    T.Until(Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs), Last(), R.State{Nil{}, Known(U32.is_eq(sh, 2), U32.is_lt(All(k, r4, all), r4), U32.is_eq(m, 2), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, n, vs, Facts(m, t2, u0, fl, fh, w), bs, Areas(links), 0, i, j)
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+links: Nat -> @+n: U32 -> @+k: Ask -> @+r4: U32 -> @+all: U32 -> @+two: U32 -> @+many: U32 -> @+us: U32 -> @+fu: U32 -> @+fr: U32 -> @+aw: U32 -> @+sh: U32 -> @+m: U32 -> @+t2: U32 -> @+u0: U32 -> @+fl: U32 -> @+fh: U32 -> @+w: U32 -> @+i: U32 -> @+j: U32 -> L.Yes(Bool.not(U32.is_eq(m, G.Mode.asked()))) -> Premises(vs, bs, links, k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, i, j) ->
+    T.Until(Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs), Last(), R.State{Nil{}, Known(U32.is_eq(sh, 2), U32.is_lt(All(k, r4, all), r4), U32.is_eq(m, G.Mode.many()), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, n, vs, Facts(m, t2, u0, fl, fh, w), bs, Areas(links), 0, i, j)

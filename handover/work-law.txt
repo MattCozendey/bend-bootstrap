@@ -1,2 +1,0 @@
-Work.step.law and Work.law of a helper: work_all.bend and work_here.bend of wip/simfacts (eb94f2d0) have them for both targets. The files step_supply.bend and
-step_law.bend of this branch said the same and are gone; the commit before this one has them, from Turns.live of never_live.bend alone.

@@ -14,6 +14,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
+import ./waits.bend as Wa
 import ./tab_spec.bend as T
 import ./tab_fuel.bend as Fu
 import ./act_spec.bend as A
@@ -48,7 +49,7 @@ def tail.ret(~limits: Cfg.Limits, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, 
   R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.val{y}, fs, t, o}, Dr.Mode.goes(o), [y], Dr.Fin.ret{}), x, env):
   St.ok.use(Dr.Run.val{y}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.val{y}, fs, t, o}, Dr.Mode.goes(o), [y], Dr.Fin.ret{}), x, env), h,
     tb => at => w => m => tk => p => St.give.use(y, fs, t, o, x, r, n, R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.val{y}, fs, t, o}, Dr.Mode.goes(o), [y], Dr.Fin.ret{}), x, env), at,
-      v => gs => a => b => k => Ta.tail.ok(~limits, Dr.Run.val{y}, fs, t, o, Dr.Mode.goes(o), [y], Dr.Fin.ret{}, x, env, r, n, h, gs, a, Sy.one(v), Sy.syms.one(y, R.Cx.defs(x), r, v, b),
+      v => gs => a => b => k => Ta.tail.ok(~limits, Dr.Run.val{y}, fs, t, o, Dr.Mode.goes(o), [y], Dr.Fin.ret{}, x, env, r, n, h, gs, a, Sy.one(v), Sy.syms.one(y, R.Cx.defs(x), r, v, b), Unit{},
         as => i => u => q => ret.end(as, x, env, n, v, gs, i, u, went.now(Dr.Mode.goes(o), x, n, w, q), k, Po.room.val(y, fs, Dr.Mode.start(o), x, r, n, m, gs, a, v, b)))))
 
 # The block of the frames
@@ -56,10 +57,10 @@ def tail.ret(~limits: Cfg.Limits, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, 
 
 # a jump to the block g with the value at a, on the frames gs
 def join.goto(~limits: Cfg.Limits, +y: Dr.Sym, +f: Dr.Fr, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, x, env, r, n),
-  +w: R.Went(Dr.Mode.goes(o), x, n), +v: Cd.Val, +hs: List<&2, Cd.Frame>, +k: {R.Cx.at(x, n) == Cd.Step.ret(v, hs) : Cd.Step}, +m: R.Held(x, n, 4n, R.Hands(v, hs)), +gs: List<&2, Cd.Frame>, a: St.Below(Dr.Frs.older(~limits, Con{f, fs}), x, r, gs),
+  +w: R.Went(Dr.Mode.goes(o), x, n), +v: Cd.Val, +hs: List<&2, Cd.Frame>, +k: {R.Cx.at(x, n) == Cd.Step.ret(v, hs) : Cd.Step}, +m: R.Held(x, n, 4n, R.Hands(v, hs)), +gs: List<&2, Cd.Frame>, +a: St.Below(Dr.Frs.older(~limits, Con{f, fs}), x, r, gs),
   +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +j: T.Jumps(g, as, False{}, x, env, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))) ->
   R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}), Dr.Frs.older(~limits, Con{f, fs})), Dr.Mode.goes(o), Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, Dr.End.goto{g, as}), x, env):
-  Ta.push.ok(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), Dr.Run.val{y}, Con{f, fs}, t, o, Dr.Mode.goes(o), Dr.Frs.older(~limits, Con{f, fs}), Dr.End.goto{g, as}, x, env, r, n, h, gs, a,
+  Ta.push.ok(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), Dr.Run.val{y}, Con{f, fs}, t, o, Dr.Mode.goes(o), Dr.Frs.older(~limits, Con{f, fs}), Dr.End.goto{g, as}, x, env, r, n, h, gs, a, Wa.need.fine(Dr.Frs.older(~limits, Con{f, fs}), Dr.End.goto{g, as}, R.Cx.defs(x), r, R.Cx.frames(x), gs, a, Wa.drop.fine(Con{f, fs}, True{}, Cfg.limit(~Dr.Frs.room(limits)))),
     q => Ta.enters.of(g, as, False{}, x, env, gs, Cd.Step.ret(v, hs), R.Hands(v, hs), j, n, went.now(Dr.Mode.goes(o), x, n, w, q), k, m))
 
 def join.few(~limits: Cfg.Limits, few: Bool, +y: Dr.Sym, +f: Dr.Fr, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, x, env, r, n),

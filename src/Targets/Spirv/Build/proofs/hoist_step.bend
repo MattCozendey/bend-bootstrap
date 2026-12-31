@@ -1,8 +1,8 @@
 # frames in time: one step
 # ========================
 #
-# A step of p and one of the hoisted program, from states that are at the same place. The hoisted program needs two steps for
-# a push of a frame that does something, and p two when such a frame gets its value.
+# A step of p and one of the run with both versions, from states that are at the same place. The other run needs two steps for a push of
+# a frame under its new name, and p two when such a frame gets its value.
 
 import Base
 import ../../../../Shared/bittree.bend as Bt
@@ -19,6 +19,8 @@ import ../group.bend as Gb
 import ./hoist_spec.bend as H
 import ./hoist_stay.bend as Sy
 import ./hoist_enter.bend as E
+import ./hoist_both.bend as Hb
+import ./hoist_find.bend as F
 
 def Tr(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -47,14 +49,9 @@ def P(st: Bls(), ps: Pts()) -> Fs.Prog:
 def O(+st: Bls(), +ps: Pts()) -> Bls():
   H.Old(Fs.Prog{st, ps})
 
-def N(+st: Bls(), +ps: Pts()) -> Bls():
-  H.New(Fs.Prog{st, ps})
-
-def X(+st: Bls(), +ps: Pts(), fs: Frs()) -> Frs():
-  H.Frames.hoist(Fs.Prog{st, ps}, fs)
-
-def W(+st: Bls(), +ps: Pts(), fs: Frs()) -> Nat:
-  H.Frames.more(Fs.Prog{st, ps}, fs)
+# the blocks that a step finds. ch: whether the lane goes early
+def N(+st: Bls(), +ps: Pts(), +ch: Bool) -> Bls():
+  Hb.New(Fs.Prog{st, ps}, ch)
 
 def C(c: Fl.Code, +t: Gb.Hoists()) -> Fl.Code:
   Gb.Code.hoist(c, t)
@@ -63,59 +60,53 @@ def C(c: Fl.Code, +t: Gb.Hoists()) -> Fl.Code:
 # ------------------------
 
 # c is a code of the home h
-def Go(ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), c: Fl.Code) -> Data:
-  K.P2(E.Where(ps, h, all, t), Tr(H.Code.is_framed(c, h, all)))
+def Go(+ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +c: Fl.Code) -> Data:
+  E.Go(ps, h, all, t, c)
 
-def Same(+st: Bls(), +ps: Pts(), s: Fl.State, +u: Fl.State) -> Data:
+def Sk(+ps: Pts(), +w: Nat, +fs: Frs(), +gs: Frs()) -> Data:
+  Hb.Stack(ps, w, fs, gs)
+
+# u is where s is, and w frames wait under their new names
+def Same(+st: Bls(), +ps: Pts(), +w: Nat, s: Fl.State, +u: Fl.State) -> Data:
   match s:
     case Fl.State{+c, +e, +fs}:
-      Sigma<&2, &2, Nt.Home, +h => Sigma<&2, &2, Bls(), +all => Sigma<&2, &2, Gb.Hoists(), +t => K.P2(Go(ps, h, all, t, c), {Fl.State{C(c, t), e, X(st, ps, fs)} == u : Fl.State})>>>
+      Sigma<&2, &2, Nt.Home, +h => Sigma<&2, &2, Bls(), +all => Sigma<&2, &2, Gb.Hoists(), +t => Sigma<&2, &2, Frs(), +gs => K.P2(K.P2(Go(ps, h, all, t, c), Sk(ps, w, fs, gs)), {Fl.State{C(c, t), e, gs} == u : Fl.State})>>>>
 
-# u is where p is after one step more from s. w: how many frames more there were before
+# u is where p is after one step more from s. w: how many such frames there were before
 def Late(+st: Bls(), +ps: Pts(), +w: Nat, +s: Fl.State, +u: Fl.State) -> Data:
-  Sigma<&2, &2, Fl.State, +s2 => K.P2({Fl.State.step(O(st, ps), s) == Fl.Step.next{s2} : Fl.Step}, K.P2({1n+W(st, ps, H.State.frames(s2)) == w : Nat}, Same(st, ps, s2, u)))>
+  Sigma<&2, &2, Fl.State, +s2 => Sigma<&2, &2, Nat, +v => K.P2({Fl.State.step(O(st, ps), s) == Fl.Step.next{s2} : Fl.Step}, K.P2({w == 1n+v : Nat}, Same(st, ps, v, s2, u)))>>
 
-# a and b: what a step of p and one of the hoisted program give
+# a and b: what a step of p and one of the other run give. When p is wrong, the other can do anything
 def Rel(+st: Bls(), +ps: Pts(), +w: Nat, a: Fl.Step, b: Fl.Step) -> Data:
   match a b:
+    case Fl.Step.wrong{} _:
+      Unit
     case Fl.Step.next{+s} Fl.Step.next{+u}:
-      Either<&2, &2, K.P2({W(st, ps, H.State.frames(s)) == w : Nat}, Same(st, ps, s, u)), Late(st, ps, w, s, u)>
+      Either<&2, &2, Same(st, ps, w, s, u), Late(st, ps, w, s, u)>
     case Fl.Step.done{v} Fl.Step.done{u}:
       K.P2({v == u : Fl.Val}, {w == 0n : Nat})
     case Fl.Step.stuck{} Fl.Step.stuck{}:
       Unit
-    case Fl.Step.wrong{} Fl.Step.wrong{}:
-      Unit
     case _ _:
       Empty
 
-# the same for two steps of the hoisted program, after which it has one frame more
-def Twice(+st: Bls(), +ps: Pts(), +w: Nat, a: Fl.Step, b: Fl.Step) -> Data:
-  match a b:
-    case Fl.Step.next{+s} Fl.Step.next{+u}:
-      K.P2({W(st, ps, H.State.frames(s)) == 1n+w : Nat}, Same(st, ps, s, u))
-    case Fl.Step.wrong{} Fl.Step.wrong{}:
-      Unit
-    case _ _:
-      Empty
-
-def SR(+st: Bls(), +ps: Pts(), +fs: Frs(), a: Fl.Step, b: Fl.Step) -> Data:
-  Rel(st, ps, W(st, ps, fs), a, b)
+def SR(+st: Bls(), +ps: Pts(), +w: Nat, a: Fl.Step, b: Fl.Step) -> Data:
+  Rel(st, ps, w, a, b)
 
 # Within a block
 # --------------
 
-def go(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +c: Fl.Code, +e: Fl.Val, +fs: Frs(), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, fs, Fl.Step.next{Fl.State{c, e, fs}}, Fl.Step.next{Fl.State{C(c, t), e, X(st, ps, fs)}}):
-  Inl{({==}, (h, (all, (t, (gc, {==})))))}
+def go(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +c: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, ww, Fl.Step.next{Fl.State{c, e, fs}}, Fl.Step.next{Fl.State{C(c, t), e, gs}}):
+  Inl{(h, (all, (t, (gs, ((gc, sk), {==})))))}
 
-def ifs(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), z: Bool, +c: Fl.Code, +e: Fl.Val, +fs: Frs(), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, fs, Fl.Step.if(z, Fl.State{c, e, fs}), Fl.Step.if(z, Fl.State{C(c, t), e, X(st, ps, fs)})):
+def ifs(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), z: Bool, +c: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, ww, Fl.Step.if(z, Fl.State{c, e, fs}), Fl.Step.if(z, Fl.State{C(c, t), e, gs})):
   match z:
     case True{}:
-      go(st, ps, h, all, t, c, e, fs, gc)
+      go(st, ps, h, all, t, c, e, ww, fs, gs, sk, gc)
     case False{}:
       Unit{}
 
-def open(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +fs: Frs(), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, fs, Fl.Step.open(v, c, e, fs), Fl.Step.open(v, C(c, t), e, X(st, ps, fs))):
+def open(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, ww, Fl.Step.open(v, c, e, fs), Fl.Step.open(v, C(c, t), e, gs)):
   match v:
     case Fl.Val.lab{+k0}:
       Unit{}
@@ -142,33 +133,33 @@ def open(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: F
     case Fl.Val.nil{}:
       Unit{}
     case Fl.Val.con{+a0, +b0}:
-      go(st, ps, h, all, t, c, Fl.Val.snoc(Fl.Val.snoc(e, a0), b0), fs, gc)
+      go(st, ps, h, all, t, c, Fl.Val.snoc(Fl.Val.snoc(e, a0), b0), ww, fs, gs, sk, gc)
 
-def split(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), tw: Maybe<&2, Fl.Two>, +q: Bool, +c: Fl.Code, +e: Fl.Val, +fs: Frs(), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, fs, Fl.Step.split(q, tw, c, e, fs), Fl.Step.split(q, tw, C(c, t), e, X(st, ps, fs))):
+def split(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), tw: Maybe<&2, Fl.Two>, +q: Bool, +c: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, ww, Fl.Step.split(q, tw, c, e, fs), Fl.Step.split(q, tw, C(c, t), e, gs)):
   match tw:
     case None{}:
       Unit{}
     case Some{Fl.Two{+q1, +a, +b}}:
-      ifs(st, ps, h, all, t, Nt.Bool.is_eq(q, Cd.Quan.is_dead(q1)), c, Fl.Val.snoc(Fl.Val.snoc(e, a), b), fs, gc)
+      ifs(st, ps, h, all, t, Nt.Bool.is_eq(q, Cd.Quan.is_dead(q1)), c, Fl.Val.snoc(Fl.Val.snoc(e, a), b), ww, fs, gs, sk, gc)
 
-def unpair(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), tw: Maybe<&2, Fl.Two>, +c: Fl.Code, +e: Fl.Val, +fs: Frs(), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, fs, Fl.Step.unpair(tw, c, e, fs), Fl.Step.unpair(tw, C(c, t), e, X(st, ps, fs))):
+def unpair(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), tw: Maybe<&2, Fl.Two>, +c: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, ww, Fl.Step.unpair(tw, c, e, fs), Fl.Step.unpair(tw, C(c, t), e, gs)):
   match tw:
     case None{}:
       Unit{}
     case Some{Fl.Two{+q1, +a, +b}}:
-      go(st, ps, h, all, t, c, Fl.Val.snoc(Fl.Val.snoc(Fl.Val.snoc(e, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q1))}), a), b), fs, gc)
+      go(st, ps, h, all, t, c, Fl.Val.snoc(Fl.Val.snoc(Fl.Val.snoc(e, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q1))}), a), b), ww, fs, gs, sk, gc)
 
-def pick(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), z: Bool, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.pick(z, y, m, e, fs), Fl.Step.pick(z, C(y, t), C(m, t), e, X(st, ps, fs))):
+def pick(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), z: Bool, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.pick(z, y, m, e, fs), Fl.Step.pick(z, C(y, t), C(m, t), e, gs)):
   match z:
     case True{}:
-      go(st, ps, h, all, t, y, e, fs, gy)
+      go(st, ps, h, all, t, y, e, ww, fs, gs, sk, gy)
     case False{}:
-      go(st, ps, h, all, t, m, e, fs, gm)
+      go(st, ps, h, all, t, m, e, ww, fs, gs, sk, gm)
 
-def mat(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +k: List<&2, Word(8n)>, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.mat(v, k, y, m, e, fs), Fl.Step.mat(v, k, C(y, t), C(m, t), e, X(st, ps, fs))):
+def mat(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +k: List<&2, Word(8n)>, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.mat(v, k, y, m, e, fs), Fl.Step.mat(v, k, C(y, t), C(m, t), e, gs)):
   match v:
     case Fl.Val.lab{+k0}:
-      pick(st, ps, h, all, t, Sd.Name.is_eq(k0, k), y, m, e, fs, gy, gm)
+      pick(st, ps, h, all, t, Sd.Name.is_eq(k0, k), y, m, e, ww, fs, gs, sk, gy, gm)
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
@@ -194,14 +185,14 @@ def mat(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl
     case Fl.Val.con{+a0, +b0}:
       Unit{}
 
-def bind(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Vm(), +c: Fl.Code, +e: Fl.Val, +fs: Frs(), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, fs, Fl.Step.bind(v, c, e, fs), Fl.Step.bind(v, C(c, t), e, X(st, ps, fs))):
+def bind(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Vm(), +c: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, ww, Fl.Step.bind(v, c, e, fs), Fl.Step.bind(v, C(c, t), e, gs)):
   match v:
     case None{}:
       Unit{}
     case Some{+a}:
-      go(st, ps, h, all, t, c, Fl.Val.snoc(e, a), fs, gc)
+      go(st, ps, h, all, t, c, Fl.Val.snoc(e, a), ww, fs, gs, sk, gc)
 
-def more(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.more(v, y, m, e, fs), Fl.Step.more(v, C(y, t), C(m, t), e, X(st, ps, fs))):
+def more(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.more(v, y, m, e, fs), Fl.Step.more(v, C(y, t), C(m, t), e, gs)):
   match v:
     case Fl.Val.lab{+k0}:
       Unit{}
@@ -226,73 +217,73 @@ def more(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: F
     case Fl.Val.exp{+f0, +v0}:
       Unit{}
     case Fl.Val.nil{}:
-      go(st, ps, h, all, t, m, e, fs, gm)
+      go(st, ps, h, all, t, m, e, ww, fs, gs, sk, gm)
     case Fl.Val.con{+a0, +b0}:
-      go(st, ps, h, all, t, y, e, fs, gy)
+      go(st, ps, h, all, t, y, e, ww, fs, gs, sk, gy)
 
-def arm.hit(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), z: Bool, +vs: Fl.Val, +y: Fl.Code, +o: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +go1: Go(ps, h, all, t, o)) -> SR(st, ps, fs, Fl.Step.arm.hit(z, vs, y, o, e, fs), Fl.Step.arm.hit(z, vs, C(y, t), C(o, t), e, X(st, ps, fs))):
+def arm.hit(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), z: Bool, +vs: Fl.Val, +y: Fl.Code, +o: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +go1: Go(ps, h, all, t, o)) -> SR(st, ps, ww, Fl.Step.arm.hit(z, vs, y, o, e, fs), Fl.Step.arm.hit(z, vs, C(y, t), C(o, t), e, gs)):
   match z:
     case True{}:
-      go(st, ps, h, all, t, y, Fl.Val.append(e, vs), fs, gy)
+      go(st, ps, h, all, t, y, Fl.Val.append(e, vs), ww, fs, gs, sk, gy)
     case False{}:
-      go(st, ps, h, all, t, o, e, fs, go1)
+      go(st, ps, h, all, t, o, e, ww, fs, gs, sk, go1)
 
-def arm.if(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), z: Bool, +n: Nat, +vs: Fl.Val, +y: Fl.Code, +o: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +go1: Go(ps, h, all, t, o), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.arm.if(z, n, vs, y, o, m, e, fs), Fl.Step.arm.if(z, n, vs, C(y, t), C(o, t), C(m, t), e, X(st, ps, fs))):
+def arm.if(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), z: Bool, +n: Nat, +vs: Fl.Val, +y: Fl.Code, +o: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +go1: Go(ps, h, all, t, o), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.arm.if(z, n, vs, y, o, m, e, fs), Fl.Step.arm.if(z, n, vs, C(y, t), C(o, t), C(m, t), e, gs)):
   match z:
     case True{}:
-      arm.hit(st, ps, h, all, t, Nat.is_eq(n, Fl.Val.length(vs)), vs, y, o, e, fs, gy, go1)
+      arm.hit(st, ps, h, all, t, Nat.is_eq(n, Fl.Val.length(vs)), vs, y, o, e, ww, fs, gs, sk, gy, go1)
     case False{}:
-      go(st, ps, h, all, t, m, e, fs, gm)
+      go(st, ps, h, all, t, m, e, ww, fs, gs, sk, gm)
 
-def arm.of(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Maybe<&2, Fl.View>, +k: List<&2, Word(8n)>, +n: Nat, +y: Fl.Code, +o: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +go1: Go(ps, h, all, t, o), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.arm.of(v, k, n, y, o, m, e, fs), Fl.Step.arm.of(v, k, n, C(y, t), C(o, t), C(m, t), e, X(st, ps, fs))):
+def arm.of(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Maybe<&2, Fl.View>, +k: List<&2, Word(8n)>, +n: Nat, +y: Fl.Code, +o: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +go1: Go(ps, h, all, t, o), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.arm.of(v, k, n, y, o, m, e, fs), Fl.Step.arm.of(v, k, n, C(y, t), C(o, t), C(m, t), e, gs)):
   match v:
     case None{}:
       Unit{}
     case Some{Fl.View{+j, +vs}}:
-      arm.if(st, ps, h, all, t, Sd.Name.is_eq(j, k), n, vs, y, o, m, e, fs, gy, go1, gm)
+      arm.if(st, ps, h, all, t, Sd.Name.is_eq(j, k), n, vs, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
 
-def arm(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +y: Fl.Code, +o: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +go1: Go(ps, h, all, t, o), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.arm(v, k, n, y, o, m, e, fs), Fl.Step.arm(v, k, n, C(y, t), C(o, t), C(m, t), e, X(st, ps, fs))):
+def arm(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +y: Fl.Code, +o: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +go1: Go(ps, h, all, t, o), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.arm(v, k, n, y, o, m, e, fs), Fl.Step.arm(v, k, n, C(y, t), C(o, t), C(m, t), e, gs)):
   match v:
     case Fl.Val.lab{+k0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.lab{k0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.lab{k0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.rfl{}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.rfl{}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.rfl{}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.opq{}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.opq{}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.opq{}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.tup{+q0, +a0, +b0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.tup{q0, a0, b0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.tup{q0, a0, b0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.ctor{+k0, +v0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.ctor{k0, v0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.ctor{k0, v0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.nat{+n0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.nat{n0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.nat{n0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.u32{+x0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.u32{x0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.u32{x0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.word{+n0, +w0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.word{n0, w0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.word{n0, w0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.odd{+k0}:
-      pick(st, ps, h, all, t, Sd.Name.is_eq(k0, k), o, m, e, fs, go1, gm)
+      pick(st, ps, h, all, t, Sd.Name.is_eq(k0, k), o, m, e, ww, fs, gs, sk, go1, gm)
     case Fl.Val.fun{+f0, +v0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.fun{f0, v0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.fun{f0, v0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.exp{+f0, +v0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.exp{f0, v0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.exp{f0, v0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.nil{}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.nil{}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.nil{}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
     case Fl.Val.con{+a0, +b0}:
-      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.con{a0, b0}), k, n, y, o, m, e, fs, gy, go1, gm)
+      arm.of(st, ps, h, all, t, Fl.Val.view(Fl.Val.con{a0, b0}), k, n, y, o, m, e, ww, fs, gs, sk, gy, go1, gm)
 
-def test(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Maybe<&2, Bool>, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.test(v, y, m, e, fs), Fl.Step.test(v, C(y, t), C(m, t), e, X(st, ps, fs))):
+def test(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Maybe<&2, Bool>, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.test(v, y, m, e, fs), Fl.Step.test(v, C(y, t), C(m, t), e, gs)):
   match v:
     case None{}:
       Unit{}
     case Some{+b}:
-      pick(st, ps, h, all, t, b, y, m, e, fs, gy, gm)
+      pick(st, ps, h, all, t, b, y, m, e, ww, fs, gs, sk, gy, gm)
 
-def rfl(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +fs: Frs(), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, fs, Fl.Step.rfl(v, Fl.State{c, e, fs}), Fl.Step.rfl(v, Fl.State{C(c, t), e, X(st, ps, fs)})):
+def rfl(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, ww, Fl.Step.rfl(v, Fl.State{c, e, fs}), Fl.Step.rfl(v, Fl.State{C(c, t), e, gs})):
   match v:
     case Fl.Val.lab{+k0}:
       Unit{}
     case Fl.Val.rfl{}:
-      go(st, ps, h, all, t, c, e, fs, gc)
+      go(st, ps, h, all, t, c, e, ww, fs, gs, sk, gc)
     case Fl.Val.opq{}:
       Unit{}
     case Fl.Val.tup{+q0, +a0, +b0}:
@@ -316,28 +307,28 @@ def rfl(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Fl
     case Fl.Val.con{+a0, +b0}:
       Unit{}
 
-def found(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Vm(), +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.found(v, y, m, e, fs), Fl.Step.found(v, C(y, t), C(m, t), e, X(st, ps, fs))):
+def found(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Vm(), +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.found(v, y, m, e, fs), Fl.Step.found(v, C(y, t), C(m, t), e, gs)):
   match v:
     case None{}:
-      go(st, ps, h, all, t, m, e, fs, gm)
+      go(st, ps, h, all, t, m, e, ww, fs, gs, sk, gm)
     case Some{+a}:
-      go(st, ps, h, all, t, y, Fl.Val.snoc(e, a), fs, gy)
+      go(st, ps, h, all, t, y, Fl.Val.snoc(e, a), ww, fs, gs, sk, gy)
 
-def array(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Maybe<&2, Vm()>, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Frs(), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, fs, Fl.Step.array(v, y, m, e, fs), Fl.Step.array(v, C(y, t), C(m, t), e, X(st, ps, fs))):
+def array(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), v: Maybe<&2, Vm()>, +y: Fl.Code, +m: Fl.Code, +e: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gy: Go(ps, h, all, t, y), +gm: Go(ps, h, all, t, m)) -> SR(st, ps, ww, Fl.Step.array(v, y, m, e, fs), Fl.Step.array(v, C(y, t), C(m, t), e, gs)):
   match v:
     case None{}:
       Unit{}
     case Some{+a}:
-      found(st, ps, h, all, t, a, y, m, e, fs, gy, gm)
+      found(st, ps, h, all, t, a, y, m, e, ww, fs, gs, sk, gy, gm)
 
-def with(v: Vm(), +st: Bls(), +ps: Pts(), +fs: Frs(), -f: Fl.Val -> Fl.Step, -g: Fl.Val -> Fl.Step, k: @+a: Fl.Val -> SR(st, ps, fs, f(a), g(a))) -> SR(st, ps, fs, Fl.Step.with(v, f), Fl.Step.with(v, g)):
+def with(v: Vm(), +st: Bls(), +ps: Pts(), +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), -f: Fl.Val -> Fl.Step, -g: Fl.Val -> Fl.Step, k: @+a: Fl.Val -> SR(st, ps, ww, f(a), g(a))) -> SR(st, ps, ww, Fl.Step.with(v, f), Fl.Step.with(v, g)):
   match v:
     case None{}:
       Unit{}
     case Some{+a}:
       k(a)
 
-def with2(v: Vm(), w: Vm(), +st: Bls(), +ps: Pts(), +fs: Frs(), -f: Fl.Val -> Fl.Val -> Fl.Step, -g: Fl.Val -> Fl.Val -> Fl.Step, k: @+a: Fl.Val -> @+b: Fl.Val -> SR(st, ps, fs, f(a, b), g(a, b))) -> SR(st, ps, fs, Fl.Step.with2(v, w, f), Fl.Step.with2(v, w, g)):
+def with2(v: Vm(), w: Vm(), +st: Bls(), +ps: Pts(), +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), -f: Fl.Val -> Fl.Val -> Fl.Step, -g: Fl.Val -> Fl.Val -> Fl.Step, k: @+a: Fl.Val -> @+b: Fl.Val -> SR(st, ps, ww, f(a, b), g(a, b))) -> SR(st, ps, ww, Fl.Step.with2(v, w, f), Fl.Step.with2(v, w, g)):
   match v w:
     case Some{+a} Some{+b}:
       k(a, b)
@@ -348,7 +339,7 @@ def with2(v: Vm(), w: Vm(), +st: Bls(), +ps: Pts(), +fs: Frs(), -f: Fl.Val -> Fl
     case None{} None{}:
       Unit{}
 
-def fine(z: Bool, +st: Bls(), +ps: Pts(), +fs: Frs(), +s: Fl.State, +u: Fl.State, k: SR(st, ps, fs, Fl.State.step.of(O(st, ps), s), Fl.State.step.of(N(st, ps), u))) -> SR(st, ps, fs, Fl.State.step.if(z, O(st, ps), s), Fl.State.step.if(z, N(st, ps), u)):
+def fine(z: Bool, +st: Bls(), +ps: Pts(), +ch: Bool, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +s: Fl.State, +u: Fl.State, k: SR(st, ps, ww, Fl.State.step.of(O(st, ps), s), Fl.State.step.of(N(st, ps, ch), u))) -> SR(st, ps, ww, Fl.State.step.if(z, O(st, ps), s), Fl.State.step.if(z, N(st, ps, ch), u)):
   match z:
     case True{}:
       k
@@ -364,30 +355,20 @@ def Good(+st: Bls(), +ps: Pts()) -> Data:
 def named(+st: Bls(), +ps: Pts(), good: Good(st, ps)) -> Tr(Fs.Parts.are_named(ps)):
   Jb.ok.parts(st, ps, O(st, ps), K.p2.fst(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})), good))
 
-def entered(+st: Bls(), +ps: Pts(), good: Good(st, ps), +f: Nt.Fn) -> E.Entered(ps, f, Fl.Block.find(O(st, ps), f), Fl.Block.find(N(st, ps), f)):
-  (a, b) = good
-  E.entered(st, ps, a, b, f)
+def framed(+st: Bls(), +ps: Pts(), good: Good(st, ps)) -> Tr(H.Parts.are_framed(ps)):
+  K.and.r(H.Blocks.are_framed(st, Nt.Home.rt{}, st), H.Parts.are_framed(ps), K.p2.snd(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})), good))
 
-def start(z: Bool, +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +c: Fl.Code, +vs: Fl.Val, +fs: Frs(), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, fs, Fl.Step.start(z, c, vs, fs), Fl.Step.start(z, C(c, t), vs, X(st, ps, fs))):
+def entered(+st: Bls(), +ps: Pts(), +good: Good(st, ps), +ch: Bool, +f: Nt.Fn) -> E.Entered(ps, Fl.Block.find(O(st, ps), f), Fl.Block.find(N(st, ps, ch), f)):
+  F.entered(ch, st, ps, f, named(st, ps, good), framed(st, ps, good))
+
+def start(z: Bool, +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +c: Fl.Code, +vs: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +gc: Go(ps, h, all, t, c)) -> SR(st, ps, ww, Fl.Step.start(z, c, vs, fs), Fl.Step.start(z, C(c, t), vs, gs)):
   match z:
     case True{}:
-      go(st, ps, h, all, t, c, vs, fs, gc)
+      go(st, ps, h, all, t, c, vs, ww, fs, gs, sk, gc)
     case False{}:
       Unit{}
 
-# a way that is not that of a frame
-def Way.other(w: Fl.Way) -> Bool:
-  match w:
-    case Fl.Way.frame{}:
-      False{}
-    case Fl.Way.run{}:
-      True{}
-    case Fl.Way.fun{_}:
-      True{}
-    case Fl.Way.exp{}:
-      True{}
-
-def enter.still(+st: Bls(), +ps: Pts(), +f: Nt.Fn, +a: Fl.Block, +b: Fl.Block, +w: Fl.Way, +vs: Fl.Val, +fs: Frs(), r: E.Still(ps, f, a, b)) -> SR(st, ps, fs, Fl.Step.enter(Some{a}, w, vs, fs), Fl.Step.enter(Some{b}, w, vs, X(st, ps, fs))):
+def enter.still(+st: Bls(), +ps: Pts(), +a: Fl.Block, +b: Fl.Block, +w: Fl.Way, +vs: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), r: E.Still(ps, a, b)) -> SR(st, ps, ww, Fl.Step.enter(Some{a}, w, vs, fs), Fl.Step.enter(Some{b}, w, vs, gs)):
   (+f1, r1) = r
   (+w1, r2) = r1
   (+n, r3) = r2
@@ -396,56 +377,22 @@ def enter.still(+st: Bls(), +ps: Pts(), +f: Nt.Fn, +a: Fl.Block, +b: Fl.Block, +
   (+all, r6) = r5
   (+t, r7) = r6
   (gc, r8) = r7
-  (_, r9) = r8
-  (ea, eb) = r9
-  %Equal.sym(Fl.Block, a, Fl.Block{f1, w1, n, c}, ea) : SR(st, ps, fs, Fl.Step.enter(Some{_}, w, vs, fs), Fl.Step.enter(Some{b}, w, vs, X(st, ps, fs)))
-  %Equal.sym(Fl.Block, b, Fl.Block{f1, w1, n, C(c, t)}, eb) : SR(st, ps, fs, Fl.Step.enter(Some{Fl.Block{f1, w1, n, c}}, w, vs, fs), Fl.Step.enter(Some{_}, w, vs, X(st, ps, fs)))
-  start(Fl.Way.is_eq(w1, w) && Nat.is_eq(n, Fl.Val.length(vs)), st, ps, h, all, t, c, vs, fs, gc)
+  (ea, eb) = r8
+  %Equal.sym(Fl.Block, a, Fl.Block{f1, w1, n, c}, ea) : SR(st, ps, ww, Fl.Step.enter(Some{_}, w, vs, fs), Fl.Step.enter(Some{b}, w, vs, gs))
+  %Equal.sym(Fl.Block, b, Fl.Block{f1, w1, n, C(c, t)}, eb) : SR(st, ps, ww, Fl.Step.enter(Some{Fl.Block{f1, w1, n, c}}, w, vs, fs), Fl.Step.enter(Some{_}, w, vs, gs))
+  start(Fl.Way.is_eq(w1, w) && Nat.is_eq(n, Fl.Val.length(vs)), st, ps, h, all, t, c, vs, ww, fs, gs, sk, gc)
 
-def wrong.way(w: Fl.Way, +n: Nat, +vs: Fl.Val, +c: Fl.Code, +fs: Frs(), +f: Nt.Fn, o: Tr(Way.other(w))) -> {Fl.Step.enter(Some{Fl.Block{f, Fl.Way.frame{}, n, c}}, w, vs, fs) == Fl.Step.wrong{} : Fl.Step}:
-  match w:
-    case Fl.Way.frame{}:
-      K.ff({Fl.Step.enter(Some{Fl.Block{f, Fl.Way.frame{}, n, c}}, Fl.Way.frame{}, vs, fs) == Fl.Step.wrong{} : Fl.Step}, o)
-    case Fl.Way.run{}:
-      {==}
-    case Fl.Way.fun{_}:
-      {==}
-    case Fl.Way.exp{}:
-      {==}
-
-def enter.early(+st: Bls(), +ps: Pts(), +f: Nt.Fn, +a: Fl.Block, +b: Fl.Block, +w: Fl.Way, +vs: Fl.Val, +fs: Frs(), +o: Tr(Way.other(w)), r: E.Early(ps, f, a, b)) -> SR(st, ps, fs, Fl.Step.enter(Some{a}, w, vs, fs), Fl.Step.enter(Some{b}, w, vs, X(st, ps, fs))):
-  (+g, r1) = r
-  (+as, r2) = r1
-  (+n, r3) = r2
-  (+c, r4) = r3
-  (+h, r5) = r4
-  (+all, r6) = r5
-  (+t, r7) = r6
-  (_, r8) = r7
-  (_, r9) = r8
-  (_, r10) = r9
-  (ea, eb) = r10
-  %Equal.sym(Fl.Block, a, Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}, ea) : SR(st, ps, fs, Fl.Step.enter(Some{_}, w, vs, fs), Fl.Step.enter(Some{b}, w, vs, X(st, ps, fs)))
-  %Equal.sym(Fl.Block, b, Fl.Block{f, Fl.Way.frame{}, n, C(c, t)}, eb) : SR(st, ps, fs, Fl.Step.enter(Some{Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}}, w, vs, fs), Fl.Step.enter(Some{_}, w, vs, X(st, ps, fs)))
-  %Equal.sym(Fl.Step, Fl.Step.enter(Some{Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}}, w, vs, fs), Fl.Step.wrong{}, wrong.way(w, n, vs, Fl.Code.push{g, as, c}, fs, f, o)) : SR(st, ps, fs, _, Fl.Step.enter(Some{Fl.Block{f, Fl.Way.frame{}, n, C(c, t)}}, w, vs, X(st, ps, fs)))
-  %Equal.sym(Fl.Step, Fl.Step.enter(Some{Fl.Block{f, Fl.Way.frame{}, n, C(c, t)}}, w, vs, X(st, ps, fs)), Fl.Step.wrong{}, wrong.way(w, n, vs, C(c, t), X(st, ps, fs), f, o)) : SR(st, ps, fs, Fl.Step.wrong{}, _)
-  Unit{}
-
-def enter.of(a: May(), b: May(), +st: Bls(), +ps: Pts(), +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +fs: Frs(), +o: Tr(Way.other(w)), r: E.Entered(ps, f, a, b)) -> SR(st, ps, fs, Fl.Step.enter(a, w, vs, fs), Fl.Step.enter(b, w, vs, X(st, ps, fs))):
+def enter.of(a: May(), b: May(), +st: Bls(), +ps: Pts(), +w: Fl.Way, +vs: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), r: E.Entered(ps, a, b)) -> SR(st, ps, ww, Fl.Step.enter(a, w, vs, fs), Fl.Step.enter(b, w, vs, gs)):
   match a b r:
-    case None{} None{} _:
+    case None{} _ _:
       Unit{}
-    case Some{+x} Some{+y} Inl{z}:
-      enter.still(st, ps, f, x, y, w, vs, fs, z)
-    case Some{+x} Some{+y} Inr{z}:
-      enter.early(st, ps, f, x, y, w, vs, fs, o, z)
-    case None{} Some{+y} z:
-      Empty.absurd(SR(st, ps, fs, Fl.Step.enter(None{}, w, vs, fs), Fl.Step.enter(Some{y}, w, vs, X(st, ps, fs))), z)
+    case Some{+x} Some{+y} z:
+      enter.still(st, ps, x, y, w, vs, ww, fs, gs, sk, z)
     case Some{+x} None{} z:
-      Empty.absurd(SR(st, ps, fs, Fl.Step.enter(Some{x}, w, vs, fs), Fl.Step.enter(None{}, w, vs, X(st, ps, fs))), z)
+      Empty.absurd(SR(st, ps, ww, Fl.Step.enter(Some{x}, w, vs, fs), Fl.Step.enter(None{}, w, vs, gs)), z)
 
-def enter(+st: Bls(), +ps: Pts(), +good: Good(st, ps), +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +fs: Frs(), +o: Tr(Way.other(w))) -> SR(st, ps, fs, Fl.Step.enter(Fl.Block.find(O(st, ps), f), w, vs, fs), Fl.Step.enter(Fl.Block.find(N(st, ps), f), w, vs, X(st, ps, fs))):
-  enter.of(Fl.Block.find(O(st, ps), f), Fl.Block.find(N(st, ps), f), st, ps, f, w, vs, fs, o, entered(st, ps, good, f))
+def enter(+st: Bls(), +ps: Pts(), +good: Good(st, ps), +ch: Bool, +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs)) -> SR(st, ps, ww, Fl.Step.enter(Fl.Block.find(O(st, ps), f), w, vs, fs), Fl.Step.enter(Fl.Block.find(N(st, ps, ch), f), w, vs, gs)):
+  enter.of(Fl.Block.find(O(st, ps), f), Fl.Block.find(N(st, ps, ch), f), st, ps, w, vs, ww, fs, gs, sk, entered(st, ps, good, ch, f))
 
 # The values of a frame before it waits
 # -------------------------------------
@@ -516,7 +463,7 @@ def alike.of(-x: Fl.Val, -y: Fl.Val, +vs: Fl.Val, +p: Nat, h: Has(Fl.Val.at(vs, 
   (+r, +e) = h
   (r, (e, e))
 
-def alike(a: Fl.Atom, +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +e: Tr(Gb.Atom.is_early(a)), +b: Tr(H.Atom.is_below(a, 1n+Fl.Val.length(vs)))) -> Alike(x, y, vs, a):
+def alike(a: Fl.Atom, +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +e: Tr(H.Atom.is_early(a)), +b: Tr(H.Atom.is_below(a, 1n+Fl.Val.length(vs)))) -> Alike(x, y, vs, a):
   match a:
     case Fl.Atom.imm{+v}:
       (v, ({==}, {==}))
@@ -540,11 +487,10 @@ def alikes.con(+x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +a: Fl.Atom, +as: E.Atoms(),
   (d1, d2) = q1
   (Fl.Val.con{r, q}, (vals.con(Fl.Atom.val(Fl.Val.con{x, vs}, a), Fl.Atom.vals(Fl.Val.con{x, vs}, as), r, q, e1, d1), vals.con(Fl.Atom.val(Fl.Val.con{y, vs}, a), Fl.Atom.vals(Fl.Val.con{y, vs}, as), r, q, e2, d2)))
 
-def alikes(as: E.Atoms(), +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +e: Tr(Gb.Atoms.are_early(as)), +b: Tr(H.Atoms.are_below(as, 1n+Fl.Val.length(vs)))) -> Alikes(x, y, vs, as):
+def alikes(as: E.Atoms(), +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +e: Tr(H.Atoms.are_early(as)), +b: Tr(H.Atoms.are_below(as, 1n+Fl.Val.length(vs)))) -> Alikes(x, y, vs, as):
   match as:
     case Nil{}:
       (Fl.Val.nil{}, ({==}, {==}))
     case Con{+a, +rest}:
       +n = {1n+Fl.Val.length(vs) : Nat}
-      alikes.con(x, y, vs, a, rest, alike(a, x, y, vs, K.and.l(Gb.Atom.is_early(a), Gb.Atoms.are_early(rest), e), K.and.l(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b)),
-        alikes(rest, x, y, vs, K.and.r(Gb.Atom.is_early(a), Gb.Atoms.are_early(rest), e), K.and.r(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b)))
+      alikes.con(x, y, vs, a, rest, alike(a, x, y, vs, K.and.l(H.Atom.is_early(a), H.Atoms.are_early(rest), e), K.and.l(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b)), alikes(rest, x, y, vs, K.and.r(H.Atom.is_early(a), H.Atoms.are_early(rest), e), K.and.r(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b)))

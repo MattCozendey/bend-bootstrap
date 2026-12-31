@@ -1,0 +1,143 @@
+# roles: Main.step.law of steps.bend
+# ==================================
+#
+# A step of a main, for both targets, in the memory of WASM, with no premise. The laws of the stretches come with their own numbers of steps: bk for a call of the program, ct for a cut. Big is one number for all.
+
+import Base
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Runtime/program.bend as Rup
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
+import ../../../../Shared/proofs/kit.bend as K
+import ../../target.bend as T
+import ../../../Pair/body.bend as B
+import ../../../Pair/role.bend as Ro
+import ../../../Wasm/tuning.bend as Tune
+import ../../../Spirv/tuning.bend as Tus
+import ../../../../Compiler/shared.bend as Cfg
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ./talk_held.bend as Th
+import ../main.bend as Ma
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ./state.bend as Sa
+import ./steps.bend as Sp
+import ./next_later.bend as Nl
+import ./main_wrap.bend as Wr
+import ./offer_right.bend as Or
+import ./done_law.bend as Dn
+import ./main_end_spec.bend as Me
+import ./main_far.bend as Fa
+import ./main_paid.bend as Pd
+import ./main_pulse.bend as Pu
+import ./main_chain.bend as Ch
+import ./main_step.bend as Mt
+import ./ends_law.bend as El
+import ./cut_step.bend as Cs
+import ./cut_done.bend as Cd
+import ./main_block.bend as Mb
+import ./main_block_done.bend as Md
+import ./enter_main.bend as Em
+import ./run_safe.bend as Rs
+import ./live_laws.bend as Ll
+
+# One bound for all stretches
+# ---------------------------
+
+def Big(~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat) -> Sa.Role -> Nat:
+  +r => Nat.add(bk(r), Nat.add(ct(r), Nat.add(Wr.Act.count(r), Nat.add(Wr.Join.count(r), Or.Offer.count(r)))))
+
+def in.one(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +e: Nat) -> Gc.Le(a, Nat.add(a, Nat.add(b, Nat.add(c, Nat.add(d, e))))):
+  K.le.add(a, Nat.add(b, Nat.add(c, Nat.add(d, e))))
+
+def in.two(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +e: Nat) -> Gc.Le(b, Nat.add(a, Nat.add(b, Nat.add(c, Nat.add(d, e))))):
+  L.lin([a, b, c, d, e], L.V{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}}, [], Unit{}, {==})
+
+def in.three(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +e: Nat) -> Gc.Le(c, Nat.add(a, Nat.add(b, Nat.add(c, Nat.add(d, e))))):
+  L.lin([a, b, c, d, e], L.V{2n}, L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}}, [], Unit{}, {==})
+
+def in.four(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +e: Nat) -> Gc.Le(d, Nat.add(a, Nat.add(b, Nat.add(c, Nat.add(d, e))))):
+  L.lin([a, b, c, d, e], L.V{3n}, L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}}, [], Unit{}, {==})
+
+def in.five(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +e: Nat) -> Gc.Le(e, Nat.add(a, Nat.add(b, Nat.add(c, Nat.add(d, e))))):
+  L.lin([a, b, c, d, e], L.V{4n}, L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}}, [], Unit{}, {==})
+
+def offers.up(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Sp.Far, +b: Nat, +c: Nat, +n: Nat, +e: Nt.Res, +up: Gc.Le(b, c), h: Sp.Main.offers(names, r, run, t, a, b, n, e)) -> Sp.Main.offers(names, r, run, t, a, c, n, e):
+  (+p, (+d, (+f, (+rs, (+path, (+j, (+o, (+ls, (+g, (+m, (+k, (+ee, (+len, (+fu, more)))))))))))))) = h
+  (p, (d, (f, (rs, (path, (j, (o, (ls, (g, (m, (k, (ee, (len, (Nl.fuel(b, c, 0n, n, m, up, fu), more))))))))))))))
+
+def both.up(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Sp.Far, +b: Nat, +c: Nat, +n: Nat, +e: Nt.Res, +up: Gc.Le(b, c), h: Either<Sp.Main.next(names, r, run, t, a, b, n, e), Sp.Main.offers(names, r, run, t, a, b, n, e)>) -> Either<Sp.Main.next(names, r, run, t, a, c, n, e), Sp.Main.offers(names, r, run, t, a, c, n, e)>:
+  match h:
+    case Inl{x}: Inl{Nl.later(names, r, run, t, a, b, c, 0n, n, e, up, x)}
+    case Inr{x}: Inr{offers.up(names, r, run, t, a, b, c, n, e, up, x)}
+
+# The laws with that bound
+# ------------------------
+
+def block(~memory: Rt.Layout, ~limits: Cfg.Limits, ~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat, law_: Sp.Main.block.law(~memory, ~limits, ~bk)) -> Sp.Main.block.law(~memory, ~limits, ~Big(~bk, ~ct)):
+  +src => +max => +names => +r => +run => of => +t => +p => +c => +rs => +own => +o => +ws => +h => runs => mr => +n =>
+    both.up(names, r, run, t, Sp.Runs.far(p, c, rs), bk(r), Big(~bk, ~ct)(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)), in.one(bk(r), ct(r), Wr.Act.count(r), Wr.Join.count(r), Or.Offer.count(r)), law_(src)(max)(names)(r)(run)(of)(t)(p)(c)(rs)(own)(o)(ws)(h)(runs)(mr)(n))
+
+def cut(~memory: Rt.Layout, ~limits: Cfg.Limits, ~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat, law_: Sp.Cut.law(~memory, ~limits, ~ct)) -> Sp.Cut.law(~memory, ~limits, ~Big(~bk, ~ct)):
+  +src => +max => +names => +r => +run => of => +t => +p => +v => +y => +f => +j => +rs => +o => +ws => +h => runs => mr => +n =>
+    Nl.later(names, r, run, t, Sp.Cuts.far(p), ct(r), Big(~bk, ~ct)(r), 0n, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)), in.two(bk(r), ct(r), Wr.Act.count(r), Wr.Join.count(r), Or.Offer.count(r)), law_(src)(max)(names)(r)(run)(of)(t)(p)(v)(y)(f)(j)(rs)(o)(ws)(h)(runs)(mr)(n))
+
+def act(~memory: Rt.Layout, ~limits: Cfg.Limits, ~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat, law_: Sp.Act.law(~memory, ~limits, ~(r => Wr.Act.count(r)))) -> Sp.Act.law(~memory, ~limits, ~Big(~bk, ~ct)):
+  +src => +max => +names => +r => +run => of => +t => +p => +s => +rs => +i => +h => +k => acts => mr => +n =>
+    Nl.later(names, r, run, t, Sp.Rests.far(p, s), Wr.Act.count(r), Big(~bk, ~ct)(r), 0n, n, Sp.Role.call(r, b => Ma.Code.act(b), n, Nil{}, k), in.three(bk(r), ct(r), Wr.Act.count(r), Wr.Join.count(r), Or.Offer.count(r)), law_(src)(max)(names)(r)(run)(of)(t)(p)(s)(rs)(i)(h)(k)(acts)(mr)(n))
+
+def join(~memory: Rt.Layout, ~limits: Cfg.Limits, ~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat, law_: Sp.Join.law(~memory, ~limits, ~(r => Wr.Join.count(r)))) -> Sp.Join.law(~memory, ~limits, ~Big(~bk, ~ct)):
+  +src => +max => +names => +r => +run => of => +t => +p => +v => +f => +j => +rs => +o => +ws => +h => runs => mr => +n =>
+    Nl.later(names, r, run, t, Sp.Runs.far(p, Sa.Now.give{v}, Con{Sa.Row{f, Some{j}}, rs}), Wr.Join.count(r), Big(~bk, ~ct)(r), 0n, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)), in.four(bk(r), ct(r), Wr.Act.count(r), Wr.Join.count(r), Or.Offer.count(r)), law_(src)(max)(names)(r)(run)(of)(t)(p)(v)(f)(j)(rs)(o)(ws)(h)(runs)(mr)(n))
+
+def offer(~memory: Rt.Layout, ~limits: Cfg.Limits, ~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat, law_: Sp.Offer.law(~memory, ~limits, ~(r => Or.Offer.count(r)))) -> Sp.Offer.law(~memory, ~limits, ~Big(~bk, ~ct)):
+  +src => +max => +names => +r => +run => of => +t => +p => +d => +f => +rs => +path => +j => +o => +ls => +h => +k => +len => at => mr => +n =>
+    Nl.later(names, r, run, t, Sp.Offers.far(p), Or.Offer.count(r), Big(~bk, ~ct)(r), 0n, n, Sp.Offer.run(run, r, k, n, ls, h), in.five(bk(r), ct(r), Wr.Act.count(r), Wr.Join.count(r), Or.Offer.count(r)), law_(src)(max)(names)(r)(run)(of)(t)(p)(d)(f)(rs)(path)(j)(o)(ls)(h)(k)(len)(at)(mr)(n))
+
+# the laws of a stretch, with that bound
+def laws(~memory: Rt.Layout, ~limits: Cfg.Limits, ~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat, b: Sp.Main.block.law(~memory, ~limits, ~bk), c: Sp.Cut.law(~memory, ~limits, ~ct), o: Sp.Offer.law(~memory, ~limits, ~(r => Or.Offer.count(r))),
+  j: Sp.Join.law(~memory, ~limits, ~(r => Wr.Join.count(r))), d: Sp.Done.law(~memory, ~limits)) -> Ch.Laws(~memory, ~limits, ~Big(~bk, ~ct)):
+  (block(~memory, ~limits, ~bk, ~ct, b), (cut(~memory, ~limits, ~bk, ~ct, c), (offer(~memory, ~limits, ~bk, ~ct, o), (join(~memory, ~limits, ~bk, ~ct, j), d))))
+
+def Most(r: Sa.Role) -> Nat:
+  Pu.Most(Me.Role.max(r))
+
+# THE STEPS OF A MAIN for a row of long bytes, when each turn of the run ends in z steps of Flow
+def Steps(~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat) -> Sa.Role -> Ro.Run -> Nat -> Nat -> Nat:
+  Pd.Steps(~Mt.Row(~(r => Em.Steps(r))), ~Big(~bk, ~ct))
+
+# The law
+# -------
+
+# with the numbers of the laws that are proven
+def Bound() -> Sa.Role -> Nat:
+  Big(~(r => Mb.Most(r)), ~(r => Cs.Big(r)))
+
+def Enough() -> Sa.Role -> Ro.Run -> Nat -> Nat -> Nat:
+  Steps(~(r => Mb.Most(r)), ~(r => Cs.Big(r)))
+
+# the laws of n stretches
+def many(n: Nat) -> Ch.Many(~Tune.layout(), ~Tune.limits(), ~Bound(), n):
+  match n:
+    case 0n: Unit{}
+    case 1n+m: (laws(~Tune.layout(), ~Tune.limits(), ~(r => Mb.Most(r)), ~(r => Cs.Big(r)), Md.wasm(), Cd.wasm(), Or.wasm(Ll.wasm.kinds(), Rs.wasm()), Wr.join.wasm(), Dn.done.wasm()), many(m))
+
+def paid.step(+src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~Tune.layout(), ~Tune.limits(), src, max, names, r, run), +t: Ro.Talk, +u: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State, before: Sp.Main.before(~Tune.layout(), r, run, t, p, s, rs, st), mr: Th.Mines.right(run, Sa.Rows.mines(rs)),
+  +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, +hear: {Ro.Says.hear(ss, True{}, names, t) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, hold: Ro.Claims.hold(run, cl), +due: Ro.Due, +f: Nat,
+  h: Hp.Ex(Maybe<&2, Nat>, y => Gc.And(Fa.Known(y, run), Gc.And(Pd.Enough(~Mt.Row(~(x => Em.Steps(x))), ~Bound(), y, due, r, run, Ro.size(Ro.Says.bytes(ss)), f), Pd.Fits(due, Most(r)))))) ->
+  Pu.Right(~Tune.layout(), names, r, run, u, Sp.Rests.far(p, s), due, Mt.Prog(~Tune.layout(), src), st, Nt.Program.turn(f, Mt.Prog(~Tune.layout(), src), Ro.Says.bytes(ss), st)):
+  match h:
+    case Tuple{+y, Tuple{+kn, Tuple{+enough, +fits}}}:
+      Mt.step(~Tune.layout(), ~Tune.limits(), ~Bound(), ~(x => Em.Steps(x)), Em.wasm(), act(~Tune.layout(), ~Tune.limits(), ~(r => Mb.Most(r)), ~(r => Cs.Big(r)), Wr.act.wasm()), +m => many(m), Rs.wasm(), src, max, names, r, run, of, t, u, p, s, rs, st, before, mr, ss, cl, hear, hold, due, y, kn, f, enough, fits)
+
+def turns() -> Pd.Turns.law(~Tune.limits(), ~El.bound(~Tune.limits())):
+  +q => +p => +i => +rs => +good => +ns => +tr => +gives => El.run(~Tune.limits(), q, p, i, rs, good, ns, tr, gives)
+
+# FACT: Main.step.law
+def step.law() -> Sp.Main.step.law(~Tune.layout(), ~Tune.limits(), ~El.bound(~Tune.limits()), ~Enough(), ~Most):
+  +src => +max => +names => +r => +run => +of => +t => +p => +s => +rs => +st => before => mr => +ss => +u => +cl => +hear => hold => +due => +f => paid =>
+    paid.step(src, max, names, r, run, of, t, u, p, s, rs, st, before, mr, ss, cl, hear, hold, due, f, Pd.paid(~El.bound(~Tune.limits()), ~Mt.Row(~(x => Em.Steps(x))), ~Bound(), ~Most, turns(), due, r, run, Ro.size(Ro.Says.bytes(ss)), f, paid))
+
+# Both targets have the same layout and the same limits (work_law.bend): the law for one is that for the other. When one tuning.bend changes, this is refused
+def spirv.law() -> Sp.Main.step.law(~Tus.layout(), ~Tus.limits(), ~El.bound(~Tus.limits()), ~Enough(), ~Most):
+  step.law()

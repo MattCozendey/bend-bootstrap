@@ -54,8 +54,15 @@ def Parks() -> Sh.Code:
 def Turns() -> Sh.Code:
   G.Group.slice(G.Group.turn())
 
+# the first lane walks down its stack
+def Learns() -> Sh.Code:
+  G.Group.slice(G.Learn.pass())
+
+def Rests() -> Sh.Code:
+  Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(12)), Learns(), Parks(), Ma.End()}
+
 def Late() -> Sh.Code:
-  Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(9)), Decides(), Parks(), Ma.End()}
+  Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(9)), Decides(), Rests(), Ma.End()}
 
 def Early() -> Sh.Code:
   Sh.Code.if{Ma.Lt(G.V(G.Stage()), G.K(9)), Boards(), Late(), Ma.End()}
@@ -81,16 +88,55 @@ def Rounds(+q: Nat, +two: Nat) -> Nat:
 def Look(+p: Nat, +vs: Vals(), +two: Nat, +q: Nat) -> Data:
   Sigma<&2, &2, Nat, s => K.P2(Held(vs, G.Stage(), Gr.U(s)), K.P2(K.P2(Li.Le(1n, s), Li.Le(s, 9n)), Li.Le(Nat.add(q, Nat.add(15n, Two(two))), Nat.add(p, s))))>
 
+def Phase3(+p: Nat, +vs: Vals(), +two: Nat, +q: Nat) -> Data:
+  Either<&2, &2, K.P2(Held(vs, G.Stage(), 11), Moves(Rounds(q, two), p, vs, two)), Either<&2, &2, K.P2(Held(vs, G.Stage(), 0), Li.Le(Rounds(q, two), p)), K.P2(Held(vs, G.Stage(), 10), Moves(0n, p, vs, two))>>
+
 def Phase(+p: Nat, +vs: Vals(), +two: Nat, +q: Nat) -> Data:
-  Either<&2, &2, Look(p, vs, two, q), Either<&2, &2, K.P2(Held(vs, G.Stage(), 11), Moves(Rounds(q, two), p, vs, two)),
-    Either<&2, &2, K.P2(Held(vs, G.Stage(), 0), Li.Le(Rounds(q, two), p)), K.P2(Held(vs, G.Stage(), 10), Moves(0n, p, vs, two))>>>
+  Either<&2, &2, Look(p, vs, two, q), Phase3(p, vs, two, q)>
+
+# the lane walks at most once: it may do so still when Late.var can be 2, and not when it is 0 or 1
+def May(+vs: Vals()) -> Data:
+  Yes(P.Among([0, 1, 2], Me.At(U32, vs, G.Late.var(), 0)))
+
+def Walked(+vs: Vals()) -> Data:
+  Yes(P.Among([0, 1], Me.At(U32, vs, G.Late.var(), 0)))
+
+# the passes of a walk that take none from the count: one goes back to the first frame (J is 0 before it), and one ends the walk
+def Extra(m: Maybe<&2, U32>) -> Nat:
+  match m:
+    case None{}:
+      2n
+    case Some{x}:
+      Bool.pick(Nat, U32.is_eq(x, 0), 2n, 1n)
+
+def Walk(+p: Nat, +vs: Vals(), +two: Nat, +q: Nat) -> Data:
+  K.P2(Held(vs, G.Stage(), 12), K.P2(Walked(vs), Li.Le(Nat.add(Extra(Me.At(U32, vs, G.J(), 0)), Rounds(q, two)), p)))
 
 def Need(+p: Nat, +vs: Vals(), +two: Nat) -> Data:
-  K.P2(Held(vs, Ma.Two(), Gr.U(two)), Sigma<&2, &2, U32, l => K.P2(Held(vs, Ma.Left(), l), Phase(p, vs, two, U32.to_nat(l)))>)
+  K.P2(Held(vs, Ma.Two(), Gr.U(two)), Sigma<&2, &2, U32, l => K.P2(Held(vs, Ma.Left(), l),
+    Either<&2, &2, K.P2(May(vs), Phase(p, vs, two, Nat.add(2n, U32.to_nat(l)))), Either<&2, &2, K.P2(Walked(vs), Phase3(p, vs, two, U32.to_nat(l))), Walk(p, vs, two, U32.to_nat(l))>>)>)
 
 # the loop ends now, or p passes are enough
 def Goes(+p: Nat, +vs: Vals(), +two: Nat) -> Data:
   Either<&2, &2, Held(vs, Ma.Run(), 0), Need(p, vs, two)>
+
+# the same, without Late.var. y: the passes for a walk
+def Later(+y: Nat, +p: Nat, +vs: Vals(), +two: Nat) -> Data:
+  Either<&2, &2, Held(vs, Ma.Run(), 0), K.P2(Held(vs, Ma.Two(), Gr.U(two)), Sigma<&2, &2, U32, l => K.P2(Held(vs, Ma.Left(), l), Phase3(p, vs, two, Nat.add(y, U32.to_nat(l))))>)>
+
+def later.may(+p: Nat, +vs: Vals(), +two: Nat, h: Later(2n, p, vs, two), m: May(vs)) -> Goes(p, vs, two):
+  match h:
+    case Inl{g}:
+      Inl{g}
+    case Inr{Tuple{ht, Tuple{+l, Tuple{hl, ph}}}}:
+      Inr{(ht, (l, (hl, Inl{(m, Inr{ph})})))}
+
+def later.walked(+p: Nat, +vs: Vals(), +two: Nat, h: Later(0n, p, vs, two), m: Walked(vs)) -> Goes(p, vs, two):
+  match h:
+    case Inl{g}:
+      Inl{g}
+    case Inr{Tuple{ht, Tuple{+l, Tuple{hl, ph}}}}:
+      Inr{(ht, (l, (hl, Inr{Inl{(m, ph)}})))}
 
 # Small steps
 # -----------
@@ -240,6 +286,15 @@ def looked(+vs: Vals(), +m: Mm.Buffers, +n: U32, +s: Nat, +two: Nat, +l: U32, +l
 def decides.stays() -> Yes(P.Stays(P.Rest(1n, Decides()), G.Stage(), [0, 11])):
   {==}
 
+def decides.late() -> Yes(P.Stays(Decides(), G.Late.var(), [0, 1, 2])):
+  {==}
+
+def boards.late() -> Yes(To.Code.leaves(Boards(), [G.Late.var()])):
+  {==}
+
+def parks.late() -> Yes(To.Code.leaves(Parks(), [G.Late.var()])):
+  {==}
+
 def decides.leaves() -> Yes(To.Code.leaves(Decides(), [Ma.Two(), Ma.Left()])):
   {==}
 
@@ -262,9 +317,6 @@ def turns.last() -> {P.Rest(19n, Turns()) == Count() : Sh.Code}:
   {==}
 
 def turns.walk() -> Yes(P.Walks(19n, Turns(), [Ma.Left()])):
-  {==}
-
-def turns.stays() -> Yes(P.Stays(Turns(), G.Stage(), [0, 10])):
   {==}
 
 def turns.two() -> Yes(To.Code.leaves(Turns(), [Ma.Two()])):
