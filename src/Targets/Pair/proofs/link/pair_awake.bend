@@ -1,5 +1,5 @@
-# The same flags, so the same rest
-# ================================
+# A side that is awake stays so
+# =============================
 
 import Base
 import ../../link.bend as L

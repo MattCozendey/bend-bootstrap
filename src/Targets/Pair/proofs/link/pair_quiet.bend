@@ -33,7 +33,7 @@ import ./near.bend as Nr
 import ./rest_word.bend as Lt
 import ./message_end.bend as Mz
 import ./out_law.bend as Ow
-import ./awake.bend as Bo
+import ./pair_awake.bend as Bo
 import ./says_law.bend as Sl
 import ./pair_state.bend as Ps
 import ./pair_keep.bend as Kp

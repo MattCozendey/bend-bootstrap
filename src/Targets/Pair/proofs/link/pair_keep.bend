@@ -28,7 +28,7 @@ import ./row_cancel.bend as Rl
 import ./supply.bend as Su
 import ./near.bend as Nr
 import ./roles.bend as Rk
-import ./awake.bend as Bo
+import ./pair_awake.bend as Bo
 import ./says_law.bend as Sl
 import ./pair_state.bend as Ps
 

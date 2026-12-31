@@ -47,8 +47,8 @@ def asked(l: L.Link) -> L.Us():
 def taken.next(l: L.Link, -ps: List<&2, L.Who>, calm: {asked(l) == Nil{} : L.Us()}) -> {L.Link.taken(L.Link.next(l, ps), L.Who.one{}) == L.Link.with_places(L.Link.taken(l, L.Who.one{}), ps) : L.Link}:
   match l:
     case L.Link{+main, +cap, +slots, +names, +shapes, +calls, +one, +two, +out, +qs, +ask, +xs, +loose, +gone}:
-      %Equal.sym(L.Us(), xs, Nil{}, calm) : {L.Link{main, cap, slots, names, shapes, calls, L.Side.rests(L.Side.with_runs(one, False{}), L.Wait.none{}, Tr.Tree.none{}, Nil{}), two, out, ps, ask, Nil{}, loose, List.append(&2, U32, _, gone)}
-        == L.Link{main, cap, slots, names, shapes, calls, L.Side.rests(L.Side.with_runs(one, False{}), L.Wait.none{}, Tr.Tree.none{}, Nil{}), two, out, ps, ask, _, loose, gone} : L.Link}
+      %Equal.sym(L.Us(), xs, Nil{}, calm) : {L.Link{main, cap, slots, names, shapes, calls, L.Side.with_runs(one, False{}), two, out, ps, ask, Nil{}, loose, List.append(&2, U32, _, gone)}
+        == L.Link{main, cap, slots, names, shapes, calls, L.Side.with_runs(one, False{}), two, out, ps, ask, _, loose, gone} : L.Link}
       {==}
 
 def side.next(l: L.Link, -ps: List<&2, L.Who>) -> {L.Link.side(L.Link.next(l, ps), L.Who.one{}) == L.Link.side(l, L.Who.one{}) : L.Side}:
