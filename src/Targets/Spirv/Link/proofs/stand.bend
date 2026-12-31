@@ -65,7 +65,7 @@ def Linked(+cs: R.Cells(), +names: R.Names(), +cl: Rl.Callers(), +count: Nat, +o
 
 type Stand<-l: Ed.Linked, -z: Bool, -start: Fs(), -hs: Rl.Objects(), -bs: Fs()> is Data:
   Stand{cs: R.Cells(), names: R.Names(), cl: Rl.Callers(), count: Nat, os: Lc.Ops(), small: P.Small(count), fit: {Nt.Nat.fits(count) == True{} : Bool}, row: R.Row(cs, 0n, count), tr: Tc.Trace<names, cl, cs>, reals: L.Reals(cs), thin: Fu.Thin(z, cs),
-    head: First(names), agree: Lc.Agree(os, Dc.Ops(R.Frags(cs), Nil{})), ord: Od.Ord(Sa.Funs(cs), Ff.Whole(bs)), room: Z.Le(Nat.add(5n, Cs.Total(cs)), Sz.Lim()), e: {Linked(cs, names, cl, count, os, start, hs, bs) == l : Ed.Linked}}
+    head: First(names), agree: Lc.Agree(os, Dc.Ops(R.Frags(cs), Nil{})), ord: Od.Ord(Sa.Funs(cs), Ff.Whole(bs)), room: Z.Le(Nat.add(5n, Cs.Total(cs)), Sz.Lim()), under: {Fl.Room(cs) == True{} : Bool}, e: {Linked(cs, names, cl, count, os, start, hs, bs) == l : Ed.Linked}}
 
 # k: whether the cells are known to be under the limit
 def RoomIf(k: Bool, +cs: R.Cells()) -> Data:
@@ -183,23 +183,18 @@ def made.fits(-out: Out(), -z: Bool, +start: Fs(), +hs: Rl.Objects(), +bs: Fs(),
       Equal.trans(Bool, Ff.Fit(out), Sf.Tests(cs, os, full, js, most), Ff.Asks(bs, most), out.fits(out, ps, Linked(cs, names, cl, count, os, start, hs, bs), Sf.Tests(cs, os, full, js, most), e),
         Sf.tests.are(cs, count, good.of(cs, names, cl, count, small, row, tr, reals, head, bs, ord), reals, room, fit, os, agree, bs, ord, Fr.row.dist(cs, cl, names, tr), full, js, most))
 
-# the cells of a program that fits are under the limit
-def room.if(k: Bool, +cs: R.Cells(), +count: Nat, +g: Sa.Good(cs, count), +reals: L.Reals(cs), +room: RoomIf(k, cs), +os: Lc.Ops(), +full: Bool, +js: List<&2, Nat>, +most: U32, h: {Sf.Tests(cs, os, full, js, most) == True{} : Bool}) -> RoomIf(True{}, cs):
-  match k:
-    case True{}:
-      room
-    case False{}:
-      +n = Nt.Nat.fits(Ed.Places.count(Sa.Slots.places(cs)))
-      +t = Fl.Tops(cs, most)
-      +more = Ct.And.then(Lk.Labels.fit(Lc.Run(os)), v => Bool.not(Ct.If(~Bool, full, w => Ed.Tree.lack(M.Slots(cs), Sa.Slots.places(cs)), w => Ed.Slots.lack.dirty(js, M.Slots(cs), Sa.Slots.places(cs)))))
-      Sz.room.total(cs, count, g, reals, K.and.r(n && t, Fl.Room(cs), Bls.and.then.l(n && t && Fl.Room(cs), more, h)))
+# the slots of a program that fits are under the limit
+def tests.room(+cs: R.Cells(), +os: Lc.Ops(), +full: Bool, +js: List<&2, Nat>, +most: U32, h: {Sf.Tests(cs, os, full, js, most) == True{} : Bool}) -> {Fl.Room(cs) == True{} : Bool}:
+  +n = Nt.Nat.fits(Ed.Places.count(Sa.Slots.places(cs)))
+  +t = Fl.Tops(cs, most)
+  +more = Ct.And.then(Lk.Labels.fit(Lc.Run(os)), v => Bool.not(Ct.If(~Bool, full, w => Ed.Tree.lack(M.Slots(cs), Sa.Slots.places(cs)), w => Ed.Slots.lack.dirty(js, M.Slots(cs), Sa.Slots.places(cs)))))
+  K.and.r(n && t, Fl.Room(cs), Bls.and.then.l(n && t && Fl.Room(cs), more, h))
 
 # FACT: a made program that fits stands
-def made.stands(-out: Out(), -z: Bool, +start: Fs(), +hs: Rl.Objects(), +bs: Fs(), +most: U32, +k: Bool, m: Made<out, z, start, hs, bs, most, k>, h: {Ff.Fit(out) == True{} : Bool}) -> Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, out), z, start, hs, bs>:
+def made.stands(-out: Out(), -z: Bool, +start: Fs(), +hs: Rl.Objects(), +bs: Fs(), +most: U32, -k: Bool, m: Made<out, z, start, hs, bs, most, k>, h: {Ff.Fit(out) == True{} : Bool}) -> Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, out), z, start, hs, bs>:
   match m:
-    case Made{+cs, +names, +cl, +count, +os, +full, +js, +ps, +small, +fit, +row, +tr, +reals, +thin, +head, +agree, +ord, +room, +e}:
+    case Made{+cs, +names, +cl, +count, +os, +full, +js, +ps, +small, +fit, +row, +tr, +reals, +thin, +head, +agree, +ord, _, +e}:
       +l = Linked(cs, names, cl, count, os, start, hs, bs)
       +f = Sf.Tests(cs, os, full, js, most)
-      Stand{cs, names, cl, count, os, small, fit, row, tr, reals, thin, head, agree, ord,
-        room.if(k, cs, count, good.of(cs, names, cl, count, small, row, tr, reals, head, bs, ord), reals, room, os, full, js, most, (%out.fits(out, ps, l, f, e) : {_ == True{} : Bool}; h)),
-        out.linked(out, ps, l, f, e)}
+      +under = tests.room(cs, os, full, js, most, (%out.fits(out, ps, l, f, e) : {_ == True{} : Bool}; h))
+      Stand{cs, names, cl, count, os, small, fit, row, tr, reals, thin, head, agree, ord, Sz.room.total(cs, count, good.of(cs, names, cl, count, small, row, tr, reals, head, bs, ord), reals, under), under, out.linked(out, ps, l, f, e)}
