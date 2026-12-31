@@ -185,3 +185,13 @@ def saved.loads(+sp: Nat, +hsp: Li.Le(1n+sp, Nms.n16())) -> My.Yes(My.Loads(St.A
 
 def saved.puts(+two: U32, +sp: Nat, +hsp: Li.Le(1n+sp, Nms.n16())) -> My.Yes(My.Puts(two, St.At(Nat.add(Nms.n32(), sp)))):
   puts.low(two, Nat.add(Nms.n32(), sp), saved.loads(sp, hsp), Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{Nms.n32()}, Li.E.v{0n}}}, Li.E.k{Nms.n64()}, (hsp, Unit{}), {==}))
+
+# the slot after one: its words are the next two
+def second(+b: Nat, +i: Nat) -> {U32.add(S.Place(U32.from_nat(b), U32.from_nat(i)), 2) == S.Place(U32.from_nat(b), U32.from_nat(1n+i)) : U32}:
+  %St.at.place(b, i) : {U32.add(_, 2) == S.Place(U32.from_nat(b), U32.from_nat(1n+i)) : U32}
+  %St.at.place(b, 1n+i) : {U32.add(St.At(Nat.add(b, i)), 2) == _ : U32}
+  %Equal.sym(Nat, Nat.add(b, 1n+i), 1n+Nat.add(b, i), K.add.succ(b, i)) : {U32.add(St.At(Nat.add(b, i)), 2) == St.At(_) : U32}
+  %Equal.sym(U32, St.At(Nat.add(b, i)), Gr.U(Nat.double(Nat.add(b, i))), St.at.u(Nat.add(b, i))) : {U32.add(_, 2) == St.At(1n+Nat.add(b, i)) : U32}
+  %Equal.sym(U32, St.At(1n+Nat.add(b, i)), Gr.U(2n+Nat.double(Nat.add(b, i))), St.at.u(1n+Nat.add(b, i))) : {U32.add(Gr.U(Nat.double(Nat.add(b, i))), 2) == _ : U32}
+  %K.add.comm(Nat.double(Nat.add(b, i)), 2n) : {U32.add(Gr.U(Nat.double(Nat.add(b, i))), 2) == Gr.U(_) : U32}
+  Equal.sym(U32, Gr.U(Nat.add(Nat.double(Nat.add(b, i)), 2n)), U32.add(Gr.U(Nat.double(Nat.add(b, i))), 2), Gr.nat(Nat.double(Nat.add(b, i)), 2n))
