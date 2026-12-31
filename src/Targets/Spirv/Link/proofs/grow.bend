@@ -1901,7 +1901,7 @@ def pc.jump(+i: Nat, +j: Nat, +off: Nat, +pc: U32, +e: {Nat.add(Nat.mul(i, 4n), 
   Gr.eq([Nat.mul(i, 4n), off], [pc], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.v{0n}}}, Gr.G.n{Li.E.v{1n}}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}}, {==})
 
 def mode.words.tail(x: Cd.Ref, +at: U32, +ws: List<&2, Cd.Word32>, n: Re.Nums, +m: Mm.Buffers, +kc: U32,
-  hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, at), ws), n, Nil{}), m, kc)) ->
+  hk: De.Code(De.Link.words(Re.Pool(n, x, ws), n, Nil{}), m, kc)) ->
   De.Code(De.Link.words(ws, n, Nil{}), m, U32.add(kc, Cd.Mode.size(Cd.Ref.mode(x, at)))):
   match x n hk:
     case Cd.Ref.local{_} Re.Nums{_, _, _} h0:
@@ -1951,7 +1951,7 @@ def same_at.low(+ws: List<&2, Lo.Low>, +m: Mm.Buffers, +m1: Mm.Buffers, +k: Nat,
 # Operand decoders for x at Instr 0 (pc, kc) and Instr 1 (pc+4, kc1)
 def XArg0(+x: Cd.Ref, +xv: Nat, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +pc: U32, +kc: U32) -> Type:
   @+m1: Mm.Buffers ->
-  De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, U32.sub(kc, pc)), [Cd.Word32.k{65536}, Cd.Word32.k{0}]), n, Nil{}), m1, kc) ->
+  De.Code(De.Link.words(Re.Pool(n, x, [Cd.Word32.k{65536}, Cd.Word32.k{0}]), n, Nil{}), m1, kc) ->
   Sp.Inv5(n, top, two, s, vs, cs, bank, m1) ->
   SameAt(m, m1, Nat.add(Nv.Wds.length(vs), Fr.Fp(Fr.Depth(cs), top, bank))) ->
   RefVal(x, xv, top, cs, bank, pc, U32.sub(kc, pc), m1)
@@ -1964,7 +1964,7 @@ def XArg1(+x: Cd.Ref, +xv: Nat, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State,
   +kc1 = Kc1(x, pc, kc)
   +at1 = U32.add(U32.sub(kc1, pc1), 0)
   @+m1: Mm.Buffers ->
-  De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, at1), Nil{}), n, Nil{}), m1, kc1) ->
+  De.Code(De.Link.words(Re.Pool(n, x, Nil{}), n, Nil{}), m1, kc1) ->
   Sp.Inv5(n, top, two, s, vs, cs, bank, m1) ->
   SameAt(m, m1, Nat.add(Nv.Wds.length(vs), Fr.Fp(Fr.Depth(cs), top, bank))) ->
   RefVal(x, xv, top, cs, bank, pc1, at1, m1)

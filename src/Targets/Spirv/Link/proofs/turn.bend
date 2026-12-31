@@ -3595,18 +3595,18 @@ def out.block.cast(+o: Cd.Out, +xs_out: List<&2, Cd.Instr>, +xs: List<&2, Cd.Ins
   eq_xs: {xs == xs_out : List<&2, Cd.Instr>},
   ecnt: {cnt == U32.from_nat(List.length(&2, Cd.Instr, xs)) : U32},
   eoff: {U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n) == off : U32},
-  hc: De.Code(De.Link.words(La.Body.ws(Cd.Out.body(o, f, arity)), n, Nil{}), m, at_f)) ->
+  hc: De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(o, f, arity))), n, Nil{}), m, at_f)) ->
   Bl.Block(xs_out, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), off)):
   %eq_xs : Bl.Block(_, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), off))
   %eoff : Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), _))
   K.p2.snd(F.At(m, 3, at_f, U32.from_nat(arity)),
     Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))),
     La.out.body.block(cnt, top, xs, f, arity, n, m, at_f, ecnt,
-      (%eo : De.Code(De.Link.words(La.Body.ws(Cd.Out.body(_, f, arity)), n, Nil{}), m, at_f); hc)))
+      (%eo : De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(_, f, arity))), n, Nil{}), m, at_f); hc)))
 
 # LAW: De.Code of Cd.Out.body(Turn.out(), Fn.turn(), 0n) at at_turn yields Bl.Block(Out.xs(Turn.out()), ..., at_turn + 1, at_turn + 77)
 def turn.out.block(+n: Re.Nums, +m: Mm.Buffers, +at_turn: U32,
-  hc: De.Code(De.Link.words(La.Body.ws(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), n, Nil{}), m, at_turn)) ->
+  hc: De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n))), n, Nil{}), m, at_turn)) ->
   Bl.Block(Out.xs(Lk.Turn.out()), n, m, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)):
   out.block.cast(Lk.Turn.out(), Out.xs(Lk.Turn.out()), Turn.xs0(), 19, 5n, Lk.Fn.turn(), 0n, 76, n, m, at_turn,
     turn.out.eq(), turn.xs0.out.eq(), turn.xs0.cnt.eq(), turn.xs0.shln.eq(), hc)

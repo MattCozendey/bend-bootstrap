@@ -92,18 +92,18 @@ def boots.pad(+b: Cd.Body, +ordered: Bodies(), gaps: List<&2, Nat>, +ps: Pl.Plac
       pad.boots(b, g, Rl.Bodies.pad(ordered, ns), ps, ls, ms)
 
 # each function of the program is at its place
-def inside(+b: Cd.Body, +tail: Bodies(), +ordered: Bodies(), +gaps: List<&2, Nat>, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +order: Rl.Order<tail, ordered>,
+def inside(+b: Cd.Body, +tail: Bodies(), +ordered: Bodies(), +gaps: List<&2, Nat>, +ls: Lb.Labels, +m: Mm.Buffers, +order: Rl.Order<tail, ordered>,
   hlen: Ly.BodiesLen(Con{b, tail}), hdist: Ln.DistinctKeys(Con{b, tail}),
   hc: De.Code(Lk.Bodies.link(Rl.Bodies.pad(Con{b, ordered}, gaps), Lk.Bodies.places(Rl.Bodies.pad(Con{b, ordered}, gaps)), ls), m, 5)) ->
-  Ly.BodiesIn(Con{b, tail}, Re.Nums{Lk.Bodies.places(Rl.Bodies.pad(Con{b, ordered}, gaps)), ls, ms}, m):
+  Ly.BodiesIn(Con{b, tail}, Re.Nums{Lk.Bodies.places(Rl.Bodies.pad(Con{b, ordered}, gaps)), ls, Nil{}}, m):
   +xs = {Con{b, tail} : Bodies()}
   +ys = {Con{b, ordered} : Bodies()}
   +keep = {Rl.Order.keep{b, tail, ordered, {==}, {==}, order} : Rl.Order<xs, ys>}
   +placed = Rl.Bodies.pad(ys, gaps)
-  +n = {Re.Nums{Lk.Bodies.places(placed), ls, ms} : Re.Nums}
+  +n = {Re.Nums{Lk.Bodies.places(placed), ls, Nil{}} : Re.Nums}
   Mv.inside.order(xs, ys, keep, n, m,
     Mv.inside.pad(ys, gaps, n, m,
-      Ly.bodies.link.places(placed, ls, ms, m, Mv.length.pad(ys, gaps, Mv.length.order(xs, ys, keep, hlen)), Mv.distinct.pad(ys, gaps, Mv.distinct.order(xs, ys, keep, hdist)), hc)))
+      Ly.bodies.link.places(placed, ls, m, Mv.length.pad(ys, gaps, Mv.length.order(xs, ys, keep, hlen)), Mv.distinct.pad(ys, gaps, Mv.distinct.order(xs, ys, keep, hdist)), hc)))
 
 # Rl.Boot is the boot of the fresh link
 def Regs() -> List<&2, Nt.Wd>: Lk.Box.regs(Lk.Box{})
@@ -130,7 +130,7 @@ def moved.at(+c: Rp.Source, +ds: List<&2, Nat>, +w: Bytes(), +top: Nat, +etop: {
   +m = Sv.Spirv.first(Bt.EntryCode(two, linked))
   (Regs(), (top, (ps, (ls, (linked, ({==}, (etop, (boots.pad(b, ordered, gaps, ps, ls, Nil{}),
     Ss.compiled.prog.at(c, ds, w, top, b, Turn(), ps, ls, linked, valid, {==}, {==},
-      inside(b, tail, ordered, gaps, ls, Nil{}, m, order, Ss.bodies.len.at(Regs(), top, c), hdist, Ss.code.drop5(two, linked, m, Dp.first.code(Bt.EntryCode(two, linked), hlim))),
+      inside(b, tail, ordered, gaps, ls, m, order, Ss.bodies.len.at(Regs(), top, c), hdist, Ss.code.drop5(two, linked, m, Dp.first.code(Bt.EntryCode(two, linked), hlim))),
       (%Equal.sym(List<&2, U32>, Bt.EntryCode(two, linked), code, ec) : {w == Ls.Code.bytes(Ma.Machine.words(), _) : Bytes()}; ew),
       hlim, ht8, hlocs, ht24, hlfit, hdist)))))))))
 

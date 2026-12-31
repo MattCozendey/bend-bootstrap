@@ -212,7 +212,7 @@ def RefVal(r: Cd.Ref, +n: Re.Nums, +lo: U32, +hi: U32, +m: Mm.Buffers, +fp: Nat)
       K.P2({N.fits(Nms.n31(), Nat.add(j, fp)) == True{} : Bool},
         K.P2(K.P2(Li.Le(6n, Nat.add(j, fp)), My.Yes(My.Loads(St.At(Nat.add(j, fp))))), W.Holds(m, 0, St.At(Nat.add(j, fp)), lo, hi)))
     case Cd.Ref.const{wl, wh}:
-      K.P2({lo == Re.Number(n, wl) : U32}, {hi == Re.Number(n, wh) : U32})
+      K.P2({lo == Re.Number(n, wl) : U32}, {hi == Re.Hi.of(n, wl, wh) : U32})
     case Cd.Ref.cell{j, k}:
       Sigma<&2, &2, U32, p =>
         K.P2({N.fits(Nms.n31(), Nat.add(j, fp)) == True{} : Bool},
@@ -269,23 +269,23 @@ def ref.val.low(r: Cd.Ref, +ws: List<&2, Lo.Low>, +n: Re.Nums, +lo: U32, +hi: U3
 
 # Extract the constant-pool slice for y from Bl.Block's combined constant pool hk
 def hk.for.y(x: Cd.Ref, +y: Cd.Ref, +at: U32, n: Re.Nums, +m: Mm.Buffers, +kc: U32,
-  hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, at), Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Nil{})), n, Nil{}), m, kc)) ->
-  De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Nil{}), n, Nil{}), m, U32.add(kc, Cd.Mode.size(Cd.Ref.mode(x, at)))):
+  hk: De.Code(De.Link.words(Re.Pool(n, x, Re.Pool(n, y, Nil{})), n, Nil{}), m, kc)) ->
+  De.Code(De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), m, U32.add(kc, Cd.Mode.size(Cd.Ref.mode(x, at)))):
   match x n hk:
     case Cd.Ref.local{_} Re.Nums{_, _, _} h0:
-      %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 0)), Nil{}), n, Nil{}), m, _)
+      %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), m, _)
       h0
     case Cd.Ref.const{_, _} Re.Nums{_, _, _} Tuple{_, Tuple{_, h2}}:
-      %De.add.two(kc) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 2)), Nil{}), n, Nil{}), m, _)
+      %De.add.two(kc) : De.Code(De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), m, _)
       h2
     case Cd.Ref.cell{_, _} Re.Nums{_, _, _} h0:
-      %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 0)), Nil{}), n, Nil{}), m, _)
+      %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), m, _)
       h0
     case Cd.Ref.reg{_} Re.Nums{_, _, _} h0:
-      %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 0)), Nil{}), n, Nil{}), m, _)
+      %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), m, _)
       h0
     case Cd.Ref.any{} Re.Nums{_, _, _} h0:
-      %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, 0)), Nil{}), n, Nil{}), m, _)
+      %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), m, _)
       h0
 
 # Decode Ref.any{} from the 4-word instruction slice hc
@@ -301,14 +301,14 @@ def any.arg.of(mx: Cd.Mode, my: Cd.Mode, +o: U32, +e0: U32, +d: Cd.Word32, n: Re
 
 def ref.const.arg.of(+wl: Cd.Word32, +wh: Cd.Word32, +at: U32, +ee: U32, +pc: U32, +fp: Nat, +kc: U32, +tl: List<&2, Cd.Word32>,
   +n: Re.Nums, +m: Mm.Buffers, +lo: U32, +hi: U32,
-  +eq: {U32.add(pc, at) == kc : U32}, +el: {lo == Re.Number(n, wl) : U32}, +eh: {hi == Re.Number(n, wh) : U32},
-  hsplit: K.P2(De.Code(De.Link.words([wl, wh], n, Nil{}), m, kc), De.Code(De.Link.words(tl, n, Nil{}), m, U32.add(kc, U32.from_nat(List.length(&2, U32, De.Link.words([wl, wh], n, Nil{}))))))) ->
+  +eq: {U32.add(pc, at) == kc : U32}, +el: {lo == Re.Number(n, wl) : U32}, +eh: {hi == Re.Hi.of(n, wl, wh) : U32},
+  hsplit: K.P2(De.Code(De.Link.words([wl, Re.Hi.word(n, wl, wh)], n, Nil{}), m, kc), De.Code(De.Link.words(tl, n, Nil{}), m, U32.add(kc, U32.from_nat(List.length(&2, U32, De.Link.words([wl, Re.Hi.word(n, wl, wh)], n, Nil{}))))))) ->
   Sigma<&2, &2, O.Mode, p => K.P2({De.Mode.m(Cd.Ref.mode(Cd.Ref.const{wl, wh}, at)) == O.Mode.number(p) : U32}, O.Arg(p, De.Mode.a(Cd.Ref.mode(Cd.Ref.const{wl, wh}, at)), ee, pc, U32.from_nat(fp), m, lo, hi))>:
   (hk2, _) = hsplit
   (O.Mode.const{}, ({==},
     (%Equal.sym(U32, lo, Re.Number(n, wl), el) : O.Arg(O.Mode.const{}, at, ee, pc, U32.from_nat(fp), m, _, hi);
-     %Equal.sym(U32, hi, Re.Number(n, wh), eh) : O.Arg(O.Mode.const{}, at, ee, pc, U32.from_nat(fp), m, Re.Number(n, wl), _);
-     Bl.const.arg(wl, wh, Nil{}, n, m, at, ee, pc, U32.from_nat(fp), kc, eq, hk2))))
+     %Equal.sym(U32, hi, Re.Hi.of(n, wl, wh), eh) : O.Arg(O.Mode.const{}, at, ee, pc, U32.from_nat(fp), m, Re.Number(n, wl), _);
+     Bl.const.arg(wl, Re.Hi.word(n, wl, wh), Nil{}, n, m, at, ee, pc, U32.from_nat(fp), kc, eq, hk2))))
 
 # Decode any non-any Ref from RefVal + constant pool slice
 def ref.val.arg(r: Cd.Ref, +at: U32, +ee: U32, +pc: U32, +fp: Nat, +kc: U32, +tl: List<&2, Cd.Word32>,
@@ -316,16 +316,16 @@ def ref.val.arg(r: Cd.Ref, +at: U32, +ee: U32, +pc: U32, +fp: Nat, +kc: U32, +tl
   +eq: {U32.add(pc, at) == kc : U32},
   ecell: @+j: Nat -> @+k: Nat -> {r == Cd.Ref.cell{j, k} : Cd.Ref} -> {ee == U32.from_nat(k) : U32},
   hv: RefVal(r, n, lo, hi, m, fp),
-  hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(r, at), tl), n, Nil{}), m, kc)) ->
+  hk: De.Code(De.Link.words(Re.Pool(n, r, tl), n, Nil{}), m, kc)) ->
   Sigma<&2, &2, O.Mode, p => K.P2({De.Mode.m(Cd.Ref.mode(r, at)) == O.Mode.number(p) : U32}, O.Arg(p, De.Mode.a(Cd.Ref.mode(r, at)), ee, pc, U32.from_nat(fp), m, lo, hi))>:
   match r ecell hv hk:
     case Cd.Ref.local{+j} _ Tuple{_, Tuple{Tuple{_, hl}, hh}} _:
       (O.Mode.local{}, ({==}, ((%St.at.place(j, fp) : My.Yes(My.Loads(_)); hl), (%St.at.place(j, fp) : O.Two(m, 0, _, lo, hi); hh))))
     case Cd.Ref.const{+wl, +wh} _ Tuple{+el, +eh} hk0:
-      +hk1 = {(%Bl.link.words.app([wl, wh], n, De.Link.words(tl, n, Nil{})) : De.Code(_, m, kc);
-        %Bl.link.append([wl, wh], tl, n, Nil{}) : De.Code(_, m, kc); hk0) : De.Code(List.append(&2, U32, De.Link.words([wl, wh], n, Nil{}), De.Link.words(tl, n, Nil{})), m, kc)}
+      +hk1 = {(%Bl.link.words.app([wl, Re.Hi.word(n, wl, wh)], n, De.Link.words(tl, n, Nil{})) : De.Code(_, m, kc);
+        %Bl.link.append([wl, Re.Hi.word(n, wl, wh)], tl, n, Nil{}) : De.Code(_, m, kc); hk0) : De.Code(List.append(&2, U32, De.Link.words([wl, Re.Hi.word(n, wl, wh)], n, Nil{}), De.Link.words(tl, n, Nil{})), m, kc)}
       ref.const.arg.of(wl, wh, at, ee, pc, fp, kc, tl, n, m, lo, hi, eq, el, eh,
-        Bl.code.split(De.Link.words([wl, wh], n, Nil{}), De.Link.words(tl, n, Nil{}), m, kc, hk1))
+        Bl.code.split(De.Link.words([wl, Re.Hi.word(n, wl, wh)], n, Nil{}), De.Link.words(tl, n, Nil{}), m, kc, hk1))
     case Cd.Ref.cell{+j, +k} ec Tuple{+p, Tuple{_, Tuple{Tuple{_, hl}, Tuple{_, Tuple{hp, hh}}}}} _:
       +ee_k : {ee == U32.from_nat(k) : U32} = ec(j)(k)({==})
       +hp2 : F.At(m, 0, O.Left(U32.add(U32.from_nat(fp), U32.from_nat(j)), 1n), p) =
@@ -510,7 +510,7 @@ def block.ins.xy.nc(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +e0: U32, +d: Cd.Word32, 
     (%Equal.sym(U32, U32.or(e0, U32.or(De.Mode.e(mx), De.Mode.e(my))), e0, ee_eq) : {N.fits(Nms.n20(), U32.to_nat(_)) == True{} : Bool}; he0)
   +hk_y = hk.for.y(x, y, at, n, m, kc, hk)
   block.ins.xy.nc.of(o, x, y, e0, d, n, m, pc, kc, fp, xl, xh, yl, yh, ee_eq, he, hc,
-    ref.val.arg(x, at, U32.or(e0, U32.or(De.Mode.e(mx), De.Mode.e(my))), pc, fp, kc, Cd.Mode.words(my, Nil{}), n, m, xl, xh,
+    ref.val.arg(x, at, U32.or(e0, U32.or(De.Mode.e(mx), De.Mode.e(my))), pc, fp, kc, Re.Pool(n, y, Nil{}), n, m, xl, xh,
       Bl.u32.sub.cancel(pc, kc),
       +j => +k => eq => noncell.absurd({U32.or(e0, U32.or(De.Mode.e(mx), De.Mode.e(my))) == U32.from_nat(k) : U32}, x, j, k, hx_nc, eq), hx_val, hk),
     ref.val.arg(y, a2, U32.or(e0, U32.or(De.Mode.e(mx), De.Mode.e(my))), pc, fp, U32.add(kc, Cd.Mode.size(mx)), Nil{}, n, m, yl, yh,
@@ -535,7 +535,7 @@ def block.ins.xy.e0.of(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +n: Re.
 def block.ins.xy.e0.noncell(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +hx_nc: NonCell(x), hx_val: RefVal(x, n, xl, xh, m, fp), +hy_val: RefVal(y, n, yl, yh, m, fp),
   hc: De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, U32.sub(kc, pc)), Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc))))), Ma.Op.number(o), 0, d, Nil{}), n, Nil{}), m, pc),
-  +hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, U32.sub(kc, pc)), Cd.Mode.words(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc))))), Nil{})), n, Nil{}), m, kc)) ->
+  +hk: De.Code(De.Link.words(Re.Pool(n, x, Re.Pool(n, y, Nil{})), n, Nil{}), m, kc)) ->
   Sigma<&2, &2, U32, ee => S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(o), ee, Re.Number(n, d), xl, xh, yl, yh)>:
   +at = U32.sub(kc, pc)
   +mx = Cd.Ref.mode(x, at)
@@ -549,7 +549,7 @@ def block.ins.xy.e0.noncell(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +n
     (%Equal.sym(U32, U32.or(0, U32.or(De.Mode.e(mx), De.Mode.e(my))), De.Mode.e(my), ee_eq) : {N.fits(Nms.n20(), U32.to_nat(_)) == True{} : Bool}; cell.fits20(y, a2, n, yl, yh, m, fp, hy_val))
   +hk_y = hk.for.y(x, y, at, n, m, kc, hk)
   block.ins.xy.e0.of(o, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, he, hc,
-    ref.val.arg(x, at, U32.or(0, U32.or(De.Mode.e(mx), De.Mode.e(my))), pc, fp, kc, Cd.Mode.words(my, Nil{}), n, m, xl, xh,
+    ref.val.arg(x, at, U32.or(0, U32.or(De.Mode.e(mx), De.Mode.e(my))), pc, fp, kc, Re.Pool(n, y, Nil{}), n, m, xl, xh,
       Bl.u32.sub.cancel(pc, kc),
       +j2 => +k2 => eq => noncell.absurd({U32.or(0, U32.or(De.Mode.e(mx), De.Mode.e(my))) == U32.from_nat(k2) : U32}, x, j2, k2, hx_nc, eq), hx_val, hk),
     ref.val.arg(y, a2, U32.or(0, U32.or(De.Mode.e(mx), De.Mode.e(my))), pc, fp, U32.add(kc, Cd.Mode.size(mx)), Nil{}, n, m, yl, yh,
@@ -561,7 +561,7 @@ def block.ins.xy.e0.go(+o: Ma.Op, x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +n: Re.N
   hy_if: {Cd.Ref.leaves(x) == False{} : Bool} -> NonCell(y),
   hx_val: RefVal(x, n, xl, xh, m, fp), hy_val: RefVal(y, n, yl, yh, m, fp),
   hc: De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, U32.sub(kc, pc)), Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc))))), Ma.Op.number(o), 0, d, Nil{}), n, Nil{}), m, pc),
-  +hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, U32.sub(kc, pc)), Cd.Mode.words(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc))))), Nil{})), n, Nil{}), m, kc)) ->
+  +hk: De.Code(De.Link.words(Re.Pool(n, x, Re.Pool(n, y, Nil{})), n, Nil{}), m, kc)) ->
   Sigma<&2, &2, U32, ee => S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(o), ee, Re.Number(n, d), xl, xh, yl, yh)>:
   match x hy_if hx_val hc hk:
     case Cd.Ref.cell{+j, +k} hyn Tuple{+p0, Tuple{+hf0, Tuple{+h60, Tuple{+hk20, Tuple{hp0, hh0}}}}} hc0 +hk0:
@@ -577,7 +577,7 @@ def block.ins.xy.e0.go(+o: Ma.Op, x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +n: Re.N
         (%Equal.sym(U32, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), U32.from_nat(k), ee_eq) : {N.fits(Nms.n20(), U32.to_nat(_)) == True{} : Bool}; fits20.from_nat(k, hk20))
       +hk_y = hk.for.y(Cd.Ref.cell{j, k}, y, at, n, m, kc, hk0)
       block.ins.xy.e0.of(o, Cd.Ref.cell{j, k}, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, he, hc0,
-        ref.val.arg(Cd.Ref.cell{j, k}, at, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), pc, fp, kc, Cd.Mode.words(my, Nil{}), n, m, xl, xh,
+        ref.val.arg(Cd.Ref.cell{j, k}, at, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), pc, fp, kc, Re.Pool(n, y, Nil{}), n, m, xl, xh,
           Bl.u32.sub.cancel(pc, kc),
           +j2 => +k2 => eq => Equal.trans(U32, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), U32.from_nat(k), U32.from_nat(k2), ee_eq,
             Equal.cong(Cd.Ref, U32, r => De.Mode.e(Cd.Ref.mode(r, 0)), Cd.Ref.cell{j, k}, Cd.Ref.cell{j2, k2}, eq)),

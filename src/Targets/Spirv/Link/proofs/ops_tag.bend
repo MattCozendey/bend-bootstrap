@@ -29,6 +29,7 @@ import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
+import ./head.bend as Hd
 import ./ops_base.bend as Ob
 import ./ops_count.bend as Oc
 import ./ops_arr.bend as Oa
@@ -772,29 +773,40 @@ def hdr.shr13(+m: Nat, +hm: {N.fits(Nu.n18(), m) == True{} : Bool}) -> {O.Right(
   %Equal.sym(U32, U.U(m), U32{W.cat(Nu.n18(), 14n, N.from(Nu.n18(), m), Word.zero(14n))}, e1) : {O.Right(Wo.High(U32.or(15, U32.shln(_, 6n)), 0), 13n) == _ : U32}
   hdr.shr13.w(N.from(Nu.n18(), m))
 
+def right.twice(x: U32) -> {O.Right(Wp.Right7(x), 6n) == O.Right(x, 13n) : U32}:
+  match x:
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+      {==}
+
+def shape.shr13(+m: Nat, +hi: U32, +g: U32, +hm: {N.fits(Nu.n18(), m) == True{} : Bool}, +sh: Wp.HiShape(hi, Wo.Kind.hdr(m), g)) -> {O.Right(hi, 13n) == U.U(m) : U32}:
+  +k = Wo.Kind.hdr(m)
+  +h0 = Wo.High.hdr(m)
+  +hk = Wp.lt24.fits25(k, Wp.hdr.kind.lt24(m, hm))
+  +e : {Wp.Right7(hi) == Wp.Right7(h0) : U32} =
+    Equal.trans(U32, Wp.Right7(hi), k, Wp.Right7(h0), Wp.shape.kind(hi, k, g, sh), Equal.sym(U32, Wp.Right7(h0), k, Wp.shape.kind(h0, k, 0, ({==}, (hk, {==})))))
+  Equal.trans(U32, O.Right(hi, 13n), O.Right(Wp.Right7(hi), 6n), U.U(m), Equal.sym(U32, O.Right(Wp.Right7(hi), 6n), O.Right(hi, 13n), right.twice(hi)),
+    (%Equal.sym(U32, Wp.Right7(hi), Wp.Right7(h0), e) : {O.Right(_, 6n) == U.U(m) : U32};
+     Equal.trans(U32, O.Right(Wp.Right7(h0), 6n), O.Right(h0, 13n), U.U(m), right.twice(h0), hdr.shr13(m, hm))))
+
 def o.size.hdr(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
-  +m: Nat, +f: Nt.Fn, +k: U32, +d: Bool, +u: Bool, +r: Nt.Wd,
-  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.hdr{m, f}, xl, xh),
+  +m: Nat, +k: U32, +d: Bool, +u: Bool, +r: Nt.Wd,
+  +hm18: {N.fits(Nu.n18(), m) == True{} : Bool}, +g: U32, +sh: Wp.HiShape(xh, Wo.Kind.hdr(m), g),
   +hk25: {N.fits(Nu.n25(), U32.to_nat(k)) == True{} : Bool},
   +eyh: {yh == Wo.High(k, Cd.Ptr.flags(d, u, 0n)) : U32},
   +er: {Nt.Wd.num{m} == r : Nt.Wd},
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->
   Ob.CalcOk(Cd.Op.calc(Nt.Op.size{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r):
-  (tv39, tv40) = irx
-  (_, hm18) = tv39
-  (_, exh) = tv40
   +yhi = Wo.High(k, Cd.Ptr.flags(d, u, 0n))
-  +erl : {Me.Pick(U32.and(yhi, 15), U32.and(yhi, 15), O.Right(Wo.High.hdr(m), 13n)) == U.U(m) : U32} =
-    (%Equal.sym(U32, U32.and(yhi, 15), 0, high.and15(k, d, u, 0n, hk25, {==})) : {Me.Pick(_, _, O.Right(Wo.High.hdr(m), 13n)) == U.U(m) : U32};
-     hdr.shr13(m, hm18))
+  +erl : {Me.Pick(U32.and(yhi, 15), U32.and(yhi, 15), O.Right(xh, 13n)) == U.U(m) : U32} =
+    (%Equal.sym(U32, U32.and(yhi, 15), 0, high.and15(k, d, u, 0n, hk25, {==})) : {Me.Pick(_, _, O.Right(xh, 13n)) == U.U(m) : U32};
+     shape.shr13(m, xh, g, hm18, sh))
   +ris : Re.Is(Re.Nums{ps, ls, ms}, r, U.U(m), 0) =
     (%er : Re.Is(Re.Nums{ps, ls, ms}, _, U.U(m), 0); (((%Equal.sym(Nt.Wd, Nt.Wd.num{m}, r, er) : {Nt.Wd.fit(_) == Some{_} : Maybe<&2, Nt.Wd>}; ef), Unit{}), ({==}, {==})))
   turn : Ob.OpTurn(Ma.Op.size{}, xl, xh, yl, yh, U.U(m), 0) =
-    (%Equal.sym(U32, xh, Wo.High.hdr(m), exh) : Ob.OpTurn(Ma.Op.size{}, xl, _, yl, yh, U.U(m), 0);
-     %Equal.sym(U32, yh, yhi, eyh) : Ob.OpTurn(Ma.Op.size{}, xl, Wo.High.hdr(m), yl, _, U.U(m), 0);
-     %erl : Ob.OpTurn(Ma.Op.size{}, xl, Wo.High.hdr(m), yl, yhi, _, 0);
-     Ob.plain.turn(Ma.Op.size{}, xl, Wo.High.hdr(m), yl, yhi, Me.Pick(U32.and(yhi, 15), U32.and(yhi, 15), O.Right(Wo.High.hdr(m), 13n)), 0,
-       ({==}, {==}), +mb => R.size(xl, Wo.High.hdr(m), yl, yhi, mb)))
+    (%Equal.sym(U32, yh, yhi, eyh) : Ob.OpTurn(Ma.Op.size{}, xl, xh, yl, _, U.U(m), 0);
+     %erl : Ob.OpTurn(Ma.Op.size{}, xl, xh, yl, yhi, _, 0);
+     Ob.plain.turn(Ma.Op.size{}, xl, xh, yl, yhi, Me.Pick(U32.and(yhi, 15), U32.and(yhi, 15), O.Right(xh, 13n)), 0,
+       ({==}, {==}), +mb => R.size(xl, xh, yl, yhi, mb)))
   (Ob.Src.x{}, (Ob.Src.y{}, (U.U(m), (0, (({==}, ({==}, ris)), turn)))))
 
 def o.size.known(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
@@ -825,6 +837,17 @@ def size.of.const(+t: Nt.Cell, +m: Nat, wx: Nt.Wd,
   Nv.wd.at.f(0n, Maybe<&2, Nt.Wd>, wx, w => Nt.Op.size.of(t, w), _ => Some{Nt.Wd.num{m}}, _ => res => {res == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>},
     _ => {==}, e0, ep)
 
+def o.size.shape(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +m: Nat, +k: U32, +d: Bool, +u: Bool, +r: Nt.Wd, sh: Hd.Shape(m, xh),
+  +hk25: {N.fits(Nu.n25(), U32.to_nat(k)) == True{} : Bool},
+  +eyh: {yh == Wo.High(k, Cd.Ptr.flags(d, u, 0n)) : U32},
+  +er: {Nt.Wd.num{m} == r : Nt.Wd},
+  +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.size{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r):
+  match sh:
+    case Tuple{+g, Tuple{+hm, Tuple{+hs, _}}}:
+      o.size.hdr(ps, ls, ms, rx, ry, xl, xh, yl, yh, m, k, d, u, r, hm, g, hs, hk25, eyh, er, ef)
+
 def o.size.hdr.cell(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +t: Nt.Cell, wx: Nt.Wd, +k: U32, +d: Bool, +u: Bool, +r: Nt.Wd,
   irx: Re.Is(Re.Nums{ps, ls, ms}, wx, xl, xh),
@@ -840,7 +863,7 @@ def o.size.hdr.cell(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref
     _ => _ => e0 => K.none.some(Nt.Wd, Ob.CalcOk(Cd.Op.calc(Nt.Op.size{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r), r, e0),
     em,
     +m => +f => +ir0 => +e0 =>
-      o.size.hdr(ps, ls, ms, rx, ry, xl, xh, yl, yh, m, f, k, d, u, r, ir0, hk25, eyh,
+      o.size.shape(ps, ls, ms, rx, ry, xl, xh, yl, yh, m, k, d, u, r, Hd.shape(Re.Nums{ps, ls, ms}, m, f, xl, xh, ir0), hk25, eyh,
         K.some.inj(Nt.Wd, Nt.Wd.num{m}, r, Equal.trans(Maybe<&2, Nt.Wd>, Some{Nt.Wd.num{m}}, Nt.Op.size.of(t, Nt.Wd.hdr{m, f}), Some{r},
           Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, Nt.Wd.hdr{m, f}), Some{Nt.Wd.num{m}}, eh(m, f)), e0)), ef))(irx, ec)
 

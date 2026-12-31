@@ -65,14 +65,16 @@ def Loud.is(f: Maybe<&2, Nt.Fn>, g: Nt.Fn) -> Bool:
     case None{}:
       False{}
 
+# ws: an even number of words, two for each constant and four for each instruction. So a function that a jump names is never taken with the
+# word after it, which can be the low half of a constant
 def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
-    case Nil{}:
-      Nil{}
     case Con{Cd.Word32.fn{+g}, Con{Cd.Word32.k{+x}, rest}}:
       Con{Cd.Word32.fn{g}, Con{Cd.Word32.k{Bool.pick(U32, High.is_frame(x), U32.or(x, U32.or(Flag.of(Bool.and(Entry.is_some(Fk.Frames.at(t, g)), Loud.is(Bt.BitTree.get32(Nt.Fn, u, U32.from_nat(Sl.Fn.num(g))), g)), 1), Flag.of(Rejoins.has(gs, g), 2))), x)}, Words.flags(rest, t, u, gs)}}
-    case Con{w, rest}:
-      Con{w, Words.flags(rest, t, u, gs)}
+    case Con{l, Con{h, rest}}:
+      Con{l, Con{h, Words.flags(rest, t, u, gs)}}
+    case vs:
+      vs
 
 # whether the first word x is of a jump that says where it goes
 def Word.is_jump(+x: U32) -> Bool:
@@ -88,10 +90,11 @@ def Words.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
     case vs:
       vs
 
-def Body.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+# the words ws of a body: how many values it has, and then its code
+def Body.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
     case Con{n, rest}:
-      Con{n, Words.marks(rest)}
+      Con{n, Words.marks(Words.flags(rest, t, u, gs))}
     case Nil{}:
       Nil{}
 
@@ -100,7 +103,7 @@ def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>, +u: Loud()) ->
     case Nil{}:
       Nil{}
     case Con{Cd.Body{+f, top, n, ws}, rest}:
-      Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, u, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t, u)}
+      Con{Cd.Body{f, top, n, Body.flags(ws, t, u, Fk.Frames.first(t, f))}, Bodies.flags(rest, t, u)}
 
 # Frames in time
 # --------------

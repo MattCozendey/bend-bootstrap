@@ -44,6 +44,7 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./buffers.bend as Bf
 import ./rel.bend as Re
+import ./head.bend as Hd
 import ./state.bend as St
 import ./frames.bend as Fr
 import ./block.bend as Bl
@@ -2834,9 +2835,12 @@ def wd.flagged.bit4(w: Nt.Wd, n: Re.Nums, +lo: U32, +hi: U32,
       {==}
     case Nt.Wd.none{} _ hf0 _:
       K.ff({U32.and(hi, 16) == 0 : U32}, hf0)
-    case Nt.Wd.hdr{+m, _} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
-      %Equal.sym(U32, hi, Wo.High.hdr(m), ehi) : {U32.and(_, 16) == 0 : U32}
-      high.and16(U32.or(15, U32.shln(U32.from_nat(m), 6n)), 0)
+    case Nt.Wd.hdr{+m, +f} Re.Nums{+ps, +ls, +ms} _ Tuple{+c, Tuple{_, Tuple{_, ehi}}}:
+      +n1 : Re.Nums = Re.Nums{ps, ls, ms}
+      +g = Hd.Flags(n1, c, f, m)
+      %Equal.sym(U32, hi, Wo.High(Wo.Kind.hdr(m), g), Equal.trans(U32, hi, Re.Flagged(n1, c, f, Wo.High.hdr(m)), Wo.High(Wo.Kind.hdr(m), g), ehi, Hd.flagged.high(n1, c, f, m))) : {U32.and(_, 16) == 0 : U32}
+      Equal.trans(U32, U32.and(Wo.High(Wo.Kind.hdr(m), g), 16), U32.and(g, 16), 0, high.and16(Wo.Kind.hdr(m), g),
+        Hd.flags.all(x => {U32.and(x, 16) == 0 : U32}, n1, c, f, m, {==}, {==}, {==}, {==}))
     case Nt.Wd.fwd{_} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.fwd(), 0), ehi) : {U32.and(_, 16) == 0 : U32}
       {==}

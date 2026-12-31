@@ -193,3 +193,12 @@ THE FLAGS IN THE LINK, the way that I take (base wip/w35 50f6d183, commit 69fac6
      flagged words of a body into instructions: Words.flags looks at two words side by side, so a lemma has to say that the word of an instruction is never the high half of a header (its low 8 bits are the number of an op, never 128).
   4. A jump goes to another body, so the state goes from one Nums to the other: Is, Has, Words, Calls and Inv do not look at Mark.at. Six small inductions.
   Files: rel, block, layout, decode (the bit 128), control (RefVal, RefHolds), exp (RefMatch, ok.is.whole), ins (the jumps), ops_tag (size), tests, cells (one place).
+
+A FAULT OF THE LANE COMPILER, found while the link got its flags. Build/group.bend, Words.flags. It took each function that stands before a number for a header. The last instruction of a body ends with the
+  function that it jumps to, and the word after it is the low half of the first constant of the body. So a jump to a frame that is a fork, whose first value is a U32 or a Nat as 10112 (x & 8191 = 1920, x > 8191),
+  gave that value 1, 2 or 3 more. Shown by our solver on Bg.Obj.of of these blocks (all fn def call, no name):
+    0 run 1:    push 1 [loc 0]; jump 0 [loc 0]        1 frame 2:  push 2 [loc 0]; jump 0 [loc 1]
+    2 frame 2:  ret (loc 1)                           3 run 1:    jump 1 [u32 10112, loc 0]
+  Without the flags 10112 is in the words one time; with them it was 10113. Not shown: a source of Bend that gives such blocks.
+  Repaired: Words.flags goes on by two words, after the first word of the body (Body.flags). A constant has two words and an instruction four, so only constants are looked at. On the same blocks 10112 stays
+  and the flags of the headers are the same. lanes_marks 358 of 358. lanes_words.bend: plain.to and plain.from are refused, not by this but as Lr.Is of a header has flags now (be075174); they fall away with its new Mark.

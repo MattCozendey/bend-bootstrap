@@ -7,6 +7,8 @@ import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
+import ../../../shared/word.bend as Wo
+import ../../Build/group.bend as Bg
 import ../../../../Shared/proofs/nums.bend as Nu
 
 # A word of Native in the machine
@@ -18,9 +20,11 @@ import ../../../../Shared/proofs/nums.bend as Nu
 def Bs() -> Data:
   List<&2, Word(8n)>
 
-# What the headers of the frames of a function say: whether a frame of it is a fork, and whether the call beside goes on under a frame of it
+# What the headers of the frames say: a header of f that the body of the function c writes has these two flags, for a fork and for a frame that the call beside goes on under.
+# Mark.at says which body runs now: it is the first element, when there is one
 type Mark is Data:
-  Mark{f: Nt.Fn, fork: Bool, beside: Bool}
+  Mark{c: Nt.Fn, f: Nt.Fn, fork: Bool, beside: Bool}
+  Mark.at{c: Nt.Fn}
 
 def Marks() -> Data:
   List<&2, Mark>
@@ -34,6 +38,109 @@ def Number(n: Nums, w: Cd.Word32) -> U32:
     case Nums{ps, ls, _}:
       Lk.Word32.number(w, ps, ls)
 
+def Nums.marks(n: Nums) -> Marks():
+  match n:
+    case Nums{_, _, ms}:
+      ms
+
+def Bits(a: Bool, b: Bool) -> U32:
+  U32.or(Bg.Flag.of(a, 1), Bg.Flag.of(b, 2))
+
+# the flags of a header of f from the body of c: none, when there is no mark
+def Marks.bits(ms: Marks(), +c: Nt.Fn, +f: Nt.Fn) -> U32:
+  match ms:
+    case Nil{}:
+      Bits(False{}, False{})
+    case Con{Mark.at{_}, rest}:
+      Marks.bits(rest, c, f)
+    case Con{Mark{d, g, a, b}, rest}:
+      Bool.pick(U32, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Bits(a, b), Marks.bits(rest, c, f))
+
+def Marks.here(ms: Marks()) -> Nt.Fn:
+  match ms:
+    case Con{Mark.at{c}, _}:
+      c
+    case _:
+      Nt.Fn.rt{0n}
+
+# the high half x of a constant whose low half is the function f, in the body of c: that of a header has flags
+def Flagged.word(+n: Nums, +c: Nt.Fn, +f: Nt.Fn, +x: U32) -> Cd.Word32:
+  Cd.Word32.k{Bool.pick(U32, Bg.High.is_frame(x), U32.or(x, Marks.bits(Nums.marks(n), c, f)), x)}
+
+def Flagged(+n: Nums, +c: Nt.Fn, +f: Nt.Fn, +x: U32) -> U32:
+  Number(n, Flagged.word(n, c, f, x))
+
+def Hi.fn(+n: Nums, +f: Nt.Fn, h: Cd.Word32) -> Cd.Word32:
+  match h:
+    case Cd.Word32.k{+x}:
+      Flagged.word(n, Marks.here(Nums.marks(n)), f, x)
+    case Cd.Word32.label{k}:
+      Cd.Word32.label{k}
+    case Cd.Word32.high{k, u}:
+      Cd.Word32.high{k, u}
+    case Cd.Word32.fn{g}:
+      Cd.Word32.fn{g}
+
+# the high half of the constant l, h in the body that runs
+def Hi.word(+n: Nums, l: Cd.Word32, +h: Cd.Word32) -> Cd.Word32:
+  match l:
+    case Cd.Word32.fn{+f}:
+      Hi.fn(n, f, h)
+    case Cd.Word32.k{_}:
+      h
+    case Cd.Word32.label{_}:
+      h
+    case Cd.Word32.high{_, _}:
+      h
+
+def Hi.of(+n: Nums, l: Cd.Word32, +h: Cd.Word32) -> U32:
+  Number(n, Hi.word(n, l, h))
+
+# the words of the constant r in the body that runs, and then tl
+def Pool(+n: Nums, r: Cd.Ref, tl: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match r:
+    case Cd.Ref.const{+l, +h}:
+      Con{l, Con{Hi.word(n, l, h), tl}}
+    case Cd.Ref.local{_}:
+      tl
+    case Cd.Ref.cell{_, _}:
+      tl
+    case Cd.Ref.reg{_}:
+      tl
+    case Cd.Ref.any{}:
+      tl
+
+# the words ws, two for each constant and four for each instruction, in the body that runs. No instruction starts with a function
+def Words.here(+n: Nums, ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{+l, Con{+h, rest}}:
+      Con{l, Con{Hi.word(n, l, h), Words.here(n, rest)}}
+    case Con{w, Nil{}}:
+      Con{w, Nil{}}
+    case Nil{}:
+      Nil{}
+
+# those of a body: how many values it has, and then its code
+def Body.here(+n: Nums, ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{w, rest}:
+      Con{w, Words.here(n, rest)}
+    case Nil{}:
+      Nil{}
+
+# the body of f runs
+def Marks.at(ms: Marks(), f: Nt.Fn) -> Marks():
+  match ms:
+    case Con{Mark.at{_}, rest}:
+      Con{Mark.at{f}, rest}
+    case vs:
+      vs
+
+def Nums.at(n: Nums, f: Nt.Fn) -> Nums:
+  match n:
+    case Nums{ps, ls, ms}:
+      Nums{ps, ls, Marks.at(ms, f)}
+
 # the halves of the constant w
 def Lo(n: Nums, r: Cd.Ref) -> U32:
   match r:
@@ -42,10 +149,10 @@ def Lo(n: Nums, r: Cd.Ref) -> U32:
     case _:
       0
 
-def Hi(n: Nums, r: Cd.Ref) -> U32:
+def Hi(+n: Nums, r: Cd.Ref) -> U32:
   match r:
-    case Cd.Ref.const{_, h}:
-      Number(n, h)
+    case Cd.Ref.const{l, h}:
+      Hi.of(n, l, h)
     case _:
       0
 
@@ -134,8 +241,22 @@ def whole.hi(+n: Nums, +w: Nt.Wd, +lo: U32, +hi: U32, r: Whole(n, w, lo, hi)) ->
   (_, (_, eh)) = r
   eh
 
+# some body has written the header
+def Header(+n: Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32) -> Data:
+  Sigma<&2, &2, Nt.Fn, c => K.P2(Ok(n, Nt.Wd.hdr{m, f}), K.P2({lo == Number(n, Cd.Word32.fn{f}) : U32}, {hi == Flagged(n, c, f, Wo.High.hdr(m)) : U32}))>
+
+# Is, of a word that a cell or a register has as one value
+def Seen(+n: Nums, w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
+  match w:
+    case Nt.Wd.hdr{+m, +f}:
+      Header(n, m, f, lo, hi)
+    case +w0:
+      Whole(n, w0, lo, hi)
+
 def Is(+n: Nums, w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
   match w:
+    case Nt.Wd.hdr{+m, +f}:
+      Header(n, m, f, lo, hi)
     case Nt.Wd.raw{bs}:
       Starts(bs, Four(lo, Four(hi, Nil{})))
     case Nt.Wd.flat{_, _}:

@@ -36,6 +36,7 @@ import ../spec.bend as Ls
 import ./contracts.bend as Ic
 import ./buffers.bend as Bf
 import ./rel.bend as Re
+import ./head.bend as Hd
 import ./decode.bend as De
 import ./frames.bend as Fr
 import ./block.bend as Bl
@@ -1071,8 +1072,8 @@ def bodies.len.source(c: Rp.Source) -> Ly.BodiesLen(Ls.Source.bodies(c)):
 def body.in.same3(b: Cd.Body, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +s3: Bl.Same3(m, m2), h: Ly.BodyIn(n, m, b)) ->
   Ly.BodyIn(n, m2, b):
   match b h:
-    case Cd.Body{_, _, _, +ws} Tuple{+at, Tuple{hpl, hcd}}:
-      (at, (hpl, Bl.code.same3(De.Link.words(ws, n, Nil{}), m, m2, at, s3, hcd)))
+    case Cd.Body{+f, _, _, +ws} Tuple{+at, Tuple{hpl, hcd}}:
+      (at, (hpl, Bl.code.same3(De.Link.words(Re.Body.here(Re.Nums.at(n, f), ws), Re.Nums.at(n, f), Nil{}), m, m2, at, s3, hcd)))
 
 def bodies.in.same3(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +s3: Bl.Same3(m, m2), h: Ly.BodiesIn(bs, n, m)) ->
   Ly.BodiesIn(bs, n, m2):
@@ -1629,7 +1630,7 @@ def dup.block(xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc
       +my = Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(mx)))
       dup.block.pair(
         De.Code(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc),
-        De.Code(De.Link.words(Cd.Mode.words(mx, Cd.Mode.words(my, Nil{})), n, Nil{}), m, kc),
+        De.Code(De.Link.words(Re.Pool(n, x, Re.Pool(n, y, Nil{})), n, Nil{}), m, kc),
         Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(kc, Bl.Mode.consts(mx, my))),
         c1, c2, dup.block(rest, n, m, U32.add(pc, 4), U32.add(kc, Bl.Mode.consts(mx, my)), tail))
 
@@ -2982,7 +2983,7 @@ def with.bodies.in.all(A: Type, +b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body
 
 def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: Mm.Buffers,
   h: Ly.BodyIn(n, m, Cd.Out.body(o, f, ar)),
-  k: @+at_f: U32 -> Re.Place.at(n, f, at_f) -> De.Code(De.Link.words(Ly.Body.ws(Cd.Out.body(o, f, ar)), n, Nil{}), m, at_f) -> A) -> A:
+  k: @+at_f: U32 -> Re.Place.at(n, f, at_f) -> De.Code(De.Link.words(Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(o, f, ar))), Re.Nums.at(n, f), Nil{}), m, at_f) -> A) -> A:
   match o h k:
     case Cd.Out{_, _, _} h0 k0:
       (+at_f, (hpl, hcd)) = h0
@@ -3068,7 +3069,7 @@ def link.places.free(+all_bs: List<&2, Cd.Body>, +ps: Pl.Places, +lt: Lb.Labels,
   hc: De.Code(linked, m, 5)) ->
   Ly.BodiesIn(all_bs, Re.Nums{ps, lt, Nil{}}, m):
   %Equal.sym(Pl.Places, ps, Lk.Bodies.places(all_bs), eps) : Ly.BodiesIn(all_bs, Re.Nums{_, lt, Nil{}}, m)
-  Ly.bodies.link.places(all_bs, lt, Nil{}, m, hlen, hdist,
+  Ly.bodies.link.places(all_bs, lt, m, hlen, hdist,
     (%eps : De.Code(Lk.Bodies.link(all_bs, _, lt), m, 5); (%elinked : De.Code(_, m, 5); hc)))
 
 def labels.prog.free(A: Type, +b1: Cd.Body, +b2: Cd.Body, +bs: List<&2, Cd.Body>,
@@ -3293,8 +3294,9 @@ def compiled.prog.of(+c_src: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: Li
 
 def boot.code.extract.go(+b_boot: Cd.Body, +ps: Pl.Places, +lt: Lb.Labels, +linked: List<&2, U32>, +m: Mm.Buffers,
   boots: Boots(b_boot, ps, lt, linked), hc: De.Code(linked, m, 5)) ->
-  De.Code(De.Link.words(Ly.Body.ws(b_boot), Re.Nums{ps, lt, Nil{}}, Nil{}), m, 5):
+  De.Code(De.Link.words(Re.Body.here(Re.Nums{ps, lt, Nil{}}, Ly.Body.ws(b_boot)), Re.Nums{ps, lt, Nil{}}, Nil{}), m, 5):
   (+more, e) = boots
+  %Equal.sym(List<&2, Cd.Word32>, Re.Body.here(Re.Nums{ps, lt, Nil{}}, Ly.Body.ws(b_boot)), Ly.Body.ws(b_boot), Hd.body.plain(Ly.Body.ws(b_boot), ps, lt)) : De.Code(De.Link.words(_, Re.Nums{ps, lt, Nil{}}, Nil{}), m, 5)
   Mv.linked.prefix(Ly.Body.ws(b_boot), Re.Nums{ps, lt, Nil{}}, more, m, 5, (%e : De.Code(_, m, 5); hc))
 
 def prog.run.if.true(+nf: Nat, +ps: List<&2, Nt.Part>, +alloc: Nat, +run: Nat, +gs: List<&2, Nt.Wd>, +pages: Nat,
