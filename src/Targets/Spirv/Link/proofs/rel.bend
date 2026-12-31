@@ -181,6 +181,17 @@ def Marks.at(ms: Marks(), f: Nt.Fn) -> Marks():
     case vs:
       vs
 
+def host.at(ms: Marks(), +f: Nt.Fn) -> {Marks.has_host(ms) == Marks.has_host(Marks.at(ms, f)) : Bool}:
+  match ms:
+    case Nil{}:
+      {==}
+    case Con{Mark.at{_}, _}:
+      {==}
+    case Con{Mark.lane{}, _}:
+      {==}
+    case Con{Mark{_, _, _, _}, _}:
+      {==}
+
 def Nums.at(n: Nums, f: Nt.Fn) -> Nums:
   match n:
     case Nums{ps, ls, ms}:

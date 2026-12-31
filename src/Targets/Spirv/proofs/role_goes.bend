@@ -239,7 +239,7 @@ def boot.goes(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls:
 def boot.of(+c: Rp.Source, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +linked: List<&2, U32>, +regs: List<&2, Nt.Wd>, +eregs: {regs == Rp.Start.regs(~Tune.layout()) : List<&2, Nt.Wd>}, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(),
   +hl: Ss.Boots(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n), ps, ls, linked), +t24: {N.fits(Nu.n24(), top) == True{} : Bool}, +p1: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), turn), hf: De.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))) -> Bt.BootEither.of(regs, Re.Nums{ps, ls, Nil{}}, top, U32.mul(2, U32.from_nat(top)), turn, U32.to_nat(Sv.Spirv.most(m)), Nil{}, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), [bs], Nil{}, Sv.Spirv.most(m)):
   (+lim, (+elim, +hlen)) = hf
-  Bt.start.boot.run(regs, top, Re.Nums{ps, ls, Nil{}}, turn, U32.to_nat(Sv.Spirv.most(m)), Nil{}, linked, ts, grows, [bs], Sv.Spirv.most(m), p1,
+  Bt.start.boot.run(regs, top, Re.Nums{ps, ls, Nil{}}, turn, U32.to_nat(Sv.Spirv.most(m)), Nil{}, linked, ts, grows, [bs], Sv.Spirv.most(m), (p1, {==}),
     (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==}),
     (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Bt.AllOk(_, Re.Nums{ps, ls, Nil{}}); Bt.start.regs.ok(Re.Nums{ps, ls, Nil{}})),
     t24, De.most.lt65536(m), lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen,
