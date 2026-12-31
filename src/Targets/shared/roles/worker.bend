@@ -100,13 +100,22 @@ def Parts.with(ps: List<&2, Part>, +bit: U32, +set: Bool) -> List<&2, Part>:
 def Part.none() -> Nt.Wd:
   Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}
 
-# the header for the number at the local 0; m: how many bits from bit on can tell them apart
+# how many values come after the word w in its cell
+def Part.args(w: Nt.Wd) -> Nat:
+  match w:
+    case Nt.Wd.hdr{1n+m, _}:
+      m
+    case _:
+      0n
+
+# the header for the number at the local 0, when its cell has as many values as the local 1 says; m: how many bits
+# from bit on can tell them apart. A call with another count is no call, and nothing says that it does not come
 def Parts.tests(m: Nat, +bit: U32, ps: List<&2, Part>) -> Nt.Ins:
   match m ps:
     case _ Nil{}:
       Rt.Ret(Part.none())
-    case _ Con{Part{n, w}, Nil{}}:
-      Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Ret(w), Rt.Ret(Part.none()))
+    case _ Con{Part{n, +w}, Nil{}}:
+      Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Eq(Rt.L(1n), Rt.N(Part.args(w)), Rt.Ret(w), Rt.Ret(Part.none())), Rt.Ret(Part.none()))
     case 0n _:
       Rt.Ret(Part.none())
     case 1n+(+p) +more:
@@ -184,7 +193,7 @@ def Exp.inc(e: Nt.Exp) -> Nt.Exp:
 def Read.call(+b: Nat) -> Nt.Ins:
   +n = Rt.Op1(Nt.Op.num{}, Rt.L(6n))
   +a = {Nt.Exp.op{Nt.Op.minus{}, Rt.L(3n), Exp.inc(n)} : Nt.Exp}
-  Nt.Ins.call{Code.part(b), [Rt.L(4n)], Rt.If1(Nt.Test.ptr{}, Rt.L(7n), Bl.No(), Rt.Eq(n, Rt.N(0n), Nt.Ins.ret{Rt.L(7n)},
+  Nt.Ins.call{Code.part(b), [Rt.L(4n), n], Rt.If1(Nt.Test.ptr{}, Rt.L(7n), Bl.No(), Rt.Eq(n, Rt.N(0n), Nt.Ins.ret{Rt.L(7n)},
     Nt.Ins.let{a, Nt.Ins.store{Rt.L(8n), 0n, Rt.L(7n), Nt.Ins.set{Nt.Reg.hp(), Rt.L(3n), Nt.Ins.ret{Exp.cell(Nt.Cell.fun{}, Rt.L(8n))}}}}))}
 
 # a word that the writer of a block refuses
@@ -440,7 +449,7 @@ def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout) -> List<&2, Nt.Fu
 # y: the layout of the target; ps: the frames that a call can start from
 def Role.funs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, ps: List<&2, Part>) -> List<&2, Nt.Fun>:
   +s = Ss.Slots.of(y)
-  List.append(&2, Nt.Fun, [Rt.Def(Code.part(b), 1n, Parts.tests(24n, 1, ps)), Fun.next(b, s), Fun.finish(b, Ss.Layout.role(y)), Fun.commands(b), Fun.submit(b, s), Fun.cancel(b, s), Fun.pack(b)],
+  List.append(&2, Nt.Fun, [Rt.Def(Code.part(b), 2n, Parts.tests(24n, 1, ps)), Fun.next(b, s), Fun.finish(b, Ss.Layout.role(y)), Fun.commands(b), Fun.submit(b, s), Fun.cancel(b, s), Fun.pack(b)],
     List.append(&2, Nt.Fun, Funs.resume(Words.most(), b, 0n), List.append(&2, Nt.Fun, Cd.Codec.funs(Code.codec(b)),
       List.append(&2, Nt.Fun, Cm.Commands.funs(Cm.Ways{Code.values(b), Code.codec(b), Code.block(b), Code.slots(b), s}), List.append(&2, Nt.Fun, Ss.Slots.funs(Code.slots(b), s),
         List.append(&2, Nt.Fun, Ms.Message.funs(Code.tell(b), Code.codec(b)), List.append(&2, Nt.Fun, Co.Collect.funs(Code.alloc(b), y), Bl.Block.funs(Code.block(b), ns, Read.call(b)))))))))

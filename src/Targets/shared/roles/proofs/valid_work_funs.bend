@@ -23,7 +23,7 @@ def Rows(+b: Nat) -> N.Sigs():
     N.Sig{52n, 12n, 14n}, N.Sig{53n, 13n, 14n}, N.Sig{54n, 14n, 14n}, N.Sig{55n, 15n, 14n}, N.Sig{56n, 16n, 14n}, N.Sig{57n, 17n, 14n}, N.Sig{58n, 18n, 14n}, N.Sig{59n, 19n, 14n}, N.Sig{60n, 20n, 14n},
     N.Sig{61n, 21n, 14n}, N.Sig{62n, 22n, 14n}, N.Sig{63n, 23n, 14n}, N.Sig{64n, 24n, 14n}, N.Sig{65n, 25n, 14n}, N.Sig{66n, 26n, 14n}, N.Sig{111n, 27n, 14n}, N.Sig{112n, 28n, 14n},
     N.Sig{113n, 29n, 14n}, N.Sig{114n, 30n, 14n}, N.Sig{115n, 31n, 14n}, N.Sig{116n, 32n, 14n}, N.Sig{117n, 33n, 14n}, N.Sig{118n, 34n, 14n}, N.Sig{119n, 35n, 14n}, N.Sig{120n, 36n, 14n},
-    N.Sig{121n, 37n, 14n}, N.Sig{122n, 38n, 14n}, N.Sig{123n, 39n, 14n}, N.Sig{124n, 40n, 14n}, N.Sig{125n, 41n, 14n}, N.Sig{126n, 42n, 14n}, N.Sig{b, 1n, 1n}, N.Sig{Nat.add(1n, b), 0n, 14n},
+    N.Sig{121n, 37n, 14n}, N.Sig{122n, 38n, 14n}, N.Sig{123n, 39n, 14n}, N.Sig{124n, 40n, 14n}, N.Sig{125n, 41n, 14n}, N.Sig{126n, 42n, 14n}, N.Sig{b, 2n, 1n}, N.Sig{Nat.add(1n, b), 0n, 14n},
     N.Sig{Nat.add(2n, b), 1n, 14n}, N.Sig{Nat.add(3n, b), 2n, 14n}, N.Sig{Nat.add(4n, b), 2n, 2n}, N.Sig{Nat.add(5n, b), 1n, 2n}, N.Sig{Nat.add(6n, b), 6n, 14n}, N.Sig{Nat.add(7n, b), 1n, 14n},
     N.Sig{Nat.add(8n, b), 1n, 14n}, N.Sig{Nat.add(9n, b), 1n, 14n}, N.Sig{Nat.add(10n, b), 1n, 14n}, N.Sig{Nat.add(11n, b), 1n, 14n}, N.Sig{Nat.add(12n, b), 1n, 14n}, N.Sig{Nat.add(13n, b), 1n, 14n},
     N.Sig{Nat.add(14n, b), 1n, 14n}, N.Sig{Nat.add(15n, b), 1n, 14n}, N.Sig{Nat.add(16n, b), 1n, 14n}, N.Sig{Nat.add(17n, b), 1n, 14n}, N.Sig{Nat.add(18n, b), 1n, 14n}, N.Sig{Nat.add(19n, b), 1n, 14n},
