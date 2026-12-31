@@ -210,16 +210,16 @@ def ends(+us: Le.Sets(), +vs: List<&2, U32>, +v: Mm.Buffers, +c: U32, +l: U32, +
       T.ev.op(Sh.Bin.and{}, G.V(G.On()), Ma.Eq(G.V(G.KL()), G.K(G.Bottom.bytes())), us, vs, Nil{}, v, o, Me.Bit(b), U32.and(o, Me.Bit(b)), ho, T.ev.op(Sh.Bin.eq{}, G.V(G.KL()), G.K(G.Bottom.bytes()), us, vs, Nil{}, v, l, G.Bottom.bytes(), Me.Bit(b), hl, {==}, {==}), {==}), {==}),
     three(J.Jump.is_goto(c), b, o, e))
 
-def whole(+vs: List<&2, U32>, +v: Mm.Buffers, +c: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +g: U32, +q: U32, +k: U32, +ds: List<&2, U32>, +u: Mm.Buffers, +r: Le.Room(vs), +rs: Le.Room(ds), +e1920: {Bool.and(J.Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool},
-  +e16: {Bool.and(J.Jump.is_goto(c), U32.is_eq(J.Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool}, +rd: Gc.Alt({J.Jump.is_frame(J.Jump.word(c, xh, yh)) == False{} : Bool}, Gc.And({Me.Read(v, 1, U32.shrn(J.Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}, {J.Jump.learns(q, k) == False{} : Bool})),
-  +run: J.Runs(J.Way.code(J.Jump.way(c, xl, J.Jump.word(c, xh, yh), g)), Le.Puts(Xs(c, xl, xh, yl, yh, d), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, q, k), vs)), v, ds, u), +p: U32, +hl: S.Vars.has(ds, G.Late.var(), p), +hp: {U32.and(p, 1) == 0 : U32}) -> J.Runs(G.Before(), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, q, k), vs), v, ds, u):
+def whole(+vs: List<&2, U32>, +v: Mm.Buffers, +c: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +q: U32, +k: U32, +ds: List<&2, U32>, +u: Mm.Buffers, +es: List<&2, U32>, +w: Mm.Buffers, +r: Le.Room(vs), +e1920: {Bool.and(J.Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool},
+  +e16: {Bool.and(J.Jump.is_goto(c), U32.is_eq(J.Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool},
+  +mid: J.Runs(Goes(), Le.Puts(Xs(c, xl, xh, yl, yh, d), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, q, k), vs)), v, ds, u), +tail: J.Runs(G.When(Lates(), G.Late()), ds, u, es, w)) -> J.Runs(G.Before(), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, q, k), vs), v, es, w):
   +l = J.Jump.word(c, xl, yl)
   +h = J.Jump.word(c, xh, yh)
   +one = U32.is_eq(U32.and(c, 127), Ma.Op.number(Ma.Op.jump_one{}))
   +to = J.Jump.is_goto(c)
   +kf = Bool.pick(U32, to, xl, d)
   +go = U32.or(J.Bit(to), U32.shrn(c, 7n))
-  +fin = {Some{Me.St{ds, u}} : R.End()}
+  +fin = {Some{Me.St{es, w}} : R.End()}
   +u0 = {Us0(vs, c, xl, xh, yl, yh, d, q, k) : Le.Sets()}
   +u1 = {Con{Le.Known{G.KL(), l}, u0} : Le.Sets()}
   +u2 = {Con{Le.Known{G.KH(), h}, u1} : Le.Sets()}
@@ -242,8 +242,20 @@ def whole(+vs: List<&2, U32>, +v: Mm.Buffers, +c: U32, +xl: U32, +xh: U32, +yl: 
   Equal.trans(R.End(), Me.Code.run(Rest(), 0, 0, 0, ws, v), Me.Code.run(G.Seq(Goes(), G.When(Lates(), G.Late())), 0, 0, 0, ws, v), fin,
     Le.seq(Ends(), G.Seq(Goes(), G.When(Lates(), G.Late())), 0, ws, v, ws, v, ends(u4, vs, v, c, l, T.D(vs, G.On()), r, {==}, {==}, {==}, {==}, e16)),
   Equal.trans(R.End(), Me.Code.run(G.Seq(Goes(), G.When(Lates(), G.Late())), 0, 0, 0, ws, v), Me.Code.run(G.When(Lates(), G.Late()), 0, 0, 0, ds, u), fin,
-    Le.seq(Goes(), G.When(Lates(), G.Late()), 0, ws, v, ds, u, frame(J.Jump.is_frame(h), Bool.and(to, U32.is_eq(g, xl)), u4, vs, v, c, xl, l, h, g, q, k, ds, u, r, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, rd, run)),
-    late(ds, u, rs, p, hl, hp)))))))))
+    Le.seq(Goes(), G.When(Lates(), G.Late()), 0, ws, v, ds, u, mid),
+    tail))))))))
+
+def Us4(+vs: List<&2, U32>, +c: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +q: U32, +k: U32) -> Le.Sets():
+  Con{Le.Known{G.Goes(), U32.or(J.Bit(J.Jump.is_goto(c)), U32.shrn(c, 7n))}, Con{Le.Known{G.KF(), Bool.pick(U32, J.Jump.is_goto(c), xl, d)}, Con{Le.Known{G.KH(), J.Jump.word(c, xh, yh)}, Con{Le.Known{G.KL(), J.Jump.word(c, xl, yl)}, Us0(vs, c, xl, xh, yl, yh, d, q, k)}}}}
+
+# with the way of the jump, and any end
+def ways(+vs: List<&2, U32>, +v: Mm.Buffers, +c: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +g: U32, +q: U32, +k: U32, +ds: List<&2, U32>, +u: Mm.Buffers, +es: List<&2, U32>, +w: Mm.Buffers, +r: Le.Room(vs), +e1920: {Bool.and(J.Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool},
+  +e16: {Bool.and(J.Jump.is_goto(c), U32.is_eq(J.Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool}, +rd: Gc.Alt({J.Jump.is_frame(J.Jump.word(c, xh, yh)) == False{} : Bool}, Gc.And({Me.Read(v, 1, U32.shrn(J.Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}, {J.Jump.learns(q, k) == False{} : Bool})),
+  +run: J.Runs(J.Way.code(J.Jump.way(c, xl, J.Jump.word(c, xh, yh), g)), Le.Puts(Xs(c, xl, xh, yl, yh, d), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, q, k), vs)), v, ds, u), +tail: J.Runs(G.When(Lates(), G.Late()), ds, u, es, w)) -> J.Runs(G.Before(), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, q, k), vs), v, es, w):
+  +l = J.Jump.word(c, xl, yl)
+  +h = J.Jump.word(c, xh, yh)
+  whole(vs, v, c, xl, xh, yl, yh, d, q, k, ds, u, es, w, r, e1920, e16,
+    frame(J.Jump.is_frame(h), Bool.and(J.Jump.is_goto(c), U32.is_eq(g, xl)), Us4(vs, c, xl, xh, yl, yh, d, q, k), vs, v, c, xl, l, h, g, q, k, ds, u, r, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, rd, run), tail)
 
 # LEMMA
 def before.law() -> J.Before.law():
@@ -256,4 +268,104 @@ def before.law() -> J.Before.law():
     +self = Le.selfs(us, vs, (hc, (hx, (hxh, (hy, (hyh, (hd, (T.held(vs, G.On(), r, {==}), (hq, (hk, Unit{}))))))))))
     (Le.Puts(X, vs), ((X, ({==}, ({==}, {==}))), (Le.knows(X, vs, G.KL(), l, r, {==}, {==}), (Le.knows(X, vs, G.KH(), h, r, {==}, {==}), (Le.knows(X, vs, G.KF(), Bool.pick(U32, J.Jump.is_goto(c), xl, d), r, {==}, {==}), (Le.knows(X, vs, G.Goes(), U32.or(J.Bit(J.Jump.is_goto(c)), U32.shrn(c, 7n)), r, {==}, {==}),
       +ds => +u => +run => +p => +hl => +hp => (%self : J.Runs(G.Before(), _, v, ds, u);
-        whole(vs, v, c, xl, xh, yl, yh, d, g, q, k, ds, u, r, T.room.run(J.Way.code(J.Jump.way(c, xl, h, g)), Le.Puts(X, vs), v, ds, u, run, Equal.trans(Nat, List.length(&2, U32, Le.Puts(X, vs)), List.length(&2, U32, vs), Nat.add(U32.to_nat(G.Vars()), 2n), T.puts.len(X, vs), long)), e1920, e16, rd, (%Equal.sym(List<&2, U32>, Le.Puts(us, vs), vs, self) : J.Runs(J.Way.code(J.Jump.way(c, xl, h, g)), Le.Puts(X, _), v, ds, u); run), p, hl, hp))))))))
+        ways(vs, v, c, xl, xh, yl, yh, d, g, q, k, ds, u, ds, u, r, e1920, e16, rd, (%Equal.sym(List<&2, U32>, Le.Puts(us, vs), vs, self) : J.Runs(J.Way.code(J.Jump.way(c, xl, h, g)), Le.Puts(X, _), v, ds, u); run), late(ds, u, T.room.run(J.Way.code(J.Jump.way(c, xl, h, g)), Le.Puts(X, vs), v, ds, u, run, Equal.trans(Nat, List.length(&2, U32, Le.Puts(X, vs)), List.length(&2, U32, vs), Nat.add(U32.to_nat(G.Vars()), 2n), T.puts.len(X, vs), long)), p, hl, hp)))))))))
+
+# A late result
+# -------------
+
+def lates.if(b: Bool, +ds: List<&2, U32>, +u: Mm.Buffers, +es: List<&2, U32>, +w: Mm.Buffers, +x: U32, h: R.Is(Lates(), ds, u, x), +e: {U32.is_ne(x, 0) == b : Bool}, run: J.Runs(J.Late.code(b), ds, u, es, w)) -> J.Runs(G.When(Lates(), G.Late()), ds, u, es, w):
+  match b run:
+    case True{} run0:
+      R.if.yes(o => {o == Some{Me.St{es, w}} : R.End()}, Lates(), G.Late(), Ma.End(), Ma.End(), 0, 0, ds, u, x, h, e,
+        Equal.trans(R.End(), R.Then(Me.Code.run(G.Late(), 0, 0, 0, ds, u), Ma.End(), 0, 0), Me.Code.run(G.Late(), 0, 0, 0, ds, u), Some{Me.St{es, w}}, Jp.nothing(Me.Code.run(G.Late(), 0, 0, 0, ds, u), 0, 0), run0))
+    case False{} run0:
+      R.if.no(o => {o == Some{Me.St{es, w}} : R.End()}, Lates(), G.Late(), Ma.End(), Ma.End(), 0, 0, ds, u, x, h, e, run0)
+
+def lates(+ds: List<&2, U32>, +u: Mm.Buffers, +es: List<&2, U32>, +w: Mm.Buffers, +g: U32, +t: U32, +f: U32, +p: U32, hg: S.Vars.has(ds, G.Goes(), g), ht: S.Vars.has(ds, G.Taken(), t), hf: S.Vars.has(ds, G.Fail(), f), hp: S.Vars.has(ds, G.Late.var(), p), run: J.Runs(J.Late.code(J.Jump.lates(g, t, f, p)), ds, u, es, w)) -> J.Runs(G.When(Lates(), G.Late()), ds, u, es, w):
+  +a = U32.or(t, f)
+  +o = U32.and(p, 1)
+  +b = J.Bit(U32.is_lt(a, o))
+  lates.if(J.Jump.lates(g, t, f, p), ds, u, es, w, U32.and(g, b),
+    R.bin(Sh.Bin.and{}, G.V(G.Goes()), Ma.Lt(G.Changed(), Ma.And(G.V(G.Late.var()), G.K(1))), ds, u, g, b, U32.and(g, b), hg,
+      R.bin(Sh.Bin.lt{}, G.Changed(), Ma.And(G.V(G.Late.var()), G.K(1)), ds, u, a, o, b, R.bin(Sh.Bin.or{}, G.V(G.Taken()), G.V(G.Fail()), ds, u, t, f, a, ht, hf, {==}), R.bin(Sh.Bin.and{}, G.V(G.Late.var()), G.K(1), ds, u, p, 1, o, hp, {==}, {==}), {==}), {==}), {==}, run)
+
+# LEMMA
+def before.lates.law() -> J.Before.lates.law():
+  +vs => +v => +c => +xl => +xh => +yl => +yh => +d => +g => +q => +k => +long => +hc => +hx => +hxh => +hy => +hyh => +hd => +hq => +hk => +e1920 => +e16 => +rd =>
+    +r = T.room(vs, long)
+    +l = J.Jump.word(c, xl, yl)
+    +h = J.Jump.word(c, xh, yh)
+    +us = {Us0(vs, c, xl, xh, yl, yh, d, q, k) : Le.Sets()}
+    +self = Le.selfs(us, vs, (hc, (hx, (hxh, (hy, (hyh, (hd, (T.held(vs, G.On(), r, {==}), (hq, (hk, Unit{}))))))))))
+    +X = {Xs(c, xl, xh, yl, yh, d) : Le.Sets()}
+    (Le.Puts(X, vs), ((X, ({==}, ({==}, {==}))), (Le.knows(X, vs, G.KL(), l, r, {==}, {==}), (Le.knows(X, vs, G.KH(), h, r, {==}, {==}), (Le.knows(X, vs, G.KF(), Bool.pick(U32, J.Jump.is_goto(c), xl, d), r, {==}, {==}), (Le.knows(X, vs, G.Goes(), U32.or(J.Bit(J.Jump.is_goto(c)), U32.shrn(c, 7n)), r, {==}, {==}),
+      +ds => +u => +run => +gs => +t => +f => +p => +hg => +ht => +hf => +hp => +es => +w => +end => (%self : J.Runs(G.Before(), _, v, es, w);
+        ways(vs, v, c, xl, xh, yl, yh, d, g, q, k, ds, u, es, w, r, e1920, e16, rd, (%Equal.sym(List<&2, U32>, Le.Puts(us, vs), vs, self) : J.Runs(J.Way.code(J.Jump.way(c, xl, h, g)), Le.Puts(X, _), v, ds, u); run), lates(ds, u, es, w, gs, t, f, p, hg, ht, hf, hp, end)))))))))
+
+# The walk begins
+# ---------------
+
+def Zs(+l: U32, +h: U32, +p: U32, +c: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32) -> Le.Sets():
+  Con{Le.Known{G.Taken(), 1}, Con{Le.Known{Ma.Many.var(), 0}, Con{Le.Known{Ma.Next(), p}, Con{Le.Known{G.Stage(), 12}, Con{Le.Known{G.Ent(), 0}, Con{Le.Known{G.J(), 0}, Con{Le.Known{G.KF(), 0}, Con{Le.Known{G.CH(), h}, Con{Le.Known{G.CL(), l}, Con{Le.Known{G.Late.var(), 0}, Xs(c, xl, xh, yl, yh, d)}}}}}}}}}}
+
+def has.one(+b: Bool, +e: {b == True{} : Bool}) -> {U32.is_ne(U32.and(1, Me.Bit(b)), 0) == True{} : Bool}:
+  %Equal.sym(Bool, b, True{}, e) : {U32.is_ne(U32.and(1, Me.Bit(_)), 0) == True{} : Bool}
+  {==}
+
+def begins(+vs: List<&2, U32>, +v: Mm.Buffers, +c: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +k: U32, +p: U32, +l: U32, +h: U32, +r: Le.Room(vs), +el: {J.Jump.word(c, xl, yl) == l : U32}, +eh: {J.Jump.word(c, xh, yh) == h : U32}, +hp: S.Vars.has(vs, Ma.Pc(), p), +ef: {J.Jump.is_frame(h) == True{} : Bool}, +ek: {U32.is_ne(k, 0) == True{} : Bool}) ->
+  J.Runs(Goes(), Le.Puts(Xs(c, xl, xh, yl, yh, d), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, 2, k), vs)), v, Le.Puts(Zs(l, h, p, c, xl, xh, yl, yh, d), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, 2, k), vs)), v):
+  +us = {Us4(vs, c, xl, xh, yl, yh, d, 2, k) : Le.Sets()}
+  +fin = {Some{Me.St{Le.Puts(Zs(l, h, p, c, xl, xh, yl, yh, d), Le.Puts(Us0(vs, c, xl, xh, yl, yh, d, 2, k), vs)), v}} : R.End()}
+  +hl = {Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, J.Jump.word(c, xl, yl), l, el) : {Le.Look(us, vs, G.KL()) == Some{l} : Maybe<&2, U32>}}
+  +hh = {Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, J.Jump.word(c, xh, yh), h, eh) : {Le.Look(us, vs, G.KH()) == Some{h} : Maybe<&2, U32>}}
+  +x = U32.and(1, Me.Bit(U32.is_ne(k, 0)))
+  +asks = {T.ev.op(Sh.Bin.eq{}, Ma.Shr(G.V(G.KH()), 7), G.K(Wt.Kind.frame()), us, vs, Nil{}, v, U32.shrn(h, 7n), Wt.Kind.frame(), Me.Bit(J.Jump.is_frame(h)), T.ev.op(Sh.Bin.shr{}, G.V(G.KH()), G.K(7), us, vs, Nil{}, v, h, 7, U32.shrn(h, 7n), hh, {==}, T.shr7(h)), {==}, {==}) :
+    T.Ev(G.IsFrame(G.V(G.KH())), us, vs, Nil{}, v, Me.Bit(J.Jump.is_frame(h)))}
+  +s1 = {Con{Le.Known{G.Late.var(), 0}, us} : Le.Sets()}
+  +s2 = {Con{Le.Known{G.CL(), l}, s1} : Le.Sets()}
+  +s3 = {Con{Le.Known{G.CH(), h}, s2} : Le.Sets()}
+  +s4 = {Con{Le.Known{G.KF(), 0}, s3} : Le.Sets()}
+  +s5 = {Con{Le.Known{G.J(), 0}, s4} : Le.Sets()}
+  +s6 = {Con{Le.Known{G.Ent(), 0}, s5} : Le.Sets()}
+  +s7 = {Con{Le.Known{G.Stage(), 12}, s6} : Le.Sets()}
+  +s8 = {Con{Le.Known{Ma.Next(), p}, s7} : Le.Sets()}
+  +s9 = {Con{Le.Known{Ma.Many.var(), 0}, s8} : Le.Sets()}
+  +d9 = {Ma.Let(G.Taken(), G.K(1), Ma.End()) : Sh.Code}
+  +d8 = {Ma.Let(Ma.Many.var(), G.K(0), d9) : Sh.Code}
+  +d7 = {Ma.Let(Ma.Next(), G.V(Ma.Pc()), d8) : Sh.Code}
+  +d6 = {Ma.Let(G.Stage(), G.K(12), d7) : Sh.Code}
+  +d5 = {Ma.Let(G.Ent(), G.K(0), d6) : Sh.Code}
+  +d4 = {Ma.Let(G.J(), G.K(0), d5) : Sh.Code}
+  +d3 = {Ma.Let(G.KF(), G.K(0), d4) : Sh.Code}
+  +d2 = {Ma.Let(G.CH(), G.V(G.KH()), d3) : Sh.Code}
+  +d1 = {Ma.Let(G.CL(), G.V(G.KL()), d2) : Sh.Code}
+  T.go.yes(G.IsFrame(G.V(G.KH())), Framed(), us, vs, Nil{}, v, Me.Bit(J.Jump.is_frame(h)), fin, r, {==}, Unit{}, asks, Wo.bit.yes(J.Jump.is_frame(h), ef),
+    R.if.yes(o => {o == fin : R.End()}, Learns(), G.Learn(), Ways(), Ma.End(), 0, 0, Le.Puts(us, vs), v, x,
+      T.ev.is(Learns(), us, vs, Nil{}, v, x, r, {==}, Unit{}, T.ev.op(Sh.Bin.and{}, Ma.Shr(G.V(G.Late.var()), 1), Ma.Ne(G.V(Ma.Left()), G.K(0)), us, vs, Nil{}, v, 1, Me.Bit(U32.is_ne(k, 0)), x, {==}, T.ev.op(Sh.Bin.ne{}, G.V(Ma.Left()), G.K(0), us, vs, Nil{}, v, k, 0, Me.Bit(U32.is_ne(k, 0)), {==}, {==}, {==}), {==})), has.one(U32.is_ne(k, 0), ek),
+      Equal.trans(R.End(), R.Then(Me.Code.run(G.Learn(), 0, 0, 0, Le.Puts(us, vs), v), Ma.End(), 0, 0), Me.Code.run(G.Learn(), 0, 0, 0, Le.Puts(us, vs), v), fin, Jp.nothing(Me.Code.run(G.Learn(), 0, 0, 0, Le.Puts(us, vs), v), 0, 0),
+        T.go.set(G.Late.var(), G.K(0), d1, us, vs, Nil{}, v, 0, fin, r, {==}, Unit{}, {==},
+        T.go.set(G.CL(), G.V(G.KL()), d2, s1, vs, Nil{}, v, l, fin, r, {==}, Unit{}, hl,
+        T.go.set(G.CH(), G.V(G.KH()), d3, s2, vs, Nil{}, v, h, fin, r, {==}, Unit{}, hh,
+        T.go.set(G.KF(), G.K(0), d4, s3, vs, Nil{}, v, 0, fin, r, {==}, Unit{}, {==},
+        T.go.set(G.J(), G.K(0), d5, s4, vs, Nil{}, v, 0, fin, r, {==}, Unit{}, {==},
+        T.go.set(G.Ent(), G.K(0), d6, s5, vs, Nil{}, v, 0, fin, r, {==}, Unit{}, {==},
+        T.go.set(G.Stage(), G.K(12), d7, s6, vs, Nil{}, v, 12, fin, r, {==}, Unit{}, {==},
+        T.go.set(Ma.Next(), G.V(Ma.Pc()), d8, s7, vs, Nil{}, v, p, fin, r, {==}, Unit{}, hp,
+        T.go.set(Ma.Many.var(), G.K(0), d9, s8, vs, Nil{}, v, 0, fin, r, {==}, Unit{}, {==},
+        T.go.set(G.Taken(), G.K(1), Ma.End(), s9, vs, Nil{}, v, 1, fin, r, {==}, Unit{}, {==}, {==})))))))))))))
+
+# LEMMA
+def before.learns.law() -> J.Before.learns.law():
+  +vs => +v => +c => +xl => +xh => +yl => +yh => +d => +k => +p => +long => +hc => +hx => +hxh => +hy => +hyh => +hd => +hq => +hk => +e1920 => +e16 => +hp => +ef => +ek =>
+    +r = T.room(vs, long)
+    +l = J.Jump.word(c, xl, yl)
+    +h = J.Jump.word(c, xh, yh)
+    +us = {Us0(vs, c, xl, xh, yl, yh, d, 2, k) : Le.Sets()}
+    +self = Le.selfs(us, vs, (hc, (hx, (hxh, (hy, (hyh, (hd, (T.held(vs, G.On(), r, {==}), (hq, (hk, Unit{}))))))))))
+    +Z = {Zs(l, h, p, c, xl, xh, yl, yh, d) : Le.Sets()}
+    +ws = {Le.Puts(Z, vs) : List<&2, U32>}
+    +run = {begins(vs, v, c, xl, xh, yl, yh, d, k, p, l, h, r, {==}, {==}, hp, ef, ek) : J.Runs(Goes(), Le.Puts(Xs(c, xl, xh, yl, yh, d), Le.Puts(us, vs)), v, Le.Puts(Z, Le.Puts(us, vs)), v)}
+    (ws, ((%self : J.Runs(G.Before(), _, v, ws, v);
+        whole(vs, v, c, xl, xh, yl, yh, d, 2, k, ws, v, ws, v, r, e1920, e16, (%self : J.Runs(Goes(), Le.Puts(Xs(c, xl, xh, yl, yh, d), Le.Puts(us, vs)), v, Le.Puts(Z, _), v); run), late(ws, v, Le.room.puts(Z, vs, r), 0, Le.knows(Z, vs, G.Late.var(), 0, r, {==}, {==}), {==}))),
+      ((Z, ({==}, ({==}, {==}))), (Le.knows(Z, vs, G.KL(), l, r, {==}, {==}), (Le.knows(Z, vs, G.KH(), h, r, {==}, {==}), (Le.knows(Z, vs, G.CL(), l, r, {==}, {==}), (Le.knows(Z, vs, G.CH(), h, r, {==}, {==}), (Le.knows(Z, vs, G.KF(), 0, r, {==}, {==}), (Le.knows(Z, vs, G.J(), 0, r, {==}, {==}), (Le.knows(Z, vs, G.Ent(), 0, r, {==}, {==}),
+        (Le.knows(Z, vs, G.Late.var(), 0, r, {==}, {==}), (Le.knows(Z, vs, G.Stage(), 12, r, {==}, {==}), (Le.knows(Z, vs, Ma.Next(), p, r, {==}, {==}), (Le.knows(Z, vs, Ma.Many.var(), 0, r, {==}, {==}), Le.knows(Z, vs, G.Taken(), 1, r, {==}, {==})))))))))))))))
