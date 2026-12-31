@@ -1275,6 +1275,8 @@ def calls.resize.other(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Bu
         (holds.resize.other(m, b, 0, St.At(Nat.add(Nms.n32(), d)), pc, U32.from_nat(Fr.Fp(d, top, bank)), sz2, tws, tcs, hne0, hh),
          words.resize.other(ws, n, m, b, 0, Fr.Fp(d, top, bank), sz2, tws, tcs, hne0, hw))),
        calls.resize.other(rest, n, top, m, b, sz2, tws, tcs, hne0, more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      (Unit{}, calls.resize.other(rest, n, top, m, b, sz2, tws, tcs, hne0, more))
 
 # 4d. Host status-4 grow preserving concrete Resize(m5, b, q2*16384, tws, tcs) for b in {1, 2}
 

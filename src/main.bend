@@ -146,6 +146,7 @@ import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
 import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
 import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
 import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
+import ./Targets/Spirv/Link/proofs/lane_floor.bend as LaneFloor
 import ./Targets/Spirv/Build/proofs/lanes_enter_law.bend as LanesEnterLaw
 import ./Targets/Spirv/Build/proofs/lanes_enter_top.bend as LanesEnterTop
 import ./Targets/Spirv/Build/proofs/lanes_enter_real.bend as LanesEnterReal

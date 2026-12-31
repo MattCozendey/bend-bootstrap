@@ -71,6 +71,8 @@ def calls.put.buf(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffers
           St.apart.buf(b0, j0, 0, U32.add(St.At(Nat.add(Nms.n32(), d)), 1), hb0), St.apart.buf(b0, U32.add(j0, 1), 0, U32.add(St.At(Nat.add(Nms.n32(), d)), 1), hb0), hh),
          St.words.put.buf(ws, m, b0, j0, l0, h0, m2, n, 0, Fr.Fp(d, top, bank), p, hb0, hw))),
        calls.put.buf(rest, n, top, m, b0, j0, l0, h0, m2, p, hb0, more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      (Unit{}, calls.put.buf(rest, n, top, m, b0, j0, l0, h0, m2, p, hb0, more))
 
 # Mem.get(Wds.set(ws, 2+a, w), 1n) == Mem.get(ws, 1n)
 def mem.get.set.gt1(ws: List<&2, Nt.Wd>, a: Nat, +w: Nt.Wd) ->
@@ -353,6 +355,10 @@ def calls.put.below(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffe
          Rf.words.put.below(ws, m, 0, k, l0, h0, m2, n, Fr.Fp(d, top, bank), p, hk, hff, hfp_lt, hw))),
        calls.put.below(rest, n, top, m, k, l0, h0, m2, p, hk, hr,
          Li.le([d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hsp, Unit{}), {==}), hlt, more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      +d : Nat = List.length(&2, Fr.Saved, rest)
+      (Unit{}, calls.put.below(rest, n, top, m, k, l0, h0, m2, p, hk, hr,
+         Li.le([d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hsp, Unit{}), {==}), hlt, more))
 
 def room.mk(+m: Mm.Buffers, +top: Nat, +q: Nat,
   sz: {W.Size(m, 0) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
@@ -482,6 +488,10 @@ def calls.put.save(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffer
           St.apart.at.lh(0, k, Nat.add(Nms.n32(), d), hk, hd), St.apart.at.hh(0, k, Nat.add(Nms.n32(), d), hk, hd, hne), hh),
          Rf.words.put.below(ws, m, 0, k, l0, h0, m2, n, Fr.Fp(d, top, bank), p, hk, hff, hfp_lt, hw))),
        calls.put.save(rest, n, top, m, sp, l0, h0, m2, p, hr, hsp16,
+         Li.le([d, sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hle, Unit{}), {==}), more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      +d : Nat = List.length(&2, Fr.Saved, rest)
+      (Unit{}, calls.put.save(rest, n, top, m, sp, l0, h0, m2, p, hr, hsp16,
          Li.le([d, sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hle, Unit{}), {==}), more))
 
 # LAW: writing (pc, fp) at slot 32 + sp pushes Saved{pc, bank, vs} onto Calls and preserves all other Inv parts

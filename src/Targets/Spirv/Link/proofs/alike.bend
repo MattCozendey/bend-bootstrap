@@ -120,6 +120,8 @@ def call.like(+top: Nat, +d: Nat, c: Fr.Saved, +ps: Pl.Places, +ls: Lb.Labels, +
   match c h:
     case Fr.Saved{_, +bank, +vs} Tuple{h0, Tuple{h1, h2}}:
       (h0, (h1, words.like(vs, ps, ls, ms, m2, e, m, 0, Fr.Fp(d, top, bank), h2)))
+    case Fr.Floor{} _:
+      Unit{}
 
 def calls.like(cs: List<&2, Fr.Saved>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m2: Re.Marks(), +e: Like(ms, m2), +m: Mm.Buffers,
   h: Fr.Calls(cs, Re.Nums{ps, ls, ms}, top, m)) -> Fr.Calls(cs, Re.Nums{ps, ls, m2}, top, m):

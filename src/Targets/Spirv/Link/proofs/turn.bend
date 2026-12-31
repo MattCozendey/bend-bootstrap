@@ -734,6 +734,8 @@ def calls.write.buf(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffe
           St.apart.buf(b0, j0, 0, St.At(Nat.add(Nms.n32(), d)), hb0), St.apart.buf(b0, j0, 0, U32.add(St.At(Nat.add(Nms.n32(), d)), 1), hb0), hh),
          words.write.buf(ws, m, b0, j0, v, m2, n, 0, Fr.Fp(d, top, bank), hw, hb0, hws))),
        calls.write.buf(rest, n, top, m, b0, j0, v, m2, hw, hb0, more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      (Unit{}, calls.write.buf(rest, n, top, m, b0, j0, v, m2, hw, hb0, more))
 
 def words.write1.below(ws: List<&2, Nt.Wd>, +m: Mm.Buffers, +b: U32, +k: Nat, +lo: U32, +m2: Mm.Buffers, +n: Re.Nums, +i: Nat,
   +hw: Wrote(m, b, St.At(k), lo, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool},

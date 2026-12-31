@@ -938,7 +938,7 @@ def boot.grow.b0(is0: Bool, +c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res:
               Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, mb => Maybe.map(&2, Mm.Buffer, U32, buf => Mm.Buffer.size(buf), mb),
                 Mm.Buffers.at(m5, 0), Some{Mm.Buffer{szb, tws, tcs}}, hat0)), hszg))
       +g_res : Lo.Big(m_res) =
-        (U32.mul(q2, 16384), (hsz_res0, Q.lt.le.trans(16383, szb, U32.mul(q2, 16384), (%Equal.sym(U32, szb, szg, esz) : Ov.Yes(U32.is_lt(16383, _)); hltg), q2_le)))
+        (U32.mul(q2, 16384), (hsz_res0, Q.lt.le.trans(127, szb, U32.mul(q2, 16384), (%Equal.sym(U32, szb, szg, esz) : Ov.Yes(U32.is_lt(127, _)); hltg), q2_le)))
       +one_res : Ov.Reads(m_res, 0, 1, 0) =
         (%Equal.sym(Mm.Buffers, m_res, Hs.Resize(m5, 0, U32.mul(q2, 16384), tws, tcs), emres0) : Ov.Reads(_, 0, 1, 0); Hs.resize.read.same(m5, 0, 1, 0, szb, U32.mul(q2, 16384), tws, tcs, hat0, q2_le, one5))
       +r5_res : Ov.Reads(m_res, 0, 5, 0) =
@@ -1428,11 +1428,11 @@ def reg.ans.ins(+i: U32, +rest: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers,
   De.instr(m, pc, fp, Ma.Op.set{}, mx, my, 0, Cd.Word32.k{i}, Nil{}, n, O.Mode.reg{}, O.Mode.const{}, ans, 0, w0, 2, {==}, {==}, {==}, hc, hx, hy)
 
 def can.ctl.slot(+m: Mm.Buffers, +k: Nat, +lo: U32, +hi: U32, +g: Lo.Big(m),
-  +hlt: {U32.is_lt(U32.add(St.At(k), 1), 16383) == True{} : Bool},
-  +hlt0: {U32.is_lt(St.At(k), 16383) == True{} : Bool}) -> W.Can.two(m, 0, St.At(k), lo, hi):
+  +hlt: {U32.is_lt(U32.add(St.At(k), 1), 127) == True{} : Bool},
+  +hlt0: {U32.is_lt(St.At(k), 127) == True{} : Bool}) -> W.Can.two(m, 0, St.At(k), lo, hi):
   W.puts.can(m, 0, St.At(k), lo, hi, Lo.big.in(m, St.At(k), g, hlt0), Lo.big.in(m, U32.add(St.At(k), 1), g, hlt))
 
-def ctl.slot.lt0(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(St.At(i), 16383) == True{} : Bool}:
+def ctl.slot.lt0(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(St.At(i), 127) == True{} : Bool}:
   +h39 : {U32.is_lt(St.At(i), 39) == True{} : Bool} =
     (%Equal.sym(U32, St.At(i), Gr.U(Nat.double(i)), St.at.u(i)) : {U32.is_lt(_, 39) == True{} : Bool};
      Nu.lt.yes(Nat.double(i), Nms.n39(), Nu.small(Nms.n31(), Nat.double(i), {==}, N.fits.le(Nms.n31(), Nat.double(i), Nms.n38(),
@@ -1440,9 +1440,9 @@ def ctl.slot.lt0(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(St.At(i), 1
         Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}, Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.k{Nms.n38()}, (hi_hi, (hi_hi, Unit{})), {==})), {==})), {==},
        (%Equal.sym(Nat, Nat.double(i), Nat.add(i, i), Q.twice(i)) : Li.Le(1n+_, Nms.n39());
         Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}, Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.k{Nms.n39()}, (hi_hi, (hi_hi, Unit{})), {==}))))
-  Q.lt.trans(St.At(i), 39, 16383, h39, {==})
+  Q.lt.trans(St.At(i), 39, 127, h39, {==})
 
-def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(U32.add(St.At(i), 1), 16383) == True{} : Bool}:
+def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(U32.add(St.At(i), 1), 127) == True{} : Bool}:
   +h40 : {U32.is_lt(U32.add(St.At(i), 1), 40) == True{} : Bool} =
     (%Equal.sym(U32, U32.add(St.At(i), 1), Gr.U(1n+Nat.double(i)), St.at.next.u(i)) : {U32.is_lt(_, 40) == True{} : Bool};
      Nu.lt.yes(1n+Nat.double(i), Nms.n40(), Nu.small(Nms.n31(), 1n+Nat.double(i), {==}, N.fits.le(Nms.n31(), 1n+Nat.double(i), Nms.n39(),
@@ -1450,7 +1450,7 @@ def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(U32.add(St.
         Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}, Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.k{Nms.n39()}, (hi_hi, (hi_hi, Unit{})), {==})), {==})), {==},
        (%Equal.sym(Nat, Nat.double(i), Nat.add(i, i), Q.twice(i)) : Li.Le(2n+_, Nms.n40());
         Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}, Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.k{Nms.n40()}, (hi_hi, (hi_hi, Unit{})), {==}))))
-  Q.lt.trans(U32.add(St.At(i), 1), 40, 16383, h40, {==})
+  Q.lt.trans(U32.add(St.At(i), 1), 40, 127, h40, {==})
 
 def boot.reg.const.can(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +ws: List<&2, Lo.Low>, +k1: Nat,
   +pc: U32, +kc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +left: U32, +b: Nat,
