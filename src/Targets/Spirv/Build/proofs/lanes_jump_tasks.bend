@@ -28,6 +28,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_state.bend as T
 import ./lanes_tasks.bend as S
@@ -144,7 +145,7 @@ def Runs.past(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +es: Entries
 
 # as S.Hop
 def Hop(+bs: T.Blocks(), +i: Nat, +u: Fl.State, +c: Ss.Call, +d: Ss.Call) -> Data:
-  Gc.And(Fg.Goes(i, bs, Ss.Call.step(bs, c), u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, {Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}))
+  Gc.And(Fg.Goes(i, bs, Ss.Call.step(bs, c), u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, Th.Ends.in(u, d)))
 
 # the values with x between vs and ws
 def Saids.at(vs: Saids(), x: T.Said, ws: Saids()) -> Saids():

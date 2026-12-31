@@ -25,6 +25,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
@@ -484,7 +485,7 @@ def Scan.same(+u: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Data:
 # From the start of the call beside r on the frames fs, its block ends in a state that makes the call c. The state is named, since a frame waits where a block ends (lanes_live.bend)
 def Makes(+bs: S.Blocks(), +r: Nc.Beside, +fs: S.Frames(), +c: Ss.Call) -> Data:
   Gc.And(Comes.above(bs, S.Beside.go(r, fs), Ss.Call.step(bs, c), Nc.Beside.frames(r, fs)), Gc.And(On(S.Call.frames(c), Nc.Beside.frames(r, fs)),
-    Hp.Ex(Fl.State, u => Gc.And(Comes.above(bs, S.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), {Ss.Tail.call(u) == Some{c} : Maybe<&2, Ss.Call>}))))
+    Hp.Ex(Fl.State, u => Gc.And(Comes.above(bs, S.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), Th.Ends.in(u, c)))))
 
 # a helper reads 0 in place of the first words of the arrays, also at the end of its walk: it gives up when it would write one
 def Arrays.none(l: Nat, +w: Mm.Buffers) -> Data:
