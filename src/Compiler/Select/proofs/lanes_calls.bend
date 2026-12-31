@@ -14,39 +14,28 @@ import ../../Flow/impl.bend as Fl
 import ./run_flow.bend as Rf
 import ./sim_spec.bend as Ss
 import ./lanes_spec.bend as L
+import ./lanes_frames.bend as Fr
 
 def Bls() -> Data:
   List<&2, Fl.Block>
 
-def Fs() -> Data:
-  List<&2, Fl.Frame>
+# Calls over frames
+# -----------------
 
-def On(js: Fs(), fs: Fs()) -> Fs():
-  List.append(&2, Fl.Frame, js, fs)
-
-# Frames below frames
-# -------------------
-
-def on.nil(js: Fs()) -> {On(js, Nil{}) == js : Fs()}:
-  K.app.nil(Fl.Frame, js)
-
-def on.on(js: Fs(), +fs: Fs(), +gs: Fs()) -> {On(On(js, fs), gs) == On(js, On(fs, gs)) : Fs()}:
-  K.app.assoc(Fl.Frame, js, fs, gs)
-
-def over.over(c: Ss.Call, js: Fs(), +fs: Fs()) -> {L.Call.over(L.Call.over(c, js), fs) == L.Call.over(c, On(js, fs)) : Ss.Call}:
+def over.over(c: Ss.Call, js: Fr.Fs(), +fs: Fr.Fs()) -> {L.Call.over(L.Call.over(c, js), fs) == L.Call.over(c, Fr.On(js, fs)) : Ss.Call}:
   match c js:
     case Ss.Call.done{_} Nil{}:
       {==}
     case Ss.Call.done{_} Con{Fl.Frame{_, _}, _}:
       {==}
     case Ss.Call.block{+f, +w, +vs, +ks} +js0:
-      Equal.cong(Fs(), Ss.Call, z => Ss.Call.block{f, w, vs, z}, On(On(ks, js0), fs), On(ks, On(js0, fs)), on.on(ks, js0, fs))
+      Equal.cong(Fr.Fs(), Ss.Call, z => Ss.Call.block{f, w, vs, z}, Fr.On(Fr.On(ks, js0), fs), Fr.On(ks, Fr.On(js0, fs)), Fr.on.on(ks, js0, fs))
     case Ss.Call.eval{+v, +ks} +js0:
-      Equal.cong(Fs(), Ss.Call, z => Ss.Call.eval{v, z}, On(On(ks, js0), fs), On(ks, On(js0, fs)), on.on(ks, js0, fs))
+      Equal.cong(Fr.Fs(), Ss.Call, z => Ss.Call.eval{v, z}, Fr.On(Fr.On(ks, js0), fs), Fr.On(ks, Fr.On(js0, fs)), Fr.on.on(ks, js0, fs))
     case Ss.Call.apply{+t, +f, +p, +ks} +js0:
-      Equal.cong(Fs(), Ss.Call, z => Ss.Call.apply{t, f, p, z}, On(On(ks, js0), fs), On(ks, On(js0, fs)), on.on(ks, js0, fs))
+      Equal.cong(Fr.Fs(), Ss.Call, z => Ss.Call.apply{t, f, p, z}, Fr.On(Fr.On(ks, js0), fs), Fr.On(ks, Fr.On(js0, fs)), Fr.on.on(ks, js0, fs))
     case Ss.Call.call{+t, +q, +f, +x, +ks} +js0:
-      Equal.cong(Fs(), Ss.Call, z => Ss.Call.call{t, q, f, x, z}, On(On(ks, js0), fs), On(ks, On(js0, fs)), on.on(ks, js0, fs))
+      Equal.cong(Fr.Fs(), Ss.Call, z => Ss.Call.call{t, q, f, x, z}, Fr.On(Fr.On(ks, js0), fs), Fr.On(ks, Fr.On(js0, fs)), Fr.on.on(ks, js0, fs))
 
 def over.bare(c: Ss.Call) -> {L.Call.over(L.Call.bare(c), L.Call.frames(c)) == c : Ss.Call}:
   match c:
@@ -66,33 +55,33 @@ def over.nil(c: Ss.Call) -> {L.Call.over(c, Nil{}) == c : Ss.Call}:
     case Ss.Call.done{_}:
       {==}
     case Ss.Call.block{+f, +w, +vs, +ks}:
-      Equal.cong(Fs(), Ss.Call, z => Ss.Call.block{f, w, vs, z}, On(ks, Nil{}), ks, on.nil(ks))
+      Equal.cong(Fr.Fs(), Ss.Call, z => Ss.Call.block{f, w, vs, z}, Fr.On(ks, Nil{}), ks, Fr.on.nil(ks))
     case Ss.Call.eval{+v, +ks}:
-      Equal.cong(Fs(), Ss.Call, z => Ss.Call.eval{v, z}, On(ks, Nil{}), ks, on.nil(ks))
+      Equal.cong(Fr.Fs(), Ss.Call, z => Ss.Call.eval{v, z}, Fr.On(ks, Nil{}), ks, Fr.on.nil(ks))
     case Ss.Call.apply{+t, +f, +p, +ks}:
-      Equal.cong(Fs(), Ss.Call, z => Ss.Call.apply{t, f, p, z}, On(ks, Nil{}), ks, on.nil(ks))
+      Equal.cong(Fr.Fs(), Ss.Call, z => Ss.Call.apply{t, f, p, z}, Fr.On(ks, Nil{}), ks, Fr.on.nil(ks))
     case Ss.Call.call{+t, +q, +f, +x, +ks}:
-      Equal.cong(Fs(), Ss.Call, z => Ss.Call.call{t, q, f, x, z}, On(ks, Nil{}), ks, on.nil(ks))
+      Equal.cong(Fr.Fs(), Ss.Call, z => Ss.Call.call{t, q, f, x, z}, Fr.On(ks, Nil{}), ks, Fr.on.nil(ks))
 
 # c on the frames gs is c without its frames, on all of them
-def bare.on(+c: Ss.Call, +gs: Fs()) -> {L.Call.over(L.Call.bare(c), On(L.Call.frames(c), gs)) == L.Call.over(c, gs) : Ss.Call}:
-  %over.bare(c) : {L.Call.over(L.Call.bare(c), On(L.Call.frames(c), gs)) == L.Call.over(_, gs) : Ss.Call}
-  Equal.sym(Ss.Call, L.Call.over(L.Call.over(L.Call.bare(c), L.Call.frames(c)), gs), L.Call.over(L.Call.bare(c), On(L.Call.frames(c), gs)), over.over(L.Call.bare(c), L.Call.frames(c), gs))
+def bare.on(+c: Ss.Call, +gs: Fr.Fs()) -> {L.Call.over(L.Call.bare(c), Fr.On(L.Call.frames(c), gs)) == L.Call.over(c, gs) : Ss.Call}:
+  %over.bare(c) : {L.Call.over(L.Call.bare(c), Fr.On(L.Call.frames(c), gs)) == L.Call.over(_, gs) : Ss.Call}
+  Equal.sym(Ss.Call, L.Call.over(L.Call.over(L.Call.bare(c), L.Call.frames(c)), gs), L.Call.over(L.Call.bare(c), Fr.On(L.Call.frames(c), gs)), over.over(L.Call.bare(c), L.Call.frames(c), gs))
 
 # a value that goes to frames
-def give.step(+bs: Bls(), +v: Fl.Val, fs: Fs()) -> {Ss.Call.step(bs, Ss.Give.call(v, fs)) == Fl.Step.ret(bs, v, fs) : Fl.Step}:
+def give.step(+bs: Bls(), +v: Fl.Val, fs: Fr.Fs()) -> {Ss.Call.step(bs, Ss.Give.call(v, fs)) == Fl.Step.ret(bs, v, fs) : Fl.Step}:
   match fs:
     case Nil{}:
       {==}
     case Con{Fl.Frame{_, _}, _}:
       {==}
 
-def beside.on(r: Nc.Beside, +fs: Fs(), +gs: Fs()) -> {On(Nc.Beside.frames(r, fs), gs) == Nc.Beside.frames(r, On(fs, gs)) : Fs()}:
+def beside.on(r: Nc.Beside, +fs: Fr.Fs(), +gs: Fr.Fs()) -> {Fr.On(Nc.Beside.frames(r, fs), gs) == Nc.Beside.frames(r, Fr.On(fs, gs)) : Fr.Fs()}:
   match r:
     case Nc.Beside{_, _, _, +g, _, +js}:
-      Equal.cong(Fs(), Fs(), z => Con{g, z}, On(On(js, fs), gs), On(js, On(fs, gs)), on.on(js, fs, gs))
+      Equal.cong(Fr.Fs(), Fr.Fs(), z => Con{g, z}, Fr.On(Fr.On(js, fs), gs), Fr.On(js, Fr.On(fs, gs)), Fr.on.on(js, fs, gs))
 
-def give.on(+v: Fl.Val, fs: Fs(), +gs: Fs()) -> {L.Call.over(Ss.Give.call(v, fs), gs) == Ss.Give.call(v, On(fs, gs)) : Ss.Call}:
+def give.on(+v: Fl.Val, fs: Fr.Fs(), +gs: Fr.Fs()) -> {L.Call.over(Ss.Give.call(v, fs), gs) == Ss.Give.call(v, Fr.On(fs, gs)) : Ss.Call}:
   match fs:
     case Nil{}:
       {==}
@@ -100,17 +89,17 @@ def give.on(+v: Fl.Val, fs: Fs(), +gs: Fs()) -> {L.Call.over(Ss.Give.call(v, fs)
       {==}
 
 # both have frames, or none has
-def Like(gs: Fs(), fs: Fs()) -> Data:
+def Like(gs: Fr.Fs(), fs: Fr.Fs()) -> Data:
   {L.Frames.is_none(gs) == L.Frames.is_none(fs) : Bool}
 
-def like.on(js: Fs(), -gs: Fs(), -fs: Fs(), h: Like(gs, fs)) -> Like(On(js, gs), On(js, fs)):
+def like.on(js: Fr.Fs(), -gs: Fr.Fs(), -fs: Fr.Fs(), h: Like(gs, fs)) -> Like(Fr.On(js, gs), Fr.On(js, fs)):
   match js:
     case Nil{}:
       h
     case Con{_, _}:
       {==}
 
-def like.beside(b: Nc.Beside, -js: Fs(), -f: Fl.Frame, -fs: Fs()) -> Like(Con{f, fs}, Nc.Beside.frames(b, js)):
+def like.beside(b: Nc.Beside, -js: Fr.Fs(), -f: Fl.Frame, -fs: Fr.Fs()) -> Like(Con{f, fs}, Nc.Beside.frames(b, js)):
   match b:
     case Nc.Beside{_, _, _, _, _, _}:
       {==}
@@ -174,15 +163,15 @@ def end.no_wrong(-G: Type, +bs: Bls(), +s: Fl.Step, +n: Nat, +h: {L.Step.is_end(
 
 # a frame that takes no value
 def Bad(+bs: Bls()) -> Type:
-  Sigma<Fl.Frame, f => (@+z: Fl.Val -> @+fs: Fs() -> {Fl.Step.ret(bs, z, Con{f, fs}) == Fl.Step.wrong{} : Fl.Step})>
+  Sigma<Fl.Frame, f => (@+z: Fl.Val -> @+fs: Fr.Fs() -> {Fl.Step.ret(bs, z, Con{f, fs}) == Fl.Step.wrong{} : Fl.Step})>
 
 def Zero() -> Nt.Fn:
   Nt.Fn.rt{0n}
 
 def Enters(+b: Maybe<&2, Fl.Block>) -> Type:
-  Sigma<Fl.Val, vs => (@+z: Fl.Val -> @+fs: Fs() -> {Fl.Step.enter(b, Fl.Way.frame{}, Fl.Val.con{z, vs}, fs) == Fl.Step.wrong{} : Fl.Step})>
+  Sigma<Fl.Val, vs => (@+z: Fl.Val -> @+fs: Fr.Fs() -> {Fl.Step.enter(b, Fl.Way.frame{}, Fl.Val.con{z, vs}, fs) == Fl.Step.wrong{} : Fl.Step})>
 
-def start.not(+a: Bool, +c: Fl.Code, +vs: Fl.Val, +fs: Fs()) -> {Fl.Step.start(a && False{}, c, vs, fs) == Fl.Step.wrong{} : Fl.Step}:
+def start.not(+a: Bool, +c: Fl.Code, +vs: Fl.Val, +fs: Fr.Fs()) -> {Fl.Step.start(a && False{}, c, vs, fs) == Fl.Step.wrong{} : Fl.Step}:
   %Equal.sym(Bool, a && False{}, False{}, K.and.f(a)) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.wrong{} : Fl.Step}
   {==}
 
