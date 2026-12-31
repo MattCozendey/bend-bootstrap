@@ -1,11 +1,15 @@
-Track lanesslice: the proof of the GPU lanes, one lane works on its slice
-The owner keeps the GPU lanes in this PR. The track stop (session_01S71dGkyjgTTWQmzQwwwE6F, branch wip/stop) wrote the program for many lanes, its state as Bend text and the list of all lemmas (handover/lemmas.txt). READ FIRST: src/Targets/Spirv/Machine/group.bend and src/Targets/Spirv/Build/group.bend whole, then the two texts: T = src/Targets/Spirv/Machine/proofs/together.bend, S = src/Targets/Spirv/Build/proofs/lanes_state.bend, then handover/lemmas.txt whole.
-TASKS, in this order: M2 (the shader of a slice: Group.slice(c) on lane l is c on lane 0 of S.View.of, for each code c without Exp.lane), W1 (one turn of the lane machine that has nothing to do with forks is the turn of Ma.Turn on the slice, for each Op but the five of Group.op), then B1 (Wait.shader is the machine of today with the question of status 7 at the end of each eighth dispatch).
-
-RULES OF THIS PART
- Statement first for each lemma, pushed, a few lines to me and to stop (send_message). Then the proof.
- When a definition of S or T is false or not what a proof can give, tell stop and me with the case: the text changes, not the truth. You do not change S, T or the executed code yourself.
- If the executed code is wrong for some program or some schedule, that is the most important report.
- Files of your own beside S or T (or where the thing you prove stands), with a name that says what they prove; import the last one of your files in src/main.bend.
- Six other sessions prove the other parts at the same time; the names are in handover/lemmas.txt under WHO. Before you prove a fact outside your part, look there who has it, and ask that session.
- The lanes are not used by the product yet, so no law of today changes. No review sweep, no question to the owner.
+Track lanesslice: the proof of the GPU lanes, one lane works on its slice. State of 2026-12-31, branch wip/lanesslice.
+DONE. All in src/Targets/Spirv/Machine/proofs; each number is what our own solver finds in the book of the file.
+ M2  slice.bend (3456 of 3456): slice, first, turn.local, group.local. slice_view.bend (5539 of 5539): view, a slice whose words are in control has one.
+ W1  group_turn.bend (3660 of 3660): turn, and for the next turn mid, turn.full, turn.own. heads.none and heads.zero: the one operation that differs, flat_get of a helper below byte 64.
+ B1  wait.bend (5827 of 5827): wait, others. wait_host.bend (5850 of 5850): answered (after a question), went and ends.like (without one), module (the same with the two variables that Dispatch.words adds).
+ The whole book with M2 and W1 (3244b36b): 113804 of 113804 defs. With B1: see the last commit messages.
+WHEN wip/stop IS MERGED
+ group_turn.bend: apply handover/lanesslice-again.patch (one more premise, Own(more, Again, 0)). It was checked on e9cc857: 3663 of 3663.
+ wait.bend uses T.Shader.touches of together.bend for the machine for one lane. stop has given it the start values of the variables as an argument, so Touched and touched need them: the 28 zeros.
+ slice.bend is in wip/stop as it is at 24dd454. The branch here has no later change of it.
+OPEN
+ 1 Each program that the builder links has the premise of B1 (Touches.are_fine): it touches the words 1, 3, 46 to 49 of control only by the write of its request, word 3. Asked for by the supervisor as a fact of the builder.
+   By reading: the registers that Boot.out, Link and Rl name are the qwords 8 to 22, 25, 26 and 27; the qwords 23 and 24 are free. A proof has to go over the turns of a run: the static part is a Bool on the words of the code,
+   the other part is that Fp is 64 or more.
+ 2 M3 as an experiment, then B2, when stop has pushed S (bb2cca0a on wip/stop has it).
