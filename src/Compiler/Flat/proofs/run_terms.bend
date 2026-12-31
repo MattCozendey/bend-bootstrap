@@ -73,6 +73,28 @@ def ann.k(x: Nv.Out, +kd: List<&2, Cd.Def>, h: Ou.OutK(x, kd, Nil{}, None{})) ->
       (g, (k, _)) = h
       Ou.run.k(s, c, kd, g, k)
 
+# the value of the variable is that of a term
+def bind.waits(q: Bk.Quan, s: List<&2, Bool>, +c: Cd.Code) -> K.Waits(Nv.Lam.bind(None{}, q, s, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), c), 1n, False{}):
+  match q s:
+    case Bk.Quan.Q0{} Nil{}:
+      {==}
+    case Bk.Quan.Q0{} Con{True{}, _}:
+      {==}
+    case Bk.Quan.Q0{} Con{False{}, _}:
+      {==}
+    case Bk.Quan.Q1{} Nil{}:
+      {==}
+    case Bk.Quan.Q1{} Con{True{}, _}:
+      {==}
+    case Bk.Quan.Q1{} Con{False{}, _}:
+      {==}
+    case Bk.Quan.Q2{} Nil{}:
+      {==}
+    case Bk.Quan.Q2{} Con{True{}, _}:
+      {==}
+    case Bk.Quan.Q2{} Con{False{}, _}:
+      {==}
+
 # the code cf of a body, once its variable has a value
 def let.wait(+q: Bk.Quan, +sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>, +cv: Cd.Code, +kd: List<&2, Cd.Def>, +gf: K.True(M.good(sf)), +gv: K.True(M.good(sv)), +kf: Ou.Fits(cf, kd, C.E1(sf)), kv: Ou.Fits(cv, kd, C.E1(sv))) ->
   Ou.OutK(Nv.Out.run(Nv.Mask.or(Nv.Mask.tail(sf), sv), Nv.Code.wait(Nv.Mask.tail(sf), sv, Nv.Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf), cv)), kd, Nil{}, None{}):
@@ -84,7 +106,7 @@ def let.wait(+q: Bk.Quan, +sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>
   +gw = {Mo.left(K.False(Ps.Code.gives(f)), K.Kd(f, kd, X, False{}), K.False(Ps.Code.gives(f)), w, e => e) : K.False(Ps.Code.gives(f))}
   Ou.run.k(Nv.Mask.or(a, sv), Nv.Code.wait(a, sv, f, cv), kd, M.or.good(a, sv, M.tail.good(sf, gf), gv),
     (Equal.trans(Bool, Ps.Code.gives(Nv.Code.wait(a, sv, f, cv)), Ps.Code.gives(f), False{}, C.gives.wait(a, sv, f, cv), gw),
-      C.wait.kd(a, sv, f, cv, kd, False{}, False{}, M.tail.good(sf, gf), gw, gc, Mo.right(K.False(Ps.Code.gives(f)), K.Kd(f, kd, X, False{}), K.Kd(f, kd, X, False{}), w, e => e), kc)))
+      C.wait.kd(a, sv, f, cv, kd, False{}, False{}, M.tail.good(sf, gf), gw, gc, bind.waits(q, sf, cf), Mo.right(K.False(Ps.Code.gives(f)), K.Kd(f, kd, X, False{}), K.Kd(f, kd, X, False{}), w, e => e), kc)))
 
 def let.dead(sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>, +rv: Cd.Code, +kd: List<&2, Cd.Def>, +gf: K.True(M.good(sf)), +gv: K.True(M.good(sv)), +kf: Ou.Fits(cf, kd, C.E1(sf)), kv: Ou.Fits(rv, kd, C.E1(sv))) ->
   Ou.OutK(Nv.Let.dead(Nv.Mask.head(sf), sf, cf, sv, rv), kd, Nil{}, None{}):
@@ -121,7 +143,7 @@ def rwt.k(e: Nv.Out, f: Nv.Out, +kd: List<&2, Cd.Def>, he: Ou.OutK(e, kd, Nil{},
       +g = {Cd.Code.rfl{Cd.Atom.loc{1n}, Cd.Code.cut{[Nv.Atom.e()], cf}} : Cd.Code}
       Ou.run.k(Nv.Mask.or(se, sf), Nv.Code.wait(sf, se, g, ce), kd, M.or.good(se, sf, ge, gf),
         (C.gives.wait(sf, se, g, ce),
-          C.wait.kd2(sf, se, g, ce, kd, False{}, False{}, gf, {==}, gc, C.cut.one(Nv.Atom.e(), cf, kd, [M.Wk(sf), K.Sh.term{}], M.Wk(sf), False{}, (M.Wk(sf), ({==}, L.le.refl(M.Wk(sf)))), kf), ke)))
+          C.wait.kd2(sf, se, g, ce, kd, False{}, False{}, gf, {==}, gc, {==}, C.cut.one(Nv.Atom.e(), cf, kd, [M.Wk(sf), K.Sh.term{}], M.Wk(sf), False{}, (M.Wk(sf), ({==}, L.le.refl(M.Wk(sf)))), kf), ke)))
 
 def min.k(a: Nv.Out, b: Nv.Out, +kd: List<&2, Cd.Def>, ha: Ou.OutK(a, kd, Nil{}, None{}), hb: Ou.OutK(b, kd, Nil{}, None{})) -> Ou.OutK(Nv.Min.out(a, b), kd, Nil{}, None{}):
   match a b:
@@ -129,7 +151,7 @@ def min.k(a: Nv.Out, b: Nv.Out, +kd: List<&2, Cd.Def>, ha: Ou.OutK(a, kd, Nil{},
       (+ga, (ka, _)) = ha
       (+gb, (kb, _)) = hb
       +f = {Cd.Code.min{Cd.Atom.loc{0n}, Cd.Atom.loc{1n}} : Cd.Code}
-      Ou.run.k(Nv.Mask.or(sa, sb), Nv.Code.wait(sb, sa, Nv.Code.then(f, cb), ca), kd, M.or.good(sa, sb, ga, gb), A.two.k(sb, sa, f, cb, ca, kd, gb, {==}, ({==}, ({==}, {==})), kb, ka))
+      Ou.run.k(Nv.Mask.or(sa, sb), Nv.Code.wait(sb, sa, Nv.Code.then(f, cb), ca), kd, M.or.good(sa, sb, ga, gb), A.two.k(sb, sa, f, cb, ca, kd, gb, {==}, {==}, {==}, ({==}, ({==}, {==})), kb, ka))
 
 # Pairs
 # -----
@@ -202,7 +224,7 @@ def const.k(c: Cd.Code, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, h: Ou.Fits(c,
 
 def tup.wait(+q: Bk.Quan, +sa: List<&2, Bool>, +sb: List<&2, Bool>, +b: Cd.Code, +a: Cd.Code, +kd: List<&2, Cd.Def>, gb: K.True(M.good(sb)), kb: Ou.Fits(b, kd, C.E1(sb)), ka: Ou.Fits(a, kd, C.E1(sa))) ->
   Ou.Fits(Nv.Code.wait(sb, sa, Nv.Code.then(Cd.Code.pair_b(q), b), a), kd, C.E1(Nv.Mask.or(sa, sb))):
-  A.two.k(sb, sa, Cd.Code.pair_b(q), b, a, kd, gb, {==}, ({==}, ({==}, {==})), kb, ka)
+  A.two.k(sb, sa, Cd.Code.pair_b(q), b, a, kd, gb, {==}, {==}, {==}, ({==}, ({==}, {==})), kb, ka)
 
 def tup.of(v: Maybe<&2, Cd.Val>, +q: Bk.Quan, +sa: List<&2, Bool>, +ca: Cd.Code, +ra: Cd.Code, +sb: List<&2, Bool>, +cb: Cd.Code, +rb: Cd.Code, +kd: List<&2, Cd.Def>, hv: Te.Const(v), +ga: K.True(M.good(sa)), +gb: K.True(M.good(sb)),
   kca: Ou.Fits(ca, kd, C.E1(sa)), +kra: Ou.Fits(ra, kd, C.E1(sa)), kcb: Ou.Fits(cb, kd, C.E1(sb)), krb: Ou.Fits(rb, kd, C.E1(sb))) ->
