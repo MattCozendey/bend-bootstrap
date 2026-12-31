@@ -92,6 +92,10 @@ def has.top(t: Ro.Talk, +o: Pa.Offer, +now: Th.Now, +ms: List<&2, Th.Mine>, +ss:
   match t h:
     case Ro.Talk{_, _, _, _, _, _, _, _} Tuple{_, Tuple{Tuple{_, few}, Tuple{e, Tuple{Tuple{s, _}, _}}}}: (few, (e, s))
 
+def top.slot(-o: Pa.Offer, -now: Th.Now, -ms: List<&2, Th.Mine>, -ss: Th.Seens(), -m: T.Mem(), h: Top.is(o, now, ms, ss, m)) -> {Th.Seens.at(ss, Nat.mul(2n, 1n+Mt.len(ms))) == Some{Th.Now.seen(now)} : Maybe<&2, Th.Seen>}:
+  (_, (_, h)) = h
+  h
+
 def in.len(+ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +new: Ke.Spots(), +old: Ke.Spots(), +a: Nat, +c: Nat, +tb: Th.Table(ss, xs, m, new, old, a, c), +i: Nat) -> {Nat.is_lt(i, Ts.Len(ss)) == Ke.Is.in(xs, i) : Bool}:
   %Ts.held.len(ss, xs, m, new, old, Ke.tb.held(ss, xs, m, new, old, a, c, tb)) : {Nat.is_lt(i, _) == Ke.Is.in(xs, i) : Bool}
   {==}
@@ -131,3 +135,57 @@ def local.with(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +p
         Mt.has.free(t, o, Th.Now.local{}, ms, ss, m, m2, Ke.Is.in(xs, Se.Last(n)), in.len(ss, xs, m, new, old, a, c, tb, Se.Last(n)), {==}, e2, has), at, rf, good,
         Se.aim.stays(y, q, max, a, c, in, ss2, xs2, m2, r, g, new, old, s2, hl, Mm.Bad.dist(pays, d), Mm.bad.small(Nat.is_lt(d, Py.Pays.most(pays)), d, Py.Pays.most(pays), Mm.pays.most(pays, hp), hd, {==}), Mm.Bad.words(pays, d), Mm.bad.fits(pays, d, hp, hd)),
         Se.settle.local(y, q, max, ds, ps, fine, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, hp, gs, fs, fl, n, few, e26, w, ea, vw, jw, u, steps, Re.Tree.of(v), f, vs, St.Rows.role(b, rest), cut, hv, hj, d, hd, ed))
+
+# the heap at the cut
+def cut.runs(h: Ss.Here, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +run: Ro.Run, +p: St.Place, +rest: List<&2, St.Row>, +t: Ro.Talk, +v: Fl.Val, +yv: Fl.Val, +fr: Fl.Frame, +g: Nt.Fn, +o: Ss.Go, +ws: T.Mem(),
+  +has: Th.Main.has(t, St.Rows.mines(rest), ss, m), +sl: {Th.Seens.at(ss, Nat.mul(2n, 1n+Mt.len(St.Rows.mines(rest)))) == Some{Th.Seen{2n, yv}} : Maybe<&2, Th.Seen>}, +at: St.Run.at(run, p, Ss.Call.step(Fs.Prog.blocks(pg), Ss.Give.call(v, Con{fr, St.Rows.real(rest)}))), +rf: St.Rows.fine(cs, run, rest),
+  +go: {Ss.Go.fn(o) == Some{g} : Maybe<&2, Nt.Fn>}, +all: Ss.Here.all(h, Ss.Call.trees(Ss.Give.call(v, Con{fr, St.Rows.role(b, rest)})), ws), +good: Ss.T(Ss.Call.is_good(Ss.Give.call(v, Con{fr, St.Rows.role(b, rest)}))), k: Mg.Stays(y, q, max, a, c, ss, xs, m, h)) ->
+  Gc.And(Cut.runs(St.Role{Ss.Fix{y, q, max, ds, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, run, p, v, yv, fr, g, rest, t, o, ws, h), Mm.Loose(Mr.Here.mem(h))):
+  match h all k:
+    case Ss.Here{+n1, +r1, +g1, +new1, +old1} +all Tuple{+sd, Tuple{+loose, Tuple{+e26, Tuple{mk, hl}}}}:
+      ((at, (rf, ((Mr.free.of(n1, r1, g1, new1, old1, loose), (ss, ((xs, Ke.st.table(y, q, max, a, c, ss, xs, n1, r1, g1, new1, old1, sd)), (Mr.has.same(t, St.Rows.mines(rest), ss, m, n1, e26, has), sl)))),
+        (mk, (go, ((Mg.here.live(y, q, max, ds, ps, a, c, ss, xs, n1, r1, g1, new1, old1, sd), En.room.of(r1, 0n, hl)), (all, good))))))), loose)
+
+def value.end(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +ss: Th.Seens(), +xs: T.Slots(), +m2: T.Mem(), +hh: Ss.Here, +run: Ro.Run, +p: St.Place, +rest: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +v: Fl.Val, +yv: Fl.Val, +f: Nt.Fn, +vs: Fl.Val, +g: Nt.Fn, +vw: Nt.Wd,
+  +has: Th.Main.has(t, St.Rows.mines(rest), ss, m2), +sl: {Th.Seens.at(ss, Nat.mul(2n, 1n+Mt.len(St.Rows.mines(rest)))) == Some{Th.Seen{2n, yv}} : Maybe<&2, Th.Seen>}, +at: St.Run.at(run, p, Ss.Call.step(Fs.Prog.blocks(pg), Ss.Give.call(v, Con{Fl.Frame{f, vs}, St.Rows.real(rest)}))), +rf: St.Rows.fine(cs, run, rest),
+  +good: Ss.T(Ss.Call.is_good(Ss.Give.call(v, Con{Fl.Frame{f, vs}, St.Rows.role(b, rest)}))), +st: Mg.Stays(y, q, max, a, c, ss, xs, m2, hh), h: Se.Settled(u, Nt.Wd.fun{g}, vw, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, vs}, St.Rows.role(b, rest)}), hh, gs, z)) ->
+  Cut.goes(St.Role{Ss.Fix{y, q, max, ds, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, run, p, v, yv, Fl.Frame{f, vs}, g, rest, t, u, z):
+  match h:
+    case Tuple{+kw, Tuple{e, +all}}:
+      +o = {Ss.Go.goto{Nt.Wd.fun{g}} : Ss.Go}
+      (o, ([vw, kw], (hh, (e, cut.runs(hh, y, q, max, ds, ps, gs, b, a, c, cs, pg, ss, xs, m2, run, p, rest, t, v, yv, Fl.Frame{f, vs}, g, o, [vw, kw], has, sl, at, rf, {==}, all, good, st)))))
+
+# FACT: the offer had a value
+def value.with(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps}), +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(),
+  +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +run: Ro.Run, +p: St.Place, +rest: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +v: Fl.Val, +yv: Fl.Val, +f: Nt.Fn, +vs: Fl.Val, +cut: Nt.Fn, +vw: Nt.Wd, +jw: Nt.Wd, +o: Pa.Offer, +has: Th.Main.has(t, Con{Th.Mine{o, Th.Now.value{yv}}, St.Rows.mines(rest)}, ss, m),
+  +at: St.Run.at(run, p, Ss.Call.step(Fs.Prog.blocks(pg), Ss.Give.call(v, Con{Fl.Frame{f, vs}, St.Rows.real(rest)}))), +rf: St.Rows.fine(cs, run, rest), +good: Ss.T(Ss.Call.is_good(Ss.Give.call(v, Con{Fl.Frame{f, vs}, St.Rows.role(b, rest)}))),
+  +hv: Ah.Holds(Re.Tree.of(v), m, new, old, vw), +hj: Ah.Holds(Se.Join.tree(b, cut, Re.Frames.tree(Con{Fl.Frame{f, vs}, St.Rows.role(b, rest)})), m, new, old, jw), +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  linked: Linked(b, pays, a, c, gs), top: Top.is(o, Th.Now.value{yv}, St.Rows.mines(rest), ss, m), full: Se.Full(T.At(xs, Nat.mul(2n, 1n+Mt.len(St.Rows.mines(rest)))), 2n, yv, m, new, old)) ->
+  Cut.goes(St.Role{Ss.Fix{y, q, max, ds, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, run, p, v, yv, Fl.Frame{f, vs}, cut, rest, t, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [vw, jw], R.St(m, r, g), gs)):
+  match linked top full:
+    case Tuple{+fs, _} Tuple{+few, Tuple{+e26, +sl}} Tuple{+w, Tuple{+ea, _}}:
+      +ms = {St.Rows.mines(rest) : List<&2, Th.Mine>}
+      +n = {1n+Mt.len(ms) : Nat}
+      +m1 = {Se.Less.mem(m, n) : T.Mem()}
+      +z = {Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [vw, jw], R.St(m, r, g), gs) : Nt.Res}
+      value.end(y, q, max, ds, ps, gs, b, a, c, cs, pg, ss, xs, m1, Se.Aim.here(m1, r, g, new, old, Py.Pays.work(pays), Ma.Offer.words()), run, p, rest, t, u, z, v, yv, f, vs, cut, vw,
+        Mt.has.kept(t, o, Th.Now.value{yv}, ms, ss, m, m1, {==}, Me.get.same(m, 26n, Nt.Wd.num{n}), has), sl, at, rf, good,
+        Se.aim.stays(y, q, max, a, c, in, ss, xs, m1, r, g, new, old, Se.less.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, in, h, n), hl, Py.Pays.work(pays), Mm.pays.work(pays, hp), Ma.Offer.words(), {==}),
+        Se.settle.value(y, q, max, ds, ps, fine, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, hp, gs, fs, n, few, e26, w, ea, vw, jw, u, Re.Tree.of(v), Con{Fl.Frame{f, vs}, St.Rows.role(b, rest)}, cut, hv, hj))
+
+# FACT c: Fun.settle, for an offer that is over
+def settled(now: Th.Now, fr: Fl.Frame, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +ds: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, ds, ps}), +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(),
+  +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +run: Ro.Run, +p: St.Place, +rest: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +steps: Gc.Le(2n+c, u), +v: Fl.Val, +cut: Nt.Fn, +vw: Nt.Wd, +jw: Nt.Wd, +o: Pa.Offer, +done: {Mt.Now.is_done(now) == True{} : Bool}, +has: Th.Main.has(t, Con{Th.Mine{o, now}, St.Rows.mines(rest)}, ss, m),
+  +at: St.Run.at(run, p, Ss.Call.step(Fs.Prog.blocks(pg), Ss.Give.call(v, Con{fr, St.Rows.real(rest)}))), +rf: St.Rows.fine(cs, run, rest), +good: Ss.T(Ss.Call.is_good(Ss.Give.call(v, Con{fr, St.Rows.role(b, rest)}))),
+  +hv: Ah.Holds(Re.Tree.of(v), m, new, old, vw), +hj: Ah.Holds(Se.Join.tree(b, cut, Re.Frames.tree(Con{fr, St.Rows.role(b, rest)})), m, new, old, jw), +hl: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), +linked: Linked(b, pays, a, c, gs), +loose: Mm.Loose(m)) ->
+  Over(now, St.Role{Ss.Fix{y, q, max, ds, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, run, p, v, fr, cut, rest, t, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Ma.Code.settle(b)}, [vw, jw], R.St(m, r, g), gs)):
+  match now fr done has at good hj:
+    case Th.Now.open{} _ done _ _ _ _: K.ff(Empty, done)
+    case Th.Now.local{} Fl.Frame{+f, +vs} _ +has +at +good +hj:
+      +top = {has.top(t, o, Th.Now.local{}, St.Rows.mines(rest), ss, m, has) : Top.is(o, Th.Now.local{}, St.Rows.mines(rest), ss, m)}
+      local.with(y, q, max, ds, ps, fine, gs, b, pays, hp, a, c, in, cs, pg, ss, xs, m, r, g, new, old, h, run, p, rest, t, u, steps, v, f, vs, cut, vw, jw, o, has, at, rf, good, hv, hj, hl, linked, loose, top,
+        Se.slot.full(ss, xs, m, new, old, a, c, Ke.st.table(y, q, max, a, c, ss, xs, m, r, g, new, old, h), Nat.mul(2n, 1n+Mt.len(St.Rows.mines(rest))), 1n, Fl.Val.nil{}, top.slot(o, Th.Now.local{}, St.Rows.mines(rest), ss, m, top)))
+    case Th.Now.value{+yv} Fl.Frame{+f, +vs} _ +has +at +good +hj:
+      +top = {has.top(t, o, Th.Now.value{yv}, St.Rows.mines(rest), ss, m, has) : Top.is(o, Th.Now.value{yv}, St.Rows.mines(rest), ss, m)}
+      value.with(y, q, max, ds, ps, fine, gs, b, pays, hp, a, c, in, cs, pg, ss, xs, m, r, g, new, old, h, run, p, rest, t, u, v, yv, f, vs, cut, vw, jw, o, has, at, rf, good, hv, hj, hl, linked, top,
+        Se.slot.full(ss, xs, m, new, old, a, c, Ke.st.table(y, q, max, a, c, ss, xs, m, r, g, new, old, h), Nat.mul(2n, 1n+Mt.len(St.Rows.mines(rest))), 2n, yv, top.slot(o, Th.Now.value{yv}, St.Rows.mines(rest), ss, m, top)))
