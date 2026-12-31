@@ -16,6 +16,8 @@ import ./leave_end_text.bend as Y
 import ./lets.bend as L
 import ./still.bend as St
 import ./takes_text.bend as X
+import ./work_over.bend as Po
+import ./work_over_text.bend as P
 import ./work_start.bend as Ws
 import ./work_start_text.bend as W
 import ./work_whole.bend as Ww
@@ -167,3 +169,124 @@ def left() -> Law():
     +u = Ww.whole()(v0)(bs)(ws)(bs)(links)(o)(own)(s)(l)(b)(me)(0)(0)(0)(w)(k)(0)(j)(Ws.goes()(v0)(bs)(ws)(bs)(l)(e))(hz)(hf)(hw)(fi)(r)(ha)(al)(mi)
     ends(X2.Left(n, b, hd, me, w, lf, y, t, x), l, v0, bs, ws, X2.Facts(k, s, b, me, 0, 0, 0), bs, rs, s, sa, r, reg, waits(hd, n, b, me, w, lf, y, t, x, ws, rs, r, hs, hq),
       (%Ww.helper.look()(k)(0)(0) : T.Until(T.Code(G.Work.start(), l, v0, bs), _, X2.Left(n, b, hd, me, w, lf, y, t, x), l, ws, X2.Facts(k, s, b, me, 0, 0, 0), bs, rs, s, 0, j); u))
+
+# No result: its own record is not read
+# -------------------------------------
+
+def None.facts(+s: U32, +b: Bool, +n: Nat, +me: U32) -> V.Facts():
+  Con{V.Fact{G.Aside(), A.Num{0}}, Con{V.Fact{G.Fail(), A.Num{0}}, Con{V.Fact{G.Wish(), A.Num{0}}, Y.Facts(s, b, n, me)}}}
+
+# q: the lane is free now. Else it waits on
+def None.sets(q: Bool) -> V.Facts():
+  match q:
+    case True{}:
+      [V.Fact{G.Join(), A.Num{0}}, V.Fact{G.Ripe(), A.Num{0}}, V.Fact{G.Fc(), A.Num{0}}, V.Fact{G.Ent(), A.Num{0}}, V.Fact{G.T(), A.Ptr{2n, 0}}]
+    case False{}:
+      [V.Fact{G.T(), A.Ptr{2n, 0}}]
+
+def None.words(+q: Bool, +n: Nat, +b: Bool, +lf: Bool, +y: U32, +t: U32) -> V.Cells():
+  Y.Words(n, b, Bool.pick(U32, q, 0, 4), 0, y, Me.Bit(lf), Bool.pick(U32, q, 1, t))
+
+def None.after(+q: Bool, +n: Nat, +b: Bool, +lf: Bool, +y: U32, +t: U32) -> R.State:
+  R.State{Con{V.Fact{Ma.Run(), A.Num{0}}, None.sets(q)}, None.words(q, n, b, lf, y, t)}
+
+def few(+links: Nat, +o: Nat, h: A.Areas.fine(Y.Areas(links, o))) -> A.Areas.fine(P.Areas.few(links)):
+  (f0, ((a1, _), (f1, _))) = h
+  (f0, ((a1, Unit{}), (f1, (Unit{}, Unit{}))))
+
+def none.look(q: Bool, +ws: Xs(), +rs: A.Areas(), +i: U32, +x: U32, +n: {Bt.Numbers.has([G.Join(), G.Ripe(), G.Fc(), G.Ent(), G.T()], i) == False{} : Bool}, +r: L.Room(ws), +h: Bt.Vars.has(ws, i, x)) -> Bt.Vars.has(L.Puts(V.Un(None.sets(q), rs), ws), i, x):
+  match q:
+    case True{}:
+      K.p2.fst(Bt.Vars.has(L.Puts(V.Un(None.sets(True{}), rs), ws), i, x), Unit, L.keep([L.Known{i, x}], V.Un(None.sets(True{}), rs), [G.Join(), G.Ripe(), G.Fc(), G.Ent(), G.T()], ws, r, {==}, {==}, (h, Unit{}), (n, Unit{})))
+    case False{}:
+      K.p2.fst(Bt.Vars.has(L.Puts(V.Un(None.sets(False{}), rs), ws), i, x), Unit, L.keep([L.Known{i, x}], V.Un(None.sets(False{}), rs), [G.Join(), G.Ripe(), G.Fc(), G.Ent(), G.T()], ws, r, {==}, {==}, (h, Unit{}), (n, Unit{})))
+
+def none.ok(q: Bool, +rs: A.Areas()) -> L.Yes(L.Sets.ok(V.Un(Con{V.Fact{Ma.Run(), A.Num{0}}, None.sets(q)}, rs))):
+  match q:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def none.base(q: Bool, +ws: Xs(), +rs: A.Areas(), +s: U32, +h: Bt.Vars.has(ws, G.Base(), s)) -> {L.Look(V.Un(Con{V.Fact{Ma.Run(), A.Num{0}}, None.sets(q)}, rs), ws, G.Base()) == Some{s} : Maybe<&2, U32>}:
+  match q:
+    case True{}:
+      h
+    case False{}:
+      h
+
+def none.does(q: Bool) -> {U32.is_eq(Bool.pick(U32, q, 0, 4), 1) == False{} : Bool}:
+  match q:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def none.part(+q: Bool, +ws: Xs(), +cs: Mm.Buffers, +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32, +fi: A.Areas.fine(Y.Areas(links, o)), +r: L.Room(ws), +ha: L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws), +al: V.All(None.words(q, n, b, lf, y, t), Y.Areas(links, o), s, cs)) ->
+    {T.Code(W.Part(), l, L.Puts(V.Un(None.sets(q), Y.Areas(links, o)), ws), cs) == Some{Me.St{L.Puts(V.Un(Con{V.Fact{Ma.Run(), A.Num{0}}, None.sets(q)}, Y.Areas(links, o)), ws), cs}} : End()}:
+  match ha al:
+    case Tuple{+a, Tuple{+f, Tuple{+w, Tuple{+re, Tuple{+ba, Tuple{+bk, _}}}}}} Tuple{+a0, _}:
+      +rs = Y.Areas(links, o)
+      +vs = L.Puts(V.Un(None.sets(q), rs), ws)
+      Po.idles()(vs)(cs)(links)(s)(l)(b)(Bool.pick(U32, q, 0, 4))(0)(0)(0)(none.does(q))(few(links, o, fi))(L.room.puts(V.Un(None.sets(q), rs), ws, r))(
+        (none.look(q, ws, rs, G.Rel(), A.Real(A.Wrd{1n, 0}, rs), {==}, r, re), (none.look(q, ws, rs, G.Base(), s, {==}, r, ba), (none.look(q, ws, rs, G.Bank(), Me.Bit(b), {==}, r, bk), (none.look(q, ws, rs, G.Aside(), 0, {==}, r, a), (none.look(q, ws, rs, G.Fail(), 0, {==}, r, f), (none.look(q, ws, rs, G.Wish(), 0, {==}, r, w), Unit{})))))))((a0, Unit{}))
+
+# what ./leave_end_text.bend says of it
+def Leaves(+q: Bool, +ws: Xs(), +bs: Mm.Buffers, +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32) -> Data:
+  T.Until(T.Code(W.Second(), l, ws, bs), W.Part(), R.State{None.sets(q), None.words(q, n, b, lf, y, t)}, l, ws, Y.Facts(s, b, n, me), bs, Y.Areas(links, o), s, 0, U32.add(s, G.Reg.start()))
+
+def none.sets(q: Bool) -> {Bool.pick(V.Facts(), q, [V.Fact{G.Join(), A.Num{0}}, V.Fact{G.Ripe(), A.Num{0}}, V.Fact{G.Fc(), A.Num{0}}, V.Fact{G.Ent(), A.Num{0}}, V.Fact{G.T(), A.Ptr{2n, 0}}], [V.Fact{G.T(), A.Ptr{2n, 0}}]) == None.sets(q) : V.Facts()}:
+  match q:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def none.start(+q: Bool, +v0: Xs(), +ws: Xs(), +bs: Mm.Buffers, +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32, +e: {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()}, +fi: A.Areas.fine(Y.Areas(links, o)), +r: L.Room(ws), +ha: L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws), +hb: Bt.Vars.has(ws, G.Base(), s), u: Leaves(q, ws, bs, links, o, s, l, b, me, n, lf, y, t)) ->
+    T.Until(T.Code(G.Work.start(), l, v0, bs), Ma.End(), None.after(q, n, b, lf, y, t), l, ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, 0, U32.add(s, G.Reg.start())):
+  match u:
+    case Tuple{+cs, Tuple{+go, Tuple{Tuple{_, Tuple{_, Tuple{_, +al}}}, more}}}:
+      +rs = Y.Areas(links, o)
+      +ys = L.Puts(V.Un(Con{V.Fact{Ma.Run(), A.Num{0}}, None.sets(q)}, rs), ws)
+      (cs, (K.trans3(End(), T.Code(G.Work.start(), l, v0, bs), T.Code(W.Second(), l, ws, bs), T.Code(W.Part(), l, L.Puts(V.Un(None.sets(q), rs), ws), cs), Some{Me.St{ys, cs}}, Ws.goes()(v0)(bs)(ws)(bs)(l)(e), go, none.part(q, ws, cs, links, o, s, l, b, me, n, lf, y, t, fi, r, ha, al)),
+        ((ha, (none.ok(q, rs), (none.base(q, ws, rs, s, hb), al))), more)))
+
+def none.rested(q: Bool, +n: Nat, +b: Bool, +lf: Bool, +y: U32, +t: U32, +vs: Xs(), +rs: A.Areas(), +r: L.Room(vs), +hs: Bt.Vars.has(vs, G.Stage(), 0)) -> Rested(None.after(q, n, b, lf, y, t), vs, rs):
+  match q:
+    case True{}:
+      +us = {Con{V.Fact{Ma.Run(), A.Num{0}}, None.sets(True{})} : V.Facts()}
+      (L.knows(V.Un(us, rs), vs, G.Stage(), 0, r, {==}, hs), L.knows(V.Un(us, rs), vs, Ma.Run(), 0, r, {==}, {==}))
+    case False{}:
+      +us = {Con{V.Fact{Ma.Run(), A.Num{0}}, None.sets(False{})} : V.Facts()}
+      (L.knows(V.Un(us, rs), vs, G.Stage(), 0, r, {==}, hs), L.knows(V.Un(us, rs), vs, Ma.Run(), 0, r, {==}, {==}))
+
+def none.off(+n: Nat, b: Bool, +y: U32, +l: U32, +t: U32) -> Off(Y.Words(n, b, 4, 0, y, l, t)):
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))
+
+# STATEMENT. As Law, when the record says nothing
+def None.law() -> Type:
+  @+v0: Xs() -> @+bs: Mm.Buffers -> @+ws: Xs() -> @+links: Nat -> @+o: Nat -> @+s: U32 -> @+l: U32 -> @+b: Bool -> @+me: U32 -> @+w: U32 -> @+n: Nat -> @+lf: Bool -> @+y: U32 -> @+t: U32 -> @+sa: U32 ->
+    {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()} -> {W.Is.lent(me, 0) == True{} : Bool} -> L.Yes(Nat.is_le(1n, n)) -> L.Yes(Nat.is_le(n, 8n)) -> {V.Num(Y.Lanes(), l, ws, bs) == Some{w} : Maybe<&2, U32>} -> A.Areas.fine(Y.Areas(links, o)) -> L.Room(ws) ->
+      Bt.Vars.has(ws, G.Stage(), 0) -> L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws) -> V.All(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), Y.Areas(links, o), s, bs) -> {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>} ->
+        R.Ends(T.Code(Dt.Rest(), l, v0, bs), None.after(Y.Here(me, w) && lf, n, b, lf, y, t), ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, 0, U32.add(s, G.Reg.start()))
+
+def none.facts(+s: U32, +b: Bool, +n: Nat, +me: U32, +rs: A.Areas(), +ws: Xs(), h: L.Has.all(V.Un(None.facts(s, b, n, me), rs), ws)) -> K.P2(Bt.Vars.has(ws, G.Aside(), 0), K.P2(Bt.Vars.has(ws, G.Base(), s), L.Has.all(V.Un(Y.Facts(s, b, n, me), rs), ws))):
+  (a, (_, (_, (+re, (+ba, more))))) = h
+  (a, (ba, (re, (ba, more))))
+
+def none.go(+v0: Xs(), +bs: Mm.Buffers, +ws: Xs(), +links: Nat, +o: Nat, +s: U32, +l: U32, +b: Bool, +me: U32, +w: U32, +n: Nat, +lf: Bool, +y: U32, +t: U32, +sa: U32, +e: {T.Code(X.First(), l, v0, bs) == Some{Me.St{ws, bs}} : End()}, +hz: {W.Is.lent(me, 0) == True{} : Bool}, +h1: L.Yes(Nat.is_le(1n, n)), +h8: L.Yes(Nat.is_le(n, 8n)), +hw: {V.Num(Y.Lanes(), l, ws, bs) == Some{w} : Maybe<&2, U32>}, +fi: A.Areas.fine(Y.Areas(links, o)), +r: L.Room(ws),
+    +hs: Bt.Vars.has(ws, G.Stage(), 0), +ha: L.Has.all(V.Un(None.facts(s, b, n, me), Y.Areas(links, o)), ws), +al: V.All(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), Y.Areas(links, o), s, bs), +reg: {Me.Read(bs, 0, U32.add(s, G.Reg.start())) == Some{sa} : Maybe<&2, U32>}, f: K.P2(Bt.Vars.has(ws, G.Aside(), 0), K.P2(Bt.Vars.has(ws, G.Base(), s), L.Has.all(V.Un(Y.Facts(s, b, n, me), Y.Areas(links, o)), ws)))) ->
+      R.Ends(T.Code(Dt.Rest(), l, v0, bs), None.after(Y.Here(me, w) && lf, n, b, lf, y, t), ws, None.facts(s, b, n, me), bs, Y.Areas(links, o), s, 0, U32.add(s, G.Reg.start())):
+  match f:
+    case Tuple{+as0, Tuple{+hb, +hy}}:
+      +rs = Y.Areas(links, o)
+      +q = {Y.Here(me, w) && lf : Bool}
+      +j = U32.add(s, G.Reg.start())
+      +fs = None.facts(s, b, n, me)
+      +u = {(%none.sets(q) : T.Until(T.Code(W.Second(), l, ws, bs), W.Part(), R.State{_, None.words(q, n, b, lf, y, t)}, l, ws, Y.Facts(s, b, n, me), bs, rs, s, 0, j);
+        Ws.lefts()(ws)(bs)(links)(o)(s)(l)(n)(b)(Y.Heard.none{})(me)(0)(w)(lf)(y)(t)(0)(j)(hz)(as0)(h1)(h8)(hw)(fi)(r)(hy)(al)(missed(Y.Words(n, b, 4, 0, y, Me.Bit(lf), t), rs, s, bs, fi, {==}, al, none.off(n, b, y, Me.Bit(lf), t)))) : Leaves(q, ws, bs, links, o, s, l, b, me, n, lf, y, t)}
+      ends(None.after(q, n, b, lf, y, t), l, v0, bs, ws, fs, bs, rs, s, sa, r, reg, none.rested(q, n, b, lf, y, t, ws, rs, r, hs), none.start(q, v0, ws, bs, links, o, s, l, b, me, n, lf, y, t, e, fi, r, ha, hb, u))
+
+def none() -> None.law():
+  +v0 => +bs => +ws => +links => +o => +s => +l => +b => +me => +w => +n => +lf => +y => +t => +sa => +e => +hz => +h1 => +h8 => +hw => +fi => +r => +hs => +ha => +al => +reg =>
+    none.go(v0, bs, ws, links, o, s, l, b, me, w, n, lf, y, t, sa, e, hz, h1, h8, hw, fi, r, hs, ha, al, reg, none.facts(s, b, n, me, Y.Areas(links, o), ws, ha))

@@ -16,6 +16,7 @@ import ../../Machine/proofs/passes.bend as Pa
 import ./lanes_lane.bend as La
 import ./lanes_left_again.bend as Lg
 import ./lanes_left_pass.bend as Lp
+import ./lanes_left_waits.bend as Lw
 import ./lanes_main.bend as M
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
@@ -24,7 +25,8 @@ import ./lanes_went.bend as We
 # A lane that left decides
 # ========================
 #
-# Decide.law(Way.leaves{}) of ./lanes_lane.bend, from two premises on the state: what the lane reads (Reads.law), and that the state is right after the pass (After.law). The run is ./lanes_left_pass.bend and ./lanes_left_again.bend.
+# Decide.law(Way.leaves{}) of ./lanes_lane.bend, from two premises on the state: what the lane reads (Reads.law), and that the state is right after the pass (After.law). The runs are ./lanes_left_waits.bend, ./lanes_left_pass.bend and
+# ./lanes_left_again.bend.
 
 def Xs() -> Data:
   List<&2, U32>
@@ -32,8 +34,9 @@ def Xs() -> Data:
 # The premises
 # ------------
 
-# the words, for each outcome: it rests, or it has turns
+# the words, for each outcome: there is no result; or there is, or never will be, and nobody needs its own work; or it has turns
 type Reads is Data:
+  Reads.waits{i: Lp.Words}
   Reads.rests{i: Lp.Words}
   Reads.works{i: Lp.Words, j: Lg.Tops}
 
@@ -44,6 +47,8 @@ def Lane(i: Lp.Words) -> Nat:
 
 def Reads.right(r: Reads, +l: Nat, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   match r:
+    case Reads.waits{+i}:
+      Gc.And({Lane(i) == l : Nat}, Lw.Found(i, vs, bs))
     case Reads.rests{+i}:
       Gc.And({Lane(i) == l : Nat}, Lp.Found(i, vs, bs))
     case Reads.works{+i, +j}:
@@ -96,6 +101,14 @@ def rest.from(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers, h: Lp.Found(i, vs, bs), d
 
 def rest(+i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers, +h: Lp.Found(i, vs, bs)) -> Rest(Gr.U(Lane(i)), vs, bs):
   rest.from(i, vs, bs, h, Lp.rests(i, vs, bs, h))
+
+def wait.from(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers, h: Lw.Found(i, vs, bs), d: Lw.Rest.of(i, vs, bs)) -> Rest(Gr.U(Lane(i)), vs, bs):
+  match i h:
+    case Lp.W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa} Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ru, _}}}}}}, _}}:
+      (ru, d)
+
+def wait(+i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers, +h: Lw.Found(i, vs, bs)) -> Rest(Gr.U(Lane(i)), vs, bs):
+  wait.from(i, vs, bs, h, Lw.rests(i, vs, bs, h))
 
 # The law
 # -------
@@ -155,6 +168,8 @@ def go.rests(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, g: Rest(La.Here.n(h), vs, 
 
 def pick(r: Reads, +h: La.Here, +vs: Xs(), +bs: Mm.Buffers, w: Reads.right(r, La.Here.l(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> La.Saved(Bool.not(q), h, y)) -> La.Decided(h, Me.St{vs, bs}):
   match r w:
+    case Reads.waits{+i} Tuple{+e, +f}:
+      go.rests(h, vs, bs, (%e : Rest(Gr.U(_), vs, bs); wait(i, vs, bs, f)), after)
     case Reads.rests{+i} Tuple{+e, +f}:
       go.rests(h, vs, bs, (%e : Rest(Gr.U(_), vs, bs); rest(i, vs, bs, f)), after)
     case Reads.works{+i, +j} Tuple{+e, +f}:

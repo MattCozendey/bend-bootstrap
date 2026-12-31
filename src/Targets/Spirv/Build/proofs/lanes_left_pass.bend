@@ -52,9 +52,9 @@ def At(+l: Nat, +two: Nat) -> U32:
 type Words is Data:
   W{two: Nat, l: Nat, tn: U32, b: Bool, p: U32, m: Nat, jo: U32, se: U32, rd: U32, fc: Nat, rp: U32, f: U32, r0: U32, p0: U32, r1: U32, p1: U32, r2: U32, p2: U32, r3: U32, p3: U32, r4: U32, p4: U32, r5: U32, p5: U32, r6: U32, p6: U32, r7: U32, p7: U32, v0: U32, v1: U32, v2: U32, v3: U32, v4: U32, v5: U32, v6: U32, v7: U32, w: U32, hd: Lt.Heard, lf: Bool, y: U32, t: U32, x: U32, o: Nat, own: Nat, bw: U32, e: U32, xs: Xs(), sa: U32}
 
-# it did not read the boards, or they say nothing of it
+# it did not read the boards, or they give it nothing
 def Board(+two: Nat, +l: Nat, +b: Bool, +bw: U32, +e: U32, +xs: Xs(), +vs: Xs(), +bs: Mm.Buffers) -> Data:
-  Gc.And(Bt.Slot.is(bs, two, l, Bt.Place(b, 0n), bw), Gc.Alt({U32.and(bw, 29) == 0 : U32}, Gc.And(Gc.And(As.Yes(Nat.is_le(List.length(&2, U32, xs), 64n)), As.Yes(Nat.is_lt(l, 64n))), Gc.And(Gc.And(Bt.Slot.is(bs, two, l, 47n, e), Bt.Board.read(vs, xs)), Gc.And(Bt.Shown(xs, 0n, bs, two, b, e), Lq.Quiet(xs, l))))))
+  Gc.And(Bt.Slot.is(bs, two, l, Bt.Place(b, 0n), bw), Gc.Alt({U32.and(bw, 29) == 0 : U32}, Gc.And(Gc.And(As.Yes(Nat.is_le(List.length(&2, U32, xs), 64n)), As.Yes(Nat.is_lt(l, 64n))), Gc.And(Gc.And(Bt.Slot.is(bs, two, l, 47n, e), Bt.Board.read(vs, xs)), Gc.And(Bt.Shown(xs, 0n, bs, two, b, e), Lq.Quiet(xs, l, 0))))))
 
 # what the lane has, and what it reads
 def Found(i: Words, +vs: Xs(), +bs: Mm.Buffers) -> Data:
