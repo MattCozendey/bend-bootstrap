@@ -34,6 +34,8 @@ THIRD TASK, the premises of a main from Main.is_of: main_wrap.bend. FACTS join.w
 MERGED for it: 4f56b223 of wip/simsteps and 84709bec of wip/roles, with the new Far of wip/sim 39c5ff30 (stages 0 to 5). Changed for the new Far: main_law, main_go (stages 3, 4, 5), main_far, main_paid,
  main_chain, and for Main.between: main_law, offer_next, main_pulse.
 
+FOR THE JOIN with a role.bend that has Bytes.exact (wip/rolecall e7315959): git apply handover/simrow_exact.patch (main_pulse, main_chain). In a copy of that tree main_pulse is 1,707 of 1,707 defs.
+
 Fun.handle HAS ONE PROOF: commands_handle.bend, taken as it is from wip/roles abedcf9e. help_handle.bend is the bridge to it (handle.run in the words of help_state.bend).
  The word of the flat arrays (1) stays by Lows of Held, so Held did not change. The steps and the words of the slices come from their bytes (sizes).
 
