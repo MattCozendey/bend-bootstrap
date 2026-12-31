@@ -259,7 +259,7 @@ def Point.went(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point, +q: S.Point,
       Gc.Alt(Gc.And({n == 0n : Nat}, {p == q : S.Point}), Gc.Alt(Gc.And(Gc.Le(1n, n), Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs))),
         Gc.And({p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
 
-# A helper that began is not at the enter of the frame of its offer. The two can be one call when the value of the work is Val.opq, so the state tells them apart by S.Call.is_own, and so does this
+# A helper that began is not at the enter of the frame of its offer (S.Call.is_own, lanes_own.bend)
 def Point.begun(own: Maybe<&2, S.Own>, p: S.Point) -> Data:
   match p:
     case S.Point.call{+c}:

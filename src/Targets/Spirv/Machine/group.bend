@@ -740,9 +740,13 @@ def Bare() -> Sh.Exp:
 def Skip() -> Sh.Code:
   When(Ma.And(Ma.Lt(V(Fc()), V(Ripe())), Ma.Lt(V(Fc()), K(8))), When(Ma.Eq(Entry.rec(V(Fc())), K(0)), Ma.Let(Fc(), Ma.Add(V(Fc()), K(1)), Ma.End())))
 
+# where the old space may end before all of it, or its young part, moves (the registers to and full): l, h are the two halves. The collector may have put them past 2^32
+def Ends.put(+l: Sh.Exp, +h: Sh.Exp, c: Sh.Code) -> Sh.Code:
+  Ma.Put(0, K(22), l, Ma.Put(0, K(23), h, Ma.Put(0, K(26), l, Ma.Put(0, K(27), h, c))))
+
 # the old space starts at this place
 def Freeze(end: Sh.Exp) -> Sh.Code:
-  Ma.Let(T(), end, Ma.Put(0, K(Reg.old()), V(T()), Ma.Put(0, K(Reg.slide()), V(T()), Ma.Put(0, K(20), V(T()), Ma.Put(0, K(24), V(T()), Ma.Let(T(), Ma.Add(V(T()), K(U32.shln(Slack(), 3n))), Ma.Put(0, K(22), V(T()), Ma.Put(0, K(26), V(T()), Ma.End()))))))))
+  Ma.Let(T(), end, Ma.Put(0, K(Reg.old()), V(T()), Ma.Put(0, K(Reg.slide()), V(T()), Ma.Put(0, K(20), V(T()), Ma.Put(0, K(24), V(T()), Ma.Let(T(), Ma.Add(V(T()), K(U32.shln(Slack(), 3n))), Ends.put(V(T()), Ma.Lt(V(T()), K(U32.shln(Slack(), 3n))), Ma.End())))))))
 
 # the bytes of a nursery of this lane
 def Nursery.bytes() -> Sh.Exp:
@@ -753,13 +757,16 @@ def Nursery.put(a: Sh.Exp, c: Sh.Code) -> Sh.Code:
   Ma.Let(U0(), a, Ma.Put(0, K(Reg.start()), V(U0()), Ma.Put(0, K(16), V(U0()), Ma.Let(U0(), Ma.Add(V(U0()), Nursery.bytes()),
     Ma.Put(0, K(Reg.lim()), Ma.Sub(V(U0()), K(512)), Ma.Put(0, K(18), Ma.Sub(V(U0()), K(512)), c))))))
 
-# whether the memory has room for another nursery at the end of the old space, and for a copy of what it will hold
+# whether the memory has room for another nursery at the end of the old space, and for a copy of what it will hold. For the first lane a stop must have its memory after that too:
+# At.need says how much, as the dispatch began, and the old space may have grown since
 def Nursery.fits() -> Sh.Exp:
-  Pick(V(Me()), Ma.Lt(Ma.Add(Reg(24), Ma.Shl(Nursery.bytes(), 1)), Reg(28)), Ma.Lt(Ma.Add(M(K(At.need())), Ma.Shr(Nursery.bytes(), 15)), Reg(Pages.all())))
+  Pick(V(Me()), Ma.Lt(Ma.Shl(Nursery.bytes(), 1), Ma.Sub(Reg(28), Reg(24))),
+    Ma.And(Ma.Lt(Ma.Add(M(K(At.need())), Ma.Shr(Nursery.bytes(), 15)), Reg(Pages.all())), Ma.Lt(Ma.Add(Ma.Shr(Reg(24), 16), Ma.Shr(Nursery.bytes(), 15)), Reg(Pages.all()))))
 
-# whether from the address a on the nursery has less than a quarter of its room. a may be past its end, in the spare words
+# whether from the address a on the nursery has less than a quarter of its room. a may be past its end, in the 512 bytes of the spare words. The memory may end near 2^32, so
+# nothing is added to a
 def Cramped(a: Sh.Exp) -> Sh.Exp:
-  Ma.Lt(Reg(Reg.lim()), Ma.Add(a, Ma.Shr(Nursery.bytes(), 2)))
+  Ma.Lt(Ma.Sub(Ma.Add(Reg(Reg.lim()), K(512)), a), Ma.Add(Ma.Shr(Nursery.bytes(), 2), K(512)))
 
 # the empty nursery has little room left, as cells that the lane showed are in it: take a new one at the end of the old space
 def Nursery.next() -> Sh.Code:
@@ -957,7 +964,7 @@ def Pieces.answer() -> Sh.Code:
 # there has to be memory for it, and for the pieces after it, before it begins: a refusal then changes nothing
 def Pieces.want(+f: Sh.Exp) -> Sh.Code:
   Hold(K(At.many()), Pieces.most(), When(M(K(At.many())),
-    Hold(K(At.base()), Ma.Shr(Ma.Add(Pick(Ma.Lt(Reg(24), Reg(16)), Reg(16), Ma.Add(Reg(24), Ma.Sub(Reg(16), Reg(Reg.start())))), K(U32.add(65536, 65535))), 16),
+    Hold(K(At.base()), Ma.Shr(Ma.Add(Pick(Ma.Lt(Reg(24), Reg(16)), Ma.Shr(Reg(16), 3), Ma.Add(Ma.Shr(Reg(24), 3), Ma.Shr(Ma.Sub(Reg(16), Reg(Reg.start())), 3))), K(16383)), 13),
       Sh.Code.if{Pieces.fit(), Collect(f, Sh.Exp.at{3, f}), Pieces.ask(), Ma.End()})))
 
 # a lane has collected, and is about to go on with a call, whose words are at the end of its old space: make pieces, when there is memory for them. The
@@ -1021,23 +1028,23 @@ def Halt(+f: Sh.Exp) -> Sh.Code:
   Seq(When(Ma.And(Ma.Eq(V(Wish()), K(2)), Ma.Ne(M(K(At.ground())), K(0))), Sh.Code.if{Ma.Join(M(K(At.last())), Last.fits()), Hold(K(At.last()), K(1), Hold(K(At.hole()), Ma.Add(M(K(At.hole())), K(U32.sub(Old.bytes(), Start.bytes()))), Ma.End())), Hold(K(At.last()), K(2), Ma.End()), Ma.End()}),
     Ma.Put(0, K(Reg.gaps()), Ma.Shr(Gaps(), 3), Epoch.next(Mode.put(Mode.stop(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0),
       Ma.Put(0, K(Reg.slide()), Pick(Grounded(), Ma.Add(M(K(At.ground())), Nursery.bytes()), K(Old.bytes())),
-        Ma.Put(0, K(Reg.old()), Ground(), Ma.Put(0, K(20), Ground(), Ma.Put(0, K(22), K(0), Ma.Put(0, K(26), K(0),
-          Seq(Forget(), Seq(Tops(), Collect(f, Sh.Exp.at{3, f}))))))))))))))
+        Ma.Put(0, K(Reg.old()), Ground(), Ma.Put(0, K(20), Ground(), Ends.put(K(0), K(0),
+          Seq(Forget(), Seq(Tops(), Collect(f, Sh.Exp.at{3, f})))))))))))))
 
 # whether the arrays, when there are any, start again: no word of them is 0 but the one with the size of their memory
 def Arrays.clear() -> Sh.Code:
   When(V(Flat()), Ma.Let(Flat(), K(0), Each(~(i => When(Ma.Ne(K(U32.shrn(i, 1n)), K(1)), Ma.Put(2, K(i), K(0), Ma.End()))), 14n, 0)))
 
-# go back to the checkpoint, with one lane until the end of the turn
+# go back to the checkpoint, with one lane until the end of the turn. It has the low halves of to and full: past 2^32 they are too small then, and the old space moves earlier
 def Back.go() -> Sh.Code:
   Hold(K(At.last()), K(0), Hold(K(At.park()), K(0), Hold(K(At.solo()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Epoch.next(Mode.put(Mode.off(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0), Ma.Let(Ent(), K(0),
     Ma.Put(0, K(Reg.start()), K(Start.bytes()), Ma.Put(0, K(Reg.lim()), K(Lim.bytes()), Ma.Put(0, K(16), K(Start.bytes()), Ma.Put(0, K(18), K(Lim.bytes()), Hold(K(At.ground()), K(0), Hold(K(At.hole()), K(0), Ma.Let(Early.var(), K(0), Ma.Put(0, K(Reg.slide()), K(Old.bytes()), Ma.Put(0, K(Reg.old()), K(Old.bytes()), Ma.Put(0, K(Reg.gaps()), K(0),
-      Ma.Put(0, K(20), M(K(U32.add(At.back(), 2))), Ma.Put(0, K(22), M(K(U32.add(At.back(), 3))), Ma.Put(0, K(24), M(K(U32.add(At.back(), 4))), Ma.Put(0, K(26), M(K(U32.add(At.back(), 5))),
+      Ma.Put(0, K(20), M(K(U32.add(At.back(), 2))), Ends.put(K(0), K(0), Ma.Put(0, K(22), M(K(U32.add(At.back(), 3))), Ma.Put(0, K(24), M(K(U32.add(At.back(), 4))), Ma.Put(0, K(26), M(K(U32.add(At.back(), 5))),
         Seq(Forget(), Seq(Tops(), Seq(Arrays.clear(),
           Ma.Let(Ma.Sp(), K(1), Ma.Let(Ma.Fp(), Ma.Deep(K(1)), Ma.Let(Ma.Alt(), Ma.Add(V(Ma.Fp()), Ma.Shr(V(Ma.Two()), 1)), Ma.Let(Ma.Acc(), None32(),
             Ma.Let(U0(), Ma.Shl(V(Ma.Fp()), 1), Ma.Let(T(), M(K(U32.add(At.back(), 1))),
               Ma.Put(0, V(U0()), M(K(At.back())), Ma.Put(0, Ma.Add(V(U0()), K(1)), K(0), Ma.Put(0, Ma.Add(V(U0()), K(2)), V(T()), Ma.Put(0, Ma.Add(V(U0()), K(3)), K(1920),
-                Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End()))))))))))))))))))))))))))))))))))))))
+                Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End())))))))))))))))))))))))))))))))))))))))
 
 # the nursery after a collection, when shown cells left little of it: another one. A lane that gets none would collect again and again. So a
 # helper gives up, and its piece is full, and the first lane asks for more memory. With arrays the old space must not move: a sweep reads it from its start on
@@ -1382,7 +1389,7 @@ def Early() -> Sh.Code:
 def Wishes() -> Sh.Code:
   Ma.Let(T(), Ma.Add(Ma.Sub(Behind(), Nursery.bytes()), Ma.Shl(M(K(At.used())), 16)),
     Ma.Let(T2(), M(K(At.live())),
-      Ma.Let(Wish(), Ma.Join(Ma.Lt(Ma.Add(Ma.Add(V(T2()), K(U32.shrn(Stop.bytes(), 1n))), Ma.Shl(M(K(At.many())), 18)), Ma.Shr(V(T()), 1)),
+      Ma.Let(Wish(), Ma.Join(Ma.Lt(Ma.Add(Ma.Add(Ma.Shr(V(T2()), 1), K(U32.shrn(Stop.bytes(), 2n))), Ma.Shl(M(K(At.many())), 17)), Ma.Shr(V(T()), 2)),
         Ma.And(Ma.Join(Ma.Ne(Ma.Add(M(K(At.full())), Used.full()), K(0)), Ma.Lt(M(K(At.many())), Pieces.most())), Ma.Lt(Ma.Shr(V(T2()), 1), V(T())))), Early())))
 
 # the first lane at the start of a dispatch. It offers, and shows its cells, only while there are pieces: the checkpoint has a nursery that starts where

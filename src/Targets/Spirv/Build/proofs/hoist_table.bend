@@ -17,6 +17,7 @@ import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/join_blocks.bend as Jb
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
+import ../../../../Compiler/Drive/impl.bend as Dr
 import ../group.bend as Gb
 import ./hoist_spec.bend as H
 
@@ -475,8 +476,18 @@ def table.if(low: Bool, +bs: Bls(), +h: Nt.Home, +o: T(Fs.Blocks.are_of(bs, h, 0
     case True{}:
       of.inv(bs, bs, All(bs), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{}, sub.refl(bs, h, 0n, o), none.inv(bs, All(bs)))
 
+# a table whose new blocks do not fit has no entry
+def fit.if(fit: Bool, +bs: Bls(), +t: Gb.Hoists(), i: Inv(bs, All(bs), t)) -> Inv(bs, All(bs), Gb.Hoists.if(fit, t)):
+  match fit:
+    case True{}:
+      i
+    case False{}:
+      none.inv(bs, All(bs))
+
 def table.inv(+bs: Bls(), +h: Nt.Home, +o: T(Fs.Blocks.are_of(bs, h, 0n))) -> Inv(bs, All(bs), H.Home.hoists(bs)):
-  table.if(Gb.Blocks.are_low(bs), bs, h, o)
+  +low = Bool.and(Nat.is_lt(List.length(&2, Fl.Block, bs), U32.to_nat(1048576)), Gb.Blocks.are_low(bs))
+  +t = Gb.Blocks.hoists.if(low, bs)
+  fit.if(Dr.Blocks.fit(Gb.Blocks.early(bs, t)), bs, t, table.if(low, bs, h, o))
 
 def Hoist.name(x: Gb.Hoist) -> Nt.Fn:
   match x:

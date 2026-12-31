@@ -60,7 +60,7 @@ def Free.law() -> Type:
   @+x: N.Turn -> @+o: Nat -> @+t: S.Task -> @+xs: Tasks() -> @+ys: Tasks() -> @+id: Nat -> @+f: S.Offer -> @+fs: S.Frames() -> @+h: S.Hand -> @+p: S.Point -> @+es: List<&2, S.Entry> -> @+vs: Nats() -> @+bs: Mm.Buffers -> @+cs: Mm.Buffers -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+notes: List<&2, Gc.Spot> -> @+b: U32 ->
     S.Yes(S.Nats.once(List.append(&2, Nat, S.Tasks.owns(Before(t, xs, Work(id, f, fs, h, p, es), ys)), vs))) -> {Bool.or(U32.is_eq(b, 0), U32.is_eq(b, 1)) == True{} : Bool} -> S.View.of(bs, l, two, v) -> S.View.of(cs, l, two, u) -> Gone(v, u, two, id, b) -> Gc.Spots.has(notes, id, S.Record.words()) ->
       N.Opens.now(N.Tasks.open(Before(t, xs, Work(id, f, fs, h, p, es), ys)), x, o, List.append(&2, Nat, S.Tasks.owns(Before(t, xs, Work(id, f, fs, h, p, es), ys)), vs), cs) -> N.Records.quiet(S.Tasks.wants(Before(t, xs, Work(id, f, fs, h, p, es), ys)), vs, bs) ->
-        Gc.And(N.Lane.free(two, u, cs, notes, S.Tasks.wants(Now(t, xs, ys)), vs), Gc.And(N.Echo.now(x, o, two, u, cs, notes, Now(t, xs, ys), vs), N.Records.quiet(S.Tasks.wants(Now(t, xs, ys)), vs, cs)))
+        Gc.And(N.Lane.free(two, u, cs, notes, S.Tasks.owns(Now(t, xs, ys)), S.Tasks.wants(Now(t, xs, ys)), vs), Gc.And(N.Echo.now(x, o, two, u, cs, notes, Now(t, xs, ys), vs), N.Records.quiet(S.Tasks.wants(Now(t, xs, ys)), vs, cs)))
 
 # What the tasks mean
 # -------------------
@@ -267,7 +267,7 @@ def bank.if(p: Bool, q: Bool, +b: U32, +e: {U32.is_eq(b, 0) == p : Bool}, +f: {U
 def free.of(+x: N.Turn, +o: Nat, +zs: Tasks(), +ys: Tasks(), +id: Nat, +f: S.Offer, +fs: S.Frames(), +h: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +vs: Nats(), +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +l: Nat, +notes: List<&2, Gc.Spot>, +b: U32,
   +k: L.Once(L.On(S.Tasks.owns(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), vs)), +hb: {Bool.or(U32.is_eq(b, 0), U32.is_eq(b, 1)) == True{} : Bool}, +vv: S.View.of(bs, l, two, v), +vu: S.View.of(cs, l, two, u), fd: Gone(v, u, two, id, b), +nt: Gc.Spots.has(notes, id, S.Record.words()),
   +op: N.Opens.now(N.Tasks.open(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), x, o, L.On(S.Tasks.owns(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), vs), cs), +qu: N.Records.quiet(S.Tasks.wants(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), vs, bs)) ->
-    Gc.And(N.Lane.free(two, u, cs, notes, S.Tasks.wants(List.append(&2, S.Task, zs, ys)), vs), Gc.And(N.Echo.now(x, o, two, u, cs, notes, List.append(&2, S.Task, zs, ys), vs), N.Records.quiet(S.Tasks.wants(List.append(&2, S.Task, zs, ys)), vs, cs))):
+    Gc.And(N.Lane.free(two, u, cs, notes, S.Tasks.owns(List.append(&2, S.Task, zs, ys)), S.Tasks.wants(List.append(&2, S.Task, zs, ys)), vs), Gc.And(N.Echo.now(x, o, two, u, cs, notes, List.append(&2, S.Task, zs, ys), vs), N.Records.quiet(S.Tasks.wants(List.append(&2, S.Task, zs, ys)), vs, cs))):
   match fd:
     case ((+e1, (+e2, +e3)), ((+e4, +e5), +nv)):
       +ts = List.append(&2, S.Task, zs, ys)

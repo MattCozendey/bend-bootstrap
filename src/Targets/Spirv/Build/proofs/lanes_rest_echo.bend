@@ -301,3 +301,25 @@ def waits(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
   match h:
     case Tuple{+m, Tuple{+a, Tuple{+hm, Tuple{+b, Tuple{+c, +d}}}}}:
       (m, (a, (hm, waits.of(g, l, rs, ls, gone, cs, u, w, m, e, U32.add(S.Bytes(id), U32.shln(i, 2n)), x, fine, room, hm, ew, k, three(Nat.is_eq(m, l), g, l, ls, u, m, id, i, {==}, f, sh, over, c), (b, (c, d))))))
+
+# One bit
+# -------
+
+def bit.of(n: Nat, +r: U32, e: {U32.to_nat(r) == n : Nat}, l: {Nat.is_lt(n, 2n) == True{} : Bool}) -> Gc.Alt({r == 0 : U32}, {r == 1 : U32}):
+  match n e l:
+    case 0n e _:
+      Inl{H.u32.same(r, 0, e)}
+    case 1n e _:
+      Inr{H.u32.same(r, 1, e)}
+    case 2n++m _ l:
+      K.lt.zero(Gc.Alt({r == 0 : U32}, {r == 1 : U32}), m, l)
+
+def bit(+r: U32, h: S.Yes(U32.is_lt(r, 2))) -> Gc.Alt({r == 0 : U32}, {r == 1 : U32}):
+  bit.of(U32.to_nat(r), r, {==}, Q.lt.nat(r, 2, h))
+
+def bank.other(+r: U32, h: Gc.Alt({r == 0 : U32}, {r == 1 : U32})) -> Gc.Alt({N.Other(r) == 0 : U32}, {N.Other(r) == 1 : U32}):
+  match h:
+    case Inl{+e}:
+      Inr{(%Equal.sym(U32, r, 0, e) : {N.Other(_) == 1 : U32}; {==})}
+    case Inr{+e}:
+      Inl{(%Equal.sym(U32, r, 1, e) : {N.Other(_) == 0 : U32}; {==})}
