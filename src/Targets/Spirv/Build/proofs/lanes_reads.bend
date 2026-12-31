@@ -157,7 +157,7 @@ def still(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +l: Nat, +w: U32, sm: Sw
     case Tuple{+f, _} Tuple{+v, Tuple{+vw, Tuple{+x, Tuple{+lk, a}}}}:
       +i = Bt.Place(U32.is_eq(b, 1), 0n)
       +ex = {one(bs, two, l, i, w, x, sl, Sw.link.slot(bs, l, two, v, i, x, f, vw, lk)) : {w == x : U32}}
-      (v, (vw, still.if(U32.is_eq(U32.shrn(x, 16n), U32.and(e, 65535)), x, l, v, two, Hp.Ex(Nat, f0 => Gc.And(S.Link.is(v, two, 44, Gr.U(f0)), N.Rows(As.Open(x), 0n, f0, v, two, U32.is_eq(b, 1)))), (%ex : {As.Free(Bt.Counted(_, e)) == True{} : Bool}; fr), a)))
+      (v, (vw, still.if(U32.is_eq(U32.shrn(x, 16n), U32.and(e, 65535)), x, l, v, two, Gc.And(Hp.Ex(Nat, f0 => Gc.And(S.Link.is(v, two, 44, Gr.U(f0)), N.Rows(As.Open(x), 0n, f0, v, two, U32.is_eq(b, 1)))), N.First.pages(l, x)), (%ex : {As.Free(Bt.Counted(_, e)) == True{} : Bool}; fr), a)))
 
 def still.of(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +l: Nat, +xs: List<&2, U32>, +w0: Nat, sm: Sw.Small(two), +fr: {As.Free(Gr.Nth(l, xs)) == True{} : Bool}, sh: At(Gr.Nth(l, xs), bs, two, U32.is_eq(b, 1), e, Nat.add(l, 0n)),
   h: N.Lined(bs, two, b, e, Nat.add(l, 0n))) -> Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, two, v), N.Lane.still(l, v, two))):
