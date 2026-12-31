@@ -34,6 +34,12 @@ STATE
    W1, W2, W3 PROVEN: src/Compiler/Drive/proofs/live_walk.bend (here.step, right.run, never, walk; wasm.* and spirv.*). 16,170 of 16,170 defs, nothing stubbed, ON THE TREE OF wip/simrole d09a4c8 with over_run.bend.
       Merged here with d09a4c85e, so it compiles on this branch too.
    turns_known.bend: each turn that comes in a session is one of K, with Nu.Waits and B.Waiting. 24,580 of 24,580, nothing stubbed, on this branch.
+   G4 PROVEN from the gift (G3 of simrole) as a premise:
+      src/Compiler/Drive/proofs/live_next.bend: Gift (the premise), push, first. 16,519 of 16,519, nothing stubbed, on this branch.
+      src/Targets/shared/roles/proofs/turns_live.bend: turns(~limits, given: Given(~limits)) -> Turns.live(~limits, False{}). 25,303 of 25,303, nothing stubbed, ON A SCRATCH MERGE with wip/built 852b62217.
+      It needs never_live.bend of wip/built, which is not here: it does not compile on this branch, and nothing imports it.
+      Given is a function to d gifts (Gifts), since a function can be used only once. When the gift is a def, Given follows by induction on d.
+   L1 (list frames, Naive/proofs): given to this track by simrole and built. OPEN.
 
 HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it
 (handover/tools/shake.ts): the only refusals must be these two. Then the whole book, which counts. compile.ts and then `;` hides its failure: look for the .bendtt.
