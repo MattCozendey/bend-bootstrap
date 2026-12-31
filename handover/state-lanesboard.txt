@@ -37,9 +37,10 @@ with words on which all premises hold.
   lanes_report        after Report the board of the lane is N.Board.now for the next dispatch
   lanes_links         the words of the areas are links of a view (link, holds, there, misses), a word of the first lane read by any lane (told), and the sizes (halves, fine follow from Small)
   lanes_epoch         Epoch.see said of views: in the same epoch the memory stays; in another one 17, At.echo and At.full are 0, the epoch is that of the first lane, and At.made stays. Epoch.next for the first lane
+  lanes_finish        Finish, when the task that wants the value is not left: the record has the value, and said.now gives the two N.Word.comes that N.Said.now asks for
 OPEN, waits for cfc3a0b5 of wip/stop in the base: Leave.end again, Late, Wishes, Early, Halt, Back.go, Pieces.need, .start, .make, .answer, Echo, Group.start. The new Owner.start has another last part: change Last in
 owner_start_text.bend and take it over.
-OPEN, and not blocked: adopt, finish, leave and owner_start are not joined with N.Task.now and N.Mid. lanes_report has as premises that the entries from Fc on have the records of the open offers, that a free
+OPEN, and not blocked: adopt, finish (when the task was left), leave and owner_start are not joined with N.Task.now and N.Mid. lanes_report has as premises that the entries from Fc on have the records of the open offers, that a free
 lane has no task, and that its pages are below 2^11 (a piece has at most 64): the state has to give them.
 A CLAUSE THAT IS MISSING in N.Lanes.now: for a lane of an older epoch it says nothing of At.made. After Epoch.see, N.Piece.now needs that At.made is not 1 + e, or that the lane has a memory of the epoch e. It holds:
 At.made is at most 1 + the epoch of the lane.
