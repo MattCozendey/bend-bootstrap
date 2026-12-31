@@ -268,7 +268,7 @@ def moved(+bs: M.Bs(), +i: Nat, +c: Ss.Call, +d: Ss.Call, fs: M.Fs(), gs: M.Fs()
 # what the source program does from c on the frames gs, where the role comes from c to d on the frames fs
 def Source(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs()) -> Data:
   Either<&2, &2, Vj.Wrong(Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs))),
-    J.Ex(Ss.Call, d0 => K.P2({d == L.Call.over(d0, fs) : Ss.Call}, J.Ex(Nat, m => {Fl.State.run(1n+m, Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs))) == Ss.Call.step(Js.Raw(p), L.Call.over(d0, gs)) : Fl.Step})))>
+    J.Ex(Ss.Call, d0 => K.P2({d == L.Call.over(d0, fs) : Ss.Call}, J.To(Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs)), L.Call.over(d0, gs))))>
 
 def source.does(+p: Fs.Prog, +c: Ss.Call, +d: Ss.Call, +fs: M.Fs(), +gs: M.Fs(), +d0: Ss.Call, +e: {d == L.Call.over(d0, fs) : Ss.Call}, h: J.Does(Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, gs)), L.Call.over(d0, gs))) -> Source(p, c, d, fs, gs):
   match h:
@@ -418,17 +418,17 @@ def starts(+b: Nat, n: Sa.Now, rs: Rows()) -> May.start(Now.start(n, rs), b, n, 
 def Next(+p: Fs.Prog, +b: Nat, +n: Sa.Now, +rs: Rows(), +rs0: Rows(), +d: Ss.Call) -> Data:
   Either<&2, &2, Vj.Wrong(Js.Raw(p), Ss.Call.step(Js.Raw(p), Sa.Now.on(n, Sa.Rows.real(rs)))),
     J.Ex(Sa.Now, n2 => J.Ex(M.Fs(), js => K.P2({d == Sa.Now.on(n2, Sa.Rows.role(b, Rows.push(js, rs0))) : Ss.Call},
-      J.Ex(Nat, m => {Fl.State.run(1n+m, Js.Raw(p), Ss.Call.step(Js.Raw(p), Sa.Now.on(n, Sa.Rows.real(rs)))) == Ss.Call.step(Js.Raw(p), Sa.Now.on(n2, Sa.Rows.real(Rows.push(js, rs0)))) : Fl.Step}))))>
+      J.To(Js.Raw(p), Ss.Call.step(Js.Raw(p), Sa.Now.on(n, Sa.Rows.real(rs))), Sa.Now.on(n2, Sa.Rows.real(Rows.push(js, rs0)))))))>
 
 def next.of(+p: Fs.Prog, +b: Nat, +n: Sa.Now, +rs: Rows(), +rs0: Rows(), +c: Ss.Call, +d: Ss.Call, +e: {Sa.Now.on(n, Sa.Rows.real(rs)) == L.Call.over(c, Sa.Rows.real(rs0)) : Ss.Call}, h: Source(p, c, d, Sa.Rows.role(b, rs0), Sa.Rows.real(rs0))) -> Next(p, b, n, rs, rs0, d):
   match h:
     case Inl{w}:
       Inl{(%Equal.sym(Ss.Call, Sa.Now.on(n, Sa.Rows.real(rs)), L.Call.over(c, Sa.Rows.real(rs0)), e) : Vj.Wrong(Js.Raw(p), Ss.Call.step(Js.Raw(p), _)); w)}
-    case Inr{Tuple{+d0, Tuple{+a, Tuple{+m, +w}}}}:
+    case Inr{Tuple{+d0, Tuple{+a, +w}}}:
       +js = L.Call.frames(d0)
       Inr{(Now.next(d0), (js, (Equal.trans(Ss.Call, d, L.Call.over(d0, Sa.Rows.role(b, rs0)), Sa.Now.on(Now.next(d0), Sa.Rows.role(b, Rows.push(js, rs0))), a, next.on(d0, Sa.Rows.role(b, rs0), Sa.Rows.role(b, Rows.push(js, rs0)), push.role(js, b, rs0))),
-        (m, (%Equal.sym(Ss.Call, Sa.Now.on(n, Sa.Rows.real(rs)), L.Call.over(c, Sa.Rows.real(rs0)), e) : {Fl.State.run(1n+m, Js.Raw(p), Ss.Call.step(Js.Raw(p), _)) == Ss.Call.step(Js.Raw(p), Sa.Now.on(Now.next(d0), Sa.Rows.real(Rows.push(js, rs0)))) : Fl.Step};
-          %next.on(d0, Sa.Rows.real(rs0), Sa.Rows.real(Rows.push(js, rs0)), push.real(js, rs0)) : {Fl.State.run(1n+m, Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, Sa.Rows.real(rs0)))) == Ss.Call.step(Js.Raw(p), _) : Fl.Step}; w)))))}
+        (%Equal.sym(Ss.Call, Sa.Now.on(n, Sa.Rows.real(rs)), L.Call.over(c, Sa.Rows.real(rs0)), e) : J.To(Js.Raw(p), Ss.Call.step(Js.Raw(p), _), Sa.Now.on(Now.next(d0), Sa.Rows.real(Rows.push(js, rs0))));
+          %next.on(d0, Sa.Rows.real(rs0), Sa.Rows.real(Rows.push(js, rs0)), push.real(js, rs0)) : J.To(Js.Raw(p), Ss.Call.step(Js.Raw(p), L.Call.over(c, Sa.Rows.real(rs0))), _); w))))}
 
 # LAW: a main is at n with the rows rs, and its block comes to its end u, which calls d. Then d is a call n2 with the rows of rs and
 # those that the block pushed, and the source program comes to n2 with its own frames of these rows; or it is wrong

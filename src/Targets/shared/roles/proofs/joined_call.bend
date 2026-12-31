@@ -49,9 +49,13 @@ def Is.tail(+t: Fl.Step, +d: Ss.Call) -> Data:
 def Comes(+bs: Bs(), +s: Fl.Step, +d: Ss.Call) -> Data:
   Either<&2, &2, Vj.Wrong(bs, s), Ex(Nat, m => Is.tail(Fl.State.run(m, bs, s), d))>
 
-# or it does the call d, after a step or more
+# after m steps the run from s is at the end u of a block, and its next step is the call d
+def To(+bs: Bs(), +s: Fl.Step, +d: Ss.Call) -> Data:
+  Ex(Nat, +m => Ex(Fl.State, +u => K.P2({Fl.State.run(m, bs, s) == Fl.Step.next{u} : Fl.Step}, K.P2({Ss.Tail.call(u) == Some{d} : Ta.MC()}, {Fl.State.run(1n+m, bs, s) == Ss.Call.step(bs, d) : Fl.Step}))))
+
+# the run from s is wrong, or it does the call d
 def Does(+bs: Bs(), +s: Fl.Step, +d: Ss.Call) -> Data:
-  Either<&2, &2, Vj.Wrong(bs, s), Ex(Nat, m => {Fl.State.run(1n+m, bs, s) == Ss.Call.step(bs, d) : Fl.Step})>
+  Either<&2, &2, Vj.Wrong(bs, s), To(bs, s, d)>
 
 def is.tail(t: Fl.Step, +d: Ss.Call, e: {Ta.Step.tail(t) == Some{d} : Ta.MC()}) -> Is.tail(t, d):
   match t:
@@ -276,12 +280,12 @@ def last.step(+m: Nat, +bs: Bs(), +s: Fl.Step, +u: Fl.State, +e: {Fl.State.run(m
   %Equal.sym(Fl.Step, Fl.State.run(m, bs, s), Fl.Step.next{u}, e) : {Fl.State.run(1n, bs, _) == Fl.State.step(bs, u) : Fl.Step}
   Equal.sym(Fl.Step, Fl.State.step(bs, u), Fl.State.run(0n, bs, Fl.State.step(bs, u)), Jt.zero.run(bs, Fl.State.step(bs, u)))
 
-def does.if(+m: Nat, +bs: Bs(), +s: Fl.Step, +u: Fl.State, +d: Ss.Call, +e: {Fl.State.run(m, bs, s) == Fl.Step.next{u} : Fl.Step}, h: Either<&2, &2, {Fl.State.step(bs, u) == Fl.Step.wrong{} : Fl.Step}, {Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}>) -> Does(bs, s, d):
+def does.if(+m: Nat, +bs: Bs(), +s: Fl.Step, +u: Fl.State, +d: Ss.Call, +e: {Fl.State.run(m, bs, s) == Fl.Step.next{u} : Fl.Step}, +g: {Ss.Tail.call(u) == Some{d} : Ta.MC()}, h: Either<&2, &2, {Fl.State.step(bs, u) == Fl.Step.wrong{} : Fl.Step}, {Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}>) -> Does(bs, s, d):
   match h:
     case Inl{w}:
       Inl{(1n+m, Equal.trans(Fl.Step, Fl.State.run(1n+m, bs, s), Fl.State.step(bs, u), Fl.Step.wrong{}, last.step(m, bs, s, u, e), w))}
     case Inr{w}:
-      Inr{(m, Equal.trans(Fl.Step, Fl.State.run(1n+m, bs, s), Fl.State.step(bs, u), Ss.Call.step(bs, d), last.step(m, bs, s, u, e), w))}
+      Inr{(m, (u, (e, (g, Equal.trans(Fl.Step, Fl.State.run(1n+m, bs, s), Fl.State.step(bs, u), Ss.Call.step(bs, d), last.step(m, bs, s, u, e), w)))))}
 
 # what comes to the end of a block does its call
 def comes.does(+bs: Bs(), +s: Fl.Step, +d: Ss.Call, h: Comes(bs, s, d)) -> Does(bs, s, d):
@@ -289,7 +293,7 @@ def comes.does(+bs: Bs(), +s: Fl.Step, +d: Ss.Call, h: Comes(bs, s, d)) -> Does(
     case Inl{w}:
       Inl{w}
     case Inr{Tuple{+m, Tuple{+u, Tuple{+e, +g}}}}:
-      does.if(m, bs, s, u, d, e, fine.does(Fl.State.is_fine(u), bs, u, d, {==}, makes(bs, u, d, g)))
+      does.if(m, bs, s, u, d, e, g, fine.does(Fl.State.is_fine(u), bs, u, d, {==}, makes(bs, u, d, g)))
 
 # LAW: from the call c the joined blocks come to the end of a block that calls d: then the program comes from c to d, or it is wrong
 def the_program_comes_to_the_call(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Je.Ok(p), +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +e: {Fl.State.run(i, Js.New(~limits, p), Ss.Call.step(Js.New(~limits, p), c)) == Fl.Step.next{u} : Fl.Step}, +g: {Ss.Tail.call(u) == Some{d} : Ta.MC()}) ->
