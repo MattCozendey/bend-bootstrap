@@ -1,0 +1,26 @@
+# Only on the branch checks/memory, never in a pull request: the memory that front.wasm needs for a book.
+name: memory
+on:
+  push:
+    branches: ["checks/memory"]
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: main-line, ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/main.bend }
+          - { name: server-and-log, ref: checks/3c-log, root: src/main.bend }
+          - { name: pair, ref: checks/pair-wasm, root: src/main.bend }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: tool }
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}", path: tree, submodules: true }
+      - uses: oven-sh/setup-bun@v2
+      - run: cd tree && git log -1 --format=%h && bun ../tool/.github/memory/size-mem.ts U ${{ matrix.root }}
