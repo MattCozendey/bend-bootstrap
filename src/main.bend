@@ -69,6 +69,8 @@ import ./Compiler/Runtime/proofs/scan_code.bend as ScanCodeProof
 import ./Compiler/Runtime/proofs/scan_heap.bend as ScanHeapProof
 import ./Targets/Spirv/Link/proofs/scan_means.bend as ScanMeansProof
 import ./Targets/Spirv/Link/proofs/scan_real.bend as ScanRealProof
+import ./Targets/Spirv/Link/proofs/turn_bulk.bend as ScanTurnProof
+import ./Targets/Spirv/Link/proofs/turn_real.bend as ScanTurnRealProof
 import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
 import ./Targets/Spirv/Link/proofs/homes.bend as LinkHomesProof
 import ./Targets/Spirv/Link/proofs/slot_sums.bend as LinkSumsProof
