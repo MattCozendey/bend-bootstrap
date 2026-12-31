@@ -9,6 +9,7 @@ import ../../Shared/shared.bend as Sd
 import ../shared/target.bend as T
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Flow/impl.bend as Fl
+import ../../Compiler/Select/proofs/rel.bend as Re
 import ../../Book/impl.bend as Bk
 import ./partner.bend as Pa
 
@@ -285,10 +286,16 @@ def Word.read(+ns: Names, kids: Vals(), tag: Nat, n: Nat, +lo: U32, +st: Stack()
     case 18n 0n: Some{Got{Con{Item.hole{}, st}, rest}}
     case t m: Got.val(st, rest, Scalar.value(ns, t, m, lo))
 
+# its values are values that a program can have
+def Item.is_good(i: Item) -> Bool:
+  match i:
+    case Item.val{v}: Re.Val.is_good(v, Re.Place.value{})
+    case Item.hole{}: False{}
+    case Item.call{Pa.Offer{_, vs, _}}: Re.Val.is_good(vs, Re.Place.held{})
+
 def Got.end(g: Maybe<&2, Got>) -> Maybe<&2, Item>:
   match g:
-    case Some{Got{Con{Item.val{v}, Nil{}}, Nil{}}}: Some{Item.val{v}}
-    case Some{Got{Con{Item.call{t}, Nil{}}, Nil{}}}: Some{Item.call{t}}
+    case Some{Got{Con{+i, Nil{}}, Nil{}}}: Bool.pick(Maybe<&2, Item>, Item.is_good(i), Some{i}, None{})
     case _: None{}
 
 # left: one for each word that can still come

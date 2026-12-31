@@ -20,6 +20,7 @@ import ../codec.bend as Cd
 import ../collect.bend as Co
 import ../cut.bend as Cu
 import ../main.bend as Ma
+import ../../../Pair/tuning.bend as Tu
 import ../names.bend as Nm
 import ../slots.bend as Ss
 import ./names_some.bend as So
@@ -59,10 +60,10 @@ def Size(+b: Nat, +ns: Nm.Names) -> Nat:
   R.Len(Blocks(b, ns))
 
 def Offs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names) -> Funs():
-  Ma.Funs.offers(Ma.Args.most(), b, Size(b, ns), Ss.Layout.role(y))
+  Ma.Funs.offers(Ma.Args.most(), b, Size(b, ns), Ss.Layout.role(y), Tu.pays())
 
 def Gl(+b: Nat, +y: Rt.Layout, +ns: Nm.Names) -> Funs():
-  Ma.Role.funs(b, Ss.Layout.role(y), Ss.Slots.of(y), Co.Collect.funs(Ma.Code.collect(b), y), Blocks(b, ns))
+  Ma.Role.funs(b, Ss.Layout.role(y), Tu.pays(), Ss.Slots.of(y), Co.Collect.funs(Ma.Code.collect(b), y), Blocks(b, ns))
 
 # their bounds
 def Fix() -> Nats():
@@ -81,7 +82,7 @@ def pairs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names) -> D.Pairs(Gl(b, y, ns), Es(b, 
   Ba.pairs.app(Blocks(b, ns), Bs.Block.depths(ns, Ma.Code.block(b)), Offs(b, y, ns), O.Offers.ends(Ma.Args.most()), Bk.blocks.pairs(Ma.Code.block(b), ns, Bl.No()), Unit{})
 
 # their numbers
-def offers.numbers(+b: Nat, +n: Nat, +z: Rt.Layout) -> R.Numbers(Ma.Funs.offers(Ma.Args.most(), b, n, z), Nat.add(n, Ma.Code.block(b))):
+def offers.numbers(+b: Nat, +n: Nat, +z: Rt.Layout) -> R.Numbers(Ma.Funs.offers(Ma.Args.most(), b, n, z, Tu.pays()), Nat.add(n, Ma.Code.block(b))):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))
 
 def numbers(+b: Nat, +y: Rt.Layout, +ns: Nm.Names) -> R.Numbers(Gl(b, y, ns), b):
@@ -155,17 +156,17 @@ def in.split(xs: Funs(), +ys: Funs(), +fs: Funs(), h: Gc.Funs.in(R.Cat(xs, ys), 
     case Con{Nt.Fun{+g, +n, +c}, +rest} Tuple{e, h}:
       in.with(rest, ys, fs, g, n, c, e, in.split(rest, ys, fs, h))
 
-def offers.with(+m: Nat, +b: Nat, +bs: Nat, +z: Rt.Layout, +fs: Funs(), h: K.P2(Gc.Funs.in(Ma.Funs.offers(m, b, bs, z), fs), Gc.Funs.in([Ma.Fun.offer(b, bs, z, m)], fs)), f: Gc.Funs.in(Ma.Funs.offers(m, b, bs, z), fs) -> Si.Offers(m, b, bs, fs)) -> Si.Offers(1n+m, b, bs, fs):
+def offers.with(+m: Nat, +b: Nat, +bs: Nat, +z: Rt.Layout, +fs: Funs(), h: K.P2(Gc.Funs.in(Ma.Funs.offers(m, b, bs, z, Tu.pays()), fs), Gc.Funs.in([Ma.Fun.offer(b, bs, z, Tu.pays(), m)], fs)), f: Gc.Funs.in(Ma.Funs.offers(m, b, bs, z, Tu.pays()), fs) -> Si.Offers(m, b, bs, fs)) -> Si.Offers(1n+m, b, bs, fs):
   match h:
     case Tuple{a, c}:
-      (one.in(Ma.Fun.offer(b, bs, z, m), fs, c), f(a))
+      (one.in(Ma.Fun.offer(b, bs, z, Tu.pays(), m), fs, c), f(a))
 
-def offers.in(k: Nat, +b: Nat, +bs: Nat, +z: Rt.Layout, +fs: Funs(), h: Gc.Funs.in(Ma.Funs.offers(k, b, bs, z), fs)) -> Si.Offers(k, b, bs, fs):
+def offers.in(k: Nat, +b: Nat, +bs: Nat, +z: Rt.Layout, +fs: Funs(), h: Gc.Funs.in(Ma.Funs.offers(k, b, bs, z, Tu.pays()), fs)) -> Si.Offers(k, b, bs, fs):
   match k:
     case 0n:
       Unit{}
     case 1n+(+m):
-      offers.with(m, b, bs, z, fs, in.split(Ma.Funs.offers(m, b, bs, z), [Ma.Fun.offer(b, bs, z, m)], fs, h), x => offers.in(m, b, bs, z, fs, x))
+      offers.with(m, b, bs, z, fs, in.split(Ma.Funs.offers(m, b, bs, z, Tu.pays()), [Ma.Fun.offer(b, bs, z, Tu.pays(), m)], fs, h), x => offers.in(m, b, bs, z, fs, x))
 
 def shift(k: Nat, +a: Nat, +b: Nat) -> {Nat.add(a, Nat.add(k, b)) == Nat.add(Nat.add(k, a), b) : Nat}:
   match k:
@@ -225,7 +226,7 @@ def left(~limits: Cfg.Limits, +r: Funs(), +rs: Funs(), +ss: Funs(), +ps: List<&2
   h: Ba.Given(r, rs, ss, Gl(b, y, ns), H.Was(~limits, ps, Cu.End.value{}), Hs(~limits, ps, b, y, ns), Ba.All(rs, ss, Gl(b, y, ns), Hs(~limits, ps, b, y, ns)), R.Deep(ss, Es(b, ns)))) ->
   Ba.Left(rs, Gl(b, y, ns), Es(b, ns), Hs(~limits, ps, b, y, ns), Ba.All(rs, ss, Gl(b, y, ns), Hs(~limits, ps, b, y, ns)), R.Deep(ss, Es(b, ns))):
   match h:
-    case Tuple{+n, Tuple{+l, Tuple{+low, Tuple{+sub, Tuple{+old, _}}}}}:
+    case Tuple{+n, Tuple{+l, Tuple{+low, Tuple{+sub, Tuple{+old, Tuple{_, +self}}}}}}:
       +hs = Hs(~limits, ps, b, y, ns)
       +w = Ba.All(rs, ss, Gl(b, y, ns), hs)
       +d = R.Deep(ss, Es(b, ns))
@@ -237,15 +238,15 @@ def left(~limits: Cfg.Limits, +r: Funs(), +rs: Funs(), +ss: Funs(), +ps: List<&2
       +ea = {R.each.of(was, ow, V.Depths(), R.stay.homes(r, ss, was, g)) : R.Each(was, ow, V.Depths())}
       +f = Ma.Fun.answer(b, Ss.Slots.of(y))
       (run(w, d, kn, old), (role.ok(rs, ss, hs, y, ns, b, eb, fine, some, l, n, kn), R.each.all(hs, w, d, H.each(~limits, Mh.Sites(~limits, ps, 0n, b, Size(b, ns), ns), ps, e, f, ow, w, V.Depths(), zs, sub, M.answer.ok(b, Ss.Layout.role(y), Ss.Slots.of(y), fine, w, d, kn), ea,
-        Mh.each(~limits, ps, 0n, b, Size(b, ns), ns, ow, w, V.Depths(), zs, sub, offers(rs, ss, hs, y, ns, b, eb, l, n), R.each.fst(Cu.Parts.funs(~limits, ps), H.Hooked(ps, e), ow, V.Depths(), ea))))))
+        Mh.each(~limits, ps, 0n, b, Size(b, ns), ns, ow, w, V.Depths(), zs, sub, offers(rs, ss, hs, y, ns, b, eb, l, n), Mh.has(~limits, ps, 0n, b, Size(b, ns), ns, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)), f, w, self), R.each.fst(Cu.Parts.funs(~limits, ps), H.Hooked(ps, e), ow, V.Depths(), ea))))))
 
 # the source with these functions
 def Source(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names) -> Rup.Source:
   Rup.Source{Rs(b, memory), R.Cat(ss, Gl(b, memory, ns)), Hs(~limits, ps, b, memory, ns)}
 
-def source.eq(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names) -> {Source(~memory, ~limits, ss, ps, b, ns) == Ma.Main.of(~memory, ~limits, ss, ps, b, ns, Blocks(b, ns)) : Rup.Source}:
+def source.eq(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names) -> {Source(~memory, ~limits, ss, ps, b, ns) == Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Blocks(b, ns)) : Rup.Source}:
   +f = Ma.Fun.answer(b, Ss.Slots.of(memory))
-  Equal.sym(Rup.Source, Ma.Main.of(~memory, ~limits, ss, ps, b, ns, Blocks(b, ns)), Source(~memory, ~limits, ss, ps, b, ns),
+  Equal.sym(Rup.Source, Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Blocks(b, ns)), Source(~memory, ~limits, ss, ps, b, ns),
     Equal.cong(Parts(), Rup.Source, hs => Rup.Source{Rs(b, memory), R.Cat(ss, Gl(b, memory, ns)), hs}, Ma.Homes.parts(Ma.Parts.role(~limits, ps, 0n, Ma.Role{b, Size(b, ns), ns}), f), Hs(~limits, ps, b, memory, ns), Mh.homes.eq(~limits, ps, b, Size(b, ns), ns, f)))
 
 def Valid(~memory: Rt.Layout, src: Rup.Source, ds: Nats()) -> Data:
@@ -270,11 +271,11 @@ def Depths(~limits: Cfg.Limits, p: Fs.Prog) -> Nats():
       +ss = Sl.Home.funs(~limits, st)
       R.Deep(ss, Es(Ba.At(ss), Nm.Prog.names(Fs.Prog{st, ps})))
 
-def with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source, +ds: Nats(), h: Valid(~memory, Source(~memory, ~limits, ss, ps, b, ns), ds), e: {Ma.Main.with(~memory, ~limits, ss, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) ->
+def with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source, +ds: Nats(), h: Valid(~memory, Source(~memory, ~limits, ss, ps, b, ns), ds), e: {Ma.Main.with(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) ->
   Valid(~memory, src, ds):
   match few e:
     case True{} e:
-      +a = Ma.Main.of(~memory, ~limits, ss, ps, b, ns, Blocks(b, ns))
+      +a = Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Blocks(b, ns))
       %Equal.cong(Maybe<&2, Rup.Source>, Rup.Source, r => Maybe.default(&2, Rup.Source, r, a), Some{a}, Some{src}, e) : Valid(~memory, _, ds)
       %source.eq(~memory, ~limits, ss, ps, b, ns) : Valid(~memory, _, ds)
       h
@@ -283,7 +284,7 @@ def with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.
 
 # FACT: a program that has a main has a valid one. g: the ordinary law (valid_roles.bend)
 def prog(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), p: Fs.Prog, +g: H.Law(~limits, Ss.Layout.role(memory), p, Cu.End.value{}),
-  +src: Rup.Source, e: {Ma.Prog.main(~memory, ~limits, p) == Some{src} : Maybe<&2, Rup.Source>}) -> Valid(~memory, src, Depths(~limits, p)):
+  +src: Rup.Source, e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> Valid(~memory, src, Depths(~limits, p)):
   match p g e:
     case Fs.Prog{+st, +ps} +g e:
       +ss = Sl.Home.funs(~limits, st)
