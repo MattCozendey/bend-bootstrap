@@ -42,10 +42,10 @@ import ./talk_slots.bend as Ts
 import ./commands_held.bend as Hd
 import ./commands_evict.bend as Ev
 import ./commands_kids.bend as Kd
-import ./commands_state.bend as Cs
-import ./commands_read.bend as Rd
-import ./commands_slot.bend as Sl2
-import ./commands_block.bend as Bk
+import ./help_state.bend as Cs
+import ./help_read.bend as Rd
+import ./help_slot.bend as Sl2
+import ./help_block.bend as Bk
 
 # After the children
 # ------------------

@@ -1,7 +1,7 @@
 # roles: the block of a slice, as Fun.handle reads it
 # ===================================================
 #
-# The reader of a block (block_read.bend, call_read.bend) in the row of commands_state.bend, for a main and for a helper: a main takes no block that is a
+# The reader of a block (block_read.bend, call_read.bend) in the row of help_state.bend, for a main and for a helper: a main takes no block that is a
 # call, and a helper makes the cut of its frame of it.
 
 import Base
@@ -36,7 +36,7 @@ import ./read_step.bend as Sp
 import ./block_read.bend as Br
 import ./read_above.bend as Ab
 import ./commands_held.bend as Hd
-import ./commands_state.bend as Cs
+import ./help_state.bend as Cs
 
 # Rows that mean something
 # ------------------------

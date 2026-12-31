@@ -36,7 +36,7 @@ import ./read_words.bend as Rw
 import ./read_ctor.bend as Ct
 import ./read_step.bend as Sp
 import ./commands_held.bend as Hd
-import ./commands_state.bend as Cs
+import ./help_state.bend as Cs
 
 def Ways(+x: Cs.Env) -> Cm.Ways:
   Cm.Ways{Cs.E.v(x), Cs.E.cd(x), Cs.E.bl(x), Cs.E.sl(x), Ss.Slots{Cs.E.a(x), Cs.E.c(x)}}

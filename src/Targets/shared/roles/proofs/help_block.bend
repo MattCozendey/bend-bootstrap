@@ -38,9 +38,9 @@ import ./read_words.bend as Rw
 import ./commands_held.bend as Hd
 import ./read_step.bend as Sp
 import ./commands_evict.bend as Ev
-import ./commands_state.bend as Cs
-import ./commands_read.bend as Rd
-import ./commands_slot.bend as Sl2
+import ./help_state.bend as Cs
+import ./help_read.bend as Rd
+import ./help_slot.bend as Sl2
 
 # Where a part of the code comes to
 # ---------------------------------

@@ -13,7 +13,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Runtime/proofs/gc_keep.bend as Hk
 import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
-import ./commands_state.bend as Cs
+import ./help_state.bend as Cs
 
 def Spots() -> Data:
   List<&2, Gc.Spot>
