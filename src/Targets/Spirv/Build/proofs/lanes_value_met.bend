@@ -161,7 +161,6 @@ def met.of(+kd: Nat, +n: U32, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, 
       +mk = {marks.of(xs, v, T.D(xs, Ma.XHi()), T.D(xs, Ma.YL()), T.held(xs, Ma.XHi(), r, {==}), h2, (%Equal.sym(U32, T.D(xs, Ma.YL()), T.D(xs, G.Watch()), wa) : S.Vars.has(xs, G.Watch(), _); T.held(xs, G.Watch(), r, {==})), viewed(More(), n, xs, b1, v, As.value(More(), n, xs, b1, v, w, r, hw, {==}))) : Marks(xs, v)}
       closed(kd, n, vs, v, xs, bs, b1, start, size, l, s, r, (%hc : S.Vars.has(xs, Ma.Code(), _); T.held(xs, Ma.Code(), r, {==})), h2, h3, fl, la, safe(n, x, l, sa), fr, wa, no, nb, rd, ph, q, mk)
 
-'''
 def quiet.of(+kd: Nat, +n: U32, +x: Me.St, h: Vd.Value(kd, n, x)) -> Qu.Said(n, Kd.Op(Vd.To(), n, x)):
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, q}}}}:
