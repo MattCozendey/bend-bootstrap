@@ -1,0 +1,27 @@
+diff --git a/src/main.bend b/src/main.bend
+index 0d580fca..84044ef1 100644
+--- a/src/main.bend
++++ b/src/main.bend
+@@ -172,18 +172,18 @@ import ./Compiler/Runtime/proofs/lane_real_asked.bend as LaneRealAsked
+ import ./Targets/Spirv/Machine/proofs/passes_start.bend as LanePasses
+ import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
+ import ./Targets/Spirv/Build/proofs/lanes_outside.bend as LanesOutside
+-import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
++import ./Targets/Spirv/Build/proofs/lanes_fresh_code.bend as LanesFreshCode
++import ./Targets/Spirv/Build/proofs/lanes_begin.bend as LanesBegin
++import ./Targets/Spirv/Build/proofs/lanes_clean.bend as LanesClean
++import ./Targets/Spirv/Build/proofs/lanes_again.bend as LanesAgain
+ import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
+ import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
+ import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
+-import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
+-import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
+ import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
+ import ./Targets/Spirv/Build/proofs/lanes_open.bend as LanesOpen
+ import ./Targets/Spirv/Build/proofs/lanes_say.bend as LanesSay
+ import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
+ import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
+-import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
+ import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
+ import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
+ import ./Targets/Spirv/Machine/proofs/together_try.bend as LanesInEachOrder

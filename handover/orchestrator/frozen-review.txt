@@ -1,0 +1,2849 @@
+Frozen names of 44b0df73 (main) against HEAD. Nothing was written into frozen/.
+
+STATUS: DRAFT. No Lean check has passed yet.
+
+SUMMARY
+12 laws: 1 NAMES OR PLACES, 10 SAME MEANING, 1 SAME TEXT
+33 theorems: 18 DIFFERENT, 5 NAMES OR PLACES, 3 SAME MEANING, 7 SAME TEXT
+40 trusted names of the CI list: 16 NAMES OR PLACES, 24 SAME MEANING
+
+DIFFERENT                      theorem no_wrong_result
+DIFFERENT                      theorem no_other_failure
+DIFFERENT                      theorem enough_memory
+DIFFERENT                      theorem in_subset
+DIFFERENT                      theorem trusted_binary
+DIFFERENT                      theorem no_wrong_trace
+DIFFERENT                      theorem no_other_failure_in_sessions
+DIFFERENT                      theorem enough_memory_in_sessions
+DIFFERENT                      theorem in_subset_in_sessions
+DIFFERENT                      theorem incremental_is_right
+DIFFERENT                      theorem compiles_build
+DIFFERENT                      theorem next_binary
+DIFFERENT                      theorem a_client_has_a_right_module
+DIFFERENT                      theorem trusted_server
+DIFFERENT                      theorem Supersolver.found_whole
+DIFFERENT                      theorem Supersolver.found_one
+DIFFERENT                      theorem Supersolver.chain
+DIFFERENT                      theorem trusted_front
+SAME MEANING                   law 1 law_seals
+SAME MEANING                   law 2 law_part
+SAME TEXT                      law 3 Law.Seals
+SAME MEANING                   law 4 Law.Module.Seals
+SAME MEANING                   law 5 no_wrong_result
+SAME MEANING                   law 6 no_wrong_trace
+SAME MEANING                   law 7 every_function_has_the_right_origin
+SAME MEANING                   law 8 spirv no_wrong_trace
+SAME MEANING                   law 9 spirv no_other_failure
+SAME MEANING                   law 10 spirv enough_memory
+SAME MEANING                   law 11 spirv in_subset
+NAMES OR PLACES                law 12 a_spirv_comes_from_a_good_part
+SAME TEXT                      theorem term_inj
+SAME TEXT                      theorem book_inj
+SAME TEXT                      theorem version_steps
+SAME TEXT                      theorem read_write
+SAME TEXT                      theorem interp_iff
+SAME TEXT                      theorem steps_det
+SAME TEXT                      theorem prune_gives
+SAME MEANING                   theorem the_log_is_the_truth
+SAME MEANING                   theorem every_function_has_the_right_origin
+NAMES OR PLACES                theorem incremental_equals_fresh
+NAMES OR PLACES                theorem a_client_has_the_fresh_module
+NAMES OR PLACES                theorem a_module_has_a_last_part
+SAME MEANING                   theorem the_server_tells_the_log
+NAMES OR PLACES                theorem an_untouched_group_is_not_optimized_again
+NAMES OR PLACES                theorem a_module_comes_from_a_good_part
+SAME MEANING                   trusted name Def.obj
+NAMES OR PLACES                trusted name Num.fn
+NAMES OR PLACES                trusted name Num.label
+SAME MEANING                   trusted name the_log_is_the_truth
+SAME MEANING                   trusted name Bytes.build
+SAME MEANING                   trusted name Bytes.build.of
+NAMES OR PLACES                trusted name Bool.byte
+SAME MEANING                   trusted name Choices.put
+NAMES OR PLACES                trusted name Cmd
+SAME MEANING                   trusted name Cmd.arms
+SAME MEANING                   trusted name Cmd.if
+NAMES OR PLACES                trusted name Cmd.log.read
+SAME MEANING                   trusted name Cmd.of
+NAMES OR PLACES                trusted name Cmd.read
+NAMES OR PLACES                trusted name Live
+SAME MEANING                   trusted name Live.arms
+SAME MEANING                   trusted name Live.run
+SAME MEANING                   trusted name Mades.put
+NAMES OR PLACES                trusted name Put
+NAMES OR PLACES                trusted name Put.number
+SAME MEANING                   trusted name Reply
+SAME MEANING                   trusted name Reply.arms
+SAME MEANING                   trusted name Reply.put
+NAMES OR PLACES                trusted name Side.byte
+NAMES OR PLACES                trusted name Side.read
+NAMES OR PLACES                trusted name Cmd.book
+NAMES OR PLACES                trusted name Cmd.is_compile
+NAMES OR PLACES                trusted name Cmd.is_halt
+NAMES OR PLACES                trusted name Cmd.is_quiet
+NAMES OR PLACES                trusted name Live.replies
+SAME MEANING                   trusted name Program.has
+SAME MEANING                   trusted name Tells
+SAME MEANING                   trusted name Walk.has
+SAME MEANING                   trusted name an_untouched_group_is_not_optimized_again
+SAME MEANING                   trusted name main
+SAME MEANING                   trusted name Program.gives.of
+SAME MEANING                   trusted name Program.gives
+SAME MEANING                   trusted name Program.largest.of
+SAME MEANING                   trusted name Program.largest
+SAME MEANING                   trusted name Program.need
+
+APPROVED CHANGES ON OTHER TRACKS, NOT ON THIS BRANCH (so not judged above; they must be judged again after the join)
+- Q14, three SPIR-V link laws (a_run_ends_only_as, _when, _with_enough_memory): a schedule of widths. Stronger. On 3a.
+- Q36, the WASM call loop with an observer: it needs a proof that it equals the loop without one.
+- Q38, Spirv.put tests the true length and not the rounded one: a change of the TRUSTED MODEL, so DIFFERENT on inputs just below 4 GiB, with no change of a law's text.
+- Q20 (1c): Known.fresh, Tune.limits and Tune.layout in three laws.
+
+NEW LAWS, WITH NO LINE IN frozen/ (additions, no old text)
+- Targets/Wasm/spec right and Targets/Spirv/spec right: they carry laws 5, 6 and 8 to 11.
+- Compiler/Native/calls a_fork_needs_both_calls, Targets/Pair/partner an_offer_is_enough, Targets/shared/reach handover_keeps_the_current_value.
+- Lean: written_is_right, wasm_is_right, spirv_is_right.
+
+LAWS THAT WERE NEVER FROZEN: 367 names at main, 363 now. The eight names that are gone are the old one-run and session laws of both targets, now in right.
+Of the others, one text changed by more than names or types that moved: the_turns_numbers asks fits(32, u) where it asked fits(32, 1 + u), so it is stronger.
+
+IS A THEOREM OR LAW OF MAIN GONE, UNDER ANY NAME? No public theorem of Lean is gone: all 33 frozen ones are there, and none of the 44 names that are gone (of 1757) was marked sound; they are internal lemmas about Wasm.run, Program.gives and the pair Or. Of the laws of Bend, 8 names (12 texts) are gone, and all 12 are proven again from right in old-texts/.
+
+
+THE TWO TRUSTED MACHINE MODELS
+How they were compared: t4-review/model-compare.py takes every def below main's Wasm.run_session and Spirv.run (44b0df73), the runs included, follows the
+imports into src/Shared, and asks for the same text after a list of renames that is written out in it. Five trials with a changed def or rename: all failed.
+WASM: 1247 defs of main. 1221 the same text, the type of the byte tree read by eye, 21 with another text and proven equal, 4 helpers of main's text of those 21.
+SPIR-V: 726 defs of main. 710 the same text, the type of the outcome has 2 more cases that our run never uses, 13 of the same 21 with another text, 2 of the helpers.
+Three ways:
+1. MAIN'S TEXT PUT BACK: all of src/Targets/*/Model that had changed (.cache/merge/models-changed.txt has the names).
+2. A RENAME ONLY: Wasm.SessionOutcome and Spirv.Outcome are Outcome; the byte tree is BitTree at Word(8n), with zero, byte, node as none, leaf, node.
+3. ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS, WITH NO PREMISE: 21 defs of src/Shared/num (whole numbers and floats). Main's text there works out both sides of a
+   choice; ours works out one. The compiler's own float code is built on the new text, so main's text is not back. Checked by our solver, not by Lean.
+   The lemmas are one for each def, with its callees in our text.
+WHAT IS NOT PROVEN: that main's whole run equals ours. The 21 lemmas are checked. The step from them, and from the same text of all other defs, up to the whole
+   runs is an argument by going up the calls. No prover checked it. Laws 5, 6 and 8 to 11 rest on it.
+Wasm.run (one run) is gone with 11 helpers. old-texts/turns.bend "run" proves it equal to run_session with no replies, for all inputs.
+
+
+PART 1. DIFFERENT
+
+ONE CAUSE FOR ALL 18
+The premise changed; the conclusion did not. Trusted B asked that B holds the text of the four laws about one run, and the name and type of Compiler.compile. It now asks that B holds the law right with the definitions of sessions, and the one-line body of Compiler.compile (Bytes.build(Compiler.fuel(), p)). A book that met the old premise need not meet the new one, so by a strict reading the range of books differs. It is not vacuous for our book if and only if Trusted.lean reports nothing missing.
+NOT PROVEN YET: that each old statement follows from the new one, and that nothing is missing in our book.
+
+no_wrong_result: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+no_other_failure: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+enough_memory: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+in_subset: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+trusted_binary: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+no_wrong_trace: The second premise, the law of this one part, became rightLaw, which Trusted already holds.
+no_other_failure_in_sessions: The second premise, the law of this one part, became rightLaw, which Trusted already holds.
+enough_memory_in_sessions: The second premise, the law of this one part, became rightLaw, which Trusted already holds.
+in_subset_in_sessions: The second premise, the law of this one part, became rightLaw, which Trusted already holds.
+incremental_is_right: Inside it, Module.Right of main became Right of the branch; each gives the other one for all bytes w and p (old-texts/module.bend, to_old and to_new, checked by our solver).
+compiles_build: The premise compileLaw.missing B = [] is gone: Trusted holds what it asked.
+next_binary: Nothing else.
+a_client_has_a_right_module: Inside it, Module.Right of main became Right of the branch; each gives the other one for all bytes w and p (old-texts/module.bend, to_old and to_new, checked by our solver). The names in its terms moved with the server.
+trusted_server: traceLaw left serverLaws, for Trusted holds rightLaw.
+Supersolver.found_whole: missingWhole no longer lists traceLaw and compileLaw: Trusted.missing asks for them.
+Supersolver.found_one: missingWhole as in found_whole.
+Supersolver.chain: Nothing else.
+trusted_front: Nothing else.
+
+====================================================================================================
+theorem no_wrong_result
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+OLD (44b0df73) src/Joining/Compiler.lean:105
+sound theorem no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k))
+    (hr : Runs B (wasmRun f w i e) (resultOf o)) :
+    ∃ n, Gives bk i o n
+NEW src/Joining/Compiler.lean:34
+sound theorem no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k))
+    (hr : Runs B (wasmRun f w i e) (resultOf o)) :
+    ∃ n, Gives bk i o n
+====================================================================================================
+theorem no_other_failure
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+OLD (44b0df73) src/Joining/Compiler.lean:138
+sound theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f w i ⟨m, gs, a, cs, x⟩) r
+NEW src/Joining/Compiler.lean:47
+sound theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f w i ⟨m, gs, a, cs, x⟩) r
+====================================================================================================
+theorem enough_memory
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+OLD (44b0df73) src/Joining/Compiler.lean:230
+sound theorem enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n)
+    (hm : need bk i n ≤ memory m) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f w i ⟨m, [], true, cs, x⟩) (resultOf o)
+NEW src/Joining/Compiler.lean:65
+sound theorem enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n)
+    (hm : need bk i n ≤ memory m) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f w i ⟨m, [], true, cs, x⟩) (resultOf o)
+====================================================================================================
+theorem in_subset
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+OLD (44b0df73) src/Joining/Compiler.lean:149
+sound theorem in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) :
+    ¬ Runs B (wasmRun f w i e) unsupported
+NEW src/Joining/Compiler.lean:55
+sound theorem in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) :
+    ¬ Runs B (wasmRun f w i e) unsupported
+====================================================================================================
+theorem trusted_binary
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Below the unchanged text, wasmRun is now a session with no replies (it was Wasm.run), and resultOf a halt with no requests (it was Wasm.Outcome.result).
+OLD (44b0df73) src/Joining/SelfHost.lean:53
+sound theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune bk)) e) (resultOf w)) :
+    (∀ f' e' o, Runs B (wasmRun f' w i e') (resultOf o) → ∃ n, Gives bk i o n) ∧
+    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f' w i ⟨m', gs, a, cs, x⟩) r) ∧
+    (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
+      ∃ f', ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f' w i ⟨m', [], true, cs, x⟩) (resultOf o)) ∧
+    (∀ f' e', ¬ Runs B (wasmRun f' w i e') unsupported)
+NEW src/Joining/SelfHost.lean:53
+sound theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune bk)) e) (resultOf w)) :
+    (∀ f' e' o, Runs B (wasmRun f' w i e') (resultOf o) → ∃ n, Gives bk i o n) ∧
+    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f' w i ⟨m', gs, a, cs, x⟩) r) ∧
+    (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
+      ∃ f', ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f' w i ⟨m', [], true, cs, x⟩) (resultOf o)) ∧
+    (∀ f' e', ¬ Runs B (wasmRun f' w i e') unsupported)
+====================================================================================================
+theorem no_wrong_trace
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: The second premise, the law of this one part, became rightLaw, which Trusted already holds.
+OLD (44b0df73) src/Joining/Promises.lean:449
+sound theorem no_wrong_trace (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : traceLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hr : Runs B (sessionRun f w i rs e) (outcomeOf tr)) :
+    ∃ ns, Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))
+NEW src/Joining/Promises.lean:331
+sound theorem no_wrong_trace (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hr : Runs B (sessionRun f w i rs e) (outcomeOf tr)) :
+    ∃ ns, Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))
+====================================================================================================
+theorem no_other_failure_in_sessions
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: The second premise, the law of this one part, became rightLaw, which Trusted already holds.
+OLD (44b0df73) src/Joining/Promises.lean:467
+sound theorem no_other_failure_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : failureLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [outcomeOf tr, sessionOutOfMemory, sessionOutOfStack, sessionRefused],
+      Runs B (sessionRun f w i rs ⟨m, gs, a, cs, x⟩) r
+NEW src/Joining/Promises.lean:339
+sound theorem no_other_failure_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [outcomeOf tr, outOfMemory, outOfStack, refused],
+      Runs B (sessionRun f w i rs ⟨m, gs, a, cs, x⟩) r
+====================================================================================================
+theorem enough_memory_in_sessions
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: The second premise, the law of this one part, became rightLaw, which Trusted already holds.
+OLD (44b0df73) src/Joining/Promises.lean:487
+sound theorem enough_memory_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : memoryLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)))
+    (hm : Runs B (sessionFits p i rs ns m) (Form.bool true)) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x,
+      Runs B (sessionRun f w i rs ⟨m, [], true, cs, x⟩) (outcomeOf tr)
+NEW src/Joining/Promises.lean:349
+sound theorem enough_memory_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)))
+    (hm : Runs B (sessionFits p i rs ns m) (Form.bool true)) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x,
+      Runs B (sessionRun f w i rs ⟨m, [], true, cs, x⟩) (outcomeOf tr)
+====================================================================================================
+theorem in_subset_in_sessions
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: The second premise, the law of this one part, became rightLaw, which Trusted already holds.
+OLD (44b0df73) src/Joining/Promises.lean:506
+sound theorem in_subset_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : subsetLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) : ¬ Runs B (sessionRun f w i rs e) sessionUnsupported
+NEW src/Joining/Promises.lean:358
+sound theorem in_subset_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) : ¬ Runs B (sessionRun f w i rs e) unsupported
+====================================================================================================
+theorem incremental_is_right
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Inside it, Module.Right of main became Right of the branch; each gives the other one for all bytes w and p (old-texts/module.bend, to_old and to_new, checked by our solver).
+OLD (44b0df73) src/Joining/Promises.lean:881
+sound theorem incremental_is_right (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : incrementalRightLaw.missing B = [])
+    (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
+    (hread : Runs B (readBookOf p) (Form.some ds))
+    (hfew : Runs B (fewBytesOf p) (Form.bool true))
+    (hs : Has B s (sameOf xs ds))
+    (hw : Runs B (incrementalOf n xs) (bytes w)) : ModuleRight B w p
+NEW src/Joining/Promises.lean:732
+sound theorem incremental_is_right (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : incrementalRightLaw.missing B = [])
+    (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
+    (hread : Runs B (readBookOf p) (Form.some ds))
+    (hfew : Runs B (fewBytesOf p) (Form.bool true))
+    (hs : Has B s (sameOf xs ds))
+    (hw : Runs B (incrementalOf n xs) (bytes w)) : ModuleRight B w p
+====================================================================================================
+theorem compiles_build
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: The premise compileLaw.missing B = [] is gone: Trusted holds what it asked.
+OLD (44b0df73) src/Joining/Promises.lean:523
+sound theorem compiles_build (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : compileLaw.missing B = [])
+    (hw : interp B fuel p = some (w, k)) : ∃ n, Runs B (buildOf n p) (bytes w)
+NEW src/Joining/Promises.lean:374
+sound theorem compiles_build (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel p = some (w, k)) : ∃ n, Runs B (buildOf n p) (bytes w)
+====================================================================================================
+theorem next_binary
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Nothing else.
+OLD (44b0df73) src/Joining/SelfHost.lean:73
+sound theorem next_binary {C : Book} {c : List UInt8} {e' : Engine} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune C)) e) (resultOf w))
+    (hn : Runs B (wasmRun f' w (write (prune C)) e') (resultOf c)) :
+    ∃ n, interp C n (write (prune C)) = some (c, n)
+NEW src/Joining/SelfHost.lean:73
+sound theorem next_binary {C : Book} {c : List UInt8} {e' : Engine} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune C)) e) (resultOf w))
+    (hn : Runs B (wasmRun f' w (write (prune C)) e') (resultOf c)) :
+    ∃ n, interp C n (write (prune C)) = some (c, n)
+====================================================================================================
+theorem a_client_has_a_right_module
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Inside it, Module.Right of main became Right of the branch; each gives the other one for all bytes w and p (old-texts/module.bend, to_old and to_new, checked by our solver). The names in its terms moved with the server.
+OLD (44b0df73) src/Joining/Promises.lean:903
+sound theorem a_client_has_a_right_module {t n : Nat} (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : clientRightLaw.missing B = [])
+    (hd : Has B ds bookOf)
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (hread : Runs B (readBookOf p) (Form.some ds))
+    (hfew : Runs B (fewBytesOf p) (Form.bool true))
+    (hs : Has B s (sameBookOf ds (bookAfter before)))
+    (hw : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w)) :
+    ModuleRight B w p
+NEW src/Joining/Promises.lean:754
+sound theorem a_client_has_a_right_module {t n : Nat} (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : clientRightLaw.missing B = [])
+    (hd : Has B ds bookOf)
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (hread : Runs B (readBookOf p) (Form.some ds))
+    (hfew : Runs B (fewBytesOf p) (Form.bool true))
+    (hs : Has B s (sameBookOf ds (bookAfter before)))
+    (hw : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w)) :
+    ModuleRight B w p
+====================================================================================================
+theorem trusted_server
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: traceLaw left serverLaws, for Trusted holds rightLaw.
+OLD (44b0df73) src/Joining/Server.lean:487
+sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hL : ∀ l ∈ serverLaws, l.missing B = []) (hS : Server.missing B (prune S) = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w)) :
+    (∀ before after rs, Serves B w (before ++ [letter 'C'] :: after) rs →
+      (∀ q ∈ after, q.head? ≠ some (letter 'C')) → (∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) → (∀ r ∈ rs, r.length < 2 ^ 32) →
+      ∃ m : List UInt8, Runs B (moduleOf rs) (bytes m) ∧ Runs B (serverFresh (bookAfter before)) (bytes m) ∧
+        ∀ bk f e x, Runs B (bookAfter before) (bookForm bk) → (write bk).length < 2 ^ 26 →
+          Runs B (wasmRun f wc (write bk) e) (resultOf x) → x = m) ∧
+    (∀ before, (∀ q ∈ before, q.head? ≠ some (letter 'H')) → ∃ n, ∀ rs, before.length + 1 + n < 2 ^ 32 →
+      Serves B w (before ++ [letter 'C'] :: List.replicate n [letter 'N']) rs → ∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) ∧
+    (∀ before quiet value k rs, before.length + quiet.length + 2 < 2 ^ 32 →
+      (∀ q ∈ before, q.head? ≠ some (letter 'H')) → (∀ q ∈ quiet, q.head? = some (letter 'N') ∨ ∃ s j, q = letter 'G' :: s :: j) →
+      Serves B w (before ++ [letter 'C'] :: (quiet ++ [letter 'G' :: letter (if value then 'v' else 'c') :: k])) rs →
+      ∃ r ∈ rs.getLast?,
+        (∃ d lg, Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+          (Value B lg ∧ Has B lg logType) ∧
+          (∃ q, Has B q (logPermOf (outLogOf (usedBy (bookAfter before)) (sideOf value) d) lg)) ∧
+          (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+            Runs B (Form.some (outObjOf (usedBy (bookAfter before)) (sideOf value) d)) v)) ∧
+          Runs B (tellLogOf lg) (bytes r)) ∨
+        (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) ∧
+    (∀ before edits ks rs, before.length + edits.length + 3 < 2 ^ 32 → (∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H')) →
+      Runs B (apartOf (bookAfter before) ks) (Form.bool true) →
+      (∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b) →
+      (∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) →
+      Serves B w (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])) rs →
+      ∃ r ∈ rs.getLast?, ∃ ms, Runs B (madeReply ms) (bytes r) ∧ Runs B (newOf serverFuel ms ks (bookAfter before)) (Form.bool true))
+NEW src/Joining/Server.lean:509
+sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hL : ∀ l ∈ serverLaws, l.missing B = []) (hS : Server.missing B (prune S) = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w)) :
+    (∀ before after rs, Serves B w (before ++ [letter 'C'] :: after) rs →
+      (∀ q ∈ after, q.head? ≠ some (letter 'C')) → (∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) → (∀ r ∈ rs, r.length < 2 ^ 32) →
+      ∃ m : List UInt8, Runs B (moduleOf rs) (bytes m) ∧ Runs B (serverFresh (bookAfter before)) (bytes m) ∧
+        ∀ bk f e x, Runs B (bookAfter before) (bookForm bk) → (write bk).length < 2 ^ 26 →
+          Runs B (wasmRun f wc (write bk) e) (resultOf x) → x = m) ∧
+    (∀ before, (∀ q ∈ before, q.head? ≠ some (letter 'H')) → ∃ n, ∀ rs, before.length + 1 + n < 2 ^ 32 →
+      Serves B w (before ++ [letter 'C'] :: List.replicate n [letter 'N']) rs → ∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) ∧
+    (∀ before quiet value k rs, before.length + quiet.length + 2 < 2 ^ 32 →
+      (∀ q ∈ before, q.head? ≠ some (letter 'H')) → (∀ q ∈ quiet, q.head? = some (letter 'N') ∨ ∃ s j, q = letter 'G' :: s :: j) →
+      Serves B w (before ++ [letter 'C'] :: (quiet ++ [letter 'G' :: letter (if value then 'v' else 'c') :: k])) rs →
+      ∃ r ∈ rs.getLast?,
+        (∃ d lg, Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+          (Value B lg ∧ Has B lg logType) ∧
+          (∃ q, Has B q (logPermOf (outLogOf (usedBy (bookAfter before)) (sideOf value) d) lg)) ∧
+          (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+            Runs B (Form.some (outObjOf (usedBy (bookAfter before)) (sideOf value) d)) v)) ∧
+          Runs B (tellLogOf lg) (bytes r)) ∨
+        (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) ∧
+    (∀ before edits ks rs, before.length + edits.length + 3 < 2 ^ 32 → (∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H')) →
+      Runs B (apartOf (bookAfter before) ks) (Form.bool true) →
+      (∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b) →
+      (∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) →
+      Serves B w (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])) rs →
+      ∃ r ∈ rs.getLast?, ∃ ms, Runs B (madeReply ms) (bytes r) ∧ Runs B (newOf serverFuel ms ks (bookAfter before)) (Form.bool true))
+====================================================================================================
+theorem Supersolver.found_whole
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: missingWhole no longer lists traceLaw and compileLaw: Trusted.missing asks for them.
+OLD (44b0df73) src/Solver/Whole/Program.lean:356
+theorem _root_.Supersolver.found_whole : found_whole_statement missingWhole
+NEW src/Solver/Whole/Program.lean:353
+theorem _root_.Supersolver.found_whole : found_whole_statement missingWhole
+====================================================================================================
+theorem Supersolver.found_one
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: missingWhole as in found_whole.
+OLD (44b0df73) src/Solver/Whole/Program.lean:368
+theorem _root_.Supersolver.found_one : found_one_statement missingWhole
+NEW src/Solver/Whole/Program.lean:365
+theorem _root_.Supersolver.found_one : found_one_statement missingWhole
+====================================================================================================
+theorem Supersolver.chain
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Nothing else.
+OLD (44b0df73) src/Solver/Chain.lean:49
+theorem Supersolver.chain (h : Chain B wc) : Book.Sound B ∧ (∃ n, interp B n (write (prune B)) = some (wc, n)) ∧
+    ∀ C, Judged B wc C → Book.Sound C
+NEW src/Solver/Chain.lean:49
+theorem Supersolver.chain (h : Chain B wc) : Book.Sound B ∧ (∃ n, interp B n (write (prune B)) = some (wc, n)) ∧
+    ∀ C, Judged B wc C → Book.Sound C
+====================================================================================================
+theorem trusted_front
+GROUP: DIFFERENT
+WHY: The premise Trusted B (see the cause). Also changed: Nothing else.
+OLD (44b0df73) src/Solver/Front.lean:76
+sound theorem trusted_front {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = []) (hG : Gate.missing B = [])
+    (hS : Front.missing B (prune S) = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w))
+    (run : Runs B (wasmRun f' w (77 :: files) e') (resultOf m))
+    (no : ¬ Sound.utf "Error: " <+: m) :
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 Front.parser (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+          (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main"
+NEW src/Solver/Front.lean:76
+sound theorem trusted_front {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = []) (hG : Gate.missing B = [])
+    (hS : Front.missing B (prune S) = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w))
+    (run : Runs B (wasmRun f' w (77 :: files) e') (resultOf m))
+    (no : ¬ Sound.utf "Error: " <+: m) :
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 Front.parser (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+          (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main"
+
+PART 2. THE REST
+====================================================================================================
+law 1 law_seals
+GROUP: SAME MEANING
+WHY: Type and program are the same text. Below it only Unpack.part changed: the item with i parts after it is now the item i of the reversed list. For p in front of rest, p is found exactly at i = length(rest), else the search goes on in rest, and past the end there is none, in both. CHECKED BY OUR SOLVER in old-texts/reads.bend: same_part: the same part for all i and all lists. ARGUMENT, NOT A CHECKED PROOF: only Unpack.part is proven equal. That the program around it then does the same follows because its text is the same.
+OLD (44b0df73) src/Solver/Program/proofs/main.bend:145
+def law_seals() -> W.Law.Found.Seals(reply):
+  By.law_seals(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
+    ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
+    reply, law_program(), late(), Rpp.reads())
+NEW src/Solver/Program/proofs/main.bend:145
+def law_seals() -> W.Law.Found.Seals(reply):
+  By.law_seals(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Std.proposer()), ~Ed.law_edit(~B.Kept, ~Std.proposer()),
+    ~Rd.law_reads(~B.Kept, ~Std.proposer()), ~O.law_only(~B.Kept, ~Std.proposer()), ~Hi.law_hints(~B.Kept, ~Std.proposer()),
+    reply, law_program(), late(), Rpp.reads())
+====================================================================================================
+law 2 law_part
+GROUP: SAME MEANING
+WHY: As law 1. CHECKED BY OUR SOLVER in old-texts/reads.bend: same_part. ARGUMENT, NOT A CHECKED PROOF: only Unpack.part is proven equal. That the program around it then does the same follows because its text is the same.
+OLD (44b0df73) src/Solver/Program/proofs/main.bend:151
+def law_part() -> W.Law.Found.Part(reply):
+  By.law_part(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
+    ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
+    ~reply, ~law_program(), ~late(), ~Rpp.reads())
+NEW src/Solver/Program/proofs/main.bend:151
+def law_part() -> W.Law.Found.Part(reply):
+  By.law_part(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Std.proposer()), ~Ed.law_edit(~B.Kept, ~Std.proposer()),
+    ~Rd.law_reads(~B.Kept, ~Std.proposer()), ~O.law_only(~B.Kept, ~Std.proposer()), ~Hi.law_hints(~B.Kept, ~Std.proposer()),
+    ~reply, ~law_program(), ~late(), ~Rpp.reads())
+====================================================================================================
+law 3 Law.Seals
+GROUP: SAME TEXT
+WHY: The type, and all 256 defs under it at 13a69a21, compare equal.
+OLD (44b0df73) src/Solver/Core/proofs/seal_proof.bend:64
+def Law.Seals() -> La.Law.Seals():
+  +ds => +es => +i => +k => +T => +v => at => h => f => Lp.good_of(es, i, seals(ds, es, i, k, T, v, at, h, f))
+NEW src/Solver/Core/proofs/seal_proof.bend:63
+def Law.Seals() -> La.Law.Seals():
+  +ds => +es => +i => +k => +T => +v => at => h => f => Lp.good_of(es, i, seals(ds, es, i, k, T, v, at, h, f))
+====================================================================================================
+law 4 Law.Module.Seals
+GROUP: SAME MEANING
+WHY: Only paths differ in the statement and in Gate. Its closure holds the body of the compiler, which did change: the law says the same about the new compiler. The changed helpers are listed one by one in the reading of 13a69a21 (folder t4-compare, and frozen-reasons.txt of the earlier pass). CHECKED BY OUR SOLVER in old-texts/proof_gate.bend: both ways.
+OLD (44b0df73) src/Front/Gate/proof.bend:171
+def Law.Module.Seals() -> S.Law.Module.Seals():
+  write => files => +m => e => no => +ds => ew => of.seals(write(files), ds, m, e, no, ew)
+NEW src/Front/Gate/proof.bend:171
+def Law.Module.Seals() -> S.Law.Module.Seals():
+  write => files => +m => e => no => +ds => ew => of.seals(write(files), ds, m, e, no, ew)
+====================================================================================================
+law 5 no_wrong_result
+GROUP: SAME MEANING
+WHY: Now the first part of the law right, at rs = [] and out of a halt with no requests. A run of one turn is a session with no replies; its other ends are never the trace of a result. The program was Compiler.compile(p); right names Bytes.build(n, p) for each n, and Compiler.compile(p) is Bytes.build(Compiler.fuel(), p) by definition. right is wider (each n, each session). The step from Bytes.build to Compiler.compile is not in the frozen Bend law any more, but Lean asks it (compilerLaw in Trusted). CHECKED BY OUR SOLVER in old-texts/proof_wasm.bend: old_wasm.no_wrong_result, the text of main, from right only; and no_other_failure, enough_memory, in_subset of one run; turns.bend run and programs.bend gives, need: the old run, gives and need equal the new ones at rs = [] and ns = [n], for all inputs. ARGUMENT, NOT A CHECKED PROOF: the proof above has our machine model on both sides. That main's machine model gives the same runs rests on two things that no prover checked as a whole: a script found the same text for the rest of the model, and 21 number defs with another text are proven equal one by one, for all inputs. That the whole runs then agree follows by going up the calls.
+OLD (44b0df73) src/Compiler/Wasm/spec.bend:26
+law no_wrong_result:
+  for +f: Nat
+  for +p: List<&2, Word(8n)>
+  for +i: List<&2, Word(8n)>
+  for +eng: Wa.Wasm.Engine
+  for +o: List<&2, Word(8n)>
+  for e: {Wa.Wasm.run(f, C.Compiler.compile(p), i, eng) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}
+  exs n: Nat
+  {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
+NEW src/Targets/Wasm/spec.bend:62
+law right:
+  for +n: Nat
+  for +p: List<&2, Word(8n)>
+  Right(Bui.Bytes.build(n, p), p)
+
+src/Targets/Wasm/spec.bend:57
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Wa.Wasm.Engine, Word(64n), e => Engine.pages(e), e => Engine.is_open(e), o => Outcome.is_limit(o),
+    q => i => rs => ns => m => Pages.are_enough(q, i, rs, ns, m), f => v => i => rs => e => Wa.Wasm.run_session(f, v, i, rs, e), w, p)
+
+src/Targets/Wasm/spec.bend:35
+def Engine.is_open(e: Wa.Wasm.Engine) -> Bool:
+  match e:
+    case Wa.Wasm.Engine{_, gs, a, cs, _}:
+      Engine.is_open.of(gs, a, cs)
+
+src/Targets/Wasm/spec.bend:26
+def Engine.is_open.of(gs: List<&2, Bool>, a: Bool, cs: List<&2, Nat>) -> Bool:
+  match gs:
+    case Nil{}:
+      a && Wa.Wasm.holds(cs, Pg.Program.frames())
+    case Con{_, _}:
+      False{}
+
+src/Targets/Wasm/spec.bend:45
+def Outcome.is_limit(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.out_of_memory{}:
+      True{}
+    case Oc.Outcome.out_of_stack{}:
+      True{}
+    case Oc.Outcome.refused{}:
+      True{}
+    case _:
+      False{}
+
+src/Targets/shared/target.bend:64
+def Right(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool, is_limit: Oc.Outcome -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome,
+  w: Bytes(), p: Bytes()) -> Type:
+  NoWrongTrace(Driver, f => i => rs => d => run(f, w, i, rs, d), p) &
+    NoOtherFailure(Driver, Size, size, is_limit, f => i => rs => d => run(f, w, i, rs, d), p) &
+    EnoughMemory(Driver, Size, size, is_open, is_enough, f => i => rs => d => run(f, w, i, rs, d), p) &
+    InSubset(Driver, f => i => rs => d => run(f, w, i, rs, d))
+====================================================================================================
+law 6 no_wrong_trace
+GROUP: SAME MEANING
+WHY: The first of the four parts of right. The body is the old Module.NoWrongTrace with the machine as an argument, and with n and f in the other order of two universal quantifiers. CHECKED BY OUR SOLVER in old-texts/proof_wasm.bend: old_wasm.no_wrong_trace, and the three other laws of sessions. ARGUMENT, NOT A CHECKED PROOF: the proof above has our machine model on both sides. That main's machine model gives the same runs rests on two things that no prover checked as a whole: a script found the same text for the rest of the model, and 21 number defs with another text are proven equal one by one, for all inputs. That the whole runs then agree follows by going up the calls.
+OLD (44b0df73) src/Compiler/Wasm/spec.bend:94
+law no_wrong_trace:
+  for +n: Nat
+  Sp.Session.NoWrongTrace(p => Bui.Bytes.build(n, p))
+NEW src/Targets/Wasm/spec.bend:62
+law right:
+  for +n: Nat
+  for +p: List<&2, Word(8n)>
+  Right(Bui.Bytes.build(n, p), p)
+
+src/Targets/Wasm/spec.bend:57
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Wa.Wasm.Engine, Word(64n), e => Engine.pages(e), e => Engine.is_open(e), o => Outcome.is_limit(o),
+    q => i => rs => ns => m => Pages.are_enough(q, i, rs, ns, m), f => v => i => rs => e => Wa.Wasm.run_session(f, v, i, rs, e), w, p)
+
+src/Targets/Wasm/spec.bend:35
+def Engine.is_open(e: Wa.Wasm.Engine) -> Bool:
+  match e:
+    case Wa.Wasm.Engine{_, gs, a, cs, _}:
+      Engine.is_open.of(gs, a, cs)
+
+src/Targets/Wasm/spec.bend:26
+def Engine.is_open.of(gs: List<&2, Bool>, a: Bool, cs: List<&2, Nat>) -> Bool:
+  match gs:
+    case Nil{}:
+      a && Wa.Wasm.holds(cs, Pg.Program.frames())
+    case Con{_, _}:
+      False{}
+
+src/Targets/Wasm/spec.bend:45
+def Outcome.is_limit(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.out_of_memory{}:
+      True{}
+    case Oc.Outcome.out_of_stack{}:
+      True{}
+    case Oc.Outcome.refused{}:
+      True{}
+    case _:
+      False{}
+
+src/Targets/shared/target.bend:64
+def Right(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool, is_limit: Oc.Outcome -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome,
+  w: Bytes(), p: Bytes()) -> Type:
+  NoWrongTrace(Driver, f => i => rs => d => run(f, w, i, rs, d), p) &
+    NoOtherFailure(Driver, Size, size, is_limit, f => i => rs => d => run(f, w, i, rs, d), p) &
+    EnoughMemory(Driver, Size, size, is_open, is_enough, f => i => rs => d => run(f, w, i, rs, d), p) &
+    InSubset(Driver, f => i => rs => d => run(f, w, i, rs, d))
+
+src/Targets/shared/target.bend:31
+def NoWrongTrace(-Driver: Data, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome, p: Bytes()) -> Type:
+  @+f: Nat -> @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+d: Driver -> @+tr: Sn.Session.Trace ->
+  {run(f, i, rs, d) == Outcome.of(tr) : Oc.Outcome} ->
+  Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>
+====================================================================================================
+law 7 every_function_has_the_right_origin
+GROUP: SAME MEANING
+WHY: Statement: names only, and Out.obj now names its type of object (Ob.Obj). Below it the tables of homes and labels moved to Targets/shared with the same lookups, and the table of functions counts from 0 and not from 1 (the same number for each function that a module defines). CHECKED BY OUR SOLVER in old-texts/proof_origin.bend: L.every_function_has_the_right_origin: the text of main, word for word, for every n and ds, and to_new for the way back. No bound on the number of a function.
+OLD (44b0df73) src/Compiler/Wasm/Build/spec.bend:358
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}
+NEW src/Targets/Wasm/Build/spec.bend:359
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}
+====================================================================================================
+law 8 spirv no_wrong_trace
+GROUP: SAME MEANING
+WHY: The first part of right for SPIR-V. CHECKED BY OUR SOLVER in old-texts/proof_spirv.bend: old_spirv.no_wrong_trace. ARGUMENT, NOT A CHECKED PROOF: the proof above has our machine model on both sides. That main's machine model gives the same runs rests on two things that no prover checked as a whole: a script found the same text for the rest of the model, and 21 number defs with another text are proven equal one by one, for all inputs. That the whole runs then agree follows by going up the calls. Also: the outcome type has two more cases than main's (out_of_stack, trap). The script found that no def below our run names them; that is a search, not a proof.
+OLD (44b0df73) src/Compiler/Spirv/spec.bend:28
+law no_wrong_trace:
+  for +n: Nat
+  for +f: Nat
+  for +p: List<&2, Word(8n)>
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +d: Sv.Spirv.Driver
+  for +tr: Sn.Session.Trace
+  for e: {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Outcome.of(tr) : Sv.Spirv.Outcome}
+  exs ns: List<&2, Nat>
+  {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}
+NEW src/Targets/Spirv/spec.bend:52
+law right:
+  for +n: Nat
+  for +p: List<&2, Word(8n)>
+  Right(C.Bytes.build(n, p), p)
+
+src/Targets/Spirv/spec.bend:47
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Sv.Spirv.Driver, Size, d => Size.of(d), d => Sv.Spirv.Driver.is_open(d), o => Outcome.is_limit(o),
+    q => i => rs => ns => s => Size.is_enough(q, i, rs, ns, s), f => v => i => rs => d => Sv.Spirv.run(f, v, i, rs, d), w, p)
+
+src/Targets/shared/target.bend:64
+def Right(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool, is_limit: Oc.Outcome -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome,
+  w: Bytes(), p: Bytes()) -> Type:
+  NoWrongTrace(Driver, f => i => rs => d => run(f, w, i, rs, d), p) &
+    NoOtherFailure(Driver, Size, size, is_limit, f => i => rs => d => run(f, w, i, rs, d), p) &
+    EnoughMemory(Driver, Size, size, is_open, is_enough, f => i => rs => d => run(f, w, i, rs, d), p) &
+    InSubset(Driver, f => i => rs => d => run(f, w, i, rs, d))
+
+src/Targets/shared/target.bend:31
+def NoWrongTrace(-Driver: Data, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome, p: Bytes()) -> Type:
+  @+f: Nat -> @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+d: Driver -> @+tr: Sn.Session.Trace ->
+  {run(f, i, rs, d) == Outcome.of(tr) : Oc.Outcome} ->
+  Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>
+====================================================================================================
+law 9 spirv no_other_failure
+GROUP: SAME MEANING
+WHY: The second part. The ends that count as limits are those that the old law listed for SPIR-V (is_limit); running out of a call stack is not one of them. CHECKED BY OUR SOLVER in old-texts/proof_spirv.bend: old_spirv.no_other_failure. ARGUMENT, NOT A CHECKED PROOF: the proof above has our machine model on both sides. That main's machine model gives the same runs rests on two things that no prover checked as a whole: a script found the same text for the rest of the model, and 21 number defs with another text are proven equal one by one, for all inputs. That the whole runs then agree follows by going up the calls. Also: the outcome type has two more cases than main's (out_of_stack, trap). The script found that no def below our run names them; that is a search, not a proof.
+OLD (44b0df73) src/Compiler/Spirv/spec.bend:43
+law no_other_failure:
+  for +n: Nat
+  for +p: List<&2, Word(8n)>
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +ns: List<&2, Nat>
+  for +tr: Sn.Session.Trace
+  for +m: Word(64n)
+  for +k: Word(16n)
+  for e: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}
+  exs f: Nat
+  for +d: Sv.Spirv.Driver
+  for of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)}
+  for ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)}
+  {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Outcome.of(tr) : Sv.Spirv.Outcome} |
+    {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
+    {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}
+NEW src/Targets/Spirv/spec.bend:52
+law right:
+  for +n: Nat
+  for +p: List<&2, Word(8n)>
+  Right(C.Bytes.build(n, p), p)
+
+src/Targets/Spirv/spec.bend:47
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Sv.Spirv.Driver, Size, d => Size.of(d), d => Sv.Spirv.Driver.is_open(d), o => Outcome.is_limit(o),
+    q => i => rs => ns => s => Size.is_enough(q, i, rs, ns, s), f => v => i => rs => d => Sv.Spirv.run(f, v, i, rs, d), w, p)
+
+src/Targets/shared/target.bend:64
+def Right(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool, is_limit: Oc.Outcome -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome,
+  w: Bytes(), p: Bytes()) -> Type:
+  NoWrongTrace(Driver, f => i => rs => d => run(f, w, i, rs, d), p) &
+    NoOtherFailure(Driver, Size, size, is_limit, f => i => rs => d => run(f, w, i, rs, d), p) &
+    EnoughMemory(Driver, Size, size, is_open, is_enough, f => i => rs => d => run(f, w, i, rs, d), p) &
+    InSubset(Driver, f => i => rs => d => run(f, w, i, rs, d))
+
+src/Targets/shared/target.bend:39
+def NoOtherFailure(-Driver: Data, -Size: Data, size: Driver -> Size, is_limit: Oc.Outcome -> Bool, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome, p: Bytes()) -> Type:
+  @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: Size ->
+  {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+  Sigma<Nat, f => @+d: Driver -> {size(d) == m : Size} ->
+    Either<{run(f, i, rs, d) == Outcome.of(tr) : Oc.Outcome}, {is_limit(run(f, i, rs, d)) == True{} : Bool}>>
+====================================================================================================
+law 10 spirv enough_memory
+GROUP: SAME MEANING
+WHY: The third part. is_open and is_enough are the old premises on the driver and on the memory, as Bool tests. CHECKED BY OUR SOLVER in old-texts/proof_spirv.bend: old_spirv.enough_memory. ARGUMENT, NOT A CHECKED PROOF: the proof above has our machine model on both sides. That main's machine model gives the same runs rests on two things that no prover checked as a whole: a script found the same text for the rest of the model, and 21 number defs with another text are proven equal one by one, for all inputs. That the whole runs then agree follows by going up the calls. Also: the outcome type has two more cases than main's (out_of_stack, trap). The script found that no def below our run names them; that is a search, not a proof.
+OLD (44b0df73) src/Compiler/Spirv/spec.bend:64
+law enough_memory:
+  for +n: Nat
+  for +p: List<&2, Word(8n)>
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +ns: List<&2, Nat>
+  for +tr: Sn.Session.Trace
+  for +m: Word(64n)
+  for +k: Word(16n)
+  for e: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}
+  for big: {Nat.is_le(Spirv.need(p, i, rs, ns), Sv.Spirv.memory(m)) == True{} : Bool}
+  exs f: Nat
+  for +d: Sv.Spirv.Driver
+  for of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)}
+  for ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)}
+  for open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool}
+  {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) == Outcome.of(tr) : Sv.Spirv.Outcome}
+NEW src/Targets/Spirv/spec.bend:52
+law right:
+  for +n: Nat
+  for +p: List<&2, Word(8n)>
+  Right(C.Bytes.build(n, p), p)
+
+src/Targets/Spirv/spec.bend:47
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Sv.Spirv.Driver, Size, d => Size.of(d), d => Sv.Spirv.Driver.is_open(d), o => Outcome.is_limit(o),
+    q => i => rs => ns => s => Size.is_enough(q, i, rs, ns, s), f => v => i => rs => d => Sv.Spirv.run(f, v, i, rs, d), w, p)
+
+src/Targets/shared/target.bend:64
+def Right(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool, is_limit: Oc.Outcome -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome,
+  w: Bytes(), p: Bytes()) -> Type:
+  NoWrongTrace(Driver, f => i => rs => d => run(f, w, i, rs, d), p) &
+    NoOtherFailure(Driver, Size, size, is_limit, f => i => rs => d => run(f, w, i, rs, d), p) &
+    EnoughMemory(Driver, Size, size, is_open, is_enough, f => i => rs => d => run(f, w, i, rs, d), p) &
+    InSubset(Driver, f => i => rs => d => run(f, w, i, rs, d))
+
+src/Targets/shared/target.bend:49
+def EnoughMemory(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome, p: Bytes()) -> Type:
+  @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: Size ->
+  {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+  {is_enough(p, i, rs, ns, m) == True{} : Bool} ->
+  Sigma<Nat, f => @+d: Driver -> {size(d) == m : Size} -> {is_open(d) == True{} : Bool} ->
+    {run(f, i, rs, d) == Outcome.of(tr) : Oc.Outcome}>
+====================================================================================================
+law 11 spirv in_subset
+GROUP: SAME MEANING
+WHY: The fourth part. CHECKED BY OUR SOLVER in old-texts/proof_spirv.bend: old_spirv.in_subset. ARGUMENT, NOT A CHECKED PROOF: the proof above has our machine model on both sides. That main's machine model gives the same runs rests on two things that no prover checked as a whole: a script found the same text for the rest of the model, and 21 number defs with another text are proven equal one by one, for all inputs. That the whole runs then agree follows by going up the calls. Also: the outcome type has two more cases than main's (out_of_stack, trap). The script found that no def below our run names them; that is a search, not a proof.
+OLD (44b0df73) src/Compiler/Spirv/spec.bend:84
+law in_subset:
+  for +n: Nat
+  for +f: Nat
+  for +p: List<&2, Word(8n)>
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +d: Sv.Spirv.Driver
+  {Sv.Spirv.run(f, C.Bytes.build(n, p), i, rs, d) != Sv.Spirv.Outcome.unsupported{} : Sv.Spirv.Outcome}
+NEW src/Targets/Spirv/spec.bend:52
+law right:
+  for +n: Nat
+  for +p: List<&2, Word(8n)>
+  Right(C.Bytes.build(n, p), p)
+
+src/Targets/Spirv/spec.bend:47
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Sv.Spirv.Driver, Size, d => Size.of(d), d => Sv.Spirv.Driver.is_open(d), o => Outcome.is_limit(o),
+    q => i => rs => ns => s => Size.is_enough(q, i, rs, ns, s), f => v => i => rs => d => Sv.Spirv.run(f, v, i, rs, d), w, p)
+
+src/Targets/shared/target.bend:64
+def Right(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool, is_limit: Oc.Outcome -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome,
+  w: Bytes(), p: Bytes()) -> Type:
+  NoWrongTrace(Driver, f => i => rs => d => run(f, w, i, rs, d), p) &
+    NoOtherFailure(Driver, Size, size, is_limit, f => i => rs => d => run(f, w, i, rs, d), p) &
+    EnoughMemory(Driver, Size, size, is_open, is_enough, f => i => rs => d => run(f, w, i, rs, d), p) &
+    InSubset(Driver, f => i => rs => d => run(f, w, i, rs, d))
+
+src/Targets/shared/target.bend:58
+def InSubset(-Driver: Data, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome) -> Type:
+  @+f: Nat -> @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+d: Driver ->
+  {run(f, i, rs, d) != Oc.Outcome.unsupported{} : Oc.Outcome}
+====================================================================================================
+law 12 a_spirv_comes_from_a_good_part
+GROUP: NAMES OR PLACES
+WHY: Only the path of the SPIR-V compiler. CHECKED BY OUR SOLVER in old-texts/proof_gate.bend: the text of main from the new one.
+OLD (44b0df73) src/Front/Gate/spec.bend:143
+law a_spirv_comes_from_a_good_part:
+  for write: List<&2, Word(8n)> -> G.Written
+  for +files: List<&2, Word(8n)>
+  for +m: List<&2, Word(8n)>
+  for e: {G.Gate.main(write, Command.spirv(files)) == m : List<&2, Word(8n)>}
+  for no: {Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}
+  exs p: List<&2, Word(8n)>
+  exs ds: List<&2, Bk.Def>
+  exs js: List<&2, List<&2, Word(8n)>>
+  {write(files) == G.Written.book{ds} : G.Written} &
+    D.Defs.Good(Defs.without(ds, js), 0n, Defs.without(ds, js)) &
+    La.Defs.Distinct(Defs.without(ds, js)) &
+    {Defs.miss(Defs.without(ds, js), js) == True{} : Bool} &
+    {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} &
+    {Bk.Book.read(p) == Some{Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} &
+    {m == Cs.Compiler.compile(p) : List<&2, Word(8n)>}
+NEW src/Front/Gate/spec.bend:143
+law a_spirv_comes_from_a_good_part:
+  for write: List<&2, Word(8n)> -> G.Written
+  for +files: List<&2, Word(8n)>
+  for +m: List<&2, Word(8n)>
+  for e: {G.Gate.main(write, Command.spirv(files)) == m : List<&2, Word(8n)>}
+  for no: {Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}
+  exs p: List<&2, Word(8n)>
+  exs ds: List<&2, Bk.Def>
+  exs js: List<&2, List<&2, Word(8n)>>
+  {write(files) == G.Written.book{ds} : G.Written} &
+    D.Defs.Good(Defs.without(ds, js), 0n, Defs.without(ds, js)) &
+    La.Defs.Distinct(Defs.without(ds, js)) &
+    {Defs.miss(Defs.without(ds, js), js) == True{} : Bool} &
+    {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} &
+    {Bk.Book.read(p) == Some{Defs.without(ds, js)} : Maybe<List<&2, Bk.Def>>} &
+    {m == Cs.Compiler.compile(p) : List<&2, Word(8n)>}
+====================================================================================================
+theorem term_inj
+GROUP: SAME TEXT
+WHY: The declaration, and all that it reaches, is the same.
+OLD (44b0df73) src/Shared/DataForm.lean:145
+theorem term_inj {a b : Term} : Form.term a = Form.term b → a = b
+NEW src/Shared/DataForm.lean:145
+theorem term_inj {a b : Term} : Form.term a = Form.term b → a = b
+====================================================================================================
+theorem book_inj
+GROUP: SAME TEXT
+WHY: The declaration, and all that it reaches, is the same.
+OLD (44b0df73) src/Shared/DataForm.lean:173
+theorem book_inj {a b : Book} : Form.defs a.defs = Form.defs b.defs → a = b
+NEW src/Shared/DataForm.lean:173
+theorem book_inj {a b : Book} : Form.defs a.defs = Form.defs b.defs → a = b
+====================================================================================================
+theorem version_steps
+GROUP: SAME TEXT
+WHY: The declaration, and all that it reaches, is the same.
+OLD (44b0df73) src/Eval/EvalSteps.lean:39
+theorem version_steps : Contains B evalVersion →
+    (Runs B (App Q1 (App Q1 (App Q1 (Ref "Eval.steps") (Form.nat n)) (Form.defs bk.defs)) (Form.term t))
+      (Form.some (Form.term u)) ↔ Steps bk n t u)
+NEW src/Eval/EvalSteps.lean:39
+theorem version_steps : Contains B evalVersion →
+    (Runs B (App Q1 (App Q1 (App Q1 (Ref "Eval.steps") (Form.nat n)) (Form.defs bk.defs)) (Form.term t))
+      (Form.some (Form.term u)) ↔ Steps bk n t u)
+====================================================================================================
+theorem read_write
+GROUP: SAME TEXT
+WHY: The declaration, and all that it reaches, is the same.
+OLD (44b0df73) src/Book/Read.lean:17
+theorem read_write : Contains B reader →
+    Runs B (App Q1 (Ref "Book.read") (bytes (write bk))) (Form.some (Form.defs bk.defs))
+NEW src/Book/Read.lean:17
+theorem read_write : Contains B reader →
+    Runs B (App Q1 (Ref "Book.read") (bytes (write bk))) (Form.some (Form.defs bk.defs))
+====================================================================================================
+theorem interp_iff
+GROUP: SAME TEXT
+WHY: The declaration, and all that it reaches, is the same.
+OLD (44b0df73) src/Interpreter/Program.lean:36
+theorem interp_iff : interp bk fuel i = some (r, n) ↔ Gives bk i r n ∧ n ≤ fuel
+NEW src/Interpreter/Program.lean:36
+theorem interp_iff : interp bk fuel i = some (r, n) ↔ Gives bk i r n ∧ n ≤ fuel
+====================================================================================================
+theorem steps_det
+GROUP: SAME TEXT
+WHY: The declaration, and all that it reaches, is the same.
+OLD (44b0df73) src/Shared/OneResult.lean:93
+theorem steps_det : Steps bk n t v → Value bk v →
+    Steps bk m t w → Value bk w → n = m ∧ v = w
+NEW src/Shared/OneResult.lean:93
+theorem steps_det : Steps bk n t v → Value bk v →
+    Steps bk m t w → Value bk w → n = m ∧ v = w
+====================================================================================================
+theorem prune_gives
+GROUP: SAME TEXT
+WHY: The declaration, and all that it reaches, is the same.
+OLD (44b0df73) src/Book/Prune.lean:333
+theorem prune_gives : Gives (prune bk) i r n ↔ Gives bk i r n
+NEW src/Book/Prune.lean:333
+theorem prune_gives : Gives (prune bk) i r n ↔ Gives bk i r n
+====================================================================================================
+theorem the_log_is_the_truth
+GROUP: SAME MEANING
+WHY: Out.log and Out.obj are now taken at the type of object of WASM (Ref Obj), as in the law (CI name 4).
+OLD (44b0df73) src/Joining/Promises.lean:231
+sound theorem the_log_is_the_truth (hc : Book.check B = .ok ())
+    (h : logLaw.missing B = [])
+    (hds : Has B ds bookOf) (hs : Has B s (Ref "Compiler_2f_Native_2f_impl_3a_Side"))
+    (hd : Has B d (Ref "Book_2f_impl_3a_Def")) :
+    ∃ lg, (Value B lg ∧ Has B lg logType) ∧
+      (∃ q, Has B q (logPermOf (outLogOf (knownOf n ds) s d) lg)) ∧
+      ∀ w, Plain w → (Runs B (replayLogOf ds s lg d) w ↔ Runs B (Form.some (objectOf n ds s d)) w)
+NEW src/Joining/Promises.lean:171
+sound theorem the_log_is_the_truth (hc : Book.check B = .ok ())
+    (h : logLaw.missing B = [])
+    (hds : Has B ds bookOf) (hs : Has B s (Ref "Compiler_2f_Native_2f_impl_3a_Side"))
+    (hd : Has B d (Ref "Book_2f_impl_3a_Def")) :
+    ∃ lg, (Value B lg ∧ Has B lg logType) ∧
+      (∃ q, Has B q (logPermOf (outLogOf (knownOf n ds) s d) lg)) ∧
+      ∀ w, Plain w → (Runs B (replayLogOf ds s lg d) w ↔ Runs B (Form.some (objectOf n ds s d)) w)
+====================================================================================================
+theorem every_function_has_the_right_origin
+GROUP: SAME MEANING
+WHY: Names in the statement; the terms areMade, areOf, originsOf name the moved defs. See law 7.
+OLD (44b0df73) src/Joining/Promises.lean:608
+sound theorem every_function_has_the_right_origin (hc : Book.check B = .ok ())
+    (h : originLaw.missing B = [])
+    (hds : Has B ds bookOf) :
+    ∃ c ps, (Value B c ∧ Has B c (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Tried")) ∧
+      (Value B ps ∧ Has B ps (listOf (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Part"))) ∧
+      (∃ q, Has B q (areMade ps (madeOf c n ds) ds)) ∧
+      Runs B (areNew ps (madeOf c n ds)) (Form.bool true) ∧
+      (∃ q, Has B q (areOf ps (madeOf c n ds))) ∧
+      ∀ w, Plain w → (Runs B (functionsOf n ds) w ↔ Runs B (Form.some (originsOf ps (madeOf c n ds))) w)
+NEW src/Joining/Promises.lean:459
+sound theorem every_function_has_the_right_origin (hc : Book.check B = .ok ())
+    (h : originLaw.missing B = [])
+    (hds : Has B ds bookOf) :
+    ∃ c ps, (Value B c ∧ Has B c (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Tried")) ∧
+      (Value B ps ∧ Has B ps (listOf (Ref "Targets_2f_Wasm_2f_Link_2f_numbers_3a_Part"))) ∧
+      (∃ q, Has B q (areMade ps (madeOf c n ds) ds)) ∧
+      Runs B (areNew ps (madeOf c n ds)) (Form.bool true) ∧
+      (∃ q, Has B q (areOf ps (madeOf c n ds))) ∧
+      ∀ w, Plain w → (Runs B (functionsOf n ds) w ↔ Runs B (Form.some (originsOf ps (madeOf c n ds))) w)
+====================================================================================================
+theorem incremental_equals_fresh
+GROUP: NAMES OR PLACES
+WHY: Only moved names in the terms of the statement.
+OLD (44b0df73) src/Joining/Promises.lean:171
+sound theorem incremental_equals_fresh (hc : Book.check B = .ok ())
+    (h : freshLaw.missing B = [])
+    (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
+    (hs : Has B s (sameOf xs ds)) :
+    ∃ w : List UInt8, Runs B (incrementalOf n xs) (bytes w) ∧ Runs B (freshOf (Form.nat n) ds) (bytes w)
+NEW src/Joining/Promises.lean:108
+sound theorem incremental_equals_fresh (hc : Book.check B = .ok ())
+    (h : freshLaw.missing B = [])
+    (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
+    (hs : Has B s (sameOf xs ds)) :
+    ∃ w : List UInt8, Runs B (incrementalOf n xs) (bytes w) ∧ Runs B (freshOf (Form.nat n) ds) (bytes w)
+====================================================================================================
+theorem a_client_has_the_fresh_module
+GROUP: NAMES OR PLACES
+WHY: Only moved names: the server is in Session/Server/core and its WASM instance in impl.
+OLD (44b0df73) src/Joining/Promises.lean:742
+sound theorem a_client_has_the_fresh_module {t n : Nat} (hc : Book.check B = .ok ()) (h : clientLaw.missing B = [])
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true)) :
+    ∃ w : List UInt8, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w) ∧
+      Runs B (freshOf (Form.nat n) (bookAfter before)) (bytes w)
+NEW src/Joining/Promises.lean:593
+sound theorem a_client_has_the_fresh_module {t n : Nat} (hc : Book.check B = .ok ()) (h : clientLaw.missing B = [])
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true)) :
+    ∃ w : List UInt8, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w) ∧
+      Runs B (freshOf (Form.nat n) (bookAfter before)) (bytes w)
+====================================================================================================
+theorem a_module_has_a_last_part
+GROUP: NAMES OR PLACES
+WHY: Only moved names, as a_client_has_the_fresh_module.
+OLD (44b0df73) src/Joining/Promises.lean:770
+sound theorem a_module_has_a_last_part {t n : Nat} (hc : Book.check B = .ok ()) (h : partLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false)) :
+    ∃ m, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (servesOf (Form.nat t) (Form.nat n) (wholeOf before m))) (Form.bool true)
+NEW src/Joining/Promises.lean:621
+sound theorem a_module_has_a_last_part {t n : Nat} (hc : Book.check B = .ok ()) (h : partLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false)) :
+    ∃ m, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (servesOf (Form.nat t) (Form.nat n) (wholeOf before m))) (Form.bool true)
+====================================================================================================
+theorem the_server_tells_the_log
+GROUP: SAME MEANING
+WHY: Moved names; Out.log and Out.obj at the type of object; the pair Or of Base became Either, with the same two cases.
+OLD (44b0df73) src/Joining/Promises.lean:850
+sound theorem the_server_tells_the_log {t n : Nat} {value : Bool} (hc : Book.check B = .ok ()) (h : tellsLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false))
+    (only : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.are__quiet") (Form.texts quiet)) (Form.bool true)) :
+    (∃ (d lg : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+      (Value B lg ∧ Has B lg logType) ∧
+      (∃ q, Has B q (logPermOf (outLogOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d) lg)) ∧
+      (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+        Runs B (Form.some (outObjOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d)) v)) ∧
+      Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧
+      Runs B (tellLogOf lg) (bytes w)) ∨
+    ∃ w : List UInt8, Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧ Runs B unknownOf (bytes w) ∧
+      Runs B (hasOf (sideOf value) k (usedOf (Form.nat n) (bookAfter before)) (bookAfter before)) (Form.bool false)
+NEW src/Joining/Promises.lean:701
+sound theorem the_server_tells_the_log {t n : Nat} {value : Bool} (hc : Book.check B = .ok ()) (h : tellsLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false))
+    (only : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.are__quiet") (Form.texts quiet)) (Form.bool true)) :
+    (∃ (d lg : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+      (Value B lg ∧ Has B lg logType) ∧
+      (∃ q, Has B q (logPermOf (outLogOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d) lg)) ∧
+      (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+        Runs B (Form.some (outObjOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d)) v)) ∧
+      Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧
+      Runs B (tellLogOf lg) (bytes w)) ∨
+    ∃ w : List UInt8, Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧ Runs B unknownOf (bytes w) ∧
+      Runs B (hasOf (sideOf value) k (usedOf (Form.nat n) (bookAfter before)) (bookAfter before)) (Form.bool false)
+====================================================================================================
+theorem an_untouched_group_is_not_optimized_again
+GROUP: NAMES OR PLACES
+WHY: Only moved names (CI name 34).
+OLD (44b0df73) src/Joining/Work.lean:210
+sound theorem an_untouched_group_is_not_optimized_again {B : Book} {t n : Nat} (hc : Book.check B = .ok ()) (h : workLaw.missing B = [])
+    (on : ∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H'))
+    (apart : Runs B (apartOf (bookAfter before) ks) (Form.bool true))
+    (found : ∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b)
+    (keep : ∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) :
+    ∃ (ms : Term) (w : List UInt8), Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (againOf before edits))) (bytes w) ∧
+      Runs B (madeReply ms) (bytes w) ∧ Runs B (newOf (Form.nat n) ms ks (bookAfter before)) (Form.bool true)
+NEW src/Joining/Work.lean:208
+sound theorem an_untouched_group_is_not_optimized_again {B : Book} {t n : Nat} (hc : Book.check B = .ok ()) (h : workLaw.missing B = [])
+    (on : ∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H'))
+    (apart : Runs B (apartOf (bookAfter before) ks) (Form.bool true))
+    (found : ∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b)
+    (keep : ∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) :
+    ∃ (ms : Term) (w : List UInt8), Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (againOf before edits))) (bytes w) ∧
+      Runs B (madeReply ms) (bytes w) ∧ Runs B (newOf (Form.nat n) ms ks (bookAfter before)) (Form.bool true)
+====================================================================================================
+theorem a_module_comes_from_a_good_part
+GROUP: NAMES OR PLACES
+WHY: Only the paths in the law of Gate.
+OLD (44b0df73) src/Solver/Gate.lean:538
+sound theorem a_module_comes_from_a_good_part (hc : Book.check B = .ok ()) (h : Gate.missing B = [])
+    (hw : Has B (Lam Q1 body) Gate.frontEnd) (run : Runs B (Gate.answerOf (Lam Q1 body) files) (bytes m))
+    (no : ¬ Sound.utf "Error: " <+: m) :
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 (Lam Q1 body) (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+          (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main"
+NEW src/Solver/Gate.lean:538
+sound theorem a_module_comes_from_a_good_part (hc : Book.check B = .ok ()) (h : Gate.missing B = [])
+    (hw : Has B (Lam Q1 body) Gate.frontEnd) (run : Runs B (Gate.answerOf (Lam Q1 body) files) (bytes m))
+    (no : ¬ Sound.utf "Error: " <+: m) :
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 (Lam Q1 body) (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+          (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main"
+====================================================================================================
+trusted name Def.obj
+GROUP: SAME MEANING
+Changed. The object type is now explicit. Wk.Out.obj at Ob.Obj still returns the first field of Known.out on Some and the function still gives None when the definition is absent.
+
+OLD src/Compiler/Wasm/Build/spec.bend lines 278–283
+def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
+  match d:
+    case Some{+d0}:
+      Some{Bui.Out.obj(Bui.Known.out(kn, s, d0))}
+    case None{}:
+      None{}
+
+NEW src/Targets/Wasm/Build/spec.bend lines 279–284
+def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
+  match d:
+    case Some{+d0}:
+      Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d0))}
+    case None{}:
+      None{}
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 26–29
+def Out.obj(o: Out) -> Ob.Obj:
+  match o:
+    case Out{ob, _, _}:
+      ob
+
+New dependency src/Targets/shared/walk.bend lines 31–34
+def Out.obj(-O: Data, o: Out<O>) -> O:
+  match o:
+    case Out{ob, _, _}:
+      ob
+
+New dependency src/Targets/Wasm/Build/impl.bend lines 26–27
+def Known.out(kn: Bui.Known, s: Nt.Side, d: Bk.Def) -> Wk.Out<Ob.Obj>:
+  Wk.Known.out(~Ob.Obj, ~Ob.Obj.of, kn, s, d)
+
+====================================================================================================
+trusted name Num.fn
+GROUP: NAMES OR PLACES
+Changed qualifier. Homes.get moved unchanged to shared homes. Runtime numbers remain u converted to U32. The other case looks up the same side and key in the same members table and takes slot u of the same function list.
+
+OLD src/Compiler/Wasm/Link/numbers.bend lines 67–72
+def Num.fn(l: Lk.Linked, h: Nt.Home, u: Nat) -> U32:
+  match h:
+    case Nt.Home.rt{}:
+      U32.from_nat(u)
+    case Nt.Home.def{s, k}:
+      Ob.Fns.at(Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
+
+NEW src/Targets/Wasm/Link/numbers.bend lines 69–74
+def Num.fn(l: Lk.Linked, h: Nt.Home, u: Nat) -> U32:
+  match h:
+    case Nt.Home.rt{}:
+      U32.from_nat(u)
+    case Nt.Home.def{s, k}:
+      Ob.Fns.at(Lk.Member.fns(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
+
+Old dependency src/Compiler/Wasm/Link/impl.bend lines 997–1002
+def Homes.get(-V: Data, h: Nt.Home, ms: Homes<V>) -> Maybe<&2, V>:
+  match h:
+    case Nt.Home.def{s, k}:
+      Nm.Trie.get(V, k, Homes.side(V, s, ms))
+    case Nt.Home.rt{}:
+      None{}
+
+New dependency src/Targets/shared/homes.bend lines 27–32
+def Homes.get(-V: Data, h: Nt.Home, ms: Homes<V>) -> Maybe<&2, V>:
+  match h:
+    case Nt.Home.def{s, k}:
+      Nm.Trie.get(V, k, Homes.side(V, s, ms))
+    case Nt.Home.rt{}:
+      None{}
+
+====================================================================================================
+trusted name Num.label
+GROUP: NAMES OR PLACES
+Changed qualifier. Label.number moved unchanged to shared label. Hash, full key, labels table, first entry and collision lookup all stay the same.
+
+OLD src/Compiler/Wasm/Link/numbers.bend lines 75–76
+def Num.label(l: Lk.Linked, +k: List<&2, Word(8n)>) -> U32:
+  Lk.Label.number(Nm.Name.hash(k), k, Lk.Linked.labels(l))
+
+NEW src/Targets/Wasm/Link/numbers.bend lines 77–78
+def Num.label(l: Lk.Linked, +k: List<&2, Word(8n)>) -> U32:
+  Lb.Label.number(Nm.Name.hash(k), k, Lk.Linked.labels(l))
+
+Old dependency src/Compiler/Wasm/Link/impl.bend lines 1231–1233
+def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
+  +c = Label.cell(h)
+  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
+
+New dependency src/Targets/shared/label.bend lines 219–221
+def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
+  +c = Label.cell(h)
+  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
+
+====================================================================================================
+trusted name the_log_is_the_truth
+GROUP: SAME MEANING
+Changed projection names. The quantifiers over fuel, book, side and definition and the existential log are identical. The first obligation still requires Log.Perm of the optimizer log. The second still requires zero-fuel replay to return exactly the optimizer object. Wk.Out.log and Wk.Out.obj project the same fields of Ob.Obj output. Known.out still builds the object with Ob.Obj.of and keeps the log from Bd.Def.opt.
+
+OLD src/Compiler/Wasm/Build/spec.bend lines 70–77
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+NEW src/Targets/Wasm/Build/spec.bend lines 71–78
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 31–34
+def Out.log(o: Out) -> Maybe<&2, List<&2, Dr.Choice>>:
+  match o:
+    case Out{_, lg, _}:
+      lg
+
+New dependency src/Targets/shared/walk.bend lines 36–39
+def Out.log(-O: Data, o: Out<O>) -> Maybe<&2, List<&2, Dr.Choice>>:
+  match o:
+    case Out{_, lg, _}:
+      lg
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 50–53
+def Known.out(kn: Bui.Known, s: Nt.Side, +d: Bk.Def) -> Out:
+  match kn:
+    case Bui.Known{n, sg, +ifs, fd}:
+      Def.out(s, n, fd, sg, Bui.Scope.of(Bui.Def.names(d), ifs), Bui.Iface.info(Nm.Trie.get(Bui.Iface, Bui.Def.name(d), ifs)), d)
+
+New dependency src/Targets/shared/walk.bend lines 55–58
+def Known.out(~O: Data, ~of: List<&2, Nt.Fun> -> O, kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> Out<O>:
+  match kn:
+    case Bd.Known{n, sg, +ifs, fd}:
+      Def.out(~O, ~of, s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d)
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 46–47
+def Def.out(s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Bui.Scope, i: Fc.Info, d: Bk.Def) -> Out:
+  Out.of(Bui.Def.opt(s, n, fd, sg, r, i, d), Bui.Scope.names(r))
+
+New dependency src/Targets/shared/walk.bend lines 51–52
+def Def.out(~O: Data, ~of: List<&2, Nt.Fun> -> O, s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Bd.Scope, i: Fc.Info, d: Bk.Def) -> Out<O>:
+  Out.of(~O, ~of, Bd.Def.opt(s, n, fd, sg, r, i, d), Bd.Scope.names(r))
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 41–44
+def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out:
+  match o:
+    case Dr.Opt{bs, lg}:
+      Out{Ob.Obj.of(Sl.Home.funs(bs)), lg, ks}
+
+New dependency src/Targets/shared/walk.bend lines 46–49
+def Out.of(~O: Data, ~of: List<&2, Nt.Fun> -> O, o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out<O>:
+  match o:
+    case Dr.Opt{bs, lg}:
+      Out{of(Sl.Home.funs(bs)), lg, ks}
+
+====================================================================================================
+trusted name Bytes.build
+GROUP: SAME MEANING
+Changed. WASM supplies its own runtime, module builders and status module to shared code. The identical byte limit now runs before parsing. False gives memory regardless of parse result, as before. True parses the same bytes with Bk.Book.read and enters Bytes.build.of. This changes when a rejected book is parsed. It leaves the returned status or module unchanged.
+
+OLD src/Compiler/Wasm/Build/impl.bend lines 229–230
+def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Bytes.build.of(Bui.Own{}, Bui.Bytes.are_few(p, 0), n, Bk.Book.read(p))
+
+NEW src/Targets/Wasm/Build/impl.bend lines 104–105
+def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Tb.Bytes.build(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)
+
+New dependency src/Targets/shared/build.bend lines 84–89
+def Bytes.build(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Bytes.build.read(~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)
+
+New dependency src/Targets/shared/build.bend lines 73–82
+def Bytes.build.read(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, few: Bool, n: Nat, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match few:
+    case False{}:
+      status(own(o), Nt.Status.memory())
+    case True{}:
+      Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
+
+Old dependency src/Compiler/Build/impl.bend lines 394–395
+def Bytes.are_few(p: List<&2, Word(8n)>, n: U32) -> Bool:
+  Bytes.few.go(p, True{}, n)
+
+New dependency src/Compiler/Build/impl.bend lines 394–395
+def Bytes.are_few(p: List<&2, Word(8n)>, n: U32) -> Bool:
+  Bytes.few.go(p, True{}, n)
+
+====================================================================================================
+trusted name Bytes.build.of
+GROUP: SAME MEANING
+Changed. Instantiate the shared template with Own.runtime, Book.module twice and Status.module. False still means memory, True with None still means none, and True with Some still builds at n from those definitions. The build still first tries the optimized book, then the plain book, then memory. The shared code must remain covered by the trusted comparison.
+
+OLD src/Compiler/Wasm/Build/impl.bend lines 218–225
+def Bytes.build.of(+o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match few ds:
+    case False{} _:
+      Status.module(Own.runtime(o), Nt.Status.memory())
+    case True{} None{}:
+      Status.module(Own.runtime(o), Nt.Status.none())
+    case True{} Some{ds0}:
+      Book.build(Own.runtime(o), n, ds0)
+
+NEW src/Targets/Wasm/Build/impl.bend lines 99–100
+def Bytes.build.of(+o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  Tb.Bytes.build.of(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds)
+
+New dependency src/Targets/shared/build.bend lines 59–70
+def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +o: O, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match few ds:
+    case False{} _:
+      status(own(o), Nt.Status.memory())
+    case True{} None{}:
+      status(own(o), Nt.Status.none())
+    case True{} Some{ds0}:
+      Book.build(~R, ~fast, ~plain, ~status, own(o), n, ds0)
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 198–200
+def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  +t = Bui.Defs.of(ds)
+  Book.build.of(rt, t, Bui.Known.of.in(n, ds, t))
+
+New dependency src/Targets/shared/build.bend lines 41–46
+def Book.build(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  rt: R, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  +t = Bd.Defs.of(ds)
+  Book.build.of(~R, ~fast, ~plain, ~status, rt, t, Bd.Known.of.in(n, ds, t))
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 186–187
+def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
+  Bui.Module.first(Book.module(rt, ds, kn), u => Bui.Module.first(Book.module(rt, ds, Bui.Known.plain(kn)), v => Status.module(rt, Nt.Status.memory())))
+
+New dependency src/Targets/shared/build.bend lines 29–33
+def Book.build.of(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +rt: R, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Word(8n)>:
+  Wk.Book.build(~R, ~fast, ~plain, ~status, rt, ds, kn)
+
+New dependency src/Targets/shared/walk.bend lines 150–152
+def Book.build(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>, ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>, ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +rt: R, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Word(8n)>:
+  Bd.Module.first(fast(rt, ds, kn), u => Bd.Module.first(plain(rt, ds, Bd.Known.plain(kn)), v => status(rt, Nt.Status.memory())))
+
+COMPILE SERVER AND WIRE
+
+====================================================================================================
+trusted name Bool.byte
+GROUP: NAMES OR PLACES
+Moved unchanged. A true choice is 1 and a false choice is 0.
+
+OLD src/Session/Server/impl.bend lines 250–255
+NEW src/Shared/wire.bend lines 43–48
+def Bool.byte(b: Bool) -> U32:
+  match b:
+    case True{}:
+      1
+    case False{}:
+      0
+
+====================================================================================================
+trusted name Choices.put
+GROUP: SAME MEANING
+Changed. The implementation forwards to the shared server. A choice still writes its boolean byte, its name length in four little-endian bytes, the name, then the rest in order. Put.lp.rev increments once per input byte from zero, giving the same low 32 bits as converting the length to U32. Put.lp.cat prepends the reversed name one byte at a time to restore its original order.
+
+OLD src/Session/Server/impl.bend lines 258–263
+def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{Dr.Choice{+k, u}, rest}:
+      Put(Bool.byte(u), Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Choices.put(rest))))
+
+NEW src/Session/Server/impl.bend lines 110–111
+def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
+  Sc.Choices.put(cs)
+
+New dependency src/Session/Server/core.bend lines 211–216
+def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{Dr.Choice{+k, u}, rest}:
+      Wi.Put.bool(u, Wi.Put.lp(k, Choices.put(rest)))
+
+New dependency src/Shared/wire.bend lines 50–51
+def Put.bool(b: Bool, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put(Bool.byte(b), r)
+
+New dependency src/Shared/wire.bend lines 18–19
+type PutLp is Data:
+  PutLp{len: U32, rev: List<&2, Word(8n)>}
+
+New dependency src/Shared/wire.bend lines 40–41
+def Put.lp(bs: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put.lp.fin(Put.lp.rev(bs, 0, Nil{}), r)
+
+New dependency src/Shared/wire.bend lines 21–26
+def Put.lp.rev(bs: List<&2, Word(8n)>, n: U32, acc: List<&2, Word(8n)>) -> PutLp:
+  match bs:
+    case Nil{}:
+      PutLp{n, acc}
+    case Con{b, rest}:
+      Put.lp.rev(rest, U32.add(n, 1), Con{b, acc})
+
+New dependency src/Shared/wire.bend lines 35–38
+def Put.lp.fin(p: PutLp, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match p:
+    case PutLp{n, rev}:
+      Put.u32(n, Put.lp.cat(rev, r))
+
+New dependency src/Shared/wire.bend lines 28–33
+def Put.lp.cat(rev: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match rev:
+    case Nil{}:
+      r
+    case Con{b, rest}:
+      Put.lp.cat(rest, Con{b, r})
+
+====================================================================================================
+trusted name Cmd
+GROUP: NAMES OR PLACES
+Moved to core. Only comments left the declaration. The same nine constructors occur in the same order with the same fields.
+
+OLD src/Session/Server/impl.bend lines 55–71
+type Cmd is Data:
+  # take the book whose bytes are p in place of the one at hand
+  Cmd.load{p: List<&2, Word(8n)>}
+  # take the defs of the book whose bytes are p in place of those with their names
+  Cmd.upsert{p: List<&2, Word(8n)>}
+  # remove the def k
+  Cmd.remove{k: List<&2, Word(8n)>}
+  Cmd.compile{}
+  # the next part of the module
+  Cmd.next{}
+  # what the optimizer decided for the side s of the def k
+  Cmd.log{s: Nt.Side, k: List<&2, Word(8n)>}
+  # which sides the last compile made
+  Cmd.work{}
+  Cmd.halt{}
+  # bytes that are no command
+  Cmd.bad{}
+
+NEW src/Session/Server/core.bend lines 49–58
+type Cmd is Data:
+  Cmd.load{p: List<&2, Word(8n)>}
+  Cmd.upsert{p: List<&2, Word(8n)>}
+  Cmd.remove{k: List<&2, Word(8n)>}
+  Cmd.compile{}
+  Cmd.next{}
+  Cmd.log{s: Nt.Side, k: List<&2, Word(8n)>}
+  Cmd.work{}
+  Cmd.halt{}
+  Cmd.bad{}
+
+====================================================================================================
+trusted name Cmd.arms
+GROUP: SAME MEANING
+Generated from Cmd. The generating declaration above retains every case and payload in order. The defining file moved from Session/Server/impl to Session/Server/core.
+
+OLD generator in src/Session/Server/impl.bend lines 55–71
+NEW generator in src/Session/Server/core.bend lines 49–58
+Exact old and new source under Cmd above.
+
+====================================================================================================
+trusted name Cmd.if
+GROUP: SAME MEANING
+Changed to shared If at Cmd. It calls only the selected continuation with Unit, yes on True and no on False.
+
+OLD src/Session/Server/impl.bend lines 220–225
+def Cmd.if(is_it: Bool, c: Unit -> Cmd, other: Unit -> Cmd) -> Cmd:
+  match is_it:
+    case True{}:
+      c(Unit{})
+    case False{}:
+      other(Unit{})
+
+NEW src/Shared/ctrl.bend lines 9–14
+def If(~A: Data, hit: Bool, yes: Unit -> A, no: Unit -> A) -> A:
+  match hit:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      no(Unit{})
+
+====================================================================================================
+trusted name Cmd.log.read
+GROUP: NAMES OR PLACES
+Moved unchanged. Empty input gives bad, otherwise byte 118 selects value and the rest is the name.
+
+OLD src/Session/Server/impl.bend lines 213–218
+NEW src/Session/Server/core.bend lines 187–192
+def Cmd.log.read(p: List<&2, Word(8n)>) -> Cmd:
+  match p:
+    case Con{b, k}:
+      Cmd.log{Side.read(U32.is_eq(Sd.Byte.to_u32(b), 118)), k}
+    case Nil{}:
+      Cmd.bad{}
+
+====================================================================================================
+trusted name Cmd.of
+GROUP: SAME MEANING
+Changed to Ct.If at Cmd. The byte tests are still 76, 85, 82, 67, 71, 78, 72 and 87 in order, with the same command, payload and bad default.
+
+OLD src/Session/Server/impl.bend lines 227–235
+def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
+  Cmd.if(U32.is_eq(b, 76), u => Cmd.load{p}, u =>
+    Cmd.if(U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
+      Cmd.if(U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
+        Cmd.if(U32.is_eq(b, 67), u => Cmd.compile{}, u =>
+          Cmd.if(U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
+            Cmd.if(U32.is_eq(b, 78), u => Cmd.next{}, u =>
+              Cmd.if(U32.is_eq(b, 72), u => Cmd.halt{}, u =>
+                Cmd.if(U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
+
+NEW src/Session/Server/core.bend lines 194–202
+def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
+  Ct.If(~Cmd, U32.is_eq(b, 76), u => Cmd.load{p}, u =>
+    Ct.If(~Cmd, U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
+      Ct.If(~Cmd, U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
+        Ct.If(~Cmd, U32.is_eq(b, 67), u => Cmd.compile{}, u =>
+          Ct.If(~Cmd, U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
+            Ct.If(~Cmd, U32.is_eq(b, 78), u => Cmd.next{}, u =>
+              Ct.If(~Cmd, U32.is_eq(b, 72), u => Cmd.halt{}, u =>
+                Ct.If(~Cmd, U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
+
+====================================================================================================
+trusted name Cmd.read
+GROUP: NAMES OR PLACES
+Moved unchanged. The old entry now forwards to it. The first byte still selects the command and an empty list remains bad.
+
+OLD src/Session/Server/impl.bend lines 237–242
+NEW src/Session/Server/core.bend lines 204–209
+def Cmd.read(p: List<&2, Word(8n)>) -> Cmd:
+  match p:
+    case Con{b, rest}:
+      Cmd.of(Sd.Byte.to_u32(b), rest)
+    case Nil{}:
+      Cmd.bad{}
+
+New dependency src/Session/Server/impl.bend lines 107–108
+def Cmd.read(p: List<&2, Word(8n)>) -> Sc.Cmd:
+  Sc.Cmd.read(p)
+
+====================================================================================================
+trusted name Live
+GROUP: NAMES OR PLACES
+Moved unchanged. Do carries one reply and the next request function. End has no fields.
+
+OLD src/Session/Server/impl.bend lines 329–331
+NEW src/Session/Server/core.bend lines 285–287
+type Live is Type:
+  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
+  End{}
+
+====================================================================================================
+trusted name Live.arms
+GROUP: SAME MEANING
+Generated from Live. Moving the declaration moves its Do and End labels as well as the type. The program-local Do and End in src/server.bend stay local.
+
+OLD generator in src/Session/Server/impl.bend lines 329–331
+NEW generator in src/Session/Server/core.bend lines 285–287
+Exact old and new source under Live above.
+
+====================================================================================================
+trusted name Live.run
+GROUP: SAME MEANING
+Changed. The WASM adapter instantiates the shared server with En.Engine, Lk.Patch, Made, Made.put and Server.step. The same n, server state and first request reach a session that ends at zero, otherwise steps once and consumes one turn. Halt still asks once then ends. Do still continues with the next server. See main below for the additional Lean connection required.
+
+OLD src/Session/Server/impl.bend lines 333–334
+def Live.run(n: Nat, sv: Server, q: List<&2, Word(8n)>) -> Live:
+  Server.session(~Live, ~(r => k => Do{r, k}), ~End{}, n, sv, q)
+
+NEW src/Session/Server/impl.bend lines 128–129
+def Live.run(n: Nat, sv: Sc.Server<En.Engine, Lk.Patch>, q: List<&2, Word(8n)>) -> Sc.Live:
+  Sc.Live.run(~En.Engine, ~Lk.Patch, ~Made, ~Made.put, ~Server.step, n, sv, q)
+
+New dependency src/Session/Server/core.bend lines 289–292
+def Live.run(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>,
+  ~step: Server<E, P> -> Cmd -> Turn<E, P, M>,
+  n: Nat, sv: Server<E, P>, q: List<&2, Word(8n)>) -> Live:
+  Server.session(~E, ~P, ~M, ~put_m, ~step, ~Live, ~(r => k => Do{r, k}), ~End{}, n, sv, q)
+
+Old dependency src/Session/Server/impl.bend lines 321–326
+def Server.session(~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L, n: Nat, sv: Server, q: List<&2, Word(8n)>) -> L:
+  match n:
+    case 0n:
+      end
+    case 1n+m:
+      Turn.session(~L, ~ask, ~end, Server.step(sv, Cmd.read(q)), next => r => Server.session(~L, ~ask, ~end, m, next, r))
+
+New dependency src/Session/Server/impl.bend lines 125–126
+def Server.session(~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L, n: Nat, sv: Sc.Server<En.Engine, Lk.Patch>, q: List<&2, Word(8n)>) -> L:
+  Sc.Server.session(~En.Engine, ~Lk.Patch, ~Made, ~Made.put, ~Server.step, ~L, ~ask, ~end, n, sv, q)
+
+New dependency src/Session/Server/core.bend lines 275–283
+def Server.session(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>,
+  ~step: Server<E, P> -> Cmd -> Turn<E, P, M>,
+  ~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L,
+  n: Nat, sv: Server<E, P>, q: List<&2, Word(8n)>) -> L:
+  match n:
+    case 0n:
+      end
+    case 1n+m:
+      Turn.session(~E, ~P, ~M, ~put_m, ~L, ~ask, ~end, step(sv, Cmd.read(q)), next => r => Server.session(~E, ~P, ~M, ~put_m, ~step, ~L, ~ask, ~end, m, next, r))
+
+Old dependency src/Session/Server/impl.bend lines 313–318
+def Turn.session(~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L, t: Turn, go: Server -> List<&2, Word(8n)> -> L) -> L:
+  match t:
+    case Turn.halt{r}:
+      ask(Reply.put(r), q => end)
+    case Turn.do{r, sv}:
+      ask(Reply.put(r), go(sv))
+
+New dependency src/Session/Server/core.bend lines 266–273
+def Turn.session(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>,
+  ~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L,
+  t: Turn<E, P, M>, go: Server<E, P> -> List<&2, Word(8n)> -> L) -> L:
+  match t:
+    case Turn.halt{r}:
+      ask(Reply.put(~M, ~put_m, r), q => end)
+    case Turn.do{r, sv}:
+      ask(Reply.put(~M, ~put_m, r), go(sv))
+
+Old dependency src/Session/Server/impl.bend lines 174–193
+def Server.step(sv: Server, c: Cmd) -> Turn:
+  match sv c:
+    case Server{st, rev, ps} Cmd.load{p}:
+      Server.load(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+    case Server{st, rev, ps} Cmd.upsert{p}:
+      Server.upsert(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+    case Server{st, rev, ps} Cmd.remove{k}:
+      Server.changed(En.Engine.edit([Inc.DefDelta.remove{k}], st), rev, ps)
+    case Server{st, rev, ps} Cmd.compile{}:
+      Server.compiled(En.Engine.compile(st), ps, rev)
+    case Server{st, rev, ps} Cmd.next{}:
+      Server.cut(Patches.cut(ps, Reply.room(), Nil{}), st, rev)
+    case Server{+st, rev, ps} Cmd.log{s, k}:
+      Turn.do{Reply.of(En.Engine.log(st, s, k)), Server{st, rev, ps}}
+    case Server{+st, rev, ps} Cmd.work{}:
+      Turn.do{Reply.made{Engine.made(st)}, Server{st, rev, ps}}
+    case Server{_, rev, _} Cmd.halt{}:
+      Turn.halt{Reply.ack{rev}}
+    case sv0 Cmd.bad{}:
+      Turn.do{Reply.no_command{}, sv0}
+
+New dependency src/Session/Server/impl.bend lines 93–102
+def Server.step(sv: Sc.Server<En.Engine, Lk.Patch>, c: Sc.Cmd) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
+  Sc.Server.step(~En.Engine, ~Lk.Patch, ~Made,
+    ~(ds0 => s => En.Engine.load(ds0, s)),
+    ~(es0 => s => En.Engine.edit(es0, s)),
+    ~Compile.turn,
+    ~(s => sd => k => En.Engine.log(s, sd, k)),
+    ~(s => Engine.made(s)),
+    ~Lk.Patch.room,
+    ~Lk.Patch.put,
+    sv, c)
+
+New dependency src/Session/Server/impl.bend lines 90–91
+def Compile.turn(st: En.Engine, ps: List<&2, Lk.Patch>, rev: U32) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
+  Server.compiled(En.Engine.compile(st), ps, rev)
+
+New dependency src/Session/Server/core.bend lines 148–175
+def Server.step(~E: Data, ~P: Data, ~M: Data,
+  ~en_load: List<&2, Bk.Def> -> E -> E,
+  ~en_edit: List<&2, Inc.DefDelta> -> E -> E,
+  ~en_compile: E -> List<&2, P> -> U32 -> Turn<E, P, M>,
+  ~en_log: E -> Nt.Side -> List<&2, Word(8n)> -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>,
+  ~en_made: E -> List<&2, M>,
+  ~room: P -> Nat,
+  ~put: P -> List<&2, Word(8n)> -> List<&2, Word(8n)>,
+  sv: Server<E, P>, c: Cmd) -> Turn<E, P, M>:
+  match sv c:
+    case Server{st, rev, ps} Cmd.load{p}:
+      Server.load(~E, ~P, ~M, ~en_load, Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+    case Server{st, rev, ps} Cmd.upsert{p}:
+      Server.upsert(~E, ~P, ~M, ~en_edit, Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+    case Server{st, rev, ps} Cmd.remove{k}:
+      Server.changed(E, P, M, en_edit([Inc.DefDelta.remove{k}], st), rev, ps)
+    case Server{st, rev, ps} Cmd.compile{}:
+      en_compile(st, ps, rev)
+    case Server{st, rev, ps} Cmd.next{}:
+      Server.cut(~E, ~P, ~M, ~put, Patches.cut(~P, ~room, ps, Reply.room(), Nil{}), st, rev)
+    case Server{+st, rev, ps} Cmd.log{s, k}:
+      Turn.do{Reply.of(M, en_log(st, s, k)), Server{st, rev, ps}}
+    case Server{+st, rev, ps} Cmd.work{}:
+      Turn.do{Reply.made{en_made(st)}, Server{st, rev, ps}}
+    case Server{_, rev, _} Cmd.halt{}:
+      Turn.halt{Reply.ack{rev}}
+    case sv0 Cmd.bad{}:
+      Turn.do{Reply.no_command{}, sv0}
+
+====================================================================================================
+trusted name Mades.put
+GROUP: SAME MEANING
+Changed. The shared fold puts each item before the remaining items. The WASM adapter passes its original Made fields, still side, function count, byte count, choice count and the length-prefixed name. The three counts still use U32.from_nat and the name uses the same Put.lp as Choices.put.
+
+OLD src/Session/Server/impl.bend lines 276–282
+def Mades.put(ms: List<&2, Made>) -> List<&2, Word(8n)>:
+  match ms:
+    case Nil{}:
+      Nil{}
+    case Con{Made{s, +k, n, size, cs}, rest}:
+      Put(Side.byte(s), Put.number(U32.from_nat(n), Put.number(U32.from_nat(size), Put.number(U32.from_nat(cs),
+        Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Mades.put(rest)))))))
+
+NEW src/Session/Server/impl.bend lines 116–117
+def Mades.put(ms: List<&2, Made>) -> List<&2, Word(8n)>:
+  Sc.Mades.put(~Made, ~Made.put, ms)
+
+New dependency src/Session/Server/core.bend lines 235–240
+def Mades.put(~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>, ms: List<&2, M>) -> List<&2, Word(8n)>:
+  match ms:
+    case Nil{}:
+      Nil{}
+    case Con{m, rest}:
+      put_m(m, Mades.put(~M, ~put_m, rest))
+
+New dependency src/Session/Server/impl.bend lines 40–43
+def Made.put(m: Made, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match m:
+    case Made{s, k, n, size, cs}:
+      Sc.Made.put.fields(s, k, n, size, cs, r)
+
+New dependency src/Session/Server/core.bend lines 227–228
+def Made.put.fields(s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Wi.Put(Side.byte(s), Wi.Put.u32(U32.from_nat(n), Wi.Put.u32(U32.from_nat(size), Wi.Put.u32(U32.from_nat(cs), Wi.Put.lp(k, r)))))
+
+====================================================================================================
+trusted name Put
+GROUP: NAMES OR PLACES
+Moved unchanged. It still adds the low byte before the existing list.
+
+OLD src/Session/Server/impl.bend lines 244–245
+NEW src/Shared/wire.bend lines 12–13
+def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Con{Sd.Byte.from_u32(b), r}
+
+====================================================================================================
+trusted name Put.number
+GROUP: NAMES OR PLACES
+Moved and renamed to Put.u32. The body still puts the bytes of x shifted by 0, 8, 16 and 24 bits, in that order.
+
+OLD src/Session/Server/impl.bend lines 247–248
+def Put.number(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put(x, Put(U32.shrn(x, 8n), Put(U32.shrn(x, 16n), Put(U32.shrn(x, 24n), r))))
+
+NEW src/Shared/wire.bend lines 15–16
+def Put.u32(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put(x, Put(U32.shrn(x, 8n), Put(U32.shrn(x, 16n), Put(U32.shrn(x, 24n), r))))
+
+====================================================================================================
+trusted name Reply
+GROUP: SAME MEANING
+Changed. The new erased M parameter is the original WASM Made type at this use. Only the made payload varies, and with that substitution all eight cases have the original payloads and order.
+
+OLD src/Session/Server/impl.bend lines 78–93
+type Reply is Data:
+  # the book is changed; rev: how many times so far
+  Reply.ack{rev: U32}
+  # the last part of a module, and one that has others after it
+  Reply.module{p: List<&2, Word(8n)>}
+  Reply.part{p: List<&2, Word(8n)>}
+  # the calls that it put code in place of or left, in their order; None{}: it left
+  # the plain code
+  Reply.log{cs: Maybe<&2, List<&2, Dr.Choice>>}
+  # the sides that the last compile made, the first one first
+  Reply.made{ms: List<&2, Made>}
+  # the program at hand has no such functions, or was not compiled
+  Reply.unknown{}
+  # there is no book in the bytes of the command
+  Reply.no_book{}
+  Reply.no_command{}
+
+NEW src/Session/Server/core.bend lines 65–73
+type Reply<-M: Data> is Data:
+  Reply.ack{rev: U32}
+  Reply.module{p: List<&2, Word(8n)>}
+  Reply.part{p: List<&2, Word(8n)>}
+  Reply.log{cs: Maybe<&2, List<&2, Dr.Choice>>}
+  Reply.made{ms: List<&2, M>}
+  Reply.unknown{}
+  Reply.no_book{}
+  Reply.no_command{}
+
+Old dependency src/Session/Server/impl.bend lines 75–76
+type Made is Data:
+  Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
+
+New dependency src/Session/Server/impl.bend lines 37–38
+type Made is Data:
+  Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
+
+====================================================================================================
+trusted name Reply.arms
+GROUP: SAME MEANING
+Generated from Reply. Its moved declaration has the additional erased parameter M. Substitute the unchanged WASM Made for M to recover the same eight alternatives and their fields.
+
+OLD generator in src/Session/Server/impl.bend lines 78–93
+NEW generator in src/Session/Server/core.bend lines 65–73
+Exact old and new source under Reply above.
+
+====================================================================================================
+trusted name Reply.put
+GROUP: SAME MEANING
+Changed. The WASM wrapper passes Made.put to the shared writer. Tags stay 65, 77, 84, 71, 80, 87, 78, 66 and 69. The data following each tag retain the same order and encoding, including distinct Some and None log replies.
+
+OLD src/Session/Server/impl.bend lines 284–303
+def Reply.put(r: Reply) -> List<&2, Word(8n)>:
+  match r:
+    case Reply.ack{rev}:
+      Put(65, Put.number(rev, Nil{}))
+    case Reply.module{p}:
+      Put(77, p)
+    case Reply.part{p}:
+      Put(84, p)
+    case Reply.log{Some{cs}}:
+      Put(71, Choices.put(cs))
+    case Reply.log{None{}}:
+      Put(80, Nil{})
+    case Reply.made{ms}:
+      Put(87, Mades.put(ms))
+    case Reply.unknown{}:
+      Put(78, Nil{})
+    case Reply.no_book{}:
+      Put(66, Nil{})
+    case Reply.no_command{}:
+      Put(69, Nil{})
+
+NEW src/Session/Server/impl.bend lines 119–120
+def Reply.put(r: Sc.Reply<Made>) -> List<&2, Word(8n)>:
+  Sc.Reply.put(~Made, ~Made.put, r)
+
+New dependency src/Session/Server/core.bend lines 242–261
+def Reply.put(~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>, r: Reply<M>) -> List<&2, Word(8n)>:
+  match r:
+    case Reply.ack{rev}:
+      Wi.Put(65, Wi.Put.u32(rev, Nil{}))
+    case Reply.module{p}:
+      Wi.Put(77, p)
+    case Reply.part{p}:
+      Wi.Put(84, p)
+    case Reply.log{Some{cs}}:
+      Wi.Put(71, Choices.put(cs))
+    case Reply.log{None{}}:
+      Wi.Put(80, Nil{})
+    case Reply.made{ms}:
+      Wi.Put(87, Mades.put(~M, ~put_m, ms))
+    case Reply.unknown{}:
+      Wi.Put(78, Nil{})
+    case Reply.no_book{}:
+      Wi.Put(66, Nil{})
+    case Reply.no_command{}:
+      Wi.Put(69, Nil{})
+
+====================================================================================================
+trusted name Side.byte
+GROUP: NAMES OR PLACES
+Moved unchanged. The old entry forwards to it. Call is 99, value is 118 and tree is 116.
+
+OLD src/Session/Server/impl.bend lines 265–272
+NEW src/Session/Server/core.bend lines 218–225
+def Side.byte(s: Nt.Side) -> U32:
+  match s:
+    case Nt.Side.call{}:
+      99
+    case Nt.Side.value{}:
+      118
+    case Nt.Side.tree{}:
+      116
+
+New dependency src/Session/Server/impl.bend lines 113–114
+def Side.byte(s: Nt.Side) -> U32:
+  Sc.Side.byte(s)
+
+====================================================================================================
+trusted name Side.read
+GROUP: NAMES OR PLACES
+Moved unchanged. True still gives value and False still gives call.
+
+OLD src/Session/Server/impl.bend lines 206–211
+NEW src/Session/Server/core.bend lines 180–185
+def Side.read(is_value: Bool) -> Nt.Side:
+  match is_value:
+    case True{}:
+      Nt.Side.value{}
+    case False{}:
+      Nt.Side.call{}
+
+SERVER SPECIFICATION
+
+====================================================================================================
+trusted name Cmd.book
+GROUP: NAMES OR PLACES
+Changed qualifier from Sv to Sc for the same Cmd. Load, upsert and remove take the same inputs and all other commands leave ds alone.
+
+OLD src/Session/Server/spec.bend lines 56–65
+def Cmd.book(c: Sv.Cmd, ds: Book()) -> Book():
+  match c:
+    case Sv.Cmd.load{p}:
+      Book.loaded(Bk.Book.read(p), ds)
+    case Sv.Cmd.upsert{p}:
+      Book.upserted(Bk.Book.read(p), ds)
+    case Sv.Cmd.remove{k}:
+      Inc.Book.apply_deltas(ds, [Inc.DefDelta.remove{k}])
+    case _:
+      ds
+
+NEW src/Session/Server/spec.bend lines 58–67
+def Cmd.book(c: Sc.Cmd, ds: Book()) -> Book():
+  match c:
+    case Sc.Cmd.load{p}:
+      Book.loaded(Bk.Book.read(p), ds)
+    case Sc.Cmd.upsert{p}:
+      Book.upserted(Bk.Book.read(p), ds)
+    case Sc.Cmd.remove{k}:
+      Inc.Book.apply_deltas(ds, [Inc.DefDelta.remove{k}])
+    case _:
+      ds
+
+====================================================================================================
+trusted name Cmd.is_compile
+GROUP: NAMES OR PLACES
+Changed qualifier only. Exactly the compile case is True.
+
+OLD src/Session/Server/spec.bend lines 75–80
+def Cmd.is_compile(c: Sv.Cmd) -> Bool:
+  match c:
+    case Sv.Cmd.compile{}:
+      True{}
+    case _:
+      False{}
+
+NEW src/Session/Server/spec.bend lines 77–82
+def Cmd.is_compile(c: Sc.Cmd) -> Bool:
+  match c:
+    case Sc.Cmd.compile{}:
+      True{}
+    case _:
+      False{}
+
+====================================================================================================
+trusted name Cmd.is_halt
+GROUP: NAMES OR PLACES
+Changed qualifier only. Exactly the halt case is True.
+
+OLD src/Session/Server/spec.bend lines 215–220
+def Cmd.is_halt(c: Sv.Cmd) -> Bool:
+  match c:
+    case Sv.Cmd.halt{}:
+      True{}
+    case _:
+      False{}
+
+NEW src/Session/Server/spec.bend lines 217–222
+def Cmd.is_halt(c: Sc.Cmd) -> Bool:
+  match c:
+    case Sc.Cmd.halt{}:
+      True{}
+    case _:
+      False{}
+
+====================================================================================================
+trusted name Cmd.is_quiet
+GROUP: NAMES OR PLACES
+Changed qualifier only. Exactly next and log are True.
+
+OLD src/Session/Server/spec.bend lines 289–296
+def Cmd.is_quiet(c: Sv.Cmd) -> Bool:
+  match c:
+    case Sv.Cmd.next{}:
+      True{}
+    case Sv.Cmd.log{_, _}:
+      True{}
+    case _:
+      False{}
+
+NEW src/Session/Server/spec.bend lines 291–298
+def Cmd.is_quiet(c: Sc.Cmd) -> Bool:
+  match c:
+    case Sc.Cmd.next{}:
+      True{}
+    case Sc.Cmd.log{_, _}:
+      True{}
+    case _:
+      False{}
+
+====================================================================================================
+trusted name Live.replies
+GROUP: NAMES OR PLACES
+Changed qualifier only. The four request and session cases give the same replies, including the empty placeholders after End and the final reply with no further request.
+
+OLD src/Session/Server/spec.bend lines 105–114
+def Live.replies(qs: List<&2, Bytes()>, l: Sv.Live) -> List<&2, Bytes()>:
+  match qs l:
+    case Con{q, rest} Sv.Do{r, k}:
+      Con{r, Live.replies(rest, k(q))}
+    case Con{_, rest} Sv.End{}:
+      Con{Nil{}, Live.replies(rest, Sv.End{})}
+    case Nil{} Sv.Do{r, _}:
+      [r]
+    case Nil{} Sv.End{}:
+      [Nil{}]
+
+NEW src/Session/Server/spec.bend lines 107–116
+def Live.replies(qs: List<&2, Bytes()>, l: Sc.Live) -> List<&2, Bytes()>:
+  match qs l:
+    case Con{q, rest} Sc.Do{r, k}:
+      Con{r, Live.replies(rest, k(q))}
+    case Con{_, rest} Sc.End{}:
+      Con{Nil{}, Live.replies(rest, Sc.End{})}
+    case Nil{} Sc.Do{r, _}:
+      [r]
+    case Nil{} Sc.End{}:
+      [Nil{}]
+
+====================================================================================================
+trusted name Program.has
+GROUP: SAME MEANING
+Changed. The shared walk is instantiated with the WASM object type, Book.get and Obj.homes. That last function is exactly the old Ob.Obj.homes with Nil as tail. Definitions, runtime roots, start functions, state and bound of one plus three rounds per definition are unchanged.
+
+OLD src/Session/Server/spec.bend lines 266–267
+def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  Walk.has(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
+
+NEW src/Session/Server/spec.bend lines 268–269
+def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  Walk.has(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 116–117
+def Program.walk(~S: Data, ~get: S -> Nt.Home -> Got<S>, ds: Nm.Trie<Bk.Def>, ss: List<&2, Nt.Home>, st: S) -> Walk<S>:
+  Walk.go(~S, ~get, 1n+Nat.mul(3n, Bui.Trie.size(Bk.Def, ds, 0n)), Walk{Bui.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Seen), 0n, Nil{}, st})
+
+New dependency src/Targets/shared/walk.bend lines 119–120
+def Program.walk(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, ~get: S -> Nt.Home -> Got<S, O>, ds: Nm.Trie<Bk.Def>, ss: List<&2, Nt.Home>, st: S) -> Walk<S, O>:
+  Walk.go(~S, ~O, ~homes, ~get, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), Walk{Bd.Homes.wants(ss, None{}, Nil{}), Hm.Homes.none(Seen<O>), 0n, Nil{}, st})
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 81–86
+def Walk.got(~S: Data, g: Got<S>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Bui.Want>, hs: Lk.Homes<Seen>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S>:
+  match g:
+    case Got{Some{Out{+ob, _, _}}, st}:
+      Walk{Bui.Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, ns), Lk.Homes.set(Seen, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
+    case Got{None{}, st}:
+      Walk{ns, hs, k, ts, st}
+
+New dependency src/Targets/shared/walk.bend lines 84–89
+def Walk.got(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, g: Got<S, O>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Bd.Want>, hs: Hm.Homes<Seen<O>>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S, O>:
+  match g:
+    case Got{Some{Out{+ob, _, _}}, st}:
+      Walk{Bd.Homes.wants(homes(ob), Some{h}, ns), Hm.Homes.set(Seen<O>, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
+    case Got{None{}, st}:
+      Walk{ns, hs, k, ts, st}
+
+New dependency src/Targets/Wasm/Build/impl.bend lines 22–23
+def Obj.homes(o: Ob.Obj) -> List<&2, Nt.Home>:
+  Ob.Obj.homes(o, Nil{})
+
+New dependency src/Targets/Wasm/Build/impl.bend lines 32–33
+def Book.get(b: Bui.Book, h: Nt.Home) -> Wk.Got<Bui.Book, Ob.Obj>:
+  Wk.Book.get(~Ob.Obj, ~Ob.Obj.of, b, h)
+
+====================================================================================================
+trusted name Tells
+GROUP: SAME MEANING
+Changed. A known definition still needs a name lookup, a permutation of its choices, exact replay at zero fuel and the serialized log. The alternative still requires both the unknown reply and absence of the requested home. Only the projections on Wk.Out at Ob.Obj and the qualifier of the reply constructors change.
+
+OLD src/Session/Server/spec.bend lines 311–317
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Bui.Out.log(Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sv.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+
+NEW src/Session/Server/spec.bend lines 313–319
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sc.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+
+====================================================================================================
+trusted name Walk.has
+GROUP: SAME MEANING
+Changed. Use the shared Walk and Seen at Ob.Obj. The test still reads the same homes field of the walk and tests whether lookup returns Some.
+
+OLD src/Session/Server/spec.bend lines 259–262
+def Walk.has(w: Bui.Walk<Bd.Book>, h: Nt.Home) -> Bool:
+  match w:
+    case Bui.Walk{_, hs, _, _, _}:
+      Bui.Homes.has(Bui.Seen, h, hs)
+
+NEW src/Session/Server/spec.bend lines 261–264
+def Walk.has(w: Wk.Walk<Bd.Book, Ob.Obj>, h: Nt.Home) -> Bool:
+  match w:
+    case Wk.Walk{_, hs, _, _, _}:
+      Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs)
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 88–89
+def Homes.has(-V: Data, h: Nt.Home, hs: Lk.Homes<V>) -> Bool:
+  Maybe.is_some(&2, V, Lk.Homes.get(V, h, hs))
+
+New dependency src/Targets/shared/walk.bend lines 91–92
+def Homes.has(-V: Data, h: Nt.Home, hs: Hm.Homes<V>) -> Bool:
+  Maybe.is_some(&2, V, Hm.Homes.get(V, h, hs))
+
+====================================================================================================
+trusted name an_untouched_group_is_not_optimized_again
+GROUP: SAME MEANING
+Changed one constructor qualifier. Sc.Reply.made is instantiated with the same Sv.Made. All quantified inputs and hypotheses remain, including no halt, separation and preservation. The W reply still has to be exactly the encoding of the witness ms and Work.is_new still rejects a reported previously reached home in the kept group. This law covers the report. It does not independently count work hidden by a false report.
+
+OLD src/Session/Server/spec.bend lines 419–431
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sv.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+NEW src/Session/Server/spec.bend lines 421–433
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+Old dependency src/Session/Server/spec.bend lines 407–412
+def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sv.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
+
+New dependency src/Session/Server/spec.bend lines 409–414
+def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sv.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
+
+SERVER PROGRAM
+
+====================================================================================================
+trusted name main
+GROUP: SAME MEANING
+Same place and same body. The only file change is the path of the compiler import. Compiler.fuel remains 1000n. The local Live, Do and End, turn count, opening state and session call are unchanged. The Lean name comparison needs the moved Do and a session specialization that agrees with Live.run.
+
+OLD src/server.bend line 10
+import ./Compiler/Wasm/impl.bend as C
+NEW src/server.bend line 10
+import ./Targets/Wasm/impl.bend as C
+
+OLD src/server.bend lines 20–21
+NEW src/server.bend lines 20–21
+def main(i: List<&2, Word(8n)>) -> Live:
+  Sv.Server.session(~Live, ~(r => k => Do{r, k}), ~End{}, U32.to_nat(4294967295), Sv.Server.open(Bd.Own{}, C.Compiler.fuel()), i)
+
+Old dependency src/server.bend lines 16–18
+type Live is Type:
+  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
+  End{}
+
+New dependency src/server.bend lines 16–18
+type Live is Type:
+  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
+  End{}
+
+Old dependency src/Compiler/Wasm/impl.bend lines 10–11
+def Compiler.fuel() -> Nat:
+  1000n
+
+New dependency src/Targets/Wasm/impl.bend lines 10–11
+def Compiler.fuel() -> Nat:
+  1000n
+
+Old dependency src/Session/Server/impl.bend lines 105–106
+def Server.open(o: Bd.Own, n: Nat) -> Server:
+  Server{En.Engine.open(Bui.Own.runtime(o), n), 0, Nil{}}
+
+New dependency src/Session/Server/impl.bend lines 67–68
+def Server.open(o: Bd.Own, n: Nat) -> Sc.Server<En.Engine, Lk.Patch>:
+  Sc.Server.open(En.Engine, Lk.Patch, En.Engine.open(Bui.Own.runtime(o), n))
+
+New dependency src/Session/Server/core.bend lines 83–84
+def Server.open(-E: Data, -P: Data, st: E) -> Server<E, P>:
+  Server{st, 0, Nil{}}
+
+Remaining checks for track 4
+
+Server.Names.wrong in src/Joining/Server.lean lines 92–93 can append ["main"] for a failed mapping.
+At 13a69a21 it requires the old Session_2f_Server_2f_impl_3a_Do. The type of Do in the laws is now in
+Session/Server/core. Lines 123, 166, 331, 349, 362, 370 and 539 refer to the prior session specialization or
+the prior Do. The CI line alone does not identify which comparison emitted main. Check both the actual main
+term and the mapping. Keep the full equalities of name, type, value and opacity, the ban on references to
+main and both swap checks. Follow the path through Sv.Server.session for the program and Sv.Live.run for
+the laws to the same Sc.Server.session with the same arguments. In particular, renaming Do alone does not
+establish this connection.
+
+At 13a69a21 src/Joining/generate.ts still lists the old server definitions in impl. When terms move into
+new helpers, comparing only a forwarding call no longer fixes what that call does. The trusted definitions
+must keep the content of the old ones, including the specialized shared branches for the wire, session and
+Bytes.build. Verify the resulting names against the emitted main and server books. The three generated .arms
+terms must come from that emission, including the erased parameter of Reply. The source comparison cannot
+supply the exact new generated Lean text.
+
+
+Track 2a and 3b-parts, NEW against main 44b0df73
+Old line absent. There is no a_fork_needs_both_calls in main.
+New text from c1291aaa src/Compiler/Native/calls.bend
+# LAW: both calls of a fork are needed, the second one does not depend on the first, and with their values the program
+# goes on as when one call ran after the other. b: found with the values vs and h, of which those at hs are holes.
+# Then for all real values ws and x: the program comes to b with them. Only when a value for a hole is no term
+# can it be wrong before, as it is without a fork
+law a_fork_needs_both_calls:
+  for +bs: List<&2, Fl.Block>
+  for +k: Nat
+  for +hs: Holes()
+  for +f: Nt.Fn
+  for +vs: Fl.Val
+  for +h: Fl.Val
+  for +b: Beside
+  for found: {Frame.beside(k, bs, hs, Fl.Frame{f, vs}, h) == Some{b} : Maybe<&2, Beside>}
+  Beside.is_one(bs, b) &
+    (@+ws: Fl.Val -> @+x: Fl.Val -> Alike(hs, Fl.Val.con{h, vs}, Fl.Val.con{x, ws}) ->
+      Either<Frame.is_wrong(bs, hs, Fl.Frame{f, ws}, x), Beside.comes(k, bs, hs, b, Fl.Frame{f, ws}, x)>)
+
+The supervisor approved this generalization of the intermediate branch law. It covers frame pushes whose continuation reaches an independent call, including saved branches and further calls in a chain. The first call supplies the missing value at level zero. Beside.is_one establishes independence. Beside.comes includes Beside.is_needed, which connects the actual result and continuation to sequential execution. Frame.is_wrong accounts for an invalid value supplied at a hole and gives no extra outcome to a valid run. No previous main law, bound or case is removed. Pending frozen line audit and final hash.
+
+Track 3b-parts, NEW against main 44b0df73
+Old line absent. Main has no an_offer_is_enough.
+New text from 2fe5ec96 src/Targets/Pair/partner.bend
+
+# LAW: the values of an offer are enough. The other machine comes to the same call r, and for all real values of the
+# frame the program needs r: it comes to it, and goes on with the value that r gives. Only when a value for a hole of the
+# place is no term can the program be wrong before, as it is without a fork
+law an_offer_is_enough:
+  for +bs: List<&2, Fl.Block>
+  for +path: Path
+  for +i: T.Bytes()
+  for +rs: List<&2, T.Bytes()>
+  for +k: Nat
+  for +f: Nt.Fn
+  for +vs: Fl.Val
+  for +hs: Nc.Holes()
+  for +b: Nc.Beside
+  for +t: Offer
+  for place: {Path.fork(bs, path, i, rs) == Some{Place{Fl.Frame{f, vs}, hs}} : Maybe<&2, Place>}
+  for found: {Place.beside(k, bs, Place{Fl.Frame{f, vs}, hs}) == Some{b} : Maybe<&2, Nc.Beside>}
+  for offered: {Place.offer(k, bs, Place{Fl.Frame{f, vs}, hs}) == Some{t} : Maybe<&2, Offer>}
+  Sigma<Nc.Beside, r => {Offer.beside(k, bs, t) == Some{r} : Maybe<&2, Nc.Beside>} & Offer.is_like(b, r) & Nc.Beside.is_one(bs, r) &
+    (@+ws: Fl.Val -> @+x: Fl.Val -> Nc.Alike(hs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{x, ws}) ->
+      Either<Nc.Frame.is_wrong(bs, hs, Fl.Frame{f, ws}, x), Nc.Beside.comes(1n+k, bs, Offer.gaps(t), r, Fl.Frame{f, ws}, x)>)>
+
+The offer supplies enough saved values to reconstruct an independent call on the receiver. The witness must match the call found at this particular place, and all completions of the holes must either expose an invalid term there or continue through that call. The witness cannot be an empty or unrelated offer. This adds a condition for an actual fork and removes no earlier case. Supervisor approved the text at 14:54. Pending frozen line audit and final hash.
+
+Q36  Wasm/Model/impl.bend, compared with 932d709e. Proposed in merge/3b-plain.
+The old entry points keep their types and outcomes. The observer receives the frame, store, stack and the real result of Ex.Wasm.step. The ordinary observer always continues with that same result and clears its unused flag. No new fuel step, stack permission or end. A role can instead reject a forbidden write. The extra checks on held regions are model-only. The equality proof against the old recursion is pending.
+====================================================================================================
+trusted name Program.gives.of
+GROUP: SAME MEANING
+WHY: Session.gives.of at rs = [] and ns = [n]: Some{halt{[], out}} where it was Some{out}; the same parse and the same count of steps.
+OLD (44b0df73) src/Program/impl.bend:171
+def Program.gives.of(r: Maybe<List<&2, Bk.Def>>, i: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case None{}:
+      None{}
+    case Some{+ds}:
+      Program.result(ds, El.Eval.steps(n, ds, Program.start(i)))
+NEW src/Session/impl.bend:131
+def Session.gives.of(
+  r: Maybe<List<&2, Bk.Def>>,
+  ns: List<&2, Nat>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>
+) -> Maybe<&2, Session.Trace>:
+  match r ns:
+    case Some{+ds} Con{n0, ns2}:
+      Session.gives.turn(ds, rs, Session.step_of(ds, El.Eval.steps(n0, ds, Pg.Program.start(i))), ns2)
+    case _ _:
+      None{}
+====================================================================================================
+trusted name Program.gives
+GROUP: SAME MEANING
+WHY: As Program.gives.of.
+OLD (44b0df73) src/Program/impl.bend:181
+def Program.gives(p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
+  Program.gives.of(Bk.Book.read(p), i, n)
+NEW src/Session/impl.bend:145
+def Session.gives(
+  p: List<&2, Word(8n)>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>,
+  ns: List<&2, Nat>
+) -> Maybe<&2, Session.Trace>:
+  Session.gives.of(Bk.Book.read(p), ns, i, rs)
+====================================================================================================
+trusted name Program.largest.of
+GROUP: SAME MEANING
+WHY: Session.largest.of. After the turn a session with no replies adds nothing (0), and the largest of x and 0 is x.
+OLD (44b0df73) src/Program/impl.bend:242
+def Program.largest.of(r: Maybe<List<&2, Bk.Def>>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
+  match r:
+    case None{}:
+      0n
+    case Some{ds}:
+      Program.largest.go(n, ds, Program.start(i))
+NEW src/Session/impl.bend:174
+def Session.largest.of(
+  r: Maybe<List<&2, Bk.Def>>,
+  ns: List<&2, Nat>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>
+) -> Nat:
+  match r ns:
+    case Some{+ds} Con{+n0, ns2}:
+      +t0 = Pg.Program.start(i)
+      Nat.max(Pg.Program.largest.go(n0, ds, t0),
+        Session.largest.turn(ds, rs, Session.step_of(ds, El.Eval.steps(n0, ds, t0)), ns2))
+    case _ _:
+      0n
+====================================================================================================
+trusted name Program.largest
+GROUP: SAME MEANING
+WHY: As Program.largest.of.
+OLD (44b0df73) src/Program/impl.bend:251
+def Program.largest(p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
+  Program.largest.of(Bk.Book.read(p), i, n)
+NEW src/Session/impl.bend:189
+def Session.largest(
+  p: List<&2, Word(8n)>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>,
+  ns: List<&2, Nat>
+) -> Nat:
+  Session.largest.of(Bk.Book.read(p), ns, i, rs)
+====================================================================================================
+trusted name Program.need
+GROUP: SAME MEANING
+WHY: Session.need: the same formula over the same largest size.
+OLD (44b0df73) src/Program/impl.bend:341
+def Program.need(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
+  Nat.add(Nat.mul(64n, Nat.add(Program.size(p), Program.largest(p, i, n))), 16777216n)
+NEW src/Session/impl.bend:198
+def Session.need(
+  +p: List<&2, Word(8n)>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>,
+  ns: List<&2, Nat>
+) -> Nat:
+  Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size(p), Session.largest(p, i, rs, ns))), 16777216n)
+
+PART 3. EACH DEF OF THE MACHINE MODELS THAT IS NOT WORD FOR WORD MAIN'S
+Float.Real.integral (src/Shared/num/float.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.Real.integral
+OLD
+def Float.Real.integral(d: Float.Dir, +w: Nat, x: Float.Real<w>) -> Float.Real<w>:
+  match x:
+    case Float.Real{+s, +g, +q}:
+      Bool.pick(Float.Real<w>, U32.is_ge(q, Float.offset()), Float.Real{s, g, q},
+        Float.Real.integral.of(d, w, s,
+          Float.shr_jam(U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(2n+w))), 2n+w,
+            WCon{False{}, WCon{False{}, g}})))
+NEW
+def Float.Real.integral(d: Float.Dir, +w: Nat, x: Float.Real<w>) -> Float.Real<w>:
+  match x:
+    case Float.Real{+s, +g, +q}:
+      Float.normalize.if(w, U32.is_ge(q, Float.offset()), Float.Real{s, g, q},
+        _ => Float.Real.integral.of(d, w, s,
+          Float.shr_jam(U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(2n+w))), 2n+w,
+            WCon{False{}, WCon{False{}, g}})))
+Float.convert_s (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.convert_s
+OLD
+def Float.convert_s(+m: Nat, +e: Nat, +n: Nat, +i: Word(n)) -> Word(Float.width(m, e)):
+  Float.round(m, e, n, Float.Real{Sd.Word.msb(n, i),
+    Bool.pick(Word(n), Sd.Word.msb(n, i), Word.sub(n, Word.zero(n), i), i), Float.offset()})
+NEW
+def Float.convert_s(+m: Nat, +e: Nat, +n: Nat, +i: Word(n)) -> Word(Float.width(m, e)):
+  +s = Sd.Word.msb(n, i)
+  Float.round(m, e, n, Float.Real{s,
+    Ct.Pick.lazy(Word(n), s, u => Word.sub(n, Word.zero(n), i), u => i), Float.offset()})
+Float.minmax (src/Shared/num/float.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.minmax
+OLD
+def Float.minmax(
+  +m: Nat, +e: Nat, max: Bool, o: Maybe<&2, Cmp>, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))
+) -> Float.Out<Float.width(m, e)>:
+  match o:
+    case None{}:
+      Float.Out.nan{Float.Class.is_arithmetic(Nat.add(m, 1n), Float.classify(m, e, a))
+        || Float.Class.is_arithmetic(Nat.add(m, 1n), Float.classify(m, e, b))}
+    case Some{LT{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, b, a)}
+    case Some{GT{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, a, b)}
+    case Some{EQ{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), Bool.xor(max, Sd.Word.msb(Float.width(m, e), a)), a, b)}
+NEW
+def Float.minmax(
+  +m: Nat, +e: Nat, max: Bool, o: Maybe<&2, Cmp>, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))
+) -> Float.Out<Float.width(m, e)>:
+  match o:
+    case None{}:
+      +w = Nat.add(m, 1n)
+      Float.Out.nan{Ct.Or.then(Float.Class.is_arithmetic(w, Float.classify(m, e, a)),
+        u => Float.Class.is_arithmetic(w, Float.classify(m, e, b)))}
+    case Some{LT{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, b, a)}
+    case Some{GT{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, a, b)}
+    case Some{EQ{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), Bool.xor(max, Sd.Word.msb(Float.width(m, e), a)), a, b)}
+Float.order (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.order
+OLD
+def Float.order(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Maybe<&2, Cmp>:
+  Bool.pick(Maybe<&2, Cmp>,
+    Float.Class.is_nan(Nat.add(m, 1n), Float.classify(m, e, a)) || Float.Class.is_nan(Nat.add(m, 1n), Float.classify(m, e, b)),
+    None{}, Some{Float.order.of(m, e, Float.unpack(m, e, a), Float.unpack(m, e, b))})
+NEW
+def Float.order(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Maybe<&2, Cmp>:
+  +w = Nat.add(m, 1n)
+  Ct.If(~Maybe<&2, Cmp>,
+    Ct.Or.then(Float.Class.is_nan(w, Float.classify(m, e, a)), u => Float.Class.is_nan(w, Float.classify(m, e, b))),
+    u => None{}, u => Some{Float.order.of(m, e, Float.unpack(m, e, a), Float.unpack(m, e, b))})
+Float.order.of (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.order.of
+OLD
+def Float.order.of(+m: Nat, +e: Nat, a: Bool & Word(Nat.add(m, e)), b: Bool & Word(Nat.add(m, e))) -> Cmp:
+  match a b:
+    case Tuple{False{}, ma} Tuple{False{}, mb}:
+      Word.cmp(Nat.add(m, e), ma, mb)
+    case Tuple{True{}, ma} Tuple{True{}, mb}:
+      Word.cmp(Nat.add(m, e), mb, ma)
+    case Tuple{False{}, ma} Tuple{True{}, mb}:
+      Bool.pick(Cmp, Sd.Word.is_zero(Nat.add(m, e), ma) && Sd.Word.is_zero(Nat.add(m, e), mb), EQ{}, GT{})
+    case Tuple{True{}, ma} Tuple{False{}, mb}:
+      Bool.pick(Cmp, Sd.Word.is_zero(Nat.add(m, e), ma) && Sd.Word.is_zero(Nat.add(m, e), mb), EQ{}, LT{})
+NEW
+def Float.order.of(+m: Nat, +e: Nat, a: Bool & Word(Nat.add(m, e)), b: Bool & Word(Nat.add(m, e))) -> Cmp:
+  match a b:
+    case Tuple{False{}, ma} Tuple{False{}, mb}:
+      Word.cmp(Nat.add(m, e), ma, mb)
+    case Tuple{True{}, ma} Tuple{True{}, mb}:
+      Word.cmp(Nat.add(m, e), mb, ma)
+    case Tuple{False{}, ma} Tuple{True{}, mb}:
+      Bool.pick(Cmp, Ct.And.then(Sd.Word.is_zero(Nat.add(m, e), ma), u => Sd.Word.is_zero(Nat.add(m, e), mb)), EQ{}, GT{})
+    case Tuple{True{}, ma} Tuple{False{}, mb}:
+      Bool.pick(Cmp, Ct.And.then(Sd.Word.is_zero(Nat.add(m, e), ma), u => Sd.Word.is_zero(Nat.add(m, e), mb)), EQ{}, LT{})
+Float.sum.of (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.sum.of
+OLD
+def Float.sum.of(+n: Nat, x: Float.Real<n>, y: Float.Real<n>) -> Float.Real<1n+n>:
+  match x y:
+    case Float.Real{+sa, +ga, +qa} Float.Real{+sb, +gb, +qb}:
+      Bool.pick(Float.Real<1n+n>, U32.is_ge(qa, qb),
+        Float.sum.align(n, sa, ga, qa, sb, gb, qb), Float.sum.align(n, sb, gb, qb, sa, ga, qa))
+NEW
+def Float.sum.of(+n: Nat, x: Float.Real<n>, y: Float.Real<n>) -> Float.Real<1n+n>:
+  match x y:
+    case Float.Real{sa, ga, +qa} Float.Real{sb, gb, +qb}:
+      Float.sum.order(U32.is_ge(qa, qb), n, sa, ga, qa, sb, gb, qb)
+Float.to_int.num (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.to_int.num
+OLD
+def Float.to_int.num(+n: Nat, +w: Nat, s: Bool, +g: Word(w), +q: U32) -> Float.Int<n>:
+  Float.to_int.fit(n, w, s, Sd.Word.split(n, w, Bool.pick(Word(Nat.add(n, w)), U32.is_ge(q, Float.offset()),
+      Sd.Word.shl_by(Nat.add(n, w), U32.to_nat(U32.min(U32.sub(q, Float.offset()), U32.from_nat(n))), Sd.Word.resize(w, Nat.add(n, w), g)),
+      Sd.Word.resize(w, Nat.add(n, w), Sd.Word.shr_by(w, U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(w))), g)))))
+NEW
+def Float.to_int.num(+n: Nat, +w: Nat, s: Bool, +g: Word(w), +q: U32) -> Float.Int<n>:
+  +nw = Nat.add(n, w)
+  Float.to_int.fit(n, w, s, Sd.Word.split(n, w, Ct.Pick.lazy(Word(nw), U32.is_ge(q, Float.offset()),
+      u => Sd.Word.shl_by(nw, U32.to_nat(U32.min(U32.sub(q, Float.offset()), U32.from_nat(n))), Sd.Word.resize(w, nw, g)),
+      u => Sd.Word.resize(w, nw, Sd.Word.shr_by(w, U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(w))), g)))))
+Float.trunc_s.of (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.trunc_s.of
+OLD
+def Float.trunc_s.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
+  match r:
+    case Float.Int.of{False{}, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, Sd.Word.msb(n, mag), None{}, Some{mag})
+    case Float.Int.of{True{}, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))),
+        Some{Word.sub(n, Word.zero(n), mag)}, None{})
+    case _:
+      None{}
+NEW
+def Float.trunc_s.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
+  match r:
+    case Float.Int.of{False{}, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, Sd.Word.msb(n, mag), None{}, Some{mag})
+    case Float.Int.of{True{}, +mag}:
+      Ct.Pick.lazy(Maybe<&2, Word(n)>, Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))),
+        u => Some{Word.sub(n, Word.zero(n), mag)}, u => None{})
+    case _:
+      None{}
+Float.trunc_sat_s.of (src/Shared/num/float.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.trunc_sat_s.of
+OLD
+def Float.trunc_sat_s.of(+n: Nat, r: Float.Int<n>) -> Word(n):
+  match r:
+    case Float.Int.nan{}:
+      Word.zero(n)
+    case Float.Int.over{s}:
+      Bool.pick(Word(n), s, Sd.Word.top(n), Word.not(n, Sd.Word.top(n)))
+    case Float.Int.of{False{}, +mag}:
+      Bool.pick(Word(n), Sd.Word.msb(n, mag), Word.not(n, Sd.Word.top(n)), mag)
+    case Float.Int.of{True{}, +mag}:
+      Bool.pick(Word(n), Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))), Word.sub(n, Word.zero(n), mag), Sd.Word.top(n))
+NEW
+def Float.trunc_sat_s.of(+n: Nat, r: Float.Int<n>) -> Word(n):
+  match r:
+    case Float.Int.nan{}:
+      Word.zero(n)
+    case Float.Int.over{s}:
+      +t = Sd.Word.top(n)
+      Ct.Pick.lazy(Word(n), s, u => t, u => Word.not(n, t))
+    case Float.Int.of{False{}, +mag}:
+      Ct.Pick.lazy(Word(n), Sd.Word.msb(n, mag), u => Word.not(n, Sd.Word.top(n)), u => mag)
+    case Float.Int.of{True{}, +mag}:
+      +t = Sd.Word.top(n)
+      Ct.Pick.lazy(Word(n), Cmp.is_le(Word.cmp(n, mag, t)), u => Word.sub(n, Word.zero(n), mag), u => t)
+Float.trunc_sat_u.of (src/Shared/num/float.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.trunc_sat_u.of
+OLD
+def Float.trunc_sat_u.of(+n: Nat, r: Float.Int<n>) -> Word(n):
+  match r:
+    case Float.Int.nan{}:
+      Word.zero(n)
+    case Float.Int.over{s}:
+      Bool.pick(Word(n), s, Word.zero(n), Word.not(n, Word.zero(n)))
+    case Float.Int.of{s, mag}:
+      Bool.pick(Word(n), s, Word.zero(n), mag)
+NEW
+def Float.trunc_sat_u.of(+n: Nat, r: Float.Int<n>) -> Word(n):
+  match r:
+    case Float.Int.nan{}:
+      Word.zero(n)
+    case Float.Int.over{s}:
+      Ct.Pick.lazy(Word(n), s, u => Word.zero(n), u => Word.not(n, Word.zero(n)))
+    case Float.Int.of{s, mag}:
+      Ct.Pick.lazy(Word(n), s, u => Word.zero(n), u => mag)
+Float.trunc_u.of (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.trunc_u.of
+OLD
+def Float.trunc_u.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
+  match r:
+    case Float.Int.of{s, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, s && Bool.not(Sd.Word.is_zero(n, mag)), None{}, Some{mag})
+    case _:
+      None{}
+NEW
+def Float.trunc_u.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
+  match r:
+    case Float.Int.of{s, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, Ct.And.then(s, u => Bool.not(Sd.Word.is_zero(n, mag))), None{}, Some{mag})
+    case _:
+      None{}
+Int.abs (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.abs
+OLD
+def Int.abs(+n: Nat, +w: Word(n)) -> Word(n):
+  Bool.pick(Word(n), Sd.Word.msb(n, w), Int.neg(n, w), w)
+NEW
+def Int.abs(+n: Nat, +w: Word(n)) -> Word(n):
+  Ct.Pick.lazy(Word(n), Sd.Word.msb(n, w), u => Int.neg(n, w), u => w)
+Int.cmp_s (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.cmp_s
+OLD
+def Int.cmp_s(+n: Nat, a: Word(n), b: Word(n)) -> Cmp:
+  Word.cmp(n, Word.xor(n, a, Sd.Word.top(n)), Word.xor(n, b, Sd.Word.top(n)))
+NEW
+def Int.cmp_s(+n: Nat, a: Word(n), b: Word(n)) -> Cmp:
+  +t = Sd.Word.top(n)
+  Word.cmp(n, Word.xor(n, a, t), Word.xor(n, b, t))
+Int.ctz (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.ctz
+OLD
+def Int.ctz(+n: Nat, w: Word(n)) -> Word(n):
+  match n w:
+    case 0n WNil{}:
+      WNil{}
+    case 1n+p WCon{b, t}:
+      Int.ctz.if(p, b, Int.ctz(p, t))
+NEW
+def Int.ctz(+n: Nat, w: Word(n)) -> Word(n):
+  match n w:
+    case 0n WNil{}:
+      WNil{}
+    case 1n+p WCon{True{}, _}:
+      Word.zero(1n+p)
+    case 1n+p WCon{False{}, t}:
+      Word.inc(1n+p, Word.shr.pad(p, Int.ctz(p, t)))
+Int.div_s (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.div_s
+OLD
+def Int.div_s(+n: Nat, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  Int.div_s.if(n, Sd.Word.is_zero(n, b), Bool.xor(Sd.Word.msb(n, a), Sd.Word.msb(n, b)),
+    Int.abs(n, a), Int.abs(n, b))
+NEW
+def Int.div_s(+n: Nat, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  Ct.Pick.lazy(Maybe<&2, Word(n)>, Sd.Word.is_zero(n, b), u => None{}, u =>
+    Int.div_s.of(n, Bool.xor(Sd.Word.msb(n, a), Sd.Word.msb(n, b)),
+      Pair.fst(Word(n), Word(n), Sd.Word.divmod(n, n, Int.abs(n, a), Int.abs(n, b)))))
+Int.mod_width.step (src/Shared/num/int.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.mod_width.step
+OLD
+def Int.mod_width.step(+n: Nat, +v: Nat) -> Nat:
+  Bool.pick(Nat, Nat.is_ge(v, n), Nat.sub(v, n), v)
+NEW
+def Int.mod_width.step(+n: Nat, +v: Nat) -> Nat:
+  Ct.If(~Nat, Nat.is_ge(v, n), u => Nat.sub(v, n), u => v)
+Int.rem_s (src/Shared/num/int.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.rem_s
+OLD
+def Int.rem_s(+n: Nat, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  Int.rem_s.if(n, Sd.Word.is_zero(n, b), Sd.Word.msb(n, a), Int.abs(n, a), Int.abs(n, b))
+NEW
+def Int.rem_s(+n: Nat, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  Ct.Pick.lazy(Maybe<&2, Word(n)>, Sd.Word.is_zero(n, b), u => None{}, u =>
+    +r = Pair.snd(Word(n), Word(n), Sd.Word.divmod(n, n, Int.abs(n, a), Int.abs(n, b)))
+    Some{Ct.Pick.lazy(Word(n), Sd.Word.msb(n, a), u2 => Int.neg(n, r), u2 => r)})
+Int.sat_s (src/Shared/num/int.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.sat_s
+OLD
+def Int.sat_s(+n: Nat, +k: Nat, +w: Word(Nat.add(n, k))) -> Word(n):
+  Int.sat.pick(n,
+    Int.is_lt_s(Nat.add(n, k), w, Sd.Word.extend(n, k, True{}, Sd.Word.top(n))),
+    Int.is_gt_s(Nat.add(n, k), w, Sd.Word.extend(n, k, True{}, Word.not(n, Sd.Word.top(n)))),
+    Sd.Word.top(n), Word.not(n, Sd.Word.top(n)), Sd.Word.low(n, k, w))
+NEW
+def Int.sat_s(+n: Nat, +k: Nat, +w: Word(Nat.add(n, k))) -> Word(n):
+  +lo = Sd.Word.top(n)
+  +m = Nat.add(n, k)
+  Ct.Pick.lazy(Word(n), Int.is_lt_s(m, w, Sd.Word.extend(n, k, True{}, lo)), u => lo, u =>
+    +hi = Word.not(n, lo)
+    Ct.Pick.lazy(Word(n), Int.is_gt_s(m, w, Sd.Word.extend(n, k, True{}, hi)), u2 => hi, u2 =>
+      Sd.Word.low(n, k, w)))
+Int.sat_u (src/Shared/num/int.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.sat_u
+OLD
+def Int.sat_u(+n: Nat, +k: Nat, +w: Word(Nat.add(n, k))) -> Word(n):
+  Int.sat.pick(n,
+    Sd.Word.msb(Nat.add(n, k), w),
+    Int.is_gt_u(Nat.add(n, k), w, Sd.Word.pad(n, k, Word.not(n, Word.zero(n)))),
+    Word.zero(n), Word.not(n, Word.zero(n)), Sd.Word.low(n, k, w))
+NEW
+def Int.sat_u(+n: Nat, +k: Nat, +w: Word(Nat.add(n, k))) -> Word(n):
+  +m = Nat.add(n, k)
+  Ct.Pick.lazy(Word(n), Sd.Word.msb(m, w), u => Word.zero(n), u =>
+    +hi = Word.not(n, Word.zero(n))
+    Ct.Pick.lazy(Word(n), Int.is_gt_u(m, w, Sd.Word.pad(n, k, hi)), u2 => hi, u2 =>
+      Sd.Word.low(n, k, w)))
+Int.shr_s.go (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.shr_s.go
+OLD
+def Int.shr_s.go(+n: Nat, k: Nat, +w: Word(n)) -> Word(n):
+  match k:
+    case 0n:
+      w
+    case 1n+p:
+      Int.shr_s.go(n, p, Int.shr_s.of(n, Sd.Word.msb(n, w), w))
+NEW
+def Int.shr_s.go(+n: Nat, k: Nat, +w: Word(n)) -> Word(n):
+  Int.shr_s.loop(n, k, Sd.Word.msb(n, w), w)
+Int.shr_s.of (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.shr_s.of
+OLD
+def Int.shr_s.of(n: Nat, s: Bool, w: Word(n)) -> Word(n):
+  match n w:
+    case 0n WNil{}:
+      WNil{}
+    case 1n+p WCon{b, t}:
+      Sd.Word.push(p, s, t)
+NEW
+def Int.shr_s.of(n: Nat, s: Bool, w: Word(n)) -> Word(n):
+  match n w:
+    case 0n WNil{}:
+      WNil{}
+    case 1n+p WCon{_, t}:
+      Sd.Word.push(p, s, t)
+Spirv.Next (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome
+Spirv.bad (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome.unsupported
+Spirv.go (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome, Spirv.Outcome.not_done
+Spirv.input (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome.yield
+Spirv.input.if (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome.out_of_memory
+Spirv.run (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome
+Spirv.serve (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome.halt, Spirv.Outcome.no_result, Spirv.Outcome.out_of_memory
+Spirv.start (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome, Spirv.Outcome.refused, Spirv.Outcome.unsupported
+Wasm.SessionOutcome (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.halt, Wasm.SessionOutcome.no_result, Wasm.SessionOutcome.not_done, Wasm.SessionOutcome.out_of_memory, Wasm.SessionOutcome.out_of_stack, Wasm.SessionOutcome.refused, Wasm.SessionOutcome.trap, Wasm.SessionOutcome.unsupported, Wasm.SessionOutcome.yield
+Wasm.mem.read_bytes (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.run.output.at (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.run.output.if (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.run.read.if (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.run_session (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome
+Wasm.run_session.instance (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.unsupported
+Wasm.run_session.made (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.not_done, Wasm.SessionOutcome.out_of_memory, Wasm.SessionOutcome.out_of_stack, Wasm.SessionOutcome.refused, Wasm.SessionOutcome.trap, Wasm.SessionOutcome.unsupported
+Wasm.run_session.turn (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.halt, Wasm.SessionOutcome.no_result, Wasm.SessionOutcome.not_done, Wasm.SessionOutcome.out_of_memory, Wasm.SessionOutcome.out_of_stack, Wasm.SessionOutcome.trap, Wasm.SessionOutcome.unsupported, Wasm.SessionOutcome.yield
+Wasm.session.cons (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.halt, Wasm.SessionOutcome.yield
+Wasm.Bytes.peek (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.byte, Wasm.Bytes.node, Wasm.Bytes.zero
+Wasm.Bytes.peek.hi (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.node
+Wasm.Bytes.peek.lo (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.node
+Wasm.Bytes.set (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.byte, Wasm.Bytes.node, Wasm.Bytes.zero
+Wasm.Peek (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.grow32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.grow32.done (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.load.of (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.load32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.load32.loaded (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.read.bytes (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.read.bytes.of (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.read32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.read8 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.store.of (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.store32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.store32.stored (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.write.bytes (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.write32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.write8 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Bytes.get (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Bytes.get.go (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.byte, Wasm.Bytes.node
+Wasm.Bytes.read (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Bytes.set (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Bytes.set.go (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.byte, Wasm.Bytes.node, Wasm.Bytes.zero
+Wasm.Bytes.write (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.Run (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.Src (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.alloc (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes.zero
+Wasm.Mem.grow.if (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.init.of (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.load.if (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.run (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.store.if (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.write.done (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.write.go (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes

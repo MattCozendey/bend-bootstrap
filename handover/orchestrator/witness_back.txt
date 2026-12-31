@@ -1,0 +1,68 @@
+WITNESS: the last stop of a turn gets no memory, and the turn goes back to its checkpoint (Back.go). Live goes from 0 to 1.
+wip/stop 1bed553a, lane machine from the first dispatch on (Wait.shader is Group.shader), llvmpipe. Program: grow.bend (below). Input: 5 numbers of 4 bytes, the low byte first.
+The modes in the text are those of the reader: 4 is Mode.stop (5), 3 is Mode.off (1). regs16.. are the words 16, 18, 20, 22, 24, 26, 28, 30; pages are 32, 34, 36, 38. All words are of the first lane, after the dispatch that is named.
+Rounds: 36 dispatches 5000:2, then 1000000:2 for each one after that.
+
+A  input 6 300 3400 15000 7, 97 pages: 127 = 2 (dispatches 40 to 44), back in dispatch 45. Output right, 47 dispatches.
+WIT before | dispatch 44 of 2: status 4 mode 4 epoch 1 last(127) 2 ground(124) 0x260000 hole(125) 0x0 live(126) 0x5b958 back(58..63) [202008, 4749, 202000, 282298, 25d958, 282008] entries(20) 0 join(21) 0 short(89) 3 class 3 many 1 less 0 base 38 used(80) 0 turns 1502994 pc 27141 sp 3 fp 358 regs16.. [2e1918, 31fe00, 260000, 0, 495cc0, 0, 610000, 0] pages [97, 97, 1, 1] gaps 0xdb8c start 0x2e1918 old 0x260000 lim 0x31fe00 slide 0x2a0000 words1..5 [0, 999999, 1, 16, 0]
+WIT after  | dispatch 45 of 2: status 0 mode 3 epoch 2 last(127) 0 ground(124) 0x0 hole(125) 0x0 live(126) 0x5b958 back(58..63) [202008, 4749, 202000, 282298, 25d958, 282008] entries(20) 0 join(21) 0 short(89) 3 class 3 many 1 less 0 base 38 used(80) 0 turns 1503008 pc 62294 sp 1 fp 162 regs16.. [2000, 201e00, 202000, 282298, 25d958, 282008, 610000, 0] pages [97, 97, 1, 1] gaps 0x0 start 0x2000 old 0x202000 lim 0x201e00 slide 0x202000 words1..5 [0, 999999, 1, 97, 1]
+
+B  input 6 300 3400 9000 7, 90 pages: 127 = 1 (5 states in stop), back in dispatch 45. Output right.
+WIT before | dispatch 44 of 2: status 4 mode 4 epoch 1 last(127) 1 ground(124) 0x260000 hole(125) 0x200000 live(126) 0x5b958 back(58..63) [202008, 4749, 202000, 282298, 25d958, 282008] entries(20) 0 join(21) 0 short(89) 0 class 3 many 1 less 0 base 38 used(80) 0 turns 1026016 pc 27141 sp 3 fp 358 regs16.. [304cd0, 31fe00, 2000, 0, 3dae38, 0, 510000, 0] pages [81, 90, 1, 1] gaps 0x4960f start 0x304cd0 old 0x2000 lim 0x31fe00 slide 0x202000 words1..5 [0, 999999, 1, 7, 0]
+WIT after  | dispatch 45 of 2: status 0 mode 3 epoch 2 last(127) 0 ground(124) 0x0 hole(125) 0x0 live(126) 0x5b958 back(58..63) [202008, 4749, 202000, 282298, 25d958, 282008] entries(20) 0 join(21) 0 short(89) 0 class 3 many 1 less 0 base 38 used(80) 0 turns 1026030 pc 62294 sp 1 fp 162 regs16.. [2000, 201e00, 202000, 282298, 25d958, 282008, 510000, 0] pages [81, 90, 1, 1] gaps 0x0 start 0x2000 old 0x202000 lim 0x201e00 slide 0x202000 words1..5 [0, 999999, 1, 90, 1]
+
+C  another program: keep, input 16 2 5 (depth, rounds, seed), 445 pages, rounds 700000:2 for each dispatch: 127 = 1 (5 states), back in dispatch 42. Output right.
+WIT before | dispatch 41 of 2: status 4 mode 4 epoch 2 last(127) 1 ground(124) 0x8f0000 hole(125) 0x200000 live(126) 0x6e3fe0 back(58..63) [7a6008, 4346, 202000, 1279748, 8e5fe0, 9909f8] entries(20) 0 join(21) 0 short(89) 0 class 3 many 0 less 6 base 248 used(80) 0 turns 17376787 pc 29005 sp 3 fp 358 regs16.. [8f0000, 9efe00, 2000, 0, ef0980, 0, 1b10000, 0] pages [433, 445, 1, 1] gaps 0x4bcf0 start 0x8f0000 old 0x2000 lim 0x9efe00 slide 0x202000 words1..5 [0, 699999, 1, 4, 0]
+WIT after  | dispatch 42 of 2: status 0 mode 3 epoch 3 last(127) 0 ground(124) 0x0 hole(125) 0x0 live(126) 0x6e3fe0 back(58..63) [7a6008, 4346, 202000, 1279748, 8e5fe0, 9909f8] entries(20) 0 join(21) 0 short(89) 0 class 3 many 0 less 6 base 248 used(80) 0 turns 17376801 pc 64128 sp 1 fp 162 regs16.. [2000, 201e00, 202000, 1279748, 8e5fe0, 9909f8, 1b10000, 0] pages [433, 445, 1, 1] gaps 0x0 start 0x2000 old 0x202000 lim 0x201e00 slide 0x202000 words1..5 [0, 699999, 1, 445, 1]
+
+GROW.BEND (it stands in src/Targets/shared/tests/progs of the trial folder, it is not in the repo)
+import Base
+import ../../../../Compiler/bench/shared.bend as S
+import ./shared.bend as G
+
+type Rows is Data:
+  End{}
+  Row{a: U32, b: U32, c: U32, d: U32, e: U32, f: U32, g: U32, h: U32, i: U32, j: U32, k: U32, l: U32, rest: Rows}
+
+def spin(n: Nat, x: U32) -> U32:
+  match n:
+    case 0n:
+      x
+    case 1n+p:
+      spin(p, G.next(x))
+
+def fold(r: Rows, acc: U32) -> U32:
+  match r:
+    case End{}:
+      acc
+    case Row{a, b, c, d, e, f, g, h, i, j, k, l, rest}:
+      fold(rest, G.mix(G.mix(G.mix(G.mix(G.mix(G.mix(G.mix(G.mix(G.mix(G.mix(G.mix(G.mix(acc, a), b), c), d), e), f), g), h), i), j), k), l))
+
+def one(+x: U32, r: Rows) -> Rows:
+  Row{x, x, x, x, x, x, x, x, x, x, x, x, r}
+
+def grow(n: Nat, +x: U32, r: Rows) -> Rows:
+  match n:
+    case 0n:
+      r
+    case 1n+p:
+      grow(p, G.next(x), one(x, r))
+
+# forks one in the other, and the memory grows under the last one
+def nest(k: Nat, +w: Nat, +n: Nat, +x: U32, r: Rows) -> U32:
+  match k:
+    case 0n:
+      fold(grow(n, x, r), 0)
+    case 1n+p:
+      a b = nest(p, w, n, spin(w, x), r) spin(w, x)
+      G.mix(a, b)
+
+def start(xs: List<&2, U32>) -> List<&2, Word(8n)>:
+  match xs:
+    case Con{k, Con{w, Con{m, Con{n, Con{x, _}}}}}:
+      S.u32_bytes(nest(U32.to_nat(k), U32.to_nat(w), U32.to_nat(n), x, grow(U32.to_nat(m), x, End{})))
+    case _:
+      Nil{}
+
+def main(i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  start(G.numbers(i))

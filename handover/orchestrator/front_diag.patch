@@ -1,0 +1,38 @@
+diff --git a/src/front.bend b/src/front.bend
+index 794a94ce..0c71b232 100644
+--- a/src/front.bend
++++ b/src/front.bend
+@@ -30,6 +30,7 @@ import ./Front/Load/impl.bend as L
+ import ./Front/Emit/kernel.bend as Kr
+ import ./Front/Emit/pack.bend as Pk
+ import ./Front/Emit/state.bend as S
++import ./Front/Emit/items.bend as It
+ import ./Front/Emit/laws.bend as La
+ import ./Front/Emit/solve.bend as Q
+ import ./Front/Emit/impl.bend as E
+@@ -46,6 +47,13 @@ def Written.ok(short: Bool, compact: Bool, ds: List<&2, Pk.Def>, +ns: X.Names) -
+     case False{} _:
+       G.Written.book{Kr.Defs.book(Pk.Defs.unpack(ds), ns, Nil{})}
+ 
++def Where.items(n: Nat, xs: List<&2, S.Item>, +ns: X.Names) -> X.Bytes:
++  match n xs:
++    case 1n+n Con{S.Item{_, k, _, _}, r}:
++      X.Bytes.cat(X.Bytes.of("; in "), X.Bytes.cat(X.Names.text(ns, k), Where.items(n, r, ns)))
++    case _ _:
++      Nil{}
++
+ # short: the book goes out as its bytes with each name once, for the command U
+ def Written.of(r: S.Out<List<&2, Pk.Def>>, short: Bool, compact: Bool) -> G.Written:
+   match r:
+@@ -53,8 +61,9 @@ def Written.of(r: S.Out<List<&2, Pk.Def>>, short: Bool, compact: Bool) -> G.Writ
+       Written.ok(short, compact, ds, S.St.names(s))
+     case S.Exc{S.Run{s, _}, S.Exn.bad{k, why}}:
+       G.Written.refused{X.Bytes.cat(X.Names.text(S.St.names(s), k), X.Bytes.cat(X.Bytes.of(": expected "), X.Bytes.of(why)))}
+-    case S.Exc{_, S.Exn.out{_, why}}:
+-      G.Written.refused{X.Bytes.cat(X.Bytes.of("the kernel cannot say this program: "), X.Bytes.of(why))}
++    case S.Exc{S.Run{s, _}, S.Exn.out{_, why}}:
++      +s = s
++      G.Written.refused{X.Bytes.cat(X.Bytes.of("the kernel cannot say this program: "), X.Bytes.cat(X.Bytes.of(why), Where.items(6n, It.Em.stack(S.St.em(s)), S.St.names(s))))}
+     case S.Exc{S.Run{s, _}, S.Exn.model{k}}:
+       G.Written.refused{X.Bytes.cat(X.Bytes.of("the kernel cannot say this program: no term was found for the type of "), X.Names.text(S.St.names(s), k))}
+     case S.Exc{_, _}:

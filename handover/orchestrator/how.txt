@@ -1,0 +1,30 @@
+HOW THE MAIN SESSION WORKS (2026-12-31, 20:35 UTC). Section 0 of REAL_REAL_EMERGENCY_HANDOFF.md says where all stands.
+In these files SCRATCH is a folder for temporary files and REPO the clone: replace both once.
+
+FILES HERE
+  final-report-notes.txt  all decisions and events in order; the newest at the end. Source for the last report
+  frozen-changes.txt      each changed frozen law with its reason; frozen-review.txt: the review of their texts
+  ci-fails.txt            the 233 definitions that the kernel refused in CI on f7c03ea2
+  cloud-brief.txt         the brief that each track session got (its counts are old)
+  front_diag.patch        never commit it to src: a front end that names the def when it says "the kernel cannot say this program".
+                          Apply to src/front.bend, `sh tools/front.sh OUT.wasm`, then FRONT=OUT.wasm in the environment
+  no-examples.patch       takes the six written-out lane examples out of src/main.bend. Not applied; decide at the end
+  witness_back.txt        a run in which the last stop of the lanes was refused
+  solver/new.wasm         a newer build of our solver, for quick whole judgements. IT IS NOT THE ACCEPTED SOLVER (that is bin/solver.wasm)
+
+A WHOLE JUDGEMENT, from the root of a checkout, B a file name without ending
+  UNCHECKED=1 bun tools/compile.ts src/main.bend B.bendtt
+  FRESH=1 THREADS=1 bun src/Solver/scripts/host.ts SOLVER.wasm B.bendtt B.bytes B.log 2> B.said
+  Read "NOT FOUND" and "the solver finds N of N" in B.said. With one thread "0 defs answered" stands until the end: that is normal.
+  The book of the PR passes with THREADS=2 (12 GB). The joined book needs THREADS=1 (up to 11 GB).
+  tools/guard.sh stops the own build when the memory goes low.
+
+A JOIN OF BRANCHES
+  tools/j.sh (j NAME HASH), solve conflicts, tools/fin.sh NAME. Then missing.ts, refs.ts, cycle.ts, lawsorder.py, look for the same import twice, and
+  `git ls-tree HEAD bend` must say commit 6dda2093ab. No handover/ folder goes into the PR.
+  Only a tree in which the solver finds N of N goes to claude/pensive-turing-ksfraf and merge/main-line.
+
+RULES FOR ALL TRACK SESSIONS
+  Each pushes only to its own branch wip/<track>. Reports go to the main session, short, with hash, counts, what is open and what was not checked.
+  One base for all (wip/lanesbase). A law text changes only when the law is shown false. Whoever is done gets no new side work.
+  The decisions on open points of this evening are the last 60 lines of final-report-notes.txt.
