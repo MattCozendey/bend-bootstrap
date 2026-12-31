@@ -40,6 +40,36 @@ def Log(t: Nt.Cell, +w: Nt.Wd, r: Nt.Res) -> Nt.Res:
     case _:
       r
 
+# the functions of the runtime that a block may call: Us of Targets/shared/roles/proofs/any/fine.bend. None makes a frame
+def Helpers() -> List<&2, Nat>:
+  [19n, 1n, 2n, 3n, 18n, 20n, 40n, 41n, 69n, 70n, 71n, 72n, 73n, 74n, 75n, 76n, 77n, 78n, 79n, 80n, 81n, 82n, 83n, 84n, 85n, 86n, 87n, 88n, 89n, 90n, 91n, 96n, 99n, 100n, 102n, 104n, 105n, 106n, 107n, 108n, 109n, 110n]
+
+def Mark.at(+n: Nat, +ws: P.Wds()) -> Nt.Wd:
+  match n:
+    case 0n:
+      Nt.Wd.flat{ws, 0n}
+    case 1n+(+p):
+      Nt.Wd.flat{Con{Nt.Wd.rfl{}, ws}, 1n+p}
+
+def Mark.wd(w: Nt.Wd) -> Nt.Wd:
+  match w:
+    case Nt.Wd.flat{+ws, +n}:
+      Mark.at(n, ws)
+    case w0:
+      w0
+
+# a jump after the call of another function
+def Mark(r: Nt.Res) -> Nt.Res:
+  match r:
+    case Nt.Res.ret{w, s}:
+      Nt.Res.ret{Mark.wd(w), s}
+    case r0:
+      r0
+
+# r, after a call of the function u
+def Guard(u: Nat, +r: Nt.Res) -> Nt.Res:
+  Bool.pick(Nt.Res, Ck.Among(Helpers(), u), r, Mark(r))
+
 def Logs(as: List<&2, Nat>, +r: Nt.Res) -> Nt.Res:
   match as:
     case Nil{}:
@@ -73,15 +103,15 @@ def run(n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.
       Nt.Res.num(Nt.State.exp(s, e, ls), k => Nt.Res.made(Nt.State.flat.grow(s, k), w => s2 => run(n0, d, Nt.Wds.snoc(ls, w), s2, fs)))
     case 0n Nt.Ins.call{_, _, _}:
       Nt.Res.more{}
-    case 1n+(+p) Nt.Ins.call{f, es, +d}:
-      Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
-        Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))
+    case 1n+(+p) Nt.Ins.call{+f, es, +d}:
+      Guard(f, Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
+        Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))
     case 0n Nt.Ins.fix{o, x, y, a, _, _, d}:
       Nt.Res.fix(Nt.State.test(s, o, x, y, ls), Nt.State.exp(s, a, ls), w => run(0n, d, Nt.Wds.snoc(ls, w), s, fs), u => Nt.Res.more{})
-    case 1n+(+p) Nt.Ins.fix{o, x, y, a, f, es, +d}:
+    case 1n+(+p) Nt.Ins.fix{o, x, y, a, +f, es, +d}:
       Nt.Res.fix(Nt.State.test(s, o, x, y, ls), Nt.State.exp(s, a, ls), w => run(1n+p, d, Nt.Wds.snoc(ls, w), s, fs), u =>
-        Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
-          Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))
+        Guard(f, Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
+          Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))))
     case 0n Nt.Ins.jump{_, _}:
       Nt.Res.more{}
     case 1n+(+p) Nt.Ins.jump{+f, es}:
@@ -101,6 +131,8 @@ def run(n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.
 def Strip.ws(ws: P.Wds()) -> P.Wds():
   match ws:
     case Con{Nt.Wd.adr{_}, rest}:
+      Strip.ws(rest)
+    case Con{Nt.Wd.rfl{}, rest}:
       Strip.ws(rest)
     case ws0:
       ws0
@@ -188,6 +220,79 @@ def strip.note(r: Nt.Res, +a: Nat) -> {Strip(Note(r, a)) == Strip(r) : Nt.Res}:
       {==}
     case Nt.Res.more{}:
       {==}
+
+def strip.mark.at(n: Nat, +ws: P.Wds()) -> {Strip.wd(Mark.at(n, ws)) == Nt.Wd.flat{Strip.at(n, ws), n} : Nt.Wd}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      {==}
+
+def strip.mark.wd(w: Nt.Wd) -> {Strip.wd(Mark.wd(w)) == Strip.wd(w) : Nt.Wd}:
+  match w:
+    case Nt.Wd.flat{+ws, +n}:
+      strip.mark.at(n, ws)
+    case Nt.Wd.ptr{_, _, _, _}:
+      {==}
+    case Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.raw{_}:
+      {==}
+
+def strip.mark(r: Nt.Res) -> {Strip(Mark(r)) == Strip(r) : Nt.Res}:
+  match r:
+    case Nt.Res.ret{+w, +s}:
+      Equal.cong(Nt.Wd, Nt.Res, v => Nt.Res.ret{v, s}, Strip.wd(Mark.wd(w)), Strip.wd(w), strip.mark.wd(w))
+    case Nt.Res.trap{}:
+      {==}
+    case Nt.Res.wrong{}:
+      {==}
+    case Nt.Res.more{}:
+      {==}
+
+def strip.if(b: Bool, +r: Nt.Res) -> {Strip(Bool.pick(Nt.Res, b, r, Mark(r))) == Strip(r) : Nt.Res}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      strip.mark(r)
+
+def strip.guard(+u: Nat, +r: Nt.Res) -> {Strip(Guard(u, r)) == Strip(r) : Nt.Res}:
+  strip.if(Ck.Among(Helpers(), u), r)
 
 def strip.log(t: Nt.Cell, +w: Nt.Wd, +r: Nt.Res) -> {Strip(Log(t, w, r)) == Strip(r) : Nt.Res}:
   match t:
@@ -455,11 +560,11 @@ def strip(n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Ends(fs
     case 0n Nt.Ins.call{+f, +es, +d}:
       {==}
     case 1n+(+p) Nt.Ins.call{+f, +es, +d}:
-      two.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), fs, +ws => two.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), fs, +b => two.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), fs, +w => +s2 => strip(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))
+      (%Equal.sym(Nt.Res, Strip(Guard(f, Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))), Strip(Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))), strip.guard(f, Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))) : {Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))) == _ : Nt.Res}; two.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), fs, +ws => two.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), fs, +b => two.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), fs, +w => +s2 => strip(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))
     case 0n Nt.Ins.fix{+o, +x, +y, +a, +f, +es, +d}:
       two.fix(Nt.State.test(s, o, x, y, ls), Nt.State.exp(s, a, ls), w => Leg.run(0n, d, Nt.Wds.snoc(ls, w), s, fs), _ => Nt.Res.more{}, w => run(0n, d, Nt.Wds.snoc(ls, w), s, fs), _ => Nt.Res.more{}, fs, +w => strip(0n, d, Nt.Wds.snoc(ls, w), s, fs), {==})
     case 1n+(+p) Nt.Ins.fix{+o, +x, +y, +a, +f, +es, +d}:
-      two.fix(Nt.State.test(s, o, x, y, ls), Nt.State.exp(s, a, ls), w => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s, fs), _ => Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))), w => run(1n+p, d, Nt.Wds.snoc(ls, w), s, fs), _ => Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))), fs, +w => strip(1n+p, d, Nt.Wds.snoc(ls, w), s, fs), two.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), fs, +ws => two.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), fs, +b => two.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), fs, +w => +s2 => strip(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))
+      two.fix(Nt.State.test(s, o, x, y, ls), Nt.State.exp(s, a, ls), w => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s, fs), _ => Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))), w => run(1n+p, d, Nt.Wds.snoc(ls, w), s, fs), _ => Guard(f, Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))), fs, +w => strip(1n+p, d, Nt.Wds.snoc(ls, w), s, fs), (%Equal.sym(Nt.Res, Strip(Guard(f, Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))), Strip(Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))), strip.guard(f, Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))) : {Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))) == _ : Nt.Res}; two.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), fs, +ws => two.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), fs, +b => two.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Leg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), fs, +w => +s2 => strip(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))))
     case 0n Nt.Ins.jump{+f, +es}:
       {==}
     case 1n+(+p) Nt.Ins.jump{+f, +es}:
@@ -476,6 +581,11 @@ def strip(n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Ends(fs
       two.word(Nt.State.exp(s, e, ls), w => Leg.done(w, s), w => Leg.done(w, s), fs, +w => {==})
     case 1n+_ Nt.Ins.trap{}:
       {==}
+
+# FACT: a helper leaves no mark
+def guard.yes(+u: Nat, +r: Nt.Res, e: {Ck.Among(Helpers(), u) == True{} : Bool}) -> {Guard(u, r) == r : Nt.Res}:
+  %Equal.sym(Bool, Ck.Among(Helpers(), u), True{}, e) : {Bool.pick(Nt.Res, _, r, Mark(r)) == r : Nt.Res}
+  {==}
 
 # The whole run
 # -------------

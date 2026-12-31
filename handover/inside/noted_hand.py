@@ -100,6 +100,21 @@ def lasta(t,f,x,k=0):
             if d==0: break
         t=t[:j-1]+', '+x+t[j-1:]; i+=1
     return t
+extra['sim_ctor']="""def box.helper(s: Nt.Special) -> {Ck.Among(Lg.Helpers(), Sl.Rt.box(s)) == True{} : Bool}:
+  match s:
+    case Nt.Special.zero{}:
+      {==}
+    case Nt.Special.succ{}:
+      {==}
+    case Nt.Special.wnil{}:
+      {==}
+    case Nt.Special.wcon{}:
+      {==}
+    case Nt.Special.u32{}:
+      {==}
+    case Nt.Special.none{}:
+      {==}
+"""
 def ret9(t):
     # the type that a def gives
     m=re.search(r'\) ->\s*\n?\s*(Ss9Q0\.Ends\(.*)\):\n',t); return m[1]+')'
@@ -148,8 +163,35 @@ def third(t):
             if len(a)==5: break
         g=[t[x:y].strip() for x,y in a]; e=', '.join([g[0]]+g[2:]+[g[1]]); t=t[:a[0][0]]+e+t[a[-1][1]:]; i=a[0][0]
     return t
+UQ='+uq: {Ck.Among(Lg.Helpers(), u) == True{} : Bool}'
+HELP={'proofs_leg_run':('Lr0.','run.call run.fix.call'),'sim_call':('Sc9Q0.','call.ret fix.ret fix.none fix.more'),'sim_tree':('Tr9Q0.','call.finds call.more call.any'),'walk_fast':('Fa9Q0.','more.end')}
+def helped(f,n,t):
+    # a call names a helper: u is one of Lg.Helpers, and the run leaves no mark
+    own=f in HELP and n in HELP[f][1].split(); b=t.index(':\n') if own else 0
+    if own: t=lastp(t,UQ); b=t.index(UQ)
+    for g,(a,xs) in HELP.items():
+        for x in xs.split():
+            for q in ((x,) if g==f else (a+x,)):
+                q9=re.compile(r'(?<![\w.])'+re.escape(q)+r'\('); i=b
+                while (m:=q9.search(t,i)):
+                    if t[max(0,m.start()-4):m.start()]=='def ': i=m.end(); continue
+                    j=close(t,m.end()-1); t=t[:j-1]+', '+('uq' if own else '{==}')+t[j-1:]; i=m.end()
+    if (f,n)==('proofs_leg_run','run.call'):
+        i=t.index('Equal.trans('); a=t[i:]; k=a.index('Nt.Res.words(') if 'Nt.Res.words(' in a else -1
+        W9='Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Lg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))'
+        L='Lg.run(1n+p, Nt.Ins.call{u, es, d}, ls, s, fs)'; R='Nt.Res.then(Gc.Fn.run(p, Nt.Fn.rt{u}, ws, s, fs), w => s2 => Lg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))'
+        t=t[:i]+f'Equal.trans(Nt.Res, {L}, {W9}, {R}, Lg.guard.yes(u, {W9}, uq), '+a.rstrip().replace(L,W9,1)+')\n'
+    if (f,n)==('proofs_leg_run','run.fix.has'):
+        i=t.index('v => Nt.Res.words(')+5; j=close(t,i+12); t=t[:i]+'Lg.Guard(u, '+t[i:j]+')'+t[j:]
+    if (f,n)==('sim_ctor','box.end'): t=t.replace('t, exps, g, {==})','t, exps, g, box.helper(Nt.Special.of(k0)))')
+    if (f,n)==('proofs_leg_run','run.fix.call'):
+        W9='Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Lg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))'
+        assert t.count(W9)==3; i=t.index(W9); j=t.index(W9,i+5); G='Lg.Guard(u, '+W9+')'; R='Leg.need(Gc.Fn.run(p, Nt.Fn.rt{u}, ws, s, fs), w => s2 => Lg.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))'
+        c=t.index('Equal.trans(',j); z=close(t,c+11)
+        t=t[:i]+G+t[i+len(W9):j]+G+t[j+len(W9):c]+f'Equal.trans(Nt.Res, {G}, {W9}, {R}, Lg.guard.yes(u, {W9}, uq), '+t[c:z]+')'+t[z:]
+    return t
 def hand(f,n,t):
-    t=hand0(f,n,t)
+    t=helped(f,n,hand0(f,n,t))
     return third(t) if 'code.sim(' in t else t
 def hand0(f,n,t):
     k=(f,n)

@@ -66,7 +66,7 @@ def open.tail(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +p: Nat,
     case Tuple{+y, Tuple{+e2, +hv}}:
       Sc9Q0.call.ret(own9, top9, gs, x, Sn.Code.steps(x), 1n, p, Fl.Step.next{Fl.State{d, Fl.Val.snoc(Fl.Val.snoc(Sp.Pt.e(pt), u), v), Sp.Pt.fs(pt)}}, Sl.Rt.tail(), [Sp.Pt.exp(pt, b)], Own9.Open.code(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.h(pt), gs, [Sv.Val.word(Fl.Val.con{u, v}, a)], y, Sp.Pt.h(pt),
         ScQ.exps.one(own9, Sp.Pt.h(pt), Sp.Pt.exp(pt, b), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sv.Val.word(Fl.Val.con{u, v}, a), g), e2, NwQ.refl(own9, x, Sp.Pt.h(pt)),
-        open.last(own9, top9, gs, x, p, d, room, pt, at, u, v, w, y, hu, hv, live, gu, gv, ih))
+        open.last(own9, top9, gs, x, p, d, room, pt, at, u, v, w, y, hu, hv, live, gu, gv, ih), {==})
 
 def open.call(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +p: Nat, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ0.At(own9, top9, x, pt, room), +u: Fl.Val, +v: Fl.Val, +c: Sv.Ad, +term: Ss.T(Fl.Val.is_term(u)), +w: Nt.Wd,
   +g: {Nt.State.exp(SpQ.Pt.state(own9, pt), Sp.Pt.exp(pt, b), Nt.Wds.snoc(Sp.Pt.ls(pt), w)) == Some{Sv.Val.word(Fl.Val.con{u, v}, c)} : Maybe<&2, Nt.Wd>}, +holds: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(Fl.Val.con{u, v}), Sv.Val.word(Fl.Val.con{u, v}, c)),
@@ -93,7 +93,7 @@ def open.head(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x
     case Tuple{+y, Tuple{+e2, +hu}}:
       Sc9Q0.call.ret(own9, top9, gs, x, Sn.Code.steps(x), 1n, p, Fl.Step.next{Fl.State{d, Fl.Val.snoc(Fl.Val.snoc(Sp.Pt.e(pt), u), v), Sp.Pt.fs(pt)}}, Sl.Rt.head(), [Sp.Pt.exp(pt, b)], Nt.Ins.call{Sl.Rt.tail(), [Sp.Pt.exp(pt, b)], Own9.Open.code(pt, d)}, Sp.Pt.ls(pt), Sp.Pt.h(pt), gs,
         [Sv.Val.word(Fl.Val.con{u, v}, a)], y, Sp.Pt.h(pt), ScQ.exps.one(own9, Sp.Pt.h(pt), Sp.Pt.exp(pt, b), Sp.Pt.ls(pt), Sv.Val.word(Fl.Val.con{u, v}, a), g), e2, NwQ.refl(own9, x, Sp.Pt.h(pt)),
-        open.next(own9, top9, gs, ag, x, fine, p, b, d, room, pt, at, u, v, term, y, hu, live, gu, gv, Own9Q0.again(own9, top9, x, fine, room, pt, at, b, fits, Fl.Val.con{u, v}, ev, y, live), ih))
+        open.next(own9, top9, gs, ag, x, fine, p, b, d, room, pt, at, u, v, term, y, hu, live, gu, gv, Own9Q0.again(own9, top9, x, fine, room, pt, at, b, fits, Fl.Val.con{u, v}, ev, y, live), ih), {==})
 
 def open.use(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +ag: Hv.Fine(gs), v: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +p: Nat, +b: Fl.Atom, +fits: Ss.T(Fl.Atom.fits(b)), +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ0.At(own9, top9, x, pt, room), +a: Sv.Ad,
   ev: {Sp.Pt.val(pt, b) == Some{v} : Maybe<&2, Fl.Val>}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +g: {SpQ.Pt.eval(own9, pt, b) == Some{Sv.Val.word(v, a)} : Maybe<&2, Nt.Wd>}, +holds: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(v), Sv.Val.word(v, a)), ih: Sn9Q0.Continue(own9, top9, gs, x, 1n+p, d, room)) ->
@@ -138,7 +138,7 @@ def cont.use(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +p: Nat, 
   cont: Cont(own9, top9, gs, x, 1n+p, c, f, ls, h)) -> Ss9Q0.Ends(own9, top9, gs, h, x, Sn.Code.steps(x), 1n, 1n+p, f(Some{Fl.Two{q1, u, v}}), Lg.run(1n+p, Nt.Ins.fix{Nt.Test.is_pair{}, ea, Sl.Exp.any(), ea, Sl.Rt.split(), [ea], c}, ls, SsQ.Here.state(own9, h), gs)):
   Sc9Q0.fix.ret(own9, top9, gs, x, Sn.Code.steps(x), 1n, p, f(Some{Fl.Two{q1, u, v}}), Nt.Test.is_pair{}, ea, Sl.Rt.split(), c, ls, h, gs, w0, w, i, g, no, e,
     Own9.pair.some(w, Nt.Cell.pair{q1}, Fl.Val.is_data(Fl.Val.tup{q1, u, v}), ShQ.pointer(own9, i, Nt.Cell.pair{q1}, {==}, Fl.Val.is_data(Fl.Val.tup{q1, u, v}), Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(v)), w, holds)), NwQ.one(own9, x, Fl.Split.room(), h, i, after, NwQ.helper(own9, gs, ag, x, fine, h, here, p, Sl.Rt.split(), {==}, [w0], w, i, e)),
-    cont(q1, u, v, i, live, after, w, holds, good))
+    cont(q1, u, v, i, live, after, w, holds, good), {==})
 
 def pair.res(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), t: Maybe<&2, Fl.Two>, +x: Ss.Fix, +p: Nat, +c: Nt.Ins, -f: Maybe<&2, Fl.Two> -> Fl.Step, stuck: {f(None{}) == Fl.Step.stuck{} : Fl.Step}, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ea: Nt.Exp, +w: Nt.Wd,
   +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +no: {Nt.Test.run(Nt.Test.is_pair{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, +ag: Hv.Fine(gs), +fine: SsQ.Fix.fine(own9, x), +here: SsQ.Here.live(own9, x, h), good: Ss.T(Sg.Two.good(t)),
@@ -146,10 +146,10 @@ def pair.res(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), t: Maybe<&2, Fl.Two>,
   cont: Cont(own9, top9, gs, x, 1n+p, c, f, ls, h)) -> Ss9Q0.Ends(own9, top9, gs, h, x, Sn.Code.steps(x), 1n, 1n+p, f(t), Lg.run(1n+p, Nt.Ins.fix{Nt.Test.is_pair{}, ea, Sl.Exp.any(), ea, Sl.Rt.split(), [ea], c}, ls, SsQ.Here.state(own9, h), gs)):
   match t r:
     case +t0 Inl{m}:
-      Sc9Q0.fix.more(own9, top9, gs, x, 1n, p, f(t0), Nt.Test.is_pair{}, ea, Sl.Rt.split(), c, ls, h, gs, w, g, no, m)
+      Sc9Q0.fix.more(own9, top9, gs, x, 1n, p, f(t0), Nt.Test.is_pair{}, ea, Sl.Rt.split(), c, ls, h, gs, w, g, no, m, {==})
     case None{} Inr{m}:
       %Equal.sym(Fl.Step, f(None{}), Fl.Step.stuck{}, stuck) : Ss9Q0.Ends(own9, top9, gs, h, x, Sn.Code.steps(x), 1n, 1n+p, _, Lg.run(1n+p, Nt.Ins.fix{Nt.Test.is_pair{}, ea, Sl.Exp.any(), ea, Sl.Rt.split(), [ea], c}, ls, SsQ.Here.state(own9, h), gs))
-      Sc9Q0.fix.none(own9, top9, gs, x, Sn.Code.steps(x), 1n, p, Nt.Test.is_pair{}, ea, Sl.Rt.split(), c, ls, h, gs, w, g, no, m)
+      Sc9Q0.fix.none(own9, top9, gs, x, Sn.Code.steps(x), 1n, p, Nt.Test.is_pair{}, ea, Sl.Rt.split(), c, ls, h, gs, w, g, no, m, {==})
     case Some{Fl.Two{+q1, +u, +v}} Inr{Tuple{+w1, Tuple{+i, Tuple{e, Tuple{live, Tuple{after, holds}}}}}}:
       cont.use(own9, top9, gs, x, p, c, f, ls, h, ea, w, g, no, ag, fine, here, q1, u, v, good, w1, i, e, live, after, holds, cont)
 
@@ -269,16 +269,16 @@ def norm.use(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +p: Nat, 
   +e1: {Ss9Q.Helper.run(own9, gs, x, p, Sl.Rt.norm(), [w], Sp.Pt.h(pt)) == Nt.Res.ret{w1, SsQ.Here.state(own9, i)} : Nt.Res}, live: SsQ.Here.live(own9, x, i), +after: SsQ.Here.after(own9, Fl.Norm.room(), Sp.Pt.h(pt), i), +holds: SsQ.Here.holds(own9, i, Re.Tree.of(u), w1), ih: Sn9Q0.Continue(own9, top9, gs, x, 1n+p, d, room)) ->
   Ss9Q0.Ends(own9, top9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.bind(Some{u}, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.fix{Nt.Test.is_ctor{}, ea, Sl.Exp.any(), ea, Sl.Rt.norm(), [ea], Sn.Pt.bind(pt, d)})):
   Sc9Q0.fix.ret(own9, top9, gs, x, Sn.Code.steps(x), 1n, p, Fl.Step.bind(Some{u}, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, w, w1, i, g, no, e1,
-    Own9.gives.some(u, w1, s, SvQ.tree.word(own9, Re.Tree.of(u), i, w1, Sp.tree.value(u), holds)), NwQ.one(own9, x, Fl.Norm.room(), Sp.Pt.h(pt), i, after, NwQ.helper(own9, gs, ag, x, fine, Sp.Pt.h(pt), here, p, Sl.Rt.norm(), {==}, [w], w1, i, e1)), Sa9Q0.bind.point(own9, top9, gs, x, 1n+p, d, Fl.Norm.room(), room, pt, at, u, i, live, after, w1, holds, good, ih))
+    Own9.gives.some(u, w1, s, SvQ.tree.word(own9, Re.Tree.of(u), i, w1, Sp.tree.value(u), holds)), NwQ.one(own9, x, Fl.Norm.room(), Sp.Pt.h(pt), i, after, NwQ.helper(own9, gs, ag, x, fine, Sp.Pt.h(pt), here, p, Sl.Rt.norm(), {==}, [w], w1, i, e1)), Sa9Q0.bind.point(own9, top9, gs, x, 1n+p, d, Fl.Norm.room(), room, pt, at, u, i, live, after, w1, holds, good, ih), {==})
 
 def norm.res(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), t: Maybe<&2, Fl.Val>, +x: Ss.Fix, +p: Nat, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ0.At(own9, top9, x, pt, Nat.add(Fl.Norm.room(), room)), +ea: Nt.Exp, +w: Nt.Wd, +g: {Nt.State.exp(SpQ.Pt.state(own9, pt), ea, Sp.Pt.ls(pt)) == Some{w} : Maybe<&2, Nt.Wd>},
   +no: {Nt.Test.run(Nt.Test.is_ctor{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, +ag: Hv.Fine(gs), +fine: SsQ.Fix.fine(own9, x), +here: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), good: Ss.T(Sg.Maybe.good(t)), s: @+a: Sv.Ad -> @+y: Nt.Wd -> Own9.Some.word(t, a, y),
   r: Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), p, Ss9Q.Helper.run(own9, gs, x, p, Sl.Rt.norm(), [w], Sp.Pt.h(pt))), SsQ.Gives.maybe(own9, x, Fl.Norm.room(), Sp.Pt.h(pt), t, Ss9Q.Helper.run(own9, gs, x, p, Sl.Rt.norm(), [w], Sp.Pt.h(pt)))), ih: Sn9Q0.Continue(own9, top9, gs, x, 1n+p, d, room)) -> Ss9Q0.Ends(own9, top9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.bind(t, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.fix{Nt.Test.is_ctor{}, ea, Sl.Exp.any(), ea, Sl.Rt.norm(), [ea], Sn.Pt.bind(pt, d)})):
   match t r:
     case +t0 Inl{r0}:
-      Sc9Q0.fix.more(own9, top9, gs, x, 1n, p, Fl.Step.bind(t0, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, w, g, no, r0)
+      Sc9Q0.fix.more(own9, top9, gs, x, 1n, p, Fl.Step.bind(t0, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, w, g, no, r0, {==})
     case None{} Inr{r0}:
-      Sc9Q0.fix.none(own9, top9, gs, x, Sn.Code.steps(x), 1n, p, Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, w, g, no, r0)
+      Sc9Q0.fix.none(own9, top9, gs, x, Sn.Code.steps(x), 1n, p, Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, w, g, no, r0, {==})
     case Some{+u} Inr{Tuple{+w1, Tuple{+i, Tuple{e1, Tuple{live, Tuple{after, holds}}}}}}:
       norm.use(own9, top9, gs, x, p, d, room, pt, at, ea, w, g, no, ag, fine, here, u, good, s, w1, i, e1, live, after, holds, ih)
 
