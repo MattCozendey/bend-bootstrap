@@ -28,7 +28,7 @@ THE PREMISES OF right, WITH THEIR OWNERS
   Boots.law                a dispatch between two turns, with the first call in it                  lanesorder, simfacts
   Boots.host.law           the host after it, sizes and the module stay                            lanesorder
   Done.law                 after the last call of a turn                                           rolecall
- Laws, lanes_x2_join.bend: First.law, First.host.law    a dispatch of the first module, and the host after it       lanesorder, lanesslice. No owner yet: a dispatch that begins behind a call (Behind)
+ Laws, lanes_x2_join.bend: First.law, First.host.law    a dispatch of the first module, and the host after it       lanesorder (`starts` and `comes` of lanes_solo_on.bend, from Ca.Next.law)
  Law, lanes_x2_one.bend: Native.law    the first module on one lane does what the source says in Native. With a driver that has limits it is `runs` of lanes_session.bend, and the pages of the start are not more than the most.
                                        With a free driver it also says: no end for want of memory before the first turn, and the grows that are left are granted. OPEN       lanesslice, rolemsg
  Law, lanes_x2_first.bend: Ahead.law   k steps of the first lane are enough from the start to the first call                  lanesorder
@@ -55,4 +55,5 @@ MISFITS FOUND ON THE WAY, all told to the owners
  7 The number of dispatches may depend on the program, the pages and the run, not on the rounds, grants and order of the driver.
  14 Made.fine asked for at most 256 registers. The compiler allows 256 values, and a value has two registers: 512 (rolemsg).
  15 Nothing said that buffer 3 has the code in the whole run, but N.State has N.Loaded, so the first call in Boots could not give the state. Sized and First say it now (Coded).
+ 17 Behind asked for the slices of all lanes in control. A driver may refuse them, and then the first module goes on without them behind the first call too, with the word Wait.wide at 0. Unused has both cases now, and Behind is Waits and Halts of lanes_solo_on.bend.
  16 A turn can get stuck after its input. The run ends with "no result" then, and so does Flow (rolecall, lanesorder).
