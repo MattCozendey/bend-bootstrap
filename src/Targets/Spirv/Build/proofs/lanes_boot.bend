@@ -116,12 +116,20 @@ def boot.is(+n: U32, +all: U32, +forks: Bool) -> {Bg.Boot.out(n, all, forks) == 
 # What is there at the first turn
 # -------------------------------
 
+# the start and the bound of the first space, then no gaps and two words that are still 0
+def Firsts() -> List<&2, Nt.Wd>:
+  [First(), Old(), Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.num{0n}]
+
+def firsts.ok(+nn: Re.Nums, h: Bt.AllOk([First(), Old()], nn)) -> Bt.AllOk(Firsts(), nn):
+  (a, (b, _)) = h
+  (a, (b, (({==}, Unit{}), (({==}, Unit{}), (({==}, Unit{}), Unit{})))))
+
 # the word 52: 1 when control has at least all pages, else 0
 def Wide(+m: Mm.Buffers, +all: U32) -> Data:
   Either<&2, &2, W.Holds(m, 0, St.At(26n), 0, 0), K.P2(W.Holds(m, 0, St.At(26n), 1, 0), Sigma<&2, &2, U32, q => K.P2({W.Size(m, 0) == Some{U32.mul(q, 16384)} : Maybe<&2, U32>}, {U32.is_le(all, q) == True{} : Bool})>)>
 
 def More(+n: Re.Nums, +m: Mm.Buffers, +all: U32) -> Data:
-  K.P2(St.Words([First(), Old()], n, m, 0, 20n), K.P2(St.Words([Lim()], n, m, 0, 25n), K.P2(St.Words([First(), Old()], n, m, 0, 27n), Wide(m, all))))
+  K.P2(St.Words(Firsts(), n, m, 0, 20n), K.P2(St.Words([Lim()], n, m, 0, 25n), K.P2(St.Words([First(), Old()], n, m, 0, 27n), Wide(m, all))))
 
 # as BootDone.at of ../../Link/proofs/boot.bend, with More
 def Done(+bound: Nat, +n: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32, -gs: Ln.Grants()) -> Data:
@@ -142,7 +150,7 @@ def Said(r: Ln.Res, +gs: Ln.Grants(), +most: U32) -> Data:
     case Ln.Ended{_, +hs}: K.P2({hs == gs : Ln.Grants()}, {U32.is_le(Pages(), most) == True{} : Bool})
 
 def Run0(+forks: Bool, +nn: Re.Nums, +top: Nat, +all: U32, +most: U32, +gs: Ln.Grants()) -> Ln.Res:
-  Ln.Run(Steps(On(), Lk.Frames.pages(U32.from_nat(top)), all, forks), nn, most, Ln.State{1, 0, 0, 0, [Ln.Reg{26n, 0, 0}]}, gs)
+  Ln.Run(Steps(On(), Lk.Frames.pages(U32.from_nat(top)), all, forks), nn, most, Ln.State{1, 0, 0, 0, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)
 
 def Ends(+r: Ln.Res, +n: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Data:
   Either<&2, &2, K.P2(Bt.BootOom.of(90n, c, qs, most), Is.oom(r)), Sigma<&2, &2, Ln.Grants(), gs => K.P2(Said(r, gs, most), Done(90n, n, top, two, turn, max, oks, all, c, m, xs, qs, most, gs))>>
@@ -187,7 +195,7 @@ def Filled(ws: List<&2, Nt.Wd>, +i: Nat, +nn: Re.Nums, +rs: List<&2, Ln.Reg>) ->
 # what the registers have when the cells have q1 pages, the bytes q2, and control q0
 def Knows(+nn: Re.Nums, +all: U32, +q0: U32, +q1: U32, +q2: U32, +rs: List<&2, Ln.Reg>) -> Data:
   K.P2(K.P2(Has(rs, 16n, Const(nn, 16n, Pages())), K.P2(Has(rs, 17n, Ln.Reg{17n, q1, 0}), K.P2(Has(rs, 18n, Const(nn, 18n, 1)), Has(rs, 19n, Ln.Reg{19n, q2, 0})))),
-    K.P2(Filled(Regs(), 8n, nn, rs), K.P2(Filled([First(), Old()], 20n, nn, rs), K.P2(Filled([Lim()], 25n, nn, rs), K.P2(Filled([First(), Old()], 27n, nn, rs),
+    K.P2(Filled(Regs(), 8n, nn, rs), K.P2(Filled(Firsts(), 20n, nn, rs), K.P2(Filled([Lim()], 25n, nn, rs), K.P2(Filled([First(), Old()], 27n, nn, rs),
       Either<&2, &2, Has(rs, 26n, Ln.Reg{26n, 0, 0}), K.P2(Has(rs, 26n, Const(nn, 26n, 1)), {U32.is_le(all, q0) == True{} : Bool})>)))))
 
 def Fine(+nn: Re.Nums, +n: U32, +all: U32, +most: U32, s: Ln.State) -> Data:
@@ -219,17 +227,21 @@ def slices.refused(on: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +s: L
 # the state after the registers are set
 def Known(+nn: Re.Nums, +q0: U32, +q1: U32, +q2: U32, +a: U32) -> Ln.State:
   Ln.State{q0, q1, q2, a, [Of(nn, 28n, Old()), Of(nn, 27n, First()), Of(nn, 25n, Lim()), Of(nn, 21n, Old()), Of(nn, 20n, First()), Of(nn, 15n, Nt.Wd.nil{}), Of(nn, 14n, Nt.Wd.adr{Nat.mul(Rt.Start.pages(~Tune.layout()), Nt.Page.words())}), Of(nn, 13n, Nt.Wd.adr{Nat.add(Rt.Old.slack(~Tune.layout()), Rt.Old.start(~Tune.layout()))}), Of(nn, 12n, Nt.Wd.adr{Rt.Old.start(~Tune.layout())}), Of(nn, 11n, Nt.Wd.adr{Nat.add(Rt.Old.slack(~Tune.layout()), Rt.Old.start(~Tune.layout()))}), Of(nn, 10n, Nt.Wd.adr{Rt.Old.start(~Tune.layout())}), Of(nn, 9n, Nt.Wd.adr{Rt.Nursery.lim(~Tune.layout())}), Of(nn, 8n, Nt.Wd.adr{Rt.Nursery.start(~Tune.layout())}),
-    Ln.Reg{19n, q2, 0}, Const(nn, 18n, 1), Ln.Reg{17n, q1, 0}, Const(nn, 16n, Pages()), Ln.Reg{26n, 0, 0}]}
+    Ln.Reg{19n, q2, 0}, Const(nn, 18n, 1), Ln.Reg{17n, q1, 0}, Const(nn, 16n, Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}
 
 def Kept(+n: U32, +most: U32, +q0: U32, +q1: U32, +q2: U32) -> Data:
   K.P2({U32.is_le(n, q0) == True{} : Bool}, K.P2({U32.is_le(Pages(), q1) == True{} : Bool}, K.P2({U32.is_le(1, q2) == True{} : Bool}, K.P2({U32.is_le(q1, most) == True{} : Bool}, {U32.is_le(q2, most) == True{} : Bool}))))
 
+def zero.some(nn: Re.Nums, +i: Nat) -> {Some{Ln.Reg{i, 0, 0}} == Some{Of(nn, i, Nt.Wd.num{0n})} : Maybe<&2, Ln.Reg>}:
+  match nn:
+    case Re.Nums{_, _, _}: {==}
+
 def known.fine(+nn: Re.Nums, +n: U32, +all: U32, +most: U32, +q0: U32, +q1: U32, +q2: U32, +a: U32, h: Kept(n, most, q0, q1, q2)) -> Fine(nn, n, all, most, Known(nn, q0, q1, q2, a)):
-  (h, (({==}, ({==}, ({==}, {==}))), (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))), (({==}, ({==}, Unit{})), (({==}, Unit{}), (({==}, ({==}, Unit{})), Inl{{==}}))))))
+  (h, (({==}, ({==}, ({==}, {==}))), (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))), (({==}, ({==}, (zero.some(nn, 22n), (zero.some(nn, 23n), (zero.some(nn, 24n), Unit{}))))), (({==}, Unit{}), (({==}, ({==}, Unit{})), Inl{{==}}))))))
 
 def known.wide(+nn: Re.Nums, +n: U32, +all: U32, +most: U32, +q0: U32, +q1: U32, +q2: U32, +a: U32, h: Kept(n, most, q0, q1, q2), g: {U32.is_le(all, q0) == True{} : Bool}) ->
   Fine(nn, n, all, most, Ln.State.put(Known(nn, q0, q1, q2, a), 26n, Re.Lo(nn, Cd.Const(1, 0)), Re.Hi(nn, Cd.Const(1, 0)))):
-  (h, (({==}, ({==}, ({==}, {==}))), (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))), (({==}, ({==}, Unit{})), (({==}, Unit{}), (({==}, ({==}, Unit{})), Inr{({==}, g)}))))))
+  (h, (({==}, ({==}, ({==}, {==}))), (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))), (({==}, ({==}, (zero.some(nn, 22n), (zero.some(nn, 23n), (zero.some(nn, 24n), Unit{}))))), (({==}, Unit{}), (({==}, ({==}, Unit{})), Inr{({==}, g)}))))))
 
 def kept.more(+n: U32, +most: U32, +q0: U32, +q1: U32, +q2: U32, +x: Maybe<&2, Nat>, +req: U32, +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, h: Kept(n, most, q0, q1, q2)) -> Kept(n, most, Sv.Spirv.grown(x, q0, req, most), q1, q2):
   (g, t) = h
@@ -249,31 +261,31 @@ def slices.facts(forks: Bool, +on: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all
         e => known.wide(nn, n, all, most, q, q1, q2, q, h2, Oi.u32.lt_not_le(q, all, e)))
 
 def bytes.facts(+forks: Bool, +on: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +q0: U32, +q1: U32, +a: U32, +gs: Ln.Grants(), +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +h0: {U32.is_le(n, q0) == True{} : Bool}, +h1: {U32.is_le(Pages(), q1) == True{} : Bool}, +g1: {U32.is_le(q1, most) == True{} : Bool}) ->
-  Facts(nn, n, all, most, Ln.Run(Bytes(on, n, all, forks), nn, most, Ln.State{q0, q1, 0, a, [Ln.Reg{17n, q1, 0}, Const(nn, 16n, Pages()), Ln.Reg{26n, 0, 0}]}, gs)):
+  Facts(nn, n, all, most, Ln.Run(Bytes(on, n, all, forks), nn, most, Ln.State{q0, q1, 0, a, [Ln.Reg{17n, q1, 0}, Const(nn, 16n, Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)):
   +q2 = Sv.Spirv.grown(Sv.Spirv.answer(gs), 0, 1, most)
   +gs2 = Sv.Spirv.rest(Maybe<&2, Nat>, gs)
   pick(r => Facts(nn, n, all, most, r), U32.is_lt(q2, 1), Ln.Oom{}, Ln.Run(Slices(on, n, all, forks), nn, most, Known(nn, q0, q1, q2, q2), gs2), Unit{},
     e => slices.facts(forks, on, nn, most, n, all, q0, q1, q2, q2, gs2, l, hm, (h0, (h1, (Oi.u32.lt_not_le(q2, 1, e), (g1, Bt.grown.le.most(Sv.Spirv.answer(gs), 0, 1, most, nothing(most))))))))
 
 def cells.facts(+forks: Bool, +on: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +q0: U32, +a: U32, +gs: Ln.Grants(), +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +h0: {U32.is_le(n, q0) == True{} : Bool}) ->
-  Facts(nn, n, all, most, Ln.Run(Cells(on, n, all, forks), nn, most, Ln.State{q0, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs)):
+  Facts(nn, n, all, most, Ln.Run(Cells(on, n, all, forks), nn, most, Ln.State{q0, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)):
   +q1 = Sv.Spirv.grown(Sv.Spirv.answer(gs), 0, Pages(), most)
   +gs1 = Sv.Spirv.rest(Maybe<&2, Nat>, gs)
-  pick(r => Facts(nn, n, all, most, r), U32.is_lt(q1, Pages()), Ln.Oom{}, Ln.Run(Bytes(on, n, all, forks), nn, most, Ln.State{q0, q1, 0, q1, [Ln.Reg{17n, q1, 0}, Const(nn, 16n, Pages()), Ln.Reg{26n, 0, 0}]}, gs1), Unit{},
+  pick(r => Facts(nn, n, all, most, r), U32.is_lt(q1, Pages()), Ln.Oom{}, Ln.Run(Bytes(on, n, all, forks), nn, most, Ln.State{q0, q1, 0, q1, [Ln.Reg{17n, q1, 0}, Const(nn, 16n, Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs1), Unit{},
     e => bytes.facts(forks, on, nn, most, n, all, q0, q1, q1, gs1, l, hm, h0, Oi.u32.lt_not_le(q1, Pages(), e), Bt.grown.le.most(Sv.Spirv.answer(gs), 0, Pages(), most, nothing(most))))
 
 def steps.pick(b: Bool, +forks: Bool, +on: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +a: U32, +gs: Ln.Grants(), +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +e: {U32.is_lt(1, n) == b : Bool}) ->
-  Facts(nn, n, all, most, Ln.Run(Bool.pick(List<&2, Ln.Do>, b, Con{Ln.Do.ask{Ln.Buf.control{}, U32.sub(n, 1)}, Con{Ln.Do.less{n, False{}}, Cells(on, n, all, forks)}}, Cells(on, n, all, forks)), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs)):
+  Facts(nn, n, all, most, Ln.Run(Bool.pick(List<&2, Ln.Do>, b, Con{Ln.Do.ask{Ln.Buf.control{}, U32.sub(n, 1)}, Con{Ln.Do.less{n, False{}}, Cells(on, n, all, forks)}}, Cells(on, n, all, forks)), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)):
   match b e:
     case False{} e1: cells.facts(forks, on, nn, most, n, all, 1, a, gs, {==}, hm, Oi.u32.lt_not_le(1, n, e1))
     case True{} _:
       +q0 = Sv.Spirv.grown(Sv.Spirv.answer(gs), 1, U32.sub(n, 1), most)
       +gs1 = Sv.Spirv.rest(Maybe<&2, Nat>, gs)
-      pick(r => Facts(nn, n, all, most, r), U32.is_lt(q0, n), Ln.Oom{}, Ln.Run(Cells(on, n, all, forks), nn, most, Ln.State{q0, 0, 0, q0, [Ln.Reg{26n, 0, 0}]}, gs1), Unit{},
+      pick(r => Facts(nn, n, all, most, r), U32.is_lt(q0, n), Ln.Oom{}, Ln.Run(Cells(on, n, all, forks), nn, most, Ln.State{q0, 0, 0, q0, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs1), Unit{},
         e1 => cells.facts(forks, on, nn, most, n, all, q0, q0, gs1, K.p2.snd({U32.is_le(1, q0) == True{} : Bool}, {U32.is_lt(q0, 65536) == True{} : Bool}, Bt.grown.ge.lt(Sv.Spirv.answer(gs), 1, U32.sub(n, 1), most, {==}, hm)), hm, Oi.u32.lt_not_le(q0, n, e1)))
 
 def steps.facts(+forks: Bool, +on: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +a: U32, +gs: Ln.Grants(), +hm: {U32.is_lt(most, 65536) == True{} : Bool}) ->
-  Facts(nn, n, all, most, Ln.Run(Steps(on, n, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs)):
+  Facts(nn, n, all, most, Ln.Run(Steps(on, n, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)):
   steps.pick(U32.is_lt(1, n), forks, on, nn, most, n, all, a, gs, hm, {==})
 
 # The state at the first turn
@@ -324,7 +336,7 @@ def ready.of(+q0: U32, +q1: U32, +q2: U32, +ans: U32, +rs: List<&2, Ln.Reg>, +nn
     ((calm, (room(m2, top, two, q0, z0, l0, t24, e2, calm), ((words(Regs(), 8n, nn, rs, m2, Bt.start.regs.ok(nn), h, f8), (Unit{},
       (St.counts.own(Re.Nums.has_host(nn), hw, m2, 1, 16n, Rt.Start.pages(~Tune.layout()), counts(m2, 1, 16n, Rt.Start.pages(~Tune.layout()), q1, {==}, l1, z1, konst(nn, Pages(), 16n, m2, held.find(rs, 16n, Const(nn, 16n, Pages()), m2, h, h16)), held.find(rs, 17n, Ln.Reg{17n, q1, 0}, m2, h, h17))), (Unit{},
         St.counts.own(Re.Nums.has_host(nn), hw, m2, 2, 18n, 1n, counts(m2, 2, 18n, 1n, q2, {==}, l2, z2, konst(nn, 1, 18n, m2, held.find(rs, 18n, Const(nn, 18n, 1), m2, h, h18)), held.find(rs, 19n, Ln.Reg{19n, q2, 0}, m2, h, h19))))))), (Unit{}, Unit{})))), hat))))))),
-    (words([First(), Old()], 20n, nn, rs, m2, o1, h, f20), (words([Lim()], 25n, nn, rs, m2, o2, h, f25), (words([First(), Old()], 27n, nn, rs, m2, o1, h, f27),
+    (words(Firsts(), 20n, nn, rs, m2, firsts.ok(nn, o1), h, f20), (words([Lim()], 25n, nn, rs, m2, o2, h, f25), (words([First(), Old()], 27n, nn, rs, m2, o1, h, f27),
       wide(nn, m2, all, q0, rs, K.p2.fst({W.Size(m2, 0) == Some{U32.mul(q0, 16384)} : Maybe<&2, U32>}, {U32.is_lt(q0, 65536) == True{} : Bool}, z0), h, w)))))))
 
 # the registers of the steps are those of a program
@@ -357,15 +369,15 @@ def ends(r: Ln.Res, +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +
       Inr{(gs, (({==}, pages.most(q1, most, Lk.Frames.pages(U32.from_nat(top)), q0, q2, K.p2.fst(Kept(Lk.Frames.pages(U32.from_nat(top)), most, q0, q1, q2), Knows(nn, all, q0, q1, q2, rs), g))), ready.of(q0, q1, q2, ans, rs, nn, top, two, turn, max, oks, all, c, m, xs, qs, most, gs, hw, e2, t24, k, m2, hk, s3, s2, means, g, oks.more(nn, Bt.start.regs.ok(nn)), hat)))}
 
 # LAW: the machine at the steps of the start is out of memory, or it comes to the first turn
-def runs(+on: Bool, +forks: Bool, +a: U32, +pc: U32, +kc: U32, +gs: Ln.Grants(), +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, +c: Md.Cfg, +m: Mm.Buffers, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(nn, Lk.Fn.turn(), turn), +hw: {Re.Nums.has_host(nn) == True{} : Bool}, +e2: {two == U32.from_nat(Nat.double(top)) : U32}, +t24: {N.fits(Nms.n24(), top) == True{} : Bool}, g: Ln.Means(Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, two, m),
-  hbl: Bl.Block(Ln.Lines(Steps(on, Lk.Frames.pages(U32.from_nat(top)), all, forks)), nn, m, pc, kc), hat: Aw.At(c, m, pc, 64, U32.from_nat(Fr.Alt(0n, top, False{})), 0, two, 4294967295, gs, xs, qs)) -> Ends(Ln.Run(Steps(on, Lk.Frames.pages(U32.from_nat(top)), all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs), nn, top, two, turn, max, oks, all, c, m, xs, qs, most):
+def runs(+on: Bool, +forks: Bool, +a: U32, +pc: U32, +kc: U32, +gs: Ln.Grants(), +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, +c: Md.Cfg, +m: Mm.Buffers, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(nn, Lk.Fn.turn(), turn), +hw: {Re.Nums.has_host(nn) == True{} : Bool}, +e2: {two == U32.from_nat(Nat.double(top)) : U32}, +t24: {N.fits(Nms.n24(), top) == True{} : Bool}, g: Ln.Means(Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, two, m),
+  hbl: Bl.Block(Ln.Lines(Steps(on, Lk.Frames.pages(U32.from_nat(top)), all, forks)), nn, m, pc, kc), hat: Aw.At(c, m, pc, 64, U32.from_nat(Fr.Alt(0n, top, False{})), 0, two, 4294967295, gs, xs, qs)) -> Ends(Ln.Run(Steps(on, Lk.Frames.pages(U32.from_nat(top)), all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs), nn, top, two, turn, max, oks, all, c, m, xs, qs, most):
   +n = Lk.Frames.pages(U32.from_nat(top))
   +ds = Steps(on, n, all, forks)
   +alt = U32.from_nat(Fr.Alt(0n, top, False{}))
-  +r = Ln.Run(ds, nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs)
+  +r = Ln.Run(ds, nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, gs)
   ends(r, nn, top, two, turn, max, oks, all, c, m, xs, qs, most, hw, e2, t24, steps.facts(forks, on, nn, most, n, all, a, gs, hm),
     Ln.reach.more(r, Ln.Bound(ds), 90n, c, nn, m, two, alt, turn, xs, qs, most, steps.bound(U32.is_lt(1, n), on, n, all, forks),
-      Ln.goes(ds, nn, two, alt, turn, xs, qs, most, hq, hm, hp, steps.good(U32.is_lt(1, n), on, n, all, forks, two))(Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]})(gs)(c)(m)(pc)(kc)(g)(hbl)(hat)))
+      Ln.goes(ds, nn, two, alt, turn, xs, qs, most, hq, hm, hp, steps.good(U32.is_lt(1, n), on, n, all, forks, two))(Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]})(gs)(c)(m)(pc)(kc)(g)(hbl)(hat)))
 
 # The entry
 # ---------
@@ -376,7 +388,7 @@ def Code(two: U32, linked: List<&2, U32>) -> List<&2, U32>:
 
 def Entered(+two: U32, +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32) -> Data:
   Sigma<&2, &2, Mm.Buffers, m => K.P2(Bl.Same3(Sv.Spirv.first(Code(two, linked)), m), K.P2(Bf.SameBuf2(Sv.Spirv.first(Code(two, linked)), m),
-    K.P2(Ln.Means(Ln.State{1, 0, 0, 0, [Ln.Reg{26n, 0, 0}]}, two, m), K.P2(De.Code(linked, m, 5),
+    K.P2(Ln.Means(Ln.State{1, 0, 0, 0, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, two, m), K.P2(De.Code(linked, m, 5),
       Aw.At(Sure.Step(Md.Start(Code(two, linked), rounds, grows, ins), most), m, 89, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, grows, ins, Nil{})))))>
 
 def entry.zero(+code: List<&2, U32>, +t: Nat, +i: U32, +g: Lo.Big(Sv.Spirv.first(code)), a: Ov.Yes(W.Apart(0, 0, 0, i)), b: Ov.Yes(W.Apart(0, 2, 0, i)), l: {U32.is_lt(i, 16384) == True{} : Bool}) -> Ov.Reads(Md.Ready(Sv.Spirv.first(code), t), 0, i, 0):
@@ -400,6 +412,12 @@ def entry.of(+x: U32, +y: U32, +tl: List<&2, U32>, +two: U32, +rounds: List<&2, 
   +r8 : Ov.Reads(m, 0, 8, 0) = (%em2 : Ov.Reads(_, 0, 8, 0); entry.zero(code, t, 8, g0, {==}, {==}, {==}))
   +r9 : Ov.Reads(m, 0, 9, 0) = (%em2 : Ov.Reads(_, 0, 9, 0); entry.zero(code, t, 9, g0, {==}, {==}, {==}))
   +r10 : Ov.Reads(m, 0, 10, 0) = (%em2 : Ov.Reads(_, 0, 10, 0); entry.zero(code, t, 10, g0, {==}, {==}, {==}))
+  +r44 : Ov.Reads(m, 0, 44, 0) = (%em2 : Ov.Reads(_, 0, 44, 0); entry.zero(code, t, 44, g0, {==}, {==}, {==}))
+  +r45 : Ov.Reads(m, 0, 45, 0) = (%em2 : Ov.Reads(_, 0, 45, 0); entry.zero(code, t, 45, g0, {==}, {==}, {==}))
+  +r46 : Ov.Reads(m, 0, 46, 0) = (%em2 : Ov.Reads(_, 0, 46, 0); entry.zero(code, t, 46, g0, {==}, {==}, {==}))
+  +r47 : Ov.Reads(m, 0, 47, 0) = (%em2 : Ov.Reads(_, 0, 47, 0); entry.zero(code, t, 47, g0, {==}, {==}, {==}))
+  +r48 : Ov.Reads(m, 0, 48, 0) = (%em2 : Ov.Reads(_, 0, 48, 0); entry.zero(code, t, 48, g0, {==}, {==}, {==}))
+  +r49 : Ov.Reads(m, 0, 49, 0) = (%em2 : Ov.Reads(_, 0, 49, 0); entry.zero(code, t, 49, g0, {==}, {==}, {==}))
   +r52 : Ov.Reads(m, 0, 52, 0) = (%em2 : Ov.Reads(_, 0, 52, 0); entry.zero(code, t, 52, g0, {==}, {==}, {==}))
   +r53 : Ov.Reads(m, 0, 53, 0) = (%em2 : Ov.Reads(_, 0, 53, 0); entry.zero(code, t, 53, g0, {==}, {==}, {==}))
   +hload = Bt.load.start(m, U32.from_nat(t), two, r2, h4, r6, r7, r8, r9, r10)
@@ -412,7 +430,7 @@ def entry.of(+x: U32, +y: U32, +tl: List<&2, U32>, +two: U32, +rounds: List<&2, 
   +i0 : S.Ins(m, 0, 64, 61, 0, 89, x, y, 1341, 5) = (1341, (5, (0, (O.Mode.const{}, (O.Mode.const{}, ((h0, (h1, (h2, h3))), (({==}, ({==}, ({==}, {==}))), ((h5, h6), (h0, h1)))))))))
   hturn = D.none(61, two, 0, 64, alt, 0, 4294967295, 0, 89, x, y, 1341, 5, m, False{}, 89, 64, alt, 0, 4294967295, 89, x, y, 64, m, i0, Ch.go(two, 0, 64, alt, 0, 4294967295, 0, 89, x, y, 1341, 5, m), ({==}, {==}))
   +hat = Aw.going(Md.Start(code, rounds, grows, ins), U32.from_nat(t), two, 0, 64, alt, 0, 4294967295, m, 89, 64, alt, 0, 4294967295, m, 1n+t, Sv.Spirv.rest(Sv.Spirv.Round, rounds), grows, ins, Nil{}, most, up, hturn)
-  (m, (Bl.same3.low(Ov.Given(t), m0, m, lr), (Bf.same2.low(Ov.Given(t), m0, m, lr), ((calm, (r5, (r4, (((Lo.size(Ov.Given(t), m0, m, 0, lr), {==}), ((Lo.size(Ov.Given(t), m0, m, 1, lr), {==}), (Lo.size(Ov.Given(t), m0, m, 2, lr), {==}))), (({==}, ({==}, (r52, r53))), Unit{}))))), ((h5, (h6, h7)), hat)))))
+  (m, (Bl.same3.low(Ov.Given(t), m0, m, lr), (Bf.same2.low(Ov.Given(t), m0, m, lr), ((calm, (r5, (r4, (((Lo.size(Ov.Given(t), m0, m, 0, lr), {==}), ((Lo.size(Ov.Given(t), m0, m, 1, lr), {==}), (Lo.size(Ov.Given(t), m0, m, 2, lr), {==}))), (({==}, ({==}, (r52, r53))), (({==}, ({==}, (r44, r45))), (({==}, ({==}, (r46, r47))), (({==}, ({==}, (r48, r49))), Unit{})))))))), ((h5, (h6, h7)), hat)))))
 
 def entry(+x: U32, +y: U32, +tl: List<&2, U32>, +two: U32, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +lim: U32, +hl: {Bt.u32.hi30(lim) == Word.zero(2n) : Word(2n)},
   +hlim: {Nat.is_le(List.length(&2, U32, Code(two, Con{x, Con{y, tl}})), U32.to_nat(lim)) == True{} : Bool}) -> Entered(two, Con{x, Con{y, tl}}, rounds, grows, ins, most):
@@ -461,7 +479,7 @@ def ends.after(+r: Ln.Res, +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max:
         hat))))))), more)))))}
 
 def start.block(+forks: Bool, +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(nn, Lk.Fn.turn(), turn), +hw: {Re.Nums.has_host(nn) == True{} : Bool}, +e2: {two == U32.from_nat(Nat.double(top)) : U32}, +t24: {N.fits(Nms.n24(), top) == True{} : Bool},
-  +m: Mm.Buffers, +s3: Bl.Same3(Sv.Spirv.first(Code(two, linked)), m), +s2: Bf.SameBuf2(Sv.Spirv.first(Code(two, linked)), m), means: Ln.Means(Ln.State{1, 0, 0, 0, [Ln.Reg{26n, 0, 0}]}, two, m),
+  +m: Mm.Buffers, +s3: Bl.Same3(Sv.Spirv.first(Code(two, linked)), m), +s2: Bf.SameBuf2(Sv.Spirv.first(Code(two, linked)), m), means: Ln.Means(Ln.State{1, 0, 0, 0, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}]}, two, m),
   hat: Aw.At(Sure.Step(Md.Start(Code(two, linked), rounds, grows, ins), most), m, 89, 64, U32.from_nat(Fr.Alt(0n, top, False{})), 0, two, 4294967295, grows, ins, Nil{}),
   b: Sigma<&2, &2, U32, kc => Bl.Block(Ln.Lines(Steps(On(), Lk.Frames.pages(U32.from_nat(top)), all, forks)), nn, m, 89, kc)>) -> Started(Run0(forks, nn, top, all, most, grows), nn, top, two, turn, max, oks, all, Md.Start(Code(two, linked), rounds, grows, ins), Sv.Spirv.first(Code(two, linked)), ins, Nil{}, most):
   (+kc, bl) = b
