@@ -22,6 +22,7 @@ import ../../../../Compiler/Select/proofs/sim_heap.bend as Sh
 import ../../../../Compiler/Select/proofs/sim_pt.bend as Spt
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../Pair/partner.bend as Pa
+import ../../../Pair/role.bend as Ro
 import ../cut.bend as Cu
 import ../worker.bend as Wk
 import ./block_spec.bend as S
@@ -32,6 +33,7 @@ import ./offer_frame.bend as Of
 import ./talk_held.bend as Th
 import ./state.bend as Sa
 import ./pack_spec.bend as Ps
+import ./work_blocks.bend as Wb
 
 # A frame with its words
 # ----------------------
@@ -165,3 +167,76 @@ def done(ds: List<&2, Th.Call>, vs: List<&2, Maybe<&2, Fl.Val>>, +y: Rt.Layout, 
       Empty.absurd(Out(y, m, r, new, old, ds, vs, w), h)
     case Con{Th.Call{_, _}, _} Nil{} _ h:
       Empty.absurd(Out(y, m, r, new, old, ds, vs, w), h)
+
+# What the state of a helper says of the values
+# ---------------------------------------------
+
+def hook.good(+v: Fl.Val, h: Ss.T(Ss.Call.is_good(Ss.Give.call(v, [Sa.Hook.frame()])))) -> {Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}:
+  +a = Ss.Way.suits(Fl.Way.frame{}, Fl.Val.con{v, Fl.Val.nil{}})
+  +g = Re.Val.is_good(v, Re.Place.value{})
+  K.and.l(g, True{}, K.and.r(a, Bool.and(g, True{}), K.and.l(Bool.and(a, Bool.and(g, True{})), True{}, h)))
+
+def jobs.good(-cs: List<&2, Cu.Cut>, -bs: List<&2, Fl.Block>, -us: Ro.Table(Pa.Offer), -t: U32, +v: Fl.Val, h: Hp.Ex(Nat, n => Sa.Jobs.at(cs, bs, us, t, n, Ss.Give.call(v, [Sa.Hook.frame()])))) -> {Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}:
+  (_, (_, (_, (_, (g, _))))) = h
+  hook.good(v, g)
+
+# FACT: each value is good, and a term
+def goods(ds: List<&2, Th.Call>, vs: List<&2, Maybe<&2, Fl.Val>>, -cs: List<&2, Cu.Cut>, -bs: List<&2, Fl.Block>, -us: Ro.Table(Pa.Offer), h: Sa.Dones.fine(ds, vs, cs, bs, us)) -> Goods(vs):
+  match ds vs h:
+    case Nil{} Nil{} _:
+      Unit{}
+    case Con{_, +rest} Con{None{}, +more} h:
+      ({==}, goods(rest, more, cs, bs, us, h))
+    case Con{Th.Call{+t, _}, +rest} Con{Some{+v}, +more} Tuple{Tuple{_, j}, h}:
+      (jobs.good(cs, bs, us, t, v, j), goods(rest, more, cs, bs, us, h))
+    case Nil{} Con{+v, +more} h:
+      Empty.absurd(Goods(Con{v, more}), h)
+    case Con{Th.Call{_, _}, _} Nil{} _:
+      Unit{}
+
+# FACT: the calls are those of work_blocks.bend
+def blocks.same(cs: Ps.Calls(), ds: List<&2, Th.Call>, vs: List<&2, Maybe<&2, Fl.Val>>, -xs: List<&2, Cu.Cut>, -bs: List<&2, Fl.Block>, -us: Ro.Table(Pa.Offer), h: Same(cs, ds, vs), f: Sa.Dones.fine(ds, vs, xs, bs, us)) -> Wb.Same(cs, ds, vs):
+  match cs ds vs h f:
+    case Nil{} Nil{} Nil{} _ _:
+      Unit{}
+    case Con{Ps.Call{+t, +x, _}, +rest} Con{Th.Call{+k, _}, +more} Con{Some{+v}, +us2} Tuple{a, Tuple{b, h}} Tuple{Tuple{tm, _}, f}:
+      (a, ((b, tm), blocks.same(rest, more, us2, xs, bs, us, h, f)))
+    case Con{Ps.Call{+t, +x, _}, +rest} Con{Th.Call{+k, _}, +more} Con{None{}, +us2} Tuple{a, Tuple{b, h}} f:
+      (a, (b, blocks.same(rest, more, us2, xs, bs, us, h, f)))
+    case Nil{} Nil{} Con{+v, +us2} h _:
+      Empty.absurd(Wb.Same(Nil{}, Nil{}, Con{v, us2}), h)
+    case Nil{} Con{+d, +more} +us2 h _:
+      Empty.absurd(Wb.Same(Nil{}, Con{d, more}, us2), h)
+    case Con{+c, +rest} Nil{} +us2 h _:
+      Empty.absurd(Wb.Same(Con{c, rest}, Nil{}, us2), h)
+    case Con{Ps.Call{+t, +x, +w}, +rest} Con{Th.Call{+k, +o}, +more} Nil{} h _:
+      Empty.absurd(Wb.Same(Con{Ps.Call{t, x, w}, rest}, Con{Th.Call{k, o}, more}, Nil{}), h)
+
+# FACT: and as many
+def same.count(cs: Ps.Calls(), ds: List<&2, Th.Call>, vs: List<&2, Maybe<&2, Fl.Val>>, h: Same(cs, ds, vs)) -> {List.length(&2, Ps.Call, cs) == List.length(&2, Th.Call, ds) : Nat}:
+  match cs ds vs h:
+    case Nil{} Nil{} Nil{} _:
+      {==}
+    case Con{Ps.Call{_, _, _}, +rest} Con{Th.Call{_, _}, +more} Con{_, +us} Tuple{_, Tuple{_, h}}:
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Ps.Call, rest), List.length(&2, Th.Call, more), same.count(rest, more, us, h))
+    case Nil{} Nil{} Con{_, _} h:
+      Empty.absurd({0n == 0n : Nat}, h)
+    case Nil{} Con{_, +more} _ h:
+      Empty.absurd({0n == 1n+List.length(&2, Th.Call, more) : Nat}, h)
+    case Con{_, +rest} Nil{} _ h:
+      Empty.absurd({1n+List.length(&2, Ps.Call, rest) == 0n : Nat}, h)
+    case Con{Ps.Call{_, _, _}, +rest} Con{Th.Call{_, _}, +more} Nil{} h:
+      Empty.absurd({1n+List.length(&2, Ps.Call, rest) == 1n+List.length(&2, Th.Call, more) : Nat}, h)
+
+# the message has at most one entry for each call
+def entries.few(cs: Ps.Calls(), os: Ps.Outs(), +k: Nat) -> Gc.Le(List.length(&2, Ro.Entry, Wb.Ents(cs, os, k)), List.length(&2, Ps.Call, cs)):
+  match cs os:
+    case Nil{} _:
+      {==}
+    case Con{_, +rest} Con{Some{Ps.Block{_, _}}, +more}:
+      entries.few(rest, more, 1n+k)
+    case Con{_, +rest} Con{None{}, +more}:
+      +a = {List.length(&2, Ro.Entry, Wb.Ents(rest, more, k)) : Nat}
+      K.le.trans(a, List.length(&2, Ps.Call, rest), 1n+List.length(&2, Ps.Call, rest), entries.few(rest, more, k), L.le.up(1n, List.length(&2, Ps.Call, rest)))
+    case Con{_, +rest} Nil{}:
+      K.le.of_zero(1n+List.length(&2, Ps.Call, rest))
