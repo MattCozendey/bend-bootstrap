@@ -52,11 +52,23 @@ def Code.alloc(b: Nat) -> Nat:
 def Code.count() -> Nat:
   1n
 
+# up to where a row goes to the nursery as it is. Past that it starts a collection: when a row comes
+# few cells live, so a collection costs less there than later. One for each row would cost more than
+# the rows
+def Rows.end(y: Rt.Layout) -> Nat:
+  match y:
+    case Rt.Layout{start, nursery, spare, _, _, _, _, _}:
+      Nat.add(U32.to_nat(start), U32.to_nat(U32.shrn(U32.sub(nursery, spare), 1n)))
+
 # n: Rt.alloc. The first cells of all go after the slots, none of which was used
 def Fun.start(b: Nat, +y: Rt.Layout) -> Nt.Fun:
+  +n = Rt.L(0n)
   +start = Rt.A(Rt.Layout.start(y))
-  +go = Rt.Go(Code.alloc(b), [Rt.L(0n)])
-  Rt.Def(Rt.Rt.alloc(), 1n, Rt.Lt(Rt.Reg(Nt.Reg.hp()), start, Nt.Ins.set{Nt.Reg.hp(), start, Nt.Ins.store{Rt.A(Ss.Used.at()), 0n, Rt.N(0n), go}}, go))
+  +add = {Nt.Op.add{} : Nt.Op}
+  +go = Rt.Go(Code.alloc(b), [n])
+  Rt.Def(Rt.Rt.alloc(), 1n, Rt.Lt(Rt.Reg(Nt.Reg.hp()), start, Nt.Ins.set{Nt.Reg.hp(), start, Nt.Ins.store{Rt.A(Ss.Used.at()), 0n, Rt.N(0n), go}},
+    Rt.Lt(Rt.N(Rt.Layout.input(y)), n, go, Nt.Ins.let{Rt.Op1(Nt.Op.words{}, n), Nt.Ins.let{Rt.Reg(Nt.Reg.hp()),
+      Rt.Lt(Rt.Plus(Rt.L(2n), Nt.Exp.op{add, Nt.Exp.op{add, n, n}, Rt.L(1n)}), Rt.A(Rows.end(y)), Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.L(1n)), Nt.Ins.ret{Rt.L(2n)}}, go)}})))
 
 # n: what Rt.alloc of the runtime does
 def Fun.alloc(b: Nat, +s: Ss.Slots, +y: Rt.Layout) -> Nt.Fun:
