@@ -111,3 +111,12 @@ Rl2 ./release.bend
 Or0 ./release_rest.bend
 Us ./rest_use.bend
 To2 ./totals.bend
+Go ./going.bend
+An0 ./add_node.bend
+Ak0 ./add_key.bend
+Dk0 ./del_key.bend
+Su9 ./supply.bend
+Bd ./bond.bend
+Kr ./kids_read.bend
+Ky ./keys_moved.bend
+Nk ./new_block.bend
