@@ -9,13 +9,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Nt
 import ./passes.bend as P
 import ./leg.bend as Leg
-
-def Adr(w: Nt.Wd) -> Nat:
-  match w:
-    case Nt.Wd.ptr{_, _, a, _}:
-      a
-    case _:
-      0n
+import ./checked.bend as Ck
 
 def Note.at(+n: Nat, +a: Nat, +ws: P.Wds()) -> Nt.Wd:
   match n:
@@ -42,7 +36,7 @@ def Note(r: Nt.Res, +a: Nat) -> Nt.Res:
 def Log(t: Nt.Cell, +w: Nt.Wd, r: Nt.Res) -> Nt.Res:
   match t:
     case Nt.Cell.frame{}:
-      Note(r, Adr(w))
+      Note(r, Ck.Adr(w, 0n))
     case _:
       r
 
@@ -208,7 +202,7 @@ def strip.log(t: Nt.Cell, +w: Nt.Wd, +r: Nt.Res) -> {Strip(Log(t, w, r)) == Stri
     case Nt.Cell.exp{}:
       {==}
     case Nt.Cell.frame{}:
-      strip.note(r, Adr(w))
+      strip.note(r, Ck.Adr(w, 0n))
 
 def strip.logs(as: List<&2, Nat>, +r: Nt.Res) -> {Strip(Logs(as, r)) == Strip(r) : Nt.Res}:
   match as:

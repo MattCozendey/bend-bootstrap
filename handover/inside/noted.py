@@ -43,6 +43,11 @@ T=set(force); todo=[x for x in prim if x in seen]+sorted(T)
 while todo:
     for b in back[todo.pop()]:
         if b not in T and b not in prim and b[0]!=LEG: T.add(b); todo.append(b)
+# these also carry the word of the frames that wait (lane_tops.bend): what speaks of a point of a block, or of its ends
+K={x for x in keys}; todo=sorted(K); assert K<=T,K-T
+while todo:
+    for b in back[todo.pop()]:
+        if b in T and b not in K: K.add(b); todo.append(b)
 def name(p):
     b=os.path.basename(p)[:-5]; d=os.path.basename(os.path.dirname(p))
     return b if d=='lane' else d+'_'+b
@@ -64,6 +69,12 @@ for f in sorted({p for p,_ in T}):
                 else: r=h+'0.'+w; used[h+'0']=OUT+name(p)+'.bend'
             elif p==f: r='Me0.'+m[0]; used['Me0']=f
             else: continue
+            if (p,w) in K and w[0]!='{' and (m.start()<5 or t[e:e+1]=='('):
+                q=re.compile(r'\(\+?own9(: Ow\.Own)?').match(t,e); assert q,(f,n,m[0],t[e:e+40])
+                if name(p) in tops and w in tops[name(p)]: r+=q[0]
+                else: r+=q[0]+(', +top9: Tp.Top' if m.start()<5 else ', top9')
+                out.append(t[i:m.start()]+r); i=q.end(); continue
+            elif (p,w) in K and w[0]!='{': print('no (',name(f),n,m[0])
             out.append(t[i:m.start()]+r); i=e
         t=hand(name(f),n,''.join(out)+t[i:])
         for h in sorted(set(x.split('.')[0] for x in pat.findall(t) if '.' in x)):
@@ -72,10 +83,10 @@ for f in sorted({p for p,_ in T}):
     s=f'# {os.path.basename(f)}, for the run that notes the frames that it makes (Compiler/Native/proofs/logged.bend). Made by handover/inside/noted.py\n\nimport Base\n'
     x=extra.get(name(f),'')
     for a,g in more.items():
-        if a+'.' in x+'\n'.join(body): used[a]=g
+        if a not in im and a+'.' in x+'\n'.join(body)+after.get(name(f),''): used[a]=g
     for a,g in used.items():
         q=os.path.relpath(g,OUT); s+=f'import {q if q.startswith(".") else "./"+q} as {a}\n'
-    open(OUT+name(f)+'.bend','w').write(s+'\n'+(x+'\n' if x else '')+'\n'.join(body)); total+=len(body)
+    open(OUT+name(f)+'.bend','w').write(s+'\n'+(x+'\n' if x else '')+'\n'.join(body)+('\n'+after[name(f)] if name(f) in after else '')); total+=len(body)
 fs=sorted(x[:-5] for x in os.listdir(OUT))
 open(OUT+'all.bend','w').write('# all files of this folder. Made by handover/inside/noted.py\n\nimport Base\n'+''.join(f'import ./{f}.bend as {"".join(w.capitalize() for w in f.split("_"))}\n' for f in fs)+'\ndef all() -> Bool:\n  True{}\n')
-print(total,'defs',len({p for p,_ in T}),'files',sum(os.path.getsize(OUT+x) for x in os.listdir(OUT)))
+print(len(K),'with the top of',total,'defs',len({p for p,_ in T}),'files',sum(os.path.getsize(OUT+x) for x in os.listdir(OUT)))

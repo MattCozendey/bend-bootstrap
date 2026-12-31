@@ -34,13 +34,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Nt
 import ./passes.bend as P
 import ./leg.bend as Leg
-
-def Adr(w: Nt.Wd) -> Nat:
-  match w:
-    case Nt.Wd.ptr{_, _, a, _}:
-      a
-    case _:
-      0n
+import ./checked.bend as Ck
 
 def Note.at(+n: Nat, +a: Nat, +ws: P.Wds()) -> Nt.Wd:
   match n:
@@ -67,7 +61,7 @@ def Note(r: Nt.Res, +a: Nat) -> Nt.Res:
 def Log(t: Nt.Cell, +w: Nt.Wd, r: Nt.Res) -> Nt.Res:
   match t:
     case Nt.Cell.frame{}:
-      Note(r, Adr(w))
+      Note(r, Ck.Adr(w, 0n))
     case _:
       r
 
@@ -163,5 +157,5 @@ def last(+n: Nat, +c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> {Nt.In
   Leg.last(n, c, ls, s, fs)
 '''
 t=open('src/Compiler/Native/impl.bend').read(); k=t.index('type Cell is'); cs=re.findall(r'^  (Cell\.\w+)\{(.*?)\}',t[k:t.index('\n\n',k)],re.M); assert len(cs)>3
-out=out.replace('CELLS',''.join(f'    case Nt.{c}{{{", ".join("_" for a in re.findall(r"\w+:", f))}}}:\n      '+('strip.note(r, Adr(w))' if c=='Cell.frame' else '{==}')+'\n' for c,f in cs))
+out=out.replace('CELLS',''.join(f'    case Nt.{c}{{{", ".join("_" for a in re.findall(r"\w+:", f))}}}:\n      '+('strip.note(r, Ck.Adr(w, 0n))' if c=='Cell.frame' else '{==}')+'\n' for c,f in cs))
 open('src/Compiler/Native/proofs/logged.bend','w').write(out)

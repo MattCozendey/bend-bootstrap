@@ -10,11 +10,13 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ../../../../Compiler/Native/proofs/logged.bend as Lg
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as M
 import ../../../../Compiler/Runtime/proofs/lane_shown.bend as Sh
 import ../../../../Compiler/Runtime/proofs/lane_own.bend as Lo
+import ../../../../Compiler/Runtime/proofs/lane_marked.bend as Mk
 import ../../../../Compiler/Runtime/proofs/lane_marked_own.bend as Mw
 import ../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../Compiler/Select/proofs/rel.bend as Re
@@ -22,6 +24,7 @@ import ../../../../Compiler/Select/proofs/sim_env.bend as Se
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../Compiler/Select/proofs/own/sim_heap.bend as ShQ
+import ../../../../Compiler/Select/proofs/own/sim_env.bend as SeQ
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 import ./lanes_last.bend as La
@@ -273,3 +276,46 @@ def news(as: List<&2, Nat>, +d: Ss.Call, +m: Words(), +v: Nt.Wd, +w: Nt.Wd, +n: 
       Unit{}
     case Con{+a, +rest} Tuple{+u, Tuple{+ea, Tuple{_, +t}}}:
       news.at(a, rest, d, m, v, u, n, k, le, ea, t, split(Num(rest), S.Call.frames(d), n, track.len(rest, m, v, u, Len(S.Call.frames(d)), 1n+n, t)), +j => +l => news(rest, d, m, v, u, 1n+n, j, l, t))
+
+# What the ends of a block ask
+# ----------------------------
+
+# k has the word v of the frames fs, and this is the top t
+def Held(+o: Ow.Own, +t: Top, +k: Nt.Exp, +fs: Fms(), +ls: Words(), +h: Ss.Here) -> Data:
+  Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(SsQ.Here.state(o, h), k, ls) == Some{v} : Maybe<&2, Nt.Wd>}, Gc.And(SsQ.Here.holds(o, h, Re.Frames.tree(fs), v), {Top{v, Len(fs)} == t : Top})))
+
+def held(+o: Ow.Own, +t: Top, +k: Nt.Exp, +fs: Fms(), +ls: Words(), +h: Ss.Here, p: Topped(o, t, k, ls, h, fs), e: SeQ.Evals(o, k, Re.Frames.tree(fs), ls, h)) -> Held(o, t, k, fs, ls, h):
+  (+v, (+g, c)) = e
+  (v, (g, (c, topped.value(o, t, k, ls, h, fs, v, p, g))))
+
+# a frame that was just made is the top
+def topped.new(+o: Ow.Own, +t: Top, +k: Nt.Exp, +ls: Words(), +h: Ss.Here, +f: Fl.Frame, +fs: Fms(), +i: Nat, +w: Nt.Wd, g: {Nt.Wds.get(ls, i) == Some{w} : Maybe<&2, Nt.Wd>}, p: Topped(o, t, k, ls, h, fs)) -> Topped(o, Top{w, 1n+Top.len(t)}, Nt.Exp.loc{i}, ls, h, Con{f, fs}):
+  (il, (_, l)) = p
+  (il, (Inl{(i, ({==}, g))}, Equal.cong(Nat, Nat, n => 1n+n, Len(fs), Top.len(t), l)))
+
+def track.none(+m: Words(), +v: Nt.Wd, +l: Nat, +t: Top, e: {Top{v, l} == t : Top}) -> Track(Nil{}, m, v, Top.word(t), l, Top.len(t)):
+  %e : Track(Nil{}, m, v, Top.word(_), l, Top.len(_))
+  ({==}, {==})
+
+def last.append(ws: Words(), +wk: Nt.Wd, +v: Nt.Wd) -> {N.Words.last(List.append(&2, Nt.Wd, ws, [wk]), v) == wk : Nt.Wd}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{+w, +rest}:
+      last.append(rest, wk, w)
+
+# a cell that is no frame is not noted
+def log.not(t: Nt.Cell, +w: Nt.Wd, +r: Nt.Res, no: {Mk.is_frame(t) == False{} : Bool}) -> {Lg.Log(t, w, r) == r : Nt.Res}:
+  match t:
+    case Nt.Cell.frame{}:
+      K.ft({Lg.Log(Nt.Cell.frame{}, w, r) == r : Nt.Res}, no)
+    case Nt.Cell.ctor{_, _}:
+      {==}
+    case Nt.Cell.pair{_}:
+      {==}
+    case Nt.Cell.con{}:
+      {==}
+    case Nt.Cell.fun{}:
+      {==}
+    case Nt.Cell.exp{}:
+      {==}
