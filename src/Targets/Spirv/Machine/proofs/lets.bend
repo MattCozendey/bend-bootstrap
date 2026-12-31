@@ -392,3 +392,15 @@ def seq(+a: Sh.Code, +d: Sh.Code, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, 
     {Me.Code.run(Sh.Code.if{Sh.Exp.k{1}, a, Sh.Code.end{}, d}, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, ws, cs) : Maybe<&2, Me.St>}:
   %Equal.sym(Maybe<&2, Me.St>, Me.Code.run(a, n, 0, 0, vs, bs), Some{Me.St{ws, cs}}, h) : {Me.St.then(_, us => ds => Me.Code.run(d, n, 0, 0, us, ds)) == Me.Code.run(d, n, 0, 0, ws, cs) : Maybe<&2, Me.St>}
   {==}
+
+# a write to a buffer
+def put(+b: U32, +at: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Sets(), +vs: List<&2, U32>, +bs: Mm.Buffers, +j: U32, +x: U32, +cs: Mm.Buffers, +r: Room(vs), +g: Yes(Sets.ok(us)),
+    h: {Ev(at, n, us, vs, bs) == Some{j} : Maybe<&2, U32>}, k: {Ev(e, n, us, vs, bs) == Some{x} : Maybe<&2, U32>}, w: {Me.Write(bs, b, j, x) == Some{cs} : Maybe<&2, Mm.Buffers>}) ->
+    {Me.Code.run(Sh.Code.put{b, at, e, d}, n, 0, 0, Puts(us, vs), bs) == Me.Code.run(d, n, 0, 0, Puts(us, vs), cs) : Maybe<&2, Me.St>}:
+  +vz = Puts(us, vs)
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(at, n, vz, bs), Some{j}, Equal.trans(Maybe<&2, U32>, Me.Exp.eval(at, n, vz, bs), Ev(at, n, us, vs, bs), Some{j}, ev(at, n, us, vs, bs, r, g), h)) :
+    {Maybe.bind(&2, U32, Me.St, _, +i => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e, n, vz, bs), y => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, i, y), ds => Me.Code.run(d, n, 0, 0, vz, ds)))) == Me.Code.run(d, n, 0, 0, vz, cs) : Maybe<&2, Me.St>}
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, n, vz, bs), Some{x}, Equal.trans(Maybe<&2, U32>, Me.Exp.eval(e, n, vz, bs), Ev(e, n, us, vs, bs), Some{x}, ev(e, n, us, vs, bs, r, g), k)) :
+    {Maybe.bind(&2, U32, Me.St, _, y => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, y), ds => Me.Code.run(d, n, 0, 0, vz, ds))) == Me.Code.run(d, n, 0, 0, vz, cs) : Maybe<&2, Me.St>}
+  %Equal.sym(Maybe<&2, Mm.Buffers>, Me.Write(bs, b, j, x), Some{cs}, w) : {Maybe.bind(&2, Mm.Buffers, Me.St, _, ds => Me.Code.run(d, n, 0, 0, vz, ds)) == Me.Code.run(d, n, 0, 0, vz, cs) : Maybe<&2, Me.St>}
+  {==}
