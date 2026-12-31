@@ -62,7 +62,7 @@ import ./work_found.bend as Wn
 import ./work_place.bend as Wp
 import ./work_room.bend as Wr
 import ./work_round.bend as Wd
-import ./work_step.bend as Ws
+import ./work_once.bend as Ws
 import ./work_turn.bend as Wt
 
 def Wds() -> Data:

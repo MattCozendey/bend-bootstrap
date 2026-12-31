@@ -27,7 +27,7 @@ import ./talk_held.bend as Th
 import ./work_block.bend as Wk
 import ./work_block_room.bend as Br
 import ./work_round.bend as Wd
-import ./work_step.bend as Ws
+import ./work_once.bend as Ws
 import ./work_turn.bend as Wt
 
 def No(+r: Sa.Role, +c: Ss.Call) -> Data:
