@@ -9,6 +9,7 @@
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/passes.bend as Ps
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
@@ -107,19 +108,24 @@ def Lane.stays(p: Where, h: Ss.Here, k: Ss.Here) -> Data:
     case Where{_, _, +ks, _, _, _} Ss.Here{+m, _, _, _, _} Ss.Here{+n, _, _, _, _}:
       Sh.Stays(ks, m, n)
 
-# as Ss.Is.call: the lane makes the call c in the memory k, with the words ws. A collection may have dropped the last ones of its watched frames: i are left
-def Calls.at(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +k: Ss.Here, +i: Nat, r: Nt.Res) -> Data:
-  Gc.And({r == Ss.Go.run(n, o, ws, Lane.state(p, k), Lane.fs(x)) : Nt.Res},
+# The run of o with the words ws and n steps comes to o2 with the words us and the memory k, and j steps are left. That both have the same result would not be enough: another call may have it too
+def Goes.on(+x: Ss.Fix, +p: Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Words(), +j: Nat, +o2: Ss.Go, +us: Words(), +k: Ss.Here) -> Data:
+  Hp.Ex(Nt.Fn, f => Hp.Ex(Nt.Ins, c => Hp.Ex(Nt.Fn, g => Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, Gc.And({Nt.Fun.code(Nt.Fun.find(Lane.fs(x), f), List.length(&2, Nt.Wd, ws)) == Some{c} : Maybe<&2, Nt.Ins>},
+    Gc.And({Ss.Go.fn(o2) == Some{g} : Maybe<&2, Nt.Fn>}, Ps.Passes(n, c, ws, Lane.state(p, h), Lane.fs(x), Ps.Stop{j, g, us, Lane.state(p, k)})))))))
+
+# as Ss.Is.call: the run of o0 with the words ws0 and n0 steps, from the memory h, comes to the point where the lane makes the call c in the memory k, with the words ws. A collection may have dropped the last ones of its watched frames: i are left
+def Calls.at(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +k: Ss.Here, +i: Nat, +n0: Nat, +o0: Ss.Go, +ws0: Words()) -> Data:
+  Gc.And(Goes.on(x, p, h, n0, o0, ws0, n, o, ws, k),
     Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Lane.tight(x, p, k, Lc.take(i, zs)), Gc.And(Lane.all(p, k, Ss.Call.trees(c), ws),
       Gc.And(Lane.stays(p, h, k), {Ss.Call.is_good(c) == True{} : Bool})))))
 
-def Is.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +r: Nt.Res) -> Data:
-  Hp.Ex(Ss.Go, o => Hp.Ex(Words(), ws => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Calls.at(x, p, h, zs, c, n, o, ws, k, i, r)))))
+def Is.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +n0: Nat, +o0: Ss.Go, +ws0: Words()) -> Data:
+  Hp.Ex(Ss.Go, o => Hp.Ex(Words(), ws => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Calls.at(x, p, h, zs, c, n, o, ws, k, i, n0, o0, ws0)))))
 
 # as Ss.Ends.call
-def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
+def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +k: Nat, +n: Nat, +t: Fl.Step, +o: Ss.Go, +ws: Words()) -> Data:
   Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, c => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), t, s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step},
-    Gc.And({Ss.Tail.call(s) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(Gc.Lt(j, n), Gc.Le(n, Nat.add(k, j))), Is.call(x, p, h, zs, c, j, r)))))))))
+    Gc.And({Ss.Tail.call(s) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(Gc.Lt(j, n), Gc.Le(n, Nat.add(k, j))), Is.call(x, p, h, zs, c, j, n, o, ws)))))))))
 
 # LAW, open: as the law `block`, for a lane. b: the steps that are enough
 def Block.law() -> Type:
@@ -127,7 +133,7 @@ def Block.law() -> Type:
     Lane.all(p, h, Ss.Call.trees(c), ws) -> Ss.Call.asks(x, c) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> {b == Nat.add(3n, Gc.Steps(Ss.Fix.max(x))) : Nat} ->
       Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
         Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Gc.Alt(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
-          Ends.call(x, p, h, zs, 3n, n, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x)))))))
+          Ends.call(x, p, h, zs, 3n, n, Ss.Call.step(Ss.Fix.bs(x), c), o, ws)))))
 
 # The same in the module
 # ----------------------
@@ -142,6 +148,11 @@ def Space.here(s: S.Space, +m: Words(), +g: Hp.Eng) -> Ss.Here:
   match s:
     case S.Space{_, _, _, _, r, S.Lay{new, old}}:
       Ss.Here{m, r, g, new, old}
+
+def Here.eng(h: Ss.Here) -> Hp.Eng:
+  match h:
+    case Ss.Here{_, _, g, _, _}:
+      g
 
 # the lane l has the places of s
 def Where.is(+l: Nat, +y: Rt.Layout, +cs: S.Cells, s: S.Space, p: Where) -> Data:
@@ -172,6 +183,6 @@ def Turns.law() -> Type:
   @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+d: Ss.Call -> @+j: Nat ->
     @+w: Nt.Wd -> @+o2: Ss.Go -> @+vs: Words() -> @+k: Ss.Here -> @+i: Nat -> {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()} -> N.Prog.calls(g, l, c, w, z, v, cs, s) -> Where.is(l, N.Prog.layout(g), cs, s, p) ->
       Lane.tight(x, p, Space.here(s, S.Cells.mem(cs), e), zs) -> Lane.all(p, Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> Gc.Lt(j, n) ->
-        Calls.at(x, p, Space.here(s, S.Cells.mem(cs), e), zs, d, j, o2, vs, k, i, Ss.Go.run(n, o, ws, Lane.state(p, Space.here(s, S.Cells.mem(cs), e)), Lane.fs(x))) -> Same.arrays(l, Space.here(s, S.Cells.mem(cs), e), k) ->
+        Calls.at(x, p, Space.here(s, S.Cells.mem(cs), e), zs, d, j, o2, vs, k, i, n, o, ws) -> Same.arrays(l, Space.here(s, S.Cells.mem(cs), e), k) ->
           Hp.Ex(Nat, i2 => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Words(), m => Hp.Ex(S.Space, s2 => Hp.Ex(Nt.Wd, w2 => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.Le(1n, i2), Gc.And(N.Walk(i2, N.Prog.two(g), z, v, z2, u, hs),
-            Gc.And(N.Prog.calls(g, l, d, w2, z2, u, S.Cells.with(cs, m), s2), Gc.And(Forks.at(hs, N.Prog.nums(g), d, m, w2, 0n), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)))))))))))))
+            Gc.And(Gc.And(N.Prog.calls(g, l, d, w2, z2, u, S.Cells.with(cs, m), s2), {k == Space.here(s2, m, Here.eng(k)) : Ss.Here}), Gc.And(Forks.at(hs, N.Prog.nums(g), d, m, w2, 0n), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)))))))))))))
