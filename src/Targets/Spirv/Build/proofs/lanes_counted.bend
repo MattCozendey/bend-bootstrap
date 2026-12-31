@@ -20,6 +20,7 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/assign.bend as As
+import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
 import ./lanes_taken.bend as T
 import ./lanes_now.bend as N
@@ -61,5 +62,5 @@ def Now(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: Nat,
 # STATEMENT. us: the tasks that the state speaks of, all or all but the first one, as in N.Others.now
 def Law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+l: Nat -> @+w0: Nat -> @+a: S.All -> @+us: T.Tasks() -> @+cs: S.Cells -> @+bs: Mm.Buffers -> @+p: U32 -> @+k: U32 -> @+c: U32 -> @+xs: Ls.Words() ->
-    Gc.And(Gc.And(Gc.Le(1n+l, w), Gc.Le(w, N.Lanes.most())), Gc.And(S.Yes(U32.is_lt(r, 2)), M.Whole(bs, 1))) -> Noted(Numbers(a), N.Cells.notes(cs)) -> Quits(bs, N.Prog.two(g), l, r) -> Boards(xs, g, r, e, w, w0, bs) ->
+    Gc.And(Gc.And(Gc.Le(1n+l, w), Gc.Le(w, N.Lanes.most())), Gc.And(S.Yes(U32.is_lt(r, 2)), Gc.And(M.Whole(bs, 1), Sw.Small(N.Prog.two(g))))) -> Noted(Numbers(a), N.Cells.notes(cs)) -> Quits(bs, N.Prog.two(g), l, r) -> Boards(xs, g, r, e, w, w0, bs) ->
       Now(g, q, s, r, e, w, l, w0, a, us, cs, bs, p, k, c) -> Now(g, q, s, r, e, w, 1n+l, w0, Gv.All.give(l, As.Gives(xs, l), a), Less(l, us), cs, bs, p, k, c)

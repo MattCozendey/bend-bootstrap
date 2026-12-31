@@ -11,12 +11,20 @@ import ../../../../Shared/proofs/nums.bend as Nm
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nat.bend as Na
+import ../../../../Shared/proofs/eight.bend as Eg
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
+import ../../Model/proofs/up.bend as Up
 import ../../Machine/proofs/assign.bend as As
 import ../../Machine/proofs/board_text.bend as Bt
+import ../../Machine/proofs/operand.bend as O
 import ../../Link/proofs/refs.bend as Rf
+import ../../Link/proofs/boot.bend as Bo
+import ../../Link/proofs/frames.bend as Fm
+import ./lanes_before.bend as Be
+import ./lanes_apart.bend as Ap
 import ./lanes_state.bend as S
 import ./lanes_make_numbers.bend as Mn
 import ./lanes_make_places.bend as Mp
@@ -133,3 +141,63 @@ def bytes.one(+a: Nat, +b: Nat, +ha: Mn.Near(a), +hb: Mn.Near(b), +e: {S.Bytes(a
   +t = Equal.trans(Nat, Mn.T(3n, a), U32.to_nat(S.Bytes(a)), Mn.T(3n, b), Equal.sym(Nat, U32.to_nat(S.Bytes(a)), Mn.T(3n, a), number(a, ha)),
     Equal.trans(Nat, U32.to_nat(S.Bytes(a)), U32.to_nat(S.Bytes(b)), Mn.T(3n, b), Equal.cong(U32, Nat, z => U32.to_nat(z), S.Bytes(a), S.Bytes(b), e), number(b, hb)))
   double.one(a, b, double.one(Nat.double(a), Nat.double(b), double.one(Nat.double(Nat.double(a)), Nat.double(Nat.double(b)), t)))
+
+# The words of the memory
+# -----------------------
+
+def shift(+n: U32, +m: Nat, +e: {n == Gr.U(Mn.T(14n, m)) : U32}, +h: Mn.Fits(Mn.T(14n, m))) -> {U32.shrn(n, 1n) == Gr.U(Mn.T(13n, m)) : U32}:
+  %Equal.sym(U32, n, Gr.U(Mn.T(14n, m)), e) : {U32.shrn(_, 1n) == Gr.U(Mn.T(13n, m)) : U32}
+  %Be.shr1.is(Gr.U(Mn.T(14n, m))) : {_ == Gr.U(Mn.T(13n, m)) : U32}
+  %Equal.sym(U32, O.Right(Gr.U(Mn.T(14n, m)), 1n), Gr.U(Q.halved(1n, Mn.T(14n, m))), Mn.right(1n, Mn.T(14n, m), h)) : {_ == Gr.U(Mn.T(13n, m)) : U32}
+  %Q.times2.out(13n, m) : {Gr.U(Q.half(_)) == Gr.U(Mn.T(13n, m)) : U32}
+  %Equal.sym(Nat, Q.half(Nat.double(Mn.T(13n, m))), Mn.T(13n, m), Rf.half.double(Mn.T(13n, m))) : {Gr.U(_) == Gr.U(Mn.T(13n, m)) : U32}
+  {==}
+
+def most(+q: U32, +l: {U32.is_lt(q, 65536) == True{} : Bool}) -> Gc.Le(U32.to_nat(q), U32.to_nat(65535)):
+  K.lt.le(U32.to_nat(q), 1n+U32.to_nat(65535), (%Na.inc.to(65535, 65536, {==}) : {Nat.is_lt(U32.to_nat(q), _) == True{} : Bool}; Q.lt.nat(q, 65536, l)))
+
+def fits14(+m: Nat, +h: Gc.Le(m, U32.to_nat(65535))) -> Mn.Fits(Mn.T(14n, m)):
+  %Mn.twice.up(3n, 11n, m) : Mn.Fits(_)
+  Mp.fits8(Mn.T(11n, m), K.le.trans(Mn.T(11n, m), Mn.T(11n, U32.to_nat(65535)), Mn.T(13n, U32.to_nat(65535)), Dou.times2.le(11n, m, U32.to_nat(65535), h),
+    (%Mn.twice.up(11n, 2n, U32.to_nat(65535)) : Gc.Le(Mn.T(11n, U32.to_nat(65535)), _); Dou.times2.le(11n, U32.to_nat(65535), Mn.T(2n, U32.to_nat(65535)), Eg.up(2n, U32.to_nat(65535))))))
+
+def pages(+n: U32, +q: U32, +l: {U32.is_lt(q, 65536) == True{} : Bool}, +e: {U32.mul(q, 16384) == n : U32}) -> {n == Gr.U(Mn.T(14n, U32.to_nat(q))) : U32}:
+  Equal.trans(U32, n, U32.mul(q, 16384), Gr.U(Mn.T(14n, U32.to_nat(q))), Equal.sym(U32, U32.mul(q, 16384), n, e),
+    (%Na.from.to(q) : {U32.mul(_, 16384) == Gr.U(Mn.T(14n, U32.to_nat(q))) : U32}; Fm.u32.mul.page(U32.to_nat(q), Bo.u32.lt_most.fits16(q, l))))
+
+def number.le(+x: Nat) -> Gc.Le(U32.to_nat(Gr.U(x)), x):
+  %Nu.u32.from(x) : Gc.Le(U32.to_nat(_), x)
+  Na.bits.le(x)
+
+def halves(+n: U32, +m: Nat, +c: Nat, +e: {n == Gr.U(Mn.T(14n, m)) : U32}, +h: Mn.Fits(Mn.T(14n, m)), +l: Gc.Le(m, c)) -> Gc.Le(U32.to_nat(U32.shrn(n, 1n)), Mn.T(13n, c)):
+  %Equal.sym(U32, U32.shrn(n, 1n), Gr.U(Mn.T(13n, m)), shift(n, m, e, h)) : Gc.Le(U32.to_nat(_), Mn.T(13n, c))
+  K.le.trans(U32.to_nat(Gr.U(Mn.T(13n, m))), Mn.T(13n, m), Mn.T(13n, c), number.le(Mn.T(13n, m)), Dou.times2.le(13n, m, c, l))
+
+# LEMMA. Each word of 64 bits of a memory with whole pages is near
+def memory(+n: U32, h: Up.Paged(n)) -> Mn.Near(U32.to_nat(U32.shrn(n, 1n))):
+  match h:
+    case (+l, +e):
+      halves(n, U32.to_nat(U32.div(n, 16384)), U32.to_nat(65535), pages(n, U32.div(n, 16384), l, e), fits14(U32.to_nat(U32.div(n, 16384)), most(U32.div(n, 16384), l)), most(U32.div(n, 16384), l))
+
+def within.con(+a: Nat, +n: Nat, +xs: List<&2, Gc.Spot>, +ys: List<&2, Gc.Spot>, +lo: Nat, +hi: Nat, b: Gc.And(Gc.Le(lo, a), Gc.Le(Nat.add(n, a), hi)), h: Gc.And(Ap.Within(xs, lo, hi), Ap.Within(ys, lo, hi))) -> Gc.And(Ap.Within(Con{Gc.Spot{a, n}, xs}, lo, hi), Ap.Within(ys, lo, hi)):
+  match h:
+    case (c, d):
+      ((b, c), d)
+
+def within.app(xs: List<&2, Gc.Spot>, +ys: List<&2, Gc.Spot>, +lo: Nat, +hi: Nat, h: Ap.Within(List.append(&2, Gc.Spot, xs, ys), lo, hi)) -> Gc.And(Ap.Within(xs, lo, hi), Ap.Within(ys, lo, hi)):
+  match xs h:
+    case Nil{} h0:
+      (Unit{}, h0)
+    case Con{Gc.Spot{+a, +n}, +rest} Tuple{b, c}:
+      within.con(a, n, rest, ys, lo, hi, b, within.app(rest, ys, lo, hi, c))
+
+def within.has(ps: List<&2, Gc.Spot>, +a: Nat, +n: Nat, +lo: Nat, +hi: Nat, h: Ap.Within(ps, lo, hi), i: Gc.Spots.has(ps, a, n)) -> Gc.Le(Nat.add(n, a), hi):
+  match ps h i:
+    case Nil{} _ i0:
+      Empty.absurd(Gc.Le(Nat.add(n, a), hi), i0)
+    case Con{Gc.Spot{+b, +m}, +rest} Tuple{Tuple{_, c}, _} Inl{Tuple{+e, +f}}:
+      %e : Gc.Le(Nat.add(n, _), hi)
+      %f : Gc.Le(Nat.add(_, b), hi)
+      c
+    case Con{Gc.Spot{+b, +m}, +rest} Tuple{_, d} Inr{j}:
+      within.has(rest, a, n, lo, hi, d, j)
