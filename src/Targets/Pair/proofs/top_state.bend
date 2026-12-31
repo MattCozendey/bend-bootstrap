@@ -37,9 +37,12 @@ def Known(+n: Nat, c: Ctx, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P()) -> Ty
   match c:
     case Ctx{+r, +ns, +cap}: Tk.Known(n, r, ns, cap, cs, t, x)
 
-# rs: the responses that are left
+# the outside has rs responses left, and waits for nothing
+def Out(+t: Ro.Talk, -rs: List<&2, T.Bytes()>) -> Data:
+  K.P2({W.rest(t) == rs : List<&2, T.Bytes()>}, {W.wait(t) == Ro.Wait.none{} : Ro.Wait})
+
 def State(+n: Nat, +c: Ctx, +rs: List<&2, T.Bytes()>, +x: X.P()) -> Type:
-  Sigma<Ro.Talk, t => Sigma<List<&2, N.Choice>, cs => {W.rest(t) == rs : List<&2, T.Bytes()>} & Known(n, c, cs, t, x)>>
+  Sigma<Ro.Talk, t => Sigma<List<&2, N.Choice>, cs => Out(t, rs) & Known(n, c, cs, t, x)>>
 
 def F(+c: Ctx) -> List<&2, T.Bytes()> -> X.P() -> Type:
   +rs => +x => @+n: Nat -> State(n, c, rs, x)
@@ -47,7 +50,7 @@ def F(+c: Ctx) -> List<&2, T.Bytes()> -> X.P() -> Type:
 # A take
 # ------
 
-def then.state(+n: Nat, +c: Ctx, +rs: List<&2, T.Bytes()>, +t: Ro.Talk, +cs: List<&2, N.Choice>, m: Maybe<&2, H.Pulse<X.P()>>, e: {W.rest(t) == rs : List<&2, T.Bytes()>}, h: Fa.Took.keeps(y => Known(n, c, cs, t, y), m)) -> Fa.Took.keeps(y => State(n, c, rs, y), m):
+def then.state(+n: Nat, +c: Ctx, +rs: List<&2, T.Bytes()>, +t: Ro.Talk, +cs: List<&2, N.Choice>, m: Maybe<&2, H.Pulse<X.P()>>, e: Out(t, rs), h: Fa.Took.keeps(y => Known(n, c, cs, t, y), m)) -> Fa.Took.keeps(y => State(n, c, rs, y), m):
   match m h:
     case Some{H.Pulse.reply{+y, _}} k: (t, (cs, (e, k)))
     case Some{H.Pulse.end{_, _}} _: Unit{}
