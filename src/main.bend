@@ -674,6 +674,7 @@ import ./Targets/Spirv/Build/proofs/seen_col/plain_gc_more.bend as SeenColPlainG
 import ./Targets/Spirv/Build/proofs/seen_col/all.bend as SpirvAll
 import ./Targets/Spirv/Machine/proofs/lane_open.bend as MachineLaneOpen
 import ./Targets/Spirv/Machine/proofs/operand_memory.bend as MachineOperandMemory
+import ./Targets/Spirv/Build/proofs/lanes_host.bend as LanesHost
 import ./Targets/Spirv/Build/proofs/lanes_link.bend as SpirvLanesLink
 import ./Targets/Spirv/Build/proofs/lanes_turns_real.bend as SpirvLanesTurnsReal
 import ./Targets/Spirv/Build/proofs/lanes_real_book.bend as SpirvLanesRealBook
