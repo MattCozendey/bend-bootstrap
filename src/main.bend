@@ -149,7 +149,6 @@ import ./Targets/Pair/proofs/link/pair_p_hear.bend as PairHearProof
 import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
 import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
 import ./Targets/Pair/proofs/link/solo_ready.bend as PairSoloReadyProof
-import ./Targets/Pair/proofs/link/pair_join.bend as PairJoinProof
 import ./Targets/Pair/proofs/top_goes.bend as PairTopGoesProof
 import ./Targets/Pair/proofs/read_size.bend as PairReadSizeProof
 import ./Targets/Pair/proofs/top_law.bend as PairTopProof
