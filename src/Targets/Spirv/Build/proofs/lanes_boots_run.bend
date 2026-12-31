@@ -1,0 +1,145 @@
+# The first lane before its start
+# ===============================
+#
+# The shader finds its peers, writes the clock of the lane and begins Group.start: as ./lanes_idle_lane.bend for a lane without work.
+
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../Link/proofs/frames.bend as Fr
+import ../../../../Shared/proofs/num.bend as Nu
+import ../../../../Shared/proofs/nat.bend as Na
+import ../../../../Shared/proofs/bits.bend as Bi
+import ../../../../Shared/proofs/max.bend as Mx
+import ../../../../Shared/proofs/nums.bend as Nm
+import ../../../../Shared/proofs/numop.bend as No
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Shader/proofs/loop.bend as Lo
+import ../../Shader/impl.bend as Sh
+import ../../Machine/impl.bend as Ma
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/assign.bend as A
+import ../../Machine/proofs/board_text.bend as Bt
+import ../../Machine/proofs/columns.bend as C
+import ../../Machine/proofs/search.bend as Se
+import ../../Machine/proofs/places.bend as Pl
+import ../../Machine/proofs/operand.bend as O
+import ../../Machine/proofs/cells.bend as Ce
+import ../../Machine/proofs/lets.bend as L
+import ../../Machine/proofs/areas.bend as Ar
+import ../../Machine/proofs/areas_eval.bend as V
+import ../../Machine/proofs/areas_run.bend as Rr
+import ../../Machine/proofs/areas_then.bend as T
+import ../../Machine/proofs/writes.bend as Wr
+import ../../Machine/proofs/width.bend as Wi
+import ../../Machine/proofs/still.bend as St
+import ../../Machine/proofs/work_start.bend as Ws
+import ../../Machine/proofs/reads.bend as Re
+import ../../Machine/proofs/report_text.bend as Rt
+import ../../Machine/proofs/start_text.bend as Y
+import ../../Machine/proofs/decides_text.bend as Dt
+import ../../Machine/proofs/takes_text.bend as X
+import ../../Machine/proofs/idle_pass.bend as Ip
+import ../../Machine/proofs/idle_loop.bend as Il
+import ../../Machine/proofs/idle_end.bend as Ie
+import ../../Machine/proofs/idle_run.bend as Ir
+import ../../Machine/proofs/idle_reads.bend as Ird
+import ../../Machine/proofs/idle_first.bend as If
+import ../../Machine/proofs/idle_start.bend as Is
+import ../../Machine/proofs/idle_begin.bend as Ib
+import ../../Machine/proofs/epoch.bend as Ep
+import ../../Machine/peers.bend as Pr
+import ../../Machine/proofs/slot_view.bend as Sw
+import ../../Machine/proofs/slice.bend as Sc
+import ../../Machine/proofs/park_pass.bend as Pp
+import ./lanes_links.bend as Ln
+import ./lanes_idle_run.bend as Ru
+import ./lanes_idle_board.bend as Rb
+import ./lanes_idle_whole.bend as Wh
+import ./lanes_idle_apart.bend as Ap
+import ./lanes_idle_words.bend as Wd
+import ./lanes_first.bend as Fi
+import ./lanes_idle_new.bend as Nw
+import ./lanes_idle_slice.bend as Ls
+import ./lanes_idle_shows.bend as Sh2
+import ./lanes_idle_ready.bend as Rd
+import ./lanes_idle_clock.bend as Ck
+import ./lanes_idle_prelude.bend as Pe
+import ../../Machine/proofs/width_text.bend as Wt
+import ../../Machine/proofs/rooms.bend as Ro
+import ../../Machine/proofs/banks_text.bend as Bn
+import ../../Machine/proofs/banks_run.bend as Bu
+import ./lanes_idle_lane.bend as Ll
+import ./lanes_boots_words.bend as Bw
+import ./lanes_boots_decide.bend as De
+
+def Vs() -> Data:
+  List<&2, U32>
+
+def Mst() -> Data:
+  Maybe<&2, Me.St>
+
+# Which words stay
+# ----------------
+
+def kept(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +j: Nat, +fs: Bw.Fits(Sl.Slice.size(two)), +fj: Bw.Fits(j), +ne: {Nat.is_eq(j, Ap.Off(two, 1n, 23)) == False{} : Bool}, p: Ck.Put(bs, cs, two, 0n)) -> Ce.Kept(bs, cs, 0, Gr.U(j)):
+  +x = Ap.Off(two, 1n, 23)
+  +hi = Ap.off.in(two, 1n, 23, {==})
+  +fx = Nu.fits.le(Nm.n32(), x, Sl.Slice.size(two), K.le.trans(x, 1n+x, Sl.Slice.size(two), K.le.succ(x, x, K.le.refl(x)), hi), fs)
+  Ck.kept.of(bs, cs, two, 0n, Gr.U(j), (%Equal.sym(Bool, U32.is_eq(Gr.U(j), Gr.U(x)), False{}, Pp.other.word(j, x, fj, fx, ne)) : {Bool.not(U32.is_eq(0, 0)) || Bool.not(_) == True{} : Bool}; {==}), p)
+
+def far(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +b: U32, +j: U32, +o: {U32.is_eq(b, 0) == False{} : Bool}, p: Ck.Put(bs, cs, two, 0n)) -> Ce.Kept(bs, cs, b, j):
+  match p:
+    case Tuple{+y, +h}:
+      (Wr.other(bs, 0, Gr.U(Ck.Clock(two, 0n)), y, cs, b, j, h, Bw.far(b, Gr.U(Ck.Clock(two, 0n)), j, o)), Wr.size(bs, 0, Gr.U(Ck.Clock(two, 0n)), y, cs, b, h))
+
+# The run up to the start
+# -----------------------
+
+# what the variables are before the clock
+def Known(+n: Nat) -> L.Sets():
+  [L.Known{G.On(), 1}, L.Known{G.Vars(), Gr.U(Wt.Wide(n))}, L.Known{G.Fail(), 0}, L.Known{G.Goes(), 0}, L.Known{G.Again(), 0}, L.Known{G.Late.var(), 0}, L.Known{G.Wish(), 0}, L.Known{G.Flat(), 0}, L.Known{G.T2(), 0}, L.Known{G.U0(), 0}, L.Known{G.FL(), 0}, L.Known{G.FH(), 0}, L.Known{G.Watch(), 0}]
+
+def Firsts(+tn: U32) -> L.Sets():
+  [L.Known{G.Turns(), tn}, L.Known{G.Base(), 0}, L.Known{G.Me(), 0}]
+
+def vars(+ws: Vs(), +two: Nat, +tn: U32, +n: Nat, +b: Bool, +q: Bool, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +r: L.Room(ws), +hb: Bt.Vars.has(ws, Pr.Peer.parent_bit(), 0), h: L.Has.all(Known(n), ws)) -> L.Has.all(V.Un(De.Before(two, b, q, tn, Gr.U(Wt.Wide(n)), 0, 0, 0, pc, kp, ax, sp, ac), Y.Areas(two)), Pe.Starts(two, 0n, tn, ws)):
+  match h:
+    case Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, Tuple{+h8, Tuple{+h9, Tuple{+i1, Tuple{+i2, Tuple{+i3, Tuple{+i4, _}}}}}}}}}}}}}:
+      (L.knows(Firsts(tn), ws, G.Base(), 0, r, {==}, {==}), (L.knows(Firsts(tn), ws, G.Me(), 0, r, {==}, {==}), (L.knows(Firsts(tn), ws, G.Turns(), tn, r, {==}, {==}), (L.knows(Firsts(tn), ws, G.On(), 1, r, {==}, h1), (L.knows(Firsts(tn), ws, Pr.Peer.parent_bit(), 0, r, {==}, hb), (L.knows(Firsts(tn), ws, G.Vars(), Gr.U(Wt.Wide(n)), r, {==}, h2), (L.knows(Firsts(tn), ws, G.Fail(), 0, r, {==}, h3), (L.knows(Firsts(tn), ws, G.Goes(), 0, r, {==}, h4), (L.knows(Firsts(tn), ws, G.Again(), 0, r, {==}, h5), (L.knows(Firsts(tn), ws, G.Late.var(), 0, r, {==}, h6), (L.knows(Firsts(tn), ws, G.Wish(), 0, r, {==}, h7), (L.knows(Firsts(tn), ws, G.Flat(), 0, r, {==}, h8), (L.knows(Firsts(tn), ws, G.T2(), 0, r, {==}, h9), (L.knows(Firsts(tn), ws, G.U0(), 0, r, {==}, i1), (L.knows(Firsts(tn), ws, G.FL(), 0, r, {==}, i2), (L.knows(Firsts(tn), ws, G.FH(), 0, r, {==}, i3), (L.knows(Firsts(tn), ws, G.Watch(), 0, r, {==}, i4), Unit{})))))))))))))))))
+
+# WHERE THE START BEGINS. vs, cs: the variables, and the buffers with the clock of the lane
+def Started(+two: Nat, +n: Nat, +size: U32, +k: Nat, +b: Bool, +q: Bool, +tn: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers) -> Data:
+  Sigma<&2, &2, Vs(), vs => Sigma<&2, &2, Mm.Buffers, cs => K.P2({Pe.Shader(k, 0, Wt.Vars(n, size), bs) == Wh.Whole(k, 0, vs, cs) : Mst()}, K.P2(Ck.Put(bs, cs, two, 0n), K.P2(L.Room(vs), L.Has.all(V.Un(De.Before(two, b, q, tn, Gr.U(Wt.Wide(n)), 0, 0, 0, pc, kp, ax, sp, ac), Y.Areas(two)), vs))))>>
+
+def from.clock(+two: Nat, +n: Nat, +size: U32, +k: Nat, +b: Bool, +q: Bool, +tn: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +fn: Ll.Host(n, size, two, bs), +hw: Li.Le(1n, Wt.Wide(n)), +hl: Li.Le(1n, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>},
+  +ws: Vs(), +cs: Mm.Buffers, +r: L.Room(ws), +hb: Bt.Vars.has(ws, Pr.Peer.parent_bit(), Bn.Highest(0n)), +hv: L.Has.all(Known(n), ws), +p: Ck.Put(bs, cs, two, 0n), +run: {Me.Code.run(Pe.Began(), 0, 0, 0, Wt.Began(n, size), bs) == Some{Me.St{ws, cs}} : Mst()}) -> Started(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs):
+  +h2 = kept(bs, cs, two, 2n, fs, {==}, {==}, p)
+  +w1 = Pe.wide(n, size, two, 0n, tn, bs, cs, ws, hl, K.le.lt(0n, Wt.Wide(n), hw), Ll.host(n, size, two, bs, fn), run, Pl.mul(0n, Sl.Slice.size(two), Ll.small(0n, {==})), Ll.code.kept(bs, cs, two, 0n, p, Ll.host.two(n, size, two, bs, fn)), Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 2), Me.Read(bs, 0, 2), Some{tn}, K.p2.fst({Me.Read(cs, 0, 2) == Me.Read(bs, 0, 2) : Maybe<&2, U32>}, {Wr.Size(cs, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>}, h2), ht))
+  (Pe.Starts(two, 0n, tn, ws), (cs, (Pe.whole(k, n, size, two, 0n, tn, bs, cs, ws, w1), (p, (L.room.puts(Firsts(tn), ws, r), vars(ws, two, tn, n, b, q, pc, kp, ax, sp, ac, r, hb, hv))))))
+
+def clocked(+two: Nat, +n: Nat, +size: U32, +k: Nat, +b: Bool, +q: Bool, +tn: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +fn: Ll.Host(n, size, two, bs), +hw: Li.Le(1n, Wt.Wide(n)), +hl: Li.Le(1n, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +x: U32,
+  +pe: Pe.Peers(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x), c: Wr.Can(bs, 0, Gr.U(Ck.Clock(two, 0n)), Pe.found.y(Wt.Began(n, size), bs, two, 0n, Pe.found(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x, pe)))) -> Started(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs):
+  match c:
+    case Tuple{+cs, +w}:
+      +ws = Pe.found.ws(Wt.Began(n, size), bs, two, 0n, Pe.found(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x, pe))
+      +run = Pe.found.run(Wt.Began(n, size), bs, two, 0n, Pe.found(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x, pe), cs, w)
+      from.clock(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs, fs, fn, hw, hl, ht, ws, cs, Ro.room(Pe.Began(), 0, 0, 0, Wt.Began(n, size), bs, ws, cs, {==}, run), Pe.found.bit(Wt.Began(n, size), bs, two, 0n, Pe.found(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x, pe)),
+        Pe.founds(Known(n), Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x, pe, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))), (Pe.found.y(Wt.Began(n, size), bs, two, 0n, Pe.found(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x, pe)), w), run)
+
+def peers(+two: Nat, +n: Nat, +size: U32, +k: Nat, +b: Bool, +q: Bool, +tn: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +fn: Ll.Host(n, size, two, bs), +hw: Li.Le(1n, Wt.Wide(n)), +hl: Li.Le(1n, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, x: Sigma<&2, &2, U32, x => Bt.Slot.is(bs, two, 0n, 23n, x)>,
+  c: @+y: U32 -> Wr.Can(bs, 0, Gr.U(Ck.Clock(two, 0n)), y)) -> Started(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs):
+  match x:
+    case Tuple{+x, +hx}:
+      +pe = {({==}, ({==}, ({==}, (Ll.host.two(n, size, two, bs, fn), hx)))) : Pe.Peers(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x)}
+      clocked(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs, fs, fn, hw, hl, ht, x, pe, c(Pe.found.y(Wt.Began(n, size), bs, two, 0n, Pe.found(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x, pe))))
+
+# LEMMA. The first lane of a dispatch of n lanes comes to its start: only its clock is another one
+def started(+two: Nat, +n: Nat, +size: U32, +k: Nat, +b: Bool, +q: Bool, +tn: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers, +g: Fi.Fine(bs, two, size), +fs: Bw.Fits(Sl.Slice.size(two)), +fn: Ll.Host(n, size, two, bs), +hw: Li.Le(1n, Wt.Wide(n)), +hl: Li.Le(1n, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}) ->
+  Started(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs):
+  +hc = Ls.inside(0n, two, Nat.add(Sl.Slice.links(two), 23n), {==}, Wd.links.in(two, 23n, {==}))
+  peers(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs, fs, fn, hw, hl, ht, Fi.read(bs, two, size, Ck.Clock(two, 0n), g, hc), +y => Wr.can(bs, 0, Gr.U(Ck.Clock(two, 0n)), y, Ll.there(bs, two, size, Ck.Clock(two, 0n), g, hc)))
