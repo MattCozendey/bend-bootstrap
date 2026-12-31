@@ -63,8 +63,16 @@ STATE
            knows. Premises: the words that the buffers had, as a list (Table); that 128 words from rel on are past the first 128 (Far); that the places are there. Use: group_back.bend, {==} in a second for 45 writes.
    PROVEN  group_back.bend, back (657 of 657): what Back.go writes when the first lane has no more memory and others are at work (Asked with 5): the registers of the checkpoint with an empty nursery, one lane, no work,
            the next epoch (After; after.no, after.yes: without and with arrays), and the words of the call (Call.words).
-   NEXT    a) Root.back of lanes_now.bend from Check.at and these words. b) The program itself (own None) otherwise: the return is that of one lane (turn of group_turn.bend; Return.test is 0).
-           Far from the size of a slice: PROVEN, spots_far.bend, far (255 of 255). group_back.bend is not joined with it yet.
+   Root.back and the join of Back.go with the state: built has them (supervisor, 15:31). The trap of a helper: repaired in stop 820b205e8, proven by packet (Wrong.law, lanes_wrong.bend of wip/packet, his count).
+   THE WALK (mine since 15:31): one lemma that a run of Native from a call is turns of the machine on the slice, for Turns.law and Quits.law.
+   FALSE   Turns.law of lanes_block.bend: Calls.at says only that the runs from c and from d have the same result. Two functions that both return none meet it, and the one never calls the other (computed).
+   PROVEN  src/Compiler/Native/proofs/passes.bend (578 of 578): Passes, a run comes to the function f with the words ws and the memory s, with j steps left; run: then both have the same result.
+           Calls.at must say Passes; so must the end of Block.law. Told to lanescells.
+   WAY     Link/proofs has the run of one lane as steps of the host (Md.Steps), with ExecOut in ins.bend. Between the two:
+           a) a step of the host is a turn, or the end of a dispatch and the answer of the host (Host.puts must let the words 6 to 10 change: asked of lanescells); turn_same.bend: the other variables do not matter;
+           b) a lane is at sp = 1 and has no caller below it that the state knows: Fr.Calls asks for one;
+           c) the end is open: up to the next tail call, or before the return;
+           d) headers with the flags of the forks: simspirv puts them into Link/proofs now (351695aea, UNFINISHED).
    FAULT  Ma.Stop(6) of Op.goto sets no Fail: a helper goes on behind the goto in the next dispatch. Seen in a real run on 7a889e795: a copy of tests/progs/work.bend whose last leaf calls a live function with a dead
           argument (one flag of the App changed in the bytes of the book), 500:8, dispatches 28 and 29, lane 3. The next instruction was `return none` there (Select/impl.bend:283), so the output was right.
           Select/impl.bend:281 puts nothing behind the goto. Reported to stop, who owns the code.

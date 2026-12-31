@@ -171,6 +171,7 @@ import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
 import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
 import ./Targets/Spirv/Build/proofs/lanes_quits.bend as LanesQuits
+import ./Compiler/Native/proofs/passes.bend as NativePasses
 import ./Targets/Spirv/Machine/proofs/group_quits.bend as LaneQuitsProof
 import ./Targets/Spirv/Machine/proofs/spots.bend as LaneSpots
 import ./Targets/Spirv/Machine/proofs/spots_far.bend as LaneSpotsFar
