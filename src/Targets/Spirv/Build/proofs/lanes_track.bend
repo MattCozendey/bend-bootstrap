@@ -240,24 +240,20 @@ def same(as: Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Bu
 # A jump that is sure
 # -------------------
 #
-# After a turn the variables still say what it did. sure: it gave a value to a frame, but not that of a collection, or it went to a function of a def (the mark of ../group.bend). These are the jumps where Before of
-# ../../Machine/group.bend leaves Goes. The other ways to the start of a function are the collection, and the jumps of the runtime
-
-def Sure() -> Sh.Exp:
-  Ma.Join(Ma.And(G.Op.is(Ma.Op.goto_one{}), Ma.Ne(Ma.XH(), Ma.K(1920))), Ma.And(Ma.Shr(Ma.V(Ma.Code()), 7), Ma.Join(Ma.Eq(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_one{}))), Ma.Eq(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_two{}))))))
+# N.Sure: these are the jumps where Before of ../../Machine/group.bend leaves Goes
 
 # the turn from the machine d is a jump that is sure (b), or not
 def Jumps(+b: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
-  Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(U32, x => Gc.And(From(two, vs, d), Gc.And(N.Turned(vs, v, ws, u), Gc.And(R.Is(Sure(), ws, u, x), {U32.is_ne(x, 0) == b : Bool})))))))
+  Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(U32, x => Gc.And(From(two, vs, d), Gc.And(N.Turned(vs, v, ws, u), Gc.And(R.Is(N.Sure(), ws, u, x), {U32.is_ne(x, 0) == b : Bool})))))))
 
-def jumps.of(-X: Type, +us: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +xs: Vs(), +w: Mm.Buffers, +x: U32, +y: U32, +a: R.Is(Sure(), ws, u, x), +b: R.Is(Sure(), xs, w, y), +p: {U32.is_ne(x, 0) == True{} : Bool}, +q: {U32.is_ne(y, 0) == False{} : Bool}, +run: {R.Run(Ma.Turn(), 0, 0, us, v) == Some{Me.St{xs, w}} : R.End()}, h: Ts.Same(More(), R.Run(Ma.Turn(), 0, 0, us, v), Me.St{ws, u})) -> X:
+def jumps.of(-X: Type, +us: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +xs: Vs(), +w: Mm.Buffers, +x: U32, +y: U32, +a: R.Is(N.Sure(), ws, u, x), +b: R.Is(N.Sure(), xs, w, y), +p: {U32.is_ne(x, 0) == True{} : Bool}, +q: {U32.is_ne(y, 0) == False{} : Bool}, +run: {R.Run(Ma.Turn(), 0, 0, us, v) == Some{Me.St{xs, w}} : R.End()}, h: Ts.Same(More(), R.Run(Ma.Turn(), 0, 0, us, v), Me.St{ws, u})) -> X:
   match h:
     case Tuple{+ys, Tuple{+r, Tuple{+q1, _}}}:
       +e = {K.some.inj(Me.St, Me.St{ys, u}, Me.St{xs, w}, Equal.trans(R.End(), Some{Me.St{ys, u}}, R.Run(Ma.Turn(), 0, 0, us, v), Some{Me.St{xs, w}}, Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, us, v), Some{Me.St{ys, u}}, r), run)) : {Me.St{ys, u} == Me.St{xs, w} : Me.St}}
       +ey = {Equal.cong(Me.St, Vs(), s => St.vars(s), Me.St{ys, u}, Me.St{xs, w}, e) : {ys == xs : Vs()}}
       +eu = {Equal.cong(Me.St, Mm.Buffers, s => St.bufs(s), Me.St{ys, u}, Me.St{xs, w}, e) : {u == w : Mm.Buffers}}
-      +a2 = {(%eu : R.Is(Sure(), xs, _, x); (%ey : R.Is(Sure(), _, u, x); Ts.value(Sure(), More(), ws, ys, u, x, {==}, q1, a))) : R.Is(Sure(), xs, w, x)}
-      K.ft(X, Equal.trans(Bool, True{}, U32.is_ne(x, 0), False{}, Equal.sym(Bool, U32.is_ne(x, 0), True{}, p), (%Equal.sym(U32, x, y, at.one(x, y, Me.Exp.eval(Sure(), 0, xs, w), a2, b)) : {U32.is_ne(_, 0) == False{} : Bool}; q)))
+      +a2 = {(%eu : R.Is(N.Sure(), xs, _, x); (%ey : R.Is(N.Sure(), _, u, x); Ts.value(N.Sure(), More(), ws, ys, u, x, {==}, q1, a))) : R.Is(N.Sure(), xs, w, x)}
+      K.ft(X, Equal.trans(Bool, True{}, U32.is_ne(x, 0), False{}, Equal.sym(Bool, U32.is_ne(x, 0), True{}, p), (%Equal.sym(U32, x, y, at.one(x, y, Me.Exp.eval(N.Sure(), 0, xs, w), a2, b)) : {U32.is_ne(_, 0) == False{} : Bool}; q)))
 
 # LEMMA: not both
 def jumps.not(-X: Type, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, h: Jumps(True{}, two, d, v), k: Jumps(False{}, two, d, v)) -> X:
@@ -284,13 +280,21 @@ def In(as: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buf
     case Con{+a, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Hp.Ex(N.Halfs(), ks => Gc.And(Gc.And(Step(a, N.Prog.two(g), d, v, d1, u, gs), Out(a, g, d1)), Gc.And({hs == Cat(gs, ks) : N.Halfs()}, In(rest, g, d1, u, d2, w, ks)))))))
 
-# as N.Since: before the first fork the lane may come to any function
+# after a turn with no fork before it, the machine is at no start of a function, or the turn was no jump that is sure
+def Calm(a: Act, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
+  match a:
+    case Act.turn{}:
+      Gc.Alt({N.Enters(g, d1) == False{} : Bool}, Jumps(False{}, N.Prog.two(g), d, v))
+    case _:
+      Unit
+
+# as N.Since: before the first fork the lane may come to any function, but by no jump that is sure
 def On(as: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs()) -> Data:
   match as:
     case Nil{}:
       In(Nil{}, g, d, v, d2, w, hs)
     case Con{+a, +rest}:
-      Gc.Alt(In(Con{a, rest}, g, d, v, d2, w, hs), Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.And(Step(a, N.Prog.two(g), d, v, d1, u, Nil{}), On(rest, g, d1, u, d2, w, hs)))))
+      Gc.Alt(In(Con{a, rest}, g, d, v, d2, w, hs), Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Step(a, N.Prog.two(g), d, v, d1, u, Nil{}), Calm(a, g, d, v, d1)), On(rest, g, d1, u, d2, w, hs)))))
 
 def in.on(as: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: In(as, g, d, v, d2, w, hs)) -> On(as, g, d, v, d2, w, hs):
   match as h:
@@ -313,7 +317,7 @@ def on.track(as: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: 
       h
     case Con{+a, +rest} Inl{h}:
       in.track(Con{a, rest}, g, d, v, d2, w, hs, h)
-    case Con{+a, +rest} Inr{Tuple{+d1, Tuple{+u, Tuple{s, r}}}}:
+    case Con{+a, +rest} Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, _}, r}}}}:
       (d1, (u, (Nil{}, (hs, (s, ({==}, on.track(rest, g, d1, u, d2, w, hs, r)))))))
 
 # From the variables of the walk
@@ -328,10 +332,10 @@ def in.con(+a: Act, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Bu
     case Tuple{+as, h}:
       (Con{a, as}, (d1, (u, (gs, (ks, ((s, o), (e, h)))))))
 
-def on.con(+a: Act, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), s: Step(a, N.Prog.two(g), d, v, d1, u, Nil{}), r: Hp.Ex(Acts(), as => On(as, g, d1, u, d2, w, hs))) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
+def on.con(+a: Act, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), s: Step(a, N.Prog.two(g), d, v, d1, u, Nil{}), k: Calm(a, g, d, v, d1), r: Hp.Ex(Acts(), as => On(as, g, d1, u, d2, w, hs))) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
   match r:
     case Tuple{+as, h}:
-      (Con{a, as}, Inr{(d1, (u, (s, h)))})
+      (Con{a, as}, Inr{(d1, (u, ((s, k), h)))})
 
 def on.of.in(+g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), r: Hp.Ex(Acts(), as => In(as, g, d, v, d2, w, hs))) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
   match r:
@@ -386,6 +390,13 @@ def within(j: Nat, +a: Bool, +la: Bool, +g: N.Prog, +vs: Vs(), +d: S.Cpu, +v: Mm
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{Tuple{b, _}, rest}}}}}:
       in.con(Act.host{u}, g, d, v, d, u, Nil{}, hs, d2, w, hs, (({==}, ({==}, {==})), b), Unit{}, {==}, within(k, a2, la, g, vs, d, u, d2, w, hs, f, rest))
 
+def calm.of(+g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu, +c: S.Vars.cpu(ws, d1), +f: From(N.Prog.two(g), vs, d), +r: N.Turned(vs, v, ws, u), h: Gc.Alt(N.Inside(g, ws), {Me.Exp.eval(N.Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>})) -> Calm(Act.turn{}, g, d, v, d1):
+  match h:
+    case Inl{Tuple{+e, Tuple{+x, o}}}:
+      Inl{(%cpu.one(ws, e, d1, x, c) : {N.Enters(g, _) == False{} : Bool}; o)}
+    case Inr{x}:
+      Inr{(vs, (ws, (u, (0, (f, (r, (x, {==})))))))}
+
 # LEMMA
 def since.go(j: Nat, +a: Bool, +la: Bool, +g: N.Prog, +vs: Vs(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +f: From(N.Prog.two(g), vs, d), h: N.Since.go(j, a, la, g, vs, v, d2, w, hs)) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
   match j h:
@@ -393,14 +404,14 @@ def since.go(j: Nat, +a: Bool, +la: Bool, +g: N.Prog, +vs: Vs(), +d: S.Cpu, +v: 
       on.of.in(g, d, v, d2, w, hs, within(0n, a, la, g, vs, d, v, d2, w, hs, f, h))
     case 1n+(+k) Inl{h}:
       on.of.in(g, d, v, d2, w, hs, within(1n+k, a, la, g, vs, d, v, d2, w, hs, f, h))
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{Tuple{+y, +r}, +e}, rest}}}}}:
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{Tuple{+y, +r}, Tuple{+e, q}}, rest}}}}}:
       there(Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)), ws, u, turn.full(N.Prog.two(g), vs, v, ws, u, d, f, r), +d1 => +c =>
-        on.con(Act.turn{}, g, d, v, d1, u, d2, w, hs, (vs, (ws, (f, ((y, r), (c, Equal.sym(N.Halfs(), N.Turn.half(ws, u), Nil{}, e)))))), since.go(k, False{}, la, g, ws, d1, u, d2, w, hs, from.turn(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, r), rest)))
+        on.con(Act.turn{}, g, d, v, d1, u, d2, w, hs, (vs, (ws, (f, ((y, r), (c, Equal.sym(N.Halfs(), N.Turn.half(ws, u), Nil{}, e)))))), calm.of(g, vs, v, ws, u, d, d1, c, f, (y, r), q), since.go(k, False{}, la, g, ws, d1, u, d2, w, hs, from.turn(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, r), rest)))
     case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{+b, rest}}}}}}:
       there(Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)), ws, u, bulk.full(N.Prog.two(g), vs, v, ws, u, d, f, b), +d1 => +c =>
-        on.con(Act.bulk{d1, u}, g, d, v, d1, u, d2, w, hs, (({==}, ({==}, {==})), (vs, (ws, (f, (b, c))))), since.go(k, False{}, la, g, ws, d1, u, d2, w, hs, from.bulk(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, b), rest)))
+        on.con(Act.bulk{d1, u}, g, d, v, d1, u, d2, w, hs, (({==}, ({==}, {==})), (vs, (ws, (f, (b, c))))), Unit{}, since.go(k, False{}, la, g, ws, d1, u, d2, w, hs, from.bulk(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, b), rest)))
     case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{Tuple{b, _}, rest}}}}}}:
-      on.con(Act.host{u}, g, d, v, d, u, d2, w, hs, (({==}, ({==}, {==})), b), since.go(k, a2, la, g, vs, d, u, d2, w, hs, f, rest))
+      on.con(Act.host{u}, g, d, v, d, u, d2, w, hs, (({==}, ({==}, {==})), b), Unit{}, since.go(k, a2, la, g, vs, d, u, d2, w, hs, f, rest))
 
 def from.start(+two: Nat, d: S.Cpu) -> From(two, S.Cpu.vars(d, Gr.U(two)), d):
   match d:
@@ -484,14 +495,14 @@ def on.rest(+a: Act, +rest: Acts(), +bs: Acts(), +r: Acts(), +g: N.Prog, +d: S.C
   match h:
     case Inl{i}:
       cut.in.on(Con{a, bs}, r, g, d, v, d2, w, hs, cut.in(Con{a, bs}, r, g, d, v, d2, w, hs, l, (%Equal.sym(Acts(), Join(Con{a, bs}, r), Con{a, rest}, j) : In(_, g, d, v, d2, w, hs); i)))
-    case Inr{Tuple{+d1, Tuple{+u, Tuple{s, i}}}}:
+    case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, _}, i}}}}:
       cut.on.more(a, bs, r, g, d, v, d1, u, d2, w, hs, s, f(d1)(u)(i))
 
 def last.on(+r: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: On(Con{Act.turn{}, r}, g, d, v, d2, w, hs)) -> Cut.on([Act.turn{}], r, g, d, v, d2, w, hs):
   match h:
     case Inl{i}:
       cut.in.on([Act.turn{}], r, g, d, v, d2, w, hs, last.in(r, g, d, v, d2, w, hs, i))
-    case Inr{Tuple{+d1, Tuple{+u, Tuple{s, i}}}}:
+    case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, _}, i}}}}:
       (d1, (u, (Nil{}, (hs, ((d1, (u, (Nil{}, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), (i, ({==}, Inl{{==}})))))))
 
 # LEMMA: a way of the state, cut after a turn. There the lane has no fork yet, or it is at no start of a function
