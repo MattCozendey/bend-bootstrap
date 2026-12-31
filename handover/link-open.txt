@@ -1,28 +1,23 @@
 What Pair.is_role (nest.bend) and Coordinator.is_exact (proofs/top_exact.bend) still need, on wip/linkgo. All files are in src/Targets/Pair/proofs/link/ unless said. "Proven": found by our solver in the small book of the file.
 Nothing here is judged as a whole book.
 
-PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp.First) and ~ends (Ends). The text of the parts: pair_parts.bend of packet2 70403bdb
+PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp.First) and ~ends (Ends). The text of the parts: pair_parts.bend
  premise                                state    where                                      who
- Hear Act Wake Died Taken Give Clean
-   and Told, each .calm                 proven   pair_calm.bend, told_calm.bend             packet, link3
- Launch.full, Say.full                  proven   pair_calm.bend                             packet
- Hear                                   proven   pair_p_hear.bend hear                      linkgo
- Act                                    proven   pair_p_small.bend act                      linkgo
- Wake                                   proven   pair_p_small.bend wakes                    linkgo
- Fell                                   proven   pair_p_small.bend fell                     linkgo
- Give                                   proven   pair_p_small.bend give                     linkgo
- Clean                                  proven   pair_p_small.bend clean                    linkgo
- Told (a and b)                         open     proven for the older text (told_pair.bend); told_pair, told_stand and told_mid name Pp.Ran, which is gone     link3
- Launch                                 open     from row_go.bend, dues.bend                link3
- First                                  open                                                link3
- Say                                    open     from out_law.bend, pair_heap.bend, pair_look.bend       packet
- Ends (P5)                              open     a pair that is a helper: done; a pair that is main: from Bound and Falls of pair_last.bend     packet2
- Bound and Falls                        open     only the text                              linkgo
- pair_step.bend and pair_role.bend are templates over ~ps, so nothing judges them until all of Parts is there. The join of the parts: linkgo.
+ the 21 parts of a step                 proven   the files that handover/scripts/gen/no_ps.py names     linkgo, packet, link3
+ pair_step.bend with these parts        proven   pair_join.bend real (28269 found), after no_ps.py: ~ps as a template value does not compile, so the parts are imports. pair_step.bend itself is not changed here yet     packet2 runs no_ps.py
+ First                                  proven   pair_p_first.bend proven                   link3
+ Ends (P5): a pair that is a helper     proven   pair_role.bend, not judged (a template)    packet2
+ Ends (P5): a pair that is main         open     the induction over the steps               packet2
+   Falls                                proven   pair_falls.bend falls. Its text is not that of pair_last.bend: that one is false (role two runs, the last message was go, main waits for the outside)     linkgo
+   Bound, for the rank of pair_falls    open                                                link3
+   Sight (Marks, Looks of main) in each part of a step and in the first link     open       link3
+   User.law, the row with the word of the user     open     pair_user.bend                  packet
+   the talk after a message that waits   open     pair_waits.bend                           packet
 
 COORDINATOR.IS_EXACT: proofs/top_exact.bend has the text. spirv has it from Facts and Begins of proofs/top_facts.bend, for one F
  Facts (1), Facts (2), Begins           open     needs the parts above for F                                     rolecall
  Facts (3), the message                 proven   proofs/top_goes.bend Said.law, from: Solo, main, main runs or Ready, Asks      linkgo
    main runs or Ready                   proven   solo_ready.bend Started.law, from the invariant, Homes, Marks, Looks and G.Asks
    Solo, Marks, Looks in each state     proven for each step of the link (homes_step, marks_step, looks_step); for the pair: in F      rolecall
-   Asks, the asked body is in the heap  open     from pair_heap.bend and the invariant                           packet, with Say
+   Asks, the asked body is in the heap  proven   pair_say.bend, in Say                      packet
+ The join at the top (Wasm.is_right, Spirv.is_right): proofs/right_join.bend                                     codec
