@@ -111,6 +111,14 @@ def fine.if(b: Bool, c: Maybe<&2, C.Changed>, h: Changed.fine(c)) -> Changed.fin
     case False{}:
       Unit{}
 
+def one.holds(-live: H.Regions(), -i: Nat, -q: Nat -> H.Backing -> Data, -b: H.Backing, at: {Live(live, i) == Some{b} : Maybe<&2, H.Backing>}, h: Ta.Holds(H.Backing, Live(live, i), q(i))) -> Ta.Holds(H.Backing, Some{b}, q(i)):
+  %at : Ta.Holds(H.Backing, _, q(i))
+  h
+
+# what holds for each value of a table holds for the one at i
+def one.at(+live: H.Regions(), +i: Nat, -q: Nat -> H.Backing -> Data, -b: H.Backing, at: {Live(live, i) == Some{b} : Maybe<&2, H.Backing>}, h: Ta.All(H.Backing, live, q)) -> q(i)(b):
+  K.p2.fst(q(i)(b), Unit, one.holds(live, i, q, b, at, Ta.get.all(~H.Backing, live, q, i, h)))
+
 def drop.fine(+live: H.Regions(), +xs: List<&2, Nat>, +next: Nat, +stamp: Nat, +top: Nat, +ls: List<&2, Nat>, +i: Nat, g: Nat, n: Nat, old: Maybe<&2, H.Backing>,
   at: {Live(live, i) == old : Maybe<&2, H.Backing>}, +ht: F.Table.fine(C.Table{live, xs, next, stamp, top}), hf: Frees(ls, live)) ->
   Changed.fine(C.Changed.drop(C.Changed{C.Table{live, xs, next, stamp, top}, ls}, i, g, n, old)):
@@ -121,8 +129,7 @@ def drop.fine(+live: H.Regions(), +xs: List<&2, Nat>, +next: Nat, +stamp: Nat, +
       fine.if(Nat.is_eq(g, v) && Nat.is_eq(n, m), Some{C.Changed{C.Table{Gone(live, i), Con{i, xs}, next, stamp, top}, ls}},
         Tuple{F.cut.fine(live, top, i, ht), frees.gone(ls, live, i, hf)})
     case Some{H.Backing{None{}, +v, +a, +m}}:
-      +mine = {(%at : Ta.Holds(H.Backing, _, F.Good(F.World{live, top}, i)); Ta.get.all(~H.Backing, live, F.Good(F.World{live, top}), i, ht)) : Ta.Holds(H.Backing, Some{H.Backing{None{}, v, a, m}}, F.Good(F.World{live, top}, i))}
-      +clear = K.p2.snd({Nat.is_lt(Nat.add(a, m), top) == True{} : Bool}, Ta.All(H.Backing, live, F.Clear(F.Slot{i, a, m})), K.p2.fst(F.Good(F.World{live, top}, i, H.Backing{None{}, v, a, m}), Unit, mine))
+      +clear = K.p2.snd({Nat.is_lt(Nat.add(a, m), top) == True{} : Bool}, Ta.All(H.Backing, live, F.Clear(F.Slot{i, a, m})), one.at(live, i, F.Good(F.World{live, top}), H.Backing{None{}, v, a, m}, at, ht))
       fine.if(Nat.is_eq(g, v) && Nat.is_eq(n, m), Some{C.Changed{C.Table{Gone(live, i), Con{i, xs}, next, stamp, top}, Con{a, ls}}},
         Tuple{F.cut.fine(live, top, i, ht), Tuple{Tuple{i, Tuple{m, Tuple{Tp.nat.same(~Maybe<&2, H.Backing>, ~None{}, live, i, None{}), F.clear.cut(live, i, F.Slot{i, a, m}, clear)}}}, frees.gone(ls, live, i, hf)}})
 
@@ -294,9 +301,8 @@ def misses(ls: List<&2, Nat>, +live: H.Regions(), +j: Nat, +g: Nat, +y: Nat, +m:
     case Nil{} _:
       Unit{}
     case Con{+d, rest} Tuple{Tuple{+k, Tuple{+n, Tuple{no, clear}}}, more}:
-      +mine = {(%at : Ta.Holds(H.Backing, _, F.Clear(F.Slot{k, d, n}, j)); Ta.get.all(~H.Backing, live, F.Clear(F.Slot{k, d, n}), j, clear)) : Ta.Holds(H.Backing, Some{H.Backing{None{}, g, y, m}}, F.Clear(F.Slot{k, d, n}, j))}
       Tuple{miss.or(Nat.is_lt(Nat.add(d, n), y), Nat.is_lt(Nat.add(y, m), d), Nat.is_eq(k, j), k, j, live, d, n, y, m, x, H.Backing{None{}, g, y, m}, {==}, {==}, {==},
-        K.p2.fst(F.Clear(F.Slot{k, d, n}, j, H.Backing{None{}, g, y, m}), Unit, mine), no, at, fits), misses(rest, live, j, g, y, m, x, at, fits, more)}
+        one.at(live, j, F.Clear(F.Slot{k, d, n}), H.Backing{None{}, g, y, m}, at, clear), no, at, fits), misses(rest, live, j, g, y, m, x, at, fits, more)}
 
 def release.is(ls: List<&2, Nat>, +m: Tr.Tree<Maybe<&2, T.Bytes()>>, +a: Nat, h: Misses(ls, a)) -> {Bytes(C.Tree.release(~T.Bytes(), ls, m), a) == Bytes(m, a) : Maybe<&2, T.Bytes()>}:
   match ls h:
