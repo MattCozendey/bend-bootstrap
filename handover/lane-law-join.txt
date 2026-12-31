@@ -34,7 +34,7 @@ THE PREMISES, with their owners as the supervisor said on 2026-12-31 at 16:14. W
   End.law      the end of a lane gives the state       simrow. The half on the state is proven: within of B/lanes_still_end.bend, 2417 found, 0 refused, on 284f0c0a7 of wip/lanesbase with the
                                                        clauses below. Open: that the code gives A.Ended and Tells
 TEXTS CHANGED ON 2026-12-31: Knows says Learns (Late.var is at most 1, or the mode is new and Ent = Join = 0). Boarded says what the boards show, and no run. Decides speaks of the state when the entries are saved
-(Kept.code): after a stop the lane has forgotten them. End.law and Lane.law take that w0 is at most 64.
+(Kept.code): after a stop the lane has forgotten them. That w0 is at most 64 is no premise of End.law and Lane.law: Open and N.Within say it.
 Since and Went are the texts of simrole now (B/lanes_went.bend). That both stay at the end of a lane is a law for simrole.
 CLAUSES that End.law needs and lanes_now.bend did not have on 4f8f42c5 (asked of lanescells): each lane of S.Cells is one of 64; 1 + k <= 8 in N.Lane.gone; k < 4 in N.Task.due. And N.Status.now
 should compare the words 0 to 4 of control, not 5: the end of the first lane writes 0 to the word 5 when the status is not 0, and the walk that asked the question kept the old one.
