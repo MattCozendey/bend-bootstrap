@@ -33,7 +33,7 @@ The scripts are files now: handover/scripts (WORKTREE = root of the repo, SCRATC
  The test (mktest.py, .cache/judge*.bend) still has the X of before: it must get the three new lists, and the clause alone was not run on random links.
   wake (Link.wake), ends (mkends.py: Link.ended for any call, end_all, and close_all of all offers of one role), dies and end_side (mkdie.py: the clauses after Side.end).
   sees: Role.at and Out.at out of the traces. role.open.one: an offer is closed. role.open.over: all that was offered for a call is gone. role.work.turn, out.open.turn, out.work.one.
- The last judged whole book: 97,349 of 97,349 defs, with ended, wake and sees. ends.bend is found on its reduced book only, and is not imported in src/main.bend yet.
+ The last judged whole book: commit 2e58162e, our solver finds 97678 of 97678 defs. src/main.bend imports ended, wake, ends, dies and sees.
 
 5. NEXT. Nothing of L1, L2, L3, L4, L6, L7, L9, P5 and Partner is proven.
  a. Link.died (only for a helper: when main ends, the pair ends, nest.bend Both.end). Done: the clauses of Local after Side.end (dies), end_all, close_all. Open:
