@@ -60,8 +60,11 @@ WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 11
  Build/proofs/lanes_bulk_touches.bend   moves, early: the premise Fine of turned. Scan and slide: when the lane noted no frame since its call. Early: always, it touches no memory.
  Machine/proofs/known_paths.bend, known_apart.bend, scan_ends.bend; Build/proofs/lanes_scan_ends.bend   scan: after a turn at the mark of Rt.scan the machine is at the same instruction, or At.follow and At.copy are 0.
                                      slide, early: both words stay. So where another instruction runs, as the one that asks the host (Back.go), no scan is at work, when the ordinary turns leave these two words alone.
- OPEN: Saved(h, x) -> Saved(h, y), the ONE lemma for all kinds (the supervisor, 16:50). the STATEMENT is Saved.law of Build/proofs/lanes_saved.bend, no proof yet. What reading says:
-  N.Lane.goes of ANOTHER lane has S.View.same(l, t, v, two): its walk ends with the very buffer 1 that is there now. When this lane writes a cell of its own, that clause does not carry over: the other walk would have to be
+ OPEN: Saved(h, x) -> Saved(h, y), the ONE lemma for turns that stay in their call (the supervisor, 16:50), on wip/lanesbase a41d38b76. the STATEMENT is Saved.law of Build/proofs/lanes_saved.bend, no proof yet. What reading says:
+  Build/proofs/lanes_saved_places.bend, PROVEN: keeps (a word in none of the zones is as before), of.runs (Keeps from the touches of the turn and of Save.code).
+  Build/proofs/lanes_saved_memory.bend, PROVEN: rest (what is shown, the notes and the spans of each other lane have the same words; for places whose words have numbers of 32 bits, Fit, from N.Cells.real).
+  TO DO, next: Se.held.keeps of each other lane from `rest`; the words of the bottom frame; then the clauses, after the model of lanes_still* of simrow (about 1900 lines; about 20 of its lemmas take the same memory, Memory.same).
+  Before a41d38b76: N.Lane.goes of ANOTHER lane had S.View.same(l, t, v, two): its walk ends with the very buffer 1 that is there now. When this lane writes a cell of its own, that clause does not carry over: the other walk would have to be
   run again on the changed memory, which needs all words that it touched. Not shown to be false, as the buffers of its start are "there is".
   handover/lane-sees.patch of wip/simflow 15adcf7a5 says only the words that the lane sees (Lane.view), and held.keeps of its lanes_sees.bend is then the half on the other lanes. It fits this tree (git apply --check), and is not applied here.
   With it Like and Touch.own of lanes_scan_view.bend must follow: a cell that the turn touches has to be in the lane's places. For scan and slide that comes from the heap (turn_heap.bend, marked_slide.bend); early touches no cell.
@@ -76,3 +79,11 @@ FILES OF OTHER TRACKS THAT THIS ONE CHANGED, for the review at the end (no law c
 
 HOW TO CHECK FAST: from the root, `bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/hoist_run` (3 s). It takes only the defs that the file reaches, with the proofs of laws.
  tools/check.ts cannot judge hoist_run.bend by itself: "no term was found for the type of .. main.fine~memory". The whole book has to.
+
+PART A: ALL THAT IS NOT OF THE LANE STAYS (src/Targets/Spirv/Build/proofs/lanes_rest*.bend; lanes_rest.bend says what each statement file is for)
+  Joined: lanes_rest_join.bend, `rest` gives Rest.law of lanes_rest_all.bend from Real.law, Told.law (lanes_rest_cells.bend) and Tasks.law (lanes_rest_tasks.bend). All other laws of the clauses are proven.
+  Open: Real.law and Told.law (a helper of the main session); Tasks.law in one case: the first lane on its way back to the checkpoint while there are many lanes. It waits for a clause in N.Lane.comes: the mode is not that of many lanes.
+    When the clause is there: Way of lanes_rest_task.bend becomes Re.Back.fine, and `comes` of lanes_rest_kinds.bend gets the third case.
+  Proven for the rest: lanes_rest_tasks_law.bend, `tasks`.
+  The records files (echo, flags, half, opens, quiet, saids) and lanes_end_words, lanes_lost, lanes_marked are packet's, taken from 233e47999.
+  Fill.law of lanes_rest_all.bend: a helper of the main session. The states with Halts.at (stop, off) are not in part A.
