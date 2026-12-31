@@ -34,6 +34,14 @@ def is_on(c: M.Cfg) -> Bool:
     case _:
       False{}
 
+# what the driver and the host still have then
+def rest.of(c: M.Cfg) -> Maybe<&2, M.Rest>:
+  match c:
+    case M.Cfg.on{_, _, _, r}:
+      Some{r}
+    case _:
+      None{}
+
 def stuck(k: Nat, +most: U32) -> {M.Steps(k, M.Cfg.bad{}, most) == M.Cfg.bad{} : M.Cfg}:
   match k:
     case 0n:
@@ -92,19 +100,20 @@ def Tail(+j: Nat, +vs: List<&2, U32>, +m: Mm.Buffers) -> Maybe<&2, Me.St>:
 # A dispatch
 # ----------
 
-# after j turns, b at most, it is over, with k steps left of n
+# after j turns, b at most, it is over, with k steps left of n. Else c is in it, with the same rest
 def Ends(+n: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg) -> Data:
   Sigma<&2, &2, Nat, +j => Sigma<&2, &2, Me.St, +s => Sigma<&2, &2, Nat, +k => K.P2(K.P2(L.Le(j, b), {Tail(j, vs, m) == Some{s} : Maybe<&2, Me.St>}),
-    K.P2({n == 1n+Nat.add(j, k) : Nat}, {M.Steps(k, M.Over(Some{s}, r, most), most) == c : M.Cfg}))>>>
+    K.P2({n == 1n+Nat.add(j, k) : Nat}, K.P2({M.Steps(1n+j, M.Cfg.on{vs, m, b, r}, most) == M.Over(Some{s}, r, most) : M.Cfg}, {M.Steps(k, M.Over(Some{s}, r, most), most) == c : M.Cfg})))>>>
 
 def Split(+n: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg) -> Data:
-  Either<&2, &2, Ends(n, b, vs, m, r, most, c), K.P2(L.Le(n, b), {is_on(c) == True{} : Bool})>
+  Either<&2, &2, Ends(n, b, vs, m, r, most, c), K.P2(L.Le(n, b), {rest.of(c) == Some{r} : Maybe<&2, M.Rest>})>
 
-def up(+p: Nat, +q: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ws: List<&2, U32>, +ds: Mm.Buffers, g: @+j: Nat -> {Tail(1n+j, vs, m) == Tail(j, ws, ds) : Maybe<&2, Me.St>},
+def up(+p: Nat, +q: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ws: List<&2, U32>, +ds: Mm.Buffers, +one: {M.Step(M.Cfg.on{vs, m, 1n+q, r}, most) == M.Cfg.on{ws, ds, q, r} : M.Cfg}, g: @+j: Nat -> {Tail(1n+j, vs, m) == Tail(j, ws, ds) : Maybe<&2, Me.St>},
   h: Split(p, q, ws, ds, r, most, c)) -> Split(1n+p, 1n+q, vs, m, r, most, c):
   match h:
-    case Inl{(+j, (+s, (+k, ((a, e), (d, u)))))}:
-      Inl{(1n+j, (s, (k, ((a, Equal.trans(Maybe<&2, Me.St>, Tail(1n+j, vs, m), Tail(j, ws, ds), Some{s}, g(j), e)), (Equal.cong(Nat, Nat, x => 1n+x, p, 1n+Nat.add(j, k), d), u)))))}
+    case Inl{(+j, (+s, (+k, ((a, e), (d, (w, u))))))}:
+      Inl{(1n+j, (s, (k, ((a, Equal.trans(Maybe<&2, Me.St>, Tail(1n+j, vs, m), Tail(j, ws, ds), Some{s}, g(j), e)), (Equal.cong(Nat, Nat, x => 1n+x, p, 1n+Nat.add(j, k), d),
+        ((%Equal.sym(M.Cfg, M.Step(M.Cfg.on{vs, m, 1n+q, r}, most), M.Cfg.on{ws, ds, q, r}, one) : {M.Steps(1n+j, _, most) == M.Over(Some{s}, r, most) : M.Cfg}; w), u))))))}
     case Inr{(a, o)}:
       Inr{(a, o)}
 
@@ -123,35 +132,40 @@ def over(y: Maybe<&2, Me.St>, +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffe
     case Some{+s}:
       Inl{(0n, (s, (p, ((K.le.of_zero(b),
         (%Equal.sym(Maybe<&2, Me.St>, Lo.Loop.run(0n, Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, vs, m), Some{Me.St{vs, m}}, stops(Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, vs, m, x)) :
-          {Me.St.then(_, ws => ds => Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, ws, ds)) == Some{s} : Maybe<&2, Me.St>}; g)), ({==}, e)))))}
+          {Me.St.then(_, ws => ds => Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, ws, ds)) == Some{s} : Maybe<&2, Me.St>}; g)), ({==},
+        ((%Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, 0, 0), Some{0}, x) : {M.Step.on(_, vs, m, b, r, most) == M.Over(Some{s}, r, most) : M.Cfg};
+          %g : {M.Step.on(Some{0}, vs, m, b, r, most) == M.Over(_, r, most) : M.Cfg}; {==}), e))))))}
 
 def Again(+p: Nat, +r: M.Rest, +most: U32, +c: M.Cfg) -> Type:
   @+b: Nat -> @+vs: List<&2, U32> -> @+m: Mm.Buffers -> @e: {M.Steps(p, M.Cfg.on{vs, m, b, r}, most) == c : M.Cfg} -> Split(p, b, vs, m, r, most, c)
 
 def turn(y: Maybe<&2, Me.St>, +p: Nat, +q: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {is_bad(c) == False{} : Bool}, +a: U32, +x: {Me.At(U32, vs, 0, 0) == Some{a} : Maybe<&2, U32>},
-  +z: {U32.is_ne(a, 0) == True{} : Bool}, +g: {Me.Code.run(Ck.B(Ma.Machine.shader()), 0, 0, 0, vs, m) == y : Maybe<&2, Me.St>}, +e: {M.Steps(p, M.On(y, q, r), most) == c : M.Cfg}, ih: Again(p, r, most, c)) ->
+  +z: {U32.is_ne(a, 0) == True{} : Bool}, +g: {Me.Code.run(Ck.B(Ma.Machine.shader()), 0, 0, 0, vs, m) == y : Maybe<&2, Me.St>}, +one: {M.Step(M.Cfg.on{vs, m, 1n+q, r}, most) == M.Turn(1n+q, vs, m, r) : M.Cfg}, +e: {M.Steps(p, M.On(y, q, r), most) == c : M.Cfg}, ih: Again(p, r, most, c)) ->
   Split(1n+p, 1n+q, vs, m, r, most, c):
   match y:
     case None{}:
       not_bad(Split(1n+p, 1n+q, vs, m, r, most, c), p, most, c, e, ok)
     case Some{Me.St{+ws, +ds}}:
-      up(p, q, vs, m, r, most, c, ws, ds, +j => Equal.cong(Maybe<&2, Me.St>, Maybe<&2, Me.St>, l => Me.St.then(l, ws => ds => Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, ws, ds)),
+      up(p, q, vs, m, r, most, c, ws, ds,
+        (%g : {M.Step(M.Cfg.on{vs, m, 1n+q, r}, most) == M.On(_, q, r) : M.Cfg}; one), +j => Equal.cong(Maybe<&2, Me.St>, Maybe<&2, Me.St>, l => Me.St.then(l, ws => ds => Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, ws, ds)),
         Lo.Loop.run(1n+j, Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, vs, m), Lo.Loop.run(j, Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, ws, ds),
         goes(j, Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, vs, m, a, ws, ds, x, z, g)), ih(q)(ws)(ds)(e))
 
 def turns(b: Nat, +p: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {is_bad(c) == False{} : Bool}, +a: U32, +x: {Me.At(U32, vs, 0, 0) == Some{a} : Maybe<&2, U32>},
-  +z: {U32.is_ne(a, 0) == True{} : Bool}, +e: {M.Steps(p, M.Turn(b, vs, m, r), most) == c : M.Cfg}, ih: Again(p, r, most, c)) -> Split(1n+p, b, vs, m, r, most, c):
-  match b:
-    case 0n:
+  +z: {U32.is_ne(a, 0) == True{} : Bool}, one: {M.Step(M.Cfg.on{vs, m, b, r}, most) == M.Turn(b, vs, m, r) : M.Cfg}, +e: {M.Steps(p, M.Turn(b, vs, m, r), most) == c : M.Cfg}, ih: Again(p, r, most, c)) -> Split(1n+p, b, vs, m, r, most, c):
+  match b one:
+    case 0n _:
       not_bad(Split(1n+p, 0n, vs, m, r, most, c), p, most, c, e, ok)
-    case 1n++q:
-      turn(Me.Code.run(Ck.B(Ma.Machine.shader()), 0, 0, 0, vs, m), p, q, vs, m, r, most, c, ok, a, x, z, {==}, e, ih)
+    case 1n++q +one1:
+      turn(Me.Code.run(Ck.B(Ma.Machine.shader()), 0, 0, 0, vs, m), p, q, vs, m, r, most, c, ok, a, x, z, {==}, one1, e, ih)
 
 def either(z: Bool, +w: Word(Nu.n32()), +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {is_bad(c) == False{} : Bool}, +x: {Me.At(U32, vs, 0, 0) == Some{U32{w}} : Maybe<&2, U32>},
   +n: {U32.is_ne(U32{w}, 0) == z : Bool}, +e: {M.Steps(p, M.Step.on(Some{U32{w}}, vs, m, b, r, most), most) == c : M.Cfg}, ih: Again(p, r, most, c)) -> Split(1n+p, b, vs, m, r, most, c):
   match z:
     case True{}:
-      turns(b, p, vs, m, r, most, c, ok, U32{w}, x, n, (%another(w, vs, m, b, r, most, is_zero(Sr.Zero(Nu.n32(), w), w, {==}, n)) : {M.Steps(p, _, most) == c : M.Cfg}; e), ih)
+      turns(b, p, vs, m, r, most, c, ok, U32{w}, x, n,
+        (%another(w, vs, m, b, r, most, is_zero(Sr.Zero(Nu.n32(), w), w, {==}, n)) : {M.Step.on(Me.At(U32, vs, 0, 0), vs, m, b, r, most) == _ : M.Cfg};
+          %Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, 0, 0), Some{U32{w}}, x) : {M.Step.on(_, vs, m, b, r, most) == M.Step.on(Some{U32{w}}, vs, m, b, r, most) : M.Cfg}; {==}), (%another(w, vs, m, b, r, most, is_zero(Sr.Zero(Nu.n32(), w), w, {==}, n)) : {M.Steps(p, _, most) == c : M.Cfg}; e), ih)
     case False{}:
       +o = U.u32.eq(U32{w}, 0, not.f(U32.is_eq(U32{w}, 0), n))
       over(Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, m), p, b, vs, m, r, most, c, ok, (%o : {Me.At(U32, vs, 0, 0) == Some{_} : Maybe<&2, U32>}; x), {==},
@@ -169,6 +183,6 @@ def step(y: Maybe<&2, U32>, +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers
 def split(n: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +e: {M.Steps(n, M.Cfg.on{vs, m, b, r}, most) == c : M.Cfg}, +ok: {is_bad(c) == False{} : Bool}) -> Split(n, b, vs, m, r, most, c):
   match n:
     case 0n:
-      Inr{(K.le.of_zero(b), (%e : {is_on(_) == True{} : Bool}; {==}))}
+      Inr{(K.le.of_zero(b), (%e : {rest.of(_) == Some{r} : Maybe<&2, M.Rest>}; {==}))}
     case 1n++p:
       step(Me.At(U32, vs, 0, 0), p, b, vs, m, r, most, c, ok, {==}, e, +b2 => +ws => +ds => e2 => split(p, b2, ws, ds, r, most, c, e2, ok))
