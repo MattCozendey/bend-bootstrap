@@ -162,9 +162,9 @@ def Heaped(+f: R.Fix) -> Data:
 def Stands(+f: R.Fix) -> Data:
   K.P2(St.Fine(R.Fix.l0(f), Rw.base(f), Nil{}, 0n, 0n), K.P2(Bl.Blocks(R.Fix.l0(f), R.mean(f)), K.P2(Heaped(f), Ta.Talks(R.Fix.l0(f), R.Fix.d(f), R.Fix.w(f), R.Fix.t(f)))))
 
-# w ran. Only main waited for the user before that
+# w ran, and it has no word of the user left. Only main waited for the user before that
 def Ran(+f: R.Fix) -> Data:
-  K.P2(So(I.s.runs(R.Fix.l0(f), R.Fix.w(f))), K.P2(So(Bool.not(I.s.dead(R.Fix.l0(f), R.Fix.w(f)))), K.P2(So(Bool.not(L.Who.is_same(R.Fix.w(f), L.Who.out{}))), K.P2(So(Tt.so(I.s.waits_user(R.Fix.l0(f), R.Fix.w(f)), R.Fix.main(f))), {W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait}))))
+  K.P2({L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, K.P2(So(I.s.runs(R.Fix.l0(f), R.Fix.w(f))), K.P2(So(Bool.not(I.s.dead(R.Fix.l0(f), R.Fix.w(f)))), K.P2(So(Bool.not(L.Who.is_same(R.Fix.w(f), L.Who.out{}))), K.P2(So(Tt.so(I.s.waits_user(R.Fix.l0(f), R.Fix.w(f)), R.Fix.main(f))), {W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait})))))
 
 # no request waits when there comes one
 def Quiet(m: Message, -l: L.Link) -> Data:
@@ -202,11 +202,14 @@ def Same.at(-d: I.Items(), -l: L.Link, -e: I.Items(), -m: L.Link, -v: L.Who, +k:
 def Older.at(-l: L.Link, +m: L.Link, +w: L.Who, +k: U32) -> Data:
   W.Unless(I.c.from(m, k, w), Tc.Few(Tc.Opn, Tc.opn(m, k), Tc.opn(l, k)))
 
-# from the state f to y: the talks of the others stay, and each body has the bytes that it had
+# the talks of the others stay, and each body has the bytes that it had
+def Beside.of(+w: L.Who, -d: I.Items(), +l: L.Link, -b: L.Dict(T.Bytes()), -e: I.Items(), +m: L.Link, -c: L.Dict(T.Bytes())) -> Data:
+  K.P2({aside(m, w) == aside(l, w) : Aside}, K.P2(W.Sides(v => W.Unless(L.Who.is_same(w, v), Ev.Every(k => Same.at(d, l, e, m, v, k)))),
+    K.P2(Ev.Every(k => Older.at(l, m, w, k)), Ev.Every(n => Tc.Few(T.Bytes(), Tr.Tree.get(~T.Bytes(), b, n), Tr.Tree.get(~T.Bytes(), c, n))))))
+
+# from the state f to y
 def Beside(+f: R.Fix, +y: R.Fix) -> Data:
-  K.P2({aside(R.Fix.l0(y), R.Fix.w(f)) == aside(R.Fix.l0(f), R.Fix.w(f)) : Aside},
-    K.P2(W.Sides(v => W.Unless(L.Who.is_same(R.Fix.w(f), v), Ev.Every(k => Same.at(R.Fix.d(f), R.Fix.l0(f), R.Fix.d(y), R.Fix.l0(y), v, k)))),
-      K.P2(Ev.Every(k => Older.at(R.Fix.l0(f), R.Fix.l0(y), R.Fix.w(f), k)), Ev.Every(n => Tc.Few(T.Bytes(), Tr.Tree.get(~T.Bytes(), R.Fix.b(f), n), Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n))))))
+  Beside.of(R.Fix.w(f), R.Fix.d(f), R.Fix.l0(f), R.Fix.b(f), R.Fix.d(y), R.Fix.l0(y), R.Fix.b(y))
 
 # The last word
 # -------------
