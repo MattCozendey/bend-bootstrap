@@ -130,6 +130,7 @@ import ./Targets/Pair/proofs/link/roots2.bend as PairRootsOutProof
 import ./Targets/Pair/proofs/link/starts.bend as PairStartsProof
 import ./Targets/Pair/proofs/live_fair.bend as PairLiveFairProof
 import ./Targets/Pair/proofs/link/pair_join.bend as PairStepProof
+import ./Targets/Pair/proofs/top_proof.bend as CoordinatorExactProof
 import ./Targets/Pair/proofs/link/pair_quiet.bend as PairQuietProof
 import ./Targets/Pair/proofs/link/dues.bend as PairDuesProof
 import ./Targets/Pair/proofs/link/goes_act.bend as PairActProof
