@@ -69,15 +69,6 @@ def third(+v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, +f: Act.Fits(two), vw: S.V
 def Same(+bs: Mm.Buffers, +two: Nat, +q: U32, +a: U32, +p: U32, +m: U32) -> Data:
   Gc.And(S.Control.is(bs, 0, q), Gc.And(S.Link.is(bs, two, G.At.asks(), a), Gc.And(S.Link.is(bs, two, G.At.short(), p), S.Link.is(bs, two, G.At.mode(), m))))
 
-def below(+a: U32, h: Gc.Alt({a == 1 : U32}, {a == 2 : U32})) -> S.Yes(U32.is_lt(a, 3)):
-  match h:
-    case Inl{+e}:
-      %Equal.sym(U32, a, 1, e) : S.Yes(U32.is_lt(_, 3))
-      {==}
-    case Inr{+e}:
-      %Equal.sym(U32, a, 2, e) : S.Yes(U32.is_lt(_, 3))
-      {==}
-
 # the program asked, or nobody did
 def program(+bs: Mm.Buffers, +two: Nat, +q: U32, +a: U32, +p: U32, +m: U32, +v: Mm.Buffers, +f: Act.Fits(two), +vw: S.View.of(bs, 0n, two, v), w: Same(bs, two, q, a, p, m), +np: {U32.is_eq(p, 2) == False{} : Bool}, +cm: B.Calm.mode(m), +l20: S.Link.is(bs, two, 20, 0), +fv: Gc.Alt({q == 0 : U32}, S.Control.is(bs, 5, 0)),
     h: Gc.Alt(Gc.And({a == 0 : U32}, {U32.is_eq(q, 4) == False{} : Bool}), Gc.And(Gc.Alt({a == 1 : U32}, {a == 2 : U32}), Gc.And({q == 4 : U32}, S.Control.is(v, 3, a)))), t: Sigma<&2, &2, U32, x => S.Control.is(bs, 3, x)>) -> N.Question.now(bs, two):
@@ -85,7 +76,7 @@ def program(+bs: Mm.Buffers, +two: Nat, +q: U32, +a: U32, +p: U32, +m: U32, +v: 
     case Tuple{c0, Tuple{la, Tuple{lp, lm}}} Inl{Tuple{+a0, +n4}} Tuple{+x, +c3}:
       (q, (x, (a, (p, (m, ((c0, (c3, (la, (lp, lm)))), (Inl{(n4, (a0, (np, calm(m, cm))))}, (fv, Inr{Inr{Inr{(cm, l20)}}}))))))))
     case Tuple{c0, Tuple{la, Tuple{lp, lm}}} Inr{Tuple{+a12, Tuple{+q4, +c3}}} _:
-      (q, (a, (a, (p, (m, ((c0, (Act.view.read(v, bs, two, 3, a, f, vw, c3), (la, (lp, lm)))), (Inr{Inr{(q4, (({==}, below(a, a12)), (np, calm(m, cm))))}}, (fv, Inr{Inr{Inr{(cm, l20)}}}))))))))
+      (q, (a, (a, (p, (m, ((c0, (Act.view.read(v, bs, two, 3, a, f, vw, c3), (la, (lp, lm)))), (Inr{Inr{(q4, (({==}, a12), (np, calm(m, cm))))}}, (fv, Inr{Inr{Inr{(cm, l20)}}}))))))))
 
 # LEMMA. The state stays for more use
 def question(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +e: U32, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +f: Act.Fits(N.Prog.two(g)), h: B.Root(False{}, k, d, g, fx, s, e, o, xs, bs)) -> N.Question.now(bs, N.Prog.two(g)) & B.Root(False{}, k, d, g, fx, s, e, o, xs, bs):
