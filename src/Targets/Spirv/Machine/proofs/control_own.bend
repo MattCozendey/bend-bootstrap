@@ -145,12 +145,12 @@ def link(l: Nat, b: Bool, +w: U32, +j: Nat, +h: Yes(Four(j))) -> Has(C.Links(l, 
 # The registers
 # -------------
 
-def reg.first(j: Nat, +two: Nat, h: Yes(Nat.is_lt(j, 128n)), g: Yes(Bool.not(Nat.is_eq(j, 2n)))) -> Has(C.Regs(0n, two), j, 1n):
+def reg.first(j: Nat, +two: Nat, h: Yes(Nat.is_lt(j, 128n)), g: Yes(Bool.not(C.Common(j)))) -> Has(C.Regs(0n, two), j, 1n):
   match j:
     case 0n:
       {==}
     case 1n:
-      {==}
+      K.ff(Has(C.Regs(0n, two), 1n, 1n), g)
     case 2n:
       K.ff(Has(C.Regs(0n, two), 2n, 1n), g)
     case 3n++r:
@@ -160,7 +160,7 @@ def reg.first(j: Nat, +two: Nat, h: Yes(Nat.is_lt(j, 128n)), g: Yes(Bool.not(Nat
       {==}
 
 # AN OWN REGISTER is of its lane
-def reg(l: Nat, +j: Nat, +two: Nat, +h: Yes(Nat.is_lt(j, 128n)), g: Yes(Bool.not(Nat.is_eq(j, 2n)))) -> Has(C.Regs(l, two), j, 1n+l):
+def reg(l: Nat, +j: Nat, +two: Nat, +h: Yes(Nat.is_lt(j, 128n)), g: Yes(Bool.not(C.Common(j)))) -> Has(C.Regs(l, two), j, 1n+l):
   match l:
     case 0n:
       reg.first(j, two, h, g)
@@ -248,7 +248,7 @@ def links(+l: Nat, +two: Nat, +b: Bool, +w: U32, +j: Nat, +v: Bool, +i: U32, +e:
     may(C.Who(C.Control(two, b, w), Nat.add(Nat.mul(l, C.Size(two)), Nat.add(Rel(two), j))), l, v, there(l, two, b, w, Nat.add(Rel(two), j), 1n+l, o, link.there(l, two, b, w, j, 1n+l, link(l, b, w, j, h)))))
 
 # LAW: so is an own register
-def regs(+l: Nat, +two: Nat, +b: Bool, +w: U32, +j: Nat, +v: Bool, +i: U32, +e: {U32.to_nat(i) == Nat.add(Nat.mul(l, C.Size(two)), j) : Nat}, +o: Yes(Nat.is_lt(l, 64n)), +h: Yes(Nat.is_lt(j, 128n)), +g: Yes(Bool.not(Nat.is_eq(j, 2n)))) ->
+def regs(+l: Nat, +two: Nat, +b: Bool, +w: U32, +j: Nat, +v: Bool, +i: U32, +e: {U32.to_nat(i) == Nat.add(Nat.mul(l, C.Size(two)), j) : Nat}, +o: Yes(Nat.is_lt(l, 64n)), +h: Yes(Nat.is_lt(j, 128n)), +g: Yes(Bool.not(C.Common(j)))) ->
   Yes(Zo.Zones.have(D.Zones(l, C.Row(C.Control(two, b, w), 0, 0n)), T.Touch{v, 0, i})):
   C.word(C.Control(two, b, w), 0, 0n, Nat.add(Nat.mul(l, C.Size(two)), j), l, v, i, e,
     may(C.Who(C.Control(two, b, w), Nat.add(Nat.mul(l, C.Size(two)), j)), l, v, there(l, two, b, w, j, 1n+l, o, C.within(C.Regs(l, two), C.Links(l, b, w), j, 1n+l, reg(l, j, two, h, g)))))

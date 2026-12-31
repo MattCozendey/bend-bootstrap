@@ -24,19 +24,9 @@ WHAT collect.stop ASKS FOR (who shows Halted must give this)
  Nothing is asked about the arrays but C.Arrays: also a collection that sweeps the arrays is proven (gather.stop with dn = True, then Td.swept.run).
  At the end the old space starts at z; the memory is not counted in a stop (Lim.none).
 
-AFTER C3 (files in src/Targets/Spirv/Build/proofs)
- lanes_live.bend, lanes_live_proof.bend: Right of the frames where a program waits, from Live (live.right, 1546 of 1546). lanes_right_turn.bend: the three parts as one def (right, spirv.right): 28,095 of 28,095 on a scratch merge
- of wip/simflow 2398938cf and wip/built 64d4bc239. src/main.bend does not import it here: it needs lanes_joined.bend and lanes_live_turn.bend, which are not on this branch. lanesflow replaces the old J.Right and Of.Real by V.Right and V.Real.
- src/Compiler/Naive/proofs/anywhere*.bend: true, no premise of anything any more. lanes_ends.bend and lanes_ends_shown.bend are deleted: live.right took their place, and has the few lemmas of them that it uses.
- COLLECTIONS WITH A STOP on the text of lanescells (lanes_now.bend):
-  lanes_halt_places.bend: place and fits (Halted.places gives Place and Fits of collect.stop), regs (Halted.regs gives the 13 registers of the lane, the other seven of them hold any word). 773 of 773.
-  lanes_halt_trees.bend: collect, 4708 of 4708: Halted.places, Holds.all and Halted.watched give Finished of lane_collected.bend, with the flat arrays in the trees.
-  lanes_halt_real.bend: a real stop with the layout of the tuning where all premises hold, 4789 of 4789.
- The state that is written down lacks two things that collect asks for (Engine in lanes_halt_trees.bend): the word 1 of the memory is a memory of arrays (A.Flat.is, as Ah.Flats in Ss.Here.live), and the pages are at least those of the
- layout. handover/flat_case.bend: Arrays.at holds for a word 1 that has no list of blocks. Both are premises until Arrays.at says them.
-
-WHOLE BOOK, our solver, in three parts (the front end has 4 GB for one). 1b38a859e, before the merge: 102,567 of 102,567; 110,892 of 110,892; 108,905 of 108,906, without runtime of lane_real.bend, which is found since the merge
- (lane_real_stop: 7328 of 7328).
+WHAT WAITS
+ The lemmas are about the lanes.bend of wip/stop cfc3a0b58 (Reg.slide; handover/major-slide.patch is the change of Major in it). This branch has the older lanes.bend. So one def is not found here: runtime in lane_real.bend, the guard that
+ says the lemmas and the executed functions are the same. With that file it is found by {==}. When a base has it: merge, check the lane files, then the whole book.
 
 FAULTS FOUND IN THE EXECUTED CODE, all taken by stop
  handover/show_case.bend: a nursery that starts past its end. Reg.from after a stop. handover/slide_case.bend: Major moved young cells onto live older ones when Reg.from was behind Reg.old.

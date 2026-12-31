@@ -4,17 +4,19 @@ import Base
 import ./sim_spec.bend as SsQ
 import ../sim_ctor.bend as Me9
 import ./sim_val.bend as SvQ
-import ../sim_pt.bend as Sp
 import ../../../Flow/impl.bend as Fl
-import ../../../Native/impl.bend as Nt
-import ../rel.bend as Re
+import ../sim_pt.bend as Sp
 import ../sim_spec.bend as Ss
+import ../rel.bend as Re
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ./sim_atoms.bend as SaQ
 import ./sim_pt.bend as SpQ
 import ./sim_end.bend as SnQ
 import ./sim_test.bend as StQ
+import ./sim_two.bend as SwQ
+import ./sim_call.bend as ScQ
 import ./sim_op.bend as SoQ
 
 def some.word(+own9: Ow.Own, +v: Fl.Val, +w: Nt.Wd, +h: Ss.Here, term: Ss.T(Fl.Val.is_term(v)), holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w)) -> {Nt.Test.run(Nt.Test.none{}, w, w) == Some{False{}} : Maybe<&2, Bool>}:

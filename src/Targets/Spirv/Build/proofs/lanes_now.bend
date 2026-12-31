@@ -40,6 +40,8 @@ import ../../Link/proofs/frames.bend as Fr
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Runtime/proofs/lane_shown.bend as Lh
 import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
+import ./lanes_memory.bend as Em
+import ./lanes_holds.bend as Ho
 import ./lanes_state.bend as S
 import ./lanes_apart.bend as Ap
 import ./lanes_clean_code.bend as Cc
@@ -167,9 +169,17 @@ def Pages.said(+v: Mm.Buffers, +b: U32) -> Data:
 def Page.puts(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +b: U32) -> Data:
   Gc.Alt({Me.Read(w, 0, i) == Me.Read(v, 0, i) : Maybe<&2, U32>}, Gc.And({Me.Read(w, 0, i) == Me.Read(w, 0, 4) : Maybe<&2, U32>}, Pages.said(w, b)))
 
+# the lane asks for nothing, or for pages
+def Status.open(+v: Mm.Buffers) -> Data:
+  Gc.Alt(S.Control.is(v, 0, 0), S.Control.is(v, 0, 4))
+
+# The walk came to the buffers w, and the slice is v now. A question that no answer of pages settles is still open: after such an answer the state is another one (lanes_boots.bend)
+def Status.now(+w: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.Alt(S.Control.is(w, 0, 0), S.Words.both(6n, w, 0, 0n, v, 0, 0n))
+
 # what stays when the host answers, but for the first words of the machine. It was asked for nothing, or for pages: after the other questions the program is at no call (lanes_boots.bend)
 def Host.rest(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(Gc.Alt(S.Control.is(v, 0, 0), S.Control.is(v, 0, 4)), Gc.And(S.Words.both(3n, v, 0, 35n, w, 0, 35n), Gc.And(S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), Gc.And(Page.puts(v, w, 34, 1), Gc.And(Page.puts(v, w, 38, 2),
+  Gc.And(Status.open(v), Gc.And(S.Words.both(3n, v, 0, 35n, w, 0, 35n), Gc.And(S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), Gc.And(Page.puts(v, w, 34, 1), Gc.And(Page.puts(v, w, 38, 2),
     Gc.And(Longer(v, w, 1), Gc.And(Longer(v, w, 2), {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>})))))))
 
 # the host changed the words 0 to 5 of control, and the memory and the arrays may have got longer. The words 34 and 38 say how many pages they have: Owner.start of
@@ -179,7 +189,7 @@ def Host.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
 
 # In the middle of a walk a dispatch may end, and the host answers before the next one starts: the end writes the place of the machine too, into the words 6 to 10, and no turn reads them
 def Break.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(S.Words.both(23n, v, 0, 11n, w, 0, 11n), Host.rest(v, w, two))
+  Gc.And(S.Control.is(w, 0, 0), Gc.And(S.Words.both(23n, v, 0, 11n, w, 0, 11n), Host.rest(v, w, two)))
 
 # An instruction that only goes on, with a mark: the lane machine does the work of Rt.slide or Rt.scan there, more than one word in a turn
 def Marked(+vs: List<&2, U32>, +v: Mm.Buffers) -> Data:
@@ -190,8 +200,12 @@ def More.has(+more: List<&2, U32>, +i: U32, +x: U32) -> Data:
   {Me.At(U32, more, i, Ma.Vars.count()) == Some{x} : Maybe<&2, U32>}
 
 # such a turn, of ../../Machine/group.bend. It is one of Ma.Turn only at the end of the function
+# a turn of the machine. No question is open then
+def Turned(+vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
+  Gc.And(S.Control.is(v, 0, 0), {Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>})
+
 def Bulk(+two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
-  Hp.Ex(List<&2, U32>, xs => Hp.Ex(List<&2, U32>, ys => Gc.And(Marked(vs, v), Gc.And(Gc.And(More.has(xs, G.On(), 1), Gc.And(More.has(xs, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(More.has(xs, G.Goes(), 0), More.has(xs, G.Again(), 0)))),
+  Hp.Ex(List<&2, U32>, xs => Hp.Ex(List<&2, U32>, ys => Gc.And(Gc.And(S.Control.is(v, 0, 0), Marked(vs, v)), Gc.And(Gc.And(More.has(xs, G.On(), 1), Gc.And(More.has(xs, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(More.has(xs, G.Goes(), 0), More.has(xs, G.Again(), 0)))),
     Gc.And({List.length(&2, U32, ws) == List.length(&2, U32, vs) : Nat}, {Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, xs), v) == Some{Me.St{List.append(&2, U32, ws, ys), u}} : Maybe<&2, Me.St>})))))
 
 # j steps from vs and v to the machine d and the buffers w: turns, those with a mark, and answers of the host
@@ -200,7 +214,7 @@ def Steps.go(j: Nat, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +
     case 0n:
       Gc.And({w == v : Mm.Buffers}, S.Vars.cpu(vs, d))
     case 1n+k:
-      Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}, Steps.go(k, two, ws, u, d, w)))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(two, vs, v, ws, u), Steps.go(k, two, ws, u, d, w)))),
+      Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Turned(vs, v, ws, u), Steps.go(k, two, ws, u, d, w)))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(two, vs, v, ws, u), Steps.go(k, two, ws, u, d, w)))),
         Hp.Ex(Mm.Buffers, u => Gc.And(Break.puts(v, u, two), Steps.go(k, two, vs, u, d, w)))))
 
 def Steps(+j: Nat, +two: Nat, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers) -> Data:
@@ -247,7 +261,7 @@ def Walk.go(j: Nat, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w
     case 0n:
       Gc.And({hs == Nil{} : Halfs()}, Gc.And({w == v : Mm.Buffers}, S.Vars.cpu(vs, d)))
     case 1n+k:
-      Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(Halfs(), gs => Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>},
+      Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(Halfs(), gs => Gc.And(Turned(vs, v, ws, u),
         Gc.And({hs == List.append(&2, Half, Turn.half(ws, u), gs) : Halfs()}, Walk.go(k, two, ws, u, d, w, gs)))))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(two, vs, v, ws, u), Walk.go(k, two, ws, u, d, w, hs)))),
           Hp.Ex(Mm.Buffers, u => Gc.And(Break.puts(v, u, two), Walk.go(k, two, vs, u, d, w, hs)))))
 
@@ -303,12 +317,16 @@ def Call.word(c: Ss.Call, ws: List<&2, Nt.Wd>) -> Nt.Wd:
 def Pages.most() -> Nat:
   U32.to_nat(Gc.Pages.most())
 
+# the high halves of the registers that a stop or a new space writes in part: to and full
+def Highs.zero(+v: Mm.Buffers) -> Data:
+  Gc.And(S.Control.is(v, 23, 0), S.Control.is(v, 27, 0))
+
 def Call.at(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space) -> Data:
   match x cs:
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} S.Cells{+m, +shown, _, _}:
       Hp.Ex(Bool, bank => Hp.Ex(U32, at => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Gc.And({sp == 1 : U32}, Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, {alt == Gr.U(Fr.Alt(1n, top, bank)) : U32})),
         Gc.And(Lr.Place.at(n, Ss.Call.fn(c), at), Gc.And({pc == U32.inc(at) : U32},
-          Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(Gc.And({w == Call.word(c, ws) : Nt.Wd}, S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws)), Gc.And(Lw.Words(m, n, ms, v, 1, 0n), Gc.And(S.Space.at(n, v, s), Gc.And(S.Space.is_tight(s), Gc.And(S.Arrays.at(l, n, v, m, s), Ah.Flats(m, Pages.most())))))))))))))
+          Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(Gc.And({w == Call.word(c, ws) : Nt.Wd}, S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws)), Gc.And(Lw.Words(m, n, ms, v, 1, 0n), Gc.And(S.Space.at(n, v, s), Gc.And(Gc.And(S.Space.is_tight(s), Highs.zero(v)), Gc.And(S.Arrays.at(l, n, v, m, s), Ah.Flats(m, Pages.most())))))))))))))
 
 def Prog.calls(g: Prog, +l: Nat, +c: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space) -> Data:
   match g:
@@ -468,12 +486,20 @@ def Makes(+bs: S.Blocks(), +r: Nc.Beside, +fs: S.Frames(), +c: Ss.Call) -> Data:
   Gc.And(Comes.above(bs, S.Beside.go(r, fs), Ss.Call.step(bs, c), Nc.Beside.frames(r, fs)), Gc.And(On(S.Call.frames(c), Nc.Beside.frames(r, fs)),
     Hp.Ex(Fl.State, u => Gc.And(Comes.above(bs, S.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), {Ss.Tail.call(u) == Some{c} : Maybe<&2, Ss.Call>}))))
 
+# a helper reads 0 in place of the first words of the arrays, also at the end of its walk: it gives up when it would write one
+def Arrays.none(l: Nat, +w: Mm.Buffers) -> Data:
+  match l:
+    case 0n:
+      Unit
+    case 1n+_:
+      S.Words.zero(17n, w, 2)
+
 # As S.Lane.runs, with answers of the host, and with more memory for the first lane. t is what the turns since the call left, with the notes
 def Lane.goes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   match g:
     case Prog{_, +n, +y, +top, +two, +ms}:
       Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(Nat, j => Hp.Ex(Halfs(), hs => Hp.Ex(Nt.Wd, k =>
-        Gc.And(Gc.And(Scan.none(u, two), Call.at(n, ms, top, l, c, k, x, u, S.Cells.with(cs, m), s)), Gc.And(Walk(j, two, x, u, z, w, hs), Gc.And(S.Cpu.saved(z, v), Gc.And(Stay(Lane.others(l, y, cs), m, S.Cells.mem(cs)),
+        Gc.And(Gc.And(Scan.none(u, two), Call.at(n, ms, top, l, c, k, x, u, S.Cells.with(cs, m), s)), Gc.And(Walk(j, two, x, u, z, w, hs), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(Status.now(w, v), Arrays.none(l, w))), Gc.And(Stay(Lane.others(l, y, cs), m, S.Cells.mem(cs)),
           Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Halfs(), ys => Hp.Ex(Mm.Buffers, t => Gc.And(Noted.fine(xs, c, Entries.deep(es, S.Own.depth(own))), Gc.And(Halves.start(ys, hs), Gc.And({Notes.put(ys, Task.count(own, es, xs), s, w) == Some{t} : Maybe<&2, Mm.Buffers>},
             Gc.And(Gc.And(S.View.same(l, t, v, two), Scan.same(t, v, two)), Task.words(own, c, k, es, xs, ys, v, two, S.Cells.with(cs, m), s))))))))))))))))))))
 
@@ -558,11 +584,20 @@ def Own.place(own: Maybe<&2, S.Own>, +v: Mm.Buffers, +two: Nat) -> Data:
       Unit
 
 # the lane l has the task, and goes on with it
+# THE WAY BACK. The first lane went back to the checkpoint, the program is alone, and in j turns the lane comes to the start of the call c. The runtime first loads the words of the call, which
+# stand in the memory (Back.go of ../../Machine/group.bend, Back.fn of ../../../../Compiler/Runtime/lanes.bend): so this way is before the call, and no walk from the call leads to it
+def Lane.comes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
+  match g:
+    case Prog{_, +n, +y, +top, +two, +ms}:
+      Gc.And(Gc.And({l == 0n : Nat}, Gc.And({own == None{} : Maybe<&2, S.Own>}, {es == Nil{} : List<&2, S.Entry>})), Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k =>
+        Gc.And(Gc.And(S.Cpu.saved(x, v), Gc.And(S.View.same(0n, u, v, two), Gc.And(Scan.same(u, v, two), S.Control.is(u, 0, 0)))), Gc.And(Gc.And(Scan.none(u, two), Steps(j, two, x, u, z, w)),
+          Gc.And(Call.at(n, ms, top, 0n, c, k, z, w, cs, s), Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s)))))))))))
+
 def Task.goes(+g: Prog, +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, u: S.Task) -> Data:
   match u:
     case S.Task{+own, S.Hand.runs{+l}, S.Point.call{+c}, +es}:
       Gc.And(S.Records.at(es, cs), Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, Prog.two(g), v), Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), e), Gc.And(Gc.And(S.Link.is(v, Prog.two(g), 17, S.Doing(l, own)), Gc.And(Own.place(own, v, Prog.two(g)), Ready.of(v, Prog.two(g), own, es, said))),
-        Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Lane.goes(g, l, own, c, es, cs, s, v))))))))
+        Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Gc.Alt(Lane.goes(g, l, own, c, es, cs, s, v), Lane.comes(g, l, own, c, es, cs, s, v)))))))))
     case _:
       Empty
 
@@ -736,10 +771,21 @@ def Made.before(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
   Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), S.Yes(U32.is_lt(x, U32.inc(e)))))
 
 # The memory of the lane 1 + l in the epoch e: it has used its piece, or its piece is a note, or there is none for it. busy: whether it has a task, which says more then
+# the places of a lane are in its piece, and its memory ends where the piece does
+def Piece.has(x: Gc.Spot, +ps: List<&2, Gc.Spot>, +end: Nat) -> Data:
+  match x:
+    case Gc.Spot{+a, +n}:
+      Gc.And(Ap.Within(ps, a, Nat.add(n, a)), {end == Nat.add(n, a) : Nat})
+
+def Space.last(s: S.Space) -> Nat:
+  match s:
+    case S.Space{_, _, _, _, r, _}:
+      Gc.Regs.end(r)
+
 def Piece.now(+g: Prog, +e: U32, +l: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool) -> Data:
   match cs:
     case S.Cells{_, _, +notes, +ss}:
-      Gc.Alt(Gc.And(S.Link.is(v, Prog.two(g), G.At.made(), U32.inc(e)), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(ss, 1n+l) == Some{s} : Maybe<&2, S.Space>}, Gc.Alt(S.Yes(busy), Space.idle(Prog.nums(g), v, s))))),
+      Gc.Alt(Gc.And(S.Link.is(v, Prog.two(g), G.At.made(), U32.inc(e)), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(ss, 1n+l) == Some{s} : Maybe<&2, S.Space>}, Gc.And(Piece.has(Piece.spot(l, p, c), S.Space.spans(Prog.layout(g), s), Space.last(s)), Gc.Alt(S.Yes(busy), Space.idle(Prog.nums(g), v, s)))))),
         Gc.And(Made.before(v, Prog.two(g), e), Gc.And({S.Spaces.of(ss, 1n+l) == None{} : Maybe<&2, S.Space>},
           Gc.Alt(Gc.Le(1n+U32.to_nat(k), 1n+l), Notes.have(notes, Piece.spot(l, p, c))))))
 
@@ -756,7 +802,7 @@ def Lane.gone(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Sp
     Gc.And(Gc.Spots.has(notes, id, S.Record.words()), Gc.And(S.Yes(Bool.not(S.Nats.has(wants, id))), Gc.And(S.Yes(Bool.not(S.Nats.has(said, id))), Gc.And(S.Note.is(bs, id, 2, 0), S.Note.is(bs, id, 3, 0))))))))))
 
 def Lane.free(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +wants: List<&2, Nat>, +said: List<&2, Nat>) -> Data:
-  Gc.Alt(S.Link.is(v, two, 17, 0), Lane.gone(two, v, bs, notes, wants, said))
+  Gc.Alt(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))), Lane.gone(two, v, bs, notes, wants, said))
 
 # what the lane 1 + l has when it knows the epoch
 def Lane.has(+t: Turn, +g: Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
@@ -764,12 +810,16 @@ def Lane.has(+t: Turn, +g: Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said:
     Piece.now(g, e, l, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+l))))
 
 # the lanes from 1 to k. A lane with an older epoch forgets all in its next dispatch; none has a later one
+# a lane that is not the first one has no wrong jump behind it: its failure was seen in the dispatch in which it was
+def Status.right(+v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, x => Gc.And(S.Control.is(v, 0, x), {U32.is_eq(x, 6) == False{} : Bool}))
+
 def Lanes.now(k: Nat, +t: Turn, +g: Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32) -> Data:
   match k:
     case 0n:
       Unit
     case 1n++l:
-      Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 1n+l, Prog.two(g), v), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Made.before(v, Prog.two(g), e)),
+      Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, Prog.two(g), v), Status.right(v)), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Made.before(v, Prog.two(g), e)),
         Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), e), Lane.has(t, g, e, o, ts, said, cs, bs, v, p, n, c, l))))), Lanes.now(l, t, g, e, o, ts, said, cs, bs, p, n, c))
 
 # The boards
@@ -824,7 +874,7 @@ def Pieces.word(+m: U32, +p: U32, +k: U32, +c: U32) -> U32:
 
 # the bank b, after a dispatch of w lanes. How many they were counts only when somebody reads the board: at the start of a program nobody has said it
 def Firsts(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +w: Nat, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
-  Gc.And(S.Link.is(bs, two, U32.add(G.At.epochs(), b), e), Gc.And(Gc.Alt({U32.is_eq(m, G.Mode.many()) == False{} : Bool}, S.Link.is(bs, two, U32.add(G.At.width(), b), Gr.U(w))), S.Link.is(bs, two, U32.add(G.At.pieces(), b), Pieces.word(m, p, k, c))))
+  Gc.And(S.Link.is(bs, two, U32.add(G.At.epochs(), b), e), Gc.And(Gc.Alt(Gc.And({U32.is_eq(m, G.Mode.many()) == False{} : Bool}, Hp.Ex(U32, x => Gc.And(S.Link.is(bs, two, U32.add(G.At.width(), b), x), Gc.Le(U32.to_nat(x), w)))), S.Link.is(bs, two, U32.add(G.At.width(), b), Gr.U(w))), S.Link.is(bs, two, U32.add(G.At.pieces(), b), Pieces.word(m, p, k, c))))
 
 # which bank the lane l reads next, after the first o lanes of w: r when it had its turn, or when the first lane counted that it is away
 def Bank.next(+r: U32, +o: Nat, +w: Nat, +l: Nat) -> U32:
@@ -872,7 +922,7 @@ def Places.real(ps: List<&2, Gc.Spot>) -> Data:
     case Nil{}:
       Unit
     case Con{Gc.Spot{+a, +n}, rest}:
-      Gc.And(Gc.And(Gc.Le(4n, a), Gc.Le(1n, n)), Places.real(rest))
+      Gc.And(Gc.Le(4n, a), Places.real(rest))
 
 # all of them are in the memory of the module, whose words have two halves
 def Cells.real(+y: Rt.Layout, +bs: Mm.Buffers, c: S.Cells) -> Data:
@@ -943,6 +993,13 @@ def Call.goes(c: Ss.Call) -> Data:
     case _:
       Unit
 
+# n words of the call stand at the word a, inside the checkpoint. The bottom frame is as it was then, and there was no array
+def Check.sure(+y: Rt.Layout, h: Ss.Here, +m: List<&2, Nt.Wd>, +a: Nat, +n: Nat, +b: Nat) -> Data:
+  match h:
+    case Ss.Here{+k, _, _, _, _}:
+      Gc.And(Gc.And(Gc.Le(Rt.Layout.old(y), a), Gc.Le(Nat.add(n, a), b)),
+        Gc.And({Hp.Mem.words(2n, m, Rt.Bottom.frame()) == Hp.Mem.words(2n, k, Rt.Bottom.frame()) : List<&2, Nt.Wd>}, Ho.Flat.none(k)))
+
 def Check.at(g: Prog, +q: Ss.Fix, cs: S.Cells, +v: Mm.Buffers, ck: Maybe<&2, Ss.Call>, +b: Nat) -> Data:
   match g cs ck:
     case Prog{_, _, _, _, +two, _} _ None{}:
@@ -950,7 +1007,7 @@ def Check.at(g: Prog, +q: Ss.Fix, cs: S.Cells, +v: Mm.Buffers, ck: Maybe<&2, Ss.
     case Prog{_, +n, +y, _, +two, _} S.Cells{+m, +shown, _, _} Some{+c}:
       Hp.Ex(Ss.Here, h => Hp.Ex(Nat, a => Hp.Ex(U32, at => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Gc.And(S.Link.is(v, two, G.At.ground(), S.Bytes(b)), {U32.is_eq(S.Bytes(b), 0) == False{} : Bool}),
         Gc.And(S.Link.is(v, two, G.At.back(), S.Bytes(a)), Gc.And(S.Link.is(v, two, U32.inc(G.At.back()), at), Gc.And(Lr.Place.at(n, Ss.Call.fn(c), at), Gc.And({ws == Hp.Mem.words(List.length(&2, Nt.Wd, ws), m, a) : List<&2, Nt.Wd>},
-          Gc.And(Ss.Here.tight(q, h), Gc.And(Ss.Here.all(h, Ss.Call.trees(c), ws), Gc.And(Call.goes(c), Check.regs(y, two, h, v, m, b)))))))))))))
+          Gc.And(Ss.Here.tight(q, h), Gc.And(Ss.Here.all(h, Ss.Call.trees(c), ws), Gc.And(Call.goes(c), Gc.And(Check.regs(y, two, h, v, m, b), Check.sure(y, h, m, a, List.length(&2, Nt.Wd, ws), b))))))))))))))
 
 # the lanes have their nurseries and their old spaces from the word b on
 def Spaces.past(ss: List<&2, S.Lane>, +b: Nat) -> Data:
@@ -966,17 +1023,52 @@ def Hole.now(+v: Mm.Buffers, +two: Nat, +b: Nat, +m: U32, cs: S.Cells) -> Data:
     case S.Cells{_, +shown, +notes, +ss}:
       Hp.Ex(Nat, n => Gc.And(S.Link.is(v, two, G.At.hole(), S.Bytes(n)), Gc.Alt({n == 0n : Nat}, Gc.And({m == G.Mode.many() : U32}, Gc.And(Spaces.past(ss, Nat.add(n, b)), Hp.Spots.apart(List.append(&2, Gc.Spot, shown, notes), b, n))))))
 
-# with pieces there is a checkpoint. No lane writes before the word where the memory behind it starts
-def Check.kept(ck: Maybe<&2, Ss.Call>, +b: Nat, +m: U32, cs: S.Cells) -> Data:
+# the shown cells that end before the word b
+def Shown.low(ps: List<&2, Gc.Spot>, +b: Nat) -> List<&2, Gc.Spot>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Gc.Spot{+a, +n}, +rest}:
+      Bool.pick(List<&2, Gc.Spot>, Nat.is_le(Nat.add(n, a), b), Con{Gc.Spot{a, n}, Shown.low(rest, b)}, Shown.low(rest, b))
+
+# each shown cell is before the word b, or behind it
+def Shown.sides(ps: List<&2, Gc.Spot>, +b: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{+a, +n}, rest}:
+      Gc.And(Gc.Alt(Gc.Le(Nat.add(n, a), b), Gc.Le(b, a)), Shown.sides(rest, b))
+
+# with pieces there is a checkpoint. No lane writes before the word b where the memory behind it starts, and the shown cells
+# before it point only to such ones: so a stop may leave them where they are
+def Check.kept(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +m: U32, cs: S.Cells) -> Data:
   match ck cs:
     case None{} _:
       {U32.is_eq(m, G.Mode.many()) == False{} : Bool}
-    case Some{_} S.Cells{_, _, _, +ss}:
-      Spaces.past(ss, b)
+    case Some{_} S.Cells{+k, +shown, +notes, +ss}:
+      Gc.And(Gc.And(Spaces.past(ss, b), Hp.Spots.apart(List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)), Rt.Layout.old(y), Nat.sub(b, Rt.Layout.old(y)))), Gc.And(Shown.sides(shown, b), Lh.Closed(Shown.low(shown, b), Shown.low(shown, b), k)))
+
+def Nursery.words(+c: U32) -> Nat:
+  U32.to_nat(U32.shrn(G.Nursery(), U32.to_nat(c)))
+
+# where the nursery of the first lane is when there are no pieces. b: the end of the checkpoint, c: the class
+def Rested(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +c: U32, s: S.Space) -> Data:
+  match ck s:
+    case None{} S.Space{+start, +lim, _, _, _, _}:
+      Gc.And({start == Rt.Layout.start(y) : Nat}, {lim == Rt.Layout.lim(y) : Nat})
+    case Some{_} S.Space{+start, +lim, _, _, _, _}:
+      Gc.And({start == b : Nat}, Gc.Le(Nat.add(Nursery.words(c), b), Nat.add(Rt.Layout.spare(y), lim)))
+
+def Root.rests(ss: List<&2, S.Lane>, +y: Rt.Layout, +two: Nat, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>, +b: Nat) -> Data:
+  match ss:
+    case Con{S.Lane{_, s}, _}:
+      Gc.Alt({m == G.Mode.many() : U32}, Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), Rested(y, ck, b, c, s))))
+    case Nil{}:
+      Unit
 
 # the checkpoint while the lanes work, and no stop is the last one of the turn
 def Check.now(+g: Prog, +q: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>) -> Data:
-  Hp.Ex(Nat, b => Gc.And(Check.at(g, q, cs, v, ck, b), Gc.And(Check.kept(ck, b, m, cs), Gc.And(Hole.now(v, Prog.two(g), b, m, cs), S.Link.is(v, Prog.two(g), G.At.last(), 0)))))
+  Hp.Ex(Nat, b => Gc.And(Check.at(g, q, cs, v, ck, b), Gc.And(Check.kept(Prog.layout(g), ck, b, m, cs), Gc.And(Hole.now(v, Prog.two(g), b, m, cs), Gc.And(S.Link.is(v, Prog.two(g), G.At.last(), 0), Root.rests(Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, m, ck, b))))))
 
 # the memory of each lane has whole pages, as many as the runtime starts with, or more
 def Spaces.pages(ss: List<&2, S.Lane>, +y: Rt.Layout) -> Data:
@@ -986,15 +1078,23 @@ def Spaces.pages(ss: List<&2, S.Lane>, +y: Rt.Layout) -> Data:
     case Con{S.Lane{_, S.Space{_, _, _, _, +r, _}}, rest}:
       Gc.And(Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, Pages.most())))), Spaces.pages(rest, y))
 
+# the first lane watches its frames before the first nursery of one lane. Without a checkpoint its registers have the limit of the turn (lanes_memory.bend)
+def Root.limits(ss: List<&2, S.Lane>, +y: Rt.Layout, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>) -> Data:
+  match ss:
+    case Con{S.Lane{_, S.Space{_, _, +base, _, +r, _}}, _}:
+      Gc.And({base == Rt.Layout.start(y) : Nat}, Em.First(q, ck, r))
+    case Nil{}:
+      Unit
+
 # the memory behind the checkpoint and before it
 def Memory.now(+g: Prog, +q: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>) -> Data:
-  Gc.And(Check.now(g, q, cs, v, m, ck), Spaces.pages(Cells.lanes(cs), Prog.layout(g)))
+  Gc.And(Check.now(g, q, cs, v, m, ck), Gc.And(Spaces.pages(Cells.lanes(cs), Prog.layout(g)), Root.limits(Cells.lanes(cs), Prog.layout(g), q, ck)))
 
-# At the last call of the turn the mode is none: the jump to the bottom frame ends the mode off, and with a checkpoint it stops the lanes
+# At the last call of the turn the mode is none, or new when the first lane came to no frame since this machine runs: the jump to the bottom frame ends the mode off, and with a checkpoint it stops the lanes
 def Done.task(t: S.Task, +m: U32) -> Data:
   match t:
     case S.Task{_, _, S.Point.call{Ss.Call.done{_}}, _}:
-      {m == G.Mode.none() : U32}
+      Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32})
     case _:
       Unit
 
@@ -1072,7 +1172,7 @@ def Halted.at(g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, x: S.Cp
 
 # the first lane in a stop of the program at the call c, on its slice v
 def Halts.at(+g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
-  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u)), Gc.And(Steps(j, Prog.two(g), x, u, z, w), Gc.And(S.Cpu.saved(z, v), Gc.And(S.View.same(0n, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g)))))))))))
+  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u)), Gc.And(Steps(j, Prog.two(g), x, u, z, w), Gc.And(Gc.And(S.Cpu.saved(z, v), Status.now(w, v)), Gc.And(S.View.same(0n, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g)))))))))))
 
 # the program alone, at the call c
 def Alone(c: Ss.Call, ck: Maybe<&2, Ss.Call>) -> S.All:
@@ -1196,7 +1296,7 @@ def Question.now(+bs: Mm.Buffers, +two: Nat) -> Data:
     Gc.And(Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))),
       Gc.Alt(Gc.And({s == 4 : U32}, Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, {U32.is_eq(p, 2) == False{} : Bool}), Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {p == 2 : U32}))))),
         Gc.And({s == 4 : U32}, Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
-      Gc.And(Gc.Alt({s == 0 : U32}, S.Control.is(bs, 5, 0)), Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt({s == 5 : U32}, Gc.And({m == G.Mode.none() : U32}, S.Link.is(bs, two, 20, 0)))))))))))))
+      Gc.And(Gc.Alt({s == 0 : U32}, S.Control.is(bs, 5, 0)), Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt({s == 5 : U32}, Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0)))))))))))))
 
 def Within(+t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Gc.And(Gc.Alt(Mid.on(t, o, w0, a, bs), Gc.Alt(Mid.off(t, o, w0, a, bs), Mid.stop(t, o, w0, a, bs))), Said.first(o, Question.now(bs, Turn.two(t))))

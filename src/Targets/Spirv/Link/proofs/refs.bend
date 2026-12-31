@@ -182,28 +182,27 @@ def raw.nil.in(+n: Re.Nums, +m2: Mm.Buffers, +b: U32, +i: Nat, h: K.P2(W.In(m2, 
   (in0, in1) = h
   has.raw.nil(n, m2, b, i, in0, in1)
 
-def words.put.set.go(ws: List<&2, Nt.Wd>, k: Nat, +m: Mm.Buffers, +b: U32, +q: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +w: Nt.Wd, +i: Nat,
+def words.put.set.go(ws: List<&2, Nt.Wd>, k: Nat, +m: Mm.Buffers, +b: U32, +e: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +w: Nt.Wd, +i: Nat,
   +p: W.Put(m, b, St.At(Nat.add(k, i)), l0, h0, m2),
-  +sz: {W.Size(m2, b) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
-  +fq: {N.fits(Nms.n16(), q) == True{} : Bool},
-  +f31q: {N.fits(Nms.n31(), Q.times2(13n, q)) == True{} : Bool},
+  +sp: Fr.Space(m2, b, e),
+  +fe: {N.fits(Nms.n31(), e) == True{} : Bool},
   +hfk: {N.fits(Nms.n31(), Nat.add(k, i)) == True{} : Bool},
-  +hki: Li.Le(1n+Nat.add(k, i), Q.times2(13n, q)),
+  +hki: Li.Le(1n+Nat.add(k, i), e),
   +hf: {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(ws), i)) == True{} : Bool},
   hr: Re.Is(n, w, l0, h0), h: St.Words(ws, n, m, b, i)) -> St.Words(Nt.Wds.set(ws, k, w), n, m2, b, i):
   match ws k h:
     case Nil{} 0n _:
       ((l0, (h0, (hr, W.puts.there(m, b, St.At(i), l0, h0, m2, St.at.ne.next(i, hfk), p)))), Unit{})
     case Nil{} 1n++j _:
-      +hi_lt = Li.le([i, j, Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hki, Unit{}), {==})
+      +hi_lt = Li.le([i, j, e], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hki, Unit{}), {==})
       +ek = K.add.succ(j, i)
-      (raw.nil.in(n, m2, b, i, buf.in.slot(m2, b, q, i, sz, fq, hi_lt)),
-       words.put.set.go(Nil{}, j, m, b, q, l0, h0, m2, n, w, 1n+i,
+      (raw.nil.in(n, m2, b, i, Fr.space.in(m2, b, e, i, sp, hi_lt)),
+       words.put.set.go(Nil{}, j, m, b, e, l0, h0, m2, n, w, 1n+i,
          (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : W.Put(m, b, St.At(_), l0, h0, m2); p),
-         sz, fq, f31q,
+         sp, fe,
          (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : {N.fits(Nms.n31(), _) == True{} : Bool}; hfk),
-         (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : Li.Le(1n+_, Q.times2(13n, q)); hki),
-         N.fits.le(Nms.n31(), 1n+i, Q.times2(13n, q), hi_lt, f31q), hr, Unit{}))
+         (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : Li.Le(1n+_, e); hki),
+         N.fits.le(Nms.n31(), 1n+i, e, hi_lt, fe), hr, Unit{}))
     case Con{_, +rest} 0n Tuple{_, more}:
       +hf2 = {(%Equal.sym(Nat, Nat.add(Nv.Wds.length(rest), 1n+i), 1n+Nat.add(Nv.Wds.length(rest), i), K.add.succ(Nv.Wds.length(rest), i)) : {N.fits(Nms.n31(), _) == True{} : Bool}; hf) : {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(rest), 1n+i)) == True{} : Bool}}
       ((l0, (h0, (hr, W.puts.there(m, b, St.At(i), l0, h0, m2, St.at.ne.next(i, hfk), p)))),
@@ -214,12 +213,23 @@ def words.put.set.go(ws: List<&2, Nt.Wd>, k: Nat, +m: Mm.Buffers, +b: U32, +q: N
       +ek = K.add.succ(j, i)
       +hf2 = {(%Equal.sym(Nat, Nat.add(Nv.Wds.length(rest), 1n+i), 1n+Nat.add(Nv.Wds.length(rest), i), K.add.succ(Nv.Wds.length(rest), i)) : {N.fits(Nms.n31(), _) == True{} : Bool}; hf) : {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(rest), 1n+i)) == True{} : Bool}}
       (St.word.put.at(m, b, 1n+Nat.add(j, i), l0, h0, m2, n, v, i, p, hfk, hi, hne, x),
-       words.put.set.go(rest, j, m, b, q, l0, h0, m2, n, w, 1n+i,
+       words.put.set.go(rest, j, m, b, e, l0, h0, m2, n, w, 1n+i,
          (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : W.Put(m, b, St.At(_), l0, h0, m2); p),
-         sz, fq, f31q,
+         sp, fe,
          (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : {N.fits(Nms.n31(), _) == True{} : Bool}; hfk),
-         (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : Li.Le(1n+_, Q.times2(13n, q)); hki),
+         (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : Li.Le(1n+_, e); hki),
          hf2, hr, more))
+
+# The same with a space of e slots
+def words.put.space(ws: List<&2, Nt.Wd>, +k: Nat, +m: Mm.Buffers, +b: U32, +e: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +w: Nt.Wd, +i: Nat,
+  +p: W.Put(m, b, St.At(Nat.add(k, i)), l0, h0, m2),
+  +sp: Fr.Space(m2, b, e),
+  +hki: Li.Le(1n+Nat.add(k, i), e),
+  +hf: {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(ws), i)) == True{} : Bool},
+  hr: Re.Is(n, w, l0, h0), h: St.Words(ws, n, m, b, i)) -> St.Words(Nt.Wds.set(ws, k, w), n, m2, b, i):
+  +fe = Fr.space.fits(m2, b, e, sp)
+  +hfk = N.fits.le(Nms.n31(), Nat.add(k, i), e, Li.le([Nat.add(k, i), e], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hki, Unit{}), {==}), fe)
+  words.put.set.go(ws, k, m, b, e, l0, h0, m2, n, w, i, p, sp, fe, hfk, hki, hf, hr, h)
 
 # LAW: writing (l0, h0) at At(k + i) updates St.Words(ws, ..., i) to St.Words(Nt.Wds.set(ws, k, w), ..., i)
 # Works for BOTH k < len(ws) (overwrite) and k >= len(ws) (pads with Wd.raw{Nil{}} using buffer size q pages).
@@ -230,7 +240,5 @@ def words.put.set(ws: List<&2, Nt.Wd>, +k: Nat, +m: Mm.Buffers, +b: U32, +q: Nat
   +hki: Li.Le(1n+Nat.add(k, i), Q.times2(13n, q)),
   +hf: {N.fits(Nms.n31(), Nat.add(Nv.Wds.length(ws), i)) == True{} : Bool},
   hr: Re.Is(n, w, l0, h0), h: St.Words(ws, n, m, b, i)) -> St.Words(Nt.Wds.set(ws, k, w), n, m2, b, i):
-  +f29q = Dou.fits.times2(13n, Nms.n16(), q, fq)
-  +f31q = {N.fits.more(Nms.n29(), 2n, Q.times2(13n, q), f29q) : {N.fits(Nms.n31(), Q.times2(13n, q)) == True{} : Bool}}
-  +hfk = N.fits.le(Nms.n31(), Nat.add(k, i), Q.times2(13n, q), Li.le([Nat.add(k, i), Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hki, Unit{}), {==}), f31q)
-  words.put.set.go(ws, k, m, b, q, l0, h0, m2, n, w, i, p, sz, fq, f31q, hfk, hki, hf, hr, h)
+  +e = Q.times2(13n, q)
+  words.put.space(ws, k, m, b, e, l0, h0, m2, n, w, i, p, Fr.space.pages(m2, b, e, q, sz, fq, K.le.refl(e)), hki, hf, hr, h)
