@@ -7,6 +7,20 @@ COMMON
   handover/tools/ask2.sh NAME judges the small book of one file in about a minute. The whole book decides; do it when a task is done, with your files imported in src/main.bend.
   state.bend at this commit is through preflight; its check by the solver was still running when this was written.
 
+STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of handover/tools/ask2.sh have no refused def)
+  1 joined_call.bend   the_program_comes_to_the_call: New comes from the call c, in any i steps, to an end u of a block that calls d
+                       -> the raw blocks are wrong from c, or J.To: they come to an end of a block that calls d, and then to Call.step(Raw, d).
+  4 role_call.bend     a_block_goes_the_same: the same for a main at Now n with the rows rs. The new rows are Rows.push(js, rs0), js the pushed frames.
+                       the_source_does_it_too: for any two lists of frames below, both empty or none (for a helper).
+                       block.above makes the premise Above from the Path of law block.
+  2 push_place.bend    a_frame_is_a_place, a_frame_of_a_call_is_a_place; run.to: Run.at holds again after each block.
+    cut_place.bend     a_cut_is_a_place: the same with Cuts.has in place of "the frame is of a def". It is the second part of Held.fine.
+  How: Seg of Select/proofs/join_run.bend and Recode/proofs/run.bend has one more part, Meet of Select/proofs/join_tail.bend. This is proven code: it needs the review sweep.
+  STILL OWED for these laws, not proven:
+    Has(New(q), Fix.bs(x)) of role_call.bend: the role has each block of New(q) under its name, with the stubs between (part of lemma 5).
+    Tail.call(u) == Some{d} for the calls eval, apply and call: law block gives it, Round.next and Round.pass of sim_round.bend do not.
+    A value that goes to a frame with an offer (Now.start is None): the hook, lemma 13.
+
 THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.
 The relation of states is Bend text: src/Targets/shared/roles/proofs/state.bend (Main.runs, Work.runs, Main.rests, Work.rests, Main.state, Work.state; Cell, Cell.drive, Cell.read).
 The slots: talk_held.bend (Main.has, Worker.has), with the lemmas of talk_slots.bend.
