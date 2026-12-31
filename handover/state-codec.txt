@@ -1,0 +1,1822 @@
+STATE OF THE TRACK CODEC (branch wip/codec, last commit b6a09361)
+================================================================
+Paths are relative to the repo. P = src/Targets/shared/roles/proofs. <WT> = the root of the worktree, <S> = a scratch folder.
+Older notes, still true: .cache/merge/roles-codec.txt and its folder.
+
+TASK (decision of the coordinator, no new premise on any of the four laws)
+Prove in this order, one commit each: block.write, block.writes, then block.read, block.reads (statements: P/block_open.bend).
+When a law is proven: move it out of block_open.bend into a spec file, and in a commit of its own import its proof into
+src/main.bend, with the number of defs that you expect it to add. Never import an *_open file there. Do not run the whole book.
+block.read: when a value body is found where the premise "o" (the code for an offer) IS reached, stop and report it.
+block.reads: when "the search always finds a known number" is false, stop with the counterexample.
+Report in under 20 lines when block.write and block.writes are proven, or when blocked.
+Machine rule of the old machine: every check through heavy.sh, in the background; a run with no verdict line is no verdict.
+
+DONE
+- 078213a2 merge of 10596083. d08ea21b: Entry.child / Entry.offer (tags 17, 15) and Label.all (an empty table has a function, too);
+  valid_block repaired. The only flag of 2 or more on the writer's stack comes from Fun.offer in roles/main.bend (Bl.Entry.offer);
+  Bl.Entry.child is defined, but nothing uses it yet. No third one.
+- 0251b19e: the count n of S.Entry.offer is now a Word(24n), because a word of a row has 24 bits for it. Entry.at says
+  num{17 + 256 * n}. This is a small change of the TYPE that the coordinator decided on (it had n: Nat): tell the coordinator.
+Checked alone in the scratch copy (see CHECK). Counts are "N of N defs":
+  P/block_spec.bend   7148   the types above
+  P/block_items.bend  7175   It.new{entry} / It.old{value}, Top, At, at.keep (a write outside the stack leaves it), Free, write.keeps, write.below
+  P/block_leaf.bend   7504   run(1+q, next) == run(q, next) after one word: nil rfl opq hole u32 nat lab ctor (no field);
+                             lab.no ctor.no fun.no exp.no odd.no arr.no fun.cell.no exp.cell.no (give none)
+Proven before the merge, their counts were NOT run again after it or after d08ea21b / 0251b19e. (block_leaf imports block_put and block_step,
+block_step imports block_row: these three were checked again with it.)
+  P/block_row.bend 6421, block_mean.bend 7312 (FACT body.is), block_put.bend 6590, block_step.bend 7447 (FACT leaf),
+  block_label.bend 7157 (FACT found: Code.label gives Named), block_name.bend 7158 (FACT found: Code.name)
+  valid_block.bend: 3595, after d08ea21b, before 0251b19e (which it does not use)
+None of these files is imported in src/main.bend. No review sweep was made. The whole book was not run.
+
+RANDOM RUNS OF THE WRITER (statement of block.write + block.writes, exact step bound, the 24-bit form)
+Seeds 61 62 63 65 66 67 68 passed. Seed 64 (size 40, 150 cases) has NO verdict: stopped two times. Run it again first:
+  SEEDS=64 bash manyx.sh
+Not generated: flat arrays (Wd.arr). Reader runs: all passed, before the entry type changed (its statement did not change).
+
+OPEN, AND THE EXACT NEXT STEP
+1. P/block_sense.bend is UNFINISHED (commit b6a09361). Last whole check: 7377 of 7388. The 11 refused were all && taken as right
+   grouped; it groups to the LEFT: a && b && c is (a && b) && c. The committed text has this fixed, but was not checked. Check it.
+   It has: Flds x (values in the cell of x), tree.is (Tree.of x == cell{Shape x, Dat x, Trees(Flds x)}), flds.good,
+   op.is (the own words of x after those of its fields mean x), all for a good x with a cell.
+   Add to it (or to a next file):
+   - words: Val.words(sent x, False) == Own x + the sum over Flds x; Own = 3 for a list whose tail has no cell, else 1; each value >= 1
+   - goes: Val.goes(x, ks) gives Val.goes of each of Flds x, and Key.is(x, ks) (block_items)
+   - Len(Flds x) between 1 and 15; Trees at i == Tree.of of the field i
+   - scalars: Push(cell of the leaf) == Item.push(val{sent x}); word n: U32 tag for n <= 32 (33 cases by script, back of
+     Shared/proofs/sized.bend); nat: to_nat(from_nat i) == i from fits; ctor count: tag 6, count n for n < 16 (16 cases)
+   - Labels: from Ns.Names.fine and Named: none (then the label is not in ks), or u32{v} with Labels.find(all, v) == Some{k}.
+     Name.is_eq true gives ==: Compiler/Prims/proofs/kit.bend name.eq. Empty table: Label.all's one function gives none (small lemma)
+2. Steps still missing next to block_leaf: a Word of n bits (Bl.Words.put: induction on m from 32 down, then n = 32 apart),
+   Entry.child and Entry.offer (last branch of Fun.next: hi = u32_of_num(flag - 2)).
+3. block_cell.bend: Fields.first (Exp.last; none when n < extra words), the loop Fun.push (load a field, store it with flag 0),
+   Fun.last (pair, list with 1 or 3 words, constructor). A load by adr{i+a} at 0 and by ptr{a} at i are the same Mem.load.if.
+   Fields come from Ah.load (Runtime/proofs/arr_hold.bend); a constructor cell can be a flat array (Ah.open: Flat gives none).
+4. block_write.bend: one recursion for both laws.
+   State: items is, row cs, memory m, n. Everything is held in the memory of now, and moved over one write by write.keeps.
+   u: Bool (True for block.writes); Mean(is, Runs(cs, Start)) == Entries.read(es, Start), fixed.
+   Space: Words(is) + n + len cs <= K, K + a <= z; Words: new 1, old Own x; the stack ends at Top(is, z) < z + 2K.
+   Need(is) <= Words(is) + n when u is True. Need: new = Val.words(sent x), old = Own x.
+   Steps: 4 for a new item, 2 for an old one, 5n, and 4 + count(ns) at the end <= q. Recurse on a bound B with q <= B, because
+   the loop Fun.push uses f+1 steps at once. Cell: 1 + (f+1); extra >= f makes 5 * extra pay for it.
+   New n = n - extra; extra = 4 for a list whose tail has no cell, else the number of fields.
+   End: result num{8 * len cs}, By.words(Row cs, m, a), Me.body.is. Plain cs (no tag 16) is needed there: all tags are not 16.
+5. Then the reader: induct on the words of the row; the stack of the law (B.Got) against the words of the stack in memory, each
+   held by its tree; new cells by Ah.cell; at most one new word for each word of the row; names by block_name found.
+
+CHECK (one file)
+In the real tree a check of one file ends with "no term was found for the type of run_start:main.fine~memory": it has open laws of other
+tracks. So copy src, tools, package.json (and bin, bend, node_modules, tsconfig.json) to a scratch folder and cut there every law of
+Targets/Pair/partner.bend, Compiler/Flow/spec.bend and Compiler/Native/calls.bend (copy2.sh), then check there (chk2.sh). Say so in the
+commit. Run copy2.sh again whenever src outside P changes.
+
+TRICKS
+- No match and no (a, b) = e on something that is computed or bound with +x = ..: only on a parameter. Use L.fst / L.snd, or a helper def.
+- Matches come before every local binding and before every % rewrite, in the order of the parameters.
+- Keywords cannot be names: "is" as a parameter, "Kind" as a def (the parser says "expected a name (got a keyword)").
+- A constructor bound with + needs a type: +v = {X{..} : T}. "case _" does not open a value: write out all constructors (by script).
+- %e : motive; proof with e: a == b: the goal is motive(b), the proof has motive(a).
+- Le(2n, 2n+t) is not {==} for an abstract t: K.le.of_zero(t).
+- Arguments that are used more than once need +. "the live check does not hold": an erased (-) argument is used.
+- Do.fun.run with res := the later run, and {==} at the end, turns one step into an equality of two runs.
+
+HELPER SCRIPTS (full text, with <WT> and <S> for the two folders)
+g_*.py write P/block_items.bend, block_leaf.bend, block_sense.bend. Their text is long and each output is committed; after the
+move you can edit the .bend files by hand. They follow last.
+
+######## copy2.sh
+W=<WT>; C=<S>/copy2
+rm -rf "${C:?}"/src; cp -r $W/src $W/tools $W/package.json $C/; for x in bin bend node_modules tsconfig.json; do [ -e $W/$x ] && [ ! -e $C/$x ] && cp -rL $W/$x $C/; done
+python3 - $C/src <<'PY'
+import sys,re
+for f in ['Targets/Pair/partner.bend','Compiler/Flow/spec.bend','Compiler/Native/calls.bend']:
+    p=sys.argv[1]+'/'+f; s=open(p).read()
+    s=re.sub(r'(?m)^law \S+:\n(?:(?:  .*)?\n)+','',s); open(p,'w').write(s)
+PY
+diff -r $W/src $C/src
+######## end of copy2.sh
+
+######## chk2.sh
+# chk.sh FILE [CUT]: check roles/proofs/FILE (cut before CUT) in the scratch copy. DROP=1: without the spec of block.valid
+C=<S>/copy2; W=<WT>; P=src/Targets/shared/roles/proofs
+rm -rf "${C:?}"/"${P:?}"; cp -r $W/$P $C/$P; cd $C
+f=$P/$1
+if [ -n "$2" ]; then python3 - $f "$2" <<'PY'
+import sys
+s=open(sys.argv[1]).read(); open(sys.argv[1].replace('.bend','_zc.bend'),'w').write(s[:s.index(sys.argv[2])])
+PY
+f=${f%.bend}_zc.bend; fi
+[ -n "$DROP" ] && sed -i "/$DROP/d" $f
+bash <S>/heavy.sh timeout ${T:-600} bun tools/check.ts $f 2>&1 | sed 's/_2e_._2f_.._2f_src_2f_Targets_2f_shared_2f_roles_2f_proofs_2f_//g'
+######## end of chk2.sh
+
+######## cm.sh
+# cm.sh SUBJECT [BODY]
+cd <WT> && git add src && git commit -q -m "$1" ${2:+-m "$2"} -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01S71dGnb7wLqhSNeKLYLu2m" && git log --oneline -1
+######## end of cm.sh
+
+######## heavy.sh
+#!/bin/bash
+# heavy.sh CMD.. : runs CMD when one of two places is free, and not while the whole book is judged
+S=<S>
+while :; do
+  while [ -e $S/whole.flag ] && kill -0 $(cat $S/whole.flag) 2>/dev/null; do sleep 2; done
+  for n in 1 2 3; do
+    exec 9>$S/heavy.$n.lock
+    if flock -n 9; then
+      if [ -e $S/whole.flag ] && kill -0 $(cat $S/whole.flag) 2>/dev/null; then flock -u 9; break; fi
+      echo "[place $n]" >&2; "$@"; exit $?
+    fi
+  done
+  sleep 1
+done
+######## end of heavy.sh
+
+######## rtry.sh
+# rtry.sh BASE: as try.sh, with BASE.bend; SHOW=1 shows the types
+S=<S>; C=$S/codec-copy; P=$C/src/Targets/shared/roles/proofs; cd $C
+cp $S/$1.bend $P/zr.bend; i=0
+while IFS= read -r l; do [ -z "$l" ] && continue; i=$((i+1)); printf '\ndef test%s() -> %s:\n  {==}\n' "$i" "$l" >> $P/zr.bend; done
+bun tools/bend-synth/preflight.ts $P/zr.bend | grep -v "PREFLIGHT OK"
+bash <S>/heavy.sh timeout ${T:-600} bun tools/check.ts $P/zr.bend 2>&1 | sed 's/_2e_._2f_.._2f_src_2f_Targets_2f_shared_2f_roles_2f_proofs_2f_//g'; rm -f $P/zr.bend
+######## end of rtry.sh
+
+######## manyx.sh
+cd <S>
+for sd in ${SEEDS:-61 62 63 64 65 66 67 68}; do b=8; n=350; [ $((sd%4)) = 3 ] && b=20 && n=250; [ $((sd%4)) = 0 ] && b=40 && n=150
+python3 gen2.py $n $sd $b > gx.txt; echo "== writer size $b seed $sd cases $n"; T=1500 bash rtry.sh rand_x < gx.txt | grep -v "with 1 files"; done
+echo END
+######## end of manyx.sh
+
+######## gen2.py
+import sys,random
+N,seed,big=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3])
+R=random.Random(seed)
+# each gives (text, words as a value; for a list the words of what the row has)
+BAD=0
+def leaf():
+  bad=BAD and R.randrange(6)==0
+  k=R.randrange(16 if bad else 11); x=R.randrange(256)
+  return [f"u({R.randrange(2**32)})",f"Fl.Val.nat{{{R.randrange(5000)}n}}","Fl.Val.lab{Nt.Name.succ()}","Fl.Val.lab{Nt.Name.zero()}","Fl.Val.rfl{}","Fl.Val.opq{}","s(n())","z(n())",f"k({x})","w0()",f"w32({x})" if x%2 else f"w31({x})",
+   "Fl.Val.odd{Nt.Name.succ()}","Fl.Val.fun{Nt.Fn.rt{3n}, n()}","Fl.Val.exp{Nt.Fn.rt{3n}, c(u(4), n())}","Fl.Val.lab{[Sd.Byte.from_u32(7)]}","Fl.Val.ctor{Fl.Name.leaf(), c(u(5), n())}"][k]
+def term(b):
+  if b<=1: return leaf(),1
+  k=R.randrange(5)
+  if k<2 and b>=3:
+    x,i=term(R.randint(1,b-2)); y,j=term(b-1-i); return f"t{['','1','2'][R.randrange(3)]}({x}, {y})",1+i+j
+  if k==2: f=min(b-1,15)
+  else: f=R.randint(1,min(b-1,4))
+  xs=[];tot=0;left=b-1
+  for q in range(f):
+    m=left-(f-1-q); x,i=term(m if q==f-1 else R.randint(1,m)); xs.append(x);tot+=i;left-=i
+  r="n()"
+  for x in reversed(xs): r=f"c({x}, {r})"
+  return f"{R.choice('sz')}({r})",1+tot
+def val(b):
+  k=R.randrange(6)
+  if k==0: return "n()",1
+  if k<4: return term(b)
+  m=R.randint(1,max(1,b//2)); xs=[];tot=0
+  for _ in range(m):
+    x,i=term(R.randint(1,max(1,2*b//m//2))); xs.append(x);tot+=i
+  end=R.randrange(2)
+  if end: r="n()"
+  else:
+    r,i=term(R.randint(1,3)); xs.append(r);tot+=i
+  for x in reversed(xs if end else xs[:-1]): r=f"c({x}, {r})"
+  return r,(tot if len(xs)==1 else tot+1+len(xs))
+def word(m):
+  if R.randrange(2): return f"S.Entry.child{{{R.choice([0,1,1,2,2**32-1])}}}"
+  return f"S.Entry.offer{{{R.choice([5,5,5,2**32-1,6])}, Sd.Word.from_nat(24n, {R.choice([m,m,m,m,max(0,m-1),m+1,33])}n)}}"
+cases=[]
+for i in range(N):
+  c=R.choice([1,1,1,2,3,5]); es=[];tot=0; BAD=R.randrange(4)==0; q=R.choice([0,0,1,2,2])
+  for _ in range(c):
+    e=R.randrange(8)
+    if e==0 and c>1: es.append("S.Entry.hole{}");tot+=1
+    elif e==1: es.append(word(len(es)));tot+=1
+    else:
+      x,j=val(R.randint(1,big)); es.append(f"V({x})");tot+=j
+  n=max(0,tot-c)+R.choice([0,0,0,0,-1,-1,-2,1,5]); n=max(0,n)
+  cases.append(f"Case{{{q}n, [{', '.join(es)}], {n}n}}")
+g=10
+for i in range(0,N,g):
+  l="["+", ".join(cases[i:i+g])+"]"
+  print(f"{{runs({l}) == dues({l}) : List<&2, Seen>}}")
+######## end of gen2.py
+
+######## rand_x.bend
+import Base
+import ../../../../Shared/shared.bend as Sd
+import ../../../../Book/impl.bend as Bk
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
+import ../../../Pair/body.bend as B
+import ../../label.bend as Lb
+import ../names.bend as Nm
+import ../../../../Compiler/Names/impl.bend as Nmm
+import ../block.bend as Bl
+import ./block_spec.bend as S
+import ./names_spec.bend as Ns
+
+def ks(q: Nat) -> List<&2, Nm.Name()>:
+  match q:
+    case 0n: [Nt.Name.succ(), Nt.Name.zero()]
+    case 1n: Nil{}
+    case _: [[Sd.Byte.from_u32(1)], [Sd.Byte.from_u32(2)], [Sd.Byte.from_u32(3)], [Sd.Byte.from_u32(4)], [Sd.Byte.from_u32(5)], [Sd.Byte.from_u32(6)], [Sd.Byte.from_u32(7)], [Sd.Byte.from_u32(8)], [Sd.Byte.from_u32(9)], [Sd.Byte.from_u32(10)], [Sd.Byte.from_u32(11)], [Sd.Byte.from_u32(12)], [Sd.Byte.from_u32(13)], [Sd.Byte.from_u32(14)], [Sd.Byte.from_u32(15)], [Sd.Byte.from_u32(16)], [Sd.Byte.from_u32(17)], [Sd.Byte.from_u32(18)], [Sd.Byte.from_u32(19)], [Sd.Byte.from_u32(20)], [Sd.Byte.from_u32(21)], [Sd.Byte.from_u32(22)], [Sd.Byte.from_u32(23)], [Sd.Byte.from_u32(24)], [Sd.Byte.from_u32(25)], [Sd.Byte.from_u32(26)], [Sd.Byte.from_u32(27)], [Sd.Byte.from_u32(28)], [Sd.Byte.from_u32(29)], [Sd.Byte.from_u32(30)], [Sd.Byte.from_u32(31)], [Sd.Byte.from_u32(32)], [Sd.Byte.from_u32(33)], Nt.Name.succ(), Nt.Name.zero()]
+
+def ns(+q: Nat) -> Nm.Names:
+  Nm.Names{Lb.Labels{Nmm.Trie.empty{}, ks(q)}, Lb.Labels.none(), ks(q), Nil{}}
+
+def fine0() -> Ns.Names.fine(ns(0n)):
+  ({==}, ({==}, ({==}, ({==}, Unit{}))))
+def fine1() -> Ns.Names.fine(ns(1n)):
+  Unit{}
+def fine2() -> Ns.Names.fine(ns(2n)):
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+def Funs(+ns: Nm.Names) -> List<&2, Nt.Fun>:
+  Bl.Block.funs(0n, ns, Bl.No())
+
+def Succ(v: Fl.Val) -> Fl.Val:
+  Fl.Val.ctor{Nt.Name.succ(), Fl.Val.con{v, Fl.Val.nil{}}}
+
+def Zero() -> Fl.Val:
+  Fl.Val.ctor{Nt.Name.zero(), Fl.Val.nil{}}
+
+def Chain(d: Nat) -> Fl.Val:
+  match d:
+    case 0n:
+      Zero()
+    case 1n+p:
+      Succ(Chain(p))
+
+type Got is Data:
+  Got{m: List<&2, Nt.Wd>, h: Nat, w: Nt.Wd}
+
+type All is Data:
+  All{m: List<&2, Nt.Wd>, h: Nat, ws: List<&2, Nt.Wd>, ps: List<&2, Gc.Spot>}
+
+def Len(ws: List<&2, Nt.Wd>) -> Nat:
+  List.length(&2, Nt.Wd, ws)
+
+def All.add(w: Nt.Wd, ps: List<&2, Gc.Spot>, a: All) -> All:
+  match a:
+    case All{m, h, ws, _}:
+      All{m, h, Con{w, ws}, ps}
+
+def All.cell(t: Nt.Cell, d: Bool, a: All) -> All:
+  match a:
+    case All{m, +h, +ws, ps}:
+      All{Nt.Mem.put(ws, m, h), Nat.add(Len(ws), h), [Nt.Wd.ptr{t, d, h, False{}}], Con{Gc.Spot{h, Len(ws)}, ps}}
+
+def All.first(a: All, xs: All) -> All:
+  match a xs:
+    case All{_, _, ws, _} All{m, h, vs, ps}:
+      All{m, h, List.append(&2, Nt.Wd, ws, vs), ps}
+
+def All.mem(a: All) -> List<&2, Nt.Wd>:
+  match a:
+    case All{m, _, _, _}: m
+def All.hp(a: All) -> Nat:
+  match a:
+    case All{_, h, _, _}: h
+def All.spots(a: All) -> List<&2, Gc.Spot>:
+  match a:
+    case All{_, _, _, ps}: ps
+def All.word(a: All) -> Nt.Wd:
+  match a:
+    case All{_, _, Con{w, _}, _}: w
+    case _: Nt.Wd.none{}
+
+# puts the tree x into the memory from the address h on
+def Put(x: Gc.Tree, m: List<&2, Nt.Wd>, h: Nat, ps: List<&2, Gc.Spot>) -> All:
+  match x:
+    case Gc.Tree.leaf{w}:
+      All{m, h, [w], ps}
+    case Gc.Tree.nil{}:
+      All{m, h, Nil{}, ps}
+    case Gc.Tree.con{y, rest}:
+      +a = Put(y, m, h, ps)
+      All.first(a, Put(rest, All.mem(a), All.hp(a), All.spots(a)))
+    case Gc.Tree.cell{t, d, xs}:
+      All.cell(t, d, Put(xs, m, h, ps))
+
+def Here(v: Fl.Val, +z: Nat) -> All:
+  Put(Re.Tree.of(v), Nil{}, z, Nil{})
+
+# the writer on v, with n more words and k steps: the row from the word 50 on, the stack from 90 on, the cells from 130 on
+def Write(+ns: Nm.Names, +v: Fl.Val, +n: Nat, +k: Nat) -> Nt.Res:
+  +a = Here(v, 130n)
+  Gc.Fn.run(k, Nt.Fn.rt{0n}, [Nt.Wd.adr{50n}, Nt.Wd.num{0n}, Nt.Wd.adr{92n}, Nt.Wd.adr{90n}, Nt.Wd.num{n}],
+    Nt.State{Nt.Mem.put([All.word(a), Nt.Wd.num{0n}], All.mem(a), 90n), [Nt.Wd.adr{300n}], 1n, 1n, Nil{}}, Funs(ns))
+
+def Row(r: Nt.Res) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case Nt.Res.ret{Nt.Wd.num{x}, Nt.State{m, _, _, _, _}}: Nt.Mem.bytes(x, 0n, 50n, m, 1n)
+    case _: None{}
+
+def Mean(+ns: Nm.Names, r: Nt.Res) -> Maybe<&2, B.Item>:
+  Maybe.bind(&2, List<&2, Word(8n)>, B.Item, Row(r), bs => B.Body.is(Ns.Names.of(ns, Nil{}), Nil{}, bs))
+
+def Item(+ns: Nm.Names, +v: Fl.Val) -> Maybe<&2, B.Item>:
+  S.Entries.item([S.Entry.val{v}], Ns.Names.of(ns, Nil{}), Nil{})
+
+def Is.more(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.more{}: True{}
+    case _: False{}
+
+def Is.none(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.ret{Nt.Wd.none{}, _}: True{}
+    case _: False{}
+
+def Is.num(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.ret{Nt.Wd.num{_}, _}: True{}
+    case _: False{}
+
+# the reader on the row bs, of n bytes: its stack from 90 on, new cells from 130 on
+def Take(+ns: Nm.Names, +bs: List<&2, Word(8n)>, +k: Nat) -> Nt.Res:
+  +n = By.len(bs)
+  Gc.Fn.run(k, Nt.Fn.rt{4n}, [Nt.Wd.adr{50n}, Nt.Wd.num{0n}, Nt.Wd.num{n}, Nt.Wd.adr{90n}], Nt.State{Nt.Mem.put(Nt.Bytes.words(bs), Nil{}, 50n), [Nt.Wd.adr{130n}], 1n, 1n, Nil{}}, Funs(ns))
+
+
+
+def Vals() -> Data:
+  List<&2, S.Entry>
+
+type Laid is Data:
+  Laid{a: All, vs: List<&2, Nt.Wd>}
+
+# the two words of each entry, the last one lowest, and the cells
+def lay.word(x: All, f: Nt.Wd, l: List<&2, Nt.Wd>) -> Laid:
+  match x:
+    case All{m, h, ws, ps}:
+      Laid{All{m, h, Nil{}, ps}, List.append(&2, Nt.Wd, l, List.append(&2, Nt.Wd, ws, [f]))}
+
+def lay.val(x: Fl.Val, l: Laid) -> Laid:
+  match l:
+    case Laid{All{m, h, _, ps}, vs}:
+      lay.word(Put(Re.Tree.of(x), m, h, ps), Nt.Wd.num{0n}, vs)
+
+def lay.entry(e: S.Entry, l: Laid) -> Laid:
+  match e l:
+    case S.Entry.val{x} l0:
+      lay.val(x, l0)
+    case S.Entry.hole{} Laid{a, vs}:
+      Laid{a, List.append(&2, Nt.Wd, vs, [Nt.Wd.none{}, Nt.Wd.num{0n}])}
+    case S.Entry.child{i} Laid{a, vs}:
+      Laid{a, List.append(&2, Nt.Wd, vs, [S.Wd.u32(i), Nt.Wd.num{19n}])}
+    case S.Entry.offer{t, n} Laid{a, vs}:
+      Laid{a, List.append(&2, Nt.Wd, vs, [S.Wd.u32(t), Nt.Wd.num{Nat.add(17n, Nat.mul(256n, Word.to_nat(24n, n)))}])}
+
+def lay(es: Vals(), +z: Nat) -> Laid:
+  match es:
+    case Nil{}:
+      Laid{All{Nil{}, z, Nil{}, Nil{}}, Nil{}}
+    case Con{e, rest}:
+      lay.entry(e, lay(rest, z))
+
+def Laid.mem(l: Laid) -> List<&2, Nt.Wd>:
+  match l:
+    case Laid{a, _}: All.mem(a)
+def Laid.hp(l: Laid) -> Nat:
+  match l:
+    case Laid{a, _}: All.hp(a)
+def Laid.words(l: Laid) -> List<&2, Nt.Wd>:
+  match l:
+    case Laid{_, vs}: vs
+
+type Case is Data:
+  Case{q: Nat, es: Vals(), n: Nat}
+
+def first() -> Nat:
+  4n
+
+def zed(+c: Nat, +n: Nat) -> Nat:
+  Nat.add(Nat.add(c, n), first())
+
+def heap(+c: Nat, +n: Nat) -> Nat:
+  Nat.add(Nat.double(Nat.add(c, n)), zed(c, n))
+
+def memory(+es: Vals(), +n: Nat, +l: Laid) -> List<&2, Nt.Wd>:
+  Nt.Mem.put(Laid.words(l), Laid.mem(l), zed(S.Count(es), n))
+
+# the run of the law, with its fewest steps
+def run(+q: Nat, +es: Vals(), +n: Nat, +l: Laid) -> Nt.Res:
+  +c = S.Count(es)
+  +z = zed(c, n)
+  Gc.Fn.run(S.Steps(Nat.add(c, n), ns(q)), Nt.Fn.rt{0n}, [Nt.Wd.adr{first()}, Nt.Wd.num{0n}, Nt.Wd.adr{Nat.add(Nat.double(c), z)}, Nt.Wd.adr{z}, Nt.Wd.num{n}],
+    Nt.State{memory(es, n, l), [Nt.Wd.adr{300n}], 1n, 1n, Nil{}}, Funs(ns(q)))
+
+def RowAt(r: Nt.Res) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case Nt.Res.ret{Nt.Wd.num{x}, Nt.State{m, _, _, _, _}}: Nt.Mem.bytes(x, 0n, first(), m, 1n)
+    case _: None{}
+
+def kids() -> B.Vals():
+  [Fl.Val.u32{3}, Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.u32{1}, Fl.Val.u32{2}}]
+
+def bn(+q: Nat) -> B.Names:
+  Ns.Names.of(ns(q), [B.Func{5, Nt.Fn.rt{7n}}, B.Func{4294967295, Nt.Fn.rt{8n}}])
+
+# 0 none, 1 a block, 2 anything else
+def kind(r: Nt.Res) -> Nat:
+  match r:
+    case Nt.Res.ret{Nt.Wd.none{}, _}: 0n
+    case Nt.Res.ret{Nt.Wd.num{_}, _}: 1n
+    case _: 2n
+
+def after(r: Nt.Res) -> List<&2, Nt.Wd>:
+  match r:
+    case Nt.Res.ret{_, Nt.State{m, _, _, _, _}}: m
+    case _: Nil{}
+
+type Seen is Data:
+  Seen{kind: Nat, item: Maybe<&2, B.Item>, low: List<&2, Nt.Wd>, cells: List<&2, Nt.Wd>, fits: Bool}
+
+def len.or(m: Maybe<&2, List<&2, Word(8n)>>) -> Nat:
+  match m:
+    case Some{bs}: Nt.Byte.words(By.len(bs))
+    case None{}: 0n
+
+def seen(+q: Nat, +es: Vals(), +n: Nat) -> Seen:
+  +c = S.Count(es)
+  +l = lay(es, heap(c, n))
+  +r = run(q, es, n, l)
+  +row = RowAt(r)
+  Seen{kind(r), Maybe.bind(&2, List<&2, Word(8n)>, B.Item, row, bs => B.Body.is(bn(q), kids(), bs)), Hp.Mem.words(first(), after(r), 0n),
+    Hp.Mem.words(Nat.sub(Laid.hp(l), heap(c, n)), after(r), heap(c, n)), Nat.is_le(len.or(row), Nat.add(c, n))}
+
+# what the laws say. over: there are too few words
+def due(over: Bool, item: Maybe<&2, B.Item>, low: List<&2, Nt.Wd>, cells: List<&2, Nt.Wd>) -> Seen:
+  match over:
+    case True{}: Seen{0n, None{}, low, cells, True{}}
+    case False{}: Seen{1n, item, low, cells, True{}}
+
+def goes(es: Vals(), +ks: List<&2, Nm.Name()>) -> Bool:
+  match es:
+    case Nil{}: True{}
+    case Con{S.Entry.val{x}, rest}: S.Val.goes(x, ks) && goes(rest, ks)
+    case Con{_, rest}: goes(rest, ks)
+
+def due.of(+q: Nat, +es: Vals(), +n: Nat) -> Seen:
+  +c = S.Count(es)
+  +l = lay(es, heap(c, n))
+  +m = memory(es, n, l)
+  due(Nat.is_lt(Nat.add(c, n), S.Entries.words(es)) || Bool.not(goes(es, ks(q))), S.Entries.item(es, bn(q), kids()), Hp.Mem.words(first(), m, 0n), Hp.Mem.words(Nat.sub(Laid.hp(l), heap(c, n)), m, heap(c, n)))
+
+
+def u(n: U32) -> Fl.Val:
+  Fl.Val.u32{n}
+def k(n: U32) -> Fl.Val:
+  Fl.Val.word{8n, Sd.Byte.from_u32(n)}
+def w0() -> Fl.Val:
+  Fl.Val.word{0n, Sd.Word.resize(8n, 0n, Sd.Byte.from_u32(3))}
+def w32(n: U32) -> Fl.Val:
+  Fl.Val.word{32n, Sd.Word.resize(8n, 32n, Sd.Byte.from_u32(n))}
+def w31(n: U32) -> Fl.Val:
+  Fl.Val.word{31n, Sd.Word.resize(8n, 31n, Sd.Byte.from_u32(n))}
+def t(a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  Fl.Val.tup{Bk.Quan.Q0{}, a, b}
+def t1(a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  Fl.Val.tup{Bk.Quan.Q1{}, a, b}
+def t2(a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  Fl.Val.tup{Bk.Quan.Q2{}, a, b}
+def s(vs: Fl.Val) -> Fl.Val:
+  Fl.Val.ctor{Nt.Name.succ(), vs}
+def z(vs: Fl.Val) -> Fl.Val:
+  Fl.Val.ctor{Nt.Name.zero(), vs}
+def c(a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  Fl.Val.con{a, b}
+def n() -> Fl.Val:
+  Fl.Val.nil{}
+def V(v: Fl.Val) -> S.Entry:
+  S.Entry.val{v}
+
+def runs(cs: List<&2, Case>) -> List<&2, Seen>:
+  match cs:
+    case Nil{}: Nil{}
+    case Con{Case{q, es, n}, rest}: Con{seen(q, es, n), runs(rest)}
+def dues(cs: List<&2, Case>) -> List<&2, Seen>:
+  match cs:
+    case Nil{}: Nil{}
+    case Con{Case{q, es, n}, rest}: Con{due.of(q, es, n), dues(rest)}
+######## end of rand_x.bend
+
+######## manyr.sh
+cd <S>
+while pgrep -f many.sh >/dev/null; do sleep 3; done
+for sd in 31 32 33 34 35 36 37 38; do b=9; n=350; [ $((sd%4)) = 3 ] && b=20 && n=250; [ $((sd%4)) = 0 ] && b=40 && n=150
+python3 genr.py $n $sd $b > gm.txt; echo "== reader size $b seed $sd"; T=900 bash rtry.sh rand_r < gm.txt | grep -v "with 1 files"; done
+for sd in 51 52; do python3 gen.py 300 $sd 8 > gm.txt; echo "== writer, random words, seed $sd"; T=900 bash rtry.sh rand_w < gm.txt | grep -v "with 1 files"; done
+######## end of manyr.sh
+
+######## gen.py
+import sys,random
+N,seed,big=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3])
+R=random.Random(seed)
+# each gives (text, words as a value; for a list the words of what the row has)
+def leaf(bad=0):
+  k=R.randrange(13 if bad else 11); x=R.randrange(256)
+  return [f"u({R.randrange(2**32)})",f"Fl.Val.nat{{{R.randrange(5000)}n}}","Fl.Val.lab{Nt.Name.succ()}","Fl.Val.lab{Nt.Name.zero()}","Fl.Val.rfl{}","Fl.Val.opq{}","s(n())","z(n())",f"k({x})","w0()",f"w32({x})" if x%2 else f"w31({x})",
+   "Fl.Val.odd{Nt.Name.succ()}","Fl.Val.fun{Nt.Fn.rt{3n}, n()}"][k]
+def term(b):
+  if b<=1: return leaf(),1
+  k=R.randrange(5)
+  if k<2 and b>=3:
+    x,i=term(R.randint(1,b-2)); y,j=term(b-1-i); return f"t{['','1','2'][R.randrange(3)]}({x}, {y})",1+i+j
+  if k==2: f=min(b-1,15)
+  else: f=R.randint(1,min(b-1,4))
+  xs=[];tot=0;left=b-1
+  for q in range(f):
+    m=left-(f-1-q); x,i=term(m if q==f-1 else R.randint(1,m)); xs.append(x);tot+=i;left-=i
+  r="n()"
+  for x in reversed(xs): r=f"c({x}, {r})"
+  return f"{R.choice('sz')}({r})",1+tot
+def val(b):
+  k=R.randrange(6)
+  if k==0: return "n()",1
+  if k<4: return term(b)
+  m=R.randint(1,max(1,b//2)); xs=[];tot=0
+  for _ in range(m):
+    x,i=term(R.randint(1,max(1,2*b//m//2))); xs.append(x);tot+=i
+  end=R.randrange(2)
+  if end: r="n()"
+  else:
+    r,i=term(R.randint(1,3)); xs.append(r);tot+=i
+  for x in reversed(xs if end else xs[:-1]): r=f"c({x}, {r})"
+  return r,(tot if len(xs)==1 else tot+1+len(xs))
+def word():
+  if R.randrange(3)==0: return f"S.Entry.word{{{R.randrange(2)}, 17}}"
+  t=R.choice([x for x in range(20) if x!=16]); k=R.choice([0,0,0,1,2,8,33])
+  return f"S.Entry.word{{{R.choice([0,1,5,8388608,8388609,2**32-1])}, {t+256*k}}}"
+cases=[]
+for i in range(N):
+  c=R.choice([1,1,1,2,3]); es=[];tot=0
+  for _ in range(c):
+    e=R.randrange(8)
+    if e==0 and c>1: es.append("S.Entry.hole{}");tot+=1
+    elif e==1: es.append(word());tot+=1
+    else:
+      x,j=val(R.randint(1,big)); es.append(f"V({x})");tot+=j
+  n=max(0,tot-c)+R.choice([0,0,0,0,-1,-1,-2,1,5]); n=max(0,n)
+  cases.append(f"Case{{[{', '.join(es)}], {n}n}}")
+g=10
+for i in range(0,N,g):
+  l="["+", ".join(cases[i:i+g])+"]"
+  print(f"{{runs({l}) == dues({l}) : List<&2, Seen>}}")
+######## end of gen.py
+
+######## genr.py
+import sys,random
+exec(open('<S>/gen.py').read().split('def word()')[0].replace('sys.argv[2]','sys.argv[2]'))
+NM=[("Nt.Name.succ()",8388608),("Nt.Name.zero()",8388609)]
+def by(x,n): # the word that w8/w31/w32 give for x
+  return x
+def scalar():
+  k=R.randrange(12); nm,no=R.choice(NM); x=R.randrange(256)
+  y=R.randrange(2**32)
+  return [(f"u({y})",(y,8)),(f"Fl.Val.nat{{{y%5000}n}}",(y%5000,7)),(f"Fl.Val.lab{{{nm}}}",(no,0)),("Fl.Val.rfl{}",(y,1)),("Fl.Val.opq{}",(y,2)),(f"Fl.Val.ctor{{{nm}, n()}}",(no,6)),
+    (f"k({x})",(x+256*(y%999),9+256*8)),("w0()",(y,9)),(f"w32({x})",(x,9+256*32)),(f"w31({x})",(x+2**31*(y%2),9+256*31)),(f"Fl.Val.odd{{{nm}}}",(no,14)),(f"u({y%7})",(y%7,8))][k]
+cases=[]
+for i in range(N):
+  ks=[]
+  for _ in range(R.randrange(4)): ks.append(val(R.randint(1,4)))
+  kt=[]
+  def isterm(t): return not (t.startswith("c(") or t=="n()")
+  budget=R.randint(1,big); st=[];cs=[]   # st: (text, term?)
+  while True:
+    ops=[]
+    if len(cs)<budget: ops+=["s","s","n","k" if ks else "s"]
+    if len(st)>=2: ops+=["pair","con","con"] if st[-1][1] and st[-2][1] else (["con","con"] if st[-2][1] else [])
+    tt=0
+    while tt<len(st) and st[-1-tt][1]: tt+=1
+    if tt>=1: ops+=["ctor"]
+    # a value that is no term can only be the tail of a list
+    if len(st)==1 and (len(cs)>=budget or R.randrange(4)==0): break
+    if st and not st[-1][1]:
+      if len(st)>=2 and st[-2][1]: ops=["con"]
+      elif len(st)==1: break
+      else: ops=[]
+    elif not (len(cs)<budget) and len(st)>=2: ops=[o for o in ops if o in("pair","con") or (o=="ctor" and tt>1)] or ["con"]
+    if not ops: st=None;break
+    o=R.choice(ops)
+    if o=="s": v,c=scalar(); st.append((v,"odd" not in v)); cs.append(c)
+    elif o=="n":
+      if not st: 
+        if budget>1: continue
+      st.append(("n()",False)); cs.append((R.randrange(9),12))
+    elif o=="k": j=R.randrange(len(ks)); st.append((ks[j][0],isterm(ks[j][0]))); cs.append((j,17))
+    elif o=="pair":
+      b=st.pop()[0];a=st.pop()[0]; q=R.randrange(3); st.append((f"{['t','t1','t2'][q]}({a}, {b})",True)); cs.append((R.randrange(5),3+q))
+    elif o=="con": b=st.pop()[0];a=st.pop()[0]; st.append((f"c({a}, {b})",False)); cs.append((R.randrange(5),13))
+    else:
+      f=R.randint(1,min(tt,15)); xs=[st.pop()[0] for _ in range(f)]; nm,no=R.choice(NM); r="n()"
+      for x in xs: r=f"c({x}, {r})"
+      st.append((f"Fl.Val.ctor{{{nm}, {r}}}",True)); cs.append((no,6+256*f))
+  if st is None: continue
+  C=lambda q:"["+", ".join(f"C({a}, {b})" for a,b in q)+"]"
+  junk=lambda:[(R.randrange(99),R.randrange(99)) for _ in range(R.randrange(3))]
+  x,z=junk(),junk()
+  cases.append(f"RCase{{{C(x)}, {C(cs)}, {C(z)}, [{', '.join(k[0] for k in ks)}], {len(cs)}n, {len(x)+len(cs)+len(z)}n, {st[0][0]}}}")
+for i in range(0,len(cases),10):
+  l="["+", ".join(cases[i:i+10])+"]"
+  print(f"{{rruns({l}) == rdues({l}) : List<&2, RAns>}}")
+print(len(cases),file=sys.stderr)
+######## end of genr.py
+
+######## rand_r.bend
+import Base
+import ../../../../Shared/shared.bend as Sd
+import ../../../../Book/impl.bend as Bk
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
+import ../../../Pair/body.bend as B
+import ../../label.bend as Lb
+import ../names.bend as Nm
+import ../../../../Compiler/Names/impl.bend as Nmm
+import ../block.bend as Bl
+import ./block_spec.bend as S
+import ./names_spec.bend as Ns
+
+def ns() -> Nm.Names:
+  Nm.Names{Lb.Labels{Nmm.Trie.empty{}, [Nt.Name.succ(), Nt.Name.zero()]}, Lb.Labels.none(), [Nt.Name.succ(), Nt.Name.zero()], Nil{}}
+
+def fine() -> Ns.Names.fine(ns()):
+  ({==}, ({==}, ({==}, ({==}, Unit{}))))
+
+def Funs(+ns: Nm.Names) -> List<&2, Nt.Fun>:
+  Bl.Block.funs(0n, ns, Bl.No())
+
+def Succ(v: Fl.Val) -> Fl.Val:
+  Fl.Val.ctor{Nt.Name.succ(), Fl.Val.con{v, Fl.Val.nil{}}}
+
+def Zero() -> Fl.Val:
+  Fl.Val.ctor{Nt.Name.zero(), Fl.Val.nil{}}
+
+def Chain(d: Nat) -> Fl.Val:
+  match d:
+    case 0n:
+      Zero()
+    case 1n+p:
+      Succ(Chain(p))
+
+type Got is Data:
+  Got{m: List<&2, Nt.Wd>, h: Nat, w: Nt.Wd}
+
+type All is Data:
+  All{m: List<&2, Nt.Wd>, h: Nat, ws: List<&2, Nt.Wd>, ps: List<&2, Gc.Spot>}
+
+def Len(ws: List<&2, Nt.Wd>) -> Nat:
+  List.length(&2, Nt.Wd, ws)
+
+def All.add(w: Nt.Wd, ps: List<&2, Gc.Spot>, a: All) -> All:
+  match a:
+    case All{m, h, ws, _}:
+      All{m, h, Con{w, ws}, ps}
+
+def All.cell(t: Nt.Cell, d: Bool, a: All) -> All:
+  match a:
+    case All{m, +h, +ws, ps}:
+      All{Nt.Mem.put(ws, m, h), Nat.add(Len(ws), h), [Nt.Wd.ptr{t, d, h, False{}}], Con{Gc.Spot{h, Len(ws)}, ps}}
+
+def All.first(a: All, xs: All) -> All:
+  match a xs:
+    case All{_, _, ws, _} All{m, h, vs, ps}:
+      All{m, h, List.append(&2, Nt.Wd, ws, vs), ps}
+
+def All.mem(a: All) -> List<&2, Nt.Wd>:
+  match a:
+    case All{m, _, _, _}: m
+def All.hp(a: All) -> Nat:
+  match a:
+    case All{_, h, _, _}: h
+def All.spots(a: All) -> List<&2, Gc.Spot>:
+  match a:
+    case All{_, _, _, ps}: ps
+def All.word(a: All) -> Nt.Wd:
+  match a:
+    case All{_, _, Con{w, _}, _}: w
+    case _: Nt.Wd.none{}
+
+# puts the tree x into the memory from the address h on
+def Put(x: Gc.Tree, m: List<&2, Nt.Wd>, h: Nat, ps: List<&2, Gc.Spot>) -> All:
+  match x:
+    case Gc.Tree.leaf{w}:
+      All{m, h, [w], ps}
+    case Gc.Tree.nil{}:
+      All{m, h, Nil{}, ps}
+    case Gc.Tree.con{y, rest}:
+      +a = Put(y, m, h, ps)
+      All.first(a, Put(rest, All.mem(a), All.hp(a), All.spots(a)))
+    case Gc.Tree.cell{t, d, xs}:
+      All.cell(t, d, Put(xs, m, h, ps))
+
+def Here(v: Fl.Val, +z: Nat) -> All:
+  Put(Re.Tree.of(v), Nil{}, z, Nil{})
+
+# the writer on v, with n more words and k steps: the row from the word 50 on, the stack from 90 on, the cells from 130 on
+def Write(+ns: Nm.Names, +v: Fl.Val, +n: Nat, +k: Nat) -> Nt.Res:
+  +a = Here(v, 130n)
+  Gc.Fn.run(k, Nt.Fn.rt{0n}, [Nt.Wd.adr{50n}, Nt.Wd.num{0n}, Nt.Wd.adr{92n}, Nt.Wd.adr{90n}, Nt.Wd.num{n}],
+    Nt.State{Nt.Mem.put([All.word(a), Nt.Wd.num{0n}], All.mem(a), 90n), [Nt.Wd.adr{300n}], 1n, 1n, Nil{}}, Funs(ns))
+
+def Row(r: Nt.Res) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case Nt.Res.ret{Nt.Wd.num{x}, Nt.State{m, _, _, _, _}}: Nt.Mem.bytes(x, 0n, 50n, m, 1n)
+    case _: None{}
+
+def Mean(+ns: Nm.Names, r: Nt.Res) -> Maybe<&2, B.Item>:
+  Maybe.bind(&2, List<&2, Word(8n)>, B.Item, Row(r), bs => B.Body.is(Ns.Names.of(ns, Nil{}), Nil{}, bs))
+
+def Item(+ns: Nm.Names, +v: Fl.Val) -> Maybe<&2, B.Item>:
+  S.Entries.item([S.Entry.val{v}], Ns.Names.of(ns, Nil{}), Nil{})
+
+def Is.more(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.more{}: True{}
+    case _: False{}
+
+def Is.none(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.ret{Nt.Wd.none{}, _}: True{}
+    case _: False{}
+
+def Is.num(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.ret{Nt.Wd.num{_}, _}: True{}
+    case _: False{}
+
+# the reader on the row bs, of n bytes: its stack from 90 on, new cells from 130 on
+def Take(+ns: Nm.Names, +bs: List<&2, Word(8n)>, +k: Nat) -> Nt.Res:
+  +n = By.len(bs)
+  Gc.Fn.run(k, Nt.Fn.rt{4n}, [Nt.Wd.adr{50n}, Nt.Wd.num{0n}, Nt.Wd.num{n}, Nt.Wd.adr{90n}], Nt.State{Nt.Mem.put(Nt.Bytes.words(bs), Nil{}, 50n), [Nt.Wd.adr{130n}], 1n, 1n, Nil{}}, Funs(ns))
+
+
+
+def Vals() -> Data:
+  List<&2, S.Entry>
+
+type Laid is Data:
+  Laid{a: All, vs: List<&2, Nt.Wd>}
+
+# the two words of each entry, the last one lowest, and the cells
+def lay.word(x: All, f: Nt.Wd, l: List<&2, Nt.Wd>) -> Laid:
+  match x:
+    case All{m, h, ws, ps}:
+      Laid{All{m, h, Nil{}, ps}, List.append(&2, Nt.Wd, l, List.append(&2, Nt.Wd, ws, [f]))}
+
+def lay.val(x: Fl.Val, l: Laid) -> Laid:
+  match l:
+    case Laid{All{m, h, _, ps}, vs}:
+      lay.word(Put(Re.Tree.of(x), m, h, ps), Nt.Wd.num{0n}, vs)
+
+def lay.entry(e: S.Entry, l: Laid) -> Laid:
+  match e l:
+    case S.Entry.val{x} l0:
+      lay.val(x, l0)
+    case S.Entry.hole{} Laid{a, vs}:
+      Laid{a, List.append(&2, Nt.Wd, vs, [Nt.Wd.none{}, Nt.Wd.num{0n}])}
+    case S.Entry.word{lo, hi} Laid{a, vs}:
+      Laid{a, List.append(&2, Nt.Wd, vs, [S.Wd.u32(lo), Nt.Wd.num{2n+U32.to_nat(hi)}])}
+
+def lay(es: Vals(), +z: Nat) -> Laid:
+  match es:
+    case Nil{}:
+      Laid{All{Nil{}, z, Nil{}, Nil{}}, Nil{}}
+    case Con{e, rest}:
+      lay.entry(e, lay(rest, z))
+
+def Laid.mem(l: Laid) -> List<&2, Nt.Wd>:
+  match l:
+    case Laid{a, _}: All.mem(a)
+def Laid.hp(l: Laid) -> Nat:
+  match l:
+    case Laid{a, _}: All.hp(a)
+def Laid.words(l: Laid) -> List<&2, Nt.Wd>:
+  match l:
+    case Laid{_, vs}: vs
+
+type Case is Data:
+  Case{es: Vals(), n: Nat}
+
+def first() -> Nat:
+  4n
+
+def zed(+c: Nat, +n: Nat) -> Nat:
+  Nat.add(Nat.add(c, n), first())
+
+def heap(+c: Nat, +n: Nat) -> Nat:
+  Nat.add(Nat.double(Nat.add(c, n)), zed(c, n))
+
+def memory(+es: Vals(), +n: Nat, +l: Laid) -> List<&2, Nt.Wd>:
+  Nt.Mem.put(Laid.words(l), Laid.mem(l), zed(S.Count(es), n))
+
+# the run of the law, with its fewest steps
+def run(+es: Vals(), +n: Nat, +l: Laid) -> Nt.Res:
+  +c = S.Count(es)
+  +z = zed(c, n)
+  Gc.Fn.run(S.Steps(Nat.add(c, n), ns()), Nt.Fn.rt{0n}, [Nt.Wd.adr{first()}, Nt.Wd.num{0n}, Nt.Wd.adr{Nat.add(Nat.double(c), z)}, Nt.Wd.adr{z}, Nt.Wd.num{n}],
+    Nt.State{memory(es, n, l), [Nt.Wd.adr{300n}], 1n, 1n, Nil{}}, Funs(ns()))
+
+def RowAt(r: Nt.Res) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case Nt.Res.ret{Nt.Wd.num{x}, Nt.State{m, _, _, _, _}}: Nt.Mem.bytes(x, 0n, first(), m, 1n)
+    case _: None{}
+
+def kids() -> B.Vals():
+  [Fl.Val.u32{3}, Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.u32{1}, Fl.Val.u32{2}}]
+
+def bn() -> B.Names:
+  Ns.Names.of(ns(), Nil{})
+
+# 0 none, 1 a block, 2 anything else
+def kind(r: Nt.Res) -> Nat:
+  match r:
+    case Nt.Res.ret{Nt.Wd.none{}, _}: 0n
+    case Nt.Res.ret{Nt.Wd.num{_}, _}: 1n
+    case _: 2n
+
+def after(r: Nt.Res) -> List<&2, Nt.Wd>:
+  match r:
+    case Nt.Res.ret{_, Nt.State{m, _, _, _, _}}: m
+    case _: Nil{}
+
+type Seen is Data:
+  Seen{kind: Nat, item: Maybe<&2, B.Item>, low: List<&2, Nt.Wd>, cells: List<&2, Nt.Wd>, fits: Bool}
+
+def len.or(m: Maybe<&2, List<&2, Word(8n)>>) -> Nat:
+  match m:
+    case Some{bs}: Nt.Byte.words(By.len(bs))
+    case None{}: 0n
+
+def seen(+es: Vals(), +n: Nat) -> Seen:
+  +c = S.Count(es)
+  +l = lay(es, heap(c, n))
+  +r = run(es, n, l)
+  +row = RowAt(r)
+  Seen{kind(r), Maybe.bind(&2, List<&2, Word(8n)>, B.Item, row, bs => B.Body.is(bn(), kids(), bs)), Hp.Mem.words(first(), after(r), 0n),
+    Hp.Mem.words(Nat.sub(Laid.hp(l), heap(c, n)), after(r), heap(c, n)), Nat.is_le(len.or(row), Nat.add(c, n))}
+
+# what the laws say. over: there are too few words
+def due(over: Bool, item: Maybe<&2, B.Item>, low: List<&2, Nt.Wd>, cells: List<&2, Nt.Wd>) -> Seen:
+  match over:
+    case True{}: Seen{0n, None{}, low, cells, True{}}
+    case False{}: Seen{1n, item, low, cells, True{}}
+
+def due.of(+es: Vals(), +n: Nat) -> Seen:
+  +c = S.Count(es)
+  +l = lay(es, heap(c, n))
+  +m = memory(es, n, l)
+  due(Nat.is_lt(Nat.add(c, n), S.Entries.words(es)), S.Entries.item(es, bn(), kids()), Hp.Mem.words(first(), m, 0n), Hp.Mem.words(Nat.sub(Laid.hp(l), heap(c, n)), m, heap(c, n)))
+
+
+def u(n: U32) -> Fl.Val:
+  Fl.Val.u32{n}
+def k(n: U32) -> Fl.Val:
+  Fl.Val.word{8n, Sd.Byte.from_u32(n)}
+def w0() -> Fl.Val:
+  Fl.Val.word{0n, Sd.Word.resize(8n, 0n, Sd.Byte.from_u32(3))}
+def w32(n: U32) -> Fl.Val:
+  Fl.Val.word{32n, Sd.Word.resize(8n, 32n, Sd.Byte.from_u32(n))}
+def w31(n: U32) -> Fl.Val:
+  Fl.Val.word{31n, Sd.Word.resize(8n, 31n, Sd.Byte.from_u32(n))}
+def t(a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  Fl.Val.tup{Bk.Quan.Q0{}, a, b}
+def t1(a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  Fl.Val.tup{Bk.Quan.Q1{}, a, b}
+def t2(a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  Fl.Val.tup{Bk.Quan.Q2{}, a, b}
+def s(vs: Fl.Val) -> Fl.Val:
+  Fl.Val.ctor{Nt.Name.succ(), vs}
+def z(vs: Fl.Val) -> Fl.Val:
+  Fl.Val.ctor{Nt.Name.zero(), vs}
+def c(a: Fl.Val, b: Fl.Val) -> Fl.Val:
+  Fl.Val.con{a, b}
+def n() -> Fl.Val:
+  Fl.Val.nil{}
+def V(v: Fl.Val) -> S.Entry:
+  S.Entry.val{v}
+
+def runs(cs: List<&2, Case>) -> List<&2, Seen>:
+  match cs:
+    case Nil{}: Nil{}
+    case Con{Case{es, n}, rest}: Con{seen(es, n), runs(rest)}
+def dues(cs: List<&2, Case>) -> List<&2, Seen>:
+  match cs:
+    case Nil{}: Nil{}
+    case Con{Case{es, n}, rest}: Con{due.of(es, n), dues(rest)}
+
+def Maybe.nat(m: Maybe<&2, Nt.Wd>) -> Nat:
+  match m:
+    case Some{Nt.Wd.num{n}}: n
+    case _: 0n
+
+# the trees of the words ws in m
+def Look(p: Nat, ws: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>) -> Gc.Tree:
+  match p ws:
+    case 1n+(+q) Con{Nt.Wd.ptr{+t, d, +a, _}, rest}:
+      Gc.Tree.con{Gc.Tree.cell{t, d, Look(q, Hp.Mem.words(Maybe.nat(Nt.Op.size.of(t, Nt.Mem.get(m, a))), m, a), m)}, Look(q, rest, m)}
+    case 1n+(+q) Con{w, rest}:
+      Gc.Tree.con{Gc.Tree.leaf{w}, Look(q, rest, m)}
+    case _ _:
+      Gc.Tree.nil{}
+
+# the children vs, then the value x
+def kid.put(x: Fl.Val, a: All) -> All:
+  match a:
+    case All{m, h, ws, ps}: All.first(All{Nil{}, 0n, ws, Nil{}}, Put(Re.Tree.of(x), m, h, ps))
+
+def All.words(a: All) -> List<&2, Nt.Wd>:
+  match a:
+    case All{_, _, ws, _}: ws
+
+type RSeen is Data:
+  RSeen{t: Gc.Tree, few: Bool, row: List<&2, Nt.Wd>, low: List<&2, Nt.Wd>, kids: List<&2, Nt.Wd>}
+
+def hp.of(r: Nt.Res) -> Nat:
+  match r:
+    case Nt.Res.ret{_, Nt.State{_, Con{Nt.Wd.adr{h}, _}, _, _, _}}: h
+    case _: 100000n
+
+def tree.of(r: Nt.Res) -> Gc.Tree:
+  match r:
+    case Nt.Res.ret{w, Nt.State{m, _, _, _, _}}: Look(60n, [w], m)
+    case _: Gc.Tree.nil{}
+
+def half(k: Nat, +x: U32) -> List<&2, Word(8n)>:
+  match k:
+    case 0n: Nil{}
+    case 1n+p: Con{Sd.Byte.from_u32(U32.and(x, 255)), half(p, U32.shrn(x, 8n))}
+
+def cell.bytes(lo: U32, hi: U32) -> List<&2, Word(8n)>:
+  List.append(&2, Word(8n), half(4n, lo), half(4n, hi))
+
+def bytes.of(cs: B.Cells()) -> List<&2, Word(8n)>:
+  match cs:
+    case Nil{}: Nil{}
+    case Con{B.Cell{lo, hi}, rest}: List.append(&2, Word(8n), cell.bytes(lo, hi), bytes.of(rest))
+
+def kid.words(l: List<&2, Fl.Val>, a: All) -> All:
+  match l:
+    case Nil{}: a
+    case Con{x, rest}: kid.words(rest, kid.put(x, a))
+
+# the row xs, bs, zs from 33 on; the children from 30 on, their cells last; the stack, then the new cells
+def rrun(+xs: B.Cells(), +bs: B.Cells(), +zs: B.Cells(), +ks: List<&2, Fl.Val>, +n: Nat, +l: Nat) -> RSeen:
+  +s = Nat.add(l, 33n)
+  +h = Nat.add(n, s)
+  +a = kid.words(ks, All{Nil{}, Nat.add(n, h), Nil{}, Nil{}})
+  +row = Nt.Bytes.words(List.append(&2, Word(8n), bytes.of(xs), List.append(&2, Word(8n), bytes.of(bs), bytes.of(zs))))
+  +m = Nt.Mem.put(Con{Nt.Wd.adr{30n}, All.words(a)}, Nt.Mem.put(row, All.mem(a), 33n), 29n)
+  +x = Nat.mul(8n, List.length(&2, B.Cell, xs))
+  +r = Gc.Fn.run(Nat.add(Nat.mul(16n, n), 32n), Nt.Fn.rt{4n}, [Nt.Wd.adr{33n}, Nt.Wd.num{x}, Nt.Wd.num{Nat.add(x, Nat.mul(8n, n))}, Nt.Wd.adr{s}], Nt.State{m, [Nt.Wd.adr{h}], 1n, 1n, Nil{}}, Funs(ns()))
+  RSeen{tree.of(r), Nat.is_le(hp.of(r), Nat.add(n, h)), Hp.Mem.words(Nat.sub(s, 0n), after(r), 0n), Nil{}, Hp.Mem.words(Nat.sub(All.hp(a), Nat.add(n, h)), after(r), Nat.add(n, h))}
+
+def rdue(+xs: B.Cells(), +bs: B.Cells(), +zs: B.Cells(), +ks: List<&2, Fl.Val>, +n: Nat, +l: Nat, +v: Fl.Val) -> RSeen:
+  +s = Nat.add(l, 33n)
+  +h = Nat.add(n, s)
+  +a = kid.words(ks, All{Nil{}, Nat.add(n, h), Nil{}, Nil{}})
+  +row = Nt.Bytes.words(List.append(&2, Word(8n), bytes.of(xs), List.append(&2, Word(8n), bytes.of(bs), bytes.of(zs))))
+  +m = Nt.Mem.put(Con{Nt.Wd.adr{30n}, All.words(a)}, Nt.Mem.put(row, All.mem(a), 33n), 29n)
+  RSeen{Gc.Tree.con{Re.Tree.of(v), Gc.Tree.nil{}}, True{}, Hp.Mem.words(s, m, 0n), Nil{}, Hp.Mem.words(Nat.sub(All.hp(a), Nat.add(n, h)), m, Nat.add(n, h))}
+
+type RCase is Data:
+  RCase{xs: B.Cells(), bs: B.Cells(), zs: B.Cells(), ks: List<&2, Fl.Val>, n: Nat, l: Nat, v: Fl.Val}
+
+type RAns is Data:
+  RAns{means: Maybe<&2, B.Item>, good: Bool, s: RSeen}
+
+def rruns(cs: List<&2, RCase>) -> List<&2, RAns>:
+  match cs:
+    case Nil{}: Nil{}
+    case Con{RCase{xs, +bs, zs, +ks, n, l, +v}, rest}: Con{RAns{B.Body.is(bn(), ks, bytes.of(bs)), Re.Val.is_good(v, Re.Place.value{}), rrun(xs, bs, zs, ks, n, l)}, rruns(rest)}
+def rdues(cs: List<&2, RCase>) -> List<&2, RAns>:
+  match cs:
+    case Nil{}: Nil{}
+    case Con{RCase{xs, bs, zs, ks, n, l, +v}, rest}: Con{RAns{Some{B.Item.val{v}}, True{}, rdue(xs, bs, zs, ks, n, l, v)}, rdues(rest)}
+def C(lo: U32, hi: U32) -> B.Cell:
+  B.Cell{lo, hi}
+
+def RSeen.t(r: RSeen) -> Gc.Tree:
+  match r:
+    case RSeen{t, _, _, _, _}: t
+######## end of rand_r.bend
+
+######## mac.py
+# macros: @lin(env; lhs; rhs; a<=b by proof; ...)  E syntax: names of env (by position letters v0..), numbers, + and parentheses
+import re
+def expr(s,env):
+  s=s.strip(); toks=re.findall(r"\(|\)|\+|[^\s()+]+",s); pos=0
+  def atom():
+    nonlocal pos
+    t=toks[pos]; pos+=1
+    if t=="(":
+      e=add(); assert toks[pos]==")",s; pos+=1; return e
+    return f"L.C{{{t}n}}" if t.isdigit() else f"L.V{{{env.index(t)}n}}"
+  def add():
+    nonlocal pos
+    a=atom()
+    if pos<len(toks) and toks[pos]=="+": pos+=1; return f"L.P{{{a}, {add()}}}"
+    return a
+  e=add(); assert pos==len(toks),s; return e
+def lin(goal,facts,**env):
+  names=list(env); a,b=goal.split("<="); fs=[];ps=[]
+  for f,p in facts:
+    x,y=f.split("<="); fs.append(f"L.F{{{expr(x,names)}, {expr(y,names)}}}"); ps.append(p)
+  prf="Unit{}"
+  for p in reversed(ps): prf=f"({p}, {prf})"
+  return f"L.lin([{', '.join(env.values())}], {expr(a,names)}, {expr(b,names)}, [{', '.join(fs)}], {prf}, {{==}})"
+D='<WT>/src/Targets/shared/roles/proofs/'
+IMP='''import Base
+import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/double.bend as Du
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Book/impl.bend as Bk
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Select/impl.bend as Sl
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_mem.bend as M
+import ../../../../Compiler/Runtime/proofs/gc_does.bend as Do
+import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
+import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
+import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
+import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
+import ../../../Pair/body.bend as B
+import ../codec.bend as Cd
+import ../names.bend as Nm
+import ../block.bend as Bl
+import ./block_spec.bend as S
+import ./names_spec.bend as Ns
+'''
+def out(name,head,body,extra=""):
+  used=[l for l in (IMP+extra).splitlines() if l=="import Base" or re.search(r"(?<![\w.])"+re.escape(l.split(" as ")[-1])+r"\.",body)]
+  open(D+name,"w").write(head+"\n\n"+"\n".join(used)+"\n\n"+body.strip("\n")+"\n")
+SP="+new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>"
+######## end of mac.py
+
+######## g_items.py
+from mac import *
+b=f'''
+def Mem() -> Data:
+  List<&2, Nt.Wd>
+
+# Items
+# -----
+
+type It is Data:
+  # to be written
+  It.new{{e: S.Entry}}
+  # its fields are written, and its own word is next
+  It.old{{x: Fl.Val}}
+
+def Its() -> Data:
+  List<&2, It>
+
+def Cnt(js: Its()) -> Nat:
+  List.length(&2, It, js)
+
+# where the stack ends that starts at z
+def Top(+js: Its(), +z: Nat) -> Nat:
+  Nat.add(Nat.double(Cnt(js)), z)
+
+# x has a cell
+def Val.is_cell(x: Fl.Val) -> Bool:
+  match x:
+    case Fl.Val.tup{{_, _, _}}:
+      True{{}}
+    case Fl.Val.ctor{{_, Fl.Val.con{{_, _}}}}:
+      True{{}}
+    case Fl.Val.con{{_, Fl.Val.nil{{}}}}:
+      False{{}}
+    case Fl.Val.con{{_, _}}:
+      True{{}}
+    case _:
+      False{{}}
+
+def Key.is(x: Fl.Val, +ks: List<&2, Nm.Name()>) -> Bool:
+  match x:
+    case Fl.Val.ctor{{+k, _}}:
+      S.Names.has(ks, k)
+    case _:
+      True{{}}
+
+def It.at(it: It, +m: Mem(), {SP}, +w: Nt.Wd, +f: Nt.Wd) -> Data:
+  match it:
+    case It.new{{+e}}:
+      S.Entry.at(e, m, new, old, w, f)
+    case It.old{{+x}}:
+      Gc.And(Gc.And({{Re.Val.is_good(x, Re.Place.value{{}}) == True{{}} : Bool}}, Ah.Holds(Re.Tree.of(x), m, new, old, w)), Gc.And({{Val.is_cell(x) == True{{}} : Bool}}, {{f == Nt.Wd.num{{1n}} : Nt.Wd}}))
+
+# the item can go over
+def It.go(it: It, +ks: List<&2, Nm.Name()>, +m: Mem(), {SP}, +w: Nt.Wd) -> Data:
+  match it:
+    case It.new{{S.Entry.val{{+x}}}}:
+      Gc.And({{S.Val.goes(x, ks) == True{{}} : Bool}}, Gc.Holds(Re.Tree.of(x), m, new, old, w))
+    case It.old{{+x}}:
+      {{Key.is(x, ks) == True{{}} : Bool}}
+    case _:
+      Unit
+
+def Cond(u: Bool, d: Data) -> Data:
+  match u:
+    case True{{}}:
+      d
+    case False{{}}:
+      Unit
+
+# the items, the first one on top, are the words from z on; u: all can go over
+def At(js: Its(), +u: Bool, +ks: List<&2, Nm.Name()>, +m: Mem(), {SP}, +z: Nat) -> Data:
+  match js:
+    case Nil{{}}:
+      Unit
+    case Con{{+it, +rest}}:
+      Gc.And(Gc.And(It.at(it, m, new, old, Nt.Mem.get(m, Top(rest, z)), Nt.Mem.get(m, 1n+Top(rest, z))), Cond(u, It.go(it, ks, m, new, old, Nt.Mem.get(m, Top(rest, z))))), At(rest, u, ks, m, new, old, z))
+
+# One write
+# ---------
+
+def less.ne(a: Nat, b: Nat, h: Gc.Le(1n+a, b)) -> {{Nat.is_eq(a, b) == False{{}} : Bool}}:
+  match a b h:
+    case 0n 0n h: K.ff({{True{{}} == False{{}} : Bool}}, h)
+    case 1n+(+p) 0n h: K.ff({{Nat.is_eq(1n+p, 0n) == False{{}} : Bool}}, h)
+    case 0n 1n+_ _: {{==}}
+    case 1n+p 1n+q h: less.ne(p, q, h)
+
+def more.ne(a: Nat, b: Nat, h: Gc.Le(1n+b, a)) -> {{Nat.is_eq(a, b) == False{{}} : Bool}}:
+  match a b h:
+    case 0n 0n h: K.ff({{True{{}} == False{{}} : Bool}}, h)
+    case 0n 1n+(+p) h: K.ff({{Nat.is_eq(0n, 1n+p) == False{{}} : Bool}}, h)
+    case 1n+_ 0n _: {{==}}
+    case 1n+p 1n+q h: more.ne(p, q, h)
+
+# the place p is not in the words from z to t
+def Away(+p: Nat, +z: Nat, +t: Nat) -> Data:
+  Gc.Alt(Gc.Le(1n+p, z), Gc.Le(t, p))
+
+def get.away(+m: Mem(), +p: Nat, +v: Nt.Wd, +z: Nat, +t: Nat, +i: Nat, h: Away(p, z, t), +lo: Gc.Le(z, i), +hi: Gc.Le(1n+i, t)) -> {{Nt.Mem.get(Nt.Wds.set(m, p, v), i) == Nt.Mem.get(m, i) : Nt.Wd}}:
+  match h:
+    case Inl{{a}}:
+      M.get.other(m, p, i, v, less.ne(p, i, K.le.trans(1n+p, z, i, a, lo)))
+    case Inr{{b}}:
+      M.get.other(m, p, i, v, more.ne(p, i, K.le.trans(1n+i, t, p, hi, b)))
+
+def entry.keep(e: S.Entry, +m: Mem(), +n: Mem(), {SP}, +w: Nt.Wd, +f: Nt.Wd, +keeps: Ah.Keeps(m, new, old, n, new, old), h: S.Entry.at(e, m, new, old, w, f)) -> S.Entry.at(e, n, new, old, w, f):
+  match e h:
+    case S.Entry.val{{+x}} Tuple{{Tuple{{a, b}}, c}}:
+      ((a, Ah.keep(Re.Tree.of(x), m, new, old, n, new, old, keeps, w, b)), c)
+    case S.Entry.hole{{}} h: h
+    case S.Entry.child{{_}} h: h
+    case S.Entry.offer{{_, _}} h: h
+
+def it.keep(it: It, +m: Mem(), +n: Mem(), {SP}, +w: Nt.Wd, +f: Nt.Wd, +keeps: Ah.Keeps(m, new, old, n, new, old), h: It.at(it, m, new, old, w, f)) -> It.at(it, n, new, old, w, f):
+  match it h:
+    case It.new{{+e}} h:
+      entry.keep(e, m, n, new, old, w, f, keeps, h)
+    case It.old{{+x}} Tuple{{Tuple{{a, b}}, c}}:
+      ((a, Ah.keep(Re.Tree.of(x), m, new, old, n, new, old, keeps, w, b)), c)
+
+def go.keep(it: It, +ks: List<&2, Nm.Name()>, +m: Mem(), +n: Mem(), {SP}, +w: Nt.Wd, keeps: Ah.Keeps(m, new, old, n, new, old), h: It.go(it, ks, m, new, old, w)) -> It.go(it, ks, n, new, old, w):
+  match it keeps h:
+    case It.new{{S.Entry.val{{+x}}}} Tuple{{+k, _}} Tuple{{a, +b}}:
+      (a, Hp.keep(Re.Tree.of(x), m, new, old, n, new, old, k, w, b))
+    case It.new{{S.Entry.hole{{}}}} _ _: Unit{{}}
+    case It.new{{S.Entry.child{{_}}}} _ _: Unit{{}}
+    case It.new{{S.Entry.offer{{_, _}}}} _ _: Unit{{}}
+    case It.old{{_}} _ h: h
+
+def cond.keep(u: Bool, +it: It, +ks: List<&2, Nm.Name()>, +m: Mem(), +n: Mem(), {SP}, +w: Nt.Wd, +keeps: Ah.Keeps(m, new, old, n, new, old), h: Cond(u, It.go(it, ks, m, new, old, w))) -> Cond(u, It.go(it, ks, n, new, old, w)):
+  match u h:
+    case True{{}} h: go.keep(it, ks, m, n, new, old, w, keeps, h)
+    case False{{}} _: Unit{{}}
+
+# FACT: a write to a place that is not in the stack leaves the items
+def at.keep(js: Its(), +u: Bool, +ks: List<&2, Nm.Name()>, +m: Mem(), +p: Nat, +v: Nt.Wd, {SP}, +z: Nat, +keeps: Ah.Keeps(m, new, old, Nt.Wds.set(m, p, v), new, old), +away: Away(p, z, Top(js, z)), h: At(js, u, ks, m, new, old, z)) ->
+  At(js, u, ks, Nt.Wds.set(m, p, v), new, old, z):
+  match js away h:
+    case Nil{{}} _ _:
+      Unit{{}}
+    case Con{{+it, +rest}} +aw Tuple{{Tuple{{a, b}}, c}}:
+      +n = Nt.Wds.set(m, p, v)
+      +t = Top(rest, z)
+      +zt = L.le.up(Nat.double(Cnt(rest)), z)
+      +e0 = {{Equal.sym(Nt.Wd, Nt.Mem.get(n, t), Nt.Mem.get(m, t), get.away(m, p, v, z, 2n+t, t, aw, zt, L.le.up(1n, 1n+t))) : {{Nt.Mem.get(m, t) == Nt.Mem.get(n, t) : Nt.Wd}}}}
+      +e1 = {{Equal.sym(Nt.Wd, Nt.Mem.get(n, 1n+t), Nt.Mem.get(m, 1n+t), get.away(m, p, v, z, 2n+t, 1n+t, aw, K.le.trans(z, t, 1n+t, zt, L.le.up(1n, t)), K.le.refl(2n+t))) : {{Nt.Mem.get(m, 1n+t) == Nt.Mem.get(n, 1n+t) : Nt.Wd}}}}
+      (((%e0 : It.at(it, n, new, old, _, Nt.Mem.get(n, 1n+t)); %e1 : It.at(it, n, new, old, Nt.Mem.get(m, t), _); it.keep(it, m, n, new, old, Nt.Mem.get(m, t), Nt.Mem.get(m, 1n+t), keeps, a)),
+        (%e0 : Cond(u, It.go(it, ks, n, new, old, _)); cond.keep(u, it, ks, m, n, new, old, Nt.Mem.get(m, t), keeps, b))),
+        at.keep(rest, u, ks, m, p, v, new, old, z, keeps, away.less(p, z, t, aw), c))
+'''
+i=b.index("# FACT: a write to")
+b=b[:i]+'''def away.less(+p: Nat, +z: Nat, +t: Nat, h: Away(p, z, 2n+t)) -> Away(p, z, t):
+  match h:
+    case Inl{a}: Inl{a}
+    case Inr{b}: Inr{K.le.trans(t, 2n+t, p, L.le.up(2n, t), b)}
+
+'''+b[i:]+f'''
+# Places
+# ------
+
+# the words that the writer may change: 4 + d words from a on
+def Free(+a: Nat, +hi: Nat, {SP}, +end: Nat) -> Data:
+  Gc.And(Gc.Le(4n, a), Gc.And(Gc.Le(hi, end), Gc.And(Hp.Spots.apart(new, a, Nat.sub(hi, a)), Hp.Spots.apart(old, a, Nat.sub(hi, a)))))
+
+def sub.up(a: Nat, b: Nat, h: Gc.Le(a, b)) -> {{Nat.add(Nat.sub(b, a), a) == b : Nat}}:
+  match a b h:
+    case 0n 0n _: {{==}}
+    case 0n 1n+(+q) _: K.add.zero(1n+q)
+    case 1n+(+p) 0n h: K.ff({{Nat.add(Nat.sub(0n, 1n+p), 1n+p) == 0n : Nat}}, h)
+    case 1n+(+p) 1n+(+q) h:
+      %Equal.sym(Nat, Nat.add(Nat.sub(q, p), 1n+p), 1n+Nat.add(Nat.sub(q, p), p), K.add.succ(Nat.sub(q, p), p)) : {{_ == 1n+q : Nat}}
+      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(Nat.sub(q, p), p), q, sub.up(p, q, h))
+
+def one.apart(ps: List<&2, Gc.Spot>, +a: Nat, +hi: Nat, +p: Nat, +le: Gc.Le(a, hi), +lo: Gc.Le(a, p), +up: Gc.Le(1n+p, hi), h: Hp.Spots.apart(ps, a, Nat.sub(hi, a))) -> Hp.Spots.apart(ps, p, 1n):
+  match ps h:
+    case Nil{{}} _: Unit{{}}
+    case Con{{Gc.Spot{{+b, +k}}, +rest}} Tuple{{Inl{{x}}, c}}:
+      (Inl{{K.le.trans(1n+p, hi, b, up, (%sub.up(a, hi, le) : Gc.Le(_, b); x))}}, one.apart(rest, a, hi, p, le, lo, up, c))
+    case Con{{Gc.Spot{{+b, +k}}, +rest}} Tuple{{Inr{{x}}, c}}:
+      (Inr{{K.le.trans(Nat.add(k, b), a, p, x, lo)}}, one.apart(rest, a, hi, p, le, lo, up, c))
+
+# FACT: a write there changes no cell, and nothing below a
+def write.keeps(+m: Mem(), +p: Nat, +v: Nt.Wd, +a: Nat, +hi: Nat, {SP}, +end: Nat, free: Free(a, hi, new, old, end), +lo: Gc.Le(a, p), +up: Gc.Le(1n+p, hi)) -> Ah.Keeps(m, new, old, Nt.Wds.set(m, p, v), new, old):
+  (+four, (_, (+f1, +f2))) = free
+  +le = {{K.le.trans(a, 1n+p, hi, K.le.trans(a, p, 1n+p, lo, L.le.up(1n, p)), up) : Gc.Le(a, hi)}}
+  Ah.put(m, new, old, [v], p, K.le.trans(4n, a, p, four, lo), one.apart(new, a, hi, p, le, lo, up, f1), one.apart(old, a, hi, p, le, lo, up, f2))
+
+def write.below(+m: Mem(), +p: Nat, +v: Nt.Wd, +a: Nat, +lo: Gc.Le(a, p)) -> S.Same.below(a, m, Nt.Wds.set(m, p, v)):
+  M.words.low(a, m, p, v, 0n, (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : Gc.Le(_, p); lo))
+'''
+out("block_items.bend","# roles: the stack of the code that writes a block\n# =================================================",b)
+######## end of g_items.py
+
+######## g_leaf.py
+from mac import *
+CP="+fs: List<&2, Nt.Fun>, +b: Nat, +here: {Nt.Fun.find(fs, Nt.Fn.rt{Bl.Code.next(b)}) == Some{Bl.Fun.next(b)} : Maybe<&2, Nt.Fun>}, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +ge: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +a: Nat, +z: Nat, +two: Gc.Le(2n, a)"
+CA="fs, b, here, r, g, end, ge, cap, a, z, two"
+SPp="+q: Nat, +k: Nat, +t: Nat, +n: Nat, +m: Mem(), +lt: Gc.Le(1n+Nat.add(k, a), end), +zt: Gc.Le(z, t), +te: Gc.Le(2n+t, end)"
+SA="q, k, t, n, m, lt, zt, te"
+LS="[Nt.Wd.adr{a}, Nt.Wd.num{Pu.At(k, 0n)}, Nt.Wd.adr{2n+t}, Nt.Wd.adr{z}, Nt.Wd.num{n}, Nt.Wd.adr{t}, %s]"
+FR="fs, b, r, g, a, z"
+def run(q,k,t,n,m): return f"Run({FR}, {q}, {k}, {t}, {n}, {m})"
+def st(m): return f"Hp.State.of({m}, r, g)"
+NONE="(Nt.Wd.none{}, ({==}, {==}))"
+def leaf(ls,le,he,lo,hi,el=None,eh=None,x="Rt.L(1n)",k="k",m="m",ex=None,res=None):
+  p=f"Nat.add({k}, a)"
+  el=el or "({==}, ({==}, ({==}, ({==}, Unit{}))))"; eh=eh or "({==}, ({==}, ({==}, ({==}, Unit{}))))"
+  m1=f"Nt.Wds.set({m}, {p}, St.Raw({lo}, {hi}))"
+  ex=ex or f"St.loc(Con{{{m1}, St.Mems({m}, {p}, {lo}, {hi})}}, 1n, {ls}, r, g, Nt.Wd.num{{Pu.At({k}, 0n)}}, {{==}})"
+  return f"St.leaf(b, {x}, {le}, {he}, q, {ls}, fs, {res or run('q','1n+'+k,'t','n',m1)}, r, g, end, ge, cap, {m}, a, {k}, t, z, n, {lo}, {hi}, two, lt, {{==}}, {{==}}, {{==}}, {{==}},\n    {ex}, {el}, {eh}, {{==}})"
+b=f'''
+def Mem() -> Data:
+  List<&2, Nt.Wd>
+
+def Bits(x: U32) -> Word(32n):
+  match x:
+    case U32{{w}}:
+      w
+
+# The writer at its next entry
+# ----------------------------
+
+# the run of Fun.next: k words are in the row, the stack ends at t, and n words more may come
+def Run(+fs: List<&2, Nt.Fun>, +b: Nat, +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +z: Nat, +q: Nat, +k: Nat, +t: Nat, +n: Nat, +m: Mem()) -> Nt.Res:
+  Gc.Fn.run(q, Nt.Fn.rt{{Bl.Code.next(b)}}, St.Args(a, k, t, z, n), Hp.State.of(m, r, g), fs)
+
+def Then(c: Nt.Ins) -> Nt.Ins:
+  match c:
+    case Nt.Ins.let{{_, d}}:
+      d
+    case Nt.Ins.if{{_, _, _, _, d}}:
+      d
+    case d:
+      d
+
+# the code of Fun.next when it has the two words of the entry
+def Entry(+b: Nat) -> Nt.Ins:
+  Then(Then(Then(Then(Do.Fun.body(Bl.Fun.next(b))))))
+
+def Locs(+a: Nat, +k: Nat, +t: Nat, +z: Nat, +n: Nat, +w: Nt.Wd, +f: Nt.Wd) -> List<&2, Nt.Wd>:
+  {LS%"w, f"}
+
+def sub.zero(n: Nat) -> {{Nat.sub(n, 0n) == n : Nat}}:
+  match n:
+    case 0n: {{==}}
+    case 1n+_: {{==}}
+
+def minus.two(+t: Nat, fit: {{Nt.Nat.fits(t) == True{{}} : Bool}}) -> {{Nt.Op.run(Nt.Op.minus{{}}, Nt.Wd.adr{{2n+t}}, Nt.Wd.num{{2n}}) == Some{{Nt.Wd.adr{{t}}}} : Maybe<&2, Nt.Wd>}}:
+  %sub.zero(t) : {{Nt.Op.run(Nt.Op.minus{{}}, Nt.Wd.adr{{2n+t}}, Nt.Wd.num{{2n}}) == Some{{Nt.Wd.adr{{_}}}} : Maybe<&2, Nt.Wd>}}
+  O.minus(2n+t, 2n, K.le.of_zero(t), (%Equal.sym(Nat, Nat.sub(t, 0n), t, sub.zero(t)) : {{Nt.Nat.fits(_) == True{{}} : Bool}}; fit))
+
+def load.is(+m: Mem(), +pages: Nat, +end: Nat, +t: Nat, +i: Nat, +w: Nt.Wd, ge: {{end == Nat.mul(pages, Nt.Page.words()) : Nat}}, h: Gc.Le(1n+Nat.add(i, t), end), e: {{Nt.Mem.get(m, Nat.add(i, t)) == w : Nt.Wd}}) ->
+  {{Nt.Mem.load(m, pages, Nt.Wd.adr{{t}}, i) == Some{{w}} : Maybe<&2, Nt.Wd>}}:
+  %e : {{Nt.Mem.load(m, pages, Nt.Wd.adr{{t}}, i) == Some{{_}} : Maybe<&2, Nt.Wd>}}
+  O.load(m, pages, end, t, i, ge, h)
+
+def entry({CP}, {SPp}, +w: Nt.Wd, +f: Nt.Wd, +ew: {{Nt.Mem.get(m, t) == w : Nt.Wd}}, +ef: {{Nt.Mem.get(m, 1n+t) == f : Nt.Wd}}, +res: Nt.Res, h: Do.Does(Entry(b), q, Locs(a, k, t, z, n, w, f), {st("m")}, fs, res)) ->
+  {{{run("1n+q","k","2n+t","n","m")} == res : Nt.Res}}:
+  Do.fun.run(Bl.Fun.next(b), q, St.Args(a, k, 2n+t, z, n), {st("m")}, fs, res, here, {{==}},
+    Inr{{(O.some(Bool, Nat.is_eq(2n+t, z), False{{}}, I.more.ne(2n+t, z, K.le.trans(z, t, 1n+t, zt, L.le.up(1n, t)))),
+      (Nt.Wd.adr{{t}}, (minus.two(t, Ft.below(t, end, cap, K.le.trans(t, 2n+t, end, L.le.up(2n, t), te))),
+        (w, (load.is(m, Hp.Eng.pages(g), end, t, 0n, w, ge, K.le.trans(1n+t, 2n+t, end, L.le.up(1n, 1n+t), te), ew),
+          (f, (load.is(m, Hp.Eng.pages(g), end, t, 1n, f, ge, te, ef), h)))))))}})
+
+# a number in all the memories
+def each.is(ms: List<&2, Mem()>, +x: U32, +ls: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +w: Word(32n), +e: {{U32{{w}} == x : U32}}) -> Pu.Each(Cd.Exp.u32(x), ls, ms, r, g, Nt.Wd.u32{{w}}):
+  %e : Pu.Each(Cd.Exp.u32(_), ls, ms, r, g, Nt.Wd.u32{{w}})
+  St.num(ms, ls, r, g, w)
+'''
+# path through tests: list of booleans
+def path(ts,end):
+  for t in reversed(ts): end=("Inl" if t else "Inr")+"{({==}, "+end+")}"
+  return end
+V0=[0,1,0,0]   # flag 0, no hole, no pointer
+kinds={ # word, tests in Leaf.value, le, he, lo, hi
+ "nil":("Nt.Wd.nil{}",[0,0,1],"Cd.Exp.u32(0)","Cd.Exp.u32(Bl.Tag.nil())","Bits(0)","Bits(12)"),
+ "rfl":("Nt.Wd.rfl{}",[0,0,0,0,0,0,0,0,1],"Cd.Exp.u32(0)","Cd.Exp.u32(Bl.Tag.rfl())","Bits(0)","Bits(1)"),
+ "opq":("Nt.Wd.opq{}",[0]*11,"Cd.Exp.u32(0)","Cd.Exp.u32(Bl.Tag.opq())","Bits(0)","Bits(2)"),
+}
+EX="+ew: {Nt.Mem.get(m, t) == %s : Nt.Wd}, +ef: {Nt.Mem.get(m, 1n+t) == %s : Nt.Wd}"
+def step(name,params,w,f,lo,hi,body,pre=""):
+  global b
+  b+=f'''
+def {name}({CP}, {SPp}{params}, {EX%(w,f)}) -> {{{run("1n+q","k","2n+t","n","m")} == {run("q","1n+k","t","n",f"Nt.Wds.set(m, Nat.add(k, a), St.Raw({lo}, {hi}))")} : Nt.Res}}:
+{pre}  entry({CA}, {SA}, {w}, {f}, ew, ef, {run("q","1n+k","t","n",f"Nt.Wds.set(m, Nat.add(k, a), St.Raw({lo}, {hi}))")},
+    {body})
+'''
+def none(name,params,w,f,body):
+  global b
+  b+=f'''
+def {name}({CP}, {SPp}{params}, {EX%(w,f)}) -> {{{run("1n+q","k","2n+t","n","m")} == Nt.Res.ret{{Nt.Wd.none{{}}, {st("m")}}} : Nt.Res}}:
+  entry({CA}, {SA}, {w}, {f}, ew, ef, Nt.Res.ret{{Nt.Wd.none{{}}, {st("m")}}},
+    {body})
+'''
+F0="Nt.Wd.num{0n}"
+def ls(w,f=F0): return f"Locs(a, k, t, z, n, {w}, {f})"
+b+="\n# Values of one word\n# ------------------\n"
+for nm,(w,ts,le,he,lo,hi) in kinds.items():
+  step(nm,"",w,F0,lo,hi,path(V0+ts,leaf(ls(w),le,he,lo,hi)))
+step("hole","","Nt.Wd.none{}",F0,"Bits(0)","Bits(18)",path([0,1,1],leaf(ls("Nt.Wd.none{}"),"Cd.Exp.u32(0)","Cd.Exp.u32(Bl.Tag.hole())","Bits(0)","Bits(18)")))
+w="Nt.Wd.u32{x}"
+step("u32",", +x: Word(32n)",w,F0,"x","Bits(8)",path(V0+[1],leaf(ls(w),"Rt.L(6n)","Cd.Exp.u32(Bl.Tag.u32())","x","Bits(8)")))
+b+=f'''
+def nat.fit(+i: Nat, +x: Word(32n), e: {{U32{{x}} == U32.from_nat(i) : U32}}) -> {{Nt.Op.run(Nt.Op.prim{{Nt.Prim.u32_from_nat{{}}}}, Nt.Wd.nat{{i}}, Nt.Wd.none{{}}) == Some{{Nt.Wd.u32{{x}}}} : Maybe<&2, Nt.Wd>}}:
+  %e : {{Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{{Nt.Number.wd(Nt.Number.u32{{_}})}}, w => Nt.Wd.fit(w)) == Some{{Nt.Wd.u32{{x}}}} : Maybe<&2, Nt.Wd>}}
+  {{==}}
+'''
+w="Nt.Wd.nat{i}"
+nf="nat.fit(i, x, e)"
+step("nat",", +i: Nat, +x: Word(32n), +e: {U32{x} == U32.from_nat(i) : U32}",w,F0,"x","Bits(7)",path(V0+[0,1],leaf(ls(w),"Bl.Low(Nt.Prim.u32_from_nat{}, Rt.L(6n))","Cd.Exp.u32(Bl.Tag.nat())","x","Bits(7)",el=f"({nf}, ({nf}, ({nf}, ({nf}, Unit{{}}))))")))
+# labels
+def labstep(name,w,ts,e,hi,tag):
+  P=", +j: Nm.Name(), +v: Word(32n), +found: {Gc.Fn.run(q, Nt.Fn.rt{Bl.Code.label(b)}, [Nt.Wd.lab{j}], Hp.State.of(m, r, g), fs) == Nt.Res.ret{Nt.Wd.u32{v}, Hp.State.of(m, r, g)} : Nt.Res}"
+  l9=f"[Nt.Wd.adr{{a}}, Nt.Wd.num{{Pu.At(k, 0n)}}, Nt.Wd.adr{{2n+t}}, Nt.Wd.adr{{z}}, Nt.Wd.num{{n}}, Nt.Wd.adr{{t}}, {w}, {F0}, Nt.Wd.u32{{v}}]"
+  call=lambda x,rest:f"([Nt.Wd.lab{{j}}], ({x}, ({st('m')}, ({{==}}, (found, {rest})))))"
+  step(name,P,w,F0,"v",f"Bits({tag})",path(V0+ts,call("Nt.Wd.u32{v}","Inr{({==}, "+leaf(l9,"Rt.L(8n)",hi,"v",f"Bits({tag})")+")}")))
+  none(name+".no",P.replace("+v: Word(32n), ","").replace("Nt.Wd.u32{v}","Nt.Wd.none{}"),w,F0,path(V0+ts,call("Nt.Wd.none{}","Inl{({==}, "+NONE+")}")))
+labstep("lab","Nt.Wd.lab{j}",[0,0,0,1],"Rt.L(6n)","Cd.Exp.u32(Bl.Tag.lab())",0)
+labstep("ctor","Nt.Wd.ctor{j}",[0,0,0,0,0,0,0,1,1],"","Cd.Exp.u32(Bl.Tag.ctor())",6)
+b+="\n# Values that do not go over\n# --------------------------\n"
+none("fun.no",", +f: Nt.Fn","Nt.Wd.fun{f}",F0,path(V0+[0]*9+[1],NONE))
+none("exp.no",", +f: Nt.Fn","Nt.Wd.exp{f}",F0,path(V0+[0]*10+[1],NONE))
+none("odd.no",", +j: Nm.Name()","Nt.Wd.odd{j}",F0,path(V0+[0,0,0,0,0,0,0,1,0],NONE))
+none("arr.no",", +x: Nat, +s: Nat, +l: Nat, +o: Bool","Nt.Wd.arr{x, s, l, o}",F0,path(V0+[0,0,0,0,0,0,1],NONE))
+none("fun.cell.no",", +d: Bool, +x: Nat, +o: Bool","Nt.Wd.ptr{Nt.Cell.fun{}, d, x, o}",F0,path([0,1,0,1,1],NONE))
+none("exp.cell.no",", +d: Bool, +x: Nat, +o: Bool","Nt.Wd.ptr{Nt.Cell.exp{}, d, x, o}",F0,path([0,1,0,1,0,1],NONE))
+if __name__=="__main__":
+  out("block_leaf.bend","# roles: what the writer of a block does with an entry of one word\n# ================================================================",b,"import ./block_items.bend as I\nimport ./block_put.bend as Pu\nimport ./block_step.bend as St\n")
+######## end of g_leaf.py
+
+######## g_sense.py
+from mac import *
+GE="Got()"
+b=r'''
+def Got() -> Data:
+  Maybe<&2, B.Got>
+
+def Vals() -> Data:
+  List<&2, Fl.Val>
+
+# Fields
+# ------
+
+# the last word of the cell of a list: a list of one value is this value
+def Tail.val(b: Fl.Val) -> Fl.Val:
+  match b:
+    case Fl.Val.con{c, Fl.Val.nil{}}:
+      c
+    case v:
+      v
+
+# it is the cell of a list
+def Tail.is_cell(b: Fl.Val) -> Bool:
+  match b:
+    case Fl.Val.con{_, Fl.Val.nil{}}:
+      False{}
+    case Fl.Val.con{_, _}:
+      True{}
+    case _:
+      False{}
+
+def List.of(vs: Fl.Val) -> Vals():
+  match vs:
+    case Fl.Val.con{a, b}:
+      Con{a, List.of(b)}
+    case _:
+      Nil{}
+
+# the values that the words of the cell of x hold
+def Flds(x: Fl.Val) -> Vals():
+  match x:
+    case Fl.Val.tup{_, a, b}:
+      [a, b]
+    case Fl.Val.ctor{_, vs}:
+      List.of(vs)
+    case Fl.Val.con{a, b}:
+      [a, Tail.val(b)]
+    case _:
+      Nil{}
+
+def Len(fs: Vals()) -> Nat:
+  List.length(&2, Fl.Val, fs)
+
+def Shape(x: Fl.Val) -> Nt.Cell:
+  match x:
+    case Fl.Val.tup{q, _, _}:
+      Nt.Cell.pair{q}
+    case Fl.Val.ctor{k, vs}:
+      Nt.Cell.ctor{k, Len(List.of(vs))}
+    case _:
+      Nt.Cell.con{}
+
+def Dat(x: Fl.Val) -> Bool:
+  match x:
+    case Fl.Val.con{_, _}:
+      False{}
+    case v:
+      Fl.Val.is_data(v)
+
+def Trees(fs: Vals()) -> Gc.Tree:
+  match fs:
+    case Nil{}:
+      Gc.Tree.nil{}
+    case Con{f, rest}:
+      Gc.Tree.con{Re.Tree.of(f), Trees(rest)}
+
+def Good(x: Fl.Val) -> Data:
+  {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}
+
+def Term(x: Fl.Val) -> Data:
+  {Fl.Val.is_term(x) == True{} : Bool}
+
+# the row of x is that of x itself
+def Same(x: Fl.Val) -> Data:
+  {S.Val.sent(x) == x : Fl.Val}
+
+def Goods(fs: Vals()) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{+f, rest}:
+      Gc.And(Good(f), Goods(rest))
+
+def Sames(fs: Vals()) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{+f, rest}:
+      Gc.And(Same(f), Sames(rest))
+
+def term.same(x: Fl.Val, h: Term(x)) -> Same(x):
+  match x h:
+    case Fl.Val.lab{_} _: {==}
+    case Fl.Val.rfl{} _: {==}
+    case Fl.Val.opq{} _: {==}
+    case Fl.Val.tup{_, _, _} _: {==}
+    case Fl.Val.ctor{_, _} _: {==}
+    case Fl.Val.nat{_} _: {==}
+    case Fl.Val.u32{_} _: {==}
+    case Fl.Val.word{_, _} _: {==}
+    case Fl.Val.odd{+k} e: K.ff(Same(Fl.Val.odd{k}), e)
+    case Fl.Val.fun{_, _} _: {==}
+    case Fl.Val.exp{_, _} _: {==}
+    case Fl.Val.nil{} e: K.ff(Same(Fl.Val.nil{}), e)
+    case Fl.Val.con{+a, +b} e: K.ff(Same(Fl.Val.con{a, b}), e)
+
+def Fields.good(vs: Fl.Val) -> Data:
+  {Re.Val.is_good(vs, Re.Place.fields{}) == True{} : Bool}
+
+# a constructor
+# -------------
+
+def ctor.trees(vs: Fl.Val, h: Fields.good(vs)) -> {Re.Val.tree(vs, True{}) == Trees(List.of(vs)) : Gc.Tree}:
+  match vs h:
+@OTHERS{{Re.Val.tree(%s, True{}) == Trees(List.of(%s)) : Gc.Tree}}@
+    case Fl.Val.nil{} _: {==}
+    case Fl.Val.con{+a, +b} e:
+      Equal.cong(Gc.Tree, Gc.Tree, t => Gc.Tree.con{Re.Tree.of(a), t}, Re.Val.tree(b, True{}), Trees(List.of(b)), ctor.trees(b, and.c(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), e)))
+
+def ctor.len(vs: Fl.Val) -> {Fl.Val.length(vs) == Len(List.of(vs)) : Nat}:
+  match vs:
+@PLAIN@
+    case Fl.Val.con{_, +b}: Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(b), Len(List.of(b)), ctor.len(b))
+
+def ctor.fields(vs: Fl.Val, h: Fields.good(vs)) -> Gc.And(Goods(List.of(vs)), Sames(List.of(vs))):
+  match vs h:
+@OTHERS{Gc.And(Goods(List.of(%s)), Sames(List.of(%s)))}@
+    case Fl.Val.nil{} _: (Unit{}, Unit{})
+    case Fl.Val.con{+a, +b} +e:
+      +ih = {ctor.fields(b, and.c(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), e)) : Gc.And(Goods(List.of(b)), Sames(List.of(b)))}
+      ((and.b(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), e), L.fst(Goods(List.of(b)), Sames(List.of(b)), ih)), (term.same(a, and.a(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), e)), L.snd(Goods(List.of(b)), Sames(List.of(b)), ih)))
+'''
+CONS=["lab{+k}","rfl{}","opq{}","tup{+q, +x, +y}","ctor{+k, +ws}","nat{+n}","u32{+u}","word{+n, +w}","odd{+k}","fun{+f, +ws}","exp{+f, +ws}"]
+import re
+def others(m):
+  t=m.group(1); r=[]
+  for c in CONS:
+    v="Fl.Val."+c.replace("+","")
+    r.append(f"    case Fl.Val.{c} e: K.ff({t.replace('%s',v)}, e)")
+  return "\n".join(r)
+b=b.replace("@PLAIN@","\n".join(f"    case Fl.Val.{c}: {{==}}" for c in CONS+["nil{}"]).replace("+",""))
+b=re.sub(r"@OTHERS\{(.*)\}@",others,b)
+AND3='''
+def and.a(+a: Bool, +b: Bool, +c: Bool, +h: {a && b && c == True{} : Bool}) -> {a == True{} : Bool}: K.and.l(a, b, K.and.l(a && b, c, h))
+def and.b(+a: Bool, +b: Bool, +c: Bool, +h: {a && b && c == True{} : Bool}) -> {b == True{} : Bool}: K.and.r(a, b, K.and.l(a && b, c, h))
+def and.c(+a: Bool, +b: Bool, +c: Bool, +h: {a && b && c == True{} : Bool}) -> {c == True{} : Bool}: K.and.r(a && b, c, h)
+'''
+b=b.replace("def Fields.good(vs",AND3.strip()+"\n\ndef Fields.good(vs",1)
+def tails(plain,one,cell,absurd,pats="",wild="_",ind="    "):
+  # cases of the tail v of con{a, b}: plain(v) for no list, one: con{c, nil}, cell(v): longer
+  r=[]
+  for c in CONS:
+    v="Fl.Val."+c.replace("+","")
+    r.append(f"{ind}case Fl.Val.{c}{pats}: {plain(v)}")
+  r.append(f"{ind}case Fl.Val.nil{{}}{pats}: {absurd}")
+  r.append(f"{ind}case Fl.Val.con{{+c, Fl.Val.nil{{}}}}{pats}: {one}")
+  for c in CONS+["con{+d1, +d2}"]:
+    v="Fl.Val.con{c, Fl.Val."+c.replace("+","")+"}"
+    r.append(f"{ind}case Fl.Val.con{{+c, Fl.Val.{c}}}{pats}: {cell(v)}")
+  return "\n".join(r)
+GA="K.and.l(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}) && Re.Val.is_good(%s, Re.Place.value{}), %s)"
+b+=f'''
+# A value with a cell
+# -------------------
+
+def Is.cell(x: Fl.Val) -> Data:
+  {{I.Val.is_cell(x) == True{{}} : Bool}}
+
+def con.tree(+a: Fl.Val, b: Fl.Val, h: Is.cell(Fl.Val.con{{a, b}})) -> {{Re.Tree.of(Fl.Val.con{{a, b}}) == Gc.Tree.cell{{Nt.Cell.con{{}}, False{{}}, Trees([a, Tail.val(b)])}} : Gc.Tree}}:
+  match b h:
+{tails(lambda v:"{==}","{==}",lambda v:"{==}","K.ff({Re.Tree.of(Fl.Val.con{a, Fl.Val.nil{}}) == Gc.Tree.cell{Nt.Cell.con{}, False{}, Trees([a, Tail.val(Fl.Val.nil{})])} : Gc.Tree}, e)",pats=" e")}
+
+def ctor.tree(+k: Nm.Name(), +vs: Fl.Val, +d: Bool, h: Fields.good(vs), n: {{Gc.Le(1n, Len(List.of(vs)))}}) -> Unit:
+  Unit{{}}
+
+# FACT: the tree of a value with a cell is the cell of its fields
+def tree.is(x: Fl.Val, +good: Good(x), +cell: Is.cell(x)) -> {{Re.Tree.of(x) == Gc.Tree.cell{{Shape(x), Dat(x), Trees(Flds(x))}} : Gc.Tree}}:
+  match x good cell:
+    case Fl.Val.tup{{_, _, _}} _ _: {{==}}
+    case Fl.Val.con{{+a, +b}} _ e: con.tree(a, b, e)
+    case Fl.Val.ctor{{+k, Fl.Val.con{{+a, +b}}}} g _:
+      +vs = {{Fl.Val.con{{a, b}} : Fl.Val}}
+      +d = Fl.Val.is_data(Fl.Val.ctor{{k, vs}})
+      +e1 = ctor.trees(vs, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{{}}), g))
+      +e2 = ctor.len(vs)
+      %Equal.sym(Gc.Tree, Re.Val.tree(vs, True{{}}), Trees(List.of(vs)), e1) : {{Re.Ctor.tree(Fl.Val.length(vs), k, d, _) == Gc.Tree.cell{{Nt.Cell.ctor{{k, Len(List.of(vs))}}, d, Trees(List.of(vs))}} : Gc.Tree}}
+      %Equal.sym(Nat, Fl.Val.length(vs), Len(List.of(vs)), e2) : {{Re.Ctor.tree(_, k, d, Trees(List.of(vs))) == Gc.Tree.cell{{Nt.Cell.ctor{{k, Len(List.of(vs))}}, d, Trees(List.of(vs))}} : Gc.Tree}}
+      {{==}}
+@NOCELL3@
+'''
+def nocell(goal,n):
+  r=[]
+  for c in [x for x in CONS if not x.startswith(("tup","ctor"))]+["nil{}"]:
+    v="Fl.Val."+c.replace("+","")
+    r.append(f"    case Fl.Val.{c}{' _'*(n-2)} e: K.ff({goal.replace('%s',v)}, e)")
+  for c in CONS+["nil{}"]:
+    v="Fl.Val.ctor{j, Fl.Val."+c.replace("+","")+"}"
+    r.append(f"    case Fl.Val.ctor{{+j, Fl.Val.{c}}}{' _'*(n-2)} e: K.ff({goal.replace('%s',v)}, e)")
+  return "\n".join(r)
+b=re.sub(r"def ctor\.tree\(\+k.*?Unit\{\}\n\n","",b,flags=re.S)
+b=b.replace("@NOCELL3@",nocell("{Re.Tree.of(%s) == Gc.Tree.cell{Shape(%s), Dat(%s), Trees(Flds(%s))} : Gc.Tree}",3))
+CG="Goods([a, Tail.val(%s)])"
+b+=f'''
+def con.good(+a: Fl.Val, b: Fl.Val, +ga: Good(a), gb: Good(b), h: Is.cell(Fl.Val.con{{a, b}})) -> Goods([a, Tail.val(b)]):
+  match b gb h:
+{tails(lambda v:"(ga, (g, Unit{}))","(ga, (and.b(Fl.Val.is_term(c), Re.Val.is_good(c, Re.Place.value{}), True{}, g), Unit{}))",lambda v:"(ga, (g, Unit{}))","K.ff(Goods([a, Tail.val(Fl.Val.nil{})]), e)",pats=" g e").replace("nil{} g e","nil{} _ e").replace(" g e:"," g _:")}
+
+# FACT: its fields are good
+def flds.good(x: Fl.Val, +good: Good(x), +cell: Is.cell(x)) -> Goods(Flds(x)):
+  match x good cell:
+    case Fl.Val.tup{{+q, +a, +b}} +g _:
+      +ga = and.b(Fl.Val.is_term(a) && Fl.Val.is_term(b), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.value{{}}), g)
+      +gb = and.c(Fl.Val.is_term(a) && Fl.Val.is_term(b), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.value{{}}), g)
+      (ga, (gb, Unit{{}}))
+    case Fl.Val.con{{+a, +b}} +g e:
+      +ga = and.b(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.value{{}}), g)
+      +gb = and.c(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.value{{}}), g)
+      con.good(a, b, ga, gb, e)
+    case Fl.Val.ctor{{+k, Fl.Val.con{{+a, +b}}}} g _:
+      +vs = {{Fl.Val.con{{a, b}} : Fl.Val}}
+      L.fst(Goods(List.of(vs)), Sames(List.of(vs)), ctor.fields(vs, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{{}}), g)))
+{nocell("Goods(Flds(%s))",3)}
+
+# The stack of the law
+# --------------------
+
+def Push.all(fs: Vals(), g: Got()) -> Got():
+  match fs:
+    case Nil{{}}:
+      g
+    case Con{{f, rest}}:
+      Push.all(rest, S.Item.push(B.Item.val{{S.Val.sent(f)}}, g))
+
+def Stack.all(fs: Vals(), st: B.Stack()) -> B.Stack():
+  match fs:
+    case Nil{{}}:
+      st
+    case Con{{f, rest}}:
+      Stack.all(rest, Con{{B.Item.val{{S.Val.sent(f)}}, st}})
+
+def all.some(fs: Vals(), +st: B.Stack(), +r: B.Cells()) -> {{Push.all(fs, Some{{B.Got{{st, r}}}}) == Some{{B.Got{{Stack.all(fs, st), r}}}} : Got()}}:
+  match fs:
+    case Nil{{}}: {{==}}
+    case Con{{+f, +rest}}: all.some(rest, Con{{B.Item.val{{S.Val.sent(f)}}, st}}, r)
+
+def all.none(fs: Vals()) -> {{Push.all(fs, None{{}}) == None{{}} : Got()}}:
+  match fs:
+    case Nil{{}}: {{==}}
+    case Con{{_, +rest}}: all.none(rest)
+
+# the words after the fields of a list; is: its tail has a cell
+def Row.con(is_cell: Bool) -> B.Cells():
+  match is_cell:
+    case True{{}}:
+      [B.Cell{{0, Bl.Tag.con()}}]
+    case False{{}}:
+      [B.Cell{{0, Bl.Tag.nil()}}, B.Cell{{0, Bl.Tag.con()}}, B.Cell{{0, Bl.Tag.con()}}]
+
+# what the word of a constructor k with n fields does
+def Op.ctor(+k: Nm.Name(), n: Nat, g: Got()) -> Got():
+  match g:
+    case Some{{B.Got{{st, rest}}}}:
+      B.Got.with(rest, vs => Some{{Fl.Val.ctor{{k, vs}}}}, B.Stack.take(n, st, False{{}}, Fl.Val.nil{{}}, Nil{{}}))
+    case None{{}}:
+      None{{}}
+
+# what the own words of x do, after those of its fields
+def Op(x: Fl.Val, +bn: B.Names, +kids: B.Vals(), g: Got()) -> Got():
+  match x:
+    case Fl.Val.tup{{q, _, _}}:
+      Me.Push(bn, kids, B.Cell{{0, Bl.Tag.pair(q)}}, g)
+    case Fl.Val.con{{_, b}}:
+      Me.Runs(Row.con(Tail.is_cell(b)), bn, kids, g)
+    case Fl.Val.ctor{{k, vs}}:
+      Op.ctor(k, Len(List.of(vs)), g)
+    case _:
+      g
+
+def Pushed(+x: Fl.Val, g: Got()) -> Got():
+  S.Item.push(B.Item.val{{S.Val.sent(x)}}, g)
+
+# a pair
+def pair.two(q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +bn: B.Names, +kids: B.Vals(), g: Got()) -> {{Me.Push(bn, kids, B.Cell{{0, Bl.Tag.pair(q)}}, S.Item.push(B.Item.val{{b}}, S.Item.push(B.Item.val{{a}}, g))) == S.Item.push(B.Item.val{{Fl.Val.tup{{q, a, b}}}}, g) : Got()}}:
+  match q g:
+    case Bk.Quan.Q0{{}} Some{{B.Got{{_, _}}}}: {{==}}
+    case Bk.Quan.Q1{{}} Some{{B.Got{{_, _}}}}: {{==}}
+    case Bk.Quan.Q2{{}} Some{{B.Got{{_, _}}}}: {{==}}
+    case Bk.Quan.Q0{{}} None{{}}: {{==}}
+    case Bk.Quan.Q1{{}} None{{}}: {{==}}
+    case Bk.Quan.Q2{{}} None{{}}: {{==}}
+
+def op.tup(+q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +bn: B.Names, +kids: B.Vals(), +g: Got(), ha: Same(a), hb: Same(b)) -> {{Me.Push(bn, kids, B.Cell{{0, Bl.Tag.pair(q)}}, Push.all([a, b], g)) == Pushed(Fl.Val.tup{{q, a, b}}, g) : Got()}}:
+  %Equal.sym(Fl.Val, S.Val.sent(a), a, ha) : {{Me.Push(bn, kids, B.Cell{{0, Bl.Tag.pair(q)}}, S.Item.push(B.Item.val{{S.Val.sent(b)}}, S.Item.push(B.Item.val{{_}}, g))) == Pushed(Fl.Val.tup{{q, a, b}}, g) : Got()}}
+  %Equal.sym(Fl.Val, S.Val.sent(b), b, hb) : {{Me.Push(bn, kids, B.Cell{{0, Bl.Tag.pair(q)}}, S.Item.push(B.Item.val{{_}}, S.Item.push(B.Item.val{{a}}, g))) == Pushed(Fl.Val.tup{{q, a, b}}, g) : Got()}}
+  pair.two(q, a, b, bn, kids, g)
+
+# a list
+def con.two(+a: Fl.Val, +b: Fl.Val, +bn: B.Names, +kids: B.Vals(), g: Got()) -> {{Me.Push(bn, kids, B.Cell{{0, Bl.Tag.con()}}, S.Item.push(B.Item.val{{b}}, S.Item.push(B.Item.val{{a}}, g))) == S.Item.push(B.Item.val{{Fl.Val.con{{a, b}}}}, g) : Got()}}:
+  match g:
+    case Some{{B.Got{{_, _}}}}: {{==}}
+    case None{{}}: {{==}}
+
+def con.last(+a: Fl.Val, +v: Fl.Val, +bn: B.Names, +kids: B.Vals(), g: Got()) -> {{Me.Runs(Row.con(False{{}}), bn, kids, S.Item.push(B.Item.val{{v}}, S.Item.push(B.Item.val{{a}}, g))) == S.Item.push(B.Item.val{{Fl.Val.con{{a, Fl.Val.con{{v, Fl.Val.nil{{}}}}}}}}, g) : Got()}}:
+  match g:
+    case Some{{B.Got{{_, _}}}}: {{==}}
+    case None{{}}: {{==}}
+
+def con.op(+a: Fl.Val, b: Fl.Val, +bn: B.Names, +kids: B.Vals(), +g: Got(), gb: Good(b), h: Is.cell(Fl.Val.con{{a, b}})) ->
+  {{Me.Runs(Row.con(Tail.is_cell(b)), bn, kids, S.Item.push(B.Item.val{{S.Val.sent(Tail.val(b))}}, S.Item.push(B.Item.val{{a}}, g))) == S.Item.push(B.Item.val{{Fl.Val.con{{a, S.Tail.sent(b)}}}}, g) : Got()}}:
+  match b gb h:
+{tails(lambda v:f"con.last(a, {v}, bn, kids, g)","""
+      %Equal.sym(Fl.Val, S.Val.sent(c), c, term.same(c, and.a(Fl.Val.is_term(c), Re.Val.is_good(c, Re.Place.value{}), True{}, g0))) : {Me.Runs(Row.con(False{}), bn, kids, S.Item.push(B.Item.val{_}, S.Item.push(B.Item.val{a}, g))) == S.Item.push(B.Item.val{Fl.Val.con{a, Fl.Val.con{c, Fl.Val.nil{}}}}, g) : Got()}
+      con.last(a, c, bn, kids, g)""",lambda v:f"con.two(a, S.Val.sent({v}), bn, kids, g)","K.ff({Me.Runs(Row.con(Tail.is_cell(Fl.Val.nil{})), bn, kids, S.Item.push(B.Item.val{S.Val.sent(Tail.val(Fl.Val.nil{}))}, S.Item.push(B.Item.val{a}, g))) == S.Item.push(B.Item.val{Fl.Val.con{a, S.Tail.sent(Fl.Val.nil{})}}, g) : Got()}, e)",pats=" _ _").replace("nil{} _ _:","nil{} _ e:").replace("nil{}} _ _:","nil{}} g0 _:")}
+
+def con.sent(+a: Fl.Val, b: Fl.Val, h: Is.cell(Fl.Val.con{{a, b}})) -> {{S.Val.sent(Fl.Val.con{{a, b}}) == Fl.Val.con{{a, S.Tail.sent(b)}} : Fl.Val}}:
+  match b h:
+{chr(10).join(f"    case Fl.Val.{c} _: {{==}}" for c in CONS+["con{_, _}"])}
+    case Fl.Val.nil{{}} e: K.ff({{S.Val.sent(Fl.Val.con{{a, Fl.Val.nil{{}}}}) == Fl.Val.con{{a, S.Tail.sent(Fl.Val.nil{{}})}} : Fl.Val}}, e)
+
+# a constructor
+def Vals.app(vs: Fl.Val, acc: Fl.Val) -> Fl.Val:
+  match vs:
+    case Fl.Val.con{{a, b}}:
+      Fl.Val.con{{a, Vals.app(b, acc)}}
+    case _:
+      acc
+
+def take.all(vs: Fl.Val, +m: Nat, +st: B.Stack(), +acc: Fl.Val, h: Sames(List.of(vs))) ->
+  {{B.Stack.take(Nat.add(Len(List.of(vs)), m), Stack.all(List.of(vs), st), False{{}}, acc, Nil{{}}) == B.Stack.take(m, st, False{{}}, Vals.app(vs, acc), Nil{{}}) : Maybe<&2, B.Took>}}:
+  match vs h:
+{chr(10).join(f"    case Fl.Val.{c} _: {{==}}" for c in CONS+["nil{}"]).replace("+","")}
+    case Fl.Val.con{{+a, +b}} Tuple{{sa, sb}}:
+      +st1 = {{Con{{B.Item.val{{S.Val.sent(a)}}, st}} : B.Stack()}}
+      %K.add.succ(Len(List.of(b)), m) : {{B.Stack.take(_, Stack.all(List.of(b), st1), False{{}}, acc, Nil{{}}) == B.Stack.take(m, st, False{{}}, Fl.Val.con{{a, Vals.app(b, acc)}}, Nil{{}}) : Maybe<&2, B.Took>}}
+      Equal.trans(Maybe<&2, B.Took>, B.Stack.take(Nat.add(Len(List.of(b)), 1n+m), Stack.all(List.of(b), st1), False{{}}, acc, Nil{{}}), B.Stack.take(1n+m, st1, False{{}}, Vals.app(b, acc), Nil{{}}), B.Stack.take(m, st, False{{}}, Fl.Val.con{{a, Vals.app(b, acc)}}, Nil{{}}),
+        take.all(b, 1n+m, st1, acc, sb),
+        Equal.cong(Fl.Val, Maybe<&2, B.Took>, v => B.Stack.take(m, st, False{{}}, Fl.Val.con{{v, Vals.app(b, acc)}}, Nil{{}}), S.Val.sent(a), a, sa))
+
+def app.nil(vs: Fl.Val, h: Fields.good(vs)) -> {{Vals.app(vs, Fl.Val.nil{{}}) == vs : Fl.Val}}:
+  match vs h:
+@OT2@
+    case Fl.Val.nil{{}} _: {{==}}
+    case Fl.Val.con{{+a, +b}} e:
+      Equal.cong(Fl.Val, Fl.Val, v => Fl.Val.con{{a, v}}, Vals.app(b, Fl.Val.nil{{}}), b,
+        app.nil(b, and.c(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.fields{{}}), e)))
+
+def op.ctor(+k: Nm.Name(), +vs: Fl.Val, g: Got(), +h: Fields.good(vs)) -> {{Op.ctor(k, Len(List.of(vs)), Push.all(List.of(vs), g)) == S.Item.push(B.Item.val{{Fl.Val.ctor{{k, vs}}}}, g) : Got()}}:
+  match g:
+    case None{{}}:
+      %Equal.sym(Got(), Push.all(List.of(vs), None{{}}), None{{}}, all.none(List.of(vs))) : {{Op.ctor(k, Len(List.of(vs)), _) == None{{}} : Got()}}
+      {{==}}
+    case Some{{B.Got{{+st, +r}}}}:
+      +n = Len(List.of(vs))
+      +mk = {{v => Some{{Fl.Val.ctor{{k, v}}}} : Fl.Val -> Maybe<&2, Fl.Val>}}
+      %Equal.sym(Got(), Push.all(List.of(vs), Some{{B.Got{{st, r}}}}), Some{{B.Got{{Stack.all(List.of(vs), st), r}}}}, all.some(List.of(vs), st, r)) : {{Op.ctor(k, n, _) == Some{{B.Got{{Con{{B.Item.val{{Fl.Val.ctor{{k, vs}}}}, st}}, r}}}} : Got()}}
+      %K.add.zero(n) : {{B.Got.with(r, v => Some{{Fl.Val.ctor{{k, v}}}}, B.Stack.take(_, Stack.all(List.of(vs), st), False{{}}, Fl.Val.nil{{}}, Nil{{}})) == Some{{B.Got{{Con{{B.Item.val{{Fl.Val.ctor{{k, vs}}}}, st}}, r}}}} : Got()}}
+      +e = take.all(vs, 0n, st, Fl.Val.nil{{}}, L.snd(Goods(List.of(vs)), Sames(List.of(vs)), ctor.fields(vs, h)))
+      %Equal.sym(Maybe<&2, B.Took>, B.Stack.take(Nat.add(n, 0n), Stack.all(List.of(vs), st), False{{}}, Fl.Val.nil{{}}, Nil{{}}), Some{{B.Took{{Vals.app(vs, Fl.Val.nil{{}}), Nil{{}}, st}}}}, e) :
+        {{B.Got.with(r, v => Some{{Fl.Val.ctor{{k, v}}}}, _) == Some{{B.Got{{Con{{B.Item.val{{Fl.Val.ctor{{k, vs}}}}, st}}, r}}}} : Got()}}
+      %Equal.sym(Fl.Val, Vals.app(vs, Fl.Val.nil{{}}), vs, app.nil(vs, h)) : {{Some{{B.Got{{Con{{B.Item.val{{Fl.Val.ctor{{k, _}}}}, st}}, r}}}} == Some{{B.Got{{Con{{B.Item.val{{Fl.Val.ctor{{k, vs}}}}, st}}, r}}}} : Got()}}
+      {{==}}
+
+# FACT: its own words, after those of its fields, mean it
+def op.is(x: Fl.Val, +bn: B.Names, +kids: B.Vals(), +g: Got(), +good: Good(x), +cell: Is.cell(x)) -> {{Op(x, bn, kids, Push.all(Flds(x), g)) == Pushed(x, g) : Got()}}:
+  match x good cell:
+    case Fl.Val.tup{{+q, +a, +b}} +e _:
+      op.tup(q, a, b, bn, kids, g, term.same(a, K.and.l(Fl.Val.is_term(a), Fl.Val.is_term(b), and.a(Fl.Val.is_term(a) && Fl.Val.is_term(b), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.value{{}}), e))),
+        term.same(b, K.and.r(Fl.Val.is_term(a), Fl.Val.is_term(b), and.a(Fl.Val.is_term(a) && Fl.Val.is_term(b), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.value{{}}), e))))
+    case Fl.Val.con{{+a, +b}} +e +c:
+      +ta = and.a(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.value{{}}), e)
+      +gb = and.c(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{{}}), Re.Val.is_good(b, Re.Place.value{{}}), e)
+      %Equal.sym(Fl.Val, S.Val.sent(Fl.Val.con{{a, b}}), Fl.Val.con{{a, S.Tail.sent(b)}}, con.sent(a, b, c)) : {{Op(Fl.Val.con{{a, b}}, bn, kids, Push.all([a, Tail.val(b)], g)) == S.Item.push(B.Item.val{{_}}, g) : Got()}}
+      %Equal.sym(Fl.Val, S.Val.sent(a), a, term.same(a, ta)) : {{Me.Runs(Row.con(Tail.is_cell(b)), bn, kids, S.Item.push(B.Item.val{{S.Val.sent(Tail.val(b))}}, S.Item.push(B.Item.val{{_}}, g))) == S.Item.push(B.Item.val{{Fl.Val.con{{a, S.Tail.sent(b)}}}}, g) : Got()}}
+      con.op(a, b, bn, kids, g, gb, c)
+    case Fl.Val.ctor{{+k, Fl.Val.con{{+a, +b}}}} e _:
+      op.ctor(k, Fl.Val.con{{a, b}}, g, K.and.r(Nat.is_lt(Fl.Val.length(Fl.Val.con{{a, b}}), 16n), Re.Val.is_good(Fl.Val.con{{a, b}}, Re.Place.fields{{}}), e))
+{nocell("{Op(%s, bn, kids, Push.all(Flds(%s), g)) == Pushed(%s, g) : Got()}",3)}
+'''
+b=b.replace("@OT2@",others(re.match(r"@OTHERS\{(.*)\}@","@OTHERS{{Vals.app(%s, Fl.Val.nil{}) == %s : Fl.Val}}@")))
+out("block_sense.bend","# roles: what the words of a value mean together\n# ===============================================",b,"import ./block_items.bend as I\nimport ./block_mean.bend as Me\n")
+######## end of g_sense.py
+
+######## brief.txt
+RULES FOR EVERY AGENT OF THIS PR (PR 52 of bend-bootstrap)
+Read first: AGENTS.md in the root of the repo (binding), then the notes of your track in .cache/merge/TRACK.txt and the folder TRACK/ beside it.
+WHERE   Work only in your own git worktree (named in your task), on its branch wip/NAME. Commit there often. Do NOT push, do not touch another worktree, do not open a PR, do not write to GitHub.
+JUDGE   Only our own solver decides: `bun tools/check.ts FILE.bend ..` in the root of your worktree ("the solver finds N of N defs"). Never chkdefs, no Lean, no bend binary.
+        First steps of every proof: `bun tools/bend-synth/preflight.ts FILE`, then the search `bun src/Solver/scripts/solve.ts BOOK.bendtt hole:<def> ask:<def>`.
+        A template (a def with ~ arguments) that nothing uses with real arguments is not in the book, so it is NOT checked: give it a use with real arguments. Compare the number of defs.
+        `case _` does not open a value for our solver: write out the cases. Two instances of a recursive template with other ~ arguments are not equal by {==}. A function that is written in place
+        as a ~ argument is written out in full in the book: give it a name when the book explodes.
+NEVER   weaken or restate a law, add a premise to one, leave a hole, use an axiom, change a test, gate, benchmark or tolerance; change any .md file, the submodule bend, src/solver_contract, src/Book/impl.bend,
+        src/Book/*.lean, src/Book/Generated, src/Book/scripts, src/Shared/DataForm.lean, or a trusted model (src/Targets/*/Model/*.bend that is not in proofs/). If a law is false, stop, and report the counterexample.
+        No new test and no new law. Lemmas are free. Quality of proofs does not matter, their checking time does (keep a file under about a minute).
+MACHINE 4 cores and 15 GB for all of us: ONE check at a time, no whole book (src/main.bend) - the main session does that. Commands over a minute go in the background. Kill only your own processes.
+PUBLIC  The repo is public: no names, e-mails, tokens or local paths in commits. Unfinished commits start with UNFINISHED and say what is wrong. End each commit message with these two lines:
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01S71dGnb7wLqhSNeKLYLu2m
+REPORT  At the end, or when you are stuck: the last commit, which laws/facts are now proven (name, file, "N of N defs"), what is open and why, in under 25 lines. Say honestly what was not checked.
+        Do not start agents of your own.
+
+MACHINE: start each check, build or long run through <S>/heavy.sh (two at a time; it waits while the whole book is judged).
+######## end of brief.txt
