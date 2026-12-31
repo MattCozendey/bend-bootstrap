@@ -1,4 +1,4 @@
-STATE OF THE TRACK "STOP" (3a-lanes, shared stop), 2026-12-31. Branch wip/stop, head 10596083 = its start: NO source file is changed, so there is nothing to commit.
+STATE OF THE TRACK "STOP" (3a-lanes, shared stop), 2026-12-31. Branch wip/stop, newest notes are below under NEWS and in handover/stop/lemmas.txt
 Read before: 3a-lanes.txt (the design at its end). All paths are relative to the root of the repo.
 
 (a) THE LANE MODULE ON LLVMPIPE (Linux, 4 cores, shared machine)
