@@ -42,16 +42,23 @@ import ./shared/valid.bend as Va
 #   word 0  status   0 go on; 1 put the input, or the next response, at the address a, which has
 #                    room for n bytes: the host puts it there only when it fits;
 #                    2 the end, with the n bytes at a; 3 a request, the n bytes at a;
-#                    4 the buffer a, which is no 3, needs n more pages; 5 no more memory; 6 no result
+#                    4 the buffer a, which is no 3, needs n more pages; 5 no more memory; 6 no result;
+#                    7 is the module a ready?
 #   word 1  module   the module to dispatch next
 #   word 2  turns    from the host: how many turns each lane may take, less 1
 #   word 3  a
 #   word 4  n        from the host too: after status 1, how many bytes the input or the response
 #                    has; after status 4, how many pages the buffer now has: as before when the
-#                    host refuses, else at least what the program needs
+#                    host refuses, else at least what the program needs; after status 7, 1 when
+#                    the module is ready, else 0
 #
 # An address is a multiple of 4, in the buffer 1. The host fills the last word that it writes
 # with 0.
+#
+# The module 0 is ready at the start. The host may build each other one when the program first
+# asks for it, and a driver that refuses it is one for which it is never ready. A program may
+# dispatch a module without asking: the host then waits until it is ready, and the driver may
+# refuse the program there.
 #
 # Memory
 # ------
@@ -96,13 +103,14 @@ import ./shared/valid.bend as Va
 # its answers to the requests for pages, in order (None refuses, and Some gives so many pages
 # more than the program needs, as far as the most pages allow; past the list, it gives what the
 # program needs); whether it accepts the modules and the code, which it may refuse
-# for their size; the list of (turns per lane less 1, groups less 1) for successive dispatches;
+# for their size; the list of (turns per lane less 1, groups less 1, whether a module
+# that the program asks for just before is ready) for successive dispatches, past which none is;
 # a default group count less 1 (past the list, one turn); and at each step, which of the lanes that have
 # not ended is next (modulo how many these are; past the list, the first of them). A run of f
 # steps reads at most f of each list, so a claim that holds for all lists at one f holds for
 # every driver
 type Spirv.Round is Data:
-  Spirv.Round{turns: Nat, groups: Word(16n)}
+  Spirv.Round{turns: Nat, groups: Word(16n), ready: Bool}
 
 type Spirv.Driver is Data:
   Spirv.Driver{pages: Word(64n), grows: List<&2, Maybe<&2, Nat>>, accepts: Bool,
@@ -251,15 +259,23 @@ def Spirv.turn(ts: List<&2, Spirv.Round>) -> Nat:
   match ts:
     case Nil{}:
       0n
-    case Con{Spirv.Round{t, _}, _}:
+    case Con{Spirv.Round{t, _, _}, _}:
       t
 
 def Spirv.groups(ts: List<&2, Spirv.Round>, fallback: U32) -> U32:
   match ts:
     case Nil{}:
       fallback
-    case Con{Spirv.Round{_, k}, _}:
+    case Con{Spirv.Round{_, k, _}, _}:
       U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
+
+# what the host says when the program asks for a module
+def Spirv.ready(ts: List<&2, Spirv.Round>) -> U32:
+  match ts:
+    case Con{Spirv.Round{_, _, True{}}, _}:
+      1
+    case _:
+      0
 
 def Spirv.rest(-A: Data, xs: List<&2, A>) -> List<&2, A>:
   match xs:
@@ -403,7 +419,7 @@ def Spirv.Host.most(h: Spirv.Host) -> U32:
       m
 
 # what the host does for the status s, after a dispatch
-def Spirv.serve(s: U32, +h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, rounds: List<&2, Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>,
+def Spirv.serve(s: U32, +h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, +rounds: List<&2, Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>,
   ins: List<&2, List<&2, Word(8n)>>, +reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
   match s:
     case 0:
@@ -422,6 +438,8 @@ def Spirv.serve(s: U32, +h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order
       Spirv.Next.end{Oc.Outcome.out_of_memory{}}
     case 6:
       Spirv.Next.end{Oc.Outcome.no_result{}}
+    case 7:
+      Spirv.dispatch(h, Spirv.with_control(bs, 4, Spirv.ready(rounds)), order, rounds, grows, ins, reqs)
     case _:
       Spirv.bad()
 

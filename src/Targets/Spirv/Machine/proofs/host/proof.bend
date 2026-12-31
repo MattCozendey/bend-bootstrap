@@ -79,8 +79,8 @@ def peak.first(ts: List<&2, Sv.Spirv.Round>, +g: U32) ->
   match ts:
     case Nil{}:
       K.le.refl(U32.to_nat(g))
-    case Con{Sv.Spirv.Round{+t, +k}, +rs}:
-      +x : U32 = Sv.Spirv.groups([Sv.Spirv.Round{t, k}], g)
+    case Con{Sv.Spirv.Round{+t, +k, +b}, +rs}:
+      +x : U32 = Sv.Spirv.groups([Sv.Spirv.Round{t, k, b}], g)
       +y : U32 = Lw.Peak(g, rs)
       %Equal.sym(Nat, U32.to_nat(U32.max(x, y)), Nat.max(U32.to_nat(x), U32.to_nat(y)), max.value(x, y)) : L.Le(U32.to_nat(x), _)
       Mx.max.l(U32.to_nat(x), U32.to_nat(y))
@@ -90,8 +90,8 @@ def peak.rest(ts: List<&2, Sv.Spirv.Round>, +g: U32) ->
   match ts:
     case Nil{}:
       K.le.refl(U32.to_nat(g))
-    case Con{Sv.Spirv.Round{+t, +k}, +rs}:
-      +x : U32 = Sv.Spirv.groups([Sv.Spirv.Round{t, k}], g)
+    case Con{Sv.Spirv.Round{+t, +k, +b}, +rs}:
+      +x : U32 = Sv.Spirv.groups([Sv.Spirv.Round{t, k, b}], g)
       +y : U32 = Lw.Peak(g, rs)
       %Equal.sym(Nat, U32.to_nat(U32.max(x, y)), Nat.max(U32.to_nat(x), U32.to_nat(y)), max.value(x, y)) : L.Le(U32.to_nat(y), _)
       Mx.max.r(U32.to_nat(x), U32.to_nat(y))

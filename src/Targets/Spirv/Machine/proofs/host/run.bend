@@ -154,7 +154,7 @@ def groups.live(ts: List<&2, Sv.Spirv.Round>, +g: U32, some: Yes(U32.is_lt(0, g)
   match ts:
     case Nil{}:
       some
-    case Con{Sv.Spirv.Round{_, +k}, _}:
+    case Con{Sv.Spirv.Round{_, +k, _}, _}:
       groups.pos(k)
 
 def both(+words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: Yes(U32.is_lt(0, g)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +j: Nat, +s: Me.St, +k: Nat, +c: M.Cfg,
