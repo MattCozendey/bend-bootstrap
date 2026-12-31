@@ -7,9 +7,12 @@ DONE
     The case: the straight code of F gets stuck before its push, and the call before it never comes back. So Role.is_right of a main is false for this program (that main sends the offer is read, not proven).
     What is true: cut_real.bend, FACT placed: the run beside fails before the push, or the offer is there and is Row.offer(f, vs, mask). With cut_offer.bend (the walk) and mask_bits.bend (the test of Fun.levels).
     WAITS FOR A DECISION: Told.fork and Held.fine ask for a real offer in each case.
- 7  turns_flow.bend (771 of 771), turns_gives.bend: FACTS halts, asks, back. VERDICT7
-NOT DONE  6 is not needed by 3, 5 or 7 and is SIX
+ 7  turns_flow.bend (771 of 771), turns_gives.bend: FACTS halts, asks, back. The whole book with 3, 5 and 7: 111,447 of 111,447 defs.
+ 6  tree_one.bend (356 of 356), word_one.bend (714 of 714). "On terms Tree.of is one to one" is false with functions, which keep lists too (FACT two.terms). The writer sends no function, so it is said of
+    values without them. FACTS levels, fun.tree, frame.tree (Levels.same gives one tree), term, level, and word (one word holds the tree of one value, flat arrays too).
+WHOLE BOOK WITH ALL OF IT: BOOK
 TOOL  ask2.sh can not judge turns_gives.bend: the book of the Build proofs comes out in a wrong order. Judge it with the whole book.
+NEXT  the decision on lemma 3. Then nothing is left on this list.
 
 ===== THE TASK LIST AS IT WAS GIVEN =====
 Track simrole: what a role is made of, and what an offer means. TASKS, in this order:
