@@ -29,9 +29,10 @@ STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of han
     hook_source.bend   the_answer_follows: a value comes to a frame with an offer, whose answer is y. The frame gets stuck and its cut too, or both go on from the frame that it pushed.
       right.of: from Run.at and Fs.Safe, the run is never wrong from there on.
     stick_same.bend, cut_stuck.bend   Step.sticks: with all values, and for the cut.
+    helper_ends.bend, helper_answer.bend   answer: a helper that gives v to its hook for an offer of the run itself: the call of this offer gives v in the source program. It asks for Ck.Apart(q).
   FOR THE REVIEW SWEEP, proven code that changed: Select/proofs join_run, join_turn, join_last, join_ins, join_next, join_block, join_spec1, join_after, sim_round, sim_rkit, sim_rstart, sim_rapply,
     sim_rapply2, sim_rcall, sim_reval, sim_rsplit, run_goes, run_says; Recode/proofs run, turn, last, ins, near, write.
-  JUDGED: the whole book at cc7089c, 112,314 of 112,314 defs. Later commits: see their messages.
+  JUDGED: the whole book at cb10e3bc, 114,358 of 114,358 defs. Later commits: see their messages.
 
 THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.
 The relation of states is Bend text: src/Targets/shared/roles/proofs/state.bend (Main.runs, Work.runs, Main.rests, Work.rests, Main.state, Work.state; Cell, Cell.drive, Cell.read).
