@@ -196,12 +196,31 @@ def half.r(ks: Lc.Names(), +us: Fs(), +vs: Fs(), +xs: Fs(), +js: Cl.Tr(), +old: 
       (Equal.sym(Nat, Lc.Count(Dc.Ops(vs, Do.Old.ops(Olds(js, old), m, Log0(xs, m0), os)), k), Lc.Count(Dc.Ops(Cat(us, vs), Nil{}), k), end.count(k, us, vs, xs, js, old, m0, m, os, zs, nx, ex, eu, fine, says, g)),
         half.r(rest, us, vs, xs, js, old, m0, m, os, zs, nx, ex, eu, fine, says, g))
 
-def list.if(b: Bool, +js: Cl.Tr(), +old: Nat, +news: Fs(), e: {b == False{} : Bool}) -> {Ct.If(~Fs(), b, u => news, u => Rl.Changes.old(js, old, news)) == Cat(Olds(js, old), news) : Fs()}:
-  match b:
-    case True{}:
-      K.ft({news == Cat(Olds(js, old), news) : Fs()}, e)
-    case False{}:
-      Ml.old.app(js, old, Nil{}, news)
+def lt.none(i: Nat) -> {Nat.is_lt(i, 0n) == False{} : Bool}:
+  match i:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+# nothing is old before the first piece
+def olds.none(t: Cl.Tr(), +r: Fs()) -> {Rl.Changes.old(t, 0n, r) == r : Fs()}:
+  match t:
+    case Bt.BitTree.none{}:
+      {==}
+    case Bt.BitTree.leaf{Rl.Fragment{+i, +w, +k, +ws}}:
+      %Equal.sym(Bool, Nat.is_lt(i, 0n), False{}, lt.none(i)) : {Ct.If(~Fs(), _, u => Con{Rl.Fragment{i, w, k, ws}, r}, u => r) == r : Fs()}
+      {==}
+    case Bt.BitTree.node{+l, +h}:
+      Equal.trans(Fs(), Rl.Changes.old(l, 0n, Rl.Changes.old(h, 0n, r)), Rl.Changes.old(h, 0n, r), r, olds.none(l, Rl.Changes.old(h, 0n, r)), olds.none(h, r))
+
+def list.is(old: Nat, +js: Cl.Tr(), +news: Fs()) -> {Ct.If(~Fs(), Nat.is_eq(old, 0n), u => news, u => Rl.Changes.old(js, old, news)) == Cat(Olds(js, old), news) : Fs()}:
+  match old:
+    case 0n:
+      %Equal.sym(Fs(), Olds(js, 0n), Nil{}, olds.none(js, Nil{})) : {news == Cat(_, news) : Fs()}
+      {==}
+    case 1n++p:
+      Ml.old.app(js, 1n+p, Nil{}, news)
 
 def marked.l(us: Fs(), +vs: Fs(), +js: Cl.Tr(), +xs: Fs(), +m0: R.Names(), +m: R.Names(), +h: Mk.Marked(Cat(us, vs), js, xs, m0, m, None{})) -> K.P2(Mk.Marked(us, js, xs, m0, m, None{}), Mk.Marked(vs, js, xs, m0, m, None{})):
   Mk.marked.split(us, vs, js, xs, m0, m, None{}, h)
@@ -232,8 +251,7 @@ def places.app(+us: Fs(), +vs: Fs(), +xs: Fs(), +parts: {S.Parts(us) == S.Parts(
 
 # FACT: the delta of the marks is that of the whole row
 def drawn(+us: Fs(), +vs: Fs(), +xs: Fs(), +old: Nat, +count: Nat, +js: Cl.Tr(), +m0: R.Names(), +m: R.Names(), +os: Lc.Ops(), +packed: Bool, +jd: List<&2, Nat>, +small: P.Small(count), +nx: P.Numbered(xs, 0n), +ex: {R.Len(xs) == old : Nat},
-  +nz: P.Numbered(Cat(us, vs), 0n), +ez: {R.Len(Cat(us, vs)) == count : Nat}, +marks: Mk.Marked(Cat(us, vs), js, xs, m0, m, None{}), +wj: T.Wf(js), +pj: Ss.Path<js>, +parts: {S.Parts(us) == S.Parts(xs) : Rp.Ps()}, +g: Lc.Agree(os, Dc.Ops(xs, Nil{})),
-  +some: {Nat.is_eq(old, 0n) == False{} : Bool}) ->
+  +nz: P.Numbered(Cat(us, vs), 0n), +ez: {R.Len(Cat(us, vs)) == count : Nat}, +marks: Mk.Marked(Cat(us, vs), js, xs, m0, m, None{}), +wj: T.Wf(js), +pj: Ss.Path<js>, +parts: {S.Parts(us) == S.Parts(xs) : Rp.Ps()}, +g: Lc.Agree(os, Dc.Ops(xs, Nil{}))) ->
   Drawn<Ed.Delta.put.bodies(Rl.Changes.list(old, count, js), m, Ed.Delta{Du.Row.places(xs), Lc.Run(os), Slots(xs, m0), packed, jd}), Cat(us, vs), m, packed>:
   +zs = Cat(us, vs)
   +eu : {R.Len(us) == old : Nat} = K.trans3(Nat, R.Len(us), List.length(&2, Pl.Part, S.Parts(us)), R.Len(xs), old, Equal.sym(Nat, List.length(&2, Pl.Part, S.Parts(us)), R.Len(us), Du.parts.len(us)),
@@ -263,7 +281,7 @@ def drawn(+us: Fs(), +vs: Fs(), +xs: Fs(), +old: Nat, +count: Nat, +js: Cl.Tr(),
   +start : Ed.Delta = Ed.Delta{ps, Lc.Run(os), Slots(xs, m0), packed, jd}
   +mid : Ed.Delta = Ed.Delta{ps, Lc.Run(os1), Slots(us, m), packed, jd1}
   +end : Ed.Delta = Ed.Delta{Pl.Places.adds(S.Parts(vs), ps), S.Labels(vs, Lc.Run(os1)), S.Tree(vs, old, m, Slots(us, m)), packed, S.Dirty(vs, old, jd1)}
-  +es : {Rl.Changes.list(old, count, js) == Cat(Olds(js, old), vs) : Fs()} = (%news : {Rl.Changes.list(old, count, js) == Cat(Olds(js, old), _) : Fs()}; list.if(Nat.is_eq(old, 0n), js, old, Rl.Changes.new(Nat.sub(count, old), old, js), some))
+  +es : {Rl.Changes.list(old, count, js) == Cat(Olds(js, old), vs) : Fs()} = (%news : {Rl.Changes.list(old, count, js) == Cat(Olds(js, old), _) : Fs()}; list.is(old, js, Rl.Changes.new(Nat.sub(count, old), old, js)))
   +e1 : {Ed.Delta.put.bodies(Olds(js, old), m, start) == mid : Ed.Delta} =
     (%Equal.sym(Ed.Bodies.Tree(), Slots(xs, m0), Sg.Sets(l0, Bt.MonTree.none{}), Sg.tree.sets(xs, 0n, m0, Nil{})) : {Ed.Delta.put.bodies(Olds(js, old), m, Ed.Delta{ps, Lc.Run(os), _, packed, jd}) == mid : Ed.Delta};
       %Sg.log.tree(l1, us, m, old, smo, fu, eu, Do.under.olds(Olds(js, old), m, l0, old, u0, zs, fine), says) : {Ed.Delta.put.bodies(Olds(js, old), m, Ed.Delta{ps, Lc.Run(os), Sg.Sets(l0, Bt.MonTree.none{}), packed, jd}) == Ed.Delta{ps, Lc.Run(os1), _, packed, jd1} : Ed.Delta};
