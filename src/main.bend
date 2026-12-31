@@ -188,6 +188,7 @@ import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
 import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
+import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
 import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
 import ./Targets/shared/roles/proofs/done_law.bend as RolesDoneLaw
 import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
