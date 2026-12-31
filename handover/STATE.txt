@@ -2,7 +2,7 @@ TRACK simoutput, branch wip/simoutput. Files are in src/Targets/Spirv/Build/proo
 GOAL 1. The kind `notes`: Behind.law of lanes_lane_call.bend (text of wip/lanesmajor 18d88da2c) for L.Deed.notes: after a call that goes on under a frame, where no call beside is to come, the pass is After.code from the
         state Behind, and that state is Called: the lane stands at its next call, with one note more or with none.
      2. A turn keeps the checkpoint and all of N.Memory.now (lanes_now.bend), and Pieces.make begins it.
-DONE, on the base 2415c22c4 (merged as a0283666c; then simsteps 9014603a7), each file judged alone, 0 refused:
+DONE, on the base 2415c22c4 (merged as a0283666c; then simsteps 9014603a7 and wip/lanesbase 2e9a434b4: all of these hold there too), each file judged alone, 0 refused:
   notes: lanes_notes_before `under` 1055 (Before is the run of Note, for the three jumps); lanes_notes_held `held` 2116 (Note does nothing, or ends with Again set, and Top then finds the state with the note);
     lanes_notes_jump `noted` 2403 (both in one, on what the lane sees: from where Jumps begins to where the operation begins). lanes_kinds `is.notes` 1109 (what the kind says).
   checkpoint: lanes_ground 1419 (e2, e3), _ground_start 1327, _ground_turn 1367 (Turn.law: keeps), _ground_memory 1408 (memory), lanes_goes 1445 (within, called), _goes_forks 1460, _goes_runs 1652 (notes, pops, joins with Saves),
@@ -16,7 +16,7 @@ OPEN:
        3. The late value: q even, and no walk down the stack begins (Lane of lanes_notes_turn). From L.Learns of Works and Quiet of the kind; simsteps leaves the same two open (nl, ev of lanes_last_met.bend).
        4. Called: Lane.vars, Looks (Again = 1, or `looks`), Slot, Few (lanes_atop), the saves, Opens. Opens is of simsteps (lanes_next_opens.bend, 11 defs refused on the base, he repairs it).
   Refused, of `built`, by the new Freeze: pieces_make make; lanes_make_space space; lanes_make_proof ends.to, ends.full; lanes_make_real first.idle, again.idle (so lanes_make_real: 2738 found, 6 refused).
-  N.Check.ends: Low(to) is false with much live data. lanescells 6f08d5fc7 takes it out: then repair ends.of and ends.go of lanes_ground.bend, ends of lanes_make_grows.bend, check.ends of lanes_real_offer.bend.
+  N.Check.ends says only that the memory did not get shorter (lanescells), merged here: nothing of mine is refused by it.
   S.Wrote for an ordinary turn (premise of within and called): owners simwasm, lanesflow, turnsend.
 NEXT: 1. New file lanes_notes_called.bend: Lane.vars, Looks, Slot and Few of Lc.Called.by from Noted of lanes_notes_turn.bend and L.Works.
       2. The run of Quiet.code from there, with Topped (qs: Goes and Again 0), then the save: Saves of lanes_goes_runs.bend.
