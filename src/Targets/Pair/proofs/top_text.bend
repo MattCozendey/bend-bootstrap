@@ -75,7 +75,7 @@ def roles(a: I.X, b: I.X) -> Tr.Tree<Maybe<&2, I.X>>:
 # How a role of a target is a machine of the host: f is the fuel of each of its steps
 def Into(~A: Data, ~read: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~into: Nat -> A -> I.X) -> Type:
   (@+f: Nat -> @+x: A -> @+a: Nat -> @+n: Nat -> {I.read(into(f)(x), a, n) == read(x)(a)(n) : Maybe<&2, T.Bytes()>}) &
-  (@+l: H.Live -> @+m: Bool -> @+f: Nat -> @+x: A -> @+bs: T.Bytes() -> {I.step(l, m, into(f)(x), bs) == I.wrap(~A, drive(l)(m)(f)(x)(bs), into(f)) : Maybe<&2, H.Pulse<I.X>>})
+  (@+l: H.Live -> @+m: Bool -> @+f: Nat -> @+x: A -> @+bs: T.Bytes() -> {I.step(l, m, into(f)(x), bs) == I.wrap(A, drive(l)(m)(f)(x)(bs), into(f)) : Maybe<&2, H.Pulse<I.X>>})
 
 # THE LAW. For each run of the loop there are choices of the pair, and the pair ends as the loop does. The ends of the pair, and what the loop gives:
 #   halt: the result of main, after the same requests.
