@@ -211,7 +211,7 @@ def Main.cut(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, +b: Nat, +n: Nat, 
 
 # the main waits for the next row, further than a
 def Main.left(+r: Sa.Role, +run: Ro.Run, +a: Far, +h: Ss.Here) -> Ro.Talk -> Type:
-  t => Sigma<Sa.Place, p => Sigma<Sa.Rest, s => Sigma<List<&2, Sa.Row>, rs => Far.less(a, Rests.far(p, s)) & Sa.Main.rests(r, run, t, p, s, rs, h) & Th.Mines.right(run, Sa.Rows.mines(rs))>>>
+  t => Sigma<Sa.Place, p => Sigma<Sa.Rest, s => Sigma<List<&2, Sa.Row>, rs => Far.less(a, Rests.far(p, s)) & Sa.Main.between(r, run, t, p, s, rs, h) & Th.Mines.right(run, Sa.Rows.mines(rs))>>>
 
 # the message w is right with any program g beside the state: what it says is in the memory
 def Main.tells(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, +e: Nt.Res) -> Type:
@@ -240,7 +240,7 @@ def pays.fine() -> Oo.Fine(Tu.pays()):
 # st is the state of a main before a step
 def Main.before(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State) -> Data:
   Gc.Alt(Gc.And(Sa.Role.starts(memory, Ss.Fix.max(Sa.Role.fix(r)), True{}, run, t, st), Gc.And({s == Sa.Rest.new{} : Sa.Rest}, Sa.Rest.is_at(Sa.Rest.new{}, run, p, rs))),
-    Hp.Ex(Ss.Here, h => Gc.And({st == Ss.Here.state(h) : Nt.State}, Sa.Main.rests(r, run, t, p, s, rs, h))))
+    Hp.Ex(Ss.Here, h => Gc.And({st == Ss.Here.state(h) : Nt.State}, Sa.Main.between(r, run, t, p, s, rs, h))))
 
 # steps: also for the bytes of the row
 def Main.enter.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat -> Nat) -> Type:
