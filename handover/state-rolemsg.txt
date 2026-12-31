@@ -23,3 +23,7 @@ TOOLS
   handover/tools/ask2.sh NAME   a small book of what one file reaches, about 1 minute. It is for the work; the whole book decides.
 TRICKS
   A let of a type (+x = T(..)) breaks a check: write the type out. some.inj needs its first argument relevant: turn the equation. Proof files of laws first in the root.
+
+FAULT FOUND in the executed code (worker.bend, Fun.reply), not repaired: the frame of a call that is done has a raw number (Wd.num) as its word 4, the words that the call made.
+  A collection while that call waits in Reg.next (the next call of the same step collects) scans the frame: Rt.scan asks Test.ptr of the number, and the Native machine is wrong{} there.
+  handover/reply_fault.bend has the run and a control. So Role.is_right of a helper can not go through the Native machine before the word is a value.
