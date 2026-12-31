@@ -30,6 +30,7 @@ import ./slots_run.bend as R
 import ./talk_held.bend as Th
 import ./state.bend as St
 import ./steps.bend as Sb
+import ./now_placed.bend as Np
 import ./main_row_spec.bend as Ms
 import ./main_mark.bend as Mm
 import ./main_goes.bend as Mg
@@ -107,34 +108,38 @@ def still.held(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +sl: Sl2.Slots, +cs: List<&2,
 
 def waits.top(+names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +u: Ro.Talk, +p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +kk: Nat, +real: Pa.Offer, +o: Pa.Offer, +now: Th.Now, +rest: List<&2, St.Row>, +i: Maybe<&2, Tt.Bytes()>, +k: Ss.Here, +linked: Mac.Slots.both(b, pays, sl, gs), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl), +same: Mr.Same(run, q), +free: St.Free.at(k), +n: Nat, +big: Nat, +l4: Gc.Le(4n+Sl2.Slots.most(sl), big),
   a: Has(x, gs, b, sl, cs, q, run, u, p, St.Rest.waits{v}, Con{St.Row{fr, Some{St.Held{cut, path, kk, real, Th.Mine{o, now}}}}, rest}, i, k), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{fr, Some{St.Held{cut, path, kk, real, Th.Mine{o, now}}}}, rest}))) ->
-  Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
+  Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 4n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
   match a:
     case Tuple{+still, Tuple{Tuple{+ov, +tk}, Tuple{+en, +room}}}:
       +done = {now.done(now, en) : {Mt.Now.is_done(now) == True{} : Bool}}
-      Ml.after.next(now, n, names, St.Role{x, gs, b, sl, cs, q}, run, p, v, fr, cut, path, kk, real, o, rest, u, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), 1n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(sl), big, {==}, l4), done,
+      Ml.after.next(now, n, names, St.Role{x, gs, b, sl, cs, q}, run, p, v, fr, cut, path, kk, real, o, rest, u, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), 4n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(sl), big, {==}, l4), done,
         still.held(x, gs, b, sl, cs, q, run, u, p, v, fr, St.Held{cut, path, kk, real, Th.Mine{o, now}}, rest, k, still),
         Jd.after.of(n, now, St.Role{x, gs, b, sl, cs, q}, run, p, v, fr, cut, rest, u, j => Gc.Fn.run(j, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), +j => Mac.waits(x, gs, b, pays, hp, sl, cs, q, run, u, p, v, fr, cut, path, kk, real, o, now, rest, k, linked, fine, in, same, still, talks.waits(p, u, i, v, ov, tk), done, room.less(k, room), Ml.loose.of(k, free), j)), mr)
 
 # LEMMA: Act.law for a frame that waited
 def waits(rs: List<&2, St.Row>, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +u: Ro.Talk, +p: St.Place, +v: Fl.Val, +i: Maybe<&2, Tt.Bytes()>, +k: Ss.Here, +linked: Mac.Slots.both(b, pays, sl, gs), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl), +same: Mr.Same(run, q), +free: St.Free.at(k), +n: Nat, +big: Nat, +l4: Gc.Le(4n+Sl2.Slots.most(sl), big),
   en: Ms.Rest.ended(St.Rest.waits{v}, rs), a: Has(x, gs, b, sl, cs, q, run, u, p, St.Rest.waits{v}, rs, i, k), mr: Th.Mines.right(run, St.Rows.mines(rs))) ->
-  Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
+  Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 4n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
   match rs en a mr:
     case Con{St.Row{+fr, Some{St.Held{+cut, +path, +kk, +real, Th.Mine{+o, +now}}}}, +rest} _ a mr:
       waits.top(names, x, gs, b, pays, hp, sl, cs, q, run, u, p, v, fr, cut, path, kk, real, o, now, rest, i, k, linked, fine, in, same, free, n, big, l4, a, mr)
-    case Con{St.Row{+fr, None{}}, +rest} no _ _: Empty.absurd(Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), no)
-    case Nil{} no _ _: Empty.absurd(Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), no)
+    case Con{St.Row{+fr, None{}}, +rest} no _ _: Empty.absurd(Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 4n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), no)
+    case Nil{} no _ _: Empty.absurd(Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 4n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), no)
 
 # The call that waited
 # --------------------
 
+def still.placed(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +u: Ro.Talk, +p: St.Place, +c: Ss.Call, +rs: List<&2, St.Row>, +k: Ss.Here, h: Mr.Main.still(St.Role{x, gs, b, sl, cs, q}, run, u, p, St.Rest.offered{c}, rs, k)) -> Sb.Now.is_placed(St.Now.call{c}, rs):
+  match h:
+    case Tuple{_, Tuple{Tuple{Tuple{Tuple{_, +ends}, _}, _}, _}}: Np.placed.ends(c, rs, ends)
+
 def offered.one(+names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +u: Ro.Talk, +p: St.Place, +c: Ss.Call, +rs: List<&2, St.Row>, +k: Ss.Here, +big: Nat, +some: Gc.Le(2n, big), e: Gc.Alt({Gc.Fn.run(1n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs) == Nt.Res.more{} : Nt.Res}, {Gc.Fn.run(2n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs) == Gc.Fn.run(1n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs) : Nt.Res}),
-  g: Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, 0n, Gc.Fn.run(2n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), mr: Th.Mines.right(run, St.Rows.mines(rs))) -> Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, 1n, Gc.Fn.run(1n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
+  g: Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, 0n, Gc.Fn.run(2n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), +pl: Sb.Now.is_placed(St.Now.call{c}, rs), mr: Th.Mines.right(run, St.Rows.mines(rs))) -> Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, 1n, Gc.Fn.run(1n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
   match e:
     case Inl{+w}: Ml.few(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, 1n, Gc.Fn.run(1n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), w, K.le.lt(1n, big, some))
     case Inr{+w}:
       Inr{Inl{Ml.goes.call(St.Role{x, gs, b, sl, cs, q}, run, p, c, rs, u, 0n, Gc.Fn.run(1n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), 1n, {==}, big, 1n, ({==}, L.lin([big], L.C{1n}, L.P{L.V{0n}, L.C{0n}}, [L.F{L.C{2n}, L.V{0n}}], (some, Unit{}), {==})),
-        (%w : Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, 0n, _); g), mr)}}
+        (%w : Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, 0n, _); g), pl, mr)}}
 
 # LEMMA: Act.law for a call that waited for its offer
 def offered(n: Nat, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +u: Ro.Talk, +p: St.Place, +c: Ss.Call, +rs: List<&2, St.Row>, +i: Maybe<&2, Tt.Bytes()>, +k: Ss.Here, +linked: Mr.Linked(b, gs), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl), +same: Mr.Same(run, q), +free: St.Free.at(k), +big: Nat, +some: Gc.Le(2n, big),
@@ -144,6 +149,6 @@ def offered(n: Nat, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: 
     case 0n:
       Ml.few(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, 0n, Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), L.fst({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs) == Nt.Res.more{} : Nt.Res}, Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, 0n, Gc.Fn.run(2n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), Mr.offered(x, gs, b, sl, cs, q, run, u, p, c, rs, k, linked, fine, in, same, still, tk, room, Ml.loose.of(k, free), 0n)), K.le.lt(0n, big, K.le.trans(1n, 2n, big, {==}, some)))
     case 1n:
-      offered.one(names, x, gs, b, sl, cs, q, run, u, p, c, rs, k, big, some, again(Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), L.snd({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs) == Nt.Res.more{} : Nt.Res}, Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, 0n, Gc.Fn.run(2n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), Mr.offered(x, gs, b, sl, cs, q, run, u, p, c, rs, k, linked, fine, in, same, still, tk, room, Ml.loose.of(k, free), 0n)), mr)
+      offered.one(names, x, gs, b, sl, cs, q, run, u, p, c, rs, k, big, some, again(Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), L.snd({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs) == Nt.Res.more{} : Nt.Res}, Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, 0n, Gc.Fn.run(2n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), Mr.offered(x, gs, b, sl, cs, q, run, u, p, c, rs, k, linked, fine, in, same, still, tk, room, Ml.loose.of(k, free), 0n)), still.placed(x, gs, b, sl, cs, q, run, u, p, c, rs, k, still), mr)
     case 2n+(+j):
-      Inr{Inl{Ml.goes.call(St.Role{x, gs, b, sl, cs, q}, run, p, c, rs, u, j, Gc.Fn.run(2n+j, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), 1n, {==}, big, 2n+j, Ml.fuel.two(big, some, j), L.snd({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs) == Nt.Res.more{} : Nt.Res}, Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, j, Gc.Fn.run(2n+j, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), Mr.offered(x, gs, b, sl, cs, q, run, u, p, c, rs, k, linked, fine, in, same, still, tk, room, Ml.loose.of(k, free), j)), mr)}}
+      Inr{Inl{Ml.goes.call(St.Role{x, gs, b, sl, cs, q}, run, p, c, rs, u, j, Gc.Fn.run(2n+j, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), 1n, {==}, big, 2n+j, Ml.fuel.two(big, some, j), L.snd({Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs) == Nt.Res.more{} : Nt.Res}, Mr.Main.goes(St.Role{x, gs, b, sl, cs, q}, run, p, St.Now.call{c}, rs, u, j, Gc.Fn.run(2n+j, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), Mr.offered(x, gs, b, sl, cs, q, run, u, p, c, rs, k, linked, fine, in, same, still, tk, room, Ml.loose.of(k, free), j)), still.placed(x, gs, b, sl, cs, q, run, u, p, c, rs, k, still), mr)}}

@@ -59,26 +59,26 @@ def short.two(+c: Nat, +big: Nat, +le: Gc.Le(4n+c, big), +u: Nat, +lt: Gc.Lt(u, 
 # -------------------
 
 # the frame fr has the value v. i: the place before (Far)
-def goes.give(r: St.Role, +run: Ro.Run, p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +rest: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 2n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u), g: Mr.Main.goes(r, run, p, St.Now.give{v}, Con{St.Row{fr, None{}}, rest}, t, u, z), mr: Th.Mines.right(run, St.Rows.mines(rest))) ->
+def goes.give(r: St.Role, +run: Ro.Run, p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +rest: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 5n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u), g: Mr.Main.goes(r, run, p, St.Now.give{v}, Con{St.Row{fr, None{}}, rest}, t, u, z), mr: Th.Mines.right(run, St.Rows.mines(rest))) ->
   Sb.Main.goes(r, run, t, At.far(p, i), big, n, z):
   match r p g mr:
     case St.Role{+x, +gs, +b, +s, +cs, +q} St.Place{+t1, +m1, +k1, +j1, +us, +asked} Tuple{+o, Tuple{+ws, Tuple{+h, Tuple{+e, Tuple{+runs, _}}}}} mr:
-      (St.Place{t1, m1, k1, j1, us, asked}, (St.Now.give{v}, (Con{St.Row{fr, None{}}, rest}, (o, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 2n, lt), (runs, mr)))))))))))
+      (St.Place{t1, m1, k1, j1, us, asked}, (St.Now.give{v}, (Con{St.Row{fr, None{}}, rest}, (o, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 5n, lt), (runs, (Unit{}, mr))))))))))))
 
 # the call c goes on
-def goes.call(r: St.Role, +run: Ro.Run, p: St.Place, +c: Ss.Call, +rs: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 2n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u), g: Mr.Main.goes(r, run, p, St.Now.call{c}, rs, t, u, z), mr: Th.Mines.right(run, St.Rows.mines(rs))) ->
+def goes.call(r: St.Role, +run: Ro.Run, p: St.Place, +c: Ss.Call, +rs: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 2n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u), g: Mr.Main.goes(r, run, p, St.Now.call{c}, rs, t, u, z), +pl: Sb.Now.is_placed(St.Now.call{c}, rs), mr: Th.Mines.right(run, St.Rows.mines(rs))) ->
   Sb.Main.goes(r, run, t, At.far(p, i), big, n, z):
   match r p g mr:
     case St.Role{+x, +gs, +b, +s, +cs, +q} St.Place{+t1, +m1, +k1, +j1, +us, +asked} Tuple{+o, Tuple{+ws, Tuple{+h, Tuple{+e, Tuple{+runs, _}}}}} mr:
-      (St.Place{t1, m1, k1, j1, us, asked}, (St.Now.call{c}, (rs, (o, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 2n, lt), (runs, mr)))))))))))
+      (St.Place{t1, m1, k1, j1, us, asked}, (St.Now.call{c}, (rs, (o, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 2n, lt), (runs, (pl, mr))))))))))))
 
 # the cut of fr goes on, with the value y of its offer
-def goes.cut(r: St.Role, +run: Ro.Run, p: St.Place, +v: Fl.Val, +y: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +rest: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 2n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u),
+def goes.cut(r: St.Role, +run: Ro.Run, p: St.Place, +v: Fl.Val, +y: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +rest: List<&2, St.Row>, +t: Ro.Talk, +u: Nat, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 5n), +big: Nat, +n: Nat, +fu: Sb.Fuel(big, n, u),
   hf: St.Held.fine(St.Role.cuts(r), run, fr, St.Held{cut, path, k, real, Th.Mine{o, Th.Now.value{y}}}), g: Sd.Cut.goes(r, run, p, v, y, fr, cut, rest, t, u, z), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, Th.Now.value{y}}}}}, rest}))) ->
   Sb.Main.cut(r, run, t, At.far(p, i), big, n, z):
   match r p hf g mr:
     case St.Role{+x, +gs, +b, +s, +cs, +q} St.Place{+t1, +m1, +k1, +j1, +us, +asked} +hf Tuple{+go, Tuple{+ws, Tuple{+h, Tuple{+e, Tuple{Tuple{+at, Tuple{+rf, +more}}, _}}}}} mr:
-      (St.Place{t1, m1, k1, j1, us, asked}, (v, (y, (fr, (St.Held{cut, path, k, real, Th.Mine{o, Th.Now.value{y}}}, (rest, (go, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 2n, lt), ((at, ((hf, rf), more)), mr))))))))))))))
+      (St.Place{t1, m1, k1, j1, us, asked}, (v, (y, (fr, (St.Held{cut, path, k, real, Th.Mine{o, Th.Now.value{y}}}, (rest, (go, (ws, (h, (u, (e, (fu, (far.same(t1, m1, i, 5n, lt), ((at, ((hf, rf), more)), mr))))))))))))))
 
 # an offer waits for its frame, whatever its answer is
 def held.any(run: Ro.Run, +cs: List<&2, Cu.Cut>, fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +a: Th.Now, +b: Th.Now, h: St.Held.fine(cs, run, fr, St.Held{cut, path, k, real, Th.Mine{o, a}})) -> St.Held.fine(cs, run, fr, St.Held{cut, path, k, real, Th.Mine{o, b}}):
@@ -91,7 +91,7 @@ def held.any(run: Ro.Run, +cs: List<&2, Cu.Cut>, fr: Fl.Frame, +cut: Nt.Fn, +pat
 def few(+names: B.Names, +r: St.Role, +run: Ro.Run, +t: Ro.Talk, +a: Sb.Far, +big: Nat, +n: Nat, +z: Nt.Res, +e: {z == Nt.Res.more{} : Nt.Res}, +lt: Gc.Lt(n, big)) -> Sb.Main.next(names, r, run, t, a, big, n, z):
   Inl{Inl{Inr{(e, lt)}}}
 
-def after.next(now: Th.Now, n: Nat, +names: B.Names, +r: St.Role, +run: Ro.Run, +p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +rest: List<&2, St.Row>, +t: Ro.Talk, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 2n), +big: Nat, +le: Gc.Le(4n+Sd.Role.most(r), big), +some: Gc.Le(2n, big),
+def after.next(now: Th.Now, n: Nat, +names: B.Names, +r: St.Role, +run: Ro.Run, +p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +rest: List<&2, St.Row>, +t: Ro.Talk, +z: Nt.Res, +i: Nat, +lt: Gc.Lt(i, 5n), +big: Nat, +le: Gc.Le(4n+Sd.Role.most(r), big), +some: Gc.Le(2n, big),
   +done: {Mt.Now.is_done(now) == True{} : Bool}, hf: St.Held.fine(St.Role.cuts(r), run, fr, St.Held{cut, path, k, real, Th.Mine{o, now}}), a: Jd.After(now, r, run, p, v, fr, cut, rest, t, n, z), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, now}}}}, rest}))) ->
   Sb.Main.next(names, r, run, t, At.far(p, i), big, n, z):
   match now n done hf a mr:
@@ -120,25 +120,25 @@ def top.open(t: Ro.Talk, +o: Pa.Offer, +ms: List<&2, Th.Mine>, +ss: Th.Seens(), 
 
 # the message is right: it waits for the ticket j, which is open
 def wait.right(t: Ro.Talk, +names: B.Names, +r: St.Role, +run: Ro.Run, p: St.Place, +v: Fl.Val, +rows: List<&2, St.Row>, +j: U32, +h: Ss.Here, +g: Nt.Program, +op: {Ro.Opens.have(Talk.open(t), j) == True{} : Bool}, rests: St.Main.rests(r, run, Jd.Talk.waits(t, Ro.Wait.any{[j]}), p, St.Rest.waits{v}, rows, h), mr: Th.Mines.right(run, St.Rows.mines(rows))) ->
-  Ro.Tell.is_right(~St.Cell, ~St.Cell.read, Ro.Tell{Nil{}, Nil{}, Ro.Last.wait{[j]}}, run, True{}, names, St.Cell.at(Ss.Here.state(h), g), t, Sb.Main.left(r, run, At.far(p, 0n), h)):
+  Ro.Tell.is_right(~St.Cell, ~St.Cell.read, Ro.Tell{Nil{}, Nil{}, Ro.Last.wait{[j]}}, run, True{}, names, St.Cell.at(Ss.Here.state(h), g), t, Sb.Main.left(r, run, At.far(p, 3n), h)):
   match t p rests mr:
     case Ro.Talk{+got, +sent, +lent, +w0, +open, +work, +us, +asked} St.Place{+t1, +m1, +k1, +j1, +vs, +before} +rests mr:
-      (Ro.Sent{sent, lent}, ({==}, (K.and.i(Ro.Opens.have(open, j), True{}, op, {==}), (St.Place{t1, m1, k1, j1, vs, before}, (St.Rest.waits{v}, (rows, (far.same(t1, m1, 0n, 1n, {==}), (rests, mr))))))))
+      (Ro.Sent{sent, lent}, ({==}, (K.and.i(Ro.Opens.have(open, j), True{}, op, {==}), (St.Place{t1, m1, k1, j1, vs, before}, (St.Rest.waits{v}, (rows, (far.same(t1, m1, 3n, 4n, {==}), (({==}, rests), mr))))))))
 
 # LEMMA: what Fun.join comes to
 def joined.next(now: Th.Now, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +rest: List<&2, St.Row>, +t: Ro.Talk, +n: Nat, +z: Nt.Res, +big: Nat, +l4: Gc.Le(4n+Sl2.Slots.most(s), big), +l8: Gc.Le(8n+Jd.Fix.max(x), big),
   +hf: St.Held.fine(cs, run, fr, St.Held{cut, path, k, real, Th.Mine{o, now}}), +ss: Th.Seens(), +m: T.Mem(), +has: Th.Main.has(t, Con{Th.Mine{o, now}, St.Rows.mines(rest)}, ss, m), j: Jd.Joined(now, St.Role{x, gs, b, s, cs, q}, run, p, v, fr, cut, Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, now}}}}, rest}, rest, t, n, z), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, now}}}}, rest}))) ->
-  Sb.Main.next(names, St.Role{x, gs, b, s, cs, q}, run, t, At.far(p, 0n), big, n, z):
+  Sb.Main.next(names, St.Role{x, gs, b, s, cs, q}, run, t, At.far(p, 3n), big, n, z):
   match now hf has j mr:
-    case Th.Now.open{} _ _ Inl{Tuple{e, +lt}} _: few(names, St.Role{x, gs, b, s, cs, q}, run, t, At.far(p, 0n), big, n, z, e, K.lt.le.lt(n, 8n+Jd.Fix.max(x), big, lt, l8))
+    case Th.Now.open{} _ _ Inl{Tuple{e, +lt}} _: few(names, St.Role{x, gs, b, s, cs, q}, run, t, At.far(p, 3n), big, n, z, e, K.lt.le.lt(n, 8n+Jd.Fix.max(x), big, lt, l8))
     case Th.Now.open{} _ _ Inr{Tuple{+h, Inl{Tuple{+e, _}}}} _: Inl{Inr{Inl{Inl{(Ss.Here.state(h), e)}}}}
     case Th.Now.open{} _ +has Inr{Tuple{+h, Inr{Tuple{+e, Tuple{+rd, Tuple{+rests, _}}}}}} mr:
       +j1 = {U32.from_nat(1n+List.length(&2, Th.Mine, St.Rows.mines(rest))) : U32}
       Inl{Inr{Inr{Inr{(Ro.Tell{Nil{}, Nil{}, Ro.Last.wait{[j1]}}, (h, ((e, (rd, {==})), +g => wait.right(t, names, St.Role{x, gs, b, s, cs, q}, run, p, v, Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, Th.Now.open{}}}}}, rest}, j1, h, g, top.open(t, o, St.Rows.mines(rest), ss, m, has), rests, mr))))}}}}
     case Th.Now.local{} +hf _ +a mr:
-      after.next(Th.Now.local{}, n, names, St.Role{x, gs, b, s, cs, q}, run, p, v, fr, cut, path, k, real, o, rest, t, z, 0n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(s), big, {==}, l4), {==}, hf, a, mr)
+      after.next(Th.Now.local{}, n, names, St.Role{x, gs, b, s, cs, q}, run, p, v, fr, cut, path, k, real, o, rest, t, z, 3n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(s), big, {==}, l4), {==}, hf, a, mr)
     case Th.Now.value{+y} +hf _ +a mr:
-      after.next(Th.Now.value{y}, n, names, St.Role{x, gs, b, s, cs, q}, run, p, v, fr, cut, path, k, real, o, rest, t, z, 0n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(s), big, {==}, l4), {==}, hf, a, mr)
+      after.next(Th.Now.value{y}, n, names, St.Role{x, gs, b, s, cs, q}, run, p, v, fr, cut, path, k, real, o, rest, t, z, 3n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(s), big, {==}, l4), {==}, hf, a, mr)
 
 # the numbers that steer main, as main_mark.bend has them
 def loose.of(h: Ss.Here, f: St.Free.at(h)) -> Mm.Loose(Mr.Here.mem(h)):
@@ -148,7 +148,7 @@ def loose.of(h: Ss.Here, f: St.Free.at(h)) -> Mm.Loose(Mr.Here.mem(h)):
 def join.at(h: Ss.Here, +now: Th.Now, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +k: Nat, +real: Pa.Offer, +o: Pa.Offer, +rest: List<&2, St.Row>, +go: Ss.Go, +ws: T.Mem(),
   +linked: Jd.Fun.linked(x, b, pays, s, gs), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, s), +same: Mr.Same(run, q), +room: Ss.Here.room(h, 3n), +n: Nat, +big: Nat, +l4: Gc.Le(4n+Sl2.Slots.most(s), big), +l8: Gc.Le(8n+Jd.Fix.max(x), big),
   runs: St.Main.runs(St.Role{x, gs, b, s, cs, q}, run, p, St.Now.give{v}, Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, now}}}}, rest}, t, go, ws, h), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{fr, Some{St.Held{cut, path, k, real, Th.Mine{o, now}}}}, rest}))) ->
-  Sb.Main.next(names, St.Role{x, gs, b, s, cs, q}, run, t, At.far(p, 0n), big, n, Ss.Go.run(n, go, ws, Ss.Here.state(h), gs)):
+  Sb.Main.next(names, St.Role{x, gs, b, s, cs, q}, run, t, At.far(p, 3n), big, n, Ss.Go.run(n, go, ws, Ss.Here.state(h), gs)):
   match h runs:
     case Ss.Here{+m, +r, +g, +new, +old} Tuple{+at, Tuple{Tuple{+hf, +rf}, Tuple{Tuple{+fa, Tuple{+ss, Tuple{+tb, Tuple{+has, +fo}}}}, +more}}}:
       +hh = {Ss.Here{m, r, g, new, old} : Ss.Here}

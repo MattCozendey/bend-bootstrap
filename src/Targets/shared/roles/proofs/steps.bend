@@ -11,7 +11,7 @@
 #   20 from the bytes of the row to Rt.run                                  Main.enter.law, Work.enter.law
 #   12, 16 the commands of the row                                          Row.is_right of main_row_spec.bend and of work_row_spec.bend
 #   13 a main goes on after its row                                         Act.law
-#   10 a call of the program comes to the next call or to an offer          Main.block.law, Main.stuck.law, Cut.law
+#   10 a call of the program comes to the next call or to an offer          Main.block.law, Cut.law
 #   14 a main offers a call, or goes on without                             Offer.law
 #   13 a value comes to a frame with an offer                               Join.law
 #   15 the turn ends                                                        Done.law
@@ -200,11 +200,19 @@ def Main.is_of(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: 
       Gc.And(Gc.And(Run.good(~limits, Ro.Run{q, p, i, rs}), {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}),
         Gc.And({r == Rf.Main.role(~memory, ~limits, q, src, Gc.Lim.none{}, max) : Sa.Role}, Gc.And(Rf.Role.fine(r), Gc.And(Ms.Main.built(Main.made(~memory, q), names, r), Me.Main.fits(r, Ro.Run{q, p, i, rs}, Tu.pays())))))
 
+# a value for a frame is Now.give, also when the frame has an offer. Call.done is the value of the turn, so no frame waits then
+def Now.is_placed(c: Sa.Now, rs: List<&2, Sa.Row>) -> Data:
+  match c rs:
+    case Sa.Now.call{Ss.Call.done{_}} Con{_, _}:
+      Empty
+    case _ _:
+      Unit
+
 # the program goes on with m steps, further than a
 def Main.goes(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, +b: Nat, +n: Nat, +e: Nt.Res) -> Type:
   Sigma<Sa.Place, p => Sigma<Sa.Now, c => Sigma<List<&2, Sa.Row>, rs => Sigma<Ss.Go, o => Sigma<List<&2, Nt.Wd>, ws => Sigma<Ss.Here, h => Sigma<Nat, m =>
     {e == Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} & Fuel(b, n, m) & Far.less(a, Runs.far(p, c, rs)) &
-      Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) & Th.Mines.right(run, Sa.Rows.mines(rs))>>>>>>>
+      Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) & Now.is_placed(c, rs) & Th.Mines.right(run, Sa.Rows.mines(rs))>>>>>>>
 
 # the cut of a frame goes on with m steps, further than a. j: its offer, whose value y is there
 def Main.cut(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, +b: Nat, +n: Nat, +e: Nt.Res) -> Type:
@@ -319,13 +327,6 @@ def Main.block.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> N
   Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) -> Th.Mines.right(run, Sa.Rows.mines(rs)) ->
   @+n: Nat -> Either<Main.next(names, r, run, t, Runs.far(p, c, rs), steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r))),
     Main.offers(names, r, run, t, Runs.far(p, c, rs), steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)))>
-
-# Where the source program goes no further, and has no value either, the step ends
-def Main.stuck.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
-  @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Main.is_of(~memory, ~limits, src, max, names, r, run) ->
-  @+t: Ro.Talk -> @+p: Sa.Place -> @+c: Sa.Now -> @+rs: List<&2, Sa.Row> -> Now.is_call(c, rs) -> @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here ->
-  Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) -> {Step.is_next(Ss.Call.step(Fs.Prog.blocks(Run.prog(run)), Sa.Now.on(c, Sa.Rows.real(rs)))) == False{} : Bool} ->
-  @+n: Nat -> @+e: Nt.Res -> {e == Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} -> Gc.Alt(Run.wrong(run), Gc.Alt(Ss.Ends.more(steps(r), n, e), Gives.up(e)))
 
 # The cut of a frame comes to its hook, which gives the value of the offer to the frames that the block of the frame pushed
 def Cut.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
@@ -470,10 +471,23 @@ def Rest.law(~memory: Rt.Layout, ~limits: Cfg.Limits) -> Type:
   @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+qs: Th.Nexts() -> @+h: Ss.Here -> @+k: Ss.Here -> Ws.Work.goes(r, t, us, Nil{}, Sa.Stop.none{}, qs, h, k) ->
   Work.idle(r, t, us, Nil{}, Nil{}, qs, k)
 
-# the stop c goes on. t: the new talk. us: the calls of the old one, where this call is too
+# a stop that left a cell for the function that goes on
+def Stop.has_cell(c: Sa.Stop) -> Data:
+  match c:
+    case Sa.Stop.none{}:
+      Empty
+    case Sa.Stop.next{}:
+      Unit
+    case Sa.Stop.refused{}:
+      Unit
+    case Sa.Stop.at{_}:
+      Unit
+
+# the stop c goes on. t: the new talk. us: the calls of the old one, where this call is too. After Stop.none a new call can start, which need not be one
+# of us: Rest.law and Next.law have that stop, with the calls of the new talk
 def Go.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Work.is_of(~memory, ~limits, src, max, names, r, run) ->
-  @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+js: List<&2, Th.Call> -> @+c: Sa.Stop -> @+qs: Th.Nexts() -> @+h: Ss.Here -> @+k: Ss.Here -> Ws.Work.goes(r, t, us, js, c, qs, h, k) ->
+  @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+js: List<&2, Th.Call> -> @+c: Sa.Stop -> Stop.has_cell(c) -> @+qs: Th.Nexts() -> @+h: Ss.Here -> @+k: Ss.Here -> Ws.Work.goes(r, t, us, js, c, qs, h, k) ->
   @+n: Nat -> @+e: Nt.Res -> Ws.Starts(r, c, k, n, e) -> Work.next(r, t, us, Near{1n+List.length(&2, Th.Next, qs), 0n, 0n}, steps(r), n, e)
 
 # Fun.next: the next call that somebody needs starts, or there is none and the step ends. A call that could not be read comes to the hook (Work.refused)
@@ -776,7 +790,7 @@ def None.bound() -> Bounds(~Tune.limits()):
 
 # the laws, written out: the solver takes no template that nothing uses
 def Wasm.main() -> Type:
-  Main.enter.law(~Tune.layout(), ~Tune.limits(), ~(r => Two(r))) & Act.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Main.block.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Main.stuck.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Cut.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) &
+  Main.enter.law(~Tune.layout(), ~Tune.limits(), ~(r => Two(r))) & Act.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Main.block.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Cut.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) &
     Offer.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Join.law(~Tune.layout(), ~Tune.limits(), ~(r => One(r))) & Done.law(~Tune.layout(), ~Tune.limits()) &
     Main.built.law(~Tune.layout(), ~Tune.limits()) & Main.law(~Tune.layout(), ~Tune.limits())
 
