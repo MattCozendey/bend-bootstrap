@@ -20,9 +20,14 @@ NEWS 2026-12-31, 15:30 (what stands below under NEWS is older)
   9523abe4 a first jump without a frame does not skip the walk of Learn (packet)
   16061ec0 Boot.out: a refusal of the slices leaves one lane (lanesslice). Seen: a host that refuses those 13 pages, work8: out of memory before, right after
   7b3ff5d9 Nursery.fits asks for the memory of now too (spirv); the mark of a jump on the instruction (simspirv); the two conditions of the link in Program.code (lanesslice); 256 values, before by a slip 128
+  1bed553a two tries with the limits of the compiler for one lane, the second without the optimizer (rolemsg)
+  afa2e27c new blocks only when each fits the room of a block; the commit after it: only in a home with fewer than 2^20 blocks (simspirv). THE FINAL CODE
  CHECKED at 385d4080: book 111,251 of 111,251; random limits seeds 801 (small nurseries), 802, 803 (product): 7116 runs, 0 bad; forced way back 252 runs, 0 bad (25 parked, 32 in a stop, 57 with offers);
   state_cases.sh 80 runs, 0 bad. At 3de775fe: random limits 911 (HOSTBIN=spvwait: the module comes at dispatch 7) 858 runs, 912 (product) 2435 runs, 0 bad.
  COMPILE STEPS, both modules, main line / 2d30bc6c / before the repairs of cfc3a0b5: count 1120.3 / 1005.6 / 1028.2 M; bitonic 1613 / 1493.6 / 1513.3 M; arrays - / 1613.9 / 1487.2 M. Not measured on the head
+ CHECKED at afa2e27c (the commit after it gives the same bytes for 49 programs): lane machine first 31 of 31; product: the 9 lines; wide.py and wide.ts, programs with 187, 255 and 257 values: 1000 runs;
+  random limits seed 82, 3191 runs; long dispatches (long.ts, 20,000 to 1,000,000 turns) 169, and 497 at 7b3ff5d9; little memory with pieces of class 2 and 3 (SMALL=1 grow.ts) 744 with the new
+  Nursery.fits and 712 without it: 0 past the end of the memory, 0 bad. All programs that I wrote have an odd number of values, so 256 itself was not run.
  CHECKED at 16061ec0: book 111,263 of 111,263; lane machine first 31 of 31; product: the 9 lines; random limits seeds 1001 to 1004, 5215 runs; forced way back 188; state cases 60; 0 bad.
   In product runs with other work on the machine there are more lines, as the module comes later: the two of getStopFailures (the small run got no lanes: NaN), and once keep at 177 pages.
  THE CASE OF spirv (need_case.bend) was not met on the host: grow.bend and grow.ts, 330 runs, long.ts. The room that a collection asks for (Layout.again, 64 pages) covers it with full nurseries.

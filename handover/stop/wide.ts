@@ -1,5 +1,5 @@
 // wide.ts KIND SECONDS SEED NAME..: runs of the programs of wide.py with many lanes, turns and limits of memory, against today's one-lane module (kind one). From .cache/lanes; HOSTBIN, CHECK as in long.ts
-import { writeFileSync } from "node:fs"; const [kind, secs, seed, ...names] = process.argv.slice(2); let x = Number(seed); const end = Date.now() + 1000 * Number(secs), I = `/tmp/wide.${seed}`;
+import { writeFileSync } from "node:fs"; const [kind, secs, seed, ...names] = process.argv.slice(2); let x = Number(seed!.replace(/\D/g, "")); const end = Date.now() + 1000 * Number(secs), I = `/tmp/wide.${seed}`;
 const rnd = (n: number) => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x % n; };
 const run = (k: string, n: string, a: string[], h = process.env.HOSTBIN ?? "spvhost") => { const p = Bun.spawnSync([`./${h}`, "--stats", ...a, `${n}.${k}.spirv`, I], { stdout: "pipe", stderr: "pipe", timeout: 100000 }), e = p.stderr.toString(); return { code: p.exitCode, out: Buffer.from(p.stdout), e, pages: Number(e.match(/"pages":\[\d+,\s*(\d+)/)?.[1] ?? 0), lanes: /"stops":\d/.test(e) }; };
 const got = new Map(names.map((n) => [n, { runs: 0, right: 0, oom: 0, slow: 0, past: 0, bad: 0, lanes: 0 }]));
