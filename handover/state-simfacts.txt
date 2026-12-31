@@ -1,10 +1,11 @@
 Track simfacts: facts that the proof of a pair needs. State of 2026-12-31.
-DONE  lemma 6 and 7: the files of the track simrole (tree_one, word_one, turns_flow, turns_gives). This track dropped its own proofs of them.
-DONE  P4, one value for all real calls (src/Targets/shared/roles/proofs): trees_like.bend tree.like, word.like; offer_gives.bend word.offer: a word that has the value of each real call that o
-      stands for, and a term v in it that goes over => Offer.gives(r, o, v). Judged in the books of only these files (856 and 1419 defs), not yet in the whole book.
-DONE  Homes.are_ok for make.bend, for every book: src/Targets/Pair/proofs/make_homes.bend, book.ok and book.prog (7340 of 7340 in its own book).
-OPEN  "the writer gave a row for v => Val.goes(v)": asked rolecall whether its induction for Val.fits gives it.
-NEXT  1 the form of Fix.bs(x) for a_role_has_the_blocks (role_has.bend, wip/simflow 2e91ee2f), main and helper, both targets.
+DONE  P4: row_gives.bend row.offer (a row is right for each real call). Homes.are_ok for make.bend (make_homes.bend). The blocks of both roles (role_blocks.bend).
+TOP   The law of the pair as a target: src/Targets/Pair/right.bend, Wasm.is_right and Spirv.is_right, a statement (def) until it is proven.
+      Upper half: src/Targets/Pair/proofs/right_facts.bend (Eval gives one trace; a replay is the ordinary session) and right_top.bend (right: Facts => T.Right).
+      Its premises are in right_loop.bend: Loop.right, Loop.asks, Loop.ends (from Coordinator.is_link, Pair.is_role and the roles; track spirv changes is_link for them) and
+      Wasm.more (a session that ended does so with more fuel; this track proves it next).
+      right_top takes the premises four times, since a function can be used once.
+CHECK The small books of right_facts and right_top have no order for the proofs of core.bend. Judge them with the leaves gives.flow, wrong, others and ships stubbed (only these are refused), and then the whole book.
 TOOL  handover/tools/shake.ts dropped the cases of a def after a comment in column 0; repaired here. The copies of other tracks may still have it: a refused walk_sel op.has is this.
 COMMON
   Files of your own in src/Targets/shared/roles/proofs (or where the text says). Do not change files that others own: state.bend (wip/sim), talk_held.bend and talk_slots.bend (wip/roles), block_* and call_* (wip/rolecall), collect_* (wip/codec).
