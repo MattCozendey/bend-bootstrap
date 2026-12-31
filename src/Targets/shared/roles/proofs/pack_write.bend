@@ -30,6 +30,10 @@ import ./block_items.bend as I
 import ./block_laws.bend as Lw
 import ./offer_levels.bend as Lv
 import ./offer_off.bend as Oo
+import ./said_put.bend as Sp
+import ./said_item.bend as Si
+import ./field_spec.bend as Fs3
+import ./slots_number.bend as Sn
 import ./offer_write.bend as Ow
 import ./pack_spec.bend as Ps
 
@@ -55,7 +59,7 @@ def Mem(+m: T.Mem(), +p: Nat, +w: Nt.Wd) -> T.Mem():
   Lv.Two(m, At(p), w, Nt.Wd.num{0n})
 
 def Most(+k: Nat) -> Nat:
-  Oo.Pick(Nat.is_lt(k, Wk.Value.words()), k, Wk.Value.words())
+  k
 
 def Writer(+c: Nat, +q: Nat, +p: Nat, +n: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +fs: R.Funs()) -> Nt.Res:
   Gc.Fn.run(q, Nt.Fn.rt{Bl.Code.next(c)}, [Nt.Wd.adr{p}, Nt.Wd.num{0n}, Nt.Wd.adr{2n+At(p)}, Nt.Wd.adr{At(p)}, Nt.Wd.num{n}], R.St(m, r, g), fs)
@@ -68,13 +72,13 @@ def load.exp(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.m
   {Nt.State.exp(R.St(m, r, g), Nt.Exp.load{Rt.L(0n), i}, Con{Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, u}, tl}) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}:
   O.load.ptr(m, Hp.Eng.pages(g), end, Nt.Cell.frame{}, False{}, a, u, i, pg, le)
 
-def most.exp(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +ls: T.Mem(), +e: Nt.Exp, +k: Nat, +he: R.Num(m, r, g, ls, e, k)) -> R.Num(m, r, g, ls, Ma.Exp.least(e, Wk.Value.words()), Most(k)):
-  +n = Wk.Value.words()
-  %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(R.St(m, r, g), e, ls), Some{Nt.Wd.num{k}}, he) : {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, _, Some{Nt.Wd.num{n}}), _, Some{Nt.Wd.num{n}}) == Some{Nt.Wd.num{Most(k)}} : Maybe<&2, Nt.Wd>}
-  Oo.num.pick(Nat.is_lt(k, n), k, n)
+def num.exp(-l: Maybe<&2, Nt.Wd>, v: U32, +k: Nat, +hv: {U32.to_nat(v) == k : Nat}, +he: {l == Some{Fs3.Wd.u32(v)} : Maybe<&2, Nt.Wd>}) -> {Nt.Exp.op.run(Nt.Op.num{}, l, Some{Nt.Wd.none{}}) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}:
+  match v hv he:
+    case U32{+w} +hv +he:
+      Ao.op.at(Nt.Op.num{}, l, Some{Nt.Wd.none{}}, Nt.Wd.u32{w}, Nt.Wd.none{}, Some{Nt.Wd.num{k}}, he, {==}, (%hv : {Nt.Op.run(Nt.Op.num{}, Nt.Wd.u32{w}, Nt.Wd.none{}) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}; Sn.num.run(w, Nt.Wd.none{})))
 
-def most.le(+k: Nat) -> Gc.Le(Most(k), Wk.Value.words()):
-  Oo.few.most(Nat.is_lt(k, Wk.Value.words()), k, Wk.Value.words(), {==})
+def worth.fits(+k: Nat, +le: Gc.Le(k, Wk.Value.words())) -> {U32.to_nat(U32.from_nat(k)) == k : Nat}:
+  Sp.fits.of(k, Sp.fits.few(k, Wk.Value.words(), le, ({==}, {==})))
 
 # The run
 # -------
@@ -94,7 +98,7 @@ def z.plus(+p: Nat, +i: Nat, +f: {Nt.Nat.fits(At(p)) == True{} : Bool}) -> {Nt.W
 def most.does(+c: Nat, +d: Nt.Ins, +a: Nat, +u: Bool, +h: Nat, +e: Nat, +p: Nat, +mid: Nat, +k: Nat, +w: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +before: Gc.Le(5n+a, p), +two: Gc.Le(2n, p), +want: Gc.Le(Nat.add(Want(), p), end),
   +hw: Ps.Worth(Nt.Mem.get(m, 4n+a), w), +q: Nat, +fs: R.Funs(), +z: Nt.Res, +v: Nt.Wd, +mb: T.Mem(), +run: {Writer(c, q, p, Most(w), Mem(m, p, Nt.Mem.get(m, 3n+a)), r, g, fs) == Nt.Res.ret{v, R.St(mb, r, g)} : Nt.Res},
   next: Do.Does(d, q, Nt.Wds.snoc(Locs(a, u, h, e, p, mid, k), v), R.St(mb, r, g), fs, z)) ->
-  Do.Does(Bl.Block.write.most(c, Rt.L(3n), Nt.Exp.load{Rt.L(0n), 3n}, Wk.Value.words(), Ma.Exp.least(Nt.Exp.load{Rt.L(0n), 4n}, Wk.Value.words()), d), q, Locs(a, u, h, e, p, mid, k), R.St(m, r, g), fs, z):
+  Do.Does(Bl.Block.write.most(c, Rt.L(3n), Nt.Exp.load{Rt.L(0n), 3n}, Wk.Value.words(), Rt.Op1(Nt.Op.num{}, Nt.Exp.load{Rt.L(0n), 4n}), d), q, Locs(a, u, h, e, p, mid, k), R.St(m, r, g), fs, z):
   +ls = Locs(a, u, h, e, p, mid, k)
   +tl = {[Nt.Wd.adr{h}, Nt.Wd.adr{e}, Nt.Wd.adr{p}, Nt.Wd.adr{mid}, Nt.Wd.num{k}, Nt.Wd.num{0n}] : T.Mem()}
   +s = {At(p) : Nat}
@@ -109,17 +113,18 @@ def most.does(+c: Nat, +d: Nt.Ins, +a: Nat, +u: Bool, +h: Nat, +e: Nat, +p: Nat,
   +ae = {K.le.trans(5n+a, p, end, before, pe) : Gc.Le(5n+a, end)}
   +fz = {Ft.below(s, end, cap, K.le.trans(s, 2n+s, end, L.le.up(2n, s), se)) : {Nt.Nat.fits(s) == True{} : Bool}}
   +zz = {O.plus(p, V(), fz) : {Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{p}, Nt.Wd.num{V()}) == Some{Nt.Wd.adr{s}} : Maybe<&2, Nt.Wd>}}
-  +hw2 = {(%Equal.sym(Nt.Wd, Nt.Mem.get(m2, 4n+a), Nt.Mem.get(m, 4n+a), Ow.two.low(m, s, x, Nt.Wd.num{0n}, 4n+a, K.le.trans(5n+a, p, s, before, ps))) : Ps.Worth(_, w); hw) : {Nt.Mem.get(m2, 4n+a) == Nt.Wd.num{w} : Nt.Wd}}
-  +lw = {(%hw2 : {Nt.State.exp(R.St(m2, r, g), Nt.Exp.load{Rt.L(0n), 4n}, ls) == Some{_} : Maybe<&2, Nt.Wd>}; load.exp(m2, r, g, end, pg, a, u, 4n, tl, ae)) : R.Num(m2, r, g, ls, Nt.Exp.load{Rt.L(0n), 4n}, w)}
+  +hk = {L.snd({Nt.Mem.get(m, 4n+a) == Fs3.Wd.u32(U32.from_nat(w)) : Nt.Wd}, Gc.Le(w, Wk.Value.words()), hw) : Gc.Le(w, Wk.Value.words())}
+  +hw2 = {Equal.trans(Nt.Wd, Nt.Mem.get(m2, 4n+a), Nt.Mem.get(m, 4n+a), Fs3.Wd.u32(U32.from_nat(w)), Ow.two.low(m, s, x, Nt.Wd.num{0n}, 4n+a, K.le.trans(5n+a, p, s, before, ps)), L.fst({Nt.Mem.get(m, 4n+a) == Fs3.Wd.u32(U32.from_nat(w)) : Nt.Wd}, Gc.Le(w, Wk.Value.words()), hw)) : {Nt.Mem.get(m2, 4n+a) == Fs3.Wd.u32(U32.from_nat(w)) : Nt.Wd}}
+  +lw = {num.exp(Nt.State.exp(R.St(m2, r, g), Nt.Exp.load{Rt.L(0n), 4n}, ls), U32.from_nat(w), w, worth.fits(w, hk), (%hw2 : {Nt.State.exp(R.St(m2, r, g), Nt.Exp.load{Rt.L(0n), 4n}, ls) == Some{_} : Maybe<&2, Nt.Wd>}; load.exp(m2, r, g, end, pg, a, u, 4n, tl, ae))) : R.Num(m2, r, g, ls, Rt.Op1(Nt.Op.num{}, Nt.Exp.load{Rt.L(0n), 4n}), w)}
   (s, (x, (R.St(mA, r, g), (z.plus(p, 0n, fz), (load.exp(m, r, g, end, pg, a, u, 3n, tl, K.le.trans(4n+a, 5n+a, end, L.le.up(1n, 4n+a), ae)), (O.store(m, r, g, end, s, x, pg, s1, s2),
     (1n+s, (Nt.Wd.num{0n}, (R.St(m2, r, g), (z.plus(p, 1n, fz), ({==}, (O.store(mA, r, g, end, 1n+s, Nt.Wd.num{0n}, pg, se, K.le.trans(2n, s, 1n+s, s2, L.le.up(1n, s))),
       ([Nt.Wd.adr{p}, Nt.Wd.num{0n}, Nt.Wd.adr{2n+s}, Nt.Wd.adr{s}, Nt.Wd.num{Most(w)}], (v, (R.St(mb, r, g),
-        (Gl.cons.to(Some{Nt.Wd.adr{p}}, Nt.State.exps(R.St(m2, r, g), [Rt.N(0n), Rt.Plus(Z(), Rt.N(2n)), Z(), Ma.Exp.least(Nt.Exp.load{Rt.L(0n), 4n}, Wk.Value.words())], ls), Nt.Wd.adr{p}, [Nt.Wd.num{0n}, Nt.Wd.adr{2n+s}, Nt.Wd.adr{s}, Nt.Wd.num{Most(w)}], {==},
-          Gl.cons.to(Some{Nt.Wd.num{0n}}, Nt.State.exps(R.St(m2, r, g), [Rt.Plus(Z(), Rt.N(2n)), Z(), Ma.Exp.least(Nt.Exp.load{Rt.L(0n), 4n}, Wk.Value.words())], ls), Nt.Wd.num{0n}, [Nt.Wd.adr{2n+s}, Nt.Wd.adr{s}, Nt.Wd.num{Most(w)}], {==},
-            Gl.cons.to(Nt.State.exp(R.St(m2, r, g), Rt.Plus(Z(), Rt.N(2n)), ls), Nt.State.exps(R.St(m2, r, g), [Z(), Ma.Exp.least(Nt.Exp.load{Rt.L(0n), 4n}, Wk.Value.words())], ls), Nt.Wd.adr{2n+s}, [Nt.Wd.adr{s}, Nt.Wd.num{Most(w)}],
+        (Gl.cons.to(Some{Nt.Wd.adr{p}}, Nt.State.exps(R.St(m2, r, g), [Rt.N(0n), Rt.Plus(Z(), Rt.N(2n)), Z(), Rt.Op1(Nt.Op.num{}, Nt.Exp.load{Rt.L(0n), 4n})], ls), Nt.Wd.adr{p}, [Nt.Wd.num{0n}, Nt.Wd.adr{2n+s}, Nt.Wd.adr{s}, Nt.Wd.num{Most(w)}], {==},
+          Gl.cons.to(Some{Nt.Wd.num{0n}}, Nt.State.exps(R.St(m2, r, g), [Rt.Plus(Z(), Rt.N(2n)), Z(), Rt.Op1(Nt.Op.num{}, Nt.Exp.load{Rt.L(0n), 4n})], ls), Nt.Wd.num{0n}, [Nt.Wd.adr{2n+s}, Nt.Wd.adr{s}, Nt.Wd.num{Most(w)}], {==},
+            Gl.cons.to(Nt.State.exp(R.St(m2, r, g), Rt.Plus(Z(), Rt.N(2n)), ls), Nt.State.exps(R.St(m2, r, g), [Z(), Rt.Op1(Nt.Op.num{}, Nt.Exp.load{Rt.L(0n), 4n})], ls), Nt.Wd.adr{2n+s}, [Nt.Wd.adr{s}, Nt.Wd.num{Most(w)}],
               Ao.op.at(Nt.Op.plus{}, Nt.State.exp(R.St(m2, r, g), Z(), ls), Some{Nt.Wd.num{2n}}, Nt.Wd.adr{s}, Nt.Wd.num{2n}, Some{Nt.Wd.adr{2n+s}}, zz, {==}, O.plus(s, 2n, Ft.below(2n+s, end, cap, se))),
-              Gl.cons.to(Nt.State.exp(R.St(m2, r, g), Z(), ls), Nt.State.exps(R.St(m2, r, g), [Ma.Exp.least(Nt.Exp.load{Rt.L(0n), 4n}, Wk.Value.words())], ls), Nt.Wd.adr{s}, [Nt.Wd.num{Most(w)}], zz,
-                Gl.cons.to(Nt.State.exp(R.St(m2, r, g), Ma.Exp.least(Nt.Exp.load{Rt.L(0n), 4n}, Wk.Value.words()), ls), Some{Nil{}}, Nt.Wd.num{Most(w)}, Nil{}, most.exp(m2, r, g, ls, Nt.Exp.load{Rt.L(0n), 4n}, w, lw), {==}))))),
+              Gl.cons.to(Nt.State.exp(R.St(m2, r, g), Z(), ls), Nt.State.exps(R.St(m2, r, g), [Rt.Op1(Nt.Op.num{}, Nt.Exp.load{Rt.L(0n), 4n})], ls), Nt.Wd.adr{s}, [Nt.Wd.num{Most(w)}], zz,
+                Gl.cons.to(Nt.State.exp(R.St(m2, r, g), Rt.Op1(Nt.Op.num{}, Nt.Exp.load{Rt.L(0n), 4n}), ls), Some{Nil{}}, Nt.Wd.num{Most(w)}, Nil{}, lw, {==}))))),
         (run, next)))))))))))))))))
 
 # The law of the writer
@@ -154,6 +159,6 @@ def value.wrote(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, 
   +gs = {Equal.trans(Nt.Wd, Nt.Mem.get(m2, s), Nt.Mem.get(mA, s), w, Me.get.other(mA, 1n+s, s, Nt.Wd.num{0n}, Me.ne.gt(1n+s, s, K.le.refl(1n+s))), Me.get.same(m, s, w)) : {Nt.Mem.get(m2, s) == w : Nt.Wd}}
   +n0 = {Nat.add(Nat.double(1n+n), Nat.sub(s, p)) : Nat}
   +ap = {Hp.apart.free(y, fine, r1, new, old, fit, p, n0, past) : Gc.And(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)))}
-  (Lw.block.write(fs, c, ns, o, linked, nf, us, Nil{}, y, fine, l, max, m2, r, g, new, old, live, [S.Entry.val{x}], n, p, s,
+  (Si.write.item(fs, c, ns, o, linked, nf, us, y, fine, l, max, m2, r, g, new, old, live, [S.Entry.val{x}], n, p, s,
       (((good, (%Equal.sym(Nt.Wd, Nt.Mem.get(m2, s), w, gs) : Ah.Holds(Re.Tree.of(x), m2, new, old, _); Ah.keep(Re.Tree.of(x), m, new, old, m2, new, old, kk, w, hold))), Me.get.same(mA, 1n+s, Nt.Wd.num{0n})), {==}),
-      L.le.right(1n+n, V(), p, hn), (L.fst(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap), ((%Equal.sym(Nat, Gc.Regs.end(r), end, ee) : Gc.Le(Nat.add(n0, p), _); room.le(n, p, end, hn, want)), L.snd(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap))), q, steps), kk)
+      L.le.right(1n+n, V(), p, hn), (L.fst(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap), ((%Equal.sym(Nat, Gc.Regs.end(r), end, ee) : Gc.Le(Nat.add(n0, p), _); room.le(n, p, end, hn, want)), L.snd(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap))), q, steps, B.Item.val{S.Val.sent(x)}, ({==}, Unit{})), kk)

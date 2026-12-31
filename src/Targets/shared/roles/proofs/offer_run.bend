@@ -40,6 +40,7 @@ import ./block_spec.bend as S
 import ./block_items.bend as I
 import ./block_laws.bend as Lw
 import ./said_base.bend as Sb
+import ./said_item.bend as Si
 import ./said_rows.bend as Sr
 import ./said_wait.bend as Sw
 import ./offer_fields.bend as Of
@@ -113,8 +114,6 @@ def with.answer(+b: Nat, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +k0: Nt
 # The memory
 # ----------
 
-def Entries(+vs: Fl.Val, +mask: U32, +name: U32, +c: Word(24n)) -> Lv.Es():
-  Ow.Stack(Fr.Back(vs, Nil{}), mask, name, c)
 
 def end.hp(r: Gc.Regs, +a: Nat) -> {Gc.Regs.hp(Hp.Regs.ended(r, a)) == Gc.Regs.hp(r) : Nat}:
   match r:
@@ -122,10 +121,10 @@ def end.hp(r: Gc.Regs, +a: Nat) -> {Gc.Regs.hp(Hp.Regs.ended(r, a)) == Gc.Regs.h
       {==}
 
 # the law of the writer, for the entries of the frame
-def writer.wrote(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b: Nat, +fs: R.Funs(), +ns: Nm.Names, +o: Nt.Ins, +linked: Gc.Funs.in(Bl.Block.funs(Ma.Code.block(b), ns, o), fs), +nf: Ns.Names.fine(ns), +us: List<&2, B.Func>, +rs: Lv.Vals(), +mask: U32, +name: U32, +c24: Word(24n), +mc: T.Mem(), +r1: Gc.Regs, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +ee: {Gc.Regs.end(r) == end : Nat},
+def writer.wrote(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b: Nat, +fs: R.Funs(), +ns: Nm.Names, +o: Nt.Ins, +linked: Gc.Funs.in(Bl.Block.funs(Ma.Code.block(b), ns, o), fs), +nf: Ns.Names.fine(ns), +us: List<&2, B.Func>, +it: B.Item, +rs: Lv.Vals(), +mask: U32, +name: U32, +c24: Word(24n), +mc: T.Mem(), +r1: Gc.Regs, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +ee: {Gc.Regs.end(r) == end : Nat},
   +new: Lv.Spots(), +old: Lv.Spots(), +live: Hp.Live(y, l, max, r, g, new, old), +fit: Gc.Regs.fit(y, r1, new, old), +few: Gc.Le(Lv.len(rs), 31n), +most: Nat, +hm: Gc.Le(most, Om.W()), +want: Gc.Le(Nat.add(Op.Want(), Hp.Regs.free(y, r1)), end),
-  +at: S.Entries.at(Ow.Stack(rs, mask, name, c24), mc, new, old, Ow.At(Hp.Regs.free(y, r1)), Ow.Top(rs, Hp.Regs.free(y, r1))), +q: Nat, +steps: Gc.Le(S.Steps(Nat.add(S.Count(Ow.Stack(rs, mask, name, c24)), most), ns), q)) ->
-  S.Wrote(S.Entries.item(Ow.Stack(rs, mask, name, c24), Ns.Names.of(ns, us), Nil{}), Ns.Names.of(ns, us), Nil{}, mc, new, old, r, g, Hp.Regs.free(y, r1), Nat.add(S.Count(Ow.Stack(rs, mask, name, c24)), most), Ow.Writer(b, q, rs, Hp.Regs.free(y, r1), most, mc, r, g, fs)):
+  +at: S.Entries.at(Ow.Stack(rs, mask, name, c24), mc, new, old, Ow.At(Hp.Regs.free(y, r1)), Ow.Top(rs, Hp.Regs.free(y, r1))), +q: Nat, +steps: Gc.Le(S.Steps(Nat.add(S.Count(Ow.Stack(rs, mask, name, c24)), most), ns), q), +lv: Si.Leaves(Ow.Stack(rs, mask, name, c24), Ns.Names.of(ns, us), it)) ->
+  S.Wrote(Some{it}, Ns.Names.of(ns, us), Nil{}, mc, new, old, r, g, Hp.Regs.free(y, r1), Nat.add(S.Count(Ow.Stack(rs, mask, name, c24)), most), Ow.Writer(b, q, rs, Hp.Regs.free(y, r1), most, mc, r, g, fs)):
   +p = Hp.Regs.free(y, r1)
   +es = Ow.Stack(rs, mask, name, c24)
   +kk = {Nat.add(S.Count(es), most) : Nat}
@@ -134,20 +133,20 @@ def writer.wrote(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat,
   +n0 = {Nat.add(Nat.double(kk), Nat.sub(Ow.At(p), p)) : Nat}
   +ap = {Hp.apart.free(y, fine, r1, new, old, fit, p, n0, K.le.refl(p)) : Gc.And(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)))}
   %Equal.sym(Nat, Ow.Top(rs, p), Nat.add(Nat.double(S.Count(es)), Ow.At(p)), et) :
-    S.Wrote(S.Entries.item(es, Ns.Names.of(ns, us), Nil{}), Ns.Names.of(ns, us), Nil{}, mc, new, old, r, g, p, kk, Gc.Fn.run(q, Nt.Fn.rt{Bl.Code.next(Ma.Code.block(b))}, [Nt.Wd.adr{p}, Nt.Wd.num{0n}, Nt.Wd.adr{_}, Nt.Wd.adr{Ow.At(p)}, Nt.Wd.num{most}], R.St(mc, r, g), fs))
-  Lw.block.write(fs, Ma.Code.block(b), ns, o, linked, nf, us, Nil{}, y, fine, l, max, mc, r, g, new, old, live, es, most, p, Ow.At(p), (%et : S.Entries.at(es, mc, new, old, Ow.At(p), _); at), Om.low.le(kk, p, hk),
-    (L.fst(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap), ((%Equal.sym(Nat, Gc.Regs.end(r), end, ee) : Gc.Le(Nat.add(n0, p), _); Om.room.le(kk, p, end, hk, want)), L.snd(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap))), q, steps)
+    S.Wrote(Some{it}, Ns.Names.of(ns, us), Nil{}, mc, new, old, r, g, p, kk, Gc.Fn.run(q, Nt.Fn.rt{Bl.Code.next(Ma.Code.block(b))}, [Nt.Wd.adr{p}, Nt.Wd.num{0n}, Nt.Wd.adr{_}, Nt.Wd.adr{Ow.At(p)}, Nt.Wd.num{most}], R.St(mc, r, g), fs))
+  Si.write.item(fs, Ma.Code.block(b), ns, o, linked, nf, us, y, fine, l, max, mc, r, g, new, old, live, es, most, p, Ow.At(p), (%et : S.Entries.at(es, mc, new, old, Ow.At(p), _); at), Om.low.le(kk, p, hk),
+    (L.fst(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap), ((%Equal.sym(Nat, Gc.Regs.end(r), end, ee) : Gc.Le(Nat.add(n0, p), _); Om.room.le(kk, p, end, hk, want)), L.snd(Gc.Le(4n, p), Gc.And(Hp.Spots.apart(new, p, n0), Hp.Spots.apart(old, p, n0)), ap))), q, steps, it, lv)
 
 # LEMMA: the run once there is memory. p: where the free memory was
 def with.memory(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b: Nat, +fs: R.Funs(), +ns: Nm.Names, +o: Nt.Ins, +linked: Gc.Funs.in(Bl.Block.funs(Ma.Code.block(b), ns, o), fs), +nf: Ns.Names.fine(ns), +us: List<&2, B.Func>, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +f: Nt.Fn, +name: U32, +mask: U32, +h: Nt.Fn, +it: B.Item, +rs: Lv.Vals(), +c24: Word(24n), +ec: {Word.to_nat(24n, c24) == Lv.len(rs) : Nat},
-  +eit: {S.Entries.item(Ow.Stack(rs, mask, name, c24), Ns.Names.of(ns, us), Nil{}) == Some{it} : Maybe<&2, B.Item>}, +ls: T.Mem(), +af: Nat, +uf: Bool, +has: Op.Call.has(Op.Call{ws, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, af, uf}, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h}, n, ls), +len: {Nv.Wds.length(ls) == 8n+n : Nat},
+  +lv: Si.Leaves(Ow.Stack(rs, mask, name, c24), Ns.Names.of(ns, us), it), +ls: T.Mem(), +af: Nat, +uf: Bool, +has: Op.Call.has(Op.Call{ws, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, af, uf}, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h}, n, ls), +len: {Nv.Wds.length(ls) == 8n+n : Nat},
   +m: T.Mem(), +r1: Gc.Regs, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +ee: {Gc.Regs.end(r) == end : Nat}, +new: Lv.Spots(), +old: Lv.Spots(), +live: Hp.Live(y, l, max, r, g, new, old), +fit: Gc.Regs.fit(y, r1, new, old), +t: Nat, +w: Nt.Wd,
   +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +low: Gc.Le(39n, end), +q: Nat, +a: Nat, +c: Nat, +xs: T.Slots(), +j: Nat, +tab: T.Table(xs, m, a, c),
   +fput: {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}, +flev: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}, +lo: Gc.Le(32n, a), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), Hp.Regs.free(y, r1)), +p40: Gc.Le(40n, Hp.Regs.free(y, r1)), +hi: Gc.Le(1n+Nat.mul(2n, t), c), +far: R.Far(j, T.Len(xs), Nat.mul(2n, t)), +sj: Gc.Le(1n+j, q),
   +fw: Mf.Writes(Ma.Code.codec(b), fs), +ip: Of.Is(ls, 5n+n, Nt.Wd.adr{Hp.Regs.free(y, r1)}), +ic: Of.Is(ls, 4n+n, w), +icnt: Of.Is(ls, 6n+n, Nt.Wd.num{Lv.len(rs)}), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +few: Gc.Le(t, 64n), +hd: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +dm: Gc.Le(d, Nat.add(Py.Pays.most(pays), Py.Pays.most(pays))), +sums: Oo.Sums(pays, Gc.Regs.hp(r)),
   +want: Gc.Le(Nat.add(Op.Want(), Hp.Regs.free(y, r1)), end), +held: Lv.Held(rs, m, new, old, af), +before: Gc.Le(2n+Nat.add(Lv.len(rs), af), Hp.Regs.free(y, r1)), +fv: Gc.Le(Lv.len(rs), 31n), +most: Nat, +hm: {Nt.Mem.get(m, 38n) == Nt.Wd.num{most} : Nt.Wd}, +mm: Gc.Le(most, Om.W()), +steps: Gc.Le(S.Steps(Nat.add(S.Count(Ow.Stack(rs, mask, name, c24)), most), ns), q), +s33: Gc.Le(33n, q), +run: Nt.Res,
   go: @+z: Nt.Res -> Do.Does(Op.Write(b, pays, n), q, ls, R.St(m, r, g), fs, z) -> {run == z : Nt.Res}) ->
-  Hp.Ex(T.Mem(), mb => Gc.And(Gc.And(S.Same.below(Hp.Regs.free(y, r1), m, mb), Ah.Keeps(m, new, old, mb, new, old)), Ends(pays, d, n, ws, f, Ns.Names.of(ns, us), S.Entries.item(Ow.Stack(rs, mask, name, c24), Ns.Names.of(ns, us), Nil{}), mb, Hp.Regs.free(y, r1), t, w, r, g, j, a, c, xs, q, fs, run))):
+  Hp.Ex(T.Mem(), mb => Gc.And(Gc.And(S.Same.below(Hp.Regs.free(y, r1), m, mb), Ah.Keeps(m, new, old, mb, new, old)), Ends(pays, d, n, ws, f, Ns.Names.of(ns, us), Some{it}, mb, Hp.Regs.free(y, r1), t, w, r, g, j, a, c, xs, q, fs, run))):
   +p = Hp.Regs.free(y, r1)
   +z = {Ow.At(p) : Nat}
   +es = Ow.Stack(rs, mask, name, c24)
@@ -162,9 +161,9 @@ def with.memory(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, 
       Om.mem.keeps(rs, mask, Ow.First(m, p, name, c24), new, old, af, z, 2n+z, end, free, L.le.up(2n, z), top)) : Ah.Keeps(m, new, old, mc, new, old)}
   +wt = {Nt.Wd.adr{Ow.Top(rs, p)} : Nt.Wd}
   +ls1 = Nt.Wds.snoc(ls, wt)
-  with.answer(b, pays, d, n, ws, k0, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h, bn, S.Entries.item(es, bn, Nil{}), it, eit, ls1, Op.call.snoc(Op.Call{ws, k0, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h}, n, ls, wt, has),
+  with.answer(b, pays, d, n, ws, k0, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h, bn, Some{it}, it, {==}, ls1, Op.call.snoc(Op.Call{ws, k0, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h}, n, ls, wt, has),
     Equal.trans(Nat, Nv.Wds.length(ls1), 1n+Nv.Wds.length(ls), 9n+n, Of.snoc.len(ls, wt), Equal.cong(Nat, Nat, i => 1n+i, Nv.Wds.length(ls), 8n+n, len)), m, mc, new, old, p, Ot.all.below(rs, mask, m, af, p, name, c24), kc, t, w, r, g, end, pg, cap, low, q, fs, a, c, xs, j, tab, fput, lo, past, p40, hi, far, sj, fw,
     Of.snoc.old(ls, 5n+n, Nt.Wd.adr{p}, wt, ip), Of.snoc.old(ls, 4n+n, w, wt, ic), ht, few, hd, dm, sums, want, K.le.trans(5n, 33n, q, {==}, s33), run, Nat.add(S.Count(es), most), Om.count.le(rs, mask, name, c24, fv, most, mm), Ow.Writer(b, q, rs, p, most, mc, r, g, fs),
     +v => +mb => +u => e => next => go(u, Ow.write.does(b, pays, n, ws, f, name, mask, h, ls, af, uf, has, len, p, rs, c24, ec, ip, icnt, m, r, g, end, pg, cap, top, K.le.trans(2n, 40n, p, {==}, p40),
       K.le.trans(2n+Nat.add(Lv.len(rs), af), p, end, before, K.le.trans(p, Nat.add(Op.Want(), p), end, L.le.up(Op.Want(), p), want)), most, Equal.trans(Nt.Wd, Nt.Mem.get(mc, 38n), Nt.Mem.get(m, 38n), Nt.Wd.num{most}, Ow.all.low(rs, mask, m, af, p, name, c24, 38n, K.le.trans(39n, 40n, p, {==}, p40)), hm), low, q, fs, u, flev, K.le.trans(1n+Lv.len(rs), 32n, q, fv, K.le.trans(32n, 33n, q, {==}, s33)), v, mb, e, next)),
-    writer.wrote(y, fine, l, max, b, fs, ns, o, linked, nf, us, rs, mask, name, c24, mc, r1, r, g, end, ee, new, old, live, fit, fv, most, mm, want, L.fst(S.Entries.at(es, mc, new, old, z, Ow.Top(rs, p)), Ah.Keeps(m, new, old, Ow.First(m, p, name, c24), new, old), st), q, steps))
+    writer.wrote(y, fine, l, max, b, fs, ns, o, linked, nf, us, it, rs, mask, name, c24, mc, r1, r, g, end, ee, new, old, live, fit, fv, most, mm, want, L.fst(S.Entries.at(es, mc, new, old, z, Ow.Top(rs, p)), Ah.Keeps(m, new, old, Ow.First(m, p, name, c24), new, old), st), q, steps, lv))

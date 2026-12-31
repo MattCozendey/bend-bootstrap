@@ -30,7 +30,7 @@ import ./row_bytes.bend as Rb
 import ./message_fields.bend as Mf
 import ./block_spec.bend as Bs
 import ./block_read.bend as Br
-import ./commands_evict.bend as Ev
+import ./slots_number.bend as Sn
 import ./said_base.bend as Sb
 import ./said_put.bend as Sp
 import ./said_rows.bend as Sr
@@ -63,7 +63,7 @@ def slot.exp(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +ls: T.Mem(), +e: Nt.Exp, v: 
       +n = Rt.Op1(Nt.Op.num{}, e)
       +most = Rt.N(U32.to_nat(Pt.slots()))
       Ao.op.at(Nt.Op.mul{}, Nt.State.exp(R.St(m, r, g), Nt.Exp.if{Nt.Test.lt{}, n, most, n, most}, ls), Some{Nt.Wd.num{2n}}, Nt.Wd.num{k}, Nt.Wd.num{2n}, Some{Nt.Wd.num{Nat.mul(2n, k)}},
-        least.exp(k, Nt.State.exp(R.St(m, r, g), n, ls), Ao.op.at(Nt.Op.num{}, Nt.State.exp(R.St(m, r, g), e, ls), Some{Nt.Wd.none{}}, Nt.Wd.u32{w}, Nt.Wd.none{}, Some{Nt.Wd.num{k}}, he, {==}, (%hv : {Nt.Op.run(Nt.Op.num{}, Nt.Wd.u32{w}, Nt.Wd.none{}) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}; Ev.num.run(w, Nt.Wd.none{}))), few),
+        least.exp(k, Nt.State.exp(R.St(m, r, g), n, ls), Ao.op.at(Nt.Op.num{}, Nt.State.exp(R.St(m, r, g), e, ls), Some{Nt.Wd.none{}}, Nt.Wd.u32{w}, Nt.Wd.none{}, Some{Nt.Wd.num{k}}, he, {==}, (%hv : {Nt.Op.run(Nt.Op.num{}, Nt.Wd.u32{w}, Nt.Wd.none{}) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}; Sn.num.run(w, Nt.Wd.none{}))), few),
         {==}, Ao.mul(k, 2n, f))
 
 # the memory with the slot of the ticket. j: how many slots get a place

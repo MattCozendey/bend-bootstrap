@@ -14,7 +14,12 @@ import ./block_spec.bend as S
 import ./block_one.bend as O1
 import ./offer_levels.bend as Lv
 import ./offer_frame.bend as Fr
-import ./offer_run.bend as Or
+import ./offer_write.bend as Ow
+import ./said_item.bend as Si
+
+# the entries of the frame with the values vs
+def Entries(+vs: Fl.Val, +mask: U32, +name: U32, +c: Word(24n)) -> Lv.Es():
+  Ow.Stack(Fr.Back(vs, Nil{}), mask, name, c)
 
 # The word of the offer
 # ---------------------
@@ -190,13 +195,13 @@ def take.all(vs: Fl.Val, +mask: U32, +i: Nat, +st: B.Stack(), +acc: Fl.Val, +hs:
     case Fl.Val.nil{}:
       {==}
 
-def offer.took(-t: Took(), -g: Maybe<&2, Nt.Fn>, +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, ef: {g == Some{f} : Maybe<&2, Nt.Fn>}, h: {t == Some{B.Took{vs, hs, Nil{}}} : Took()}) -> {B.Got.end(B.Got.offer(g, Nil{}, t)) == Some{B.Item.call{Pa.Offer{f, vs, Con{0n, hs}}}} : Maybe<&2, B.Item>}:
-  %Equal.sym(Maybe<&2, Nt.Fn>, g, Some{f}, ef) : {B.Got.end(B.Got.offer(_, Nil{}, t)) == Some{B.Item.call{Pa.Offer{f, vs, Con{0n, hs}}}} : Maybe<&2, B.Item>}
-  %Equal.sym(Took(), t, Some{B.Took{vs, hs, Nil{}}}, h) : {B.Got.end(B.Got.offer(Some{f}, Nil{}, _)) == Some{B.Item.call{Pa.Offer{f, vs, Con{0n, hs}}}} : Maybe<&2, B.Item>}
+def offer.took(-t: Took(), -g: Maybe<&2, Nt.Fn>, +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, ef: {g == Some{f} : Maybe<&2, Nt.Fn>}, h: {t == Some{B.Took{vs, hs, Nil{}}} : Took()}) -> {B.Got.offer(g, Nil{}, t) == Some{B.Got{[B.Item.call{Pa.Offer{f, vs, Con{0n, hs}}}], Nil{}}} : Got()}:
+  %Equal.sym(Maybe<&2, Nt.Fn>, g, Some{f}, ef) : {B.Got.offer(_, Nil{}, t) == Some{B.Got{[B.Item.call{Pa.Offer{f, vs, Con{0n, hs}}}], Nil{}}} : Got()}
+  %Equal.sym(Took(), t, Some{B.Took{vs, hs, Nil{}}}, h) : {B.Got.offer(Some{f}, Nil{}, _) == Some{B.Got{[B.Item.call{Pa.Offer{f, vs, Con{0n, hs}}}], Nil{}}} : Got()}
   {==}
 
 def offer.end(n: Nat, +bn: B.Names, +kids: B.Vals(), +name: U32, +st: B.Stack(), +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +ef: {B.Names.fn(bn, name) == Some{f} : Maybe<&2, Nt.Fn>}, h: {B.Stack.take(n, st, True{}, Fl.Val.nil{}, Nil{}) == Some{B.Took{vs, hs, Nil{}}} : Took()}) ->
-  {B.Got.end(B.Word.read(bn, kids, 15n, n, name, st, Nil{})) == Some{B.Item.call{Pa.Offer{f, vs, Con{0n, hs}}}} : Maybe<&2, B.Item>}:
+  {B.Word.read(bn, kids, 15n, n, name, st, Nil{}) == Some{B.Got{[B.Item.call{Pa.Offer{f, vs, Con{0n, hs}}}], Nil{}}} : Got()}:
   match n h:
     case 0n +h:
       offer.took(B.Stack.take(0n, st, True{}, Fl.Val.nil{}, Nil{}), B.Names.fn(bn, name), f, vs, hs, ef, h)
@@ -205,15 +210,15 @@ def offer.end(n: Nat, +bn: B.Names, +kids: B.Vals(), +name: U32, +st: B.Stack(),
 
 # FACT: the entries of an offer are the call of its frame f. name: a number of f
 def item.is(+vs: Fl.Val, +mask: U32, +name: U32, +c: Word(24n), +ec: {Word.to_nat(24n, c) == Fl.Val.length(vs) : Nat}, +bn: B.Names, +kids: B.Vals(), +f: Nt.Fn, +ef: {B.Names.fn(bn, name) == Some{f} : Maybe<&2, Nt.Fn>}) ->
-  {S.Entries.item(Or.Entries(vs, mask, name, c), bn, kids) == Some{Call(f, vs, mask)} : Maybe<&2, B.Item>}:
+  {S.Entries.read(Entries(vs, mask, name, c), bn, kids, Some{B.Got{Nil{}, Nil{}}}) == Some{B.Got{[Call(f, vs, mask)], Nil{}}} : Got()}:
   +es = {[S.Entry.offer{name, c}] : Lv.Es()}
   +n = Fl.Val.length(vs)
   +hi = S.Offer.high(c)
   +st = Stack(vs, mask, 1n, Nil{})
   +g = {Some{B.Got{Nil{}, Nil{}}} : Got()}
-  +z = {Some{Call(f, vs, mask)} : Maybe<&2, B.Item>}
-  %Equal.sym(Lv.Es(), Or.Entries(vs, mask, name, c), List.append(&2, S.Entry, Fr.Masked(vs, mask, 1n), es), Fr.masked.is(vs, Nil{}, mask, es)) : {B.Got.end(S.Entries.read(_, bn, kids, g)) == z : Maybe<&2, B.Item>}
-  %Equal.sym(Got(), S.Entries.read(List.append(&2, S.Entry, Fr.Masked(vs, mask, 1n), es), bn, kids, g), S.Entries.read(es, bn, kids, Some{B.Got{st, Nil{}}}), read.all(vs, mask, 1n, es, bn, kids, Nil{})) : {B.Got.end(_) == z : Maybe<&2, B.Item>}
-  %Equal.sym(Nat, B.Word.tag(hi), 15n, tag.is(c)) : {B.Got.end(B.Word.read(bn, kids, _, B.Word.count(hi), name, st, Nil{})) == z : Maybe<&2, B.Item>}
-  %Equal.sym(Nat, B.Word.count(hi), n, Equal.trans(Nat, B.Word.count(hi), Word.to_nat(24n, c), n, count.is(c), ec)) : {B.Got.end(B.Word.read(bn, kids, 15n, _, name, st, Nil{})) == z : Maybe<&2, B.Item>}
+  +z = {Some{B.Got{[Call(f, vs, mask)], Nil{}}} : Got()}
+  %Equal.sym(Lv.Es(), Entries(vs, mask, name, c), List.append(&2, S.Entry, Fr.Masked(vs, mask, 1n), es), Fr.masked.is(vs, Nil{}, mask, es)) : {S.Entries.read(_, bn, kids, g) == z : Got()}
+  %Equal.sym(Got(), S.Entries.read(List.append(&2, S.Entry, Fr.Masked(vs, mask, 1n), es), bn, kids, g), S.Entries.read(es, bn, kids, Some{B.Got{st, Nil{}}}), read.all(vs, mask, 1n, es, bn, kids, Nil{})) : {_ == z : Got()}
+  %Equal.sym(Nat, B.Word.tag(hi), 15n, tag.is(c)) : {B.Word.read(bn, kids, _, B.Word.count(hi), name, st, Nil{}) == z : Got()}
+  %Equal.sym(Nat, B.Word.count(hi), n, Equal.trans(Nat, B.Word.count(hi), Word.to_nat(24n, c), n, count.is(c), ec)) : {B.Word.read(bn, kids, 15n, _, name, st, Nil{}) == z : Got()}
   offer.end(n, bn, kids, name, st, f, Values(vs, mask, 1n, Fl.Val.nil{}), Holes(vs, mask, 1n, Nil{}), ef, (%K.add.zero(n) : {B.Stack.take(_, st, True{}, Fl.Val.nil{}, Nil{}) == Some{B.Took{Values(vs, mask, 1n, Fl.Val.nil{}), Holes(vs, mask, 1n, Nil{}), Nil{}}} : Took()}; take.all(vs, mask, 0n, Nil{}, Fl.Val.nil{}, Nil{})))
