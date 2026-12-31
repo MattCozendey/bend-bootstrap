@@ -35,7 +35,7 @@ import ../../Machine/proofs/passes_step.bend as Ps
 import ../../Machine/proofs/passes_count.bend as Pc
 import ../../Machine/proofs/host/one.bend as On
 import ../../Machine/proofs/host/fresh.bend as Fr
-import ../../Machine/proofs/width.bend as Wi
+import ../../Machine/proofs/two_power.bend as Wi
 import ./lanes_started.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_now.bend as Nw
