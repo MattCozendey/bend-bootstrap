@@ -234,6 +234,7 @@ import ./Targets/Spirv/Link/proofs/ins_hop.bend as LaneHop
 import ./Targets/Spirv/Link/proofs/ins_walk.bend as LaneWalk
 import ./Targets/Spirv/Link/proofs/ins_turns.bend as LaneTurns
 import ./Targets/Spirv/Link/proofs/lane_start.bend as LaneStart
+import ./Targets/Spirv/Build/proofs/lanes_scans.bend as LanesScans
 import ./Targets/Spirv/Build/proofs/lanes_enter_law.bend as LanesEnterLaw
 import ./Targets/Spirv/Build/proofs/lanes_enter_top.bend as LanesEnterTop
 import ./Targets/Spirv/Build/proofs/lanes_enter_real.bend as LanesEnterReal
@@ -301,7 +302,6 @@ import ./Targets/Spirv/Build/proofs/lanes_halt_places.bend as LanesHaltPlaces
 import ./Targets/Spirv/Build/proofs/lanes_halt_trees.bend as LanesHaltTrees
 import ./Targets/Spirv/Build/proofs/lanes_halt_real.bend as LanesHaltReal
 import ./Targets/Spirv/Build/proofs/lanes_quits.bend as LanesQuits
-import ./Targets/Spirv/Build/proofs/lanes_turns.bend as LanesTurnsText
 import ./Targets/Spirv/Build/proofs/lanes_pushes.bend as LanesPushes
 import ./Targets/Spirv/Link/proofs/ruled_ins_step.bend as RuledSteps
 import ./Targets/Spirv/Link/proofs/ruled_ins_turns.bend as RuledTurns

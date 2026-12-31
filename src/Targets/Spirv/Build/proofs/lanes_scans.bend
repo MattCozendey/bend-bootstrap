@@ -543,16 +543,16 @@ def kept.all(xs: Vs(), +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +a: S.Words.bo
       (kept.of(two, v, w, i, a, b, s), kept.all(rest, two, v, w, a, b, more))
 
 # the memory has what it had
-def longer(+v: Mm.Buffers, +w: Mm.Buffers, h: N.Longer(v, w, 1), +o: U32, +x: U32, +r: {Me.Read(v, 1, o) == Some{x} : Mu()}) -> {Me.Read(w, 1, o) == Some{x} : Mu()}:
+def longer(+c: U32, +v: Mm.Buffers, +w: Mm.Buffers, h: N.Longer(v, w, c), +o: U32, +x: U32, +r: {Me.Read(v, c, o) == Some{x} : Mu()}) -> {Me.Read(w, c, o) == Some{x} : Mu()}:
   (+z, (+hz, +b)) = h
-  +l = {Tt.read.lt.size.of(Mm.Buffers.at(v, 1), o, z, x, hz, r) : Yes(U32.is_lt(o, z))}
-  +g = Bh.both.at(U32.to_nat(z), U32.to_nat(o), v, 1, 0n, w, (%Na.lt.to(o, z) : Yes(_); l), b)
-  Equal.trans(Mu(), Me.Read(w, 1, o), Me.Read(v, 1, o), Some{x}, (%Na.from.to(o) : {Me.Read(w, 1, _) == Me.Read(v, 1, _) : Mu()}; %Equal.sym(U32, U32.from_nat(U32.to_nat(o)), Gu.U(U32.to_nat(o)), Nm.u32.from(U32.to_nat(o))) : {Me.Read(w, 1, _) == Me.Read(v, 1, _) : Mu()};
-    Equal.sym(Mu(), Me.Read(v, 1, Gu.U(U32.to_nat(o))), Me.Read(w, 1, Gu.U(U32.to_nat(o))), g)), r)
+  +l = {Tt.read.lt.size.of(Mm.Buffers.at(v, c), o, z, x, hz, r) : Yes(U32.is_lt(o, z))}
+  +g = Bh.both.at(U32.to_nat(z), U32.to_nat(o), v, c, 0n, w, (%Na.lt.to(o, z) : Yes(_); l), b)
+  Equal.trans(Mu(), Me.Read(w, c, o), Me.Read(v, c, o), Some{x}, (%Na.from.to(o) : {Me.Read(w, c, _) == Me.Read(v, c, _) : Mu()}; %Equal.sym(U32, U32.from_nat(U32.to_nat(o)), Gu.U(U32.to_nat(o)), Nm.u32.from(U32.to_nat(o))) : {Me.Read(w, c, _) == Me.Read(v, c, _) : Mu()};
+    Equal.sym(Mu(), Me.Read(v, c, Gu.U(U32.to_nat(o))), Me.Read(w, c, Gu.U(U32.to_nat(o))), g)), r)
 
 def word.long(+n: Lr.Nums, +x: Nt.Wd, +v: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +g: N.Longer(v, w, 1), h: Ls.Has(n, x, v, 1, i)) -> Ls.Has(n, x, w, 1, i):
   (+lo, (+hi, (r, (+a, +b)))) = h
-  (lo, (hi, (r, (longer(v, w, g, Ls.At(i), lo, a), longer(v, w, g, U32.add(Ls.At(i), 1), hi, b)))))
+  (lo, (hi, (r, (longer(1, v, w, g, Ls.At(i), lo, a), longer(1, v, w, g, U32.add(Ls.At(i), 1), hi, b)))))
 
 def words.long(xs: List<&2, Nt.Wd>, +n: Lr.Nums, +v: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +g: N.Longer(v, w, 1), h: Ls.Words(xs, n, v, 1, i)) -> Ls.Words(xs, n, w, 1, i):
   match xs h:
@@ -625,3 +625,339 @@ def host.open(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat,
 
 def host() -> Host.law():
   +n => +two => +lo => +hi => +base => +end => +e => +pc => +fp => +alt => +sp => +acc => +v => +w => +s => +k => fit => h => b => g => host.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, w, s, k, fit, h, b, g)
+
+# A whole piece
+# -------------
+
+# d, u: where the machine is after a turn with a mark, and the buffers. w: the buffers after the end of a dispatch
+type Act is Data:
+  Act.bulk{d: S.Cpu, u: Mm.Buffers}
+  Act.host{w: Mm.Buffers}
+
+def Acts() -> Data:
+  List<&2, Act>
+
+def From.two(+two: Nat, +vs: Vs(), +d: S.Cpu) -> Data:
+  Gc.And(Gt.Full(vs), Gc.And(S.Vars.cpu(vs, d), {Me.At(U32, vs, Ma.Two(), 0) == Some{Gu.U(two)} : Mu()}))
+
+# the acts ms go from the machine d and the buffers v to d2 and u2
+def Piece(ms: Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +u2: Mm.Buffers) -> Data:
+  match ms:
+    case Nil{}:
+      Gc.And({d2 == d : S.Cpu}, {u2 == v : Mm.Buffers})
+    case Con{Act.bulk{+d1, +u}, rest}:
+      Gc.And(Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Gc.And(From.two(two, vs, d), Gc.And(N.Bulk(two, vs, v, ws, u), S.Vars.cpu(ws, d1))))), Piece(rest, two, d1, u, d2, u2))
+    case Con{Act.host{+w}, rest}:
+      Gc.And(Gc.And(N.Break.puts(v, w, two), Grown(v, w)), Piece(rest, two, d, w, d2, u2))
+
+# the instruction after the marked one has no mark
+def Plain(+v: Mm.Buffers, +pc: U32) -> Data:
+  Hp.Ex(U32, c => Gc.And({Me.Read(v, 3, U32.add(pc, 4)) == Some{c} : Mu()}, {U32.is_eq(U32.and(c, 128), 128) == False{} : Bool}))
+
+# the machine z is in the scan that starts at the marked instruction of d, or behind it
+def Stand(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +d: S.Cpu, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And({z == d : S.Cpu}, Hp.Ex(Ts.Kept, s => Hp.Ex(Nat, k => At(n, two, lo, hi, base, end, e, d, v, s, k)))), Gc.And({z == Cpu.next(d) : S.Cpu}, Over(n, two, end, e, d, v)))
+
+# the words that no act of the piece changes: those of the memory outside of lo to hi and of base to end, the arrays, the code, and in control the status and all that the host leaves alone but for the six words of a scan
+def Safe(+two: Nat, +fp: U32, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +b: U32, +o: U32) -> Data:
+  Gc.Alt({b == 3 : U32}, Gc.Alt({b == 2 : U32}, Gc.Alt(Gc.And({b == 1 : U32}, Gc.And(Sp.Off(o, lo, hi), Sp.Off(o, base, end))), Gc.And({b == 0 : U32}, Gc.And(Stays(two, o), {Ts.Among(Ts.Writes(fp, Rel(two)), o) == False{} : Bool})))))
+
+def Act.buffers(a: Act) -> Mm.Buffers:
+  match a:
+    case Act.bulk{_, u}:
+      u
+    case Act.host{w}:
+      w
+
+# after each act the word o of the buffer b is x
+def Word.all(ms: Acts(), +b: U32, +o: U32, +x: U32) -> Data:
+  match ms:
+    case Nil{}:
+      Unit
+    case Con{+a, rest}:
+      Gc.And({Me.Read(Act.buffers(a), b, o) == Some{x} : Mu()}, Word.all(rest, b, o, x))
+
+# LAW piece: the lane is somewhere in the scan after the acts ms. Then it can go on in bulk to the end
+def Piece.law() -> Type:
+  @+n: Lr.Nums -> @+two: Nat -> @+lo: Nat -> @+hi: Nat -> @+base: Nat -> @+end: Nat -> @+e: Ps.Pass -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+v: Mm.Buffers -> @+s: Ts.Kept -> @+k: Nat -> @+ms: Acts() -> @+z: S.Cpu -> @+u: Mm.Buffers ->
+    Fit(two, fp) -> Order(lo, hi, base, end) -> Plain(v, pc) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k) -> Piece(ms, two, S.Cpu{pc, fp, alt, sp, acc}, v, z, u) ->
+      Hp.Ex(Acts(), m2 => Hp.Ex(Mm.Buffers, u2 => Gc.And(Piece(m2, two, z, u, S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u2), Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, u2))))
+
+# LAW inside: no act changes a word that is safe, and the status is 0 after each
+def Inside.law() -> Type:
+  @+n: Lr.Nums -> @+two: Nat -> @+lo: Nat -> @+hi: Nat -> @+base: Nat -> @+end: Nat -> @+e: Ps.Pass -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+v: Mm.Buffers -> @+z: S.Cpu -> @+ms: Acts() -> @+z2: S.Cpu -> @+u: Mm.Buffers ->
+    Fit(two, fp) -> Order(lo, hi, base, end) -> Plain(v, pc) -> Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, v) -> Piece(ms, two, z, v, z2, u) -> Gc.And(Word.all(ms, 0, 0, 0), Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z2, u)) &
+      (@+b: U32 -> @+o: U32 -> @+x: U32 -> Safe(two, fp, lo, hi, base, end, b, o) -> {Me.Read(v, b, o) == Some{x} : Mu()} -> Word.all(ms, b, o, x))
+
+# One act
+# -------
+
+# the code stays when a turn or the host changes something else
+def plain.held(+v: Mm.Buffers, +w: Mm.Buffers, +pc: U32, e: {Me.Read(w, 3, U32.add(pc, 4)) == Me.Read(v, 3, U32.add(pc, 4)) : Mu()}, h: Plain(v, pc)) -> Plain(w, pc):
+  (+c, (r, m)) = h
+  (c, (Equal.trans(Mu(), Me.Read(w, 3, U32.add(pc, 4)), Me.Read(v, 3, U32.add(pc, 4)), Some{c}, e, r), m))
+
+def no.mark(-G: Type, +c: U32, +a: {U32.and(c, 128) == 128 : U32}, b: {U32.is_eq(U32.and(c, 128), 128) == False{} : Bool}) -> G:
+  K.ft(G, (%a : {U32.is_eq(_, 128) == False{} : Bool}; b))
+
+# no turn with a mark starts behind the marked instruction
+def no.bulk(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +pc: U32, -G: Type, hp: Plain(v, pc), cp: S.Vars.has(vs, Ma.Pc(), U32.add(pc, 4)), b: N.Bulk(two, vs, v, ws, u)) -> G:
+  (+c, (+r, +m)) = hp
+  (_, (_, ((_, (+p2, (+k, (+h2, (+r2, (_, +m2)))))), _))) = b
+  +same = at.one(p2, U32.add(pc, 4), Me.At(U32, vs, Ma.Pc(), 0), h2, cp)
+  +kc = {at.one(k, c, Me.Read(v, 3, U32.add(pc, 4)), (%same : {Me.Read(v, 3, _) == Some{k} : Mu()}; r2), r) : {k == c : U32}}
+  no.mark(G, c, (%kc : {U32.and(_, 128) == 128 : U32}; m2), m)
+
+def stand.after(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +d: S.Cpu, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +u: Mm.Buffers, h: After(n, two, lo, hi, base, end, e, d, s, k, d1, u)) -> Stand(n, two, lo, hi, base, end, e, d, d1, u):
+  match h:
+    case Inl{Tuple{e1, Tuple{+s2, Tuple{+k2, Tuple{a, _}}}}}:
+      Inl{(e1, (s2, (k2, a)))}
+    case Inr{o}:
+      Inr{o}
+
+def from.one(+two: Nat, +vs: Vs(), +d: S.Cpu, h: From.two(two, vs, d)) -> From(vs, d):
+  (a, (b, _)) = h
+  (a, b)
+
+def code.else(+v: Mm.Buffers, +u: Mm.Buffers, +fp: U32, +rel: U32, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +o: U32, els: Ts.Else(v, u, fp, rel, lo, hi, base, end)) -> {Me.Read(u, 3, o) == Me.Read(v, 3, o) : Mu()}:
+  els(3)(o)(Inl{{==}})({==})
+
+# the end of a dispatch after the last turn with a mark
+def over.new(+n: Lr.Nums, +two: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(w, 0, 0), +long: N.Longer(v, w, 1), all: Kept.all(Words(two, fp), v, w), cells: Ls.Words(Ps.Pass.words(e), n, v, 1, 0n), big: {Nm.fits(Nms.n31(), Nv.Wds.length(Ps.Pass.words(e))) == True{} : Bool},
+  h1: Ts.Holds(v, 24, Cd.Low8(Ps.Pass.up(e))), h2: Ts.Holds(v, B.Local(fp, 0), Cd.Low8(Tb.Pass.x(e))), h3: Ts.Holds(v, Ts.Follow(Rel(two)), 0), h4: Ts.Holds(v, Ts.Many(Rel(two)), 0), r: Roomy(w, end)) -> Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, w):
+  (_, (_, (c, (d, (_, (_, (_, (f, (g, _))))))))) = all
+  (+q, (room, size)) = r
+  (q, (room, (z, ((words.long(Ps.Pass.words(e), n, v, w, 0n, long, cells), (size, big)), ((held(v, w, 24, Cd.Low8(Ps.Pass.up(e)), c, h1), held(v, w, B.Local(fp, 0), Cd.Low8(Tb.Pass.x(e)), d, h2)), (held(v, w, Ts.Follow(Rel(two)), 0, f, h3), held(v, w, Ts.Many(Rel(two)), 0, g, h4)))))))
+
+def over.host(+n: Lr.Nums, +two: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +w: Mm.Buffers, fit: Fit(two, fp), h: Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, v), b: N.Break.puts(v, w, two), g: Grown(v, w)) -> Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, w):
+  (_, (stay, _)) = fit
+  (+q, (+room, (_, ((cells, (+size, big)), ((h1, h2), (h3, h4)))))) = h
+  (+z, (+low, (_, (_, (_, (+high, (_, (_, (+long, _))))))))) = b
+  over.new(n, two, end, e, pc, fp, alt, sp, acc, v, w, z, long, kept.all(Words(two, fp), two, v, w, low, high, stay), cells, big, h1, h2, h3, h4, room.more(q, end, v, w, room, size, g))
+
+def host.code(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +o: U32, b: N.Break.puts(v, w, two)) -> {Me.Read(w, 3, o) == Me.Read(v, 3, o) : Mu()}:
+  (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, c3)))))))))) = b
+  Tm.same.read(v, w, 3, o, c3)
+
+# After an act
+# ------------
+
+def Out(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z: S.Cpu, +u: Mm.Buffers) -> Data:
+  Gc.And(Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, u), Plain(u, pc))
+
+def out.stand(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z: S.Cpu, +u: Mm.Buffers, h: Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, u)) -> Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, u):
+  (a, _) = h
+  a
+
+def out.plain(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z: S.Cpu, +u: Mm.Buffers, h: Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, u)) -> Plain(u, pc):
+  (_, b) = h
+  b
+
+def from.pc(+vs: Vs(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, h: From(vs, S.Cpu{pc, fp, alt, sp, acc})) -> S.Vars.has(vs, Ma.Pc(), pc):
+  (_, (a, _)) = h
+  a
+
+def out.turn(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +u: Mm.Buffers, +pl: Plain(v, pc), h: After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u) & Ts.Else(v, u, fp, Rel(two), lo, hi, base, end)) -> Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, d1, u):
+  (a, els) = h
+  (stand.after(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u, a), plain.held(v, u, pc, code.else(v, u, fp, Rel(two), lo, hi, base, end, U32.add(pc, 4), els), pl))
+
+def out.bulk(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +z: S.Cpu, +vs: Vs(), +ws: Vs(), +d1: S.Cpu, +u: Mm.Buffers, +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +pl: Plain(v, pc), +c: S.Vars.cpu(ws, d1), +b: N.Bulk(two, vs, v, ws, u),
+  st: Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, v), fr: From(vs, z)) -> Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, d1, u):
+  match st:
+    case Inl{Tuple{+ez, Tuple{+s, Tuple{+k, +a}}}}:
+      out.turn(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, k, d1, u, pl, turn.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, k, vs, ws, u, d1, fit, ord, a, (%ez : From(vs, _); fr), b, c))
+    case Inr{Tuple{+ez, _}}:
+      no.bulk(two, vs, v, ws, u, pc, Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, d1, u), pl, from.pc(vs, U32.add(pc, 4), fp, alt, sp, acc, (%ez : From(vs, _); fr)), b)
+
+def out.host(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +z: S.Cpu, +w: Mm.Buffers, +fit: Fit(two, fp), +pl: Plain(v, pc), +b: N.Break.puts(v, w, two), +g: Grown(v, w), st: Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, v)) -> Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, w):
+  match st:
+    case Inl{Tuple{+ez, Tuple{+s, Tuple{+k, +a}}}}:
+      (Inl{(ez, (s, (k, host.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, w, s, k, fit, a, b, g))))}, plain.held(v, w, pc, host.code(v, w, two, U32.add(pc, 4), b), pl))
+    case Inr{Tuple{+ez, +o}}:
+      (Inr{(ez, over.host(n, two, end, e, pc, fp, alt, sp, acc, v, w, fit, o, b, g))}, plain.held(v, w, pc, host.code(v, w, two, U32.add(pc, 4), b), pl))
+
+def status(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z: S.Cpu, +u: Mm.Buffers, st: Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, u)) -> {Me.Read(u, 0, 0) == Some{0} : Mu()}:
+  match st:
+    case Inl{Tuple{_, Tuple{+s, Tuple{+k, Tuple{+q, Tuple{_, Tuple{c, _}}}}}}}:
+      c
+    case Inr{Tuple{_, Tuple{+q, Tuple{_, Tuple{c, _}}}}}:
+      c
+
+# After the acts
+# --------------
+
+def Passed(+ms: Acts(), +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z2: S.Cpu, +u: Mm.Buffers) -> Data:
+  Gc.And(Word.all(ms, 0, 0, 0), Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u))
+
+def passed.con(+a: Act, +ms: Acts(), +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z2: S.Cpu, +u: Mm.Buffers, c: {Me.Read(Act.buffers(a), 0, 0) == Some{0} : Mu()}, h: Passed(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u)) -> Passed(Con{a, ms}, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u):
+  (w, o) = h
+  ((c, w), o)
+
+def passed(ms: Acts(), +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +z: S.Cpu, +z2: S.Cpu, +u: Mm.Buffers, +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +o: Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v), h: Piece(ms, two, z, v, z2, u)) -> Passed(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u):
+  match ms h:
+    case Nil{} Tuple{+a, +b}:
+      %Equal.sym(S.Cpu, z2, z, a) : Passed(Nil{}, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, _, u)
+      %Equal.sym(Mm.Buffers, u, v, b) : Passed(Nil{}, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, _)
+      (Unit{}, o)
+    case Con{Act.bulk{+d1, +u1}, +rest} Tuple{Tuple{+vs, Tuple{+ws, Tuple{fr, Tuple{+b, +c}}}}, more}:
+      +o1 = out.bulk(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, z, vs, ws, d1, u1, fit, ord, out.plain(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v, o), c, b, out.stand(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v, o), from.one(two, vs, z, fr))
+      passed.con(Act.bulk{d1, u1}, rest, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u, status(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, d1, u1, out.stand(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, d1, u1, o1)), passed(rest, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u1, d1, z2, u, fit, ord, o1, more))
+    case Con{Act.host{+w}, +rest} Tuple{Tuple{+b, +g}, more}:
+      +o1 = out.host(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, z, w, fit, out.plain(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v, o), b, g, out.stand(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v, o))
+      passed.con(Act.host{w}, rest, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u, status(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, w, out.stand(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, w, o1)), passed(rest, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, w, z, z2, u, fit, ord, o1, more))
+
+# LAW inside
+# ----------
+
+# one act keeps a safe word
+def safe.turn(+two: Nat, +fp: U32, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +b: U32, +o: U32, els: Ts.Else(v, u, fp, Rel(two), lo, hi, base, end), h: Safe(two, fp, lo, hi, base, end, b, o)) -> {Me.Read(u, b, o) == Me.Read(v, b, o) : Mu()}:
+  match h:
+    case Inl{+e3}:
+      %Equal.sym(U32, b, 3, e3) : {Me.Read(u, _, o) == Me.Read(v, _, o) : Mu()}
+      els(3)(o)(Inl{{==}})({==})
+    case Inr{Inl{+e2}}:
+      %Equal.sym(U32, b, 2, e2) : {Me.Read(u, _, o) == Me.Read(v, _, o) : Mu()}
+      els(2)(o)(Inl{{==}})({==})
+    case Inr{Inr{Inl{Tuple{+e1, off}}}}:
+      %Equal.sym(U32, b, 1, e1) : {Me.Read(u, _, o) == Me.Read(v, _, o) : Mu()}
+      els(1)(o)(Inr{off})({==})
+    case Inr{Inr{Inr{Tuple{+e0, Tuple{_, no}}}}}:
+      %Equal.sym(U32, b, 0, e0) : {Me.Read(u, _, o) == Me.Read(v, _, o) : Mu()}
+      els(0)(o)(Inl{{==}})(no)
+
+def Has.word(+u: Mm.Buffers, +b: U32, +o: U32, +x: U32) -> Data:
+  {Me.Read(u, b, o) == Some{x} : Mu()}
+
+def safe.host(+two: Nat, +fp: U32, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +o: U32, +x: U32, p: N.Break.puts(v, w, two), h: Safe(two, fp, lo, hi, base, end, b, o), +r: Has.word(v, b, o, x)) -> Has.word(w, b, o, x):
+  match p h:
+    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inl{+e3}:
+      Equal.trans(Mu(), Me.Read(w, b, o), Me.Read(v, b, o), Some{x}, (%Equal.sym(U32, b, 3, e3) : {Me.Read(w, _, o) == Me.Read(v, _, o) : Mu()}; Tm.same.read(v, w, 3, o, c3)), r)
+    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inl{+e2}}:
+      %Equal.sym(U32, b, 2, e2) : Has.word(w, _, o, x)
+      longer(2, v, w, l2, o, x, (%e2 : Has.word(v, _, o, x); r))
+    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inr{Inl{Tuple{+e1, _}}}}:
+      %Equal.sym(U32, b, 1, e1) : Has.word(w, _, o, x)
+      longer(1, v, w, l1, o, x, (%e1 : Has.word(v, _, o, x); r))
+    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inr{Inr{Tuple{+e0, Tuple{st, _}}}}}:
+      Equal.trans(Mu(), Me.Read(w, b, o), Me.Read(v, b, o), Some{x}, (%Equal.sym(U32, b, 0, e0) : {Me.Read(w, _, o) == Me.Read(v, _, o) : Mu()}; kept.of(two, v, w, o, low, high, st)), r)
+
+def safe.second(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +u: Mm.Buffers, +b: U32, +o: U32, +sf: Safe(two, fp, lo, hi, base, end, b, o), h: After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u) & Ts.Else(v, u, fp, Rel(two), lo, hi, base, end)) -> {Me.Read(u, b, o) == Me.Read(v, b, o) : Mu()}:
+  (_, els) = h
+  safe.turn(two, fp, lo, hi, base, end, v, u, b, o, els, sf)
+
+def safe.bulk(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +z: S.Cpu, +vs: Vs(), +ws: Vs(), +d1: S.Cpu, +u: Mm.Buffers, +b: U32, +o: U32, +sf: Safe(two, fp, lo, hi, base, end, b, o), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +pl: Plain(v, pc), +c: S.Vars.cpu(ws, d1), +t: N.Bulk(two, vs, v, ws, u),
+  st: Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, v), fr: From(vs, z)) -> {Me.Read(u, b, o) == Me.Read(v, b, o) : Mu()}:
+  match st:
+    case Inl{Tuple{+ez, Tuple{+s, Tuple{+k, +a}}}}:
+      safe.second(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, k, d1, u, b, o, sf, turn.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, k, vs, ws, u, d1, fit, ord, a, (%ez : From(vs, _); fr), t, c))
+    case Inr{Tuple{+ez, _}}:
+      no.bulk(two, vs, v, ws, u, pc, {Me.Read(u, b, o) == Me.Read(v, b, o) : Mu()}, pl, from.pc(vs, U32.add(pc, 4), fp, alt, sp, acc, (%ez : From(vs, _); fr)), t)
+
+def safe(ms: Acts(), +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +z: S.Cpu, +z2: S.Cpu, +u: Mm.Buffers, +b: U32, +o: U32, +x: U32, +sf: Safe(two, fp, lo, hi, base, end, b, o), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +i: Out(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v), +r: Has.word(v, b, o, x), h: Piece(ms, two, z, v, z2, u)) -> Word.all(ms, b, o, x):
+  match ms h:
+    case Nil{} _:
+      Unit{}
+    case Con{Act.bulk{+d1, +u1}, +rest} Tuple{Tuple{+vs, Tuple{+ws, Tuple{+fr, Tuple{+t, +c}}}}, more}:
+      +pl = out.plain(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v, i)
+      +st = out.stand(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v, i)
+      +f1 = from.one(two, vs, z, fr)
+      +i1 = out.bulk(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, z, vs, ws, d1, u1, fit, ord, pl, c, t, st, f1)
+      +r1 = {Equal.trans(Mu(), Me.Read(u1, b, o), Me.Read(v, b, o), Some{x}, safe.bulk(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, z, vs, ws, d1, u1, b, o, sf, fit, ord, pl, c, t, st, f1), r) : Has.word(u1, b, o, x)}
+      (r1, safe(rest, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u1, d1, z2, u, b, o, x, sf, fit, ord, i1, r1, more))
+    case Con{Act.host{+w}, +rest} Tuple{Tuple{+t, +g}, more}:
+      +i1 = out.host(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, z, w, fit, out.plain(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v, i), t, g, out.stand(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, v, i))
+      +r1 = safe.host(two, fp, lo, hi, base, end, v, w, b, o, x, t, sf, r)
+      (r1, safe(rest, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, w, z, z2, u, b, o, x, sf, fit, ord, i1, r1, more))
+
+def first(+ms: Acts(), +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z2: S.Cpu, +u: Mm.Buffers, h: Passed(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u)) -> Gc.And(Word.all(ms, 0, 0, 0), Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z2, u)):
+  (a, (b, _)) = h
+  (a, b)
+
+def inside() -> Inside.law():
+  +n => +two => +lo => +hi => +base => +end => +e => +pc => +fp => +alt => +sp => +acc => +v => +z => +ms => +z2 => +u => +fit => +ord => +pl => +st => +h =>
+    (first(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u, passed(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, z, z2, u, fit, ord, (st, pl), h)), +b => +o => +x => +sf => +r => safe(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, z, z2, u, b, o, x, sf, fit, ord, (st, pl), r, h))
+
+# LAW piece
+# ---------
+
+def Finish(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Acts(), m2 => Hp.Ex(Mm.Buffers, u2 => Gc.And(Piece(m2, two, S.Cpu{pc, fp, alt, sp, acc}, v, S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u2), Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, u2))))
+
+# from any place of the scan with fewer steps left than k
+def Fewer(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +k: Nat) -> Type:
+  @+v: Mm.Buffers -> @+s: Ts.Kept -> @+j: Nat -> Li.Le(1n+j, k) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, j) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v)
+
+def finish.con(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +u: Mm.Buffers, +vs: Vs(), +ws: Vs(), +b: N.Bulk(two, vs, v, ws, u), +c: S.Vars.cpu(ws, S.Cpu{pc, fp, alt, sp, acc}), +fr: From.two(two, vs, S.Cpu{pc, fp, alt, sp, acc}), h: Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v):
+  (+m2, (+u2, (pi, o))) = h
+  (Con{Act.bulk{S.Cpu{pc, fp, alt, sp, acc}, u}, m2}, (u2, (((vs, (ws, (fr, (b, c)))), pi), o)))
+
+def few.no(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32) -> Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, 0n):
+  +v => +s => +j => l => a => K.ff(Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v), l)
+
+def after.of(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +u: Mm.Buffers, h: After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u) & Ts.Else(v, u, fp, Rel(two), lo, hi, base, end)) -> After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u):
+  (a, _) = h
+  a
+
+def piece.stand(+ms: Acts(), +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z2: S.Cpu, +u: Mm.Buffers, h: Passed(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z2, u)) -> Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z2, u):
+  (_, (b, _)) = h
+  b
+
+# from any place with no more steps left than k, and fewer than l words to copy
+def Again(+l: Nat, +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +k: Nat) -> Type:
+  @+u: Mm.Buffers -> @+s2: Ts.Kept -> @+j2: Nat -> Li.Le(j2, k) -> Li.Le(1n+Ts.Kept.left(s2), l) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, u, s2, j2) -> Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u)
+
+def finish.shorter(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +s: Ts.Kept, +j: Nat, +k: Nat, +l: Nat, +s2: Ts.Kept, +j2: Nat, +jk: Li.Le(j, k), +le: Li.Le(Ts.Kept.left(s), l), a: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, u, s2, j2), ih: Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), again: Again(l, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), h: Tn.Shorter(j, j2, s, s2)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u):
+  match h:
+    case Inl{+x}:
+      ih(u)(s2)(j2)(K.le.trans(1n+j2, j, k, x, jk))(a)
+    case Inr{Tuple{+x, +y}}:
+      again(u)(s2)(j2)(K.le.trans(j2, j, k, x, jk))(K.le.trans(1n+Ts.Kept.left(s2), Ts.Kept.left(s), l, y, le))(a)(ih)
+
+def finish.after(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +j: Nat, +k: Nat, +l: Nat, +vs: Vs(), +ws: Vs(), +d1: S.Cpu, +u: Mm.Buffers, +b: N.Bulk(two, vs, v, ws, u), +c: S.Vars.cpu(ws, d1), +fr: From.two(two, vs, S.Cpu{pc, fp, alt, sp, acc}), +jk: Li.Le(j, k), +le: Li.Le(Ts.Kept.left(s), l), ih: Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), again: Again(l, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), h: After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, j, d1, u)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v):
+  match h:
+    case Inl{Tuple{+ez, Tuple{+s2, Tuple{+j2, Tuple{a, sh}}}}}:
+      finish.con(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, u, vs, ws, b, (%ez : S.Vars.cpu(ws, _); c), fr, finish.shorter(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u, s, j, k, l, s2, j2, jk, le, a, ih, again, sh))
+    case Inr{Tuple{+ez, +o}}:
+      (Con{Act.bulk{S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u}, Nil{}}, (u, (((vs, (ws, (fr, (b, (%ez : S.Vars.cpu(ws, _); c))))), ({==}, {==})), o)))
+
+def finish.next(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +j: Nat, +k: Nat, +l: Nat, +vs: Vs(), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +fr: From.two(two, vs, S.Cpu{pc, fp, alt, sp, acc}), +jk: Li.Le(j, k), +le: Li.Le(Ts.Kept.left(s), l), +a: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, j), ih: Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), again: Again(l, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), h: Went(two, vs, v)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v):
+  (+ws, (+u, (+b, (+d1, +c)))) = h
+  finish.after(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, k, l, vs, ws, d1, u, b, c, fr, jk, le, ih, again, after.of(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, d1, u, turn.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, vs, ws, u, d1, fit, ord, a, from.one(two, vs, S.Cpu{pc, fp, alt, sp, acc}, fr), b, c)))
+
+def two.vars(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32) -> From.two(two, S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gu.U(two)), S.Cpu{pc, fp, alt, sp, acc}):
+  ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))
+
+def finish.at(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +j: Nat, +k: Nat, +l: Nat, +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +jk: Li.Le(j, k), +le: Li.Le(Ts.Kept.left(s), l), +a: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, j), ih: Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), again: Again(l, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v):
+  +vs = S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gu.U(two))
+  +fr = two.vars(two, pc, fp, alt, sp, acc)
+  finish.next(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, k, l, vs, fit, ord, fr, jk, le, a, ih, again, goes.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, vs, fit, ord, a, from.one(two, vs, S.Cpu{pc, fp, alt, sp, acc}, fr)))
+
+# l: a bound for the words that are still to copy
+def finish.copy(l: Nat, +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +k: Nat, +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +v: Mm.Buffers, +s: Ts.Kept, +j: Nat, +jk: Li.Le(j, k), +le: Li.Le(Ts.Kept.left(s), l), +a: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, j), ih: Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v):
+  match l:
+    case 0n:
+      finish.at(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, k, 0n, fit, ord, jk, le, a, ih, +u => +s2 => +j2 => jk2 => +le2 => a2 => ih2 => K.ff(Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u), le2))
+    case 1n+(+p):
+      finish.at(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, k, 1n+p, fit, ord, jk, le, a, ih, +u => +s2 => +j2 => +jk2 => +le2 => +a2 => ih2 => finish.copy(p, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k, fit, ord, u, s2, j2, jk2, le2, a2, ih2))
+
+def finish(k: Nat, +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +fit: Fit(two, fp), +ord: Order(lo, hi, base, end)) -> Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k):
+  match k:
+    case 0n:
+      few.no(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc)
+    case 1n+(+p):
+      +v => +s => +j => +l => +a => finish.copy(Ts.Kept.left(s), n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, p, fit, ord, v, s, j, l, K.le.refl(Ts.Kept.left(s)), a, finish(p, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, fit, ord))
+
+def Goes.on(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z: S.Cpu, +u: Mm.Buffers) -> Data:
+  Hp.Ex(Acts(), m2 => Hp.Ex(Mm.Buffers, u2 => Gc.And(Piece(m2, two, z, u, S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u2), Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, u2))))
+
+def piece.end(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z: S.Cpu, +u: Mm.Buffers, +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), st: Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, u)) -> Goes.on(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, u):
+  match st:
+    case Inl{Tuple{+ez, Tuple{+s, Tuple{+k, +a}}}}:
+      %Equal.sym(S.Cpu, z, S.Cpu{pc, fp, alt, sp, acc}, ez) : Goes.on(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, _, u)
+      finish(1n+k, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, fit, ord)(u)(s)(k)(K.le.refl(1n+k))(a)
+    case Inr{Tuple{+ez, +o}}:
+      (Nil{}, (u, ((Equal.sym(S.Cpu, z, S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, ez), {==}), o)))
+
+def piece() -> Piece.law():
+  +n => +two => +lo => +hi => +base => +end => +e => +pc => +fp => +alt => +sp => +acc => +v => +s => +k => +ms => +z => +u => +fit => +ord => +pl => +a => h =>
+    piece.end(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, u, fit, ord, piece.stand(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, u, passed(ms, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, S.Cpu{pc, fp, alt, sp, acc}, z, u, fit, ord, (Inl{({==}, (s, (k, a)))}, pl), h)))
