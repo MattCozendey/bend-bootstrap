@@ -11,14 +11,14 @@ LOW   main_law.bend, work_law.bend: Main.law and Work.law of steps.bend follow f
       for the end of a main, Turns.law (main_count.bend counts the steps). The laws come n times for each n, since a function can be used once.
       Trap: a def with ~bound: Bounds(~limits) and a general ~limits is refused in its closed copy. So these files are for the limits of tuning.bend.
 USER  user_right.bend: a right main with its user, for any machine: from Role.goes come the requests of the book, the end, and P5. For Loop.* with the new is_link of track spirv.
-OPEN  premises of Wasm.is_right and Spirv.is_right, from the top. Nothing else may be open.
-      1 Loop.right, Loop.asks, Loop.ends (right_loop.bend): follow from 2, 3, user_right and roles_right; the join is not written
-      2 Coordinator.is_link (track spirv; the new form asks for two changes of nest.bend)
-      3 Pair.is_role (nest.bend): lemmas on the link are in proofs/link, but no pushed branch has the proof
-      4 Main.step.law from Main.enter, Act, Main.block, Main.stuck, Cut, Offer, Join, Done; Work.step.law from Work.enter, Rest, Go, Next, Reply, Refuse, Work.block, Stuck, Finish
-      5 Main.built.law, Work.built.law
-      6 facts of the program: Safe, Never, Answer, Ends, Kinds, Told, Turns, and one number Bounds for Ends and Turns
-SIZE  The front end has 4 GB and needs about 61 bytes for each byte of source: src/main.bend at 65.8 MB is too large for one book.
+JOIN  loop_join.bend: Loop.right, Loop.asks, Loop.ends from Coordinator.is_exact and Pair.is_role. pair_right.bend: T.Right of both pairs from the two and the roles.
+SHIP  ship_right.bend: the same for the run with the module of the coordinator. coord_same.bend: that module says what the steps say. handover/trusted-pair.txt: what Lean needs.
+OPEN  premises of T.Right of the pairs, from the top. Nothing else may be open.
+      1 Coordinator.is_exact (spirv, top_exact.bend)   2 Pair.is_role (packet2; it needs P5 too)
+      3 Main.step.law and Work.step.law (their stretches: a1a3, simrow, simsteps, rolemsg, simoutput, simwasm, simflow, rolecall)   4 Main.built.law, Work.built.law (built)
+      5 Safe, Never, Answer, Ends, Kinds, Told, Turns, with bound of ends_law.bend (turnsend) for Ends and Turns
+CHECK of loop_join, pair_right, ship_right, coord_same: small books with stubs for proofs that the small book cannot order. Only the stubs are refused. A whole book has still to judge them.
+SIZE  The front end has 4 GB and fills them in any case. roles_right.bend lifts the peak over it, so its import is out of src/main.bend until the front end needs less.
 CHECK The small books of right_facts and right_top have no order for the proofs of core.bend. Judge them with the leaves gives.flow, wrong, others and ships stubbed (only these are refused), and then the whole book.
 TOOL  handover/tools/shake.ts dropped the cases of a def after a comment in column 0; repaired here. The copies of other tracks may still have it: a refused walk_sel op.has is this.
 COMMON
