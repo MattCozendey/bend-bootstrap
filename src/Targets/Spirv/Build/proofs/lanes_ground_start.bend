@@ -96,7 +96,7 @@ def Made(+v: Mm.Buffers, +two: Nat, +b: Nat, +a: Nat, +fw: U32, +from: Nt.Wd, +t
 def held.start(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +v: Mm.Buffers, +c: Ss.Call, +b: Nat, +e: Hp.Eng, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +a: Nat, +fw: U32, +ws: H.Mem(), +tb: Gc.Le(top, b), +wide: Gc.Le(Nat.add(Rt.Layout.spare(N.Prog.layout(g)), Rt.Layout.old(N.Prog.layout(g))), b), some: {U32.is_eq(S.Bytes(b), 0) == False{} : Bool},
   t: Ss.Here.tight(q, Ss.Here{m, Gc.Regs{Rt.Layout.start(N.Prog.layout(g)), Rt.Layout.lim(N.Prog.layout(g)), from, to, top, full, end, next}, e, Nil{}, olds}),
   al: Ss.Here.all(Ss.Here{m, Gc.Regs{Rt.Layout.start(N.Prog.layout(g)), Rt.Layout.lim(N.Prog.layout(g)), from, to, top, full, end, next}, e, Nil{}, olds}, Ss.Call.trees(c), ws),
-  cm: Comes(N.Prog.nums(g), N.Prog.layout(g), m, c, top, a, fw, ws), st: Made(v, N.Prog.two(g), b, a, fw, from, to, top, full), none: H.Flat.none(m), en: N.Check.ends(v, to, full, end)) -> E.Held(g, q, m, v, c, b):
+  cm: Comes(N.Prog.nums(g), N.Prog.layout(g), m, c, top, a, fw, ws), st: Made(v, N.Prog.two(g), b, a, fw, from, to, top, full), none: H.Flat.none(m), en: N.Check.ends(v, end)) -> E.Held(g, q, m, v, c, b):
   match g t al cm st:
     case N.Prog{_, +n, +y, _, +two, _} t0 a0 Tuple{pl, Tuple{wm, Tuple{go, Tuple{lo, +hi}}}} Tuple{l0, Tuple{l1, Tuple{l2, Tuple{l3, Tuple{l4, Tuple{l5, l6}}}}}}:
       (Ss.Here{m, Gc.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), from, to, top, full, end, next}, e, Nil{}, olds}, (a, (fw, (ws,
@@ -152,7 +152,7 @@ def held.same.of(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(),
       (((E.link.move(v, w, two, G.At.ground(), S.Bytes(b), l0, t0), ne), (E.link.move(v, w, two, G.At.back(), S.Bytes(a), l1, t1), (E.link.move(v, w, two, U32.inc(G.At.back()), fw, l2, t2), (pl,
           (Equal.trans(List<&2, Nt.Wd>, ws, Hp.Mem.words(ln, m, a), Hp.Mem.words(ln, k, a), wm, Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(ln, k, a), Hp.Mem.words(ln, m, a), kw)), (ti, (al, (go, (r1, (r2, (r3, (r4,
             (E.link.move(v, w, two, U32.add(G.At.back(), 2), S.Bytes(Gc.Wd.place(from)), l3, t3), (E.link.move(v, w, two, U32.add(G.At.back(), 3), S.Bytes(Gc.Wd.place(to)), l4, t4), (E.link.move(v, w, two, U32.add(G.At.back(), 4), S.Bytes(top), l5, t5), (E.link.move(v, w, two, U32.add(G.At.back(), 5), S.Bytes(full), l6, t6),
-              Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n0, k, lo), Hp.Mem.words(n0, m, lo), Hp.Mem.words(n0, hm, lo), ko, was), E.ends.go(v, w, to, full, end, up, en))))))))))))))))),
+              Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n0, k, lo), Hp.Mem.words(n0, m, lo), Hp.Mem.words(n0, hm, lo), ko, was), E.ends.go(v, w, end, up, en))))))))))))))))),
         ((s1, (s2, s3)), (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, k, Rt.Bottom.frame()), Hp.Mem.words(2n, m, Rt.Bottom.frame()), Hp.Mem.words(2n, hm, Rt.Bottom.frame()), bt, bot), none)))
 
 def held.same(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +k: H.Mem(), +v: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +b: Nat, l: E.Links.same(E.Marks(), v, w, N.Prog.two(g)), up: E.Ends.up(v, w), s: Hp.Spots.same(Places(N.Prog.layout(g), b), m, k), h: E.Held(g, q, m, v, c, b)) -> E.Held(g, q, k, w, c, b):
