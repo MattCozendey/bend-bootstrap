@@ -96,10 +96,10 @@ def top.le(+c: St.Ctx, x: B.Item, e: St.Ext(x, St.C.o(c), St.C.fs(c), St.C.ns(c)
     case B.Item.call{_} Inl{+a}: call.le(St.C.cs(c), St.C.r(c), St.C.n(c), St.C.s(c), {St.C.o(c) == Bl.No() : Nt.Ins}, Inl{a})
     case B.Item.call{_} Inr{Tuple{Tuple{+a, _}, _}}: call.le(St.C.cs(c), St.C.r(c), St.C.n(c), St.C.s(c), {St.C.o(c) == Bl.No() : Nt.Ins}, Inr{a})
 
-# S.Took, and what stays as it was
+# S.Took, and what stays as it was. The cells end where they did, or later
 def Full.at(+c: St.Ctx, x: B.Item, +top: Nat, +r: Nt.Res) -> Data:
   Hp.Ex(Nt.Wd, w => Hp.Ex(I.Mem(), n => Hp.Ex(Nat, h => Hp.Ex(St.Spots(), new2 => Hp.Ex(St.Spots(), old2 =>
-    Gc.And({r == Nt.Res.ret{w, Hp.State.of(n, Hp.Regs.at(St.C.r(c), h), St.C.g(c))} : Nt.Res}, Gc.And(Gc.Le(h, top), Gc.And(Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), Hp.Regs.at(St.C.r(c), h), St.C.g(c), new2, old2),
+    Gc.And({r == Nt.Res.ret{w, Hp.State.of(n, Hp.Regs.at(St.C.r(c), h), St.C.g(c))} : Nt.Res}, Gc.And(Gc.And(Gc.Le(St.C.hp(c), h), Gc.Le(h, top)), Gc.And(Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), Hp.Regs.at(St.C.r(c), h), St.C.g(c), new2, old2),
       Gc.And(Ah.Keeps(St.C.m0(c), St.C.new(c), St.C.old(c), n, new2, old2), Gc.And(Gc.Alt({w == Nt.Wd.none{} : Nt.Wd}, Shows(x, St.C.cs(c), n, new2, old2, w)), St.Rows(c, n)))))))))))
 
 def Full(+c: St.Ctx, +r: Nt.Res) -> Data:
@@ -108,7 +108,7 @@ def Full(+c: St.Ctx, +r: Nt.Res) -> Data:
 
 def took.of(+c: St.Ctx, +x: Fl.Val, +r: Nt.Res, h: Full.at(c, B.Item.val{x}, Nat.add(St.C.n(c), Gc.Regs.hp(St.C.r(c))), r)) -> S.Took(x, St.C.y(c), St.C.l(c), St.C.max(c), St.C.m0(c), St.C.new(c), St.C.old(c), St.C.r(c), St.C.g(c), St.C.n(c), r):
   match h:
-    case Tuple{+w, Tuple{+n, Tuple{+h, Tuple{+new2, Tuple{+old2, Tuple{e, Tuple{le, Tuple{live, Tuple{keeps, Tuple{a, _}}}}}}}}}}:
+    case Tuple{+w, Tuple{+n, Tuple{+h, Tuple{+new2, Tuple{+old2, Tuple{e, Tuple{Tuple{_, le}, Tuple{live, Tuple{keeps, Tuple{a, _}}}}}}}}}}:
       (w, (n, (h, (new2, (old2, (e, (le, (live, (keeps, a)))))))))
 
 def Res(+c: St.Ctx, +r: Nt.Res) -> Data:
@@ -132,8 +132,8 @@ def top.of(+c: St.Ctx, +h: Nat, le: Gc.Le(h, Nat.add(St.C.n(c), St.C.hp(c)))) ->
 # FACT: the reader may give none
 def none(+c: St.Ctx, +r: Nt.Res, +h: Nat, +j: Nat, +q: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), inv: St.Inv(c, h, m, new, old, st), num: St.Num(c, q, h, j, St.Len(st)), +e: {r == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))} : Nt.Res}, no: I.Cond(St.C.u(c), Empty)) -> Res(c, r):
   match inv num:
-    case Tuple{Tuple{live, Tuple{keeps, _}}, Tuple{rows, _}} Tuple{_, Tuple{+top, _}}:
-      ((Nt.Wd.none{}, (m, (h, (new, (old, (e, (top.of(c, h, K.le.trans(h, Nat.add(h, Nat.add(St.Len(st), j)), Nat.add(St.C.n(c), St.C.hp(c)), K.le.add(h, Nat.add(St.Len(st), j)), top)), (live, (keeps, (Inl{{==}}, rows)))))))))), absurd(St.C.u(c), S.Gives(r), no))
+    case Tuple{Tuple{live, Tuple{keeps, _}}, Tuple{rows, _}} Tuple{+lo, Tuple{+top, _}}:
+      ((Nt.Wd.none{}, (m, (h, (new, (old, (e, ((lo, top.of(c, h, K.le.trans(h, Nat.add(h, Nat.add(St.Len(st), j)), Nat.add(St.C.n(c), St.C.hp(c)), K.le.add(h, Nat.add(St.Len(st), j)), top))), (live, (keeps, (Inl{{==}}, rows)))))))))), absurd(St.C.u(c), S.Gives(r), no))
 
 # Numbers
 # -------
