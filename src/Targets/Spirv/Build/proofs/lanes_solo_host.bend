@@ -42,11 +42,14 @@ import ./lanes_solo.bend as So
 # The state
 # ---------
 
-# the program has asked, and the host has not answered yet. As Solo of lanes_solo.bend, but with any status
-def Asks(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
-  Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Gc.And(Gc.And(S.View.of(Mm.Buffers.settle(bs), 0n, N.Prog.two(g), v), S.Cpu.saved(z, v)),
-    Gc.And(Gc.And(So.Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, Mm.Buffers.settle(bs))), Gc.And(Hp.Ex(U32, q => Gc.And(S.Control.is(v, 0, q), B.Kept(Bh.Keep(q), v))), Gc.And(B.Memory(v), B.Count.zero(v))))) &
+# the program has asked, and the host has not answered yet. As Solo of lanes_solo.bend, but with any status. cs: without marks
+def Asked(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +cs: Mm.Buffers) -> Type:
+  Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Gc.And(Gc.And(S.View.of(cs, 0n, N.Prog.two(g), v), S.Cpu.saved(z, v)),
+    Gc.And(Gc.And(So.Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, cs)), Gc.And(Hp.Ex(U32, q => Gc.And(S.Control.is(v, 0, q), B.Kept(Bh.Keep(q), v))), Gc.And(B.Memory(v), B.Count.zero(v))))) &
       So.Way(k, d, g, s, Bh.Keep(Sv.Spirv.control(v, 0)), o, xs, z, v)>>
+
+def Asks(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
+  Asked(k, d, o, g, s, r, w, xs, Mm.Buffers.settle(bs))
 
 # what the host leaves
 def Keeps(h: B.Served.to, +k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +w: Nat) -> Type:
