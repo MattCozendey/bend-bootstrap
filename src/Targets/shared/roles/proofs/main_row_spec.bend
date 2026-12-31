@@ -39,10 +39,10 @@ import ./state.bend as Sa
 type Built is Data:
   Built{y: Rt.Layout, ns: Nm.Names, pays: Py.Pays}
 
-# the slots end where the cells of the role start
+# the slots are past the low words of main, and end where the cells of the role start
 def Slots.fit(+y: Rt.Layout) -> Data:
   +c = U32.to_nat(Sl.Slots.count())
-  Gc.And(Gc.Le(32n, Rt.Layout.start(y)), {Rt.Layout.start(Sl.Layout.role(y)) == Nat.add(c, Nat.add(Rt.Layout.start(y), c)) : Nat})
+  Gc.And(Gc.Le(1n+Ma.Most.at(), Rt.Layout.start(y)), {Rt.Layout.start(Sl.Layout.role(y)) == Nat.add(c, Nat.add(Rt.Layout.start(y), c)) : Nat})
 
 def Pays.fit(p: Py.Pays) -> Data:
   match p:
