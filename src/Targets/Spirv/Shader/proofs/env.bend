@@ -31,7 +31,7 @@ def Ks.has(ks: List<&2, U32>, +x: U32) -> Bool:
 
 def const.pick(b: Bool, +k: U32, +x: U32, +id: U32, +next: U32, +f: F.Fix, +vals: F.Vals(), -more: Bool, e: {U32.is_eq(k, x) == b : Bool},
   h: F.Has(f, vals, id, Sp.Lit(k)), g: Yes(Bool.pick(Bool, b, True{}, more)), go: @y: Yes(more) -> F.Has(f, vals, next, Sp.Lit(x))) ->
-  F.Has(f, vals, Bool.pick(U32, b, id, next), Sp.Lit(x)):
+  F.Has(f, vals, Bool.pick(Unit -> U32, b, u => id, u => next)(Unit{}), Sp.Lit(x)):
   match b:
     case True{}:
       %U.u32.eq(k, x, e) : F.Has(f, vals, id, Sp.Lit(_))
