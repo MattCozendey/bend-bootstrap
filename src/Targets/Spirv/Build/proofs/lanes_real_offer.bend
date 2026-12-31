@@ -767,7 +767,7 @@ def root.holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Sn.Call.a()
   (frame.of(Lay(), {==}), Unit{})
 
 def root.call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Sn.Call.a(), Frame(), Cpu(6), V(0n), Cs(), Root()):
-  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), (({==}, (root(0n, 23, 0, {==}, {==}, {==}), (root(0n, 27, 0, {==}, {==}, {==}), root(0n, 57, 0, {==}, {==}, {==})))), (arrays(), (flats(), ({==}, ((root(0n, 0, 0, {==}, {==}, {==}), (root(0n, 1, 0, {==}, {==}, {==}), root(0n, 5, 0, {==}, {==}, {==}))), (305, (True{}, ({==}, (root(0n, 64, 342, {==}, {==}, {==}), root(0n, 65, 68, {==}, {==}, {==}))))))))))))))))))))
+  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), (({==}, (root(0n, 23, 0, {==}, {==}, {==}), (root(0n, 27, 0, {==}, {==}, {==}), root(0n, 57, 0, {==}, {==}, {==})))), (arrays(), (flats(), ({==}, ((root(0n, 0, 0, {==}, {==}, {==}), (root(0n, 1, 0, {==}, {==}, {==}), root(0n, 5, 0, {==}, {==}, {==}))), ((305, (True{}, ({==}, (root(0n, 64, 342, {==}, {==}, {==}), root(0n, 65, 68, {==}, {==}, {==}))))), Unit{}))))))))))))))))
 
 # what N.Lane.goes says, for a lane that is at its call now, in any memory m
 def now(+l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>, +s: S.Space, +v: Mm.Buffers, +x: S.Cpu, +k: Nt.Wd,
@@ -810,7 +810,7 @@ def zeros() -> S.Words.zero(17n, V(1n), 2):
 def help.call() -> N.Call.at(Nums(), Marks(), 4n, 1n, Help.call(), Frame(), Cpu(106), V(1n), Cs(), Help()):
   (False{}, (105, (Help.args(), (({==}, ({==}, {==})), ({==}, ({==}, (help.args(), (({==}, help.holds()), (memory(1n), (help.space(), (({==}, (root(1n, 23, 0, {==}, {==}, {==}), (root(1n, 27, 0, {==}, {==}, {==}), root(1n, 57, 0, {==}, {==}, {==})))),
     (zeros(), (flats(), ({==}, ((root(1n, 0, 0, {==}, {==}, {==}), (root(1n, 1, 0, {==}, {==}, {==}), root(1n, 5, 0, {==}, {==}, {==}))),
-      ((root(1n, 64, 0, {==}, {==}, {==}), root(1n, 65, 0, {==}, {==}, {==})), ((root(1n, 32, 0, {==}, {==}, {==}), root(1n, 34, 0, {==}, {==}, {==})), (root(1n, 36, 0, {==}, {==}, {==}), root(1n, 38, 0, {==}, {==}, {==})))))))))))))))))))
+      (((root(1n, 64, 0, {==}, {==}, {==}), root(1n, 65, 0, {==}, {==}, {==})), ((root(1n, 32, 0, {==}, {==}, {==}), root(1n, 34, 0, {==}, {==}, {==})), (root(1n, 36, 0, {==}, {==}, {==}), root(1n, 38, 0, {==}, {==}, {==})))), {==}))))))))))))))))
 
 def Help.own() -> S.Own:
   S.Own{Id(), Sn.Off(), Nil{}}
@@ -910,8 +910,8 @@ def board.word(+l: Nat, +x: S.Board, +v: Yes(Slice(l)), e: Yes(Is(U32.add(Start(
   (V(l), (view(l, v), at(l, 493, S.Board.word(x, 1), v, {==}, e)))
 
 def pages() -> N.Boards.pages(3n, Bs(), 8n, 0, 1, Cs(), 1, 2, 3):
-  ((S.Board.word(Busy.board(), 1), (board.word(3n, Busy.board(), {==}, {==}), Inr{(Inr{{==}}, Inl{{==}})})), ((S.Board.word(Free.board(), 1), (board.word(2n, Free.board(), {==}, {==}), Inr{(Inl{{==}}, Inl{{==}})})),
-    ((S.Board.word(Help.board(), 1), (board.word(1n, Help.board(), {==}, {==}), Inr{(Inl{{==}}, Inr{(Help(), ({==}, ({==}, {==})))})})), Unit{})))
+  ((S.Board.word(Busy.board(), 1), (board.word(3n, Busy.board(), {==}, {==}), Inr{(Inr{{==}}, ({==}, Inl{{==}}))})), ((S.Board.word(Free.board(), 1), (board.word(2n, Free.board(), {==}, {==}), Inr{(Inl{{==}}, ({==}, Inl{{==}}))})),
+    ((S.Board.word(Help.board(), 1), (board.word(1n, Help.board(), {==}, {==}), Inr{(Inl{{==}}, ({==}, Inr{(Help(), ({==}, {==}))}))})), Unit{})))
 
 # The checkpoint
 # --------------
@@ -962,10 +962,10 @@ def check() -> N.Check.now(Prog(), Fix(), Cs(), Bs(), G.Mode.many(), Some{Sn.Cal
   (U32.to_nat(8192), ((Check.here(), (1999n, (5, (Root.args(), ((reads(508, 65536, {==}), {==}), (reads(442, 15992, {==}), (reads(443, 5, {==}), ({==}, ({==}, (check.tight(), (check.holds(), (Unit{}, (({==}, ({==}, ({==}, ({==}, (reads(444, 12288, {==}), (reads(445, 12800, {==}), (reads(446, 16016, {==}), (reads(447, 0, {==}), {==})))))))), (({==}, ({==}, {==})), ({==}, {==}))))))))))))))), ((((({==}, {==}), (({==}, {==}), Unit{})), check.apart()), check.shown()), ((0n, (reads(509, 0, {==}), Inl{{==}})), (reads(511, 0, {==}), (Inl{{==}}, (3, (reads(484, 3, {==}), {==}))))))))
 
 def pages.all() -> N.Spaces.pages(N.Cells.lanes(Cs()), Layout()):
-  ((18n, ({==}, ({==}, {==}))), ((9n, ({==}, ({==}, {==}))), Unit{}))
+  ((18n, ({==}, ({==}, {==}))), ({==}, ((9n, ({==}, ({==}, {==}))), ({==}, Unit{}))))
 
 def body() -> N.Body(Turn(), 4n, All(), Cs(), Bs(), G.Mode.many(), 1, 2, 3):
-  (others(), ((boards(), pages()), ((Inl{{==}}, (Unit{}, (Inl{{==}}, Inl{{==}}))), ((check(), (pages.all(), ({==}, Unit{}))), (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), (3, (reads(484, 3, {==}), {==})))), Inl{{==}}), (reads(433, 4, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), reads(484, 3, {==}))))}, {==})))))))
+  (others(), ((boards(), pages()), ((Inl{{==}}, (Unit{}, (Inl{{==}}, Inl{{==}}))), ((check(), (pages.all(), ({==}, Unit{}))), (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), (3, (reads(484, 3, {==}), {==})))), Inl{{==}}), (reads(433, 4, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), (reads(484, 3, {==}), {==}))))}, {==})))))))
 
 def firsts() -> N.Firsts(Bs(), 8n, 0, 1, 4n, G.Mode.many(), 1, 2, 3):
   (reads(434, 1, {==}), (Inr{reads(466, 4, {==})}, reads(436, Pieces.word(), {==})))

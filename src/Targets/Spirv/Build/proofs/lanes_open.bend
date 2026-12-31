@@ -639,7 +639,7 @@ def works.end(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w
   +f: T.Facts(gs, T.See{xs, Con{t, rest}, cs, bs, N.Prog.two(g), U32.is_eq(N.Other(r), 1), S.Said.ids(ss)}, 0n, w), dn: T.Dones(Nat.sub(w, 0n), 0n, xs, gs), +once: S.All.once(S.All{V.With(t, gs, rest), ss, ck}),
   h: Gc.And(N.Body(N.Turn{g, q, s, N.Other(r), e, w0}, w0, S.All{Con{t, rest}, ss, ck}, cs, bs, m, p, k, c), Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, m, p, k, c), N.Banks.now(bs, N.Prog.two(g), N.Other(r), w0, w0)))) -> N.Mid.on(N.Turn{g, q, s, r, e, w}, 0n, w0, S.All{V.With(t, gs, rest), ss, ck}, bs):
   match h:
-    case ((((cf, (co, _)), (ts, (sd, ((quiet, (op, fl)), (ec, ls))))), ((boards, _), ((md, dm), (chk, ((rn, id), last))))), (firsts, bk)):
+    case ((((cf, (co, _)), (ts, (sd, ((quiet, (op, fl)), (ec, ls))))), ((boards, hp), ((md, dm), (chk, ((rn, id), last))))), (firsts, bk)):
       +two = back(r, h2)
       +vs = S.Said.ids(ss)
       +b = U32.is_eq(N.Other(r), 1)
@@ -649,7 +649,7 @@ def works.end(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w
               (%Equal.sym(T.Nats(), N.Tasks.open(V.With(t, gs, rest)), N.Tasks.open(Con{t, rest}), V.open.with(t, gs, rest)) : Gc.And(N.Opens.now(_, N.Turn{g, q, s, r, e, w}, 0n, L.On(S.Tasks.owns(V.With(t, gs, rest)), vs), bs), N.Flags.now(L.On(S.Tasks.owns(V.With(t, gs, rest)), _), N.Tasks.lefts(V.With(t, gs, rest)), bs)); (opens(N.Tasks.open(Con{t, rest}), g, q, s, r, e, w, w0, t, rest, gs, vs, xs, cs, bs, rd, f, op), flags(t, rest, gs, xs, cs, bs, N.Prog.two(g), b, vs, w, f, fl)))),
               (echo(g, q, s, r, e, w, w0, t, rest, gs, vs, xs, cs, bs, N.Prog.two(g), b, w, f, bs, N.Cells.notes(cs), ec), lanes(Nat.sub(N.Lanes.most(), 1n), g, q, s, r, e, w, w0, t, rest, gs, vs, xs, cs, bs, N.Prog.two(g), b, w, f, p, k, c, ls)))))),
             ((Unit{}, Unit{}), ((mode(bs, N.Prog.two(g), r, N.Other(r), e, t, rest, gs, vs, xs, cs, b, w, f, w0, m, md), dm), (chk, ((rn, idle(g, t, rest, gs, cs, bs, id)), last))))),
-          ((((m, (p, (k, (c, firsts)))), (Con{t, rest}, (boards, offers(Nat.sub(w, 0n), 0n, t, gs, rest)))), (xs, (K.p2.fst(N.Shows(xs, bs, N.Prog.two(g), N.Other(r), e), Gc.And(Gc.Le(List.length(&2, U32, xs), w), Fews(xs)), rd), (len, takers(Nat.sub(w, 0n), 0n, g, q, s, r, e, w, t, rest, gs, vs, xs, cs, bs, rd, f, dn))))),
+          ((((m, (p, (k, (c, firsts)))), (Con{t, rest}, (boards, offers(Nat.sub(w, 0n), 0n, t, gs, rest)))), ((xs, (K.p2.fst(N.Shows(xs, bs, N.Prog.two(g), N.Other(r), e), Gc.And(Gc.Le(List.length(&2, U32, xs), w), Fews(xs)), rd), (len, takers(Nat.sub(w, 0n), 0n, g, q, s, r, e, w, t, rest, gs, vs, xs, cs, bs, rd, f, dn)))), hp)),
             (Inl{{==}}, banks.now(bs, N.Prog.two(g), r, w, w0, o, h2, bk))))))))))
 
 # from the list of the boards on
@@ -760,7 +760,7 @@ def wide(d: M.Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers, f: M.Fits(d, two, w, bs
 
 def opens.turn(t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +o: Gc.Le(1n, w0), +f: M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs), m: N.Means(t, a), h: N.Between(M.Turn.last(t, w0), a, bs)) -> N.Mid(t, 0n, w0, bs):
   match t h:
-    case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{x, +l}:
+    case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{x, Tuple{+l, _}}:
       opened(g, q, s, r, e, w, w0, bs, opens.all(g, q, s, r, e, w, w0, o, small.of(d, N.Prog.two(g), w, bs, f), a, bs, m, x), loaded(g, q, s, r, e, w, w0, bs, wide(d, N.Prog.two(g), w, bs, f), l))
 
 # LAW: Open.law of lanes_main.bend
