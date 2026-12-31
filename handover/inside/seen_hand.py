@@ -1,7 +1,6 @@
 # what seen.py cannot make by itself
-# after its jump an end with no memory stores the word 0, which is no word of the lane: that part stays a plain run
 L9='src/Targets/Spirv/Build/proofs/lane/'; R9='src/Compiler/Runtime/proofs/'; W9='src/Compiler/Select/proofs/own/'
-def drop(x): return x[0] in(L9+'memory.bend',L9+'sim_memory.bend') or x[0]=='src/Compiler/Native/proofs/leg.bend' and x[1].split('.')[0] in('Last','last')
+def drop(x): return False
 # a premise of these says too that the new words are words of the lane
 force={(R9+'arr_cell.bend','Roomy'),(R9+'arr_fast.bend','Room.of'),(R9+'arr_join.bend','Space'),(W9+'rt_fields.bend','Gone'),(W9+'rt_fields.bend','Linked.gone')}
 def end9(t,i):
@@ -60,11 +59,7 @@ def hand(f,n,t):
         if n=='space.regs': return param(t,'ok: '+is9('Puts.ok','Gc.Regs.hp(r)','Nv.Wds.length(ws)')).replace('({==}, h)','({==}, (h, ok))')
         if n=='space.each': return arg(t,'space.regs','Gv9.room(own9, y, q, max, r, g, new, old, live, Nv.Wds.length(ws), room)')
         if n=='cell.mem': return t.replace('w, u, e)','w, u, Gv9.cell.plain(own9, Ow.state(own9, m, Gc.Regs{hp, lim, from, to, top, full, end, next}, Hp.Eng{pages, max, oks}), t, ws, w, u, e))')
-    if k==('sim_spec','memory.of'):
-        t=param(t.replace('Gv9.Ins.run(own9, n, c, ls, s, gs)','Nt.Ins.run(n, c, ls, s, gs)'),'+ek: {Gv9.Leg.run(own9, n, c, ls, s, gs) == Leg.run(n, c, ls, s, gs) : Nt.Res}')
-        return t[:t.index('  match ex:')]+"""  Me0.memory.of(gs, x, t, r, n, c, ls, s, Equal.trans(Nt.Res, r, Gv9.Leg.run(own9, n, c, ls, s, gs), Leg.run(n, c, ls, s, gs), e, ek), ex, why)
-"""
-    if k==('sim_prim','prim.large'): return arg(t,'Ss9Q0.memory.of','memory.same(own9, gs, q, Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.none{}), SpQ.Pt.state(own9, pt))')
+    if k==('memory','end'): return arg(t,'Gv9.store','Gv9.zero(own9, y, q, max, r, g, new, old, lv)')
     if f=='own_rt_split' and n=='field.word':
         return t.replace('Nat.add(i, j), v, e))))','Nat.add(i, j), v, Gv9.plain(own9, mc, Hp.Eng.pages(g), Nt.Wd.ptr{t, d, j, uj}, i, v, e)))))')
     if k==('plain_arr_row','at.moves'):
@@ -115,12 +110,6 @@ def hand(f,n,t):
     return t
 def extra(f):
     # defs before the others of the file f
-    if f=='sim_prim': return """# the jump of an end with no memory loads nothing
-def memory.same(+own9: Ow.Own, +gs: Cl.Funs(), +q: Nat, +ls: List<&2, Nt.Wd>, s: Nt.State) -> {Gv9.Leg.run(own9, 1n+q, Sl.Ins.memory(), ls, s, gs) == Leg.run(1n+q, Sl.Ins.memory(), ls, s, gs) : Nt.Res}:
-  match s:
-    case Nt.State{_, _, _, _, _}:
-      {==}
-"""
     if f=='plain_arr_join': return """def cell.ex(+own9: Ow.Own, +s: Nt.State, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, k: {Gv9.Puts.ok(own9, Gv9.State.next(s), Nv.Wds.length(ws)) == True{} : Bool}, h: Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, u => {Nt.State.cell(s, t, ws) == Nt.Made{w, u} : Nt.Made}))) -> Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, u => {Gv9.State.cell(own9, s, t, ws) == Nt.Made{w, u} : Nt.Made})):
   (+w, (+u, e)) = h
   (w, (u, Gv9.cell.of(own9, s, t, ws, Nt.Made{w, u}, k, e)))

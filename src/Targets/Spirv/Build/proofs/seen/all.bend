@@ -5,6 +5,7 @@ import ./any_sim_node.bend as AnySimNode
 import ./fine.bend as Fine
 import ./leg_arm.bend as LegArm
 import ./leg_test.bend as LegTest
+import ./memory.bend as Memory
 import ./own_rt_box.bend as OwnRtBox
 import ./own_rt_fields.bend as OwnRtFields
 import ./own_rt_kit.bend as OwnRtKit
@@ -83,7 +84,6 @@ import ./plain_gc_more.bend as PlainGcMore
 import ./plain_gc_spec.bend as PlainGcSpec
 import ./plain_gc_steps.bend as PlainGcSteps
 import ./plain_leg_run.bend as PlainLegRun
-import ./plain_passes.bend as PlainPasses
 import ./plain_rt_fields.bend as PlainRtFields
 import ./plain_rt_kit.bend as PlainRtKit
 import ./plain_rt_norm.bend as PlainRtNorm
@@ -106,6 +106,7 @@ import ./sim_end.bend as SimEnd
 import ./sim_local.bend as SimLocal
 import ./sim_make.bend as SimMake
 import ./sim_makes.bend as SimMakes
+import ./sim_memory.bend as SimMemory
 import ./sim_min.bend as SimMin
 import ./sim_node.bend as SimNode
 import ./sim_op.bend as SimOp
@@ -116,6 +117,8 @@ import ./sim_rapply.bend as SimRapply
 import ./sim_rapply2.bend as SimRapply2
 import ./sim_rcall.bend as SimRcall
 import ./sim_reval.bend as SimReval
+import ./sim_rkit.bend as SimRkit
+import ./sim_round.bend as SimRound
 import ./sim_rsplit.bend as SimRsplit
 import ./sim_spec.bend as SimSpec
 import ./sim_tail.bend as SimTail

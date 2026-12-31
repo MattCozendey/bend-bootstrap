@@ -284,7 +284,6 @@ import ./Targets/Spirv/Build/proofs/lanes_stay_deal.bend as LanesStayDeal
 import ./Targets/Spirv/Build/proofs/lanes_stay_words.bend as LanesStayWords
 import ./Targets/Spirv/Build/proofs/lanes_saved.bend as LanesSaved
 import ./Targets/Spirv/Build/proofs/lanes_solo_call_real.bend as LanesSoloCallReal
-import ./Targets/Spirv/Build/proofs/lanes_since.bend as LanesSince
 import ./Targets/Spirv/Build/proofs/lanes_track.bend as LanesTrack
 import ./Targets/Spirv/Machine/proofs/lane_union.bend as LanesLaneUnion
 import ./Targets/Spirv/Build/proofs/lanes_main_stay.bend as LanesMainStay
@@ -616,8 +615,6 @@ import ./Targets/Spirv/Build/proofs/lanes_slack.bend as SpirvLanesSlack
 import ./Targets/Spirv/Build/proofs/lanes_takes_on.bend as SpirvLanesTakesOn
 import ./Targets/Spirv/Build/proofs/lanes_touch.bend as SpirvLanesTouch
 import ./Targets/Spirv/Build/proofs/lanes_turn_fails.bend as SpirvLanesTurnFails
-import ./Targets/Spirv/Build/proofs/lanes_walk_forks.bend as SpirvLanesWalkForks
-import ./Targets/Spirv/Build/proofs/lanes_walk_quiet.bend as SpirvLanesWalkQuiet
 import ./Targets/Spirv/Link/proofs/valid_lane.bend as LinkValidLane
 import ./Targets/Spirv/Machine/proofs/learn_end.bend as MachineLearnEnd
 import ./Targets/Spirv/Machine/proofs/pass_slice.bend as MachinePassSlice

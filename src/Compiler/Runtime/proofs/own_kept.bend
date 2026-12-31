@@ -1,13 +1,14 @@
 # What a checked run of a lane leaves alone
 # =========================================
 #
-# FACT kept: when the checked run of a lane is not wrong, the run up to the first jump leaves each word alone that the lane may not store. FACTS low, off, shown: these are the words before its nursery, those of the places ts, and
-# those of the shown cells ks. The word of the flat memory is left out (./checked_kept.bend).
+# FACT kept: when the checked run of a lane is not wrong, the run up to the first jump leaves each word alone that the lane may not store. FACTS off, shown: these are the words from 1 to its nursery, those of the places ts, and those of the shown
+# cells ks. The word of the flat memory is left out (./checked_kept.bend).
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/leg.bend as Leg
+import ../../Native/proofs/checked.bend as Ch
 import ../../Native/proofs/checked_same.bend as Cs
 import ./gc_spec.bend as Sp
 import ./own_heap.bend as Ow
@@ -36,14 +37,10 @@ def and.no(a: Bool) -> {(a && False{}) == False{} : Bool}:
     case False{}:
       {==}
 
-def low(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +x: Nat, +h: {Nat.is_le(Lm.Start(q), x) == False{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, x) == False{} : Bool}:
-  %Equal.sym(Bool, Nat.is_le(Lm.Start(q), x), False{}, h) : {(_ && (Bool.not(Os.In(ts, x)) && Bool.not(Os.In(ks, x)))) == False{} : Bool}
-  {==}
-
-def off(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +x: Nat, +h: {Os.In(ts, x) == True{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, x) == False{} : Bool}:
-  %Equal.sym(Bool, Os.In(ts, x), True{}, h) : {(Nat.is_le(Lm.Start(q), x) && (Bool.not(_) && Bool.not(Os.In(ks, x)))) == False{} : Bool}
-  and.no(Nat.is_le(Lm.Start(q), x))
+def off(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +x: Nat, +h: {Ch.In(Os.Off(q, ts), x) == True{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, x) == False{} : Bool}:
+  %Equal.sym(Bool, Ch.In(Os.Off(q, ts), x), True{}, h) : {(Nat.is_le(0n, x) && (Bool.not(_) && Bool.not(Os.In(ks, x)))) == False{} : Bool}
+  and.no(Nat.is_le(0n, x))
 
 def shown(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +x: Nat, +h: {Os.In(ks, x) == True{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, x) == False{} : Bool}:
-  %Equal.sym(Bool, Os.In(ks, x), True{}, h) : {(Nat.is_le(Lm.Start(q), x) && (Bool.not(Os.In(ts, x)) && Bool.not(_))) == False{} : Bool}
-  Equal.trans(Bool, Nat.is_le(Lm.Start(q), x) && (Bool.not(Os.In(ts, x)) && False{}), Nat.is_le(Lm.Start(q), x) && False{}, False{}, Equal.cong(Bool, Bool, b => Nat.is_le(Lm.Start(q), x) && b, Bool.not(Os.In(ts, x)) && False{}, False{}, and.no(Bool.not(Os.In(ts, x)))), and.no(Nat.is_le(Lm.Start(q), x)))
+  %Equal.sym(Bool, Os.In(ks, x), True{}, h) : {(Nat.is_le(0n, x) && (Bool.not(Ch.In(Os.Off(q, ts), x)) && Bool.not(_))) == False{} : Bool}
+  Equal.trans(Bool, Nat.is_le(0n, x) && (Bool.not(Ch.In(Os.Off(q, ts), x)) && False{}), Nat.is_le(0n, x) && False{}, False{}, Equal.cong(Bool, Bool, b => Nat.is_le(0n, x) && b, Bool.not(Ch.In(Os.Off(q, ts), x)) && False{}, False{}, and.no(Bool.not(Ch.In(Os.Off(q, ts), x)))), and.no(Nat.is_le(0n, x)))

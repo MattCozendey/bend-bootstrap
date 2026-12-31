@@ -40,6 +40,8 @@ for p in O+[q for q in sorted(glob.glob('src/Compiler/*/proofs/*.bend')) if 1]:
 prim={(NT,n) for n in 'State.exp State.exps State.test Exp.run Exp.runs Exp.load.run Exp.field.run Exp.field.if Exp.byte.run Mem.load Mem.byte Ins.run State.store State.put State.put.of State.cell'.split()}|{('src/Compiler/Runtime/proofs/arr_row.bend','State.at'),(LEG,'run')}
 PAS='src/Compiler/Native/proofs/passes.bend'
 if FAR: prim|={(PAS,'Passes'),(PAS,'Fn.run')}
+CLG='src/Compiler/Native/proofs/checked_leg.bend'; LEGN=set()
+if FAR: LEGN=set(re.findall(r'(?m)^def ([\w.]+)\(',open(CLG).read())); prim|={(LEG,n) for n in LEGN}
 stop={(OW,n) for n in('load','locs.run','store','cell','Cell.made')}
 seen={}; todo=[(p,n) for p in O for n in D(p)[0]]
 for x in todo: seen[x]=None
@@ -115,6 +117,7 @@ for f in sorted({p for p,_ in S}):
                 if p!=f: r=h+'0.'+w; used[h+'0']=(OUT if (p,w) in S else COL)+name(p)+'.bend'; assert (p,w) in T,(f,n); add=None if (p,w) in has else P
                 if add and p==f and t.startswith('law '): r+=':\n  for '+add; add=None; e+=1
             elif w[0]=='{': r='Me0.'+m[0]; used['Me0']=f
+            elif p==LEG and w in LEGN: r='Clg.'+w; used['Clg']=CLG; used['Gv9']=GS; add='Gv9.rule('+P+')'
             elif (p,w) in prim or (p,w) in stop: r='Gv9.'+('Leg.run' if p==LEG else 'Pass.run' if (p,w)==(PAS,'Fn.run') else w); used['Gv9']=GS; add=P if (p,w) in prim else None
             elif (p,w) in T:
                 if p==f: r=m[0]

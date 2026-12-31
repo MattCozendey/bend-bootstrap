@@ -15,8 +15,8 @@ import ../../../../../Compiler/Runtime/proofs/gc_gather.bend as Ga
 import ../../../../../Compiler/Runtime/proofs/gc_marks.bend as Mk
 import ../../../../../Compiler/Runtime/proofs/lane_shown.bend as Sh
 import ../../../../../Compiler/Runtime/proofs/gc_sim.bend as Sm
+import ./plain_gc_does.bend as D0
 import ./plain_lane_room.bend as Lm0
-import ./plain_lane_major.bend as M0
 import ../../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ../../../../../Compiler/Runtime/proofs/gc_ensure.bend as En
 import ./plain_gc_ensure.bend as En0
@@ -32,7 +32,6 @@ import ../../../../../Compiler/Runtime/proofs/gc_young.bend as Yo
 import ./plain_gc_reach.bend as Re0
 import ../../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ./plain_lane_scan.bend as Lc0
-import ./plain_gc_does.bend as D0
 import ../../../../../Compiler/Runtime/proofs/gc_keep.bend as Kp
 import ../../../../../Compiler/Runtime/proofs/gc_lows.bend as Lws
 import ../../../../../Compiler/Runtime/proofs/lane_major.bend as M
@@ -58,15 +57,18 @@ def Gathers(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +
     @+before: Before(own9, k, y, q, lq, fl, dn, ks, xs, r, m, v, b, c, hp, full, end, g, new, old) -> @mj: Majors(own9, k, y, q, lq, fl, dn, ks, Lm.Was{m, r, Nat.add(Mk.Size(new), Mk.Size(old))}, fs, us, xs, a, r, c, full, next, g) ->
       Gathered(own9, 3n+k, y, q, lq, fl, dn, ks, fs, us, xs, a, r, v, m, Me0.Gather.regs(q, b, c, hp, Nat.add(Sp.Tree.count(xs), r), full, end, next), g)
 
+def Ends(+own9: Gv9.Low, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +vs: Me0.Words(), +c: Nt.Ins, +k: Nat, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
+  Hp.Ex(Rm.Got, e => Sp.And(D0.Does(own9, c, k, ls, s, fs, R.Res.wide(Rm.Got.res(e), vs)), Lm.Got.is(y, q, lq, fl, dn, ks, was, g, xs, a, e)))
+
 def after.room(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +n: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +hp: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng,
   es: {Nt.Wds.get(us, 4n) == Some{Nt.Wd.adr{Lm.Start(q)}} : Maybe<&2, Nt.Wd>}, +lt: Sp.Le(1n+top, v), rm: Lm0.Roomed(own9, y, q, lq, fl, dn, ks, was, k, r, a, m, Ga.Rest.after(b, c, top, full, end, next), g, us, xs, fs)) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.after(y), k, Ga.Ls(r, n, a, v, b, c), Me0.Past(q, us, m, hp, top, full, end, next, g), fs):
-  (+e, (run, got)) = rm
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.after(y), k, Ga.Ls(r, n, a, v, b, c), Me0.Past(q, us, m, hp, top, full, end, next, g), fs):
+  (+e, (run, (got, _))) = rm
   (e, ((Nt.Wd.adr{Lm.Start(q)}, (es, (Nt.Wd.adr{b}, ({==}, (Nt.Wd.adr{c}, ({==}, Inl{(O.lt.yes(top, v, lt), ([Nt.Wd.adr{r}, Nt.Wd.num{a}], ({==}, run)))})))))), got))
 
 def after.late(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +n: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +hp: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng,
-  es: {Nt.Wds.get(us, 4n) == Some{Nt.Wd.adr{Lm.Start(q)}} : Maybe<&2, Nt.Wd>}, +le: Sp.Le(v, top), h: M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), k, Ga.Ls(r, n, a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs)) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.after(y), k, Ga.Ls(r, n, a, v, b, c), Me0.Past(q, us, m, hp, top, full, end, next, g), fs):
+  es: {Nt.Wds.get(us, 4n) == Some{Nt.Wd.adr{Lm.Start(q)}} : Maybe<&2, Nt.Wd>}, +le: Sp.Le(v, top), h: Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), k, Ga.Ls(r, n, a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs)) ->
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.after(y), k, Ga.Ls(r, n, a, v, b, c), Me0.Past(q, us, m, hp, top, full, end, next, g), fs):
   (+e, (run, got)) = h
   (e, ((Nt.Wd.adr{Lm.Start(q)}, (es, (Nt.Wd.adr{b}, ({==}, (Nt.Wd.adr{c}, ({==}, Inr{(O.lt.no(top, v, le), run)})))))), got))
 
@@ -76,15 +78,15 @@ def Ensure(+own9: Gv9.Low, +k: Nat, +q: R.Places, +fs: List<&2, Nt.Fun>, +us: Me
 def check.room(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +n: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +end1: Nat, +next: Nt.Wd, +g: Hp.Eng, +h: Hp.Eng,
   exp: Me0.Late.exp(y, us, Lm.Old(q), a, top), run: {Ensure(own9, k, q, fs, us, m, b, c, top, full, end, next, g, Me0.Late(y, Lm.Old(q), a, top)) == Nt.Res.ret{Nt.Wd.num{0n}, Me0.Now(q, us, m, b, c, top, full, end1, next, h)} : Nt.Res}, +lt: Sp.Le(1n+top, c), +gr: En.Grown(g, h),
   rm: Lm0.Roomed(own9, y, q, lq, fl, dn, ks, was, k, r, a, m, Ga.Rest.after(b, c, top, full, end1, next), h, us, xs, fs)) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), k, Ga.Ls(r, n, a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
-  (+e, (go, got)) = rm
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), k, Ga.Ls(r, n, a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
+  (+e, (go, (got, _))) = rm
   (e, (([Nt.Wd.adr{Me0.Late(y, Lm.Old(q), a, top)}], (Nt.Wd.num{0n}, (Me0.Now(q, us, m, b, c, top, full, end1, next, h), (exp, (run, Inr{({==}, Inl{(O.lt.yes(top, c, lt), ([Nt.Wd.adr{r}, Nt.Wd.num{a}], ({==}, go)))})}))))),
     Me0.got.back(y, q, lq, fl, dn, ks, was, g, h, xs, a, e, gr, got)))
 
 def check.young(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +end1: Nat, +next: Nt.Wd, +g: Hp.Eng, +h: Hp.Eng,
   exp: Me0.Late.exp(y, us, Lm.Old(q), a, top), run: {Ensure(own9, k, q, fs, us, m, b, c, top, full, end, next, g, Me0.Late(y, Lm.Old(q), a, top)) == Nt.Res.ret{Nt.Wd.num{0n}, Me0.Now(q, us, m, b, c, top, full, end1, next, h)} : Nt.Res}, +le: Sp.Le(c, top), +gr: En.Grown(g, h),
   mj: Majored(own9, k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, m, Lm.Rest.regs(q, Ga.Rest.after(b, c, top, full, end1, next)), h)) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
   (+e, (go, got)) = mj
   (e, (([Nt.Wd.adr{Me0.Late(y, Lm.Old(q), a, top)}], (Nt.Wd.num{0n}, (Me0.Now(q, us, m, b, c, top, full, end1, next, h), (exp, (run, Inr{({==}, Inr{(O.lt.no(top, c, le), ([Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}], ({==}, go)))})}))))),
     Me0.got.back(y, q, lq, fl, dn, ks, was, g, h, xs, a, e, gr, got)))
@@ -92,7 +94,7 @@ def check.young(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Li
 def check.all(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +end1: Nat, +next: Nt.Wd, +g: Hp.Eng, +h: Hp.Eng,
   eo: {Nt.Wds.get(us, 5n) == Some{Nt.Wd.adr{Lm.Old(q)}} : Maybe<&2, Nt.Wd>}, exp: Me0.Late.exp(y, us, Lm.Old(q), a, top), run: {Ensure(own9, k, q, fs, us, m, b, c, top, full, end, next, g, Me0.Late(y, Lm.Old(q), a, top)) == Nt.Res.ret{Nt.Wd.none{}, Me0.Now(q, us, m, b, c, top, full, end1, next, h)} : Nt.Res}, +gr: En.Grown(g, h),
   mj: Majored(own9, k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, m, Lm.Rest.regs(q, Ga.Rest.after(Lm.Old(q), c, top, full, end1, next)), h)) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
   (+e, (go, got)) = mj
   (e, (([Nt.Wd.adr{Me0.Late(y, Lm.Old(q), a, top)}], (Nt.Wd.none{}, (Me0.Now(q, us, m, b, c, top, full, end1, next, h), (exp, (run, Inl{({==}, (Nt.Wd.adr{Lm.Old(q)}, (eo, ([Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}], ({==}, go)))))}))))),
     Me0.got.back(y, q, lq, fl, dn, ks, was, g, h, xs, a, e, gr, got)))
@@ -125,7 +127,7 @@ def there.room(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim
 def check.there(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +known: Me0.Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +cs: Me0.Spots(),
   +seen: Me0.Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +wh: Me0.Whole(dn, Lm.Old(q), v, b, c), +exp: Me0.Late.exp(y, us, Lm.Old(q), a, top), +h: Hp.Eng, +end1: Nat, +held: Me0.Held(k, y, q, lq, full, h, end1), +gr: En.Grown(g, h), +te: Sp.Le(top, end1), +le: Sp.Le(Me0.Late(y, Lm.Old(q), a, top), end1),
   +run: {Ensure(own9, 2n+k, q, fs, us, m, b, c, top, full, end, next, g, Me0.Late(y, Lm.Old(q), a, top)) == Nt.Res.ret{Nt.Wd.num{0n}, Me0.Now(q, us, m, b, c, top, full, end1, next, h)} : Nt.Res}, mj: Majors(own9, k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, c, full, next, g), o: Sp.Alt(Sp.Le(c, top), Sp.Le(1n+top, c))) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
   match o:
     case Inl{far}:
       check.young(own9, 2n+k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, m, v, b, c, top, full, end, end1, next, g, h, exp, run, far, gr,
@@ -143,7 +145,7 @@ def ensure.run(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +fs: List<&
 def check.less(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +known: Me0.Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +cs: Me0.Spots(),
   +seen: Me0.Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +te: Sp.Le(top, end), +used: Nat, +us0: Me0.Used(y, lq, used, r, Sp.Tree.count(xs), top, full, end), +exp: Me0.Late.exp(y, us, Lm.Old(q), a, top), +h: Hp.Eng, +end1: Nat, +held: Me0.Held(k, y, q, lq, full, h, end1), +gr: En.Grown(g, h), +up: Sp.Le(end, end1),
   +run: {Ensure(own9, 2n+k, q, fs, us, m, b, c, top, full, end, next, g, Me0.Late(y, Lm.Old(q), a, top)) == Nt.Res.ret{Nt.Wd.none{}, Me0.Now(q, us, m, b, c, top, full, end1, next, h)} : Nt.Res}, mj: Majors(own9, k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, c, full, next, g)) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
   (_, (_, ((+few, _), (+placed, (_, ((+al, _), _)))))) = known
   ((+ages, _), _) = seen
   (+rt, (+fu, +ft)) = us0
@@ -156,7 +158,7 @@ def check.less(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim
 def check.of(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +known: Me0.Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +cs: Me0.Spots(),
   +held: Me0.Held(k, y, q, lq, full, g, end), +seen: Me0.Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +wh: Me0.Whole(dn, Lm.Old(q), v, b, c), +te: Sp.Le(top, end), +used: Nat, +us0: Me0.Used(y, lq, used, r, Sp.Tree.count(xs), top, full, end), +exp: Me0.Late.exp(y, us, Lm.Old(q), a, top),
   s: En0.Ensured(own9, y, 2n+k, Me0.Late(y, Lm.Old(q), a, top), m, Lm.Rest.regs(q, Ga.Rest.after(b, c, top, full, end, next)), g, Me0.One(y)), mj: Majors(own9, k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, c, full, next, g)) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
   (_, (+linked, (_, (+placed, _)))) = known
   (+h, (+end1, (+ok1, (+run, (+pg1, (+gr, (+up, alt))))))) = s
   match alt:
@@ -177,7 +179,7 @@ def check.of(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, 
 
 def check.go(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +known: Me0.Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +cs: Me0.Spots(),
   +held: Me0.Held(k, y, q, lq, full, g, end), +seen: Me0.Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +wh: Me0.Whole(dn, Lm.Old(q), v, b, c), +te: Sp.Le(top, end), +used: Nat, +us0: Me0.Used(y, lq, used, r, Sp.Tree.count(xs), top, full, end), mj: Majors(own9, k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, c, full, next, g)) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Now(q, us, m, b, c, top, full, end, next, g), fs):
   (+fine, (_, ((_, (_, +ask)), (+placed, (+gaps, _))))) = known
   (+pg, (+ok, (+enough, _))) = held
   ((+ages, _), _) = seen
@@ -189,7 +191,7 @@ def check.go(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, 
 def after(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +known: Me0.Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +hp: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +cs: Me0.Spots(),
   +held: Me0.Held(k, y, q, lq, full, g, end), +seen: Me0.Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +wh: Me0.Whole(dn, Lm.Old(q), v, b, c), +te: Sp.Le(top, end), +used: Nat, +us0: Me0.Used(y, lq, used, r, Sp.Tree.count(xs), top, full, end), +vf: Sp.Le(v, full), mj: Majors(own9, k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, c, full, next, g),
   o: Sp.Alt(Sp.Le(v, top), Sp.Le(1n+top, v))) ->
-  M0.Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.after(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Past(q, us, m, hp, top, full, end, next, g), fs):
+  Ends(own9, y, q, lq, fl, dn, ks, was, g, xs, a, us, Me0.Code.after(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Past(q, us, m, hp, top, full, end, next, g), fs):
   match known o:
     case Tuple{+fine, Tuple{+linked, Tuple{+asks, Tuple{+placed, +rest}}}} Inl{le}:
       after.late(own9, 2n+k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, Sp.Tree.count(xs), m, v, b, c, hp, top, full, end, next, g, Me0.get.start(us, q, placed), le,
@@ -224,7 +226,7 @@ def scanned(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +
 
 def gathered(+own9: Gv9.Low, +z: Nat, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +hp: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.gather()}) == Some{Me0.Gather.fun(y)} : Maybe<&2, Nt.Fun>},
   es: {Nt.Wds.get(us, 4n) == Some{Nt.Wd.adr{Lm.Start(q)}} : Maybe<&2, Nt.Wd>}, +m2: Me0.Words(), +top2: Nat, +run: {Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.scan()}, [Nt.Wd.adr{r}], Me0.Past(q, us, m, hp, top, full, end, next, g), fs) == Nt.Res.ret{Nt.Wd.num{0n}, Me0.Past(q, us, m2, hp, top2, full, end, next, g)} : Nt.Res},
-  h: M0.Ends(own9, y, q, lq, fl, dn, ks, Lm.Was{m, r, z}, g, xs, a, us, Me0.Code.after(y), k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Past(q, us, m2, hp, top2, full, end, next, g), fs)) -> Gathered(own9, 1n+k, y, q, lq, fl, dn, ks, fs, us, xs, a, r, v, m, Me0.Gather.regs(q, b, c, hp, top, full, end, next), g):
+  h: Ends(own9, y, q, lq, fl, dn, ks, Lm.Was{m, r, z}, g, xs, a, us, Me0.Code.after(y), k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Me0.Past(q, us, m2, hp, top2, full, end, next, g), fs)) -> Gathered(own9, 1n+k, y, q, lq, fl, dn, ks, fs, us, xs, a, r, v, m, Me0.Gather.regs(q, b, c, hp, top, full, end, next), g):
   (+e, (rest, got)) = h
   (e, (D0.fun.run(own9, Me0.Gather.fun(y), k, Ga.Gather.words(r, Sp.Tree.count(xs), a, v), Lm.St(m, Me0.Gather.regs(q, b, c, hp, top, full, end, next), g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==},
     (Nt.Wd.adr{b}, ({==}, (Nt.Wd.adr{c}, ({==}, (Nt.Wd.adr{Lm.Start(q)}, (es, (Nt.Wd.adr{hp}, ({==}, ([Nt.Wd.adr{r}], (Nt.Wd.num{0n}, (Me0.Past(q, us, m2, hp, top2, full, end, next, g), ({==}, (run, rest)))))))))))))), Me0.got.words(z, y, q, lq, fl, dn, ks, m, r, g, xs, a, e, got)))

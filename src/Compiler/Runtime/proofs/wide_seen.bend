@@ -1,7 +1,7 @@
 # The runs of a lane that collects, in the whole memory
 # =====================================================
 #
-# As low_seen.bend, for a lane whose piece ends before the memory does. The rule here also forbids each word behind the piece (the n9 words from the end of its pg9 pages on), but a load may see the places seen9. FACT lift: a run that
+# As low_seen.bend, for a lane whose piece ends before the memory does. The rule here also forbids each word behind the piece (the n9 words from the end of its pg9 pages on), but a load may see the places seen9, and the word 0 is free (Off). FACT lift: a run that
 # keeps the rule of low_seen.bend in a memory of no more than pg9 pages keeps this one. Made by handover/inside/wide_seen.py from low_seen.bend
 
 import Base
@@ -69,8 +69,12 @@ def Lo(+own9: Wide) -> Nat:
 def Hi(+own9: Wide) -> Nat:
   Nat.mul(Wide.pg(own9), Nt.Page.words())
 
+# the words that a lane touches in no way, but for those of seen9: from the word 1 to its first one, and those behind its piece. The word 0 is the result of a turn: an end with no memory stores it
+def Off(+own9: Wide) -> Ck.Spans():
+  Con{Ck.Span{1n, 3n+Lw.Low.first(low(own9))}, Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}}
+
 def rule(+own9: Wide) -> Ck.Rule:
-  Ck.Rule{Lo(own9), Wide.seen(own9), Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}}
+  Ck.Rule{0n, Wide.seen(own9), Off(own9), Os.Spans.of(Lw.Low.shut(low(own9))), None{}}
 
 # the n words from a on are in the piece, and none is shut
 def Free(+own9: Wide, +a: Nat, +n: Nat) -> Data:
@@ -144,18 +148,33 @@ def Passes(+own9: Wide, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List
 # The checks
 # ----------
 
-def past(+own9: Wide, +x: Nat, +h: Sp.Le(1n+x, Hi(own9))) -> {Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}, x) == False{} : Bool}:
+def past.hi(+own9: Wide, +x: Nat, +h: Sp.Le(1n+x, Hi(own9))) -> {Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}, x) == False{} : Bool}:
   %Equal.sym(Bool, Nat.is_le(Hi(own9), x), False{}, Ch.le.no(x, Hi(own9), h)) : {((_ && Nat.is_lt(x, Nat.add(Wide.n9(own9), Hi(own9)))) || False{}) == False{} : Bool}
   {==}
 
+def lt.no(x: Nat, b: Nat, h: Sp.Le(b, x)) -> {Nat.is_lt(x, b) == False{} : Bool}:
+  match x b h:
+    case _ 0n _:
+      {==}
+    case 0n 1n+_ h0:
+      K.ff({Nat.is_lt(0n, 1n) == False{} : Bool}, h0)
+    case 1n+q 1n+c h0:
+      lt.no(q, c, h0)
+
+def past.lo(+w: Nat, +x: Nat, +rest: Bool, +h: Sp.Le(4n+w, x), +e: {rest == False{} : Bool}) -> {((Nat.is_le(1n, x) && Nat.is_lt(x, Nat.add(3n+w, 1n))) || rest) == False{} : Bool}:
+  Lw.or.none(Nat.is_le(1n, x) && Nat.is_lt(x, Nat.add(3n+w, 1n)), rest, Lw.in.past(Nat.is_le(1n, x), Nat.is_lt(x, Nat.add(3n+w, 1n)), (%K.add.comm(1n, 3n+w) : {Nat.is_lt(x, _) == False{} : Bool}; lt.no(x, 4n+w, h))), e)
+
+def past(+own9: Wide, +x: Nat, +l: Sp.Le(Lo(own9), x), +h: Sp.Le(1n+x, Hi(own9))) -> {Ck.In(Off(own9), x) == False{} : Bool}:
+  past.lo(Lw.Low.first(low(own9)), x, Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}, x), l, past.hi(own9, x, h))
+
 def may(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +hi: Sp.Le(1n+x, Hi(own9))) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
-  Cm.or.left(Nat.is_le(Lo(own9), x) && Bool.not(Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}, x)), Ck.In(Wide.seen(own9), x), Lw.and.two(Nat.is_le(Lo(own9), x), Bool.not(Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}, x)), h, Lw.not.of(Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}, x), past(own9, x, hi))))
+  Cm.or.left(Nat.is_le(0n, x) && Bool.not(Ck.In(Off(own9), x)), Ck.In(Wide.seen(own9), x), Lw.and.two(Nat.is_le(0n, x), Bool.not(Ck.In(Off(own9), x)), K.le.of_zero(x), Lw.not.of(Ck.In(Off(own9), x), past(own9, x, h, hi))))
 
 def put(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), nk: Free(own9, x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
   (+f, +hi) = nk
-  +a = Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}, x)
+  +a = Ck.In(Off(own9), x)
   +b = Ck.In(Os.Spans.of(Lw.Low.shut(low(own9))), x)
-  Lw.and.two(Nat.is_le(Lo(own9), x), Bool.not(a) && Bool.not(b), h, Lw.and.two(Bool.not(a), Bool.not(b), Lw.not.of(a, past(own9, x, hi)), Lw.not.of(b, Lw.out.of(Lw.Low.shut(low(own9)), x, f))))
+  Lw.and.two(Nat.is_le(0n, x), Bool.not(a) && Bool.not(b), K.le.of_zero(x), Lw.and.two(Bool.not(a), Bool.not(b), Lw.not.of(a, past(own9, x, h, hi)), Lw.not.of(b, Lw.out.of(Lw.Low.shut(low(own9)), x, f))))
 
 def cut(+own9: Wide, +b: Nat, +n: Nat, +i: Nat, +p: Nat, +le: Sp.Le(Nat.add(i, p), n), h: Free(own9, b, n)) -> Free(own9, Nat.add(i, b), p):
   (+f, +hi) = h
@@ -211,22 +230,8 @@ def locs.run(+own9: Wide, +o: Ow.Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp
 # From the piece to the memory
 # ----------------------------
 
-def within.more(ps: Ck.Spans(), +qs: Ck.Spans(), +x: Ck.Span, h: Cm.Within(ps, qs)) -> Cm.Within(ps, Con{x, qs}):
-  match ps x h:
-    case Nil{} _ _:
-      Unit{}
-    case Con{Ck.Span{+a, +n}, +rest} Ck.Span{+b, +k} Tuple{g, r}:
-      (Inr{g}, within.more(rest, qs, Ck.Span{b, k}, r))
-
-def within.refl(ps: Ck.Spans()) -> Cm.Within(ps, ps):
-  match ps:
-    case Nil{}:
-      Unit{}
-    case Con{Ck.Span{+a, +n}, +rest}:
-      (Inl{({==}, {==})}, within.more(rest, rest, Ck.Span{a, n}, within.refl(rest)))
-
 def more(+own9: Wide) -> Cm.More(Ch.High(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, Wide.pg(own9), Wide.n9(own9)), rule(own9)):
-  (K.le.refl(Lo(own9)), (Unit{}, ((Inl{({==}, {==})}, Unit{}), (within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))), {==}))))
+  (K.le.of_zero(Lo(own9)), (Unit{}, ((Inl{(%Equal.sym(Nat, Nat.add(3n+Lw.Low.first(low(own9)), 1n), 4n+Lw.Low.first(low(own9)), K.add.comm(3n+Lw.Low.first(low(own9)), 1n)) : Sp.Le(_, Lo(own9)); K.le.refl(Lo(own9)))}, (Inr{Inl{(K.le.refl(Hi(own9)), K.le.refl(Nat.add(Wide.n9(own9), Hi(own9))))}}, Unit{})), (Cm.within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))), {==}))))
 
 def is_ret(r: Nt.Res) -> Data:
   match r:

@@ -46,11 +46,59 @@ def Within(ps: Ck.Spans(), +qs: Ck.Spans()) -> Data:
     case Con{Ck.Span{+a, +n}, rest}:
       Sigma<&2, &2, Has(qs, a, n), _ => Within(rest, qs)>
 
+# the n words from a on are in one span of ps
+def Into(ps: Ck.Spans(), +a: Nat, +n: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Empty
+    case Con{Ck.Span{+b, +k}, rest}:
+      Either2(Sigma<&2, &2, {Nat.is_le(b, a) == True{} : Bool}, _ => {Nat.is_le(Nat.add(n, a), Nat.add(k, b)) == True{} : Bool}>, Into(rest, a, n))
+
+# each span of ps is before lo, or in one of qs
+def Cover(ps: Ck.Spans(), +qs: Ck.Spans(), +lo: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Ck.Span{+a, +n}, rest}:
+      Sigma<&2, &2, Either2({Nat.is_le(Nat.add(n, a), lo) == True{} : Bool}, Into(qs, a, n)), _ => Cover(rest, qs, lo)>
+
 # o2 allows what o does
 def More(o: Ck.Rule, o2: Ck.Rule) -> Data:
   match o o2:
     case Ck.Rule{+lo, seen, +off, +shut, +forks} Ck.Rule{+lo2, +seen2, off2, shut2, +forks2}:
-      Sigma<&2, &2, {Nat.is_le(lo2, lo) == True{} : Bool}, _ => Sigma<&2, &2, Within(seen, seen2), _ => Sigma<&2, &2, Within(off2, off), _ => Sigma<&2, &2, Within(shut2, shut), _ => {forks == forks2 : Maybe<&2, List<&2, Nat>>}>>>>
+      Sigma<&2, &2, {Nat.is_le(lo2, lo) == True{} : Bool}, _ => Sigma<&2, &2, Within(seen, seen2), _ => Sigma<&2, &2, Cover(off2, off, lo), _ => Sigma<&2, &2, Within(shut2, shut), _ => {forks == forks2 : Maybe<&2, List<&2, Nat>>}>>>>
+
+def within.more(ps: Ck.Spans(), +qs: Ck.Spans(), +x: Ck.Span, h: Within(ps, qs)) -> Within(ps, Con{x, qs}):
+  match ps x h:
+    case Nil{} _ _:
+      Unit{}
+    case Con{Ck.Span{+a, +n}, +rest} Ck.Span{+b, +k} Tuple{g, r}:
+      (Inr{g}, within.more(rest, qs, Ck.Span{b, k}, r))
+
+def within.refl(ps: Ck.Spans()) -> Within(ps, ps):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{Ck.Span{+a, +n}, +rest}:
+      (Inl{({==}, {==})}, within.more(rest, rest, Ck.Span{a, n}, within.refl(rest)))
+
+def into.of(qs: Ck.Spans(), +a: Nat, +n: Nat, g: Has(qs, a, n)) -> Into(qs, a, n):
+  match qs g:
+    case Nil{} z:
+      z
+    case Con{Ck.Span{+b, +k}, +rest} Inl{Tuple{+p, +q}}:
+      %Equal.sym(Nat, b, a, p) : Either2(Sigma<&2, &2, {Nat.is_le(_, a) == True{} : Bool}, _ => {Nat.is_le(Nat.add(n, a), Nat.add(k, _)) == True{} : Bool}>, Into(rest, a, n))
+      %Equal.sym(Nat, k, n, q) : Either2(Sigma<&2, &2, {Nat.is_le(a, a) == True{} : Bool}, _ => {Nat.is_le(Nat.add(n, a), Nat.add(_, a)) == True{} : Bool}>, Into(rest, a, n))
+      Inl{(K.le.refl(a), K.le.refl(Nat.add(n, a)))}
+    case Con{Ck.Span{+b, +k}, +rest} Inr{z}:
+      Inr{into.of(rest, a, n, z)}
+
+def cover.of(ps: Ck.Spans(), +qs: Ck.Spans(), +lo: Nat, h: Within(ps, qs)) -> Cover(ps, qs, lo):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Ck.Span{+a, +n}, +rest} Tuple{g, r}:
+      (Inr{into.of(qs, a, n, g)}, cover.of(rest, qs, lo, r))
 
 def or.right(a: Bool, +b: Bool, h: {b == True{} : Bool}) -> {(a || b) == True{} : Bool}:
   match a:
@@ -91,6 +139,42 @@ def in.within(ps: Ck.Spans(), +qs: Ck.Spans(), +x: Nat, w: Within(ps, qs), h: {C
     case Con{Ck.Span{+a, +n}, +rest} Tuple{+g, +k}:
       or.case(Nat.is_le(a, x) && Nat.is_lt(x, Nat.add(n, a)), Ck.In(rest, x), {Ck.In(qs, x) == True{} : Bool}, h, e => in.has(qs, a, n, x, e, g), e => in.within(rest, qs, x, k, e))
 
+def in.span(+b: Nat, +k: Nat, +a: Nat, +n: Nat, +x: Nat, +l: {Nat.is_le(b, a) == True{} : Bool}, +u: {Nat.is_le(Nat.add(n, a), Nat.add(k, b)) == True{} : Bool}, +e: {(Nat.is_le(a, x) && Nat.is_lt(x, Nat.add(n, a))) == True{} : Bool}) -> {(Nat.is_le(b, x) && Nat.is_lt(x, Nat.add(k, b))) == True{} : Bool}:
+  K.and.i(Nat.is_le(b, x), Nat.is_lt(x, Nat.add(k, b)), K.le.trans(b, a, x, l, K.and.l(Nat.is_le(a, x), Nat.is_lt(x, Nat.add(n, a)), e)),
+    K.le.lt(x, Nat.add(k, b), K.le.trans(1n+x, Nat.add(n, a), Nat.add(k, b), K.lt.le(x, Nat.add(n, a), K.and.r(Nat.is_le(a, x), Nat.is_lt(x, Nat.add(n, a)), e)), u)))
+
+def in.into(qs: Ck.Spans(), +a: Nat, +n: Nat, +x: Nat, +e: {(Nat.is_le(a, x) && Nat.is_lt(x, Nat.add(n, a))) == True{} : Bool}, g: Into(qs, a, n)) -> {Ck.In(qs, x) == True{} : Bool}:
+  match qs g:
+    case Nil{} z:
+      Empty.absurd({Ck.In(Nil{}, x) == True{} : Bool}, z)
+    case Con{Ck.Span{+b, +k}, +rest} Inl{Tuple{+l, +u}}:
+      or.left(Nat.is_le(b, x) && Nat.is_lt(x, Nat.add(k, b)), Ck.In(rest, x), in.span(b, k, a, n, x, l, u, e))
+    case Con{Ck.Span{+b, +k}, +rest} Inr{z}:
+      or.right(Nat.is_le(b, x) && Nat.is_lt(x, Nat.add(k, b)), Ck.In(rest, x), in.into(rest, a, n, x, e, z))
+
+def le.not(x: Nat, a: Nat, h: {Nat.is_le(1n+x, a) == True{} : Bool}, g: {Nat.is_le(a, x) == True{} : Bool}) -> Empty:
+  match x a h g:
+    case _ 0n h0 _:
+      K.ff(Empty, h0)
+    case 0n 1n+_ _ g0:
+      K.ff(Empty, g0)
+    case 1n+q 1n+c h0 g0:
+      le.not(q, c, h0, g0)
+
+def in.one(+qs: Ck.Spans(), +lo: Nat, +a: Nat, +n: Nat, +x: Nat, +l: {Nat.is_le(lo, x) == True{} : Bool}, +e: {(Nat.is_le(a, x) && Nat.is_lt(x, Nat.add(n, a))) == True{} : Bool}, g: Either2({Nat.is_le(Nat.add(n, a), lo) == True{} : Bool}, Into(qs, a, n))) -> {Ck.In(qs, x) == True{} : Bool}:
+  match g:
+    case Inl{b}:
+      Empty.absurd({Ck.In(qs, x) == True{} : Bool}, le.not(x, lo, K.le.trans(1n+x, Nat.add(n, a), lo, K.lt.le(x, Nat.add(n, a), K.and.r(Nat.is_le(a, x), Nat.is_lt(x, Nat.add(n, a)), e)), b), l))
+    case Inr{z}:
+      in.into(qs, a, n, x, e, z)
+
+def in.cover(ps: Ck.Spans(), +qs: Ck.Spans(), +lo: Nat, +x: Nat, +l: {Nat.is_le(lo, x) == True{} : Bool}, w: Cover(ps, qs, lo), h: {Ck.In(ps, x) == True{} : Bool}) -> {Ck.In(qs, x) == True{} : Bool}:
+  match ps w:
+    case Nil{} _:
+      K.ff({Ck.In(qs, x) == True{} : Bool}, h)
+    case Con{Ck.Span{+a, +n}, +rest} Tuple{+g, +k}:
+      or.case(Nat.is_le(a, x) && Nat.is_lt(x, Nat.add(n, a)), Ck.In(rest, x), {Ck.In(qs, x) == True{} : Bool}, h, e => in.one(qs, lo, a, n, x, l, e, g), e => in.cover(rest, qs, lo, x, l, k, e))
+
 def not.flip(a: Bool, b: Bool, f: {b == True{} : Bool} -> {a == True{} : Bool}, h: {Bool.not(a) == True{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
   match a b:
     case _ False{}:
@@ -116,7 +200,7 @@ def put(o: Ck.Rule, o2: Ck.Rule, +x: Nat, mo: More(o, o2), +h: {Ck.Put.ok(o, x) 
       +a = K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)), h)
       +b = K.and.r(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)), h)
       K.and.i(Nat.is_le(lo2, x), Bool.not(Ck.In(off2, x)) && Bool.not(Ck.In(shut2, x)), le.down(lo, lo2, x, l, a),
-        K.and.i(Bool.not(Ck.In(off2, x)), Bool.not(Ck.In(shut2, x)), not.flip(Ck.In(off, x), Ck.In(off2, x), e => in.within(off2, off, x, f, e), K.and.l(Bool.not(Ck.In(off, x)), Bool.not(Ck.In(shut, x)), b)),
+        K.and.i(Bool.not(Ck.In(off2, x)), Bool.not(Ck.In(shut2, x)), not.flip(Ck.In(off, x), Ck.In(off2, x), e => in.cover(off2, off, lo, x, a, f, e), K.and.l(Bool.not(Ck.In(off, x)), Bool.not(Ck.In(shut, x)), b)),
           not.flip(Ck.In(shut, x), Ck.In(shut2, x), e => in.within(shut2, shut, x, w, e), K.and.r(Bool.not(Ck.In(off, x)), Bool.not(Ck.In(shut, x)), b))))
 
 def puts(+o: Ck.Rule, +o2: Ck.Rule, +a: Nat, n: Nat, +mo: More(o, o2), +h: {Ck.Puts.ok(o, a, n) == True{} : Bool}) -> {Ck.Puts.ok(o2, a, n) == True{} : Bool}:
@@ -163,8 +247,8 @@ def cell.ok(+o: Ck.Rule, +o2: Ck.Rule, +t: Nt.Cell, +a: Nat, +n: Nat, +mo: More(
   K.and.i(Ck.Fork.ok(o2, t, a), Ck.Puts.ok(o2, a, n), fork.ok(o, o2, t, a, mo, K.and.l(Ck.Fork.ok(o, t, a), Ck.Puts.ok(o, a, n), h)), puts(o, o2, a, n, mo, K.and.r(Ck.Fork.ok(o, t, a), Ck.Puts.ok(o, a, n), h)))
 
 '''
-BELOW='''def below(+lo: Nat, +lo2: Nat, +off: Ck.Spans(), +off2: Ck.Spans(), +x: Nat, +l: {Nat.is_le(lo2, lo) == True{} : Bool}, +f: Within(off2, off), +h: {(Nat.is_le(lo, x) && Bool.not(Ck.In(off, x))) == True{} : Bool}) -> {(Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x))) == True{} : Bool}:
-  K.and.i(Nat.is_le(lo2, x), Bool.not(Ck.In(off2, x)), le.down(lo, lo2, x, l, K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), h)), not.flip(Ck.In(off, x), Ck.In(off2, x), e => in.within(off2, off, x, f, e), K.and.r(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), h)))
+BELOW='''def below(+lo: Nat, +lo2: Nat, +off: Ck.Spans(), +off2: Ck.Spans(), +x: Nat, +l: {Nat.is_le(lo2, lo) == True{} : Bool}, +f: Cover(off2, off, lo), +h: {(Nat.is_le(lo, x) && Bool.not(Ck.In(off, x))) == True{} : Bool}) -> {(Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x))) == True{} : Bool}:
+  K.and.i(Nat.is_le(lo2, x), Bool.not(Ck.In(off2, x)), le.down(lo, lo2, x, l, K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), h)), not.flip(Ck.In(off, x), Ck.In(off2, x), e => in.cover(off2, off, lo, x, K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), h), f, e), K.and.r(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), h)))
 
 '''
 RULE=RULE.replace('def ok(',BELOW+'def ok(',1)
