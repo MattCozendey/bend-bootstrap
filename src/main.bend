@@ -111,6 +111,8 @@ import ./Targets/Pair/proofs/link/pair_calm.bend as PairCalmProof
 import ./Targets/Pair/proofs/link/pair_say.bend as PairSayProof
 import ./Targets/Pair/proofs/link/pair_fit.bend as PairFitProof
 import ./Targets/Pair/proofs/link/pair_grow.bend as PairGrowProof
+import ./Targets/Pair/proofs/link/pair_waits.bend as PairWaitsProof
+import ./Targets/Pair/proofs/link/pair_user.bend as PairUserProof
 import ./Targets/Pair/proofs/link/told_ends.bend as PairLastProof
 import ./Targets/Pair/proofs/link/told_block.bend as PairBlockProof
 import ./Targets/Pair/proofs/link/begins_out.bend as PairBeginsOutProof
