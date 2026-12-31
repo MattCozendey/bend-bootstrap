@@ -1,0 +1,145 @@
+# tree_spec.bend, for a heap that is Alive (Compiler/Runtime/proofs/gc_alive.bend). Made by handover/inside/alive.py
+
+import Base
+import ./sim_spec.bend as SsQ
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../sim_spec.bend as Ss
+import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Flow/impl.bend as Fl
+import ../rel.bend as Re
+import ../tree_spec.bend as Me9
+import ../../impl.bend as Sl
+
+def Lost(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +r: Nt.Res) -> Data:
+  Hp.Ex(Ss.Here, k => Gc.And({r == Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(k)} : Nt.Res}, Gc.And(SsQ.Here.live(x, k), Ss.Here.after(a, h, k))))
+
+def Finds(+x: Ss.Fix, +a: Nat, +h: Ss.Here, v: Maybe<&2, Fl.Val>, +r: Nt.Res) -> Data:
+  match v:
+    case Some{+v0}:
+      Gc.And(Gc.And(Ss.T(Fl.Val.is_term(v0)), Ss.T(Re.Val.is_good(v0, Re.Place.value{}))), SsQ.Gives(x, a, h, Re.Tree.of(v0), r))
+    case None{}:
+      Lost(x, a, h, r)
+
+law size:
+  for +x: Ss.Fix
+  for +fine: SsQ.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: SsQ.Here.live(x, h)
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.tree.size(), [w, Me9.Wu(1)], h)),
+    {Ss.Helper.run(x, n, Sl.Rt.tree.size(), [w, Me9.Wu(1)], h) == Nt.Res.ret{Me9.Size.wd(Fl.Val.size(v)), Ss.Here.state(h)} : Nt.Res})
+
+law look:
+  for +x: Ss.Fix
+  for +fine: SsQ.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: SsQ.Here.live(x, h)
+  for +room: Ss.Here.room(h, Sl.Row.most())
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +a: U32
+  for +b: U32
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.tree.at(), [w, Me9.Wu(a), Me9.Wu(b)], h)),
+    Finds(x, Sl.Row.most(), h, Fl.Val.look(v, U32.to_nat(a), U32.to_nat(b)), Ss.Helper.run(x, n, Sl.Rt.tree.at(), [w, Me9.Wu(a), Me9.Wu(b)], h)))
+
+law write:
+  for +x: Ss.Fix
+  for +fine: SsQ.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: SsQ.Here.live(x, h)
+  for +room: Ss.Here.room(h, Fl.Put.room())
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +a: U32
+  for +b: U32
+  for +y: Fl.Val
+  for +termy: Ss.T(Fl.Val.is_term(y))
+  for +goody: Ss.T(Re.Val.is_good(y, Re.Place.value{}))
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +u: Nt.Wd
+  for +holdsy: Ss.Here.holds(h, Re.Tree.of(y), u)
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Me9.Wu(a), u, Me9.Wu(b)], h)),
+    Finds(x, Fl.Put.room(), h, Fl.Val.write(v, U32.to_nat(a), U32.to_nat(b), y), Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Me9.Wu(a), u, Me9.Wu(b)], h)))
+
+law near:
+  for +x: Ss.Fix
+  for +fine: SsQ.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: SsQ.Here.live(x, h)
+  for +room: Ss.Here.room(h, Sl.Row.most())
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +b: U32
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.near.at(), [w, Me9.Wu(b)], h)),
+    Finds(x, Sl.Row.most(), h, Fl.Val.wrap(Fl.Val.size(v), v, b, n0 => i0 => Fl.Val.look(v, n0, i0)), Ss.Helper.run(x, n, Sl.Rt.near.at(), [w, Me9.Wu(b)], h)))
+
+law near_none:
+  for +x: Ss.Fix
+  for +fine: SsQ.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: SsQ.Here.live(x, h)
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +no: {Fl.Val.size(v) == None{} : Maybe<&2, Fl.Val>}
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +z: Nt.Wd
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.near.at(), [w, z], h)),
+    Finds(x, Sl.Row.most(), h, None{}, Ss.Helper.run(x, n, Sl.Rt.near.at(), [w, z], h)))
+
+law near_put_none:
+  for +x: Ss.Fix
+  for +fine: SsQ.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: SsQ.Here.live(x, h)
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +no: {Fl.Val.size(v) == None{} : Maybe<&2, Fl.Val>}
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +z: Nt.Wd
+  for +u: Nt.Wd
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.near.put(), [w, z, u], h)),
+    Finds(x, Fl.Put.room(), h, None{}, Ss.Helper.run(x, n, Sl.Rt.near.put(), [w, z, u], h)))
+
+law near_put:
+  for +x: Ss.Fix
+  for +fine: SsQ.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: SsQ.Here.live(x, h)
+  for +room: Ss.Here.room(h, Fl.Put.room())
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +b: U32
+  for +y: Fl.Val
+  for +termy: Ss.T(Fl.Val.is_term(y) || Me9.Near.skips(v, b))
+  for +goody: Ss.T(Re.Val.is_good(y, Re.Place.value{}))
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +u: Nt.Wd
+  for +holdsy: Ss.Here.holds(h, Re.Tree.of(y), u)
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.near.put(), [w, Me9.Wu(b), u], h)),
+    Finds(x, Fl.Put.room(), h, Fl.Val.wrap(Fl.Val.size(v), v, b, n0 => i0 => Fl.Val.write(v, n0, i0, y)), Ss.Helper.run(x, n, Sl.Rt.near.put(), [w, Me9.Wu(b), u], h)))
