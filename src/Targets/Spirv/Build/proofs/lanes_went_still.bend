@@ -96,7 +96,7 @@ def place(+two: Nat, +a: S.All, +v: Mm.Buffers, +u: Mm.Buffers, m: {Mode(W.At(tw
   {==}
 
 def After(+a: S.All, +r: Nat, +i: Nat) -> W.Nats():
-  [W.Hand.of(a, i), r]
+  [W.Hand.of(a, i), W.Passes(N.All.tasks(a)), r]
 
 def after(+two: Nat, +a: S.All, +r: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: Same(two, v, u)) -> {W.After(two, a, r, v) == W.After(two, a, r, u) : W.Nats()}:
   match h:

@@ -14,7 +14,7 @@
 #   Own     steps of Flow of the first task, which is the program
 #   Mode, Short, Waits    a stop, what the first lane asked the host for, and whether it has parked the program
 #   Jobs    the other tasks, and the offers that nobody has yet (Free). lanes_jobs.bend gives them a weight
-#   Hand, Turns    what a parked first lane does; the turns that its call still has
+#   Hand, Passes, Turns    what a parked first lane does; how often its call may still go over into another one with no step of Flow; the turns that its call still has
 # Each lane but the first one leaves all of them but Jobs, and there it adds nothing.
 
 import Base
@@ -154,9 +154,44 @@ def Hand.of(a: S.All, +idle: Nat) -> Nat:
     case S.All{+ts, _, _}:
       Hands(S.Tasks.rest(ts), idle)
 
+# How often a call may still go over into another one with no step of Flow (Goes.over of sim_then.bend), at most: the turns left begin again there, and nothing else says so. Rt.eval makes a constructor a pair, and evaluates that; then
+# it goes to a block or to a frame. Rt.apply goes to Rt.call, and Rt.call to a function
+def Eval.passes(v: Fl.Val) -> Nat:
+  match v:
+    case Fl.Val.ctor{_, _}:
+      2n
+    case _:
+      1n
+
+def Call.passes(c: Ss.Call) -> Nat:
+  match c:
+    case Ss.Call.eval{v, _}:
+      Eval.passes(v)
+    case Ss.Call.apply{_, _, _, _}:
+      2n
+    case Ss.Call.call{_, _, _, _, _}:
+      1n
+    case _:
+      0n
+
+def Point.passes(p: S.Point) -> Nat:
+  match p:
+    case S.Point.call{c}:
+      Call.passes(c)
+    case _:
+      0n
+
+# for the call of the first lane, in the program or in a job
+def Passes(ts: Tasks()) -> Nat:
+  match ts:
+    case Nil{}:
+      0n
+    case Con{S.Task{_, h, p, _}, rest}:
+      Bool.pick(Nat, Is.first(h), Point.passes(p), Passes(rest))
+
 # those after Jobs
 def After(+two: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers) -> Nats():
-  [Hand.of(a, At(two, bs, G.At.idle())), r]
+  [Hand.of(a, At(two, bs, G.At.idle())), Passes(N.All.tasks(a)), r]
 
 # Jobs
 # ----

@@ -634,13 +634,29 @@ def hands(xs: Tasks(), +w: S.Task, +ys: Tasks(), +idle: Nat, +h: {We.Is.first(Ta
       %hands(rest, w, ys, idle, h) : {Bool.pick(Nat, We.Is.first(hd), We.Hand.number(hd, We.Point.is_new(p)), We.Hands(Al.Tasks.at(rest, w, ys), idle)) == Bool.pick(Nat, We.Is.first(hd), We.Hand.number(hd, We.Point.is_new(p)), _) : Nat}
       {==}
 
+def passes.top(w: S.Task, +ys: Tasks(), h: {We.Is.first(Task.hand(w)) == False{} : Bool}) -> {We.Passes(Con{w, ys}) == We.Passes(ys) : Nat}:
+  match w:
+    case S.Task{_, +hd, +p, _}:
+      %Equal.sym(Bool, We.Is.first(hd), False{}, h) : {Bool.pick(Nat, _, We.Point.passes(p), We.Passes(ys)) == We.Passes(ys) : Nat}
+      {==}
+
+# and it is at the same call
+def passes(xs: Tasks(), +w: S.Task, +ys: Tasks(), +h: {We.Is.first(Task.hand(w)) == False{} : Bool}) -> {We.Passes(Al.Tasks.at(xs, w, ys)) == We.Passes(List.append(&2, S.Task, xs, ys)) : Nat}:
+  match xs:
+    case Nil{}:
+      passes.top(w, ys, h)
+    case Con{S.Task{_, +hd, +p, _}, +rest}:
+      %passes(rest, w, ys, h) : {Bool.pick(Nat, We.Is.first(hd), We.Point.passes(p), We.Passes(Al.Tasks.at(rest, w, ys))) == Bool.pick(Nat, We.Is.first(hd), We.Point.passes(p), _) : Nat}
+      {==}
+
 # LEMMA
 def after.same(+two: Nat, +t: S.Task, +xs: Tasks(), +w: S.Task, +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, +u: Mm.Buffers, +r: Nat, +f: {We.Is.first(Task.hand(w)) == False{} : Bool}, h: Quiet(two, bs, u)) -> {We.After(two, Bef(t, xs, w, ys, ss, ck), r, bs) == We.After(two, Aft(t, xs, ys, ss, ck), r, u) : Nats()}:
   match h:
     case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +a}}}}}, _}:
       +l = We.After(two, Bef(t, xs, w, ys, ss, ck), r, bs)
-      %a : {l == [We.Hands(List.append(&2, S.Task, xs, ys), Num(_)), r] : Nats()}
-      %hands(xs, w, ys, We.At(two, bs, G.At.idle()), f) : {l == [_, r] : Nats()}
+      %a : {l == [We.Hands(List.append(&2, S.Task, xs, ys), Num(_)), We.Passes(Con{t, List.append(&2, S.Task, xs, ys)}), r] : Nats()}
+      %hands(xs, w, ys, We.At(two, bs, G.At.idle()), f) : {l == [_, We.Passes(Con{t, List.append(&2, S.Task, xs, ys)}), r] : Nats()}
+      %passes(Con{t, xs}, w, ys, f) : {l == [We.Hands(Al.Tasks.at(xs, w, ys), We.At(two, bs, G.At.idle())), _, r] : Nats()}
       {==}
 
 # LEMMA: so another lane adds nothing
