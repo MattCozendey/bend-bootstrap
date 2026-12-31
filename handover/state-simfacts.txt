@@ -7,7 +7,7 @@ TOP   The law of the pair as a target: src/Targets/Pair/right.bend, Wasm.is_righ
       right_top takes the premises four times, since a function can be used once.
 ROLES roles_right.bend: Role.is_right for main and helper on WASM and for the helper on SPIR-V, all with Prog.names of Pair/names.bend, for the programs of make.bend,
       from Main.law and Work.law. role_plain.bend joins the paged machine to the one of state.bend.
-LOW   main_law.bend, work_law.bend: Main.law and Work.law of steps.bend follow from the laws of one step (Main.step.law, Work.step.law), from Main.built.law, Work.built.law and,
+LOW   main_whole.bend, work_law.bend: Main.law and Work.law of steps.bend follow from the laws of one step (Main.step.law, Work.step.law), from Main.built.law, Work.built.law and,
       for the end of a main, Turns.law (main_count.bend counts the steps). The laws come n times for each n, since a function can be used once.
       Trap: a def with ~bound: Bounds(~limits) and a general ~limits is refused in its closed copy. So these files are for the limits of tuning.bend.
 USER  user_right.bend: a right main with its user, for any machine: from Role.goes come the requests of the book, the end, and P5. For Loop.* with the new is_link of track spirv.

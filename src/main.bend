@@ -271,7 +271,7 @@ import ./Targets/Pair/proofs/pair_right.bend as PairRightLaw
 import ./Targets/Pair/proofs/ship_right.bend as PairShipRight
 import ./Targets/Pair/proofs/coord_same.bend as PairCoordSame
 import ./Targets/shared/roles/proofs/work_law.bend as RolesWorkLaw
-import ./Targets/shared/roles/proofs/main_law.bend as RolesMainLaw
+import ./Targets/shared/roles/proofs/main_whole.bend as RolesMainWhole
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
 import ./Targets/shared/roles/proofs/work_stuck.bend as RolesWorkStuck
 import ./Targets/shared/roles/proofs/work_all.bend as RolesWorkAll
