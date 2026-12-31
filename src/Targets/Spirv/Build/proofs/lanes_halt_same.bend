@@ -10,6 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
@@ -28,7 +29,9 @@ import ../../Machine/proofs/writes.bend as Wr
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../Link/proofs/turn.bend as Tn
+import ../../Code/impl.bend as Cd
 import ./lanes_state.bend as S
+import ./lanes_ground.bend as E
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
 import ./lanes_links.bend as Ln
@@ -111,24 +114,37 @@ def ground(q: Hr.Vals, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +me: U32, +m
     case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +a0 +z0:
       Equal.trans(Maybe<&2, U32>, S.Link(cs, two, Gr.U(124n)), Some{gd}, S.Link(bs, two, Gr.U(124n)), link.find(R.State.ps(Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi)), cs, two, 124n, gd, z0, {==}), Equal.sym(Maybe<&2, U32>, S.Link(bs, two, Gr.U(124n)), Some{gd}, link.find(Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st), bs, two, 124n, gd, a0, {==})))
 
+# the word 14 of the lane, the end of its memory, is as it was
+def End.same(+bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  Gc.And({Me.Read(cs, 0, 28) == Me.Read(bs, 0, 28) : Maybe<&2, U32>}, {Me.Read(cs, 0, 29) == Me.Read(bs, 0, 29) : Maybe<&2, U32>})
+
 # LEMMA: the words of the checkpoint are as they were
 def Marks.same(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And({S.Link(cs, two, Gr.U(124n)) == S.Link(bs, two, Gr.U(124n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(58n)) == S.Link(bs, two, Gr.U(58n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(59n)) == S.Link(bs, two, Gr.U(59n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(60n)) == S.Link(bs, two, Gr.U(60n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(61n)) == S.Link(bs, two, Gr.U(61n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(62n)) == S.Link(bs, two, Gr.U(62n)) : Maybe<&2, U32>}, {S.Link(cs, two, Gr.U(63n)) == S.Link(bs, two, Gr.U(63n)) : Maybe<&2, U32>}))))))
+  Gc.And({S.Link(cs, two, Gr.U(124n)) == S.Link(bs, two, Gr.U(124n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(58n)) == S.Link(bs, two, Gr.U(58n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(59n)) == S.Link(bs, two, Gr.U(59n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(60n)) == S.Link(bs, two, Gr.U(60n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(61n)) == S.Link(bs, two, Gr.U(61n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(62n)) == S.Link(bs, two, Gr.U(62n)) : Maybe<&2, U32>}, Gc.And({S.Link(cs, two, Gr.U(63n)) == S.Link(bs, two, Gr.U(63n)) : Maybe<&2, U32>}, End.same(bs, cs))))))))
+
+def end.up(+bs: Mm.Buffers, +cs: Mm.Buffers, +h: End.same(bs, cs)) -> E.Ends.up(bs, cs):
+  +a = {L.fst({Me.Read(cs, 0, 28) == Me.Read(bs, 0, 28) : Maybe<&2, U32>}, {Me.Read(cs, 0, 29) == Me.Read(bs, 0, 29) : Maybe<&2, U32>}, h) : {Me.Read(cs, 0, 28) == Me.Read(bs, 0, 28) : Maybe<&2, U32>}}
+  +b = {L.snd({Me.Read(cs, 0, 28) == Me.Read(bs, 0, 28) : Maybe<&2, U32>}, {Me.Read(cs, 0, 29) == Me.Read(bs, 0, 29) : Maybe<&2, U32>}, h) : {Me.Read(cs, 0, 29) == Me.Read(bs, 0, 29) : Maybe<&2, U32>}}
+  +e => +r => l => (e, ((Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 28), Me.Read(bs, 0, 28), Some{Cd.Low8(e)}, a, K.p2.fst({Me.Read(bs, 0, 28) == Some{Cd.Low8(e)} : Maybe<&2, U32>}, {Me.Read(bs, 0, 29) == Some{0} : Maybe<&2, U32>}, r)), Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 29), Me.Read(bs, 0, 29), Some{0}, b, K.p2.snd({Me.Read(bs, 0, 28) == Some{Cd.Low8(e)} : Maybe<&2, U32>}, {Me.Read(bs, 0, 29) == Some{0} : Maybe<&2, U32>}, r))), (l, K.le.refl(e))))
+
+def lane.free(+q: Hr.Vals, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +me: U32, +m: U32, +pc: U32, +wi: U32, +cs: Mm.Buffers, +j: U32, +h: Hr.Ready(q, vs, bs, two, n, me, m, pc, wi), +d: Hr.Done(q, vs, bs, two, n, me, m, pc, wi, cs), +sm: Sw.Small(two), +g1: {Ar.Has(Ln.Areas(Ln.Halves(two)), 0n, j) == True{} : Bool}, +fr: {Mw.Free(Hr.Before(q), 0n, j, Ln.Areas(Ln.Halves(two))) == True{} : Bool}) -> {Me.Read(cs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), 0, 0n, j)) == Me.Read(bs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), 0, 0n, j)) : Maybe<&2, U32>}:
+  K.p2.fst({Me.Read(cs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), 0, 0n, j)) == Me.Read(bs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), 0, 0n, j)) : Maybe<&2, U32>}, {Wr.Size(cs, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>},
+    Hr.kept(q, vs, bs, two, n, me, m, pc, wi, cs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), 0, 0n, j), h, d, Mw.misses(Hr.Before(q), 0n, j, Ln.Areas(Ln.Halves(two)), Ln.fine(two, sm), g1, {==}, fr)))
 
 def marks(+q: Hr.Vals, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +me: U32, +m: U32, +pc: U32, +wi: U32, +cs: Mm.Buffers, +h: Hr.Ready(q, vs, bs, two, n, me, m, pc, wi), +d: Hr.Done(q, vs, bs, two, n, me, m, pc, wi, cs), +sm: Sw.Small(two), +g: {S.Link(cs, two, Gr.U(124n)) == S.Link(bs, two, Gr.U(124n)) : Maybe<&2, U32>}) -> Marks.same(bs, cs, two):
   match q h d:
     case Hr.Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} +h0 +d0:
       +q0 = {Hr.Vals{la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st} : Hr.Vals}
-      (g, (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 58n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 59n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 60n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 61n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 62n, h0, d0, sm, {==}, {==}), link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 63n, h0, d0, sm, {==}, {==})))))))
+      (g, (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 58n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 59n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 60n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 61n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 62n, h0, d0, sm, {==}, {==}), (link.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 63n, h0, d0, sm, {==}, {==}), (lane.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 28, h0, d0, sm, {==}, {==}), lane.free(q0, vs, bs, two, n, me, m, pc, wi, cs, 29, h0, d0, sm, {==}, {==})))))))))
 
 def link.move(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +i: U32, +x: U32, e: {S.Link(w, two, i) == S.Link(v, two, i) : Maybe<&2, U32>}, h: S.Link.is(v, two, i, x)) -> S.Link.is(w, two, i, x):
   Equal.trans(Maybe<&2, U32>, S.Link(w, two, i), S.Link(v, two, i), Some{x}, e, h)
 
 def regs.move(+y: Rt.Layout, +two: Nat, h: Ss.Here, +bs: Mm.Buffers, +cs: Mm.Buffers, +m0: List<&2, Nt.Wd>, +b: Nat, s: Marks.same(bs, cs, two), r: N.Check.regs(y, two, h, bs, m0, b)) -> N.Check.regs(y, two, h, cs, m0, b):
   match h s r:
-    case Ss.Here{_, Gc.Regs{_, _, +from, +to, +top, +full, _, _}, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{+s2, Tuple{+s3, Tuple{+s4, +s5}}}}}} Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{x5, w}}}}}}}}:
+    case Ss.Here{_, Gc.Regs{_, _, +from, +to, +top, +full, +end, _}, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{+s2, Tuple{+s3, Tuple{+s4, Tuple{+s5, +en}}}}}}} Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{x5, Tuple{w, z}}}}}}}}}:
       (a1, (a2, (a3, (a4, (link.move(bs, cs, two, U32.add(G.At.back(), 2), S.Bytes(Gc.Wd.place(from)), s2, x2), (link.move(bs, cs, two, U32.add(G.At.back(), 3), S.Bytes(Gc.Wd.place(to)), s3, x3),
-        (link.move(bs, cs, two, U32.add(G.At.back(), 4), S.Bytes(top), s4, x4), (link.move(bs, cs, two, U32.add(G.At.back(), 5), S.Bytes(full), s5, x5), w))))))))
+        (link.move(bs, cs, two, U32.add(G.At.back(), 4), S.Bytes(top), s4, x4), (link.move(bs, cs, two, U32.add(G.At.back(), 5), S.Bytes(full), s5, x5), (w, E.ends.go(bs, cs, end, end.up(bs, cs, en), z))))))))))
 
 def mark.a(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, h: Marks.same(bs, cs, two)) -> {S.Link(cs, two, Gr.U(124n)) == S.Link(bs, two, Gr.U(124n)) : Maybe<&2, U32>}:
   (x, _) = h
