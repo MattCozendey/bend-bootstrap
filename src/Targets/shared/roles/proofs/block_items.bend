@@ -57,12 +57,20 @@ def Key.is(x: Fl.Val, +ks: List<&2, Nm.Name()>) -> Bool:
     case _:
       True{}
 
+# w is a cell, and no flat array
+def Wd.is_ptr(w: Nt.Wd) -> Bool:
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      True{}
+    case _:
+      False{}
+
 def It.at(it: It, +m: Mem(), +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, +f: Nt.Wd) -> Data:
   match it:
     case It.new{+e}:
       S.Entry.at(e, m, new, old, w, f)
     case It.old{+x}:
-      Gc.And(Gc.And({Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}, Ah.Holds(Re.Tree.of(x), m, new, old, w)), Gc.And({Val.is_cell(x) == True{} : Bool}, {f == Nt.Wd.num{1n} : Nt.Wd}))
+      Gc.And(Gc.And({Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}, Ah.Holds(Re.Tree.of(x), m, new, old, w)), Gc.And(Gc.And({Val.is_cell(x) == True{} : Bool}, {Wd.is_ptr(w) == True{} : Bool}), {f == Nt.Wd.num{1n} : Nt.Wd}))
 
 # the item can go over
 def It.go(it: It, +ks: List<&2, Nm.Name()>, +m: Mem(), +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd) -> Data:

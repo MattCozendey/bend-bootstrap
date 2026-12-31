@@ -271,7 +271,7 @@ def prog.source.eq(+ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) ->
   Se.source.same(
     Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), 0n, ds, hs)),
     Rup.Source{Rt.Runtime.funs.of(Tune.layout()), Sl.Home.funs(~Tune.limits(), Bup.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bup.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))},
-    (Se.runtime.eq(~Tune.layout()), ({==}, {==})))
+    (Se.runtime.eq.at(~Tune.layout(), Tune.layout(), {==}), ({==}, {==})))
 
 def le.tight() -> Le(Nu.n5256(), Nu.n8192()):
   {==}

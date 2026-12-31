@@ -343,8 +343,8 @@ def names.ok(m: Nat, +bit: U32, ks: List<&2, Bl.Numbered>, +fs: Funs(), +ds: Lis
       {==}
     case 1n+_ Con{Bl.Numbered{+n, +k}, Nil{}}:
       (u32.ok(n, 1n), ({==}, {==}))
-    case 0n Con{_, Con{_, _}}:
-      {==}
+    case 0n Con{Bl.Numbered{+n, +k}, Con{_, _}}:
+      (u32.ok(n, 1n), ({==}, {==}))
     case 1n++p Con{+x, Con{+y, +rest}}:
       +more = {Con{x, Con{y, rest}} : List<&2, Bl.Numbered>}
       (K.and.i(Nt.Exp.is_valid(Cd.Exp.u32(bit), 1n), True{}, u32.ok(bit, 1n), {==}),

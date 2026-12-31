@@ -272,15 +272,19 @@ def Numbered.with(ks: List<&2, Numbered>, +bit: U32, +set: Bool) -> List<&2, Num
       +more = Numbered.with(rest, bit, set)
       Bool.pick(List<&2, Numbered>, Bool.xor(U32.is_eq(U32.and(n, bit), 0), set), Con{Numbered{n, k}, more}, more)
 
-# the label whose number is at the local 0; m: how many bits from bit on can tell them apart
+def Name.test(n: U32, k: Nm.Name()) -> Nt.Ins:
+  Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Ret(Nt.Wd.lab{k}), No())
+
+# the label whose number is at the local 0; m: how many bits from bit on can tell them apart. When no bit is left, all of
+# ks are the same label
 def Name.tests(m: Nat, +bit: U32, ks: List<&2, Numbered>) -> Nt.Ins:
   match m ks:
     case _ Nil{}:
       No()
     case _ Con{Numbered{n, k}, Nil{}}:
-      Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Ret(Nt.Wd.lab{k}), No())
-    case 0n _:
-      No()
+      Name.test(n, k)
+    case 0n Con{Numbered{n, k}, _}:
+      Name.test(n, k)
     case 1n+(+p) +more:
       Rt.If.rel(Nt.Rel.eq{}, Cd.Exp.and(Rt.L(0n), Cd.Exp.u32(bit)), Cd.Exp.u32(0),
         Name.tests(p, U32.shl(bit), Numbered.with(more, bit, False{})), Name.tests(p, U32.shl(bit), Numbered.with(more, bit, True{})))

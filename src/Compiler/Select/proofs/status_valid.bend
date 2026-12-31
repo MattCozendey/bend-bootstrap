@@ -183,6 +183,11 @@ def valid.of(~memory: Rt.Layout, +y: Rt.Layout, +fits: V.T(Lm.Layout.fits(y)), +
 def status.eq(~memory: Rt.Layout, +none: Bool) -> {Sp.Status.source(~memory, none) == Rup.Source{Rt.Runtime.funs.of(memory), [Status.fun(none)], Nil{}} : Rup.Source}:
   So.source.same(Sp.Status.source(~memory, none), Rup.Source{Rt.Runtime.funs.of(memory), [Status.fun(none)], Nil{}}, (So.runtime.eq(~memory), ({==}, {==})))
 
+# the same for a layout y in another spelling. A checker then compares two layouts, and not two runtimes
+def status.eq.at(~memory: Rt.Layout, +y: Rt.Layout, ey: {memory == y : Rt.Layout}, +none: Bool) -> {Sp.Status.source(~memory, none) == Rup.Source{Rt.Runtime.funs.of(y), [Status.fun(none)], Nil{}} : Rup.Source}:
+  %ey : {Sp.Status.source(~memory, none) == Rup.Source{Rt.Runtime.funs.of(_), [Status.fun(none)], Nil{}} : Rup.Source}
+  status.eq(~memory, none)
+
 def Sp.a_status_is_valid(memory, none):
-  (V.Depths(), (%Equal.sym(Rup.Source, Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none), Rup.Source{Rt.Runtime.funs.of(Lm.Memory.layout(memory(Unit{}))), [Status.fun(none)], Nil{}}, status.eq(~Lm.Memory.layout(memory(Unit{})), none)) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), _), V.Depths()) == True{} : Bool};
+  (V.Depths(), (%Equal.sym(Rup.Source, Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none), Rup.Source{Rt.Runtime.funs.of(Lm.Memory.layout(memory(Unit{}))), [Status.fun(none)], Nil{}}, status.eq.at(~Lm.Memory.layout(memory(Unit{})), Lm.Memory.layout(memory(Unit{})), {==}, none)) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), _), V.Depths()) == True{} : Bool};
     valid.of(~Lm.Memory.layout(memory(Unit{})), Lm.Memory.layout(memory(Unit{})), Lm.Memory.fits(memory(Unit{})), none) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none)), V.Depths()) == True{} : Bool}))

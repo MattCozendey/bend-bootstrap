@@ -7854,7 +7854,8 @@ def grow.on_out(b: Bool, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs: List
         c, m, pc, kc, acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hfx,
         Ic.state_inv.gs8(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1), hdt, ht_hi, hsp, hmost,
         size_bound.to_hq(m, 1, most, Ic.state_inv.sb1(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1)),
-        state_inv.inv5(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1), hb0, hat, hx0, hx1)
+        state_inv.inv5(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1),
+        (%Equal.sym(U32, 1, Gw.Gb.buf(False{}), Gw.gb.buf.mem()) : Bl.Block(Gw.Out.xs(Cd.Grow.put(_, x, Nv.Wds.length(vs), t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc); hb0), hat, hx0, hx1)
     case True{} Cd.Out{+rc, +rtop, +rxs} hb0:
       +two = U32.from_nat(Nat.double(top))
       Gw.grow.flat(n, top, two, ws, gs, pg, U32.to_nat(most), Nil{}, vs, cs, bank, x, xv, t, rc, rtop, rxs,
@@ -7862,7 +7863,8 @@ def grow.on_out(b: Bool, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs: List
         Ic.state_inv.pg1(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1), hfx,
         Ic.state_inv.gs8(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1), hdt, ht_hi, hsp, hmost,
         size_bound.to_hq(m, 2, most, Ic.state_inv.sb2(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1)),
-        state_inv.inv5(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1), hb0, hat, hx0, hx1)
+        state_inv.inv5(n, top, two, ws, gs, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi1),
+        (%Equal.sym(U32, 2, Gw.Gb.buf(True{}), Gw.gb.buf.flat()) : Bl.Block(Gw.Out.xs(Cd.Grow.put(_, x, Nv.Wds.length(vs), t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc); hb0), hat, hx0, hx1)
 
 def step.grow.pack(b: Bool, +b1: Nat, +n: Re.Nums, +top: Nat,
   +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,

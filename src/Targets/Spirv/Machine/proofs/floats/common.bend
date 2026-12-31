@@ -527,6 +527,27 @@ def C.times.if.inf() -> Sh.Code:
 def C.times.if.nan() -> Sh.Code:
   Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.X()), Ma.Join(Ma.Lt(Ma.Inf(), Ma.Y()), Ma.Join(Ma.And(Ma.Eq(Ma.X(), Ma.Inf()), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.And(Ma.Eq(Ma.X(), Ma.K(0)), Ma.Eq(Ma.Y(), Ma.Inf()))))), Ma.Float.nan(), C.times.if.inf(), Ma.End()}
 
+def times.is() -> {Ma.Let(Ma.FS(), Ma.And(Ma.Xor(Ma.X(), Ma.Y()), Ma.Sign()), Ma.Let(Ma.XL(), Ma.Abs(Ma.X()), Ma.Let(Ma.YL(), Ma.Abs(Ma.Y()), Ma.Let(Ma.YL(), Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.Inf(), Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.Inf())), Ma.K(0), Ma.Y())), C.times.if.nan())))) == Ma.Float.times(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74))) : Sh.Code}:
+  {==}
+
+# the first three assignments of times
+def times.set(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +r: U32, +c: Sh.Code,
+  h: St.Ends(o, m, r, R.Run(c, 0, 0, St.V(o, Vi.Abs(xl), xh, Vi.Abs(yl), yh, rl, u, w, Sign.xor(xl, yl), fe, fm), m))) ->
+  St.Ends(o, m, r, R.Run(Ma.Let(Ma.FS(), Ma.And(Ma.Xor(Ma.X(), Ma.Y()), Ma.Sign()), Ma.Let(Ma.XL(), Ma.Abs(Ma.X()), Ma.Let(Ma.YL(), Ma.Abs(Ma.Y()), c))), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  St.step.set(e => St.Ends(o, m, r, e), Ma.FS(), Ma.And(Ma.Xor(Ma.X(), Ma.Y()), Ma.Sign()), Ma.Let(Ma.XL(), Ma.Abs(Ma.X()), Ma.Let(Ma.YL(), Ma.Abs(Ma.Y()), c)),
+    St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), St.V(o, xl, xh, yl, yh, rl, u, w, Sign.xor(xl, yl), fe, fm), m, Sign.xor(xl, yl), {==}, {==},
+    St.step.set(e => St.Ends(o, m, r, e), Ma.XL(), Ma.Abs(Ma.X()), Ma.Let(Ma.YL(), Ma.Abs(Ma.Y()), c),
+      St.V(o, xl, xh, yl, yh, rl, u, w, Sign.xor(xl, yl), fe, fm), St.V(o, Vi.Abs(xl), xh, yl, yh, rl, u, w, Sign.xor(xl, yl), fe, fm), m, Vi.Abs(xl), {==}, {==},
+      St.step.set(e => St.Ends(o, m, r, e), Ma.YL(), Ma.Abs(Ma.Y()), c,
+        St.V(o, Vi.Abs(xl), xh, yl, yh, rl, u, w, Sign.xor(xl, yl), fe, fm), St.V(o, Vi.Abs(xl), xh, Vi.Abs(yl), yh, rl, u, w, Sign.xor(xl, yl), fe, fm), m, Vi.Abs(yl), {==}, {==}, h)))
+
+# FACT: times goes on after them
+def times.start(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +r: U32,
+  h: St.Ends(o, m, r, R.Run(Ma.Let(Ma.YL(), Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.Inf(), Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.Inf())), Ma.K(0), Ma.Y())), C.times.if.nan()), 0, 0, St.V(o, Vi.Abs(xl), xh, Vi.Abs(yl), yh, rl, u, w, Sign.xor(xl, yl), fe, fm), m))) ->
+  St.Ends(o, m, r, R.Run(Ma.Float.times(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74))), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
+  %times.is() : St.Ends(o, m, r, R.Run(_, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m))
+  times.set(o, m, xl, xh, yl, yh, rl, u, w, fs, fe, fm, r, Ma.Let(Ma.YL(), Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.Inf(), Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.Inf())), Ma.K(0), Ma.Y())), C.times.if.nan()), h)
+
 def run.times.core(+o: St.Frame, +m: Mm.Buffers,
   +ax: U32, +xh: U32, +ay: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +sf: U32, +fe: U32, +fm: U32, +rn: U32, +r: U32,
   +e: {Times.at(sf, ax, ay, rn) == r : U32},

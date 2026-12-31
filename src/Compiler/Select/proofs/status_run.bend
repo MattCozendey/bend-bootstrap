@@ -427,7 +427,7 @@ def ends.text(~memory: Rt.Layout, +n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(
 
 def ends.main(~memory: Unit -> Lm.Memory, +n: Nat, +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +few: Sp.Pages.fit(max)) ->
   Ended(none, Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
-  %Equal.sym(Rup.Source, Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none), Rup.Source{Rt.Runtime.funs.of(Lm.Memory.layout(memory(Unit{}))), [Sv.Status.fun(none)], Nil{}}, Sv.status.eq(~Lm.Memory.layout(memory(Unit{})), none)) : Ended(none, Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), _), i, rs, max, oks), n, Bound(max, Bytes.len(i)))
+  %Equal.sym(Rup.Source, Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none), Rup.Source{Rt.Runtime.funs.of(Lm.Memory.layout(memory(Unit{}))), [Sv.Status.fun(none)], Nil{}}, Sv.status.eq.at(~Lm.Memory.layout(memory(Unit{})), Lm.Memory.layout(memory(Unit{})), {==}, none)) : Ended(none, Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), _), i, rs, max, oks), n, Bound(max, Bytes.len(i)))
   ends.text(~Lm.Memory.layout(memory(Unit{})), n, Lm.Memory.layout(memory(Unit{})), Lm.Memory.fine(memory(Unit{})), none, i, rs, max, oks, St.regs.main(~Lm.Memory.layout(memory(Unit{}))), {==},
     (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), Nu.n65536(), St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most()))))
 
