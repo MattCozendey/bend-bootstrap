@@ -99,7 +99,7 @@ def Idle(+two: Nat, +more: Vars()) -> Data:
   Gc.And(Gc.And(Own.is(more, G.Me(), 0), Gc.And(Own.is(more, G.On(), 1), Gc.And(Own.is(more, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(Own.is(more, G.Mode(), G.Mode.none()), Own.is(more, G.Stage(), 0))))),
     Gc.And(Gc.And(Own.is(more, G.Ent(), 0), Gc.And(Own.is(more, G.Fc(), 0), Gc.And(Own.is(more, G.Ripe(), 0), Gc.And(Own.is(more, G.Aged(), 0), Own.is(more, G.Spec(), 0))))),
       Gc.And(Gc.And(Own.is(more, G.Goes(), 0), Gc.And(Own.is(more, G.Again(), 0), Gc.And(Own.is(more, G.Join(), 0), Gc.And(Own.is(more, G.Late.var(), 0), Own.is(more, G.Fail(), 0))))),
-        Gc.And(Gc.And(Own.is(more, G.Aside(), 0), Own.is(more, G.Wish(), 0)), Gc.Alt(Own.is(more, G.Watch(), 0), Own.is(more, G.Watch(), 4294967295))))))
+        Gc.And(Gc.And(Own.is(more, G.Aside(), 0), Gc.And(Own.is(more, G.Wish(), 0), Own.is(more, G.Early.var(), 0))), Gc.Alt(Own.is(more, G.Watch(), 0), Own.is(more, G.Watch(), 4294967295))))))
 
 def Full(+xs: Vars(), +n: U32) -> Data:
   {List.length(&2, U32, xs) == U32.to_nat(n) : Nat}
@@ -132,8 +132,8 @@ def One(+m: List<&2, Nt.Wd>, +x: S.Space) -> S.Cells:
 def Arrives(g: N.Prog, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match g:
     case N.Prog{+bs, +n, +y, +top, +two, +ms}:
-      Sigma<Ss.Call, c => S.Comes(bs, s, Ss.Call.step(bs, c)) & {Ss.Call.is_good(c) == True{} : Bool} & S.Control.is(v, 0, 0) & Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(S.Space, x =>
-        Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, z, v, One(m, x), x), Gc.And(S.Cells.fine(y, One(m, x)), N.Spaces.order([S.Lane{0n, x}], y)))))>
+      Sigma<Ss.Call, c => S.Comes(bs, s, Ss.Call.step(bs, c)) & {Ss.Call.is_good(c) == True{} : Bool} & S.Control.is(v, 0, 0) & Gc.And(N.Scan.none(v, two), Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(S.Space, x => Hp.Ex(Nt.Wd, w =>
+        Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, w, z, v, One(m, x), x), Gc.And(Gc.And(S.Cells.fine(y, One(m, x)), N.Cells.real(y, v, One(m, x))), Gc.And(N.Spaces.order([S.Lane{0n, x}], y), N.Room.now(m, x, 0n))))))))>
 
 # The road
 # --------
@@ -246,11 +246,11 @@ def Road(k: Nat, +d: Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: Says, +xs
 def Memory(+v: Mm.Buffers) -> Data:
   Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Up.Paged(n)))
 
-# The words of the first lane for itself: no work, no entries, no parked place, the mode none, and the epoch e
+# The words of the first lane for itself: no work, no entries, no parked place, no checkpoint, the mode none, and the epoch e
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 22, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0)))))),
     Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), 0), Gc.And(S.Link.is(v, two, G.At.mode(), G.Mode.none()), Gc.And(S.Link.is(v, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, 4294967294))))),
-      Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4))))))
+      Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), S.Link.is(v, two, G.At.last(), 0))))))
 
 # the word 4 says how many pages the buffer b has: the answer of the host
 def Pages.said(+v: Mm.Buffers, +b: U32) -> Data:
@@ -284,21 +284,21 @@ def Root(+said: Bool, +k: Nat, +d: Driver, +g: N.Prog, +s: Fl.Step, +e: U32, +o:
   Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(z, v), Gc.And(Root.quiet(N.Prog.two(g), e, v), Gc.And(Memory(v), Count.zero(v))))) & Root.now(said, k, d, g, s, o, xs, z, v)>>
 
 # the other lanes after the first o: none has work, or shows anything. All slices are in the first 2^30 words
-def Others(+g: N.Prog, +r: U32, +e: U32, +o: Nat, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And({Nm.fits(Nu.n30(), Nat.mul(N.Lanes.most(), Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, Gc.Le(o, N.Lanes.most())), Gc.And(N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), g, e, o, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), N.Boards.quiet(o, bs, N.Prog.two(g), r, e)))
+def Others(+t: N.Turn, +g: N.Prog, +r: U32, +e: U32, +o: Nat, +bs: Mm.Buffers) -> Data:
+  Gc.And(Gc.And({Nm.fits(Nu.n30(), Nat.mul(N.Lanes.most(), Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, Gc.Le(o, N.Lanes.most())), Gc.And(N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), t, g, e, o, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), N.Boards.quiet(o, bs, N.Prog.two(g), r, e)))
 
 # BETWEEN TWO DISPATCHES, before the first call of the turn that starts at the step of t, which is at most k steps away. o: what is between the program and its host. xs: the input and the
 # responses that the host still has
 def Boots(+said: Bool, +k: Nat, +d: Driver, +o: Says, t: N.Turn, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
   match t:
-    case N.Turn{+g, _, +s, +r, +e, +w}:
-      Root(said, k, d, g, s, e, o, xs, Mm.Buffers.settle(bs)) & Gc.And(Others(g, r, e, w, Mm.Buffers.settle(bs)), Gc.And(N.Firsts(Mm.Buffers.settle(bs), N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(Mm.Buffers.settle(bs), N.Prog.two(g), r, w, w)))
+    case N.Turn{+g, +q, +s, +r, +e, +w}:
+      Root(said, k, d, g, s, e, o, xs, Mm.Buffers.settle(bs)) & Gc.And(Others(N.Turn{g, q, s, r, e, w}, g, r, e, w, Mm.Buffers.settle(bs)), Gc.And(N.Firsts(Mm.Buffers.settle(bs), N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(Mm.Buffers.settle(bs), N.Prog.two(g), r, w, w)))
 
 # after the first l lanes of a dispatch, l at least 1, when the call did not come in it. w0: how many lanes the last dispatch had
 def Mid(+k: Nat, +d: Driver, +o: Says, t: N.Turn, +xs: Md.Bytes(), +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
   match t:
-    case N.Turn{+g, _, +s, +r, +e, +w}:
-      Root(False{}, k, d, g, s, e, o, xs, bs) & Gc.And(Others(g, r, e, l, bs), Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)),
+    case N.Turn{+g, +q, +s, +r, +e, +w}:
+      Root(False{}, k, d, g, s, e, o, xs, bs) & Gc.And(Others(N.Turn{g, q, s, r, e, w}, g, r, e, l, bs), Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)),
         Gc.And(N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), r, l, w))))
 
 # The laws
@@ -411,6 +411,6 @@ def Start.next(y: Fs.Turn, xs: Md.Bytes(), s: Fl.Step) -> Fl.Step:
 
 # AFTER THE LAST CALL of a turn, which ended with the value v, whatever input the host has. The number of steps is one for all buffers with at most the pages of the driver, all epochs and all numbers of lanes
 def Done.law() -> Type:
-  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+d: Driver -> @+v: Fl.Val -> @+xs: Md.Bytes() -> Sigma<Nat, k => @+r: U32 -> @+e: U32 -> @+w: Nat -> @+bs: Mm.Buffers -> M.Right(N.Turn{g, q, s, r, e, w}) -> N.Means(N.Turn{g, q, s, r, e, w}, N.Alone(Ss.Call.done{v})) ->
-    N.Works.now(N.Turn{g, q, s, r, e, w}, N.Alone(Ss.Call.done{v}), Mm.Buffers.settle(bs)) -> S.Link.is(Mm.Buffers.settle(bs), N.Prog.two(g), G.At.mode(), G.Mode.none()) -> Pages.most(Mm.Buffers.settle(bs), Driver.most(d)) ->
+  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+d: Driver -> @+v: Fl.Val -> @+xs: Md.Bytes() -> Sigma<Nat, k => @+r: U32 -> @+e: U32 -> @+w: Nat -> @+bs: Mm.Buffers -> M.Right(N.Turn{g, q, s, r, e, w}) -> N.Means(N.Turn{g, q, s, r, e, w}, N.Alone(Ss.Call.done{v}, None{})) ->
+    N.Works.now(N.Turn{g, q, s, r, e, w}, N.Alone(Ss.Call.done{v}, None{}), Mm.Buffers.settle(bs)) -> Pages.most(Mm.Buffers.settle(bs), Driver.most(d)) ->
       Boots(False{}, k, d, Says.gives{Fs.Step.turn(Fl.Step.done{v})}, N.Turn{g, q, Start.next(Fs.Step.turn(Fl.Step.done{v}), xs, s), r, e, w}, xs, bs)>

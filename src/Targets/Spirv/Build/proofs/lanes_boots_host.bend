@@ -52,11 +52,11 @@ def saved(+a: A.Act, z: S.Cpu, +v: Mm.Buffers, +fine: A.Act.fine(a, v), h: S.Cpu
       (word(a, v, 6, pc, fine, {==}, h1), (word(a, v, 7, fp, fine, {==}, h2), (word(a, v, 8, alt, fine, {==}, h3), (word(a, v, 9, sp, fine, {==}, h4), word(a, v, 10, acc, fine, {==}, h5)))))
 
 def quiet(+a: A.Act, +two: Nat, +e: U32, +v: Mm.Buffers, +fine: A.Act.fine(a, v), +f: A.Fits(two), h: B.Root.quiet(two, e, v)) -> B.Root.quiet(two, e, A.Act.do(a, v)):
-  ((h1, (h2, (h3, (h4, (h5, h6))))), ((h7, (h8, (h9, l))), (+c, (h10, m)))) = h
+  ((h1, (h2, (h3, (h4, (h5, h6))))), ((h7, (h8, (h9, l))), ((+c, (h10, m)), (h11, (h12, h13))))) = h
   ((A.root(a, v, two, 17, 0, fine, f, {==}, h1), (A.root(a, v, two, 20, 0, fine, f, {==}, h2), (A.root(a, v, two, 21, 0, fine, f, {==}, h3), (A.root(a, v, two, 22, 0, fine, f, {==}, h4),
     (A.root(a, v, two, 44, 0, fine, f, {==}, h5), A.root(a, v, two, 45, 0, fine, f, {==}, h6)))))),
     ((A.root(a, v, two, G.At.park(), 0, fine, f, {==}, h7), (A.root(a, v, two, G.At.mode(), G.Mode.none(), fine, f, {==}, h8), (A.root(a, v, two, G.At.epoch(), e, fine, f, {==}, h9), l))),
-      (c, (A.root(a, v, two, G.At.class(), c, fine, f, {==}, h10), m))))
+      ((c, (A.root(a, v, two, G.At.class(), c, fine, f, {==}, h10), m)), (A.root(a, v, two, G.At.ground(), 0, fine, f, {==}, h11), (A.root(a, v, two, G.At.hole(), 0, fine, f, {==}, h12), A.root(a, v, two, G.At.last(), 0, fine, f, {==}, h13))))))
 
 # What Boots says but for the Road and the memory: v is the view of the first lane, and cs all buffers
 def Side(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers) -> Data:
@@ -1389,10 +1389,19 @@ def does.again(q: Nat, +bs: Mm.Buffers, +o: B.Says, +xs: Md.Bytes(), +x: Maybe<&
 # The law
 # -------
 
+# the state in the words of lanes_boots.bend
+def boots.to(+k: Nat, +o: B.Says, +dr: B.Driver, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Body(True{}, k, o, dr, g, s, r, e, w, xs, Mm.Buffers.settle(bs))) -> B.Boots(True{}, k, dr, o, N.Turn{g, q, s, r, e, w}, xs, bs):
+  (a, b) = h
+  (a, A.rest.to(N.Turn{g, q, s, r, e, w}, g, r, e, w, Mm.Buffers.settle(bs), b))
+
+def boots.of(+k: Nat, +o: B.Says, +dr: B.Driver, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: B.Boots(False{}, k, dr, o, N.Turn{g, q, s, r, e, w}, xs, bs)) -> Body(False{}, k, o, dr, g, s, r, e, w, xs, Mm.Buffers.settle(bs)):
+  (a, b) = h
+  (a, A.rest.of(N.Turn{g, q, s, r, e, w}, g, r, e, w, Mm.Buffers.settle(bs), b))
+
 def keeps.of(h: B.Served.to, +k: Nat, +dr: B.Driver, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, a: Answer(k, dr, g, s, r, e, w, Plain(h))) -> B.Host.keeps(Again(h, n), k, dr, N.Turn{g, q, s, r, e, w}):
   match h a:
     case B.Served.on{+o, +xs, +bs} Tuple{+j, Tuple{l, b}}:
-      (j, (l, (%Se.with_control(bs, 2, U32.from_nat(n)) : Body(True{}, j, o, dr, g, s, r, e, w, xs, _); fresh(j, o, dr, g, s, r, e, w, xs, Mm.Buffers.settle(bs), U32.from_nat(n), b))))
+      (j, (l, boots.to(j, o, dr, g, q, s, r, e, w, xs, Sv.Spirv.with_control(bs, 2, U32.from_nat(n)), (%Se.with_control(bs, 2, U32.from_nat(n)) : Body(True{}, j, o, dr, g, s, r, e, w, xs, _); fresh(j, o, dr, g, s, r, e, w, xs, Mm.Buffers.settle(bs), U32.from_nat(n), b)))))
     case B.Served.end{} _:
       Unit{}
     case B.Served.bad{} no:
@@ -1408,7 +1417,7 @@ def host.of(t: N.Turn, +k: Nat, +dr: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs:
   B.Host.fits(B.Status(bs), o, dr, B.Host.said(bs)) & B.Host.keeps(B.Host.does(B.Status(bs), bs, o, xs, x, B.Driver.most(dr), n), k, dr, t):
   match t h:
     case N.Turn{+g, +q, +s, +r, +e, +w} b:
-      keeps(k, dr, g, q, s, r, e, w, o, xs, bs, x, B.Driver.most(dr), n, (%status.plain(bs) : Done(k, dr, g, s, r, e, w, _, o, xs, Mm.Buffers.settle(bs), x, B.Driver.most(dr)); settled(k, dr, g, s, r, e, w, o, xs, Mm.Buffers.settle(bs), x, B.Driver.most(dr), hm, {==}, gv, b)))
+      keeps(k, dr, g, q, s, r, e, w, o, xs, bs, x, B.Driver.most(dr), n, (%status.plain(bs) : Done(k, dr, g, s, r, e, w, _, o, xs, Mm.Buffers.settle(bs), x, B.Driver.most(dr)); settled(k, dr, g, s, r, e, w, o, xs, Mm.Buffers.settle(bs), x, B.Driver.most(dr), hm, {==}, gv, boots.of(k, o, dr, g, q, s, r, e, w, xs, bs, b))))
 
 # LAW: an answer of the host keeps the state between the last call of a turn and the first call of the next one
 def host() -> B.Host.law():

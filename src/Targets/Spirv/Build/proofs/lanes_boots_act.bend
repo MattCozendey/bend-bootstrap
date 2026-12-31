@@ -173,26 +173,26 @@ def None.cells() -> S.Cells:
 
 # what N.Lane.has says of a lane without work: it has nothing to say, it waits for nothing, and it did not use its piece in this epoch
 def Rests(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
-  Gc.And(S.Link.is(v, two, G.At.echo(), 0), Gc.And(S.Link.is(v, two, 17, 0), Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), {U32.is_eq(x, U32.inc(e)) == False{} : Bool})>))
+  Gc.And(S.Link.is(v, two, G.At.echo(), 0), Gc.And(S.Link.is(v, two, 17, 0), Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), S.Yes(U32.is_lt(x, U32.inc(e))))>))
 
-def rests.echo(+v: Mm.Buffers, +two: Nat, h: N.Echo.now(two, v, Nil{}, Nil{}, Nil{}, Nil{})) -> S.Link.is(v, two, G.At.echo(), 0):
+def rests.echo(+t: N.Turn, +o: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, h: N.Echo.now(t, o, two, v, bs, Nil{}, Nil{}, Nil{})) -> S.Link.is(v, two, G.At.echo(), 0):
   match h:
     case Inl{z}:
       z
     case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{_, Tuple{_, Tuple{_, Tuple{no, _}}}}}}}}:
       Empty.absurd(S.Link.is(v, two, G.At.echo(), 0), no)
 
-def rests.free(+v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, +o: Nat, +l: Nat, h: Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(Nil{}), l)), N.Lane.free(two, o, l, v, bs, Nil{}, Nil{}, Nil{}))) -> S.Link.is(v, two, 17, 0):
+def rests.free(+v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, +l: Nat, h: Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(Nil{}), l)), N.Lane.free(two, v, bs, Nil{}, Nil{}, Nil{}))) -> S.Link.is(v, two, 17, 0):
   match h:
     case Inl{no}:
       K.ff(S.Link.is(v, two, 17, 0), no)
     case Inr{Inl{z}}:
       z
-    case Inr{Inr{Tuple{_, Tuple{_, Tuple{+id, Tuple{+k, Tuple{_, Tuple{_, Tuple{no, _}}}}}}}}}:
+    case Inr{Inr{Tuple{_, Tuple{+id, Tuple{+k, Tuple{_, Tuple{_, Tuple{no, _}}}}}}}}:
       Empty.absurd(S.Link.is(v, two, 17, 0), no)
 
 def Made(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
-  Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), {U32.is_eq(x, U32.inc(e)) == False{} : Bool})>
+  Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), S.Yes(U32.is_lt(x, U32.inc(e))))>
 
 def rests.piece(+g: N.Prog, +e: U32, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +b: Bool, h: N.Piece.now(g, e, l, None.cells(), bs, v, 0, 0, 0, b)) -> Made(v, N.Prog.two(g), e):
   match h:
@@ -201,11 +201,11 @@ def rests.piece(+g: N.Prog, +e: U32, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +
     case Inr{Tuple{m, _}}:
       m
 
-def rests.of(+g: N.Prog, +e: U32, +o: Nat, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, h: N.Lane.has(g, e, o, Nil{}, Nil{}, None.cells(), bs, v, 0, 0, 0, l)) -> Rests(v, N.Prog.two(g), e):
+def rests.of(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, h: N.Lane.has(t, g, e, o, Nil{}, Nil{}, None.cells(), bs, v, 0, 0, 0, l)) -> Rests(v, N.Prog.two(g), e):
   (a, (b, c)) = h
-  (rests.echo(v, N.Prog.two(g), a), (rests.free(v, bs, N.Prog.two(g), o, 1n+l, b), rests.piece(g, e, l, bs, v, False{}, c)))
+  (rests.echo(t, o, v, bs, N.Prog.two(g), a), (rests.free(v, bs, N.Prog.two(g), 1n+l, b), rests.piece(g, e, l, bs, v, False{}, c)))
 
-def rests.to(+g: N.Prog, +e: U32, +o: Nat, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, h: Rests(v, N.Prog.two(g), e)) -> N.Lane.has(g, e, o, Nil{}, Nil{}, None.cells(), bs, v, 0, 0, 0, l):
+def rests.to(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, h: Rests(v, N.Prog.two(g), e)) -> N.Lane.has(t, g, e, o, Nil{}, Nil{}, None.cells(), bs, v, 0, 0, 0, l):
   (a, (b, c)) = h
   (Inl{a}, (Inr{Inl{b}}, Inr{(c, ({==}, Inl{K.le.of_zero(l)}))}))
 
@@ -215,25 +215,25 @@ def Quiet(k: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers) -> Data:
     case 0n:
       Unit
     case 1n++l:
-      Gc.And(Sigma<&2, &2, Mm.Buffers, v => Gc.And(S.View.of(bs, 1n+l, two, v), Gc.Alt(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e))))>, Quiet(l, two, e, bs))
+      Gc.And(Sigma<&2, &2, Mm.Buffers, v => Gc.And(S.View.of(bs, 1n+l, two, v), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Made(v, two, e)), Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e))))>, Quiet(l, two, e, bs))
 
-def quiet.of(k: Nat, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, h: N.Lanes.now(k, g, e, o, Nil{}, Nil{}, None.cells(), bs, 0, 0, 0)) -> Quiet(k, N.Prog.two(g), e, bs):
+def quiet.of(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, h: N.Lanes.now(k, t, g, e, o, Nil{}, Nil{}, None.cells(), bs, 0, 0, 0)) -> Quiet(k, N.Prog.two(g), e, bs):
   match k h:
     case 0n _:
       Unit{}
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{old}}}, rest}:
-      ((v, (w, Inl{old})), quiet.of(l, g, e, o, bs, rest))
+      ((v, (w, Inl{old})), quiet.of(l, t, g, e, o, bs, rest))
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inr{Tuple{+z, has}}}}, rest}:
-      ((v, (w, Inr{(z, rests.of(g, e, o, l, bs, v, has))})), quiet.of(l, g, e, o, bs, rest))
+      ((v, (w, Inr{(z, rests.of(t, g, e, o, l, bs, v, has))})), quiet.of(l, t, g, e, o, bs, rest))
 
-def quiet.to(k: Nat, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, h: Quiet(k, N.Prog.two(g), e, bs)) -> N.Lanes.now(k, g, e, o, Nil{}, Nil{}, None.cells(), bs, 0, 0, 0):
+def quiet.to(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, h: Quiet(k, N.Prog.two(g), e, bs)) -> N.Lanes.now(k, t, g, e, o, Nil{}, Nil{}, None.cells(), bs, 0, 0, 0):
   match k h:
     case 0n _:
       Unit{}
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{old}}}, rest}:
-      ((v, (w, Inl{old})), quiet.to(l, g, e, o, bs, rest))
+      ((v, (w, Inl{old})), quiet.to(l, t, g, e, o, bs, rest))
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inr{Tuple{+z, has}}}}, rest}:
-      ((v, (w, Inr{(z, rests.to(g, e, o, l, bs, v, has))})), quiet.to(l, g, e, o, bs, rest))
+      ((v, (w, Inr{(z, rests.to(t, g, e, o, l, bs, v, has))})), quiet.to(l, t, g, e, o, bs, rest))
 
 def made.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u), h: Made(v, two, e)) -> Made(u, two, e):
   (+x, (m, n)) = h
@@ -244,12 +244,12 @@ def rests.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u)
   (link.at(v, u, two, G.At.echo(), 0, a, p), (link.at(v, u, two, 17, 0, a, q), made.at(v, u, two, e, a, r)))
 
 def Ages(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
-  Gc.Alt(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e)))
+  Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Made(v, two, e)), Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e)))
 
 def ages.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u), h: Ages(v, two, e)) -> Ages(u, two, e):
   match h:
-    case Inl{Tuple{+x, Tuple{m, n}}}:
-      Inl{(x, (link.at(v, u, two, G.At.epoch(), x, a, m), n))}
+    case Inl{Tuple{Tuple{+x, Tuple{m, n}}, d}}:
+      Inl{((x, (link.at(v, u, two, G.At.epoch(), x, a, m), n)), made.at(v, u, two, e, a, d))}
     case Inr{Tuple{m, r}}:
       Inr{(link.at(v, u, two, G.At.epoch(), e, a, m), rests.at(v, u, two, e, a, r))}
 
@@ -446,10 +446,22 @@ def firsts(+a: Act, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +w: Nat, +fine
 # -------------------
 
 def Rest(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers) -> Data:
-  Gc.And(B.Others(g, r, e, w, bs), Gc.And(N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), r, w, w)))
+  Gc.And(Gc.And(Gc.And(Fits(N.Prog.two(g)), Gc.Le(w, N.Lanes.most())), Gc.And(Quiet(63n, N.Prog.two(g), e, bs), N.Boards.quiet(w, bs, N.Prog.two(g), r, e))), Gc.And(N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), r, w, w)))
+
+# the same in the words of Boots, for any turn t
+def Told(+t: N.Turn, +g: N.Prog, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers) -> Data:
+  Gc.And(B.Others(t, g, r, e, w, bs), Gc.And(N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), r, w, w)))
+
+def rest.of(+t: N.Turn, +g: N.Prog, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, h: Told(t, g, r, e, w, bs)) -> Rest(g, r, e, w, bs):
+  ((a, (ls, b)), c) = h
+  ((a, (quiet.of(63n, t, g, e, w, bs, ls), b)), c)
+
+def rest.to(+t: N.Turn, +g: N.Prog, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, h: Rest(g, r, e, w, bs)) -> Told(t, g, r, e, w, bs):
+  ((a, (ls, b)), c) = h
+  ((a, (quiet.to(63n, t, g, e, w, bs, ls), b)), c)
 
 # LEMMA: an act keeps all that Boots says of the other lanes
 def rest(+a: Act, +g: N.Prog, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, +fine: Act.fine(a, bs), h: Rest(g, r, e, w, bs)) -> Rest(g, r, e, w, Act.do(a, bs)):
   (((+f, +hw), (ls, b)), (fs, (+lt, ks))) = h
   +two = N.Prog.two(g)
-  (((f, hw), (quiet.to(63n, g, e, w, Act.do(a, bs), quiet(63n, a, bs, two, e, fine, f, {==}, quiet.of(63n, g, e, w, bs, ls))), boards(w, a, bs, two, r, e, fine, f, lt, hw, b))), (firsts(a, bs, two, r, e, w, fine, f, lt, fs), banks(a, bs, two, r, w, w, fine, f, (lt, ks))))
+  (((f, hw), (quiet(63n, a, bs, two, e, fine, f, {==}, ls), boards(w, a, bs, two, r, e, fine, f, lt, hw, b))), (firsts(a, bs, two, r, e, w, fine, f, lt, fs), banks(a, bs, two, r, w, w, fine, f, (lt, ks))))
