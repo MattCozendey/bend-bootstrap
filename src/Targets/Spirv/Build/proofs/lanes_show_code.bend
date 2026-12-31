@@ -75,22 +75,43 @@ def tight(+c: Kn.At, +e: Sh.Exp, +a: U32, +lm: U32, +nb: U32, hl: Kn.Reads(c, 0,
   Kn.op(c, Sh.Bin.lt{}, G.Reg(50), Ma.Add(e, Ma.Shr(G.Nursery.bytes(), 2)), lm, U32.add(a, O.Right(nb, 2n)), Me.Bit(Tight(lm, a, nb)), reg(c, 50, lm, hl),
     Kn.op(c, Sh.Bin.add{}, e, Ma.Shr(G.Nursery.bytes(), 2), a, O.Right(nb, 2n), U32.add(a, O.Right(nb, 2n)), ha, Kn.op(c, Sh.Bin.shr{}, G.Nursery.bytes(), G.K(2), nb, 2, O.Right(nb, 2n), hb, const(c, 2), {==}), {==}), {==})
 
-# the memory has room for another nursery at o. en: where the memory of the lane ends; al: how many pages there are
+# the memory has room for another nursery at o. en: where the memory of the lane ends; al: how many pages there are. For the first lane this is asked of the pages nd that a stop needed as the dispatch began, and of
+# the memory of now
 def Fits(+me: U32, +o: U32, +en: U32, +nd: U32, +al: U32, +nb: U32) -> Bool:
-  Bool.pick(Bool, U32.is_ne(me, 0), U32.is_lt(U32.add(o, O.Left(nb, 1n)), en), U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al))
+  Bool.pick(Bool, U32.is_ne(me, 0), U32.is_lt(U32.add(o, O.Left(nb, 1n)), en), Bool.and(U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al), U32.is_lt(U32.add(O.Right(o, 16n), O.Right(nb, 15n)), al)))
 
-def fits(+c: Kn.At, +me: U32, +rel: U32, +cl: U32, +nd: U32, +sh: U32, +o: U32, +en: U32, +al: U32, +nb: U32, +h: Links(c, me, rel, cl, nd, sh), +hb: Kn.Ev(c, G.Nursery.bytes(), nb), ho: Kn.Reads(c, 0, 24, o), he: Kn.Reads(c, 0, 28, en), ha: Kn.Reads(c, 0, 34, al)) ->
+def and.bits(a: Bool, b: Bool) -> {Me.Bin.eval(Sh.Bin.and{}, Me.Bit(a), Me.Bit(b)) == Some{Me.Bit(Bool.and(a, b))} : Maybe<&2, U32>}:
+  match a b:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+
+# a number of pages and that of a nursery twice are less than all
+def pages(+c: Kn.At, +e: Sh.Exp, +x: U32, +nb: U32, +al: U32, he: Kn.Ev(c, e, x), hb: Kn.Ev(c, G.Nursery.bytes(), nb), ha: Kn.Reads(c, 0, 34, al)) -> Kn.Ev(c, Ma.Lt(Ma.Add(e, Ma.Shr(G.Nursery.bytes(), 15)), G.Reg(G.Pages.all())), Me.Bit(U32.is_lt(U32.add(x, O.Right(nb, 15n)), al))):
+  +y = O.Right(nb, 15n)
+  Kn.op(c, Sh.Bin.lt{}, Ma.Add(e, Ma.Shr(G.Nursery.bytes(), 15)), G.Reg(G.Pages.all()), U32.add(x, y), al, Me.Bit(U32.is_lt(U32.add(x, y), al)), Kn.op(c, Sh.Bin.add{}, e, Ma.Shr(G.Nursery.bytes(), 15), x, y, U32.add(x, y), he, Kn.op(c, Sh.Bin.shr{}, G.Nursery.bytes(), G.K(15), nb, 15, y, hb, const(c, 15), {==}), {==}),
+    reg(c, 34, al, ha), {==})
+
+def fits(+c: Kn.At, +me: U32, +rel: U32, +cl: U32, +nd: U32, +sh: U32, +o: U32, +en: U32, +al: U32, +nb: U32, +h: Links(c, me, rel, cl, nd, sh), +hb: Kn.Ev(c, G.Nursery.bytes(), nb), +ho: Kn.Reads(c, 0, 24, o), he: Kn.Reads(c, 0, 28, en), +ha: Kn.Reads(c, 0, 34, al)) ->
   Kn.Ev(c, G.Nursery.fits(), Me.Bit(Fits(me, o, en, nd, al, nb))):
   (em, (er, (_, (hn, _)))) = h
   +a = U32.is_lt(U32.add(o, O.Left(nb, 1n)), en)
-  +b = U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al)
+  +x = U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al)
+  +y = U32.is_lt(U32.add(O.Right(o, 16n), O.Right(nb, 15n)), al)
+  +b = Bool.and(x, y)
+  +n1 = Ma.Lt(Ma.Add(G.M(G.K(G.At.need())), Ma.Shr(G.Nursery.bytes(), 15)), G.Reg(G.Pages.all()))
+  +n2 = Ma.Lt(Ma.Add(Ma.Shr(G.Reg(24), 16), Ma.Shr(G.Nursery.bytes(), 15)), G.Reg(G.Pages.all()))
   %Kn.pick.bit(U32.is_ne(me, 0), a, b) : Kn.Ev(c, G.Nursery.fits(), _)
-  Kn.pick(c, G.V(G.Me()), Ma.Lt(Ma.Add(G.Reg(24), Ma.Shl(G.Nursery.bytes(), 1)), G.Reg(28)), Ma.Lt(Ma.Add(G.M(G.K(G.At.need())), Ma.Shr(G.Nursery.bytes(), 15)), G.Reg(G.Pages.all())), me, Me.Bit(a), Me.Bit(b), em,
+  Kn.pick(c, G.V(G.Me()), Ma.Lt(Ma.Add(G.Reg(24), Ma.Shl(G.Nursery.bytes(), 1)), G.Reg(28)), Ma.And(n1, n2), me, Me.Bit(a), Me.Bit(b), em,
     Kn.op(c, Sh.Bin.lt{}, Ma.Add(G.Reg(24), Ma.Shl(G.Nursery.bytes(), 1)), G.Reg(28), U32.add(o, O.Left(nb, 1n)), en, Me.Bit(a),
       Kn.op(c, Sh.Bin.add{}, G.Reg(24), Ma.Shl(G.Nursery.bytes(), 1), o, O.Left(nb, 1n), U32.add(o, O.Left(nb, 1n)), reg(c, 24, o, ho), Kn.op(c, Sh.Bin.shl{}, G.Nursery.bytes(), G.K(1), nb, 1, O.Left(nb, 1n), hb, const(c, 1), {==}), {==}), reg(c, 28, en, he), {==}),
-    Kn.op(c, Sh.Bin.lt{}, Ma.Add(G.M(G.K(G.At.need())), Ma.Shr(G.Nursery.bytes(), 15)), G.Reg(G.Pages.all()), U32.add(nd, O.Right(nb, 15n)), al, Me.Bit(b),
-      Kn.op(c, Sh.Bin.add{}, G.M(G.K(G.At.need())), Ma.Shr(G.Nursery.bytes(), 15), nd, O.Right(nb, 15n), U32.add(nd, O.Right(nb, 15n)), link(c, rel, G.At.need(), nd, er, hn, const(c, G.At.need())), Kn.op(c, Sh.Bin.shr{}, G.Nursery.bytes(), G.K(15), nb, 15, O.Right(nb, 15n), hb, const(c, 15), {==}), {==}),
-      reg(c, 34, al, ha), {==}))
+    Kn.op(c, Sh.Bin.and{}, n1, n2, Me.Bit(x), Me.Bit(y), Me.Bit(b), pages(c, G.M(G.K(G.At.need())), nd, nb, al, link(c, rel, G.At.need(), nd, er, hn, const(c, G.At.need())), hb, ha),
+      pages(c, Ma.Shr(G.Reg(24), 16), O.Right(o, 16n), nb, al, Kn.op(c, Sh.Bin.shr{}, G.Reg(24), G.K(16), o, 16, O.Right(o, 16n), reg(c, 24, o, ho), const(c, 16), {==}), hb, ha), and.bits(x, y)))
 
 # The places that are written
 # ---------------------------
