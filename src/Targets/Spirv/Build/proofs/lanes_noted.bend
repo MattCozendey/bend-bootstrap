@@ -11,6 +11,8 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/areas.bend as Ar
+import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/slice_view.bend as Sv
 import ../../Link/proofs/frames.bend as Fm
@@ -118,3 +120,28 @@ def read(+y: Rt.Layout, cs: S.Cells, +bs: Mm.Buffers, +id: Nat, +n: Nat, +i: Nat
   match cs h sp:
     case S.Cells{+m, +shown, +notes, +ss} +h +sp:
       read.of(y, m, shown, notes, ss, bs, id, n, i, h, sp, hi, pages(bs, w))
+
+# where a record is, from its pointer
+def fits8(+id: Nat, +n: Nat, +q: Nat, +lt: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, +le: Gc.Le(Nat.add(n, id), Mn.W(q)), +n1: Li.Le(1n, n)) -> Mn.Fits(Mn.T(3n, id)):
+  +b = {before(id, n, 0n, q, le, K.le.trans(1n, n, Nat.double(n), n1, Ar.le.double(n))) : Li.Le(1n+Nat.add(Nat.double(id), 0n), T14(q))}
+  +c = {(%K.add.zero(Nat.double(id)) : Li.Le(1n+_, T14(q)); b) : Li.Le(1n+Nat.double(id), T14(q))}
+  +g = {Nu.fits.le(Nm.n30(), Nat.double(id), T14(q), K.le.trans(Nat.double(id), 1n+Nat.double(id), T14(q), K.le.right(1n, Nat.double(id)), c), f30(q, lt)) : {Nu.fits(Nm.n30(), Nat.double(id)) == True{} : Bool}}
+  %Mn.twice.up(2n, 1n, id) : Mn.Fits(_)
+  Dou.fits.times2(2n, Nm.n30(), Nat.double(id), g)
+
+def rec(+id: Nat, +h: Mn.Fits(Mn.T(3n, id))) -> {O.Right(S.Bytes(id), 2n) == Ls.At(id) : U32}:
+  %Equal.sym(U32, S.Bytes(id), Gr.U(Mn.T(3n, id)), Mn.bytes(id)) : {O.Right(_, 2n) == Ls.At(id) : U32}
+  %Equal.sym(U32, Ls.At(id), Gr.U(Nat.double(id)), Ls.at.u(id)) : {O.Right(Gr.U(Mn.T(3n, id)), 2n) == _ : U32}
+  Equal.trans(U32, O.Right(Gr.U(Mn.T(3n, id)), 2n), Gr.U(Q.halved(2n, Mn.T(3n, id))), Gr.U(Nat.double(id)), Mn.right(2n, Mn.T(3n, id), h),
+    Equal.cong(Nat, U32, x => Gr.U(x), Q.halved(2n, Mn.T(3n, id)), Nat.double(id), Ar.half.twice(Nat.double(id))))
+
+def record.of(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +bs: Mm.Buffers, +id: Nat, +n: Nat, +h: N.Cells.real(y, bs, S.Cells{m, shown, notes, ss}), +sp: Gc.Spots.has(notes, id, n), +n1: Li.Le(1n, n), p: Hp.Ex(Nat, q => Sized(bs, q))) -> {O.Right(S.Bytes(id), 2n) == Ls.At(id) : U32}:
+  match p:
+    case Tuple{+q, Tuple{+e, +lt}}:
+      rec(id, fits8(id, n, q, lt, one(notes, id, n, 0n, Mn.W(q), sp, ends(y, m, shown, notes, ss, bs, q, (e, lt), h)), n1))
+
+# LEMMA. Through its pointer
+def record(+y: Rt.Layout, cs: S.Cells, +bs: Mm.Buffers, +id: Nat, +n: Nat, +h: N.Cells.real(y, bs, cs), +w: M.Whole(bs, 1), +sp: Gc.Spots.has(N.Cells.notes(cs), id, n), +n1: Li.Le(1n, n)) -> {O.Right(S.Bytes(id), 2n) == Ls.At(id) : U32}:
+  match cs h sp:
+    case S.Cells{+m, +shown, +notes, +ss} +h +sp:
+      record.of(y, m, shown, notes, ss, bs, id, n, h, sp, n1, pages(bs, w))
