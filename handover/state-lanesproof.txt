@@ -1,0 +1,8 @@
+Track lanesproof: the first two lemmas of the proof of the GPU lanes. The track stop (session_01S71dGkyjgTTWQmzQwwwE6F, branch wip/stop) wrote the program and writes now the invariant and the list of all lemmas; you begin with the two that need neither. The owner keeps the lanes in this PR.
+Read the head of src/Targets/Spirv/Machine/group.bend (the text of the design) and src/Targets/Spirv/Build/group.bend whole. handover/state-old.txt has the notes of stop, newest first.
+TASKS, in this order:
+ 1. Blocks.hoist (Build/group.bend): a frame that a block pushes first, without the value that it waits for, is pushed before the rest of the block. Statement: for each block and each state, the block and the hoisted block come to the same call with the same values, the same stack and the same memory up to the place of new cells (say exactly what differs), with at most a stated number of steps more; and a block that hoist does not change stays the same term. It must hold for every program that the builder can give, not only for the ones of the gate.
+ 2. Bulk (Machine/group.bend): Rt.scan and Rt.slide as some words in a turn, by the mark 128 on an Op.go as their first instruction. Statement: Bulk leaves memory and registers as the two functions Rt.scan and Rt.slide do, for every number of words, also 0 and the last word of a page.
+ 3. Then the lemmas that stop marks as FREE, one at a time: ask stop which one.
+ Statement first for each, pushed, a few lines to me and to stop. If hoist or Bulk is wrong for some program, that is the most important report; do not change the code of the lanes yourself, tell stop.
+ The lanes are not used by the product yet; no law of today changes.
