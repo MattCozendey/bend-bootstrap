@@ -34,6 +34,9 @@ import ../../../Targets/shared/parts.bend as Pt
 import ./told.bend as Tt
 import ./turn_next.bend as Ne
 import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/Wasm/tuning.bend as Tune
+import ./facts.bend as Fa
+import ./prog_names.bend as Pn
 
 # Hidden functions
 # ----------------
@@ -126,36 +129,36 @@ def odd(es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +os: List<&2, Nt.Home>
 # The same program
 # ----------------
 
-def linked.is(ts: Tn.Turns(), +rt: Ob.Obj) -> {Tt.Linked(ts, rt) == Tn.Turns.linked(ts) : Lk.Linked}:
+def linked.is(ts: Tn.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj) -> {Tt.Linked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, ts, rt) == Tn.Turns.linked(ts) : Lk.Linked}:
   match ts:
     case Nil{}:
       {==}
     case Con{Tu.Turn{+r, +es, +us, +os}, +rest}:
-      Equal.cong(Lk.Linked, Lk.Linked, l => Lk.Step.linked(Lk.Linked.step(l, r, es)), Tt.Linked(rest, rt), Tn.Turns.linked(rest), linked.is(rest, rt))
+      Equal.cong(Lk.Linked, Lk.Linked, l => Lk.Step.linked(Lk.Linked.step(l, r, es)), Tt.Linked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, rest, rt), Tn.Turns.linked(rest), linked.is(rest, rt))
 
-def fits.is(t: Tn.Turn(), +us: Tn.Turns(), +rt: Ob.Obj) -> {Tu.Out.fits(Lk.Linked, Lk.Patch, Tt.Out(t, us, rt)) == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}:
+def fits.is(t: Tn.Turn(Ob.Obj, Ob.Obj), +us: Tn.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj) -> {Tu.Out.fits(Lk.Linked, Lk.Patch, Tt.Out(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, t, us, rt)) == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}:
   match t:
     case Tu.Turn{+r, +es, +ws, +os}:
-      Equal.cong(Lk.Linked, Bool, l => Lk.Linked.fits(Lk.Step.linked(Lk.Linked.step(l, r, es))), Tt.Linked(us, rt), Tn.Turns.linked(us), linked.is(us, rt))
+      Equal.cong(Lk.Linked, Bool, l => Lk.Linked.fits(Lk.Step.linked(Lk.Linked.step(l, r, es))), Tt.Linked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, us, rt), Tn.Turns.linked(us), linked.is(us, rt))
 
-def patches.is(t: Tn.Turn(), +us: Tn.Turns(), +rt: Ob.Obj) -> {Tu.Out.patches(Lk.Linked, Lk.Patch, Tt.Out(t, us, rt)) == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>}:
+def patches.is(t: Tn.Turn(Ob.Obj, Ob.Obj), +us: Tn.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj) -> {Tu.Out.patches(Lk.Linked, Lk.Patch, Tt.Out(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, t, us, rt)) == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>}:
   match t:
     case Tu.Turn{+r, +es, +ws, +os}:
-      Equal.cong(Lk.Linked, List<&2, Lk.Patch>, l => Tn.Step.patches(Lk.Linked.step(l, r, es), ws, En.Edits.odd(es, os)), Tt.Linked(us, rt), Tn.Turns.linked(us), linked.is(us, rt))
+      Equal.cong(Lk.Linked, List<&2, Lk.Patch>, l => Tn.Step.patches(Lk.Linked.step(l, r, es), ws, En.Edits.odd(es, os)), Tt.Linked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, us, rt), Tn.Turns.linked(us), linked.is(us, rt))
 
 # Homes that name hidden functions
 # --------------------------------
 
 # after the turns ts, each home that names one is among those to look at again
-def odd.all(ts: Tn.Turns(), +rt: Ob.Obj, told: Tt.Told(ts, rt)) -> Tn.Odd(Tn.Turns.homes(ts), Tt.Odd(ts, rt)):
+def odd.all(ts: Tn.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj, told: Tt.Told(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Bui.Obj.homes, ~En.Link.none, ~En.Link.step, ts, rt)) -> Tn.Odd(Tn.Turns.homes(Ob.Obj, Ob.Obj, ts), Tt.Odd(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, ts, rt)):
   match ts:
     case Nil{}:
       Unit{}
     case Con{Tu.Turn{+r, +es, +ws, +os}, +rest}:
       (eo, (_, more)) = told
-      odd(es, Tn.Turns.homes(rest), os, (%Equal.sym(List<&2, Nt.Home>, os, Tt.Odd(rest, rt), eo) : Tn.Odd(Tn.Turns.homes(rest), _); odd.all(rest, rt, more)))
+      odd(es, Tn.Turns.homes(Ob.Obj, Ob.Obj, rest), os, (%Equal.sym(List<&2, Nt.Home>, os, Tt.Odd(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, rest, rt), eo) : Tn.Odd(Tn.Turns.homes(Ob.Obj, Ob.Obj, rest), _); odd.all(rest, rt, more)))
 
-def odd.of(t: Tn.Turn(), +us: Tn.Turns(), +rt: Ob.Obj, o: Tn.Odd(Tn.Turns.homes(Con{t, us}), Tt.Odd(Con{t, us}, rt))) -> Tn.Odd(Tn.Turns.homes(Con{t, us}), Tn.Turn.odd(t)):
+def odd.of(t: Tn.Turn(Ob.Obj, Ob.Obj), +us: Tn.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj, o: Tn.Odd(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, us}), Tt.Odd(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, Con{t, us}, rt))) -> Tn.Odd(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, us}), Tn.Turn.odd(t)):
   match t:
     case Tu.Turn{+r, +es, +ws, +os}:
       o
@@ -163,19 +166,19 @@ def odd.of(t: Tn.Turn(), +us: Tn.Turns(), +rt: Ob.Obj, o: Tn.Odd(Tn.Turns.homes(
 # Turns that are right
 # --------------------
 
-def chosen(+t: Tn.Turn(), us: Tn.Turns(), k: Tt.Known(t, us), o: Tn.Odd(Tn.Turns.homes(Con{t, us}), Tn.Turn.odd(t))) -> Tn.Chosen(t, us):
+def chosen(+t: Tn.Turn(Ob.Obj, Ob.Obj), us: Tn.Turns(Ob.Obj, Ob.Obj), k: Tt.Known(~Ob.Obj, ~Ob.Obj, ~Bui.Obj.homes, t, us), o: Tn.Odd(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, us}), Tn.Turn.odd(t))) -> Tn.Chosen(t, us):
   match us:
     case Nil{}:
       Unit{}
     case Con{u, rest}:
       (k, o)
 
-def told.chosen(+t: Tn.Turn(), +us: Tn.Turns(), +rt: Ob.Obj, +told: Tt.Told(Con{t, us}, rt)) -> Tn.Chosen(t, us):
+def told.chosen(+t: Tn.Turn(Ob.Obj, Ob.Obj), +us: Tn.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj, +told: Tt.Told(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Bui.Obj.homes, ~En.Link.none, ~En.Link.step, Con{t, us}, rt)) -> Tn.Chosen(t, us):
   (_, (k, _)) = told
   chosen(t, us, k, odd.of(t, us, rt, odd.all(Con{t, us}, rt, told)))
 
 # FACT: turns that are right for the engine are right for this linker
-def right.is(ts: Tn.Turns(), +rt: Ob.Obj, r: Tt.Right(ts, rt), +told: Tt.Told(ts, rt)) -> Tn.Right(ts):
+def right.is(ts: Tn.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj, r: Tt.Right(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Lk.Runtime.with, ~En.Link.none, ~En.Link.step, ts, rt), +told: Tt.Told(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Bui.Obj.homes, ~En.Link.none, ~En.Link.step, ts, rt)) -> Tn.Right(ts):
   match ts:
     case Nil{}:
       Unit{}
@@ -184,11 +187,11 @@ def right.is(ts: Tn.Turns(), +rt: Ob.Obj, r: Tt.Right(ts, rt), +told: Tt.Told(ts
       (_, (_, told2)) = told
       (fair, ((%fits.is(t, us, rt) : {_ == True{} : Bool}; fits), (told.chosen(t, us, rt, told), right.is(us, rt, more, told2))))
 
-def asked.fair(-t: Tn.Turn(), -us: Tn.Turns(), -rt: Ob.Obj, a: Tt.Asked(t, us, rt)) -> Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(us)):
+def asked.fair(-t: Tn.Turn(Ob.Obj, Ob.Obj), -us: Tn.Turns(Ob.Obj, Ob.Obj), -rt: Ob.Obj, a: Tt.Asked(~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Lk.Runtime.with, t, us, rt)) -> Tu.Fair(Ob.Obj, Tn.Turn.edits(Ob.Obj, Ob.Obj, t), Tn.Turns.homes(Ob.Obj, Ob.Obj, us)):
   (fair, _) = a
   fair
 
-def told.rest(-t: Tn.Turn(), -us: Tn.Turns(), -rt: Ob.Obj, told: Tt.Told(Con{t, us}, rt)) -> Tt.Told(us, rt):
+def told.rest(-t: Tn.Turn(Ob.Obj, Ob.Obj), -us: Tn.Turns(Ob.Obj, Ob.Obj), -rt: Ob.Obj, told: Tt.Told(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Bui.Obj.homes, ~En.Link.none, ~En.Link.step, Con{t, us}, rt)) -> Tt.Told(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Bui.Obj.homes, ~En.Link.none, ~En.Link.step, us, rt):
   (_, (_, more)) = told
   more
 
@@ -197,26 +200,23 @@ def told.rest(-t: Tn.Turn(), -us: Tn.Turns(), -rt: Ob.Obj, told: Tt.Told(Con{t, 
 
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
-def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn(), +us: Tn.Turns()) -> Data:
-  K.P2({st == En.Engine.with(Op.run(g, n), la) : En.Engine}, K.P2({Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, K.P2(La.After(us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>},
-    K.P2({ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, K.P2(Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(us)), K.P2(Tn.Chosen(t, us), K.P2(Tn.Right(us),
-      K.P2({Tn.Turn.runtime(t) == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : G.Reg(Ob.Obj)},
-        K.P2(La.Asked(n, h, ds, g), La.Unless(Bool.not(ok), La.Kept(n, Con{Op.Op.last{False{}, la}, g}, Con{t, us})))))))))))))
+def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(Ob.Obj, Ob.Obj), +g: Op.Ops(Ob.Obj, Lk.Linked), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn(Ob.Obj, Ob.Obj), +us: Tn.Turns(Ob.Obj, Ob.Obj)) -> Data:
+  K.P2({st == En.Engine.with(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, g, n), la) : En.Engine}, K.P2({Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, K.P2(La.After(Ob.Obj, Ob.Obj, us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>}, K.P2({ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, K.P2(Tu.Fair(Ob.Obj, Tn.Turn.edits(Ob.Obj, Ob.Obj, t), Tn.Turns.homes(Ob.Obj, Ob.Obj, us)), K.P2(Tn.Chosen(t, us), K.P2(Tn.Right(us), K.P2({Tn.Turn.runtime(Ob.Obj, Ob.Obj, t) == La.Start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, us}) == La.Fresh.homes(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : G.Reg(Ob.Obj)}, K.P2(La.Asked(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, n, h, ds, g), La.Unless(Bool.not(ok), La.Kept(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~En.Link.step, n, Con{Op.Op.last{False{}, la}, g}, Con{t, us})))))))))))))
 
-def Ends(c: La.Tried(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
+def Ends(c: La.Tried(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(Ob.Obj, Ob.Obj)) -> Data:
   match c:
     case Co.Compiled{+qs, +st, +ok}:
-      Sigma<&2, &2, Op.Ops(Ob.Obj, Lk.Linked), g => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Tn.Turn(), t => Sigma<&2, &2, Tn.Turns(), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
+      Sigma<&2, &2, Op.Ops(Ob.Obj, Lk.Linked), g => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Tn.Turn(Ob.Obj, Ob.Obj), t => Sigma<&2, &2, Tn.Turns(Ob.Obj, Ob.Obj), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
 
-def ends(c: La.Tried(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), e: La.Ends(c, n, h, ds, ts)) -> Ends(c, n, h, ds, ts):
+def ends(c: La.Tried(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(Ob.Obj, Ob.Obj), e: La.Ends(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~En.Link.step, c, n, h, ds, ts)) -> Ends(c, n, h, ds, ts):
   match c:
     case Co.Compiled{+qs, +st, +ok}:
       (+g, (+la, (+t, (+us, (e1, (ek, (a, (eq, (eo, (asked, (right, (+told, (er, (eh, (ew, kept))))))))))))))) = e
       +rt = Op.Seed.runtime(Ob.Obj, n)
-      (g, (la, (t, (us, (e1, (ek, (a, (Equal.trans(List<&2, Lk.Patch>, qs, Tu.Out.patches(Lk.Linked, Lk.Patch, Tt.Out(t, us, rt)), Tn.Turn.patches(t, us), eq, patches.is(t, us, rt)),
-        (Equal.trans(Bool, ok, Tu.Out.fits(Lk.Linked, Lk.Patch, Tt.Out(t, us, rt)), Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo, fits.is(t, us, rt)),
+      (g, (la, (t, (us, (e1, (ek, (a, (Equal.trans(List<&2, Lk.Patch>, qs, Tu.Out.patches(Lk.Linked, Lk.Patch, Tt.Out(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, t, us, rt)), Tn.Turn.patches(t, us), eq, patches.is(t, us, rt)),
+        (Equal.trans(Bool, ok, Tu.Out.fits(Lk.Linked, Lk.Patch, Tt.Out(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, t, us, rt)), Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo, fits.is(t, us, rt)),
           (asked.fair(t, us, rt, asked), (told.chosen(t, us, rt, told), (right.is(us, rt, right, told.rest(t, us, rt, told)), (er, (eh, (ew, kept)))))))))))))))
 
 # FACT: a compile is one turn more, or the first one of a program from nothing
-def compile.turn(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, same: Op.Same(Ob.Obj, Lk.Linked, ds, h), +ts: Tn.Turns(), kept: La.Kept(n, h, ts)) -> Ends(En.Engine.try(Op.run(h, n)), n, h, ds, ts):
-  ends(En.Engine.try(Op.run(h, n)), n, h, ds, ts, La.a_compile_is_a_turn(n, h, ds, same, ts, kept))
+def compile.turn(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, same: Op.Same(Ob.Obj, Lk.Linked, ds, h), +ts: Tn.Turns(Ob.Obj, Ob.Obj), kept: La.Kept(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~En.Link.step, n, h, ts)) -> Ends(En.Engine.try(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), n, h, ds, ts):
+  ends(En.Engine.try(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), n, h, ds, ts, La.a_compile_is_a_turn(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Bui.Obj.homes, ~Lk.Runtime.with, ~En.Link.none, ~En.Link.step, ~Fa.names.in, ~Fa.obj.defs, ~Pn.names.found, ~Fa.none.start, n, h, ds, same, ts, kept))

@@ -1,0 +1,304 @@
+# What a side says
+# ----------------
+
+def use.of(m: Maybe<&2, L.Shape>, l: L.Link, -n: U32, v: L.Who) -> Same(l, L.Link.use.of(m, l, n), v):
+  match m l v:
+    case Some{y} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case Some{y} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case Some{y} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+    case None{} _ _:
+      {==}
+
+def use(+l: L.Link, +n: U32, +v: L.Who) -> Same(l, L.Link.use(l, n), v):
+  use.of(Tr.Tree.get(~L.Shape, L.Link.shapes(l), n), l, n, v)
+
+def use_all(ns: L.Us(), +l: L.Link, +v: L.Who) -> Same(l, L.Link.use_all(ns, l), v):
+  match ns:
+    case Nil{}:
+      {==}
+    case Con{+n, rest}:
+      then(l, L.Link.use(l, n), L.Link.use_all(rest, L.Link.use(l, n)), v, use(l, n, v), use_all(rest, L.Link.use(l, n), v))
+
+def answer.use(a: L.Answer, +l: L.Link, +v: L.Who) -> Same(l, L.Answer.use(a, l), v):
+  match a:
+    case L.Answer.value{+n}:
+      use(l, n, v)
+    case L.Answer.none{}:
+      {==}
+    case L.Answer.local{}:
+      {==}
+
+def answer.if(b: Bool, +l: L.Link, +c: U32, +x: L.Call, +a: L.Answer, +v: L.Who) -> Same(l, L.Link.answer.if(b, l, c, x, a), v):
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      +p = {L.Link.put(l, c, L.Call.with_answer(x, a)) : L.Link}
+      +q = {L.Answer.use(a, p) : L.Link}
+      +m = {L.Link.far(q, L.Call.from(x), c) : L.Link}
+      then(l, m, L.Link.push(m, L.Call.from(x), L.Dict.has(~Unit, L.Side.awaits(L.Link.side(m, L.Call.from(x))), c), L.What.answer{}, c), v, then(l, q, m, v, then(l, p, q, v, put(l, c, L.Call.with_answer(x, a), v), answer.use(a, p, v)), far(q, L.Call.from(x), c, v)),
+        push(m, L.Call.from(x), L.Dict.has(~Unit, L.Side.awaits(L.Link.side(m, L.Call.from(x))), c), L.What.answer{}, c, v))
+
+def answer(+l: L.Link, +c: U32, +a: L.Answer, +v: L.Who) -> Same(l, L.Link.answer(l, c, a), v):
+  answer.if(L.Call.is_open(L.Link.call(l, c)) && L.Answer.is_none(L.Call.answer(L.Link.call(l, c))), l, c, L.Link.call(l, c), a, v)
+
+def ended(+l: L.Link, +c: U32, +a: L.Answer, +v: L.Who) -> Same(l, L.Link.ended(l, c, a), v):
+  +m = {L.Link.over(l, c) : L.Link}
+  +n = {L.Link.answer(m, c, a) : L.Link}
+  then(l, n, L.Link.tidy(n, c), v, then(l, m, n, v, over(l, c, v), answer(m, c, a, v)), tidy(n, c, v))
+
+def drop(l: L.Link, m: Maybe<&2, U32>, +v: L.Who) -> Same(l, L.Link.drop(l, m), v):
+  match m:
+    case Some{+c}:
+      close(l, c, v)
+    case None{}:
+      {==}
+
+def lose_maybe(l: L.Link, m: Maybe<&2, U32>, +v: L.Who) -> Same(l, L.Link.lose_maybe(l, m), v):
+  match m:
+    case Some{+n}:
+      lose(l, n, v)
+    case None{}:
+      {==}
+
+def shapes(l: L.Link, -t: L.Dict(L.Shape), v: L.Who) -> Same(l, L.Link.with_shapes(l, t), v):
+  match l v:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+
+def shapes.side(l: L.Link, -t: L.Dict(L.Shape), w: L.Who) -> {L.Link.side(L.Link.with_shapes(l, t), w) == L.Link.side(l, w) : L.Side}:
+  match l w:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+
+def keep.keys(s: L.Side, -t: L.Dict(U32)) -> {old(L.Side.with_keys(s, t)) == old(s) : L.Wait}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def block(+l: L.Link, +w: L.Who, s: Ro.Slice<L.Body>, +v: L.Who) -> Same(l, L.Link.block(l, w, s), v):
+  match s:
+    case Ro.Slice{+k, +kids, L.Body{+n, +size}}:
+      +ns = {L.Us.map(kids, L.Side.keys(L.Link.side(l, w))) : L.Us()}
+      +t = {Tr.Tree.add(~L.Shape, L.Link.shapes(l), n, L.Shape{ns, size, 0n}) : L.Dict(L.Shape)}
+      +a = {L.Link.with_shapes(l, t) : L.Link}
+      +b = {L.Link.set(a, w, L.Side.key(L.Link.side(l, w), k, n)) : L.Link}
+      +c = {L.Link.use_all(ns, b) : L.Link}
+      +d = {L.Link.use(c, n) : L.Link}
+      then(l, d, L.Link.lose_maybe(d, Tr.Tree.get(~U32, L.Side.keys(L.Link.side(l, w)), k)), v, then(l, c, d, v, then(l, b, c, v, then(l, a, b, v, shapes(l, t, v), set(a, w, L.Side.key(L.Link.side(l, w), k, n), v,
+        (%Equal.sym(L.Side, L.Link.side(a, w), L.Link.side(l, w), shapes.side(l, t, w)) : {old(L.Side.key(L.Link.side(l, w), k, n)) == old(_) : L.Wait}; keep.keys(L.Link.side(l, w), Tr.Tree.add(~U32, L.Side.keys(L.Link.side(l, w)), k, n))))), use_all(ns, b, v)), use(c, n, v)), lose_maybe(d, Tr.Tree.get(~U32, L.Side.keys(L.Link.side(l, w)), k), v))
+
+def unkeys(ks: L.Us(), +w: L.Who, +l: L.Link, +v: L.Who) -> Same(l, L.Link.unkeys(ks, w, l), v):
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, rest}:
+      +a = {L.Link.set(l, w, L.Side.unkey(L.Link.side(l, w), k)) : L.Link}
+      +b = {L.Link.lose_maybe(a, Tr.Tree.get(~U32, L.Side.keys(L.Link.side(l, w)), k)) : L.Link}
+      then(l, b, L.Link.unkeys(rest, w, b), v, then(l, a, b, v, set(l, w, L.Side.unkey(L.Link.side(l, w), k), v, keep.keys(L.Link.side(l, w), Tr.Tree.del(~U32, L.Side.keys(L.Link.side(l, w)), k))), lose_maybe(a, Tr.Tree.get(~U32, L.Side.keys(L.Link.side(l, w)), k), v)), unkeys(rest, w, b, v))
+
+def parts(ps: List<&2, L.Part>, +w: L.Who, +l: L.Link, +v: L.Who) -> Same(l, L.Link.parts(ps, w, l), v):
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{L.Part.block{+s}, rest}:
+      then(l, L.Link.block(l, w, s), L.Link.parts(rest, w, L.Link.block(l, w, s)), v, block(l, w, s, v), parts(rest, w, L.Link.block(l, w, s), v))
+    case Con{L.Part.retire{+k}, rest}:
+      then(l, L.Link.unkeys([k], w, l), L.Link.parts(rest, w, L.Link.unkeys([k], w, l)), v, unkeys([k], w, l, v), parts(rest, w, L.Link.unkeys([k], w, l), v))
+
+def blocks(ss: List<&2, Ro.Slice<L.Body>>, +w: L.Who, +l: L.Link, +v: L.Who) -> Same(l, L.Link.blocks(ss, w, l), v):
+  match ss:
+    case Nil{}:
+      {==}
+    case Con{+s, rest}:
+      then(l, L.Link.block(l, w, s), L.Link.blocks(rest, w, L.Link.block(l, w, s)), v, block(l, w, s, v), blocks(rest, w, L.Link.block(l, w, s), v))
+
+# A new call
+# ----------
+
+def nears(b: Bool, +l: L.Link, +w: L.Who, +c: U32, +v: L.Who) -> Same(l, L.Link.nears(b, l, w, c), v):
+  match b:
+    case True{}:
+      set(l, w, L.Side.with_near(L.Link.side(l, w), L.Marks.add(L.Side.near(L.Link.side(l, w)), c)), v, keep.near(L.Link.side(l, w), L.Marks.add(L.Side.near(L.Link.side(l, w)), c)))
+    case False{}:
+      {==}
+
+def keep.work(s: L.Side, -c: U32) -> {old(L.Side.add_work(s, c)) == old(s) : L.Wait}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def send(b: Bool, +l: L.Link, +c: U32, +w: L.Who, -other: L.Link -> L.Link, +v: L.Who, h: Same(l, other(l), v)) -> Same(l, L.Link.send(b, l, c, w, other), v):
+  match b:
+    case True{}:
+      +m = {L.Link.edit(l, c, x => L.Call.with_runs(x, L.Runs.new{w})) : L.Link}
+      +n = {L.Link.set(m, w, L.Side.add_work(L.Link.side(m, w), c)) : L.Link}
+      then(l, n, L.Link.push(n, w, False{}, L.What.submit{}, c), v, then(l, m, n, v, edit(l, c, x => L.Call.with_runs(x, L.Runs.new{w}), v), set(m, w, L.Side.add_work(L.Link.side(m, w), c), v, keep.work(L.Link.side(m, w), c))), push(n, w, False{}, L.What.submit{}, c, v))
+    case False{}:
+      h
+
+def fewer(-main: Bool, -cap: Nat, -slots: U32, -names: L.Supply, -shapes: L.Dict(L.Shape), -calls: L.Dict(L.Call), -one: L.Side, -two: L.Side, -out: L.Side, -w: L.Who, -places: List<&2, L.Who>, -ask: Maybe<&2, L.Body>, -asked: L.Us(), -loose: L.Us(), -gone: L.Us(), v: L.Who) -> Same(L.Link{main, cap, slots, names, shapes, calls, one, two, out, Con{w, places}, ask, asked, loose, gone}, L.Link{main, cap, slots, names, shapes, calls, one, two, out, places, ask, asked, loose, gone}, v):
+  match v:
+    case L.Who.one{}:
+      {==}
+    case L.Who.two{}:
+      {==}
+    case L.Who.out{}:
+      {==}
+
+def place(l: L.Link, -next: L.Who -> L.Link -> L.Link, -none: L.Link -> L.Link, +v: L.Who, a: @+w: L.Who -> @+m: L.Link -> Same(m, next(w)(m), v), b: @+m: L.Link -> Same(m, none(m), v)) -> Same(l, L.Place.take(l, next, none), v):
+  match l:
+    case L.Link{+main, +cap, +slots, +names, +shapes, +calls, +one, +two, +out, Con{+w, +places}, +ask, +asked, +loose, +gone}:
+      +m = {L.Link{main, cap, slots, names, shapes, calls, one, two, out, places, ask, asked, loose, gone} : L.Link}
+      then(L.Link{main, cap, slots, names, shapes, calls, one, two, out, Con{w, places}, ask, asked, loose, gone}, m, next(w)(m), v, fewer(main, cap, slots, names, shapes, calls, one, two, out, w, places, ask, asked, loose, gone, v), a(w)(m))
+    case L.Link{+main, +cap, +slots, +names, +shapes, +calls, +one, +two, +out, Nil{}, +ask, +asked, +loose, +gone}:
+      b(L.Link{main, cap, slots, names, shapes, calls, one, two, out, Nil{}, ask, asked, loose, gone})
+
+def offer(b: Bool, +l: L.Link, +c: U32, +v: L.Who, +v0: L.Who) -> Same(l, L.Link.offer(b, l, c, v), v0):
+  match b:
+    case False{}:
+      local(l, c, v0)
+    case True{}:
+      place(l, (+w) => (+m) => L.Link.send(Bool.not(L.Who.is_same(v, w)) && (L.Who.is_same(w, L.Who.out{}) || L.Link.can(m, w, c)), L.Link.nears(L.Link.can(m, w, c), m, v, c), c, w, k => L.Link.no(k, c)), m => L.Link.no(m, c), v0,
+        +w => +m => then(m, L.Link.nears(L.Link.can(m, w, c), m, v, c), L.Link.send(Bool.not(L.Who.is_same(v, w)) && (L.Who.is_same(w, L.Who.out{}) || L.Link.can(m, w, c)), L.Link.nears(L.Link.can(m, w, c), m, v, c), c, w, k => L.Link.no(k, c)), v0, nears(L.Link.can(m, w, c), m, v, c, v0),
+          send(Bool.not(L.Who.is_same(v, w)) && (L.Who.is_same(w, L.Who.out{}) || L.Link.can(m, w, c)), L.Link.nears(L.Link.can(m, w, c), m, v, c), c, w, k => L.Link.no(k, c), v0, local(L.Link.nears(L.Link.can(m, w, c), m, v, c), c, v0))),
+        +m => local(m, c, v0))
+
+def serve(+c: U32, +w: L.Who, +l: L.Link, +v: L.Who) -> Same(l, L.Link.serve(c, w, l), v):
+  send(L.Link.can(l, w, c), l, c, w, (+m) => L.Link.send(L.Link.can(m, L.Who.two{}, c), m, c, L.Who.two{}, (+k) => L.Link.send(L.Link.can(k, L.Who.one{}, c), k, c, L.Who.one{}, j => L.Link.no(j, c))), v,
+    send(L.Link.can(l, L.Who.two{}, c), l, c, L.Who.two{}, (+k) => L.Link.send(L.Link.can(k, L.Who.one{}, c), k, c, L.Who.one{}, j => L.Link.no(j, c)), v,
+      send(L.Link.can(l, L.Who.one{}, c), l, c, L.Who.one{}, j => L.Link.no(j, c), v, local(l, c, v))))
+
+# the wait stays, and a full supply stays full
+def Grown(+l: L.Link, +m: L.Link, +v: L.Who) -> Data:
+  K.P2({L.Side.wait(L.Link.side(m, v)) == L.Side.wait(L.Link.side(l, v)) : L.Wait}, {Tt.so(L.Link.is_full(l), L.Link.is_full(m)) == True{} : Bool})
+
+def Kp.wait(k: Kp) -> L.Wait:
+  match k:
+    case Kp{a, _}:
+      a
+
+def Kp.top(k: Kp) -> U32:
+  match k:
+    case Kp{_, b}:
+      b
+
+def so.refl(b: Bool) -> {Tt.so(b, b) == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def grown(+l: L.Link, +m: L.Link, +v: L.Who, +h: Same(l, m, v)) -> Grown(l, m, v):
+  Tuple{Equal.cong(Kp, L.Wait, z => Kp.wait(z), kp(m, v), kp(l, v), h),
+    (%Equal.sym(U32, L.Supply.top(L.Link.names(m)), L.Supply.top(L.Link.names(l)), Equal.cong(Kp, U32, z => Kp.top(z), kp(m, v), kp(l, v), h)) : {Tt.so(L.Link.is_full(l), U32.is_eq(_, 4294967295)) == True{} : Bool}; so.refl(L.Link.is_full(l)))}
+
+def so.then(a: Bool, b: Bool, -c: Bool, x: {Tt.so(a, b) == True{} : Bool}, y: {Tt.so(b, c) == True{} : Bool}) -> {Tt.so(a, c) == True{} : Bool}:
+  match a b:
+    case True{} True{}:
+      y
+    case True{} False{}:
+      K.ff({c == True{} : Bool}, x)
+    case False{} _:
+      {==}
+
+def grown.then(+l: L.Link, +m: L.Link, +n: L.Link, +v: L.Who, a: Grown(l, m, v), b: Grown(m, n, v)) -> Grown(l, n, v):
+  match a b:
+    case Tuple{a1, a2} Tuple{b1, b2}:
+      Tuple{Equal.trans(L.Wait, L.Side.wait(L.Link.side(n, v)), L.Side.wait(L.Link.side(m, v)), L.Side.wait(L.Link.side(l, v)), b1, a1), so.then(L.Link.is_full(l), L.Link.is_full(m), L.Link.is_full(n), a2, b2)}
+
+def full.if(b: Bool, -top: U32, h: {U32.is_eq(top, 4294967295) == b : Bool}) -> {Tt.so(b, U32.is_eq(L.Supply.up(b, top), 4294967295)) == True{} : Bool}:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def full.take(s: L.Supply) -> {Tt.so(L.Supply.is_full(s), L.Supply.is_full(L.Supply.take(s))) == True{} : Bool}:
+  match s:
+    case L.Supply{+top, Con{_, _}}:
+      so.refl(U32.is_eq(top, 4294967295))
+    case L.Supply{+top, Nil{}}:
+      full.if(U32.is_eq(top, 4294967295), top, {==})
+
+def Named.link(n: L.Named) -> L.Link:
+  match n:
+    case L.Named{l, _}:
+      l
+
+def add(l: L.Link, -x: L.Call, v: L.Who) -> Grown(l, Named.link(L.Link.add(l, x)), v):
+  match l v:
+    case L.Link{_, _, _, +names, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      Tuple{{==}, full.take(names)}
+    case L.Link{_, _, _, +names, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      Tuple{{==}, full.take(names)}
+    case L.Link{_, _, _, +names, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      Tuple{{==}, full.take(names)}
+
+def part(+l: L.Link, m: Maybe<&2, U32>, +c: U32, +v: L.Who) -> Same(l, L.Link.part(l, m, c), v):
+  match m:
+    case Some{+k}:
+      edit(l, k, (+x) => L.Call.with_parts(x, L.Marks.add(L.Call.parts(x), c)), v)
+    case None{}:
+      {==}
+
+def open(+l: L.Link, +w: L.Who, +t: U32, +c: U32, +v: L.Who) -> Same(l, L.Link.open(l, w, t, c), v):
+  set(l, w, L.Side.with_open(L.Link.side(l, w), Tr.Tree.add(~U32, L.Side.open(L.Link.side(l, w)), t, c)), v, keep.open(L.Link.side(l, w), Tr.Tree.add(~U32, L.Side.open(L.Link.side(l, w)), t, c)))
+
+def named.fork(n: L.Named, +w: L.Who, +t: U32, +p: Maybe<&2, U32>, +b: Bool, +v: L.Who) -> Same(Named.link(n), L.Named.fork(n, w, t, p, b), v):
+  match n:
+    case L.Named{+l, +c}:
+      +a = {L.Link.open(l, w, t, c) : L.Link}
+      +m = {L.Link.part(a, p, c) : L.Link}
+      then(l, m, L.Link.offer(b, m, c, w), v, then(l, a, m, v, open(l, w, t, c, v), part(a, p, c, v)), offer(b, m, c, w, v))
+
+def named.serve(n: L.Named, +t: U32, +v: L.Who) -> Same(Named.link(n), L.Named.serve(n, t), v):
+  match n:
+    case L.Named{+l, +c}:
+      +a = {L.Link.open(l, L.Who.out{}, t, c) : L.Link}
+      then(l, a, L.Place.take(a, w => m => L.Link.serve(c, w, m), m => L.Link.serve(c, L.Who.two{}, m)), v, open(l, L.Who.out{}, t, c, v), place(a, w => m => L.Link.serve(c, w, m), m => L.Link.serve(c, L.Who.two{}, m), v, +w => +m => serve(c, w, m, v), +m => serve(c, L.Who.two{}, m, v)))
+
+# LAW: a call of w
+def fork(+l: L.Link, +w: L.Who, +p: Maybe<&2, U32>, +t: U32, +at: U32, +v: L.Who) -> Grown(l, L.Link.fork(l, w, p, t, at), v):
+  +n = {L.Link.node(l, w, at) : U32}
+  +a = {L.Link.use(l, n) : L.Link}
+  +y = {L.Call{n, w, t, p, L.Under.root(p, l), True{}, L.Runs.none{}, L.Answer.none{}, Tr.Tree.none{}, Tr.Tree.none{}} : L.Call}
+  grown.then(l, Named.link(L.Link.add(a, y)), L.Named.fork(L.Link.add(a, y), w, t, p, L.Under.is_ok(p, l, w)), v, grown.then(l, a, Named.link(L.Link.add(a, y)), v, grown(l, a, v, use(l, n, v)), add(a, y, v)), grown(Named.link(L.Link.add(a, y)), L.Named.fork(L.Link.add(a, y), w, t, p, L.Under.is_ok(p, l, w)), v, named.fork(L.Link.add(a, y), w, t, p, L.Under.is_ok(p, l, w), v)))
+
+# LAW: a call of the outside
+def submit(+l: L.Link, +t: U32, +root: U32, +v: L.Who) -> Grown(l, L.Link.submit(l, t, root), v):
+  +n = {L.Link.node(l, L.Who.out{}, root) : U32}
+  +a = {L.Link.use(l, n) : L.Link}
+  +y = {L.Call{n, L.Who.out{}, t, None{}, None{}, True{}, L.Runs.none{}, L.Answer.none{}, Tr.Tree.none{}, Tr.Tree.none{}} : L.Call}
+  grown.then(l, Named.link(L.Link.add(a, y)), L.Named.serve(L.Link.add(a, y), t), v, grown.then(l, a, Named.link(L.Link.add(a, y)), v, grown(l, a, v, use(l, n, v)), add(a, y, v)), grown(Named.link(L.Link.add(a, y)), L.Named.serve(L.Link.add(a, y), t), v, named.serve(L.Link.add(a, y), t, v)))
+
+# LAW: a note of a role
+def note(n: Ro.Note, +w: L.Who, +l: L.Link, +v: L.Who) -> Grown(l, L.Link.note(n, w, l), v):
+  match n:
+    case Ro.Note.fork{+p, +t, +at}:
+      fork(l, w, p, t, at, v)
+    case Ro.Note.ready{+c, +at}:
+      grown(l, L.Link.ended(l, c, L.Answer.value{L.Link.node(l, w, at)}), v, ended(l, c, L.Answer.value{L.Link.node(l, w, at)}, v))
+    case Ro.Note.none{+c}:
+      grown(l, L.Link.ended(l, c, L.Answer.local{}), v, ended(l, c, L.Answer.local{}, v))
+    case Ro.Note.drop{+t}:
+      grown(l, L.Link.drop(l, L.Link.by_ticket(l, w, t)), v, drop(l, L.Link.by_ticket(l, w, t), v))
+
+def notes(ns: List<&2, Ro.Note>, +w: L.Who, +l: L.Link, +v: L.Who) -> Grown(l, L.Link.notes(ns, w, l), v):
+  match ns:
+    case Nil{}:
+      grown(l, l, v, {==})
+    case Con{+n, +rest}:
+      grown.then(l, L.Link.note(n, w, l), L.Link.notes(rest, w, L.Link.note(n, w, l)), v, note(n, w, l, v), notes(rest, w, L.Link.note(n, w, l), v))

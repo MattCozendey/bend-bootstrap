@@ -2,7 +2,8 @@
 # =======================================
 #
 # FACT main, worker: both programs that a source program p is built to are valid (Nt.Program.is_valid), so a linker takes them.
-# fits, fine: what the memory of the target gives. ok: p is a program, also with a block for each frame that can wait.
+# fits, fine: what the memory of the target gives. ok: p is well formed. The numbers of the rule when a call pays are those of the pair
+# (Pair/tuning.bend), not all: the length of the code depends on two of them.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -17,11 +18,14 @@ import ../../../../Compiler/Select/proofs/raw_spec.bend as Raw
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/program.bend as Rup
+import ../../../Pair/tuning.bend as Tu
 import ../../../Wasm/tuning.bend as Tune
 import ../cut.bend as Cu
 import ../main.bend as Ma
+import ../names.bend as Nm
 import ../slots.bend as Ss
 import ../worker.bend as Wo
+import ./cut_ok.bend as Ck
 import ./unjoined.bend as Un
 import ./valid_fine.bend as F
 import ./valid_hook.bend as H
@@ -51,24 +55,55 @@ def ordinary(~limits: Cfg.Limits, +z: Rt.Layout, +fits: V.T(Lm.Layout.fits(z)), 
     case Fs.Prog{+st, +ps} +ok:
       good(~limits, z, fits, st, ps, e, ok)
 
-def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Ss.Layout.role(memory))), +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(H.Prog.more(p, Cu.End.value{}))),
-  +src: Rup.Source, +e: {Ma.Prog.main(~memory, ~limits, p) == Some{src} : Maybe<&2, Rup.Source>}) -> {Nt.Program.is_valid(Rup.Source.program(~memory, src), M.Depths(~limits, p)) == True{} : Bool}:
-  M.prog(~memory, ~limits, fine, p, ordinary(~limits, Ss.Layout.role(memory), fits, p, Cu.End.value{}, ok), src, e)
+# A role is made only for a program that has no name of a role
+# --------------------------------------------------------------
 
-def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Ss.Layout.role(memory))), +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(H.Prog.more(p, Cu.End.call{}))),
-  +src: Rup.Source, +e: {Wo.Prog.worker(~memory, ~limits, p) == Some{src} : Maybe<&2, Rup.Source>}) -> {Nt.Program.is_valid(Rup.Source.program(~memory, src), W.Depths(~limits, p)) == True{} : Bool}:
-  W.prog(~memory, ~limits, fine, p, ordinary(~limits, Ss.Layout.role(memory), fits, p, Cu.End.call{}, ok), src, e)
+def main.few(~memory: Rt.Layout, ~limits: Cfg.Limits, few: Bool, +st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, +src: Rup.Source, e: {Ma.Main.with(~memory, ~limits, ~Tu.pays(), st, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) -> V.T(few):
+  match few:
+    case True{}:
+      {==}
+    case False{}:
+      K.none.some(Rup.Source, V.T(False{}), src, e)
+
+def main.apart(~memory: Rt.Layout, ~limits: Cfg.Limits, p: Fs.Prog, +src: Rup.Source, +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> V.T(Ck.Apart(p)):
+  match p:
+    case Fs.Prog{+st, +ps}:
+      +ss = Sl.Home.funs(~limits, st)
+      +ns = Nm.Prog.names(Fs.Prog{st, ps})
+      K.and.l(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), main.few(~memory, ~limits, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, src, e))
+
+def worker.few(~memory: Rt.Layout, ~limits: Cfg.Limits, few: Bool, +st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, +src: Rup.Source, e: {Wo.Worker.with(~memory, ~limits, ~Tu.pays(), st, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) -> V.T(few):
+  match few:
+    case True{}:
+      {==}
+    case False{}:
+      K.none.some(Rup.Source, V.T(False{}), src, e)
+
+def worker.apart(~memory: Rt.Layout, ~limits: Cfg.Limits, p: Fs.Prog, +src: Rup.Source, +e: {Wo.Prog.worker(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> V.T(Ck.Apart(p)):
+  match p:
+    case Fs.Prog{+st, +ps}:
+      +ss = Sl.Home.funs(~limits, st)
+      +ns = Nm.Prog.names(Fs.Prog{st, ps})
+      K.and.l(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), worker.few(~memory, ~limits, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, src, e))
+
+def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Ss.Layout.role(memory))), +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(p)),
+  +src: Rup.Source, +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> {Nt.Program.is_valid(Rup.Source.program(~memory, src), M.Depths(~limits, p)) == True{} : Bool}:
+  M.prog(~memory, ~limits, fine, p, ordinary(~limits, Ss.Layout.role(memory), fits, p, Cu.End.value{}, Ck.more(p, Cu.End.value{}, ok, main.apart(~memory, ~limits, p, src, e))), src, e)
+
+def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Ss.Layout.role(memory))), +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(p)),
+  +src: Rup.Source, +e: {Wo.Prog.worker(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> {Nt.Program.is_valid(Rup.Source.program(~memory, src), W.Depths(~limits, p)) == True{} : Bool}:
+  W.prog(~memory, ~limits, fine, p, ordinary(~limits, Ss.Layout.role(memory), fits, p, Cu.End.call{}, Ck.more(p, Cu.End.call{}, ok, worker.apart(~memory, ~limits, p, src, e))), src, e)
 
 # In the memory of the WASM target
 # --------------------------------
 
 def fine() -> F.Fine(Ss.Layout.role(Tune.layout()), Ss.Slots.of(Tune.layout())):
-  (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), ({==}, ({==}, {==})))
+  (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))), ({==}, ({==}, {==})))
 
-def main.wasm(+p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(H.Prog.more(p, Cu.End.value{}))), +src: Rup.Source, +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), p) == Some{src} : Maybe<&2, Rup.Source>}) ->
+def main.wasm(+p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) ->
   {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), src), M.Depths(~Tune.limits(), p)) == True{} : Bool}:
   main(~Tune.layout(), ~Tune.limits(), {==}, fine(), p, ok, src, e)
 
-def worker.wasm(+p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(H.Prog.more(p, Cu.End.call{}))), +src: Rup.Source, +e: {Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), p) == Some{src} : Maybe<&2, Rup.Source>}) ->
+def worker.wasm(+p: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) ->
   {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), src), W.Depths(~Tune.limits(), p)) == True{} : Bool}:
   worker(~Tune.layout(), ~Tune.limits(), {==}, fine(), p, ok, src, e)

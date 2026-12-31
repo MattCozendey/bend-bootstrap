@@ -14,19 +14,16 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Shared/proofs/kit.bend as Kt
-import ../impl.bend as Eg
 import ../core.bend as Co
-import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ./sets.bend as St
 import ./users.bend as Us
-import ./picks.bend as Pk
 import ./moves.bend as Mv
 import ./entries.bend as En
 import ./again.bend as Ag
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
-import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Compiler/shared.bend as Cfg
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -92,8 +89,7 @@ def add.other(js: Names(), +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Wo
     case Nil{}:
       h
     case Con{+j, +rest}:
-      set.inv(Sd.Name.is_eq(j, i), j, Con{k, Co.Users.get(us, j)}, us, i, x, {==}, y => z => reg.at(j, i, us, x, y, St.or.rest(Sd.Name.is_eq(k, x), Co.Names.has(Co.Users.get(us, j), x), z, n)),
-        add.other(rest, k, Co.Users.set(j, Con{k, Co.Users.get(us, j)}, us), i, x, n, h))
+      set.inv(Sd.Name.is_eq(j, i), j, Con{k, Co.Users.get(us, j)}, us, i, x, {==}, y => z => reg.at(j, i, us, x, y, St.or.rest(Sd.Name.is_eq(k, x), Co.Names.has(Co.Users.get(us, j), x), z, n)), add.other(rest, k, Co.Users.set(j, Con{k, Co.Users.get(us, j)}, us), i, x, n, h))
 
 def mine.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, i) == b : Bool}, h: Yes(Bool.or(Co.Names.has(rest, i), Us.Reg(Co.Users.set(j, Con{k, Co.Users.get(us, j)}, us), i, k)))) ->
   Yes(Bool.or(Bool.or(b, Co.Names.has(rest, i)), Us.Reg(us, i, k))):
@@ -118,8 +114,7 @@ def drop.inv(js: Names(), +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Wor
     case Nil{}:
       h
     case Con{+j, +rest}:
-      set.inv(Sd.Name.is_eq(j, i), j, Co.Names.without(Co.Users.get(us, j), k), us, i, x, {==}, y => z => reg.at(j, i, us, x, y, without.inv(Co.Users.get(us, j), k, x, z)),
-        drop.inv(rest, k, Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us), i, x, h))
+      set.inv(Sd.Name.is_eq(j, i), j, Co.Names.without(Co.Users.get(us, j), k), us, i, x, {==}, y => z => reg.at(j, i, us, x, y, without.inv(Co.Users.get(us, j), k, x, z)), drop.inv(rest, k, Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us), i, x, h))
 
 def gone.here(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, +e: Yes(Sd.Name.is_eq(j, i))) -> {Us.Reg(Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us), i, k) == False{} : Bool}:
   %Np.name.eq(j, i, e) : {Us.Reg(Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us), _, k) == False{} : Bool}
@@ -130,8 +125,7 @@ def gone.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +k: List<&2, Word(8
   next: St.In(rest, i) -> {Us.Reg(Co.Users.drop(rest, k, Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us)), i, k) == False{} : Bool}) -> {Us.Reg(Co.Users.drop(rest, k, Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us)), i, k) == False{} : Bool}:
   match b:
     case True{}:
-      Ag.not.in(Us.Reg(Co.Users.drop(rest, k, Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us)), i, k), Us.Reg(Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us), i, k),
-        x => drop.inv(rest, k, Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us), i, k, x), gone.here(j, k, us, i, e))
+      Ag.not.in(Us.Reg(Co.Users.drop(rest, k, Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us)), i, k), Us.Reg(Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us), i, k), x => drop.inv(rest, k, Co.Users.set(j, Co.Names.without(Co.Users.get(us, j), k), us), i, k, x), gone.here(j, k, us, i, e))
     case False{}:
       next(n)
 
@@ -182,8 +176,7 @@ def mine.new(b: Bool, c: Bool, +old: Co.Picked, +new: Co.Picked, +k: List<&2, Wo
 
 # FACT: k is a user of the new names alone
 def move.mine(+old: Co.Picked, +new: Co.Picked, +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, +gn: St.Good(new), h: Yes(Us.Reg(Co.Users.move(old, new, k, us), i, k)), r: Yes(Us.Reg(us, i, k)) -> St.In(Co.Picked.names(old), i)) -> St.In(Co.Picked.names(new), i):
-  mine.new(Co.Names.has(Co.Picked.others(Co.Picked.names(new), old), i), Co.Picked.has(new, i), old, new, k, us, i, gn, {==}, {==},
-    add.mine(Co.Picked.others(Co.Picked.names(new), old), k, Co.Users.drop(Co.Picked.others(Co.Picked.names(old), new), k, us), i, h), r)
+  mine.new(Co.Names.has(Co.Picked.others(Co.Picked.names(new), old), i), Co.Picked.has(new, i), old, new, k, us, i, gn, {==}, {==}, add.mine(Co.Picked.others(Co.Picked.names(new), old), k, Co.Users.drop(Co.Picked.others(Co.Picked.names(old), new), k, us), i, h), r)
 
 # After a move
 # ------------
@@ -193,8 +186,7 @@ def renew.out(-O: Data, js: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry
     case Nil{}:
       h
     case Con{+j, +rest}:
-      move.other(Co.Picked.of(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es))), En.Renewed(O, ds, j, Nm.Trie.get(Co.Entry<O>, j, es)), j, us, i, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), o),
-        renew.out(O, rest, ds, es, En.Moved(O, ds, es, j, us), i, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), o), h))
+      move.other(Co.Picked.of(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es))), En.Renewed(O, ds, j, Nm.Trie.get(Co.Entry<O>, j, es)), j, us, i, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), o), renew.out(O, rest, ds, es, En.Moved(O, ds, es, j, us), i, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), o), h))
 
 def renew.if(-O: Data, b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry<O>>, +us: Table(), +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, n: Yes(Bool.or(b, Co.Names.has(rest, k))), u: St.Once(Con{j, rest}),
   h: Yes(Us.Reg(Co.Users.renew(O, rest, ds, es, En.Moved(O, ds, es, j, us)), i, k)), r: Yes(Us.Reg(us, i, k)) -> St.In(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, k, es)), i),
@@ -204,9 +196,7 @@ def renew.if(-O: Data, b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +ds: Nm.
     case True{}:
       +q = Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e))
       %Np.name.eq(j, k, e) : St.In(Co.Picked.names(En.Renewed(O, ds, _, Nm.Trie.get(Co.Entry<O>, _, es))), i)
-      move.mine(Co.Picked.of(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es))), En.Renewed(O, ds, j, Nm.Trie.get(Co.Entry<O>, j, es)), j, us, i, En.renewed.good(Nm.Trie.get(Bk.Def, j, ds), Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es))),
-        renew.out(O, rest, ds, es, En.Moved(O, ds, es, j, us), i, j, K.p2.fst(St.Out(rest, j), St.Once(rest), u), (%q : Yes(Us.Reg(Co.Users.renew(O, rest, ds, es, En.Moved(O, ds, es, j, us)), i, _)); h)),
-        x => St.of.here(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es)), i, (%q : St.In(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, _, es)), i); r((%Np.name.eq(j, k, e) : Yes(Us.Reg(us, i, _)); x)))))
+      move.mine(Co.Picked.of(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es))), En.Renewed(O, ds, j, Nm.Trie.get(Co.Entry<O>, j, es)), j, us, i, En.renewed.good(Nm.Trie.get(Bk.Def, j, ds), Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es))), renew.out(O, rest, ds, es, En.Moved(O, ds, es, j, us), i, j, K.p2.fst(St.Out(rest, j), St.Once(rest), u), (%q : Yes(Us.Reg(Co.Users.renew(O, rest, ds, es, En.Moved(O, ds, es, j, us)), i, _)); h)), x => St.of.here(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es)), i, (%q : St.In(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, _, es)), i); r((%Np.name.eq(j, k, e) : Yes(Us.Reg(us, i, _)); x)))))
     case False{}:
       next(n, K.p2.snd(St.Out(rest, j), St.Once(rest), u), h, x => r(move.other(Co.Picked.of(Co.Entry.names(O, Nm.Trie.get(Co.Entry<O>, j, es))), En.Renewed(O, ds, j, Nm.Trie.get(Co.Entry<O>, j, es)), j, us, i, k, e, x)))
 
@@ -219,42 +209,39 @@ def renew.in(-O: Data, js: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry<
     case Con{+j, +rest}:
       renew.if(O, Sd.Name.is_eq(j, k), j, rest, ds, es, us, i, k, {==}, n, u, h, r, x => y => z => w => renew.in(O, rest, ds, es, En.Moved(O, ds, es, j, us), i, k, x, y, z, w))
 
-def exact.move(b: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: {Co.Names.has(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), k) == b : Bool}, h: Yes(Us.Reg(Eg.Engine.users(Mv.Move.run(m, st)), i, k)),
-  ih: Yes(Us.Reg(Eg.Engine.users(st), i, k)) -> St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k)), i)) -> St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k)), i):
+def exact.move(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, b: Bool, +m: Mv.Move, +st: Co.Engine<TR, TO, TL>, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: {Co.Names.has(Ag.Again(TR, TO, TL, m, st), k) == b : Bool}, h: Yes(Us.Reg(Co.Engine.users(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st)), i, k)),
+  ih: Yes(Us.Reg(Co.Engine.users(TR, TO, TL, st), i, k)) -> St.In(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, st, k)), i)) -> St.In(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st), k)), i):
   match b:
     case True{}:
-      %Equal.sym(Names(), Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k)), Hi.Renewed(Ob.Obj, Ob.Obj, Lk.Linked, m, st, k), Hi.names.again(m, st, k, e)) : St.In(_, i)
-      renew.in(Ob.Obj, Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Eg.Engine.entries(st), Eg.Engine.users(st), i, k, e, Ag.again.once(Ob.Obj, Ob.Obj, Lk.Linked, m, st), h, ih)
+      %Equal.sym(Names(), Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st), k)), Hi.Renewed(TR, TO, TL, m, st, k), Hi.names.again(~lim, ~TR, ~TO, ~TL, m, st, k, e)) : St.In(_, i)
+      renew.in(TO, Ag.Again(TR, TO, TL, m, st), Mv.Move.defs(TR, TO, TL, m, st), Co.Engine.entries(TR, TO, TL, st), Co.Engine.users(TR, TO, TL, st), i, k, e, Ag.again.once(TR, TO, TL, m, st), h, ih)
     case False{}:
-      %Equal.sym(Names(), Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k)), Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k)), Hi.names.stay(m, st, k, e)) : St.In(_, i)
-      ih(renew.out(Ob.Obj, Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Eg.Engine.entries(st), Eg.Engine.users(st), i, k, e, h))
+      %Equal.sym(Names(), Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st), k)), Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, st, k)), Hi.names.stay(~lim, ~TR, ~TO, ~TL, m, st, k, e)) : St.In(_, i)
+      ih(renew.out(TO, Ag.Again(TR, TO, TL, m, st), Mv.Move.defs(TR, TO, TL, m, st), Co.Engine.entries(TR, TO, TL, st), Co.Engine.users(TR, TO, TL, st), i, k, e, h))
 
-def exact.keep(b: Bool, +o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, h: Yes(Us.Reg(Eg.Engine.users(Eg.Engine.keep(o, s, j, st)), i, k)),
-  ih: Yes(Us.Reg(Eg.Engine.users(st), i, k)) -> St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k)), i)) -> St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), k)), i):
+def exact.keep(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, b: Bool, +o: Wk.Out<TO>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Co.Engine<TR, TO, TL>, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, h: Yes(Us.Reg(Co.Engine.users(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st)), i, k)),
+  ih: Yes(Us.Reg(Co.Engine.users(TR, TO, TL, st), i, k)) -> St.In(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, st, k)), i)) -> St.In(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), k)), i):
   match b:
     case True{}:
       +q = Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e))
-      %Np.name.eq(j, k, e) : St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), _)), i)
-      %Equal.sym(Names(), Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), j)), Co.Picked.names(Hi.New(o, j, st)), Hi.kept.names(o, s, j, st)) : St.In(_, i)
-      move.mine(Co.Picked.of(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j))), Hi.New(o, j, st), j, Eg.Engine.users(st), i, Hi.new.good(o, j, st),
-        (%Hi.kept.users(o, s, j, st) : Yes(Us.Reg(_, i, j)); (%q : Yes(Us.Reg(Eg.Engine.users(Eg.Engine.keep(o, s, j, st)), i, _)); h)),
-        x => St.of.here(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j)), i, (%q : St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, _)), i); ih((%Np.name.eq(j, k, e) : Yes(Us.Reg(Eg.Engine.users(st), i, _)); x)))))
+      %Np.name.eq(j, k, e) : St.In(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), _)), i)
+      %Equal.sym(Names(), Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), j)), Co.Picked.names(Hi.New(~TR, ~TO, ~TL, ~hom, o, j, st)), Hi.kept.names(~TR, ~TO, ~TL, ~hom, o, s, j, st)) : St.In(_, i)
+      move.mine(Co.Picked.of(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, st, j))), Hi.New(~TR, ~TO, ~TL, ~hom, o, j, st), j, Co.Engine.users(TR, TO, TL, st), i, Hi.new.good(~TR, ~TO, ~TL, ~hom, o, j, st), (%Hi.kept.users(~TR, ~TO, ~TL, ~hom, o, s, j, st) : Yes(Us.Reg(_, i, j)); (%q : Yes(Us.Reg(Co.Engine.users(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st)), i, _)); h)), x => St.of.here(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, st, j)), i, (%q : St.In(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, st, _)), i); ih((%Np.name.eq(j, k, e) : Yes(Us.Reg(Co.Engine.users(TR, TO, TL, st), i, _)); x)))))
     case False{}:
-      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), k), Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), Hi.kept.other(o, s, j, st, k, e)) : St.In(Eg.Entry.names(_), i)
-      ih(move.other(Co.Picked.of(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j))), Hi.New(o, j, st), j, Eg.Engine.users(st), i, k, e, (%Hi.kept.users(o, s, j, st) : Yes(Us.Reg(_, i, k)); h)))
+      %Equal.sym(Maybe<&2, Co.Entry<TO>>, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), k), Ag.Entry.at(TR, TO, TL, st, k), Hi.kept.other(~TR, ~TO, ~TL, ~hom, o, s, j, st, k, e)) : St.In(Co.Entry.names(TO, _), i)
+      ih(move.other(Co.Picked.of(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, st, j))), Hi.New(~TR, ~TO, ~TL, ~hom, o, j, st), j, Co.Engine.users(TR, TO, TL, st), i, k, e, (%Hi.kept.users(~TR, ~TO, ~TL, ~hom, o, s, j, st) : Yes(Us.Reg(_, i, k)); h)))
 
 # FACT: a user of a name has it among its names
-def exact.ok(h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<Ob.Obj>, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, u: Yes(Us.Reg(Eg.Engine.users(Op.run(h, n)), i, k))) -> St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), i):
+def exact.ok(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~emp: TR -> TL, h: Op.Ops(TO, TL), +n: Op.Seed<TR>, +k: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, u: Yes(Us.Reg(Co.Engine.users(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n)), i, k))) -> St.In(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)), i):
   match h:
     case Nil{}:
       u
     case Con{Op.Op.move{+m}, +rest}:
-      exact.move(Co.Names.has(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(rest, n)), k), m, Op.run(rest, n), k, i, {==}, u, x => exact.ok(rest, n, k, i, x))
+      exact.move(~lim, ~TR, ~TO, ~TL, Co.Names.has(Ag.Again(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n)), k), m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), k, i, {==}, u, x => exact.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k, i, x))
     case Con{Op.Op.made{+s, +j}, +rest}:
-      Hi.made.case(st => Yes(Us.Reg(Eg.Engine.users(st), i, k)) -> St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k)), i), s, j, Op.run(rest, n), x => exact.ok(rest, n, k, i, x),
-        +o => f => e => x => exact.keep(Sd.Name.is_eq(j, k), o, s, j, Op.run(rest, n), k, i, {==}, x, y => exact.ok(rest, n, k, i, y)))(u)
+      Hi.made.case(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, st => Yes(Us.Reg(Co.Engine.users(TR, TO, TL, st), i, k)) -> St.In(Co.Entry.names(TO, Ag.Entry.at(TR, TO, TL, st, k)), i), s, j, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), x => exact.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k, i, x), +o => f => e => x => exact.keep(~TR, ~TO, ~TL, ~hom, Sd.Name.is_eq(j, k), o, s, j, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), k, i, {==}, x, y => exact.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k, i, y)))(u)
     case Con{Op.Op.last{+pl, +la}, +rest}:
-      Hi.last.case(Ob.Obj, Ob.Obj, Lk.Linked, rt => ds => kn => es => us => ws => Yes(Us.Reg(us, i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), i), Op.run(rest, n), pl, la, x => exact.ok(rest, n, k, i, x))(u)
+      Hi.last.case(TR, TO, TL, rt => ds => kn => es => us => ws => Yes(Us.Reg(us, i, k)) -> St.In(Co.Entry.names(TO, Nm.Trie.get(Co.Entry<TO>, k, es)), i), Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), pl, la, x => exact.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k, i, x))(u)
 
 # Names of entries
 # ----------------
@@ -372,45 +359,42 @@ def notes.wide(nt: Co.Notes, +w: Bool, +h: Nt.Home) -> {Co.Notes.wide(Co.Notes.m
     case Co.Notes{_, _, _, _}:
       {==}
 
-def kept.wide(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Engine.is_wide(Eg.Engine.keep(o, s, j, st)) == Bool.or(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st)) : Bool}:
-  %Equal.sym(Eg.Engine, Eg.Engine.keep(o, s, j, st), Eg.Engine.keep.of(Hi.New(o, j, st), Hi.Wide(Hi.Fits(o, j, st)), o, s, j, st), Hi.keep.is(o, s, j, st)) : {Eg.Engine.is_wide(_) == Bool.or(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st)) : Bool}
-  notes.wide(Eg.Engine.notes(st), Hi.Wide(Hi.Fits(o, j, st)), Nt.Home.def{s, j})
+def kept.wide(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, +o: Wk.Out<TO>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Co.Engine<TR, TO, TL>) -> {Co.Engine.is_wide(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st)) == Bool.or(Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Co.Engine.is_wide(TR, TO, TL, st)) : Bool}:
+  %Equal.sym(Co.Engine<TR, TO, TL>, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), Co.Engine.keep.of(TR, TO, TL, Hi.New(~TR, ~TO, ~TL, ~hom, o, j, st), Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), o, s, j, st), Hi.keep.is(~TR, ~TO, ~TL, ~hom, o, s, j, st)) : {Co.Engine.is_wide(TR, TO, TL, _) == Bool.or(Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Co.Engine.is_wide(TR, TO, TL, st)) : Bool}
+  notes.wide(Co.Engine.notes(TR, TO, TL, st), Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Nt.Home.def{s, j})
 
 # another name than that of the def itself
-def new.inv(f: Co.Fit, +o: Wk.Out<Ob.Obj>, +j: List<&2, Word(8n)>, +st: Eg.Engine, +x: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, x) == False{} : Bool}, w: No(Hi.Wide(f)), h: St.In(Co.Picked.names(Hi.New.if(f, o, j, st)), x)) -> St.In(Co.Picked.names(Hi.From(Ob.Obj, Ob.Obj, Lk.Linked, o, j, st)), x):
+def new.inv(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, f: Co.Fit, +o: Wk.Out<TO>, +j: List<&2, Word(8n)>, +st: Co.Engine<TR, TO, TL>, +x: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, x) == False{} : Bool}, w: No(Hi.Wide(f)), h: St.In(Co.Picked.names(Hi.New.if(~TR, ~TO, ~TL, ~hom, f, o, j, st)), x)) -> St.In(Co.Picked.names(Hi.From(TR, TO, TL, o, j, st)), x):
   match f:
     case Co.Fit.all{}:
       h
     case Co.Fit.own{}:
-      St.or.rest(Sd.Name.is_eq(j, x), Co.Names.has(Co.Picked.names(Hi.From(Ob.Obj, Ob.Obj, Lk.Linked, o, j, st)), x), St.add.inv.if(Co.Picked.has(Hi.From(Ob.Obj, Ob.Obj, Lk.Linked, o, j, st), j), j, Hi.From(Ob.Obj, Ob.Obj, Lk.Linked, o, j, st), x, h), n)
+      St.or.rest(Sd.Name.is_eq(j, x), Co.Names.has(Co.Picked.names(Hi.From(TR, TO, TL, o, j, st)), x), St.add.inv.if(Co.Picked.has(Hi.From(TR, TO, TL, o, j, st), j), j, Hi.From(TR, TO, TL, o, j, st), x, h), n)
     case Co.Fit.no{}:
-      K.ft(St.In(Co.Picked.names(Hi.From(Ob.Obj, Ob.Obj, Lk.Linked, o, j, st)), x), w)
+      K.ft(St.In(Co.Picked.names(Hi.From(TR, TO, TL, o, j, st)), x), w)
 
 # the names of the object o and the old ones
 def from.inv(-R: Data, -O: Data, -L: Data, +o: Wk.Out<O>, +j: List<&2, Word(8n)>, +st: Co.Engine<R, O, L>, +x: List<&2, Word(8n)>, h: St.In(Co.Picked.names(Hi.From(R, O, L, o, j, st)), x), f: St.In(Co.Entry.used(O, Ag.Entry.at(R, O, L, st, j)), x) -> Yes(Comes(O, Ag.Entry.at(R, O, L, st, j), x))) -> Yes(Bool.or(Co.Names.has(Wk.Out.names(O, o), x), Comes(O, Ag.Entry.at(R, O, L, st, j), x))):
   or.map(Co.Names.has(Wk.Out.names(O, o), x), Co.Names.has(Co.Picked.names(Co.Picked.of(Co.Entry.used(O, Ag.Entry.at(R, O, L, st, j)))), x), Comes(O, Ag.Entry.at(R, O, L, st, j), x), St.adds.inv(Wk.Out.names(O, o), Co.Picked.of(Co.Entry.used(O, Ag.Entry.at(R, O, L, st, j))), x, h), y => f(St.of.inv(Co.Entry.used(O, Ag.Entry.at(R, O, L, st, j)), x, y)))
 
-def narrow.here(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine, +x: List<&2, Word(8n)>, +nx: {Sd.Name.is_eq(j, x) == False{} : Bool}, +w: No(Bool.or(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st))), z: {Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, h: St.In(Co.Picked.names(Hi.New(o, j, st)), x),
-  ih: No(Eg.Engine.is_wide(st)) -> St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j)), x) -> Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), x))) -> Yes(Comes(Ob.Obj, Some{Hi.Kept(o, s, j, st)}, x)):
-  comes.with(Ob.Obj, Old(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j)), s, o, Co.Picked.names(Hi.New(o, j, st)), x, Equal.trans(Maybe<&2, Wk.Out<Ob.Obj>>, Eg.Entry.out(Some{Old(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j))}, s), Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), s), None{}, out.old(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), s), z),
-    (%Equal.sym(Bool, Comes(Ob.Obj, Some{Old(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j))}, x), Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), x), comes.old(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), x)) : Yes(Bool.or(Co.Names.has(Wk.Out.names(Ob.Obj, o), x), _));
-     from.inv(Ob.Obj, Ob.Obj, Lk.Linked, o, j, st, x, new.inv(Hi.Fits(o, j, st), o, j, st, x, nx, Bo.or.f.l(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st), w), h), y => ih(Bo.or.f.r(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st), w), y))))
+def narrow.here(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, +o: Wk.Out<TO>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Co.Engine<TR, TO, TL>, +x: List<&2, Word(8n)>, +nx: {Sd.Name.is_eq(j, x) == False{} : Bool}, +w: No(Bool.or(Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Co.Engine.is_wide(TR, TO, TL, st))), z: {Co.Entry.out(TO, Ag.Entry.at(TR, TO, TL, st, j), s) == None{} : Maybe<&2, Wk.Out<TO>>}, h: St.In(Co.Picked.names(Hi.New(~TR, ~TO, ~TL, ~hom, o, j, st)), x),
+  ih: No(Co.Engine.is_wide(TR, TO, TL, st)) -> St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, j)), x) -> Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, st, j), x))) -> Yes(Comes(TO, Some{Hi.Kept(~TR, ~TO, ~TL, ~hom, o, s, j, st)}, x)):
+  comes.with(TO, Old(TO, Ag.Entry.at(TR, TO, TL, st, j)), s, o, Co.Picked.names(Hi.New(~TR, ~TO, ~TL, ~hom, o, j, st)), x, Equal.trans(Maybe<&2, Wk.Out<TO>>, Co.Entry.out(TO, Some{Old(TO, Ag.Entry.at(TR, TO, TL, st, j))}, s), Co.Entry.out(TO, Ag.Entry.at(TR, TO, TL, st, j), s), None{}, out.old(TO, Ag.Entry.at(TR, TO, TL, st, j), s), z), (%Equal.sym(Bool, Comes(TO, Some{Old(TO, Ag.Entry.at(TR, TO, TL, st, j))}, x), Comes(TO, Ag.Entry.at(TR, TO, TL, st, j), x), comes.old(TO, Ag.Entry.at(TR, TO, TL, st, j), x)) : Yes(Bool.or(Co.Names.has(Wk.Out.names(TO, o), x), _));
+     from.inv(TR, TO, TL, o, j, st, x, new.inv(~TR, ~TO, ~TL, ~hom, Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st), o, j, st, x, nx, Bo.or.f.l(Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Co.Engine.is_wide(TR, TO, TL, st), w), h), y => ih(Bo.or.f.r(Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Co.Engine.is_wide(TR, TO, TL, st), w), y))))
 
-def narrow.keep(b: Bool, +o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +nx: {Sd.Name.is_eq(k, x) == False{} : Bool}, +e: {Sd.Name.is_eq(j, k) == b : Bool}, +z: {Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, +w: No(Eg.Engine.is_wide(Eg.Engine.keep(o, s, j, st))), h: St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), k)), x),
-  ih: No(Eg.Engine.is_wide(st)) -> St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k)), x) -> Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), x))) -> Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), k), x)):
+def narrow.keep(~TR: Data, ~TO: Data, ~TL: Data, ~hom: TO -> List<&2, Nt.Home>, b: Bool, +o: Wk.Out<TO>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Co.Engine<TR, TO, TL>, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +nx: {Sd.Name.is_eq(k, x) == False{} : Bool}, +e: {Sd.Name.is_eq(j, k) == b : Bool}, +z: {Co.Entry.out(TO, Ag.Entry.at(TR, TO, TL, st, j), s) == None{} : Maybe<&2, Wk.Out<TO>>}, +w: No(Co.Engine.is_wide(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st))), h: St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), k)), x),
+  ih: No(Co.Engine.is_wide(TR, TO, TL, st)) -> St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, k)), x) -> Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, st, k), x))) -> Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), k), x)):
   match b:
     case True{}:
-      +v = {(%kept.wide(o, s, j, st) : No(_); w) : No(Bool.or(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st)))}
+      +v = {(%kept.wide(~TR, ~TO, ~TL, ~hom, o, s, j, st) : No(_); w) : No(Bool.or(Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Co.Engine.is_wide(TR, TO, TL, st)))}
       +q = Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e))
-      %Np.name.eq(j, k, e) : Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), _), x))
-      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), j), Some{Hi.Kept(o, s, j, st)}, Hi.kept.here(o, s, j, st)) : Yes(Comes(Ob.Obj, _, x))
-      narrow.here(o, s, j, st, x, (%q : {Sd.Name.is_eq(_, x) == False{} : Bool}; nx), v, z,
-        (%used.with(Ob.Obj, Old(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j)), s, o, Co.Picked.names(Hi.New(o, j, st))) : St.In(_, x); %Hi.kept.here(o, s, j, st) : St.In(Eg.Entry.used(_), x); %q : St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), _)), x); h),
-        a => c => (%q : Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, _), x)); ih(a, (%Np.name.eq(j, k, e) : St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, _)), x); c))))
+      %Np.name.eq(j, k, e) : Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), _), x))
+      %Equal.sym(Maybe<&2, Co.Entry<TO>>, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), j), Some{Hi.Kept(~TR, ~TO, ~TL, ~hom, o, s, j, st)}, Hi.kept.here(~TR, ~TO, ~TL, ~hom, o, s, j, st)) : Yes(Comes(TO, _, x))
+      narrow.here(~TR, ~TO, ~TL, ~hom, o, s, j, st, x, (%q : {Sd.Name.is_eq(_, x) == False{} : Bool}; nx), v, z, (%used.with(TO, Old(TO, Ag.Entry.at(TR, TO, TL, st, j)), s, o, Co.Picked.names(Hi.New(~TR, ~TO, ~TL, ~hom, o, j, st))) : St.In(_, x); %Hi.kept.here(~TR, ~TO, ~TL, ~hom, o, s, j, st) : St.In(Co.Entry.used(TO, _), x); %q : St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), _)), x); h), a => c => (%q : Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, st, _), x)); ih(a, (%Np.name.eq(j, k, e) : St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, _)), x); c))))
     case False{}:
-      +v = {(%kept.wide(o, s, j, st) : No(_); w) : No(Bool.or(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st)))}
-      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, j, st), k), Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), Hi.kept.other(o, s, j, st, k, e)) : Yes(Comes(Ob.Obj, _, x))
-      ih(Bo.or.f.r(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st), v), (%Hi.kept.other(o, s, j, st, k, e) : St.In(Eg.Entry.used(_), x); h))
+      +v = {(%kept.wide(~TR, ~TO, ~TL, ~hom, o, s, j, st) : No(_); w) : No(Bool.or(Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Co.Engine.is_wide(TR, TO, TL, st)))}
+      %Equal.sym(Maybe<&2, Co.Entry<TO>>, Ag.Entry.at(TR, TO, TL, Co.Engine.keep(~TR, ~TO, ~TL, ~hom, o, s, j, st), k), Ag.Entry.at(TR, TO, TL, st, k), Hi.kept.other(~TR, ~TO, ~TL, ~hom, o, s, j, st, k, e)) : Yes(Comes(TO, _, x))
+      ih(Bo.or.f.r(Hi.Wide(Hi.Fits(~TR, ~TO, ~TL, ~hom, o, j, st)), Co.Engine.is_wide(TR, TO, TL, st), v), (%Hi.kept.other(~TR, ~TO, ~TL, ~hom, o, s, j, st, k, e) : St.In(Co.Entry.used(TO, _), x); h))
 
 # an entry without objects
 def bare.used(-O: Data, ks: Names()) -> {Co.Entry.used(O, Co.Entry.bare(O, ks)) == Nil{} : Names()}:
@@ -442,18 +426,18 @@ def drop.here(-O: Data, b: Bool, +js: Names(), +es: Nm.Trie<Co.Entry<O>>, +k: Li
     case True{}:
       K.ff(Yes(Comes(O, Nm.Trie.get(Co.Entry<O>, k, Co.Entries.drop(O, js, es)), x)), (%none.used(O, Nm.Trie.get(Co.Entry<O>, k, Co.Entries.drop(O, js, es)), En.drop.in(O, js, es, k, Nt.Side.call{}, e), En.drop.in(O, js, es, k, Nt.Side.value{}, e), En.drop.in(O, js, es, k, Nt.Side.tree{}, e)) : St.In(_, x); h))
 
-def move.wide(+m: Mv.Move, +st: Eg.Engine) -> {Eg.Engine.is_wide(Mv.Move.run(m, st)) == Eg.Engine.is_wide(st) : Bool}:
+def move.wide(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, +m: Mv.Move, +st: Co.Engine<TR, TO, TL>) -> {Co.Engine.is_wide(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st)) == Co.Engine.is_wide(TR, TO, TL, st) : Bool}:
   {==}
 
-def narrow.move(b: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +e: {Co.Names.has(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), k) == b : Bool}, h: St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k)), x), ih: St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k)), x) -> Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), x))) -> Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k), x)):
+def narrow.move(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, b: Bool, +m: Mv.Move, +st: Co.Engine<TR, TO, TL>, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +e: {Co.Names.has(Ag.Again(TR, TO, TL, m, st), k) == b : Bool}, h: St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st), k)), x), ih: St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, k)), x) -> Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, st, k), x))) -> Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st), k), x)):
   match b:
     case True{}:
-      +ks = Co.Picked.names(En.Renewed(Ob.Obj, Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, st), k, Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st)))))
-      K.ff(Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k), x)), (%bare.used(Ob.Obj, ks) : St.In(_, x);
-        %En.renew.in(Ob.Obj, Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st)), k, e, Ag.again.once(Ob.Obj, Ob.Obj, Lk.Linked, m, st)) : St.In(Eg.Entry.used(_), x); h))
+      +ks = Co.Picked.names(En.Renewed(TO, Mv.Move.defs(TR, TO, TL, m, st), k, Nm.Trie.get(Co.Entry<TO>, k, Co.Entries.drop(TO, Ag.Dropped(~lim, ~TR, ~TO, ~TL, m, st), Co.Engine.entries(TR, TO, TL, st)))))
+      K.ff(Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st), k), x)), (%bare.used(TO, ks) : St.In(_, x);
+        %En.renew.in(TO, Ag.Again(TR, TO, TL, m, st), Mv.Move.defs(TR, TO, TL, m, st), Co.Entries.drop(TO, Ag.Dropped(~lim, ~TR, ~TO, ~TL, m, st), Co.Engine.entries(TR, TO, TL, st)), k, e, Ag.again.once(TR, TO, TL, m, st)) : St.In(Co.Entry.used(TO, _), x); h))
     case False{}:
-      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k), Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st))), Hi.entry.stays(m, st, k, e)) : Yes(Comes(Ob.Obj, _, x))
-      drop.here(Ob.Obj, Co.Names.has(Ag.Dropped(m, st), k), Ag.Dropped(m, st), Eg.Engine.entries(st), k, x, {==}, (%Hi.entry.stays(m, st, k, e) : St.In(Eg.Entry.used(_), x); h), ih)
+      %Equal.sym(Maybe<&2, Co.Entry<TO>>, Ag.Entry.at(TR, TO, TL, Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, st), k), Nm.Trie.get(Co.Entry<TO>, k, Co.Entries.drop(TO, Ag.Dropped(~lim, ~TR, ~TO, ~TL, m, st), Co.Engine.entries(TR, TO, TL, st))), Hi.entry.stays(~lim, ~TR, ~TO, ~TL, m, st, k, e)) : Yes(Comes(TO, _, x))
+      drop.here(TO, Co.Names.has(Ag.Dropped(~lim, ~TR, ~TO, ~TL, m, st), k), Ag.Dropped(~lim, ~TR, ~TO, ~TL, m, st), Co.Engine.entries(TR, TO, TL, st), k, x, {==}, (%Hi.entry.stays(~lim, ~TR, ~TO, ~TL, m, st, k, e) : St.In(Co.Entry.used(TO, _), x); h), ih)
 
 def last.wide(-R: Data, -O: Data, -L: Data, st: Co.Engine<R, O, L>, -pl: Bool, -la: Co.Last<O, L>) -> {Co.Engine.is_wide(R, O, L, Co.Engine.linked(R, O, L, Co.Engine.with(R, O, L, st, la), pl)) == Co.Engine.is_wide(R, O, L, st) : Bool}:
   match st:
@@ -462,16 +446,15 @@ def last.wide(-R: Data, -O: Data, -L: Data, st: Co.Engine<R, O, L>, -pl: Bool, -
 
 # FACT: when no object names another def that it does not come from, the names of an entry with
 # an object are the name of its def, and those that its objects come from
-def narrow.ok(h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<Ob.Obj>, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +nx: {Sd.Name.is_eq(k, x) == False{} : Bool}, w: No(Eg.Engine.is_wide(Op.run(h, n))), u: St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), x)) -> Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), x)):
+def narrow.ok(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~emp: TR -> TL, h: Op.Ops(TO, TL), +n: Op.Seed<TR>, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +nx: {Sd.Name.is_eq(k, x) == False{} : Bool}, w: No(Co.Engine.is_wide(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n))), u: St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k)), x)) -> Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, h, n), k), x)):
   match h:
     case Nil{}:
       u
     case Con{Op.Op.move{+m}, +rest}:
-      +v = {(%move.wide(m, Op.run(rest, n)) : No(_); w) : No(Eg.Engine.is_wide(Op.run(rest, n)))}
-      narrow.move(Co.Names.has(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(rest, n)), k), m, Op.run(rest, n), k, x, {==}, u, y => narrow.ok(rest, n, k, x, nx, v, y))
+      +v = {(%move.wide(~lim, ~TR, ~TO, ~TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n)) : No(_); w) : No(Co.Engine.is_wide(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n)))}
+      narrow.move(~lim, ~TR, ~TO, ~TL, Co.Names.has(Ag.Again(TR, TO, TL, m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n)), k), m, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), k, x, {==}, u, y => narrow.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k, x, nx, v, y))
     case Con{Op.Op.made{+s, +j}, +rest}:
-      Hi.made.case(st => No(Eg.Engine.is_wide(st)) -> St.In(Eg.Entry.used(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k)), x) -> Yes(Comes(Ob.Obj, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), x)), s, j, Op.run(rest, n), a => c => narrow.ok(rest, n, k, x, nx, a, c),
-        +o => f => z => +a => c => narrow.keep(Sd.Name.is_eq(j, k), o, s, j, Op.run(rest, n), k, x, nx, {==}, z, a, c, y => d => narrow.ok(rest, n, k, x, nx, y, d)))(w, u)
+      Hi.made.case(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, st => No(Co.Engine.is_wide(TR, TO, TL, st)) -> St.In(Co.Entry.used(TO, Ag.Entry.at(TR, TO, TL, st, k)), x) -> Yes(Comes(TO, Ag.Entry.at(TR, TO, TL, st, k), x)), s, j, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), a => c => narrow.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k, x, nx, a, c), +o => f => z => +a => c => narrow.keep(~TR, ~TO, ~TL, ~hom, Sd.Name.is_eq(j, k), o, s, j, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), k, x, nx, {==}, z, a, c, y => d => narrow.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k, x, nx, y, d)))(w, u)
     case Con{Op.Op.last{+pl, +la}, +rest}:
-      +v = {(%last.wide(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(rest, n), pl, la) : No(_); w) : No(Eg.Engine.is_wide(Op.run(rest, n)))}
-      Hi.last.case(Ob.Obj, Ob.Obj, Lk.Linked, rt => ds => kn => es => us => ws => St.In(Eg.Entry.used(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), x) -> Yes(Comes(Ob.Obj, Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), x)), Op.run(rest, n), pl, la, y => narrow.ok(rest, n, k, x, nx, v, y))(u)
+      +v = {(%last.wide(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), pl, la) : No(_); w) : No(Co.Engine.is_wide(TR, TO, TL, Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n)))}
+      Hi.last.case(TR, TO, TL, rt => ds => kn => es => us => ws => St.In(Co.Entry.used(TO, Nm.Trie.get(Co.Entry<TO>, k, es)), x) -> Yes(Comes(TO, Nm.Trie.get(Co.Entry<TO>, k, es), x)), Op.run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), pl, la, y => narrow.ok(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n, k, x, nx, v, y))(u)

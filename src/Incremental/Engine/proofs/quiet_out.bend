@@ -73,26 +73,18 @@ def add.good(hidden: Bool, +j: Nt.Home, +us: Tn.Users(), m: En.Moves, g: Good(m)
 def add.keep(hidden: Bool, +j: Nt.Home, +us: Tn.Users(), m: En.Moves, +s: Nt.Side, +k: Name(), e: T(Has(m, s, k))) -> T(Has(En.Moves.add(hidden, j, us, m), s, k)):
   match hidden m:
     case True{} En.Moves{+ks, +hs}:
-      or.case(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(hs, Nt.Home.def{s, k}), T(Has(En.Moves{ks, Con{j, hs}}, s, k)), e,
-        a => Bo.or.l(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), a),
-        b => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.tail(j, hs, Nt.Home.def{s, k}, b)))
+      or.case(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(hs, Nt.Home.def{s, k}), T(Has(En.Moves{ks, Con{j, hs}}, s, k)), e, a => Bo.or.l(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), a), b => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.tail(j, hs, Nt.Home.def{s, k}, b)))
     case False{} En.Moves{+ks, +hs}:
       +qs = Co.Picked.adds(Co.Home.users(j, us), ks)
-      or.case(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(hs, Nt.Home.def{s, k}), T(Has(En.Moves{qs, Con{j, hs}}, s, k)), e,
-        a => Bo.or.l(Co.Names.has(Co.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.adds.keep(Co.Home.users(j, us), ks, k, a)),
-        b => Bo.or.r(Co.Names.has(Co.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.tail(j, hs, Nt.Home.def{s, k}, b)))
+      or.case(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(hs, Nt.Home.def{s, k}), T(Has(En.Moves{qs, Con{j, hs}}, s, k)), e, a => Bo.or.l(Co.Names.has(Co.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.adds.keep(Co.Home.users(j, us), ks, k, a)), b => Bo.or.r(Co.Names.has(Co.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.tail(j, hs, Nt.Home.def{s, k}, b)))
 
 def add.here(hidden: Bool, +j: Nt.Home, +us: Tn.Users(), m: En.Moves, +s: Nt.Side, +k: Name(), +g: Good(m), e: T(Bool.or(Nt.Home.is_eq(j, Nt.Home.def{s, k}), Bool.and(Bool.not(hidden), Co.Names.has(Co.Home.users(j, us), k))))) -> T(Has(En.Moves.add(hidden, j, us, m), s, k)):
   match hidden m:
     case True{} En.Moves{+ks, +hs}:
-      or.case(Nt.Home.is_eq(j, Nt.Home.def{s, k}), False{}, T(Has(En.Moves{ks, Con{j, hs}}, s, k)), e,
-        a => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.head(j, hs, Nt.Home.def{s, k}, a)),
-        b => K.ff(T(Has(En.Moves{ks, Con{j, hs}}, s, k)), b))
+      or.case(Nt.Home.is_eq(j, Nt.Home.def{s, k}), False{}, T(Has(En.Moves{ks, Con{j, hs}}, s, k)), e, a => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.head(j, hs, Nt.Home.def{s, k}, a)), b => K.ff(T(Has(En.Moves{ks, Con{j, hs}}, s, k)), b))
     case False{} En.Moves{+ks, +hs}:
       +qs = Co.Picked.adds(Co.Home.users(j, us), ks)
-      or.case(Nt.Home.is_eq(j, Nt.Home.def{s, k}), Co.Names.has(Co.Home.users(j, us), k), T(Has(En.Moves{qs, Con{j, hs}}, s, k)), e,
-        a => Bo.or.r(Co.Names.has(Co.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.head(j, hs, Nt.Home.def{s, k}, a)),
-        b => Bo.or.l(Co.Names.has(Co.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.adds.here(Co.Home.users(j, us), ks, k, g, b)))
+      or.case(Nt.Home.is_eq(j, Nt.Home.def{s, k}), Co.Names.has(Co.Home.users(j, us), k), T(Has(En.Moves{qs, Con{j, hs}}, s, k)), e, a => Bo.or.r(Co.Names.has(Co.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.head(j, hs, Nt.Home.def{s, k}, a)), b => Bo.or.l(Co.Names.has(Co.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.adds.here(Co.Home.users(j, us), ks, k, g, b)))
 
 def move.good(f: Lk.Func, +us: Tn.Users(), +m: En.Moves, g: Good(m)) -> Good(En.Func.move(f, us, m)):
   match f:
@@ -158,9 +150,7 @@ def funcs.in(fs: List<&2, Lk.Func>, +us: Tn.Users(), +m: En.Moves, +s: Nt.Side, 
       K.ff(T(Has(m, s, k)), i)
     case Con{+f, +rest}:
       +m2 = En.Func.move(f, us, m)
-      some.case(Lk.Func, E.In(rest, F.Fn(j, w, c)), Lk.Func.cmp(F.Fn(j, w, c), f), f, T(Has(En.Funcs.moves(rest, us, m2), s, k)), i,
-        a => funcs.in(rest, us, m2, s, k, j, w, c, move.good(f, us, m, g), n, a),
-        b => funcs.keep(rest, us, m2, s, k, move.here(f, us, m, s, k, g, near.eq(f, j, w, c, us, s, k, n, b))))
+      some.case(Lk.Func, E.In(rest, F.Fn(j, w, c)), Lk.Func.cmp(F.Fn(j, w, c), f), f, T(Has(En.Funcs.moves(rest, us, m2), s, k)), i, a => funcs.in(rest, us, m2, s, k, j, w, c, move.good(f, us, m, g), n, a), b => funcs.keep(rest, us, m2, s, k, move.here(f, us, m, s, k, g, near.eq(f, j, w, c, us, s, k, n, b))))
 
 def last.case(m: Maybe<&2, U32>, b: Bool, +i: U32, -G: Data, e: T(Maybe.is_some(&2, U32, E.First(U32, m, Me.At(b, i)))), a: T(Maybe.is_some(&2, U32, m)) -> G, h: T(b) -> G) -> G:
   match m b:
@@ -178,9 +168,7 @@ def puts.in(ps: List<&2, Lk.Put>, +us: Tn.Users(), +m: En.Moves, +s: Nt.Side, +k
       K.ff(T(Has(m, s, k)), i)
     case Con{Lk.Put{+f, +x}, +rest}:
       +m2 = En.Func.move(f, us, m)
-      last.case(Me.Last(rest, F.Fn(j, w, c)), Cmp.is_eq(Lk.Func.cmp(F.Fn(j, w, c), f)), x, T(Has(En.Puts.moves(rest, us, m2), s, k)), i,
-        a => puts.in(rest, us, m2, s, k, j, w, c, move.good(f, us, m, g), n, a),
-        b => puts.keep(rest, us, m2, s, k, move.here(f, us, m, s, k, g, near.eq(f, j, w, c, us, s, k, n, Wo.is_eq.cmp(Lk.Func.cmp(F.Fn(j, w, c), f), b)))))
+      last.case(Me.Last(rest, F.Fn(j, w, c)), Cmp.is_eq(Lk.Func.cmp(F.Fn(j, w, c), f)), x, T(Has(En.Puts.moves(rest, us, m2), s, k)), i, a => puts.in(rest, us, m2, s, k, j, w, c, move.good(f, us, m, g), n, a), b => puts.keep(rest, us, m2, s, k, move.here(f, us, m, s, k, g, near.eq(f, j, w, c, us, s, k, n, Wo.is_eq.cmp(Lk.Func.cmp(F.Fn(j, w, c), f), b)))))
 
 # What the choice says of a home that stays
 # -----------------------------------------
@@ -190,9 +178,7 @@ def in.l(xs: Homes(), +ys: Homes(), +h: Nt.Home, e: T(En.Homes.are_in(xs, h))) -
     case Nil{}:
       K.ff(T(En.Homes.are_in(ys, h)), e)
     case Con{+i, +rest}:
-      Po.homes.case(i, rest, h, T(En.Homes.are_in(Con{i, List.append(&2, Nt.Home, rest, ys)}, h)), e,
-        a => Po.homes.head(i, List.append(&2, Nt.Home, rest, ys), h, a),
-        b => Po.homes.tail(i, List.append(&2, Nt.Home, rest, ys), h, in.l(rest, ys, h, b)))
+      Po.homes.case(i, rest, h, T(En.Homes.are_in(Con{i, List.append(&2, Nt.Home, rest, ys)}, h)), e, a => Po.homes.head(i, List.append(&2, Nt.Home, rest, ys), h, a), b => Po.homes.tail(i, List.append(&2, Nt.Home, rest, ys), h, in.l(rest, ys, h, b)))
 
 def in.r(xs: Homes(), +ys: Homes(), +h: Nt.Home, e: T(En.Homes.are_in(ys, h))) -> T(En.Homes.are_in(List.append(&2, Nt.Home, xs, ys), h)):
   match xs:
@@ -206,12 +192,7 @@ def homes.in(m: En.Moves, +r: Homes(), +s: Nt.Side, +k: Name(), e: T(Bool.or(Has
     case En.Moves{+ks, +hs}:
       +h = {Nt.Home.def{s, k} : Nt.Home}
       +js = List.append(&2, Nt.Home, hs, r)
-      Pl.once.has(Be.Names.homes(Co.Picked.names(ks), js), h, {==}, Pl.names.homes(Co.Picked.names(ks), js, s, k,
-        or.case(Has(En.Moves{ks, hs}, s, k), En.Homes.are_in(r, h), T(Bool.or(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h))), e,
-          a => or.case(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(hs, h), T(Bool.or(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h))), a,
-            x => Bo.or.l(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h), x),
-            y => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h), in.l(hs, r, h, y))),
-          b => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h), in.r(hs, r, h, b)))))
+      Pl.once.has(Be.Names.homes(Co.Picked.names(ks), js), h, {==}, Pl.names.homes(Co.Picked.names(ks), js, s, k, or.case(Has(En.Moves{ks, hs}, s, k), En.Homes.are_in(r, h), T(Bool.or(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h))), e, a => or.case(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(hs, h), T(Bool.or(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h))), a, x => Bo.or.l(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h), x), y => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h), in.l(hs, r, h, y))), b => Bo.or.r(Co.Names.has(Co.Picked.names(ks), k), En.Homes.are_in(js, h), in.r(hs, r, h, b)))))
 
 def edits.keep(es: List<&2, Be.Edit<Ob.Obj>>, +r: Homes(), +h: Nt.Home, e: T(En.Homes.are_in(r, h))) -> T(En.Homes.are_in(En.Edits.homes(es, r), h)):
   match es:
@@ -273,8 +254,7 @@ def quiet.cut(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Use
   +m0 = {En.Moves{Co.Picked.empty(), Nil{}} : En.Moves}
   +m1 = En.Funcs.moves(Lk.Edits.cuts(es), us, m0)
   +m = En.Puts.moves(ps, us, m1)
-  none.of(Lk.Func, E.In(Lk.Edits.cuts(es), F.Fn(j, w, c)), G2.not.by(Maybe.is_some(&2, Lk.Func, E.In(Lk.Edits.cuts(es), F.Fn(j, w, c))), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.l(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h),
-    puts.keep(ps, us, m1, s, k, funcs.in(Lk.Edits.cuts(es), us, m0, s, k, j, w, c, start.good(), a, e)))), n)))
+  none.of(Lk.Func, E.In(Lk.Edits.cuts(es), F.Fn(j, w, c)), G2.not.by(Maybe.is_some(&2, Lk.Func, E.In(Lk.Edits.cuts(es), F.Fn(j, w, c))), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.l(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), puts.keep(ps, us, m1, s, k, funcs.in(Lk.Edits.cuts(es), us, m0, s, k, j, w, c, start.good(), a, e)))), n)))
 
 # FACT: and it got no new number
 def quiet.put(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Homes(), +s: Nt.Side, +k: Name(), n: {En.Homes.are_in(Out(es, ps, us, os), Nt.Home.def{s, k}) == False{} : Bool}, +j: Nt.Home, +w: Nat, +c: Ob.Body, +a: T(Near(j, w, us, s, k))) ->
@@ -283,5 +263,4 @@ def quiet.put(+es: List<&2, Be.Edit<Ob.Obj>>, +ps: List<&2, Lk.Put>, +us: Tn.Use
   +m0 = {En.Moves{Co.Picked.empty(), Nil{}} : En.Moves}
   +m1 = En.Funcs.moves(Lk.Edits.cuts(es), us, m0)
   +m = En.Puts.moves(ps, us, m1)
-  none.of(U32, Me.Last(ps, F.Fn(j, w, c)), G2.not.by(Maybe.is_some(&2, U32, Me.Last(ps, F.Fn(j, w, c))), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.l(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h),
-    puts.in(ps, us, m1, s, k, j, w, c, funcs.good(Lk.Edits.cuts(es), us, m0, start.good()), a, e))), n)))
+  none.of(U32, Me.Last(ps, F.Fn(j, w, c)), G2.not.by(Maybe.is_some(&2, U32, Me.Last(ps, F.Fn(j, w, c))), e => clash(Out(es, ps, us, os), h, homes.in(m, En.Edits.homes(es, os), s, k, Bo.or.l(Has(m, s, k), En.Homes.are_in(En.Edits.homes(es, os), h), puts.in(ps, us, m1, s, k, j, w, c, funcs.good(Lk.Edits.cuts(es), us, m0, start.good()), a, e))), n)))

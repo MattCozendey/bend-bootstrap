@@ -22,18 +22,18 @@ import ./read_state.bend as St
 def put.keeps(+c: St.Ctx, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +p: Nat, +w: Nt.Wd, +lo: Gc.Le(St.C.s(c), p), +hi: Gc.Le(1n+p, Nat.add(St.C.n(c), St.C.s(c))), +room: St.Room(c, new, old)) -> Ah.Keeps(m, new, old, Nt.Wds.set(m, p, w), new, old):
   I.write.keeps(m, p, w, St.C.s(c), Nat.add(St.C.n(c), St.C.s(c)), new, old, St.C.end(c), room, lo, hi)
 
-def Pushes(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +v: Fl.Val, +w: Nt.Wd) -> Data:
-  St.Inv(c, h, Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w), new, old, Con{B.Item.val{v}, st})
+def Pushes(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +v: B.Item, +w: Nt.Wd) -> Data:
+  St.Inv(c, h, Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w), new, old, Con{v, st})
 
-def push.of(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +v: Fl.Val, +w: Nt.Wd, +live: Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), St.Rg(c, h), St.C.g(c), new, old), +keeps: Ah.Keeps(St.C.m0(c), St.C.new(c), St.C.old(c), m, new, old), +room: St.Room(c, new, old),
-  +hold: Ah.Holds(Re.Tree.of(v), m, new, old, w), +k: Ah.Keeps(m, new, old, Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w), new, old), r: St.Rest(c, Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w), new, old, st)) -> Pushes(c, h, m, new, old, st, v, w):
+def push.of(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +v: B.Item, +w: Nt.Wd, +live: Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), St.Rg(c, h), St.C.g(c), new, old), +keeps: Ah.Keeps(St.C.m0(c), St.C.new(c), St.C.old(c), m, new, old), +room: St.Room(c, new, old),
+  +hold: St.Itm(v, m, new, old, w), +k: Ah.Keeps(m, new, old, Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w), new, old), r: St.Rest(c, Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w), new, old, st)) -> Pushes(c, h, m, new, old, st, v, w):
   (row, (kids, (w29, stk))) = r
   +n = Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w)
   +e = {Equal.sym(Nt.Wd, Nt.Mem.get(n, Nat.add(St.Len(st), St.C.s(c))), w, M.get.same(m, Nat.add(St.Len(st), St.C.s(c)), w)) : {w == Nt.Mem.get(n, Nat.add(St.Len(st), St.C.s(c))) : Nt.Wd}}
-  ((live, (Ah.keeps.trans(St.C.m0(c), St.C.new(c), St.C.old(c), m, new, old, n, new, old, keeps, k), room)), (row, (kids, (w29, ((%e : Ah.Holds(Re.Tree.of(v), n, new, old, _); Ah.keep(Re.Tree.of(v), m, new, old, n, new, old, k, w, hold)), stk)))))
+  ((live, (Ah.keeps.trans(St.C.m0(c), St.C.new(c), St.C.old(c), m, new, old, n, new, old, keeps, k), room)), (row, (kids, (w29, ((%e : St.Itm(v, n, new, old, _); St.itm.keep(v, m, new, old, n, new, old, k, w, hold)), stk)))))
 
 # FACT: a value more on the stack
-def push(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +v: Fl.Val, +w: Nt.Wd, +lt: Gc.Le(1n+St.Len(st), St.C.n(c)), +hold: Ah.Holds(Re.Tree.of(v), m, new, old, w), inv: St.Inv(c, h, m, new, old, st)) -> Pushes(c, h, m, new, old, st, v, w):
+def push(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +v: B.Item, +w: Nt.Wd, +lt: Gc.Le(1n+St.Len(st), St.C.n(c)), +hold: St.Itm(v, m, new, old, w), inv: St.Inv(c, h, m, new, old, st)) -> Pushes(c, h, m, new, old, st, v, w):
   ((+live, (+keeps, +room)), +rest) = inv
   +p = Nat.add(St.Len(st), St.C.s(c))
   +lo = L.le.up(St.Len(st), St.C.s(c))
@@ -41,13 +41,11 @@ def push(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +
   +k = put.keeps(c, m, new, old, p, w, lo, hi, room)
   push.of(c, h, m, new, old, st, v, w, live, keeps, room, hold, k,
     St.rest.off(c, [w], p, m, new, old, new, old, st, k, St.off.in([w], p, St.C.n(c), St.C.s(c), St.C.rows(c), St.C.a(c), lo, hi, St.row.stack(c)), St.off.in([w], p, St.C.n(c), St.C.s(c), St.C.kn(c), St.C.t(c), lo, hi, St.kid.stack(c)),
-      K.le.trans(30n, St.C.s(c), p, St.low.s(c), lo), Inr{K.le.refl(p)}, rest))
+      K.le.trans(St.Lo(c), St.C.s(c), p, St.min.ge(St.C.hp(c), St.C.s(c)), lo), Inr{K.le.refl(p)}, rest))
 
 def pop.stk(i: B.Item, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +s: Nat, h: St.Stk(Con{i, st}, m, new, old, s)) -> St.Stk(st, m, new, old, s):
-  match i h:
-    case B.Item.val{_} Tuple{_, d}: d
-    case B.Item.hole{} e: Empty.absurd(St.Stk(st, m, new, old, s), e)
-    case B.Item.call{_} e: Empty.absurd(St.Stk(st, m, new, old, s), e)
+  (_, d) = h
+  d
 
 # FACT: a value less
 def pop(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +i: B.Item, +st: B.Stack(), inv: St.Inv(c, h, m, new, old, Con{i, st})) -> St.Inv(c, h, m, new, old, st):
@@ -102,7 +100,7 @@ def cell.of(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots()
   +o2 = Hp.Old.add(small, sp, old)
   (n2, (o2, (made, (((live, (Ah.keeps.trans(St.C.m0(c), St.C.new(c), St.C.old(c), m, new, old, Nt.Mem.put(ws, m, h), n2, o2, keeps, k), room.add(small, c, h, M.len(ws), new, old, spot.off(c, h, M.len(ws), lo, hi, St.heap.stack(c)), room))),
     St.rest.off(c, ws, h, m, new, old, n2, o2, st, k, St.off.in(ws, h, St.C.n(c), St.C.hp(c), St.C.rows(c), St.C.a(c), lo, hi, St.row.heap(c)), St.off.in(ws, h, St.C.n(c), St.C.hp(c), St.C.kn(c), St.C.t(c), lo, hi, St.kid.heap(c)),
-      K.le.trans(30n, St.C.hp(c), h, St.low.h(c), lo), stack.off(c, ws, h, St.Len(st), ll, lo, hi, St.heap.stack(c)), rest)), hold))))
+      K.le.trans(St.Lo(c), St.C.hp(c), h, St.min.le(St.C.hp(c), St.C.s(c)), lo), stack.off(c, ws, h, St.Len(st), ll, lo, hi, St.heap.stack(c)), rest)), hold))))
 
 # FACT: a new cell
 def cell(+c: St.Ctx, +h: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +st: B.Stack(), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +xs: Gc.Tree, +ll: Gc.Le(St.Len(st), St.C.n(c)), +lo: Gc.Le(St.C.hp(c), h), +hi: Gc.Le(Nat.add(M.len(ws), h), Nat.add(St.C.n(c), St.C.hp(c))), +hall: Ah.Holds.all(xs, m, new, old, ws), +shape: Hp.Cell.shape(t, ws), inv: St.Inv(c, h, m, new, old, st)) -> Celled(c, h, m, new, old, st, t, ws, xs):

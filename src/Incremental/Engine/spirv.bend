@@ -28,6 +28,13 @@ def Engine() -> Data:
 def Compiled() -> Data:
   Co.Compiled<Sp.Runtime, Obj(), Sp.Linked, Sp.Patch>
 
+# the functions of the target that the engine calls have one name each, so that a proof can name the same ones
+def Obj.names(bs: Obj(), h: Nt.Home) -> Bool:
+  Sp.Bodies.names(bs, h)
+
+def Link.none(r: Sp.Runtime) -> Sp.Linked:
+  Sp.Linked.empty(Sp.Runtime.box(r))
+
 def Engine.open(+rt: Sp.Runtime, n: Nat) -> Engine():
   Co.Engine.open(Sp.Runtime, Obj(), Sp.Linked, rt, Sp.Linked.empty(Sp.Runtime.box(rt)), n)
 
@@ -42,9 +49,9 @@ def Link.step(l: Sp.Linked, rt: Sp.Runtime, es: List<&2, Be.Edit<Obj()>>, _us: N
 
 def Engine.compile(st: Engine()) -> Compiled():
   Co.Engine.compile(~Tune.limits(), ~Sp.Runtime, ~Obj(), ~Sp.Linked, ~Sp.Patch, ~Compiled(),
-    ~Bui.Obj.of, ~Bui.Bodies.homes, ~(bs => h => Sp.Bodies.names(bs, h)),
+    ~Bui.Obj.of, ~Bui.Bodies.homes, ~Obj.names,
     ~Sp.Runtime.with, ~Sp.Runtime.homes,
-    ~(r => Sp.Linked.empty(Sp.Runtime.box(r))), ~Link.step,
+    ~Link.none, ~Link.step,
     ~Sp.Plain.patches,
     ~(ps => s => ok => Co.Compiled{ps, s, ok}), st)
 
