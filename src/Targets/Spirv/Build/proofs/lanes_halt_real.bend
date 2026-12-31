@@ -50,7 +50,7 @@ def Call() -> Ss.Call:
   Ss.Call.eval{Two(), [Young(), Aged()]}
 
 def Noted() -> List<&2, S.Noted>:
-  [S.Noted{Young(), [Aged()]}, S.Noted{Aged(), Nil{}}]
+  [S.Noted{Aged(), Nil{}}, S.Noted{Young(), [Aged()]}]
 
 def To(a: Nat) -> Nt.Wd:
   Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, False{}}
@@ -63,7 +63,7 @@ def put(a: Nat, w: Nt.Wd, m: Words()) -> Words():
 
 def Mem() -> Words():
   put(Nt.Flat.at(), Rr.Flat(), put(2n, Nt.Wd.hdr{2n, Nt.Fn.rt{Sel.Rt.done()}}, put(3n, Nt.Wd.none{}, put(40n, Nt.Wd.nat{1n}, put(41n, Nt.Wd.nat{2n},
-    put(64n, Nt.Wd.num{2n}, put(65n, To(1026n), put(66n, To(1024n), put(1023n, Nt.Wd.num{0n},
+    put(64n, Nt.Wd.num{2n}, put(65n, To(1024n), put(66n, To(1026n), put(1023n, Nt.Wd.num{0n},
       put(1024n, Nt.Wd.hdr{2n, F(8n)}, put(1025n, To(Rt.Bottom.frame()), put(1026n, Nt.Wd.hdr{2n, F(7n)}, put(1027n, To(1024n), Nil{})))))))))))))
 
 def Shown() -> Spots():
@@ -108,7 +108,7 @@ def holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Call()), [To.pai
   (Inl{pair()}, (Inl{young()}, Unit{}))
 
 def watched() -> N.Halted.watched(Call(), To(1026n), Noted(), Mem(), Shown(), T.Space(1026n, 1026n, 1024n, 1024n, Hands(), New(), Old())):
-  (((Nil{}, {==}), (([Young()], {==}), Unit{})), (({==}, (0n, ({==}, {==}))), ((Inl{young()}, ({==}, {==})), ((Inl{aged()}, ({==}, {==})), Unit{}))))
+  (((([Young()], {==}), {==}), (((Nil{}, {==}), {==}), Unit{})), (({==}, (0n, ({==}, {==}))), ((Inl{aged()}, ({==}, {==})), ((Inl{young()}, ({==}, {==})), Unit{}))))
 
 # of the program: it has the functions of a lane, and Rt.collect of two words as the lanes have it
 def collected(+fs: List<&2, Nt.Fun>, +funs: Gc.Funs.in(W.Funs(Y()), fs), +has: {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(2n)}) == Some{Lc.Collect.fun(2n)} : Maybe<&2, Nt.Fun>}, +f: Nt.Fn) ->
