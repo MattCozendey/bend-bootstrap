@@ -2,8 +2,10 @@
 # ==============================================================================
 
 import Base
+import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_nat.bend as T
@@ -158,3 +160,25 @@ def run.stays(j: Nat, -bs: List<&2, Fl.Block>, r: Fl.Step, +h: {is_next(r) == Fa
 
 def no.next(-G: Type, +j: Nat, +bs: List<&2, Fl.Block>, +r: Fl.Step, +h: {is_next(r) == False{} : Bool}, -s: Fl.State, +e: {Fl.State.run(j, bs, r) == Fl.Step.next{s} : Fl.Step}) -> G:
   K.ft(G, (%e : {is_next(_) == False{} : Bool}; run.stays(j, bs, r, h)))
+
+# Frames
+# ------
+
+def eq.self(b: Bool) -> {Cd.Bool.is_eq(b, b) == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def takes.top(fs: List<&2, Fl.Frame>, +E: D.Env, +g: Bool, h: R.True(N.Stack.takes(E, fs, g))) -> R.True(N.Stack.takes(E, fs, N.Stack.top(E, fs))):
+  match fs:
+    case Nil{}:
+      {==}
+    case Con{Fl.Frame{+f, _}, +rest}:
+      K.and.i(Cd.Bool.is_eq(N.Fn.waits(E, f), N.Fn.waits(E, f)), N.Stack.takes(E, rest, N.Fn.gives(E, f)), eq.self(N.Fn.waits(E, f)), K.and.r(Cd.Bool.is_eq(N.Fn.waits(E, f), g), N.Stack.takes(E, rest, N.Fn.gives(E, f)), h))
+
+def stands.of(+E: D.Env, +g: Bool, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, b: N.Below(E, g, fs, kf)) -> N.Stands(E, fs):
+  (d, t) = b
+  (kf, (d, takes.top(fs, E, g, t)))
+

@@ -82,7 +82,7 @@ def atom.list(+a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, +env: F
 # ----
 
 # what is known where the block and K start with an instruction
-def here.use(-c: Cd.Code, -ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, -x: R.Cx, -n0: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -G: Type, h: C.Here(c, ls, n, g, x, n0, env, fs),
+def here.use(-c: Cd.Code, -ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, -x: R.Cx, -n0: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -G: Type, h: C.Here(c, ls, n, g, x, n0, env, fs),
   f: @+m: Nat -> @+xs: Cd.Val -> @+kf: List<&2, Cd.Frame> -> @+l: R.True(Nat.is_le(n0, m)) -> @+e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{c, xs, kf}} : Cd.Step} ->
     @+a: Re.Lvs.are(ls, R.Cx.env(x), env, xs) -> @+s: {Fl.Val.length(env) == n : Nat} -> @+b: N.Below(R.Cx.env(x), g, fs, kf) -> G) -> G:
   match h:
@@ -129,7 +129,7 @@ def list.at(+a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +x: R.Cx, +env: Fl.V
   Holds(y => R.True(Ks.Val.are_terms(y)), Cd.Atom.val(R.Cx.defs(x), xs, a), x, env, C.Atom.at(ls, a)):
   holds.of(y => R.True(Ks.Val.are_terms(y)), Cd.Atom.val(R.Cx.defs(x), xs, a), x, env, C.Atom.at(ls, a), atom.list(a, ls, xs, R.Cx.env(x), env, i, k))
 
-def below.term(-g: Bool, -x: R.Cx, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>, e: K.False(g), b: N.Below(R.Cx.env(x), g, fs, kf)) -> N.Below(R.Cx.env(x), False{}, fs, kf):
+def below.term(+g: Bool, -x: R.Cx, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>, e: K.False(g), b: N.Below(R.Cx.env(x), g, fs, kf)) -> N.Below(R.Cx.env(x), False{}, fs, kf):
   %e : N.Below(R.Cx.env(x), _, fs, kf)
   b
 
@@ -217,6 +217,6 @@ def min.right(+a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps
       min.end(a, a2, x, n0, env, C.Atom.at(ls, a), C.Atom.at(ls, a2), fs, m, xs, kf, l, e, below.term(g, x, fs, kf, gf, b), term.at(a, ls, xs, x, env, i, kt), term.at(a2, ls, xs, x, env, i, kt2))))
 
 # K is stuck
-def stuck.right(-p: Fs.Prog, +x: R.Cx, -ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, -n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.stuck{}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.stuck{}, env, fs}):
+def stuck.right(-p: Fs.Prog, +x: R.Cx, -ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, -n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.stuck{}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.stuck{}, env, fs}):
   here.use(Cd.Code.stuck{}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, Fl.State{Fl.Code.stuck{}, env, fs}), h, m => xs => kf => l => e => i => s => b =>
-    Sk.stuck.runs(p, x, n0, q, env, fs, (1n+m, Ru.at.next(x, m, Cd.State{Cd.Code.stuck{}, xs, kf}, e))))
+    Sk.stuck.runs(p, x, n0, q, env, fs, ((1n+m, Ru.at.next(x, m, Cd.State{Cd.Code.stuck{}, xs, kf}, e)), Kt.stands.of(R.Cx.env(x), g, fs, kf, b))))

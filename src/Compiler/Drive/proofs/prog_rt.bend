@@ -349,8 +349,8 @@ def stuck.pos(+l: D.Fit, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, +ys: 
 
 def stuck.runs(+p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, -r: Nat, b: N.Begins(Fl.Rt.stuck(), Stuck.tpl(), x, n, env, fs, kf)) -> N.Runs(p, x, n, r, Fl.State{Fl.Code.stuck{}, env, fs}):
   match b:
-    case (_, (_, ((at, (_, (+ys, (d, _)))), _))):
-      Rk.end(p, x, n, r, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, (1n+n, next(x, n, Cd.State{Cd.Code.stuck{}, Cd.Val.nil{}, kf}, stuck.pos(D.Fn.gets(R.Cx.env(x), Fl.Rt.stuck()), R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), d, at)))))
+    case (_, (bw, ((at, (_, (+ys, (d, _)))), _))):
+      Rk.end(p, x, n, r, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, ((1n+n, next(x, n, Cd.State{Cd.Code.stuck{}, Cd.Val.nil{}, kf}, stuck.pos(D.Fn.gets(R.Cx.env(x), Fl.Rt.stuck()), R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), d, at))), Rk.stands.of(R.Cx.env(x), N.Fn.gives(R.Cx.env(x), Fl.Rt.stuck()), fs, kf, bw))))
 
 # The law
 # -------
