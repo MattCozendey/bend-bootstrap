@@ -2,7 +2,7 @@
 # ===============================================
 #
 # GiveUp of ../../Machine/group.bend is the only code of a turn that sets Fail. This file goes through the text of a turn, on all its ways at once: a state says what a way has done so far (St), and Flow gives the states
-# after a code. LEMMA sound: a run ends in one of them. So the text alone says this: when a turn, from Fail 0, ends with another Fail, then it wrote no more than the words 4 and 5 of control and one link of its own (87),
+# after a code. LEMMA sound: a run ends in one of them. So the text alone says this (LEMMA turn.wrote): when a turn of a lane, on its slice, ends from Fail 0 with another Fail, then it wrote no more than the words 4 and 5 of its slice and one link (87),
 # and the variables that the save reads are as before the turn (Clean). The one other way is the end of a collection, a goto with the first word 1920 (Settle): t0 leaves it out, and it is a case of its own.
 
 import Base
@@ -26,6 +26,7 @@ import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/group_turn.bend as Gt
+import ../../Machine/proofs/ks.bend as Ks
 import ./lanes_state.bend as S
 import ./lanes_rest_half.bend as H
 import ../../Machine/proofs/floats/common.bend as Cf
@@ -373,8 +374,8 @@ def both(-P: Type, +o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Xs(), +v: M
 # The words that a failing turn may have written
 # ----------------------------------------------
 
-def Words(+rl: U32) -> Zo.Zones():
-  [Zo.Zone{True{}, 0, 4n, 1n}, Zo.Zone{True{}, 0, 5n, 1n}, Zo.Zone{True{}, 0, U32.to_nat(U32.add(rl, G.At.full())), 1n}]
+def Words(+b: U32, +rl: U32) -> Zo.Zones():
+  [Zo.Zone{True{}, 0, U32.to_nat(U32.add(b, 4)), 1n}, Zo.Zone{True{}, 0, U32.to_nat(U32.add(b, 5)), 1n}, Zo.Zone{True{}, 0, U32.to_nat(U32.add(b, U32.add(rl, G.At.full()))), 1n}]
 
 def Is.link(e: Sh.Exp, +i: U32) -> Bool:
   match e:
@@ -395,6 +396,24 @@ def Is.link(e: Sh.Exp, +i: U32) -> Bool:
 
 def Is.word(+e: Sh.Exp) -> Bool:
   Is.k(e, 4) || (Is.k(e, 5) || Is.link(e, G.At.full()))
+
+# as the lane finds them, in its slice
+def Is.own(e: Sh.Exp) -> Bool:
+  match e:
+    case Sh.Exp.k{_}:
+      False{}
+    case Sh.Exp.var{_}:
+      False{}
+    case Sh.Exp.at{_, _}:
+      False{}
+    case Sh.Exp.op{o, x, y}:
+      Is.add(o) && (Is.var(x, G.Base()) && Is.word(y))
+    case Sh.Exp.ones{_}:
+      False{}
+    case Sh.Exp.pick{_, _, _}:
+      False{}
+    case Sh.Exp.lane{}:
+      False{}
 
 def link.sum(+p: U32, +q: U32, +z: U32, +rl: U32, +i: U32, a: {p == rl : U32}, b: {q == i : U32}, t: {Some{U32.add(p, q)} == Some{z} : Mu()}) -> {z == U32.add(rl, i) : U32}:
   %a : {z == U32.add(_, i) : U32}
@@ -435,22 +454,68 @@ def here(+a: Nat) -> Yes(Nat.is_le(a, a) && Nat.is_lt(a, Nat.add(a, 1n))):
   %Equal.sym(Nat, Nat.add(a, 1n), 1n+a, K.add.comm(a, 1n)) : Yes(Nat.is_le(a, a) && Nat.is_lt(a, _))
   K.and.i(Nat.is_le(a, a), Nat.is_lt(a, 1n+a), K.le.refl(a), K.le.lt(a, 1n+a, K.le.refl(1n+a)))
 
-def last(a: Bool, b: Bool, c: Bool, h: Yes(c)) -> Yes(a || (b || (c || False{}))):
-  match a b c:
+def three.a(a: Bool, +b: Bool, +c: Bool, h: Yes(a)) -> Yes(a || (b || (c || False{}))):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      K.ff(Yes(b || (c || False{})), h)
+
+def three.b(a: Bool, b: Bool, +c: Bool, h: Yes(b)) -> Yes(a || (b || (c || False{}))):
+  match a b h:
     case True{} _ _:
       {==}
     case False{} True{} _:
       {==}
-    case False{} False{} True{}:
+    case False{} False{} h:
+      K.ff(Yes(c || False{}), h)
+
+def three.c(a: Bool, b: Bool, c: Bool, h: Yes(c)) -> Yes(a || (b || (c || False{}))):
+  match a b c h:
+    case True{} _ _ _:
       {==}
-    case False{} False{} False{}:
+    case False{} True{} _ _:
+      {==}
+    case False{} False{} True{} _:
+      {==}
+    case False{} False{} False{} h:
       h
 
-def writes(+e: Sh.Exp, +rl: U32, +n: U32, +vs: Xs(), +v: Mm.Buffers, +z: U32, +a: S.Vars.has(vs, G.Rel(), rl), h: Yes(Is.word(e)), +g: Ev(e, n, vs, v, z)) -> Yes(Tt.Writes(Words(rl), 0, z)):
-  or.case(Is.k(e, 4), Is.k(e, 5) || Is.link(e, G.At.full()), Yes(Tt.Writes(Words(rl), 0, z)), h, p => (%Equal.sym(U32, z, 4, is.k(e, 4, n, vs, v, z, p, g)) : Yes(Tt.Writes(Words(rl), 0, _)); {==}),
-    k => or.case(Is.k(e, 5), Is.link(e, G.At.full()), Yes(Tt.Writes(Words(rl), 0, z)), k, p => (%Equal.sym(U32, z, 5, is.k(e, 5, n, vs, v, z, p, g)) : Yes(Tt.Writes(Words(rl), 0, _)); {==}),
-      p => (+j = U32.add(rl, G.At.full()); %Equal.sym(U32, z, j, is.link(e, G.At.full(), rl, n, vs, v, z, a, p, g)) : Yes(Tt.Writes(Words(rl), 0, _));
-        last(Zo.Zone.has(Zo.Zone{True{}, 0, 4n, 1n}, T.Touch{True{}, 0, j}), Zo.Zone.has(Zo.Zone{True{}, 0, 5n, 1n}, T.Touch{True{}, 0, j}), Nat.is_le(U32.to_nat(j), U32.to_nat(j)) && Nat.is_lt(U32.to_nat(j), Nat.add(U32.to_nat(j), 1n)), here(U32.to_nat(j))))))
+# whether the word j is the one word x
+def At(+x: U32, +j: U32) -> Bool:
+  Nat.is_le(U32.to_nat(x), U32.to_nat(j)) && Nat.is_lt(U32.to_nat(j), Nat.add(U32.to_nat(x), 1n))
+
+def writes.of(+e: Sh.Exp, +b: U32, +rl: U32, +n: U32, +vs: Xs(), +v: Mm.Buffers, +z: U32, +a: S.Vars.has(vs, G.Rel(), rl), h: Yes(Is.word(e)), +g: Ev(e, n, vs, v, z)) -> Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, z))):
+  +x = U32.add(b, 4)
+  +y = U32.add(b, 5)
+  +w = U32.add(b, U32.add(rl, G.At.full()))
+  or.case(Is.k(e, 4), Is.k(e, 5) || Is.link(e, G.At.full()), Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, z))), h, p => (%Equal.sym(U32, z, 4, is.k(e, 4, n, vs, v, z, p, g)) : Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, _))); three.a(At(x, x), At(y, x), At(w, x), here(U32.to_nat(x)))),
+    k => or.case(Is.k(e, 5), Is.link(e, G.At.full()), Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, z))), k, p => (%Equal.sym(U32, z, 5, is.k(e, 5, n, vs, v, z, p, g)) : Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, _))); three.b(At(x, y), At(y, y), At(w, y), here(U32.to_nat(y)))),
+      p => (%Equal.sym(U32, z, U32.add(rl, G.At.full()), is.link(e, G.At.full(), rl, n, vs, v, z, a, p, g)) : Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, _))); three.c(At(x, w), At(y, w), At(w, w), here(U32.to_nat(w))))))
+
+def writes.op(+o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +b: U32, +rl: U32, +n: U32, +vs: Xs(), +v: Mm.Buffers, +z: U32, +a: S.Vars.has(vs, G.Rel(), rl), +c: S.Vars.has(vs, G.Base(), b), +h: Yes(Is.add(o) && (Is.var(x, G.Base()) && Is.word(y))), g: Ev(Sh.Exp.op{o, x, y}, n, vs, v, z)) -> Yes(Tt.Writes(Words(b, rl), 0, z)):
+  +h1 = K.and.r(Is.add(o), Is.var(x, G.Base()) && Is.word(y), h)
+  both(Yes(Tt.Writes(Words(b, rl), 0, z)), o, x, y, n, vs, v, z, g, +p => +q => gx => gy => t =>
+    (%K.some.inj(U32, U32.add(p, q), z, (%is.add(o, K.and.l(Is.add(o), Is.var(x, G.Base()) && Is.word(y), h)) : {Me.Bin.eval(_, p, q) == Some{z} : Mu()}; t)) : Yes(Tt.Writes(Words(b, rl), 0, _));
+      %Equal.sym(U32, p, b, is.var(x, G.Base(), n, vs, v, p, b, c, K.and.l(Is.var(x, G.Base()), Is.word(y), h1), gx)) : Yes(Tt.Writes(Words(b, rl), 0, U32.add(_, q)));
+      writes.of(y, b, rl, n, vs, v, q, a, K.and.r(Is.var(x, G.Base()), Is.word(y), h1), gy)))
+
+def writes(e: Sh.Exp, +b: U32, +rl: U32, +n: U32, +vs: Xs(), +v: Mm.Buffers, +z: U32, +a: S.Vars.has(vs, G.Rel(), rl), +c: S.Vars.has(vs, G.Base(), b), h: Yes(Is.own(e)), g: Ev(e, n, vs, v, z)) -> Yes(Tt.Writes(Words(b, rl), 0, z)):
+  match e h g:
+    case Sh.Exp.k{_} h g:
+      K.ff(Yes(Tt.Writes(Words(b, rl), 0, z)), h)
+    case Sh.Exp.var{_} h g:
+      K.ff(Yes(Tt.Writes(Words(b, rl), 0, z)), h)
+    case Sh.Exp.at{_, _} h g:
+      K.ff(Yes(Tt.Writes(Words(b, rl), 0, z)), h)
+    case Sh.Exp.op{+o, +x, +y} h g:
+      writes.op(o, x, y, b, rl, n, vs, v, z, a, c, h, g)
+    case Sh.Exp.ones{_} h g:
+      K.ff(Yes(Tt.Writes(Words(b, rl), 0, z)), h)
+    case Sh.Exp.pick{_, _, _} h g:
+      K.ff(Yes(Tt.Writes(Words(b, rl), 0, z)), h)
+    case Sh.Exp.lane{} h g:
+      K.ff(Yes(Tt.Writes(Words(b, rl), 0, z)), h)
 
 # What is known of the variables
 # ------------------------------
@@ -1092,16 +1157,16 @@ def Sts() -> Data:
 
 # what the save reads
 def Kept() -> Xs():
-  [G.Rel(), G.Fc(), G.Ready(), G.Bank(), G.Me(), G.Aside()]
+  [G.Rel(), G.Base(), G.Fc(), G.Ready(), G.Bank(), G.Me(), G.Aside()]
 
 # where the turn began, behind its head: its variables and buffers, and the place of its links
 type Amb is Data:
-  Amb{ws: List<&2, U32>, v: Mm.Buffers, rl: U32}
+  Amb{ws: List<&2, U32>, v: Mm.Buffers, b: U32, rl: U32}
 
 def Amb.right(a: Amb) -> Data:
   match a:
-    case Amb{+ws, _, +rl}:
-      S.Vars.has(ws, G.Rel(), rl)
+    case Amb{+ws, _, +b, +rl}:
+      Gc.And(S.Vars.has(ws, G.Rel(), rl), S.Vars.has(ws, G.Base(), b))
 
 def Stay(js: Xs(), +ws: Xs(), +us: Xs()) -> Data:
   match js:
@@ -1112,8 +1177,8 @@ def Stay(js: Xs(), +ws: Xs(), +us: Xs()) -> Data:
 
 def Clean(+a: Amb, +us: Xs(), +u: Mm.Buffers) -> Data:
   match a:
-    case Amb{+ws, +v, +rl}:
-      Gc.And(Stay(Kept(), ws, us), Sa.From(Words(rl), v, u))
+    case Amb{+ws, +v, +b, +rl}:
+      Gc.And(Stay(Kept(), ws, us), Sa.From(Words(b, rl), v, u))
 
 def St.now(+a: Amb, x: St, +us: Xs(), +u: Mm.Buffers) -> Data:
   match x:
@@ -1572,7 +1637,7 @@ def Lets(+i: U32, +e: Sh.Exp, xs: Sts()) -> Sts():
 def Put.st(+b: U32, +e: Sh.Exp, x: St) -> St:
   match x:
     case St{cl, t0, fs}:
-      St{cl && (U32.is_eq(b, 0) && Is.word(e)), t0, fs}
+      St{cl && (U32.is_eq(b, 0) && Is.own(e)), t0, fs}
 
 def Puts(+b: U32, +e: Sh.Exp, xs: Sts()) -> Sts():
   match xs:
@@ -1812,7 +1877,7 @@ def still(+a: Bool, b: Bool, -A: Data, -B: Data, h: Gc.Alt(No(a), A), f: No(b) -
 
 def clean.set(+a: Amb, +i: U32, +y: U32, +us: Xs(), +u: Mm.Buffers, +n: No(Bt.Numbers.has(Kept(), i)), h: Clean(a, us, u)) -> Clean(a, Me.With(U32, us, i, 0, y), u):
   match a h:
-    case Amb{+ws, _, _} Tuple{p, q}:
+    case Amb{+ws, _, _, _} Tuple{p, q}:
       (stay.set(Kept(), i, y, ws, us, n, p), q)
 
 def has.set(+us: Xs(), +i: U32, +y: U32, +j: U32, +x: U32, +n: No(U32.is_eq(j, i)), h: S.Vars.has(us, j, x)) -> S.Vars.has(Me.With(U32, us, i, 0, y), j, x):
@@ -1959,11 +2024,16 @@ def rel(+ws: Xs(), +us: Xs(), +rl: U32, h: S.Vars.has(ws, G.Rel(), rl), g: Stay(
     case Tuple{a, _}:
       Equal.trans(Mu(), Me.At(U32, us, G.Rel(), 0), Me.At(U32, ws, G.Rel(), 0), Some{rl}, a, h)
 
-def clean.put(+a: Amb, +b: U32, +e: Sh.Exp, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +x: U32, +w: Mm.Buffers, ar: Amb.right(a), +g: Ev(e, n, us, u, j), +wr: {Me.Write(u, b, j, x) == Some{w} : Maybe<&2, Mm.Buffers>}, +o: Yes(U32.is_eq(b, 0) && Is.word(e)), h: Clean(a, us, u)) -> Clean(a, us, w):
+def base(+ws: Xs(), +us: Xs(), +b: U32, h: S.Vars.has(ws, G.Base(), b), g: Stay(Kept(), ws, us)) -> S.Vars.has(us, G.Base(), b):
+  match g:
+    case Tuple{_, Tuple{a, _}}:
+      Equal.trans(Mu(), Me.At(U32, us, G.Base(), 0), Me.At(U32, ws, G.Base(), 0), Some{b}, a, h)
+
+def clean.put(+a: Amb, +b: U32, +e: Sh.Exp, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +x: U32, +w: Mm.Buffers, ar: Amb.right(a), +g: Ev(e, n, us, u, j), +wr: {Me.Write(u, b, j, x) == Some{w} : Maybe<&2, Mm.Buffers>}, +o: Yes(U32.is_eq(b, 0) && Is.own(e)), h: Clean(a, us, u)) -> Clean(a, us, w):
   match a ar h:
-    case Amb{+ws, +v, +rl} hr Tuple{+p, q}:
-      (p, Pl.from.then(Words(rl), v, u, w, q, Pl.from.put(Words(rl), u, b, j, x, w, wr, (%Equal.sym(U32, b, 0, Uu.u32.eq(b, 0, K.and.l(U32.is_eq(b, 0), Is.word(e), o))) : {Tt.Writes(Words(rl), _, j) == True{} : Bool};
-        writes(e, rl, n, us, u, j, rel(ws, us, rl, hr, p), K.and.r(U32.is_eq(b, 0), Is.word(e), o), g)))))
+    case Amb{+ws, +v, +b0, +rl} Tuple{hr, hb} Tuple{+p, q}:
+      (p, Pl.from.then(Words(b0, rl), v, u, w, q, Pl.from.put(Words(b0, rl), u, b, j, x, w, wr, (%Equal.sym(U32, b, 0, Uu.u32.eq(b, 0, K.and.l(U32.is_eq(b, 0), Is.own(e), o))) : {Tt.Writes(Words(b0, rl), _, j) == True{} : Bool};
+        writes(e, b0, rl, n, us, u, j, rel(ws, us, rl, hr, p), base(ws, us, b0, hb, p), K.and.r(U32.is_eq(b, 0), Is.own(e), o), g)))))
 
 def may(+a: Bool, b: Bool, -A: Data, -B: Data, h: Gc.Alt(No(a), A), f: Yes(b) -> A -> B) -> Gc.Alt(No(a && b), B):
   match b h:
@@ -1977,7 +2047,7 @@ def may(+a: Bool, b: Bool, -A: Data, -B: Data, h: Gc.Alt(No(a), A), f: Yes(b) ->
 def put.one(x: St, +b: U32, +e: Sh.Exp, +a: Amb, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +y: U32, +w: Mm.Buffers, +ar: Amb.right(a), +g: Ev(e, n, us, u, j), +wr: {Me.Write(u, b, j, y) == Some{w} : Maybe<&2, Mm.Buffers>}, h: St.now(a, x, us, u)) -> St.now(a, Put.st(b, e, x), us, w):
   match x h:
     case St{+cl, _, _} Tuple{hf, Tuple{c, f}}:
-      (hf, (may(cl, U32.is_eq(b, 0) && Is.word(e), Clean(a, us, u), Clean(a, us, w), c, +o => q => clean.put(a, b, e, n, us, u, j, y, w, ar, g, wr, o, q)), f))
+      (hf, (may(cl, U32.is_eq(b, 0) && Is.own(e), Clean(a, us, u), Clean(a, us, w), c, +o => q => clean.put(a, b, e, n, us, u, j, y, w, ar, g, wr, o, q)), f))
 
 def puts(xs: Sts(), +b: U32, +e: Sh.Exp, +a: Amb, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +y: U32, +w: Mm.Buffers, +ar: Amb.right(a), +g: Ev(e, n, us, u, j), +wr: {Me.Write(u, b, j, y) == Some{w} : Maybe<&2, Mm.Buffers>}, h: Now(a, xs, us, u)) -> Now(a, Puts(b, e, xs), us, w):
   match xs h:
@@ -2115,8 +2185,18 @@ def good(xs: Sts(), +a: Amb, +s: Me.St, g: Yes(Good(xs)), h: Now(a, xs, C.St.vs(
 # One instruction, and the end of the turn
 # ----------------------------------------
 
+# the code as a lane runs it, on its slice
+def Tail() -> Sh.Code:
+  G.Group.slice(Gt.Group.tail())
+
+def Op(+o: Ma.Op) -> Sh.Code:
+  G.Group.slice(G.Group.op(o))
+
+def Cases(+os: List<&2, Ma.Op>) -> Sh.Code:
+  G.Group.slice(G.Group.cases(os))
+
 def Whole(+o: Ma.Op, +xs: Sts()) -> Bool:
-  Good(Flow(Gt.Group.tail(), Merge(Flow(G.Group.op(o), xs))))
+  Good(Flow(Tail(), Merge(Flow(Op(o), xs))))
 
 def Each(os: List<&2, Ma.Op>, +xs: Sts()) -> Bool:
   match os:
@@ -2125,8 +2205,8 @@ def Each(os: List<&2, Ma.Op>, +xs: Sts()) -> Bool:
     case Con{+o, rest}:
       Whole(o, xs) && Each(rest, xs)
 
-def one.whole(+o: Ma.Op, +xs: Sts(), +a: Amb, +n: U32, +k: U32, +i: U32, +us: Xs(), +u: Mm.Buffers, +m: Me.St, +s: Me.St, +ar: Amb.right(a), +h: Now(a, xs, us, u), g: Yes(Whole(o, xs)), r: {Me.Code.run(G.Group.op(o), n, k, i, us, u) == Some{m} : End()}, t: {Me.Code.run(Gt.Group.tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(a, s):
-  good(Flow(Gt.Group.tail(), Merge(Flow(G.Group.op(o), xs))), a, s, g, sound(Gt.Group.tail(), Merge(Flow(G.Group.op(o), xs)), a, n, 0, 0, C.St.vs(m), C.St.bs(m), s, ar, merge(Flow(G.Group.op(o), xs), a, C.St.vs(m), C.St.bs(m), sound(G.Group.op(o), xs, a, n, k, i, us, u, m, ar, h, r)), t))
+def one.whole(+o: Ma.Op, +xs: Sts(), +a: Amb, +n: U32, +k: U32, +i: U32, +us: Xs(), +u: Mm.Buffers, +m: Me.St, +s: Me.St, +ar: Amb.right(a), +h: Now(a, xs, us, u), g: Yes(Whole(o, xs)), r: {Me.Code.run(Op(o), n, k, i, us, u) == Some{m} : End()}, t: {Me.Code.run(Tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(a, s):
+  good(Flow(Tail(), Merge(Flow(Op(o), xs))), a, s, g, sound(Tail(), Merge(Flow(Op(o), xs)), a, n, 0, 0, C.St.vs(m), C.St.bs(m), s, ar, merge(Flow(Op(o), xs), a, C.St.vs(m), C.St.bs(m), sound(Op(o), xs, a, n, k, i, us, u, m, ar, h, r)), t))
 
 def one.if(b: Bool, +A: End(), +B: End(), +m: Me.St, -P: Type, r: {Bool.pick(End(), b, A, B) == Some{m} : End()}, f: {A == Some{m} : End()} -> P, g: {B == Some{m} : End()} -> P) -> P:
   match b:
@@ -2135,12 +2215,12 @@ def one.if(b: Bool, +A: End(), +B: End(), +m: Me.St, -P: Type, r: {Bool.pick(End
     case False{}:
       g(r)
 
-def each(os: List<&2, Ma.Op>, +xs: Sts(), +a: Amb, +n: U32, +k: U32, +i: U32, +us: Xs(), +u: Mm.Buffers, +m: Me.St, +s: Me.St, +ar: Amb.right(a), +h: Now(a, xs, us, u), +g: Yes(Each(os, xs)), +g0: Yes(Good(Flow(Gt.Group.tail(), xs))), r: {Me.Code.run(G.Group.cases(os), n, k, i, us, u) == Some{m} : End()}, +t: {Me.Code.run(Gt.Group.tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(a, s):
+def each(os: List<&2, Ma.Op>, +xs: Sts(), +a: Amb, +n: U32, +k: U32, +i: U32, +us: Xs(), +u: Mm.Buffers, +m: Me.St, +s: Me.St, +ar: Amb.right(a), +h: Now(a, xs, us, u), +g: Yes(Each(os, xs)), +g0: Yes(Good(Flow(Tail(), xs))), r: {Me.Code.run(Cases(os), n, k, i, us, u) == Some{m} : End()}, +t: {Me.Code.run(Tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(a, s):
   match os r:
     case Nil{} r:
-      good(Flow(Gt.Group.tail(), xs), a, s, g0, sound(Gt.Group.tail(), xs, a, n, 0, 0, us, u, s, ar, h, (%Equal.sym(Me.St, Me.St{us, u}, m, K.some.inj(Me.St, Me.St{us, u}, m, r)) : {Me.Code.run(Gt.Group.tail(), n, 0, 0, C.St.vs(_), C.St.bs(_)) == Some{s} : End()}; t)))
+      good(Flow(Tail(), xs), a, s, g0, sound(Tail(), xs, a, n, 0, 0, us, u, s, ar, h, (%Equal.sym(Me.St, Me.St{us, u}, m, K.some.inj(Me.St, Me.St{us, u}, m, r)) : {Me.Code.run(Tail(), n, 0, 0, C.St.vs(_), C.St.bs(_)) == Some{s} : End()}; t)))
     case Con{+o, +rest} r:
-      one.if(U32.is_eq(i, k), Me.Code.run(G.Group.op(o), n, k, i, us, u), Me.Code.run(G.Group.cases(rest), n, k, U32.inc(i), us, u), m, Fine(a, s), r,
+      one.if(U32.is_eq(i, k), Me.Code.run(Op(o), n, k, i, us, u), Me.Code.run(Cases(rest), n, k, U32.inc(i), us, u), m, Fine(a, s), r,
         f => one.whole(o, xs, a, n, k, i, us, u, m, s, ar, h, K.and.l(Whole(o, xs), Each(rest, xs), g), f, t), f => each(rest, xs, a, n, k, U32.inc(i), us, u, m, s, ar, h, K.and.r(Whole(o, xs), Each(rest, xs), g), g0, f, t))
 
 # a float has no case here
@@ -2160,13 +2240,13 @@ def past.if(b: Bool, +i: U32, +k: U32, e: {U32.is_eq(i, k) == b : Bool}, +l: Yes
       %Uu.u32.eq(i, k, e) : {True{} == U32.is_lt(_, 71) : Bool}
       Equal.sym(Bool, U32.is_lt(i, 71), True{}, l)
 
-def past(os: List<&2, Ma.Op>, +n: U32, +k: U32, +i: U32, +us: Xs(), +u: Mm.Buffers, +m: Me.St, +l: Yes(Below(os, i)), +g: No(U32.is_lt(k, 71)), r: {Me.Code.run(G.Group.cases(os), n, k, i, us, u) == Some{m} : End()}) -> {Me.St{us, u} == m : Me.St}:
+def past(os: List<&2, Ma.Op>, +n: U32, +k: U32, +i: U32, +us: Xs(), +u: Mm.Buffers, +m: Me.St, +l: Yes(Below(os, i)), +g: No(U32.is_lt(k, 71)), r: {Me.Code.run(Cases(os), n, k, i, us, u) == Some{m} : End()}) -> {Me.St{us, u} == m : Me.St}:
   match os r:
     case Nil{} r:
       K.some.inj(Me.St, Me.St{us, u}, m, r)
     case Con{+o, +rest} r:
       past(rest, n, k, U32.inc(i), us, u, m, K.and.r(U32.is_lt(i, 71), Below(rest, U32.inc(i)), l), g,
-        (%past.if(U32.is_eq(i, k), i, k, {==}, K.and.l(U32.is_lt(i, 71), Below(rest, U32.inc(i)), l), g) : {Bool.pick(End(), _, Me.Code.run(G.Group.op(o), n, k, i, us, u), Me.Code.run(G.Group.cases(rest), n, k, U32.inc(i), us, u)) == Some{m} : End()}; r))
+        (%past.if(U32.is_eq(i, k), i, k, {==}, K.and.l(U32.is_lt(i, 71), Below(rest, U32.inc(i)), l), g) : {Bool.pick(End(), _, Me.Code.run(Op(o), n, k, i, us, u), Me.Code.run(Cases(rest), n, k, U32.inc(i), us, u)) == Some{m} : End()}; r))
 
 # THE TEXT OF A TURN IS SO, for the five ways in which it may begin
 # -----------------------------------------------------------------
@@ -2219,7 +2299,7 @@ def jumps.c5() -> Yes(Each(Take(4n, Drop(67n, Ma.Ops.all())), Start([Grd.small{}
 def each.jumps() -> Yes(Each(Ma.Ops.all(), Start([Grd.small{}, Grd.jumps{}], None{}, None{}))):
   joined(63n, Drop(0n, Ma.Ops.all()), Start([Grd.small{}, Grd.jumps{}], None{}, None{}), jumps.c0(), joined(1n, Drop(63n, Ma.Ops.all()), Start([Grd.small{}, Grd.jumps{}], None{}, None{}), jumps.c1(), joined(1n, Drop(64n, Ma.Ops.all()), Start([Grd.small{}, Grd.jumps{}], None{}, None{}), jumps.c2(), joined(1n, Drop(65n, Ma.Ops.all()), Start([Grd.small{}, Grd.jumps{}], None{}, None{}), jumps.c3(), joined(1n, Drop(66n, Ma.Ops.all()), Start([Grd.small{}, Grd.jumps{}], None{}, None{}), jumps.c4(), joined(4n, Drop(67n, Ma.Ops.all()), Start([Grd.small{}, Grd.jumps{}], None{}, None{}), jumps.c5(), {==}))))))
 
-def none.jumps() -> Yes(Good(Flow(Gt.Group.tail(), Start([Grd.small{}, Grd.jumps{}], None{}, None{})))):
+def none.jumps() -> Yes(Good(Flow(Tail(), Start([Grd.small{}, Grd.jumps{}], None{}, None{})))):
   {==}
 
 def join.c0() -> Yes(Each(Take(63n, Drop(0n, Ma.Ops.all())), Start([Grd.small{}, Grd.first{}], Some{0}, None{}))):
@@ -2243,7 +2323,7 @@ def join.c5() -> Yes(Each(Take(4n, Drop(67n, Ma.Ops.all())), Start([Grd.small{},
 def each.join() -> Yes(Each(Ma.Ops.all(), Start([Grd.small{}, Grd.first{}], Some{0}, None{}))):
   joined(63n, Drop(0n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}], Some{0}, None{}), join.c0(), joined(1n, Drop(63n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}], Some{0}, None{}), join.c1(), joined(1n, Drop(64n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}], Some{0}, None{}), join.c2(), joined(1n, Drop(65n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}], Some{0}, None{}), join.c3(), joined(1n, Drop(66n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}], Some{0}, None{}), join.c4(), joined(4n, Drop(67n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}], Some{0}, None{}), join.c5(), {==}))))))
 
-def none.join() -> Yes(Good(Flow(Gt.Group.tail(), Start([Grd.small{}, Grd.first{}], Some{0}, None{})))):
+def none.join() -> Yes(Good(Flow(Tail(), Start([Grd.small{}, Grd.first{}], Some{0}, None{})))):
   {==}
 
 def phase.c0() -> Yes(Each(Take(63n, Drop(0n, Ma.Ops.all())), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}))):
@@ -2267,7 +2347,7 @@ def phase.c5() -> Yes(Each(Take(4n, Drop(67n, Ma.Ops.all())), Start([Grd.small{}
 def each.phase() -> Yes(Each(Ma.Ops.all(), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}))):
   joined(63n, Drop(0n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}), phase.c0(), joined(1n, Drop(63n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}), phase.c1(), joined(1n, Drop(64n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}), phase.c2(), joined(1n, Drop(65n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}), phase.c3(), joined(1n, Drop(66n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}), phase.c4(), joined(4n, Drop(67n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}), phase.c5(), {==}))))))
 
-def none.phase() -> Yes(Good(Flow(Gt.Group.tail(), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{})))):
+def none.phase() -> Yes(Good(Flow(Tail(), Start([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{})))):
   {==}
 
 def under.c0() -> Yes(Each(Take(63n, Drop(0n, Ma.Ops.all())), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}))):
@@ -2291,7 +2371,7 @@ def under.c5() -> Yes(Each(Take(4n, Drop(67n, Ma.Ops.all())), Start([Grd.small{}
 def each.under() -> Yes(Each(Ma.Ops.all(), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}))):
   joined(63n, Drop(0n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}), under.c0(), joined(1n, Drop(63n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}), under.c1(), joined(1n, Drop(64n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}), under.c2(), joined(1n, Drop(65n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}), under.c3(), joined(1n, Drop(66n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}), under.c4(), joined(4n, Drop(67n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}), under.c5(), {==}))))))
 
-def none.under() -> Yes(Good(Flow(Gt.Group.tail(), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{})))):
+def none.under() -> Yes(Good(Flow(Tail(), Start([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{})))):
   {==}
 
 def off.c0() -> Yes(Each(Take(63n, Drop(0n, Ma.Ops.all())), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}))):
@@ -2315,10 +2395,10 @@ def off.c5() -> Yes(Each(Take(4n, Drop(67n, Ma.Ops.all())), Start([Grd.small{}, 
 def each.off() -> Yes(Each(Ma.Ops.all(), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}))):
   joined(63n, Drop(0n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}), off.c0(), joined(1n, Drop(63n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}), off.c1(), joined(1n, Drop(64n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}), off.c2(), joined(1n, Drop(65n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}), off.c3(), joined(1n, Drop(66n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}), off.c4(), joined(4n, Drop(67n, Ma.Ops.all()), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}), off.c5(), {==}))))))
 
-def none.off() -> Yes(Good(Flow(Gt.Group.tail(), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0})))):
+def none.off() -> Yes(Good(Flow(Tail(), Start([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0})))):
   {==}
 
-def none.big() -> Yes(Good(Flow(Gt.Group.tail(), Start(Nil{}, None{}, None{})))):
+def none.big() -> Yes(Good(Flow(Tail(), Start(Nil{}, None{}, None{})))):
   {==}
 
 def below() -> Yes(Below(Ma.Ops.all(), 0)):
@@ -2344,45 +2424,169 @@ def stays(js: Xs(), +ws: Xs()) -> Stay(js, ws, ws):
     case Con{+j, +rest}:
       ({==}, stays(rest, ws))
 
-def starts(+gs: Grds(), j: Maybe<&2, U32>, me: Maybe<&2, U32>, +xs: Xs(), +v: Mm.Buffers, +rl: U32, b: Between(xs), g: Grds.now(gs, xs), hj: Fact.now(Fact{G.Join(), j}, xs), hm: Gc.And(Fact.now(Fact{G.Me(), me}, xs), Fact.now(Fact{G.Aside(), me}, xs))) -> Now(Amb{xs, v, rl}, Start(gs, j, me), xs, v):
+def starts(+gs: Grds(), j: Maybe<&2, U32>, me: Maybe<&2, U32>, +xs: Xs(), +v: Mm.Buffers, +b0: U32, +rl: U32, b: Between(xs), g: Grds.now(gs, xs), hj: Fact.now(Fact{G.Join(), j}, xs), hm: Gc.And(Fact.now(Fact{G.Me(), me}, xs), Fact.now(Fact{G.Aside(), me}, xs))) -> Now(Amb{xs, v, b0, rl}, Start(gs, j, me), xs, v):
   match b hm:
     case Tuple{b1, Tuple{b2, Tuple{b3, Tuple{b4, Tuple{b5, _}}}}} Tuple{m1, m2}:
-      Inl{((b1, (b2, (b3, (b4, (b5, (hj, (m1, (m2, Unit{})))))))), (Inr{(stays(Kept(), xs), Pl.from.none(Words(rl), v))}, g))}
+      Inl{((b1, (b2, (b3, (b4, (b5, (hj, (m1, (m2, Unit{})))))))), (Inr{(stays(Kept(), xs), Pl.from.none(Words(b0, rl), v))}, g))}
 
-def thens(+gs: Grds(), +j: Maybe<&2, U32>, +me: Maybe<&2, U32>, +xs: Xs(), +v: Mm.Buffers, +rl: U32, +n: U32, +z: U32, +m: Me.St, +s: Me.St, +hr: S.Vars.has(xs, G.Rel(), rl), +g: Yes(Each(Ma.Ops.all(), Start(gs, j, me))), +g0: Yes(Good(Flow(Gt.Group.tail(), Start(gs, j, me)))), +h: Now(Amb{xs, v, rl}, Start(gs, j, me), xs, v),
-  r: {Me.Code.run(G.Group.cases(Ma.Ops.all()), n, z, 0, xs, v) == Some{m} : End()}, t: {Me.Code.run(Gt.Group.tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, rl}, s):
-  each(Ma.Ops.all(), Start(gs, j, me), Amb{xs, v, rl}, n, z, 0, xs, v, m, s, hr, h, g, g0, r, t)
+def thens(+gs: Grds(), +j: Maybe<&2, U32>, +me: Maybe<&2, U32>, +xs: Xs(), +v: Mm.Buffers, +b0: U32, +rl: U32, +n: U32, +z: U32, +m: Me.St, +s: Me.St, +hr: Gc.And(S.Vars.has(xs, G.Rel(), rl), S.Vars.has(xs, G.Base(), b0)), +g: Yes(Each(Ma.Ops.all(), Start(gs, j, me))), +g0: Yes(Good(Flow(Tail(), Start(gs, j, me)))), +h: Now(Amb{xs, v, b0, rl}, Start(gs, j, me), xs, v),
+  r: {Me.Code.run(Cases(Ma.Ops.all()), n, z, 0, xs, v) == Some{m} : End()}, t: {Me.Code.run(Tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, b0, rl}, s):
+  each(Ma.Ops.all(), Start(gs, j, me), Amb{xs, v, b0, rl}, n, z, 0, xs, v, m, s, hr, h, g, g0, r, t)
 
 # an instruction that is no float
-def ops(+xs: Xs(), +v: Mm.Buffers, +rl: U32, +n: U32, +z: U32, +m: Me.St, +s: Me.St, +hr: S.Vars.has(xs, G.Rel(), rl), +b: Between(xs), +sm: Grd.now(Grd.small{}, xs), c: Calm(xs), +r: {Me.Code.run(G.Group.cases(Ma.Ops.all()), n, z, 0, xs, v) == Some{m} : End()}, +t: {Me.Code.run(Gt.Group.tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, rl}, s):
+def ops(+xs: Xs(), +v: Mm.Buffers, +b0: U32, +rl: U32, +n: U32, +z: U32, +m: Me.St, +s: Me.St, +hr: Gc.And(S.Vars.has(xs, G.Rel(), rl), S.Vars.has(xs, G.Base(), b0)), +b: Between(xs), +sm: Grd.now(Grd.small{}, xs), c: Calm(xs), +r: {Me.Code.run(Cases(Ma.Ops.all()), n, z, 0, xs, v) == Some{m} : End()}, +t: {Me.Code.run(Tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, b0, rl}, s):
   match b c:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+tj, Tuple{+tm, +ta}}}}}}} Inl{g}:
-      thens([Grd.small{}, Grd.jumps{}], None{}, None{}, xs, v, rl, n, z, m, s, hr, each.jumps(), none.jumps(), starts([Grd.small{}, Grd.jumps{}], None{}, None{}, xs, v, rl, b, (sm, (g, Unit{})), tj, (tm, ta)), r, t)
+      thens([Grd.small{}, Grd.jumps{}], None{}, None{}, xs, v, b0, rl, n, z, m, s, hr, each.jumps(), none.jumps(), starts([Grd.small{}, Grd.jumps{}], None{}, None{}, xs, v, b0, rl, b, (sm, (g, Unit{})), tj, (tm, ta)), r, t)
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+tm, +ta}}}}}}} Inr{Tuple{f, Inl{j}}}:
-      thens([Grd.small{}, Grd.first{}], Some{0}, None{}, xs, v, rl, n, z, m, s, hr, each.join(), none.join(), starts([Grd.small{}, Grd.first{}], Some{0}, None{}, xs, v, rl, b, (sm, (f, Unit{})), j, (tm, ta)), r, t)
+      thens([Grd.small{}, Grd.first{}], Some{0}, None{}, xs, v, b0, rl, n, z, m, s, hr, each.join(), none.join(), starts([Grd.small{}, Grd.first{}], Some{0}, None{}, xs, v, b0, rl, b, (sm, (f, Unit{})), j, (tm, ta)), r, t)
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+tj, Tuple{+tm, +ta}}}}}}} Inr{Tuple{f, Inr{Inl{Tuple{Inl{p}, o}}}}}:
-      thens([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}, xs, v, rl, n, z, m, s, hr, each.phase(), none.phase(), starts([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}, xs, v, rl, b, (sm, (f, (p, (o, Unit{})))), tj, (tm, ta)), r, t)
+      thens([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}, xs, v, b0, rl, n, z, m, s, hr, each.phase(), none.phase(), starts([Grd.small{}, Grd.first{}, Grd.phase{}, Grd.mode{}], None{}, None{}, xs, v, b0, rl, b, (sm, (f, (p, (o, Unit{})))), tj, (tm, ta)), r, t)
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+tj, Tuple{+tm, +ta}}}}}}} Inr{Tuple{f, Inr{Inl{Tuple{Inr{p}, o}}}}}:
-      thens([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}, xs, v, rl, n, z, m, s, hr, each.under(), none.under(), starts([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}, xs, v, rl, b, (sm, (f, (p, (o, Unit{})))), tj, (tm, ta)), r, t)
+      thens([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}, xs, v, b0, rl, n, z, m, s, hr, each.under(), none.under(), starts([Grd.small{}, Grd.first{}, Grd.under{}, Grd.mode{}], None{}, None{}, xs, v, b0, rl, b, (sm, (f, (p, (o, Unit{})))), tj, (tm, ta)), r, t)
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+tj, _}}}}}} Inr{Tuple{f, Inr{Inr{Tuple{p, Tuple{k, q}}}}}}:
-      thens([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}, xs, v, rl, n, z, m, s, hr, each.off(), none.off(), starts([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}, xs, v, rl, b, (sm, (f, (p, Unit{}))), tj, (k, q)), r, t)
+      thens([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}, xs, v, b0, rl, n, z, m, s, hr, each.off(), none.off(), starts([Grd.small{}, Grd.first{}, Grd.phase{}], None{}, Some{0}, xs, v, b0, rl, b, (sm, (f, (p, Unit{}))), tj, (k, q)), r, t)
 
 # a float has no case, and it cannot fail
-def floats(+xs: Xs(), +v: Mm.Buffers, +rl: U32, +n: U32, +z: U32, +m: Me.St, +s: Me.St, +hr: S.Vars.has(xs, G.Rel(), rl), +b: Between(xs), +g: No(U32.is_lt(z, 71)), r: {Me.Code.run(G.Group.cases(Ma.Ops.all()), n, z, 0, xs, v) == Some{m} : End()}, t: {Me.Code.run(Gt.Group.tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, rl}, s):
+def floats(+xs: Xs(), +v: Mm.Buffers, +b0: U32, +rl: U32, +n: U32, +z: U32, +m: Me.St, +s: Me.St, +hr: Gc.And(S.Vars.has(xs, G.Rel(), rl), S.Vars.has(xs, G.Base(), b0)), +b: Between(xs), +g: No(U32.is_lt(z, 71)), r: {Me.Code.run(Cases(Ma.Ops.all()), n, z, 0, xs, v) == Some{m} : End()}, t: {Me.Code.run(Tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, b0, rl}, s):
   match b:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+tj, Tuple{+tm, +ta}}}}}}}:
-      good(Flow(Gt.Group.tail(), Start(Nil{}, None{}, None{})), Amb{xs, v, rl}, s, none.big(), sound(Gt.Group.tail(), Start(Nil{}, None{}, None{}), Amb{xs, v, rl}, n, 0, 0, xs, v, s, hr, starts(Nil{}, None{}, None{}, xs, v, rl, b, Unit{}, tj, (tm, ta)),
-        (%Equal.sym(Me.St, Me.St{xs, v}, m, past(Ma.Ops.all(), n, z, 0, xs, v, m, below(), g, r)) : {Me.Code.run(Gt.Group.tail(), n, 0, 0, C.St.vs(_), C.St.bs(_)) == Some{s} : End()}; t)))
+      good(Flow(Tail(), Start(Nil{}, None{}, None{})), Amb{xs, v, b0, rl}, s, none.big(), sound(Tail(), Start(Nil{}, None{}, None{}), Amb{xs, v, b0, rl}, n, 0, 0, xs, v, s, hr, starts(Nil{}, None{}, None{}, xs, v, b0, rl, b, Unit{}, tj, (tm, ta)),
+        (%Equal.sym(Me.St, Me.St{xs, v}, m, past(Ma.Ops.all(), n, z, 0, xs, v, m, below(), g, r)) : {Me.Code.run(Tail(), n, 0, 0, C.St.vs(_), C.St.bs(_)) == Some{s} : End()}; t)))
 
-def by.number(q: Bool, +xs: Xs(), +v: Mm.Buffers, +rl: U32, +n: U32, +c: U32, +m: Me.St, +s: Me.St, +e: {U32.is_lt(U32.and(c, 127), 71) == q : Bool}, +hc: S.Vars.has(xs, Ma.Code(), c), +hr: S.Vars.has(xs, G.Rel(), rl), +b: Between(xs), k: Calm(xs), r: {Me.Code.run(G.Group.cases(Ma.Ops.all()), n, U32.and(c, 127), 0, xs, v) == Some{m} : End()}, t: {Me.Code.run(Gt.Group.tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, rl}, s):
+def by.number(q: Bool, +xs: Xs(), +v: Mm.Buffers, +b0: U32, +rl: U32, +n: U32, +c: U32, +m: Me.St, +s: Me.St, +e: {U32.is_lt(U32.and(c, 127), 71) == q : Bool}, +hc: S.Vars.has(xs, Ma.Code(), c), +hr: Gc.And(S.Vars.has(xs, G.Rel(), rl), S.Vars.has(xs, G.Base(), b0)), +b: Between(xs), k: Calm(xs), r: {Me.Code.run(Cases(Ma.Ops.all()), n, U32.and(c, 127), 0, xs, v) == Some{m} : End()}, t: {Me.Code.run(Tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, b0, rl}, s):
   match q:
     case True{}:
-      ops(xs, v, rl, n, U32.and(c, 127), m, s, hr, b, (c, (hc, e)), k, r, t)
+      ops(xs, v, b0, rl, n, U32.and(c, 127), m, s, hr, b, (c, (hc, e)), k, r, t)
     case False{}:
-      floats(xs, v, rl, n, U32.and(c, 127), m, s, hr, b, e, r, t)
+      floats(xs, v, b0, rl, n, U32.and(c, 127), m, s, hr, b, e, r, t)
 
 # LEMMA WROTE. xs, v: behind the head of the turn, which writes nothing; s: at the end of the turn. Fail is 0 there, or the turn wrote no more than Words, and Kept is as before
-def wrote(+xs: Xs(), +v: Mm.Buffers, +rl: U32, +n: U32, +c: U32, +s: Me.St, +hc: S.Vars.has(xs, Ma.Code(), c), +hr: S.Vars.has(xs, G.Rel(), rl), +b: Between(xs), k: Calm(xs), r: {Me.Code.run(Gt.Group.sw(), n, 0, 0, xs, v) == Some{s} : End()}) -> Fine(Amb{xs, v, rl}, s):
-  C.ran(Fine(Amb{xs, v, rl}, s), Me.Code.run(G.Group.cases(Ma.Ops.all()), n, U32.and(c, 127), 0, xs, v), ws => ds => Me.Code.run(Gt.Group.tail(), n, 0, 0, ws, ds), s,
-    (%hc : {Maybe.bind(&2, U32, Me.St, Maybe.bind(&2, U32, U32, _, a => Some{U32.and(a, 127)}), z => Me.St.then(Me.Code.run(G.Group.cases(Ma.Ops.all()), n, z, 0, xs, v), ws => ds => Me.Code.run(Gt.Group.tail(), n, 0, 0, ws, ds))) == Some{s} : End()}; r),
-    +ws => +ds => p => q => by.number(U32.is_lt(U32.and(c, 127), 71), xs, v, rl, n, c, Me.St{ws, ds}, s, {==}, hc, hr, b, k, p, q))
+def wrote(+xs: Xs(), +v: Mm.Buffers, +b0: U32, +rl: U32, +n: U32, +c: U32, +s: Me.St, +hc: S.Vars.has(xs, Ma.Code(), c), +hr: Gc.And(S.Vars.has(xs, G.Rel(), rl), S.Vars.has(xs, G.Base(), b0)), +b: Between(xs), k: Calm(xs), r: {Me.Code.run(G.Group.slice(Gt.Group.sw()), n, 0, 0, xs, v) == Some{s} : End()}) -> Fine(Amb{xs, v, b0, rl}, s):
+  C.ran(Fine(Amb{xs, v, b0, rl}, s), Me.Code.run(Cases(Ma.Ops.all()), n, U32.and(c, 127), 0, xs, v), ws => ds => Me.Code.run(Tail(), n, 0, 0, ws, ds), s,
+    (%hc : {Maybe.bind(&2, U32, Me.St, Maybe.bind(&2, U32, U32, _, a => Some{U32.and(a, 127)}), z => Me.St.then(Me.Code.run(Cases(Ma.Ops.all()), n, z, 0, xs, v), ws => ds => Me.Code.run(Tail(), n, 0, 0, ws, ds))) == Some{s} : End()}; r),
+    +ws => +ds => p => q => by.number(U32.is_lt(U32.and(c, 127), 71), xs, v, b0, rl, n, c, Me.St{ws, ds}, s, {==}, hc, hr, b, k, p, q))
+
+# The whole turn
+# --------------
+
+def Parts(+c: Sh.Code, +d: Sh.Code, +n: U32, +us: Xs(), +u: Mm.Buffers, +s: Me.St) -> Data:
+  Hp.Ex(Me.St, m => Gc.And({Me.Code.run(c, n, 0, 0, us, u) == Some{m} : End()}, {Me.Code.run(d, n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}))
+
+def then.of(k: Me.St, +a: Sh.Code, +n: U32, +m: Me.St, g: {Me.Code.run(a, n, 0, 0, C.St.vs(k), C.St.bs(k)) == Some{m} : End()}) -> {Me.St.then(Some{k}, ws => ds => Me.Code.run(a, n, 0, 0, ws, ds)) == Some{m} : End()}:
+  match k:
+    case Me.St{_, _}:
+      g
+
+def set.parts(+j: U32, +e: Sh.Exp, +a: Sh.Code, +d: Sh.Code, +n: U32, +us: Xs(), +u: Mm.Buffers, +s: Me.St, +y: U32, +p: {Me.Exp.eval(e, n, us, u) == Some{y} : Mu()}, h: Parts(a, d, n, Me.With(U32, us, j, 0, y), u, s)) -> Parts(Sh.Code.set{j, e, a}, d, n, us, u, s):
+  match h:
+    case Tuple{+m, Tuple{x, z}}:
+      (m, ((%Equal.sym(Mu(), Me.Exp.eval(e, n, us, u), Some{y}, p) : {Maybe.bind(&2, U32, Me.St, _, q => Me.Code.run(a, n, 0, 0, Me.With(U32, us, j, 0, q), u)) == Some{m} : End()}; x), z))
+
+def put.parts(+b: U32, +e: Sh.Exp, +f: Sh.Exp, +a: Sh.Code, +d: Sh.Code, +n: U32, +us: Xs(), +u: Mm.Buffers, +s: Me.St, +j: U32, +y: U32, +w: Mm.Buffers, +p: {Me.Exp.eval(e, n, us, u) == Some{j} : Mu()}, +q: {Me.Exp.eval(f, n, us, u) == Some{y} : Mu()}, +t: {Me.Write(u, b, j, y) == Some{w} : Maybe<&2, Mm.Buffers>}, h: Parts(a, d, n, us, w, s)) -> Parts(Sh.Code.put{b, e, f, a}, d, n, us, u, s):
+  match h:
+    case Tuple{+m, Tuple{x, z}}:
+      (m, ((%Equal.sym(Mu(), Me.Exp.eval(e, n, us, u), Some{j}, p) : {Maybe.bind(&2, U32, Me.St, _, +i => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(f, n, us, u), c => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(u, b, i, c), l => Me.Code.run(a, n, 0, 0, us, l)))) == Some{m} : End()};
+        %Equal.sym(Mu(), Me.Exp.eval(f, n, us, u), Some{y}, q) : {Maybe.bind(&2, U32, Me.St, _, c => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(u, b, j, c), l => Me.Code.run(a, n, 0, 0, us, l))) == Some{m} : End()};
+        %Equal.sym(Maybe<&2, Mm.Buffers>, Me.Write(u, b, j, y), Some{w}, t) : {Maybe.bind(&2, Mm.Buffers, Me.St, _, l => Me.Code.run(a, n, 0, 0, us, l)) == Some{m} : End()}; x), z))
+
+def if.parts(+t: Sh.Exp, +x: Sh.Code, +y: Sh.Code, +a: Sh.Code, +d: Sh.Code, +n: U32, +us: Xs(), +u: Mm.Buffers, +s: Me.St, +z: U32, +k: Me.St, +p: {Me.Exp.eval(t, n, us, u) == Some{z} : Mu()}, +e: {Bool.pick(End(), U32.is_ne(z, 0), Me.Code.run(x, n, 0, 0, us, u), Me.Code.run(y, n, 0, 0, us, u)) == Some{k} : End()}, h: Parts(a, d, n, C.St.vs(k), C.St.bs(k), s)) -> Parts(Sh.Code.if{t, x, y, a}, d, n, us, u, s):
+  match h:
+    case Tuple{+m, Tuple{g, w}}:
+      (m, ((%Equal.sym(Mu(), Me.Exp.eval(t, n, us, u), Some{z}, p) : {Maybe.bind(&2, U32, Me.St, _, q => Me.St.then(Bool.pick(End(), U32.is_ne(q, 0), Me.Code.run(x, n, 0, 0, us, u), Me.Code.run(y, n, 0, 0, us, u)), ws => ds => Me.Code.run(a, n, 0, 0, ws, ds))) == Some{m} : End()};
+        %Equal.sym(End(), Bool.pick(End(), U32.is_ne(z, 0), Me.Code.run(x, n, 0, 0, us, u), Me.Code.run(y, n, 0, 0, us, u)), Some{k}, e) : {Me.St.then(_, ws => ds => Me.Code.run(a, n, 0, 0, ws, ds)) == Some{m} : End()}; then.of(k, a, n, m, g)), w))
+
+def switch.parts(+e: Sh.Exp, +cs: Sh.Code, +a: Sh.Code, +d: Sh.Code, +n: U32, +us: Xs(), +u: Mm.Buffers, +s: Me.St, +z: U32, +k: Me.St, +p: {Me.Exp.eval(e, n, us, u) == Some{z} : Mu()}, +f: {Me.Code.run(cs, n, z, 0, us, u) == Some{k} : End()}, h: Parts(a, d, n, C.St.vs(k), C.St.bs(k), s)) -> Parts(Sh.Code.switch{e, cs, a}, d, n, us, u, s):
+  match h:
+    case Tuple{+m, Tuple{g, w}}:
+      (m, ((%Equal.sym(Mu(), Me.Exp.eval(e, n, us, u), Some{z}, p) : {Maybe.bind(&2, U32, Me.St, _, q => Me.St.then(Me.Code.run(cs, n, q, 0, us, u), ws => ds => Me.Code.run(a, n, 0, 0, ws, ds))) == Some{m} : End()};
+        %Equal.sym(End(), Me.Code.run(cs, n, z, 0, us, u), Some{k}, f) : {Me.St.then(_, ws => ds => Me.Code.run(a, n, 0, 0, ws, ds)) == Some{m} : End()}; then.of(k, a, n, m, g)), w))
+
+# LEMMA: a run of two codes, one after the other, has an end of the first one
+def parts(c: Sh.Code, +d: Sh.Code, +n: U32, +us: Xs(), +u: Mm.Buffers, +s: Me.St, +ok: Yes(Gt.Code.is_line(c)), +r: {Me.Code.run(Ks.Seq(c, d), n, 0, 0, us, u) == Some{s} : End()}) -> Parts(c, d, n, us, u, s):
+  match c:
+    case Sh.Code.end{}:
+      (Me.St{us, u}, ({==}, r))
+    case Sh.Code.set{+j, +e, +a}:
+      X.given(U32, Me.St, Parts(Sh.Code.set{j, e, a}, d, n, us, u, s), Me.Exp.eval(e, n, us, u), y => Me.Code.run(Ks.Seq(a, d), n, 0, 0, Me.With(U32, us, j, 0, y), u), s, r, +y => p => q =>
+        set.parts(j, e, a, d, n, us, u, s, y, p, parts(a, d, n, Me.With(U32, us, j, 0, y), u, s, ok, q)))
+    case Sh.Code.put{+b, +e, +f, +a}:
+      X.given(U32, Me.St, Parts(Sh.Code.put{b, e, f, a}, d, n, us, u, s), Me.Exp.eval(e, n, us, u), +j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(f, n, us, u), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(u, b, j, x), w => Me.Code.run(Ks.Seq(a, d), n, 0, 0, us, w))), s, r, +j => p => q =>
+        X.given(U32, Me.St, Parts(Sh.Code.put{b, e, f, a}, d, n, us, u, s), Me.Exp.eval(f, n, us, u), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(u, b, j, x), w => Me.Code.run(Ks.Seq(a, d), n, 0, 0, us, w)), s, q, +y => p2 => q2 =>
+          X.given(Mm.Buffers, Me.St, Parts(Sh.Code.put{b, e, f, a}, d, n, us, u, s), Me.Write(u, b, j, y), w => Me.Code.run(Ks.Seq(a, d), n, 0, 0, us, w), s, q2, +w => p3 => q3 =>
+            put.parts(b, e, f, a, d, n, us, u, s, j, y, w, p, p2, p3, parts(a, d, n, us, w, s, ok, q3)))))
+    case Sh.Code.if{+t, +x, +y, +a}:
+      X.given(U32, Me.St, Parts(Sh.Code.if{t, x, y, a}, d, n, us, u, s), Me.Exp.eval(t, n, us, u), z => Me.St.then(Bool.pick(End(), U32.is_ne(z, 0), Me.Code.run(x, n, 0, 0, us, u), Me.Code.run(y, n, 0, 0, us, u)), ws => ds => Me.Code.run(Ks.Seq(a, d), n, 0, 0, ws, ds)), s, r, +z => p => q =>
+        C.ran(Parts(Sh.Code.if{t, x, y, a}, d, n, us, u, s), Bool.pick(End(), U32.is_ne(z, 0), Me.Code.run(x, n, 0, 0, us, u), Me.Code.run(y, n, 0, 0, us, u)), ws => ds => Me.Code.run(Ks.Seq(a, d), n, 0, 0, ws, ds), s, q, +ws => +ds => e => q2 =>
+          if.parts(t, x, y, a, d, n, us, u, s, z, Me.St{ws, ds}, p, e, parts(a, d, n, ws, ds, s, ok, q2))))
+    case Sh.Code.switch{+e, +cs, +a}:
+      X.given(U32, Me.St, Parts(Sh.Code.switch{e, cs, a}, d, n, us, u, s), Me.Exp.eval(e, n, us, u), z => Me.St.then(Me.Code.run(cs, n, z, 0, us, u), ws => ds => Me.Code.run(Ks.Seq(a, d), n, 0, 0, ws, ds)), s, r, +z => p => q =>
+        C.ran(Parts(Sh.Code.switch{e, cs, a}, d, n, us, u, s), Me.Code.run(cs, n, z, 0, us, u), ws => ds => Me.Code.run(Ks.Seq(a, d), n, 0, 0, ws, ds), s, q, +ws => +ds => f => q2 =>
+          switch.parts(e, cs, a, d, n, us, u, s, z, Me.St{ws, ds}, p, f, parts(a, d, n, ws, ds, s, ok, q2))))
+    case Sh.Code.case{+a, +rest}:
+      K.ff(Parts(Sh.Code.case{a, rest}, d, n, us, u, s), ok)
+
+def Head() -> Sh.Code:
+  G.Group.slice(Ks.Turn.head())
+
+def split() -> {G.Group.slice(G.Group.turn()) == Ks.Seq(Head(), G.Group.slice(Gt.Group.sw())) : Sh.Code}:
+  {==}
+
+def line() -> Yes(Gt.Code.is_line(Head())):
+  {==}
+
+# what the head leaves: it loads the instruction
+def Ins(+k: Maybe<&2, U32>) -> Facts():
+  [Fact{G.Fail(), Some{0}}, Fact{G.Again(), Some{0}}, Fact{G.Goes(), Some{0}}, Fact{G.Taken(), None{}}, Fact{Ma.Many.var(), k}, Fact{G.Join(), None{}}, Fact{G.Me(), None{}}, Fact{G.Aside(), None{}}, Fact{Ma.Code(), None{}}]
+
+def head.good() -> {Flow(Head(), [St{True{}, Nil{}, Ins(None{})}]) == [St{True{}, Nil{}, Ins(Some{0})}] : Sts()}:
+  {==}
+
+def value(m: Maybe<&2, U32>, h: Yes(Maybe.is_some(&2, U32, m))) -> Hp.Ex(U32, c => {m == Some{c} : Mu()}):
+  match m h:
+    case None{} h:
+      K.ff(Hp.Ex(U32, c => {None{} == Some{c} : Mu()}), h)
+    case Some{+x} _:
+      (x, {==})
+
+def stay.then(js: Xs(), +vs: Xs(), +us: Xs(), +ws: Xs(), h: Stay(js, vs, us), g: Stay(js, us, ws)) -> Stay(js, vs, ws):
+  match js h g:
+    case Nil{} _ _:
+      Unit{}
+    case Con{+j, +rest} Tuple{a, h} Tuple{b, g}:
+      (Equal.trans(Mu(), Me.At(U32, ws, j, 0), Me.At(U32, us, j, 0), Me.At(U32, vs, j, 0), b, a), stay.then(rest, vs, us, ws, h, g))
+
+def fine.then(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +xs: Xs(), +u: Mm.Buffers, +s: Me.St, c: Clean(Amb{vs, v, b, rl}, xs, u), h: Fine(Amb{xs, u, b, rl}, s)) -> Fine(Amb{vs, v, b, rl}, s):
+  match c h:
+    case _ Inl{z}:
+      Inl{z}
+    case Tuple{p, q} Inr{Tuple{k, l}}:
+      Inr{(stay.then(Kept(), vs, xs, C.St.vs(s), p, k), Pl.from.then(Words(b, rl), v, u, C.St.bs(s), q, l))}
+
+# between two turns, before the head
+def Rests(+vs: Xs()) -> Data:
+  Facts.now(Ins(None{}), vs)
+
+def headed.at(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +xs: Xs(), +u: Mm.Buffers, +s: Me.St, +h1: S.Vars.has(vs, G.Rel(), rl), +h2: S.Vars.has(vs, G.Base(), b), k: Calm(xs), r: {Me.Code.run(G.Group.slice(Gt.Group.sw()), n, 0, 0, xs, u) == Some{s} : End()}, +w: Between(xs), co: Hp.Ex(U32, c => S.Vars.has(xs, Ma.Code(), c)), cl: Clean(Amb{vs, v, b, rl}, xs, u)) -> Fine(Amb{vs, v, b, rl}, s):
+  match co cl:
+    case Tuple{+c, +hc} Tuple{+p, +q}:
+      fine.then(vs, v, b, rl, xs, u, s, (p, q), wrote(xs, u, b, rl, n, c, s, hc, (rel(vs, xs, rl, h1, p), base(vs, xs, b, h2, p)), w, k, r))
+
+def headed(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +xs: Xs(), +u: Mm.Buffers, +s: Me.St, +hr: Gc.And(S.Vars.has(vs, G.Rel(), rl), S.Vars.has(vs, G.Base(), b)), k: Calm(xs), r: {Me.Code.run(G.Group.slice(Gt.Group.sw()), n, 0, 0, xs, u) == Some{s} : End()}, h: Now(Amb{vs, v, b, rl}, [St{True{}, Nil{}, Ins(Some{0})}], xs, u)) -> Fine(Amb{vs, v, b, rl}, s):
+  match hr h:
+    case _ Inr{e}:
+      Empty.absurd(Fine(Amb{vs, v, b, rl}, s), e)
+    case _ Inl{Tuple{_, Tuple{Inl{e}, _}}}:
+      K.ft(Fine(Amb{vs, v, b, rl}, s), e)
+    case Tuple{+h1, +h2} Inl{Tuple{Tuple{+f1, Tuple{+f2, Tuple{+f3, Tuple{+f4, Tuple{+f5, Tuple{+f6, Tuple{+f7, Tuple{+f8, Tuple{f9, _}}}}}}}}}, Tuple{Inr{+c}, _}}}:
+      headed.at(vs, v, b, rl, n, xs, u, s, h1, h2, k, r, (f1, (f2, (f3, (f4, (f5, (f6, (f7, f8))))))), value(Me.At(U32, xs, Ma.Code(), 0), f9), c)
+
+def turned(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +s: Me.St, +hr: Gc.And(S.Vars.has(vs, G.Rel(), rl), S.Vars.has(vs, G.Base(), b)), +h: Rests(vs), k: @+xs: Xs() -> @+u: Mm.Buffers -> {Me.Code.run(Head(), n, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()} -> Calm(xs), p: Parts(Head(), G.Group.slice(Gt.Group.sw()), n, vs, v, s)) -> Fine(Amb{vs, v, b, rl}, s):
+  match p:
+    case Tuple{Me.St{+xs, +u}, Tuple{+e, r}}:
+      headed(vs, v, b, rl, n, xs, u, s, hr, k(xs)(u)(e), r, (%head.good() : Now(Amb{vs, v, b, rl}, _, xs, u);
+        sound(Head(), [St{True{}, Nil{}, Ins(None{})}], Amb{vs, v, b, rl}, n, 0, 0, vs, v, Me.St{xs, u}, hr, Inl{(h, (Inr{(stays(Kept(), vs), Pl.from.none(Words(b, rl), v))}, Unit{}))}, e)))
+
+# LEMMA TURN WROTE. vs, v: the variables and the buffers of a lane between two turns; b, rl: where its slice and its links begin; s: after a turn. Fail is 0, or the turn wrote no more than Words, and Kept is as before
+def turn.wrote(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +s: Me.St, +hr: Gc.And(S.Vars.has(vs, G.Rel(), rl), S.Vars.has(vs, G.Base(), b)), +h: Rests(vs), +r: {Me.Code.run(G.Group.slice(G.Group.turn()), n, 0, 0, vs, v) == Some{s} : End()}, k: @+xs: Xs() -> @+u: Mm.Buffers -> {Me.Code.run(Head(), n, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()} -> Calm(xs)) -> Fine(Amb{vs, v, b, rl}, s):
+  turned(vs, v, b, rl, n, s, hr, h, k, parts(Head(), G.Group.slice(Gt.Group.sw()), n, vs, v, s, line(), (%split() : {Me.Code.run(_, n, 0, 0, vs, v) == Some{s} : End()}; r)))
