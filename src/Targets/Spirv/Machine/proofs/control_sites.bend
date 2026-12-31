@@ -1,8 +1,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Bo
-import ../../../../Shared/proofs/bits.bend as Bi
-import ../../../../Shared/proofs/divide.bend as Dv
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/nat.bend as Nt
@@ -304,6 +302,22 @@ def le.not(n: Nat, j: Nat, h: Yes(Nat.is_le(n, j))) -> {Nat.is_lt(j, n) == False
     case 1n+p 1n+q:
       le.not(p, q, h)
 
+def le.cut(s: Nat, +a: Nat, +b: Nat, h: Yes(Nat.is_le(Nat.add(s, a), Nat.add(s, b)))) -> Yes(Nat.is_le(a, b)):
+  match s:
+    case 0n:
+      h
+    case 1n+p:
+      le.cut(p, a, b, h)
+
+def le.other(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> Yes(Nat.is_le(b, a)):
+  match a b:
+    case 0n +b:
+      K.ft(Yes(Nat.is_le(b, 0n)), (%K.le.of_zero(b) : {_ == False{} : Bool}; h))
+    case 1n+p 0n:
+      {==}
+    case 1n+p 1n+q:
+      le.other(p, q, h)
+
 # a word past the end of a row has no owner
 def none(ps: C.Parts(), +j: Nat, +h: Yes(Nat.is_le(C.Len(ps), j))) -> {C.Who(ps, j) == None{} : Maybe<&2, Nat>}:
   match ps:
@@ -312,14 +326,14 @@ def none(ps: C.Parts(), +j: Nat, +h: Yes(Nat.is_le(C.Len(ps), j))) -> {C.Who(ps,
     case Con{C.Part{+n, +who}, +rest}:
       +le = K.le.trans(n, Nat.add(n, C.Len(rest)), j, K.le.add(n, C.Len(rest)), h)
       %Equal.sym(Bool, Nat.is_lt(j, n), False{}, le.not(n, j, le)) : {Bool.pick(Maybe<&2, Nat>, _, Some{who}, C.Who(rest, Nat.sub(j, n))) == None{} : Maybe<&2, Nat>}
-      none(rest, Nat.sub(j, n), Bi.le.cut(n, C.Len(rest), Nat.sub(j, n), (%Equal.sym(Nat, Nat.add(n, Nat.sub(j, n)), j, K.le.sub(n, j, le)) : Yes(Nat.is_le(Nat.add(n, C.Len(rest)), _)); h)))
+      none(rest, Nat.sub(j, n), le.cut(n, C.Len(rest), Nat.sub(j, n), (%Equal.sym(Nat, Nat.add(n, Nat.sub(j, n)), j, K.le.sub(n, j, le)) : Yes(Nat.is_le(Nat.add(n, C.Len(rest)), _)); h)))
 
 def small.if(x: Bool, +j: Nat, +e: {Nat.is_le(j, 128n) == x : Bool}, h: Yes(Ct.Word.own(C.Who(C.Links(0n, False{}, 64), j), 1n))) -> Yes(x):
   match x:
     case True{}:
       {==}
     case False{}:
-      K.ff({False{} == True{} : Bool}, (%none(C.Links(0n, False{}, 64), j, Dv.le.other(j, 128n, e)) : Yes(Ct.Word.own(_, 1n)); h))
+      K.ff({False{} == True{} : Bool}, (%none(C.Links(0n, False{}, 64), j, le.other(j, 128n, e)) : Yes(Ct.Word.own(_, 1n)); h))
 
 def small.of(+j: Nat, h: Yes(Ct.Word.own(C.Who(C.Links(0n, False{}, 64), j), 1n))) -> Yes(Nat.is_le(j, 128n)):
   small.if(Nat.is_le(j, 128n), j, {==}, h)
@@ -414,3 +428,92 @@ def own.of(+l: Nat, +two: Nat, +b: Bool, +w: U32, +v: Bool, +i: Sh.Exp, +n: U32,
 def own(+l: Nat, +two: Nat, +b: Bool, +w: U32, +v: Bool, +i: Sh.Exp, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, +j: U32, +f: Fits(two), +o: Yes(Nat.is_lt(l, 64n)), +g: Knows(l, two, b, ws), +e: {Me.Exp.eval(i, n, ws, ds) == Some{j} : Maybe<&2, U32>},
   +h: Yes(Own.is(i))) -> Zoned(l, two, b, w, T.Touch{v, 0, j}):
   own.of(l, two, b, w, v, i, n, ws, ds, j, f, o, g, e, on.base(Strip(i, G.Base()), h))
+
+# All touches of a code
+# ---------------------
+
+# the sites whose place is not fixed: what the machine works out, and the other buffers
+def Left(ss: To.Sites()) -> To.Sites():
+  match ss:
+    case Nil{}:
+      Nil{}
+    case Con{+s, +rest}:
+      Bool.pick(To.Sites(), Site.own(s), Left(rest), Con{s, Left(rest)})
+
+def Said(+l: Nat, +two: Nat, +b: Bool, +w: U32, +ss: To.Sites(), +t: T.Touch, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers) -> Data:
+  Either<&2, &2, Zoned(l, two, b, w, t), To.One.of(Left(ss), t, n, ws, ds)>
+
+def here(s: To.Site, t: T.Touch, +l: Nat, +two: Nat, +b: Bool, +w: U32, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, +f: Fits(two), +o: Yes(Nat.is_lt(l, 64n)), +g: Knows(l, two, b, ws), +h: Yes(Site.own(s)), e: To.Is(t, s, n, ws, ds)) -> Zoned(l, two, b, w, t):
+  match s t e:
+    case To.Site{+v, +c, +i} T.Touch{+u, +d, +j} Tuple{Tuple{_, +ec}, +ev}:
+      +z = Equal.trans(U32, d, c, 0, ec, Np.eq.of(c, 0, K.and.l(U32.is_eq(c, 0), Own.is(i), h)))
+      %Equal.sym(U32, d, 0, z) : Zoned(l, two, b, w, T.Touch{u, _, j})
+      own(l, two, b, w, u, i, n, ws, ds, j, f, o, g, ev, K.and.r(U32.is_eq(c, 0), Own.is(i), h))
+
+def said.if(x: Bool, +s: To.Site, +ex: {Site.own(s) == x : Bool}, +rest: To.Sites(), +t: T.Touch, +l: Nat, +two: Nat, +b: Bool, +w: U32, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, +f: Fits(two), +o: Yes(Nat.is_lt(l, 64n)), +g: Knows(l, two, b, ws),
+  e: To.Is(t, s, n, ws, ds)) -> Either<&2, &2, Zoned(l, two, b, w, t), To.One.of(Bool.pick(To.Sites(), x, Left(rest), Con{s, Left(rest)}), t, n, ws, ds)>:
+  match x:
+    case True{}:
+      Inl{here(s, t, l, two, b, w, n, ws, ds, f, o, g, ex, e)}
+    case False{}:
+      Inr{Inl{e}}
+
+def said.more(x: Bool, +s: To.Site, +rest: To.Sites(), +t: T.Touch, +l: Nat, +two: Nat, +b: Bool, +w: U32, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, e: Said(l, two, b, w, rest, t, n, ws, ds)) ->
+  Either<&2, &2, Zoned(l, two, b, w, t), To.One.of(Bool.pick(To.Sites(), x, Left(rest), Con{s, Left(rest)}), t, n, ws, ds)>:
+  match x e:
+    case _ Inl{z}:
+      Inl{z}
+    case True{} Inr{z}:
+      Inr{z}
+    case False{} Inr{z}:
+      Inr{Inr{z}}
+
+def said(ss: To.Sites(), +t: T.Touch, +l: Nat, +two: Nat, +b: Bool, +w: U32, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, +f: Fits(two), +o: Yes(Nat.is_lt(l, 64n)), +g: Knows(l, two, b, ws), e: To.One.of(ss, t, n, ws, ds)) -> Said(l, two, b, w, ss, t, n, ws, ds):
+  match ss e:
+    case Nil{} z:
+      Empty.absurd(Said(l, two, b, w, Nil{}, t, n, ws, ds), z)
+    case Con{+s, +rest} Inl{z}:
+      said.if(Site.own(s), s, {==}, rest, t, l, two, b, w, n, ws, ds, f, o, g, z)
+    case Con{+s, +rest} Inr{z}:
+      said.more(Site.own(s), s, rest, t, l, two, b, w, n, ws, ds, said(rest, t, l, two, b, w, n, ws, ds, f, o, g, z))
+
+# what the code never sets
+def Fixed() -> List<&2, U32>:
+  [G.Base(), G.Rel(), G.Bank()]
+
+def knows(+l: Nat, +two: Nat, +b: Bool, +vs: List<&2, U32>, +ws: List<&2, U32>, g: Knows(l, two, b, vs), h: To.Kept(Fixed(), vs, ws)) -> Knows(l, two, b, ws):
+  match g h:
+    case Tuple{g1, Tuple{g2, g3}} Tuple{+h1, Tuple{+h2, Tuple{+h3, _}}}:
+      (Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, G.Base(), 0), Me.At(U32, vs, G.Base(), 0), Some{Gr.U(Nat.mul(l, C.Size(two)))}, Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, G.Base(), 0), Me.At(U32, ws, G.Base(), 0), h1), g1),
+        (Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, G.Rel(), 0), Me.At(U32, vs, G.Rel(), 0), Some{Gr.U(Co.Rel(two))}, Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, G.Rel(), 0), Me.At(U32, ws, G.Rel(), 0), h2), g2),
+          Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, G.Bank(), 0), Me.At(U32, vs, G.Bank(), 0), Some{Bit(b)}, Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, G.Bank(), 0), Me.At(U32, ws, G.Bank(), 0), h3), g3)))
+
+# each touch is in the zones of control of the lane l, or is at one of the sites ss, with variables that know the same as vs
+def All.said(ts: T.Touches(), +l: Nat, +two: Nat, +b: Bool, +w: U32, +ss: To.Sites(), +n: U32, +vs: List<&2, U32>) -> Data:
+  match ts:
+    case Nil{}:
+      Unit
+    case Con{+t, rest}:
+      K.P2(Either<&2, &2, Zoned(l, two, b, w, t), To.Reached(t, ss, Fixed(), n, vs)>, All.said(rest, l, two, b, w, ss, n, vs))
+
+def all.one(+t: T.Touch, +ss: To.Sites(), +l: Nat, +two: Nat, +b: Bool, +w: U32, +n: U32, +vs: List<&2, U32>, +ws: List<&2, U32>, +ds: Mm.Buffers, +k: To.Kept(Fixed(), vs, ws), e: Said(l, two, b, w, ss, t, n, ws, ds)) ->
+  Either<&2, &2, Zoned(l, two, b, w, t), To.Reached(t, Left(ss), Fixed(), n, vs)>:
+  match e:
+    case Inl{z}:
+      Inl{z}
+    case Inr{z}:
+      Inr{(ws, (ds, (k, z)))}
+
+def all.said(ts: T.Touches(), +ss: To.Sites(), +l: Nat, +two: Nat, +b: Bool, +w: U32, +n: U32, +vs: List<&2, U32>, +f: Fits(two), +o: Yes(Nat.is_lt(l, 64n)), +g: Knows(l, two, b, vs), h: To.All.reached(ts, ss, Fixed(), n, vs)) ->
+  All.said(ts, l, two, b, w, Left(ss), n, vs):
+  match ts h:
+    case Nil{} _:
+      Unit{}
+    case Con{+t, +rest} Tuple{Tuple{+ws, Tuple{+ds, Tuple{+k, e}}}, r}:
+      (all.one(t, ss, l, two, b, w, n, vs, ws, ds, k, said(ss, t, l, two, b, w, n, ws, ds, f, o, knows(l, two, b, vs, ws, g, k), e)), all.said(rest, ss, l, two, b, w, n, vs, f, o, g, r))
+
+# LAW: all that a code of the lane l touches is in its zones of control, but for the sites that Left names. c: a code after Group.slice, that sets neither the slice, nor the links, nor the
+# bank. It needs no run that ends, and it holds for each content of the buffers
+def code(+c: Sh.Code, +l: Nat, +two: Nat, +b: Bool, +w: U32, +n: U32, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +f: Fits(two), +o: Yes(Nat.is_lt(l, 64n)), +g: Knows(l, two, b, vs), +h: Yes(To.Code.leaves(c, Fixed()))) ->
+  All.said(T.Code.touches(c, n, k, i, vs, m), l, two, b, w, Left(To.Code.sites(c, Nil{})), n, vs):
+  all.said(T.Code.touches(c, n, k, i, vs, m), To.Code.sites(c, Nil{}), l, two, b, w, n, vs, f, o, g, To.code(c, Nil{}, n, k, i, Fixed(), vs, vs, m, h, To.kept.all(Fixed(), vs)))
