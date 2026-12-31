@@ -230,8 +230,15 @@ def Ok(+c: Ctx, +q: Nat, +js: I.Its(), +cs: B.Cells(), +m: I.Mem(), +n: Nat) -> 
 def Run(+c: Ctx, +q: Nat, +js: I.Its(), +l: Nat, +m: I.Mem(), +n: Nat) -> Nt.Res:
   Lf.Run(C.fs(c), C.b(c), C.r(c), C.g(c), C.a(c), C.z(c), q, l, I.Top(js, C.z(c)), n, m)
 
-def Res(+c: Ctx, +r: Nt.Res) -> Data:
+# it gives none; or the words of a row, which leave the same as the entries
+def Rowed(+bn: B.Names, +kids: B.Vals(), +i: Me.Got(), +r: Nt.Res) -> Data:
+  Gc.Alt(Hp.Ex(Nt.State, t => {r == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}), Hp.Ex(B.Cells(), cs => Gc.And(Me.Plain(cs), {Me.Runs(cs, bn, kids, Me.Start()) == i : Me.Got()})))
+
+def Old(+c: Ctx, +r: Nt.Res) -> Data:
   Gc.And(S.Wrote(B.Got.end(C.i(c)), C.bn(c), C.kids(c), C.m0(c), C.new(c), C.old(c), C.r(c), C.g(c), C.a(c), C.k(c), r), I.Cond(C.u(c), S.Gives(r)))
+
+def Res(+c: Ctx, +r: Nt.Res) -> Data:
+  Gc.And(Old(c, r), Rowed(C.bn(c), C.kids(c), C.i(c), r))
 
 # the runs with at most p steps
 def Next(+c: Ctx, +p: Nat) -> Type:
@@ -364,9 +371,9 @@ def cond.absurd(u: Bool, -d: Data, h: I.Cond(u, Empty)) -> I.Cond(u, d):
     case True{} e: Empty.absurd(d, e)
     case False{} _: Unit{}
 
-def none(+c: Ctx, +r: Nt.Res, +js: I.Its(), +cs: B.Cells(), +m: I.Mem(), h: Inv(c, js, cs, m), e: {r == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, C.r(c), C.g(c))} : Nt.Res}, no: I.Cond(C.u(c), Empty)) -> Res(c, r):
+def none(+c: Ctx, +r: Nt.Res, +js: I.Its(), +cs: B.Cells(), +m: I.Mem(), h: Inv(c, js, cs, m), +e: {r == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, C.r(c), C.g(c))} : Nt.Res}, no: I.Cond(C.u(c), Empty)) -> Res(c, r):
   (_, (_, (_, (same, keeps)))) = h
-  ((m, ((same, keeps), Inl{e})), cond.absurd(C.u(c), S.Gives(r), no))
+  (((m, ((same, keeps), Inl{e})), cond.absurd(C.u(c), S.Gives(r), no)), Inl{(Hp.State.of(m, C.r(c), C.g(c)), e)})
 
 def cond.of(u: Bool, -d: Data, h: d) -> I.Cond(u, d):
   match u:
@@ -418,10 +425,11 @@ def finish.of(q: Nat, +c: Ctx, +cs: B.Cells(), +m: I.Mem(), +n: Nat, ok: Ok(c, q
       +t = Hp.State.of(m, C.r(c), C.g(c))
       +lk = {(%e : Gc.Le(l, _); L.le.up(n, l)) : Gc.Le(l, C.k(c))}
       +eq = end.run(c, p, l, m, n)
-      ((m, ((same, keeps), Inr{(bs, ((%Equal.sym(Nat, By.len(bs), Pu.At(l, 0n), row.at(cs)) : {Run(c, 1n+p, Nil{}, l, m, n) == Nt.Res.ret{Nt.Wd.num{_}, t} : Nt.Res}; eq), (row,
+      (((m, ((same, keeps), Inr{(bs, ((%Equal.sym(Nat, By.len(bs), Pu.At(l, 0n), row.at(cs)) : {Run(c, 1n+p, Nil{}, l, m, n) == Nt.Res.ret{Nt.Wd.num{_}, t} : Nt.Res}; eq), (row,
         ((%Equal.sym(Nat, By.len(bs), Pu.At(l, 0n), row.at(cs)) : Gc.Le(Nt.Byte.words(_), C.k(c)); %Equal.sym(Nat, Nt.Byte.words(Pu.At(l, 0n)), l, words.at(l)) : Gc.Le(_, C.k(c)); lk),
           (%mean : {B.Body.is(C.bn(c), C.kids(c), bs) == B.Got.end(_) : Maybe<&2, B.Item>}; Me.body.is(cs, C.bn(c), C.kids(c), pl))))))})),
-        cond.of(C.u(c), S.Gives(Run(c, 1n+p, Nil{}, l, m, n)), (w, (t, (eq, {==})))))
+        cond.of(C.u(c), S.Gives(Run(c, 1n+p, Nil{}, l, m, n)), (w, (t, (eq, {==}))))),
+        Inr{(cs, (pl, mean))})
 
 # Numbers of one step
 # -------------------
