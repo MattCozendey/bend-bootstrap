@@ -510,15 +510,11 @@ def has(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat,
       (full(b, r, N.Prog.two(g), v, u, m, a0), (echo(g, q, s, e, w, o, l, r, b, v, u, bs, cs, N.Cells.notes(ks), ts, said, n, hw, ho, m, a1), (has.free(b, r, N.Prog.two(g), v, u, bs, cs, N.Cells.notes(ks), S.Tasks.owns(ts), S.Tasks.wants(ts), said, S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)), memory(l, r, N.Prog.two(g), bs, cs, n), m, a2),
         piece(g, e, i, ks, bs, cs, b, r, v, u, p, k, c, S.Nats.has(S.Tasks.lanes(ts), 1n+i), m, a3))))
 
-# the status of a lane is not 6: it stays, or it is 0 or 4 now
-def right(+v: Mm.Buffers, +u: Mm.Buffers, m: Q.Status(v, u, 0n), h: N.Status.right(v)) -> N.Status.right(u):
-  match m h:
-    case Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}} Tuple{+a, Tuple{b, c}}:
-      (a, (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{a}, x, b), c))
-    case Inr{Tuple{_, Inl{x}}} _:
-      (0, (x, {==}))
-    case Inr{Tuple{_, Inr{x}}} _:
-      (4, (x, {==}))
+# the status of a lane that is not the first one stays 0
+def right(+v: Mm.Buffers, +u: Mm.Buffers, m: S.Words.both(5n, u, 0, 0n, v, 0, 0n), h: N.Status.right(v)) -> N.Status.right(u):
+  match m:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}:
+      Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{0}, x, h)
 
 # whether the lane knows the epoch
 def Knows(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Tasks(), +said: Nats(), +ks: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +i: Nat) -> Data:
@@ -532,11 +528,11 @@ def knows(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Na
     case Inr{Tuple{a, a1}}:
       Inr{(Q.link(b, r, N.Prog.two(g), v, u, 47n, e, m, {==}, {==}, a), has(g, q, s, e, w, o, l, r, b, v, u, bs, cs, ts, said, ks, p, k, c, i, n, hw, ho, m, a1))}
 
-def lane(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +ts: Tasks(), +said: Nats(), +ks: S.Cells, +p: U32, +k: U32, +c: U32, +i: Nat, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o), +x: N.Status.right(v), +bk: Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}),
+def lane(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +ts: Tasks(), +said: Nats(), +ks: S.Cells, +p: U32, +k: U32, +c: U32, +i: Nat, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o), +hi: {Nat.is_lt(1n+i, 64n) == True{} : Bool}, +vv: S.View.of(bs, 1n+i, N.Prog.two(g), v), +x: N.Status.right(v), +bk: Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}),
   h: Knows(N.Turn{g, q, s, Me.Bit(r), e, w}, g, e, o, ts, said, ks, bs, v, p, k, c, i), z: Q.Seen(Nat.is_eq(1n+i, l), r, 1n+i, N.Prog.two(g), v, cs)) -> Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(S.View.of(cs, 1n+i, N.Prog.two(g), u), Gc.And(N.Status.right(u), Fc.Blank(N.Prog.nums(g), u, Nt.Wd.raw{Nil{}}))), Knows(N.Turn{g, q, s, Me.Bit(r), e, w}, g, e, o, ts, said, ks, cs, u, p, k, c, i))):
   match z:
-    case (+u, (vw, +m)):
-      (u, ((vw, (right(v, u, Q.status(Nat.is_eq(1n+i, l), r, N.Prog.two(g), v, u, m), x), blank(N.Prog.nums(g), Nat.is_eq(1n+i, l), r, N.Prog.two(g), v, u, Nt.Wd.raw{Nil{}}, m, bk))), knows(g, q, s, e, w, o, l, r, Nat.is_eq(1n+i, l), v, u, bs, cs, ts, said, ks, p, k, c, i, n, hw, ho, m, h)))
+    case (+u, (+vw, +m)):
+      (u, ((vw, (right(v, u, Q.stays(l, r, i, N.Prog.two(g), v, u, bs, cs, hi, near(l, r, N.Prog.two(g), bs, cs, n), vv, vw), x), blank(N.Prog.nums(g), Nat.is_eq(1n+i, l), r, N.Prog.two(g), v, u, Nt.Wd.raw{Nil{}}, m, bk))), knows(g, q, s, e, w, o, l, r, Nat.is_eq(1n+i, l), v, u, bs, cs, ts, said, ks, p, k, c, i, n, hw, ho, m, h)))
 
 def lanes(j: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +ts: Tasks(), +said: Nats(), +ks: S.Cells, +p: U32, +k: U32, +c: U32, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o), +hj: Gc.Le(1n+j, 64n), h: N.Lanes.now(j, N.Turn{g, q, s, Me.Bit(r), e, w}, g, e, o, ts, said, ks, bs, p, k, c)) ->
   N.Lanes.now(j, N.Turn{g, q, s, Me.Bit(r), e, w}, g, e, o, ts, said, ks, cs, p, k, c):
@@ -545,7 +541,7 @@ def lanes(j: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat
       Unit{}
     case 1n++i +hj Tuple{Tuple{+v, Tuple{Tuple{+vw, Tuple{+x, +bk}}, a}}, more}:
       +hi = {K.le.trans(1n+i, 2n+i, 64n, K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), hj) : Gc.Le(1n+i, 64n)}
-      (lane(g, q, s, e, w, o, l, r, v, bs, cs, ts, said, ks, p, k, c, i, n, hw, ho, x, bk, a, seen(l, r, N.Prog.two(g), bs, cs, n, 1n+i, v, K.le.lt(1n+i, 64n, hj), vw)), lanes(i, g, q, s, e, w, o, l, r, bs, cs, ts, said, ks, p, k, c, n, hw, ho, hi, more))
+      (lane(g, q, s, e, w, o, l, r, v, bs, cs, ts, said, ks, p, k, c, i, n, hw, ho, K.le.lt(1n+i, 64n, hj), vw, x, bk, a, seen(l, r, N.Prog.two(g), bs, cs, n, 1n+i, v, K.le.lt(1n+i, 64n, hj), vw)), lanes(i, g, q, s, e, w, o, l, r, bs, cs, ts, said, ks, p, k, c, n, hw, ho, hi, more))
 
 # The records
 # -----------

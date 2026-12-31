@@ -62,9 +62,9 @@ def Idle.words() -> List<&2, U32>:
 def Leaves(+n: Lr.Nums, +two: Nat, +e: U32, +m: H.Mem(), +s: S.Space, +x: S.Cpu, +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Cpu.saved(x, v), Gc.And(S.Control.is(v, 0, 0), N.Scan.none(v, two))), Gc.And(Zeros(Idle.words(), v, two), Gc.And(S.Link.is(v, two, G.At.epoch(), e), Gc.And(N.Class.now(v, two), Gc.And(N.Room.now(m, s, 0n), Gc.And(S.Link.is(v, two, G.At.mode(), G.Mode.off()), N.Room.keeps(m, s, 24n)))))))
 
-# in some turns of the machine alone it comes to the start of the call c, in this memory
+# it is on the way to the start of the call c, in this memory
 def Comes(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss.Call, +m: H.Mem(), +s: S.Space, +x: S.Cpu, +v: Mm.Buffers) -> Data:
-  Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Gc.And(N.Steps(j, two, x, v, z, w), N.Call.at(n, ms, top, 0n, c, k, z, w, Cells(m, s), s))))))
+  Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => N.Loads.way(j, n, ms, top, two, c, k, x, v, Cells(m, s), s)))
 
 def Prog.marks(g: N.Prog) -> Lw.Marks():
   match g:

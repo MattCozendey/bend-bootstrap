@@ -155,7 +155,7 @@ def two.zero(b: Bool) -> {Q.Has(Two(b), 0n) == False{} : Bool}:
 # -------------------------------
 
 def one(+i: Nat, +l: Nat, +b: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +hi: Gc.Le(1n+i, 64n), +h: Ew.But(l, Two(b), two, yb, z)) -> Q.One.sim(i, l, Bool.not(b), two, yb, z):
-  (sim(Sl.Slice.size(two), Nat.is_eq(i, l), Two(b), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), yb, z, allowed(b), Ew.slices.at(64n, i, l, Two(b), two, yb, z, K.le.lt(i, 64n, hi), h)), Inl{heads(5n, i, l, Two(b), two, yb, z, hi, {==}, two.zero(b), h)})
+  (sim(Sl.Slice.size(two), Nat.is_eq(i, l), Two(b), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), yb, z, allowed(b), Ew.slices.at(64n, i, l, Two(b), two, yb, z, K.le.lt(i, 64n, hi), h)), Q.status.of(i, yb, z, Nat.mul(i, Sl.Slice.size(two)), heads(5n, i, l, Two(b), two, yb, z, hi, {==}, two.zero(b), h)))
 
 def all(k: Nat, +l: Nat, +b: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +hk: Gc.Le(k, 64n), +h: Ew.But(l, Two(b), two, yb, z)) -> Q.Slices.sim(k, l, Bool.not(b), two, yb, z):
   match k:
@@ -219,6 +219,13 @@ def status.join(+at: Nat, +as: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, a: 
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+a0, _}}}}} Inr{Tuple{z, more}}:
       Inr{(Equal.trans(Maybe<&2, U32>, Me.Read(as, 0, Gr.U(at)), Me.Read(bs, 0, Gr.U(at)), Some{0}, Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, Gr.U(at)), Me.Read(as, 0, Gr.U(at)), (%K.add.zero(at) : {Me.Read(bs, 0, Gr.U(_)) == Me.Read(as, 0, Gr.U(_)) : Maybe<&2, U32>}; a0)), z), more)}
 
+def status.joins(i: Nat, +at: Nat, +as: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, a: S.Words.both(5n, bs, 0, at, as, 0, at), h: Q.Status.of(i, bs, cs, at)) -> Q.Status.of(i, as, cs, at):
+  match i a h:
+    case 0n a h:
+      status.join(at, as, bs, cs, a, h)
+    case 1n++_ Tuple{a4, Tuple{a3, Tuple{a2, Tuple{a1, Tuple{a0, _}}}}} Tuple{c4, Tuple{c3, Tuple{c2, Tuple{c1, Tuple{c0, _}}}}}:
+      (tr(at, 4n, as, bs, cs, a4, c4), (tr(at, 3n, as, bs, cs, a3, c3), (tr(at, 2n, as, bs, cs, a2, c2), (tr(at, 1n, as, bs, cs, a1, c1), (tr(at, 0n, as, bs, cs, a0, c0), Unit{})))))
+
 # another slice stays as it was
 def still(n: Nat, +i: Nat, +b: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +hn: Gc.Le(n, 128n), +h: Q.Raw.sim(Sl.Slice.size(two), False{}, Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), bs, cs)) -> S.Words.both(n, cs, 0, Nat.mul(i, Sl.Slice.size(two)), bs, 0, Nat.mul(i, Sl.Slice.size(two))):
   match n:
@@ -230,12 +237,12 @@ def still(n: Nat, +i: Nat, +b: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers
         Q.raw.word(False{}, Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), bs, cs, p, {==}, Q.raws(Sl.Slice.size(two), p, False{}, Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), bs, cs, K.le.lt(p, Sl.Slice.size(two), K.le.trans(1n+p, 128n, Sl.Slice.size(two), hn, {==})), h))),
         still(p, i, b, two, bs, cs, K.le.trans(p, 1n+p, 128n, K.le.succ(p, p, K.le.refl(p)), hn), h))
 
-def later(i: Nat, +w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +cs: Mm.Buffers, +z: Mm.Buffers, +al: C.All(Fw.Cells(w), 0, Fw.Links(two), cs), +g: Fw.Ended(w, v, two, b, c, cs, z, 2, 0), +h: Q.Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, 0n), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), cs, z)) -> Q.Status(cs, z, Nat.mul(i, Sl.Slice.size(two))):
+def later(i: Nat, +w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +cs: Mm.Buffers, +z: Mm.Buffers, +al: C.All(Fw.Cells(w), 0, Fw.Links(two), cs), +g: Fw.Ended(w, v, two, b, c, cs, z, 2, 0), +h: Q.Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, 0n), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), cs, z)) -> Q.Status.of(i, cs, z, Nat.mul(i, Sl.Slice.size(two))):
   match i:
     case 0n:
       status.first(w, v, two, b, c, cs, z, al, h, g)
     case 1n++i:
-      Inl{still(5n, 1n+i, b, two, cs, z, {==}, h)}
+      still(5n, 1n+i, b, two, cs, z, {==}, h)
 
 def Steps(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +vs: List<&2, U32>, +cs: Mm.Buffers, +z: Mm.Buffers) -> Data:
   Gc.And(Gc.Le(c, 6n), Gc.And(L.Room(vs), Gc.And(Et.Longs(two, cs), Gc.And(L.Has.all(Fw.Facts(v, two, b, c), vs), Gc.And(C.All(Fw.Cells(w), 0, Fw.Links(two), cs), Fw.Ran(w, v, two, b, c, vs, cs, z))))))
@@ -245,7 +252,7 @@ def first.one(+i: Nat, +w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, 
     case (+hc, (+rm, (+g, (+ha, (+al, (+run, (+af, +en))))))):
       +r = {Fw.but(w, v, i, two, b, c, vs, cs, z, hc, rm, g, ha, al, hi, (run, (af, en))) : Q.Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, 0n), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), cs, z)}
       (sim.join(Sl.Slice.size(two), Nat.is_eq(i, 0n), Two(b), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), yb, cs, z, allowed(b), Ew.slices.at(64n, i, 0n, Two(b), two, yb, cs, K.le.lt(i, 64n, hi), h), r),
-        status.join(Nat.mul(i, Sl.Slice.size(two)), yb, cs, z, heads(5n, i, 0n, Two(b), two, yb, cs, hi, {==}, two.zero(b), h), later(i, w, v, two, b, c, cs, z, al, en, r)))
+        status.joins(i, Nat.mul(i, Sl.Slice.size(two)), yb, cs, z, heads(5n, i, 0n, Two(b), two, yb, cs, hi, {==}, two.zero(b), h), later(i, w, v, two, b, c, cs, z, al, en, r)))
 
 def first.all(k: Nat, +w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +vs: List<&2, U32>, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +hk: Gc.Le(k, 64n), +h: Ew.But(0n, Two(b), two, yb, cs), +s: Steps(w, v, two, b, c, vs, cs, z)) -> Q.Slices.sim(k, 0n, Bool.not(b), two, yb, z):
   match k:
