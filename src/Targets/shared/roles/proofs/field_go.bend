@@ -27,7 +27,7 @@ def less(q: Nat, +r: Nat, +n: Nat, +k: Nat, e: {n == Nat.add(Nat.mul(q, 128n), r
         Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (j, {==}))
 
 def less.div(+n: Nat, +k: Nat, h: Le(n, 1n+k)) -> Le(Nat.div(n, 128n), k):
-  (+e, _) = Dv.divmod.is(n, 127n)
+  +e = K.p2.fst({n == Nat.add(Nat.mul(Nat.div(n, 128n), 128n), Nat.mod(n, 128n)) : Nat}, Le(Nat.mod(n, 128n), 127n), Dv.divmod.is(n, 127n))
   less(Nat.div(n, 128n), Nat.mod(n, 128n), n, k, e, h)
 
 def same.if(b: Bool, +n: Nat, +tail: D.Bytes(), +j: Nat, +k: Nat, h: {F.Field.go(j, Nat.div(n, 128n), tail) == F.Field.go(k, Nat.div(n, 128n), tail) : D.Bytes()}) ->
@@ -112,7 +112,9 @@ def few.last(+x: U32, h: Few(0n, x)) -> {Nat.is_lt(U32.to_nat(x), 128n) == True{
   +n = U32.to_nat(x)
   +q = Nat.div(n, 128n)
   +zero = {(%h : {U32.to_nat(_) == q : Nat}; D.shifted(x)) : {0n == q : Nat}}
-  (+e, +r) = Dv.divmod.is(n, 127n)
-  +m = {(%Equal.sym(Nat, q, 0n, Equal.sym(Nat, 0n, q, zero)) : {n == Nat.add(Nat.mul(_, 128n), Nat.mod(n, 128n)) : Nat}; e) : {n == Nat.mod(n, 128n) : Nat}}
+  +i = Dv.divmod.is(n, 127n)
+  +e = K.p2.fst({n == Nat.add(Nat.mul(q, 128n), Nat.mod(n, 128n)) : Nat}, Le(Nat.mod(n, 128n), 127n), i)
+  +r = K.p2.snd({n == Nat.add(Nat.mul(q, 128n), Nat.mod(n, 128n)) : Nat}, Le(Nat.mod(n, 128n), 127n), i)
+  +m = {(%Equal.sym(Nat, 0n, q, zero) : {n == Nat.add(Nat.mul(_, 128n), Nat.mod(n, 128n)) : Nat}; e) : {n == Nat.mod(n, 128n) : Nat}}
   %Equal.sym(Nat, n, Nat.mod(n, 128n), m) : {Nat.is_lt(_, 128n) == True{} : Bool}
   K.le.lt(Nat.mod(n, 128n), 128n, r)
