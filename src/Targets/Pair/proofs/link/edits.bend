@@ -422,3 +422,32 @@ def freed.one.at(m: Maybe<&2, L.Call>, +e: U32) ->
 # a call of the only root that is freed
 def freed.one(+l: L.Link, +c: U32, +e: U32) -> {Tt.so(I.of(l, c, y => I.there(U32, L.Call.root(y), (+r) => U32.is_eq(e, r) || False{})), I.c.root(l, c, e)) == True{} : Bool}:
   freed.one.at(I.call(l, c), e)
+
+def both.so(a: Bool, b: Bool, h: {Tt.so(a, b) == True{} : Bool}, g: {Tt.so(b, a) == True{} : Bool}) -> {a == b : Bool}:
+  match a b:
+    case True{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+    case True{} False{}:
+      Equal.sym(Bool, False{}, True{}, h)
+    case False{} True{}:
+      g
+
+def freed.at.root(m: Maybe<&2, U32>, +e: U32) -> {I.there(U32, m, (+r) => U32.is_eq(e, r) || False{}) == I.is_at(m, e) : Bool}:
+  match m:
+    case Some{+r}:
+      %At.or.false(U32.is_eq(e, r)) : {_ == U32.is_eq(r, e) : Bool}
+      both.so(U32.is_eq(e, r), U32.is_eq(r, e), At.eq.sym(e, r), At.eq.sym(r, e))
+    case None{}:
+      {==}
+
+def freed.is.at(m: Maybe<&2, L.Call>, +e: U32) -> {I.there(L.Call, m, y => I.there(U32, L.Call.root(y), (+r) => U32.is_eq(e, r) || False{})) == I.there(L.Call, m, y => I.is_at(L.Call.root(y), e)) : Bool}:
+  match m:
+    case Some{y}:
+      freed.at.root(L.Call.root(y), e)
+    case None{}:
+      {==}
+
+def freed.is(+l: L.Link, +c: U32, +e: U32) -> {I.of(l, c, y => I.there(U32, L.Call.root(y), (+r) => U32.is_eq(e, r) || False{})) == I.c.root(l, c, e) : Bool}:
+  freed.is.at(I.call(l, c), e)
