@@ -1,52 +1,68 @@
 FILES THAT src/main.bend DOES NOT REACH. Nothing in them is part of a judged book. Kept by the joiner (codec).
-  src/Compiler/Select/proofs/own/own_*.bend, deep, last*, frame     rolecall 6bf197ec6: on the older Own; the ones on the new Own are on its newer head
-  src/Targets/Spirv/Build/proofs/lane_law.bend                      lanesflow: its names change next
-  src/Targets/Spirv/Build/proofs/lanes_road.bend                    rolecall: "an application past its head's known type" on this tree
-  the *_case.bend files, and what python shows as TOP (no file imports them): see the list below
+  src/Compiler/Select/proofs/own/own_*, deep, last*, frame, begin_*; Compiler/Runtime/proofs/own_seen, own_kept; lane_run_way, lane_first, lane_last, lane_done_way
+      Own.lane has 10 fields now (lanesflow: dp, wb), and these files of rolecall match 8
+  lanes_counted_proof.bend     N.Reached is not in lanes_now.bend of this tree
+  lanes_follow.bend            Su.Rounds comes with linkgo's f2a0e8dd2
+  the *_case.bend files (runs of a case), and old files that nothing uses
+THE LIST
   src/Compiler/Drive/proofs/k_frames.bend
   src/Compiler/Naive/proofs/anywhere.bend
   src/Compiler/Naive/proofs/anywhere_frames.bend
-  src/Compiler/Select/proofs/own/all.bend
-  src/Compiler/Select/proofs/own/own_done_ends.bend
+  src/Compiler/Runtime/proofs/checked_kept.bend
+  src/Compiler/Runtime/proofs/own_kept.bend
+  src/Compiler/Select/proofs/own/begin_walk.bend
+  src/Compiler/Select/proofs/own/last_grow.bend
+  src/Compiler/Select/proofs/own/own_done_grow.bend
   src/Compiler/Select/proofs/own/own_done_loop.bend
+  src/Compiler/Select/proofs/own/own_done_put.bend
+  src/Compiler/Select/proofs/own/own_done_slot.bend
   src/Compiler/Select/proofs/own/own_turn_begin.bend
+  src/Compiler/Select/proofs/own/own_turn_input.bend
   src/Solver/Core/proofs/part_law.bend
-  src/Targets/Spirv/Build/proofs/lane/all.bend
-  src/Targets/Spirv/Build/proofs/lane_law.bend
+  src/Targets/Spirv/Build/proofs/lane_first.bend
+  src/Targets/Spirv/Build/proofs/lane_open.bend
+  src/Targets/Spirv/Build/proofs/lane_run_way.bend
   src/Targets/Spirv/Build/proofs/lanes_back_case.bend
+  src/Targets/Spirv/Build/proofs/lanes_behind.bend
   src/Targets/Spirv/Build/proofs/lanes_early.bend
   src/Targets/Spirv/Build/proofs/lanes_echo.bend
-  src/Targets/Spirv/Build/proofs/lanes_given_up.bend
+  src/Targets/Spirv/Build/proofs/lanes_finish.bend
+  src/Targets/Spirv/Build/proofs/lanes_follow.bend
   src/Targets/Spirv/Build/proofs/lanes_gives_up.bend
-  src/Targets/Spirv/Build/proofs/lanes_hop_shown.bend
   src/Targets/Spirv/Build/proofs/lanes_jobs.bend
-  src/Targets/Spirv/Build/proofs/lanes_late.bend
+  src/Targets/Spirv/Build/proofs/lanes_loaded_case.bend
   src/Targets/Spirv/Build/proofs/lanes_longer.bend
   src/Targets/Spirv/Build/proofs/lanes_miscount.bend
-  src/Targets/Spirv/Build/proofs/lanes_owner.bend
   src/Targets/Spirv/Build/proofs/lanes_park.bend
-  src/Targets/Spirv/Build/proofs/lanes_road.bend
   src/Targets/Spirv/Build/proofs/lanes_start_jump.bend
   src/Targets/Spirv/Build/proofs/lanes_starts_real.bend
   src/Targets/Spirv/Build/proofs/lanes_takes.bend
-  src/Targets/Spirv/Build/proofs/lanes_went_case.bend
+  src/Targets/Spirv/Build/proofs/lanes_valid_case.bend
   src/Targets/Spirv/Build/proofs/lanes_work.bend
   src/Targets/Spirv/Machine/proofs/adopt_case.bend
   src/Targets/Spirv/Machine/proofs/back_case.bend
   src/Targets/Spirv/Machine/proofs/back_flat_case.bend
+  src/Targets/Spirv/Machine/proofs/banks_case.bend
+  src/Targets/Spirv/Machine/proofs/banks_end.bend
   src/Targets/Spirv/Machine/proofs/banks_steps_case.bend
   src/Targets/Spirv/Machine/proofs/decides_case.bend
+  src/Targets/Spirv/Machine/proofs/early.bend
   src/Targets/Spirv/Machine/proofs/early_case.bend
   src/Targets/Spirv/Machine/proofs/echo_case.bend
   src/Targets/Spirv/Machine/proofs/epoch_case.bend
+  src/Targets/Spirv/Machine/proofs/finish.bend
   src/Targets/Spirv/Machine/proofs/finish_case.bend
   src/Targets/Spirv/Machine/proofs/halt_case.bend
+  src/Targets/Spirv/Machine/proofs/host/behind.bend
   src/Targets/Spirv/Machine/proofs/late_case.bend
   src/Targets/Spirv/Machine/proofs/leave_case.bend
+  src/Targets/Spirv/Machine/proofs/leave_end_case.bend
+  src/Targets/Spirv/Machine/proofs/left.bend
   src/Targets/Spirv/Machine/proofs/owner_case.bend
   src/Targets/Spirv/Machine/proofs/owner_start_case.bend
-  src/Targets/Spirv/Machine/proofs/park_home.bend
+  src/Targets/Spirv/Machine/proofs/park_look.bend
   src/Targets/Spirv/Machine/proofs/park_look_case.bend
+  src/Targets/Spirv/Machine/proofs/park_look_text.bend
   src/Targets/Spirv/Machine/proofs/pieces_case.bend
   src/Targets/Spirv/Machine/proofs/report_case.bend
   src/Targets/Spirv/Machine/proofs/start_case.bend
@@ -56,6 +72,10 @@ FILES THAT src/main.bend DOES NOT REACH. Nothing in them is part of a judged boo
   src/Targets/Spirv/Machine/proofs/work_over_case.bend
   src/Targets/Spirv/Machine/proofs/work_start_case.bend
   src/Targets/Spirv/Machine/proofs/work_whole_case.bend
+  src/Targets/Spirv/Machine/proofs/wrong.bend
   src/Targets/Spirv/Machine/proofs/wrong_case.bend
+  src/Targets/Spirv/Machine/proofs/wrong_text.bend
   src/Targets/Spirv/proofs/first_module.bend
+  src/solver_contract/proofs/accounted.bend
+  src/solver_contract/proofs/evidence.bend
   src/solver_contract/proofs/proof.bend
