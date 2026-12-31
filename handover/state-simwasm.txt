@@ -10,7 +10,6 @@ STATE of wip/simwasm: 8a, 8b (WASM) and 15 are done. Files in src/Targets/shared
                  Mf.Writes(codec): the writer of fields is in the list. LEMMA real gives the other parts of Funs for the list of Main.of.
      below it    main_{run,ctor,byte,put,grow,loop,ends,look,tell,done}.bend: the done_* files of Select for a list gs and with the words l. main_loop says it up to the code q at the end of the list.
   src/Compiler/Select/proofs: strict.apart, byte.apart (each range apart from the words of Rt.strict stays). The text of the laws is as it was.
-  For state.bend  Cell.read gives some bytes for n = 0 at each address; the host needs the test of State.look (main_look.bend). Cell.look of role_read.bend is the same.
   The small book  handover/tools/ask2.sh cannot make one for main_ends and main_end: put gc_more first in shake.ts, and give no proof to ask.other of done_cases and ask.read of done_ask.
   Not done        8c, and the use of these lemmas in Main.runs and Main.rests.
 
