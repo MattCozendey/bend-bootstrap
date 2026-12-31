@@ -1,7 +1,7 @@
 # probe.py LOG..: what the lanes did, from the lines of the probe host: dispatches of each mode, the stops, and how many helpers ran in mode 2
 import re,sys
 for f in sys.argv[1:]:
-    M={};run=0;st={1:0,2:0,3:0,0:0};own=0;coll=0;n=0;segs=[];last=None;H=0
+    M={};run=0;st={i:0 for i in range(8)};own=0;coll=0;n=0;segs=[];last=None;H=0
     for l in open(f):
         m=re.match(r'(\d+) st(\d+) m(\d) \| own(\d+) stops(\d+) left(\d+) sp(\d+) mode(\d+) ent(\d+)',l)
         if not m: continue
