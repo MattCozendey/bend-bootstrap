@@ -172,7 +172,6 @@ import ./Targets/shared/roles/proofs/work_place.bend as RolesWorkPlace
 import ./Targets/shared/roles/proofs/frames_over.bend as RolesFramesOver
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
-import ./Targets/shared/roles/proofs/commands_handle.bend as RolesCommandsHandle
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
 import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
 import ./Targets/shared/roles/proofs/queue_ends.bend as RolesQueueEnds
@@ -187,6 +186,7 @@ import ./Targets/shared/roles/proofs/work_one.bend as RolesWorkOne
 import ./Targets/shared/roles/proofs/helper_step.bend as RolesHelperStep
 import ./Targets/shared/roles/proofs/next_law.bend as RolesNextLaw
 import ./Targets/shared/roles/proofs/work_blocks.bend as RolesWorkBlocks
+import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead

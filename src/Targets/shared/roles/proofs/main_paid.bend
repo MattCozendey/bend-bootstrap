@@ -23,7 +23,7 @@ import ./steps.bend as Sp
 
 # more than the stretches from any place
 def Cap(+w: Nat, +z: Nat) -> Nat:
-  Nat.add(Nat.mul(w, Fa.Wide(z)), Nat.add(Nat.mul(z, 3n), 2n))
+  Nat.add(Nat.mul(w, Fa.Wide(z)), Nat.add(Nat.mul(z, 6n), 5n))
 
 def three(+a: Nat, +b: Nat, +c: Nat, +x: Nat, +y: Nat, +z: Nat, +f: Gc.Le(a, x), +g: Gc.Le(b, y), +h: Gc.Le(c, z)) -> Gc.Le(Nat.add(a, Nat.add(b, c)), Nat.add(x, Nat.add(y, z))):
   L.lin([a, b, c, x, y, z], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{2n}, L.V{5n}}], (f, (g, (h, Unit{}))), {==})
@@ -31,8 +31,8 @@ def three(+a: Nat, +b: Nat, +c: Nat, +x: Nat, +y: Nat, +z: Nat, +f: Gc.Le(a, x),
 def left.cap(+w: Nat, +z: Nat, a: Sp.Far) -> Gc.Le(Fa.Left(w, z, a), Cap(w, z)):
   match a:
     case Sp.Far{+t, +m, +k}:
-      three(Nat.mul(Nat.sub(w, t), Fa.Wide(z)), Nat.mul(Nat.sub(z, m), 3n), Nat.sub(2n, k), Nat.mul(w, Fa.Wide(z)), Nat.mul(z, 3n), 2n,
-        Ne.mul.up(Nat.sub(w, t), w, Fa.Wide(z), K.sub.le(w, t)), Ne.mul.up(Nat.sub(z, m), z, 3n, K.sub.le(z, m)), K.sub.le(2n, k))
+      three(Nat.mul(Nat.sub(w, t), Fa.Wide(z)), Nat.mul(Nat.sub(z, m), 6n), Nat.sub(5n, k), Nat.mul(w, Fa.Wide(z)), Nat.mul(z, 6n), 5n,
+        Ne.mul.up(Nat.sub(w, t), w, Fa.Wide(z), K.sub.le(w, t)), Ne.mul.up(Nat.sub(z, m), z, 6n, K.sub.le(z, m)), K.sub.le(5n, k))
 
 # THE STEPS OF A MAIN for a row of long bytes, when each turn of the run ends in z steps of Flow
 def Steps(~row: Sa.Role -> Nat -> Nat, ~b: Sa.Role -> Nat) -> Sa.Role -> Ro.Run -> Nat -> Nat -> Nat:

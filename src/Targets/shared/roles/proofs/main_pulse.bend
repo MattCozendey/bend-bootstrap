@@ -311,7 +311,8 @@ def left.stays(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +prog: Nt.Program,
   (+rs, x3) = x2
   (+f, x4) = x3
   (+w, mn) = x4
-  (rests.pages(r, run, t, p, s, rs, h, w), (Ss.Here.state(h), (p, (s, (rs, ({==}, (f, (Inr{(h, ({==}, w))}, mn))))))))
+  (_, +w0) = w
+  (rests.pages(r, run, t, p, s, rs, h, w0), (Ss.Here.state(h), (p, (s, (rs, ({==}, (f, (Inr{(h, ({==}, w))}, mn))))))))
 
 def kept(due: Ro.Due, +n: Nat, +m: Nat, f: Pd.Fits(due, m), +h: Gc.Le(n, m)) -> {Ro.Due.is_kept(due, n) == True{} : Bool}:
   match due f:
