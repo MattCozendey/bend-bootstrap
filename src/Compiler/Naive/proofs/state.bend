@@ -9,6 +9,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
+import ../../Code/spec.bend as Ks
 import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ./kit.bend as K
@@ -654,7 +655,7 @@ type Mid<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step, -t: Cd.Ste
   # s is stuck
   Mid.now{e: {s == Cd.Step.stuck{} : Cd.Step}}
   # the constant that g is
-  Mid.lit{g: Gh.G, X: Cd.Val, fs: List<&2, Fr>, hg: {Gh.full(g) == True{} : Bool}, hw: Gh.wf(g, ds), hf: FsOk(fs, ds), h: Ca.Stays(Nv.Book.code(ds), s, N.St(Cd.Code.lit{Gh.val(Nv.Sigs.of(ds), g)}, X, kfs(Nv.Sigs.of(ds), fs, kf)))}
+  Mid.lit{g: Gh.G, X: Cd.Val, fs: List<&2, Fr>, hg: {Gh.full(g) == True{} : Bool}, hc: {Ks.Val.is_const(Gh.val(Nv.Sigs.of(ds), g)) == True{} : Bool}, hw: Gh.wf(g, ds), hf: FsOk(fs, ds), h: Ca.Stays(Nv.Book.code(ds), s, N.St(Cd.Code.lit{Gh.val(Nv.Sigs.of(ds), g)}, X, kfs(Nv.Sigs.of(ds), fs, kf)))}
 
 # the way to a call
 type Pre<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step, -t: Cd.Step> is Data:

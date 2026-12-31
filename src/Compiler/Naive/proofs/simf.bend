@@ -6,9 +6,11 @@ import ../../../Shared/proofs/kit.bend as Ktp
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Code/impl.bend as Cd
+import ../../Code/spec.bend as Ks
 import ../impl.bend as Nv
 import ./kit.bend as K
 import ./calm.bend as Ca
+import ./const_kind.bend as Kn
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./ghost.bend as Gh
@@ -239,7 +241,7 @@ def tup.w(+a: Bk.Term, +b: Bk.Term, +ws: List<&2, Nat>, +F: Nat) -> Up(Wt.uw(a, 
 
 def tup.go(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), nf: {S.isfin(s) == False{} : Bool}, +hg: {Gh.full(Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)}) == True{} : Bool},
   k: Pk.KB(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)}), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.Bo(S.tms(s), kf)),
-  ea: {S.al(fs) == S.als(s) : Bool}, et: {Cx.plugs(S.cx(fs), Bk.Term.Tup{q, El.Term.subst(a, Gh.te(es), 0n), El.Term.subst(b, Gh.te(es), 0n)}) == S.tms(s) : Bk.Term}, +ew: {S.mw(s) == 1n+Wt.uw(a, Wt.gws(es), 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs))) : Nat}, w: Up(Wt.uw(a, Wt.gws(es), 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs))), S.fw(fs)), l: Ca.Stays(Nv.Book.code(ds), S.kst(ds, s, kf), N.St(Cd.Code.lit{Gh.val(Nv.Sigs.of(ds), Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)})}, P.en1(Cd.Val.nil{}), S.kfs(Nv.Sigs.of(ds), fs, kf)))) -> S.Res<ds, kf, s>:
+  ea: {S.al(fs) == S.als(s) : Bool}, et: {Cx.plugs(S.cx(fs), Bk.Term.Tup{q, El.Term.subst(a, Gh.te(es), 0n), El.Term.subst(b, Gh.te(es), 0n)}) == S.tms(s) : Bk.Term}, +ew: {S.mw(s) == 1n+Wt.uw(a, Wt.gws(es), 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs))) : Nat}, w: Up(Wt.uw(a, Wt.gws(es), 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs))), S.fw(fs)), hc: {Ks.Val.is_const(Gh.val(Nv.Sigs.of(ds), Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)})) == True{} : Bool}, l: Ca.Stays(Nv.Book.code(ds), S.kst(ds, s, kf), N.St(Cd.Code.lit{Gh.val(Nv.Sigs.of(ds), Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)})}, P.en1(Cd.Val.nil{}), S.kfs(Nv.Sigs.of(ds), fs, kf)))) -> S.Res<ds, kf, s>:
   (+d, e) = w
   +ga = Rw.RAW(ds, a, es)
   +gb = Rw.RAW(ds, b, es)
@@ -253,7 +255,7 @@ def tup.go(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +q: Bk.Quan
       S3.rv.lift(ds, fs, hf, t, S.mw(s), Gh.tm(g), S.fw(fs), Cx.Pg.same{
         Equal.trans(Bk.Term, t, Bk.Term.Tup{q, Gh.tm(ga), b0}, Gh.tm(g), Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Tup{q, z, b0}, a0, Gh.tm(ga), Equal.sym(Bk.Term, Gh.tm(ga), a0, Rw.raw.tm(a, ds, es))),
           Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.Tup{q, Gh.tm(ga), z}, b0, Gh.tm(gb), Equal.sym(Bk.Term, Gh.tm(gb), b0, Rw.raw.tm(b, ds, es)))),
-        d, Equal.trans(Nat, S.mw(s), 1n+Wt.uw(a, Wt.gws(es), 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs))), 1n+Nat.add(d, S.fw(fs)), ew, Equal.cong(Nat, Nat, n => 1n+n, Wt.uw(a, Wt.gws(es), 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs))), Nat.add(d, S.fw(fs)), e))})), {==}, S.Mid.lit{g, P.en1(Cd.Val.nil{}), fs, hg, hw, hf, l})
+        d, Equal.trans(Nat, S.mw(s), 1n+Wt.uw(a, Wt.gws(es), 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs))), 1n+Nat.add(d, S.fw(fs)), ew, Equal.cong(Nat, Nat, n => 1n+n, Wt.uw(a, Wt.gws(es), 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs))), Nat.add(d, S.fw(fs)), e))})), {==}, S.Mid.lit{g, P.en1(Cd.Val.nil{}), fs, hg, hc, hw, hf, l})
 
 def cn.full(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, h: Co.CN(Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)}, Nv.Sigs.of(ds), x)) -> {Gh.full(Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)}) == True{} : Bool}:
   (_, f, _) = h
@@ -279,7 +281,7 @@ def tup.live(c: Maybe<&2, Cd.Val>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: L
       tup.go(ds, kf, s, q, a, b, es, fs, hs, hf, {==}, cn.full(q, a, b, ds, es, x, cn),
         Pk.kb.mono(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kf2), Rk.RB(Bk.Term.Tup{q, a, b}, es, kf2), S.Bo(S.tms(s), kf), Bd.rb(fs, ds, kf, tt, hf),
           tup.lit(q, oa, ob, Gh.val(Nv.Sigs.of(ds), es), Nv.Book.code(ds), kf2, x, Gh.val(Nv.Sigs.of(ds), g), Rk.RB(Bk.Term.Tup{q, a, b}, es, kf2), e, Rk.tup.bc(q, a, b, ds, es, kf2, x, cn))),
-        {==}, {==}, ew, tup.w(a, b, Wt.gws(es), S.fw(fs)), tup.lit.g(q, oa, ob, Gh.val(Nv.Sigs.of(ds), es), Nv.Book.code(ds), kf2, x, Gh.val(Nv.Sigs.of(ds), g), e, cn.eq(q, a, b, ds, es, x, cn)))
+        {==}, {==}, ew, tup.w(a, b, Wt.gws(es), S.fw(fs)), Kn.pair(q, a, b, ds, es, x, e, cn.eq(q, a, b, ds, es, x, cn)), tup.lit.g(q, oa, ob, Gh.val(Nv.Sigs.of(ds), es), Nv.Book.code(ds), kf2, x, Gh.val(Nv.Sigs.of(ds), g), e, cn.eq(q, a, b, ds, es, x, cn)))
     case None{}:
       +s = {S.Cf.ev{Bk.Term.Tup{q, a, b}, es, fs} : S.Cf}
       +s2 = {S.Cf.ev{a, es, Con{S.Fr.tupb{q, b, es}, fs}} : S.Cf}
