@@ -1,13 +1,14 @@
 # The last jump of a turn: which turn it is
 # ==========================================
 #
-# FACT seen: what L.Deed.of(n, x) == last says. The instruction is a jump that may have to do with forks, it goes back to the bottom frame, no lane is stopped and none shows its calls in this pass, and no walk begins.
+# FACT returns: what L.Deed.of(n, x) == last says. The instruction is the return (goto_one), it goes back to the bottom frame, no lane is stopped and none shows its calls in this pass, and no walk begins.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Shared/proofs/numop.bend as Q
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
@@ -17,6 +18,10 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/rows.bend as Ro
 import ../../Machine/proofs/passes.bend as Pa
+import ../../Machine/proofs/fail_stops.bend as Fs
+import ../../Machine/proofs/names.bend as Nm
+import ./lanes_note_run.bend as Nr
+import ../../Machine/proofs/words.bend as Wo
 import ./lanes_state.bend as S
 import ./lanes_steps.bend as T
 import ./lanes_main.bend as M
@@ -228,3 +233,112 @@ def Seen(+n: U32, +x: Me.St) -> Data:
 # FACT
 def seen(+n: U32, +x: Me.St, e: Last(L.Deed.of(n, x))) -> Seen(n, x):
   then({L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)) == False{} : Bool}, Last(L.Deed.op(n, Fetched(n, x))), Kinds(n, Fetched(n, x)), no(L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)), L.Deed.fails{}, L.Deed.op(n, Fetched(n, x)), Unit{}, e), g => op(n, Fetched(n, x), g))
+
+# It is the return
+# ----------------
+# The other two jumps have another number in the word of the instruction, which no code sets behind the head of the turn.
+
+def Long(+x: Me.St) -> Data:
+  {List.length(&2, U32, C.St.vs(x)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}
+
+def len.of(e: Maybe<&2, Me.St>, +x: Me.St, h: T.Same(C.St.vs(x), e), +l: Long(x)) -> Long(L.From(e, x)):
+  match e:
+    case None{}:
+      l
+    case Some{Me.St{+ws, _}}:
+      Equal.trans(Nat, List.length(&2, U32, ws), List.length(&2, U32, C.St.vs(x)), Nat.add(U32.to_nat(G.Vars()), 2n), h, l)
+
+def len(+c: Sh.Code, +n: U32, +x: Me.St, +l: Long(x)) -> Long(L.From(L.Does(c, n, x), x)):
+  len.of(L.Does(c, n, x), x, T.same(G.Group.slice(c), n, 0, 0, C.St.vs(x), C.St.bs(x)), l)
+
+def keeps.of(e: Maybe<&2, Me.St>, +x: Me.St, +k: U32, h: @+ws: List<&2, U32> -> @+u: Mm.Buffers -> {e == Some{Me.St{ws, u}} : Maybe<&2, Me.St>} -> {Me.At(U32, ws, k, 0) == Me.At(U32, C.St.vs(x), k, 0) : Maybe<&2, U32>}) ->
+  {Me.At(U32, C.St.vs(L.From(e, x)), k, 0) == Me.At(U32, C.St.vs(x), k, 0) : Maybe<&2, U32>}:
+  match e h:
+    case None{} _:
+      {==}
+    case Some{Me.St{+ws, +u}} g:
+      g(ws)(u)({==})
+
+# the variable k is the same after c
+def keeps(+c: Sh.Code, +n: U32, +x: Me.St, +k: U32, +w: {Nm.Never(c, k) == True{} : Bool}) -> {Me.At(U32, C.St.vs(L.From(L.Does(c, n, x), x)), k, 0) == Me.At(U32, C.St.vs(x), k, 0) : Maybe<&2, U32>}:
+  keeps.of(L.Does(c, n, x), x, k, +ws => +u => h => Nm.names(c, k, w)(n)(C.St.vs(x))(C.St.bs(x))(ws)(u)(h))
+
+def ask.is(+e: Sh.Exp, +n: U32, +x: Me.St, +a: U32, +l: Long(x), h: {Me.Exp.eval(Ma.Lane.exp(~(b => i => G.Group.index(b, i)), e), n, C.St.vs(x), C.St.bs(x)) == Some{a} : Maybe<&2, U32>}) -> {L.Ask(e, n, x) == a : U32}:
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(Ma.Lane.exp(~(b => i => G.Group.index(b, i)), e), n, C.St.vs(x), C.St.bs(x)), Some{a}, h) : {L.Asked(Maybe.bind(&2, U32, Me.St, _, z => Some{Me.St{Me.With(U32, C.St.vs(x), G.T(), 0, z), C.St.bs(x)}})) == a : U32}
+  Equal.cong(Maybe<&2, U32>, U32, z => Maybe.default(&2, U32, z, 0), Me.At(U32, Me.With(U32, C.St.vs(x), G.T(), 0, a), G.T(), 0), Some{a}, Le.with.same(C.St.vs(x), G.T(), 0, a, Le.there(C.St.vs(x), G.T(), T.room(C.St.vs(x), l), {==})))
+
+def bit.true(b: Bool, h: {U32.is_ne(Me.Bit(b), 0) == True{} : Bool}) -> {b == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+# the question e, whose value is the bit b, has the answer yes
+def is.true(+e: Sh.Exp, +n: U32, +x: Me.St, +b: Bool, +l: Long(x), +v: {Me.Exp.eval(Ma.Lane.exp(~(b => i => G.Group.index(b, i)), e), n, C.St.vs(x), C.St.bs(x)) == Some{Me.Bit(b)} : Maybe<&2, U32>}, h: {L.Is(e, n, x) == True{} : Bool}) -> {b == True{} : Bool}:
+  bit.true(b, (%ask.is(e, n, x, Me.Bit(b), l, v) : {U32.is_ne(_, 0) == True{} : Bool}; h))
+
+def D(+x: Me.St, +i: U32) -> U32:
+  T.D(C.St.vs(x), i)
+
+def has(+x: Me.St, +i: U32, +l: Long(x), +ok: Le.Yes(Le.Ok(i))) -> L.Var(x, i, D(x, i)):
+  T.held(C.St.vs(x), i, T.room(C.St.vs(x), l), ok)
+
+def eq.val(+a: Sh.Exp, +k: U32, +n: U32, +x: Me.St, +y: U32, h: {Me.Exp.eval(a, n, C.St.vs(x), C.St.bs(x)) == Some{y} : Maybe<&2, U32>}) -> {Me.Exp.eval(Ma.Eq(a, G.K(k)), n, C.St.vs(x), C.St.bs(x)) == Some{Me.Bit(U32.is_eq(y, k))} : Maybe<&2, U32>}:
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(a, n, C.St.vs(x), C.St.bs(x)), Some{y}, h) : {Maybe.bind(&2, U32, U32, _, z => Me.Bin.eval(Sh.Bin.eq{}, z, k)) == Some{Me.Bit(U32.is_eq(y, k))} : Maybe<&2, U32>}
+  {==}
+
+def and.val(+a: Sh.Exp, +b: Sh.Exp, +n: U32, +x: Me.St, +p: Bool, +q: Bool, ha: {Me.Exp.eval(a, n, C.St.vs(x), C.St.bs(x)) == Some{Me.Bit(p)} : Maybe<&2, U32>}, hb: {Me.Exp.eval(b, n, C.St.vs(x), C.St.bs(x)) == Some{Me.Bit(q)} : Maybe<&2, U32>}) -> {Me.Exp.eval(Ma.And(a, b), n, C.St.vs(x), C.St.bs(x)) == Some{Me.Bit(Bool.and(p, q))} : Maybe<&2, U32>}:
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(a, n, C.St.vs(x), C.St.bs(x)), Some{Me.Bit(p)}, ha) : {Maybe.bind(&2, U32, U32, _, y => Maybe.bind(&2, U32, U32, Me.Exp.eval(b, n, C.St.vs(x), C.St.bs(x)), z => Me.Bin.eval(Sh.Bin.and{}, y, z))) == Some{Me.Bit(Bool.and(p, q))} : Maybe<&2, U32>}
+  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(b, n, C.St.vs(x), C.St.bs(x)), Some{Me.Bit(q)}, hb) : {Maybe.bind(&2, U32, U32, _, z => Me.Bin.eval(Sh.Bin.and{}, Me.Bit(p), z)) == Some{Me.Bit(Bool.and(p, q))} : Maybe<&2, U32>}
+  Nr.both(p, q)
+
+# the word of the instruction, without the bit that says whether the function is known
+def op.is(+o: Ma.Op, +n: U32, +x: Me.St, +l: Long(x), h: {L.Is(L.Op.exp(o), n, x) == True{} : Bool}) -> {U32.is_eq(U32.and(D(x, Ma.Code()), 127), Ma.Op.number(o)) == True{} : Bool}:
+  +c = D(x, Ma.Code())
+  +hc = {has(x, Ma.Code(), l, {==}) : L.Var(x, Ma.Code(), c)}
+  +v = {(%Equal.sym(Maybe<&2, U32>, Me.At(U32, C.St.vs(x), Ma.Code(), 0), Some{c}, hc) : {Maybe.bind(&2, U32, U32, _, z => Me.Bin.eval(Sh.Bin.and{}, z, 127)) == Some{U32.and(c, 127)} : Maybe<&2, U32>}; {==}) : {Me.Exp.eval(Ma.And(G.V(Ma.Code()), G.K(127)), n, C.St.vs(x), C.St.bs(x)) == Some{U32.and(c, 127)} : Maybe<&2, U32>}}
+  is.true(L.Op.exp(o), n, x, U32.is_eq(U32.and(c, 127), Ma.Op.number(o)), l, eq.val(Ma.And(G.V(Ma.Code()), G.K(127)), Ma.Op.number(o), n, x, U32.and(c, 127), v), h)
+
+def bottoms(+n: U32, +x: Me.St, +l: Long(x), h: {L.Is(Bottoms(), n, x) == True{} : Bool}) -> Gc.And({U32.is_eq(D(x, Ma.Code()), Ma.Op.number(Ma.Op.goto_one{})) == True{} : Bool}, {U32.is_eq(D(x, G.KL()), G.Bottom.bytes()) == True{} : Bool}):
+  +c = D(x, Ma.Code())
+  +a = D(x, G.KL())
+  +p = U32.is_eq(c, Ma.Op.number(Ma.Op.goto_one{}))
+  +q = U32.is_eq(a, G.Bottom.bytes())
+  both(p, q, is.true(Bottoms(), n, x, Bool.and(p, q), l, and.val(G.Op.is(Ma.Op.goto_one{}), Ma.Eq(G.V(G.KL()), G.K(G.Bottom.bytes())), n, x, p, q,
+    eq.val(G.V(Ma.Code()), Ma.Op.number(Ma.Op.goto_one{}), n, x, c, has(x, Ma.Code(), l, {==})), eq.val(G.V(G.KL()), G.Bottom.bytes(), n, x, a, has(x, G.KL(), l, {==}))), h))
+
+def the.bottoms(+n: U32, +x: Me.St, h: Marked.says(n, x)) -> {L.Is(Bottoms(), n, Keyed(n, x)) == True{} : Bool}:
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{b, _}}}}}}:
+      b
+
+# the word of the instruction after the operation o and the keys
+def code.same(+o: Ma.Op, +n: U32, +x: Me.St, +w: {Nm.Never(G.Group.op(o), Ma.Code()) == True{} : Bool}) -> {D(Keyed(n, Opened(o, n, x)), Ma.Code()) == D(x, Ma.Code()) : U32}:
+  Equal.cong(Maybe<&2, U32>, U32, z => Maybe.default(&2, U32, z, 0), Me.At(U32, C.St.vs(Keyed(n, Opened(o, n, x))), Ma.Code(), 0), Me.At(U32, C.St.vs(x), Ma.Code(), 0),
+    Equal.trans(Maybe<&2, U32>, Me.At(U32, C.St.vs(Keyed(n, Opened(o, n, x))), Ma.Code(), 0), Me.At(U32, C.St.vs(Opened(o, n, x)), Ma.Code(), 0), Me.At(U32, C.St.vs(x), Ma.Code(), 0), keeps(L.Keys.code(), n, Opened(o, n, x), Ma.Code(), {==}), keeps(G.Group.op(o), n, x, Ma.Code(), w)))
+
+def clash(-A: Data, +o: Ma.Op, +n: U32, +x: Me.St, +w: {Nm.Never(G.Group.op(o), Ma.Code()) == True{} : Bool}, +far: {U32.is_eq(U32.and(Ma.Op.number(Ma.Op.goto_one{}), 127), Ma.Op.number(o)) == False{} : Bool},
+  h: {U32.is_eq(U32.and(D(x, Ma.Code()), 127), Ma.Op.number(o)) == True{} : Bool}, g: Gc.And({U32.is_eq(D(Keyed(n, Opened(o, n, x)), Ma.Code()), Ma.Op.number(Ma.Op.goto_one{})) == True{} : Bool}, {U32.is_eq(D(Keyed(n, Opened(o, n, x)), G.KL()), G.Bottom.bytes()) == True{} : Bool})) -> A:
+  match g:
+    case Tuple{b, _}:
+      +e = {Equal.trans(U32, D(x, Ma.Code()), D(Keyed(n, Opened(o, n, x)), Ma.Code()), Ma.Op.number(Ma.Op.goto_one{}), Equal.sym(U32, D(Keyed(n, Opened(o, n, x)), Ma.Code()), D(x, Ma.Code()), code.same(o, n, x, w)), Q.eq.of(D(Keyed(n, Opened(o, n, x)), Ma.Code()), Ma.Op.number(Ma.Op.goto_one{}), b)) : {D(x, Ma.Code()) == Ma.Op.number(Ma.Op.goto_one{}) : U32}}
+      K.ff(A, (%far : {_ == True{} : Bool}; %e : {U32.is_eq(U32.and(_, 127), Ma.Op.number(o)) == True{} : Bool}; h))
+
+def other(-A: Data, +o: Ma.Op, +n: U32, +x: Me.St, +l: Long(x), +w: {Nm.Never(G.Group.op(o), Ma.Code()) == True{} : Bool}, +far: {U32.is_eq(U32.and(Ma.Op.number(Ma.Op.goto_one{}), 127), Ma.Op.number(o)) == False{} : Bool}, h: Op.says(o, n, x)) -> A:
+  match h:
+    case Tuple{a, b}:
+      clash(A, o, n, x, w, far, op.is(o, n, x, l, a), bottoms(n, Keyed(n, Opened(o, n, x)), len(L.Keys.code(), n, Opened(o, n, x), len(G.Group.op(o), n, x, l)), the.bottoms(n, Opened(o, n, x), b)))
+
+def goto(+n: U32, +x: Me.St, +l: Long(x), h: Kinds(n, x)) -> Op.says(Ma.Op.goto_one{}, n, x):
+  match h:
+    case Inl{a}:
+      other(Op.says(Ma.Op.goto_one{}, n, x), Ma.Op.jump_one{}, n, x, l, {==}, {==}, a)
+    case Inr{Inl{a}}:
+      other(Op.says(Ma.Op.goto_one{}, n, x), Ma.Op.jump_two{}, n, x, l, {==}, {==}, a)
+    case Inr{Inr{a}}:
+      a
+
+# FACT: the instruction is the return, and all that Op.says tells of it
+def returns(+n: U32, +x: Me.St, +l: Long(x), e: Last(L.Deed.of(n, x))) -> Gc.And({L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)) == False{} : Bool}, Op.says(Ma.Op.goto_one{}, n, Fetched(n, x))):
+  then({L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)) == False{} : Bool}, Kinds(n, Fetched(n, x)), Op.says(Ma.Op.goto_one{}, n, Fetched(n, x)), seen(n, x, e), k => goto(n, Fetched(n, x), len(L.Fetch.code(), n, x, l), k))
