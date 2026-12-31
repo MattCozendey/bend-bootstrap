@@ -118,7 +118,7 @@ def whole.of(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +e: Hp.Eng, +m: H.Mem(), +note
   fi: S.Cells.fine(N.Prog.layout(g), Alone(m, notes, hp, lim, base, old, from, to, top, full, end, next, Rc.Picked(olds, Rd.Reach(Ss.Call.trees(c), ws, T.Trees(xs), Words(xs, m, ta), m)))),
   ha: Ls.Has(N.Prog.nums(g), Nt.Wd.adr{a}, bs, 0, fr), pl: Lr.Place.at(N.Prog.nums(g), Ss.Call.fn(c), fx), wm: {ws == Hp.Mem.words(List.length(&2, Nt.Wd, ws), m, a) : List<&2, Nt.Wd>},
   ti: Ss.Here.tight(q, Ss.Here{m, Gc.Regs{hp, lim, from, to, top, full, end, next}, e, Nil{}, Rc.Picked(olds, Rd.Reach(Ss.Call.trees(c), ws, T.Trees(xs), Words(xs, m, ta), m))}),
-  go: Gc.And(N.Call.goes(c), Gc.And(Gc.Le(Rt.Layout.old(N.Prog.layout(g)), a), Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), top))),
+  go: Gc.And(N.Call.goes(c), Gc.And(Gc.Le(Rt.Layout.old(N.Prog.layout(g)), a), Gc.And(Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), top), Mk.Told(g, m, top, bs)))),
   r: Rd.Reached(m, Rc.Picked(olds, Rd.Reach(Ss.Call.trees(c), ws, T.Trees(xs), Words(xs, m, ta), m)), Ss.Call.trees(c), ws, T.Trees(xs), Words(xs, m, ta))) ->
     Hp.Ex(H.Spots(), o2 => Made(g, q, c, e, m, notes, hp, lim, base, old, from, to, top, full, end, next, fr, fx, bs, xs, ta, o2)):
   (h1, (h2, cl)) = r

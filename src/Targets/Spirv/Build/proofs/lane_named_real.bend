@@ -14,6 +14,7 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../group.bend as Gb
 import ../../proofs/layout.bend as La
 import ./lane_named.bend as Ld
+import ./lane_named_bridge.bend as Br
 
 def Key() -> List<&2, Word(8n)>:
   [Sd.Byte.from_u32(102)]
@@ -65,3 +66,18 @@ def ok() -> Ss.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, Start(), Fs.Parts.bl
 
 def fine() -> Ld.Fix.fine(X()):
   (layout.of(La.layout()), (named(), ok()))
+
+# The premises of ./lane_named_bridge.bend
+# ----------------------------------------
+
+def Q() -> Ss.Fix:
+  Ss.Fix{Tune.layout(), Gc.Lim.none{}, U32.to_nat(65536), Start(), [Fs.Part{H(), Bs()}]}
+
+def old.ok() -> Ss.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, Start(), Fs.Parts.blocks([Fs.Part{H(), Bs()}])), Fs.Prog.blocks(Fs.Prog{Start(), [Fs.Part{H(), Bs()}]}))):
+  {==}
+
+def old.fine() -> Ss.Fix.fine(Q()):
+  (layout.of(La.layout()), (({==}, {==}), old.ok()))
+
+def with.fine() -> Ld.Fix.fine(Br.With(Q())):
+  Br.fine(Q(), old.fine())

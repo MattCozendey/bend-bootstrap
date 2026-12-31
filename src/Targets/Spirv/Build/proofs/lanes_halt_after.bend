@@ -87,6 +87,15 @@ def Noted.take(k: Nat, xs: List<&2, S.Noted>) -> List<&2, S.Noted>:
     case _ _:
       Nil{}
 
+def take.fewer(k: Nat, xs: List<&2, S.Noted>) -> Gc.Le(List.length(&2, S.Noted, Noted.take(k, xs)), List.length(&2, S.Noted, xs)):
+  match k xs:
+    case 1n+p Con{x, rest}:
+      take.fewer(p, rest)
+    case 0n +xs:
+      K.le.of_zero(List.length(&2, S.Noted, xs))
+    case 1n+_ Nil{}:
+      {==}
+
 def noted.frames(k: Nat, xs: List<&2, S.Noted>) -> {T.Frames(Noted.take(k, xs)) == Lc.take(k, T.Frames(xs)) : Gc.Tree}:
   match k xs:
     case 0n +ys:
@@ -183,13 +192,13 @@ def lists.sees(xs: Gc.Tree, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spot
 
 # what is known before it: ys and zs stand for the trees of the call and of the watched frames; new and old: the cells that the lane had. And after it: ys1 and zs1
 def Known(+c: Ss.Call, +ds: Blks(), +max: Nat, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +m: Words(), +m1: Words(), +new: Spots(), +old: Spots(), +k0: Spots(), +ks: Spots(), +cs: Spots(), +ws: Words(), +vs: Words(), +base: Nat, +x: Nat, +ss: Gw.Steps(), +xs: List<&2, S.Noted>, +ys: Gc.Tree, +zs: Gc.Tree, +ys1: Gc.Tree, +zs1: Gc.Tree) -> Data:
-  Gc.And(Gc.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), Gc.Le(Nat.add(4n, S.Watch.words()), base)), Gc.And(Gc.And(A.Rep(ds, Ss.Call.trees(c), ys), Lc.Sees.all(ys, m, new, old, ks, ws)), Gc.And(A.Rep(ds, T.Frames(xs), zs),
+  Gc.And(Gc.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), Gc.And(Gc.Le(Nat.add(4n, S.Watch.words()), base), Gc.Le(List.length(&2, S.Noted, xs), 24n))), Gc.And(Gc.And(A.Rep(ds, Ss.Call.trees(c), ys), Lc.Sees.all(ys, m, new, old, ks, ws)), Gc.And(A.Rep(ds, T.Frames(xs), zs),
     Gc.And(N.Noted.fine(xs, c, 0n), N.Watched.at(S.Watched.noted(xs), m, S.Lay{new, old}, k0, 1n+P.First(base), N.Call.word(c, ws), List.length(&2, Fl.Frame, S.Call.frames(c)))))))
 
 def Ended(+c: Ss.Call, +ds: Blks(), +max: Nat, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +m: Words(), +m1: Words(), +new: Spots(), +old: Spots(), +k0: Spots(), +ks: Spots(), +cs: Spots(), +ws: Words(), +vs: Words(), +base: Nat, +x: Nat, +ss: Gw.Steps(), +xs: List<&2, S.Noted>, +ys: Gc.Tree, +zs: Gc.Tree, +ys1: Gc.Tree, +zs1: Gc.Tree) -> Data:
   Gc.And(Ke.Flat.kept(Nt.Mem.get(m1, Nt.Flat.at()), max, ds, Li.Tree.app(ys, Lc.Keep(x, ys, zs)), Li.Tree.app(ys1, zs1)),
     Gc.And(Gc.And(Lc.Went.all(ys, ss, m, ws, m1, vs), Gw.Went.at(Lc.Keep(x, ys, zs), ss, m, Gc.At.list{1n+P.First(base)}, m1, Gc.At.list{1n+P.First(base)})),
-      Gc.And(Gc.And(Lc.Sees.all(ys1, m1, Nil{}, cs, ks, vs), Sh.Sees.list(zs1, m1, Nil{}, cs, ks, 1n+P.First(base))), Gc.And(Cd.Marks(m1, P.First(base), Gc.Tree.count(zs1), x), Gc.Le(x, 24n)))))
+      Gc.And(Gc.And(Lc.Sees.all(ys1, m1, Nil{}, cs, ks, vs), Sh.Sees.list(zs1, m1, Nil{}, cs, ks, 1n+P.First(base))), Gc.And(Cd.Marks(m1, P.First(base), Gc.Tree.count(zs1), x), {x == 0n : Nat}))))
 
 # the arrays es after it, and what stands for the trees then
 def Stands(+c: Ss.Call, +ds: Blks(), +max: Nat, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +m: Words(), +m1: Words(), +new: Spots(), +old: Spots(), +k0: Spots(), +ks: Spots(), +cs: Spots(), +ws: Words(), +vs: Words(), +base: Nat, +x: Nat, +ss: Gw.Steps(), +xs: List<&2, S.Noted>, +ys: Gc.Tree, +zs: Gc.Tree, +ys1: Gc.Tree, +zs1: Gc.Tree, +es: Blks()) -> Data:
@@ -241,10 +250,11 @@ def split.of(+ds: Blks(), +es: Blks(), +ys: Gc.Tree, +ys1: Gc.Tree, +zs: Gc.Tree
   (b0, b1) = b
   Lr.split(ys, ys1, zs, zs1, ds, es, a0, b0, Equal.trans(Nat, Gc.Tree.count(ys1), List.length(&2, Nt.Wd, vs), Gc.Tree.count(ys), b1, Equal.sym(Nat, Gc.Tree.count(ys), List.length(&2, Nt.Wd, vs), a1)), h)
 
-def room.of(+m1: Words(), +base: Nat, +x: Nat, +n: Nat, +k: Nat, +s: S.Space, +e0: {Nat.sub(S.Space.watch(s, 0n), 1n) == P.First(base) : Nat}, +e1: {S.Space.watch(s, 958n) == Nat.add(959n, P.First(base)) : Nat}, +ec: {n == k : Nat}, mk: Cd.Marks(m1, P.First(base), n, x), +le: Gc.Le(x, 24n)) -> N.Room.now(m1, s, k):
-  (a, b) = mk
-  ((%ec : {Nt.Mem.get(m1, Nat.sub(S.Space.watch(s, 0n), 1n)) == Nt.Wd.num{_} : Nt.Wd}; %Equal.sym(Nat, Nat.sub(S.Space.watch(s, 0n), 1n), P.First(base), e0) : {Nt.Mem.get(m1, _) == Nt.Wd.num{n} : Nt.Wd}; a),
-    (x, ((%Equal.sym(Nat, S.Space.watch(s, 958n), Nat.add(959n, P.First(base)), e1) : {Nt.Mem.get(m1, _) == Nt.Wd.num{x} : Nt.Wd}; b), le)))
+def room.of(+m1: Words(), +base: Nat, +x: Nat, +n: Nat, +k: Nat, +s: S.Space, +e0: {Nat.sub(S.Space.watch(s, 0n), 1n) == P.First(base) : Nat}, +e1: {S.Space.watch(s, 958n) == Nat.add(959n, P.First(base)) : Nat}, +ec: {n == k : Nat}, mk: Cd.Marks(m1, P.First(base), n, x), +le: {x == 0n : Nat}, +fk: Gc.Le(k, 24n)) -> Gc.And(N.Room.now(m1, s, k), N.Room.keeps(m1, s, 0n)):
+  (a, +b) = mk
+  +w : {Nt.Mem.get(m1, S.Space.watch(s, 958n)) == Nt.Wd.num{0n} : Nt.Wd} = (%le : {Nt.Mem.get(m1, S.Space.watch(s, 958n)) == Nt.Wd.num{_} : Nt.Wd}; %Equal.sym(Nat, S.Space.watch(s, 958n), Nat.add(959n, P.First(base)), e1) : {Nt.Mem.get(m1, _) == Nt.Wd.num{x} : Nt.Wd}; b)
+  (((%ec : {Nt.Mem.get(m1, Nat.sub(S.Space.watch(s, 0n), 1n)) == Nt.Wd.num{_} : Nt.Wd}; %Equal.sym(Nat, Nat.sub(S.Space.watch(s, 0n), 1n), P.First(base), e0) : {Nt.Mem.get(m1, _) == Nt.Wd.num{n} : Nt.Wd}; a),
+    (0n, (w, ({==}, fk)))), w)
 
 def first.back(+base: Nat, +lb: Gc.Le(Nat.add(4n, S.Watch.words()), base)) -> {Nat.sub(Nat.add(Nat.sub(base, 959n), 0n), 1n) == P.First(base) : Nat}:
   %Equal.sym(Nat, Nat.add(Nat.sub(base, 959n), 0n), 1n+P.First(base), T.watch.first(base, lb)) : {Nat.sub(_, 1n) == P.First(base) : Nat}
@@ -252,7 +262,7 @@ def first.back(+base: Nat, +lb: Gc.Le(Nat.add(4n, S.Watch.words()), base)) -> {N
 
 # LEMMA: after a collection the lane holds the words of its call, and it still watches the first frames
 def after.of(+c: Ss.Call, +ds: Blks(), +max: Nat, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +m: Words(), +m1: Words(), +new: Spots(), +old: Spots(), +k0: Spots(), +ks: Spots(), +cs: Spots(), +ws: Words(), +vs: Words(), +base: Nat, +x: Nat, +ss: Gw.Steps(), +xs: List<&2, S.Noted>, +ys: Gc.Tree, +zs: Gc.Tree, +ys1: Gc.Tree, +zs1: Gc.Tree, +start: Nat, +lim: Nat, +od: Nat, +rg: Gc.Regs, +es: Blks(), h: Known(c, ds, max, most, m, m1, new, old, k0, ks, cs, ws, vs, base, x, ss, xs, ys, zs, ys1, zs1), e: Ended(c, ds, max, most, m, m1, new, old, k0, ks, cs, ws, vs, base, x, ss, xs, ys, zs, ys1, zs1), st: Stands(c, ds, max, most, m, m1, new, old, k0, ks, cs, ws, vs, base, x, ss, xs, ys, zs, ys1, zs1, es)) -> Gc.And(S.Holds.all(m1, S.Lay{Nil{}, cs}, ks, Ss.Call.trees(c), vs), N.Halted.watched(c, N.Call.word(c, vs), Noted.take(Cd.Keep(x, Gc.Tree.count(ys), Gc.Tree.count(zs)), xs), m1, ks, S.Space{start, lim, base, od, rg, S.Lay{Nil{}, cs}})):
-  ((_, +lb), ((+r, +s), (+q, (+nf, +wt)))) = h
+  ((_, (+lb, +fw)), ((+r, +s), (+q, (+nf, +wt)))) = h
   (_, ((+g, +gz), ((+s1, +sz), (+mk, +le)))) = e
   (+dir, (+r1, (+q1, +ec))) = st
   +k = Cd.Keep(x, Gc.Tree.count(ys), Gc.Tree.count(zs))
@@ -260,7 +270,7 @@ def after.of(+c: Ss.Call, +ds: Blks(), +max: Nat, +most: Gc.Le(max, U32.to_nat(G
   +fs = S.Call.frames(c)
   +qk = {(%Equal.sym(Gc.Tree, T.Frames(xk), Lc.take(k, T.Frames(xs)), noted.frames(k, xs)) : A.Rep(ds, _, Lc.take(k, zs)); Lr.rep.take(k, T.Frames(xs), zs, ds, q)) : A.Rep(ds, T.Frames(xk), Lc.take(k, zs))}
   +mv = F.call(c, ds, ss, m, new, old, ks, ws, m1, vs, ys, (r, (s, g)))
-  (all(Ss.Call.trees(c), ys1, vs, es, m1, cs, ks, dir, r1, s1), (noted.fine(k, xs, c, 0n, nf), (room.of(m1, base, x, Gc.Tree.count(zs1), List.length(&2, S.Noted, xk), S.Space{start, lim, base, od, rg, S.Lay{Nil{}, cs}}, first.back(base, lb), T.watch.last(base, lb), ec, mk, le),
+  (all(Ss.Call.trees(c), ys1, vs, es, m1, cs, ks, dir, r1, s1), (noted.fine(k, xs, c, 0n, nf), (room.of(m1, base, x, Gc.Tree.count(zs1), List.length(&2, S.Noted, xk), S.Space{start, lim, base, od, rg, S.Lay{Nil{}, cs}}, first.back(base, lb), T.watch.last(base, lb), ec, mk, le, K.le.trans(List.length(&2, S.Noted, xk), List.length(&2, S.Noted, xs), 24n, take.fewer(k, xs), fw)),
     (%Equal.sym(Nat, Nat.add(Nat.sub(base, 959n), 0n), 1n+P.First(base), T.watch.first(base, lb)) : N.Watched.at(S.Watched.noted(xk), m1, S.Lay{Nil{}, cs}, ks, _, N.Call.word(c, vs), List.length(&2, Fl.Frame, fs));
      watched(S.Watched.noted(xk), Lc.take(k, zs), zs1, ds, es, fs, ss, m, S.Lay{new, old}, k0, ks, N.Call.word(c, ws), m1, N.Call.word(c, vs), cs, dir, 1n+P.First(base), noted.at(k, xs, m, S.Lay{new, old}, k0, 1n+P.First(base), N.Call.word(c, ws), List.length(&2, Fl.Frame, fs), wt), qk, q1, gz, sz, mv)))))
 

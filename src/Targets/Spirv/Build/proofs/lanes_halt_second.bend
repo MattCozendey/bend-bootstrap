@@ -87,7 +87,7 @@ def Makes(+ri: U32, +on: U32, +fl: U32, +wd: U32, +en: U32, +lm: U32) -> U32:
 
 # whether the nursery is too small. g: where it starts
 def Tight(+on: U32, +fl: U32, +cl: U32, +lm: U32, +g: U32) -> U32:
-  U32.and(U32.and(on, Me.Bit(U32.is_eq(fl, 0))), U32.and(Me.Bit(U32.is_eq(lm, lm)), Me.Bit(U32.is_lt(lm, U32.add(g, O.Right(Y.Nursery(0, cl), 2n))))))
+  U32.and(U32.and(on, Me.Bit(U32.is_eq(fl, 0))), U32.and(Me.Bit(U32.is_eq(lm, lm)), Me.Bit(U32.is_lt(U32.sub(U32.add(lm, 512), g), U32.add(O.Right(Y.Nursery(0, cl), 2n), 512)))))
 
 # The code in parts
 def Counts() -> Sh.Code:
@@ -185,10 +185,10 @@ def makes.none(+ri: U32, +on: U32, +fl: U32, +wd: U32, +lm: U32) -> {U32.is_ne(M
   {==}
 
 # LEMMA: a nursery with room is not too small
-def tight.none(+on: U32, +fl: U32, +cl: U32, +lm: U32, +g: U32, +h: {U32.is_lt(lm, U32.add(g, O.Right(Y.Nursery(0, cl), 2n))) == False{} : Bool}) -> {U32.is_ne(Tight(on, fl, cl, lm, g), 0) == False{} : Bool}:
+def tight.none(+on: U32, +fl: U32, +cl: U32, +lm: U32, +g: U32, +h: {U32.is_lt(U32.sub(U32.add(lm, 512), g), U32.add(O.Right(Y.Nursery(0, cl), 2n), 512)) == False{} : Bool}) -> {U32.is_ne(Tight(on, fl, cl, lm, g), 0) == False{} : Bool}:
   +p = U32.and(on, Me.Bit(U32.is_eq(fl, 0)))
   +e = Me.Bit(U32.is_eq(lm, lm))
-  %Equal.sym(Bool, U32.is_lt(lm, U32.add(g, O.Right(Y.Nursery(0, cl), 2n))), False{}, h) : {U32.is_ne(U32.and(p, U32.and(e, Me.Bit(_))), 0) == False{} : Bool}
+  %Equal.sym(Bool, U32.is_lt(U32.sub(U32.add(lm, 512), g), U32.add(O.Right(Y.Nursery(0, cl), 2n), 512)), False{}, h) : {U32.is_ne(U32.and(p, U32.and(e, Me.Bit(_))), 0) == False{} : Bool}
   %Equal.sym(U32, U32.and(e, 0), 0, and.r(e)) : {U32.is_ne(U32.and(p, _), 0) == False{} : Bool}
   %Equal.sym(U32, U32.and(p, 0), 0, and.r(p)) : {U32.is_ne(_, 0) == False{} : Bool}
   {==}

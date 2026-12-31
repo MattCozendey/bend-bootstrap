@@ -301,7 +301,7 @@ def within.more(ks: Spots(), +lo: Nat, +lo2: Nat, +o: Nat, +le: Gc.Le(lo2, lo), 
       ((K.le.trans(lo2, lo, a, le, l), e), within.more(rest, lo, lo2, o, le, r))
 
 def places.go(+y: Rt.Layout, +ks: Spots(), +new: Spots(), +old: Spots(), +gs: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +hp: Nat, +l: Nat, +top: Nat, +end: Nat, +next: Nt.Wd,
-  +low: Gc.Le(Nat.add(4n, S.Watch.words()), base), +eb: {base == Rt.Layout.start(y) : Nat}, +up: Gc.Le(Rt.Layout.start(y), o), +os: Gc.Le(o, start), +oz: Gc.Le(Nat.add(Rt.Layout.spare(y), o), z), f: Fitting(y, ks, new, old, gs, start, lim, o, z, hp, l, top, end, next),
+  +low: Gc.Le(Nat.add(4n, S.Watch.words()), base), +eb: {base == Rt.Layout.start(y) : Nat}, +up: Gc.Le(Rt.Layout.start(y), o), +os: Gc.Le(o, start), +oz: Gc.Le(Nat.add(Rt.Layout.spare(y), o), z), +en: Gc.Le(Nat.add(Rt.Layout.spare(y), lim), end), f: Fitting(y, ks, new, old, gs, start, lim, o, z, hp, l, top, end, next),
   lows: Gc.And(Sh.Cells(Low(ks, o)), Ap.Within(Low(ks, o), Rt.Layout.start(y), o))) ->
   N.Halted.places(y, Low(ks, o), new, Olds(ks, old, o), start, lim, base, o, z, Mk.Size(gs), Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}):
   (+h, (+t, (+sl, +fi))) = f
@@ -310,11 +310,11 @@ def places.go(+y: Rt.Layout, +ks: Spots(), +new: Spots(), +old: Spots(), +gs: Sp
   +lb = K.le.trans(ww, Nat.add(4n, ww), base, L.le.up(4n, ww), low)
   +wl = {L.le.eq(Nat.add(ww, Nat.sub(base, ww)), base, K.le.sub(ww, base, lb)) : Gc.Le(Nat.add(ww, Nat.sub(base, ww)), base)}
   +by = L.le.eq(base, Rt.Layout.start(y), eb)
-  (({==}, ({==}, {==})), ((h, (t, fi)), ((low, (by, (up, (os, (sl, oz))))), ((cl, within.more(Low(ks, o), Rt.Layout.start(y), 32n, o, K.le.trans(32n, Nat.add(4n, ww), Rt.Layout.start(y), {==}, K.le.trans(Nat.add(4n, ww), base, Rt.Layout.start(y), low, by)), wi)),
+  (({==}, ({==}, {==})), ((h, (t, fi)), ((low, (by, (up, (os, (sl, (oz, en)))))), ((cl, within.more(Low(ks, o), Rt.Layout.start(y), 32n, o, K.le.trans(32n, Nat.add(4n, ww), Rt.Layout.start(y), {==}, K.le.trans(Nat.add(4n, ww), base, Rt.Layout.start(y), low, by)), wi)),
     watch.apart(Low(ks, o), Nat.sub(base, ww), ww, Rt.Layout.start(y), o, K.le.trans(Nat.add(ww, Nat.sub(base, ww)), base, Rt.Layout.start(y), wl, by), wi)))))
 
 # LEMMA: the places of the first lane are those of a stop from o on. gs: gaps behind o
 def places(+y: Rt.Layout, +ks: Spots(), +new: Spots(), +old: Spots(), +gs: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +hp: Nat, +l: Nat, +top: Nat, +end: Nat, +next: Nt.Wd,
-  +low: Gc.Le(Nat.add(4n, S.Watch.words()), base), +eb: {base == Rt.Layout.start(y) : Nat}, +up: Gc.Le(Rt.Layout.start(y), o), +os: Gc.Le(o, start), +oz: Gc.Le(Nat.add(Rt.Layout.spare(y), o), z), +sides: Sides(ks, Rt.Layout.start(y), o), f: Fitting(y, ks, new, old, gs, start, lim, o, z, hp, l, top, end, next)) ->
+  +low: Gc.Le(Nat.add(4n, S.Watch.words()), base), +eb: {base == Rt.Layout.start(y) : Nat}, +up: Gc.Le(Rt.Layout.start(y), o), +os: Gc.Le(o, start), +oz: Gc.Le(Nat.add(Rt.Layout.spare(y), o), z), +en: Gc.Le(Nat.add(Rt.Layout.spare(y), lim), end), +sides: Sides(ks, Rt.Layout.start(y), o), f: Fitting(y, ks, new, old, gs, start, lim, o, z, hp, l, top, end, next)) ->
   N.Halted.places(y, Low(ks, o), new, Olds(ks, old, o), start, lim, base, o, z, Mk.Size(gs), Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}):
-  places.go(y, ks, new, old, gs, start, lim, base, o, z, hp, l, top, end, next, low, eb, up, os, oz, f, low.of(ks, Rt.Layout.start(y), o, sides))
+  places.go(y, ks, new, old, gs, start, lim, base, o, z, hp, l, top, end, next, low, eb, up, os, oz, en, f, low.of(ks, Rt.Layout.start(y), o, sides))

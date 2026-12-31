@@ -96,15 +96,13 @@ def regs.of(+nn: Lr.Nums, +bs: Mm.Buffers, +cs: Mm.Buffers, +start: Nat, +lim: N
   Hr0.Regs.before(nn, cs, b, l, base, z, b, l, from, to, top, full, end, next, Nil{}, olds):
   match be hi sa lo ne:
     case Tuple{Tuple{+a8, Tuple{+a9, Tuple{+a10, Tuple{+a11, Tuple{+a12, Tuple{+a13, Tuple{+a14, Tuple{+a15, _}}}}}}}}, Tuple{+a20, Tuple{+a21, Tuple{+a22, Tuple{+a25, Tuple{+a27, +a28}}}}}}
-      Tuple{+h23, Tuple{+h27, _}}
+      _
       Tuple{+s17, Tuple{+s19, Tuple{+s20, Tuple{+s21, Tuple{+s22, Tuple{+s23, Tuple{+s24, Tuple{+s25, Tuple{+s26, Tuple{+s27, Tuple{+s28, Tuple{+s29, Tuple{+s30, Tuple{+s31, Tuple{+s41, Tuple{+s43, Tuple{+s44, Tuple{+s45, Tuple{+s51, Tuple{+s54, Tuple{+s55, Tuple{+s56, +s57}}}}}}}}}}}}}}}}}}}}}}
       Tuple{+w16, Tuple{+w18, Tuple{+w40, Tuple{+w50, +w42}}}}
       Tuple{+n1, Tuple{+n2, Tuple{+n3, Tuple{+n4, Tuple{+n5, Tuple{+n6, Tuple{+n7, +n8}}}}}}}:
-      +z23 = Hr0.zero(bs, cs, 23, s23, h23)
-      +z27 = Hr0.zero(bs, cs, 27, s27, h27)
       (((Mp.has(nn, b, cs, 8n, n1, w16, Hr0.zero(bs, cs, 17, s17, Mp.high(nn, hp0, bs, 8n, n5, a8))), (Mp.has(nn, l, cs, 9n, n2, w18, Hr0.zero(bs, cs, 19, s19, Mp.high(nn, l0, bs, 9n, n6, a9))), (Mp.stays(nn, from, bs, cs, 10n, s20, s21, a10), (Mp.stays(nn, to, bs, cs, 11n, s22, s23, a11), (Mp.stays(nn, Nt.Wd.adr{top}, bs, cs, 12n, s24, s25, a12), (Mp.stays(nn, Nt.Wd.adr{full}, bs, cs, 13n, s26, s27, a13), (Mp.stays(nn, Nt.Wd.adr{end}, bs, cs, 14n, s28, s29, a14), (Mp.stays(nn, next, bs, cs, 15n, s30, s31, a15), Unit{})))))))),
         (Mp.has(nn, b, cs, 20n, n1, w40, Hr0.zero(bs, cs, 41, s41, Mp.high(nn, start, bs, 20n, n7, a20))), (Mp.has(nn, z, cs, 21n, n4, w42, Hr0.zero(bs, cs, 43, s43, Mp.high(nn, z, bs, 21n, n4, a21))), (Mp.stays(nn, Nt.Wd.num{0n}, bs, cs, 22n, s44, s45, a22), (Mp.has(nn, l, cs, 25n, n2, w50, Hr0.zero(bs, cs, 51, s51, Mp.high(nn, lim, bs, 25n, n8, a25))), Mp.stays(nn, Nt.Wd.adr{base}, bs, cs, 27n, s54, s55, a27)))))),
-        (Hr0.zero(bs, cs, 21, s21, high.of(nn, from, Gc.Wd.place(from), bs, 10n, n3, ef, a10)), (z23, (z27, Hr0.zero(bs, cs, 57, s57, Mp.high(nn, z, bs, 28n, n4, a28))))))
+        (Hr0.zero(bs, cs, 21, s21, high.of(nn, from, Gc.Wd.place(from), bs, 10n, n3, ef, a10)), Hr0.zero(bs, cs, 57, s57, Mp.high(nn, z, bs, 28n, n4, a28))))
 
 # LEMMA: the registers of the first lane, with the empty nursery at b
 def regs(+w: Hz.Way, +two: Nat, +a: Nat, +ri: U32, +on: U32, +fl: U32, +wd: U32, +gd: U32, +ho: U32, +fu: U32, +cl: U32, +en: U32, +r16: U32, +r18: U32, +sa: U32, +li: U32, +ol: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +n: U32, +cs: Mm.Buffers, +h: Ready(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs, bs, n), +dn: Done(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs, bs, n, cs), +al: After(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs, bs, n, cs), +nn: Lr.Nums, +start: Nat, +lim: Nat, +base: Nat, +b: Nat, +z: Nat, +hp0: Nat, +l0: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +olds: List<&2, Gc.Spot>, +eb: {Y.Base(gd, Hz.La(w)) == S.Bytes(b) : U32}, +ez: {ol == S.Bytes(z) : U32}, +le: Gc.Le(64n, z), +ef: {from == Nt.Wd.adr{Gc.Wd.place(from)} : Nt.Wd},
