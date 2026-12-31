@@ -104,8 +104,12 @@ def Quiet(+js: List<&2, U32>, +ys: List<&2, U32>, +v: Mm.Buffers, +xl: U32, +yl:
 def Middle.vars() -> List<&2, U32>:
   Con{G.Join(), Po.Pops.vars()}
 
+# what the whole turn sets, when the operation with Jumps and Top sets mid
+def Turn.of(+mid: List<&2, U32>) -> List<&2, U32>:
+  List.append(&2, U32, List.append(&2, U32, Head.vars(), [G.Goes()]), List.append(&2, U32, mid, Te.End.vars()))
+
 def Turn.vars() -> List<&2, U32>:
-  List.append(&2, U32, List.append(&2, U32, Head.vars(), [G.Goes()]), List.append(&2, U32, Middle.vars(), Te.End.vars()))
+  Turn.of(Middle.vars())
 
 # the lane goes on, or it has no turn left
 def Still(+vs: List<&2, U32>, +ws: List<&2, U32>) -> Data:
@@ -212,15 +216,15 @@ def eight(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>
       K.le.trans(Nat.add(o, i), Nat.add(Nat.add(o, i), List.length(&2, S.Entry, [z])), 8n, K.le.add(Nat.add(o, i), 1n), (%Equal.sym(Nat, Nat.add(Nat.add(o, i), 1n), Nat.add(o, Nat.add(i, 1n)), K.add.assoc(o, i, 1n)) : Gc.Le(_, 8n); %len(as, z) : Gc.Le(Nat.add(o, _), 8n); %e : Gc.Le(J.Offered(own, _), 8n); r))
 
 # What every turn that gives a value to a frame comes to. ks: the words of the cells that it writes
-def Closed(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +ks: List<&2, U32>, +xl: U32, +e: U32, +alt: U32, +fp: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space) -> Type:
-  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, w => J.Runs(G.Group.turn(), vs, v, ws, w) & J.Tracks(own, as, ys, False{}, enters, ws, w, n, ms, two, cs, s) & J.Sets(vs, ws, Turn.vars()) &
+def Closed(+mid: List<&2, U32>, +own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +ks: List<&2, U32>, +xl: U32, +e: U32, +alt: U32, +fp: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space) -> Type:
+  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, w => J.Runs(G.Group.turn(), vs, v, ws, w) & J.Tracks(own, as, ys, False{}, enters, ws, w, n, ms, two, cs, s) & J.Sets(vs, ws, Turn.of(mid)) &
     J.Writes(v, w, [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], ks) & Gc.And(Still(vs, ws), Gc.And(S.Vars.has(ws, Ma.Pc(), U32.add(xl, 1)), Gc.And(S.Vars.has(ws, Ma.Fp(), alt), S.Vars.has(ws, Ma.Alt(), fp))))>>
 
 # ps: after the operation, zs: after Top
-def close(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +ps: List<&2, U32>, +xl: U32, +yl: U32, +yh: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +zs: List<&2, U32>, +w: Mm.Buffers, +ks: List<&2, U32>,
+def close(+mid: List<&2, U32>, +own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +ps: List<&2, U32>, +xl: U32, +yl: U32, +yh: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +zs: List<&2, U32>, +w: Mm.Buffers, +ks: List<&2, U32>,
   +l: Long(vs), +hd: Reads(vs, v, xs, xl, p, e, alt, fp, g), +mark: Gt.Runs(G.Group.op(Ma.Op.goto_one{}), J.Goto(), J.Goto(), xs, v, On(xs, g), v), +code: S.Vars.has(xs, Ma.Code(), J.Goto()), +left: S.Vars.has(On(xs, g), Ma.Left(), k), +again: S.Vars.has(On(xs, g), G.Again(), 0), +yes: {U32.is_ne(g, 0) == True{} : Bool}, +sl: Slot(v, two, alt, e), +lp: Long(ps), +vals: Le.Has.all(Rr.New(xl, yl, yh, e, alt, fp), ps),
-  +h8: Gc.Le(J.Offered(own, as), 8n), +run: J.Runs(G.Seq(G.Jumps(), G.Top.late()), On(xs, g), v, zs, w), +tr: J.Tracks(own, as, ys, False{}, enters, zs, w, n, ms, two, cs, s), +jz: J.Sets(On(xs, g), zs, Middle.vars()), +jp: J.Sets(ps, zs, Po.Behind.vars()), +wt: J.Writes(v, w, Nil{}, ks)) ->
-  Closed(own, as, ys, enters, vs, v, ks, xl, e, alt, fp, n, ms, two, cs, s):
+  +h8: Gc.Le(J.Offered(own, as), 8n), +run: J.Runs(G.Seq(G.Jumps(), G.Top.late()), On(xs, g), v, zs, w), +tr: J.Tracks(own, as, ys, False{}, enters, zs, w, n, ms, two, cs, s), +jz: J.Sets(On(xs, g), zs, Middle.vars()), +jm: J.Sets(On(xs, g), zs, mid), +jp: J.Sets(ps, zs, Po.Behind.vars()), +wt: J.Writes(v, w, Nil{}, ks)) ->
+  Closed(mid, own, as, ys, enters, vs, v, ks, xl, e, alt, fp, n, ms, two, cs, s):
   match hd sl vals:
     case Tuple{Tuple{+head, +jx}, _} Tuple{+place, Tuple{+fz, Tuple{+i1, +i2}}} Tuple{+v1, Tuple{+v2, Tuple{+v3, Tuple{+v4, Tuple{+v5, Tuple{+v6, Tuple{+v7, Tuple{+v8, _}}}}}}}}:
       +y0 = {On(xs, g) : List<&2, U32>}
@@ -246,13 +250,13 @@ def close(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>
       +hg = {Le.knows([Le.Known{G.Goes(), g}], xs, G.Goes(), g, rx, {==}, {==}) : S.Vars.has(y0, G.Goes(), g)}
       (ws, (St.After(gs, w), (around(vs, v, xs, g, ws, St.After(gs, w), head, hc, mark, rest(y0, v, g, zs, w, ws, St.After(gs, w), hg, again, yes, run, end)), (
         (Gi.tracks(own, as, ys, False{}, enters, ws, gs, w, n, ms, two, cs, s, (j2, (j1, Unit{})), fz, h8, apart(v, two, alt, e, yl, yh, (place, (fz, (i1, i2)))), Jo.tracks(own, as, ys, False{}, enters, zs, ws, Te.End.vars(), w, n, ms, two, cs, s, rz, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), je, tr)),
-          (T.sets.then(vs, y0, ws, Begin.vars(), List.append(&2, U32, Middle.vars(), Te.End.vars()), T.sets.then(vs, xs, y0, Head.vars(), [G.Goes()], jx, on(xs, g)), T.sets.then(y0, zs, ws, Middle.vars(), Te.End.vars(), jz, je)),
+          (T.sets.then(vs, y0, ws, Begin.vars(), List.append(&2, U32, mid, Te.End.vars()), T.sets.then(vs, xs, y0, Head.vars(), [G.Goes()], jx, on(xs, g)), T.sets.then(y0, zs, ws, mid, Te.End.vars(), jm, je)),
             ((%K.app.nil(U32, ks) : J.Writes(v, St.After(gs, w), [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], _);
                 T.writes.then(v, w, St.After(gs, w), Nil{}, ks, [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], Nil{}, wt, given.writes(w, alt, e, yl, yh, j1, j2))),
               (still(more, vs, zs, nx, k, alt, e, rz, T.sets.stay(y0, zs, Middle.vars(), Ma.Run(), T.D(vs, Ma.Run()), ry, {==}, jz, T.sets.stay(vs, y0, Begin.vars(), Ma.Run(), T.D(vs, Ma.Run()), T.room(vs, l), {==}, T.sets.then(vs, xs, y0, Head.vars(), [G.Goes()], jx, on(xs, g)), T.held(vs, Ma.Run(), T.room(vs, l), {==})))), (placed(more, zs, nx, k, alt, e, rz), (T.sets.stay(zs, ws, Te.End.vars(), Ma.Fp(), alt, rz, {==}, je, T.sets.stay(ps, zs, hv, Ma.Fp(), alt, rp, {==}, jp, v3)), T.sets.stay(zs, ws, Te.End.vars(), Ma.Alt(), fp, rz, {==}, je, T.sets.stay(ps, zs, hv, Ma.Alt(), fp, rp, {==}, jp, v4))))))))))))
 
 def finish.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xl: U32, +e: U32, +alt: U32, +fp: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +pp: J.Popped(es, ns, as, ys), +now: Nw.Room.now(m, s, J.Count(own, as, ys)),
-  +wr: S.Wrote(S.Cells.mem(cs), m, Con{J.Watch.spot(s), J.Told.spots(es)}), h: Closed(own, as, ys, False{}, vs, v, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)), xl, e, alt, fp, n, ms, two, S.Cells.with(cs, m), s)) -> Turned(own, es, ns, vs, v, xl, e, alt, fp, n, ms, two, cs, s, b):
+  +wr: S.Wrote(S.Cells.mem(cs), m, Con{J.Watch.spot(s), J.Told.spots(es)}), h: Closed(Middle.vars(), own, as, ys, False{}, vs, v, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)), xl, e, alt, fp, n, ms, two, S.Cells.with(cs, m), s)) -> Turned(own, es, ns, vs, v, xl, e, alt, fp, n, ms, two, cs, s, b):
   (+ws, h1) = h
   (+w, h2) = h1
   (run, h3) = h2
@@ -267,7 +271,7 @@ def finish(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted
   +rm: J.Room(own, es, ns), h: Po.Forgot(own, es, ns, On(xs, g), v, ps, n, ms, two, cs, s, b)) -> Turned(own, es, ns, vs, v, xl, e, alt, fp, n, ms, two, cs, s, b):
   match h:
     case Tuple{+zs, Tuple{+w, Tuple{+as, Tuple{+ys, Tuple{+m, Tuple{+run, Tuple{+pp, Tuple{+tr, Tuple{+now, Tuple{+wr, Tuple{+jz, Tuple{+jp, +wt}}}}}}}}}}}}:
-      finish.of(own, es, ns, vs, v, xl, e, alt, fp, n, ms, two, cs, s, b, as, ys, m, pp, now, wr, close(own, as, ys, False{}, vs, v, xs, ps, xl, yl, yh, p, e, alt, fp, k, g, n, ms, two, S.Cells.with(cs, m), s, zs, w, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)), l, hd, mark, code, left, again, yes, sl, lp, vals, eight(own, es, ns, as, ys, pp, rm), run, tr, Bs.sets.wide(On(xs, g), zs, Po.Pops.vars(), Middle.vars(), {==}, jz), jp, wt))
+      finish.of(own, es, ns, vs, v, xl, e, alt, fp, n, ms, two, cs, s, b, as, ys, m, pp, now, wr, close(Middle.vars(), own, as, ys, False{}, vs, v, xs, ps, xl, yl, yh, p, e, alt, fp, k, g, n, ms, two, S.Cells.with(cs, m), s, zs, w, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)), l, hd, mark, code, left, again, yes, sl, lp, vals, eight(own, es, ns, as, ys, pp, rm), run, tr, Bs.sets.wide(On(xs, g), zs, Po.Pops.vars(), Middle.vars(), {==}, jz), Bs.sets.wide(On(xs, g), zs, Po.Pops.vars(), Middle.vars(), {==}, jz), jp, wt))
 
 def ne(+g: U32, h: {U32.is_eq(g, 0) == False{} : Bool}) -> {U32.is_ne(g, 0) == True{} : Bool}:
   Equal.cong(Bool, Bool, b => Bool.not(b), U32.is_eq(g, 0), False{}, h)

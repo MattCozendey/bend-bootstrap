@@ -474,6 +474,7 @@ import ./Targets/Spirv/Build/proofs/lanes_skips.bend as SpirvLanesSkips
 import ./Targets/Spirv/Build/proofs/lanes_value_met.bend as SpirvLanesValueMet
 import ./Targets/Spirv/Build/proofs/lanes_plain_goto.bend as SpirvLanesPlainGoto
 import ./Targets/Spirv/Build/proofs/lanes_value_turn.bend as SpirvLanesValueTurn
+import ./Targets/Spirv/Build/proofs/lanes_joins_law.bend as SpirvLanesJoinsLaw
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/live_laws.bend as RolesLiveLaws
