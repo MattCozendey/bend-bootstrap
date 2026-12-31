@@ -1,3 +1,21 @@
+STATE OF wip/lanesboard, 31 December, on wip/lanesbase 3fad10b31 (newest first; what is below this part is older)
+
+DECIDE.LAW(leaves): `leaves` of Build/proofs/lanes_left_law.bend gives the law from TWO NAMED PREMISES, both open:
+  Reads.law: from the data half of Decides (Seen) to the words that the lane reads, for one of three outcomes: Reads.waits (no result), Reads.rests (a result, but nobody needs its own work), Reads.works (it has turns again).
+  After.law: the state is Saved right after the pass. For the tasks use Law of lanes_counted.bend of wip/packet2 (9e5475d8c, proof in work); for the words use Touches of Machine/proofs/turn_touches.bend of wip/lanesproof.
+The runs, all proven: Machine/proofs/left_rests, left_goes, left_turns; Build/proofs/lanes_decide_left, lanes_left_quiet, lanes_left_waits, lanes_left_pass, lanes_left_again.
+Reads.law, what is there: `sets` of lanes_lane_sets.bend (all 22 variables from the parts of Decides). What is left:
+  the words of the slice from S.View.of (Ln.there, Ln.holds), of the records from Task.leaves (Waits.at, Left.at, Records.at) or from Lane.gone, of the boards from Boarded and Board.now (no open entry: Entries.open is Nil);
+  that Way.leaves means l is not 0, that 17 is 4 (so the lane did not forget its entries), and that the boards give it nothing (Goes of takes_text.bend is false).
+ASKED of lanescells, not in yet: N.Lane.gone must say that the words 6 and 7 of the record are 0 or 1, and that the records of its other entries are notes. Without it Reads.law cannot be shown for such a lane.
+
+SHARED LEMMAS, for all ways and turns: top_again.bend `again` (Top once more changes nothing: Stays(Top) of Watches), lanes_lane_sets.bend `sets`, again.bend, lens.bend, lanes_lane_vars.bend.
+
+NOT BEGUN: Turn.law(says), Turn.law(leaves), Turn.law(adopts) (its clause Left.watched is in the base now), Start.law's half on the state (its clause Piece.free is in the base now). Decide.law(enters) is with simspirv.
+
+THE GENERATORS of the files with very long argument lists are not kept; the files themselves are plain and can be changed by hand.
+Traps met: a local name that hides a parameter (v1, r1) gives "its body has not the type"; a local constructor needs its type written; an entry of a list that is set twice must be read by the first one.
+
 Track lanesboard: who gets which offer (W3), the banks of the dispatches (W2), and parts of the code of a dispatch (W6). State of 2026-12-31. All files are in src/Targets/Spirv/Machine/proofs.
 
 W3 DONE. In src/main.bend by board_case_run.bend. Whole book at 8b64fbab: our solver finds 114935 of 114935 defs.
