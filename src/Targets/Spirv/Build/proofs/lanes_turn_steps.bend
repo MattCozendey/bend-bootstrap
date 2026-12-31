@@ -359,23 +359,31 @@ def more.move(+v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +q: U32, +e: Same(v, w), 
   (+y, (+p, (a, (z, g)))) = h
   (y, (p, (control(v, w, 4, y, e, a), (are.sized(v, w, b, p, one.of(v, w, b, e, o), z), g))))
 
-def known.said(+u: Mm.Buffers, +t: Mm.Buffers, +q: U32, +c0: At.same(t, u, 0), h: Gc.Alt(S.Control.is(u, 34, q), S.Control.is(u, 34, 0))) -> Gc.Alt(S.Control.is(t, 34, q), S.Control.is(t, 34, 0)):
+def known.asked(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), h: N.Pages.asked(v, u)) -> N.Pages.asked(w, t):
+  ((a, b), c) = h
+  ((control(v, w, 0, 4, e, a), control(v, w, 3, 1, e, b)), Equal.trans(Maybe<&2, U32>, Me.Read(t, 0, 34), Me.Read(u, 0, 34), Me.Read(w, 0, 34), at.read(t, u, 0, 34, c0),
+    Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 34), Me.Read(v, 0, 34), Me.Read(w, 0, 34), c, Equal.sym(Maybe<&2, U32>, Me.Read(w, 0, 34), Me.Read(v, 0, 34), reads(v, w, 0, 34, e, {==})))))
+
+def known.said(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +q: U32, +e: Same(v, w), +c0: At.same(t, u, 0), h: Gc.Alt(S.Control.is(u, 34, q), Gc.Alt(S.Control.is(u, 34, 0), N.Pages.asked(v, u)))) -> Gc.Alt(S.Control.is(t, 34, q), Gc.Alt(S.Control.is(t, 34, 0), N.Pages.asked(w, t))):
   match h:
     case Inl{a}:
       Inl{told(u, t, 34, q, c0, a)}
-    case Inr{a}:
-      Inr{told(u, t, 34, 0, c0, a)}
+    case Inr{Inl{a}}:
+      Inr{Inl{told(u, t, 34, 0, c0, a)}}
+    case Inr{Inr{a}}:
+      Inr{Inr{known.asked(v, w, u, t, e, c0, a)}}
 
-def known.if(+u: Mm.Buffers, +t: Mm.Buffers, +p: U32, +q: U32, +c0: At.same(t, u, 0), h: Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(u, 34, q), S.Control.is(u, 34, 0)))) -> Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(t, 34, q), S.Control.is(t, 34, 0))):
+def known.if(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +p: U32, +q: U32, +e: Same(v, w), +c0: At.same(t, u, 0), h: Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(u, 34, q), Gc.Alt(S.Control.is(u, 34, 0), N.Pages.asked(v, u))))) ->
+  Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(t, 34, q), Gc.Alt(S.Control.is(t, 34, 0), N.Pages.asked(w, t)))):
   match h:
     case Inl{a}:
       Inl{a}
     case Inr{a}:
-      Inr{known.said(u, t, q, c0, a)}
+      Inr{known.said(v, w, u, t, q, e, c0, a)}
 
 def known(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), f1: From(v, w, u, t, 1), h: N.Pages.known(v, u)) -> N.Pages.known(w, t):
   (+p, (+q, ((a, b), (l, g)))) = h
-  (p, (q, ((are.sized(v, w, 1, p, sizes(v, w, 1, e, {==}), a), are.sized(u, t, 1, q, from.size(v, w, u, t, 1, e, {==}, f1), b)), (l, known.if(u, t, p, q, c0, g)))))
+  (p, (q, ((are.sized(v, w, 1, p, sizes(v, w, 1, e, {==}), a), are.sized(u, t, 1, q, from.size(v, w, u, t, 1, e, {==}, f1), b)), (l, known.if(v, w, u, t, p, q, e, c0, g)))))
 
 # the answer from w to t
 def puts(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), +f1: From(v, w, u, t, 1), +f2: From(v, w, u, t, 2), +c3: At.same(t, w, 3), q: N.Answer.puts(w, t), h: N.Break.puts(v, u, two)) -> N.Break.puts(w, t, two):
