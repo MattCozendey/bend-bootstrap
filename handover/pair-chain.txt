@@ -7,7 +7,8 @@ NO SOURCE: none is left. Each premise has a def or an owner who proves it.
 FALSE: one, Falls of L/pair_last.bend, and its repair is found already (see F1).
 
 0. THE LAWS: Wasm.is_right and Spirv.is_right of src/Targets/Pair/right.bend. No proof is in src/main.bend yet.
-   Q/right_join.bend (new, codec; through preflight, not judged by our solver yet) gives both from ~ main, work, exact, pair:
+   Q/right_join.bend (codec) gives both. 84494 of 84494 defs, with the real Main.law and Work.law of wip/w37 0b59c28c. Left as parameters, as often as asked (Wasm.Stock, Spirv.Stock): exact and pair.
+   A proof must not be the value of a ~ parameter: the front end copies and evaluates it. Judge the book with src/Solver/scripts/host.ts and THREADS=3 (2 minutes); solve.ts has one thread and takes over 10.
      its parts    roles_right.bend wasm.main, wasm.helper, spirv.helper                      -> Role.is_right of main and helper
                   pair_right.bend wasm, spirv (over right_top, loop_join, right_loop)        -> R.Right
      read, few, made of the law give Prog.is_ok and Run.good (make_homes, prog_ok, valid_roles)     CLOSED
