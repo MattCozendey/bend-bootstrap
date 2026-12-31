@@ -2,10 +2,8 @@ Track simfacts: facts that the proof of a pair needs. State of 2026-12-31.
 DONE  P4: row_gives.bend row.offer (a row is right for each real call). Homes.are_ok for make.bend (make_homes.bend). The blocks of both roles (role_blocks.bend).
 TOP   The law of the pair as a target: src/Targets/Pair/right.bend, Wasm.is_right and Spirv.is_right, a statement (def) until it is proven.
       Upper half: src/Targets/Pair/proofs/right_facts.bend (Eval gives one trace; a replay is the ordinary session) and right_top.bend (right: Facts => T.Right).
-      Its premises are in right_loop.bend: Loop.right, Loop.asks, Loop.ends (from Coordinator.is_link, Pair.is_role and the roles; track spirv changes is_link for them).
-      Wasm.more (a session that ended does so with more fuel) is proven in wasm_more.bend.
-ROLES roles_right.bend: Role.is_right for main and helper on WASM and for the helper on SPIR-V, all with the same names function, for the programs of make.bend.
-      The premises left are Main.law and Work.law of steps.bend, in the layout and limits of the target. role_plain.bend joins the paged machine to the one of state.bend.
+      Its premises are in right_loop.bend: Loop.right, Loop.asks, Loop.ends (from Coordinator.is_link, Pair.is_role and the roles; track spirv changes is_link for them) and
+      Wasm.more (a session that ended does so with more fuel; this track proves it next).
       right_top takes the premises four times, since a function can be used once.
 CHECK The small books of right_facts and right_top have no order for the proofs of core.bend. Judge them with the leaves gives.flow, wrong, others and ships stubbed (only these are refused), and then the whole book.
 TOOL  handover/tools/shake.ts dropped the cases of a def after a comment in column 0; repaired here. The copies of other tracks may still have it: a refused walk_sel op.has is this.
