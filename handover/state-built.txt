@@ -33,7 +33,8 @@ DONE, THE WAY BACK
 
 THE FINAL CODE (wip/stop d11f0b333: Back.go writes the words 23 and 27 too)
   handover/built-final-code.patch has all changes of the proofs, for the time when the base has that code: git apply it. Judged with that code: back 1037, back_flat 1094, the two cases 1079 and 1147, turn 1673, goes_proof 3669,
-  goes_real 3779, again 2094, real 2489, 0 refused each. Goes.law asks for 23 and 27 no more (Highs).
+  goes_real 3779, again 2094, real 2489, pieces 1017, pieces_make 1021, pieces_case 1208, make_space 1676, make_ends 2307, make_proof (Makes.law) 2455, make_real 2652, 0 refused each.
+  simoutput edits lanes_make_ends too: there the change is only that each list with the words 22, 24, 26, 28 of the machine gets 23 and 27. Goes.law asks for 23 and 27 no more (Highs).
 
 OPEN
   1 Turn.law(Deed.again{}) of lanes_lane.bend. The law was false in four ways, all found by reading; the texts are accepted by the supervisor, and lanescells and simrole write them:
