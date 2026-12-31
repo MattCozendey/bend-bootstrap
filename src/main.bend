@@ -125,6 +125,7 @@ import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
 import ./Targets/shared/roles/proofs/commands_handle_spec.bend as RolesCommandsHandleSpec
 import ./Targets/shared/roles/proofs/commands_handle.bend as RolesCommandsHandle
 import ./Targets/shared/roles/proofs/main_row_spec.bend as RolesMainRowSpec
+import ./Targets/shared/roles/proofs/main_row.bend as RolesMainRow
 import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
 import ./Targets/shared/roles/proofs/message_put.bend as RolesMessagePut
 import ./Targets/shared/roles/proofs/message_bytes.bend as RolesMessageBytes
