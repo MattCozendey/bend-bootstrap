@@ -24,6 +24,9 @@ import ./gc_fits.bend as Ft
 import ./gc_ensure.bend as En
 import ./arr_spec.bend as A
 import ./arr_hold.bend as Ah
+import ./arr_state.bend as As
+import ./gc_mem.bend as Mm
+import ./gc_sim.bend as Sm
 import ./lane_regs.bend as R
 import ./lane_shown.bend as Sh
 import ./lane_room.bend as Lm
@@ -597,3 +600,170 @@ def up.holds(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: 
       Ah.up.holds(y, fine, q, max, m, r, g, new, old, lv, t, d, ub, xs, list.all(xs, m, new, old, Sp.Regs.hp(r), h0), size, some)
     case Own.lane{+p, +ks, +ens, +r0, +m0} Tuple{+f, _} h0:
       lane.up(p, r, m, new, old, ks, t, d, ub, xs, size, some, Lh.room.of(y, p, r, new, old, f), Lo.all.each(xs, m, new, old, ks, Hp.Mem.words(Sp.Tree.count(xs), m, Sp.Regs.hp(r)), all.lane(xs, p, ks, ens, r0, m0, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, Sp.Regs.hp(r)), words.hold(Own.lane{p, ks, ens, r0, m0}, xs, m, new, old, Sp.Regs.hp(r), h0))))
+
+def pages(+g: Hp.Eng) -> {Top(g) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}:
+  {==}
+
+# The words of a cell
+# -------------------
+
+def Sees.list(o: Own, zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +a: Nat) -> Data:
+  match o:
+    case Own.all{}:
+      Sp.Holds.list(zs, m, new, old, a)
+    case Own.lane{_, +ks, _, _, _}:
+      Sh.Sees.list(zs, m, new, old, ks, a)
+
+# the words from a on hold the trees ys, and end in the first top words
+def Row(+o: Own, +m: Words(), +top: Nat, +t: Nt.Cell, +ys: Sp.Tree, +a: Nat) -> Data:
+  Sp.And({Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{Sp.Tree.count(ys)}} : Maybe<&2, Nt.Wd>}, Sp.And(Sp.Le(1n, Sp.Tree.count(ys)), Sp.And(Sp.And(Sp.Le(2n, a), Sp.Le(Nat.add(Sp.Tree.count(ys), a), top)),
+    Hp.Ex(Spots(), new1 => Hp.Ex(Spots(), old1 => Sees.list(o, ys, m, new1, old1, a))))))
+
+def is.frame(t: Nt.Cell) -> Bool:
+  match t:
+    case Nt.Cell.frame{}:
+      True{}
+    case _:
+      False{}
+
+def frame.not(-X: Data, -k: List<&2, Word(8n)>, -n: Nat, e: {Nt.Cell.ctor{k, n} == Nt.Cell.frame{} : Nt.Cell}) -> X:
+  K.ff(X, Equal.cong(Nt.Cell, Bool, c => is.frame(c), Nt.Cell.ctor{k, n}, Nt.Cell.frame{}, e))
+
+def start.in(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +a: Nat, +k: Nat, +top: Nat, h: Sp.And(Sp.Le(Rt.Layout.start(y), a), Sp.Le(Nat.add(k, a), top))) -> Sp.And(Sp.Le(2n, a), Sp.Le(Nat.add(k, a), top)):
+  (x, z) = h
+  (K.le.trans(2n, Rt.Layout.start(y), a, K.le.trans(2n, 4n, Rt.Layout.start(y), {==}, Ce.start.four(y, fine)), x), z)
+
+def all.row.at(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +fit: Al.Fit(y, Top(g), r, new, old), +m: Words(), +k: List<&2, Word(8n)>, +n: Nat, +ys: Sp.Tree, +a: Nat,
+  +z: {Nt.Op.size.of(Nt.Cell.ctor{k, n}, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{Sp.Tree.count(ys)}} : Maybe<&2, Nt.Wd>}, +so: Sp.Le(1n, Sp.Tree.count(ys)), w: Kp.Where(Nt.Cell.ctor{k, n}, ys, m, new, old, a)) -> Row(Own.all{}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a):
+  match w:
+    case Inl{Tuple{+has, l}}:
+      (z, (so, (start.in(y, fine, a, Sp.Tree.count(ys), Top(g), Al.new.in(y, Top(g), Inl{fine}, r, new, old, fit, a, Sp.Tree.count(ys), has)), (new, (old, l)))))
+    case Inr{Inl{Tuple{+has, l}}}:
+      (z, (so, (start.in(y, fine, a, Sp.Tree.count(ys), Top(g), Al.old.in(y, Top(g), Inl{fine}, r, new, old, fit, a, Sp.Tree.count(ys), so, has)), (Nil{}, (Sp.Spots.gen(old, a), l)))))
+    case Inr{Inr{Tuple{e, _}}}:
+      frame.not(Row(Own.all{}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a), k, n, e)
+
+def all.row(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +m: Words(), +k: List<&2, Word(8n)>, +n: Nat, +ys: Sp.Tree, +a: Nat,
+  h: Kp.Cell.in(Nt.Cell.ctor{k, n}, ys, m, new, old, a)) -> Row(Own.all{}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a):
+  (z, (so, w)) = h
+  all.row.at(y, fine, r, g, new, old, Inl{((Al.grow.of(y, fine), Ce.ended(y, q, max, r, g, new, old, live)), Wr.live.fit(y, q, max, r, g, new, old, live))}, m, k, n, ys, a, z, so, w)
+
+def high.has(ps: Spots(), +a: Nat, +n: Nat, h: Sh.High(ps), g: Sp.Spots.has(ps, a, n)) -> Sp.Le(4n, a):
+  match ps h g:
+    case Nil{} _ g0:
+      Empty.absurd(Sp.Le(4n, a), g0)
+    case Con{Sp.Spot{+b, _}, _} Tuple{x, _} Inl{Tuple{e, _}}:
+      %e : Sp.Le(4n, _)
+      x
+    case Con{Sp.Spot{_, _}, +rest} Tuple{_, t} Inr{g0}:
+      high.has(rest, a, n, t, g0)
+
+def past.four(+a: Nat, +b: Nat, +x: Nat, +h: Sp.Le(4n, a), +t: Sp.Le(a, b), +u: Sp.Le(b, x)) -> Sp.Le(2n, x):
+  K.le.trans(2n, 4n, x, {==}, K.le.trans(4n, a, x, h, K.le.trans(a, b, x, t, u)))
+
+# the cells of a lane start past the bottom frame
+def lane.new(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots(), +lo: Sp.Le(4n, Lm.Start(q)), f: Lc.Fits(y, q, r, new, old), +a: Nat, +k: Nat, has: Sp.Spots.has(new, a, k)) -> Sp.Le(2n, a):
+  match r f:
+    case Sp.Regs{+hp, _, _, _, _, _, _, _} Inl{Tuple{_, Tuple{fn, _}}}:
+      past.four(Lm.Start(q), Lm.Start(q), a, lo, K.le.refl(Lm.Start(q)), Wr.has.start(new, Lm.Start(q), hp, a, k, fn, has))
+    case Sp.Regs{_, _, _, _, _, _, _, _} Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{+e, _}}}}}:
+      Empty.absurd(Sp.Le(2n, a), (%e : Sp.Spots.has(_, a, k); has))
+
+def lane.old(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots(), +lo: Sp.Le(4n, Lm.Start(q)), +be: Rv.Before(y, q), f: Lc.Fits(y, q, r, new, old), +a: Nat, +k: Nat, +some: Sp.Le(1n, k), has: Sp.Spots.has(old, a, k)) -> Sp.Le(2n, a):
+  match r f:
+    case Sp.Regs{+hp, _, +from, +to, +top, _, _, _} Inl{Tuple{_, Tuple{+fn, Tuple{+m, Tuple{fo, _}}}}}:
+      past.four(Lm.Start(q), Lm.Old(q), a, lo, K.le.trans(Lm.Start(q), hp, Lm.Old(q), Wr.fit.le(new, Lm.Start(q), hp, fn), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), m, be)),
+        L.fst(Sp.Le(Lm.Old(q), a), Sp.Le(Nat.add(k, a), top), Wr.aged.has(old, Lm.Old(q), top, Sp.Wd.place(from), a, k, some, Wr.old.aged(from, to, old, Lm.Old(q), top, fo), has)))
+    case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Inr{Tuple{_, Tuple{+sl, Tuple{_, Tuple{_, Tuple{fo, _}}}}}}:
+      past.four(Lm.Start(q), Lm.Old(q), a, lo, K.le.trans(Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), sl, be),
+        L.fst(Sp.Le(Lm.Old(q), a), Sp.Le(Nat.add(k, a), hp), Wr.aged.has(old, Lm.Old(q), hp, Sp.Wd.place(from), a, k, some, Wr.old.aged(from, to, old, Lm.Old(q), hp, fo), has)))
+
+def lane.row(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), +lo: Sp.Le(4n, Lm.Start(p)), +be: Rv.Before(y, p), +et: Sp.Le(Sp.Regs.end(r), Top(g)), +un: Lh.Under(ks, Top(g)), +hi: Sh.High(ks), +m: Words(), +k: List<&2, Word(8n)>, +n: Nat, +ys: Sp.Tree, +a: Nat,
+  +z: {Nt.Op.size.of(Nt.Cell.ctor{k, n}, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{Sp.Tree.count(ys)}} : Maybe<&2, Nt.Wd>}, +so: Sp.Le(1n, Sp.Tree.count(ys)), w: Sh.Where(Nt.Cell.ctor{k, n}, ys, m, new, old, ks, a)) -> Row(Own.lane{p, ks, ens, r0, m0}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a):
+  match w:
+    case Inl{Tuple{+has, l}}:
+      (z, (so, ((lane.new(y, p, r, new, old, lo, f, a, Sp.Tree.count(ys), has), K.le.trans(Nat.add(Sp.Tree.count(ys), a), Sp.Regs.end(r), Top(g), Lh.new.end(y, p, r, new, old, be, f, a, Sp.Tree.count(ys), has), et)), (new, (old, l)))))
+    case Inr{Inl{Tuple{+has, l}}}:
+      (z, (so, ((lane.old(y, p, r, new, old, lo, be, f, a, Sp.Tree.count(ys), so, has), K.le.trans(Nat.add(Sp.Tree.count(ys), a), Sp.Regs.end(r), Top(g), Lh.old.end(y, p, r, new, old, f, a, Sp.Tree.count(ys), so, has), et)), (Nil{}, (Sp.Spots.gen(old, a), l)))))
+    case Inr{Inr{Inl{Tuple{+has, Tuple{_, l}}}}}:
+      (z, (so, ((K.le.trans(2n, 4n, a, {==}, high.has(ks, a, Sp.Tree.count(ys), hi, has)), Lh.under.has(ks, Top(g), a, Sp.Tree.count(ys), un, has)), (Nil{}, (Nil{}, l)))))
+    case Inr{Inr{Inr{Tuple{e, _}}}}:
+      frame.not(Row(Own.lane{p, ks, ens, r0, m0}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a), k, n, e)
+
+def lane.row.of(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), x: Fixed(y, p, ks, ens, r0, max, r, g), +m: Words(), +k: List<&2, Word(8n)>, +n: Nat, +ys: Sp.Tree, +a: Nat,
+  c: Sh.Cell.in(Nt.Cell.ctor{k, n}, ys, m, new, old, ks, a)) -> Row(Own.lane{p, ks, ens, r0, m0}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a):
+  ((+ap, (_, et)), ((un, hi), _)) = x
+  (z, (so, w)) = c
+  lane.row(y, p, ks, ens, r0, m0, r, g, new, old, f, L.fst(Sp.Le(4n, Lm.Start(p)), Sp.And(Rv.Before(y, p), Sp.And(Sh.Cells(ks), Sm.Spots.far(ks, Lm.Start(p), Nat.add(Rt.Layout.spare(y), Lm.Lim(p)), Lm.Old(p), ens))), ap), before.of(y, p, ks, ens, ap), et, un, hi, m, k, n, ys, a, z, so, w)
+
+# LEMMA: the words of a cell of a constructor, which a pointer sees
+def row(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old), +m: Words(), +t: Nt.Cell, +d: Bool, +k: List<&2, Word(8n)>, +n: Nat, +e: Bool, +ys: Sp.Tree, +a: Nat, +u: Bool,
+  h: Sees(o, Sp.Tree.cell{t, d, ys}, m, new, old, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, e, a, u})) -> Sp.And({t == Nt.Cell.ctor{k, n} : Nt.Cell}, Sp.And({d == e : Bool}, Row(o, m, Top(g), Nt.Cell.ctor{k, n}, ys, a))):
+  match o live h:
+    case Own.all{} +lv Tuple{e1, Tuple{e2, c}}:
+      (e1, (e2, all.row(y, fine, q, max, r, g, new, old, lv, m, k, n, ys, a, c)))
+    case Own.lane{+p, +ks, +ens, +r0, +m0} Tuple{+f, +x} Tuple{e1, Tuple{e2, c}}:
+      (e1, (e2, lane.row.of(y, p, ks, ens, r0, m0, max, r, g, new, old, f, x, m, k, n, ys, a, c)))
+
+# a list of trees in memory, one by one, and no word holds a list
+def list.con(o: Own, +x: Sp.Tree, +rest: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +a: Nat, h: Sees.list(o, Sp.Tree.con{x, rest}, m, new, old, a)) -> Sp.And(Sees(o, x, m, new, old, Nt.Mem.get(m, a)), Sees.list(o, rest, m, new, old, 1n+a)):
+  match o h:
+    case Own.all{} h0:
+      h0
+    case Own.lane{_, _, _, _, _} h0:
+      h0
+
+def Lists(z: Sp.Tree) -> Bool:
+  match z:
+    case Sp.Tree.nil{}:
+      True{}
+    case Sp.Tree.con{_, _}:
+      True{}
+    case _:
+      False{}
+
+def list.not(o: Own, -X: Data, z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +w: Nt.Wd, e: {Lists(z) == True{} : Bool}, h: Sees(o, z, m, new, old, w)) -> X:
+  match o z e h:
+    case Own.all{} Sp.Tree.nil{} _ h0: Empty.absurd(X, h0)
+    case Own.all{} Sp.Tree.con{_, _} _ h0: Empty.absurd(X, h0)
+    case Own.all{} Sp.Tree.leaf{_} e0 _: K.ff(X, e0)
+    case Own.all{} Sp.Tree.cell{_, _, _} e0 _: K.ff(X, e0)
+    case Own.lane{_, _, _, _, _} Sp.Tree.nil{} _ h0: Empty.absurd(X, h0)
+    case Own.lane{_, _, _, _, _} Sp.Tree.con{_, _} _ h0: Empty.absurd(X, h0)
+    case Own.lane{_, _, _, _, _} Sp.Tree.leaf{_} e0 _: K.ff(X, e0)
+    case Own.lane{_, _, _, _, _} Sp.Tree.cell{_, _, _} e0 _: K.ff(X, e0)
+
+def word.not(o: Own, -X: Data, z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +a: Nat, e: {Lists(z) == False{} : Bool}, h: Sees.list(o, z, m, new, old, a)) -> X:
+  match o z e h:
+    case Own.all{} Sp.Tree.nil{} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
+    case Own.all{} Sp.Tree.con{_, _} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
+    case Own.all{} Sp.Tree.leaf{_} _ h0: Empty.absurd(X, h0)
+    case Own.all{} Sp.Tree.cell{_, _, _} _ h0: Empty.absurd(X, h0)
+    case Own.lane{_, _, _, _, _} Sp.Tree.nil{} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
+    case Own.lane{_, _, _, _, _} Sp.Tree.con{_, _} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
+    case Own.lane{_, _, _, _, _} Sp.Tree.leaf{_} _ h0: Empty.absurd(X, h0)
+    case Own.lane{_, _, _, _, _} Sp.Tree.cell{_, _, _} _ h0: Empty.absurd(X, h0)
+
+def high.one(ps: Spots(), h: Sh.High(ps)) -> Hp.Spots.apart(ps, 1n, 1n):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{+x, t}:
+      (Inl{K.le.trans(2n, 4n, b, {==}, x)}, high.one(rest, t))
+
+def only.stays(+ks: Spots(), +m: Words(), +n: Words(), h: Sh.High(ks), s: As.Only(m, n)) -> Sh.Stays(ks, m, n):
+  match s:
+    case Inl{+e}:
+      %Equal.sym(Words(), n, m, e) : Sh.Stays(ks, m, _)
+      (Kp.same.refl(ks, m), {==})
+    case Inr{Tuple{+f, +e}}:
+      %Equal.sym(Words(), n, Nt.Wds.set(m, Nt.Flat.at(), f), e) : Sh.Stays(ks, m, _)
+      (Wr.same.put(ks, m, [f], 1n, high.one(ks, h)), Mm.words.high(2n, m, 1n, f, Rt.Bottom.frame(), {==}))
+
+# LEMMA: the word of the memory of arrays may change
+def flat.keeps(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old), +m: Words(), +n: Words(), k: Hp.Keeps(m, new, old, n, new, old), +s: As.Only(m, n), w: Ah.Grows(m, n)) -> Keeps(o, m, new, old, n, new, old):
+  match o live:
+    case Own.all{} _:
+      (k, w)
+    case Own.lane{_, +ks, _, _, _} Tuple{_, Tuple{_, Tuple{Tuple{_, hi}, _}}}:
+      (k, (only.stays(ks, m, n, hi, s), w))
