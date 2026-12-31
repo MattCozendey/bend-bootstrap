@@ -242,3 +242,12 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Judged with it, 0 refused, no maker had to be repaired: lanes_lane 3535, _lane_call 3504, _lane_proof 4159, _lane_quiet 4382, _inside_law 3990, _joins_law 5797, _joins_keeps 1781, _next_call 3523, _next_opens 3308, _own_state 3300,
     _own_law 4500, _owner_saved 2085, _quits_thin 1414, _saved 3465, _saves_on 1172, _stay_lane 4191, _turn_fails 3581, _fails_law 4019, _first_saves 1147, _left_board 1288, _left_law 5202, _ended_law 4979, _enter_runs 7084.
     Not judged with it: lanes_still_end and the files lanes_end_* (they are in work), lanes_main_proof.
+ J5 L.Question.open (lanes_lane), the question before the end of the first lane: MORE IS SAID.
+    old  s == 4 & (x == a & a < 3) & ..
+    new  s == 4 & (x == a & (a == 1 | a == 2)) & ..         as N.Question.now
+    Why  8ea9217cb changed N.Question.now and not this twin. State: s = 4, x = 0, a = 0, At.short 1, mode off. The old text allows it, the end of the first lane leaves these words, and N.Question.now is false behind it.
+    Is it so in the machine? A run asks for pages of the memory (1) or of the arrays (2) alone; only the start asks for control (0).
+    Who makes it IS OPEN: the turn of the first lane (After.open).
+    Other twins of the texts that 8ea9217cb changed: none. Pieces.are, Boards.pages, Heard.pages, Memory.now, Halts.at are used in lanes_lane as N.* and are not written out again; Asks.fit was J4. lanes_still_end gives each part of
+    N.Within.far from L.Open.far, and it holds.
+    Judged with it, 0 refused: lanes_lane 3535, lanes_still_end 3740, lanes_end_host 668 (repaired in the next commit), lanes_own_state 3300, lanes_saved 3465. No other file takes it apart.
