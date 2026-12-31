@@ -3,6 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Code/impl.bend as Cd
 import ../../../Compiler/Flow/impl.bend as Fl
 import ../../../Compiler/Flow/spec.bend as Fs
 import ../label.bend as Lb
@@ -146,11 +147,12 @@ def Code.labels(c: Fl.Code, s: Keys()) -> Keys():
       s
 
 # those that a program can have besides the ones of its blocks: from an input, from numbers,
-# from arrays and from pairs
+# from arrays and from pairs. The last two are the quantities that Code.unpair binds
 def Labels.known() -> List<&2, Name()>:
   [Nt.Name.bool(False{}), Nt.Name.bool(True{}), Pg.Program.name.nil(), Pg.Program.name.con(), Pg.Program.name.unit(),
     Nt.Name.zero(), Nt.Name.succ(), Nt.Name.u32(), Pg.Program.name.wnil(), Pg.Program.name.wcon(),
-    Fl.Name.leaf(), Fl.Name.node(), Nt.Name.tuple(), Nt.Name.lt(), Nt.Name.eq(), Nt.Name.gt()]
+    Fl.Name.leaf(), Fl.Name.node(), Nt.Name.tuple(), Nt.Name.lt(), Nt.Name.eq(), Nt.Name.gt(),
+    Cd.Name.quan(False{}), Cd.Name.quan(True{})]
 
 # Frames
 # ------

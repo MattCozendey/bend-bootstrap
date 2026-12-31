@@ -11,6 +11,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Runtime/proofs/gc_does.bend as Do
+import ../../../../Compiler/Runtime/proofs/gc_more.bend as Mo
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
@@ -255,10 +256,18 @@ def run.done(+b: Nat, +q: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c
   Do.fun.run(Next(b, a, c), q, Nil{}, R.St(m, r, g), fs, Gc.Fn.run(q, Nt.Fn.rt{Wk.Code.finish(b)}, [Nt.Wd.nil{}], R.St(m, r, g), fs), here, {==},
     Inr{(free.test(r, m, g, end, cap.is(a, c, end, g, p), fr), Inl{(first.test(m, r, g, a, c, end, p, la, Nil{}, 0n, e), ([Nt.Wd.nil{}], ({==}, {==})))})})
 
-# FACT: the first call leaves the queue
-def run.first(+b: Nat, +q: Nat, +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +end: Nat, +p: R.Place(a, c, end, g), +la: Gc.Le(40n, a), +fs: R.Funs(), +here: Qr.Found(Next(b, a, c), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +fr: Free(r, end),
+# the function that frees the slot of t, in the memory where First.at has the next one
+def Free.res(+b: Nat, +q: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +fs: R.Funs(), +t: U32, +n: Nat) -> Nt.Res:
+  Gc.Fn.run(q, Nt.Fn.rt{Ss.Code.free(Wk.Code.slots(b))}, [Nt.Wd.num{Nu.Ticket(t)}], R.St(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), r, g), fs)
+
+# it comes to its end with q steps
+def Freed(+b: Nat, +q: Nat, +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +fs: R.Funs(), +t: U32, +n: Nat) -> Data:
+  {Free.res(b, q, m, r, g, fs, t, n) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(Left(xs, m, a, c, t, n), r, g)} : Nt.Res}
+
+# the run up to that function
+def run.chain(+b: Nat, +q: Nat, +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +end: Nat, +p: R.Place(a, c, end, g), +la: Gc.Le(40n, a), +fs: R.Funs(), +here: Qr.Found(Next(b, a, c), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +fr: Free(r, end),
   +t: U32, +n: Nat, +tb: T.Table(xs, m, a, c), +tb1: T.Table(xs, Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), a, c), +w: Nt.Wd, +e: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +ex: {T.At(xs, Nu.Ticket(t)) == Ql.Full(n, w) : T.Slot()}, +lt: {Nat.is_lt(Nu.Ticket(t), T.Len(xs)) == True{} : Bool},
-  +ft: {Nt.Nat.fits(U32.to_nat(t)) == True{} : Bool}, +fn: {Nt.Nat.fits(n) == True{} : Bool}, +steps: Gc.Le(2n+T.Len(xs), q), +z: Nt.Res, h: {Nt.Ins.run(1n+q, Tail(b), Locs(t, n, w), R.St(Left(xs, m, a, c, t, n), r, g), fs) == z : Nt.Res}) -> {Run(b, 1n+q, m, r, g, fs) == z : Nt.Res}:
+  +ft: {Nt.Nat.fits(U32.to_nat(t)) == True{} : Bool}, +fn: {Nt.Nat.fits(n) == True{} : Bool}, +z: Nt.Res, h: {Nt.Ins.run(1n+q, Ss.Slot.free(Wk.Code.slots(b), Rt.L(1n), Tail(b)), [S.Wd.u32(t), Nt.Wd.num{Nu.Ticket(t)}, Nt.Wd.num{1n+n}, w], R.St(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), r, g), fs) == z : Nt.Res}) -> {Run(b, 1n+q, m, r, g, fs) == z : Nt.Res}:
   +i = Nu.Ticket(t)
   +sl = {Ss.Slots{a, c} : Ss.Slots}
   +s = R.St(m, r, g)
@@ -284,7 +293,86 @@ def run.first(+b: Nat, +q: Nat, +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp
             let.go(Ss.Slot.state(sl, Rt.L(1n)), d3, q, l2, s, fs, z, Nt.Wd.num{1n+n}, Qr.state.is(xs, m, r, g, a, c, end, p, l2, Rt.L(1n), i, Ql.Full(n, w), tb, {==}, ex),
               let.go(Ss.Slot.value(sl, Rt.L(1n)), d4, q, l3, s, fs, z, w, R.value.exp(xs, m, r, g, a, c, end, p, l3, Rt.L(1n), i, tb, {==}, n, w, ex),
                 store.go(Rt.A(Wk.First.at()), 0n, After(), d5, q, l4, s, fs, z, Wk.First.at(), Nt.Wd.num{n}, R.St(m1, r, g), {==}, after.exp(n, m, r, g, S.Wd.u32(t), Nt.Wd.num{i}, w, fn), Qr.low.store(m, r, g, a, c, end, p, la, Wk.First.at(), Nt.Wd.num{n}, own),
-                  call.go(Ss.Code.free(Wk.Code.slots(b)), [Rt.L(1n)], Tail(b), q, l4, R.St(m1, r, g), fs, z, [Nt.Wd.num{i}], Nt.Wd.num{0n}, R.St(Left(xs, m, a, c, t, n), r, g), {==}, Fe.free.run(True{}, q, Wk.Code.slots(b), xs, m1, r, g, a, c, end, p, fs, free, trim, i, lt, tb1, steps), h)))))))))
+                  h))))))))
+
+# FACT: the first call leaves the queue
+def run.first(+b: Nat, +q: Nat, +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +end: Nat, +p: R.Place(a, c, end, g), +la: Gc.Le(40n, a), +fs: R.Funs(), +here: Qr.Found(Next(b, a, c), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +fr: Free(r, end),
+  +t: U32, +n: Nat, +tb: T.Table(xs, m, a, c), +tb1: T.Table(xs, Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), a, c), +w: Nt.Wd, +e: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +ex: {T.At(xs, Nu.Ticket(t)) == Ql.Full(n, w) : T.Slot()}, +lt: {Nat.is_lt(Nu.Ticket(t), T.Len(xs)) == True{} : Bool},
+  +ft: {Nt.Nat.fits(U32.to_nat(t)) == True{} : Bool}, +fn: {Nt.Nat.fits(n) == True{} : Bool}, +steps: Freed(b, q, xs, m, r, g, a, c, fs, t, n), +z: Nt.Res, h: {Nt.Ins.run(1n+q, Tail(b), Locs(t, n, w), R.St(Left(xs, m, a, c, t, n), r, g), fs) == z : Nt.Res}) -> {Run(b, 1n+q, m, r, g, fs) == z : Nt.Res}:
+  run.chain(b, q, xs, m, r, g, a, c, end, p, la, fs, here, free, trim, fr, t, n, tb, tb1, w, e, ex, lt, ft, fn, z, call.go(Ss.Code.free(Wk.Code.slots(b)), [Rt.L(1n)], Tail(b), q, [S.Wd.u32(t), Nt.Wd.num{Nu.Ticket(t)}, Nt.Wd.num{1n+n}, w], R.St(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), r, g), fs, z, [Nt.Wd.num{Nu.Ticket(t)}], Nt.Wd.num{0n}, R.St(Left(xs, m, a, c, t, n), r, g), {==}, steps, h))
+
+def code.more(c: Maybe<&2, Nt.Ins>, -f: Nt.Ins -> Nt.Res, -k: Nt.Wd -> Nt.State -> Nt.Res, e: {Nt.Res.code(c, f) == Nt.Res.more{} : Nt.Res}) -> {Nt.Res.code(c, x => Nt.Res.then(f(x), k)) == Nt.Res.more{} : Nt.Res}:
+  match c e:
+    case None{} e1: e1
+    case Some{+x} +e1:
+      %Equal.sym(Nt.Res, f(x), Nt.Res.more{}, e1) : {Nt.Res.then(_, k) == Nt.Res.more{} : Nt.Res}
+      {==}
+
+def call.more(+u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +q: Nat, +ls: T.Mem(), +s: Nt.State, +fs: R.Funs(), +ws: T.Mem(), g1: {Nt.State.exps(s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g2: {Gc.Fn.run(q, Nt.Fn.rt{u}, ws, s, fs) == Nt.Res.more{} : Nt.Res}) -> {Nt.Ins.run(1n+q, Nt.Ins.call{u, es, d}, ls, s, fs) == Nt.Res.more{} : Nt.Res}:
+  Do.words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Nt.Res.then(Nt.Ins.run(q, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs))), Nt.Res.more{}, g1,
+    code.more(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Nt.Ins.run(q, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), g2))
+
+# The same with no step
+# ---------------------
+
+def fun.zero(d: Nt.Fun, +ws: T.Mem(), +s: Nt.State, +fs: R.Funs(), +z: Nt.Res, find: {Nt.Fun.find(fs, Do.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>}, len: {Nat.is_eq(Do.Fun.takes(d), Nv.Wds.length(ws)) == True{} : Bool}, h: {Nt.Ins.run(0n, Do.Fun.body(d), ws, s, fs) == z : Nt.Res}) ->
+  {Gc.Fn.run(0n, Do.Fun.name(d), ws, s, fs) == z : Nt.Res}:
+  match d:
+    case Nt.Fun{+f, +n, +c}:
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : {Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), c => Nt.Ins.run(0n, c, ws, s, fs)) == z : Nt.Res}
+      %Equal.sym(Bool, Nat.is_eq(n, Nv.Wds.length(ws)), True{}, len) : {Nt.Res.code(Nt.Fun.code.if(_, c), c => Nt.Ins.run(0n, c, ws, s, fs)) == z : Nt.Res}
+      h
+
+def let.zero(+e: Nt.Exp, +d: Nt.Ins, +ls: T.Mem(), +s: Nt.State, +fs: R.Funs(), +z: Nt.Res, +w: Nt.Wd, g: {Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, h: {Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s, fs) == z : Nt.Res}) -> {Nt.Ins.run(0n, Nt.Ins.let{e, d}, ls, s, fs) == z : Nt.Res}:
+  Do.word.to(Nt.State.exp(s, e, ls), w, w => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s, fs), z, g, h)
+
+def if.zero(b: Bool, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +d1: Nt.Ins, +d2: Nt.Ins, +ls: T.Mem(), +s: Nt.State, +fs: R.Funs(), +z: Nt.Res, g: {Nt.State.test(s, o, x, y, ls) == Some{b} : Maybe<&2, Bool>}, h: {Nt.Ins.run(0n, Bool.pick(Nt.Ins, b, d1, d2), ls, s, fs) == z : Nt.Res}) ->
+  {Nt.Ins.run(0n, Nt.Ins.if{o, x, y, d1, d2}, ls, s, fs) == z : Nt.Res}:
+  match b:
+    case True{}: Do.if.to(Nt.State.test(s, o, x, y, ls), True{}, u => Nt.Ins.run(0n, d1, ls, s, fs), u => Nt.Ins.run(0n, d2, ls, s, fs), z, g, h)
+    case False{}: Do.if.to(Nt.State.test(s, o, x, y, ls), False{}, u => Nt.Ins.run(0n, d1, ls, s, fs), u => Nt.Ins.run(0n, d2, ls, s, fs), z, g, h)
+
+def store.zero(+x: Nt.Exp, +i: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: T.Mem(), +s: Nt.State, +fs: R.Funs(), +z: Nt.Res, +b: Nat, +w: Nt.Wd, +t: Nt.State, g1: {Nt.Wd.plus(Nt.State.exp(s, x, ls), i) == Some{b} : Maybe<&2, Nat>}, g2: {Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, g3: {Nt.State.store(s, b, w) == Some{t} : Maybe<&2, Nt.State>},
+  h: {Nt.Ins.run(0n, d, ls, t, fs) == z : Nt.Res}) -> {Nt.Ins.run(0n, Nt.Ins.store{x, i, e, d}, ls, s, fs) == z : Nt.Res}:
+  Do.adr.to(Nt.Wd.plus(Nt.State.exp(s, x, ls), i), b, b => Nt.Res.word(Nt.State.exp(s, e, ls), w => Nt.Res.state(Nt.State.store(s, b, w), s2 => Nt.Ins.run(0n, d, ls, s2, fs))), z, g1,
+    Do.word.to(Nt.State.exp(s, e, ls), w, w => Nt.Res.state(Nt.State.store(s, b, w), s2 => Nt.Ins.run(0n, d, ls, s2, fs)), z, g2,
+      Do.state.to(Nt.State.store(s, b, w), t, s2 => Nt.Ins.run(0n, d, ls, s2, fs), z, g3, h)))
+
+def chain.zero(+b: Nat, +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +end: Nat, +p: R.Place(a, c, end, g), +la: Gc.Le(40n, a), +fs: R.Funs(), +here: Qr.Found(Next(b, a, c), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +fr: Free(r, end),
+  +t: U32, +n: Nat, +tb: T.Table(xs, m, a, c), +tb1: T.Table(xs, Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), a, c), +w: Nt.Wd, +e: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +ex: {T.At(xs, Nu.Ticket(t)) == Ql.Full(n, w) : T.Slot()}, +lt: {Nat.is_lt(Nu.Ticket(t), T.Len(xs)) == True{} : Bool},
+  +ft: {Nt.Nat.fits(U32.to_nat(t)) == True{} : Bool}, +fn: {Nt.Nat.fits(n) == True{} : Bool}, +z: Nt.Res, h: {Nt.Ins.run(0n, Ss.Slot.free(Wk.Code.slots(b), Rt.L(1n), Tail(b)), [S.Wd.u32(t), Nt.Wd.num{Nu.Ticket(t)}, Nt.Wd.num{1n+n}, w], R.St(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), r, g), fs) == z : Nt.Res}) -> {Run(b, 0n, m, r, g, fs) == z : Nt.Res}:
+  +i = Nu.Ticket(t)
+  +sl = {Ss.Slots{a, c} : Ss.Slots}
+  +s = R.St(m, r, g)
+  +m1 = {Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}) : T.Mem()}
+  +own = {({==}, ({==}, {==})) : Qr.Own(Wk.First.at())}
+  +l1 = {[S.Wd.u32(t)] : T.Mem()}
+  +l2 = {[S.Wd.u32(t), Nt.Wd.num{i}] : T.Mem()}
+  +l3 = {[S.Wd.u32(t), Nt.Wd.num{i}, Nt.Wd.num{1n+n}] : T.Mem()}
+  +l4 = {[S.Wd.u32(t), Nt.Wd.num{i}, Nt.Wd.num{1n+n}, w] : T.Mem()}
+  +d5 = Ss.Slot.free(Wk.Code.slots(b), Rt.L(1n), Tail(b))
+  +d4 = Ma.Low.put(Wk.First.at(), After(), d5)
+  +d3 = {Nt.Ins.let{Ss.Slot.value(sl, Rt.L(1n)), d4} : Nt.Ins}
+  +d2 = {Nt.Ins.let{Ss.Slot.state(sl, Rt.L(1n)), d3} : Nt.Ins}
+  +d1 = {Nt.Ins.let{Ss.Slot.ticket(Rt.L(0n)), d2} : Nt.Ins}
+  +d0 = {Nt.Ins.let{Rt.Op1(Nt.Op.u32_of_num{}, Rt.Sub(Ma.Low.get(Wk.First.at()), Rt.N(1n))), d1} : Nt.Ins}
+  +y0 = Rt.Go(Wk.Code.finish(b), [Rt.W(Nt.Wd.nil{})])
+  +col = {Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.collect(0n)}, Sl.Exp.locs(0n, 0n, [Nt.Exp.imm{Nt.Wd.num{2n}}, Nt.Exp.imm{Nt.Wd.hdr{0n, Nt.Fn.rt{Wk.Code.next(b)}}}])} : Nt.Ins}
+  fun.zero(Next(b, a, c), Nil{}, s, fs, z, here, {==},
+    if.zero(False{}, Nt.Test.lt{}, Nt.Exp.reg{Nt.Reg.lim()}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{2n}}}, col, Rt.Eq(Ma.Low.get(Wk.First.at()), Rt.N(0n), y0, d0), Nil{}, s, fs, z, free.test(r, m, g, end, cap.is(a, c, end, g, p), fr),
+      if.zero(False{}, Nt.Test.eq{}, Ma.Low.get(Wk.First.at()), Rt.N(0n), y0, d0, Nil{}, s, fs, z, first.test(m, r, g, a, c, end, p, la, Nil{}, 1n+U32.to_nat(t), e),
+        let.zero(Rt.Op1(Nt.Op.u32_of_num{}, Rt.Sub(Ma.Low.get(Wk.First.at()), Rt.N(1n))), d1, Nil{}, s, fs, z, S.Wd.u32(t), name.exp(m, r, g, a, c, end, p, la, Nil{}, t, e, ft),
+          let.zero(Ss.Slot.ticket(Rt.L(0n)), d2, l1, s, fs, z, Nt.Wd.num{i}, Nu.ticket.exp(m, r, g, l1, Rt.L(0n), t, {==}),
+            let.zero(Ss.Slot.state(sl, Rt.L(1n)), d3, l2, s, fs, z, Nt.Wd.num{1n+n}, Qr.state.is(xs, m, r, g, a, c, end, p, l2, Rt.L(1n), i, Ql.Full(n, w), tb, {==}, ex),
+              let.zero(Ss.Slot.value(sl, Rt.L(1n)), d4, l3, s, fs, z, w, R.value.exp(xs, m, r, g, a, c, end, p, l3, Rt.L(1n), i, tb, {==}, n, w, ex),
+                store.zero(Rt.A(Wk.First.at()), 0n, After(), d5, l4, s, fs, z, Wk.First.at(), Nt.Wd.num{n}, R.St(m1, r, g), {==}, after.exp(n, m, r, g, S.Wd.u32(t), Nt.Wd.num{i}, w, fn), Qr.low.store(m, r, g, a, c, end, p, la, Wk.First.at(), Nt.Wd.num{n}, own),
+                  h))))))))
+
+# FACT: or there are too few steps for that function
+def run.few(+b: Nat, +q: Nat, +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +end: Nat, +p: R.Place(a, c, end, g), +la: Gc.Le(40n, a), +fs: R.Funs(), +here: Qr.Found(Next(b, a, c), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, c}), fs), +fr: Free(r, end),
+  +t: U32, +n: Nat, +tb: T.Table(xs, m, a, c), +tb1: T.Table(xs, Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), a, c), +w: Nt.Wd, +e: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +ex: {T.At(xs, Nu.Ticket(t)) == Ql.Full(n, w) : T.Slot()}, +lt: {Nat.is_lt(Nu.Ticket(t), T.Len(xs)) == True{} : Bool},
+  +ft: {Nt.Nat.fits(U32.to_nat(t)) == True{} : Bool}, +fn: {Nt.Nat.fits(n) == True{} : Bool}, +few: {Free.res(b, q, m, r, g, fs, t, n) == Nt.Res.more{} : Nt.Res}) -> {Run(b, 1n+q, m, r, g, fs) == Nt.Res.more{} : Nt.Res}:
+  run.chain(b, q, xs, m, r, g, a, c, end, p, la, fs, here, free, trim, fr, t, n, tb, tb1, w, e, ex, lt, ft, fn, Nt.Res.more{}, call.more(Ss.Code.free(Wk.Code.slots(b)), [Rt.L(1n)], Tail(b), q, [S.Wd.u32(t), Nt.Wd.num{Nu.Ticket(t)}, Nt.Wd.num{1n+n}, w], R.St(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), r, g), fs, [Nt.Wd.num{Nu.Ticket(t)}], {==}, few))
 
 def word.test(+w: Nt.Wd, +t: U32, +n: Nat, +b: Bool, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, h: Nil.test(w, b)) -> {Nt.State.test(R.St(m, r, g), Nt.Test.nil{}, Rt.L(3n), Sl.Exp.any(), Locs(t, n, w)) == Some{b} : Maybe<&2, Bool>}:
   h
@@ -376,33 +464,33 @@ def left.stays(+m: T.Mem(), +xs: T.Slots(), +new: Ts.Spots(), +old: Ts.Spots(), 
 # -----------
 
 # no call is left: the step ends. l: the steps that are left
-def Over(+b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +m: T.Mem(), +l: Nat, +z: Nt.Res) -> Data:
-  Hp.Ex(T.Mem(), n => Hp.Ex(Nat, k => Hp.Ex(H.Seens(), ss => Hp.Ex(T.Slots(), xs => Gc.And({z == Gc.Fn.run(k, Nt.Fn.rt{Wk.Code.finish(b)}, [Nt.Wd.nil{}], R.St(n, r, g), fs) : Nt.Res}, Gc.And(Gc.Le(l, k),
+def Over(+b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +m: T.Mem(), +l: Nat, +top: Nat, +z: Nt.Res) -> Data:
+  Hp.Ex(T.Mem(), n => Hp.Ex(Nat, k => Hp.Ex(H.Seens(), ss => Hp.Ex(T.Slots(), xs => Gc.And({z == Gc.Fn.run(k, Nt.Fn.rt{Wk.Code.finish(b)}, [Nt.Wd.nil{}], R.St(n, r, g), fs) : Nt.Res}, Gc.And(Gc.And(Gc.Le(l, k), Gc.Le(1n+k, top)),
     Gc.And(H.Table(ss, xs, n, new, old, a, Qs.Count()), Gc.And(Qs.Has(got, work, cs, Nil{}, Nil{}, ss, n), Q.Left(m, new, old, n)))))))))
 
 def Busied(+n: T.Mem()) -> T.Mem():
   Nt.Wds.set(n, Wk.Busy.at(), Nt.Wd.num{1n})
 
 # or the call o starts, with the ticket t; those of qs wait
-def Starts(+b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Pa.Offer, +qs: H.Nexts(), +m: T.Mem(), +l: Nat, +z: Nt.Res) -> Data:
-  Hp.Ex(T.Mem(), n => Hp.Ex(Nat, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, st => Hp.Ex(H.Seens(), ss => Hp.Ex(T.Slots(), xs => Gc.And({z == Nt.Ins.run(k, Wk.Ins.start(Rt.L(3n), 5n), Locs(t, st, w), R.St(n, r, g), fs) : Nt.Res}, Gc.And(Gc.Le(l, k),
+def Starts(+b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Pa.Offer, +qs: H.Nexts(), +m: T.Mem(), +l: Nat, +top: Nat, +z: Nt.Res) -> Data:
+  Hp.Ex(T.Mem(), n => Hp.Ex(Nat, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, st => Hp.Ex(H.Seens(), ss => Hp.Ex(T.Slots(), xs => Gc.And({z == Nt.Ins.run(k, Wk.Ins.start(Rt.L(3n), 5n), Locs(t, st, w), R.St(n, r, g), fs) : Nt.Res}, Gc.And(Gc.And(Gc.Le(l, k), Gc.And(Gc.Le(k, top), Gc.Le(1n, k))),
     Gc.And(Hp.Ex(Fl.Val, v => Gc.And(H.Next.made(Some{o}, cs, v), Gc.And({Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}, Ah.Holds(Re.Tree.of(v), n, new, old, w)))),
-      Gc.And(H.Table(ss, xs, Busied(n), new, old, a, Qs.Count()), Gc.And(Qs.Has(got, work, cs, [H.Call{t, o}], qs, ss, Busied(n)), Gc.And({Nt.Mem.get(n, Wk.Ticket.at()) == S.Wd.u32(t) : Nt.Wd}, Q.Left(m, new, old, n)))))))))))))
+      Gc.And(Gc.And(H.Table(ss, xs, n, new, old, a, Qs.Count()), H.Table(ss, xs, Busied(n), new, old, a, Qs.Count())), Gc.And(Qs.Has(got, work, cs, [H.Call{t, o}], qs, ss, Busied(n)), Gc.And({Nt.Mem.get(n, Wk.Ticket.at()) == S.Wd.u32(t) : Nt.Wd}, Q.Left(m, new, old, n)))))))))))))
 
-def Went(qs: H.Nexts(), +b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +m: T.Mem(), +l: Nat, +z: Nt.Res) -> Data:
+def Went(qs: H.Nexts(), +b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +m: T.Mem(), +l: Nat, +top: Nat, +z: Nt.Res) -> Data:
   match qs:
-    case Nil{}: Over(b, a, r, g, new, old, cs, fs, got, work, m, l, z)
-    case Con{H.Next{+t, Some{+o}}, +rest}: Starts(b, a, r, g, new, old, cs, fs, got, work, t, o, rest, m, l, z)
-    case Con{H.Next{_, None{}}, +rest}: Went(rest, b, a, r, g, new, old, cs, fs, got, work, m, l, z)
+    case Nil{}: Over(b, a, r, g, new, old, cs, fs, got, work, m, l, top, z)
+    case Con{H.Next{+t, Some{+o}}, +rest}: Starts(b, a, r, g, new, old, cs, fs, got, work, t, o, rest, m, l, top, z)
+    case Con{H.Next{_, None{}}, +rest}: Went(rest, b, a, r, g, new, old, cs, fs, got, work, m, l, top, z)
 
-def went.move(qs: H.Nexts(), +b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +m: T.Mem(), +m2: T.Mem(), +l: Nat, +z: Nt.Res, +z2: Nt.Res, +e: {z == z2 : Nt.Res}, +kp: Q.Left(m, new, old, m2),
-  h: Went(qs, b, a, r, g, new, old, cs, fs, got, work, m2, l, z2)) -> Went(qs, b, a, r, g, new, old, cs, fs, got, work, m, l, z):
+def went.move(qs: H.Nexts(), +b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +m: T.Mem(), +m2: T.Mem(), +l: Nat, +top: Nat, +z: Nt.Res, +z2: Nt.Res, +e: {z == z2 : Nt.Res}, +kp: Q.Left(m, new, old, m2),
+  h: Went(qs, b, a, r, g, new, old, cs, fs, got, work, m2, l, top, z2)) -> Went(qs, b, a, r, g, new, old, cs, fs, got, work, m, l, top, z):
   match qs h:
     case Nil{} Tuple{+n, Tuple{+k, Tuple{+ss, Tuple{+xs, Tuple{+e1, Tuple{le, Tuple{tb, Tuple{hs, k2}}}}}}}}:
       (n, (k, (ss, (xs, (Equal.trans(Nt.Res, z, z2, Gc.Fn.run(k, Nt.Fn.rt{Wk.Code.finish(b)}, [Nt.Wd.nil{}], R.St(n, r, g), fs), e, e1), (le, (tb, (hs, Sy.left.trans(m, m2, n, new, old, kp, k2)))))))))
     case Con{H.Next{+t, Some{+o}}, +rest} Tuple{+n, Tuple{+k, Tuple{+w, Tuple{+st, Tuple{+ss, Tuple{+xs, Tuple{+e1, Tuple{le, Tuple{hv, Tuple{tb, Tuple{hs, Tuple{et, k2}}}}}}}}}}}}:
       (n, (k, (w, (st, (ss, (xs, (Equal.trans(Nt.Res, z, z2, Nt.Ins.run(k, Wk.Ins.start(Rt.L(3n), 5n), Locs(t, st, w), R.St(n, r, g), fs), e, e1), (le, (hv, (tb, (hs, (et, Sy.left.trans(m, m2, n, new, old, kp, k2)))))))))))))
-    case Con{H.Next{_, None{}}, +rest} h1: went.move(rest, b, a, r, g, new, old, cs, fs, got, work, m, m2, l, z, z2, e, kp, h1)
+    case Con{H.Next{_, None{}}, +rest} h1: went.move(rest, b, a, r, g, new, old, cs, fs, got, work, m, m2, l, top, z, z2, e, kp, h1)
 
 # The first call
 # --------------
@@ -425,7 +513,7 @@ def busy.now(t: U32, +o: Pa.Offer, +m: T.Mem(), +e1: {Nt.Mem.get(m, Wk.Busy.at()
     case U32{_} e: (e1, e)
 
 # FACT: nobody needs it
-def first.skip(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, o}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, o}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, o}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, o}, rest}, 0n, True{}), +v: Fl.Val, +w: Nt.Wd, +ex: {T.At(xs, Nu.Ticket(t)) == Ql.Full(H.Nexts.first(rest), w) : T.Slot()}, +md: H.Next.made(o, cs, v), +gv: {Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}, +hv: Ah.Holds(Re.Tree.of(v), m, new, old, w), +q: Nat, +more: Gc.Le(2n+T.Len(xs), q), +no: {o == None{} : Qf.Item()}) -> {Run(b, 1n+q, m, r, g, fs) == Run(b, q, Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), r, g, fs) : Nt.Res}:
+def first.skip(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, o}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, o}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, o}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, o}, rest}, 0n, True{}), +v: Fl.Val, +w: Nt.Wd, +ex: {T.At(xs, Nu.Ticket(t)) == Ql.Full(H.Nexts.first(rest), w) : T.Slot()}, +md: H.Next.made(o, cs, v), +gv: {Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}, +hv: Ah.Holds(Re.Tree.of(v), m, new, old, w), +q: Nat, +more: Freed(b, q, xs, m, r, g, a, Qs.Count(), fs, t, H.Nexts.first(rest)), +no: {o == None{} : Qf.Item()}) -> {Run(b, 1n+q, m, r, g, fs) == Run(b, q, Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), r, g, fs) : Nt.Res}:
   +n = H.Nexts.first(rest)
   +lr = {room.of(t, o, rest, cs, work, ss, hs) : Gc.Le(1n+U32.to_nat(t), Nu.Room())}
   +lt = {lt.xs(xs, Nu.Ticket(t), n, w, ex) : {Nat.is_lt(Nu.Ticket(t), T.Len(xs)) == True{} : Bool}}
@@ -433,7 +521,7 @@ def first.skip(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Sp
   run.first(b, q, xs, m, r, g, a, Qs.Count(), end, p, la, fs, here, free, trim, fr, t, n, Qs.tb.table(m, ss, xs, new, old, a, tb), Qs.tb.table(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), ss, xs, new, old, a, Qr.low.table(ss, xs, m, new, old, a, Qs.Count(), la, low, Wk.First.at(), Nt.Wd.num{n}, ({==}, ({==}, {==})), tb)), w, hf, ex, lt, Qs.fits.own(t, a, end, g, p, la, lr), first.fits(rest, cs, work, ss, a, end, g, p, la, tail.of(t, o, rest, cs, work, ss, hs)), more, z, tail.skip(b, q, t, n, w, Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), r, g, fs, z, none.nil(v, m, new, old, w, (%no : H.Next.made(_, cs, v); md), hv), {==}))
 
 # FACT: somebody needs it
-def first.start(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Pa.Offer, +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, Some{o}}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, Some{o}}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, Some{o}}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, Some{o}}, rest}, 0n, True{}), +v: Fl.Val, +w: Nt.Wd, +ex: {T.At(xs, Nu.Ticket(t)) == Ql.Full(H.Nexts.first(rest), w) : T.Slot()}, +md: H.Next.made(Some{o}, cs, v), +gv: {Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}, +hv: Ah.Holds(Re.Tree.of(v), m, new, old, w), +q: Nat, +l: Nat, +more: Gc.Le(2n+T.Len(xs), q), +lq: Gc.Le(l, 1n+q)) -> Starts(b, a, r, g, new, old, cs, fs, got, work, t, o, rest, m, l, Run(b, 1n+q, m, r, g, fs)):
+def first.start(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Pa.Offer, +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, Some{o}}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, Some{o}}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, Some{o}}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, Some{o}}, rest}, 0n, True{}), +v: Fl.Val, +w: Nt.Wd, +ex: {T.At(xs, Nu.Ticket(t)) == Ql.Full(H.Nexts.first(rest), w) : T.Slot()}, +md: H.Next.made(Some{o}, cs, v), +gv: {Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}, +hv: Ah.Holds(Re.Tree.of(v), m, new, old, w), +q: Nat, +l: Nat, +top: Nat, +more: Freed(b, q, xs, m, r, g, a, Qs.Count(), fs, t, H.Nexts.first(rest)), +lq: Gc.Le(l, 1n+q), +uq: Gc.Le(1n+q, top)) -> Starts(b, a, r, g, new, old, cs, fs, got, work, t, o, rest, m, l, top, Run(b, 1n+q, m, r, g, fs)):
   +n = H.Nexts.first(rest)
   +i = Nu.Ticket(t)
   +hc = {Qs.tb.len(m, ss, xs, new, old, a, tb) : Gc.Le(T.Len(xs), Qs.Count())}
@@ -455,7 +543,7 @@ def first.start(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.S
   +e36 = {Equal.trans(Nt.Wd, Nt.Mem.get(m4, Wk.First.at()), Nt.Mem.get(m3, Wk.First.at()), Nt.Wd.num{n}, Me.get.other(m3, Wk.Busy.at(), Wk.First.at(), u1, {==}), Equal.trans(Nt.Wd, Nt.Mem.get(m3, Wk.First.at()), Nt.Mem.get(m2, Wk.First.at()), Nt.Wd.num{n}, Me.get.other(m2, Wk.Ticket.at(), Wk.First.at(), ut, {==}), left.first(a, la, xs, m, t, n, lt, hc))) : {Nt.Mem.get(m4, Wk.First.at()) == Nt.Wd.num{n} : Nt.Wd}}
   +e37 = {Equal.trans(Nt.Wd, Nt.Mem.get(m4, Wk.Last.at()), Nt.Mem.get(m3, Wk.Last.at()), Nt.Mem.get(m, Wk.Last.at()), Me.get.other(m3, Wk.Busy.at(), Wk.Last.at(), u1, {==}), Equal.trans(Nt.Wd, Nt.Mem.get(m3, Wk.Last.at()), Nt.Mem.get(m2, Wk.Last.at()), Nt.Mem.get(m, Wk.Last.at()), Me.get.other(m2, Wk.Ticket.at(), Wk.Last.at(), ut, {==}), left.low(a, la, xs, m, t, n, lt, hc, Wk.Last.at(), ({==}, ({==}, {==})), {==}))) : {Nt.Mem.get(m4, Wk.Last.at()) == Nt.Mem.get(m, Wk.Last.at()) : Nt.Wd}}
   (m3, (1n+q, (w, (n, (Ts.Free(True{}, ss, Nu.Ticket(t)), (Fe.Free(True{}, xs, Nu.Ticket(t)), (run.first(b, q, xs, m, r, g, a, Qs.Count(), end, p, la, fs, here, free, trim, fr, t, n, Qs.tb.table(m, ss, xs, new, old, a, tb), Qs.tb.table(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), ss, xs, new, old, a, Qr.low.table(ss, xs, m, new, old, a, Qs.Count(), la, low, Wk.First.at(), Nt.Wd.num{n}, ({==}, ({==}, {==})), tb)), w, hf, ex, lt, Qs.fits.own(t, a, end, g, p, la, lr), first.fits(rest, cs, work, ss, a, end, g, p, la, tail.of(t, Some{o}, rest, cs, work, ss, hs)), more, z, tail.start(b, q, t, n, w, m2, r, g, a, Qs.Count(), end, p, la, fs, next.nil(o, cs, v, m, new, old, w, md, hv))),
-    (lq, ((v, (md, (gv, Ah.keep(Re.Tree.of(v), m, new, old, m3, new, old, kp, w, hv)))), (Qr.low.table(Ts.Free(True{}, ss, Nu.Ticket(t)), Fe.Free(True{}, xs, Nu.Ticket(t)), m3, new, old, a, Qs.Count(), la, low, Wk.Busy.at(), u1, ob, t3),
+    ((lq, (uq, K.le.of_zero(q))), ((v, (md, (gv, Ah.keep(Re.Tree.of(v), m, new, old, m3, new, old, kp, w, hv)))), ((t3, Qr.low.table(Ts.Free(True{}, ss, Nu.Ticket(t)), Fe.Free(True{}, xs, Nu.Ticket(t)), m3, new, old, a, Qs.Count(), la, low, Wk.Busy.at(), u1, ob, t3)),
       ((Ts.got.free(got, cs, True{}, ss, i, ls, hg), (({==}, hd), ((busy.now(t, o, m4, Me.get.same(m3, Wk.Busy.at(), u1), Equal.trans(Nt.Wd, Nt.Mem.get(m4, Wk.Ticket.at()), Nt.Mem.get(m3, Wk.Ticket.at()), ut, Me.get.other(m3, Wk.Busy.at(), Wk.Ticket.at(), u1, {==}), e32)), (e36, Qc.last.keep(rest, m, m4, e37, last.rest(rest, t, Some{o}, m, hl)))),
           (((work.of(t, Some{o}, rest, cs, work, ss, hs), Unit{}), Unit{}), (rest.seen(cs, ss, got, work, t, Some{o}, rest, hd, hs, ls), only.free(ss, t, Some{o}, rest, hn)))))),
         (e32, (kp, Sy.rests.trans(m, m2, m3, K.p2.snd(Ah.Keeps(m, new, old, m2, new, old), Q.Rests(m, m2), left.stays(m, xs, new, old, a, la, low, t, n, hc, lt)), Sy.rests.ticket(m2, ut)))))))))))))))
@@ -485,9 +573,9 @@ def opened(+t: U32, +o: Qf.Item(), +rest: H.Nexts(), +cs: List<&2, Cu.Cut>, +wor
       +i = Nu.Ticket(t)
       open.of(t, o, rest, cs, xs, m, new, old, v, md, slot.open(T.At(xs, i), H.Nexts.first(rest), v, m, new, old, (%e : H.Seen.held(_, T.At(xs, i), m, new, old); Ts.held.at(ss, xs, i, m, new, old, hh))))
 
-def start.of(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Pa.Offer, +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, Some{o}}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, Some{o}}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, Some{o}}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, Some{o}}, rest}, 0n, True{}), +q: Nat, +l: Nat, +more: Gc.Le(2n+T.Len(xs), q), +lq: Gc.Le(l, 1n+q), h: Slot.open(t, Some{o}, rest, cs, xs, m, new, old)) -> Starts(b, a, r, g, new, old, cs, fs, got, work, t, o, rest, m, l, Run(b, 1n+q, m, r, g, fs)):
+def start.of(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Pa.Offer, +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, Some{o}}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, Some{o}}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, Some{o}}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, Some{o}}, rest}, 0n, True{}), +q: Nat, +l: Nat, +top: Nat, +more: Freed(b, q, xs, m, r, g, a, Qs.Count(), fs, t, H.Nexts.first(rest)), +lq: Gc.Le(l, 1n+q), +uq: Gc.Le(1n+q, top), h: Slot.open(t, Some{o}, rest, cs, xs, m, new, old)) -> Starts(b, a, r, g, new, old, cs, fs, got, work, t, o, rest, m, l, top, Run(b, 1n+q, m, r, g, fs)):
   (+v, (+w, (+ex, (+md, (+gv, +hv))))) = h
-  first.start(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, o, rest, hg, hd, hb, hf, hl, hs, hn, v, w, ex, md, gv, hv, q, l, more, lq)
+  first.start(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, o, rest, hg, hd, hb, hf, hl, hs, hn, v, w, ex, md, gv, hv, q, l, top, more, lq, uq)
 
 # what is needed for the next round, after a call that nobody needs
 def Skipped(+b: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +a: Nat, +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +got: Pr.Blocks(), +t: U32, +rest: H.Nexts(), +q: Nat) -> Data:
@@ -495,7 +583,7 @@ def Skipped(+b: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots()
   Gc.And({Run(b, 1n+q, m, r, g, fs) == Run(b, q, m2, r, g, fs) : Nt.Res}, Gc.And(Q.Left(m, new, old, m2), Gc.And({Nt.Mem.get(m2, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, Gc.And({Nt.Mem.get(m2, Wk.First.at()) == Nt.Wd.num{H.Nexts.first(rest)} : Nt.Wd}, Gc.And(H.Last.has(rest, m2),
     Gc.And(H.Table(Ts.Free(True{}, ss, Nu.Ticket(t)), Fe.Free(True{}, xs, Nu.Ticket(t)), m2, new, old, a, Qs.Count()), {Nat.is_lt(Nu.Ticket(t), Ts.Len(ss)) == True{} : Bool}))))))
 
-def skip.of(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, o}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, o}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, o}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, o}, rest}, 0n, True{}), +q: Nat, +more: Gc.Le(2n+T.Len(xs), q), +no: {o == None{} : Qf.Item()}, h: Slot.open(t, o, rest, cs, xs, m, new, old)) -> Skipped(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q):
+def skip.of(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, o}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, o}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, o}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, o}, rest}, 0n, True{}), +q: Nat, +more: Freed(b, q, xs, m, r, g, a, Qs.Count(), fs, t, H.Nexts.first(rest)), +no: {o == None{} : Qf.Item()}, h: Slot.open(t, o, rest, cs, xs, m, new, old)) -> Skipped(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q):
   match h:
     case Tuple{+v, Tuple{+w, Tuple{+ex, Tuple{+md, Tuple{+gv, +hv}}}}}:
       +n = H.Nexts.first(rest)
@@ -535,20 +623,55 @@ def part.ls(+b: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots()
   (_, (_, (_, (_, (_, (_, x)))))) = h
   x
 
+# The slot gets free
+# ------------------
+
+# FACT: with enough steps
+def freed.le(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +q: Nat, +le: Gc.Le(2n+T.Len(xs), q), h: Slot.open(t, o, rest, cs, xs, m, new, old)) -> Freed(b, q, xs, m, r, g, a, Qs.Count(), fs, t, H.Nexts.first(rest)):
+  match h:
+    case Tuple{+v, Tuple{+w, Tuple{+ex, _}}}:
+      +n = H.Nexts.first(rest)
+      Fe.free.run(True{}, q, Wk.Code.slots(b), xs, Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), r, g, a, Qs.Count(), end, p, fs, free, trim, Nu.Ticket(t), lt.xs(xs, Nu.Ticket(t), n, w, ex),
+        Qs.tb.table(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), ss, xs, new, old, a, Qr.low.table(ss, xs, m, new, old, a, Qs.Count(), la, low, Wk.First.at(), Nt.Wd.num{n}, ({==}, ({==}, {==})), tb)), le)
+
+# more steps do not change how a function ends
+def fn.more(+n: Nat, +k: Nat, +f: Nt.Fn, +ws: T.Mem(), +s: Nt.State, +fs: R.Funs()) -> Mo.Same(Gc.Fn.run(n, f, ws, s, fs), Gc.Fn.run(Nat.add(n, k), f, ws, s, fs)):
+  Mo.same.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), c => Nt.Ins.run(n, c, ws, s, fs), c => Nt.Ins.run(Nat.add(n, k), c, ws, s, fs), +c => Mo.more.go(n, c, k, ws, s, fs))
+
+# too few steps, or it does so
+def Frees(+b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +fs: R.Funs(), +m: T.Mem(), +xs: T.Slots(), +t: U32, +rest: H.Nexts(), +q: Nat) -> Data:
+  Gc.Alt(Gc.And({Free.res(b, q, m, r, g, fs, t, H.Nexts.first(rest)) == Nt.Res.more{} : Nt.Res}, Gc.Lt(q, 2n+T.Len(xs))), Freed(b, q, xs, m, r, g, a, Qs.Count(), fs, t, H.Nexts.first(rest)))
+
+def frees.of(+b: Nat, +q: Nat, +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +fs: R.Funs(), +t: U32, +rest: H.Nexts(), +lt: Gc.Lt(q, 2n+T.Len(xs)), +k: Nat, +f: Freed(b, Nat.add(q, k), xs, m, r, g, a, Qs.Count(), fs, t, H.Nexts.first(rest)), h: Mo.Same(Free.res(b, q, m, r, g, fs, t, H.Nexts.first(rest)), Free.res(b, Nat.add(q, k), m, r, g, fs, t, H.Nexts.first(rest)))) -> Frees(b, a, r, g, fs, m, xs, t, rest, q):
+  match h:
+    case Inl{+e}: Inl{(e, lt)}
+    case Inr{+e}: Inr{Equal.trans(Nt.Res, Free.res(b, q, m, r, g, fs, t, H.Nexts.first(rest)), Free.res(b, Nat.add(q, k), m, r, g, fs, t, H.Nexts.first(rest)), Nt.Res.ret{Nt.Wd.num{0n}, R.St(Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), r, g)}, Equal.sym(Nt.Res, Free.res(b, Nat.add(q, k), m, r, g, fs, t, H.Nexts.first(rest)), Free.res(b, q, m, r, g, fs, t, H.Nexts.first(rest)), e), f)}
+
+def freed.if(ok: Bool, +b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +q: Nat, +e: {Nat.is_lt(q, 2n+T.Len(xs)) == ok : Bool}, +h: Slot.open(t, o, rest, cs, xs, m, new, old)) -> Frees(b, a, r, g, fs, m, xs, t, rest, q):
+  match ok e:
+    case False{} +e1: Inr{freed.le(b, a, end, r, g, new, old, cs, fs, la, low, p, free, trim, m, ss, xs, tb, t, o, rest, q, K.lt.not(q, 2n+T.Len(xs), e1), h)}
+    case True{} +e1:
+      +k = {2n+T.Len(xs) : Nat}
+      frees.of(b, q, xs, m, r, g, a, fs, t, rest, e1, k, freed.le(b, a, end, r, g, new, old, cs, fs, la, low, p, free, trim, m, ss, xs, tb, t, o, rest, Nat.add(q, k), L.le.up(q, k), h), fn.more(q, k, Nt.Fn.rt{Ss.Code.free(Wk.Code.slots(b))}, [Nt.Wd.num{Nu.Ticket(t)}], R.St(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{H.Nexts.first(rest)}), r, g), fs))
+
+# FACT: with any number of steps
+def freed(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +q: Nat, +h: Slot.open(t, o, rest, cs, xs, m, new, old)) -> Frees(b, a, r, g, fs, m, xs, t, rest, q):
+  freed.if(Nat.is_lt(q, 2n+T.Len(xs)), b, a, end, r, g, new, old, cs, fs, la, low, p, free, trim, m, ss, xs, tb, t, o, rest, q, {==}, h)
+
 # FACT: next, for a talk whose parts are known
-def next.at(qs: H.Nexts(), q: Nat, +b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(qs), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{H.Nexts.first(qs)} : Nt.Wd}, +hl: H.Last.has(qs, m), +hs: H.Nexts.seen(qs, cs, work, ss), +hn: H.Nexts.only(ss, qs, 0n, True{}), +l: Nat, +fu: Gc.Le(Nat.add(List.length(&2, H.Next, qs), 3n+Nat.add(Qs.Count(), l)), q)) -> Went(qs, b, a, r, g, new, old, cs, fs, got, work, m, l, Run(b, q, m, r, g, fs)):
-  match qs q hd hf hl hs hn fu:
-    case Nil{} 0n _ _ _ _ _ fu1: K.ff(Over(b, a, r, g, new, old, cs, fs, got, work, m, l, Run(b, 0n, m, r, g, fs)), fu1)
-    case Nil{} 1n+(+q1) _ +hf1 _ _ +hn1 +fu1:
-      (m, (q1, (ss, (xs, (run.done(b, q1, m, r, g, a, Qs.Count(), end, p, la, fs, here, fr, hf1), (fuel.end(Qs.Count(), l, q1, fu1), (tb, ((hg, (({==}, {==}), ((hb, (hf1, Unit{})), ((Unit{}, Unit{}), (Unit{}, hn1))))), Sy.left.refl(m, new, old)))))))))
-    case Con{H.Next{+t, Some{+o}}, +rest} 0n _ _ _ _ _ fu1: K.ff(Starts(b, a, r, g, new, old, cs, fs, got, work, t, o, rest, m, l, Run(b, 0n, m, r, g, fs)), fu1)
-    case Con{H.Next{+t, Some{+o}}, +rest} 1n+(+q1) +hd1 +hf1 +hl1 +hs1 +hn1 +fu1:
+def next.at(qs: H.Nexts(), q: Nat, +b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(qs), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{H.Nexts.first(qs)} : Nt.Wd}, +hl: H.Last.has(qs, m), +hs: H.Nexts.seen(qs, cs, work, ss), +hn: H.Nexts.only(ss, qs, 0n, True{}), +l: Nat, +top: Nat, +hu: Gc.Le(q, top), +fu: Gc.Le(Nat.add(List.length(&2, H.Next, qs), 3n+Nat.add(Qs.Count(), l)), q)) -> Went(qs, b, a, r, g, new, old, cs, fs, got, work, m, l, top, Run(b, q, m, r, g, fs)):
+  match qs q hd hf hl hs hn hu fu:
+    case Nil{} 0n _ _ _ _ _ _ fu1: K.ff(Over(b, a, r, g, new, old, cs, fs, got, work, m, l, top, Run(b, 0n, m, r, g, fs)), fu1)
+    case Nil{} 1n+(+q1) _ +hf1 _ _ +hn1 +hu1 +fu1:
+      (m, (q1, (ss, (xs, (run.done(b, q1, m, r, g, a, Qs.Count(), end, p, la, fs, here, fr, hf1), ((fuel.end(Qs.Count(), l, q1, fu1), hu1), (tb, ((hg, (({==}, {==}), ((hb, (hf1, Unit{})), ((Unit{}, Unit{}), (Unit{}, hn1))))), Sy.left.refl(m, new, old)))))))))
+    case Con{H.Next{+t, Some{+o}}, +rest} 0n _ _ _ _ _ _ fu1: K.ff(Starts(b, a, r, g, new, old, cs, fs, got, work, t, o, rest, m, l, top, Run(b, 0n, m, r, g, fs)), fu1)
+    case Con{H.Next{+t, Some{+o}}, +rest} 1n+(+q1) +hd1 +hf1 +hl1 +hs1 +hn1 +hu1 +fu1:
       +hc = {Qs.tb.len(m, ss, xs, new, old, a, tb) : Gc.Le(T.Len(xs), Qs.Count())}
       +y = fuel(List.length(&2, H.Next, rest), Qs.Count(), T.Len(xs), l, q1, hc, fu1)
-      start.of(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, o, rest, hg, hd1, hb, hf1, hl1, hs1, hn1, q1, l, K.p2.fst(Gc.Le(2n+T.Len(xs), q1), Gc.Le(l, 1n+q1), y), K.p2.snd(Gc.Le(2n+T.Len(xs), q1), Gc.Le(l, 1n+q1), y),
+      start.of(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, o, rest, hg, hd1, hb, hf1, hl1, hs1, hn1, q1, l, top, freed.le(b, a, end, r, g, new, old, cs, fs, la, low, p, free, trim, m, ss, xs, tb, t, Some{o}, rest, q1, K.p2.fst(Gc.Le(2n+T.Len(xs), q1), Gc.Le(l, 1n+q1), y), opened(t, Some{o}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1)), K.p2.snd(Gc.Le(2n+T.Len(xs), q1), Gc.Le(l, 1n+q1), y), hu1,
         opened(t, Some{o}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1))
-    case Con{H.Next{+t, None{}}, +rest} 0n _ _ _ _ _ fu1: K.ff(Went(rest, b, a, r, g, new, old, cs, fs, got, work, m, l, Run(b, 0n, m, r, g, fs)), fu1)
-    case Con{H.Next{+t, None{}}, +rest} 1n+(+q1) +hd1 +hf1 +hl1 +hs1 +hn1 +fu1:
+    case Con{H.Next{+t, None{}}, +rest} 0n _ _ _ _ _ _ fu1: K.ff(Went(rest, b, a, r, g, new, old, cs, fs, got, work, m, l, top, Run(b, 0n, m, r, g, fs)), fu1)
+    case Con{H.Next{+t, None{}}, +rest} 1n+(+q1) +hd1 +hf1 +hl1 +hs1 +hn1 +hu1 +fu1:
       +hc = {Qs.tb.len(m, ss, xs, new, old, a, tb) : Gc.Le(T.Len(xs), Qs.Count())}
       +y = fuel(List.length(&2, H.Next, rest), Qs.Count(), T.Len(xs), l, q1, hc, fu1)
       +ns = H.Nexts.names(rest)
@@ -557,8 +680,87 @@ def next.at(qs: H.Nexts(), q: Nat, +b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g:
       +xs2 = {Fe.Free(True{}, xs, Nu.Ticket(t)) : T.Slots()}
       +z1 = Run(b, 1n+q1, m, r, g, fs)
       +z2 = Run(b, q1, m2, r, g, fs)
-      +k = {skip.of(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, None{}, rest, hg, hd1, hb, hf1, hl1, hs1, hn1, q1, K.p2.fst(Gc.Le(2n+T.Len(xs), q1), Gc.Le(l, 1n+q1), y), {==}, opened(t, None{}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1)) : Skipped(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1)}
+      +k = {skip.of(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, None{}, rest, hg, hd1, hb, hf1, hl1, hs1, hn1, q1, freed.le(b, a, end, r, g, new, old, cs, fs, la, low, p, free, trim, m, ss, xs, tb, t, None{}, rest, q1, K.p2.fst(Gc.Le(2n+T.Len(xs), q1), Gc.Le(l, 1n+q1), y), opened(t, None{}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1)), {==}, opened(t, None{}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1)) : Skipped(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1)}
       +ls = {part.ls(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k) : {Nat.is_lt(Nu.Ticket(t), Ts.Len(ss)) == True{} : Bool}}
-      went.move(rest, b, a, r, g, new, old, cs, fs, got, work, m, m2, l, z1, z2, part.eq(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), part.keeps(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k),
+      went.move(rest, b, a, r, g, new, old, cs, fs, got, work, m, m2, l, top, z1, z2, part.eq(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), part.keeps(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k),
         next.at(rest, q1, b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m2, ss2, xs2, part.table(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), got, work, Ts.got.free(got, cs, True{}, ss, Nu.Ticket(t), ls, hg), K.and.r(H.Names.miss(ns, t), H.Names.differ(ns), hd1), part.busy(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), part.first(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), part.last(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k),
-          rest.seen(cs, ss, got, work, t, None{}, rest, hd1, hs1, ls), only.free(ss, t, None{}, rest, hn1), l, fu1))
+          rest.seen(cs, ss, got, work, t, None{}, rest, hd1, hs1, ls), only.free(ss, t, None{}, rest, hn1), l, top, K.le.trans(q1, 1n+q1, top, L.le.up(1n, q1), hu1), fu1))
+
+# with any number of steps: too few, or as before
+def Any(+qs: H.Nexts(), +q: Nat, +b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +m: T.Mem(), +l: Nat, +top: Nat, +z: Nt.Res) -> Data:
+  Gc.Alt(Gc.And({z == Nt.Res.more{} : Nt.Res}, Gc.Lt(q, Nat.add(List.length(&2, H.Next, qs), 3n+Qs.Count()))), Went(qs, b, a, r, g, new, old, cs, fs, got, work, m, l, top, z))
+
+def Other(+b: Nat, +a: Nat, +c: Nat) -> Nt.Ins:
+  +sl = {Ss.Slots{a, c} : Ss.Slots}
+  +d5 = Ss.Slot.free(Wk.Code.slots(b), Rt.L(1n), Tail(b))
+  +d4 = Ma.Low.put(Wk.First.at(), After(), d5)
+  +d3 = {Nt.Ins.let{Ss.Slot.value(sl, Rt.L(1n)), d4} : Nt.Ins}
+  +d2 = {Nt.Ins.let{Ss.Slot.state(sl, Rt.L(1n)), d3} : Nt.Ins}
+  +d1 = {Nt.Ins.let{Ss.Slot.ticket(Rt.L(0n)), d2} : Nt.Ins}
+  Nt.Ins.let{Rt.Op1(Nt.Op.u32_of_num{}, Rt.Sub(Ma.Low.get(Wk.First.at()), Rt.N(1n))), d1}
+
+def More(+b: Nat, +a: Nat, +c: Nat) -> Nt.Ins:
+  Rt.Eq(Ma.Low.get(Wk.First.at()), Rt.N(0n), Rt.Go(Wk.Code.finish(b), [Rt.W(Nt.Wd.nil{})]), Other(b, a, c))
+
+def nil.zero(+b: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +a: Nat, +c: Nat, +end: Nat, +p: R.Place(a, c, end, g), +la: Gc.Le(40n, a), +fs: R.Funs(), +here: Qr.Found(Next(b, a, c), fs), +fr: Free(r, end), +e: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{0n} : Nt.Wd}) -> {Run(b, 0n, m, r, g, fs) == Nt.Res.more{} : Nt.Res}:
+  +y0 = Rt.Go(Wk.Code.finish(b), [Rt.W(Nt.Wd.nil{})])
+  +col = {Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.collect(0n)}, Sl.Exp.locs(0n, 0n, [Nt.Exp.imm{Nt.Wd.num{2n}}, Nt.Exp.imm{Nt.Wd.hdr{0n, Nt.Fn.rt{Wk.Code.next(b)}}}])} : Nt.Ins}
+  +s = R.St(m, r, g)
+  fun.zero(Next(b, a, c), Nil{}, s, fs, Nt.Res.more{}, here, {==},
+    if.zero(False{}, Nt.Test.lt{}, Nt.Exp.reg{Nt.Reg.lim()}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{2n}}}, col, More(b, a, c), Nil{}, s, fs, Nt.Res.more{}, free.test(r, m, g, end, cap.is(a, c, end, g, p), fr),
+      if.zero(True{}, Nt.Test.eq{}, Ma.Low.get(Wk.First.at()), Rt.N(0n), y0, Other(b, a, c), Nil{}, s, fs, Nt.Res.more{}, first.test(m, r, g, a, c, end, p, la, Nil{}, 0n, e), {==})))
+
+# the bound for one round
+def few.up(+n: Nat, +c: Nat, +x: Nat, +q: Nat, +hx: Gc.Le(x, c), +lt: Gc.Lt(q, 2n+x)) -> Gc.Lt(1n+q, 1n+Nat.add(n, 3n+c)):
+  K.le.lt(1n+q, 1n+Nat.add(n, 3n+c), L.lin([n, c, x, q], L.P{L.C{2n}, L.V{3n}}, L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}}, [L.F{L.V{2n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{2n}, L.V{2n}}}], (hx, (K.lt.le(q, 2n+x, lt), Unit{})), {==}))
+
+def few.zero(+n: Nat, +c: Nat) -> Gc.Lt(0n, 1n+Nat.add(n, 3n+c)):
+  {==}
+
+# FACT: too few steps for the slot of the first call
+def first.few(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, o}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, o}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, o}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, o}, rest}, 0n, True{}), +q: Nat, +few: {Free.res(b, q, m, r, g, fs, t, H.Nexts.first(rest)) == Nt.Res.more{} : Nt.Res}, h: Slot.open(t, o, rest, cs, xs, m, new, old)) -> {Run(b, 1n+q, m, r, g, fs) == Nt.Res.more{} : Nt.Res}:
+  match h:
+    case Tuple{+v, Tuple{+w, Tuple{+ex, _}}}:
+      +n = H.Nexts.first(rest)
+      +lr = {room.of(t, o, rest, cs, work, ss, hs) : Gc.Le(1n+U32.to_nat(t), Nu.Room())}
+      run.few(b, q, xs, m, r, g, a, Qs.Count(), end, p, la, fs, here, free, trim, fr, t, n, Qs.tb.table(m, ss, xs, new, old, a, tb), Qs.tb.table(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), ss, xs, new, old, a, Qr.low.table(ss, xs, m, new, old, a, Qs.Count(), la, low, Wk.First.at(), Nt.Wd.num{n}, ({==}, ({==}, {==})), tb)), w, hf, ex, lt.xs(xs, Nu.Ticket(t), n, w, ex), Qs.fits.own(t, a, end, g, p, la, lr), first.fits(rest, cs, work, ss, a, end, g, p, la, tail.of(t, o, rest, cs, work, ss, hs)), few)
+
+def first.zero(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Qf.Item(), +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, o}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, o}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, o}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, o}, rest}, 0n, True{}), h: Slot.open(t, o, rest, cs, xs, m, new, old)) -> {Run(b, 0n, m, r, g, fs) == Nt.Res.more{} : Nt.Res}:
+  match h:
+    case Tuple{+v, Tuple{+w, Tuple{+ex, _}}}:
+      +n = H.Nexts.first(rest)
+      +lr = {room.of(t, o, rest, cs, work, ss, hs) : Gc.Le(1n+U32.to_nat(t), Nu.Room())}
+      chain.zero(b, xs, m, r, g, a, Qs.Count(), end, p, la, fs, here, free, trim, fr, t, n, Qs.tb.table(m, ss, xs, new, old, a, tb), Qs.tb.table(Nt.Wds.set(m, Wk.First.at(), Nt.Wd.num{n}), ss, xs, new, old, a, Qr.low.table(ss, xs, m, new, old, a, Qs.Count(), la, low, Wk.First.at(), Nt.Wd.num{n}, ({==}, ({==}, {==})), tb)), w, hf, ex, lt.xs(xs, Nu.Ticket(t), n, w, ex), Qs.fits.own(t, a, end, g, p, la, lr), first.fits(rest, cs, work, ss, a, end, g, p, la, tail.of(t, o, rest, cs, work, ss, hs)), Nt.Res.more{}, {==})
+
+# a round with a call that somebody needs
+def any.start(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +o: Pa.Offer, +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, Some{o}}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, Some{o}}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, Some{o}}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, Some{o}}, rest}, 0n, True{}), +q: Nat, +l: Nat, +top: Nat, +lq: Gc.Le(l, 1n+q), +uq: Gc.Le(1n+q, top), +op: Slot.open(t, Some{o}, rest, cs, xs, m, new, old), h: Frees(b, a, r, g, fs, m, xs, t, rest, q)) -> Any(Con{H.Next{t, Some{o}}, rest}, 1n+q, b, a, r, g, new, old, cs, fs, got, work, m, l, top, Run(b, 1n+q, m, r, g, fs)):
+  match h:
+    case Inl{Tuple{+f, +lt}}: Inl{(first.few(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, Some{o}, rest, hg, hd, hb, hf, hl, hs, hn, q, f, op), few.up(List.length(&2, H.Next, rest), Qs.Count(), T.Len(xs), q, Qs.tb.len(m, ss, xs, new, old, a, tb), lt))}
+    case Inr{+f}: Inr{start.of(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, o, rest, hg, hd, hb, hf, hl, hs, hn, q, l, top, f, lq, uq, op)}
+
+def any.move(+rest: H.Nexts(), +t: U32, +q: Nat, +b: Nat, +a: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +work: Qf.Works(), +m: T.Mem(), +m2: T.Mem(), +l: Nat, +top: Nat, +z: Nt.Res, +z2: Nt.Res, +e: {z == z2 : Nt.Res}, +kp: Q.Left(m, new, old, m2), h: Any(rest, q, b, a, r, g, new, old, cs, fs, got, work, m2, l, top, z2)) -> Any(Con{H.Next{t, None{}}, rest}, 1n+q, b, a, r, g, new, old, cs, fs, got, work, m, l, top, z):
+  match h:
+    case Inl{Tuple{+e2, +lt}}: Inl{(Equal.trans(Nt.Res, z, z2, Nt.Res.more{}, e, e2), lt)}
+    case Inr{w}: Inr{went.move(rest, b, a, r, g, new, old, cs, fs, got, work, m, m2, l, top, z, z2, e, kp, w)}
+
+# a round with one that nobody needs
+def any.skip(+b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +t: U32, +rest: H.Nexts(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(Con{H.Next{t, None{}}, rest}), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{1n+U32.to_nat(t)} : Nt.Wd}, +hl: H.Last.has(Con{H.Next{t, None{}}, rest}, m), +hs: H.Nexts.seen(Con{H.Next{t, None{}}, rest}, cs, work, ss), +hn: H.Nexts.only(ss, Con{H.Next{t, None{}}, rest}, 0n, True{}), +q: Nat, +l: Nat, +top: Nat, +op: Slot.open(t, None{}, rest, cs, xs, m, new, old), h: Frees(b, a, r, g, fs, m, xs, t, rest, q),
+  next: @+k: Skipped(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q) -> Any(rest, q, b, a, r, g, new, old, cs, fs, got, work, Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), l, top, Run(b, q, Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), r, g, fs))) -> Any(Con{H.Next{t, None{}}, rest}, 1n+q, b, a, r, g, new, old, cs, fs, got, work, m, l, top, Run(b, 1n+q, m, r, g, fs)):
+  match h:
+    case Inl{Tuple{+f, +lt}}: Inl{(first.few(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, None{}, rest, hg, hd, hb, hf, hl, hs, hn, q, f, op), few.up(List.length(&2, H.Next, rest), Qs.Count(), T.Len(xs), q, Qs.tb.len(m, ss, xs, new, old, a, tb), lt))}
+    case Inr{+f}:
+      +k = {skip.of(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, None{}, rest, hg, hd, hb, hf, hl, hs, hn, q, f, {==}, op) : Skipped(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q)}
+      any.move(rest, t, q, b, a, r, g, new, old, cs, fs, got, work, m, Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), l, top, Run(b, 1n+q, m, r, g, fs), Run(b, q, Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), r, g, fs), part.eq(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q, k), part.keeps(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q, k), next(k))
+
+# FACT: the same with any number of steps. l: at least so many are left
+def next.any(qs: H.Nexts(), q: Nat, +b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +la: Gc.Le(40n, a), +low: Ts.Low(new, old, Qs.Top(a)), +p: R.Place(a, Qs.Count(), end, g), +fr: Free(r, end), +here: Qr.Found(Next(b, a, Qs.Count()), fs), +free: Qr.Found(Ss.Fun.free(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +trim: Qr.Found(Ss.Fun.trim(Wk.Code.slots(b), Ss.Slots{a, Qs.Count()}), fs), +m: T.Mem(), +ss: H.Seens(), +xs: T.Slots(), +tb: H.Table(ss, xs, m, new, old, a, Qs.Count()), +got: Pr.Blocks(), +work: Qf.Works(), +hg: H.Got.seen(got, cs, ss), +hd: Qf.Differ(qs), +hb: {Nt.Mem.get(m, Wk.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, +hf: {Nt.Mem.get(m, Wk.First.at()) == Nt.Wd.num{H.Nexts.first(qs)} : Nt.Wd}, +hl: H.Last.has(qs, m), +hs: H.Nexts.seen(qs, cs, work, ss), +hn: H.Nexts.only(ss, qs, 0n, True{}), +l: Nat, +top: Nat, +hu: Gc.Le(q, top), +fu: Gc.Le(l, Nat.sub(q, 1n+List.length(&2, H.Next, qs)))) -> Any(qs, q, b, a, r, g, new, old, cs, fs, got, work, m, l, top, Run(b, q, m, r, g, fs)):
+  match qs q hd hf hl hs hn hu fu:
+    case Nil{} 0n _ +hf1 _ _ _ _ _: Inl{(nil.zero(b, m, r, g, a, Qs.Count(), end, p, la, fs, here, fr, hf1), {==})}
+    case Nil{} 1n+(+q1) _ +hf1 _ _ +hn1 +hu1 +fu1:
+      Inr{(m, (q1, (ss, (xs, (run.done(b, q1, m, r, g, a, Qs.Count(), end, p, la, fs, here, fr, hf1), (((%K.sub.zero(q1) : Gc.Le(l, _); fu1), hu1), (tb, ((hg, (({==}, {==}), ((hb, (hf1, Unit{})), ((Unit{}, Unit{}), (Unit{}, hn1))))), Sy.left.refl(m, new, old)))))))))}
+    case Con{H.Next{+t, Some{+o}}, +rest} 0n +hd1 +hf1 +hl1 +hs1 +hn1 _ _: Inl{(first.zero(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, Some{o}, rest, hg, hd1, hb, hf1, hl1, hs1, hn1, opened(t, Some{o}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1)), {==})}
+    case Con{H.Next{+t, Some{+o}}, +rest} 1n+(+q1) +hd1 +hf1 +hl1 +hs1 +hn1 +hu1 +fu1:
+      any.start(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, o, rest, hg, hd1, hb, hf1, hl1, hs1, hn1, q1, l, top, K.le.trans(l, Nat.sub(1n+q1, 2n+List.length(&2, H.Next, rest)), 1n+q1, fu1, K.sub.le(1n+q1, 2n+List.length(&2, H.Next, rest))), hu1, opened(t, Some{o}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1), freed(b, a, end, r, g, new, old, cs, fs, la, low, p, free, trim, m, ss, xs, tb, t, Some{o}, rest, q1, opened(t, Some{o}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1)))
+    case Con{H.Next{+t, None{}}, +rest} 0n +hd1 +hf1 +hl1 +hs1 +hn1 _ _: Inl{(first.zero(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, None{}, rest, hg, hd1, hb, hf1, hl1, hs1, hn1, opened(t, None{}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1)), {==})}
+    case Con{H.Next{+t, None{}}, +rest} 1n+(+q1) +hd1 +hf1 +hl1 +hs1 +hn1 +hu1 +fu1:
+      any.skip(b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, m, ss, xs, tb, got, work, t, rest, hg, hd1, hb, hf1, hl1, hs1, hn1, q1, l, top, opened(t, None{}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1), freed(b, a, end, r, g, new, old, cs, fs, la, low, p, free, trim, m, ss, xs, tb, t, None{}, rest, q1, opened(t, None{}, rest, cs, work, ss, xs, m, new, old, Qs.tb.held(m, ss, xs, new, old, a, tb), hs1)), +k => next.any(rest, q1, b, a, end, r, g, new, old, cs, fs, la, low, p, fr, here, free, trim, Left(xs, m, a, Qs.Count(), t, H.Nexts.first(rest)), Ts.Free(True{}, ss, Nu.Ticket(t)), Fe.Free(True{}, xs, Nu.Ticket(t)), part.table(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), got, work, Ts.got.free(got, cs, True{}, ss, Nu.Ticket(t), part.ls(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), hg), K.and.r(H.Names.miss(H.Nexts.names(rest), t), H.Names.differ(H.Nexts.names(rest)), hd1), part.busy(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), part.first(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), part.last(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k), rest.seen(cs, ss, got, work, t, None{}, rest, hd1, hs1, part.ls(b, r, g, new, old, a, cs, fs, m, ss, xs, got, t, rest, q1, k)), only.free(ss, t, None{}, rest, hn1), l, top, K.le.trans(q1, 1n+q1, top, L.le.up(1n, q1), hu1), fu1))

@@ -50,7 +50,7 @@ def Is.fun(+gs: Cl.Funs(), +u: Nat, +f: Nt.Fun) -> Data:
 
 # the functions gs of a main with the layout y, whose own ones start at b
 def Funs.end(+x: Ss.Fix, +y: Rt.Layout, +gs: Cl.Funs(), +b: Nat, +pays: Py.Pays) -> Data:
-  Gc.And(Cl.Agree(Us(), Us(), Ss.Fix.fs(x), gs), Gc.And(Is.fun(gs, Sl.Rt.done(), Fun.off(Rt.Fun.done(y))), Gc.And(Is.fun(gs, Rt.Rt.output(), Ma.Fun.output(b, y)),
+  Gc.And(Gc.And(Cl.Agree(Us(), Us(), Ss.Fix.fs(x), gs), Gc.Le(Rt.Rt.start(), b)), Gc.And(Is.fun(gs, Sl.Rt.done(), Fun.off(Rt.Fun.done(y))), Gc.And(Is.fun(gs, Rt.Rt.output(), Ma.Fun.output(b, y)),
     Gc.And(Is.fun(gs, Rt.Rt.turn(), Ma.Fun.turn(pays)), Is.fun(gs, Cd.Code.field.write(Ma.Code.codec(b)), Cd.Fun.field.write(Ma.Code.codec(b)))))))
 
 def Fix.y(x: Ss.Fix) -> Rt.Layout:
@@ -121,7 +121,7 @@ def Rest.opens(s: Sa.Rest, +run: Ro.Run, +p: Sa.Place, +j: T.Bytes(), +p1: Sa.Pl
 def Main.steers(r: Sa.Role, +t: Ro.Talk, +h: Ss.Here) -> Data:
   match r h:
     case Sa.Role{_, _, _, +s, _, _} Ss.Here{+m, +g, +e, +new, +old}:
-      Gc.And(Hp.Ex(Nat, d => Hp.Ex(Nat, o => Gc.And(Gc.And(Sa.Low.at(Ss.Here{m, g, e, new, old}, Ma.Dist.at(), d), Sa.Low.at(Ss.Here{m, g, e, new, old}, Ma.Most.at(), o)), Gc.And(Sa.Small(d), {Nt.Nat.fits(o) == True{} : Bool})))),
+      Gc.And(Hp.Ex(Nat, d => Hp.Ex(Nat, o => Gc.And(Gc.And(Sa.Low.at(Ss.Here{m, g, e, new, old}, Ma.Dist.at(), d), Sa.Low.at(Ss.Here{m, g, e, new, old}, Ma.Most.at(), o)), Gc.And(Sa.Small(d), Gc.Le(o, Ma.Offer.words()))))),
         Hp.Ex(Th.Seens(), ss => Gc.And(Sa.Table.at(s, ss, Ss.Here{m, g, e, new, old}), Th.Main.has(t, Nil{}, ss, m))))
 
 # what Rt.turn gets in the heap h, with the word w of the input. No offer waits
@@ -129,7 +129,7 @@ def Main.opens(r: Sa.Role, +t: Ro.Talk, +s: Sa.Rest, +j: T.Bytes(), +w: Nt.Wd, +
   match r:
     case Sa.Role{+x, +gs, +b, +sl, +cs, +q}:
       Gc.And(Sa.Rest.fine(b, s, Nil{}), Gc.And(Sa.Next.holds(h, Sa.Rest.tree(b, s, Nil{})), Gc.And(Gc.And(Ss.Here.tight(x, h), Ss.Here.all(h, Re.Pair.trees(Re.Tree.of(Fs.Bytes.val(j)), Re.Frames.tree(Nil{})), [w, Ts.Turn.frame()])),
-        Main.steers(Sa.Role{x, gs, b, sl, cs, q}, t, h))))
+        Gc.And(Main.steers(Sa.Role{x, gs, b, sl, cs, q}, t, h), Gc.And(Sa.Low.at(h, Ma.Rest.at(), 0n), Sa.Spans.at(h))))))
 
 # the run e of 1 + n steps: the function that waits is none, and the step ends with no result. Or the first call has n steps
 def Turn.goes(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +n: Nat, +e: Nt.Res) -> Data:
@@ -142,7 +142,7 @@ def Turn.goes(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +n: Nat, +e: 
 # HOW A TURN STARTS: Rt.turn of a main takes one step to the first call, where all of Main.runs is true
 def Turn.is_right() -> Type:
   @+r: Sa.Role -> @+run: Ro.Run -> @+pays: Py.Pays -> Main.fits(r, run, pays) ->
-  @+t: Ro.Talk -> @+s: Sa.Rest -> @+p: Sa.Place -> @+p1: Sa.Place -> @+j: T.Bytes() -> Rest.opens(s, run, p, j, p1) ->
+  @+t: Ro.Talk -> @+s: Sa.Rest -> @+p: Sa.Place -> @+p1: Sa.Place -> @+j: T.Bytes() -> Rest.opens(s, run, p, j, p1) -> Sa.Main.talks(t, p1) ->
   @+w: Nt.Wd -> @+h: Ss.Here -> Main.opens(r, t, s, j, w, h) ->
   @+n: Nat -> Turn.goes(r, run, t, p1, n, Gc.Fn.run(1n+n, Nt.Fn.rt{Rt.Rt.turn()}, [w], Ss.Here.state(h), Role.funs(r)))
 
@@ -153,36 +153,6 @@ def Turn.is_right() -> Type:
 def End.steps(+max: Nat, +v: Fl.Val) -> Nat:
   Nat.add(16n, Nat.add(Ds.Done.steps(max, v), Gc.Steps(max)))
 
+# the message of a request: its n bytes are at the address a
 def Tell.ask(+a: Nat, +n: Nat) -> Ro.Tell:
   Ro.Tell{Nil{}, Nil{}, Ro.Last.ask{Ro.Spot{a, n}}}
-
-# the state after the request: nothing was offered, and the program waits for the response
-def Main.asked(+r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +f: Fl.Val, +h: Ss.Here) -> Ro.Talk -> Type:
-  u => Sigma<Sa.Place, p1 => Sa.Main.rests(r, run, u, p1, Sa.Rest.asked{f}, Nil{}, h)>
-
-# the run e with n steps ends the step of a main at the talk t:
-def End.goes(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +v: Fl.Val, +n: Nat, +e: Nt.Res) -> Type:
-  # n is too small,
-  Either<Ss.Ends.more(End.steps(Role.max(r), v), n, e),
-    # there is no memory, or no result
-    Either<Gc.Alt(Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.memory(), z} : Nt.Res}), Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.none(), z} : Nt.Res})),
-      # it halts with the output of the session,
-      Either<Sigma<Nt.State, z => Sigma<T.Bytes(), out => {e == Nt.Res.ret{Nt.Status.ok(), z} : Nt.Res} & {Nt.State.read(z) == Some{out} : Maybe<&2, T.Bytes()>} &
-          (@+due: Bool -> Ro.End.is_right(Oc.Outcome.halt{Nil{}, out}, run, True{}, due, t))>>,
-        # or it asks, and the bytes at the spot of its message are the next request of the session. a: the address of the first byte
-        Sigma<Ss.Here, h => Sigma<Nat, a => Sigma<Nat, k => Sigma<Fl.Val, f => {e == Nt.Res.ret{Nt.Status.more(), Ss.Here.state(h)} : Nt.Res} &
-          {Nt.State.read(Ss.Here.state(h)) == Some{Ro.Tell.bytes(Tell.ask(a, k))} : Maybe<&2, T.Bytes()>} &
-          (@+g: Nt.Program -> Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, Ro.Last.ask{Ro.Spot{a, k}}, run, True{}, Sa.Cell.at(Ss.Here.state(h), g), t, Main.asked(r, run, p, f, h)))>>>>>>>
-
-# the talk while the program runs: the responses to come, and the requests so far
-def Talk.runs(t: Ro.Talk, p: Sa.Place) -> Data:
-  match t p:
-    case Ro.Talk{_, _, _, _, _, _, +rest, +asked} Sa.Place{_, _, _, _, +us, +before}:
-      Gc.And({rest == us : List<&2, T.Bytes()>}, {asked == before : List<&2, T.Bytes()>})
-
-# HOW A TURN ENDS: from the last call of the program, where it gives v to the empty stack
-def End.is_right() -> Type:
-  @+r: Sa.Role -> @+run: Ro.Run -> @+pays: Py.Pays -> Main.fits(r, run, pays) -> Told(run) ->
-  @+t: Ro.Talk -> @+p: Sa.Place -> Talk.runs(t, p) -> @+c: Sa.Now -> @+v: Fl.Val -> {Sa.Now.on(c, Nil{}) == Ss.Call.done{v} : Ss.Call} ->
-  @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Main.runs(r, run, p, c, Nil{}, t, o, ws, h) ->
-  @+n: Nat -> End.goes(r, run, t, p, v, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Role.funs(r)))

@@ -516,7 +516,7 @@ def alike.of(-x: Fl.Val, -y: Fl.Val, +vs: Fl.Val, +p: Nat, h: Has(Fl.Val.at(vs, 
   (+r, +e) = h
   (r, (e, e))
 
-def alike(a: Fl.Atom, +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +e: Tr(Gb.Atom.is_early(a)), +b: Tr(H.Atom.is_below(a, 1n+Fl.Val.length(vs)))) -> Alike(x, y, vs, a):
+def alike(a: Fl.Atom, +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +e: Tr(H.Atom.is_early(a)), +b: Tr(H.Atom.is_below(a, 1n+Fl.Val.length(vs)))) -> Alike(x, y, vs, a):
   match a:
     case Fl.Atom.imm{+v}:
       (v, ({==}, {==}))
@@ -540,11 +540,11 @@ def alikes.con(+x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +a: Fl.Atom, +as: E.Atoms(),
   (d1, d2) = q1
   (Fl.Val.con{r, q}, (vals.con(Fl.Atom.val(Fl.Val.con{x, vs}, a), Fl.Atom.vals(Fl.Val.con{x, vs}, as), r, q, e1, d1), vals.con(Fl.Atom.val(Fl.Val.con{y, vs}, a), Fl.Atom.vals(Fl.Val.con{y, vs}, as), r, q, e2, d2)))
 
-def alikes(as: E.Atoms(), +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +e: Tr(Gb.Atoms.are_early(as)), +b: Tr(H.Atoms.are_below(as, 1n+Fl.Val.length(vs)))) -> Alikes(x, y, vs, as):
+def alikes(as: E.Atoms(), +x: Fl.Val, +y: Fl.Val, +vs: Fl.Val, +e: Tr(H.Atoms.are_early(as)), +b: Tr(H.Atoms.are_below(as, 1n+Fl.Val.length(vs)))) -> Alikes(x, y, vs, as):
   match as:
     case Nil{}:
       (Fl.Val.nil{}, ({==}, {==}))
     case Con{+a, +rest}:
       +n = {1n+Fl.Val.length(vs) : Nat}
-      alikes.con(x, y, vs, a, rest, alike(a, x, y, vs, K.and.l(Gb.Atom.is_early(a), Gb.Atoms.are_early(rest), e), K.and.l(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b)),
-        alikes(rest, x, y, vs, K.and.r(Gb.Atom.is_early(a), Gb.Atoms.are_early(rest), e), K.and.r(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b)))
+      alikes.con(x, y, vs, a, rest, alike(a, x, y, vs, K.and.l(H.Atom.is_early(a), H.Atoms.are_early(rest), e), K.and.l(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b)),
+        alikes(rest, x, y, vs, K.and.r(H.Atom.is_early(a), H.Atoms.are_early(rest), e), K.and.r(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b)))

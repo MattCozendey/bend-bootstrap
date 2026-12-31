@@ -146,7 +146,7 @@ def late.one(+x: Nat, +end: Nat, +w: Nat, +hx: Sp.Le(x, w)) -> Sp.Le(x, Nat.add(
 def late.twice(+ag: Nat, +x: Nat, +end: Nat, +w: Nat, +hx: Sp.Le(Nat.add(ag, x), w)) -> Sp.Le(x, Nat.add(w, Nat.add(end, end))):
   late.one(x, end, w, K.le.trans(x, Nat.add(ag, x), w, L.le.up(ag, x), hx))
 
-def late.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +again: Sp.Le(Rt.Layout.again(y), U32.to_nat(Sp.Again.most())), +te: Sp.Le(top, end), +ot: Sp.Le(Rt.Layout.old(y), top)) ->
+def late.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ask: Sp.Le(a, U32.to_nat(Ft.Ask.wide())), +again: Sp.Le(Rt.Layout.again(y), U32.to_nat(Sp.Again.most())), +te: Sp.Le(top, end), +ot: Sp.Le(Rt.Layout.old(y), top)) ->
   {Nt.Wds.cons(Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{top}}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{top}, Nt.Wd.adr{Rt.Layout.old(y)})), Nt.Exp.op.run(Nt.Op.add{}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{a}, Nt.Wd.num{a}), Some{Nt.Wd.num{Rt.Layout.again(y)}})),
     Some{Nil{}}) == Some{[Nt.Wd.adr{Late.arg(y, a, top)}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   +old = Rt.Layout.old(y)
@@ -154,7 +154,7 @@ def late.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.m
   +ag = Rt.Layout.again(y)
   +x = Nat.add(ag, Nat.add(a, a))
   +de = K.le.trans(d, top, end, Sl.sub.le(top, old, ot), te)
-  +hx = Ft.wide.twice(ag, a, again, ask)
+  +hx = Ft.wider.twice(ag, a, again, ask)
   +p1 = Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{top}, Nt.Wd.adr{old})
   +p2 = Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{top}}, p1)
   +p3 = Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{a}, Nt.Wd.num{a})
@@ -162,8 +162,8 @@ def late.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.m
   Ps.one(Nt.Exp.op.run(Nt.Op.plus{}, p2, p4), Nt.Wd.adr{Late.arg(y, a, top)}, Sl.both(Nt.Op.plus{}, p2, p4, Nt.Wd.adr{Nat.add(d, top)}, Nt.Wd.num{x}, Some{Nt.Wd.adr{Late.arg(y, a, top)}},
     Mv.with.at(Nt.Op.plus{}, p1, Nt.Wd.adr{top}, Nt.Wd.num{d}, Some{Nt.Wd.adr{Nat.add(d, top)}}, O.span(top, old, ot, Ft.below(d, end, c, de)), O.plus(top, d, Ft.near(Nat.add(d, top), end, c, Mj.low.two(d, top, end, U32.to_nat(Sp.Ask.most()), de, te)))),
     Mv.with(Nt.Op.add{}, p3, Nt.Wd.num{Nat.add(a, a)}, Nt.Wd.num{ag}, Some{Nt.Wd.num{x}},
-      O.add(a, a, Ft.wide(Nat.add(a, a), end, c, late.twice(ag, Nat.add(a, a), end, U32.to_nat(Ft.Wide.most()), hx))), O.add(Nat.add(a, a), ag, Ft.wide(x, end, c, late.one(x, end, U32.to_nat(Ft.Wide.most()), hx)))),
-    O.plus(Nat.add(d, top), x, Ft.wide(Nat.add(x, Nat.add(d, top)), end, c, late.sum(x, d, top, end, U32.to_nat(Ft.Wide.most()), hx, de, te)))))
+      O.add(a, a, Ft.wider(Nat.add(a, a), end, c, late.twice(ag, Nat.add(a, a), end, U32.to_nat(Ft.Wider.most()), hx))), O.add(Nat.add(a, a), ag, Ft.wider(x, end, c, late.one(x, end, U32.to_nat(Ft.Wider.most()), hx)))),
+    O.plus(Nat.add(d, top), x, Ft.wider(Nat.add(x, Nat.add(d, top)), end, c, late.sum(x, d, top, end, U32.to_nat(Ft.Wider.most()), hx, de, te)))))
 
 # The branches
 # ------------
