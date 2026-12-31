@@ -122,8 +122,11 @@ def room.sum(r: Sp.Regs, +b: Nat, +ly: Nat, li: Sp.Le(ly, Hp.Regs.lim(r)), lt: S
     case Sp.Regs{+hp, +lim, _, _, _, _, _, _} +li +lt:
       K.le.trans(Sum(b, hp), 1n+Sum(b, hp), lim, L.le.up(1n, Sum(b, hp)), K.le.trans(1n+Sum(b, hp), ly, lim, lt, li))
 
+def sum.is(+b: Nat, +hp: Nat) -> {Nat.add(Sp.Alloc.words(b), hp) == Sum(b, hp) : Nat}:
+  {==}
+
 def sum.fits(+b: Nat, +hp: Nat, +end: Nat, +cap: Ft.Cap(Sp.Pages.most(), end), +small: Sp.Le(Sp.Alloc.words(b), U32.to_nat(Sp.Ask.most())), +he: Sp.Le(hp, end)) -> {Nt.Nat.fits(Sum(b, hp)) == True{} : Bool}:
-  Ft.near(Sum(b, hp), end, cap, L.lin([Sp.Alloc.words(b), hp, U32.to_nat(Sp.Ask.most()), end], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], (small, (he, Unit{})), {==}))
+  Ft.near(Sum(b, hp), end, cap, (%sum.is(b, hp) : Sp.Le(_, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(end, end))); Ft.near.sum(Sp.Alloc.words(b), hp, U32.to_nat(Sp.Ask.most()), end, small, he)))
 
 def Goal(+q: Nat, +b0: Nat, +y: Rt.Layout, +fs: Cr.Fs(), +b: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng) -> Data:
   Sp.Alt(Sp.And(Sp.Le(1n+Sum(b, Sp.Regs.hp(r)), Rt.Layout.lim(y)), {Alloc(1n+q, b, m, r, g, fs) == Nt.Res.ret{Nt.Wd.adr{Sp.Regs.hp(r)}, Cr.St(m, Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), g)} : Nt.Res}),

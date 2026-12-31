@@ -153,8 +153,7 @@ def keep.lim(r: Gc.Regs, +w: Nt.Wd) -> {Hp.Regs.lim(Hp.Regs.keep(r, w)) == Hp.Re
 def sum.fits(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +n: Nat, +h: Small(n)) -> Fits(Nat.add(n, Gc.Regs.hp(r))):
   +hp = Gc.Regs.hp(r)
   +end = Gc.Regs.end(r)
-  +ask = U32.to_nat(Gc.Ask.most())
-  Ft.near(Nat.add(n, hp), end, Ke.cap.of(y, q, max, r, g, new, old, live), L.lin([n, hp, end, ask], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{2n}}], (h, (Ke.hp.end(y, q, max, r, g, new, old, live), Unit{})), {==}))
+  Ft.near(Nat.add(n, hp), end, Ke.cap.of(y, q, max, r, g, new, old, live), Ft.near.sum(n, hp, U32.to_nat(Gc.Ask.most()), end, h, Ke.hp.end(y, q, max, r, g, new, old, live)))
 
 def left.keep(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +ls: T.Mem(), +d: Nt.Exp, +n: Nat, +w: Nt.Wd, +hd: R.Num(m, Hp.Regs.keep(r, w), g, ls, d, n), +f: Fits(Nat.add(n, Gc.Regs.hp(r)))) ->
   R.Num(m, Hp.Regs.keep(r, w), g, ls, Nt.Exp.if{Nt.Test.lt{}, Rt.Plus(Rt.Reg(Nt.Reg.hp()), d), Rt.Reg(Nt.Reg.lim()), Rt.N(0n), Rt.Span(Rt.Reg(Nt.Reg.lim()), Rt.Plus(Rt.Reg(Nt.Reg.hp()), d))}, Left(Gc.Regs.hp(r), Hp.Regs.lim(r), n)):

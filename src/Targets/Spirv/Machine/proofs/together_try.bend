@@ -19,6 +19,7 @@ import ../../Shader/proofs/env.bend as E
 import ../../Shader/proofs/code.bend as C
 import ../../Shader/proofs/shader.bend as S
 import ./host/settle.bend as Se
+import ./dispatch_tree.bend as Dt
 import ./together.bend as T
 import ./together_goal.bend as G
 import ./together_marks.bend as Ma
@@ -41,8 +42,10 @@ def Code() -> Sh.Code:
 def Small() -> Sh.Shader:
   Sh.Shader{1, Code(), Sh.Exp.k{0}, Sh.Code.end{}, Sh.Code.end{}}
 
+# the module of the shader. decoded says that the decoder gives it for the words: here alone, since below a variable the kernel would write
+# all of the decoding out, again for each fact
 def Module() -> Sx.Module:
-  Maybe.default(&2, Sx.Module, De.Module.decode(Sh.Dispatch.words(Small()), [1852399981, 0]), Tt.Shader.module(0n, Small()))
+  Dt.Module(List.length(&2, U32, Sh.Dispatch.words(Small())), 1, Code(), Sh.Exp.k{0}, Sh.Code.end{}, Sh.Code.end{}, [0, 1], 23)
 
 def Groups() -> Sx.Three:
   Sx.Three{4, 1, 1}
@@ -70,7 +73,7 @@ def Lane(+n: U32) -> Ln.Lane:
   Sa.Start(Fix(n, Mm.Buffers{Tr.Tree.none{}}), 1n, 1, Code(), Label(), 20, 18, Wide(), First(), Input(n), Nat.add(20n, 20n))
 
 def Lanes() -> Od.Lanes():
-  [Lane(0), Lane(1), Lane(2), Lane(3)]
+  [Lane(Gr.U(0n)), Lane(Gr.U(1n)), Lane(Gr.U(2n)), Lane(Gr.U(3n))]
 
 # control with 8 words, and the others with none
 def Start() -> Mm.Buffers:
@@ -78,7 +81,7 @@ def Start() -> Mm.Buffers:
     2, Mm.Buffer{0, Tr.Tree.none{}, Tr.Tree.none{}}), 3, Mm.Buffer{0, Tr.Tree.none{}, Tr.Tree.none{}})}
 
 # the module is the one that the decoder gives
-def decoded() -> {Maybe.is_some(&2, Sx.Module, De.Module.decode(Sh.Dispatch.words(Small()), [1852399981, 0])) == True{} : Bool}:
+def decoded() -> {De.Module.decode(Sh.Dispatch.words(Small()), [1852399981, 0]) == Some{Module()} : Maybe<&2, Sx.Module>}:
   {==}
 
 # these are the lanes that the model starts
@@ -122,18 +125,15 @@ def alone(+n: U32) -> G.Alone(Small(), Begin(), 0n, Ds.Code.of(Module()), Bound(
   u => z => x => h => Wt.plain(Bound(), Ds.Code.of(Module()), Lw.Who(n), T.Touched(Small(), Begin(), 0n, n, Mm.Buffers.settle(u)), T.St.buffers(x), Lane(n), Mm.Buffers.settle(u),
     lane(n, u, T.St.buffers(x), x, z, h, end.same(x)))
 
-# what the lane n leaves
-def Left(n: U32) -> Mm.Buffers:
-  Lw.Alone.gives(T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), Mm.Buffers.settle(Start()))
-
-def stands(+n: U32, +ws: List<&2, U32>, +h: {T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())) == Some{Me.St{ws, Left(n)}} : Maybe<&2, Me.St>}) ->
+# what the lane n leaves is written out here, as in Lw.Stands: a name for it would make the kernel run the dispatch to see that the two are the same
+def stands(+n: U32, +ws: List<&2, U32>, +h: {T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())) == Some{Me.St{ws, Lw.Alone.gives(T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), Mm.Buffers.settle(Start()))}} : Maybe<&2, Me.St>}) ->
   Lw.Stands(Small(), Begin(), 0n, Ds.Code.of(Module()), Bound(), n, Lane(n), Mm.Buffers.settle(Start())):
-  (Equal.cong(Maybe<&2, Me.St>, Bool, x => Maybe.is_some(&2, Me.St, x), T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), Some{Me.St{ws, Left(n)}}, h),
-    lane(n, Start(), Left(n), Me.St{ws, Left(n)}, Equal.sym(Tr.Tree<U32>, Ma.Sizes(Start()), Ma.Sizes(Mm.Buffers.settle(Start())), {==}), h, {==}))
+  (Equal.cong(Maybe<&2, Me.St>, Bool, x => Maybe.is_some(&2, Me.St, x), T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), Some{Me.St{ws, Lw.Alone.gives(T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), Mm.Buffers.settle(Start()))}}, h),
+    lane(n, Start(), Lw.Alone.gives(T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), Mm.Buffers.settle(Start())), Me.St{ws, Lw.Alone.gives(T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), Mm.Buffers.settle(Start()))}, Equal.sym(Tr.Tree<U32>, Ma.Sizes(Start()), Ma.Sizes(Mm.Buffers.settle(Start())), {==}), h, {==}))
 
 # LAW: this dispatch does what the four lanes do one after the other, in each order
 def holds(+order: List<&2, Nat>) -> G.Goal(Small(), Begin(), 0n, Ds.Code.of(Module()), Bound(), 4n, Lanes(), Start(), order):
   Lw.any_order(Small(), Begin(), 0n, Ds.Code.of(Module()), Bound(), 4n, Lanes(), Start(), order,
-    (stands(0, [0, 4, 8], {==}), (stands(1, [1, 4, 8], {==}), (stands(2, [2, 4, 8], {==}), (stands(3, [3, 4, 8], {==}), Unit{})))),
-    (alone(0), (alone(1), (alone(2), (alone(3), Unit{})))),
+    (stands(Gr.U(0n), [0, 4, 8], {==}), (stands(Gr.U(1n), [1, 4, 8], {==}), (stands(Gr.U(2n), [2, 4, 8], {==}), (stands(Gr.U(3n), [3, 4, 8], {==}), Unit{})))),
+    (alone(Gr.U(0n)), (alone(Gr.U(1n)), (alone(Gr.U(2n)), (alone(Gr.U(3n)), Unit{})))),
     (((({==}, Unit{}), Unit{}), (((({==}, Unit{}), Unit{})), (((({==}, Unit{}), Unit{})), Unit{}))), (((({==}, Unit{}), Unit{}), (((({==}, Unit{}), Unit{})), Unit{})), (((({==}, Unit{}), Unit{}), Unit{}), (Unit{}, Unit{})))))

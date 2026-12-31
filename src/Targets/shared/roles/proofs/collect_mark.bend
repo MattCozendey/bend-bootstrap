@@ -115,8 +115,11 @@ def left.run(-x: Maybe<&2, Nt.Wd>, +far: Nat, +lim: Nat, e: {x == Some{Nt.Wd.adr
     {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, _, Some{Nt.Wd.adr{lim}}), Some{Nt.Wd.num{0n}}, Nt.Exp.op.run(Nt.Op.span{}, _, Some{Nt.Wd.adr{lim}})) == Some{Nt.Wd.num{Bool.pick(Nat, Nat.is_lt(far, lim), 0n, Nat.sub(far, lim))}} : Maybe<&2, Nt.Wd>}
   left.if(Nat.is_lt(far, lim), far, lim, {==}, f)
 
+def far.is(+d: Nat, +hp: Nat) -> {Nat.add(d, hp) == Far(d, hp) : Nat}:
+  {==}
+
 def far.fits(+d: Nat, +hp: Nat, +end: Nat, +cap: Ft.Cap(Sp.Pages.most(), end), +small: Sp.Le(d, U32.to_nat(Sp.Ask.most())), +he: Sp.Le(hp, end)) -> {Nt.Nat.fits(Far(d, hp)) == True{} : Bool}:
-  Ft.near(Far(d, hp), end, cap, L.lin([d, hp, U32.to_nat(Sp.Ask.most()), end], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], (small, (he, Unit{})), {==}))
+  Ft.near(Far(d, hp), end, cap, (%far.is(d, hp) : Sp.Le(_, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(end, end))); Ft.near.sum(d, hp, U32.to_nat(Sp.Ask.most()), end, small, he)))
 
 # FACT: the mark is set, and the word Carry.at has what is left
 def mark.set(+q: Nat, +ls: Ws(), +m: Ws(), +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: Cr.Fs(), +res: Nt.Res, +c: Nt.Ins, +d: Nat, +ends: Cr.Ends(g, end), +l32: Sp.Le(32n, end),

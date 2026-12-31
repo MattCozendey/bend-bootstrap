@@ -122,9 +122,9 @@ def role(-h: Pp9.Heap(), +l: L.Link, w: L.Who, +d: I.Items(), +g: I.Ranks(), +z:
 # -----------------
 
 def Fit(-b: Bs(), +n: U32, -size: Nat) -> Data:
-  Sz9.Le(Ro.size(Maybe.default(&2, T.Bytes(), Tr.Tree.get(~T.Bytes(), b, n), Nil{})), size)
+  {Ro.size(Maybe.default(&2, T.Bytes(), Tr.Tree.get(~T.Bytes(), b, n), Nil{})) == size : Nat}
 
-# the body is there, and is not too long
+# the body is there, with its size
 def There(-b: Bs(), y: L.Body) -> Data:
   match y:
     case L.Body{+n, size}:
@@ -149,7 +149,7 @@ def few.is(m: Maybe<&2, T.Bytes()>, -k: Maybe<&2, T.Bytes()>, h: Tc.Few(T.Bytes(
 def there.eq(+b: Bs(), +c: Bs(), y: L.Body, e: @+n: U32 -> So(L.Dict.has(~T.Bytes(), b, n)) -> {Tr.Tree.get(~T.Bytes(), c, n) == Tr.Tree.get(~T.Bytes(), b, n) : Maybe<&2, T.Bytes()>}, h: There(b, y)) -> There(c, y):
   match y h:
     case L.Body{+n, +size} Tuple{+a, f}:
-      %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), c, n), Tr.Tree.get(~T.Bytes(), b, n), e(n)(a)) : K.P2(So(Maybe.is_some(&2, T.Bytes(), _)), Sz9.Le(Ro.size(Maybe.default(&2, T.Bytes(), _, Nil{})), size))
+      %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), c, n), Tr.Tree.get(~T.Bytes(), b, n), e(n)(a)) : K.P2(So(Maybe.is_some(&2, T.Bytes(), _)), {Ro.size(Maybe.default(&2, T.Bytes(), _, Nil{})) == size : Nat})
       Tuple{a, f}
 
 def pick.keep(c: Bool, +n: U32, +j: U32, +b: Bs(), -x: T.Bytes(), +e: {U32.is_eq(n, j) == c : Bool}, no: Su9.Fa(L.Dict.has(~T.Bytes(), b, n)), yes: So(L.Dict.has(~T.Bytes(), b, j))) -> {Tb.pick(T.Bytes(), c, Some{x}, Tr.Tree.get(~T.Bytes(), b, j)) == Tr.Tree.get(~T.Bytes(), b, j) : Maybe<&2, T.Bytes()>}:
@@ -232,10 +232,10 @@ def more.at(m: Maybe<&2, Say()>, +names: L.Supply, +b: Bs(), +nm: L.Supply, +c: 
     case None{} _ _:
       {==}
     case Some{Ro.Say.begin{L.Body{+n, +size}}} yes h:
-      %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), c, n), Tr.Tree.get(~T.Bytes(), b, n), e(n)(yes(n)({==}))) : Sz9.Le(Ro.size(Maybe.default(&2, T.Bytes(), _, Nil{})), size)
+      %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), c, n), Tr.Tree.get(~T.Bytes(), b, n), e(n)(yes(n)({==}))) : {Ro.size(Maybe.default(&2, T.Bytes(), _, Nil{})) == size : Nat}
       h
     case Some{Ro.Say.response{L.Body{+n, +size}}} yes h:
-      %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), c, n), Tr.Tree.get(~T.Bytes(), b, n), e(n)(yes(n)({==}))) : Sz9.Le(Ro.size(Maybe.default(&2, T.Bytes(), _, Nil{})), size)
+      %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), c, n), Tr.Tree.get(~T.Bytes(), b, n), e(n)(yes(n)({==}))) : {Ro.size(Maybe.default(&2, T.Bytes(), _, Nil{})) == size : Nat}
       h
     case Some{Ro.Say.submit{_, _}} _ h:
       h
@@ -295,8 +295,8 @@ def held.add(+names: L.Supply, +b: Bs(), +x: T.Bytes(), +rev: List<&2, Say()>, n
       Tuple{Su9.take(~T.Bytes(), names, b, x, f, Su9.not_full(~T.Bytes(), names, b, f, no)), alls.add(rev, b, L.Supply.next(names), x, Su9.next(~T.Bytes(), names, b, f), a)}
 
 def there.new(+b: Bs(), +n: U32, +x: T.Bytes()) -> There(Tr.Tree.add(~T.Bytes(), b, n, x), L.Body{n, Ro.size(x)}):
-  %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), Tr.Tree.add(~T.Bytes(), b, n, x), n), Some{x}, Tp.get.same(~T.Bytes(), b, n, x)) : K.P2(So(Maybe.is_some(&2, T.Bytes(), _)), Sz9.Le(Ro.size(Maybe.default(&2, T.Bytes(), _, Nil{})), Ro.size(x)))
-  Tuple{{==}, K.le.refl(Ro.size(x))}
+  %Equal.sym(Maybe<&2, T.Bytes()>, Tr.Tree.get(~T.Bytes(), Tr.Tree.add(~T.Bytes(), b, n, x), n), Some{x}, Tp.get.same(~T.Bytes(), b, n, x)) : K.P2(So(Maybe.is_some(&2, T.Bytes(), _)), {Ro.size(Maybe.default(&2, T.Bytes(), _, Nil{})) == Ro.size(x) : Nat})
+  Tuple{{==}, {==}}
 
 def SlicesIn(x: Ne.Slices<T.Bytes()>, rev: List<&2, Say()>) -> Data:
   match x:
@@ -418,7 +418,7 @@ def says(ss: List<&2, Say()>, +l: L.Link, -b: Bs(), a: Alls(b, ss), h: Spoken(b,
       +u = {L.Side.user(L.Link.side(l, L.Who.one{})) : Maybe<&2, Say()>}
       says(rest, m, b, y, (%Equal.sym(Maybe<&2, Say()>, L.Side.user(L.Link.side(m, L.Who.one{})), As9.heard(s, u), Equal.cong(As9.Has, Maybe<&2, Say()>, z => Has.user(z), As9.its(m), As9.Has{I.asked(l), As9.heard(s, u)}, As9.say(s, l))) : Spoken(b, _); heard(s, u, b, x, h)))
 
-def there.fits(-names: L.Supply, -b: Bs(), y: L.Body, h: There(b, y)) -> Sz9.Body.fits(Ne.Heap{names, b}, y):
+def there.fits(-names: L.Supply, -b: Bs(), y: L.Body, h: There(b, y)) -> Sz9.Body.exact(Ne.Heap{names, b}, y):
   match y h:
     case L.Body{_, _} Tuple{_, f}:
       f

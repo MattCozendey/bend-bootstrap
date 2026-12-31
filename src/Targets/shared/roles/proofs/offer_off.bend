@@ -209,6 +209,14 @@ def few.le(+p: Py.Pays, +d: Nat, +least: Gc.Le(Py.Pays.least(p), Ma.Offer.words(
 def Dist(+p: Py.Pays, +m: T.Mem(), +d: Nat) -> Data:
   Gc.And({Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, Gc.Le(d, Far()))
 
+# the bound is itself, by its name and by its number
+def far.is() -> {Far() == U32.to_nat(Gc.Ask.most()) : Nat}:
+  {==}
+
+def far.le() -> Gc.Le(Far(), U32.to_nat(Gc.Ask.most())):
+  %far.is() : Gc.Le(Far(), _)
+  K.le.refl(Far())
+
 # the numbers of the target
 def Fine(+p: Py.Pays) -> Data:
   Gc.And(Gc.Le(Nat.add(Py.Pays.most(p), Py.Pays.most(p)), Far()), Gc.Le(Py.Pays.least(p), Ma.Offer.words()))
@@ -216,6 +224,10 @@ def Fine(+p: Py.Pays) -> Data:
 # no distance is too far from hp, and the least offer has room
 def Sums(+p: Py.Pays, +hp: Nat) -> Data:
   Gc.And({Nt.Nat.fits(Nat.add(Far(), hp)) == True{} : Bool}, Fine(p))
+
+def sums.at(+p: Py.Pays, +x: Nat, +y: Nat, e: {x == y : Nat}, h: Sums(p, x)) -> Sums(p, y):
+  %e : Sums(p, _)
+  h
 
 def Mem(+p: Py.Pays, +m: T.Mem(), +r: Gc.Regs, +d: Nat) -> T.Mem():
   +e = Next(p, d)

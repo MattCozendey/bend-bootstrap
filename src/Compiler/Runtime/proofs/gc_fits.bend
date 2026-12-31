@@ -91,6 +91,18 @@ def near.test() -> {Near.test(Sp.Ask.most(), 536870912) == True{} : Bool}:
 def near(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, n, cap, most.twice(), most.fits(), near.test(), c, h)
 
+# such a sum, with a variable for the bound ask: with the number itself the kernel counts to it
+def near.sum(+a: Nat, +b: Nat, +ask: Nat, +cap: Nat, x: Sp.Le(a, ask), y: Sp.Le(b, cap)) -> Sp.Le(Nat.add(a, b), Nat.add(ask, Nat.add(cap, cap))):
+  L.lin([a, b, ask, cap], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], (x, (y, Unit{})), {==})
+
+def ask.is() -> {1073741824 == Sp.Ask.most() : U32}:
+  {==}
+
+# the bound by its number, and by its name
+def ask.le(+n: Nat, h: Sp.Le(n, U32.to_nat(1073741824))) -> Sp.Le(n, U32.to_nat(Sp.Ask.most())):
+  %ask.is() : Sp.Le(n, U32.to_nat(_))
+  h
+
 # a bound for lemmas on the room that a collection makes: a function asks for at most Sp.Ask.most, and some code of a target adds a few words
 # to it (roles/worker.bend: Collect.room). The laws do not name it
 def Ask.wide() -> U32:
