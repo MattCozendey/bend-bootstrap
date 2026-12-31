@@ -343,7 +343,7 @@ def gives() -> All.of([Sh.Parked(), Other(Sh.Call.g(Fl.Val.opq{}))], Nil{}):
 
 # this is the value of the offer, and the lane 1 is free
 def said() -> All.of([Sh.Parked()], [T.Said{1n, Sh.Off(), Sh.Seven()}]) & J.Lane.none([Sh.Parked()], 1n):
-  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.said{1n, Sh.Off(), Nil{}, 1n, Sh.Seven(), Nil{}}, [Sh.Parked()], Nil{}, Nil{}, Ck(), right(), gives(), {==})
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.said{1n, Sh.Off(), Nil{}, 1n, Sh.Seven(), Nil{}}, [Sh.Parked()], Nil{}, Nil{}, Ck(), right(), gives(), (2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))))
 
 def gets.of(h: All.of([Sh.Parked()], [T.Said{1n, Sh.Off(), Sh.Seven()}]) & J.Lane.none([Sh.Parked()], 1n)) -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.g(Sh.Five())}, Nil{}}], Nil{}) & J.Ids.none(Nil{}, 1n):
   (m, _) = h
