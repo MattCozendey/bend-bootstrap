@@ -419,3 +419,54 @@ def mid.of(+p: Nat, +vs0: Vs(), +cs0: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.S
         Act.quiet.to(63n, N.Turn{g, fx, s, rn, e, Bn.Pow(k)}, g, e, 1n, zs, Md2.lanes(63n, N.Prog.nums(g), bs, zs, d1, d2, d3, tw, e, {==}, sl, th, qu)), board.new(b, tw, e, zs, u2, uw, brd),
         Cl.firsts.old(b, tw, r, us, ds, vl, k, w, c, zs, e, w0, h, firsts.carry(b, tw, bs, ds, e, w0, ca, fo)), Md2.boards(w0, bs, zs, d1, d2, d3, tw, Me.Bit(b), e, w64, sl, th, ob, bq), fn,
         Md2.banks(bs, zs, tw, k, rn, sm, sz, hk, p1, sl, turned(True{}, tw, bs, ds, zs, 48n, {==}, ca, t48), classes(tw, k, bs, ds, zs, ca, cl), bk)), fz))))
+
+# From the end of the turns
+# -------------------------
+
+def size.zero(+bs: Mm.Buffers, +cs: Mm.Buffers, a: Same(bs, cs)) -> {W.Size(cs, 0) == W.Size(bs, 0) : Maybe<&2, U32>}:
+  match a:
+    case Tuple{Tuple{+s0, _}, _}:
+      s0
+
+def three.on(+p: Nat, +vs0: Vs(), +cs0: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w0: Nat, +n: Nat, +size: U32, +kk: Nat, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +us: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +sh: U32, +w1: Mm.Buffers, +bs: Mm.Buffers, +xv: Vs(),
+  +fin: {Bs.Finish(p, vs0, cs0) == Some{Me.St{xv, zs}} : Mst()}, +fz: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), zs), +hk: Gc.Le(k, 6n), +p1: Li.Le(1n, Bn.Pow(k)), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, +sm: Sw.Small(N.Prog.two(g)), +fs: Bw.Fits(Sl.Slice.size(N.Prog.two(g))), +sz: {W.Size(zs, 0) == W.Size(bs, 0) : Maybe<&2, U32>}, +sl: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, zs),
+  +vw: S.View.of(ds, 0n, N.Prog.two(g), w1), +h: En.Whole(N.Prog.two(g), b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs), +ca: Hl.Carried(Hl.Asked.links(), N.Prog.two(g), bs, ds), +cm: B.Calm.mode(md), +hm: S.Link.is(ds, N.Prog.two(g), G.At.mode(), md), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +hw: S.Control.is(w1, 0, q), +as: B.Asks.open(N.Prog.two(g), w1, q), +cz: B.Count.zero(w1),
+  +be: Before(g, b, e, w0, k, bs), +fi: Hl.Fin(N.Prog.two(g), b, e, q, sh, k, pc, fp, alt, spp, acc, ds, zs), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, S.Cpu{pc, fp, alt, spp, acc}, w1), mm: K.P2(M.Whole(zs, 1), K.P2(M.Whole(zs, 2), {Me.Read(zs, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Maybe<&2, U32>})),
+  th: Sigma<&2, &2, Mm.Buffer, d1 => Sigma<&2, &2, Mm.Buffer, d2 => Sigma<&2, &2, Mm.Buffer, d3 => Md2.Three(zs, d1, d2, d3)>>>, uw: Sigma<&2, &2, Mm.Buffers, u => S.View.of(zs, 0n, N.Prog.two(g), u)>) -> Out(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, Bn.Pow(k), w0, n, size, kk):
+  match mm th uw:
+    case Tuple{+m1, _} Tuple{+d1, Tuple{+d2, Tuple{+d3, +tt}}} Tuple{+u2, +ww}:
+      mid.of(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, q, md, tn, lf, k, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, sh, w1, u2, bs, xv, d1, d2, d3, fin, fz, hk, p1, f30, sm, fs, sz, sl, tt, vw, ww, h, ca, cm, hm, nsh, hw, as, cz, m1, be, fi, road)
+
+def ended.same(+two: Nat, +b: Bool, +md: U32, +tn: U32, +lf: U32, +k: Nat, +us: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +xv: Vs(), +run: {T.Code(G.Group.end(), 0, us, ds) == Some{Me.St{xv, zs}} : Mst()}, +h: En.Whole(two, b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> Same(ds, zs):
+  +vl = {Of.Vals{md, tn, lf, 0, 0} : Of.Vals}
+  end.same.of(two, us, ds, xv, zs, run, En.quiet(two, b, r, us, ds, vl, k, w, c, zs, 2n, {==}, two.nots(b, r, two), two.may(b, two), h), En.buffer(two, b, r, us, ds, vl, k, w, c, zs, 3, {==}, {==}, {==}, {==}, h))
+
+def ended.go(+p: Nat, +vs0: Vs(), +cs0: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w0: Nat, +n: Nat, +size: U32, +kk: Nat, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +us: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +sh: U32, +w1: Mm.Buffers, +bs: Mm.Buffers, +xv: Vs(),
+  +fin: {Bs.Finish(p, vs0, cs0) == Some{Me.St{xv, zs}} : Mst()}, +sd: Same(ds, zs), +sa: Same(bs, ds), +fd: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), ds), +hk: Gc.Le(k, 6n), +p1: Li.Le(1n, Bn.Pow(k)), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, +sm: Sw.Small(N.Prog.two(g)), +fs: Bw.Fits(Sl.Slice.size(N.Prog.two(g))), +sl: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, zs),
+  +vw: S.View.of(ds, 0n, N.Prog.two(g), w1), +h: En.Whole(N.Prog.two(g), b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs), +ca: Hl.Carried(Hl.Asked.links(), N.Prog.two(g), bs, ds), +cm: B.Calm.mode(md), +hm: S.Link.is(ds, N.Prog.two(g), G.At.mode(), md), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +hw: S.Control.is(w1, 0, q), +as: B.Asks.open(N.Prog.two(g), w1, q), +cz: B.Count.zero(w1),
+  +be: Before(g, b, e, w0, k, bs), +fi: Hl.Fin(N.Prog.two(g), b, e, q, sh, k, pc, fp, alt, spp, acc, ds, zs), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, S.Cpu{pc, fp, alt, spp, acc}, w1)) -> Out(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, Bn.Pow(k), w0, n, size, kk):
+  +tw = N.Prog.two(g)
+  +fz = fits.after(n, size, kk, tw, Bn.Pow(k), ds, zs, sd, fd)
+  +mm = fits.memory(n, size, kk, tw, Bn.Pow(k), zs, fz)
+  three.on(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, q, md, tn, lf, k, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, sh, w1, bs, xv, fin, fz, hk, p1, f30, sm, fs, size.zero(bs, zs, same.then(bs, ds, zs, sa, sd)), sl, vw, h, ca, cm, hm, nsh, hw, as, cz, be, fi, road, mm,
+    three(zs, tw, mm), Sw.view.move(0n, tw, w1, ds, zs, sm, vw, size.zero(ds, zs, sd)))
+
+def ended.run(+p: Nat, +vs0: Vs(), +cs0: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w0: Nat, +n: Nat, +size: U32, +kk: Nat, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +us: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +sh: U32, +w1: Mm.Buffers, +bs: Mm.Buffers,
+  +loop: {Bp.Loop(p, vs0, cs0) == Some{Me.St{us, ds}} : Mst()}, +hv: S.Vars.has(us, G.Vars(), Gr.U(Bn.Pow(k))), +lt: {U32.is_lt(0, Gr.U(Bn.Pow(k))) == True{} : Bool}, +sa: Same(bs, ds), +fd: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), ds), +hk: Gc.Le(k, 6n), +p1: Li.Le(1n, Bn.Pow(k)), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, +sm: Sw.Small(N.Prog.two(g)), +fs: Bw.Fits(Sl.Slice.size(N.Prog.two(g))), +sl: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, ds),
+  +vw: S.View.of(ds, 0n, N.Prog.two(g), w1), +h: En.Whole(N.Prog.two(g), b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs), +ca: Hl.Carried(Hl.Asked.links(), N.Prog.two(g), bs, ds), +cm: B.Calm.mode(md), +hm: S.Link.is(ds, N.Prog.two(g), G.At.mode(), md), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +hw: S.Control.is(w1, 0, q), +as: B.Asks.open(N.Prog.two(g), w1, q), +cz: B.Count.zero(w1),
+  +be: Before(g, b, e, w0, k, bs), +fi: Hl.Fin(N.Prog.two(g), b, e, q, sh, k, pc, fp, alt, spp, acc, ds, zs), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, S.Cpu{pc, fp, alt, spp, acc}, w1), ru: Sigma<&2, &2, Vs(), xv => {T.Code(G.Group.end(), 0, us, ds) == Some{Me.St{xv, zs}} : Mst()}>) -> Out(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, Bn.Pow(k), w0, n, size, kk):
+  match ru:
+    case Tuple{+xv, +run}:
+      +tw = N.Prog.two(g)
+      ended.go(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, q, md, tn, lf, k, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, sh, w1, bs, xv, finish(p, vs0, cs0, us, ds, xv, zs, Gr.U(Bn.Pow(k)), hv, lt, loop, run), ended.same(tw, b, md, tn, lf, k, us, ds, r, w, c, zs, xv, run, h), sa, fd, hk, p1, f30, sm, fs,
+        Bp.kept.then(64n, 0n, tw, bs, ds, zs, sl, En.slices(64n, tw, b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, {==}, h)), vw, h, ca, cm, hm, nsh, hw, as, cz, be, fi, road)
+
+def ended.out(+p: Nat, +vs0: Vs(), +cs0: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w0: Nat, +n: Nat, +size: U32, +kk: Nat, +q: U32, +md: U32, +tn: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +us: Vs(), +ds: Mm.Buffers, +sh: U32, +w1: Mm.Buffers, +bs: Mm.Buffers,
+  +loop: {Bp.Loop(p, vs0, cs0) == Some{Me.St{us, ds}} : Mst()}, +hv: S.Vars.has(us, G.Vars(), Gr.U(Bn.Pow(k))), +lt: {U32.is_lt(0, Gr.U(Bn.Pow(k))) == True{} : Bool}, +sa: Same(bs, ds), +fd: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), ds), +hk: Gc.Le(k, 6n), +p1: Li.Le(1n, Bn.Pow(k)), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, +sm: Sw.Small(N.Prog.two(g)), +fs: Bw.Fits(Sl.Slice.size(N.Prog.two(g))), +sl: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, ds),
+  +vw: S.View.of(ds, 0n, N.Prog.two(g), w1), +ca: Hl.Carried(Hl.Asked.links(), N.Prog.two(g), bs, ds), +cm: B.Calm.mode(md), +hm: S.Link.is(ds, N.Prog.two(g), G.At.mode(), md), +hs: S.Link.is(ds, N.Prog.two(g), G.At.short(), sh), +par: S.Link.is(ds, N.Prog.two(g), G.At.parity(), Me.Bit(b)), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +hw: S.Control.is(w1, 0, q), +as: B.Asks.open(N.Prog.two(g), w1, q), +cz: B.Count.zero(w1),
+  +be: Before(g, b, e, w0, k, bs), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, S.Cpu{pc, fp, alt, spp, acc}, w1), en: Ended.at(N.Prog.two(g), b, e, q, md, tn, k, pc, fp, alt, spp, acc, us, ds)) -> Out(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, Bn.Pow(k), w0, n, size, kk):
+  match en:
+    case Tuple{+lf, Tuple{+zs, Tuple{+r, Tuple{+sp, Tuple{+lo, Tuple{+rd, Tuple{+w, Tuple{+c, Tuple{+kn, +h}}}}}}}}}:
+      +tw = N.Prog.two(g)
+      ended.run(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, q, md, tn, lf, k, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, sh, w1, bs, loop, hv, lt, sa, fd, hk, p1, f30, sm, fs, sl, vw, h, ca, cm, hm, nsh, hw, as, cz, be,
+        fin(tw, b, e, q, md, tn, lf, k, sp, lo, rd, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, sh, cm, hs, par, kn, h), road, En.run.of(tw, b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, h))
