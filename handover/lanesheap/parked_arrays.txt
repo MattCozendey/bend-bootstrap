@@ -1,0 +1,9 @@
+A parked first lane takes work that makes an array of more than one page: it asks for pages of the arrays, and then gives up. The pages stay counted.
+Program: parked_arrays.bend (put it in src/Targets/shared/tests/progs). Input: six numbers of 4 bytes, 1 7 14 100 30000 60000.
+Code: d11f0b333. Host: llvmpipe, a copy that waits for the module of the lanes and asks for it from dispatch 4 on. Lanes: --rounds 2000:2. Each run was stopped after 10 s.
+limit of pages   one lane   lanes                                 lanes with parked_arrays.patch
+134              0.2 s      not done in 10 s, 16,347 questions    3.7 s
+170              0.2 s      not done in 10 s, 16,273 questions    0.9 s
+400              0.2 s      not done in 10 s, 16,250 questions    1.0 s
+none             0.2 s      1.2 s, 1025 pages of arrays used      1.1 s, 129 pages used
+Every run that ended gave the right bytes. The patch is a trial, with no proof, and not in the source.

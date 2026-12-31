@@ -1,0 +1,11 @@
+--- src/Targets/Spirv/Machine/group.bend
++++ src/Targets/Spirv/Machine/group.bend
+@@ -1102,7 +1102,7 @@
+ 
+ # a helper gets no more pages than it has. The first lane goes back to its checkpoint in place of an end without memory
+ def Asked(+c: Sh.Code) -> Sh.Code:
+-  Sh.Code.if{V(Me()), Sh.Code.if{Ma.Eq(V(Ma.PD()), K(4)), Ma.Put(0, K(4), K(0), Ma.Put(0, K(5), K(0), Ma.End())), GiveUp(), Ma.End()},
++  Sh.Code.if{Ma.Join(V(Me()), Ma.And(Ma.Ne(V(Aside()), K(0)), Ma.And(Ma.Eq(V(Ma.PD()), K(4)), Ma.Eq(Ma.X(), K(2))))), Sh.Code.if{Ma.Eq(V(Ma.PD()), K(4)), Ma.Put(0, K(4), K(0), Ma.Put(0, K(5), K(0), Ma.End())), GiveUp(), Ma.End()},
+     Sh.Code.if{Ma.And(Ma.Eq(V(Ma.PD()), K(5)), Ma.Ne(M(K(At.ground())), K(0))), Back.go(), Seq(When(Ma.Eq(V(Ma.PD()), K(4)), Hold(K(At.asks()), Ma.X(), Ma.End())), c), Ma.End()}, Ma.End()}
+ 
+ # the work of a helper that ends in another way than with its value has no result
