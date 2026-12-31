@@ -15,6 +15,7 @@ import ../Model/host.bend as H
 import ../control.bend as C
 import ../role.bend as Ro
 import ./fine.bend as F
+import ./low_core.bend as Co
 import ./drops.bend as D
 
 def Ex(-A: Data, -P: @-x: A -> Data) -> Data:
@@ -42,8 +43,9 @@ def region(r: H.Range) -> Nat:
 def Lt(+a: Nat, +b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
 
-def Under(+next: Nat, +i: Nat, -b: H.Backing) -> Data:
-  Lt(i, next)
+# the number i of a range is below next, and the range is private
+def Under(+next: Nat, +i: Nat, b: H.Backing) -> Data:
+  K.P2(Lt(i, next), Co.Free(i, b))
 
 def Out(xs: List<&2, Nat>, +i: Nat) -> Data:
   match xs:
@@ -124,7 +126,7 @@ def lt.self(+a: Nat, h: Lt(a, a)) -> Empty:
 def under.no(-G: Type, +next: Nat, m: Maybe<&2, H.Backing>, h: Ta.Holds(H.Backing, m, b => Under(next, next, b))) -> {m == None{} : Maybe<&2, H.Backing>}:
   match m:
     case None{}: {==}
-    case Some{b}: Empty.absurd({Some{b} == None{} : Maybe<&2, H.Backing>}, lt.self(next, K.p2.fst(Under(next, next, b), Unit, h)))
+    case Some{b}: Empty.absurd({Some{b} == None{} : Maybe<&2, H.Backing>}, lt.self(next, K.p2.fst(Lt(next, next), Co.Free(next, b), K.p2.fst(Under(next, next, b), Unit, h))))
 
 def fresh.none(t: C.Table, h: Ok(t)) -> {D.Live(C.Table.live(t), fresh(t)) == None{} : Maybe<&2, H.Backing>}:
   match t h:
@@ -146,23 +148,27 @@ def Up.new(c: Up, i: Nat, v: H.Backing) -> Data:
   match c:
     case Up{_, n}: Under(1n+n, i, v)
 
+def up.at(+n: Nat, +i: Nat, +v: H.Backing, h: Under(n, i, v)) -> Under(1n+n, i, v):
+  match h:
+    case Tuple{lt, free}: Tuple{K.lt.succ(i, n, lt), free}
+
 def up(+c: Up, +i: Nat, +v: H.Backing, at: {Tn.Tree.nat.get(~H.Backing, Up.tree(c), i) == Some{v} : Maybe<&2, H.Backing>}, h: Up.old(c, i, v)) -> Up.new(c, i, v):
   match c:
-    case Up{_, +n}: K.lt.succ(i, n, h)
+    case Up{_, +n}: up.at(n, i, v, h)
 
 def under.up(+live: H.Regions(), +next: Nat, h: Ta.All(H.Backing, live, i => b => Under(next, i, b))) -> Ta.All(H.Backing, live, i => b => Under(1n+next, i, b)):
   Tg.map.got(~H.Backing, ~Up, ~Up.tree, ~(c => i => v => Up.old(c, i, v)), ~(c => i => v => Up.new(c, i, v)), ~up, Up{live, next}, h)
 
-def under.add(+live: H.Regions(), +next: Nat, +k: Nat, +v: H.Backing, lt: Lt(k, next), h: Ta.All(H.Backing, live, i => b => Under(next, i, b))) -> Ta.All(H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), i => b => Under(next, i, b)):
+def under.add(+live: H.Regions(), +next: Nat, +k: Nat, +v: H.Backing, lt: Under(next, k, v), h: Ta.All(H.Backing, live, i => b => Under(next, i, b))) -> Ta.All(H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), i => b => Under(next, i, b)):
   Ta.set.all(~H.Backing, live, i => b => Under(next, i, b), k, Some{v}, Tuple{lt, Unit{}}, h)
 
 # LEMMA
 def grown.ok(t: C.Table, +n: Nat, h: Ok(t)) -> Ok(Issued.t(grown(t, n))):
   match t h:
     case C.Table{+live, Nil{}, +next, +stamp, +top} P3{fine, un, _}:
-      P3{F.issue.fine(C.Table{live, Nil{}, next, stamp, top}, None{}, 0n, n, fine), under.add(live, 1n+next, next, H.Backing{None{}, stamp, top, n}, K.lt.next(next), under.up(live, next, un)), Unit{}}
+      P3{F.issue.fine(C.Table{live, Nil{}, next, stamp, top}, None{}, 0n, n, fine), under.add(live, 1n+next, next, H.Backing{None{}, stamp, top, n}, Tuple{K.lt.next(next), {==}}, under.up(live, next, un)), Unit{}}
     case C.Table{+live, Con{+i, +rest}, +next, +stamp, +top} P3{fine, un, Tuple{P3{lt, _, out}, more}}:
-      P3{F.issue.fine(C.Table{live, Con{i, rest}, next, stamp, top}, None{}, 0n, n, fine), under.add(live, next, i, H.Backing{None{}, stamp, top, n}, lt, un), spare.add(rest, live, next, i, H.Backing{None{}, stamp, top, n}, more, out)}
+      P3{F.issue.fine(C.Table{live, Con{i, rest}, next, stamp, top}, None{}, 0n, n, fine), under.add(live, next, i, H.Backing{None{}, stamp, top, n}, Tuple{lt, {==}}, un), spare.add(rest, live, next, i, H.Backing{None{}, stamp, top, n}, more, out)}
 
 # the place of a range is no fresh one
 def apart.if(c: Bool, -live: H.Regions(), +i: Nat, +k: Nat, -b: H.Backing, e: {Nat.is_eq(k, i) == c : Bool}, at: {D.Live(live, i) == Some{b} : Maybe<&2, H.Backing>}, no: {D.Live(live, k) == None{} : Maybe<&2, H.Backing>}) -> {c == False{} : Bool}:
@@ -314,7 +320,7 @@ def spare.drop(rs: List<&2, H.Range>, +live: H.Regions(), +m: Mem(), +xs: List<&
     case Nil{} _ _: Tuple{un, sp}
     case Con{H.Range{+i, +g, +o, +n}, +rest} Tuple{+out, more} Tuple{Tuple{+bs, Tuple{+a, P4{_, +at, _, _}}}, all}:
       spare.drop(rest, D.Gone(live, i), m, Con{i, xs}, next, Ta.set.all(~H.Backing, live, i => b => Under(next, i, b), i, None{}, Unit{}, un),
-        Tuple{P3{D.one.at(live, i, i => b => Under(next, i, b), H.Backing{None{}, g, a, n}, at, un), Tp.nat.same(~Maybe<&2, H.Backing>, ~None{}, live, i, None{}), spare.out(xs, live, next, i, H.Backing{None{}, g, a, n}, at, sp)}, spare.gone(xs, live, next, i, sp)},
+        Tuple{P3{K.p2.fst(Lt(i, next), {None{} == None{} : Maybe<&2, Nat>}, D.one.at(live, i, i => b => Under(next, i, b), H.Backing{None{}, g, a, n}, at, un)), Tp.nat.same(~Maybe<&2, H.Backing>, ~None{}, live, i, None{}), spare.out(xs, live, next, i, H.Backing{None{}, g, a, n}, at, sp)}, spare.gone(xs, live, next, i, sp)},
         more, all.gone(rest, live, m, i, out, all))
 
 def fine.drop(+t: C.Table, +m: Mem(), +rs: List<&2, H.Range>, fine: F.Table.fine(t), ds: Distinct(Regions(rs)), hs: All(rs, C.Table.live(t), m)) ->
@@ -350,3 +356,18 @@ def dropped.old(+t: C.Table, +m: Mem(), +rs: List<&2, H.Range>, q: H.Range, +bs:
           (%K.add.zero(a) : D.Misses(addrs(rs, C.Table.live(t), Nil{}), _);
             D.misses(addrs(rs, C.Table.live(t), Nil{}), C.Table.live(dropped(t, rs)), i, w, a, l, 0n, now, K.le.of_zero(l),
               K.p2.snd(F.Table.fine(dropped(t, rs)), D.Frees(addrs(rs, C.Table.live(t), Nil{}), C.Table.live(dropped(t, rs))), fine.drop(t, m, rs, Ok.fine(t, ok), ds, hs))))), by), size}}
+
+# No machine lent a range
+# -----------------------
+
+def Up.free(c: Up, i: Nat, v: H.Backing) -> Data:
+  Co.Free(i, v)
+
+def free.one(+c: Up, +i: Nat, +v: H.Backing, at: {Tn.Tree.nat.get(~H.Backing, Up.tree(c), i) == Some{v} : Maybe<&2, H.Backing>}, h: Up.old(c, i, v)) -> Up.free(c, i, v):
+  match c:
+    case Up{_, +n}: K.p2.snd(Lt(i, n), Co.Free(i, v), h)
+
+# LEMMA
+def ok.free(t: C.Table, h: Ok(t)) -> Ta.All(H.Backing, C.Table.live(t), Co.Free):
+  match t h:
+    case C.Table{+live, _, +next, _, _} P3{_, un, _}: Tg.map.got(~H.Backing, ~Up, ~Up.tree, ~(c => i => v => Up.old(c, i, v)), ~(c => i => v => Up.free(c, i, v)), ~free.one, Up{live, next}, un)

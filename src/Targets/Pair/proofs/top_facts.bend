@@ -14,7 +14,10 @@ import ../read.bend as Rd
 import ../link.bend as L
 import ../nest.bend as N
 import ../steps.bend as St
+import ../top.bend as To
+import ../../../Shared/tree.bend as Tr
 import ./top_text.bend as X
+import ./top_heap.bend as He
 
 # the bodies in a row are in the heap
 def Body.is_there(b: L.Body, h: N.Heap<T.Bytes()>) -> Type:
@@ -88,19 +91,23 @@ def Pulse.is_fair(+w: L.Who, m: Maybe<&2, H.Pulse<I.X>>) -> Type:
     case Some{H.Pulse.reply{+y, bs}}: Sigma<Ro.Tell, t => {bs == Ro.Tell.bytes(t) : T.Bytes()} & Tell.is_there(y, t) & Tell.is_own(w, t)>
     case Some{H.Pulse.end{_, o}}: Outcome.is_fair(o)
 
+# no machine lends memory, so nothing is protected
+def live(w: L.Who) -> H.Live:
+  H.Live{To.Who.slot(w), Tr.Tree.none{}, Tr.Tree.none{}}
+
 # the step of w that runs now
 def step(x: X.P(), w: L.Who) -> Maybe<&2, H.Pulse<I.X>>:
   match x w:
-    case N.Both{a, _, _, _, N.Held{_, row}, _, _} L.Who.one{}: I.step(N.Live.none(), False{}, a, row)
-    case N.Both{_, b, _, _, _, N.Held{_, row}, _} _: I.step(N.Live.none(), False{}, b, row)
+    case N.Both{a, _, _, _, N.Held{_, row}, _, _} L.Who.one{}: I.step(live(L.Who.one{}), False{}, a, row)
+    case N.Both{_, b, _, _, _, N.Held{_, row}, _} _: I.step(live(L.Who.two{}), False{}, b, row)
 
 def link(x: X.P()) -> L.Link:
   N.Both.link(~I.X, ~I.X, x)
 
 # x takes in what w can give now, and starts nothing
-def take(+x: X.P(), w: L.Who, is_lost: Bool) -> Maybe<&2, H.Pulse<X.P()>>:
+def take(+x: X.P(), +w: L.Who, is_lost: Bool) -> Maybe<&2, H.Pulse<X.P()>>:
   N.Both.take(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)),
-    ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, N.Take{w, N.Live.none(), False{}, is_lost}, 0n, x, y => Some{H.Pulse.reply{y, Nil{}}})
+    ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, N.Take{w, live(w), False{}, is_lost}, 0n, x, y => Some{H.Pulse.reply{y, Nil{}}})
 
 def Took.keeps(F: X.P() -> Type, m: Maybe<&2, H.Pulse<X.P()>>) -> Type:
   match m:
@@ -140,6 +147,14 @@ def Told.next(F: List<&2, T.Bytes()> -> X.P() -> Type, +y: X.P(), t: Maybe<&2, R
     case Some{_} +same: @+n: Nat -> @+cs: List<&2, N.Choice> -> F(same)(heard(y, Nil{}, n, cs))
     case None{} _: Empty
 
+def Out.gone(o: L.Out) -> L.Us():
+  match o:
+    case L.Out{l, _}: L.Link.gone(l)
+
+# the bodies that nobody needs after the pair spoke
+def gone(+x: X.P()) -> L.Us():
+  Out.gone(L.Link.out_of(link(N.Both.one(~I.X, ~I.X, N.Both.two(~I.X, ~I.X, cleaned(x)))), False{}))
+
 def Said.goes_on(F: List<&2, T.Bytes()> -> X.P() -> Type, rs: List<&2, T.Bytes()>, m: Maybe<&2, H.Pulse<X.P()>>) -> Type:
   match m:
     case Some{H.Pulse.reply{+y, +bs}}: Told.goes_on(y, Rd.Tell.read(bs)) & Told.next(F, y, Rd.Tell.read(bs), rs)
@@ -154,7 +169,9 @@ def Facts(-F: List<&2, T.Bytes()> -> X.P() -> Type) -> Type:
   # (2) each body of a row that starts is in the heap. D5
   (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) -> Launch.is_there(L.Link.launch(link(cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
     Launch.is_there(L.Link.launch(link(N.Both.two(~I.X, ~I.X, cleaned(x))), L.Who.one{}), N.Both.heap(~I.X, ~I.X, x))) &
-  # (3) after a message the asked body is in the heap, or something goes on. D6
+  # (3) a step gives each body up once
+  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) -> He.Once(gone(x))) &
+  # (4) after a message the asked body is in the heap, or something goes on. D6
   (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) -> Said.goes_on(F, rs, N.Both.say(~I.X, ~I.X, x, Nil{}, False{})))
 
 # the pair at its begin has F
