@@ -198,12 +198,12 @@ def room.good(-y: Rt.Layout, -s: Ss.Slots, -n: Nat, h: Room(y, s, n)) -> Good(s)
 # the role goes on with the memory m, the registers r and w in Reg.next; the words xs are at b, and the slots stand for ss
 def New(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +ss: Th.Seens(), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat) -> Data:
   Hp.Ex(Ch.Spots(), cs => Hp.Ex(T.Slots(), sl => Sp.And(Sp.Regs.fit(y, Hp.Regs.keep(r, w), Nil{}, cs), Sp.And({Sp.Regs.end(Hp.Regs.keep(r, w)) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-    Sp.And(Sp.Regs.room(Hp.Regs.keep(r, w), a), Sp.And(Ck.Spans(Hp.Regs.keep(r, w)), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Ah.Holds.list(xs, m, Nil{}, cs, b), Sp.And(Ah.Holds(z, m, Nil{}, cs, w), Sp.And(Table(s, ss, sl, m, Nil{}, cs), Ck.Lows(s, m0, m)))))))))))))
+    Sp.And(Sp.Regs.room(Hp.Regs.keep(r, w), a), Sp.And(Ck.Spans(Hp.Regs.keep(r, w)), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Ah.Holds.list(xs, m, Nil{}, cs, b), Sp.And(Ah.Holds(z, m, Nil{}, cs, w), Sp.And(Table(s, ss, sl, m, Nil{}, cs), Sp.And(Ck.Lows(s, m0, m), Ck.Past(y, r, Sp.Tree.count(xs), b))))))))))))))
 
 def new.of(+y: Rt.Layout, +s: Ss.Slots, +good: Good(s), +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +ss: Th.Seens(), +sl: T.Slots(), +new: Ch.Spots(), +old: Ch.Spots(), +t: Table(s, ss, sl, m0, new, old), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat, h: Cp.New(y, s, m0, g0, xs, z, Trees(ss), a, m, r, g, w, b)) ->
   New(y, s, m0, g0, xs, z, ss, a, m, r, g, w, b):
-  (+cs, (fit, (pg, (ok, (gr, (room, (sp, (fl, ((hx, (hz, hv)), +low))))))))) = h
-  (cs, (Ch.Moved(sl, m, Ss.Slots.values(s)), (fit, (pg, (ok, (gr, (room, (sp, (fl, (hx, (hz, (table.back(s, good, ss, sl, m0, new, old, t, m, cs, low, hv), low))))))))))))
+  (+cs, (fit, (pg, (ok, (gr, (room, (sp, (fl, ((hx, (hz, hv)), (+low, past)))))))))) = h
+  (cs, (Ch.Moved(sl, m, Ss.Slots.values(s)), (fit, (pg, (ok, (gr, (room, (sp, (fl, (hx, (hz, (table.back(s, good, ss, sl, m0, new, old, t, m, cs, low, hv), (low, past)))))))))))))
 
 def Goes(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +q: Nat, +fs: Cr.Fs(), +m: Ws(), +g: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +ss: Th.Seens(), +a: Nat, +ls: Ws(), +c: Nt.Ins) -> Type:
   @+top: Nat -> @+b: Nat -> @+m3: Ws() -> @+r: Sp.Regs -> @+h: Hp.Eng -> @+w: Nt.Wd -> @+end: Nat -> Cr.Ends(h, end) -> Sp.Le(Nat.add(Sp.Tree.count(xs), b), end) -> New(y, s, m, g, xs, z, ss, a, m3, r, h, w, b) ->

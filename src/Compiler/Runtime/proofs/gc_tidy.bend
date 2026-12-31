@@ -332,7 +332,7 @@ def swept.goes(+y: Rt.Layout, +lq: Sp.Lim, +m0: List<&2, Nt.Wd>, +g: Hp.Eng, +xs
   (+ys, (hy, +sm)) = b
   +e = {Equal.sym(Nat, Sp.Tree.count(ys), Sp.Tree.count(xs), Gw.sims.count(xs, ys, ds, es, sm)) : {Sp.Tree.count(xs) == Sp.Tree.count(ys) : Nat}}
   (Rm.Got.goes{r, n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}, cs}, (All(y, n), (ys, ({==},
-    (((all.refl(y, n, two), lr), (fit, (pg, (engine.swept(h, ans, ok), (grown.swept(g, h, ans, gr, dr), (hy, (room, (lims, ((%e : Sp.Le(Nat.add(_, r), Sp.Regs.end(rg)); le), (topped, (te, Unit{}))))))))))),
+    (((all.refl(y, n, two), lr), (fit, (pg, (engine.swept(h, ans, ok), (grown.swept(g, h, ans, gr, dr), (hy, (room, (lims, ((%e : Sp.Le(Nat.add(_, r), Rm.Top(rg)); le), (topped, (te, Unit{}))))))))))),
       (Ah.low.trans(Nat.sub(Rt.Layout.start(y), 2n), m0, m, n, stays(y, m0, m, l0), st), (es, (clean.flat(y, ds, es, Hp.Eng.max(g), m, n, k, Rm.Top(rg), cl), sm))))))))
 
 def got.tree(+y: Rt.Layout, +lq: Sp.Lim, +m0: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +r: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, +cs: List<&2, Sp.Spot>, got: Full(y, lq, m0, g, xs, a, r, m, rg, h, cs),

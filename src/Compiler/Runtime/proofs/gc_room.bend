@@ -63,7 +63,7 @@ def Got.is(+y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +g0: Hp.Eng, +xs
   match e:
     case Got.goes{+r, +m, +rg, +g, +cs}:
       Sp.And(Lws.Low.rooted(y, m, fl, r), Sp.And(Sp.Regs.fit(y, rg, Nil{}, cs), Sp.And({Sp.Regs.end(rg) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-        Sp.And(Sp.Holds.list(xs, m, Nil{}, cs, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Sp.Regs.end(rg)), Sp.And(Topped(y, rg, cs), Sp.And(Sp.Le(Top(rg), Sp.Regs.end(rg)), Dense(dn, y, m, cs, Top(rg), Sp.Tree.count(xs), r, xs))))))))))))
+        Sp.And(Sp.Holds.list(xs, m, Nil{}, cs, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Top(rg)), Sp.And(Topped(y, rg, cs), Sp.And(Sp.Le(Top(rg), Sp.Regs.end(rg)), Dense(dn, y, m, cs, Top(rg), Sp.Tree.count(xs), r, xs))))))))))))
     case Got.full{_, _, +g}:
       Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g0, g)))
 
@@ -156,7 +156,7 @@ def room.small(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +f
           (small.fits(a, Rt.Layout.spare(y), Rt.Layout.nursery(y), st, lim, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), le, K.le.sub(Rt.Layout.spare(y), Rt.Layout.nursery(y), sp), Wr.lim.eq(y, fine)),
             (bounds(y, lq, g, a, st, lim, from, to, top, full, end, end, next, b, k, K.le.refl(end),
                 K.le.trans(lim, top, Nat.add(a, top), K.le.trans(lim, old, top, K.le.trans(lim, 1n+lim, old, K.le.succ(lim, lim, K.le.refl(lim)), Wr.lim.lt(y, fine)), ot), L.le.up(a, top))),
-              (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end, rn, te), ((fit, Inl{{==}}), (te, dense)))))))))))))
+              (rn, ((fit, Inl{{==}}), (te, dense)))))))))))))
 
 # a room at the end of the old space
 def room.sum(+s: Nat, +a: Nat, +top: Nat, +end: Nat, +ask: Nat, +hs: Sp.Le(s, end), +ha: Sp.Le(a, ask), +ht: Sp.Le(top, end)) -> Sp.Le(Nat.add(s, Nat.add(a, top)), Nat.add(ask, Nat.add(end, end))):
@@ -198,7 +198,7 @@ def room.big(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +fs: 
             Inr{({==}, (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(a, top)}, (O.plus(top, a, room.fit(a, top, end, c, ask, te)), (Nt.Wd.adr{r}, ({==}, {==})))))))}))))))}),
         (wf, (Inr{(K.le.trans(old, top, Nat.add(a, top), ot, L.le.up(a, top)), ({==}, (fit, (K.le.trans(top, Nat.add(a, top), arg, L.le.up(a, top), L.le.up(Rt.Layout.spare(y), Nat.add(a, top))), le))))}, (pg2, (Re.engine.later(g, h, gr, ok), (gr, (holds,
           (K.le.refl(Nat.add(a, top)), (bounds(y, lq, g, a, top, Nat.add(a, top), from, to, top, full, end, end2, next, b, k, up, K.le.refl(Nat.add(a, top))),
-            (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end2, rn, K.le.trans(top, end, end2, te, up)), ((fit, Inr{K.le.refl(top)}), (K.le.trans(top, end, end2, te, up), dense)))))))))))))
+            (rn, ((fit, Inr{K.le.refl(top)}), (K.le.trans(top, end, end2, te, up), dense)))))))))))))
     case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{pg, Tuple{c, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}} Inr{Tuple{h, Tuple{end2, Tuple{run, Tuple{gr, Tuple{no, why}}}}}}:
       +rg = {Sp.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), from, to, top, full, end, next} : Sp.Regs}
       +rg1 = {Sp.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), from, to, top, full, end2, next} : Sp.Regs}
