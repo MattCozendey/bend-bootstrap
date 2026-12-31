@@ -108,6 +108,8 @@ def Space.like(s: S.Space, s2: S.Space) -> Data:
     case S.Space{+start, +lim, +base, +old, _, _} S.Space{+start2, +lim2, +base2, +old2, _, _}:
       Gc.And({start2 == start : Nat}, Gc.And({lim2 == lim : Nat}, Gc.And({base2 == base : Nat}, {old2 == old : Nat})))
 
+# WHICH FIX: for the first lane Engine.is says that the most pages of e are N.Pages.most(), and Lane.tight that they are those of x. So x is a Fix with 65536 pages; with the pages of a driver in x there is no such state, and the law says
+# nothing. ./lanes_turns_real.bend has these premises on a state that is written down.
 # The lane l stands at the call c, in the function o with the words ws, which are those in the frame: the first word of its code comes next, on the machine z with the slice v. e: the engine of Native, but for its answers
 def Stands(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go) -> Data:
   Hp.Ex(Nt.Wd, w => Gc.And({N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, Gc.And(Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Words.at(g, z, v, ws)), Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, s, p), Gc.And(Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs),
