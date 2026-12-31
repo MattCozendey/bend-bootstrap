@@ -13,7 +13,7 @@ import ../../Native/proofs/view.bend as Nv
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_keep.bend as Kp
-import ./gc_lin.bend as L
+import ./gc_young.bend as Yo
 
 def Spots() -> Data:
   List<&2, Sp.Spot>
@@ -421,3 +421,336 @@ def det(x: Sp.Tree, y: Sp.Tree, +m: List<&2, Nt.Wd>, +od: Spots(), +ks: Spots(),
       match g0:
     case Sp.Tree.con{_, _} Sp.Tree.cell{_, _, _} Sp.At.list{_} _ _ g0:
       match g0:
+
+# The way back
+# ------------
+
+def closed.at(vs: Spots(), +ks: Spots(), +m: List<&2, Nt.Wd>, +a: Nat, +n: Nat, c: Closed(vs, ks, m), h: Sp.Spots.has(vs, a, n)) -> Hp.Ex(Sp.Tree, xs => Sp.And({Sp.Tree.count(xs) == n : Nat}, Sp.And(Yes(Tree.is_bare(xs)), Sees.at(xs, m, Nil{}, Nil{}, ks, Sp.At.list{a})))):
+  match vs c h:
+    case Nil{} _ g:
+      match g:
+    case Con{Sp.Spot{+b, _}, _} Tuple{c0, _} Inl{Tuple{e, f}}:
+      %e : Hp.Ex(Sp.Tree, xs => Sp.And({Sp.Tree.count(xs) == n : Nat}, Sp.And(Yes(Tree.is_bare(xs)), Sees.at(xs, m, Nil{}, Nil{}, ks, Sp.At.list{_}))))
+      %f : Hp.Ex(Sp.Tree, xs => Sp.And({Sp.Tree.count(xs) == _ : Nat}, Sp.And(Yes(Tree.is_bare(xs)), Sees.at(xs, m, Nil{}, Nil{}, ks, Sp.At.list{b}))))
+      c0
+    case Con{Sp.Spot{_, _}, rest} Tuple{_, t} Inr{g}:
+      closed.at(rest, ks, m, a, n, t, g)
+
+# the tree at a shown cell is the one that Closed says, so it points to shown cells only
+def shown.tree(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +od: Spots(), +ks: Spots(), +a: Nat, +ho: High(od), +hk: High(ks), kids: Sp.Holds.list(xs, m, Nil{}, od, a),
+  c: Hp.Ex(Sp.Tree, ys => Sp.And({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, Sp.And(Yes(Tree.is_bare(ys)), Sees.at(ys, m, Nil{}, Nil{}, ks, Sp.At.list{a}))))) -> Sp.And(Yes(Tree.is_bare(xs)), Sees.list(xs, m, Nil{}, Nil{}, ks, a)):
+  (+ys, (+n, (+b, +see))) = c
+  %Equal.sym(Sp.Tree, xs, ys, det(xs, ys, m, od, ks, ho, hk, Sp.At.list{a}, Equal.sym(Nat, Sp.Tree.count(ys), Sp.Tree.count(xs), n), kids, see)) : Sp.And(Yes(Tree.is_bare(_)), Sees.list(_, m, Nil{}, Nil{}, ks, a))
+  (b, see)
+
+def Backs(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ks: Spots()) -> Type:
+  @+old: Spots() -> @+a: Nat -> High(Kp.app(old, ks)) -> Sp.Holds.list(xs, m, Nil{}, Kp.app(old, ks), a) -> Sees.list(xs, m, Nil{}, old, ks, a)
+
+def back.old(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +old: Spots(), +ks: Spots(), +a: Nat, +c: Cells(ks), +cl: Closed(ks, ks, m), +ho: High(Kp.app(old, ks)), +hk: High(ks), has: Sp.Alt(Sp.Spots.has(old, a, Sp.Tree.count(xs)), Sp.Spots.has(ks, a, Sp.Tree.count(xs))),
+  kids: Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(Kp.app(old, ks), a), a), ih: Backs(xs, m, ks)) -> Where(t, xs, m, Nil{}, old, ks, a):
+  match has:
+    case Inl{g}:
+      +e = gen.app(old, ks, a, c)
+      Inr{Inl{(g, ih(Sp.Spots.gen(old, a), a, (%e : High(_); high.gen(Kp.app(old, ks), a, ho)), (%e : Sp.Holds.list(xs, m, Nil{}, _, a); kids)))}}
+    case Inr{+g}:
+      Inr{Inr{Inl{(g, shown.tree(xs, m, Sp.Spots.gen(Kp.app(old, ks), a), ks, a, high.gen(Kp.app(old, ks), a, ho), hk, kids, closed.at(ks, ks, m, a, Sp.Tree.count(xs), cl, g)))}}}
+
+def back.where(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +old: Spots(), +ks: Spots(), +a: Nat, +c: Cells(ks), +cl: Closed(ks, ks, m), +ho: High(Kp.app(old, ks)), +hk: High(ks), wh: Kp.Where(t, xs, m, Nil{}, Kp.app(old, ks), a), ih: Backs(xs, m, ks)) -> Where(t, xs, m, Nil{}, old, ks, a):
+  match wh:
+    case Inl{(f, _)}:
+      match f:
+    case Inr{Inl{(has, kids)}}:
+      back.old(t, xs, m, old, ks, a, c, cl, ho, hk, Yo.has.either(old, ks, a, Sp.Tree.count(xs), has), kids, ih)
+    case Inr{Inr{f}}:
+      Inr{Inr{Inr{f}}}
+
+def back.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +old: Spots(), +ks: Spots(), +c: Cells(ks), +cl: Closed(ks, ks, m), +ho: High(Kp.app(old, ks)), +hk: High(ks), +w: Nt.Wd,
+  h: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Kp.Cell.in(t, xs, m, Nil{}, Kp.app(old, ks), a)))), ih: Backs(xs, m, ks)) -> Sees.at(Sp.Tree.cell{t, d, xs}, m, Nil{}, old, ks, Sp.At.word{w}):
+  (+a, (+o, (e, (size, (some, wh))))) = h
+  cell.out(t, d, xs, m, Nil{}, old, ks, a, o, w, e, (size, (some, back.where(t, xs, m, old, ks, a, c, cl, ho, hk, wh, ih))))
+
+# LEMMA: and back again, when the shown cells are closed
+def gc.sees(x: Sp.Tree, +m: List<&2, Nt.Wd>, +old: Spots(), +ks: Spots(), +c: Cells(ks), +cl: Closed(ks, ks, m), +ho: High(Kp.app(old, ks)), +hk: High(ks), p: Sp.At, h: Sp.Holds.at(x, m, Nil{}, Kp.app(old, ks), p)) -> Sees.at(x, m, Nil{}, old, ks, p):
+  match x p h:
+    case Sp.Tree.leaf{_} Sp.At.word{_} g:
+      g
+    case Sp.Tree.cell{+t, +d, +xs} Sp.At.word{+w} g:
+      back.cell(t, d, xs, m, old, ks, c, cl, ho, hk, w, Kp.cell.inv(t, d, xs, m, Nil{}, Kp.app(old, ks), w, g), +old1 => +a => h1 => h0 => gc.sees(xs, m, old1, ks, c, cl, h1, hk, Sp.At.list{a}, h0))
+    case Sp.Tree.nil{} Sp.At.list{_} _:
+      Unit{}
+    case Sp.Tree.con{+z, +xs} Sp.At.list{+a} Tuple{g, gs}:
+      (gc.sees(z, m, old, ks, c, cl, ho, hk, Sp.At.word{Nt.Mem.get(m, a)}, g), gc.sees(xs, m, old, ks, c, cl, ho, hk, Sp.At.list{1n+a}, gs))
+    case Sp.Tree.leaf{_} Sp.At.list{_} g:
+      match g:
+    case Sp.Tree.cell{_, _, _} Sp.At.list{_} g:
+      match g:
+    case Sp.Tree.nil{} Sp.At.word{_} g:
+      match g:
+    case Sp.Tree.con{_, _} Sp.At.word{_} g:
+      match g:
+
+# The shown cells that some words need
+# ------------------------------------
+
+# each cell of js is one of ks
+def Sub(js: Spots(), +ks: Spots()) -> Data:
+  match js:
+    case Nil{}:
+      Unit
+    case Con{Sp.Spot{+a, +n}, rest}:
+      Sp.And(Sp.Spots.has(ks, a, n), Sub(rest, ks))
+
+def sub.has(js: Spots(), +ks: Spots(), +a: Nat, +n: Nat, s: Sub(js, ks), h: Sp.Spots.has(js, a, n)) -> Sp.Spots.has(ks, a, n):
+  match js s h:
+    case Nil{} _ g:
+      match g:
+    case Con{Sp.Spot{+b, _}, _} Tuple{g, _} Inl{Tuple{e, f}}:
+      %e : Sp.Spots.has(ks, _, n)
+      %f : Sp.Spots.has(ks, b, _)
+      g
+    case Con{Sp.Spot{_, _}, rest} Tuple{_, t} Inr{g}:
+      sub.has(rest, ks, a, n, t, g)
+
+def sub.right(js: Spots(), +ps: Spots(), +ks: Spots(), s: Sub(js, ks)) -> Sub(js, Kp.app(ps, ks)):
+  match js s:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +n}, rest} Tuple{g, t}:
+      (Kp.has.app(ps, ks, a, n, g), sub.right(rest, ps, ks, t))
+
+def sub.refl(js: Spots()) -> Sub(js, js):
+  match js:
+    case Nil{}:
+      Unit{}
+    case Con{Sp.Spot{+a, +n}, +rest}:
+      (Inl{({==}, {==})}, sub.right(rest, [Sp.Spot{a, n}], rest, sub.refl(rest)))
+
+def sub.left(js: Spots(), +ks: Spots(), +ps: Spots(), s: Sub(js, ks)) -> Sub(js, Kp.app(ks, ps)):
+  match js s:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +n}, rest} Tuple{g, t}:
+      (has.left(ks, ps, a, n, g), sub.left(rest, ks, ps, t))
+
+def sub.app(qs: Spots(), +js: Spots(), +ks: Spots(), a: Sub(qs, ks), b: Sub(js, ks)) -> Sub(Kp.app(qs, js), ks):
+  match qs a:
+    case Nil{} _:
+      b
+    case Con{Sp.Spot{_, _}, rest} Tuple{g, t}:
+      (g, sub.app(rest, js, ks, t, b))
+
+def cells.app(qs: Spots(), +js: Spots(), a: Cells(qs), b: Cells(js)) -> Cells(Kp.app(qs, js)):
+  match qs a:
+    case Nil{} _:
+      b
+    case Con{Sp.Spot{_, 0n}, _} a0:
+      match a0:
+    case Con{Sp.Spot{_, 1n+_}, rest} a0:
+      cells.app(rest, js, a0, b)
+
+def high.sub(js: Spots(), +ks: Spots(), +h: High(ks), s: Sub(js, ks)) -> High(js):
+  match js s:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +n}, rest} Tuple{g, t}:
+      (high.has(ks, a, n, h, g), high.sub(rest, ks, h, t))
+
+def same.sub(js: Spots(), +ks: Spots(), +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +h: Hp.Spots.same(ks, m, n), s: Sub(js, ks)) -> Hp.Spots.same(js, m, n):
+  match js s:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +k}, rest} Tuple{g, t}:
+      (Kp.same.at(ks, m, n, a, k, h, g), same.sub(rest, ks, m, n, h, t))
+
+def Wides(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +js: Spots(), +ks: Spots()) -> Type:
+  @+new: Spots() -> @+old: Spots() -> @+a: Nat -> Sees.list(xs, m, new, old, js, a) -> Sees.list(xs, m, new, old, ks, a)
+
+def widen.where(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +js: Spots(), +ks: Spots(), +a: Nat, +s: Sub(js, ks), wh: Where(t, xs, m, new, old, js, a), ih: Wides(xs, m, js, ks)) -> Where(t, xs, m, new, old, ks, a):
+  match wh:
+    case Inl{(has, kids)}:
+      Inl{(has, ih(new, old, a, kids))}
+    case Inr{Inl{(has, kids)}}:
+      Inr{Inl{(has, ih(Nil{}, Sp.Spots.gen(old, a), a, kids))}}
+    case Inr{Inr{Inl{(has, (b, kids))}}}:
+      Inr{Inr{Inl{(sub.has(js, ks, a, Sp.Tree.count(xs), s, has), (b, ih(Nil{}, Nil{}, a, kids)))}}}
+    case Inr{Inr{Inr{f}}}:
+      Inr{Inr{Inr{f}}}
+
+def widen.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +js: Spots(), +ks: Spots(), +s: Sub(js, ks), +w: Nt.Wd, h: Cell.of(t, d, xs, m, new, old, js, w), ih: Wides(xs, m, js, ks)) -> Sees.at(Sp.Tree.cell{t, d, xs}, m, new, old, ks, Sp.At.word{w}):
+  (+a, (+o, (e, (size, (some, wh))))) = h
+  cell.out(t, d, xs, m, new, old, ks, a, o, w, e, (size, (some, widen.where(t, xs, m, new, old, js, ks, a, s, wh, ih))))
+
+# with more shown cells, a word holds what it held
+def widen(x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +js: Spots(), +ks: Spots(), +s: Sub(js, ks), p: Sp.At, h: Sees.at(x, m, new, old, js, p)) -> Sees.at(x, m, new, old, ks, p):
+  match x p h:
+    case Sp.Tree.leaf{_} Sp.At.word{_} g:
+      g
+    case Sp.Tree.cell{+t, +d, +xs} Sp.At.word{+w} g:
+      widen.cell(t, d, xs, m, new, old, js, ks, s, w, cell.inv(t, d, xs, m, new, old, js, w, g), +new1 => +old1 => +a => h0 => widen(xs, m, new1, old1, js, ks, s, Sp.At.list{a}, h0))
+    case Sp.Tree.nil{} Sp.At.list{_} _:
+      Unit{}
+    case Sp.Tree.con{+z, +xs} Sp.At.list{+a} Tuple{g, gs}:
+      (widen(z, m, new, old, js, ks, s, Sp.At.word{Nt.Mem.get(m, a)}, g), widen(xs, m, new, old, js, ks, s, Sp.At.list{1n+a}, gs))
+    case Sp.Tree.leaf{_} Sp.At.list{_} g:
+      match g:
+    case Sp.Tree.cell{_, _, _} Sp.At.list{_} g:
+      match g:
+    case Sp.Tree.nil{} Sp.At.word{_} g:
+      match g:
+    case Sp.Tree.con{_, _} Sp.At.word{_} g:
+      match g:
+
+def closed.wide(vs: Spots(), +js: Spots(), +ks: Spots(), +m: List<&2, Nt.Wd>, +s: Sub(js, ks), h: Closed(vs, js, m)) -> Closed(vs, ks, m):
+  match vs h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, +n}, rest} Tuple{Tuple{+xs, Tuple{e, Tuple{b, g}}}, t}:
+      ((xs, (e, (b, widen(xs, m, Nil{}, Nil{}, js, ks, s, Sp.At.list{a}, g)))), closed.wide(rest, js, ks, m, s, t))
+
+def closed.app(us: Spots(), +vs: Spots(), +ks: Spots(), +m: List<&2, Nt.Wd>, a: Closed(us, ks, m), b: Closed(vs, ks, m)) -> Closed(Kp.app(us, vs), ks, m):
+  match us a:
+    case Nil{} _:
+      b
+    case Con{Sp.Spot{_, _}, rest} Tuple{g, t}:
+      (g, closed.app(rest, vs, ks, m, t, b))
+
+# js are shown cells, closed, and enough for x
+def Reached(+x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +p: Sp.At) -> Data:
+  Hp.Ex(Spots(), js => Sp.And(Cells(js), Sp.And(Closed(js, js, m), Sp.And(Sub(js, ks), Sees.at(x, m, new, old, js, p)))))
+
+def Reaches(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ks: Spots()) -> Type:
+  @+new: Spots() -> @+old: Spots() -> @+a: Nat -> Sees.list(xs, m, new, old, ks, a) -> Reached(xs, m, new, old, ks, Sp.At.list{a})
+
+# the cells at a that a word points to, with those that they need
+def Reach.in(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +a: Nat) -> Data:
+  Hp.Ex(Spots(), js => Sp.And(Cells(js), Sp.And(Closed(js, js, m), Sp.And(Sub(js, ks), Where(t, xs, m, new, old, js, a)))))
+
+def one.cell(+a: Nat, n: Nat, +js: Spots(), some: Sp.Le(1n, n), c: Cells(js)) -> Cells(Con{Sp.Spot{a, n}, js}):
+  match n:
+    case 0n:
+      K.ff(Cells(Con{Sp.Spot{a, 0n}, js}), some)
+    case 1n+_:
+      c
+
+def reach.shown(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +a: Nat, some: Sp.Le(1n, Sp.Tree.count(xs)), has: Sp.Spots.has(ks, a, Sp.Tree.count(xs)), +b: Yes(Tree.is_bare(xs)), r: Reached(xs, m, Nil{}, Nil{}, ks, Sp.At.list{a})) -> Reach.in(t, xs, m, new, old, ks, a):
+  (+js, (c, (cl, (s, +see)))) = r
+  +n = Sp.Tree.count(xs)
+  +ls = {Con{Sp.Spot{a, n}, js} : Spots()}
+  +up = {sub.right(js, [Sp.Spot{a, n}], js, sub.refl(js)) : Sub(js, ls)}
+  +kids = widen(xs, m, Nil{}, Nil{}, js, ls, up, Sp.At.list{a}, see)
+  (ls, (one.cell(a, n, js, some, c), (((xs, ({==}, (b, kids))), closed.wide(js, js, ls, m, up, cl)), ((has, s), Inr{Inr{Inl{(Inl{({==}, {==})}, (b, kids))}}}))))
+
+def reach.new(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +a: Nat, has: Sp.Spots.has(new, a, Sp.Tree.count(xs)), r: Reached(xs, m, new, old, ks, Sp.At.list{a})) -> Reach.in(t, xs, m, new, old, ks, a):
+  (+js, (c, (cl, (s, see)))) = r
+  (js, (c, (cl, (s, Inl{(has, see)}))))
+
+def reach.old(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +a: Nat, has: Sp.Spots.has(old, a, Sp.Tree.count(xs)), r: Reached(xs, m, Nil{}, Sp.Spots.gen(old, a), ks, Sp.At.list{a})) -> Reach.in(t, xs, m, new, old, ks, a):
+  (+js, (c, (cl, (s, see)))) = r
+  (js, (c, (cl, (s, Inr{Inl{(has, see)}}))))
+
+def reach.where(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +a: Nat, some: Sp.Le(1n, Sp.Tree.count(xs)), wh: Where(t, xs, m, new, old, ks, a), ih: Reaches(xs, m, ks)) -> Reach.in(t, xs, m, new, old, ks, a):
+  match wh:
+    case Inl{(has, kids)}:
+      reach.new(t, xs, m, new, old, ks, a, has, ih(new, old, a, kids))
+    case Inr{Inl{(has, kids)}}:
+      reach.old(t, xs, m, new, old, ks, a, has, ih(Nil{}, Sp.Spots.gen(old, a), a, kids))
+    case Inr{Inr{Inl{(has, (+b, kids))}}}:
+      reach.shown(t, xs, m, new, old, ks, a, some, has, b, ih(Nil{}, Nil{}, a, kids))
+    case Inr{Inr{Inr{f}}}:
+      (Nil{}, (Unit{}, (Unit{}, (Unit{}, Inr{Inr{Inr{f}}}))))
+
+def reach.out(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +w: Nt.Wd, +a: Nat, +o: Bool, e: {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd},
+  size: {Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, some: Sp.Le(1n, Sp.Tree.count(xs)), r: Reach.in(t, xs, m, new, old, ks, a)) -> Reached(Sp.Tree.cell{t, d, xs}, m, new, old, ks, Sp.At.word{w}):
+  (+js, (c, (cl, (s, wh)))) = r
+  (js, (c, (cl, (s, cell.out(t, d, xs, m, new, old, js, a, o, w, e, (size, (some, wh)))))))
+
+def reach.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +w: Nt.Wd, h: Cell.of(t, d, xs, m, new, old, ks, w), ih: Reaches(xs, m, ks)) -> Reached(Sp.Tree.cell{t, d, xs}, m, new, old, ks, Sp.At.word{w}):
+  (+a, (+o, (e, (size, (+some, wh))))) = h
+  reach.out(t, d, xs, m, new, old, ks, w, a, o, e, size, some, reach.where(t, xs, m, new, old, ks, a, some, wh, ih))
+
+def reach.con(+z: Sp.Tree, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), +a: Nat, r: Reached(z, m, new, old, ks, Sp.At.word{Nt.Mem.get(m, a)}), q: Reached(xs, m, new, old, ks, Sp.At.list{1n+a})) -> Reached(Sp.Tree.con{z, xs}, m, new, old, ks, Sp.At.list{a}):
+  (+qs, (c1, (cl1, (s1, see1)))) = r
+  (+js, (c2, (cl2, (s2, see2)))) = q
+  +ls = Kp.app(qs, js)
+  +u1 = {sub.left(qs, qs, js, sub.refl(qs)) : Sub(qs, ls)}
+  +u2 = {sub.right(js, qs, js, sub.refl(js)) : Sub(js, ls)}
+  (ls, (cells.app(qs, js, c1, c2), (closed.app(qs, js, ls, m, closed.wide(qs, qs, ls, m, u1, cl1), closed.wide(js, js, ls, m, u2, cl2)), (sub.app(qs, js, ks, s1, s2),
+    (widen(z, m, new, old, qs, ls, u1, Sp.At.word{Nt.Mem.get(m, a)}, see1), widen(xs, m, new, old, js, ls, u2, Sp.At.list{1n+a}, see2))))))
+
+# LEMMA: some shown cells are enough for x, and they are closed
+def reach(x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Spots(), +old: Spots(), +ks: Spots(), p: Sp.At, h: Sees.at(x, m, new, old, ks, p)) -> Reached(x, m, new, old, ks, p):
+  match x p h:
+    case Sp.Tree.leaf{_} Sp.At.word{_} g:
+      (Nil{}, (Unit{}, (Unit{}, (Unit{}, g))))
+    case Sp.Tree.cell{+t, +d, +xs} Sp.At.word{+w} g:
+      reach.cell(t, d, xs, m, new, old, ks, w, cell.inv(t, d, xs, m, new, old, ks, w, g), +new1 => +old1 => +a => h0 => reach(xs, m, new1, old1, ks, Sp.At.list{a}, h0))
+    case Sp.Tree.nil{} Sp.At.list{_} _:
+      (Nil{}, (Unit{}, (Unit{}, (Unit{}, Unit{}))))
+    case Sp.Tree.con{+z, +xs} Sp.At.list{+a} Tuple{g, gs}:
+      reach.con(z, xs, m, new, old, ks, a, reach(z, m, new, old, ks, Sp.At.word{Nt.Mem.get(m, a)}, g), reach(xs, m, new, old, ks, Sp.At.list{1n+a}, gs))
+    case Sp.Tree.leaf{_} Sp.At.list{_} g:
+      match g:
+    case Sp.Tree.cell{_, _, _} Sp.At.list{_} g:
+      match g:
+    case Sp.Tree.nil{} Sp.At.word{_} g:
+      match g:
+    case Sp.Tree.con{_, _} Sp.At.word{_} g:
+      match g:
+
+# Another memory
+# --------------
+
+# n has the words of m in the cells ks, and in the frame at the bottom
+def Stays(+ks: Spots(), +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>) -> Data:
+  Sp.And(Hp.Spots.same(ks, m, n), {Hp.Mem.words(2n, n, Rt.Bottom.frame()) == Hp.Mem.words(2n, m, Rt.Bottom.frame()) : List<&2, Nt.Wd>})
+
+def Stay(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +ks: Spots()) -> Type:
+  @+a: Nat -> Kp.Same(xs, m, n, Sp.At.list{a}) -> Sees.list(xs, m, Nil{}, Nil{}, ks, a) -> Sees.list(xs, n, Nil{}, Nil{}, ks, a)
+
+def stay.in(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +ks: Spots(), +a: Nat, +same: Hp.Spots.same(ks, m, n), +bot: {Hp.Mem.words(2n, n, Rt.Bottom.frame()) == Hp.Mem.words(2n, m, Rt.Bottom.frame()) : List<&2, Nt.Wd>}, +size: {Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(xs)),
+  wh: Where(t, xs, m, Nil{}, Nil{}, ks, a), ih: Stay(xs, m, n, ks)) -> Cell.in(t, xs, n, Nil{}, Nil{}, ks, a):
+  match wh:
+    case Inl{(f, _)}:
+      match f:
+    case Inr{Inl{(f, _)}}:
+      match f:
+    case Inr{Inr{Inl{(+has, (b, kids))}}}:
+      +w = Kp.same.at(ks, m, n, a, Sp.Tree.count(xs), same, has)
+      (Kp.size.keep(t, Sp.Tree.count(xs), m, n, a, some, w, size), (some, Inr{Inr{Inl{(has, (b, ih(a, w, kids)))}}}))
+    case Inr{Inr{Inr{(f, (+e, (+c, ls)))}}}:
+      +w = Kp.bottom.same(Sp.Tree.count(xs), a, m, n, c, e, bot)
+      (Kp.size.keep(t, Sp.Tree.count(xs), m, n, a, some, w, size), (some, Inr{Inr{Inr{(f, (e, (c, Kp.leaves.keep(xs, m, n, a, w, ls))))}}}))
+
+def stay.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +ks: Spots(), +st: Stays(ks, m, n), +w: Nt.Wd, h: Cell.of(t, d, xs, m, Nil{}, Nil{}, ks, w), ih: Stay(xs, m, n, ks)) -> Sees.at(Sp.Tree.cell{t, d, xs}, n, Nil{}, Nil{}, ks, Sp.At.word{w}):
+  (+same, +bot) = st
+  (+a, (+o, (e, (size, (some, wh))))) = h
+  cell.out(t, d, xs, n, Nil{}, Nil{}, ks, a, o, w, e, stay.in(t, xs, m, n, ks, a, same, bot, size, some, wh, ih))
+
+# LEMMA: shown cells hold what they held, when their words stay
+def stay(x: Sp.Tree, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +ks: Spots(), +st: Stays(ks, m, n), p: Sp.At, sm: Kp.Same(x, m, n, p), h: Sees.at(x, m, Nil{}, Nil{}, ks, p)) -> Sees.at(x, n, Nil{}, Nil{}, ks, p):
+  match x p sm h:
+    case Sp.Tree.leaf{_} Sp.At.word{_} _ g:
+      g
+    case Sp.Tree.cell{+t, +d, +xs} Sp.At.word{+w} _ g:
+      stay.cell(t, d, xs, m, n, ks, st, w, cell.inv(t, d, xs, m, Nil{}, Nil{}, ks, w, g), +a => s0 => h0 => stay(xs, m, n, ks, st, Sp.At.list{a}, s0, h0))
+    case Sp.Tree.nil{} Sp.At.list{_} _ _:
+      Unit{}
+    case Sp.Tree.con{+z, +xs} Sp.At.list{+a} +s0 Tuple{g, gs}:
+      +k = Sp.Tree.count(xs)
+      ((%Equal.sym(Nt.Wd, Nt.Mem.get(n, a), Nt.Mem.get(m, a), Kp.words.first(1n+k, m, n, a, K.le.of_zero(k), s0)) : Sees.at(z, n, Nil{}, Nil{}, ks, Sp.At.word{_}); stay(z, m, n, ks, st, Sp.At.word{Nt.Mem.get(m, a)}, Unit{}, g)),
+        stay(xs, m, n, ks, st, Sp.At.list{1n+a}, Kp.words.rest(k, m, n, a, s0), gs))
+    case Sp.Tree.leaf{_} Sp.At.list{_} _ g:
+      match g:
+    case Sp.Tree.cell{_, _, _} Sp.At.list{_} _ g:
+      match g:
+    case Sp.Tree.nil{} Sp.At.word{_} _ g:
+      match g:
+    case Sp.Tree.con{_, _} Sp.At.word{_} _ g:
+      match g:
+
+def closed.stay(vs: Spots(), +ks: Spots(), +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +st: Stays(ks, m, n), sv: Hp.Spots.same(vs, m, n), h: Closed(vs, ks, m)) -> Closed(vs, ks, n):
+  match vs sv h:
+    case Nil{} _ _:
+      Unit{}
+    case Con{Sp.Spot{+a, +k}, rest} Tuple{s0, s1} Tuple{Tuple{+xs, Tuple{+e, Tuple{b, g}}}, t}:
+      ((xs, (e, (b, stay(xs, m, n, ks, st, Sp.At.list{a}, (%Equal.sym(Nat, Sp.Tree.count(xs), k, e) : {Hp.Mem.words(_, n, a) == Hp.Mem.words(_, m, a) : List<&2, Nt.Wd>}; s0), g)))), closed.stay(rest, ks, m, n, st, s1, t))
