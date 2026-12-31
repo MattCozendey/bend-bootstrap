@@ -209,7 +209,7 @@ def Note.vars() -> List<&2, U32>:
   Vars([Le.Known{G.Rel(), Jr.Rel()}, Le.Known{G.On(), 1}, Le.Known{G.Mode(), G.Mode.many()}, Le.Known{G.Watch(), 4294967295}, Le.Known{G.KL(), 8192}, Le.Known{G.KH(), Hi(Ptr(U32.to_nat(1024)))}, Le.Known{Ma.RL(), 8192}, Le.Known{Ma.RH(), Hi(Ptr(U32.to_nat(1024)))}, Le.Known{Ma.Sp(), 1}])
 
 def none() -> J.Tracks(None{}, Nil{}, Nil{}, False{}, False{}, Note.vars(), Buffers(), Jr.Names(), Marks(), 8n, Cells(), Space()):
-  ((({==}, ({==}, ({==}, ({==}, {==})))), (({==}, {==}), (Unit{}, (Unit{}, (Unit{}, (space(), memory())))))))
+  (0n, ((({==}, ({==}, ({==}, (((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, {==}))))), ({==}, (0n, ({==}, Inl{{==}})))), {==})))), (({==}, {==}), (Unit{}, (Unit{}, (Unit{}, (space(), memory()))))))))
 
 def note() -> Gc.And({List.length(&2, U32, Note.vars()) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Room(None{}, Nil{}, Nil{}), Gc.And(J.Stands(0n, Cells(), Space(), Buffers()),
   Gc.And(J.Tracks(None{}, Nil{}, Nil{}, False{}, False{}, Note.vars(), Buffers(), Jr.Names(), Marks(), 8n, Cells(), Space()), Gc.And(Nw.Room.now(Mem(), Space(), 0n), Gc.And(S.Vars.has(Note.vars(), G.KL(), 8192), Gc.And(S.Vars.has(Note.vars(), G.KH(), Hi(Ptr(U32.to_nat(1024)))),
@@ -244,14 +244,14 @@ def Own() -> Maybe<&2, S.Own>:
   Some{S.Own{U32.to_nat(1000), S.Offer{Frame(), Beside()}, Nil{}}}
 
 def Own.vars(+join: U32) -> List<&2, U32>:
-  Vars([Le.Known{G.Rel(), Jr.Rel()}, Le.Known{G.On(), 1}, Le.Known{G.Ent(), 1}, Le.Known{G.Fc(), 1}, Le.Known{G.Join(), join}, Le.Known{G.Watch(), 8192}, Le.Known{G.Phase(), 3}, Le.Known{G.KL(), 8192}, Le.Known{G.KH(), Hi(Ptr(U32.to_nat(1024)))}, Le.Known{Ma.RL(), 8192},
+  Vars([Le.Known{G.Rel(), Jr.Rel()}, Le.Known{G.On(), 1}, Le.Known{G.Ent(), 1}, Le.Known{G.Fc(), 1}, Le.Known{G.Ripe(), 1}, Le.Known{G.Join(), join}, Le.Known{G.Watch(), 8192}, Le.Known{G.Phase(), 3}, Le.Known{G.KL(), 8192}, Le.Known{G.KH(), Hi(Ptr(U32.to_nat(1024)))}, Le.Known{Ma.RL(), 8192},
     Le.Known{Ma.RH(), Hi(Ptr(U32.to_nat(1024)))}, Le.Known{Ma.Sp(), 1}])
 
 def last(+vs: List<&2, U32>, a: S.Vars.has(vs, G.Watch(), 8192), b: S.Vars.has(vs, G.Phase(), 3)) -> J.Last(1n, 1n, vs, Buffers(), 8n, Space()):
   (8192, ({==}, (a, Inl{({==}, (3, ({==}, b)))})))
 
 def works() -> J.Tracks(Own(), Nil{}, Nil{}, False{}, False{}, Own.vars(0), Buffers(), Jr.Names(), Marks(), 8n, Cells(), Space()):
-  ((({==}, ({==}, ({==}, ({==}, {==})))), (last(Own.vars(0), {==}, {==}), (({==}, ({==}, {==})), (Unit{}, ((holds(), Unit{}), (space(), memory())))))))
+  (1n, ((({==}, ({==}, ({==}, (((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, {==}))))), ({==}, (1n, ({==}, Inl{{==}})))), {==})))), (last(Own.vars(0), {==}, {==}), (({==}, ({==}, {==})), (Unit{}, ((holds(), Unit{}), (space(), memory()))))))))
 
 def back.finish() -> Gc.And({List.length(&2, U32, Own.vars(0)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Tracks(Own(), Nil{}, Nil{}, False{}, False{}, Own.vars(0), Buffers(), Jr.Names(), Marks(), 8n, Cells(), Space()),
   Gc.And(S.Vars.has(Own.vars(0), G.KL(), 8192), Gc.And(S.Vars.has(Own.vars(0), G.KH(), Hi(Ptr(U32.to_nat(1024)))), J.Last.is(Own.vars(0), 3, 8192))))):
@@ -259,7 +259,7 @@ def back.finish() -> Gc.And({List.length(&2, U32, Own.vars(0)) == Nat.add(U32.to
 
 # it is in the frame of the offer, whose value is a hole
 def enters() -> J.Tracks(Own(), Nil{}, Nil{}, True{}, True{}, Own.vars(1), Buffers(), Jr.Names(), Marks(), 8n, Cells(), Space()):
-  ((({==}, ({==}, ({==}, ({==}, {==})))), (last(Own.vars(1), {==}, {==}), (({==}, ({==}, {==})), (Unit{}, ((holds(), Unit{}), (space(), memory())))))))
+  (1n, ((({==}, ({==}, ({==}, (((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, {==}))))), ({==}, (1n, ({==}, Inl{{==}})))), {==})))), (last(Own.vars(1), {==}, {==}), (({==}, ({==}, {==})), (Unit{}, ((holds(), Unit{}), (space(), memory()))))))))
 
 def pushed.still() -> Gc.And({List.length(&2, U32, Own.vars(1)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Tracks(Own(), Nil{}, Nil{}, True{}, True{}, Own.vars(1), Buffers(), Jr.Names(), Marks(), 8n, Cells(), Space()),
   Gc.And(S.Vars.has(Own.vars(1), Ma.RL(), 8192), Gc.And(S.Vars.has(Own.vars(1), Ma.RH(), Hi(Ptr(U32.to_nat(1024)))), Gc.And(S.Vars.has(Own.vars(1), Ma.Sp(), 1), {Me.Read(Buffers(), 1, U32.add(U32.shrn(8192, 2n), 1)) == Some{18305} : Maybe<&2, U32>}))))):
@@ -273,10 +273,10 @@ def Offers() -> List<&2, S.Entry>:
   [S.Entry{8n, S.Offer{Frame(), Beside()}, S.Phase.self{Beside()}, Nil{}}]
 
 def Back.vars() -> List<&2, U32>:
-  Vars([Le.Known{G.Rel(), Jr.Rel()}, Le.Known{G.On(), 1}, Le.Known{G.Ent(), 1}, Le.Known{G.Fc(), 1}, Le.Known{G.Watch(), 8192}, Le.Known{G.Phase(), 2}, Le.Known{G.KL(), 8192}, Le.Known{G.KH(), Hi(Ptr(U32.to_nat(1024)))}])
+  Vars([Le.Known{G.Rel(), Jr.Rel()}, Le.Known{G.On(), 1}, Le.Known{G.Ent(), 1}, Le.Known{G.Fc(), 1}, Le.Known{G.Ripe(), 1}, Le.Known{G.Watch(), 8192}, Le.Known{G.Phase(), 2}, Le.Known{G.KL(), 8192}, Le.Known{G.KH(), Hi(Ptr(U32.to_nat(1024)))}])
 
 def offers() -> J.Tracks(None{}, Offers(), Nil{}, False{}, False{}, Back.vars(), Buffers.of(True{}), Jr.Names(), Marks(), 8n, Cells.of(True{}), Space()):
-  ((({==}, ({==}, ({==}, ({==}, {==})))), ((8192, ({==}, ({==}, Inl{({==}, (2, ({==}, {==})))}))), (Unit{}, ((({==}, {==}), Unit{}), ((holds.of(True{}), Unit{}), (space.of(True{}), memory.of(True{}))))))))
+  (1n, ((({==}, ({==}, ({==}, (((Offers(), (Nil{}, ({==}, ({==}, (Unit{}, {==}))))), ({==}, (1n, ({==}, Inl{{==}})))), {==})))), ((8192, ({==}, ({==}, Inl{({==}, (2, ({==}, {==})))}))), (Unit{}, ((({==}, {==}), Unit{}), ((holds.of(True{}), Unit{}), (space.of(True{}), memory.of(True{})))))))))
 
 # LEMMA: all premises of Back.pops.law hold for this state
 def back.pops() -> Gc.And({List.length(&2, U32, Back.vars()) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Room(None{}, Offers(), Nil{}), Gc.And(J.Stands(0n, Cells.of(True{}), Space(), Buffers.of(True{})),
@@ -295,3 +295,16 @@ def Told(e: Maybe<&2, Me.St>) -> Maybe<&2, U32>:
 
 def back.run() -> Gc.And({Entries(Me.Code.run(G.Seq(G.Back(), G.Top.late()), 0, 0, 0, Back.vars(), Buffers.of(True{}))) == Some{0} : Maybe<&2, U32>}, {Told(Me.Code.run(G.Seq(G.Back(), G.Top.late()), 0, 0, 0, Back.vars(), Buffers.of(True{}))) == Some{1} : Maybe<&2, U32>}):
   ({==}, {==})
+
+# An offer that is still open
+# ---------------------------
+# Nobody has it yet, so the variable of those before the first open one is 0, and that of all offers is 1. Most real states are so.
+
+def Open.offers() -> List<&2, S.Entry>:
+  [S.Entry{8n, S.Offer{Frame(), Beside()}, S.Phase.open{}, Nil{}}]
+
+def Open.vars() -> List<&2, U32>:
+  Vars([Le.Known{G.Ent(), 1}, Le.Known{G.Ripe(), 1}])
+
+def open.counted() -> J.Counted(None{}, Open.offers(), 1n, 0n, Open.vars()):
+  ((Nil{}, (Open.offers(), ({==}, ({==}, (Unit{}, {==}))))), ({==}, (1n, ({==}, Inl{{==}}))))
