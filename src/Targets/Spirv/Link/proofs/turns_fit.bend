@@ -136,9 +136,16 @@ def known.all(us: Bo.Turns(), +o: Bd.Own, h: Bo.Right(us, Bo.Own(o))) -> Known(H
 def Was(us: Bo.Turns(), +o: Bd.Own) -> Ed.Linked:
   Tu.Turns.linked(~Ed.Runtime, ~Fs(), ~Ed.Linked, ~Ed.Patch, ~Bo.Link.none, ~Es.Link.step, us, Bo.Own(o))
 
-# the linker has the program of the turns us
+def Last(us: Bo.Turns(), +start: Fs()) -> Data:
+  match us:
+    case Nil{}:
+      Unit
+    case Con{+t, _}:
+      {start == Ed.Runtime.start(RunOf(t)) : Fs()}
+
+# the linker has the program of the turns us, with the start of the last one
 type Past<-us: Bo.Turns(), -o: Bd.Own> is Data:
-  Past{start: Fs(), hs: Rl.Objects(), cached: Ch.Cached<hs, Homes(us)>, stand: St.Stand<Was(us, o), True{}, start, hs, Sr.Prog(Homes(us), Rt(o), start)>}
+  Past{start: Fs(), hs: Rl.Objects(), cached: Ch.Cached<hs, Homes(us)>, last: Last(us, start), stand: St.Stand<Was(us, o), True{}, start, hs, Sr.Prog(Homes(us), Rt(o), start)>}
 
 def step.is(t: Bo.Turn(), +us: Bo.Turns(), +o: Bd.Own) -> {Bo.Out(t, us, Bo.Own(o)) == Ed.Linked.step(Was(us, o), RunOf(t), EditsOf(t), C.Locals.few()) : St.Out()}:
   match t:
@@ -191,7 +198,7 @@ def past.first(+t: Bo.Turn(), +o: Bd.Own, +a: Bo.Asked(t, Nil{}, Bo.Own(o)), +h:
   +fair = fair.of(t, Nil{}, o, a)
   +e = step.is(t, Nil{}, o)
   +s0 = Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, C.Locals.few())
-  Past{Ed.Runtime.start(r), Hs1(es), Ch.cached.edits(es, Hm.Homes.none(Fs()), Nil{}, Nil{}, Ch.Cached.none{{==}, {==}}, fair),
+  Past{Ed.Runtime.start(r), Hs1(es), Ch.cached.edits(es, Hm.Homes.none(Fs()), Nil{}, Nil{}, Ch.Cached.none{{==}, {==}}, fair), {==},
     (%Equal.sym(St.Out(), Bo.Out(t, Nil{}, Bo.Own(o)), s0, e) : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, _), True{}, Ed.Runtime.start(r), Hs1(es), Sr.Prog(Homes([t]), Rt(o), Ed.Runtime.start(r))>;
       %rt.is(o, t, Nil{}, a) : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, s0), True{}, Ed.Runtime.start(r), Hs1(es), Sr.Prog(Homes([t]), _, Ed.Runtime.start(r))>;
       first.stands(r, es, C.Locals.few(), fair, Se.ready.fine(es, Nil{}, Ed.Runtime.rt(r), Ed.Runtime.start(r), given), (%e : {Ff.Fit(_) == True{} : Bool}; h)))}
@@ -202,14 +209,14 @@ def past.stand(+us: Bo.Turns(), +o: Bd.Own, +st0: Fs(), +hs: Rl.Objects(), +rt: 
 
 def past.next(+t: Bo.Turn(), +us: Bo.Turns(), +o: Bd.Own, +a: Bo.Asked(t, us, Bo.Own(o)), +k: Known(Homes(us)), p: Past<us, o>, +h: {Ff.Fit(Bo.Out(t, us, Bo.Own(o))) == True{} : Bool}) -> Past<Con{t, us}, o>:
   match p:
-    case Past{+st0, +hs, +cached, +stand}:
+    case Past{+st0, +hs, +cached, _, +stand}:
       +r = RunOf(t)
       +es = EditsOf(t)
       +er = rt.is(o, t, us, a)
       +e = step.is(t, us, o)
       +s0 = Ed.Linked.step(Was(us, o), r, es, C.Locals.few())
       +new = Ch.cached.edits(es, hs, Homes(us), Homes(us), cached, fair.of(t, us, o, a))
-      Past{Ed.Runtime.start(r), Rl.Objects.edit(es, hs), new,
+      Past{Ed.Runtime.start(r), Rl.Objects.edit(es, hs), new, {==},
         (%Equal.sym(St.Out(), Bo.Out(t, us, Bo.Own(o)), s0, e) : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, _), True{}, Ed.Runtime.start(r), Rl.Objects.edit(es, hs), Sr.Prog(Homes(Con{t, us}), Rt(o), Ed.Runtime.start(r))>;
           %er : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, s0), True{}, Ed.Runtime.start(r), Rl.Objects.edit(es, hs), Sr.Prog(Homes(Con{t, us}), _, Ed.Runtime.start(r))>;
           Sv.step.stands(Was(us, o), r, es, C.Locals.few(), Homes(us), st0, hs, new, given.of(o, t, us, a, k), past.stand(us, o, st0, hs, Ed.Runtime.rt(r), er, stand), (%e : {Ff.Fit(_) == True{} : Bool}; h)))}
@@ -231,7 +238,7 @@ def fresh.order(+t: Bo.Turn(), +us: Bo.Turns(), +fe: Fe.Es(), f: Bo.Fresh(fe, Co
 
 def next.fits(+t: Bo.Turn(), +us: Bo.Turns(), +o: Bd.Own, +a: Bo.Asked(t, us, Bo.Own(o)), +k: Known(Homes(us)), p: Past<us, o>, +bs: Fs(), +ord: Od.Ord(bs, NewOf(t, us))) -> {Ff.Fit(Bo.Out(t, us, Bo.Own(o))) == Ff.Fresh(bs, C.Locals.few()) : Bool}:
   match p:
-    case Past{+st0, +hs, +cached, +stand}:
+    case Past{+st0, +hs, +cached, _, +stand}:
       +r = RunOf(t)
       +es = EditsOf(t)
       +most = C.Locals.few()
