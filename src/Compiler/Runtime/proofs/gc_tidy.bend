@@ -287,9 +287,9 @@ def engine.swept(+h: Hp.Eng, +ans: List<&2, Bool>, ok: En.Engine(h)) -> En.Engin
 def Parts(+o: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, +t: Nt.State) -> Data:
   Hp.Ex(List<&2, Nt.Wd>, n => Hp.Ex(List<&2, Bool>, ans => Sp.And({t == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State}, Sp.And(Ah.Low(o, m, n), As.Drops(Hp.Eng.oks(h), ans)))))
 
-def parts.of(+o: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, t: Nt.State, mv: Ah.Shift(o, Hp.State.of(m, rg, h), t)) -> Parts(o, m, rg, h, t):
+def parts.of(+o: Nat, +hi: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, t: Nt.State, mv: Ah.Shift(o, hi, Hp.State.of(m, rg, h), t)) -> Parts(o, m, rg, h, t):
   match t mv:
-    case Nt.State{+n, +hs, +p, +x, +ans} Tuple{on, Tuple{e1, Tuple{e2, Tuple{e3, d}}}}:
+    case Nt.State{+n, +hs, +p, +x, +ans} Tuple{Tuple{on, _}, Tuple{e1, Tuple{e2, Tuple{e3, d}}}}:
       (n, (ans, ((%Equal.sym(List<&2, Nt.Wd>, hs, Sp.Regs.words(rg), e1) : {Nt.State{n, _, p, x, ans} == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State};
         %Equal.sym(Nat, p, Hp.Eng.pages(h), e2) : {Nt.State{n, Sp.Regs.words(rg), _, x, ans} == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State};
         %Equal.sym(Nat, x, Hp.Eng.max(h), e3) : {Nt.State{n, Sp.Regs.words(rg), Hp.Eng.pages(h), _, ans} == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State};
@@ -352,13 +352,13 @@ def swept.end(+y: Rt.Layout, +lq: Sp.Lim, +m0: List<&2, Nt.Wd>, +g: Hp.Eng, +xs:
 
 def swept.of(+y: Rt.Layout, +lq: Sp.Lim, +m0: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +r: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, +cs: List<&2, Sp.Spot>, +got: Full(y, lq, m0, g, xs, a, r, m, rg, h, cs),
   +ag: Hp.Ex(Nat, b => Sp.Spots.aged(cs, Rt.Layout.old(y), Rm.Top(rg), b)), +o: Nat, +eo: {2n+o == Rt.Layout.old(y) : Nat}, +two: Sp.Le(2n, o), +sl: Sp.Le(2n, Rt.Layout.start(y)), +nu: Sp.Le(Nat.sub(Rt.Layout.start(y), 2n), o), +mo: Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most())), +k: Nat, +ek: {Nat.add(k, Rt.Layout.old(y)) == Rm.Top(rg) : Nat}, +res: Nt.Res,
-  td: Sw.Tidied(ds, Hp.Mem.words(k, m, Rt.Layout.old(y)), o, Hp.Eng.max(g), Hp.State.of(m, rg, h), res)) -> Swept(y, lq, Hp.Eng.max(g), ds, g, xs, a, m0, r, res):
+  td: Sw.Tidied(ds, Hp.Mem.words(k, m, Rt.Layout.old(y)), o, Rm.Top(rg), Hp.Eng.max(g), Hp.State.of(m, rg, h), res)) -> Swept(y, lq, Hp.Eng.max(g), ds, g, xs, a, m0, r, res):
   (+t, (+es, (+ns, (run, (mv, (flat, (+en, sv0))))))) = td
   +old = Rt.Layout.old(y)
   +vs = Hp.Mem.words(k, m, old)
   +e1 = {(%eo : {Hp.Mem.words(M.len(vs), Sp.State.mem(t), _) == ns : List<&2, Nt.Wd>}; en) : {Hp.Mem.words(M.len(vs), Sp.State.mem(t), old) == ns : List<&2, Nt.Wd>}}
   +e2 = {(%Li.len.words(k, m, old) : {Hp.Mem.words(_, Sp.State.mem(t), old) == ns : List<&2, Nt.Wd>}; e1) : {Hp.Mem.words(k, Sp.State.mem(t), old) == ns : List<&2, Nt.Wd>}}
-  swept.end(y, lq, m0, g, xs, a, ds, r, m, rg, h, cs, got, ag, o, two, sl, nu, mo, k, ek, res, t, es, run, flat, (%Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(k, Sp.State.mem(t), old), ns, e2) : He.Sames(ds, es, vs, _); sv0), parts.of(o, m, rg, h, t, mv))
+  swept.end(y, lq, m0, g, xs, a, ds, r, m, rg, h, cs, got, ag, o, two, sl, nu, mo, k, ek, res, t, es, run, flat, (%Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(k, Sp.State.mem(t), old), ns, e2) : He.Sames(ds, es, vs, _); sv0), parts.of(o, Rm.Top(rg), m, rg, h, t, mv))
 
 # The steps of a sweep
 # --------------------

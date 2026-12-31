@@ -157,7 +157,7 @@ WORK.BLOCK.LAW AND STUCK.LAW (done, 505e4974): both in the text of a8c8f1ab, wit
   Below them, each with no refused def in its small book:
   free_flow.bend run: from Run.good alone, the blocks of a helper push no hook and have it (Ready of frames_over.bend), for both targets.
   run_keeps.bend what a helper keeps from h0 to h; work_round.bend and work_turn.bend from the end of a call to an end of Work.next or a call of a lower rank;
-  work_block_room.bend no room at c; work_enter.bend a call runs its code with the room; work_once.bend one call in both forms; work_bodies.bend the bodies of any/.
+  work_block_room.bend no room at c; work_enter.bend a call runs its code with the room; work_step.bend one call in both forms; work_bodies.bend the bodies of any/.
   helper_known.bend known and enters, from Work.is_of alone; work_found.bend eval, apply and call in the helper; work_place.bend Covers from Role.asks.
   A call can pass to the hook without a step of Flow. Near is not less then: replied of work_any.bend (Reply.law) starts at the same Near.
 TOOLS

@@ -11,6 +11,7 @@ import ../../Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/lin.bend as Li
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
+import ../../Naive/proofs/kit.bend as Nk
 import ./den.bend as D
 import ./rel.bend as R
 import ./act_spec.bend as A
@@ -50,7 +51,7 @@ def code.app(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, own: R.Ctx.own(cx, R.Cx
     xs => gs => u => v => p => b => k0 => d1 => d2 => s1 => s2 => k => Ki.p4.use(R.TabOk(t, x, env, r), R.Went(Dr.Mode.goes(Dr.Mode.moved(o)), x, 1n+n), R.Tasks(St.tasks(Dr.Mode.moved(o)), r), {Dr.Mode.has_plain(Dr.Mode.moved(o)) == R.Cx.plain(x) : Bool},
       A.Code.right(~limits, c, e, fs, t, o, cx, x, env), Ju.next.of(c, e, fs, t, o, x, env, r, n, h),
       tb => went => tk => pl => Ap.call.ok(~limits, cx, d, f0, a0, fs, t, Dr.Mode.moved(o), x, env, r, 1n+n, Cs.st.app(d, f0, a0, fs, t, Dr.Mode.moved(o), x, env, r, 1n+n, tb, gs, p, u, s1, v, s2, k, went,
-        two.held(x, n, Cd.State{c, xs, gs}, k0, Cd.Atom.val(R.Cx.defs(x), xs, f), Cd.Atom.val(R.Cx.defs(x), xs, a), u, v, gs, d1, d2, {==}), tk, pl), own, kc, w)))
+        two.held(x, n, Cd.State{c, xs, gs}, k0, Cd.Atom.val(R.Cx.defs(x), xs, f), Cd.Atom.val(R.Cx.defs(x), xs, a), u, v, gs, d1, d2, {==}), (False{}, (n, (Cd.State{c, xs, gs}, (Nil{}, (k0, {==}))))), tk, pl), own, kc, w)))
 
 # call
 # ----
@@ -148,7 +149,7 @@ def framed.of(-t: Dr.Tab, +o: Dr.Mode, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -n: 
 def first.call(~limits: Cfg.Limits, +cx: Dr.Ctx, +d: Bool, +t1: Bool, +f0: Dr.Sym, +y: Dr.Sym, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, fr: Framed(t, o, x, env, r, n), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
   +u: Cd.Val, +du: R.Is(D.Sym.den(R.Cx.defs(x), r, f0), u), +q: List<&2, Word(8n)>, +v: Cd.Val, +dv: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), +qs: Cd.Val, +dq: R.Is(D.Sym.den(R.Cx.defs(x), r, p), qs),
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.app(R.Cx.defs(x), d, u, v, Cd.Step.apply.rest(t1, qs, gs)) : Cd.Step}, +m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, qs}})), Sp.Frames.words(gs))),
-  own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), w: R.Fine(x, 1n+n)) ->
+  hd: R.Had(x, Cd.Step.app(R.Cx.defs(x), d, u, v, Cd.Step.apply.rest(t1, qs, gs)), Cd.Step.apply.rest(t1, qs, gs)), own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), w: R.Fine(x, 1n+n)) ->
   R.Act.is(Dr.St.call(~limits, cx, Dr.St{Dr.Run.app{d, f0, y}, Dr.Rest.frames(p, t1, fs), t, Dr.Mode.framed(Dr.Mode.moved(o))}, d, f0, y), x, env):
   +fs2 = Dr.Rest.frames(p, t1, fs)
   +gs2 = Cd.Step.apply.rest(t1, qs, gs)
@@ -158,7 +159,7 @@ def first.call(~limits: Cfg.Limits, +cx: Dr.Ctx, +d: Bool, +t1: Bool, +f0: Dr.Sy
     tb => went => tk => pl => Ap.call.ok(~limits, cx, d, f0, y, fs2, t, o2, x, env, r, 1n+n, Cs.st.app(d, f0, y, fs2, t, o2, x, env, r, 1n+n, tb, gs2, rest.below(p, t1, fs, t, x, env, r, tb, gs, a, qs, dq), u, du, v, dv, k, went,
       Wo.held.by(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), l), Sp.Frames.words(gs)), 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(v)), Sp.Frames.words(gs2)), m,
         Li.lin([Wo.one(u), Wo.one(v), Sp.Frames.words(gs2), l, Sp.Frames.words(gs)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.k{0n}}, {==}, (rest.words(t1, qs, q, v, gs), {==}))), tk, pl), own, kc, w))
+          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.k{0n}}, {==}, (rest.words(t1, qs, q, v, gs), {==}))), hd, tk, pl), own, kc, w))
 
 # the same when the argument runs first
 def first.eval(+f0: Dr.Sym, +y: Dr.Sym, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, fr: Framed(t, o, x, env, r, n), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
@@ -179,13 +180,13 @@ def first.eval(+f0: Dr.Sym, +y: Dr.Sym, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr
 def first.ok(~limits: Cfg.Limits, b: Bool, t1: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +cx: Dr.Ctx, +f0: Dr.Sym, +y: Dr.Sym, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, fr: Framed(t, o, x, env, r, n), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
   +u: Cd.Val, +du: R.Is(D.Sym.den(R.Cx.defs(x), r, f0), u), +q: List<&2, Word(8n)>, +v: Cd.Val, +dv: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), +qs: Cd.Val, +dq: R.Is(D.Sym.den(R.Cx.defs(x), r, p), qs),
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.apply.if(R.Cx.defs(x), b, t1, u, v, Cd.Step.apply.rest(t1, qs, gs)) : Cd.Step}, +m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, qs}})), Sp.Frames.words(gs))),
-  own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), w: R.Fine(x, 1n+n)) ->
+  hd: R.Made(x, Cd.Step.apply.rest(t1, qs, gs)), own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), w: R.Fine(x, 1n+n)) ->
   R.Act.is(Dr.St.apply.first(~limits, Dr.First.of{b, y, p}, cx, Dr.St{Dr.Run.code{c, e}, fs, t, Dr.Mode.moved(o)}, t1, f0), x, env):
   match b t1:
     case True{} +t2:
-      first.call(~limits, cx, True{}, t2, f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, q, v, dv, qs, dq, k, m, own, kc, w)
+      first.call(~limits, cx, True{}, t2, f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, q, v, dv, qs, dq, k, m, (False{}, hd), own, kc, w)
     case False{} False{}:
-      first.call(~limits, cx, False{}, False{}, f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, q, v, dv, qs, dq, k, m, own, kc, w)
+      first.call(~limits, cx, False{}, False{}, f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, q, v, dv, qs, dq, k, m, (False{}, hd), own, kc, w)
     case False{} True{}:
       first.eval(f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, v, dv, qs, dq, k)
 
@@ -202,7 +203,7 @@ def none.ok(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +f0: Dr.Sym,
 # p0: the list of the arguments, which is ps
 def apply.ok(~limits: Cfg.Limits, p0: Dr.Sym, +t1: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +cx: Dr.Ctx, +f0: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +nx: Ju.Next(t, o, x, env, r, n), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
   +u: Cd.Val, +du: R.Is(D.Sym.den(R.Cx.defs(x), r, f0), u), +ps: Cd.Val, dp: R.Is(D.Sym.den(R.Cx.defs(x), r, p0), ps), +k: {R.Cx.at(x, 1n+n) == Cd.Step.apply(R.Cx.defs(x), t1, u, ps, gs) : Cd.Step}, +m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(ps)), Sp.Frames.words(gs))),
-  own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), w: R.Fine(x, 1n+n)) ->
+  +hd: R.Made(x, Nk.After.rest(t1, Some{ps}, gs)), own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), w: R.Fine(x, 1n+n)) ->
   R.Act.is(Dr.St.apply(~limits, cx, Dr.St{Dr.Run.code{c, e}, fs, t, Dr.Mode.moved(o)}, t1, f0, p0), x, env):
   match p0:
     case Dr.Sym.imm{Fl.Val.nil{}}:
@@ -211,15 +212,15 @@ def apply.ok(~limits: Cfg.Limits, p0: Dr.Sym, +t1: Bool, +c: Cd.Code, +e: List<&
         k => m => none.ok(~limits, c, e, f0, fs, t, o, x, env, r, n, nx, gs, a, u, du, k, m))(k, m)
     case Dr.Sym.con{Dr.Sym.imm{Fl.Val.lab{+q}}, Dr.Sym.con{+y, +p}}:
       Sy.con.use(Some{Cd.Val.lab{q}}, D.Sym.den(R.Cx.defs(x), r, Dr.Sym.con{y, p}), z => @+k: {R.Cx.at(x, 1n+n) == Cd.Step.apply(R.Cx.defs(x), t1, u, z, gs) : Cd.Step} ->
-          @+m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(z)), Sp.Frames.words(gs))) ->
+          @+m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(z)), Sp.Frames.words(gs))) -> @+h: R.Made(x, Nk.After.rest(t1, Some{z}, gs)) ->
           R.Act.is(Dr.St.apply.first(~limits, Dr.First.of{Sd.Name.is_eq(q, Cd.Name.quan(True{})), y, p}, cx, Dr.St{Dr.Run.code{c, e}, fs, t, Dr.Mode.moved(o)}, t1, f0), x, env), ps, dp,
-        z1 => z2 => e1 => e2 => k => m => Sy.is.use(Cd.Val.lab{q}, z => @+k: {R.Cx.at(x, 1n+n) == Cd.Step.apply(R.Cx.defs(x), t1, u, Cd.Val.con{z, z2}, gs) : Cd.Step} ->
-            @+m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(Cd.Val.con{z, z2})), Sp.Frames.words(gs))) ->
+        z1 => z2 => e1 => e2 => k => m => h => Sy.is.use(Cd.Val.lab{q}, z => @+k: {R.Cx.at(x, 1n+n) == Cd.Step.apply(R.Cx.defs(x), t1, u, Cd.Val.con{z, z2}, gs) : Cd.Step} ->
+            @+m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(Cd.Val.con{z, z2})), Sp.Frames.words(gs))) -> @+h: R.Made(x, Nk.After.rest(t1, Some{Cd.Val.con{z, z2}}, gs)) ->
             R.Act.is(Dr.St.apply.first(~limits, Dr.First.of{Sd.Name.is_eq(q, Cd.Name.quan(True{})), y, p}, cx, Dr.St{Dr.Run.code{c, e}, fs, t, Dr.Mode.moved(o)}, t1, f0), x, env), z1, e1,
-          k => m => Sy.con.use(D.Sym.den(R.Cx.defs(x), r, y), D.Sym.den(R.Cx.defs(x), r, p), z => @+k: {R.Cx.at(x, 1n+n) == Cd.Step.apply(R.Cx.defs(x), t1, u, Cd.Val.con{Cd.Val.lab{q}, z}, gs) : Cd.Step} ->
-              @+m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(Cd.Val.con{Cd.Val.lab{q}, z})), Sp.Frames.words(gs))) ->
+          k => m => h => Sy.con.use(D.Sym.den(R.Cx.defs(x), r, y), D.Sym.den(R.Cx.defs(x), r, p), z => @+k: {R.Cx.at(x, 1n+n) == Cd.Step.apply(R.Cx.defs(x), t1, u, Cd.Val.con{Cd.Val.lab{q}, z}, gs) : Cd.Step} ->
+              @+m: R.Held(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(Cd.Val.con{Cd.Val.lab{q}, z})), Sp.Frames.words(gs))) -> @+h: R.Made(x, Nk.After.rest(t1, Some{Cd.Val.con{Cd.Val.lab{q}, z}}, gs)) ->
               R.Act.is(Dr.St.apply.first(~limits, Dr.First.of{Sd.Name.is_eq(q, Cd.Name.quan(True{})), y, p}, cx, Dr.St{Dr.Run.code{c, e}, fs, t, Dr.Mode.moved(o)}, t1, f0), x, env), z2, e2,
-            v => qs => dv => dq => k => m => first.ok(~limits, Sd.Name.is_eq(q, Cd.Name.quan(True{})), t1, c, e, cx, f0, y, p, fs, t, o, x, env, r, n, framed.of(t, o, x, env, r, n, nx), gs, a, u, du, q, v, dv, qs, dq, k, m, own, kc, w))(k, m))(k, m))(k, m)
+            v => qs => dv => dq => k => m => h => first.ok(~limits, Sd.Name.is_eq(q, Cd.Name.quan(True{})), t1, c, e, cx, f0, y, p, fs, t, o, x, env, r, n, framed.of(t, o, x, env, r, n, nx), gs, a, u, du, q, v, dv, qs, dq, k, m, h, own, kc, w))(k, m, h))(k, m, h))(k, m, hd)
     case Dr.Sym.nam{_}:
       Unit{}
     case Dr.Sym.imm{Fl.Val.rfl{}}:
@@ -284,7 +285,8 @@ def code.apply(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, own: R.Ctx.own(cx, R.
   +c = {Cd.Code.apply{t1, f, p} : Cd.Code}
   Se.two.use(c, f, p, xs => gs => u => v => Cd.Step.apply(R.Cx.defs(x), t1, u, v, gs), e, fs, t, o, x, env, r, n, A.Code.right(~limits, c, e, fs, t, o, cx, x, env), h, w, xs => gs => {==},
     xs => gs => u => v => a => b => k0 => d1 => d2 => s1 => s2 => k => apply.ok(~limits, Dr.Atom.sym(e, p), t1, c, e, cx, Dr.Atom.sym(e, f), fs, t, o, x, env, r, n, Ju.next.of(c, e, fs, t, o, x, env, r, n, h), gs, a, u, s1, v, s2, k,
-      two.held(x, n, Cd.State{c, xs, gs}, k0, Cd.Atom.val(R.Cx.defs(x), xs, f), Cd.Atom.val(R.Cx.defs(x), xs, p), u, v, gs, d1, d2, {==}), own, kc, w))
+      two.held(x, n, Cd.State{c, xs, gs}, k0, Cd.Atom.val(R.Cx.defs(x), xs, f), Cd.Atom.val(R.Cx.defs(x), xs, p), u, v, gs, d1, d2, {==}),
+      (n, (Cd.State{c, xs, gs}, (Nil{}, (k0, Equal.cong(Maybe<&2, Cd.Val>, List<&2, Cd.Frame>, z => Nk.After.rest(t1, z, gs), Cd.Atom.val(R.Cx.defs(x), xs, p), Some{v}, d2))))), own, kc, w))
 
 # All four
 # --------

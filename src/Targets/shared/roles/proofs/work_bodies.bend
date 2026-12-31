@@ -1,7 +1,7 @@
 # What the code of a call does in a helper
 # ========================================
 #
-# The rounds of any/ say it for the functions of a role, with what the heap keeps (Since of any/since.bend). Here they are as Runs of work_once.bend: for
+# The rounds of any/ say it for the functions of a role, with what the heap keeps (Since of any/since.bend). Here they are as Runs of work_step.bend: for
 # Rt.eval, Rt.apply and Rt.call, for a block of the program, and for the block of Array.new.
 
 import Base
@@ -36,7 +36,7 @@ import ./state.bend as Sa
 import ./steps.bend as St
 import ./work_enter.bend as We
 import ./work_round.bend as Wd
-import ./work_once.bend as Ws
+import ./work_step.bend as Ws
 import ./work_turn.bend as Wt
 
 def Funs() -> Data:
