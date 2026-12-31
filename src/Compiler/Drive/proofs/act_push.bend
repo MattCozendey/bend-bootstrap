@@ -73,6 +73,11 @@ def Good.may(a: Maybe<&2, Dr.Act>) -> Data:
     case None{}:
       Unit
 
+def Acted.fine(r: Dr.Acted) -> Data:
+  match r:
+    case Dr.Acted{a, _}:
+      Good(a)
+
 # What a template captures
 # ------------------------
 
@@ -150,71 +155,71 @@ def ok.Abs.data(+bd: Bool, +b: Dr.Abs, +i: Nat, +nd: Dr.Node, +so: Dr.Sort, +h_b
 
 def ok.Abs.ent(+e: Dr.Ent, +bd: Bool, +b: Dr.Abs, +i: Nat, +h_b: Holds(b)) -> Visit.fine(Dr.Abs.ent(e, bd, b, i)):
   match e:
-    case Dr.Ent{None{}, Dr.Node.any{}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.any{}, +z1140, +z1141}:
       ok.Abs.fail(b, h_b)
-    case Dr.Ent{None{}, Dr.Node.tup{+z1127, +z1128, +z1129}, +z1125, +z1126}:
-      ok.Abs.data(bd, b, i, Dr.Node.tup{z1127, z1128, z1129}, z1125, h_b)
-    case Dr.Ent{None{}, Dr.Node.row{+z1130}, +z1125, +z1126}:
-      ok.Abs.data(bd, b, i, Dr.Node.row{z1130}, z1125, h_b)
-    case Dr.Ent{None{}, Dr.Node.ctor{+z1131, +z1132}, +z1125, +z1126}:
-      ok.Abs.data(bd, b, i, Dr.Node.ctor{z1131, z1132}, z1125, h_b)
-    case Dr.Ent{None{}, Dr.Node.norm{+z1133}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.tup{+z1142, +z1143, +z1144}, +z1140, +z1141}:
+      ok.Abs.data(bd, b, i, Dr.Node.tup{z1142, z1143, z1144}, z1140, h_b)
+    case Dr.Ent{None{}, Dr.Node.row{+z1145}, +z1140, +z1141}:
+      ok.Abs.data(bd, b, i, Dr.Node.row{z1145}, z1140, h_b)
+    case Dr.Ent{None{}, Dr.Node.ctor{+z1146, +z1147}, +z1140, +z1141}:
+      ok.Abs.data(bd, b, i, Dr.Node.ctor{z1146, z1147}, z1140, h_b)
+    case Dr.Ent{None{}, Dr.Node.norm{+z1148}, +z1140, +z1141}:
       ok.Abs.fail(b, h_b)
-    case Dr.Ent{None{}, Dr.Node.view{+z1134, +z1135}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.view{+z1149, +z1150}, +z1140, +z1141}:
       ok.Abs.fail(b, h_b)
-    case Dr.Ent{None{}, Dr.Node.two{+z1136, +z1137, +z1138}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.two{+z1151, +z1152, +z1153}, +z1140, +z1141}:
       ok.Abs.fail(b, h_b)
-    case Dr.Ent{None{}, Dr.Node.fun{+z1139, +z1140, +z1141}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.fun{+z1154, +z1155, +z1156}, +z1140, +z1141}:
       Unit{}
-    case Dr.Ent{None{}, Dr.Node.pap{+z1142, +z1143, +z1144}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.pap{+z1157, +z1158, +z1159}, +z1140, +z1141}:
       Unit{}
-    case Dr.Ent{None{}, Dr.Node.exp{+z1145, +z1146}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.exp{+z1160, +z1161}, +z1140, +z1141}:
       Unit{}
-    case Dr.Ent{None{}, Dr.Node.part{+z1147, +z1148, +z1149}, +z1125, +z1126}:
-      ok.Abs.miss(b, i, z1125, h_b)
-    case Dr.Ent{None{}, Dr.Node.rest{+z1150, +z1151}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.part{+z1162, +z1163, +z1164}, +z1140, +z1141}:
+      ok.Abs.miss(b, i, z1140, h_b)
+    case Dr.Ent{None{}, Dr.Node.rest{+z1165, +z1166}, +z1140, +z1141}:
       ok.Abs.fail(b, h_b)
-    case Dr.Ent{None{}, Dr.Node.tail{+z1152, +z1153, +z1154}, +z1125, +z1126}:
-      ok.Abs.miss(b, i, z1125, h_b)
-    case Dr.Ent{None{}, Dr.Node.open{+z1155}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.tail{+z1167, +z1168, +z1169}, +z1140, +z1141}:
+      ok.Abs.miss(b, i, z1140, h_b)
+    case Dr.Ent{None{}, Dr.Node.open{+z1170}, +z1140, +z1141}:
       ok.Abs.fail(b, h_b)
-    case Dr.Ent{None{}, Dr.Node.prim{+z1156, +z1157, +z1158}, +z1125, +z1126}:
-      ok.Abs.miss(b, i, z1125, h_b)
-    case Dr.Ent{None{}, Dr.Node.pick{+z1159, +z1160, +z1161, +z1162, +z1163}, +z1125, +z1126}:
-      ok.Abs.miss(b, i, z1125, h_b)
-    case Dr.Ent{Some{Fl.Atom.loc{+z1165}}, +z1124, +z1125, +z1126}:
-      ok.Abs.capture(b, i, Fl.Atom.loc{z1165}, z1125, h_b)
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.any{}, +z1125, +z1126}:
+    case Dr.Ent{None{}, Dr.Node.prim{+z1171, +z1172, +z1173}, +z1140, +z1141}:
+      ok.Abs.miss(b, i, z1140, h_b)
+    case Dr.Ent{None{}, Dr.Node.pick{+z1174, +z1175, +z1176, +z1177, +z1178}, +z1140, +z1141}:
+      ok.Abs.miss(b, i, z1140, h_b)
+    case Dr.Ent{Some{Fl.Atom.loc{+z1180}}, +z1139, +z1140, +z1141}:
+      ok.Abs.capture(b, i, Fl.Atom.loc{z1180}, z1140, h_b)
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.any{}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.tup{+z1167, +z1168, +z1169}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.tup{+z1182, +z1183, +z1184}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.row{+z1170}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.row{+z1185}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.ctor{+z1171, +z1172}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.ctor{+z1186, +z1187}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.norm{+z1173}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.norm{+z1188}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.view{+z1174, +z1175}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.view{+z1189, +z1190}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.two{+z1176, +z1177, +z1178}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.two{+z1191, +z1192, +z1193}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.fun{+z1179, +z1180, +z1181}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.fun{+z1194, +z1195, +z1196}, +z1140, +z1141}:
       Unit{}
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.pap{+z1182, +z1183, +z1184}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.pap{+z1197, +z1198, +z1199}, +z1140, +z1141}:
       Unit{}
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.exp{+z1185, +z1186}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.exp{+z1200, +z1201}, +z1140, +z1141}:
       Unit{}
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.part{+z1187, +z1188, +z1189}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.part{+z1202, +z1203, +z1204}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.rest{+z1190, +z1191}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.rest{+z1205, +z1206}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.tail{+z1192, +z1193, +z1194}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.tail{+z1207, +z1208, +z1209}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.open{+z1195}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.open{+z1210}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.prim{+z1196, +z1197, +z1198}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.prim{+z1211, +z1212, +z1213}, +z1140, +z1141}:
       h_b
-    case Dr.Ent{Some{Fl.Atom.imm{+z1166}}, Dr.Node.pick{+z1199, +z1200, +z1201, +z1202, +z1203}, +z1125, +z1126}:
+    case Dr.Ent{Some{Fl.Atom.imm{+z1181}}, Dr.Node.pick{+z1214, +z1215, +z1216, +z1217, +z1218}, +z1140, +z1141}:
       h_b
 
 def ok.Abs.new(+ok: Bool, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +h_b: Holds(b)) -> Visit.fine(Dr.Abs.new(ok, t, bd, b, i)):
@@ -228,16 +233,16 @@ def ok.Abs.nam.at(+abs_limit: Nat, +hit: Maybe<&2, Dr.Sym>, +t: Dr.Tab, +bd: Boo
   match hit:
     case None{}:
       ok.Abs.new(Dr.Abs.has_room.at(abs_limit, b), t, bd, b, i, h_b)
-    case Some{+z1206}:
+    case Some{+z1221}:
       h_b
 
 def ok.Abs.visit.at(+abs_limit: Nat, +s: Dr.Sym, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +h_b: Holds(b)) -> Visit.fine(Dr.Abs.visit.at(abs_limit, s, t, bd, b)):
   match s:
-    case Dr.Sym.nam{+z1208}:
-      ok.Abs.nam.at(abs_limit, Dr.Abs.seen(b, z1208), t, bd, b, z1208, h_b)
-    case Dr.Sym.imm{+z1209}:
+    case Dr.Sym.nam{+z1223}:
+      ok.Abs.nam.at(abs_limit, Dr.Abs.seen(b, z1223), t, bd, b, z1223, h_b)
+    case Dr.Sym.imm{+z1224}:
       h_b
-    case Dr.Sym.con{+z1210, +z1211}:
+    case Dr.Sym.con{+z1225, +z1226}:
       Unit{}
 
 def ok.AbsSyms.con(+s: Dr.Sym, r: Dr.AbsSyms, h: Syms.fine(r)) -> Syms.fine(Dr.AbsSyms.con(s, r)):
@@ -2197,3 +2202,71 @@ def ok.St.act.if(~limits: Cfg.Limits, +small: Bool, +cx: Dr.Ctx, +s: Dr.St) -> G
 
 def ok.St.act(~limits: Cfg.Limits, +cx: Dr.Ctx, +s: Dr.St) -> Good(Dr.St.act(~limits, cx, s)):
   ok.St.act.if(~limits, Dr.Bool.any(Nat.is_lt(Dr.Tab.vals(Dr.St.tab(s)), Cfg.limit(~Dr.Block.limit(limits))), u => Bool.not(Dr.St.can_leave(s))), cx, s)
+
+def ok.World.act(~limits: Cfg.Limits, +w: Maybe<&2, Dr.World>, +cx: Dr.Ctx, +s: Dr.St, +w0: Dr.World) -> Acted.fine(Dr.World.act(~limits, w, cx, s, w0)):
+  match w:
+    case None{}:
+      Unit{}
+    case Some{+z1122}:
+      ok.St.act(~limits, cx, s)
+
+def ok.World.next(~limits: Cfg.Limits, +cx: Dr.Ctx, +s: Dr.St, +w: Dr.World) -> Acted.fine(Dr.World.next(~limits, cx, s, w)):
+  ok.World.act(~limits, Dr.World.tick(w), cx, s, w)
+
+def ok.Recall.go.at(+abs_fuel: Nat, +abs_limit: Nat, +frs_room: Nat, +copy: Bool, +s: Dr.St, +t: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World) -> Acted.fine(Dr.Recall.go.at(abs_fuel, abs_limit, frs_room, copy, s, t, as, w)):
+  match copy:
+    case True{}:
+      Unit{}
+    case False{}:
+      ok.Act.or(Dr.St.goto.at(abs_fuel, abs_limit, frs_room, s, t, as), u => Dr.Act.step{Dr.St.shared(s, False{})}, ok.St.goto.at(abs_fuel, abs_limit, frs_room, s, t, as), Unit{})
+
+def ok.Recall.hit(~limits: Cfg.Limits, +h: Dr.Hit, +s: Dr.St, +t: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World) -> Acted.fine(Dr.Recall.hit(~limits, h, s, t, as, w)):
+  match h:
+    case Dr.Hit.none{}:
+      Unit{}
+    case Dr.Hit.open{}:
+      ok.Recall.go.at(Cfg.limit(~Dr.Abs.fuel(limits)), Cfg.limit(~Dr.Abs.limit(limits)), Cfg.limit(~Dr.Frs.room(limits)), Dr.Recall.copies.at(Cfg.limit(~Dr.Frs.room(limits)), Cfg.limit(~Dr.Recall.reserve(limits)), s, w), s, t, as, w)
+    case Dr.Hit.at{+z1131}:
+      ok.Recall.go.at(Cfg.limit(~Dr.Abs.fuel(limits)), Cfg.limit(~Dr.Abs.limit(limits)), Cfg.limit(~Dr.Frs.room(limits)), Dr.Recall.copies.at(Cfg.limit(~Dr.Frs.room(limits)), Cfg.limit(~Dr.Recall.reserve(limits)), s, w), s, t, as, w)
+
+def ok.Recall.boxes.at(+abs_fuel: Nat, +abs_limit: Nat, +frs_room: Nat, +copy: Bool, +s: Dr.St, +w: Dr.World) -> Acted.fine(Dr.Recall.boxes.at(abs_fuel, abs_limit, frs_room, copy, s, w)):
+  match copy:
+    case True{}:
+      Unit{}
+    case False{}:
+      ok.Act.or(Dr.St.box.at(abs_fuel, abs_limit, frs_room, s), u => Dr.Act.step{Dr.St.shared(s, False{})}, ok.St.box.at(abs_fuel, abs_limit, frs_room, s), Unit{})
+
+def ok.Recall.box(~limits: Cfg.Limits, +h: Dr.Hit, +s: Dr.St, +t: Dr.Tpl, +w: Dr.World) -> Acted.fine(Dr.Recall.box(~limits, h, s, t, w)):
+  match h:
+    case Dr.Hit.none{}:
+      Unit{}
+    case Dr.Hit.open{}:
+      ok.Recall.boxes.at(Cfg.limit(~Dr.Abs.fuel(limits)), Cfg.limit(~Dr.Abs.limit(limits)), Cfg.limit(~Dr.Frs.room(limits)), Dr.Recall.copies.at(Cfg.limit(~Dr.Frs.room(limits)), Cfg.limit(~Dr.Recall.reserve(limits)), s, w), s, w)
+    case Dr.Hit.at{+z1134}:
+      ok.Recall.boxes.at(Cfg.limit(~Dr.Abs.fuel(limits)), Cfg.limit(~Dr.Abs.limit(limits)), Cfg.limit(~Dr.Frs.room(limits)), Dr.Recall.copies.at(Cfg.limit(~Dr.Frs.room(limits)), Cfg.limit(~Dr.Recall.reserve(limits)), s, w), s, w)
+
+def ok.Recall.if(~limits: Cfg.Limits, +few: Bool, +s: Dr.St, +t: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World) -> Acted.fine(Dr.Recall.if(~limits, few, s, t, as, w)):
+  match few:
+    case True{}:
+      ok.Recall.hit(~limits, Dr.World.find.at(Cfg.limit(~Dr.Abs.fuel(limits)), Cfg.limit(~Dr.Abs.limit(limits)), Cfg.limit(~Dr.Read.first(limits)), w, t), s, t, as, w)
+    case False{}:
+      ok.Recall.box(~limits, Dr.World.find.at(Cfg.limit(~Dr.Abs.fuel(limits)), Cfg.limit(~Dr.Abs.limit(limits)), Cfg.limit(~Dr.Read.first(limits)), w, t), s, t, w)
+
+def ok.Recall.made(~limits: Cfg.Limits, +m: Dr.Made, +s: Dr.St, +w: Dr.World) -> Acted.fine(Dr.Recall.made(~limits, m, s, w)):
+  match m:
+    case Dr.Made.ok{+z1125, +z1126}:
+      ok.Recall.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, z1126), Cfg.limit(~Dr.Jump.limit(limits))), s, z1125, z1126, w)
+    case Dr.Made.miss{+z1127, +z1128}:
+      Unit{}
+    case Dr.Made.no{}:
+      Unit{}
+
+def ok.Recall.of(~limits: Cfg.Limits, +there: Bool, +s: Dr.St, +r: Dr.St, +w: Dr.World) -> Acted.fine(Dr.Recall.of(~limits, there, s, r, w)):
+  match there:
+    case True{}:
+      ok.Recall.made(~limits, Dr.St.made.at(Cfg.limit(~Dr.Abs.fuel(limits)), Cfg.limit(~Dr.Abs.limit(limits)), r), s, w)
+    case False{}:
+      Unit{}
+
+def ok.World.recall(~limits: Cfg.Limits, +s: Dr.St, +w: Dr.World) -> Acted.fine(Dr.World.recall(~limits, s, w)):
+  ok.Recall.of(~limits, Dr.World.has(w, Dr.St.hash(Dr.St.topped.at(Cfg.limit(~Dr.Frs.room(limits)), s))), s, Dr.St.topped.at(Cfg.limit(~Dr.Frs.room(limits)), s), w)
