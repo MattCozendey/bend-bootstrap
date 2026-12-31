@@ -2,13 +2,13 @@
 
 import Base
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ../../impl.bend as Sl
 import ../../../Runtime/proofs/arr_cell.bend as Ace
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Native/impl.bend as Nt
+import ../../impl.bend as Sl
 import ../sim_row.bend as Me9
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/gc_lin.bend as L

@@ -3,13 +3,13 @@
 import Base
 import ./sim_env.bend as SeQ
 import ../sim_local.bend as Me9
-import ../../impl.bend as Sl
 import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_spec.bend as Ss
-import ../sim_env.bend as Se
-import ../rel.bend as Re
 import ../../../Native/impl.bend as Nt
+import ../rel.bend as Re
+import ../sim_env.bend as Se
+import ../../impl.bend as Sl
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../../Shared/proofs/kit.bend as K
 import ./sim_pt.bend as SpQ
