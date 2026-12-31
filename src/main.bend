@@ -225,6 +225,8 @@ import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
 import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
+import ./Targets/shared/roles/proofs/turns_law.bend as RolesTurnsLaw
+import ./Targets/shared/roles/proofs/ends_law.bend as RolesEndsLaw
 import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
 import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/shared/roles/proofs/work_row_law.bend as RolesWorkRowLaw
