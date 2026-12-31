@@ -174,6 +174,7 @@ import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
+import ./Targets/Spirv/Build/proofs/lanes_first.bend as LanesFirst
 import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
 import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
 import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
@@ -184,6 +185,9 @@ import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
 import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
 import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
 import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
+import ./Targets/Spirv/Build/proofs/lanes_enter_law.bend as LanesEnterLaw
+import ./Targets/Spirv/Build/proofs/lanes_enter_top.bend as LanesEnterTop
+import ./Targets/Spirv/Build/proofs/lanes_enter_real.bend as LanesEnterReal
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Targets/Spirv/Machine/proofs/together_try.bend as LanesInEachOrder
 import ./Targets/Spirv/Machine/proofs/touched.bend as LanesTouched

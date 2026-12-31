@@ -39,7 +39,7 @@ def Frame() -> Fl.Frame:
   Fl.Frame{Fork(), Fl.Val.nil{}}
 
 def Marks() -> Lw.Marks():
-  [Lw.Mark{Fork(), True{}, False{}}]
+  [Lr.Mark{Nt.Fn.rt{0n}, Fork(), True{}, False{}}]
 
 def Head() -> Nt.Wd:
   Nt.Wd.hdr{2n, Fork()}
@@ -91,11 +91,11 @@ def fill(k: Nat, +i: Nat, +rest: List<&2, Nt.Wd>, +le: Gc.Le(Nat.add(k, i), Q.ti
         fill(p, 1n+i, rest, Wa.up(z => Gc.Le(z, Q.times2(13n, Pages())), p, i, le), Wa.up(z => Lw.Words(rest, Jr.Names(), Marks(), Buffers(), 1, z), p, i, h)))
 
 def cell() -> Lw.Words(Cell(), Jr.Names(), Marks(), Buffers(), 1, U32.to_nat(1024)):
-  ((Lo(Head()), (18305, ((True{}, (False{}, ({==}, (({==}, {==}), ({==}, {==}))))), ({==}, {==})))), ((16, (Hi(Ptr(2n)), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))), Unit{}))
+  ((Lo(Head()), (18305, ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), ({==}, {==})))), ((16, (Hi(Ptr(2n)), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))), Unit{}))
 
 def memory() -> Lw.Words(Mem(), Jr.Names(), Marks(), Buffers(), 1, 0n):
   fill(2n, 0n, Con{Bottom(), Con{Nt.Wd.none{}, Fill(61n, Con{Ptr(U32.to_nat(1024)), Fill(U32.to_nat(958), Cell())})}}, {==},
-    ((Lo(Bottom()), (Hi(Bottom()), ((False{}, (False{}, ({==}, (({==}, {==}), ({==}, {==}))))), ({==}, {==})))), ((Lo(Nt.Wd.none{}), (Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))),
+    ((Lo(Bottom()), (Hi(Bottom()), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), ({==}, {==})))), ((Lo(Nt.Wd.none{}), (Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))),
       fill(61n, 4n, Con{Ptr(U32.to_nat(1024)), Fill(U32.to_nat(958), Cell())}, {==},
         ((8192, (Hi(Ptr(U32.to_nat(1024))), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))), fill(U32.to_nat(958), 66n, Cell(), {==}, cell()))))))
 
