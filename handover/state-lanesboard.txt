@@ -71,3 +71,24 @@ OPEN AND MINE: N.Watched.at asks for more than S.Watched.at: how deep each watch
 the next call (S.Holds.all of the call), and Leave the other way round (S.Holds.shown of what it writes). No example with written words for Trees.law and Law yet.
 OPEN, BY OTHERS: Pieces.* and Back.go with flat arrays (built, done), Collect with a stop (lanesmajor), Works, Idles and Park.look (packet, done), one dispatch of one lane as a whole (with link3).
 lanes_report has as premises that the entries from Fc on have the records of the open offers, and that a free lane has no task; that its pages are below 2^11 is now the clause of the state itself.
+
+AFTER THE JOIN OF 4f8f42c5 (this folder came back with this file only: the base has no handover/ any more)
+  work_whole (Machine)            Work.start as ONE law for a lane that does the work of offers (Does: rests, works, left). 1213. On written words 1249
+  lanes_adopt_real                the premises of Trees.law and of lanes_adopt_watched hold together in one memory, with two entries. 2349
+  START.LAW of lanes_lane.bend (simrow), THE RUN, all of it, for each lane (Build/proofs, small books, 0 refused):
+    lane_opens 884, again 880, lens 313 (Machine)   from the host to Group.start; code whose variables are set already changes nothing (Stays); as many variables as before, and Room from their number
+    lanes_lane_reads 1618         the passes of the boards one by one (Passes), what was known stays known
+    lanes_lane_looks 1686         the end of the first code, with the boards or without
+    lanes_lane_known 1213         Fresh, Known and Loaded from the variables (Facts) and the words of the slice (Words)
+    lanes_lane_first 2319         `starts`: the first lane up to where it decides
+    lanes_lane_other 2352         `starts`: any other lane, in the epoch that it knew or in a new one (f)
+  START.LAW, THE STATE, open. What is left:
+    1. the premises of both `starts` from Before, Fits and Ready: the words of the slice are there (S.View.of), Class.is from S.Bank.of, the clock (slot 23), the boards from Deal.now, Epoch.see from lanes_epoch.bend
+       (same, forgets), Echo from lanes_echo.bend (Echo.law; nothing to say: Silent of echo_text.bend) with Echo.now of lanes_now.bend
+    2. Before of the buffers after Kept.code. The start changes, of its own slice, the link 23 (clock), 104 (echo), and in a new epoch 47, 96, 97, 87, 104, 80, 81, 84, 17; of the memory the word 2 or 3 of one record.
+       simrow has the frame for such steps (lanes_still*.bend): its lists of words that may change are Is.host and Is.link, another code has other lists. For the clock only 23. Since of lanes_went.bend must stay too (a law for simrole)
+    3. Boarded when the lane does not read: Is(Sees) is False (board of lanes_lane_other gives the word)
+  ASKED OF lanescells, no answer yet: the piece of a lane with an old epoch (Lanes.now), and Frame.down in N.Left.at. Without the first one Start.law is false, without the second one Turn.law(adopts) is.
+  THEN: Decide.law leaves (work_whole with Does.left, decides, top), Turn.law says, adopts, leaves. simspirv has Decide.law enters, packet2 owner, spirv away, ended and works. spirv has the code of Show for Leave
+  (wip/spirv 382ed7d9f, lanes_show_code.bend; it needs the group.bend of wip/stop 7b3ff5d9a).
+  The whole book was not judged. The tools (ask2.sh, shake.ts) are in handover/tools of 06a8ff4c3.
