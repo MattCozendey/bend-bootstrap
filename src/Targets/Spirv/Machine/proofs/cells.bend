@@ -9,9 +9,13 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Model/shared/value.bend as Vl
+import ../../Model/shared/shared/syntax.bend as Syn
 import ../impl.bend as Ma
 import ../group.bend as G
 import ./writes.bend as Wr
+import ./operand.bend as O
+import ./words.bend as Wo
 import ./board_text.bend as Bt
 import ./lets.bend as L
 import ./marks.bend as M
@@ -107,6 +111,44 @@ def Op(+o: Sh.Bin, a: Val, b: Val) -> Maybe<&2, Val>:
     case _ _:
       None{}
 
+# a shift by the last 5 bits of a number has a value, whatever the number is
+def Is.and(o: Sh.Bin) -> Bool:
+  match o:
+    case Sh.Bin.and{}:
+      True{}
+    case _:
+      False{}
+
+def Is.last(e: Sh.Exp) -> Bool:
+  match e:
+    case Sh.Exp.k{x}:
+      U32.is_eq(x, 31)
+    case _:
+      False{}
+
+def Masked(e: Sh.Exp) -> Bool:
+  match e:
+    case Sh.Exp.op{o, _, y}:
+      Is.and(o) && Is.last(y)
+    case _:
+      False{}
+
+def Shifted(+o: Sh.Bin, +x: U32, +y: U32) -> Maybe<&2, U32>:
+  match o:
+    case Sh.Bin.shl{}:
+      Some{O.Left(x, U32.to_nat(y))}
+    case Sh.Bin.shr{}:
+      Some{O.Right(x, U32.to_nat(y))}
+    case _:
+      Me.Bin.eval(o, x, y)
+
+def Op.low(q: Bool, +o: Sh.Bin, +a: Val, +b: Val) -> Maybe<&2, Val>:
+  match q a b:
+    case True{} Val{False{}, x} Val{False{}, y}:
+      Near(Shifted(o, x, y))
+    case _ _ _:
+      Op(o, a, b)
+
 def Found(ps: Cells(), v: Val) -> Maybe<&2, U32>:
   match v:
     case Val{+f, +i}:
@@ -136,7 +178,7 @@ def Sx(e: Sh.Exp, +us: L.Sets(), +fs: L.Sets(), +ps: Cells()) -> Maybe<&2, Val>:
     case Sh.Exp.at{+b, i}:
       Bool.pick(Maybe<&2, Val>, U32.is_eq(b, 0), Maybe.bind(&2, Val, Val, Sx(i, us, fs, ps), v => Near(Found(ps, v))), None{})
     case Sh.Exp.op{+o, x, +y}:
-      Maybe.bind(&2, Val, Val, Sx(x, us, fs, ps), +a => Maybe.bind(&2, Val, Val, Sx(y, us, fs, ps), b => Op(o, a, b)))
+      Maybe.bind(&2, Val, Val, Sx(x, us, fs, ps), +a => Maybe.bind(&2, Val, Val, Sx(y, us, fs, ps), +b => Op.low(Masked(y), o, a, b)))
     case Sh.Exp.ones{x}:
       Maybe.bind(&2, U32, Val, Maybe.bind(&2, Val, U32, Sx(x, us, fs, ps), v => Num.of(v)), a => Some{Val{False{}, Me.Ones(a)}})
     case Sh.Exp.pick{c, +x, +y}:
@@ -366,6 +408,134 @@ def op(+o: Sh.Bin, a: Val, b: Val, +k: U32, +v: Val, h: {Op(o, a, b) == Some{v} 
     case Val{True{}, +x} Val{True{}, +y}:
       K.none.some(Val, ({Me.Bin.eval(o, U32.add(k, x), U32.add(k, y)) == Some{Real(k, v)} : Maybe<&2, U32>}), v, h)
 
+def shifted(o: Sh.Bin, +x: U32, +y: U32, +h: {Nat.is_lt(U32.to_nat(y), Nu.n32()) == True{} : Bool}) -> {Shifted(o, x, y) == Me.Bin.eval(o, x, y) : Maybe<&2, U32>}:
+  match o:
+    case Sh.Bin.add{}:
+      {==}
+    case Sh.Bin.sub{}:
+      {==}
+    case Sh.Bin.mul{}:
+      {==}
+    case Sh.Bin.div{}:
+      {==}
+    case Sh.Bin.mod{}:
+      {==}
+    case Sh.Bin.and{}:
+      {==}
+    case Sh.Bin.or{}:
+      {==}
+    case Sh.Bin.xor{}:
+      {==}
+    case Sh.Bin.shl{}:
+      %Equal.sym(Bool, Nat.is_lt(U32.to_nat(y), Nu.n32()), True{}, h) : {Some{O.Left(x, U32.to_nat(y))} == Me.Of(Vl.Int.shift.if(Nu.n32(), _, Syn.Opc.ShiftLeftLogical{}, Me.Word.of(x), U32.to_nat(y))) : Maybe<&2, U32>}
+      {==}
+    case Sh.Bin.shr{}:
+      %Equal.sym(Bool, Nat.is_lt(U32.to_nat(y), Nu.n32()), True{}, h) : {Some{O.Right(x, U32.to_nat(y))} == Me.Of(Vl.Int.shift.if(Nu.n32(), _, Syn.Opc.ShiftRightLogical{}, Me.Word.of(x), U32.to_nat(y))) : Maybe<&2, U32>}
+      {==}
+    case Sh.Bin.eq{}:
+      {==}
+    case Sh.Bin.ne{}:
+      {==}
+    case Sh.Bin.lt{}:
+      {==}
+    case Sh.Bin.ge{}:
+      {==}
+
+def Low(+z: U32) -> Data:
+  {Nat.is_lt(U32.to_nat(z), Nu.n32()) == True{} : Bool}
+
+def few(+u: U32, +z: U32, h: {Some{U32.and(u, 31)} == Some{z} : Maybe<&2, U32>}) -> Low(z):
+  %K.some.inj(U32, U32.and(u, 31), z, h) : Low(_)
+  Wo.few(u)
+
+def low.of(+x: U32, +z: U32, +e: {U32.is_eq(x, 31) == True{} : Bool}, s: Sigma<U32, u => {True{} == True{} : Bool} & {Some{U32.and(u, x)} == Some{z} : Maybe<&2, U32>}>) -> Low(z):
+  match s:
+    case (+u, (_, h)):
+      few(u, z, (%No.eq.of(x, 31, e) : {Some{U32.and(u, _)} == Some{z} : Maybe<&2, U32>}; h))
+
+def low.any(+m: Maybe<&2, U32>, +x: U32, +z: U32, s: Sigma<U32, u => {m == Some{u} : Maybe<&2, U32>} & {Some{U32.and(u, x)} == Some{z} : Maybe<&2, U32>}>) -> Sigma<U32, u => {True{} == True{} : Bool} & {Some{U32.and(u, x)} == Some{z} : Maybe<&2, U32>}>:
+  match s:
+    case (+u, (_, h)):
+      (u, ({==}, h))
+
+def low.and(y: Sh.Exp, +a: Sh.Exp, +n: U32, +ws: Xs(), +bs: Mm.Buffers, +z: U32, +m: {Is.last(y) == True{} : Bool}, h: {Me.Exp.eval(M.X(Sh.Exp.op{Sh.Bin.and{}, a, y}), n, ws, bs) == Some{z} : Maybe<&2, U32>}) -> Low(z):
+  match y:
+    case Sh.Exp.k{+x}:
+      low.of(x, z, m, low.any(Me.Exp.eval(M.X(a), n, ws, bs), x, z, Ro.bind.split(U32, U32, Me.Exp.eval(M.X(a), n, ws, bs), u => Some{U32.and(u, x)}, z, h)))
+    case Sh.Exp.var{_}:
+      K.ff(Low(z), m)
+    case Sh.Exp.at{_, _}:
+      K.ff(Low(z), m)
+    case Sh.Exp.op{_, _, _}:
+      K.ff(Low(z), m)
+    case Sh.Exp.ones{_}:
+      K.ff(Low(z), m)
+    case Sh.Exp.pick{_, _, _}:
+      K.ff(Low(z), m)
+    case Sh.Exp.lane{}:
+      K.ff(Low(z), m)
+
+def low.op(o: Sh.Bin, +a: Sh.Exp, +y: Sh.Exp, +n: U32, +ws: Xs(), +bs: Mm.Buffers, +z: U32, +m: {Is.and(o) && Is.last(y) == True{} : Bool}, h: {Me.Exp.eval(M.X(Sh.Exp.op{o, a, y}), n, ws, bs) == Some{z} : Maybe<&2, U32>}) -> Low(z):
+  match o:
+    case Sh.Bin.add{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.sub{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.mul{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.div{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.mod{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.and{}:
+      low.and(y, a, n, ws, bs, z, m, h)
+    case Sh.Bin.or{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.xor{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.shl{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.shr{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.eq{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.ne{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.lt{}:
+      K.ff(Low(z), m)
+    case Sh.Bin.ge{}:
+      K.ff(Low(z), m)
+
+def low(y: Sh.Exp, +n: U32, +ws: Xs(), +bs: Mm.Buffers, +z: U32, +m: {Masked(y) == True{} : Bool}, h: {Me.Exp.eval(M.X(y), n, ws, bs) == Some{z} : Maybe<&2, U32>}) -> Low(z):
+  match y:
+    case Sh.Exp.op{+o, +a, +e}:
+      low.op(o, a, e, n, ws, bs, z, m, h)
+    case Sh.Exp.k{_}:
+      K.ff(Low(z), m)
+    case Sh.Exp.var{_}:
+      K.ff(Low(z), m)
+    case Sh.Exp.at{_, _}:
+      K.ff(Low(z), m)
+    case Sh.Exp.ones{_}:
+      K.ff(Low(z), m)
+    case Sh.Exp.pick{_, _, _}:
+      K.ff(Low(z), m)
+    case Sh.Exp.lane{}:
+      K.ff(Low(z), m)
+
+def op.low(q: Bool, +o: Sh.Bin, a: Val, b: Val, +k: U32, +v: Val, l: {q == True{} : Bool} -> Low(Real(k, b)), h: {Op.low(q, o, a, b) == Some{v} : Maybe<&2, Val>}) -> {Me.Bin.eval(o, Real(k, a), Real(k, b)) == Some{Real(k, v)} : Maybe<&2, U32>}:
+  match q a b:
+    case True{} Val{False{}, +x} Val{False{}, +y}:
+      Equal.trans(Maybe<&2, U32>, Me.Bin.eval(o, x, y), Shifted(o, x, y), Some{Real(k, v)}, Equal.sym(Maybe<&2, U32>, Shifted(o, x, y), Me.Bin.eval(o, x, y), shifted(o, x, y, l({==}))), near.inj(Shifted(o, x, y), k, v, h))
+    case True{} Val{True{}, +x} Val{False{}, +y}:
+      op(o, Val{True{}, x}, Val{False{}, y}, k, v, h)
+    case True{} Val{False{}, +x} Val{True{}, +y}:
+      op(o, Val{False{}, x}, Val{True{}, y}, k, v, h)
+    case True{} Val{True{}, +x} Val{True{}, +y}:
+      op(o, Val{True{}, x}, Val{True{}, y}, k, v, h)
+    case False{} +a +b:
+      op(o, a, b, k, v, h)
+
 def num(v: Val, +k: U32, +x: U32, h: {Num.of(v) == Some{x} : Maybe<&2, U32>}) -> {Real(k, v) == x : U32}:
   match v:
     case Val{True{}, +y}:
@@ -470,24 +640,27 @@ def read.if(q: Bool, +b: U32, +i: Sh.Exp, +n: U32, +us: L.Sets(), +vs: Xs(), +fs
     case False{}:
       K.none.some(Val, Yields(Num(Sh.Exp.at{b, i}, n, us, vs, bs), v, Gr.U(k)), v, h)
 
-def Two.split(+m: Maybe<&2, Val>, +o: Sh.Bin, +a: Val, +v: Val) -> Type:
-  Sigma<Val, b => {m == Some{b} : Maybe<&2, Val>} & {Op(o, a, b) == Some{v} : Maybe<&2, Val>}>
+def Two.split(+m: Maybe<&2, Val>, +q: Bool, +o: Sh.Bin, +a: Val, +v: Val) -> Type:
+  Sigma<Val, b => {m == Some{b} : Maybe<&2, Val>} & {Op.low(q, o, a, b) == Some{v} : Maybe<&2, Val>}>
 
 def Two(+o: Sh.Bin, +a: Maybe<&2, U32>, +b: Maybe<&2, U32>) -> Maybe<&2, U32>:
   Maybe.bind(&2, U32, U32, a, +x => Maybe.bind(&2, U32, U32, b, y => Me.Bin.eval(o, x, y)))
 
-def two.right(+o: Sh.Bin, +a: Val, +m: Maybe<&2, U32>, +mb: Maybe<&2, U32>, +sb: Maybe<&2, Val>, +k: U32, +v: Val, ha: Yields(m, a, k), t: Two.split(sb, o, a, v), next: @+b: Val -> {sb == Some{b} : Maybe<&2, Val>} -> Yields(mb, b, k)) -> Yields(Two(o, m, mb), v, k):
+def two.end(+q: Bool, +o: Sh.Bin, +a: Val, +b: Val, +m: Maybe<&2, U32>, +mb: Maybe<&2, U32>, +k: U32, +v: Val, ha: Yields(m, a, k), +hb: Yields(mb, b, k), l: @+z: U32 -> {q == True{} : Bool} -> {mb == Some{z} : Maybe<&2, U32>} -> Low(z), f: {Op.low(q, o, a, b) == Some{v} : Maybe<&2, Val>}) -> Yields(Two(o, m, mb), v, k):
+  %Equal.sym(Maybe<&2, U32>, m, Some{Real(k, a)}, ha) : Yields(Two(o, _, mb), v, k)
+  %Equal.sym(Maybe<&2, U32>, mb, Some{Real(k, b)}, hb) : Yields(Two(o, Some{Real(k, a)}, _), v, k)
+  op.low(q, o, a, b, k, v, e => l(Real(k, b))(e)(hb), f)
+
+def two.right(+q: Bool, +o: Sh.Bin, +a: Val, +m: Maybe<&2, U32>, +mb: Maybe<&2, U32>, +sb: Maybe<&2, Val>, +k: U32, +v: Val, ha: Yields(m, a, k), t: Two.split(sb, q, o, a, v), next: @+b: Val -> {sb == Some{b} : Maybe<&2, Val>} -> Yields(mb, b, k), l: @+z: U32 -> {q == True{} : Bool} -> {mb == Some{z} : Maybe<&2, U32>} -> Low(z)) -> Yields(Two(o, m, mb), v, k):
   match t:
     case (+b, (e, f)):
-      %Equal.sym(Maybe<&2, U32>, m, Some{Real(k, a)}, ha) : Yields(Two(o, _, mb), v, k)
-      %Equal.sym(Maybe<&2, U32>, mb, Some{Real(k, b)}, next(b)(e)) : Yields(Two(o, Some{Real(k, a)}, _), v, k)
-      op(o, a, b, k, v, f)
+      two.end(q, o, a, b, m, mb, k, v, ha, next(b)(e), l, f)
 
-def two.left(+o: Sh.Bin, +m: Maybe<&2, U32>, +mb: Maybe<&2, U32>, +sa: Maybe<&2, Val>, +sb: Maybe<&2, Val>, +k: U32, +v: Val, t: Sigma<Val, a => {sa == Some{a} : Maybe<&2, Val>} & {Maybe.bind(&2, Val, Val, sb, b => Op(o, a, b)) == Some{v} : Maybe<&2, Val>}>,
-    one: @+a: Val -> {sa == Some{a} : Maybe<&2, Val>} -> Yields(m, a, k), next: @+b: Val -> {sb == Some{b} : Maybe<&2, Val>} -> Yields(mb, b, k)) -> Yields(Two(o, m, mb), v, k):
+def two.left(+q: Bool, +o: Sh.Bin, +m: Maybe<&2, U32>, +mb: Maybe<&2, U32>, +sa: Maybe<&2, Val>, +sb: Maybe<&2, Val>, +k: U32, +v: Val, t: Sigma<Val, a => {sa == Some{a} : Maybe<&2, Val>} & {Maybe.bind(&2, Val, Val, sb, +b => Op.low(q, o, a, b)) == Some{v} : Maybe<&2, Val>}>,
+    one: @+a: Val -> {sa == Some{a} : Maybe<&2, Val>} -> Yields(m, a, k), next: @+b: Val -> {sb == Some{b} : Maybe<&2, Val>} -> Yields(mb, b, k), l: @+z: U32 -> {q == True{} : Bool} -> {mb == Some{z} : Maybe<&2, U32>} -> Low(z)) -> Yields(Two(o, m, mb), v, k):
   match t:
     case (+a, (e, f)):
-      two.right(o, a, m, mb, sb, k, v, one(a)(e), Ro.bind.split(Val, Val, sb, b => Op(o, a, b), v, f), next)
+      two.right(q, o, a, m, mb, sb, k, v, one(a)(e), Ro.bind.split(Val, Val, sb, +b => Op.low(q, o, a, b), v, f), next, l)
 
 def ones.of(+m: Maybe<&2, U32>, +sm: Maybe<&2, U32>, +k: U32, +v: Val, t: Sigma<U32, a => {sm == Some{a} : Maybe<&2, U32>} & {Some{Val{False{}, Me.Ones(a)}} == Some{v} : Maybe<&2, Val>}>, one: @+a: U32 -> {sm == Some{a} : Maybe<&2, U32>} -> {m == Some{a} : Maybe<&2, U32>}) -> Yields(Maybe.bind(&2, U32, U32, m, a => Some{Me.Ones(a)}), v, k):
   match t:
@@ -538,8 +711,8 @@ def ex(e: Sh.Exp, +n: U32, +us: L.Sets(), +vs: Xs(), +fs: L.Sets(), +ps: Cells()
     case Sh.Exp.at{+b, +i}:
       read.if(U32.is_eq(b, 0), b, i, n, us, vs, fs, ps, bs, s, k, v, {==}, ba, al, h, +w => a => ex(i, n, us, vs, fs, ps, bs, s, k, w, r, g, ha, hr, ba, al, a))
     case Sh.Exp.op{+o, +x, +y}:
-      two.left(o, Num(x, n, us, vs, bs), Num(y, n, us, vs, bs), Sx(x, us, fs, ps), Sx(y, us, fs, ps), Gr.U(k), v, Ro.bind.split(Val, Val, Sx(x, us, fs, ps), +a => Maybe.bind(&2, Val, Val, Sx(y, us, fs, ps), b => Op(o, a, b)), v, h),
-        +w => a => ex(x, n, us, vs, fs, ps, bs, s, k, w, r, g, ha, hr, ba, al, a), +w => a => ex(y, n, us, vs, fs, ps, bs, s, k, w, r, g, ha, hr, ba, al, a))
+      two.left(Masked(y), o, Num(x, n, us, vs, bs), Num(y, n, us, vs, bs), Sx(x, us, fs, ps), Sx(y, us, fs, ps), Gr.U(k), v, Ro.bind.split(Val, Val, Sx(x, us, fs, ps), +a => Maybe.bind(&2, Val, Val, Sx(y, us, fs, ps), +b => Op.low(Masked(y), o, a, b)), v, h),
+        +w => a => ex(x, n, us, vs, fs, ps, bs, s, k, w, r, g, ha, hr, ba, al, a), +w => a => ex(y, n, us, vs, fs, ps, bs, s, k, w, r, g, ha, hr, ba, al, a), +z => m => e => low(y, n, L.Puts(us, vs), bs, z, m, e))
     case Sh.Exp.ones{+x}:
       ones.of(Num(x, n, us, vs, bs), Sn(x, us, fs, ps), Gr.U(k), v, Ro.bind.split(U32, Val, Sn(x, us, fs, ps), a => Some{Val{False{}, Me.Ones(a)}}, v, h),
         +a => q => as.num(x, n, us, vs, fs, ps, bs, Gr.U(k), a, sn.split(x, us, vs, fs, ps, a, q), +w => b => ex(x, n, us, vs, fs, ps, bs, s, k, w, r, g, ha, hr, ba, al, b)))
