@@ -13,7 +13,7 @@ LOW   main_law.bend, work_law.bend: Main.law and Work.law of steps.bend follow f
 USER  user_right.bend: a right main with its user, for any machine: from Role.goes come the requests of the book, the end, and P5. For Loop.* with the new is_link of track spirv.
 JOIN  loop_join.bend: Loop.right, Loop.asks, Loop.ends from Coordinator.is_exact and Pair.is_role. pair_right.bend: T.Right of both pairs from the two and the roles.
 SHIP  ship_right.bend: the same for the run with the module of the coordinator. coord_same.bend: that module says what the steps say. handover/trusted-pair.txt: what Lean needs.
-OPEN  premises of T.Right of the pairs, from the top. Nothing else may be open.
+OPEN  (4 is proven now, see the end)  premises of T.Right of the pairs, from the top. Nothing else may be open.
       1 Coordinator.is_exact (spirv, top_exact.bend)   2 Pair.is_role (packet2; it needs P5 too)
       3 Main.step.law and Work.step.law (their stretches: a1a3, simrow, simsteps, rolemsg, simoutput, simwasm, simflow, rolecall)   4 Main.built.law, Work.built.law (built)
       5 Safe, Never, Answer, Ends, Kinds, Told, Turns, with bound of ends_law.bend (turnsend) for Ends and Turns
@@ -143,3 +143,11 @@ THE HELPER ON SPIR-V (work_law.bend: spirv.step, spirv)
  Both targets have the same layout and limits, so Work.step.law and Work.law for WASM are those for SPIR-V, with no copy. spirv.step takes any bound, steps
  and most, so it fits Wasm.law of work_step.bend (wip/rolecall) as it is. Small book: 6362 of 6362. Nothing else of the step depends on the machine:
  the machine comes in at goes / is_right of the engine (role_right, roles_right.bend). When one tuning.bend changes alone, both are refused.
+
+THE HELPER WITH THE PROVEN BOUND (work_here.bend; needs work_step.bend of wip/rolecall, so it is out of src/main.bend until both are joined)
+ step: Work.step.law with `bound` of ends_law.bend, from the laws of the stretches (Source: No.Copies of work_notes.bend). wasm, spirv: Work.law of both targets,
+ from Sources and Work.built.law. Work.built.law is proven: worker.wasm and worker.spirv of built.bend, wip/built 7e860400. So only Source is open.
+ Judged in a copy with 050db3d7 and wip/rolecall merged, and with the use of eval.flow in enough of ends_law.bend stubbed (the small book cannot order it):
+ 10710 found, 2 refused, both that stub.
+ At the join: add  import ./Targets/shared/roles/proofs/work_here.bend as RolesWorkHere  to src/main.bend. On this branch alone the file does not resolve.
+
