@@ -396,7 +396,7 @@ def At.hole() -> U32:
 def At.live() -> U32:
   126
 
-# whether the stop is the last one in the turn. The checkpoint stays until it has its memory
+# whether the stop is the last one in the turn: 1; or the one before it: 2. The checkpoint stays until the last one has its memory
 def At.last() -> U32:
   127
 
@@ -963,7 +963,7 @@ def Nursery.rest() -> Sh.Exp:
 
 # whether a stop leaves the checkpoint where it is
 def Grounded() -> Sh.Exp:
-  Ma.And(Ma.Ne(M(K(At.ground())), K(0)), Ma.Eq(M(K(At.last())), K(0)))
+  Ma.And(Ma.Ne(M(K(At.ground())), K(0)), Ma.Ne(M(K(At.last())), K(1)))
 
 # where the memory starts that a stop collects: behind the checkpoint, or that of one lane
 def Ground() -> Sh.Exp:
@@ -974,10 +974,15 @@ def Ground() -> Sh.Exp:
 def Gaps() -> Sh.Exp:
   Ma.Add(Ma.Add(Ma.Or0(Ma.Eq(V(Mode()), K(Mode.many())), Ma.Shl(Ma.Sub(Ma.Mul(M(K(At.many())), V(Piece())), Used.pages()), 16)), M(K(At.hole()))), Nursery.rest())
 
+# whether there is memory for a copy of all, with the cells before the checkpoint
+def Last.fits() -> Sh.Exp:
+  Ma.Lt(Ma.Add(Ma.Shr(Reg(24), 16), Ma.Shr(Ma.Sub(Reg(24), Ma.Add(Gaps(), K(Old.bytes()))), 16)), Ma.Sub(Reg(Pages.all()), K(2)))
+
 # stop the other lanes, and collect all behind the checkpoint, then go on in the function at f, whose words are there. The entries stay, but none is
-# offered. At the end of a turn nobody needs the checkpoint after that, and the state is that of one lane again
+# offered. At the end of a turn nobody needs the checkpoint after that, and the state is that of one lane again. When there is little memory, that takes two
+# collections: one behind the checkpoint, where little is in use then, and one of all that is left
 def Halt(+f: Sh.Exp) -> Sh.Code:
-  Seq(When(Ma.And(Ma.Eq(V(Wish()), K(2)), Ma.Ne(M(K(At.ground())), K(0))), Hold(K(At.last()), K(1), Hold(K(At.hole()), Ma.Add(M(K(At.hole())), K(U32.sub(Old.bytes(), Start.bytes()))), Ma.End()))),
+  Seq(When(Ma.And(Ma.Eq(V(Wish()), K(2)), Ma.Ne(M(K(At.ground())), K(0))), Sh.Code.if{Ma.Join(M(K(At.last())), Last.fits()), Hold(K(At.last()), K(1), Hold(K(At.hole()), Ma.Add(M(K(At.hole())), K(U32.sub(Old.bytes(), Start.bytes()))), Ma.End())), Hold(K(At.last()), K(2), Ma.End()), Ma.End()}),
     Ma.Put(0, K(Reg.gaps()), Ma.Shr(Gaps(), 3), Epoch.next(Mode.put(Mode.stop(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0),
       Ma.Put(0, K(Reg.slide()), Pick(Grounded(), Ma.Add(M(K(At.ground())), Nursery.bytes()), K(Old.bytes())),
         Ma.Put(0, K(Reg.old()), Ground(), Ma.Put(0, K(20), Ground(), Ma.Put(0, K(22), K(0), Ma.Put(0, K(26), K(0),
@@ -1007,7 +1012,7 @@ def Settle() -> Sh.Code:
 # a lane has collected, and goes on with the entries that the collection has kept
 def Collected() -> Sh.Code:
   Ma.Let(Ent(), Sh.Exp.at{1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(1920))}, Seq(When(Ma.Ne(V(Mode()), K(Mode.stop())), Sh.Code.if{V(Me()), Hold(K(At.count()), Ma.Add(M(K(At.count())), K(1)), Ma.End()), Bump(Host.own(), K(1), Ma.End()), Ma.End()}),
-    Seq(When(Ma.Eq(V(Mode()), K(Mode.stop())), Ma.Put(0, K(Reg.start()), Ground(), Ma.Put(0, K(16), Ground(), Ma.Put(0, K(18), Ma.Sub(Reg(Reg.old()), K(512)), Ma.Put(0, K(Reg.lim()), Ma.Sub(Reg(Reg.old()), K(512)), Hold(K(At.hole()), K(0), Hold(K(At.full()), K(0), Mode.put(Mode.none(), When(M(K(At.last())), Hold(K(At.last()), K(0), Hold(K(At.ground()), K(0), Ma.Let(Early.var(), K(0), Ma.End())))))))))))),
+    Seq(When(Ma.Eq(V(Mode()), K(Mode.stop())), Ma.Put(0, K(Reg.start()), Ground(), Ma.Put(0, K(16), Ground(), Ma.Put(0, K(18), Ma.Sub(Reg(Reg.old()), K(512)), Ma.Put(0, K(Reg.lim()), Ma.Sub(Reg(Reg.old()), K(512)), Hold(K(At.hole()), K(0), Hold(K(At.full()), K(0), Mode.put(Mode.none(), Sh.Code.if{Ma.Eq(M(K(At.last())), K(1)), Hold(K(At.last()), K(0), Hold(K(At.ground()), K(0), Ma.Let(Early.var(), K(0), Ma.End()))), When(M(K(At.last())), Ma.Let(Wish(), K(2), Ma.Let(Goes(), K(1), Ma.End()))), Ma.End()})))))))),
       Seq(When(Ma.And(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Bare()), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Reg(Reg.lim())))), Pieces.make()), Seq(Settle(), Tops())))))
 
 # whether the hook has put something else in place of the instruction
@@ -1328,11 +1333,11 @@ def Epoch.see() -> Sh.Code:
 def Behind() -> Sh.Exp:
   Ma.Sub(Reg(24), Ma.Shl(Ma.Add(M(K(At.base())), Ma.Mul(M(K(At.many())), V(Piece()))), 16))
 
-# the pages that a stop needs: all up to the end of the old space, and a copy of what is in use, as far as the first lane knows. When the memory has
+# the pages that a stop needs: all up to the end of the old space, and a copy of what is in use behind the checkpoint, as far as the first lane knows. When the memory has
 # little more than that, it asks for more, and after a refusal it stops the others while a copy still has room
 def Early() -> Sh.Code:
   Hold(K(At.need()), Ma.Add(Ma.Shr(Reg(24), 16), Ma.Add(M(K(At.used())), Ma.Add(K(Margin.pages()), Ma.Shr(Ma.Sub(Ma.Add(Behind(), Ma.Shl(M(K(At.base())), 16)),
-      Ma.Add(Ma.Add(K(Old.bytes()), M(K(At.hole()))), Nursery.rest())), 16)))),
+      Ma.Add(Ma.Add(M(K(At.ground())), M(K(At.hole()))), Nursery.rest())), 16)))),
     When(Ma.Ge(M(K(At.need())), Reg(Pages.all())), Sh.Code.if{Ma.Eq(M(K(At.short())), K(3)), Ma.Let(Wish(), K(1), Ma.End()), Short(), Ma.End()}))
 
 # how much memory the lanes filled since the pieces came, and how much there was then, in bytes; with much more of it, a stop helps, and with
