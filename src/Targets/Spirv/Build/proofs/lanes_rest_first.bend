@@ -8,6 +8,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
@@ -26,6 +27,11 @@ import ./lanes_rest.bend as Re
 import ./lanes_rest_root.bend as Ro
 import ./lanes_rest_view.bend as V
 import ./lanes_rest_word.bend as Wo
+import ./lanes_rest_alone.bend as Al
+import ./lanes_rest_room.bend as Rm
+import ./lanes_rest_seen.bend as Sn
+import ./lanes_rest_held.bend as He
+import ./lanes_boots_act.bend as Ac
 
 # LAW: Word.law
 def word() -> Ro.Word.law():
@@ -39,17 +45,6 @@ def root.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.S
 
 def root() -> Ro.Root.law():
   +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +mi => h => root.of(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, h)
-
-# LAW: Pieces.law
-def pieces.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +m: U32, +p: U32, +k: U32, +c: U32, h: N.Pieces.are(u, N.Prog.two(g), m, p, k, c)) -> N.Pieces.are(w, N.Prog.two(g), m, p, k, c):
-  match h:
-    case Inl{Tuple{a, Tuple{b, Tuple{d, Tuple{e, o}}}}}:
-      Inl{(a, (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.base(), p, {==}, b), (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.many(), k, {==}, d), (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.class(), c, {==}, e), o))))}
-    case Inr{o}:
-      Inr{o}
-
-def pieces() -> Ro.Pieces.law():
-  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +mi => +m => +p => +k => +c => h => pieces.of(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, m, p, k, c, h)
 
 # The first lane, when another one has the turn
 # ---------------------------------------------
@@ -88,10 +83,10 @@ def adr(+u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +a: Nat, +e: {Me.Read(w, 0, Ls.
 
 # LEMMA: the places of a lane without a task are as before
 def idle.regs(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +o: V.No(Nat.is_eq(l, 0n)), +n: Lr.Nums, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +next: Nt.Wd, h: Cc.Idle(n, u, start, lim, base, old, end, next)) -> Cc.Idle(n, w, start, lim, base, old, end, next):
-  ((a1, (a2, (a3, (a4, a5)))), (b1, (b2, (c1, (c2, (c3, (c4, (c5, c6)))))))) = h
+  ((a1, (a2, (a3, (a4, a5)))), (b1, (b2, (c1, (c2, (c3, c5)))))) = h
   ((adr(u, w, 20n, start, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 40n, {==}), low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 41n, {==}), a1), (adr(u, w, 25n, lim, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 50n, {==}), low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 51n, {==}), a2), (adr(u, w, 27n, base, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 54n, {==}), low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 55n, {==}), a3), (adr(u, w, 21n, old, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 42n, {==}), low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 43n, {==}), a4), adr(u, w, 14n, end, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 28n, {==}), low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 29n, {==}), a5))))),
     (Cc.has.kept(n, next, u, w, 15n, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 30n, {==}), low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 31n, {==}), b1), (Cc.has.kept(n, Nt.Wd.num{0n}, u, w, 22n, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 44n, {==}), low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 45n, {==}), b2),
-      (as.was(u, w, 17, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 17n, {==}), c1), (as.was(u, w, 19, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 19n, {==}), c2), (as.was(u, w, 21, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 21n, {==}), c3), (as.was(u, w, 23, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 23n, {==}), c4), (as.was(u, w, 25, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 25n, {==}), c5), as.was(u, w, 27, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 27n, {==}), c6)))))))))
+      (as.was(u, w, 17, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 17n, {==}), c1), (as.was(u, w, 19, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 19n, {==}), c2), (as.was(u, w, 21, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 21n, {==}), c3), as.was(u, w, 25, 0, low(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 25n, {==}), c5)))))))
 
 def idle.space(s: S.Space, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +o: V.No(Nat.is_eq(l, 0n)), +n: Lr.Nums, h: N.Space.idle(n, u, s)) -> N.Space.idle(n, w, s):
   match s:
@@ -137,16 +132,76 @@ def spaces.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re
 def first.link(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +i: U32, +x: U32, k: Kept(u, w, Nat.add(Sl.Slice.links(two), U32.to_nat(i))), h: S.Link.is(u, two, i, x)) -> S.Link.is(w, two, i, x):
   as.was(u, w, U32.add(Gr.U(Sl.Slice.links(two)), i), x, (%Equal.sym(U32, U32.add(Gr.U(Sl.Slice.links(two)), i), Gr.U(Nat.add(Sl.Slice.links(two), U32.to_nat(i))), Wo.link.nat(two, i)) : {Me.Read(w, 0, _) == Me.Read(u, 0, _) : Maybe<&2, U32>}; k), h)
 
-def idle.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +ts: Re.Tasks(), +o: V.No(Nat.is_eq(l, 0n)), h: N.Root.idle(g, ts, cs, u)) -> N.Root.idle(g, ts, cs2, w):
+# another word of the first lane, below 128
+def kept(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +o: V.No(Nat.is_eq(l, 0n)), +i: U32, +x: U32, +hi: Gc.Le(1n+U32.to_nat(i), 128n), h: S.Link.is(u, N.Prog.two(g), i, x)) -> S.Link.is(w, N.Prog.two(g), i, x):
+  first.link(N.Prog.two(g), u, w, i, x, other(g, l, rs, ls, gone, cs, cs2, u, w, o, Nat.add(Sl.Slice.links(N.Prog.two(g)), U32.to_nat(i)), Sl.link.word(N.Prog.two(g), U32.to_nat(i), hi), st), h)
+
+# In the mode new the first lane has no checkpoint and no offers
+def new(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +o: V.No(Nat.is_eq(l, 0n)), +m: U32, h: N.New.now(u, N.Prog.two(g), m)) -> N.New.now(w, N.Prog.two(g), m):
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{Tuple{a, Tuple{+s, Tuple{e, i}}}}:
-      +two = N.Prog.two(g)
-      Inr{(first.link(two, u, w, 17, 0, other(g, l, rs, ls, gone, cs, cs2, u, w, o, Nat.add(Sl.Slice.links(two), 17n), Sl.link.word(two, 17n, {==}), st), a),
+    case Inr{Tuple{a, Tuple{Tuple{b, c}, Tuple{d, e}}}}:
+      Inr{(kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, G.At.ground(), 0, {==}, a), ((kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 20, 0, {==}, b), kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 21, 0, {==}, c)), (kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 44, 0, {==}, d), kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 45, 0, {==}, e))))}
+
+# What it says a second time, the bank in it
+def echo(+n: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +o: V.No(Nat.is_eq(l, 0n)), +r: U32, h: N.Echo.first(n, u, N.Prog.two(g), r)) -> N.Echo.first(n, w, N.Prog.two(g), r):
+  match h:
+    case Inl{a}:
+      Inl{kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, G.At.echo(), 0, {==}, a)}
+    case Inr{Tuple{+id, a}}:
+      Inr{(id, kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, G.At.echo(), U32.add(S.Bytes(id), U32.shln(U32.add(2, Bool.pick(U32, Nat.is_eq(n, 0n), r, N.Other(r))), 2n)), {==}, a))}
+
+def idle.in(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +s: S.Space, h: Rm.Rests(N.Prog.nums(g), S.Cells.mem(cs), u, s)) -> N.Space.idle(N.Prog.nums(g), u, s):
+  (a, _) = h
+  a
+
+def idle.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +ts: Re.Tasks(), +o: V.No(Nat.is_eq(l, 0n)), kn: Gc.And(Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w), Sn.Parts(g, cs)), h: N.Root.idle(g, ts, cs, u)) -> N.Root.idle(g, ts, cs2, w):
+  match kn h:
+    case _ Inl{a}:
+      Inl{a}
+    case Tuple{+kn, +pa} Inr{Tuple{Tuple{a, Tuple{b, c}}, Tuple{+s, Tuple{+e, +i}}}}:
+      Inr{((kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 17, 0, {==}, a), (kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 44, 0, {==}, b), kept(g, l, rs, ls, gone, cs, cs2, u, w, st, o, 45, 0, {==}, c))),
         (s, (Equal.trans(Maybe<&2, S.Space>, S.Spaces.of(N.Cells.lanes(cs2), 0n), S.Spaces.of(N.Cells.lanes(cs), 0n), Some{s}, spaces.of(g, l, rs, ls, gone, cs, cs2, u, w, 0n, eq.flip(l, 0n, o), st), e),
-          idle.space(s, g, l, rs, ls, gone, cs, cs2, u, w, st, o, N.Prog.nums(g), i))))}
+          Rm.rests(g, l, rs, ls, gone, cs, cs2, u, w, 0n, s, u, w, o, e, kn, pa, {==}, {==}, idle.space(s, g, l, rs, ls, gone, cs, cs2, u, w, st, o, N.Prog.nums(g), idle.in(g, cs, u, s, Rm.rests.in(cs, N.Prog.nums(g), u, s, i))), i))))}
 
 # LAW: Idle.law
 def idle() -> Ro.Idle.law():
-  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +mi => +ts => +o => h => idle.of(g, l, rs, ls, gone, cs, cs2, u, w, st, ts, o, h)
+  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +mi => +re => +ts => +o => h => idle.of(g, l, rs, ls, gone, cs, cs2, u, w, st, ts, o, He.known(g, l, rs, ls, gone, cs, cs2, u, w, st, re), h)
+
+# The clauses of each lane that has the turn
+# ------------------------------------------
+
+# LAW: Pieces.law, with ./lanes_rest_alone.bend
+def pieces.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +r: U32, +gr: Ro.Grows(l, g, q, gone, cs, cs2, ck), +ar: Ro.Alone.right(l, g, r, gone, cs, cs2, u), +bf: Re.Back.fine(l, g, rs, gone, cs, u), +m: U32, +p: U32, +k: U32, +c: U32, +lm: S.Link.is(u, N.Prog.two(g), G.At.mode(), m), h: N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs)) -> N.Pieces.are(w, N.Prog.two(g), m, p, k, c, cs2):
+  match h:
+    case Inl{Tuple{a, Tuple{b, Tuple{d, Tuple{e, o}}}}}:
+      Inl{(a, (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.base(), p, {==}, b), (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.many(), k, {==}, d), (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.class(), c, {==}, e), o))))}
+    case Inr{Tuple{+a, Tuple{b, o}}}:
+      Inr{(a, (b, Al.alone(l, g, q, gone, cs, cs2, ck, step.less(g, l, rs, ls, gone, cs, cs2, u, w, st), Al.fits.mode(l, g, r, rs, gone, cs, cs2, u, m, a, lm, bf, ar), gr, o)))}
+
+def pieces() -> Ro.Pieces.law():
+  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +mi => +q => +ck => +r => +gr => +ar => +bf => +m => +p => +k => +c => +lm => h => pieces.of(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, q, ck, r, gr, ar, bf, m, p, k, c, lm, h)
+
+# LAW: Read.law
+def read.at(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +r: U32, +told: S.Yes(Re.Told.has(Re.Told.links(), U32.add(G.At.pieces(), N.Other(r)))), +gr: Ro.Grows(l, g, q, gone, cs, cs2, ck), +ar: Ro.Alone.right(l, g, r, gone, cs, cs2, u), +p: U32, +k: U32, +c: U32, h: N.Read.pieces(u, N.Prog.two(g), N.Other(r), p, k, c, cs)) -> N.Read.pieces(w, N.Prog.two(g), N.Other(r), p, k, c, cs2):
+  match h:
+    case Inl{Tuple{a, b}}:
+      Inl{(Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, U32.add(G.At.pieces(), N.Other(r)), N.Pieces.word(G.Mode.many(), p, k, c), told, a), b)}
+    case Inr{Tuple{+a, o}}:
+      Inr{(Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, U32.add(G.At.pieces(), N.Other(r)), 0, told, a), Al.alone(l, g, q, gone, cs, cs2, ck, step.less(g, l, rs, ls, gone, cs, cs2, u, w, st), Al.fits.read(l, g, r, gone, cs, cs2, u, a, ar), gr, o))}
+
+def read.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +r: U32, +hr: S.Yes(U32.is_lt(r, 2)), +gr: Ro.Grows(l, g, q, gone, cs, cs2, ck), +ar: Ro.Alone.right(l, g, r, gone, cs, cs2, u), +p: U32, +k: U32, +c: U32, h: N.Read.pieces(u, N.Prog.two(g), N.Other(r), p, k, c, cs)) -> N.Read.pieces(w, N.Prog.two(g), N.Other(r), p, k, c, cs2):
+  +told = {Ac.bit(r, q => S.Yes(Re.Told.has(Re.Told.links(), U32.add(G.At.pieces(), N.Other(q)))), hr, {==}, {==}) : S.Yes(Re.Told.has(Re.Told.links(), U32.add(G.At.pieces(), N.Other(r))))}
+  read.at(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, q, ck, r, told, gr, ar, p, k, c, h)
+
+def read() -> Ro.Read.law():
+  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +mi => +q => +ck => +r => +hr => +gr => +ar => +p => +k => +c => h => read.of(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, q, ck, r, hr, gr, ar, p, k, c, h)
+
+# The numbers that the first lane asks for
+def asked(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +m: U32, h: N.Asked.now(u, N.Prog.two(g), m)) -> N.Asked.now(w, N.Prog.two(g), m):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{Tuple{+x, Tuple{+n, Tuple{+k, Tuple{Tuple{a, b}, r}}}}}:
+      Inr{(x, (n, (k, ((Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.many(), x, {==}, a), Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.less(), n, {==}, b)), r))))}
