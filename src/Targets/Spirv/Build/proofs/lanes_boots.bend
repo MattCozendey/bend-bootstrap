@@ -97,7 +97,7 @@ def Own.is(+more: Vars(), +i: U32, +x: U32) -> Data:
 # the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode none
 def Idle(+two: Nat, +more: Vars()) -> Data:
   Gc.And(Gc.And(Own.is(more, G.Me(), 0), Gc.And(Own.is(more, G.On(), 1), Gc.And(Own.is(more, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(Own.is(more, G.Mode(), G.Mode.none()), Own.is(more, G.Stage(), 0))))),
-    Gc.And(Gc.And(Own.is(more, G.Ent(), 0), Gc.And(Own.is(more, G.Fc(), 0), Gc.And(Own.is(more, G.Ripe(), 0), Gc.And(Own.is(more, G.Aged(), 0), Own.is(more, G.Spec(), 0))))),
+    Gc.And(Gc.And(Own.is(more, G.Ent(), 0), Gc.And(Own.is(more, G.Fc(), 0), Gc.And(Own.is(more, G.Ripe(), 0), Own.is(more, G.Aged(), 0)))),
       Gc.And(Gc.And(Own.is(more, G.Goes(), 0), Gc.And(Own.is(more, G.Again(), 0), Gc.And(Own.is(more, G.Join(), 0), Gc.And(Own.is(more, G.Late.var(), 0), Own.is(more, G.Fail(), 0))))),
         Gc.And(Gc.And(Own.is(more, G.Aside(), 0), Gc.And(Own.is(more, G.Wish(), 0), Own.is(more, G.Early.var(), 0))), Gc.Alt(Own.is(more, G.Watch(), 0), Own.is(more, G.Watch(), 4294967295))))))
 
@@ -248,7 +248,7 @@ def Memory(+v: Mm.Buffers) -> Data:
 
 # The words of the first lane for itself: no work, no entries, no parked place, no checkpoint, the mode none, and the epoch e
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 22, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0)))))),
+  Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))))),
     Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), 0), Gc.And(S.Link.is(v, two, G.At.mode(), G.Mode.none()), Gc.And(S.Link.is(v, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, 4294967294))))),
       Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), S.Link.is(v, two, G.At.last(), 0))))))
 
@@ -262,7 +262,7 @@ def Asks.said(+two: Nat, +v: Mm.Buffers) -> Data:
 
 # The first lane asked for more memory for itself, at the end of a dispatch in which the program asked for nothing (Owner.end)
 def Own.asks(+two: Nat, +v: Mm.Buffers) -> Data:
-  Gc.And(S.Link.is(v, two, G.At.short(), 2), Gc.And(S.Control.is(v, 0, 4), Hp.Ex(U32, n => Asked(v, 1, n))))
+  Gc.And(S.Link.is(v, two, G.At.short(), 2), Gc.And(S.Control.is(v, 0, 4), Gc.And(S.Control.is(v, 5, 0), Hp.Ex(U32, n => Asked(v, 1, n)))))
 
 def Short.is(+two: Nat, +v: Mm.Buffers, +open: Bool) -> Data:
   Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, G.At.short(), x), {U32.is_eq(x, 2) == open : Bool}))
@@ -316,7 +316,7 @@ def Pages.most(+v: Mm.Buffers, +most: U32) -> Data:
 def Turn.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
     M.Right(t) -> Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
-      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) &
+      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
         Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, h, o, t, xs, u)>), (Sigma<U32, e => {o == Says.has{} : Says} & N.State(M.Turn.next(t, e), u)>)>>
 
 # What the host does with the status q, as Serve of ../../Machine/proofs/host/model.bend: the buffers for the next dispatch, the end of the run, or what the specs do not define
