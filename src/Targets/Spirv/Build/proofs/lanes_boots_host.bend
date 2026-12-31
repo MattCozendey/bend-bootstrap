@@ -1185,7 +1185,7 @@ def by.now(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w
     case Inl{Tuple{Tuple{short, Tuple{+q, Tuple{+st, Tuple{kept, op}}}}, road}}:
       %status.at(g, r, e, w, z, v, cs, h, q, st) : Done(k, dr, g, s, r, e, w, _, o, xs, cs, x, most)
       by.status(U32.to_nat(q), k, dr, g, s, r, e, w, o, xs, z, v, cs, x, most, hm, em, gv, q, {==}, st, h, mem, c, short, op, kept, (%control(v, 0, q, st) : B.Road(k, dr, g, s, Keep(_), o, xs, z, v); road))
-    case Inr{Tuple{Tuple{Tuple{_, Tuple{+st, Tuple{+m, Tuple{+h3, +h4}}}}, a}, road}}:
+    case Inr{Tuple{Tuple{Tuple{_, Tuple{+st, Tuple{_, Tuple{+m, Tuple{+h3, +h4}}}}}, a}, road}}:
       %status.at(g, r, e, w, z, v, cs, h, 4, st) : Done(k, dr, g, s, r, e, w, _, o, xs, cs, x, most)
       by.own(k, dr, g, s, r, e, w, o, xs, z, v, cs, x, most, hm, m, h3, h4, h, mem, c, a, road, there(v, mem))
 
