@@ -276,8 +276,8 @@ def got.back(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +k
   match e got:
     case Rm.Got.goes{+r, +m, +rg, +k, +cs} Tuple{fm, Tuple{st, Tuple{f, Tuple{p, Tuple{ok, Tuple{gk, rest}}}}}}:
       (fm, (st, (f, (p, (ok, (Re.grown.join(g, h, k, gr, gk), rest))))))
-    case Rm.Got.full{_, _, +k} Tuple{gk, Tuple{no, why}}:
-      (Re.grown.join(g, h, k, gr, gk), (no, Re.stopped.join(y, g, h, k, gr, why)))
+    case Rm.Got.full{_, _, +k} Tuple{gk, Tuple{no, Tuple{why, st}}}:
+      (Re.grown.join(g, h, k, gr, gk), (no, (Re.stopped.join(y, g, h, k, gr, why), st)))
 
 # the old space is small enough
 def after.room(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +us: Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +n: Nat, +m: Words(), +v: Nat, +b: Nat, +c: Nat, +hp: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng,

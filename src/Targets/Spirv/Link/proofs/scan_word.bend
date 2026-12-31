@@ -189,10 +189,10 @@ def size.frame(+n: Re.Nums, w: Nt.Wd, +xl: U32, +xh: U32, +yh: U32, +d: Bool, +u
 
 def ctor.size(n: Re.Nums, +k: Re.Bs(), +c: Nat, +d: Bool, +a: Nat, +u: Bool, +yl: U32, +yh: U32, +xh: U32, hy: Re.Whole(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, u}, yl, yh)) -> SizeOf(yh, xh, c):
   match n hy:
-    case Re.Nums{+ps, +ls} Tuple{Tuple{_, Tuple{+lab, Tuple{+hgt, +hlt}}}, Tuple{_, +eyh}}:
-      +x0 = Ot.lab.x0(ps, ls, k, lab)
-      known(xh, yh, c, x0, d, u, Ot.lab.fits25(ps, ls, k, lab), hgt, hlt, Equal.trans(U32, yh, Wo.High(Lk.Label.of(k, ls), Cd.Ptr.flags(d, u, c)), Wo.High(x0, Cd.Ptr.flags(d, u, c)), eyh,
-        Equal.cong(U32, U32, v => Wo.High(v, Cd.Ptr.flags(d, u, c)), Lk.Label.of(k, ls), x0, Ot.lab.found(ps, ls, k, lab))))
+    case Re.Nums{+ps, +ls, +ms} Tuple{Tuple{_, Tuple{+lab, Tuple{+hgt, +hlt}}}, Tuple{_, +eyh}}:
+      +x0 = Ot.lab.x0(ps, ls, ms, k, lab)
+      known(xh, yh, c, x0, d, u, Ot.lab.fits25(ps, ls, ms, k, lab), hgt, hlt, Equal.trans(U32, yh, Wo.High(Lk.Label.of(k, ls), Cd.Ptr.flags(d, u, c)), Wo.High(x0, Cd.Ptr.flags(d, u, c)), eyh,
+        Equal.cong(U32, U32, v => Wo.High(v, Cd.Ptr.flags(d, u, c)), Lk.Label.of(k, ls), x0, Ot.lab.found(ps, ls, ms, k, lab))))
 
 # w: the first word of the cell
 def size.is(+n: Re.Nums, t: Nt.Cell, +w: Nt.Wd, +d: Bool, +a: Nat, +u: Bool, +m: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +hx: Re.Is(n, w, xl, xh), +hy: Re.Whole(n, Nt.Wd.ptr{t, d, a, u}, yl, yh), +ec: {Nt.Op.size.of(t, w) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>}) ->

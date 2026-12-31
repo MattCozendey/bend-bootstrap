@@ -205,6 +205,7 @@ import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
 import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
 import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
 import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
+import ./Targets/Spirv/Link/proofs/lane_floor.bend as LaneFloor
 import ./Targets/Spirv/Build/proofs/lanes_enter_law.bend as LanesEnterLaw
 import ./Targets/Spirv/Build/proofs/lanes_enter_top.bend as LanesEnterTop
 import ./Targets/Spirv/Build/proofs/lanes_enter_real.bend as LanesEnterReal
@@ -252,6 +253,9 @@ import ./Targets/Spirv/Machine/proofs/spots.bend as LaneSpots
 import ./Targets/Spirv/Machine/proofs/spots_far.bend as LaneSpotsFar
 import ./Targets/Spirv/Machine/proofs/group_back.bend as LaneBackProof
 import ./Targets/Spirv/Machine/proofs/host/walk.bend as HostWalkProof
+import ./Targets/Spirv/Build/proofs/lanes_halt_cells.bend as LanesHaltCells
+import ./Targets/Spirv/Build/proofs/lanes_halt_moves.bend as LanesHaltMoves
+import ./Targets/Spirv/Build/proofs/lanes_halt_into.bend as LanesHaltInto
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
