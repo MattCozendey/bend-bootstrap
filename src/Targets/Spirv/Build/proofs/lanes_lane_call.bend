@@ -143,18 +143,21 @@ def Lane.vars(+h: L.Here, +z: Me.St) -> Data:
   Gc.And(Gc.And(L.Known(h, z), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), z)), Gc.And(L.Wants(L.Here.l(h), L.Here.two(h), z), Gc.And(L.Var(z, G.Stage(), 0), Gc.And(L.Var(z, Ma.Run(), 1), Gc.And(L.Var(z, G.Fail(), 0), Gc.And(L.Var(z, G.Taken(), 0), L.Learns(z)))))))
 
 # The frame that the lane watches, and its phase, are those of the last entry when the pass is over. Either Top looks at them at the end of this pass (Again); or it has looked at them just now; or the jump left them, and they are
-# those of some passes ago, as L.Watches says it. y: that state, x: where this pass begins
+# those of some passes ago, as L.Watches says it. y: that state, x: where this pass begins, c: what comes behind z in it
 def Same.four(+y: Me.St, +z: Me.St) -> Data:
   Gc.And(L.Same.var(y, z, G.Ent()), Gc.And(L.Same.var(y, z, G.Fc()), Gc.And(L.Same.var(y, z, G.Watch()), L.Same.var(y, z, G.Phase()))))
 
 def Runs.test(+n: U32, +x: Me.St) -> Data:
   Hp.Ex(U32, a => Gc.And({Me.Exp.eval(Pa.Test(), n, C.St.vs(x), C.St.bs(x)) == Some{a} : Maybe<&2, U32>}, {U32.is_ne(a, 0) == True{} : Bool}))
 
-def Since.then(+n: U32, +z: Me.St) -> Data:
-  Hp.Ex(Nat, j => Hp.Ex(Me.St, y => Hp.Ex(Me.St, x => Gc.And(L.Passes(j, n, y, x), Gc.And(Runs.test(n, x), Gc.And({L.Run(Pa.Pass(), n, x) == L.Does(After.code(), n, z) : Maybe<&2, Me.St>}, Gc.And(L.Stays(G.Top(), n, y), Same.four(y, z))))))))
+def Since.then(+c: Sh.Code, +n: U32, +z: Me.St) -> Data:
+  Hp.Ex(Nat, j => Hp.Ex(Me.St, y => Hp.Ex(Me.St, x => Gc.And(L.Passes(j, n, y, x), Gc.And(Runs.test(n, x), Gc.And({L.Run(Pa.Pass(), n, x) == L.Does(c, n, z) : Maybe<&2, Me.St>}, Gc.And(L.Stays(G.Top(), n, y), Same.four(y, z))))))))
+
+def Looks.by(+c: Sh.Code, +n: U32, +z: Me.St) -> Data:
+  Gc.Alt(L.Var(z, G.Again(), 1), Gc.And(L.Var(z, G.Again(), 0), Gc.Alt(L.Stays(G.Top(), n, z), Since.then(c, n, z))))
 
 def Looks(+n: U32, +z: Me.St) -> Data:
-  Gc.Alt(L.Var(z, G.Again(), 1), Gc.And(L.Var(z, G.Again(), 0), Gc.Alt(L.Stays(G.Top(), n, z), Since.then(n, z))))
+  Looks.by(After.code(), n, z)
 
 # from y to x, and from x to z
 def same.var(+y: Me.St, +x: Me.St, +z: Me.St, +i: U32, p: L.Same.var(y, x, i), q: L.Same.var(x, z, i)) -> L.Same.var(y, z, i):
@@ -187,11 +190,15 @@ def Slot(+two: Nat, +z: Me.St) -> Data:
 def Few(+z: Me.St) -> Data:
   Hp.Ex(Nat, e => Gc.And(L.Var(z, G.Ent(), Gr.U(e)), Gc.Le(e, 24n)))
 
-# THE STATE BEHIND THE OPERATION
-def Called(+h: L.Here, +z: Me.St) -> Type:
-  Gc.And(Lane.vars(h, z), Gc.And(Looks(L.Here.n(h), z), Gc.And(Slot(L.Here.two(h), z), Few(z)))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
+# The state behind the operation, when c comes in this pass
+def Called.by(+c: Sh.Code, +h: L.Here, +z: Me.St) -> Type:
+  Gc.And(Lane.vars(h, z), Gc.And(Looks.by(c, L.Here.n(h), z), Gc.And(Slot(L.Here.two(h), z), Few(z)))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
     Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(L.Here.t(h), b) & Gc.And(Opens(L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)),
       Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(We.Since(L.Here.t(h), L.Here.most(h), b, i, C.St.bs(w)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), L.Here.a(h), L.Here.j(h), L.Here.bs(h), b, i, C.St.bs(w))))))>>>>
+
+# THE STATE BEHIND THE OPERATION
+def Called(+h: L.Here, +z: Me.St) -> Type:
+  Called.by(After.code(), h, z)
 
 # The laws
 # --------

@@ -614,3 +614,125 @@ def chose.one(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +us: V
 
 def chose(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, r: Ran(Sh.Code.if{t, a, b, d}, n, us, bs, ws, cs)) -> Chose(t, a, b, d, n, us, bs, ws, cs):
   chose.one(t, a, b, d, n, us, bs, ws, cs, Ro.bind.split(U32, Me.St, Eval(t, n, us, bs), x => Me.St.then(Arm(U32.is_ne(x, 0), a, b, n, us, bs), vs => ds => Run(d, n, vs, ds)), Me.St{ws, cs}, r))
+
+# Expressions that always have a value
+# ------------------------------------
+
+def Bin.total(o: Sh.Bin) -> Bool:
+  match o:
+    case Sh.Bin.div{}:
+      False{}
+    case Sh.Bin.mod{}:
+      False{}
+    case Sh.Bin.shl{}:
+      False{}
+    case Sh.Bin.shr{}:
+      False{}
+    case _:
+      True{}
+
+# it reads no buffer, and has no division and no shift. v: a variable behind those of the lane, that is there too
+def Total(e: Sh.Exp, +v: U32) -> Bool:
+  match e:
+    case Sh.Exp.k{_}:
+      True{}
+    case Sh.Exp.var{+i}:
+      L.Ok(i) || U32.is_eq(i, v)
+    case Sh.Exp.at{_, _}:
+      False{}
+    case Sh.Exp.op{o, x, y}:
+      Bin.total(o) && (Total(x, v) && Total(y, v))
+    case Sh.Exp.ones{x}:
+      Total(x, v)
+    case Sh.Exp.pick{c, x, y}:
+      Total(c, v) && (Total(x, v) && Total(y, v))
+    case Sh.Exp.lane{}:
+      True{}
+
+def Value(+m: Maybe<&2, U32>) -> Data:
+  Hp.Ex(U32, x => {m == Some{x} : Maybe<&2, U32>})
+
+def value.of(m: Maybe<&2, U32>, h: L.Yes(Maybe.is_some(&2, U32, m))) -> Value(m):
+  match m:
+    case None{}:
+      K.ff(Value(None{}), h)
+    case Some{+x}:
+      (x, {==})
+
+def value.bin(o: Sh.Bin, +x: U32, +y: U32, w: {Bin.total(o) == True{} : Bool}) -> Value(Me.Bin.eval(o, x, y)):
+  match o:
+    case Sh.Bin.add{}:
+      (U32.add(x, y), {==})
+    case Sh.Bin.sub{}:
+      (U32.sub(x, y), {==})
+    case Sh.Bin.mul{}:
+      (U32.mul(x, y), {==})
+    case Sh.Bin.div{}:
+      K.ff(Value(Me.Bin.eval(Sh.Bin.div{}, x, y)), w)
+    case Sh.Bin.mod{}:
+      K.ff(Value(Me.Bin.eval(Sh.Bin.mod{}, x, y)), w)
+    case Sh.Bin.and{}:
+      (U32.and(x, y), {==})
+    case Sh.Bin.or{}:
+      (U32.or(x, y), {==})
+    case Sh.Bin.xor{}:
+      (U32.xor(x, y), {==})
+    case Sh.Bin.shl{}:
+      K.ff(Value(Me.Bin.eval(Sh.Bin.shl{}, x, y)), w)
+    case Sh.Bin.shr{}:
+      K.ff(Value(Me.Bin.eval(Sh.Bin.shr{}, x, y)), w)
+    case Sh.Bin.eq{}:
+      (Me.Bit(U32.is_eq(x, y)), {==})
+    case Sh.Bin.ne{}:
+      (Me.Bit(U32.is_ne(x, y)), {==})
+    case Sh.Bin.lt{}:
+      (Me.Bit(U32.is_lt(x, y)), {==})
+    case Sh.Bin.ge{}:
+      (Me.Bit(U32.is_ge(x, y)), {==})
+
+def value.op(+o: Sh.Bin, +p: Maybe<&2, U32>, +q: Maybe<&2, U32>, +w: {Bin.total(o) == True{} : Bool}, a: Value(p), b: Value(q)) -> Value(Maybe.bind(&2, U32, U32, p, +x => Maybe.bind(&2, U32, U32, q, y => Me.Bin.eval(o, x, y)))):
+  match a b:
+    case Tuple{+x, e} Tuple{+y, f}:
+      %Equal.sym(Maybe<&2, U32>, p, Some{x}, e) : Value(Maybe.bind(&2, U32, U32, _, +x => Maybe.bind(&2, U32, U32, q, y => Me.Bin.eval(o, x, y))))
+      %Equal.sym(Maybe<&2, U32>, q, Some{y}, f) : Value(Maybe.bind(&2, U32, U32, _, y => Me.Bin.eval(o, x, y)))
+      value.bin(o, x, y, w)
+
+def value.ones(+p: Maybe<&2, U32>, a: Value(p)) -> Value(Maybe.bind(&2, U32, U32, p, a => Some{Me.Ones(a)})):
+  match a:
+    case (+x, e):
+      (Me.Ones(x), bind(U32, U32, p, a => Some{Me.Ones(a)}, x, Some{Me.Ones(x)}, e, {==}))
+
+def value.pick(+p: Maybe<&2, U32>, +q: Maybe<&2, U32>, +r: Maybe<&2, U32>, a: Value(p), b: Value(q), c: Value(r)) -> Value(Maybe.bind(&2, U32, U32, p, +a => Maybe.bind(&2, U32, U32, q, +b => Maybe.bind(&2, U32, U32, r, d => Some{Me.Pick(a, b, d)})))):
+  match a b c:
+    case Tuple{+x, e} Tuple{+y, f} Tuple{+z, g}:
+      %Equal.sym(Maybe<&2, U32>, p, Some{x}, e) : Value(Maybe.bind(&2, U32, U32, _, +a => Maybe.bind(&2, U32, U32, q, +b => Maybe.bind(&2, U32, U32, r, d => Some{Me.Pick(a, b, d)}))))
+      %Equal.sym(Maybe<&2, U32>, q, Some{y}, f) : Value(Maybe.bind(&2, U32, U32, _, +b => Maybe.bind(&2, U32, U32, r, d => Some{Me.Pick(x, b, d)})))
+      %Equal.sym(Maybe<&2, U32>, r, Some{z}, g) : Value(Maybe.bind(&2, U32, U32, _, d => Some{Me.Pick(x, y, d)}))
+      (Me.Pick(x, y, z), {==})
+
+def value.var(q: Bool, +i: U32, +v: U32, +vs: Vs(), +rm: L.Room(vs), +e: {L.Ok(i) == q : Bool}, hv: Value(Me.At(U32, vs, v, 0)), w: {q || U32.is_eq(i, v) == True{} : Bool}) -> Value(Me.At(U32, vs, i, 0)):
+  match q:
+    case True{}:
+      value.of(Me.At(U32, vs, i, 0), L.there(vs, i, rm, e))
+    case False{}:
+      %Equal.sym(U32, i, v, No.eq.of(i, v, w)) : Value(Me.At(U32, vs, _, 0))
+      hv
+
+def value(e: Sh.Exp, +v: U32, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +rm: L.Room(vs), +hv: Value(Me.At(U32, vs, v, 0)), +w: {Total(e, v) == True{} : Bool}) -> Value(Eval(e, n, vs, bs)):
+  match e:
+    case Sh.Exp.k{+x}:
+      (x, {==})
+    case Sh.Exp.var{+i}:
+      value.var(L.Ok(i), i, v, vs, rm, {==}, hv, w)
+    case Sh.Exp.at{+b, +i}:
+      K.ff(Value(Eval(Sh.Exp.at{b, i}, n, vs, bs)), w)
+    case Sh.Exp.op{+o, +x, +y}:
+      +r = K.and.r(Bin.total(o), Total(x, v) && Total(y, v), w)
+      value.op(o, Eval(x, n, vs, bs), Eval(y, n, vs, bs), K.and.l(Bin.total(o), Total(x, v) && Total(y, v), w), value(x, v, n, vs, bs, rm, hv, K.and.l(Total(x, v), Total(y, v), r)), value(y, v, n, vs, bs, rm, hv, K.and.r(Total(x, v), Total(y, v), r)))
+    case Sh.Exp.ones{+x}:
+      value.ones(Eval(x, n, vs, bs), value(x, v, n, vs, bs, rm, hv, w))
+    case Sh.Exp.pick{+c, +x, +y}:
+      +r = K.and.r(Total(c, v), Total(x, v) && Total(y, v), w)
+      value.pick(Eval(c, n, vs, bs), Eval(x, n, vs, bs), Eval(y, n, vs, bs), value(c, v, n, vs, bs, rm, hv, K.and.l(Total(c, v), Total(x, v) && Total(y, v), w)), value(x, v, n, vs, bs, rm, hv, K.and.l(Total(x, v), Total(y, v), r)), value(y, v, n, vs, bs, rm, hv, K.and.r(Total(x, v), Total(y, v), r)))
+    case Sh.Exp.lane{}:
+      (n, {==})

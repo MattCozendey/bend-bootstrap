@@ -195,6 +195,7 @@ import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
 import ./Targets/Spirv/Build/proofs/lanes_lane_proof.bend as LanesLane
 import ./Targets/Spirv/Build/proofs/lanes_lane_call.bend as LanesLaneCall
 import ./Targets/Spirv/Build/proofs/lanes_lane_ends.bend as LanesLaneEnds
+import ./Targets/Spirv/Build/proofs/lanes_lane_quiet.bend as LanesLaneQuiet
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_first.bend as LanesFirst
 import ./Targets/Spirv/Build/proofs/lanes_linked.bend as LanesLinked
