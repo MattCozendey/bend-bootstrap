@@ -646,31 +646,32 @@ def block.drop(xs: List<&2, Cd.Instr>, k: Nat, +n: Re.Nums, +m: Mm.Buffers, +pc:
 
 # Shared helper: stopping with control[0] == 6 reaches Outcome.no_result in <= 3 steps
 def stop6.served(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32,
-  +r: Md.Rest, +most: U32, +a: U32, +n: U32,
-  hk1: L.Le(k1, 1n), hs: Ac.Served(Md.Step(Md.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, acc2, r, most, 6, a, n)) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>:
+  +r: Md.Rest, +most: U32, +a: U32, +n: U32, +qs: Md.Bytes(),
+  hk1: L.Le(k1, 1n), hs: Ac.Served(Md.Step(Md.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, acc2, r, most, 6, a, n), hshut: Hs.Shut(c, Nat.add(k1, 2n), qs, most)) ->
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hs.Stop(c, k, Oc.Outcome.no_result{}, qs, most))>:
   (_, (esrv, _)) = hs
   +ec = Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, 2n), c, most), Md.Step(Md.Step(Md.Steps(k1, c, most), most), most), Md.Cfg.end{Oc.Outcome.no_result{}},
     Hs.steps.add(k1, 2n, c, most), esrv)
-  (Nat.add(k1, 2n), (Li.le([k1], [Li.Two{Li.E.v{0n}, Li.E.k{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.k{3n}, (hk1, Unit{}), {==}), ec))
+  (Nat.add(k1, 2n), (Li.le([k1], [Li.Two{Li.E.v{0n}, Li.E.k{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.k{3n}, (hk1, Unit{}), {==}), (hshut, ec)))
 
 def stop6.words(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +two: U32, +acc2: U32,
   +left2: U32, +b2: Nat, +ts2: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   hk1: L.Le(k1, 1n), +g2: Lo.Big(m2), r0: Ov.Reads(m2, 0, 0, 6),
-  hlive: Lv.Live(Md.Step(Md.Steps(k1, c, most), most), T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, Sp.Rest(ts2, io)),
+  +hlive: Lv.Live(Md.Step(Md.Steps(k1, c, most), most), T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, Sp.Rest(ts2, io)),
   h3: Sigma<&2, &2, U32, a => Ov.Reads(m2, 0, 3, a)>,
   h4: Sigma<&2, &2, U32, nv => Ov.Reads(m2, 0, 4, nv)>) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hs.Stop(c, k, Oc.Outcome.no_result{}, Sp.replies(io), most))>:
   (+a, ha) = h3
   (+nv, hn) = h4
-  stop6.served(c, k1, m2, pc2, fp2, alt2, sp2, acc2, Sp.Rest(ts2, io), most, a, nv, hk1,
-    Ac.over(Md.Step(Md.Steps(k1, c, most), most), m2, left2, pc2, fp2, alt2, sp2, two, acc2, b2, Sp.Rest(ts2, io), most, 6, a, nv, g2, hlive, r0, ha, hn))
+  stop6.served(c, k1, m2, pc2, fp2, alt2, sp2, acc2, Sp.Rest(ts2, io), most, a, nv, Sp.replies(io), hk1,
+    Ac.over(Md.Step(Md.Steps(k1, c, most), most), m2, left2, pc2, fp2, alt2, sp2, two, acc2, b2, Sp.Rest(ts2, io), most, 6, a, nv, g2, hlive, r0, ha, hn),
+    Hs.shut.of(c, k1, T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, ts2, io, most, hlive))
 
 def stop6.none(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +two: U32, +acc2: U32,
   +io: Sp.Streams, +most: U32,
   hk1: L.Le(k1, 1n), +g2: Lo.Big(m2), r0: Ov.Reads(m2, 0, 0, 6),
   hst: Aw.Stopped(Md.Step(Md.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, two, acc2, Sp.grants(io), Sp.inputs(io), Sp.replies(io))) ->
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hs.Stop(c, k, Oc.Outcome.no_result{}, Sp.replies(io), most))>:
   (+left2, (+b2, (+ts2, hlive))) = hst
   stop6.words(c, k1, m2, pc2, fp2, alt2, sp2, two, acc2, left2, b2, ts2, io, most, hk1, g2, r0, hlive,
     Aw.word(m2, 3, g2, {==}), Aw.word(m2, 4, g2, {==}))
@@ -889,8 +890,8 @@ def inv.swap(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.W
 # ------------------------------------------------------------
 
 # Trap outcome types (reused by goto.wrong, goto_one.wrong, and trap.step)
-def TrapStep(-c: Md.Cfg, -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>
+def TrapStep(-c: Md.Cfg, -qs: Md.Bytes(), -most: U32) -> Data:
+  Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hs.Stop(c, k, Oc.Outcome.no_result{}, qs, most))>
 
 # Ma.Op.goto (65) — arity mismatch traps to Outcome.no_result
 def goto.wrong.exec(+top: Nat, +two: U32, +sp: Nat, +bank: Bool,
@@ -903,7 +904,7 @@ def goto.wrong.exec(+top: Nat, +two: U32, +sp: Nat, +bank: Bool,
   up: Aw.Up(Md.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, b, Sp.Rest(ts, io)),
   hins: Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
     S.Ins(m2, pc, U32.from_nat(Fr.Fp(sp, top, bank)), 65, ee, arity, place, gh, yl, yh)>>) ->
-  TrapStep(c, most):
+  TrapStep(c, Sp.replies(io), most):
   (+yl, (+yh, ins)) = hins
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
@@ -924,7 +925,7 @@ def goto.wrong.woke(+n: Re.Nums, +top: Nat, +two: U32, +sp: Nat, +bank: Bool,
   +ne: {U32.is_eq(f_arity, arity) == False{} : Bool},
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.goto{}, g, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, rest}, n, m, pc, kc),
   wk: Sp.WokeCalm(c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, io, most)) ->
-  TrapStep(c, most):
+  TrapStep(c, Sp.replies(io), most):
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, ((+g2, _), up))))))))) = wk
   +fp = Fr.Fp(sp, top, bank)
   +s3 = Bl.same3.low(ws, m, m2, lw)
@@ -956,7 +957,7 @@ def goto.wrong.step(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&
   +ne: {U32.is_eq(f_arity, arity) == False{} : Bool},
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.goto{}, g, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, rest}, n, m, pc, kc),
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs, xs, qs)) ->
-  TrapStep(c, most):
+  TrapStep(c, qs, most):
   (calm, (hr, _)) = hi
   +sp = Fr.Depth(cs)
   +nz = Fr.fp.ne0(m, sp, top, bank, hr, hsp, htop)
@@ -977,7 +978,7 @@ def goto_one.wrong.woke(+n: Re.Nums, +top: Nat, +two: U32, +sp: Nat, +bank: Bool
   +ne: {U32.is_eq(f_arity, arity) == False{} : Bool},
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.goto_one{}, g, y, U32.from_nat(i), Cd.Word32.k{arity}}, rest}, n, m, pc, kc),
   wk: Sp.WokeCalm(c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, io, most)) ->
-  TrapStep(c, most):
+  TrapStep(c, Sp.replies(io), most):
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, ((+g2, _), up))))))))) = wk
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
@@ -1015,7 +1016,7 @@ def goto_one.wrong.step(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: Li
   +ne: {U32.is_eq(f_arity, arity) == False{} : Bool},
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.goto_one{}, g, y, U32.from_nat(i), Cd.Word32.k{arity}}, rest}, n, m, pc, kc),
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs, xs, qs)) ->
-  TrapStep(c, most):
+  TrapStep(c, qs, most):
   (calm, (hr, _)) = hi
   +sp = Fr.Depth(cs)
   +nz = Fr.fp.ne0(m, sp, top, bank, hr, hsp, htop)
@@ -1164,7 +1165,7 @@ def trap.exec(+top: Nat, +two: U32, +sp: Nat, +bank: Bool,
   up: Aw.Up(Md.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, b, Sp.Rest(ts, io)),
   hins: Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
     S.Ins(m2, pc, U32.from_nat(Fr.Fp(sp, top, bank)), 70, 0, 6, xl, xh, yl, yh)>>>>) ->
-  TrapStep(c, most):
+  TrapStep(c, Sp.replies(io), most):
   (+xl, (+xh, (+yl, (+yh, ins)))) = hins
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
@@ -1188,7 +1189,7 @@ def trap.woke(+n: Re.Nums, +top: Nat, +two: U32, +sp: Nat, +bank: Bool,
   +io: Sp.Streams, +most: U32,
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}, rest}, n, m, pc, kc),
   wk: Sp.WokeCalm(c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, io, most)) ->
-  TrapStep(c, most):
+  TrapStep(c, Sp.replies(io), most):
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, ((+g2, _), up))))))))) = wk
   +fp = Fr.Fp(sp, top, bank)
   +s3 = Bl.same3.low(ws, m, m2, lw)
@@ -1208,7 +1209,7 @@ def trap.step(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.
   +hi: Sp.Inv(n, top, two, s, vs, cs, bank, m),
   hb: Bl.Block(Out.xs(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)), n, m, pc, kc),
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs, xs, qs)) ->
-  TrapStep(c, most):
+  TrapStep(c, qs, most):
   (calm, (hr, _)) = hi
   +sp = Fr.Depth(cs)
   +ins0 : Cd.Instr = Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}
