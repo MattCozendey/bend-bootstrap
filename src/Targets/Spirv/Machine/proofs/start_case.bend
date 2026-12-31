@@ -14,7 +14,7 @@ import ../../Model/shared/shared/tree.bend as Tr
 import ../../Shader/proofs/shader.bend as Sr
 import ./areas_then.bend as T
 import ./start_text.bend as Y
-import ./start.bend as Sa
+import ./first_start.bend as Sa
 
 # Group.start on words that are written down here
 # ===============================================

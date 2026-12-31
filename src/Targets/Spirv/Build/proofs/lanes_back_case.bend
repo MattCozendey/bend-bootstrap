@@ -10,7 +10,7 @@ import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/drops.bend as D
 import ./lanes_state.bend as S
 import ./lanes_fails.bend as F
-import ./lanes_back.bend as B
+import ./lanes_gives_back.bend as B
 
 # A lane that fails, on words that are written down here
 # ========================================================

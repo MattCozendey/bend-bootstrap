@@ -28,13 +28,13 @@ import ./lanes_jumps.bend as J
 import ./lanes_say.bend as Sy
 import ./lanes_steps.bend as Ts
 import ./lanes_fails.bend as F
-import ./lanes_back.bend as B
+import ./lanes_gives_back.bend as B
 import ./lanes_places.bend as P
 
 # A lane whose task has failed, out of the state
 # ================================================
 #
-# Gives.back.law of ./lanes_back.bend for a lane with the own work id and the offers es, as the state has them. fc: how many entries may be on a board (the word 44). b: the bank of this dispatch.
+# Gives.back.law of ./lanes_gives_back.bend for a lane with the own work id and the offers es, as the state has them. fc: how many entries may be on a board (the word 44). b: the bank of this dispatch.
 
 # the first address behind the record id, in bytes
 def End(+id: Nat) -> Nat:
