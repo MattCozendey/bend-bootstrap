@@ -32,6 +32,7 @@ import ./arr_walk.bend as Wa
 import ./arr_sweep.bend as Sw
 import ./gc_kept.bend as Ke
 import ./gc_olds.bend as Gw
+import ./gc_core.bend as Cr
 
 # Words 0 and 4 of the memory of arrays
 # -------------------------------------
@@ -435,20 +436,20 @@ def enough.much(+g: Hp.Eng, +k: Nat, +much: Much(g, k)) -> Rm.Enough(g, k):
   +d = Nat.double(p)
   K.le.trans(4n+p, 8n+Nat.double(d), k, K.le.trans(p, d, 4n+Nat.double(d), double.le(p), K.le.trans(d, Nat.double(d), 4n+Nat.double(d), double.le(d), L.le.up(4n, Nat.double(d)))), much)
 
-def sweep.found(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +in: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs)) -> Sw.Sweep.found(y, z, fs):
-  (Fu.tidy.sweep.of(y, z, fs, in), ((Fu.tidy.heal(y, fs, linked), (Fu.array.copy(y, fs, linked), ((Fu.array.room(y, fs, linked), (Fu.array.find.gap(y, fs, linked), (Fu.tidy.next(y, fs, linked), Fu.high(y, fs, linked)))), ((Fu.array.all(y, fs, linked), ((Fu.array.find(y, fs, linked), Fu.array.old(y, fs, linked)), Fu.array.move(y, fs, linked))), (Fu.array.put(y, fs, linked), (Fu.array.seal(y, fs, linked), Fu.array.take(y, fs, linked))))))), (Fu.high(y, fs, linked), (Fu.tidy.clear(y, fs, linked), (Fu.tidy.scan(y, fs, linked), (Fu.tidy.walk.of(y, z, fs, in), (Fu.tidy.next(y, fs, linked), Fu.tidy.live(y, fs, linked))))))))
+def sweep.found(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, +linked: Cr.Core(y, fs), +in: Sp.Funs.in(Cr.Core.funs(y, z), fs)) -> Sw.Sweep.found(y, z, fs):
+  (Cr.tidy.sweep.of(y, z, fs, in), ((Cr.tidy.heal(y, fs, linked), (Cr.array.copy(y, fs, linked), ((Cr.array.room(y, fs, linked), (Cr.array.find.gap(y, fs, linked), (Cr.tidy.next(y, fs, linked), Cr.high(y, fs, linked)))), ((Cr.array.all(y, fs, linked), ((Cr.array.find(y, fs, linked), Cr.array.old(y, fs, linked)), Cr.array.move(y, fs, linked))), (Cr.array.put(y, fs, linked), (Cr.array.seal(y, fs, linked), Cr.array.take(y, fs, linked))))))), (Cr.high(y, fs, linked), (Cr.tidy.clear(y, fs, linked), (Cr.tidy.scan(y, fs, linked), (Cr.tidy.walk.of(y, z, fs, in), (Cr.tidy.next(y, fs, linked), Cr.tidy.live(y, fs, linked))))))))
 
 # the arguments are those of Ga.gather.run; the memory f has the arrays ds
 def tidy.go(+k: Nat, +y: Rt.Layout, +lq: Sp.Lim, +f: Nt.Wd, +ds: List<&2, A.Blk>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +good: Mj.Good(y, lq, fs, xs, a), +r: Nat, +u: Nat, +m: List<&2, Nt.Wd>, +b: Nat, +c: Nat, +hp: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
   +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +much: Much(g, k), +fn: Sp.Spots.fit(new, Rt.Layout.start(y), hp), +fo: Sp.Spots.aged(old, Rt.Layout.old(y), r, b), +ho: Sp.Le(hp, Rt.Layout.old(y)),
-  +ee: Sp.Le(Ga.Gather.arg(y, hp, Sp.Tree.count(xs), r), end), +bd: Re.Bound(y, lq, g, full), +rt: Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), r, full, end), +hx: Sp.Holds.list(xs, m, new, old, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd}, +flat: A.Flat.is(f, ds, Hp.Eng.max(g)), +valid: Ke.Valid(xs, ds), +uf: Sp.Le(u, full), h: Hp.Ex(Nat, z => Fu.Sized(y, fs, z))) ->
+  +ee: Sp.Le(Ga.Gather.arg(y, hp, Sp.Tree.count(xs), r), end), +bd: Re.Bound(y, lq, g, full), +rt: Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), r, full, end), +hx: Sp.Holds.list(xs, m, new, old, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd}, +flat: A.Flat.is(f, ds, Hp.Eng.max(g)), +valid: Ke.Valid(xs, ds), +uf: Sp.Le(u, full), h: Hp.Ex(Nat, z => Cr.Sized(y, fs, z))) ->
   Tidied(y, 4n+k, lq, ds, g, xs, a, r, u, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, Nat.add(Sp.Tree.count(xs), r), full, end, next}, fs):
   (+z, (+in, (+some, fz0))) = h
   +fz = {fz0 : {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}}
   +lo = Rt.Layout.old(y)
   +fp = Yo.plain.fit(old, lo, r, b, fo)
   +en = enough.much(g, k, much)
-  tidied.of(y, z, 3n+k, lq, ds, g, xs, a, r, u, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, Nat.add(Sp.Tree.count(xs), r), full, end, next}, fs, Fu.tidy.of(y, z, fs, in),
+  tidied.of(y, z, 3n+k, lq, ds, g, xs, a, r, u, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, Nat.add(Sp.Tree.count(xs), r), full, end, next}, fs, Cr.tidy.of(y, z, fs, in),
     bodied(y, Mj.good.fine(y, lq, fs, xs, a, good), z, fz, k, r, a, u, m, hp, b, c, Nat.add(Sp.Tree.count(xs), r), full, end, next, g, fs, sweep.found(y, z, fs, Mj.good.linked(y, lq, fs, xs, a, good), in), f, wf, much, ds, flat, lq, xs, valid,
       Ga.gather.run(k, y, lq, f, False{}, fs, xs, a, good, r, m, u, b, c, hp, full, end, next, g, new, old, pg, ok, en, fn, fo, ho, ee, bd, rt, uf, hx, wf, Unit{}),
       Ga.gather.run(k, y, lq, f, True{}, fs, xs, a, good, r, m, 0n, lo, lo, hp, full, end, next, g, new, Yo.Plain(old), pg, ok, en, fn, Yo.fit.aged(Yo.Plain(old), lo, r, fp), ho, ee, bd, rt, K.le.of_zero(full), Yo.plain(xs, m, new, old, lo, r, fp, Sp.At.list{r}, hx), wf, ({==}, ({==}, {==}))),
@@ -460,4 +461,4 @@ def tidy.run(+k: Nat, +y: Rt.Layout, +lq: Sp.Lim, +f: Nt.Wd, +ds: List<&2, A.Blk
   +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +much: Much(g, k), +fn: Sp.Spots.fit(new, Rt.Layout.start(y), hp), +fo: Sp.Spots.aged(old, Rt.Layout.old(y), r, b), +ho: Sp.Le(hp, Rt.Layout.old(y)),
   +ee: Sp.Le(Ga.Gather.arg(y, hp, Sp.Tree.count(xs), r), end), +bd: Re.Bound(y, lq, g, full), +rt: Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), r, full, end), +hx: Sp.Holds.list(xs, m, new, old, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd}, +flat: A.Flat.is(f, ds, Hp.Eng.max(g)), +valid: Ke.Valid(xs, ds), +uf: Sp.Le(u, full)) ->
   Tidied(y, 4n+k, lq, ds, g, xs, a, r, u, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, Nat.add(Sp.Tree.count(xs), r), full, end, next}, fs):
-  tidy.go(k, y, lq, f, ds, fs, xs, a, good, r, u, m, b, c, hp, full, end, next, g, new, old, pg, ok, much, fn, fo, ho, ee, bd, rt, hx, wf, flat, valid, uf, Fu.sized(y, fs, Mj.good.linked(y, lq, fs, xs, a, good)))
+  tidy.go(k, y, lq, f, ds, fs, xs, a, good, r, u, m, b, c, hp, full, end, next, g, new, old, pg, ok, much, fn, fo, ho, ee, bd, rt, hx, wf, flat, valid, uf, Mj.good.linked(y, lq, fs, xs, a, good))
