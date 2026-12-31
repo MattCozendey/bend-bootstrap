@@ -79,7 +79,7 @@ def atoms.con(+own9: Ow.Own, +p: Sp.Pt, +a: Fl.Atom, +rest: List<&2, Fl.Atom>, +
       %e3 : Atoms.word(own9, p, Con{a, rest}, _)
       words.con(own9, p, a, rest, u, us, one(u, e1), more(us, e2))
 
-def atoms.word(+own9: Ow.Own, as: List<&2, Fl.Atom>, +p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -room: Nat, +at: SpQ.At(own9, x, p, room), +fits: Ss.T(Fl.Atoms.fit(as)), +vs: Fl.Val, e: {Fl.Atom.vals(Sp.Pt.e(p), as) == Some{vs} : Maybe<&2, Fl.Val>}) -> Atoms.word(own9, p, as, vs):
+def atoms.word(+own9: Ow.Own, as: List<&2, Fl.Atom>, +p: Sp.Pt, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), -room: Nat, +at: SpQ.At(own9, x, p, room), +fits: Ss.T(Fl.Atoms.fit(as)), +vs: Fl.Val, e: {Fl.Atom.vals(Sp.Pt.e(p), as) == Some{vs} : Maybe<&2, Fl.Val>}) -> Atoms.word(own9, p, as, vs):
   match as:
     case Nil{}:
       %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, e) : Atoms.word(own9, p, Nil{}, _)

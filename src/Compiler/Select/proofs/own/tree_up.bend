@@ -34,7 +34,7 @@ def node.tree(+own9: Ow.Own, +h: Ss.Here, +a: Fl.Val, +c: Fl.Val, +fa: Tk.Fine(a
 def Node.go(+own9: Ow.Own, +x: Ss.Fix, +b: Nat, +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +v: Fl.Val, +z: Gc.Tree) -> Type:
   @+w: Nt.Wd -> @+k: Ss.Here -> SsQ.Here.live(own9, x, k) -> SsQ.Here.after(own9, 2n, h, k) -> SsQ.Here.holds(own9, k, Re.Tree.of(v), w) -> SsQ.Gives(own9, x, b, k, z, TkQ.Run(own9, x, n, c, Nt.Wds.snoc(ls, w), k))
 
-def node.goes(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +b: Nat, +n: Nat, +ea: Nt.Exp, +ec: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 2n), +a: Fl.Val, +c: Fl.Val, +fa: Tk.Fine(a), +fc: Tk.Fine(c), +wa: Nt.Wd, +wc: Nt.Wd, +ha: SsQ.Here.holds(own9, h, Re.Tree.of(a), wa), +hc: SsQ.Here.holds(own9, h, Re.Tree.of(c), wc),
+def node.goes(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +b: Nat, +n: Nat, +ea: Nt.Exp, +ec: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 2n), +a: Fl.Val, +c: Fl.Val, +fa: Tk.Fine(a), +fc: Tk.Fine(c), +wa: Nt.Wd, +wc: Nt.Wd, +ha: SsQ.Here.holds(own9, h, Re.Tree.of(a), wa), +hc: SsQ.Here.holds(own9, h, Re.Tree.of(c), wc),
   +ga: TkQ.Exp.is(own9, h, ea, ls, wa), +gc: TkQ.Exp.is(own9, h, ec, ls, wc), +z: Gc.Tree, go: Node.go(own9, x, b, n, d, ls, h, W.Node(a, c), z)) -> SsQ.Gives(own9, x, 2n+b, h, z, TkQ.Run(own9, x, n, Nt.Ins.cell{Me9.Node.cell(), [ea, ec], d}, ls, h)):
   +zs = {Re.Val.tree(Me9.Node.list(a, c), True{}) : Gc.Tree}
   +ws = {[wa, wc] : List<&2, Nt.Wd>}
@@ -65,12 +65,12 @@ def next.of(+own9: Ow.Own, +x: Ss.Fix, +q: Nat, +rest: List<&2, Me9.Step>, +k: S
   TkQ.go(own9, r => Goal(own9, x, rest, k, u, r), x, q, Rt.Rt.tree.up(), [Rt.L(2n), Nt.Exp.load{Rt.L(1n), 1n}], [w, p, y], k, [y, v], RkQ.exps.two(own9, k, Rt.L(2n), Nt.Exp.load{Rt.L(1n), 1n}, [w, p, y], y, v, TkQ.loc(own9, k, 2n, [w, p, y], y, {==}), e),
     ih(k, live, room, u, fu, y, holds, v, more))
 
-def next(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nat, +b: Bool, +d: Bool, +o: Fl.Val, +rest: List<&2, Me9.Step>, +h: Ss.Here, +room: Ss.Here.room(h, 2n+Me9.Path.room(rest)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +p: Nt.Wd, +path: SsQ.Here.holds(own9, h, Me9.Path.tree(Con{Me9.Step{b, d, o}, rest}), p), ih: Before(own9, x, rest, q)) ->
+def next(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +q: Nat, +b: Bool, +d: Bool, +o: Fl.Val, +rest: List<&2, Me9.Step>, +h: Ss.Here, +room: Ss.Here.room(h, 2n+Me9.Path.room(rest)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +p: Nt.Wd, +path: SsQ.Here.holds(own9, h, Me9.Path.tree(Con{Me9.Step{b, d, o}, rest}), p), ih: Before(own9, x, rest, q)) ->
   Node.go(own9, x, Me9.Path.room(rest), 1n+q, Me9.Up.next(), [w, p], h, u, Re.Tree.of(Me9.Plug(rest, u))):
   +y => +k => +live => +after => +holds => next.of(own9, x, q, rest, k, live, ShQ.room.after(own9, 2n, h, k, after, Me9.Path.room(rest), room), u, fu, w, p, y, holds,
     ShQ.load(own9, x, fine, k, live, Me9.Step.cell(b), Me9.step.solid(b), d, Re.Pair.trees(Re.Tree.of(o), Me9.Path.tree(rest)), p, ShQ.keep(own9, 2n, h, k, after, Me9.Path.tree(Con{Me9.Step{b, d, o}, rest}), p, path), 1n, Me9.Path.tree(rest), {==}, Me9.path.value(rest), Rt.L(1n), [w, p, y], TkQ.loc(own9, k, 1n, [w, p, y], p, {==})), ih)
 
-def up.word(+own9: Ow.Own, b: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nat, +d: Bool, +o: Fl.Val, +fo: Tk.Fine(o), +rest: List<&2, Me9.Step>, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 2n+Me9.Path.room(rest)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(u), w), +p: Nt.Wd, +path: SsQ.Here.holds(own9, h, Me9.Path.tree(Con{Me9.Step{b, d, o}, rest}), p), +j: Nat, +uj: Bool, +ep: {p == Nt.Wd.ptr{Me9.Step.cell(b), d, j, uj} : Nt.Wd},
+def up.word(+own9: Ow.Own, b: Bool, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +q: Nat, +d: Bool, +o: Fl.Val, +fo: Tk.Fine(o), +rest: List<&2, Me9.Step>, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 2n+Me9.Path.room(rest)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(u), w), +p: Nt.Wd, +path: SsQ.Here.holds(own9, h, Me9.Path.tree(Con{Me9.Step{b, d, o}, rest}), p), +j: Nat, +uj: Bool, +ep: {p == Nt.Wd.ptr{Me9.Step.cell(b), d, j, uj} : Nt.Wd},
   +y: Nt.Wd, +ey: TkQ.Exp.is(own9, h, Me9.Up.other(), [w, p], y), +hy: SsQ.Here.holds(own9, h, Re.Tree.of(o), y), ih: Before(own9, x, rest, q)) -> Goal(own9, x, Con{Me9.Step{b, d, o}, rest}, h, u, TkQ.Run(own9, x, 1n+q, Me9.Up.code(), [w, p], h)):
   match b:
     case True{}:
@@ -86,7 +86,7 @@ def up.word(+own9: Ow.Own, b: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nat, 
           node.goes(own9, x, fine, Me9.Path.room(rest), 1n+q, Me9.Up.other(), Rt.L(0n), Me9.Up.next(), [w, p], h, live, Sh.room.less(h, 2n, Me9.Path.room(rest), room), o, u, fo, fu, y, w, hy, holds, ey, TkQ.loc(own9, h, 0n, [w, p], w, {==}), Re.Tree.of(Me9.Plug(rest, W.Node(o, u))),
             next(own9, x, fine, q, False{}, d, o, rest, h, room, W.Node(o, u), Me9.node.fine(o, u, fo, fu), w, p, path, ih))))
 
-def up.con(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nat, +b: Bool, +d: Bool, +o: Fl.Val, +fo: Tk.Fine(o), +rest: List<&2, Me9.Step>, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 2n+Me9.Path.room(rest)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(u), w), +p: Nt.Wd, +path: SsQ.Here.holds(own9, h, Me9.Path.tree(Con{Me9.Step{b, d, o}, rest}), p),
+def up.con(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +q: Nat, +b: Bool, +d: Bool, +o: Fl.Val, +fo: Tk.Fine(o), +rest: List<&2, Me9.Step>, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 2n+Me9.Path.room(rest)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(u), w), +p: Nt.Wd, +path: SsQ.Here.holds(own9, h, Me9.Path.tree(Con{Me9.Step{b, d, o}, rest}), p),
   i: Hp.Ex(Nat, j => Hp.Ex(Bool, uj => {p == Nt.Wd.ptr{Me9.Step.cell(b), d, j, uj} : Nt.Wd})), g: TkQ.Part(own9, h, Me9.Up.other(), [w, p], o), ih: Before(own9, x, rest, q)) -> Goal(own9, x, Con{Me9.Step{b, d, o}, rest}, h, u, TkQ.Run(own9, x, 1n+q, Me9.Up.code(), [w, p], h)):
   (+j, (+uj, ep0)) = i
   (+y, (+ey, hy)) = g
@@ -94,7 +94,7 @@ def up.con(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nat, +b: Bool, 
   +hy1 = {hy : SsQ.Here.holds(own9, h, Re.Tree.of(o), y)}
   up.word(own9, b, x, fine, q, d, o, fo, rest, h, live, room, u, fu, w, holds, p, path, j, uj, ep, y, ey, hy1, ih)
 
-def up(+own9: Ow.Own, ps: List<&2, Me9.Step>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), q: Nat, steps: Gc.Le(Me9.Path.len(ps), q), f: Me9.Path.fine(ps), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Me9.Path.room(ps)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(u), w), +p: Nt.Wd, +path: SsQ.Here.holds(own9, h, Me9.Path.tree(ps), p)) ->
+def up(+own9: Ow.Own, ps: List<&2, Me9.Step>, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), q: Nat, steps: Gc.Le(Me9.Path.len(ps), q), f: Me9.Path.fine(ps), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Me9.Path.room(ps)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(u), w), +p: Nt.Wd, +path: SsQ.Here.holds(own9, h, Me9.Path.tree(ps), p)) ->
   Goal(own9, x, ps, h, u, SsQ.Helper.run(own9, x, q, Rt.Rt.tree.up(), [w, p], h)):
   match ps q steps f:
     case Nil{} +q0 _ _:

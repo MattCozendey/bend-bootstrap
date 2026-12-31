@@ -58,7 +58,7 @@ for x in seen:
 AH=RP+'arr_hold.bend'; SS=SP+'sim_spec.bend'
 def base(p): return os.path.basename(p)[:-5]
 exec(open('handover/inside/own_hand.py').read())
-seeds={(SS,'Here.state'),(RP+'gc_heap.bend','State.of'),(RP+'gc_spec.bend','Regs.words'),(SS,'Here.live'),(RP+'gc_heap.bend','Live'),(RP+'gc_spec.bend','Regs.fit')}|{(AH,n) for n in ('Holds','Holds.list','Holds.all','Holds.each','Keeps','Cell')}|{(SP+f+'.bend',n) for f,n in more}
+seeds={(SS,'Here.state'),(RP+'gc_heap.bend','State.of'),(RP+'gc_spec.bend','Regs.words'),(SS,'Here.live'),(SS,'Fix.fine'),(RP+'gc_heap.bend','Live'),(RP+'gc_spec.bend','Regs.fit')}|{(AH,n) for n in ('Holds','Holds.list','Holds.all','Holds.each','Keeps','Cell')}|{(SP+f+'.bend',n) for f,n in more}
 T=set(s for s in seen if s in seeds); todo=list(T)
 while todo:
     for b in back[todo.pop()]:

@@ -25,6 +25,7 @@ import ../../../../Compiler/Select/proofs/sim_found.bend as Fd
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../shared/roles/proofs/block_entry.bend as Be
 import ./lane_funs.bend as Lf
+import ./lane_named.bend as Nm
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -177,13 +178,13 @@ def two.call(t: Bool, +y: Rt.Layout, +st: Bls(), +ps: Pts(), +ws: Words(), +len:
       rt.has(Lf.Funs(y, st, ps), Nt.Fn.rt{Rt.Rt.call(False{})}, 4n, ws, Code(Lf.Funs(y, st, ps), Nt.Fn.rt{Rt.Rt.call(False{})}, 4n), {==}, len)
 
 # FACT
-def coming(d: Ss.Call, +y: Rt.Layout, +st: Bls(), +ps: Pts(), +fit: Ss.T(Fd.Fit(Lf.Blocks(st, ps), Fs.Room.most())), +named: F.Named(st, ps), +few: Lf.Few(st), +o: Ss.Go, +ws: Words(), +j: Nat, +s: Nt.State, +names: {Ss.Go.fn(o) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>},
+def coming(d: Ss.Call, +y: Rt.Layout, +st: Bls(), +ps: Pts(), +fit: Ss.T(Fd.Fit(Lf.Blocks(st, ps), Fs.Room.most())), +named: Nm.Named(st, ps), +few: Lf.Few(st), +o: Ss.Go, +ws: Words(), +j: Nat, +s: Nt.State, +names: {Ss.Go.fn(o) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>},
   +suits: Ss.T(Ss.Go.suits(o, d)), +len: {List.length(&2, Nt.Wd, ws) == Call.count(d) : Nat}) -> Coming(Lf.Blocks(st, ps), Lf.Funs(y, st, ps), d, o, ws, j, s):
   match d:
     case Ss.Call.done{_}:
       Inr{Inr{rt.has(Lf.Funs(y, st, ps), Nt.Fn.rt{Sl.Rt.done()}, 2n, ws, Code(Lf.Funs(y, st, ps), Nt.Fn.rt{Sl.Rt.done()}, 2n), {==}, len)}}
     case Ss.Call.block{+f, +w, +vs, +fs}:
-      block.of(Lf.Blocks(st, ps), Lf.Funs(y, st, ps), fit, f, +x => +g => Lf.found(y, st, ps, named, few, f, x, g), w, vs, fs, o, ws, j, s, names, suits, len, Fd.view(w, Fl.Block.find(Lf.Blocks(st, ps), f), vs, fs))
+      block.of(Lf.Blocks(st, ps), Lf.Funs(y, st, ps), fit, f, +x => +g => Nm.found(y, st, ps, named, few, f, x, g), w, vs, fs, o, ws, j, s, names, suits, len, Fd.view(w, Fl.Block.find(Lf.Blocks(st, ps), f), vs, fs))
     case Ss.Call.eval{_, _}:
       Inr{Inr{rt.has(Lf.Funs(y, st, ps), Nt.Fn.rt{Sl.Rt.eval()}, 2n, ws, Code(Lf.Funs(y, st, ps), Nt.Fn.rt{Sl.Rt.eval()}, 2n), {==}, len)}}
     case Ss.Call.apply{+t, _, _, _}:

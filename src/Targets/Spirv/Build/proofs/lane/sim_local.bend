@@ -49,7 +49,7 @@ def num.next(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +t: Nt.Num, +c:
       St9Q.ends.same(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q.Pt.run(own9, gs, x, pt, n, Nt.Ins.let{z, y}), Leg.run(n, y, Nt.Wds.snoc(Sp.Pt.ls(pt), w), SpQ.Pt.state(own9, pt), gs), Lr.run.let(n, z, y, Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs, w, g),
         num.at(own9, gs, x, n, t, c, d, Sp.Pt{Sl.Env.set(Sp.Pt.env(pt), i, Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.h(pt), Sp.Pt.e(pt), Sp.Pt.fs(pt)}, Sp.Pt.loc(pt), v, a, term, g2, i1(p2, a2), i2(p2, a2)))
 
-def num.by(+own9: Ow.Own, +gs: Cl.Funs(), z: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +live: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), +i: Nat, +v: Fl.Val, +a: Sv.Ad,
+def num.by(+own9: Ow.Own, +gs: Cl.Funs(), z: Nt.Exp, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +live: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), +i: Nat, +v: Fl.Val, +a: Sv.Ad,
   +ev: {Fl.Val.at(Sp.Pt.e(pt), i) == Some{v} : Maybe<&2, Fl.Val>}, +ez: {Sl.Env.at(Sp.Pt.env(pt), i) == z : Nt.Exp}, +term: Ss.T(Fl.Val.is_term(v)), +g: {Nt.State.exp(SpQ.Pt.state(own9, pt), z, Sp.Pt.ls(pt)) == Some{Sv.Val.word(v, a)} : Maybe<&2, Nt.Wd>},
   +holds: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(v), Sv.Val.word(v, a)), i1: Sn9Q.Continue(own9, gs, x, n, c, room), i2: Sn9Q.Continue(own9, gs, x, n, d, room)) -> Ss9Q.Ends(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q.Pt.run(own9, gs, x, pt, n, Sn.Gen.code(Sl.Exp.local(z, i, Sp.Pt.env(pt), Sp.Pt.n(pt), +z => +env2 => +n2 => Sl.Gen.or(Sl.Code.gen(c, env2, Sp.Pt.k(pt), n2), Sl.Code.gen(d, env2, Sp.Pt.k(pt), n2), ch => cm => Nt.Ins.if{Nt.Test.num{t}, z, Sl.Exp.any(), ch, cm}))))):
   match z:
@@ -73,7 +73,7 @@ def num.by(+own9: Ow.Own, +gs: Cl.Funs(), z: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.f
     case Nt.Exp.if{+o1, +x1, +y1, +u1, +v1}:
       num.at(own9, gs, x, n, t, c, d, pt, Nt.Exp.if{o1, x1, y1, u1, v1}, v, a, term, g, i1(pt, at), i2(pt, at))
 
-def num.atom(+own9: Ow.Own, +gs: Cl.Funs(), b: Fl.Atom, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +live: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), +v: Fl.Val, +a: Sv.Ad,
+def num.atom(+own9: Ow.Own, +gs: Cl.Funs(), b: Fl.Atom, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +live: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), +v: Fl.Val, +a: Sv.Ad,
   +ev: {Sp.Pt.val(pt, b) == Some{v} : Maybe<&2, Fl.Val>}, +term: Ss.T(Fl.Val.is_term(v)), given: StQ.Given(own9, pt, b, v, a), i1: Sn9Q.Continue(own9, gs, x, n, c, room), i2: Sn9Q.Continue(own9, gs, x, n, d, room)) -> Ss9Q.Ends(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q.Pt.run(own9, gs, x, pt, n, Sn.Gen.code(Sl.Atom.local(b, Sp.Pt.env(pt), Sp.Pt.n(pt), +z => +env2 => +n2 => Sl.Gen.or(Sl.Code.gen(c, env2, Sp.Pt.k(pt), n2), Sl.Code.gen(d, env2, Sp.Pt.k(pt), n2), ch => cm => Nt.Ins.if{Nt.Test.num{t}, z, Sl.Exp.any(), ch, cm}))))):
   match b given:
     case Fl.Atom.loc{+i} Tuple{_, Tuple{g, holds}}:
@@ -81,7 +81,7 @@ def num.atom(+own9: Ow.Own, +gs: Cl.Funs(), b: Fl.Atom, +x: Ss.Fix, +fine: Ss.Fi
     case Fl.Atom.imm{+u} Tuple{_, Tuple{g, _}}:
       num.at(own9, gs, x, n, t, c, d, pt, Nt.Exp.imm{Sl.Wd.of(u)}, v, a, term, g, i1(pt, at), i2(pt, at))
 
-def sim.num(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Num, +b: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: SpQ.At(own9, x, p, room), +fits: Ss.T(Fl.Atom.fits(b)), i1: Sn9Q.Continue(own9, gs, x, n, c, room), i2: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
+def sim.num(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +t: Nt.Num, +b: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: SpQ.At(own9, x, p, room), +fits: Ss.T(Fl.Atom.fits(b)), i1: Sn9Q.Continue(own9, gs, x, n, c, room), i2: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
   Sn9Q.Sim(own9, gs, x, n, Fl.Code.num{t, b, c, d}, p):
   +s = {Fl.State{Fl.Code.num{t, b, c, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St9Q.with.one(own9, gs, Sp.Pt.h(p), x, fine, Sn.Code.steps(x), 1n, n, p, room, at, b, fits, s, {==}, v => Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn9Q.Pt.run(own9, gs, x, p, n, Sn.Gen.code(Sl.Code.gen(Fl.Code.num{t, b, c, d}, Sp.Pt.env(p), Sp.Pt.k(p), Sp.Pt.n(p)))),

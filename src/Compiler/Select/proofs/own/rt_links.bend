@@ -133,7 +133,7 @@ def link.new(+own9: Ow.Own, +y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Li
           (d, (a, (v, (t, ({==}, (Hp.put.words(ws, mc, a), ((low, high),
             (Ow.keep(own9, Re.Tree.of(u), mc, new, old, m2, new, old, own, v, hv), links.put(own9, rest, t, mc, new, old, Gc.Regs.hp(r), a, Gc.Regs.hp(r2), ws, a, Inl{K.le.refl(a)}, up, own, links))))))))))))))))
 
-def link.step(+own9: Ow.Own, x: Ss.Fix, +fine: Ss.Fix.fine(x), +need: Nat, h: Ss.Here, +live0: SsQ.Here.live(own9, x, h), +room: Me9.Split.fits(x, h), c: Ss.Here, +u: Fl.Val, +rest: Fl.Val, +v: Nt.Wd, +t: Nt.Wd, +ln: Linked(own9, x, 2n+need, h, c, rest, t), +hv: Old.holds(own9, h, c, Re.Tree.of(u), v),
+def link.step(+own9: Ow.Own, x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +need: Nat, h: Ss.Here, +live0: SsQ.Here.live(own9, x, h), +room: Me9.Split.fits(x, h), c: Ss.Here, +u: Fl.Val, +rest: Fl.Val, +v: Nt.Wd, +t: Nt.Wd, +ln: Linked(own9, x, 2n+need, h, c, rest, t), +hv: Old.holds(own9, h, c, Re.Tree.of(u), v),
   +t1: Ss.T(Fl.Val.is_term(u)), +g1: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +t2: Ss.T(Fl.Val.is_term(rest)), +g2: Ss.T(Re.Val.is_good(rest, Re.Place.value{}))) -> Link.made(own9, x, need, h, c, u, rest, v, t):
   match x fine h c ln:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+mc, +rc, +gc, +nc, +oc} Tuple{+live, Tuple{Tuple{+keeps, Tuple{eg, Tuple{+b, Tuple{+er, _}}}}, Tuple{Tuple{low, +nd}, Tuple{Tuple{wr, +ht}, links}}}}:

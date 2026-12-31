@@ -32,6 +32,7 @@ import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/sim_round.bend as Rd
 import ../../Model/shared/memory.bend as Mm
 import ../../Link/proofs/rel.bend as Lr
+import ./lane_named.bend as Nm
 import ./lanes_apart.bend as Ap
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -166,7 +167,7 @@ def Where.fine(p: Where, +zs: Gc.Tree) -> Data:
 # LAW, proven in lane_law.bend: as the law `round` of ../../../../Compiler/Select/proofs/sim_round.bend, for a lane: each call but the last one of a turn runs until the next one, or stops, as Flow does. b: the steps that are enough.
 # Nothing is asked of the answers of the engine in h: the next call is for these answers
 def Block.law() -> Type:
-  @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Ss.Fix.fine(x) -> Fix.lanes(x) -> Where.fine(p, zs) -> Ss.T(Rd.Call.goes(c)) -> {Ss.Call.is_good(c) == True{} : Bool} ->
+  @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Nm.Fix.fine(x) -> Fix.lanes(x) -> Where.fine(p, zs) -> Ss.T(Rd.Call.goes(c)) -> {Ss.Call.is_good(c) == True{} : Bool} ->
     Lane.tight(x, p, h, zs) -> Lane.all(p, h, Ss.Call.trees(c), ws) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> {b == Nat.add(3n, Gc.Steps(Ss.Fix.max(x))) : Nat} ->
       Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
         Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Gc.Alt(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),

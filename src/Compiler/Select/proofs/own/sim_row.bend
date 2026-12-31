@@ -30,7 +30,7 @@ def roomy.of(+own9: Ow.Own, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim,
   roomy.regs(own9, m, r, g, Me9.cap.of(Hp.Eng.pages(g), live.pages(own9, y, q, max, r, g, new, old, live)), Me9.lo.of(Gc.Regs.hp(r), Ow.low.of(own9, y, fine, q, max, r, g, new, old, live)),
     Me9.end.of(Nat.add(Sl.Row.most(), Gc.Regs.hp(r)), Ace.Words(Hp.Eng.pages(g)), Ow.Top(g), Ow.pages(g), K.le.trans(Nat.add(Sl.Row.most(), Gc.Regs.hp(r)), Hp.Regs.most(y, r), Ow.Top(g), Me9.room.most(y, r, room), L.snd(Gc.Le(4n, Ow.Top(g)), Gc.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(own9, y, fine, q, max, r, g, new, old, live)))))
 
-def roomy(+own9: Ow.Own, x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most())) -> Ace.Roomy(SsQ.Here.state(own9, h)):
+def roomy(+own9: Ow.Own, x: Ss.Fix, fine: SsQ.Fix.fine(own9, x), h: Ss.Here, live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most())) -> Ace.Roomy(SsQ.Here.state(own9, h)):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
       +e = {{==} : {Ow.state(own9, m, r, g) == SsQ.Here.state(own9, Ss.Here{m, r, g, new, old}) : Nt.State}}
@@ -71,7 +71,7 @@ def reads.cell(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +t: Nt.Cell, +v: List<&2,
   (b, (i, (Equal.cong(Nt.Made, Nt.Res, y => Nt.Res.ret{Me9.made.word(y), Me9.made.state(y)}, Nt.Made{w, u}, Nt.Made{b, SsQ.Here.state(own9, i)}, q), (live, (after.up(own9, Sl.Row.most(), h, i, Nv.Wds.length(v), le, after),
     (%d : SsQ.Here.holds(own9, i, Gc.Tree.cell{t, _, zs}, b); holds))))))
 
-def row.make(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +k: List<&2, Word(8n)>, +r: Nat, +v: List<&2, Nt.Wd>, sh: Gc.And(Gc.Le(1n, r), Gc.Le(r, Sl.Row.most())), row: A.Row.is(r, v)) ->
+def row.make(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +k: List<&2, Word(8n)>, +r: Nat, +v: List<&2, Nt.Wd>, sh: Gc.And(Gc.Le(1n, r), Gc.Le(r, Sl.Row.most())), row: A.Row.is(r, v)) ->
   ShQ.Made.here(own9, x, h, Nt.Cell.ctor{k, r}, v, A.Row.leaves(v)):
   (+lo, +hi) = sh
   (+len, +each) = row
@@ -80,7 +80,7 @@ def row.make(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +liv
   +hi2 = {(%e : Gc.Le(_, Sl.Row.most()); hi) : Gc.Le(n, Sl.Row.most())}
   ShQ.cell(own9, x, fine, h, live, Nt.Cell.ctor{k, r}, v, A.Row.leaves(v), row.all(own9, h, v, each), (e, ((%e : Gc.Le(1n, _); lo), K.le.trans(n, Sl.Row.most(), 15n, hi2, {==}))), Me9.room.down(h, Sl.Row.most(), n, hi2, room))
 
-def reads.row(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +k: List<&2, Word(8n)>, +r: Nat, +v: List<&2, Nt.Wd>, +sh: Gc.And(Gc.Le(1n, r), Gc.Le(r, Sl.Row.most())), +row: A.Row.is(r, v), +o: Nt.Res, reads: Ace.Reads(A.Sh{k, r, True{}}, v, SsQ.Here.state(own9, h), o)) ->
+def reads.row(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +k: List<&2, Word(8n)>, +r: Nat, +v: List<&2, Nt.Wd>, +sh: Gc.And(Gc.Le(1n, r), Gc.Le(r, Sl.Row.most())), +row: A.Row.is(r, v), +o: Nt.Res, reads: Ace.Reads(A.Sh{k, r, True{}}, v, SsQ.Here.state(own9, h), o)) ->
   SsQ.Gives(own9, x, Sl.Row.most(), h, A.Row.tree(A.Sh{k, r, True{}}, v), o):
   (_, +hi) = sh
   (+len, +each) = row
@@ -89,7 +89,7 @@ def reads.row(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +li
   reads.cell(own9, x, h, Nt.Cell.ctor{k, r}, v, A.Row.leaves(v), w, u, Equal.trans(Bool, Nt.Cell.is_data(Nt.Cell.ctor{k, r}, v), Nt.Wd.all_data(v), True{}, Ace.data.ctor(k, r, v), Me9.row.data(v, each)), (%Equal.sym(Nat, Nv.Wds.length(v), r, len) : Gc.Le(_, Sl.Row.most()); hi), c,
     row.make(own9, x, fine, h, live, room, k, r, v, sh, row))
 
-def reads(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), t: A.Sh, +v: List<&2, Nt.Wd>, sh: A.Sh.fine(t), +row: A.Row.is(A.Sh.r(t), v), +o: Nt.Res, r: Ace.Reads(t, v, SsQ.Here.state(own9, h), o)) -> SsQ.Gives(own9, x, Sl.Row.most(), h, A.Row.tree(t, v), o):
+def reads(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), t: A.Sh, +v: List<&2, Nt.Wd>, sh: A.Sh.fine(t), +row: A.Row.is(A.Sh.r(t), v), +o: Nt.Res, r: Ace.Reads(t, v, SsQ.Here.state(own9, h), o)) -> SsQ.Gives(own9, x, Sl.Row.most(), h, A.Row.tree(t, v), o):
   match t:
     case A.Sh{+k, +n, False{}}:
       +w = A.Row.head(v)

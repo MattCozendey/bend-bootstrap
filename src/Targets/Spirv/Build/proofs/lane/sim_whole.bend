@@ -67,7 +67,7 @@ def same.end(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +a: Fl.Atom, +d
     case Tuple{+l, Tuple{good, Tuple{g, holds}}}:
       same.go(own9, gs, x, n, a, d, room, pt, at, u, tq, wc, i, live, after, l, good, g, holds, ih)
 
-def same.cell(+own9: Ow.Own, +gs: Cl.Funs(), +u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
+def same.cell(+own9: Ow.Own, +gs: Cl.Funs(), +u: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), +eu: {Sp.Pt.val(pt, a) == Some{u} : Maybe<&2, Fl.Val>}, +l: Sv.Ad, +g: {SpQ.Pt.eval(own9, pt, a) == Some{Sv.Val.word(u, l)} : Maybe<&2, Nt.Wd>}, +holds: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(u), Sv.Val.word(u, l)),
   tq: @+j: Sv.Ad -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, Sv.Val.word(u, j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>},
   tq2: @+j: Sv.Ad -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, Sv.Val.word(u, j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, ih: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
@@ -83,7 +83,7 @@ def same.cell(+own9: Ow.Own, +gs: Cl.Funs(), +u: Fl.Val, +x: Ss.Fix, +fine: Ss.F
     ShQ.cell(own9, x, fine, Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), Nt.Cell.pair{Bk.Quan.Q1{}}, [w, w], zs, SoQ.all.two(own9, Sp.Pt.h(pt), Re.Tree.of(u), Re.Tree.of(u), w, w, holds, holds), {==}, SaQ.at.room(own9, x, 2n, room, pt, at, {==})),
     +wc => +i => +live => +after => _ => same.end(own9, gs, x, n, a, d, room, pt, at, u, tq2, wc, i, live, after, Own9Q.given.next(own9, x, fine, a, room, pt, at, fits, u, eu, wc, i, live, after), ih))
 
-def whole.same(+own9: Ow.Own, +gs: Cl.Funs(), +u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
+def whole.same(+own9: Ow.Own, +gs: Cl.Funs(), +u: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), +eu: {Sp.Pt.val(pt, a) == Some{u} : Maybe<&2, Fl.Val>}, +l: Sv.Ad, given: StQ.Given(own9, pt, a, u, l),
   tq: @+j: Sv.Ad -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, Sv.Val.word(u, j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>},
   tq2: @+j: Sv.Ad -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, Sv.Val.word(u, j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, ih: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
@@ -102,7 +102,7 @@ def two.end(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix,
         Own9Q.if.run(own9, True{}, i, Nt.Test.pair{Bk.Quan.Q2{}}, Sp.Pt.exp(pt, a), Sl.Exp.any(), Sp.Pt.loc(pt), Sp.Pt.exp(pt, a), Nt.Wds.snoc(Sp.Pt.ls(pt), wc), wc,
           Own9Q.test.q2(own9, i, Sp.Pt.exp(pt, a), Nt.Wds.snoc(Sp.Pt.ls(pt), wc), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, l), True{}, g, {==}), SqQ.get.new(own9, x, Nat.add(2n, room), pt, at, wc, i)), hc, good, ih)
 
-def two.made(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
+def two.made(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), +eu: {Sp.Pt.val(pt, a) == Some{Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}} : Maybe<&2, Fl.Val>}, +l: Sv.Ad, +good: Ss.T(Re.Val.is_good(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, Re.Place.value{})),
   +g: {SpQ.Pt.eval(own9, pt, a) == Some{Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, l)} : Maybe<&2, Nt.Wd>},
   +w1: Nt.Wd, +w2: Nt.Wd, e1: {Nt.State.exp(SpQ.Pt.state(own9, pt), Nt.Exp.load{Sp.Pt.exp(pt, a), 0n}, Sp.Pt.ls(pt)) == Some{w1} : Maybe<&2, Nt.Wd>}, e2: {Nt.State.exp(SpQ.Pt.state(own9, pt), Nt.Exp.load{Sp.Pt.exp(pt, a), 1n}, Sp.Pt.ls(pt)) == Some{w2} : Maybe<&2, Nt.Wd>},
@@ -128,7 +128,7 @@ def two.made(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix
     +wc => +i => +live => +after => hc => two.end(own9, gs, u1, u2, x, n, a, d, room, pt, at, wc, i, live, after, (%tree : SsQ.Here.holds(own9, i, _, wc); hc), good,
       Own9Q.given.next(own9, x, fine, a, room, pt, at, fits, Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, eu, wc, i, live, after), ih))
 
-def two.loads(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
+def two.loads(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), +eu: {Sp.Pt.val(pt, a) == Some{Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}} : Maybe<&2, Fl.Val>}, +l: Sv.Ad, +good: Ss.T(Re.Val.is_good(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, Re.Place.value{})),
   +g: {SpQ.Pt.eval(own9, pt, a) == Some{Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, l)} : Maybe<&2, Nt.Wd>},
   r1: Hp.Ex(Nt.Wd, w => Gc.And({Nt.State.exp(SpQ.Pt.state(own9, pt), Nt.Exp.load{Sp.Pt.exp(pt, a), 0n}, Sp.Pt.ls(pt)) == Some{w} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(u1), w))),
@@ -138,7 +138,7 @@ def two.loads(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fi
     case Tuple{+w1, Tuple{e1, h1}} Tuple{+w2, Tuple{e2, h2}}:
       two.made(own9, gs, u1, u2, x, fine, n, a, d, room, pt, at, fits, eu, l, good, g, w1, w2, e1, e2, h1, h2, ih)
 
-def two.cell(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
+def two.cell(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), +eu: {Sp.Pt.val(pt, a) == Some{Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}} : Maybe<&2, Fl.Val>}, +l: Sv.Ad, +good: Ss.T(Re.Val.is_good(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, Re.Place.value{})),
   +g: {SpQ.Pt.eval(own9, pt, a) == Some{Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, l)} : Maybe<&2, Nt.Wd>},
   +holds: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, l)), ih: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
@@ -151,7 +151,7 @@ def two.cell(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix
     ShQ.load(own9, x, fine, Sp.Pt.h(pt), live, Nt.Cell.pair{Bk.Quan.Q2{}}, {==}, q, zs, w, holds, 0n, Re.Tree.of(u1), {==}, Sp.tree.value(u1), Sp.Pt.exp(pt, a), Sp.Pt.ls(pt), g),
     ShQ.load(own9, x, fine, Sp.Pt.h(pt), live, Nt.Cell.pair{Bk.Quan.Q2{}}, {==}, q, zs, w, holds, 1n, Re.Tree.of(u2), {==}, Sp.tree.value(u2), Sp.Pt.exp(pt, a), Sp.Pt.ls(pt), g), ih)
 
-def whole.two(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
+def whole.two(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), +eu: {Sp.Pt.val(pt, a) == Some{Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}} : Maybe<&2, Fl.Val>}, +l: Sv.Ad, given: StQ.Given(own9, pt, a, Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, l), ih: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
   Sn9Q.Pt.goal(own9, gs, x, n, d, pt, Fl.Val.tup{Bk.Quan.Q1{}, u1, u2}, Sl.Whole.ins(Sp.Pt.exp(pt, a), Sp.Pt.n(pt), Own9.Rest(d, pt))):
   match given:
@@ -161,7 +161,7 @@ def whole.two(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fi
 def Goal(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +a: Fl.Atom, +d: Fl.Code, +pt: Sp.Pt, +v: Fl.Val) -> Data:
   Sn9Q.Pt.goal(own9, gs, x, n, d, pt, v, Sl.Whole.ins(Sp.Pt.exp(pt, a), Sp.Pt.n(pt), Own9.Rest(d, pt)))
 
-def whole.go(+own9: Ow.Own, +gs: Cl.Funs(), u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
+def whole.go(+own9: Ow.Own, +gs: Cl.Funs(), u: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), eu: {Sp.Pt.val(pt, a) == Some{u} : Maybe<&2, Fl.Val>}, +term: Ss.T(Fl.Val.is_term(u)),
   given: Hp.Ex(Sv.Ad, l => StQ.Given(own9, pt, a, u, l)), ih: Sn9Q.Continue(own9, gs, x, n, d, room)) -> Goal(own9, gs, x, n, a, d, pt, Fl.Val.whole(u)):
   match u given:
@@ -196,7 +196,7 @@ def whole.go(+own9: Ow.Own, +gs: Cl.Funs(), u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix
     case Fl.Val.con{+x0, +z0} Tuple{+l, g}:
       whole.same(own9, gs, Fl.Val.con{x0, z0}, x, fine, n, a, d, room, pt, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.con{x0, z0}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.con{x0, z0}, Bk.Quan.Q2{}, j, term, {==}), ih)
 
-def whole.op(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
+def whole.op(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), +v: Fl.Val, i: So.Mapped(Sp.Pt.val(pt, a), u => Fl.Val.whole(u), v), terms: Ss.T(Fl.Op.is_fine(Fl.Op.whole{a}, Sp.Pt.e(pt))), ih: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
   Goal(own9, gs, x, n, a, d, pt, v):
   match i:
@@ -205,7 +205,7 @@ def whole.op(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +
       whole.go(own9, gs, u, x, fine, n, a, d, room, pt, at, fits, eu, So.term.of(Sp.Pt.val(pt, a), u, eu, terms),
         StQ.given.word(own9, pt, a, u, SnQ.atom.word(own9, a, pt, x, fine, Nat.add(2n, room), at, fits, u, eu)), ih)
 
-def sim.whole(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: SpQ.At(own9, x, p, Nat.add(2n, room)), +fits: Ss.T(Fl.Op.fits(Fl.Op.whole{a})), ih: Sn9Q.Continue(own9, gs, x, n, d, room)) -> Sn9Q.Sim(own9, gs, x, n, Fl.Code.op{Fl.Op.whole{a}, d}, p):
+def sim.whole(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: SpQ.At(own9, x, p, Nat.add(2n, room)), +fits: Ss.T(Fl.Op.fits(Fl.Op.whole{a})), ih: Sn9Q.Continue(own9, gs, x, n, d, room)) -> Sn9Q.Sim(own9, gs, x, n, Fl.Code.op{Fl.Op.whole{a}, d}, p):
   +s = {Fl.State{Fl.Code.op{Fl.Op.whole{a}, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St9Q.ends.with(own9, gs, Sp.Pt.h(p), x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.snoc(Sp.Pt.env(p), Nt.Exp.loc{1n+Sp.Pt.n(p)}), Sp.Pt.k(p), 2n+Sp.Pt.n(p)), 2n, i => Sl.Whole.ins(Sp.Pt.exp(p, a), Sp.Pt.n(p), i), Sp.Pt.ls(p), SpQ.Pt.state(own9, p), gs,
     So9Q.with.op(own9, gs, Sp.Pt.h(p), x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Op.run(Fl.Op.whole{a}, Sp.Pt.e(p)), Fl.Op.is_fine(Fl.Op.whole{a}, Sp.Pt.e(p)), v => Sn.Pt.next(p, d, v), Sn9Q.Pt.run(own9, gs, x, p, n, Sl.Whole.ins(Sp.Pt.exp(p, a), Sp.Pt.n(p), Own9.Rest(d, p))),
