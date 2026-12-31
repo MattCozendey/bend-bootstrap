@@ -107,23 +107,23 @@ def still.held(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +sl: Sl2.Slots, +cs: List<&2,
 
 def waits.top(+names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +u: Ro.Talk, +p: St.Place, +v: Fl.Val, +fr: Fl.Frame, +cut: Nt.Fn, +path: Pa.Path, +kk: Nat, +real: Pa.Offer, +o: Pa.Offer, +now: Th.Now, +rest: List<&2, St.Row>, +i: Maybe<&2, Tt.Bytes()>, +k: Ss.Here, +linked: Mac.Slots.both(b, pays, sl, gs), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl), +same: Mr.Same(run, q), +free: St.Free.at(k), +n: Nat, +big: Nat, +l4: Gc.Le(4n+Sl2.Slots.most(sl), big),
   a: Has(x, gs, b, sl, cs, q, run, u, p, St.Rest.waits{v}, Con{St.Row{fr, Some{St.Held{cut, path, kk, real, Th.Mine{o, now}}}}, rest}, i, k), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{fr, Some{St.Held{cut, path, kk, real, Th.Mine{o, now}}}}, rest}))) ->
-  Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
+  Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 4n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
   match a:
     case Tuple{+still, Tuple{Tuple{+ov, +tk}, Tuple{+en, +room}}}:
       +done = {now.done(now, en) : {Mt.Now.is_done(now) == True{} : Bool}}
-      Ml.after.next(now, n, names, St.Role{x, gs, b, sl, cs, q}, run, p, v, fr, cut, path, kk, real, o, rest, u, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), 1n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(sl), big, {==}, l4), done,
+      Ml.after.next(now, n, names, St.Role{x, gs, b, sl, cs, q}, run, p, v, fr, cut, path, kk, real, o, rest, u, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), 4n, {==}, big, l4, K.le.trans(2n, 4n+Sl2.Slots.most(sl), big, {==}, l4), done,
         still.held(x, gs, b, sl, cs, q, run, u, p, v, fr, St.Held{cut, path, kk, real, Th.Mine{o, now}}, rest, k, still),
         Jd.after.of(n, now, St.Role{x, gs, b, sl, cs, q}, run, p, v, fr, cut, rest, u, j => Gc.Fn.run(j, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs), +j => Mac.waits(x, gs, b, pays, hp, sl, cs, q, run, u, p, v, fr, cut, path, kk, real, o, now, rest, k, linked, fine, in, same, still, talks.waits(p, u, i, v, ov, tk), done, room.less(k, room), Ml.loose.of(k, free), j)), mr)
 
 # LEMMA: Act.law for a frame that waited
 def waits(rs: List<&2, St.Row>, +names: B.Names, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +hp: Mm.Pays.fine(pays), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +u: Ro.Talk, +p: St.Place, +v: Fl.Val, +i: Maybe<&2, Tt.Bytes()>, +k: Ss.Here, +linked: Mac.Slots.both(b, pays, sl, gs), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl), +same: Mr.Same(run, q), +free: St.Free.at(k), +n: Nat, +big: Nat, +l4: Gc.Le(4n+Sl2.Slots.most(sl), big),
   en: Ms.Rest.ended(St.Rest.waits{v}, rs), a: Has(x, gs, b, sl, cs, q, run, u, p, St.Rest.waits{v}, rs, i, k), mr: Th.Mines.right(run, St.Rows.mines(rs))) ->
-  Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
+  Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 4n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
   match rs en a mr:
     case Con{St.Row{+fr, Some{St.Held{+cut, +path, +kk, +real, Th.Mine{+o, +now}}}}, +rest} _ a mr:
       waits.top(names, x, gs, b, pays, hp, sl, cs, q, run, u, p, v, fr, cut, path, kk, real, o, now, rest, i, k, linked, fine, in, same, free, n, big, l4, a, mr)
-    case Con{St.Row{+fr, None{}}, +rest} no _ _: Empty.absurd(Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), no)
-    case Nil{} no _ _: Empty.absurd(Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 1n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), no)
+    case Con{St.Row{+fr, None{}}, +rest} no _ _: Empty.absurd(Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 4n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), no)
+    case Nil{} no _ _: Empty.absurd(Sb.Main.next(names, St.Role{x, gs, b, sl, cs, q}, run, u, Ml.At.far(p, 4n), big, n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)), no)
 
 # The call that waited
 # --------------------

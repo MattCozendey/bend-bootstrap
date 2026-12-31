@@ -73,7 +73,7 @@ def short.back(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, 
 def last.back(l: Ro.Last, +r: Ro.Run, +main: Bool, +x: Sa.Cell, +t: Ro.Talk, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k: @+v: Ro.Talk -> p(v) -> q(v), h: Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, l, r, main, x, t, p)) -> Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, l, r, main, x, t, q):
   match l:
     case Ro.Last.go{}: k(t)(h)
-    case Ro.Last.ask{Ro.Spot{+a, +n}}: Gm.ask.map(r, main, t, Sa.Cell.read(x, a, n), Sa.Cell.read(x, a, n), +bs => g => g, p, q, k, h)
+    case Ro.Last.ask{Ro.Spot{+a, +n}}: Gm.ask.map(r, main, t, Ro.Bytes.exact(Sa.Cell.read(x, a, n), n), Ro.Bytes.exact(Sa.Cell.read(x, a, n), n), +bs => g => g, p, q, k, h)
     case Ro.Last.wait{+ts}: Gm.wait.map(ts, t, p, q, k, h)
 
 def tell.back(w: Ro.Tell, +r: Ro.Run, +main: Bool, +ns: B.Names, +x: Sa.Cell, +t: Ro.Talk, -p: Ro.Talk -> Type, -q: Ro.Talk -> Type, k: @+v: Ro.Talk -> p(v) -> q(v), h: Ro.Tell.is_right(~Sa.Cell, ~Sa.Cell.read, w, r, main, ns, x, t, p)) -> Ro.Tell.is_right(~Sa.Cell, ~Sa.Cell.read, w, r, main, ns, x, t, q):
@@ -187,14 +187,14 @@ def short.done(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, 
     case Some{+z} +g1:
       K.lt.le.lt(n, Me.End.steps(max, v), Fa.All(z, max, b, run, a), h, K.le.trans(Me.End.steps(max, v), Fa.Ends.cost(z, max, run), Fa.All(z, max, b, run, a), g1, L.le.up(Fa.Most(Fa.Run.turns(run), z, b, a), Fa.Ends.cost(z, max, run))))
 
-def stage.most(c: Sa.Now, rs: List<&2, Sa.Row>) -> Gc.Le(Sp.Now.stage(c, rs), 2n):
+def stage.most(c: Sa.Now, rs: List<&2, Sa.Row>) -> Gc.Le(Sp.Now.stage(c, rs), 5n):
   match c rs:
     case Sa.Now.give{_} Nil{}: {==}
     case Sa.Now.give{_} Con{Sa.Row{_, None{}}, _}: {==}
     case Sa.Now.give{_} Con{Sa.Row{_, Some{_}}, _}: {==}
     case Sa.Now.call{_} _: {==}
 
-def within.k(+w: Nat, +z: Nat, +t: Nat, +m: Nat, +k: Nat, x: Gc.And(Gc.Le(t, w), Gc.Le(m, z)), +l: Gc.Le(k, 2n)) -> Fa.Within(w, z, Sp.Far{t, m, k}):
+def within.k(+w: Nat, +z: Nat, +t: Nat, +m: Nat, +k: Nat, x: Gc.And(Gc.Le(t, w), Gc.Le(m, z)), +l: Gc.Le(k, 5n)) -> Fa.Within(w, z, Sp.Far{t, m, k}):
   (a, b) = x
   (a, (b, l))
 
@@ -211,7 +211,7 @@ def within.offers(y: Maybe<&2, Nat>, +run: Ro.Run, p: Sa.Place, kn: Fa.Known(y, 
 def within.cuts(y: Maybe<&2, Nat>, +run: Ro.Run, p: Sa.Place, kn: Fa.Known(y, run), h: Hp.Ex(Fl.Step, s => Sa.Run.at(run, p, s))) -> Within(y, run, Sp.Cuts.far(p)):
   match y p kn h:
     case None{} _ _ _: Unit{}
-    case Some{+z} Sa.Place{+t, +m, +k, +j, +us, +asked} +kn1 Tuple{+s, +x}: within.k(Fa.Run.turns(run), z, t, m, 2n, place.early(z, run, Sa.Place{t, m, k, j, us, asked}, s, kn1, x), {==})
+    case Some{+z} Sa.Place{+t, +m, +k, +j, +us, +asked} +kn1 Tuple{+s, +x}: within.k(Fa.Run.turns(run), z, t, m, 5n, place.early(z, run, Sa.Place{t, m, k, j, us, asked}, s, kn1, x), {==})
 
 # where the source program is
 def runs.at(r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +c: Sa.Now, +rs: List<&2, Sa.Row>, +t: Ro.Talk, +o: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here, x: Sa.Main.runs(r, run, p, c, rs, t, o, ws, h)) -> Hp.Ex(Fl.Step, s => Sa.Run.at(run, p, s)):
@@ -243,10 +243,6 @@ def after.block(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +max: N
     case Inl{h}: Inl{h}
     case Inr{h}: Inr{Inl{h}}
 
-def far.offer(p: Sa.Place, +v: Fl.Val, +f: Fl.Frame, +j: Sa.Held, +rs: List<&2, Sa.Row>) -> {Sp.Offers.far(p) == Sp.Runs.far(p, Sa.Now.give{v}, Con{Sa.Row{f, Some{j}}, rs}) : Sp.Far}:
-  match p:
-    case Sa.Place{_, _, _, _, _, _}: {==}
-
 def fuel.lt(+b: Nat, +n: Nat, +m: Nat, f: Sp.Fuel(b, n, m)) -> Gc.Lt(m, n):
   (lt, _) = f
   lt
@@ -260,7 +256,7 @@ def stretch(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, bk:
     case Sa.Now.give{+v} Nil{} _ +x1 _: Inr{Inr{(v, (runs.done(r, run, p, Sa.Now.give{v}, v, {==}, t, o, ws, h, x1), dn(src, max, names, r, run, of, t, p, Sa.Now.give{v}, v, {==}, o, ws, h, x1, m)))}}
     case Sa.Now.give{+v} Con{Sa.Row{+f, None{}}, +rest} _ +x1 mn1: after.block(names, r, run, t, max, p, Sp.Runs.far(p, Sa.Now.give{v}, Con{Sa.Row{f, None{}}, rest}), steps(r), m, Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r)), bk(src, max, names, r, run, of, t, p, Sa.Now.give{v}, Con{Sa.Row{f, None{}}, rest}, Unit{}, o, ws, h, x1, mn1, m))
     case Sa.Now.give{+v} Con{Sa.Row{+f, Some{+j}}, +rest} _ +x1 mn1:
-      Inl{(%far.offer(p, v, f, j, rest) : Sp.Main.next(names, r, run, t, _, steps(r), m, Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r))); jn(src, max, names, r, run, of, t, p, v, f, j, rest, o, ws, h, x1, mn1, m))}
+      Inl{jn(src, max, names, r, run, of, t, p, v, f, j, rest, o, ws, h, x1, mn1, m)}
     case Sa.Now.call{Ss.Call.done{+v}} Nil{} _ +x1 _: Inr{Inr{(v, (runs.done(r, run, p, Sa.Now.call{Ss.Call.done{v}}, v, {==}, t, o, ws, h, x1), dn(src, max, names, r, run, of, t, p, Sa.Now.call{Ss.Call.done{v}}, v, {==}, o, ws, h, x1, m)))}}
     case Sa.Now.call{Ss.Call.done{+v}} Con{+w, +rest} no _ _: Empty.absurd(After(names, r, run, t, max, p, Sp.Runs.far(p, Sa.Now.call{Ss.Call.done{v}}, Con{w, rest}), steps(r), m, Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r))), no)
     case Sa.Now.call{Ss.Call.block{+f1, +w1, +v1, +fs1}} +rs1 _ +x1 mn1: after.block(names, r, run, t, max, p, Sp.Runs.far(p, Sa.Now.call{Ss.Call.block{f1, w1, v1, fs1}}, rs1), steps(r), m, Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r)), bk(src, max, names, r, run, of, t, p, Sa.Now.call{Ss.Call.block{f1, w1, v1, fs1}}, rs1, Unit{}, o, ws, h, x1, mn1, m))
