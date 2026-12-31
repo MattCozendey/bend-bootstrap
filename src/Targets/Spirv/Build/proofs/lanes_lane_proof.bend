@@ -277,11 +277,11 @@ def from.start(+t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers, decid
       after(t, d, l, w0, bs, x, e, ended(M.Disp.k(d), h, x, +g => fits.ends(t, d, l, w0, bs, x, f, e, g),
         walk(M.Disp.k(d), h, x, laws, rights, i, begins(h, x, one, r3, i, decided(h, j, x, y, ps, back, r2, i, decides(h, y, decide, r1, i, g))))))
 
-def lane.at(+t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers, laws: Laws(M.Disp.k(d)), rights: L.Rights(3n+M.Disp.k(d), t), +i: Gc.Le(1n+l, M.Turn.w(t)), +f: M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs), +y: M.Ready(l, M.Turn.two(t), bs), mid: N.Mid(t, l, w0, bs)) -> M.Lane.after(t, d, l, w0, bs):
+def lane.at(+t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers, laws: Laws(M.Disp.k(d)), rights: L.Rights(3n+M.Disp.k(d), t), +i: Gc.Le(1n+l, M.Turn.w(t)), +f: M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs), +y: M.Ready(l, M.Turn.two(t), bs), +u: L.Unsaid(t, l, bs), mid: N.Mid(t, l, w0, bs)) -> M.Lane.after(t, d, l, w0, bs):
   match laws:
     case (start, (decide, (back, turns))):
-      from.start(t, d, l, w0, bs, decide, back, turns, rights, i, f, start(L.Here{t, d, l, w0})(bs)(i)(f)(y)(mid))
+      from.start(t, d, l, w0, bs, decide, back, turns, rights, i, f, start(L.Here{t, d, l, w0})(bs)(i)(f)(y)(u)(mid))
 
 # THE JOIN
 def lane(laws: @+k: Nat -> Laws(k)) -> L.Lane.law():
-  +t => +d => +l => +w0 => +bs => rights => +i => +f => +y => mid => lane.at(t, d, l, w0, bs, laws(M.Disp.k(d)), rights, i, f, y, mid)
+  +t => +d => +l => +w0 => +bs => rights => +i => +f => +y => +u => mid => lane.at(t, d, l, w0, bs, laws(M.Disp.k(d)), rights, i, f, y, u, mid)

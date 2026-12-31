@@ -41,3 +41,6 @@ JOINED: wip/w34 63fe19c6, simfacts daa3b2c6, simrole eee8eef1, turnsend 4f5e198a
 WHOLE BOOK: no verdict. a4a421d6 compiled. The solver gives up on a book of more than about 131,000 defs, so simoutput judges it in parts (handover/tools/join/split.ts of wip/jointools).
 ORDER: main_step_law.bend comes before main_whole.bend in main_here.bend, else the small book stops with "a template that stops instantiating itself" (64 nested). In src/main.bend the two
  files Targets/Wasm/proof.bend and Targets/Spirv/proof.bend come before each file that reaches turns_law.bend, for the same reason.
+
+FIFTH TASK, the join of Lane.law (SPIR-V, many lanes): lanes_lane.bend, lanes_lane_proof.bend in src/Targets/Spirv/Build/proofs. Small book 2725 found, 0 refused, 0 unknown. The premises, their owners and what I found:
+ handover/lane-law-join.txt. handover/lane-rights.patch is for the owner of lanes_main.bend. Based on wip/lanescells d1e087e1. The whole book was not judged with these files.

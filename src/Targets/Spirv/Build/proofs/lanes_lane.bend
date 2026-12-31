@@ -152,9 +152,18 @@ def Watches(+n: U32, +x: Me.St) -> Data:
 def Knows(+h: Here, +x: Me.St) -> Data:
   Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Var(x, G.Again(), 0))))))
 
+# STAND-IN for a text of lanesorder (lanes_boots.bend): the first lane has not gone on with the next turn of the program. After its last call the program may ask how long the next input is, and N.State still holds then,
+# as the answer changes only words of control. When this input is empty, the lane goes on to the first call of the next turn with no other question, and soon it has a state that is none of this turn. Without this
+# premise Lane.law is false there
+def Unsaid(+t: N.Turn, +l: Nat, +bs: Mm.Buffers) -> Data:
+  Unit
+
+def Here.unsaid(+h: Here, +x: Me.St) -> Data:
+  Unsaid(Here.t(h), Here.l(h), C.St.bs(x))
+
 # THE LANE DOES ITS TURNS
 def Works(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Watches(Here.n(h), x)))) & Rests(h, x)
+  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Here.unsaid(h, x), Gc.And(Knows(h, x), Watches(Here.n(h), x))))) & Rests(h, x)
 
 # THE LANE IS DONE
 def Over(+h: Here, +x: Me.St) -> Type:
@@ -162,7 +171,7 @@ def Over(+h: Here, +x: Me.St) -> Type:
 
 # THE FIRST LANE GOES BACK TO ITS PLACE. It has read no word of it yet, and when it ended here it would be away still
 def Backs(+h: Here, +x: Me.St) -> Type:
-  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Known(h, x))))) & Rests(h, x)
+  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Here.unsaid(h, x), Known(h, x)))))) & Rests(h, x)
 
 # Before the turns
 # ----------------
@@ -212,7 +221,7 @@ def Turn.e(t: N.Turn) -> U32:
 
 # THE LANE DECIDES. The state is still the one after l lanes, and now this lane knows the epoch
 def Decides(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Gc.And(Var(x, G.Stage(), 9), Var(x, Ma.Run(), 1)), Gc.And(Known(h, x), Gc.And(Loaded(h, x), Gc.And(Boarded(h, x), Gc.And(Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))),
+  Gc.And(Gc.And(Var(x, G.Stage(), 9), Gc.And(Var(x, Ma.Run(), 1), Here.unsaid(h, x))), Gc.And(Known(h, x), Gc.And(Loaded(h, x), Gc.And(Boarded(h, x), Gc.And(Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))),
     Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), C.St.bs(x)), M.Ready(Here.l(h), Here.two(h), C.St.bs(x))))))))) & N.Mid(Here.t(h), Here.l(h), Here.w0(h), C.St.bs(x))
 
 # The laws
@@ -230,7 +239,7 @@ def Goes(+h: Here, +x: Me.St) -> Type:
 
 # LAW, open. The first code, and the passes that read the board
 def Start.law() -> Type:
-  @+h: Here -> @+bs: Mm.Buffers -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), bs) -> M.Ready(Here.l(h), Here.two(h), bs) -> N.Mid(Here.t(h), Here.l(h), Here.w0(h), bs) ->
+  @+h: Here -> @+bs: Mm.Buffers -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), bs) -> M.Ready(Here.l(h), Here.two(h), bs) -> Unsaid(Here.t(h), Here.l(h), bs) -> N.Mid(Here.t(h), Here.l(h), Here.w0(h), bs) ->
     Sigma<&2, &1, Me.St, x => {Me.Code.run(Pa.Start(), Here.n(h), 0, 0, M.Vars(Here.d(h)), bs) == Some{x} : Maybe<&2, Me.St>} & Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Passes(j, Here.n(h), x, y) & Decides(h, y)>>>
 
 # What the lane does in the pass in which it decides. The tests are those of Work.start of ../../Machine/group.bend, in their order
@@ -446,6 +455,6 @@ def Rights(k: Nat, +t: N.Turn) -> Type:
     case 1n+p:
       M.Right(t) & Rights(p, t)
 
-# Lane.law of lanes_main.bend. The fact Right is a function, and a lane uses it at each jump: so it comes once more than the passes that the loop may have, and twice before them
+# Lane.law of lanes_main.bend, with two changes. The state is one of this turn (Unsaid). And the fact Right is a function, and a lane uses it at each jump: so it comes once for each pass that the loop may have, and three times more
 def Lane.law() -> Type:
-  @+t: N.Turn -> @+d: M.Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Rights(3n+M.Disp.k(d), t) -> Gc.Le(1n+l, M.Turn.w(t)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs) -> M.Ready(l, M.Turn.two(t), bs) -> N.Mid(t, l, w0, bs) -> M.Lane.after(t, d, l, w0, bs)
+  @+t: N.Turn -> @+d: M.Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Rights(3n+M.Disp.k(d), t) -> Gc.Le(1n+l, M.Turn.w(t)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs) -> M.Ready(l, M.Turn.two(t), bs) -> Unsaid(t, l, bs) -> N.Mid(t, l, w0, bs) -> M.Lane.after(t, d, l, w0, bs)

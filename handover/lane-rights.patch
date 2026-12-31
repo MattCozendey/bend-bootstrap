@@ -1,0 +1,87 @@
+--- a/src/Targets/Spirv/Build/proofs/lanes_main.bend
++++ b/src/Targets/Spirv/Build/proofs/lanes_main.bend
+@@ -125,8 +125,15 @@
+ def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
+   Sigma<&2, &1, Me.St, x => {Run(d, l, bs) == Some{x} : Maybe<&2, Me.St>} & N.Mid(t, 1n+l, w0, T.St.buffers(x)) & Fits(d, Turn.two(t), Turn.w(t), T.St.buffers(x))>
+ 
++def Rights(k: Nat, +t: N.Turn) -> Type:
++  match k:
++    case 0n:
++      Unit
++    case 1n+p:
++      Right(t) & Rights(p, t)
++
+ def Lane.law() -> Type:
+-  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Right(t) -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Ready(l, Turn.two(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
++  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Rights(3n+Disp.k(d), t) -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Ready(l, Turn.two(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
+ 
+ # each lane that is alone comes to its end: the premise of M1 is for the buffers before the first lane
+ def Alone.law() -> Type:
+@@ -184,12 +191,12 @@
+       Sigma<Mm.Buffers, u => Od.Done(Nat.mul(Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e => N.State(Turn.next(t, e), u)>>
+ 
+ # a law that is used for each lane comes as many times: a function can be used once. The same for the fact Right
+-def Lane.laws(n: Nat, +t: N.Turn) -> Type:
++def Lane.laws(n: Nat, +t: N.Turn, +d: Disp) -> Type:
+   match n:
+     case 0n:
+       Unit
+     case 1n+p:
+-      Lane.law() & Right(t) & Lane.laws(p, t)
++      Lane.law() & Rights(3n+Disp.k(d), t) & Lane.laws(p, t, d)
+ 
+ def Rest.laws(n: Nat) -> Type:
+   match n:
+--- a/src/Targets/Spirv/Build/proofs/lanes_main_proof.bend
++++ b/src/Targets/Spirv/Build/proofs/lanes_main_proof.bend
+@@ -75,7 +75,7 @@
+       work.go(p, t, d, l, w0, bs, x, e, go(x)(f)(mid))
+ 
+ # p lanes from l on have their turn, and then q lanes that take no part
+-def work(p: Nat, +q: Nat, +t: N.Turn, laws: M.Lane.laws(p, t), rests: M.Rest.laws(q), +d: M.Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers, +e: {Nat.add(p, l) == M.Turn.w(t) : Nat}, +n: {Nat.add(q, M.Turn.w(t)) == M.Disp.n(d) : Nat}, +f: Fits(t, d, bs), +y: M.Ready(l, M.Turn.two(t), bs), mid: N.Mid(t, l, w0, bs)) ->
++def work(p: Nat, +q: Nat, +t: N.Turn, +d: M.Disp, laws: M.Lane.laws(p, t, d), rests: M.Rest.laws(q), +l: Nat, +w0: Nat, +bs: Mm.Buffers, +e: {Nat.add(p, l) == M.Turn.w(t) : Nat}, +n: {Nat.add(q, M.Turn.w(t)) == M.Disp.n(d) : Nat}, +f: Fits(t, d, bs), +y: M.Ready(l, M.Turn.two(t), bs), mid: N.Mid(t, l, w0, bs)) ->
+   Ends(Nat.add(p, q), l, t, d, w0, bs):
+   match p laws:
+     case 0n _:
+@@ -83,7 +83,7 @@
+       (bs, (rest(q, rests, t, d, M.Turn.w(t), bs, K.le.refl(M.Turn.w(t)), n, f), (%e : N.Mid(t, _, w0, bs); mid)))
+     case 1n++p1 Tuple{one, Tuple{right, more}}:
+       work.next(Nat.add(p1, q), t, d, l, w0, bs, one(t)(d)(l)(w0)(bs)(right)(next.le(p1, l, M.Turn.w(t), e))(f)(y)(mid),
+-        x => fx => m => work(p1, q, t, more, rests, d, 1n+l, w0, T.St.buffers(x), next.sum(p1, l, M.Turn.w(t), e), n, fx, Inl{K.le.both(0n, l, K.le.of_zero(l))}, m))
++        x => fx => m => work(p1, q, t, d, more, rests, 1n+l, w0, T.St.buffers(x), next.sum(p1, l, M.Turn.w(t), e), n, fx, Inl{K.le.both(0n, l, K.le.of_zero(l))}, m))
+ 
+ # What M1 asks
+ # ------------
+@@ -129,7 +129,7 @@
+ 
+ # the laws of the parts, as often as they are used
+ def Laws(+t: N.Turn, +d: M.Disp) -> Type:
+-  M.Open.law() & M.Lane.laws(M.Turn.w(t), t) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & M.Alone.laws(M.Disp.n(d)) & M.Apart.law() & M.Close.law()
++  M.Open.law() & M.Lane.laws(M.Turn.w(t), t, d) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & M.Alone.laws(M.Disp.n(d)) & M.Apart.law() & M.Close.law()
+ 
+ def Kept(+t: N.Turn, +d: M.Disp, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>) -> Type:
+   Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e => N.State(M.Turn.next(t, e), u)>>
+@@ -169,12 +169,12 @@
+       e
+ 
+ # all n lanes, of which the first w take part
+-def all.lanes(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, lane: M.Lane.laws(M.Turn.w(t), t), rests: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), +f: Fits(t, d, bs), +y: M.Answered(M.Turn.two(t), bs), mid: N.Mid(t, 0n, w0, bs)) -> Ends(M.Disp.n(d), 0n, t, d, w0, bs):
++def all.lanes(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, lane: M.Lane.laws(M.Turn.w(t), t, d), rests: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), +f: Fits(t, d, bs), +y: M.Answered(M.Turn.two(t), bs), mid: N.Mid(t, 0n, w0, bs)) -> Ends(M.Disp.n(d), 0n, t, d, w0, bs):
+   +w = M.Turn.w(t)
+   +n = M.Disp.n(d)
+   +sum = K.le.sub(w, n, fits.le(d, M.Turn.two(t), w, bs, f))
+   %sum : Ends(_, 0n, t, d, w0, bs)
+-  work(w, Nat.sub(n, w), t, lane, rests, d, 0n, w0, bs, K.add.zero(w), Equal.trans(Nat, Nat.add(Nat.sub(n, w), w), Nat.add(w, Nat.sub(n, w)), n, K.add.comm(Nat.sub(n, w), w), sum), f, Inr{y}, mid)
++  work(w, Nat.sub(n, w), t, d, lane, rests, 0n, w0, bs, K.add.zero(w), Equal.trans(Nat, Nat.add(Nat.sub(n, w), w), Nat.add(w, Nat.sub(n, w)), n, K.add.comm(Nat.sub(n, w), w), sum), f, Inr{y}, mid)
+ 
+ def ordered(+d: M.Disp, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, h: Stands(M.Disp.n(d), 0n, ls, d, c, r, Mm.Buffers.settle(bs)),
+   g: Or.Apart(Tl.Touches.of(M.Disp.n(d), 0n, G.Group.shader(), M.Vars(d), M.Disp.k(d), Mm.Buffers.settle(bs)))) -> Goal(G.Group.shader(), M.Vars(d), M.Disp.k(d), c, r, M.Disp.n(d), ls, Mm.Buffers.settle(bs), order):
+@@ -182,7 +182,7 @@
+     case (+x, y):
+       goal(G.Group.shader(), M.Vars(d), M.Disp.k(d), c, r, M.Disp.n(d), ls, Mm.Buffers.settle(bs), order, Se.twice(bs), x, y, g)
+ 
+-def opened(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, lane: M.Lane.laws(M.Turn.w(t), t), rests: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), alone: M.Alone.laws(M.Disp.n(d)), apart: M.Apart.law(), close: M.Close.law(),
++def opened(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, lane: M.Lane.laws(M.Turn.w(t), t, d), rests: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), alone: M.Alone.laws(M.Disp.n(d)), apart: M.Apart.law(), close: M.Close.law(),
+   +f: Fits(t, d, Mm.Buffers.settle(bs)), +y: M.Answered(M.Turn.two(t), Mm.Buffers.settle(bs)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), x: N.Mid(t, 0n, w0, Mm.Buffers.settle(bs))) -> Kept(t, d, bs, ls, c, r, order):
+   match x:
+     case (+a, (means, +h)):
