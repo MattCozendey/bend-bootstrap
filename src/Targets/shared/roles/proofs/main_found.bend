@@ -82,3 +82,30 @@ def found(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +a: Nat, +c: Nat, +y0: Rt.Layo
       found.tail({Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}, {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.join(b)}) == Some{Ma.Fun.join(b, y, Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>},
         {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}, Mf.Writes(Ma.Code.codec(b), fs), Bl.Block.funs(Ma.Code.block(b), ns, Bl.No()),
         Ma.Funs.offers(Ma.Args.most(), b, List.length(&2, Nt.Fun, Bl.Block.funs(Ma.Code.block(b), ns, Bl.No())), y, pays), fs, lev, join, put, fw, more)
+
+# Each of them
+# ------------
+
+def found.levels(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +a: Nat, +c: Nat, +blocks: List<&2, Nt.Fun>, +fs: R.Funs(), h: Found(b, bs, y, pays, a, c, blocks, fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}:
+  (x, _) = h
+  x
+
+def found.join(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +a: Nat, +c: Nat, +blocks: List<&2, Nt.Fun>, +fs: R.Funs(), h: Found(b, bs, y, pays, a, c, blocks, fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.join(b)}) == Some{Ma.Fun.join(b, y, Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}:
+  (_, (x, _)) = h
+  x
+
+def found.put(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +a: Nat, +c: Nat, +blocks: List<&2, Nt.Fun>, +fs: R.Funs(), h: Found(b, bs, y, pays, a, c, blocks, fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}:
+  (_, (_, (x, _))) = h
+  x
+
+def found.write(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +a: Nat, +c: Nat, +blocks: List<&2, Nt.Fun>, +fs: R.Funs(), h: Found(b, bs, y, pays, a, c, blocks, fs)) -> Mf.Writes(Ma.Code.codec(b), fs):
+  (_, (_, (_, (x, _)))) = h
+  x
+
+def found.blocks(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +a: Nat, +c: Nat, +blocks: List<&2, Nt.Fun>, +fs: R.Funs(), h: Found(b, bs, y, pays, a, c, blocks, fs)) -> Gc.Funs.in(blocks, fs):
+  (_, (_, (_, (_, (x, _))))) = h
+  x
+
+def found.offer(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +a: Nat, +c: Nat, +blocks: List<&2, Nt.Fun>, +fs: R.Funs(), +n: Nat, +lt: Gc.Le(1n+n, Ma.Args.most()), h: Found(b, bs, y, pays, a, c, blocks, fs)) -> IsOffer(b, bs, y, pays, n, fs):
+  (_, (_, (_, (_, (_, x))))) = h
+  offers.at(Ma.Args.most(), n, b, bs, y, pays, fs, lt, x)
