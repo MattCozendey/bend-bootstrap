@@ -1,0 +1,9 @@
+REAL STATES OF THE LANES, for each text of the state (lanes_now.bend, lanes_state.bend). Needs a Vulkan driver (llvmpipe is enough), cargo, bun.
+ 1  bash make.sh ROOT WORK      ROOT: a tree with the lane machine to try, with node_modules and bend/bend2. WORK: an empty folder. Two minutes, about 2 GB
+ 2  bash run.sh WORK work_even 500:8        a small program, 34 dispatches. Longer ones: work8 500:8, keep11 300:8, keep 40:8, and lanes that are often away: keep11 300:8,500:2
+ 3  CASE: the first two states of a kind. COUNT lines "asked: X": how often the clause X was asked. "FALSE X": how often it is wrong in a real run: no text may say X
+ 4  "44 is the number of all entries of es" is a clause of the text of 1ee08eac. It is FALSE in real runs, and shows that the reader finds such a clause. All others are to hold
+ 5  A new text: write each clause that speaks of words as one more `is(..)` in look.rs, make a new WORK, and run 2
+ 6  bash run.sh WORK work8 500:8 ready      changes ONE word once: ready ripe park start class asks copy echo0. The output is WRONG (or the run does not end) for each of them, so the
+    text must name this word. One run may stay right by luck (a dead local, an entry that goes away): try AFTER (a last argument, 40 or 70), and keep11 300:8
+ 7  A new word that the text does not name: one more arm of `match poke` in look.rs
