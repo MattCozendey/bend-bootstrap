@@ -10,6 +10,7 @@ DONE (on the base for all, lanesbase 2415c22c4). "N" = found by our solver, 0 re
  lanes_plain_value 946+ (`value`, `same.turn`, `cpu`): the lane has the buffers and the machine of the plain machine after a return with one value
  lanes_value_turn 3259 (`joins`, `pops`): the whole turn on the view of the lane, for both kinds | lanes_pops_turn, lanes_joins_turn, lanes_value_met 1522, lanes_value_deed 1317, lanes_on_view 806
  lanes_skips 2325: the jump of the kind skips, not yet the whole turn
+ lanes_tracks_on 1385 (`control`, `tracks`): J.Tracks before a turn of joins, from N.Task.words of what was saved; two named premises: `few` (below) and J.Last in Memory (below)
 OPEN for joins (each is a def ending in .law in P/lanes_joins_law.bend)
  Own.law    the state has a task for the lane, at a call, with an offer. Proven by simrow for L.Open (wip/simrow, `own` of P/lanes_own_law.bend, 4471); here it is asked for L.Open.far(Some{i}), and First.on has the same i
  Lens.law   the state is whole again with a new clause for the task (Whole). Owner: the helper of the main session, wip/rest-root. NOTE: Whole speaks now of any cells cs2 with Nx.Cells.next(.., cs, cs2)
@@ -19,7 +20,11 @@ OPEN for joins (each is a def ending in .law in P/lanes_joins_law.bend)
 NEXT
  1 give `own` to `joins` of lanes_joins_after.bend when simrow has it for Open.far(Some{i}) (his line: +h => +x => +u => +a => +i => +hl => +dj => +wk => +rn => +op => +ft => Ow.own(..))
  2 the same for Lens.law (rest-root) and Count.law (simrole: Stepped of lanes_joins_law.bend, which is We.Near and We.Step with Far.next, as Next.law of lanes_next_call.bend has them)
- 3 the Tracks half of Comes.law in a new file: from L.Works(h, x), the save (`found` of lanes_saves_on.bend gives the slice that was saved, `Six` of lanes_start_saved.bend its six links) and N.Lane.goes to J.Tracks(own, es, ns, False, False, ..)
+ 3 Comes.law in a new file: `tracks` of lanes_tracks_on.bend, with the memory m and space s of the next call (Meets.law of simsteps; `value` of lanes_plain_value.bend says that the turn writes only one value in the frames). Still to
+   show for Began: a view v of the slice, Late = 0 (`before` of lanes_late_zero.bend, wip/packet), Join = 0 and Phase = 1 (as `joins` of lanes_own_deed.bend, wip/simrow, does it), Ent = Fc (`last` of lanes_own_vars.bend), Vt.Slot.
+ MISSING CLAUSES of the state, told to the main session for lanescells and simrow:
+   (1) L.Watches says that Top changed nothing SOME passes ago; a jump needs J.Last NOW: Watch is the word of the last entry. Proposal: Alt(Stays(G.Top(), n, x), the clause of now and a collection is at work).
+   (2) N.Task.words bounds by 24 the frames noted at the call (Room.now), not those noted since: `few` asks Task.count(own, es, xs) + length(ys) <= 24.
  Then pops the same way: `start`, `sizes`, `knows` and `value` are said for any kind.
 TRAPS
  The cells at the next call are Now(l, cs, m, s), never S.Cells.with(cs, m): the registers of the lane (S.Space) move when a call makes cells. Sizes needs L.Knows before and after the pass (word 2 of control).

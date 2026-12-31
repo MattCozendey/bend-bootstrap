@@ -51,6 +51,7 @@ import ./lanes_saves_on.bend as So
 import ./lanes_ends_on.bend as Eo
 import ./lanes_start_saved.bend as Ns
 import ./lanes_records_stay.bend as Rs
+import ./lanes_tracks_on.bend as Tk
 import ./lanes_joins_law.bend as Jl
 
 def Vs() -> Data:
@@ -75,24 +76,6 @@ def last(c: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +two: Nat, +s: S.Space, h: 
       (K.eq.nat(1n+p, k, e), K.le.of_zero(p))
     case 1n+(+p) Tuple{_, Tuple{_, Tuple{_, Inr{Tuple{_, z}}}}}:
       clash(Gc.And({1n+p == k : Nat}, Gc.Le(1n, 1n+p)), vs, G.Phase(), z, ph)
-
-def len(xs: List<&2, S.Entry>, +ys: List<&2, S.Entry>) -> {List.length(&2, S.Entry, List.append(&2, S.Entry, xs, ys)) == Nat.add(List.length(&2, S.Entry, xs), List.length(&2, S.Entry, ys)) : Nat}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{_, rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, S.Entry, List.append(&2, S.Entry, rest, ys)), Nat.add(List.length(&2, S.Entry, rest), List.length(&2, S.Entry, ys)), len(rest, ys))
-
-def most(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +k: Nat, h: J.Split(own, es, k)) -> Gc.Le(k, J.Offered(own, es)):
-  match h:
-    case Tuple{+ds, Tuple{+os, Tuple{+e, Tuple{_, Tuple{_, +q}}}}}:
-      +o = S.Own.count(own)
-      +a = List.length(&2, S.Entry, ds)
-      +b = List.length(&2, S.Entry, os)
-      %Equal.sym(Nat, k, Nat.add(o, a), q) : Gc.Le(_, J.Offered(own, es))
-      %Equal.sym(List<&2, S.Entry>, es, List.append(&2, S.Entry, ds, os), e) : Gc.Le(Nat.add(o, a), Nat.add(o, List.length(&2, S.Entry, _)))
-      %Equal.sym(Nat, List.length(&2, S.Entry, List.append(&2, S.Entry, ds, os)), Nat.add(a, b), len(ds, os)) : Gc.Le(Nat.add(o, a), Nat.add(o, _))
-      Li.le([o, a, b], [], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Unit{}, {==})
 
 # no call is passed over: k entries are offered, and these are all
 def Asks.no(+vs: Vs(), +k: Nat, +x: Nat, +f: S.Vars.has(vs, G.Fc(), Gr.U(k)), +r: S.Vars.has(vs, G.Ripe(), Gr.U(x)), +o: {Bool.and(U32.is_lt(Gr.U(k), Gr.U(x)), U32.is_lt(Gr.U(k), 8)) == False{} : Bool}) -> {So.Asks(vs) == False{} : Bool}:
@@ -130,7 +113,7 @@ def All(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, 
 def all.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: Vs(), +v: Mm.Buffers, +two: Nat, +k: Nat, +h8: Gc.Le(J.Offered(own, es), 8n), +jn: S.Vars.has(vs, G.Join(), 1), +c: J.Counted(own, es, J.Count(own, es, ns), k, vs), +t: Ns.Tracked(own, es, ns, vs, v, two), l: Gc.And({J.Count(own, es, ns) == k : Nat}, Gc.Le(1n, J.Count(own, es, ns)))) -> All(own, es, ns, vs, v, two):
   match c l:
     case Tuple{+sp, Tuple{+fc, Tuple{+x, Tuple{+hx, +r}}}} Tuple{+e, +one}:
-      +kl = {K.le.trans(k, J.Offered(own, es), 8n, most(own, es, k, sp), h8) : Gc.Le(k, 8n)}
+      +kl = {K.le.trans(k, J.Offered(own, es), 8n, Tk.most(own, es, k, sp), h8) : Gc.Le(k, 8n)}
       +ok = {(%e : Gc.Le(J.Offered(own, es), _); K.le.add(J.Offered(own, es), List.length(&2, S.Noted, ns))) : Gc.Le(J.Offered(own, es), k)}
       +rk = {(%e : J.Ripe.is(J.Offered(own, es), _, x); r) : J.Ripe.is(J.Offered(own, es), k, x)}
       (k, ((e, ((%e : Gc.Le(1n, _); one), kl)), ((fc, jn), (over(two, vs, v, Asks.no(vs, k, x, fc, hx, none.left(J.Offered(own, es), k, x, kl, ok, rk))), t))))
