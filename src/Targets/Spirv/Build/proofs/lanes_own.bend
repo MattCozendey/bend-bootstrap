@@ -4,7 +4,8 @@
 # S.Call.is_own says whether a call is this enter. A program has Val.opq as a value too, so the value alone does not tell. FACT enters: it is true at the start of the work. FACT same.call: where it is true, and the frames of the offer are
 # below, the call is that enter. FACT inside: a call that gives a value to a frame with more frames below it is none, also when it gives Val.opq.
 #
-# One case is left that no function of the call can tell, since both are the same call: the call beside gives Val.opq to its own frame, and this frame is the frame of the offer again, on the same frames.
+# One case is left that no function of the call can tell, since both are the same call: the call beside gives Val.opq to its own frame, and this frame is the frame of the offer again, on the same frames. So who gives the
+# value of the work says where its walk was, and not that the call is none (Jump.said of lanes_jump_tasks.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
