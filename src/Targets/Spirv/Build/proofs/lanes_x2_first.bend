@@ -133,7 +133,7 @@ def Whole(+q: Fs.Prog, +rs: X.Bs(), +f: Nat) -> Nat:
 
 # with f0 steps the run in Native ends, so the machine ends
 def stops.by(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +f0: Nat, +ts: X.Rounds(), +gs: X.Grows(), a: O.Sure0(q, i, rs, free, pages, f0), b: O.Sure0(q, i, rs, free, pages, f0), h: O.Native(q, X.Made.code(m), i, rs, free, Sv.Spirv.most(pages), f0, ts, gs)) -> O.Stops(O.Of(q, m, i, rs, free, pages, k, lim), Whole(q, rs, f0), O.Begin(X.Made.code(m), i, rs, ts, gs)):
-  O.out.stops(q, m, i, rs, free, pages, k, lim, f0, Whole(q, rs, f0), O.Begin(X.Made.code(m), i, rs, ts, gs), a, O.out(q, X.Made.code(m), i, rs, free, Sv.Spirv.most(pages), Md.plain.not(Sv.Spirv.most(pages), Mp0.most(pages)), f0, ts, gs, O.sure.fair(q, i, rs, free, pages, f0, b), h))
+  O.out.stops(q, m, i, rs, free, pages, k, lim, f0, Whole(q, rs, f0), O.Begin(X.Made.code(m), i, rs, ts, gs), a, O.out(q, X.Made.code(m), i, rs, free, Sv.Spirv.most(pages), Md.shared.not(Sv.Spirv.most(pages), Mp0.most(pages)), f0, ts, gs, O.sure.fair(q, i, rs, free, pages, f0, b), h))
 
 def Rests(+z: X.Fixed, +c: Maybe<&2, Nat>) -> Type:
   X.Rest.one(True{}, c, z, Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{}, Sv.Spirv.first(O.Fixed.code(z)))
@@ -156,7 +156,7 @@ def rests.any(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Ho
       +q = {X.Joined(n, ds, hs) : Fs.Prog}
       +z = {O.Of(q, m, i, rs, False{}, pages, k, lim) : X.Fixed}
       +ts => +gs => +gr => Tuple{+f => O.out.fine(z, f, Whole(q, rs, f), O.Begin(X.Made.code(m), i, rs, ts, gs), O.out.weak(q, m, i, rs, False{}, pages, k, lim, f, Whole(q, rs, f), O.Begin(X.Made.code(m), i, rs, ts, gs),
-        O.out(q, X.Made.code(m), i, rs, False{}, Sv.Spirv.most(pages), Md.plain.not(Sv.Spirv.most(pages), Mp0.most(pages)), f, ts, gs, +oks => _ => O.fair(n, ds, hs, hk, ok, i, rs, False{}, pages, f, oks, _ => {==}), n1(z)(f)(ts)(gs)(fi)(gr)))), Unit{}}
+        O.out(q, X.Made.code(m), i, rs, False{}, Sv.Spirv.most(pages), Md.shared.not(Sv.Spirv.most(pages), Mp0.most(pages)), f, ts, gs, +oks => _ => O.fair(n, ds, hs, hk, ok, i, rs, False{}, pages, f, oks, _ => {==}), n1(z)(f)(ts)(gs)(fi)(gr)))), Unit{}}
 
 # One number for all dispatches
 # -----------------------------

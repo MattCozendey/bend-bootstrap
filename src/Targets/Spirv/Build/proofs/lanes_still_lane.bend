@@ -347,6 +347,15 @@ def view.shared(l: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffer
 def view.same(+l: Nat, +b: Bool, +r: Bool, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: S.View.same(l, t, v, two)) -> S.View.same(l, t, u, two):
   view.shared(l, two, t, v, u, Q.shared(b, r, two, v, u, s), y => machine(Nat.sub(Sl.Slice.links(two), 16n), b, r, two, t, v, u, s, rest(two), y), h)
 
+# on the way back
+def loads.of(+m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, k: Sc.Shared.same(u, v), w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), h: N.Loads.same(m, t, v, two)) -> N.Loads.same(m, t, u, two):
+  match k h:
+    case Tuple{+e1, Tuple{+e2, +e3}} Tuple{a, Tuple{b, Tuple{c, d}}}:
+      (Se.words.moved(Nat.double(List.length(&2, Nt.Wd, m)), t, v, u, 0n, back(v, u, 1, e1), a), (buffer(t, v, u, 2, e2, b), (buffer(t, v, u, 3, e3, c), w(d))))
+
+def loads.same(+m: List<&2, Nt.Wd>, +b: Bool, +r: Bool, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: N.Loads.same(m, t, v, two)) -> N.Loads.same(m, t, u, two):
+  loads.of(m, two, t, v, u, Q.shared(b, r, two, v, u, s), y => machine(Nat.sub(Sl.Slice.links(two), 16n), b, r, two, t, v, u, s, rest(two), y), h)
+
 # ./lanes_sees.bend
 def held.of(+l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, k: Sc.Shared.same(u, v),
   w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), h: Se.Lane.held(l, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, p, m, t, u, two):

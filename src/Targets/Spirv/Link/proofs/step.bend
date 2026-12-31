@@ -102,7 +102,7 @@ def wake.idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp:
   (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Sv.Spirv.Round, ts),
     ({==}, (Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, Md.Ready(m5, t), l, Ov.ready(m5, t, g5)),
       (calm.ready(m5, t, two, g5, one5, r4_5),
-       (Aw.kept.move(Sure.Step(c, most), Sure.Idle(Md.Gives(most), Md.Next(m5, Rest(ts, io))), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, grants(io), inputs(io), replies(io)), e, Ac.idle(Md.Gives(most), Md.Next(m5, Rest(ts, io)), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, grants(io), inputs(io), replies(io)), Ov.next(m5, ts, grants(io), inputs(io), replies(io), pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k))),
+       (Aw.kept.move(Sure.Step(c, most), Sure.Idle(Md.Shared(most), Md.Next(m5, Rest(ts, io))), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, grants(io), inputs(io), replies(io)), e, Ac.idle(Md.Shared(most), Md.Next(m5, Rest(ts, io)), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, grants(io), inputs(io), replies(io)), Ov.next(m5, ts, grants(io), inputs(io), replies(io), pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k))),
         Na.bits.le(t)))))))))))
 
 def wake.idle.in(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,

@@ -276,9 +276,9 @@ def At(rel: Res() -> St.Cell -> Data, +due: Bool, +t: Nt.Turn, +y: St.Cell, +i: 
   Same(rel, due, St.Turn.pulse(t, y), Sc.Adv(i, f, Lw.Host(words, g, most), Here(words, g, most, db, os, ts, gs, bs)))
 
 # the host of a role gives only what the program asks for
-def unasked(+g: U32, +most: U32, h: R.Fits(g, most)) -> {Md.Gives(most) == False{} : Bool}:
+def unasked(+g: U32, +most: U32, h: R.Fits(g, most)) -> {Md.Shared(most) == False{} : Bool}:
   (_, p) = h
-  Md.plain.not(most, p)
+  Md.shared.not(most, p)
 
 # The turn goes on
 def goes.on(-rel: Res() -> St.Cell -> Data, due: Bool, +fb: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +bank: Bool, +t: Nt.Turn, +y: St.Cell, +i: Nat, +f: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most),

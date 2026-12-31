@@ -474,14 +474,14 @@ def Lane.kind(+l: Nat) -> Data:
 # a free lane whose piece is a note. a: that it is one of the notes
 def free(+l: Nat, +v: Yes(Slice(1n+l)), z: Yes(Is(U32.add(Start(1n+l), 0), 0)), e: Yes(Is(U32.add(Start(1n+l), 431), 1)), a: Yes(Is(U32.add(Start(1n+l), 488), 0)), b: Yes(Is(U32.add(Start(1n+l), 401), 0)), b1: Yes(Is(U32.add(Start(1n+l), 428), 0)), b2: Yes(Is(U32.add(Start(1n+l), 429), 0)), c: Yes(Is(U32.add(Start(1n+l), 470), 0)), f: Yes(Is(U32.add(Start(1n+l), 471), 0)), bl: Yes(Zeros(Halves(), 1n+l)),
   none: {S.Spaces.of(N.Cells.lanes(Cs()), 1n+l) == None{} : Maybe<&2, S.Space>}, note: Gc.Alt(Gc.Le(1n+U32.to_nat(2), 1n+l), N.Notes.have(Notes(), N.Piece.spot(l, 1, 3)))) -> Lane.kind(l):
-  (V(1n+l), ((view(1n+l, v), ((0, (at(1n+l, 0, 0, v, {==}, z), {==})), blank(1n+l, v, bl))), Inr{(at(1n+l, 431, 1, v, {==}, e), (Inl{at(1n+l, 471, 0, v, {==}, f)}, (Inl{at(1n+l, 488, 0, v, {==}, a)}, (Inr{Inl{(at(1n+l, 401, 0, v, {==}, b), (at(1n+l, 428, 0, v, {==}, b1), at(1n+l, 429, 0, v, {==}, b2)))}}, Inr{((0, (at(1n+l, 470, 0, v, {==}, c), {==})), (none, note))}))))}))
+  (V(1n+l), ((view(1n+l, v), (at(1n+l, 0, 0, v, {==}, z), blank(1n+l, v, bl))), Inr{(at(1n+l, 431, 1, v, {==}, e), (Inl{at(1n+l, 471, 0, v, {==}, f)}, (Inl{at(1n+l, 488, 0, v, {==}, a)}, (Inr{Inl{(at(1n+l, 401, 0, v, {==}, b), (at(1n+l, 428, 0, v, {==}, b1), at(1n+l, 429, 0, v, {==}, b2)))}}, Inr{((0, (at(1n+l, 470, 0, v, {==}, c), {==})), (none, note))}))))}))
 
 # its piece has 8 pages
 def in.piece() -> N.Piece.has(N.Piece.spot(0n, 1, 3), S.Space.spans(Layout(), Help()), N.Space.last(Help())):
   ((({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))), K.eq.nat(U32.to_nat(73728), Nat.add(Nat.mul(8n, 8192n), Nat.mul(1n, 8192n)), {==}))
 
 def lane.one() -> Lane.kind(0n):
-  (V(1n), ((view(1n, {==}), ((0, (at(1n, 0, 0, {==}, {==}, {==}), {==})), blank(1n, {==}, {==}))), Inr{(at(1n, 431, 1, {==}, {==}, {==}), (Inl{at(1n, 471, 0, {==}, {==}, {==})}, (Inl{at(1n, 488, 0, {==}, {==}, {==})}, (Inl{{==}}, Inl{(at(1n, 470, 2, {==}, {==}, {==}), (Help(), ({==}, (in.piece(), ((at(1n, 42, S.Bytes(13000n), {==}, {==}, {==}), {==}), Inl{{==}})))))}))))}))
+  (V(1n), ((view(1n, {==}), (at(1n, 0, 0, {==}, {==}, {==}), blank(1n, {==}, {==}))), Inr{(at(1n, 431, 1, {==}, {==}, {==}), (Inl{at(1n, 471, 0, {==}, {==}, {==})}, (Inl{at(1n, 488, 0, {==}, {==}, {==})}, (Inl{{==}}, Inl{(at(1n, 470, 2, {==}, {==}, {==}), (Help(), ({==}, (in.piece(), ((at(1n, 42, S.Bytes(13000n), {==}, {==}, {==}), {==}), Inl{{==}})))))}))))}))
 
 def lane.two() -> Lane.kind(1n):
   free(1n, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, Inr{Inr{Inl{{==}}}})
@@ -497,7 +497,7 @@ def lanes(n: Nat, +h: Yes(Olds(n))) -> N.Lanes.now(Nat.add(n, 3n), Turn(), Prog(
       +o = K.and.l(Old(4n+p), Olds(p), h)
       +v = old.slice(4n+p, o)
       %Equal.sym(Nat, Nat.add(p, 3n), 3n+p, K.add.comm(p, 3n)) : Gc.And(Lane.kind(_), N.Lanes.now(Nat.add(p, 3n), Turn(), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), 1, 2, 3))
-      ((V(4n+p), ((view(4n+p, v), ((0, (at(4n+p, 0, 0, v, {==}, K.and.r(Is(U32.add(Start(4n+p), 470), 0), Is(U32.add(Start(4n+p), 0), 0), K.and.l(Old.e(4n+p), Zeros(Halves(), 4n+p), old.made(4n+p, o)))), {==})), blank(4n+p, v, K.and.r(Old.e(4n+p), Zeros(Halves(), 4n+p), old.made(4n+p, o))))), Inl{((0, (at(4n+p, 431, 0, v, {==}, K.p2.fst(Yes(Old.a(4n+p)), K.P2(Yes(Old.b(4n+p)), Yes(Old.c(4n+p))), old.words(4n+p, o))), {==})), ((0, (at(4n+p, 470, 0, v, {==}, K.and.l(Is(U32.add(Start(4n+p), 470), 0), Is(U32.add(Start(4n+p), 0), 0), K.and.l(Old.e(4n+p), Zeros(Halves(), 4n+p), old.made(4n+p, o)))), {==})), ({==}, Inl{{==}})))})),
+      ((V(4n+p), ((view(4n+p, v), (at(4n+p, 0, 0, v, {==}, K.and.r(Is(U32.add(Start(4n+p), 470), 0), Is(U32.add(Start(4n+p), 0), 0), K.and.l(Old.e(4n+p), Zeros(Halves(), 4n+p), old.made(4n+p, o)))), blank(4n+p, v, K.and.r(Old.e(4n+p), Zeros(Halves(), 4n+p), old.made(4n+p, o))))), Inl{((0, (at(4n+p, 431, 0, v, {==}, K.p2.fst(Yes(Old.a(4n+p)), K.P2(Yes(Old.b(4n+p)), Yes(Old.c(4n+p))), old.words(4n+p, o))), {==})), ((0, (at(4n+p, 470, 0, v, {==}, K.and.l(Is(U32.add(Start(4n+p), 470), 0), Is(U32.add(Start(4n+p), 0), 0), K.and.l(Old.e(4n+p), Zeros(Halves(), 4n+p), old.made(4n+p, o)))), {==})), ({==}, Inl{{==}})))})),
         lanes(p, K.and.r(Old(4n+p), Olds(p), h)))
 
 # The boards and the banks
