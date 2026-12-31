@@ -263,7 +263,7 @@ def flags(xs: Nats(), +ys: Nats(), +lefts: Nats(), +bs: Mm.Buffers, f: Fewer(xs,
 # ------------------------------
 
 def Said.first(+t: N.Turn, +o: Nat, +bs: Mm.Buffers, +ts: Tasks(), +id: Nat, +x: U32) -> Data:
-  Gc.And({U32.is_eq(x, 2) == False{} : Bool}, Gc.Alt(No(N.Tasks.open(ts), id), N.Taken(t, o, bs, id)))
+  Gc.And({x == 3 : U32}, Gc.Alt(No(N.Tasks.open(ts), id), N.Taken(t, o, bs, id)))
 
 def Said.next(+ts: Tasks(), +said: Nats(), +id: Nat) -> Data:
   Gc.Alt(S.Yes(S.Nats.has(said, id)), No(S.Tasks.wants(ts), id))
