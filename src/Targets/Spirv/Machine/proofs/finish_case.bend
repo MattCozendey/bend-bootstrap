@@ -13,11 +13,9 @@ import ../../Shader/proofs/shader.bend as Sr
 import ./areas_then.bend as T
 import ./finish_text.bend as F
 import ./finish.bend as Fi
-import ./leave_end_text.bend as X
-import ./leave_end.bend as Le
 
-# Finish and Leave.end on words that are written down here
-# =========================================================
+# Finish on words that are written down here
+# =========================================
 #
 # This dispatch reads the bank 1. The record of the work is at 1030, and its value is 5.
 
@@ -41,16 +39,3 @@ def takes() -> T.Until(Me.Code.run(G.Group.slice(G.Finish()), 0, 0, 0, Vs(), Fin
 def says() -> {V.Find(R.State.ps(F.Given(0, 0, 0, 0, A.Num{5}, A.Num{3}, True{})), 2n, 2) == Some{A.Num{2}} : Maybe<&2, A.Val>} & {V.Find(R.State.ps(F.Given(0, 0, 0, 0, A.Num{5}, A.Num{3}, True{})), 2n, 3) == Some{A.Num{0}} : Maybe<&2, A.Val>} &
     {A.Real(A.Ptr{2n, 3}, F.Areas(192n, 1030n, 76n)) == 8252 : U32}:
   ({==}, ({==}, {==}))
-
-# the lane left in the last dispatch. The result is there now, or it is not
-def Leave.back() -> Mm.Buffers:
-  Mm.Buffers{Tr.Tree.set(Mm.Buffer, Tr.Tree.set(Mm.Buffer, Tr.Tree.none{}, 0, Mm.Buffer{1024, Tr.Tree.set(Word(32n), Tr.Tree.set(Word(32n), Tr.Tree.none{}, 401, Me.Word.of(4)), 450, Me.Word.of(8240)), Tr.Tree.none{}}), 1, Mm.Buffer{4096, Tr.Tree.set(Word(32n), Tr.Tree.none{}, 2063, Me.Word.of(2)), Tr.Tree.none{}})}
-
-def back() -> R.Ends(Me.Code.run(G.Group.slice(G.Leave.end()), 0, 0, 0, Vs(), Leave.back()), X.After(2n, True{}, X.Heard.value{}, 0, 0, 0), Vs(), X.Facts(0, True{}, 2n), Leave.back(), X.Areas(192n, 1030n), 0, 1, 2075):
-  Le.leaves()(Vs())(Leave.back())(192n)(1030n)(0)(0)(2n)(True{})(X.Heard.value{})(4)(0)(0)(0)(1)(2075)({==})({==})((({==}, {==}), (({==}, ({==}, Unit{})), (({==}, {==}), (({==}, Unit{}), (({==}, {==}), (Unit{}, Unit{})))))))({==})(({==}, ({==}, ({==}, ({==}, Unit{})))))((({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))))(({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))
-
-def Leave.gone() -> Mm.Buffers:
-  Mm.Buffers{Tr.Tree.set(Mm.Buffer, Tr.Tree.set(Mm.Buffer, Tr.Tree.none{}, 0, Mm.Buffer{1024, Tr.Tree.set(Word(32n), Tr.Tree.set(Word(32n), Tr.Tree.none{}, 401, Me.Word.of(4)), 450, Me.Word.of(8240)), Tr.Tree.none{}}), 1, Mm.Buffer{4096, Tr.Tree.none{}, Tr.Tree.none{}})}
-
-def gone() -> R.Ends(Me.Code.run(G.Group.slice(G.Leave.end()), 0, 0, 0, Vs(), Leave.gone()), X.After(2n, True{}, X.Heard.none{}, 0, 0, 0), Vs(), X.Facts(0, True{}, 2n), Leave.gone(), X.Areas(192n, 1030n), 0, 1, 2075):
-  Le.leaves()(Vs())(Leave.gone())(192n)(1030n)(0)(0)(2n)(True{})(X.Heard.none{})(4)(0)(0)(0)(1)(2075)({==})({==})((({==}, {==}), (({==}, ({==}, Unit{})), (({==}, {==}), (({==}, Unit{}), (({==}, {==}), (Unit{}, Unit{})))))))({==})(({==}, ({==}, ({==}, ({==}, Unit{})))))((({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))))(({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))

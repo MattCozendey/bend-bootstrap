@@ -97,7 +97,7 @@ def due() -> Ti.Big(Flat(), Lt.Pages(), Blks()):
 # -----------
 
 def known(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> G.Known(y, R.Places.of(y), Sp.Lim.none{}, W.Funs(y), M.Major.fun(y), Rr.Regs(y), Rr.Shown(), Roots(), 1n):
-  (fine, (Sw.in.onto(W.Funs(y), Nil{}, {==}), ((Cr.few.of(Sp.Lim.none{}, 1n, {==}), (Unit{}, Nm.lit.le(1, Sp.Ask.most(), {==}))), (({==}, ({==}, {==})), ({==}, (Unit{}, (Unit{}, ({==}, Unit{}))))))))
+  (fine, (Sw.in.onto(W.Funs(y), Nil{}, {==}), ((Cr.few.of(Sp.Lim.none{}, 1n, {==}), (Unit{}, Nm.lit.le(1, Sp.Ask.most(), {==}))), (({==}, ({==}, {==})), ({==}, ((Unit{}, {==}), (Unit{}, ({==}, Unit{}))))))))
 
 def mul.more(k: Nat, +p: Nat, +w: Nat) -> Sp.Le(Nat.mul(p, w), Nat.mul(Nat.add(k, p), w)):
   match k:

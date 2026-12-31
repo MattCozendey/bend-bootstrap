@@ -29,3 +29,11 @@ STATE (written by the track lanesflow)
  lanes_quiet_only.bend: Quiet.only: a helper in a frame without a call beside is wrong or stuck only when the owner is, with any value that comes.
  lanes_names.bend: Prog.once and Home.once (a block that stands in a program that is_ok, or in a home, is the one that Flow finds), Flag.finds (so the flag 1 is of the block that runs),
    Hoist.names (the hoist keeps the names of a home), Frame.fun (the function of the block of a frame is Block.fun, never Fun.fast).
+ PART E of Lane.law DONE: lanes_jump_tasks.bend (Jump.law, Stop.law, Back.law, Check.law: 14 kinds of jump), lanes_jump_proof.bend 2376 of 2376, premises on a program in lanes_jump_shown.bend 2409 of 2409.
+   Right is V.Right of lanes_live.bend (lanesmajor proves it from Live). Each task keeps Task.real (lanes_offer_real.bend): its own offer is one of the program, and each frame that waits in it waits in a
+   state where a block ends. lanes_jump_held.bend: a jump keeps this. The kinds alone and again ask N.Makes: the state in which the call beside makes its call, which waits gives.
+ BLOCK.LAW FOR A LANE DONE (text in lanes_block.bend): lane_law.bend, 10772 of 10772, made by handover/inside/lane_law.py from lane_law.tmpl. Its parts: lane_start and lane_enter (the start and the collector),
+   lane/ and Compiler/Select/proofs/own (the body, made by handover/inside/own.py; Own.lane of own_heap.bend is the heap of a lane), lane_here (the lane as such a heap, and back), lane_next (the next call has its function), lane_tight.
+   The law asks only that each block has a name of its own (Nm.Fix.fine of lane_named.bend), so it holds for a program with the new blocks of a hoisted frame. The copies in own/ and lane/ ask only for the layout (Fix.fine there).
+ OPEN: 2. The watched pointers are the same cells in the chain of the next call. 3. The premises of the law on a real lane.
+   4. any/ in place, with the law `block` as Own.all, by the same script. 5. The whole book.

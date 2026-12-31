@@ -161,19 +161,19 @@ def times2.sub(k: Nat, +a: Nat, +b: Nat, +h: {Nat.is_le(b, a) == True{} : Bool})
 # 1. Op.plus
 # ----------
 
-def o.plus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.plus(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
-  +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh),
+  +iry: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh),
   +ef: {Nt.Wd.fit(Nt.Wd.adr{Nat.add(m, a)}) == Some{Nt.Wd.adr{Nat.add(m, a)}} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.adr{Nat.add(m, a)}):
-  +ha = Ob.adr.fits.of(Re.Nums{ps, ls}, a, xl, xh, irx)
-  +hm = Ob.num.fits.of(Re.Nums{ps, ls}, m, yl, yh, iry)
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, Nt.Wd.adr{Nat.add(m, a)}):
+  +ha = Ob.adr.fits.of(Re.Nums{ps, ls, ms}, a, xl, xh, irx)
+  +hm = Ob.num.fits.of(Re.Nums{ps, ls, ms}, m, yl, yh, iry)
   +hma = Lm.fits(Nat.add(m, a), K.p2.fst({Nt.Nat.fits(Nat.add(m, a)) == True{} : Bool}, {Nt.Wd.adr{Nat.add(m, a)} == Nt.Wd.adr{Nat.add(m, a)} : Nt.Wd},
     Fit.ok(Nt.Nat.fits(Nat.add(m, a)), Nt.Wd.adr{Nat.add(m, a)}, Nt.Wd.adr{Nat.add(m, a)}, ef)))
-  +exl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +exh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +eyl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh, iry)
+  +exl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +exh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +eyl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh, iry)
   +al = U32.shln(U.U(a), 3n)
   +ah = U32.shrn(U.U(a), Nu.n29())
   +ml = U32.shln(U.U(m), 3n)
@@ -200,7 +200,7 @@ def o.plus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +
        Equal.sym(U32, H.plus(ah, mh, H.carry(al, ml)), U32.add(U32.add(ah, mh), Me.Bit(H.carry(al, ml))), plus.bit(ah, mh, H.carry(al, ml))), ehi))
   +elo2 : {U32.add(al, O.Left(U.U(m), 3n)) == rl : U32} =
     (%Equal.sym(U32, O.Left(U.U(m), 3n), ml, Ob.left.shln(3n, U.U(m))) : {U32.add(al, _) == rl : U32}; elo)
-  +ris : Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{Nat.add(m, a)}, rl, rh) = ((ef, Unit{}), ({==}, {==}))
+  +ris : Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{Nat.add(m, a)}, rl, rh) = ((ef, Unit{}), ({==}, {==}))
   turn : Ob.OpTurn(Ma.Op.plus{}, xl, xh, yl, yh, rl, rh) =
     (%Equal.sym(U32, xl, al, exl) : Ob.OpTurn(Ma.Op.plus{}, _, xh, yl, yh, rl, rh);
      %Equal.sym(U32, xh, ah, exh) : Ob.OpTurn(Ma.Op.plus{}, al, _, yl, yh, rl, rh);
@@ -215,21 +215,21 @@ def o.plus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +
 # 2. Op.minus
 # -----------
 
-def o.minus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.minus(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
-  +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh),
+  +iry: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh),
   +ec: {Nt.Op.fit(Nat.is_le(m, a), Nt.Wd.adr{Nat.sub(a, m)}) == Some{r} : Maybe<&2, Nt.Wd>},
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r):
-  +ha = Ob.adr.fits.of(Re.Nums{ps, ls}, a, xl, xh, irx)
-  +hm = Ob.num.fits.of(Re.Nums{ps, ls}, m, yl, yh, iry)
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r):
+  +ha = Ob.adr.fits.of(Re.Nums{ps, ls, ms}, a, xl, xh, irx)
+  +hm = Ob.num.fits.of(Re.Nums{ps, ls, ms}, m, yl, yh, iry)
   +hle = K.p2.fst({Nat.is_le(m, a) == True{} : Bool}, {Nt.Wd.adr{Nat.sub(a, m)} == r : Nt.Wd}, Fit.ok(Nat.is_le(m, a), Nt.Wd.adr{Nat.sub(a, m)}, r, ec))
   +er = K.p2.snd({Nat.is_le(m, a) == True{} : Bool}, {Nt.Wd.adr{Nat.sub(a, m)} == r : Nt.Wd}, Fit.ok(Nat.is_le(m, a), Nt.Wd.adr{Nat.sub(a, m)}, r, ec))
   +hd = N.fits.le(Nu.n32(), Nat.sub(a, m), a, K.sub.le(a, m), ha)
-  +exl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +exh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +eyl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh, iry)
+  +exl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +exh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +eyl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh, iry)
   +al = U32.shln(U.U(a), 3n)
   +ah = U32.shrn(U.U(a), Nu.n29())
   +ml = U32.shln(U.U(m), 3n)
@@ -256,8 +256,8 @@ def o.minus(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, 
        Equal.sym(U32, H.minus(ah, mh, U32.is_ge(al, ml)), U32.sub(U32.sub(ah, mh), Me.Bit(Bool.not(U32.is_ge(al, ml)))), minus.sub(ah, mh, U32.is_ge(al, ml))), ehi))
   +elo2 : {U32.sub(al, O.Left(U.U(m), 3n)) == rl : U32} =
     (%Equal.sym(U32, O.Left(U.U(m), 3n), ml, Ob.left.shln(3n, U.U(m))) : {U32.sub(al, _) == rl : U32}; elo)
-  +ris : Re.Is(Re.Nums{ps, ls}, r, rl, rh) =
-    (%er : Re.Is(Re.Nums{ps, ls}, _, rl, rh);
+  +ris : Re.Is(Re.Nums{ps, ls, ms}, r, rl, rh) =
+    (%er : Re.Is(Re.Nums{ps, ls, ms}, _, rl, rh);
      (((%Equal.sym(Nt.Wd, Nt.Wd.adr{Nat.sub(a, m)}, r, er) : {Nt.Wd.fit(_) == Some{_} : Maybe<&2, Nt.Wd>}; ef), Unit{}), ({==}, {==})))
   turn : Ob.OpTurn(Ma.Op.minus{}, xl, xh, yl, yh, rl, rh) =
     (%Equal.sym(U32, xl, al, exl) : Ob.OpTurn(Ma.Op.minus{}, _, xh, yl, yh, rl, rh);
@@ -379,29 +379,29 @@ def mask3.add(i: Nat, +a: Nat, hlt: {Nat.is_lt(i, 8n) == True{} : Bool}) ->
     case 8n++p:
       Ob.lt.zero(p, {Word.and(Nu.n64(), N.from(Nu.n64(), Nat.add(Q.times2(3n, a), 8n+p)), H.W64(4294967295, 4294967288)) == N.from(Nu.n64(), Q.times2(3n, a)) : Word(Nu.n64())}, hlt)
 
-def o.at.of(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.at.of(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
-  +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh),
+  +iry: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh),
   +er0: {Nt.Place.adr(Nt.Place.of(m, a)) == r : Nt.Wd},
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>},
   sp: Sigma<&2, &2, Nat, a1 => Sigma<&2, &2, Nat, i =>
     K.P2({Nt.Place.of(m, a) == Nt.Place{a1, i} : Nt.Place},
          K.P2({Nat.add(Q.times2(3n, a), m) == Nat.add(Q.times2(3n, a1), i) : Nat}, {Nat.is_lt(i, 8n) == True{} : Bool}))>>) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r):
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r):
   (+a1, (+i, (ep, (esum, hlt)))) = sp
   +er : {Nt.Wd.adr{a1} == r : Nt.Wd} =
     Equal.trans(Nt.Wd, Nt.Wd.adr{a1}, Nt.Place.adr(Nt.Place.of(m, a)), r,
       Equal.cong(Nt.Place, Nt.Wd, p => Nt.Place.adr(p), Nt.Place{a1, i}, Nt.Place.of(m, a), Equal.sym(Nt.Place, Nt.Place.of(m, a), Nt.Place{a1, i}, ep)), er0)
   +ef1 : {Nt.Wd.fit(Nt.Wd.adr{a1}) == Some{Nt.Wd.adr{a1}} : Maybe<&2, Nt.Wd>} =
     (%Equal.sym(Nt.Wd, Nt.Wd.adr{a1}, r, er) : {Nt.Wd.fit(_) == Some{_} : Maybe<&2, Nt.Wd>}; ef)
-  +ha = Ob.adr.fits.of(Re.Nums{ps, ls}, a, xl, xh, irx)
-  +hm = Ob.num.fits.of(Re.Nums{ps, ls}, m, yl, yh, iry)
+  +ha = Ob.adr.fits.of(Re.Nums{ps, ls, ms}, a, xl, xh, irx)
+  +hm = Ob.num.fits.of(Re.Nums{ps, ls, ms}, m, yl, yh, iry)
   +ha1 = Lm.fits(a1, K.p2.fst({Nt.Nat.fits(a1) == True{} : Bool}, {Nt.Wd.adr{a1} == Nt.Wd.adr{a1} : Nt.Wd},
     Fit.ok(Nt.Nat.fits(a1), Nt.Wd.adr{a1}, Nt.Wd.adr{a1}, ef1)))
-  +exl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +exh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +eyl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh, iry)
+  +exl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +exh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +eyl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh, iry)
   +al = U32.shln(U.U(a), 3n)
   +ah = U32.shrn(U.U(a), Nu.n29())
   +rl = U32.shln(U.U(a1), 3n)
@@ -430,8 +430,8 @@ def o.at.of(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, 
      %H.u32.add.zero(ah) : {U32.add(_, Me.Bit(H.carry(al, U.U(m)))) == rh : U32};
      Equal.trans(U32, U32.add(U32.add(ah, 0), Me.Bit(H.carry(al, U.U(m)))), H.plus(ah, 0, H.carry(al, U.U(m))), rh,
        Equal.sym(U32, H.plus(ah, 0, H.carry(al, U.U(m))), U32.add(U32.add(ah, 0), Me.Bit(H.carry(al, U.U(m)))), plus.bit(ah, 0, H.carry(al, U.U(m)))), ehi))
-  +ris : Re.Is(Re.Nums{ps, ls}, r, rl, rh) =
-    (%er : Re.Is(Re.Nums{ps, ls}, _, rl, rh); ((ef1, Unit{}), ({==}, {==})))
+  +ris : Re.Is(Re.Nums{ps, ls, ms}, r, rl, rh) =
+    (%er : Re.Is(Re.Nums{ps, ls, ms}, _, rl, rh); ((ef1, Unit{}), ({==}, {==})))
   turn : Ob.OpTurn(Ma.Op.at{}, xl, xh, yl, yh, rl, rh) =
     (%Equal.sym(U32, xl, al, exl) : Ob.OpTurn(Ma.Op.at{}, _, xh, yl, yh, rl, rh);
      %Equal.sym(U32, xh, ah, exh) : Ob.OpTurn(Ma.Op.at{}, al, _, yl, yh, rl, rh);
@@ -442,14 +442,14 @@ def o.at.of(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, 
        ({==}, {==}), +mb => R.at(al, ah, U.U(m), yh, mb)))
   (Ob.Src.x{}, (Ob.Src.y{}, (rl, (rh, (({==}, ({==}, ris)), turn)))))
 
-def o.at(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.at(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
-  +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh),
+  +iry: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh),
   +er0: {Nt.Place.adr(Nt.Place.of(m, a)) == r : Nt.Wd},
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r):
-  o.at.of(ps, ls, rx, ry, xl, xh, yl, yh, a, m, r, irx, iry, er0, ef, place.spec(m, a))
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r):
+  o.at.of(ps, ls, ms, rx, ry, xl, xh, yl, yh, a, m, r, irx, iry, er0, ef, place.spec(m, a))
 
 # 64-bit shift right by 3 bits (shared by Op.span and Op.words)
 # -------------------------------------------------------------
@@ -515,22 +515,22 @@ def halved.times2_3(+d: Nat) -> {Q.halved(3n, Q.times2(3n, d)) == d : Nat}:
   %Equal.sym(Nat, Q.half(Nat.double(Nat.double(d))), Nat.double(d), Q.bit.half(False{}, Nat.double(d))) : {Q.half(_) == d : Nat}
   Q.bit.half(False{}, d)
 
-def o.span(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.span(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +b: Nat, +r: Nt.Wd,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
-  +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{b}, yl, yh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh),
+  +iry: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{b}, yl, yh),
   +ec: {Nt.Op.fit(Nat.is_le(b, a), Nt.Wd.num{Nat.sub(a, b)}) == Some{r} : Maybe<&2, Nt.Wd>},
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.span{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r):
-  +ha = Ob.adr.fits.of(Re.Nums{ps, ls}, a, xl, xh, irx)
-  +hb = Ob.adr.fits.of(Re.Nums{ps, ls}, b, yl, yh, iry)
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.span{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r):
+  +ha = Ob.adr.fits.of(Re.Nums{ps, ls, ms}, a, xl, xh, irx)
+  +hb = Ob.adr.fits.of(Re.Nums{ps, ls, ms}, b, yl, yh, iry)
   +hle = K.p2.fst({Nat.is_le(b, a) == True{} : Bool}, {Nt.Wd.num{Nat.sub(a, b)} == r : Nt.Wd}, Fit.ok(Nat.is_le(b, a), Nt.Wd.num{Nat.sub(a, b)}, r, ec))
   +er = K.p2.snd({Nat.is_le(b, a) == True{} : Bool}, {Nt.Wd.num{Nat.sub(a, b)} == r : Nt.Wd}, Fit.ok(Nat.is_le(b, a), Nt.Wd.num{Nat.sub(a, b)}, r, ec))
   +hd = N.fits.le(Nu.n32(), Nat.sub(a, b), a, K.sub.le(a, b), ha)
-  +exl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +exh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +eyl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.adr{b}, yl, yh, iry)
-  +eyh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.adr{b}, yl, yh, iry)
+  +exl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +exh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +eyl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.adr{b}, yl, yh, iry)
+  +eyh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.adr{b}, yl, yh, iry)
   +al = U32.shln(U.U(a), 3n)
   +ah = U32.shrn(U.U(a), Nu.n29())
   +bl = U32.shln(U.U(b), 3n)
@@ -563,8 +563,8 @@ def o.span(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +
   +elo = K.p2.snd({O.Right(dh, 3n) == 0 : U32}, {U32.or(O.Right(dl, 3n), O.Left(dh, Nu.n29())) == U.U(Nat.sub(a, b)) : U32},
     H.inj(O.Right(dh, 3n), U32.or(O.Right(dl, 3n), O.Left(dh, Nu.n29())), 0, U.U(Nat.sub(a, b)), eshr))
   +rl = U.U(Nat.sub(a, b))
-  +ris : Re.Is(Re.Nums{ps, ls}, r, rl, 0) =
-    (%er : Re.Is(Re.Nums{ps, ls}, _, rl, 0);
+  +ris : Re.Is(Re.Nums{ps, ls, ms}, r, rl, 0) =
+    (%er : Re.Is(Re.Nums{ps, ls, ms}, _, rl, 0);
      (((%Equal.sym(Nt.Wd, Nt.Wd.num{Nat.sub(a, b)}, r, er) : {Nt.Wd.fit(_) == Some{_} : Maybe<&2, Nt.Wd>}; ef), Unit{}), ({==}, {==})))
   turn : Ob.OpTurn(Ma.Op.span{}, xl, xh, yl, yh, rl, 0) =
     (%Equal.sym(U32, xl, al, exl) : Ob.OpTurn(Ma.Op.span{}, _, xh, yl, yh, rl, 0);
@@ -635,14 +635,14 @@ def plus0.bit(c: Bool) -> {H.plus(0, 0, c) == Me.Bit(c) : U32}:
     case True{}:
       {==}
 
-def o.words(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.words(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{a}, xl, xh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{a}, xl, xh),
   +ef: {Nt.Wd.fit(Nt.Wd.num{Nt.Byte.words(a)}) == Some{Nt.Wd.num{Nt.Byte.words(a)}} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.words{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{Nt.Byte.words(a)}):
-  +ha = Ob.num.fits.of(Re.Nums{ps, ls}, a, xl, xh, irx)
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.words{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{Nt.Byte.words(a)}):
+  +ha = Ob.num.fits.of(Re.Nums{ps, ls, ms}, a, xl, xh, irx)
   +hw = N.fits.le(Nu.n32(), Nt.Byte.words(a), a, byte.words.le(a), ha)
-  +exl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.num{a}, xl, xh, irx)
+  +exl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.num{a}, xl, xh, irx)
   +bh = Me.Bit(U32.is_lt(U32.add(U.U(a), 7), 7))
   +bl = U32.add(U.U(a), 7)
   +ebh : {bh == H.plus(0, 0, H.carry(U.U(a), 7)) : U32} =
@@ -662,7 +662,7 @@ def o.words(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, 
   +elo = K.p2.snd({O.Right(bh, 3n) == 0 : U32}, {U32.or(O.Right(bl, 3n), O.Left(bh, Nu.n29())) == U.U(Nt.Byte.words(a)) : U32},
     H.inj(O.Right(bh, 3n), U32.or(O.Right(bl, 3n), O.Left(bh, Nu.n29())), 0, U.U(Nt.Byte.words(a)), eshr))
   +rl = U.U(Nt.Byte.words(a))
-  +ris : Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{Nt.Byte.words(a)}, rl, 0) = ((ef, Unit{}), ({==}, {==}))
+  +ris : Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{Nt.Byte.words(a)}, rl, 0) = ((ef, Unit{}), ({==}, {==}))
   turn : @+al: U32 -> @+ah: U32 -> Ob.OpTurn(Ma.Op.words{}, xl, xh, al, ah, rl, 0) =
     +al => +ah =>
       (%Equal.sym(U32, xl, U.U(a), exl) : Ob.OpTurn(Ma.Op.words{}, _, xh, al, ah, rl, 0);
@@ -1039,22 +1039,22 @@ def left7.from25(+m: Nat, +h25: {N.fits(Nu.n25(), m) == True{} : Bool}) ->
 # 6. Op.left
 # ----------
 
-def o.left(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.left(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +s: Nat, +k: Nat, +u: Bool,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh),
   +ef: {Nt.Wd.fit(Nt.Wd.arr{a, s, k, False{}}) == Some{Nt.Wd.arr{a, s, k, False{}}} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.left{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.arr{a, s, k, False{}}):
-  +hk1 = arr.fits.k(Re.Nums{ps, ls}, a, s, 1n+k, u, xl, xh, irx)
-  +hat1 = arr.fits.at(Re.Nums{ps, ls}, a, s, 1n+k, u, xl, xh, irx)
-  +hlt1 = arr.fits.lt(Re.Nums{ps, ls}, a, s, 1n+k, u, xl, xh, irx)
-  +hfit1 = arr.fits.n(Re.Nums{ps, ls}, a, s, 1n+k, u, xl, xh, irx)
-  +exl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh, irx)
-  +exh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh, irx)
-  +ris0 : Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k, False{}}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s, k))), 16)) =
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.left{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, Nt.Wd.arr{a, s, k, False{}}):
+  +hk1 = arr.fits.k(Re.Nums{ps, ls, ms}, a, s, 1n+k, u, xl, xh, irx)
+  +hat1 = arr.fits.at(Re.Nums{ps, ls, ms}, a, s, 1n+k, u, xl, xh, irx)
+  +hlt1 = arr.fits.lt(Re.Nums{ps, ls, ms}, a, s, 1n+k, u, xl, xh, irx)
+  +hfit1 = arr.fits.n(Re.Nums{ps, ls, ms}, a, s, 1n+k, u, xl, xh, irx)
+  +exl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh, irx)
+  +exh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh, irx)
+  +ris0 : Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, k, False{}}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s, k))), 16)) =
     ((ef, Unit{}), ({==}, {==}))
-  +hk0 = arr.fits.k(Re.Nums{ps, ls}, a, s, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s, k))), 16), ris0)
-  +hlt0 = arr.fits.lt(Re.Nums{ps, ls}, a, s, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s, k))), 16), ris0)
-  +hfit0 = arr.fits.n(Re.Nums{ps, ls}, a, s, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s, k))), 16), ris0)
+  +hk0 = arr.fits.k(Re.Nums{ps, ls, ms}, a, s, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s, k))), 16), ris0)
+  +hlt0 = arr.fits.lt(Re.Nums{ps, ls, ms}, a, s, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s, k))), 16), ris0)
+  +hfit0 = arr.fits.n(Re.Nums{ps, ls, ms}, a, s, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s, k))), 16), ris0)
   +h24_1 = u32.lt24.fits(Nt.Flat.code(s, 1n+k), hfit1, hlt1)
   +h24_0 = u32.lt24.fits(Nt.Flat.code(s, k), hfit0, hlt0)
   +hsz24 = flat.size.fits24(k, hk0)
@@ -1123,23 +1123,23 @@ def o.left(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +
 # 7. Op.right
 # -----------
 
-def o.right(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.right(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +s: Nat, +k: Nat, +u: Bool,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh),
   +ef: {Nt.Wd.fit(Nt.Wd.arr{a, Nat.add(Nt.Flat.size(k), s), k, False{}}) == Some{Nt.Wd.arr{a, Nat.add(Nt.Flat.size(k), s), k, False{}}} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.right{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.arr{a, Nat.add(Nt.Flat.size(k), s), k, False{}}):
-  +hk1 = arr.fits.k(Re.Nums{ps, ls}, a, s, 1n+k, u, xl, xh, irx)
-  +hat1 = arr.fits.at(Re.Nums{ps, ls}, a, s, 1n+k, u, xl, xh, irx)
-  +hlt1 = arr.fits.lt(Re.Nums{ps, ls}, a, s, 1n+k, u, xl, xh, irx)
-  +hfit1 = arr.fits.n(Re.Nums{ps, ls}, a, s, 1n+k, u, xl, xh, irx)
-  +exl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh, irx)
-  +exh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh, irx)
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.right{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, Nt.Wd.arr{a, Nat.add(Nt.Flat.size(k), s), k, False{}}):
+  +hk1 = arr.fits.k(Re.Nums{ps, ls, ms}, a, s, 1n+k, u, xl, xh, irx)
+  +hat1 = arr.fits.at(Re.Nums{ps, ls, ms}, a, s, 1n+k, u, xl, xh, irx)
+  +hlt1 = arr.fits.lt(Re.Nums{ps, ls, ms}, a, s, 1n+k, u, xl, xh, irx)
+  +hfit1 = arr.fits.n(Re.Nums{ps, ls, ms}, a, s, 1n+k, u, xl, xh, irx)
+  +exl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh, irx)
+  +exh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, 1n+k, u}, xl, xh, irx)
   +s2 = Nat.add(Nt.Flat.size(k), s)
-  +ris0 : Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s2, k, False{}}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s2, k))), 16)) =
+  +ris0 : Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s2, k, False{}}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s2, k))), 16)) =
     ((ef, Unit{}), ({==}, {==}))
-  +hk0 = arr.fits.k(Re.Nums{ps, ls}, a, s2, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s2, k))), 16), ris0)
-  +hlt0 = arr.fits.lt(Re.Nums{ps, ls}, a, s2, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s2, k))), 16), ris0)
-  +hfit0 = arr.fits.n(Re.Nums{ps, ls}, a, s2, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s2, k))), 16), ris0)
+  +hk0 = arr.fits.k(Re.Nums{ps, ls, ms}, a, s2, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s2, k))), 16), ris0)
+  +hlt0 = arr.fits.lt(Re.Nums{ps, ls, ms}, a, s2, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s2, k))), 16), ris0)
+  +hfit0 = arr.fits.n(Re.Nums{ps, ls, ms}, a, s2, k, False{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(s2, k))), 16), ris0)
   +h24_1 = u32.lt24.fits(Nt.Flat.code(s, 1n+k), hfit1, hlt1)
   +h24_0 = u32.lt24.fits(Nt.Flat.code(s2, k), hfit0, hlt0)
   +hsz24 = flat.size.fits24(k, hk0)
@@ -1208,16 +1208,16 @@ def o.right(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, 
 # 8. Op.from
 # ----------
 
-def o.from(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.from(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +s: Nat, +k: Nat, +u: Bool,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k, u}, xl, xh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, k, u}, xl, xh),
   +ef: {Nt.Wd.fit(Nt.Wd.num{s}) == Some{Nt.Wd.num{s}} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.from{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{s}):
-  +hk = arr.fits.k(Re.Nums{ps, ls}, a, s, k, u, xl, xh, irx)
-  +hat = arr.fits.at(Re.Nums{ps, ls}, a, s, k, u, xl, xh, irx)
-  +hlt = arr.fits.lt(Re.Nums{ps, ls}, a, s, k, u, xl, xh, irx)
-  +hfit = arr.fits.n(Re.Nums{ps, ls}, a, s, k, u, xl, xh, irx)
-  +exh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k, u}, xl, xh, irx)
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.from{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{s}):
+  +hk = arr.fits.k(Re.Nums{ps, ls, ms}, a, s, k, u, xl, xh, irx)
+  +hat = arr.fits.at(Re.Nums{ps, ls, ms}, a, s, k, u, xl, xh, irx)
+  +hlt = arr.fits.lt(Re.Nums{ps, ls, ms}, a, s, k, u, xl, xh, irx)
+  +hfit = arr.fits.n(Re.Nums{ps, ls, ms}, a, s, k, u, xl, xh, irx)
+  +exh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, k, u}, xl, xh, irx)
   +c = U.U(Nt.Flat.code(s, k))
   +xhi = Wo.High(U32.or(16777216, c), Bool.pick(U32, u, 80, 16))
   +ec : {U32.and(O.Right(xhi, 7n), 16777215) == c : U32} = arr.code.eq(s, k, u, hlt)
@@ -1230,7 +1230,7 @@ def o.from(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +
      %Equal.sym(U32, O.Right(U.U(Nat.double(s)), 1n), U32.shr(U.U(Nat.double(s))), Ob.right.shrn(1n, U.U(Nat.double(s)))) : {_ == U.U(s) : U32};
      Equal.trans(U32, U32.shr(U.U(Nat.double(s))), U.U(Q.half(Nat.double(s))), U.U(s),
        U321.shr.half(Nat.double(s), h2s), Equal.cong(Nat, U32, m => U.U(m), Q.half(Nat.double(s)), s, Q.bit.half(False{}, s))))
-  +ris : Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{s}, U.U(s), 0) = ((ef, Unit{}), ({==}, {==}))
+  +ris : Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{s}, U.U(s), 0) = ((ef, Unit{}), ({==}, {==}))
   turn : @+al: U32 -> @+ah: U32 -> Ob.OpTurn(Ma.Op.from{}, xl, xh, al, ah, U.U(s), 0) =
     +al => +ah =>
       (%Equal.sym(U32, xh, xhi, exh) : Ob.OpTurn(Ma.Op.from{}, xl, _, al, ah, U.U(s), 0);
@@ -1253,14 +1253,14 @@ def u32.bits.eq(u: U32) -> {U32{H.bits(u)} == u : U32}:
     case U32{_}:
       {==}
 
-def o.count(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.count(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +s: Nat, +k: Nat, +u: Bool,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k, u}, xl, xh)) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.count{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Number.wd(Nt.Number.u32{U.U(Nt.Flat.size(k))})):
-  +hk = arr.fits.k(Re.Nums{ps, ls}, a, s, k, u, xl, xh, irx)
-  +hat = arr.fits.at(Re.Nums{ps, ls}, a, s, k, u, xl, xh, irx)
-  +hlt = arr.fits.lt(Re.Nums{ps, ls}, a, s, k, u, xl, xh, irx)
-  +exh = Re.whole.hi(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k, u}, xl, xh, irx)
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, k, u}, xl, xh)) ->
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.count{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, Nt.Number.wd(Nt.Number.u32{U.U(Nt.Flat.size(k))})):
+  +hk = arr.fits.k(Re.Nums{ps, ls, ms}, a, s, k, u, xl, xh, irx)
+  +hat = arr.fits.at(Re.Nums{ps, ls, ms}, a, s, k, u, xl, xh, irx)
+  +hlt = arr.fits.lt(Re.Nums{ps, ls, ms}, a, s, k, u, xl, xh, irx)
+  +exh = Re.whole.hi(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, s, k, u}, xl, xh, irx)
   +c = U.U(Nt.Flat.code(s, k))
   +xhi = Wo.High(U32.or(16777216, c), Bool.pick(U32, u, 80, 16))
   +ec : {U32.and(O.Right(xhi, 7n), 16777215) == c : U32} = arr.code.eq(s, k, u, hlt)
@@ -1269,8 +1269,8 @@ def o.count(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, 
   +rh = Wo.High(Wo.Kind.u32(), 16)
   +erl : {U32.and(U32.and(O.Right(xhi, 7n), 16777215), U32.sub(0, U32.and(O.Right(xhi, 7n), 16777215))) == rl : U32} =
     (%Equal.sym(U32, U32.and(O.Right(xhi, 7n), 16777215), c, ec) : {U32.and(_, U32.sub(0, _)) == rl : U32}; elb)
-  +ris : Re.Is(Re.Nums{ps, ls}, Nt.Number.wd(Nt.Number.u32{rl}), rl, rh) =
-    (%Equal.sym(Nt.Wd, Nt.Number.wd(Nt.Number.u32{rl}), Nt.Wd.u32{H.bits(rl)}, u32.wd.eq(rl)) : Re.Is(Re.Nums{ps, ls}, _, rl, rh);
+  +ris : Re.Is(Re.Nums{ps, ls, ms}, Nt.Number.wd(Nt.Number.u32{rl}), rl, rh) =
+    (%Equal.sym(Nt.Wd, Nt.Number.wd(Nt.Number.u32{rl}), Nt.Wd.u32{H.bits(rl)}, u32.wd.eq(rl)) : Re.Is(Re.Nums{ps, ls, ms}, _, rl, rh);
      (({==}, Unit{}), (Equal.sym(U32, U32{H.bits(rl)}, rl, u32.bits.eq(rl)), {==})))
   turn : @+al: U32 -> @+ah: U32 -> Ob.OpTurn(Ma.Op.count{}, xl, xh, al, ah, rl, rh) =
     +al => +ah =>
@@ -1337,21 +1337,21 @@ def u32.or.comm(a: U32, b: U32) -> {U32.or(a, b) == U32.or(b, a) : U32}:
     case U32{+wa} U32{+wb}:
       Equal.cong(Word(Nu.n32()), U32, v => U32{v}, Word.or(Nu.n32(), wa, wb), Word.or(Nu.n32(), wb, wa), word.or.comm(Nu.n32(), wa, wb))
 
-def o.arr.of(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.arr.of(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
-  +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh),
+  +iry: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh),
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>},
   sp: Sigma<&2, &2, Nat, k => K.P2({Nt.Flat.log(Nu.n24(), m) == Some{k} : Maybe<&2, Nat>}, {Nt.Wd.arr{a, 0n, k, True{}} == r : Nt.Wd})>) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r):
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r):
   (+k, (elog, +er)) = sp
   +ef1 : {Nt.Wd.fit(Nt.Wd.arr{a, 0n, k, True{}}) == Some{Nt.Wd.arr{a, 0n, k, True{}}} : Maybe<&2, Nt.Wd>} =
     (%Equal.sym(Nt.Wd, Nt.Wd.arr{a, 0n, k, True{}}, r, er) : {Nt.Wd.fit(_) == Some{_} : Maybe<&2, Nt.Wd>}; ef)
-  +ris0 : Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, 0n, k, True{}}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(0n, k))), 80)) =
+  +ris0 : Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.arr{a, 0n, k, True{}}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(0n, k))), 80)) =
     ((ef1, Unit{}), ({==}, {==}))
-  +hlt = arr.fits.lt(Re.Nums{ps, ls}, a, 0n, k, True{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(0n, k))), 80), ris0)
-  +exl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh, irx)
-  +eyl = Re.whole.lo(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh, iry)
+  +hlt = arr.fits.lt(Re.Nums{ps, ls, ms}, a, 0n, k, True{}, Cd.Low8(a), Wo.High(U32.or(16777216, U.U(Nt.Flat.code(0n, k))), 80), ris0)
+  +exl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh, irx)
+  +eyl = Re.whole.lo(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh, iry)
   +em : {m == Nt.Flat.code(0n, k) : Nat} =
     Equal.trans(Nat, m, Nt.Flat.size(k), Nt.Flat.code(0n, k), flat.log.eq(Nu.n24(), m, k, elog), Equal.sym(Nat, Nat.add(Nt.Flat.size(k), 0n), Nt.Flat.size(k), K.add.zero(Nt.Flat.size(k))))
   +c = U.U(Nt.Flat.code(0n, k))
@@ -1360,8 +1360,8 @@ def o.arr.of(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32,
     (%Equal.sym(Nat, m, Nt.Flat.code(0n, k), em) : {U32.add(O.Left(U32.or(U.U(_), 16777216), 7n), 80) == rhi : U32};
      %Equal.sym(U32, U32.or(c, 16777216), U32.or(16777216, c), u32.or.comm(c, 16777216)) : {U32.add(O.Left(_, 7n), 80) == rhi : U32};
      Ob.high.add_flags(U32.or(16777216, c), 80, Wp.arr.kind.fits25(c, hlt), {==}))
-  +ris : Re.Is(Re.Nums{ps, ls}, r, Cd.Low8(a), rhi) =
-    (%er : Re.Is(Re.Nums{ps, ls}, _, Cd.Low8(a), rhi); ris0)
+  +ris : Re.Is(Re.Nums{ps, ls, ms}, r, Cd.Low8(a), rhi) =
+    (%er : Re.Is(Re.Nums{ps, ls, ms}, _, Cd.Low8(a), rhi); ris0)
   turn : Ob.OpTurn(Ma.Op.arr{}, xl, xh, yl, yh, Cd.Low8(a), rhi) =
     (%Equal.sym(U32, xl, Cd.Low8(a), exl) : Ob.OpTurn(Ma.Op.arr{}, _, xh, yl, yh, Cd.Low8(a), rhi);
      %Equal.sym(U32, yl, U.U(m), eyl) : Ob.OpTurn(Ma.Op.arr{}, Cd.Low8(a), xh, _, yh, Cd.Low8(a), rhi);
@@ -1370,12 +1370,12 @@ def o.arr.of(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32,
        ({==}, {==}), +mb => R.arr(Cd.Low8(a), xh, U.U(m), yh, mb)))
   (Ob.Src.x{}, (Ob.Src.y{}, (Cd.Low8(a), (rhi, (({==}, ({==}, ris)), turn)))))
 
-def o.arr(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+def o.arr(+ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +a: Nat, +m: Nat, +r: Nt.Wd,
-  +irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, xl, xh),
-  +iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.num{m}, yl, yh),
+  +irx: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.adr{a}, xl, xh),
+  +iry: Re.Is(Re.Nums{ps, ls, ms}, Nt.Wd.num{m}, yl, yh),
   +ec: {Nt.Flat.whole(a, m) == Some{r} : Maybe<&2, Nt.Wd>},
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r):
-  o.arr.of(ps, ls, rx, ry, xl, xh, yl, yh, a, m, r, irx, iry, ef,
+  Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls, ms}, rx, ry, xl, xh, yl, yh, r):
+  o.arr.of(ps, ls, ms, rx, ry, xl, xh, yl, yh, a, m, r, irx, iry, ef,
     map.some(Nat, Nt.Wd, k => Nt.Wd.arr{a, 0n, k, True{}}, Nt.Flat.log(Nu.n24(), m), r, ec))

@@ -108,3 +108,23 @@ def wasm() -> Sp.Go.law(~Tune.layout(), ~Tune.limits(), ~(r => Sp.One(r))):
 
 def spirv() -> Sp.Go.law(~Stu.layout(), ~Stu.limits(), ~(r => Sp.One(r))):
   +src => +max => +names => +r => +run => of => +t => +us => +js => +c => cell => +qs => +h => +k => w => +n => +e => st => go(~Stu.layout(), ~Stu.limits(), src, max, names, r, run, of, t, us, js, c, cell, qs, h, k, w, n, e, st, 1n, {==})
+
+# In the text of steps.bend
+# -------------------------
+
+def cell.of(c: Sa.Stop, h: Sp.Stop.has_cell(c)) -> Gs.Cell(c):
+  match c h:
+    case Sa.Stop.none{} no:
+      no
+    case Sa.Stop.next{} _:
+      Unit{}
+    case Sa.Stop.refused{} _:
+      Unit{}
+    case Sa.Stop.at{_} _:
+      Unit{}
+
+def law.wasm() -> Sp.Go.law(~Tune.layout(), ~Tune.limits(), ~(r => Sp.One(r))):
+  +src => +max => +names => +r => +run => is_of => +t => +us => +js => +c => h => wasm()(src)(max)(names)(r)(run)(is_of)(t)(us)(js)(c)(cell.of(c, h))
+
+def law.spirv() -> Sp.Go.law(~Stu.layout(), ~Stu.limits(), ~(r => Sp.One(r))):
+  +src => +max => +names => +r => +run => is_of => +t => +us => +js => +c => h => spirv()(src)(max)(names)(r)(run)(is_of)(t)(us)(js)(c)(cell.of(c, h))

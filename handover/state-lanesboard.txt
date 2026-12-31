@@ -1,4 +1,4 @@
-Track lanesboard: who gets which offer (W3), the banks of the dispatches (W2), and parts of the code of a dispatch (W6). State of 2026-12-31. All files are in src/Targets/Spirv/Machine/proofs.
+Track lanesboard: who gets which offer (W3), and the banks of the dispatches (W2). State of 2026-12-31. All files are in src/Targets/Spirv/Machine/proofs.
 
 W3 DONE. In src/main.bend by board_case_run.bend. Whole book at 8b64fbab: our solver finds 114935 of 114935 defs.
   assign.bend         numbers only: Takes, Gives; One.lane, One.offer, Taken.given, Given.taken, not.own
@@ -15,35 +15,4 @@ W2 DONE, small books only. NOT in src/main.bend, as that is near the end of the 
   banks_end.bend      counted: the words that the first lane writes are those that T.Dispatched says of the classes; turned.own, said
   banks_case.bend     two dispatches, of 4 and then 16 lanes, on which all premises hold
 PREMISES THAT OTHERS OWE: at most 4 offers on a board, and Mode.many (both in S since bb2cca0a); that no other code writes these words in the dispatch (W7).
-W6 IN PART, small books only, each judged with 0 refused. The whole book was NOT judged with these files, and they are not in src/main.bend. Each has a NAME_text.bend with the statement, and a NAME_case.bend
-with words on which all premises hold.
-  Tools:
-  slot_view.bend      Slot is View.of and Link.is of S
-  areas, areas_eval, areas_run (go)     a code on known words of areas, with pointers into them, is a computation
-  areas_then.bend     the same up to a given piece of code (until, on, on.ask); a question with an unknown answer (go.if); a value from the slice of another lane (reads)
-  still.bend          code that sets only variables, as equations between runs
-  Laws of words:
-  takes               Work.start up to Enter
-  width, banks_steps  how many lanes; the banks lane by lane
-  owner               Owner.end
-  adopt, finish, leave (up to Show), leave_end (the OLD code)
-  owner_start         Owner.start up to Wishes: Starts when no pieces were asked for, Begins up to Pieces.answer in each mode
-  epoch               Epoch.next, Epoch.see
-  report              Report
-  Joined with the state, in src/Targets/Spirv/Build/proofs:
-  lanes_bridge        Rest.law, and the step of N.Banks.now
-  lanes_boards        Boards.law, few
-  lanes_owner         Owner.end gives N.Firsts and the turned classes
-  lanes_report        after Report the board of the lane is N.Board.now for the next dispatch
-  lanes_links         the words of the areas are links of a view (link, holds, there, misses), a word of the first lane read by any lane (told), and the sizes (halves, fine follow from Small)
-  lanes_epoch         Epoch.see said of views: in the same epoch the memory stays; in another one 17, At.echo and At.full are 0, the epoch is that of the first lane, and At.made stays. Epoch.next for the first lane
-  lanes_finish        Finish, when the task that wants the value is not left: the record has the value, and said.now gives the two N.Word.comes that N.Said.now asks for
-  lanes_leave         Leave up to Show, with room, for 0 to 7 entries before the last: the lane writes the words of N.Left.at. Two.at, Entries.at, Frames.at, Lefts.at: the entries as words
-  lanes_adopt         Adopt for 1 to 8 entries: it reads these words back, and the lane has the entries, their frames, the own work, and the value in the frame of the next call
-OPEN, waits for cfc3a0b5 of wip/stop in the base: Leave.end again, Late, Wishes, Early, Halt, Back.go, Pieces.need, .start, .make, .answer, Echo, Group.start. The new Owner.start has another last part: change Last in
-owner_start_text.bend and take it over.
-OPEN, and not blocked: owner_start is not joined with N.Mid (it needs the clause on the answer of the host), and Finish when the task was left is not put together with Adopt. The joins say the words of the
-state; that these words stand for the trees (S.Holds.shown, S.Watched.at) is not said there. lanes_report has as premises that the entries from Fc on have the records of the open offers, that a free
-lane has no task, and that its pages are below 2^11 (a piece has at most 64): the state has to give them.
-A CLAUSE THAT IS MISSING in N.Lanes.now: for a lane of an older epoch it says nothing of At.made. After Epoch.see, N.Piece.now needs that At.made is not 1 + e, or that the lane has a memory of the epoch e. It holds:
-At.made is at most 1 + the epoch of the lane.
+OPEN: the bridge from Slot to View.of and Link.is of S: this branch may not hold e9cc8574, and the new S does. Work.start as one piece, for W4. W6.

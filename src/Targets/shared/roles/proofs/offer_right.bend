@@ -90,6 +90,7 @@ import ./cut_offer.bend as Cf2
 import ./stubs.bend as Sbs
 import ./offer_asks.bend as As
 import ./offer_sent.bend as Se
+import ./kinds_left.bend as Kl
 
 
 def front.of(+y: Rt.Layout, h: Cr.Laid(y)) -> Ks.Front(Sl.Layout.role(y), Rt.Layout.start(y), U32.to_nat(Sl.Slots.count())):
@@ -162,7 +163,7 @@ def good.ok(~limits: Cfg.Limits, +q: Fs.Prog, +p: S.Bytes(), +i: S.Bytes(), +rs:
 def levels.of(~limits: Cfg.Limits, kinds: St.Kinds.law(~limits), +q: Fs.Prog, +p: S.Bytes(), +i: S.Bytes(), +rs: List<&2, S.Bytes()>, +good: St.Run.good(~limits, Ro.Run{q, p, i, rs}), +path: Pa.Path, +f: Nt.Fn, +vs: Fl.Val,
   +fork: {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, [0n]}} : Maybe<&2, Pa.Place>}) -> {Sa.Levels.are_kinds(vs) == True{} : Bool}:
   (ks, _) = kinds
-  ks(q)(p)(i)(rs)(good)(path)(f)(vs)([0n])(fork)
+  Kl.whole(path, Fs.Prog.blocks(q), i, rs, f, vs, fork, ks(q)(p)(i)(rs)(good)(path)(f)(vs)([0n])(fork))
 
 # the words of a U32 in the text of the law and here
 def words.of(+ls: T.Mem(), +ws: T.Mem(), +f: Nt.Fn, name: U32, mask: U32, +g: Nt.Fn, h: {ls == List.append(&2, Nt.Wd, ws, [Nt.Wd.hdr{2n+List.length(&2, Nt.Wd, ws), f}, Bs.Wd.u32(name), Bs.Wd.u32(mask), Nt.Wd.fun{g}]) : T.Mem()}) ->
@@ -179,7 +180,7 @@ def offer.at(~memory: Rt.Layout, ~limits: Cfg.Limits, +laid: Cr.Laid(memory), ki
   St.Main.next(names, Role(~memory, ~limits, Fs.Prog{st, ps}, src, max), Ro.Run{Fs.Prog{st, ps}, p, i, us2}, t, St.Offers.far(pl), Offer.count(Role(~memory, ~limits, Fs.Prog{st, ps}, src, max)), n,
     St.Offer.run(Ro.Run{Fs.Prog{st, ps}, p, i, us2}, Role(~memory, ~limits, Fs.Prog{st, ps}, src, max), k, n, ls, h)):
   match built t pl f at:
-    case Tuple{_, Tuple{Tuple{_, Tuple{+nf, Tuple{+us, +en}}}, Tuple{_, Tuple{_, +own}}}} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Sa.Place{+pt, +pm, +pk, +pj, +pu, +pa} Fl.Frame{+fk, +vs}
+    case Tuple{_, Tuple{Tuple{_, Tuple{+nf, Tuple{+us, Tuple{+en, _}}}}, Tuple{_, Tuple{_, +own}}}} Ro.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} Sa.Place{+pt, +pm, +pk, +pj, +pu, +pa} Fl.Frame{+fk, +vs}
         Tuple{+ws, Tuple{+name, Tuple{+mask, Tuple{+g, Tuple{+els, Tuple{Tuple{+ends, +few}, Tuple{Tuple{Tuple{+ef, +cuts}, Tuple{+eo, +held}}, +runs}}}}}}}:
       +q = {Fs.Prog{st, ps} : Fs.Prog}
       +ns = Nm.Prog.names(q)

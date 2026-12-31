@@ -43,7 +43,7 @@ def Counted() -> Sp.Lim:
 
 def Regs(+y: Rt.Layout) -> Words():
   +n = {Nt.Wd.num{0n} : Nt.Wd}
-  [n, n, n, n, Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}, n, n, n, Nt.Wd.adr{Rt.Layout.lim(y)}, n, Nt.Wd.adr{Rc.Far()}]
+  [n, n, n, n, Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}, n, n, n, Nt.Wd.adr{Rt.Layout.lim(y)}, n, Nt.Wd.adr{Rc.Far()}, Nt.Wd.adr{Rt.Layout.old(y)}]
 
 # the frame at 5 is the word that the function has, and 40 words may be kept
 def Mem() -> Words():
@@ -71,7 +71,7 @@ def place(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +max: Nat, roomy: Roomy(y, ma
   +st = Rt.Layout.start(y)
   +o = Rt.Layout.old(y)
   +so = {K.le.trans(st, 1n+st, o, L.le.up(1n, st), Rr.nursery(y, fine)) : Sp.Le(st, o)}
-  ((({==}, ({==}, {==})), ({==}, {==})), ({==}, (({==}, (K.le.trans(964n, 965n, st, {==}, pa), (L.le.eq(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), o, Wr.lim.eq(y, fine)), Rr.nursery(y, fine)))),
+  ((({==}, ({==}, {==})), ({==}, ({==}, {==}))), ({==}, (({==}, (K.le.trans(964n, 965n, st, {==}, pa), (L.le.eq(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), o, Wr.lim.eq(y, fine)), Rr.nursery(y, fine)))),
     ((Unit{}, ({==}, Unit{})), ((Inl{{==}}, Unit{}), (Inl{pa}, (Inl{K.le.trans(965n, st, o, pa, so)}, Unit{})))))))
 
 def bounds(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> Sp.Lim.bounds(y, Counted(), Hands(y)):

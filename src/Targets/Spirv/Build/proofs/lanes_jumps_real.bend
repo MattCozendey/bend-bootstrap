@@ -43,7 +43,7 @@ def Buffers(+control: List<&2, Spot>, +cells: List<&2, Spot>) -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 1, Mm.Buffer{1572864, Words(cells), Tr.Tree.none{}}), 0, Mm.Buffer{4096, Words(control), Tr.Tree.none{}})
 
 def Vars(us: Le.Sets()) -> List<&2, U32>:
-  Le.Puts(us, Sd.Zeros(87n))
+  Le.Puts(us, Sd.Zeros(Nat.add(U32.to_nat(G.Vars()), 2n)))
 
 # Say
 # ---
@@ -80,10 +80,10 @@ def Before.buffers() -> Mm.Buffers:
   Buffers(Nil{}, [Spot{2060, 500}])
 
 def before() -> Gc.And({List.length(&2, U32, Before.vars()) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(S.Vars.has(Before.vars(), Ma.Code(), J.Goto()), Gc.And(S.Vars.has(Before.vars(), Ma.XL(), 500), Gc.And(S.Vars.has(Before.vars(), Ma.XHi(), 0),
-  Gc.And(S.Vars.has(Before.vars(), Ma.YL(), 8240), Gc.And(S.Vars.has(Before.vars(), Ma.YHi(), 1536), Gc.And(S.Vars.has(Before.vars(), Ma.PD(), 0), Gc.And({Bool.and(J.Jump.is_goto(J.Goto()), U32.is_eq(0, 1920)) == False{} : Bool},
+  Gc.And(S.Vars.has(Before.vars(), Ma.YL(), 8240), Gc.And(S.Vars.has(Before.vars(), Ma.YHi(), 1536), Gc.And(S.Vars.has(Before.vars(), Ma.PD(), 0), Gc.And(S.Vars.has(Before.vars(), G.Late.var(), 0), Gc.And(S.Vars.has(Before.vars(), Ma.Left(), 0), Gc.And({Bool.and(J.Jump.is_goto(J.Goto()), U32.is_eq(0, 1920)) == False{} : Bool},
     Gc.And({Bool.and(J.Jump.is_goto(J.Goto()), U32.is_eq(J.Jump.word(J.Goto(), 500, 8240), G.Bottom.bytes())) == False{} : Bool},
-      Gc.Alt({J.Jump.is_frame(J.Jump.word(J.Goto(), 0, 1536)) == False{} : Bool}, {Me.Read(Before.buffers(), 1, U32.shrn(J.Jump.word(J.Goto(), 500, 8240), 2n)) == Some{500} : Maybe<&2, U32>})))))))))):
-  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Inr{{==}})))))))))
+      Gc.Alt({J.Jump.is_frame(J.Jump.word(J.Goto(), 0, 1536)) == False{} : Bool}, Gc.And({Me.Read(Before.buffers(), 1, U32.shrn(J.Jump.word(J.Goto(), 500, 8240), 2n)) == Some{500} : Maybe<&2, U32>}, {J.Jump.learns(0, 0) == False{} : Bool}))))))))))))):
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Inr{({==}, {==})})))))))))))
 
 # and the way is back to the frame
 def before.way() -> {J.Jump.way(J.Goto(), 500, J.Jump.word(J.Goto(), 0, 1536), 500) == J.Way.back{} : J.Way}:
@@ -105,7 +105,7 @@ def Start() -> S.Space:
     Gc.Regs{U32.to_nat(1024), U32.to_nat(263104), Nt.Wd.adr{U32.to_nat(475136)}, Nt.Wd.adr{U32.to_nat(540672)}, U32.to_nat(475136), U32.to_nat(540672), U32.to_nat(786432), Nt.Wd.num{0n}}, S.Lay{Nil{}, Nil{}}}
 
 def Names() -> Lr.Nums:
-  Lr.Nums{Pl.Places.none(), Lb.Labels.none()}
+  Lr.Nums{Pl.Places.none(), Lb.Labels.none(), Nil{}}
 
 # the address of the word a, at the word i of control
 def adr(+a: Nat, +i: Nat, z: {0 == Lr.Hi(Names(), Cd.Wd.ref(Nt.Wd.adr{a})) : U32}, f: {Nt.Wd.fit(Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}, h: W.Holds(Back.buffers(), 0, Ls.At(i), Cd.Low8(a), 0)) -> Ls.Has(Names(), Nt.Wd.adr{a}, Back.buffers(), 0, i):
@@ -122,4 +122,4 @@ def start() -> S.Space.at(Names(), Back.buffers(), Start()):
 
 def back() -> Gc.And({List.length(&2, U32, Back.vars()) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Tracks(None{}, Nil{}, Nil{}, False{}, False{}, Back.vars(), Back.buffers(), Names(), Nil{}, 8n, S.Cells{Nil{}, Nil{}, Nil{}, [S.Lane{0n, Start()}]}, Start()),
   Gc.And(S.Vars.has(Back.vars(), G.KL(), 8240), Gc.And(S.Vars.has(Back.vars(), G.KH(), 1536), Gc.And(J.Last.is(Back.vars(), 0, 4294967295), {U32.is_eq(8240, 4294967295) == False{} : Bool}))))):
-  ({==}, ((({==}, ({==}, ({==}, ({==}, {==})))), (({==}, {==}), (Unit{}, (Unit{}, (Unit{}, (start(), Unit{})))))), ({==}, ({==}, (({==}, {==}), {==})))))
+  ({==}, ((0n, (({==}, ({==}, ({==}, (((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, {==}))))), ({==}, (0n, ({==}, Inl{{==}})))), {==})))), (({==}, {==}), (Unit{}, (Unit{}, (Unit{}, (start(), Unit{}))))))), ({==}, ({==}, (({==}, {==}), {==})))))

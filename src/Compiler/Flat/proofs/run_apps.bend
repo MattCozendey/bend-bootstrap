@@ -6,6 +6,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Drive/proofs/tab_kit.bend as B
 import ./specs.bend as Ps
+import ../../Drive/impl.bend as Dr
 import ./run_kind.bend as K
 import ./run_less.bend as L
 import ./run_mono.bend as Mo
@@ -155,10 +156,10 @@ def spine.call(ds: List<&2, Bool>, +l: Cd.Atom, +n: Nat, +k: List<&2, Word(8n)>,
           B.and.i(K.Sh.is_term(K.Atom.sh(Cd.Atom.loc{n}, kd, Y)), K.Atoms.are_terms(bs, kd, Y), O.head.term(kd, X, n, m, hn), O.terms.app(bs, kd, X, V, ha))))
 
 # x, then the frame f that waits for its value, with nothing else
-def push.k(+f: Cd.Code, +x: Cd.Code, +kd: List<&2, Cd.Def>, +s: List<&2, Bool>, +g: Bool, +w: Bool, gf: {Ps.Code.gives(f) == g : Bool}, gx: {Ps.Code.gives(x) == w : Bool}, kf: K.Kd(f, kd, [K.Sh.first(w)], g), kx: K.Kd(x, kd, C.E1(s), w)) ->
+def push.k(+f: Cd.Code, +x: Cd.Code, +kd: List<&2, Cd.Def>, +s: List<&2, Bool>, +g: Bool, +w: Bool, gf: {Ps.Code.gives(f) == g : Bool}, +gx: {Ps.Code.gives(x) == w : Bool}, lw: K.Waits(f, 0n, w), kf: K.Kd(f, kd, [K.Sh.first(w)], g), kx: K.Kd(x, kd, C.E1(s), w)) ->
   K.Kd(Cd.Code.push{f, Nil{}, x}, kd, C.E1(s), g):
-  %Equal.sym(Bool, Ps.Code.gives(x), w, gx) : K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(x, kd, C.E1(s), _), K.Kd(f, kd, [K.Sh.first(_)], g))
-  (gf, (kx, kf))
+  (Equal.trans(Bool, Dr.List.waits(f, 0n), w, Ps.Code.gives(x), lw, Equal.sym(Bool, Ps.Code.gives(x), w, gx)), (%Equal.sym(Bool, Ps.Code.gives(x), w, gx) : K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(x, kd, C.E1(s), _), K.Kd(f, kd, [K.Sh.first(_)], g));
+    (gf, (kx, kf))))
 
 def then.held(w: Bool) -> {K.Sh.held(Some{K.Sh.first(w)}) == Some{K.Sh.first(w)} : Maybe<&2, K.Sh>}:
   match w:
@@ -167,26 +168,37 @@ def then.held(w: Bool) -> {K.Sh.held(Some{K.Sh.first(w)}) == Some{K.Sh.first(w)}
     case False{}:
       {==}
 
-def then.of(+f: Cd.Code, +x: Cd.Code, +kd: List<&2, Cd.Def>, +s: List<&2, Bool>, +g: Bool, +w: Bool, gf: {Ps.Code.gives(f) == g : Bool}, gx: {Ps.Code.gives(x) == False{} : Bool}, kf: K.Kd(f, kd, [K.Sh.first(w), K.Sh.term{}], g),
+def then.of(+f: Cd.Code, +x: Cd.Code, +kd: List<&2, Cd.Def>, +s: List<&2, Bool>, +g: Bool, +w: Bool, gf: {Ps.Code.gives(f) == g : Bool}, +gx: {Ps.Code.gives(x) == False{} : Bool}, lw: K.Waits(f, 1n, False{}), kf: K.Kd(f, kd, [K.Sh.first(w), K.Sh.term{}], g),
   kx: K.Kd(Cd.Code.cut{[Nv.Atom.e()], x}, kd, [M.Wk(s), K.Sh.first(w)], False{})) -> K.Kd(Nv.Code.then(f, x), kd, [M.Wk(s), K.Sh.first(w)], g):
   +X = {[M.Wk(s), K.Sh.first(w)] : List<&2, K.Sh>}
   +c2 = {Cd.Code.cut{[Nv.Atom.e()], x} : Cd.Code}
-  %Equal.sym(Bool, Ps.Code.gives(x), False{}, gx) : K.With(K.Atoms.held([Cd.Atom.loc{1n}], kd, X), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, _), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(_)]), g)))
-  C.one.held(Cd.Atom.loc{1n}, kd, X, K.Sh.first(w), K.Sh.first(w), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, False{}), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.term{}]), g)), {==}, then.held(w), (gf, (kx, kf)))
+  (Equal.trans(Bool, Dr.List.waits(f, 1n), False{}, Ps.Code.gives(x), lw, Equal.sym(Bool, Ps.Code.gives(x), False{}, gx)), (%Equal.sym(Bool, Ps.Code.gives(x), False{}, gx) : K.With(K.Atoms.held([Cd.Atom.loc{1n}], kd, X), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, _), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(_)]), g)));
+    C.one.held(Cd.Atom.loc{1n}, kd, X, K.Sh.first(w), K.Sh.first(w), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, False{}), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.term{}]), g)), {==}, then.held(w), (gf, (kx, kf)))))
 
 # the code of a frame that has an environment list and the value that it waited for: x, then
 # f with both values
-def then.k(+f: Cd.Code, +x: Cd.Code, +kd: List<&2, Cd.Def>, +s: List<&2, Bool>, +g: Bool, +w: Bool, gf: {Ps.Code.gives(f) == g : Bool}, kf: K.Kd(f, kd, [K.Sh.first(w), K.Sh.term{}], g), kx: Ou.Fits(x, kd, C.E1(s))) ->
+def then.k(+f: Cd.Code, +x: Cd.Code, +kd: List<&2, Cd.Def>, +s: List<&2, Bool>, +g: Bool, +w: Bool, gf: {Ps.Code.gives(f) == g : Bool}, lw: K.Waits(f, 1n, False{}), kf: K.Kd(f, kd, [K.Sh.first(w), K.Sh.term{}], g), kx: Ou.Fits(x, kd, C.E1(s))) ->
   K.Kd(Nv.Code.then(f, x), kd, [M.Wk(s), K.Sh.first(w)], g):
   (gc, kc) = kx
-  then.of(f, x, kd, s, g, w, gf, gc, kf, C.cut.one(Nv.Atom.e(), x, kd, [M.Wk(s), K.Sh.first(w)], M.Wk(s), False{}, (M.Wk(s), ({==}, L.le.refl(M.Wk(s)))), kc))
+  then.of(f, x, kd, s, g, w, gf, gc, lw, kf, C.cut.one(Nv.Atom.e(), x, kd, [M.Wk(s), K.Sh.first(w)], M.Wk(s), False{}, (M.Wk(s), ({==}, L.le.refl(M.Wk(s)))), kc))
+
+def any.none(a: Bool, -w: Bool, h: {a == w : Bool}) -> {Dr.Bool.any(a, u => False{}) == w : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      h
+
+# this code waits at the level 1 for what f waits for at the level 0
+def then.waits(+f: Cd.Code, +x: Cd.Code, +w: Bool, h: K.Waits(f, 0n, w)) -> K.Waits(Nv.Code.then(f, x), 1n, w):
+  any.none(Dr.List.waits(f, 0n), w, h)
 
 # LEMMA: the code c of a term, and then x and f. c needs the variables b, and x needs a
-def two.k(+a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +x: Cd.Code, +c: Cd.Code, +kd: List<&2, Cd.Def>, ga: K.True(M.good(a)), +gf: K.False(Ps.Code.gives(f)), kf: K.Kd(f, kd, [K.Sh.term{}, K.Sh.term{}], False{}),
+def two.k(+a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +x: Cd.Code, +c: Cd.Code, +kd: List<&2, Cd.Def>, ga: K.True(M.good(a)), +gf: K.False(Ps.Code.gives(f)), l0: K.Waits(f, 0n, False{}), l1: K.Waits(f, 1n, False{}), kf: K.Kd(f, kd, [K.Sh.term{}, K.Sh.term{}], False{}),
   kx: Ou.Fits(x, kd, C.E1(a)), kc: Ou.Fits(c, kd, C.E1(b))) -> Ou.Fits(Nv.Code.wait(a, b, Nv.Code.then(f, x), c), kd, C.E1(Nv.Mask.or(b, a))):
   (gc, kc2) = kc
   +g = Nv.Code.then(f, x)
-  (Equal.trans(Bool, Ps.Code.gives(Nv.Code.wait(a, b, g, c)), Ps.Code.gives(g), False{}, C.gives.wait(a, b, g, c), gf), C.wait.kd2(a, b, g, c, kd, False{}, False{}, ga, gf, gc, then.k(f, x, kd, a, False{}, False{}, gf, kf, kx), kc2))
+  (Equal.trans(Bool, Ps.Code.gives(Nv.Code.wait(a, b, g, c)), Ps.Code.gives(g), False{}, C.gives.wait(a, b, g, c), gf), C.wait.kd2(a, b, g, c, kd, False{}, False{}, ga, gf, gc, then.waits(f, x, False{}, l0), then.k(f, x, kd, a, False{}, False{}, gf, l1, kf, kx), kc2))
 
 # Calls of a def, and other calls
 # -------------------------------
@@ -199,11 +211,11 @@ def spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, +a: Cd.Code, +sx: List<&
     case Nil{}:
       (gc, kc) = kx
       %Equal.sym(List<&2, Bool>, sf, Nil{}, ka) : K.P2(K.True(Ps.Code.gives(Nv.Spine.args(Nil{}, sf, a, sx, x))), K.Kd(Nv.Spine.args(Nil{}, sf, a, sx, x), kd, C.E1(Nv.Mask.or(_, sx)), True{}))
-      ({==}, push.k(Nv.Spine.first(), x, kd, sx, True{}, False{}, {==}, gc, ({==}, ({==}, {==})), kc))
+      ({==}, push.k(Nv.Spine.first(), x, kd, sx, True{}, False{}, {==}, gc, {==}, ({==}, ({==}, {==})), kc))
     case Con{_, _}:
       (ga, kc) = ka
       +g = Nv.Code.then(Nv.Spine.next(), x)
-      (C.gives.wait(sx, sf, g, a), C.wait.kd2(sx, sf, g, a, kd, True{}, True{}, gx, {==}, ga, then.k(Nv.Spine.next(), x, kd, sx, True{}, True{}, {==}, ({==}, ({==}, {==})), kx), kc))
+      (C.gives.wait(sx, sf, g, a), C.wait.kd2(sx, sf, g, a, kd, True{}, True{}, gx, {==}, ga, {==}, then.k(Nv.Spine.next(), x, kd, sx, True{}, True{}, {==}, {==}, ({==}, ({==}, {==})), kx), kc))
 
 # the call with them
 def spine.run(ds: List<&2, Bool>, +sf: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +a: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +kd: List<&2, Cd.Def>, hf: @e: {ds == Nil{} : List<&2, Bool>} -> {sf == Nil{} : List<&2, Bool>},
@@ -212,12 +224,12 @@ def spine.run(ds: List<&2, Bool>, +sf: List<&2, Bool>, +k: List<&2, Word(8n)>, +
     case Nil{}:
       (gc, kc) = kx
       %Equal.sym(List<&2, Bool>, sf, Nil{}, hf({==})) : Ou.Fits(Nv.Spine.run(Nil{}, k, d, a, x), kd, C.E1(Nv.Mask.or(_, sx)))
-      ({==}, push.k(Cd.Code.call{k, [Nv.Atom.flag(d), Cd.Atom.loc{0n}]}, x, kd, sx, False{}, False{}, {==}, gc, ({==}, {==}), kc))
+      ({==}, push.k(Cd.Code.call{k, [Nv.Atom.flag(d), Cd.Atom.loc{0n}]}, x, kd, sx, False{}, False{}, {==}, gc, {==}, ({==}, {==}), kc))
     case Con{+e, +rest}:
       (ga, kc) = ka
       +f = Nv.Spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{})
       +gf = {call.gives(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}) : K.False(Ps.Code.gives(f))}
-      (gf, push.k(f, a, kd, Nv.Mask.or(sf, sx), False{}, True{}, gf, ga,
+      (gf, push.k(f, a, kd, Nv.Mask.or(sf, sx), False{}, True{}, gf, ga, {==},
         spine.call(Con{e, rest}, Cd.Atom.loc{2n}, 3n, k, Nv.Atom.flag(d), [Cd.Atom.loc{1n}], kd, [K.Sh.list{1n}, K.Sh.term{}, K.Sh.list{0n}], 0n, {==}, {==}, {==}), kc))
 
 def is_nil(m: List<&2, Bool>) -> Bool:
@@ -241,7 +253,7 @@ def spine.nil(-k: List<&2, Word(8n)>, ds: List<&2, Bool>, -r: Nat, -a: Cd.Code, 
 def call.none(+dead: Bool, +sf: List<&2, Bool>, +cf: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +kd: List<&2, Cd.Def>, gf: K.True(M.good(sf)), +gx: K.True(M.good(sx)), kf: Ou.Fits(cf, kd, C.E1(sf)), kx: Ou.Fits(x, kd, C.E1(sx))) ->
   Ou.OutK(Nv.Out.run(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x), cf)), kd, Nil{}, None{}):
   Ou.run.k(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x), cf), kd, M.or.good(sf, sx, gf, gx),
-    two.k(sx, sf, Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x, cf, kd, gx, {==}, ({==}, ({==}, {==})), kx, kf))
+    two.k(sx, sf, Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x, cf, kd, gx, {==}, {==}, {==}, ({==}, ({==}, {==})), kx, kf))
 
 def call.run(+dead: Bool, p: Nv.Spine, +sf: List<&2, Bool>, +cf: Cd.Code, +af: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +kd: List<&2, Cd.Def>, +gf: K.True(M.good(sf)), +gx: K.True(M.good(sx)),
   kf: Ou.Fits(cf, kd, C.E1(sf)), +ka: Ou.SpineK(p, af, sf, kd), +kx: Ou.Fits(x, kd, C.E1(sx))) -> Ou.OutK(Nv.Call.run.out(dead, p, sf, cf, af, sx, x), kd, Nil{}, None{}):
