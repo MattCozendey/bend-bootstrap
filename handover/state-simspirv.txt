@@ -1,3 +1,11 @@
+W4, THE JUMPS OF A LANE (task of 2026-12-31, 10:33). Files: src/Targets/Spirv/Build/proofs/lanes_jumps.bend (13 statements, X.law) and lanes_jumps_proof.bend. Neither is in src/main.bend.
+  PROVEN   Under, Back.past, Back.finish (small book: 1037 of 1037).
+  OPEN     Note, Pushed, Pushed.still, Say, Back.enters, Back.pops, Before, Beside.own, Beside.gets, Beside.alone. Not stated: Back while Join is 1 (Back.first), and the branch of Beside that says 3 (never a value).
+  NOT DONE the computed check that the premises of each main lemma hold on one real state. So a statement may still have premises that nothing meets.
+  PREMISE  Walks: the five steps of Below find the frame of the call beside (F3, lanesflow).
+  BASE     ba2f535a and bb2cca0a merged; the whole book was NOT judged after these merges. The hash of T is 8a1dd43b.
+  NEXT     a lemma that Tracks stays when a variable or a word that it does not name changes; then Back.enters, Note, Pushed; then the real state.
+
 STATE OF 8c: PROVEN, in the whole book.
   LAW-LIKE RESULT  src/Targets/Spirv/proofs/role_right.bend, right: Right(c, names(q), main, q, p) and the program w of c (Ls.Source.bytes(c, most) == Some{w}, valid) => Role.is_right(Driver, Size, Resident, Size.of, resident, read, Rg.drive, never, never, names, main, w, q, p).
                    Rg.drive is Spirv.drive with the window that src/Targets/Pair/instances.bend chooses. role_try.bend only uses the template.
