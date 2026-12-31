@@ -1,17 +1,21 @@
-STATE of branch wip/stop, 2026-12-31 21:05 UTC. SPIR-V target: many lanes of the GPU for one program. CODE = dd27accc; later commits change only handover/.
+STATE of branch wip/stop, 2026-12-31 21:25 UTC. SPIR-V target: many lanes of the GPU for one program. CODE = dd27accc; later commits change only handover/.
 WORDS product: tests/lanes.ts unchanged, tests/compile.bend replaced by compile_group.bend: this is THE GATE. lane machine first: Wait.shader is Group.shader by hand, a harder second run, not the gate.
 DONE on dd27accc (driver llvmpipe; there was no real GPU)
  lane machine first 31 of 31 parts | trial near the need (need.ts) 310 runs, about 50 limits of 256 to 340 pages in 3 forms, all right | leak.bend 240 runs, no page lost | random page limits 672 runs, 0 bad
  product gate, seed 7: 9 FAIL lines, no wrong output, the same nine as on 2d30bc6c and on the PR head d5fb29a4. All are work, size 883: argument, constructor, even, four, pair on 8 lanes; chain on 8 and 32;
  even on 32 (too many dispatches), and "no option: one lane in each dispatch". WHY: llvmpipe builds the lane module in 0.2 to 0.4 s, and these runs end before or soon after it. Limits were not changed.
 DONE on d11f0b33 (one condition in Arrays less): book 111,271 of 111,271; random limits 8277, long dispatches 272, forced way back 311, state cases 76: 0 bad; 15 of 15 programs without lanes: bytes as at 20549f2b
-OPEN on dd27accc: the whole book (runs since 21:01), then the wall time against main, at most 2% more for each program. The random, forced and long runs of d11f0b33 were not repeated on it.
-NEXT, from the root, nothing else on the machine for the times:
- 1 bash handover/stop/book.sh dd27accc > .cache/book.out ; tail -2 .cache/book.out     GOOD: "the solver finds N of N defs", exit 0. 12 GB, about 6 minutes
- 2 cd .cache/lanes; HOST=spvfinal MESA_SHADER_CACHE_DIR=$PWD/warm CASES=883argument,883chain,883constructor,883even,883four,883pair,keep,bitonic,share_rounds,arrays_kept,turns,keep11,work8,bitonic12,keep13
-   bun start_ms.ts 21 main one prod     GOOD: the % of prod (against main, middle of 21 runs) is at most 2. The noise is up to 4%, so repeat what is over.
-   EXPECT the short ones (keep, bitonic, share, about 65 ms) over it, by 2 to 3 ms: larger file, pages for the other lanes, one more dispatch or two. If so: report, change nothing.
- Other open points: handover/state-stop.txt (table for the owner, late module with little memory, compile steps).
+ whole book on dd27accc (judged at a86f7d1c, same src): 111,271 of 111,271 defs found, exit 0
+ TIMES against main (wall time of the process, no options, middle of N runs, kinds in mixed order; llvmpipe). OVER 2%, the short ones: keep +4.2%, share +3.8%, bitonic +3.6% (61 runs each, 2.3 to 3 ms of
+ 60 to 70; the one-lane compiler of today against main: at most 0.4%, so this is no noise). work 883 (45 runs, noisy): argument +2.8, chain +5.3, constructor +4.3, even -0.3; least of 45: +1.6 to +2.2%.
+ Long: keep11 +0.2, work8 +2.8 (25 runs; least the same), bitonic12 +0.1 (9), keep13 -22.0 (5), arrays_kept +3.2 (21, noisy; least -0.7).
+ Counted instructions of the CPU (start_steps.ts, valgrind, no noise): share +2.3%, bitonic +2.1, keep +2.0, work 883 even, chain and argument +1.0.
+ WHERE it goes (keep, 25 runs): +1.5 ms to build the small module and load the larger file, +2.1 ms in dispatches (there are two more), +1 ms between them (13 more pages of control for the slices).
+OPEN: nothing of the order. turns has no times (the case name was wrong). The random, forced and long runs of d11f0b33 were not repeated on dd27accc. The supervisor decides about the short programs.
+NEXT: only by order. A repair would touch Boot.out or the small module, which many proofs read. To measure again, from .cache/lanes with nothing else on the machine:
+ HOST=spvfinal MESA_SHADER_CACHE_DIR=$PWD/warm CASES=keep,bitonic,share_rounds bun start_ms.ts 61 main one prod     GOOD: prod at most 2%, one near 0
+ CASES=keep,bitonic,share_rounds MESA_SHADER_CACHE_DIR=$PWD/warm bun start_steps.ts main one prod     twice, the first fills the cache; host spvlong = the host with 600 s in place of 1_500_000_000 ns
+ bash handover/stop/book.sh dd27accc > .cache/book.out     GOOD: "finds N of N", exit 0; 12 GB, 6 minutes
 TRAPS
  - The driver cache must be warm (MESA_SHADER_CACHE_DIR), else the first runs time out or get one lane: run spvprobe once on a program of the new compiler. Other work on the machine gives more FAIL lines.
  - A commit that changes Machine/group.bend, Build/group.bend or Compiler/Runtime/lanes.bend moves the base of many proof tracks: ask the supervisor first.
