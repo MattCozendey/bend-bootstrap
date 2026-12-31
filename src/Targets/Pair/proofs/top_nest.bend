@@ -345,6 +345,24 @@ def end.two(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, +o: Oc.Outco
         {N.Both.end.if(~I.X, ~I.X, _, both(over.two(old, yy), cs), L.Who.two{}, o, next) == next(both(dead(over.two(old, yy)), cs)) : MP()}
       {==}
 
+# LEMMA: the helper had too little fuel, and the pair ends
+def end.short(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, +o: Oc.Outcome, +short: {N.Outcome.is_short(o) == True{} : Bool}, +runs: {L.Side.runs(L.Link.side(link(y), L.Who.two{})) == True{} : Bool}, p: {Fa.step(both(y, cs), L.Who.two{}) == Some{H.Pulse.end{yy, o}} : MX()}) ->
+  {take(L.Who.two{}, False{}, y, cs, next) == Some{H.Pulse.end{both(over.two(y, yy), cs), o}} : MP()}:
+  match y:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
+      +m: L.Link = L.Link.taken(l, L.Who.two{})
+      +old: Y = Y{a, b, l, z, la, ra, lb, rb}
+      %Equal.sym(L.Acting, L.Link.act(l, L.Who.two{}), L.Acting{l, L.Act.take{L.Who.two{}}}, Mo.act.runs(l, L.Who.two{}, runs)) :
+        {N.Both.acting(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{},
+          _, both(old, cs), 0n, Fa.live(L.Who.two{}), False{}, next) == Some{H.Pulse.end{both(over.two(old, yy), cs), o}} : MP()}
+      %Equal.sym(MX(), I.step(Fa.live(L.Who.two{}), False{}, b, rb), Some{H.Pulse.end{yy, o}}, p) :
+        {N.Both.taken(~I.X, ~I.X, ~I.X, ~I.read, _, y => N.Both{a, y, m, z, N.Held{la, ra}, N.Held{lb, Nil{}}, cs}, L.Who.two{}, next) == Some{H.Pulse.end{both(over.two(old, yy), cs), o}} : MP()}
+      %Equal.sym(Bool, N.Outcome.is_short(o), True{}, short) :
+        {N.Both.end.if(~I.X, ~I.X, (L.Link.main(m) && False{}) || _, both(over.two(old, yy), cs), L.Who.two{}, o, next) == Some{H.Pulse.end{both(over.two(old, yy), cs), o}} : MP()}
+      %Equal.sym(Bool, (L.Link.main(m) && False{}) || True{}, True{}, K.or.t(L.Link.main(m) && False{})) :
+        {N.Both.end.if(~I.X, ~I.X, _, both(over.two(old, yy), cs), L.Who.two{}, o, next) == Some{H.Pulse.end{both(over.two(old, yy), cs), o}} : MP()}
+      {==}
+
 # LEMMA: nobody waits for the call c any longer
 def wakes(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +m: L.Link, +c: U32, e: {L.Link.act(link(y), L.Who.one{}) == L.Acting{m, L.Act.wake{c}} : L.Acting}) ->
   {take(L.Who.one{}, False{}, y, cs, next) == next(both(with_link(y, L.Link.wake(m, c)), cs)) : MP()}:

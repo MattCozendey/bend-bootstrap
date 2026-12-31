@@ -9,6 +9,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
+import ../../Flow/impl.bend as Fl
 import ../../Code/proofs/kinds.bend as Ki
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -505,3 +506,228 @@ def takes.of(s: Cd.State, +kd: List<&2, Cd.Def>, w: Ki.Ws(s, kd)) -> R.True(Stat
       (+ks, (+r, (a, (+b, d)))) = w
       K.and.i(Tops(c, fs), Fits(c, e, 0n), tops.of(Code.is_end(c), c, fs, kd, ks, r, {==}, b, d),
         fits.of(e, ks, c, 0n, kd, ks, r, b, a, {==}))
+
+# The frames of a block
+# ---------------------
+
+def Lw(f: Cd.Code, vs: List<&2, Dr.Sym>) -> Bool:
+  Dr.List.waits(f, List.length(&2, Dr.Sym, vs))
+
+def is_none(fs: List<&2, Dr.Fr>) -> Bool:
+  match fs:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+def not.yes(b: Bool, h: R.True(Bool.not(b))) -> No(b):
+  match b:
+    case True{}:
+      K.ff(No(True{}), h)
+    case False{}:
+      {==}
+
+# the first of the frames fs of a block waits for no list
+def First.fine(fs: List<&2, Dr.Fr>) -> Bool:
+  match fs:
+    case Nil{}:
+      True{}
+    case Con{Dr.Fr{f, vs, _}, _}:
+      Bool.not(Lw(f, vs))
+
+def vals.count(m: Maybe<&2, Cd.Val>, k: Maybe<&2, Cd.Val>, -n: Nat, -ws: Cd.Val, h: {Cd.Atom.vals.con(m, k) == Some{ws} : Maybe<&2, Cd.Val>}, ih: @+us: Cd.Val -> @e: {k == Some{us} : Maybe<&2, Cd.Val>} -> {D.Val.count(us) == n : Nat}) -> {D.Val.count(ws) == 1n+n : Nat}:
+  match m k:
+    case Some{+u} Some{+us}:
+      %K.some.inj(Cd.Val, Cd.Val.con{u, us}, ws, h) : {D.Val.count(_) == 1n+n : Nat}
+      Equal.cong(Nat, Nat, z => 1n+z, D.Val.count(us), n, ih(us)({==}))
+    case Some{_} None{}:
+      K.none.some(Cd.Val, {D.Val.count(ws) == 1n+n : Nat}, ws, h)
+    case None{} _:
+      K.none.some(Cd.Val, {D.Val.count(ws) == 1n+n : Nat}, ws, h)
+
+def syms.count(vs: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +r: D.Rho(), -ws: Cd.Val, h: {D.Syms.den(kd, r, vs) == Some{ws} : Maybe<&2, Cd.Val>}) -> {D.Val.count(ws) == List.length(&2, Dr.Sym, vs) : Nat}:
+  match vs:
+    case Nil{}:
+      %K.some.inj(Cd.Val, Cd.Val.nil{}, ws, h) : {D.Val.count(_) == 0n : Nat}
+      {==}
+    case Con{+s, +rest}:
+      vals.count(D.Sym.den(kd, r, s), D.Syms.den(kd, r, rest), List.length(&2, Dr.Sym, rest), ws, h, +us => e => syms.count(rest, kd, r, us, e))
+
+def cons.waits(m: Maybe<&2, Cd.Val>, k: Maybe<&2, List<&2, Cd.Frame>>, +f: Cd.Code, -n: Nat, -hs: List<&2, Cd.Frame>, h: {D.Frame.cons(f, m, k) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}, c: @+ws: Cd.Val -> @e: {m == Some{ws} : Maybe<&2, Cd.Val>} -> {D.Val.count(ws) == n : Nat}) ->
+  {D.Top.waits(hs) == Dr.List.waits(f, n) : Bool}:
+  match m k:
+    case Some{+ws} Some{+gs}:
+      %K.some.inj(List<&2, Cd.Frame>, Con{Cd.Frame{f, ws}, gs}, hs, h) : {D.Top.waits(_) == Dr.List.waits(f, n) : Bool}
+      Equal.cong(Nat, Bool, z => Dr.List.waits(f, z), D.Val.count(ws), n, c(ws)({==}))
+    case Some{_} None{}:
+      K.none.some(List<&2, Cd.Frame>, {D.Top.waits(hs) == Dr.List.waits(f, n) : Bool}, hs, h)
+    case None{} _:
+      K.none.some(List<&2, Cd.Frame>, {D.Top.waits(hs) == Dr.List.waits(f, n) : Bool}, hs, h)
+
+# the first frame of K is the first one of the block
+def frs.waits(+f: Cd.Code, +vs: List<&2, Dr.Sym>, -mk: Dr.Mark, +rest: List<&2, Dr.Fr>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +kf: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>, h: {D.Frs.den(kd, r, Con{Dr.Fr{f, vs, mk}, rest}, kf) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}) ->
+  {D.Top.waits(hs) == Lw(f, vs) : Bool}:
+  cons.waits(D.Syms.den(kd, r, vs), D.Frs.den(kd, r, rest, kf), f, List.length(&2, Dr.Sym, vs), hs, h, +ws => e => syms.count(vs, kd, r, ws, e))
+
+# the frames that do not go into a block begin with one that waits for no list
+def drop.if(a: Bool, b: Bool, w: Bool, -n: Unit -> Nat, +f: Dr.Fr, +rest: List<&2, Dr.Fr>, e: {First.fine(Con{f, rest}) == Bool.not(w) : Bool}, ih: R.True(First.fine(List.drop(&2, Dr.Fr, rest, n(Unit{}))))) ->
+  R.True(First.fine(List.drop(&2, Dr.Fr, Con{f, rest}, Dr.Frs.count.if(Dr.Bool.any(Dr.Bool.any(a, u => b), u => w), n)))):
+  match a b w:
+    case True{} _ _:
+      ih
+    case False{} True{} _:
+      ih
+    case False{} False{} True{}:
+      ih
+    case False{} False{} False{}:
+      e
+
+def drop.fine(fs: List<&2, Dr.Fr>, +first: Bool, +room: Nat) -> R.True(First.fine(List.drop(&2, Dr.Fr, fs, Dr.Frs.count(fs, first, room)))):
+  match fs:
+    case Nil{}:
+      {==}
+    case Con{Dr.Fr{+f, +vs, +mk}, +rest}:
+      +n = Nat.max(1n, Dr.Syms.weight(vs))
+      drop.if(first, Nat.is_le(n, room), Lw(f, vs), u => Dr.Frs.count(rest, False{}, Nat.sub(room, n)), Dr.Fr{f, vs, mk}, rest, {==}, drop.fine(rest, False{}, Nat.sub(room, n)))
+
+# in K, these frames wait for no list
+def fine.den(fs: List<&2, Dr.Fr>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +kf: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>, h: {D.Frs.den(kd, r, fs, kf) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}, e: R.True(First.fine(fs)), c: {is_none(fs) == False{} : Bool}) -> No(D.Top.waits(hs)):
+  match fs:
+    case Con{Dr.Fr{+f, +vs, +mk}, +rest}:
+      Equal.trans(Bool, D.Top.waits(hs), Lw(f, vs), False{}, frs.waits(f, vs, mk, rest, kd, r, kf, hs, h), not.yes(Lw(f, vs), e))
+    case Nil{}:
+      K.ft(No(D.Top.waits(hs)), c)
+
+# What an end needs of the frames
+# -------------------------------
+
+def tops.no(b: Bool, +w: Bool, h: R.True(Bool.or(Bool.not(b), Bool.not(w))), e: {b == True{} : Bool}) -> No(w):
+  match b:
+    case True{}:
+      not.yes(w, h)
+    case False{}:
+      K.ff(No(w), e)
+
+# where K does one of these instructions, no list goes to its frames
+def plain.of(+c: Cd.Code, +e: Cd.Val, +gs: List<&2, Cd.Frame>, h: R.True(State.takes(Cd.State{c, e, gs})), i: {Code.is_end(c) == True{} : Bool}) -> R.Plain(gs):
+  tops.no(Code.is_end(c), D.Top.waits(gs), K.and.l(Tops(c, gs), Fits(c, e, 0n), h), i)
+
+def end.any(e: Dr.End, -gs: List<&2, Cd.Frame>, h: R.Plain(gs)) -> R.End.plain(e, gs):
+  match e:
+    case Dr.End.ret{_}:
+      Unit{}
+    case Dr.End.eval{_}:
+      h
+    case Dr.End.app{_, _, _}:
+      h
+    case Dr.End.min{_, _}:
+      h
+    case Dr.End.call{_, _}:
+      h
+    case Dr.End.goto{_, _}:
+      h
+    case Dr.End.box{_, _}:
+      h
+    case Dr.End.stuck{}:
+      Unit{}
+    case Dr.End.none{}:
+      Unit{}
+
+# the end e gives no list to the first of the frames fs, which are gs in K
+def Need(fs: List<&2, Dr.Fr>, e: Dr.End, -gs: List<&2, Cd.Frame>) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{_, _}:
+      R.End.plain(e, gs)
+
+def need.any(fs: List<&2, Dr.Fr>, +e: Dr.End, -gs: List<&2, Cd.Frame>, h: R.End.plain(e, gs)) -> Need(fs, e, gs):
+  match fs:
+    case Nil{}:
+      Unit{}
+    case Con{_, _}:
+      h
+
+def need.fine(fs: List<&2, Dr.Fr>, +e: Dr.End, +kd: List<&2, Cd.Def>, +r: D.Rho(), +kf: List<&2, Cd.Frame>, -gs: List<&2, Cd.Frame>, h: {D.Frs.den(kd, r, fs, kf) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, f: R.True(First.fine(fs))) -> Need(fs, e, gs):
+  match fs:
+    case Nil{}:
+      Unit{}
+    case Con{+g, +rest}:
+      end.any(e, gs, fine.den(Con{g, rest}, kd, r, kf, gs, h, f, {==}))
+
+# the same for the end that f makes
+def Fin.plain(f: Dr.Fin, -gs: List<&2, Cd.Frame>) -> Data:
+  match f:
+    case Dr.Fin.ret{}:
+      Unit
+    case _:
+      R.Plain(gs)
+
+def fin.any(f: Dr.Fin, as: List<&2, Fl.Atom>, -gs: List<&2, Cd.Frame>, h: Fin.plain(f, gs)) -> R.End.plain(Dr.Fin.end(f, as), gs):
+  match f as:
+    case Dr.Fin.ret{} Nil{}:
+      Unit{}
+    case Dr.Fin.ret{} Con{_, _}:
+      Unit{}
+    case Dr.Fin.eval{} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.eval{}, bs), gs, h)
+    case Dr.Fin.app{+d} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.app{d}, bs), gs, h)
+    case Dr.Fin.min{} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.min{}, bs), gs, h)
+    case Dr.Fin.call{+k} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.call{k}, bs), gs, h)
+    case Dr.Fin.goto{+t} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.goto{t}, bs), gs, h)
+
+# A value that goes to a frame
+# ----------------------------
+
+def or.no(a: Bool, +b: Bool, h: R.True(Bool.or(Bool.not(a), Bool.not(b))), t: R.True(b)) -> No(a):
+  match a:
+    case True{}:
+      K.ft(No(True{}), Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, t), not.yes(b, h)))
+    case False{}:
+      {==}
+
+def last.one(+c: Cd.Code, +v: Cd.Val, +l: Nat, h: R.True(Fits(c, Cd.Val.con{v, Cd.Val.nil{}}, l)), t: R.True(Ks.Val.is_term(v))) -> No(Dr.List.waits(c, l)):
+  or.no(Dr.List.waits(c, l), Ks.Val.is_term(v), K.and.l(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(Ks.Val.is_term(v))), True{}, h), t)
+
+def last.fits(vs: Cd.Val, +c: Cd.Code, +v: Cd.Val, +l: Nat, h: R.True(Fits(c, Cd.Val.snoc(vs, v), l)), t: R.True(Ks.Val.is_term(v))) -> No(Dr.List.waits(c, Nat.add(D.Val.count(vs), l))):
+  match vs:
+    case Cd.Val.con{+a, +b}:
+      %Kt.add.succ(D.Val.count(b), l) : No(Dr.List.waits(c, _))
+      last.fits(b, c, v, 1n+l, K.and.r(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(Ks.Val.is_term(a))), Fits(c, Cd.Val.snoc(b, v), 1n+l), h), t)
+    case Cd.Val.tup{_, _, _}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.lab{_}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.rfl{}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.opq{}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.fun{_, _, _}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.exp{_, _}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.pap{_, _, _}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.nil{}:
+      last.one(c, v, l, h, t)
+
+# at the step s, each frame gets what it waits for
+def Gets(s: Cd.Step) -> Data:
+  match s:
+    case Cd.Step.next{t}:
+      R.True(State.takes(t))
+    case _:
+      Unit
+
+# FACT: when K gives the value of a term to the frames gs, no list goes to them
+def ret.plain(+v: Cd.Val, gs: List<&2, Cd.Frame>, t: R.True(Ks.Val.is_term(v)), h: Gets(Cd.Step.ret(v, gs))) -> R.Plain(gs):
+  match gs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Frame{+f, +vs}, +rest}:
+      %Kt.add.zero(D.Val.count(vs)) : No(Dr.List.waits(f, _))
+      last.fits(vs, f, v, 0n, K.and.r(Tops(f, rest), Fits(f, Cd.Val.snoc(vs, v), 0n), h), t)

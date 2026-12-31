@@ -212,8 +212,8 @@ def first.end(+q: Bk.Quan, +p: Fs.Prog, +x: R.Cx, +n: Nat, -r: Nat, +fs: List<&2
   +gs = {Con{Cd.Frame{Cd.Code.pair_b(q), Cd.Val.con{y, Cd.Val.nil{}}}, kf} : List<&2, Cd.Frame>}
   +s = {Cd.State{Cd.Code.eval{Cd.Atom.loc{0n}}, Cd.Val.con{z, Cd.Val.con{y, Cd.Val.nil{}}}, gs} : Cd.State}
   +e = {Fl.State{Fl.Code.eval{Fl.Atom.loc{1n}}, env, Con{Fl.Frame{Fl.Rt.pair_b(q), Fl.Val.con{a, Fl.Val.nil{}}}, fs}} : Fl.State}
-  Rk.step(p, x, n, r, Fl.State{first.code(q), env, fs}, e, {==}, Rk.ever.zero(x), Rk.end(p, x, n, r, e, (z, (gs, ((db, tz),
-    (Wa.frame.below(Fl.Rt.pair_b(q), Cd.Code.pair_b(q), R.Cx.env(x), a, y, fs, kf, Wa.second.waits(R.Cx.env(x), q), da, (%Equal.sym(D.Fit, D.Fn.gets(R.Cx.env(x), Fl.Rt.pair_b(q)), D.Fit.terms{}, Ev.second.gets(R.Cx.env(x), q)) : R.True(D.Vals.fit(_, Cd.Val.con{y, Cd.Val.nil{}})); Ev.one.fits(y, ty)), W.one.term(y, ty), below),
+  Rk.step(p, x, n, r, Fl.State{first.code(q), env, fs}, e, {==}, {==}, Rk.ever.zero(x), Rk.end(p, x, n, r, e, (z, (gs, ((db, tz),
+    (Wa.frame.below(Fl.Rt.pair_b(q), Cd.Code.pair_b(q), R.Cx.env(x), a, y, fs, kf, Wa.second.waits(R.Cx.env(x), q), da, (%Equal.sym(D.Fit, D.Fn.gets(R.Cx.env(x), Fl.Rt.pair_b(q)), D.Fit.terms{}, Ev.second.gets(R.Cx.env(x), q)) : R.True(D.Vals.fit(_, Cd.Val.con{y, Cd.Val.nil{}})); Ev.one.fits(y, ty)), W.one.term(y, ty), {==}, below),
       end.gets(x, n, 1n+n, s, R.Hands(z, gs), 0n, lt.two(n), next(x, n, Runs.at(Cd.Code.pair_a(q), y, z, kf), at), {==})))))))
 
 # the second one: it holds the first component, and makes the pair
@@ -234,7 +234,7 @@ def second.end(+q: Bk.Quan, +p: Fs.Prog, +x: R.Cx, +n: Nat, -r: Nat, +fs: List<&
   +v = {Cd.Val.tup{q, z, y} : Cd.Val}
   +s = {Cd.State{Cd.Code.ret{Cd.Atom.loc{2n}}, Cd.Val.con{z, Cd.Val.con{y, Cd.Val.con{v, Cd.Val.nil{}}}}, kf} : Cd.State}
   +e = {Fl.State{Fl.Code.ret{Fl.Atom.loc{2n}}, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.con{Fl.Val.tup{q, b, a}, Fl.Val.nil{}}}}, fs} : Fl.State}
-  Rk.step(p, x, n, r, Fl.State{second.code(q), Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, fs}, e, second.step(q, Fs.Prog.blocks(p), fs, a, b, term.back(R.Cx.env(x), a, y, da, ty), term.back(R.Cx.env(x), b, z, db, tz)), Rk.ever.zero(x),
+  Rk.step(p, x, n, r, Fl.State{second.code(q), Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, fs}, e, second.step(q, Fs.Prog.blocks(p), fs, a, b, term.back(R.Cx.env(x), a, y, da, ty), term.back(R.Cx.env(x), b, z, db, tz)), {==}, Rk.ever.zero(x),
     Rk.end(p, x, n, r, e, (Fl.Val.tup{q, b, a}, ({==}, (True{}, (v, (kf, (False{}, (K.pair.mk(q, D.Val.den(R.Cx.env(x), b), D.Val.den(R.Cx.env(x), a), z, y, db, da, K.and.i(Ks.Val.is_term(z), Ks.Val.is_term(y), tz, ty)), ({==}, (below,
       end.gets(x, n, 1n+n, s, R.Hands(v, kf), 4n, lt.two(n), next(x, n, Runs.at(Cd.Code.pair_b(q), y, z, kf), at), {==}))))))))))))
 

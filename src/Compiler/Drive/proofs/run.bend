@@ -122,13 +122,13 @@ def Tpl.gives(t: Maybe<&2, Dr.Tpl>, said: Unit -> Bool) -> Bool:
 def Fn.gives(+E: D.Env, +f: Nt.Fn) -> Bool:
   Tpl.gives(D.Spec.at(E, f), z => Fn.said(f, y => Specs.gives(Env.specs(E), f)))
 
-# the frames fs take a list (g), or a term
-def Stack.takes(+E: D.Env, fs: List<&2, Fl.Frame>, g: Bool) -> Bool:
+# the frames fs take a list (g), or a term; and so do those of K that they are
+def Stack.takes(+E: D.Env, fs: List<&2, Fl.Frame>, +g: Bool) -> Bool:
   match fs:
     case Nil{}:
       Bool.not(g)
-    case Con{Fl.Frame{+f, _}, rest}:
-      Bool.and(Cd.Bool.is_eq(Fn.waits(E, f), g), Stack.takes(E, rest, Fn.gives(E, f)))
+    case Con{Fl.Frame{+f, +vs}, +rest}:
+      Bool.and(Cd.Bool.is_eq(Fn.waits(E, f), g), Bool.and(Cd.Bool.is_eq(D.Tops.waits(D.Stack.den(E, Con{Fl.Frame{f, vs}, rest})), g), Stack.takes(E, rest, Fn.gives(E, f))))
 
 # fs are the frames kf of K, and they take a list (g) or a term
 def Below(-E: D.Env, -g: Bool, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
@@ -281,12 +281,50 @@ def End.right(e: Fl.State, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
 # Blocks
 # ------
 
+# the frame of a def that waits for the list of its arguments, while the runtime joins it
+def Frames.join(fs: List<&2, Fl.Frame>) -> Bool:
+  match fs:
+    case Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, _, 3n}, Fl.Val.nil{}}, _}:
+      True{}
+    case _:
+      False{}
+
+# the instruction of s does not leave the block. The runtime's blocks that join a list belong to the block that jumps there
+def State.stays(s: Fl.State) -> Bool:
+  match s:
+    case Fl.State{c, _, fs}:
+      match c:
+        case Fl.Code.ret{_}:
+          Frames.join(fs)
+        case Fl.Code.jump{+f, _}:
+          Bool.or(Nt.Fn.is_eq(f, Fl.Rt.spill()), Nt.Fn.is_eq(f, Fl.Rt.unspill()))
+        case Fl.Code.eval{_}:
+          False{}
+        case Fl.Code.app{_, _, _}:
+          False{}
+        case Fl.Code.apply{_, _, _}:
+          False{}
+        case Fl.Code.min{_, _}:
+          False{}
+        case Fl.Code.stuck{}:
+          False{}
+        case _:
+          True{}
+
+# the first j steps from r do not leave the block
+def Inner(j: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step) -> Bool:
+  match j r:
+    case 1n+i Fl.Step.next{+s}:
+      Bool.and(State.stays(s), Inner(i, bs, Fl.State.step(bs, s)))
+    case _ _:
+      True{}
+
 # from the state s on, the program p comes to the end of a block that started after n
 # steps and has the rank q. On the way it holds at most 8 words more than K did
 def Runs(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State) -> Data:
   Sigma<&2, &2, Nat, j => Sigma<&2, &2, Fl.State, e =>
     R.P3({Fl.State.run(j, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step},
-      R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.Step.next{s})), End.right(e, x, n, q))>>
+      R.P2(R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.Step.next{s})), R.True(Inner(j, Fs.Prog.blocks(p), Fl.Step.next{s}))), End.right(e, x, n, q))>>
 
 # the block f of the program p, with the template t and the code c, does what K does. E:
 # the templates of all blocks

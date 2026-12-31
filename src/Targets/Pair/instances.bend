@@ -16,7 +16,7 @@ def read(x: X, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
     case X.wasm{_, w}: W.Wasm.read(w, a, n)
     case X.spirv{_, s}: S.Spirv.read(s, a, n)
 
-def wrap(~A: Data, p: Maybe<&2, H.Pulse<A>>, f: A -> X) -> Maybe<&2, H.Pulse<X>>:
+def wrap(-A: Data, p: Maybe<&2, H.Pulse<A>>, f: A -> X) -> Maybe<&2, H.Pulse<X>>:
   match p:
     case None{}: None{}
     case Some{H.Pulse.reply{x, bs}}: Some{H.Pulse.reply{f(x), bs}}
@@ -25,10 +25,10 @@ def wrap(~A: Data, p: Maybe<&2, H.Pulse<A>>, f: A -> X) -> Maybe<&2, H.Pulse<X>>
 def step(live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<X>>:
   match x:
     case X.wasm{+f, w}:
-      wrap(~W.Wasm.Resident, W.Wasm.drive(live, mapped, f, w, bs), y => X.wasm{f, y})
+      wrap(W.Wasm.Resident, W.Wasm.drive(live, mapped, f, w, bs), y => X.wasm{f, y})
     case X.spirv{+f, s}:
       window = Bool.pick(S.Spirv.Window, mapped, S.Spirv.Window.request{}, S.Spirv.Window.local{})
-      wrap(~S.Spirv.Resident, S.Spirv.drive(live, window, f, s, bs), y => X.spirv{f, y})
+      wrap(S.Spirv.Resident, S.Spirv.drive(live, window, f, s, bs), y => X.spirv{f, y})
 
 def drive(e: B.E(~X), k: Nat, live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<X>>:
   step(live, mapped, x, bs)

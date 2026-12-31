@@ -483,6 +483,10 @@ def Made(-x: Cx, -gs: List<&2, Cd.Frame>) -> Data:
 def Had(-x: Cx, -p: Cd.Step, -gs: List<&2, Cd.Frame>) -> Data:
   Sigma<&2, &2, Bool, b => Data.if(b, {Step.is_stuck(p) == False{} : Bool}, Made(x, gs))>
 
+# no list goes to the frames gs
+def Plain(-gs: List<&2, Cd.Frame>) -> Data:
+  {D.Top.waits(gs) == False{} : Bool}
+
 # what the state holds was held by K
 def Room(r: Dr.Run, -fs: List<&2, Dr.Fr>, ev: Maybe<&2, List<&2, Dr.Sym>>, -x: Cx, -p: D.Rho(), -n: Nat) -> Data:
   match r:
@@ -490,7 +494,10 @@ def Room(r: Dr.Run, -fs: List<&2, Dr.Fr>, ev: Maybe<&2, List<&2, Dr.Sym>>, -x: C
       Kept(ev, fs, x, p, n)
     case Dr.Run.app{d, f, y}:
       Sigma<&2, &2, List<&2, Cd.Frame>, gs =>
-        P3({D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, 0n, Nat.add(Run.words(Dr.Run.app{d, f, y}, Cx.defs(x), p), Sp.Frames.words(gs))), Had(x, Cx.at(x, n), gs))>
+        P3({D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, 0n, Nat.add(Run.words(Dr.Run.app{d, f, y}, Cx.defs(x), p), Sp.Frames.words(gs))), P2(Plain(gs), Had(x, Cx.at(x, n), gs)))>
+    case Dr.Run.args{k, l}:
+      Sigma<&2, &2, List<&2, Cd.Frame>, gs =>
+        P3({D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, 2n, Nat.add(Run.words(Dr.Run.args{k, l}, Cx.defs(x), p), Sp.Frames.words(gs))), Plain(gs))>
     case r0:
       Sigma<&2, &2, List<&2, Cd.Frame>, gs =>
         P2({D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, Run.slack(r0), Nat.add(Run.words(r0, Cx.defs(x), p), Sp.Frames.words(gs))))>
@@ -700,6 +707,40 @@ def Pushes.den(ps: List<&2, Dr.Push>, +E: D.Env, +env: Fl.Val, kf: List<&2, Cd.F
     case Con{Dr.Push{h, as}, rest}:
       Push.den(Fl.Atom.vals(env, as), h, E, Pushes.den(rest, E, env, kf))
 
+# no list goes from one of the pushes ps to the next one
+def Later.fine(ps: List<&2, Dr.Push>, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{h, rest}:
+      Bool.not(D.Tops.waits(Pushes.den(Con{h, rest}, E, env, kf)))
+
+def Tails(ps: List<&2, Dr.Push>, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{_, +rest}:
+      Bool.and(Later.fine(rest, E, env, kf), Tails(rest, E, env, kf))
+
+# the end e gives no list to the frames gs. That a value which it returns is none, K says (drive_end.bend)
+def End.plain(e: Dr.End, -gs: List<&2, Cd.Frame>) -> Data:
+  match e:
+    case Dr.End.ret{_}:
+      Unit
+    case Dr.End.stuck{}:
+      Unit
+    case Dr.End.none{}:
+      Unit
+    case _:
+      Plain(gs)
+
+def First.plain(ps: List<&2, Dr.Push>, e: Dr.End, -gs: List<&2, Cd.Frame>) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{_, _}:
+      End.plain(e, gs)
+
 # the values at the atoms
 def Atom.is(-E: D.Env, -env: Fl.Val, -a: Fl.Atom, -v: Cd.Val) -> Data:
   Is(D.Vals.den(Fl.Atom.val(env, a), E), v)
@@ -818,8 +859,8 @@ def Act.is(a: Dr.Act, -x: Cx, +env: Fl.Val) -> Data:
       P2(Right(yes, x, env), Right(no, x, env))
     case Dr.Act.memo{s}:
       Right(s, x, env)
-    case Dr.Act.end{ps, e}:
-      Sigma<&2, &2, List<&2, Cd.Frame>, gs => P2({Pushes.den(ps, Cx.env(x), env, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, End.is(e, x, env, gs))>
+    case Dr.Act.end{+ps, +e}:
+      Sigma<&2, &2, List<&2, Cd.Frame>, gs => P4({Pushes.den(ps, Cx.env(x), env, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, True(Tails(ps, Cx.env(x), env, Cx.frames(x))), First.plain(ps, e, gs), End.is(e, x, env, gs))>
     case _:
       Unit
 

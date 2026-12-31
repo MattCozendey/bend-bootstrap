@@ -252,7 +252,7 @@ def pair.goes(+q0: Bool, +i: Nat, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +n0: Nat,
       Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.pair{q0, Fl.Atom.loc{i}, c2}, env, fs}, Fl.State{c2, env2, fs},
         Equal.trans(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.pair{q0, Fl.Atom.loc{i}, c2}, env, fs}), Fl.Step.split(q0, Fl.Val.pair(u), c2, env, fs), Fl.Step.next{Fl.State{c2, env2, fs}}, pair.step(q0, Fl.Atom.loc{i}, c2, env, fs, Fs.Prog.blocks(p), u, e2, tu),
           (%Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.pair(u), Some{Fl.Two{q1, a, b}}, e) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.next{Fl.State{c2, env2, fs}} : Fl.Step};
-            (%Equal.sym(Bool, Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), True{}, eb) : {Fl.Step.if(_, Fl.State{c2, env2, fs}) == Fl.Step.next{Fl.State{c2, env2, fs}} : Fl.Step}; {==}))), {==}, h)
+            (%Equal.sym(Bool, Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), True{}, eb) : {Fl.Step.if(_, Fl.State{c2, env2, fs}) == Fl.Step.next{Fl.State{c2, env2, fs}} : Fl.Step}; {==}))), {==}, {==}, h)
     case Tuple{False{}, Tuple{e, l}}:
       Kt.end(p, x, n0, q, Fl.State{Fl.Code.pair{q0, Fl.Atom.loc{i}, c2}, env, fs}, (Equal.trans(Fl.Step, Fl.State.step(Nil{}, Fl.State{Fl.Code.pair{q0, Fl.Atom.loc{i}, c2}, env, fs}), Fl.Step.split(q0, Fl.Val.pair(u), c2, env, fs), Fl.Step.stuck{},
           pair.step(q0, Fl.Atom.loc{i}, c2, env, fs, Nil{}, u, e2, tu), Equal.cong(Maybe<&2, Fl.Two>, Fl.Step, z => Fl.Step.split(q0, z, c2, env, fs), Fl.Val.pair(u), None{}, e)),
@@ -270,7 +270,7 @@ def split.goes(cells: Bool, +q0: Bool, +i: Nat, +c2: Fl.Code, +p: Fs.Prog, +x: R
       Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.split{q0, Fl.Atom.loc{i}, c2}, env, fs}, Fl.State{c2, env2, fs},
         Equal.trans(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.split{q0, Fl.Atom.loc{i}, c2}, env, fs}), Fl.Step.split(q0, Fl.Val.two(u), c2, env, fs), Fl.Step.next{Fl.State{c2, env2, fs}}, split.step(q0, Fl.Atom.loc{i}, c2, env, fs, Fs.Prog.blocks(p), u, e2, tu),
           (%Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.two(u), Some{Fl.Two{q1, a, b}}, et) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.next{Fl.State{c2, env2, fs}} : Fl.Step};
-            (%Equal.sym(Bool, Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), True{}, eb) : {Fl.Step.if(_, Fl.State{c2, env2, fs}) == Fl.Step.next{Fl.State{c2, env2, fs}} : Fl.Step}; {==}))), {==}, h)
+            (%Equal.sym(Bool, Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), True{}, eb) : {Fl.Step.if(_, Fl.State{c2, env2, fs}) == Fl.Step.next{Fl.State{c2, env2, fs}} : Fl.Step}; {==}))), {==}, {==}, h)
 
 def pair.none(w: Maybe<&2, Fl.Two>, +q0: Bool, -u: Fl.Val, -c2: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, o: Stored(u, w), e: {Fl.Step.split(q0, w, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}) -> {Fl.Step.split(q0, Fl.Val.pair(u), c2, env, fs) == Fl.Step.stuck{} : Fl.Step}:
   match w o:
@@ -419,7 +419,7 @@ def unpair.some(+q1: Bk.Quan, +a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.Code, +
     two.length(Fl.Val.snoc(env, Fl.Val.lab{k1}), a1, b1, 1n+n, Op.last.length(env, Fl.Val.lab{k1}, n, s)), b0)) : N.Runs(p, x, n0, q, Fl.State{c2, env2, fs})}
   Sk.with.runs(c2, c => Fl.Code.unpair{Fl.Atom.loc{j}, c}, p, x, n0, q, env, fs, env2, fs, h, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.unpair{Fl.Atom.loc{j}, c2}, env, fs}, Fl.State{c2, env2, fs},
     Equal.trans(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.unpair{Fl.Atom.loc{j}, c2}, env, fs}), Fl.Step.unpair(Fl.Val.two(u), c2, env, fs), Fl.Step.next{Fl.State{c2, env2, fs}}, unpair.step(Fl.Atom.loc{j}, c2, env, fs, Fs.Prog.blocks(p), u, e2, tu),
-      Equal.cong(Maybe<&2, Fl.Two>, Fl.Step, z => Fl.Step.unpair(z, c2, env, fs), Fl.Val.two(u), Some{Fl.Two{q1, a1, b1}}, ew)), {==}, h), z => z)
+      Equal.cong(Maybe<&2, Fl.Two>, Fl.Step, z => Fl.Step.unpair(z, c2, env, fs), Fl.Val.two(u), Some{Fl.Two{q1, a1, b1}}, ew)), {==}, {==}, h), z => z)
 
 def unpair.two(w: Maybe<&2, Fl.Two>, +a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.unpair{a, d}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +u: Fl.Val, +e2: {Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{u} : Maybe<&2, Fl.Val>}, +tu: R.True(Fl.Val.is_term(u)),
