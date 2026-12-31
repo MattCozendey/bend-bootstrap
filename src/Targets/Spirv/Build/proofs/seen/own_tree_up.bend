@@ -34,7 +34,7 @@ def node.goes(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +b: Nat, 
   +zs = {Re.Val.tree(Me9.Node.list(a, c), True{}) : Gc.Tree}
   +ws = {[wa, wc] : List<&2, Nt.Wd>}
   RkQ0.cell.goes(own9, x, b, n, Me9.Node.cell(), [ea, ec], d, ls, h, ws, zs, z, RkQ0.exps.two(own9, h, ea, ec, ls, wa, wc, ga, gc),
-    ShQ0.cell(own9, x, fine, h, live, Me9.Node.cell(), ws, zs, RkQ.all.two(own9, h, Re.Tree.of(a), Re.Tree.of(c), wa, wc, ha, hc), ({==}, ({==}, {==})), room),
+    ShQ0.cell(own9, x, fine, h, live, Me9.Node.cell(), ws, zs, RkQ.all.two(own9, h, Re.Tree.of(a), Re.Tree.of(c), wa, wc, ha, hc), Unit{}, ({==}, ({==}, {==})), room),
     +w => +k => +live2 => +after => +holds => go(w, k, live2, after, (%Me0.node.tree(own9, h, a, c, fa, fc, wa, wc, ha, hc) : SsQ.Here.holds(own9, k, _, w); holds)))
 
 def up.nil(+own9: Ow.Own, +x: Ss.Fix, +q: Nat, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +u: Fl.Val, +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(u), w), +p: Nt.Wd, +ep: {p == Nt.Wd.nil{} : Nt.Wd}) -> Me0.Goal(own9, x, Nil{}, h, u, TkQ0.Run(own9, x, q, Me9.Up.code(), [w, p], h)):

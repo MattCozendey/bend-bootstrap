@@ -52,7 +52,7 @@ def row.make(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Her
   +e = {Equal.sym(Nat, Nv.Wds.length(v), r, len) : {r == Nv.Wds.length(v) : Nat}}
   +n = Nv.Wds.length(v)
   +hi2 = {(%e : Gc.Le(_, Sl.Row.most()); hi) : Gc.Le(n, Sl.Row.most())}
-  ShQ0.cell(own9, x, fine, h, live, Nt.Cell.ctor{k, r}, v, A.Row.leaves(v), Me0.row.all(own9, h, v, each), (e, ((%e : Gc.Le(1n, _); lo), K.le.trans(n, Sl.Row.most(), 15n, hi2, {==}))), Me9.room.down(h, Sl.Row.most(), n, hi2, room))
+  ShQ0.cell(own9, x, fine, h, live, Nt.Cell.ctor{k, r}, v, A.Row.leaves(v), Me0.row.all(own9, h, v, each), Unit{}, (e, ((%e : Gc.Le(1n, _); lo), K.le.trans(n, Sl.Row.most(), 15n, hi2, {==}))), Me9.room.down(h, Sl.Row.most(), n, hi2, room))
 
 def reads.row(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +k: List<&2, Word(8n)>, +r: Nat, +v: List<&2, Nt.Wd>, +sh: Gc.And(Gc.Le(1n, r), Gc.Le(r, Sl.Row.most())), +row: A.Row.is(r, v), +o: Nt.Res, reads: Ace0.Reads(own9, A.Sh{k, r, True{}}, v, SsQ.Here.state(own9, h), o)) ->
   SsQ.Gives(own9, x, Sl.Row.most(), h, A.Row.tree(A.Sh{k, r, True{}}, v), o):

@@ -36,14 +36,14 @@ def and.no(a: Bool) -> {(a && False{}) == False{} : Bool}:
     case False{}:
       {==}
 
-def low(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +x: Nat, +h: {Nat.is_le(Lm.Start(q), x) == False{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg}, x) == False{} : Bool}:
+def low(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +x: Nat, +h: {Nat.is_le(Lm.Start(q), x) == False{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, x) == False{} : Bool}:
   %Equal.sym(Bool, Nat.is_le(Lm.Start(q), x), False{}, h) : {(_ && (Bool.not(Os.In(ts, x)) && Bool.not(Os.In(ks, x)))) == False{} : Bool}
   {==}
 
-def off(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +x: Nat, +h: {Os.In(ts, x) == True{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg}, x) == False{} : Bool}:
+def off(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +x: Nat, +h: {Os.In(ts, x) == True{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, x) == False{} : Bool}:
   %Equal.sym(Bool, Os.In(ts, x), True{}, h) : {(Nat.is_le(Lm.Start(q), x) && (Bool.not(_) && Bool.not(Os.In(ks, x)))) == False{} : Bool}
   and.no(Nat.is_le(Lm.Start(q), x))
 
-def shown(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +x: Nat, +h: {Os.In(ks, x) == True{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg}, x) == False{} : Bool}:
+def shown(+q: R.Places, +ks: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Os.Words(), +us: Os.Words(), +ts: Ow.Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +x: Nat, +h: {Os.In(ks, x) == True{} : Bool}) -> {Os.Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, x) == False{} : Bool}:
   %Equal.sym(Bool, Os.In(ks, x), True{}, h) : {(Nat.is_le(Lm.Start(q), x) && (Bool.not(Os.In(ts, x)) && Bool.not(_))) == False{} : Bool}
   Equal.trans(Bool, Nat.is_le(Lm.Start(q), x) && (Bool.not(Os.In(ts, x)) && False{}), Nat.is_le(Lm.Start(q), x) && False{}, False{}, Equal.cong(Bool, Bool, b => Nat.is_le(Lm.Start(q), x) && b, Bool.not(Os.In(ts, x)) && False{}, False{}, and.no(Bool.not(Os.In(ts, x)))), and.no(Nat.is_le(Lm.Start(q), x)))

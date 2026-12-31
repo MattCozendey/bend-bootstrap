@@ -68,7 +68,7 @@ def noded(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, 
   (+k, (et, (+live, (+after, _)))) = a
   (+b, (+u, (c, er))) = n
   cell.gives(own9, x, h, k, v, w, z1, z2, r, b, u, after, (%et : {Gv9.State.cell(own9, _, Aj.Node(), [v, w]) == Nt.Made{b, u} : Nt.Made}; c), er,
-    ShQ0.cell(own9, x, fine, k, live, Aj.Node(), [v, w], Me9.Node.trees(z1, z2), ShQ.keep.all(own9, 0n, h, k, after, Me9.Node.trees(z1, z2), [v, w], holds), ({==}, ({==}, {==})), ShQ.room.after(own9, 0n, h, k, after, 2n, room)))
+    ShQ0.cell(own9, x, fine, k, live, Aj.Node(), [v, w], Me9.Node.trees(z1, z2), ShQ.keep.all(own9, 0n, h, k, after, Me9.Node.trees(z1, z2), [v, w], holds), Unit{}, ({==}, ({==}, {==})), ShQ.room.after(own9, 0n, h, k, after, 2n, room)))
 
 def joins(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res, +isf: A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x)), +most: Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())), +room: Ss.Here.room(h, 2n), +holds: SsQ.Here.all(own9, h, Me9.Node.trees(z1, z2), [v, w]),
   n: An0.Nodes(own9, ds, Ss.Fix.max(x), SsQ.Here.state(own9, h), r, v, w, Me9.Node.tree(v, w, z1, z2))) -> Me0.Made(own9, x, h, v, w, z1, z2, r):

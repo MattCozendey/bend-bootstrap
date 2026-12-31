@@ -70,7 +70,7 @@ def leaf.made(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Jo
 
 def leaf(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +l: Nat, +ls: List<&2, Nt.Wd>, +g3: {Nt.Wds.get(ls, 3n) == Some{Jb.J.u(j)} : Maybe<&2, Nt.Wd>}, gl: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), l) == Some{w} : Maybe<&2, Nt.Wd>}, g4: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), 4n) == Some{Jb.J.p(j)} : Maybe<&2, Nt.Wd>}, +pos: Gc.Le(1n, Jb.J.e(j)), +e: {Jb.J.write(j) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}) ->
   JbQ.Want(own9, x, j, TkQ0.Run(own9, x, Jb.J.q(j), Rt.Tree.leaf(l), ls, Jb.J.h(j))):
-  leaf.made(own9, x, fine, j, ok, l, ls, g3, gl, g4, pos, e, ShQ0.cell(own9, x, fine, Jb.J.h(j), JbQ.ok.live(own9, x, j, ok), Me9.Leaf.cell(), [Jb.J.u(j)], Re.Val.tree(Me9.Leaf.list(Jb.J.y(j)), True{}), Me0.all.one(own9, Jb.J.h(j), Jb.J.y(j), Jb.J.u(j), JbQ.ok.y(own9, x, j, ok)), ({==}, ({==}, {==})),
+  leaf.made(own9, x, fine, j, ok, l, ls, g3, gl, g4, pos, e, ShQ0.cell(own9, x, fine, Jb.J.h(j), JbQ.ok.live(own9, x, j, ok), Me9.Leaf.cell(), [Jb.J.u(j)], Re.Val.tree(Me9.Leaf.list(Jb.J.y(j)), True{}), Me0.all.one(own9, Jb.J.h(j), Jb.J.y(j), Jb.J.u(j), JbQ.ok.y(own9, x, j, ok)), Unit{}, ({==}, ({==}, {==})),
     Jb.room.le(Jb.J.h(j), 1n, Jb.J.room(j), Me9.room.any(1n, Jb.J.e(j), Tup.Path.room(Jb.J.ps(j)), pos, {==}), JbQ.ok.room(own9, x, j, ok))))
 
 def Below(+own9: Ow.Own, e: Nat, +x: Ss.Fix) -> Type:
@@ -129,7 +129,7 @@ def side(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +o
   (+wo, (+go, ho)) = other
   +h = Jb.J.h(j)
   side.made(own9, x, j, ok, b, a, c, fa, fo, ev, e1, eb, t, z, ep, eo, wo, go, part, e, ee, ih,
-    ShQ0.cell(own9, x, fine, h, JbQ.ok.live(own9, x, j, ok), Tup.Step.cell(b), [wo, Jb.J.p(j)], Re.Pair.trees(Re.Tree.of(Tk.Side(Me9.Not(b), a, c)), Tup.Path.tree(Jb.J.ps(j))), RkQ.all.two(own9, h, Re.Tree.of(Tk.Side(Me9.Not(b), a, c)), Tup.Path.tree(Jb.J.ps(j)), wo, Jb.J.p(j), ho, JbQ.ok.p(own9, x, j, ok)), Me9.step.shape(b, wo, Jb.J.p(j)),
+    ShQ0.cell(own9, x, fine, h, JbQ.ok.live(own9, x, j, ok), Tup.Step.cell(b), [wo, Jb.J.p(j)], Re.Pair.trees(Re.Tree.of(Tk.Side(Me9.Not(b), a, c)), Tup.Path.tree(Jb.J.ps(j))), RkQ.all.two(own9, h, Re.Tree.of(Tk.Side(Me9.Not(b), a, c)), Tup.Path.tree(Jb.J.ps(j)), wo, Jb.J.p(j), ho, JbQ.ok.p(own9, x, j, ok)), Unit{}, Me9.step.shape(b, wo, Jb.J.p(j)),
       Jb.room.le(h, 2n, Jb.J.room(j), Me9.room.any(2n, Jb.J.e(j), Tup.Path.room(Jb.J.ps(j)), Me9.pos.of(Jb.J.e(j), e, ee), {==}), JbQ.ok.room(own9, x, j, ok))))
 
 def Halves(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job, +ex: Nt.Exp, +ey: Nt.Exp, +a: Fl.Val, +c: Fl.Val) -> Type:

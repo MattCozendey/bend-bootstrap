@@ -1,0 +1,249 @@
+diff --git a/handover/tools/answers.py b/handover/tools/answers.py
+index de2ed6ec4..df1bb4786 100644
+--- a/handover/tools/answers.py
++++ b/handover/tools/answers.py
+@@ -6,7 +6,7 @@ from os.path import basename, dirname, join, normpath, relpath
+ 
+ BASE = 'src/Targets/Spirv/'
+ M = BASE + 'Machine/proofs/'
+-MAY, ANSWER = M + 'may.bend', M + 'may_answer.bend'
++MAY, ANSWER = M + 'may.bend', M + 'may_early.bend'
+ DECODE = BASE + 'Link/proofs/decode.bend'
+ OUT, OUT_DECODE = M + 'answers.bend', BASE + 'Link/proofs/decode_answers.bend'
+ ROOTS = [(M + 'does.bend', 'none'), (M + 'does.bend', 'one'), (M + 'tests.bend', 'turn'), (M + 'values.bend', 'move'), (M + 'changes.bend', 'set'),
+@@ -111,7 +111,7 @@ make(OUT, '''# A turn that reads the answer of the host
+ # ========================================
+ #
+ # As the lemmas of ./operand.bend, ./step.bend, ./given.bend, ./does.bend, ./tests.bend, ./values.bend and ./changes.bend, for a turn that may
+-# read the words 4 and 5 of control (./may_answer.bend). Made from these files by handover/tools/answers.py: run it again when one of them changes.
++# read the words 4 and 5 of control (./may_early.bend). Made from these files by handover/tools/answers.py: run it again when one of them changes.
+ ''')
+ make(OUT_DECODE, '''# The code of an instruction that reads the answer of the host
+ # ============================================================
+diff --git a/src/Targets/Spirv/Link/proofs/boot.bend b/src/Targets/Spirv/Link/proofs/boot.bend
+index 4546bf211..a67534772 100644
+--- a/src/Targets/Spirv/Link/proofs/boot.bend
++++ b/src/Targets/Spirv/Link/proofs/boot.bend
+@@ -1494,10 +1494,7 @@ def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(U32.add(St.
+ 
+ # a register of the start may be written
+ def slot.puts(+two: U32, +i: Nat, +lo: Li.Le(6n, i), +hi: Li.Le(i, Nms.n19())) -> My.Yes(My.Puts(two, St.At(i))):
+-  Ms.puts.low(two, i,
+-    Ms.loads.low(i, Li.le([i], [Li.Two{Li.E.k{6n}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (lo, Unit{}), {==}),
+-      Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}, (hi, Unit{}), {==})),
+-    Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}, (hi, Unit{}), {==}))
++  Ms.puts.early(two, i, Li.le([i], [Li.Two{Li.E.k{6n}, Li.E.v{0n}}], Li.E.k{2n}, Li.E.v{0n}, (lo, Unit{}), {==}), Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}, (hi, Unit{}), {==}))
+ 
+ # a register that the program may write: it is not a word that the machine itself keeps, and it is in the first page
+ def Slot.good(+two: U32, +i: Nat) -> Data:
+diff --git a/src/Targets/Spirv/Link/proofs/may_slots.bend b/src/Targets/Spirv/Link/proofs/may_slots.bend
+index 988905885..ed28f61d6 100644
+--- a/src/Targets/Spirv/Link/proofs/may_slots.bend
++++ b/src/Targets/Spirv/Link/proofs/may_slots.bend
+@@ -56,27 +56,38 @@ def first(+x: Nat, h1: Off(1n, x), h3: Off(3n, x), h46: Off(46n, x), h47: Off(47
+   %Equal.sym(Bool, U32.is_eq(49, Gr.U(x)), False{}, h49) : {Bool.not(_ || False{}) == True{} : Bool}
+   {==}
+ 
+-def after(+x: Nat, h2: Off(2n, x), h6: Off(6n, x), h7: Off(7n, x), h8: Off(8n, x), h9: Off(9n, x), h10: Off(10n, x), h4: Off(4n, x), h5: Off(5n, x)) -> My.Yes(Bool.not(My.Among([2, 6, 7, 8, 9, 10, 4, 5], Gr.U(x)))):
+-  %Equal.sym(Bool, U32.is_eq(2, Gr.U(x)), False{}, h2) : {Bool.not(_ || (U32.is_eq(6, Gr.U(x)) || (U32.is_eq(7, Gr.U(x)) || (U32.is_eq(8, Gr.U(x)) || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(4, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{})))))))) == True{} : Bool}
+-  %Equal.sym(Bool, U32.is_eq(6, Gr.U(x)), False{}, h6) : {Bool.not(_ || (U32.is_eq(7, Gr.U(x)) || (U32.is_eq(8, Gr.U(x)) || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(4, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{}))))))) == True{} : Bool}
+-  %Equal.sym(Bool, U32.is_eq(7, Gr.U(x)), False{}, h7) : {Bool.not(_ || (U32.is_eq(8, Gr.U(x)) || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(4, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{})))))) == True{} : Bool}
+-  %Equal.sym(Bool, U32.is_eq(8, Gr.U(x)), False{}, h8) : {Bool.not(_ || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(4, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{}))))) == True{} : Bool}
+-  %Equal.sym(Bool, U32.is_eq(9, Gr.U(x)), False{}, h9) : {Bool.not(_ || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(4, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{})))) == True{} : Bool}
+-  %Equal.sym(Bool, U32.is_eq(10, Gr.U(x)), False{}, h10) : {Bool.not(_ || (U32.is_eq(4, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{}))) == True{} : Bool}
++def after(+x: Nat, h0: Off(0n, x), h2: Off(2n, x), h6: Off(6n, x), h7: Off(7n, x), h8: Off(8n, x), h9: Off(9n, x), h10: Off(10n, x), h11: Off(11n, x), h12: Off(12n, x), h13: Off(13n, x), h14: Off(14n, x), h15: Off(15n, x)) -> My.Yes(Bool.not(My.Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], Gr.U(x)))):
++  %Equal.sym(Bool, U32.is_eq(0, Gr.U(x)), False{}, h0) : {Bool.not(_ || (U32.is_eq(2, Gr.U(x)) || (U32.is_eq(6, Gr.U(x)) || (U32.is_eq(7, Gr.U(x)) || (U32.is_eq(8, Gr.U(x)) || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(11, Gr.U(x)) || (U32.is_eq(12, Gr.U(x)) || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{})))))))))))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(2, Gr.U(x)), False{}, h2) : {Bool.not(_ || (U32.is_eq(6, Gr.U(x)) || (U32.is_eq(7, Gr.U(x)) || (U32.is_eq(8, Gr.U(x)) || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(11, Gr.U(x)) || (U32.is_eq(12, Gr.U(x)) || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{}))))))))))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(6, Gr.U(x)), False{}, h6) : {Bool.not(_ || (U32.is_eq(7, Gr.U(x)) || (U32.is_eq(8, Gr.U(x)) || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(11, Gr.U(x)) || (U32.is_eq(12, Gr.U(x)) || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{})))))))))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(7, Gr.U(x)), False{}, h7) : {Bool.not(_ || (U32.is_eq(8, Gr.U(x)) || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(11, Gr.U(x)) || (U32.is_eq(12, Gr.U(x)) || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{}))))))))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(8, Gr.U(x)), False{}, h8) : {Bool.not(_ || (U32.is_eq(9, Gr.U(x)) || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(11, Gr.U(x)) || (U32.is_eq(12, Gr.U(x)) || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{})))))))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(9, Gr.U(x)), False{}, h9) : {Bool.not(_ || (U32.is_eq(10, Gr.U(x)) || (U32.is_eq(11, Gr.U(x)) || (U32.is_eq(12, Gr.U(x)) || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{}))))))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(10, Gr.U(x)), False{}, h10) : {Bool.not(_ || (U32.is_eq(11, Gr.U(x)) || (U32.is_eq(12, Gr.U(x)) || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{})))))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(11, Gr.U(x)), False{}, h11) : {Bool.not(_ || (U32.is_eq(12, Gr.U(x)) || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{}))))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(12, Gr.U(x)), False{}, h12) : {Bool.not(_ || (U32.is_eq(13, Gr.U(x)) || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{})))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(13, Gr.U(x)), False{}, h13) : {Bool.not(_ || (U32.is_eq(14, Gr.U(x)) || (U32.is_eq(15, Gr.U(x)) || False{}))) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(14, Gr.U(x)), False{}, h14) : {Bool.not(_ || (U32.is_eq(15, Gr.U(x)) || False{})) == True{} : Bool}
++  %Equal.sym(Bool, U32.is_eq(15, Gr.U(x)), False{}, h15) : {Bool.not(_ || False{}) == True{} : Bool}
++  {==}
++
++def heard(+x: Nat, h4: Off(4n, x), h5: Off(5n, x)) -> My.Yes(Bool.not(My.Among([4, 5], Gr.U(x)))):
+   %Equal.sym(Bool, U32.is_eq(4, Gr.U(x)), False{}, h4) : {Bool.not(_ || (U32.is_eq(5, Gr.U(x)) || False{})) == True{} : Bool}
+   %Equal.sym(Bool, U32.is_eq(5, Gr.U(x)), False{}, h5) : {Bool.not(_ || False{}) == True{} : Bool}
+   {==}
+ 
+ # a word from 50 on
+ def reads.far(+x: Nat, +fx: Fits(x), +h: Li.Le(50n, x)) -> My.Yes(My.Reads(Gr.U(x))):
+-  K.and.i(Bool.not(My.Among([1, 3, 46, 47, 48, 49], Gr.U(x))), Bool.not(My.Among([2, 6, 7, 8, 9, 10, 4, 5], Gr.U(x))), first(x, below(1n, x, {==}, fx, K.le.trans(2n, 50n, x, {==}, h)), below(3n, x, {==}, fx, K.le.trans(4n, 50n, x, {==}, h)), below(46n, x, {==}, fx, K.le.trans(47n, 50n, x, {==}, h)),
+-    below(47n, x, {==}, fx, K.le.trans(48n, 50n, x, {==}, h)), below(48n, x, {==}, fx, K.le.trans(49n, 50n, x, {==}, h)), below(49n, x, {==}, fx, h)), after(x, below(2n, x, {==}, fx, K.le.trans(3n, 50n, x, {==}, h)), below(6n, x, {==}, fx, K.le.trans(7n, 50n, x, {==}, h)), below(7n, x, {==}, fx, K.le.trans(8n, 50n, x, {==}, h)), below(8n, x, {==}, fx, K.le.trans(9n, 50n, x, {==}, h)), below(9n, x, {==}, fx, K.le.trans(10n, 50n, x, {==}, h)), below(10n, x, {==}, fx, K.le.trans(11n, 50n, x, {==}, h)), below(4n, x, {==}, fx, K.le.trans(5n, 50n, x, {==}, h)), below(5n, x, {==}, fx, K.le.trans(6n, 50n, x, {==}, h))))
++  K.and.i(Bool.not(My.Among([1, 3, 46, 47, 48, 49], Gr.U(x))) && Bool.not(My.Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], Gr.U(x))), Bool.not(My.Among([4, 5], Gr.U(x))), K.and.i(Bool.not(My.Among([1, 3, 46, 47, 48, 49], Gr.U(x))), Bool.not(My.Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], Gr.U(x))), first(x, below(1n, x, {==}, fx, K.le.trans(2n, 50n, x, {==}, h)), below(3n, x, {==}, fx, K.le.trans(4n, 50n, x, {==}, h)), below(46n, x, {==}, fx, K.le.trans(47n, 50n, x, {==}, h)), below(47n, x, {==}, fx, K.le.trans(48n, 50n, x, {==}, h)), below(48n, x, {==}, fx, K.le.trans(49n, 50n, x, {==}, h)), below(49n, x, {==}, fx, K.le.trans(50n, 50n, x, {==}, h))),
++    after(x, below(0n, x, {==}, fx, K.le.trans(1n, 50n, x, {==}, h)), below(2n, x, {==}, fx, K.le.trans(3n, 50n, x, {==}, h)), below(6n, x, {==}, fx, K.le.trans(7n, 50n, x, {==}, h)), below(7n, x, {==}, fx, K.le.trans(8n, 50n, x, {==}, h)), below(8n, x, {==}, fx, K.le.trans(9n, 50n, x, {==}, h)), below(9n, x, {==}, fx, K.le.trans(10n, 50n, x, {==}, h)), below(10n, x, {==}, fx, K.le.trans(11n, 50n, x, {==}, h)), below(11n, x, {==}, fx, K.le.trans(12n, 50n, x, {==}, h)), below(12n, x, {==}, fx, K.le.trans(13n, 50n, x, {==}, h)), below(13n, x, {==}, fx, K.le.trans(14n, 50n, x, {==}, h)), below(14n, x, {==}, fx, K.le.trans(15n, 50n, x, {==}, h)), below(15n, x, {==}, fx, K.le.trans(16n, 50n, x, {==}, h)))),
++    heard(x, below(4n, x, {==}, fx, K.le.trans(5n, 50n, x, {==}, h)), below(5n, x, {==}, fx, K.le.trans(6n, 50n, x, {==}, h))))
+ 
+-# a word from 11 to 45
+-def reads.near(+x: Nat, +h: Li.Le(11n, x), +g: Li.Le(1n+x, 46n)) -> My.Yes(My.Reads(Gr.U(x))):
++# a word from 16 to 45
++def reads.near(+x: Nat, +h: Li.Le(16n, x), +g: Li.Le(1n+x, 46n)) -> My.Yes(My.Reads(Gr.U(x))):
+   +fx = N.fits.le(Nms.n32(), x, 46n, K.le.trans(x, 1n+x, 46n, K.le.succ(x, x, K.le.refl(x)), g), {==})
+-  K.and.i(Bool.not(My.Among([1, 3, 46, 47, 48, 49], Gr.U(x))), Bool.not(My.Among([2, 6, 7, 8, 9, 10, 4, 5], Gr.U(x))), first(x, below(1n, x, {==}, fx, K.le.trans(2n, 11n, x, {==}, h)), below(3n, x, {==}, fx, K.le.trans(4n, 11n, x, {==}, h)), above(46n, x, {==}, fx, g),
+-    above(47n, x, {==}, fx, K.le.trans(1n+x, 46n, 47n, g, {==})), above(48n, x, {==}, fx, K.le.trans(1n+x, 46n, 48n, g, {==})), above(49n, x, {==}, fx, K.le.trans(1n+x, 46n, 49n, g, {==}))), after(x, below(2n, x, {==}, fx, K.le.trans(3n, 11n, x, {==}, h)), below(6n, x, {==}, fx, K.le.trans(7n, 11n, x, {==}, h)), below(7n, x, {==}, fx, K.le.trans(8n, 11n, x, {==}, h)), below(8n, x, {==}, fx, K.le.trans(9n, 11n, x, {==}, h)), below(9n, x, {==}, fx, K.le.trans(10n, 11n, x, {==}, h)), below(10n, x, {==}, fx, K.le.trans(11n, 11n, x, {==}, h)), below(4n, x, {==}, fx, K.le.trans(5n, 11n, x, {==}, h)), below(5n, x, {==}, fx, K.le.trans(6n, 11n, x, {==}, h))))
++  K.and.i(Bool.not(My.Among([1, 3, 46, 47, 48, 49], Gr.U(x))) && Bool.not(My.Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], Gr.U(x))), Bool.not(My.Among([4, 5], Gr.U(x))), K.and.i(Bool.not(My.Among([1, 3, 46, 47, 48, 49], Gr.U(x))), Bool.not(My.Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], Gr.U(x))), first(x, below(1n, x, {==}, fx, K.le.trans(2n, 16n, x, {==}, h)), below(3n, x, {==}, fx, K.le.trans(4n, 16n, x, {==}, h)), above(46n, x, {==}, fx, K.le.trans(1n+x, 46n, 46n, g, {==})), above(47n, x, {==}, fx, K.le.trans(1n+x, 46n, 47n, g, {==})), above(48n, x, {==}, fx, K.le.trans(1n+x, 46n, 48n, g, {==})), above(49n, x, {==}, fx, K.le.trans(1n+x, 46n, 49n, g, {==}))),
++    after(x, below(0n, x, {==}, fx, K.le.trans(1n, 16n, x, {==}, h)), below(2n, x, {==}, fx, K.le.trans(3n, 16n, x, {==}, h)), below(6n, x, {==}, fx, K.le.trans(7n, 16n, x, {==}, h)), below(7n, x, {==}, fx, K.le.trans(8n, 16n, x, {==}, h)), below(8n, x, {==}, fx, K.le.trans(9n, 16n, x, {==}, h)), below(9n, x, {==}, fx, K.le.trans(10n, 16n, x, {==}, h)), below(10n, x, {==}, fx, K.le.trans(11n, 16n, x, {==}, h)), below(11n, x, {==}, fx, K.le.trans(12n, 16n, x, {==}, h)), below(12n, x, {==}, fx, K.le.trans(13n, 16n, x, {==}, h)), below(13n, x, {==}, fx, K.le.trans(14n, 16n, x, {==}, h)), below(14n, x, {==}, fx, K.le.trans(15n, 16n, x, {==}, h)), below(15n, x, {==}, fx, K.le.trans(16n, 16n, x, {==}, h)))),
++    heard(x, below(4n, x, {==}, fx, K.le.trans(5n, 16n, x, {==}, h)), below(5n, x, {==}, fx, K.le.trans(6n, 16n, x, {==}, h))))
+ 
+ # What a turn may read
+ # --------------------
+@@ -89,14 +100,14 @@ def loads(+q: Nat, +f: {N.fits(Nms.n31(), q) == True{} : Bool}, +h: Li.Le(25n, q
+     (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(My.Reads(_));
+      reads.far(1n+Nat.double(q), Q.fits.bit(True{}, q, Nms.n31(), f), Li.le([q], [Li.Two{Li.E.k{25n}, Li.E.v{0n}}, Li.Two{Li.E.k{25n}, Li.E.v{0n}}], Li.E.k{50n}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, (h, (h, Unit{})), {==}))))
+ 
+-# a register: a slot from 6 to 22
+-def loads.low(+q: Nat, +h: Li.Le(6n, q), +g: Li.Le(1n+q, 23n)) -> My.Yes(My.Loads(St.At(q))):
++# a register: a slot from 8 to 22
++def loads.low(+q: Nat, +h: Li.Le(8n, q), +g: Li.Le(1n+q, 23n)) -> My.Yes(My.Loads(St.At(q))):
+   K.and.i(My.Reads(St.At(q)), My.Reads(U32.add(St.At(q), 1)),
+     (%Equal.sym(U32, St.At(q), Gr.U(Nat.double(q)), St.at.u(q)) : My.Yes(My.Reads(_));
+-     reads.near(Nat.double(q), Li.le([q], [Li.Two{Li.E.k{6n}, Li.E.v{0n}}, Li.Two{Li.E.k{6n}, Li.E.v{0n}}], Li.E.k{11n}, Li.E.d{Li.E.v{0n}}, (h, (h, Unit{})), {==}),
++     reads.near(Nat.double(q), Li.le([q], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}, Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{16n}, Li.E.d{Li.E.v{0n}}, (h, (h, Unit{})), {==}),
+        Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}], Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{46n}, (g, (g, Unit{})), {==}))),
+     (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(My.Reads(_));
+-     reads.near(1n+Nat.double(q), Li.le([q], [Li.Two{Li.E.k{6n}, Li.E.v{0n}}, Li.Two{Li.E.k{6n}, Li.E.v{0n}}], Li.E.k{11n}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, (h, (h, Unit{})), {==}),
++     reads.near(1n+Nat.double(q), Li.le([q], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}, Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{16n}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, (h, (h, Unit{})), {==}),
+        Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}], Li.E.a{Li.E.k{2n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{46n}, (g, (g, Unit{})), {==}))))
+ 
+ # What it may write
+@@ -116,9 +127,29 @@ def not.under(a: Bool, +b: Bool, +c: Bool, h: My.Yes(Bool.not(a || (b || c)))) -
+     case False{}:
+       not.or(b, c, h)
+ 
++# a word that is none of those of the first module may be written, before the end
++def write.of(+two: U32, +i: U32, r: My.Yes(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i))), +l: My.Yes(U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)))) -> My.Yes(My.Writes(two, i)):
++  K.and.i(Bool.not(My.Among([1, 46, 47, 48, 49], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), r), l)
++
+ # what may be read may be written, before the end
+ def write(+two: U32, +i: U32, r: My.Yes(My.Reads(i)), +l: My.Yes(U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)))) -> My.Yes(My.Writes(two, i)):
+-  K.and.i(Bool.not(My.Among([1, 46, 47, 48, 49], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([2, 6, 7, 8, 9, 10, 4, 5], i)), r)), l)
++  write.of(two, i, K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], i)), K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)) && Bool.not(My.Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], i)), Bool.not(My.Among([4, 5], i)), r)), l)
++
++# a word from 4 to 45
++def early(+two: U32, +x: Nat, +h: Li.Le(4n, x), +g: Li.Le(1n+x, 46n)) -> My.Yes(My.Writes(two, Gr.U(x))):
++  +fx = N.fits.le(Nms.n32(), x, 46n, K.le.trans(x, 1n+x, 46n, K.le.succ(x, x, K.le.refl(x)), g), {==})
++  write.of(two, Gr.U(x), first(x, below(1n, x, {==}, fx, K.le.trans(2n, 4n, x, {==}, h)), below(3n, x, {==}, fx, h), above(46n, x, {==}, fx, g), above(47n, x, {==}, fx, K.le.trans(1n+x, 46n, 47n, g, {==})),
++    above(48n, x, {==}, fx, K.le.trans(1n+x, 46n, 48n, g, {==})), above(49n, x, {==}, fx, K.le.trans(1n+x, 46n, 49n, g, {==}))), My.or.l(U32.is_lt(Gr.U(x), 128), U32.is_lt(Gr.U(x), My.End(two)), Nu.lt.yes(x, 128n, fx, {==}, K.le.trans(1n+x, 46n, 128n, g, {==}))))
++
++# a slot from 2 to 22
++def puts.early(+two: U32, +q: Nat, +h: Li.Le(2n, q), +g: Li.Le(1n+q, 23n)) -> My.Yes(My.Puts(two, St.At(q))):
++  K.and.i(My.Writes(two, St.At(q)), My.Writes(two, U32.add(St.At(q), 1)),
++    (%Equal.sym(U32, St.At(q), Gr.U(Nat.double(q)), St.at.u(q)) : My.Yes(My.Writes(two, _));
++     early(two, Nat.double(q), Li.le([q], [Li.Two{Li.E.k{2n}, Li.E.v{0n}}, Li.Two{Li.E.k{2n}, Li.E.v{0n}}], Li.E.k{4n}, Li.E.d{Li.E.v{0n}}, (h, (h, Unit{})), {==}),
++       Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}], Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{46n}, (g, (g, Unit{})), {==}))),
++    (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(My.Writes(two, _));
++     early(two, 1n+Nat.double(q), Li.le([q], [Li.Two{Li.E.k{2n}, Li.E.v{0n}}, Li.Two{Li.E.k{2n}, Li.E.v{0n}}], Li.E.k{4n}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, (h, (h, Unit{})), {==}),
++       Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}], Li.E.a{Li.E.k{2n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{46n}, (g, (g, Unit{})), {==}))))
+ 
+ # a slot before the frames
+ def puts.low(+two: U32, +q: Nat, +r: My.Yes(My.Loads(St.At(q))), +g: Li.Le(1n+q, 64n)) -> My.Yes(My.Puts(two, St.At(q))):
+@@ -189,7 +220,7 @@ def alt.puts(+m: Mm.Buffers, +top: Nat, +two: U32, +sp: Nat, bank: Bool, +d: Nat
+       local.puts(m, top, two, sp, False{}, d, r4, hr, hsp, hd)
+ 
+ def reg.loads.low(+k: Nat, +hk: Li.Le(1n+k, 15n)) -> My.Yes(My.Loads(St.At(Nat.add(k, 8n)))):
+-  loads.low(Nat.add(k, 8n), Li.le([k], [], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Unit{}, {==}),
++  loads.low(Nat.add(k, 8n), Li.le([k], [], Li.E.k{8n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Unit{}, {==}),
+     Li.le([k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{15n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}}, Li.E.k{23n}, (hk, Unit{}), {==}))
+ 
+ # the register k that a code may read
+diff --git a/src/Targets/Spirv/Machine/proofs/answers.bend b/src/Targets/Spirv/Machine/proofs/answers.bend
+index 217fc9bd6..b48cd96e5 100644
+--- a/src/Targets/Spirv/Machine/proofs/answers.bend
++++ b/src/Targets/Spirv/Machine/proofs/answers.bend
+@@ -9,7 +9,7 @@ import ../../../../Shared/proofs/kit.bend as InSharedKit
+ import ../impl.bend as InMachineImpl
+ import ./fetch.bend as InMachineFetch
+ import ./given.bend as InMachineGiven
+-import ./may_answer.bend as InMachineMayAnswer
++import ./may_early.bend as InMachineMayAnswer
+ import ./operand.bend as InMachineOperand
+ import ./run.bend as InMachineRun
+ import ./step.bend as InMachineStep
+diff --git a/src/Targets/Spirv/Machine/proofs/host/act.bend b/src/Targets/Spirv/Machine/proofs/host/act.bend
+index 3e10f4635..288d109eb 100644
+--- a/src/Targets/Spirv/Machine/proofs/host/act.bend
++++ b/src/Targets/Spirv/Machine/proofs/host/act.bend
+@@ -15,7 +15,7 @@ import ./low.bend as Lo
+ import ./over.bend as Ov
+ import ./sure.bend as Su
+ import ../may.bend as My
+-import ../may_answer.bend as An
++import ../may_early.bend as An
+ import ../answers.bend as Aw
+ import ../together.bend as Tg
+ 
+diff --git a/src/Targets/Spirv/Machine/proofs/host/sure.bend b/src/Targets/Spirv/Machine/proofs/host/sure.bend
+index 9bd4794f8..5666ad616 100644
+--- a/src/Targets/Spirv/Machine/proofs/host/sure.bend
++++ b/src/Targets/Spirv/Machine/proofs/host/sure.bend
+@@ -7,6 +7,7 @@ import ../checks.bend as Ck
+ import ../together.bend as T
+ import ../may.bend as My
+ import ../may_answer.bend as An
++import ../may_early.bend as Ea
+ import ./model.bend as M
+ 
+ # Steps that touch only the words of control that they may touch
+@@ -35,10 +36,10 @@ def Turn.two(+vs: List<&2, U32>) -> U32:
+ 
+ # the turn from the variables vs on
+ def Turn.may(+vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest) -> Bool:
+-  An.Touches.may(Turn.two(vs), Turn.touches(vs, m)) && (My.Touches.may(Turn.two(vs), Turn.touches(vs, m)) || Early(vs, r))
++  Ea.Touches.may(Turn.two(vs), Turn.touches(vs, m)) && (My.Touches.may(Turn.two(vs), Turn.touches(vs, m)) || Early(vs, r))
+ 
+ def touches(+vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, h: {Turn.may(vs, m, r) == True{} : Bool}) -> {An.Touches.may(Turn.two(vs), Turn.touches(vs, m)) == True{} : Bool}:
+-  K.and.l(An.Touches.may(Turn.two(vs), Turn.touches(vs, m)), My.Touches.may(Turn.two(vs), Turn.touches(vs, m)) || Early(vs, r), h)
++  Ea.loose(Turn.touches(vs, m), Turn.two(vs), K.and.l(Ea.Touches.may(Turn.two(vs), Turn.touches(vs, m)), My.Touches.may(Turn.two(vs), Turn.touches(vs, m)) || Early(vs, r), h))
+ 
+ def Turn.if(ok: Bool, c: M.Cfg) -> M.Cfg:
+   match ok:
+diff --git a/src/Targets/Spirv/Machine/proofs/may.bend b/src/Targets/Spirv/Machine/proofs/may.bend
+index 9c4e6f926..56383a284 100644
+--- a/src/Targets/Spirv/Machine/proofs/may.bend
++++ b/src/Targets/Spirv/Machine/proofs/may.bend
+@@ -5,7 +5,7 @@ import ../../Shader/impl.bend as Sh
+ import ../../Shader/proofs/meaning.bend as Me
+ import ./run.bend as R
+ import ./together.bend as T
+-import ./may_answer.bend as An
++import ./may_early.bend as An
+ import ./touched.bend as To
+ 
+ # The words of control that the turns of a program touch
+@@ -13,7 +13,7 @@ import ./touched.bend as To
+ #
+ # One fact for the two modules of a program with forks. The first module (./wait.bend) counts and asks in the words 1, 3 and 46 to 49 of control: a turn reads none of them, and
+ # writes none of them but the word 3, its request. And the lanes have their words behind the machine of the first one (../../Build/proofs/lanes_first.bend): a turn writes none
+-# of the words from the end of the frames on. A turn may touch each word of the other buffers. Nor does a turn read the words 2 and 6 to 10: how many turns the dispatch has, and where the machine was at the end of the last one.
++# of the words from the end of the frames on. A turn may touch each word of the other buffers. Nor does a turn read the words 0, 2 and 6 to 15: what the host is asked, how many turns the dispatch has, where the machine was at the end of the last one, and what nobody uses.
+ 
+ def Yes(b: Bool) -> Data:
+   {b == True{} : Bool}
+@@ -30,7 +30,7 @@ def End(two: U32) -> U32:
+   U32.add(128, U32.mul(two, 32))
+ 
+ def Reads(+i: U32) -> Bool:
+-  Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i))
++  (Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && Bool.not(Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], i))) && Bool.not(Among([4, 5], i))
+ 
+ def Writes(+two: U32, +i: U32) -> Bool:
+   Bool.not(Among([1, 46, 47, 48, 49], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
+@@ -70,11 +70,11 @@ def loose.or(a: Bool, +b: Bool, +c: Bool, h: Yes(a || (b && c))) -> Yes(a || b):
+     case False{}:
+       K.and.l(b, c, h)
+ 
+-# What a turn may touch, one that reads the answer may touch too (./may_answer.bend)
++# What a turn may touch, one that reads the answer may touch too (./may_early.bend)
+ def loose.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(An.Touch.may(two, t)):
+   match t h:
+     case T.Touch{False{}, +b, +i} h0:
+-      loose.or(Bool.not(U32.is_eq(b, 0)), Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), h0)
++      loose.or(Bool.not(U32.is_eq(b, 0)), Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && Bool.not(Among([0, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], i)), Bool.not(Among([4, 5], i)), h0)
+     case T.Touch{True{}, +b, +i} h0:
+       h0
+ 

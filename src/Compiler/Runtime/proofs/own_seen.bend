@@ -36,6 +36,7 @@ import ./lane_collect.bend as Lc
 import ./lane_heap.bend as Lh
 import ./lane_own.bend as Lo
 import ./own_heap.bend as Ow
+import ./lane_marked_own.bend as Mw
 import ../../Select/impl.bend as Sl
 import ./gc_lin.bend as L
 
@@ -67,7 +68,7 @@ def rule(o: Ow.Own) -> Ck.Rule:
   match o:
     case Ow.Own.all{}:
       Ck.Rule.all()
-    case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _}:
+    case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _, _, _}:
       Ck.Rule{Lm.Start(q), Spans.of(Shown(ks)), Spans.of(ts), Spans.of(ks), None{}}
 
 # the lane may load the word x
@@ -400,13 +401,20 @@ def all.put(+x: Nat) -> {Ck.Put.ok(Ck.Rule.all(), x) == True{} : Bool}:
   and.two(Nat.is_le(0n, x), True{}, K.le.of_zero(x), {==})
 
 # LEMMA. The lane may load each word of a cell that it sees
+def marked.off(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: Words(), +new: Ow.Spots(), +old: Ow.Spots(), +ks: Ow.Spots(), +dp: Nat, +wb: Nt.Wd, +w: Nt.Wd, h: Mw.Cell(t, d, xs, m, new, old, ks, dp, wb, w)) -> Lo.Cell(t, d, xs, m, new, old, ks, w):
+  match h:
+    case Inl{Tuple{p, _}}:
+      Inl{p}
+    case Inr{Tuple{+ds, Tuple{dir, Tuple{+y, Tuple{r, Tuple{p, _}}}}}}:
+      Inr{(ds, (dir, (y, (r, p))))}
+
 def ok(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), live: Ow.Live(o, y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +w: Nt.Wd, h: Ow.Cell(o, t, d, xs, m, new, old, w),
   +i: Nat, +lt: Sp.Le(1n+i, Sp.Tree.count(xs))) -> {Ok(o, Adr(w, i)) == True{} : Bool}:
   match o live h:
     case Ow.Own.all{} _ _:
       all.may(Adr(w, i))
-    case Ow.Own.lane{+p, +ks, +ens, _, _, _, +ts, _} Tuple{f, Tuple{Tuple{Tuple{ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}} h0:
-      cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, h0, i, lt)
+    case Ow.Own.lane{+p, +ks, +ens, _, _, _, +ts, _, +dp, +wb} Tuple{f, Tuple{Tuple{Tuple{ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}} h0:
+      cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, marked.off(t, d, xs, m, new, old, ks, dp, wb, w, h0), i, lt)
 
 # FACT: a load that the lane may do is a load
 def plain.if(b: Bool, +x: Maybe<&2, Nt.Wd>, +v: Nt.Wd, e: {Bool.pick(Maybe<&2, Nt.Wd>, b, x, None{}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {x == Some{v} : Maybe<&2, Nt.Wd>}:
@@ -447,13 +455,13 @@ def lane.free(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +en
     case Tuple{+f, Tuple{+ak, Tuple{+at, +le}}}:
       (start.hp(y, q, Ow.before.of(y, q, ts, ens, at), r, new, old, f), (last(y, q, ts, ens, r, new, old, at, le, f, n, room), last(y, q, ks, ens, r, new, old, ak, le, f, n, room)))
 
-def all.free(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +pg: Nat, +a: Nat, n: Nat, +k: Nat, +le: Sp.Le(n, k), +h: Free(q, ks, ts, a, k)) -> {Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg}, a, n) == True{} : Bool}:
+def all.free(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +a: Nat, n: Nat, +k: Nat, +le: Sp.Le(n, k), +h: Free(q, ks, ts, a, k)) -> {Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, a, n) == True{} : Bool}:
   match n:
     case 0n:
       {==}
     case 1n++p:
-      and.two(Nat.is_le(Lm.Start(q), Nat.add(p, a)) && (Bool.not(In(ts, Nat.add(p, a))) && Bool.not(In(ks, Nat.add(p, a)))), Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg}, a, p), free.put(q, ks, ts, a, k, p, le, h),
-        all.free(q, ks, ts, ens, r0, m0, us, pg, a, p, k, K.le.trans(p, 1n+p, k, K.le.succ(p, p, K.le.refl(p)), le), h))
+      and.two(Nat.is_le(Lm.Start(q), Nat.add(p, a)) && (Bool.not(In(ts, Nat.add(p, a))) && Bool.not(In(ks, Nat.add(p, a)))), Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, a, p), free.put(q, ks, ts, a, k, p, le, h),
+        all.free(q, ks, ts, ens, r0, m0, us, pg, dp, wb, a, p, k, K.le.trans(p, 1n+p, k, K.le.succ(p, p, K.le.refl(p)), le), h))
 
 def all.puts(+a: Nat, n: Nat) -> {Puts.ok(Ow.Own.all{}, a, n) == True{} : Bool}:
   match n:
@@ -467,8 +475,8 @@ def room(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.En
   match o live:
     case Ow.Own.all{} _:
       all.puts(Sp.Regs.hp(r), n)
-    case Ow.Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg} Tuple{f, Tuple{Tuple{Tuple{ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}}:
-      all.free(p, ks, ts, ens, r0, m0, us, pg, Sp.Regs.hp(r), n, n, K.le.refl(n), lane.free(y, p, ks, ts, ens, r, new, old, (f, (ak, (at, le))), n, room))
+    case Ow.Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} Tuple{f, Tuple{Tuple{Tuple{ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}}:
+      all.free(p, ks, ts, ens, r0, m0, us, pg, dp, wb, Sp.Regs.hp(r), n, n, K.le.refl(n), lane.free(y, p, ks, ts, ens, r, new, old, (f, (ak, (at, le))), n, room))
 
 def and.head(a: Bool, +b: Bool, +c: Bool, h: {(a && (b && c)) == True{} : Bool}) -> {(a && b) == True{} : Bool}:
   match a:
@@ -481,7 +489,7 @@ def put.load(o: Ow.Own, +x: Nat, h: {Put.ok(o, x) == True{} : Bool}) -> {Ok(o, x
   match o h:
     case Ow.Own.all{} _:
       all.may(x)
-    case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _} g:
+    case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _, _, _} g:
       or.l(Mine(q, ts, x), In(Shown(ks), x), and.head(Nat.is_le(Lm.Start(q), x), Bool.not(In(ts, x)), Bool.not(In(ks, x)), g))
 
 # LEMMA. One free word: from hp on, and before the end of the spare words
@@ -516,7 +524,7 @@ def fork.ok(o: Ow.Own, t: Nt.Cell, +a: Nat) -> {Ck.Fork.ok(rule(o), t, a) == Tru
   match o t:
     case Ow.Own.all{} _:
       {==}
-    case Ow.Own.lane{_, _, _, _, _, _, _, _} _:
+    case Ow.Own.lane{_, _, _, _, _, _, _, _, _, _} _:
       {==}
 
 def cell.test(+o: Ow.Own, +t: Nt.Cell, +a: Nat, +n: Nat, k: {Puts.ok(o, a, n) == True{} : Bool}) -> {Ck.Cell.ok(rule(o), t, a, n) == True{} : Bool}:
@@ -535,9 +543,9 @@ def next.hp(+o: Ow.Own, +m: Words(), r: Sp.Regs, +g: Hp.Eng) -> {State.next(Ow.s
 
 # LEMMA: own_heap.bend, cell
 def cell(+o: Ow.Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), +live: Ow.Live(o, y, q, max, r, g, new, old), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree,
-  h: Ow.Holds.all(o, xs, m, new, old, ws), +shape: Hp.Cell.shape(t, ws), +room0: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Cell.made(o, y, q, max, m, r, g, new, old, t, ws, xs):
+  h: Ow.Holds.all(o, xs, m, new, old, ws), +fr: Ow.Fresh(o, t, xs), +shape: Hp.Cell.shape(t, ws), +room0: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Cell.made(o, y, q, max, m, r, g, new, old, t, ws, xs):
   made.with(o, y, q, max, m, r, g, new, old, t, ws, xs, (%Equal.sym(Nat, State.next(Ow.state(o, m, r, g)), Sp.Regs.hp(r), next.hp(o, m, r, g)) : {Puts.ok(o, _, Nv.Wds.length(ws)) == True{} : Bool}; room(o, y, q, max, r, g, new, old, live, Nv.Wds.length(ws), room0)),
-    Ow.cell(o, y, fine, q, max, m, r, g, new, old, live, t, ws, xs, h, shape, room0))
+    Ow.cell(o, y, fine, q, max, m, r, g, new, old, live, t, ws, xs, h, fr, shape, room0))
 
 # Facts of these checks
 # ---------------------
