@@ -16,6 +16,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_ensure.bend as En
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
+import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/arr_spec.bend as A
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Runtime/proofs/arr_kept.bend as Ak
@@ -33,7 +34,13 @@ import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/rel_pure.bend as Pu
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/state.bend as Ls
+import ../../Machine/group.bend as G
+import ../../Model/shared/memory.bend as Mm
+import ./lanes_enter_control.bend as Cc
 import ./lanes_state.bend as S
+import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
 import ./lanes_halt_places.bend as P
 
@@ -343,3 +350,54 @@ def collect(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +shown: Spots(), +news: Spots(
   collect.go(y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, us, m, g, ds, c, ws, xs, a, f, prog, eng,
     P.place(y, shown, news, olds, start, lim, base, o, z, gaps, r, us, Ga.Most(g), places, named), base.far(y, shown, news, olds, start, lim, base, o, z, gaps, r, places), P.fits(y, shown, news, olds, start, lim, base, o, z, gaps, r, places),
     marked, many(ds, m, news, olds, shown, dir, Ss.Call.trees(c), ws, holds), listed(S.Watched.noted(xs), ds, m, news, olds, shown, dir, Nat.add(Nat.sub(base, 959n), 0n), N.Call.word(c, ws), List.length(&2, Fl.Frame, S.Call.frames(c)), frames))
+
+# From the state as it is written down
+# ------------------------------------
+
+# the engine of the machine: it has p pages, and may get all that addresses can name. oks: what the host answers
+def Eng(+p: Nat, +oks: List<&2, Bool>) -> Hp.Eng:
+  Hp.Eng{p, U32.to_nat(Gc.Pages.most()), oks}
+
+def flat.most(+f: Nt.Wd, +ds: Blks(), +max: Nat, +le: Gc.Le(max, U32.to_nat(Gc.Pages.most())), h: A.Flat.is(f, ds, max)) -> A.Flat.is(f, ds, U32.to_nat(Gc.Pages.most())):
+  (a, (b, (c, (d, (e, g))))) = h
+  (a, (b, (c, (d, (e, K.le.trans(Nt.Flat.pages(f), max, U32.to_nat(Gc.Pages.most()), g, le))))))
+
+def dir.most(+m: Words(), +ds: Blks(), h: Ah.Dir.of(m, ds)) -> A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, U32.to_nat(Gc.Pages.most())):
+  (+max, (up, flat)) = h
+  flat.most(Nt.Mem.get(m, Nt.Flat.at()), ds, max, Ft.upto.le(max, Gc.Pages.most(), up), flat)
+
+# what Counts says of the pages
+def counts.le(+v: Mm.Buffers, +p: Nat, h: Ls.Counts(v, 1, 16n, p)) -> Gc.Le(p, U32.to_nat(Gc.Pages.most())):
+  (+q, (+le, (+lt, _))) = h
+  K.le.trans(p, q, U32.to_nat(Gc.Pages.most()), le, K.lt.weak(q, Nu.n65536(), lt))
+
+# LEMMA: the engine and the arrays of the state are what the collection needs
+def engine.of(+y: Rt.Layout, +m: Words(), +r: Gc.Regs, +v: Mm.Buffers, +p: Nat, +oks: List<&2, Bool>, +ds: Blks(), +dir: Ah.Dir.of(m, ds), +end: {Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, +le: Gc.Le(Rt.Layout.pages(y), p), +counts: Ls.Counts(v, 1, 16n, p)) ->
+  Engine(y, m, r, Eng(p, oks), ds):
+  (end, ((counts.le(v, p, counts), K.le.refl(U32.to_nat(Gc.Pages.most()))), (le, dir.most(m, ds, dir))))
+
+# what the state of a stop leaves open: where the memory is, the registers of the collector, the pages, the blocks of the arrays and the watched frames
+type Stop is Data:
+  Stop{shown: Spots(), start: Nat, lim: Nat, base: Nat, o: Nat, z: Nat, gaps: Nat, r: Gc.Regs, p: Nat, ds: Blks(), xs: List<&2, S.Noted>, b: Nat, x: U32}
+
+# the machine has them, and the old space goes from o to z, as the checkpoint asks
+def Stop.is(e: Stop, +y: Rt.Layout, +n: Lr.Nums, +two: Nat, +ck: Maybe<&2, Ss.Call>, +m: Words(), +v: Mm.Buffers) -> Data:
+  match e:
+    case Stop{_, +start, +lim, +base, +o, +z, +gaps, +r, +p, _, _, +b, +x}:
+      Gc.And(Gc.And(Ls.Words(Gc.Regs.words(r), n, v, 0, 8n), Ls.Words(P.Us(start, lim, base, o, z, gaps), n, v, 0, 16n)), Gc.And(Gc.And(Ls.Counts(v, 1, 16n, p), Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v)),
+        Gc.And(S.Link.is(v, two, G.At.last(), x), N.Halted.from(ck, y, b, x, o, z))))
+
+def Stop.goes(e: Stop, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +a: Nat, +f: Nt.Fn) -> Type:
+  match e:
+    case Stop{+shown, +start, +lim, +base, +o, +z, +gaps, +r, +p, +ds, +xs, _, _}:
+      Collected(y, fs, shown, start, lim, base, z, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f)
+
+def Stopped(+y: Rt.Layout, +n: Lr.Nums, +two: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +ck: Maybe<&2, Ss.Call>, +m: Words(), +v: Mm.Buffers, +c: Ss.Call, +ws: Words(), +a: Nat, +f: Nt.Fn) -> Type:
+  Sigma<&1, &1, Stop, e => Sigma<&1, &1, Stop.is(e, y, n, two, ck, m, v), u => Stop.goes(e, y, fs, oks, m, c, ws, a, f)>>
+
+# LEMMA: in the state of a stop at the call c, the collection ends as Finished says, whatever the host answers
+def stopped(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +ws: Words(), +m: Words(), +v: Mm.Buffers, +links: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +a: Nat, +f: Nt.Fn,
+  +size: Cc.Size(v, links), +prog: Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), a), h: N.Halted.memory(N.Prog{bs, n, y, top, two, ms}, q, c, ck, ws, m, v)) -> Stopped(y, n, two, fs, oks, ck, m, v, c, ws, a, f):
+  (+shown, (+news, (+olds, (+r, (+start, (+lim, (+base, (+o, (+z, (+gaps, (+xs, (+b, (+x, ((+places, (+named, ((+flat, (+ds, +dir)), (+p, (+end, (+le, +counts)))))), ((+holds, +watched), (_, (+last, +from))))))))))))))))) = h
+  (Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, ((P.regs(n, v, links, size, start, lim, base, o, z, gaps, r, named), ((counts, flat), (last, from))),
+    collect(y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f, prog, engine.of(y, m, r, v, p, oks, ds, dir, end, le, counts), places, P.named(start, lim, base, o, z, gaps), holds, watched)))
