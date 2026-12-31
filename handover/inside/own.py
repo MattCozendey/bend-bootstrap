@@ -112,7 +112,7 @@ for f in files:
         t=''.join(out)+t[i:]
         if t.startswith('law '): t=re.sub(r'^(law [^\n]*\n)',lambda m:m[1]+'  for +'+P+': Ow.Own\n',t)
         t=hand(base(f),n,t)
-        for h in set(x.split('.')[0] for x in pat.findall(t) if '.' in x):
+        for h in sorted(set(x.split('.')[0] for x in pat.findall(t) if '.' in x)):
             if h in imp: used.setdefault(h,imp[h])
         used['Ow']=RP+'own_heap.bend'
         for h,g in {'Gce9':RP+'gc_cells.bend','Hp':RP+'gc_heap.bend','L':RP+'gc_lin.bend','K':root+'Shared/proofs/kit.bend'}.items():
