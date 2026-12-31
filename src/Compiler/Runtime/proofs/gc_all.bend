@@ -41,7 +41,7 @@ def left.start(+x: Nat, +lo: Nat, +hi: Nat, +base: Nat, +ens: Nat, +h: Sp.Le(Nat
 def start(z: In.Zone, +m: List<&2, Nt.Wd>, +fine: In.Zone.fine(z), +ready: Ready(z, m)) -> In.Inv(z, In.Phase{m, m, Zone.base(z), Nil{}, In.Zone.at(z), 0n, Zone.roots(z), So.Flags.no(Sp.Tree.count(Zone.roots(z))), Zone.roots(z)}):
   match z fine ready:
     case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} _ Tuple{Tuple{f, ek}, Tuple{e, Tuple{h, r}}}:
-      (Mk.cells.start(new, m, Nil{}), ((Hp.keeps.refl(m, Nil{}, old), (f, (%Equal.sym(List<&2, Nt.Wd>, km, m, ek) : Hp.Spots.same(old, _, m); Kp.same.refl(old, m) : Hp.Spots.same(old, km, m)))), (Unit{}, (So.soon.same(xs, lo, hi, m, m, m, at, {==}), (K.le.refl(base), (K.le.trans(Nat.add(Mk.Left(new, m), base), Nat.add(Mk.Size(new), base), ens, L.le.right(Mk.Left(new, m), Mk.Size(new), base, Mk.left.size(new, m)), r),
+      (Mk.cells.start(new, m, Nil{}), ((Hp.keeps.refl(m, Nil{}, old), (f, (%Equal.sym(List<&2, Nt.Wd>, km, m, ek) : Hp.Keeps(_, Nil{}, old, m, Nil{}, old); Hp.keeps.refl(m, Nil{}, old) : Hp.Keeps(km, Nil{}, old, m, Nil{}, old)))), (Unit{}, (So.soon.same(xs, lo, hi, m, m, m, at, {==}), (K.le.refl(base), (K.le.trans(Nat.add(Mk.Left(new, m), base), Nat.add(Mk.Size(new), base), ens, L.le.right(Mk.Left(new, m), Mk.Size(new), base, Mk.left.size(new, m)), r),
         ({==}, (e, (e, (L.le.eq(Nat.add(Sp.Tree.count(xs), at), base, e), (h, (h, (h, (In.parts.refl(xs), In.parts.refl(xs)))))))))))))))
 
 # the whole scan: with k steps it ends with the new heap, whose words are at most those
