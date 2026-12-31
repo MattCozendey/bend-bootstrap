@@ -66,7 +66,7 @@ def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, 
     case 4n +o0:
       B.Road.pages(P, d, o0, xs, z, u)
     case 5n _:
-      {B.Driver.free(d) == False{} : Bool}
+      Unit
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
     case _ _:
@@ -233,7 +233,7 @@ def at(q: Nat, +o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: 
     case 3n x:
       by.three(o, p, d, g, s, xs, z, u, r, x)
     case 4n f:
-      +x => gv => pages.of(p, d, g, s, o, xs, z, u, x, r, f(x)(gv))
+      +x => pages.of(p, d, g, s, o, xs, z, u, x, r, f(x))
     case 5n x:
       x
     case 6n x:
