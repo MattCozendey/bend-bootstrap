@@ -70,24 +70,34 @@ def Exp.link(i: Sh.Exp, +ls: List<&2, U32>) -> Bool:
     case _:
       False{}
 
-# each word of control that the sites write has a fixed place of the lane's own, or is one of the links ls, or has a place with one of the variables fs
-def Sites.own(ss: To.Sites(), +ls: List<&2, U32>, +fs: List<&2, U32>) -> Bool:
+# a place that a word of a buffer says: the first lane keeps in the link 123 for which buffer the program asked for pages
+def Exp.loads(i: Sh.Exp) -> Bool:
+  match i:
+    case Sh.Exp.at{_, _}:
+      True{}
+    case Sh.Exp.op{_, x, y}:
+      Exp.loads(x) || Exp.loads(y)
+    case _:
+      False{}
+
+# each word of control that the sites write has a fixed place of the lane's own, or is one of the links ls, or has a place with one of the variables fs, or one that a word says, when ld
+def Sites.own(ss: To.Sites(), +ld: Bool, +ls: List<&2, U32>, +fs: List<&2, U32>) -> Bool:
   match ss:
     case Nil{}:
       True{}
     case Con{To.Site{w, b, +i}, rest}:
-      (Bool.not(w) || (Bool.not(U32.is_eq(b, 0)) || (Exp.own(i) || (Exp.link(i, ls) || Exp.has(i, fs))))) && Sites.own(rest, ls, fs)
+      (Bool.not(w) || (Bool.not(U32.is_eq(b, 0)) || (Exp.own(i) || (Exp.link(i, ls) || (Exp.has(i, fs) || (ld && Exp.loads(i))))))) && Sites.own(rest, ld, ls, fs)
 
-def start() -> Yes(Sites.own(To.Code.sites(G.Group.start(), Nil{}), Nil{}, Nil{})):
+def start() -> Yes(Sites.own(To.Code.sites(G.Group.start(), Nil{}), False{}, Nil{}, Nil{})):
   {==}
 
 # in a pass: a frame (Fp), a slot of the stack (U and the like), an entry (Ent, KF), a copy of frames (CH)
-def pass() -> Yes(Sites.own(To.Code.sites(G.Group.pass(), Nil{}), Nil{}, [Ma.Fp(), Ma.U(), G.Ent(), G.T2(), G.Fc(), G.U0(), G.CH()])):
+def pass() -> Yes(Sites.own(To.Code.sites(G.Group.pass(), Nil{}), True{}, Nil{}, [Ma.Fp(), Ma.U(), G.Ent(), G.T2(), G.Fc(), G.U0(), G.CH()])):
   {==}
 
 # at the end of a dispatch: the parity of the lanes that are not there, and what goes into the other bank, at T (what the first lane says to all) and at J (the board of the lane), and
 # the count of the lane, behind the slices
-def end() -> Yes(Sites.own(To.Code.sites(G.Group.end(), Nil{}), [90, 91, 92, 93, 94, 95], [G.T(), G.J(), G.Me()])):
+def end() -> Yes(Sites.own(To.Code.sites(G.Group.end(), Nil{}), False{}, [90, 91, 92, 93, 94, 95], [G.T(), G.J(), G.Me()])):
   {==}
 
 # nothing is own that the others read: the solver refuses this for a word of a bank

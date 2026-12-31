@@ -55,14 +55,24 @@ def Flag.of(b: Bool, x: U32) -> U32:
 def High.is_frame(+x: U32) -> Bool:
   Bool.and(U32.is_eq(U32.and(x, 8191), 1920), U32.is_lt(8191, x))
 
-def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
+def Loud() -> Data:
+  Bt.BitTree<Nt.Fn>
+
+def Loud.is(f: Maybe<&2, Nt.Fn>, g: Nt.Fn) -> Bool:
+  match f:
+    case Some{h}:
+      Nt.Fn.is_eq(h, g)
+    case None{}:
+      False{}
+
+def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
     case Nil{}:
       Nil{}
     case Con{Cd.Word32.fn{+g}, Con{Cd.Word32.k{+x}, rest}}:
-      Con{Cd.Word32.fn{g}, Con{Cd.Word32.k{Bool.pick(U32, High.is_frame(x), U32.or(x, U32.or(Flag.of(Entry.is_some(Fk.Frames.at(t, g)), 1), Flag.of(Rejoins.has(gs, g), 2))), x)}, Words.flags(rest, t, gs)}}
+      Con{Cd.Word32.fn{g}, Con{Cd.Word32.k{Bool.pick(U32, High.is_frame(x), U32.or(x, U32.or(Flag.of(Bool.and(Entry.is_some(Fk.Frames.at(t, g)), Loud.is(Bt.BitTree.get32(Nt.Fn, u, U32.from_nat(Sl.Fn.num(g))), g)), 1), Flag.of(Rejoins.has(gs, g), 2))), x)}, Words.flags(rest, t, u, gs)}}
     case Con{w, rest}:
-      Con{w, Words.flags(rest, t, gs)}
+      Con{w, Words.flags(rest, t, u, gs)}
 
 # whether the first word x is of a jump that says where it goes
 def Word.is_jump(+x: U32) -> Bool:
@@ -85,12 +95,12 @@ def Body.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
     case Nil{}:
       Nil{}
 
-def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>) -> List<&2, Cd.Body>:
+def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>, +u: Loud()) -> List<&2, Cd.Body>:
   match bs:
     case Nil{}:
       Nil{}
     case Con{Cd.Body{+f, top, n, ws}, rest}:
-      Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t)}
+      Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, u, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t, u)}
 
 # Frames in time
 # --------------
@@ -281,8 +291,103 @@ def Blocks.hoist.in(bs: List<&2, Fl.Block>, +t: Hoists()) -> List<&2, Fl.Block>:
 def Blocks.hoist(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
   Blocks.hoist.in(bs, Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Bt.BitTree.none{}))
 
+# Forks that pay
+# --------------
+#
+# A frame is no fork when each call that it waits for gets a number below 64 that stands in the program: such a call is short. This choice is free, and a
+# program without a fork that pays gets the module for one lane only
+
+def Atom.is_small(a: Fl.Atom) -> Bool:
+  match a:
+    case Fl.Atom.imm{Fl.Val.nat{n}}:
+      Nat.is_lt(n, 64n)
+    case _:
+      False{}
+
+def Atoms.is_small(as: List<&2, Fl.Atom>) -> Bool:
+  match as:
+    case Nil{}:
+      False{}
+    case Con{a, rest}:
+      Bool.or(Atom.is_small(a), Atoms.is_small(rest))
+
+def Code.is_short(c: Fl.Code) -> Bool:
+  match c:
+    case Fl.Code.op{_, d}:
+      Code.is_short(d)
+    case Fl.Code.jump{_, as}:
+      Atoms.is_small(as)
+    case _:
+      False{}
+
+def Loud.add(short: Bool, +f: Nt.Fn, t: Loud()) -> Loud():
+  match short:
+    case True{}:
+      t
+    case False{}:
+      Bt.BitTree.set32(Nt.Fn, t, U32.from_nat(Sl.Fn.num(f)), f)
+
+# the frames that wait for a call that may be long
+def Code.loud(c: Fl.Code, t: Loud()) -> Loud():
+  match c:
+    case Fl.Code.push{f, _, +d}:
+      Code.loud(d, Loud.add(Code.is_short(d), f, t))
+    case Fl.Code.open{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.split{_, _, d}:
+      Code.loud(d, t)
+    case Fl.Code.unpair{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.pair{_, _, d}:
+      Code.loud(d, t)
+    case Fl.Code.data{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.rfl{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.norm{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.op{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.mat{_, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.more{_, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.num{_, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.test{_, _, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.len{_, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.at{_, _, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.put{_, _, _, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.arm{_, _, _, h, o, m}:
+      Code.loud(m, Code.loud(o, Code.loud(h, t)))
+    case Fl.Code.ret{_}:
+      t
+    case Fl.Code.eval{_}:
+      t
+    case Fl.Code.app{_, _, _}:
+      t
+    case Fl.Code.apply{_, _, _}:
+      t
+    case Fl.Code.jump{_, _}:
+      t
+    case Fl.Code.min{_, _}:
+      t
+    case Fl.Code.stuck{}:
+      t
+
+def Blocks.loud(bs: List<&2, Fl.Block>, t: Loud()) -> Loud():
+  match bs:
+    case Nil{}:
+      t
+    case Con{Fl.Block{_, _, _, c}, rest}:
+      Blocks.loud(rest, Code.loud(c, t))
+
 def Obj.of.in(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
-  Bodies.flags(Bui.Obj.of(Sl.Blocks.sel(bs)), Fk.Frames.index(bs, Bt.BitTree.none{}))
+  Bodies.flags(Bui.Obj.of(Sl.Blocks.sel(bs)), Fk.Frames.index(bs, Bt.BitTree.none{}), Blocks.loud(bs, Bt.BitTree.none{}))
 
 def Obj.of(bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
   Obj.of.in(Blocks.hoist(Sl.Home.blocks(~Tune.limits(), bs)))

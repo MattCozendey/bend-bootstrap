@@ -104,13 +104,13 @@ def Clock() -> Sh.Exp:
 
 # the lane l has its highest bit in the variable of ../peers.bend, and only its clock changes, which nothing reads again
 def Peers() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+w: U32 -> @+x: U32 -> A.Yes(Nat.is_lt(l, 64n)) -> A.Yes(Bt.Vars.there(84n, 0, vs)) -> Bt.Vars.has(vs, G.Vars(), w) -> {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>} -> Bt.Slot.is(bs, two, l, 23n, x) ->
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+w: U32 -> @+x: U32 -> A.Yes(Nat.is_lt(l, 64n)) -> A.Yes(Bt.Vars.there(U32.to_nat(G.Vars()), 0, vs)) -> Bt.Vars.has(vs, G.Vars(), w) -> {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>} -> Bt.Slot.is(bs, two, l, 23n, x) ->
     Sigma<List<&2, U32>, ws => Sigma<U32, y => Bt.Vars.has(ws, Pr.Peer.parent_bit(), Highest(l)) & Bt.Vars.but([Pr.Peer.parent_bit(), Pr.Peer.children(), Pr.Peer.clock()], vs, ws) &
       (@+cs: Mm.Buffers -> {Bt.Hold.go(bs, two, l, 23n, y) == Some{cs} : Maybe<&2, Mm.Buffers>} -> {Me.Code.run(Pr.Peer.begin(G.Width(), Clock(), Ma.End()), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>})>>
 
 # a lane but the first one finds the bank b, when its own parity is in Bank
 def Finds.bank() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+b: Bool -> @+x: U32 -> A.Yes(Nat.is_lt(0n, l)) -> A.Yes(Nat.is_lt(l, 64n)) -> Banks.fine(bs, two, b) -> A.Yes(Bt.Vars.there(84n, 0, vs)) ->
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+b: Bool -> @+x: U32 -> A.Yes(Nat.is_lt(0n, l)) -> A.Yes(Nat.is_lt(l, 64n)) -> Banks.fine(bs, two, b) -> A.Yes(Bt.Vars.there(U32.to_nat(G.Vars()), 0, vs)) ->
     Bt.Vars.has(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))) -> Bt.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) -> Bt.Vars.has(vs, Pr.Peer.parent_bit(), Highest(l)) -> Bt.Slot.is(bs, two, l, 48n, x) -> Bt.Vars.has(vs, G.Bank(), x) ->
       {Me.Exp.eval(X(Ma.Xor(G.V(G.Bank()), G.First(Ma.Add(G.K(G.At.away()), Sh.Exp.ones{Ma.Sub(G.V(Pr.Peer.parent_bit()), G.K(1))})))), Gr.U(l), vs, bs) == Some{Me.Bit(b)} : Maybe<&2, U32>}
 
@@ -131,7 +131,7 @@ def Heard(same: Bool, +bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32) -> Maybe<&2,
 
 # with the epoch e in that bank it knows e after Epoch.see, and touches no word when it knew it before
 def Hears() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+b: Bool -> @+e: U32 -> @+f: U32 -> @+cs: Mm.Buffers -> A.Yes(Bt.Vars.there(84n, 0, vs)) -> Epoch.fine(bs, two, b, e) -> Bt.Slot.is(bs, two, l, 47n, f) ->
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+b: Bool -> @+e: U32 -> @+f: U32 -> @+cs: Mm.Buffers -> A.Yes(Bt.Vars.there(U32.to_nat(G.Vars()), 0, vs)) -> Epoch.fine(bs, two, b, e) -> Bt.Slot.is(bs, two, l, 47n, f) ->
     Bt.Vars.has(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))) -> Bt.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) -> Bt.Vars.has(vs, G.Bank(), Me.Bit(b)) -> {Heard(U32.is_eq(e, f), bs, two, l, e) == Some{cs} : Maybe<&2, Mm.Buffers>} ->
       Sigma<List<&2, U32>, ws => {Me.Code.run(G.Group.slice(G.Epoch.see()), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>} & Bt.Vars.but([G.T(), G.Ent(), G.Fc(), G.Ripe(), G.Aged(), G.Spec(), G.Late.var(), G.Join(), G.Ready()], vs, ws)>
 
@@ -140,7 +140,7 @@ def Hears() -> Type:
 
 # its own parity, the last word but one that it writes
 def Turns() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+x: U32 -> @+cs: Mm.Buffers -> A.Yes(Bt.Vars.there(84n, 0, vs)) -> Bt.Vars.has(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))) -> Bt.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) ->
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+x: U32 -> @+cs: Mm.Buffers -> A.Yes(Bt.Vars.there(U32.to_nat(G.Vars()), 0, vs)) -> Bt.Vars.has(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))) -> Bt.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) ->
     Bt.Slot.is(bs, two, l, 48n, x) -> {Bt.Hold.go(bs, two, l, 48n, U32.xor(x, 1)) == Some{cs} : Maybe<&2, Mm.Buffers>} ->
       {Me.Code.run(G.Group.slice(G.Hold(G.K(G.At.parity()), Ma.Xor(G.M(G.K(G.At.parity())), G.K(1)), Ma.End())), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{vs, cs}} : Maybe<&2, Me.St>}
 
@@ -164,11 +164,11 @@ def Counted(k: Nat, +c: Nat, +bs: Mm.Buffers, +two: Nat, +w: Nat) -> Maybe<&2, M
 
 # and the first lane those of the classes that are away, one after the other
 def Counts() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+w: Nat -> @+cs: Mm.Buffers -> A.Yes(Nat.is_le(w, 64n)) -> A.Yes(Bt.Vars.there(84n, 0, vs)) -> Bt.Vars.has(vs, G.Vars(), Gr.U(w)) -> Bt.Vars.has(vs, G.Base(), 0) -> Bt.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) ->
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+w: Nat -> @+cs: Mm.Buffers -> A.Yes(Nat.is_le(w, 64n)) -> A.Yes(Bt.Vars.there(U32.to_nat(G.Vars()), 0, vs)) -> Bt.Vars.has(vs, G.Vars(), Gr.U(w)) -> Bt.Vars.has(vs, G.Base(), 0) -> Bt.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) ->
     {Counted(6n, 0n, bs, two, w) == Some{cs} : Maybe<&2, Mm.Buffers>} -> {Me.Code.run(G.Group.slice(Away()), 0, 0, 0, vs, bs) == Some{Me.St{vs, cs}} : Maybe<&2, Me.St>}
 
 # the epoch goes to the bank that the next dispatch reads
 def Says() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+b: Bool -> @+e: U32 -> @+cs: Mm.Buffers -> A.Yes(Bt.Vars.there(84n, 0, vs)) -> Bt.Vars.has(vs, G.Base(), 0) -> Bt.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) -> Bt.Vars.has(vs, G.T(), Me.Bit(Bool.not(b))) ->
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+b: Bool -> @+e: U32 -> @+cs: Mm.Buffers -> A.Yes(Bt.Vars.there(U32.to_nat(G.Vars()), 0, vs)) -> Bt.Vars.has(vs, G.Base(), 0) -> Bt.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) -> Bt.Vars.has(vs, G.T(), Me.Bit(Bool.not(b))) ->
     Bt.Slot.is(bs, two, 0n, 47n, e) -> {Bt.Hold.go(bs, two, 0n, Nat.add(50n, A.One(Bool.not(b))), e) == Some{cs} : Maybe<&2, Mm.Buffers>} ->
       {Me.Code.run(G.Group.slice(G.Hold(Ma.Add(G.K(G.At.epochs()), G.V(G.T())), G.M(G.K(G.At.epoch())), Ma.End())), 0, 0, 0, vs, bs) == Some{Me.St{vs, cs}} : Maybe<&2, Me.St>}
