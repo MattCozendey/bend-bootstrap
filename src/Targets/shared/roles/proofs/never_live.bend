@@ -45,6 +45,8 @@ import ./value_joined.bend as Vj
 import ./value_show.bend as Sh
 import ./helper_answer.bend as Ha
 import ./never_held.bend as Nh
+import ../../../../Book/impl.bend as Bk
+import ../../../../Compiler/Build/program.bend as Pr
 import ../../../Spirv/tuning.bend as Tuns
 import ../../../Pair/proofs/partner.bend as Pp
 import ../../../../Compiler/Native/proofs/terms.bend as Te
@@ -692,6 +694,16 @@ def never(~limits: Cfg.Limits, +q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.
   w: {Nv.Helper.at(~limits, q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   Nh.never(~limits, q, ok, ap, i, rs, u, r, all(Fs.Prog.blocks(q), has.app(q), i, rs, h), g, cut, m, w)
 
+# What is left to prove: each turn of a program of a book is Live at its start
+def Turns.live(~limits: Cfg.Limits) -> Type:
+  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> @+q: Fs.Prog -> @+p: Tg.Bytes() -> @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+ok: Pr.Homes.are_ok(~limits, n, ds, hs) ->
+    @+eq: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog} -> @+apart: T(Ck.Apart(q)) -> @+fine: T(Fs.Prog.is_ok(q)) -> @+i: Tg.Bytes() -> @+rs: Bs() -> Starts(Fs.Prog.blocks(q), i, rs)
+
+# FACT: then Never holds, in its own text
+def never.law(~limits: Cfg.Limits, h: Turns.live(~limits)) -> Nv.Never(~limits):
+  +n => +ds => +hs => +q => +p => +read => +ok => +eq => +apart => +fine => +i => +rs => +u => +real => +g => +cut => +m => w =>
+    never(~limits, q, fine, apart, i, rs, u, real, h(n)(ds)(hs)(q)(p)(read)(ok)(eq)(apart)(fine)(i)(rs), g, cut, m, w)
+
 # with the limits of the targets, so that the solver sees it
 def wasm.never(+q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +u: Pa.Offer, r: Nv.Real(q, i, rs, u), h: Starts(Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat,
   w: {Nv.Helper.at(~Tune.limits(), q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
@@ -700,3 +712,9 @@ def wasm.never(+q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: T
 def spirv.never(+q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +u: Pa.Offer, r: Nv.Real(q, i, rs, u), h: Starts(Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat,
   w: {Nv.Helper.at(~Tuns.limits(), q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   never(~Tuns.limits(), q, ok, ap, i, rs, u, r, h, g, cut, m, w)
+
+def wasm.never.law(h: Turns.live(~Tune.limits())) -> Nv.Never(~Tune.limits()):
+  never.law(~Tune.limits(), h)
+
+def spirv.never.law(h: Turns.live(~Tuns.limits())) -> Nv.Never(~Tuns.limits()):
+  never.law(~Tuns.limits(), h)
