@@ -78,3 +78,23 @@ def Cut.next(~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, k: Cut<C>, a: T.Byte
   match k:
     case Cut{0n, +o, c}: H.Pulse.end{Cut{0n, o, c}, o}
     case Cut{1n+left, o, c}: Cut.after(~C, left, o, next(c)(a))
+
+# what was said before an end without a halt: how many words, and that end. With no such end it is all of them, and the end does
+# not matter
+def Cut.count(ss: List<&2, Said>) -> Nat:
+  match ss:
+    case Nil{}: 0n
+    case Con{Said.asks{_}, rest}: 1n+Cut.count(rest)
+    case Con{Said.ends{Oc.Outcome.halt{_, _}}, _}: 1n
+    case Con{Said.ends{_}, _}: 0n
+
+def Cut.stop(o: Oc.Outcome) -> Oc.Outcome:
+  match o:
+    case Oc.Outcome.halt{_, _}: Oc.Outcome.out_of_memory{}
+    case other: other
+
+def Cut.last(ss: List<&2, Said>) -> Oc.Outcome:
+  match ss:
+    case Nil{}: Oc.Outcome.out_of_memory{}
+    case Con{Said.asks{_}, rest}: Cut.last(rest)
+    case Con{Said.ends{o}, _}: Cut.stop(o)

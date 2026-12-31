@@ -121,3 +121,73 @@ def follows(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
   ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, ~D: Data, ~other: D -> T.Bytes() -> H.Pulse<D>) ->
   F.follows(~X, ~drive, ~read, ~replay, ~C, ~next, ~D, ~other):
   +fuel => +c => +d => +p => +seen => e => session.same(~X, ~drive, ~read, ~replay, ~C, ~next, ~D, ~other, fuel, c, d, p, seen, e)
+
+# A coordinator that says what the first one says, up to an end without a halt of the second one
+# ----------------------------------------------------------------------------------------------
+
+# what is said to the first n inputs, when the pulse t is the answer to the first of them and rest come after it
+def few(~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, n: Nat, rest: List<&2, T.Bytes()>, t: H.Pulse<C>) -> List<&2, F.Said>:
+  match n:
+    case 0n: Nil{}
+    case 1n+m: F.said(~C, t, k => F.talk(~C, ~next, List.take(&2, T.Bytes(), rest, m), k))
+
+def few.is(~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, n: Nat, +a: T.Bytes(), +rest: List<&2, T.Bytes()>, +c: C) ->
+  {F.talk(~C, ~next, List.take(&2, T.Bytes(), Con{a, rest}, n), c) == few(~C, ~next, n, rest, next(c)(a)) : List<&2, F.Said>}:
+  match n:
+    case 0n: {==}
+    case 1n+m: {==}
+
+# F.Cut.next, when t is the answer of c
+def cut.turn(~C: Data, n: Nat, o: Oc.Outcome, c: C, t: H.Pulse<C>) -> H.Pulse<F.Cut<C>>:
+  match n:
+    case 0n:
+      +l = o
+      H.Pulse.end{F.Cut{0n, l, c}, l}
+    case 1n+m: F.Cut.after(~C, m, o, t)
+
+def cut.turn.is(~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, n: Nat, +o: Oc.Outcome, +c: C, +a: T.Bytes(), +rest: List<&2, T.Bytes()>) ->
+  {F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), Con{a, rest}, F.Cut{n, o, c}) == F.said(~F.Cut<C>, cut.turn(~C, n, o, c, next(c)(a)), k => F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), rest, k)) : List<&2, F.Said>}:
+  match n:
+    case 0n: {==}
+    case 1n+m: {==}
+
+def cut.input(~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, ~D: Data, ~other: D -> T.Bytes() -> H.Pulse<D>,
+  +c: C, +rest: List<&2, T.Bytes()>, t: H.Pulse<C>, u: H.Pulse<D>, +e: {few(~C, ~next, F.Cut.count(F.said(~D, u, k => F.talk(~D, ~other, rest, k))), rest, t) == few(~D, ~other, F.Cut.count(F.said(~D, u, k => F.talk(~D, ~other, rest, k))), rest, u) : List<&2, F.Said>},
+  more: @+c1: C -> @+d1: D -> {F.talk(~C, ~next, List.take(&2, T.Bytes(), rest, F.Cut.count(F.talk(~D, ~other, rest, d1))), c1) == F.talk(~D, ~other, List.take(&2, T.Bytes(), rest, F.Cut.count(F.talk(~D, ~other, rest, d1))), d1) : List<&2, F.Said>} ->
+    {F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), rest, F.Cut{F.Cut.count(F.talk(~D, ~other, rest, d1)), F.Cut.last(F.talk(~D, ~other, rest, d1)), c1}) == F.talk(~D, ~other, rest, d1) : List<&2, F.Said>}) ->
+  {F.said(~F.Cut<C>, cut.turn(~C, F.Cut.count(F.said(~D, u, k => F.talk(~D, ~other, rest, k))), F.Cut.last(F.said(~D, u, k => F.talk(~D, ~other, rest, k))), c, t), k => F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), rest, k)) == F.said(~D, u, k => F.talk(~D, ~other, rest, k)) : List<&2, F.Said>}:
+  match t u:
+    case H.Pulse.reply{+c1, +q} H.Pulse.end{+d1, Oc.Outcome.halt{+qs, +bs}}:
+      K.ft({F.said(~F.Cut<C>, cut.turn(~C, F.Cut.count(F.said(~D, H.Pulse.end{d1, Oc.Outcome.halt{qs, bs}}, k => F.talk(~D, ~other, rest, k))), F.Cut.last(F.said(~D, H.Pulse.end{d1, Oc.Outcome.halt{qs, bs}}, k => F.talk(~D, ~other, rest, k))), c, H.Pulse.reply{c1, q}), k => F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), rest, k)) == F.said(~D, H.Pulse.end{d1, Oc.Outcome.halt{qs, bs}}, k => F.talk(~D, ~other, rest, k)) : List<&2, F.Said>}, Equal.cong(List<&2, F.Said>, Bool, ss => first.asks(ss), few(~C, ~next, F.Cut.count(F.said(~D, H.Pulse.end{d1, Oc.Outcome.halt{qs, bs}}, k => F.talk(~D, ~other, rest, k))), rest, H.Pulse.reply{c1, q}), few(~D, ~other, F.Cut.count(F.said(~D, H.Pulse.end{d1, Oc.Outcome.halt{qs, bs}}, k => F.talk(~D, ~other, rest, k))), rest, H.Pulse.end{d1, Oc.Outcome.halt{qs, bs}}), e))
+    case H.Pulse.end{+c1, +l} H.Pulse.end{+d1, Oc.Outcome.halt{+qs, +bs}}: e
+    case _ H.Pulse.end{+d1, Oc.Outcome.yield{+qs}}: {==}
+    case _ H.Pulse.end{+d1, Oc.Outcome.out_of_memory{}}: {==}
+    case _ H.Pulse.end{+d1, Oc.Outcome.out_of_stack{}}: {==}
+    case _ H.Pulse.end{+d1, Oc.Outcome.refused{}}: {==}
+    case _ H.Pulse.end{+d1, Oc.Outcome.no_result{}}: {==}
+    case _ H.Pulse.end{+d1, Oc.Outcome.unsupported{}}: {==}
+    case _ H.Pulse.end{+d1, Oc.Outcome.trap{}}: {==}
+    case _ H.Pulse.end{+d1, Oc.Outcome.not_done{}}: {==}
+    case H.Pulse.end{+c1, +l} H.Pulse.reply{+d1, +r}:
+      K.ff({F.said(~F.Cut<C>, cut.turn(~C, F.Cut.count(F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k))), F.Cut.last(F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k))), c, H.Pulse.end{c1, l}), k => F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), rest, k)) == F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k)) : List<&2, F.Said>}, Equal.cong(List<&2, F.Said>, Bool, ss => first.asks(ss), few(~C, ~next, F.Cut.count(F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k))), rest, H.Pulse.end{c1, l}), few(~D, ~other, F.Cut.count(F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k))), rest, H.Pulse.reply{d1, r}), e))
+    case H.Pulse.reply{+c1, +q} H.Pulse.reply{+d1, +r}:
+      K.cong2(T.Bytes(), List<&2, F.Said>, List<&2, F.Said>, x => ss => Con{F.Said.asks{x}, ss}, q, r, F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), rest, F.Cut{F.Cut.count(F.talk(~D, ~other, rest, d1)), F.Cut.last(F.talk(~D, ~other, rest, d1)), c1}), F.talk(~D, ~other, rest, d1),
+        Equal.cong(List<&2, F.Said>, T.Bytes(), ss => first.request(ss), few(~C, ~next, F.Cut.count(F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k))), rest, H.Pulse.reply{c1, q}), few(~D, ~other, F.Cut.count(F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k))), rest, H.Pulse.reply{d1, r}), e),
+        more(c1, d1, Equal.cong(List<&2, F.Said>, List<&2, F.Said>, ss => others(ss), few(~C, ~next, F.Cut.count(F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k))), rest, H.Pulse.reply{c1, q}), few(~D, ~other, F.Cut.count(F.said(~D, H.Pulse.reply{d1, r}, k => F.talk(~D, ~other, rest, k))), rest, H.Pulse.reply{d1, r}), e)))
+
+# the first one, stopped where the second one stops, says all that the second one says
+def cut.same(~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, ~D: Data, ~other: D -> T.Bytes() -> H.Pulse<D>,
+  as: List<&2, T.Bytes()>, +c: C, +d: D,
+  +e: {F.talk(~C, ~next, List.take(&2, T.Bytes(), as, F.Cut.count(F.talk(~D, ~other, as, d))), c) == F.talk(~D, ~other, List.take(&2, T.Bytes(), as, F.Cut.count(F.talk(~D, ~other, as, d))), d) : List<&2, F.Said>}) ->
+  {F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), as, F.Cut{F.Cut.count(F.talk(~D, ~other, as, d)), F.Cut.last(F.talk(~D, ~other, as, d)), c}) == F.talk(~D, ~other, as, d) : List<&2, F.Said>}:
+  match as:
+    case Nil{}: {==}
+    case Con{+a, +rest}:
+      Equal.trans(List<&2, F.Said>, F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), Con{a, rest}, F.Cut{F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), F.Cut.last(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), c}),
+        F.said(~F.Cut<C>, cut.turn(~C, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), F.Cut.last(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), c, next(c)(a)), k => F.talk(~F.Cut<C>, ~(k => x => F.Cut.next(~C, ~next, k, x)), rest, k)), F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k)),
+        cut.turn.is(~C, ~next, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), F.Cut.last(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), c, a, rest),
+        cut.input(~C, ~next, ~D, ~other, c, rest, next(c)(a), other(d)(a),
+          K.trans3(List<&2, F.Said>, few(~C, ~next, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), rest, next(c)(a)), F.talk(~C, ~next, List.take(&2, T.Bytes(), Con{a, rest}, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k)))), c), F.talk(~D, ~other, List.take(&2, T.Bytes(), Con{a, rest}, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k)))), d), few(~D, ~other, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), rest, other(d)(a)),
+            Equal.sym(List<&2, F.Said>, F.talk(~C, ~next, List.take(&2, T.Bytes(), Con{a, rest}, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k)))), c), few(~C, ~next, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), rest, next(c)(a)), few.is(~C, ~next, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), a, rest, c)),
+            e, few.is(~D, ~other, F.Cut.count(F.said(~D, other(d)(a), k => F.talk(~D, ~other, rest, k))), a, rest, d)),
+          c1 => d1 => e1 => cut.same(~C, ~next, ~D, ~other, rest, c1, d1, e1)))

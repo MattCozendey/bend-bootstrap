@@ -22,13 +22,16 @@ def wrap(~A: Data, p: Maybe<&2, H.Pulse<A>>, f: A -> X) -> Maybe<&2, H.Pulse<X>>
     case Some{H.Pulse.reply{x, bs}}: Some{H.Pulse.reply{f(x), bs}}
     case Some{H.Pulse.end{x, o}}: Some{H.Pulse.end{f(x), o}}
 
-def drive(e: B.E(~X), k: Nat, live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<X>>:
+def step(live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<X>>:
   match x:
     case X.wasm{+f, w}:
       wrap(~W.Wasm.Resident, W.Wasm.drive(live, mapped, f, w, bs), y => X.wasm{f, y})
     case X.spirv{+f, s}:
       window = Bool.pick(S.Spirv.Window, mapped, S.Spirv.Window.request{}, S.Spirv.Window.local{})
       wrap(~S.Spirv.Resident, S.Spirv.drive(live, window, f, s, bs), y => X.spirv{f, y})
+
+def drive(e: B.E(~X), k: Nat, live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<X>>:
+  step(live, mapped, x, bs)
 
 def restore(x: X, i: T.Bytes(), rs: List<&2, T.Bytes()>, saved: List<&2, T.Bytes()>) -> O.Outcome:
   match x:
