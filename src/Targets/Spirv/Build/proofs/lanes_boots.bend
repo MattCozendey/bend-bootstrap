@@ -49,10 +49,9 @@ def Vars() -> Data:
 # What may change behind the machine's back
 # -----------------------------------------
 
-# the word i of control says how many pages the buffer b has: as many as before, or more, and no more than there are
+# the word i of control says how many pages the buffer b has: as many as before, or all that there are now
 def Pages.near(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +b: U32) -> Data:
-  Gc.Alt({Me.Read(v, 0, i) == Me.Read(u, 0, i) : Maybe<&2, U32>}, Hp.Ex(U32, x => Hp.Ex(U32, y => Hp.Ex(U32, n => Gc.And(S.Control.is(v, i, x), Gc.And(S.Control.is(u, i, y), Gc.And({W.Size(u, b) == Some{n} : Maybe<&2, U32>},
-    Gc.And(Gc.Le(U32.to_nat(x), U32.to_nat(y)), Gc.Le(U32.to_nat(y), U32.to_nat(U32.shrn(n, 14n)))))))))))
+  Gc.Alt({Me.Read(v, 0, i) == Me.Read(u, 0, i) : Maybe<&2, U32>}, Hp.Ex(U32, y => Gc.And(S.Control.is(u, i, y), {W.Size(u, b) == Some{U32.mul(y, 16384)} : Maybe<&2, U32>})))
 
 # The word of the memory that says how many of its roots a collection may keep, two words before the base of the first lane. At the start of a dispatch it gets the number of the mode none
 def Spare.is(+v: Mm.Buffers, +i: U32) -> Data:
@@ -86,9 +85,10 @@ def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
       Gc.And(Gc.And(Pages.near(v, u, 34, 1), Pages.near(v, u, 38, 2)), Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)),
         Gc.And(Memory.near(v, u), Gc.And(Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
 
-# The first lane writes how many frames it watches into the memory at the start of each dispatch, once it has registers (Top of ../../Machine/group.bend): that is 0, and the word is 0 already
+# The first lane writes how many frames it watches into the memory at the start of each dispatch, once it has registers (Top of ../../Machine/group.bend): that is 0, and the word is 0 already. The register of
+# its watched frames is the one of the start: so with whole pages both words that Top writes are there (simfacts)
 def Count.zero(+v: Mm.Buffers) -> Data:
-  Gc.Alt(S.Control.is(v, G.Reg.start(), 0), Hp.Ex(U32, b => Gc.And(S.Control.is(v, G.Reg.base(), b), {Me.Read(v, 1, U32.sub(U32.shrn(b, 2n), 1920)) == Some{0} : Maybe<&2, U32>})))
+  Gc.Alt(S.Control.is(v, G.Reg.start(), 0), Gc.And(S.Control.is(v, G.Reg.base(), G.Start.bytes()), {Me.Read(v, 1, 128) == Some{0} : Maybe<&2, U32>}))
 
 # A turn of the first lane
 # ------------------------
