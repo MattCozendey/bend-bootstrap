@@ -163,3 +163,11 @@ WORK.BLOCK.LAW AND STUCK.LAW (done, 505e4974): both in the text of a8c8f1ab, wit
 TOOLS
   handover/tools/roles.sh: one book of all roles files of src/main.bend, 3 minutes. src/main.bend itself is out of the memory of the front end since 505e4974.
   handover/tools/shake.ts orders the files of proofs by the defs that use a law. One cycle is left (gc_keep and gc_write), and it does no harm.
+
+MAIN.OFFERS (done, bcc98a06b): main_offers.bend `offers` (wasm: `wasm.offers`), small book 4943 of 4943
+  From Nc.Runs at h0, Nc.From (the call block{f,w,vs,Nil} over the rows rs0), Path, Tail.call(s) == Some{d}, Fuel(n, 1n, m), Facts (tight, all, is_good, Since) and
+  Offered of any/site.bend for d  ->  Main.offers(names, r, run, t, Runs.far(p, n0, rs), 1n, n, e).
+  Known: Je.Ok, Has, Fits, the names (names == Names.of(ns, fb) AND Cuts.named(cuts, ns, fb)), Mid. Also needed: Nh.All (from Turns.live(~limits, False)) and Right of the source.
+  Ms.Main.built without Cuts.named is too weak: with us = Nil no name has a function, and Offer.at asks one. The track built changes it.
+  Below: offer_held.bend (Cuts.at, Held.fine), stick_or.bend (code with a cut comes to its push, or sticks, or is wrong), rows_wrong.bend (role wrong, then the source too).
+MAIN.GOES (done): main_next_call.bend `goes`, main_passes.bend `passes`, source_call.bend `Passes`. The track workroom uses them in main_block.bend.

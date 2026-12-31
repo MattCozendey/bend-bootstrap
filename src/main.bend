@@ -358,6 +358,12 @@ import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
+import ./Targets/shared/roles/proofs/rows_wrong.bend as RolesRowsWrong
+import ./Targets/shared/roles/proofs/main_next_call.bend as RolesMainNextCall
+import ./Targets/shared/roles/proofs/main_passes.bend as RolesMainPasses
+import ./Targets/shared/roles/proofs/stick_or.bend as RolesStickOr
+import ./Targets/shared/roles/proofs/offer_held.bend as RolesOfferHeld
+import ./Targets/shared/roles/proofs/main_offers.bend as RolesMainOffers
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
