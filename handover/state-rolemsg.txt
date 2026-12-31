@@ -38,4 +38,21 @@ DONE (2026-12-31), all in the whole book of src/main.bend, on 112685e of wip/sim
   Fun.pack gives a none when the writer gives none. That the writer gives a block when it can is the law block.writes, not used here.
   src/main.bend imports said_wait, said_ask, offer_whole and finish_run.
 
-NEXT: said_state.bend has the statements in the words of state.bend: Offer.is_right (14), Wait.is_right, Finish.is_right (18). They are not proven. Open too: the branches of Fun.offer and Fun.join that start a collection.
+BOTH LAWS OF THIS TRACK ARE PROVEN, with the text of steps.bend, for WASM and SPIR-V (files in roles/proofs)
+  Offer.law (14): offer_right.bend, wasm and spirv. Two premises: Kinds.law (part 1) and Safe.law, plain parameters, each used once. Steps: Offer.count.
+    offer_asks.any    Fun.offer from Main.runs, with room or after Rt.collect (collect_here.asked of codec), any number of steps
+    offer_law.room.next, offer_room (enough steps, few, none), offer_next (goes.next, made.next: into Main.next)
+    offer_sent        the sent call stands for the real one (Val.sent), and a frame with a cut has at most 31 values
+    offer_state.made.rests, off_state.off.runs, keep_state, talk_offer, call_frames, site_words, main_found, words_two, read_cell
+  Finish.law (18): finish_right.bend, wasm and spirv. No premise. Steps: Finish.count.
+    pack_tree.done    from Sa.Dones.tree to Ps.Done; finish_found: the functions of a helper; finish_state.rests: Sa.Work.rests after the message
+    work_blocks (reads, tells) and queue_ends (done.says) are of the track rolecall
+  General lemmas: tail_run.bend (what a run with fewer steps does, from the one with enough), next_later.bend (k steps before a Main.next, and a larger bound)
+  Join.law is of simsteps (main_law.bend); the case without room can go the way of offer_asks.far.at.
+
+TRICKS SINCE THEN
+  S.Wd.u32 of block_spec.bend and of field_spec.bend are two defs: for an unknown number the solver does not take one for the other. Match on the number first (offer_right.words.of).
+  A let with a type that nothing uses is not checked. To test the premises of a refused call one by one, give each its own def that uses it.
+  A parameter that has the name of a def hides the def: "an application past its head's known type".
+
+NEXT: nothing is open in this track. No review sweep was run on the files that changed (offer_*, said_*, pack_*, finish_run, one pattern of work_blocks).
