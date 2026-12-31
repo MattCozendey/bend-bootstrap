@@ -103,6 +103,14 @@ import ./Targets/Pair/proofs/link/told.bend as PairToldProof
 import ./Targets/Pair/proofs/link/told_names.bend as PairToldNamesProof
 import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
 import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
+import ./Targets/Pair/proofs/link/begins_out.bend as PairBeginsOutProof
+import ./Targets/Pair/proofs/link/entries.bend as PairEntriesProof
+import ./Targets/Pair/proofs/link/notes.bend as PairNotesProof
+import ./Targets/Pair/proofs/link/roots2.bend as PairRootsOutProof
+import ./Targets/Pair/proofs/link/starts.bend as PairStartsProof
+import ./Targets/Pair/proofs/live_fair.bend as PairLiveFairProof
+import ./Targets/Pair/proofs/link/pair_try.bend as PairStepProof
+import ./Targets/Pair/proofs/link/pair_quiet.bend as PairQuietProof
 import ./Targets/Pair/proofs/link/dues.bend as PairDuesProof
 import ./Targets/Pair/proofs/link/goes_act.bend as PairActProof
 import ./Targets/Pair/proofs/link/goes_due.bend as PairWakeRunsProof
