@@ -35,6 +35,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/may.bend as May
+import ../../Machine/proofs/host/done.bend as Dn
 import ../../Link/spec.bend as Ls
 import ../../Link/proofs/boot.bend as Bt
 import ../../Link/proofs/contracts.bend as Ic
@@ -44,6 +45,8 @@ import ../../Link/proofs/session.bend as Ss
 import ../../proofs/layout_proof.bend as Lyt
 import ../../proofs/modules.bend as Mo
 import ../../tuning.bend as Tune
+import ../../spec.bend as Sp
+import ../../../../Program/impl.bend as Pg
 import ./lanes_boot.bend as Lb
 import ./lanes_session.bend as Ses
 import ./lanes_four.bend as R
@@ -299,9 +302,6 @@ def low.is(+p: Fs.Prog, +f: Nat, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), 
   %Be.source(~Tune.layout(), ~Tune.limits(), p) : {Low(f, Js.Prog.join(~Tune.limits(), p), i, rs, Ls.Pages(pages), oks) == Nt.Program.run(f, Rp.Source.program(~Tune.layout(), _), i, rs, Ls.Pages(pages), oks) : Nt.End}
   {==}
 
-def Book(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Data:
-  Gc.And(Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool})
-
 # a driver with limits, when Flow gives a trace
 def sure.limits.of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace,
   h: Mo.Runs(Sl.Prog.source(~Tune.layout(), ~Tune.limits(), R.Prog(n, ds, hs)), i, rs, tr)) -> Sigma<Nat, f0 => Sure0(X.Joined(n, ds, hs), i, rs, False{}, pages, f0)>:
@@ -336,3 +336,147 @@ def sure.free.of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr
           fair(n, ds, hs, hk, ok, i, rs, True{}, pages, f0, oks, m => K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, is_memory(Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks)), False{},
             Equal.cong(Nt.End, Bool, x => is_memory(x), Nt.End.memory{}, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Equal.sym(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Nt.End.memory{}, m)),
             (%Equal.sym(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Nu.Trace.end(tr), e) : {is_memory(_) == False{} : Bool}; trace.memory(tr)))))}}
+
+# the memory that the law asks for, as modules.bend has it
+def big.of(+ds: List<&2, Bk.Def>, +p: T.Bytes(), +i: T.Bytes(), +rs: X.Bs(), +ns: List<&2, Nat>, +pages: Word(64n), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, big: {Nat.is_le(Sp.Spirv.need(p, i, rs, ns), Sv.Spirv.memory(pages)) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Nat.add(Nat.mul(Nms.n64(), Nat.add(Pg.Form.size.defs(ds), Se3.Session.largest.of(Some{ds}, ns, i, rs))), Nms.n16777216()), Nat.mul(Nms.n960(), Pg.Form.size.defs(ds))), Nat.mul(Nms.n65536(), Ls.Pages(pages))) == True{} : Bool}:
+  %rd : {Nat.is_le(Nat.add(Nat.add(Nat.mul(Nms.n64(), Nat.add(Pg.Program.size.of(_), Se3.Session.largest.of(_, ns, i, rs))), Nms.n16777216()), Nat.mul(Nms.n960(), Pg.Program.size.of(_))), Nat.mul(Nms.n65536(), Ls.Pages(pages))) == True{} : Bool}
+  big
+
+def sure.free(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), h: X.Ample(ds, i, rs, pages)) -> Sigma<Nat, f0 => Sure0(X.Joined(n, ds, hs), i, rs, True{}, pages, f0)>:
+  match h:
+    case Tuple{+p, Tuple{+ns, Tuple{+tr, Tuple{+rd, Tuple{+g, +big}}}}}:
+      +h2 = {(%rd : {Se3.Session.gives.of(_, ns, i, rs) == Some{tr} : Maybe<&2, Se3.Session.Trace>}; g) : {Se3.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Se3.Session.Trace>}}
+      sure.free.of(n, ds, hs, hk, ok, i, rs, pages, tr, Mo.enough(n, ds, hs, hk, ok, i, rs, ns, tr, pages, h2, Mo.big.drop(Pg.Form.size.defs(ds), Se3.Session.largest.of(Some{ds}, ns, i, rs), Nms.n16777216(), Ls.Pages(pages), big.of(ds, p, i, rs, ns, pages, rd, big))))
+
+# The machine and the run in Native
+# ---------------------------------
+
+def Bound(+q: Fs.Prog, +rs: X.Bs(), +f: Nat) -> Nat:
+  Ss.TurnsBound(rs, Ses.Fb(Src(q), f))
+
+def Turns(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +max: Nat, +f: Nat, +oks: List<&2, Bool>) -> Nt.End:
+  Nt.Program.turns(rs, Nt.Program.turn(f, Ses.Prog(Src(q)), i, Nt.State{Nil{}, Lb.Regs(), Rt.Start.pages(~Tune.layout()), max, oks}), f, Ses.Prog(Src(q)))
+
+def Begin(+code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +ts: X.Rounds(), +gs: X.Grows()) -> Md.Cfg:
+  Ses.Start(code, ts, gs, i, rs)
+
+# out of memory before the first turn, which a driver that is free never is; or at the first turn after k steps, with the grows gs2 left, and from there on the machine does what the source says in Native with f steps
+def Native(+q: Fs.Prog, +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +f: Nat, +ts: X.Rounds(), +gs: X.Grows()) -> Data:
+  Gc.Alt(Gc.And({free == False{} : Bool}, Bt.BootOom.of(91n, Begin(code, i, rs, ts, gs), Nil{}, most)),
+    Hp.Ex(X.Grows(), gs2 => Hp.Ex(Nat, k => Gc.And(Gc.And(Gc.Le(k, 91n), Gc.And(Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(most)), X.Grants(free, gs2))),
+      Ss.SessionOut(Bound(q, rs, f), f, Ses.Prog(Src(q)), i, rs, Nil{}, Lb.Regs(), Rt.Start.pages(~Tune.layout()), Sure.Steps(k, Begin(code, i, rs, ts, gs), most), gs2, Nil{}, most)))))
+
+def Fixed.code(+z: X.Fixed) -> List<&2, U32>:
+  X.Made.code(X.Fixed.m(z))
+
+def Native.at(+z: X.Fixed, +f: Nat, +ts: X.Rounds(), +gs: X.Grows()) -> Data:
+  Native(X.Run.q(X.Fixed.run(z)), Fixed.code(z), X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z)), X.Run.free(X.Fixed.run(z)), X.Fixed.most(z), f, ts, gs)
+
+# LAW, lanesslice (lanes_session.bend `runs`): the first module from its start, with one lane
+def Native.law() -> Type:
+  @+z: X.Fixed -> @+f: Nat -> @+ts: X.Rounds() -> @+gs: X.Grows() -> X.Fixed.fine(z) -> X.Grants(X.Run.free(X.Fixed.run(z)), gs) -> Native.at(z, f, ts, gs)
+
+# the machine from x: it ends well in time, or it takes more than f turns, and then the run in Native has no steps left
+def Out(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +f: Nat, +b: Nat, +x: Md.Cfg) -> Data:
+  Gc.Alt(Hp.Ex(Nat, k => Hp.Ex(Oc.Outcome, o => Gc.And(Gc.Le(k, b), Gc.And({Md.Steps(k, x, most) == Md.Cfg.end{o} : Md.Cfg}, R.Good(R.Run{q, i, rs, free}, o))))),
+    Gc.And(Hp.Ex(Nat, k => Gc.And(Gc.Le(f, k), {is_on(Md.Steps(k, x, most)) == True{} : Bool})), Hp.Ex(List<&2, Bool>, oks => Gc.And(Allowed(free, oks), {Low(f, q, i, rs, U32.to_nat(most), oks) == Nt.End.more{} : Nt.End}))))
+
+def allowed.of(free: Bool, +gs: X.Grows(), +oks: List<&2, Bool>, g: X.Grants(free, gs), h: Ss.OpenAllTrue(gs, oks)) -> Allowed(free, oks):
+  match free g:
+    case True{} +e:
+      Ss.open_all_true.get(gs, oks, h, e)
+    case False{} _:
+      Unit{}
+
+def turns.is(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +max: Nat, +f: Nat, +oks: List<&2, Bool>, +le: Li.Le(Rt.Start.pages(~Tune.layout()), max)) -> {Low(f, q, i, rs, max, oks) == Turns(q, i, rs, max, f, oks) : Nt.End}:
+  Ss.prog.run.of.turns(Src(q), f, i, rs, max, oks, Lb.Regs(), {==}, le)
+
+def Judge(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +f: Nat) -> Type:
+  @+oks: List<&2, Bool> -> Allowed(free, oks) -> Fair(q, i, rs, free, Low(f, q, i, rs, U32.to_nat(most), oks))
+
+def good.of(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +e: Nt.End, h: Fair(q, i, rs, free, e)) -> Gc.Alt({e == Nt.End.more{} : Nt.End}, R.Good(R.Run{q, i, rs, free}, Ls.End.outcome(e))):
+  match h:
+    case Tuple{_, r}:
+      r
+
+def wrong.no(-G: Type, +q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +e: Nt.End, h: Fair(q, i, rs, free, e), +w: {e == Nt.End.wrong{} : Nt.End}) -> G:
+  match h:
+    case Tuple{+n, _}:
+      K.ft(G, (%w : {is_wrong(_) == False{} : Bool}; n))
+
+# both parts of a run of the guarded machine, as one run of the model
+def one.run(+k: Nat, +j: Nat, +x: Md.Cfg, +most: U32, +d: Md.Cfg, +sound: May.Sound(d), +e: {Sure.Steps(j, Sure.Steps(k, x, most), most) == d : Md.Cfg}) -> {Md.Steps(Nat.add(k, j), x, most) == d : Md.Cfg}:
+  May.free(Nat.add(k, j), x, most, d, sound, Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k, j), x, most), Sure.Steps(j, Sure.Steps(k, x, most), most), d, Hs.steps.add(k, j, x, most), e))
+
+# the machine did not end, so its end is not that of a run with no steps left
+def end.more(-G: Type, +n: Nat, +x: Md.Cfg, +most: U32, +o: Oc.Outcome, +d: Dn.Done(x), +e: {Md.Steps(n, x, most) == Md.Cfg.end{o} : Md.Cfg}, +y: Nt.End, +eo: {Ls.End.outcome(y) == o : Oc.Outcome}, +m: {y == Nt.End.more{} : Nt.End}) -> G:
+  +a = {(%m : {o == Ls.End.outcome(_) : Oc.Outcome}; Equal.sym(Oc.Outcome, Ls.End.outcome(y), o, eo)) : {o == Oc.Outcome.not_done{} : Oc.Outcome}}
+  K.ff(G, (%a : {Dn.is_done(Md.Cfg.end{_}) == True{} : Bool}; (%e : Dn.Done(_); Dn.steps(n, x, most, d))))
+
+def out.end(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +f: Nat, +x: Md.Cfg, +d: Dn.Done(x), +n: Nat, +hn: Gc.Le(n, Nat.add(91n, Bound(q, rs, f))), +y: Nt.End, +o: Oc.Outcome,
+  +e: {Md.Steps(n, x, most) == Md.Cfg.end{o} : Md.Cfg}, +eo: {Ls.End.outcome(y) == o : Oc.Outcome}, h: Gc.Alt({y == Nt.End.more{} : Nt.End}, R.Good(R.Run{q, i, rs, free}, Ls.End.outcome(y)))) -> Out(q, i, rs, free, most, f, Nat.add(91n, Bound(q, rs, f)), x):
+  match h:
+    case Inl{m}:
+      end.more(Out(q, i, rs, free, most, f, Nat.add(91n, Bound(q, rs, f)), x), n, x, most, o, d, e, y, eo, m)
+    case Inr{g}:
+      Inl{Tuple{n, Tuple{o, Tuple{hn, Tuple{e, (%eo : R.Good(R.Run{q, i, rs, free}, _); g)}}}}}
+
+def out.of(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +f: Nat, +x: Md.Cfg, +d: Dn.Done(x), +k: Nat, +hk: Gc.Le(k, 91n), +le: Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(most)), +gs: X.Grows(), +g: X.Grants(free, gs), judge: Judge(q, i, rs, free, most, f),
+  h: Ss.SessionOut(Bound(q, rs, f), f, Ses.Prog(Src(q)), i, rs, Nil{}, Lb.Regs(), Rt.Start.pages(~Tune.layout()), Sure.Steps(k, x, most), gs, Nil{}, most)) -> Out(q, i, rs, free, most, f, Nat.add(91n, Bound(q, rs, f)), x):
+  match h:
+    case Tuple{+oks, Tuple{+ho, Inl{+w}}}:
+      wrong.no(Out(q, i, rs, free, most, f, Nat.add(91n, Bound(q, rs, f)), x), q, i, rs, free, Low(f, q, i, rs, U32.to_nat(most), oks), judge(oks)(allowed.of(free, gs, oks, g, ho)),
+        Equal.trans(Nt.End, Low(f, q, i, rs, U32.to_nat(most), oks), Turns(q, i, rs, U32.to_nat(most), f, oks), Nt.End.wrong{}, turns.is(q, i, rs, U32.to_nat(most), f, oks, le), w))
+    case Tuple{+oks, Tuple{+ho, Inr{Inl{Tuple{+m, Tuple{+j, Tuple{+vs, Tuple{+mb, Tuple{+b, Tuple{+r, Tuple{+hj, +e}}}}}}}}}}}:
+      Inr{Tuple{Tuple{Nat.add(k, j), Tuple{Ss.le.add.l(f, k, j, hj), (%Equal.sym(Md.Cfg, Md.Steps(Nat.add(k, j), x, most), Md.Cfg.on{vs, mb, b, r}, one.run(k, j, x, most, Md.Cfg.on{vs, mb, b, r}, {==}, e)) : {is_on(_) == True{} : Bool}; {==})}},
+        Tuple{oks, Tuple{allowed.of(free, gs, oks, g, ho), Equal.trans(Nt.End, Low(f, q, i, rs, U32.to_nat(most), oks), Turns(q, i, rs, U32.to_nat(most), f, oks), Nt.End.more{}, turns.is(q, i, rs, U32.to_nat(most), f, oks, le), m)}}}}
+    case Tuple{+oks, Tuple{+ho, Inr{Inr{Tuple{+j, Tuple{+hj, +e}}}}}}:
+      +y = {Low(f, q, i, rs, U32.to_nat(most), oks) : Nt.End}
+      +t = {Turns(q, i, rs, U32.to_nat(most), f, oks) : Nt.End}
+      out.end(q, i, rs, free, most, f, x, d, Nat.add(k, j), Ss.le.add(k, 91n, j, Bound(q, rs, f), hk, hj), y, Ls.End.outcome(Ss.End.prepend(Nil{}, t)), one.run(k, j, x, most, Md.Cfg.end{Ls.End.outcome(Ss.End.prepend(Nil{}, t))}, {==}, e),
+        Equal.cong(Nt.End, Oc.Outcome, v => Ls.End.outcome(v), y, Ss.End.prepend(Nil{}, t), Equal.trans(Nt.End, y, t, Ss.End.prepend(Nil{}, t), turns.is(q, i, rs, U32.to_nat(most), f, oks, le), Equal.sym(Nt.End, Ss.End.prepend(Nil{}, t), t, Ss.end.prepend.nil(t)))),
+        good.of(q, i, rs, free, y, judge(oks)(allowed.of(free, gs, oks, g, ho))))
+
+# LEMMA: what the machine does from the start, by what the runs in Native say
+def out(+q: Fs.Prog, +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), judge: Judge(q, i, rs, free, most, f), h: Native(q, code, i, rs, free, most, f, ts, gs)) -> Out(q, i, rs, free, most, f, Nat.add(91n, Bound(q, rs, f)), Begin(code, i, rs, ts, gs)):
+  match h:
+    case Inl{Tuple{+n, Tuple{+k, Tuple{+hk, Tuple{_, +e}}}}}:
+      Inl{Tuple{k, Tuple{Oc.Outcome.out_of_memory{}, Tuple{Ss.le.add.r(k, 91n, Bound(q, rs, f), hk), Tuple{May.free(k, Begin(code, i, rs, ts, gs), most, Md.Cfg.end{Oc.Outcome.out_of_memory{}}, {==}, e), Inr{Tuple{n, {==}}}}}}}}
+    case Inr{Tuple{+gs2, Tuple{+k, Tuple{Tuple{+hk, Tuple{+le, +g}}, so}}}}:
+      out.of(q, i, rs, free, most, f, Begin(code, i, rs, ts, gs), Dn.next(Sv.Spirv.first(code), Md.Rest{ts, gs, Con{i, rs}, Nil{}}), k, hk, le, gs2, g, judge, so)
+
+# The rest of the run
+# -------------------
+
+def Of(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim) -> X.Fixed:
+  X.Fixed{R.Run{q, i, rs, free}, m, pages, k, lim}
+
+def out.fine(+z: X.Fixed, +f: Nat, +b: Nat, +x: Md.Cfg, h: Gc.Alt(Stops(z, b, x), Runs(z, f, x))) -> X.One.fine(Md.Steps(f, x, X.Fixed.most(z)), z):
+  match h:
+    case Inl{s}:
+      stops.fine(z, b, x, f, s)
+    case Inr{r}:
+      runs.fine(z, f, x, r)
+
+def out.weak(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +f: Nat, +b: Nat, +x: Md.Cfg, h: Out(q, i, rs, free, Sv.Spirv.most(pages), f, b, x)) -> Gc.Alt(Stops(Of(q, m, i, rs, free, pages, k, lim), b, x), Runs(Of(q, m, i, rs, free, pages, k, lim), f, x)):
+  match h:
+    case Inl{s}:
+      Inl{s}
+    case Inr{Tuple{r, _}}:
+      Inr{r}
+
+def stop.of(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +f: Nat, +oks: List<&2, Bool>, +m: {Low(f, q, i, rs, U32.to_nat(most), oks) == Nt.End.more{} : Nt.End}, h: Gc.And({Rf.End.is_more(Low(f, q, i, rs, U32.to_nat(most), oks)) == False{} : Bool}, Fair(q, i, rs, free, Low(f, q, i, rs, U32.to_nat(most), oks))), -G: Type) -> G:
+  match h:
+    case Tuple{+n, _}:
+      K.ft(G, (%m : {Rf.End.is_more(_) == False{} : Bool}; n))
+
+def out.stops(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +f: Nat, +b: Nat, +x: Md.Cfg, sure: Sure0(q, i, rs, free, pages, f), h: Out(q, i, rs, free, Sv.Spirv.most(pages), f, b, x)) -> Stops(Of(q, m, i, rs, free, pages, k, lim), b, x):
+  match h:
+    case Inl{s}:
+      s
+    case Inr{Tuple{_, Tuple{+oks, Tuple{+al, +e}}}}:
+      stop.of(q, i, rs, free, Sv.Spirv.most(pages), f, oks, e, sure(oks)(al), Stops(Of(q, m, i, rs, free, pages, k, lim), b, x))
+
+def sure.fair(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +f: Nat, sure: Sure0(q, i, rs, free, pages, f)) -> Judge(q, i, rs, free, Sv.Spirv.most(pages), f):
+  +oks => al => K.p2.snd({Rf.End.is_more(Low(f, q, i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks)) == False{} : Bool}, Fair(q, i, rs, free, Low(f, q, i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks)), sure(oks)(al))
