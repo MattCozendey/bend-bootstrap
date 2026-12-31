@@ -1,0 +1,47 @@
+THE JOIN OF LANE.LAW. Track simrow, 2026-12-31, on wip/lanesbase 4f8f42c5. B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs.
+B/lanes_lane.bend: the texts. B/lanes_lane_proof.bend: `lane` gives L.Lane.law from the laws below. Small book: 2888 found, 2 refused, 0 unknown. The two are not of the join: pass.is and turns.stays of
+M/passes_step.bend do not fit the new code (Learn); lanesheap has them (1184e11aa). So Pa.Ends.law, which the join uses, is open on this base. No premise of the join has a proof yet.
+Two passes of the lane are joined by STATES, so each owner proves one kind of pass alone, and no proof looks at the pass before or after it.
+
+THE STATE IN THE MIDDLE OF A TURN (Works) is said in this way, and not a second time beside lanes_now.bend:
+  Here      what does not change in the turn of the lane: t, d, l, w0, and where it began: a (what the lanes do), j (how many turns the first lane has left in its call), bs. So the state before and after has names, as simrole asks
+  Rests     when the lane ends here, the last code of the shader gives After: Means and Within for some b, Fits, the sizes of the buffers as before, Since and Went. This is no trick: the word 2 of control may end the loop after any turn
+            Went asks some progress of the first lane. In Works it has perhaps done no turn yet: there it may also be Went of another lane, which leaves all that counts as it was (Went.now). In Over it is Went itself
+  Knows     what the variables have and the lane does not save. Mostly: the code that sets them, run once more here, changes nothing (Stays)
+  Watches   the watched frame and the phase were right (Top changes nothing) at some state of this turn, and stay since. Not "are right now": a collection at work moves the words that they are read from
+Decides: the state after l lanes still holds, for the same a and j, the lane knows the epoch and does not owe the next bank an echo, and the bits of the boards are read. Backs: the first lane goes back to its place. Over: Run is 0, and Rests.
+Proven in the join: each pass that the loop comes to has a meaning (G1), the loop ends (Pa.Ends.law), and the run of the whole shader is these runs one after another.
+
+THE PREMISES, with their owners as the supervisor said on 2026-12-31 at 16:14. Works, Backs and Over hold Saved, so an owner goes from Saved to Saved. End.law is used once, for Over.
+  Start.law                                            lanesboard (M/start, epoch, banks_*, reads), lanesheap (start_all), packet (Echo)
+  Decide.law   owner                                   packet2 with lanesboard; Pieces.answer: built
+               enters, leaves                          lanesboard
+               away, ended, works                      spirv
+               idle                                    simfacts
+  Back.law                                             lanesheap
+  Turn.law     fails, lates, beside, gets              packet
+               pops, pushes, notes, skips, joins       simflow
+               says, adopts, leaves                    lanesboard
+               arrays                                  simwasm
+               last                                    simsteps
+               asks, returns                           linkgo
+               learns, parks                           lanesheap
+               again, wants                            built
+               collected, halts                        lanesmajor
+               shows                                   spirv
+               plain, inner, calls                     lanesflow and turnsend, with simspirv (Turns.law)
+               bulk                                    lanesproof
+  End.law      the end of a lane gives the state       simrow. The half on the state is proven: within of B/lanes_still_end.bend, 2417 found, 0 refused, on 284f0c0a7 of wip/lanesbase with the
+                                                       clauses below. Open: that the code gives A.Ended and Tells
+TEXTS CHANGED ON 2026-12-31: Knows says Learns (Late.var is at most 1, or the mode is new and Ent = Join = 0). Boarded says what the boards show, and no run. Decides speaks of the state when the entries are saved
+(Kept.code): after a stop the lane has forgotten them. End.law and Lane.law take that w0 is at most 64.
+Since and Went are the texts of simrole now (B/lanes_went.bend). That both stay at the end of a lane is a law for simrole.
+CLAUSES that End.law needs and lanes_now.bend did not have on 4f8f42c5 (asked of lanescells): each lane of S.Cells is one of 64; 1 + k <= 8 in N.Lane.gone; k < 4 in N.Task.due. And N.Status.now
+should compare the words 0 to 4 of control, not 5: the end of the first lane writes 0 to the word 5 when the status is not 0, and the walk that asked the question kept the old one.
+
+FOUND
+ 1. RIGHT COMES TOO FEW TIMES in Lane.law of B/lanes_main.bend. M.Right is a function, and a function can be used once, but a lane uses it at each jump. L.Lane.law takes it 3 + k times (k: the passes that the loop may have). Right of
+    lanesmajor is a closed law and gives as many as one wants. lanescells has taken this change (4abb00bca or before).
+ 2. REPAIRED on this base: on d1e087e1 Lane.law was false for an empty response. N.Host.rest now asks for the status 0 or 4, so N.State ends at the question for the next input, and the premise Unsaid is gone.
+ 3. M.Fits asks for k >= turns + 16 + a parked place twice. Learn has passes that do not count a turn: one between its two walks and the last one. They fit in the 16 on paper (8 boards, 1 decision). lanesheap has the proof.
+NOT DONE: no check of the premises on a written-out state. I read each clause against the code of src/Targets/Spirv/Machine/group.bend. The whole book is not judged.

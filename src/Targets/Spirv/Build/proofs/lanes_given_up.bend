@@ -69,8 +69,8 @@ def real.less(xs: Tasks(), +w: S.Task, +ys: Tasks(), +bs: S.Blocks(), +s: Fl.Ste
 
 def of.turn(x: N.Turn, +t: S.Task, +xs: Tasks(), +w: S.Task, +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, h: N.Means(x, S.All{Before(t, xs, w, ys), ss, ck})) -> N.Means(x, S.All{Now(t, xs, ys), ss, ck}):
   match x h:
-    case N.Turn{+g, _, +s, _, _, _} Tuple{a, r}:
-      (M.drop()(N.Prog.blocks(g))(s)(t)(xs)(w)(ys)(ss)(ck)(a), real.less(Con{t, xs}, w, ys, N.Prog.blocks(g), s, r))
+    case N.Turn{+g, _, +s, _, _, _} Tuple{a, Tuple{r, k}}:
+      (M.drop()(N.Prog.blocks(g))(s)(t)(xs)(w)(ys)(ss)(ck)(a), (real.less(Con{t, xs}, w, ys, N.Prog.blocks(g), s, r), k))
 
 def means() -> Means.law():
   +x => +t => +xs => +w => +ys => +ss => +ck => h => of.turn(x, t, xs, w, ys, ss, ck, h)

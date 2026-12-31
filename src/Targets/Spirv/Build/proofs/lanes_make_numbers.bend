@@ -22,11 +22,14 @@ import ../../Machine/proofs/floats/common.bend as Fc
 import ../../Machine/proofs/floats/add.bend as Fa
 import ../../Machine/proofs/passes_count.bend as Pc
 import ../../Machine/proofs/floats/mul.bend as Fu
+import ../../Machine/proofs/floats/root.bend as Ro
 import ../../Link/proofs/boot.bend as Bo
 import ../../Link/proofs/writes.bend as Wr
 import ../../Link/proofs/exp.bend as Ex
 import ../../Link/proofs/frames.bend as Fm
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
+import ../../Machine/proofs/areas.bend as Ar
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_make.bend as Mk
@@ -278,3 +281,167 @@ def grows(+a: Nat) -> {U32.add(S.Bytes(a), U32.shln(G.Slack(), 3n)) == S.Bytes(N
   %left(3n, T(16n, 1n)) : {U32.add(S.Bytes(a), U32.shln(G.Slack(), 3n)) == U32.add(S.Bytes(a), _) : U32}
   %left(16n, 1n) : {U32.add(S.Bytes(a), U32.shln(G.Slack(), 3n)) == U32.add(S.Bytes(a), O.Left(_, 3n)) : U32}
   {==}
+
+# There are as many pages
+# -----------------------
+
+def and.bit(x: Bool, y: Bool) -> {Bool.and(x, y) == Bool.and(y, x) : Bool}:
+  match x y:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+
+def and.comm(n: Nat, a: Word(n), b: Word(n)) -> {Word.and(n, a, b) == Word.and(n, b, a) : Word(n)}:
+  match n a b:
+    case 0n WNil{} WNil{}:
+      {==}
+    case 1n++p WCon{x, xs} WCon{y, ys}:
+      %Equal.sym(Word(p), Word.and(p, xs, ys), Word.and(p, ys, xs), and.comm(p, xs, ys)) : {WCon{Bool.and(x, y), _} == WCon{Bool.and(y, x), Word.and(p, ys, xs)} : Word(1n+p)}
+      %Equal.sym(Bool, Bool.and(x, y), Bool.and(y, x), and.bit(x, y)) : {WCon{_, Word.and(p, ys, xs)} == WCon{Bool.and(y, x), Word.and(p, ys, xs)} : Word(1n+p)}
+      {==}
+
+def and.le(a: U32, b: U32) -> {U32.is_le(U32.and(a, b), b) == True{} : Bool}:
+  match a b:
+    case U32{+x} U32{+y}:
+      %Equal.sym(Word(Nm.n32()), Word.and(Nm.n32(), x, y), Word.and(Nm.n32(), y, x), and.comm(Nm.n32(), x, y)) : {Cmp.is_le(Word.cmp(Nm.n32(), _, y)) == True{} : Bool}
+      Ro.word.and.le(Nm.n32(), y, x)
+
+# no more pieces than other lanes
+def most.few(+w: U32, +le: U32) -> Gc.Le(U32.to_nat(Pt.Most(w, le)), 63n):
+  +j = U32.to_nat(U32.and(le, 31))
+  +r = O.Right(Gr.U(63n), j)
+  K.le.trans(U32.to_nat(Pt.Most(w, le)), U32.to_nat(r), 63n, (%Na.le.to(Pt.Most(w, le), r) : {_ == True{} : Bool}; and.le(U32.sub(w, 1), r)),
+    (%Equal.sym(U32, r, Gr.U(Q.halved(j, 63n)), right(j, 63n, {==})) : Gc.Le(U32.to_nat(_), 63n);
+     K.le.trans(U32.to_nat(Gr.U(Q.halved(j, 63n))), Q.halved(j, 63n), 63n, (%Equal.sym(Nat, U32.to_nat(Gr.U(Q.halved(j, 63n))), Q.halved(j, 63n), Pc.to.u(Q.halved(j, 63n), Nu.fits.le(Nm.n32(), Q.halved(j, 63n), 63n, Bo.halved.le(j, 63n), {==}))) : Gc.Le(_, Q.halved(j, 63n)); K.le.refl(Q.halved(j, 63n))), Bo.halved.le(j, 63n))))
+
+# what else the first lane needs, in pages
+def Spare(+c: U32) -> Nat:
+  U32.to_nat(U32.shrn(160, U32.to_nat(c)))
+
+def Needs(+p: Nat, +n: Nat, +pp: Nat, +c: U32) -> Nat:
+  Nat.add(Nat.add(Nat.sub(Nat.double(p), 32n), Spare(c)), Nat.mul(n, pp))
+
+def spare.is(+c: U32, h: Class(c)) -> {O.Right(U32.add(G.Spare.pages(), U32.shrn(G.Nursery(), 13n)), U32.to_nat(U32.and(c, 31))) == Gr.U(Spare(c)) : U32}:
+  match h:
+    case Inl{e}:
+      %Equal.sym(U32, c, 0, e) : {O.Right(U32.add(G.Spare.pages(), U32.shrn(G.Nursery(), 13n)), U32.to_nat(U32.and(_, 31))) == Gr.U(Spare(_)) : U32}
+      {==}
+    case Inr{Inl{e}}:
+      %Equal.sym(U32, c, 1, e) : {O.Right(U32.add(G.Spare.pages(), U32.shrn(G.Nursery(), 13n)), U32.to_nat(U32.and(_, 31))) == Gr.U(Spare(_)) : U32}
+      {==}
+    case Inr{Inr{Inl{e}}}:
+      %Equal.sym(U32, c, 2, e) : {O.Right(U32.add(G.Spare.pages(), U32.shrn(G.Nursery(), 13n)), U32.to_nat(U32.and(_, 31))) == Gr.U(Spare(_)) : U32}
+      {==}
+    case Inr{Inr{Inr{e}}}:
+      %Equal.sym(U32, c, 3, e) : {O.Right(U32.add(G.Spare.pages(), U32.shrn(G.Nursery(), 13n)), U32.to_nat(U32.and(_, 31))) == Gr.U(Spare(_)) : U32}
+      {==}
+
+def needs.is(+p: Nat, +k: U32, +pp: Nat, +c: U32, +h: Class(c), +lp: Gc.Le(32n, Nat.double(p))) -> {Pt.Need(Gr.U(p), c, k, Gr.U(pp)) == Gr.U(Needs(p, U32.to_nat(k), pp, c)) : U32}:
+  +n = U32.to_nat(k)
+  +a = Nat.sub(Nat.double(p), 32n)
+  %Equal.sym(U32, O.Left(Gr.U(p), 1n), Gr.U(Nat.double(p)), left(1n, p)) : {U32.add(U32.add(U32.sub(_, 32), O.Right(U32.add(G.Spare.pages(), U32.shrn(G.Nursery(), 13n)), U32.to_nat(U32.and(c, 31)))), U32.mul(k, Gr.U(pp))) == Gr.U(Needs(p, n, pp, c)) : U32}
+  %Equal.sym(U32, U32.sub(Gr.U(Nat.double(p)), 32), Gr.U(a), Fc.nat.sub(Nat.double(p), 32n, lp)) : {U32.add(U32.add(_, O.Right(U32.add(G.Spare.pages(), U32.shrn(G.Nursery(), 13n)), U32.to_nat(U32.and(c, 31)))), U32.mul(k, Gr.U(pp))) == Gr.U(Needs(p, n, pp, c)) : U32}
+  %Equal.sym(U32, O.Right(U32.add(G.Spare.pages(), U32.shrn(G.Nursery(), 13n)), U32.to_nat(U32.and(c, 31))), Gr.U(Spare(c)), spare.is(c, h)) : {U32.add(U32.add(Gr.U(a), _), U32.mul(k, Gr.U(pp))) == Gr.U(Needs(p, n, pp, c)) : U32}
+  %Pc.u.to(k) : {U32.add(U32.add(Gr.U(a), Gr.U(Spare(c))), U32.mul(_, Gr.U(pp))) == Gr.U(Needs(p, n, pp, c)) : U32}
+  %Equal.sym(U32, U32.mul(Gr.U(n), Gr.U(pp)), Gr.U(Nat.mul(n, pp)), Fu.u32.mul(n, pp, Na.to.fits(k))) : {U32.add(U32.add(Gr.U(a), Gr.U(Spare(c))), _) == Gr.U(Needs(p, n, pp, c)) : U32}
+  %Gr.nat(a, Spare(c)) : {U32.add(_, Gr.U(Nat.mul(n, pp))) == Gr.U(Needs(p, n, pp, c)) : U32}
+  %Gr.nat(Nat.add(a, Spare(c)), Nat.mul(n, pp)) : {_ == Gr.U(Needs(p, n, pp, c)) : U32}
+  {==}
+
+def ge.cmp(c: Cmp, h: {Cmp.is_ge(c) == True{} : Bool}) -> {Cmp.is_lt(c) == False{} : Bool}:
+  match c:
+    case LT{}:
+      K.ff({True{} == False{} : Bool}, h)
+    case EQ{}:
+      {==}
+    case GT{}:
+      {==}
+
+def ge.nat(+a: U32, +b: U32, h: {U32.is_ge(a, b) == True{} : Bool}) -> Gc.Le(U32.to_nat(b), U32.to_nat(a)):
+  K.lt.not(U32.to_nat(a), U32.to_nat(b), (%Na.lt.to(a, b) : {_ == False{} : Bool}; ge.cmp(U32.cmp(a, b), h)))
+
+def pieces.few(+c: U32, h: Class(c)) -> Gc.Le(N.Piece.pages(c), 64n):
+  match h:
+    case Inl{e}:
+      %Equal.sym(U32, c, 0, e) : Gc.Le(N.Piece.pages(_), 64n)
+      {==}
+    case Inr{Inl{e}}:
+      %Equal.sym(U32, c, 1, e) : Gc.Le(N.Piece.pages(_), 64n)
+      {==}
+    case Inr{Inr{Inl{e}}}:
+      %Equal.sym(U32, c, 2, e) : Gc.Le(N.Piece.pages(_), 64n)
+      {==}
+    case Inr{Inr{Inr{e}}}:
+      %Equal.sym(U32, c, 3, e) : Gc.Le(N.Piece.pages(_), 64n)
+      {==}
+
+# the spare pages have room for a nursery
+def spare.room(+c: U32, h: Class(c)) -> Gc.And(Gc.Le(Nat.add(8n, Nursery.pages(c)), Spare(c)), Gc.Le(Spare(c), 160n)):
+  match h:
+    case Inl{e}:
+      %Equal.sym(U32, c, 0, e) : Gc.And(Gc.Le(Nat.add(8n, Nursery.pages(_)), Spare(_)), Gc.Le(Spare(_), 160n))
+      ({==}, {==})
+    case Inr{Inl{e}}:
+      %Equal.sym(U32, c, 1, e) : Gc.And(Gc.Le(Nat.add(8n, Nursery.pages(_)), Spare(_)), Gc.Le(Spare(_), 160n))
+      ({==}, {==})
+    case Inr{Inr{Inl{e}}}:
+      %Equal.sym(U32, c, 2, e) : Gc.And(Gc.Le(Nat.add(8n, Nursery.pages(_)), Spare(_)), Gc.Le(Spare(_), 160n))
+      ({==}, {==})
+    case Inr{Inr{Inr{e}}}:
+      %Equal.sym(U32, c, 3, e) : Gc.And(Gc.Le(Nat.add(8n, Nursery.pages(_)), Spare(_)), Gc.Le(Spare(_), 160n))
+      ({==}, {==})
+
+# LEMMA: when Pieces.fit says that there is memory, it has the pages up to the end of the next nursery, and 8 more, by which the old space may grow
+def enough(+p: Nat, +k: U32, +pg: U32, +c: U32, +h: Class(c), +lp: Gc.Le(32n, p), +hp: Gc.Le(p, U32.to_nat(65535)), +few: Gc.Le(U32.to_nat(k), 63n), +g: {U32.is_ge(pg, Pt.Need(Gr.U(p), c, k, Pt.Piece.of(c))) == True{} : Bool}) -> Gc.Le(Nat.add(8n, Nat.add(Nursery.pages(c), Next(U32.to_nat(k), N.Piece.pages(c), p))), U32.to_nat(pg)):
+  +n = U32.to_nat(k)
+  +pp = N.Piece.pages(c)
+  +x = Needs(p, n, pp, c)
+  +a = Nat.sub(Nat.double(p), 32n)
+  +o = Nat.mul(n, pp)
+  +sr = spare.room(c, h)
+  +r1 = {L.fst(Gc.Le(Nat.add(8n, Nursery.pages(c)), Spare(c)), Gc.Le(Spare(c), 160n), sr) : Gc.Le(Nat.add(8n, Nursery.pages(c)), Spare(c))}
+  +r2 = {L.snd(Gc.Le(Nat.add(8n, Nursery.pages(c)), Spare(c)), Gc.Le(Spare(c), 160n), sr) : Gc.Le(Spare(c), 160n)}
+  +tw = Q.twice(p)
+  +lq = {K.le.trans(32n, p, Nat.double(p), lp, Ar.le.double(p)) : Gc.Le(32n, Nat.double(p))}
+  +sa = {(%tw : {Nat.add(32n, a) == _ : Nat}; K.le.sub(32n, Nat.double(p), lq)) : {Nat.add(32n, a) == Nat.add(p, p) : Nat}}
+  +cc = U32.to_nat(65535)
+  +mo = {Ro.mul.mono(n, 63n, pp, 64n, few, pieces.few(c, h)) : Gc.Le(o, Nat.mul(63n, 64n))}
+  +ub = {Li.le([p, a, Spare(c), o, cc, Nat.mul(63n, 64n)], [Li.Two{Li.E.a{Li.E.k{32n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.Two{Li.E.v{0n}, Li.E.v{4n}}, Li.Two{Li.E.v{0n}, Li.E.v{4n}}, Li.Two{Li.E.v{2n}, Li.E.k{160n}}, Li.Two{Li.E.v{3n}, Li.E.v{5n}}],
+      Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, Li.E.v{3n}}, Li.E.a{Li.E.a{Li.E.v{4n}, Li.E.v{4n}}, Li.E.a{Li.E.k{160n}, Li.E.v{5n}}}, ((%sa : Gc.Le(Nat.add(32n, a), _); K.le.refl(Nat.add(32n, a))), (hp, (hp, (r2, (mo, Unit{}))))), {==}) : Gc.Le(x, Nat.add(Nat.add(cc, cc), Nat.add(160n, Nat.mul(63n, 64n))))}
+  +fx = {Nu.fits.le(Nm.n32(), x, Nat.add(Nat.add(cc, cc), Nat.add(160n, Nat.mul(63n, 64n))), ub, {==}) : Fits(x)}
+  +hx = {(%Pc.to.u(x, fx) : Gc.Le(_, U32.to_nat(pg)); %needs.is(p, k, pp, c, h, lq) : Gc.Le(U32.to_nat(_), U32.to_nat(pg)); %piece.pages(c, h) : Gc.Le(U32.to_nat(Pt.Need(Gr.U(p), c, k, _)), U32.to_nat(pg)); ge.nat(pg, Pt.Need(Gr.U(p), c, k, Pt.Piece.of(c)), g)) : Gc.Le(x, U32.to_nat(pg))}
+  K.le.trans(Nat.add(8n, Nat.add(Nursery.pages(c), Nat.add(o, p))), x, U32.to_nat(pg),
+    Li.le([p, a, Spare(c), o, Nursery.pages(c)], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.a{Li.E.k{32n}, Li.E.v{1n}}}, Li.Two{Li.E.k{32n}, Li.E.v{0n}}, Li.Two{Li.E.a{Li.E.k{8n}, Li.E.v{4n}}, Li.E.v{2n}}],
+      Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{4n}, Li.E.a{Li.E.v{3n}, Li.E.v{0n}}}}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, Li.E.v{3n}}, ((%sa : Gc.Le(_, Nat.add(32n, a)); K.le.refl(Nat.add(32n, a))), (lp, (r1, Unit{}))), {==}), hx)
+
+# the old space of one lane has 32 pages before it
+def many.pages(+t: Nat, h: Gc.Le(T(13n, 32n), t)) -> Gc.Le(32n, Pages(t)):
+  cancel(13n, 32n, Pages(t), K.le.trans(T(13n, 32n), t, T(13n, Pages(t)), h, behind(t)))
+
+# A whole page is its own end
+# ---------------------------
+
+def whole.near(+q: Nat, +h: Gc.Le(q, U32.to_nat(65535))) -> Near(W(q)):
+  %Equal.sym(Nat, W(q), T(13n, q), Fm.mul.times2(13n, q)) : Gc.Le(_, T(13n, U32.to_nat(65535)))
+  Dou.times2.le(13n, q, U32.to_nat(65535), h)
+
+def whole(+q: Nat) -> {Pages(W(q)) == q : Nat}:
+  +c = U32.to_nat(65535)
+  +e = Fm.mul.times2(13n, q)
+  Li.le.eq(Pages(W(q)), q,
+    K.lt.le(Pages(W(q)), 1n+q, U321.halved.lt(16n, Nat.add(T(3n, W(q)), c), 1n+q, K.le.lt(Nat.add(T(3n, W(q)), c), T(16n, 1n+q),
+      (%Equal.sym(Nat, W(q), T(13n, q), e) : Li.Le(1n+Nat.add(T(3n, _), c), T(16n, 1n+q));
+       %Equal.sym(Nat, T(3n, T(13n, q)), T(16n, q), twice.up(3n, 13n, q)) : Li.Le(1n+Nat.add(_, c), T(16n, 1n+q));
+       %Equal.sym(Nat, T(16n, Nat.add(1n, q)), Nat.add(T(16n, 1n), T(16n, q)), Ex.times2.add(16n, 1n, q)) : Li.Le(1n+Nat.add(T(16n, q), c), _);
+       %most() : Li.Le(1n+Nat.add(T(16n, q), c), Nat.add(_, T(16n, q)));
+       Li.le([T(16n, q), c], Nil{}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.a{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{0n}}, Unit{}, {==}))))),
+    cancel(13n, q, Pages(W(q)), (%e : Gc.Le(_, T(13n, Pages(W(q)))); behind(W(q)))))
+
+# LEMMA: where the old space starts then is a whole page
+def up.whole(+q: Nat, +h: Gc.Le(q, U32.to_nat(65535))) -> {Pt.Up(S.Bytes(W(q))) == Gr.U(q) : U32}:
+  Equal.trans(U32, Pt.Up(S.Bytes(W(q))), Gr.U(Pages(W(q))), Gr.U(q), up(W(q), whole.near(q, h)), Equal.cong(Nat, U32, x => Gr.U(x), Pages(W(q)), q, whole(q)))

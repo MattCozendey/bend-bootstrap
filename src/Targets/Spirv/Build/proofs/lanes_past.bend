@@ -5,7 +5,7 @@
 # that it watches. When they differ, each entry stays, and it waits below the frame that may get a value. When they are the same, the lane forgets its last entry, and those before it
 # wait below that one.
 #
-# Up: a frame that the lane noted is above the last entry and above those noted before. Noted.fine of lanes_now.bend does not say it, and without it Runs.past is false (Low, at the end).
+# Up: a frame that the lane noted is above the last entry and above those noted before. Noted.fine of lanes_now.bend says it (up.of), and without it Runs.past is false.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -154,6 +154,13 @@ def last.own(own: Maybe<&2, T.Own>, +rest: Lists()) -> {Last(T.Watched.own(own, 
 def last.all(+own: Maybe<&2, T.Own>, +es: J.Entries(), +xs: List<&2, T.Noted>) -> {Last(Watched(own, es, xs), 0n) == Last(T.Watched.noted(xs), J.Entries.deep(es, T.Own.depth(own))) : Nat}:
   Equal.trans(Nat, Last(Watched(own, es, xs), 0n), Last(T.Watched.entries(es, T.Watched.noted(xs)), T.Own.depth(own)), Last(T.Watched.noted(xs), J.Entries.deep(es, T.Own.depth(own))),
     last.own(own, T.Watched.entries(es, T.Watched.noted(xs))), last.entries(es, T.Watched.noted(xs), T.Own.depth(own)))
+
+def up.of(xs: List<&2, T.Noted>, +c: Ss.Call, +k: Nat, h: N.Noted.fine(xs, c, k)) -> Up(xs, k):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{T.Noted{_, +fs}, +rest} Tuple{Tuple{_, le}, more}:
+      (le, up.of(rest, c, 1n+E.Len(fs), more))
 
 def noted.above(xs: List<&2, T.Noted>, +k: Nat, up: Up(xs, k)) -> Gc.Le(k, Last(T.Watched.noted(xs), k)):
   match xs:
@@ -549,17 +556,8 @@ def at(+own: Maybe<&2, T.Own>, +c: Ss.Call, +w: Nt.Wd, +es: J.Entries(), +xs: Li
 #
 # The lane compares the low halves only. Two words whose low halves differ are two words
 
-def low.ptr(+n: Lr.Nums, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +w: Nt.Wd, +lo: U32, +hi: U32, +p: {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +h: Lr.Is(n, w, lo, hi)) -> {lo == Lr.Lo(n, Cd.Wd.ref(Nt.Wd.ptr{t, d, a, o})) : U32}:
-  Lr.whole.lo(n, Nt.Wd.ptr{t, d, a, o}, lo, hi, (%p : Lr.Is(n, _, lo, hi); h))
-
 def same.word(+l: U32) -> {U32.is_eq(l, l) == True{} : Bool}:
   Equal.cong(Cmp, Bool, z => Cmp.is_eq(z), U32.cmp(l, l), EQ{}, O.u32.refl(l))
-
-# FACT: w points to a cell, as the word of frames does
-def low.apart(+n: Lr.Nums, +t: Nt.Cell, +d: Bool, +x: Nat, +o: Bool, +u: Nt.Wd, +w: Nt.Wd, +lo: U32, +hi: U32, +l: U32, +h: U32, +p: {w == Nt.Wd.ptr{t, d, x, o} : Nt.Wd}, +a: Lr.Is(n, u, lo, hi), +b: Lr.Is(n, w, l, h), +no: {U32.is_eq(l, lo) == False{} : Bool}, +q: {u == w : Nt.Wd}) -> Empty:
-  +z = Lr.Lo(n, Cd.Wd.ref(Nt.Wd.ptr{t, d, x, o}))
-  +e = {Equal.trans(U32, l, z, lo, low.ptr(n, t, d, x, o, w, l, h, p, b), Equal.sym(U32, lo, z, low.ptr(n, t, d, x, o, w, lo, hi, p, (%q : Lr.Is(n, _, lo, hi); a)))) : {l == lo : U32}}
-  K.ft(Empty, Equal.trans(Bool, True{}, U32.is_eq(l, lo), False{}, (%e : {True{} == U32.is_eq(l, _) : Bool}; Equal.sym(Bool, U32.is_eq(l, l), True{}, same.word(l))), no))
 
 # What Back does
 # --------------
@@ -598,7 +596,10 @@ def read.one(+x: Maybe<&2, U32>, +a: U32, +b: U32, +p: {x == Some{a} : Maybe<&2,
 def word.no(+k: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +l: U32, +h: U32, +x: U32, +b: Lr.Is(n, Nt.Wd.ptr{t, d, a, o}, l, h),
   +r: {Me.Read(v, 1, Ls.At(Nat.add(k, 0n))) == Some{x} : Maybe<&2, U32>}, +no: {U32.is_eq(l, x) == False{} : Bool}, c: Lw.Has(n, ms, Nt.Wd.ptr{t, d, a, o}, v, 1, Nat.add(k, 0n))) -> Empty:
   (+lo, (+hi, (+i, (+g, _)))) = c
-  low.apart(n, t, d, a, o, Nt.Wd.ptr{t, d, a, o}, Nt.Wd.ptr{t, d, a, o}, lo, hi, l, h, {==}, i, b, (%read.one(Me.Read(v, 1, Ls.At(Nat.add(k, 0n))), x, lo, r, g) : {U32.is_eq(l, _) == False{} : Bool}; no), {==})
+  +z = {Cd.Word32.k{Cd.Low8(a)} : Cd.Word32}
+  +e = {Equal.trans(U32, l, Lr.Number(n, z), x, Lr.whole.lo(n, Nt.Wd.ptr{t, d, a, o}, l, h, b), Equal.sym(U32, x, Lr.Number(n, z), Equal.trans(U32, x, Lr.Number(Lw.Marked(n, ms), z), Lr.Number(n, z),
+    Equal.trans(U32, x, lo, Lr.Number(Lw.Marked(n, ms), z), read.one(Me.Read(v, 1, Ls.At(Nat.add(k, 0n))), x, lo, r, g), Lr.whole.lo(Lw.Marked(n, ms), Nt.Wd.ptr{t, d, a, o}, lo, hi, i)), Lw.number(n, ms, z)))) : {l == x : U32}}
+  K.ft(Empty, Equal.trans(Bool, True{}, U32.is_eq(l, x), False{}, (%e : {True{} == U32.is_eq(l, _) : Bool}; Equal.sym(Bool, U32.is_eq(l, l), True{}, same.word(l))), no))
 
 # the word k is not w, when its low half in the buffer is not l
 def word.not(+m: Words(), +k: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +l: U32, +h: U32, +x: U32, ws: Lw.Words(m, n, ms, v, 1, 0n), +b: Lr.Is(n, Nt.Wd.ptr{t, d, a, o}, l, h),
@@ -771,9 +772,9 @@ def made.at(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: S
 # FACT: from the words of the state at the call c and from what the code did, the jump of this task with all that J.Jump.asks wants, Runs.past with it. nest: the frames of the entries
 # (F.nested gives it from Entries.fine). c does not enter the frame of the own work: that is Jump.enters
 def jump(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +xs: List<&2, T.Noted>, +as: J.Entries(), +ys: List<&2, T.Noted>, +hs: N.Halfs(), +t: Nt.Cell, +dd: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +vs: List<&2, U32>,
-  +v0: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +cs: T.Cells, +s: T.Space, words: N.Task.words(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, hs, v0, two, cs, s), +hole: {T.Call.is_own(own, c) == False{} : Bool}, +nest: F.Nest(es, T.Own.depth(own), T.Call.frames(c)), +up: Up(xs, J.Entries.deep(es, T.Own.depth(own))),
+  +v0: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +cs: T.Cells, +s: T.Space, words: N.Task.words(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, hs, v0, two, cs, s), +hole: {T.Call.is_own(own, c) == False{} : Bool}, +nest: F.Nest(es, T.Own.depth(own), T.Call.frames(c)), +fine: N.Noted.fine(xs, c, N.Entries.deep(es, T.Own.depth(own))),
   +mw: Lw.Words(T.Cells.mem(cs), n, ms, v, 1, 0n), +ok: {Ss.Call.is_good(c) == True{} : Bool}, +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: {Ss.Call.is_good(d) == True{} : Bool}, h: Did(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, as, ys, n, vs, v, two, s)) -> Made(bs, own, l, c, d, i, u, es, as):
-  made.at(bs, own, l, c, d, i, u, es, xs, as, ys, t, dd, a, o, n, ms, vs, v, two, cs, s, nest, up, at(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, hs, v0, two, cs, s, hole, words), mw, ok, far, gd, h)
+  made.at(bs, own, l, c, d, i, u, es, xs, as, ys, t, dd, a, o, n, ms, vs, v, two, cs, s, nest, up.of(xs, c, J.Entries.deep(es, T.Own.depth(own)), fine), at(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, hs, v0, two, cs, s, hole, words), mw, ok, far, gd, h)
 
 # the other tasks and values do not count
 def asks.all(+k: J.Jump, +bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +as: J.Entries(), +ts: A.Tasks(), +ss: J.Saids(), w: Which(k, own, l, c, d, i, u, es, as), h: Asks(k, bs)) -> J.Jump.asks(k, bs, ts, ss):
@@ -784,40 +785,3 @@ def asks.all(+k: J.Jump, +bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: S
     case Inr{Tuple{+v, +e}}:
       %Equal.sym(J.Jump, k, J.Jump.values{own, l, c, v, es}, e) : J.Jump.asks(_, bs, ts, ss)
       (%e : Asks(_, bs); h)
-
-# Why Up is there
-# ---------------
-#
-# The call gives a value to the frame F, which is on G. An entry is at F, and the lane noted G after it. Both are frames of the call, so Entries.fine and Noted.fine hold. The last watched
-# frame is not the one of the call, so the lane forgets nothing, and the entry stays: but its frame goes away now.
-
-def Low.f() -> Fl.Frame:
-  Fl.Frame{Nt.Fn.rt{0n}, Fl.Val.nil{}}
-
-def Low.call() -> Ss.Call:
-  Ss.Call.block{Nt.Fn.rt{0n}, Fl.Way.frame{}, Fl.Val.con{Fl.Val.nil{}, Fl.Val.nil{}}, [Low.f()]}
-
-def Low.blocks() -> T.Blocks():
-  [Fl.Block{Nt.Fn.rt{0n}, Fl.Way.frame{}, 1n, Fl.Code.stuck{}}]
-
-def Low.entry() -> T.Entry:
-  T.Entry.closed{Low.f(), [Low.f()]}
-
-def low.noted() -> N.Noted.fine([T.Noted{Low.f(), Nil{}}], Low.call()):
-  (([Low.f()], {==}), Unit{})
-
-def low.nest() -> F.Nest([Low.entry()], 0n, T.Call.frames(Low.call())):
-  ({==}, ((Nil{}, {==}), Unit{}))
-
-def low.up(up: Up([T.Noted{Low.f(), Nil{}}], J.Entries.deep([Low.entry()], 0n))) -> Empty:
-  (a, _) = up
-  K.ff(Empty, a)
-
-def low.past(h: J.Runs.past(Low.blocks(), None{}, Low.call(), [Low.entry()], Nil{})) -> Empty:
-  match h:
-    case Inl{a}:
-      K.ff(Empty, a)
-    case Inr{Inl{a}}:
-      K.ff(Empty, a)
-    case Inr{Inr{a}}:
-      a

@@ -82,8 +82,8 @@ def hears.one(b: Bool, k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32, +m
     case False{} Y.Ask.flat{}:
       {==}
 
-def hears(+k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32) -> {R.Go(Y.Hears(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), Y.Asked(k, r4, all, two, many, us, fu, fr, aw, sh), Y.Areas(links)) == Some{R.State{Nil{}, Y.Heard(U32.is_eq(m, 2), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}} : Maybe<&2, R.State>}:
-  +b = U32.is_eq(m, 2)
+def hears(+k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32) -> {R.Go(Y.Hears(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), Y.Asked(k, r4, all, two, many, us, fu, fr, aw, sh), Y.Areas(links)) == Some{R.State{Nil{}, Y.Heard(U32.is_eq(m, G.Mode.many()), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}} : Maybe<&2, R.State>}:
+  +b = U32.is_eq(m, G.Mode.many())
   +z = {R.State{Nil{}, Y.Heard(b, U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)} : R.State}
   T.go.if(b, Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), Hears.code(), Ma.End(), Ma.End(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), Y.Asked(k, r4, all, two, many, us, fu, fr, aw, sh), Y.Areas(links), A.Num{Me.Bit(b)}, z, z, {==}, T.bit(b), hears.one(b, k, links, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w), {==})
 
@@ -91,8 +91,8 @@ def hears(+k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32, +many: U32, +u
 def seq(+links: Nat, +ps: V.Cells(), +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32, +c: Sh.Code, +d: Sh.Code, +z: R.State, +w1: R.State, hz: {R.Go(c, Nil{}, Y.Facts(m, t2, u0, fl, fh, w), ps, Y.Areas(links)) == Some{z} : Maybe<&2, R.State>}, +hw: {R.Go(d, R.State.us(z), Y.Facts(m, t2, u0, fl, fh, w), R.State.ps(z), Y.Areas(links)) == Some{w1} : Maybe<&2, R.State>}) -> {R.Go(G.Seq(c, d), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), ps, Y.Areas(links)) == Some{w1} : Maybe<&2, R.State>}:
   T.go.if(True{}, G.K(1), c, Ma.End(), d, Nil{}, Y.Facts(m, t2, u0, fl, fh, w), ps, Y.Areas(links), A.Num{1}, z, w1, {==}, {==}, hz, hw)
 
-def start(+k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32) -> {R.Go(Start(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), Y.Words(k, r4, all, two, many, us, fu, fr, aw, sh), Y.Areas(links)) == Some{R.State{Nil{}, Y.Heard(U32.is_eq(m, 2), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}} : Maybe<&2, R.State>}:
-  +z = {R.State{Nil{}, Y.Heard(U32.is_eq(m, 2), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)} : R.State}
+def start(+k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32) -> {R.Go(Start(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), Y.Words(k, r4, all, two, many, us, fu, fr, aw, sh), Y.Areas(links)) == Some{R.State{Nil{}, Y.Heard(U32.is_eq(m, G.Mode.many()), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}} : Maybe<&2, R.State>}:
+  +z = {R.State{Nil{}, Y.Heard(U32.is_eq(m, G.Mode.many()), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)} : R.State}
   seq(links, Y.Words(k, r4, all, two, many, us, fu, fr, aw, sh), m, t2, u0, fl, fh, w, Y.Asks(), G.Seq(Y.Hears(), Ma.End()), R.State{Nil{}, Y.Asked(k, r4, all, two, many, us, fu, fr, aw, sh)}, z, asks(k, links, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w),
     seq(links, Y.Asked(k, r4, all, two, many, us, fu, fr, aw, sh), m, t2, u0, fl, fh, w, Y.Hears(), Ma.End(), z, z, hears(k, links, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w), {==}))
 
@@ -206,10 +206,10 @@ def shorts.heard(b: Bool, +k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32
       shorts(links, r4, Y.All(k, r4, all), Y.Two(k, r4, two), many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)
 
 def Heard.now(+k: Y.Ask, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32) -> V.Cells():
-  Y.Heard(U32.is_eq(m, 2), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)
+  Y.Heard(U32.is_eq(m, G.Mode.many()), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)
 
 def Known.now(+k: Y.Ask, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32) -> V.Cells():
-  Y.Known(U32.is_eq(sh, 2), U32.is_lt(Y.All(k, r4, all), r4), U32.is_eq(m, 2), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)
+  Y.Known(U32.is_eq(sh, 2), U32.is_lt(Y.All(k, r4, all), r4), U32.is_eq(m, G.Mode.many()), U32.is_ge(many, w), k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)
 
 def not.of(q: Bool, h: L.Yes(Bool.not(q))) -> {q == False{} : Bool}:
   match q:
@@ -219,15 +219,15 @@ def not.of(q: Bool, h: L.Yes(Bool.not(q))) -> {q == False{} : Bool}:
       {==}
 
 # no answer for the pieces is due
-def answers(+links: Nat, +ps: V.Cells(), +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32, +h: L.Yes(Bool.not(U32.is_eq(m, 1)))) -> {R.Go(Y.Answers(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), ps, Y.Areas(links)) == Some{R.State{Nil{}, ps}} : Maybe<&2, R.State>}:
-  +q = U32.is_eq(m, 1)
+def answers(+links: Nat, +ps: V.Cells(), +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32, +h: L.Yes(Bool.not(U32.is_eq(m, G.Mode.asked())))) -> {R.Go(Y.Answers(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), ps, Y.Areas(links)) == Some{R.State{Nil{}, ps}} : Maybe<&2, R.State>}:
+  +q = U32.is_eq(m, G.Mode.asked())
   T.go.if(False{}, Ma.Eq(G.V(G.Mode()), G.K(G.Mode.asked())), G.Pieces.answer(), Ma.End(), Ma.End(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), ps, Y.Areas(links), A.Num{Me.Bit(q)}, R.State{Nil{}, ps}, R.State{Nil{}, ps}, {==}, Equal.trans(Bool, U32.is_ne(Me.Bit(q), 0), q, False{}, T.bit(q), not.of(q, h)), {==}, {==})
 
-def more(+k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32, +h: L.Yes(Bool.not(U32.is_eq(m, 1)))) -> {R.Go(More(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), Heard.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w), Y.Areas(links)) == Some{R.State{Nil{}, Known.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}} : Maybe<&2, R.State>}:
+def more(+k: Y.Ask, +links: Nat, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32, +h: L.Yes(Bool.not(U32.is_eq(m, G.Mode.asked())))) -> {R.Go(More(), Nil{}, Y.Facts(m, t2, u0, fl, fh, w), Heard.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w), Y.Areas(links)) == Some{R.State{Nil{}, Known.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}} : Maybe<&2, R.State>}:
   +ps = Heard.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)
   +z = {R.State{Nil{}, Known.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)} : R.State}
   seq(links, ps, m, t2, u0, fl, fh, w, Y.Answers(), G.Seq(Y.Shorts(), Ma.End()), R.State{Nil{}, ps}, z, answers(links, ps, m, t2, u0, fl, fh, w, h),
-    seq(links, ps, m, t2, u0, fl, fh, w, Y.Shorts(), Ma.End(), z, z, shorts.heard(U32.is_eq(m, 2), k, links, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w), {==}))
+    seq(links, ps, m, t2, u0, fl, fh, w, Y.Shorts(), Ma.End(), z, z, shorts.heard(U32.is_eq(m, G.Mode.many()), k, links, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w), {==}))
 
 def begins.of(+vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +n: U32, +k: Y.Ask, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32, +i: U32, +j: U32, p: Y.Premises(vs, bs, links, k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, i, j)) -> T.Until(Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs), G.Seq(Y.Answers(), Tail()), R.State{Nil{}, Heard.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, n, vs, Y.Facts(m, t2, u0, fl, fh, w), bs, Y.Areas(links), 0, i, j):
   match p:
@@ -238,7 +238,7 @@ def begins.of(+vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +n: U32, +k: Y.A
 def begins() -> Y.Begins():
   +vs => +bs => +links => +n => +k => +r4 => +all => +two => +many => +us => +fu => +fr => +aw => +sh => +m => +t2 => +u0 => +fl => +fh => +w => +i => +j => p => begins.of(vs, bs, links, n, k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, i, j, p)
 
-def starts.of(+vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +n: U32, +k: Y.Ask, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32, +i: U32, +j: U32, +h: L.Yes(Bool.not(U32.is_eq(m, 1))), p: Y.Premises(vs, bs, links, k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, i, j)) -> T.Until(Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs), Y.Last(), R.State{Nil{}, Known.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, n, vs, Y.Facts(m, t2, u0, fl, fh, w), bs, Y.Areas(links), 0, i, j):
+def starts.of(+vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +n: U32, +k: Y.Ask, +r4: U32, +all: U32, +two: U32, +many: U32, +us: U32, +fu: U32, +fr: U32, +aw: U32, +sh: U32, +m: U32, +t2: U32, +u0: U32, +fl: U32, +fh: U32, +w: U32, +i: U32, +j: U32, +h: L.Yes(Bool.not(U32.is_eq(m, G.Mode.asked()))), p: Y.Premises(vs, bs, links, k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, i, j)) -> T.Until(Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs), Y.Last(), R.State{Nil{}, Known.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, n, vs, Y.Facts(m, t2, u0, fl, fh, w), bs, Y.Areas(links), 0, i, j):
   match p:
     case (+fi, (+r, +more1)):
       T.on(Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs), More(), Y.Last(), R.State{Nil{}, Heard.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, R.State{Nil{}, Known.now(k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w)}, n, vs, Y.Facts(m, t2, u0, fl, fh, w), bs, Y.Areas(links), 0, i, j, r, fi, {==}, more(k, links, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, h), begins.of(vs, bs, links, n, k, r4, all, two, many, us, fu, fr, aw, sh, m, t2, u0, fl, fh, w, i, j, (fi, (r, more1))))
