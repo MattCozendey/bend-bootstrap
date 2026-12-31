@@ -3,19 +3,21 @@ TRACK rolecall: Done.law, the GPU lanes between the last call of a turn and the 
 GOAL
  Done.law   src/Targets/Spirv/Build/proofs/lanes_boots.bend: from the state of all lanes at the last call of a turn (Ss.Call.done{v}), within k steps the first lane says what the turn gives and comes to the first call of the next turn (Road), or the run ends.
  Ahead.law  lanes_x2_first.bend (wip/link3): the same from the first buffers of a program to its first call. After Done.law, with the same lemmas.
-DONE (small books, 0 refused, 0 unknown). B: on wip/lanesbase 2415c22c4, which is merged here (1b1296d42). L: with wip/lanesorder 38ed8b1b1 and wip/turnsend 845f20d6d on top.
+DONE (small books, 0 refused, 0 unknown). B: on wip/lanesbase 2415c22c4, which is merged here (1b1296d42). L: with wip/lanesorder 38ed8b1b1 and wip/turnsend 845f20d6d on top, and lanes_boots, lanes_solo, lanes_track of f33c1be49 (Host.stay).
  Native, for a lane whose memory grows (src/Compiler/Select/proofs/own): last_runs 4476 (Rt.done), last_alloc 4739 (Rt.alloc), own_turn_begin 1805 and begin_walk 1872 (Rt.run, Rt.input), and the files under them (B).
  In terms of the lane laws (src/Targets/Spirv/Build/proofs): lane_last 4417, lane_first 2896, lane_open 1794 (B); lane_called 637 (L): from the state of the first lane at a call to Lane.tight, Lane.all.
  The machine: lane_done_way 11615, lane_alloc_way 11966, lane_run_way 10140: the three functions in turns, for known answers and along a schedule (*.along). On an older join only: lanescells a118c62df, lanesorder 22d22e90b, turnsend 272b67890, lanesflow 0016b6050.
- The road: lanes_road 1870 (parts of a road: Stretch, road.on; from an invariant: road), lanes_along 1278 (lies: the lane was at the goal some steps ago, or its next step exists; asks: with no question open it is a turn), lanes_done_stuck 1867 (L).
+ The road: lanes_road 1871 (parts of a road: Stretch, road.on; from an invariant: road), lanes_along 1278 (lies: the lane was at the goal some steps ago, or its next step exists; asks: with no question open it is a turn), lanes_done_stuck 1868 (L).
  lanes_runs 2035 (same older join), Compiler/Native/proofs/checked_all 619: Ways.law for the plain run of Native.
+ lane_group 1397 (L, with handover/inside/group_turn.patch): a turn of a way (Tr.Step) is one of G.Group.turn, and leaves Ran and Idle of B.Turned, when its operation has nothing to do with forks (Gt.Mid.quiet).
 OPEN for Done.law
  1 Ways.law, lanes_ways.bend: turnsend. The only open premise of the three *.along facts.
  2 From N.Works.now at the call done to Lane.tight, Tu.Stands: lanescells. lane_called.bend has two premises for it: no place before the word 32, and 1 + the start of the layout <= the old space; the register 28 is in N.Call.at.
  3 The code of Fn.turn around the three functions (Turn.out of Link/impl.bend) with the questions 1, 2, 3 to the host: this track, not begun.
- 4 Each step as B.Turned of Road.at (Me.Code.run of the whole group, Idle, Links.stay, Count.zero): this track, not begun.
+ 4 Each step as B.Turned of Road.at: the run, Ran and Idle are in lane_group.bend. Left: Mid.quiet for the steps of the way, Links.stay, Host.stay, Asks.open, Count.zero; and Looked. This track.
  5 Done.steps (lanes_done_steps.bend) counts steps of Native. That it is enough for turns and answers is not proven.
 NEXT
+ 0 Machine/proofs/group_turn.bend is refused on the base (op, heads.none): dd27accc4 changed the test in Arrays of group.bend. The patch above, one line, makes it 1257 found, 0 refused. It is not my file: its owner must take it.
  1 lanes_says.bend and lanes_follow.bend use N.Break.next(waits, v, w, b); on the base it is N.Break.next(v, next), so Ways.law, lanes_runs and the three ways make no book there. turnsend and linkgo own these files. When they follow the base, judge mine again.
  2 Turn.out: cut the schedule at each question 1, 2, 3. Between two of them take the lemmas on Sure.Steps of Link/proofs/turn.bend and turn_out.bend, and turn them into ways along a schedule with the main step of Ways.law (asked of turnsend as a lemma for any goal).
  3 Then an invariant for `road` of lanes_road.bend: the schedule made so far, with `lies` and `asks` at each step; the pages, B.Served and Near between two turns are one Act.host.
