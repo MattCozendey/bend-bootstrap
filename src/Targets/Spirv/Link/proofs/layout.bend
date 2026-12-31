@@ -18,6 +18,8 @@ import ./rel.bend as Re
 import ../spec.bend as Ls
 import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../Build/group.bend as Bg
+import ../../../../Shared/bittree.bend as Bt
+import ../../../../Compiler/Select/impl.bend as Sl
 import ./head.bend as Hd
 import ./decode.bend as De
 import ./block.bend as Bl
@@ -430,6 +432,17 @@ def Body.ws(b: Cd.Body) -> List<&2, Cd.Word32>:
     case Cd.Body{_, _, _, ws}:
       ws
 
+def Block.end(+pc: U32, +xs: List<&2, Cd.Instr>) -> U32:
+  U32.add(pc, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))
+
+# the words behind the arity
+def Out.rest(+n: Re.Nums, +cnt: U32, +xs: List<&2, Cd.Instr>) -> List<&2, U32>:
+  De.Link.words(Re.Words.here(n, Cd.Instrs.words(Re.Instrs.here(n, xs), U32.shln(cnt, 2n), Nil{})), n, Nil{})
+
+def out.rest.block(+cnt: U32, +xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
+  +ecnt: {cnt == U32.from_nat(List.length(&2, Cd.Instr, xs)) : U32}, h: De.Code(Out.rest(n, cnt, xs), m, pc)) -> Bl.Block(xs, n, m, pc, Block.end(pc, xs)):
+  instrs.block(xs, n, m, pc, (%ecnt : De.Code(Out.rest(n, _, xs), m, pc); h))
+
 # LAW: Out.body in buffer 3 at at_f yields F.At for the arity word and Bl.Block for xs at at_f + 1
 def out.body.block(+cnt: U32, +top: Nat, +xs: List<&2, Cd.Instr>, +f: Nt.Fn, +arity: Nat,
   n: Re.Nums, +m: Mm.Buffers, +at_f: U32,
@@ -439,10 +452,93 @@ def out.body.block(+cnt: U32, +top: Nat, +xs: List<&2, Cd.Instr>, +f: Nt.Fn, +ar
     Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n)))):
   match n hc:
     case Re.Nums{+ps, +ls, +ms} Tuple{ha, hrest}:
-      +hrest2 = {(%ecnt :
-        De.Code(De.Link.words(Re.Words.here(Re.Nums{ps, ls, ms}, Cd.Instrs.words(Re.Instrs.here(Re.Nums{ps, ls, ms}, xs), U32.shln(_, 2n), Nil{})), Re.Nums{ps, ls, ms}, Nil{}), m, U32.add(at_f, 1)); hrest) :
-        De.Code(De.Link.words(Re.Words.here(Re.Nums{ps, ls, ms}, Cd.Instrs.words(Re.Instrs.here(Re.Nums{ps, ls, ms}, xs), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{})), Re.Nums{ps, ls, ms}, Nil{}), m, U32.add(at_f, 1))}
-      (ha, instrs.block(xs, Re.Nums{ps, ls, ms}, m, U32.add(at_f, 1), hrest2))
+      (ha, out.rest.block(cnt, xs, Re.Nums{ps, ls, ms}, m, U32.add(at_f, 1), ecnt, hrest))
+
+# A body that the machine may leave
+# ---------------------------------
+#
+# ../../Build/group.bend, Words.left, puts one instruction and four words between the arity and the code. This machine only goes on behind them.
+
+def Fn.is_def(f: Nt.Fn) -> Bool:
+  match f:
+    case Nt.Fn.def{_, _, _}:
+      True{}
+    case Nt.Fn.rt{_}:
+      False{}
+
+# the instruction, with the first one of the words behind it
+def Front(+m: Mm.Buffers, +pc: U32) -> Data:
+  Sigma<&2, &2, U32, x => K.P2(F.At(m, 3, pc, 189), K.P2(F.At(m, 3, U32.add(pc, 1), 3), K.P2(F.At(m, 3, U32.add(pc, 2), 0), K.P2(F.At(m, 3, U32.add(pc, 3), 8), F.At(m, 3, U32.add(pc, 4), x)))))>
+
+# Bulk.words of the same file puts another instruction before the code of two functions of the collector: k says which one, and the code is d words on
+def Skip(+k: Nat, +d: U32, +m: Mm.Buffers, +pc: U32) -> Data:
+  K.P2(F.At(m, 3, pc, 189), K.P2(F.At(m, 3, U32.add(pc, 1), U32.from_nat(k)), K.P2(F.At(m, 3, U32.add(pc, 2), 0), F.At(m, 3, U32.add(pc, 3), d))))
+
+def Fn.is_bulk(+f: Nt.Fn) -> Bool:
+  Bool.not(U32.is_eq(Bg.Bulk.number(f), 0))
+
+# the function f is at the place at, and its code comes one word after to
+def Lead(+f: Nt.Fn, +m: Mm.Buffers, +at: U32, +to: U32) -> Data:
+  Either<&2, &2, {to == at : U32}, Either<&2, &2, K.P2({Fn.is_def(f) == True{} : Bool}, K.P2(Front(m, U32.add(at, 1)), {to == U32.add(at, 8) : U32})),
+    Sigma<&2, &2, Nat, k => K.P2(Li.Le(k, 3n), K.P2({Fn.is_bulk(f) == True{} : Bool}, K.P2(Skip(k, 4, m, U32.add(at, 1)), {to == U32.add(at, 4) : U32})))>>>
+
+# the words ws of f are in buffer 3, as they are, with the front, or with the instruction for the collector
+def Codes(+f: Nt.Fn, +n: Re.Nums, +m: Mm.Buffers, +at: U32, +ws: List<&2, Cd.Word32>) -> Data:
+  Either<&2, &2, De.Code(De.Link.words(ws, n, Nil{}), m, at), Either<&2, &2, K.P2({Fn.is_def(f) == True{} : Bool}, De.Code(De.Link.words(Bg.Words.left(ws, f), n, Nil{}), m, at)),
+    Sigma<&2, &2, Nat, k => K.P2(Li.Le(k, 3n), K.P2({Fn.is_bulk(f) == True{} : Bool}, De.Code(De.Link.words(Bg.Bulk.words(U32.from_nat(k), ws), n, Nil{}), m, at)))>>>
+
+def add.four(+pc: U32) -> {U32.add(U32.add(U32.add(U32.add(pc, 1), 1), 1), 1) == U32.add(pc, 4) : U32}:
+  Gr.eq([], [pc], Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.a{Gr.G.v{0n}, Gr.G.k{4}}, {==})
+
+def add.five(+at: U32) -> {U32.add(U32.add(U32.add(U32.add(U32.add(at, 1), 1), 1), 1), 1) == U32.add(U32.add(at, 4), 1) : U32}:
+  Gr.eq([], [at], Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{4}}, Gr.G.k{1}}, {==})
+
+def add.nine(+at: U32) -> {U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(at, 1), 1), 1), 1), 1), 1), 1), 1), 1) == U32.add(U32.add(at, 8), 1) : U32}:
+  Gr.eq([], [at], Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{8}}, Gr.G.k{1}}, {==})
+
+def codes.plain(+f: Nt.Fn, +n: Re.Nums, +m: Mm.Buffers, +at: U32, +ws: List<&2, Cd.Word32>, +no: {Fn.is_def(f) == False{} : Bool}, +nb: {Fn.is_bulk(f) == False{} : Bool}, h: Codes(f, n, m, at, ws)) -> De.Code(De.Link.words(ws, n, Nil{}), m, at):
+  match h:
+    case Inl{c}: c
+    case Inr{Inl{Tuple{+d, _}}}: K.ff(De.Code(De.Link.words(ws, n, Nil{}), m, at), Equal.trans(Bool, False{}, Fn.is_def(f), True{}, Equal.sym(Bool, Fn.is_def(f), False{}, no), d))
+    case Inr{Inr{Tuple{_, Tuple{_, Tuple{+d, _}}}}}: K.ff(De.Code(De.Link.words(ws, n, Nil{}), m, at), Equal.trans(Bool, False{}, Fn.is_bulk(f), True{}, Equal.sym(Bool, Fn.is_bulk(f), False{}, nb), d))
+
+def codes.same3(+f: Nt.Fn, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +at: U32, +ws: List<&2, Cd.Word32>, +s3: Bl.Same3(m, m2), h: Codes(f, n, m, at, ws)) -> Codes(f, n, m2, at, ws):
+  match h:
+    case Inl{c}: Inl{Bl.code.same3(De.Link.words(ws, n, Nil{}), m, m2, at, s3, c)}
+    case Inr{Inl{Tuple{d, c}}}: Inr{Inl{(d, Bl.code.same3(De.Link.words(Bg.Words.left(ws, f), n, Nil{}), m, m2, at, s3, c))}}
+    case Inr{Inr{Tuple{+k, Tuple{l, Tuple{d, c}}}}}: Inr{Inr{(k, (l, (d, Bl.code.same3(De.Link.words(Bg.Bulk.words(U32.from_nat(k), ws), n, Nil{}), m, m2, at, s3, c))))}}
+
+# LEMMA: the first word is at the place, and the other ones are where the lead goes
+def codes.lead(+f: Nt.Fn, n: Re.Nums, +m: Mm.Buffers, +at: U32, +w: Cd.Word32, +ws: List<&2, Cd.Word32>, h: Codes(f, n, m, at, Con{w, ws})) ->
+  K.P2(F.At(m, 3, at, Re.Number(n, w)), Sigma<&2, &2, U32, to => K.P2(Lead(f, m, at, to), De.Code(De.Link.words(ws, n, Nil{}), m, U32.add(to, 1)))>):
+  match n h:
+    case Re.Nums{_, _, _} Inl{Tuple{h0, hr}}:
+      (h0, (at, (Inl{{==}}, hr)))
+    case Re.Nums{+ps, +ls, +ms} Inr{Inl{Tuple{d, Tuple{h0, Tuple{i0, Tuple{i1, Tuple{i2, Tuple{i3, Tuple{i4, Tuple{_, Tuple{_, Tuple{_, hr}}}}}}}}}}}}:
+      +pc = U32.add(at, 1)
+      (h0, (U32.add(at, 8), (Inr{Inl{(d, ((Lk.Word32.number(Cd.Word32.fn{Bg.Fn.early(f)}, ps, ls),
+          (i0, (i1, ((%De.add.two(pc) : F.At(m, 3, _, 0); i2), ((%De.add.three(pc) : F.At(m, 3, _, 8); i3), (%add.four(pc) : F.At(m, 3, _, Lk.Word32.number(Cd.Word32.fn{Bg.Fn.early(f)}, ps, ls)); i4)))))), {==}))}},
+        (%add.nine(at) : De.Code(De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{}), m, _); hr))))
+    case Re.Nums{+ps, +ls, +ms} Inr{Inr{Tuple{+k, Tuple{l, Tuple{d, Tuple{h0, Tuple{i0, Tuple{i1, Tuple{i2, Tuple{i3, hr}}}}}}}}}}:
+      +pc = U32.add(at, 1)
+      (h0, (U32.add(at, 4), (Inr{Inr{(k, (l, (d, ((i0, (i1, ((%De.add.two(pc) : F.At(m, 3, _, 0); i2), (%De.add.three(pc) : F.At(m, 3, _, 4); i3)))), {==}))))}},
+        (%add.five(at) : De.Code(De.Link.words(ws, Re.Nums{ps, ls, ms}, Nil{}), m, _); hr))))
+
+def out.body.codes.of(+cnt: U32, +xs: List<&2, Cd.Instr>, +f: Nt.Fn, +arity: Nat, n: Re.Nums, +m: Mm.Buffers, +at_f: U32,
+  +ecnt: {cnt == U32.from_nat(List.length(&2, Cd.Instr, xs)) : U32},
+  h: K.P2(F.At(m, 3, at_f, Re.Number(n, Cd.Word32.k{U32.from_nat(arity)})), Sigma<&2, &2, U32, to => K.P2(Lead(f, m, at_f, to), De.Code(Out.rest(n, cnt, xs), m, U32.add(to, 1)))>)) ->
+  K.P2(F.At(m, 3, at_f, U32.from_nat(arity)), Sigma<&2, &2, U32, to => K.P2(Lead(f, m, at_f, to), Bl.Block(xs, n, m, U32.add(to, 1), Block.end(U32.add(to, 1), xs)))>):
+  match n h:
+    case Re.Nums{+ps, +ls, +ms} Tuple{ha, Tuple{+to, Tuple{hl, hr}}}:
+      (ha, (to, (hl, out.rest.block(cnt, xs, Re.Nums{ps, ls, ms}, m, U32.add(to, 1), ecnt, hr))))
+
+# LAW: the body of a function, with or without the front
+def out.body.codes(+cnt: U32, +top: Nat, +xs: List<&2, Cd.Instr>, +f: Nt.Fn, +arity: Nat, +n: Re.Nums, +m: Mm.Buffers, +at_f: U32,
+  +ecnt: {cnt == U32.from_nat(List.length(&2, Cd.Instr, xs)) : U32},
+  hc: Codes(f, n, m, at_f, Re.Body.here(n, Body.ws(Cd.Out.body(Re.Out.here(n, Cd.Out{cnt, top, xs}), f, arity))))) ->
+  K.P2(F.At(m, 3, at_f, U32.from_nat(arity)), Sigma<&2, &2, U32, to => K.P2(Lead(f, m, at_f, to), Bl.Block(xs, n, m, U32.add(to, 1), Block.end(U32.add(to, 1), xs)))>):
+  out.body.codes.of(cnt, xs, f, arity, n, m, at_f, ecnt,
+    codes.lead(f, n, m, at_f, Cd.Word32.k{U32.from_nat(arity)}, Re.Words.here(n, Cd.Instrs.words(Re.Instrs.here(n, xs), U32.shln(cnt, 2n), Nil{})), hc))
 
 # Bodies.link -> per-body De.Code at Places.of offsets
 # ----------------------------------------------------
@@ -682,11 +778,11 @@ def bodies.at.plain(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels) -> {B
         {Con{Cd.Body{f, top, len, _}, Bodies.at(Re.Nums{ps, ls, Nil{}}, rest)} == Con{Cd.Body{f, top, len, ws}, rest} : List<&2, Cd.Body>}
       Equal.cong(List<&2, Cd.Body>, List<&2, Cd.Body>, v => Con{Cd.Body{f, top, len, ws}, v}, Bodies.at(Re.Nums{ps, ls, Nil{}}, rest), rest, bodies.at.plain(rest, ps, ls))
 
-# the body b is in buffer 3 at its place, with its own headers
+# the body b is in buffer 3 at its place, with its own headers, and maybe with the front
 def BodyIn(+n: Re.Nums, +m: Mm.Buffers, b: Cd.Body) -> Data:
   match b:
     case Cd.Body{+f, _, _, ws}:
-      Sigma<&2, &2, U32, at_f => K.P2(Re.Place.at(n, f, at_f), De.Code(De.Link.words(Re.Body.here(Re.Nums.at(n, f), ws), Re.Nums.at(n, f), Nil{}), m, at_f))>
+      Sigma<&2, &2, U32, at_f => K.P2(Re.Place.at(n, f, at_f), Codes(f, Re.Nums.at(n, f), m, at_f, Re.Body.here(Re.Nums.at(n, f), ws)))>
 
 def BodiesIn(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers) -> Data:
   match bs:
@@ -701,7 +797,43 @@ def bodies.places.code(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +m
     case Nil{} _ _:
       Unit{}
     case Con{Cd.Body{_, _, +len, _}, +rest} Tuple{hp0, hpr} Tuple{hc0, hcr}:
-      ((at, (hp0, hc0)), bodies.places.code(rest, ps, ls, ms, m, U32.add(at, len), hpr, hcr))
+      ((at, (hp0, Inl{hc0})), bodies.places.code(rest, ps, ls, ms, m, U32.add(at, len), hpr, hcr))
+
+def Left.is(+t: Bg.Loud(), +f: Nt.Fn) -> Bool:
+  Bg.Loud.is(Bt.BitTree.get32(Nt.Fn, t, U32.from_nat(Sl.Fn.num(f))), f)
+
+# only the body of a def gets the front
+def Lefts(bs: List<&2, Cd.Body>, +t: Bg.Loud()) -> Data:
+  match bs:
+    case Nil{}:
+      Unit
+    case Con{Cd.Body{+f, _, _, _}, rest}:
+      K.P2(Either<&2, &2, {Left.is(t, f) == False{} : Bool}, {Fn.is_def(f) == True{} : Bool}>, Lefts(rest, t))
+
+def body.left.code(q: Bool, +f: Nt.Fn, +top: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +xs: List<&2, Cd.Body>, +bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32,
+  d: Either<&2, &2, {q == False{} : Bool}, {Fn.is_def(f) == True{} : Bool}>,
+  hp: Ln.PlacesAt(Con{Bg.Body.left(q, Body.at(Re.Nums{ps, ls, ms}, Cd.Body{f, top, len, ws})), xs}, at, Re.Nums{ps, ls, ms}),
+  hc: BodiesCode(Con{Bg.Body.left(q, Body.at(Re.Nums{ps, ls, ms}, Cd.Body{f, top, len, ws})), xs}, Re.Nums{ps, ls, ms}, m, at),
+  go: @+a2: U32 -> Ln.PlacesAt(xs, a2, Re.Nums{ps, ls, ms}) -> BodiesCode(xs, Re.Nums{ps, ls, ms}, m, a2) -> BodiesIn(bs, Re.Nums{ps, ls, ms}, m)) ->
+  BodiesIn(Con{Cd.Body{f, top, len, ws}, bs}, Re.Nums{ps, ls, ms}, m):
+  match q d hp hc:
+    case False{} _ Tuple{hp0, hpr} Tuple{hc0, hcr}:
+      ((at, (hp0, Inl{hc0})), go(U32.add(at, len))(hpr)(hcr))
+    case True{} Inl{e} _ _:
+      K.ft(BodiesIn(Con{Cd.Body{f, top, len, ws}, bs}, Re.Nums{ps, ls, ms}, m), e)
+    case True{} Inr{e} Tuple{hp0, hpr} Tuple{hc0, hcr}:
+      ((at, (hp0, Inr{Inl{(e, hc0)}})), go(U32.add(at, Cd.Words.count(Bg.Words.left(Re.Body.here(Re.Nums.at(Re.Nums{ps, ls, ms}, f), ws), f))))(hpr)(hcr))
+
+# LAW: the bodies are there when the linked ones have the front as t says
+def bodies.left.code(bs: List<&2, Cd.Body>, +t: Bg.Loud(), +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32, hd: Lefts(bs, t),
+  hp: Ln.PlacesAt(Bg.Bodies.left(Bodies.at(Re.Nums{ps, ls, ms}, bs), t), at, Re.Nums{ps, ls, ms}), hc: BodiesCode(Bg.Bodies.left(Bodies.at(Re.Nums{ps, ls, ms}, bs), t), Re.Nums{ps, ls, ms}, m, at)) ->
+  BodiesIn(bs, Re.Nums{ps, ls, ms}, m):
+  match bs hd hp hc:
+    case Nil{} _ _ _:
+      Unit{}
+    case Con{Cd.Body{+f, +top, +len, +ws}, +rest} Tuple{d, +hr} hp0 hc0:
+      body.left.code(Left.is(t, f), f, top, len, ws, Bg.Bodies.left(Bodies.at(Re.Nums{ps, ls, ms}, rest), t), rest, ps, ls, ms, m, at, d, hp0, hc0,
+        +a2 => p => c => bodies.left.code(rest, t, ps, ls, ms, m, a2, hr, p, c))
 
 # LAW: Bodies.link with Bodies.places yields Place.at and De.Code at the same offset for every body
 def bodies.link.marked(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
