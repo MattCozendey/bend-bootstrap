@@ -7,7 +7,7 @@ TASKS, in this order:
  Statement first for each, pushed, a few lines to me and to stop. If hoist or Bulk is wrong for some program, that is the most important report; do not change the code of the lanes yourself, tell stop.
  The lanes are not used by the product yet; no law of today changes.
 
-STATE OF THE TRACK lanesproof, 2026-12-31, after the merges of 63fe19c6 (wip/w34), f50e61ddc (wip/lanescells) and 2134c3811 (wip/lanesbase) (newer than the task list above)
+STATE OF THE TRACK lanesproof, 2026-12-31, after the merges of 63fe19c6 (wip/w34), f50e61ddc (wip/lanescells) and 2134c3811 and 3fad10b31 (wip/lanesbase) (newer than the task list above)
 
 WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 117,283 of 117,283. d02f2665: 117,424 of 117,424. 924328c4: 118,015 of 118,015, with Turn, Row and M4. b1ccb28a: 118,128 of 118,128, with the machine turns (C7).
  Where 6ffec66d is merged the book does not compile without the repair of gc_back.bend and lane_collected.bend in 7357c54a: collect_run.bend uses a lemma that 6ffec66d had overwritten. 924328c4 has these two files.
@@ -58,7 +58,20 @@ WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 11
  From wip/simwasm (24fe2e342): like_code, note_code, lanes_own_view, lanes_own_notes as they are, lanes_walk_more with the new N.Turned and a lemma `step` for any one step.
  Machine/proofs/known_touches.bend   from what is known of the variables (known.bend): which words of control a code touches, computed from its text; a switch with one known number is allowed.
  Build/proofs/lanes_bulk_touches.bend   moves, early: the premise Fine of turned. Scan and slide: when the lane noted no frame since its call. Early: always, it touches no memory.
- OPEN: Saved of the state after the turn, which each kind of turn needs in the same way; that the walk has a next turn, which comes from the call that runs (Turns.law).
+ Machine/proofs/known_paths.bend, known_apart.bend, scan_ends.bend; Build/proofs/lanes_scan_ends.bend   scan: after a turn at the mark of Rt.scan the machine is at the same instruction, or At.follow and At.copy are 0.
+                                     slide, early: both words stay. So where another instruction runs, as the one that asks the host (Back.go), no scan is at work, when the ordinary turns leave these two words alone.
+ OPEN: Saved(h, x) -> Saved(h, y), the ONE lemma for turns that stay in their call (the supervisor, 16:50), on wip/lanesbase a41d38b76. the STATEMENT is Saved.law of Build/proofs/lanes_saved.bend, no proof yet. What reading says:
+  Build/proofs/lanes_saved_places.bend, PROVEN: keeps (a word in none of the zones is as before), of.runs (Keeps from the touches of the turn and of Save.code).
+  Build/proofs/lanes_saved_memory.bend, PROVEN: rest (what is shown, the notes and the spans of each other lane have the same words; for places whose words have numbers of 32 bits, Fit, from N.Cells.real).
+  TO DO, next: Se.held.keeps of each other lane from `rest`; the words of the bottom frame; then the clauses, after the model of lanes_still* of simrow (about 1900 lines; about 20 of its lemmas take the same memory, Memory.same).
+  Before a41d38b76: N.Lane.goes of ANOTHER lane had S.View.same(l, t, v, two): its walk ends with the very buffer 1 that is there now. When this lane writes a cell of its own, that clause does not carry over: the other walk would have to be
+  run again on the changed memory, which needs all words that it touched. Not shown to be false, as the buffers of its start are "there is".
+  handover/lane-sees.patch of wip/simflow 15adcf7a5 says only the words that the lane sees (Lane.view), and held.keeps of its lanes_sees.bend is then the half on the other lanes. It fits this tree (git apply --check), and is not applied here.
+  With it Like and Touch.own of lanes_scan_view.bend must follow: a cell that the turn touches has to be in the lane's places. For scan and slide that comes from the heap (turn_heap.bend, marked_slide.bend); early touches no cell.
+  The same gap is in N.Halts.at (S.View.same(0n, w, v)): in N.Mid.off the first lane is in a stop while the others still write their cells. lane-sees.patch does not change that clause.
+  THE ONE TYPE for what a turn touches (the supervisor, 19:17): Touches(n, x, zs) of Machine/proofs/turn_touches.bend, reads and writes. stays: for Saved; wider: for Stay.law of lanesorder; slice: from the view of the lane.
+  There for it: `within` of simrow (lanes_still*), `memory` of simoutput (lanes_ground_memory.bend, 53d2d9e90) for N.Memory.now.
+ OPEN: that the walk has a next turn, which comes from the call that runs (Turns.law): a premise with a name.
 7. B2 (the change of the module): not begun. The state file of lanesslice has it too.
 
 FILES OF OTHER TRACKS THAT THIS ONE CHANGED, for the review at the end (no law changed):
@@ -66,3 +79,7 @@ FILES OF OTHER TRACKS THAT THIS ONE CHANGED, for the review at the end (no law c
 
 HOW TO CHECK FAST: from the root, `bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/hoist_run` (3 s). It takes only the defs that the file reaches, with the proofs of laws.
  tools/check.ts cannot judge hoist_run.bend by itself: "no term was found for the type of .. main.fine~memory". The whole book has to.
+
+PART A, THE SKELETON (statements only, no proofs)
+  src/Targets/Spirv/Build/proofs/lanes_rest.bend says what each file is for. Step is the premise of all laws. lanes_rest_all.bend joins: Rest.law (all but the lane l), then Fill.law (the owner's two clauses).
+  Not known yet: whether the premises Recs.known and Ids.noted follow from the state. The states with Halts.at (stop, off) are not in it.

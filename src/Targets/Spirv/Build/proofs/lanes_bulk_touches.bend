@@ -81,16 +81,16 @@ def scans(+two: Nat, +i: U32, +d: U32, +l: Kt.Yes(U32.is_lt(U32.sub(d, 96), 4)),
   +w = Gr.U(Sl.Slice.links(two))
   (U32.to_nat(U32.sub(d, 96)), (Di.less.nat(U32.sub(d, 96), 4, l), K.trans3(U32, i, U32.add(U32.add(w, 0), d), U32.add(w, d), Gr.U(Nat.add(Sv.Scans(two), U32.to_nat(U32.sub(d, 96)))), e, Equal.cong(U32, U32, z => U32.add(z, d), U32.add(w, 0), w, Gr.zero(w)), spot(Sl.Slice.links(two), 96n, d))))
 
-def control(+pc: U32, +g: Nat, +two: Nat, +i: U32, +r: Room(g, two), h: Kt.Placed(Bt.Zones(), Words(pc, g, two), i)) -> Gc.Alt(Sv.In(Sv.Room(two), 16n, i), Sv.In(4n, Sv.Scans(two), i)):
+def control(+pc: U32, +g: Nat, +two: Nat, +i: U32, +r: Room(g, two), h: Kt.Placed(Bt.Zones(), Words(pc, g, two), i)) -> Gc.Alt(Sv.In(Sv.Room(two), 16n, i), Gc.Alt(Sv.In(4n, Sv.Scans(two), i), Sv.In(2n, 4n, i))):
   match h:
     case Inl{Tuple{+d, Tuple{l, e}}}:
       Inl{fixed(two, i, d, l, e)}
     case Inr{Inl{Tuple{+d, Tuple{l, e}}}}:
       Inl{local(two, g, i, d, r, l, e)}
     case Inr{Inr{Inl{Tuple{+d, Tuple{l, e}}}}}:
-      Inr{scans(two, i, d, l, e)}
+      Inr{Inl{scans(two, i, d, l, e)}}
     case Inr{Inr{Inr{z}}}:
-      Empty.absurd(Gc.Alt(Sv.In(Sv.Room(two), 16n, i), Sv.In(4n, Sv.Scans(two), i)), z)
+      Empty.absurd(Gc.Alt(Sv.In(Sv.Room(two), 16n, i), Gc.Alt(Sv.In(4n, Sv.Scans(two), i), Sv.In(2n, 4n, i))), z)
 
 def Zones.of(moves: Bool) -> Kt.Zones():
   match moves:

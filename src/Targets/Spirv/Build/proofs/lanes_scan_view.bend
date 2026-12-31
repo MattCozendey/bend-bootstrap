@@ -35,19 +35,23 @@ def Room(+two: Nat) -> Nat:
 def Scans(+two: Nat) -> Nat:
   Nat.add(Sl.Slice.links(two), 96n)
 
-# View.same and Scan.same
+# the answer of the host, which the turn after the question reads
+def Answer(+u: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  S.Words.both(2n, u, 0, 4n, v, 0, 4n)
+
+# View.same and Scan.same, and the answer
 def Like(+l: Nat, +two: Nat, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(S.View.same(l, u, v, two), N.Scan.same(u, v, two))
+  Gc.And(Gc.And(S.View.same(l, u, v, two), N.Scan.same(u, v, two)), Answer(u, v))
 
 # n words of control from the word a on
 def In(+n: Nat, +a: Nat, +i: U32) -> Data:
   Sigma<&2, &2, Nat, p => Gc.And(Gc.Le(1n+p, n), {i == Gr.U(Nat.add(a, p)) : U32})>
 
-# the word is one of those that are the same: a word of the cells or of the program, a register, a word of a frame, or one of the scan
+# the word is one of those that are the same: a word of the cells or of the program, a register, a word of a frame, one of the scan, or one of the answer
 def Touch.own(+two: Nat, t: T.Touch) -> Data:
   match t:
     case T.Touch{_, +b, +i}:
-      Gc.Alt({b == 1 : U32}, Gc.Alt({b == 3 : U32}, Gc.And({b == 0 : U32}, Gc.Alt(In(Room(two), 16n, i), In(4n, Scans(two), i)))))
+      Gc.Alt({b == 1 : U32}, Gc.Alt({b == 3 : U32}, Gc.And({b == 0 : U32}, Gc.Alt(In(Room(two), 16n, i), Gc.Alt(In(4n, Scans(two), i), In(2n, 4n, i))))))
 
 def Touches.own(ts: T.Touches(), +two: Nat) -> Data:
   match ts:
@@ -104,7 +108,7 @@ def parts(l: Nat, +two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, h: S.View.same(l, u
     case 1n+_ g:
       g
 
-def like.parts(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Bool, +c: U32, +j: U32, a: Parts(two, u, v), s: N.Scan.same(u, v, two), o: Touch.own(two, T.Touch{w, c, j})) -> {Me.Read(u, c, j) == Me.Read(v, c, j) : O.Mu()}:
+def like.parts(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Bool, +c: U32, +j: U32, a: Parts(two, u, v), s: N.Scan.same(u, v, two), q: Answer(u, v), o: Touch.own(two, T.Touch{w, c, j})) -> {Me.Read(u, c, j) == Me.Read(v, c, j) : O.Mu()}:
   match a o:
     case Tuple{h, _} Inl{+e}:
       %Equal.sym(U32, c, 1, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : O.Mu()}
@@ -115,14 +119,17 @@ def like.parts(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Bool, +c: U32, +j:
     case Tuple{_, Tuple{_, h}} Inr{Inr{Tuple{+e, Inl{i}}}}:
       %Equal.sym(U32, c, 0, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : O.Mu()}
       in.read(Room(two), 16n, j, u, v, h, i)
-    case Tuple{_, Tuple{_, _}} Inr{Inr{Tuple{+e, Inr{i}}}}:
+    case Tuple{_, Tuple{_, _}} Inr{Inr{Tuple{+e, Inr{Inl{i}}}}}:
       %Equal.sym(U32, c, 0, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : O.Mu()}
       in.read(4n, Scans(two), j, u, v, s, i)
+    case Tuple{_, Tuple{_, _}} Inr{Inr{Tuple{+e, Inr{Inr{i}}}}}:
+      %Equal.sym(U32, c, 0, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : O.Mu()}
+      in.read(2n, 4n, j, u, v, q, i)
 
 def like.reads(+l: Nat, +two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Bool, +c: U32, +j: U32, a: Like(l, two, u, v), o: Touch.own(two, T.Touch{w, c, j})) -> {Me.Read(u, c, j) == Me.Read(v, c, j) : O.Mu()}:
   match a:
-    case Tuple{h, s}:
-      like.parts(two, u, v, w, c, j, parts(l, two, u, v, h), s, o)
+    case Tuple{Tuple{h, s}, q}:
+      like.parts(two, u, v, w, c, j, parts(l, two, u, v, h), s, q, o)
 
 # Writes
 # ------
@@ -146,8 +153,8 @@ def Wrote3(+l: Nat, +two: Nat, +v: Mm.Buffers, +c: U32, +j: U32, +y: U32, +u2: M
 
 def like.write(+l: Nat, +two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +c: U32, +j: U32, +y: U32, +u2: Mm.Buffers, a: Like(l, two, u, v), +p: Sm.Wrote(u, c, j, y, u2), h: Sm.Writes(v, c, j, y)) -> Wrote3(l, two, v, c, j, y, u2):
   match a h:
-    case Tuple{g, s} Tuple{+v2, Tuple{e, +q}}:
-      (v2, (e, (view.after(l, two, u, v, c, j, y, u2, v2, p, q, g), words.after(4n, Scans(two), u, v, c, j, y, u2, v2, p, q, s))))
+    case Tuple{Tuple{g, s}, x} Tuple{+v2, Tuple{e, +q}}:
+      (v2, (e, ((view.after(l, two, u, v, c, j, y, u2, v2, p, q, g), words.after(4n, Scans(two), u, v, c, j, y, u2, v2, p, q, s)), words.after(2n, 4n, u, v, c, j, y, u2, v2, p, q, x))))
 
 def like.writes(+l: Nat, +two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +c: U32, +j: U32, +y: U32, +u2: Mm.Buffers, +a: Like(l, two, u, v), o: Touch.own(two, T.Touch{True{}, c, j}), e: {Me.Write(u, c, j, y) == Some{u2} : O.Ms()}) -> Wrote3(l, two, v, c, j, y, u2):
   +w = Nc.wrote.of(u, c, j, y, u2, e)
@@ -191,11 +198,11 @@ def seen.writes(+q: Way, +ts: T.Touches(), +c: U32, +j: U32, +y: U32, +w: Mm.Buf
 # One code on both sides
 # ----------------------
 
-# the lane l sees v where the walk is at w, with ys noted behind n others: these clauses of N.Lane.goes
+# the lane l sees v where the walk is at w, with ys noted behind n others: these clauses of N.Lane.goes. And the walk has the answer of the host that the lane has: it may end with one (N.Break.puts)
 def Sees(+l: Nat, +two: Nat, +ys: N.Halfs(), +n: Nat, +s: S.Space, +w: Mm.Buffers, +v: Mm.Buffers) -> Data:
   Sigma<&2, &2, Mm.Buffers, t => K.P2({N.Notes.put(ys, n, s, w) == Some{t} : O.Ms()}, Like(l, two, t, v))>
 
-# WHAT THE OWNER OF A TURN SHOWS: the words that it touches are none that the lane noted, and of control only registers, words of frames and those of the scan
+# WHAT THE OWNER OF A TURN SHOWS: the words that it touches are none that the lane noted, and of control only registers, words of frames, those of the scan, and the answer of the host
 def Fine(+two: Nat, +ys: N.Halfs(), +n: Nat, +s: S.Space, +ts: T.Touches()) -> Data:
   K.P2(O.Frees(On.Notes(ys, n, s), ts), Touches.own(ts, two))
 
