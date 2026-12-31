@@ -235,7 +235,9 @@ def Mem(+m: H.Mem(), +b: Nat, +p: Nat, +w: Nt.Wd) -> H.Mem():
   S.Puts.on(Puts(b, p, w), m)
 
 def slots(+v: Mm.Buffers, +b: Nat, +p: Nat, +q: Nat, +hp: Gc.Le(1n+p, 24n), +le: Nl.Long(b, q), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +g: U32, +gh: U32) -> St.There(Nr.Cs2(g, gh, Ls.At(Nl.Spot(b, p))), v):
-  Wa.snd(W.In(v, 1, Ls.At(b)), St.There(Nr.Cs2(g, gh, Ls.At(Nl.Spot(b, p))), v), Nl.slots(v, b, p, q, hp, le, fq, pg, g, gh))
+  +one = Rf.buf.in.slot(v, 1, q, Nl.Spot(b, p), pg, fq, Nl.long.spot(b, p, q, hp, le))
+  +a = {Ls.At(Nl.Spot(b, p)) : U32}
+  (K.p2.snd(W.In(v, 1, a), W.In(v, 1, U32.add(a, 1)), one), (K.p2.fst(W.In(v, 1, a), W.In(v, 1, U32.add(a, 1)), one), Unit{}))
 
 def words(+m: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +b: Nat, +p: Nat, +q: Nat, +g: U32, +gh: U32, +w: Nt.Wd, +hp: Gc.Le(1n+p, 24n), +le: Nl.Long(b, q), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +hw: Lw.Is(n, ms, w, g, gh), +x: Lw.Words(m, n, ms, v, 1, 0n), +t: St.There(Nr.Cs2(g, gh, Ls.At(Nl.Spot(b, p))), v)) ->
   Lw.Words(Mem(m, b, p, w), n, ms, St.After(Nr.Cs2(g, gh, Ls.At(Nl.Spot(b, p))), v), 1, 0n):
