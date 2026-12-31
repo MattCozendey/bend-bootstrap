@@ -11,6 +11,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ./fits_spec.bend as Fi
 import ./state.bend as St
 import ./tree_one.bend as O
 import ./word_one.bend as W
@@ -18,30 +19,14 @@ import ./word_one.bend as W
 # Values without functions
 # ------------------------
 
-# v has no function and no thunk
-def Val.is_own(v: Fl.Val) -> Bool:
-  match v:
-    case Fl.Val.ctor{_, vs}:
-      Val.is_own(vs)
-    case Fl.Val.tup{_, a, b}:
-      Val.is_own(a) && Val.is_own(b)
-    case Fl.Val.con{a, b}:
-      Val.is_own(a) && Val.is_own(b)
-    case Fl.Val.fun{_, _}:
-      False{}
-    case Fl.Val.exp{_, _}:
-      False{}
-    case _:
-      True{}
-
-def own.simple(w: Fl.Val, in: Bool, +g: O.T(Re.Val.is_good(w, O.At.place(in))), +t: O.T(O.Terms(w, in)), +h: O.T(Val.is_own(w))) -> O.Simple(w, in):
+def own.simple(w: Fl.Val, in: Bool, +g: O.T(Re.Val.is_good(w, O.At.place(in))), +t: O.T(O.Terms(w, in)), +h: O.T(Fi.Val.is_own(w))) -> O.Simple(w, in):
   match w in:
     case Fl.Val.con{+a, +b} True{}:
       +ga = Re.Val.is_good(a, Re.Place.value{})
       +gb = Re.Val.is_good(b, Re.Place.fields{})
       +g1 = {K.and.l(Fl.Val.is_term(a) && ga, gb, g) : O.T(Fl.Val.is_term(a) && ga)}
       +ta = {K.and.l(Fl.Val.is_term(a), ga, g1) : O.T(Fl.Val.is_term(a))}
-      O.con.simple(a, b, ta, own.simple(a, False{}, K.and.r(Fl.Val.is_term(a), ga, g1), ta, K.and.l(Val.is_own(a), Val.is_own(b), h)), own.simple(b, True{}, K.and.r(Fl.Val.is_term(a) && ga, gb, g), {==}, K.and.r(Val.is_own(a), Val.is_own(b), h)))
+      O.con.simple(a, b, ta, own.simple(a, False{}, K.and.r(Fl.Val.is_term(a), ga, g1), ta, K.and.l(Fi.Val.is_own(a), Fi.Val.is_own(b), h)), own.simple(b, True{}, K.and.r(Fl.Val.is_term(a) && ga, gb, g), {==}, K.and.r(Fi.Val.is_own(a), Fi.Val.is_own(b), h)))
     case Fl.Val.con{+a, +b} False{}:
       K.ff(O.Simple(Fl.Val.con{a, b}, False{}), t)
     case Fl.Val.nil{} True{}:
@@ -72,7 +57,7 @@ def own.simple(w: Fl.Val, in: Bool, +g: O.T(Re.Val.is_good(w, O.At.place(in))), 
       +g1 = {K.and.l(tt, ga, g2) : O.T(tt)}
       +ta = {K.and.l(Fl.Val.is_term(a), Fl.Val.is_term(b), g1) : O.T(Fl.Val.is_term(a))}
       +tb = {K.and.r(Fl.Val.is_term(a), Fl.Val.is_term(b), g1) : O.T(Fl.Val.is_term(b))}
-      O.tup.simple(q, a, b, ta, tb, own.simple(a, False{}, K.and.r(tt, ga, g2), ta, K.and.l(Val.is_own(a), Val.is_own(b), h)), own.simple(b, False{}, K.and.r(tt && ga, gb, g), tb, K.and.r(Val.is_own(a), Val.is_own(b), h)))
+      O.tup.simple(q, a, b, ta, tb, own.simple(a, False{}, K.and.r(tt, ga, g2), ta, K.and.l(Fi.Val.is_own(a), Fi.Val.is_own(b), h)), own.simple(b, False{}, K.and.r(tt && ga, gb, g), tb, K.and.r(Fi.Val.is_own(a), Fi.Val.is_own(b), h)))
     case Fl.Val.ctor{+k, +vs} False{}:
       O.ctor.simple(k, vs, own.simple(vs, True{}, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), g), {==}, h))
     case Fl.Val.lab{+k} True{}:
@@ -101,7 +86,7 @@ def own.simple(w: Fl.Val, in: Bool, +g: O.T(Re.Val.is_good(w, O.At.place(in))), 
       ({==}, {==})
 
 # LAW: such a good term is the only good term with its tree
-def own.term(+v: Fl.Val, +w: Fl.Val, +tv: O.T(Fl.Val.is_term(v)), +gv: O.T(Re.Val.is_good(v, Re.Place.value{})), +h: O.T(Val.is_own(v)), +tw: O.T(Fl.Val.is_term(w)), +gw: O.T(Re.Val.is_good(w, Re.Place.value{})), +e: {Re.Tree.of(v) == Re.Tree.of(w) : Gc.Tree}) -> {v == w : Fl.Val}:
+def own.term(+v: Fl.Val, +w: Fl.Val, +tv: O.T(Fl.Val.is_term(v)), +gv: O.T(Re.Val.is_good(v, Re.Place.value{})), +h: O.T(Fi.Val.is_own(v)), +tw: O.T(Fl.Val.is_term(w)), +gw: O.T(Re.Val.is_good(w, Re.Place.value{})), +e: {Re.Tree.of(v) == Re.Tree.of(w) : Gc.Tree}) -> {v == w : Fl.Val}:
   +s = {O.simple.of(v, False{}, own.simple(v, False{}, gv, tv, h)) : O.T(O.Val.simple(v))}
   +t = {O.simple.of(w, False{}, O.of.free(w, False{}, gw, tw, (%e : O.T(O.Tree.is_free(_)); O.free(v, False{}, s, {==})))) : O.T(O.Val.simple(w))}
   Equal.trans(Fl.Val, v, O.One(v), w, Equal.sym(Fl.Val, O.One(v), v, O.term.one(v, tv)), Equal.trans(Fl.Val, O.One(v), O.One(w), w, O.simple.one(v, w, s, t, e), O.term.one(w, tw)))
@@ -176,7 +161,7 @@ def not.term(-G: Data, +v: Fl.Val, +z: Gc.Tree, t: O.T(Fl.Val.is_term(v)), e: {R
 
 # what is known of the value v of a row
 def Sent(+v: Fl.Val) -> Data:
-  Gc.And(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))))
+  Gc.And(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))))
 
 def like.term(+v: Fl.Val, +u: Fl.Val, s: Sent(v), +t: O.T(Fl.Val.is_term(u)), +g: O.T(Re.Val.is_good(u, Re.Place.value{})), +e: {Re.Tree.of(v) == Re.Tree.of(u) : Gc.Tree}) -> {v == u : Fl.Val}:
   (+a, (+b, +c)) = s
@@ -190,29 +175,29 @@ def like.con(+v: Fl.Val, +a: Fl.Val, b: Fl.Val, +s: Sent(v), +g: O.T(Re.Val.is_g
       +h = {K.and.l(ta && ga, True{}, g0) : O.T(ta && ga)}
       Inr{Equal.cong(Fl.Val, Fl.Val, x => Fl.Val.con{x, Fl.Val.nil{}}, v, a, like.term(v, a, s, K.and.l(ta, ga, h), K.and.r(ta, ga, h), e0))}
     case Fl.Val.lab{+k} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.lab{k}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.lab{k}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.lab{k}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.lab{k}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.rfl{} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.rfl{}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.rfl{}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.rfl{}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.rfl{}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.opq{} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.opq{}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.opq{}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.opq{}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.opq{}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.nat{+n} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.nat{n}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.nat{n}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.nat{n}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.nat{n}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.u32{U32{+w1}} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.u32{U32{w1}}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.u32{U32{w1}}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.u32{U32{w1}}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.u32{U32{w1}}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.word{+n, +w1} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.word{n, w1}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.word{n, w1}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.word{n, w1}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.word{n, w1}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.odd{+k} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.odd{k}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.odd{k}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.odd{k}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.odd{k}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.tup{+q, +c, +d} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.tup{q, c, d}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.tup{q, c, d}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.tup{q, c, d}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.tup{q, c, d}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.ctor{+l, +c} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.ctor{l, c}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.ctor{l, c}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.ctor{l, c}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.ctor{l, c}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.fun{+f, +c} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.fun{f, c}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.fun{f, c}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.fun{f, c}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.fun{f, c}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.exp{+f, +c} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.exp{f, c}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.exp{f, c}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.exp{f, c}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.exp{f, c}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.con{+c, +d} _ e0:
-      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.con{c, d}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.con{c, d}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.con{a, Fl.Val.con{c, d}}), v, Re.Tree.of(Fl.Val.con{a, Fl.Val.con{c, d}}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
 
 # LAW: v is a good term with no function. Then a good value with its tree is v or the list of v
 def tree.like(+v: Fl.Val, u: Fl.Val, +s: Sent(v), g: O.T(Re.Val.is_good(u, Re.Place.value{})), e: {Re.Tree.of(v) == Re.Tree.of(u) : Gc.Tree}) -> St.Level.same(v, u):
@@ -220,9 +205,9 @@ def tree.like(+v: Fl.Val, u: Fl.Val, +s: Sent(v), g: O.T(Re.Val.is_good(u, Re.Pl
     case Fl.Val.con{+a, +b} +g0 +e0:
       like.con(v, a, b, s, g0, e0)
     case Fl.Val.odd{+k} _ e0:
-      not.term(St.Level.same(v, Fl.Val.odd{k}), v, Re.Tree.of(Fl.Val.odd{k}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.odd{k}), v, Re.Tree.of(Fl.Val.odd{k}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.nil{} _ e0:
-      not.term(St.Level.same(v, Fl.Val.nil{}), v, Re.Tree.of(Fl.Val.nil{}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Val.is_own(v))), s), e0, {==})
+      not.term(St.Level.same(v, Fl.Val.nil{}), v, Re.Tree.of(Fl.Val.nil{}), K.p2.fst(O.T(Fl.Val.is_term(v)), Gc.And(O.T(Re.Val.is_good(v, Re.Place.value{})), O.T(Fi.Val.is_own(v))), s), e0, {==})
     case Fl.Val.lab{+k} +g0 +e0:
       Inl{like.term(v, Fl.Val.lab{k}, s, {==}, g0, e0)}
     case Fl.Val.rfl{} +g0 +e0:
