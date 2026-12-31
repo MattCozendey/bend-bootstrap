@@ -28,12 +28,12 @@ import ./lanes_lane.bend as L
 import ./lanes_kinds.bend as Kd
 import ./lanes_turn_last.bend as Tl
 import ./lanes_turn_marked.bend as Tm
-import ./lanes_asks.bend as As
+import ./lanes_asks_plain.bend as As
 import ./lanes_on_view.bend as V
 import ./lanes_value_deed.bend as Vd
 import ./lanes_joins.bend as Jo
 import ./lanes_pops_turn.bend as Pt
-import ./lanes_quiet.bend as Qu
+import ./lanes_pops_quiet.bend as Qu
 import ./lanes_bottom.bend as Bo
 import ./lanes_last_turn.bend as Lt
 import ./lanes_value_met.bend as Vm

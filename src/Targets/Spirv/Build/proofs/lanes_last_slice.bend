@@ -27,7 +27,7 @@ import ./lanes_last_jump.bend as Lj
 import ./lanes_on_view.bend as V
 import ./lanes_value_deed.bend as Vd
 import ./lanes_pops_turn.bend as Pt
-import ./lanes_quiet.bend as Qu
+import ./lanes_pops_quiet.bend as Qu
 import ./lanes_bottom.bend as Bo
 import ./lanes_goto.bend as Go
 import ./lanes_last_run.bend as La

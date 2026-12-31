@@ -2,7 +2,7 @@
 # =========================================================
 #
 # N.Loaded of ./lanes_now.bend says which program is in buffer 3 by the blocks q without the new ones. Block.law and the walk take the blocks x that Flow has, with the new ones: x is With(q). From the premises of q come
-# Module(x) (./lanes_module.bend) and Fix.fine(x) (./lane_named.bend). Nothing more is asked of q than Ss.Fix.fine: the compiler tests the rest.
+# Module(x) (./lanes_host_starts.bend) and Fix.fine(x) (./lane_named.bend). Nothing more is asked of q than Ss.Fix.fine: the compiler tests the rest.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -30,7 +30,7 @@ import ./hoist_stay.bend as Hs
 import ../group.bend as Gb
 import ./lanes_words.bend as Lw
 import ./lanes_program.bend as Pr
-import ./lanes_module.bend as Mo
+import ./lanes_host_starts.bend as Mo
 import ./lane_named.bend as Ld
 import ./lane_named_both.bend as Lb
 import ./lane_named_sel.bend as Se
