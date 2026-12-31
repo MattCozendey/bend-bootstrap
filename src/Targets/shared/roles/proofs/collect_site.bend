@@ -147,7 +147,7 @@ def goes.at(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +lo: Sp.Le(39
   +top: Nat, +b: Nat, +m: Ws(), r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +end: Nat, +ends: Cr.Ends(g, end), +le: Sp.Le(Nat.add(Sp.Tree.count(xs), b), end), h: Ck2.New(y, s, m0, g0, xs, Nil.tree(), ss, a, m, r, g, w, b)) ->
   Cd.Ends(res => Ends(y, s, q, fs, m0, g0, xs, ss, a, f, res), Ma.Collect.on(u, Sp.Tree.count(xs), Rt.L(4n+Sp.Tree.count(xs))), q, Ls.all(ws, a, f, top, b), Cr.St(m, Hp.Regs.keep(r, w), g), fs):
   match r h:
-    case Sp.Regs{+hp, +lim, +from, +to, +tp, +full, +en, _} Tuple{+cs, Tuple{+sl, Tuple{+fit, Tuple{+pg, Tuple{+ok, Tuple{+gr, Tuple{Tuple{+room, _}, Tuple{Tuple{+sp, +ob}, Tuple{+fl, Tuple{+hx, Tuple{_, Tuple{+t, +low}}}}}}}}}}}}:
+    case Sp.Regs{+hp, +lim, +from, +to, +tp, +full, +en, _} Tuple{+cs, Tuple{+sl, Tuple{+fit, Tuple{+pg, Tuple{+ok, Tuple{+gr, Tuple{Tuple{+room, _}, Tuple{Tuple{+sp, +ob}, Tuple{+fl, Tuple{+hx, Tuple{_, Tuple{+t, Tuple{+low, _}}}}}}}}}}}}}:
       +n = Sp.Tree.count(xs)
       +c = Mk.Left(d, hp, lim)
       +m1 = Nt.Wds.set(m, 28n, Nt.Wd.num{c})

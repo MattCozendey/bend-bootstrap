@@ -19,6 +19,7 @@ import ../../shared/walk.bend as Wk
 import ../../shared/build.bend as Tb
 import ../tuning.bend as Tune
 import ../Machine/impl.bend as Ma
+import ../Shader/impl.bend as Sh
 import ../Machine/group.bend as Gr
 import ../Code/impl.bend as Cd
 import ../Link/impl.bend as Lk
@@ -445,34 +446,56 @@ def Program.code(+bs: List<&2, Cd.Body>, forks: Bool) -> Maybe<&2, List<&2, U32>
   Maybe.map(&2, List<&2, U32>, List<&2, U32>, ws => Code.skip(Code.head(ws)),
     Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Lk.Frames.pages(n), Slices.pages(n), forks), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n))
 
-# the bytes of a program with the modules ms
-def Modules.sizes(ms: List<&2, List<&2, U32>>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match ms:
+# Modules
+# -------
+#
+# The writer of ../Shader/impl.bend has the words of a module last one first. A program is made from its end on, so each word goes in front
+# of the bytes after it: no list is turned around, and no call waits for the bytes of the words behind it. The modules are most of
+# what a small program has.
+
+# the words of a module as Sh.Dispatch.words gives them, the last one first and without the five of the head
+def Shader.back(s: Sh.Shader) -> Sh.Out:
+  match s:
+    case Sh.Shader{+n, +a, +t, +b, +c}:
+      +ks = Sh.Code.ks(c, Sh.Code.ks(b, Sh.Exp.ks(t, Sh.Code.ks(a, [0, 1]))))
+      +vars = U32.add(Sh.Id.consts(), U32.from_nat(List.length(&2, U32, ks)))
+      +ids : Sh.Ids = Sh.Ids{ks, vars}
+      +id = U32.add(U32.add(vars, n), 2)
+      Sh.Main.body(a, t, b, c, ids, Sh.Dispatch.start(n, ids, id,
+        Sh.Out.ins(Sh.Globals.put(Sh.Consts.put(ks, Sh.Id.consts(), Sh.Dispatch.head(id, Sh.Out{U32.inc(id), Nil{}}))), 59, [7, id, 1])))
+
+# the bytes of the words ws, the last one first, and then r
+def Back.bytes(ws: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ws:
     case Nil{}:
       r
-    case Con{m, rest}:
-      Bui.U32.bytes(U32.from_nat(List.length(&2, U32, m)), Modules.sizes(rest, r))
+    case Con{x, rest}:
+      Back.bytes(rest, Bui.U32.bytes(x, r))
 
-def Modules.words(ms: List<&2, List<&2, U32>>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match ms:
-    case Nil{}:
-      r
-    case Con{m, rest}:
-      Bui.Words.bytes(m, Modules.words(rest, r))
+def Module.size(o: Sh.Out) -> U32:
+  match o:
+    case Sh.Out{_, ws}:
+      U32.add(5, U32.from_nat(List.length(&2, U32, ws)))
 
-def Modules.bytes(+ms: List<&2, List<&2, U32>>, code: List<&2, U32>) -> List<&2, Word(8n)>:
-  Bui.U32.bytes(U32.from_nat(List.length(&2, List<&2, U32>, ms)), Modules.sizes(ms, Modules.words(ms, Bui.Words.bytes(code, Nil{}))))
+def Module.bytes(o: Sh.Out, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match o:
+    case Sh.Out{n, ws}:
+      Bui.U32.bytes(119734787, Bui.U32.bytes(66816, Bui.U32.bytes(0, Bui.U32.bytes(n, Bui.U32.bytes(0, Back.bytes(ws, r))))))
+
+# a program with these two modules
+def Two.bytes(+a: Sh.Out, +b: Sh.Out, code: List<&2, U32>) -> List<&2, Word(8n)>:
+  Bui.U32.bytes(2, Bui.U32.bytes(Module.size(a), Bui.U32.bytes(Module.size(b), Module.bytes(a, Module.bytes(b, Bui.Words.bytes(code, Nil{}))))))
 
 # a program without a fork has the machine for one lane only
-def Modules.of(forks: Bool) -> List<&2, List<&2, U32>>:
+def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match forks:
     case True{}:
-      [Gr.Wait.words(), Gr.Group.words()]
+      Two.bytes(Shader.back(Gr.Wait.shader()), Shader.back(Gr.Group.shader()), code)
     case False{}:
-      [Ma.Machine.words()]
+      Bui.Code.bytes(Ma.Machine.words(), code)
 
 def Bodies.bytes.of(+forks: Bool, bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(Modules.of(forks), ws), Program.code(bs, forks))
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(forks, ws), Program.code(bs, forks))
 
 def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
   Bodies.bytes.of(Bodies.fork(bs), Bodies.bulk(bs))

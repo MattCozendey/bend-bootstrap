@@ -172,7 +172,7 @@ def Holds(+s: Ss.Slots, +m: Ws(), +r: Sp.Regs, +new: Ch.Spots(), +old: Ch.Spots(
 # collect_keeps.bend, New
 def New(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat) -> Data:
   Hp.Ex(Ch.Spots(), cs => Sp.And(Sp.Regs.fit(y, Hp.Regs.keep(r, w), Nil{}, cs), Sp.And({Sp.Regs.end(Hp.Regs.keep(r, w)) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-    Sp.And(Ck.Rooms(y, Hp.Regs.keep(r, w), a), Sp.And(Ck.Sure(y, Hp.Regs.keep(r, w), b), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Trees(xs, z, vs, m, Nil{}, cs, b, w, Ss.Slots.values(s)), Ck.Lows(s, m0, m))))))))))
+    Sp.And(Ck.Rooms(y, Hp.Regs.keep(r, w), a), Sp.And(Ck.Sure(y, Hp.Regs.keep(r, w), b), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Trees(xs, z, vs, m, Nil{}, cs, b, w, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m), Ck.Past(y, r, Sp.Tree.count(xs), b)))))))))))
 
 # what the memory has for the trees of a role
 def Raw(+max: Nat, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +ds: List<&2, A.Blk>, +f: Nt.Wd) -> Data:
@@ -181,9 +181,9 @@ def Raw(+max: Nat, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: S
 def new.up(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +ds: List<&2, A.Blk>, +f: Nt.Wd, raw: Raw(Hp.Eng.max(g0), xs, z, vs, x1, z1, v1, ds, f), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat,
   h: Ck.New(y, s, m0, g0, x1, z1, v1, ds, a, m, r, g, w, b)) -> New(y, s, m0, g0, xs, z, vs, a, m, r, g, w, b):
   (+most, (+flat, (pures, (+e1, (+e2, (rx, (rz, rv))))))) = raw
-  (+cs, (+es, (fit, (pg, (ok, (gr, (room, (sp, (+fl, (after, lows)))))))))) = h
+  (+cs, (+es, (fit, (pg, (ok, (gr, (room, (sp, (+fl, (after, (lows, past))))))))))) = h
   +max = Hp.Eng.max(g0)
-  (cs, (fit, (pg, (ok, (gr, (room, (sp, ((es, fl), (after.up(max, most, f, ds, es, flat, xs, z, vs, x1, z1, v1, pures, Sp.Tree.count(xs), Sp.Tree.count(vs), {==}, {==}, e1, e2, rx, rz, rv, m, Ah.dir.in(m, es, max, most, fl), cs, b, w, Ss.Slots.values(s), after), lows)))))))))
+  (cs, (fit, (pg, (ok, (gr, (room, (sp, ((es, fl), (after.up(max, most, f, ds, es, flat, xs, z, vs, x1, z1, v1, pures, Sp.Tree.count(xs), Sp.Tree.count(vs), {==}, {==}, e1, e2, rx, rz, rv, m, Ah.dir.in(m, es, max, most, fl), cs, b, w, Ss.Slots.values(s), after), (lows, (%e1 : Ck.Past(y, r, _, b); past)))))))))))
 
 # the premises of the collector: the heap and the trees of it
 def Based(+s: Ss.Slots, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree) -> Data:
@@ -264,14 +264,14 @@ def collect.run(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: C
 # collect_role.bend, Row
 def Row(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +b: Nat, +hp: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng) -> Data:
   Hp.Ex(Ch.Spots(), cs => Sp.And(Sp.Regs.fit(y, r, Nil{}, cs), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g), Sp.And(Ck.Spans(r), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)),
-    Sp.And(Ah.Holds(z, m, Nil{}, cs, Sp.Regs.next(r)), Sp.And(Ah.Holds.list(vs, m, Nil{}, cs, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Sp.Regs.room(r, 3n)))))))))))))
+    Sp.And(Ah.Holds(z, m, Nil{}, cs, Sp.Regs.next(r)), Sp.And(Ah.Holds.list(vs, m, Nil{}, cs, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Cl.Behind(y, r, b, hp)))))))))))))
 
 def RowEnds(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +b: Nat, +res: Nt.Res) -> Data:
   Sp.Alt(Hp.Ex(Nt.State, t => Sp.And({res == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Cd.Stopped(y, g0, t))),
     Hp.Ex(Nat, hp => Hp.Ex(Ws(), m => Hp.Ex(Sp.Regs, r => Hp.Ex(Hp.Eng, g => Sp.And({res == Nt.Res.ret{Nt.Wd.adr{hp}, Cr.St(m, r, g)} : Nt.Res}, Row(y, s, m0, g0, z, vs, b, hp, m, r, g)))))))
 
 def row.trees(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +b: Nat, +hp: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +cs: Ch.Spots(), +w: Nt.Wd, -at: Nat, fit: Sp.Regs.fit(y, r, Nil{}, cs), pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, ok: En.Engine(g), gr: En.Grown(g0, g), sp: Ck.Spans(r), fl: Ah.Flats(m, Hp.Eng.max(g0)),
-  +ew: {Sp.Regs.next(r) == w : Nt.Wd}, lows: Ck.Lows(s, m0, m), more: Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Sp.Regs.room(r, 3n))), h: Trees(Sp.Tree.nil{}, z, vs, m, Nil{}, cs, at, w, Ss.Slots.values(s))) -> Row(y, s, m0, g0, z, vs, b, hp, m, r, g):
+  +ew: {Sp.Regs.next(r) == w : Nt.Wd}, lows: Ck.Lows(s, m0, m), more: Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Cl.Behind(y, r, b, hp))), h: Trees(Sp.Tree.nil{}, z, vs, m, Nil{}, cs, at, w, Ss.Slots.values(s))) -> Row(y, s, m0, g0, z, vs, b, hp, m, r, g):
   (_, (hz, hv)) = h
   (cs, (fit, (pg, (ok, (gr, (sp, (fl, ((%Equal.sym(Nt.Wd, Sp.Regs.next(r), w, ew) : Ah.Holds(z, m, Nil{}, cs, _); hz), (hv, (lows, more))))))))))
 
