@@ -36,7 +36,7 @@ def Body(+a: Sh.Code, +b: Sh.Code, +c: Sh.Code) -> Sh.Code:
   Sh.Code.if{G.V(G.Stage()), Sh.Code.if{Ma.Lt(G.V(G.Stage()), G.K(9)), a, b, Ma.End()}, c, Ma.End()}
 
 def Decide() -> Sh.Code:
-  Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(9)), G.Group.decide(), G.Park.pass(), Ma.End()}
+  Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(9)), G.Group.decide(), Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(12)), G.Learn.pass(), G.Park.pass(), Ma.End()}, Ma.End()}
 
 def slice.body(+a: Sh.Code, +b: Sh.Code, +c: Sh.Code) -> {Body(G.Group.slice(a), G.Group.slice(b), G.Group.slice(c)) == G.Group.slice(Body(a, b, c)) : Sh.Code}:
   {==}

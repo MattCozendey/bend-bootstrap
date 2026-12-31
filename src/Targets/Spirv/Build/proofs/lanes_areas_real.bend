@@ -43,7 +43,7 @@ def Notes.left() -> List<&2, Gc.Spot>:
 def left() -> A.Stands(Tune.layout(), Re.Mem(), Re.Shown(), Notes.left(), [S.Lane{0n, Re.Root()}, S.Lane{1n, Re.Help()}]):
   (((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), (({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{})),
     (({==}, (({==}, Unit{}), (({==}, ({==}, ({==}, Unit{}))), ({==}, ({==}, ({==}, Unit{})))))), {==})),
-    ((({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))))))), ((({==}, {==}), (({==}, {==}), Unit{})), eight(U32.to_nat(140288), {==}))))
+    (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))), ((({==}, {==}), (({==}, {==}), Unit{})), eight(U32.to_nat(140288), {==}))))
 
 # the lane 1 goes on in that place, with two entries. The frame that gets the value is the shown one
 def adopt() -> Ar.Areas.fine(X.Areas(Ln.Halves(8n), Re.Id(), 2010n, 8256n, 64n, 2000n, [X.Ent{Ar.Num{1}, Ar.Num{2}, Ar.Num{3}, Ar.Num{4}}, X.Ent{Ar.Num{1}, Ar.Num{2}, Ar.Num{3}, Ar.Num{4}}])):
