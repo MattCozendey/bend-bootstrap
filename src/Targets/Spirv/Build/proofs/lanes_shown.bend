@@ -20,6 +20,7 @@ import ./lanes_tasks_said.bend as Td
 import ./lanes_all.bend as S
 import ./lanes_all_proof.bend as P
 import ./lanes_all_more.bend as M
+import ./lanes_real.bend as R
 import ./lanes_end.bend as E
 import ./lanes_end_proof.bend as Ep
 
@@ -230,3 +231,7 @@ def Stuck.start() -> Fl.Step:
 def shown.over() -> T.Comes(Stuck.bs(), Stuck.start(), Fl.Step.stuck{}) &
   (@+n: Nat -> @+e: Fl.Step -> {Fl.State.run(n, Stuck.bs(), Stuck.start()) == e : Fl.Step} -> {E.Step.is_over(e) == True{} : Bool} -> {e == Fl.Step.stuck{} : Fl.Step}):
   Ep.over()(Stuck.bs(), Stuck.start(), Nil{}, T.Hand.runs{0n}, Stuck.call(), Nil{}, Nil{}, Nil{}, None{}, 0n, Fl.State{Fl.Code.stuck{}, Fl.Val.nil{}, Nil{}}, Ep.start()(Stuck.bs(), Stuck.call(), {==}), {==}, {==})
+
+# The offer that the lane 1 takes is one of the program
+def shown.real() -> R.Own.real(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}):
+  R.new()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), Unit{})
