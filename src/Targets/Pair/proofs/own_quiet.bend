@@ -1,13 +1,12 @@
-# UNFINISHED A quiet turn of low ends the run that ships
-# ======================================================
+# A quiet turn of low goes on in the run that ships
+# =================================================
 #
-# After 1000 requests that send nothing, low.bend sends an empty message and goes on. told of steps.bend takes an empty message for the
-# end of the session with no result, and then Raw.end gives unsupported.
+# After 1000 requests that send nothing, low.bend sends an empty message and goes on. told of steps.bend sends an operation that
+# changes nothing in its place (own_kept.bend), since an empty request says that the result is next.
 
 import Base
 import ../../../Shared/tree.bend as Tr
 import ../../shared/target.bend as T
-import ../../shared/outcome.bend as Oc
 import ../Model/host.bend as H
 import ../Model/raw.bend as Raw
 import ../instances.bend as I
@@ -19,10 +18,11 @@ import ../top.bend as To
 import ./own_links.bend as Re
 
 # FACT: each empty message of low, for each state
-def quiet.ends(-s: Lo.Low<To.Top>) -> {St.told(H.Pulse.reply{s, Nil{}}) == H.Pulse.reply{St.State.ends{Nil{}}, Nil{}} : H.Pulse<St.State>}:
+def quiet.goes(-s: Lo.Low<To.Top>) -> {St.told(H.Pulse.reply{s, Nil{}}) == H.Pulse.reply{St.State.runs{s}, St.nothing()} : H.Pulse<St.State>}:
   {==}
 
-def quiet.gives(-h: Raw.Raw.Host<I.X>) -> {Raw.Raw.end(~I.X, h, Raw.Raw.read(Nil{})) == Oc.Outcome.unsupported{} : Oc.Outcome}:
+# FACT: the host reads it as an empty part of the handle 0
+def nothing.is() -> {Maybe.bind(&2, List<&2, Nat>, List<&2, Raw.Raw>, Raw.Raw.read(St.nothing()), ns => Raw.Raw.ops(ns)) == Some{[Raw.Raw.part{0n, 0n, 0n}]} : Maybe<&2, List<&2, Raw.Raw>>}:
   {==}
 
 # A state of top.bend that is quiet for ever: main waits for any call, and the mark of the call 5 is there without the call
@@ -45,6 +45,11 @@ def says(p: H.Pulse<Lo.Low<To.Top>>) -> Maybe<&2, T.Bytes()>:
 def stuck.is_quiet() -> {says(Lo.Low.step(~To.Top, ~To.Top.next, stuck(), Nil{})) == Some{Nil{}} : Maybe<&2, T.Bytes()>}:
   {==}
 
-# FACT: the coordinator that ships ends there
-def stuck.ends() -> {St.step(St.State.runs{stuck()}, Nil{}) == H.Pulse.reply{St.State.ends{Nil{}}, Nil{}} : H.Pulse<St.State>}:
+def ships(p: H.Pulse<St.State>) -> Maybe<&2, T.Bytes()>:
+  match p:
+    case H.Pulse.reply{St.State.runs{_}, q}: Some{q}
+    case _: None{}
+
+# FACT: the coordinator that ships goes on, too
+def stuck.goes_on() -> {ships(St.step(St.State.runs{stuck()}, Nil{})) == Some{St.nothing()} : Maybe<&2, T.Bytes()>}:
   {==}

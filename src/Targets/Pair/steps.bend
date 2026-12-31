@@ -28,9 +28,15 @@ def slots() -> U32:
 def start() -> State:
   State.runs{Lo.Low.start(~To.Top, To.Top.start(cap(), slots()), Ct.Links.pair(R.Links{R.Reach.never{}, R.Reach.never{}}))}
 
+# the operation part{0n, 0n, 0n} of raw.bend, with its numbers in the order of Numbers.write. It changes nothing (proofs/own_kept.bend)
+def nothing() -> T.Bytes():
+  Lo.Numbers.write([0n, 0n, 0n, 2n], Nil{})
+
+# An empty message of low means that it goes on, and an empty request of ours that the result is next, so nothing() goes out for it
 def told(p: H.Pulse<Lo.Low<To.Top>>) -> H.Pulse<State>:
   match p:
     case H.Pulse.reply{s, Con{x, xs}}: H.Pulse.reply{State.runs{s}, Con{x, xs}}
+    case H.Pulse.reply{s, Nil{}}: H.Pulse.reply{State.runs{s}, nothing()}
     case H.Pulse.end{_, Oc.Outcome.halt{_, bs}}: H.Pulse.reply{State.ends{bs}, Nil{}}
     case _: H.Pulse.reply{State.ends{Nil{}}, Nil{}}
 
