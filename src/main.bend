@@ -469,6 +469,7 @@ import ./Targets/Spirv/Build/proofs/lanes_joins.bend as SpirvLanesJoins
 import ./Targets/Spirv/Build/proofs/lanes_pops.bend as SpirvLanesPops
 import ./Targets/Spirv/Build/proofs/lanes_return_run.bend as SpirvLanesReturnRun
 import ./Targets/Spirv/Build/proofs/lanes_pops_turn.bend as SpirvLanesPopsTurn
+import ./Targets/Spirv/Build/proofs/lanes_joins_turn.bend as SpirvLanesJoinsTurn
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/live_laws.bend as RolesLiveLaws
