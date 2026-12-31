@@ -229,4 +229,5 @@ TURN.LAW for notes, pushes, pops, skips and joins (lanes_lane.bend, text of simr
   NEEDS   from simwasm: a walk gets one turn longer, and one turn of the walk is one of the lane on what it sees (lanes_walk_more, lanes_own_view, lanes_own_notes on wip/simwasm)
           from nobody yet: the clauses of the OTHER lanes stay when this lane writes in its cells. N.Lane.goes of each lane names the whole memory (S.View.same), so its walk must be run on the changed memory. Each
           Turn.law whose turn writes a cell needs it
-
+  KEPT, a premise of Back.pops: lanes_kept.bend kept, 646 of 646, gives it from S.Records.at and N.Cells.real of the state, for what the lane sees and its number of pages. No clause of the state is missing for it.
+  PROPOSED (to the main session, lanescells and simwasm, not decided): N.Lane.goes asks the same words (S.View.same, Stay) only at the places that the lane can see, so that a write of one lane changes no clause of another
