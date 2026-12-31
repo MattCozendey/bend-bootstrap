@@ -2,7 +2,7 @@ STATE OF THE TRACK CODEC (branch wip/codec), newest first
 ================================================================
 SINCE THE MOVE TO A MACHINE OF ITS OWN (this part rules over the older text below)
 - Merged e603c66d. Seed 64 of the writer runs passed, all 150 cases: 140 in tests of ten, ten as tests of one case (the ten together are too large for the solver).
-- block.write and block.writes are PROVEN: P/block_write.bend, laws in P/block_laws.bend with the text they had. block_open.bend has only block.read and block.reads now.
+- block.write and block.writes are PROVEN: P/block_write.bend, laws in P/block_laws.bend with the text they had.
 - The files, in the order of their imports: block_sense, block_state (the context Ctx, the invariant Ok = Inv, Num, Mn, and one word more), block_known, block_one (entries of one word), block_run and
   block_last (raw runs for a value with a cell), block_count (a value and its fields), block_load (the loop), block_first, block_cell (a new value with a cell), block_own (its own words), block_write.
 - It.old in block_items.bend says now that its word is a pointer (Wd.is_ptr): a flat array would fit it otherwise.
@@ -12,15 +12,15 @@ SINCE THE MOVE TO A MACHINE OF ITS OWN (this part rules over the older text belo
 - Traps found: a pattern variable in an impossible case can hide a name of the goal (nat{+n}); Op.size.of does not compute for an unknown first word, so give it a case for each word;
   "the kernel cannot say this program" names no def, so cut the file in halves (compile a root file that imports the cut file and names_fine, field_read and field_size).
 
-BLOCK.READS IS FALSE AS STATED (counterexample: handover/reads-counterexample.txt, computed with our solver)
-- ks = [k, k], one label twice. Names.fine(ns) holds, the row of the label k means k, each word is known, and the reader gives none. With k once it gives a word.
-- Why: Name.tests (block.bend) gives No() when the 24 bits are used up and two entries are left. Names.fine says only that each number finds its label, so a label may be there twice.
-- No program comes there: Prog.names takes ks from the keys of a trie. But the law speaks about all ns.
-- Way out without a premise: "case 0n Con{Numbered{n, k}, _}" of Name.tests asks for the first entry, as the case of one entry does. Entries that are left then have one number, so one label.
-  It touches executed code, valid_block.bend and block_name.bend. The supervisor decides. Nothing was changed.
-
-BLOCK.READ, files so far (all accepted in the scratch copy): read_good (a stack with a hole, a call or a value that is not good never ends as a good value), read_bytes, read_words (flag of data, Op.share, not none),
-read_state (Ctx, Inv, Num), read_ops (push, cell), read_code, read_take, read_ctor (raw runs for each tag). Next: one step for each tag from Inv, Num and Means, then the recursion on the bytes, then the law.
+ALL FOUR LAWS ARE PROVEN, with the text that they had and no new premise
+- block.read and block.reads: P/block_read.bend, 8872 of 8872 defs. Their text is in P/read_laws.bend. block_open.bend is gone: no law on blocks is open.
+- block.reads was false as stated (one label two times in ks). The supervisor decided: Name.tests (block.bend) asks for the first entry when no bit is left. handover/reads-counterexample.txt shows the old state;
+  our solver refuses it now. block_name.bend says that the search gives none only when the law reads no label; the lemmas on bits are in name_bits.bend.
+- The files, in the order of their imports: read_good (a stack with a hole, a call or a value that is not good never ends as a good value), read_bytes, read_words, read_state (Ctx, Inv, Num), read_ops, read_code, read_take,
+  read_ctor (raw runs for each tag), read_step (from one word to the next: Ok, Next), read_tags, read_deep, read_held, read_big (a constructor with fields), read_word (any word), read_go (all words), block_read.
+- The laws do not say that the address of the row is 2 or more. Rc.Low is what follows: it is, or all of the row is below the word Kids.at.
+- Controls: with a wrong value, without good, or without known, the law is refused; with the old Name.tests, block_name is refused.
+- Trial programs that link the whole main (Ma.Prog.main) or the whole helper (Wo.Prog.worker) for WASM give no result on this branch, also before my change. I did not look why.
 
 THE OLDER TEXT
 ==============
