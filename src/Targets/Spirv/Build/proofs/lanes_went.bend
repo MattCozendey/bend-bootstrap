@@ -264,11 +264,18 @@ def Lane.went(l: Nat, +bl: S.Blocks(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +
     case 1n+_:
       Other.went(two, n, a, r, bs, b, q, u)
 
-# the program itself went on by n steps
+def Step.is_done(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.done{_}:
+      True{}
+    case _:
+      False{}
+
+# The program itself went on by n steps. A run that is at its value stays there for any number of steps, so there n is 0
 def Root.went(ts: Tasks(), us: Tasks(), +bl: S.Blocks(), +had: Nats(), +had1: Nats(), +n: Nat) -> Data:
   match ts us:
     case Con{+t, _} Con{+u, _}:
-      Task.went(bl, had, had1, t, u, n)
+      Gc.And(Gc.Alt({n == 0n : Nat}, {Step.is_done(S.Point.step(bl, Task.point(t))) == False{} : Bool}), Task.went(bl, had, had1, t, u, n))
     case _ _:
       No()
 
