@@ -5,14 +5,11 @@
 # count the pieces, and no name comes twice.
 
 import Base
-import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Compiler/Names/impl.bend as Nm
-import ../../../../Compiler/Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
-import ../impl.bend as Lk
 import ../relocate.bend as Rl
 import ./callers.bend as Cl
 import ./cell_sums.bend as Cs
@@ -23,7 +20,6 @@ import ./cells_same.bend as Sa
 import ./first_moved.bend as M
 import ./first_row.bend as Fi
 import ./first_slots.bend as S
-import ./fit_order.bend as Fo
 import ./fun_row.bend as Fr
 import ./marks.bend as Mk
 import ./order.bend as Od

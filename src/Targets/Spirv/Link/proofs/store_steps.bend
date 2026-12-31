@@ -7,7 +7,6 @@
 import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/bittree.bend as Bt
-import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Np

@@ -7,9 +7,6 @@
 import Base
 import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/num.bend as N
-import ../../../../Shared/proofs/nums.bend as Nu
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../shared/label.bend as Lb
 import ../../../shared/place.bend as Pl
 import ../../../shared/proofs/label_cells.bend as Lc
@@ -20,13 +17,11 @@ import ../relocate.bend as Rl
 import ./cells_row.bend as R
 import ./edit.bend as J
 import ./first_slots.bend as S
-import ./fit_lack.bend as Fk
 import ./fit_order.bend as Fo
 import ./mark_list.bend as Ml
 import ./marks.bend as Mk
 import ./pieces.bend as P
 import ./slot_log.bend as Sg
-import ./trail.bend as Tr
 
 def Fs() -> Data:
   P.Fs()

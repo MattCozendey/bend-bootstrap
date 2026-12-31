@@ -11,7 +11,6 @@ import ../../../../Shared/proofs/bittree.bend as Btp
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Native/proofs/same.bend as Ns
 import ../../../shared/proofs/registry.bend as G
 import ../../../shared/proofs/turns.bend as Tu
 import ../../Code/impl.bend as Cd
@@ -30,7 +29,6 @@ import ./first_row.bend as Fi
 import ./fit_order.bend as Fo
 import ./fun_edits.bend as Fe
 import ./fun_runs.bend as Ru
-import ./fun_state.bend as Fa
 import ./fun_steps.bend as Fu
 import ./homes.bend as H
 import ./mark_list.bend as Ml

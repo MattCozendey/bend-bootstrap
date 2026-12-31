@@ -32,7 +32,8 @@
 # (Targets/shared/roles/proofs).
 # So is the proof that after a first SPIR-V link that fits, the host has the fresh program, moved (Targets/Spirv/Link/proofs/first_link.bend),
 # that this link fits exactly when the fresh program does (first_order.bend there), that a pack loses no function (cache_homes.bend), and that
-# a host gets the plain or the status program when a program does not fit (plain_status.bend).
+# a host gets the plain or the status program when a program does not fit (plain_status.bend). After any turns that all fit: a step fits exactly
+# when the fresh program does (turns_fit.bend), and the host has the fresh program, moved (turns_moved.bend).
 # And so are the laws of many lanes (Compiler/Select/proofs/lanes_spec.bend): nothing uses them yet, and the module that runs the
 # lanes owes their premises.
 
@@ -46,6 +47,7 @@ import ./Targets/Pair/proofs/partner.bend as OfferProof
 import ./Targets/Pair/Model/proofs/small.bend as PairHostProof
 import ./Targets/Pair/proofs/real.bend as PairStorageProof
 import ./Targets/Pair/Model/proofs/shipped.bend as PairModuleProof
+import ./Targets/Pair/Model/proofs/target.bend as PairTargetProof
 import ./Targets/Pair/proofs/low_ops.bend as PairLowProof
 import ./Targets/Pair/proofs/low_small.bend as PairLoopProof
 import ./Targets/Pair/proofs/low_limit.bend as PairFallProof
@@ -63,19 +65,32 @@ import ./Targets/Spirv/Link/proofs/first_link.bend as LinkFirstProof
 import ./Targets/Spirv/Link/proofs/first_order.bend as LinkFitsProof
 import ./Targets/Spirv/Link/proofs/cache_homes.bend as LinkPackProof
 import ./Targets/Spirv/Link/proofs/plain_status.bend as LinkPlainProof
+import ./Targets/Spirv/Link/proofs/turns_fit.bend as LinkTurnsFitProof
+import ./Targets/Spirv/Link/proofs/turns_moved.bend as LinkTurnsProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
 import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
 import ./Targets/Wasm/Model/proofs/facts.bend as WasmFactsProof
 import ./Targets/Wasm/Model/proofs/restores.bend as WasmRestoreProof
 import ./Targets/Spirv/Model/proofs/drive.bend as SpirvGuardProof
 import ./Targets/Pair/Model/proofs/follows.bend as PairFollowsProof
+import ./Targets/Pair/proofs/own_loop.bend as PairOwnLoopProof
+import ./Targets/Pair/proofs/own_ships.bend as PairOwnShipsProof
+import ./Targets/Pair/proofs/own_shipped.bend as PairOwnShippedProof
+import ./Targets/Pair/proofs/own_quiet.bend as PairOwnQuietProof
 import ./Targets/Pair/proofs/packet.bend as PairPacketProof
 import ./Targets/Pair/proofs/slots.bend as PairSlotsProof
 import ./Targets/Pair/proofs/link/commands.bend as PairCommandsProof
 import ./Targets/Pair/proofs/link/message.bend as PairMessageProof
+import ./Targets/Pair/proofs/link/ended.bend as PairEndedProof
+import ./Targets/Pair/proofs/link/wake.bend as PairWakeProof
+import ./Targets/Pair/proofs/link/ends.bend as PairEndsProof
+import ./Targets/Pair/proofs/link/died.bend as PairDiedProof
+import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
+import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
+import ./Compiler/Select/proofs/lanes_flag.bend as LanesFlag
 import ./Targets/shared/proofs/reach.bend as ReachProof
 import ./Targets/shared/roles/proofs/field_write.bend as RolesFieldWrite
 import ./Targets/shared/roles/proofs/field_read.bend as RolesFieldRead
@@ -83,6 +98,13 @@ import ./Targets/shared/roles/proofs/field_size.bend as RolesFieldSize
 import ./Targets/shared/roles/proofs/names_fine.bend as RolesNames
 import ./Targets/shared/roles/proofs/valid_codec.bend as RolesCodecValid
 import ./Targets/shared/roles/proofs/valid_more.bend as RolesMoreValid
+import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
+import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
+import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
+import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
+import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
+import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet
+import ./Targets/shared/roles/proofs/more_run.bend as RolesMoreRun
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof

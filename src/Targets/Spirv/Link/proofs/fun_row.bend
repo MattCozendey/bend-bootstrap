@@ -7,7 +7,6 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
-import ../impl.bend as Lk
 import ../relocate.bend as Rl
 import ../relocation.bend as Re
 import ./cell_table.bend as Ce

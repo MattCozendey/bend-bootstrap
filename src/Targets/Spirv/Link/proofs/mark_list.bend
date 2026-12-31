@@ -9,18 +9,13 @@ import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/bittree.bend as Btp
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../relocate.bend as Rl
 import ./callers.bend as Cl
 import ./cells_row.bend as R
-import ./edit.bend as J
-import ./first_slots.bend as S
 import ./marks.bend as Mk
-import ./marks_row.bend as Mr
 import ./pieces.bend as P
-import ./pieces_tree.bend as T
 import ./sites.bend as Si
 import ./store_state.bend as Ss
 

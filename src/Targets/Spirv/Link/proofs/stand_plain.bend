@@ -2,7 +2,6 @@
 # =========================
 
 import Base
-import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/bools.bend as Bls
 import ../../../../Shared/proofs/kit.bend as K
@@ -22,12 +21,9 @@ import ./first_fits.bend as Ff
 import ./first_moved.bend as M
 import ./first_row.bend as Fi
 import ./fit_sizes.bend as Z
-import ./fun_runs.bend as Ru
 import ./fun_steps.bend as Fu
 import ./order.bend as Od
-import ./pieces.bend as P
 import ./stand.bend as St
-import ./stand_run.bend as Sr
 import ./stand_size.bend as Sz
 import ./store_ops.bend as So
 import ./store_steps.bend as Sp

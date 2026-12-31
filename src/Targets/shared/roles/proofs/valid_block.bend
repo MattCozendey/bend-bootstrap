@@ -343,8 +343,8 @@ def names.ok(m: Nat, +bit: U32, ks: List<&2, Bl.Numbered>, +fs: Funs(), +ds: Lis
       {==}
     case 1n+_ Con{Bl.Numbered{+n, +k}, Nil{}}:
       (u32.ok(n, 1n), ({==}, {==}))
-    case 0n Con{_, Con{_, _}}:
-      {==}
+    case 0n Con{Bl.Numbered{+n, +k}, Con{_, _}}:
+      (u32.ok(n, 1n), ({==}, {==}))
     case 1n++p Con{+x, Con{+y, +rest}}:
       +more = {Con{x, Con{y, rest}} : List<&2, Bl.Numbered>}
       (K.and.i(Nt.Exp.is_valid(Cd.Exp.u32(bit), 1n), True{}, u32.ok(bit, 1n), {==}),
@@ -412,18 +412,25 @@ def labels.ok(left: Names(), ks: Names(), +ns: Nm.Names, +u: Nat, +fs: Funs(), +
       con(u, 1n, Bl.Label.tests(Bl.Label.most(), all, ns, 1n+u), Bl.Label.funs(more, dk, ns, 1n+u), fs, ds, 1n, e, {==},
         tests.ok(32n, all, ns, 1n+u, fs, ds, need.of(dk, more, ns, 1n+u, fs, ds, hs, es, small)), labels.ok(more, dk, ns, 1n+u, fs, ds, hs, es, small))
 
-def label.has(ks: Names(), +u: Nat, +fs: Funs(), +ds: List<&2, Nat>, some: T(Nat.is_le(1n, Len(ks))), h: Need(ks, u, fs, ds)) -> Has(u, 1n, 1n, fs, ds):
-  match ks some h:
-    case Nil{} some _:
+def label.has(ks: Names(), +ns: Nm.Names, +u: Nat, +fs: Funs(), +ds: List<&2, Nat>, some: T(Nat.is_le(1n, Len(ks))), linked: Gc.Funs.in(Bl.Label.all(ks, ns, u), fs), depths: S.Depths.at(S.ones(ks), u, ds)) -> Has(u, 1n, 1n, fs, ds):
+  match ks some linked depths:
+    case Nil{} some _ _:
       K.ff(Has(u, 1n, 1n, fs, ds), some)
-    case Con{_, _} _ h:
-      h
+    case Con{+k, +rest} _ linked depths:
+      need.of(Con{k, rest}, Con{k, rest}, ns, u, fs, ds, linked, depths, K.le.refl(Len(Con{k, rest})))
+
+def all.labels(ks: Names(), +ns: Nm.Names, +u: Nat, +fs: Funs(), +ds: List<&2, Nat>, some: T(Nat.is_le(1n, Len(ks))), linked: Gc.Funs.in(Bl.Label.all(ks, ns, u), fs), depths: S.Depths.at(S.ones(ks), u, ds)) -> T(Nt.Fun.all_valid(Bl.Label.all(ks, ns, u), fs, ds)):
+  match ks some linked depths:
+    case Nil{} some _ _:
+      K.ff(T(Nt.Fun.all_valid(Bl.Label.all(Nil{}, ns, u), fs, ds)), some)
+    case Con{+k, +rest} _ linked depths:
+      labels.ok(Con{k, rest}, Con{k, rest}, ns, u, fs, ds, linked, depths, K.le.refl(Len(Con{k, rest})))
 
 # All of them
 # -----------
 
-def all.ok(+b: Nat, +ns: Nm.Names, +ks: Names(), +o: Nt.Ins, +fs: Funs(), +ds: List<&2, Nat>, +some: T(Nat.is_le(1n, Len(ks))), linked: Gc.Funs.in(Con{Nt.Fun{Nt.Fn.rt{b}, 5n, Fun.ins(Bl.Fun.next(b))}, Con{Nt.Fun{Nt.Fn.rt{1n+b}, 7n, Fun.ins(Bl.Fun.push(b))}, Con{Nt.Fun{Nt.Fn.rt{2n+b}, 7n, Fun.ins(Bl.Fun.last(b))}, Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.funs(ks, ks, ns, 7n+b)}}}}}}}, fs),
-  depths: S.Depths.at(Con{2n, Con{2n, Con{2n, Con{1n, Con{2n, Con{2n, Con{2n, S.ones(ks)}}}}}}}, b, ds), +offer: T(Nt.Ins.is_valid(o, 7n, fs, ds, Nt.Fn.depth(Nt.Fn.rt{4n+b}, ds)))) -> T(Nt.Fun.all_valid(Con{Nt.Fun{Nt.Fn.rt{b}, 5n, Fun.ins(Bl.Fun.next(b))}, Con{Nt.Fun{Nt.Fn.rt{1n+b}, 7n, Fun.ins(Bl.Fun.push(b))}, Con{Nt.Fun{Nt.Fn.rt{2n+b}, 7n, Fun.ins(Bl.Fun.last(b))}, Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.funs(ks, ks, ns, 7n+b)}}}}}}}, fs, ds)):
+def all.ok(+b: Nat, +ns: Nm.Names, +ks: Names(), +o: Nt.Ins, +fs: Funs(), +ds: List<&2, Nat>, +some: T(Nat.is_le(1n, Len(ks))), linked: Gc.Funs.in(Con{Nt.Fun{Nt.Fn.rt{b}, 5n, Fun.ins(Bl.Fun.next(b))}, Con{Nt.Fun{Nt.Fn.rt{1n+b}, 7n, Fun.ins(Bl.Fun.push(b))}, Con{Nt.Fun{Nt.Fn.rt{2n+b}, 7n, Fun.ins(Bl.Fun.last(b))}, Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.all(ks, ns, 7n+b)}}}}}}}, fs),
+  depths: S.Depths.at(Con{2n, Con{2n, Con{2n, Con{1n, Con{2n, Con{2n, Con{2n, S.ones(ks)}}}}}}}, b, ds), +offer: T(Nt.Ins.is_valid(o, 7n, fs, ds, Nt.Fn.depth(Nt.Fn.rt{4n+b}, ds)))) -> T(Nt.Fun.all_valid(Con{Nt.Fun{Nt.Fn.rt{b}, 5n, Fun.ins(Bl.Fun.next(b))}, Con{Nt.Fun{Nt.Fn.rt{1n+b}, 7n, Fun.ins(Bl.Fun.push(b))}, Con{Nt.Fun{Nt.Fn.rt{2n+b}, 7n, Fun.ins(Bl.Fun.last(b))}, Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.all(ks, ns, 7n+b)}}}}}}}, fs, ds)):
   match linked depths:
     case Tuple{+h0, Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, +ls}}}}}}} Tuple{+e0, Tuple{+e1, Tuple{+e2, Tuple{+e3, Tuple{+e4, Tuple{+e5, Tuple{+e6, +es}}}}}}}:
       +nx = {(is_in(b, 5n, Fun.ins(Bl.Fun.next(b)), fs, h0), e0) : Has(b, 5n, 2n, fs, ds)}
@@ -433,16 +440,16 @@ def all.ok(+b: Nat, +ns: Nm.Names, +ks: Names(), +o: Nt.Ins, +fs: Funs(), +ds: L
       +re = {(is_in(4n+b, 4n, Fun.ins(Bl.Fun.read(b, o)), fs, h4), e4) : Has(4n+b, 4n, 2n, fs, ds)}
       +ct = {(is_in(5n+b, 8n, Fun.ins(Bl.Fun.ctor(b)), fs, h5), e5) : Has(5n+b, 8n, 2n, fs, ds)}
       +bi = {(is_in(6n+b, 6n, Fun.ins(Bl.Fun.bits(b)), fs, h6), e6) : Has(6n+b, 6n, 2n, fs, ds)}
-      +lb = {label.has(ks, 7n+b, fs, ds, some, need.of(ks, ks, ns, 7n+b, fs, ds, ls, es, K.le.refl(Len(ks)))) : Has(7n+b, 1n, 1n, fs, ds)}
+      +lb = {label.has(ks, ns, 7n+b, fs, ds, some, ls, es) : Has(7n+b, 1n, 1n, fs, ds)}
       +of = {valid.ok(o, 7n, fs, ds, 2n, (%e4 : T(Nt.Ins.is_valid(o, 7n, fs, ds, _)); offer)) : Ok(o, 7n, fs, ds, 2n)}
-      con(b, 5n, Fun.ins(Bl.Fun.next(b)), Con{Nt.Fun{Nt.Fn.rt{1n+b}, 7n, Fun.ins(Bl.Fun.push(b))}, Con{Nt.Fun{Nt.Fn.rt{2n+b}, 7n, Fun.ins(Bl.Fun.last(b))}, Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.funs(ks, ks, ns, 7n+b)}}}}}}, fs, ds, 2n, e0, {==}, next.ok(b, fs, ds, nx, pu, la, lb),
-      con(1n+b, 7n, Fun.ins(Bl.Fun.push(b)), Con{Nt.Fun{Nt.Fn.rt{2n+b}, 7n, Fun.ins(Bl.Fun.last(b))}, Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.funs(ks, ks, ns, 7n+b)}}}}}, fs, ds, 2n, e1, {==}, push.ok(b, fs, ds, nx, pu),
-      con(2n+b, 7n, Fun.ins(Bl.Fun.last(b)), Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.funs(ks, ks, ns, 7n+b)}}}}, fs, ds, 2n, e2, {==}, last.ok(b, fs, ds, nx, lb),
-      con(3n+b, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns)), Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.funs(ks, ks, ns, 7n+b)}}}, fs, ds, 1n, e3, {==}, names.ok(24n, 1, Bl.Names.numbered(ks, ns), fs, ds, 1n),
-      con(4n+b, 4n, Fun.ins(Bl.Fun.read(b, o)), Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.funs(ks, ks, ns, 7n+b)}}, fs, ds, 2n, e4, {==}, read.ok(b, o, fs, ds, na, re, ct, bi, of),
-      con(5n+b, 8n, Fun.ins(Bl.Fun.ctor(b)), Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.funs(ks, ks, ns, 7n+b)}, fs, ds, 2n, e5, {==}, ctor.ok(b, fs, ds, re, ct),
-      con(6n+b, 6n, Fun.ins(Bl.Fun.bits(b)), Bl.Label.funs(ks, ks, ns, 7n+b), fs, ds, 2n, e6, {==}, bits.ok(b, fs, ds, re),
-      labels.ok(ks, ks, ns, 7n+b, fs, ds, ls, es, K.le.refl(Len(ks))))))))))
+      con(b, 5n, Fun.ins(Bl.Fun.next(b)), Con{Nt.Fun{Nt.Fn.rt{1n+b}, 7n, Fun.ins(Bl.Fun.push(b))}, Con{Nt.Fun{Nt.Fn.rt{2n+b}, 7n, Fun.ins(Bl.Fun.last(b))}, Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.all(ks, ns, 7n+b)}}}}}}, fs, ds, 2n, e0, {==}, next.ok(b, fs, ds, nx, pu, la, lb),
+      con(1n+b, 7n, Fun.ins(Bl.Fun.push(b)), Con{Nt.Fun{Nt.Fn.rt{2n+b}, 7n, Fun.ins(Bl.Fun.last(b))}, Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.all(ks, ns, 7n+b)}}}}}, fs, ds, 2n, e1, {==}, push.ok(b, fs, ds, nx, pu),
+      con(2n+b, 7n, Fun.ins(Bl.Fun.last(b)), Con{Nt.Fun{Nt.Fn.rt{3n+b}, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns))}, Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.all(ks, ns, 7n+b)}}}}, fs, ds, 2n, e2, {==}, last.ok(b, fs, ds, nx, lb),
+      con(3n+b, 1n, Bl.Name.tests(24n, 1, Bl.Names.numbered(ks, ns)), Con{Nt.Fun{Nt.Fn.rt{4n+b}, 4n, Fun.ins(Bl.Fun.read(b, o))}, Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.all(ks, ns, 7n+b)}}}, fs, ds, 1n, e3, {==}, names.ok(24n, 1, Bl.Names.numbered(ks, ns), fs, ds, 1n),
+      con(4n+b, 4n, Fun.ins(Bl.Fun.read(b, o)), Con{Nt.Fun{Nt.Fn.rt{5n+b}, 8n, Fun.ins(Bl.Fun.ctor(b))}, Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.all(ks, ns, 7n+b)}}, fs, ds, 2n, e4, {==}, read.ok(b, o, fs, ds, na, re, ct, bi, of),
+      con(5n+b, 8n, Fun.ins(Bl.Fun.ctor(b)), Con{Nt.Fun{Nt.Fn.rt{6n+b}, 6n, Fun.ins(Bl.Fun.bits(b))}, Bl.Label.all(ks, ns, 7n+b)}, fs, ds, 2n, e5, {==}, ctor.ok(b, fs, ds, re, ct),
+      con(6n+b, 6n, Fun.ins(Bl.Fun.bits(b)), Bl.Label.all(ks, ns, 7n+b), fs, ds, 2n, e6, {==}, bits.ok(b, fs, ds, re),
+      all.labels(ks, ns, 7n+b, fs, ds, some, ls, es))))))))
 
 def by.names(+b: Nat, ns: Nm.Names, +o: Nt.Ins, +some: Gc.Le(1n, Ns.Names.count(ns)), +fs: Funs(), +ds: List<&2, Nat>, +linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs), +depths: S.Depths.at(S.Block.depths(ns), b, ds),
   +offer: T(Nt.Ins.is_valid(o, 7n, fs, ds, Nt.Fn.depth(Nt.Fn.rt{Bl.Code.read(b)}, ds)))) -> T(Nt.Fun.all_valid(Bl.Block.funs(b, ns, o), fs, ds)):

@@ -13,7 +13,6 @@ import ../../Code/impl.bend as Cd
 import ../relocate.bend as Rl
 import ./callers.bend as Cl
 import ./cells_row.bend as R
-import ./first_moved.bend as M
 import ./first_row.bend as Fi
 import ./first_slots.bend as S
 import ./fit_order.bend as Fo
