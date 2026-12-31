@@ -118,6 +118,10 @@ def Is.quad(+y: U32) -> Bool:
 def Has(+rs: Areas(), +r: Nat, +q: U32) -> Bool:
   Nat.is_lt(r, List.length(&2, Area, rs)) && U32.is_lt(q, Area.n(Nth(rs, r)))
 
+# a word of the area, or its end
+def Up.to(+rs: Areas(), +r: Nat, +q: U32) -> Bool:
+  Nat.is_lt(r, List.length(&2, Area, rs)) && U32.is_le(q, Area.n(Nth(rs, r)))
+
 # a cell of the memory, whose address is not 0
 def Is.cell(+rs: Areas(), +r: Nat, +q: U32) -> Bool:
   Has(rs, r, q) && Bool.not(Area.c(Nth(rs, r)))
@@ -127,7 +131,7 @@ def Op.ptr(k: Way, +r: Nat, +q: U32, +y: U32, +rs: Areas(), +rest0: Maybe<&2, Va
     case Way.add{}:
       Bool.pick(Maybe<&2, Val>, Is.quad(y), Some{Ptr{r, U32.add(q, O.Right(y, 2n))}}, rest0)
     case Way.shr{}:
-      Bool.pick(Maybe<&2, Val>, U32.is_eq(y, 2) && Has(rs, r, q), Some{Wrd{r, q}}, rest0)
+      Bool.pick(Maybe<&2, Val>, U32.is_eq(y, 2) && Up.to(rs, r, q), Some{Wrd{r, q}}, rest0)
     case Way.eq{}:
       Bool.pick(Maybe<&2, Val>, U32.is_eq(y, 0) && Is.cell(rs, r, q), Some{Num{0}}, rest0)
     case Way.ne{}:
@@ -209,11 +213,13 @@ def fits.at(rs: Areas(), r: Nat, f: Areas.fine(rs), h: {Nat.is_lt(r, List.length
       fits.at(rest, p, more, h)
 
 # the number of the word q
-def end.fits(+a: Nat, +n: U32, +q: U32, +f: {N.fits(Nu.n32(), Nat.double(Nat.double(End(a, n)))) == True{} : Bool}, +h: {U32.is_lt(q, n) == True{} : Bool}) -> {N.fits(Nu.n32(), Nat.double(Nat.double(Nat.add(Nat.double(a), U32.to_nat(q))))) == True{} : Bool}:
+def up.fits(+a: Nat, +n: U32, +q: U32, +f: {N.fits(Nu.n32(), Nat.double(Nat.double(End(a, n)))) == True{} : Bool}, +h: Li.Le(U32.to_nat(q), U32.to_nat(n))) -> {N.fits(Nu.n32(), Nat.double(Nat.double(Nat.add(Nat.double(a), U32.to_nat(q))))) == True{} : Bool}:
   +x = Nat.add(Nat.double(a), U32.to_nat(q))
   +y = End(a, n)
-  +g = {K.le.mono(Nat.double(a), U32.to_nat(q), U32.to_nat(n), K.lt.weak(U32.to_nat(q), U32.to_nat(n), No.lt.nat(q, n, h))) : Li.Le(x, y)}
-  N.fits.le(Nu.n32(), Nat.double(Nat.double(x)), Nat.double(Nat.double(y)), K.double.le(Nat.double(x), Nat.double(y), K.double.le(x, y, g)), f)
+  N.fits.le(Nu.n32(), Nat.double(Nat.double(x)), Nat.double(Nat.double(y)), K.double.le(Nat.double(x), Nat.double(y), K.double.le(x, y, K.le.mono(Nat.double(a), U32.to_nat(q), U32.to_nat(n), h))), f)
+
+def end.fits(+a: Nat, +n: U32, +q: U32, +f: {N.fits(Nu.n32(), Nat.double(Nat.double(End(a, n)))) == True{} : Bool}, +h: {U32.is_lt(q, n) == True{} : Bool}) -> {N.fits(Nu.n32(), Nat.double(Nat.double(Nat.add(Nat.double(a), U32.to_nat(q))))) == True{} : Bool}:
+  up.fits(a, n, q, f, K.lt.weak(U32.to_nat(q), U32.to_nat(n), No.lt.nat(q, n, h)))
 
 def as.nat(+q: U32) -> {Gr.U(U32.to_nat(q)) == q : U32}:
   Equal.trans(U32, Gr.U(U32.to_nat(q)), U32.from_nat(U32.to_nat(q)), q, Equal.sym(U32, U32.from_nat(U32.to_nat(q)), Gr.U(U32.to_nat(q)), N.u32.from(U32.to_nat(q))), Nt.from.to(q))
@@ -272,17 +278,17 @@ def quarter(+m: Nat, +f: {N.fits(Nu.n32(), Nat.double(Nat.double(m))) == True{} 
   %half.twice(m) : {O.Right(Gr.U(Nat.double(Nat.double(m))), 2n) == Gr.U(_) : U32}
   Fn.right(2n, Nat.double(Nat.double(m)), f)
 
-def shifted.of(x: Area, +q: U32, f: Area.fits(x), +h: {U32.is_lt(q, Area.n(x)) == True{} : Bool}) -> {O.Right(U32.add(Gr.U(Nat.mul(8n, Area.a(x))), Quad(q)), 2n) == U32.add(Gr.U(Nat.double(Area.a(x))), q) : U32}:
+def shifted.of(x: Area, +q: U32, f: Area.fits(x), +h: {U32.is_le(q, Area.n(x)) == True{} : Bool}) -> {O.Right(U32.add(Gr.U(Nat.mul(8n, Area.a(x))), Quad(q)), 2n) == U32.add(Gr.U(Nat.double(Area.a(x))), q) : U32}:
   match x f:
     case Area{_, +a, +n} Tuple{+f, _}:
       +m = Nat.add(Nat.double(a), U32.to_nat(q))
       %Equal.sym(U32, U32.add(Gr.U(Nat.mul(8n, a)), Quad(q)), Gr.U(Nat.double(Nat.double(m))), bytes.nat(a, q)) : {O.Right(_, 2n) == U32.add(Gr.U(Nat.double(a)), q) : U32}
       %Equal.sym(U32, U32.add(Gr.U(Nat.double(a)), q), Gr.U(m), word.nat(a, q)) : {O.Right(Gr.U(Nat.double(Nat.double(m))), 2n) == _ : U32}
-      quarter(m, end.fits(a, n, q, f, h))
+      quarter(m, up.fits(a, n, q, f, No.le.nat(q, n, h)))
 
 # the address of a word, by 2 bits, is its number
-def shifted(+rs: Areas(), +r: Nat, +q: U32, +fi: Areas.fine(rs), +h: {Has(rs, r, q) == True{} : Bool}) -> {O.Right(Real(Ptr{r, q}, rs), 2n) == Real(Wrd{r, q}, rs) : U32}:
-  shifted.of(Nth(rs, r), q, fits.at(rs, r, fi, K.and.l(Nat.is_lt(r, List.length(&2, Area, rs)), U32.is_lt(q, Area.n(Nth(rs, r))), h)), K.and.r(Nat.is_lt(r, List.length(&2, Area, rs)), U32.is_lt(q, Area.n(Nth(rs, r))), h))
+def shifted(+rs: Areas(), +r: Nat, +q: U32, +fi: Areas.fine(rs), +h: {Up.to(rs, r, q) == True{} : Bool}) -> {O.Right(Real(Ptr{r, q}, rs), 2n) == Real(Wrd{r, q}, rs) : U32}:
+  shifted.of(Nth(rs, r), q, fits.at(rs, r, fi, K.and.l(Nat.is_lt(r, List.length(&2, Area, rs)), U32.is_le(q, Area.n(Nth(rs, r))), h)), K.and.r(Nat.is_lt(r, List.length(&2, Area, rs)), U32.is_le(q, Area.n(Nth(rs, r))), h))
 
 # the address of a cell is not 0
 def big.not(m: Nat, +f: {N.fits(Nu.n32(), Nat.double(Nat.double(m))) == True{} : Bool}, +h: Li.Le(1n, m)) -> {Zero(Gr.U(Nat.double(Nat.double(m)))) == False{} : Bool}:
@@ -356,9 +362,9 @@ def ptr.add(+rs: Areas(), +r: Nat, +q: U32, +y: U32, h: {Is.quad(y) == True{} : 
   %No.eq.of(Quad(z), y, h) : {Some{U32.add(U32.add(b, Quad(q)), _)} == Some{U32.add(b, Quad(U32.add(q, z)))} : Maybe<&2, U32>}
   Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32.add(U32.add(b, Quad(q)), Quad(z)), U32.add(b, Quad(U32.add(q, z))), Gr.eq(Nil{}, [b, q, z], d, Gr.G.a{Gr.G.v{0n}, Gr.G.a{Gr.G.a{s, s}, Gr.G.a{s, s}}}, {==}))
 
-def ptr.shr(+rs: Areas(), +r: Nat, +q: U32, +y: U32, +fi: Areas.fine(rs), +h: {U32.is_eq(y, 2) && Has(rs, r, q) == True{} : Bool}) -> Gives(Me.Bin.eval(Sh.Bin.shr{}, Real(Ptr{r, q}, rs), y), Wrd{r, q}, rs):
-  %Equal.sym(U32, y, 2, No.eq.of(y, 2, K.and.l(U32.is_eq(y, 2), Has(rs, r, q), h))) : Gives(Me.Bin.eval(Sh.Bin.shr{}, Real(Ptr{r, q}, rs), _), Wrd{r, q}, rs)
-  Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, O.Right(Real(Ptr{r, q}, rs), 2n), Real(Wrd{r, q}, rs), shifted(rs, r, q, fi, K.and.r(U32.is_eq(y, 2), Has(rs, r, q), h)))
+def ptr.shr(+rs: Areas(), +r: Nat, +q: U32, +y: U32, +fi: Areas.fine(rs), +h: {U32.is_eq(y, 2) && Up.to(rs, r, q) == True{} : Bool}) -> Gives(Me.Bin.eval(Sh.Bin.shr{}, Real(Ptr{r, q}, rs), y), Wrd{r, q}, rs):
+  %Equal.sym(U32, y, 2, No.eq.of(y, 2, K.and.l(U32.is_eq(y, 2), Up.to(rs, r, q), h))) : Gives(Me.Bin.eval(Sh.Bin.shr{}, Real(Ptr{r, q}, rs), _), Wrd{r, q}, rs)
+  Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, O.Right(Real(Ptr{r, q}, rs), 2n), Real(Wrd{r, q}, rs), shifted(rs, r, q, fi, K.and.r(U32.is_eq(y, 2), Up.to(rs, r, q), h)))
 
 def ptr.eq(+rs: Areas(), +r: Nat, +q: U32, +y: U32, +fi: Areas.fine(rs), +h: {U32.is_eq(y, 0) && Is.cell(rs, r, q) == True{} : Bool}) -> K.P2(Gives(Me.Bin.eval(Sh.Bin.eq{}, Real(Ptr{r, q}, rs), y), Num{0}, rs), Gives(Me.Bin.eval(Sh.Bin.ne{}, Real(Ptr{r, q}, rs), y), Num{1}, rs)):
   +x = Real(Ptr{r, q}, rs)
@@ -393,7 +399,7 @@ def op.ptr(o: Sh.Bin, +low: Bool, +r: Nat, +q: U32, +y: U32, +rs: Areas(), +v: V
     case Sh.Bin.shl{}:
       plain(low, Sh.Bin.shl{}, Real(Ptr{r, q}, rs), y, v, rs, l, h)
     case Sh.Bin.shr{}:
-      special(U32.is_eq(y, 2) && Has(rs, r, q), low, Sh.Bin.shr{}, Real(Ptr{r, q}, rs), y, Wrd{r, q}, v, rs, l, e => ptr.shr(rs, r, q, y, fi, e), h)
+      special(U32.is_eq(y, 2) && Up.to(rs, r, q), low, Sh.Bin.shr{}, Real(Ptr{r, q}, rs), y, Wrd{r, q}, v, rs, l, e => ptr.shr(rs, r, q, y, fi, e), h)
     case Sh.Bin.eq{}:
       special(U32.is_eq(y, 0) && Is.cell(rs, r, q), low, Sh.Bin.eq{}, Real(Ptr{r, q}, rs), y, Num{0}, v, rs, l, e => K.p2.fst(Gives(Me.Bin.eval(Sh.Bin.eq{}, Real(Ptr{r, q}, rs), y), Num{0}, rs), Gives(Me.Bin.eval(Sh.Bin.ne{}, Real(Ptr{r, q}, rs), y), Num{1}, rs), ptr.eq(rs, r, q, y, fi, e)), h)
     case Sh.Bin.ne{}:
