@@ -13,6 +13,8 @@ import ../shipped.bend as Sh
 import ./follows.bend as Fo
 import ../../../../Shared/proofs/kit.bend as K
 import ./module.bend as Mp
+import ../../top.bend as To
+import ../../proofs/low_says.bend as Ls
 
 # the steps say what F.talk gives of them
 def one.is(as: List<&2, T.Bytes()>, t: H.Pulse<St.State()>, more: @+s: St.State() -> {Sh.steps.from(as, s) == F.talk(~St.State(), ~St.step, as, s) : List<&2, F.Said>}) ->
@@ -55,6 +57,4 @@ def Sh.shipped_is_stopped(g, f, w, e, p, vs, i, rs, hears, same):
         Mp.session.words(f, w, i, rs, e, Sh.answers_are_a_trace(g, f, w, e, p, vs, i, rs, hears)))))
 
 def Sh.a_step_asks_or_ends(s, a):
-  match s:
-    case False{}: Inl{(True{}, (Raw.Raw.write([9n]), {==}))}
-    case True{}: Inr{(True{}, (Raw.Raw.write(St.last(Raw.Raw.read(a))), {==}))}
+  Ls.step(~To.Top, ~To.Top.next, s, a)
