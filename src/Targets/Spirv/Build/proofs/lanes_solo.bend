@@ -98,12 +98,16 @@ def Early.pages(-P: B.Later(), +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +z: S.
 def Early.count(+v: Mm.Buffers) -> Data:
   Gc.Alt(S.Control.is(v, G.Reg.base(), 0), B.Count.zero(v))
 
+# no word of control behind the machine of the first lane is written, to the end of control. So they are 0 when the lanes begin
+def Behind.same(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(u, 0) == Some{n} : Maybe<&2, U32>}, S.Words.both(Nat.sub(U32.to_nat(n), Sl.Slice.links(two)), u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two))))
+
 # as Way.turn
 def Early.turn(-P: B.Later(), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
   @+i: U32 -> @+vs: B.Vars() -> B.Runs(vs, two, z, i) ->
     Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
       Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}, Gc.And(B.Ran(ws, two, y, i, q),
-        Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), Gc.And(Early.count(w), B.Kept(Bool.not(U32.is_eq(q, 0)), w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
+        Gc.And(S.Control.is(w, 0, q), Gc.And(Behind.same(two, u, w), Gc.And(Early.count(w), B.Kept(Bool.not(U32.is_eq(q, 0)), w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
 
 # as Way.at, but only the first module runs
 def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
