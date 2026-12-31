@@ -16,12 +16,13 @@ def read(x: X, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
     case X.wasm{w}: W.Wasm.read(w, a, n)
     case X.spirv{s}: S.Spirv.read(s, a, n)
 
-def wrap(~A: Data, p: H.Pulse<A>, f: A -> X) -> H.Pulse<X>:
+def wrap(~A: Data, p: Maybe<&2, H.Pulse<A>>, f: A -> X) -> Maybe<&2, H.Pulse<X>>:
   match p:
-    case H.Pulse.reply{x, bs}: H.Pulse.reply{f(x), bs}
-    case H.Pulse.end{x, o}: H.Pulse.end{f(x), o}
+    case None{}: None{}
+    case Some{H.Pulse.reply{x, bs}}: Some{H.Pulse.reply{f(x), bs}}
+    case Some{H.Pulse.end{x, o}}: Some{H.Pulse.end{f(x), o}}
 
-def drive(e: B.E(~X), k: Nat, live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> H.Pulse<X>:
+def drive(e: B.E(~X), k: Nat, live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<X>>:
   match e x:
     case M.Env{M.Plan{_, _, _, f, _, _}, _, _, _, _} X.wasm{w}:
       wrap(~W.Wasm.Resident, W.Wasm.drive(live, mapped, f, w, bs), y => X.wasm{y})

@@ -112,7 +112,7 @@ def observe(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, result: H.
         owner => b => n => H.Host.read(~X, xs, read, x => size => local(~X, e, x, size), owner, b, n)), O.Outcome.unsupported{})
 
 def run(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
-  ~drive: E(~X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
+  ~drive: E(~X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
   ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome,
   ~State: Data, ~next: State -> H.Answer -> H.Action<State>, fuel: Nat, e: E(~X), action: H.Action<State>) -> O.Outcome:
   observe(~X, ~read, H.Loop(~State, ~next, ~E(~X), ~X, ~M.registry(~X, ~T.Bytes()), ~(s => c => M.change(~X, ~T.Bytes(), s, c)),
