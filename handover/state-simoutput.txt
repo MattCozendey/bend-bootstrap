@@ -40,9 +40,10 @@ ON THE CLOSED STATE (lanescells d5195d22e): N.Check.ends says that the memory go
 THE KIND notes, to be Behind.law of lanes_lane_call.bend (wip/lanesmajor 734bae873) for Deed.notes. simsteps has the equation of the pass for each jump (lanes_behind.bend) and Opens from the next call (lanes_next_opens.bend, wip/simsteps 8e00c5bf3).
   DONE  lanes_notes_before.bend, under (1054 of 1054): Before is the run of Note, for each of the three jumps, when no call beside is to come.
   DONE  lanes_notes_held.bend, held (2114 of 2114): Note does nothing, or it ends with Again set; and from all variables that the operation of the jump may set then (Idle of lanes_popped.bend) Top gives what J.Note.law says.
+  DONE  lanes_notes_jump.bend, noted (2401 of 2401): both steps in one, on what the lane sees, from where Jumps begins to where the operation begins.
   NEXT  2 the premises Says from is.notes of lanes_kinds.bend and from Works  3 Called: Lane.vars, Looks, Slot, Few, and the state with the note, from Saves of lanes_goes_runs.bend. For 3: lanesmajor's text on the closed state.
 ON lanescells 4efd45af6 the files on Pieces.make are refused: Freeze writes the high halves of the registers to and full (the words 23 and 27), which pieces_text.bend does not say, and Idle no longer says that they are 0.
-  First to be decided (lanescells, built): N.Check.ends asks Cc.Low of to and of full, and a lane whose memory ends near 2^32 bytes does not have it at its first checkpoint.
+  built has them. DECIDED (supervisor, read from the code, not proven): Cc.Low of to and full in N.Check.ends stays. Pieces.fit and what the collector gives keep both below 2^32 bytes; to check: a full that was kept from an earlier collection.
 JUDGE each file alone too: the small book of a top file has only the defs that it reaches, so a def that nobody uses yet is in none of them.
 GAP FOR THE ORDINARY TURN (plain, inner, calls): within and called ask for S.Wrote(memory now, memory then, places of the lane). Nobody gives it. 1. The walk of turnsend says which words of CONTROL a turn may touch, not which of the memory.
   2. The clause N.Stay(N.Lane.others(l, y, cs), ..) of N.Lane.goes, and with it Turns.law and Where.is of lanes_block.bend, name the bottom frame, the shown cells, the notes and the places of other lanes, but not the words of the checkpoint
