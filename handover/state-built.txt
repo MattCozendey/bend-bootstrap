@@ -13,7 +13,10 @@ built.bend: main, worker (and .wasm, .spirv of each) prove the conclusions of Ma
   Not known: whether the laws are false without it. The only check that needs the size is the room of a block (2^30 words). Tried by a compiled count (Pr.Def.blocks, side tree): x applied to itself n times:
   3n+2 words in one block, 2n+1 frames; x applied to n constants: 2n+2 words, 2n+1 frames; nested pairs: 6 words. With so many frames Names.are_few refuses the program before the room ends, so none of them is a counterexample.
 Names.small: no hole. The builder tests it (Names.are_few has Fns.are_small, names.bend), and call_names.bend has names.small and built from it.
+VERDICT, on the merge of e1daa2d0: the solver finds 28247 of 28247 defs of the book that all six instances of the two files reach, with all proofs of the ordinary compiler in it.
 run_safe.bend: Safe.law as stated, for all limits, and for those of both targets. It is prog.safe of the ordinary compiler.
 TOOLS
-tools/check.ts wrote no book for built.bend and for run_safe.bend ("an unknown name", 4 minutes): the proofs of some laws come after their use. All laws in reach do have a proof.
-tools/ask2.sh: shake.ts had the files of proofs in no order. With the Drive proofs in reach it still writes no book, for run_prog.bend alone too, so only the whole book judges run_safe.bend.
+tools/check.ts wrote no book for built.bend and for run_safe.bend ("an unknown name", 4 minutes). src/main.bend with both does not either; the cause is not found yet.
+handover/tools/ask2.sh writes no book when the Drive proofs are in reach, for run_prog.bend alone too.
+What works, in about one minute: a root that imports the files of the law proofs FIRST and whose main uses the defs, then REACH=1 bun tools/compile.ts ROOT OUT.bendtt, then
+FRESH=1 THREADS=3 bun src/Solver/scripts/host.ts bin/solver.wasm OUT.bendtt OUT.bytes OUT.log. handover/tools/reach-built.bend is such a root (copy it to a folder two levels below the repo root).
