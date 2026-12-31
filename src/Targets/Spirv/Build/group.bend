@@ -91,8 +91,197 @@ def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>) -> List<&2, Cd
     case Con{Cd.Body{+f, top, n, ws}, rest}:
       Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t)}
 
-def Obj.of(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
-  Bodies.flags(Bui.Obj.of(Sl.Home.funs(~Tune.limits(), bs)), Fk.Frames.index(Sl.Home.blocks(~Tune.limits(), bs), Bt.BitTree.none{}))
+# Frames in time
+# --------------
+#
+# A frame f waits for a value, and the first thing that its block does then may be to push a frame g that does not use this value. Then
+# g is pushed before f, with the same words: the same frames are there when the value comes. So a fork is there, and can be offered,
+# as soon as the program is sure to come to it. This holds for each push of f, and for each jump to it with a value that is there already.
+# Only blocks of one home do these
+
+# what the block of f pushes first: g with the values as, whose level 0 is not among them
+type Hoist is Data:
+  Hoist{f: Nt.Fn, g: Nt.Fn, as: List<&2, Fl.Atom>}
+
+def Hoists() -> Data:
+  Bt.BitTree<Hoist>
+
+def Hoist.at(h: Maybe<&2, Hoist>, f: Nt.Fn) -> Maybe<&2, Hoist>:
+  match h:
+    case Some{Hoist{+e, g, as}}:
+      Bool.pick(Maybe<&2, Hoist>, Nt.Fn.is_eq(e, f), Some{Hoist{e, g, as}}, None{})
+    case None{}:
+      None{}
+
+# a frame of the runtime or of another home may have the same number, so the name counts too
+def Hoists.get(+t: Hoists(), +f: Nt.Fn) -> Maybe<&2, Hoist>:
+  Hoist.at(Bt.BitTree.get32(Hoist, t, U32.from_nat(Sl.Fn.num(f))), f)
+
+def Atom.is_early(a: Fl.Atom) -> Bool:
+  match a:
+    case Fl.Atom.loc{i}:
+      Bool.not(Nat.is_eq(i, 0n))
+    case Fl.Atom.imm{_}:
+      True{}
+
+def Atoms.are_early(as: List<&2, Fl.Atom>) -> Bool:
+  match as:
+    case Nil{}:
+      True{}
+    case Con{a, rest}:
+      Bool.and(Atom.is_early(a), Atoms.are_early(rest))
+
+def Hoists.add(ok: Bool, +u: Nat, h: Hoist, t: Hoists()) -> Hoists():
+  match ok:
+    case True{}:
+      Bt.BitTree.set32(Hoist, t, U32.from_nat(u), h)
+    case False{}:
+      t
+
+# each block that could do it
+def Hoists.all(bs: List<&2, Fl.Block>, t: Hoists()) -> Hoists():
+  match bs:
+    case Nil{}:
+      t
+    case Con{Fl.Block{+f, Fl.Way.frame{}, _, Fl.Code.push{g, +as, _}}, rest}:
+      +u = Sl.Fn.num(f)
+      Hoists.all(rest, Hoists.add(Bool.and(Nt.Nat.fits(u), Atoms.are_early(as)), u, Hoist{f, g, as}, t))
+    case Con{_, rest}:
+      Hoists.all(rest, t)
+
+# those of them that do: not the ones whose g could do it too, as the block of g is another one then
+def Hoists.of(bs: List<&2, Fl.Block>, +all: Hoists(), t: Hoists()) -> Hoists():
+  match bs:
+    case Nil{}:
+      t
+    case Con{Fl.Block{+f, Fl.Way.frame{}, _, Fl.Code.push{+g, +as, _}}, rest}:
+      +u = Sl.Fn.num(f)
+      Hoists.of(rest, all, Hoists.add(Bool.and(Nt.Nat.fits(u), Bool.and(Atoms.are_early(as), Maybe.is_none(&2, Hoist, Hoists.get(all, g)))), u, Hoist{f, g, as}, t))
+    case Con{_, rest}:
+      Hoists.of(rest, all, t)
+
+# the value of the level i of a frame with the values bs, before it waits
+def Atom.before(a: Fl.Atom, +bs: List<&2, Fl.Atom>) -> Fl.Atom:
+  match a:
+    case Fl.Atom.loc{1n+p}:
+      Maybe.default(&2, Fl.Atom, List.get(&2, Fl.Atom, bs, p), Fl.Atom.loc{0n})
+    case b:
+      b
+
+def Atoms.before(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
+  match as:
+    case Nil{}:
+      Nil{}
+    case Con{a, rest}:
+      Con{Atom.before(a, bs), Atoms.before(rest, bs)}
+
+def Hoist.push(h: Maybe<&2, Hoist>, f: Nt.Fn, +as: List<&2, Fl.Atom>, c: Fl.Code) -> Fl.Code:
+  match h:
+    case Some{Hoist{_, g, bs}}:
+      Fl.Code.push{g, Atoms.before(bs, as), Fl.Code.push{f, as, c}}
+    case None{}:
+      Fl.Code.push{f, as, c}
+
+# the value of the level i of a block that is entered with the values bs
+def Atom.within(a: Fl.Atom, +bs: List<&2, Fl.Atom>) -> Fl.Atom:
+  match a:
+    case Fl.Atom.loc{i}:
+      Maybe.default(&2, Fl.Atom, List.get(&2, Fl.Atom, bs, i), Fl.Atom.loc{0n})
+    case b:
+      b
+
+def Atoms.within(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
+  match as:
+    case Nil{}:
+      Nil{}
+    case Con{a, rest}:
+      Con{Atom.within(a, bs), Atoms.within(rest, bs)}
+
+def Hoist.jump(h: Maybe<&2, Hoist>, f: Nt.Fn, +as: List<&2, Fl.Atom>) -> Fl.Code:
+  match h:
+    case Some{Hoist{_, g, bs}}:
+      Fl.Code.push{g, Atoms.within(bs, as), Fl.Code.jump{f, as}}
+    case None{}:
+      Fl.Code.jump{f, as}
+
+def Code.hoist(c: Fl.Code, +t: Hoists()) -> Fl.Code:
+  match c:
+    case Fl.Code.op{o, c}:
+      Fl.Code.op{o, Code.hoist(c, t)}
+    case Fl.Code.push{+f, +as, c}:
+      Hoist.push(Hoists.get(t, f), f, as, Code.hoist(c, t))
+    case Fl.Code.open{a, c}:
+      Fl.Code.open{a, Code.hoist(c, t)}
+    case Fl.Code.split{d, a, c}:
+      Fl.Code.split{d, a, Code.hoist(c, t)}
+    case Fl.Code.unpair{a, c}:
+      Fl.Code.unpair{a, Code.hoist(c, t)}
+    case Fl.Code.pair{d, a, c}:
+      Fl.Code.pair{d, a, Code.hoist(c, t)}
+    case Fl.Code.data{a, c}:
+      Fl.Code.data{a, Code.hoist(c, t)}
+    case Fl.Code.rfl{a, c}:
+      Fl.Code.rfl{a, Code.hoist(c, t)}
+    case Fl.Code.mat{a, k, h, m}:
+      Fl.Code.mat{a, k, Code.hoist(h, t), Code.hoist(m, t)}
+    case Fl.Code.norm{a, c}:
+      Fl.Code.norm{a, Code.hoist(c, t)}
+    case Fl.Code.arm{a, k, n, h, o, m}:
+      Fl.Code.arm{a, k, n, Code.hoist(h, t), Code.hoist(o, t), Code.hoist(m, t)}
+    case Fl.Code.more{a, h, m}:
+      Fl.Code.more{a, Code.hoist(h, t), Code.hoist(m, t)}
+    case Fl.Code.num{ty, a, h, m}:
+      Fl.Code.num{ty, a, Code.hoist(h, t), Code.hoist(m, t)}
+    case Fl.Code.test{r, a, b, h, m}:
+      Fl.Code.test{r, a, b, Code.hoist(h, t), Code.hoist(m, t)}
+    case Fl.Code.len{a, h, m}:
+      Fl.Code.len{a, Code.hoist(h, t), Code.hoist(m, t)}
+    case Fl.Code.at{a, n, i, h, m}:
+      Fl.Code.at{a, n, i, Code.hoist(h, t), Code.hoist(m, t)}
+    case Fl.Code.put{a, n, i, x, h, m}:
+      Fl.Code.put{a, n, i, x, Code.hoist(h, t), Code.hoist(m, t)}
+    case Fl.Code.ret{a}:
+      Fl.Code.ret{a}
+    case Fl.Code.eval{a}:
+      Fl.Code.eval{a}
+    case Fl.Code.app{d, f, x}:
+      Fl.Code.app{d, f, x}
+    case Fl.Code.apply{ty, f, p}:
+      Fl.Code.apply{ty, f, p}
+    case Fl.Code.jump{+f, +as}:
+      Hoist.jump(Hoists.get(t, f), f, as)
+    case Fl.Code.min{a, b}:
+      Fl.Code.min{a, b}
+    case Fl.Code.stuck{}:
+      Fl.Code.stuck{}
+
+def Body.hoist(w: Fl.Way, h: Maybe<&2, Hoist>, c: Fl.Code) -> Fl.Code:
+  match w h c:
+    case Fl.Way.frame{} Some{_} Fl.Code.push{_, _, d}:
+      d
+    case _ _ d:
+      d
+
+def Block.hoist(b: Fl.Block, +t: Hoists()) -> Fl.Block:
+  match b:
+    case Fl.Block{+f, +w, n, c}:
+      Fl.Block{f, w, n, Code.hoist(Body.hoist(w, Hoists.get(t, f), c), t)}
+
+def Blocks.hoist.in(bs: List<&2, Fl.Block>, +t: Hoists()) -> List<&2, Fl.Block>:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{b, rest}:
+      Con{Block.hoist(b, t), Blocks.hoist.in(rest, t)}
+
+def Blocks.hoist(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+  Blocks.hoist.in(bs, Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Bt.BitTree.none{}))
+
+def Obj.of.in(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
+  Bodies.flags(Bui.Obj.of(Sl.Blocks.sel(bs)), Fk.Frames.index(bs, Bt.BitTree.none{}))
+
+def Obj.of(bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
+  Obj.of.in(Blocks.hoist(Sl.Home.blocks(~Tune.limits(), bs)))
 
 # Walk
 # ----
