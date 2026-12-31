@@ -1,4 +1,4 @@
-# Only on the branch checks/memory, never in a pull request: the memory that front.wasm needs for a book.
+# Only on the branch checks/memory, never in a pull request: how much memory front.wasm needs for a book, by smaller and smaller limits.
 name: memory
 on:
   push:
@@ -8,14 +8,16 @@ permissions:
 jobs:
   memory:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: main-line, ref: d9f935106e1975a06534f213b719d44b6228668a, root: src/main.bend }
-          - { name: server-and-log, ref: checks/3c-log, root: src/main.bend }
-          - { name: pair, ref: checks/pair-wasm, root: src/main.bend }
+          - { name: write-3800, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "", caps: "3800" }
+          - { name: write-3400, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "", caps: "3400" }
+          - { name: write-3000, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "", caps: "3000" }
+          - { name: write-2600, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "", caps: "2600" }
+          - { name: read, ref: d9f935106e1975a06534f213b719d44b6228668a, open: "1", caps: "3000,2600,2300,2000,1750" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -23,4 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", path: tree, submodules: true }
       - uses: oven-sh/setup-bun@v2
-      - run: cd tree && git log -1 --format=%h && bun ../tool/.github/memory/size-mem.ts U ${{ matrix.root }}
+      - run: |
+          cd tree; git log -1 --format=%h; root=src/main.bend
+          if [ -n "${{ matrix.open }}" ]; then root=src/zz_open.bend; printf 'import Base\nimport ./main.bend as Zz\n\nlaw zz_open:\n  {True{} == True{} : Bool}\n' > $root; fi
+          CAPS=${{ matrix.caps }} bun ../tool/.github/memory/size-cap.ts $root
