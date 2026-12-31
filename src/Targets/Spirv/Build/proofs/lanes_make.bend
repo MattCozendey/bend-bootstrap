@@ -51,8 +51,8 @@ def Rested(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +c: U32, s: S.Space) 
 
 # the first lane alone, in the mode m, with its memory s in cs. b: where the checkpoint ends. c: the class of the pieces
 def Alone.now(+g: N.Prog, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +b: Nat, +c: U32, +le: U32, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], N.Prog.layout(g)), N.Cells.real(N.Prog.layout(g), bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s)),
-    Gc.And(Gc.And(N.Check.at(g, q, cs, bs, ck, b), Rested(N.Prog.layout(g), ck, b, c, s)), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.class(), c), S.Yes(U32.is_lt(c, 4))), S.Link.is(bs, N.Prog.two(g), G.At.less(), le)))))
+  Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], N.Prog.layout(g)), N.Cells.real(N.Prog.layout(g), bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), Gc.And(N.Space.idle(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s))),
+    Gc.And(Gc.And(N.Check.at(g, q, cs, bs, ck, b), Rested(N.Prog.layout(g), ck, b, c, s)), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.class(), c), S.Yes(U32.is_lt(c, 4))), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.less(), le), S.Link.is(bs, N.Prog.two(g), G.At.last(), 0))))))
 
 # the call c goes on now: its function has the place fx, and its words are at the word a of the memory, which the local fr of the machine says
 def Comes.now(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +e: Hp.Eng, +m: H.Mem(), +r: Gc.Regs, +olds: H.Spots(), +fr: Nat, +fx: U32, +bs: Mm.Buffers) -> Data:
@@ -104,11 +104,16 @@ def Cells.next(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(),
 def Fits(+top: Nat, +w: U32, +le: U32, +cl: U32, +pg: U32) -> Data:
   Gc.And({U32.is_ne(Pt.Most(w, le), 0) == True{} : Bool}, {U32.is_ge(pg, Pt.Need(Page.of(top), cl, Pt.Most(w, le), Pt.Piece.of(cl))) == True{} : Bool})
 
+def Fix.layout(q: Ss.Fix) -> Rt.Layout:
+  match q:
+    case Ss.Fix{y, _, _, _, _}:
+      y
+
 # STATEMENT. The first lane is alone, has just collected, and there is memory for the pieces: they are there after Pieces.make, and the call c, which goes on now, is the checkpoint when there was none. fp, pd: the variables of the
 # machine that say where the frame of the call is. The layout is that of the module
 def Makes() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+ck: Maybe<&2, Ss.Call> -> @+c: Ss.Call -> @+b: Nat -> @+cl: U32 -> @+le: U32 -> @+w: U32 -> @+pg: U32 -> @+m: H.Mem() -> @+shown: H.Spots() -> @+notes: H.Spots() -> @+lim: Nat -> @+base: Nat -> @+old: Nat -> @+hp: Nat -> @+from: Nt.Wd -> @+to: Nt.Wd -> @+top: Nat -> @+full: Nat -> @+end: Nat -> @+next: Nt.Wd -> @+olds: H.Spots() -> @+e: Hp.Eng ->
-    @+fr: Nat -> @+fp: U32 -> @+pd: U32 -> @+fx: U32 -> @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+n: U32 -> {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> Sw.Small(N.Prog.two(g)) -> Ae.Framed(N.Prog.two(g), fr, 1n) -> {U32.add(fp, U32.add(pd, 6)) == Gr.U(fr) : U32} -> Le.Room(vs) ->
+    @+fr: Nat -> @+fp: U32 -> @+pd: U32 -> @+fx: U32 -> @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+n: U32 -> {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> {Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Sw.Small(N.Prog.two(g)) -> @+v: Mm.Buffers -> S.View.of(bs, 0n, N.Prog.two(g), v) -> Ae.Framed(N.Prog.two(g), fr, 1n) -> {U32.add(fp, U32.add(pd, 6)) == Gr.U(fr) : U32} -> Le.Room(vs) ->
       Le.Has.all(V.Un(Pt.Facts(0, fp, pd, fx, w, Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(N.Prog.two(g)))), vs) -> {Me.Read(bs, 0, G.Pages.all()) == Some{pg} : Maybe<&2, U32>} ->
         Alone.now(g, q, ck, b, cl, le, S.Cells{m, shown, notes, [S.Lane{0n, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds)}]}, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds), bs) ->
           Comes.now(g, q, c, e, m, Gc.Regs{hp, lim, from, to, top, full, end, next}, olds, fr, fx, bs) -> Fits(top, w, le, cl, pg) ->
