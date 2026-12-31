@@ -100,7 +100,7 @@ def Shown(o: Ow.Own) -> Spots():
   match o:
     case Ow.Own.all{}:
       Nil{}
-    case Ow.Own.lane{_, ks, _, _, _, _}:
+    case Ow.Own.lane{_, ks, _, _, _, _, _, _}:
       ks
 
 # LEMMA stays
@@ -108,7 +108,7 @@ def stays(o: Ow.Own, +x: Gc.Tree, +new: Spots(), +old: Spots(), +m: Words(), +n:
   match o stay h:
     case Ow.Own.all{} Tuple{a, Tuple{b, _}} h0:
       Fr.stays(x, new, old, m, n, (a, b), flat, no, w, h0)
-    case Ow.Own.lane{_, +ks, _, _, _, _} s h0:
+    case Ow.Own.lane{_, +ks, _, _, _, _, _, _} s h0:
       lane.stays(x, new, old, ks, m, n, s, flat, no, w, h0)
 
 # The frame
@@ -128,7 +128,7 @@ def bottom(o: Ow.Own, +m: Words(), +new: Spots(), +old: Spots()) -> Ow.Holds(o, 
   match o:
     case Ow.Own.all{}:
       Tb.bottom.holds(m, new, old)
-    case Ow.Own.lane{_, +ks, _, _, _, _}:
+    case Ow.Own.lane{_, +ks, _, _, _, _, _, _}:
       lane.bottom(ks, m, new, old)
 
 # What is not there
@@ -162,7 +162,7 @@ def apart.at(o: Ow.Own, d: Dp.Is.deep(o), +y: Rt.Layout, +fine: Gc.Layout.fine(y
   match o d live:
     case Ow.Own.all{} _ lv:
       stay.of(new, old, Nil{}, m, all.past(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, lv), Tb.low.of(y, fine)), Unit{})
-    case Ow.Own.lane{+p, +ks, _, _, _, _} Tuple{+low, hk} Tuple{+f, Tuple{Tuple{Tuple{_, Tuple{+be, _}}, _}, _}}:
+    case Ow.Own.lane{+p, +ks, _, _, _, _, _, _} Tuple{+low, Tuple{hk, _}} Tuple{+f, Tuple{Tuple{Tuple{Tuple{_, Tuple{+be, _}}, _}, _}, _}}:
       stay.of(new, old, ks, m, lane.apart(y, p, r, new, old, low, be, f), past.apart(ks, hk))
 
 def apart(d: Dp.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), live: Ow.Live(Dp.own(d), y, q, max, r, g, new, old), +m: Words()) -> Stay(new, old, Shown(Dp.own(d)), m, Tb.Bottom.put(m)):

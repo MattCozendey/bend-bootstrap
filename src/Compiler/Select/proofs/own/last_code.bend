@@ -72,7 +72,7 @@ def exp(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max
   {Nt.State.exp(Ow.state(Ls.own(l), m, r, g), Exp.free(l, y), ls) == Some{Nt.Wd.adr{Ls.Free(l, r, y)}} : Maybe<&2, Nt.Wd>}:
   exp.run(l, y, m, r, g, ls, Ls.near.live(l, y, q, max, r, g, new, old, live, Nat.add(Rt.Layout.spare(y), Gc.Regs.hp(r)),
     Gf.free.sum(Rt.Layout.spare(y), Gc.Regs.hp(r), Hp.Regs.lim(r), Gc.Regs.end(r), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), U32.to_nat(Gc.Ask.most()), Ow.lane.most(y, Ls.q(l), r, new, old, Ls.lane.fits(l, y, q, max, r, g, new, old, live)),
-      (%Equal.sym(Nat, Gc.Regs.end(r), Ow.Top(g), Ls.end.is(l, y, q, max, r, g, new, old, live)) : Gc.Le(Hp.Regs.most(y, r), _); L.snd(Gc.Le(4n, Ow.Top(g)), Gc.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(Ls.at(l, r), y, fine, q, max, r, g, new, old, Ls.block(l, y, q, max, r, g, new, old, live)))),
+      (%Equal.sym(Nat, Gc.Regs.end(r), Ow.Top(g), Ls.end.is(l, y, q, max, r, g, new, old, live)) : Gc.Le(Hp.Regs.most(y, r), _); L.snd(Gc.Le(4n, Ow.Top(g)), Gc.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(Ls.at(l, r, Hp.Eng.pages(g)), y, fine, q, max, r, g, new, old, Ls.block(l, y, q, max, r, g, new, old, live)))),
       Ls.end.cap(l, y, q, max, r, g, new, old, live))))
 
 def past.fits(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +p: R.Places, r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +be: Rv.Before(y, p), f: Lc.Fits(y, p, r, new, old), +room: Gc.Regs.room(r, 0n)) -> Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Ls.Free.of(p, r, y)):
@@ -101,8 +101,8 @@ def keep.state(+l: Ls.Lane(), +m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +w: N
 # LEMMA keep.live
 def keep.live(+l: Ls.Lane(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, live: Ls.Live(l, y, q, max, r, g, new, old), +w: Nt.Wd) -> Ls.Live(l, y, q, max, Hp.Regs.keep(r, w), g, new, old):
   match r live:
-    case Gc.Regs{_, _, _, _, _, _, _, _} Tuple{Tuple{f, Tuple{a, Tuple{b, Tuple{c, Tuple{_, d}}}}}, e}:
-      ((f, (a, (b, (c, ({==}, d))))), e)
+    case Gc.Regs{_, _, _, _, _, _, _, _} Tuple{Tuple{f, Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{_, d}}}}, o}}, e}:
+      ((f, ((a, (b, (c, ({==}, d)))), o)), e)
 
 # The request
 # -----------

@@ -79,6 +79,7 @@ for f in files:
         else:
             t=hand(base(f),n,t)
             t=re.sub(r'(?<![\w.])((?:Ow|\w+Q)\.[\w.]+)\('+P+r'\b',r'\1(Dp9.own('+P+')',t)
+        t=re.sub(r'(?<![\w.])En\.cap\.of\((?=g, \w+, Ow\.engine)','Ow.cap.of(',t)
         for h in set(x.split('.')[0] for x in pat.findall(t) if '.' in x):
             if h in imp: used.setdefault(h,imp[h])
         used['Ow']=RP+'own_heap.bend'; used['Dp9']=OUT+'deep.bend'

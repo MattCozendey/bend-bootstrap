@@ -37,30 +37,35 @@ import ./sim_spec.bend as SsQ
 import ./deep.bend as Dp
 
 type Rec is Data:
-  Rec{q: R.Places, ks: List<&2, Sp.Spot>, ens: Nat, m0: List<&2, Nt.Wd>}
+  Rec{q: R.Places, ks: List<&2, Sp.Spot>, ens: Nat, m0: List<&2, Nt.Wd>, ts: List<&2, Sp.Spot>}
 
 def Rec.q(l: Rec) -> R.Places:
   match l:
-    case Rec{q, _, _, _}:
+    case Rec{q, _, _, _, _}:
       q
 
 def Rec.ks(l: Rec) -> List<&2, Sp.Spot>:
   match l:
-    case Rec{_, ks, _, _}:
+    case Rec{_, ks, _, _, _}:
       ks
 
 def Rec.ens(l: Rec) -> Nat:
   match l:
-    case Rec{_, _, e, _}:
+    case Rec{_, _, e, _, _}:
       e
 
 def Rec.m0(l: Rec) -> List<&2, Nt.Wd>:
   match l:
-    case Rec{_, _, _, m}:
+    case Rec{_, _, _, m, _}:
       m
 
+def Rec.ts(l: Rec) -> List<&2, Sp.Spot>:
+  match l:
+    case Rec{_, _, _, _, ts}:
+      ts
+
 def Rec.is(+l: Rec) -> Data:
-  Sp.And(Sp.Le(Nu.n24(), Lm.Start(Rec.q(l))), Dp.Past(Rec.ks(l)))
+  Sp.And(Sp.Le(Nu.n24(), Lm.Start(Rec.q(l))), Sp.And(Dp.Past(Rec.ks(l)), Dp.Past(Rec.ts(l))))
 
 def Lane() -> Data:
   Hp.Ex(Rec, l => Rec.is(l))
@@ -75,30 +80,33 @@ def q(+l: Lane()) -> R.Places:
 def ks(+l: Lane()) -> List<&2, Sp.Spot>:
   Rec.ks(rec(l))
 
+def ts(+l: Lane()) -> List<&2, Sp.Spot>:
+  Rec.ts(rec(l))
+
 def ens(+l: Lane()) -> Nat:
   Rec.ens(rec(l))
 
 def none() -> Sp.Regs:
   Sp.Regs{0n, 0n, Nt.Wd.nil{}, Nt.Wd.nil{}, 0n, 0n, 0n, Nt.Wd.nil{}}
 
-# the lane with the registers r at the start. Its registers behind the first eight are not here: lane_regs.bend, same, gives a run with them
-def at(+l: Lane(), +r: Sp.Regs) -> Ow.Own:
-  Ow.Own.lane{q(l), ks(l), ens(l), r, Rec.m0(rec(l)), Nil{}}
+# the lane with the registers r and pg pages at the start. Its registers behind the first eight are not here: lane_regs.bend, same, gives a run with them
+def at(+l: Lane(), +r: Sp.Regs, +pg: Nat) -> Ow.Own:
+  Ow.Own.lane{q(l), ks(l), ens(l), r, Rec.m0(rec(l)), Nil{}, ts(l), pg}
 
 # for all that does not look at them
 def own(+l: Lane()) -> Ow.Own:
-  at(l, none())
+  at(l, none(), 0n)
 
 def is.deep(l: Lane()) -> Rec.is(rec(l)):
   match l:
     case Tuple{r, h}:
       h
 
-def deep.at(+l: Lane(), +r: Sp.Regs) -> Dp.Deep():
-  (at(l, r), is.deep(l))
+def deep.at(+l: Lane(), +r: Sp.Regs, +pg: Nat) -> Dp.Deep():
+  (at(l, r, pg), is.deep(l))
 
 def deep(+l: Lane()) -> Dp.Deep():
-  deep.at(l, none())
+  deep.at(l, none(), 0n)
 
 # The heap
 # --------
@@ -108,7 +116,7 @@ def Ending(+l: Lane(), +max: Nat, +r: Sp.Regs, +g: Hp.Eng) -> Data:
   Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.Le(Nat.mul(max, Nt.Page.words()), ens(l))))
 
 def Live(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>) -> Data:
-  Sp.And(Ow.Live(at(l, r), y, lq, max, r, g, new, old), Ending(l, max, r, g))
+  Sp.And(Ow.Live(at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old), Ending(l, max, r, g))
 
 def Here.live(+l: Lane(), x: Ss.Fix, h: Ss.Here) -> Data:
   match x h:
@@ -123,8 +131,13 @@ def Here.regs(h: Ss.Here) -> Sp.Regs:
     case Ss.Here{_, r, _, _, _}:
       r
 
+def Here.pages(h: Ss.Here) -> Nat:
+  match h:
+    case Ss.Here{_, _, g, _, _}:
+      Hp.Eng.pages(g)
+
 # as a block sees it
-def here.live(+l: Lane(), x: Ss.Fix, h: Ss.Here, a: Here.live(l, x, h)) -> SsQ.Here.live(at(l, Here.regs(h)), x, h):
+def here.live(+l: Lane(), x: Ss.Fix, h: Ss.Here, a: Here.live(l, x, h)) -> SsQ.Here.live(at(l, Here.regs(h), Here.pages(h)), x, h):
   match x h a:
     case Ss.Fix{_, _, _, _, _} Ss.Here{_, _, _, _, _} Tuple{Tuple{v, _}, f}:
       (v, f)
@@ -147,9 +160,9 @@ def live.in(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -st: List<&2, Fl.
 def flats.in(+l: Lane(), x: Ss.Fix, -m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Here.live(l, x, Ss.Here{m, r, g, new, old}), f: Ow.Flats(own(l), n, Hp.Eng.max(g))) -> Here.live(l, x, Ss.Here{n, r, g, new, old}):
   match x live:
     case Ss.Fix{+y, +lq, +max, _, _} Tuple{Tuple{+v, e}, _}:
-      ((v, e), (%Ow.max.eq(at(l, r), y, lq, max, r, g, new, old, v) : Ow.Flats(own(l), n, _); f))
+      ((v, e), (%Ow.max.eq(at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old, v) : Ow.Flats(own(l), n, _); f))
 
-def block(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Ow.Live(at(l, r), y, lq, max, r, g, new, old):
+def block(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Ow.Live(at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old):
   (v, _) = live
   v
 
@@ -167,7 +180,7 @@ def end.is(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: H
 # LEMMA: gc_heap.bend, store
 def store(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old), +a: Nat, +w: Nt.Wd, +le: Sp.Lt(a, Sp.Regs.end(r)), +no: {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}) ->
   {Nt.State.store(Ow.state(own(l), m, r, g), a, w) == Some{Ow.state(own(l), Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}:
-  Ow.store(at(l, r), y, lq, max, m, r, g, new, old, block(l, y, lq, max, r, g, new, old, live), a, w,
+  Ow.store(at(l, r, Hp.Eng.pages(g)), y, lq, max, m, r, g, new, old, block(l, y, lq, max, r, g, new, old, live), a, w,
     (%end.is(l, y, lq, max, r, g, new, old, live) : Sp.Lt(a, _); le), no)
 
 # The free words
@@ -228,15 +241,19 @@ def lane.fits(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g
   f
 
 def lane.apart(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Lh.Apart(y, q(l), ks(l), ens(l)):
-  ((_, ((a, _), _)), _) = live
+  ((_, (((a, _), _), _)), _) = live
+  a
+
+def lane.other(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.And(Lh.Apart(y, q(l), ts(l), ens(l)), Shw.High(ts(l))):
+  ((_, (_, (a, _))), _) = live
   a
 
 def lane.before(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Rv.Before(y, q(l)):
-  ((_, (((_, (b, _)), _), _)), _) = live
+  ((_, ((((_, (b, _)), _), _), _)), _) = live
   b
 
 def lane.ens(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(Sp.Regs.end(r), ens(l)):
-  ((_, ((_, (e, _)), _)), _) = live
+  ((_, (((_, (e, _)), _), _)), _) = live
   e
 
 def beyond(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old)) -> Beyond(q(l), new, old, Sp.Regs.end(r), Free(l, r, y)):
@@ -274,9 +291,9 @@ def low(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.E
 def two(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(Free(l, r, y), Nat.add(Sp.Regs.end(r), Sp.Regs.end(r))):
   beyond.two(q(l), new, old, Sp.Regs.end(r), Free(l, r, y), beyond(l, y, lq, max, r, g, new, old, live))
 
-def put.own(+l: Lane(), +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +v: Nt.Wd, +c: Nat, +four: Sp.Le(4n, c), a: Sp.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), k: Hp.Spots.apart(ks(l), c, 1n)) -> Ow.Keeps(own(l), m, new, old, Nt.Mem.put([v], m, c), new, old):
-  (n, o) = a
-  Lo.put(m, new, old, ks(l), [v], c, four, n, o, k)
+def put.own(+l: Lane(), +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +v: Nt.Wd, +c: Nat, +four: Sp.Le(4n, c), a: Sp.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), k: Hp.Spots.apart(ks(l), c, 1n), k2: Hp.Spots.apart(ts(l), c, 1n)) -> Ow.Keeps(own(l), m, new, old, Nt.Mem.put([v], m, c), new, old):
+  (+n, +o) = a
+  Dp.both(m, new, old, ks(l), ts(l), Nt.Mem.put([v], m, c), Lo.put(m, new, old, ks(l), [v], c, four, n, o, k), Lo.put(m, new, old, ts(l), [v], c, four, n, o, k2))
 
 # LEMMA put: a write there, in the memory, changes nothing that the lane holds
 def put(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old), +m: List<&2, Nt.Wd>, +v: Nt.Wd, +c: Nat, +from: Sp.Le(Free(l, r, y), c), +lt: Sp.Le(1n+c, Sp.Regs.end(r))) ->
@@ -284,26 +301,33 @@ def put(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.E
   put.own(l, new, old, m, v, c, K.le.trans(4n, Free(l, r, y), c, low(l, y, lq, max, r, g, new, old, live), from), beyond.apart(q(l), new, old, Sp.Regs.end(r), Free(l, r, y), beyond(l, y, lq, max, r, g, new, old, live), c, from),
     Lh.far.aged(ks(l), Lm.Start(q(l)), Nat.add(Rt.Layout.spare(y), Lm.Lim(q(l))), Lm.Old(q(l)), ens(l), c, 1n, K.le.trans(Lm.Old(q(l)), Free(l, r, y), c, beyond.old(q(l), new, old, Sp.Regs.end(r), Free(l, r, y), beyond(l, y, lq, max, r, g, new, old, live)), from),
       K.le.trans(1n+c, Sp.Regs.end(r), ens(l), lt, lane.ens(l, y, lq, max, r, g, new, old, live)),
-      L.snd(Sp.Le(4n, Lm.Old(q(l))), Sm.Spots.far(ks(l), Lm.Start(q(l)), Nat.add(Rt.Layout.spare(y), Lm.Lim(q(l))), Lm.Old(q(l)), ens(l)), old.low(y, q(l), ks(l), ens(l), r, new, old, lane.apart(l, y, lq, max, r, g, new, old, live), lane.fits(l, y, lq, max, r, g, new, old, live)))))
+      L.snd(Sp.Le(4n, Lm.Old(q(l))), Sm.Spots.far(ks(l), Lm.Start(q(l)), Nat.add(Rt.Layout.spare(y), Lm.Lim(q(l))), Lm.Old(q(l)), ens(l)), old.low(y, q(l), ks(l), ens(l), r, new, old, lane.apart(l, y, lq, max, r, g, new, old, live), lane.fits(l, y, lq, max, r, g, new, old, live)))),
+    Lh.far.aged(ts(l), Lm.Start(q(l)), Nat.add(Rt.Layout.spare(y), Lm.Lim(q(l))), Lm.Old(q(l)), ens(l), c, 1n, K.le.trans(Lm.Old(q(l)), Free(l, r, y), c, beyond.old(q(l), new, old, Sp.Regs.end(r), Free(l, r, y), beyond(l, y, lq, max, r, g, new, old, live)), from),
+      K.le.trans(1n+c, Sp.Regs.end(r), ens(l), lt, lane.ens(l, y, lq, max, r, g, new, old, live)),
+      L.snd(Sp.Le(4n, Lm.Old(q(l))), Sm.Spots.far(ts(l), Lm.Start(q(l)), Nat.add(Rt.Layout.spare(y), Lm.Lim(q(l))), Lm.Old(q(l)), ens(l)), old.low(y, q(l), ts(l), ens(l), r, new, old, L.fst(Lh.Apart(y, q(l), ts(l), ens(l)), Shw.High(ts(l)), lane.other(l, y, lq, max, r, g, new, old, live)), lane.fits(l, y, lq, max, r, g, new, old, live)))))
 
 # a write at the address 0
-def zero.own(+l: Lane(), +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +v: Nt.Wd, a: Sp.And(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n)), k: Hp.Spots.apart(ks(l), 0n, 1n), +two: {Nt.Mem.get(Nt.Wds.set(m, 0n, v), Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}) ->
+def zero.own(+l: Lane(), +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +v: Nt.Wd, a: Sp.And(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n)), k: Hp.Spots.apart(ks(l), 0n, 1n), k2: Hp.Spots.apart(ts(l), 0n, 1n), +two: {Nt.Mem.get(Nt.Wds.set(m, 0n, v), Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}) ->
   Ow.Keeps(own(l), m, new, old, Nt.Wds.set(m, 0n, v), new, old):
   (n, o) = a
   +w = M.words.high(2n, m, 0n, v, Rt.Bottom.frame(), {==})
-  ((Wr.same.put(new, m, [v], 0n, n), (Wr.same.put(old, m, [v], 0n, o), (Kp.more.refl(new), (Kp.more.refl(old), w)))), ((Wr.same.put(ks(l), m, [v], 0n, k), w), Inl{two}))
+  (((Wr.same.put(new, m, [v], 0n, n), (Wr.same.put(old, m, [v], 0n, o), (Kp.more.refl(new), (Kp.more.refl(old), w)))), ((Wr.same.put(ks(l), m, [v], 0n, k), w), Inl{two})), (Wr.same.put(ts(l), m, [v], 0n, k2), w))
 
 def is.low(+r: Rec, h: Rec.is(r)) -> Sp.Le(Nu.n24(), Lm.Start(Rec.q(r))):
   (a, _) = h
   a
 
 def is.past(+r: Rec, h: Rec.is(r)) -> Dp.Past(Rec.ks(r)):
-  (_, a) = h
+  (_, (a, _)) = h
+  a
+
+def is.other(+r: Rec, h: Rec.is(r)) -> Dp.Past(Rec.ts(r)):
+  (_, (_, a)) = h
   a
 
 def zero(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old), +m: List<&2, Nt.Wd>, +v: Nt.Wd, two: {Nt.Mem.get(Nt.Wds.set(m, 0n, v), Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}) ->
   Ow.Keeps(own(l), m, new, old, Nt.Wds.set(m, 0n, v), new, old):
-  zero.own(l, new, old, m, v, Dp.lane.cells(y, q(l), r, new, old, is.low(rec(l), is.deep(l)), lane.before(l, y, lq, max, r, g, new, old, live), 0n, {==}, lane.fits(l, y, lq, max, r, g, new, old, live)), Dp.past.apart(ks(l), 0n, {==}, is.past(rec(l), is.deep(l))), two)
+  zero.own(l, new, old, m, v, Dp.lane.cells(y, q(l), r, new, old, is.low(rec(l), is.deep(l)), lane.before(l, y, lq, max, r, g, new, old, live), 0n, {==}, lane.fits(l, y, lq, max, r, g, new, old, live)), Dp.past.apart(ks(l), 0n, {==}, is.past(rec(l), is.deep(l))), Dp.past.apart(ts(l), 0n, {==}, is.other(rec(l), is.deep(l))), two)
 
 # Bounds
 # ------
@@ -381,7 +405,7 @@ def end.top(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +h: Hp.Eng, +e: {Hp.Eng.max(h
   L.le.mul(Hp.Eng.pages(h), Hp.Eng.max(h), Nt.Page.words(), L.fst(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most())), eng.most(h, g)))
 
 def lane.shown(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.And(Lh.Under(ks(l), Ow.Top(g)), Shw.High(ks(l))):
-  ((_, (_, (u, _))), _) = live
+  ((_, ((_, (u, _)), _)), _) = live
   u
 
 def shown.up(+l: Lane(), +g: Hp.Eng, +h: Hp.Eng, +le: Sp.Le(Hp.Eng.pages(g), Hp.Eng.pages(h)), s: Sp.And(Lh.Under(ks(l), Ow.Top(g)), Shw.High(ks(l)))) -> Sp.And(Lh.Under(ks(l), Ow.Top(h)), Shw.High(ks(l))):
@@ -392,20 +416,20 @@ def shown.up(+l: Lane(), +g: Hp.Eng, +h: Hp.Eng, +le: Sp.Le(Hp.Eng.pages(g), Hp.
 def ended.live(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old), +end: Nat, +h: Hp.Eng, +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +gr: En.Grown(g, h), +up: Sp.Le(Sp.Regs.end(r), end)) ->
   Live(l, y, lq, max, Hp.Regs.ended(r, end), h, new, old):
   +r2 = {Hp.Regs.ended(r, end) : Sp.Regs}
-  +mx = {Equal.trans(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max, grown.max(g, h, gr), Ow.max.eq(at(l, r), y, lq, max, r, g, new, old, block(l, y, lq, max, r, g, new, old, live))) : {Hp.Eng.max(h) == max : Nat}}
+  +mx = {Equal.trans(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max, grown.max(g, h, gr), Ow.max.eq(at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old, block(l, y, lq, max, r, g, new, old, live))) : {Hp.Eng.max(h) == max : Nat}}
   +en = {Rh.engine.later(g, h, gr, engine(l, y, lq, max, r, g, new, old, live)) : En.Engine(h)}
   +e2 = {Equal.trans(Nat, Sp.Regs.end(r2), end, Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), Equal.sym(Nat, end, Sp.Regs.end(r2), ended.end(r, end)), pg) : {Sp.Regs.end(r2) == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}}
   +wi = {within(l, y, lq, max, r, g, new, old, live) : Sp.Le(Nat.mul(max, Nt.Page.words()), ens(l))}
   ((ended.fits(y, q(l), r, new, old, end, up, lane.fits(l, y, lq, max, r, g, new, old, live)),
-    ((lane.apart(l, y, lq, max, r, g, new, old, live), ((%Equal.sym(Nat, Sp.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), e2) : Sp.Le(_, ens(l)); K.le.trans(Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), Nat.mul(max, Nt.Page.words()), ens(l), end.top(y, lq, max, h, mx, en), wi)),
+    (((lane.apart(l, y, lq, max, r, g, new, old, live), ((%Equal.sym(Nat, Sp.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), e2) : Sp.Le(_, ens(l)); K.le.trans(Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), Nat.mul(max, Nt.Page.words()), ens(l), end.top(y, lq, max, h, mx, en), wi)),
         (%Equal.sym(Nat, Sp.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), e2) : Sp.Le(_, Ow.Top(h)); K.le.refl(Ow.Top(h))))),
-      (shown.up(l, g, h, grown.pages(g, h, gr), lane.shown(l, y, lq, max, r, g, new, old, live)), (Ow.reach.of(h, en), (ended.at(r, end), mx))))),
+      (shown.up(l, g, h, grown.pages(g, h, gr), lane.shown(l, y, lq, max, r, g, new, old, live)), (Ow.reach.of(h, en), (ended.at(r, end), mx)))), (lane.other(l, y, lq, max, r, g, new, old, live), {==}))),
     (e2, (en, wi)))
 
 # LEMMA: the memory reaches past the bottom frame
 def end.low(+l: Lane(), +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(4n, Sp.Regs.end(r)):
   %Equal.sym(Nat, Sp.Regs.end(r), Ow.Top(g), end.is(l, y, lq, max, r, g, new, old, live)) : Sp.Le(4n, _)
-  L.fst(Sp.Le(4n, Ow.Top(g)), Sp.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(at(l, r), y, fine, lq, max, r, g, new, old, block(l, y, lq, max, r, g, new, old, live)))
+  L.fst(Sp.Le(4n, Ow.Top(g)), Sp.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(at(l, r, Hp.Eng.pages(g)), y, fine, lq, max, r, g, new, old, block(l, y, lq, max, r, g, new, old, live)))
 
 # there is no memory for the bytes: nothing is known of it then. This may be for any lane
 def Full(+r: Nt.Res) -> Data:

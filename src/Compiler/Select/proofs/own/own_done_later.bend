@@ -2,9 +2,9 @@
 
 import Base
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./last.bend as Ls
 import ./own_done_spec.bend as DsN

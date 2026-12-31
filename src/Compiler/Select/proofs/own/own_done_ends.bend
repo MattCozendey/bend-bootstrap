@@ -16,14 +16,14 @@ import ../../../Runtime/impl.bend as Rt
 import ./rt_fields.bend as RfQ
 import ../sim_run.bend as Sr
 import ./own_done_spec.bend as DsN
-import ../done_spec.bend as Ds
-import ../../../Flow/spec.bend as Fs
 import ../../../Flow/impl.bend as Fl
+import ../../../Flow/spec.bend as Fs
+import ../done_spec.bend as Ds
 import ./own_done_goal.bend as DnN
 import ../rel.bend as Re
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Session/impl.bend as Sn
 import ../rt_kit.bend as Rk
+import ../../../../Session/impl.bend as Sn
 import ../done_parts.bend as Dp
 import ./sim_arm.bend as SmQ
 import ../done_read.bend as Dr

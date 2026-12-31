@@ -2,17 +2,17 @@
 
 import Base
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
-import ../rel.bend as Re
 import ../../../Flow/impl.bend as Fl
+import ../rel.bend as Re
 import ./sim_spec.bend as SsQ
 import ../done_spec.bend as Me9
-import ../sim_val.bend as Sv
 import ../../../Runtime/impl.bend as Rt
+import ../sim_val.bend as Sv
 import ../../../Flow/spec.bend as Fs
 import ./last.bend as Ls
 

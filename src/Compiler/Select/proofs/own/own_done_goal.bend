@@ -4,14 +4,14 @@ import Base
 import ./sim_spec.bend as SsQ
 import ./own_done_later.bend as DlN
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../done_later.bend as Dl
 import ../sim_spec.bend as Ss
+import ../done_later.bend as Dl
 import ./last.bend as Ls
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Native/impl.bend as Nt
-import ../done_spec.bend as Ds
-import ../../../Flow/spec.bend as Fs
 import ../../../Flow/impl.bend as Fl
+import ../../../Flow/spec.bend as Fs
+import ../done_spec.bend as Ds
 import ../rel.bend as Re
 import ../../../Runtime/impl.bend as Rt
 

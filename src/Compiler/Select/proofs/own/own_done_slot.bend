@@ -3,28 +3,28 @@
 import Base
 import ../done_slot.bend as Me9
 import ./own_done_put.bend as PN
+import ../turn_bytes.bend as By
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../done_later.bend as Dl
 import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../done_later.bend as Dl
 import ../../../Native/impl.bend as Nt
-import ../turn_bytes.bend as By
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./last.bend as Ls
-import ../done_bytes.bend as Db
 import ../done_put.bend as P
+import ../done_bytes.bend as Db
 import ./sim_spec.bend as SsQ
 import ./rt_kit.bend as RkQ
 import ../sim_spec.bend as Ss
 import ./rt_fields.bend as RfQ
-import ../sim_run.bend as Sr
 import ../rt_kit.bend as Rk
+import ../sim_run.bend as Sr
 import ./own_done_later.bend as DlN
-import ../../../Runtime/proofs/gc_mem.bend as M
 import ../../../Runtime/proofs/arr_hold.bend as Ah
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../Flow/spec.bend as Fs
 import ../../../Flow/impl.bend as Fl
+import ../../../Runtime/proofs/gc_mem.bend as M
+import ../../../Flow/spec.bend as Fs
+import ../../../../Shared/proofs/kit.bend as K
 
 def at.fits(+own9: Ls.Lane(), bs: List<&2, Word(8n)>, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Live(own9, y, q, max, r, g, new, old), +a: Nat, bound: Dl.Bound(bs, a, Gc.Regs.end(r))) -> {Nt.Nat.fits8(Me9.At(bs, a)) == True{} : Bool}:
   match bs:
