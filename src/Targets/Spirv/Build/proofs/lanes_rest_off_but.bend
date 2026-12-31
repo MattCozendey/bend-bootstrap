@@ -208,9 +208,13 @@ def Buts(+q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +g: N.Prog, +l: Na
   +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
   Gc.And(Fs.Cells.but(g, cs, bs), Gc.And(N.Tasks.now.far(None{}, Re.Tasks.but(S.Tasks.rest(N.All.tasks(a)), l), t, 1n+l, S.Said.ids(N.All.said(a)), cs, bs), Gc.And(Fs.Records.but(t, l, a, cs, bs), Gc.And(Fs.Lanes.but(t, l, a, cs, bs, p, k, c), Fs.Off.but(t, l, w0, N.All.tasks(a), cs, bs, p, k, c)))))
 
+# the places of the lane grew by gone only. Which checkpoint there is does not matter here
+def Grew(+j: Nat, +g: N.Prog, +q: Ss.Fix, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells) -> Data:
+  Hp.Ex(Maybe<&2, Ss.Call>, ck => Ro.Grows.lane(1n+j, g, q, gone, cs, cs2, ck))
+
 # what the turn gives
 def Given(+q: Ss.Fix, +g: N.Prog, +j: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +r: U32, +a: S.All, +k: U32) -> Data:
-  Gc.And(Turn(g, j, rs, ls, gone, cs, cs2, u, w), Gc.And(Re.Echo.over(g, 1n+j, ls, u), Gc.And(Al.Recs.right(rs, 1n+j, a, u), Gc.And(Gc.And(Al.Ids.noted(a, cs), Al.Ids.noted(a, cs2)), Gc.And(Al.Told.new(g, rs, cs, cs2, w), Gc.And(Gc.And(Ro.Grows.lane(1n+j, g, q, gone, cs, cs2, N.All.check(a)), Ro.Alone.right(1n+j, g, r, gone, cs, cs2, u)), Gc.And(Took(gone, k), S.All.once(a))))))))
+  Gc.And(Turn(g, j, rs, ls, gone, cs, cs2, u, w), Gc.And(Re.Echo.over(g, 1n+j, ls, u), Gc.And(Al.Recs.right(rs, 1n+j, a, u), Gc.And(Gc.And(Al.Ids.noted(a, cs), Al.Ids.noted(a, cs2)), Gc.And(Al.Told.new(g, rs, cs, cs2, w), Gc.And(Gc.And(Grew(j, g, q, gone, cs, cs2), Ro.Alone.right(1n+j, g, r, gone, cs, cs2, u)), Gc.And(Took(gone, k), S.All.once(a))))))))
 
 def cells(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +re: N.Cells.real(N.Prog.layout(g), u, cs), to: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, cs), tn: Al.Told.new(g, rs, cs, cs2, w), af: Rj.After(g, cs2)) -> Fs.Cells.but(g, cs2, w):
   match af:
@@ -225,12 +229,11 @@ def own(+rs: Re.Recs(), +l: Nat, +a: S.All, +u: Mm.Buffers, h: Al.Recs.right(rs,
 # LEMMA
 def buts(+q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +g: N.Prog, +j: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +w0: Nat, +a: S.All, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), gi: Given(q, g, j, rs, ls, gone, cs, cs2, u, w, r, a, k), h: Buts(q, s, r, e, wd, g, 1n+j, w0, a, cs, u, p, k, c)) -> Buts(q, s, r, e, wd, g, 1n+j, w0, a, cs2, w, p, k, c):
   match gi h:
-    case Tuple{Tuple{+st, +mi}, Tuple{+over, Tuple{+rr, Tuple{Tuple{+n1, +n2}, Tuple{+tn, Tuple{Tuple{+gl, +ar}, Tuple{+tk, on}}}}}}} Tuple{Tuple{Tuple{_, Tuple{+re, to}}, _}, Tuple{tsk, Tuple{Tuple{sa, rc}, Tuple{Tuple{ec, la}, Tuple{Tuple{rd, Tuple{de, Tuple{+rp, Tuple{+m, +pi}}}}, Tuple{Tuple{Tuple{bk, bq}, ff}, Tuple{Tuple{ep, +rn}, Tuple{ba, lt}}}}}}}}:
+    case Tuple{Tuple{+st, +mi}, Tuple{+over, Tuple{+rr, Tuple{Tuple{+n1, +n2}, Tuple{+tn, Tuple{Tuple{Tuple{+ck, +gl}, +ar}, Tuple{+tk, on}}}}}}} Tuple{Tuple{Tuple{_, Tuple{+re, to}}, _}, Tuple{tsk, Tuple{Tuple{sa, rc}, Tuple{Tuple{ec, la}, Tuple{Tuple{rd, Tuple{de, Tuple{+rp, Tuple{+m, +pi}}}}, Tuple{Tuple{Tuple{bk, bq}, ff}, Tuple{Tuple{ep, +rn}, Tuple{ba, lt}}}}}}}}:
       +l = {1n+j : Nat}
       +two = N.Prog.two(g)
       +ts = N.All.tasks(a)
       +sd = S.Said.ids(N.All.said(a))
-      +ck = N.All.check(a)
       +mb = Rj.boards.miss(ls, mi)
       +pr = Wo.pre(g, l, rs, ls, gone, cs, cs2, u, w, st, mb)
       +cl = Rj.class(u, two, rn)
