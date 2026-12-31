@@ -93,8 +93,8 @@ def code.in(d: Maybe<&2, Nt.Fun>, +n: Nat, +b: Nt.Ins, +us: Adrs(), e: {Nt.Fun.c
     case None{}:
       K.none.some(Nt.Ins, Yes(still(b, us)), b, e)
 
-def helper.code(+fs: Funs(), +u: Nat, +n: Nat, +b: Nt.Ins, all: Stills(Lg.Helpers(), fs), hu: Yes(Ck.Among(Lg.Helpers(), u)), e: {Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), n) == Some{b} : Maybe<&2, Nt.Ins>}) -> Yes(still(b, Lg.Helpers())):
-  code.in(Nt.Fun.find(fs, Nt.Fn.rt{u}), n, b, Lg.Helpers(), e, each.at(Lg.Helpers(), Lg.Helpers(), fs, u, all, hu))
+def helper.code(+fs: Funs(), +u: Nat, +n: Nat, +b: Nt.Ins, +hs: Adrs(), all: Stills(hs, fs), hu: Yes(Ck.Among(hs, u)), e: {Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), n) == Some{b} : Maybe<&2, Nt.Ins>}) -> Yes(still(b, hs)):
+  code.in(Nt.Fun.find(fs, Nt.Fn.rt{u}), n, b, hs, e, each.at(hs, hs, fs, u, all, hu))
 
 # The rule changes no word that is read
 # -------------------------------------

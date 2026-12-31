@@ -47,37 +47,38 @@ def ruled(steps,last,go,h='h'):
 CODE='Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws))'
 def run3(n,c,ls,s): return (f'Nt.Ins.run({n}, {c}, {ls}, {s}, fs)',f'Ck.Ins.run({R}, {n}, {c}, {ls}, {s}, fs)')
 def hop3(n,c,ls,s): return ('',f'Hc.run({R}, {n}, {c}, {ls}, {s}, fs)',f'Lg.run({n}, {c}, {ls}, {s}, fs)')
-def calls(kind,mode):
+def calls(kind,mode,H=None):
+    H=H or ('hs' if mode=='q' else 'Lg.Helpers()')
     # the words of a call, its code and what it gives. kind: then or need
     last=(run3 if mode=='q' else hop3)('1n+p','d',SN,'s2'); N={'then':'Nt.Res.then','need':'Nt.Res.need'}[kind]
     NF={'q':N,'r':'Ho.need' if kind=='need' else N}[mode]; NG={'q':N,'r':'Leg.need' if kind=='need' else N}[mode]
     A,B=run3('p','b','ws','s'); f1=f'w => s2 => {last[1]}'; g1=f'w => s2 => {last[0] if mode=="q" else last[2]}'
     fc=f'b => {NF}({B}, {f1})'; gc=f'b => {NG}({A}, {g1})'; e=exps('es'); fw=f'+ws => Nt.Res.code({CODE}, {fc})'; gw=f'+ws => Nt.Res.code({CODE}, {gc})'
-    qu='quiet(p, b, as, fs, all, ws, s, helper.code(fs, u, List.length(&2, Nt.Wd, ws), b, all, hu, eb))'
-    if mode=='q': return f'q.words({e[1]}, {e[0]}, {e[3]}, {fw}, {gw}, +ws => q.code({CODE}, {fc}, {gc}, +b => eb => q.{kind}({B}, {A}, {qu}, {f1}, {g1}, +w => +s2 => quiet(1n+p, d, as, fs, all, {SN}, s2, hd))))',f'Nt.Res.words({e[1]}, {fw})',f'Nt.Res.words({e[0]}, {gw})'
+    qu=f'quiet(p, b, as, fs, {H}, all, ws, s, helper.code(fs, u, List.length(&2, Nt.Wd, ws), b, {H}, all, hu, eb))'
+    if mode=='q': return f'q.words({e[1]}, {e[0]}, {e[3]}, {fw}, {gw}, +ws => q.code({CODE}, {fc}, {gc}, +b => eb => q.{kind}({B}, {A}, {qu}, {f1}, {g1}, +w => +s2 => quiet(1n+p, d, as, fs, hs, all, {SN}, s2, hd))))',f'Nt.Res.words({e[1]}, {fw})',f'Nt.Res.words({e[0]}, {gw})'
     return f'r.words(as, fs, {e[1]}, {e[0]}, {e[3]}, {fw}, {gw}, h1, +ws => h2 => r.code(as, fs, {CODE}, {fc}, {gc}, h2, +b => +eb => h3 => r.{kind}(as, fs, {B}, {A}, {qu}, {f1}, {g1}, h3, +w => +s2 => h4 => ruled(1n+p, d, as, fs, all, {SN}, s2, h4))))',f'Nt.Res.words({e[1]}, {fw})',f'Nt.Res.words({e[0]}, {gw})'
 def quiets():
-    o='def quiet(n: Nat, c: Nt.Ins, +as: Adrs(), +fs: Funs(), +all: Stills(Lg.Helpers(), fs), +ls: Words(), +s: Nt.State, +h: Yes(still(c, Lg.Helpers()))) -> Eq(Ck.Ins.run('+R+', n, c, ls, s, fs), Nt.Ins.run(n, c, ls, s, fs)):\n  match n c:\n'
+    o='def quiet(n: Nat, c: Nt.Ins, +as: Adrs(), +fs: Funs(), +hs: Adrs(), +all: Stills(hs, fs), +ls: Words(), +s: Nt.State, +h: Yes(still(c, hs))) -> Eq(Ck.Ins.run('+R+', n, c, ls, s, fs), Nt.Ins.run(n, c, ls, s, fs)):\n  match n c:\n'
     L=run3
     for c,st,(d,l,s) in CASES:
         o+=f'    case +n0 Nt.Ins.{c}:\n'
         if c.startswith('put'): o+=f'      K.ff(Eq(Ck.Ins.run({R}, n0, Nt.Ins.put{{a, x, e, d}}, ls, s, fs), Nt.Ins.run(n0, Nt.Ins.put{{a, x, e, d}}, ls, s, fs)), h)\n'; continue
         hh='h'
-        if c.startswith('cell'): o+='      +no = K.and.l(Bool.not(Mk.is_frame(t)), still(d, Lg.Helpers()), h)\n'; hh='K.and.r(Bool.not(Mk.is_frame(t)), still(d, Lg.Helpers()), h)'
-        o+='      '+quiet(st,L('n0',d,l,s),f'quiet(n0, {d}, as, fs, all, {l}, {s}, {hh})')+'\n'
+        if c.startswith('cell'): o+='      +no = K.and.l(Bool.not(Mk.is_frame(t)), still(d, hs), h)\n'; hh='K.and.r(Bool.not(Mk.is_frame(t)), still(d, hs), h)'
+        o+='      '+quiet(st,L('n0',d,l,s),f'quiet(n0, {d}, as, fs, hs, all, {l}, {s}, {hh})')+'\n'
     A=lambda i:L('n0',i,'ls','s')
-    o+=f'    case +n0 Nt.Ins.if{{+o, +x, +y, +a, +b}}:\n      q.test({TEST[1]}, {TEST[0]}, {TEST[3]}, {A("a")[1]}, {A("b")[1]}, {A("a")[0]}, {A("b")[0]}, quiet(n0, a, as, fs, all, ls, s, K.and.l(still(a, Lg.Helpers()), still(b, Lg.Helpers()), h)), quiet(n0, b, as, fs, all, ls, s, K.and.r(still(a, Lg.Helpers()), still(b, Lg.Helpers()), h)))\n'
-    H='      +hu = K.and.l(Ck.Among(Lg.Helpers(), u), still(d, Lg.Helpers()), h)\n      +hd = K.and.r(Ck.Among(Lg.Helpers(), u), still(d, Lg.Helpers()), h)\n'
+    o+=f'    case +n0 Nt.Ins.if{{+o, +x, +y, +a, +b}}:\n      q.test({TEST[1]}, {TEST[0]}, {TEST[3]}, {A("a")[1]}, {A("b")[1]}, {A("a")[0]}, {A("b")[0]}, quiet(n0, a, as, fs, hs, all, ls, s, K.and.l(still(a, hs), still(b, hs), h)), quiet(n0, b, as, fs, hs, all, ls, s, K.and.r(still(a, hs), still(b, hs), h)))\n'
+    H='      +hu = K.and.l(Ck.Among(hs, u), still(d, hs), h)\n      +hd = K.and.r(Ck.Among(hs, u), still(d, hs), h)\n'
     o+='    case 0n Nt.Ins.call{_, _, _}:\n      {==}\n    case 1n+(+p) Nt.Ins.call{+u, +es, +d}:\n'+H+'      '+calls('then','q')[0]+'\n'
     for n,Z in (('0n','0n'),('1n+(+p)','1n+p')):
         a=exp('a'); r=L(Z,'d',SN,'s')
         t,F,G=calls('need','q') if n!='0n' else ('{==}','Nt.Res.more{}','Nt.Res.more{}')
-        o+=f'    case {n} Nt.Ins.fix{{+o, +x, +y, +a, +u, +es, +d}}:\n'+H+f'      q.fix({TEST[1]}, {TEST[0]}, {TEST[3]}, {a[1]}, {a[0]}, {a[3]}, w => {r[1]}, w => {r[0]}, {F}, {G}, +w => quiet({Z}, d, as, fs, all, {SN}, s, hd), {t})\n'
+        o+=f'    case {n} Nt.Ins.fix{{+o, +x, +y, +a, +u, +es, +d}}:\n'+H+f'      q.fix({TEST[1]}, {TEST[0]}, {TEST[3]}, {a[1]}, {a[0]}, {a[3]}, w => {r[1]}, w => {r[0]}, {F}, {G}, +w => quiet({Z}, d, as, fs, hs, all, {SN}, s, hd), {t})\n'
     A,B=run3('p','b','ws','s'); e=exps('es')
     o+=f'''    case 0n Nt.Ins.jump{{_, _}}:
       {{==}}
     case 1n+(+p) Nt.Ins.jump{{Nt.Fn.rt{{+u}}, +es}}:
-      q.words({e[1]}, {e[0]}, {e[3]}, +ws => Nt.Res.code({CODE}, b => {B}), +ws => Nt.Res.code({CODE}, b => {A}), +ws => q.code({CODE}, b => {B}, b => {A}, +b => eb => quiet(p, b, as, fs, all, ws, s, helper.code(fs, u, List.length(&2, Nt.Wd, ws), b, all, h, eb))))
+      q.words({e[1]}, {e[0]}, {e[3]}, +ws => Nt.Res.code({CODE}, b => {B}), +ws => Nt.Res.code({CODE}, b => {A}), +ws => q.code({CODE}, b => {B}, b => {A}, +b => eb => quiet(p, b, as, fs, hs, all, ws, s, helper.code(fs, u, List.length(&2, Nt.Wd, ws), b, hs, all, h, eb))))
     case 1n+(+p) Nt.Ins.jump{{Nt.Fn.def{{+t, +k, +i}}, +es}}:
       K.ff(Eq(Ck.Ins.run({R}, 1n+p, Nt.Ins.jump{{Nt.Fn.def{{t, k, i}}, es}}, ls, s, fs), Nt.Ins.run(1n+p, Nt.Ins.jump{{Nt.Fn.def{{t, k, i}}, es}}, ls, s, fs)), h)
     case 0n Nt.Ins.goto{{_, _}}:
