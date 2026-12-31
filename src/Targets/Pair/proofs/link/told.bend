@@ -35,7 +35,7 @@ import ./told_side.bend as Sd
 import ./told_last.bend as La
 import ./told_run.bend as Ru
 import ./told_ends.bend as Te
-import ./told_notes.bend as Nt
+import ./told_list.bend as Nt
 import ./told_first.bend as Fi
 import ./told_talk.bend as Fk
 

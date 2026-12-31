@@ -99,6 +99,7 @@ import ./Targets/Pair/live.bend as PairLive
 import ./Targets/Pair/make.bend as PairMake
 import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
 import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
+import ./Targets/Pair/proofs/link/told_notes.bend as PairToldNotesProof
 import ./Targets/Pair/proofs/link/told.bend as PairToldProof
 import ./Targets/Pair/proofs/link/told_names.bend as PairToldNamesProof
 import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
