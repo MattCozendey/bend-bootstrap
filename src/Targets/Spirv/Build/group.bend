@@ -1,5 +1,6 @@
 import Base
 import ../../../Shared/bittree.bend as Bt
+import ../../../Shared/ctrl.bend as Ct
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Naive/impl.bend as Nv
@@ -144,11 +145,14 @@ def Slices.pages(+n: U32) -> U32:
   U32.inc(U32.shrn(U32.mul(Gr.Lanes(), U32.add(257, U32.mul(64, n))), 14n))
 
 # as in ../Link/impl.bend, where a program ends that does not get what one lane needs. n: the pages of control for one lane.
-# Then it asks for the slices of the others, and goes on with any answer
-def Boot.out(+n: U32, all: U32) -> Cd.Out:
+# Then it asks for the slices of the others, goes on with any answer, and keeps for ../Machine/group.bend whether it got them. A program
+# without forks asks for none
+def Boot.out(+n: U32, +all: U32, forks: Bool) -> Cd.Out:
   +y = Layout()
   +pages = U32.from_nat(Rt.Layout.pages(y))
-  +more = Cd.Host.put(Cd.Status.pages(), Cd.Const(0, 0), Cd.Const(U32.sub(all, n), 0), Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))
+  +turn = Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End()))
+  +more = Bool.pick(Cd.Out, forks, Cd.Host.put(Cd.Status.pages(), Cd.Const(0, 0), Cd.Const(U32.sub(all, n), 0),
+    Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(all, 0), 1, Cd.Reg.put(U32.shrn(Gr.Wait.wide(), 1n), Cd.Const(1, 0), turn))), turn)
   +o1 = Lk.Regs.fill(Rp.Start.regs(~Tune.layout()), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, more))
   +o2 = Lk.Pages.ask(1, pages, pages, Cd.Reg.put(16, Cd.Const(pages, 0), Cd.Reg.put(17, Lk.Reg.answer(),
     Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o1))))))
@@ -190,13 +194,62 @@ def Code.skip(ws: List<&2, U32>) -> List<&2, U32>:
     case vs:
       vs
 
-def Program.code(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, U32>>:
+# whether the high half x of a header says that its frame is a fork
+def High.is_fork(+x: U32) -> Bool:
+  Bool.and(Bool.and(U32.is_eq(U32.and(x, 8188), 1920), U32.is_lt(8191, x)), U32.is_eq(U32.and(x, 1), 1))
+
+def Words.fork(ws: List<&2, Cd.Word32>) -> Bool:
+  match ws:
+    case Nil{}:
+      False{}
+    case Con{Cd.Word32.fn{_}, Con{Cd.Word32.k{x}, rest}}:
+      Ct.Or.then(High.is_fork(x), u => Words.fork(rest))
+    case Con{_, rest}:
+      Words.fork(rest)
+
+def Bodies.fork(bs: List<&2, Cd.Body>) -> Bool:
+  match bs:
+    case Nil{}:
+      False{}
+    case Con{Cd.Body{_, _, _, ws}, rest}:
+      Ct.Or.then(Words.fork(ws), u => Bodies.fork(rest))
+
+def Program.code(+bs: List<&2, Cd.Body>, forks: Bool) -> Maybe<&2, List<&2, U32>>:
   +n = U32.from_nat(Lk.Bodies.top(bs, 8n))
   Maybe.map(&2, List<&2, U32>, List<&2, U32>, ws => Code.skip(Code.head(ws)),
-    Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Lk.Frames.pages(n), Slices.pages(n)), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n))
+    Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Lk.Frames.pages(n), Slices.pages(n), forks), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n))
 
-def Bodies.bytes(bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Bui.Code.bytes(Gr.Group.words(), ws), Program.code(bs))
+# the bytes of a program with the modules ms
+def Modules.sizes(ms: List<&2, List<&2, U32>>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ms:
+    case Nil{}:
+      r
+    case Con{m, rest}:
+      Bui.U32.bytes(U32.from_nat(List.length(&2, U32, m)), Modules.sizes(rest, r))
+
+def Modules.words(ms: List<&2, List<&2, U32>>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ms:
+    case Nil{}:
+      r
+    case Con{m, rest}:
+      Bui.Words.bytes(m, Modules.words(rest, r))
+
+def Modules.bytes(+ms: List<&2, List<&2, U32>>, code: List<&2, U32>) -> List<&2, Word(8n)>:
+  Bui.U32.bytes(U32.from_nat(List.length(&2, List<&2, U32>, ms)), Modules.sizes(ms, Modules.words(ms, Bui.Words.bytes(code, Nil{}))))
+
+# a program without a fork has the machine for one lane only
+def Modules.of(forks: Bool) -> List<&2, List<&2, U32>>:
+  match forks:
+    case True{}:
+      [Gr.Wait.words(), Gr.Group.words()]
+    case False{}:
+      [Ma.Machine.words()]
+
+def Bodies.bytes.of(+forks: Bool, bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(Modules.of(forks), ws), Program.code(bs, forks))
+
+def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
+  Bodies.bytes.of(Bodies.fork(bs), bs)
 
 def Fast(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Maybe<&2, List<&2, Word(8n)>>:
   Bodies.bytes(Book.bodies(rs, ds, kn))
