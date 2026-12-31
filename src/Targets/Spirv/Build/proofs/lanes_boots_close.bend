@@ -58,6 +58,7 @@ import ./lanes_boots_opens.bend as Op
 import ./lanes_boots_near.bend as Ne
 import ./lanes_boots_end.bend as En
 import ./lanes_boots_loop.bend as Bl
+import ./lanes_boots_road.bend as Rod
 import ./lanes_idle_shows.bend as Sh2
 import ./lanes_report.bend as Rp2
 import ./lanes_boots_at.bend as Vt
@@ -258,3 +259,79 @@ def news(b: Bool, r: En.Old, +two: Nat, +e: U32, +q: U32, +sp: U32, +lo: U32, +r
       ((hold(0n, 6, v0, pc, two, c, f0, V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 6, A.Num{v0}, RS(two), 0, c, h, {==})), (hold(0n, 7, v1, fp, two, c, f1, V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 7, A.Num{v1}, RS(two), 0, c, h, {==})), (hold(0n, 8, v2, alt, two, c, f2, V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 8, A.Num{v2}, RS(two), 0, c, h, {==})), (hold(0n, 9, v3, spp, two, c, f3, V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 9, A.Num{v3}, RS(two), 0, c, h, {==})), hold(0n, 10, v4, acc, two, c, f4, V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 10, A.Num{v4}, RS(two), 0, c, h, {==})))))), ((hold(1n, 17, wk, 0, two, c, k1, V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 17, A.Num{wk}, RS(two), 0, c, h, {==})), (V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 20, A.Num{0}, RS(two), 0, c, h, {==}), (V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 21, A.Num{0}, RS(two), 0, c, h, {==}), (V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 44, A.Num{0}, RS(two), 0, c, h, {==}), V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 45, A.Num{0}, RS(two), 0, c, h, {==}))))), ((hold(1n, G.At.epoch(), ep, e, two, c, k2, V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, G.At.epoch(), A.Num{ep}, RS(two), 0, c, h, {==})), hold(1n, G.At.parity(), U32.xor(q48, 1), U32.xor(Me.Bit(True{}), 1), two, c, Equal.cong(U32, U32, x => U32.xor(x, 1), q48, Me.Bit(True{}), k3), V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, G.At.parity(), A.Num{U32.xor(q48, 1)}, RS(two), 0, c, h, {==}))), (hold(0n, 0, y0, q, two, c, k4, V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 0, A.Num{y0}, RS(two), 0, c, h, {==})), hold(1n, 109, Said0(ep), Said0(e), two, c, Equal.cong(U32, U32, x => Said0(x), ep, e, k2), V.find(En.New.cells(True{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 109, A.Num{Said0(ep)}, RS(two), 0, c, h, {==}))))))
     case False{} En.Old{+sp1, +lo1, +rd1, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p} Tuple{+k1, Tuple{+k2, Tuple{+k3, Tuple{+k4, Tuple{_, Tuple{Tuple{+f0, Tuple{+f1, +f2}}, Tuple{+f3, +f4}}}}}}} +h:
       ((hold(0n, 6, v0, pc, two, c, f0, V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 6, A.Num{v0}, RS(two), 0, c, h, {==})), (hold(0n, 7, v1, fp, two, c, f1, V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 7, A.Num{v1}, RS(two), 0, c, h, {==})), (hold(0n, 8, v2, alt, two, c, f2, V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 8, A.Num{v2}, RS(two), 0, c, h, {==})), (hold(0n, 9, v3, spp, two, c, f3, V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 9, A.Num{v3}, RS(two), 0, c, h, {==})), hold(0n, 10, v4, acc, two, c, f4, V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 10, A.Num{v4}, RS(two), 0, c, h, {==})))))), ((hold(1n, 17, wk, 0, two, c, k1, V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 17, A.Num{wk}, RS(two), 0, c, h, {==})), (V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 20, A.Num{0}, RS(two), 0, c, h, {==}), (V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 21, A.Num{0}, RS(two), 0, c, h, {==}), (V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 44, A.Num{0}, RS(two), 0, c, h, {==}), V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 45, A.Num{0}, RS(two), 0, c, h, {==}))))), ((hold(1n, G.At.epoch(), ep, e, two, c, k2, V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, G.At.epoch(), A.Num{ep}, RS(two), 0, c, h, {==})), hold(1n, G.At.parity(), U32.xor(q48, 1), U32.xor(Me.Bit(False{}), 1), two, c, Equal.cong(U32, U32, x => U32.xor(x, 1), q48, Me.Bit(False{}), k3), V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, G.At.parity(), A.Num{U32.xor(q48, 1)}, RS(two), 0, c, h, {==}))), (hold(0n, 0, y0, q, two, c, k4, V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 0, A.Num{y0}, RS(two), 0, c, h, {==})), hold(1n, 114, Said0(ep), Said0(e), two, c, Equal.cong(U32, U32, x => Said0(x), ep, e, k2), V.find(En.New.cells(False{}, En.Old{sp1, lo1, rd1, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 114, A.Num{Said0(ep)}, RS(two), 0, c, h, {==}))))))
+
+# After its last words
+# --------------------
+
+def low.fin(+two: Nat, +b: Bool, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +p: Nat, +x: U32, +hp: Gc.Le(1n+p, 128n), +no: {Q2.Is.host(p) == False{} : Bool}, +h: En.Whole(two, b, r, vs, bs, v, k, w, c, zs), a: V.Holds(0n, Gr.U(p), x, RS(two), 0, c)) -> S.Control.is(zs, Gr.U(p), x):
+  Equal.trans(Maybe<&2, U32>, Me.Read(zs, 0, Gr.U(p)), Me.Read(c, 0, Gr.U(p)), Some{x}, En.last.kept(two, b, r, vs, bs, v, k, w, c, zs, 0n, p, {==}, Bf.low.in(two, p, hp), En.may.low(b, two, p, no, Ne.low.le(two, 1n+p, hp)), h), Bs.reg.of(two, Gr.U(p), x, c, a))
+
+def link.fin(+two: Nat, +b: Bool, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +i: Nat, +x: U32, +hi: Gc.Le(1n+i, 128n), +no: {Q2.Has(Of.Own.xs(b), i) == False{} : Bool}, +h: En.Whole(two, b, r, vs, bs, v, k, w, c, zs), a: V.Holds(1n, Gr.U(i), x, RS(two), 0, c)) -> S.Link.is(zs, two, Gr.U(i), x):
+  +j = Nat.add(Sl.Slice.links(two), i)
+  Ne.control.link(two, zs, i, x, Equal.trans(Maybe<&2, U32>, Me.Read(zs, 0, Gr.U(j)), Me.Read(c, 0, Gr.U(j)), Some{x}, En.last.kept(two, b, r, vs, bs, v, k, w, c, zs, 0n, j, {==}, Sl.link.word(two, i, hi), En.may.link(b, two, i, no), h), Ne.link.control(two, c, i, x, Bs.link.back(two, Gr.U(i), x, c, a))))
+
+# a link that no list has is as it was
+def link.old(+two: Nat, +b: Bool, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +i: Nat, +x: U32, +hi: Gc.Le(1n+i, 128n), +f: {En.Free.link(En.Old.cells(b, r), i) == True{} : Bool}, +no: {Q2.Has(Of.Own.xs(b), i) == False{} : Bool}, +h: En.Whole(two, b, r, vs, bs, v, k, w, c, zs), a: S.Link.is(bs, two, Gr.U(i), x)) -> S.Link.is(zs, two, Gr.U(i), x):
+  +j = Nat.add(Sl.Slice.links(two), i)
+  Ne.control.link(two, zs, i, x, (%En.stays.link(two, b, r, vs, bs, v, k, w, c, zs, i, hi, f, no, h) : {_ == Some{x} : Maybe<&2, U32>}; Ne.link.control(two, bs, i, x, a)))
+
+def Recs.free(+i: Nat, +j: Nat) -> Bool:
+  Bool.not(Nat.is_eq(i, 64n)) && (Bool.not(Nat.is_eq(i, 66n)) && (Bool.not(Nat.is_eq(i, 68n)) && (Bool.not(Nat.is_eq(i, 70n)) && (Bool.not(Nat.is_eq(i, 72n)) && (Bool.not(Nat.is_eq(i, 74n)) && (Bool.not(Nat.is_eq(i, 76n)) && (Bool.not(Nat.is_eq(i, 78n)) && (Bool.not(Nat.is_eq(i, 80n)) && (Bool.not(Nat.is_eq(i, 82n)) && (Bool.not(Nat.is_eq(i, 84n)) && (Bool.not(Nat.is_eq(i, 86n)) &&
+    (Bool.not(Nat.is_eq(i, 17n)) && (Bool.not(Nat.is_eq(i, U32.to_nat(G.At.full()))) && (Bool.not(Nat.is_eq(i, 47n)) && (Bool.not(Nat.is_eq(i, j)) && (Bool.not(Nat.is_eq(i, 1n+j)) && (Bool.not(Nat.is_eq(i, 2n+j)) && (Bool.not(Nat.is_eq(i, 3n+j)) && (Bool.not(Nat.is_eq(i, 4n+j)) && True{})))))))))))))))))))
+
+# the links of the list, with its board at j
+def Frees(+i: Nat, +j: Nat) -> Bool:
+  Bool.not(Nat.is_eq(i, 45n)) && (Bool.not(Nat.is_eq(i, 20n)) && (Bool.not(Nat.is_eq(i, 21n)) && (Bool.not(Nat.is_eq(i, 22n)) && (Bool.not(Nat.is_eq(i, 44n)) && (Bool.not(Nat.is_eq(i, 103n)) && (Bool.not(Nat.is_eq(i, 48n)) && (Bool.not(Nat.is_eq(i, U32.to_nat(G.At.count()))) && Recs.free(i, j))))))))
+
+# not one of the lists has it, in both banks
+def free(b: Bool, r: En.Old, +i: Nat, +t: {Frees(i, 109n) == True{} : Bool}, +f: {Frees(i, 114n) == True{} : Bool}) -> {En.Free.link(En.Old.cells(b, r), i) == True{} : Bool}:
+  match b r:
+    case True{} En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      t
+    case False{} En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      f
+
+def width.of(+two: Nat, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +x: U32, +r: En.Old, +y: U32, +h: En.Whole(two, False{}, r, vs, bs, v, k, w, c, zs), +a: S.Link.is(bs, two, 82, x), +p: V.Holds(1n, 82, y, RS(two), 0, bs), +q: V.Holds(1n, 82, y, RS(two), 0, c)) -> S.Link.is(zs, two, 82, x):
+  %Ne.same.two(Me.Read(bs, 0, U32.add(Gr.U(Sl.Slice.links(two)), 82)), y, x, Bs.link.back(two, 82, y, bs, p), a) : S.Link.is(zs, two, 82, _)
+  link.fin(two, False{}, r, vs, bs, v, k, w, c, zs, 82n, y, {==}, {==}, h, q)
+
+# the word 82 is in a list, but only read
+def link.width(r: En.Old, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +x: U32, +h: En.Whole(two, False{}, r, vs, bs, v, k, w, c, zs), +a: S.Link.is(bs, two, 82, x), y: V.All(En.Old.cells(False{}, r), RS(two), 0, bs), g: V.All(En.New.cells(False{}, r), RS(two), 0, c)) -> S.Link.is(zs, two, 82, x):
+  match r h y g:
+    case En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w1, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p} +h +y +g:
+      width.of(two, vs, bs, v, k, w, c, zs, x, En.Old{sp, lo, rd, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w1, wk, fl, ep, old, o0, o1, o2, o3, o4, p}, Rt.Rec(w1, 9n), h, a, V.find(En.Old.cells(False{}, En.Old{sp, lo, rd, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w1, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 82, A.Num{Rt.Rec(w1, 9n)}, RS(two), 0, bs, y, {==}), V.find(En.New.cells(False{}, En.Old{sp, lo, rd, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w1, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 1n, 82, A.Num{Rt.Rec(w1, 9n)}, RS(two), 0, c, g, {==}))
+
+def stands.old(+two: Nat, +b: Bool, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, h: En.Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> V.All(En.Old.cells(b, r), RS(two), 0, bs):
+  match h:
+    case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+al, _}}}}}}, _}:
+      al
+
+def whole.new(+two: Nat, +b: Bool, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, h: En.Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> V.All(En.New.cells(b, r), RS(two), 0, c):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{+new, _}}}}:
+      new
+
+def Width(+cs: Mm.Buffers, +two: Nat, +q: U32, +w0: Nat) -> Data:
+  Gc.Alt(Gc.And({U32.is_eq(0, G.Mode.many()) == False{} : Bool}, Hp.Ex(U32, x => Gc.And(S.Link.is(cs, two, q, x), Gc.Le(U32.to_nat(x), w0)))), S.Link.is(cs, two, q, Gr.U(w0)))
+
+def width.true(+two: Nat, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +w0: Nat, +h: En.Whole(two, True{}, r, vs, bs, v, k, w, c, zs), f: Width(bs, two, 83, w0)) -> Width(zs, two, 83, w0):
+  match f:
+    case Inl{Tuple{+n, Tuple{+x, Tuple{+a, +l}}}}:
+      Inl{(n, (x, (link.old(two, True{}, r, vs, bs, v, k, w, c, zs, 83n, x, {==}, free(True{}, r, 83n, {==}, {==}), {==}, h, a), l)))}
+    case Inr{+a}:
+      Inr{link.old(two, True{}, r, vs, bs, v, k, w, c, zs, 83n, Gr.U(w0), {==}, free(True{}, r, 83n, {==}, {==}), {==}, h, a)}
+
+def width.false(+two: Nat, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +w0: Nat, +h: En.Whole(two, False{}, r, vs, bs, v, k, w, c, zs), f: Width(bs, two, 82, w0)) -> Width(zs, two, 82, w0):
+  match f:
+    case Inl{Tuple{+n, Tuple{+x, Tuple{+a, +l}}}}:
+      Inl{(n, (x, (link.width(r, two, vs, bs, v, k, w, c, zs, x, h, a, stands.old(two, False{}, r, vs, bs, v, k, w, c, zs, h), whole.new(two, False{}, r, vs, bs, v, k, w, c, zs, h)), l)))}
+    case Inr{+a}:
+      Inr{link.width(r, two, vs, bs, v, k, w, c, zs, Gr.U(w0), h, a, stands.old(two, False{}, r, vs, bs, v, k, w, c, zs, h), whole.new(two, False{}, r, vs, bs, v, k, w, c, zs, h))}
+
+# THE OTHER BANK STAYS: the words of the last dispatch
+def firsts.old(b: Bool, +two: Nat, +r: En.Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +e: U32, +w0: Nat, +h: En.Whole(two, b, r, vs, bs, v, k, w, c, zs), f: N.Firsts(bs, two, Me.Bit(b), e, w0, 0, 0, 0, 0)) -> N.Firsts(zs, two, Me.Bit(b), e, w0, 0, 0, 0, 0):
+  match b f:
+    case True{} Tuple{+f1, Tuple{+f2, +f3}}:
+      (link.old(two, True{}, r, vs, bs, v, k, w, c, zs, 51n, e, {==}, free(True{}, r, 51n, {==}, {==}), {==}, h, f1), (width.true(two, r, vs, bs, v, k, w, c, zs, w0, h, f2), link.old(two, True{}, r, vs, bs, v, k, w, c, zs, 53n, N.Pieces.word(0, 0, 0, 0), {==}, free(True{}, r, 53n, {==}, {==}), {==}, h, f3)))
+    case False{} Tuple{+f1, Tuple{+f2, +f3}}:
+      (link.old(two, False{}, r, vs, bs, v, k, w, c, zs, 50n, e, {==}, free(False{}, r, 50n, {==}, {==}), {==}, h, f1), (width.false(two, r, vs, bs, v, k, w, c, zs, w0, h, f2), link.old(two, False{}, r, vs, bs, v, k, w, c, zs, 52n, N.Pieces.word(0, 0, 0, 0), {==}, free(False{}, r, 52n, {==}, {==}), {==}, h, f3)))
