@@ -98,9 +98,9 @@ def Else(+m: Mm.Buffers, +m2: Mm.Buffers, +fp: U32, +rel: U32, +lo: Nat, +hi: Na
   @+b: U32 -> @+o: U32 -> @out: Either<&2, &2, {U32.is_eq(b, 1) == False{} : Bool}, K.P2(Sp.Off(o, lo, hi), Sp.Off(o, base, end))> -> @ctl: {Bool.and(U32.is_eq(b, 0), Among(Writes(fp, rel), o)) == False{} : Bool} ->
     {Me.Read(m2, b, o) == Me.Read(m, b, o) : Maybe<&2, U32>}
 
-# a turn does something: a step, or some of the words that are still to copy; or the scan is over
-def Works(+d: Nat, +s: Kept, +s2: Kept) -> Data:
-  Either<&2, &2, Li.Le(1n, d), Either<&2, &2, Li.Le(1n+Kept.left(s2), Kept.left(s)), {S.Pass.more(Kept.pass(s)) == False{} : Bool}>>
+# a turn does something: a step, or some of the words that are still to copy; or the scan is over, and the function goes on
+def Works(+ws: List<&2, U32>, +pc: U32, +d: Nat, +s: Kept, +s2: Kept) -> Data:
+  Either<&2, &2, K.P2(Li.Le(1n, d), {S.Pass.more(Kept.pass(s)) == True{} : Bool}), Either<&2, &2, Li.Le(1n+Kept.left(s2), Kept.left(s)), K.P2({S.Pass.more(Kept.pass(s)) == False{} : Bool}, B.V(ws, Ma.Next(), U32.add(pc, 4)))>>
 
 # the next instruction: this one again, or the first one of the function, when it has nothing to do any more
 def Goes(+ws: List<&2, U32>, +pc: U32, +s2: Kept) -> Data:
@@ -109,7 +109,7 @@ def Goes(+ws: List<&2, U32>, +pc: U32, +s2: Kept) -> Data:
 # where a turn ends: d steps on
 def Ends(+n: Re.Nums, +q: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +fp: U32, +rel: U32, +pc: U32, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +s: Kept, +ws: List<&2, U32>, +m2: Mm.Buffers, +d: Nat, +s2: Kept) -> Type:
   B.Both({R.Run(Gr.Scan.bulk(), 0, 0, vs, m) == Some{Me.St{ws, m2}} : R.End()}, B.Both({S.Pass.steps(d, Kept.pass(s), lo, hi) == Kept.pass(s2) : S.Pass},
-    B.Both(K.P2(K.P2(Sp.Good(n, q, Kept.words(s2), m2), Control(m2, fp, rel, lo, hi, s2)), K.P2(K.P2(Rest(lo, hi, base, s2), Sp.Inv(Kept.pass(s2), base, end)), K.P2(Goes(ws, pc, s2), K.P2(Works(d, s, s2), {B.Scan.rest(ws) == B.Scan.rest(vs) : List<&2, U32>})))),
+    B.Both(K.P2(K.P2(Sp.Good(n, q, Kept.words(s2), m2), Control(m2, fp, rel, lo, hi, s2)), K.P2(K.P2(Rest(lo, hi, base, s2), Sp.Inv(Kept.pass(s2), base, end)), K.P2(Goes(ws, pc, s2), K.P2(Works(ws, pc, d, s, s2), {B.Scan.rest(ws) == B.Scan.rest(vs) : List<&2, U32>})))),
       Else(m, m2, fp, rel, lo, hi, base, end))))
 
 # base: the first word that the scan looks at. In the first turn of a scan the slice has to say 0 for Follow and for Many
