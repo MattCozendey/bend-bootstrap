@@ -255,7 +255,7 @@ def apply.end(+t: Bool, -p: Fs.Prog, +x: R.Cx, +n: Nat, -r: Nat, +fs: List<&2, F
   +at: {R.Cx.at(x, n) == Cd.Step.next{Runs.at(Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, y, z, kf)} : Cd.Step}, below: N.Below(R.Cx.env(x), False{}, fs, kf)) ->
   N.Runs(p, x, n, r, Fl.State{Fl.Code.apply{t, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, fs}):
   Rk.end(p, x, n, r, Fl.State{Fl.Code.apply{t, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, fs}, (y, (z, (kf, ((da, K.and.l(Ks.Val.is_term(y), Bool.and(D.Val.fits(1n, z), True{}), f)), (db,
-    (long.terms(z, K.and.l(D.Val.fits(1n, z), True{}, K.and.r(Ks.Val.is_term(y), Bool.and(D.Val.fits(1n, z), True{}), f))), (below, (two.gets(x, n, Runs.at(Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, y, z, kf), y, z, kf, at, {==}), Rk.had.now(x, Cd.Step.apply(R.Cx.defs(x), t, y, z, kf), n, Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, Cd.Val.con{z, Cd.Val.con{y, Cd.Val.nil{}}}, kf, at))))))))))
+    (long.terms(z, K.and.l(D.Val.fits(1n, z), True{}, K.and.r(Ks.Val.is_term(y), Bool.and(D.Val.fits(1n, z), True{}), f))), (below, (two.gets(x, n, Runs.at(Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, y, z, kf), y, z, kf, at, {==}), Rk.made.now(x, n, Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, Cd.Val.con{z, Cd.Val.con{y, Cd.Val.nil{}}}, kf, at))))))))))
 
 # the frame that holds a function, and waits for its argument
 def app.end(-p: Fs.Prog, +x: R.Cx, +n: Nat, -r: Nat, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +a: Fl.Val, +b: Fl.Val, +y: Cd.Val, +z: Cd.Val, da: R.Is(D.Val.den(R.Cx.env(x), a), y), db: R.Is(D.Val.den(R.Cx.env(x), b), z), ty: R.True(Ks.Val.is_term(y)), tz: R.True(Ks.Val.is_term(z)),

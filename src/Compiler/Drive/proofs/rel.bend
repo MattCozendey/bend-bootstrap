@@ -768,7 +768,7 @@ def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
         Goes(x, Cd.Step.app(Cx.defs(x), d, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))), Had(x, Cd.Step.app(Cx.defs(x), d, u, v, gs), gs))>>
     case Dr.End.min{a, b}:
       Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => P4(Atom.term(Cx.env(x), env, a, u), Atom.term(Cx.env(x), env, b, v),
-        Goes(x, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))), Had(x, Cd.Step.min(u, v, gs), gs))>>
+        Goes(x, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))), Made(x, gs))>>
     case Dr.End.call{k, as}:
       Sigma<&2, &2, Fl.Val, vs => Sigma<&2, &2, Cd.Def, d =>
         P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Cd.Def.find(Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>}, Calls(Call.tpl(d, Cx.env(x), k), x, vs, gs))>>
