@@ -1,3 +1,25 @@
+NOW: THE PREMISES OF THE COORDINATOR'S LAW (12-31). The older text below is finished work.
+  Task: Facts and Begins of src/Targets/Pair/proofs/top_facts.bend and top_law.bend, for one F of a pair of two right roles. spirv joins them to Coordinator.is_exact.
+  F(c) of top_pair.bend: for each n, State(n, c, rs, x) (the pair is known for n steps: St.Known of link/pair_step.bend, 1n+n for a role that runs) and Homed(x) (only the user is outside).
+  F has one use and Facts gives many things. So each conclusion is a test (top_test.bend, top_two.bend), and top_pair.cut uses F against the test when it fails, else keeps it.
+  STATE
+    Facts (1)     proven, nothing open     top_state.bend one; for F of top_pair.bend: one.if
+    Facts (2)     proven from ONE stub     top_pair.bend facts. The stub: Sight.law of top_moves_on.bend (Marks and Looks of main are right in a main pair that is not full).
+                  packet2 puts it into Good of link/pair_step.bend as Eyes(Env.main(e), l). Then: read it out of the Stage in top_moves_on.needs.at, and ~si goes away everywhere.
+    Begins        proven, nothing open     top_begins.bend begins; top_carry.bend carries Role.goes from the machine of the role to I.X
+  FILES
+    top_take      St.take, when the pulse says nothing          top_next    F after the next row
+    top_start     the rows that start, the steps, the bodies    top_there   There.law (the bodies of a row that starts are there)      top_once   Once.law
+    top_moves_on  main goes on after the message                link/pair_goes   the same, of the link alone                          top_home   Homed in each state
+    link/there*.bend are written from tally.bend, tally_row.bend and sizes_row.bend: the same proof for "the body is there with its size".
+  JUDGE
+    bash handover/tools/ask2.sh Targets/Pair/proofs/top_begins      a file without a stub
+    bash handover/tools/parts.sh handover/facts/use_pair.bend       with the stub: exactly Sight.law.stub must be refused (36262 found, 1 refused)
+  TRAPS
+    A proof cannot be the value of a ~ parameter: "a term with no known type", "no term was found for the type of ...". Import the proof.
+    Two defs that match on a variable are not convertible. When a def matches a list and a Maybe, split both in each case, also for Nil.
+    A premise whose type names a later parameter gives "an unknown name".
+
 Track rolecall: what a helper gets when it reads a row of a block that is a CALL (a frame with holes, the word of an offer). Part of P5, that is Role.is_right for main and helper.
 
 WHERE THINGS ARE
