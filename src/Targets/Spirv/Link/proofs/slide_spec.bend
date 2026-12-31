@@ -12,6 +12,7 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
+import ../../../../Compiler/Runtime/proofs/lane_slide.bend as Ls
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/writes.bend as W
@@ -20,21 +21,13 @@ import ../../Code/impl.bend as Cd
 import ./rel.bend as Re
 import ./state.bend as St
 
-# the word w, when the words from to on and before top go down by x
-def Down.word(+x: Nat, +to: Nat, +top: Nat, w: Nt.Wd) -> Nt.Wd:
-  match w:
-    case Nt.Wd.ptr{t, d, +a, o}:
-      Nt.Wd.ptr{t, d, Bool.pick(Nat, Nat.is_lt(a, to), a, Bool.pick(Nat, Nat.is_lt(a, top), Nat.sub(a, x), a)), o}
-    case w0:
-      w0
-
 # ws after n rounds: the words from i on go to j
 def Down(n: Nat, +x: Nat, +to: Nat, +top: Nat, +ws: List<&2, Nt.Wd>, +i: Nat, +j: Nat) -> List<&2, Nt.Wd>:
   match n:
     case 0n:
       ws
     case 1n+p:
-      Down(p, x, to, top, Nt.Wds.set(ws, j, Down.word(x, to, top, Nt.Mem.get(ws, i))), 1n+i, 1n+j)
+      Down(p, x, to, top, Nt.Wds.set(ws, j, Ls.Shift.word(x, to, top, Nt.Mem.get(ws, i))), 1n+i, 1n+j)
 
 # the code finds out for each of the n words from i on whether it is a pointer: none of them stops the machine
 def Asks(n: Nat, +ws: List<&2, Nt.Wd>, +i: Nat) -> Data:

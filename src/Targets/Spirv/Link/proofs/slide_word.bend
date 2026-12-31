@@ -14,11 +14,11 @@ import ../../Machine/proofs/bulk_spec.bend as B
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Code/impl.bend as Cd
 import ../../Machine/impl.bend as Ma
+import ../../../../Compiler/Runtime/proofs/lane_slide.bend as Ls
 import ./rel.bend as Re
 import ./tests.bend as Te
 import ./refs.bend as Rf
 import ./cells.bend as Ce
-import ./slide_spec.bend as Ss
 
 def Fit(+a: Nat) -> Data:
   {N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}
@@ -146,7 +146,7 @@ def ptr.three(z1: Bool, z2: Bool, +n: Re.Nums, +t: Nt.Cell, +d: Bool, +a: Nat, +
 
 def ptr.moved(+n: Re.Nums, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +lo: U32, +hi: U32, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +hw: Re.Whole(n, Nt.Wd.ptr{t, d, a, o}, lo, hi), +fl: {U32.is_ne(U32.and(hi, 32), 0) == True{} : Bool},
   +ji: Li.Le(j, i), +most: Li.Le(Nat.sub(i, j), to), +ft: Fit(to), +fp: Fit(top)) ->
-  Halves(n, Ss.Down.word(Nat.sub(i, j), to, top, Nt.Wd.ptr{t, d, a, o}), B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j))):
+  Halves(n, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Wd.ptr{t, d, a, o}), B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j))):
   +fa = ptr.fit(n, t, d, a, o, lo, hi, hw)
   +el = ptr.lo(n, t, d, a, o, lo, hi, hw)
   +w2 = {Nt.Wd.ptr{t, d, Bool.pick(Nat, Nat.is_lt(a, to), a, Bool.pick(Nat, Nat.is_lt(a, top), Nat.sub(a, Nat.sub(i, j)), a)), o} : Nt.Wd}
@@ -167,7 +167,7 @@ def stay(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +to: U32, +top: U32, +x: U3
 
 def moved(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +hw: Re.Whole(n, w, lo, hi), +fl: {U32.is_ne(U32.and(hi, 32), 0) == Te.Wd.is_ptr(w) : Bool},
   +ji: Li.Le(j, i), +most: Li.Le(Nat.sub(i, j), to), +ft: Fit(to), +fp: Fit(top)) ->
-  Halves(n, Ss.Down.word(Nat.sub(i, j), to, top, w), B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j))):
+  Halves(n, Ls.Shift.word(Nat.sub(i, j), to, top, w), B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j))):
   match w:
     case Nt.Wd.ptr{+t, +d, +a, +o}:
       ptr.moved(n, t, d, a, o, lo, hi, i, j, to, top, hw, fl, ji, most, ft, fp)
@@ -220,5 +220,5 @@ def flag(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +b: Bool, hw: Re.Is(n, w, l
 
 def moved.is(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +b: Bool, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +hw: Re.Is(n, w, lo, hi), +run: {Nt.Test.run(Nt.Test.ptr{}, w, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>},
   +ji: Li.Le(j, i), +most: Li.Le(Nat.sub(i, j), to), +ft: Fit(to), +fp: Fit(top)) ->
-  Halves(n, Ss.Down.word(Nat.sub(i, j), to, top, w), B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j))):
+  Halves(n, Ls.Shift.word(Nat.sub(i, j), to, top, w), B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j))):
   moved(n, w, lo, hi, i, j, to, top, Te.is.to.whole(n, w, lo, hi, Nt.Test.ptr{}, Nt.Wd.none{}, b, hw, run), flag(n, w, lo, hi, b, hw, run), ji, most, ft, fp)

@@ -7,23 +7,29 @@ TASKS, in this order:
  Statement first for each, pushed, a few lines to me and to stop. If hoist or Bulk is wrong for some program, that is the most important report; do not change the code of the lanes yourself, tell stop.
  The lanes are not used by the product yet; no law of today changes.
 
-STATE OF THE TRACK lanesproof, 2026-12-31, after the merge of 075736dd (newer than the task list above)
+STATE OF THE TRACK lanesproof, 2026-12-31, after the merge of lanesheap f1dcdf5d (newer than the task list above)
 
-WHOLE BOOK: 111,609 of 111,609 at cb86ba5 (before the merge, without bulk_slide.bend). That of baecf2c (merged, with bulk_slide.bend) was started; its result is not in this file.
+WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). The state after the merge of f1dcdf5d: running, its result is not in this file.
 
-1. Blocks.hoist, F1 (Build/proofs)
+1. Blocks.hoist, F1 (Build/proofs). CLOSED: no premise is left.
  hoist_spec.bend   the statement: Turns.follow (runs) and Blocks.stay (a block that is not touched). Premise: Prog.is_framed.
- hoist_table, hoist_stay, hoist_find, hoist_enter, hoist_step, hoist_act, hoist_push, hoist_run   the proof, in this order. PROVEN.
+ hoist_table, hoist_stay, hoist_find, hoist_enter, hoist_step, hoist_act, hoist_push, hoist_run   the proof, in this order.
  hoist_words.bend  a well formed program that holds 9 words before hoisting and 18 after. The supervisor: nothing on memory in F1, stop chooses the way back.
- framed_spec.bend  Books.are_framed: the premise for the program of each book. NOT PROVEN. Computed for about 19,900 homes of 14 programs: none is bad.
-   Parts: names of the own home; numbers of values; levels of the first push. Proposed to stop: take a frame only when its levels are less than n; then the third part goes.
-   Way: H.Code.is_framed through Sl.Home.joined and Home.recode; then Flat (Flat.push, Block.pap); then Drive (Push.codes.at, End.box) as in Compiler/Drive/proofs/prog_run.bend; then the start.
-2. Bulk, C4 (Machine/proofs)
- bulk_spec.bend    the steps of Rt.slide and Rt.scan on the cells, and the statements Slide.turn and Scan.turn.
- bulk_slide.bend   Slide.turn. PROVEN. Its first half (variables, runs) serves Scan.turn too.
- OPEN: Scan.turn. And that the steps are what the code of the two functions does (Compiler/Runtime/lanes.bend: Slide.code; impl.bend: Fun.scan, Fun.follow, Fun.move, Fun.copy).
+ framed_spec.bend, framed_join, framed_recode, framed_better, framed_book   the premise for the program of each book.
+ The code: Hoists.all and Hoists.of take a frame only when each level in its first push is less than n (agreed with the supervisor). 14 programs have the same bytes; count: 1,356,205,018 -> 1,356,205,470 instructions of the compiler, deep: equal.
+ Compiler/Drive/proofs/act_push.bend: one lemma for each function of Drive that gives an act.
+2. Bulk, C4
+ Machine/proofs/bulk_spec.bend    the steps of Rt.slide and Rt.scan on the cells, and the statements Slide.turn and Scan.turn.
+ Machine/proofs/bulk_slide.bend   Slide.turn. PROVEN. Its first half (variables, runs) serves Scan.turn too.
+ Link/proofs/slide_spec.bend      Slide.means: the steps on the halves of the cells are the rounds of the code on the words. PROVEN: slide_word, slide_cells, slide_means.
+ Link/proofs/slide_code.bend      turn: one turn of the shader is min(8, c) rounds of Slide.code (Slide.turn, Slide.means and slide.step of lane_slide.bend). asks.heap: in a right heap no word stops the code. PROVEN.
+ Link/proofs/slide_real.bend      a state that meets the premises.
+ OPEN: the same for Scan (the steps of bulk_spec.bend against Fun.scan, Fun.follow, Fun.move, Fun.copy), and Scan.turn.
 3. Found by reading Clean: register 17 (word 34) stays too low when a request for pages of lane 0's lent work is dropped before its answer. Told to stop and to the supervisor. Not run.
-4. After F1 and C4: M4, then B2 (the supervisor).
+4. After Scan: M4 (the writer from the end on gives the same bytes), then B2 (the supervisor).
+
+FILES OF OTHER TRACKS THAT THIS ONE CHANGED, for the review at the end (no law changed):
+ Compiler/Drive/proofs/prog_run, prog_land, prog_opt, prog_part, prog_whole; Compiler/Flat/proofs/whole_plain; Targets/Spirv/Build/group.bend (Atom.is_early, Atoms.are_early, Hoists.all, Hoists.of); src/main.bend (imports).
 
 HOW TO CHECK FAST: from the root, `bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/hoist_run` (3 s). It takes only the defs that the file reaches, with the proofs of laws.
  tools/check.ts cannot judge hoist_run.bend by itself: "no term was found for the type of .. main.fine~memory". The whole book has to.

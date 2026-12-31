@@ -17,6 +17,7 @@ import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/tail.bend as T
 import ../../Machine/proofs/writes.bend as W
 import ../../Code/impl.bend as Cd
+import ../../../../Compiler/Runtime/proofs/lane_slide.bend as Ls
 import ./rel.bend as Re
 import ./state.bend as St
 import ./refs.bend as Rf
@@ -40,7 +41,7 @@ def fit.in(+a: Nat, +q: Nat, +fq: Pages(q), h: Li.Le(a, Q.times2(13n, q))) -> Sw
 # the step reads the halves of the word i, and writes those of the word after the round to j
 def One(+n: Re.Nums, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i: Nat, +j: Nat, +to: Nat, +top: Nat) -> Type:
   Sigma<&1, &1, Mm.Buffers, +m2 => B.Both({B.Slide.step(B.Slide{m, Cd.Low8(i), Cd.Low8(j)}, Cd.Low8(to), Cd.Low8(top)) == Some{B.Slide{m2, Cd.Low8(1n+i), Cd.Low8(1n+j)}} : Maybe<&2, B.Slide>},
-    B.Both(K.P2(Ss.Cells(n, Nt.Wds.set(ws, j, Ss.Down.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))), m2), Sized(m2, q)), Ss.Else(m, m2, j, 1n)))>
+    B.Both(K.P2(Ss.Cells(n, Nt.Wds.set(ws, j, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))), m2), Sized(m2, q)), Ss.Else(m, m2, j, 1n)))>
 
 def cell.get(+m: Mm.Buffers, +i: Nat, +lo: U32, +hi: U32, +f: Sw.Fit(i), h: W.Holds(m, 1, St.At(i), lo, hi)) -> {B.Cell.get(m, Cd.Low8(i)) == Some{B.Two{lo, hi}} : Maybe<&2, B.Two>}:
   (a, b) = h
@@ -68,9 +69,9 @@ def step.eq(+m: Mm.Buffers, +m2: Mm.Buffers, +i: Nat, +j: Nat, +to: U32, +top: U
 
 def one.put(+n: Re.Nums, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +lo: U32, +hi: U32, +l: U32, +h: U32, +cells: Ss.Cells(n, ws, m), +sz: Sized(m, q), +fq: Pages(q), +hl: {N.fits(Nms.n31(), Nv.Wds.length(ws)) == True{} : Bool},
   +lj: Li.Le(1n+j, Q.times2(13n, q)), +g: {B.Cell.get(m, Cd.Low8(i)) == Some{B.Two{lo, hi}} : Maybe<&2, B.Two>},
-  +e: {B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j)) == B.Two{l, h} : B.Two}, +hw: Re.Whole(n, Ss.Down.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i)), l, h), c: W.Can.two(m, 1, St.At(j), l, h)) -> One(n, q, ws, m, i, j, to, top):
+  +e: {B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j)) == B.Two{l, h} : B.Two}, +hw: Re.Whole(n, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i)), l, h), c: W.Can.two(m, 1, St.At(j), l, h)) -> One(n, q, ws, m, i, j, to, top):
   (+m2, +p) = c
-  +v = Ss.Down.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))
+  +v = Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))
   +jl = K.le.trans(j, 1n+j, Q.times2(13n, q), K.le.succ(j, j, K.le.refl(j)), lj)
   +f29 = N.fits.le(Nms.n29(), j, Q.times2(13n, q), jl, Dou.fits.times2(13n, Nms.n16(), q, fq))
   +sz2 = {Equal.trans(Maybe<&2, U32>, W.Size(m2, 1), W.Size(m, 1), Some{U32.mul(U32.from_nat(q), 16384)}, W.puts.size(m, 1, St.At(j), l, h, m2, 1, p), sz) : Sized(m2, q)}
@@ -83,7 +84,7 @@ def one.put(+n: Re.Nums, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i: Nat, +j: Nat
 
 def one.two(+n: Re.Nums, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +lo: U32, +hi: U32, t: B.Two, +cells: Ss.Cells(n, ws, m), +sz: Sized(m, q), +fq: Pages(q), +hl: {N.fits(Nms.n31(), Nv.Wds.length(ws)) == True{} : Bool},
   +lj: Li.Le(1n+j, Q.times2(13n, q)), +g: {B.Cell.get(m, Cd.Low8(i)) == Some{B.Two{lo, hi}} : Maybe<&2, B.Two>},
-  e: {B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j)) == t : B.Two}, hw: Sw.Halves(n, Ss.Down.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i)), t)) -> One(n, q, ws, m, i, j, to, top):
+  e: {B.Slide.moved(B.Two{lo, hi}, Cd.Low8(to), Cd.Low8(top), Cd.Low8(i), Cd.Low8(j)) == t : B.Two}, hw: Sw.Halves(n, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i)), t)) -> One(n, q, ws, m, i, j, to, top):
   match t:
     case B.Two{+l, +h}:
       one.put(n, q, ws, m, i, j, to, top, lo, hi, l, h, cells, sz, fq, hl, lj, g, e, hw, Rf.buf.can(m, 1, q, j, l, h, sz, fq, lj))
@@ -150,7 +151,7 @@ def more(+p: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +i: Nat, +j: Nat, +to: Nat, +
 
 def join(+n: Re.Nums, +p: Nat, +d: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +m1: Mm.Buffers, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +fi: Sw.Fit(i), +fp: Sw.Fit(top), +lt: Li.Le(1n+i, top),
   +e: {B.Slide.step(B.Slide{m, Cd.Low8(i), Cd.Low8(j)}, Cd.Low8(to), Cd.Low8(top)) == Some{B.Slide{m1, Cd.Low8(1n+i), Cd.Low8(1n+j)}} : Maybe<&2, B.Slide>}, f: Ss.Else(m, m1, j, 1n),
-  h: End(n, p, d, Nt.Wds.set(ws, j, Ss.Down.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))), m1, 1n+i, 1n+j, to, top)) -> End(n, 1n+p, 1n+d, ws, m, i, j, to, top):
+  h: End(n, p, d, Nt.Wds.set(ws, j, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))), m1, 1n+i, 1n+j, to, top)) -> End(n, 1n+p, 1n+d, ws, m, i, j, to, top):
   (+m2, h1) = h
   (+g, h2) = h1
   (cells, els) = h2
@@ -160,7 +161,7 @@ def join(+n: Re.Nums, +p: Nat, +d: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +m1: Mm.Bu
   (m2, (more(p, m, m1, i, j, to, top, B.Slide{m2, Cd.Low8(1n+Nat.add(d, i)), Cd.Low8(1n+Nat.add(d, j))}, fi, fp, lt, e, g2), (cells, Sc.else.more(m, m1, m2, j, d, f, els))))
 
 def go(+n: Re.Nums, +p: Nat, +d: Nat, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +fi: Sw.Fit(i), +fp: Sw.Fit(top), +lt: Li.Le(1n+i, top), o: One(n, q, ws, m, i, j, to, top),
-  rest: @+m1: Mm.Buffers -> @+c: Ss.Cells(n, Nt.Wds.set(ws, j, Ss.Down.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))), m1) -> @+z: Sized(m1, q) -> End(n, p, d, Nt.Wds.set(ws, j, Ss.Down.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))), m1, 1n+i, 1n+j, to, top)) ->
+  rest: @+m1: Mm.Buffers -> @+c: Ss.Cells(n, Nt.Wds.set(ws, j, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))), m1) -> @+z: Sized(m1, q) -> End(n, p, d, Nt.Wds.set(ws, j, Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))), m1, 1n+i, 1n+j, to, top)) ->
   End(n, 1n+p, 1n+d, ws, m, i, j, to, top):
   (+m1, o1) = o
   (+e, o2) = o1
@@ -183,7 +184,7 @@ def steps(k: Nat, c: Nat, +n: Re.Nums, +q: Nat, +ws: Sc.Ws(), +m: Mm.Buffers, +i
       +a2 = K.p2.snd(Sigma<&2, &2, Bool, b => {Nt.Test.run(Nt.Test.ptr{}, Nt.Mem.get(ws, i), Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}>, Ss.Asks(r, ws, 1n+i), asks)
       +lt2 = K.le.trans(1n+i, top, Q.times2(13n, q), lt, lq)
       +il = K.le.trans(i, 1n+i, Q.times2(13n, q), K.le.succ(i, i, K.le.refl(i)), lt2)
-      +v = Ss.Down.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))
+      +v = Ls.Shift.word(Nat.sub(i, j), to, top, Nt.Mem.get(ws, i))
       go(n, p, Nat.min(p, r), q, ws, m, i, j, to, top, fit.in(i, q, fq, il), fit.in(top, q, fq, lq), lt,
         one.of(n, q, ws, m, i, j, to, top, cells, sz, fq, lq, hl, lt, ji, most, low, a1, Ce.mem.get.has(ws, i, n, m, q, sz, fq, lt2, cells)),
         +m1 => +cells2 => +sz2 => steps(p, r, n, q, Nt.Wds.set(ws, j, v), m1, 1n+i, 1n+j, to, top, cells2, sz2, fq, lq, Ce.wds.set.fits31(ws, j, v, q, fq, K.le.trans(1n+j, 1n+i, Q.times2(13n, q), ji, lt2), hl),
