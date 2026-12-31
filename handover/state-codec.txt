@@ -11,7 +11,8 @@ A COLLECTION OF A ROLE (collect.bend; P = src/Targets/shared/roles/proofs)
 - Premises: Room (the slots end where the nursery starts, 32 <= the values, n + 1 + the slots <= 1,048,576); Ck.Spans (Reg.from is an address <= Reg.top <= the end; each collection gives it again); Heap with the steps k (Ti.Much).
   The value of slots() is nowhere in them. Only for Lim.none: the runtime's bound for Lim.most counts at most 40 roots.
 - ANY NUMBER OF STEPS: code_hole (a code with a hole), code_walk (any short code in it), code_fill (the codes of a collection are such) and collect_any.run, which has no P: it says how the run ends. code_hole, code_fill and collect_any
-  are of the track workroom. The exact lemmas stay below it. Not there yet: alloc.run for any number of steps, with Cs.Goal in place of Cs.Found; workroom writes it for both roles.
+  are of the track workroom. The exact lemmas stay below it. alloc_any.bend: the same for a row, for both roles: collect (the function that collects) and alloc (Rt.alloc, with Cs.Goal in place of Cs.Found).
+  Both functions end with a word, so gc_steps.later is enough there.
 - A MAIN: collect_mark (Mark.set), collect_bottom (the frame at the bottom, by its two words), collect_site.run (the whole function, over ss), collect_here (in the words of state.bend: collect over Free.at, Table.at and Floor.at; runs for
   Main.runs; cuts for Main.cuts; the premise Asks). collect_room and collect_laid: Room holds for the layouts of both targets.
 - What a row of Rt.alloc says of its place: Behind in collect_role.bend. What a collection says of the words: Rooms, Sure and Past in collect_keeps.bend.
