@@ -57,6 +57,12 @@ def OwnCtx.rel(c: OwnCtx) -> Me9.RelCtx:
 
 """
 over={
+ # the lemmas ask only for the layout of a program: not for its names, which are those of its places in the ordinary compiler only
+ ('sim_spec','Fix.fine'): text("""def Fix.fine(own9: Ow.Own, x: Me9.Fix) -> Data:
+  match x:
+    case Me9.Fix{+y, _, _, _, _}:
+      Gc.And(Gc.Layout.fine(y), Unit)
+"""),
  **{('sim_entry',a+b):ctx(a) for a in('rel.with','loads.each','locs.each') for b in('','.Goal','.nil','.con','.cons')},
  **{('sim_env',a+b):rel(a) for a in('rel.next','rel.more') for b in('.Goal','.cons','.base')}, ('sim_env','rel.next'):relrec, ('sim_env','rel.more'):relrec, ('sim_env','rel.size'):relrec,
  ('rt_list','nil.holds'): sub(('case Ss.Here{_, _, _, _, _}:\n      Inl{({==}, {==})}','case Ss.Here{+m, _, _, +new, +old}:\n      Inl{Ow.leaf.sees(own9, Nt.Wd.nil{}, m, new, old, Nt.Wd.nil{}, ({==}, {==}))}')),
@@ -71,7 +77,7 @@ over={
   match own9 live:
     case Ow.Own.all{} live0:
       Me9.live.after(y, q, max, r, p, a, oks, ans, new, old, live0, d)
-    case Ow.Own.lane{_, _, _, _, _} live0:
+    case Ow.Own.lane{_, _, _, _, _, _, _, _, _, _} live0:
       live0
 """),
  ('sim_flat','goes.of'): sub(('  +live: Ow.Live(','  +fl: Ah.Flats(m, max), +live: Ow.Live('),('only: As.Only(m, n)','+only: As.Only(m, n)'),('more: A.Dir.after(ds, xs)','+more: A.Dir.after(ds, xs)'),
@@ -169,4 +175,7 @@ def hand(f,n,t):
         j=close(t,t.index('(',m.start())); t=t[:m.start()]+'Ow.pages(g)'+t[j:]
     t=t.replace(END,TOP).replace('Gc.Regs.end(r1)',TOP).replace('Ah.Flats(','Ow.Flats(own9, ').replace('Ah.Flat0s','Ah.Flats')
     t=t.replace('Hp.Regs.is_small(y','Ow.small(own9, y')
+    t=t.replace('En.cap.of(','Ow.cap.of(')
+    r8='[Nt.Wd.adr{lim}, from, to, Nt.Wd.adr{top}, Nt.Wd.adr{full}, Nt.Wd.adr{end}, next]'
+    t=t.replace(r8,'List.append(&2, Nt.Wd, '+r8+', Ow.us(own9))')
     return t
