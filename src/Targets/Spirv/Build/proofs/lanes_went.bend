@@ -485,7 +485,7 @@ def Call.starts(+n: Lr.Nums, +d: Ss.Call, z: S.Cpu, +w: Mm.Buffers) -> Data:
 
 # the host gives no more memory
 def Refused(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(N.Break.puts(v, w, two), Gc.And({W.Size(w, 1) == W.Size(v, 1) : Maybe<&2, U32>}, {W.Size(w, 2) == W.Size(v, 2) : Maybe<&2, U32>}))
+  Gc.And(N.Break.puts(v, w, two), Gc.And({W.Size(w, 0) == W.Size(v, 0) : Maybe<&2, U32>}, Gc.And({W.Size(w, 1) == W.Size(v, 1) : Maybe<&2, U32>}, {W.Size(w, 2) == W.Size(v, 2) : Maybe<&2, U32>})))
 
 # As N.Steps, where the host gives no more memory. When it does, Room falls, and that counts more than the turns: so they may be others then
 def Turns.go(j: Nat, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers) -> Data:

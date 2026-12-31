@@ -75,5 +75,10 @@ THE NUMBER IS PROVEN (all in src/Targets/Spirv/Build/proofs, 0 refused): lanes_r
  The way: left.bend, left_beside.bend, left_offer.bend (Native: an offer costs less than its task has left), lanes_table, lanes_costs, lanes_fold (the jobs), lanes_forward, lanes_gone (one step), lanes_rank.
 WENT CHANGED, for its provers: S.All.once(b); a task that did a step has begun (S.Call.is_own is false), has at most 8 entries, and its open offers wait on its frames: lanes_opens.bend new gives this from S.Task.fine.
  Lost: an offer with the flag 3 in its record is free no more (found by packet). The way back is from the checkpoint, also at the value of the program (Again).
-OPEN  Went itself in Lane.law; the bound turns of one call, as a number of the program and the most pages.
- QUESTION to the state: S.Call.is_own is true for each call that gives Val.opq to a frame, also when a helper gives this real value to an inner frame of its own work. A program has this value (Code.ret{Atom.opq} of Naive/impl.bend for a type).
+THE NUMBER turns IS THERE: Build/proofs/lanes_turns.bend (1,698 found, 0 refused).
+ Most(two, n1, n2, n3): for buffers of memory, arrays and code with at most so many words. since: from Since with any bound, Since with Most.of(two, bs), another r. wide: a greater bound. most.le: greater buffers, a greater bound.
+ How: a way to the next call that sees one state two times has a shorter one; so it has at most as many turns as there are states. Two states are one when the variables, the sizes and the words are the same (picture.bend: no code sees more).
+ It needs only that there is a way at all. It says nothing of how long a call really is.
+S.Call.is_own is exact (lanes_own.bend), and Jump.said asks where the walk was. So a real value Val.opq is no hole any more.
+LEMMAS FOR Went: lanes_went_steps.bend: changed, gone, taken, stay (one task changes, the others stay), and quiet, forth: a step.
+OPEN  Went in Lane.law. One thing to see there: r falls with a turn only when the way that Since names begins with the turn that the lane does. Turned gives one state only; for Bulk and an answer of the host this is not shown.
