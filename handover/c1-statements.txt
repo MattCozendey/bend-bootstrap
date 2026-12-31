@@ -11,5 +11,5 @@ show        Flat.none(m) -> Ak.Pure(z) -> S.Holds(m, y, shown, z, w) -> S.Holds(
             Show.of(Lay{new, old}, shown) = the cells of new, those of old without the mark, then shown
 points      a word that holds a cell points to one of new, old or shown, or is the bottom frame
 inside      Space.fit(y, s) -> each cell of its new and old is in one of Space.spans(y, s)
-others      Cells.fine(y, c) -> two lanes l and h with memory -> m and k are the same outside of the spans of l -> Keeps for the lay of h and shown, from m to k
-            so what the lane h holds stays, whatever l writes
+others      a lane writes in places ls (Wrote, a list of writes: Data) that are apart from the spans of h, from shown and from the bottom frame, and shows more -> Keeps for the lay of h and shown
+others.lane the same from S.Cells.fine, for ls = the spans of l. File: lanes_apart.bend
