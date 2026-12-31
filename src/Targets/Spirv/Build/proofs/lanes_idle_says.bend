@@ -97,10 +97,6 @@ def status(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fi
   %Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, U32.add(Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0)), Some{x}, Sc.read.zero(v, bs, Gr.U(Nat.mul(l, Sl.Slice.size(two))), Sl.Slice.size(two), 0, x, f, vw, h)) : {Ls.Get.of(_) == x : U32}
   {==}
 
-# whether its piece is full counts only when it knows the epoch
-def Full(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32) -> Data:
-  Gc.Alt({U32.is_ne(e, Ls.Get(bs, two, l, 1n, 47)) == True{} : Bool}, Gc.Alt({Ls.Get(bs, two, l, 1n, 87) == 0 : U32}, {Ls.Get(bs, two, l, 1n, 87) == 1 : U32}))
-
 def ne.sym(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_ne(b, a) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_eq(b, a), False{}, Equal.trans(Bool, U32.is_eq(b, a), U32.is_eq(a, b), False{}, Or.eq.sym(b, a), No.lt.ne(a, b, h))) : {Bool.not(_) == True{} : Bool}
   {==}
@@ -115,18 +111,18 @@ def made(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits
       %Equal.sym(U32, Ls.Get(bs, two, l, 1n, 86), x, link(bs, two, l, v, f, vw, 86n, x, k)) : {U32.is_eq(_, U32.add(e, 1)) == False{} : Bool}
       made.of(x, e, le)
 
-def full.if(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +ee: {e == Ls.Get(bs, two, l, 1n, 47) : U32}, h: Full(bs, two, l, e)) -> Gc.Alt({Ls.Get(bs, two, l, 1n, 87) == 0 : U32}, {Ls.Get(bs, two, l, 1n, 87) == 1 : U32}):
+def full(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), h: N.Full.right(two, v)) -> Gc.Alt({Ls.Get(bs, two, l, 1n, 87) == 0 : U32}, {Ls.Get(bs, two, l, 1n, 87) == 1 : U32}):
   match h:
-    case Inl{ne}:
-      K.ft((Gc.Alt({Ls.Get(bs, two, l, 1n, 87) == 0 : U32}, {Ls.Get(bs, two, l, 1n, 87) == 1 : U32})), Equal.trans(Bool, True{}, U32.is_ne(e, Ls.Get(bs, two, l, 1n, 47)), False{}, Equal.sym(Bool, U32.is_ne(e, Ls.Get(bs, two, l, 1n, 47)), True{}, ne), (%ee : {Bool.not(U32.is_eq(e, _)) == False{} : Bool}; %Equal.sym(Bool, U32.is_eq(e, e), True{}, No.eq.same(e)) : {Bool.not(_) == False{} : Bool}; {==})))
-    case Inr{+x}:
-      x
+    case Inl{+k}:
+      Inl{link(bs, two, l, v, f, vw, 87n, 0, k)}
+    case Inr{+k}:
+      Inr{link(bs, two, l, v, f, vw, 87n, 1, k)}
 
-def rests.same(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +e: U32, +hy: {U32.is_eq(Ls.Get(bs, two, l, 0n, 0), 6) == False{} : Bool}, +hf: Full(bs, two, l, e), +k47: S.Link.is(v, two, 47, e), h: Ac.Rests(v, two, e)) -> Rd.Rests(bs, two, l, e):
+def rests.same(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +e: U32, +hy: {U32.is_eq(Ls.Get(bs, two, l, 0n, 0), 6) == False{} : Bool}, +k47: S.Link.is(v, two, 47, e), h: Ac.Rests(v, two, e)) -> Rd.Rests(bs, two, l, e):
   match h:
-    case Tuple{+k104, Tuple{Tuple{+k17, Tuple{+k44, +k45}}, +m}}:
+    case Tuple{+fr, Tuple{+k104, Tuple{Tuple{+k17, Tuple{+k44, +k45}}, +m}}}:
       +ee = {Equal.sym(U32, Ls.Get(bs, two, l, 1n, 47), e, link(bs, two, l, v, f, vw, 47n, e, k47)) : {e == Ls.Get(bs, two, l, 1n, 47) : U32}}
-      (hy, (made(bs, two, l, v, f, vw, e, m), Inr{(ee, (link(bs, two, l, v, f, vw, 45n, 0, k45), (link(bs, two, l, v, f, vw, 44n, 0, k44), (link(bs, two, l, v, f, vw, 17n, 0, k17), (link(bs, two, l, v, f, vw, 104n, 0, k104), full.if(bs, two, l, e, ee, hf))))))}))
+      (hy, (made(bs, two, l, v, f, vw, e, m), Inr{(ee, (link(bs, two, l, v, f, vw, 45n, 0, k45), (link(bs, two, l, v, f, vw, 44n, 0, k44), (link(bs, two, l, v, f, vw, 17n, 0, k17), (link(bs, two, l, v, f, vw, 104n, 0, k104), full(bs, two, l, v, f, vw, fr))))))}))
 
 def rests.old(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +e: U32, +hy: {U32.is_eq(Ls.Get(bs, two, l, 0n, 0), 6) == False{} : Bool}, +m: Ac.Made(v, two, e), h: Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>) -> Rd.Rests(bs, two, l, e):
   match h:
@@ -140,12 +136,12 @@ def right(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fit
       n
 
 # LEMMA. A lane without work, or with an older epoch
-def rests(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +e: U32, +hr: N.Status.right(v), +hf: Full(bs, two, l, e), h: Ac.Ages(v, two, e)) -> Rd.Rests(bs, two, l, e):
+def rests(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +e: U32, +hr: N.Status.right(v), h: Ac.Ages(v, two, e)) -> Rd.Rests(bs, two, l, e):
   match h:
     case Inl{Tuple{+old, +m}}:
       rests.old(bs, two, l, v, f, vw, e, right(bs, two, l, v, f, vw, hr), m, old)
     case Inr{Tuple{+k, +r}}:
-      rests.same(bs, two, l, v, f, vw, e, right(bs, two, l, v, f, vw, hr), hf, k, r)
+      rests.same(bs, two, l, v, f, vw, e, right(bs, two, l, v, f, vw, hr), k, r)
 
 def other.at(z: Bool, +r: U32, e: {Me.Bit(z) == r : U32}) -> {N.Other(r) == Me.Bit(Bool.not(z)) : U32}:
   match z e:

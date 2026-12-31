@@ -112,6 +112,13 @@ def find.old(b: Bool, +bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +br: U32, +f
     case False{}:
       {==}
 
+def find.full(b: Bool, +bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +br: U32, +fg: U32) -> {V.Find(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), 1n, 87) == Some{Ar.Num{fg}} : Maybe<&2, Ar.Val>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def some.word(+two: Nat, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two)))) -> {U32.is_lt(0, Gr.U(Sl.Slice.size(two))) == True{} : Bool}:
   Equal.trans(Bool, U32.is_lt(Gr.U(0n), Gr.U(Sl.Slice.size(two))), Nat.is_lt(0n, Sl.Slice.size(two)), True{}, Wi.lt.word(0n, Sl.Slice.size(two), {==}, f), {==})
 
@@ -122,9 +129,16 @@ def status(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U
       (Ls.Get(bs, two, l, 0n, 0), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(ds, 0, U32.add(Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0)), Some{Ls.Get(bs, two, l, 0n, 0)}, Sc.word.at(u, ds, Gr.U(Nat.mul(l, Sl.Slice.size(two))), Sl.Slice.size(two), 0, Ln.fits(two, sm), some.word(two, Ln.fits(two, sm)), w),
         K.p2.fst({Me.Read(ds, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0n, 0)) == Some{Ls.Get(bs, two, l, 0n, 0)} : Maybe<&2, U32>}, {Ar.Has(Ln.Areas(Ln.Halves(two)), 0n, 0) == True{} : Bool}, V.find(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), 0n, 0, Ar.Num{Ls.Get(bs, two, l, 0n, 0)}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, {==}))), hy))
 
+def full(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U32, +br: U32, +fg: U32, +u: Mm.Buffers, +sm: Sw.Small(two), +vw: S.View.of(ds, l, two, u), +al: V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), h: Gc.Alt({fg == 0 : U32}, {fg == 1 : U32})) -> N.Full.right(two, u):
+  match h:
+    case Inl{+g}:
+      Inl{(%g : S.Link.is(u, two, 87, _); own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 87n, fg, {==}, find.full(b, bs, two, l, e, br, fg)))}
+    case Inr{+g}:
+      Inr{(%g : S.Link.is(u, two, 87, _); own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 87n, fg, {==}, find.full(b, bs, two, l, e, br, fg)))}
+
 # it knows the epoch, and has nothing to do
-def rests(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U32, +br: U32, +fg: U32, +u: Mm.Buffers, +sm: Sw.Small(two), +vw: S.View.of(ds, l, two, u), +al: V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), +hm: S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e)))) -> Ac.Ages(u, two, e):
-  Inr{(own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 47n, e, {==}, {==}), (own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 104n, 0, {==}, {==}), ((own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 17n, 0, {==}, {==}), (own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 44n, 0, {==}, {==}), own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 45n, 0, {==}, {==}))), (Ls.Get(bs, two, l, 1n, 86), (own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 86n, Ls.Get(bs, two, l, 1n, 86), {==}, {==}), hm)))))}
+def rests(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U32, +br: U32, +fg: U32, +u: Mm.Buffers, +sm: Sw.Small(two), +vw: S.View.of(ds, l, two, u), +al: V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), +hm: S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))), +hg: Gc.Alt({fg == 0 : U32}, {fg == 1 : U32})) -> Ac.Ages(u, two, e):
+  Inr{(own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 47n, e, {==}, {==}), (full(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hg), (own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 104n, 0, {==}, {==}), ((own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 17n, 0, {==}, {==}), (own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 44n, 0, {==}, {==}), own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 45n, 0, {==}, {==}))), (Ls.Get(bs, two, l, 1n, 86), (own(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, 86n, Ls.Get(bs, two, l, 1n, 86), {==}, {==}), hm))))))}
 
 # All lanes
 # ---------
@@ -132,10 +146,10 @@ def rests(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U3
 def Lane(+bs: Mm.Buffers, +two: Nat, +e: U32, +q: Nat) -> Data:
   Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, q, two, v), N.Status.right(v)), Ac.Ages(v, two, e))>
 
-def lane.new(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U32, +br: U32, +fg: U32, +sm: Sw.Small(two), +al: V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), +hy: {U32.is_eq(Ls.Get(bs, two, l, 0n, 0), 6) == False{} : Bool}, +hm: S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))), h: Sigma<&2, &2, Mm.Buffers, u => S.View.of(ds, l, two, u)>) -> Lane(ds, two, e, l):
+def lane.new(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U32, +br: U32, +fg: U32, +sm: Sw.Small(two), +al: V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), +hy: {U32.is_eq(Ls.Get(bs, two, l, 0n, 0), 6) == False{} : Bool}, +hm: S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))), +hg: Gc.Alt({fg == 0 : U32}, {fg == 1 : U32}), h: Sigma<&2, &2, Mm.Buffers, u => S.View.of(ds, l, two, u)>) -> Lane(ds, two, e, l):
   match h:
     case Tuple{+u, +vw}:
-      (u, ((vw, status(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hy)), rests(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hm)))
+      (u, ((vw, status(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hy)), rests(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hm, hg)))
 
 def lane.old(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +q: Nat, +hq: Li.Le(1n+q, 64n), +ne: {Nat.is_eq(q, l) == False{} : Bool}, +s: Af.Slices.kept(64n, l, two, bs, ds), +st: Oc.Stay(bs, ds), h: Lane(bs, two, e, q)) -> Lane(ds, two, e, q):
   match h:
