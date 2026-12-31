@@ -6,20 +6,18 @@
 
 // imports
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { getArgs, getOutcome, REPO, run, runModule, SEED } from "../../../Shared/shared.ts";
+import { type End, getSpirvEnd, getSpirvHost } from "../../shared/tests/gates.ts";
 
 // types
 
 type Input = string | { readonly file: string; readonly bytes: Uint8Array };
-type RunResult = { readonly kind: "result"; readonly bytes: Uint8Array } | { readonly kind: "other"; readonly detail: string };
 
 // constants
 
 const PROGS_DIR = join(REPO, "src", "Compiler", "tests", "progs");
-const HOST_DIR = join(REPO, "src", "Targets", "Spirv", "Model", "host");
-const HOST_BIN = join(HOST_DIR, "target", "release", process.platform === "win32" ? "spvhost.exe" : "spvhost");
 const COMPILE_BEND = join(import.meta.dir, "compile.bend");
 
 const EVERY: Input = { file: "every", bytes: Uint8Array.from({ length: 256 }, (_, b) => b) };
@@ -49,7 +47,7 @@ const INPUTS: Readonly<Record<string, readonly Input[]>> = {
 
 // functions
 
-const getResultLabel = (result: RunResult): string =>
+const getResultLabel = (result: End): string =>
   result.kind === "result" ? `result(${result.bytes.length} bytes)` : result.detail;
 
 // side effects
@@ -59,14 +57,7 @@ const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
-const host = process.env.SPVHOST ?? HOST_BIN;
-if (!existsSync(host)) {
-  run({ cmd: ["cargo", "build", "--manifest-path", join(HOST_DIR, "Cargo.toml"), "--release", "--locked"] });
-}
-const extra = [
-  ...(process.env.SPV_ICD ? ["--icd", process.env.SPV_ICD] : []),
-  ...(process.env.SPV_DEVICE ? ["--device", process.env.SPV_DEVICE] : []),
-];
+const host = getSpirvHost();
 const spirvCompiler = at("spirv-compile.wasm");
 run({ cmd: [process.execPath, join(REPO, "tools", "compile.ts"), COMPILE_BEND, spirvCompiler] });
 
@@ -89,17 +80,9 @@ const failures = cases.flatMap(({ name, input, index }) => {
   const wasmOut = at(`${name}.${index}.wasm.out`);
   writeFileSync(inputFile, typeof input === "string" ? Buffer.from(input) : input.bytes);
   const wasmOutcome = getOutcome(at(`${name}.wasm`), inputFile, wasmOut);
-  const wasm: RunResult =
+  const wasm: End =
     wasmOutcome === "result" ? { kind: "result", bytes: readFileSync(wasmOut) } : { kind: "other", detail: wasmOutcome };
-  const proc = Bun.spawnSync([host, ...extra, at(`${name}.spirv`), inputFile], { stdout: "pipe", stderr: "pipe" });
-  const spirv: RunResult =
-    proc.exitCode === 0
-      ? { kind: "result", bytes: new Uint8Array(proc.stdout) }
-      : proc.exitCode === 5
-        ? { kind: "other", detail: "no_result" }
-        : proc.exitCode === 4
-          ? { kind: "other", detail: "out_of_memory" }
-          : { kind: "other", detail: `exit ${proc.exitCode}: ${proc.stderr.toString().trim()}` };
+  const spirv = getSpirvEnd([...host, at(`${name}.spirv`), inputFile]).end;
   const isSame =
     wasm.kind === "result" && spirv.kind === "result"
       ? Buffer.from(wasm.bytes).equals(Buffer.from(spirv.bytes))
