@@ -15,6 +15,8 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/num.bend as Nm
+import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -45,17 +47,21 @@ def Vars() -> Data:
 
 # the word i of control says how many pages the buffer b has: as many as before, or more, and no more than there are
 def Pages.near(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +b: U32) -> Data:
-  Hp.Ex(U32, x => Hp.Ex(U32, y => Hp.Ex(U32, n => Gc.And({Me.Read(v, 0, i) == Some{x} : Maybe<&2, U32>}, Gc.And({Me.Read(u, 0, i) == Some{y} : Maybe<&2, U32>}, Gc.And({W.Size(u, b) == Some{n} : Maybe<&2, U32>},
-    Gc.And(Gc.Le(U32.to_nat(x), U32.to_nat(y)), Gc.Alt({y == x : U32}, Gc.Le(U32.to_nat(y), U32.to_nat(U32.shrn(n, 14n)))))))))))
+  Gc.Alt({Me.Read(v, 0, i) == Me.Read(u, 0, i) : Maybe<&2, U32>}, Hp.Ex(U32, x => Hp.Ex(U32, y => Hp.Ex(U32, n => Gc.And(S.Control.is(v, i, x), Gc.And(S.Control.is(u, i, y), Gc.And({W.Size(u, b) == Some{n} : Maybe<&2, U32>},
+    Gc.And(Gc.Le(U32.to_nat(x), U32.to_nat(y)), Gc.Le(U32.to_nat(y), U32.to_nat(U32.shrn(n, 14n)))))))))))
+
+# the buffer b has all that it had
+def Grown(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
+  Gc.Alt({Mm.Buffers.at(v, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}, N.Longer(v, u, b))
 
 # From the end of a turn to the start of the next one, in the slice of the first lane: v at the end, u at the start. The same are the status, the registers, the frames, the program, the four words of the
 # collector in bulk, and all that the memory and the arrays had. The words 34 and 38 are the pages that both have. keep: a question of the program is open, or its answer is not read yet. Then the words of
 # the question or of the answer stay too, and the high half of the answer is 0: Owner.end of ../../Machine/group.bend writes these words else
 def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And({Me.Read(u, 0, 0) == Me.Read(v, 0, 0) : Maybe<&2, U32>}, Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), S.Control.is(u, 5, 0))),
+  Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), S.Control.is(u, 5, 0))),
     Gc.And(Gc.And(S.Words.both(18n, v, 0, 16n, u, 0, 16n), Gc.And(S.Words.both(3n, v, 0, 35n, u, 0, 35n), S.Words.both(Nat.sub(Sl.Slice.links(two), 39n), v, 0, 39n, u, 0, 39n))),
       Gc.And(Gc.And(Pages.near(v, u, 34, 1), Pages.near(v, u, 38, 2)), Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)),
-        Gc.And(N.Longer(v, u, 1), Gc.And(N.Longer(v, u, 2), {Mm.Buffers.at(u, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>})))))))
+        Gc.And(Grown(v, u, 1), Gc.And(Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
 
 # The first lane writes how many frames it watches into the memory at the start of each dispatch, once it has registers (Top of ../../Machine/group.bend): that is 0, and the word is 0 already
 def Count.zero(+v: Mm.Buffers) -> Data:
@@ -145,12 +151,12 @@ def Road.input(-P: Later(), xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
       Unit
     case Con{+x, +rest}:
       {Sv.Spirv.input.fits(List.length(&2, Word(8n), x)) == True{} : Bool} -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
-        Gc.And(Asked(u, a, n), {Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}) & P(True{}, None{}, Inputs(x, n, rest), z, Served(w))>>>
+        Gc.And(Asked(u, a, n), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, Count.zero(w))) & P(True{}, None{}, Inputs(x, n, rest), z, Served(w))>>>
 
-# the next step is the host's answer with pages, or without them. x: what the driver gives, most: the most pages that the host allows
+# the next step is the host's answer with pages, or without them, for the memory (1) or the arrays (2). x: what the driver gives, most: the most pages that the host allows
 def Road.pages(-P: Later(), +o: Says(), +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
-  @+x: Maybe<&2, Nat> -> @+most: U32 -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
-    Gc.And(Asked(u, a, n), {Sv.Spirv.grow(u, a, n, x, most) == Some{w} : Maybe<&2, Mm.Buffers>}) & P(True{}, o, xs, z, Served(w))>>>
+  @+x: Maybe<&2, Nat> -> @+most: U32 -> S.Yes(U32.is_lt(most, 65536)) -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
+    Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, most) == Some{w} : Maybe<&2, Mm.Buffers>}, Count.zero(w))) & P(True{}, o, xs, z, Served(w))>>>
 
 # the question is these bytes
 def Saying(+u: Mm.Buffers, +x: List<&2, Word(8n)>) -> Data:
@@ -189,6 +195,10 @@ def Road(k: Nat, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: Says(), +xs: Md.Bytes
 # The state
 # ---------
 
+# the memory has whole pages, fewer than 2^16
+def Memory(+v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, p => Gc.And({W.Size(v, 1) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>}, S.Yes(U32.is_lt(p, 65536))))
+
 # The words of the first lane for itself: no work, no entries, no parked place, the mode none, and the epoch e
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 22, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0)))))),
@@ -224,11 +234,11 @@ def Root.now(said: Bool, +k: Nat, +g: N.Prog, +s: Fl.Step, +o: Says(), +xs: Md.B
         (Gc.And(Own.asks(N.Prog.two(g), v), S.Link.is(v, N.Prog.two(g), G.At.asks(), 0)) & Road(k, g, s, False{}, o, xs, z, Served(v)))>
 
 def Root(+said: Bool, +k: Nat, +g: N.Prog, +s: Fl.Step, +e: U32, +o: Says(), +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
-  Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(z, v), Gc.And(Root.quiet(N.Prog.two(g), e, v), Count.zero(v)))) & Root.now(said, k, g, s, o, xs, z, v)>>
+  Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(z, v), Gc.And(Root.quiet(N.Prog.two(g), e, v), Gc.And(Memory(v), Count.zero(v))))) & Root.now(said, k, g, s, o, xs, z, v)>>
 
-# the other lanes after the first o: none has work, or shows anything
+# the other lanes after the first o: none has work, or shows anything. All slices are in the first 2^30 words
 def Others(+g: N.Prog, +r: U32, +e: U32, +o: Nat, +bs: Mm.Buffers) -> Data:
-  Gc.And(N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), g, e, o, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), N.Boards.quiet(o, bs, N.Prog.two(g), r, e))
+  Gc.And(Gc.And({Nm.fits(Nu.n30(), Nat.mul(N.Lanes.most(), Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, Gc.Le(o, N.Lanes.most())), Gc.And(N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), g, e, o, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), N.Boards.quiet(o, bs, N.Prog.two(g), r, e)))
 
 # BETWEEN TWO DISPATCHES, before the first call of the turn that starts at the step of t, which is at most k steps away. o: what the turn before it gives, when the host does not have it yet. xs: the input and the
 # responses that the host still has
@@ -326,9 +336,9 @@ def Host.fits(q: U32, o: Says(), +bs: Mm.Buffers) -> Data:
     case _ _:
       Empty
 
-# AN ANSWER KEEPS THE STATE, whatever the driver gives
+# AN ANSWER KEEPS THE STATE, whatever the driver gives. The host allows fewer than 2^16 pages, as addresses have 32 bits
 def Host.law() -> Type:
-  @+t: N.Turn -> @+k: Nat -> @+o: Says() -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+most: U32 ->
+  @+t: N.Turn -> @+k: Nat -> @+o: Says() -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+most: U32 -> S.Yes(U32.is_lt(most, 65536)) ->
     Boots(False{}, k, o, t, xs, bs) -> Host.fits(Sv.Spirv.control(bs, 0), o, bs) & Host.keeps(Host.does(Sv.Spirv.control(bs, 0), bs, o, xs, x, most), k, t)
 
 # where the next turn starts, when the turn y ended and the host has xs
