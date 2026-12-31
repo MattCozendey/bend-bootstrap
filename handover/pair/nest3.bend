@@ -93,62 +93,24 @@ def shown(p: Maybe<&2, H.Pulse<P()>>) -> Maybe<&2, H.Pulse<State>>:
     case Some{H.Pulse.end{+x, Oc.Outcome.halt{_, bs}}}: Some{H.Pulse.reply{State{x}, show(x, 1n, bs)}}
     case Some{H.Pulse.end{+x, _}}: Some{H.Pulse.reply{State{x}, show(x, 2n, Nil{})}}
 
-type One is Data:
-  One{who: Nat, places: Nat, sim: Sim}
+def Takes.of(ws: List<&2, U32>) -> List<&2, N.Take>:
+  match ws:
+    case Nil{}: Nil{}
+    case Con{w, rest}: Con{N.Take{Who.of(U32.to_nat(w)), N.Live.none(), False{}, False{}}, Takes.of(rest)}
 
-def with_sim(x: P(), s: Sim, l: L.Link) -> P():
+def turn(x: P(), sa: Sim, sb: Sim, ws: List<&2, U32>, places: Nat, row: T.Bytes()) -> Maybe<&2, H.Pulse<State>>:
   match x:
-    case N.Both{_, _, _, h, ha, hb, cs}:
-      +t = s
-      N.Both{t, t, l, h, ha, hb, cs}
+    case N.Both{_, _, l, h, ha, hb, _}:
+      shown(N.Both.drive(~Sim, ~Sim, ~read, ~read, ~drive, ~drive, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{},
+        N.Live.none(), False{}, 0n, N.Both{sa, sb, l, h, ha, hb, [N.Choice{Takes.of(ws), Places.of(places), Nil{}}]}, row))
 
-type Got is Data:
-  Got.on{x: P()}
-  Got.ends{x: P(), say: T.Bytes()}
-  Got.bad{}
-
-def told(t: Maybe<&2, Ro.Tell>, x: P(), +s: Sim, w: L.Who) -> Got:
-  match t:
-    case Some{t}: Got.on{N.Both.told(~Sim, ~Sim, ~Sim, ~read, t, s, x, w)}
-    case None{}: Got.bad{}
-
-def takes(w: L.Who, +l: L.Link, +x: P(), s: Sim, places: Nat) -> Got:
-  match w s:
-    case L.Who.one{} Sim{True{}, say, _}: Got.ends{x, say}
-    case L.Who.two{} Sim{True{}, _, _}: Got.on{N.Both.with_link(~Sim, ~Sim, x, L.Link.died(L.Link.taken(l, L.Who.two{}), L.Who.two{}))}
-    case L.Who.out{} Sim{True{}, _, _}: Got.bad{}
-    case +v Sim{False{}, +say, ms}:
-      +t: Sim = Sim{False{}, say, ms}
-      told(Rd.Tell.read(say), N.Both.with_link(~Sim, ~Sim, x, L.Link.with_places(L.Link.taken(l, v), Places.of(places))), t, v)
-
-def acts(a: L.Acting, x: P(), s: Sim, places: Nat) -> Got:
-  match a:
-    case L.Acting{l, L.Act.take{w}}: takes(w, l, x, s, places)
-    case L.Acting{l, L.Act.wake{c}}: Got.on{N.Both.with_link(~Sim, ~Sim, x, L.Link.wake(l, c))}
-    case L.Acting{l, L.Act.idle{}}: Got.on{N.Both.with_link(~Sim, ~Sim, x, l)}
-
-def all(os: List<&2, One>, g: Got) -> Maybe<&2, H.Pulse<P()>>:
-  match os g:
-    case _ Got.bad{}: None{}
-    case _ Got.ends{x, say}: Some{H.Pulse.end{x, Oc.Outcome.halt{Nil{}, say}}}
-    case Nil{} Got.on{+x}: N.Both.say(~Sim, ~Sim, x, Nil{}, False{})
-    case Con{One{w, places, s}, rest} Got.on{+x}: all(rest, acts(L.Link.act(N.Both.link(~Sim, ~Sim, x), Who.of(w)), x, s, places))
-
-def turn(+x: P(), os: List<&2, One>, row: Maybe<&2, Rd.Says()>) -> Maybe<&2, H.Pulse<State>>:
-  match row:
-    case Some{ss}: shown(all(os, Got.on{N.Row.heard(~Sim, ~Sim, N.Says.name(~T.Bytes(), ~Ro.size, ss, N.Says{N.Both.heap(~Sim, ~Sim, x), Nil{}}), x, Nil{}, Nil{})}))
-    case None{}: None{}
-
-def Ones.read(n: Nat, bs: T.Bytes(), rev: List<&2, One>, next: List<&2, One> -> T.Bytes() -> Maybe<&2, H.Pulse<State>>) -> Maybe<&2, H.Pulse<State>>:
-  match n:
-    case 0n: next(List.reverse(&2, One, rev))(bs)
-    case 1n+m: Rd.Num.read(H.Pulse<State>, bs, w => r1 => Rd.Num.read(H.Pulse<State>, r1, places => r2 => Rd.Num.read(H.Pulse<State>, r2, ends => r3 => Rd.Bytes.read(H.Pulse<State>, r3, say => r4 => Rd.Num.read(H.Pulse<State>, r4, k => r5 =>
-      Mems.read(k, r5, Nil{}, ms => r6 => Ones.read(m, r6, Con{One{w, places, Sim{Nat.is_eq(ends, 1n), say, ms}}, rev}, next)))))))
+def Sim.read(bs: T.Bytes(), next: Sim -> T.Bytes() -> Maybe<&2, H.Pulse<State>>) -> Maybe<&2, H.Pulse<State>>:
+  Rd.Num.read(H.Pulse<State>, bs, ends => r1 => Rd.Bytes.read(H.Pulse<State>, r1, say => r2 => Rd.Num.read(H.Pulse<State>, r2, k => r3 => Mems.read(k, r3, Nil{}, ms => r4 => next(Sim{Nat.is_eq(ends, 1n), say, ms})(r4)))))
 
 def step(s: State, i: T.Bytes()) -> H.Pulse<State>:
   match s:
     case State{x}:
-      Maybe.default(&2, H.Pulse<State>, Rd.Bytes.read(H.Pulse<State>, i, row => r1 => Rd.Num.read(H.Pulse<State>, r1, n => r2 => Ones.read(n, r2, Nil{}, os => _ => turn(x, os, Rd.Says.all(row))))),
+      Maybe.default(&2, H.Pulse<State>, Rd.Bytes.read(H.Pulse<State>, i, row => r1 => Rd.Num.read(H.Pulse<State>, r1, places => r2 => Rd.Names.list(H.Pulse<State>, r2, ws => r3 => Sim.read(r3, sa => r4 => Sim.read(r4, sb => _ => turn(x, sa, sb, ws, places, row)))))),
         H.Pulse.reply{State{N.Both.new(~Sim, ~Sim, none(), none(), True{}, Nil{}, 0n, 0)}, [Word.inc(8n, Word.inc(8n, Word.inc(8n, Word.zero(8n))))]})
 
 def main(i: T.Bytes()) -> Live:

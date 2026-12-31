@@ -8,7 +8,7 @@ import type { Bytes, End, Machine } from "../../src/Targets/Pair/Model/machine.t
 const [mode = "all", first = "1", count = "100"] = process.argv.slice(2);
 const ENDED = !mode.includes("noended"), ASK = !mode.includes("noask"), DIE = mode.includes("die"), V = process.env.V === "1";
 const STEPS = Number(process.env.STEPS ?? 14);
-const coord = new WebAssembly.Module(readFileSync(process.env.COORD ?? ".cache/coord.wasm")), nest = new WebAssembly.Module(readFileSync(process.env.NEST ?? ".cache/trial/nest2.wasm"));
+const coord = new WebAssembly.Module(readFileSync(process.env.COORD ?? ".cache/coord.wasm")), nest = new WebAssembly.Module(readFileSync(process.env.NEST ?? ".cache/trial/nest3.wasm"));
 const f = getFieldBytes;
 const cat = (...bs: Uint8Array[]): Bytes => new Uint8Array(Buffer.concat(bs));
 const sized = (b: Uint8Array) => cat(f([b.length]), b);
@@ -91,13 +91,14 @@ const replay = (evs: readonly Ev[]) => {
   let st = { kind: 0, runs: [0, 0], act: [3, 3], dead: 0, rows: [new Uint8Array(), new Uint8Array()] as Uint8Array[], tell: new Uint8Array() as Uint8Array };
   let row: Uint8Array = cat(f([1]), sized(Uint8Array.from([1, 2, 3])), f([0])), took: number | undefined, isFirst = true;
   for (let n = 0; n < 5000; n++) {
-    const ones: Bytes[] = [], taken = new Set<number>(), texts: string[] = [];
+    const ones: number[] = [], sims: Bytes[] = [0, 1].map(() => f([0, 0, 0])); let all = 0; const taken = new Set<number>(), texts: string[] = [];
     const add = (who: number, take: number | undefined): string | undefined => {
       const t = take === undefined ? undefined : q.takes[take]!.shift();
       if (take !== undefined && !t) return `nest takes ${take}, the coordinator does not`;
       if (take !== undefined) taken.add(take);
       const places = take === 0 && t.forks > 0 && !st.dead && t.end.kind === "reply" ? (q.offer.shift()?.yes ? t.forks : 0) : 0;
-      ones.push(cat(f([who, places, t && t.end.kind !== "reply" ? 1 : 0]), sized(t && "bytes" in t.end ? t.end.bytes : new Uint8Array()), f([t ? t.mem.length : 0]), ...(t ? t.mem.map(([a, b]: any) => cat(f([a]), sized(b))) : [])));
+      ones.push(who); all += places;
+      if (take !== undefined) sims[take] = cat(f([t.end.kind !== "reply" ? 1 : 0]), sized("bytes" in t.end ? t.end.bytes : new Uint8Array()), f([t.mem.length]), ...t.mem.map(([a, b]: any) => cat(f([a]), sized(b))));
       texts.push(take === undefined ? "wake" : `take ${take} (${t.text})`);
       if (take === 0 && st.runs[1] && t.end.kind === "reply" && q.ended.shift()?.yes) return add(1, 1);
     };
@@ -107,7 +108,7 @@ const replay = (evs: readonly Ev[]) => {
     else if (st.runs[1]) { const u = q.until.shift(); if (!u) return { bad: "nest waits for the helper, the coordinator did not", log }; const who = u.yes ? 1 : 0; bad = add(who, st.act[who] === 1 ? 1 : undefined); }
     else bad = add(0, undefined);
     if (bad) return { bad, log };
-    const input = cat(sized(row), f([ones.length]), ...ones);
+    const input = cat(sized(row), f([all, ones.length, ...ones]), ...sims);
     const before = st.runs.map((r, s) => (taken.has(s) ? 0 : r));
     const r = new Read(getStop(session, input).bytes); const kind = r.num();
     if (kind === 3) return { bad: "nest: no meaning", log };

@@ -1,0 +1,162 @@
+# What the link owes to the coordinator, for right roles
+# ======================================================
+#
+# The laws of the link (link/) prove Facts. main.bend does not reach this file yet.
+
+import Base
+import ../../shared/target.bend as T
+import ../../shared/outcome.bend as Oc
+import ../../shared/reach.bend as R
+import ../Model/host.bend as H
+import ../instances.bend as I
+import ../role.bend as Ro
+import ../read.bend as Rd
+import ../link.bend as L
+import ../nest.bend as N
+import ../steps.bend as St
+import ./top_text.bend as X
+
+# the bodies in a row are in the heap
+def Body.is_there(b: L.Body, h: N.Heap<T.Bytes()>) -> Type:
+  match b:
+    case L.Body{+n, +size}: Sigma<T.Bytes(), bs => {N.Heap.get(~T.Bytes(), h, n) == Some{bs} : Maybe<&2, T.Bytes()>} & {Ro.size(bs) == size : Nat}>
+
+def Slices.are_there(ss: List<&2, Ro.Slice<L.Body>>, +h: N.Heap<T.Bytes()>) -> Type:
+  match ss:
+    case Nil{}: Unit
+    case Con{Ro.Slice{_, _, b}, rest}: Body.is_there(b, h) & Slices.are_there(rest, h)
+
+def Say.is_there(s: Ro.Say<L.Body>, h: N.Heap<T.Bytes()>) -> Type:
+  match s:
+    case Ro.Say.begin{b}: Body.is_there(b, h)
+    case Ro.Say.response{b}: Body.is_there(b, h)
+    case Ro.Say.submit{_, Ro.Handle{_, ss}}: Slices.are_there(ss, h)
+    case Ro.Say.value{_, Ro.Handle{_, ss}}: Slices.are_there(ss, h)
+    case _: Unit
+
+def Says.are_there(ss: List<&2, Ro.Say<L.Body>>, +h: N.Heap<T.Bytes()>) -> Type:
+  match ss:
+    case Nil{}: Unit
+    case Con{s, rest}: Say.is_there(s, h) & Says.are_there(rest, h)
+
+def Launch.is_there(x: L.Launch, h: N.Heap<T.Bytes()>) -> Type:
+  match x:
+    case L.Launch{_, Some{ss}}: Says.are_there(ss, h)
+    case L.Launch{_, None{}}: Unit
+
+# the memory of the role has each spot of its message, and no spot is empty
+def Spot.is_there(x: I.X, s: Ro.Spot) -> Type:
+  match s:
+    case Ro.Spot{+a, +n}: {Nat.is_lt(0n, n) == True{} : Bool} & Sigma<T.Bytes(), bs => {I.read(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>} & {Ro.size(bs) == n : Nat}>
+
+def Entries.are_there(+x: I.X, es: List<&2, Ro.Entry>) -> Type:
+  match es:
+    case Nil{}: Unit
+    case Con{Ro.Entry.block{s, _, _}, rest}: Spot.is_there(x, s) & Entries.are_there(x, rest)
+    case Con{Ro.Entry.retire{_}, rest}: Entries.are_there(x, rest)
+
+# a request can be empty
+def Last.is_there(x: I.X, l: Ro.Last) -> Type:
+  match l:
+    case Ro.Last.ask{Ro.Spot{+a, +n}}: Sigma<T.Bytes(), bs => {I.read(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>} & {Ro.size(bs) == n : Nat}>
+    case _: Unit
+
+def Tell.is_there(+x: I.X, t: Ro.Tell) -> Type:
+  match t:
+    case Ro.Tell{es, _, last}: Entries.are_there(x, es) & Last.is_there(x, last)
+
+# main offers no part of another call
+def Notes.are_own(w: L.Who, ns: List<&2, Ro.Note>) -> Type:
+  match w ns:
+    case L.Who.one{} Con{Ro.Note.fork{Some{_}, _, _}, _}: Empty
+    case L.Who.one{} Con{_, rest}: Notes.are_own(L.Who.one{}, rest)
+    case _ _: Unit
+
+def Tell.is_own(w: L.Who, t: Ro.Tell) -> Type:
+  match t:
+    case Ro.Tell{_, ns, _}: Notes.are_own(w, ns)
+
+def Outcome.is_fair(o: Oc.Outcome) -> Type:
+  match o:
+    case Oc.Outcome.unsupported{}: Empty
+    case Oc.Outcome.yield{_}: Empty
+    case _: Unit
+
+def Pulse.is_fair(+w: L.Who, m: Maybe<&2, H.Pulse<I.X>>) -> Type:
+  match m:
+    case None{}: Empty
+    case Some{H.Pulse.reply{+y, bs}}: Sigma<Ro.Tell, t => {bs == Ro.Tell.bytes(t) : T.Bytes()} & Tell.is_there(y, t) & Tell.is_own(w, t)>
+    case Some{H.Pulse.end{_, o}}: Outcome.is_fair(o)
+
+# the step of w that runs now
+def step(x: X.P(), w: L.Who) -> Maybe<&2, H.Pulse<I.X>>:
+  match x w:
+    case N.Both{a, _, _, _, N.Held{_, row}, _, _} L.Who.one{}: I.step(N.Live.none(), False{}, a, row)
+    case N.Both{_, b, _, _, _, N.Held{_, row}, _} _: I.step(N.Live.none(), False{}, b, row)
+
+def link(x: X.P()) -> L.Link:
+  N.Both.link(~I.X, ~I.X, x)
+
+# x takes in what w can give now, and starts nothing
+def take(+x: X.P(), w: L.Who, is_lost: Bool) -> Maybe<&2, H.Pulse<X.P()>>:
+  N.Both.take(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)),
+    ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, N.Take{w, N.Live.none(), False{}, is_lost}, 0n, x, y => Some{H.Pulse.reply{y, Nil{}}})
+
+def Took.keeps(F: X.P() -> Type, m: Maybe<&2, H.Pulse<X.P()>>) -> Type:
+  match m:
+    case Some{H.Pulse.reply{x, _}}: F(x)
+    case Some{H.Pulse.end{_, _}}: Unit
+    case None{}: Empty
+
+def twos(n: Nat) -> List<&2, L.Who>:
+  match n:
+    case 0n: Nil{}
+    case 1n+m: Con{L.Who.two{}, twos(m)}
+
+def heard(+x: X.P(), row: List<&2, Ro.Say<T.Bytes()>>, places: Nat, rest: List<&2, N.Choice>) -> X.P():
+  N.Row.heard(~I.X, ~I.X, N.Says.name(~T.Bytes(), ~Ro.size, row, N.Says{N.Both.heap(~I.X, ~I.X, x), Nil{}}), x, twos(places), rest)
+
+def cleaned(+x: X.P()) -> X.P():
+  N.Both.with_link(~I.X, ~I.X, x, L.Link.clean(link(x)))
+
+# something goes on: a role runs, or a call wakes the one who waits for it
+def Act.goes_on(a: L.Acting) -> Type:
+  match a:
+    case L.Acting{_, L.Act.idle{}}: Empty
+    case _: Unit
+
+# what the pair says when nobody but the user is outside
+def Told.goes_on(+y: X.P(), t: Maybe<&2, Ro.Tell>) -> Type:
+  match t:
+    case Some{Ro.Tell{_, _, Ro.Last.ask{Ro.Spot{+a, +n}}}}: Sigma<T.Bytes(), bs => {N.Both.read(~I.X, ~I.X, y, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}>
+    case Some{_}: Act.goes_on(L.Link.act(link(y), L.Who.one{}))
+    case None{}: Empty
+
+# the pair y goes on with the next response, or with an empty row. rs: the responses that are left
+def Told.next(F: List<&2, T.Bytes()> -> X.P() -> Type, +y: X.P(), t: Maybe<&2, Ro.Tell>, rs: List<&2, T.Bytes()>) -> Type:
+  match t rs:
+    case Some{Ro.Tell{_, _, Ro.Last.ask{_}}} Con{+r, +rest}: @+n: Nat -> @+cs: List<&2, N.Choice> -> F(rest)(heard(y, [Ro.Say.response{r}], n, cs))
+    case Some{Ro.Tell{_, _, Ro.Last.ask{_}}} Nil{}: Unit
+    case Some{_} +same: @+n: Nat -> @+cs: List<&2, N.Choice> -> F(same)(heard(y, Nil{}, n, cs))
+    case None{} _: Empty
+
+def Said.goes_on(F: List<&2, T.Bytes()> -> X.P() -> Type, rs: List<&2, T.Bytes()>, m: Maybe<&2, H.Pulse<X.P()>>) -> Type:
+  match m:
+    case Some{H.Pulse.reply{+y, +bs}}: Told.goes_on(y, Rd.Tell.read(bs)) & Told.next(F, y, Rd.Tell.read(bs), rs)
+    case Some{H.Pulse.end{_, _}}: Unit
+    case None{}: Empty
+
+# F: what holds of the pair each time before it starts its roles, with the responses that are left. places: only the helper gets calls
+def Facts(-F: List<&2, T.Bytes()> -> X.P() -> Type) -> Type:
+  # (1) the step of a role that runs is fair: its message has a meaning, and its spots can be read. D3, D4, D5
+  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> F(rs)(x) -> {L.Side.runs(L.Link.side(link(x), w)) == True{} : Bool} -> Pulse.is_fair(w, step(x, w))) &
+  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> @+is_lost: Bool -> F(rs)(x) -> Took.keeps(F(rs), take(x, w, is_lost))) &
+  # (2) each body of a row that starts is in the heap. D5
+  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) -> Launch.is_there(L.Link.launch(link(cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
+    Launch.is_there(L.Link.launch(link(N.Both.two(~I.X, ~I.X, cleaned(x))), L.Who.one{}), N.Both.heap(~I.X, ~I.X, x))) &
+  # (3) after a message the asked body is in the heap, or something goes on. D6
+  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) -> Said.goes_on(F, rs, N.Both.say(~I.X, ~I.X, x, Nil{}, False{})))
+
+# the pair at its begin has F
+def Begins(F: List<&2, T.Bytes()> -> X.P() -> Type, +a: I.X, +b: I.X, +i: T.Bytes(), +rs: List<&2, T.Bytes()>) -> Type:
+  @+cs: List<&2, N.Choice> -> F(rs)(heard(N.Both.new(~I.X, ~I.X, a, b, True{}, Nil{}, St.cap(), St.slots()), [Ro.Say.begin{i}], 0n, cs))
