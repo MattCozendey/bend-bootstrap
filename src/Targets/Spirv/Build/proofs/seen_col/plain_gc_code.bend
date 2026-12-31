@@ -8,7 +8,7 @@ import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../../Compiler/Select/impl.bend as Sl
 
-def none.ends(+own9: Nat, +p: Nat, +ls: List<&2, Nt.Wd>, +j: Nat, +v: Nt.Wd, +d: Nt.Ins, t: Nt.State, +fs: List<&2, Nt.Fun>, +at: {Nt.Wds.get(ls, j) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}) ->
+def none.ends(+own9: Gv9.Low, +p: Nat, +ls: List<&2, Nt.Wd>, +j: Nat, +v: Nt.Wd, +d: Nt.Ins, t: Nt.State, +fs: List<&2, Nt.Fun>, +at: {Nt.Wds.get(ls, j) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}) ->
   {Gv9.Ins.run(own9, 1n+p, Rt.If1(Nt.Test.none{}, Rt.L(j), Rt.Ret(v), d), ls, t, fs) == Nt.Res.ret{v, t} : Nt.Res}:
   match t:
     case Nt.State{+m, +gs, +pages, +max, +oks}:

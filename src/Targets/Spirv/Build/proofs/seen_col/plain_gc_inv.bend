@@ -16,19 +16,19 @@ import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/gc_soon.bend as So
 import ../../../../../Compiler/Runtime/proofs/gc_words.bend as W
 
-def Zone.fine(+own9: Nat, z: Me0.Zone) -> Data:
+def Zone.fine(+own9: Gv9.Low, z: Me0.Zone) -> Data:
   match z:
     case Me0.Zone{+lo, +hi, +at, +base, +ens, +new, +old, _, +fl, _}:
       Sp.And(Sp.And(Sp.Le(Gv9.Lo(own9), lo), Sp.Le(Lws.Low.over(fl), lo)), Sp.And(Sp.Spots.fit(new, lo, hi), Sp.And(Sp.And(Sp.Le(hi, at), Sm.Spots.far(old, lo, hi, at, ens)), Sp.Le(at, base))))
 
-def order(+own9: Nat, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, +i: Nat, +j: Nat, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, a: Sp.Le(Gv9.Lo(own9), lo), f: Sp.Spots.fit(new, lo, hi), +g: Sp.And(Sp.Le(hi, at), Sm.Spots.far(old, lo, hi, at, ens)), +e: {Nat.add(j, at) == i : Nat}) ->
+def order(+own9: Gv9.Low, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, +i: Nat, +j: Nat, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, a: Sp.Le(Gv9.Lo(own9), lo), f: Sp.Spots.fit(new, lo, hi), +g: Sp.And(Sp.Le(hi, at), Sm.Spots.far(old, lo, hi, at, ens)), +e: {Nat.add(j, at) == i : Nat}) ->
   Sp.And(Sp.Le(Gv9.Lo(own9), i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i))):
   +b = Wr.fit.le(new, lo, hi, f)
   +c = L.fst(Sp.Le(hi, at), Sm.Spots.far(old, lo, hi, at, ens), g)
   +d = {(%e : Sp.Le(at, _); L.le.up(j, at)) : Sp.Le(at, i)}
   (K.le.trans(Gv9.Lo(own9), lo, i, a, K.le.trans(lo, hi, i, b, K.le.trans(hi, at, i, c, d))), (K.le.trans(hi, at, i, c, d), d))
 
-def early(+own9: Nat, z: Me0.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fine: Zone.fine(own9, z), +inv: Me0.Inv(z, Me0.Phase{h, m, top, ns, i, j, q, es, zs}), +v: Nt.Wd,
+def early(+own9: Gv9.Low, z: Me0.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fine: Zone.fine(own9, z), +inv: Me0.Inv(z, Me0.Phase{h, m, top, ns, i, j, q, es, zs}), +v: Nt.Wd,
   +lt: Sp.Le(1n+Nat.add(c, i), top), +w: So.Early(Me0.Zone.lo(z), Me0.Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), v)) -> Me0.Inv(z, Me0.Phase{h, Nt.Wds.set(m, Nat.add(c, i), v), top, ns, i, j, q, So.Flags.set(es, c), zs}):
   match z fine inv:
     case Me0.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} Tuple{Tuple{four, ov}, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, rest}}}}}}}}:

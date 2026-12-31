@@ -8,7 +8,7 @@ import ./plain_gc_spec.bend as Gc0
 import ../../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 
-def run.if(+own9: Nat, n: Nat, b: Bool, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h: Nt.Ins, +m: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>,
+def run.if(+own9: Gv9.Low, n: Nat, b: Bool, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h: Nt.Ins, +m: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>,
   e: {Gv9.State.test(own9, s, o, x, y, ls) == Some{b} : Maybe<&2, Bool>}) -> {Gv9.Leg.run(own9, n, Nt.Ins.if{o, x, y, h, m}, ls, s, fs) == Gv9.Leg.run(own9, n, Sr.Pick(b, h, m), ls, s, fs) : Nt.Res}:
   match n b:
     case 0n True{}:
@@ -20,7 +20,7 @@ def run.if(+own9: Nat, n: Nat, b: Bool, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h:
     case 1n+(+p) False{}:
       Sr.res.if(Gv9.State.test(own9, s, o, x, y, ls), False{}, u => Gv9.Leg.run(own9, 1n+p, h, ls, s, fs), u => Gv9.Leg.run(own9, 1n+p, m, ls, s, fs), e)
 
-def run.call(+own9: Nat, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +r: Nt.Res,
+def run.call(+own9: Gv9.Low, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +r: Nt.Res,
   a: {Gv9.State.exps(own9, s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, b: {Gc0.Fn.run(own9, p, Nt.Fn.rt{u}, ws, s, fs) == r : Nt.Res}) ->
   {Gv9.Leg.run(own9, 1n+p, Nt.Ins.call{u, es, d}, ls, s, fs) == Nt.Res.then(r, w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}:
   %b : {Gv9.Leg.run(own9, 1n+p, Nt.Ins.call{u, es, d}, ls, s, fs) == Nt.Res.then(_, w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}
@@ -31,7 +31,7 @@ def run.call(+own9: Nat, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +l
       b => Nt.Res.then(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), a),
     Sr.code.then(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))
 
-def run.goto(+own9: Nat, +p: Nat, +i: Nt.Exp, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +w: Nt.Wd,
+def run.goto(+own9: Gv9.Low, +p: Nat, +i: Nt.Exp, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +w: Nt.Wd,
   a: {Gv9.State.exps(own9, s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, b: {Gv9.State.exp(own9, s, i, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {Gv9.Leg.run(own9, 1n+p, Nt.Ins.goto{i, es}, ls, s, fs) == Leg.goto(p, w, ws, s) : Nt.Res}:
   Equal.trans(Nt.Res, Gv9.Leg.run(own9, 1n+p, Nt.Ins.goto{i, es}, ls, s, fs),

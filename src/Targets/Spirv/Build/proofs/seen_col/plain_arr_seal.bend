@@ -5,6 +5,7 @@ import ./plain_gc_spec.bend as Sp0
 import ../../../../../Compiler/Runtime/proofs/arr_spec.bend as A
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Runtime/proofs/arr_seal.bend as Me0
 import ./plain_arr_take.bend as Ak0
 import ./plain_gc_does.bend as D0
@@ -18,10 +19,10 @@ import ../../../../../Compiler/Runtime/proofs/arr_take.bend as Ak
 import ../../../../../Compiler/Runtime/proofs/arr_state.bend as As
 import ../../../../../Compiler/Runtime/proofs/arr_fill.bend as Af
 
-def Seal.run(+own9: Nat, +k: Nat, +b: Nat, +n: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+def Seal.run(+own9: Gv9.Low, +k: Nat, +b: Nat, +n: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.array.seal()}, [Nt.Wd.adr{b}, Nt.Wd.num{n}, A.Sh.word(t, b0, o)], s, fs)
 
-def seal.goes(+own9: Nat, s: Nt.State, u: Nt.State, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +b: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Seal.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +deep: Sp.Le(k, Nt.Flat.depth()), +hi: Sp.Le(Nat.add(Me0.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)),
+def seal.goes(+own9: Gv9.Low, s: Nt.State, u: Nt.State, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +b: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Seal.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +deep: Sp.Le(k, Nt.Flat.depth()), +hi: Sp.Le(Nat.add(Me0.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)),
   take: {Ak0.Take.run(own9, q, b, Me0.Size(t, Nt.Flat.size(k)), Me0.Seal.s3(s, f, t, Nt.Flat.size(k), b), fs) == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res}) -> {Seal.run(own9, 1n+q, b, Nt.Flat.size(k), t, b0, o, s, fs) == Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, True{}}, u} : Nt.Res}:
   match s u:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
@@ -57,12 +58,12 @@ def seal.goes(+own9: Nat, s: Nt.State, u: Nt.State, +q: Nat, +t: A.Sh, +b0: Nat,
               ([wb, Nt.Wd.num{z}], (Nt.Wd.num{0n}, (u0, (Ao.cons(Some{wb}, wb, Nt.Wds.cons(Me0.Size.exp(er, Some{wn}), Some{Nil{}}), [Nt.Wd.num{z}], {==}, Ao.cons(Me0.Size.exp(er, Some{wn}), Nt.Wd.num{z}, Some{Nil{}}, Nil{}, es, {==})), (take,
                 (Nt.Wd.arr{2n+b, 0n, k, True{}}, (Ao.op.at(Nt.Op.arr{}, ep, Some{wn}, Nt.Wd.adr{2n+b}, wn, Some{Nt.Wd.arr{2n+b, 0n, k, True{}}}, hp, {==}, An.whole(2n+b, k, deep, Ft.eight(2n+b, end, c, in2))), {==}))))))))))))))))))))
 
-def seal.of(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Seal.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +deep: Sp.Le(k, Nt.Flat.depth()), +hi: Sp.Le(Nat.add(Me0.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)),
+def seal.of(+own9: Gv9.Low, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Seal.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +deep: Sp.Le(k, Nt.Flat.depth()), +hi: Sp.Le(Nat.add(Me0.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)),
   h: Ak.Taken(ds, max, Me0.Seal.s3(s, f, t, Nt.Flat.size(k), b), Ak0.Take.run(own9, q, b, Me0.Size(t, Nt.Flat.size(k)), Me0.Seal.s3(s, f, t, Nt.Flat.size(k), b), fs), b, Me0.New(t, k, es))) -> Me0.Done(ds, max, s, Seal.run(own9, 1n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, b, Me0.New(t, k, es)):
   (+u, (e, (mv, more))) = h
   (u, (seal.goes(own9, s, u, q, t, b0, o, k, b, f, fs, found, hf, c, deep, hi, e), (As.moves.trans(s, Me0.Seal.s3(s, f, t, Nt.Flat.size(k), b), u, Me0.s3.moves(s, f, t, Nt.Flat.size(k), b), mv), more)))
 
-def seal.is(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, found: Me0.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
+def seal.is(+own9: Gv9.Low, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, found: Me0.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +flat: A.Flat.is(f, ds, max), +place: Af.Place(ds, Nt.Flat.ws(f), Me0.Size(t, Nt.Flat.size(k)), b), +fresh: Me0.Fresh(t, k, es), +els: A.Els.in(A.Sh.r(t), es, Nt.Flat.ws(f), 3n+b), +hi: Sp.Le(Nat.add(Me0.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f))) ->
   Me0.Done(ds, max, s, Seal.run(own9, 2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, b, Me0.New(t, k, es)):
   (code, take) = found

@@ -7,14 +7,14 @@ import ../../../../../Compiler/Native/proofs/passes.bend as P
 import ./plain_passes.bend as P0
 import ../../../../../Compiler/Native/proofs/leg.bend as Me0
 
-def Last.goto(+own9: Nat, +p: Nat, us: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
+def Last.goto(+own9: Gv9.Low, +p: Nat, us: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
   match us:
     case Con{x, +ws}:
       Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Gv9.Ins.run(own9, p, b, ws, s, fs))
     case Nil{}:
       Nt.Res.wrong{}
 
-def Last.head(+own9: Nat, w: Nt.Wd, +p: Nat, +us: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
+def Last.head(+own9: Gv9.Low, w: Nt.Wd, +p: Nat, +us: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
   match w:
     case Nt.Wd.fun{f}:
       P0.Fn.run(own9, p, f, us, s, fs)
@@ -23,28 +23,28 @@ def Last.head(+own9: Nat, w: Nt.Wd, +p: Nat, +us: P.Wds(), +s: Nt.State, +fs: P.
     case _:
       Nt.Res.wrong{}
 
-def Last.fun(+own9: Nat, +p: Nat, ws: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
+def Last.fun(+own9: Gv9.Low, +p: Nat, ws: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
   match ws:
     case Con{w, +us}:
       Last.head(own9, w, p, us, s, fs)
     case Nil{}:
       Nt.Res.wrong{}
 
-def Last.at(+own9: Nat, n: Nat, ws: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
+def Last.at(+own9: Gv9.Low, n: Nat, ws: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
   match n:
     case 0n:
       Me0.Last.word(ws, s)
     case 1n+(+p):
       Last.fun(own9, p, ws, s, fs)
 
-def Last.wd(+own9: Nat, w: Nt.Wd, +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
+def Last.wd(+own9: Gv9.Low, w: Nt.Wd, +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
   match w:
     case Nt.Wd.flat{ws, n}:
       Last.at(own9, n, ws, s, fs)
     case _:
       Nt.Res.wrong{}
 
-def Last(+own9: Nat, r: Nt.Res, +fs: P.Fs()) -> Nt.Res:
+def Last(+own9: Gv9.Low, r: Nt.Res, +fs: P.Fs()) -> Nt.Res:
   match r:
     case Nt.Res.ret{w, +s}:
       Last.wd(own9, w, s, fs)
@@ -55,59 +55,59 @@ def Last(+own9: Nat, r: Nt.Res, +fs: P.Fs()) -> Nt.Res:
     case Nt.Res.wrong{}:
       Nt.Res.wrong{}
 
-def Ends(+own9: Nat, +fs: P.Fs(), a: Nt.Res, r: Nt.Res) -> Data:
+def Ends(+own9: Gv9.Low, +fs: P.Fs(), a: Nt.Res, r: Nt.Res) -> Data:
   {a == Last(own9, r, fs) : Nt.Res}
 
-def two.word(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -g: Nt.Wd -> Nt.Res, +fs: P.Fs(), next: @+x: Nt.Wd -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.word(w, f), Nt.Res.word(w, g)):
+def two.word(+own9: Gv9.Low, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -g: Nt.Wd -> Nt.Res, +fs: P.Fs(), next: @+x: Nt.Wd -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.word(w, f), Nt.Res.word(w, g)):
   match w:
     case Some{+x}:
       next(x)
     case None{}:
       {==}
 
-def two.words(+own9: Nat, w: Maybe<&2, List<&2, Nt.Wd>>, -f: List<&2, Nt.Wd> -> Nt.Res, -g: List<&2, Nt.Wd> -> Nt.Res, +fs: P.Fs(), next: @+x: List<&2, Nt.Wd> -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.words(w, f), Nt.Res.words(w, g)):
+def two.words(+own9: Gv9.Low, w: Maybe<&2, List<&2, Nt.Wd>>, -f: List<&2, Nt.Wd> -> Nt.Res, -g: List<&2, Nt.Wd> -> Nt.Res, +fs: P.Fs(), next: @+x: List<&2, Nt.Wd> -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.words(w, f), Nt.Res.words(w, g)):
   match w:
     case Some{+x}:
       next(x)
     case None{}:
       {==}
 
-def two.state(+own9: Nat, w: Maybe<&2, Nt.State>, -f: Nt.State -> Nt.Res, -g: Nt.State -> Nt.Res, +fs: P.Fs(), next: @+x: Nt.State -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.state(w, f), Nt.Res.state(w, g)):
+def two.state(+own9: Gv9.Low, w: Maybe<&2, Nt.State>, -f: Nt.State -> Nt.Res, -g: Nt.State -> Nt.Res, +fs: P.Fs(), next: @+x: Nt.State -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.state(w, f), Nt.Res.state(w, g)):
   match w:
     case Some{+x}:
       next(x)
     case None{}:
       {==}
 
-def two.place(+own9: Nat, w: Maybe<&2, Nt.Place>, -f: Nt.Place -> Nt.Res, -g: Nt.Place -> Nt.Res, +fs: P.Fs(), next: @+x: Nt.Place -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.place(w, f), Nt.Res.place(w, g)):
+def two.place(+own9: Gv9.Low, w: Maybe<&2, Nt.Place>, -f: Nt.Place -> Nt.Res, -g: Nt.Place -> Nt.Res, +fs: P.Fs(), next: @+x: Nt.Place -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.place(w, f), Nt.Res.place(w, g)):
   match w:
     case Some{+x}:
       next(x)
     case None{}:
       {==}
 
-def two.adr(+own9: Nat, w: Maybe<&2, Nat>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, +fs: P.Fs(), next: @+x: Nat -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.adr(w, f), Nt.Res.adr(w, g)):
+def two.adr(+own9: Gv9.Low, w: Maybe<&2, Nat>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, +fs: P.Fs(), next: @+x: Nat -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.adr(w, f), Nt.Res.adr(w, g)):
   match w:
     case Some{+x}:
       next(x)
     case None{}:
       {==}
 
-def two.code(+own9: Nat, w: Maybe<&2, Nt.Ins>, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt.Res, +fs: P.Fs(), next: @+x: Nt.Ins -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.code(w, f), Nt.Res.code(w, g)):
+def two.code(+own9: Gv9.Low, w: Maybe<&2, Nt.Ins>, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt.Res, +fs: P.Fs(), next: @+x: Nt.Ins -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.code(w, f), Nt.Res.code(w, g)):
   match w:
     case Some{+x}:
       next(x)
     case None{}:
       {==}
 
-def two.made(+own9: Nat, r: Nt.Made, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, +fs: P.Fs(), next: @+w: Nt.Wd -> @+s: Nt.State -> Ends(own9, fs, f(w)(s), g(w)(s))) -> Ends(own9, fs, Nt.Res.made(r, f), Nt.Res.made(r, g)):
+def two.made(+own9: Gv9.Low, r: Nt.Made, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, +fs: P.Fs(), next: @+w: Nt.Wd -> @+s: Nt.State -> Ends(own9, fs, f(w)(s), g(w)(s))) -> Ends(own9, fs, Nt.Res.made(r, f), Nt.Res.made(r, g)):
   match r:
     case Nt.Made{+w, +s}:
       next(w)(s)
     case Nt.Made.wrong{}:
       {==}
 
-def two.then(+own9: Nat, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, +fs: P.Fs(), next: @+w: Nt.Wd -> @+s: Nt.State -> Ends(own9, fs, f(w)(s), g(w)(s))) -> Ends(own9, fs, Nt.Res.then(r, f), Nt.Res.then(r, g)):
+def two.then(+own9: Gv9.Low, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, +fs: P.Fs(), next: @+w: Nt.Wd -> @+s: Nt.State -> Ends(own9, fs, f(w)(s), g(w)(s))) -> Ends(own9, fs, Nt.Res.then(r, f), Nt.Res.then(r, g)):
   match r:
     case Nt.Res.ret{+w, +s}:
       next(w)(s)
@@ -118,7 +118,7 @@ def two.then(+own9: Nat, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -
     case Nt.Res.more{}:
       {==}
 
-def two.need.if(+own9: Nat, b: Maybe<&2, Bool>, +w: Nt.Wd, +s: Nt.State, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, +fs: P.Fs(), next: Ends(own9, fs, f(w)(s), g(w)(s))) -> Ends(own9, fs, Nt.Res.need.if(b, w, s, f), Me0.need.if(b, w, s, g)):
+def two.need.if(+own9: Gv9.Low, b: Maybe<&2, Bool>, +w: Nt.Wd, +s: Nt.State, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, +fs: P.Fs(), next: Ends(own9, fs, f(w)(s), g(w)(s))) -> Ends(own9, fs, Nt.Res.need.if(b, w, s, f), Me0.need.if(b, w, s, g)):
   match b:
     case Some{True{}}:
       {==}
@@ -127,7 +127,7 @@ def two.need.if(+own9: Nat, b: Maybe<&2, Bool>, +w: Nt.Wd, +s: Nt.State, -f: Nt.
     case None{}:
       {==}
 
-def two.need(+own9: Nat, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, +fs: P.Fs(), next: @+w: Nt.Wd -> @+s: Nt.State -> Ends(own9, fs, f(w)(s), g(w)(s))) -> Ends(own9, fs, Nt.Res.need(r, f), Me0.need(r, g)):
+def two.need(+own9: Gv9.Low, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, +fs: P.Fs(), next: @+w: Nt.Wd -> @+s: Nt.State -> Ends(own9, fs, f(w)(s), g(w)(s))) -> Ends(own9, fs, Nt.Res.need(r, f), Me0.need(r, g)):
   match r:
     case Nt.Res.ret{+w, +s}:
       two.need.if(own9, Nt.Test.run(Nt.Test.none{}, w, w), w, s, f, g, fs, next(w)(s))
@@ -138,7 +138,7 @@ def two.need(+own9: Nat, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -
     case Nt.Res.more{}:
       {==}
 
-def two.if(+own9: Nat, b: Maybe<&2, Bool>, -f: Unit -> Nt.Res, -g: Unit -> Nt.Res, -F: Unit -> Nt.Res, -G: Unit -> Nt.Res, +fs: P.Fs(), yes: Ends(own9, fs, f(Unit{}), F(Unit{})), no: Ends(own9, fs, g(Unit{}), G(Unit{}))) -> Ends(own9, fs, Nt.Res.if(b, f, g), Nt.Res.if(b, F, G)):
+def two.if(+own9: Gv9.Low, b: Maybe<&2, Bool>, -f: Unit -> Nt.Res, -g: Unit -> Nt.Res, -F: Unit -> Nt.Res, -G: Unit -> Nt.Res, +fs: P.Fs(), yes: Ends(own9, fs, f(Unit{}), F(Unit{})), no: Ends(own9, fs, g(Unit{}), G(Unit{}))) -> Ends(own9, fs, Nt.Res.if(b, f, g), Nt.Res.if(b, F, G)):
   match b:
     case Some{True{}}:
       yes
@@ -147,7 +147,7 @@ def two.if(+own9: Nat, b: Maybe<&2, Bool>, -f: Unit -> Nt.Res, -g: Unit -> Nt.Re
     case None{}:
       {==}
 
-def two.fix(+own9: Nat, b: Maybe<&2, Bool>, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -g: Unit -> Nt.Res, -F: Nt.Wd -> Nt.Res, -G: Unit -> Nt.Res, +fs: P.Fs(), yes: @+x: Nt.Wd -> Ends(own9, fs, f(x), F(x)), no: Ends(own9, fs, g(Unit{}), G(Unit{}))) -> Ends(own9, fs, Nt.Res.fix(b, w, f, g), Nt.Res.fix(b, w, F, G)):
+def two.fix(+own9: Gv9.Low, b: Maybe<&2, Bool>, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -g: Unit -> Nt.Res, -F: Nt.Wd -> Nt.Res, -G: Unit -> Nt.Res, +fs: P.Fs(), yes: @+x: Nt.Wd -> Ends(own9, fs, f(x), F(x)), no: Ends(own9, fs, g(Unit{}), G(Unit{}))) -> Ends(own9, fs, Nt.Res.fix(b, w, f, g), Nt.Res.fix(b, w, F, G)):
   match b:
     case Some{True{}}:
       two.word(own9, w, f, F, fs, yes)
@@ -156,7 +156,7 @@ def two.fix(+own9: Nat, b: Maybe<&2, Bool>, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt
     case None{}:
       {==}
 
-def two.num(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, +fs: P.Fs(), next: @+x: Nat -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.num(w, f), Nt.Res.num(w, g)):
+def two.num(+own9: Gv9.Low, w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, +fs: P.Fs(), next: @+x: Nat -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.num(w, f), Nt.Res.num(w, g)):
   match w:
     case Some{Nt.Wd.num{+x}}:
       next(x)
@@ -203,7 +203,7 @@ def two.num(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Re
     case None{}:
       {==}
 
-def two.byte.n(+own9: Nat, n: Nat, +b: Word(n), -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Res, +fs: P.Fs(), next: @+x: Word(8n) -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.byte(Some{Nt.Wd.word{n, b}}, f), Nt.Res.byte(Some{Nt.Wd.word{n, b}}, g)):
+def two.byte.n(+own9: Gv9.Low, n: Nat, +b: Word(n), -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Res, +fs: P.Fs(), next: @+x: Word(8n) -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.byte(Some{Nt.Wd.word{n, b}}, f), Nt.Res.byte(Some{Nt.Wd.word{n, b}}, g)):
   match n b:
     case 0n _:
       {==}
@@ -226,7 +226,7 @@ def two.byte.n(+own9: Nat, n: Nat, +b: Word(n), -f: Word(8n) -> Nt.Res, -g: Word
     case 9n+_ _:
       {==}
 
-def two.byte(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Res, +fs: P.Fs(), next: @+x: Word(8n) -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.byte(w, f), Nt.Res.byte(w, g)):
+def two.byte(+own9: Gv9.Low, w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Res, +fs: P.Fs(), next: @+x: Word(8n) -> Ends(own9, fs, f(x), g(x))) -> Ends(own9, fs, Nt.Res.byte(w, f), Nt.Res.byte(w, g)):
   match w:
     case Some{Nt.Wd.word{+n, +b}}:
       two.byte.n(own9, n, b, f, g, fs, next)
@@ -273,7 +273,7 @@ def two.byte(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8
     case None{}:
       {==}
 
-def last(+own9: Nat, n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Ends(own9, fs, Gv9.Ins.run(own9, n, c, ls, s, fs), Gv9.Leg.run(own9, n, c, ls, s, fs)):
+def last(+own9: Gv9.Low, n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Ends(own9, fs, Gv9.Ins.run(own9, n, c, ls, s, fs), Gv9.Leg.run(own9, n, c, ls, s, fs)):
   match n c:
     case +n0 Nt.Ins.let{+e, +d}:
       two.word(own9, Gv9.State.exp(own9, s, e, ls), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs), w => Gv9.Leg.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs), fs, +w => last(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs))
@@ -320,17 +320,17 @@ def last(+own9: Nat, n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs())
     case 1n+_ Nt.Ins.trap{}:
       {==}
 
-def Found(+own9: Nat, +p: Nat, +f: Nt.Fn, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
+def Found(+own9: Gv9.Low, +p: Nat, +f: Nt.Fn, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
   P.Enter(p, f, ws, s, fs, g, b => P0.Passes(own9, p, b, ws, s, fs, g))
 
-def Hits.goto(+own9: Nat, +p: Nat, us: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
+def Hits.goto(+own9: Gv9.Low, +p: Nat, us: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
   match us:
     case Con{x, +ws}:
       Sigma<&2, &2, Nt.Fn, f => P.And({Nt.Wd.fn(x) == Some{f} : Maybe<&2, Nt.Fn>}, Found(own9, p, f, ws, s, fs, g))>
     case Nil{}:
       Empty
 
-def Hits.head(+own9: Nat, w: Nt.Wd, +p: Nat, +us: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
+def Hits.head(+own9: Gv9.Low, w: Nt.Wd, +p: Nat, +us: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
   match w:
     case Nt.Wd.fun{+f}:
       Found(own9, p, f, us, s, fs, g)
@@ -339,28 +339,28 @@ def Hits.head(+own9: Nat, w: Nt.Wd, +p: Nat, +us: P.Wds(), +s: Nt.State, +fs: P.
     case _:
       Empty
 
-def Hits.fun(+own9: Nat, +p: Nat, ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
+def Hits.fun(+own9: Gv9.Low, +p: Nat, ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
   match ws:
     case Con{w, +us}:
       Hits.head(own9, w, p, us, s, fs, g)
     case Nil{}:
       Empty
 
-def Hits.at(+own9: Nat, n: Nat, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
+def Hits.at(+own9: Gv9.Low, n: Nat, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
   match n:
     case 0n:
       Empty
     case 1n+(+p):
       Hits.fun(own9, p, ws, s, fs, g)
 
-def Hits.wd(+own9: Nat, w: Nt.Wd, +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
+def Hits.wd(+own9: Gv9.Low, w: Nt.Wd, +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
   match w:
     case Nt.Wd.flat{+ws, n}:
       Hits.at(own9, n, ws, s, fs, g)
     case _:
       Empty
 
-def Hits(+own9: Nat, r: Nt.Res, +fs: P.Fs(), +g: P.Stop) -> Data:
+def Hits(+own9: Gv9.Low, r: Nt.Res, +fs: P.Fs(), +g: P.Stop) -> Data:
   match r:
     case Nt.Res.ret{w, +s}:
       Hits.wd(own9, w, s, fs, g)
@@ -371,56 +371,56 @@ def Hits(+own9: Nat, r: Nt.Res, +fs: P.Fs(), +g: P.Stop) -> Data:
     case Nt.Res.wrong{}:
       Empty
 
-def one.word(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -G: Nt.Wd -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.word(w, f), fs, g), next: @+x: Nt.Wd -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.word(w, G):
+def one.word(+own9: Gv9.Low, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -G: Nt.Wd -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.word(w, f), fs, g), next: @+x: Nt.Wd -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.word(w, G):
   match w:
     case Some{+x}:
       next(x)(h)
     case None{}:
       h
 
-def one.words(+own9: Nat, w: Maybe<&2, List<&2, Nt.Wd>>, -f: List<&2, Nt.Wd> -> Nt.Res, -G: List<&2, Nt.Wd> -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.words(w, f), fs, g), next: @+x: List<&2, Nt.Wd> -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.words(w, G):
+def one.words(+own9: Gv9.Low, w: Maybe<&2, List<&2, Nt.Wd>>, -f: List<&2, Nt.Wd> -> Nt.Res, -G: List<&2, Nt.Wd> -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.words(w, f), fs, g), next: @+x: List<&2, Nt.Wd> -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.words(w, G):
   match w:
     case Some{+x}:
       next(x)(h)
     case None{}:
       h
 
-def one.state(+own9: Nat, w: Maybe<&2, Nt.State>, -f: Nt.State -> Nt.Res, -G: Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.state(w, f), fs, g), next: @+x: Nt.State -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.state(w, G):
+def one.state(+own9: Gv9.Low, w: Maybe<&2, Nt.State>, -f: Nt.State -> Nt.Res, -G: Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.state(w, f), fs, g), next: @+x: Nt.State -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.state(w, G):
   match w:
     case Some{+x}:
       next(x)(h)
     case None{}:
       h
 
-def one.place(+own9: Nat, w: Maybe<&2, Nt.Place>, -f: Nt.Place -> Nt.Res, -G: Nt.Place -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.place(w, f), fs, g), next: @+x: Nt.Place -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.place(w, G):
+def one.place(+own9: Gv9.Low, w: Maybe<&2, Nt.Place>, -f: Nt.Place -> Nt.Res, -G: Nt.Place -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.place(w, f), fs, g), next: @+x: Nt.Place -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.place(w, G):
   match w:
     case Some{+x}:
       next(x)(h)
     case None{}:
       h
 
-def one.adr(+own9: Nat, w: Maybe<&2, Nat>, -f: Nat -> Nt.Res, -G: Nat -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.adr(w, f), fs, g), next: @+x: Nat -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.adr(w, G):
+def one.adr(+own9: Gv9.Low, w: Maybe<&2, Nat>, -f: Nat -> Nt.Res, -G: Nat -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.adr(w, f), fs, g), next: @+x: Nat -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.adr(w, G):
   match w:
     case Some{+x}:
       next(x)(h)
     case None{}:
       h
 
-def one.code(+own9: Nat, w: Maybe<&2, Nt.Ins>, -f: Nt.Ins -> Nt.Res, -G: Nt.Ins -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.code(w, f), fs, g), next: @+x: Nt.Ins -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.code(w, G):
+def one.code(+own9: Gv9.Low, w: Maybe<&2, Nt.Ins>, -f: Nt.Ins -> Nt.Res, -G: Nt.Ins -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.code(w, f), fs, g), next: @+x: Nt.Ins -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.code(w, G):
   match w:
     case Some{+x}:
       next(x)(h)
     case None{}:
       h
 
-def one.made(+own9: Nat, r: Nt.Made, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -> Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.made(r, f), fs, g), next: @+w: Nt.Wd -> @+s: Nt.State -> Hits(own9, f(w)(s), fs, g) -> G(w)(s)) -> P.In.made(r, G):
+def one.made(+own9: Gv9.Low, r: Nt.Made, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -> Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.made(r, f), fs, g), next: @+w: Nt.Wd -> @+s: Nt.State -> Hits(own9, f(w)(s), fs, g) -> G(w)(s)) -> P.In.made(r, G):
   match r:
     case Nt.Made{+w, +s}:
       next(w)(s)(h)
     case Nt.Made.wrong{}:
       h
 
-def one.then(+own9: Nat, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -> Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.then(r, f), fs, g), next: @+w: Nt.Wd -> @+s: Nt.State -> Hits(own9, f(w)(s), fs, g) -> G(w)(s)) -> P.In.then(r, G):
+def one.then(+own9: Gv9.Low, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -> Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.then(r, f), fs, g), next: @+w: Nt.Wd -> @+s: Nt.State -> Hits(own9, f(w)(s), fs, g) -> G(w)(s)) -> P.In.then(r, G):
   match r:
     case Nt.Res.ret{+w, +s}:
       next(w)(s)(h)
@@ -431,7 +431,7 @@ def one.then(+own9: Nat, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -
     case Nt.Res.more{}:
       h
 
-def one.need.if(+own9: Nat, b: Maybe<&2, Bool>, +w: Nt.Wd, +s: Nt.State, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -> Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, +e: {Nt.Test.run(Nt.Test.none{}, w, w) == b : Maybe<&2, Bool>}, h: Hits(own9, Me0.need.if(b, w, s, f), fs, g), next: @+w: Nt.Wd -> @+s: Nt.State -> Hits(own9, f(w)(s), fs, g) -> G(w)(s)) -> P.In.need(Nt.Res.ret{w, s}, G):
+def one.need.if(+own9: Gv9.Low, b: Maybe<&2, Bool>, +w: Nt.Wd, +s: Nt.State, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -> Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, +e: {Nt.Test.run(Nt.Test.none{}, w, w) == b : Maybe<&2, Bool>}, h: Hits(own9, Me0.need.if(b, w, s, f), fs, g), next: @+w: Nt.Wd -> @+s: Nt.State -> Hits(own9, f(w)(s), fs, g) -> G(w)(s)) -> P.In.need(Nt.Res.ret{w, s}, G):
   match b:
     case Some{True{}}:
       Empty.absurd(P.In.need(Nt.Res.ret{w, s}, G), h)
@@ -440,7 +440,7 @@ def one.need.if(+own9: Nat, b: Maybe<&2, Bool>, +w: Nt.Wd, +s: Nt.State, -f: Nt.
     case None{}:
       Empty.absurd(P.In.need(Nt.Res.ret{w, s}, G), h)
 
-def one.need(+own9: Nat, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -> Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Me0.need(r, f), fs, g), next: @+w: Nt.Wd -> @+s: Nt.State -> Hits(own9, f(w)(s), fs, g) -> G(w)(s)) -> P.In.need(r, G):
+def one.need(+own9: Gv9.Low, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -> Nt.State -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Me0.need(r, f), fs, g), next: @+w: Nt.Wd -> @+s: Nt.State -> Hits(own9, f(w)(s), fs, g) -> G(w)(s)) -> P.In.need(r, G):
   match r:
     case Nt.Res.ret{+w, +s}:
       one.need.if(own9, Nt.Test.run(Nt.Test.none{}, w, w), w, s, f, G, fs, g, {==}, h, next)
@@ -451,7 +451,7 @@ def one.need(+own9: Nat, r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -G: Nt.Wd -
     case Nt.Res.more{}:
       Empty.absurd(P.In.need(Nt.Res.more{}, G), h)
 
-def one.if(+own9: Nat, b: Maybe<&2, Bool>, -f: Unit -> Nt.Res, -k: Unit -> Nt.Res, -F: Unit -> Data, -G: Unit -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.if(b, f, k), fs, g), yes: Hits(own9, f(Unit{}), fs, g) -> F(Unit{}), no: Hits(own9, k(Unit{}), fs, g) -> G(Unit{})) -> P.In.if(b, F, G):
+def one.if(+own9: Gv9.Low, b: Maybe<&2, Bool>, -f: Unit -> Nt.Res, -k: Unit -> Nt.Res, -F: Unit -> Data, -G: Unit -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.if(b, f, k), fs, g), yes: Hits(own9, f(Unit{}), fs, g) -> F(Unit{}), no: Hits(own9, k(Unit{}), fs, g) -> G(Unit{})) -> P.In.if(b, F, G):
   match b:
     case Some{True{}}:
       yes(h)
@@ -460,7 +460,7 @@ def one.if(+own9: Nat, b: Maybe<&2, Bool>, -f: Unit -> Nt.Res, -k: Unit -> Nt.Re
     case None{}:
       h
 
-def one.fix(+own9: Nat, b: Maybe<&2, Bool>, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -k: Unit -> Nt.Res, -F: Nt.Wd -> Data, -G: Unit -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.fix(b, w, f, k), fs, g), yes: @+x: Nt.Wd -> Hits(own9, f(x), fs, g) -> F(x), no: Hits(own9, k(Unit{}), fs, g) -> G(Unit{})) -> P.In.fix(b, w, F, G):
+def one.fix(+own9: Gv9.Low, b: Maybe<&2, Bool>, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -k: Unit -> Nt.Res, -F: Nt.Wd -> Data, -G: Unit -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.fix(b, w, f, k), fs, g), yes: @+x: Nt.Wd -> Hits(own9, f(x), fs, g) -> F(x), no: Hits(own9, k(Unit{}), fs, g) -> G(Unit{})) -> P.In.fix(b, w, F, G):
   match b:
     case Some{True{}}:
       one.word(own9, w, f, F, fs, g, h, yes)
@@ -469,7 +469,7 @@ def one.fix(+own9: Nat, b: Maybe<&2, Bool>, w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt
     case None{}:
       h
 
-def one.num(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -G: Nat -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.num(w, f), fs, g), next: @+x: Nat -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.num(w, G):
+def one.num(+own9: Gv9.Low, w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -G: Nat -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.num(w, f), fs, g), next: @+x: Nat -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.num(w, G):
   match w:
     case Some{Nt.Wd.num{+x}}:
       (x, ({==}, next(x)(h)))
@@ -516,7 +516,7 @@ def one.num(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -G: Nat -> Data,
     case None{}:
       Empty.absurd(P.In.num(None{}, G), h)
 
-def one.byte.n(+own9: Nat, n: Nat, +b: Word(n), -f: Word(8n) -> Nt.Res, -G: Word(8n) -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.byte(Some{Nt.Wd.word{n, b}}, f), fs, g), next: @+x: Word(8n) -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.byte(Some{Nt.Wd.word{n, b}}, G):
+def one.byte.n(+own9: Gv9.Low, n: Nat, +b: Word(n), -f: Word(8n) -> Nt.Res, -G: Word(8n) -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.byte(Some{Nt.Wd.word{n, b}}, f), fs, g), next: @+x: Word(8n) -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.byte(Some{Nt.Wd.word{n, b}}, G):
   match n b:
     case 0n +b0:
       Empty.absurd(P.In.byte(Some{Nt.Wd.word{0n, b0}}, G), h)
@@ -539,7 +539,7 @@ def one.byte.n(+own9: Nat, n: Nat, +b: Word(n), -f: Word(8n) -> Nt.Res, -G: Word
     case 9n+(+n0) +b0:
       Empty.absurd(P.In.byte(Some{Nt.Wd.word{9n+n0, b0}}, G), h)
 
-def one.byte(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -G: Word(8n) -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.byte(w, f), fs, g), next: @+x: Word(8n) -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.byte(w, G):
+def one.byte(+own9: Gv9.Low, w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -G: Word(8n) -> Data, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.byte(w, f), fs, g), next: @+x: Word(8n) -> Hits(own9, f(x), fs, g) -> G(x)) -> P.In.byte(w, G):
   match w:
     case Some{Nt.Wd.word{+n, +b}}:
       one.byte.n(own9, n, b, f, G, fs, g, h, next)
@@ -586,18 +586,18 @@ def one.byte(+own9: Nat, w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -G: Word(8
     case None{}:
       Empty.absurd(P.In.byte(None{}, G), h)
 
-def named(+own9: Nat, +p: Nat, +x: Nt.Wd, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Me0.goto(p, x, ws, s), fs, g)) -> Sigma<&2, &2, Nt.Fn, f => P.And({Nt.Wd.fn(x) == Some{f} : Maybe<&2, Nt.Fn>}, P.Enter(p, f, ws, s, fs, g, b => P0.Passes(own9, p, b, ws, s, fs, g)))>:
+def named(+own9: Gv9.Low, +p: Nat, +x: Nt.Wd, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Me0.goto(p, x, ws, s), fs, g)) -> Sigma<&2, &2, Nt.Fn, f => P.And({Nt.Wd.fn(x) == Some{f} : Maybe<&2, Nt.Fn>}, P.Enter(p, f, ws, s, fs, g, b => P0.Passes(own9, p, b, ws, s, fs, g)))>:
   (+f, (a, k)) = h
   (f, (a, k))
 
-def end(+own9: Nat, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.word(w, x => Me0.done(x, s)), fs, g)) -> Empty:
+def end(+own9: Gv9.Low, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Nt.Res.word(w, x => Me0.done(x, s)), fs, g)) -> Empty:
   match w:
     case Some{_}:
       h
     case None{}:
       h
 
-def passes(+own9: Nat, n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Gv9.Leg.run(own9, n, c, ls, s, fs), fs, g)) -> P0.Passes(own9, n, c, ls, s, fs, g):
+def passes(+own9: Gv9.Low, n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(own9, Gv9.Leg.run(own9, n, c, ls, s, fs), fs, g)) -> P0.Passes(own9, n, c, ls, s, fs, g):
   match n c:
     case +n0 Nt.Ins.let{+e, +d}:
       one.word(own9, Gv9.State.exp(own9, s, e, ls), +w => Gv9.Leg.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs), +w => P0.Passes(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs, g), fs, g, h, +w => hw => passes(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs, g, hw))

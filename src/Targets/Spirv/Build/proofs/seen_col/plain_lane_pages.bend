@@ -7,28 +7,28 @@ import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 
-def pick.mono(+own9: Nat, -A: Data, b: Bool, -x: Maybe<&2, A>, -y: Maybe<&2, A>, h: Me0.Mono(A, x, y)) -> Me0.Mono(A, Bool.pick(Maybe<&2, A>, b, x, None{}), Bool.pick(Maybe<&2, A>, b, y, None{})):
+def pick.mono(+own9: Gv9.Low, -A: Data, b: Bool, -x: Maybe<&2, A>, -y: Maybe<&2, A>, h: Me0.Mono(A, x, y)) -> Me0.Mono(A, Bool.pick(Maybe<&2, A>, b, x, None{}), Bool.pick(Maybe<&2, A>, b, y, None{})):
   match b:
     case True{}:
       h
     case False{}:
       Unit{}
 
-def pick.next(+own9: Nat, b: Bool, -x: Maybe<&2, Nt.State>, -y: Maybe<&2, Nt.State>, -q: Nat, -p: Nat, h: Me0.Next.maybe(x, y, q, p)) -> Me0.Next.maybe(Bool.pick(Maybe<&2, Nt.State>, b, x, None{}), Bool.pick(Maybe<&2, Nt.State>, b, y, None{}), q, p):
+def pick.next(+own9: Gv9.Low, b: Bool, -x: Maybe<&2, Nt.State>, -y: Maybe<&2, Nt.State>, -q: Nat, -p: Nat, h: Me0.Next.maybe(x, y, q, p)) -> Me0.Next.maybe(Bool.pick(Maybe<&2, Nt.State>, b, x, None{}), Bool.pick(Maybe<&2, Nt.State>, b, y, None{}), q, p):
   match b:
     case True{}:
       h
     case False{}:
       Unit{}
 
-def pick.made(+own9: Nat, b: Bool, -x: Nt.Made, -y: Nt.Made, -q: Nat, -p: Nat, h: Me0.Next.made(x, y, q, p)) -> Me0.Next.made(Bool.pick(Nt.Made, b, x, Nt.Made.wrong{}), Bool.pick(Nt.Made, b, y, Nt.Made.wrong{}), q, p):
+def pick.made(+own9: Gv9.Low, b: Bool, -x: Nt.Made, -y: Nt.Made, -q: Nat, -p: Nat, h: Me0.Next.made(x, y, q, p)) -> Me0.Next.made(Bool.pick(Nt.Made, b, x, Nt.Made.wrong{}), Bool.pick(Nt.Made, b, y, Nt.Made.wrong{}), q, p):
   match b:
     case True{}:
       h
     case False{}:
       Unit{}
 
-def next.paged(+own9: Nat, s: Nt.State, +q: Nat) -> {Gv9.State.next(Me0.State.paged(s, q)) == Gv9.State.next(s) : Nat}:
+def next.paged(+own9: Gv9.Low, s: Nt.State, +q: Nat) -> {Gv9.State.next(Me0.State.paged(s, q)) == Gv9.State.next(s) : Nat}:
   match s:
     case Nt.State{_, Nil{}, _, _, _}:
       {==}
@@ -75,10 +75,10 @@ def next.paged(+own9: Nat, s: Nt.State, +q: Nat) -> {Gv9.State.next(Me0.State.pa
     case Nt.State{_, Con{Nt.Wd.raw{_}, _}, _, _, _}:
       {==}
 
-def load(+own9: Nat, +m: Me0.Words(), +w: Nt.Wd, +i: Nat, +p: Nat, +q: Nat, +le: Sp.Le(p, q)) -> Me0.Mono(Nt.Wd, Gv9.Mem.load(own9, m, q, w, i), Gv9.Mem.load(own9, m, p, w, i)):
+def load(+own9: Gv9.Low, +m: Me0.Words(), +w: Nt.Wd, +i: Nat, +p: Nat, +q: Nat, +le: Sp.Le(p, q)) -> Me0.Mono(Nt.Wd, Gv9.Mem.load(own9, m, q, w, i), Gv9.Mem.load(own9, m, p, w, i)):
   pick.mono(own9, Nt.Wd, Ck.Ok(Gv9.rule(own9), Ck.Adr(w, i)), Nt.Mem.load(m, q, w, i), Nt.Mem.load(m, p, w, i), Me0.load(m, w, i, p, q, le))
 
-def field.if(+own9: Nat, b: Bool, +m: Me0.Words(), w: Nt.Wd, +i: Nat, +p: Nat, +q: Nat, +le: Sp.Le(p, q)) -> Me0.Mono(Nt.Wd, Gv9.Exp.field.if(own9, b, m, q, w, i), Gv9.Exp.field.if(own9, b, m, p, w, i)):
+def field.if(+own9: Gv9.Low, b: Bool, +m: Me0.Words(), w: Nt.Wd, +i: Nat, +p: Nat, +q: Nat, +le: Sp.Le(p, q)) -> Me0.Mono(Nt.Wd, Gv9.Exp.field.if(own9, b, m, q, w, i), Gv9.Exp.field.if(own9, b, m, p, w, i)):
   match b w:
     case False{} _:
       Unit{}
@@ -125,12 +125,12 @@ def field.if(+own9: Nat, b: Bool, +m: Me0.Words(), w: Nt.Wd, +i: Nat, +p: Nat, +
     case True{} Nt.Wd.raw{+x0}:
       Me0.mono.refl(Nt.Wd, Nt.Wd.part(Nt.Wd.raw{x0}, i))
 
-def byte.mono(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), pl: Nt.Place) -> Me0.Mono(Nt.Wd, Gv9.Mem.byte(own9, m, q, pl), Gv9.Mem.byte(own9, m, p, pl)):
+def byte.mono(+own9: Gv9.Low, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), pl: Nt.Place) -> Me0.Mono(Nt.Wd, Gv9.Mem.byte(own9, m, q, pl), Gv9.Mem.byte(own9, m, p, pl)):
   match pl:
     case Nt.Place{+a, +i}:
       Me0.mono.map(Nt.Wd, Nt.Wd, Gv9.Mem.load(own9, m, q, Nt.Wd.adr{a}, 0n), Gv9.Mem.load(own9, m, p, Nt.Wd.adr{a}, 0n), w => Nt.Raw.get(w, i), load(own9, m, Nt.Wd.adr{a}, 0n, p, q, le), +x => Me0.mono.refl(Nt.Wd, Nt.Raw.get(Some{x}, i)), Unit{})
 
-def load.run(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +i: Nat, +a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, n: Me0.Mono(Nt.Wd, a, b)) -> Me0.Mono(Nt.Wd, Gv9.Exp.load.run(own9, m, q, a, i), Gv9.Exp.load.run(own9, m, p, b, i)):
+def load.run(+own9: Gv9.Low, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +i: Nat, +a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, n: Me0.Mono(Nt.Wd, a, b)) -> Me0.Mono(Nt.Wd, Gv9.Exp.load.run(own9, m, q, a, i), Gv9.Exp.load.run(own9, m, p, b, i)):
   match b n:
     case Some{+x} e:
       %Equal.sym(Maybe<&2, Nt.Wd>, a, Some{x}, e) : Me0.Mono(Nt.Wd, Gv9.Exp.load.run(own9, m, q, _, i), Gv9.Mem.load(own9, m, p, x, i))
@@ -138,7 +138,7 @@ def load.run(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +i
     case None{} _:
       Unit{}
 
-def field.run(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +k: List<&2, Word(8n)>, +i: Nat, +a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, n: Me0.Mono(Nt.Wd, a, b)) -> Me0.Mono(Nt.Wd, Gv9.Exp.field.run(own9, m, q, k, a, i), Gv9.Exp.field.run(own9, m, p, k, b, i)):
+def field.run(+own9: Gv9.Low, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +k: List<&2, Word(8n)>, +i: Nat, +a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, n: Me0.Mono(Nt.Wd, a, b)) -> Me0.Mono(Nt.Wd, Gv9.Exp.field.run(own9, m, q, k, a, i), Gv9.Exp.field.run(own9, m, p, k, b, i)):
   match b n:
     case Some{+x} e:
       %Equal.sym(Maybe<&2, Nt.Wd>, a, Some{x}, e) : Me0.Mono(Nt.Wd, Gv9.Exp.field.run(own9, m, q, k, _, i), Gv9.Exp.field.run(own9, m, p, k, Some{x}, i))
@@ -146,7 +146,7 @@ def field.run(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +
     case None{} _:
       Unit{}
 
-def byte.num(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +b: Nat, y: Nt.Wd) -> Me0.Mono(Nt.Wd, Gv9.Exp.byte.run(own9, m, q, Some{Nt.Wd.adr{b}}, Some{y}), Gv9.Exp.byte.run(own9, m, p, Some{Nt.Wd.adr{b}}, Some{y})):
+def byte.num(+own9: Gv9.Low, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +b: Nat, y: Nt.Wd) -> Me0.Mono(Nt.Wd, Gv9.Exp.byte.run(own9, m, q, Some{Nt.Wd.adr{b}}, Some{y}), Gv9.Exp.byte.run(own9, m, p, Some{Nt.Wd.adr{b}}, Some{y})):
   match y:
     case Nt.Wd.num{+n}:
       byte.mono(own9, m, p, q, le, Nt.Place.of(n, b))
@@ -191,7 +191,7 @@ def byte.num(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +b
     case Nt.Wd.raw{_}:
       Unit{}
 
-def byte.adr(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), x: Nt.Wd, +y: Nt.Wd) -> Me0.Mono(Nt.Wd, Gv9.Exp.byte.run(own9, m, q, Some{x}, Some{y}), Gv9.Exp.byte.run(own9, m, p, Some{x}, Some{y})):
+def byte.adr(+own9: Gv9.Low, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), x: Nt.Wd, +y: Nt.Wd) -> Me0.Mono(Nt.Wd, Gv9.Exp.byte.run(own9, m, q, Some{x}, Some{y}), Gv9.Exp.byte.run(own9, m, p, Some{x}, Some{y})):
   match x:
     case Nt.Wd.adr{+b}:
       byte.num(own9, m, p, q, le, b, y)
@@ -236,7 +236,7 @@ def byte.adr(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), x:
     case Nt.Wd.raw{_}:
       Unit{}
 
-def byte.half(+own9: Nat, +m: Me0.Words(), +p: Nat, x: Nt.Wd) -> {Gv9.Exp.byte.run(own9, m, p, Some{x}, None{}) == None{} : Maybe<&2, Nt.Wd>}:
+def byte.half(+own9: Gv9.Low, +m: Me0.Words(), +p: Nat, x: Nt.Wd) -> {Gv9.Exp.byte.run(own9, m, p, Some{x}, None{}) == None{} : Maybe<&2, Nt.Wd>}:
   match x:
     case Nt.Wd.ptr{_, _, _, _}:
       {==}
@@ -281,7 +281,7 @@ def byte.half(+own9: Nat, +m: Me0.Words(), +p: Nat, x: Nt.Wd) -> {Gv9.Exp.byte.r
     case Nt.Wd.raw{_}:
       {==}
 
-def byte.run(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, +c: Maybe<&2, Nt.Wd>, d: Maybe<&2, Nt.Wd>, n: Me0.Mono(Nt.Wd, a, b), o: Me0.Mono(Nt.Wd, c, d)) -> Me0.Mono(Nt.Wd, Gv9.Exp.byte.run(own9, m, q, a, c), Gv9.Exp.byte.run(own9, m, p, b, d)):
+def byte.run(+own9: Gv9.Low, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, +c: Maybe<&2, Nt.Wd>, d: Maybe<&2, Nt.Wd>, n: Me0.Mono(Nt.Wd, a, b), o: Me0.Mono(Nt.Wd, c, d)) -> Me0.Mono(Nt.Wd, Gv9.Exp.byte.run(own9, m, q, a, c), Gv9.Exp.byte.run(own9, m, p, b, d)):
   match b d n o:
     case Some{+x} Some{+y} e f:
       %Equal.sym(Maybe<&2, Nt.Wd>, a, Some{x}, e) : Me0.Mono(Nt.Wd, Gv9.Exp.byte.run(own9, m, q, _, c), Gv9.Exp.byte.run(own9, m, p, Some{x}, Some{y}))
@@ -293,7 +293,7 @@ def byte.run(+own9: Nat, +m: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), +a
     case None{} _ _ _:
       Unit{}
 
-def exp(+own9: Nat, e: Nt.Exp, +ls: Me0.Words(), +m: Me0.Words(), +gs: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q)) -> Me0.Mono(Nt.Wd, Gv9.Exp.run(own9, e, ls, m, gs, q), Gv9.Exp.run(own9, e, ls, m, gs, p)):
+def exp(+own9: Gv9.Low, e: Nt.Exp, +ls: Me0.Words(), +m: Me0.Words(), +gs: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q)) -> Me0.Mono(Nt.Wd, Gv9.Exp.run(own9, e, ls, m, gs, q), Gv9.Exp.run(own9, e, ls, m, gs, p)):
   match e:
     case Nt.Exp.loc{+i}:
       Me0.mono.refl(Nt.Wd, Nt.Wds.get(ls, i))
@@ -314,51 +314,51 @@ def exp(+own9: Nat, e: Nt.Exp, +ls: Me0.Words(), +m: Me0.Words(), +gs: Me0.Words
       Me0.if.mono(Nt.Exp.test.run(o, Gv9.Exp.run(own9, x, ls, m, gs, q), Gv9.Exp.run(own9, z, ls, m, gs, q)), Nt.Exp.test.run(o, Gv9.Exp.run(own9, x, ls, m, gs, p), Gv9.Exp.run(own9, z, ls, m, gs, p)), Gv9.Exp.run(own9, a, ls, m, gs, q), Gv9.Exp.run(own9, a, ls, m, gs, p), Gv9.Exp.run(own9, b, ls, m, gs, q), Gv9.Exp.run(own9, b, ls, m, gs, p),
         Me0.test.mono(o, Gv9.Exp.run(own9, x, ls, m, gs, q), Gv9.Exp.run(own9, x, ls, m, gs, p), Gv9.Exp.run(own9, z, ls, m, gs, q), Gv9.Exp.run(own9, z, ls, m, gs, p), exp(own9, x, ls, m, gs, p, q, le), exp(own9, z, ls, m, gs, p, q, le)), exp(own9, a, ls, m, gs, p, q, le), exp(own9, b, ls, m, gs, p, q, le))
 
-def exps(+own9: Nat, es: List<&2, Nt.Exp>, +ls: Me0.Words(), +m: Me0.Words(), +gs: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q)) -> Me0.Mono(Me0.Words(), Gv9.Exp.runs(own9, es, ls, m, gs, q), Gv9.Exp.runs(own9, es, ls, m, gs, p)):
+def exps(+own9: Gv9.Low, es: List<&2, Nt.Exp>, +ls: Me0.Words(), +m: Me0.Words(), +gs: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q)) -> Me0.Mono(Me0.Words(), Gv9.Exp.runs(own9, es, ls, m, gs, q), Gv9.Exp.runs(own9, es, ls, m, gs, p)):
   match es:
     case Nil{}:
       {==}
     case Con{+e, +rest}:
       Me0.two(Nt.Wd, Me0.Words(), Me0.Words(), Gv9.Exp.run(own9, e, ls, m, gs, q), Gv9.Exp.run(own9, e, ls, m, gs, p), Gv9.Exp.runs(own9, rest, ls, m, gs, q), Gv9.Exp.runs(own9, rest, ls, m, gs, p), u => v => Nt.Wds.cons(u, v), exp(own9, e, ls, m, gs, p, q, le), exps(own9, rest, ls, m, gs, p, q, le), u => Me0.cons.none(u), +u => {==}, +u => +v => {==})
 
-def expr(+own9: Nat, +e: Nt.Exp, +ls: Me0.Words(), s: Nt.State, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Mono(Nt.Wd, Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), Gv9.State.exp(own9, s, e, ls)):
+def expr(+own9: Gv9.Low, +e: Nt.Exp, +ls: Me0.Words(), s: Nt.State, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Mono(Nt.Wd, Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), Gv9.State.exp(own9, s, e, ls)):
   match s f:
     case Nt.State{+m, +gs, +pages, _, _} Tuple{x, _}:
       exp(own9, e, ls, m, gs, pages, q, Me0.more(pages, p, q, x, le))
 
-def exprs(+own9: Nat, +es: List<&2, Nt.Exp>, +ls: Me0.Words(), s: Nt.State, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Mono(Me0.Words(), Gv9.State.exps(own9, Me0.State.paged(s, q), es, ls), Gv9.State.exps(own9, s, es, ls)):
+def exprs(+own9: Gv9.Low, +es: List<&2, Nt.Exp>, +ls: Me0.Words(), s: Nt.State, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Mono(Me0.Words(), Gv9.State.exps(own9, Me0.State.paged(s, q), es, ls), Gv9.State.exps(own9, s, es, ls)):
   match s f:
     case Nt.State{+m, +gs, +pages, _, _} Tuple{x, _}:
       exps(own9, es, ls, m, gs, pages, q, Me0.more(pages, p, q, x, le))
 
-def tests(+own9: Nat, +o: Nt.Test, +x: Nt.Exp, +z: Nt.Exp, +ls: Me0.Words(), +s: Nt.State, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +f: Me0.Full(s, p)) -> Me0.Mono(Bool, Gv9.State.test(own9, Me0.State.paged(s, q), o, x, z, ls), Gv9.State.test(own9, s, o, x, z, ls)):
+def tests(+own9: Gv9.Low, +o: Nt.Test, +x: Nt.Exp, +z: Nt.Exp, +ls: Me0.Words(), +s: Nt.State, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +f: Me0.Full(s, p)) -> Me0.Mono(Bool, Gv9.State.test(own9, Me0.State.paged(s, q), o, x, z, ls), Gv9.State.test(own9, s, o, x, z, ls)):
   Me0.test.mono(o, Gv9.State.exp(own9, Me0.State.paged(s, q), x, ls), Gv9.State.exp(own9, s, x, ls), Gv9.State.exp(own9, Me0.State.paged(s, q), z, ls), Gv9.State.exp(own9, s, z, ls), expr(own9, x, ls, s, p, q, le, f), expr(own9, z, ls, s, p, q, le, f))
 
-def store.next(+own9: Nat, +s: Nt.State, +a: Nat, +w: Nt.Wd, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.maybe(Gv9.State.store(own9, Me0.State.paged(s, q), a, w), Gv9.State.store(own9, s, a, w), q, p):
+def store.next(+own9: Gv9.Low, +s: Nt.State, +a: Nat, +w: Nt.Wd, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.maybe(Gv9.State.store(own9, Me0.State.paged(s, q), a, w), Gv9.State.store(own9, s, a, w), q, p):
   pick.next(own9, Ck.Put.ok(Gv9.rule(own9), a), Nt.State.store(Me0.State.paged(s, q), a, w), Nt.State.store(s, a, w), q, p, Me0.store.next(s, a, w, p, q, le, f))
 
-def put.of(+own9: Nat, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.maybe(Gv9.State.put.of(own9, w, Me0.State.paged(s, q), a), Gv9.State.put.of(own9, w, s, a), q, p):
+def put.of(+own9: Gv9.Low, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.maybe(Gv9.State.put.of(own9, w, Me0.State.paged(s, q), a), Gv9.State.put.of(own9, w, s, a), q, p):
   match w:
     case Some{+x}:
       store.next(own9, s, a, x, p, q, le, f)
     case None{}:
       Unit{}
 
-def put.next(+own9: Nat, s: Nt.State, pl: Nt.Place, +b: Word(8n), +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.maybe(Gv9.State.put(own9, Me0.State.paged(s, q), pl, b), Gv9.State.put(own9, s, pl, b), q, p):
+def put.next(+own9: Gv9.Low, s: Nt.State, pl: Nt.Place, +b: Word(8n), +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.maybe(Gv9.State.put(own9, Me0.State.paged(s, q), pl, b), Gv9.State.put(own9, s, pl, b), q, p):
   match s pl f:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.Place{+a, +i} f0:
       put.of(own9, Nt.Raw.put(i, Nt.Mem.get(m, a), b), Nt.State{m, gs, pages, max, oks}, a, p, q, le, f0)
 
-def cell.next(+own9: Nat, +s: Nt.State, +t: Nt.Cell, +ws: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.made(Gv9.State.cell(own9, Me0.State.paged(s, q), t, ws), Gv9.State.cell(own9, s, t, ws), q, p):
+def cell.next(+own9: Gv9.Low, +s: Nt.State, +t: Nt.Cell, +ws: Me0.Words(), +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.made(Gv9.State.cell(own9, Me0.State.paged(s, q), t, ws), Gv9.State.cell(own9, s, t, ws), q, p):
   %Equal.sym(Nat, Gv9.State.next(Me0.State.paged(s, q)), Gv9.State.next(s), next.paged(own9, s, q)) : Me0.Next.made(Bool.pick(Nt.Made, Ck.Cell.ok(Gv9.rule(own9), t, _, List.length(&2, Nt.Wd, ws)), Nt.State.cell(Me0.State.paged(s, q), t, ws), Nt.Made.wrong{}), Gv9.State.cell(own9, s, t, ws), q, p)
   pick.made(own9, Ck.Cell.ok(Gv9.rule(own9), t, Gv9.State.next(s), List.length(&2, Nt.Wd, ws)), Nt.State.cell(Me0.State.paged(s, q), t, ws), Nt.State.cell(s, t, ws), q, p, Me0.cell.next(s, t, ws, p, q, le, f))
 
-def imm(+own9: Nat, s: Nt.State, +w: Nt.Wd, +ls: Me0.Words()) -> {Gv9.State.exp(own9, s, Nt.Exp.imm{w}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:
+def imm(+own9: Gv9.Low, s: Nt.State, +w: Nt.Wd, +ls: Me0.Words()) -> {Gv9.State.exp(own9, s, Nt.Exp.imm{w}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:
   match s:
     case Nt.State{_, _, _, _, _}:
       {==}
 
-def grows(+own9: Nat, +e: Nt.Exp, +ls: Me0.Words(), +s: Nt.State, +d: Nt.Ins, -f: Nt.Ins -> Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Ins -> Nt.Wd -> Nt.State -> Nt.Res, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +l: Me0.Full(s, p), c: Me0.Some.pages(e), h: @+w: Nt.Wd -> @+t: Nt.State -> @+e: Me0.Full(t, p) -> Me0.Wide(f(d, w, Me0.State.paged(t, q)), g(d, w, t), q, p)) ->
+def grows(+own9: Gv9.Low, +e: Nt.Exp, +ls: Me0.Words(), +s: Nt.State, +d: Nt.Ins, -f: Nt.Ins -> Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Ins -> Nt.Wd -> Nt.State -> Nt.Res, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +l: Me0.Full(s, p), c: Me0.Some.pages(e), h: @+w: Nt.Wd -> @+t: Nt.State -> @+e: Me0.Full(t, p) -> Me0.Wide(f(d, w, Me0.State.paged(t, q)), g(d, w, t), q, p)) ->
   Me0.Wide(Nt.Res.num(Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), k => Nt.Res.made(Nt.State.grow(Me0.State.paged(s, q), k), f(d))), Nt.Res.num(Gv9.State.exp(own9, s, e, ls), k => Nt.Res.made(Nt.State.grow(s, k), g(d))), q, p):
   (+n, (+e0, +some)) = c
   %Equal.sym(Nt.Exp, e, Nt.Exp.imm{Nt.Wd.num{n}}, e0) : Me0.Wide(Nt.Res.num(Gv9.State.exp(own9, Me0.State.paged(s, q), _, ls), k => Nt.Res.made(Nt.State.grow(Me0.State.paged(s, q), k), f(d))), Nt.Res.num(Gv9.State.exp(own9, s, _, ls), k => Nt.Res.made(Nt.State.grow(s, k), g(d))), q, p)
@@ -368,21 +368,21 @@ def grows(+own9: Nat, +e: Nt.Exp, +ls: Me0.Words(), +s: Nt.State, +d: Nt.Ins, -f
     Me0.Wide(Nt.Res.made(Nt.State.grow(Me0.State.paged(s, q), n), f(d)), Nt.Res.num(_, k => Nt.Res.made(Nt.State.grow(s, k), g(d))), q, p)
   Me0.made(Nt.State.grow(Me0.State.paged(s, q), n), Nt.State.grow(s, n), f(d), g(d), q, p, Me0.grow.next(s, n, some, p, q, le, l), h)
 
-def set.run(+own9: Nat, +n: Nat, +d: Nt.Ins, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +i: Nat, +w: Nt.Wd, +p: Nat, +q: Nat, h: Sp.And({Nt.State.set(Me0.State.paged(s, q), i, w) == Me0.State.paged(Nt.State.set(s, i, w), q) : Nt.State}, Me0.Full(Nt.State.set(s, i, w), p)),
+def set.run(+own9: Gv9.Low, +n: Nat, +d: Nt.Ins, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +i: Nat, +w: Nt.Wd, +p: Nat, +q: Nat, h: Sp.And({Nt.State.set(Me0.State.paged(s, q), i, w) == Me0.State.paged(Nt.State.set(s, i, w), q) : Nt.State}, Me0.Full(Nt.State.set(s, i, w), p)),
   g: @+l: Me0.Full(Nt.State.set(s, i, w), p) -> Me0.Wide(Gv9.Ins.run(own9, n, d, ls, Me0.State.paged(Nt.State.set(s, i, w), q), fs), Gv9.Ins.run(own9, n, d, ls, Nt.State.set(s, i, w), fs), q, p)) -> Me0.Wide(Gv9.Ins.run(own9, n, d, ls, Nt.State.set(Me0.State.paged(s, q), i, w), fs), Gv9.Ins.run(own9, n, d, ls, Nt.State.set(s, i, w), fs), q, p):
   (e, +l) = h
   %Equal.sym(Nt.State, Nt.State.set(Me0.State.paged(s, q), i, w), Me0.State.paged(Nt.State.set(s, i, w), q), e) : Me0.Wide(Gv9.Ins.run(own9, n, d, ls, _, fs), Gv9.Ins.run(own9, n, d, ls, Nt.State.set(s, i, w), fs), q, p)
   g(l)
 
-def flat.get.run(+own9: Nat, +n0: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +p: Nat, +q: Nat, e0: {Nt.State.flat(Me0.State.paged(s, q)) == Nt.State.flat(s) : Nt.Wd}, h: Me0.Wide(Nt.Res.word(Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), Me0.State.paged(s, q), fs)), Nt.Res.word(Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, s, e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs)), q, p)) -> Me0.Wide(Nt.Res.word(Nt.Flat.get(Nt.State.flat(Me0.State.paged(s, q)), Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), Me0.State.paged(s, q), fs)), Nt.Res.word(Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, s, e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs)), q, p):
+def flat.get.run(+own9: Gv9.Low, +n0: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +p: Nat, +q: Nat, e0: {Nt.State.flat(Me0.State.paged(s, q)) == Nt.State.flat(s) : Nt.Wd}, h: Me0.Wide(Nt.Res.word(Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), Me0.State.paged(s, q), fs)), Nt.Res.word(Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, s, e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs)), q, p)) -> Me0.Wide(Nt.Res.word(Nt.Flat.get(Nt.State.flat(Me0.State.paged(s, q)), Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), Me0.State.paged(s, q), fs)), Nt.Res.word(Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, s, e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs)), q, p):
   %Equal.sym(Nt.Wd, Nt.State.flat(Me0.State.paged(s, q)), Nt.State.flat(s), e0) : Me0.Wide(Nt.Res.word(Nt.Flat.get(_, Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), Me0.State.paged(s, q), fs)), Nt.Res.word(Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, s, e, ls)), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs)), q, p)
   h
 
-def flat.set.run(+own9: Nat, +n0: Nat, +a: Nt.Exp, +e: Nt.Exp, +d: Nt.Ins, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +p: Nat, +q: Nat, e0: {Nt.State.flat(Me0.State.paged(s, q)) == Nt.State.flat(s) : Nt.Wd}, h: Me0.Wide(Nt.Res.word(Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Gv9.State.exp(own9, Me0.State.paged(s, q), a, ls), w), Me0.State.paged(s, q)), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), Nt.Res.word(Gv9.State.exp(own9, s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Gv9.State.exp(own9, s, a, ls), w), s), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), q, p)) -> Me0.Wide(Nt.Res.word(Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(Me0.State.paged(s, q)), Gv9.State.exp(own9, Me0.State.paged(s, q), a, ls), w), Me0.State.paged(s, q)), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), Nt.Res.word(Gv9.State.exp(own9, s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Gv9.State.exp(own9, s, a, ls), w), s), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), q, p):
+def flat.set.run(+own9: Gv9.Low, +n0: Nat, +a: Nt.Exp, +e: Nt.Exp, +d: Nt.Ins, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +p: Nat, +q: Nat, e0: {Nt.State.flat(Me0.State.paged(s, q)) == Nt.State.flat(s) : Nt.Wd}, h: Me0.Wide(Nt.Res.word(Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Gv9.State.exp(own9, Me0.State.paged(s, q), a, ls), w), Me0.State.paged(s, q)), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), Nt.Res.word(Gv9.State.exp(own9, s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Gv9.State.exp(own9, s, a, ls), w), s), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), q, p)) -> Me0.Wide(Nt.Res.word(Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(Me0.State.paged(s, q)), Gv9.State.exp(own9, Me0.State.paged(s, q), a, ls), w), Me0.State.paged(s, q)), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), Nt.Res.word(Gv9.State.exp(own9, s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Gv9.State.exp(own9, s, a, ls), w), s), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), q, p):
   %Equal.sym(Nt.Wd, Nt.State.flat(Me0.State.paged(s, q)), Nt.State.flat(s), e0) : Me0.Wide(Nt.Res.word(Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(_, Gv9.State.exp(own9, Me0.State.paged(s, q), a, ls), w), Me0.State.paged(s, q)), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), Nt.Res.word(Gv9.State.exp(own9, s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Gv9.State.exp(own9, s, a, ls), w), s), s2 => Gv9.Ins.run(own9, n0, d, ls, s2, fs))), q, p)
   h
 
-def run(+own9: Nat, n: Nat, c: Nt.Ins, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +all: Me0.All(fs), ok: Me0.Grows(c), +l: Me0.Full(s, p)) -> Me0.Wide(Gv9.Ins.run(own9, n, c, ls, Me0.State.paged(s, q), fs), Gv9.Ins.run(own9, n, c, ls, s, fs), q, p):
+def run(+own9: Gv9.Low, n: Nat, c: Nt.Ins, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +all: Me0.All(fs), ok: Me0.Grows(c), +l: Me0.Full(s, p)) -> Me0.Wide(Gv9.Ins.run(own9, n, c, ls, Me0.State.paged(s, q), fs), Gv9.Ins.run(own9, n, c, ls, s, fs), q, p):
   match n c ok:
     case +n0 Nt.Ins.let{+e, +d} +k:
       Me0.word(Gv9.State.exp(own9, Me0.State.paged(s, q), e, ls), Gv9.State.exp(own9, s, e, ls), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), Me0.State.paged(s, q), fs), w => Gv9.Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs), q, p, expr(own9, e, ls, s, p, q, le, l), +w => run(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs, p, q, le, all, k, l))

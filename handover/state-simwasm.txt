@@ -171,7 +171,7 @@ TOUCH.LAW, WHERE IT STANDS (31 Dec 19:30, on wip/lanescells 0ab4756e7)
  The verdict on 4ca2c439: part 1 was stopped by a time limit after 6894 s with no answer; part 2 never ran.
 
 THE CHECKED RUN OF A LANE, WHERE IT STANDS
-The one run: src/Compiler/Native/proofs/checked.bend (of wip/turnsend 03455c416, unchanged) with a Rule. checked_same.bend: a checked run that is not wrong is the run (FACT ins for Ins.run, FACT leg for the run up to the
+The one run: src/Compiler/Native/proofs/checked.bend (of wip/turnsend, unchanged) with a Rule. checked_same.bend: a checked run that is not wrong is the run (FACT ins for Ins.run, FACT leg for the run up to the
 first jump), for each rule. Runtime/proofs/own_seen.bend: rule(o) of an Ow.Own, and the lemmas load, store, cell, room of own_heap.bend for the checked run.
 Targets/Spirv/Build/proofs/seen/ (made by handover/inside/seen.py + seen_hand.py on the tree of wip/lanesflow db756295a; it needs the folders lane/ and own/ and the lane_*.bend of that tree): the lemmas of a block and of the
 functions of the runtime (node, cons, head, tail, min, split, norm, fields, arrays), for Gv9.Leg.run. All defs of the folder are in a judged book with 0 refused; seen/sim_block: 7764.
@@ -180,9 +180,11 @@ The store of the word 0 at an end with no memory comes after the jump, so it is 
 THE COLLECTOR: Runtime/proofs/low_seen.bend (rule: no word before 4n+own9) and Targets/Spirv/Build/proofs/seen_col/ (made by handover/inside/seen_col.py + seen_col_hand.py): collect.lane and the entry of a function of a lane
 (lane_enter.bend) for this rule, with own9 = w - 4, w the list of watched frames.
 checked_kept.bend, own_kept.bend: a word that the rule does not let a run store is as before.
-OPEN: 1. ONE rule for a call of a lane: Rule{lo = w, seen = bottom frame + ks, off = from the end of the piece on, shut = Nil, forks = None}. Way: (a) a run with lo alone in a memory of p pages is the run that has the end too
-(checked_high, to be made as checked_same.bend; the pages stay below max); (b) lane_far.call then gives the run in the big memory with the end; (c) the block lemmas (rule of an Ow.Own) go up to the bigger rule (a rule that
-allows more has the same run); (d) lane_law.bend with checked_passes.bend of wip/turnsend.
+low_seen.bend: the rule now also has shut = ks9, places where the collector never stores: the shown cells that lie between the spaces of the lane itself (N.Lane.others has them). collect.lane asks that they are some of ks.
+Native/proofs/checked_more.bend 619 (checked_more.py): the run of a rule is wrong, or it is the run of each rule that allows more (More). Runtime/proofs/checked_high.bend 626: in a memory of p pages a rule may also forbid what is behind them.
+Runtime/proofs/wide_seen.bend 980 (wide_seen.py) and Targets/Spirv/Build/proofs/seen_far/ (seen_col.py far), lane_enter 5453: ONE rule for the entry of a function in the whole memory:
+ Rule{lo = 4n+w9, seen = seen9, off = [the n9 words from the end of the piece on], shut = ks9, forks = None}. Its Passes is that of checked_passes.bend of wip/turnsend, of which this branch has an unchanged copy.
+OPEN: 1. the block lemmas (rule of an Ow.Own) go up to this rule with checked_more; then a copy of lane_law.bend gives Goes.kept and Ends.kept of lanes_turns.bend beside Block.law.
 2. no frame of a fork is asked for (forks = None{}). 3. from the checked run to Touch.law: the words of the control part and the notes.
 
 THE CONTROL WORDS OF A TURN (31 Dec, on wip/workroom caf90af89)

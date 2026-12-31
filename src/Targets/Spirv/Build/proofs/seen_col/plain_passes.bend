@@ -5,10 +5,10 @@ import ../../../../../Compiler/Native/proofs/passes.bend as Me0
 import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Native/impl.bend as Nt
 
-def Fn.run(+own9: Nat, +p: Nat, f: Nt.Fn, +ws: Me0.Wds(), +s: Nt.State, +fs: Me0.Fs()) -> Nt.Res:
+def Fn.run(+own9: Gv9.Low, +p: Nat, f: Nt.Fn, +ws: Me0.Wds(), +s: Nt.State, +fs: Me0.Fs()) -> Nt.Res:
   Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), c => Gv9.Ins.run(own9, p, c, ws, s, fs))
 
-def Passes(+own9: Nat, n: Nat, c: Nt.Ins, +ls: Me0.Wds(), +s: Nt.State, +fs: Me0.Fs(), +g: Me0.Stop) -> Data:
+def Passes(+own9: Gv9.Low, n: Nat, c: Nt.Ins, +ls: Me0.Wds(), +s: Nt.State, +fs: Me0.Fs(), +g: Me0.Stop) -> Data:
   match n c:
     case +n0 Nt.Ins.let{e, d}:
       Me0.In.word(Gv9.State.exp(own9, s, e, ls), w => Passes(own9, n0, d, Nt.Wds.snoc(ls, w), s, fs, g))

@@ -10,9 +10,9 @@ import ../../../../../Compiler/Runtime/proofs/arr_seal.bend as Ase
 import ../../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
+import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ./plain_gc_spec.bend as Sp0
 import ../../../../../Compiler/Runtime/impl.bend as Rt
-import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Runtime/proofs/arr_ops.bend as Ao
 import ../../../../../Compiler/Runtime/proofs/arr_num.bend as An
 import ./plain_arr_gap.bend as Arg0
@@ -33,53 +33,53 @@ import ./plain_arr_fill.bend as Af0
 import ../../../../../Compiler/Runtime/proofs/arr_cell.bend as Ac
 import ../../../../../Compiler/Runtime/proofs/arr_gap.bend as Arg
 
-def loop.seal(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +b: Nat, +s: Nt.State, +f: Nt.Wd, +g: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hg: {Nt.State.flat(s) == g : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
+def loop.seal(+own9: Gv9.Low, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +b: Nat, +s: Nt.State, +f: Nt.Wd, +g: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hg: {Nt.State.flat(s) == g : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   fresh: Ase.Fresh(t, k, es), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)), ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree}, h: Me0.Loop(A.Sh.r(t), ds, max, Ase.Size(t, Nt.Flat.size(k)), b, f, g, es)) -> Ad2.Born(ds, max, s, Ase0.Seal.run(own9, 2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, z):
   (+flat, (+e, (place, els))) = h
   +e2 = Equal.sym(Nat, A.Flat.end(g), A.Flat.end(f), e)
   Ad20.seal.born(own9, q, t, b0, o, k, es, z, ds, max, s, g, b, fs, found, hg, (%e2 : Ft.Cap(Sp.Pages.most(), _); c), flat, place, fresh, els, (%e2 : Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), _); hi), ez)
 
-def Copy.run(+own9: Nat, +k: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+def Copy.run(+own9: Gv9.Low, +k: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.array.copy()}, [w, Nt.Wd.num{i}, v, tw], s, fs)
 
-def size.at(+own9: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +n: Nat, +r: Nat, s: Nt.State, +fits: {Nt.Nat.fits(A.Block.size(r, n)) == True{} : Bool}) ->
+def size.at(+own9: Gv9.Low, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +n: Nat, +r: Nat, s: Nt.State, +fits: {Nt.Nat.fits(A.Block.size(r, n)) == True{} : Bool}) ->
   {Gv9.State.exps(own9, s, [Rt.Block.size(Rt.L(5n), Rt.L(4n))], Me0.Copy.ls(w, i, v, tw, n, r, Nil{})) == Some{[Nt.Wd.num{A.Block.size(r, n)}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   match s:
     case Nt.State{_, _, _, _, _}:
       Ao.cons(Ase.Size.exp(Some{Nt.Wd.num{r}}, Some{Nt.Wd.num{n}}), Nt.Wd.num{A.Block.size(r, n)}, Some{Nil{}}, Nil{}, Ase.size.exp(Some{Nt.Wd.num{r}}, Some{Nt.Wd.num{n}}, r, n, {==}, {==}, fits), {==})
 
-def count.at(+own9: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +ls: List<&2, Nt.Wd>, s: Nt.State, +deep: Sp.Le(k, Nt.Flat.depth())) -> {Gv9.State.exp(own9, s, Rt.Block.count(Rt.L(0n)), Con{Nt.Wd.arr{a, s0, k, ou}, ls}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
+def count.at(+own9: Gv9.Low, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +ls: List<&2, Nt.Wd>, s: Nt.State, +deep: Sp.Le(k, Nt.Flat.depth())) -> {Gv9.State.exp(own9, s, Rt.Block.count(Rt.L(0n)), Con{Nt.Wd.arr{a, s0, k, ou}, ls}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
   match s:
     case Nt.State{_, _, _, _, _}:
       An.count(a, s0, k, ou, Nt.Wd.none{}, Nt.Wd.none{}, deep)
 
-def width.at(+own9: Nat, +j: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +ls: List<&2, Nt.Wd>, s: Nt.State, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, +has: {Nt.Wds.get(ls, j) == Some{A.Sh.word(t, b0, o)} : Maybe<&2, Nt.Wd>}) -> {Gv9.State.exp(own9, s, Rt.Shape.width(Rt.L(j)), ls) == Some{Nt.Wd.num{A.Sh.r(t)}} : Maybe<&2, Nt.Wd>}:
+def width.at(+own9: Gv9.Low, +j: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +ls: List<&2, Nt.Wd>, s: Nt.State, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, +has: {Nt.Wds.get(ls, j) == Some{A.Sh.word(t, b0, o)} : Maybe<&2, Nt.Wd>}) -> {Gv9.State.exp(own9, s, Rt.Shape.width(Rt.L(j)), ls) == Some{Nt.Wd.num{A.Sh.r(t)}} : Maybe<&2, Nt.Wd>}:
   match s:
     case Nt.State{_, _, _, _, _}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(ls, j), Some{A.Sh.word(t, b0, o)}, has) : {Nt.Exp.op.run(Nt.Op.size{}, Some{Nt.Wd.none{}}, _) == Some{Nt.Wd.num{A.Sh.r(t)}} : Maybe<&2, Nt.Wd>}
       Ase.sh.size(t, b0, o, fr)
 
-def copy.does(+own9: Nat, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +z: Nat, +v: Nt.Wd, +tw: Nt.Wd, +s: Nt.State, +x: Nt.Wd, +t: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, a: {Gv9.State.exp(own9, s, Rt.Block.count(Rt.L(0n)), [w, Nt.Wd.num{i}, v, tw]) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>},
+def copy.does(+own9: Gv9.Low, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +z: Nat, +v: Nt.Wd, +tw: Nt.Wd, +s: Nt.State, +x: Nt.Wd, +t: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, a: {Gv9.State.exp(own9, s, Rt.Block.count(Rt.L(0n)), [w, Nt.Wd.num{i}, v, tw]) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>},
   c: {Gv9.State.exp(own9, s, Rt.Shape.width(Rt.L(3n)), [w, Nt.Wd.num{i}, v, tw, Nt.Wd.num{n}]) == Some{Nt.Wd.num{r}} : Maybe<&2, Nt.Wd>}, b: {Gv9.State.exps(own9, s, [Rt.Block.size(Rt.L(5n), Rt.L(4n))], Me0.Copy.ls(w, i, v, tw, n, r, Nil{})) == Some{[Nt.Wd.num{z}]} : Maybe<&2, List<&2, Nt.Wd>>},
   room: {Arg0.Room.run(own9, q, z, s, fs) == Nt.Res.ret{x, t} : Nt.Res}, g: D0.Does(own9, Me0.Copy.if(), q, Me0.Copy.ls(w, i, v, tw, n, r, [x]), t, fs, o)) -> D0.Does(own9, D.Fun.body(Rt.Fun.array.copy()), q, [w, Nt.Wd.num{i}, v, tw], s, fs, o):
   (Nt.Wd.num{n}, (a, (Nt.Wd.num{r}, (c, ([Nt.Wd.num{z}], (x, (t, (b, (room, g)))))))))
 
-def copy.head(+own9: Nat, +q: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, found: Me0.Copy.found(fs), h: D0.Does(own9, D.Fun.body(Rt.Fun.array.copy()), q, [w, Nt.Wd.num{i}, v, tw], s, fs, o)) -> {Copy.run(own9, 1n+q, w, i, v, tw, s, fs) == o : Nt.Res}:
+def copy.head(+own9: Gv9.Low, +q: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, found: Me0.Copy.found(fs), h: D0.Does(own9, D.Fun.body(Rt.Fun.array.copy()), q, [w, Nt.Wd.num{i}, v, tw], s, fs, o)) -> {Copy.run(own9, 1n+q, w, i, v, tw, s, fs) == o : Nt.Res}:
   D0.fun.run(own9, Rt.Fun.array.copy(), q, [w, Nt.Wd.num{i}, v, tw], s, fs, o, Me0.copy.fun(fs, found), {==}, h)
 
-def copy.no(+own9: Nat, +q: Nat, +ls: List<&2, Nt.Wd>, +t: Nt.State, +fs: List<&2, Nt.Fun>, +has: {Nt.Wds.get(ls, 6n) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}) -> D0.Does(own9, Me0.Copy.if(), q, ls, t, fs, Nt.Res.ret{Nt.Wd.none{}, t}):
+def copy.no(+own9: Gv9.Low, +q: Nat, +ls: List<&2, Nt.Wd>, +t: Nt.State, +fs: List<&2, Nt.Fun>, +has: {Nt.Wds.get(ls, 6n) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}) -> D0.Does(own9, Me0.Copy.if(), q, ls, t, fs, Nt.Res.ret{Nt.Wd.none{}, t}):
   Inl{(Ar0.none.test(own9, t, 6n, Nt.Wd.none{}, True{}, ls, has, {==}), Ar0.ret.does(own9, t, q, Nt.Wd.none{}, ls, fs))}
 
-def copy.yes(+own9: Nat, +q: Nat, +ls: List<&2, Nt.Wd>, +b: Nat, +t: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +has: {Nt.Wds.get(ls, 6n) == Some{Nt.Wd.num{b}} : Maybe<&2, Nt.Wd>}, h: D0.Does(own9, Me0.Copy.rest(), q, ls, t, fs, o)) -> D0.Does(own9, Me0.Copy.if(), q, ls, t, fs, o):
+def copy.yes(+own9: Gv9.Low, +q: Nat, +ls: List<&2, Nt.Wd>, +b: Nat, +t: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +has: {Nt.Wds.get(ls, 6n) == Some{Nt.Wd.num{b}} : Maybe<&2, Nt.Wd>}, h: D0.Does(own9, Me0.Copy.rest(), q, ls, t, fs, o)) -> D0.Does(own9, Me0.Copy.if(), q, ls, t, fs, o):
   Inr{(Ar0.none.test(own9, t, 6n, Nt.Wd.num{b}, False{}, ls, has, {==}), h)}
 
-def rest.does(+own9: Nat, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +a: Nat, +v: Nt.Wd, +tw: Nt.Wd, +t: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res,
+def rest.does(+own9: Gv9.Low, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +a: Nat, +v: Nt.Wd, +tw: Nt.Wd, +t: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res,
   es: {Gv9.State.exps(own9, t, [Rt.L(0n), Rt.N(0n), Rt.L(4n), Me0.Copy.at(Rt.N(0n)), Rt.L(3n)], Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}])) == Some{[w, Nt.Wd.num{0n}, Nt.Wd.num{n}, Nt.Wd.adr{a}, tw]} : Maybe<&2, List<&2, Nt.Wd>>},
   all: {Sp0.Fn.run(own9, q, Nt.Fn.rt{Rt.Rt.array.all()}, [w, Nt.Wd.num{0n}, Nt.Wd.num{n}, Nt.Wd.adr{a}, tw], t, fs) == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res},
   h: D0.Does(own9, Me0.Copy.tail(), q, Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}]), u, fs, o)) -> D0.Does(own9, Me0.Copy.rest(), q, Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}]), t, fs, o):
   ([w, Nt.Wd.num{0n}, Nt.Wd.num{n}, Nt.Wd.adr{a}, tw], (Nt.Wd.num{0n}, (u, (es, (all, h)))))
 
-def tail.put(+own9: Nat, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +x: Nat, +v: Nt.Wd, +tw: Nt.Wd, +u: Nt.State, +u2: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res,
+def tail.put(+own9: Gv9.Low, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +x: Nat, +v: Nt.Wd, +tw: Nt.Wd, +u: Nt.State, +u2: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res,
   some: {Gv9.State.test(own9, u, Nt.Test.none{}, Rt.L(2n), Sl.Exp.any(), Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}])) == Some{False{}} : Maybe<&2, Bool>},
   e1: {Gv9.State.exps(own9, u, [Rt.L(2n), Me0.Copy.at(Rt.L(1n)), Rt.N(0n), Rt.L(5n)], Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}])) == Some{[v, Nt.Wd.adr{x}, Nt.Wd.num{0n}, Nt.Wd.num{r}]} : Maybe<&2, List<&2, Nt.Wd>>},
   put: {Aw0.Set.run(own9, q, v, x, 0n, r, u, fs) == Nt.Res.ret{Nt.Wd.num{0n}, u2} : Nt.Res},
@@ -87,13 +87,13 @@ def tail.put(+own9: Nat, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat,
   h: {Sp0.Fn.run(own9, q, Nt.Fn.rt{Rt.Rt.array.seal()}, [Nt.Wd.adr{b}, Nt.Wd.num{n}, tw], u2, fs) == o : Nt.Res}) -> D0.Does(own9, Me0.Copy.tail(), q, Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}]), u, fs, o):
   Inr{(some, ([v, Nt.Wd.adr{x}, Nt.Wd.num{0n}, Nt.Wd.num{r}], (Nt.Wd.num{0n}, (u2, (e1, (put, ([Nt.Wd.adr{b}, Nt.Wd.num{n}, tw], (e2, h))))))))}
 
-def tail.none(+own9: Nat, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +u: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res,
+def tail.none(+own9: Gv9.Low, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +u: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res,
   none: {Gv9.State.test(own9, u, Nt.Test.none{}, Rt.L(2n), Sl.Exp.any(), Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}])) == Some{True{}} : Maybe<&2, Bool>},
   e2: {Gv9.State.exps(own9, u, [Me0.Copy.b(), Rt.L(4n), Rt.L(3n)], Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}])) == Some{[Nt.Wd.adr{b}, Nt.Wd.num{n}, tw]} : Maybe<&2, List<&2, Nt.Wd>>},
   h: {Sp0.Fn.run(own9, q, Nt.Fn.rt{Rt.Rt.array.seal()}, [Nt.Wd.adr{b}, Nt.Wd.num{n}, tw], u, fs) == o : Nt.Res}) -> D0.Does(own9, Me0.Copy.tail(), q, Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}]), u, fs, o):
   Inl{(none, ([Nt.Wd.adr{b}, Nt.Wd.num{n}, tw], (e2, h)))}
 
-def all.args(+own9: Nat, t: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +hi: Sp.Le(Nat.add(A.Block.size(r, n), b), end)) ->
+def all.args(+own9: Gv9.Low, t: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +hi: Sp.Le(Nat.add(A.Block.size(r, n), b), end)) ->
   {Gv9.State.exps(own9, t, [Rt.L(0n), Rt.N(0n), Rt.L(4n), Me0.Copy.at(Rt.N(0n)), Rt.L(3n)], Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}])) == Some{[w, Nt.Wd.num{0n}, Nt.Wd.num{n}, Nt.Wd.adr{3n+b}, tw]} : Maybe<&2, List<&2, Nt.Wd>>}:
   match t:
     case Nt.State{_, _, _, _, _}:
@@ -105,7 +105,7 @@ def all.args(+own9: Nat, t: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: 
         Ao.cons(Some{Nt.Wd.num{0n}}, Nt.Wd.num{0n}, Nt.Wds.cons(Some{Nt.Wd.num{n}}, m1), Con{Nt.Wd.num{n}, l1}, {==}, Ao.cons(Some{Nt.Wd.num{n}}, Nt.Wd.num{n}, m1, l1, {==},
           Ao.cons(x1, Nt.Wd.adr{3n+b}, Some{l2}, l2, Me0.at.exp(b, r, 0n, end, c, L.le.skip(3n, Nat.mul(n, r), b, end, hi)), {==}))))
 
-def put.args(+own9: Nat, u: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +in: Sp.Le(Nat.add(r, Ag.Place(r, i, b)), end)) ->
+def put.args(+own9: Gv9.Low, u: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +in: Sp.Le(Nat.add(r, Ag.Place(r, i, b)), end)) ->
   {Gv9.State.exps(own9, u, [Rt.L(2n), Me0.Copy.at(Rt.L(1n)), Rt.N(0n), Rt.L(5n)], Me0.Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}])) == Some{[v, Nt.Wd.adr{Ag.Place(r, i, b)}, Nt.Wd.num{0n}, Nt.Wd.num{r}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   match u:
     case Nt.State{_, _, _, _, _}:
@@ -114,27 +114,27 @@ def put.args(+own9: Nat, u: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: 
       +l = {[Nt.Wd.num{0n}, Nt.Wd.num{r}] : List<&2, Nt.Wd>}
       Ao.cons(Some{v}, v, Nt.Wds.cons(e, Some{l}), Con{Nt.Wd.adr{x}, l}, {==}, Ao.cons(e, Nt.Wd.adr{x}, Some{l}, l, Me0.at.exp(b, r, i, end, c, K.le.trans(x, Nat.add(r, x), end, L.le.up(r, x), in)), {==}))
 
-def seal.args(+own9: Nat, u: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +more: List<&2, Nt.Wd>, +fb: {Nt.Nat.fits(b) == True{} : Bool}) ->
+def seal.args(+own9: Gv9.Low, u: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +more: List<&2, Nt.Wd>, +fb: {Nt.Nat.fits(b) == True{} : Bool}) ->
   {Gv9.State.exps(own9, u, [Me0.Copy.b(), Rt.L(4n), Rt.L(3n)], Me0.Copy.ls(w, i, v, tw, n, r, Con{Nt.Wd.num{b}, more})) == Some{[Nt.Wd.adr{b}, Nt.Wd.num{n}, tw]} : Maybe<&2, List<&2, Nt.Wd>>}:
   match u:
     case Nt.State{_, _, _, _, _}:
       Ao.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{0n}, Nt.Wd.num{b}), Nt.Wd.adr{b}, Some{[Nt.Wd.num{n}, tw]}, [Nt.Wd.num{n}, tw], Me0.b.exp(b, fb), {==})
 
-def Copy.val(+own9: Nat, +s: Nt.State, +v: Nt.Wd, w: Maybe<&2, A.Row()>) -> Data:
+def Copy.val(+own9: Gv9.Low, +s: Nt.State, +v: Nt.Wd, w: Maybe<&2, A.Row()>) -> Data:
   match w:
     case None{}:
       {v == Nt.Wd.none{} : Nt.Wd}
     case Some{+w}:
       Sp.And({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, Aw0.Val(own9, s, v, w))
 
-def copy.val.moves(+own9: Nat, +s: Nt.State, +t: Nt.State, +v: Nt.Wd, w: Maybe<&2, A.Row()>, +mv: As.Moves(s, t), h: Copy.val(own9, s, v, w)) -> Copy.val(own9, t, v, w):
+def copy.val.moves(+own9: Gv9.Low, +s: Nt.State, +t: Nt.State, +v: Nt.Wd, w: Maybe<&2, A.Row()>, +mv: As.Moves(s, t), h: Copy.val(own9, s, v, w)) -> Copy.val(own9, t, v, w):
   match w h:
     case None{} e:
       e
     case Some{+w} Tuple{e, val}:
       (e, Aw0.val.moves(own9, s, t, v, w, mv, val))
 
-def copy.seal(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Nat, +ea: List<&2, A.Row()>, +w: A.Row(), +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +o: Nt.Res, +rp: Nt.Res, +lt: Sp.Le(1n+i, Nt.Flat.size(k)), +sc: A.Row.is(A.Sh.r(t), w), +fresh: Ase.Fresh(t, k, At.Els.cut(Nt.Flat.size(k), s0, ea)),
+def copy.seal(+own9: Gv9.Low, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Nat, +ea: List<&2, A.Row()>, +w: A.Row(), +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +o: Nt.Res, +rp: Nt.Res, +lt: Sp.Le(1n+i, Nt.Flat.size(k)), +sc: A.Row.is(A.Sh.r(t), w), +fresh: Ase.Fresh(t, k, At.Els.cut(Nt.Flat.size(k), s0, ea)),
   +b: Nat, +room: Me0.Copy.room(t, k, ds, max, b, s), +mv: As.Moves(s, u), +lp: Me0.Loop(A.Sh.r(t), ds, max, Ase.Size(t, Nt.Flat.size(k)), b, Nt.State.flat(s), Nt.State.flat(u), At.Els.cut(Nt.Flat.size(k), s0, ea)),
   +did: Aw.Did(u, Nt.State.flat(u), Au.Row.puts(w, Ag.Place(A.Sh.r(t), i, b)), rp),
   g: @+u2: Nt.State -> @+x: Nt.Res -> {rp == Nt.Res.ret{Nt.Wd.num{0n}, u2} : Nt.Res} -> {Ase0.Seal.run(own9, 2n+q, b, Nt.Flat.size(k), t, b0, False{}, u2, fs) == x : Nt.Res} -> {o == x : Nt.Res}) -> Ad2.Born(ds, max, s, o, k, Me0.Copy.tree(t, k, i, s0, ea, Some{w})):
@@ -152,7 +152,7 @@ def copy.seal(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Na
     loop.seal(own9, q, t, b0, False{}, k, A.Els.set(es, i, w), Me0.Copy.tree(t, k, i, s0, ea, Some{w}), ds, max, b, u2, f, f2, fs, Me0.copy.sealed(fs, found), {==}, c, Me0.copy.fresh(t, k, i, es, w, sc, fresh), hi, Me0.copy.tree(t, k, i, s0, ea, w, lt), l2),
     +y => j => g(u2, y, e2, j))
 
-def copy.tail(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Nat, +ea: List<&2, A.Row()>, +wa: Nt.Wd, +v: Nt.Wd, w: Maybe<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +o: Nt.Res, +good: Me0.Copy.new(A.Sh.r(t), Nt.Flat.size(k), i, w), +val: Copy.val(own9, u, v, w),
+def copy.tail(+own9: Gv9.Low, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Nat, +ea: List<&2, A.Row()>, +wa: Nt.Wd, +v: Nt.Wd, w: Maybe<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +o: Nt.Res, +good: Me0.Copy.new(A.Sh.r(t), Nt.Flat.size(k), i, w), +val: Copy.val(own9, u, v, w),
   +fresh: Ase.Fresh(t, k, At.Els.cut(Nt.Flat.size(k), s0, ea)), +b: Nat, +room: Me0.Copy.room(t, k, ds, max, b, s), +few: Sp.Le(1n+A.Sh.r(t), 2n+q), +fb: {Nt.Nat.fits(b) == True{} : Bool}, +mv: As.Moves(s, u),
   +lp: Me0.Loop(A.Sh.r(t), ds, max, Ase.Size(t, Nt.Flat.size(k)), b, Nt.State.flat(s), Nt.State.flat(u), At.Els.cut(Nt.Flat.size(k), s0, ea)),
   g: @+x: Nt.Res -> D0.Does(own9, Me0.Copy.tail(), 2n+q, Me0.Copy.ls(wa, i, v, A.Sh.wd(t, b0), Nt.Flat.size(k), A.Sh.r(t), [Nt.Wd.num{b}, Nt.Wd.num{0n}]), u, fs, x) -> {o == x : Nt.Res}) -> Ad2.Born(ds, max, s, o, k, Me0.Copy.tree(t, k, i, s0, ea, w)):
@@ -184,7 +184,7 @@ def copy.tail(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Na
         +u2 => +y => +ep => j => g(y, tail.put(own9, 2n+q, wa, i, n, r, b, x, v, tw, u, u2, fs, y, Ar0.none.test(own9, u, 2n, v, False{}, Me0.Copy.ls(wa, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}]), {==}, some),
           put.args(own9, u, wa, i, n, r, b, v, tw, A.Flat.end(g1), c1, in1), ep, seal.args(own9, u2, wa, i, n, r, b, v, tw, [Nt.Wd.num{0n}, Nt.Wd.num{0n}], fb), j)))
 
-def copy.last(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Nat, +ea: List<&2, A.Row()>, +wa: Nt.Wd, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +o: Nt.Res, +ra: Nt.Res, +good: Me0.Copy.good(t, k, i, s0, ea, w),
+def copy.last(+own9: Gv9.Low, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Nat, +ea: List<&2, A.Row()>, +wa: Nt.Wd, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +o: Nt.Res, +ra: Nt.Res, +good: Me0.Copy.good(t, k, i, s0, ea, w),
   +b: Nat, +room: Me0.Copy.room(t, k, ds, max, b, s), +val: Copy.val(own9, s, v, w), +few: Sp.Le(1n+A.Sh.r(t), 2n+q), +fb: {Nt.Nat.fits(b) == True{} : Bool}, h: Af.Ended(A.Sh.r(t), s, Nt.State.flat(s), At.Els.cut(Nt.Flat.size(k), s0, ea), 3n+b, ra),
   g: @+u: Nt.State -> @+x: Nt.Res -> {ra == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res} -> D0.Does(own9, Me0.Copy.tail(), 2n+q, Me0.Copy.ls(wa, i, v, A.Sh.wd(t, b0), Nt.Flat.size(k), A.Sh.r(t), [Nt.Wd.num{b}, Nt.Wd.num{0n}]), u, fs, x) -> {o == x : Nt.Res}) ->
   Ad2.Born(ds, max, s, o, k, Me0.Copy.tree(t, k, i, s0, ea, w)):
@@ -201,7 +201,7 @@ def copy.last(+own9: Nat, +q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +i: Nat, +s0: Na
   copy.tail(own9, q, t, b0, k, i, s0, ea, wa, v, w, ds, max, s, u, fs, found, o, new, copy.val.moves(own9, s, u, v, w, mv, val), Me0.cut.fresh(t, k, i, s0, ea, w, good), b, room, few, fb, mv,
     L.snd(As.Moves(s, u), Me0.Loop(r, ds, max, Ase.Size(t, n), b, f, g1, es), ml), +x => j => g(u, x, e, j))
 
-def copy.some(+own9: Nat, +q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +x: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
+def copy.some(+own9: Gv9.Low, +q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +x: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +good: Me0.Copy.good(t, k, i, s0, ea, w), +flat: A.Flat.is(Nt.State.flat(u), ds, max), +b: Nat, +place: Af.Place(ds, Nt.Flat.ws(Nt.State.flat(u)), Ase.Size(t, Nt.Flat.size(k)), b), +from: Af.Source(ds, t, b0, x, a, ea), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(Nt.State.flat(u))), +steps: Sp.Le(Me0.Steps(max), 3n+q),
   +room: {Arg0.Room.run(own9, 2n+q, Ase.Size(t, Nt.Flat.size(k)), s, fs) == Nt.Res.ret{Nt.Wd.num{b}, u} : Nt.Res}, +mv: As.Moves(s, u), +val: Copy.val(own9, s, v, w)) -> Ad2.Born(ds, max, s, Copy.run(own9, 3n+q, Nt.Wd.arr{a, s0, k, ou}, i, v, A.Sh.wd(t, b0), s, fs), k, Me0.Copy.tree(t, k, i, s0, ea, w)):
   +n = Nt.Flat.size(k)
@@ -233,7 +233,7 @@ def copy.some(+own9: Nat, +q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Na
         size.at(own9, wa, i, v, tw, n, r, s, sz), room, copy.yes(own9, 2n+q, ls, b, u, fs, y, {==}, rest.does(own9, 2n+q, wa, i, n, r, b, 3n+b, v, tw, u, u1, fs, y, all.args(own9, u, wa, i, n, r, b, v, tw, end, c, hi), ra, h))))),
     +x => h => h)
 
-def copy.end(+own9: Nat, +q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +y: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
+def copy.end(+own9: Gv9.Low, +q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +y: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +good: Me0.Copy.good(t, k, i, s0, ea, w), +from: Af.Source(ds, t, b0, y, a, ea), +steps: Sp.Le(Me0.Steps(max), 3n+q), +val: Copy.val(own9, s, v, w), +fits: {Nt.Nat.fits(Ase.Size(t, Nt.Flat.size(k))) == True{} : Bool}, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, h: Arg.Roomed(ds, max, Ase.Size(t, Nt.Flat.size(k)), s, Arg0.Room.run(own9, 2n+q, Ase.Size(t, Nt.Flat.size(k)), s, fs))) ->
   Ad2.Bears(ds, max, s, Copy.run(own9, 3n+q, Nt.Wd.arr{a, s0, k, ou}, i, v, A.Sh.wd(t, b0), s, fs), k, Me0.Copy.tree(t, k, i, s0, ea, w)):
   match h:
@@ -251,7 +251,7 @@ def copy.end(+own9: Nat, +q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Nat
       +r1 = {(%e : {Arg0.Room.run(own9, 2n+q, z, s, fs) == Nt.Res.ret{_, u} : Nt.Res}; ra) : {Arg0.Room.run(own9, 2n+q, z, s, fs) == Nt.Res.ret{Nt.Wd.num{b}, u} : Nt.Res}}
       Inr{copy.some(own9, q, a, s0, k, ou, i, v, w, t, b0, y, ds, ea, max, s, u, fs, found, hm, good, is0, b, place, from, le, steps, r1, mv, val)}
 
-def copy.born(+own9: Nat, q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +y: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
+def copy.born(+own9: Gv9.Low, q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Nat, +v: Nt.Wd, +w: Maybe<&2, A.Row()>, +t: A.Sh, +b0: Nat, +y: A.Blk, +ds: List<&2, A.Blk>, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Copy.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +good: Me0.Copy.good(t, k, i, s0, ea, w), +from: Af.Source(ds, t, b0, y, a, ea), +steps: Sp.Le(Me0.Steps(max), q), +val: Copy.val(own9, s, v, w)) ->
   Ad2.Bears(ds, max, s, Copy.run(own9, q, Nt.Wd.arr{a, s0, k, ou}, i, v, A.Sh.wd(t, b0), s, fs), k, Me0.Copy.tree(t, k, i, s0, ea, w)):
   match q:

@@ -9,6 +9,7 @@ import ../../../../../Compiler/Runtime/proofs/lane_regs.bend as R
 import ../../../../../Compiler/Runtime/proofs/gc_room.bend as Rm
 import ../../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
+import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Runtime/proofs/lane_major.bend as Me0
 import ./plain_lane_room.bend as Lm0
 import ../../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
@@ -22,17 +23,16 @@ import ../../../../../Compiler/Runtime/proofs/gc_marks.bend as Mk
 import ../../../../../Compiler/Runtime/proofs/gc_reach.bend as Re
 import ../../../../../Compiler/Runtime/proofs/lane_shown.bend as Sh
 import ../../../../../Compiler/Runtime/proofs/gc_young.bend as Yo
-import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Runtime/proofs/gc_done.bend as Dn
 import ../../../../../Compiler/Runtime/proofs/gc_went.bend as Gw
 import ../../../../../Compiler/Runtime/proofs/gc_keep.bend as Kp
 import ../../../../../Compiler/Runtime/proofs/gc_low.bend as Lw
 import ../../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 
-def Ends(+own9: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Lm.Was, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +vs: List<&2, Nt.Wd>, +c: Nt.Ins, +k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
+def Ends(+own9: Gv9.Low, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Lm.Was, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +vs: List<&2, Nt.Wd>, +c: Nt.Ins, +k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
   Hp.Ex(Rm.Got, e => Sp.And(D0.Does(own9, c, k, ls, s, fs, R.Res.wide(Rm.Got.res(e), vs)), Lm.Got.is(y, q, lq, fl, dn, ks, was, g, xs, a, e)))
 
-def major.low(+own9: Nat, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Lm.Was, +fs: List<&2, Nt.Fun>, +r: Nat, +n: Nat, +a: Nat, +t: Nat, +b: Nat, +w5: Nt.Wd, +w6: Nt.Wd, +w7: Nt.Wd, +w8: Nt.Wd, +m: List<&2, Nt.Wd>, +top: Nat,
+def major.low(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Lm.Was, +fs: List<&2, Nt.Fun>, +r: Nat, +n: Nat, +a: Nat, +t: Nat, +b: Nat, +w5: Nt.Wd, +w6: Nt.Wd, +w7: Nt.Wd, +w8: Nt.Wd, +m: List<&2, Nt.Wd>, +top: Nat,
   +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +xs: Sp.Tree, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +tt: Sp.Le(t, top), +te: Sp.Le(top, end), +ue: Sp.Le(Nat.add(Nat.sub(top, t), Me0.Dest(z, b, o)), end),
   +od: Sp.Le(Me0.Olds(z, b, o), Me0.Dest(z, b, o)), eo: {Nt.Wds.get(us, 5n) == Some{Nt.Wd.adr{o}} : Me0.May()}, +ez: Me0.Slides(us, z),
   rm: Lm0.Roomed(own9, y, R.Places{start, lim, Me0.Olds(z, b, o)}, lq, fl, dn, ks, was, k, Me0.Dest(z, b, o), a, m, Me0.Low.rest(y, z, b, o, Nat.sub(top, t), full, end, next), g, Me0.With.old(us, Me0.Olds(z, b, o)), xs, fs)) ->
@@ -47,12 +47,12 @@ def major.low(+own9: Nat, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Na
     (Nt.Wd.adr{Me0.Olds(z, b, o)}, (Me0.olds.exp(us, z, b, o, eo1), (Nt.Wd.adr{Me0.Wide(y, Me0.Olds(z, b, o), d, u)}, (Me0.wide.exp(y, Me0.With.old(us, Me0.Olds(z, b, o)), Me0.Olds(z, b, o), d, u, end, c, slack, uu, ue, K.le.trans(Me0.Olds(z, b, o), d, Nat.add(u, d), od, L.le.up(u, d)), Me0.get.set(us, 5n, Nt.Wd.adr{Me0.Olds(z, b, o)})),
       ([Nt.Wd.adr{d}, Nt.Wd.num{a}], ({==}, run)))))))))))))), got))
 
-def Moving(+own9: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +ys: Me0.Spots(), +rest: Me0.Spots(), +js: Me0.Spots()) -> Data:
+def Moving(+own9: Gv9.Low, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +ys: Me0.Spots(), +rest: Me0.Spots(), +js: Me0.Spots()) -> Data:
   Sp.And(R.Placed(us, R.Places{start, lim, o}), Sp.And(Lm.Alone(lq, y, R.Places{start, lim, Me0.Olds(z, b, o)}), Sp.And(Lm.Places.fine(y, R.Places{start, lim, Me0.Olds(z, b, o)}, end), Sp.And({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g),
     Sp.And(Sp.And(Sp.Le(Gv9.Lo(own9), Me0.Olds(z, b, o)), Sp.Le(Me0.Dest(z, b, o), t)), Sp.And(Yo.Shut(rest, Me0.Olds(z, b, o), Me0.Dest(z, b, o)), Sp.And(Sp.And(Sh.Cells(js), Sp.And(Sh.Closed(js, js, m1), Sh.Sub(js, ks))), Sp.And(Sp.And(Sh.High(ks), Lm.Since(0n, ks, was, xs, m1, t)),
       Sp.And(Me0.Fresh(dn, Me0.Olds(z, b, o), Me0.Dest(z, b, o)), Sp.And(Sp.Le(Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), end), Sp.And(Me0.Counted(lq, y, ys, Sp.Tree.count(xs), b, o, z, t), Sp.And(Re.Bound(y, lq, g, full), Mj.Later(y, lq, b, a, t, end))))))))))))))
 
-def after.slide(+own9: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +asks: Lm.Asked(lq, a), +few: Lm.Few(lq, Sp.Tree.count(xs)), +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
+def after.slide(+own9: Gv9.Low, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +asks: Lm.Asked(lq, a), +few: Lm.Few(lq, Sp.Tree.count(xs)), +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
   +ys: Me0.Spots(), +rest: Me0.Spots(), +js: Me0.Spots(), mv: Moving(own9, y, start, lim, o, z, lq, dn, ks, was, m1, us, g, xs, a, b, t, full, end, ys, rest, js), +m2: List<&2, Nt.Wd>, +top: Nat, +ns: Me0.Spots(), +zs: Sp.Tree, new: Dn.Heap.new(Me0.Zone.of(b, t, ys, Kp.app(rest, js), xs, fl, m1), m2, top, ns, zs), +sm: Sh.Stays(ks, m1, m2),
   +m3: List<&2, Nt.Wd>, sl: Me0.Slid.is(z, o, b, t, ns, rest, js, ks, xs, zs, fl, m2, m3)) ->
   Lm.Before(y, R.Places{start, lim, Me0.Olds(z, b, o)}, lq, fl, dn, ks, was, Me0.Dest(z, b, o), a, m3, Me0.Low.rest(y, z, b, o, Nat.sub(top, t), full, end, next), g, Me0.With.old(us, Me0.Olds(z, b, o)), Me0.Own(z, o, b, t, ns, rest), xs):
