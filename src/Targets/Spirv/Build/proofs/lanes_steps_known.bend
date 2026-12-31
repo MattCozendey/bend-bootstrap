@@ -221,3 +221,12 @@ def over.two(as: St.Stores(), +ps: St.Stores(), +cs: St.Stores()) -> {Over(Over(
       {==}
     case Con{+a, rest}:
       Equal.cong(St.Stores(), St.Stores(), l => Con{a, l}, Over(Over(rest, ps), cs), Over(rest, Over(ps, cs)), over.two(rest, ps, cs))
+
+# a word that no write of ps is to is under them as it was
+def not.over(ps: St.Stores(), +cs: St.Stores(), +bs: Mm.Buffers, +b: U32, +i: U32, +h: {St.Not(ps, b, i) == True{} : Bool}) -> {St.Get(Over(ps, cs), bs, b, i) == St.Get(cs, bs, b, i) : Maybe<&2, U32>}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{St.Store{+c, +j, +x}, +rest}:
+      %Equal.sym(Bool, St.Same(c, j, b, i), False{}, false.of(St.Same(c, j, b, i), K.and.l(Bool.not(St.Same(c, j, b, i)), St.Not(rest, b, i), h))) : {Bool.pick(Maybe<&2, U32>, _, Some{x}, St.Get(Over(rest, cs), bs, b, i)) == St.Get(cs, bs, b, i) : Maybe<&2, U32>}
+      not.over(rest, cs, bs, b, i, K.and.r(Bool.not(St.Same(c, j, b, i)), St.Not(rest, b, i), h))
