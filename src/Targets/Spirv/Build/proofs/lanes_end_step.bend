@@ -124,6 +124,11 @@ def Seven() -> Sh.Code:
 type Own is Data:
   Own{rp: U32, en: U32, jo: U32, sp: U32, fc: U32, rd: U32}
 
+def Own.fc(o: Own) -> U32:
+  match o:
+    case Own{_, _, _, _, fc, _}:
+      fc
+
 def Own.vars(o: Own, +s: U32) -> V.Facts():
   match o:
     case Own{+rp, +en, +jo, +sp, +fc, +rd}:
