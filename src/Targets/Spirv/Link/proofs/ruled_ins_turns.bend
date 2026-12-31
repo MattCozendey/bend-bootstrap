@@ -85,7 +85,7 @@ def ends.last(+nr: Ck.Rule, +w: Nt.Wd, +st: I.St, +ev: I.Env, +vs: Hw.Vs(), +v: 
   (+k, (+m, (+gs2, (+f, (s3, (_, (+bank, (+us, (+pc, (+kc, (+re, (+xs, (si, (bl, (rh, (+up, (+left, (+b2, (+ts2, ((+o, ec), _)))))))))))))))))))) = h
   (k, (m, (up, (left, (o, (bank, (pc, (f, (us, (kc, (re, (xs, (steps(nr, k, ev, vs, v, b, ts, gs, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m, b2, ts2, gs2, hx, ec), (s3, (si, (bl, rh))))))))))))))))
 
-def trap.walk(+nr: Ck.Rule, r: Md.Rest, +j: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), +ws: Hw.Vs(), +w: Mm.Buffers, +b2: Nat, +pl: {Md.Gives(I.Env.most(ev)) == False{} : Bool}, hq: {Md.Rest.reqs(r) == I.Env.qs(ev) : Md.Bytes()},
+def trap.walk(+nr: Ck.Rule, r: Md.Rest, +j: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), +ws: Hw.Vs(), +w: Mm.Buffers, +b2: Nat, +pl: {Md.Shared(I.Env.most(ev)) == False{} : Bool}, hq: {Md.Rest.reqs(r) == I.Env.qs(ev) : Md.Bytes()},
   on: {Sure.Steps(Iq.Host(nr), j, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == Md.Cfg.on{ws, w, b2, r} : Md.Cfg}) -> Hw.Walk(j, vs, v, I.Env.most(ev), ws, w):
   match r:
     case Md.Rest{+t2, +g2, +x2, +q2}:

@@ -66,17 +66,17 @@ def Grants() -> Data:
 
 # when the host gives only the pages that the program asks for
 def Asked.only(+most: U32, A: Data) -> Data:
-  Bool.pick(Data, Md.Gives(most), Unit, A)
+  Bool.pick(Data, Md.Shared(most), Unit, A)
 
-def asked.only.if(b: Bool, +most: U32, +e: {Md.Gives(most) == b : Bool}, -A: Data, h: {Md.Gives(most) == False{} : Bool} -> A) -> Bool.pick(Data, b, Unit, A):
+def asked.only.if(b: Bool, +most: U32, +e: {Md.Shared(most) == b : Bool}, -A: Data, h: {Md.Shared(most) == False{} : Bool} -> A) -> Bool.pick(Data, b, Unit, A):
   match b e:
     case True{} _:
       Unit{}
     case False{} e0:
       h(e0)
 
-def asked.only(+most: U32, -A: Data, h: {Md.Gives(most) == False{} : Bool} -> A) -> Asked.only(most, A):
-  asked.only.if(Md.Gives(most), most, {==}, A, h)
+def asked.only(+most: U32, -A: Data, h: {Md.Shared(most) == False{} : Bool} -> A) -> Asked.only(most, A):
+  asked.only.if(Md.Shared(most), most, {==}, A, h)
 
 # k steps from vs and v to ws and w. Each word that a turn of them touches is one that Touch.may of ../../Machine/proofs/may.bend allows
 def Way(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +ev: I.Env, +ws: Hw.Vs(), +w: Mm.Buffers) -> Data:
@@ -137,7 +137,7 @@ def ends.last(+w: Nt.Wd, +st: I.St, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b
   (+k, (+m, (+gs2, (+f, (s3, (_, (+bank, (+us, (+pc, (+kc, (+re, (+xs, (si, (bl, (rh, (+up, (+left, (+b2, (+ts2, ((+o, ec), _)))))))))))))))))))) = h
   (k, (m, (up, (left, (o, (bank, (pc, (f, (us, (kc, (re, (xs, (steps(k, ev, vs, v, b, ts, gs, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m, b2, ts2, gs2, hx, ec), (s3, (si, (bl, rh))))))))))))))))
 
-def trap.walk(r: Md.Rest, +j: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +ws: Hw.Vs(), +w: Mm.Buffers, +b2: Nat, +pl: {Md.Gives(I.Env.most(ev)) == False{} : Bool}, hq: {Md.Rest.reqs(r) == I.Env.qs(ev) : Md.Bytes()},
+def trap.walk(r: Md.Rest, +j: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +ws: Hw.Vs(), +w: Mm.Buffers, +b2: Nat, +pl: {Md.Shared(I.Env.most(ev)) == False{} : Bool}, hq: {Md.Rest.reqs(r) == I.Env.qs(ev) : Md.Bytes()},
   on: {Sure.Steps(j, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == Md.Cfg.on{ws, w, b2, r} : Md.Cfg}) -> Hw.Walk(j, vs, v, I.Env.most(ev), ws, w):
   match r:
     case Md.Rest{+t2, +g2, +x2, +q2}:

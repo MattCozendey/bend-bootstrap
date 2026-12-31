@@ -95,9 +95,10 @@ def Turns(M: Mids(), +f: Nt.Fn, +us: List<&2, Nt.Wd>, +s: Nt.State, +n: Lr.Nums,
   @+k: Nat -> @+i: Nat -> @+v: Mm.Buffers -> @+vs: Vs() -> @+ws: Vs() -> @+u: Mm.Buffers -> @+d: S.Cpu -> @at: M(k)(i)(v) -> @from: Sc.From(vs, Cpu(pc, top, cs, bank, acc)) -> @turn: N.Bulk(Nat.double(top), vs, v, ws, u) -> @to: S.Vars.cpu(ws, d) ->
     After(M, n, top, pc, cs, bank, acc, most, pg, e, k, i, d, u) & Keeps(Bm.Fn.writes(f, us, s), Nat.double(top), Fr.Fp(Fr.Depth(cs), top, bank), List.length(&2, Nt.Wd, us), v, u) & Sizes(v, u)
 
-# what the host does between two turns stops nothing
-def Hosts(M: Mids(), +top: Nat) -> Type:
-  @+k: Nat -> @+i: Nat -> @+v: Mm.Buffers -> @+w: Mm.Buffers -> @at: M(k)(i)(v) -> @puts: N.Break.puts(v, w, Nat.double(top)) -> @more: Sc.Grown(v, w) -> M(k)(i)(w)
+# what the host does between two turns stops nothing, when it keeps the state of the link for any words of a function and any state
+def Hosts(M: Mids(), +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pg: Nat) -> Type:
+  @+k: Nat -> @+i: Nat -> @+v: Mm.Buffers -> @+w: Mm.Buffers -> @at: M(k)(i)(v) -> @puts: N.Break.puts(v, w, Nat.double(top)) -> @more: Sc.Grown(v, w) ->
+    @keep: (@+ws: List<&2, Nt.Wd> -> @+t: Nt.State -> State(n, top, ws, cs, bank, most, pg, t, v) -> State(n, top, ws, cs, bank, most, pg, t, w)) -> M(k)(i)(w)
 
 # THE LAW of the mark of f. us, s: the words and the state at the call; e: those that the mark leaves. A heap that is not right has no e
 def Bulk.fn.law(+f: Nt.Fn) -> Type:
@@ -105,7 +106,7 @@ def Bulk.fn.law(+f: Nt.Fn) -> Type:
     @t1: Li.Le(1n, top) -> @deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()) -> @wide: Li.Le(List.length(&2, Nt.Wd, us), top) ->
     @bulk: {U32.is_eq(Bg.Bulk.number(f), 0) == False{} : Bool} -> @mark: Mt.Marked(v, pc, Bg.Bulk.number(f)) -> @slice: Ls.Slice(top, v) -> @none: N.Scan.none(v, Nat.double(top)) -> @calm: S.Control.is(v, 0, 0) ->
     @state: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, us, cs, bank, v, most) -> @right: {Bm.Fn.entry(f, us, Nt.State{m, gs, pg, max, Nil{}}) == Some{e} : Maybe<&2, Bm.Entry>} ->
-      Sigma<&1, &1, Mids(), M => Sigma<&1, &1, Nat, +k => Sigma<&1, &1, Nat, +i => M(k)(i)(v) & Goes(M, top, Cpu(pc, top, cs, bank, acc)) & Turns(M, f, us, Nt.State{m, gs, pg, max, Nil{}}, n, top, pc, cs, bank, acc, most, pg, e) & Hosts(M, top)>>>
+      Sigma<&1, &1, Mids(), M => Sigma<&1, &1, Nat, +k => Sigma<&1, &1, Nat, +i => M(k)(i)(v) & Goes(M, top, Cpu(pc, top, cs, bank, acc)) & Turns(M, f, us, Nt.State{m, gs, pg, max, Nil{}}, n, top, pc, cs, bank, acc, most, pg, e) & Hosts(M, n, top, cs, bank, most, pg)>>>
 
 def Scan.law() -> Type:
   Bulk.fn.law(Nt.Fn.rt{11n})

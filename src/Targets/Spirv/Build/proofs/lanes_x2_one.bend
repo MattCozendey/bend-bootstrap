@@ -406,7 +406,7 @@ def wrong.no(-G: Type, +q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +e:
       K.ft(G, (%w : {is_wrong(_) == False{} : Bool}; n))
 
 # both parts of a run of the guarded machine, as one run of the model
-def one.run(+k: Nat, +j: Nat, +x: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, +d: Md.Cfg, +sound: May.Sound(d), +e: {Sure.Steps(j, Sure.Steps(k, x, most), most) == d : Md.Cfg}) -> {Md.Steps(Nat.add(k, j), x, most) == d : Md.Cfg}:
+def one.run(+k: Nat, +j: Nat, +x: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, +d: Md.Cfg, +sound: May.Sound(d), +e: {Sure.Steps(j, Sure.Steps(k, x, most), most) == d : Md.Cfg}) -> {Md.Steps(Nat.add(k, j), x, most) == d : Md.Cfg}:
   May.free(Nat.add(k, j), x, most, pl, d, sound, Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k, j), x, most), Sure.Steps(j, Sure.Steps(k, x, most), most), d, Hs.steps.add(k, j, x, most), e))
 
 # the machine did not end, so its end is not that of a run with no steps left
@@ -422,7 +422,7 @@ def out.end(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +f
     case Inr{g}:
       Inl{Tuple{n, Tuple{o, Tuple{hn, Tuple{e, (%eo : R.Good(R.Run{q, i, rs, free}, _); g)}}}}}
 
-def out.of(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, +f: Nat, +x: Md.Cfg, +d: Dn.Done(x), +k: Nat, +hk: Gc.Le(k, 91n), +le: Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(most)), +gs: X.Grows(), +g: X.Grants(free, gs), judge: Judge(q, i, rs, free, most, f),
+def out.of(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, +f: Nat, +x: Md.Cfg, +d: Dn.Done(x), +k: Nat, +hk: Gc.Le(k, 91n), +le: Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(most)), +gs: X.Grows(), +g: X.Grants(free, gs), judge: Judge(q, i, rs, free, most, f),
   h: Ss.SessionOut(Bound(q, rs, f), f, Ses.Prog(Src(q)), i, rs, Nil{}, Lb.Regs(), Rt.Start.pages(~Tune.layout()), Sure.Steps(k, x, most), gs, Nil{}, most)) -> Out(q, i, rs, free, most, f, Nat.add(91n, Bound(q, rs, f)), x):
   match h:
     case Tuple{+oks, Tuple{+ho, Inl{+w}}}:
@@ -439,7 +439,7 @@ def out.of(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +pl
         good.of(q, i, rs, free, y, judge(oks)(allowed.of(free, gs, oks, g, ho))))
 
 # LEMMA: what the machine does from the start, by what the runs in Native say
-def out(+q: Fs.Prog, +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), judge: Judge(q, i, rs, free, most, f), h: Native(q, code, i, rs, free, most, f, ts, gs)) -> Out(q, i, rs, free, most, f, Nat.add(91n, Bound(q, rs, f)), Begin(code, i, rs, ts, gs)):
+def out(+q: Fs.Prog, +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), judge: Judge(q, i, rs, free, most, f), h: Native(q, code, i, rs, free, most, f, ts, gs)) -> Out(q, i, rs, free, most, f, Nat.add(91n, Bound(q, rs, f)), Begin(code, i, rs, ts, gs)):
   match h:
     case Inl{Tuple{+n, Tuple{+k, Tuple{+hk, Tuple{_, +e}}}}}:
       Inl{Tuple{k, Tuple{Oc.Outcome.out_of_memory{}, Tuple{Ss.le.add.r(k, 91n, Bound(q, rs, f), hk), Tuple{May.free(k, Begin(code, i, rs, ts, gs), most, pl, Md.Cfg.end{Oc.Outcome.out_of_memory{}}, {==}, e), Inr{Tuple{n, {==}}}}}}}}
