@@ -361,3 +361,4 @@ import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
 import ./Targets/shared/roles/proofs/turns_live.bend as RolesTurnsLive
+import ./Targets/shared/roles/proofs/push_kinds.bend as RolesPushKinds
