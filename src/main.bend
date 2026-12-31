@@ -120,6 +120,7 @@ import ./Targets/Spirv/Machine/proofs/touched.bend as LanesTouched
 import ./Targets/Spirv/Machine/proofs/zones.bend as LaneZones
 import ./Targets/Spirv/Machine/proofs/slice_touched.bend as LaneSliceTouched
 import ./Targets/Spirv/Build/proofs/lanes_shown.bend as LanesShown
+import ./Targets/Spirv/Machine/proofs/board_case_run.bend as LanesBoard
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
