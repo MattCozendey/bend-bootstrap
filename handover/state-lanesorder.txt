@@ -45,3 +45,7 @@ STATE OF 2026-12-31, 16:10 (newer than the part before)
  OTHERS  Turn.law: simfacts. Done.law: rolecall; it is false until N.Host.puts asks that word 0 is 0 or 4 (lanescells).
  TESTED  on the shader of 385d4080, no clause false: the lane machine alone (work_even 500:8 and 1:8, keep 40:8, turns 4000:8 and 900:8,700:3,50:1), and files with both modules (work_even 1:8, keep 40:8, turns 3:8,300:8).
        keep11 9:8,300:3 was cut off after 100 s. Snapshots between dispatches only: the Road and Near were not run.
+
+ THE WORD 1 of control (which module the host runs next): in Machine/proofs/control.bend it is of nobody now, as the word 2 is. flow_rest.bend `module` says so; flow.bend `code` then says that each write of control with a
+ fixed place is another word, and flow_text.bend lists the open places of the start, a pass and the end: each depends on a variable (a frame, the stack, an entry) or is a count or a parity. That a frame or a register that
+ the program names is never the word 1 is a fact about the linked program: lanesslice has it for Ma.Turn (session_touched.bend). All W7 files were judged again on the shader of 385d4080 with this change, each in its own book.
