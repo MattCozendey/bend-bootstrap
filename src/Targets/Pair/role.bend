@@ -465,12 +465,18 @@ type Sent is Data:
 def Sent.with(lent: List<&2, Spot>, b: Maybe<&2, Blocks()>) -> Maybe<&2, Sent>:
   Maybe.map(&2, Blocks(), Sent, now => Sent{now, lent}, b)
 
+# n bytes, or nothing: a block has as many bytes as its message says
+def Bytes.exact(x: Maybe<&2, T.Bytes()>, n: Nat) -> Maybe<&2, T.Bytes()>:
+  match x:
+    case Some{+bs}: Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(size(bs), n), Some{bs}, None{})
+    case None{}: None{}
+
 # x: the role after its step
 def Entries.read(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<&2, Entry>, +ns: B.Names, +x: X, s: Maybe<&2, Sent>) -> Maybe<&2, Sent>:
   match es s:
     case Nil{} now: now
     case Con{Entry.block{Spot{+a, +n}, k, kids}, rest} Some{Sent{sent, lent}}:
-      Entries.read(~X, ~read, rest, ns, x, Sent.with(Con{Spot{a, n}, lent}, Blocks.add(ns, sent, k, kids, read(x)(a)(n))))
+      Entries.read(~X, ~read, rest, ns, x, Sent.with(Con{Spot{a, n}, lent}, Blocks.add(ns, sent, k, kids, Bytes.exact(read(x)(a)(n), n))))
     case Con{Entry.retire{k}, rest} Some{Sent{sent, lent}}: Entries.read(~X, ~read, rest, ns, x, Some{Sent{Table.del(~B.Item, sent, k), lent}})
     case _ None{}: None{}
 
@@ -571,7 +577,7 @@ def Notes.are_right(ns: List<&2, Note>, +r: Run, +main: Bool, t: Talk, next: Tal
 def Last.is_right(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, l: Last, r: Run, main: Bool, x: X, t: Talk, next: Talk -> Type) -> Type:
   match l:
     case Last.go{}: next(t)
-    case Last.ask{Spot{a, n}}: Told.ask(r, main, t, read(x)(a)(n), next)
+    case Last.ask{Spot{a, +n}}: Told.ask(r, main, t, Bytes.exact(read(x)(a)(n), n), next)
     case Last.wait{ts}: Told.wait(ts, t, next)
 
 def Tell.is_right(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, w: Tell, +r: Run, +main: Bool, ns: B.Names, +x: X, t: Talk, next: Talk -> Type) -> Type:

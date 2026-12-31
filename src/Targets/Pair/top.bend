@@ -252,15 +252,10 @@ def Top.frees(ns: L.Us(), last: Ro.Last, l: L.Link, +h: Heap()) -> Act():
       +all: L.Us() = Con{n, rest}
       Top.send(At.freed{last}, L.Link.with_gone(l, Nil{}), N.Heap.free(~H.Range, all, h), H.Request.change{H.Change{Nil{}, Heap.ranges(all, h)}})
 
-def Top.full(is_full: Bool, last: Ro.Last, +l: L.Link, h: Heap()) -> Act():
-  match is_full:
-    case True{}: Top.replay(l, h)
-    case False{}: Top.frees(L.Link.gone(l), last, l, h)
-
 # The outside of main is the user, who gets requests only
-def Top.outs(x: L.Out, +h: Heap()) -> Act():
+def Top.outs(x: L.Out, h: Heap()) -> Act():
   match x:
-    case L.Out{+l, Ro.Tell{_, _, last}}: Top.full(L.Link.is_full(l) || N.Heap.is_full(H.Range, h), last, l, h)
+    case L.Out{+l, Ro.Tell{_, _, last}}: Top.frees(L.Link.gone(l), last, l, h)
 
 def Top.out(l: L.Link, h: Heap()) -> Act():
   Top.outs(L.Link.out_of(l, False{}), h)
@@ -273,9 +268,15 @@ def Top.launch(x: L.Launch, +w: L.Who, +h: Heap(), none: L.Link -> Heap() -> Act
 def Top.one(l: L.Link, h: Heap()) -> Act():
   Top.launch(L.Link.launch(l, L.Who.one{}), L.Who.one{}, h, m => k => Top.out(m, k))
 
-# both roles start before a request goes out, so they run while the user works
-def Top.say(l: L.Link, h: Heap()) -> Act():
-  Top.launch(L.Link.launch(L.Link.clean(l), L.Who.two{}), L.Who.two{}, h, m => k => Top.one(m, k))
+# both roles start before a request goes out, so they run while the user works. A pair without a number left starts nothing: two bodies could have
+# the same one. The start and the message take no number, so one look is enough
+def Top.starts(is_full: Bool, +l: L.Link, h: Heap()) -> Act():
+  match is_full:
+    case True{}: Top.replay(l, h)
+    case False{}: Top.launch(L.Link.launch(L.Link.clean(l), L.Who.two{}), L.Who.two{}, h, m => k => Top.one(m, k))
+
+def Top.say(+l: L.Link, +h: Heap()) -> Act():
+  Top.starts(L.Link.is_full(l) || N.Heap.is_full(H.Range, h), l, h)
 
 def Heard.told(x: Heard, w: L.Who, places: List<&2, L.Who>, l: L.Link, next: L.Link -> Heap() -> Act()) -> Act():
   match x:

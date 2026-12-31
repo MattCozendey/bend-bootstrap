@@ -140,7 +140,7 @@ def ended.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.
   +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), +ds: List<&2, A.Blk>, +fl: Lws.Low, +ys: Sp.Tree, +ec: {Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, e: Rm.Got, +run: {Co.Gather(4n+k, at, Sp.Tree.count(xs), a, Nt.Mem.put(ws, m, at), r1, h, fs) == Rm.Got.res(e) : Nt.Res}, +got: Rm.Got.is(y, lq, fl, False{}, g, ys, a, e), +kp: Ke.Flat.kept(Lws.Low.flat(fl), Hp.Eng.max(g), ds, xs, ys)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f, ds):
   (linked, (few, (len, (pg, (fit, (two, (res1, steps))))))) = first
   match e run got:
-    case Rm.Got.goes{+b, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{Tuple{lw, _}, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{+f8, _}}}}}}}}}:
+    case Rm.Got.goes{+b, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{Tuple{Tuple{lw, _}, _}, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{+f8, Tuple{_, Tuple{+te, _}}}}}}}}}}}:
       +n = Sp.Tree.count(xs)
       +vs = Hp.Mem.words(n, m2, b)
       +t = Hp.State.of(m2, rg, h2)
@@ -149,7 +149,7 @@ def ended.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.
           two.calls(p, 2n+k, 4n+k, y, fs, linked, n, few, ws, len, a, f, m, r, g, L.le.up(2n, 2n+k), at, r1, h, end, pg, fit, two, Nt.Wd.adr{b}, t, Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, vs, t, fs),
             St.later(p, 2n+k, Nt.Fn.rt{Rt.Rt.reserve()}, [Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Nt.Wd.adr{at}, Hp.State.of(m, r1, h), res1),
             St.later(p, 4n+k, Nt.Fn.rt{Rt.Rt.tidy()}, Co.Gather.words(at, n, a, Rs.Regs.full(r1)), Hp.State.of(Nt.Mem.put(ws, m, at), r1, h), fs, Nt.Wd.adr{b}, t, run2),
-            x => Co.second.goes(p, n, ws, len, a, f, at, Nt.Mem.put(ws, m, at), r1, h, fs, b, m2, rg, h2, Sp.Regs.end(rg), f2, (%ec : Sp.Le(Nat.add(_, b), Sp.Regs.end(rg)); f8), x)))))
+            x => Co.second.goes(p, n, ws, len, a, f, at, Nt.Mem.put(ws, m, at), r1, h, fs, b, m2, rg, h2, Sp.Regs.end(rg), f2, (%ec : Sp.Le(Nat.add(_, b), Sp.Regs.end(rg)); K.le.trans(Nat.add(Sp.Tree.count(ys), b), Rm.Top(rg), Sp.Regs.end(rg), f8, te)), x)))))
     case Rm.Got.full{+m2, +rg, +h2} +run2 Tuple{gr, Tuple{no, why}}:
       +n = Sp.Tree.count(xs)
       +t = Hp.State.of(m2, rg, h2)
@@ -240,7 +240,7 @@ def much.of(+g: Hp.Eng) -> Ti.Much(g, Steps.of(g)):
 def ended(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)),
   +few: Sp.Le(Sp.Tree.count(xs), Nu.n40()), +asks: Sp.Lim.asks(lq, xs, a), +small: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +holds: Sp.Holds.all(xs, m, new, old, ws), +valid: Ke.Valid(xs, ds), +k: Nat, +ok: En.Engine(g), +much: Ti.Much(g, k), +steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))), +fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r), re: Rs.Reserved(y, lq, 2n+k, Sp.Tree.count(xs), m, r, g, new, old, fs)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f, ds):
   (+p, (+pre, +kept)) = re
-  from.reserved(y, lq, fs, m, r, g, ws, xs, a, f, new, old, ds, flat, Mj.good.of(y, lq, fs, xs, a, fine, Cr.core(y, fs, linked), Cr.few.of(lq, Sp.Tree.count(xs), few), asks, small), linked, few, holds, valid, k, ok, much, steps, bound.of(y, lq, m, r, g, fits), grants.of(y, lq, m, r, g, fits), p, pre, kept)
+  from.reserved(y, lq, fs, m, r, g, ws, xs, a, f, new, old, ds, flat, Mj.good.of(y, lq, fs, xs, a, fine, Cr.core(y, fs, linked), Cr.few.of(lq, Sp.Tree.count(xs), few), asks, Ft.wide.up(a, small)), linked, few, holds, valid, k, ok, much, steps, bound.of(y, lq, m, r, g, fits), grants.of(y, lq, m, r, g, fits), p, pre, kept)
 
 # k is a variable here: Bend would count its words
 def ended.any(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)),

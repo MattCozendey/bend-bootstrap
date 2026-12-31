@@ -28,6 +28,7 @@ import ./names_spec.bend as Ns
 import ./valid_block_spec.bend as Bs
 import ./valid_blocks.bend as Bk
 import ./valid_base.bend as Ba
+import ./valid_runs.bend as Vr
 import ./valid_deep.bend as D
 import ./valid_fine.bend as F
 import ./valid_grow.bend as G
@@ -252,17 +253,21 @@ def source.eq(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2
 def Valid(~memory: Rt.Layout, src: Rup.Source, ds: Nats()) -> Data:
   {Nt.Program.is_valid(Rup.Source.program(~memory, src), ds) == True{} : Bool}
 
-def made(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +g: H.Law(~limits, Ss.Layout.role(memory), Fs.Prog{st, ps}, Cu.End.value{}),
+# its three parts, for the kernel: it must not open the test of a whole program to see that the two are one
+def source.parts(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names) -> {Rup.Source{T.Funs(b, memory), R.Cat(ss, Gl(b, memory, ns)), Hs(~limits, ps, b, memory, ns)} == Source(~memory, ~limits, ss, ps, b, ns) : Rup.Source}:
+  {==}
+
+def made(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: List<&2, Fl.Block>, +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +ps: List<&2, Fs.Part>, +g: H.Law(~limits, Ss.Layout.role(memory), Fs.Prog{st, ps}, Cu.End.value{}),
   +ns: Nm.Names, +some: Gc.Le(1n, Ns.Names.count(ns))) -> Valid(~memory, Source(~memory, ~limits, Sl.Home.funs(~limits, st), ps, Ba.At(Sl.Home.funs(~limits, st)), ns), R.Deep(Sl.Home.funs(~limits, st), Es(Ba.At(Sl.Home.funs(~limits, st)), ns))):
   +ss = Sl.Home.funs(~limits, st)
   +b = Ba.At(ss)
   +z = Ss.Layout.role(memory)
   +r = Rt.Runtime.funs.of(z)
-  +e = {Cu.End.value{} : Cu.End}
   +f = Ma.Fun.answer(b, Ss.Slots.of(memory))
-  Ba.core(~memory, r, Rs(b, memory), ss, Gl(b, memory, ns), Es(b, ns), H.Was(~limits, ps, e), Hs(~limits, ps, b, memory, ns), {==}, {==}, {==}, T.same(b, memory), {==}, numbers(b, memory, ns), pairs(b, memory, ns), es.small(b, ns), g,
-    H.grown(~limits, Mh.Sites(~limits, ps, 0n, b, Size(b, ns), ns), ps, e, f, {==}, Mh.grown(~limits, ps, 0n, b, Size(b, ns), ns)),
-    left(~limits, r, Rs(b, memory), ss, ps, b, {==}, memory, ns, fine, some, g, w => d => k => o => T.ok(b, memory, fine, w, d, k, o)))
+  %source.parts(~memory, ~limits, ss, ps, b, ns) : Valid(~memory, _, R.Deep(ss, Es(b, ns)))
+  Ba.core(~memory, r, T.Funs(b, memory), ss, Gl(b, memory, ns), Es(b, ns), H.Was(~limits, ps, Cu.End.value{}), Hs(~limits, ps, b, memory, ns), {==}, {==}, {==}, T.same(b, memory), Vr.runs(r, T.Funs(b, memory), R.Deep(ss, Es(b, ns)), T.same(b, memory), Vr.plain(Ss.Layout.role(memory), ss, Es(b, ns))), numbers(b, memory, ns), pairs(b, memory, ns), es.small(b, ns), g,
+    H.grown(~limits, Mh.Sites(~limits, ps, 0n, b, Size(b, ns), ns), ps, Cu.End.value{}, f, {==}, Mh.grown(~limits, ps, 0n, b, Size(b, ns), ns)),
+    left(~limits, r, T.Funs(b, memory), ss, ps, b, {==}, memory, ns, fine, some, g, w => d => k => o => T.ok(b, memory, fine, w, d, k, o)))
 
 # the bounds of the functions of the main of p
 def Depths(~limits: Cfg.Limits, p: Fs.Prog) -> Nats():
@@ -282,11 +287,12 @@ def with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.
     case False{} e:
       K.none.some(Rup.Source, Valid(~memory, src, ds), src, e)
 
+# p comes first, since the kernel evaluates all numbers in the type of a first parameter
 # FACT: a program that has a main has a valid one. g: the ordinary law (valid_roles.bend)
-def prog(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), p: Fs.Prog, +g: H.Law(~limits, Ss.Layout.role(memory), p, Cu.End.value{}),
+def prog(~memory: Rt.Layout, ~limits: Cfg.Limits, p: Fs.Prog, +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), +g: H.Law(~limits, Ss.Layout.role(memory), p, Cu.End.value{}),
   +src: Rup.Source, e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> Valid(~memory, src, Depths(~limits, p)):
   match p g e:
     case Fs.Prog{+st, +ps} +g e:
       +ss = Sl.Home.funs(~limits, st)
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      with(~memory, ~limits, ss, ps, Ba.At(ss), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, R.Deep(ss, Es(Ba.At(ss), ns)), made(~memory, ~limits, fine, st, ps, g, ns, So.prog(Fs.Prog{st, ps})), e)
+      with(~memory, ~limits, ss, ps, Ba.At(ss), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, R.Deep(ss, Es(Ba.At(ss), ns)), made(~memory, ~limits, st, fine, ps, g, ns, So.prog(Fs.Prog{st, ps})), e)

@@ -4,6 +4,7 @@
 # A pair is a target like the others (../shared/target.bend says what Right is): the programs that ./make.bend makes of a book, with the ordinary
 # module of the book, give what Eval gives. The pair has the limits of its ordinary program and no others, and enough memory for that one is
 # enough for the pair: when a role gives up, or the coordinator stops, the ordinary program runs.
+# The ordinary module in the pair is the one of our own builder (../Wasm/Build/impl.bend, Bytes.build).
 
 import Base
 import ../../Shared/tree.bend as Tr
@@ -15,6 +16,7 @@ import ../shared/outcome.bend as Oc
 import ../Wasm/Model/impl.bend as W
 import ../Wasm/Model/host.bend as Wh
 import ../Wasm/spec.bend as Ws
+import ../Wasm/Build/impl.bend as Bui
 import ../Spirv/Model/impl.bend as S
 import ../Spirv/Model/host.bend as Sh
 import ../Spirv/spec.bend as Ss
@@ -44,6 +46,10 @@ def Driver.size(~H: Data, ~Z: Data, ~size: H -> Z, d: Driver<H>) -> Size<Z>:
 def Driver.is_open(~H: Data, d: Driver<H>) -> Bool:
   match d:
     case Driver{o, _, _, _, _}: Ws.Engine.is_open(o)
+
+def Driver.seen(~H: Data, d: Driver<H>) -> List<&2, Raw.Raw.Seen>:
+  match d:
+    case Driver{_, _, _, vs, _}: vs
 
 def Size.is_enough(~Z: Data, p: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, ns: List<&2, Nat>, s: Size<Z>) -> Bool:
   match s:
@@ -88,15 +94,32 @@ def Spirv.machine(f: Nat, w: T.Bytes(), d: S.Spirv.Driver) -> I.X:
 # The statements
 # --------------
 #
-# p is a book that a module can run, and w is a right module of it (law right of ../Wasm/spec.bend). n: how many defs the optimizer may put in
-# place of calls. The premises made say that the book has a pair
+# p is a book that a module can run. n, m: how many defs the optimizer may put in place of calls, in the roles and in the ordinary module.
+# The premises main and helper say that the book has a pair
+
+# w is right for p, n times. A premise that is a function can be used only once, and each of the four laws of the pair takes it
+def Rights(w: T.Bytes(), p: T.Bytes(), n: Nat) -> Type:
+  match n:
+    case 0n: Unit
+    case 1n+m: Ws.Right(w, p) & Rights(w, p, m)
 
 def Wasm.is_right() -> Type:
   @+n: Nat -> @+p: T.Bytes() -> @+ds: List<&2, Bk.Def> -> @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
-  @+w: T.Bytes() -> Ws.Right(w, p) -> @+a: T.Bytes() -> @+b: T.Bytes() -> @+main: {Mk.Wasm.main(Mk.Book.prog(n, ds)) == Some{a} : Maybe<&2, T.Bytes()>} -> @+helper: {Mk.Wasm.helper(Mk.Book.prog(n, ds)) == Some{b} : Maybe<&2, T.Bytes()>} ->
-  Right(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~Wasm.machine, Pair.pack(w, a, b), p)
+  @+m: Nat -> @+a: T.Bytes() -> @+b: T.Bytes() -> @+main: {Mk.Wasm.main(Mk.Book.prog(n, ds)) == Some{a} : Maybe<&2, T.Bytes()>} -> @+helper: {Mk.Wasm.helper(Mk.Book.prog(n, ds)) == Some{b} : Maybe<&2, T.Bytes()>} ->
+  Right(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~Wasm.machine, Pair.pack(Bui.Bytes.build(m, p), a, b), p)
 
 def Spirv.is_right() -> Type:
   @+n: Nat -> @+p: T.Bytes() -> @+ds: List<&2, Bk.Def> -> @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
-  @+w: T.Bytes() -> Ws.Right(w, p) -> @+a: T.Bytes() -> @+b: T.Bytes() -> @+main: {Mk.Wasm.main(Mk.Book.prog(n, ds)) == Some{a} : Maybe<&2, T.Bytes()>} -> @+helper: {Mk.Spirv.helper(Mk.Book.prog(n, ds)) == Some{b} : Maybe<&2, T.Bytes()>} ->
+  @+m: Nat -> @+a: T.Bytes() -> @+b: T.Bytes() -> @+main: {Mk.Wasm.main(Mk.Book.prog(n, ds)) == Some{a} : Maybe<&2, T.Bytes()>} -> @+helper: {Mk.Spirv.helper(Mk.Book.prog(n, ds)) == Some{b} : Maybe<&2, T.Bytes()>} ->
+  Right(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~Spirv.machine, Pair.pack(Bui.Bytes.build(m, p), a, b), p)
+
+# THE SAME FOR EACH ORDINARY MODULE w THAT IS RIGHT FOR p, whoever made it. The two statements above are the case of the module of our own builder
+def Wasm.is_right.any() -> Type:
+  @+n: Nat -> @+p: T.Bytes() -> @+ds: List<&2, Bk.Def> -> @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
+  @+w: T.Bytes() -> (@+k: Nat -> Rights(w, p, k)) -> @+a: T.Bytes() -> @+b: T.Bytes() -> @+main: {Mk.Wasm.main(Mk.Book.prog(n, ds)) == Some{a} : Maybe<&2, T.Bytes()>} -> @+helper: {Mk.Wasm.helper(Mk.Book.prog(n, ds)) == Some{b} : Maybe<&2, T.Bytes()>} ->
+  Right(~W.Wasm.Engine, ~Word(64n), ~Ws.Engine.pages, ~Wasm.machine, Pair.pack(w, a, b), p)
+
+def Spirv.is_right.any() -> Type:
+  @+n: Nat -> @+p: T.Bytes() -> @+ds: List<&2, Bk.Def> -> @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
+  @+w: T.Bytes() -> (@+k: Nat -> Rights(w, p, k)) -> @+a: T.Bytes() -> @+b: T.Bytes() -> @+main: {Mk.Wasm.main(Mk.Book.prog(n, ds)) == Some{a} : Maybe<&2, T.Bytes()>} -> @+helper: {Mk.Spirv.helper(Mk.Book.prog(n, ds)) == Some{b} : Maybe<&2, T.Bytes()>} ->
   Right(~S.Spirv.Driver, ~Ss.Size, ~Ss.Size.of, ~Spirv.machine, Pair.pack(w, a, b), p)
