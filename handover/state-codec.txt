@@ -12,6 +12,16 @@ SINCE THE MOVE TO A MACHINE OF ITS OWN (this part rules over the older text belo
 - Traps found: a pattern variable in an impossible case can hide a name of the goal (nat{+n}); Op.size.of does not compute for an unknown first word, so give it a case for each word;
   "the kernel cannot say this program" names no def, so cut the file in halves (compile a root file that imports the cut file and names_fine, field_read and field_size).
 
+BLOCK.READS IS FALSE AS STATED (counterexample: handover/reads-counterexample.txt, computed with our solver)
+- ks = [k, k], one label twice. Names.fine(ns) holds, the row of the label k means k, each word is known, and the reader gives none. With k once it gives a word.
+- Why: Name.tests (block.bend) gives No() when the 24 bits are used up and two entries are left. Names.fine says only that each number finds its label, so a label may be there twice.
+- No program comes there: Prog.names takes ks from the keys of a trie. But the law speaks about all ns.
+- Way out without a premise: "case 0n Con{Numbered{n, k}, _}" of Name.tests asks for the first entry, as the case of one entry does. Entries that are left then have one number, so one label.
+  It touches executed code, valid_block.bend and block_name.bend. The supervisor decides. Nothing was changed.
+
+BLOCK.READ, files so far (all accepted in the scratch copy): read_good (a stack with a hole, a call or a value that is not good never ends as a good value), read_bytes, read_words (flag of data, Op.share, not none),
+read_state (Ctx, Inv, Num), read_ops (push, cell), read_code, read_take, read_ctor (raw runs for each tag). Next: one step for each tag from Inv, Num and Means, then the recursion on the bytes, then the law.
+
 THE OLDER TEXT
 ==============
 Paths are relative to the repo. P = src/Targets/shared/roles/proofs. <WT> = the root of the worktree, <S> = a scratch folder.
