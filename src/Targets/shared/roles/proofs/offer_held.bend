@@ -266,52 +266,64 @@ def sited(+bs: Bls(), +f: Nt.Fn, +vs: Fl.Val, +m: U32, +y: Fl.Val, +ws: Fl.Val, 
   coded(bs, f, vs, c, m, r, b, (%Cr.sub.one(l) : {m == Cu.Mask.of(_, c, 1n+l, Cu.End.value{}) : U32}; em), K.lt.succ(l, 31n, K.le.lt(l, 31n, few)), q, y, ws, fs, s, safe,
     some.of(Cu.Code.cut(c, 1n+l, Con{0n, O.Row.holes(vs, m, 1n)}, Cu.End.value{}), (%b : O.T(Sa.Block.is_cut(_, 1n+l, Con{0n, O.Row.holes(vs, m, 1n)})); all)))
 
-def by.long(t: Bool, +q: Fs.Prog, +ok: O.T(Fs.Prog.is_ok(q)), +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +n: Nat, +m: U32, +y: Fl.Val, +ws: Fl.Val, +fs: Ac.Fs(), +c: Fl.Code, +r: Fl.Code, +at: Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, Fl.Val.length(vs), m), +l: {Fl.Val.length(vs) == Fl.Val.length(ws) : Nat},
-  +e: {Nat.is_eq(n, 1n+Fl.Val.length(ws)) == t : Bool}, +s: A.Same([0n], O.Env(vs), Fl.Val.con{y, ws}), safe: Nh.Safe(Fs.Prog.blocks(q), Nh.On(Fs.Prog.blocks(q), f, ws, y, fs)), +h: Cr.Site(Fs.Prog.blocks(q), f, n, m, c, r)) ->
-  Gc.And(Has(Fs.Prog.blocks(q), f, vs, m), O.T(Sa.Block.is_cut(Fl.Block.find(Fs.Prog.blocks(q), f), 1n+Fl.Val.length(vs), Sa.Offer.holes(O.Row.offer(f, vs, m))))):
+def Entry(x: Cu.Cut, +f: Nt.Fn, +g: Nt.Fn, +k: Nat, +m: U32) -> Data:
+  match x:
+    case Cu.Cut{h, n, w, Fl.Block{u, _, _, _}}:
+      Gc.And(Gc.And({h == f : Nt.Fn}, {u == g : Nt.Fn}), Gc.And({Nat.sub(n, 1n) == k : Nat}, {w == m : U32}))
+
+# an entry of the table, for a frame with k values more
+def at.of(cs: List<&2, Cu.Cut>, +f: Nt.Fn, +g: Nt.Fn, +n: Nat, +k: Nat, +m: U32, +w: Fl.Way, +l: Nat, +c: Fl.Code, +en: {Nat.sub(n, 1n) == k : Nat}, h: Cr.Is.in(cs, Cu.Cut{f, n, m, Fl.Block{g, w, l, c}})) -> Sp.Cuts.at(cs, f, g, k, m):
+  match cs h:
+    case Nil{} h:
+      h
+    case Con{Cu.Cut{+f1, +n1, +m1, Fl.Block{+g1, +w1, +l1, +c1}}, +rest} Inl{+e}:
+      Inl{(%Equal.sym(Cu.Cut, Cu.Cut{f1, n1, m1, Fl.Block{g1, w1, l1, c1}}, Cu.Cut{f, n, m, Fl.Block{g, w, l, c}}, e) : Entry(_, f, g, k, m); (({==}, {==}), (en, {==})))}
+    case Con{Cu.Cut{+f1, +n1, +m1, Fl.Block{+g1, +w1, +l1, +c1}}, +rest} Inr{h}:
+      Inr{at.of(rest, f, g, n, k, m, w, l, c, en, h)}
+
+def prog.at(q: Fs.Prog, +f: Nt.Fn, +g: Nt.Fn, +n: Nat, +k: Nat, +m: U32, +w: Fl.Way, +l: Nat, +c: Fl.Code, +en: {Nat.sub(n, 1n) == k : Nat}, h: Cr.Is.in(Cr.Prog.cuts(q), Cu.Cut{f, n, m, Fl.Block{g, w, l, c}})) -> Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, k, m):
+  match q:
+    case Fs.Prog{+st, +ps}:
+      at.of(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), f, g, n, k, m, w, l, c, en, h)
+
+# all that is right of the frame f with the values vs
+def Right(+q: Fs.Prog, +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +m: U32) -> Data:
+  Gc.And(Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, Fl.Val.length(vs), m), Gc.And(Has(Fs.Prog.blocks(q), f, vs, m), O.T(Sa.Block.is_cut(Fl.Block.find(Fs.Prog.blocks(q), f), 1n+Fl.Val.length(vs), Sa.Offer.holes(O.Row.offer(f, vs, m))))))
+
+def by.long(t: Bool, +q: Fs.Prog, +ok: O.T(Fs.Prog.is_ok(q)), +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +n: Nat, +m: U32, +w: Fl.Way, +l0: Nat, +c0: Fl.Code, +y: Fl.Val, +ws: Fl.Val, +fs: Ac.Fs(), +c: Fl.Code, +r: Fl.Code, +inn: Cr.Is.in(Cr.Prog.cuts(q), Cu.Cut{f, n, m, Fl.Block{g, w, l0, c0}}), +l: {Fl.Val.length(vs) == Fl.Val.length(ws) : Nat},
+  +e: {Nat.is_eq(n, 1n+Fl.Val.length(ws)) == t : Bool}, +s: A.Same([0n], O.Env(vs), Fl.Val.con{y, ws}), safe: Nh.Safe(Fs.Prog.blocks(q), Nh.On(Fs.Prog.blocks(q), f, ws, y, fs)), +h: Cr.Site(Fs.Prog.blocks(q), f, n, m, c, r)) -> Right(q, f, g, vs, m):
   match t:
     case True{}:
       +bs = Fs.Prog.blocks(q)
       +k = Fl.Val.length(vs)
       +en = {Equal.trans(Nat, n, 1n+Fl.Val.length(ws), 1n+k, K.eq.nat(n, 1n+Fl.Val.length(ws), e), Equal.cong(Nat, Nat, z => 1n+z, Fl.Val.length(ws), k, Equal.sym(Nat, k, Fl.Val.length(ws), l))) : {n == 1n+k : Nat}}
+      +at = {prog.at(q, f, g, n, k, m, w, l0, c0, (%Equal.sym(Nat, n, 1n+k, en) : {Nat.sub(_, 1n) == k : Nat}; Cr.sub.one(k)), inn) : Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, k, m)}
       +b = {K.p2.fst({Fl.Block.find(bs, f) == Some{Fl.Block{f, Fl.Way.frame{}, n, c}} : Maybe<&2, Fl.Block>}, K.P2({Cu.Code.cut(c, n, [0n], Cu.End.value{}) == Some{r} : O.MC()}, K.P2(O.T(Nat.is_le(n, 31n)), {m == Cu.End.mask(Cu.End.value{}, c, n) : U32})), h) : {Fl.Block.find(bs, f) == Some{Fl.Block{f, Fl.Way.frame{}, n, c}} : Maybe<&2, Fl.Block>}}
       +long = {(%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(bs, f), Some{Fl.Block{f, Fl.Way.frame{}, n, c}}, b) : {Ch.Arity(_) == 1n+k : Nat}; en) : {Ch.Arity(Fl.Block.find(bs, f)) == 1n+k : Nat}}
       +all = {Ce.entry(q, ok, f, g, m, vs, at, long) : O.T(Sa.Block.is_cut(Fl.Block.find(bs, f), 1n+k, Sa.Offer.holes(O.Row.offer(f, vs, m))))}
-      (sited(bs, f, vs, m, y, ws, fs, s, safe, all, (c, (r, (%en : Cr.Site(bs, f, _, m, c, r); h)))), all)
+      (at, (sited(bs, f, vs, m, y, ws, fs, s, safe, all, (c, (r, (%en : Cr.Site(bs, f, _, m, c, r); h)))), all))
     case False{}:
       (+b, _) = h
-      Empty.absurd(Gc.And(Has(Fs.Prog.blocks(q), f, vs, m), O.T(Sa.Block.is_cut(Fl.Block.find(Fs.Prog.blocks(q), f), 1n+Fl.Val.length(vs), Sa.Offer.holes(O.Row.offer(f, vs, m))))), safe(0n)(
+      Empty.absurd(Right(q, f, g, vs, m), safe(0n)(
         (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(q), f), Some{Fl.Block{f, Fl.Way.frame{}, n, c}}, b) : {Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{y, ws}, fs) == Fl.Step.wrong{} : Fl.Step};
           %Equal.sym(Bool, Nat.is_eq(n, 1n+Fl.Val.length(ws)), False{}, e) : {Fl.Step.start(_, c, Fl.Val.con{y, ws}, fs) == Fl.Step.wrong{} : Fl.Step}; {==})))
 
-def from.cut(+q: Fs.Prog, +ok: O.T(Fs.Prog.is_ok(q)), +f: Nt.Fn, +m: U32, h: Ce.In(Cr.Prog.cuts(q), f, m)) -> A.Ex(Nat, n => Site(Fs.Prog.blocks(q), f, n, m)):
-  match h:
-    case Tuple{Cu.Cut{+u, +n, +w, +b}, Tuple{+i, Tuple{+e, +e2}}}:
-      %e : A.Ex(Nat, z => Site(Fs.Prog.blocks(q), _, z, m))
-      %e2 : A.Ex(Nat, z => Site(Fs.Prog.blocks(q), u, z, _))
-      (n, Cr.from(q, ok, Cu.Cut{u, n, w, b}, i))
-
-def in.table(q: Fs.Prog, +f: Nt.Fn, +g: Nt.Fn, +k: Nat, +m: U32, h: Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, k, m)) -> Ce.In(Cr.Prog.cuts(q), f, m):
-  match q:
-    case Fs.Prog{+st, +ps}:
-      Ce.at.in(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), f, g, k, m, h)
-
-def has.at(+q: Fs.Prog, +ok: O.T(Fs.Prog.is_ok(q)), +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +m: U32, +at: Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, Fl.Val.length(vs), m), held: Nh.Held(Fs.Prog.blocks(q), f, vs, [0n]), z: A.Ex(Nat, n => Site(Fs.Prog.blocks(q), f, n, m))) ->
-  Gc.And(Has(Fs.Prog.blocks(q), f, vs, m), O.T(Sa.Block.is_cut(Fl.Block.find(Fs.Prog.blocks(q), f), 1n+Fl.Val.length(vs), Sa.Offer.holes(O.Row.offer(f, vs, m))))):
+def has.at(+q: Fs.Prog, +ok: O.T(Fs.Prog.is_ok(q)), +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +n: Nat, +m: U32, +w: Fl.Way, +l: Nat, +c0: Fl.Code, +inn: Cr.Is.in(Cr.Prog.cuts(q), Cu.Cut{f, n, m, Fl.Block{g, w, l, c0}}), held: Nh.Held(Fs.Prog.blocks(q), f, vs, [0n]), z: Site(Fs.Prog.blocks(q), f, n, m)) -> Right(q, f, g, vs, m):
   (+y, (+ws, (+fs, (a, safe)))) = held
-  (+n, (+c, (+r, +h))) = z
+  (+c, (+r, +h)) = z
   +s = {A.same.of([0n], O.Env(vs), Fl.Val.con{y, ws}, a) : A.Same([0n], O.Env(vs), Fl.Val.con{y, ws})}
-  by.long(Nat.is_eq(n, 1n+Fl.Val.length(ws)), q, ok, f, g, vs, n, m, y, ws, fs, c, r, at, K.succ.inj(Fl.Val.length(vs), Fl.Val.length(ws), A.same.length([0n], O.Env(vs), Fl.Val.con{y, ws}, s)), {==}, s, safe, h)
+  by.long(Nat.is_eq(n, 1n+Fl.Val.length(ws)), q, ok, f, g, vs, n, m, w, l, c0, y, ws, fs, c, r, inn, K.succ.inj(Fl.Val.length(vs), Fl.Val.length(ws), A.same.length([0n], O.Env(vs), Fl.Val.con{y, ws}, s)), {==}, s, safe, h)
 
 def Offered(+q: Fs.Prog, +p: Tg.Bytes(), +i: Tg.Bytes(), +rs: List<&2, Tg.Bytes()>, +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +m: U32, +path: Pa.Path) -> Data:
-  A.Ex(Nat, j => Sa.Held.fine(Rf.Prog.cuts(q, Cu.End.value{}), Ro.Run{q, p, i, rs}, Fl.Frame{f, vs}, Sa.Held{g, path, j, O.Row.offer(f, vs, m), Th.Mine{O.Row.offer(f, vs, m), Th.Now.open{}}}))
+  Gc.And(Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, Fl.Val.length(vs), m),
+    A.Ex(Nat, j => Sa.Held.fine(Rf.Prog.cuts(q, Cu.End.value{}), Ro.Run{q, p, i, rs}, Fl.Frame{f, vs}, Sa.Held{g, path, j, O.Row.offer(f, vs, m), Th.Mine{O.Row.offer(f, vs, m), Th.Now.open{}}})))
 
-def held.with(+q: Fs.Prog, +p: Tg.Bytes(), +i: Tg.Bytes(), +rs: List<&2, Tg.Bytes()>, +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +m: U32, +path: Pa.Path, +at: Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, Fl.Val.length(vs), m),
-  +pl: {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Place(f, vs)} : Maybe<&2, Pa.Place>}, h: Gc.And(Has(Fs.Prog.blocks(q), f, vs, m), O.T(Sa.Block.is_cut(Fl.Block.find(Fs.Prog.blocks(q), f), 1n+Fl.Val.length(vs), Sa.Offer.holes(O.Row.offer(f, vs, m)))))) -> Offered(q, p, i, rs, f, g, vs, m, path):
-  ((+j, +has), +all) = h
-  (j, (at.has(Rf.Prog.cuts(q, Cu.End.value{}), f, g, Fl.Val.length(vs), m, at), (pl, (has, (({==}, ({==}, levels.same(vs, m, 1n))), all)))))
+def held.with(+q: Fs.Prog, +p: Tg.Bytes(), +i: Tg.Bytes(), +rs: List<&2, Tg.Bytes()>, +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +m: U32, +path: Pa.Path,
+  +pl: {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Place(f, vs)} : Maybe<&2, Pa.Place>}, h: Right(q, f, g, vs, m)) -> Offered(q, p, i, rs, f, g, vs, m, path):
+  (+at, ((+j, +has), +all)) = h
+  (at, (j, (at.has(Rf.Prog.cuts(q, Cu.End.value{}), f, g, Fl.Val.length(vs), m, at), (pl, (has, (({==}, ({==}, levels.same(vs, m, 1n))), all))))))
 
 # FACT
-def held(+q: Fs.Prog, +ok: O.T(Fs.Prog.is_ok(q)), +p: Tg.Bytes(), +i: Tg.Bytes(), +rs: List<&2, Tg.Bytes()>, +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +m: U32, +path: Pa.Path, +at: Sp.Cuts.at(Rf.Prog.cuts(q, Cu.End.value{}), f, g, Fl.Val.length(vs), m),
+def held(+q: Fs.Prog, +ok: O.T(Fs.Prog.is_ok(q)), +p: Tg.Bytes(), +i: Tg.Bytes(), +rs: List<&2, Tg.Bytes()>, +f: Nt.Fn, +g: Nt.Fn, +vs: Fl.Val, +n: Nat, +m: U32, +w: Fl.Way, +l: Nat, +c: Fl.Code, +path: Pa.Path, +inn: Cr.Is.in(Cr.Prog.cuts(q), Cu.Cut{f, n, m, Fl.Block{g, w, l, c}}),
   +pl: {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Place(f, vs)} : Maybe<&2, Pa.Place>}, all: Nh.All(Fs.Prog.blocks(q), i, rs)) -> Offered(q, p, i, rs, f, g, vs, m, path):
-  held.with(q, p, i, rs, f, g, vs, m, path, at, pl, has.at(q, ok, f, g, vs, m, at, all(path)(f)(vs)([0n])(pl), from.cut(q, ok, f, m, in.table(q, f, g, Fl.Val.length(vs), m, at))))
+  held.with(q, p, i, rs, f, g, vs, m, path, pl, has.at(q, ok, f, g, vs, n, m, w, l, c, inn, all(path)(f)(vs)([0n])(pl), Cr.from(q, ok, Cu.Cut{f, n, m, Fl.Block{g, w, l, c}}, inn)))

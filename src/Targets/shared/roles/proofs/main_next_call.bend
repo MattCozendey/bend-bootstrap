@@ -235,6 +235,12 @@ def From(+b: Nat, +q: Fs.Prog, +n0: Sa.Now, +rs: Rows(), +c0: Ss.Call, +rs0: Row
 def Runs(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +p: Sa.Place, +n0: Sa.Now, +rs: Rows(), +t: Ro.Talk, +h0: Ss.Here) -> Data:
   Hp.Ex(Ss.Go, o => Hp.Ex(Wds(), ws => Sa.Main.runs(Sa.Role{x, gs, b, s, cs, q}, run, p, n0, rs, t, o, ws, h0)))
 
+# the source program is at c0 too
+def place.to(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +p: Sa.Place, +n0: Sa.Now, +rs: Rows(), +t: Ro.Talk, +o0: Ss.Go, +ws0: Wds(), +h0: Ss.Here, +w: Sa.Main.runs(Sa.Role{x, gs, b, s, cs, q}, run, p, n0, rs, t, o0, ws0, h0), +c0: Ss.Call, +rs0: Rows(),
+  +ef: {Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs))) == Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0))) : Fl.Step}) -> Sa.Run.at(run, p, Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0)))):
+  %ef : Sa.Run.at(run, p, _)
+  runs.at(x, gs, b, s, cs, q, run, p, n0, rs, t, o0, ws0, h0, w)
+
 def after(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +p: Sa.Place, +n0: Sa.Now, +rs: Rows(), +t: Ro.Talk, +h0: Ss.Here, +fits: Sc.Fits(Si.Count(x), s), +c0: Ss.Call, +rs0: Rows(), +from: From(b, q, n0, rs, c0, rs0),
   +fine0: Sa.Rows.fine(cs, Ro.Run{q, w0, i, us}, rs0), +d0: Ss.Call, +k: Nat, +u: Fl.State, +g: {Fl.State.run(k, Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0)))) == Fl.Step.next{u} : Fl.Step},
   +e2: {Fl.State.run(1n+k, Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0)))) == Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(d0, Sa.Rows.real(rs0))) : Fl.Step},
@@ -246,7 +252,7 @@ def after(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cu
   +bs = Fs.Prog.blocks(q)
   +js = L.Call.frames(d0)
   +s0 = Ss.Call.step(bs, L.Call.over(c0, Sa.Rows.real(rs0)))
-  +a = {Pu.is.at(run, p, s0, (%ef : Sa.Run.at(run, p, _); runs.at(x, gs, b, s, cs, q, run, p, n0, rs, t, o0, ws0, h0, w))) : Pu.Is.at(run, p, s0)}
+  +a = {Pu.is.at(run, p, s0, place.to(x, gs, b, s, cs, q, run, p, n0, rs, t, o0, ws0, h0, w, c0, rs0, ef)) : Pu.Is.at(run, p, s0)}
   +at2 = {Pu.run.step(run, p, k, u, Ss.Call.step(bs, L.Call.over(d0, Sa.Rows.real(rs0))), Pu.run.on(run, p, s0, k, Fl.Step.next{u}, a, g), Pu.run.on(run, p, s0, 1n+k, Ss.Call.step(bs, L.Call.over(d0, Sa.Rows.real(rs0))), a, e2)) :
     Sa.Run.at(run, Pu.Place.more(p, 1n+k), Ss.Call.step(bs, L.Call.over(d0, Sa.Rows.real(rs0))))}
   runs.to(x, gs, b, s, cs, q, run, p, n0, rs, t, o0, ws0, h0, fits, w, Pu.Place.more(p, 1n+k), Rc.Now.next(d0), Rc.Rows.push(js, rs0), o, ws, h, (%next.real(d0, rs0) : Sa.Run.at(run, Pu.Place.more(p, 1n+k), Ss.Call.step(bs, _)); at2),
