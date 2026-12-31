@@ -185,7 +185,8 @@ def first.tail(+ids: Sh.Ids, +l: U32) ->
   {S.Shader.first(Ck.A(Ma.Machine.shader()), ids, l) == Tt.Tail{Tail.code(ids, l), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(l)))}, Tail.end(l)} : Tt.Tail}:
   {==}
 
-def head.open() -> {As.Head() == Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())) : Tt.Tail}:
+# u: with a variable in its context a checker compares the two by name, and does not make the shader
+def head.open(-u: Unit) -> {As.Head() == Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())) : Tt.Tail}:
   {==}
 
 def head.start(+ids: Sh.Ids, +l: U32) ->
@@ -197,7 +198,7 @@ def head.is() ->
   {As.Head() == Tt.Tail{Tt.Vars.make(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Tt.Vars.clear(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0), Tail.code(Ck.Ids(), Ck.Label()))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())} : Tt.Tail}:
   +t0 : Tt.Tail = Tt.Tail{Tail.code(Ck.Ids(), Ck.Label()), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())}
   +ht : Tt.Tail = Tt.Tail{Tt.Vars.make(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Tt.Vars.clear(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0), Tail.code(Ck.Ids(), Ck.Label()))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())}
-  Equal.trans(Tt.Tail, As.Head(), Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())), ht, head.open(),
+  Equal.trans(Tt.Tail, As.Head(), Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())), ht, head.open(Unit{}),
     Equal.trans(Tt.Tail, Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())), Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), t0), ht,
       Equal.cong(Tt.Tail, Tt.Tail, t => Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), t), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()), t0, first.tail(Ck.Ids(), Ck.Label())),
       head.start(Ck.Ids(), Ck.Label())))

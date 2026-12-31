@@ -68,6 +68,7 @@ def run(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +r
   +ax = Vi.Abs(xl)
   +ay = Vi.Abs(yl)
   +sf = Cm.Sign.xor(xl, yl)
+  Cm.times.start(o, m, xl, xh, yl, yh, rl, u, w, fs, fe, fm, r,
   R.set(e0 => St.Ends(o, m, r, e0), Ma.YL(),
     Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.Inf(),
       Ma.Pick(Ma.And(Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.Inf())), Ma.K(0), Ma.Y())),
@@ -83,7 +84,8 @@ def run(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +r
         R.bin(Sh.Bin.and{}, Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Eq(Ma.Y(), Ma.Inf()), St.V(o, ax, xh, ay, yh, rl, u, w, sf, fe, fm), m, 0, Me.Bit(U32.is_eq(ay, 2139095040)), 0,
           d.zero(o, m, ax, xh, ay, yh, rl, u, w, sf, fe, fm, hc), {==}, R.some(U32.and(0, Me.Bit(U32.is_eq(ay, 2139095040))), 0, Cm.zero.and(Me.Bit(U32.is_eq(ay, 2139095040))))),
         {==}, {==})),
-    Cm.run.times.core(o, m, ax, xh, ay, yh, rl, u, w, sf, fe, fm, Mul.num(xl, yl), r, e,
+    St.with.yl(e0 => St.Ends(o, m, r, e0), o, ax, xh, ay, yh, rl, u, w, sf, fe, fm, ay, m, Cm.C.times.if.nan(),
+      Cm.run.times.core(o, m, ax, xh, ay, yh, rl, u, w, sf, fe, fm, Mul.num(xl, yl), r, e,
       _ => _ => _ => +em =>
         R.if.no(e0 => St.Ends(o, m, r, R.Then(R.Then(R.Then(e0, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0)),
           Ma.Eq(Ma.V(Ma.Code()), Ma.K(74)), Ma.Digits.div(), Ma.Digits.mul(), Ma.Float.round(), 0, 0,
@@ -95,7 +97,7 @@ def run(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +r
             Rr.round(o, m, Cm.AllV(ax), Cm.AllE(ax), Cm.AllV(ay), Cm.AllE(ay), rl,
               Mul.u(Cm.AllV(ax), Cm.AllV(ay)), Mul.w(Cm.AllV(ax), Cm.AllV(ay)), sf, Mul.e(Cm.AllE(ax), Cm.AllE(ay)), Mul.m(Cm.AllV(ax), Cm.AllV(ay)), r, em),
             +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-              St.ends(o, m, xl2, xh2, yl2, yh2, r, u2, w2, fs2, fe2, fm2, r, {==})))))
+              St.ends(o, m, xl2, xh2, yl2, yh2, r, u2, w2, fs2, fe2, fm2, r, {==})))))))
 
 # Mul-specific arithmetic & 8-bit decomposition
 # ---------------------------------------------

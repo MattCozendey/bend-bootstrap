@@ -189,13 +189,12 @@ def after.tested(+f: F32.Flo, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32
   hw: {T.Puts(m, 0, S.Place(fp, d), Lw.Bits(f, x1, y1), x2) == Some{m2} : Maybe<&2, Mm.Buffers>}) ->
   T.Is(R.Run(Ma.Tested(T.Last()), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m),
     T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}):
-  +o : St.Frame = St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}
   %Equal.sym(Sh.Code, Ma.Tested(T.Last()), Tested.of(Floats.of(Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})), T.Last()), tested.eq(T.Last())) :
-    T.Is(R.Run(_, 0, 0, St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), Kept(o, m2))
+    T.Is(R.Run(_, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), Kept(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, m2))
   floats.run(f, Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{}),
     two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, Lw.Bits(f, x1, y1),
     ends.code(Body(f), Pick.code(f, Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})),
-      o, m, Lw.Bits(f, x1, y1), St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), body.eq(f), h),
+      St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), body.eq(f), h),
     hw)
 
 def after(+f: F32.Flo, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
@@ -205,10 +204,9 @@ def after(+f: F32.Flo, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc:
   hw: {T.Puts(m, 0, S.Place(fp, d), Lw.Bits(f, x1, y1), x2) == Some{m2} : Maybe<&2, Mm.Buffers>}) ->
   T.Is(R.Then(S.Op.run(Ma.Op.number(Ma.Op.flo{f}), pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm), Ma.Tested(T.Last()), 0, 0),
     T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}):
-  +o : St.Frame = St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}
-  R.then(e0 => T.Is(e0, Kept(o, m2)),
+  R.then(e0 => T.Is(e0, Kept(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, m2)),
     S.Op.run(Ma.Op.number(Ma.Op.flo{f}), pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm),
-    Ma.Tested(T.Last()), 0, 0, St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m,
+    Ma.Tested(T.Last()), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m,
     op.done(f, pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm),
     after.tested(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw))
 

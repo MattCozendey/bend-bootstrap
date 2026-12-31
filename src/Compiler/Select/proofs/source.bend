@@ -49,6 +49,11 @@ def runtime.same(~memory: Rt.Layout) -> Same(Rt.Runtime.funs(~memory), Rt.Runtim
 def runtime.eq(~memory: Rt.Layout) -> {Rt.Runtime.funs(~memory) == Rt.Runtime.funs.of(memory) : List<&2, Nt.Fun>}:
   same.eq(Rt.Runtime.funs(~memory), Rt.Runtime.funs.of(memory), runtime.same(~memory))
 
+# the same for a layout y in another spelling. A checker then compares two layouts, and not two runtimes
+def runtime.eq.at(~memory: Rt.Layout, +y: Rt.Layout, ey: {memory == y : Rt.Layout}) -> {Rt.Runtime.funs(~memory) == Rt.Runtime.funs.of(y) : List<&2, Nt.Fun>}:
+  %ey : {Rt.Runtime.funs(~memory) == Rt.Runtime.funs.of(_) : List<&2, Nt.Fun>}
+  runtime.eq(~memory)
+
 # what Select and Runtime make of a program, with the layout y
 def Source.of(+y: Rt.Layout, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> Rup.Source:
   Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}
@@ -70,3 +75,8 @@ def source.same(c: Rup.Source, d: Rup.Source, h: Source.same(c, d)) -> {c == d :
 
 def source.eq(~memory: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Raw.Prog.sel(~memory, Fs.Prog{st, ps}) == Source.of(memory, st, ps) : Rup.Source}:
   source.same(Raw.Prog.sel(~memory, Fs.Prog{st, ps}), Source.of(memory, st, ps), (runtime.eq(~memory), ({==}, {==})))
+
+# the same for a layout y in another spelling. A checker then compares two layouts, and not two programs
+def source.eq.at(~memory: Rt.Layout, +y: Rt.Layout, ey: {memory == y : Rt.Layout}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Raw.Prog.sel(~memory, Fs.Prog{st, ps}) == Source.of(y, st, ps) : Rup.Source}:
+  %ey : {Raw.Prog.sel(~memory, Fs.Prog{st, ps}) == Source.of(_, st, ps) : Rup.Source}
+  source.eq(~memory, st, ps)
