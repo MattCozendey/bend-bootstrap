@@ -59,6 +59,11 @@ for (const [p, s] of kept) {
   writeFileSync(join(to, p), ["import Base", ...im, "", ...cs.map((c) => c.text + "\n")].join("\n"));
 }
 const lawFiles = new Set([...kept].flatMap(([p, s]) => [...s].filter((c) => c.kind === "law").map((c) => proofs.get(`${p}:${c.name}`)?.[0]).filter((x): x is string => !!x)));
-const all = [...[...lawFiles].filter((p) => !roots.includes(p)), ...roots];
+// a file of proofs comes after those of the laws that it reaches
+const reach = (p: string, seen = new Set<string>()): Set<string> => { if (!seen.has(p) && kept.has(p)) { seen.add(p); for (const t of get(p).imports.values()) reach(t, seen); } return seen; };
+const needs = new Map([...lawFiles].map((p) => [p, new Set([...reach(p)].flatMap((q) => [...(kept.get(q) ?? [])].filter((c) => c.kind === "law").map((c) => proofs.get(`${q}:${c.name}`)?.[0]).filter((x): x is string => !!x && x !== p)))]));
+const order: string[] = []; const place = (p: string, path: string[] = []): void => { if (order.includes(p) || path.includes(p)) return; for (const q of needs.get(p) ?? []) place(q, [...path, p]); order.push(p); };
+[...lawFiles].forEach((p) => place(p));
+const all = [...order.filter((p) => !roots.includes(p)), ...roots];
 writeFileSync(join(to, "root.bend"), ["import Base", ...all.map((p, i) => `import ./${p} as M${i}`), ""].join("\n"));
 console.log(`shaken: ${kept.size} files, ${n} chunks, ${lawFiles.size} files of proofs${missing.length ? `, OPEN: ${missing.join(" ")}` : ""}`);
