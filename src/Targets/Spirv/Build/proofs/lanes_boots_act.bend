@@ -144,6 +144,10 @@ def link.in(+n: Nat, +two: Nat, h: S.Yes(Nat.is_lt(n, 128n))) -> Gc.Le(Nat.add(S
   %Equal.sym(Nat, Sl.Slice.size(two), Nat.add(Sl.Slice.links(two), 128n), K.add.comm(128n, Sl.Slice.links(two))) : Gc.Le(Nat.add(Sl.Slice.links(two), n), _)
   K.le.mono(Sl.Slice.links(two), n, 128n, K.lt.weak(n, 128n, h))
 
+def link.all(+two: Nat) -> Gc.Le(Sl.Slice.links(two), Sl.Slice.size(two)):
+  %K.add.comm(Sl.Slice.links(two), 128n) : Gc.Le(Sl.Slice.links(two), _)
+  K.le.add(Sl.Slice.links(two), 128n)
+
 def link.fits(+n: Nat, +two: Nat, +f: Fits(two), h: S.Yes(Nat.is_lt(n, 128n))) -> S.Yes(Nm.fits(Nu.n32(), Nat.add(Sl.Slice.links(two), n))):
   Nm.fits.more(Nu.n30(), 2n, Nat.add(Sl.Slice.links(two), n), Nm.fits.le(Nu.n30(), Nat.add(Sl.Slice.links(two), n), Nat.mul(64n, Sl.Slice.size(two)),
     K.le.trans(Nat.add(Sl.Slice.links(two), n), Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), link.in(n, two, h), K.le.add(Sl.Slice.size(two), Nat.mul(63n, Sl.Slice.size(two)))), f))

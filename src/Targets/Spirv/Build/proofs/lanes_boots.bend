@@ -163,24 +163,27 @@ def Road.pages(-P: Later(), +o: Says(), +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffe
 def Saying(+u: Mm.Buffers, +x: List<&2, Word(8n)>) -> Data:
   Hp.Ex(U32, a => Hp.Ex(U32, n => Gc.And(Asked(u, a, n), {Sv.Spirv.said(u, a, n) == Some{x} : Maybe<&2, List<&2, Word(8n)>>})))
 
+def Status(+u: Mm.Buffers) -> Nat:
+  U32.to_nat(Sv.Spirv.control(u, 0))
+
 # q: the status. It fits what the turn gives. The run may always end for want of memory (5)
-def Road.at(-P: Later(), +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Maybe<&2, U32>, o: Says()) -> Type:
+def Road.at(-P: Later(), +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says()) -> Type:
   match q o:
-    case Some{0} None{}:
+    case 0n None{}:
       Either<Arrives(g, s, z, u), Road.turn(P, N.Prog.two(g), None{}, xs, z, u)>
-    case Some{0} Some{+y}:
+    case 0n Some{+y}:
       Road.turn(P, N.Prog.two(g), Some{y}, xs, z, u)
-    case Some{1} None{}:
+    case 1n None{}:
       Road.input(P, xs, z, u)
-    case Some{2} Some{Fs.Turn.halt{+out}}:
+    case 2n Some{Fs.Turn.halt{+out}}:
       Saying(u, out)
-    case Some{3} Some{Fs.Turn.ask{+req, _}}:
+    case 3n Some{Fs.Turn.ask{+req, _}}:
       Saying(u, req) & P(False{}, None{}, xs, z, Served(u))
-    case Some{4} +o0:
+    case 4n +o0:
       Road.pages(P, o0, xs, z, u)
-    case Some{5} _:
+    case 5n _:
       Unit
-    case Some{6} Some{Fs.Turn.none{}}:
+    case 6n Some{Fs.Turn.none{}}:
       Unit
     case _ _:
       Empty
@@ -191,7 +194,7 @@ def Road(k: Nat, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: Says(), +xs: Md.Bytes
     case 0n:
       Empty
     case 1n+p:
-      @+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Road.at(keep2 => o2 => ys => y => w => Road(p, g, s, keep2, o2, ys, y, w), g, s, xs, z, u, Me.Read(u, 0, 0), o)
+      @+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Road.at(keep2 => o2 => ys => y => w => Road(p, g, s, keep2, o2, ys, y, w), g, s, xs, z, u, Status(u), o)
 
 # The state
 # ---------
@@ -286,21 +289,21 @@ def Host.input(+bs: Mm.Buffers, +a: U32, +n: U32, +o: Says(), xs: Md.Bytes()) ->
       Bool.pick(Served.to, Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), Host.on(Sv.Spirv.put(bs, a, n, x), o, Inputs(x, n, rest)), Served.end{})
 
 # x: what the driver gives, most: the most pages
-def Host.does(q: U32, +bs: Mm.Buffers, +o: Says(), +xs: Md.Bytes(), +x: Maybe<&2, Nat>, +most: U32) -> Served.to:
+def Host.does(q: Nat, +bs: Mm.Buffers, +o: Says(), +xs: Md.Bytes(), +x: Maybe<&2, Nat>, +most: U32) -> Served.to:
   match q:
-    case 0:
+    case 0n:
       Served.on{o, xs, bs}
-    case 1:
+    case 1n:
       Host.input(bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4), o, xs)
-    case 3:
+    case 3n:
       Served.on{None{}, xs, Served(bs)}
-    case 4:
+    case 4n:
       Host.on(Sv.Spirv.grow(bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4), x, most), o, xs)
-    case 2:
+    case 2n:
       Served.end{}
-    case 5:
+    case 5n:
       Served.end{}
-    case 6:
+    case 6n:
       Served.end{}
     case _:
       Served.bad{}
@@ -317,22 +320,22 @@ def Host.keeps(h: Served.to, +k: Nat, +t: N.Turn) -> Type:
 def Host.said(+bs: Mm.Buffers) -> Maybe<&2, List<&2, Word(8n)>>:
   Sv.Spirv.said(bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4))
 
-# what the host gets with the status q is what the turn gives. It asks for the input only when the host has all that the turn before gave
-def Host.fits(q: U32, o: Says(), +bs: Mm.Buffers) -> Data:
+# what the host gets with the status q is what the turn gives. y: the bytes that it reads. It asks for the input only when the host has all that the turn before gave
+def Host.fits(q: Nat, o: Says(), +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
   match q o:
-    case 0 _:
+    case 0n _:
       Unit
-    case 1 None{}:
+    case 1n None{}:
       Unit
-    case 2 Some{Fs.Turn.halt{out}}:
-      {Host.said(bs) == Some{out} : Maybe<&2, List<&2, Word(8n)>>}
-    case 3 Some{Fs.Turn.ask{req, _}}:
-      {Host.said(bs) == Some{req} : Maybe<&2, List<&2, Word(8n)>>}
-    case 4 _:
+    case 2n Some{Fs.Turn.halt{out}}:
+      {y == Some{out} : Maybe<&2, List<&2, Word(8n)>>}
+    case 3n Some{Fs.Turn.ask{req, _}}:
+      {y == Some{req} : Maybe<&2, List<&2, Word(8n)>>}
+    case 4n _:
       Unit
-    case 5 _:
+    case 5n _:
       Unit
-    case 6 Some{Fs.Turn.none{}}:
+    case 6n Some{Fs.Turn.none{}}:
       Unit
     case _ _:
       Empty
@@ -340,7 +343,7 @@ def Host.fits(q: U32, o: Says(), +bs: Mm.Buffers) -> Data:
 # AN ANSWER KEEPS THE STATE, whatever the driver gives. The host allows fewer than 2^16 pages, as addresses have 32 bits
 def Host.law() -> Type:
   @+t: N.Turn -> @+k: Nat -> @+o: Says() -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+most: U32 -> S.Yes(U32.is_lt(most, 65536)) ->
-    Boots(False{}, k, o, t, xs, bs) -> Host.fits(Sv.Spirv.control(bs, 0), o, bs) & Host.keeps(Host.does(Sv.Spirv.control(bs, 0), bs, o, xs, x, most), k, t)
+    Boots(False{}, k, o, t, xs, bs) -> Host.fits(Status(bs), o, Host.said(bs)) & Host.keeps(Host.does(Status(bs), bs, o, xs, x, most), k, t)
 
 # where the next turn starts, when the turn y ended and the host has xs
 def Start.next(y: Fs.Turn, xs: Md.Bytes(), s: Fl.Step) -> Fl.Step:
