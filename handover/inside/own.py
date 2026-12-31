@@ -2,8 +2,8 @@
 # the heap, and these lemmas any/, for each Own of src/Compiler/Runtime/proofs/own_heap.bend: each of them gets it as its first parameter. own_hand.py has the lemmas that need more than that.
 # Run it from the root of the repo: python3 handover/inside/own.py
 import re,os,collections,shutil,subprocess
-# the form of any/ that the copies come from: with no sites and with no word of what the heap keeps from the start of a round
-BASE='c19672b3f'
+# the form of any/ that the copies come from: with no sites, and with what the heap keeps from the start of a round (since.bend)
+BASE='f7d9c4a4c'
 def old(p): return subprocess.run(['git','show',BASE+':'+os.path.relpath(p)],capture_output=True,text=True,check=True).stdout
 root=os.getcwd()+'/src/'; SP=root+'Compiler/Select/proofs/'; RP=root+'Compiler/Runtime/proofs/'; ANY=root+'Targets/shared/roles/proofs/any/'; OUT=SP+'own/'; LANE=root+'Targets/Spirv/Build/proofs/lane/'
 mods={}

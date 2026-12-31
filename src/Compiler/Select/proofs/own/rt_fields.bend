@@ -1,13 +1,13 @@
 # rt_fields.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own.py
 
 import Base
-import ../../../../Shared/proofs/kit.bend as K
 import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_spec.bend as Ss
-import ../rt_kit.bend as Rk
-import ../rel.bend as Re
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../Native/impl.bend as Nt
+import ../rel.bend as Re
+import ../rt_kit.bend as Rk
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Flow/proofs/view.bend as Fv
 import ./sim_spec.bend as SsQ
@@ -15,11 +15,11 @@ import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../rt_fields.bend as Me9
 import ./sim_heap.bend as ShQ
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../Flow/spec.bend as Fs
+import ../../../Runtime/proofs/gc_lin.bend as L
+import ../../../Runtime/proofs/gc_mem.bend as M
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../rt_links.bend as Rl
-import ../../../Runtime/proofs/gc_mem.bend as M
-import ../../../Runtime/proofs/gc_lin.bend as L
-import ../../../Flow/spec.bend as Fs
 import ../../../Runtime/impl.bend as Rt
 import ./rt_kit.bend as RkQ
 import ../../impl.bend as Sl

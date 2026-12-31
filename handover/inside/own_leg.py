@@ -1,7 +1,7 @@
 # the runs of the folder lane/ are those up to the first jump (Leg.run of src/Compiler/Native/proofs/leg.bend): a call that comes is then the jump itself, so that Block.law can say that the run comes to it.
 # own.py runs this at its end. Outside: memory.bend and sim_memory.bend, where the run goes on in the function that writes the output
 LEG=root+'Compiler/Native/proofs/leg.bend'; LR=SP+'leg_run.bend'
-keep={'memory','sim_memory','fine','all'}
+keep={'memory','sim_memory','fine','all','since'}
 STEP='run\\.(?:let|if|cell|ret|call|fix\\.has|fix\\.call|jump|goto)|need\\.some'
 def imports(t): return re.findall(r'^import (\S+) as (\w+)\n',t,re.M)
 def reimport(t,d,used):
@@ -82,6 +82,50 @@ def leg_copy(src,dst,names):
     im.update({'Leg':LEG,'Lr':LR,'LtQ':LANE+'leg_test.bend','OwQ':OUT+src+'.bend'})
     s=f'# {src}.bend of Select/proofs/own, for a run up to its first jump. Made by handover/inside/own.py\n\n'+''.join(f'import {os.path.relpath(g,LANE)} as {a}\n' for a,g in im.items())+'\n'+b.rstrip()+'\n'
     open(LANE+dst+'.bend','w').write(reimport(s,LANE[:-1],{}))
+# what the heap of a lane keeps from the start of a round: its cells, and the places where it never writes. The words before the first cell are no part of it
+open(LANE+'since.bend','w').write('''# The heap of a lane from one place of a run to a later one
+# =========================================================
+#
+# As any/since.bend of ../../../../shared/roles/proofs, with no word of the places before the first cell. Made by handover/inside/own.py
+
+import Base
+import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
+import ../../../../../Compiler/Select/proofs/own/sim_heap.bend as ShQ
+import ../../../../../Compiler/Select/proofs/own/rt_kit.bend as RqQ
+import ../../../../../Compiler/Select/proofs/own/walk_runs.bend as RnQ
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../shared/roles/proofs/any/fine.bend as Hv
+
+def Since(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here) -> Data:
+  Hp.Ex(Nat, a => SsQ.Here.after(own9, a, h, i))
+
+def refl(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here) -> Since(own9, x, h, h):
+  (0n, ShQ.after.refl(own9, h))
+
+def one(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, +h: Ss.Here, +i: Ss.Here, after: SsQ.Here.after(own9, a, h, i), low: Unit) -> Since(own9, x, h, i):
+  (a, after)
+
+def join(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +j: Ss.Here, s: Since(own9, x, h, i), t: Since(own9, x, i, j)) -> Since(own9, x, h, j):
+  match s t:
+    case Tuple{+a, one1} Tuple{+b, two}:
+      (Nat.add(a, b), RqQ.after.join(own9, a, b, h, i, j, one1, two))
+
+def next(+own9: Ow.Own, -x: Ss.Fix, -h: Ss.Here, -k: Ss.Here, a: RnQ.Next(own9, x, h, k)) -> SsQ.Here.after(own9, 0n, h, k):
+  (_, b) = a
+  b
+
+def helper(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +n: Nat, +u: Nat, +has: Cl.T(Cl.has(Hv.Runs(), u)), +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +i: Ss.Here,
+  +e: {Gc.Fn.run(n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), gs) == Nt.Res.ret{w, SsQ.Here.state(own9, i)} : Nt.Res}) -> Unit:
+  Unit{}
+
+def cell(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +i: Ss.Here, +e: {Nt.State.cell(SsQ.Here.state(own9, h), t, ws) == Nt.Made{w, SsQ.Here.state(own9, i)} : Nt.Made}) -> Unit:
+  Unit{}
+''')
 leg_copy('sim_test','leg_test',['stuck.run','run.one'])
 arm=open(OUT+'sim_arm.bend').read()
 bad=[]
