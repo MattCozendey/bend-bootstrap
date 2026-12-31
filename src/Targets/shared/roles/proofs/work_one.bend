@@ -100,7 +100,7 @@ def wrong.back(~memory: Rt.Layout, ~limits: Cfg.Limits, nv: Nv.Never(~limits), k
 
 # Work.state, as data
 def State(+y: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Data:
-  Gc.Alt(Sa.Role.starts(y, False{}, run, t, st), Gc.And(Sa.Work.talk(t), Gc.And(Sa.Works.stand(run, Sa.Talk.work(t)), Sa.Work.all(Sa.Works.likes(Sa.Talk.work(t)), r, t, st))))
+  Gc.Alt(Sa.Role.starts(y, Ss.Fix.max(Sa.Role.fix(r)), False{}, run, t, st), Gc.And(Sa.Work.talk(t), Gc.And(Sa.Works.stand(run, Sa.Talk.work(t)), Sa.Work.all(Sa.Works.likes(Sa.Talk.work(t)), r, t, st))))
 
 def state.data(+y: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State, h: Sa.Work.state(y, r, run, t, st)) -> State(y, r, run, t, st):
   match h:
@@ -111,13 +111,13 @@ def first.work(run: Ro.Run, +t: Ro.Talk, h: Sa.Talk.first(run, False{}, t)) -> {
   match run h:
     case Ro.Run{_, _, _, +rs} +e: Equal.cong(Ro.Talk, Li.Tab(), x => Sa.Talk.work(x), t, Ro.Talk.new(False{}, rs), e)
 
-def starts.work(+y: Rt.Layout, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State, h: Sa.Role.starts(y, False{}, run, t, st)) -> {Sa.Talk.work(t) == Nil{} : Li.Tab()}:
+def starts.work(+y: Rt.Layout, +max: Nat, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State, h: Sa.Role.starts(y, max, False{}, run, t, st)) -> {Sa.Talk.work(t) == Nil{} : Li.Tab()}:
   (a, _) = h
   first.work(run, t, a)
 
 def state.stand(+y: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State, h: State(y, r, run, t, st)) -> Sa.Works.stand(run, Sa.Talk.work(t)):
   match h:
-    case Inl{a}: (%Equal.sym(Li.Tab(), Sa.Talk.work(t), Nil{}, starts.work(y, run, t, st, a)) : Sa.Works.stand(run, _); Unit{})
+    case Inl{a}: (%Equal.sym(Li.Tab(), Sa.Talk.work(t), Nil{}, starts.work(y, Ss.Fix.max(Sa.Role.fix(r)), run, t, st, a)) : Sa.Works.stand(run, _); Unit{})
     case Inr{Tuple{_, Tuple{b, _}}}: b
 
 def nil.same(us: Li.Tab(), h: Sa.Works.same(Nil{}, us)) -> {us == Nil{} : Li.Tab()}:
@@ -133,7 +133,7 @@ def before.if(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +us: L
 # FACT: the state before the step, for each list for the old talk
 def before(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +us: Li.Tab(), +st: Nt.State, +same: Sa.Works.same(Sa.Talk.work(t), us), h: State(memory, r, run, t, st)) -> Gc.Alt(Sa.Works.wrong(r, us), Sp.Work.before(~memory, r, run, t, us, st)):
   match h:
-    case Inl{+a}: Inr{Inl{(a, nil.same(us, (%starts.work(memory, run, t, st, a) : Sa.Works.same(_, us); same)))}}
+    case Inl{+a}: Inr{Inl{(a, nil.same(us, (%starts.work(memory, Ss.Fix.max(Sa.Role.fix(r)), run, t, st, a) : Sa.Works.same(_, us); same)))}}
     case Inr{Tuple{+a, Tuple{_, c}}}: before.if(~memory, r, run, t, us, st, a, Li.all.at(Sa.Works.likes(Sa.Talk.work(t)), us, r, t, st, Li.likes.in(Sa.Talk.work(t), us, same), c))
 
 # How the step ends
