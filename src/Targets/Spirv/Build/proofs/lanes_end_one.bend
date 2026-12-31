@@ -51,7 +51,7 @@ def roots.all(a: S.All, h: S.All.once(a)) -> Ta.Roots(N.All.tasks(a)):
 
 def parts(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: Sh.Tasks(), +ks: S.Cells, +yb: Mm.Buffers, +p: U32, +k: U32, +c: U32, h: N.Others.now(N.Turn{g, q, s, r, e, w}, o, a, us, ks, yb, p, k, c)) -> Parts(N.Turn{g, q, s, r, e, w}, g, e, o, a, us, ks, yb, p, k, c):
   match h:
-    case Tuple{Tuple{Tuple{_, re}, Tuple{_, on}}, Tuple{ta, Tuple{_, Tuple{_, Tuple{_, la}}}}}:
+    case Tuple{Tuple{Tuple{_, Tuple{re, _}}, Tuple{_, on}}, Tuple{ta, Tuple{_, Tuple{_, Tuple{_, la}}}}}:
       (re, (roots.all(a, on), (ta, la)))
 
 # From yb to z
@@ -144,22 +144,22 @@ def alone(ts: Sh.Tasks(), +i: Nat, h: S.Tasks.are_one(ts), z: S.Yes(S.Nats.has(S
     case Con{S.Task{None{}, +x, +p, Nil{}}, Con{+u, +rest}} h _:
       Empty.absurd({S.Nats.has(S.Tasks.lanes(Con{S.Task{None{}, x, p, Nil{}}, Con{u, rest}}), 1n+i) == False{} : Bool}, h)
 
-def no.piece(+r: Er.Rep, +i: Nat, +k: U32, +e: {k == 0 : U32}, h: La.Free(r, i, k)) -> {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}:
+def no.piece(+r: Er.Rep, +i: Nat, +k: U32, +e: {k == 0 : U32}, h: La.Placed(r, i, k)) -> {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}:
   match h:
     case Inl{a}:
       K.ff({Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}, (%e : Gc.Le(1n+i, U32.to_nat(_)); a))
-    case Inr{a}:
+    case Inr{Tuple{a, _}}:
       a
 
 def Many(+m: U32) -> Data:
   {m == G.Mode.many() : U32}
 
 # with one lane at work the board is quiet
-def quiet.on(+r: Er.Rep, +i: Nat, +two: Nat, +r0: U32, +c: Bool, +fb: Bool, +yb: Mm.Buffers, +z: Mm.Buffers, +ts: Sh.Tasks(), +e: U32, +m: U32, +p: U32, +k: U32, +cl: U32, +l: Nat, see: Sh.All.see(1n+i, two, yb, Sh.Rep.sees(r)), fr: La.Free(r, i, k), id: Ot.Lane.idle(r, i, two, yb, ts), hd: Sa.Headed(r, 1n+i, two, z, c, fb), mo: N.Mode.now(yb, two, r0, e, ts, l, m), pi: N.Pieces.are(yb, two, m, p, k, cl)) -> Gc.Alt(Many(m), N.Board.quiet(z, two, Me.Bit(c), Sa.Rep.epoch(r), 1n+i)):
+def quiet.on(+r: Er.Rep, +i: Nat, +two: Nat, +r0: U32, +c: Bool, +fb: Bool, +yb: Mm.Buffers, +z: Mm.Buffers, +ts: Sh.Tasks(), +e: U32, +m: U32, +p: U32, +k: U32, +cl: U32, +l: Nat, +ks: S.Cells, see: Sh.All.see(1n+i, two, yb, Sh.Rep.sees(r)), fr: La.Placed(r, i, k), id: Ot.Lane.idle(r, i, two, yb, ts), hd: Sa.Headed(r, 1n+i, two, z, c, fb), mo: N.Mode.now(yb, two, r0, e, ts, l, m), pi: N.Pieces.are(yb, two, m, p, k, cl, ks)) -> Gc.Alt(Many(m), N.Board.quiet(z, two, Me.Bit(c), Sa.Rep.epoch(r), 1n+i)):
   match mo pi:
     case Inl{a} _:
       Inl{a}
     case _ Inl{Tuple{a, _}}:
       Inl{a}
-    case Inr{Tuple{Tuple{a, d}, _}} Inr{Tuple{_, +k0}}:
+    case Inr{Tuple{Tuple{a, d}, _}} Inr{Tuple{_, Tuple{+k0, _}}}:
       Inr{Sa.quiet(r, 1n+i, two, z, c, fb, no.piece(r, i, k, k0, fr), nothing(r, i, two, yb, ts, see, alone(ts, i, a, d), id), hd)}

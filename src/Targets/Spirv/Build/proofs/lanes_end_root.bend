@@ -120,8 +120,8 @@ def quiet.fine(+q: Er.Rep, +two: Nat, +r: Bool, +z: Mm.Buffers, +e: U32, +ee: {S
 
 def halts.none(+g: N.Prog, +q0: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, h: N.Halts.at(g, q0, c, ck, v)) -> Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), N.Offers.none(N.Prog.two(g), v)):
   match h:
-    case (a, _):
-      a
+    case (_, (_, (_, (_, (_, (_, (_, (_, (_, ((_, (_, (p, (a, b)))), _)))))))))):
+      (p, Sh.none.of(0n, v, N.Prog.two(g), {==}, a, b))
 
 def halts.fine(+q: Er.Rep, +two: Nat, +v: Mm.Buffers, h: Gc.And(S.Link.is(v, two, G.At.park(), 0), N.Offers.none(two, v)), s: Gc.And(Sh.Has(v, two, Sh.Rep.sees(q)), Sh.Place(0n, v, two, Sh.Rep.sees(q)))) -> Ta.Fine(Sh.Rep.sees(q), Nil{}):
   match h s:
@@ -141,7 +141,7 @@ def whole(+q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +two: Nat, +r: Bool, +yb: Mm
 # the program is back at its checkpoint
 def back(+g: N.Prog, +q0: Ss.Fix, +e: U32, +c: Ss.Call, +q: Er.Rep, +yb: Mm.Buffers, +wo: M.Whole(yb, 1), see: Sh.All.see(0n, N.Prog.two(g), yb, Sh.Rep.sees(q)), h: N.Root.back(g, q0, e, c, yb)) -> Ta.Fine(Sh.Rep.sees(q), Nil{}):
   match h:
-    case (+m, (+x, ((((_, re), _), (_, a)), _))):
+    case (+m, (+x, ((((_, (re, _)), _), (_, a)), _))):
       +ks = {S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]} : S.Cells}
       Sh.runs.at(g, e, 0n, None{}, c, Nil{}, Nil{}, ks, yb, Sh.Rep.sees(q), Id.notes.some(N.Prog.layout(g), yb, ks, wo, re), see, {==}, a)
 
@@ -165,8 +165,8 @@ def tells.root(+g: N.Prog, +q: Er.Rep, +ts: Sh.Tasks(), +ks: S.Cells, +yb: Mm.Bu
   match vs h:
     case _ Inl{h}:
       K.ft(Sh.Tells(Sh.Rep.sees(q), ts, 0n), Equal.trans(Bool, True{}, S.Nats.has(S.Tasks.lanes(ts), 0n), False{}, Equal.sym(Bool, S.Nats.has(S.Tasks.lanes(ts), 0n), True{}, h), n))
-    case Tuple{+v, +vw} Inr{Tuple{_, Tuple{+no, _}}}:
-      On.idle.tells(Sh.Rep.sees(q), ts, 0n, v, N.Prog.two(g), n, none.in(yb, N.Prog.two(g), v, sm, vw, no), see(v)(vw))
+    case Tuple{+v, +vw} Inr{Tuple{Tuple{_, Tuple{+a, +b}}, _}}:
+      On.idle.tells(Sh.Rep.sees(q), ts, 0n, v, N.Prog.two(g), n, none.in(yb, N.Prog.two(g), v, sm, vw, Sh.none.of(0n, yb, N.Prog.two(g), {==}, a, b)), see(v)(vw))
 
 def tells.if(b: Bool, +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +q: Er.Rep, +ts: Sh.Tasks(), +said: Le.Ids(), +ks: S.Cells, +yb: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +eb: {S.Nats.has(S.Tasks.lanes(ts), 0n) == b : Bool}, +so: Id.Notes.some(N.Cells.notes(ks)), see: Sh.All.see(0n, N.Prog.two(g), yb, Sh.Rep.sees(q)), vs: View(N.Prog.two(g), yb), ro: Ta.Roots(ts), a: N.Tasks.now(ts, N.Turn{g, q0, s, r0, e, w}, 1n, said, ks, yb), h: N.Root.idle(g, ts, ks, yb)) ->
     Sh.Tells(Sh.Rep.sees(q), ts, 0n):
@@ -228,7 +228,7 @@ def on.of(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: 
 # LEMMA
 def on.epoch(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +ks: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), h: L.Body(N.Turn{g, q0, s, Me.Bit(r), e, w}, 0n, a, ks, yb, m, p, k, c)) -> Tells.board(g, r, e, N.All.tasks(a), z, m):
   match h:
-    case (ot, (_, ((+mo, _), (_, (((+ep, _), +ri), _))))):
+    case (ot, (_, ((+mo, _), (_, (((+ep, _), (+ri, _)), _))))):
       on.of(g, q0, s, r, e, w, 0n, q, en, jo, rd, a, yb, cs, z, ks, m, p, k, c, kn, vs, epoch.of(q, N.Prog.two(g), yb, e, small(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z, kn), ep, see(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z, kn), vs), mo, ri, On.parts(g, q0, s, Me.Bit(r), e, w, 1n, a, N.All.tasks(a), ks, yb, p, k, c, ot))
 
 # When it begins a new epoch

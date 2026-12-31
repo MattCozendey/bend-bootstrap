@@ -114,7 +114,7 @@ def runs(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat
       goes(g, e, l, own, pt, es, said, cs, yb, a)
     case None{} Inr{Inl{a}}:
       Empty.absurd(Lows(l, N.Prog.two(g), yb), a)
-    case Some{S.Own{_, _, _}} Inr{Inl{Tuple{Tuple{a, _}, _}}}:
+    case Some{S.Own{_, _, _}} Inr{Inl{Tuple{Tuple{Tuple{a, _}, _}, _}}}:
       Ta.not.due(Lows(l, N.Prog.two(g), yb), l, a)
     case _ Inr{Inr{Inl{a}}}:
       Empty.absurd(Lows(l, N.Prog.two(g), yb), a)
@@ -216,7 +216,7 @@ def lane(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Sh.Tasks(), +said: Le.Id
     case Tuple{+v, Tuple{+vw, Tuple{_, Tuple{_, Tuple{_, Tuple{Inl{a}, _}}}}}}:
       more(a)
     case Tuple{+v, Tuple{+vw, Tuple{_, Tuple{_, Tuple{_, Tuple{Inr{a}, _}}}}}}:
-      (v, (vw, none(N.Prog.two(g), v, Ta.free.none(N.Prog.two(g), v, yb, N.Cells.notes(cs), S.Tasks.wants(ts), said, a))))
+      (v, (vw, none(N.Prog.two(g), v, Ta.free.none(N.Prog.two(g), v, yb, N.Cells.notes(cs), S.Tasks.owns(ts), S.Tasks.wants(ts), said, a))))
 
 def lanes(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Sh.Tasks(), +said: Le.Ids(), +cs: S.Cells, +yb: Mm.Buffers, +p: U32, +k: U32, +c: U32, +i: Nat, +hi: Gc.Le(2n+i, 64n), +sm: Sw.Small(N.Prog.two(g)), more: Had(ts, 1n+i) -> Lows(1n+i, N.Prog.two(g), yb), +ep: N.Lane.link(yb, N.Prog.two(g), 1n+i, G.At.epoch(), e), la: N.Lanes.now(63n, t, g, e, o, ts, said, cs, yb, p, k, c)) -> Lows(1n+i, N.Prog.two(g), yb):
   lane(t, g, e, o, ts, said, cs, yb, p, k, c, i, more, Ot.now.of(t, g, e, o, ts, said, cs, yb, p, k, c, i, sm, Ot.at(63n, i, t, g, e, o, ts, said, cs, yb, p, k, c, K.le.lt(i, 63n, hi), la), ep))
@@ -253,8 +253,8 @@ def root(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.A
   match vs i h:
     case _ Inl{x} Tuple{_, Tuple{ta, _}}:
       tasks(N.All.tasks(a), g, q, s, r, e, w, 0n, S.Said.ids(N.All.said(a)), cs, yb, ta, x)
-    case Tuple{+v, +vw} Inr{Tuple{_, Tuple{no, _}}} _:
-      (v, (vw, none(N.Prog.two(g), v, Ro.none.in(yb, N.Prog.two(g), v, sm, vw, no))))
+    case Tuple{+v, +vw} Inr{Tuple{Tuple{_, Tuple{+a, +b}}, _}} _:
+      (v, (vw, none(N.Prog.two(g), v, Ro.none.in(yb, N.Prog.two(g), v, sm, vw, Sh.none.of(0n, yb, N.Prog.two(g), {==}, a, b)))))
 
 def halted.at(+two: Nat, +v: Mm.Buffers, h: Gc.And(S.Link.is(v, two, G.At.park(), 0), N.Offers.none(two, v))) -> Low(two, v):
   match h:
@@ -281,7 +281,7 @@ def new(+g: N.Prog, +q: Ss.Fix, +e: U32, +a: S.All, +yb: Mm.Buffers, h: L.Root.n
 # LEMMA
 def first(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +vs: Ro.View(N.Prog.two(g), yb), h: L.Open(N.Turn{g, q, s, r, e, w}, 0n, w0, a, yb)) -> Ru.Few(0n, N.Prog.two(g), yb):
   match h:
-    case Tuple{Tuple{Inl{Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{Tuple{x, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, i}, _}}}}}, _}}}}}}}, _}, _}:
+    case Tuple{Tuple{Inl{Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{Tuple{x, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{i, _}}, _}}}}}, _}}}}}}}, _}, _}:
       few(0n, N.Prog.two(g), yb, sm, root(g, q, s, r, e, w, a, cs, yb, p, k, c, sm, vs, i, x))
     case Tuple{Tuple{Inr{Inl{Tuple{+cs, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}, _}, _}:
       few(0n, N.Prog.two(g), yb, sm, new(g, q, e, a, yb, Sd.lane(None{}, g, q, e, a, cs, yb, x)))
