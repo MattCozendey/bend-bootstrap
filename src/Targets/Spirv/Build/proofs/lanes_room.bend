@@ -273,3 +273,181 @@ def fine.grown(+y: Rt.Layout, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spots(), +not
       fine.led(y, m, m2, shown, notes, ss, s, e, nx, ws, le, fit, od, h, led(y, shown, notes, ss, s, of, cells.last(y, m, shown, notes, ss, h)))
     case 1n++j +of Inr{Tuple{z, _}}:
       K.zero.succ(S.Cells.fine(y, S.Cells{m2, shown, notes, P.Lanes.put(ss, 1n+j, Grown(s, e, nx))}), j, Equal.sym(Nat, 1n+j, 0n, z))
+
+# What the lane says in its two words
+# -----------------------------------
+
+def No(b: Bool) -> Data:
+  {b == False{} : Bool}
+
+# the first word of the places of the lane: the count of its watched frames
+def First(s: S.Space) -> Nat:
+  match s:
+    case S.Space{_, _, +base, _, _, _}:
+      Nat.sub(base, S.Watch.words())
+
+def Based(+y: Rt.Layout, s: S.Space) -> Data:
+  match s:
+    case S.Space{_, _, +base, _, _, _}:
+      Gc.Le(S.Watch.words(), base)
+
+def based(+y: Rt.Layout, s: S.Space, ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), h: S.Space.fit(y, s)) -> Based(y, s):
+  match s ws h:
+    case S.Space{+start, +lim, +base, +old, +r, +lay} ws h:
+      K.le.trans(S.Watch.words(), Rt.Layout.start(y), base, ws, low.of(y, start, lim, base, old, r, lay, h))
+
+def base.is(+base: Nat, h: Gc.Le(S.Watch.words(), base)) -> {base == Nat.add(S.Watch.words(), Nat.sub(base, S.Watch.words())) : Nat}:
+  Equal.sym(Nat, Nat.add(S.Watch.words(), Nat.sub(base, S.Watch.words())), base, K.le.sub(S.Watch.words(), base, h))
+
+def one.at(+b: Nat) -> {Nat.sub(Nat.add(Nat.sub(Nat.add(S.Watch.words(), b), 959n), 0n), 1n) == b : Nat}:
+  %Equal.sym(Nat, Nat.sub(960n+b, 959n), 1n+b, K.sub.add(959n, 1n+b)) : {Nat.sub(Nat.add(_, 0n), 1n) == b : Nat}
+  %Equal.sym(Nat, Nat.add(b, 0n), b, K.add.zero(b)) : {Nat.sub(1n+_, 1n) == b : Nat}
+  K.sub.zero(b)
+
+def two.at(+b: Nat) -> {Nat.add(Nat.sub(Nat.add(S.Watch.words(), b), 959n), 958n) == Nat.add(959n, b) : Nat}:
+  %Equal.sym(Nat, Nat.sub(960n+b, 959n), 1n+b, K.sub.add(959n, 1n+b)) : {Nat.add(_, 958n) == Nat.add(959n, b) : Nat}
+  K.add.comm(1n+b, 958n)
+
+def first.is(+y: Rt.Layout, s: S.Space, h: Based(y, s)) -> {Nat.sub(S.Space.watch(s, 0n), 1n) == First(s) : Nat}:
+  match s h:
+    case S.Space{_, _, +base, _, _, _} +h:
+      %Equal.sym(Nat, base, Nat.add(S.Watch.words(), Nat.sub(base, S.Watch.words())), base.is(base, h)) : {Nat.sub(Nat.add(Nat.sub(_, 959n), 0n), 1n) == Nat.sub(base, S.Watch.words()) : Nat}
+      one.at(Nat.sub(base, S.Watch.words()))
+
+def second.is(+y: Rt.Layout, s: S.Space, h: Based(y, s)) -> {S.Space.watch(s, 958n) == Nat.add(959n, First(s)) : Nat}:
+  match s h:
+    case S.Space{_, _, +base, _, _, _} +h:
+      %Equal.sym(Nat, base, Nat.add(S.Watch.words(), Nat.sub(base, S.Watch.words())), base.is(base, h)) : {Nat.add(Nat.sub(_, 959n), 958n) == Nat.add(959n, Nat.sub(base, S.Watch.words())) : Nat}
+      two.at(Nat.sub(base, S.Watch.words()))
+
+# both are 0
+def Zeros(+b: Nat) -> List<&2, S.Put>:
+  [S.Put{b, Nt.Wd.num{0n}}, S.Put{Nat.add(959n, b), Nt.Wd.num{0n}}]
+
+# in the places of the lane
+def zeros.in(+y: Rt.Layout, s: S.Space) -> S.Puts.in(Zeros(First(s)), S.Space.spans(y, s)):
+  match s:
+    case S.Space{_, _, +base, _, _, _}:
+      +b = Nat.sub(base, S.Watch.words())
+      (Inl{(K.le.refl(b), K.le.right(959n, b))}, (Inl{(K.le.right(959n, b), K.le.refl(Nat.add(960n, b)))}, Unit{}))
+
+def ne.of(a: Nat, b: Nat, h: Gc.Alt(Gc.Le(1n+a, b), Gc.Le(1n+b, a))) -> No(Nat.is_eq(b, a)):
+  match a b h:
+    case 0n 0n Inl{e}:
+      K.ff(No(Nat.is_eq(0n, 0n)), e)
+    case 0n 0n Inr{e}:
+      K.ff(No(Nat.is_eq(0n, 0n)), e)
+    case 0n 1n+_ _:
+      {==}
+    case 1n+_ 0n _:
+      {==}
+    case 1n+p 1n+q Inl{e}:
+      ne.of(p, q, Inl{e})
+    case 1n+p 1n+q Inr{e}:
+      ne.of(p, q, Inr{e})
+
+# the records have no such word
+def recs.miss(rs: Re.Recs(), +a: Nat, h: Hp.Spots.apart(Re.Rec.spots(rs), a, 1n)) -> Wa.Miss(To.Puts(rs), a):
+  match rs h:
+    case Nil{} _:
+      Unit{}
+    case Con{Re.Rec{+id, +i, _}, +rest} Tuple{x, t}:
+      (ne.of(a, Nat.add(U32.to_nat(U32.shrn(i, 1n)), id), x), recs.miss(rest, a, t))
+
+def zeros.get(+m: H.Mem(), +b: Nat) -> Gc.And({Nt.Mem.get(S.Puts.on(Zeros(b), m), b) == Nt.Wd.num{0n} : Nt.Wd}, {Nt.Mem.get(S.Puts.on(Zeros(b), m), Nat.add(959n, b)) == Nt.Wd.num{0n} : Nt.Wd}):
+  +c = {Nat.add(959n, b) : Nat}
+  +w = {Nt.Wd.num{0n} : Nt.Wd}
+  +k = {Nt.Wds.set(m, b, w) : H.Mem()}
+  (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Wds.set(k, c, w), b), Nt.Mem.get(k, b), w, M.get.other(k, c, b, w, ne.of(b, c, Inl{K.le.right(958n, 1n+b)})), M.get.same(m, b, w)), M.get.same(k, c, w))
+
+# The state behind it
+# -------------------
+
+# the cells: the two words, then the records, and the space of now
+def Before(cs: S.Cells, +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd) -> S.Cells:
+  match cs:
+    case S.Cells{+m, +shown, +notes, +ss}:
+      S.Cells{S.Puts.on(Zeros(First(s)), m), shown, notes, P.Lanes.put(ss, l, Grown(s, e, nx))}
+
+def Now(+rs: Re.Recs(), +cs: S.Cells, +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd) -> S.Cells:
+  To.With(rs, Before(cs, l, s, e, nx))
+
+def grown.watch(s: S.Space, +e: Nat, +nx: Nt.Wd, +i: Nat) -> {S.Space.watch(Grown(s, e, nx), i) == S.Space.watch(s, i) : Nat}:
+  match s:
+    case S.Space{_, _, _, _, Gc.Regs{_, _, _, _, _, _, _, _}, _}:
+      {==}
+
+# a part of a place that is apart
+def apart.sub(ps: H.Spots(), +a: Nat, +n: Nat, +b: Nat, +k: Nat, +l: Gc.Le(a, b), +r: Gc.Le(Nat.add(k, b), Nat.add(n, a)), h: Hp.Spots.apart(ps, a, n)) -> Hp.Spots.apart(ps, b, k):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{+x, +j}, +rest} Tuple{Inl{c}, t}:
+      (Inl{K.le.trans(Nat.add(k, b), Nat.add(n, a), x, r, c)}, apart.sub(rest, a, n, b, k, l, r, t))
+    case Con{Gc.Spot{+x, +j}, +rest} Tuple{Inr{c}, t}:
+      (Inr{K.le.trans(Nat.add(j, x), a, b, c, l)}, apart.sub(rest, a, n, b, k, l, r, t))
+
+def head.apart(s: S.Space, +y: Rt.Layout, +notes: H.Spots(), h: Ap.Apart(S.Space.spans(y, s), notes)) -> Hp.Spots.apart(notes, First(s), S.Watch.words()):
+  match s h:
+    case S.Space{_, _, _, _, _, _} Tuple{a, _}:
+      a
+
+def free.notes(+qs: H.Spots(), +y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +l: Nat, h: P.Free(qs, y, shown, notes, ss, l)) -> Ap.Apart(qs, notes):
+  match h:
+    case Tuple{_, Tuple{a, _}}:
+      a
+
+def notes.watch(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +l: Nat, +s: S.Space, +of: Ap.Of(ss, l, s), +h: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Hp.Spots.apart(notes, First(s), S.Watch.words()):
+  head.apart(s, y, notes, free.notes(S.Space.spans(y, s), y, shown, notes, ss, l, P.free.own(y, m, shown, notes, ss, l, s, of, h)))
+
+# LEMMA: the two words are numbers behind the turn
+def count.now(+rs: Re.Recs(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: H.Mem(), +b: Nat, +c: Nat, r: Re.Recs.now(rs, cs, u, w), +a: Hp.Spots.apart(N.Cells.notes(cs), b, S.Watch.words()), +l: Gc.Le(b, c), +le: Gc.Le(1n+c, Nat.add(S.Watch.words(), b)), g: {Nt.Mem.get(m, c) == Nt.Wd.num{0n} : Nt.Wd}) -> {Nt.Mem.get(S.Puts.on(To.Puts(rs), m), c) == Nt.Wd.num{0n} : Nt.Wd}:
+  +r1 = {r : Re.Recs.now(rs, cs, u, w)}
+  Equal.trans(Nt.Wd, Nt.Mem.get(S.Puts.on(To.Puts(rs), m), c), Nt.Mem.get(m, c), Nt.Wd.num{0n},
+    Wa.get.other(To.Puts(rs), m, c, recs.miss(rs, c, Pl.recs.apart(rs, cs, u, w, c, 1n, r1, Cl.recs.far(rs, cs, u, w, c, 1n, r1, apart.sub(N.Cells.notes(cs), b, S.Watch.words(), c, 1n, l, le, a))))), g)
+
+def room.now(+y: Rt.Layout, +rs: Re.Recs(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: H.Mem(), +s: S.Space, +e: Nat, +nx: Nt.Wd, +bd: Based(y, s), +r: Re.Recs.now(rs, cs, u, w), +a: Hp.Spots.apart(N.Cells.notes(cs), First(s), S.Watch.words())) -> N.Room.now(S.Puts.on(To.Puts(rs), S.Puts.on(Zeros(First(s)), m)), Grown(s, e, nx), 0n):
+  +b = First(s)
+  +k = {S.Puts.on(Zeros(b), m) : H.Mem()}
+  +z = {zeros.get(m, b) : Gc.And({Nt.Mem.get(k, b) == Nt.Wd.num{0n} : Nt.Wd}, {Nt.Mem.get(k, Nat.add(959n, b)) == Nt.Wd.num{0n} : Nt.Wd})}
+  +z1 = L.fst({Nt.Mem.get(k, b) == Nt.Wd.num{0n} : Nt.Wd}, {Nt.Mem.get(k, Nat.add(959n, b)) == Nt.Wd.num{0n} : Nt.Wd}, z)
+  +z2 = L.snd({Nt.Mem.get(k, b) == Nt.Wd.num{0n} : Nt.Wd}, {Nt.Mem.get(k, Nat.add(959n, b)) == Nt.Wd.num{0n} : Nt.Wd}, z)
+  +n = {S.Puts.on(To.Puts(rs), k) : H.Mem()}
+  ((%Equal.sym(Nat, S.Space.watch(Grown(s, e, nx), 0n), S.Space.watch(s, 0n), grown.watch(s, e, nx, 0n)) : {Nt.Mem.get(n, Nat.sub(_, 1n)) == Nt.Wd.num{0n} : Nt.Wd};
+    %Equal.sym(Nat, Nat.sub(S.Space.watch(s, 0n), 1n), b, first.is(y, s, bd)) : {Nt.Mem.get(n, _) == Nt.Wd.num{0n} : Nt.Wd};
+    count.now(rs, cs, u, w, k, b, b, r, a, K.le.refl(b), K.le.right(959n, b), z1)),
+    (0n, ((%Equal.sym(Nat, S.Space.watch(Grown(s, e, nx), 958n), S.Space.watch(s, 958n), grown.watch(s, e, nx, 958n)) : {Nt.Mem.get(n, _) == Nt.Wd.num{0n} : Nt.Wd};
+      %Equal.sym(Nat, S.Space.watch(s, 958n), Nat.add(959n, b), second.is(y, s, bd)) : {Nt.Mem.get(n, _) == Nt.Wd.num{0n} : Nt.Wd};
+      count.now(rs, cs, u, w, k, b, Nat.add(959n, b), r, a, K.le.right(959n, b), K.le.refl(Nat.add(960n, b)), z2)), ({==}, {==}))))
+
+def counts.grown(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space, +e: Nat, +nx: Nt.Wd, h: Counts(n, v, s)) -> Counts(n, v, Grown(s, e, nx)):
+  match s h:
+    case S.Space{_, _, _, _, Gc.Regs{_, _, _, _, _, _, _, _}, _} h:
+      h
+
+# LEMMA: so the lane has the space of a lane without a task
+def rests(+n: Lr.Nums, +y: Rt.Layout, +rs: Re.Recs(), cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(N.Cells.lanes(cs), l, s), +fit: S.Space.fit(y, s), +h: S.Cells.fine(y, cs), +r: Re.Recs.now(rs, cs, u, w), id: N.Space.idle(n, v, Grown(s, e, nx)), co: Counts(n, v, s)) ->
+  N.Room.rests(n, Now(rs, cs, l, s, e, nx), v, Grown(s, e, nx)):
+  match cs of h r:
+    case S.Cells{+m, +shown, +notes, +ss} +of +h +r:
+      (id, ((0n, room.now(y, rs, S.Cells{m, shown, notes, ss}, u, w, m, s, e, nx, based(y, s, ws, fit), r, notes.watch(y, m, shown, notes, ss, l, s, of, h))), counts.grown(n, v, s, e, nx, co)))
+
+# LEMMA: the space of it
+def there(+rs: Re.Recs(), cs: S.Cells, +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd) -> Ap.Of(N.Cells.lanes(Now(rs, cs, l, s, e, nx)), l, Grown(s, e, nx)):
+  match cs:
+    case S.Cells{_, _, _, +ss}:
+      Ef.of(ss, l, Grown(s, e, nx))
+
+# LEMMA: a step of the cells
+def step.of(+y: Rt.Layout, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +en: Ends(l, s, e), +fit: S.Space.fit(y, s), +od: Es.Order(y, s), +h: S.Cells.fine(y, S.Cells{m, shown, notes, ss}),
+  o: N.Spaces.order(ss, y), f: N.Spaces.few(ss), le: Gc.Le(1n+l, N.Lanes.most())) -> Re.Cells.step(y, l, rs, Nil{}, S.Cells{m, shown, notes, ss}, Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx)):
+  +s2 = Grown(s, e, nx)
+  +zs = {Zeros(First(s)) : List<&2, S.Put>}
+  +m1 = {S.Puts.on(zs, m) : H.Mem()}
+  +os = {Re.Own.spans(ss, l, y) : H.Spots()}
+  +all = {List.append(&2, Gc.Spot, os, Re.Rec.spots(rs)) : H.Spots()}
+  +oe = {Es.own(ss, y, l, s, of) : {os == Ap.app(S.Space.spans(y, s), Nil{}) : H.Spots()}}
+  +za = {(%Equal.sym(H.Spots(), os, Ap.app(S.Space.spans(y, s), Nil{}), oe) : S.Puts.in(zs, Ap.app(Nil{}, Ap.app(_, Re.Rec.spots(rs)))); Es.puts.wide(zs, Nil{}, Ap.app(S.Space.spans(y, s), Nil{}), Re.Rec.spots(rs), Es.puts.wide(zs, Nil{}, S.Space.spans(y, s), Nil{}, zeros.in(y, s)))) : S.Puts.in(zs, all)}
+  ((h, fine.grown(y, m, S.Puts.on(To.Puts(rs), m1), shown, notes, ss, l, s, e, nx, ws, of, en, fit, od, h)), (((Nil{}, ({==}, Unit{})), Equal.sym(Lanes(), P.Lanes.less(P.Lanes.put(ss, l, s2), l), P.Lanes.less(ss, l), Es.put.less(ss, l, s2))),
+    ((((Nil{}, (notes, ({==}, (Unit{}, To.had.self(notes))))), (%Equal.sym(H.Spots(), List.append(&2, Gc.Spot, notes, Nil{}), notes, To.nil.app(notes)) : Re.All.had(notes, _); To.had.self(notes))), (Unit{}, Unit{})), ((Es.put.order(ss, y, l, s2, order.up(y, s, e, nx, od), o), Es.put.few(ss, l, s2, le, f)),
+      (List.append(&2, S.Put, zs, To.Puts(rs)), (Equal.sym(H.Mem(), S.Puts.on(List.append(&2, S.Put, zs, To.Puts(rs)), m), S.Puts.on(To.Puts(rs), m1), Ap.puts.app(zs, To.Puts(rs), m)), Ap.puts.in.app(zs, To.Puts(rs), all, za, To.puts.left(os, To.Puts(rs), Re.Rec.spots(rs), To.puts.self(rs)))))))))
