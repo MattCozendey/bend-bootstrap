@@ -136,7 +136,6 @@ def Hoist.at(h: Maybe<&2, Hoist>, f: Nt.Fn) -> Maybe<&2, Hoist>:
 def Hoists.get(+t: Hoists(), +f: Nt.Fn) -> Maybe<&2, Hoist>:
   Hoist.at(Bt.BitTree.get32(Hoist, t, U32.from_nat(Sl.Fn.num(f))), f)
 
-# whether a block of n values has a, and not as the value that it waits for
 def Atom.is_early(a: Fl.Atom, n: Nat) -> Bool:
   match a:
     case Fl.Atom.loc{0n}:
@@ -198,7 +197,7 @@ def Atoms.before(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>) -> List<&2, Fl.A
     case Con{a, rest}:
       Con{Atom.before(a, bs), Atoms.before(rest, bs)}
 
-# the name of the new block of f. A home has fewer blocks than 2^20
+# the name of the new block of f. There are new blocks only when all numbers of blocks are below 2^20 (Blocks.are_low)
 def Fn.early(f: Nt.Fn) -> Nt.Fn:
   match f:
     case Nt.Fn.def{s, k, u}:
@@ -391,8 +390,23 @@ def Blocks.left(bs: List<&2, Fl.Block>, +t: Hoists(), r: Loud()) -> Loud():
     case Con{Fl.Block{+f, w, n, c}, rest}:
       Blocks.left(rest, t, Early.add(Block.early(Fl.Block{f, w, n, c}, t), f, r))
 
+def Blocks.are_low(bs: List<&2, Fl.Block>) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{Fl.Block{+f, _, _, _}, rest}:
+      +u = Sl.Fn.num(f)
+      Bool.and(Bool.and(Nt.Nat.fits(u), U32.is_lt(U32.from_nat(u), 1048576)), Blocks.are_low(rest))
+
+def Blocks.hoists.if(low: Bool, +bs: List<&2, Fl.Block>) -> Hoists():
+  match low:
+    case False{}:
+      Bt.BitTree.none{}
+    case True{}:
+      Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
+
 def Blocks.hoists(+bs: List<&2, Fl.Block>) -> Hoists():
-  Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
+  Blocks.hoists.if(Blocks.are_low(bs), bs)
 
 # The code of such a block starts with an instruction that only goes on behind the next four words, and that has a mark and the number 3. The first one of these words is
 # the new function (../Machine/group.bend, Bulk). It is one turn more for one lane
@@ -728,6 +742,15 @@ def Module.bytes(o: Sh.Out, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Two.bytes(+a: Sh.Out, +b: Sh.Out, code: List<&2, U32>) -> List<&2, Word(8n)>:
   Bui.U32.bytes(2, Bui.U32.bytes(Module.size(a), Bui.U32.bytes(Module.size(b), Module.bytes(a, Module.bytes(b, Bui.Words.bytes(code, Nil{}))))))
 
+# whether the largest function has at most 256 values. In a pass the first lane copies 8 words of its frames when it parks, and all passes of a dispatch must fit
+# in the steps that a lane has. The code says this number (../Machine/impl.bend)
+def Code.is_small(code: List<&2, U32>) -> Bool:
+  match code:
+    case Con{_, Con{_, Con{_, Con{_, Con{n, _}}}}}:
+      U32.is_lt(n, 257)
+    case _:
+      False{}
+
 # a program without a fork has the machine for one lane only
 def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match forks:
@@ -736,8 +759,11 @@ def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
     case False{}:
       Bui.Code.bytes(Ma.Machine.words(), code)
 
+def Modules.of(forks: Bool, +code: List<&2, U32>) -> List<&2, Word(8n)>:
+  Modules.bytes(Bool.and(forks, Code.is_small(code)), code)
+
 def Bodies.bytes.of(+forks: Bool, bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(forks, ws), Program.code(bs, forks))
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.of(forks, ws), Program.code(bs, forks))
 
 def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
   Bodies.bytes.of(Bodies.fork(bs), Bodies.bulk(bs))

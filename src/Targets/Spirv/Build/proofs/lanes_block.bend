@@ -149,6 +149,11 @@ def Space.here(s: S.Space, +m: Words(), +g: Hp.Eng) -> Ss.Here:
     case S.Space{_, _, _, _, r, S.Lay{new, old}}:
       Ss.Here{m, r, g, new, old}
 
+def Here.eng(h: Ss.Here) -> Hp.Eng:
+  match h:
+    case Ss.Here{_, _, g, _, _}:
+      g
+
 # the lane l has the places of s
 def Where.is(+l: Nat, +y: Rt.Layout, +cs: S.Cells, s: S.Space, p: Where) -> Data:
   match s p:
@@ -180,4 +185,4 @@ def Turns.law() -> Type:
       Lane.tight(x, p, Space.here(s, S.Cells.mem(cs), e), zs) -> Lane.all(p, Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> Gc.Lt(j, n) ->
         Calls.at(x, p, Space.here(s, S.Cells.mem(cs), e), zs, d, j, o2, vs, k, i, n, o, ws) -> Same.arrays(l, Space.here(s, S.Cells.mem(cs), e), k) ->
           Hp.Ex(Nat, i2 => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Words(), m => Hp.Ex(S.Space, s2 => Hp.Ex(Nt.Wd, w2 => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.Le(1n, i2), Gc.And(N.Walk(i2, N.Prog.two(g), z, v, z2, u, hs),
-            Gc.And(N.Prog.calls(g, l, d, w2, z2, u, S.Cells.with(cs, m), s2), Gc.And(Forks.at(hs, N.Prog.nums(g), d, m, w2, 0n), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)))))))))))))
+            Gc.And(Gc.And(N.Prog.calls(g, l, d, w2, z2, u, S.Cells.with(cs, m), s2), {k == Space.here(s2, m, Here.eng(k)) : Ss.Here}), Gc.And(Forks.at(hs, N.Prog.nums(g), d, m, w2, 0n), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)))))))))))))

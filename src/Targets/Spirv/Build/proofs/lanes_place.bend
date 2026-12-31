@@ -154,8 +154,8 @@ def starts(+xs: Gc.Tree, +m: H.Mem(), y: S.Lay, +shown: H.Spots(), +w: Nt.Wd, +g
 # ---------
 
 def number.of(+n: Lr.Nums, +ms: Lw.Marks(), +c: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, h: Lw.Is(n, ms, Nt.Wd.hdr{c, f}, lo, hi)) -> {lo == Lr.Number(n, Cd.Word32.fn{f}) : U32}:
-  (_, (_, (_, (_, (e, _))))) = h
-  e
+  (_, (_, (e, _))) = h
+  Equal.trans(U32, lo, Lr.Number(Lw.Marked(n, ms), Cd.Word32.fn{f}), Lr.Number(n, Cd.Word32.fn{f}), e, Lw.number(n, ms, Cd.Word32.fn{f}))
 
 # the memory has the header at the word k: the low half of it is the number of the function
 def low(ws: H.Mem(), k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +i: Nat, +c: Nat, +f: Nt.Fn, h: Lw.Words(ws, n, ms, v, 1, i), +e: At(ws, k, Nt.Wd.hdr{c, f})) -> {Me.Read(v, 1, Ls.At(Nat.add(k, i))) == Some{Lr.Number(n, Cd.Word32.fn{f})} : Maybe<&2, U32>}:

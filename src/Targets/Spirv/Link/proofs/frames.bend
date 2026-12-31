@@ -14,6 +14,8 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/low.bend as Lo
+import ../../Machine/proofs/fetch.bend as F
+import ../../Shader/proofs/meaning.bend as Me
 import ./rel.bend as Re
 import ./state.bend as St
 import ../../../../Shared/proofs/nums.bend as Nms
@@ -40,10 +42,14 @@ def Alt(+sp: Nat, +top: Nat, bank: Bool) -> Nat:
 def Frame.end(top: Nat) -> Nat:
   Nat.add(Nms.n64(), Nat.mul(Nms.n16(), Nat.double(top)))
 
-# Buffer 0 has q pages (q < 2^16), enough for all 16 call frames of 2 * top slots
+# Buffer b has z words (z < 2^30), enough for e slots
+def Space(+m: Mm.Buffers, +b: U32, +e: Nat) -> Data:
+  Sigma<&2, &2, Nat, z => K.P2({W.Size(m, b) == Some{Gr.U(z)} : Maybe<&2, U32>},
+    K.P2({N.fits(Nms.n30(), z) == True{} : Bool}, Li.Le(Nat.double(e), z)))>
+
+# Buffer 0 has space for all 16 call frames of 2 * top slots, and the code says that a frame has these
 def Room(+m: Mm.Buffers, +top: Nat) -> Data:
-  Sigma<&2, &2, Nat, q => K.P2({W.Size(m, 0) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
-    K.P2({N.fits(Nms.n16(), q) == True{} : Bool}, Li.Le(Frame.end(top), Q.times2(13n, q))))>
+  K.P2(Space(m, 0, Frame.end(top)), F.At(m, 3, 4, U32.from_nat(Nat.double(top))))
 
 # One pending call frame on the stack
 type Saved is Data:
@@ -112,61 +118,77 @@ def u32.mul.page(+q: Nat, +hq: {N.fits(Nms.n16(), q) == True{} : Bool}) -> {U32.
 # Room lemmas
 # -----------
 
-def room.move(+m: Mm.Buffers, +m2: Mm.Buffers, +top: Nat, e: {W.Size(m2, 0) == W.Size(m, 0) : Maybe<&2, U32>}, hr: Room(m, top)) -> Room(m2, top):
-  (+q, h1) = hr
+def space.move(+m: Mm.Buffers, +m2: Mm.Buffers, +b: U32, +e: Nat, eq: {W.Size(m2, b) == W.Size(m, b) : Maybe<&2, U32>}, h: Space(m, b, e)) -> Space(m2, b, e):
+  (+z, h1) = h
   (sz, h2) = h1
-  (fq, le) = h2
-  (q, (Equal.trans(Maybe<&2, U32>, W.Size(m2, 0), W.Size(m, 0), Some{U32.mul(U32.from_nat(q), 16384)}, e, sz), (fq, le)))
+  (z, (Equal.trans(Maybe<&2, U32>, W.Size(m2, b), W.Size(m, b), Some{Gr.U(z)}, eq, sz), h2))
 
-def room.low(+vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +top: Nat, l: Lo.Lows(vs, m, m2), hr: Room(m, top)) -> Room(m2, top):
-  room.move(m, m2, top, Lo.size(vs, m, m2, 0, l), hr)
+def room.move(+m: Mm.Buffers, +m2: Mm.Buffers, +top: Nat, e: {W.Size(m2, 0) == W.Size(m, 0) : Maybe<&2, U32>}, e4: {Me.Read(m2, 3, 4) == Me.Read(m, 3, 4) : Maybe<&2, U32>}, hr: Room(m, top)) -> Room(m2, top):
+  (h, r4) = hr
+  (space.move(m, m2, 0, Frame.end(top), e, h), Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, 4), Me.Read(m, 3, 4), Some{U32.from_nat(Nat.double(top))}, e4, r4))
 
-def room.put(+m: Mm.Buffers, +b: U32, +j: U32, +l0: U32, +h0: U32, +m2: Mm.Buffers, +top: Nat, p: W.Put(m, b, j, l0, h0, m2), hr: Room(m, top)) -> Room(m2, top):
-  room.move(m, m2, top, W.puts.size(m, b, j, l0, h0, m2, 0, p), hr)
+# q pages (q < 2^16)
+def space.pages(+m: Mm.Buffers, +b: U32, +e: Nat, +q: Nat, sz: {W.Size(m, b) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, +fq: {N.fits(Nms.n16(), q) == True{} : Bool},
+  +le: Li.Le(e, Q.times2(13n, q))) -> Space(m, b, e):
+  (Q.times2(14n, q), (Equal.trans(Maybe<&2, U32>, W.Size(m, b), Some{U32.mul(U32.from_nat(q), 16384)}, Some{Gr.U(Q.times2(14n, q))}, sz,
+      Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32.mul(U32.from_nat(q), 16384), Gr.U(Q.times2(14n, q)), u32.mul.page(q, fq))),
+    (Dou.fits.times2(14n, Nms.n16(), q, fq), (%Q.times2.out(13n, q) : Li.Le(Nat.double(e), _); Dou.times2.le(1n, e, Q.times2(13n, q), le)))))
+
+def room.pages(+m: Mm.Buffers, +top: Nat, +q: Nat, sz: {W.Size(m, 0) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, +fq: {N.fits(Nms.n16(), q) == True{} : Bool},
+  +le: Li.Le(Frame.end(top), Q.times2(13n, q)), r4: F.At(m, 3, 4, U32.from_nat(Nat.double(top)))) -> Room(m, top):
+  (space.pages(m, 0, Frame.end(top), q, sz, fq, le), r4)
+
+def room.low(+vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +top: Nat, +l: Lo.Lows(vs, m, m2), hr: Room(m, top)) -> Room(m2, top):
+  room.move(m, m2, top, Lo.size(vs, m, m2, 0, l), Lo.other(vs, m, m2, 3, 4, l, {==}), hr)
+
+def room.put(+m: Mm.Buffers, +b: U32, +e: {U32.is_eq(3, b) == False{} : Bool}, +j: U32, +l0: U32, +h0: U32, +m2: Mm.Buffers, +top: Nat, +p: W.Put(m, b, j, l0, h0, m2), hr: Room(m, top)) -> Room(m2, top):
+  room.move(m, m2, top, W.puts.size(m, b, j, l0, h0, m2, 0, p),
+    W.puts.other(m, b, j, l0, h0, m2, 3, 4, p, (%Equal.sym(Bool, U32.is_eq(3, b), False{}, e) : {Bool.or(Bool.not(_), Bool.not(U32.is_eq(4, j))) == True{} : Bool}; {==}),
+      (%Equal.sym(Bool, U32.is_eq(3, b), False{}, e) : {Bool.or(Bool.not(_), Bool.not(U32.is_eq(4, U32.add(j, 1)))) == True{} : Bool}; {==})), hr)
+
+# both halves of a slot k < Frame.end(top) are before the end z
+def slot.le(+k: Nat, +e: Nat, +z: Nat, +hlt: Li.Le(1n+k, e), +le: Li.Le(Nat.double(e), z)) -> Li.Le(2n+Nat.double(k), z):
+  %Equal.sym(Nat, Nat.double(k), Nat.add(k, k), Q.twice(k)) : Li.Le(2n+_, z)
+  Li.le([k, e, z], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, Li.E.v{2n}}],
+    Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.v{2n}, (hlt, (hlt, ((%Q.twice(e) : Li.Le(_, z); le), Unit{}))), {==})
+
+def room.space(+m: Mm.Buffers, +top: Nat, hr: Room(m, top)) -> Space(m, 0, Frame.end(top)):
+  (h, _) = hr
+  h
 
 # any slot k < Frame.end(top) fits in 31 bits (in fact 29 bits)
 def room.fits(+m: Mm.Buffers, +top: Nat, +k: Nat, hr: Room(m, top), hlt: Li.Le(1n+k, Frame.end(top))) -> {N.fits(Nms.n31(), k) == True{} : Bool}:
-  (+q, h1) = hr
+  (h0, _) = hr
+  (+z, h1) = h0
   (_, h2) = h1
-  (+fq, le) = h2
-  +ltq = K.le.trans(1n+k, Frame.end(top), Q.times2(13n, q), hlt, le)
-  +f29 = Dou.fits.times2(13n, Nms.n16(), q, fq)
-  +f31 = {N.fits.more(Nms.n29(), 2n, Q.times2(13n, q), f29) : {N.fits(Nms.n31(), Q.times2(13n, q)) == True{} : Bool}}
-  N.fits.le(Nms.n31(), k, Q.times2(13n, q), Li.le([k, Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (ltq, Unit{}), {==}), f31)
+  (+fz, le) = h2
+  +l = slot.le(k, Frame.end(top), z, hlt, le)
+  N.fits.le(Nms.n31(), k, z, Li.le([k, z], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, ((%Q.twice(k) : Li.Le(2n+_, z); l), Unit{}), {==}),
+    N.fits.more(Nms.n30(), 1n, z, fz))
+
+def space.in(+m: Mm.Buffers, +b: U32, +e: Nat, +k: Nat, hr: Space(m, b, e), hlt: Li.Le(1n+k, e)) ->
+  K.P2(W.In(m, b, St.At(k)), W.In(m, b, U32.add(St.At(k), 1))):
+  (+z, h1) = hr
+  (+sz, h2) = h1
+  (+fz, le) = h2
+  +f32z = Nu.small(Nms.n30(), z, {==}, fz)
+  +le1 = slot.le(k, e, z, hlt, le)
+  +le0 = Li.le([Nat.double(k), z], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (le1, Unit{}), {==})
+  +f30_0 = N.fits.le(Nms.n30(), Nat.double(k), z, Li.le([Nat.double(k), z], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (le0, Unit{}), {==}), fz)
+  +f30_1 = N.fits.le(Nms.n30(), 1n+Nat.double(k), z, Li.le([Nat.double(k), z], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (le1, Unit{}), {==}), fz)
+  +in0 = {(Gr.U(z), (sz,
+    (%Equal.sym(U32, St.At(k), Gr.U(Nat.double(k)), St.at.u(k)) : {Bool.and(U32.is_lt(_, 1073741824), U32.is_lt(_, Gr.U(z))) == True{} : Bool};
+     %Equal.sym(Bool, U32.is_lt(Gr.U(Nat.double(k)), 1073741824), True{}, lt.pow30(Nat.double(k), f30_0)) : {Bool.and(_, U32.is_lt(Gr.U(Nat.double(k)), Gr.U(z))) == True{} : Bool};
+     Nu.lt.yes(Nat.double(k), z, Nu.small(Nms.n30(), Nat.double(k), {==}, f30_0), f32z, le0)))) : W.In(m, b, St.At(k))}
+  +in1 = {(Gr.U(z), (sz,
+    (%Equal.sym(U32, U32.add(St.At(k), 1), Gr.U(1n+Nat.double(k)), St.at.next.u(k)) : {Bool.and(U32.is_lt(_, 1073741824), U32.is_lt(_, Gr.U(z))) == True{} : Bool};
+     %Equal.sym(Bool, U32.is_lt(Gr.U(1n+Nat.double(k)), 1073741824), True{}, lt.pow30(1n+Nat.double(k), f30_1)) : {Bool.and(_, U32.is_lt(Gr.U(1n+Nat.double(k)), Gr.U(z))) == True{} : Bool};
+     Nu.lt.yes(1n+Nat.double(k), z, Nu.small(Nms.n30(), 1n+Nat.double(k), {==}, f30_1), f32z, le1)))) : W.In(m, b, U32.add(St.At(k), 1))}
+  (in0, in1)
 
 def room.in.slot(+m: Mm.Buffers, +top: Nat, +k: Nat, hr: Room(m, top), hlt: Li.Le(1n+k, Frame.end(top))) ->
   K.P2(W.In(m, 0, St.At(k)), W.In(m, 0, U32.add(St.At(k), 1))):
-  (+q, h1) = hr
-  (+sz, h2) = h1
-  (+fq, le) = h2
-  +ltq = K.le.trans(1n+k, Frame.end(top), Q.times2(13n, q), hlt, le)
-  +f30q = Dou.fits.times2(14n, Nms.n16(), q, fq)
-  +f32q = Nu.small(Nms.n30(), Q.times2(14n, q), {==}, f30q)
-  +le0 : Li.Le(1n+Nat.double(k), Q.times2(14n, q)) =
-    (%Q.times2.out(13n, q) : Li.Le(1n+Nat.double(k), _);
-     %Equal.sym(Nat, Nat.double(k), Nat.add(k, k), Q.twice(k)) : Li.Le(1n+_, Nat.double(Q.times2(13n, q)));
-     %Equal.sym(Nat, Nat.double(Q.times2(13n, q)), Nat.add(Q.times2(13n, q), Q.times2(13n, q)), Q.twice(Q.times2(13n, q))) : Li.Le(1n+Nat.add(k, k), _);
-     Li.le([k, Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}],
-       Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, (ltq, (ltq, Unit{})), {==}))
-  +le1 : Li.Le(2n+Nat.double(k), Q.times2(14n, q)) =
-    (%Q.times2.out(13n, q) : Li.Le(2n+Nat.double(k), _);
-     %Equal.sym(Nat, Nat.double(k), Nat.add(k, k), Q.twice(k)) : Li.Le(2n+_, Nat.double(Q.times2(13n, q)));
-     %Equal.sym(Nat, Nat.double(Q.times2(13n, q)), Nat.add(Q.times2(13n, q), Q.times2(13n, q)), Q.twice(Q.times2(13n, q))) : Li.Le(2n+Nat.add(k, k), _);
-     Li.le([k, Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}],
-       Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, (ltq, (ltq, Unit{})), {==}))
-  +f30_0 = N.fits.le(Nms.n30(), Nat.double(k), Q.times2(14n, q), Li.le([Nat.double(k), Q.times2(14n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (le0, Unit{}), {==}), f30q)
-  +f30_1 = N.fits.le(Nms.n30(), 1n+Nat.double(k), Q.times2(14n, q), Li.le([1n+Nat.double(k), Q.times2(14n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (le1, Unit{}), {==}), f30q)
-  +emq = u32.mul.page(q, fq)
-  +sz2 = {Equal.trans(Maybe<&2, U32>, W.Size(m, 0), Some{U32.mul(U32.from_nat(q), 16384)}, Some{Gr.U(Q.times2(14n, q))}, sz, Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32.mul(U32.from_nat(q), 16384), Gr.U(Q.times2(14n, q)), emq)) : {W.Size(m, 0) == Some{Gr.U(Q.times2(14n, q))} : Maybe<&2, U32>}}
-  +in0 = {(Gr.U(Q.times2(14n, q)), (sz2,
-    (%Equal.sym(U32, St.At(k), Gr.U(Nat.double(k)), St.at.u(k)) : {Bool.and(U32.is_lt(_, 1073741824), U32.is_lt(_, Gr.U(Q.times2(14n, q)))) == True{} : Bool};
-     %Equal.sym(Bool, U32.is_lt(Gr.U(Nat.double(k)), 1073741824), True{}, lt.pow30(Nat.double(k), f30_0)) : {Bool.and(_, U32.is_lt(Gr.U(Nat.double(k)), Gr.U(Q.times2(14n, q)))) == True{} : Bool};
-     Nu.lt.yes(Nat.double(k), Q.times2(14n, q), Nu.small(Nms.n30(), Nat.double(k), {==}, f30_0), f32q, le0)))) : W.In(m, 0, St.At(k))}
-  +in1 = {(Gr.U(Q.times2(14n, q)), (sz2,
-    (%Equal.sym(U32, U32.add(St.At(k), 1), Gr.U(1n+Nat.double(k)), St.at.next.u(k)) : {Bool.and(U32.is_lt(_, 1073741824), U32.is_lt(_, Gr.U(Q.times2(14n, q)))) == True{} : Bool};
-     %Equal.sym(Bool, U32.is_lt(Gr.U(1n+Nat.double(k)), 1073741824), True{}, lt.pow30(1n+Nat.double(k), f30_1)) : {Bool.and(_, U32.is_lt(Gr.U(1n+Nat.double(k)), Gr.U(Q.times2(14n, q)))) == True{} : Bool};
-     Nu.lt.yes(1n+Nat.double(k), Q.times2(14n, q), Nu.small(Nms.n30(), 1n+Nat.double(k), {==}, f30_1), f32q, le1)))) : W.In(m, 0, U32.add(St.At(k), 1))}
-  (in0, in1)
+  space.in(m, 0, Frame.end(top), k, room.space(m, top, hr), hlt)
 
 def room.can.of(+m: Mm.Buffers, +k: Nat, +lo: U32, +hi: U32, h: K.P2(W.In(m, 0, St.At(k)), W.In(m, 0, U32.add(St.At(k), 1)))) -> W.Can.two(m, 0, St.At(k), lo, hi):
   (in0, in1) = h
@@ -241,11 +263,14 @@ def fp.ne0(+m: Mm.Buffers, +sp: Nat, +top: Nat, +bank: Bool, hr: Room(m, top), h
   %Equal.sym(Bool, U32.is_eq(Gr.U(f), 0), False{}, Equal.trans(Bool, U32.is_eq(Gr.U(f), 0), Nat.is_eq(f, 0n), False{}, he, hne2)) : {Bool.not(_) == True{} : Bool}
   {==}
 
-def room.fits.end(+m: Mm.Buffers, +top: Nat, hr: Room(m, top)) -> {N.fits(Nms.n31(), Frame.end(top)) == True{} : Bool}:
-  (+q, h1) = hr
+def space.fits(+m: Mm.Buffers, +b: U32, +e: Nat, hr: Space(m, b, e)) -> {N.fits(Nms.n31(), e) == True{} : Bool}:
+  (+z, h1) = hr
   (_, h2) = h1
-  (+fq, le) = h2
-  N.fits.le(Nms.n31(), Frame.end(top), Q.times2(13n, q), le, N.fits.more(Nms.n29(), 2n, Q.times2(13n, q), Dou.fits.times2(13n, Nms.n16(), q, fq)))
+  (+fz, le) = h2
+  N.fits.le(Nms.n31(), e, z, Li.le([e, z], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, ((%Q.twice(e) : Li.Le(_, z); le), Unit{}), {==}), N.fits.more(Nms.n30(), 1n, z, fz))
+
+def room.fits.end(+m: Mm.Buffers, +top: Nat, hr: Room(m, top)) -> {N.fits(Nms.n31(), Frame.end(top)) == True{} : Bool}:
+  space.fits(m, 0, Frame.end(top), room.space(m, top, hr))
 
 # Calls preservation under Lows and writes above Base(sp, top)
 # ------------------------------------------------------------

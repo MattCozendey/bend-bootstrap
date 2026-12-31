@@ -39,17 +39,17 @@ import ../../../../Shared/proofs/nums.bend as Nu
 
 def bool.labels(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ob.BoolLabels(n):
   match n hb:
-    case Re.Nums{_, _} hb0:
+    case Re.Nums{_, _, _} hb0:
       hb0
 
 def bools.ok(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ts.BoolsOk(n):
   match n hb:
-    case Re.Nums{_, _} hb0:
+    case Re.Nums{_, _, _} hb0:
       hb0
 
 def labels.inj(n: Re.Nums, +hu: Ln.Inj(Ex.Nums.ls(n))) -> Ts.LabelsInj(n):
   match n hu:
-    case Re.Nums{_, +ls} +hu0:
+    case Re.Nums{_, +ls, +ms} +hu0:
       +j => +k => +x => hj => hk => h63 => Ln.inj.get(ls, j, k, x, hu0, hj, hk, h63)
 
 def compat.sym(x: Cd.Ref, y: Cd.Ref, h: Ex.Compat(x, y)) -> Ex.Compat(y, x):
@@ -348,7 +348,7 @@ def ref.match.det(r: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +lo1: U32, +
       two.det(m, 0, St.At(Nat.add(i, fp)), lo1, hi1, lo2, hi2, h1, h2)
     case Cd.Ref.const{+wl, +wh} _ Tuple{el1, eh1} Tuple{el2, eh2}:
       (Equal.trans(U32, lo1, Re.Number(n, wl), lo2, el1, Equal.sym(U32, lo2, Re.Number(n, wl), el2)),
-       Equal.trans(U32, hi1, Re.Number(n, wh), hi2, eh1, Equal.sym(U32, hi2, Re.Number(n, wh), eh2)))
+       Equal.trans(U32, hi1, Re.Hi.of(n, wl, wh), hi2, eh1, Equal.sym(U32, hi2, Re.Hi.of(n, wl, wh), eh2)))
     case Cd.Ref.cell{+j, +i} _ Tuple{+p1, Tuple{_, Tuple{ap1, ot1}}} Tuple{+p2, Tuple{_, Tuple{ap2, ot2}}}:
       +ep = at.det(m, 0, St.At(Nat.add(j, fp)), p1, p2, ap1, ap2)
       +ot2b : O.Two(m, 1, U32.add(O.Right(p1, 2n), O.Left(U32.from_nat(i), 1n)), lo2, hi2) =
@@ -367,7 +367,7 @@ def ref.ok.x(xr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl: U32, +xh: U
     case Cd.Ref.any{} e _:
       Empty.absurd(K.P2({Ts.Ref.lo(n, Cd.Ref.any{}, xl, yl, Cd.Ref.any{}) == xl : U32}, {Ts.Ref.hi(n, Cd.Ref.any{}, xh, yh, Cd.Ref.any{}) == xh : U32}), e)
     case Cd.Ref.const{+wl, +wh} _ Tuple{el, eh}:
-      (Equal.sym(U32, xl, Re.Number(n, wl), el), Equal.sym(U32, xh, Re.Number(n, wh), eh))
+      (Equal.sym(U32, xl, Re.Number(n, wl), el), Equal.sym(U32, xh, Re.Hi.of(n, wl, wh), eh))
     case Cd.Ref.local{+i} _ _:
       +eq = Ts.ref.eq.refl(Cd.Ref.local{i}, {==})
       ((%Equal.sym(Bool, Ts.Ref.is_eq(Cd.Ref.local{i}, Cd.Ref.local{i}), True{}, eq) : {Bool.pick(U32, _, xl, yl) == xl : U32}; {==}),
@@ -405,7 +405,7 @@ def ref.ok.y(+xr: Cd.Ref, yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl
     case Cd.Ref.any{} e _:
       Empty.absurd(K.P2({Ts.Ref.lo(n, xr, xl, yl, Cd.Ref.any{}) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, Cd.Ref.any{}) == yh : U32}), e)
     case Cd.Ref.const{+wl, +wh} _ Tuple{el, eh}:
-      (Equal.sym(U32, yl, Re.Number(n, wl), el), Equal.sym(U32, yh, Re.Number(n, wh), eh))
+      (Equal.sym(U32, yl, Re.Number(n, wl), el), Equal.sym(U32, yh, Re.Hi.of(n, wl, wh), eh))
     case Cd.Ref.local{+i} _ rmy0:
       ref.ok.y.nonconst(Ts.Ref.is_eq(Cd.Ref.local{i}, xr), xr, Cd.Ref.local{i}, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
     case Cd.Ref.cell{+j, +i} _ rmy0:
