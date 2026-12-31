@@ -391,7 +391,8 @@ def right.of(r: Ro.Run, p: St.Place, +s: Fl.Step, at: St.Run.at(r, p, s), safe: 
   match r p:
     case Ro.Run{+q, +w, +i, +rs} St.Place{+t, +m, +k, +j, +us, +asked}:
       (+n0, h1) = at
-      (+h, +e) = h1
+      (+h, h2) = h1
+      (+e, _) = h2
       +n => +x => right.then(q, i, rs, safe, Nat.add(n0, Nat.add(m, n)), wrong.turn(n0, t, m, n, Fs.Prog.blocks(q), i, rs, us, asked, k, j, s, h, e, x))
 
 # Main.runs says where the source program is by the call that gives x to its frames. This is that step

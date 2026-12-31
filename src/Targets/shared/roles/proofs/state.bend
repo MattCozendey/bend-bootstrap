@@ -25,6 +25,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/turn_spec.bend as Ts
 import ../../../Pair/Model/host.bend as H
@@ -125,7 +126,8 @@ def Turns.at(t: Nat, +n: Nat, +bs: List<&2, Fl.Block>, +k0: Maybe<&2, Fl.Val>, +
     case _ _ _:
       Empty
 
-# where the run of the source program is: in the turn t of the function k on j, after m steps, at s
+# where the run of the source program is: in the turn t of the function k on j, after m steps, at s. The last of these steps is a real one: the
+# program goes on before it
 type Place is Data:
   Place{t: Nat, m: Nat, k: Maybe<&2, Fl.Val>, j: T.Bytes(), us: List<&2, T.Bytes()>, asked: List<&2, T.Bytes()>}
 
@@ -133,7 +135,8 @@ def Run.at(r: Ro.Run, p: Place, +s: Fl.Step) -> Data:
   match r p:
     case Ro.Run{+q, _, +i, +rs} Place{+t, +m, +k, +j, +us, +asked}:
       Hp.Ex(Nat, n => Gc.And(Turns.at(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j),
-        {Fl.State.run(m, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}) == s : Fl.Step}))
+        Gc.And({Fl.State.run(m, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}) == s : Fl.Step},
+          Ss.T(Rf.is_next(Fl.State.run(Nat.sub(m, 1n), Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}))))))
 
 # The frames of a main
 # --------------------
