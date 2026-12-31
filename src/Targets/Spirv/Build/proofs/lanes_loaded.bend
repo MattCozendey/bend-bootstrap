@@ -3,7 +3,6 @@
 #
 # Loaded of lanes_program.bend says what buffer 3 has. lanes_made_runs.bend speaks of the code that the compiler gives. Here the one follows from the other.
 #
-# On is the last clause of Loaded with a mark in front of the marks: without it no jump of the source has a mark, and the compiler marks each jump of a def to a def (lanes_loaded_case.bend).
 # ps are the homes with their blocks joined, as the lanes run them. Select joins them once, so the lists of lanes_source.bend begin before that.
 
 import Base
@@ -61,13 +60,6 @@ def Bs() -> Data:
 # marks that are there
 def There(+ms: Re.Marks()) -> Re.Marks():
   Con{Re.Mark.at{Nt.Fn.rt{0n}}, ms}
-
-# as Loaded of lanes_program.bend
-def Loaded(q: Ss.Fix, +blocks: Pr.Blocks(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +v: Mm.Buffers) -> Data:
-  match q:
-    case Ss.Fix{+x, +lim, +max, +st, +ps}:
-      Gc.And(Gc.And({x == y : Rt.Layout}, {blocks == Ss.Fix.bs(Ss.Fix{x, lim, max, st, ps}) : Pr.Blocks()}), Gc.And(Gc.And({ms == Pr.Marks(y, st, ps) : Lw.Marks()}, {n == Lw.Marked(n, ms) : Re.Nums}),
-        Gc.And({two == Nat.double(top) : Nat}, Hp.Ex(List<&2, Nat>, ds => Ic.ProgEnv(Pr.Source(y, st, ps), ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), There(ms), v)))))
 
 # THE CODE IS THAT OF THE PROGRAM q WITH THE LAYOUT y. bs: what the linker gets, the bodies of q with their marks. The places, the labels and the registers are those of bs
 def Made(+bs: Bs(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, U32>, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>) -> Data:
@@ -165,17 +157,17 @@ def env(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code: Li
 
 def loaded.of(+bs: Bs(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, U32>, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +lim: Gc.Lim, +max: Nat, +os: List<&2, Nat>, +v: Mm.Buffers,
   +valid: {Va.Program.is_valid(Se.Prog(Pr.Source(y, st, ps)), os) == True{} : Bool}, +s3: Bl.Same3(Sv.Spirv.first(code), v), h: Made(bs, n, y, top, two, ms, code, st, ps)) ->
-  Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), n, y, top, two, ms, v):
+  Pr.Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), n, y, top, two, ms, v):
   ((+e, +o), ((+en, +em), (+et, +ew))) = h
   +c = Pr.Source(y, st, ps)
-  %Equal.sym(Re.Nums, n, Lk2.Nums(bs, True{}, ms), en) : Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), _, y, top, two, ms, v)
+  %Equal.sym(Re.Nums, n, Lk2.Nums(bs, True{}, ms), en) : Pr.Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), _, y, top, two, ms, v)
   (({==}, {==}), ((em, {==}), (ew, (os, (%Equal.sym(Nat, top, Lk2.Top(bs), et) : Ic.ProgEnv(c, os, _, Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), There(ms), v);
     Sn.prog_env.same3(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), There(ms), Sv.Spirv.first(code), v, s3, env(c, os, bs, There(ms), code, valid, o, e)))))))
 
 # LAW: buffers whose buffer 3 is that of the start have the program, if its source is valid
 def loaded(+n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, U32>, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +lim: Gc.Lim, +max: Nat, +os: List<&2, Nat>, +v: Mm.Buffers,
   +valid: {Va.Program.is_valid(Se.Prog(Pr.Source(y, st, ps)), os) == True{} : Bool}, +s3: Bl.Same3(Sv.Spirv.first(code), v), h: Linked(n, y, top, two, ms, code, Fs.Prog{st, ps})) ->
-  Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), n, y, top, two, ms, v):
+  Pr.Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), n, y, top, two, ms, v):
   (+bs, m) = h
   loaded.of(bs, n, y, top, two, ms, code, st, ps, lim, max, os, v, valid, s3, m)
 
@@ -189,7 +181,7 @@ def Src(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Rp.Source:
 # in each memory that has the code, the program is there. lim, max: the limits that the run has
 def Stays(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +code: List<&2, U32>) -> Type:
   @+lim: Gc.Lim -> @+max: Nat -> @+v: Mm.Buffers -> Bl.Same3(Sv.Spirv.first(code), v) ->
-    Loaded(Ss.Fix{Bg.Layout(), lim, max, St(n, ds), Ps(n, ds, hs)}, Fs.Prog.blocks(Joined(n, ds, hs)), Lk2.Nums(Got(n, ds), True{}, MarksOf(n, ds, hs)), Bg.Layout(), Lk2.Top(Got(n, ds)), Nat.double(Lk2.Top(Got(n, ds))), MarksOf(n, ds, hs), v)
+    Pr.Loaded(Ss.Fix{Bg.Layout(), lim, max, St(n, ds), Ps(n, ds, hs)}, Fs.Prog.blocks(Joined(n, ds, hs)), Lk2.Nums(Got(n, ds), True{}, MarksOf(n, ds, hs)), Bg.Layout(), Lk2.Top(Got(n, ds)), Nat.double(Lk2.Top(Got(n, ds))), MarksOf(n, ds, hs), v)
 
 # one program hs of the book: the code is that of hs (Linked), it does on one lane what hs says in Native (Runs), and the buffers have it (Loaded)
 def Whole(+n: Nat, +ds: List<&2, Bk.Def>, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32) -> Type:

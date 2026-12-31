@@ -2,7 +2,8 @@
 # ==================================================================
 #
 # A CASE, for each program. Marks of ./lanes_program.bend has the flags of the headers alone. Marks.on of ../../Link/proofs/rel.bend asks for a Mark.at in front of them, else a body has
-# plain jumps. But ../group.bend marks each jump of a def to a def. So `Loaded` there is false of a program with such a jump.
+# plain jumps. But ../group.bend marks each jump of a def to a def. So `Loaded` there gives the link these marks with
+# a Mark.at in front: with Marks alone it was false of a program with such a jump.
 
 import Base
 import ../../../../Shared/bittree.bend as Bt
