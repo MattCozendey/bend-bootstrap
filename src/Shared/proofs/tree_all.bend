@@ -6,6 +6,7 @@ import ./tree_key.bend as Tb
 import ../tree.bend as Tr
 import ./order_inc.bend as Oi
 import ./half.bend as H
+import ./nums.bend as Nu
 
 # Exact enumeration of all reachable entries in a finite the tables of src/Shared/tree.bend
 # ============================================================
@@ -46,9 +47,9 @@ def word.init(w: Nat, x: Word(1n+w)) -> Word(w):
 def u32.unstep(odd: Bool, m: U32) -> Maybe<&2, U32>:
   match m:
     case U32{+x}:
-      +j : Word(32n) = WCon{odd, word.init(31n, x)}
-      Bool.pick(Maybe<&2, U32>, Bool.and(Bool.not(word.msb(31n, x)), Bool.not(N.full(32n, j))),
-        Some{U32{Word.inc(32n, j)}}, None{})
+      +j : Word(Nu.n32()) = WCon{odd, word.init(Nu.n31(), x)}
+      Bool.pick(Maybe<&2, U32>, Bool.and(Bool.not(word.msb(Nu.n31(), x)), Bool.not(N.full(Nu.n32(), j))),
+        Some{U32{Word.inc(Nu.n32(), j)}}, None{})
 
 def Path.key.step(mu: Maybe<&2, U32>, go: U32 -> Maybe<&2, U32>) -> Maybe<&2, U32>:
   match mu:
@@ -169,28 +170,28 @@ def word.inc_full_zero(w: Nat, x: Word(w), hf: {N.full(w, x) == True{} : Bool}) 
     case 1n++p WCon{True{}, +t}:
       Equal.cong(Word(p), Word(1n+p), y => WCon{False{}, y}, Word.inc(p, t), Word.zero(p), word.inc_full_zero(p, t, hf))
 
-def u32.not_z_zero.go(b: Bool, +x: Word(32n), e: {U32.is_zero(U32{x}) == b : Bool}, hz: {Tb.word.is_z(32n, x) == False{} : Bool}) -> {b == False{} : Bool}:
+def u32.not_z_zero.go(b: Bool, +x: Word(Nu.n32()), e: {U32.is_zero(U32{x}) == b : Bool}, hz: {Tb.word.is_z(Nu.n32(), x) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
       {==}
     case True{}:
-      +eq = Equal.cong(U32, Word(32n), u => H.bits(u), U32{x}, 0, Q.eq.of(U32{x}, 0, e))
-      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Tb.word.is_z(32n, Word.zero(32n)), True{},
-        Equal.sym(Bool, Tb.word.is_z(32n, Word.zero(32n)), False{}, (%eq : {Tb.word.is_z(32n, _) == False{} : Bool}; hz)),
-        Tb.word.is_z.zero(32n)))
+      +eq = Equal.cong(U32, Word(Nu.n32()), u => H.bits(u), U32{x}, 0, Q.eq.of(U32{x}, 0, e))
+      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Tb.word.is_z(Nu.n32(), Word.zero(Nu.n32())), True{},
+        Equal.sym(Bool, Tb.word.is_z(Nu.n32(), Word.zero(Nu.n32())), False{}, (%eq : {Tb.word.is_z(Nu.n32(), _) == False{} : Bool}; hz)),
+        Tb.word.is_z.zero(Nu.n32())))
 
-def u32.sub_inc(+j: Word(32n)) -> {U32.sub(U32{Word.inc(32n, j)}, 1) == U32{j} : U32}:
-  %Oi.word.inc_add(32n, j) : {U32.sub(U32{_}, 1) == U32{j} : U32}
-  Equal.cong(Word(32n), U32, y => U32{y}, Word.sub(32n, Word.add(32n, j, N.from(32n, 1n)), N.from(32n, 1n)), j, N.add.sub(32n, j, N.from(32n, 1n), False{}))
+def u32.sub_inc(+j: Word(Nu.n32())) -> {U32.sub(U32{Word.inc(Nu.n32(), j)}, 1) == U32{j} : U32}:
+  %Oi.word.inc_add(Nu.n32(), j) : {U32.sub(U32{_}, 1) == U32{j} : U32}
+  Equal.cong(Word(Nu.n32()), U32, y => U32{y}, Word.sub(Nu.n32(), Word.add(Nu.n32(), j, N.from(Nu.n32(), 1n)), N.from(Nu.n32(), 1n)), j, N.add.sub(Nu.n32(), j, N.from(Nu.n32(), 1n), False{}))
 
-def u32.inc_sub(+x: Word(32n)) -> {Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))) == x : Word(32n)}:
-  Equal.trans(Word(32n), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), Word.add(32n, Word.sub(32n, x, N.from(32n, 1n)), N.from(32n, 1n)), x,
-    Equal.sym(Word(32n), Word.add(32n, Word.sub(32n, x, N.from(32n, 1n)), N.from(32n, 1n)), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), Oi.word.inc_add(32n, Word.sub(32n, x, N.from(32n, 1n)))),
-    N.sub.add(32n, x, N.from(32n, 1n), True{}))
+def u32.inc_sub(+x: Word(Nu.n32())) -> {Word.inc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))) == x : Word(Nu.n32())}:
+  Equal.trans(Word(Nu.n32()), Word.inc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))), Word.add(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), N.from(Nu.n32(), 1n)), x,
+    Equal.sym(Word(Nu.n32()), Word.add(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), N.from(Nu.n32(), 1n)), Word.inc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))), Oi.word.inc_add(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)))),
+    N.sub.add(Nu.n32(), x, N.from(Nu.n32(), 1n), True{}))
 
-def unstep.inv.go(c: Bool, +odd: Bool, +x: Word(32n), +k: U32,
-  +ec: {Bool.and(Bool.not(word.msb(31n, x)), Bool.not(N.full(32n, WCon{odd, word.init(31n, x)}))) == c : Bool},
-  hs: {Bool.pick(Maybe<&2, U32>, c, Some{U32{Word.inc(32n, WCon{odd, word.init(31n, x)})}}, None{}) == Some{k} : Maybe<&2, U32>})
+def unstep.inv.go(c: Bool, +odd: Bool, +x: Word(Nu.n32()), +k: U32,
+  +ec: {Bool.and(Bool.not(word.msb(Nu.n31(), x)), Bool.not(N.full(Nu.n32(), WCon{odd, word.init(Nu.n31(), x)}))) == c : Bool},
+  hs: {Bool.pick(Maybe<&2, U32>, c, Some{U32{Word.inc(Nu.n32(), WCon{odd, word.init(Nu.n31(), x)})}}, None{}) == Some{k} : Maybe<&2, U32>})
   -> {U32.is_zero(k) == False{} : Bool} &
      ({U32.is_eq(U32.and(U32.sub(k, 1), 1), 1) == odd : Bool} &
        {U32.shr(U32.sub(k, 1)) == U32{x} : U32}):
@@ -198,17 +199,17 @@ def unstep.inv.go(c: Bool, +odd: Bool, +x: Word(32n), +k: U32,
     case False{}:
       K.none.some(U32, {U32.is_zero(k) == False{} : Bool} & ({U32.is_eq(U32.and(U32.sub(k, 1), 1), 1) == odd : Bool} & {U32.shr(U32.sub(k, 1)) == U32{x} : U32}), k, hs)
     case True{}:
-      +j : Word(32n) = WCon{odd, word.init(31n, x)}
-      +ek = K.some.inj(U32, U32{Word.inc(32n, j)}, k, hs)
-      +hm = K.not.t(word.msb(31n, x), K.and.l(Bool.not(word.msb(31n, x)), Bool.not(N.full(32n, j)), ec))
-      +hf = K.not.t(N.full(32n, j), K.and.r(Bool.not(word.msb(31n, x)), Bool.not(N.full(32n, j)), ec))
+      +j : Word(Nu.n32()) = WCon{odd, word.init(Nu.n31(), x)}
+      +ek = K.some.inj(U32, U32{Word.inc(Nu.n32(), j)}, k, hs)
+      +hm = K.not.t(word.msb(Nu.n31(), x), K.and.l(Bool.not(word.msb(Nu.n31(), x)), Bool.not(N.full(Nu.n32(), j)), ec))
+      +hf = K.not.t(N.full(Nu.n32(), j), K.and.r(Bool.not(word.msb(Nu.n31(), x)), Bool.not(N.full(Nu.n32(), j)), ec))
       %ek : {U32.is_zero(_) == False{} : Bool} & ({U32.is_eq(U32.and(U32.sub(_, 1), 1), 1) == odd : Bool} & {U32.shr(U32.sub(_, 1)) == U32{x} : U32})
       +esub = u32.sub_inc(j)
-      (u32.not_z_zero.go(U32.is_zero(U32{Word.inc(32n, j)}), Word.inc(32n, j), {==}, word.inc_not_zero(32n, j, hf)),
-        ((%Equal.sym(U32, U32.sub(U32{Word.inc(32n, j)}, 1), U32{j}, esub) : {U32.is_eq(U32.and(_, 1), 1) == odd : Bool};
-            Tb.u32.odd_bit(odd, word.init(31n, x))),
-          (%Equal.sym(U32, U32.sub(U32{Word.inc(32n, j)}, 1), U32{j}, esub) : {U32.shr(_) == U32{x} : U32};
-            Equal.cong(Word(32n), U32, y => U32{y}, Word.shr.pad(31n, word.init(31n, x)), x, word.pad_init(31n, x, hm)))))
+      (u32.not_z_zero.go(U32.is_zero(U32{Word.inc(Nu.n32(), j)}), Word.inc(Nu.n32(), j), {==}, word.inc_not_zero(Nu.n32(), j, hf)),
+        ((%Equal.sym(U32, U32.sub(U32{Word.inc(Nu.n32(), j)}, 1), U32{j}, esub) : {U32.is_eq(U32.and(_, 1), 1) == odd : Bool};
+            Tb.u32.odd_bit(odd, word.init(Nu.n31(), x))),
+          (%Equal.sym(U32, U32.sub(U32{Word.inc(Nu.n32(), j)}, 1), U32{j}, esub) : {U32.shr(_) == U32{x} : U32};
+            Equal.cong(Word(Nu.n32()), U32, y => U32{y}, Word.shr.pad(Nu.n31(), word.init(Nu.n31(), x)), x, word.pad_init(Nu.n31(), x, hm)))))
 
 def unstep.inv(+odd: Bool, m: U32, +k: U32, hs: {u32.unstep(odd, m) == Some{k} : Maybe<&2, U32>})
   -> {U32.is_zero(k) == False{} : Bool} &
@@ -216,37 +217,37 @@ def unstep.inv(+odd: Bool, m: U32, +k: U32, hs: {u32.unstep(odd, m) == Some{k} :
        {U32.shr(U32.sub(k, 1)) == m : U32}):
   match m:
     case U32{+x}:
-      unstep.inv.go(Bool.and(Bool.not(word.msb(31n, x)), Bool.not(N.full(32n, WCon{odd, word.init(31n, x)}))), odd, x, k, {==}, hs)
+      unstep.inv.go(Bool.and(Bool.not(word.msb(Nu.n31(), x)), Bool.not(N.full(Nu.n32(), WCon{odd, word.init(Nu.n31(), x)}))), odd, x, k, {==}, hs)
 
-def step.not_full.go(b: Bool, +x: Word(32n), ef: {N.full(32n, Word.sub(32n, x, N.from(32n, 1n))) == b : Bool}, hz: {U32.is_zero(U32{x}) == False{} : Bool}) -> {b == False{} : Bool}:
+def step.not_full.go(b: Bool, +x: Word(Nu.n32()), ef: {N.full(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))) == b : Bool}, hz: {U32.is_zero(U32{x}) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
       {==}
     case True{}:
-      +ez = Equal.trans(Word(32n), x, Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), Word.zero(32n),
-        Equal.sym(Word(32n), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), x, u32.inc_sub(x)),
-        word.inc_full_zero(32n, Word.sub(32n, x, N.from(32n, 1n)), ef))
+      +ez = Equal.trans(Word(Nu.n32()), x, Word.inc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))), Word.zero(Nu.n32()),
+        Equal.sym(Word(Nu.n32()), Word.inc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))), x, u32.inc_sub(x)),
+        word.inc_full_zero(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), ef))
       K.ft({True{} == False{} : Bool}, (%ez : {U32.is_zero(U32{_}) == False{} : Bool}; hz))
 
-def step.unstep.sub(j: Word(32n), +x: Word(32n), +ej: {Word.sub(32n, x, N.from(32n, 1n)) == j : Word(32n)}, hz: {U32.is_zero(U32{x}) == False{} : Bool})
+def step.unstep.sub(j: Word(Nu.n32()), +x: Word(Nu.n32()), +ej: {Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)) == j : Word(Nu.n32())}, hz: {U32.is_zero(U32{x}) == False{} : Bool})
   -> {u32.unstep(U32.is_eq(U32.and(U32{j}, 1), 1), U32.shr(U32{j})) == Some{U32{x}} : Maybe<&2, U32>}:
   match j:
     case WCon{+b, +t}:
-      %Equal.sym(Bool, U32.is_eq(U32.and(U32{WCon{b, t}}, 1), 1), b, Tb.u32.odd_bit(b, t)) : {u32.unstep(_, U32{Word.shr.pad(31n, t)}) == Some{U32{x}} : Maybe<&2, U32>}
-      %Equal.sym(Bool, word.msb(31n, Word.shr.pad(31n, t)), False{}, word.msb_pad(31n, t)) : {Bool.pick(Maybe<&2, U32>, Bool.and(Bool.not(_), Bool.not(N.full(32n, WCon{b, word.init(31n, Word.shr.pad(31n, t))}))), Some{U32{Word.inc(32n, WCon{b, word.init(31n, Word.shr.pad(31n, t))})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
-      %Equal.sym(Word(31n), word.init(31n, Word.shr.pad(31n, t)), t, word.init_pad(31n, t)) : {Bool.pick(Maybe<&2, U32>, Bool.not(N.full(32n, WCon{b, _})), Some{U32{Word.inc(32n, WCon{b, _})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
-      +hf : {N.full(32n, WCon{b, t}) == False{} : Bool} = (%ej : {N.full(32n, _) == False{} : Bool}; step.not_full.go(N.full(32n, Word.sub(32n, x, N.from(32n, 1n))), x, {==}, hz))
-      %Equal.sym(Bool, N.full(32n, WCon{b, t}), False{}, hf) : {Bool.pick(Maybe<&2, U32>, Bool.not(_), Some{U32{Word.inc(32n, WCon{b, t})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
-      +einc = Equal.trans(Word(32n), Word.inc(32n, WCon{b, t}), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), x,
-        Equal.cong(Word(32n), Word(32n), y => Word.inc(32n, y), WCon{b, t}, Word.sub(32n, x, N.from(32n, 1n)), Equal.sym(Word(32n), Word.sub(32n, x, N.from(32n, 1n)), WCon{b, t}, ej)),
+      %Equal.sym(Bool, U32.is_eq(U32.and(U32{WCon{b, t}}, 1), 1), b, Tb.u32.odd_bit(b, t)) : {u32.unstep(_, U32{Word.shr.pad(Nu.n31(), t)}) == Some{U32{x}} : Maybe<&2, U32>}
+      %Equal.sym(Bool, word.msb(Nu.n31(), Word.shr.pad(Nu.n31(), t)), False{}, word.msb_pad(Nu.n31(), t)) : {Bool.pick(Maybe<&2, U32>, Bool.and(Bool.not(_), Bool.not(N.full(Nu.n32(), WCon{b, word.init(Nu.n31(), Word.shr.pad(Nu.n31(), t))}))), Some{U32{Word.inc(Nu.n32(), WCon{b, word.init(Nu.n31(), Word.shr.pad(Nu.n31(), t))})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
+      %Equal.sym(Word(Nu.n31()), word.init(Nu.n31(), Word.shr.pad(Nu.n31(), t)), t, word.init_pad(Nu.n31(), t)) : {Bool.pick(Maybe<&2, U32>, Bool.not(N.full(Nu.n32(), WCon{b, _})), Some{U32{Word.inc(Nu.n32(), WCon{b, _})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
+      +hf : {N.full(Nu.n32(), WCon{b, t}) == False{} : Bool} = (%ej : {N.full(Nu.n32(), _) == False{} : Bool}; step.not_full.go(N.full(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))), x, {==}, hz))
+      %Equal.sym(Bool, N.full(Nu.n32(), WCon{b, t}), False{}, hf) : {Bool.pick(Maybe<&2, U32>, Bool.not(_), Some{U32{Word.inc(Nu.n32(), WCon{b, t})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
+      +einc = Equal.trans(Word(Nu.n32()), Word.inc(Nu.n32(), WCon{b, t}), Word.inc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))), x,
+        Equal.cong(Word(Nu.n32()), Word(Nu.n32()), y => Word.inc(Nu.n32(), y), WCon{b, t}, Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), Equal.sym(Word(Nu.n32()), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), WCon{b, t}, ej)),
         u32.inc_sub(x))
-      Equal.cong(Word(32n), Maybe<&2, U32>, y => Some{U32{y}}, Word.inc(32n, WCon{b, t}), x, einc)
+      Equal.cong(Word(Nu.n32()), Maybe<&2, U32>, y => Some{U32{y}}, Word.inc(Nu.n32(), WCon{b, t}), x, einc)
 
 def step.unstep(k: U32, hz: {U32.is_zero(k) == False{} : Bool})
   -> {u32.unstep(U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), U32.shr(U32.sub(k, 1))) == Some{k} : Maybe<&2, U32>}:
   match k:
     case U32{+x}:
-      step.unstep.sub(Word.sub(32n, x, N.from(32n, 1n)), x, {==}, hz)
+      step.unstep.sub(Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), x, {==}, hz)
 
 # Soundness: Tab.get == Some{v} -> Entry{k, v} in Tab.entries
 # -----------------------------------------------------------

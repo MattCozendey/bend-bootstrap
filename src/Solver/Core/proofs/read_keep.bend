@@ -26,6 +26,7 @@ import ./read_end.bend as Re
 import ./read_begin.bend as Rb
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # What the store keeps while the book is read
 # ===========================================
@@ -67,7 +68,7 @@ def ok_def(
   +k: U32, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, +hk: Bo.True(Mg.Names.has(N, k)),
   pt: Mg.Is<N, w, t, T>, pb: Mg.Is<N, w, b, v>, ct: Bo.True(S.Ref.is_closed(t)), cb: Bo.True(S.Ref.is_closed(b)),
   nt: Bo.False(Mg.Ref.is_new(t)), nb: Bo.False(Mg.Ref.is_new(b)),
-  ln: Bo.True(U32.is_lt(U.U(List.length(&2, Bk.Def, ds)), R.DEFS())), fl: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds)))
+  ln: Bo.True(U32.is_lt(U.U(List.length(&2, Bk.Def, ds)), R.DEFS())), fl: Bo.True(Nu.fits(Nms.n32(), List.length(&2, Bk.Def, ds)))
 ) -> Ar.Both<
   St.Ok<Rr.Cx(N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, d), w, Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), U.U(List.length(&2, Bk.Def, ds))), t, b, Bool.pick(U32, o, 1, 0)})>,
   Rr.Plain(Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), U.U(List.length(&2, Bk.Def, ds))), t, b, Bool.pick(U32, o, 1, 0)}))>:
@@ -83,7 +84,7 @@ def freeze(
   Re.freeze(N, ds, w, d, m, ok, pl, known, kn, fi, so)
 
 def begin(
-  +rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, 24n)), hb: Bo.True(Nat.is_le(book, 24n)), hs: Bo.False(Nat.is_eq(book, 12n)),
-  hn: Bo.True(Nat.is_le(names, 24n)), +h4: Bo.True(Nat.is_le(5n, names))
+  +rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, Nms.n24())), hb: Bo.True(Nat.is_le(book, Nms.n24())), hs: Bo.False(Nat.is_eq(book, 12n)),
+  hn: Bo.True(Nat.is_le(names, Nms.n24())), +h4: Bo.True(Nat.is_le(5n, names))
 ) -> Rr.Begun<rows, names, C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1)))>:
   Rb.begin(rows, book, names, hr, hb, hs, hn, h4)

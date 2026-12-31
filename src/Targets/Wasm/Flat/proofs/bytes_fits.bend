@@ -23,6 +23,7 @@ import ../../../../Compiler/Flat/proofs/bytes.bend as By
 import ./bytes_num.bend as Nu
 import ./bytes_piece.bend as Pi
 import ./bytes_ins.bend as In
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -128,9 +129,9 @@ def Gain(z: Cls, +l: Nat, +m: Nat) -> Nat:
     case Cls.small{}:
       0n
     case Cls.mid{}:
-      Nat.sub(Nat.min(m, 127n), l)
+      Nat.sub(Nat.min(m, Nms.n127()), l)
     case Cls.large{}:
-      Nat.mul(3n, Nat.sub(Nat.min(m, 1671n), l))
+      Nat.mul(3n, Nat.sub(Nat.min(m, Nms.n1671()), l))
 
 def Reg.small(w: Pi.Reg, r: Nat) -> Bool:
   match w:
@@ -176,20 +177,20 @@ def dx.le(z: Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Ok(Go(z, m, t, w)), 
       In.any(U32.from_nat(l))
 
 # a new local pays its index
-def pay.mid(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, 127n) == b : Bool}, d: {Nat.is_le(In.Dx(l), 2n) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.mid{}, l, m)), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}:
+def pay.mid(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, Nms.n127()) == b : Bool}, d: {Nat.is_le(In.Dx(l), 2n) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.mid{}, l, m)), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}:
   match b:
     case True{}:
-      Li.lin([In.Dx(l), Nat.sub(Nat.min(m, 127n), l), Nat.sub(Nat.min(m, 127n), 1n+l)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}, {==}, (Nu.room7(l, N.fits.le(7n, l, 127n, K.lt.weak(l, 127n, e), {==})), (sub.le(Nat.min(m, 127n), l), {==})))
+      Li.lin([In.Dx(l), Nat.sub(Nat.min(m, Nms.n127()), l), Nat.sub(Nat.min(m, Nms.n127()), 1n+l)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}, {==}, (Nu.room7(l, N.fits.le(7n, l, Nms.n127(), K.lt.weak(l, Nms.n127(), e), {==})), (sub.le(Nat.min(m, Nms.n127()), l), {==})))
     case False{}:
-      %Equal.sym(Nat, Nat.sub(Nat.min(m, 127n), l), 0n, sub.none(Nat.min(m, 127n), l, K.le.trans(Nat.min(m, 127n), 127n, l, Mx.min.r(m, 127n), K.lt.not(l, 127n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), _), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}
+      %Equal.sym(Nat, Nat.sub(Nat.min(m, Nms.n127()), l), 0n, sub.none(Nat.min(m, Nms.n127()), l, K.le.trans(Nat.min(m, Nms.n127()), Nms.n127(), l, Mx.min.r(m, Nms.n127()), K.lt.not(l, Nms.n127(), e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), _), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}
       Li.lin([In.Dx(l), Gain(Cls.mid{}, 1n+l, m)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{2n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, {==}, (d, {==}))
 
-def pay.large(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, 1671n) == b : Bool}, d: {Nat.is_le(In.Dx(l), 5n) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.large{}, l, m)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}:
+def pay.large(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, Nms.n1671()) == b : Bool}, d: {Nat.is_le(In.Dx(l), 5n) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.large{}, l, m)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}:
   match b:
     case True{}:
-      Li.lin([In.Dx(l), Nat.sub(Nat.min(m, 1671n), l), Nat.sub(Nat.min(m, 1671n), 1n+l)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{2n}}, Li.Hy{3n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.mul{3n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.mul{3n, Li.Ex.v{2n}}}, {==}, (Nu.room14(l, N.fits.le(14n, l, 1671n, K.lt.weak(l, 1671n, e), {==})), (sub.le(Nat.min(m, 1671n), l), {==})))
+      Li.lin([In.Dx(l), Nat.sub(Nat.min(m, Nms.n1671()), l), Nat.sub(Nat.min(m, Nms.n1671()), 1n+l)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{2n}}, Li.Hy{3n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.mul{3n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.mul{3n, Li.Ex.v{2n}}}, {==}, (Nu.room14(l, N.fits.le(14n, l, Nms.n1671(), K.lt.weak(l, Nms.n1671(), e), {==})), (sub.le(Nat.min(m, Nms.n1671()), l), {==})))
     case False{}:
-      %Equal.sym(Nat, Nat.sub(Nat.min(m, 1671n), l), 0n, sub.none(Nat.min(m, 1671n), l, K.le.trans(Nat.min(m, 1671n), 1671n, l, Mx.min.r(m, 1671n), K.lt.not(l, 1671n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), Nat.mul(3n, _)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}
+      %Equal.sym(Nat, Nat.sub(Nat.min(m, Nms.n1671()), l), 0n, sub.none(Nat.min(m, Nms.n1671()), l, K.le.trans(Nat.min(m, Nms.n1671()), Nms.n1671(), l, Mx.min.r(m, Nms.n1671()), K.lt.not(l, Nms.n1671(), e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), Nat.mul(3n, _)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}
       Li.lin([In.Dx(l), Gain(Cls.large{}, 1n+l, m)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}, {==}, (d, {==}))
 
 def pay(z: Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Ok(Go(z, m, t, w)), g: {Nat.is_le(l, m) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(z, l, m)), Nat.add(1n+Cls.r(z), Gain(z, 1n+l, m))) == True{} : Bool}:
@@ -197,9 +198,9 @@ def pay(z: Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Ok(Go(z, m, t, w)), g:
     case Cls.small{}:
       Li.lin([In.Dx(l)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.k{0n}}, {==}, (dx.le(Cls.small{}, l, m, t, w, h, g), {==}))
     case Cls.mid{}:
-      pay.mid(Nat.is_lt(l, 127n), l, m, {==}, dx.le(Cls.mid{}, l, m, t, w, h, g))
+      pay.mid(Nat.is_lt(l, Nms.n127()), l, m, {==}, dx.le(Cls.mid{}, l, m, t, w, h, g))
     case Cls.large{}:
-      pay.large(Nat.is_lt(l, 1671n), l, m, {==}, dx.le(Cls.large{}, l, m, t, w, h, g))
+      pay.large(Nat.is_lt(l, Nms.n1671()), l, m, {==}, dx.le(Cls.large{}, l, m, t, w, h, g))
 
 # what two ways give back, and the end of a code
 def gain.split(+z: Cls, +l: Nat, +a: Nat, +b: Nat) -> {Nat.is_le(Gain(z, l, Nat.max(a, b)), Nat.add(Gain(z, l, a), Gain(z, l, b))) == True{} : Bool}:
@@ -212,11 +213,11 @@ def gain.end(z: Cls, +l: Nat) -> {Gain(z, l, Nat.max(l, 0n)) == 0n : Nat}:
     case Cls.small{}:
       {==}
     case Cls.mid{}:
-      %Equal.sym(Nat, Nat.max(l, 0n), l, Mx.max.zero(l)) : {Nat.sub(Nat.min(_, 127n), l) == 0n : Nat}
-      sub.none(Nat.min(l, 127n), l, Mx.min.l(l, 127n))
+      %Equal.sym(Nat, Nat.max(l, 0n), l, Mx.max.zero(l)) : {Nat.sub(Nat.min(_, Nms.n127()), l) == 0n : Nat}
+      sub.none(Nat.min(l, Nms.n127()), l, Mx.min.l(l, Nms.n127()))
     case Cls.large{}:
-      %Equal.sym(Nat, Nat.max(l, 0n), l, Mx.max.zero(l)) : {Nat.mul(3n, Nat.sub(Nat.min(_, 1671n), l)) == 0n : Nat}
-      %Equal.sym(Nat, Nat.sub(Nat.min(l, 1671n), l), 0n, sub.none(Nat.min(l, 1671n), l, Mx.min.l(l, 1671n))) : {Nat.mul(3n, _) == 0n : Nat}
+      %Equal.sym(Nat, Nat.max(l, 0n), l, Mx.max.zero(l)) : {Nat.mul(3n, Nat.sub(Nat.min(_, Nms.n1671()), l)) == 0n : Nat}
+      %Equal.sym(Nat, Nat.sub(Nat.min(l, Nms.n1671()), l), 0n, sub.none(Nat.min(l, Nms.n1671()), l, Mx.min.l(l, Nms.n1671()))) : {Nat.mul(3n, _) == 0n : Nat}
       {==}
 
 # New cells
@@ -224,24 +225,24 @@ def gain.end(z: Cls, +l: Nat) -> {Gain(z, l, Nat.max(l, 0n)) == 0n : Nat}:
 
 # each new cell has a local, and at most 24 bytes; late: there are some
 def Cells(late: Bool, l: Nat, +p: Nat) -> Data:
-  K.P2(Pi.Some(late, p), {Nat.is_le(p, Nat.mul(24n, l)) == True{} : Bool})
+  K.P2(Pi.Some(late, p), {Nat.is_le(p, Nat.mul(Nms.n24(), l)) == True{} : Bool})
 
 # so their bytes have 5 bits more than the locals
-def cells.bits(+b: Nat, +l: Nat, +m: Nat, +p: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, +c: {Nat.is_le(p, Nat.mul(24n, l)) == True{} : Bool}, +f: Ok(N.fits(b, 1n+m))) -> Ok(N.fits(Nat.add(5n, b), Nat.add(p, 16n))):
-  N.fits.le(Nat.add(5n, b), Nat.add(p, 16n), Nat.mul(24n, 1n+m), Li.lin([p, l, m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{24n, Li.Ex.v{1n}}}, Li.Hy{24n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{16n}}, Li.Ex.mul{24n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, {==}, (c, (g, {==}))), U.fits.mul(5n, b, 24n, 1n+m, {==}, f))
+def cells.bits(+b: Nat, +l: Nat, +m: Nat, +p: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, +c: {Nat.is_le(p, Nat.mul(Nms.n24(), l)) == True{} : Bool}, +f: Ok(N.fits(b, 1n+m))) -> Ok(N.fits(Nat.add(5n, b), Nat.add(p, Nms.n16()))):
+  N.fits.le(Nat.add(5n, b), Nat.add(p, Nms.n16()), Nat.mul(Nms.n24(), 1n+m), Li.lin([p, l, m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{Nms.n24(), Li.Ex.v{1n}}}, Li.Hy{Nms.n24(), Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n16()}}, Li.Ex.mul{Nms.n24(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, {==}, (c, (g, {==}))), U.fits.mul(5n, b, Nms.n24(), 1n+m, {==}, f))
 
 def pend.of(~b: Nat, ~o: Nat,
   ~hr: @+x: Nat -> @+fit: Ok(N.fits(Nat.add(b, 2n), x)) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(x)), o) == True{} : Bool},
   +p: Nat, +o2: {Nat.is_le(2n, o) == True{} : Bool},
   hs: @+x: Nat -> Ok(N.fits(Nat.add(b, 1n), x)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(x)), o) == True{} : Bool},
-  +f: Ok(N.fits(b, Nat.add(p, 16n)))) -> Pi.Pend(o, p):
-  +f0 = {N.fits.le(b, p, Nat.add(p, 16n), Li.lin([p], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{16n}}, {==}, {==}), f) : Ok(N.fits(b, p))}
-  +f8 = {N.fits.le(b, Nat.add(p, 8n), Nat.add(p, 16n), Li.lin([p], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{8n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{16n}}, {==}, {==}), f) : Ok(N.fits(b, Nat.add(p, 8n)))}
+  +f: Ok(N.fits(b, Nat.add(p, Nms.n16())))) -> Pi.Pend(o, p):
+  +f0 = {N.fits.le(b, p, Nat.add(p, Nms.n16()), Li.lin([p], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n16()}}, {==}, {==}), f) : Ok(N.fits(b, p))}
+  +f8 = {N.fits.le(b, Nat.add(p, 8n), Nat.add(p, Nms.n16()), Li.lin([p], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{8n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n16()}}, {==}, {==}), f) : Ok(N.fits(b, Nat.add(p, 8n)))}
   (o2, (hs(p, N.fits.more(b, 1n, p, f0)), (hr(p, N.fits.more(b, 2n, p, f0)),
     ((%Equal.sym(U32, U32.add(U32.from_nat(p), 8), U32.from_nat(Nat.add(p, 8n)), U.add(p, 8n)) : {Nat.is_le(Lk.Uleb.room(_), o) == True{} : Bool}; hr(Nat.add(p, 8n), N.fits.more(b, 2n, Nat.add(p, 8n), f8)) : {Nat.is_le(Lk.Uleb.room(U32.add(U32.from_nat(p), 8)), o) == True{} : Bool}),
       (%Equal.sym(U32, U32.add(U32.from_nat(p), 8), U32.from_nat(Nat.add(p, 8n)), U.add(p, 8n)) : {Nat.is_le(Lk.Uleb.room(U32.add(_, 8)), o) == True{} : Bool};
         (%Equal.sym(U32, U32.add(U32.from_nat(Nat.add(p, 8n)), 8), U32.from_nat(Nat.add(Nat.add(p, 8n), 8n)), U.add(Nat.add(p, 8n), 8n)) : {Nat.is_le(Lk.Uleb.room(_), o) == True{} : Bool};
-          (%Equal.sym(Nat, Nat.add(Nat.add(p, 8n), 8n), Nat.add(p, 16n), K.add.assoc(p, 8n, 8n)) : {Nat.is_le(Lk.Uleb.room(U32.from_nat(_)), o) == True{} : Bool}; hr(Nat.add(p, 16n), N.fits.more(b, 2n, Nat.add(p, 16n), f)) : {Nat.is_le(Lk.Uleb.room(U32.from_nat(Nat.add(Nat.add(p, 8n), 8n))), o) == True{} : Bool})
+          (%Equal.sym(Nat, Nat.add(Nat.add(p, 8n), 8n), Nat.add(p, Nms.n16()), K.add.assoc(p, 8n, 8n)) : {Nat.is_le(Lk.Uleb.room(U32.from_nat(_)), o) == True{} : Bool}; hr(Nat.add(p, Nms.n16()), N.fits.more(b, 2n, Nat.add(p, Nms.n16()), f)) : {Nat.is_le(Lk.Uleb.room(U32.from_nat(Nat.add(Nat.add(p, 8n), 8n))), o) == True{} : Bool})
           : {Nat.is_le(Lk.Uleb.room(U32.add(U32.from_nat(Nat.add(p, 8n)), 8)), o) == True{} : Bool})
         : {Nat.is_le(Lk.Uleb.room(U32.add(U32.add(U32.from_nat(p), 8), 8)), o) == True{} : Bool})))))
 
@@ -264,7 +265,7 @@ def reg.any(w: Pi.Reg) -> Pi.Reg.ok(w, 5n):
 
 def ctx.of(+b: Nat, +r: Nat, +o: Nat, -late: Bool, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, +p: Nat,
   +i: Ok(N.fits(b, 1n+m) && Homes(t, w, r)), g: {Nat.is_le(l, m) == True{} : Bool}, c: Cells(late, l, p),
-  hp: Ok(N.fits(Nat.add(5n, b), Nat.add(p, 16n))) -> Pi.Pend(o, p)) -> In.Ctx(r, o, late, t, w, p):
+  hp: Ok(N.fits(Nat.add(5n, b), Nat.add(p, Nms.n16()))) -> Pi.Pend(o, p)) -> In.Ctx(r, o, late, t, w, p):
   (some, few) = c
   +j = K.and.r(N.fits(b, 1n+m), Homes(t, w, r), i)
   (K.and.l(Nat.is_le(Lk.Uleb.room(t), r), Reg.small(w, r), j), (reg.ok(w, r, K.and.r(Nat.is_le(Lk.Uleb.room(t), r), Reg.small(w, r), j)),
@@ -276,7 +277,7 @@ def ctx(z: Cls, -late: Bool, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, +p: Nat, h: 
     case Cls.small{}:
       ctx.of(7n, 1n, 2n, late, l, m, t, w, p, h, g, c, f => pend.of(~12n, ~2n, ~Nu.room14, p, {==}, +x => q => Nu.signed13(x, q), f))
     case Cls.mid{}:
-      ctx.of(14n, 2n, 3n, late, l, m, t, w, p, h, g, c, f => pend.of(~19n, ~3n, ~Nu.room21, p, {==}, +x => q => Nu.signed20(x, q), f))
+      ctx.of(14n, 2n, 3n, late, l, m, t, w, p, h, g, c, f => pend.of(~Nms.n19(), ~3n, ~Nu.room21, p, {==}, +x => q => Nu.signed20(x, q), f))
     case Cls.large{}:
       (some, _) = c
       (In.any(t), (reg.any(w), (some, pend.large(p))))
@@ -310,7 +311,7 @@ def imp.e(a: Bool, -b: Bool, h: Ok(Imp(a, b)), g: Ok(a)) -> Ok(b):
 # a code of y bytes that asks for m words, whose locals go from l to e: with the blocks of s
 # bytes it has at most b. A word of a cell has a local too, 32 of them one at least
 def Within(m: Nat, +e: Nat, y: Nat, +z: Cls, +l: Nat, +t: U32, +w: Pi.Reg, +s: Nat, +b: Nat) -> Data:
-  K.P2({Nat.is_le(Nat.add(m, Nat.mul(32n, l)), Nat.mul(32n, e)) == True{} : Bool}, K.P2({Nat.is_le(s, b) == True{} : Bool}, Ok(Imp(Go(z, e, t, w), Nat.is_le(Nat.add(Nat.add(y, Gain(z, l, e)), s), b)))))
+  K.P2({Nat.is_le(Nat.add(m, Nat.mul(Nms.n32(), l)), Nat.mul(Nms.n32(), e)) == True{} : Bool}, K.P2({Nat.is_le(s, b) == True{} : Bool}, Ok(Imp(Go(z, e, t, w), Nat.is_le(Nat.add(Nat.add(y, Gain(z, l, e)), s), b)))))
 
 def Gen.fits(g: Sl.Gen, +z: Cls, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat, +b: Nat) -> Data:
   match g:
@@ -357,12 +358,12 @@ def Step(+z: Cls, +l: Nat, +l1: Nat, +m: Nat, +t: U32, +w: Pi.Reg, +y: Nat, +x: 
   Ok(Imp(Go(z, m, t, w), Nat.is_le(Nat.add(y, Gain(z, l, m)), Nat.add(c, Nat.add(x, Gain(z, l1, m))))))
 
 def within.next(+a: Nat, +m: Nat, +z: Cls, +l: Nat, +l1: Nat, +e: Nat, +t: U32, +w: Pi.Reg, +y: Nat, +x: Nat, +s: Nat, +c: Nat, +b: Nat, h: Within(m, e, x, z, l1, t, w, s, b),
-  r: {Nat.is_le(Nat.add(a, Nat.mul(32n, l)), Nat.mul(32n, l1)) == True{} : Bool}, +st: Step(z, l, l1, e, t, w, y, x, c)) -> Within(Nat.add(a, m), e, y, z, l, t, w, s, Nat.add(c, b)):
+  r: {Nat.is_le(Nat.add(a, Nat.mul(Nms.n32(), l)), Nat.mul(Nms.n32(), l1)) == True{} : Bool}, +st: Step(z, l, l1, e, t, w, y, x, c)) -> Within(Nat.add(a, m), e, y, z, l, t, w, s, Nat.add(c, b)):
   (h1, h2) = h
   (h3, h4) = h2
   +g0 = Gain(z, l, e)
   +g1 = Gain(z, l1, e)
-  (Li.lin([a, m, l, l1, e], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.mul{32n, Li.Ex.v{3n}}}, Li.Ex.mul{32n, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{32n, Li.Ex.v{2n}}}, Li.Ex.mul{32n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.mul{32n, Li.Ex.v{2n}}}, Li.Ex.mul{32n, Li.Ex.v{4n}}, {==}, (h1, (r, {==}))),
+  (Li.lin([a, m, l, l1, e], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.mul{Nms.n32(), Li.Ex.v{3n}}}, Li.Ex.mul{Nms.n32(), Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{Nms.n32(), Li.Ex.v{2n}}}, Li.Ex.mul{Nms.n32(), Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.mul{Nms.n32(), Li.Ex.v{2n}}}, Li.Ex.mul{Nms.n32(), Li.Ex.v{4n}}, {==}, (h1, (r, {==}))),
     (Li.lin([s, b, c], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, {==}, (h3, {==})),
       imp.i(Go(z, e, t, w), Nat.is_le(Nat.add(Nat.add(y, g0), s), Nat.add(c, b)), +g =>
         Li.lin([y, g0, s, c, b, x, g1], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}, Li.Ex.v{2n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, {==}, (imp.e(Go(z, e, t, w), Nat.is_le(Nat.add(Nat.add(x, g1), s), b), h4, g), (imp.e(Go(z, e, t, w), Nat.is_le(Nat.add(y, g0), Nat.add(c, Nat.add(x, g1))), st, g), {==}))))))
@@ -372,7 +373,7 @@ def stuck.fits(+z: Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: 
   +m = Nat.max(l, 0n)
   +y = In.Z(Em.Ins.put(Sl.Ins.stuck(), U32.from_nat(l), Pi.Here(t, w, p)))
   +q = By.Late(late, Cls.r(z), Cls.o(z))
-  ((%Equal.sym(Nat, m, l, Mx.max.zero(l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, _)) == True{} : Bool}; K.le.refl(Nat.mul(32n, l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, m)) == True{} : Bool}),
+  ((%Equal.sym(Nat, m, l, Mx.max.zero(l)) : {Nat.is_le(Nat.mul(Nms.n32(), l), Nat.mul(Nms.n32(), _)) == True{} : Bool}; K.le.refl(Nat.mul(Nms.n32(), l)) : {Nat.is_le(Nat.mul(Nms.n32(), l), Nat.mul(Nms.n32(), m)) == True{} : Bool}),
     (Li.lin([q, s, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (h, {==})),
       imp.i(Go(z, m, t, w), Nat.is_le(Nat.add(Nat.add(y, Gain(z, l, m)), s), b), +g =>
         (%Equal.sym(Nat, Gain(z, l, m), 0n, gain.end(z, l)) : {Nat.is_le(Nat.add(Nat.add(y, _), s), b) == True{} : Bool};
@@ -385,7 +386,7 @@ def end.fits(+i: Nt.Ins, +z: Cls, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat
   +m = Nat.max(l, 0n)
   +y = In.Z(Em.Ins.put(i, U32.from_nat(l), Pi.Here(t, w, p)))
   %Equal.sym(Nat, Top(i, l), m, e) : Within(0n, _, y, z, l, t, w, s, Nat.add(c, s))
-  ((%Equal.sym(Nat, m, l, Mx.max.zero(l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, _)) == True{} : Bool}; K.le.refl(Nat.mul(32n, l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, m)) == True{} : Bool}),
+  ((%Equal.sym(Nat, m, l, Mx.max.zero(l)) : {Nat.is_le(Nat.mul(Nms.n32(), l), Nat.mul(Nms.n32(), _)) == True{} : Bool}; K.le.refl(Nat.mul(Nms.n32(), l)) : {Nat.is_le(Nat.mul(Nms.n32(), l), Nat.mul(Nms.n32(), m)) == True{} : Bool}),
     (Li.lin([c, s], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}),
       imp.i(Go(z, m, t, w), Nat.is_le(Nat.add(Nat.add(y, Gain(z, l, m)), s), Nat.add(c, s)), +g =>
         (%Equal.sym(Nat, Gain(z, l, m), 0n, gain.end(z, l)) : {Nat.is_le(Nat.add(Nat.add(y, _), s), Nat.add(c, s)) == True{} : Bool};

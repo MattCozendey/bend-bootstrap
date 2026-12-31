@@ -29,6 +29,7 @@ import ./does.bend as Do
 import ./moves.bend as Mo
 import ./live.bend as Li
 import ./ends.bend as En
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The register hp in its global
 # -----------------------------
@@ -91,7 +92,7 @@ def save.zero(+g: Nt.Wd, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us: Pc.Values(), +
     (%Equal.sym(U32, k0, 0, e) : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Hp.save(Em.Hp.local{j, _}, ys), Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us}, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us}, pages, mem, oks)), Mo.Cost(Em.Hp.save(Em.Hp.local{j, _}, ys), n, z), Mo.Cost(ys, n, z));
      R.here(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us}, pages, mem, oks)), Mo.Cost(ys, n, z))))))))
 
-def save.at(i: Nat, +g: Nt.Wd, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us: Pc.Values(), +j: U32, +k0: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +lv: Li.Live(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us}, mem, m, Con{g, rest}, pages, max), +ek: {k0 == U32.from_nat(Q.times2(3n, i)) : U32}, +fi: {N.fits(32n, Q.times2(3n, i)) == True{} : Bool},
+def save.at(i: Nat, +g: Nt.Wd, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us: Pc.Values(), +j: U32, +k0: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +lv: Li.Live(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us}, mem, m, Con{g, rest}, pages, max), +ek: {k0 == U32.from_nat(Q.times2(3n, i)) : U32}, +fi: {N.fits(Nms.n32(), Q.times2(3n, i)) == True{} : Bool},
   hw: Sa.When(U32.is_zero(k0), Sa.At(ls, U32.to_nat(j), x)), hd: Sa.Hold.of(i, g, U32.to_nat(j), ls, n), hr: Sa.Locs(rest, us, n)) -> Saved(fx, o, n, z, bs, callers, cs, base, ls, t, Con{x, us}, mem, h, l, ws, m, Con{g, rest}, pages, max, oks, Em.Hp.local{j, k0}, ys):
   match i:
     case 0n:

@@ -22,6 +22,7 @@ import ./num_count.bend as C
 import ./num_form.bend as Fo
 import ./num_made.bend as Mk
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # A tree without pages
 # --------------------
@@ -83,13 +84,13 @@ def turn(b: Bool, +deep: Nat, +n: Nat, +y: Lk.Layout, +z: Lk.Layout, +t: Lk.Page
 # Pages for all functions
 # -----------------------
 
-def room.of(n: Nat, +m: Nat, +e: {m == n : Nat}, h: {N.fits(27n, m) == True{} : Bool}) -> {Bool.or(Nat.is_eq(n, 0n), U32.is_lt(0, Wide(m))) == True{} : Bool}:
+def room.of(n: Nat, +m: Nat, +e: {m == n : Nat}, h: {N.fits(Nu.n27(), m) == True{} : Bool}) -> {Bool.or(Nat.is_eq(n, 0n), U32.is_lt(0, Wide(m))) == True{} : Bool}:
   match n:
     case 0n:
       {==}
     case 1n++k:
       %Equal.sym(Nat, m, 1n+k, e) : {U32.is_lt(0, Wide(_)) == True{} : Bool}
-      Fo.form.some(k, (%e : {N.fits(27n, _) == True{} : Bool}; h))
+      Fo.form.some(k, (%e : {N.fits(Nu.n27(), _) == True{} : Bool}; h))
 
 # The step
 # --------
@@ -111,7 +112,7 @@ def turned(+deep: Nat, +g: G.Reg(), +n: Nat, +y: Lk.Layout, +z: Lk.Layout, +t: L
 
 # FACT: after a step the pages are those of the homes after the edits
 def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
-  +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) -> St.Paged(deep, G.Reg.edits(es, g), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
+  +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) -> St.Paged(deep, G.Reg.edits(es, g), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
       +l = {Lk.Linked{old, ms, ls, n, t} : Lk.Linked}

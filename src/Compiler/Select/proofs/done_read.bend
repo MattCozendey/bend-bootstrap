@@ -14,6 +14,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Sl
 import ./done_spec.bend as Ds
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The constructor
 # ---------------
@@ -229,7 +230,7 @@ def by.read(v: Fl.Val, -P: Fl.Val -> Type,
     case Fl.Val.nat{1n+(+c0)}:
       view_(Fl.Val.nat{1n+c0}, Nt.Name.succ(), Fl.Val.con{Fl.Val.nat{c0}, Fl.Val.nil{}}, {==}, {==}, +n => {==}, {==}, +b => {==})
     case Fl.Val.u32{U32{+c0}}:
-      view_(Fl.Val.u32{U32{c0}}, Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, c0}, Fl.Val.nil{}}, {==}, {==}, +n => {==}, {==}, +b => {==})
+      view_(Fl.Val.u32{U32{c0}}, Nt.Name.u32(), Fl.Val.con{Fl.Val.word{Nu.n32(), c0}, Fl.Val.nil{}}, {==}, {==}, +n => {==}, {==}, +b => {==})
     case Fl.Val.word{0n, +c0}:
       view_(Fl.Val.word{0n, c0}, Pg.Program.name.wnil(), Fl.Val.nil{}, {==}, {==}, +n => {==}, {==}, +b => {==})
     case Fl.Val.word{1n+(+c0), WCon{True{}, +c2}}:

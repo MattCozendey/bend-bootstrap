@@ -11,6 +11,7 @@ import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
 import ./nearest.bend as Ne
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # How many bits a word needs
 # ==========================
@@ -217,23 +218,23 @@ def Join(+k: Nat, +x: U32) -> U32:
   U32.or(x, O.Right(x, k))
 
 def Smear(x: U32) -> U32:
-  Join(16n, Join(8n, Join(4n, Join(2n, Join(1n, x)))))
+  Join(Nu.n16(), Join(8n, Join(4n, Join(2n, Join(1n, x)))))
 
-def join(+k: Nat, +w: Word(32n)) -> {Join(k, U32{Fill(k, 32n, w)}) == U32{Fill(Nat.add(k, k), 32n, w)} : U32}:
-  Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, Fill(k, 32n, w), Sd.Word.shr_by(32n, k, Fill(k, 32n, w))), Fill(Nat.add(k, k), 32n, w), double(k, 32n, w))
+def join(+k: Nat, +w: Word(Nu.n32())) -> {Join(k, U32{Fill(k, Nu.n32(), w)}) == U32{Fill(Nat.add(k, k), Nu.n32(), w)} : U32}:
+  Equal.cong(Word(Nu.n32()), U32, v => U32{v}, Word.or(Nu.n32(), Fill(k, Nu.n32(), w), Sd.Word.shr_by(Nu.n32(), k, Fill(k, Nu.n32(), w))), Fill(Nat.add(k, k), Nu.n32(), w), double(k, Nu.n32(), w))
 
-def smear(+w: Word(32n)) -> {Smear(U32{w}) == U32{Fill(32n, 32n, w)} : U32}:
-  %fill.one(32n, w) : {Smear(U32{_}) == U32{Fill(32n, 32n, w)} : U32}
-  %Equal.sym(U32, Join(1n, U32{Fill(1n, 32n, w)}), U32{Fill(2n, 32n, w)}, join(1n, w)) : {Join(16n, Join(8n, Join(4n, Join(2n, _)))) == U32{Fill(32n, 32n, w)} : U32}
-  %Equal.sym(U32, Join(2n, U32{Fill(2n, 32n, w)}), U32{Fill(4n, 32n, w)}, join(2n, w)) : {Join(16n, Join(8n, Join(4n, _))) == U32{Fill(32n, 32n, w)} : U32}
-  %Equal.sym(U32, Join(4n, U32{Fill(4n, 32n, w)}), U32{Fill(8n, 32n, w)}, join(4n, w)) : {Join(16n, Join(8n, _)) == U32{Fill(32n, 32n, w)} : U32}
-  %Equal.sym(U32, Join(8n, U32{Fill(8n, 32n, w)}), U32{Fill(16n, 32n, w)}, join(8n, w)) : {Join(16n, _) == U32{Fill(32n, 32n, w)} : U32}
-  join(16n, w)
+def smear(+w: Word(Nu.n32())) -> {Smear(U32{w}) == U32{Fill(Nu.n32(), Nu.n32(), w)} : U32}:
+  %fill.one(Nu.n32(), w) : {Smear(U32{_}) == U32{Fill(Nu.n32(), Nu.n32(), w)} : U32}
+  %Equal.sym(U32, Join(1n, U32{Fill(1n, Nu.n32(), w)}), U32{Fill(2n, Nu.n32(), w)}, join(1n, w)) : {Join(Nu.n16(), Join(8n, Join(4n, Join(2n, _)))) == U32{Fill(Nu.n32(), Nu.n32(), w)} : U32}
+  %Equal.sym(U32, Join(2n, U32{Fill(2n, Nu.n32(), w)}), U32{Fill(4n, Nu.n32(), w)}, join(2n, w)) : {Join(Nu.n16(), Join(8n, Join(4n, _))) == U32{Fill(Nu.n32(), Nu.n32(), w)} : U32}
+  %Equal.sym(U32, Join(4n, U32{Fill(4n, Nu.n32(), w)}), U32{Fill(8n, Nu.n32(), w)}, join(4n, w)) : {Join(Nu.n16(), Join(8n, _)) == U32{Fill(Nu.n32(), Nu.n32(), w)} : U32}
+  %Equal.sym(U32, Join(8n, U32{Fill(8n, Nu.n32(), w)}), U32{Fill(Nu.n16(), Nu.n32(), w)}, join(8n, w)) : {Join(Nu.n16(), _) == U32{Fill(Nu.n32(), Nu.n32(), w)} : U32}
+  join(Nu.n16(), w)
 
 def Len(x: U32) -> U32:
   Me.Ones(Smear(x))
 
 # FACT: a number of 1 + k digits needs 1 + k bits
-def len(+k: Nat, +n: Nat, h: Dg.Top(k, n), +l: Li.Le(1n+k, 32n)) -> {Len(Gr.U(n)) == Gr.U(1n+k) : U32}:
-  %Equal.sym(U32, Smear(Gr.U(n)), U32{Fill(32n, 32n, N.from(32n, n))}, smear(N.from(32n, n))) : {Me.Ones(_) == Gr.U(1n+k) : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, I.Int.popcnt(32n, Fill(32n, 32n, N.from(32n, n))), N.from(32n, 1n+k), count(k, 32n, 32n, n, h, l, l))
+def len(+k: Nat, +n: Nat, h: Dg.Top(k, n), +l: Li.Le(1n+k, Nu.n32())) -> {Len(Gr.U(n)) == Gr.U(1n+k) : U32}:
+  %Equal.sym(U32, Smear(Gr.U(n)), U32{Fill(Nu.n32(), Nu.n32(), N.from(Nu.n32(), n))}, smear(N.from(Nu.n32(), n))) : {Me.Ones(_) == Gr.U(1n+k) : U32}
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, I.Int.popcnt(Nu.n32(), Fill(Nu.n32(), Nu.n32(), N.from(Nu.n32(), n))), N.from(Nu.n32(), 1n+k), count(k, Nu.n32(), Nu.n32(), n, h, l, l))

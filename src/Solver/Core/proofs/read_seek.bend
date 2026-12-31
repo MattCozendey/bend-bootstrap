@@ -13,6 +13,7 @@ import ./store_chain.bend as Ch
 import ./store_bits.bend as B
 import ./top_nums.bend as T
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The letters of the reader
 # =========================
@@ -203,7 +204,7 @@ type Row.Is<-l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt> is Data:
   Row.Is{at: {P.At(R.Letter, rows, Place(e)) == Row(e) : R.Letter}, nx: Nx<l, Next(e)>, lo: Low<Next(e), Place(e)>, sm: Bo.True(Nat.is_lt(U32.to_nat(Place(e)), Len(l)))}
 
 # the place of a letter, as a natural
-def place_nat(+t: Lts, -i: U32, ei: {i == U.U(Len(t)) : U32}, ft: Bo.True(N.fits(32n, Len(t)))) -> {U32.to_nat(i) == Len(t) : Nat}:
+def place_nat(+t: Lts, -i: U32, ei: {i == U.U(Len(t)) : U32}, ft: Bo.True(N.fits(Nu.n32(), Len(t)))) -> {U32.to_nat(i) == Len(t) : Nat}:
   %Equal.sym(U32, i, U.U(Len(t)), ei) : {U32.to_nat(_) == Len(t) : Nat}
   T.nat_u(Len(t), ft)
 
@@ -213,13 +214,13 @@ def ei_of(-e: Lt, -t: Lts, -rows: Lf.Leaf<R.Letter>, o: One<e, t, rows>) -> {Pla
       ei
 
 # the place of e in l, with l small
-def place_lt(+l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, c: Cut<e, l, rows>, fl: Bo.True(N.fits(32n, Len(l)))) -> Bo.True(Nat.is_lt(U32.to_nat(Place(e)), Len(l))):
+def place_lt(+l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, c: Cut<e, l, rows>, fl: Bo.True(N.fits(Nu.n32(), Len(l)))) -> Bo.True(Nat.is_lt(U32.to_nat(Place(e)), Len(l))):
   match c:
     case Cut{+t, k, +lt, up}:
-      %Equal.sym(Nat, U32.to_nat(Place(e)), Len(t), place_nat(t, Place(e), ei_of(e, t, rows, one_of(e, t, rows, LtsOk(t, rows), k)), N.fits.le(32n, Len(t), Len(l), K.lt.weak(Len(t), Len(l), lt), fl))) : Bo.True(Nat.is_lt(_, Len(l)))
+      %Equal.sym(Nat, U32.to_nat(Place(e)), Len(t), place_nat(t, Place(e), ei_of(e, t, rows, one_of(e, t, rows, LtsOk(t, rows), k)), N.fits.le(Nu.n32(), Len(t), Len(l), K.lt.weak(Len(t), Len(l), lt), fl))) : Bo.True(Nat.is_lt(_, Len(l)))
       lt
 
-def low_of(+t: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(t, rows), -n: U32, -i: U32, nx: Nx<t, n>, ei: {i == U.U(Len(t)) : U32}, +ft: Bo.True(N.fits(32n, Len(t)))) -> Low<n, i>:
+def low_of(+t: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(t, rows), -n: U32, -i: U32, nx: Nx<t, n>, ei: {i == U.U(Len(t)) : U32}, +ft: Bo.True(N.fits(Nu.n32(), Len(t)))) -> Low<n, i>:
   match nx:
     case Nx.none{e}:
       Low.none{e}
@@ -228,18 +229,18 @@ def low_of(+t: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(t, rows), -n: U32, -i: 
         (%Equal.sym(Nat, U32.to_nat(i), Len(t), place_nat(t, i, ei, ft)) : Bo.True(Nat.is_lt(U32.to_nat(n), _));
          place_lt(t, rows, Lt{n, b, p, m, k}, cut(t, rows, Lt{n, b, p, m, k}, ok, in), ft))}
 
-def row_one(-l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, +t: Lts, +k: LtsOk(t, rows), up: Sub<t, l>, ft: Bo.True(N.fits(32n, Len(t))), sm: Bo.True(Nat.is_lt(U32.to_nat(Place(e)), Len(l))), o: One<e, t, rows>) -> Row.Is<l, rows, e>:
+def row_one(-l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, +t: Lts, +k: LtsOk(t, rows), up: Sub<t, l>, ft: Bo.True(N.fits(Nu.n32(), Len(t))), sm: Bo.True(Nat.is_lt(U32.to_nat(Place(e)), Len(l))), o: One<e, t, rows>) -> Row.Is<l, rows, e>:
   match o:
     case One{at, +nx, ei}:
       Row.Is{at, nx_sub(t, l, Next(e), up, nx), low_of(t, rows, k, Next(e), Place(e), nx, ei, ft), sm}
 
-def row_cut(+l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, c: Cut<e, l, rows>, +fl: Bo.True(N.fits(32n, Len(l)))) -> Row.Is<l, rows, e>:
+def row_cut(+l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, c: Cut<e, l, rows>, +fl: Bo.True(N.fits(Nu.n32(), Len(l)))) -> Row.Is<l, rows, e>:
   match c:
     case Cut{+t, +k, +lt, +up}:
-      row_one(l, rows, e, t, rest_of(e, t, rows, LtsOk(t, rows), k), up, N.fits.le(32n, Len(t), Len(l), K.lt.weak(Len(t), Len(l), lt), fl),
+      row_one(l, rows, e, t, rest_of(e, t, rows, LtsOk(t, rows), k), up, N.fits.le(Nu.n32(), Len(t), Len(l), K.lt.weak(Len(t), Len(l), lt), fl),
         place_lt(l, rows, e, Cut{t, k, lt, up}, fl), one_of(e, t, rows, LtsOk(t, rows), k))
 
-def row_is(+l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, ok: LtsOk(l, rows), p: In<l, e>, fl: Bo.True(N.fits(32n, Len(l)))) -> Row.Is<l, rows, e>:
+def row_is(+l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, ok: LtsOk(l, rows), p: In<l, e>, fl: Bo.True(N.fits(Nu.n32(), Len(l)))) -> Row.Is<l, rows, e>:
   row_cut(l, rows, e, cut(l, rows, e, ok, p), fl)
 
 # A chain
@@ -325,14 +326,14 @@ def row_eq(-l: Lts, -rows: Lf.Leaf<R.Letter>, -e: Lt, r: Row.Is<l, rows, e>) -> 
       at
 
 # two letters at one place have the same parts
-def same_row(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(32n, Len(l))), -i: U32, -b: U32, -p: U32, -n: U32, -k: Mg.Name, -b2: U32, -p2: U32, -n2: U32, -k2: Mg.Name,
+def same_row(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(Nu.n32(), Len(l))), -i: U32, -b: U32, -p: U32, -n: U32, -k: Mg.Name, -b2: U32, -p2: U32, -n2: U32, -k2: Mg.Name,
   x: In<l, Lt{i, b, p, n, k}>, y: In<l, Lt{i, b2, p2, n2, k2}>) -> {R.Letter{b, p, n} == R.Letter{b2, p2, n2} : R.Letter}:
   Equal.trans(R.Letter, R.Letter{b, p, n}, P.At(R.Letter, rows, i), R.Letter{b2, p2, n2},
     Equal.sym(R.Letter, P.At(R.Letter, rows, i), R.Letter{b, p, n}, row_eq(l, rows, Lt{i, b, p, n, k}, row_is(l, rows, Lt{i, b, p, n, k}, ok, x, fl))),
     row_eq(l, rows, Lt{i, b2, p2, n2, k2}, row_is(l, rows, Lt{i, b2, p2, n2, k2}, ok, y, fl)))
 
 # the chain of the place 0 has no letter with a byte
-def reach_zero(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(32n, Len(l))), +z: {P.At(R.Letter, rows, 0) == R.Letter{0, 0, 0} : R.Letter}, -i: U32, -b: U32, -p: U32, +nb: Bo.False(U32.is_zero(b)), r: Reach<l, i, b, p>, +ei: {i == 0 : U32}) -> Empty:
+def reach_zero(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(Nu.n32(), Len(l))), +z: {P.At(R.Letter, rows, 0) == R.Letter{0, 0, 0} : R.Letter}, -i: U32, -b: U32, -p: U32, +nb: Bo.False(U32.is_zero(b)), r: Reach<l, i, b, p>, +ei: {i == 0 : U32}) -> Empty:
   match r:
     case Reach.here{n, k, in}:
       K.ff(Empty, Equal.trans(Bool, False{}, U32.is_zero(b), True{}, Equal.sym(Bool, U32.is_zero(b), False{}, nb),
@@ -362,7 +363,7 @@ def xor_word(n: Nat, w: Word(n)) -> {Word.xor(n, w, w) == Word.zero(n) : Word(n)
 def xor_self(x: U32) -> {U32.xor(x, x) == 0 : U32}:
   match x:
     case U32{+w}:
-      Equal.cong(Word(32n), U32, z => U32{z}, Word.xor(32n, w, w), Word.zero(32n), xor_word(32n, w))
+      Equal.cong(Word(Nu.n32()), U32, z => U32{z}, Word.xor(Nu.n32(), w, w), Word.zero(Nu.n32()), xor_word(Nu.n32(), w))
 
 def miss_same(+b: U32, +p: U32) -> Bo.True(Miss(b, p, b, p)):
   %Equal.sym(U32, U32.xor(b, b), 0, xor_self(b)) : Bo.True(U32.is_zero(U32.or(_, U32.xor(p, p))))
@@ -377,7 +378,7 @@ def miss_p(+b: U32, +p: U32, +b2: U32, +p2: U32, h: Bo.True(Miss(b, p, b2, p2)))
   Ch.xor_zero(p, p2, K.p2.snd(Bo.True(B.Fits(0n, U32.xor(b, b2))), Bo.True(B.Fits(0n, U32.xor(p, p2))), Ch.or_zero(U32.xor(b, b2), U32.xor(p, p2), Ch.zero_fits(U32.or(U32.xor(b, b2), U32.xor(p, p2)), h))))
 
 # the letter i is not the one, so the chain goes on from n2
-def reach_next(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(32n, Len(l))), -i: U32, +b: U32, +p: U32, -b2: U32, -p2: U32, -n2: U32, -k2: Mg.Name,
+def reach_next(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(Nu.n32(), Len(l))), -i: U32, +b: U32, +p: U32, -b2: U32, -p2: U32, -n2: U32, -k2: Mg.Name,
   in: In<l, Lt{i, b2, p2, n2, k2}>, ms: Bo.False(Miss(b, p, b2, p2)), f: Reach<l, n2, b, p> -> Empty, r: Reach<l, i, b, p>) -> Empty:
   match r:
     case Reach.here{n, k, in2}:
@@ -387,7 +388,7 @@ def reach_next(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.T
     case Reach.more{b3, p3, n, k, in2, r}:
       f((%Equal.cong(R.Letter, U32, x => Row.n(x), R.Letter{b3, p3, n}, R.Letter{b2, p2, n2}, same_row(l, rows, ok, fl, i, b3, p3, n, k, b2, p2, n2, k2, in2, in)) : Reach<l, _, b, p>; r))
 
-def sought_next(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(32n, Len(l))), -i: U32, +b: U32, +p: U32, -b2: U32, -p2: U32, -n2: U32, -k2: Mg.Name,
+def sought_next(+l: Lts, -rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(Nu.n32(), Len(l))), -i: U32, +b: U32, +p: U32, -b2: U32, -p2: U32, -n2: U32, -k2: Mg.Name,
   in: In<l, Lt{i, b2, p2, n2, k2}>, ms: Bo.False(Miss(b, p, b2, p2)), -x: R.Seek, s: Sought<l, rows, x, n2, b, p>) -> Sought<l, rows, x, i, b, p>:
   match s:
     case Sought.no{j, q, e, z, f}:
@@ -425,7 +426,7 @@ def pos(+i: U32, nz: Bo.False(U32.is_zero(i))) -> Bo.True(Nat.is_lt(0n, U32.to_n
   pos_not(U32.to_nat(i), (%Na.eq.to(i, 0) : Bo.False(_); nz))
 
 # after the letter i, with the parts b2, p2 and n2
-def step_if(z: Bool, +q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(32n, Len(l))), +i: U32, +b: U32, +p: U32, +b2: U32, +p2: U32, +n2: U32, -k2: Mg.Name,
+def step_if(z: Bool, +q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(Nu.n32(), Len(l))), +i: U32, +b: U32, +p: U32, +b2: U32, +p2: U32, +n2: U32, -k2: Mg.Name,
   in: In<l, Lt{i, b2, p2, n2, k2}>, nx: Nx<l, n2>, lo: Low<n2, i>, +h: Bo.True(Nat.is_lt(U32.to_nat(i), 1n+q)), +nz: Bo.False(U32.is_zero(i)),
   +ms: {Miss(b, p, b2, p2) == z : Bool}, f: Go(l, rows, b, p, q)) ->
   Sought<l, rows, R.Seek.go(q, R.Seek{Ar.arr(R.Letter, rows), Bool.pick(U32, z, i, n2), Bool.or(z, U32.is_zero(n2))}, b, p), i, b, p>:
@@ -441,7 +442,7 @@ def step_if(z: Bool, +q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, r
       sought_next(l, rows, ok, fl, i, b, p, b2, p2, n2, k2, in, ms, R.Seek.go(q, R.Seek{Ar.arr(R.Letter, rows), n2, U32.is_zero(n2)}, b, p),
         f(n2, nx, low_lt(n2, i, q, lo, h, pos(i, nz))))
 
-def step_row(+q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(32n, Len(l))), +i: U32, +b: U32, +p: U32, +b2: U32, +p2: U32, +n2: U32, -k2: Mg.Name,
+def step_row(+q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(Nu.n32(), Len(l))), +i: U32, +b: U32, +p: U32, +b2: U32, +p2: U32, +n2: U32, -k2: Mg.Name,
   in: In<l, Lt{i, b2, p2, n2, k2}>, r: Row.Is<l, rows, Lt{i, b2, p2, n2, k2}>, h: Bo.True(Nat.is_lt(U32.to_nat(i), 1n+q)), nz: Bo.False(U32.is_zero(i)), f: Go(l, rows, b, p, q)) ->
   Sought<l, rows, R.Seek.go(q, R.Seek.at(Array.get(R.Letter, Ar.arr(R.Letter, rows), i), i, b, p), b, p), i, b, p>:
   match r:
@@ -454,7 +455,7 @@ def step_row(+q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +f
 def nx_in(-G: Type, -n: U32, e: Bo.True(U32.is_zero(n)), nz: Bo.False(U32.is_zero(n))) -> G:
   K.ff(G, Equal.trans(Bool, False{}, U32.is_zero(n), True{}, Equal.sym(Bool, U32.is_zero(n), False{}, nz), e))
 
-def seek_if(z: Bool, +q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(32n, Len(l))), +z0: {P.At(R.Letter, rows, 0) == R.Letter{0, 0, 0} : R.Letter}, +b: U32, +p: U32, +nb: Bo.False(U32.is_zero(b)),
+def seek_if(z: Bool, +q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(Nu.n32(), Len(l))), +z0: {P.At(R.Letter, rows, 0) == R.Letter{0, 0, 0} : R.Letter}, +b: U32, +p: U32, +nb: Bo.False(U32.is_zero(b)),
   +i: U32, nx: Nx<l, i>, +ez: {U32.is_zero(i) == z : Bool}, h: Bo.True(Nat.is_lt(U32.to_nat(i), 1n+q)), f: Go(l, rows, b, p, q)) -> Sought<l, rows, R.Seek.go(1n+q, R.Seek{Ar.arr(R.Letter, rows), i, z}, b, p), i, b, p>:
   match z nx:
     case True{} _:
@@ -464,7 +465,7 @@ def seek_if(z: Bool, +q: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, r
     case False{} Nx.some{+b2, +p2, +n2, +k2, +in}:
       step_row(q, l, rows, ok, fl, i, b, p, b2, p2, n2, k2, in, row_is(l, rows, Lt{i, b2, p2, n2, k2}, ok, in, fl), h, ez, f)
 
-def seek(n: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(32n, Len(l))), +z0: {P.At(R.Letter, rows, 0) == R.Letter{0, 0, 0} : R.Letter}, +b: U32, +p: U32, +nb: Bo.False(U32.is_zero(b))) -> Go(l, rows, b, p, n):
+def seek(n: Nat, +l: Lts, +rows: Lf.Leaf<R.Letter>, +ok: LtsOk(l, rows), +fl: Bo.True(N.fits(Nu.n32(), Len(l))), +z0: {P.At(R.Letter, rows, 0) == R.Letter{0, 0, 0} : R.Letter}, +b: U32, +p: U32, +nb: Bo.False(U32.is_zero(b))) -> Go(l, rows, b, p, n):
   match n:
     case 0n:
       +i => nx => h => K.lt.zero(Sought<l, rows, R.Seek.go(0n, R.Seek{Ar.arr(R.Letter, rows), i, U32.is_zero(i)}, b, p), i, b, p>, U32.to_nat(i), h)

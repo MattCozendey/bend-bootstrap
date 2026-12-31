@@ -19,6 +19,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Small helpers
 # -------------
@@ -682,10 +683,10 @@ def funs.top.le(fs: List<&2, Nt.Fun>, +m1: Nat, +m2: Nat, hm: Le(m1, m2)) -> Le(
         bodies.top.con(Cd.Fun.body(f), Ls.Funs.bodies(rest, Nil{}), m1),
         funs.top.le(rest, Nat.max(Body.top(Cd.Fun.body(f)), m1), Nat.max(Fun.top(f), m2), As.max.two(Body.top(Cd.Fun.body(f)), m1, Fun.top(f), m2, fun.body.top(f), hm)))
 
-def rt.top.ast(+y: Rt.Layout) -> {Nat.is_le(Funs.top(Rt.Runtime.funs.of(y), 0n), 328n) == True{} : Bool}: {==}
+def rt.top.ast(+y: Rt.Layout) -> {Nat.is_le(Funs.top(Rt.Runtime.funs.of(y), 0n), Nu.n328()) == True{} : Bool}: {==}
 
-def rt.top.le(+y: Rt.Layout) -> {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), 0n), 328n) == True{} : Bool}:
-  K.le.trans(Lk.Bodies.top(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), 0n), Funs.top(Rt.Runtime.funs.of(y), 0n), 328n,
+def rt.top.le(+y: Rt.Layout) -> {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), 0n), Nu.n328()) == True{} : Bool}:
+  K.le.trans(Lk.Bodies.top(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), 0n), Funs.top(Rt.Runtime.funs.of(y), 0n), Nu.n328(),
     funs.top.le(Rt.Runtime.funs.of(y), 0n, 0n, {==}), rt.top.ast(y))
 
 # Part 2: Parametric Word32 predicate preservation (AllW32 -> AllIns -> AllBody)
@@ -1142,7 +1143,7 @@ def exp.ref.all(e: Nt.Exp, +ok: Bool, +t: Nat, -PF: Nt.Fn -> Data, -PL: List<&2,
     case Nt.Exp.loc{_} _: Unit{}
     case Nt.Exp.imm{+w} hw: wd.ref.all(w, PF, PL, hw)
     case Nt.Exp.reg{_} _: Unit{}
-    case Nt.Exp.load{+x, +i} _: load.ref.all(ok && Nat.is_lt(i, 1000n), x, i, t, PF, PL)
+    case Nt.Exp.load{+x, +i} _: load.ref.all(ok && Nat.is_lt(i, Nu.n1000()), x, i, t, PF, PL)
     case Nt.Exp.field{_, _, _} _: Unit{}
     case Nt.Exp.byte{_, _} _: Unit{}
     case Nt.Exp.op{_, _, _} _: Unit{}
@@ -1421,7 +1422,7 @@ def fun.body.all(f: Nt.Fun, -PF: Nt.Fn -> Data, -PL: List<&2, Word(8n)> -> Data,
 
 def RtFnAt(lim: Nat, f: Nt.Fn) -> Bool:
   match f:
-    case Nt.Fn.rt{+u}: Bool.or(Nat.is_lt(u, lim), Bool.or(Nat.is_eq(u, 4000n), Nat.is_eq(u, 4001n)))
+    case Nt.Fn.rt{+u}: Bool.or(Nat.is_lt(u, lim), Bool.or(Nat.is_eq(u, Nu.n4000()), Nat.is_eq(u, Nu.n4001())))
     case _: False{}
 
 def W32RtOkAt(lim: Nat, w: Cd.Word32) -> Bool:
@@ -1519,7 +1520,7 @@ def cell.unit(t: Nt.Cell) -> AllCell(t, (_ => Unit)):
     case Nt.Cell.frame{}: Unit{}
 
 def test.unit(o: Nt.Test) -> AllTest(o, (_ => Unit)):
-  Vw.test.at.f(27n, Data, o, t => AllTest(t, _ => Unit), _ => Unit, _ => R => R,
+  Vw.test.at.f(Nu.n27(), Data, o, t => AllTest(t, _ => Unit), _ => Unit, _ => R => R,
     _ => Unit{}, {==}, Unit{})
 
 def wd.rt_ok.to_all(+lim: Nat, w: Nt.Wd, h: {WdRtOk(lim, w) == True{} : Bool}) -> AllWd(w, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit)):
@@ -1627,5 +1628,5 @@ def funs.rt_ok.from(+lim: Nat, fs: List<&2, Nt.Fun>, +h: {FunsAstRtOk(lim, fs) =
         fun.body.rt_ok(lim, f, K.and.l(FunRtOk(lim, f), FunsAstRtOk(lim, rest), h)),
         funs.rt_ok.from(lim, rest, K.and.r(FunRtOk(lim, f), FunsAstRtOk(lim, rest), h)))
 
-def rt.ok.status.ast(+y: Rt.Layout) -> {FunsAstRtOk(128n, Rt.Runtime.funs.of(y)) == True{} : Bool}: {==}
-def rt.ok.status(+y: Rt.Layout) -> {FunsRtOkAt(128n, Rt.Runtime.funs.of(y)) == True{} : Bool}: funs.rt_ok.from(128n, Rt.Runtime.funs.of(y), rt.ok.status.ast(y))
+def rt.ok.status.ast(+y: Rt.Layout) -> {FunsAstRtOk(Nu.n128(), Rt.Runtime.funs.of(y)) == True{} : Bool}: {==}
+def rt.ok.status(+y: Rt.Layout) -> {FunsRtOkAt(Nu.n128(), Rt.Runtime.funs.of(y)) == True{} : Bool}: funs.rt_ok.from(Nu.n128(), Rt.Runtime.funs.of(y), rt.ok.status.ast(y))

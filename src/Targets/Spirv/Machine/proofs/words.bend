@@ -14,6 +14,7 @@ import ../../../../Shared/num/int.bend as I
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ./operand.bend as O
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Words of 32 bits in the machine's operations
 # ============================================
@@ -22,16 +23,16 @@ import ./operand.bend as O
 # ---------------------------------------
 
 def low.zeros(a: Bool, b: Bool, c: Bool, d: Bool, e: Bool) ->
-  {Nat.is_lt(U32.to_nat(U32{WCon{a, WCon{b, WCon{c, WCon{d, WCon{e, Word.zero(27n)}}}}}}), 32n) == True{} : Bool}:
+  {Nat.is_lt(U32.to_nat(U32{WCon{a, WCon{b, WCon{c, WCon{d, WCon{e, Word.zero(Nu.n27())}}}}}}), Nu.n32()) == True{} : Bool}:
   +low : Word(5n) = WCon{a, WCon{b, WCon{c, WCon{d, WCon{e, WNil{}}}}}}
-  %Equal.sym(Nat, N.to(32n, Sd.Word.pad(5n, 27n, low)), N.to(5n, low), N.to.pad(5n, 27n, low)) : {Nat.is_lt(_, 32n) == True{} : Bool}
+  %Equal.sym(Nat, N.to(Nu.n32(), Sd.Word.pad(5n, Nu.n27(), low)), N.to(5n, low), N.to.pad(5n, Nu.n27(), low)) : {Nat.is_lt(_, Nu.n32()) == True{} : Bool}
   Am.to.lt(5n, low)
 
-def few(y: U32) -> {Nat.is_lt(U32.to_nat(U32.and(y, 31)), 32n) == True{} : Bool}:
+def few(y: U32) -> {Nat.is_lt(U32.to_nat(U32.and(y, 31)), Nu.n32()) == True{} : Bool}:
   match y:
     case U32{WCon{+a, WCon{+b, WCon{+c, WCon{+d, WCon{+e, +t}}}}}}:
-      %Equal.sym(Word(27n), Word.and(27n, t, Word.zero(27n)), Word.zero(27n), Wd.and.zero(27n, t)) :
-        {Nat.is_lt(U32.to_nat(U32{WCon{Bool.and(a, True{}), WCon{Bool.and(b, True{}), WCon{Bool.and(c, True{}), WCon{Bool.and(d, True{}), WCon{Bool.and(e, True{}), _}}}}}}), 32n) == True{} : Bool}
+      %Equal.sym(Word(Nu.n27()), Word.and(Nu.n27(), t, Word.zero(Nu.n27())), Word.zero(Nu.n27()), Wd.and.zero(Nu.n27(), t)) :
+        {Nat.is_lt(U32.to_nat(U32{WCon{Bool.and(a, True{}), WCon{Bool.and(b, True{}), WCon{Bool.and(c, True{}), WCon{Bool.and(d, True{}), WCon{Bool.and(e, True{}), _}}}}}}), Nu.n32()) == True{} : Bool}
       low.zeros(Bool.and(a, True{}), Bool.and(b, True{}), Bool.and(c, True{}), Bool.and(d, True{}), Bool.and(e, True{}))
 
 # the shifts by the last 5 bits of y
@@ -39,11 +40,11 @@ def Bits(y: U32) -> Nat:
   U32.to_nat(U32.and(y, 31))
 
 def shl(+x: U32, +y: U32) -> {Me.Bin.eval(Sh.Bin.shl{}, x, U32.and(y, 31)) == Some{O.Left(x, Bits(y))} : Maybe<&2, U32>}:
-  %Equal.sym(Bool, Nat.is_lt(U32.to_nat(U32.and(y, 31)), 32n), True{}, few(y)) : {Me.Of(Vl.Int.shift.if(32n, _, Sx.Opc.ShiftLeftLogical{}, Me.Word.of(x), U32.to_nat(U32.and(y, 31)))) == Some{O.Left(x, Bits(y))} : Maybe<&2, U32>}
+  %Equal.sym(Bool, Nat.is_lt(U32.to_nat(U32.and(y, 31)), Nu.n32()), True{}, few(y)) : {Me.Of(Vl.Int.shift.if(Nu.n32(), _, Sx.Opc.ShiftLeftLogical{}, Me.Word.of(x), U32.to_nat(U32.and(y, 31)))) == Some{O.Left(x, Bits(y))} : Maybe<&2, U32>}
   {==}
 
 def shr(+x: U32, +y: U32) -> {Me.Bin.eval(Sh.Bin.shr{}, x, U32.and(y, 31)) == Some{O.Right(x, Bits(y))} : Maybe<&2, U32>}:
-  %Equal.sym(Bool, Nat.is_lt(U32.to_nat(U32.and(y, 31)), 32n), True{}, few(y)) : {Me.Of(Vl.Int.shift.if(32n, _, Sx.Opc.ShiftRightLogical{}, Me.Word.of(x), U32.to_nat(U32.and(y, 31)))) == Some{O.Right(x, Bits(y))} : Maybe<&2, U32>}
+  %Equal.sym(Bool, Nat.is_lt(U32.to_nat(U32.and(y, 31)), Nu.n32()), True{}, few(y)) : {Me.Of(Vl.Int.shift.if(Nu.n32(), _, Sx.Opc.ShiftRightLogical{}, Me.Word.of(x), U32.to_nat(U32.and(y, 31)))) == Some{O.Right(x, Bits(y))} : Maybe<&2, U32>}
   {==}
 
 # Division
@@ -59,30 +60,30 @@ def one.if(b: Bool, +y: U32, h: {U32.is_ne(y, 0) == b : Bool}) -> {U32.is_ne(Boo
     case False{}:
       {==}
 
-def fst(r: Word(32n) & Word(32n)) -> {U32{Pair.fst(Word(32n), Word(32n), r)} == U32.div.fin(Dv.As(32n, r)) : U32}:
+def fst(r: Word(Nu.n32()) & Word(Nu.n32())) -> {U32{Pair.fst(Word(Nu.n32()), Word(Nu.n32()), r)} == U32.div.fin(Dv.As(Nu.n32(), r)) : U32}:
   (q, w) = r
   {==}
 
-def snd(r: Word(32n) & Word(32n)) -> {U32{Pair.snd(Word(32n), Word(32n), r)} == U32.mod.fin(Dv.As(32n, r)) : U32}:
+def snd(r: Word(Nu.n32()) & Word(Nu.n32())) -> {U32{Pair.snd(Word(Nu.n32()), Word(Nu.n32()), r)} == U32.mod.fin(Dv.As(Nu.n32(), r)) : U32}:
   (q, w) = r
   {==}
 
-def quot.of(+a: Word(32n), +b: Word(32n), +h: {U32.is_zero(U32{b}) == False{} : Bool}) -> {Me.Of(I.Int.div_u(32n, a, b)) == Some{U32.div(U32{a}, U32{b})} : Maybe<&2, U32>}:
-  %Equal.sym(Bool, U32.is_zero(U32{b}), False{}, h) : {Me.Of(I.Int.div_u.if(32n, _, a, b)) == Some{U32.div.if(a, U32{b}, _)} : Maybe<&2, U32>}
-  %Equal.sym(Word(32n) & U32, U32.divmod.go(32n, a, U32{b}), Dv.As(32n, Sd.Word.divmod(32n, 32n, a, b)), Dv.same(32n, a, b)) :
-    {Some{U32{Pair.fst(Word(32n), Word(32n), Sd.Word.divmod(32n, 32n, a, b))}} == Some{U32.div.fin(_)} : Maybe<&2, U32>}
-  Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32{Pair.fst(Word(32n), Word(32n), Sd.Word.divmod(32n, 32n, a, b))}, U32.div.fin(Dv.As(32n, Sd.Word.divmod(32n, 32n, a, b))), fst(Sd.Word.divmod(32n, 32n, a, b)))
+def quot.of(+a: Word(Nu.n32()), +b: Word(Nu.n32()), +h: {U32.is_zero(U32{b}) == False{} : Bool}) -> {Me.Of(I.Int.div_u(Nu.n32(), a, b)) == Some{U32.div(U32{a}, U32{b})} : Maybe<&2, U32>}:
+  %Equal.sym(Bool, U32.is_zero(U32{b}), False{}, h) : {Me.Of(I.Int.div_u.if(Nu.n32(), _, a, b)) == Some{U32.div.if(a, U32{b}, _)} : Maybe<&2, U32>}
+  %Equal.sym(Word(Nu.n32()) & U32, U32.divmod.go(Nu.n32(), a, U32{b}), Dv.As(Nu.n32(), Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b)), Dv.same(Nu.n32(), a, b)) :
+    {Some{U32{Pair.fst(Word(Nu.n32()), Word(Nu.n32()), Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b))}} == Some{U32.div.fin(_)} : Maybe<&2, U32>}
+  Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32{Pair.fst(Word(Nu.n32()), Word(Nu.n32()), Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b))}, U32.div.fin(Dv.As(Nu.n32(), Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b))), fst(Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b)))
 
 def quot(x: U32, y: U32, h: {U32.is_zero(y) == False{} : Bool}) -> {Me.Bin.eval(Sh.Bin.div{}, x, y) == Some{U32.div(x, y)} : Maybe<&2, U32>}:
   match x y:
     case U32{+a} U32{+b}:
       quot.of(a, b, h)
 
-def rest.of(+a: Word(32n), +b: Word(32n), +h: {U32.is_zero(U32{b}) == False{} : Bool}) -> {Me.Of(I.Int.rem_u(32n, a, b)) == Some{U32.mod(U32{a}, U32{b})} : Maybe<&2, U32>}:
-  %Equal.sym(Bool, U32.is_zero(U32{b}), False{}, h) : {Me.Of(I.Int.rem_u.if(32n, _, a, b)) == Some{U32.mod.if(a, U32{b}, _)} : Maybe<&2, U32>}
-  %Equal.sym(Word(32n) & U32, U32.divmod.go(32n, a, U32{b}), Dv.As(32n, Sd.Word.divmod(32n, 32n, a, b)), Dv.same(32n, a, b)) :
-    {Some{U32{Pair.snd(Word(32n), Word(32n), Sd.Word.divmod(32n, 32n, a, b))}} == Some{U32.mod.fin(_)} : Maybe<&2, U32>}
-  Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32{Pair.snd(Word(32n), Word(32n), Sd.Word.divmod(32n, 32n, a, b))}, U32.mod.fin(Dv.As(32n, Sd.Word.divmod(32n, 32n, a, b))), snd(Sd.Word.divmod(32n, 32n, a, b)))
+def rest.of(+a: Word(Nu.n32()), +b: Word(Nu.n32()), +h: {U32.is_zero(U32{b}) == False{} : Bool}) -> {Me.Of(I.Int.rem_u(Nu.n32(), a, b)) == Some{U32.mod(U32{a}, U32{b})} : Maybe<&2, U32>}:
+  %Equal.sym(Bool, U32.is_zero(U32{b}), False{}, h) : {Me.Of(I.Int.rem_u.if(Nu.n32(), _, a, b)) == Some{U32.mod.if(a, U32{b}, _)} : Maybe<&2, U32>}
+  %Equal.sym(Word(Nu.n32()) & U32, U32.divmod.go(Nu.n32(), a, U32{b}), Dv.As(Nu.n32(), Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b)), Dv.same(Nu.n32(), a, b)) :
+    {Some{U32{Pair.snd(Word(Nu.n32()), Word(Nu.n32()), Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b))}} == Some{U32.mod.fin(_)} : Maybe<&2, U32>}
+  Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32{Pair.snd(Word(Nu.n32()), Word(Nu.n32()), Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b))}, U32.mod.fin(Dv.As(Nu.n32(), Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b))), snd(Sd.Word.divmod(Nu.n32(), Nu.n32(), a, b)))
 
 def rest(x: U32, y: U32, h: {U32.is_zero(y) == False{} : Bool}) -> {Me.Bin.eval(Sh.Bin.mod{}, x, y) == Some{U32.mod(x, y)} : Maybe<&2, U32>}:
   match x y:

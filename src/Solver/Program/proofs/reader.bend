@@ -18,6 +18,7 @@ import ../reader.bend as J
 import ./table.bend as T
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/nums.bend as Nms
 
 # ../reader.bend reads the compact bytes
 # ======================================
@@ -183,29 +184,29 @@ def Fits(d: Nat, n: Nat) -> Data:
 def Old(N: Nat, u: U32) -> Data:
   {Nat.is_lt(U32.to_nat(u), N) == True{} : Bool}
 
-def pow_fits(+d: Nat, +ed: {23n == d : Nat}) -> {N.fits(32n, P.Pow(d)) == True{} : Bool}:
-  Tn.pow_fits(d, (%ed : {Nat.is_le(_, 24n) == True{} : Bool}; {==} : {Nat.is_le(d, 24n) == True{} : Bool}))
+def pow_fits(+d: Nat, +ed: {Nms.n23() == d : Nat}) -> {N.fits(Nms.n32(), P.Pow(d)) == True{} : Bool}:
+  Tn.pow_fits(d, (%ed : {Nat.is_le(_, Nms.n24()) == True{} : Bool}; {==} : {Nat.is_le(d, Nms.n24()) == True{} : Bool}))
 
-def room_u(+d: Nat, +ed: {23n == d : Nat}) -> {Cp.Unpack.ROOM() == U.U(P.Pow(d)) : U32}:
+def room_u(+d: Nat, +ed: {Nms.n23() == d : Nat}) -> {Cp.Unpack.ROOM() == U.U(P.Pow(d)) : U32}:
   +shifted = {(%ed : {Cp.Unpack.ROOM() == U32.shln(U.U(1n), _) : U32}; {==}) : {Cp.Unpack.ROOM() == U32.shln(U.U(1n), d) : U32}}
   %Equal.sym(Nat, P.Pow(d), Q.times2(d, 1n), Tn.pow_times(d)) : {Cp.Unpack.ROOM() == U.U(_) : U32}
   Equal.trans(U32, Cp.Unpack.ROOM(), U32.shln(U.U(1n), d), U.U(Q.times2(d, 1n)), shifted, Q.u32.shl(d, 1n))
 
-def room(+d: Nat, +ed: {23n == d : Nat}) -> {U32.to_nat(Cp.Unpack.ROOM()) == P.Pow(d) : Nat}:
+def room(+d: Nat, +ed: {Nms.n23() == d : Nat}) -> {U32.to_nat(Cp.Unpack.ROOM()) == P.Pow(d) : Nat}:
   Equal.trans(Nat, U32.to_nat(Cp.Unpack.ROOM()), U32.to_nat(U.U(P.Pow(d))), P.Pow(d),
     Equal.cong(U32, Nat, u => U32.to_nat(u), Cp.Unpack.ROOM(), U.U(P.Pow(d)), room_u(d, ed)), U321.to.from(P.Pow(d), pow_fits(d, ed)))
 
-def fits(+d: Nat, +ed: {23n == d : Nat}, +n: Nat, h: {Nat.is_le(n, P.Pow(d)) == True{} : Bool}) -> {N.fits(32n, n) == True{} : Bool}:
-  N.fits.le(32n, n, P.Pow(d), h, pow_fits(d, ed))
+def fits(+d: Nat, +ed: {Nms.n23() == d : Nat}, +n: Nat, h: {Nat.is_le(n, P.Pow(d)) == True{} : Bool}) -> {N.fits(Nms.n32(), n) == True{} : Bool}:
+  N.fits.le(Nms.n32(), n, P.Pow(d), h, pow_fits(d, ed))
 
 # the U32 of a small n counts to n
-def nat_is(+d: Nat, +ed: {23n == d : Nat}, +n: Nat, h: Fits(d, n)) -> {U32.to_nat(U.U(n)) == n : Nat}:
+def nat_is(+d: Nat, +ed: {Nms.n23() == d : Nat}, +n: Nat, h: Fits(d, n)) -> {U32.to_nat(U.U(n)) == n : Nat}:
   U321.to.from(n, fits(d, ed, n, K.lt.weak(n, P.Pow(d), h)))
 
 def Put(N: Nat, x: Bk.Item, t: J.Table()) -> J.Table():
   J.Table.put(U.U(N), x, t)
 
-def apart_if(+d: Nat, +ed: {23n == d : Nat}, b: Bool, +N: Nat, +j: U32, h: Fits(d, N), +o: Old(N, j), +e: {U32.is_eq(j, U.U(N)) == b : Bool}) -> {b == False{} : Bool}:
+def apart_if(+d: Nat, +ed: {Nms.n23() == d : Nat}, b: Bool, +N: Nat, +j: U32, h: Fits(d, N), +o: Old(N, j), +e: {U32.is_eq(j, U.U(N)) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
       {==}
@@ -219,7 +220,7 @@ def apart_if(+d: Nat, +ed: {23n == d : Nat}, b: Bool, +N: Nat, +j: U32, h: Fits(
           K.eq.refl(N)))
 
 # an old number keeps its item
-def keep(+d: Nat, +ed: {23n == d : Nat}, +N: Nat, +j: U32, +x: Bk.Item, +t: J.Table(), h: Fits(d, N), o: Old(N, j)) -> {J.Table.get(j, Put(N, x, t)) == J.Table.get(j, t) : Bk.Item}:
+def keep(+d: Nat, +ed: {Nms.n23() == d : Nat}, +N: Nat, +j: U32, +x: Bk.Item, +t: J.Table(), h: Fits(d, N), o: Old(N, j)) -> {J.Table.get(j, Put(N, x, t)) == J.Table.get(j, t) : Bk.Item}:
   T.get_other(U.U(N), j, x, t, apart_if(d, ed, U32.is_eq(j, U.U(N)), N, j, h, o, {==}))
 
 # Parts
@@ -236,7 +237,7 @@ def Parts(t: J.Table(), ps: Opens()) -> Data:
     case Con{p, rest}:
       Sigma<&2, &2, {Run(p, Cp.Unpack.empty()) == On([J.Table.get(U.U(Len(rest)), t)]) : Cp.Run}, _ => Parts(t, rest)>
 
-def parts_keep(+d: Nat, +ed: {23n == d : Nat}, ps: Opens(), +N: Nat, +x: Bk.Item, +t: J.Table(), h: Parts(t, ps), le: {Nat.is_le(Len(ps), N) == True{} : Bool}, +fn: Fits(d, N)) -> Parts(Put(N, x, t), ps):
+def parts_keep(+d: Nat, +ed: {Nms.n23() == d : Nat}, ps: Opens(), +N: Nat, +x: Bk.Item, +t: J.Table(), h: Parts(t, ps), le: {Nat.is_le(Len(ps), N) == True{} : Bool}, +fn: Fits(d, N)) -> Parts(Put(N, x, t), ps):
   match ps h:
     case Nil{} _:
       Unit{}
@@ -248,7 +249,7 @@ def parts_keep(+d: Nat, +ed: {23n == d : Nat}, ps: Opens(), +N: Nat, +x: Bk.Item
         parts_keep(d, ed, rest, N, x, t, h2, K.lt.weak(Len(rest), N, lt), fn)}
 
 # the part that ends now
-def parts_add(+d: Nat, +ed: {23n == d : Nat}, +ps: Opens(), +p: Bytes(), +x: Bk.Item, +t: J.Table(), h: Parts(t, ps), fn: Fits(d, Len(ps)), e: {Run(p, Cp.Unpack.empty()) == On([x]) : Cp.Run}) ->
+def parts_add(+d: Nat, +ed: {Nms.n23() == d : Nat}, +ps: Opens(), +p: Bytes(), +x: Bk.Item, +t: J.Table(), h: Parts(t, ps), fn: Fits(d, Len(ps)), e: {Run(p, Cp.Unpack.empty()) == On([x]) : Cp.Run}) ->
   Parts(Put(Len(ps), x, t), Con{p, ps}):
   Tuple{(%Equal.sym(Bk.Item, J.Table.get(U.U(Len(ps)), Put(Len(ps), x, t)), x, T.get_same(U.U(Len(ps)), x, t)) : {Run(p, Cp.Unpack.empty()) == On([_]) : Cp.Run}; e), parts_keep(d, ed, ps, Len(ps), x, t, h, K.le.refl(Len(ps)), fn)}
 
@@ -444,7 +445,7 @@ def doomed_end(z: Maybe<&2, Cp.Unpack>, h: Doomed(z)) -> {Cp.Unpack.book(Cp.Unpa
 
 # the rest of Live, with the same mode
 def Kept(t: J.Table(), n: U32, st: Items(), outer: List<&2, Items()>, out: Bytes(), parts: Opens(), opens: Opens()) -> Data:
-  Sigma<&2, &2, {n == U.U(Len(parts)) : U32}, _ => Sigma<&2, &2, Nat, d => Sigma<&2, &2, {23n == d : Nat}, _ => Sigma<&2, &2, {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, _ =>
+  Sigma<&2, &2, {n == U.U(Len(parts)) : U32}, _ => Sigma<&2, &2, Nat, d => Sigma<&2, &2, {Nms.n23() == d : Nat}, _ => Sigma<&2, &2, {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, _ =>
     Sigma<&2, &2, Parts(t, parts), _ => Frames(st, outer, opens, out)>>>>>
 
 def Live(t: J.Table(), n: U32, st: Items(), outer: List<&2, Items()>, m: Cp.Mode, out: Bytes(), parts: Opens(), opens: Opens(), m2: Cp.Mode) -> Data:
@@ -496,7 +497,7 @@ def token_means(res: Maybe<List<&2, Bk.Item>>, +tag: Word(8n), +x: Word(8n), +t:
       frames_stuck(outer, opens, st, out, [tag, x], fr, Equal.cong(Maybe<List<&2, Bk.Item>>, Cp.Run, r => Cp.Run{r, None{}}, Bk.Book.read.step(Some{st}, tag, x), None{}, er))
 
 def ref_some(+j: Nat, +i: U32, +t: J.Table(), +n: U32, +st: Items(), +outer: List<&2, Items()>, +out: Bytes(), +parts: Opens(), +opens: Opens(),
-  ei: {U.U(j) == i : U32}, en: {n == U.U(Len(parts)) : U32}, +d: Nat, ed: {23n == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), fr: Frames(st, outer, opens, out), g: Got(parts, j, t, Nil{})) ->
+  ei: {U.U(j) == i : U32}, en: {n == U.U(Len(parts)) : U32}, +d: Nat, ed: {Nms.n23() == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), fr: Frames(st, outer, opens, out), g: Got(parts, j, t, Nil{})) ->
   Means(J.Reader{t, n, Con{J.Table.get(i, t), st}, outer, Cp.Mode.idle{}}, Cp.Unpack.copy(Cp.Unpack.part(j, parts), out, parts, opens)):
   match g:
     case Tuple{+p, Tuple{ep, er}}:
@@ -525,7 +526,7 @@ def ref_means(+i: U32, +t: J.Table(), +n: U32, +st: Items(), +outer: List<&2, It
       ref_got(Nat.is_lt(U32.to_nat(i), Len(parts)), U32.to_nat(i), i, t, n, st, outer, out, parts, opens, {==}, Tn.u_nat(i), Tuple{en, Tuple{d, Tuple{ed, Tuple{le, rest}}}})
 
 def room_means(c: Bool, +x: Bk.Item, +o: Bytes(), +f: Items(), +more: List<&2, Items()>, +rest: Opens(), +t: J.Table(), +n: U32, +out: Bytes(), +parts: Opens(),
-  ec: {U32.is_lt(U.U(Len(parts)), Cp.Unpack.ROOM()) == c : Bool}, +en: {n == U.U(Len(parts)) : U32}, +d: Nat, +ed: {23n == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), eo: {Run(o, Cp.Unpack.empty()) == On([x]) : Cp.Run}, fr: Frames(Con{x, f}, more, rest, out)) ->
+  ec: {U32.is_lt(U.U(Len(parts)), Cp.Unpack.ROOM()) == c : Bool}, +en: {n == U.U(Len(parts)) : U32}, +d: Nat, +ed: {Nms.n23() == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), eo: {Run(o, Cp.Unpack.empty()) == On([x]) : Cp.Run}, fr: Frames(Con{x, f}, more, rest, out)) ->
   Means(J.Reader.room(c, x, f, more, t, n), Cp.Unpack.ended(c, Cp.Unpack{out, Con{o, parts}, rest, Cp.Mode.idle{}})):
   match c:
     case True{}:
@@ -539,7 +540,7 @@ def room_means(c: Bool, +x: Bk.Item, +o: Bytes(), +f: Items(), +more: List<&2, I
       Unit{}
 
 def end_means(outer: List<&2, Items()>, opens: Opens(), st: Items(), +t: J.Table(), +n: U32, +out: Bytes(), +parts: Opens(),
-  +en: {n == U.U(Len(parts)) : U32}, +d: Nat, +ed: {23n == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), fr: Frames(st, outer, opens, out)) -> Means(J.Reader.end(outer, st, t, n), Cp.Unpack.end(opens, out, parts)):
+  +en: {n == U.U(Len(parts)) : U32}, +d: Nat, +ed: {Nms.n23() == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), fr: Frames(st, outer, opens, out)) -> Means(J.Reader.end(outer, st, t, n), Cp.Unpack.end(opens, out, parts)):
   match outer opens st fr:
     case Nil{} Nil{} _ _:
       Unit{}
@@ -665,7 +666,7 @@ def done_means(r: J.Reader, z: Maybe<&2, Cp.Unpack>, h: Means(r, z)) -> {J.Reade
       Empty.absurd({J.Reader.done(r) == Cp.Unpack.book(Cp.Unpack.text(None{})) : Maybe<List<&2, Bk.Def>>}, h)
 
 def start_means() -> Means(J.Reader.start(), Some{Cp.Unpack.start()}):
-  Tuple{{==}, Tuple{{==}, Tuple{23n, Tuple{{==}, Tuple{K.le.of_zero(P.Pow(23n)), Tuple{Unit{}, {==}}}}}}}
+  Tuple{{==}, Tuple{{==}, Tuple{Nms.n23(), Tuple{{==}, Tuple{K.le.of_zero(P.Pow(Nms.n23())), Tuple{Unit{}, {==}}}}}}}
 
 def go_app(xs: Bytes(), +ys: Bytes(), r: J.Reader) -> {J.Reader.go(List.append(&2, Word(8n), xs, ys), r) == J.Reader.go(ys, J.Reader.go(xs, r)) : J.Reader}:
   match xs:

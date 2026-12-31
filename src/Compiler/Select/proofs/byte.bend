@@ -33,6 +33,7 @@ import ./done_spec.bend as Ds
 import ./done_read.bend as Dr
 import ./ctor_open.bend as Co
 import ./byte_read.bend as Rd
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Heaps with a new memory
 # -----------------------
@@ -225,21 +226,21 @@ def out.bit(+p: Nat, +j: Nat, +acc: Word(j), +c: Bool, w: Maybe<&2, Word(p)>) ->
     case Some{_}:
       {==}
 
-def snoc.run(b: Bool, +j: Nat, +acc: Word(j), +fit: {Nat.is_le(1n+j, 32n) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.snoc{}, Nt.Wd.ctor{Bit.name(b)}, Nt.Wd.word{j, acc}) == Some{Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, b)}} : Maybe<&2, Nt.Wd>}:
+def snoc.run(b: Bool, +j: Nat, +acc: Word(j), +fit: {Nat.is_le(1n+j, Nu.n32()) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.snoc{}, Nt.Wd.ctor{Bit.name(b)}, Nt.Wd.word{j, acc}) == Some{Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, b)}} : Maybe<&2, Nt.Wd>}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Nat.is_le(1n+j, 32n), True{}, fit) : {Nt.Op.fit(_, Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, True{})}) == Some{Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, True{})}} : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Bool, Nat.is_le(1n+j, Nu.n32()), True{}, fit) : {Nt.Op.fit(_, Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, True{})}) == Some{Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, True{})}} : Maybe<&2, Nt.Wd>}
       {==}
     case False{}:
-      %Equal.sym(Bool, Nat.is_le(1n+j, 32n), True{}, fit) : {Nt.Op.fit(_, Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, False{})}) == Some{Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, False{})}} : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Bool, Nat.is_le(1n+j, Nu.n32()), True{}, fit) : {Nt.Op.fit(_, Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, False{})}) == Some{Nt.Wd.word{1n+j, Nt.Word.snoc(j, acc, False{})}} : Maybe<&2, Nt.Wd>}
       {==}
 
 # numbers: j bits are read, and 1 + p are left of 8
 def one.more(+p: Nat, +j: Nat, +le: Gc.Le(Nat.add(1n+p, j), 8n)) -> Gc.Le(Nat.add(p, 1n+j), 8n):
   L.lin([p, j], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.C{8n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], (le, Unit{}), {==})
 
-def bits.fit(+p: Nat, +j: Nat, +le: Gc.Le(Nat.add(1n+p, j), 8n)) -> {Nat.is_le(1n+j, 32n) == True{} : Bool}:
-  L.lin([p, j], L.P{L.C{1n}, L.V{1n}}, L.C{32n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], (le, Unit{}), {==})
+def bits.fit(+p: Nat, +j: Nat, +le: Gc.Le(Nat.add(1n+p, j), 8n)) -> {Nat.is_le(1n+j, Nu.n32()) == True{} : Bool}:
+  L.lin([p, j], L.P{L.C{1n}, L.V{1n}}, L.C{Nu.n32()}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], (le, Unit{}), {==})
 
 def left.fits(+p: Nat, +j: Nat, +le: Gc.Le(Nat.add(1n+p, j), 8n)) -> {Nt.Nat.fits(p) == True{} : Bool}:
   Ft.fits.le(p, 8, L.lin([p, j], L.V{0n}, L.C{8n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], (le, Unit{}), {==}))
@@ -556,7 +557,7 @@ def byte.ends(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: S
     case 1n+(+q):
       +out = Ds.Byte.word(Ds.Val.byte(v))
       +run = Ss.Helper.run(x, q, Rt.Rt.bits(), Args(w, 0n, WNil{}, 8n), c)
-      ends.eq(c, a, k, Ds.Byte.steps(x), 1n+q, out, Rf.Runs(x, 1n+q, Byte.code(), [w], c), run, byte.jump(x, q, c, w), ends.less(c, a, k, 11n+Ss.Helper.steps(x), Ds.Byte.steps(x), L.lin([Ss.Helper.steps(x)], L.P{L.C{11n}, L.V{0n}}, L.P{L.C{64n}, L.V{0n}}, Nil{}, Unit{}, {==}), 1n+q, out, run, ends.step(c, a, k, 10n+Ss.Helper.steps(x), q, out, run,
+      ends.eq(c, a, k, Ds.Byte.steps(x), 1n+q, out, Rf.Runs(x, 1n+q, Byte.code(), [w], c), run, byte.jump(x, q, c, w), ends.less(c, a, k, 11n+Ss.Helper.steps(x), Ds.Byte.steps(x), L.lin([Ss.Helper.steps(x)], L.P{L.C{11n}, L.V{0n}}, L.P{L.C{Nu.n64()}, L.V{0n}}, Nil{}, Unit{}, {==}), 1n+q, out, run, ends.step(c, a, k, 10n+Ss.Helper.steps(x), q, out, run,
         ends.word(c, a, k, 10n+Ss.Helper.steps(x), q, out, Out(8n, 0n, WNil{}, Ds.Val.byte(v)), run, out.byte(Ds.Val.byte(v)), bits.ends(8n, x, fine, a, k, c, live, spare, past, v, term, good, w, holds, 0n, WNil{}, {==}, q)))))
 
 # LAW: Rt.byte gives the byte that v is, or none

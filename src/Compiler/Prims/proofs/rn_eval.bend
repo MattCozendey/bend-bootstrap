@@ -15,6 +15,7 @@ import ../impl.bend as Pm
 import ./kit.bend as K
 import ./rn_name.bend as N
 import ./rn_term.bend as T
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Small parts
 # -----------
@@ -459,7 +460,7 @@ def step.tup.ren(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, lv: Bool, sa: Maybe<Bk.T
               {==}
 
 def cast.ren(+r: Pm.Ren, e: Bk.Term, +f: Bk.Term) -> {El.Eval.step.cast(Pm.Term.ren(r, e), Pm.Term.ren(r, f)) == T.Mt.ren(r, El.Eval.step.cast(e, f)) : Maybe<Bk.Term>}:
-  Vt.term.at.f(17n, P2(Maybe<Bk.Term>), e,
+  Vt.term.at.f(Nu.n17(), P2(Maybe<Bk.Term>), e,
     u => Tuple{El.Eval.step.cast(Pm.Term.ren(r, u), Pm.Term.ren(r, f)), T.Mt.ren(r, El.Eval.step.cast(u, f))},
     _ => Tuple{None{}, None{}},
     _ => p => Eq2(Maybe<Bk.Term>, p),

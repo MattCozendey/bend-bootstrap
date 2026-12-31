@@ -39,6 +39,7 @@ import ../../Facts/impl.bend as F
 import ./whole_bytes.bend as B
 import ./whole_halt.bend as Wh
 import ./whole_start.bend as Ws
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Labels at enums
 # ---------------
@@ -577,10 +578,10 @@ def ask.sig(S: Bk.Term, +es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +li
 # 5e: a term Do{ru, cu} at the closed state type C, where %do is F.Def.turn(C) and F.Ask.is_type holds of C's form
 def ask.q1(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +C: Bk.Term,
   +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool},
-  +hk: {F.Ask.is_type(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), Fo.Type.form(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool},
+  +hk: {F.Ask.is_type(Fo.Book.reach(Nms.n256(), Fo.Term.refs(C, Nil{}), es, Nil{}), Fo.Type.form(Fo.Book.reach(Nms.n256(), Fo.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool},
   +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan, +j: List<&2, Word(8n)>, +ru: Bk.Term, +cu: Bk.Term, +un: List<&2, Word(8n)>,
   +pu: TD.TypedD<es, Nil{}, Bk.Term.Tup{q1, Bk.Term.Lab{j}, Bk.Term.Tup{q2, ru, Bk.Term.Tup{q3, cu, Bk.Term.Lab{un}}}}, C>, +hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool}) ->
   AskQ1<es, C, q1, q2, q3, ru, cu>:
-  +bk = Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{})
-  +sub = SM.sub_reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}, Unit{})
+  +bk = Fo.Book.reach(Nms.n256(), Fo.Term.refs(C, Nil{}), es, Nil{})
+  +sub = SM.sub_reach(Nms.n256(), Fo.Term.refs(C, Nil{}), es, Nil{}, Unit{})
   ask.sig(Fo.Type.form(bk, C), es, book, live, bk, sub, C, ht, hc, SM.form(es, live, bk, sub, C), hk, q1, q2, q3, j, ru, cu, un, pu, hj)

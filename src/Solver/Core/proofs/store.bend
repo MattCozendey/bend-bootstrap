@@ -22,6 +22,7 @@ import ./store_labels.bend as La
 import ./store_mk.bend as Mk
 import ./store_parts.bend as Pr
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The laws of the store
 # =====================
@@ -356,7 +357,7 @@ def parts_suc(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -
         (%Equal.sym(Mg.Name, s, Mg.Names.get(St.Ctx.N(c), 5), es) : made(c, w, m, S.Mk.suc(St.st(m), U32.sub(a, 1), b), Mg.Sucs(U32.to_nat(U32.sub(a, 1)), _, u, A));
          %Equal.sym(Mg.Name, u, Mg.Names.get(St.Ctx.N(c), 4), eu) : made(c, w, m, S.Mk.suc(St.st(m), U32.sub(a, 1), b), Mg.Sucs(U32.to_nat(U32.sub(a, 1)), Mg.Names.get(St.Ctx.N(c), 5), _, A));
          mk_suc(c, w, m, ok, U32.sub(a, 1), b, A, Pr.less_lt(a, 2147483648, nz, K2.and.r(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ko)), pb,
-           Pr.older_b(c, Mk.knows(c, w, m, ok), a, b, cc, Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)), La.part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{Mg.Idx(x), mm, a, b, cc}, in, St.Mark(m), St.ok_rows(c, w, m, ok))))))
+           Pr.older_b(c, Mk.knows(c, w, m, ok), a, b, cc, Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, Nu.n27()), 24)), S.Ref.is_closed(b)), La.part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{Mg.Idx(x), mm, a, b, cc}, in, St.Mark(m), St.ok_rows(c, w, m, ok))))))
 
 # by the kind of x
 def parts_if(b: Bool, d: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -X: Bk.Term, px: St.Is(c, w, x, X), eb: {S.Ref.is(x, S.K.TUP()) == b : Bool}, ed: {S.Ref.is(x, S.K.SUC()) == d : Bool}) -> Parted<c, w, m, S.Parts.go(Bool.pick(Nat, b, 0n, Bool.pick(Nat, d, 1n, 2n)), St.st(m), x), X>:

@@ -15,6 +15,7 @@ import ./val_spec.bend as S
 import ./val_kit.bend as K
 import ./val_num.bend as N
 import ./val_fields.bend as F
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Lists and terms
 # ---------------
@@ -186,7 +187,7 @@ def num.clean(z: Nt.Number) -> R.True(Ks.Val.is_clean(D.K.num(z))):
     case Nt.Number.nat{n}:
       nat.clean(n)
     case Nt.Number.u32{U32{+w}}:
-      K.and.i(Ks.Val.is_clean(D.K.word(32n, w)), True{}, word.clean(32n, w), {==})
+      K.and.i(Ks.Val.is_clean(D.K.word(Nu.n32(), w)), True{}, word.clean(Nu.n32(), w), {==})
     case Nt.Number.word{+n, w}:
       word.clean(n, w)
 

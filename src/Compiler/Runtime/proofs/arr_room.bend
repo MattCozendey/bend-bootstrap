@@ -20,6 +20,7 @@ import ./arr_look.bend as Al
 import ./arr_dir.bend as Ad
 import ./arr_state.bend as As
 import ./arr_fill.bend as Af
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A grow
 # ------
@@ -286,7 +287,7 @@ def loc(t: Nt.State, +i: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, h: {Nt.Wds.get(ls
 
 def tail.yes(+q: Nat, +n: Nat, +x: Nt.Wd, +z: Nt.Wd, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>,
   test: {Nt.State.test(s, Nt.Test.lt{}, Rt.L(4n), Rt.Add(Rt.L(2n), Rt.L(0n)), Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, [])) == Some{True{}} : Maybe<&2, Bool>},
-  h: Room.does(Nt.Ins.flat_grow{Rt.N(128n), Rt.Room.then(128n, 5n, Rt.Room.no(16n))}, q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s)) -> Room.does(Rt.Room.test(), q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s):
+  h: Room.does(Nt.Ins.flat_grow{Rt.N(Nu.n128()), Rt.Room.then(Nu.n128(), 5n, Rt.Room.no(Nu.n16()))}, q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s)) -> Room.does(Rt.Room.test(), q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s):
   (+w, (+u, (d, e))) = h
   (w, (u, (Inl{(test, d)}, e)))
 
@@ -300,7 +301,7 @@ def tail.does(+q: Nat, +n: Nat, +x: Nt.Wd, +z: Nt.Wd, +s: Nt.State, +f: Nt.Wd, +
         (As.moves.refl(s), ((%Equal.sym(Nt.Wd, Nt.State.flat(s), f, hf) : A.Flat.is(_, ds, max); is0), Inr{({==}, (%Equal.sym(Nt.Wd, Nt.State.flat(s), f, hf) : Sp.Le(Nat.add(n, from), A.Flat.end(_)); le))})))))
     case Inr{+lt}:
       tail.yes(q, n, x, z, s, f, ds, max, fs, tail.test(s, n, x, z, A.Dir.end(ds), f, True{}, fits, O.less.yes(A.Flat.end(f), Nat.add(n, A.Dir.end(ds)), lt)),
-        grow.first(128n, 16n, {==}, {==}, q, n, x, Nt.Wd.num{A.Dir.end(ds)}, z, s, f, ds, max, fs, most, hm, one, is0, steps, ih, grow.goes(s, f, 128n, max, hf, hm)))
+        grow.first(Nu.n128(), Nu.n16(), {==}, {==}, q, n, x, Nt.Wd.num{A.Dir.end(ds)}, z, s, f, ds, max, fs, most, hm, one, is0, steps, ih, grow.goes(s, f, Nu.n128(), max, hf, hm)))
 
 # the number in the local i, or x when it is 0
 def if.exp(t: Nt.State, +i: Nat, +x: Nat, +c: Nat, +e: Nat, +ls: List<&2, Nt.Wd>, +has: {Nt.Wds.get(ls, i) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>},

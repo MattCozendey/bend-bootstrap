@@ -8,6 +8,7 @@ import ./known_terms.bend as K
 import ./eval_runs.bend as R
 import ./eval_num.bend as Nu
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nms
 
 # U32.from_nat of a number
 # ========================
@@ -222,10 +223,10 @@ def lit_run(-ds: R.Ds, +t: Bk.Term, +u: Bk.Term, r: R.Run(ds, t, u)) -> R.Run(ds
   R.tup_b(ds, Q1(), Bk.Term.Lab{K.Nm([85, 51, 50])}, Both(t, End()), Both(u, End()), R.tup_a(ds, Q1(), t, u, End(), r))
 
 def Width() -> Bk.Term:
-  Nu.Sucs(32n, Nu.Zero())
+  Nu.Sucs(Nms.n32(), Nu.Zero())
 
 def lit_inc(-ds: R.Ds, +h: Nu.Has<ds, In(), K.Kt.inc()>, +hw: Nu.Has<ds, Wn(), K.Kt.step()>, +k: Nat) -> R.Run(ds, Bk.Term.App{Q1(), Bk.Term.Ref{In()}, K.Kt.u32(k)}, K.Kt.u32(1n+k)):
-  +t = K.Kt.word(32n, k)
+  +t = K.Kt.word(Nms.n32(), k)
   +f = Lit(Call(Width(), Bk.Term.Var{0n}))
   +a = {Bk.Term.Prj{Nu.Arm(Q1(), f)} : Bk.Term}
   +g = Lit(Call(Width(), t))
@@ -234,7 +235,7 @@ def lit_inc(-ds: R.Ds, +h: Nu.Has<ds, In(), K.Kt.inc()>, +hw: Nu.Has<ds, Wn(), K
     R.trans(ds, Bk.Term.App{Q1(), K.Kt.inc(), Lit(t)}, Bk.Term.App{Q1(), a, Both(t, End())}, K.Kt.u32(1n+k),
       mat_pair(ds, Q1(), K.Nm([85, 51, 50]), a, Bk.Term.Efq{}, Both(t, End())),
       R.trans(ds, Bk.Term.App{Q1(), a, Both(t, End())}, g, K.Kt.u32(1n+k), last(ds, Q1(), f, t),
-        lit_run(ds, Call(Width(), t), K.Kt.word(32n, 1n+k), word_inc(ds, 32n, hw, k)))))
+        lit_run(ds, Call(Width(), t), K.Kt.word(Nms.n32(), 1n+k), word_inc(ds, Nms.n32(), hw, k)))))
 
 # U32.from_nat
 # ------------

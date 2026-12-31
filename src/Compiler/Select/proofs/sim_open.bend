@@ -30,6 +30,7 @@ import ./sim_atoms.bend as Sa
 import ./sim_flat.bend as Sf
 import ./sim_node.bend as Nd
 import ../../Flow/proofs/view.bend as Fv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Lists of fields
 # ---------------
@@ -201,7 +202,7 @@ def leaf.flat(+x: Ss.Fix, +p: Nat, +c: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.
     case Inl{Tuple{b, lt}}:
       Sn.ends.more(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.next{Fl.State{c, Fl.Val.append(Sp.Pt.e(pt), Fl.Val.con{u, Fl.Val.nil{}}), Sp.Pt.fs(pt)}}, Sn.Pt.run(x, pt, 1n+p, Leaf.ins(pt, l, c)),
         Sr.run.fix.call(p, Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], Sn.Pt.bind(pt, c), Sp.Pt.ls(pt), Sp.Pt.state(pt), Ss.Fix.fs(x), [w], Nt.Res.more{}, Sn.test.one(Sp.Pt.h(pt), Nt.Test.ptr{}, Nt.Exp.loc{l}, Sp.Pt.ls(pt), w, False{}, g, t), Sc.exps.one(Sp.Pt.h(pt), Nt.Exp.loc{l}, Sp.Pt.ls(pt), w, g), b),
-        K.lt.le.lt(1n+p, Nat.add(12n, Nat.double(Nat.double(Nat.mul(Ss.Fix.max(x), Nt.Page.words())))), Sn.Code.steps(x), lt, Y.le.right(12n, 65n, Nat.double(Nat.double(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))), {==})))
+        K.lt.le.lt(1n+p, Nat.add(12n, Nat.double(Nat.double(Nat.mul(Ss.Fix.max(x), Nt.Page.words())))), Sn.Code.steps(x), lt, Y.le.right(12n, Nu.n65(), Nat.double(Nat.double(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))), {==})))
     case Inr{Tuple{+y, Tuple{+i, Tuple{b, Tuple{live, Tuple{after, holds0}}}}}}:
       +holds = {holds0 : Ss.Here.holds(i, Re.Tree.of(u), y)}
       St.ends.same(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.next{Fl.State{c, Fl.Val.append(Sp.Pt.e(pt), Fl.Val.con{u, Fl.Val.nil{}}), Sp.Pt.fs(pt)}}, Sn.Pt.run(x, pt, 1n+p, Leaf.ins(pt, l, c)), Nt.Ins.run(1n+p, Sn.Pt.bind(pt, c), Nt.Wds.snoc(Sp.Pt.ls(pt), y), Ss.Here.state(i), Ss.Fix.fs(x)),

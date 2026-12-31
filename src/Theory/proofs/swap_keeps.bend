@@ -13,6 +13,7 @@ import ./subst.bend as MS_S
 import ./run_type_fits.bend as RF
 import ./run_type_gen.bend as RG
 import ./run_type.bend as RT
+import ../../Shared/proofs/nums.bend as Nu
 
 # A term keeps its types when a closed part flips
 # ===============================================
@@ -46,9 +47,9 @@ def kind(t: Bk.Term) -> Nat:
     case Bk.Term.Lab{+_}: 13n
     case Bk.Term.Mat{+_, +_, +_}: 14n
     case Bk.Term.Efq{}: 15n
-    case Bk.Term.Eql{+_, +_, +_}: 16n
-    case Bk.Term.Rfl{}: 17n
-    case Bk.Term.Rwt{+_, +_, +_}: 18n
+    case Bk.Term.Eql{+_, +_, +_}: Nu.n16()
+    case Bk.Term.Rfl{}: Nu.n17()
+    case Bk.Term.Rwt{+_, +_, +_}: Nu.n18()
 
 def apart(-G: Type, -t: Bk.Term, -X: Bk.Term, -Y: Bk.Term, ex: {t == X : Bk.Term}, ey: {t == Y : Bk.Term}, h: {Nat.is_eq(kind(X), kind(Y)) == False{} : Bool}, r: {Nat.is_eq(kind(Y), kind(Y)) == True{} : Bool}) -> G:
   K.ff(G, Equal.trans(Bool, False{}, Nat.is_eq(kind(Y), kind(Y)), True{}, (%Equal.trans(Bk.Term, X, t, Y, Equal.sym(Bk.Term, t, X, ex), ey) : {False{} == Nat.is_eq(kind(_), kind(Y)) : Bool}; Equal.sym(Bool, Nat.is_eq(kind(X), kind(Y)), False{}, h)), r))

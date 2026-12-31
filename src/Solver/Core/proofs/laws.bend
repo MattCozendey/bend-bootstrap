@@ -25,6 +25,7 @@ import ./top_law.bend as Tl
 import ./top_four.bend as Fo
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The laws of the core
 # ====================
@@ -32,7 +33,7 @@ import ./ctx.bend as Ctx
 # An index
 # --------
 
-def place_index(+x: U32, +d: U32, +n: Nat, +i: U32, +j: Nat, em: {U32.add(d, 1) == x : U32}, hj: Bo.True(N.fits(32n, j)),
+def place_index(+x: U32, +d: U32, +n: Nat, +i: U32, +j: Nat, em: {U32.add(d, 1) == x : U32}, hj: Bo.True(N.fits(Nu.n32(), j)),
   h: {Nat.add(U32.to_nat(U32.sub(d, U32.sub(U32.sub(U.U(n), 1), i))), n) == Nat.add(j, St.Whole(x, j)) : Nat}) -> {U32.to_nat(i) == j : Nat}:
   T.index_is(d, x, n, i, j, em, hj,
     (%St.whole_is(x, j) : Bo.True(Nat.is_eq(Nat.add(U32.to_nat(U32.sub(d, U32.sub(U32.sub(U.U(n), 1), i))), n), Nat.add(j, _)));
@@ -91,16 +92,16 @@ def good_lt(-ds: Ctx.Defs(), +i: Nat, g: I.Good<ds, i>, +dl: Ctx.Defs(), el: {ds
     case I.Good{k, T, v, o, at, fi, pT, pv, ec, lv}:
       Ls.get.lt(Bk.Def, dl, i, Bk.Def{k, T, v, o}, (%el : {List.get(&2, Bk.Def, _, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at))
 
-def told_at(+ds: Ctx.Defs(), +i: U32, nb: Bo.True(N.fits(32n, List.length(&2, Bk.Def, ds))), +j: Nat, ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>) -> I.Good<ds, U32.to_nat(i)>:
+def told_at(+ds: Ctx.Defs(), +i: U32, nb: Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, ds))), +j: Nat, ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>) -> I.Good<ds, U32.to_nat(i)>:
   %Equal.sym(Nat, U32.to_nat(i), j, place_index(16777216, R.DEFS(), List.length(&2, Bk.Def, ds), i, j, {==},
-      N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), good_lt(ds, j, g, ds, {==})), nb), ps)) : I.Good<ds, _>
+      N.fits.le(Nu.n32(), j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), good_lt(ds, j, g, ds, {==})), nb), ps)) : I.Good<ds, _>
   g
 
-def told_good(+ds: Ctx.Defs(), +i: U32, -x: St.Ctx, +ex: {St.Ctx.ds(x) == ds : Ctx.Defs()}, nb: Bo.True(N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x)))),
+def told_good(+ds: Ctx.Defs(), +i: U32, -x: St.Ctx, +ex: {St.Ctx.ds(x) == ds : Ctx.Defs()}, nb: Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, St.Ctx.ds(x)))),
   t: I.Told<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>) -> I.Good<ds, U32.to_nat(i)>:
   match t:
     case I.Told{+j, ps, g}:
-      told_at(ds, i, (%ex : Bo.True(N.fits(32n, List.length(&2, Bk.Def, _))); nb), j,
+      told_at(ds, i, (%ex : Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, _))); nb), j,
         (%ex : St.Placed(_, Co.Self(U.U(List.length(&2, Bk.Def, _)), i), j); ps),
         (%ex : I.Good<_, j>; g))
 

@@ -19,6 +19,7 @@ import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Words
 # -----
@@ -510,7 +511,7 @@ def data.ok(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val
     case Fl.Val.rfl{}: DataOk{{==}, {==}}
     case Fl.Val.opq{}: DataOk{{==}, {==}}
     case Fl.Val.tup{+q, +x, +z}: DataOk{{==}, {==}}
-    case Fl.Val.ctor{+k, +vs}: data.run(Fl.Val.ctor{k, vs}, a, {==}, fields.end(vs, k, a, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good)))
+    case Fl.Val.ctor{+k, +vs}: data.run(Fl.Val.ctor{k, vs}, a, {==}, fields.end(vs, k, a, K.and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), good)))
     case Fl.Val.nat{0n}: DataOk{{==}, {==}}
     case Fl.Val.nat{1n+(+n)}: DataOk{{==}, {==}}
     case Fl.Val.u32{U32{+u}}: DataOk{{==}, {==}}

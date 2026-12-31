@@ -22,9 +22,10 @@ import ./spec.bend as Sp
 import ./sim_spec.bend as Ss
 import ./run_goes.bend as Rg
 import ./run_answers.bend as An
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Bounds(+w: Nat, +r: Nat) -> Gc.Lim:
-  Gc.Lim.most{Nat.add(36n, w), Nat.add(35n, r)}
+  Gc.Lim.most{Nat.add(Nu.n36(), w), Nat.add(Nu.n35(), r)}
 
 # Numbers
 # -------
@@ -35,8 +36,8 @@ def sum.le(+a: U32, +b: U32, +c: U32, +k: Nat, e: {U32.to_nat(a) == k : Nat}, t:
   %Equal.sym(Nat, Nat.add(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(U32.add(a, b)), Nm.lit.add(a, b, t)) : Gc.Le(_, U32.to_nat(c))
   Nm.lit.le(U32.add(a, b), c, h)
 
-def fixed.le() -> Gc.Le(Nat.add(178n, U32.to_nat(1050000)), U32.to_nat(1051000)):
-  sum.le(178, 1050000, 1051000, 178n, {==}, {==}, {==})
+def fixed.le() -> Gc.Le(Nat.add(Nu.n178(), U32.to_nat(1050000)), U32.to_nat(1051000)):
+  sum.le(178, 1050000, 1051000, Nu.n178(), {==}, {==}, {==})
 
 # what follows from the words that a memory of m words has at least
 def part.w(+w: Nat, +r: Nat, +k: Nat, +m: Nat, h: Gc.Le(Sp.Need.words(w, r, k), m)) -> Gc.Le(w, m):
@@ -48,10 +49,10 @@ def part.r(+w: Nat, +r: Nat, +k: Nat, +m: Nat, h: Gc.Le(Sp.Need.words(w, r, k), 
 def part.k(+w: Nat, +r: Nat, +k: Nat, +m: Nat, h: Gc.Le(Sp.Need.words(w, r, k), m)) -> Gc.Le(k, m):
   L.lin([w, r, k, m], L.V{2n}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}], (h, Unit{}), {==})
 
-def grants.of(+y: Rt.Layout, +w: Nat, +r: Nat, +max: Nat, +a: Nat, +k: Nat, big: Gc.Le(Sp.Need.words(w, r, k), Nat.mul(max, Nt.Page.words())), few: Gc.Le(Gc.Need.fixed(y), a), le: Gc.Le(Nat.add(178n, a), k)) -> Gc.Lim.grants(y, Bounds(w, r), max, Nil{}):
+def grants.of(+y: Rt.Layout, +w: Nat, +r: Nat, +max: Nat, +a: Nat, +k: Nat, big: Gc.Le(Sp.Need.words(w, r, k), Nat.mul(max, Nt.Page.words())), few: Gc.Le(Gc.Need.fixed(y), a), le: Gc.Le(Nat.add(Nu.n178(), a), k)) -> Gc.Lim.grants(y, Bounds(w, r), max, Nil{}):
   ({==}, L.lin([w, r, k, Nat.mul(max, Nt.Page.words()), Gc.Need.fixed(y), a],
-    L.P{L.P{L.P{L.C{36n}, L.V{0n}}, L.P{L.P{L.C{36n}, L.V{0n}}, L.P{L.P{L.C{36n}, L.V{0n}}, L.C{0n}}}}, L.P{L.P{L.P{L.C{35n}, L.V{1n}}, L.P{L.P{L.C{35n}, L.V{1n}}, L.C{0n}}}, L.V{4n}}}, L.V{3n},
-    [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{4n}, L.V{5n}}, L.F{L.P{L.C{178n}, L.V{5n}}, L.V{2n}}], (big, (few, (le, Unit{}))), {==}))
+    L.P{L.P{L.P{L.C{Nu.n36()}, L.V{0n}}, L.P{L.P{L.C{Nu.n36()}, L.V{0n}}, L.P{L.P{L.C{Nu.n36()}, L.V{0n}}, L.C{0n}}}}, L.P{L.P{L.P{L.C{Nu.n35()}, L.V{1n}}, L.P{L.P{L.C{Nu.n35()}, L.V{1n}}, L.C{0n}}}, L.V{4n}}}, L.V{3n},
+    [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{4n}, L.V{5n}}, L.F{L.P{L.C{Nu.n178()}, L.V{5n}}, L.V{2n}}], (big, (few, (le, Unit{}))), {==}))
 
 # LAW: the collector has its memory
 def grants(~memory: Unit -> Lm.Memory, +w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Lim.grants(Lm.Memory.layout(memory(Unit{})), Bounds(w, r), max, Nil{}):
@@ -112,8 +113,8 @@ def max.le(a: Nat, b: Nat, m: Nat, h: Gc.Le(a, m), g: Gc.Le(b, m)) -> Gc.Le(Nat.
 
 # LAW: it allows for w words in each state of Flow, and for the room r
 def room(+y: Rt.Layout, +w: Nat, +r: Nat, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +le: Gc.Le(Fs.Blocks.room(Fs.Prog.blocks(Fs.Prog{st, ps})), r), fits: Ss.T(Nt.Nat.fits(w))) -> Rg.Lim.room(Ss.Fix{y, Bounds(w, r), max, st, ps}, w):
-  (K.le.refl(Nat.add(36n, w)), (max.le(Nat.add(3n, Fl.Split.room()), Fs.Blocks.room(Fs.Prog.blocks(Fs.Prog{st, ps})), Nat.add(35n, r), K.le.add(35n, r), K.le.trans(Fs.Blocks.room(Fs.Prog.blocks(Fs.Prog{st, ps})), r, Nat.add(35n, r), le, L.le.up(35n, r))), fits))
+  (K.le.refl(Nat.add(Nu.n36(), w)), (max.le(Nat.add(3n, Fl.Split.room()), Fs.Blocks.room(Fs.Prog.blocks(Fs.Prog{st, ps})), Nat.add(Nu.n35(), r), K.le.add(Nu.n35(), r), K.le.trans(Fs.Blocks.room(Fs.Prog.blocks(Fs.Prog{st, ps})), r, Nat.add(Nu.n35(), r), le, L.le.up(Nu.n35(), r))), fits))
 
 # LAW: and for the inputs
 def known(+w: Nat, +r: Nat, +is0: List<&2, List<&2, Word(8n)>>, +le: Gc.Le(Fs.Inputs.room(is0), r), fits: Ss.T(Nt.Nat.fits(Fs.Inputs.room(is0)))) -> An.Known(Bounds(w, r), w, is0):
-  (L.le.up(36n, w), (K.le.trans(Fs.Inputs.room(is0), r, Nat.add(35n, r), le, L.le.up(35n, r)), fits))
+  (L.le.up(Nu.n36(), w), (K.le.trans(Fs.Inputs.room(is0), r, Nat.add(Nu.n35(), r), le, L.le.up(Nu.n35(), r)), fits))

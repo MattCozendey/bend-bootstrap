@@ -27,6 +27,7 @@ import ./check_lam.bend as Lm
 import ./check_value.bend as V
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Σ against its kind
 # ==================
@@ -38,7 +39,7 @@ type Kinds<-c: St.Ctx, -Y: Bk.Term, -G: Bk.Term> is Data:
 type IsTyp<-R0: Bk.Term> is Data:
   IsTyp{g: Bk.Term, e: {R0 == Bk.Term.Typ{g} : Bk.Term}}
 
-def typ_row(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -T0: Bk.Term, +es: Ctx.Terms(), -R0: Bk.Term, eT: {R0 == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row1<c, w, m, t, 19n, T0>) -> IsTyp<R0>:
+def typ_row(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -T0: Bk.Term, +es: Ctx.Terms(), -R0: Bk.Term, eT: {R0 == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row1<c, w, m, t, Nu.n19(), T0>) -> IsTyp<R0>:
   match r:
     case T.Row1{n, a, b, d, +V, ev, pa, eq}:
       IsTyp{J.At(V, es), (%eq : {R0 == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}
@@ -46,7 +47,7 @@ def typ_row(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -T0: Bk.Term, +es: Ctx.T
 def typ_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -e: List<&2, U32>, -R0: Bk.Term, h: Bo.True(S.Ref.is(t, 19)), p: B.Valued<c, w, t, e, R0>) -> IsTyp<R0>:
   match p:
     case B.Valued{+T0, +es, +pt, _, _, eT}:
-      typ_row(c, w, m, t, T0, es, R0, eT, T.row1(c, w, m, ok, t, T0, pt, 19n, T.kind_is(t, 19, h), {==}))
+      typ_row(c, w, m, t, T0, es, R0, eT, T.row1(c, w, m, ok, t, T0, pt, Nu.n19(), T.kind_is(t, 19, h), {==}))
 
 def kinds_is(-c: St.Ctx, -Y: Bk.Term, -R0: Bk.Term, -G: Bk.Term, k: IsTyp<R0>, r: MF.Run<St.Ctx.ds(c), Y, R0>, +e: {G == R0 : Bk.Term}) -> Kinds<c, Y, G>:
   match k:

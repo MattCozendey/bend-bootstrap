@@ -13,14 +13,15 @@ import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_num.bend as M
 import ./gc_lin.bend as L
+import ../../../Shared/proofs/nums.bend as Nu
 
-def fits.of(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == True{} : Bool}
+def fits.of(+n: Nat, h: {N.fits(Nu.n32(), n) == True{} : Bool}) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == True{} : Bool}
   h
 
 # a number that is at most k
 def fits.le(+n: Nat, +k: U32, +h: Sp.Le(n, U32.to_nat(k))) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  fits.of(n, N.fits.le(32n, n, U32.to_nat(k), h, Na.to.fits(k)))
+  fits.of(n, N.fits.le(Nu.n32(), n, U32.to_nat(k), h, Na.to.fits(k)))
 
 # the two ways to say that n is at most l
 def upto.le(+n: Nat, +l: U32, h: Sp.Upto(n, l)) -> Sp.Le(n, U32.to_nat(l)):

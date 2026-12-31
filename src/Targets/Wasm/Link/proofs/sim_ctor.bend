@@ -30,6 +30,7 @@ import ./seen.bend as Se
 import ./uses.bend as Us
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Compiler/Native/proofs/view.bend as Nv
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The words of the tests
 # ----------------------
@@ -45,15 +46,15 @@ def vis.step(ok: Bool, -r: Maybe<&2, Bool>, -b: Bool) -> vis.if(ok, r, b):
     case False{}: e => K.none.some(Bool, {False{} == True{} : Bool}, b, e)
 
 def vis.ctor(x: Nt.Wd, -k: Tb.Key(), -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.ctor{k}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_seen(x) == True{} : Bool}:
-  Nv.wd.at.f(99n, Type, x, v => {Nt.Test.run(Nt.Test.ctor{k}, v, y) == Some{b} : Maybe<&2, Bool>} -> {Ct.is_seen(v) == True{} : Bool},
+  Nv.wd.at.f(Nms.n99(), Type, x, v => {Nt.Test.run(Nt.Test.ctor{k}, v, y) == Some{b} : Maybe<&2, Bool>} -> {Ct.is_seen(v) == True{} : Bool},
     v => vis.if(Ct.is_seen(v), Nt.Test.run(Nt.Test.ctor{k}, v, y), b), _ => T => T, v => vis.step(Ct.is_seen(v), Nt.Test.run(Nt.Test.ctor{k}, v, y), b), {==}, Unit{})(e)
 
 def vis.count(x: Nt.Wd, -k: Tb.Key(), -i: Nat, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.count{k, i}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_value(x) == True{} : Bool}:
-  Nv.wd.at.f(99n, Type, x, v => {Nt.Test.run(Nt.Test.count{k, i}, v, y) == Some{b} : Maybe<&2, Bool>} -> {Ct.is_value(v) == True{} : Bool},
+  Nv.wd.at.f(Nms.n99(), Type, x, v => {Nt.Test.run(Nt.Test.count{k, i}, v, y) == Some{b} : Maybe<&2, Bool>} -> {Ct.is_value(v) == True{} : Bool},
     v => vis.if(Ct.is_value(v), Nt.Test.run(Nt.Test.count{k, i}, v, y), b), _ => T => T, v => vis.step(Ct.is_value(v), Nt.Test.run(Nt.Test.count{k, i}, v, y), b), {==}, Unit{})(e)
 
 def vis.exact(x: Nt.Wd, -k: Tb.Key(), -i: Nat, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.exact{k, i}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_value(x) == True{} : Bool}:
-  Nv.wd.at.f(99n, Type, x, v => {Nt.Test.run(Nt.Test.exact{k, i}, v, y) == Some{b} : Maybe<&2, Bool>} -> {Ct.is_value(v) == True{} : Bool},
+  Nv.wd.at.f(Nms.n99(), Type, x, v => {Nt.Test.run(Nt.Test.exact{k, i}, v, y) == Some{b} : Maybe<&2, Bool>} -> {Ct.is_value(v) == True{} : Bool},
     v => vis.if(Ct.is_value(v), Nt.Test.run(Nt.Test.exact{k, i}, v, y), b), _ => T => T, v => vis.step(Ct.is_value(v), Nt.Test.run(Nt.Test.exact{k, i}, v, y), b), {==}, Unit{})(e)
 
 # Shared fragment lemmas

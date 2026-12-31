@@ -21,6 +21,7 @@ import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./place.bend as Pc
 import ./steps.bend as Ps
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Wds() -> Data:
   List<&2, Nt.Wd>
@@ -137,7 +138,7 @@ def Hold.of(j: Nat, +g: Nt.Wd, +i: Nat, +ls: Pc.Values(), +n: Nu.Nums) -> Data:
     case 0n:
       Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(ls, i, Ps.Value(hi, lo)), Re.Is(n, g, hi, lo))>>
     case 1n+(+q):
-      Sigma<&2, &2, Nat, a => K.P2(K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, K.P2({N.fits(32n, Nat.add(1n+q, a)) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})), Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(ls, i, Ps.Value(hi, lo)), Re.Is(n, Nt.Wd.adr{a}, hi, lo))>>)>
+      Sigma<&2, &2, Nat, a => K.P2(K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, K.P2({N.fits(Nms.n32(), Nat.add(1n+q, a)) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})), Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(ls, i, Ps.Value(hi, lo)), Re.Is(n, Nt.Wd.adr{a}, hi, lo))>>)>
 
 # p, when b is True
 def When(b: Bool, p: Data) -> Data:
@@ -154,7 +155,7 @@ def Hold(hp: Em.Hp, +g: Nt.Wd, +v: Sx.Wasm.Value, +ls: Pc.Values(), +n: Nu.Nums)
       Val(n, g, v)
     case Em.Hp.local{h, +k}:
       +i = U32.to_nat(h)
-      K.P2(When(U32.is_zero(k), At(ls, i, v)), Sigma<&2, &2, Nat, j => K.P2({k == U32.from_nat(Q.times2(3n, j)) : U32}, K.P2({N.fits(32n, Q.times2(3n, j)) == True{} : Bool}, Hold.of(j, g, i, ls, n)))>)
+      K.P2(When(U32.is_zero(k), At(ls, i, v)), Sigma<&2, &2, Nat, j => K.P2({k == U32.from_nat(Q.times2(3n, j)) : U32}, K.P2({N.fits(Nms.n32(), Q.times2(3n, j)) == True{} : Bool}, Hold.of(j, g, i, ls, n)))>)
 
 def Regs(hp: Em.Hp, gs: Wds(), gl: Pc.Values(), +ls: Pc.Values(), +n: Nu.Nums) -> Data:
   match gs gl:
@@ -202,15 +203,15 @@ def in.first(-w: Nt.Wd, +rest: Wds(), +j: Nat, +p: Nat, h: InMem(Con{w, rest}, j
   K.le.lt(j, A.Pages.words(p), K.le.trans(1n+j, 1n+Nat.add(Len(rest), j), A.Pages.words(p), (%K.add.comm(j, Len(rest)) : {Nat.is_le(1n+j, 1n+_) == True{} : Bool}; K.le.add(j, Len(rest)) : {Nat.is_le(1n+j, 1n+Nat.add(Len(rest), j)) == True{} : Bool}), h))
 
 # a write of the word k does not change another one
-def word.other(+k: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(64n), +few: A.Few(p), +hk: A.Has(p, k), +hj: A.Has(p, j), h: {Nat.is_eq(k, j) == False{} : Bool}) -> {A.Mem.word(j, A.Mem.set(k, mem, v)) == A.Mem.word(j, mem) : Word(64n)}:
+def word.other(+k: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(Nms.n64()), +few: A.Few(p), +hk: A.Has(p, k), +hj: A.Has(p, j), h: {Nat.is_eq(k, j) == False{} : Bool}) -> {A.Mem.word(j, A.Mem.set(k, mem, v)) == A.Mem.word(j, mem) : Word(Nms.n64())}:
   A.word.other(j, k, mem, v, A.index.fits(j, p, hj, few), A.index.fits(k, p, hk, few), h)
 
-def is.move(-n: Nu.Nums, +w: Nt.Wd, +a: Word(64n), +b: Word(64n), e: {b == a : Word(64n)}, h: Re.Is(n, w, H.hi(a), H.lo(a))) -> Re.Is(n, w, H.hi(b), H.lo(b)):
-  %Equal.sym(Word(64n), b, a, e) : Re.Is(n, w, H.hi(_), H.lo(_))
+def is.move(-n: Nu.Nums, +w: Nt.Wd, +a: Word(Nms.n64()), +b: Word(Nms.n64()), e: {b == a : Word(Nms.n64())}, h: Re.Is(n, w, H.hi(a), H.lo(a))) -> Re.Is(n, w, H.hi(b), H.lo(b)):
+  %Equal.sym(Word(Nms.n64()), b, a, e) : Re.Is(n, w, H.hi(_), H.lo(_))
   h
 
 # words after the word k
-def mems.after(ms: Wds(), +j: Nat, +k: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +hk: A.Has(p, k), +l: {Nat.is_lt(k, j) == True{} : Bool}, +i: InMem(ms, j, p), h: Mems(ms, j, mem, n)) -> Mems(ms, j, A.Mem.set(k, mem, v), n):
+def mems.after(ms: Wds(), +j: Nat, +k: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(Nms.n64()), -n: Nu.Nums, +few: A.Few(p), +hk: A.Has(p, k), +l: {Nat.is_lt(k, j) == True{} : Bool}, +i: InMem(ms, j, p), h: Mems(ms, j, mem, n)) -> Mems(ms, j, A.Mem.set(k, mem, v), n):
   match ms:
     case Nil{}:
       Unit{}
@@ -222,7 +223,7 @@ def mems.after(ms: Wds(), +j: Nat, +k: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +v: 
 def raw.any(-n: Nu.Nums, -hi: U32, -lo: U32) -> Re.Is(n, Nt.Wd.raw{Nil{}}, hi, lo):
   ({==}, Unit{})
 
-def word.new(-n: Nu.Nums, +w: Nt.Wd, +k: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(64n), h: Re.Is(n, w, H.hi(v), H.lo(v))) -> Re.Is(n, w, H.hi(A.Mem.word(k, A.Mem.set(k, mem, v))), H.lo(A.Mem.word(k, A.Mem.set(k, mem, v)))):
+def word.new(-n: Nu.Nums, +w: Nt.Wd, +k: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(Nms.n64()), h: Re.Is(n, w, H.hi(v), H.lo(v))) -> Re.Is(n, w, H.hi(A.Mem.word(k, A.Mem.set(k, mem, v))), H.lo(A.Mem.word(k, A.Mem.set(k, mem, v)))):
   is.move(n, w, v, A.Mem.word(k, A.Mem.set(k, mem, v)), A.word.set(k, mem, v), h)
 
 def up(+k: Nat, +j: Nat) -> {Nat.is_le(1n+j, 1n+Nat.add(k, j)) == True{} : Bool}:
@@ -236,7 +237,7 @@ def nil.in(+j: Nat, +k: Nat, +p: Nat, h: A.Has(p, Nat.add(k, j))) -> InMem(Nil{}
   K.le.trans(j, Nat.add(k, j), A.Pages.words(p), (%K.add.comm(j, k) : {Nat.is_le(j, _) == True{} : Bool}; K.le.add(j, k) : {Nat.is_le(j, Nat.add(k, j)) == True{} : Bool}), K.lt.weak(Nat.add(k, j), A.Pages.words(p), h))
 
 # the word i of ms changes, and it is there after that
-def mems.set(ms: Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +w: Nt.Wd, +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +hk: A.Has(p, Nat.add(i, j)), +q: InMem(ms, j, p), h: Mems(ms, j, mem, n), hw: Re.Is(n, w, H.hi(v), H.lo(v))) ->
+def mems.set(ms: Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +w: Nt.Wd, +v: Word(Nms.n64()), -n: Nu.Nums, +few: A.Few(p), +hk: A.Has(p, Nat.add(i, j)), +q: InMem(ms, j, p), h: Mems(ms, j, mem, n), hw: Re.Is(n, w, H.hi(v), H.lo(v))) ->
   Mems(Nt.Wds.set(ms, i, w), j, A.Mem.set(Nat.add(i, j), mem, v), n):
   match ms i:
     case Nil{} 0n:

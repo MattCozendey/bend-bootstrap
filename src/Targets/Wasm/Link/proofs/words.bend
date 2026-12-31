@@ -17,6 +17,7 @@ import ./nums.bend as Nu
 import ./limit.bend as Li
 import ./adds.bend as Ad
 import ../../../shared/proofs/word.bend as Wo
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Small numbers
 # -------------
@@ -56,24 +57,24 @@ def Plus(-hi: U32) -> Data:
 def Word.plus(n: Nat) -> Bool:
   Bool.not(H.sign(Em.Hi(Em.Kind.word(n), 16)))
 
-def word.plus(+n: Nat, e: {Nat.is_le(n, 32n) == True{} : Bool}) -> Plus(Em.Hi(Em.Kind.word(n), 16)):
-  each(~Word.plus, 32n, n, {==}, e)
+def word.plus(+n: Nat, e: {Nat.is_le(n, Nms.n32()) == True{} : Bool}) -> Plus(Em.Hi(Em.Kind.word(n), 16)):
+  each(~Word.plus, Nms.n32(), n, {==}, e)
 
-def shrn.plus(x: U32) -> Plus(U32.shrn(x, 29n)):
+def shrn.plus(x: U32) -> Plus(U32.shrn(x, Nms.n29())):
   match x:
     case U32{WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WCon{+x8, WCon{+x9, WCon{+x10, WCon{+x11, WCon{+x12, WCon{+x13, WCon{+x14, WCon{+x15, WCon{+x16, WCon{+x17, WCon{+x18, WCon{+x19, WCon{+x20, WCon{+x21, WCon{+x22, WCon{+x23, WCon{+x24, WCon{+x25, WCon{+x26, WCon{+x27, WCon{+x28, WCon{+x29, WCon{+x30, WCon{+x31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
-def hdr.bits(w: Word(18n)) -> K.P2({Fx.High(Em.Hi(U32.or(15, U32.shln(U32{Sd.Word.pad(18n, 14n, w)}, 6n)), 0)) == True{} : Bool}, Plus(Em.Hi(U32.or(15, U32.shln(U32{Sd.Word.pad(18n, 14n, w)}, 6n)), 0))):
+def hdr.bits(w: Word(Nms.n18())) -> K.P2({Fx.High(Em.Hi(U32.or(15, U32.shln(U32{Sd.Word.pad(Nms.n18(), 14n, w)}, 6n)), 0)) == True{} : Bool}, Plus(Em.Hi(U32.or(15, U32.shln(U32{Sd.Word.pad(Nms.n18(), 14n, w)}, 6n)), 0))):
   match w:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
       ({==}, {==})
 
 # the first word of a cell
-def hdr.fits(+n: Nat, h: {N.fits(18n, n) == True{} : Bool}) -> K.P2({Fx.High(Em.Hi(Em.Kind.hdr(n), 0)) == True{} : Bool}, Plus(Em.Hi(Em.Kind.hdr(n), 0))):
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : K.P2({Fx.High(Em.Hi(U32.or(15, U32.shln(_, 6n)), 0)) == True{} : Bool}, Plus(Em.Hi(U32.or(15, U32.shln(_, 6n)), 0)))
-  %N.pad(n, 18n, 14n, h) : K.P2({Fx.High(Em.Hi(U32.or(15, U32.shln(U32{_}, 6n)), 0)) == True{} : Bool}, Plus(Em.Hi(U32.or(15, U32.shln(U32{_}, 6n)), 0)))
-  hdr.bits(N.from(18n, n))
+def hdr.fits(+n: Nat, h: {N.fits(Nms.n18(), n) == True{} : Bool}) -> K.P2({Fx.High(Em.Hi(Em.Kind.hdr(n), 0)) == True{} : Bool}, Plus(Em.Hi(Em.Kind.hdr(n), 0))):
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(Nms.n32(), n)}, N.u32.from(n)) : K.P2({Fx.High(Em.Hi(U32.or(15, U32.shln(_, 6n)), 0)) == True{} : Bool}, Plus(Em.Hi(U32.or(15, U32.shln(_, 6n)), 0)))
+  %N.pad(n, Nms.n18(), 14n, h) : K.P2({Fx.High(Em.Hi(U32.or(15, U32.shln(U32{_}, 6n)), 0)) == True{} : Bool}, Plus(Em.Hi(U32.or(15, U32.shln(U32{_}, 6n)), 0)))
+  hdr.bits(N.from(Nms.n18(), n))
 
 # Words
 # -----
@@ -159,8 +160,8 @@ def ptr(t: Nt.Cell, d: Bool, u: Bool, -a: U32, -ps: Ad.Is(), -vs: Ad.Vs(), -c: A
       ({==}, ({==}, ({==}, (0n, {==}))))
 
 # the word of n <= 32 bits
-def word(+n: Nat, -w: Word(n), -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nat.is_le(n, 32n) == True{} : Bool}) -> Ad.Adds(Em.Wd.put(Nt.Wd.word{n, w}, ps), ps, vs, Con{True{}, vs}, c):
-  i64(Em.Hi(Em.Kind.word(n), 16), U32{Sd.Word.resize(n, 32n, w)}, ps, vs, c, word.plus(n, h))
+def word(+n: Nat, -w: Word(n), -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nat.is_le(n, Nms.n32()) == True{} : Bool}) -> Ad.Adds(Em.Wd.put(Nt.Wd.word{n, w}, ps), ps, vs, Con{True{}, vs}, c):
+  i64(Em.Hi(Em.Kind.word(n), 16), U32{Sd.Word.resize(n, Nms.n32(), w)}, ps, vs, c, word.plus(n, h))
 
 def head(+n: Nat, f: Nt.Fn, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, +h: K.P2({Fx.High(Em.Hi(Em.Kind.hdr(n), 0)) == True{} : Bool}, Plus(Em.Hi(Em.Kind.hdr(n), 0)))) -> Ad.Adds(Em.Wd.put(Nt.Wd.hdr{n, f}, ps), ps, vs, Con{True{}, vs}, c):
   (h1, h2) = h
@@ -169,7 +170,7 @@ def head(+n: Nat, f: Nt.Fn, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, +h: K.P2({Fx.
 # a number of bytes, for a count of words that 32 bits may not hold
 def eight(+n: Nat, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx) -> Ad.Adds(Em.Eight.put(n, ps), ps, vs, Con{True{}, vs}, c):
   +x = U32.from_nat(n)
-  i64(U32.shrn(x, 29n), U32.shln(x, 3n), ps, vs, c, shrn.plus(x))
+  i64(U32.shrn(x, Nms.n29()), U32.shln(x, 3n), ps, vs, c, shrn.plus(x))
 
 # a word that a code may have
 def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) == True{} : Bool}) -> Ad.Adds(Em.Wd.put(w, ps), ps, vs, Con{True{}, vs}, c):
@@ -191,7 +192,7 @@ def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) =
     case Nt.Wd.nat{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Wd.word{+n, +w0}:
-      word(n, w0, ps, vs, c, Wo.fit.some_ok(Nat.is_le(n, 32n), Nt.Wd.word{n, w0}, h))
+      word(n, w0, ps, vs, c, Wo.fit.some_ok(Nat.is_le(n, Nms.n32()), Nt.Wd.word{n, w0}, h))
     case Nt.Wd.u32{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Wd.fun{+f}:

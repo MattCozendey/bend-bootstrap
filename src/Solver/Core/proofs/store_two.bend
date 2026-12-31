@@ -17,6 +17,7 @@ import ./store_loose.bend as Lo
 import ../../../Shared/proofs/u32.bend as U321
 import ./kind_view.bend as Kv
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Terms are made
 # ==============
@@ -35,7 +36,7 @@ def kind_ok_v(-k: Nat, v: Kv.KView<k>, f: Bo.False(Nat.is_eq(Mg.Form(k), 7n))) -
     case Kv.KV.f3{w, _}: Kv.elim_k3(k, k0 => KindOk<k0>, w, KindOk{{==}, {==}, {==}}, KindOk{{==}, {==}, {==}}, KindOk{{==}, {==}, {==}}, KindOk{{==}, {==}, {==}}, KindOk{{==}, {==}, {==}}, KindOk{{==}, {==}, {==}}, KindOk{{==}, {==}, {==}}, KindOk{{==}, {==}, {==}})
     case Kv.KV.f4{e, _}: %Equal.sym(Nat, k, 11n, e) : KindOk<_>; KindOk{{==}, {==}, {==}}
     case Kv.KV.f5{w, _}: Kv.elim_k5(k, k0 => KindOk<k0>, w, KindOk{{==}, {==}, {==}}, KindOk{{==}, {==}, {==}})
-    case Kv.KV.f6{e, _}: %Equal.sym(Nat, k, 20n, e) : KindOk<_>; KindOk{{==}, {==}, {==}}
+    case Kv.KV.f6{e, _}: %Equal.sym(Nat, k, Nu.n20(), e) : KindOk<_>; KindOk{{==}, {==}, {==}}
     case Kv.KV.f7{_, ef}: Ar.no(KindOk<k>, Equal.sym(Bool, True{}, False{}, (%ef : Bo.False(Nat.is_eq(_, 7n)); f)))
 
 def kind_ok(+k: Nat, f: Bo.False(Nat.is_eq(Mg.Form(k), 7n))) -> KindOk<k>:
@@ -76,7 +77,7 @@ def ab_named_v(-k: Nat, v: Kv.KView<k>, -m: U32, -q: U32, -a: U32, -Y: Bk.Term, 
     case Kv.KV.f3{w, _}: Kv.elim_k3(k, k0 => Bo.True(Mg.Row.ab.ok(k0, q, a, Y)) -> Bo.True(Mg.Row.ab.ok(k0, m, a, Y)), w, h0 => h0, h0 => h0, h0 => h0, h0 => h0, h0 => h0, h0 => h0, h0 => (%Equal.sym(Bool, S.Mask.named(m), S.Mask.named(q), e) : Bo.True(Bool.or(_, Mg.Term.lacks(Y, 0n))); h0), h0 => (%Equal.sym(Bool, S.Mask.named(m), S.Mask.named(q), e) : Bo.True(Bool.or(_, Mg.Term.lacks(Y, 0n))); h0))(h)
     case Kv.KV.f4{+e0, _}: %Equal.sym(Nat, k, 11n, e0) : Bo.True(Mg.Row.ab.ok(_, m, a, Y)); (%e0 : Bo.True(Mg.Row.ab.ok(_, q, a, Y)); h)
     case Kv.KV.f5{w, _}: Kv.elim_k5(k, k0 => Bo.True(Mg.Row.ab.ok(k0, q, a, Y)) -> Bo.True(Mg.Row.ab.ok(k0, m, a, Y)), w, h0 => h0, h0 => h0)(h)
-    case Kv.KV.f6{+e0, _}: %Equal.sym(Nat, k, 20n, e0) : Bo.True(Mg.Row.ab.ok(_, m, a, Y)); (%e0 : Bo.True(Mg.Row.ab.ok(_, q, a, Y)); h)
+    case Kv.KV.f6{+e0, _}: %Equal.sym(Nat, k, Nu.n20(), e0) : Bo.True(Mg.Row.ab.ok(_, m, a, Y)); (%e0 : Bo.True(Mg.Row.ab.ok(_, q, a, Y)); h)
     case Kv.KV.f7{w, _}:
       match w:
         case Kv.K7.k0{+e0}: %Equal.sym(Nat, k, 0n, e0) : Bo.True(Mg.Row.ab.ok(_, m, a, Y)); (%e0 : Bo.True(Mg.Row.ab.ok(_, q, a, Y)); h)
@@ -152,9 +153,9 @@ type Built<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -q: U32, -k: Nat, 
 def built(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, +q: U32, -k: Nat, +ku: U32, eku: {U32.to_nat(ku) == k : Nat}, +a: U32, +b: U32, +c3: U32, +l: U32, -X: Bk.Term, nl: {U32.to_nat(l) == Mg.Term.loose(X) : Nat}, bl: Old(U32.or(a, U32.or(b, c3)), X), mi: B.MaskIs<B.Mask.of(q, l, ku), q, l, ku>, w1: Rw.Raw<c, w, m, r, B.Mask.of(q, l, ku), ku, l, a, b, c3>) -> Built<c, w, m, r, q, k, a, b, c3, X>:
   match mi w1:
     case _ Rw.Raw{w2, m2, t, e, ok, la, ol, Rw.Gave.dead{+et, el}, _}: Built.dead{w2, m2, (%et : {r == (St.st(m2), _) : S.St & U32}; e), ok, la, (%et : St.Older(c, _); ol), el}
-    case B.MaskIs{ek, +em, eq, en} Rw.Raw{w2, m2, +t, e, ok, la, ol, Rw.Gave.yes{nz, in, +km, lm, nw}, _}: Built.yes{w2, m2, t, e, ok, la, ol, Row{B.Mask.of(q, l, ku), (%Equal.sym(U32, S.Ref.kind(t), ku, km) : {U32.to_nat(_) == k : Nat}; eku), eq, en, Mg.Rowed{in, Equal.trans(U32, U32.shrn(B.Mask.of(q, l, ku), 27n), ku, S.Ref.kind(t), ek, Equal.sym(U32, S.Ref.kind(t), ku, km)), (%Equal.sym(U32, S.Mask.loose(B.Mask.of(q, l, ku)), l, em) : {S.Ref.loose(t) == U32.min(_, 3) : U32}; lm), (%Equal.sym(U32, S.Mask.loose(B.Mask.of(q, l, ku)), l, em) : {U32.to_nat(_) == Mg.Term.loose(X) : Nat}; nl), new_go(Mg.Ref.is_new(t), Mg.Ref.is_new(U32.or(a, U32.or(b, c3))), Mg.Term.below(X, 0n), nw, bl)}}}
+    case B.MaskIs{ek, +em, eq, en} Rw.Raw{w2, m2, +t, e, ok, la, ol, Rw.Gave.yes{nz, in, +km, lm, nw}, _}: Built.yes{w2, m2, t, e, ok, la, ol, Row{B.Mask.of(q, l, ku), (%Equal.sym(U32, S.Ref.kind(t), ku, km) : {U32.to_nat(_) == k : Nat}; eku), eq, en, Mg.Rowed{in, Equal.trans(U32, U32.shrn(B.Mask.of(q, l, ku), Nu.n27()), ku, S.Ref.kind(t), ek, Equal.sym(U32, S.Ref.kind(t), ku, km)), (%Equal.sym(U32, S.Mask.loose(B.Mask.of(q, l, ku)), l, em) : {S.Ref.loose(t) == U32.min(_, 3) : U32}; lm), (%Equal.sym(U32, S.Mask.loose(B.Mask.of(q, l, ku)), l, em) : {U32.to_nat(_) == Mg.Term.loose(X) : Nat}; nl), new_go(Mg.Ref.is_new(t), Mg.Ref.is_new(U32.or(a, U32.or(b, c3))), Mg.Term.below(X, 0n), nw, bl)}}}
 
-def build(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +c3: U32, +l: U32, -X: Bk.Term, hq: {S.Mask.keep(q) == q : U32}, kp: KindOk<k>, nl: {U32.to_nat(l) == Mg.Term.loose(X) : Nat}, +fl: Bo.True(B.Fits(24n, l)), hn: St.Older(c, U32.or(a, U32.or(b, c3))), bl: Old(U32.or(a, U32.or(b, c3)), X)) -> Built<c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, c3, l), q, k, a, b, c3, X>:
+def build(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +c3: U32, +l: U32, -X: Bk.Term, hq: {S.Mask.keep(q) == q : U32}, kp: KindOk<k>, nl: {U32.to_nat(l) == Mg.Term.loose(X) : Nat}, +fl: Bo.True(B.Fits(Nu.n24(), l)), hn: St.Older(c, U32.or(a, U32.or(b, c3))), bl: Old(U32.or(a, U32.or(b, c3)), X)) -> Built<c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, c3, l), q, k, a, b, c3, X>:
   match kp:
     case KindOk{fi, +f5, no}:
       +hq2 = hq
@@ -170,21 +171,21 @@ def not7(-k: Nat, -j: Nat, f: {Mg.Form(k) == j : Nat}, e: Bo.False(Nat.is_eq(j, 
 # Two parts
 # ---------
 
-def dep_fits_v(-k: Nat, v: Kv.KView<k>) -> Bo.True(N.fits(32n, Mg.Dep(k))):
+def dep_fits_v(-k: Nat, v: Kv.KView<k>) -> Bo.True(N.fits(Nu.n32(), Mg.Dep(k))):
   match v:
-    case Kv.KV.f0{w, _}: Kv.elim_k0(k, k0 => Bo.True(N.fits(32n, Mg.Dep(k0))), w, {==}, {==}, {==}, {==}, {==}, {==})
-    case Kv.KV.f1{w, _}: Kv.elim_k1(k, k0 => Bo.True(N.fits(32n, Mg.Dep(k0))), w, {==}, {==}, {==})
-    case Kv.KV.f2{w, _}: Kv.elim_k2(k, k0 => Bo.True(N.fits(32n, Mg.Dep(k0))), w, {==}, {==})
-    case Kv.KV.f3{w, _}: Kv.elim_k3(k, k0 => Bo.True(N.fits(32n, Mg.Dep(k0))), w, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-    case Kv.KV.f4{e, _}: %Equal.sym(Nat, k, 11n, e) : Bo.True(N.fits(32n, Mg.Dep(_))); {==}
-    case Kv.KV.f5{w, _}: Kv.elim_k5(k, k0 => Bo.True(N.fits(32n, Mg.Dep(k0))), w, {==}, {==})
-    case Kv.KV.f6{e, _}: %Equal.sym(Nat, k, 20n, e) : Bo.True(N.fits(32n, Mg.Dep(_))); {==}
+    case Kv.KV.f0{w, _}: Kv.elim_k0(k, k0 => Bo.True(N.fits(Nu.n32(), Mg.Dep(k0))), w, {==}, {==}, {==}, {==}, {==}, {==})
+    case Kv.KV.f1{w, _}: Kv.elim_k1(k, k0 => Bo.True(N.fits(Nu.n32(), Mg.Dep(k0))), w, {==}, {==}, {==})
+    case Kv.KV.f2{w, _}: Kv.elim_k2(k, k0 => Bo.True(N.fits(Nu.n32(), Mg.Dep(k0))), w, {==}, {==})
+    case Kv.KV.f3{w, _}: Kv.elim_k3(k, k0 => Bo.True(N.fits(Nu.n32(), Mg.Dep(k0))), w, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+    case Kv.KV.f4{e, _}: %Equal.sym(Nat, k, 11n, e) : Bo.True(N.fits(Nu.n32(), Mg.Dep(_))); {==}
+    case Kv.KV.f5{w, _}: Kv.elim_k5(k, k0 => Bo.True(N.fits(Nu.n32(), Mg.Dep(k0))), w, {==}, {==})
+    case Kv.KV.f6{e, _}: %Equal.sym(Nat, k, Nu.n20(), e) : Bo.True(N.fits(Nu.n32(), Mg.Dep(_))); {==}
     case Kv.KV.f7{w, _}:
       match w:
-        case Kv.K7.k0{e}: %Equal.sym(Nat, k, 0n, e) : Bo.True(N.fits(32n, Mg.Dep(_))); {==}
-        case Kv.K7.k24{+j, e}: %Equal.sym(Nat, k, 24n+j, e) : Bo.True(N.fits(32n, Mg.Dep(_))); {==}
+        case Kv.K7.k0{e}: %Equal.sym(Nat, k, 0n, e) : Bo.True(N.fits(Nu.n32(), Mg.Dep(_))); {==}
+        case Kv.K7.k24{+j, e}: %Equal.sym(Nat, k, 24n+j, e) : Bo.True(N.fits(Nu.n32(), Mg.Dep(_))); {==}
 
-def dep_fits(+k: Nat) -> {N.fits(32n, Mg.Dep(k)) == True{} :
+def dep_fits(+k: Nat) -> {N.fits(Nu.n32(), Mg.Dep(k)) == True{} :
   Bool}: dep_fits_v(k, Kv.k_view(k))
 
 def two_row(-c: St.Ctx, -w: Mg.Rows, +t: U32, +q: U32, +k: Nat, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +f: {Mg.Form(k) == 3n : Nat}, hb: Bo.True(Mg.Row.ab.ok(k, q, a, D)), pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, D), g: Row<w, t, q, k, a, b, 0, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>) -> St.Is(c, w, t, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)):
