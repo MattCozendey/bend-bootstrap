@@ -299,7 +299,7 @@ def Fun.output(+b: Nat, +y: Rt.Layout) -> Nt.Fun:
       Nt.Ins.fix{Nt.Test.num{Nt.Num.word{8n}}, Rt.L(5n), Sl.Exp.any(), Rt.L(5n), Rt.Rt.byte(), [Rt.L(5n)],
         Nt.Ins.let{Nt.Exp.op{Nt.Op.at{}, a, x}, Rt.Lt(Rt.L(8n), Rt.Reg(Nt.Reg.end()), Rt.Output.put(),
           Nt.Ins.call{Rt.Rt.ensure(), [Rt.Plus(Rt.L(8n), Rt.N(1n))], Rt.If1(Nt.Test.none{}, Rt.L(9n), Ret.memory(), Rt.Output.put())})}}}},
-    Rt.If.ctor(Pg.Program.name.nil(), 0n, Rt.L(4n), Rt.Eq(Rt.L(3n), Rt.N(0n), end, ask), Ret.none()))))
+    Rt.If.ctor(Pg.Program.name.nil(), 0n, Rt.L(4n), Rt.Eq(Rt.L(3n), Rt.W(Nt.Status.more()), ask, end), Ret.none()))))
 
 # p, n: a step with the row in the n bytes at p
 def Fun.run(b: Nat) -> Nt.Fun:
