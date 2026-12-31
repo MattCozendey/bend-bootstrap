@@ -5,7 +5,7 @@
 # jump to one as a new c. Since says it: ONCE THE WALK HAS A FORK, IT COMES TO NO FUNCTION OF THE PROGRAM. Before the first fork it may: after a collection the function starts again, and Rt.eval goes on into the code of an
 # unevaluated value and into itself, with no call in Flow between. So a lane that noted a frame is behind the place where its function asks for room.
 #
-# It speaks of where the machine is, and not of the jumps that the lane machine looks at: a jump with more than two values goes to a block of the program too, and has no mark.
+# It speaks of where the machine is, and not of the jumps that the lane machine looks at (Jumps of ../../Machine/group.bend): a jump on a frame that is no fork is a turn as one lane does it, and goes to a block of the program too.
 #
 # LEMMA walk: these turns are a walk. LEMMAS start, none, more: how they get one turn longer.
 
