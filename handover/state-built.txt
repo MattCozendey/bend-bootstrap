@@ -22,13 +22,14 @@ DONE, THE WAY BACK
   B/lanes_home_goes.bend, lanes_home_goes_proof.bend        Goes.law: from the state in which the host refused memory, the turn with Back.go and the save give N.Root.back. 3667 of 3667
       its parts: lanes_home_memory (the memory of the way back), _kept (which words are there after the turn, which stay), _regs (registers), _cells (the memory in the buffer), _arrays, _frame (the frame of the call), _view (the slice as
       the lane sees it), _heap (Back.law on this memory), _state (what Home.law asks), _keep (what Loads.law asks)
+  B/lanes_home_goes_real.bend                               all premises of Goes.law hold on one state that is written down. 3777 of 3777
+  B/lanes_home_pass.bend                                    the pass of the loop with the question 5 is the turn of lanes_home_turn.bend, and the loop stops. 1631 of 1631
 
 OPEN
-  1 a written-out state for Goes.law, so that its premises are not empty
   2 who gives its premises: Cells, Rest and Ends of lanes_home_goes.bend at the host instruction (the walk of a stop, the turns in the mode asked). Ends needs two facts that N.Check.at does not have (asked of lanescells). Scan.none:
     lanes_scan_ends.bend of lanesproof has the marked turns
   3 Loader: the module has the code of Back.fn at the place that Back.go reads (from Pr.Loaded)
-  4 a pass of the loop with the question 5 is Turn.code of lanes_home_turn.bend, and then Turn.law(Deed.again{}) of lanes_lane.bend: the other lanes in Open.off
+  4 Turn.law(Deed.again{}) of lanes_lane.bend: the other lanes in Open.off (Re.Step, Rest.law, Fill.law of lanesproof)
   5 Turn.law(Deed.wants{}) from Makes.law
 
 ASKED OF OTHERS
