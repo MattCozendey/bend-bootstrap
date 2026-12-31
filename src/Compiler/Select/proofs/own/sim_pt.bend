@@ -3,14 +3,14 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Native/impl.bend as Nt
 import ../sim_spec.bend as Ss
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
+import ../../impl.bend as Sl
+import ../rel.bend as Re
 import ../../../Flow/impl.bend as Fl
 import ../../../../Shared/proofs/kit.bend as K
-import ../../impl.bend as Sl
 import ../../../Flow/proofs/view.bend as Vf
-import ../rel.bend as Re
 import ../sim_pt.bend as Me9
 import ./sim_env.bend as SeQ
 import ./sim_heap.bend as ShQ
@@ -39,6 +39,12 @@ def flat.holds(+own9: Ow.Own, v: Fl.Val, +h: Ss.Here, flat: Ss.T(Fl.Val.is_flat(
     case Fl.Val.exp{+f1, +vs}:
       Vf.val.at(11n, vs, u => Fl.Val.is_flat(Fl.Val.exp{f1, u}), u => SsQ.Here.holds(own9, h, Re.Tree.of(Fl.Val.exp{f1, u}), Sl.Wd.of(Fl.Val.exp{f1, u})), flat, {==}, _ => leaf.here(own9, h, Nt.Wd.exp{f1}, {==}))
     case Fl.Val.con{+x1, +y1}: K.ff(SsQ.Here.holds(own9, h, Re.Tree.of(Fl.Val.con{x1, y1}), Sl.Wd.of(Fl.Val.con{x1, y1})), flat)
+
+def Pt.state(+own9: Ow.Own, p: Me9.Pt) -> Nt.State:
+  SsQ.Here.state(own9, Me9.Pt.h(p))
+
+def Pt.eval(+own9: Ow.Own, +p: Me9.Pt, b: Fl.Atom) -> Maybe<&2, Nt.Wd>:
+  Nt.State.exp(Pt.state(own9, p), Me9.Pt.exp(p, b), Me9.Pt.ls(p))
 
 def At(+own9: Ow.Own, +x: Ss.Fix, +p: Me9.Pt, +a: Nat) -> Data:
   Gc.And(SsQ.Here.live(own9, x, Me9.Pt.h(p)), Gc.And(Ss.Here.room(Me9.Pt.h(p), a), Gc.And({List.length(&2, Nt.Wd, Me9.Pt.ls(p)) == Me9.Pt.n(p) : Nat}, Gc.And(SeQ.Env.rel(own9, Me9.Pt.e(p), Me9.Pt.env(p), 0n, Me9.Pt.ls(p), Me9.Pt.h(p)),

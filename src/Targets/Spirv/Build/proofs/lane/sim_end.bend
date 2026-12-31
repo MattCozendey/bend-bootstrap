@@ -3,16 +3,15 @@
 import Base
 import ./sim_spec.bend as Ss9Q
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
-import ../../../../shared/roles/proofs/any/sim_end.bend as Me9
+import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Own9
-import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/proofs/own/sim_end.bend as Own9Q
 
@@ -46,11 +45,14 @@ def ends.go(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat
   %Equal.sym(Nt.Res, r, q, g) : Ss9Q.Ends(own9, gs, x, b, k, n, Fl.Step.next{s}, _)
   ends.step(own9, gs, x, b, k, n, s, q, l, (%Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), t, e) : Ss9Q.Ends(own9, gs, x, b, k, n, _, q); h))
 
+def Pt.run(+own9: Ow.Own, +gs: Cl.Funs(), x: Ss.Fix, +p: Sp.Pt, n: Nat, i: Nt.Ins) -> Nt.Res:
+  Nt.Ins.run(n, i, Sp.Pt.ls(p), SpQ.Pt.state(own9, p), gs)
+
 def Sim(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Fl.Code, +p: Sp.Pt) -> Data:
-  Ss9Q.Ends(own9, gs, x, Own9.Code.steps(x), 1n, n, Own9.Pt.step(p, c), Me9.Pt.run(gs, x, p, n, Own9.Pt.code(p, c)))
+  Ss9Q.Ends(own9, gs, x, Own9.Code.steps(x), 1n, n, Own9.Pt.step(p, c), Pt.run(own9, gs, x, p, n, Own9.Pt.code(p, c)))
 
 def Pt.goal(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, d: Fl.Code, +p: Sp.Pt, v: Fl.Val, i: Nt.Ins) -> Data:
-  Ss9Q.Ends(own9, gs, x, Own9.Code.steps(x), 1n, n, Own9.Pt.next(p, d, v), Me9.Pt.run(gs, x, p, n, i))
+  Ss9Q.Ends(own9, gs, x, Own9.Code.steps(x), 1n, n, Own9.Pt.next(p, d, v), Pt.run(own9, gs, x, p, n, i))
 
 def Continue(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, n: Nat, d: Fl.Code, room: Nat) -> Type:
   @+q: Sp.Pt -> SpQ.At(own9, x, q, room) -> Sim(own9, gs, x, n, d, q)

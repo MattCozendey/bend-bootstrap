@@ -55,7 +55,7 @@ for x in seen:
 AH=RP+'arr_hold.bend'; SS=SP+'sim_spec.bend'
 def base(p): return os.path.basename(p)[:-5]
 exec(open('handover/inside/own_hand.py').read())
-seeds={(SS,'Here.live'),(RP+'gc_heap.bend','Live'),(RP+'gc_spec.bend','Regs.fit')}|{(AH,n) for n in ('Holds','Holds.list','Holds.all','Holds.each','Keeps','Cell')}|{(SP+f+'.bend',n) for f,n in more}
+seeds={(SS,'Here.state'),(RP+'gc_heap.bend','State.of'),(RP+'gc_spec.bend','Regs.words'),(SS,'Here.live'),(RP+'gc_heap.bend','Live'),(RP+'gc_spec.bend','Regs.fit')}|{(AH,n) for n in ('Holds','Holds.list','Holds.all','Holds.each','Keeps','Cell')}|{(SP+f+'.bend',n) for f,n in more}
 T=set(s for s in seen if s in seeds); todo=list(T)
 while todo:
     for b in back[todo.pop()]:
@@ -64,7 +64,7 @@ def out_of(p): return (LANE if p.startswith(ANY) else OUT)+os.path.basename(p)
 copy={x for x in T if x[0].startswith(SP) or x[0].startswith(ANY)}
 gone={x for x in copy if (base(x[0]),x[1]) in drop}
 P='own9'
-new={('gc_heap','Live'):'Live',('gc_heap','up'):'up',('gc_heap','up.cell'):'up.cell',('gc_heap','store'):'store',('gc_new','cell.test'):'cell.test',('gc_grow','live.engine'):'engine',('arr_hold','low.hp'):'low.of'}
+new={('gc_heap','Live'):'Live',('gc_heap','up'):'up',('gc_heap','up.cell'):'up.cell',('gc_heap','store'):'store',('gc_new','cell.test'):'cell.test',('gc_grow','live.engine'):'engine',('arr_hold','low.hp'):'low.of',('gc_heap','State.of'):'state',('gc_spec','Regs.words'):'regs',('gc_heap','set.hp'):'set.hp',('gc_enter','locs.run'):'locs.run'}
 for n in 'Holds Holds.list Holds.all Holds.each Cell Cell.made Keeps keeps.refl keeps.trans keep keep.all keep.list leaf open pointer ptr.of solid all.each arr.in cell load up.holds'.split(): new[('arr_hold',n)]=n
 for d in (OUT,LANE):
     os.makedirs(d,exist_ok=True)

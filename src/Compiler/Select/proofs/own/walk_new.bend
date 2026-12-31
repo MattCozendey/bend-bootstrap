@@ -5,21 +5,22 @@ import ./walk_fast.bend as FaQ
 import ../walk_new.bend as Me9
 import ./walk_test.bend as WxQ
 import ../../../Flow/impl.bend as Fl
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../Native/impl.bend as Nt
-import ../walk_test.bend as Wx
 import ../../../../Shared/proofs/nums.bend as Nu
-import ../sim_val.bend as Sv
 import ../sim_spec.bend as Ss
+import ../../../../Shared/proofs/kit.bend as K
+import ../walk_test.bend as Wx
+import ../../../Native/impl.bend as Nt
+import ../sim_val.bend as Sv
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./sim_spec.bend as SsQ
+import ./sim_call.bend as ScQ
+import ./sim_array.bend as ArQ
 import ./sim_heap.bend as ShQ
 import ./sim_pt.bend as SpQ
 import ./sim_val.bend as SvQ
 import ./sim_end.bend as SnQ
 import ./sim_test.bend as StQ
-import ./sim_array.bend as ArQ
 import ./sim_flat.bend as SfQ
 import ./sim_node.bend as NdQ
 import ./walk_runs.bend as RnQ
@@ -50,3 +51,6 @@ def new.says(+own9: Ow.Own, +h: Ss.Here, +n: Fl.Val, +v: Fl.Val, +w1: Nt.Wd, +w2
 
 def tight.of(+own9: Ow.Own, -x: Ss.Fix, -h: Ss.Here, live: SsQ.Here.live(own9, x, h), room: Ss.Here.room(h, 0n)) -> SsQ.Here.tight(own9, x, h):
   (live, room)
+
+def new.exps(+own9: Ow.Own, +h: Ss.Here, +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +wk: Nt.Wd) -> {Nt.State.exps(SsQ.Here.state(own9, h), [Nt.Exp.loc{1n}, Nt.Exp.loc{2n}], [w0, w1, w2, wk]) == Some{[w1, w2]} : Maybe<&2, List<&2, Nt.Wd>>}:
+  ScQ.exps.con(own9, h, Nt.Exp.loc{1n}, [Nt.Exp.loc{2n}], [w0, w1, w2, wk], w1, [w2], ArQ.loc.exp(own9, h, 1n, [w0, w1, w2, wk], w1, {==}), ScQ.exps.one(own9, h, Nt.Exp.loc{2n}, [w0, w1, w2, wk], w2, ArQ.loc.exp(own9, h, 2n, [w0, w1, w2, wk], w2, {==})))
