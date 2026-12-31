@@ -20,6 +20,7 @@ import ../../../../Shared/proofs/u32.bend as Ub
 import ./operand.bend as O
 import ./wait.bend as Wt
 import ./areas_then.bend as T
+import ./question_no.bend as Qn
 import ./late_text.bend as X
 
 # Late is a computation, up to its questions for the 8 entries
@@ -117,24 +118,12 @@ gnone='{Me.Code.run(G.Group.slice(G.Late()), n, 0, 0, vs, bs) == Some{Me.St{L.Pu
 w(f"""# Without a late entry
 # --------------------
 
-# a question with the answer no, and one at the end
-def step(+t: Sh.Exp, +c: Sh.Code, +d: Sh.Code, +n: U32, +us: V.Facts(), +vs: List<&2, U32>, +fs: V.Facts(), +ps: V.Cells(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +v: A.Val, +r: L.Room(vs), +fi: A.Areas.fine(rs), +su: R.Sure(us, vs, fs, ps, bs, rs, s), +h: {{V.Sx(t, us, fs, ps, rs) == Some{{v}} : Maybe<&2, A.Val>}}, +hq: {{U32.is_ne(A.Real(v, rs), 0) == False{{}} : Bool}}) ->
-    {{R.Run(G.Seq(G.When(t, c), d), n, us, vs, bs, rs) == R.Run(d, n, us, vs, bs, rs) : {M}}}:
-  Equal.trans({M}, R.Run(G.Seq(G.When(t, c), d), n, us, vs, bs, rs), T.Goes(R.Run(Bool.pick(Sh.Code, U32.is_ne(A.Real(v, rs), 0), c, Ma.End()), n, us, vs, bs, rs), d, n), R.Run(d, n, us, vs, bs, rs),
-    (%T.ask(t, c, Ma.End(), n, us, vs, fs, ps, bs, rs, s, v, r, fi, su, h) : {{R.Run(G.Seq(G.When(t, c), d), n, us, vs, bs, rs) == T.Goes(_, d, n) : {M}}}; {{==}}),
-    (%Equal.sym(Bool, U32.is_ne(A.Real(v, rs), 0), False{{}}, hq) : {{T.Goes(R.Run(Bool.pick(Sh.Code, _, c, Ma.End()), n, us, vs, bs, rs), d, n) == R.Run(d, n, us, vs, bs, rs) : {M}}}; {{==}}))
-
-def last(+t: Sh.Exp, +c: Sh.Code, +n: U32, +us: V.Facts(), +vs: List<&2, U32>, +fs: V.Facts(), +ps: V.Cells(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +v: A.Val, +r: L.Room(vs), +fi: A.Areas.fine(rs), +su: R.Sure(us, vs, fs, ps, bs, rs, s), +h: {{V.Sx(t, us, fs, ps, rs) == Some{{v}} : Maybe<&2, A.Val>}}, +hq: {{U32.is_ne(A.Real(v, rs), 0) == False{{}} : Bool}}) ->
-    {{R.Run(G.When(t, c), n, us, vs, bs, rs) == R.Run(Ma.End(), n, us, vs, bs, rs) : {M}}}:
-  Equal.trans({M}, R.Run(G.When(t, c), n, us, vs, bs, rs), R.Run(Bool.pick(Sh.Code, U32.is_ne(A.Real(v, rs), 0), c, Ma.End()), n, us, vs, bs, rs), R.Run(Ma.End(), n, us, vs, bs, rs), T.ask(t, c, Ma.End(), n, us, vs, fs, ps, bs, rs, s, v, r, fi, su, h),
-    (%Equal.sym(Bool, U32.is_ne(A.Real(v, rs), 0), False{{}}, hq) : {{R.Run(Bool.pick(Sh.Code, _, c, Ma.End()), n, us, vs, bs, rs) == R.Run(Ma.End(), n, us, vs, bs, rs) : {M}}}; {{==}}))
-
 """)
 END='Some{Me.St{L.Puts(V.Un(us, rs), vs), bs}}'
 run=lambda c:f'R.Run({c}, n, us, vs, bs, rs)'
 body='{==}'
 for i in range(7,-1,-1):
-  body=f'Equal.trans({M}, {run(f"Loop({8-i}n, {i})")}, {run(f"Loop({7-i}n, {i+1})")}, {END}, step(Ask({i}), Yes({i}), Loop({7-i}n, {i+1}), n, us, vs, fs, ps, bs, rs, s, A.Num{{Test(8, p{i}, fc, ready, {i})}}, r, fi, su, {{==}}, before(p{i}, fc, ready, {i}, False{{}}, n{i})), {body})'
+  body=f'Equal.trans({M}, {run(f"Loop({8-i}n, {i})")}, {run(f"Loop({7-i}n, {i+1})")}, {END}, Qn.step(Ask({i}), Yes({i}), Loop({7-i}n, {i+1}), n, us, vs, fs, ps, bs, rs, s, A.Num{{Test(8, p{i}, fc, ready, {i})}}, r, fi, su, {{==}}, before(p{i}, fc, ready, {i}, False{{}}, n{i})), {body})'
 w(f"""def none.of({EB(None)}, {KN}, {hs}, {prem(ES(None))}) -> {gnone}:
   +us = X.Start()
   +rs = X.Areas.none(links)
@@ -144,7 +133,7 @@ w(f"""def none.of({EB(None)}, {KN}, {hs}, {prem(ES(None))}) -> {gnone}:
   +w = G.When(Ma.Lt(G.V(G.KF()), G.K(8)), Goes.on())
   +all = {{{body} : {{{run('Loop(8n, 0)')} == {END} : {M}}}}}
   %Equal.sym({M}, {run('Loop(8n, 0)')}, {END}, all) : {{T.Goes(_, w, n) == {END} : {M}}}
-  last(Ma.Lt(G.V(G.KF()), G.K(8)), Goes.on(), n, us, vs, fs, ps, bs, rs, s, A.Num{{0}}, r, fi, su, {{==}}, {{==}})
+  Qn.last(Ma.Lt(G.V(G.KF()), G.K(8)), Goes.on(), n, us, vs, fs, ps, bs, rs, s, A.Num{{0}}, r, fi, su, {{==}}, {{==}})
 
 """)
 # found
