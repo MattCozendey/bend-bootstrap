@@ -49,11 +49,16 @@ def Now(+t: S.Task, +xs: Tasks(), +ys: Tasks()) -> Tasks():
 def Means.law() -> Type:
   @+x: N.Turn -> @+t: S.Task -> @+xs: Tasks() -> @+w: S.Task -> @+ys: Tasks() -> @+ss: List<&2, S.Said> -> @+ck: Maybe<&2, Ss.Call> -> N.Means(x, S.All{Before(t, xs, w, ys), ss, ck}) -> N.Means(x, S.All{Now(t, xs, ys), ss, ck})
 
+# The slice when the lane has saved its words after it failed (L.Save.code): it still has to say 3 of its own work, it has no work and no entry, and no word of the memory became 2. Failed of ./lanes_failed.bend says the first
+# three and the last one before the save; the save writes the words 44 and 45
+def Gone(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +id: Nat, +b: U32) -> Data:
+  Gc.And(Gc.And(S.Link.is(u, two, G.At.echo(), Sy.Back(id, b)), Gc.And(S.Link.is(u, two, U32.inc(G.At.echo()), 3), S.Link.is(u, two, 17, 0))), Gc.And(Gc.And(S.Link.is(u, two, 44, 0), S.Link.is(u, two, 45, 0)), Fd.Never.two(v, u)))
+
 # STATEMENT. bs, cs: the buffers before and after; v, u: the views of the lane l; o: how many lanes had their turn; b: the bank that this dispatch reads; notes: the words that nobody but the lanes with a note writes.
 # The clause of the open offers (Opens.now) is asked for the buffers after
 def Free.law() -> Type:
-  @+x: N.Turn -> @+o: Nat -> @+t: S.Task -> @+xs: Tasks() -> @+ys: Tasks() -> @+id: Nat -> @+f: S.Offer -> @+fs: S.Frames() -> @+h: S.Hand -> @+p: S.Point -> @+es: List<&2, S.Entry> -> @+vs: Nats() -> @+bs: Mm.Buffers -> @+cs: Mm.Buffers -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+notes: List<&2, Gc.Spot> -> @+b: U32 -> @+q: Bool -> @+end: U32 -> @+fc: U32 -> @+ready: U32 ->
-    S.Yes(S.Nats.once(List.append(&2, Nat, S.Tasks.owns(Before(t, xs, Work(id, f, fs, h, p, es), ys)), vs))) -> {Bool.or(U32.is_eq(b, 0), U32.is_eq(b, 1)) == True{} : Bool} -> S.View.of(bs, l, two, v) -> S.View.of(cs, l, two, u) -> Fd.Failed(v, u, q, end, two, id, es, b, fc, ready) -> Gc.Spots.has(notes, id, S.Record.words()) ->
+  @+x: N.Turn -> @+o: Nat -> @+t: S.Task -> @+xs: Tasks() -> @+ys: Tasks() -> @+id: Nat -> @+f: S.Offer -> @+fs: S.Frames() -> @+h: S.Hand -> @+p: S.Point -> @+es: List<&2, S.Entry> -> @+vs: Nats() -> @+bs: Mm.Buffers -> @+cs: Mm.Buffers -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+notes: List<&2, Gc.Spot> -> @+b: U32 ->
+    S.Yes(S.Nats.once(List.append(&2, Nat, S.Tasks.owns(Before(t, xs, Work(id, f, fs, h, p, es), ys)), vs))) -> {Bool.or(U32.is_eq(b, 0), U32.is_eq(b, 1)) == True{} : Bool} -> S.View.of(bs, l, two, v) -> S.View.of(cs, l, two, u) -> Gone(v, u, two, id, b) -> Gc.Spots.has(notes, id, S.Record.words()) ->
       N.Opens.now(N.Tasks.open(Before(t, xs, Work(id, f, fs, h, p, es), ys)), x, o, List.append(&2, Nat, S.Tasks.owns(Before(t, xs, Work(id, f, fs, h, p, es), ys)), vs), cs) -> N.Records.quiet(S.Tasks.wants(Before(t, xs, Work(id, f, fs, h, p, es), ys)), vs, bs) ->
         Gc.And(N.Lane.free(two, u, cs, notes, S.Tasks.wants(Now(t, xs, ys)), vs), Gc.And(N.Echo.now(x, o, two, u, cs, notes, Now(t, xs, ys), vs), N.Records.quiet(S.Tasks.wants(Now(t, xs, ys)), vs, cs)))
 
@@ -259,16 +264,16 @@ def bank.if(p: Bool, q: Bool, +b: U32, +e: {U32.is_eq(b, 0) == p : Bool}, +f: {U
     case False{} False{} h:
       K.ff((Gc.Alt({U32.add(2, b) == 2 : U32}, {U32.add(2, b) == 3 : U32})), h)
 
-def free.of(+x: N.Turn, +o: Nat, +zs: Tasks(), +ys: Tasks(), +id: Nat, +f: S.Offer, +fs: S.Frames(), +h: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +vs: Nats(), +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +l: Nat, +notes: List<&2, Gc.Spot>, +b: U32, +q: Bool, +end: U32, +fc: U32, +ready: U32,
-  +k: L.Once(L.On(S.Tasks.owns(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), vs)), +hb: {Bool.or(U32.is_eq(b, 0), U32.is_eq(b, 1)) == True{} : Bool}, +vv: S.View.of(bs, l, two, v), +vu: S.View.of(cs, l, two, u), fd: Fd.Failed(v, u, q, end, two, id, es, b, fc, ready), +nt: Gc.Spots.has(notes, id, S.Record.words()),
+def free.of(+x: N.Turn, +o: Nat, +zs: Tasks(), +ys: Tasks(), +id: Nat, +f: S.Offer, +fs: S.Frames(), +h: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +vs: Nats(), +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +l: Nat, +notes: List<&2, Gc.Spot>, +b: U32,
+  +k: L.Once(L.On(S.Tasks.owns(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), vs)), +hb: {Bool.or(U32.is_eq(b, 0), U32.is_eq(b, 1)) == True{} : Bool}, +vv: S.View.of(bs, l, two, v), +vu: S.View.of(cs, l, two, u), fd: Gone(v, u, two, id, b), +nt: Gc.Spots.has(notes, id, S.Record.words()),
   +op: N.Opens.now(N.Tasks.open(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), x, o, L.On(S.Tasks.owns(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), vs), cs), +qu: N.Records.quiet(S.Tasks.wants(Al.Tasks.at(zs, Work(id, f, fs, h, p, es), ys)), vs, bs)) ->
     Gc.And(N.Lane.free(two, u, cs, notes, S.Tasks.wants(List.append(&2, S.Task, zs, ys)), vs), Gc.And(N.Echo.now(x, o, two, u, cs, notes, List.append(&2, S.Task, zs, ys), vs), N.Records.quiet(S.Tasks.wants(List.append(&2, S.Task, zs, ys)), vs, cs))):
   match fd:
-    case (_, ((_, (+e1, (+e2, +e3))), ((_, +nv), _))):
+    case ((+e1, (+e2, +e3)), ((+e4, +e5), +nv)):
       +ts = List.append(&2, S.Task, zs, ys)
-      (Inl{e3}, (Inr{(id, (U32.add(2, b), (3, (e1, (e2, (bank.if(U32.is_eq(b, 0), U32.is_eq(b, 1), b, {==}, {==}, hb), (nt, (no.owner(zs, id, f, fs, h, p, es, ys, vs, k), Inl{({==}, open.now(S.Nats.has(N.Tasks.open(ts), id), zs, ys, id, f, fs, h, p, es, vs, x, o, cs, {==}, op))}))))))))},
+      (Inl{(e3, (e4, e5))}, (Inr{(id, (U32.add(2, b), (3, (e1, (e2, (bank.if(U32.is_eq(b, 0), U32.is_eq(b, 1), b, {==}, {==}, hb), (nt, (no.owner(zs, id, f, fs, h, p, es, ys, vs, k), Inl{({==}, open.now(S.Nats.has(N.Tasks.open(ts), id), zs, ys, id, f, fs, h, p, es, vs, x, o, cs, {==}, op))}))))))))},
         records(S.Tasks.wants(ts), vs, bs, cs, v, u, shared(bs, l, two, v, vv), shared(cs, l, two, u, vu), nv, wants.less(zs, Work(id, f, fs, h, p, es), ys, vs, bs, qu))))
 
 def free() -> Free.law():
-  +x => +o => +t => +xs => +ys => +id => +f => +fs => +h => +p => +es => +vs => +bs => +cs => +v => +u => +two => +l => +notes => +b => +q => +end => +fc => +ready => +k => +hb => +vv => +vu => fd => +nt => +op => +qu =>
-    free.of(x, o, Con{t, xs}, ys, id, f, fs, h, p, es, vs, bs, cs, v, u, two, l, notes, b, q, end, fc, ready, k, hb, vv, vu, fd, nt, op, qu)
+  +x => +o => +t => +xs => +ys => +id => +f => +fs => +h => +p => +es => +vs => +bs => +cs => +v => +u => +two => +l => +notes => +b => +k => +hb => +vv => +vu => fd => +nt => +op => +qu =>
+    free.of(x, o, Con{t, xs}, ys, id, f, fs, h, p, es, vs, bs, cs, v, u, two, l, notes, b, k, hb, vv, vu, fd, nt, op, qu)
