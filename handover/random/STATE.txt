@@ -1,0 +1,23 @@
+RANDOM RUNS OF THE LANES (run c), with a reader of the state after each dispatch. State: runs on dd27accc4 not finished
+WHAT IT CHECKS. runc.py: the value against the WASM target; with a limit of pages >= the least of one lane the value must come, below it the value or exit 4 (no memory). Any clause "CASE FALSE" of the reader is BAD.
+reader.patch (for dd27accc4): machine.rs look(), on with CHECK=1; and group.bend: the FIRST module is the lane module (Wait.shader = Group.shader). So the ordinary first module and "a later module from dispatch 64 on" are NOT tested here.
+Clauses "TXT .." are from lanes_now.bend of 732a0891d: Mode.now, Entries.count, Room.now, Watched.at, Rested, Root.back, Halts.at, Halted.from, Halted.past, Task.leaves. LEAK: pages of arrays counted <= pages there. The others (EIGHT, LONG, FREE, CK, ASK, J ..) are of older texts.
+Control: BREAK=MODE:WORD:VALUE falsifies one word of the reader's copy (MODE: number in group.bend; WORD 1000+i: control word i). Tried for all TXT but Task.leaves, Room.now, Halted.past.
+Not read: that the last noted frame is in the chain of the running call. Spirv.need is not computed: the limits are near the least of one lane, found by bisection.
+"OFF no entry" was a guess of the reader, not of the text: a refusal puts the mode off and keeps the noted frames (Task.words has no premise on the mode). Removed.
+PROGRAMS. later: first array by work beside the program (small arrays). large: the same with 2^14 values. leak: many such calls (from handover/stop). grow, deep: memory near the limit, deep offers.
+
+RAN on d11f0b333: 2279 runs: usual seed 11: 354; later seed 12: 893; pages seed 0: 873; memory seed 13: 159 (stopped). 2204 right, 68 no memory below the least of one lane, 7 no verdict (time), 0 wrong.
+ Four clauses were left out of the verdict there (CK stop, CK off, OFF no entry, Task.away); none is left out now. leak.bend leaks there in 7 of 24 runs (value right), with dd27accc4 in 0 of 24.
+RAN on dd27accc4: arrpages seed 21: 580 runs, 550 right, 27 no memory below the least, 3 no verdict (time), 0 false clauses. LATER PARTS: arrays 22, pages 0, memory 23, usual 11, later 24: not finished when this was written.
+
+OPEN
+1. The 3 without a verdict: large, input 2 3 10000 3 2000 25684, least of one lane 49 pages; 46 pages with 3000:2, 47 with 700:8,20000:1,700:4,5000:4,500:4,500:64,100000:3, 48 with six times 5000:3, then 300000:3. They ran over 25 s. Slow, or no end (the fault that dd27accc4 repairs was of this kind)? Not known yet. Other limits below a least end soon with exit 4.
+2. The parts that are not finished. 3. A real GPU: all runs are on llvmpipe.
+
+COMMANDS, from the root of a checkout of dd27accc4 (this folder copied to handover/random, bun, cargo, a Vulkan driver):
+ patch -p1 < handover/random/reader.patch; cp handover/random/*.bend src/Targets/shared/tests/progs/; bash handover/random/build.sh
+ python3 handover/random/runc.py KIND SECONDS SEED      KIND: arrpages arrays pages memory usual later. Log: runc_KIND_SEED.log, bad runs: rc_KIND_SEED/bad*.err
+ bash handover/random/all.sh                            all parts, about 25 minutes, 2 cores (taskset -c 2,3), under 1 GB
+ bash handover/random/one.sh large "2 3 10000 3 2000 25684" 46 3000:2      one run; the reader's lines are in e_1
+ python3 handover/random/leakr.py leak 25 7 big         only the check of the pages of arrays
