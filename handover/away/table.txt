@@ -1,0 +1,38 @@
+Decide.law(Way.away) of lanes_lane.bend: the first lane, its program parked (Aside is not 0), decides. The pass is Group.decide at stage 9. Read on wip/engine 480d95023; only the counts named here were judged by this track.
+The law from two named premises is lanes_away_law.bend in this folder (`away`, 5101 found, 0 refused, 0 unknown, on that tree): Runs.law, how the pass runs, and After.law, the state after it.
+
+THE LANDINGS. 17: the link that says what the lane does. "look": Park.look is asked, that is Fail is 0 and (Run is 0 or Wish is 1). It goes back when the record that the program waits for has a word (there), or Wish is 1, or it looked more than Patience times.
+ no  before Work.start's second half   after it                      look              lands in
+ 1   17 = 0, no offer                  Run 0                         stays             Over
+ 2   17 = 0, no offer                  Run 0                         goes back         Backs
+ 3   17 = 4, result there, needed      17 := 1, Run 1, Wish 0        not asked         Works
+ 4   17 = 4, result there, needed      17 := 1, Run 1, Wish 1        goes back always  Backs
+ 5   17 = 4, result there, unneeded    17 := 5, Run 0, Fail 1        not asked         Over
+ 6   17 = 4, no result, said in both   17 := 0, Run 0                stays / goes back Over / Backs
+ 7   17 = 4, no result, waits on       17 = 4,  Run 0                stays / goes back Over / Backs
+ 8   17 = 1, needed                    Run 1, Wish 0                 not asked         Works
+ 9   17 = 1, needed                    Run 1, Wish 1                 goes back always  Backs
+ 10  17 = 1, unneeded                  17 := 5, Run 0, Fail 1        not asked         Over
+ 11  17 = 0, an offer: Enter, 17 := 1  as 8, 9 or 10                 as there          Works / Backs / Over
+ With Wish 1 and no failure the lane never works in this pass: so Works has Wish 0.
+
+WHAT THERE IS FOR EACH, and what it lacks here
+ all     up to Work.start: decides.bend `Owner`, lanes_starts.bend for the modes but Mode.asked; packet2 lanes_owner_start.bend for all modes. They ask nothing of Aside.
+ 1-10    first half of Work.start: takes_run.bend `works`, for any parked place p (Goes(xs, 0, p)). Offers given away are marked in 8-10 (Bt.Marked).
+ 1-10    second half: work_whole.bend `whole`, for any Aside: Does.rests (1, 2), Does.left (3-7), Does.works (8-10). Its end is P.Next(Look(..)): the end, or Park.look.
+ 2 4 6 7 9 11   Park.look: park_look.bend `proven`. 1, 6 and 7 use it too, with the answer "stays".
+ 3       the end (Lates, Top): lanes_left_again.bend, for a helper. Lacks: l = 0, so Mode.many, Flat read from memory, Lo not set.
+ 1 6 7   lanes_left_pass.bend, lanes_left_waits.bend, for a helper and without a look.
+ 5 10    lanes_ended_pass.bend (engine), for a helper; the state after it is the join that engine asks packet for.
+ 8       NO file of another session for the whole pass: Way.works, of a helper, is the nearest. top_again.bend and decides_text.bend `Turn` give the end.
+ 11      lanes_takes_on.bend and lanes_enter*.bend: lanes_enter.bend is on When(Me, Fresh) then Clean, so the lane 0 makes only Clean. simspirv's lanes_enter_way.bend and lanes_enter_decides.bend are for l > 0.
+ Backs   lanesheap: Back.law from here on (lanes_back_place, lanes_back_waits), and Returning of park_home.bend.
+ save    packet2 lanes_first_saves.bend: the lane AT its place. lanes_lane.bend Saved for a lane that is away: nobody.
+
+TO CHECK IN THE STATE, before any proof of Runs.law
+ a  Knows asks of the first lane: the word 0 of buffer 2 is 0, or Flat is not 0. On the way to Backs this pass does not set Flat, which is 0 (Fresh). So there must be no flat arrays while the program is parked.
+    By reading, the code keeps this: Beside parks only with Flat 0, and Alone gives up before a lane that works for an offer writes an array (group.bend). But N.Root.parks of lanes_now.bend has no clause that says it: it only
+    has that buffer 2 is as it was when the lane left. Either a clause "the word 0 of buffer 2 is 0" there, or a proof that the rest of the state gives it. Not proven false, not proven true.
+ b  In 7 the lane goes back while 17 is 4: its own bank said that it leaves, and it still waits for a record. The way back has to forget this work: see that Back.law takes a state with 17 = 4.
+ c  Mode is many while the program is parked (so Late is not 2, and the checkpoint is there: Wants asks for it when Wish is 1).
+ d  In 11: can the record of an offer just taken say already that nobody needs it? Then Enter is followed by 17 := 5 in the same pass.
