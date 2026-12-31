@@ -1,4 +1,5 @@
 import Base
+import ./valid.bend as Va
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
@@ -176,10 +177,15 @@ def alt.puts(+m: Mm.Buffers, +top: Nat, +two: U32, +sp: Nat, bank: Bool, +d: Nat
     case True{}:
       local.puts(m, top, two, sp, False{}, d, r4, hr, hsp, hd)
 
-# the register k of 8
-def reg.loads(+k: Nat, +hk: Li.Le(1n+k, 8n)) -> My.Yes(My.Loads(St.At(Nat.add(k, 8n)))):
+def reg.loads.low(+k: Nat, +hk: Li.Le(1n+k, 15n)) -> My.Yes(My.Loads(St.At(Nat.add(k, 8n)))):
   loads.low(Nat.add(k, 8n), Li.le([k], [], Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Unit{}, {==}),
-    Li.le([k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}}, Li.E.k{23n}, (hk, Unit{}), {==}))
+    Li.le([k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{15n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}}, Li.E.k{23n}, (hk, Unit{}), {==}))
+
+# the register k that a code may read
+def reg.loads(+k: Nat, +hv: {Va.Reg.is_valid(k) == True{} : Bool}) -> My.Yes(My.Loads(St.At(Nat.add(k, 8n)))):
+  Va.cases(My.Yes(My.Loads(St.At(Nat.add(k, 8n)))), k, hv, +l => reg.loads.low(k, l), +l => +h =>
+    loads(Nat.add(k, 8n), N.fits.le(Nms.n31(), Nat.add(k, 8n), Nms.n32(), Li.le([k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{24n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nms.n32()}, (h, Unit{}), {==}), {==}),
+      Li.le([k], [Li.Two{Li.E.k{17n}, Li.E.v{0n}}], Li.E.k{25n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, (l, Unit{}), {==})))
 
 # the call sp that has not returned
 def saved.loads(+sp: Nat, +hsp: Li.Le(1n+sp, Nms.n16())) -> My.Yes(My.Loads(St.At(Nat.add(Nms.n32(), sp)))):
@@ -210,9 +216,9 @@ def inv.loads(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.
   My.Yes(My.Loads(St.At(Nat.add(j, Fr.Fp(Fr.Depth(cs), top, bank))))):
   local.loads(m, top, Fr.Depth(cs), bank, j, Sp.inv.room(n, top, two, s, vs, cs, bank, m, h), hsp, hj)
 
-def reg.puts(+two: U32, +i: Nat, +hi: Li.Le(1n+i, 8n)) -> My.Yes(My.Puts(two, St.At(Nat.add(8n, i)))):
-  puts.low(two, Nat.add(8n, i), (%K.add.comm(i, 8n) : My.Yes(My.Loads(St.At(_))); reg.loads(i, hi)),
-    Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{8n}, Li.E.v{0n}}}, Li.E.k{Nms.n64()}, (hi, Unit{}), {==}))
+def reg.puts(+two: U32, +i: Nat, +hv: {Va.Reg.is_valid(i) == True{} : Bool}) -> My.Yes(My.Puts(two, St.At(Nat.add(8n, i)))):
+  puts.low(two, Nat.add(8n, i), (%K.add.comm(i, 8n) : My.Yes(My.Loads(St.At(_))); reg.loads(i, hv)),
+    Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{24n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{8n}, Li.E.v{0n}}}, Li.E.k{Nms.n64()}, (Va.small(i, hv), Unit{}), {==}))
 
 # a slot of a frame whose number is small enough
 def frame.loads(+sp: Nat, +top: Nat, +bank: Bool, +j: Nat, +f: {N.fits(Nms.n31(), Nat.add(j, Fr.Fp(sp, top, bank))) == True{} : Bool}) -> My.Yes(My.Loads(St.At(Nat.add(j, Fr.Fp(sp, top, bank))))):

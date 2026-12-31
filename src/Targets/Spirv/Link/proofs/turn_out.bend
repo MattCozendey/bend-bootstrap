@@ -1,4 +1,5 @@
 import Base
+import ./state.bend as St
 import ../../tuning.bend as Tune
 import ../../../shared/proofs/word.bend as Wp
 import ../../../shared/outcome.bend as Oc
@@ -189,7 +190,7 @@ def turn.after.run.read0(rd: Maybe<&2, Re.Bs()>, +fb: Nat, +nf: Nat, +c_src: Rp.
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: St.Regs(gs2), +hpg2: Li.Le(1n, pg2),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), Ss.TurnStepBound(fb)),
   +ecfg: {Sure.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
   +hoat: Ss.OpenAllTrue(gs_0, oks_pre),
@@ -220,7 +221,7 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: St.Regs(gs2), +hpg2: Li.Le(1n, pg2),
   +hpl_turn: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), at_turn),
   hbl_turn: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), Ss.TurnStepBound(fb)),
@@ -269,7 +270,7 @@ def turn.after.run.code(status: Nat, +fb: Nat,
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: St.Regs(gs2), +hpg2: Li.Le(1n, pg2),
   +hpl_turn: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), at_turn),
   hbl_turn: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), Ss.TurnStepBound(fb)),

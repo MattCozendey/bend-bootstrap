@@ -1,4 +1,6 @@
 import Base
+import ./valid.bend as Va
+import ./state.bend as St
 import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
@@ -35,7 +37,7 @@ import ../../../../Shared/proofs/nums.bend as Nu
 def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers) -> Data:
   +bs = Ls.Source.bodies(c)
   +n : Re.Nums = Re.Nums{ps, ls, ms}
-  K.P2({Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
+  K.P2({Va.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
     K.P2(Li.Le(8n, top),
       K.P2({N.fits(Nu.n24(), top) == True{} : Bool},
         K.P2(Pk.BodiesLocalsLe(bs, top),
@@ -52,7 +54,7 @@ def StateInv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: Lis
       K.P2(Ce.FlatZero(m, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
         K.P2(Gw.SizeBound(m, 1, most),
           K.P2(Gw.SizeBound(m, 2, most),
-            K.P2(Li.Le(1n, pg), Li.Le(Nv.Wds.length(gs_r), 8n)))))))
+            K.P2(Li.Le(1n, pg), St.Regs(gs_r)))))))
 
 def AllTrue(bs: List<&2, Bool>) -> Data:
   match bs:
@@ -125,6 +127,6 @@ def state_inv.pg1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r
 def state_inv.gs8(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
   +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +m: Mm.Buffers, +most: U32,
-  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Li.Le(Nv.Wds.length(gs_r), 8n):
+  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> St.Regs(gs_r):
   (_, (_, (_, (_, (_, (_, gs8)))))) = h
   gs8
