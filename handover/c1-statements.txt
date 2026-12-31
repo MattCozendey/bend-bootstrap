@@ -1,0 +1,15 @@
+C1, statements. File: src/Targets/Spirv/Build/proofs/lanes_holds.bend (S = lanes_state.bend, Gc = gc_spec, Hp = gc_heap, Ah = arr_hold, Ak = arr_kept)
+
+Keeps(m, y, shown, n, y2, shown2): Hp.Keeps of the cells new and old of y and y2, and the cells shown have the same words in n, and shown2 is some cells, then shown.
+Flat.none(m): the word 0 of the arrays of m is 0. This is what the machine tests (Flat, Group.decide), and then there is no block.
+
+keep        Keeps(m, y, shown, n, y2, shown2) -> Ah.Grows(m, n) -> S.Holds(m, y, shown, z, w) -> S.Holds(n, y2, shown2, z, w)            and keep.all for S.Holds.all
+plain       Flat.none(m) -> S.Holds(m, y, shown, z, w) -> the word holds z itself (S.Holds.at), so what the arrays of another lane do cannot change it
+keep.plain  Keeps(..) -> S.Holds.at(z, m, ..) -> S.Holds.at(z, n, ..)            with no premise on the arrays
+shown.plain Ak.Pure(z) -> w is no word of an array -> S.Holds(m, Lay{Nil{}, Nil{}}, shown, z, w) -> S.Holds.at(z, m, Nil{}, Nil{}, shown, word w)
+show        Flat.none(m) -> Ak.Pure(z) -> S.Holds(m, y, shown, z, w) -> S.Holds(m, Lay{Nil{}, Nil{}}, Show.of(y, shown), z, w)
+            Show.of(Lay{new, old}, shown) = the cells of new, those of old without the mark, then shown
+points      a word that holds a cell points to one of new, old or shown, or is the bottom frame
+inside      Space.fit(y, s) -> each cell of its new and old is in one of Space.spans(y, s)
+others      Cells.fine(y, c) -> two lanes l and h with memory -> m and k are the same outside of the spans of l -> Keeps for the lay of h and shown, from m to k
+            so what the lane h holds stays, whatever l writes
