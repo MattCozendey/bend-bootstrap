@@ -35,22 +35,13 @@ The scripts are files now: handover/scripts (WORKTREE = root of the repo, SCRATC
   sees: Role.at and Out.at out of the traces. role.open.one: an offer is closed. role.open.over: all that was offered for a call is gone. role.work.turn, out.open.turn, out.work.one.
  The last judged whole book: commit 2e58162e, our solver finds 97678 of 97678 defs. src/main.bend imports ended, wake, ends, dies and sees.
 
-5. NEXT. Nothing of L1, L2, L3, L4, L6, L7, L9, P5 and Partner is proven.
- a. Link.died (only for a helper: when main ends, the pair ends, nest.bend Both.end). Done: the clauses of Local after Side.end (dies), end_all, close_all. Open:
-    - the users of the nodes after Side.end: the keys of the side are gone, but they are lost only later (lose_all). So Rest needs a list of nodes that are still to be lost. Way: let h in Rest be a pair {sizes, debt}
-      and let Node.of add times(debt, n) before x. All callers pass h on as it is, so only rest*.bend and the type in mkstops.py (TY) and mkclose.py (shut.rest) change.
-    - the sum over keys is the count of the list Tickets.calls(Tree.keys(t), t).
-    - the clause dead for the side: after end_all nobody runs a call of it (clause work, done = the keys of work), after close_all it has no ticket (sees.ticks).
-    - unheld_all, which is L6.
- b. L6: Link.bury. A node with no users: from the count 0 follows that no key, no kid, no call and no answer names it. Then the clauses key_node, cell_node, call_node, answer_node, kids stay without it.
- c. L1. Two things are missing in the invariant (whole.bend), found by reading, not by a run:
-    - BODIES. Core says how many bytes a body has, not what they are. Slices.read needs for each node n: Body.is(names, the values of its kids, the bytes of n) == Some(item of n). So: a clause over the heap of nest.bend.
-    - TOKENS. Claim.real and Claim.gives are proofs of a Type, so each can be used only once. A call that is new carries one Offer.is_real, and an open call with a value one Offer.gives. Keep them in two tables by the number
-      of the call (Ro.Table, tables.bend has its lemmas) with one proof for each row. The steps of L5 only take such calls away, but Link.ended with a value brings one. Turn.at must then say one thing more:
-      a call is new, or has a value, only if it was so before.
-    Then: Cut.go (children first, over the list of jobs), Line.short and Line.long, Line.go, Went, Link.line. A row for a side that waits: Line.is_over says that Wait.is_over holds for the talk after it.
-    Says.hear asks Talk.ready only at the end, so first prove it with a talk that goes on.
- d. L2, L3, L4, L7, L9, then P5 and Partner as in plan-proof.txt.
+5. DONE SINCE THEN, AND NEXT
+ L5, L6, Link.died and L1 (the row of a role) are proven. The files of L1, in their order (src/Targets/Pair/proofs/link):
+   blocks (bytes of a body say its item), cut, cuts, cut_go (Link.cut is right for a talk), tokens (a claim is used once), talks, talk_steps, talk_over, talk_says, talk_rows, talk_begin (what a step does to the four tables of a talk),
+   hears (a row that is heard, without the end), waits (which command ends a wait), rows (what stays: Keeps), row_start, line (Ok: the record of a row in the making), row_shut, row_cut, row_answer, row_cancel, row_submit (one command each),
+   needs, still, fresh (three facts that each step of the link keeps), row_line (Line.go and Line.queue), row_end (Link.line), row_go (evict, start; the last law is `launch`).
+ Next: L2 (the message to the outside, the same with notes and entries), L3 (Link.told), L4 (Link.says), L7, L9, P5, Partner. See plan-proof.txt.
+ Not proven yet: the size of a row (for P5), and that something is always done when it can be.
 
 6. LEARNED
  {a == b} rewrite: "%e : Motive(_); body", e: x == y, the goal has y at _, x is then to prove. Inside an argument put it in parentheses.
