@@ -15,8 +15,10 @@ TOOL  ask2.sh can not judge turns_gives.bend: the book of the Build proofs comes
 SECOND LIST (decisions of the supervisor)
  1a TEXT, src/Targets/Pair/role.bend: Offer.is_real = Offer.is_needed (the old text) or Offer.is_stuck (a frame of the run gets stuck, by Step.sticks, before its call). Done at 916b3f1.
  1b TEXT, never.bend: Never. NO PROOF YET, so nothing imports this file. What is there: a block that ends stuck has right frames too (N.Halts in Compiler/Drive/proofs/run.bend, with Drive and Flat proofs changed for it).
-    PLAN: (i) K: each part of the frames of a run gives a run that is never wrong for some value. The states of Naive/proofs/state.bend (Cf, Fr, Res) say it where a coarse step ends; in between it needs that no
-    step pops a frame but the last one (a field in K.KE and K.KP of Naive/proofs/kit.bend). Kinds alone do not do it: a def that is no function can have arms that nobody reaches and that name it as one.
+    PLAN: (i) K: Goes in Compiler/Drive/proofs/k_frames.bend, an OPEN LEMMA (text only): each frame of a run of K goes on with some value and is never wrong.
+    What was tried on paper: 1. Kinds (Code/proofs/kinds.bend) do not say that a called def is there, nor how a list of arguments is built. A def that is no function can also have arms that nobody reaches and that
+    name it as a function. 2. The shapes of Flat/proofs/run_kind.bend know the arms, but not the lists. 3. The states Cf and Fr of Naive/proofs/state.bend say it at the end of each coarse step (St.step). But inside one
+    coarse step a dead argument runs (rawk.bend, const.bend), over frames that are pushed and popped in between. So K.KE, K.KP and Pk.KB would have to say that all frames on the way are good.
     (ii) N.Real gets a second case, a start that is any state of (i). (iii) with run_long.bend: a frame that the program pushed goes on right with some value. (iv) the paths of partner.bend, the code of a cut, the joined blocks.
  2  role_form.bend, FACTS main, worker: 927 of 927 in its small book.
  3  src/Targets/Pair/proofs/make_homes.bend, FACTS ok, is_ok (premises: the book is read, and its bytes are few). The defs of this file are written with those of make.bend, which is not on this branch.
