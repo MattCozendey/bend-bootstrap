@@ -1,0 +1,60 @@
+--- a/src/Targets/Spirv/Build/proofs/lanes_now.bend
++++ b/src/Targets/Spirv/Build/proofs/lanes_now.bend
+@@ -806,11 +806,32 @@
+         Gc.And(Gc.And(S.Cpu.saved(x, v), Gc.And(S.View.same(0n, u, v, two), Gc.And(Scan.same(u, v, two), S.Control.is(u, 0, 0)))), Gc.And(Gc.And(Scan.none(u, two), Steps(j, two, x, u, z, w)),
+           Gc.And(Gc.And(Call.at(n, ms, top, 0n, c, k, z, w, cs, s), Room.keeps(S.Cells.mem(cs), s, 24n)), Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s)))))))))))
+ 
++# THE FIRST LANE COLLECTS BEFORE IT MAKES PIECES. Pieces.want of ../../Machine/group.bend begins this at the start of the call c, in the mode none, when the memory has room for the pieces: no turn of the machine leads from there into the
++# collector, as the nursery is not full. So the walk begins behind Collect: y is the machine at the start of the call, and x is where Collect puts it. All that Collect writes is behind the words of the call: the function, as a place of the runtime
++def Gathers.at(+n: Lr.Nums, +top: Nat, +c: Ss.Call, y: S.Cpu, x: S.Cpu, +v: Mm.Buffers) -> Data:
++  match y x:
++    case S.Cpu{_, +fp0, +alt0, +sp0, +acc0} S.Cpu{+pc, +fp, +alt, +sp, +acc}:
++      Gc.And(Gc.And(Gc.And({fp == fp0 : U32}, {alt == alt0 : U32}), Gc.And({sp == sp0 : U32}, {acc == acc0 : U32})), Hp.Ex(Bool, bank => Hp.Ex(U32, at => Hp.Ex(U32, tb => Hp.Ex(U32, i => Hp.Ex(Nat, k => Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, Gc.And(Lr.Place.at(n, Ss.Call.fn(c), at),
++        Gc.And(Gc.And({Me.Read(v, 3, at) == Some{Gr.U(k)} : Maybe<&2, U32>}, Gc.Le(1n+k, 41n)), Gc.And(Gc.And({Me.Read(v, 3, 1) == Some{tb} : Maybe<&2, U32>}, Gc.And({Me.Read(v, 3, U32.add(tb, Gr.U(1n+k))) == Some{i} : Maybe<&2, U32>}, {pc == U32.inc(i) : U32})),
++          Gc.And(W.Holds(v, 0, Ls.At(Nat.add(Fr.Fp(1n, top, bank), k)), 0, 0), W.Holds(v, 0, Ls.At(Nat.add(Fr.Fp(1n, top, bank), 1n+k)), at, 1920))))))))))))
++
++# there are no arrays, and the first lane has counted the pieces that it is to make
++def Gathers.mode(+v: Mm.Buffers, +two: Nat) -> Data:
++  Gc.And(S.Link.is(v, two, G.At.mode(), G.Mode.none()), Gc.And({Me.Read(v, 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, G.At.many(), x), {U32.is_eq(x, 0) == False{} : Bool}))))
++
++# as Lane.goes, with the walk of Halts.at. A collection notes nothing
++def Lane.gathers(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
++  match g:
++    case Prog{+bs, +n, +y, +top, +two, +ms}:
++      Gc.And(Gc.And({l == 0n : Nat}, {own == None{} : Maybe<&2, S.Own>}), Gc.And(Gathers.mode(v, two), Hp.Ex(S.Cpu, x0 => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last =>
++        Gc.And(Gc.And(Scan.none(u, two), Gc.And(Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), Gathers.at(n, top, c, x0, x, u))), Gc.And(Steps.on(j, two, x, u, z, w, last), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(Status.now(w, v), Unread(last, w, v))),
++          Hp.Ex(List<&2, S.Noted>, xs => Gc.And(Noted.fine(xs, c, Entries.deep(es, 0n)), Gc.And(Gc.And(Se.Lane.held(0n, y, ks, cs, s, m, w, v, two), Scan.same(w, v, two)), Task.words(None{}, c, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), s)))))))))))))))))))
++
+ def Task.goes(+g: Prog, +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, u: S.Task) -> Data:
+   match u:
+     case S.Task{+own, S.Hand.runs{+l}, S.Point.call{+c}, +es}:
+       Gc.And(S.Records.at(es, cs), Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, Prog.two(g), v), Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), e), Gc.And(Gc.And(S.Link.is(v, Prog.two(g), 17, S.Doing(l, own)), Gc.And(Own.place(own, v, Prog.two(g)), Ready.of(v, Prog.two(g), own, es, said))),
+-        Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Gc.Alt(Lane.goes(g, l, own, c, es, cs, s, v), Lane.comes(g, l, own, c, es, cs, s, v)))))))))
++        Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Gc.Alt(Lane.goes(g, l, own, c, es, cs, s, v), Gc.Alt(Lane.comes(g, l, own, c, es, cs, s, v), Lane.gathers(g, l, own, c, es, cs, s, v))))))))))
+     case _:
+       Empty
+ 
+--- a/src/Targets/Spirv/Build/proofs/lanes_went.bend
++++ b/src/Targets/Spirv/Build/proofs/lanes_went.bend
+@@ -496,14 +496,18 @@
+       Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.Alt({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}, N.Bulk(two, vs, v, ws, u)), Turns.go(k, two, ws, u, d, w)))),
+         Hp.Ex(Mm.Buffers, u => Gc.And(Refused(v, u, two), Turns.go(k, two, vs, u, d, w))))
+ 
+-# THE FIRST LANE HAS r TURNS LEFT IN ITS CALL. most: no call takes more
++# i turns from here the next call begins. stops: this is the call c again
++def Since.left(+g: N.Prog, +c: Ss.Call, +most: Nat, +i: Nat, +bs: Mm.Buffers, +stops: Bool) -> Data:
++  Gc.And(Gc.And(Gc.Le(1n, i), Gc.Le(i, most)), Hp.Ex(Mm.Buffers, v => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Hp.Ex(Ss.Call, e => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(x, v),
++    Gc.And(Turns.go(i, N.Prog.two(g), S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v, z, w), Gc.And(Call.next(stops, N.Prog.blocks(g), c, e), Call.starts(N.Prog.nums(g), e, z, w)))))))))))
++
++# THE FIRST LANE HAS r - most TURNS LEFT IN ITS CALL. most: no call takes more. In the collection before the pieces (N.Lane.gathers) it has r turns left up to the call that it makes again: so to begin this collection makes r less
+ def Since.call(c: Maybe<&2, Ss.Call>, t: N.Turn, +most: Nat, +r: Nat, +bs: Mm.Buffers) -> Data:
+   match c t:
+     case None{} _:
+       {r == 0n : Nat}
+     case Some{+d} N.Turn{+g, _, _, _, _, _}:
+-      Gc.And(Gc.And(Gc.Le(1n, r), Gc.Le(r, most)), Hp.Ex(Mm.Buffers, v => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Hp.Ex(Ss.Call, e => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(x, v),
+-        Gc.And(Turns.go(r, N.Prog.two(g), S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v, z, w), Gc.And(Call.next(At.is(N.Prog.two(g), bs, G.At.mode(), G.Mode.stop()), N.Prog.blocks(g), d, e), Call.starts(N.Prog.nums(g), e, z, w)))))))))))
++      Gc.Alt(Hp.Ex(Nat, i => Gc.And({r == Nat.add(most, i) : Nat}, Since.left(g, d, most, i, bs, At.is(N.Prog.two(g), bs, G.At.mode(), G.Mode.stop())))), Gc.And(N.Gathers.mode(bs, N.Prog.two(g)), Since.left(g, d, most, r, bs, True{})))
+ 
+ def Since(+t: N.Turn, +most: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers) -> Data:
+   Since.call(First.call(N.All.tasks(a)), t, most, r, bs)
