@@ -12,7 +12,17 @@ DONE
     values without them. FACTS levels, fun.tree, frame.tree (Levels.same gives one tree), term, level, and word (one word holds the tree of one value, flat arrays too).
 WHOLE BOOK WITH ALL OF IT at cae1e24: 111,541 of 111,541 defs
 TOOL  ask2.sh can not judge turns_gives.bend: the book of the Build proofs comes out in a wrong order. Judge it with the whole book.
-NEXT  the decision on lemma 3. Then nothing is left on this list.
+SECOND LIST (decisions of the supervisor)
+ 1a TEXT, src/Targets/Pair/role.bend: Offer.is_real = Offer.is_needed (the old text) or Offer.is_stuck (a frame of the run gets stuck, by Step.sticks, before its call). Done at 916b3f1.
+ 1b TEXT, never.bend: Never. NO PROOF YET, so nothing imports this file. What is there: a block that ends stuck has right frames too (N.Halts in Compiler/Drive/proofs/run.bend, with Drive and Flat proofs changed for it).
+    PLAN: (i) K: each part of the frames of a run gives a run that is never wrong for some value. The states of Naive/proofs/state.bend (Cf, Fr, Res) say it where a coarse step ends; in between it needs that no
+    step pops a frame but the last one (a field in K.KE and K.KP of Naive/proofs/kit.bend). Kinds alone do not do it: a def that is no function can have arms that nobody reaches and that name it as one.
+    (ii) N.Real gets a second case, a start that is any state of (i). (iii) with run_long.bend: a frame that the program pushed goes on right with some value. (iv) the paths of partner.bend, the code of a cut, the joined blocks.
+ 2  role_form.bend, FACTS main, worker: 927 of 927 in its small book.
+ 3  src/Targets/Pair/proofs/make_homes.bend, FACTS ok, is_ok (premises: the book is read, and its bytes are few). The defs of this file are written with those of make.bend, which is not on this branch.
+    Its small book refuses one def that is not ours, Build/proofs/walk_sel.bend op.has; it is refused in the small book of walk_sel.bend alone too. The whole book decides.
+TOOL  shake.ts puts the files of proofs in the order of the whole book now, so ask2.sh judges the Build and Drive proofs.
+NEXT  the proof of Never.
 
 ===== THE TASK LIST AS IT WAS GIVEN =====
 Track simrole: what a role is made of, and what an offer means. TASKS, in this order:
