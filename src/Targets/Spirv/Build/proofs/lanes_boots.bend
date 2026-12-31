@@ -97,7 +97,7 @@ def Own.is(+more: Vars(), +i: U32, +x: U32) -> Data:
 # the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode none
 def Idle(+two: Nat, +more: Vars()) -> Data:
   Gc.And(Gc.And(Own.is(more, G.Me(), 0), Gc.And(Own.is(more, G.On(), 1), Gc.And(Own.is(more, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(Own.is(more, G.Mode(), G.Mode.none()), Own.is(more, G.Stage(), 0))))),
-    Gc.And(Gc.And(Own.is(more, G.Ent(), 0), Gc.And(Own.is(more, G.Fc(), 0), Gc.And(Own.is(more, G.Ripe(), 0), Gc.And(Own.is(more, G.Aged(), 0), Own.is(more, G.Spec(), 0))))),
+    Gc.And(Gc.And(Own.is(more, G.Ent(), 0), Gc.And(Own.is(more, G.Fc(), 0), Gc.And(Own.is(more, G.Ripe(), 0), Own.is(more, G.Aged(), 0)))),
       Gc.And(Gc.And(Own.is(more, G.Goes(), 0), Gc.And(Own.is(more, G.Again(), 0), Gc.And(Own.is(more, G.Join(), 0), Gc.And(Own.is(more, G.Late.var(), 0), Own.is(more, G.Fail(), 0))))),
         Gc.And(Gc.And(Own.is(more, G.Aside(), 0), Gc.And(Own.is(more, G.Wish(), 0), Own.is(more, G.Early.var(), 0))), Gc.Alt(Own.is(more, G.Watch(), 0), Own.is(more, G.Watch(), 4294967295))))))
 
@@ -248,7 +248,7 @@ def Memory(+v: Mm.Buffers) -> Data:
 
 # The words of the first lane for itself: no work, no entries, no parked place, no checkpoint, the mode none, and the epoch e
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 22, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0)))))),
+  Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))))),
     Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), 0), Gc.And(S.Link.is(v, two, G.At.mode(), G.Mode.none()), Gc.And(S.Link.is(v, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, 4294967294))))),
       Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), S.Link.is(v, two, G.At.last(), 0))))))
 
