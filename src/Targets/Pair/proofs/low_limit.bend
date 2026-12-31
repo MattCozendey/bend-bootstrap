@@ -23,7 +23,7 @@ import ./low_ops.bend as Op
 import ./low_core.bend as Co
 import ../Model/follows.bend as F
 import ../Model/proofs/small.bend as S
-import ./raw_fall.bend as Rf
+import ../Model/raw_fall.bend as Rf
 import ./low_waits.bend as Wa
 import ./low_quiet.bend as Qu
 import ./low_turn.bend as Tu

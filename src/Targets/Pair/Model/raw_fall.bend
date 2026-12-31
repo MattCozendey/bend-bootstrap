@@ -1,13 +1,15 @@
-# The fall of the raw host is a fall of the loop
+# The fall of the real host is a fall of the loop
+# ==============================================
+
 import Base
 import ../../../Shared/tree.bend as Tr
 import ../../shared/target.bend as T
 import ../../shared/outcome.bend as Oc
-import ../Model/host.bend as H
-import ../Model/raw.bend as Raw
-import ../Model/bind.bend as Bi
-import ../Model/follows.bend as F
-import ../Model/raw_loop.bend as L
+import ./host.bend as H
+import ./raw.bend as Raw
+import ./bind.bend as Bi
+import ./follows.bend as F
+import ./raw_loop.bend as L
 import ../control.bend as C
 import ../storage.bend as M
 
