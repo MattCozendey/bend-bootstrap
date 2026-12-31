@@ -156,5 +156,9 @@ WORK.BLOCK.LAW (2026-12-31, in work)
   free_flow.bend run: from Run.good alone, the blocks of a helper push no hook and have it (Ready of frames_over.bend), for both targets.
   run_keeps.bend: what a helper keeps from the heap h0 to h, from After. After asks that Reg.hp does not go down: Ss.Here.after does not say it.
   work_round.bend: Work.runs at c -> Work.goes at the next call d (further), or Work.runs at d with the same i (passed); later: more steps.
-  NEXT: the round with After (the new any/ files of wip/sim), the entry of a function with its room (work_room.bend of wip/workroom), at most 3 calls in a row.
+  work_block_room.bend asks: no room at the call c -> c again with the room, or an end of Work.next (law of work_room.bend, merged from wip/workroom).
+  work_enter.bend enter: a call runs the code c0 of its function (Sl.Fun.of) with the room, at once or after a collection, or an end of Work.next.
+  work_turn.bend turn: from Turn (Round of any/sim_round.bend with After) to an end of Work.next, or the same place at a call of a lower rank (Passed).
+  NEXT: Turn from the bodies of any/ (needs Since with hp), Funs.has for each call, then the chain: enter, turn, and again while the rank goes down (at most 3 calls).
+  OPEN PREMISES: Wr.Role.asks and Rk.Covers of the helper of each target; at most 40 words for the function of a call.
   A call can pass to the hook without a step of Flow. Near is not less then: use Reply.law there, it starts at the same Near.
