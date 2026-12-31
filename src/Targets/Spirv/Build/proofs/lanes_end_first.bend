@@ -178,11 +178,21 @@ def words(+two: Nat, +bs: Mm.Buffers, +g: Et.Longs(two, bs)) -> Hp.Ex(Words, w =
 # All other words
 # ---------------
 
-# which bank the next dispatch reads: the other one
+# the words behind the machine that it writes. The next dispatch reads the other bank
+def Own.xs(b: Bool) -> Ew.Nats():
+  match b:
+    case True{}:
+      [50n, 52n, 82n, 107n, 89n, 90n, 91n, 92n, 93n, 94n, 95n]
+    case False{}:
+      [51n, 53n, 83n, 108n, 89n, 90n, 91n, 92n, 93n, 94n, 95n]
+
+def Is.own(+b: Bool, +links: Nat, +p: Nat) -> Bool:
+  Q.Is.host(p) || Q.Has(Own.xs(b), Nat.sub(p, links))
+
 def Loose(+b: Bool, far: Bool, +i: U32) -> Bool:
   match far:
     case True{}:
-      Q.Is.link(Bool.not(b), U32.to_nat(i))
+      Q.Has(Own.xs(b), U32.to_nat(i))
     case False{}:
       Q.Is.host(U32.to_nat(i))
 
@@ -244,26 +254,26 @@ def here(+i: Nat, +two: Nat, +f: Bool, +q: U32, +p: Nat, +hi: Gc.Le(1n+i, 64n), 
   +e1 = {Equal.trans(U32, j, C.Addr(f, 0, Links(two), q), U32.add(Sw.At(0n, two), Gr.U(a)), e, Equal.trans(U32, C.Addr(f, 0, Links(two), q), Gr.U(a), U32.add(0, Gr.U(a)), number(two, f, q), Equal.sym(U32, U32.add(0, Gr.U(a)), Gr.U(a), Gr.zero.l(Gr.U(a))))) : {j == U32.add(Sw.At(0n, two), Gr.U(a)) : U32}}
   Ew.place(0n, i, z, a, p, ha, hp, Equal.trans(Nat, a, U32.to_nat(j), Nat.add(Nat.mul(i, z), p), Equal.sym(Nat, U32.to_nat(j), a, Equal.trans(Nat, U32.to_nat(j), U32.to_nat(U32.add(Sw.At(0n, two), Gr.U(a))), a, Equal.cong(U32, Nat, x => U32.to_nat(x), j, U32.add(Sw.At(0n, two), Gr.U(a)), e1), ja)), Ew.number(i, two, p, hi, hp, fa)))
 
-def loose.at(+two: Nat, +b: Bool, f: Bool, +q: U32, h: S.Yes(Loose(b, f, q))) -> S.Yes(Q.Is.loose(Bool.not(b), Sl.Slice.links(two), Number(two, f, q))):
+def loose.at(+two: Nat, +b: Bool, f: Bool, +q: U32, h: S.Yes(Loose(b, f, q))) -> S.Yes(Is.own(b, Sl.Slice.links(two), Number(two, f, q))):
   match f:
     case True{}:
       +z = {Sl.Slice.links(two) : Nat}
       +n = {U32.to_nat(q) : Nat}
-      %Equal.sym(Nat, Nat.sub(Nat.add(z, n), z), n, K.sub.add(z, n)) : S.Yes(Q.Is.host(Nat.add(z, n)) || Q.Is.link(Bool.not(b), _))
-      %Equal.sym(Bool, Q.Is.link(Bool.not(b), n), True{}, h) : S.Yes(Q.Is.host(Nat.add(z, n)) || _)
+      %Equal.sym(Nat, Nat.sub(Nat.add(z, n), z), n, K.sub.add(z, n)) : S.Yes(Q.Is.host(Nat.add(z, n)) || Q.Has(Own.xs(b), _))
+      %Equal.sym(Bool, Q.Has(Own.xs(b), n), True{}, h) : S.Yes(Q.Is.host(Nat.add(z, n)) || _)
       K.or.t(Q.Is.host(Nat.add(z, n)))
     case False{}:
-      %Equal.sym(Bool, Q.Is.host(U32.to_nat(q)), True{}, h) : S.Yes(_ || Q.Is.link(Bool.not(b), Nat.sub(U32.to_nat(q), Sl.Slice.links(two))))
+      %Equal.sym(Bool, Q.Is.host(U32.to_nat(q)), True{}, h) : S.Yes(_ || Q.Has(Own.xs(b), Nat.sub(U32.to_nat(q), Sl.Slice.links(two))))
       {==}
 
 def May(+i: Nat, +two: Nat, +b: Bool, +p: Nat) -> Bool:
-  Nat.is_eq(i, 0n) && Q.Is.loose(Bool.not(b), Sl.Slice.links(two), p)
+  Nat.is_eq(i, 0n) && Is.own(b, Sl.Slice.links(two), p)
 
 def may(+i: Nat, +two: Nat, +b: Bool, +f: Bool, +q: U32, +p: Nat, h: S.Yes(Loose(b, f, q)), a: Ew.Placed(0n, i, Number(two, f, q), p)) -> S.Yes(May(i, two, b, p)):
   match a:
     case Tuple{e, g}:
-      %e : S.Yes(Nat.is_eq(_, 0n) && Q.Is.loose(Bool.not(b), Sl.Slice.links(two), p))
-      %g : S.Yes(Q.Is.loose(Bool.not(b), Sl.Slice.links(two), _))
+      %e : S.Yes(Nat.is_eq(_, 0n) && Is.own(b, Sl.Slice.links(two), p))
+      %g : S.Yes(Is.own(b, Sl.Slice.links(two), _))
       loose.at(two, b, f, q, h)
 
 def Settled(+ps: C.Cells(), +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +j: U32) -> Data:
@@ -338,15 +348,104 @@ def word.if(q: Bool, +w: Words, +v: Vals, +i: Nat, +two: Nat, +b: Bool, +c: Nat,
     case False{} Tuple{+run, Tuple{+af, _}}:
       Inr{word.of(w, v, two, b, c, vs, bs, cs, U32.add(Sw.At(i, two), Gr.U(p)), hc, sm, rm, ha, al, run, settled(Cells(w), After(w, v, two, b, c), i, two, b, p, bs, cs, hi, hp, fa, e, al, af, same.cells(w, v, two, b, c)))}
 
+def Mine(m: Nat, +i: Nat, +two: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  match m:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Sim.word(i, two, b, p, bs, cs), Mine(p, i, two, b, bs, cs))
+
 def slice(m: Nat, +w: Words, +v: Vals, +i: Nat, +two: Nat, +b: Bool, +c: Nat, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +hc: Gc.Le(c, 6n), +sm: Sw.Small(two), +rm: L.Room(vs), +ha: L.Has.all(Facts(v, two, b, c), vs), +al: C.All(Cells(w), 0, Links(two), bs), +hi: Gc.Le(1n+i, 64n), +hm: Gc.Le(m, Sl.Slice.size(two)), +fa: Ew.All.fits(two), +r: Ran(w, v, two, b, c, vs, bs, cs)) ->
-    Q.Raw.sim(m, Nat.is_eq(i, 0n), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), bs, cs):
+    Mine(m, i, two, b, bs, cs):
   match m:
     case 0n:
       Unit{}
     case 1n++p:
       (word.if(May(i, two, b, p), w, v, i, two, b, c, vs, bs, cs, p, hc, sm, rm, ha, al, hi, hm, fa, r, {==}), slice(p, w, v, i, two, b, c, vs, bs, cs, hc, sm, rm, ha, al, hi, K.le.trans(p, 1n+p, Sl.Slice.size(two), K.le.succ(p, p, K.le.refl(p)), hm), fa, r))
 
-# THE FIRST LANE WRITES ONLY WORDS THAT MAY CHANGE, in its own slice
+def All.links(xs: Ew.Nats(), +r: Bool) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{x, rest}:
+      Q.Is.link(r, x) && All.links(rest, r)
+
+def link.if(q: Bool, +n: Nat, +x: Nat, +rest: Ew.Nats(), +r: Bool, +e: {Nat.is_eq(n, x) == q : Bool}, h: S.Yes(q || Q.Has(rest, n)), +a: S.Yes(Q.Is.link(r, x) && All.links(rest, r)), next: S.Yes(Q.Has(rest, n)) -> S.Yes(Q.Is.link(r, n))) -> S.Yes(Q.Is.link(r, n)):
+  match q:
+    case True{}:
+      %Equal.sym(Nat, n, x, K.eq.nat(n, x, e)) : S.Yes(Q.Is.link(r, _))
+      K.and.l(Q.Is.link(r, x), All.links(rest, r), a)
+    case False{}:
+      next(h)
+
+def links.if(xs: Ew.Nats(), +n: Nat, +r: Bool, h: S.Yes(Q.Has(xs, n)), +a: S.Yes(All.links(xs, r))) -> S.Yes(Q.Is.link(r, n)):
+  match xs:
+    case Nil{}:
+      K.ff(S.Yes(Q.Is.link(r, n)), h)
+    case Con{+x, +rest}:
+      link.if(Nat.is_eq(n, x), n, x, rest, r, {==}, h, a, g => links.if(rest, n, r, g, K.and.r(Q.Is.link(r, x), All.links(rest, r), a)))
+
+def in.links(b: Bool, +n: Nat, h: S.Yes(Q.Has(Own.xs(b), n))) -> S.Yes(Q.Is.link(Bool.not(b), n)):
+  match b:
+    case True{}:
+      links.if([50n, 52n, 82n, 107n, 89n, 90n, 91n, 92n, 93n, 94n, 95n], n, False{}, h, {==})
+    case False{}:
+      links.if([51n, 53n, 83n, 108n, 89n, 90n, 91n, 92n, 93n, 94n, 95n], n, True{}, h, {==})
+
+def loose.of(z: Bool, +y: Bool, +x: Bool, h: S.Yes(z || y), next: S.Yes(y) -> S.Yes(x)) -> S.Yes(z || x):
+  match z:
+    case True{}:
+      {==}
+    case False{}:
+      next(h)
+
+def loose(q: Bool, +b: Bool, +links: Nat, +p: Nat, h: S.Yes(q && Is.own(b, links, p))) -> S.Yes(q && Q.Is.loose(Bool.not(b), links, p)):
+  match q:
+    case True{}:
+      loose.of(Q.Is.host(p), Q.Has(Own.xs(b), Nat.sub(p, links)), Q.Is.link(Bool.not(b), Nat.sub(p, links)), h, g => in.links(b, Nat.sub(p, links), g))
+    case False{}:
+      h
+
+def sim(m: Nat, +i: Nat, +two: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Mine(m, i, two, b, bs, cs)) -> Q.Raw.sim(m, Nat.is_eq(i, 0n), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), bs, cs):
+  match m h:
+    case 0n _:
+      Unit{}
+    case 1n++p Tuple{Inl{e}, more}:
+      (Inl{loose(Nat.is_eq(i, 0n), b, Sl.Slice.links(two), p, e)}, sim(p, i, two, b, bs, cs, more))
+    case 1n++p Tuple{Inr{e}, more}:
+      (Inr{e}, sim(p, i, two, b, bs, cs, more))
+
+# THE FIRST LANE WRITES ONLY THESE WORDS, in its own slice
+def mine(+w: Words, +v: Vals, +i: Nat, +two: Nat, +b: Bool, +c: Nat, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +hc: Gc.Le(c, 6n), +rm: L.Room(vs), +g: Et.Longs(two, bs), +ha: L.Has.all(Facts(v, two, b, c), vs), +al: C.All(Cells(w), 0, Links(two), bs), +hi: Gc.Le(1n+i, 64n), +r: Ran(w, v, two, b, c, vs, bs, cs)) ->
+    Mine(Sl.Slice.size(two), i, two, b, bs, cs):
+  slice(Sl.Slice.size(two), w, v, i, two, b, c, vs, bs, cs, hc, Et.small(two, bs, g), rm, ha, al, hi, K.le.refl(Sl.Slice.size(two)), Et.all.fits(two, bs, g), r)
+
+# so only words that may change
 def but(+w: Words, +v: Vals, +i: Nat, +two: Nat, +b: Bool, +c: Nat, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +hc: Gc.Le(c, 6n), +rm: L.Room(vs), +g: Et.Longs(two, bs), +ha: L.Has.all(Facts(v, two, b, c), vs), +al: C.All(Cells(w), 0, Links(two), bs), +hi: Gc.Le(1n+i, 64n), +r: Ran(w, v, two, b, c, vs, bs, cs)) ->
     Q.Raw.sim(Sl.Slice.size(two), Nat.is_eq(i, 0n), Bool.not(b), Sl.Slice.links(two), Sw.At(i, two), bs, cs):
-  slice(Sl.Slice.size(two), w, v, i, two, b, c, vs, bs, cs, hc, Et.small(two, bs, g), rm, ha, al, hi, K.le.refl(Sl.Slice.size(two)), Et.all.fits(two, bs, g), r)
+  sim(Sl.Slice.size(two), i, two, b, bs, cs, mine(w, v, i, two, b, c, vs, bs, cs, hc, rm, g, ha, al, hi, r))
+
+# One word of the slice of the first lane
+# ---------------------------------------
+
+def mine.if(q: Bool, +n: Nat, +p: Nat, +i: Nat, +two: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: {Nat.is_eq(p, n) == q : Bool}, +h: {Nat.is_lt(p, 1n+n) == True{} : Bool}, +x: Sim.word(i, two, b, n, bs, cs), next: {Nat.is_lt(p, n) == True{} : Bool} -> Sim.word(i, two, b, p, bs, cs)) -> Sim.word(i, two, b, p, bs, cs):
+  match q:
+    case True{}:
+      %Equal.sym(Nat, p, n, K.eq.nat(p, n, e)) : Sim.word(i, two, b, _, bs, cs)
+      x
+    case False{}:
+      next(K.lt.before(p, n, h, e))
+
+def mine.at(n: Nat, +p: Nat, +i: Nat, +two: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +h: {Nat.is_lt(p, n) == True{} : Bool}, m: Mine(n, i, two, b, bs, cs)) -> Sim.word(i, two, b, p, bs, cs):
+  match n m:
+    case 0n _:
+      K.lt.zero((Sim.word(i, two, b, p, bs, cs)), p, h)
+    case 1n++n Tuple{+x, +rest}:
+      mine.if(Nat.is_eq(p, n), n, p, i, two, b, bs, cs, {==}, h, x, g => mine.at(n, p, i, two, b, bs, cs, g, rest))
+
+def mine.same(+p: Nat, +i: Nat, +two: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +nl: {May(i, two, b, p) == False{} : Bool}, h: Sim.word(i, two, b, p, bs, cs)) -> {Me.Read(cs, 0, U32.add(Sw.At(i, two), Gr.U(p))) == Me.Read(bs, 0, U32.add(Sw.At(i, two), Gr.U(p))) : Maybe<&2, U32>}:
+  match h:
+    case Inl{e}:
+      K.ff(({Me.Read(cs, 0, U32.add(Sw.At(i, two), Gr.U(p))) == Me.Read(bs, 0, U32.add(Sw.At(i, two), Gr.U(p))) : Maybe<&2, U32>}), (%nl : {_ == True{} : Bool}; e))
+    case Inr{e}:
+      e
