@@ -273,15 +273,10 @@ def Both.start(~Da: Data, ~Db: Data, ~A: Data, ~B: Data, ~start_a: T.Bytes() -> 
     case Con{m, rest}: Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, F.Bytes.unpack(rest), Nat.is_eq(Word.to_nat(8n, m), 1n), d)
     case Nil{}: Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, None{}, False{}, d)
 
-def Body.read(x: Maybe<&2, T.Bytes()>, n: Nat) -> Maybe<&2, T.Bytes()>:
-  match x:
-    case Some{+bs}: Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Ro.size(bs), n), Some{bs}, None{})
-    case None{}: None{}
-
 # the address of a block is the number of its body
 def Both.read(~A: Data, ~B: Data, x: Both<A, B>, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
   match x:
-    case Both{_, _, _, h, _, _, _}: Body.read(Heap.get(~T.Bytes(), h, U32.from_nat(a)), n)
+    case Both{_, _, _, h, _, _, _}: Ro.Bytes.exact(Heap.get(~T.Bytes(), h, U32.from_nat(a)), n)
 
 def Pulses(-A: Data, -B: Data) -> Data:
   Maybe<&2, H.Pulse<Both<A, B>>>
