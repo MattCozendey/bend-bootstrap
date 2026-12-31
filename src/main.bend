@@ -158,6 +158,8 @@ import ./Targets/shared/roles/proofs/collect_laid.bend as RolesCollectLaid
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
 import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
 import ./Targets/shared/roles/proofs/enter_law.bend as RolesEnterLaw
+import ./Targets/shared/roles/proofs/label_table.bend as RolesLabelTable
+import ./Targets/shared/roles/proofs/label_turn.bend as RolesLabelTurn
 import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
 import ./Targets/shared/roles/proofs/said_ask.bend as RolesSaidAsk
 import ./Targets/shared/roles/proofs/offer_whole.bend as RolesOfferWhole
