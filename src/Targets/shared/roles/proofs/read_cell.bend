@@ -54,11 +54,13 @@ def cell.read(+bs: S.Bytes(), +p: Nat, +prog: Nt.Program, +m: T.Mem(), +r: Gc.Re
   Equal.trans(Maybe<&2, S.Bytes()>, Nt.Mem.bytes(n, Nat.add(Db.eight(p), 0n), 0n, m, pages), Nt.Mem.bytes(n, 0n, p, m, pages), Some{bs}, bytes.at(n, p, 0n, m, pages),
     Db.bytes.all(bs, Nil{}, m, pages, Nat.mul(pages, Nt.Page.words()), p, {==}, in.back(p, n, Nat.mul(pages, Nt.Page.words()), i), h))
 
-# FACT: the law puts the item of a block with no children under its key
-def entry.read(+es: List<&2, Ro.Entry>, +bn: B.Names, +x: Sa.Cell, +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +a: Nat, +n: Nat, +k: U32, +bs: S.Bytes(), +i: B.Item, +er: {Sa.Cell.read(x, a, n) == Some{bs} : Maybe<&2, S.Bytes()>}, +ei: {B.Body.is(bn, Nil{}, bs) == Some{i} : Maybe<&2, B.Item>}) ->
+# FACT: the law puts the item of a block with no children under its key. The block has as many bytes as its entry says
+def entry.read(+es: List<&2, Ro.Entry>, +bn: B.Names, +x: Sa.Cell, +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +a: Nat, +n: Nat, +k: U32, +bs: S.Bytes(), +i: B.Item, +er: {Sa.Cell.read(x, a, n) == Some{bs} : Maybe<&2, S.Bytes()>}, +el: {Nat.is_eq(Ro.size(bs), n) == True{} : Bool}, +ei: {B.Body.is(bn, Nil{}, bs) == Some{i} : Maybe<&2, B.Item>}) ->
   {Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, Con{Ro.Entry.block{Ro.Spot{a, n}, k, Nil{}}, es}, bn, x, Some{Ro.Sent{sent, lent}}) == Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Some{Ro.Sent{Ro.Table.put(~B.Item, sent, k, i), Con{Ro.Spot{a, n}, lent}}}) : Maybe<&2, Ro.Sent>}:
   %Equal.sym(Maybe<&2, S.Bytes()>, Sa.Cell.read(x, a, n), Some{bs}, er) :
-    {Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(bn, sent, k, Nil{}, _))) == Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Some{Ro.Sent{Ro.Table.put(~B.Item, sent, k, i), Con{Ro.Spot{a, n}, lent}}}) : Maybe<&2, Ro.Sent>}
+    {Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(bn, sent, k, Nil{}, Ro.Bytes.exact(_, n)))) == Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Some{Ro.Sent{Ro.Table.put(~B.Item, sent, k, i), Con{Ro.Spot{a, n}, lent}}}) : Maybe<&2, Ro.Sent>}
+  %Equal.sym(Bool, Nat.is_eq(Ro.size(bs), n), True{}, el) :
+    {Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(bn, sent, k, Nil{}, Bool.pick(Maybe<&2, S.Bytes()>, _, Some{bs}, None{})))) == Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Some{Ro.Sent{Ro.Table.put(~B.Item, sent, k, i), Con{Ro.Spot{a, n}, lent}}}) : Maybe<&2, Ro.Sent>}
   %Equal.sym(Maybe<&2, B.Item>, B.Body.is(bn, Nil{}, bs), Some{i}, ei) :
     {Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Maybe.map(&2, B.Item, Ro.Blocks(), z => Ro.Table.put(~B.Item, sent, k, z), _))) == Ro.Entries.read(~Sa.Cell, ~Sa.Cell.read, es, bn, x, Some{Ro.Sent{Ro.Table.put(~B.Item, sent, k, i), Con{Ro.Spot{a, n}, lent}}}) : Maybe<&2, Ro.Sent>}
   {==}

@@ -128,11 +128,15 @@ def Spans(+r: Gc.Regs, +g: Hp.Eng) -> Data:
 def Fine(+s: Sta, +r: Gc.Regs) -> Data:
   Gc.And(Gc.And(Gc.Le(40n, S.a(s)), Spans(r, S.g(s))), Cs.Env.fine(Env(s, r, Nil{}, Nil{}, Nil{}, Nil{})))
 
+# what of it no command changes
+def Still(+s: Sta) -> Cs.Env:
+  Env(s, Gc.Regs{0n, 0n, Nt.Wd.nil{}, Nt.Wd.nil{}, 0n, 0n, 0n, Nt.Wd.nil{}}, Nil{}, Nil{}, Nil{}, Nil{})
+
 # all functions that a row uses
 def Linked(+s: Sta) -> Data:
   +b = S.b(s)
   Gc.And(Gc.And({Nt.Fun.find(S.gs(s), Nt.Fn.rt{Wk.Code.commands(b)}) == Some{Wk.Fun.commands(b)} : Maybe<&2, Nt.Fun>}, Gc.Funs.in(Con{Wk.Fun.next(b, Ss.Slots{S.a(s), S.c(s)}), Con{Wk.Fun.submit(b, Ss.Slots{S.a(s), S.c(s)}), Con{Wk.Fun.cancel(b, Ss.Slots{S.a(s), S.c(s)}), Ss.Slots.funs(Wk.Code.slots(b), Ss.Slots{S.a(s), S.c(s)})}}}, S.gs(s))),
-    Gc.And(Ev.Found(Wk.Code.values(b), Wk.Code.codec(b), Wk.Code.block(b), Wk.Code.slots(b), S.a(s), S.c(s), S.gs(s)), Hh.Linked(Env(s, Gc.Regs{0n, 0n, Nt.Wd.nil{}, Nt.Wd.nil{}, 0n, 0n, 0n, Nt.Wd.nil{}}, Nil{}, Nil{}, Nil{}, Nil{}))))
+    Gc.And(Ev.Found(Wk.Code.values(b), Wk.Code.codec(b), Wk.Code.block(b), Wk.Code.slots(b), S.a(s), S.c(s), S.gs(s)), Hh.Linked(Still(s))))
 
 def linked.commands(+s: Sta, h: Linked(s)) -> {Nt.Fun.find(S.gs(s), Nt.Fn.rt{Wk.Code.commands(S.b(s))}) == Some{Wk.Fun.commands(S.b(s))} : Maybe<&2, Nt.Fun>}: ((x, _), _) = h; x
 def linked.queue(+s: Sta, h: Linked(s)) -> Gc.Funs.in(Con{Wk.Fun.next(S.b(s), Ss.Slots{S.a(s), S.c(s)}), Con{Wk.Fun.submit(S.b(s), Ss.Slots{S.a(s), S.c(s)}), Con{Wk.Fun.cancel(S.b(s), Ss.Slots{S.a(s), S.c(s)}), Ss.Slots.funs(Wk.Code.slots(S.b(s)), Ss.Slots{S.a(s), S.c(s)})}}}, S.gs(s)): ((_, x), _) = h; x
