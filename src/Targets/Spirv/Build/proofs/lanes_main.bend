@@ -102,10 +102,8 @@ def Disp.n(d: Disp) -> Nat:
 def Run(+d: Disp, +l: Nat, +bs: Mm.Buffers) -> Maybe<&2, Me.St>:
   T.Run(G.Group.shader(), Vars(d), Disp.k(d), Gr.U(l), bs)
 
-def Turn.two(t: N.Turn) -> Nat:
-  match t:
-    case N.Turn{g, _, _, _, _, _}:
-      N.Prog.two(g)
+def Turn.two(+t: N.Turn) -> Nat:
+  N.Turn.two(t)
 
 def Turn.w(t: N.Turn) -> Nat:
   match t:
@@ -154,7 +152,7 @@ def Open.law() -> Type:
 
 # and after the last one
 def Close.law() -> Type:
-  @+t: N.Turn -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Gc.Le(1n, Turn.w(t)) -> N.Means(t, a) -> N.Within(t, Turn.w(t), w0, a, bs) -> Sigma<U32, e => Sigma<S.All, a1 => N.Means(t, a1) & N.Between(Turn.next(t, e), a1, bs)>>
+  @+t: N.Turn -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Gc.Le(1n, Turn.w(t)) -> N.Means(t, a) -> N.Within(t, Turn.w(t), w0, a, bs) -> Sigma<U32, e => Sigma<S.All, a1 => N.Means(t, a1) & N.Between(Turn.next(t, e), a1, bs)>> & N.Question.now(bs, Turn.two(t))
 
 # what all lanes touch, from the buffers before the first one on
 def Apart.law() -> Type:
@@ -177,11 +175,11 @@ def Starts(+d: Disp, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +bs: Mm.Buffers) -> 
 # THE LAW
 # -------
 
-# A DISPATCH KEEPS THE STATE: whatever the order of the steps of its lanes, it ends, and leaves the state of all lanes for the same turn of the program
+# A DISPATCH KEEPS THE STATE: whatever the order of the steps of its lanes, it ends, and leaves the state of all lanes for the same turn of the program, and what the host is asked
 def X1.law() -> Type:
   @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
     Gc.Le(1n, w0) -> N.State(Turn.last(t, w0), bs) -> Fits(d, Turn.two(t), Turn.w(t), Mm.Buffers.settle(bs)) -> Answered(Turn.two(t), Mm.Buffers.settle(bs)) -> Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
-      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e => N.State(Turn.next(t, e), u)>>
+      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & (Sigma<U32, e => N.State(Turn.next(t, e), u)> & N.Question.now(u, Turn.two(t)))>
 
 # a law that is used for each lane comes as many times: a function can be used once. The same for the fact Right
 def Lane.laws(n: Nat, +t: N.Turn) -> Type:

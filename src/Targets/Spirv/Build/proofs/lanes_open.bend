@@ -633,7 +633,7 @@ def works.dealt(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, 
   h: Gc.And(N.Body(N.Turn{g, q, s, N.Other(r), e, w0}, w0, S.All{Con{t, rest}, ss, ck}, cs, bs, m, p, k, c), Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, m, p, k, c), N.Banks.now(bs, N.Prog.two(g), N.Other(r), w0, w0))),
   a: (S.All.fine(N.Prog.blocks(g), s, S.All{V.With(t, gs, rest), ss, ck}) & S.All.once(S.All{V.With(t, gs, rest), ss, ck})) & N.All.real(S.All{V.With(t, gs, rest), ss, ck}, N.Prog.blocks(g), s)) -> Opened(g, q, s, r, e, w, w0, bs):
   ((x, +once), y) = a
-  (S.All{V.With(t, gs, rest), ss, ck}, ((x, y), Inl{works.end(g, q, s, r, e, w, w0, o, h2, t, rest, ss, ck, gs, xs, bs, cs, m, p, k, c, rd, len, f, dn, once, h)}))
+  (S.All{V.With(t, gs, rest), ss, ck}, ((x, y), (Inl{works.end(g, q, s, r, e, w, w0, o, h2, t, rest, ss, ck, gs, xs, bs, cs, m, p, k, c, rd, len, f, dn, once, h)}, Inl{{==}})))
 
 def once.means(+a: S.All, +bs: S.Blocks(), +s: Fl.Step, h: S.All.fine(bs, s, a) & N.All.real(a, bs, s)) -> (S.All.fine(bs, s, a) & S.All.once(a)) & N.All.real(a, bs, s):
   (x, y) = h
@@ -714,7 +714,7 @@ def opens.all(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w
     case Inl{x}:
       opens.works(a, g, q, s, r, e, w, w0, o, sm, bs, m, x)
     case Inr{x}:
-      (a, (m, Inr{Inr{stops(g, q, s, r, e, w, w0, o, a, bs, x)}}))
+      (a, (m, (Inr{Inr{stops(g, q, s, r, e, w, w0, o, a, bs, x)}}, Inl{{==}})))
 
 def opens.turn(t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +o: Gc.Le(1n, w0), f: M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs), m: N.Means(t, a), h: N.Between(M.Turn.last(t, w0), a, bs)) -> N.Mid(t, 0n, w0, bs):
   match t:

@@ -257,16 +257,16 @@ def off(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat
       +n = {(%sub.zero(w) : N.Boards.known(_, bs, N.Prog.two(g), r, e); known) : Known(g, r, e, w, bs)}
       off.root(g, q, s, r, e, w, w0, a, cs, p, k, c, bs, means, l, l2, lanes, n, zero, ep, firsts, banks, root)
 
-def closes(t: N.Turn, +w0: Nat, +a: S.All, +bs: Mm.Buffers, w1: Gc.Le(1n, M.Turn.w(t)), means: N.Means(t, a), h: N.Within(t, M.Turn.w(t), w0, a, bs)) -> Sigma<U32, e => Sigma<S.All, a1 => N.Means(t, a1) & N.Between(M.Turn.next(t, e), a1, bs)>>:
+def closes(t: N.Turn, +w0: Nat, +a: S.All, +bs: Mm.Buffers, w1: Gc.Le(1n, M.Turn.w(t)), means: N.Means(t, a), h: N.Within(t, M.Turn.w(t), w0, a, bs)) -> Sigma<U32, e => Sigma<S.All, a1 => N.Means(t, a1) & N.Between(M.Turn.next(t, e), a1, bs)>> & N.Question.now(bs, M.Turn.two(t)):
   match t w1 means h:
     case N.Turn{+g, +q, +s, +r, +e, 0n} z _ _:
-      Empty.absurd(Closed(g, q, s, r, 0n, bs), K.lt.zero(Empty, 0n, z))
-    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Inl{x}:
-      on(g, q, s, r, e, w, w0, a, bs, m, x)
-    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Inr{Inl{x}}:
-      off(g, q, s, r, e, w, w0, a, bs, m, x)
-    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Inr{Inr{x}}:
-      stop(g, q, s, r, e, w, w0, a, bs, m, x)
+      Empty.absurd(Closed(g, q, s, r, 0n, bs) & N.Question.now(bs, N.Prog.two(g)), K.lt.zero(Empty, 0n, z))
+    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Tuple{Inl{x}, k}:
+      (on(g, q, s, r, e, w, w0, a, bs, m, x), said.first(w, N.Question.now(bs, N.Prog.two(g)), k))
+    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Tuple{Inr{Inl{x}}, k}:
+      (off(g, q, s, r, e, w, w0, a, bs, m, x), said.first(w, N.Question.now(bs, N.Prog.two(g)), k))
+    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Tuple{Inr{Inr{x}}, k}:
+      (stop(g, q, s, r, e, w, w0, a, bs, m, x), said.first(w, N.Question.now(bs, N.Prog.two(g)), k))
 
 # LAW: Close.law of lanes_main.bend
 def close() -> M.Close.law():
