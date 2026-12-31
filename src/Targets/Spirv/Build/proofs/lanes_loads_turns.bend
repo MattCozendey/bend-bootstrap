@@ -8,6 +8,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/num.bend as Nu
 import ../../../../Shared/proofs/nums.bend as Nms
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
@@ -66,18 +67,23 @@ def arrays(+nn: Lr.Nums, +m: H.Mem(), s: S.Space, +v: Mm.Buffers, +q: Nat, +l: U
     case S.Space{_, _, _, _, _, _} Tuple{x, Tuple{+e, Tuple{y, z}}}:
       (Ls.arrays.put.ctl(Nt.Mem.get(m, Nt.Flat.at()), v, q, l, h, v2, nn, p, fq, K.le.trans(Nms.n20(), 64n, q, {==}, q6), x), (e, (y, Ls.counts.put.ctl(v, q, l, h, v2, 1, 16n, e, p, fq, K.le.trans(18n, 64n, q, {==}, q6), z))))
 
+def ground(+v: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +v2: Mm.Buffers, +nn: Lr.Nums, +tp: Nat, +p: W.Put(v, 0, Ls.At(q), l, h, v2), +fq: {Nu.fits(Nms.n31(), q) == True{} : Bool}, +q6: Gc.Le(64n, q), h0: N.Ground.frame(0n, nn, tp, v)) -> N.Ground.frame(0n, nn, tp, v2):
+  match h0:
+    case (+t, (+bank, (pl, (a, b)))):
+      (t, (bank, (pl, (low(v, q, l, h, v2, 32n, U32.add(t, 37), p, fq, Nu.fits.le(Nms.n31(), 32n, q, K.le.trans(32n, 64n, q, {==}, q6), fq), K.lt.ne(32n, q, K.le.lt(32n, q, K.le.trans(33n, 64n, q, {==}, q6))), a), high(v, q, l, h, v2, 32n, Gr.U(Fr.Fp(0n, tp, bank)), p, fq, Nu.fits.le(Nms.n31(), 32n, q, K.le.trans(32n, 64n, q, {==}, q6), fq), K.lt.ne(32n, q, K.le.lt(32n, q, K.le.trans(33n, 64n, q, {==}, q6))), b)))))
+
 def code(+v: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +v2: Mm.Buffers, +i: U32, +x: U32, +p: W.Put(v, 0, Ls.At(q), l, h, v2), h0: Fe.At(v, 3, i, x)) -> Fe.At(v2, 3, i, x):
   Equal.trans(Maybe<&2, U32>, Me.Read(v2, 3, i), Me.Read(v, 3, i), Some{x}, Bl.same3.read(v, v2, i, Bl.same3.put(v, 0, Ls.At(q), l, h, v2, p, {==})), h0)
 
 # LEMMA: all but the slot q is as it was
 def keep(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +v: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +v2: Mm.Buffers, +p: W.Put(v, 0, Ls.At(q), l, h, v2), +q6: Gc.Le(64n, q), +qe: Gc.Le(1n+q, Fr.Frame.end(tp)), +n0: {Nat.is_eq(Lo.F(tp), q) == False{} : Bool}, +n1: {Nat.is_eq(1n+Lo.F(tp), q) == False{} : Bool}, +f1: Gc.Le(2n+Lo.F(tp), Fr.Frame.end(tp)), k: Lo.Keep(nn, ms, m, s, tp, a, fw, hf, ar, v)) -> Lo.Keep(nn, ms, m, s, tp, a, fw, hf, ar, v2):
   match k:
-    case (+ro, (st, (x0, (x1, (cd, (ws, (sp, (hi23, (hi27, (ar0, me)))))))))):
+    case (+ro, ((st, (st1, st5)), (x0, (x1, (cd, (ws, (sp, ((hi23, (hi27, hi57)), (gf, (ar0, me)))))))))):
       +fq = {Fr.room.fits(v, tp, q, ro, qe) : {Nu.fits(Nms.n31(), q) == True{} : Bool}}
-      (Fr.room.put(v, 0, {==}, Ls.At(q), l, h, v2, tp, p, ro), (low(v, q, l, h, v2, 0n, 0, p, fq, {==}, K.lt.ne(0n, q, K.le.lt(0n, q, K.le.trans(1n, 64n, q, {==}, q6))), st),
+      (Fr.room.put(v, 0, {==}, Ls.At(q), l, h, v2, tp, p, ro), ((low(v, q, l, h, v2, 0n, 0, p, fq, {==}, K.lt.ne(0n, q, K.le.lt(0n, q, K.le.trans(1n, 64n, q, {==}, q6))), st), (high(v, q, l, h, v2, 0n, 0, p, fq, {==}, K.lt.ne(0n, q, K.le.lt(0n, q, K.le.trans(1n, 64n, q, {==}, q6))), st1), high(v, q, l, h, v2, 2n, 0, p, fq, Nu.fits.le(Nms.n31(), 2n, q, K.le.trans(2n, 64n, q, {==}, q6), fq), K.lt.ne(2n, q, K.le.lt(2n, q, K.le.trans(3n, 64n, q, {==}, q6))), st5))),
         (low(v, q, l, h, v2, Lo.F(tp), Cd.Low8(a), p, fq, Fr.room.fits(v, tp, Lo.F(tp), ro, K.le.trans(1n+Lo.F(tp), 2n+Lo.F(tp), Fr.Frame.end(tp), K.le.right(1n, 1n+Lo.F(tp)), f1)), n0, x0), (reads(v, q, l, h, v2, 1n+Lo.F(tp), p, fq, Fr.room.fits(v, tp, 1n+Lo.F(tp), ro, f1), n1, fw, hf, x1),
           (code(v, q, l, h, v2, fw, ar, p, cd), (Ls.words.put.buf(Lo.Words(m, a, ar), v, 0, Ls.At(q), l, h, v2, nn, 1, a, p, {==}, ws),
-            (space(nn, s, v, q, l, h, v2, p, fq, q6, sp), (high(v, q, l, h, v2, 11n, 0, p, fq, Nu.fits.le(Nms.n31(), 11n, q, K.le.trans(11n, 64n, q, {==}, q6), fq), K.lt.ne(11n, q, K.le.lt(11n, q, K.le.trans(12n, 64n, q, {==}, q6))), hi23), (high(v, q, l, h, v2, 13n, 0, p, fq, Nu.fits.le(Nms.n31(), 13n, q, K.le.trans(13n, 64n, q, {==}, q6), fq), K.lt.ne(13n, q, K.le.lt(13n, q, K.le.trans(14n, 64n, q, {==}, q6))), hi27),
+            (space(nn, s, v, q, l, h, v2, p, fq, q6, sp), ((high(v, q, l, h, v2, 11n, 0, p, fq, Nu.fits.le(Nms.n31(), 11n, q, K.le.trans(11n, 64n, q, {==}, q6), fq), K.lt.ne(11n, q, K.le.lt(11n, q, K.le.trans(12n, 64n, q, {==}, q6))), hi23), (high(v, q, l, h, v2, 13n, 0, p, fq, Nu.fits.le(Nms.n31(), 13n, q, K.le.trans(13n, 64n, q, {==}, q6), fq), K.lt.ne(13n, q, K.le.lt(13n, q, K.le.trans(14n, 64n, q, {==}, q6))), hi27), high(v, q, l, h, v2, 28n, 0, p, fq, Nu.fits.le(Nms.n31(), 28n, q, K.le.trans(28n, 64n, q, {==}, q6), fq), K.lt.ne(28n, q, K.le.lt(28n, q, K.le.trans(29n, 64n, q, {==}, q6))), hi57))), (ground(v, q, l, h, v2, nn, tp, p, fq, q6, gf),
               (arrays(nn, m, s, v, q, l, h, v2, p, fq, q6, ar0), Ls.words.put.buf(m, v, 0, Ls.At(q), l, h, v2, Lw.Marked(nn, ms), 1, 0n, p, {==}, me)))))))))))
 
 # Where the words are
