@@ -51,7 +51,7 @@ type KW<-ds: List<&2, Bk.Def>, -sg: Nm.Trie<Nv.Sig>, -kd: List<&2, Cd.Def>, -me:
     k: K.KR(kd, s, Pd.stE(sg, u, es, Pd.apf(sg, xs, kf))), e: EL(Nv.Me.tree(me), ds, t, w, R, u, es, xs, F)}
   KW.wait{u: Bk.Term, es: Gh.G, ht: {El.Term.takes(u) == True{} : Bool}, hs: Gh.we(es, ds),
     k: K.KV(kd, s, Pd.wv(sg, u, es, me, Z), kf), e: EW(Nv.Me.tree(me), ds, t, w, R, u, es, F)}
-  KW.none{k: K.KR(kd, s, Cd.Step.stuck{}), e: Ev.EN(Nv.Me.tree(me), ds, t, R)}
+  KW.none{k: K.KH(kd, s, kf), e: Ev.EN(Nv.Me.tree(me), ds, t, R)}
 
 # the walk of u with the arguments p and then Y
 def KWof(-ds: List<&2, Bk.Def>, -sg: Nm.Trie<Nv.Sig>, -kd: List<&2, Cd.Def>, -me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.Val, -Y: List<&2, Pd.FI>, -kf: List<&2, Cd.Frame>, -F: Nat, -u: Bk.Term, -es: Gh.G, -p: Pd.Pn, -w: Nat) -> Data:
@@ -161,7 +161,7 @@ def kw.map(+sg: Nm.Trie<Nv.Sig>, +kf: List<&2, Cd.Frame>, +me: Maybe<&2, List<&2
     case KW.wait{+u, +es, ht, hs, k2, e}:
       KW.wait{u, es, ht, hs, K.ke.pre(kd, s, s2, Cd.Step.ret(Pd.wv(sg, u, es, me, Z), kf), K.rw(Pd.wv(sg, u, es, me, Z), kf), k, k2), ew.map(Nv.Me.tree(me), ds, t, w, R, t2, w2, R2, u, es, F, l, e)}
     case KW.none{k2, e}:
-      KW.none{K.kr.trans(kd, s, s2, Cd.Step.stuck{}, k, k2), en.map(Nv.Me.tree(me), ds, t, w, R, t2, w2, R2, l, e)}
+      KW.none{K.kh.trans(kd, s, s2, kf, k, k2), en.map(Nv.Me.tree(me), ds, t, w, R, t2, w2, R2, l, e)}
 
 # the machine moves, and Eval does not
 def kw.pre(+sg: Nm.Trie<Nv.Sig>, +kf: List<&2, Cd.Frame>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, -ds: List<&2, Bk.Def>, +kd: List<&2, Cd.Def>, +s: Cd.Step, -t: Bk.Term, -w: Nat, -R: W.WR, -s2: Cd.Step, -F: Nat,
@@ -172,7 +172,7 @@ def kw.pre(+sg: Nm.Trie<Nv.Sig>, +kf: List<&2, Cd.Frame>, +me: Maybe<&2, List<&2
     case KW.wait{+u, +es, ht, hs, k2, e}:
       KW.wait{u, es, ht, hs, K.ke.pre(kd, s, s2, Cd.Step.ret(Pd.wv(sg, u, es, me, Z), kf), K.rw(Pd.wv(sg, u, es, me, Z), kf), k, k2), e}
     case KW.none{k2, e}:
-      KW.none{K.kr.trans(kd, s, s2, Cd.Step.stuck{}, k, k2), e}
+      KW.none{K.kh.trans(kd, s, s2, kf, k, k2), e}
 
 # a move of both, from u with es and p to u2 with es2 and p2
 def kw.go(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +sg: Nm.Trie<Nv.Sig>, +kf: List<&2, Cd.Frame>, +ds: List<&2, Bk.Def>, +kd: List<&2, Cd.Def>, +F: Nat, +w: Nat, +u: Bk.Term, +es: Gh.G, +p: Pd.Pn, +u2: Bk.Term, +es2: Gh.G, +p2: Pd.Pn,

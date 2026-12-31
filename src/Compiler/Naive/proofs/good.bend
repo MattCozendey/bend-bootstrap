@@ -40,9 +40,9 @@ def fin.no(+ds: List<&2, Bk.Def>, +c: S.Cf, +g: Gh.G, +n: Nat, e: {c == S.Cf.ret
 
 def res.zero(+ds: List<&2, Bk.Def>, +c: S.Cf, ok: S.Ok(c, ds), r: S.Res<ds, Nil{}, c>, +w: Wrong(ds, S.kst(ds, c, Nil{}), 0n)) -> Empty:
   match r:
-    case S.Res.go{_, nf, _, _, _, _, _}:
+    case S.Res.go{_, nf, _, _, _, _, _, _}:
       next.no(S.kst(ds, c, Nil{}), S3.kst.nx(c, ds, Nil{}, ok, nf), w)
-    case S.Res.stuck{v, k, _}:
+    case S.Res.stuck{v, k, _, _}:
       Fw.end.stk(Empty, Nv.Book.code(ds), S.kst(ds, c, Nil{}), Cd.Step.wrong{}, 0n, {==}, v, k, w)
     case S.Res.fin{+g, _, _, e}:
       fin.no(ds, c, g, 0n, e, w)
@@ -50,9 +50,9 @@ def res.zero(+ds: List<&2, Bk.Def>, +c: S.Cf, ok: S.Ok(c, ds), r: S.Res<ds, Nil{
 def res.more(+m: Nat, +ds: List<&2, Bk.Def>, +c: S.Cf, r: S.Res<ds, Nil{}, c>, +w: Wrong(ds, S.kst(ds, c, Nil{}), 1n+m),
   ih: @+d: S.Cf -> @ok: S.Ok(d, ds) -> Wrong(ds, S.kst(ds, d, Nil{}), m) -> Empty) -> Empty:
   match r:
-    case S.Res.go{+d, _, ok, v, _, k, _}:
+    case S.Res.go{+d, _, ok, v, _, k, _, _}:
       ih(d, ok, Fw.run.past(Nv.Book.code(ds), S.kst(ds, c, Nil{}), S.kst(ds, d, Nil{}), Cd.Step.wrong{}, m, {==}, v, k, w))
-    case S.Res.stuck{v, k, _}:
+    case S.Res.stuck{v, k, _, _}:
       Fw.end.stk(Empty, Nv.Book.code(ds), S.kst(ds, c, Nil{}), Cd.Step.wrong{}, 1n+m, {==}, v, k, w)
     case S.Res.fin{+g, _, _, e}:
       fin.no(ds, c, g, 1n+m, e, w)
