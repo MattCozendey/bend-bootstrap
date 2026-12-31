@@ -32,12 +32,12 @@ def deps(m,k):
             if q==SURE: out.add(('!',r))
             elif q in MOF: out.add((MOF[q],r))
             elif q in NAT and r in NAT[q]: out.add(('!','Steps'))
-            elif q==AW and r in('going','ending'): out.add(('!',r))
+            elif q==AW and r in('going','going.first','ending'): out.add(('!',r))
             elif q==AC and r in('over','Served'): out.add(('!',r))
         elif w in R[m][1] and w!=k: out.add((m,w))
     return out
 G={(m,k):deps(m,k) for m in MODS for k in R[m][2]}
-T={('!',x) for x in('Steps','Step','going','ending','over','Served')}
+T={('!',x) for x in('Steps','Step','going','going.first','ending','over','Served')}
 T|={('step','Advance')}|{(m,k) for m in INS if m in R for k in R[m][2] if re.search(NT,R[m][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
 go=True
 while go:
@@ -71,7 +71,7 @@ def copy(m,k):
         return t+o
     p=re.sub(r'(?<![\w.])([A-Za-z_]\w*(?:\.\w+)*)(\(?)',f,p)
     for a,q in AL[m].items():
-        if q==AW: p=re.sub(r'\b'+a+r'\.(going|ending)\(',r'Qr.\1(ru, ',p)
+        if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going|ending)\(',r'Qr.\1(ru, ',p)
         if q==AC: p=re.sub(r'\b'+a+r'\.(over|Served)\(',r'Qr.\1(ru, ',p)
     return POST.get((m,k),lambda x:x)(p)
 n=0

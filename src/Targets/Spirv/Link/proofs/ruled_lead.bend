@@ -66,7 +66,7 @@ def woke(+ru: Qr.Rule, +i: Nat, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: 
 
 def step(+ru: Qr.Rule, +i: Nat, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hi4: Li.Le(1n+i, top), +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top), +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
+  +hi4: Li.Le(1n+i, top), +hgs: St.Regs(St.State.regs(s)), +hvs: Li.Le(Nv.Wds.length(vs), top), +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hi: Sp.Inv(n, top, two, s, vs, cs, bank, m), hf: Ly.Skip(i, d, m, pc), at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io)) ->
   Ctq.GoStep(ru, n, top, two, s, vs, cs, bank, U32.add(pc, d), c, m, acc, io, most):
   (calm, (+hr, _)) = hi
