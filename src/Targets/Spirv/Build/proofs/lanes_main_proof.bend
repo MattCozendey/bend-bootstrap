@@ -197,12 +197,12 @@ def means.last(t: N.Turn, +w0: Nat, a: S.All, h: N.Means(M.Turn.last(t, w0), a))
       x
 
 # X1, from the laws of the parts: M.X1.law with Laws before it
-def dispatch(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Laws(t, d), st: N.State(M.Turn.last(t, w0), bs), +f: Fits(t, d, Mm.Buffers.settle(bs)), +y: M.Answered(M.Turn.two(t), Mm.Buffers.settle(bs)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs))) ->
+def dispatch(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Laws(t, d), +o: Gc.Le(1n, w0), st: N.State(M.Turn.last(t, w0), bs), +f: Fits(t, d, Mm.Buffers.settle(bs)), +y: M.Answered(M.Turn.two(t), Mm.Buffers.settle(bs)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs))) ->
   Kept(t, d, bs, ls, c, r, order):
   match laws st:
     case Tuple{open, Tuple{lane, Tuple{rests, Tuple{alone, Tuple{apart, close}}}}} Tuple{+a, Tuple{means, +h}}:
-      opened(t, d, w0, bs, ls, c, r, order, lane, rests, alone, apart, close, f, y, m, open(t)(d)(w0)(a)(Mm.Buffers.settle(bs))(f)(y)(means.last(t, w0, a, means))(h))
+      opened(t, d, w0, bs, ls, c, r, order, lane, rests, alone, apart, close, f, y, m, open(t)(d)(w0)(a)(Mm.Buffers.settle(bs))(o)(f)(y)(means.last(t, w0, a, means))(h))
 
 # the same, as the law says it
 def x1(laws: @+t: N.Turn -> @+d: M.Disp -> Laws(t, d)) -> M.X1.law():
-  t => d => w0 => bs => ls => c => r => order => st => f => y => m => dispatch(t, d, w0, bs, ls, c, r, order, laws(t)(d), st, f, y, m)
+  t => d => w0 => bs => ls => c => r => order => o => st => f => y => m => dispatch(t, d, w0, bs, ls, c, r, order, laws(t)(d), o, st, f, y, m)
