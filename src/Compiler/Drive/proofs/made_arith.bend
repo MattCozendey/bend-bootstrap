@@ -68,7 +68,7 @@ def num.next(+p: Fs.Prog, +t: Nt.Num, +i: Nat, +h: Fl.Code, +m: Fl.Code, +env: F
 # the value v at the level i is a number of the kind t, or not
 def num.runs(+t: Nt.Num, +i: Nat, +h: Fl.Code, +m: Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +v: Fl.Val, +e: {Fl.Atom.val(env, Fl.Atom.loc{i}) == Some{v} : Maybe<&2, Fl.Val>}, ft: R.True(Fl.Val.is_term(v)),
   r: N.Runs(p, x, n, q, Fl.State{pick(Fl.Val.is_num(t, v), h, m), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fl.Code.num{t, Fl.Atom.loc{i}, h, m}, env, fs}):
-  Rk.step(p, x, n, q, Fl.State{Fl.Code.num{t, Fl.Atom.loc{i}, h, m}, env, fs}, Fl.State{pick(Fl.Val.is_num(t, v), h, m), env, fs}, num.next(p, t, i, h, m, env, fs, v, e, ft), Rk.ever.zero(x), r)
+  Rk.step(p, x, n, q, Fl.State{Fl.Code.num{t, Fl.Atom.loc{i}, h, m}, env, fs}, Fl.State{pick(Fl.Val.is_num(t, v), h, m), env, fs}, num.next(p, t, i, h, m, env, fs, v, e, ft), {==}, Rk.ever.zero(x), r)
 
 def num.of(+t: Nt.Num, +v: Fl.Val, +y: Cd.Val, +E: D.Env, -G: Fl.Val -> Cd.Val -> Type, +dv: R.Is(D.Val.den(E, v), y), h: Sigma<&2, &2, Nt.Number, z => R.P2({v == Fl.Number.val(z) : Fl.Val}, Vn.Of(z, t))>,
   f: @+z: Nt.Number -> @+o: Vn.Of(z, t) -> G(Fl.Number.val(z), D.K.num(z))) -> G(v, y):
