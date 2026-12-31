@@ -1,0 +1,175 @@
+STATE OF THE TRACK "STOP" (3a-lanes, shared stop), 2026-12-31. Branch wip/stop, head 10596083 = its start: NO source file is changed, so there is nothing to commit.
+Read before: 3a-lanes.txt (the design at its end). All paths are relative to the root of the repo.
+
+(a) THE LANE MODULE ON LLVMPIPE (Linux, 4 cores, shared machine)
+ The compiler of tests/compile_group.bend builds in about 25 s (loaded machine), 16.8 MB. The solver was not run on anything (no source change).
+ As it is, it cannot run here: Boot.out asks for 1700 + 63 x 64 = 5,732 pages at once, llvmpipe gives 2,048 for a buffer. So all runs below are a TRIAL VARIANT
+ in a copy of src: Lanes() 8 and First.pages() 1600 (exactly 2,048 pages). Nothing else differs. "group8" is this variant, "one" today's module.
+ Small set (13 cases, 1/2/8 lanes, 500 and 2000 turns): 78 of 78 equal to the wanted bytes, and today's module too.
+ Large set (9 cases, 1/2/8 lanes, 2000 turns), collector used many times, arrays too: 27 of 27 equal.
+ Dispatches with 2000 turns, one / group8 on 1, 2, 8 lanes:
+   work_even 39 / 39 27 23      work_chain 38 / 38 38 38      work_four 72 / 72 47 47       keep 63 / 63 140 138       share_rounds 35 / 35 44 45
+   bitonic7 88 / 88 70 67       bitonic12 7616 / 7616 7284 2529     work8 3827 / 3827 3377 507    work8big 16009 / 16011 15448 7989
+   keep11 3192 / 3197 7316 2568       keep13 22471 / 22568 56913 20148       arrays_kept 10225 / 10243 10244 10244      arrays_held 10254 / 10272 10279 10243
+   deep and count: the same number for each number of lanes. The keep cases with 2 lanes are 2.2 to 2.5 times WORSE than one lane: old, before the stop.
+ THE GATE tests/lanes.ts, unchanged, seed 7:
+   today's module (the product): 12 failures, the ones that the notes name. All are "one lane does all": dispatches of work even on 8 and 32 lanes, chain on 8 and 32,
+   pair, constructor, argument, four on 8; keep depth 13 on 8 lanes; collections (NaN); stops (NaN); "one lane in each dispatch" without an option. No wrong result.
+   The lane variant: the gate ended itself in getTogetherFailures (it asks for 2,048 + 96 pages, more than the device has), so it PRINTED NO LIST OF FAILURES. That is not
+   a pass. By hand from its lines, against the limits of the same case: over the limit are work even on 32 lanes (158, limit 115; but the variant has only 8 lanes),
+   chain on 8 (1006, limit 524) and on 32 (1741, limit 343). Under it are even on 8 (153, limit 296), pair, constructor, argument (153, 296), four (258, 308).
+   A variant with First.pages 1500 (1,948 pages) should let the gate go to its end. It was made, but it never ran: it still waited for a place on the machine.
+ NOT RUN: 64 lanes; turns.bend (several turns); Boot with 5,732 pages; the real GPUs; the gate of the lane variant from getTogetherFailures on.
+
+(b) "ENOUGH MEMORY FROM ANY COLLECTED STATE": IT HOLDS (on paper and in a computed model; it is no proof). The design needs no change, but keep R1 to R4.
+ On paper. The law of one lane does not depend on the way from the start: Lim.fits (Runtime/proofs/gc_spec.bend) is an invariant, and the laws collect, enter and alloc
+   (gc_kept.bend) take ANY state with Heap and Lim.fits. The bound w of live words (Select/proofs/run_memory.bend) is over every state of Flow, not only over
+   the collections of the sequential run. Lane 0 is always in a state of the sequential run: it runs its calls itself or takes the value that they have.
+   So a checkpoint (nursery empty, just collected) and a state after a stop fit: major from Layout.old gives full = top + half of the live words + slack <= Full.most.
+ Arrays. No room for a flat block is never "out of memory": Rt.array.new, copy and set answer none, and the array becomes a tree of cells, which the bound counts.
+   So arrays cannot break the law. With step 1 (no offers after the first array) no array is there at a checkpoint: the way back clears the words 0 and 2 to 6 of
+   the arrays, and must KEEP word 1 (the size of the buffer), else it asks for pages that it has. Step 2 (offers after the first array) I only read, not modelled.
+ The model (mem.cpp below): the numbers of reserve, gather, major, room, ensure and alloc, with an adversary for what lives, what is asked for and when a turn
+   ends. ALL states of small layouts are searched (up to 7.9 million). MODE 0 = from the start; MODE 1 = also from each state after a collection, with any
+   larger memory, and from each state that a stop leaves. No failure with the memory of the law. The least memory without a failure is THE SAME NUMBER for both modes
+   in all six layouts tried (25, 27, 31, 35, 35, 33 words; the law asks for 38 to 48). Wrong versions fail: a way back that keeps the lanes' top (MODE 2), and one that
+   loses the pages of the pieces (MODE 3). Limits: small layouts only; it counts words, not contents; that data stay right is not in it.
+ WHAT THE BUILD MUST KEEP
+   R1 A refusal of memory that only lanes need (pieces, their slices of control) must mean "one lane", never "out of memory". TODAY'S LANE MODULE BREAKS THIS: count.bend with
+      --max-pages 1000 (62 MiB): today's module is right with 161 pages, the lane module ends with "out of memory". (That 1000 pages are over Spirv.need here is my estimate.)
+      In Build/group.bend: Boot.out, both Lk.Pages.ask of (1, all) and of Slices.pages for 64 lanes. A program with large frames has the same problem in control.
+   R2 The way back restores hp, lim, from, to, top, full, next and the saved call, but NOT Reg.end: it keeps the pages of now.
+   R3 Every way to "out of memory" of lane 0 in the lane module goes back to the checkpoint first. One place: Op.host with d = 5. A refusal can come in the middle of a collection,
+      when the nursery has marks already, so 1d of the design ("when it gets no more memory") must be the way back, and not a stop.
+   R4 In a stop, only the room for the next call (Rt.room after Rt.major) can be refused after cells have moved. That one is a true "out of memory": one lane has it too.
+
+OPEN, IN THIS ORDER
+ 1 Exact next step: setup.sh below (First.pages is 1500 there), then gate.sh t8, for the full list of old failures of the lane variant. Then turns.bend on 1, 2, 8 lanes.
+ 2 Step c. Start with R1, as the pieces move anyway: Boot asks for what today's module asks for; at the first offer lane 0 puts the pieces behind its top, as many as it gets, and the
+   place of a piece goes to the helper with its work (now it is computed from First.pages in Helper.start). Then epoch, Rt.stop, checkpoint, way back.
+   With this layout 64 lanes need 63 x 64 = 4,032 pages, still too many for llvmpipe: test 64 lanes there with smaller pieces.
+ 3 Steps d (tests that were seen failing) and e (both modules in one file, status 7): not begun.
+
+WHAT FAILED, AND TRICKS
+ - The host waits 1.5 s for a dispatch. With an empty shader cache llvmpipe compiles in the first dispatch: about 0.4 s for today's module, more than 1.5 s for the lane module, so
+   "the driver did not end the dispatch in time" (exit 1). The gate gives each run an empty XDG_CACHE_HOME. Remedy without a change of gate or host: MESA_SHADER_CACHE_DIR to a warm
+   folder; the first run or two may still time out. A gate run without it says nothing. Step e must think of it: "ready" (status 7) does not include this compile on llvmpipe.
+ - Our front refuses links in the path of an import: where bend/ is a link, bitonic.bend does not compile. Use a real folder.
+ - "one lane needs 0 pages" in the gate means that its first run gave no stats, not that it is good.
+ - /usr/bin/time may be missing. The one-lane product is compile.bend; the gate builds what tests/compile.bend says, so a copy of the tree with
+   compile_group.bend in its place judges the lane module with the gate unchanged.
+
+===== setup.sh (NEW, put together from the commands that I ran one by one; not run as a whole)
+# setup.sh: from the root of the repo. Makes the compilers, the books and the programs of both kinds in .cache/lanes, and the
+# copies .cache/t8 (the lane module, small enough for llvmpipe) and .cache/t1 (today's module) for gate.sh
+set -eu
+L=.cache/lanes; mkdir -p $L/v; HOST=src/Targets/Spirv/Model/host/target/release
+[ -f $HOST/spvhost ] || cargo build --manifest-path src/Targets/Spirv/Model/host/Cargo.toml --release --locked
+cp $HOST/spvhost $HOST/libspvmachine.so $L/; cp .cache/merge/3a-lanes/trial/*.ts $L/   # cases.ts is needed by equal.ts; put equal.ts of this file there AFTER this line
+for t in t8 t1; do mkdir -p .cache/$t/bend/bench/runtime .cache/$t/bend/bend2; cp -r src tools bin package.json tsconfig.json .cache/$t/; ln -sfn $PWD/node_modules .cache/$t/node_modules
+  cp -r bend/bench/runtime/tree-bitonic .cache/$t/bend/bench/runtime/; cp bend/bend2/*.bend .cache/$t/bend/bend2/; mkdir -p .cache/$t/$HOST; cp $L/spvhost $L/libspvmachine.so .cache/$t/$HOST/; done
+G=.cache/t8/src/Targets/Spirv
+sed -i '/^def First.pages/{n;s/1700/1500/}; /^def Lanes()/{n;s/64/8/}' $G/Machine/group.bend; cp $G/tests/compile_group.bend $G/tests/compile.bend
+bun tools/compile.ts src/Targets/Spirv/tests/compile.bend $L/v/one.wasm; bun tools/compile.ts $G/tests/compile_group.bend $L/v/group8.wasm
+for p in bitonic work keep share arrays turns; do UNCHECKED=1 bun tools/compile.ts src/Targets/shared/tests/progs/$p.bend $L/$p.book; done
+for p in deep count; do UNCHECKED=1 bun tools/compile.ts src/Compiler/tests/progs/$p.bend $L/$p.book; done
+for b in $L/*.book; do p=$(basename $b .book); for k in one group8; do bun src/Compiler/tests/host.ts $L/v/$k.wasm $b $L/$p.$k.spirv; done; done
+
+===== gate.sh (the one that ran, with relative paths)
+# gate.sh TREE: from the root of the repo; tests/lanes.ts, unchanged, in the copy .cache/TREE, with a warm shader cache of the driver
+R=$PWD; mkdir -p $R/.cache/lanes/warm; export MESA_SHADER_CACHE_DIR=$R/.cache/lanes/warm
+cd $R/.cache/$1 || exit 1; s=$SECONDS
+timeout 3000 bun src/Targets/Spirv/tests/lanes.ts $R/.cache/$1/work 7 > $R/.cache/lanes/gate-$1.log 2>&1
+echo "exit $? in $((SECONDS-s)) s" >> $R/.cache/lanes/gate-$1.log
+
+===== .cache/lanes/equal.ts : bun .cache/lanes/equal.ts group8 [large]; env LANES, TURNS, CASES, LIMIT
+// equal.ts KIND [SET]: the module KIND against the wanted bytes and against the module of today with one lane
+import { existsSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { LARGE, SMALL } from "./cases.ts";
+const D = import.meta.dir;
+const [kind = "group0", set = "small"] = process.argv.slice(2);
+const all = set === "large" ? LARGE : SMALL;
+const names = process.env.CASES?.split(",") ?? Object.keys(all);
+const lanes = (process.env.LANES ?? "1,2,8").split(","), turns = (process.env.TURNS ?? "500,2000").split(",");
+const icd = process.env.SPV_ICD ? ["--icd", process.env.SPV_ICD] : [];
+const T = Number(process.env.LIMIT ?? 120) * 1000;
+const run = (file: string, input: string, args: string[]) => {
+  const t = performance.now();
+  const p = Bun.spawnSync([join(D, "spvhost"), ...icd, "--stats", ...args, file, input], { timeout: T, stdout: "pipe", stderr: "pipe" });
+  const said = p.stderr.toString().trim().split("\n").at(-1) ?? "";
+  let n: number | string = NaN;
+  try { n = JSON.parse(said).dispatches.length; } catch {}
+  return { code: p.exitCode, out: p.stdout, n, said: said.replace(/"dispatches".*/, "").slice(0, 140), s: ((performance.now() - t) / 1000).toFixed(1) };
+};
+let [ok, bad] = [0, 0];
+for (const n of names) {
+  const c = all[n]!, prog = basename(c.file, ".bend"), input = join(D, `${n}.in`);
+  writeFileSync(input, c.input);
+  const want = Buffer.from(c.want);
+  const one = run(join(D, `${prog}.one.spirv`), input, ["--groups", "1", "--turns", "2000"]);
+  if (one.code !== 0 || !want.equals(one.out)) console.log(`BASE ${n}: ${one.code} ${one.said}`);
+  const line: string[] = [];
+  for (const g of lanes) for (const t of turns) {
+    const r = run(join(D, `${prog}.${kind}.spirv`), input, ["--groups", g, "--turns", t]);
+    if (r.code === 0 && want.equals(r.out)) { ok++; line.push(`${g}x${t}:${r.n}`); } else { bad++; line.push(`${g}x${t}:FAIL`); console.log(`FAIL ${n} ${g} lanes ${t} turns: exit ${r.code}, ${r.out.length} bytes, ${r.s} s, ${r.said}`); }
+  }
+  console.log(`${n}: one ${one.n} | ${line.join(" ")}`);
+}
+console.log(`${kind} ${set}: ${ok} equal, ${bad} not`);
+
+===== mem.cpp : g++ -O2 -o mem mem.cpp; ./mem L=3 A=5 MODE=1
+// The numbers of Runtime/impl.bend (reserve, gather, major, room, ensure, alloc), over ALL runs of an adversary:
+// which cells live, how much is asked for, how many roots. Live words are at most L, a room at most A words, roots at most R.
+// FAIL: a point where one lane says "no more memory". MODE says which states a run may start from:
+//   0  only the start of the program (the law of today)
+//   1  also: each state right after a collection, again, with a memory of any size up to the most (the way back to a checkpoint),
+//      and each state that a stop leaves (all collected from Layout.old on, with any live words and any room asked for)
+//   2  as 1, but wrong: the way back keeps the top that the lanes had
+//   3  as 1, but wrong: the way back also gives the pages of the lanes' pieces to nobody (the most pages are less by PIECES)
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+#include <unordered_set>
+#include <vector>
+#include <string>
+#include <algorithm>
+using namespace std;
+int s0=1,Y=4,S=1,K=1,G=2,X=1,R=1,L=3,A=5,B=1,M=0,MODE=0,PIECES=0;
+int O,LIM0,AGAIN;
+struct St{int hp,lim,from,to,top,full,end,la,ly,ln,fresh;};
+static uint64_t key(const St&a){uint64_t h=0;for(int v:{a.hp,a.lim,a.from,min(a.to,2*M),a.top,a.full,a.end,a.la,a.ly,a.ln,a.fresh})h=h*131+v+1;return h;}
+unordered_set<uint64_t> seen;vector<pair<St,int>> q;vector<string> how;size_t fails=0;string firstFail;
+void add(const St&a,int from,const char*w){St b=a;b.to=min(b.to,2*M);if(seen.insert(key(b)).second){q.push_back({b,from});how.push_back(w);}}
+void fail(int at,const char*w){if(!fails++){string t=w;for(int i=at;i>=0;i=q[i].second){auto&a=q[i].first;char b[200];snprintf(b,200,"\n   <- %s: hp %d lim %d from %d to %d top %d full %d end %d live %d/%d/%d",how[i].c_str(),a.hp,a.lim,a.from,a.to,a.top,a.full,a.end,a.la,a.ly,a.ln);t+=b;}firstFail=t;}}
+bool ensure(St&a,int e,int most){while(a.end<e){if(a.end+(1+X)*G<=most)a.end+=(1+X)*G;else if(a.end+G<=most)a.end+=G;else return false;}return true;}
+int most(){return MODE==3?M-PIECES:M;}
+bool room(St&a,int m){if(Y-S<m){if(!ensure(a,a.top+m+S,most()))return false;a.hp=a.top;a.lim=a.top+m;}return true;}
+bool major_(St&a,int n,int m){int t3=a.top,t4=a.from;if(!ensure(a,t3+n+(t3-t4),most()))return false;
+  int v=a.ly;if(t4==O){v=a.la+a.ly;a.la=0;a.ly=v;}int u=n+v;a.top=t4+u;a.to=a.top+2*u+max(K,(a.top-O)/2);if(t4==O)a.full=a.top+u/2+K;return room(a,m);}
+bool gather(St&a,int n,int m,int u){int to1=a.to;a.top+=a.ln;a.ly+=a.ln;a.ln=0;a.hp=s0;if(a.top<u)return room(a,m);
+  if(!ensure(a,a.top+(a.top-O)+2*m+AGAIN,most())){a.from=O;return major_(a,n,m);}if(a.top<to1)return room(a,m);return major_(a,n,m);}
+bool reserve(St&a,int n){if(a.lim!=LIM0){a.top=a.hp;a.hp=s0;a.lim=LIM0;a.ly+=a.ln;a.ln=0;}if(!ensure(a,a.top+n+(a.hp-s0),most()))return false;a.top+=n;return true;}
+int main(int c,char**v){for(int i=1;i<c;i++){string x=v[i];auto p=x.find('=');string k=x.substr(0,p);int n=atoi(x.c_str()+p+1);
+  if(k=="Y")Y=n;if(k=="S")S=n;if(k=="K")K=n;if(k=="G")G=n;if(k=="X")X=n;if(k=="R")R=n;if(k=="L")L=n;if(k=="A")A=n;if(k=="B")B=n;if(k=="M")M=n;if(k=="MODE")MODE=n;if(k=="PIECES")PIECES=n;}
+  O=s0+Y;LIM0=O-S;AGAIN=2*(Y+S)+3*R+3;int need=3*L+2*A+O+2*(K+Y+S)+6*R+G;if(M<=0)M=need+M;
+  St a{s0,LIM0,O,O+K,O,O+K,min(M,O+G),0,0,0,1};add(a,-1,"start");
+  // what a stop leaves: n roots and v live words from Layout.old on, all young, and then the room for m words
+  if(MODE)for(int n=0;n<=R;n++)for(int v=0;v<=L;v++)for(int m=0;m<=A;m++)for(int e=max(O+G,O+n+v);e<=M;e++){int u=n+v,t=O+u;St b{s0,LIM0,O,t+2*u+max(K,u/2),t,t+u/2+K,e,0,v,0,1};
+    if(!room(b,m)){fail(-1,"the room of a stop");continue;}add(b,-1,"stop");}
+  for(size_t i=0;i<q.size();i++){if(fails>0&&!getenv("ALL"))break;St a=q[i].first;int live=a.la+a.ly+a.ln;
+    // a new cell, live or not; a cell dies
+    if(a.hp<a.lim){St b=a;b.hp++;b.fresh=0;add(b,i,"dead cell");if(live<L){b.ln++;add(b,i,"live cell");}}
+    if(a.la){St b=a;b.la--;add(b,i,"old one dies");}if(a.ly){St b=a;b.ly--;add(b,i,"young one dies");}if(a.ln){St b=a;b.ln--;add(b,i,"new one dies");}
+    // a collection for m words that do not fit. A live root is a word that the cells need: it is no cell
+    for(int n=0;n<=R;n++)for(int m=1;m<=A;m++)if(a.hp+m>a.lim){St b=a;if(!reserve(b,n)||!gather(b,n,m,b.full)){fail(i,"a collection");continue;}b.fresh=1;add(b,i,"collected");}
+    // a turn ends and the next one starts with an input: Rt.alloc, for a room of m words
+    for(int m=1;m<=A;m++)for(int far=0;far<2;far++){St b=a;if(!reserve(b,1)){fail(i,"alloc");continue;}int f=b.from;int half=(f+O)/2;b.from=((far?half:f)<b.full)?f:O;b.to=0;
+      if(!gather(b,1,m,0)){fail(i,"alloc");continue;}int u=(b.top-b.from)+m;b.to=b.top+2*u+max(K,(b.top-O)/2);if(b.top<K+O)b.from=O;else{b.from=b.top;b.la+=b.ly;b.ly=0;}b.fresh=1;add(b,i,"new turn");}
+    if(MODE&&a.fresh){for(int e=a.end+1;e<=M;e++){St b=a;b.end=e;if(MODE==2)b.top=min(e,b.top+(e-a.end));add(b,i,"way back");}}
+  }
+  printf("MODE %d L %d A %d need %d M %d: %zu states, %zu fails %s\n",MODE,L,A,need,M,q.size(),fails,fails?firstFail.substr(0,900).c_str():"");}
+
+===== least.sh : bash least.sh "L=1 A=5" "L=2 A=5" "L=3 A=5" "L=3 A=6 K=2" "L=2 A=5 R=2 G=3" "L=3 A=4 Y=5 S=2 X=0"
+# the least M without a fail, from the need down
+for a in "$@"; do for mode in 0 1; do best=none; for d in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do r=$(./mem $a MODE=$mode M=-$d); case "$r" in *" 0 fails"*) best=$(echo "$r" | sed 's/.*\(need .*\) states.*/\1/');; *) break;; esac; done; echo "$a mode $mode: least $best"; done; done
