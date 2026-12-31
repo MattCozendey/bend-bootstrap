@@ -13,13 +13,14 @@ import { basename, dirname, join, resolve } from "node:path";
 import { stop } from "../../../Compiler/bench/programs.ts";
 import { getArgs, getOutcome as getHostOutcome, REPO, run, runModule, SEED } from "../../../Shared/shared.ts";
 import { getBook, getDefs } from "../../../Solver/scripts/bytes.ts";
-import { type Case, type End, type Built, getBuilt, getLeast, getSpirvCompiler, getSpirvHost, getWasm, getWorkCase, getWrong } from "../../shared/tests/gates.ts";
+import { type Case, type End, type Built, getBuilt, getLeast, getMix, getNext, getSpirvCompiler, getSpirvHost, getWasm, getWorkCase, getWrong } from "../../shared/tests/gates.ts";
 import { getSpirvMachine } from "../../Spirv/Model/host.ts";
 import { getWasmMachine } from "../../Wasm/Model/host.ts";
 import { chooseAll, type Choice, getListed } from "../Model/choice.ts";
 import type { Bytes, End as Stop, Machine } from "../Model/machine.ts";
 import { getOutcome, type Outcome } from "../Model/raw.ts";
 import { COPY, getCoordinator, getPacketed, getScripted, HALT, OPEN, PART, RUN, type Seen, WAIT } from "./coordinator.ts";
+import { getManyCoordinator, getPlaced, type Work } from "./many.ts";
 import { getFailing, getFixed, getLimited } from "./modules.ts";
 
 // types
@@ -53,6 +54,8 @@ const TWO = "def one() -> U32:\n  2\n";
 
 const ROUNDS_FILE = join(REPO, "src/Targets/Pair/tests/progs/rounds.bend");
 const SPLIT_FILE = join(REPO, "src/Targets/Pair/tests/progs/split.bend");
+const MANY_FILE = join(REPO, "src/Targets/Pair/tests/progs/many.bend");
+const MANY = 1000;
 const ROUNDS = 3;
 const CALL_DEPTH = 3;
 const LEAVES = 2 ** CALL_DEPTH;
@@ -261,6 +264,35 @@ const getCopied = (getMachine: () => Machine, at: number, size: number): Uint8Ar
   const copy = Buffer.from(getCopied(getMachine, at, request.length));
   check(`a copy from ${name}`, at >= 0 && copy.equals(request), `${copy.length} bytes from ${at}`);
 });
+
+// many calls in one step (many.bend). Steps and requests must be those of a few calls, and a step of the helper must take fewer
+// dispatches than it has calls. most: how many calls the helper gets in a step
+const many = getSessionBuilt(work, compiler, MANY_FILE);
+const [manyModule, manyProgram] = [getModule(many.wasm), getModule(many.spirv)];
+const getMany = (count: number, most: number): Work & { readonly isRight: boolean; readonly dispatches: number } => {
+  const done: Work = { steps: [0, 0], requests: 0 };
+  const helperMachine = getSpirvMachine(manyProgram, { device, maxPages: 0, lose: -1 });
+  const end = getOutcome({
+    coordinator: () => getManyCoordinator(most, done),
+    roles: [() => getPlaced(getWasmMachine(manyModule)), () => getPlaced(helperMachine)],
+    ordinary: () => getFixed([]),
+    input: new Uint8Array(Uint32Array.of(count, Number(seedArg)).buffer),
+    ask: () => undefined,
+    choose: chooseAll,
+  });
+  const sum = Array.from({ length: count }, (_, k) => k + 1).reduce((all, t) => (all + getMix(t, getNext(getMix(Number(seedArg), t)))) >>> 0, 0);
+  const isRight = end.kind === "halt" && Buffer.from(end.bytes).equals(Buffer.from(Uint32Array.of(sum).buffer));
+  return { ...done, isRight, dispatches: helperMachine.getDispatches() };
+};
+const few = getMany(10, 10);
+const all = getMany(MANY, MANY);
+[few, all].forEach(({ isRight, steps, requests, dispatches }, k) =>
+  check(
+    `${[10, MANY][k]} calls in one step`,
+    isRight && steps.join() === "2,1" && requests === 3 && dispatches < MANY,
+    `steps of main and helper ${steps.join(" and ")}, ${requests} requests, ${dispatches} dispatches`,
+  ),
+);
 
 console.log(`${cases} cases of a pair on ${device || "the first device"}; ${failures.length} failures`);
 failures.forEach((line) => console.error(line));
