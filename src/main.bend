@@ -64,7 +64,7 @@ import ./Targets/Spirv/Build/proofs/hoist_words.bend as HoistWordsProof
 import ./Targets/Spirv/Build/proofs/framed_book.bend as FramedBookProof
 import ./Targets/Spirv/Build/proofs/lanes_front.bend as LanesFront
 import ./Targets/Spirv/Build/proofs/lanes_source.bend as LanesSource
-import ./Targets/Spirv/Build/proofs/lanes_inside.bend as LanesInside
+import ./Targets/Spirv/Build/proofs/lanes_made_runs.bend as LanesMadeRuns
 import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
 import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof
 import ./Targets/Spirv/Machine/proofs/wait_host.bend as LaneWaitProof

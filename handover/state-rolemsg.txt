@@ -79,6 +79,8 @@ THE WORDS OF THE LANE COMPILER (point 4 of simspirv; 2026-12-31), files in src/T
     With `source` of the same file (7,550 now): the plain bodies are Ly.Source.here of the source of the program (the runtime, the start, each home with its new functions).
   Base: wip/lanesbase 284f0c0a7 and wip/simspirv 72e000c6 are merged. lanes_front and lanes_source are in src/main.bend. MY POINT 4 IS DONE.
   FROM FRONTS TO BODIESIN, DONE: fronts.bend of lanesslice (Link/proofs, 624) has the text of Front and Fronts and the step `in`; lanes_front (7,551) uses it. bodies.left.code of layout.bend, with one table, is gone.
-    lanes_inside.bend (7,447), `inside`: from Rest of lanes_linked.bend, all functions of Ly.Source.here of a program of the book are in the memory (BodiesIn).
-  Base now: wip/lanesbase 2134c3811 and wip/lanesslice 7463d5b93. turn_out.bend has 2 refusals (turn.after.alloc.write, run.turn.alloc) since cd28b9925 of wip/lanesslice at the latest: not from this track.
+  THE ONE LAW, lanes_made_runs.bend (15,028), `made`: the program that the compiler for many lanes makes of a book (runtime of the lanes, Bodies.fork, Bodies.bulk) comes to its first turn or has no memory for its
+    start, and from there does on one lane what Native says of the source of a program hs of the book. It joins linked and source (lanes_front) with runs (lanes_session of lanesslice). `bytes`: Fast gives the modules
+    with this code. OPEN PREMISE by name: Valid (is_valid of the source of each program hs of the book). Others: most below 2^16, the frames fit 24 bits, CodeFits(code). lanes_inside.bend is gone (runs has it).
+  Base now: wip/lanesbase 2134c3811 and wip/lanesslice b5d8df2e8. turn_out.bend has 2 refusals (turn.after.alloc.write, run.turn.alloc) since cd28b9925 of wip/lanesslice at the latest: not from this track.
   shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; other branches need it too.
