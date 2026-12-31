@@ -98,6 +98,9 @@ import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
 import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
 import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
 import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
+import ./Targets/Pair/proofs/link/told_notes.bend as PairNotesProof
+import ./Targets/Pair/proofs/link/told_ends.bend as PairLastProof
+import ./Targets/Pair/proofs/link/told_block.bend as PairBlockProof
 import ./Targets/Pair/proofs/link/dues.bend as PairDuesProof
 import ./Targets/Pair/proofs/link/goes_act.bend as PairActProof
 import ./Targets/Pair/proofs/link/goes_due.bend as PairWakeRunsProof
