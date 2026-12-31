@@ -70,7 +70,7 @@ def with.end(+words: Nat, +n: U32, +w: U32, +z: U32, +k: Nat, +left: Nat, +most:
 
 # the numbers of the dispatch: its turns, and the registers of the code
 def Given(+m: Mm.Buffers, +turns: U32, +two: Nat) -> Data:
-  K.P2(K.P2({Me.Read(m, 0, 2) == Some{turns} : Maybe<&2, U32>}, {Me.Read(m, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}), K.P2(Li.Le(two, 256n), Pc.Fits(Nat.add(8n, S.Two(two)))))
+  K.P2(K.P2({Me.Read(m, 0, 2) == Some{turns} : Maybe<&2, U32>}, {Me.Read(m, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}), K.P2(Li.Le(two, 512n), Pc.Fits(Nat.add(8n, S.Two(two)))))
 
 def Steps(+g: Nd.Weights, +turns: U32) -> Nat:
   Tl.Steps(g, U32.to_nat(turns))

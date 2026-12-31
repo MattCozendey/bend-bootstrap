@@ -52,13 +52,13 @@ def far(+vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +st: U32, +b: Bool, +
   +h2 = {Pe.to.late(vs, m, n, z, st, False{}, hs, e2, h1) : P.Ran(S.Rests(), n, 0, 0, vs, m, z)}
   (h1, (h2, Pe.to.rest(vs, m, n, z, st, b, hs, e3, h2)))
 
-def returned(+g: Nd.Weights, +en: Li.Le(Ps.Wr(), Nd.Wr(g)), +y: Nat, +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +hs: S.Held(vs, G.Stage(), 11), +mv: Nd.Moves(Nat.add(Nd.Wr(g), Nd.Round(g, Nat.add(y, U32.to_nat(l)))), w, vs, two), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
+def returned(+g: Nd.Weights, +en: Li.Le(Ps.Wr(), Nd.Wr(g)), +y: Nat, +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +hs: S.Held(vs, G.Stage(), 11), +mv: Nd.Moves(Nat.add(Nd.Wr(g), Nd.Round(g, y, U32.to_nat(l))), w, vs, two), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
   k: K.P2(P.Ran(S.Late(), n, 0, 0, vs, m, z), K.P2(P.Ran(S.Rests(), n, 0, 0, vs, m, z), P.Ran(S.Parks(), n, 0, 0, vs, m, z)))) -> K.P2(P.Ran(S.Parks(), n, 0, 0, vs, m, z), Nd.After(g, y, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r)):
   match k:
     case Tuple{+h1, Tuple{+h2, +h3}}:
       (h3, Te.returns(g, en, y, w, two, l, vs, n, z, 5n+Ps.T(S.Pass(), n, vs, m, r), Ps.T(S.Parks(), n, vs, m, 4n+r), r, Ps.far(vs, m, n, z, 11, False{}, r, hs, {==}, {==}, {==}, {==}, h, h1, h2), sm, f, mv, Mv.moved(two, l, 11, vs, m, n, z, 4n+r, f, hs, ht, hl, h3)))
 
-def parked(+g: Nd.Weights, +en: Li.Le(Ps.Wr(), Nd.Wr(g)), +y: Nat, +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +hs: S.Held(vs, G.Stage(), 10), +mv: Nd.Moves(Nd.Wr(g), w, vs, two), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
+def parked(+g: Nd.Weights, +en: Li.Le(Ps.Wr(), Nd.Wr(g)), +y: Nat, +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +hs: S.Held(vs, G.Stage(), 10), +mv: Nd.Moves(Nd.Wr(g), w, vs, two), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
   k: K.P2(P.Ran(S.Late(), n, 0, 0, vs, m, z), K.P2(P.Ran(S.Rests(), n, 0, 0, vs, m, z), P.Ran(S.Parks(), n, 0, 0, vs, m, z)))) -> K.P2(P.Ran(S.Parks(), n, 0, 0, vs, m, z), Nd.After(g, y, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r)):
   match k:
     case Tuple{+h1, Tuple{+h2, +h3}}:
@@ -69,38 +69,38 @@ def both(-A: Data, -B: Data, -D: Data, k: K.P2(A, B), f: A -> B -> D) -> D:
     case Tuple{a, b}:
       f(a)(b)
 
-def round.has(+g: Nd.Weights, +q: Nat, +w: Nat, +le: Li.Le(Nd.Round(g, q), w)) -> Li.Le(Nd.Wt(g), w):
-  Li.lin([Nd.Wt(g), Nat.mul(q, Nd.Wt(g)), Nd.Wr(g), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{23985n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.v{3n}, {==}, (le, {==}))
+def round.has(+g: Nd.Weights, +y: Nat, +l: Nat, +w: Nat, +le: Li.Le(Nd.Round(g, y, l), w)) -> Li.Le(Nd.Wt(g), w):
+  Li.lin([Nd.Wt(g), Nat.mul(Nat.add(y, l), Nd.Wt(g)), Nat.mul(l, Nd.Parks(g)), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.v{3n}, {==}, (le, {==}))
 
 def turned(+g: Nd.Weights, +et: Li.Le(Ps.Wt(), Nd.Wt(g)), +w: Nat, +two: Nat, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +hs: S.Held(vs, G.Stage(), 0), +hw: Li.Le(Nd.Wt(g), w), +h: P.Ran(S.Turns(), n, 0, 0, vs, m, z), go: Nd.Goes(g, Nat.sub(w, Nd.Wt(g)), C.St.vs(z), two)) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r):
   Nd.paid(g, Nd.Wt(g), w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r, hw, Nd.by(5n+Ps.T(S.Pass(), n, vs, m, r), Ps.Wt(), Nd.Wt(g), r, Ps.turn(vs, m, n, z, r, hs, h), et), go)
 
-def phase3(+g: Nd.Weights, +en: Li.Le(Ps.Wr(), Nd.Wr(g)), +et: Li.Le(Ps.Wt(), Nd.Wt(g)), +y: Nat, +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
+def phase3(+g: Nd.Weights, +en: Li.Le(Ps.Wr(), Nd.Wr(g)), +et: Li.Le(Ps.Wt(), Nd.Wt(g)), +y: Nat, +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
   late: P.Ran(S.Parks(), n, 0, 0, vs, m, z) -> Nd.After(g, y, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r),
-  turns: S.Held(vs, G.Stage(), 0) -> Li.Le(Nd.Round(g, Nat.add(y, U32.to_nat(l))), Nat.add(Nd.Wt(g), Nat.sub(w, Nd.Wt(g)))) -> P.Ran(S.Turns(), n, 0, 0, vs, m, z) -> Nd.Goes(g, Nat.sub(w, Nd.Wt(g)), C.St.vs(z), two), a: Nd.Phase3(g, w, vs, two, Nat.add(y, U32.to_nat(l)))) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r):
+  turns: S.Held(vs, G.Stage(), 0) -> Li.Le(Nd.Round(g, y, U32.to_nat(l)), Nat.add(Nd.Wt(g), Nat.sub(w, Nd.Wt(g)))) -> P.Ran(S.Turns(), n, 0, 0, vs, m, z) -> Nd.Goes(g, Nat.sub(w, Nd.Wt(g)), C.St.vs(z), two), a: Nd.Phase3(g, w, vs, two, y, U32.to_nat(l))) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r):
   match a:
     case Inl{Tuple{+hs, +mv}}:
       both(P.Ran(S.Parks(), n, 0, 0, vs, m, z), Nd.After(g, y, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r), Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r), returned(g, en, y, w, two, l, vs, m, n, z, r, sm, f, ht, hl, hs, mv, h, far(vs, m, n, z, 11, False{}, hs, {==}, {==}, {==}, {==}, h)), late)
     case Inr{Inl{Tuple{+hs, +le}}}:
-      +hw = {round.has(g, Nat.add(y, U32.to_nat(l)), w, le) : Li.Le(Nd.Wt(g), w)}
+      +hw = {round.has(g, y, U32.to_nat(l), w, le) : Li.Le(Nd.Wt(g), w)}
       +ht0 = {S.arm(G.V(G.Stage()), S.Early(), S.Turns(), n, vs, m, z, 0, False{}, hs, {==}, h) : P.Ran(S.Turns(), n, 0, 0, vs, m, z)}
-      turned(g, et, w, two, vs, m, n, z, r, hs, hw, ht0, turns(hs)((%Nd.cut(Nd.Wt(g), w, hw) : Li.Le(Nd.Round(g, Nat.add(y, U32.to_nat(l))), _); le))(ht0))
+      turned(g, et, w, two, vs, m, n, z, r, hs, hw, ht0, turns(hs)((%Nd.cut(Nd.Wt(g), w, hw) : Li.Le(Nd.Round(g, y, U32.to_nat(l)), _); le))(ht0))
     case Inr{Inr{Tuple{+hs, +mv}}}:
       both(P.Ran(S.Parks(), n, 0, 0, vs, m, z), Nd.After(g, y, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r), Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r), parked(g, en, y, w, two, l, vs, m, n, z, r, sm, f, ht, hl, hs, mv, h, far(vs, m, n, z, 10, False{}, hs, {==}, {==}, {==}, {==}, h)), late)
 
-def walk.has(+g: Nd.Weights, +x: Nat, +q: Nat, +w: Nat, +le: Li.Le(Nat.add(Nat.mul(x, Nd.Wt(g)), Nd.Round(g, q)), w)) -> Li.Le(Nd.Wt(g), w):
-  Li.lin([Nd.Wt(g), Nat.mul(q, Nd.Wt(g)), Nd.Wr(g), w, Nat.mul(x, Nd.Wt(g))], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{23985n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.v{3n}, {==}, (le, {==}))
+def walk.has(+g: Nd.Weights, +x: Nat, +l: Nat, +w: Nat, +le: Li.Le(Nat.add(Nat.mul(x, Nd.Wt(g)), Nd.Round(g, 0n, l)), w)) -> Li.Le(Nd.Wt(g), w):
+  Li.lin([Nd.Wt(g), Nat.mul(l, Nd.Wt(g)), Nat.mul(l, Nd.Parks(g)), w, Nat.mul(x, Nd.Wt(g))], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.v{3n}, {==}, (le, {==}))
 
-def walks(+g: Nd.Weights, +el: Li.Le(Ps.Wl(), Nd.Wt(g)), +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +hs: S.Held(vs, G.Stage(), 12), +hw: S.Walked(vs), +le: Li.Le(Nat.add(Nat.mul(S.Extra(Me.At(U32, vs, G.J(), 0)), Nd.Wt(g)), Nd.Round(g, U32.to_nat(l))), w), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
+def walks(+g: Nd.Weights, +el: Li.Le(Ps.Wl(), Nd.Wt(g)), +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +hs: S.Held(vs, G.Stage(), 12), +hw: S.Walked(vs), +le: Li.Le(Nat.add(Nat.mul(S.Extra(Me.At(U32, vs, G.J(), 0)), Nd.Wt(g)), Nd.Round(g, 0n, U32.to_nat(l))), w), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
   k: K.P2(P.Ran(S.Late(), n, 0, 0, vs, m, z), K.P2(P.Ran(S.Rests(), n, 0, 0, vs, m, z), P.Ran(S.Learns(), n, 0, 0, vs, m, z)))) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r):
   match k:
     case Tuple{+h1, Tuple{+h2, +h3}}:
       +ha = {walk.has(g, S.Extra(Me.At(U32, vs, G.J(), 0)), U32.to_nat(l), w, le) : Li.Le(Nd.Wt(g), w)}
       Nd.paid(g, Nd.Wt(g), w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r, ha, Nd.by(5n+Ps.T(S.Pass(), n, vs, m, r), Ps.Wl(), Nd.Wt(g), r, Ps.learn(vs, m, n, z, r, hs, h, h1, h2), el),
-        Tw.learn(g, Nat.sub(w, Nd.Wt(g)), two, l, vs, m, n, z, (hs, (hw, (hl, ht))), (%Nd.cut(Nd.Wt(g), w, ha) : Li.Le(Nat.add(Nat.mul(S.Extra(Me.At(U32, vs, G.J(), 0)), Nd.Wt(g)), Nd.Round(g, U32.to_nat(l))), _); le), h3))
+        Tw.learn(g, Nat.sub(w, Nd.Wt(g)), two, l, vs, m, n, z, (hs, (hw, (hl, ht))), (%Nd.cut(Nd.Wt(g), w, ha) : Li.Le(Nat.add(Nat.mul(S.Extra(Me.At(U32, vs, G.J(), 0)), Nd.Wt(g)), Nd.Round(g, 0n, U32.to_nat(l))), _); le), h3))
 
-def phase(+g: Nd.Weights, +eb: Li.Le(Ps.Wb(), Nd.Wb(g)), +ed: Li.Le(Ps.Wd(), Nd.Wd(g)), +et: Li.Le(Ps.Wt(), Nd.Wt(g)), +el: Li.Le(Ps.Wl(), Nd.Wt(g)), +en: Li.Le(Ps.Wr(), Nd.Wr(g)), +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
-  a: Either<&2, &2, K.P2(S.May(vs), Nd.Phase(g, w, vs, two, Nat.add(2n, U32.to_nat(l)))), Either<&2, &2, K.P2(S.Walked(vs), Nd.Phase3(g, w, vs, two, U32.to_nat(l))), Nd.Walk(g, w, vs, U32.to_nat(l))>>) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r):
+def phase(+g: Nd.Weights, +eb: Li.Le(Ps.Wb(), Nd.Wb(g)), +ed: Li.Le(Ps.Wd(), Nd.Wd(g)), +et: Li.Le(Ps.Wt(), Nd.Wt(g)), +el: Li.Le(Ps.Wl(), Nd.Wt(g)), +en: Li.Le(Ps.Wr(), Nd.Wr(g)), +w: Nat, +two: Nat, +l: U32, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +ht: S.Held(vs, Ma.Two(), Gr.U(two)), +hl: S.Held(vs, Ma.Left(), l), +h: P.Ran(S.Pass(), n, 0, 0, vs, m, z),
+  a: Either<&2, &2, K.P2(S.May(vs), Nd.Phase(g, w, vs, two, U32.to_nat(l))), Either<&2, &2, K.P2(S.Walked(vs), Nd.Phase3(g, w, vs, two, 0n, U32.to_nat(l))), Nd.Walk(g, w, vs, U32.to_nat(l))>>) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(S.Pass(), n, vs, m, r), r):
   match a:
     case Inl{Tuple{+hm, Inl{Tuple{+s, Tuple{+hs, Tuple{Tuple{+lo, +hi}, +le}}}}}}:
       +o = {Pe.some.ne(s, Pe.small(s, hi), lo) : {U32.is_ne(Gr.U(s), 0) == True{} : Bool}}
@@ -114,7 +114,7 @@ def phase(+g: Nd.Weights, +eb: Li.Le(Ps.Wb(), Nd.Wb(g)), +ed: Li.Le(Ps.Wd(), Nd.
       walks(g, el, w, two, l, vs, m, n, z, r, ht, hl, hs, hw, le, h, far(vs, m, n, z, 12, True{}, hs, {==}, {==}, {==}, {==}, h))
 
 # LEMMA: a pass takes its weight
-def pass(+g: Nd.Weights, en: Nd.Enough(g), +w: Nat, +two: Nat, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), a: Nd.Need(g, w, vs, two), +h: P.Ran(Pa.Pass(), n, 0, 0, vs, m, z)) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(Pa.Pass(), n, vs, m, r), r):
+def pass(+g: Nd.Weights, en: Nd.Enough(g), +w: Nat, +two: Nat, +vs: S.Vals(), +m: Mm.Buffers, +n: U32, +z: Me.St, +r: Nat, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), a: Nd.Need(g, w, vs, two), +h: P.Ran(Pa.Pass(), n, 0, 0, vs, m, z)) -> Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(Pa.Pass(), n, vs, m, r), r):
   match en a:
     case Tuple{Tuple{+eb, +ed}, Tuple{Tuple{+et, +el}, +er}} Tuple{+ht, Tuple{+l, Tuple{+hl, ph}}}:
       %S.pass.is() : Nd.Left(g, w, C.St.vs(z), two, 5n+Ps.T(_, n, vs, m, r), r)
@@ -156,7 +156,7 @@ def goes.on(+g: Nd.Weights, +x: U32, +vs: S.Vals(), +w: Nat, +two: Nat, h: S.Hel
     case Inr{b}:
       b
 
-def loop.if(b: Bool, +g: Nd.Weights, +en: Nd.Enough(g), +p: Nat, +n: U32, +vs: S.Vals(), +m: Mm.Buffers, +s: Me.St, +x: U32, +w: Nat, +two: Nat, +r: Nat, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +hx: S.Held(vs, Ma.Run(), x), +eb: {U32.is_ne(x, 0) == b : Bool}, a: Nd.Goes(g, w, vs, two),
+def loop.if(b: Bool, +g: Nd.Weights, +en: Nd.Enough(g), +p: Nat, +n: U32, +vs: S.Vals(), +m: Mm.Buffers, +s: Me.St, +x: U32, +w: Nat, +two: Nat, +r: Nat, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), +hx: S.Held(vs, Ma.Run(), x), +eb: {U32.is_ne(x, 0) == b : Bool}, a: Nd.Goes(g, w, vs, two),
   h: {Bool.pick(Maybe<&2, Me.St>, b, Me.St.then(Me.Code.run(Pa.Pass(), n, 0, 0, vs, m), ws => ds => Lo.Loop.run(p, Pa.Test(), Pa.Pass(), n, ws, ds)), Some{Me.St{vs, m}}) == Some{s} : Maybe<&2, Me.St>},
   next: @+ws: S.Vals() -> @+ds: Mm.Buffers -> Went(p, n, ws, ds, s) -> @+w2: Nat -> Nd.Goes(g, w2, ws, two) -> Li.Le(Tt(p, n, ws, ds, r), 3n+Nat.add(w2, r))) -> Li.Le(3n+Bool.pick(Nat, b, Next(p, n, vs, m, r), r), 3n+Nat.add(w, r)):
   match b:
@@ -169,7 +169,7 @@ def loop.if(b: Bool, +g: Nd.Weights, +en: Nd.Enough(g), +p: Nat, +n: U32, +vs: S
       K.le.right(w, r)
 
 # LAW: the loop takes at most the weights that are left, and three steps
-def loop(k: Nat, +g: Nd.Weights, +en: Nd.Enough(g), +n: U32, +vs: S.Vals(), +m: Mm.Buffers, +s: Me.St, +w: Nat, +two: Nat, +r: Nat, +sm: Li.Le(two, 256n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), h: Went(k, n, vs, m, s), a: Nd.Goes(g, w, vs, two)) -> Li.Le(Tt(k, n, vs, m, r), 3n+Nat.add(w, r)):
+def loop(k: Nat, +g: Nd.Weights, +en: Nd.Enough(g), +n: U32, +vs: S.Vals(), +m: Mm.Buffers, +s: Me.St, +w: Nat, +two: Nat, +r: Nat, +sm: Li.Le(two, 512n), +f: Pc.Fits(Nat.add(8n, S.Two(two))), h: Went(k, n, vs, m, s), a: Nd.Goes(g, w, vs, two)) -> Li.Le(Tt(k, n, vs, m, r), 3n+Nat.add(w, r)):
   match k:
     case 0n:
       Tc.word.le(Me.At(U32, vs, Ma.Run(), 0), +x => 3n+Bool.pick(Nat, U32.is_ne(x, 0), 0n, r), 3n+Nat.add(w, r), +x => last.pick(U32.is_ne(x, 0), r, w))
