@@ -1,36 +1,37 @@
-STATE OF THE TRACK simrole (branch wip/simrole), 31 December, 21:07 UTC. Base merged: wip/lanesbase 2415c22c4. P = src/Targets/Spirv/Build/proofs
+STATE OF THE TRACK engine (branch wip/engine), 31 December, 21:12 UTC. Base merged: wip/lanesbase f74ec7734. P = src/Targets/Spirv/Build/proofs
 
-GOAL  That a turn with many lanes ends: a number (Rank) falls with each dispatch.
- P/lanes_rank.bend    Rank(t, turns, a, r, bs, n): at most n dispatches are left. went: what the lanes did (Went) makes n smaller.
- P/lanes_went.bend    Went(t, l, a, r, bs, b, q, u): what the lane l did, as steps; the first lane makes progress. r, q: turns left in its call: Left(most, f), f: N.Far.
- P/lanes_now.bend     N.Far (on, to, gathers): the number of the first lane. X.far(i, ..): the clause X with this number; X = X.far(None, ..).
- P/lanes_most_turns.bend   since, steps: a walk from the start of a call has at most Most(t) steps, if all walks from there end (Stops).
+GOAL  (L = P/lanes_lane.bend)
+ L.Decide.law(Way.ended)   a lane whose record says that nobody needs its work gives the work back when the dispatch begins, and the state is whole after it. = Reads.law + After.law of P/lanes_ended_law.bend
+ Quits.law of P/lanes_fails_law.bend (branch wip/packet)   the same after a turn in which the work fails. One join serves both: P/lanes_quits_state.bend, NOT WRITTEN YET. The order is: Quits first, then After, then Reads.
+ Later (end of the PR): the Lean kernel on src/Targets/shared/roles/proofs and others: handover/kernel-left.txt.
 
-DONE (small books, all 0 refused)
- on 732a0891d: lanes_now 3116, lanes_lane_proof 4106, lanes_lane_call 3454, lanes_next_call 3479, lanes_rank 2238, lanes_most_turns 1404
- before the last merges only: lanes_went 1025, lanes_went_steps 1018, lanes_went_ends 1010 (end of a dispatch), lanes_turn_steps 1178, Machine/proofs/lane_open 1042
- lanes_went_still 1064: Went stays at the end of a lane. For End.law of simrow (premise Still there)
- lanes_sure_real 1837: a written-out state. N.Lane.goes holds with a walk of 2 turns: one jump is sure (N.Sure) and comes to no start, one comes to the start and is not sure. The code there is made for this, it is no compiled program.
+DONE  (judged by our solver after the merge of 2415c22c4: found, all with 0 refused)
+ lanes_ended_law 4938: Decide.law from Reads.law and After.law.  lanes_ended_pass 2535: the pass of that lane, all it writes.  lanes_ended_way 984: which way the lane goes, from the bits of the record.
+ lanes_fewer 820: the clauses on records and lanes hold with fewer tasks (noted, quiet, opens, flags, echo, lane).  lanes_fewer_task 296: the list without the own task is Few of the old one (few, numbers, lefts, buts).
+ lanes_saves_writes 1371: saves.law: what L.Save.code writes when the work failed: Left(Gone, J.Writes(..words..), own note 3).  lanes_alike 294: back, then, put, keeps on Like.
+ lanes_own_zones 704: the words of the own slice and of notes are in Re.Zones.  lanes_rest_told_only 1031: With(rs, cs), the cells with the new halves; step gives Re.Step.  lanes_turn_keeps 878 (from wip/rest-root).
+ KERNEL CURES: commits daab7398b, 6fab019c0, a32210af2 (178457 of 178457 with our solver, never with Lean). To take them alone: git cherry-pick these three; drop src/zzroot_*.bend, they are scratch roots.
+   The merges of the base keep them; do not give them to another branch before the end of the PR.
 
 OPEN
- Stops at the start of each call (premise of since and steps in lanes_most_turns): all walks end, whatever the host answers. From Turns.law, owner turnsend.
- Went in Lane.law: with simrow (lanes_lane.bend: After, Before). The number through lanes_open, lanes_close, lanes_still_*, lanes_main_proof: not begun.
- Count for the kind `joins`, then the other kinds (asked by the supervisor 20:57): not begun. Count is in P/lanes_jumps.bend:77. Look in the message of the supervisor's branch wip/orchestrator for the statement.
- Refused on the base, not mine: lanes_boots_act quiet.to, rests.to; lanes_halt_real places, watched; lanes_home_real (6); lanes_enter_again_real premises; lanes_enter_first_real cleaned; lanes_real_more (3, 1 unknown);
-  lanes_linked code.is, starts; Machine/proofs back, back_flat, halt, wishes: parts; pieces want.asks, want.goes, want.no; pieces_make make; group_ok ok.after; walk_sel op.has; turn_out run.turn.alloc, turn.after.alloc.write; lanes_rest_* (8, lanesproof).
-  No book: lane_law, lane_start, lanes_rest_join, both_act, Targets/Spirv/proof.
+ Quits.law        premises that the join needs: Rest.law and Fill.law (P/lanes_rest_all.bend: the others stay; helper on wip/rest-root and lanesproof), that the first lane fails only when it works for an offer (packet: turn text),
+                  and THE ROOM (next line).
+ THE ROOM         N.Lane.has asks N.Room.rests of a lane without a task: its registers and the two counts of its watched frames. A lane that fails in the middle of a call has them only by an invariant of the walk (N.Since).
+                  Nobody has this lemma yet as far as I see: ask lanescells (lanes_stands_home.bend) and lanesmajor (lanes_lane_call.bend, Called).
+ After.law, Reads.law of ended   the join, then which task has the link 17 == 1, its entries and its record from the state. After.law needs THE ROOM too.
+ works of P/lanes_left_law.bend  refused: L.Works asks for Phase, Stops, Sound, Alone now. Owner: lanesboard, not I.
 
 NEXT
- 1. Count for `joins`: read the statement of the kinds in P/lanes_lane.bend (Jumps, Deed) and P/lanes_jumps.bend (Count, Tracks), then prove how many entries there are behind the jump.
- 2. The same for the other kinds.
- 3. With simrow: put lanes_went_still (still) in place of Still in lanes_end_law.bend.
+ 1. lanes_quits_state.bend, the lists: a = packet's Lo.Bef(t, xs, w, ys, ss, ck), b = Lo.Aft(t, xs, ys, ss, ck) (lanes_lost.bend). Re.Tasks.but(tasks a, l) == Re.Tasks.but(tasks b, l), so all Buts lemmas of lanes_rest_whole.bend
+    (busy, offers, boards, mode, read, deal) hold for a and b; the lists wants, open, owns get shorter: lanes_fewer.bend.
+ 2. The own slot: Echo.now with x == 3 (No open or Taken: open.now of lanes_given_up.bend), links 17, 44, 45 are 0 (Gone), Room.rests from THE ROOM; for the first lane the parked task (Task.parks) again.
+ 3. The step: Lo.step.other / Lo.step.first with Lo.other.went, before.same, place.same; Means by Gu.means; once by Lo.once.after. Then After.open.
 
 TRAPS
- The old W.Since of lanes_went.bend was FALSE (a call begins again after a collection). Do not bring it back; do not take built's bound 2 * most: it is Top(most) = 1 + 3 * most.
- A step of a walk that changes nothing would give walks of any length: Break.next only at status 4, Turned with Unmarked.
- N.Fns has the functions of the runtime too (done, eval, apply, call): a sure jump there begins the next call. Do not give Rt.done as a jump inside a call.
- Big numbers (Two(32n)) written out: "the core comes to a limit of its own". Keep them behind a parameter.
- A local value or a parameter that is Data and is used in types: -X, never +X: Data.
+ The link 87 (At.full) is in Re.Told.links, so Rest.law has no turn that writes it, but packet's Wrote may. Only the clause of the own lane reads it (N.Full.right): take 87 out of that list, or let Wrote say that it stays.
+ Re.Echo.over: a lane with an own work has echo 0 by N.Own.place, so it holds.  Recs.known must allow the own record that nobody wants (helper makes that change).
+ A match after a local binding is refused; `Word` clashes with Base; never write bin/solver.json by hand; never merge a32210af2's src/zzroot files.
 
-HOW   bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME     (one small book; the last line has found, refused, unknown). "NO BOOK": see the error above it.
- python3 is not needed for this. Never chkdefs, Lean or the bend binary. More: handover/progress.txt, handover/brief.txt.
+HOW
+ One file:  timeout 280 bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME 12 | tail     ("N found, 0 refused, 0 unknown"; needs bin/solver.wasm, and `bend` = the submodule)
+ Names first: bun tools/bend-synth/preflight.ts FILE.     Steps of the Lean kernel: handover/tools/count.sh BOOK.bendtt
