@@ -120,3 +120,6 @@ Bd ./bond.bend
 Kr ./kids_read.bend
 Ky ./keys_moved.bend
 Nk ./new_block.bend
+Sb ./block_said.bend
+Rc0 ./row_cut.bend
+Pt9 ./parts_said.bend
