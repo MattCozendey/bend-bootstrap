@@ -61,7 +61,7 @@ def words.eight(a: Nat, +n: Nat) -> {Nt.Byte.words(Nat.add(Db.eight(a), n)) == N
     case 1n+(+p):
       Equal.cong(Nat, Nat, x => 1n+x, Nt.Byte.words(Nat.add(Db.eight(p), n)), Nat.add(p, Nt.Byte.words(n)), words.eight(p, n))
 
-# n bytes from the byte address a on, all of them in the memory. A pair on WASM reads this (Targets/Wasm/proofs/role_read.bend, Cell.look)
+# n bytes from the byte address a on, all of them in the memory. Cell.read of state.bend is this for the state of a cell
 def State.look(s: Nt.State, +a: Nat, +n: Nat) -> Maybe<&2, S.Bytes()>:
   match s:
     case Nt.State{+m, _, +pages, _, _}:
