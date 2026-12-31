@@ -15,5 +15,5 @@ STATE 2026-12-31
  lane_real: the premises of gather.lane and tidy.lane hold for a program, for each fine layout, with one root, one cell in the nursery and one shown cell; the array memory there is empty.
  ONE PROGRAM: Lane.funs(y, room, major) of lane_base. Never take Funs.in(Rl.Runtime.funs(y), fs) together with a find of the repaired Room or Major: no program has both.
  NO PREMISE LEFT of the kind "no sweep is due": the sweep of one lane is proven to leave the words past the old space too (arr_heap.bend: Past, in Shift).
- WHOLE BOOK: 116106 of 116106 defs at f1dcdf5d. Not run since: the files after it (lane_gathered, lane_real, lane_tidy, lane_olds, lane_tidied, and those of lanesmajor) have only their small books.
+ WHOLE BOOK: 116379 of 116379 defs at 6c94fe39. lane_reserve of lanesmajor is not in src/main.bend yet, so not in this count (its small book: 6633 of 6633).
  PROVEN FILES THAT I CHANGED, for the review at the end (no law, no executed code): gc_all, gc_done, gc_fresh, gc_gather, gc_inv, gc_look, gc_low, gc_major, gc_pass, gc_scan, gc_sim, gc_tidy, arr_heap, arr_heal, arr_marks, arr_sweep, all in src/Compiler/Runtime/proofs.
