@@ -1,5 +1,5 @@
 The Lean kernel (bend/bend2/bendtt.lean): what it still refuses, or is slow at. Not taken up before the end of the PR.
-Measured by .cache/cq (source: handover/tools/count.*) on the books of c40fda3e, 07f5a33d and of the pair files after it. The CI log of f7c03ea2
+Measured by handover/tools/count.sh on the books of c40fda3e, 07f5a33d and of the pair files after it. The CI log of f7c03ea2
 (run 53004379076) names the same defs. Limit: 400M steps for one comparison ("out of fuel" = refused). About 17M steps a second.
 
 CAUSES
