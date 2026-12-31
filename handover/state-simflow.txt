@@ -19,10 +19,20 @@ STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of han
   STILL OWED for these laws, not proven:
     Has(New(q), Fix.bs(x)) of role_call.bend: role_has.bend proves it (a_role_has_the_blocks) for a role with the start st and stubs, and the homes ps and more.
       That Fix.bs(x) of a real role has this form is part of lemma 5.
-    The calls eval, apply and call: next_call.bend says which call follows, in any blocks (the_next_call), so for the source too. OPEN: that the call which
-      the low language makes in law round is this one. Round.next and Round.pass would have to say it; the text of a law gets stronger, so the supervisor decides.
-  JUDGED: the whole book at 2e91ee2f, 111,966 of 111,966 defs. next_call.bend came after it: small book 281 of 281.
-    A value that goes to a frame with an offer (Now.start is None): the hook, lemma 13.
+    The premise is.cut (c, n, holes of the offer) of the_answer_follows goes into Held.fine; the author of state.bend writes it.
+  AFTER 1, 4, 2
+    law round (Select/proofs/sim_round.bend) is stronger: Round.next also says Ends.in(s, d), Round.pass also Goes.over(c, d). The old and the new text are in the message of 3042a36.
+      Tail.call(s) == Some{d} alone is false in Round.next: a pair whose first part is Data goes to Rt.eval. That is the second case of Ends.in.
+    next_call.bend     the_next_call: which call follows, in any blocks.
+    source_call.bend   the_source_follows: a role goes from the call c on fs to d; then the source goes from c on gs to d, or it is wrong, or it gets stuck. For blocks, eval, apply and call.
+    any/sim_round and 10 more: the copies of the runtime calls for any list of functions. handover/tools/any/gen_any.py makes them again.
+    role_round.bend    call.next, apply.next, eval.next: law round for a role, with the source beside it.
+    hook_source.bend   the_answer_follows: a value comes to a frame with an offer, whose answer is y. The frame gets stuck and its cut too, or both go on from the frame that it pushed.
+      right.of: from Run.at and Fs.Safe, the run is never wrong from there on.
+    stick_same.bend, cut_stuck.bend   Step.sticks: with all values, and for the cut.
+  FOR THE REVIEW SWEEP, proven code that changed: Select/proofs join_run, join_turn, join_last, join_ins, join_next, join_block, join_spec1, join_after, sim_round, sim_rkit, sim_rstart, sim_rapply,
+    sim_rapply2, sim_rcall, sim_reval, sim_rsplit, run_goes, run_says; Recode/proofs run, turn, last, ins, near, write.
+  JUDGED: the whole book at cc7089c, 112,314 of 112,314 defs. Later commits: see their messages.
 
 THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.
 The relation of states is Bend text: src/Targets/shared/roles/proofs/state.bend (Main.runs, Work.runs, Main.rests, Work.rests, Main.state, Work.state; Cell, Cell.drive, Cell.read).
