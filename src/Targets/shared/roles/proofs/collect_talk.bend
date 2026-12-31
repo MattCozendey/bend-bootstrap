@@ -198,7 +198,7 @@ def room.good(-y: Rt.Layout, -s: Ss.Slots, -n: Nat, h: Room(y, s, n)) -> Good(s)
 # the role goes on with the memory m, the registers r and w in Reg.next; the words xs are at b, and the slots stand for ss
 def New(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +ss: Th.Seens(), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat) -> Data:
   Hp.Ex(Ch.Spots(), cs => Hp.Ex(T.Slots(), sl => Sp.And(Sp.Regs.fit(y, Hp.Regs.keep(r, w), Nil{}, cs), Sp.And({Sp.Regs.end(Hp.Regs.keep(r, w)) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-    Sp.And(Sp.Regs.room(Hp.Regs.keep(r, w), a), Sp.And(Ck.Spans(Hp.Regs.keep(r, w)), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Ah.Holds.list(xs, m, Nil{}, cs, b), Sp.And(Ah.Holds(z, m, Nil{}, cs, w), Sp.And(Table(s, ss, sl, m, Nil{}, cs), Ck.Lows(s, m0, m)))))))))))))
+    Sp.And(Ck.Rooms(y, Hp.Regs.keep(r, w), a), Sp.And(Ck.Spans(Hp.Regs.keep(r, w)), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Ah.Holds.list(xs, m, Nil{}, cs, b), Sp.And(Ah.Holds(z, m, Nil{}, cs, w), Sp.And(Table(s, ss, sl, m, Nil{}, cs), Ck.Lows(s, m0, m)))))))))))))
 
 def new.of(+y: Rt.Layout, +s: Ss.Slots, +good: Good(s), +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +ss: Th.Seens(), +sl: T.Slots(), +new: Ch.Spots(), +old: Ch.Spots(), +t: Table(s, ss, sl, m0, new, old), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat, h: Cp.New(y, s, m0, g0, xs, z, Trees(ss), a, m, r, g, w, b)) ->
   New(y, s, m0, g0, xs, z, ss, a, m, r, g, w, b):
@@ -223,7 +223,7 @@ def collect.run(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: C
 # a row after a collection
 def Row(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +ss: Th.Seens(), +b: Nat, +hp: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng) -> Data:
   Hp.Ex(Ch.Spots(), cs => Hp.Ex(T.Slots(), sl => Sp.And(Sp.Regs.fit(y, r, Nil{}, cs), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g), Sp.And(Ck.Spans(r), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)),
-    Sp.And(Ah.Holds(z, m, Nil{}, cs, Sp.Regs.next(r)), Sp.And(Table(s, ss, sl, m, Nil{}, cs), Sp.And(Ck.Lows(s, m0, m), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Hp.Spots.apart(cs, hp, Nt.Byte.words(b))))))))))))))
+    Sp.And(Ah.Holds(z, m, Nil{}, cs, Sp.Regs.next(r)), Sp.And(Table(s, ss, sl, m, Nil{}, cs), Sp.And(Ck.Lows(s, m0, m), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Sp.Regs.room(r, 3n))))))))))))))
 
 def RowEnds(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +ss: Th.Seens(), +b: Nat, +res: Nt.Res) -> Data:
   Sp.Alt(Hp.Ex(Nt.State, t => Sp.And({res == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Cd.Stopped(y, g0, t))),
@@ -246,7 +246,7 @@ def ends.of(+y: Rt.Layout, +s: Ss.Slots, +good: Good(s), +m0: Ws(), +g0: Hp.Eng,
 # LEMMA: Rt.alloc of a role. The row is at Reg.hp and nothing moves; or a collection makes room for it, and the slots stand
 # for ss again; or there is no more memory
 def alloc.run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +b0: Nat, +found: Cs.Found(fs, b0, y), +other: {Nt.Fun.find(fs, Nt.Fn.rt{Co.Code.alloc(b0)}) == Some{Co.Fun.alloc(b0, s, y)} : Maybe<&2, Nt.Fun>}, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +z: Sp.Tree, +ss: Th.Seens(), +sl: T.Slots(), +b: Nat,
-  +le: Sp.Le(b, Rt.Layout.input(y)), +heap: Ck.Heap(y, r, g, new, old, k), +spans: Ck.Spans(r), +pz: Ak.Pure(z), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hz: Ah.Holds(z, m, new, old, Sp.Regs.next(r)), +t: Table(s, ss, sl, m, new, old), +room: Room(y, s, 0n)) ->
+  +le: Cl.Ask(y, b), +heap: Ck.Heap(y, r, g, new, old, k), +spans: Ck.Spans(r), +pz: Ak.Pure(z), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hz: Ah.Holds(z, m, new, old, Sp.Regs.next(r)), +t: Table(s, ss, sl, m, new, old), +room: Room(y, s, 0n)) ->
   Sp.Alt(Cs.Free(y, m, r, g, new, old, b, Cs.Alloc(6n+k, b, m, r, g, fs)), RowEnds(y, s, m, g, z, ss, b, Cs.Alloc(6n+k, b, m, r, g, fs))):
   +vs = Trees(ss)
   +both = {slots.ok(y, s, ss, sl, m, new, old, 0n, t, room) : Sp.And(Ck.Slots(y, s, m, Sp.Tree.count(vs)), Gc.Few(Ck.Lq(), Cm.Size(0n, Sp.Tree.count(vs))))}
