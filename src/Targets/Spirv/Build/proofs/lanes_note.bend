@@ -1,7 +1,7 @@
 # A lane notes a fork
 # ===================
 #
-# The proofs of Pushed.still of ./lanes_jumps.bend. UNFINISHED: Note and Pushed are open.
+# The proof of Pushed.still of ./lanes_jumps.bend. Note is in lanes_note_law.bend, Pushed in lanes_pushed.bend.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
