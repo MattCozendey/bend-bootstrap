@@ -91,17 +91,17 @@ def Then(+ex: Lm.Aim, +was: Lm.Was, e: Rm.Got, +us: Words(), +vs: Words(), +ws: 
 # before all cells move to z, when the old space ends at top and the memory is m
 def Aimed(ex: Lm.Aim, was: Lm.Was, +y: Rt.Layout, +a: Nat, +z: Nat, +m: Words(), +top: Nat) -> Data:
   match ex was:
-    case Lm.Aim{+f, +ps} Lm.Was{+m0, _, _}:
+    case Lm.Aim{+f, +ps, _} Lm.Was{+m0, _, _}:
       Sp.And(Hp.Ex(Nat, t => Sp.And({f == M.Near(y, a, t, z) : Bool}, Sp.Le(t, top))), Hp.Spots.same(ps, m0, m))
 
 def ways.vs(ex: Lm.Aim, was: Lm.Was, +y: Rt.Layout, +a: Nat, +z: Nat, +m1: Words(), +top: Nat, +us: Words(), +vs: Words(), +m: Words(), ai: Aimed(ex, was, y, a, z, m1, top), +x: {M.Near(y, a, top, z) == True{} : Bool}) -> Lm.Ways(ex, was, us, vs, vs, m):
   match ex was ai:
-    case Lm.Aim{+f, +ps} Lm.Was{_, _, _} Tuple{Tuple{+t, Tuple{+ef, +le}}, _}:
+    case Lm.Aim{+f, +ps, _} Lm.Was{_, _, _} Tuple{Tuple{+t, Tuple{+ef, +le}}, _}:
       Inl{({==}, (%Equal.sym(Bool, f, M.Near(y, a, t, z), ef) : {_ == True{} : Bool}; K.le.trans(1n+t, 1n+top, Nat.add(Rt.Layout.spare(y), Nat.add(a, z)), le, x)))}
 
 def ways.us(ex: Lm.Aim, was: Lm.Was, +y: Rt.Layout, +a: Nat, +z: Nat, +m1: Words(), +top: Nat, +us: Words(), +vs: Words(), +m: Words(), ai: Aimed(ex, was, y, a, z, m1, top), x: {m == m1 : Words()}) -> Lm.Ways(ex, was, us, vs, us, m):
   match ex was ai:
-    case Lm.Aim{_, +ps} Lm.Was{+m0, _, _} Tuple{_, sm}:
+    case Lm.Aim{_, +ps, _} Lm.Was{+m0, _, _} Tuple{_, sm}:
       Inr{({==}, (%Equal.sym(Words(), m, m1, x) : Hp.Spots.same(ps, m0, _); sm))}
 
 def then.vs(+ex: Lm.Aim, +was: Lm.Was, e: Rm.Got, +y: Rt.Layout, +a: Nat, +z: Nat, +m1: Words(), +top: Nat, +us: Words(), +vs: Words(), ai: Aimed(ex, was, y, a, z, m1, top), f: Lm.Fell(e, M.Near(y, a, top, z))) -> Then(ex, was, e, us, vs, vs):
@@ -434,19 +434,19 @@ def scan.mem(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +us: Words
 
 def Sames(ex: Lm.Aim, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +r: Nat, +m: Words(), +hp: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Spots()) -> Data:
   match ex:
-    case Lm.Aim{_, +ps}:
+    case Lm.Aim{_, +ps, _}:
       Hp.Ex(Spots(), own => Hp.Ex(Words(), m2 => Hp.Ex(Nat, top => Sp.And(Scan.at(k, y, start, lim, o, us, fs, xs, r, m, hp, end, next, g, new, own, m2, top), Hp.Spots.same(ps, m, m2)))))
 
 # f is that the old space, with the n roots at r behind it, may be so short; the words ps are before the roots, and none is in the nursery
 def Stopping(ex: Lm.Aim, +y: Rt.Layout, +a: Nat, +z: Nat, +start: Nat, +hp: Nat, +r: Nat, +n: Nat) -> Data:
   match ex:
-    case Lm.Aim{+f, +ps}:
+    case Lm.Aim{+f, +ps, _}:
       Sp.And(Hp.Ex(Nat, t => Sp.And({f == M.Near(y, a, t, z) : Bool}, Sp.Le(t, Nat.add(n, r)))), Sp.And(Sh.Cells(ps), Sm.Spots.out(ps, start, hp, r)))
 
 def aimed.of(ex: Lm.Aim, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +r: Nat, +m: Words(), +hp: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Spots(), +a: Nat, +z: Nat, +own: Spots(), +m2: Words(), +top: Nat, +nt: Sp.Le(Nat.add(Sp.Tree.count(xs), r), top),
   +run: Scan.at(k, y, start, lim, o, us, fs, xs, r, m, hp, end, next, g, new, own, m2, top), pre: Stopping(ex, y, a, z, start, hp, r, Sp.Tree.count(xs)), two: Sames(ex, k, y, start, lim, o, us, fs, xs, r, m, hp, end, next, g, new)) -> Aimed(ex, Lm.Was{m, r, 0n}, y, a, z, m2, top):
   match ex pre two:
-    case Lm.Aim{+f, +ps} Tuple{Tuple{+t, Tuple{ef, +tn}}, _} Tuple{+own3, Tuple{+m3, Tuple{+top3, Tuple{+run3, +sm}}}}:
+    case Lm.Aim{+f, +ps, _} Tuple{Tuple{+t, Tuple{ef, +tn}}, _} Tuple{+own3, Tuple{+m3, Tuple{+top3, Tuple{+run3, +sm}}}}:
       ((t, (ef, K.le.trans(t, Nat.add(Sp.Tree.count(xs), r), top, tn, nt))), (%scan.mem(k, y, start, lim, o, us, fs, xs, r, m, hp, end, next, g, new, own, m2, top, own3, m3, top3, run, run3) : Hp.Spots.same(ps, m, _); sm))
 
 # what Rt.gather does then
@@ -491,7 +491,7 @@ def sames.of(+ps: Spots(), +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: N
 def sames(ex: Lm.Aim, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +gp: Nat, +fl: Nt.Wd, +ks: Spots(), +fs: List<&2, Nt.Fun>, +us: Words(), +xs: Sp.Tree, +a: Nat, +known: Known(y, start, lim, o, z, gp, fs, us, ks, xs, a), +r: Nat, +m: Words(), +hp: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Spots(), +old: Spots(),
   +before: Before(k, y, start, lim, o, z, gp, fl, ks, xs, r, m, hp, end, g, new, old), pre: Stopping(ex, y, a, z, start, hp, r, Sp.Tree.count(xs))) -> Sames(ex, 2n+k, y, start, lim, o, us, fs, xs, r, m, hp, end, next, g, new):
   match ex pre:
-    case Lm.Aim{_, +ps} Tuple{_, Tuple{+cp, +op}}:
+    case Lm.Aim{_, +ps, _} Tuple{_, Tuple{+cp, +op}}:
       sames.of(ps, k, y, start, lim, o, ks, us, fs, xs, r, m, hp, end, next, g, new, old, scanned.more(k, y, start, lim, o, z, gp, fl, ks, fs, us, xs, a, known, r, m, hp, end, next, g, new, old, before, ps, cp, op))
 
 def gather.stop(+ex: Lm.Aim, +dn: Bool, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +gp: Nat, +fl: Nt.Wd, +ks: Spots(), +fs: List<&2, Nt.Fun>, +us: Words(), +xs: Sp.Tree, +a: Nat, +known: Known(y, start, lim, o, z, gp, fs, us, ks, xs, a), +r: Nat, +m: Words(), +hp: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Spots(), +old: Spots(),
