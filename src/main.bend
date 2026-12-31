@@ -190,8 +190,11 @@ import ./Targets/Spirv/Build/proofs/lanes_parked.bend as LanesParked
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
+import ./Targets/Spirv/Build/proofs/lanes_lane_proof.bend as LanesLane
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_first.bend as LanesFirst
+import ./Targets/Spirv/Build/proofs/lanes_linked.bend as LanesLinked
+import ./Targets/Spirv/Build/proofs/lanes_started.bend as LanesStarted
 import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
 import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
 import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
@@ -231,9 +234,15 @@ import ./Targets/Spirv/Machine/proofs/rows_touched.bend as RowsTouched
 import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
 import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
 import ./Targets/Spirv/Build/proofs/lanes_boots_host.bend as LanesBootsHost
+import ./Targets/Spirv/Build/proofs/lanes_solo.bend as LanesSolo
+import ./Targets/Spirv/Build/proofs/lanes_boots_real.bend as LanesBootsReal
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
+import ./Targets/Spirv/Build/proofs/two_modules.bend as SpirvTwoModules
+import ./Targets/Spirv/Build/proofs/lanes_ground.bend as LanesGround
+import ./Targets/Spirv/Build/proofs/lanes_ground_start.bend as LanesGroundStart
+import ./Targets/Spirv/Machine/proofs/arrays_seen.bend as LaneArraysSeen
 import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
 import ./Targets/Spirv/Build/proofs/lanes_live_proof.bend as LanesLiveProof
 import ./Targets/Spirv/Build/proofs/lanes_halt_places.bend as LanesHaltPlaces
@@ -247,6 +256,9 @@ import ./Targets/Spirv/Machine/proofs/spots.bend as LaneSpots
 import ./Targets/Spirv/Machine/proofs/spots_far.bend as LaneSpotsFar
 import ./Targets/Spirv/Machine/proofs/group_back.bend as LaneBackProof
 import ./Targets/Spirv/Machine/proofs/host/walk.bend as HostWalkProof
+import ./Targets/Spirv/Build/proofs/lanes_halt_cells.bend as LanesHaltCells
+import ./Targets/Spirv/Build/proofs/lanes_halt_moves.bend as LanesHaltMoves
+import ./Targets/Spirv/Build/proofs/lanes_halt_into.bend as LanesHaltInto
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
@@ -439,6 +451,9 @@ import ./Targets/shared/roles/proofs/main_whole.bend as RolesMainWhole
 import ./Targets/shared/roles/proofs/main_block_done.bend as RolesMainBlockDone
 import ./Targets/shared/roles/proofs/turns_live.bend as RolesTurnsLive
 import ./Targets/shared/roles/proofs/push_kinds.bend as RolesPushKinds
+import ./Targets/shared/roles/proofs/frames_alive.bend as RolesFramesAlive
+import ./Targets/Spirv/Build/proofs/lanes_joined.bend as SpirvLanesJoined
+import ./Targets/Spirv/Build/proofs/lanes_past.bend as SpirvLanesPast
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/live_laws.bend as RolesLiveLaws
@@ -448,9 +463,8 @@ import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
-import ./Targets/shared/roles/proofs/frames_alive.bend as RolesFramesAlive
-import ./Targets/Spirv/Build/proofs/lanes_joined.bend as SpirvLanesJoined
-import ./Targets/Spirv/Build/proofs/lanes_past.bend as SpirvLanesPast
+import ./Targets/Spirv/Build/proofs/lanes_back.bend as SpirvLanesBack
+import ./Targets/Spirv/Build/proofs/lanes_popped.bend as SpirvLanesPopped
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

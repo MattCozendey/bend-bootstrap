@@ -2,14 +2,19 @@
 
 import Base
 import ../sim_spec.bend as Me9
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/own_heap.bend as Ow
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Flow/impl.bend as Fl
 import ../rel.bend as Re
 import ../../impl.bend as Sl
+
+def Here.state(+own9: Ow.Own, h: Me9.Here) -> Nt.State:
+  match h:
+    case Me9.Here{m, r, +g, _, _}:
+      Ow.state(own9, m, r, g)
 
 def Here.live(+own9: Ow.Own, x: Me9.Fix, h: Me9.Here) -> Data:
   match x h:
@@ -34,8 +39,11 @@ def Here.after(+own9: Ow.Own, +a: Nat, h: Me9.Here, k: Me9.Here) -> Data:
     case Me9.Here{+m, +r, +g, +new, +old} Me9.Here{+n, +s, +i, +new2, +old2}:
       Gc.And(Ow.Keeps(own9, m, new, old, n, new2, old2), Gc.And(Ah.Asked(g, i), Hp.Ex(Nat, b => Gc.And({s == Hp.Regs.at(r, b) : Gc.Regs}, Gc.Le(b, Nat.add(a, Gc.Regs.hp(r)))))))
 
+def Helper.run(+own9: Ow.Own, x: Me9.Fix, +n: Nat, u: Nat, +ws: List<&2, Nt.Wd>, h: Me9.Here) -> Nt.Res:
+  Gc.Fn.run(n, Nt.Fn.rt{u}, ws, Here.state(own9, h), Me9.Fix.fs(x))
+
 def Gives(+own9: Ow.Own, +x: Me9.Fix, +a: Nat, +h: Me9.Here, +z: Gc.Tree, +r: Nt.Res) -> Data:
-  Hp.Ex(Nt.Wd, w => Hp.Ex(Me9.Here, k => Gc.And({r == Nt.Res.ret{w, Me9.Here.state(k)} : Nt.Res}, Gc.And(Here.live(own9, x, k), Gc.And(Here.after(own9, a, h, k), Here.holds(own9, k, z, w))))))
+  Hp.Ex(Nt.Wd, w => Hp.Ex(Me9.Here, k => Gc.And({r == Nt.Res.ret{w, Here.state(own9, k)} : Nt.Res}, Gc.And(Here.live(own9, x, k), Gc.And(Here.after(own9, a, h, k), Here.holds(own9, k, z, w))))))
 
 def Gives.maybe(+own9: Ow.Own, +x: Me9.Fix, +a: Nat, +h: Me9.Here, v: Maybe<&2, Fl.Val>, +r: Nt.Res) -> Data:
   match v:
@@ -57,7 +65,7 @@ law head:
   for +holds: Here.holds(own9, h, Re.Tree.of(Fl.Val.con{a, b}), w)
   for +n: Nat
   exs v: Nt.Wd
-  Gc.And({Me9.Helper.run(x, n, Sl.Rt.head(), [w], h) == Nt.Res.ret{v, Me9.Here.state(h)} : Nt.Res}, Here.holds(own9, h, Re.Tree.of(a), v))
+  Gc.And({Helper.run(own9, x, n, Sl.Rt.head(), [w], h) == Nt.Res.ret{v, Here.state(own9, h)} : Nt.Res}, Here.holds(own9, h, Re.Tree.of(a), v))
 
 law tail:
   for +own9: Ow.Own
@@ -72,7 +80,7 @@ law tail:
   for +holds: Here.holds(own9, h, Re.Tree.of(Fl.Val.con{a, b}), w)
   for +n: Nat
   exs v: Nt.Wd
-  Gc.And({Me9.Helper.run(x, n, Sl.Rt.tail(), [w], h) == Nt.Res.ret{v, Me9.Here.state(h)} : Nt.Res}, Here.holds(own9, h, Re.Tree.of(b), v))
+  Gc.And({Helper.run(own9, x, n, Sl.Rt.tail(), [w], h) == Nt.Res.ret{v, Here.state(own9, h)} : Nt.Res}, Here.holds(own9, h, Re.Tree.of(b), v))
 
 law cons:
   for +own9: Ow.Own
@@ -89,7 +97,7 @@ law cons:
   for +one: Here.holds(own9, h, Re.Tree.of(a), v)
   for +two: Here.holds(own9, h, Re.Tree.of(b), w)
   for +n: Nat
-  Gives(own9, x, 2n, h, Re.Tree.of(Fl.Val.con{a, b}), Me9.Helper.run(x, n, Sl.Rt.cons(), [v, w], h))
+  Gives(own9, x, 2n, h, Re.Tree.of(Fl.Val.con{a, b}), Helper.run(own9, x, n, Sl.Rt.cons(), [v, w], h))
 
 law box:
   for +own9: Ow.Own
@@ -106,7 +114,7 @@ law box:
   for +ws: List<&2, Nt.Wd>
   for +holds: Here.all(own9, h, Re.Val.tree(vs, True{}), ws)
   for +n: Nat
-  Gives(own9, x, Fl.Val.length(vs), h, Re.Tree.of(Fl.Val.ctor{k, vs}), Me9.Helper.run(x, n, Sl.Rt.box(Nt.Special.of(k)), ws, h))
+  Gives(own9, x, Fl.Val.length(vs), h, Re.Tree.of(Fl.Val.ctor{k, vs}), Helper.run(own9, x, n, Sl.Rt.box(Nt.Special.of(k)), ws, h))
 
 law min:
   for +own9: Ow.Own
@@ -123,7 +131,7 @@ law min:
   for +ha: Here.holds(own9, h, Re.Tree.of(a), v)
   for +hb: Here.holds(own9, h, Re.Tree.of(b), w)
   for +n: Nat
-  Gives.maybe(own9, x, 0n, h, Me9.Min.val(Fl.Step.min(a, b, Nil{}, Nil{})), Me9.Helper.run(x, n, Sl.Rt.min(), [v, w], h))
+  Gives.maybe(own9, x, 0n, h, Me9.Min.val(Fl.Step.min(a, b, Nil{}, Nil{})), Helper.run(own9, x, n, Sl.Rt.min(), [v, w], h))
 
 law split:
   for +own9: Ow.Own
@@ -139,7 +147,7 @@ law split:
   for +w: Nt.Wd
   for +holds: Here.holds(own9, h, Re.Tree.of(v), w)
   for +n: Nat
-  Gc.Alt(Me9.Ends.more(Me9.Helper.steps(x), n, Me9.Helper.run(x, n, Sl.Rt.split(), [w], h)), Gives.maybe(own9, x, Fl.Split.room(), h, Me9.Two.val(Fl.Val.two(v)), Me9.Helper.run(x, n, Sl.Rt.split(), [w], h)))
+  Gc.Alt(Me9.Ends.more(Me9.Helper.steps(x), n, Helper.run(own9, x, n, Sl.Rt.split(), [w], h)), Gives.maybe(own9, x, Fl.Split.room(), h, Me9.Two.val(Fl.Val.two(v)), Helper.run(own9, x, n, Sl.Rt.split(), [w], h)))
 
 law norm:
   for +own9: Ow.Own
@@ -155,4 +163,4 @@ law norm:
   for +w: Nt.Wd
   for +holds: Here.holds(own9, h, Re.Tree.of(v), w)
   for +n: Nat
-  Gc.Alt(Me9.Ends.more(Me9.Helper.steps(x), n, Me9.Helper.run(x, n, Sl.Rt.norm(), [w], h)), Gives.maybe(own9, x, Fl.Norm.room(), h, Fl.Val.norm(v), Me9.Helper.run(x, n, Sl.Rt.norm(), [w], h)))
+  Gc.Alt(Me9.Ends.more(Me9.Helper.steps(x), n, Helper.run(own9, x, n, Sl.Rt.norm(), [w], h)), Gives.maybe(own9, x, Fl.Norm.room(), h, Fl.Val.norm(v), Helper.run(own9, x, n, Sl.Rt.norm(), [w], h)))
