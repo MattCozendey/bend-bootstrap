@@ -65,7 +65,7 @@ def Halted(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Sa
 # or the lane is at the first call, and the loop goes on from there with i turns after the next one
 def Came(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +m: Nat, +vs: B.Vars(), +u: Mm.Buffers, +cs: Mm.Buffers) -> Type:
   Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<Mm.Buffers, cs2 => Sigma<U32, i => Sigma<Nat, n => Gc.And({Loop(m, vs, cs) == Loop(n, ws, cs2) : Mst()}, Gc.And(Gc.And(B.Runs(ws, N.Prog.two(g), y, i), Gc.Le(1n+U32.to_nat(i), n)),
-    Gc.And(Gc.And(Same(N.Prog.two(g), u, w), Held(N.Prog.two(g), cs, cs2, w)), Gc.And(B.Count.zero(w), {o == B.Says.has{} : B.Says})))) & B.Arrives(g, fx, s, y, w)>>>>>>
+    Gc.And(Gc.And(Same(N.Prog.two(g), u, w), Held(N.Prog.two(g), cs, cs2, w)), Gc.And(B.Count.zero(w), Gc.And({o == B.Says.has{} : B.Says}, B.Placed(y)))))) & B.Arrives(g, fx, s, y, w)>>>>>>
 
 def After(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +m: Nat, +vs: B.Vars(), +u: Mm.Buffers, +cs: Mm.Buffers) -> Type:
   Either<Halted(k, d, g, fx, s, o, xs, m, vs, u, cs), Came(g, fx, s, o, m, vs, u, cs)>
@@ -174,16 +174,16 @@ def turn(m: Nat, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o
     case 1n++n:
       turn.of(p, d, g, fx, s, o, xs, n, i, vs, u, cs, fw, view, le, runs.on(vs, N.Prog.two(g), z, i, runs), go, t(i)(vs)(runs))
 
-def at(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +m: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +u: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +view: S.View.of(cs, 0n, N.Prog.two(g), u), +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), c: B.Count.zero(u),
+def at(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +m: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +u: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +view: S.View.of(cs, 0n, N.Prog.two(g), u), +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), c: B.Count.zero(u), pl: B.Placed(z),
   go: Rest(p, d, g, fx, s, o, xs), h: So.At(p, d, g, fx, s, xs, z, u, 0n, o)) -> After(1n+p, d, g, fx, s, o, xs, m, vs, u, cs):
-  match o go h:
-    case B.Says.has{} _ Inl{a}:
-      Inr{(vs, (z, (u, (cs, (i, (m, (({==}, ((runs, le), ((same.refl(N.Prog.two(g), u), held.refl(N.Prog.two(g), cs, u, view)), (c, {==})))), a)))))))}
-    case B.Says.has{} f Inr{Tuple{t, _}}:
+  match o pl go h:
+    case B.Says.has{} pl _ Inl{a}:
+      Inr{(vs, (z, (u, (cs, (i, (m, (({==}, ((runs, le), ((same.refl(N.Prog.two(g), u), held.refl(N.Prog.two(g), cs, u, view)), (c, ({==}, pl))))), a)))))))}
+    case B.Says.has{} _ f Inr{Tuple{t, _}}:
       turn(m, p, d, g, fx, s, B.Says.has{}, xs, i, vs, z, u, cs, fw, view, le, runs, f, t)
-    case B.Says.wants{} f Tuple{t, _}:
+    case B.Says.wants{} _ f Tuple{t, _}:
       turn(m, p, d, g, fx, s, B.Says.wants{}, xs, i, vs, z, u, cs, fw, view, le, runs, f, t)
-    case B.Says.gives{+y} f Tuple{t, _}:
+    case B.Says.gives{+y} _ f Tuple{t, _}:
       turn(m, p, d, g, fx, s, B.Says.gives{y}, xs, i, vs, z, u, cs, fw, view, le, runs, f, t)
 
 def status(+u: Mm.Buffers, h: S.Control.is(u, 0, 0)) -> {B.Status(u) == 0n : Nat}:
@@ -195,6 +195,6 @@ def turns(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says
   match k way:
     case 0n no:
       Bh.never(After(0n, d, g, fx, s, o, xs, m, vs, u, cs), no)
-    case 1n++p Tuple{_, f}:
-      at(o, p, d, g, fx, s, xs, m, i, vs, z, u, cs, fw, view, le, runs, c, +m2 => +i2 => +us => +y => +w => +ds => +keep2 => +l2 => +r2 => +v2 => +s2 => k2 => c2 => w2 => turns(p, d, g, fx, s, o, xs, m2, i2, us, y, w, ds, keep2, fw, l2, r2, v2, s2, k2, c2, w2),
+    case 1n++p Tuple{pl, f}:
+      at(o, p, d, g, fx, s, xs, m, i, vs, z, u, cs, fw, view, le, runs, c, pl, +m2 => +i2 => +us => +y => +w => +ds => +keep2 => +l2 => +r2 => +v2 => +s2 => k2 => c2 => w2 => turns(p, d, g, fx, s, o, xs, m2, i2, us, y, w, ds, keep2, fw, l2, r2, v2, s2, k2, c2, w2),
         (%status(u, st) : So.At(p, d, g, fx, s, xs, z, u, _, o); f(u)(Sh.near.refl(keep, N.Prog.two(g), u, kept))))
