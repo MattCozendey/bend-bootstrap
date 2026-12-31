@@ -124,7 +124,7 @@ def Slot.put(b: Nat, i: Nt.Exp, t: State, v: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
   Nt.Ins.call{Code.put(b), [i, Rt.N(State.number(t)), v], c}
 
 # i: the slot i is free
-def Fun.free(b: Nat, +s: Slots) -> Nt.Fun:
+def Fun.free(+b: Nat, +s: Slots) -> Nt.Fun:
   Rt.Def(Code.free(b), 1n, Rt.Lt(Rt.L(0n), Exp.used(), Slots.set(s, Rt.L(0n), Rt.N(State.number(State.free{})), Rt.W(Nt.Wd.nil{}), Rt.Go(Code.trim(b), [])), Rt.Ret(Nt.Wd.num{0n})))
 
 # leave out the free slots at the end. Each one was put there once, so this adds nothing to the
