@@ -22,10 +22,11 @@ def Bs() -> Data:
   List<&2, Word(8n)>
 
 # What the headers of the frames say: a header of f that the body of the function c writes has these two flags, for a fork and for a frame that the call beside goes on under.
-# Mark.at says which body runs now: it is the first element, when there is one
+# Mark.at says which body runs now: it is the first element, when there is one. Mark.lane says that a lane among others reads the words: it asks the host for no pages, and control has no counts of them
 type Mark is Data:
   Mark{c: Nt.Fn, f: Nt.Fn, fork: Bool, beside: Bool}
   Mark.at{c: Nt.Fn}
+  Mark.lane{}
 
 def Marks() -> Data:
   List<&2, Mark>
@@ -44,6 +45,19 @@ def Nums.marks(n: Nums) -> Marks():
     case Nums{_, _, ms}:
       ms
 
+# a program has a host, but for that of a lane among others
+def Marks.has_host(ms: Marks()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Mark.lane{}, _}:
+      False{}
+    case Con{_, rest}:
+      Marks.has_host(rest)
+
+def Nums.has_host(n: Nums) -> Bool:
+  Marks.has_host(Nums.marks(n))
+
 def Bits(a: Bool, b: Bool) -> U32:
   U32.or(Bg.Flag.of(a, 1), Bg.Flag.of(b, 2))
 
@@ -54,6 +68,8 @@ def Marks.find(ms: Marks(), +c: Nt.Fn, +f: Nt.Fn, +o: U32) -> U32:
     case Nil{}:
       o
     case Con{Mark.at{_}, rest}:
+      Marks.find(rest, c, f, o)
+    case Con{Mark.lane{}, rest}:
       Marks.find(rest, c, f, o)
     case Con{Mark{d, +g, +a, +b}, rest}:
       Bool.pick(U32, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Bits(a, b), Marks.find(rest, c, f, Bool.pick(U32, Nt.Fn.is_eq(g, f), Bits(a, b), o)))
