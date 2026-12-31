@@ -305,3 +305,59 @@ def nice.drop(+t: T.Task, +xs: P.Ts(), +w: T.Task, +ys: P.Ts(), +ss: J.Saids(), 
   ((c1, (c2, (c3, (c4, c5)))), h4) = a
   ((P.lead.task(t, S.Tasks.at(xs, w, ys), P.Join(xs, ys), c1), (P.help.less(xs, w, ys, c2), (M.lanes.gone(Con{t, xs}, w, ys, c3), (M.owns.gone(Con{t, xs}, w, ys, T.Said.ids(ss), c4), M.wants.gone(Con{t, xs}, w, ys, c5))))),
     L.one.sub(P.Named(P.Join(Con{t, xs}, ys), ss), P.Named(S.Tasks.at(Con{t, xs}, w, ys), ss), M.named.gone(Con{t, xs}, w, ys, ss, T.Saids.named(ss), M.saids.in(Con{t, xs}, w, ys, ss)), h4))
+
+# A value that is used up
+# -----------------------
+
+def said.ids(vs: J.Saids(), +ws: J.Saids()) -> {T.Said.ids(List.append(&2, T.Said, vs, ws)) == L.On(T.Said.ids(vs), T.Said.ids(ws)) : L.Nums()}:
+  match vs:
+    case Nil{}:
+      {==}
+    case Con{T.Said{+id, _, _}, +rest}:
+      Equal.cong(L.Nums(), L.Nums(), z => Con{id, z}, T.Said.ids(List.append(&2, T.Said, rest, ws)), L.On(T.Said.ids(rest), T.Said.ids(ws)), said.ids(rest, ws))
+
+def said.names(vs: J.Saids(), +ws: J.Saids()) -> {T.Saids.named(List.append(&2, T.Said, vs, ws)) == L.Join(T.Saids.named(vs), T.Saids.named(ws)) : L.Names()}:
+  match vs:
+    case Nil{}:
+      {==}
+    case Con{T.Said{+id, +o, _}, +rest}:
+      Equal.cong(L.Names(), L.Names(), z => Con{T.Named{id, o}, z}, T.Saids.named(List.append(&2, T.Said, rest, ws)), L.Join(T.Saids.named(rest), T.Saids.named(ws)), said.names(rest, ws))
+
+def said.once(+a: L.Nums(), +vs: J.Saids(), +id: Nat, +q: T.Offer, +y: Fl.Val, +ws: J.Saids(), h: L.Once(L.On(a, T.Said.ids(J.Saids.at(vs, T.Said{id, q, y}, ws))))) -> L.Once(L.On(a, T.Said.ids(List.append(&2, T.Said, vs, ws)))):
+  +v = T.Said.ids(vs)
+  +w = T.Said.ids(ws)
+  %Equal.sym(L.Nums(), T.Said.ids(List.append(&2, T.Said, vs, ws)), L.On(v, w), said.ids(vs, ws)) : L.Once(L.On(a, _))
+  %L.on.on(a, v, w) : L.Once(_)
+  L.less.once(L.On(a, v), id, w, (%Equal.sym(L.Nums(), L.On(L.On(a, v), Con{id, w}), L.On(a, L.On(v, Con{id, w})), L.on.on(a, v, Con{id, w})) : L.Once(_); %said.ids(vs, Con{T.Said{id, q, y}, ws}) : L.Once(L.On(a, _)); h))
+
+def said.has(+ns: L.Names(), +vs: J.Saids(), +id: Nat, +q: T.Offer, +y: Fl.Val, +ws: J.Saids()) -> S.All.has(L.Join(ns, T.Saids.named(List.append(&2, T.Said, vs, ws))), L.Join(ns, T.Saids.named(J.Saids.at(vs, T.Said{id, q, y}, ws)))):
+  +v = T.Saids.named(vs)
+  +w = T.Saids.named(ws)
+  +n : T.Named = T.Named{id, q}
+  %Equal.sym(L.Names(), T.Saids.named(List.append(&2, T.Said, vs, ws)), L.Join(v, w), said.names(vs, ws)) : S.All.has(L.Join(ns, _), L.Join(ns, T.Saids.named(J.Saids.at(vs, T.Said{id, q, y}, ws))))
+  %Equal.sym(L.Names(), T.Saids.named(J.Saids.at(vs, T.Said{id, q, y}, ws)), L.Join(v, Con{n, w}), said.names(vs, Con{T.Said{id, q, y}, ws})) : S.All.has(L.Join(ns, L.Join(v, w)), L.Join(ns, _))
+  L.all.join(ns, L.Join(v, w), L.Join(ns, L.Join(v, Con{n, w})), L.all.l(ns, L.Join(v, Con{n, w})), L.all.trans(L.Join(v, w), L.Join(v, Con{n, w}), L.Join(ns, L.Join(v, Con{n, w})),
+    L.all.join(v, w, L.Join(v, Con{n, w}), L.all.l(v, Con{n, w}), L.all.trans(w, Con{n, w}, L.Join(v, Con{n, w}), L.all.weak(w, n, w, L.all.refl(w)), L.all.r(v, Con{n, w}))), L.all.r(ns, L.Join(v, Con{n, w}))))
+
+def nice.used(+ts: P.Ts(), +vs: J.Saids(), +id: Nat, +q: T.Offer, +y: Fl.Val, +ws: J.Saids(), +ck: Maybe<&2, Ss.Call>, h: Nice(ts, J.Saids.at(vs, T.Said{id, q, y}, ws), ck)) -> Nice(ts, List.append(&2, T.Said, vs, ws), ck):
+  ((c1, (c2, (c3, (c4, c5)))), h4) = h
+  ((c1, (c2, (c3, (said.once(T.Tasks.owns(ts), vs, id, q, y, ws, c4), c5)))), L.one.sub(P.Named(ts, List.append(&2, T.Said, vs, ws)), P.Named(ts, J.Saids.at(vs, T.Said{id, q, y}, ws)), said.has(S.Tasks.names(ts), vs, id, q, y, ws), h4))
+
+# the value is of the offer that the task speaks of
+def same(+xs: P.Ts(), +t: T.Task, +ys: P.Ts(), +vs: J.Saids(), +id: Nat, +o: T.Offer, +q: T.Offer, +y: Fl.Val, +ws: J.Saids(), -ck: Maybe<&2, Ss.Call>, a: S.Has(S.Task.names(t), T.Named{id, o}), h: Nice(S.Tasks.at(xs, t, ys), J.Saids.at(vs, T.Said{id, q, y}, ws), ck)) -> {o == q : T.Offer}:
+  +ss = J.Saids.at(vs, T.Said{id, q, y}, ws)
+  L.agree.at(P.Named(S.Tasks.at(xs, t, ys), ss), id, o, q, nice.named(S.Tasks.at(xs, t, ys), ss, ck, h), P.named.of(xs, t, ys, ss, T.Named{id, o}, a),
+    L.has.r(S.Tasks.names(S.Tasks.at(xs, t, ys)), T.Saids.named(ss), T.Named{id, q}, (%Equal.sym(L.Names(), T.Saids.named(ss), L.Join(T.Saids.named(vs), Con{T.Named{id, q}, T.Saids.named(ws)}), said.names(vs, Con{T.Said{id, q, y}, ws})) : S.Has(_, T.Named{id, q}); L.has.r(T.Saids.named(vs), Con{T.Named{id, q}, T.Saids.named(ws)}, T.Named{id, q}, Inl{{==}}))))
+
+# a number that a task wanted, and does not want any more, is wanted by nobody
+def wanted.not(+xs: P.Ts(), +t: T.Task, +u: T.Task, +ys: P.Ts(), +id: Nat, +as: L.Nums(), +bs: L.Nums(), +e: {S.Task.wants(t) == L.On(as, Con{id, bs}) : L.Nums()}, +f: S.Few(S.Task.wants(u), L.On(as, bs)), +h: L.Once(T.Tasks.wants(S.Tasks.at(xs, t, ys)))) -> J.Ids.none(T.Tasks.wants(S.Tasks.at(xs, u, ys)), id):
+  +x = T.Tasks.wants(xs)
+  +z = T.Tasks.wants(ys)
+  +k = {(%Equal.sym(L.Nums(), L.On(L.On(x, as), Con{id, L.On(bs, z)}), L.On(x, L.On(as, Con{id, L.On(bs, z)})), L.on.on(x, as, Con{id, L.On(bs, z)})) : L.Once(_); %L.on.on(as, Con{id, bs}, z) : L.Once(L.On(x, _)); wants.eq(xs, t, ys, L.On(as, Con{id, bs}), e, h)) : L.Once(L.On(L.On(x, as), Con{id, L.On(bs, z)}))}
+  +n = {(%Equal.sym(L.Nums(), L.On(L.On(as, bs), z), L.On(as, L.On(bs, z)), L.on.on(as, bs, z)) : M.Zero(L.On(x, _), id); %L.on.on(x, as, L.On(bs, z)) : M.Zero(_, id); L.rest.none(L.On(x, as), id, L.On(bs, z), k)) : M.Zero(L.On(x, L.On(L.On(as, bs), z)), id)}
+  L.none.has(T.Tasks.wants(S.Tasks.at(xs, u, ys)), id, (%Equal.sym(L.Nums(), T.Tasks.wants(S.Tasks.at(xs, u, ys)), L.On(x, L.On(S.Task.wants(u), z)), P.wants.at(xs, u, ys)) : M.Zero(_, id);
+    K.le.zero(S.Count(L.On(x, L.On(S.Task.wants(u), z)), id), (%n : Gc.Le(S.Count(L.On(x, L.On(S.Task.wants(u), z)), id), _); L.part.at(x, S.Task.wants(u), L.On(as, bs), z, id, f)))))
+
+def few.refl(+a: L.Nums()) -> S.Few(a, a):
+  %K.app.nil(Nat, a) : {S.Each.few(a, a, _) == True{} : Bool}
+  few.first(a, Nil{})
