@@ -15,8 +15,11 @@ import ../../../Spirv/tuning.bend as Stu
 import ../../target.bend as T
 import ./steps.bend as Sp
 
+def safe.no(+q: Fs.Prog, +i: T.Bytes(), +rs: List<&2, T.Bytes()>, f: Fs.Safe(q, i, rs), +m: Nat, w: {Fs.Flow.run(m, q, i, rs) == Nt.End.wrong{} : Nt.End}) -> Empty:
+  f(m, w)
+
 def safe.of(~limits: Cfg.Limits, +q: Fs.Prog, +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~limits, n, ds, hs), +e: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog}, +m: Nat, w: {Fs.Flow.run(m, q, i, rs) == Nt.End.wrong{} : Nt.End}) -> Empty:
-  Pr.prog.safe(~limits, n, ds, hs, ok, i, rs)(m)((%e : {Fs.Flow.run(m, _, i, rs) == Nt.End.wrong{} : Nt.End}; w))
+  safe.no(Pr.Book.prog(~limits, n, ds, hs), i, rs, Pr.prog.safe(~limits, n, ds, hs, ok, i, rs), m, (%e : {Fs.Flow.run(m, _, i, rs) == Nt.End.wrong{} : Nt.End}; w))
 
 # FACT: Safe.law of steps.bend
 def safe(~limits: Cfg.Limits, run: Ro.Run, good: Sp.Run.good(~limits, run), wrong: Sp.Run.wrong(run)) -> Empty:

@@ -5,3 +5,15 @@ TASKS, in this order. The statements are in steps.bend; you prove them and do no
    The open point in it: Names.small (each frame number has 32 bits). Find out where it comes from: a limit that the builder checks, a law of the ordinary compiler, or the size of the book (Book.are_few). If nothing gives it, say so at once: that is a hole and not your fault.
 2. Safe.law: Fs.Safe for the program of a book, that is, a run that is good is never wrong. The proof of the ordinary compiler (src/Compiler, src/Targets/Wasm, Drive/proofs) needs the same fact: look there first, do not prove it a second time.
 3. Then ask the supervisor for more.
+
+STATE
+built.bend: main, worker (and .wasm, .spirv of each) prove the conclusions of Main.built.law and Work.built.law with ONE more premise, few: Bd.Bytes.are_few(p, 0). The laws as stated are OPEN.
+  Why: Role.fine and Main.fits need Fs.Prog.is_ok of the program. The only proof (Build/program.bend, prog.is_ok) asks for a book with fewer than 2^25 nodes, and Run.good says nothing of the size.
+  Wasm.is_right and Spirv.is_right of Pair/right.bend have this premise already. Proposal for the supervisor: put it in Run.good of steps.bend. Then built.bend gives both laws, and nothing on top changes.
+  Not known: whether the laws are false without it. The only check that needs the size is the room of a block (2^30 words). Tried by a compiled count (Pr.Def.blocks, side tree): x applied to itself n times:
+  3n+2 words in one block, 2n+1 frames; x applied to n constants: 2n+2 words, 2n+1 frames; nested pairs: 6 words. With so many frames Names.are_few refuses the program before the room ends, so none of them is a counterexample.
+Names.small: no hole. The builder tests it (Names.are_few has Fns.are_small, names.bend), and call_names.bend has names.small and built from it.
+run_safe.bend: Safe.law as stated, for all limits, and for those of both targets. It is prog.safe of the ordinary compiler.
+TOOLS
+tools/check.ts wrote no book for built.bend and for run_safe.bend ("an unknown name", 4 minutes): the proofs of some laws come after their use. All laws in reach do have a proof.
+tools/ask2.sh: shake.ts had the files of proofs in no order. With the Drive proofs in reach it still writes no book, for run_prog.bend alone too, so only the whole book judges run_safe.bend.
