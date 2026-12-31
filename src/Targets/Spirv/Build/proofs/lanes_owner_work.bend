@@ -22,6 +22,7 @@ import ../../Machine/proofs/areas_then.bend as T
 import ../../Machine/proofs/near.bend as Nr
 import ../../Machine/proofs/takes_text.bend as X
 import ../../Machine/proofs/decides_text.bend as De
+import ../../Machine/proofs/pieces_text.bend as Pt
 import ../../Machine/proofs/owner_gives.bend as Og
 import ./lanes_state.bend as S
 import ./lanes_links.bend as Ln
@@ -161,6 +162,96 @@ def runs.of(+e: Lo.End, +two: Nat, +vs: List<&2, U32>, +m: U32, +r: L.Room(vs), 
 # LAW: the mode, and whether the lane runs
 def runs(+e: Lo.End, +two: Nat, +vs: List<&2, U32>, +m: U32, +r: L.Room(vs), +hr: Bt.Vars.has(vs, Ma.Run(), 1), +hm: Bt.Vars.has(vs, G.Mode(), m)) -> L.Has.all([L.Known{Ma.Run(), Me.Bit(End.runs(e))}, L.Known{G.Mode(), Lo.End.mode(e, m)}], L.Puts(Sets(e, two), vs)):
   runs.of(e, two, vs, m, r, looks(e, two, vs, m, hr, hm))
+
+# The pages of a piece, what the lane may give away, and whether it wants a stop, after Owner.start
+def End.piece(e: Lo.End, +p: U32) -> U32:
+  match e:
+    case Lo.End.asked{La.How.less{t}, +cl}:
+      Bool.pick(U32, t, Pt.Piece.of(U32.add(cl, 1)), p)
+    case Lo.End.asked{La.How.again{t}, +cl}:
+      Bool.pick(U32, t, Pt.Piece.of(U32.add(cl, 1)), p)
+    case Lo.End.asked{La.How.off{t}, +cl}:
+      Bool.pick(U32, t, Pt.Piece.of(U32.add(cl, 1)), p)
+    case Lo.End.asked{La.How.fits{}, _}:
+      p
+    case Lo.End.plain{}:
+      p
+    case Lo.End.many{_, _, _, _, _, _}:
+      p
+
+def End.allowed(e: Lo.End, +f: U32) -> U32:
+  match e:
+    case Lo.End.many{_, _, _, _, _, _}:
+      f
+    case Lo.End.plain{}:
+      0
+    case Lo.End.asked{_, _}:
+      0
+
+def Wish.many(little: Bool, no: Bool, pays: Bool) -> U32:
+  match little no:
+    case True{} True{}:
+      1
+    case True{} False{}:
+      Me.Bit(pays)
+    case False{} _:
+      Me.Bit(pays)
+
+def End.wish(e: Lo.End, +x: U32) -> U32:
+  match e:
+    case Lo.End.many{little, no, _, pays, _, _}:
+      Wish.many(little, no, pays)
+    case Lo.End.plain{}:
+      x
+    case Lo.End.asked{_, _}:
+      x
+
+def Others(+e: Lo.End, +p: U32, +f: U32, +x: U32) -> L.Sets():
+  [L.Known{G.Piece(), End.piece(e, p)}, L.Known{G.Allowed(), End.allowed(e, f)}, L.Known{G.Wish(), End.wish(e, x)}]
+
+def Says(+e: Lo.End, +two: Nat, +vs: List<&2, U32>, +p: U32, +f: U32, +x: U32) -> Data:
+  L.Looks(Others(e, p, f, x), Sets(e, two), vs)
+
+def says.how(how: La.How, +cl: U32, +two: Nat, +vs: List<&2, U32>, +p: U32, +f: U32, +x: U32, +hp: Bt.Vars.has(vs, G.Piece(), p), +hx: Bt.Vars.has(vs, G.Wish(), x)) -> Says(Lo.End.asked{how, cl}, two, vs, p, f, x):
+  match how:
+    case La.How.fits{}:
+      (hp, ({==}, (hx, Unit{})))
+    case La.How.less{True{}}:
+      ({==}, ({==}, (hx, Unit{})))
+    case La.How.less{False{}}:
+      (hp, ({==}, (hx, Unit{})))
+    case La.How.again{True{}}:
+      ({==}, ({==}, (hx, Unit{})))
+    case La.How.again{False{}}:
+      (hp, ({==}, (hx, Unit{})))
+    case La.How.off{True{}}:
+      ({==}, ({==}, (hx, Unit{})))
+    case La.How.off{False{}}:
+      (hp, ({==}, (hx, Unit{})))
+
+def says.many(little: Bool, no: Bool, +new: Bool, +pays: Bool, +live: U32, +t: U32, +two: Nat, +vs: List<&2, U32>, +p: U32, +f: U32, +x: U32, +hp: Bt.Vars.has(vs, G.Piece(), p), +hf: Bt.Vars.has(vs, G.Allowed(), f)) -> Says(Lo.End.many{little, no, new, pays, live, t}, two, vs, p, f, x):
+  match little no:
+    case True{} True{}:
+      (hp, (hf, ({==}, Unit{})))
+    case True{} False{}:
+      (hp, (hf, ({==}, Unit{})))
+    case False{} True{}:
+      (hp, (hf, ({==}, Unit{})))
+    case False{} False{}:
+      (hp, (hf, ({==}, Unit{})))
+
+def says(e: Lo.End, +two: Nat, +vs: List<&2, U32>, +p: U32, +f: U32, +x: U32, +hp: Bt.Vars.has(vs, G.Piece(), p), +hf: Bt.Vars.has(vs, G.Allowed(), f), +hx: Bt.Vars.has(vs, G.Wish(), x)) -> Says(e, two, vs, p, f, x):
+  match e:
+    case Lo.End.plain{}:
+      (hp, ({==}, (hx, Unit{})))
+    case Lo.End.many{little, no, +new, +pays, +live, +t}:
+      says.many(little, no, new, pays, live, t, two, vs, p, f, x, hp, hf)
+    case Lo.End.asked{how, +cl}:
+      says.how(how, cl, two, vs, p, f, x, hp, hx)
+
+# LAW
+def others(+e: Lo.End, +two: Nat, +vs: List<&2, U32>, +p: U32, +f: U32, +x: U32, +r: L.Room(vs), +hp: Bt.Vars.has(vs, G.Piece(), p), +hf: Bt.Vars.has(vs, G.Allowed(), f), +hx: Bt.Vars.has(vs, G.Wish(), x)) -> L.Has.all(Others(e, p, f, x), L.Puts(Sets(e, two), vs)):
+  L.looks(Others(e, p, f, x), Sets(e, two), vs, r, K.p2.fst(L.Yes(L.Sets.ok(Sets(e, two))), L.Yes(L.Sets.of(Sets(e, two), Set.vars())), good(e, two)), says(e, two, vs, p, f, x, hp, hf, hx))
 
 # The board and the epoch
 # -----------------------

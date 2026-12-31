@@ -167,8 +167,8 @@ def Quits(+ws: List<&2, U32>, +cs: Mm.Buffers, +ws2: List<&2, U32>, +es: Mm.Buff
 
 # lt1: whether the frame of an entry with a result is on top, or the lane has to look for the forks. ph: the phase of the last entry
 def Tops(+ws: List<&2, U32>, +cs: Mm.Buffers, +ws2: List<&2, U32>, +es: Mm.Buffers, +two: Nat, +a: Nat, +o0: U32, +o1: U32, +wt: Ar.Val, +x: U32, +k: Nat, +md: U32, +ru: Bool, +fc: U32, +rv: U32, +lt: U32, +rp: U32, +sp: U32, +fl: U32, +b: Bool) -> Data:
-  Hp.Ex(U32, ph => Hp.Ex(U32, lt1 => Hp.Ex(List<&2, D.Seen>, xs => Gc.And({lt1 == D.Lates(8n, 0n, xs, fc, rv, Bool.pick(U32, U32.is_eq(md, G.Mode.new()), 2, lt)) : U32}, Gc.And({ws2 == L.Puts(V.Un(R.State.us(To.Topped(k, 0, md, U32.from_nat(k), fc, rp, sp, rv, wt, Ar.Num{ph})), Ts(two, a)), De.Known(ws, Me.Bit(U32.is_ne(x, 0)), lt1)) : List<&2, U32>},
-    Gc.And(V.All(To.Words(k, o0, o1, wt, Ar.Num{ph}), Ts(two, a), 0, cs), Gc.And(V.All(R.State.ps(To.Topped(k, 0, md, U32.from_nat(k), fc, rp, sp, rv, wt, Ar.Num{ph})), Ts(two, a), 0, es), Nr.One(Ts(two, a), 0, Top.words(), cs, es))))))))
+  Hp.Ex(U32, ph => Hp.Ex(U32, lt1 => Hp.Ex(List<&2, D.Seen>, xs => Gc.And({lt1 == D.Lates(8n, 0n, xs, fc, rv, Bool.pick(U32, U32.is_eq(md, G.Mode.new()), 2, lt)) : U32}, Gc.And({T.Code(G.Top(), 0, De.Known(ws, Me.Bit(U32.is_ne(x, 0)), lt1), cs) == Some{Me.St{ws2, es}} : Maybe<&2, Me.St>}, Gc.And({ws2 == L.Puts(V.Un(R.State.us(To.Topped(k, 0, md, U32.from_nat(k), fc, rp, sp, rv, wt, Ar.Num{ph})), Ts(two, a)), De.Known(ws, Me.Bit(U32.is_ne(x, 0)), lt1)) : List<&2, U32>},
+    Gc.And(V.All(To.Words(k, o0, o1, wt, Ar.Num{ph}), Ts(two, a), 0, cs), Gc.And(V.All(R.State.ps(To.Topped(k, 0, md, U32.from_nat(k), fc, rp, sp, rv, wt, Ar.Num{ph})), Ts(two, a), 0, es), Nr.One(Ts(two, a), 0, Top.words(), cs, es)))))))))
 
 def Ended(+ws: List<&2, U32>, +cs: Mm.Buffers, +two: Nat, +a: Nat, +o0: U32, +o1: U32, +wt: Ar.Val, +x: U32, +k: Nat, +md: U32, +ru: Bool, +fc: U32, +rv: U32, +lt: U32, +rp: U32, +sp: U32, +fl: U32, +b: Bool) -> Data:
   Hp.Ex(List<&2, U32>, ws2 => Hp.Ex(Mm.Buffers, es => Gc.And({T.Code(De.Last(), 0, ws, cs) == Some{Me.St{ws2, es}} : Maybe<&2, Me.St>},
@@ -194,7 +194,7 @@ def end.of(+ws: List<&2, U32>, +cs: Mm.Buffers, +two: Nat, +a: Nat, +o0: U32, +o
   match h:
     case (+es, (+o, (+run, (_, +al1)))):
       +ws2 = L.Puts(V.Un(R.State.us(To.Topped(k, 0, md, U32.from_nat(k), fc, rp, sp, rv, wt, Ar.Num{ph})), Ts(two, a)), De.Known(ws, Me.Bit(U32.is_ne(x, 0)), lt1))
-      (ws2, (es, (Equal.trans(Maybe<&2, Me.St>, T.Code(De.Last(), 0, ws, cs), T.Code(G.Top(), 0, De.Known(ws, Me.Bit(U32.is_ne(x, 0)), lt1), cs), Some{Me.St{ws2, es}}, et, run), Inr{({==}, (ph, (lt1, (xs, (el, ({==}, (al, (al1, o))))))))})))
+      (ws2, (es, (Equal.trans(Maybe<&2, Me.St>, T.Code(De.Last(), 0, ws, cs), T.Code(G.Top(), 0, De.Known(ws, Me.Bit(U32.is_ne(x, 0)), lt1), cs), Some{Me.St{ws2, es}}, et, run), Inr{({==}, (ph, (lt1, (xs, (el, (run, ({==}, (al, (al1, o)))))))))})))
 
 def top.of(+ws: List<&2, U32>, +cs: Mm.Buffers, +two: Nat, +a: Nat, +o0: U32, +o1: U32, +wt: Ar.Val, +x: U32, +k: Nat, +md: U32, +fc: U32, +rv: U32, +lt: U32, +rp: U32, +sp: U32, +fl: U32, +b: Bool, +ph: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +sa: U32, +hs: {U32.is_ne(sa, 0) == True{} : Bool}, +hk: {Nat.is_lt(k, 9n) == True{} : Bool}, +hx: {Me.Read(cs, 2, 0) == Some{x} : Maybe<&2, U32>}, +sm: Sw.Small(two), +r: L.Room(ws), +gi: Ar.Areas.fine(Ts(two, a)), +ps: V.All(Con{V.Cell{0n, G.Reg.start(), Ar.Num{sa}}, D.Words(r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7)}, Rs(two), 0, cs), +al: V.All(To.Words(k, o0, o1, wt, Ar.Num{ph}), Ts(two, a), 0, cs), h: L.Has.all(Vars(two, k, md, True{}, fc, rv, lt, rp, sp, fl, b), ws)) -> Ended(ws, cs, two, a, o0, o1, wt, x, k, md, True{}, fc, rv, lt, rp, sp, fl, b):
   match h:
