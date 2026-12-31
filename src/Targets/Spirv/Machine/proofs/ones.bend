@@ -139,3 +139,14 @@ def ending(+c: Sh.Code, +n: U32, +us: V.Facts(), +u1: V.Facts(), +vs: List<&2, U
 def stays.but(+c: Sh.Code, +n: U32, +us: V.Facts(), +u1: V.Facts(), +vs: List<&2, U32>, +fs: V.Facts(), +ps: V.Cells(), +p1: V.Cells(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +wr: V.Cells(), +cs: Mm.Buffers, +b: U32, +j: U32, +r: L.Room(vs), +fi: A.Areas.fine(rs), +su: R.Sure(us, vs, fs, ps, bs, rs, s), +h: {R.Go(c, us, fs, ps, rs) == Some{R.State{u1, p1}} : Maybe<&2, R.State>}, +e: {R.Run(c, n, us, vs, bs, rs) == Some{Me.St{L.Puts(V.Un(u1, rs), vs), cs}} : Maybe<&2, Me.St>},
     +sb: Same.but(ps, p1, wr), +mw: R.Miss(wr, rs, s, b, j), +al: V.All(p1, rs, s, cs)) -> Kept.word(bs, cs, b, j):
   ending(c, n, us, u1, vs, fs, ps, p1, bs, rs, s, cs, b, j, r, fi, su, h, e, settle(ps, p1, wr, rs, s, bs, cs, b, j, mw, sb, R.all.of(us, vs, fs, ps, bs, rs, s, su), al))
+
+# what the list says after the run is so in that memory
+def found.of(+m: Maybe<&2, Me.St>, +us: V.Facts(), +ps: V.Cells(), +vs: List<&2, U32>, +fs: V.Facts(), +bs: Mm.Buffers, +cs: Mm.Buffers, +rs: A.Areas(), +s: U32, +e: {m == Some{Me.St{L.Puts(V.Un(us, rs), vs), cs}} : Maybe<&2, Me.St>}, x: R.Ends(m, R.State{us, ps}, vs, fs, bs, rs, s, 2, 0)) -> V.All(ps, rs, s, cs):
+  match x:
+    case (+ds, (+run, ((_, (_, (_, +al))), _))):
+      +ws = L.Puts(V.Un(us, rs), vs)
+      %same.st(ws, cs, ds, Equal.trans(Maybe<&2, Me.St>, Some{Me.St{ws, ds}}, m, Some{Me.St{ws, cs}}, Equal.sym(Maybe<&2, Me.St>, m, Some{Me.St{ws, ds}}, run), e)) : V.All(ps, rs, s, _)
+      al
+
+def found(+c: Sh.Code, +n: U32, +us: V.Facts(), +u1: V.Facts(), +vs: List<&2, U32>, +fs: V.Facts(), +ps: V.Cells(), +p1: V.Cells(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +cs: Mm.Buffers, +r: L.Room(vs), +fi: A.Areas.fine(rs), +su: R.Sure(us, vs, fs, ps, bs, rs, s), +h: {R.Go(c, us, fs, ps, rs) == Some{R.State{u1, p1}} : Maybe<&2, R.State>}, +e: {R.Run(c, n, us, vs, bs, rs) == Some{Me.St{L.Puts(V.Un(u1, rs), vs), cs}} : Maybe<&2, Me.St>}) -> V.All(p1, rs, s, cs):
+  found.of(R.Run(c, n, us, vs, bs, rs), u1, p1, vs, fs, bs, cs, rs, s, e, R.go(c, n, us, vs, fs, ps, bs, R.State{u1, p1}, rs, s, 2, 0, r, fi, su, Sp.misses(ps, rs, s), h))
