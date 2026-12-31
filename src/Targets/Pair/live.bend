@@ -6,8 +6,8 @@ import ../shared/target.bend as T
 import ./steps.bend as St
 import ./talk.bend as K
 
-type Live<f: T.Bytes() -> Type> is Type:
-  Do{r: T.Bytes(), k: @a: T.Bytes() -> f(a)}
+type Live is Type:
+  Do{+r: T.Bytes(), k: T.Bytes() -> K.After(r, Live)}
 
-def run(+i: T.Bytes()) -> K.Rest(~(f => Live<f>), ~St.State(), ~St.step, U32.to_nat(4294967295), St.step(St.start(), i)):
-  K.talk(~(f => Live<f>), ~(f => q => k => Do{q, k}), ~St.State(), ~St.step, U32.to_nat(4294967295), St.step(St.start(), i))
+def run(i: T.Bytes()) -> Live:
+  K.talk(~Live, ~(q => k => Do{q, k}), ~St.State, ~St.step, U32.to_nat(4294967295), St.step(St.start(), i))
