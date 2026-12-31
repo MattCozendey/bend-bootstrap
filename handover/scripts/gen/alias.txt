@@ -103,3 +103,11 @@ Su0 ./supply.bend
 Ol ./out_law.bend
 Sn ../../../../Session/impl.bend
 Nb ./build.bend
+Rb ./relabel.bend
+Rv ./relabel_tabs.bend
+Ow ./owing.bend
+Los ./lose.bend
+Rl2 ./release.bend
+Or0 ./release_rest.bend
+Us ./rest_use.bend
+To2 ./totals.bend

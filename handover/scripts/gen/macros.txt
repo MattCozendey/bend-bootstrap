@@ -22,3 +22,5 @@ MID = R.mid(Ot.outside(f), True{}, row)
 XX = I.X{«NX», Some{L.Who.out{}}, I.Due{None{}, Some{row}}}
 OLD = St.Spots(l, «MID», Nil{})
 IMP = import Base
+MI = Maybe<&2, Bo.Item>
+OLX = W.Spots(y => I.Local(l, d, g, x, y))
