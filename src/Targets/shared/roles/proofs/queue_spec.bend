@@ -103,3 +103,7 @@ def Begun(+p: Place, +t: Pr.Talk, u: Maybe<&2, Turn>, +m: T.Mem(), +q: Nat, +r: 
       +pl = {Place{b, a, end, rs, g, new, old, cs, fs} : Place}
       Hp.Ex(T.Mem(), n => Hp.Ex(Nat, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, st => Gc.And({r == Nt.Ins.run(k, Wk.Ins.start(Rt.L(3n), 5n), [S.Wd.u32(tk), Nt.Wd.num{Nu.Ticket(tk)}, Nt.Wd.num{st}, w, Nt.Wd.num{0n}], Hp.State.of(n, rs, g), fs) : Nt.Res}, Gc.And(Gc.Le(q, k),
         Gc.And(Call.held(pl, o, n, w), Gc.And(Ready(pl, t, Th.Call{tk, o}, qs, n), Ah.Keeps(m, new, old, n, new, old)))))))))
+
+# steps for a put, a free and a trim, whatever the table has
+def Steps() -> Nat:
+  Nat.add(16n, Nat.mul(8n, Nu.Room()))
