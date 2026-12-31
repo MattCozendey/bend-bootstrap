@@ -131,6 +131,7 @@ import ./Targets/Spirv/Machine/proofs/flow_text.bend as LaneControlProof
 import ./Targets/Spirv/Machine/proofs/flow_rest.bend as LaneControlRest
 import ./Targets/Spirv/Machine/proofs/dispatch_deal.bend as LaneDispatchDeal
 import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
+import ./Targets/Spirv/Build/proofs/lanes_deal.bend as LanesDeal
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
