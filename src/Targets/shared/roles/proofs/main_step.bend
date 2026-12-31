@@ -1,8 +1,7 @@
 # roles: a main after its row, and a value for a frame with an offer: the laws of steps.bend
 # =======================================================================================
 #
-# LAWS 13: Join.law, and Act.law but for one fact. The premises of main_go.bend, main_anew.bend and main_room.bend follow from Main.is_of.
-# The one fact: after a request (Rest.asked) Main.acts does not say that the numbers that steer main are small. Held is this premise.
+# LAWS 13: Join.law and Act.law, for both targets. The premises of main_go.bend, main_anew.bend and main_room.bend follow from Main.is_of.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -141,14 +140,6 @@ def join.of(+names: B.Names, +y0: Rt.Layout, +pays: Py.Pays, +max: Nat, +st: Lis
 # Act.law
 # -------
 
-# after a request the numbers that steer main are small
-def Held(s: St.Rest, +k: Ss.Here) -> Data:
-  match s:
-    case St.Rest.asked{_}: St.Free.at(k)
-    case St.Rest.new{}: Unit
-    case St.Rest.offered{_}: Unit
-    case St.Rest.waits{_}: Unit
-
 def Act.steps(r: St.Role) -> Nat:
   match r:
     case St.Role{_, _, _, s, _, _}: 4n+Sl2.Slots.most(s)
@@ -189,17 +180,17 @@ def offered.go(+n: Nat, +names: B.Names, +y0: Rt.Layout, +pays: Py.Pays, +max: N
 
 # w has the numbers pays
 def act.of(s: St.Rest, +names: B.Names, +y0: Rt.Layout, +pays: Py.Pays, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +ns: Nm.Names, +hp: Mm.Pays.fine(pays), h0: Has(names, y0, pays, max, st, ps, gs, b, cs, q, run), +fits: Me.Main.fits(Ch.Of(y0, max, st, ps, gs, b, cs, q), run, pays), +t: Ro.Talk, +p: St.Place, +rs: List<&2, St.Row>, +i: Maybe<&2, Tt.Bytes()>, +h: Ss.Here, +k: Ss.Here,
-  a: Ms.Main.acts(Ms.Built{y0, ns, pays}, Ch.Of(y0, max, st, ps, gs, b, cs, q), run, t, p, s, rs, i, h, k), pa: Parts(Ch.Of(y0, max, st, ps, gs, b, cs, q), Ms.Built{y0, ns, pays}, run, t, p, s, rs, i, h, k), held: Held(s, k), mr: Th.Mines.right(run, St.Rows.mines(rs)), +n: Nat) ->
+  a: Ms.Main.acts(Ms.Built{y0, ns, pays}, Ch.Of(y0, max, st, ps, gs, b, cs, q), run, t, p, s, rs, i, h, k), pa: Parts(Ch.Of(y0, max, st, ps, gs, b, cs, q), Ms.Built{y0, ns, pays}, run, t, p, s, rs, i, h, k), mr: Th.Mines.right(run, St.Rows.mines(rs)), +n: Nat) ->
   Sb.Main.next(names, Ch.Of(y0, max, st, ps, gs, b, cs, q), run, t, Sb.Rests.far(p, s), Act.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs)):
-  match s h0 a pa held mr:
-    case St.Rest.new{} Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{_, Tuple{Tuple{+fa, _}, _}}, _}} +a Tuple{Tuple{_, Tuple{tk, _}}, Tuple{at, z}} _ _:
+  match s h0 a pa mr:
+    case St.Rest.new{} Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{_, Tuple{Tuple{+fa, _}, _}}, _}} +a Tuple{Tuple{_, Tuple{tk, _}}, Tuple{at, z}} _:
       An.new(p, run, rs, Ch.Of(y0, max, st, ps, gs, b, cs, q), names, pays, Ms.Built{y0, ns, pays}, fits, t, i, h, k, Act.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), two.le(Sl2.Slots.most(Sl2.Slots.of(y0))), n, steer.in(Ms.Built{y0, ns, pays}, hp, h, k, z), fa, in, at, tk, a)
-    case St.Rest.asked{+f} Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{_, Tuple{Tuple{+fa, _}, _}}, _}} +a Tuple{Tuple{_, Tuple{tk, _}}, Tuple{at, _}} held _:
-      An.asked(p, run, rs, f, Ch.Of(y0, max, st, ps, gs, b, cs, q), names, pays, Ms.Built{y0, ns, pays}, fits, t, i, h, k, Act.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), two.le(Sl2.Slots.most(Sl2.Slots.of(y0))), n, An.steer.free(k, held), fa, in, An.nil.of(run, p, f, rs, at), tk, a)
-    case St.Rest.offered{+c} Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{+lr, _}, _}} +a Tuple{_, Tuple{_, Tuple{_, +free}}} _ mr:
+    case St.Rest.asked{+f} Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{_, Tuple{Tuple{+fa, _}, _}}, _}} +a Tuple{Tuple{_, Tuple{tk, _}}, Tuple{at, Tuple{_, +free}}} _:
+      An.asked(p, run, rs, f, Ch.Of(y0, max, st, ps, gs, b, cs, q), names, pays, Ms.Built{y0, ns, pays}, fits, t, i, h, k, Act.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), two.le(Sl2.Slots.most(Sl2.Slots.of(y0))), n, An.steer.free(k, free), fa, in, An.nil.of(run, p, f, rs, at), tk, a)
+    case St.Rest.offered{+c} Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{+lr, _}, _}} +a Tuple{_, Tuple{_, Tuple{_, +free}}} mr:
       %far.act(p, c) : Sb.Main.next(names, Ch.Of(y0, max, st, ps, gs, b, cs, q), run, t, _, Act.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs))
       offered.go(n, names, y0, pays, max, st, ps, gs, b, cs, q, run, hp, t, p, c, rs, i, k, lr, fine, in, same, free, Go.has.of(Ms.Built{y0, ns, pays}, Ss.Fix{Sl2.Layout.role(y0), Gc.Lim.none{}, max, st, ps}, gs, b, Sl2.Slots.of(y0), cs, q, run, t, p, St.Rest.offered{c}, rs, i, h, k, free, a), mr)
-    case St.Rest.waits{+v} Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{_, Tuple{+li, _}}, _}} +a Tuple{Tuple{_, Tuple{_, +en}}, Tuple{_, Tuple{_, +free}}} _ mr:
+    case St.Rest.waits{+v} Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{_, Tuple{+li, _}}, _}} +a Tuple{Tuple{_, Tuple{_, +en}}, Tuple{_, Tuple{_, +free}}} mr:
       %far.waits(p, v) : Sb.Main.next(names, Ch.Of(y0, max, st, ps, gs, b, cs, q), run, t, _, Act.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), n, Gc.Fn.run(n, Nt.Fn.rt{Ma.Code.act(b)}, Nil{}, Ss.Here.state(k), gs))
       Go.waits(rs, names, Ss.Fix{Sl2.Layout.role(y0), Gc.Lim.none{}, max, st, ps}, gs, b, pays, hp, Sl2.Slots.of(y0), cs, q, run, t, p, v, i, k, li, fine, in, same, free, n, Act.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), K.le.refl(Act.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q))), en, Go.has.of(Ms.Built{y0, ns, pays}, Ss.Fix{Sl2.Layout.role(y0), Gc.Lim.none{}, max, st, ps}, gs, b, Sl2.Slots.of(y0), cs, q, run, t, p, St.Rest.waits{v}, rs, i, h, k, free, a), mr)
 
@@ -282,28 +273,22 @@ def join.spirv() -> Sb.Join.law(~Stu.layout(), ~Stu.limits(), ~Join.steps):
 
 def Acts(+y0: Rt.Layout, +ns: Nm.Names, +names: B.Names, +run: Ro.Run, +r: St.Role) -> Type:
   Is(y0, ns, names, r, run) -> @+t: Ro.Talk -> @+p: St.Place -> @+s: St.Rest -> @+rs: List<&2, St.Row> -> @+i: Maybe<&2, Tt.Bytes()> -> @+h: Ss.Here -> @+k: Ss.Here ->
-    Ms.Main.acts(Ms.Built{y0, ns, Tu.pays()}, r, run, t, p, s, rs, i, h, k) -> Held(s, k) -> Th.Mines.right(run, St.Rows.mines(rs)) ->
+    Ms.Main.acts(Ms.Built{y0, ns, Tu.pays()}, r, run, t, p, s, rs, i, h, k) -> Th.Mines.right(run, St.Rows.mines(rs)) ->
     @+n: Nat -> Sb.Main.next(names, r, run, t, Sb.Rests.far(p, s), Act.steps(r), n, Sb.Role.call(r, b => Ma.Code.act(b), n, Nil{}, k))
 
 def act.role(+y0: Rt.Layout, +ns: Nm.Names, +names: B.Names, +run: Ro.Run, +r: St.Role, +hi: Is(y0, ns, names, r, run)) -> Acts(y0, ns, names, run, r):
-  by.forms(z => Acts(y0, ns, names, run, z), r, y0, forms(y0, ns, names, r, run, hi), +max => +st => +ps => +gs => +b => +cs => +q => +g => +t => +p => +s => +rs => +i => +h => +k => +a => held => mr => +n =>
+  by.forms(z => Acts(y0, ns, names, run, z), r, y0, forms(y0, ns, names, r, run, hi), +max => +st => +ps => +gs => +b => +cs => +q => +g => +t => +p => +s => +rs => +i => +h => +k => +a => mr => +n =>
     act.of(s, names, y0, Tu.pays(), max, st, ps, gs, b, cs, q, run, ns, Mp.pays.fine(), L.fst(Has(names, y0, Tu.pays(), max, st, ps, gs, b, cs, q, run), Me.Main.fits(Ch.Of(y0, max, st, ps, gs, b, cs, q), run, Tu.pays()), is.has(names, y0, ns, max, st, ps, gs, b, cs, q, run, g)),
-      L.snd(Has(names, y0, Tu.pays(), max, st, ps, gs, b, cs, q, run), Me.Main.fits(Ch.Of(y0, max, st, ps, gs, b, cs, q), run, Tu.pays()), is.has(names, y0, ns, max, st, ps, gs, b, cs, q, run, g)), t, p, rs, i, h, k, a, parts(Ch.Of(y0, max, st, ps, gs, b, cs, q), Ms.Built{y0, ns, Tu.pays()}, run, t, p, s, rs, i, h, k, a), held, mr, n))
+      L.snd(Has(names, y0, Tu.pays(), max, st, ps, gs, b, cs, q, run), Me.Main.fits(Ch.Of(y0, max, st, ps, gs, b, cs, q), run, Tu.pays()), is.has(names, y0, ns, max, st, ps, gs, b, cs, q, run, g)), t, p, rs, i, h, k, a, parts(Ch.Of(y0, max, st, ps, gs, b, cs, q), Ms.Built{y0, ns, Tu.pays()}, run, t, p, s, rs, i, h, k, a), mr, n))
 
-# Act.law of steps.bend with the premise Held
-def Act.held(~memory: Rt.Layout, ~limits: Cfg.Limits) -> Type:
-  @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: St.Role -> @+run: Ro.Run -> Sb.Main.is_of(~memory, ~limits, src, max, names, r, run) ->
-  @+t: Ro.Talk -> @+p: St.Place -> @+s: St.Rest -> @+rs: List<&2, St.Row> -> @+i: Maybe<&2, Tt.Bytes()> -> @+h: Ss.Here -> @+k: Ss.Here ->
-  Ms.Main.acts(Sb.Main.made(~memory, Sb.Run.prog(run)), r, run, t, p, s, rs, i, h, k) -> Held(s, k) -> Th.Mines.right(run, St.Rows.mines(rs)) ->
-  @+n: Nat -> Sb.Main.next(names, r, run, t, Sb.Rests.far(p, s), Act.steps(r), n, Sb.Role.call(r, b => Ma.Code.act(b), n, Nil{}, k))
-
-def act.held(~memory: Rt.Layout, ~limits: Cfg.Limits, +laid: Rm.Laid(memory)) -> Act.held(~memory, ~limits):
+# LEMMA: the law, for both targets below
+def act.law(~memory: Rt.Layout, ~limits: Cfg.Limits, +laid: Rm.Laid(memory)) -> Sb.Act.law(~memory, ~limits, ~Act.steps):
   +src => +max => +names => +r => +run => +hi =>
     +i0 = is.of(~memory, ~limits, laid, src, max, names, r, run, hi)
     act.role(memory, Nm.Prog.names(Sb.Run.prog(run)), names, run, r, i0)(i0)
 
-def act.wasm() -> Act.held(~Tune.layout(), ~Tune.limits()):
-  act.held(~Tune.layout(), ~Tune.limits(), La.wasm())
+def act.wasm() -> Sb.Act.law(~Tune.layout(), ~Tune.limits(), ~Act.steps):
+  act.law(~Tune.layout(), ~Tune.limits(), La.wasm())
 
-def act.spirv() -> Act.held(~Stu.layout(), ~Stu.limits()):
-  act.held(~Stu.layout(), ~Stu.limits(), La.spirv())
+def act.spirv() -> Sb.Act.law(~Stu.layout(), ~Stu.limits(), ~Act.steps):
+  act.law(~Stu.layout(), ~Stu.limits(), La.spirv())
