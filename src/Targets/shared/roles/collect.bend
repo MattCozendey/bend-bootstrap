@@ -66,22 +66,20 @@ def Fun.start(b: Nat, +y: Rt.Layout) -> Nt.Fun:
   +start = Rt.A(Rt.Layout.start(y))
   +add = {Nt.Op.add{} : Nt.Op}
   +go = Rt.Go(Code.alloc(b), [n])
-  Rt.Def(Rt.Rt.alloc(), 1n, Rt.Lt(Rt.Reg(Nt.Reg.hp()), start, Nt.Ins.set{Nt.Reg.hp(), start, Nt.Ins.store{Rt.A(Ss.Used.at()), 0n, Rt.N(0n), go}},
+  Rt.Def(Rt.Rt.alloc(), 1n, Rt.Lt(Rt.Reg(Nt.Reg.hp()), start, Nt.Ins.set{Nt.Reg.hp(), start, Nt.Ins.set{Nt.Reg.from(), Rt.A(Rt.Layout.old(y)), Nt.Ins.set{Nt.Reg.to(), Rt.A(0n), Nt.Ins.set{Nt.Reg.full(), Rt.A(0n), Nt.Ins.store{Rt.A(Ss.Used.at()), 0n, Rt.N(0n), go}}}}},
     Rt.Lt(Rt.N(Rt.Layout.input(y)), n, go, Nt.Ins.let{Rt.Op1(Nt.Op.words{}, n), Nt.Ins.let{Rt.Reg(Nt.Reg.hp()),
       Rt.Lt(Rt.Plus(Rt.L(2n), Nt.Exp.op{add, Nt.Exp.op{add, n, n}, Rt.L(1n)}), Rt.A(Rows.end(y)), Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.L(1n)), Nt.Ins.ret{Rt.L(2n)}}, go)}})))
 
-# n: what Rt.alloc of the runtime does
+# n: a collection as for a function of the program, then the row
 def Fun.alloc(b: Nat, +s: Ss.Slots, +y: Rt.Layout) -> Nt.Fun:
   +n = Rt.L(0n)
   +none = Rt.Ret(Nt.Wd.none{})
   +add = {Nt.Op.add{} : Nt.Op}
   Rt.Def(Code.alloc(b), 1n, Rt.Lt(Rt.N(Rt.Layout.input(y)), n, none, Nt.Ins.let{Rt.Op1(Nt.Op.words{}, n),
     Nt.Ins.call{Rt.Rt.reserve(), [Roots.size(0n)], Rt.If1(Nt.Test.none{}, Rt.L(2n), none, Roots.save(s, Rt.L(2n),
-      Nt.Ins.set{Nt.Reg.from(), Rt.Exp.stale(y, n), Nt.Ins.set{Nt.Reg.to(), Rt.A(0n),
-        Nt.Ins.call{Rt.Rt.tidy(), [Rt.L(2n), Roots.size(0n), Nt.Exp.op{add, Nt.Exp.op{add, n, n}, Rt.L(1n)}, Rt.A(0n)],
-          Rt.If1(Nt.Test.none{}, Rt.L(4n), none, Roots.load(s, Rt.L(4n),
-            Nt.Ins.let{Nt.Exp.op{add, Rt.Span(Rt.Reg(Nt.Reg.from()), Rt.Reg(Nt.Reg.top())), Nt.Exp.op{add, n, n}}, Nt.Ins.set{Nt.Reg.to(), Rt.Exp.wide(y, Rt.L(6n)),
-              Nt.Ins.set{Nt.Reg.from(), Rt.Exp.settled(y), Nt.Ins.let{Rt.Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(7n), Rt.L(1n)), Nt.Ins.ret{Rt.L(7n)}}}}}}))}}}))}}))
+      Nt.Ins.call{Rt.Rt.tidy(), [Rt.L(2n), Roots.size(0n), Nt.Exp.op{add, Nt.Exp.op{add, n, n}, Rt.L(1n)}, Rt.Reg(Nt.Reg.full())],
+        Rt.If1(Nt.Test.none{}, Rt.L(4n), none, Roots.load(s, Rt.L(4n),
+          Nt.Ins.let{Rt.Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(6n), Rt.L(1n)), Nt.Ins.ret{Rt.L(6n)}}}))}))}}))
 
 # whether f is Rt.collect of a number of words from i on, below i + n
 def Collect.find(n: Nat, +i: Nat, +f: Nt.Fn) -> Maybe<&2, Nat>:
