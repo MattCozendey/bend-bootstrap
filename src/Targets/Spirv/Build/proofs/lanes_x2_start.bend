@@ -127,11 +127,7 @@ def rest.of(us: X.Bs(), +z: X.Fixed, +p: Nat, +tr: Se3.Session.Trace, +e: Traced
 # The first module at the start
 # -----------------------------
 
-# STAND-IN, lanesorder: the steps of the first module before the module of many lanes begins, or the time between two turns
-def First.steps(+m: X.Size) -> Nat:
-  0n
-
-# STAND-IN, lanesorder: how many dispatches a run takes that stays in the first module, when each turn ends in p steps of Flow
+# STAND-IN, lanesorder: how many dispatches a run takes at most that stays in the first module, with the start, when each turn ends in p steps of Flow
 def Alone.steps(+m: X.Size, +i: T.Bytes(), +rs: X.Bs(), +p: Nat) -> Nat:
   0n
 
@@ -145,20 +141,20 @@ def Alone(c: Maybe<&2, Nat>, +z: X.Fixed) -> Data:
 # LAW, lanesorder: the first buffers, with a round of 1 + n turns
 def First.start.law() -> Type:
   @+z: X.Fixed -> @+c: Maybe<&2, Nat> -> @+n: Nat -> X.Fixed.fine(z) -> Alone(c, z) ->
-    X.First(True{}, First.steps(X.Fixed.size(z)), c, X.Fixed.driver(z), Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)) &
+    X.First(True{}, c, X.Fixed.driver(z), Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)) &
       S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)), 1, 0)
 
 def Pos.first(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>) -> X.Pos:
-  X.Pos{X.Place.first{Br.Says.wants{}, First.steps(X.Fixed.size(z)), c}, 0n, 0n, X.Run.rs(X.Fixed.run(z)), Nil{}, None{}, X.Run.i(X.Fixed.run(z)), X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{}, False{}, 0, 1n, left}
+  X.Pos{X.Place.first{Br.Says.wants{}, c}, 0n, 0n, X.Run.rs(X.Fixed.run(z)), Nil{}, None{}, X.Run.i(X.Fixed.run(z)), X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{}, False{}, 0, 1n, left}
 
 def Counted(left: Maybe<&2, Nat>, +c: Maybe<&2, Nat>, +z: X.Fixed) -> Data:
-  X.Counts(left, X.Place.first{Br.Says.wants{}, First.steps(X.Fixed.size(z)), c}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))})
+  X.Counts(left, X.Place.first{Br.Says.wants{}, c}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))})
 
 def First.x(+z: X.Fixed, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows()) -> Sv.Spirv.Next:
   Sv.Spirv.dispatch(X.Fixed.host(z), Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), order, ts, gs, Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{})
 
 def inv.of(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +fine: X.Fixed.fine(z), +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +cn: Counted(left, c, z),
-  h: X.First(True{}, First.steps(X.Fixed.size(z)), c, X.Fixed.driver(z), Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Sv.Spirv.turn(ts))) &
+  h: X.First(True{}, c, X.Fixed.driver(z), Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Sv.Spirv.turn(ts))) &
       S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Sv.Spirv.turn(ts))), 1, 0)) -> X.Inv(z, X.Fixed.host(z), X.Fixed.b(z), Pos.first(z, c, left), First.x(z, order, ts, gs)):
   match h:
     case Tuple{st, +ct}:
@@ -168,5 +164,4 @@ def inv.of(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<
 def counted(+z: X.Fixed, +c: Nat, h: Some.rest(X.Run.rs(X.Fixed.run(z)), z, X.Start(None{}, X.Run.i(X.Fixed.run(z))))) -> Hp.Ex(Nat, n => Counted(Some{n}, Some{c}, z)):
   match h:
     case Tuple{+r, +q}:
-      +k = {First.steps(X.Fixed.size(z)) : Nat}
-      Tuple{Nat.add(k, Nat.add(c, r)), Tuple{Tuple{r, Tuple{K.le.mono(k, r, Nat.add(c, r), K.le.right(c, r)), q}}, Tuple{c, Tuple{{==}, K.le.mono(k, c, Nat.add(c, r), K.le.add(c, r))}}}}
+      Tuple{Nat.add(c, r), Tuple{c, Tuple{r, Tuple{{==}, Tuple{K.le.refl(Nat.add(c, r)), q}}}}}
