@@ -116,8 +116,8 @@ def byte24.of(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> {Sd.Byte.fr
 def Halves(x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match x:
     case U32{+w}:
-      +l = Sd.Word.low(16n, 16n, w)
-      +h = Sd.Word.high(16n, 16n, w)
+      +l = Sd.Word.low(Nu.n16(), Nu.n16(), w)
+      +h = Sd.Word.high(Nu.n16(), Nu.n16(), w)
       Con{Sd.Word.low(8n, 8n, l), Con{Sd.Word.high(8n, 8n, l), Con{Sd.Word.low(8n, 8n, h), Con{Sd.Word.high(8n, 8n, h), r}}}}
 
 # the bytes that shifts give are those of the halves of halves

@@ -19,7 +19,11 @@
 # (Targets/Wasm/Fast/proofs/transport.bend), and that a value of a type that holds no array holds none
 # (Compiler/Facts/proofs/types_law.bend). So are the laws of the calls that run side by side: a fork needs both
 # (Compiler/Native/calls.bend), so does a pair (Compiler/Native/proofs/pair.bend), and what goes over to another machine is
-# enough (Targets/Pair/partner.bend).
+# enough (Targets/Pair/partner.bend). And a call of a WASM module that no pair watches runs as it did before there was a watcher
+# (Targets/Wasm/Model/proofs/ordinary.bend). The host of a pair and its storage keep what each machine reads
+# (Targets/Pair/Model/proofs, Targets/Pair/proofs).
+# So are the lemmas on the guard of a WASM machine in a pair: a step that it allows keeps every byte that is not safe to write, one that it
+# forbids does not run, and a call that it lets end is the ordinary one (Targets/Wasm/Model/proofs/guard.bend).
 
 import Base
 import ./Targets/Wasm/impl.bend as C
@@ -28,6 +32,10 @@ import ./Targets/Spirv/proof.bend as SpirvProof
 import ./Compiler/Native/proofs/calls.bend as CallProof
 import ./Compiler/Native/proofs/pair.bend as PairCallProof
 import ./Targets/Pair/proofs/partner.bend as OfferProof
+import ./Targets/Pair/Model/proofs/small.bend as PairHostProof
+import ./Targets/Pair/proofs/real.bend as PairStorageProof
+import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
+import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Targets/shared/proofs/reach.bend as ReachProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
