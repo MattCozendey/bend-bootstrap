@@ -96,15 +96,28 @@ def Parts.with(ps: List<&2, Part>, +bit: U32, +set: Bool) -> List<&2, Part>:
       +more = Parts.with(rest, bit, set)
       Bool.pick(List<&2, Part>, Bool.xor(U32.is_eq(U32.and(n, bit), 0), set), Con{Part{n, w}, more}, more)
 
-# the header for the number at the local 0; m: how many bits from bit on can tell them apart
+# there is no such part: a pointer, which can be told from a header. No test for none takes a header
+def Part.none() -> Nt.Wd:
+  Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}
+
+# how many values come after the word w in its cell
+def Part.args(w: Nt.Wd) -> Nat:
+  match w:
+    case Nt.Wd.hdr{1n+m, _}:
+      m
+    case _:
+      0n
+
+# the header for the number at the local 0, when its cell has as many values as the local 1 says; m: how many bits
+# from bit on can tell them apart. A call with another count is no call, and nothing says that it does not come
 def Parts.tests(m: Nat, +bit: U32, ps: List<&2, Part>) -> Nt.Ins:
   match m ps:
     case _ Nil{}:
-      Bl.No()
-    case _ Con{Part{n, w}, Nil{}}:
-      Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Ret(w), Bl.No())
+      Rt.Ret(Part.none())
+    case _ Con{Part{n, +w}, Nil{}}:
+      Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Eq(Rt.L(1n), Rt.N(Part.args(w)), Rt.Ret(w), Rt.Ret(Part.none())), Rt.Ret(Part.none()))
     case 0n _:
-      Bl.No()
+      Rt.Ret(Part.none())
     case 1n+(+p) +more:
       Rt.If.rel(Nt.Rel.eq{}, Cd.Exp.and(Rt.L(0n), Cd.Exp.u32(bit)), Cd.Exp.u32(0),
         Parts.tests(p, U32.shl(bit), Parts.with(more, bit, False{})), Parts.tests(p, U32.shl(bit), Parts.with(more, bit, True{})))
@@ -180,7 +193,7 @@ def Exp.inc(e: Nt.Exp) -> Nt.Exp:
 def Read.call(+b: Nat) -> Nt.Ins:
   +n = Rt.Op1(Nt.Op.num{}, Rt.L(6n))
   +a = {Nt.Exp.op{Nt.Op.minus{}, Rt.L(3n), Exp.inc(n)} : Nt.Exp}
-  Nt.Ins.call{Code.part(b), [Rt.L(4n)], Rt.If1(Nt.Test.none{}, Rt.L(7n), Bl.No(), Rt.Eq(n, Rt.N(0n), Nt.Ins.ret{Rt.L(7n)},
+  Nt.Ins.call{Code.part(b), [Rt.L(4n), n], Rt.If1(Nt.Test.ptr{}, Rt.L(7n), Bl.No(), Rt.Eq(n, Rt.N(0n), Nt.Ins.ret{Rt.L(7n)},
     Nt.Ins.let{a, Nt.Ins.store{Rt.L(8n), 0n, Rt.L(7n), Nt.Ins.set{Nt.Reg.hp(), Rt.L(3n), Nt.Ins.ret{Exp.cell(Nt.Cell.fun{}, Rt.L(8n))}}}}))}
 
 # a word that the writer of a block refuses
@@ -209,9 +222,10 @@ def Ins.start(+w: Nt.Exp, l: Nat) -> Nt.Ins:
       Nt.Ins.goto{Sl.Exp.code(w), [w, Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()}), Rt.L(l)]}},
     Nt.Ins.jump{Cu.Hook.fn(), [Exp.refused(), Rt.W(Nt.Wd.nil{})]}))))
 
-# the hook v, k: the call that runs is done, with the value v, which may have so many words
+# the hook v, k: the call that runs is done, with the value v, which may have so many words: at most
+# Value.words(). Each word of the frame is a value, as a collection can come before the step ends
 def Fun.reply(+b: Nat, pays: Py.Pays) -> Nt.Fun:
-  Sl.Fun.of(5n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n), Ma.Exp.halves(Py.Pays.gain(pays), Exp.made())],
+  Sl.Fun.of(5n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n), Rt.Op1(Nt.Op.u32_of_num{}, Ma.Exp.least(Ma.Exp.halves(Py.Pays.gain(pays), Exp.made()), Value.words()))],
     Nt.Ins.set{Nt.Reg.next(), Rt.L(2n), Ma.Low.put(Busy.at(), Rt.N(0n), Ma.Low.put(Done.at(), Exp.inc(Ma.Low.get(Done.at())),
       Rt.Eq(Ma.Low.get(Done.at()), Rt.N(Done.most()), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]), Rt.Go(Code.next(b), []))))}})
 
@@ -387,7 +401,7 @@ def Fun.pack(+b: Nat) -> Nt.Fun:
   +ready = {Words.store([Cd.Exp.u32(4), ticket, key], Exp.back(h, 3n), 0n, Words.store([Exp.address(p), Exp.length(x), Cd.Exp.u32(2), key, Cd.Exp.u32(0)], e, 0n,
     Rt.Go(Code.pack(b), [Nt.Exp.load{w, 1n}, Exp.back(h, 3n), Rt.Plus(e, Rt.N(5n)), Rt.Plus(p, Rt.Op1(Nt.Op.words{}, x)), m, Exp.inc(k)]))) : Nt.Ins}
   Rt.Def(Code.pack(b), 6n, Rt.If1(Nt.Test.nil{}, w, end, Ins.ensure(p, Nat.add(4n, Nat.mul(3n, Value.words())), 6n,
-    Bl.Block.write.most(Code.block(b), p, Nt.Exp.load{w, 3n}, Value.words(), Ma.Exp.least(Nt.Exp.load{w, 4n}, Value.words()), Rt.If1(Nt.Test.none{}, x, none, ready)))))
+    Bl.Block.write.most(Code.block(b), p, Nt.Exp.load{w, 3n}, Value.words(), Rt.Op1(Nt.Op.num{}, Nt.Exp.load{w, 4n}), Rt.If1(Nt.Test.none{}, x, none, ready)))))
 
 # p, n: a step with the row in the n bytes at p
 def Fun.run(b: Nat) -> Nt.Fun:
@@ -435,7 +449,7 @@ def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout) -> List<&2, Nt.Fu
 # y: the layout of the target; ps: the frames that a call can start from
 def Role.funs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, ps: List<&2, Part>) -> List<&2, Nt.Fun>:
   +s = Ss.Slots.of(y)
-  List.append(&2, Nt.Fun, [Rt.Def(Code.part(b), 1n, Parts.tests(24n, 1, ps)), Fun.next(b, s), Fun.finish(b, Ss.Layout.role(y)), Fun.commands(b), Fun.submit(b, s), Fun.cancel(b, s), Fun.pack(b)],
+  List.append(&2, Nt.Fun, [Rt.Def(Code.part(b), 2n, Parts.tests(24n, 1, ps)), Fun.next(b, s), Fun.finish(b, Ss.Layout.role(y)), Fun.commands(b), Fun.submit(b, s), Fun.cancel(b, s), Fun.pack(b)],
     List.append(&2, Nt.Fun, Funs.resume(Words.most(), b, 0n), List.append(&2, Nt.Fun, Cd.Codec.funs(Code.codec(b)),
       List.append(&2, Nt.Fun, Cm.Commands.funs(Cm.Ways{Code.values(b), Code.codec(b), Code.block(b), Code.slots(b), s}), List.append(&2, Nt.Fun, Ss.Slots.funs(Code.slots(b), s),
         List.append(&2, Nt.Fun, Ms.Message.funs(Code.tell(b), Code.codec(b)), List.append(&2, Nt.Fun, Co.Collect.funs(Code.alloc(b), y), Bl.Block.funs(Code.block(b), ns, Read.call(b)))))))))

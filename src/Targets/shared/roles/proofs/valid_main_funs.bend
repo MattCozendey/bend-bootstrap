@@ -11,6 +11,7 @@ import ../main.bend as Ma
 import ../slots.bend as Ss
 import ../collect.bend as Co
 import ../commands.bend as Cm
+import ../../../Pair/tuning.bend as Tu
 import ./valid_need.bend as N
 import ./valid_fine.bend as F
 
@@ -26,9 +27,9 @@ def Rows(+b: Nat) -> N.Sigs():
     N.Sig{Nat.add(14n, b), 4n, 0n}, N.Sig{Nat.add(15n, b), 3n, 0n}, N.Sig{Nat.add(16n, b), 5n, 2n}, N.Sig{Nat.add(20n, b), 4n, 2n}]
 
 def commands.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
-  N.Is(Ma.Fun.commands(b), 14n, fs, ds):
-  F.one(Ma.Fun.commands(b), 14n, [N.C{63n}, N.J{50n}, N.C{63n}, N.C{56n}, N.J{49n}, N.C{63n}, N.C{63n}, N.C{63n}, N.C{60n}, N.C{56n}, N.J{49n}, N.C{63n}, N.C{62n}, N.J{49n}, N.J{49n}, N.J{49n}, N.C{63n}, N.C{51n}, N.J{49n}, N.C{63n}, N.C{51n}, N.J{49n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))
+  N.Is(Ma.Fun.commands(b, Tu.pays()), 14n, fs, ds):
+  F.one(Ma.Fun.commands(b, Tu.pays()), 14n, [N.C{63n}, N.J{50n}, N.C{63n}, N.C{56n}, N.J{49n}, N.C{63n}, N.C{63n}, N.C{63n}, N.C{60n}, N.C{56n}, N.J{49n}, N.C{63n}, N.C{62n}, N.J{49n}, N.J{49n}, N.J{49n}, N.C{63n}, N.C{51n}, N.J{49n}, N.C{63n}, N.C{51n}, N.J{49n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))
 
 def act.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ma.Fun.act(b), 14n, fs, ds):
@@ -53,12 +54,12 @@ def join.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Fu
 def resume.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ma.Fun.resume(b), 14n, fs, ds):
   F.one(Ma.Fun.resume(b), 14n, Nil{}, Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))
 
 def settle.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
-  N.Is(Ma.Fun.settle(b, z, s), 14n, fs, ds):
-  F.one(Ma.Fun.settle(b, z, s), 14n, [N.C{57n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, (F.mark(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))
+  N.Is(Ma.Fun.settle(b, Tu.pays(), s), 14n, fs, ds):
+  F.one(Ma.Fun.settle(b, Tu.pays(), s), 14n, [N.C{57n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
+    ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))))))))))
 
 def put.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ss.Fun.put(Ma.Code.slots(b), s), 0n, fs, ds):
@@ -78,22 +79,22 @@ def trim.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Fu
 def alloc.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Co.Fun.alloc(Ma.Code.collect(b), s, z), 6n, fs, ds):
   F.one(Co.Fun.alloc(Ma.Code.collect(b), s, z), 6n, [N.C{2n}, N.C{1n}, N.C{3n}, N.C{1n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    (F.input(z, s, fine), ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, (F.old(z, s, fine), (F.old(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, (F.slack(z, s, fine), (F.old(z, s, fine), (F.old(z, s, fine), (F.slack(z, s, fine), (F.small(z, s, fine), (F.old(z, s, fine), Unit{})))))))))))))))))))))))))
+    (F.input(z, s, fine), ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, Unit{}))))))))))))
 
 def handle.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.handle(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 3n, fs, ds):
   F.one(Cm.Fun.handle(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 3n, [N.C{63n}, N.C{63n}, N.C{61n}, N.C{63n}, N.C{57n}, N.J{60n}, N.C{66n}, N.C{57n}, N.J{60n}, N.C{56n}, N.J{60n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))))))))))
 
 def kids.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.kids(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 1n, fs, ds):
   F.one(Cm.Fun.kids(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 1n, [N.C{63n}, N.J{61n}, N.J{61n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))
 
 def evict.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.evict(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 1n, fs, ds):
   F.one(Cm.Fun.evict(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 1n, [N.C{63n}, N.C{57n}, N.J{62n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))
 
 def answer.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ma.Fun.answer(b, s), 14n, fs, ds):
@@ -102,8 +103,8 @@ def answer.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.
 
 def start.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Co.Fun.start(Ma.Code.collect(b), z), 6n, fs, ds):
-  F.one(Co.Fun.start(Ma.Code.collect(b), z), 6n, [N.J{59n}, N.J{59n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    (F.start(z, s, fine), (F.start(z, s, fine), ({==}, ({==}, Unit{})))))
+  F.one(Co.Fun.start(Ma.Code.collect(b), z), 6n, [N.J{59n}, N.J{59n}, N.J{59n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
+    (F.start(z, s, fine), (F.start(z, s, fine), (F.old(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.input(z, s, fine), (F.cells(z, s, fine), (F.half(z, s, fine), (F.lim(z, s, fine), Unit{}))))))))))))
 
 def run.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Ma.Fun.run(b), 14n, fs, ds):

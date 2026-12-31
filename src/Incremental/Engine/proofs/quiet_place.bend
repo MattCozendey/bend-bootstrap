@@ -19,6 +19,7 @@ import ../../../Shared/tree.bend as Tr
 import ./quiet_out.bend as Q
 import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/shared/proofs/label_names.bend as Ln
+import ./facts.bend as Fa
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -135,7 +136,7 @@ def homes.at(p: Ob.Place, t: Table(), +s: Nt.Side, +r: Q.Homes(), +h: U32, +k: N
     case Ob.Place.hi{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.hi{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      Po.homes.tail(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}, Po.table.rest(lo, s, Ob.Table.homes(s, hi, r), Nt.Home.def{s, k}, homes.at(q, hi, s, r, h, k, e)))
+      Po.homes.tail(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}, Fa.table.rest(lo, s, Ob.Table.homes(s, hi, r), Nt.Home.def{s, k}, homes.at(q, hi, s, r, h, k, e)))
 
 def some.r(a: Nat, -b: Nat, e: T(Nat.is_lt(0n, b))) -> T(Nat.is_lt(0n, Nat.add(a, b))):
   match a:
@@ -157,8 +158,7 @@ def nodes.at(p: Ob.Place, t: Table(), +h: U32, +k: Name(), +e: {At(p, t) == Some
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)
     case Ob.Place.here{} Nm.Trie.node{+i, +j, _, +lo, +hi}:
       +x = L.Pick(Lb.Name.cmp(k, j), 1n, 0n)
-      some.r(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), x), some.r(L.Nodes(Ob.Place, lo, k), x,
-        (%Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Nat.is_lt(0n, L.Pick(Lb.Name.cmp(_, j), 1n, 0n)));
+      some.r(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), x), some.r(L.Nodes(Ob.Place, lo, k), x, (%Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Nat.is_lt(0n, L.Pick(Lb.Name.cmp(_, j), 1n, 0n)));
          %Equal.sym(Cmp, Lb.Name.cmp(j, j), EQ{}, Ln.name.refl(j)) : T(Nat.is_lt(0n, L.Pick(_, 1n, 0n))); {==})))
     case Ob.Place.lo{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)

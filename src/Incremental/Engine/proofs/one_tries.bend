@@ -215,12 +215,12 @@ def step(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, w: All(Lk.L
   again(Lk.Step.keeps(s), s, d, tried(Mk.Starts(l, rt, es), l, Lk.Linked.edited(l, rt, es), es, d, edited(l, rt, es, w)))
 
 # FACT: after any turns
-def turns(ts: Tn.Turns()) -> All(Lk.Linked.members(Tn.Turns.linked(ts))):
+def turns(ts: Tn.Turns(Ob.Obj, Ob.Obj)) -> All(Lk.Linked.members(Tn.Turns.linked(ts))):
   match ts:
     case Nil{}:
       (Unit{}, (Unit{}, Unit{}))
     case Con{+t, +rest}:
-      step(Tn.Turns.linked(rest), Tn.Turn.runtime(t), Tn.Turn.edits(t), turns(rest))
+      step(Tn.Turns.linked(rest), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), turns(rest))
 
 # A wrong hash
 # ------------

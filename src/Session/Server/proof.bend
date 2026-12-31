@@ -43,7 +43,7 @@ import ../../Targets/Wasm/Build/impl.bend as Bui
 #
 # Each fact is for any runtime. So Bend does not evaluate that of the compiler.
 
-def open.is(+rt: Ob.Obj, +n: Nat) -> {Op.run(Nil{}, Op.Seed{n, rt}) == En.Engine.open(rt, n) : En.Engine}:
+def open.is(+rt: Ob.Obj, +n: Nat) -> {Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, rt}) == En.Engine.open(rt, n) : En.Engine}:
   {==}
 
 def server.is(+o: Bd.Own, +n: Nat) -> {Sc.Server{En.Engine.open(Bui.Own.runtime(o), n), 0, Qu.Queue{Nil{}, Nil{}}} == Sv.Server.open(o, n) : Sc.Server<En.Engine, Lk.Patch>}:
@@ -57,10 +57,10 @@ def replies.is(qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, 
       {==}
 
 # FACT: the replies of a new server
-def new.is(+qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == Sp.Server.replies(t, o, n, qs) : A.List.of()}:
-  %replies.is(qs, t, o, n) : {A.Answers(qs, t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == _ : A.List.of()}
-  %server.is(o, n) : {A.Answers(qs, t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == A.Answers(qs, t, _) : A.List.of()}
-  %open.is(Bui.Own.runtime(o), n) : {A.Answers(qs, t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == A.Answers(qs, t, Sc.Server{_, 0, Qu.Queue{Nil{}, Nil{}}}) : A.List.of()}
+def new.is(+qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == Sp.Server.replies(t, o, n, qs) : A.List.of()}:
+  %replies.is(qs, t, o, n) : {A.Answers(qs, t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == _ : A.List.of()}
+  %server.is(o, n) : {A.Answers(qs, t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == A.Answers(qs, t, _) : A.List.of()}
+  %open.is(Bui.Own.runtime(o), n) : {A.Answers(qs, t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == A.Answers(qs, t, Sc.Server{_, 0, Qu.Queue{Nil{}, Nil{}}}) : A.List.of()}
   {==}
 
 # FACT: how many requests a server takes after these does not change its replies to them. So the
@@ -102,9 +102,9 @@ def yes.of(+b: Bool, h: {b == True{} : Bool}) -> B.Yes(b):
 
 # FACT: before.good for a server with any seed
 def good.any(+before: A.List.of(), +after: A.List.of(), +t: Nat, +s: Op.Seed<Ob.Obj>, +fs: List<&2, Nt.Fun>, +b: B.Base.of(s, fs), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
-  +done: B.Yes(Sp.Replies.are_done(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}))),
-  +small: B.Yes(Sp.Replies.are_small(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}})))) ->
-  {B.Module(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}), Nil{}) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, s), Op.Seed.fuel(Ob.Obj, s), Sp.Requests.book(before, Op.book(Ob.Obj, Lk.Linked, Nil{}))) : Sp.Bytes()}:
+  +done: B.Yes(Sp.Replies.are_done(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}))),
+  +small: B.Yes(Sp.Replies.are_small(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}})))) ->
+  {B.Module(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}), Nil{}) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, s), Op.Seed.fuel(Ob.Obj, s), Sp.Requests.book(before, Op.book(Ob.Obj, Lk.Linked, Nil{}))) : Sp.Bytes()}:
   B.before.good(before, t, after, s, fs, Nil{}, Nil{}, Nil{}, 0, Qu.Queue{Nil{}, Nil{}}, Nil{}, b, ({==}, ({==}, Unit{})), once, done, small)
 
 # FACT: its statement in the words of the law
@@ -119,19 +119,16 @@ def good.words(+rs: A.List.of(), +n: Nat, +rt: Ob.Obj, +before: A.List.of(),
 
 # FACT: rs are the replies of a new server to these requests
 def asked.is(+before: A.List.of(), +after: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) ->
-  {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})) : A.List.of()}:
-  %asks.is(before, after) : {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == Sp.Server.replies(t, o, n, _) : A.List.of()}
+  {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})) : A.List.of()}:
+  %asks.is(before, after) : {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Qu.Queue{Nil{}, Nil{}}}) == Sp.Server.replies(t, o, n, _) : A.List.of()}
   new.is(B.Asks(before, after), t, o, n)
 
 def good.new(+before: A.List.of(), +after: A.List.of(), +t: Nat, +n: Nat, +rt: Ob.Obj, +fs: List<&2, Nt.Fun>, +b: B.Base.of(Op.Seed{n, rt}, fs), +rs: A.List.of(),
-  +a: {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Qu.Queue{Nil{}, Nil{}}}) == rs : A.List.of()},
+  +a: {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, rt}), 0, Qu.Queue{Nil{}, Nil{}}}) == rs : A.List.of()},
   +once: {Sp.Requests.have_compile(after) == False{} : Bool}, +done: {Sp.Replies.are_done(rs) == True{} : Bool}, +small: {Sp.Replies.are_small(rs) == True{} : Bool}) ->
   {Sp.Client.module(rs) == Bui.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}:
   %a : {Sp.Client.module(_) == Bui.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
-  good.words(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Qu.Queue{Nil{}, Nil{}}}), n, rt, before,
-    good.any(before, after, t, Op.Seed{n, rt}, fs, b, once,
-      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Qu.Queue{Nil{}, Nil{}}}), rs, a) : B.Yes(Sp.Replies.are_done(_)); yes.of(Sp.Replies.are_done(rs), done)),
-      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Qu.Queue{Nil{}, Nil{}}}), rs, a) : B.Yes(Sp.Replies.are_small(_)); yes.of(Sp.Replies.are_small(rs), small))))
+  good.words(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, rt}), 0, Qu.Queue{Nil{}, Nil{}}}), n, rt, before, good.any(before, after, t, Op.Seed{n, rt}, fs, b, once, (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, rt}), 0, Qu.Queue{Nil{}, Nil{}}}), rs, a) : B.Yes(Sp.Replies.are_done(_)); yes.of(Sp.Replies.are_done(rs), done)), (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, rt}), 0, Qu.Queue{Nil{}, Nil{}}}), rs, a) : B.Yes(Sp.Replies.are_small(_)); yes.of(Sp.Replies.are_small(rs), small))))
 
 # The words of WASM and the shared words
 # --------------------------------------
@@ -198,15 +195,13 @@ def fresh.as(+rs: A.List.of(), +qs: A.List.of(), +w: Sp.Bytes(), +e: {rs == qs :
 def fresh() -> G.Client.fresh(~Wa.Live, ~Sp.Client.module, ~Wa.Fresh, ~Wa.Same):
   +o => +n => +t => +before => +after => +once => +done => +small =>
   +qs = List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})
-  fresh.as(Sp.Server.replies(t, o, n, qs), G.Server.replies(~Wa.Live, t, o, n, qs), Bui.Book.build(Bui.Own.runtime(o), n, Sp.Requests.book(before, Nil{})), replies.words(t, o, n, qs),
-    d => s => server.fresh(o, n, t, before, after, once, d, s), done, small)
+  fresh.as(Sp.Server.replies(t, o, n, qs), G.Server.replies(~Wa.Live, t, o, n, qs), Bui.Book.build(Bui.Own.runtime(o), n, Sp.Requests.book(before, Nil{})), replies.words(t, o, n, qs), d => s => server.fresh(o, n, t, before, after, once, d, s), done, small)
 
 def Sp.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small):
   +qs = List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})
   +rs = Sp.Server.replies(t, o, n, qs)
   +gs = G.Server.replies(~Wa.Live, t, o, n, qs)
-  fresh.as(gs, rs, Bui.Book.build(Bui.Own.runtime(o), n, Sp.Requests.book(before, Nil{})), Equal.sym(A.List.of(), rs, gs, replies.words(t, o, n, qs)),
-    d => s => fresh()(o, n, t, before, after, once, d, s), done, small)
+  fresh.as(gs, rs, Bui.Book.build(Bui.Own.runtime(o), n, Sp.Requests.book(before, Nil{})), Equal.sym(A.List.of(), rs, gs, replies.words(t, o, n, qs)), d => s => fresh()(o, n, t, before, after, once, d, s), done, small)
 
 def Sp.a_module_has_a_last_part(o, n, t, before, on):
   Z.finishes()(o, n, t, before, on)
@@ -242,8 +237,7 @@ def tells.wasm(+l: Sp.Bytes(), +o: Bd.Own, +kn: Bd.Known, +b: Sp.Book(), +s: Nt.
       Inr{((%Equal.sym(Sp.Bytes(), Sv.Reply.put(Sc.Reply.unknown{}), Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.unknown{}), put.words(Sc.Reply.unknown{})) : {l == _ : Sp.Bytes()}; told), no)}
 
 def server.tells(+o: Bd.Own, +n: Nat, +t: Nat, +before: List<&2, Sp.Bytes()>, +on: {Sp.Requests.have_halt(before) == False{} : Bool}, +quiet: List<&2, Sp.Bytes()>, +only: {Sp.Requests.are_quiet(quiet) == True{} : Bool}, +value: Bool, +k: List<&2, Word(8n)>) ->
-  Sp.Tells(Sp.Replies.last(Sp.Server.serves(t, o, n, Sp.Requests.log(before, quiet, value, k))),
-    Bui.Own.runtime(o), Sp.Used(Bui.Own.runtime(o), n, Sp.Requests.book(before, Nil{})), Sp.Requests.book(before, Nil{}), Sp.Side.of(value), k):
+  Sp.Tells(Sp.Replies.last(Sp.Server.serves(t, o, n, Sp.Requests.log(before, quiet, value, k))), Bui.Own.runtime(o), Sp.Used(Bui.Own.runtime(o), n, Sp.Requests.book(before, Nil{})), Sp.Requests.book(before, Nil{}), Sp.Side.of(value), k):
   +s = {Op.Seed{n, Bui.Own.runtime(o)} : Op.Seed<Ob.Obj>}
   +qs = Sp.Requests.log(before, quiet, value, k)
   +m = Nat.add(Z.Len(qs), t)
@@ -251,8 +245,7 @@ def server.tells(+o: Bd.Own, +n: Nat, +t: Nat, +before: List<&2, Sp.Bytes()>, +o
   +rt = Bui.Own.runtime(o)
   %serves.is(t, o, n, qs) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
   %new.is(qs, m, o, n) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
-  tells.as(Sp.Replies.last(A.Answers(qs, m, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}})), Op.Seed.runtime(Ob.Obj, s), rt, Op.Seed.fuel(Ob.Obj, s), n, b, Sp.Side.of(value), k, {==}, {==},
-    Q.all.told(before, quiet, t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only))
+  tells.as(Sp.Replies.last(A.Answers(qs, m, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}})), Op.Seed.runtime(Ob.Obj, s), rt, Op.Seed.fuel(Ob.Obj, s), n, b, Sp.Side.of(value), k, {==}, {==}, Q.all.told(before, quiet, t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only))
 
 # Wa.Fast with a name for a ~ argument: a function in place there is written out, and that is a whole compile
 def Fast(o: Bd.Own, n: Nat, ds: Sp.Book()) -> Bool:
@@ -309,9 +302,8 @@ def server.reuses(+o: Bd.Own, +n: Nat, +t: Nat, +before: List<&2, Sp.Bytes()>, +
   +qs = Sp.Requests.again(before, edits)
   +m = Nat.add(List.length(&2, Sp.Bytes(), qs), t)
   +b = Sp.Requests.book(before, Nil{})
-  untouched.of(Sp.Replies.last(Sp.Server.serves(t, o, n, qs)), o, n, ks, b,
-    (%new.is(qs, m, o, n) : U.Told(Sp.Replies.last(_), s, ks, b);
-     U.told(before, edits, t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}, s, Ro.room(o), on, ks, apart, keep, (Nil{}, (Nil{}, ({==}, ({==}, {==})))), {==})))
+  untouched.of(Sp.Replies.last(Sp.Server.serves(t, o, n, qs)), o, n, ks, b, (%new.is(qs, m, o, n) : U.Told(Sp.Replies.last(_), s, ks, b);
+     U.told(before, edits, t, Sc.Server{Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}, s, Ro.room(o), on, ks, apart, keep, (Nil{}, (Nil{}, ({==}, ({==}, {==})))), {==})))
 
 def reuses() -> G.Server.reuses(~Tune.limits(), ~Wa.Has, ~Wa.Live):
   +o => +n => +t => +before => +on => +ks => +apart => +edits => keep =>

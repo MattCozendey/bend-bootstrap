@@ -224,7 +224,7 @@ def Left(+rs: Funs(), +gl: Funs(), +es: Nats(), +hs: Parts(), +w: Funs(), +d: Na
 
 # and what is known for it
 def Given(+r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +ps: Parts(), +hs: Parts(), +w: Funs(), +d: Nats()) -> Data:
-  K.P2(Named(rs, ss, gl), K.P2({R.Len(rs) == 127n : Nat}, K.P2(N.Know(Low(), w, d), K.P2(S.Sub(Old(r, ss, ps), w), K.P2(N.Are(r, R.First(), w, d), G.Are(hs))))))
+  K.P2(Named(rs, ss, gl), K.P2({R.Len(rs) == 127n : Nat}, K.P2(N.Know(Low(), w, d), K.P2(S.Sub(Old(r, ss, ps), w), K.P2(N.Are(r, R.First(), w, d), K.P2(G.Are(hs), S.Sub(Nt.Parts.funs(hs), w)))))))
 
 def core.end(~memory: Rt.Layout, +r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +es: Nats(), +ps: Parts(), +hs: Parts(), +l: {R.Len(r) == 127n : Nat}, +past: {D.Drop(R.Len(r), V.Depths()) == Nil{} : Nats()},
   +num: R.Numbers(gl, At(ss)), +pairs: D.Pairs(gl, es), +small: D.Smalls(es), +n: G.Are(R.Homes(R.Cat(r, ss), ps)), +g: R.Good(R.Cat(r, ss), ps), +has: Has(r, rs, ss, gl, ps, hs), +known: Known(rs, All(rs, ss, gl, hs), R.Deep(ss, es)),
@@ -233,11 +233,17 @@ def core.end(~memory: Rt.Layout, +r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs
     case Tuple{+na, +sub} Tuple{+as, Tuple{+cs, +ds}}:
       whole(~memory, r, rs, ss, gl, es, ps, hs, l, n, (na, sub), known, num, pairs, small, as, R.stay.start(r, ss, ps, All(rs, ss, gl, hs), R.More(ss, es), sub, past, g), cs, ds)
 
+# a program has the functions of its homes
+def self(+fs: Funs(), +hs: Parts(), +n: G.Are(R.Homes(fs, hs))) -> S.Sub(Nt.Parts.funs(hs), R.Cat(fs, Nt.Parts.funs(hs))):
+  +h = {Nt.Home.rt{} : Nt.Home}
+  +r = {G.part.rest(h, fs, hs, n) : G.Are(hs)}
+  G.sub.skip(Nt.Parts.funs(hs), fs, Nt.Parts.funs(hs), h, G.part.named(h, fs, hs, n), G.off.parts(hs, h, G.part.new(h, fs, hs, n), r), G.grown.sub(hs, hs, r, R.grown.refl(hs)))
+
 def given(+r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +es: Nats(), +ps: Parts(), +hs: Parts(), +firsts: V.T(D.are.these(r, R.First(), V.Depths())), +g: R.Good(R.Cat(r, ss), ps), has: Has(r, rs, ss, gl, ps, hs), known: Known(rs, All(rs, ss, gl, hs), R.Deep(ss, es))) ->
   Given(r, rs, ss, gl, ps, hs, All(rs, ss, gl, hs), R.Deep(ss, es)):
   match has known:
     case Tuple{+na, +sub} Tuple{+low, Tuple{_, Tuple{_, Tuple{_, +l}}}}:
-      (G.part.named(Nt.Home.rt{}, R.New(rs, ss, gl), hs, na), (l, (low, (sub, (R.stay.first(r, ss, ps, All(rs, ss, gl, hs), R.More(ss, es), sub, firsts, g), G.part.rest(Nt.Home.rt{}, R.New(rs, ss, gl), hs, na))))))
+      (G.part.named(Nt.Home.rt{}, R.New(rs, ss, gl), hs, na), (l, (low, (sub, (R.stay.first(r, ss, ps, All(rs, ss, gl, hs), R.More(ss, es), sub, firsts, g), (G.part.rest(Nt.Home.rt{}, R.New(rs, ss, gl), hs, na), self(R.New(rs, ss, gl), hs, na)))))))
 
 # FACT: a role is valid, when its functions are, where they stand
 def core(~memory: Rt.Layout, +r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +es: Nats(), +ps: Parts(), +hs: Parts(), +l: {R.Len(r) == 127n : Nat}, +past: {D.Drop(R.Len(r), V.Depths()) == Nil{} : Nats()}, +firsts: V.T(D.are.these(r, R.First(), V.Depths())),

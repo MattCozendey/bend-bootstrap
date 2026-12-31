@@ -26,15 +26,15 @@ import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/proofs/turns.bend as Tu
 
 # the step of the turn t starts from nothing, with edits of no program
-def Fresh(+deep: Nat, +t: Tn.Turn(), +ts: Tn.Turns()) -> Data:
+def Fresh(+deep: Nat, +t: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj)) -> Data:
   Sigma<&2, &2, Ob.Obj, rt => Sigma<&2, &2, List<&2, Be.Edit<Ob.Obj>>, es => K.P2(T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), Tu.Fair(Ob.Obj, es, Nil{}))>>
 
-def fresh.made(+deep: Nat, +t: Tn.Turn(), +ts: Tn.Turns(), m: T.Made(deep, t, ts)) -> Fresh(deep, t, ts):
+def fresh.made(+deep: Nat, +t: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj), m: T.Made(deep, t, ts)) -> Fresh(deep, t, ts):
   match m:
     case Tuple{+m0, g}:
       (Lk.Linked.runtime(m0), (Mk.Again(m0), (g, Ag.again.fair(Lk.Linked.members(m0)))))
 
-def kept.goes(-deep: Nat, -t: Tn.Turn(), -ts: Tn.Turns(), k: T.Kept(deep, t, ts)) -> T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)):
+def kept.goes(-deep: Nat, -t: Tn.Turn(Ob.Obj, Ob.Obj), -ts: Tn.Turns(Ob.Obj, Ob.Obj), k: T.Kept(deep, t, ts)) -> T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)):
   (_, w) = k
   (_, g) = w
   g
@@ -43,8 +43,8 @@ def nil.is() -> {Tn.Turns.linked(Nil{}) == Lk.Linked.empty() : Lk.Linked}:
   {==}
 
 # the first turn
-def fresh.first(+deep: Nat, +t: Tn.Turn(), k: T.Kept(deep, t, Nil{}), f: Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Nil{})) -> Fresh(deep, t, Nil{}):
-  (Tn.Turn.runtime(t), (Tn.Turn.edits(t), ((%nil.is() : T.Goes(deep, t, Nil{}, _, Tn.Turn.runtime(t), Tn.Turn.edits(t)); kept.goes(deep, t, Nil{}, k)), f)))
+def fresh.first(+deep: Nat, +t: Tn.Turn(Ob.Obj, Ob.Obj), k: T.Kept(deep, t, Nil{}), f: Tu.Fair(Ob.Obj, Tn.Turn.edits(Ob.Obj, Ob.Obj, t), Nil{})) -> Fresh(deep, t, Nil{}):
+  (Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), (Tn.Turn.edits(Ob.Obj, Ob.Obj, t), ((%nil.is() : T.Goes(deep, t, Nil{}, _, Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)); kept.goes(deep, t, Nil{}, k)), f)))
 
 # The homes that go out
 # ---------------------
