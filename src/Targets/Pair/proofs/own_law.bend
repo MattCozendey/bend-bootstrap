@@ -1,5 +1,7 @@
-# UNFINISHED The text of the law of the run that ships. Nothing proves it yet
-# ===========================================================================
+# The text of the law of the run that ships
+# =========================================
+#
+# own_shipped.bend proves it.
 
 import Base
 import ../../../Shared/tree.bend as Tr
@@ -15,7 +17,8 @@ import ../top.bend as To
 import ./own_links.bend as Re
 import ./own_loop.bend as Ol
 
-# the ends of a module that the host answers with the ordinary program
+# the ends of a module that the host answers with the ordinary program. halt is the result. not_done is left out, since the host then
+# ends with not_done and does not run the ordinary program
 def is_stop(o: Oc.Outcome) -> Bool:
   match o:
     case Oc.Outcome.halt{_, _}: False{}
