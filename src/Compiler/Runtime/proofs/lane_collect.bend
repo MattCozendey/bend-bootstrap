@@ -88,9 +88,13 @@ def Place(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), 
       Sp.And(Sp.And(Sh.Cells(ks), Sh.High(ks)), Sp.And(Hp.Spots.apart(ks, w, Rl.Watch.back()), Sm.Spots.far(ks, Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), most))))))
 
 # what does: the frames at 1 + w hold the trees zs, the word at w is their number, that at 959 + w is x, and the words ws hold the trees xs
+# all but where the cells and the registers are
+def State(+y: Rt.Layout, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +xs: Sp.Tree, +zs: Sp.Tree) -> Data:
+  Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Sp.And(Sp.Lim.fits(y, lq, Lm.St(m, r, g, Nil{}), r),
+    Sp.And(Lc.Marks(m, w, Sp.Tree.count(zs), x), Sp.And(Sh.Sees.list(zs, m, new, old, ks, 1n+w), Sees.all(xs, m, new, old, ks, ws)))))))
+
 def Space(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +xs: Sp.Tree, +zs: Sp.Tree) -> Data:
-  Sp.And(Fits(y, q, r, new, old), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Sp.And(Sp.Lim.fits(y, lq, Lm.St(m, r, g, Nil{}), r),
-    Sp.And(Lc.Marks(m, w, Sp.Tree.count(zs), x), Sp.And(Sh.Sees.list(zs, m, new, old, ks, 1n+w), Sees.all(xs, m, new, old, ks, ws))))))))
+  Sp.And(Fits(y, q, r, new, old), State(y, lq, ks, w, x, m, r, g, new, old, ws, xs, zs))
 
 # The end
 # -------
