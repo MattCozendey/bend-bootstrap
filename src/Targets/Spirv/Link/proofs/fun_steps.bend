@@ -29,6 +29,7 @@ import ./marks.bend as Mk
 import ./order.bend as Od
 import ./pieces.bend as P
 import ./pieces_tree.bend as T
+import ./row_parts.bend as Rp
 import ./store_ops.bend as So
 import ./store_state.bend as Ss
 import ./store_steps.bend as Sp
@@ -92,13 +93,13 @@ def thin.end(z: Bool, cs: R.Cells(), +j: Nat, +b: Cd.Body, h: Thin(z, cs), s: Sl
 # ----------------------------
 
 type Has<-d: Rl.Relocation, -z: Bool, -xs: P.Fs(), -m0: R.Names(), -f: Fs()> is Data:
-  Has{cs: R.Cells(), st: So.St<d, cs, xs, m0, None{}>, thin: Thin(z, cs), ord: Od.Ord(Sa.Funs(cs), f)}
+  Has{cs: R.Cells(), st: So.St<d, cs, xs, m0, None{}>, thin: Thin(z, cs), grow: Rp.Grown(xs, cs), ord: Od.Ord(Sa.Funs(cs), f)}
 
 # the functions in another order
 def has.order(-d: Rl.Relocation, -z: Bool, -xs: P.Fs(), -m0: R.Names(), +f: Fs(), -g: Fs(), h: Has<d, z, xs, m0, f>, o: Od.Ord(f, g)) -> Has<d, z, xs, m0, g>:
   match h:
-    case Has{+cs, st, thin, ord}:
-      Has{cs, st, thin, Od.then(Sa.Funs(cs), f, g, ord, o)}
+    case Has{+cs, st, thin, grow, ord}:
+      Has{cs, st, thin, grow, Od.then(Sa.Funs(cs), f, g, ord, o)}
 
 # no more than n pieces
 def Low(d: Rl.Relocation, +n: Nat) -> Data:
@@ -147,8 +148,11 @@ def low.end(+b: Cd.Body, +names: R.Names(), +cl: Rl.Callers(), +t: Rl.Table(), +
     (%So.write.held(count, R.Size(b), Ps(b), b, names, cl, t, m, js1) : Low(_, n); h)
   x
 
+def hole.least(+as: R.Cells(), +j: Nat, +w: Nat, +p: Nat, +bs: R.Cells(), +n: Nat, +row: R.Row(Ce.Mid(as, Tc.Hollow(j, w, p), bs), 0n, n)) -> {Nat.is_le(1n, p) == True{} : Bool}:
+  R.row.least(Tc.Hollow(j, w, p), bs, j, n, So.right(as, Tc.Hollow(j, w, p), bs, n, row))
+
 def new.place(m: Maybe<&2, Rl.Cell>, +z: Bool, +b: Cd.Body, +ok: Ok(z, b), +names: R.Names(), +cl: Rl.Callers(), +cs: R.Cells(), +count: Nat, +js: Cl.Tr(), +small: P.Small(count), +row: R.Row(cs, 0n, count), +tr: Tc.Trace<names, cl, cs>, +wj: T.Wf(js), +pj: Ss.Path<js>, +reals: L.Reals(cs),
-  +xs: P.Fs(), +m0: R.Names(), +q: Maybe<&2, S.Name()>, +marks: Mk.Marked(R.Frags(cs), js, xs, m0, names, q), +wait: So.Waits(q, Sp.Key(b)), +new: Sp.Absent(names, Sp.Key(b)), +n: Nat, +sn: P.Small(n), +thin: Thin(z, cs), +f: Fs(), +ord: Od.Ord(Sa.Funs(cs), f),
+  +xs: P.Fs(), +m0: R.Names(), +q: Maybe<&2, S.Name()>, +marks: Mk.Marked(R.Frags(cs), js, xs, m0, names, q), +wait: So.Waits(q, Sp.Key(b)), +new: Sp.Absent(names, Sp.Key(b)), +n: Nat, +sn: P.Small(n), +thin: Thin(z, cs), +grow: Rp.Grown(xs, cs), +f: Fs(), +ord: Od.Ord(Sa.Funs(cs), f),
   +found: Cs.Found(m, cs, R.Size(b), Ps(b)), +low: Low(Placed(m, b, names, cl, Sp.Tab(cs), count, js), n)) -> Has<Placed(m, b, names, cl, Sp.Tab(cs), count, js), z, xs, m0, Con{b, f}>:
   match m found:
     case None{} _:
@@ -157,7 +161,7 @@ def new.place(m: Maybe<&2, Rl.Cell>, +z: Bool, +b: Cd.Body, +ok: Ok(z, b), +name
       Has{Ce.Mid(cs, Tc.Held(count, R.Size(b), Ps(b), b), Nil{}),
         Sp.st.end(cs, R.Size(b), Ps(b), b, names, cl, count, js, So.small.of(Nat.add(count, Ps(b)), n, sn, low.end(b, names, cl, Sp.Tab(cs), count, js, n, low)), row, tr, wj, pj, reals, xs, m0, q, marks, wait, new,
           fits.of(b, R.Size(b), Ps(b), sized, K.le.refl(R.Size(b)), K.le.refl(Ps(b)))),
-        thin.end(z, cs, count, b, thin, slim), Fr.ord.end(cs, count, R.Size(b), Ps(b), b, f, ord)}
+        thin.end(z, cs, count, b, thin, slim), Rp.grown.end(xs, cs, Tc.Held(count, R.Size(b), Ps(b), b), grow), Fr.ord.end(cs, count, R.Size(b), Ps(b), b, f, ord)}
     case Some{Rl.Cell{+j, +w, +p, None{}}} Tuple{Ce.In{+as, +bs, +e}, Tuple{+room, +more}}:
       +sized = K.p2.fst(M.Sized([b]), Slim(z, b), ok)
       +c = Tc.Hollow(j, w, p)
@@ -166,7 +170,7 @@ def new.place(m: Maybe<&2, Rl.Cell>, +z: Bool, +b: Cd.Body, +ok: Ok(z, b), +name
       Has{Ce.Mid(as, Tc.Held(j, w, p, b), bs),
         Sp.st.fill(as, bs, j, w, p, b, names, cl, count, js, small, (%e : R.Row(_, 0n, count); row), (%e : Tc.Trace<names, cl, _>; tr), wj, pj, (%e : L.Reals(_); reals), xs, m0, q, (%e : Mk.Marked(R.Frags(_), js, xs, m0, names, q); marks), wait, new,
           fits.of(b, w, p, sized, hole.words(R.Size(b), w, room), more)),
-        thin.with(z, as, j, w, p, None{}, Some{b}, bs, (%e : Thin(z, _); thin)), Fr.ord.fill(as, bs, j, w, p, b, f, (%e : Od.Ord(Sa.Funs(_), f); ord))}
+        thin.with(z, as, j, w, p, None{}, Some{b}, bs, (%e : Thin(z, _); thin)), Rp.grown.with(xs, as, j, w, p, None{}, Some{b}, bs, hole.least(as, j, w, p, bs, count, (%e : R.Row(_, 0n, count); row)), more, (%e : Rp.Grown(xs, _); grow)), Fr.ord.fill(as, bs, j, w, p, b, f, (%e : Od.Ord(Sa.Funs(_), f); ord))}
     case Some{Rl.Cell{+j, +w, +p, Some{+o}}} Tuple{_, bad}:
       K.ff(Has<Placed(Some{Rl.Cell{j, w, p, Some{o}}}, b, names, cl, Sp.Tab(cs), count, js), z, xs, m0, Con{b, f}>, bad)
 
@@ -179,7 +183,7 @@ def NoName(d: Rl.Relocation, +k: S.Name()) -> Data:
       Sp.Absent(names, k)
 
 # FACT: a new function comes to those that are there. q: the name whose callers still wait
-def new.st(+z: Bool, +b: Cd.Body, +ok: Ok(z, b), -d: Rl.Relocation, +cs: R.Cells(), +xs: P.Fs(), +m0: R.Names(), +q: Maybe<&2, S.Name()>, st: So.St<d, cs, xs, m0, q>, +wait: So.Waits(q, Sp.Key(b)), +thin: Thin(z, cs), +f: Fs(), +ord: Od.Ord(Sa.Funs(cs), f),
+def new.st(+z: Bool, +b: Cd.Body, +ok: Ok(z, b), -d: Rl.Relocation, +cs: R.Cells(), +xs: P.Fs(), +m0: R.Names(), +q: Maybe<&2, S.Name()>, st: So.St<d, cs, xs, m0, q>, +wait: So.Waits(q, Sp.Key(b)), +thin: Thin(z, cs), +grow: Rp.Grown(xs, cs), +f: Fs(), +ord: Od.Ord(Sa.Funs(cs), f),
   +n: Nat, +sn: P.Small(n), new: NoName(d, Sp.Key(b)), low: Low(Rl.Relocation.new(b, Ps(b), d), n)) -> Has<Rl.Relocation.new(b, Ps(b), d), z, xs, m0, Con{b, f}>:
   match st:
     case So.St{+names, +cl, +count, +js, +small, +at, +row, +tr, +wj, +pj, +reals, +marks}:
@@ -189,6 +193,6 @@ def new.st(+z: Bool, +b: Cd.Body, +ok: Ok(z, b), -d: Rl.Relocation, +cs: R.Cells
       +m = Room(Sp.Tab(cs), R.Size(b), Ps(b))
       %at : Has<Rl.Relocation.new(b, Ps(b), _), z, xs, m0, Con{b, f}>
       %Equal.sym(Rl.Relocation, Rl.Relocation.new(b, Ps(b), d0), Placed(m, b, names, cl, Sp.Tab(cs), count, js), ei) : Has<_, z, xs, m0, Con{b, f}>
-      new.place(m, z, b, ok, names, cl, cs, count, js, small, row, tr, wj, pj, reals, xs, m0, q, marks, wait, no, n, sn, thin, f, ord,
+      new.place(m, z, b, ok, names, cl, cs, count, js, small, row, tr, wj, pj, reals, xs, m0, q, marks, wait, no, n, sn, thin, grow, f, ord,
         room.found(Rl.Size.room(Rl.Table.size(Sp.Tab(cs)), R.Size(b)), cs, R.Size(b), Ps(b), {==}),
         (%ei : Low(_, n); (%Equal.sym(Rl.Relocation, d0, d, at) : Low(Rl.Relocation.new(b, Ps(b), _), n); low)))

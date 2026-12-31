@@ -134,9 +134,9 @@ def news.st(bs: Fs(), +d: Dn(), +z: Bool, +xs: P.Fs(), +m0: R.Names(), +f: Fs(),
   match bs h go:
     case Nil{} g _:
       g
-    case Con{+b, +rest} Fu.Has{+cs, st, +thin, +ord} Tuple{no, Tuple{low, more}}:
+    case Con{+b, +rest} Fu.Has{+cs, st, +thin, +grow, +ord} Tuple{no, Tuple{low, more}}:
       Fu.has.order(Rl.Relocation.news(rest, Ru.New(b, d)), z, xs, m0, Od.Cat(rest, Con{b, f}), Con{b, Od.Cat(rest, f)},
-        news.st(rest, Ru.New(b, d), z, xs, m0, Con{b, f}, n, sn, K.p2.snd(Fu.Ok(z, b), Oks(z, rest), ok), Fu.new.st(z, b, K.p2.fst(Fu.Ok(z, b), Oks(z, rest), ok), d, cs, xs, m0, None{}, st, Unit{}, thin, f, ord, n, sn, no, low), more),
+        news.st(rest, Ru.New(b, d), z, xs, m0, Con{b, f}, n, sn, K.p2.snd(Fu.Ok(z, b), Oks(z, rest), ok), Fu.new.st(z, b, K.p2.fst(Fu.Ok(z, b), Oks(z, rest), ok), d, cs, xs, m0, None{}, st, Unit{}, thin, grow, f, ord, n, sn, no, low), more),
         Od.sym(Con{b, Od.Cat(rest, f)}, Od.Cat(rest, Con{b, f}), Od.move(rest, b, f)))
 
 def drop.st(ys: Fs(), +d: Dn(), +z: Bool, +xs: P.Fs(), +m0: R.Names(), +f: Fs(), h: Fu.Has<d, z, xs, m0, Od.Cat(ys, f)>) -> Fu.Has<Rl.Relocation.drop(ys, d), z, xs, m0, f>:
