@@ -18,6 +18,8 @@ import ./join_spec.bend as Js
 import ./join_env.bend as E
 import ./join_sym.bend as Y
 import ./join_got.bend as G
+import ./sim_spec.bend as Ss
+import ./join_tail.bend as Ta
 import ./join_run.bend as Rn
 import ./join_last.bend as La
 import ./join_base.bend as Ba
@@ -49,13 +51,13 @@ def like.wrong(n: Nat, +p: Fs.Prog, +u: Fl.State, +u2: Fl.State, +s: {Fl.State.s
       (1n+m, (%s : {Fl.State.run(m, Js.Raw(p), _) == Fl.Step.wrong{} : Fl.Step}; h))
 
 # two old states that go the same way
-def like(~limits: Cfg.Limits, +p: Fs.Prog, +u: Fl.State, +u2: Fl.State, +t: Fl.Step, +s: {Fl.State.step(Js.Raw(p), u) == Fl.State.step(Js.Raw(p), u2) : Fl.Step}, +w: {Fs.State.words(u) == Fs.State.words(u2) : Nat}, k: Rn.Seg(~limits, p, Fl.Step.next{u}, t)) -> Rn.Seg(~limits, p, Fl.Step.next{u2}, t):
+def like(~limits: Cfg.Limits, +p: Fs.Prog, +u: Fl.State, +u2: Fl.State, +t: Fl.Step, +s: {Fl.State.step(Js.Raw(p), u) == Fl.State.step(Js.Raw(p), u2) : Fl.Step}, +w: {Fs.State.words(u) == Fs.State.words(u2) : Nat}, +ta: {Ss.Tail.call(u) == Ss.Tail.call(u2) : Ta.MC()}, k: Rn.Seg(~limits, p, Fl.Step.next{u}, t)) -> Rn.Seg(~limits, p, Fl.Step.next{u2}, t):
   match k:
     case Inl{Tuple{+m, h}}:
       Inl{like.wrong(m, p, u, u2, s, h)}
-    case Inr{Tuple{+i, Tuple{+j, Tuple{r, l}}}}:
+    case Inr{Tuple{+i, Tuple{+j, Tuple{r, Tuple{l, Tuple{q, e}}}}}}:
       Inr{(i, (j, ((%s : Rn.R(~limits, p, Fl.State.run(i, Js.Raw(p), _), Fl.State.run(1n+j, Js.Mid(~limits, p), t)); r),
-        (%s : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(~limits, p), t), Nat.max(Fs.State.words(u2), Fs.Run.words(i, Js.Raw(p), _)))); %w : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(~limits, p), t), Nat.max(_, Fs.Run.words(i, Js.Raw(p), Fl.State.step(Js.Raw(p), u))))); l))))}
+        ((%s : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(~limits, p), t), Nat.max(Fs.State.words(u2), Fs.Run.words(i, Js.Raw(p), _)))); %w : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(~limits, p), t), Nat.max(_, Fs.Run.words(i, Js.Raw(p), Fl.State.step(Js.Raw(p), u))))); l), (q, Ta.tail.like(i, Js.Raw(p), u, u2, s, ta, Ta.Step.tail(Fl.State.run(j, Js.Mid(~limits, p), t)), e))))))}
 
 # the old side runs first
 def runs(~limits: Cfg.Limits, k: Nat, +p: Fs.Prog, s: Fl.Step, +t: Fl.Step, h: Rn.Seg(~limits, p, Fl.State.run(k, Js.Raw(p), s), t)) -> Rn.Seg(~limits, p, s, t):
@@ -115,7 +117,7 @@ def after(~limits: Cfg.Limits, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(),
     case Inr{Tuple{+k, Tuple{+e2, Tuple{+a, Tuple{+r, +q}}}}}:
       +t = Ba.At(Sl.Code.join(~limits, z, Fl.Code.ret{Sl.Loc(0n)}, m2, [Sl.Sym.pair(a1, a2)], k2, ws, h, all), g2, G)
       runs(~limits, k, p, s, t, (%Equal.sym(Fl.Step, Fl.State.run(k, Js.Raw(p), s), Fl.Step.next{Fl.State{Fl.Code.ret{a}, e2, F}}, r) : Rn.Seg(~limits, p, _, t);
-        like(~limits, p, St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F), St(Fl.Code.ret{a}, e2, F), t, ret.step(Js.Raw(p), a, e2, y, x, F, q), ret.words(a, e2, y, x, F, q), ih(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, j))))
+        like(~limits, p, St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F), St(Fl.Code.ret{a}, e2, F), t, ret.step(Js.Raw(p), a, e2, y, x, F, q), ret.words(a, e2, y, x, F, q), Ta.tail.ret(One(y, x), e2, F, Sl.Loc(0n), a, W.Both(y, x), {==}, q), ih(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, j))))
 
 # The arguments
 # -------------
