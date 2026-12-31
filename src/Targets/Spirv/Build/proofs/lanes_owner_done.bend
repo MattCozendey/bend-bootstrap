@@ -117,10 +117,28 @@ def work.given(+ws0: List<&2, U32>, +ds: Mm.Buffers, +two: Nat, +b: Bool, +ep: U
     case (+ws, (+cs, (+o, (+run, +al)))):
       (As.Gives(xs, 0n), (ws, (cs, ((Inr{{==}}, hf), (o, Og.keep(ks, ws0, ds, two, b, ep, xs, f, w, ws, cs, al, run, h, n))))))
 
+# the first part of Work.start sets T2 too
+def fewer(ks: L.Sets(), n: L.Sets.not(ks, X.First.vars())) -> L.Sets.not(ks, [G.T2()]):
+  match ks n:
+    case Nil{} _:
+      Unit{}
+    case Con{L.Known{+i, +x}, +rest} Tuple{n0, n1}:
+      (L.among([G.T2()], X.First.vars(), i, {==}, n0), fewer(rest, n1))
+
+def place.room(+ws: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +b: Bool, +ep: U32, +f: Nat, p: Og.Place(ws, bs, two, b, ep, f)) -> L.Room(ws):
+  match p:
+    case ((r, _), _):
+      r
+
+def work.quiet(+ws0: List<&2, U32>, +ds: Mm.Buffers, +two: Nat, +b: Bool, +f: Nat, +xs: List<&2, U32>, +w: U32, +ks: L.Sets(), +hf: Li.Le(f, 8n), +r: L.Room(ws0), +h: L.Has.all(ks, ws0), +n: L.Sets.not(ks, X.First.vars()), q: Og.Told(ws0, ds, two, f, w)) -> Work(ws0, ds, two, b, f, xs, ks):
+  match q:
+    case (+ws, (+k, +g)):
+      (0n, (ws, (ds, ((Inl{{==}}, Li.lin([f], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{8n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{31n}, {==}, (hf, {==}))), (g, Og.kept.all(ks, ws0, w, ws, r, h, fewer(ks, n), k))))))
+
 def work(+ws0: List<&2, U32>, +ds: Mm.Buffers, +two: Nat, +b: Bool, +ep: U32, +f: Nat, +xs: List<&2, U32>, +w: U32, +ks: L.Sets(), +v: Mm.Buffers, +sm: Sw.Small(two), +vw: Sw.View.of(ds, 0n, two, v), +hf: Li.Le(f, 8n), +p: Og.Place(ws0, ds, two, b, ep, f), +h: L.Has.all(ks, ws0), +n: L.Sets.not(ks, X.First.vars()), q: Og.Board(ws0, ds, two, b, ep, xs, f, w)) -> Work(ws0, ds, two, b, f, xs, ks):
   match q:
     case Inl{q}:
-      (0n, (ws0, (ds, ((Inl{{==}}, Li.lin([f], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{8n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{31n}, {==}, (hf, {==}))), (Og.quiet(ws0, ds, two, b, ep, f, w, p, q), h)))))
+      work.quiet(ws0, ds, two, b, f, xs, w, ks, hf, place.room(ws0, ds, two, b, ep, f, p), h, n, Og.quiet(ws0, ds, two, b, ep, f, w, p, q))
     case Inr{+r}:
       work.given(ws0, ds, two, b, ep, f, xs, w, ks, Og.few(xs, f, hf, Og.four(ws0, ds, two, b, ep, xs, f, w, r)), h, n, Og.given(ws0, ds, two, b, ep, xs, f, w, v, sm, vw, hf, p, r))
 
