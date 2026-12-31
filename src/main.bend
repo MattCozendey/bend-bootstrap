@@ -199,8 +199,12 @@ import ./Targets/shared/roles/proofs/work_start.bend as RolesWorkStart
 import ./Targets/shared/roles/proofs/work_on.bend as RolesWorkOn
 import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
 import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
-import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
 import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
+import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
+import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
+import ./Targets/shared/roles/proofs/done_law.bend as RolesDoneLaw
+import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
+import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
@@ -235,6 +239,7 @@ import ./Targets/shared/roles/proofs/cut_entry.bend as RolesCutEntry
 import ./Targets/shared/roles/proofs/hook_free.bend as RolesHookFree
 import ./Targets/shared/roles/proofs/hook_found.bend as RolesHookFound
 import ./Targets/shared/roles/proofs/never_end.bend as RolesNeverEnd
+import ./Targets/shared/roles/proofs/offer_gives.bend as RolesOfferGives
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

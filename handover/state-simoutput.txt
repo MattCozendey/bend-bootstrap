@@ -29,16 +29,9 @@ STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of han
     hook_source.bend   the_answer_follows: a value comes to a frame with an offer, whose answer is y. The frame gets stuck and its cut too, or both go on from the frame that it pushed.
       right.of: from Run.at and Fs.Safe, the run is never wrong from there on.
     stick_same.bend, cut_stuck.bend   Step.sticks: with all values, and for the cut.
-    helper_ends.bend, helper_answer.bend   answer: a helper that gives v to its hook for an offer of the run itself: the call of this offer gives v in the source program. It asks for Ck.Apart(q).
-    answer_law.bend    Answer.law of steps.bend, in its own text.
-  WORK.BLOCK.LAW AND STUCK.LAW of steps.bend, the present task
-    job_next.bend      the side of Flow: Jobs.at at the next call (goes, same), and Works.wrong of a wrong run.
-    frames_over.bend   Call.over of the next call (next, same). It asks for Ready(bs): the hook is there, and Blocks.free(bs): no code pushes a frame of the hook.
-      OPEN: Blocks.free for the program of a book, and through Select's join and the cuts. Fs.Prog.is_ok does not say it.
-    WAITS for any/ with Since (the author of state.bend): the heap at the next call. Do not edit any/ and role_round.bend until it is there.
   FOR THE REVIEW SWEEP, proven code that changed: Select/proofs join_run, join_turn, join_last, join_ins, join_next, join_block, join_spec1, join_after, sim_round, sim_rkit, sim_rstart, sim_rapply,
     sim_rapply2, sim_rcall, sim_reval, sim_rsplit, run_goes, run_says; Recode/proofs run, turn, last, ins, near, write.
-  JUDGED: the whole book at 82eb2100, 115,308 of 115,308 defs. Later commits: small books, see their messages.
+  JUDGED: the whole book at cc7089c, 112,314 of 112,314 defs. Later commits: see their messages.
 
 THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.
 The relation of states is Bend text: src/Targets/shared/roles/proofs/state.bend (Main.runs, Work.runs, Main.rests, Work.rests, Main.state, Work.state; Cell, Cell.drive, Cell.read).
@@ -151,18 +144,3 @@ STATE-SIM  proofs S3, S4, S5 of the roles (P3, P4, P5). Branch wip/sim, worktree
 
 6. WBOOK (trial program) .cache/merge/out/wbook.bend of wt/sim; it runs here at 8ddea589. The input is ONE byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None (Prog.main) or a link error.
  Build: UNCHECKED=1 REACH=1 bun tools/compile.ts scratch/wbook.bend made/wbook.book, then runModule("bin/seed.wasm", book, wasm). The books of work and keep are made by the same tools/compile.ts. No page limit is set. The cause of "no_result" elsewhere is not known to me.
-
-WORK.BLOCK.LAW (2026-12-31, in work)
-  free_flow.bend run: from Run.good alone, the blocks of a helper push no hook and have it (Ready of frames_over.bend), for both targets.
-  run_keeps.bend: what a helper keeps from the heap h0 to h, from After. After asks that Reg.hp does not go down: Ss.Here.after does not say it.
-  work_round.bend: Work.runs at c -> Work.goes at the next call d (further), or Work.runs at d with the same i (passed); later: more steps.
-  work_block_room.bend asks: no room at the call c -> c again with the room, or an end of Work.next (law of work_room.bend, merged from wip/workroom).
-  work_enter.bend enter: a call runs the code c0 of its function (Sl.Fun.of) with the room, at once or after a collection, or an end of Work.next.
-  work_turn.bend turn: from Turn (Round of any/sim_round.bend with After) to an end of Work.next, or the same place at a call of a lower rank (Passed).
-  work_role.bend, from Work.is_of alone, for both targets: known (Role.asks, layout, Ready), enters (a call of a block f that is not the hook is wrong
-  in Flow, or traps, or f is in the helper with a code that Select's proofs know). It uses role_found.bend and block_entry.bend.
-  work_found.bend: Rt.eval, Rt.apply and Rt.call in the helper. work_place.bend: Rk.Covers from Role.asks. work_few.bend (workroom): at most 40 words.
-  NEXT: Turn from the bodies of any/ (sim_block plain.body and fast.body; sim_rsplit, sim_rapply2 and sim_rcall body), which needs Since with hp.
-  Then the chain: enter, turn, and again while the rank goes down (at most 3 calls), with Work.next lifted by later of work_round.bend.
-  OPEN: 42 + m0 <= Ask.most for a block of almost 2^30 words (known to the supervisor); Fun.find of the hook (built).
-  A call can pass to the hook without a step of Flow. Near is not less then: use replied of work_any.bend there (Reply.law), it starts at the same Near.
