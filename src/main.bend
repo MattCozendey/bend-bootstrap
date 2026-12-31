@@ -72,6 +72,8 @@ import ./Targets/Spirv/Link/proofs/turn_real.bend as ScanTurnRealProof
 import ./Targets/Spirv/Link/proofs/turn_row.bend as ScanRowProof
 import ./Targets/Spirv/Link/proofs/turn_heap.bend as ScanRowHeapProof
 import ./Targets/Spirv/Link/proofs/turn_next.bend as ScanNextProof
+import ./Targets/Spirv/Machine/proofs/marked_slide.bend as SlideNextProof
+import ./Targets/Spirv/Link/proofs/marked_real.bend as SlideNextRealProof
 import ./Targets/Spirv/Build/proofs/back.bend as BackProof
 import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
 import ./Targets/Spirv/Link/proofs/homes.bend as LinkHomesProof
