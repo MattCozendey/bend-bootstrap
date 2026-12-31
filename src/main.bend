@@ -470,6 +470,8 @@ import ./Targets/Spirv/Machine/proofs/pass_slice.bend as LanePassSlice
 import ./Targets/Spirv/Build/proofs/lanes_learns.bend as SpirvLanesLearns
 import ./Targets/Spirv/Build/proofs/lanes_learns_pass.bend as SpirvLanesLearnsPass
 import ./Targets/Spirv/Build/proofs/lanes_learn_deed.bend as SpirvLanesLearnDeed
+import ./Targets/Spirv/Build/proofs/lanes_place_slice.bend as SpirvLanesPlaceSlice
+import ./Targets/Spirv/Build/proofs/lanes_back_place.bend as SpirvLanesBackPlace
 import ./Targets/Spirv/Build/proofs/lanes_kinds.bend as SpirvLanesKinds
 import ./Targets/Spirv/Build/proofs/lanes_kept.bend as SpirvLanesKept
 import ./Targets/Spirv/Build/proofs/lanes_sees.bend as SpirvLanesSees
