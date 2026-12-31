@@ -18,6 +18,7 @@ import ./conv_parts.bend as Cp
 import ./conv_kinds.bend as Ck
 import ./conv_sucs.bend as Cs
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Two terms by their heads
 # ========================
@@ -105,15 +106,15 @@ def blank_is(k: Nat, -s: S.St, -m1: U32, -a1: U32, -b1: U32, -c1: U32, -m2: U32,
     case 16n:
       {==}
     case 17n:
-      K.ff({Cv.Ask.parts(17n, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
+      K.ff({Cv.Ask.parts(Nu.n17(), S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
     case 18n:
-      K.ff({Cv.Ask.parts(18n, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
+      K.ff({Cv.Ask.parts(Nu.n18(), S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
     case 19n:
-      K.ff({Cv.Ask.parts(19n, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
+      K.ff({Cv.Ask.parts(Nu.n19(), S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
     case 20n:
       {==}
     case 21n:
-      K.ff({Cv.Ask.parts(21n, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
+      K.ff({Cv.Ask.parts(Nu.n21(), S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
     case 22n+_:
       {==}
 
@@ -162,17 +163,17 @@ def rows(
     case 15n:
       blank(c, w, m, ok, l, a, b, Q, 15n, {==}, seen(m, a), seen(m, b))
     case 16n:
-      blank(c, w, m, ok, l, a, b, Q, 16n, {==}, seen(m, a), seen(m, b))
+      blank(c, w, m, ok, l, a, b, Q, Nu.n16(), {==}, seen(m, a), seen(m, b))
     case 17n:
-      Ck.k_all(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), 17n, ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), 17n, eb))
+      Ck.k_all(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), Nu.n17(), ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), Nu.n17(), eb))
     case 18n:
-      Ck.k_sig(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), 18n, ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), 18n, eb))
+      Ck.k_sig(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), Nu.n18(), ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), Nu.n18(), eb))
     case 19n:
-      Ck.k_typ(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), 19n, ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), 19n, eb))
+      Ck.k_typ(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), Nu.n19(), ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), Nu.n19(), eb))
     case 20n:
-      blank(c, w, m, ok, l, a, b, Q, 20n, {==}, seen(m, a), seen(m, b))
+      blank(c, w, m, ok, l, a, b, Q, Nu.n20(), {==}, seen(m, a), seen(m, b))
     case 21n:
-      Ck.k_eql(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), 21n, ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), 21n, eb))
+      Ck.k_eql(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), Nu.n21(), ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), Nu.n21(), eb))
     case 22n++p:
       blank(c, w, m, ok, l, a, b, Q, 22n+p, {==}, seen(m, a), seen(m, b))
 

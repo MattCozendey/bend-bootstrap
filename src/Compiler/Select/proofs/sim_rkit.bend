@@ -18,6 +18,7 @@ import ./sim_round.bend as Rd
 import ./sim_words.bend as Wo
 import ./sim_rstart.bend as Rs
 import ./sim_makes.bend as Mk
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Ends
 # ----
@@ -32,7 +33,7 @@ def few.steps(+x: Ss.Fix, +n: Nat, e: {n == 0n : Nat}) -> Gc.Lt(n, Sn.Code.steps
 
 # c goes over into the call d
 def pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, rank: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
-  words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), Nat.add(17n, Rd.Call.words(c))), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
+  words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), Nat.add(Nu.n17(), Rd.Call.words(c))), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   match mk:
     case Inl{Tuple{+n0, more}}:
       Inr{Inr{Inl{(more, few.steps(x, n, n0))}}}

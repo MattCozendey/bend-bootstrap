@@ -6,6 +6,7 @@ import ../../Shared/ctrl.bend as Ct
 import ../../Shared/shared.bend as Sd
 import ./impl.bend as Nm
 import ../../Shared/proofs/kit.bend as K
+import ../../Shared/proofs/nums.bend as Nu
 
 # Words
 # -----
@@ -67,7 +68,7 @@ def word.refl(n: Nat, a: Word(n)) -> {Word.cmp(n, a, a) == EQ{} : Cmp}:
 def u32.refl(h: U32) -> {U32.is_eq(h, h) == True{} : Bool}:
   match h:
     case U32{+w}:
-      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(32n, w, w), EQ{}, word.refl(32n, w))
+      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(Nu.n32(), w, w), EQ{}, word.refl(Nu.n32(), w))
 
 # Names
 # -----

@@ -14,6 +14,7 @@ import ../../Shader/proofs/shader.bend as S
 import ../impl.bend as Ma
 import ./ks.bend as Ks
 import ./checks.bend as Ck
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # What a lane of the machine has when its variables are made, by computation
 # ==========================================================================
@@ -23,7 +24,7 @@ def Var0() -> U32:
 
 # the pointers to the variables
 def Vals() -> F.Vals():
-  S.Made.vals(28n, Var0(), Ck.First(), Tr.Tree.none{})
+  S.Made.vals(Nu.n28(), Var0(), Ck.First(), Tr.Tree.none{})
 
 # the number of the lane, as the shader reads it
 def Number(lane: U32, more: List<&2, Sx.Val>) -> Sx.Val:
@@ -33,10 +34,10 @@ def Input(+lane: U32, more: List<&2, Sx.Val>) -> F.Vals():
   Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, Number(lane, more))
 
 def Made(+lane: U32, more: List<&2, Sx.Val>) -> F.Vals():
-  S.Made.vt(28n, Ck.First(), Input(lane, more))
+  S.Made.vt(Nu.n28(), Ck.First(), Input(lane, more))
 
 def Clear(+lane: U32, more: List<&2, Sx.Val>) -> F.Vals():
-  S.Cleared(S.Made.ss(28n, Ck.First()), Made(lane, more))
+  S.Cleared(S.Made.ss(Nu.n28(), Ck.First()), Made(lane, more))
 
 def Ids.after(xs: List<&2, U32>, id: U32) -> U32:
   match xs:
@@ -46,7 +47,7 @@ def Ids.after(xs: List<&2, U32>, id: U32) -> U32:
       Ids.after(rest, U32.inc(id))
 
 def Vals0() -> F.Vals():
-  S.Made.vals(28n, 92, Ck.First(), Tr.Tree.none{})
+  S.Made.vals(Nu.n28(), 92, Ck.First(), Tr.Tree.none{})
 
 def vals.is() -> {Vals() == Vals0() : F.Vals()}:
   {==}
@@ -63,7 +64,7 @@ def Ss.c() -> List<&2, U32>:
 def Ss.d() -> List<&2, U32>:
   S.Made.ss(7n, 1073741845)
 
-def ss.parts.eq() -> {S.Made.ss(28n, Ck.First()) == List.append(&2, U32, Ss.a(), List.append(&2, U32, Ss.b(), List.append(&2, U32, Ss.c(), Ss.d()))) : List<&2, U32>}:
+def ss.parts.eq() -> {S.Made.ss(Nu.n28(), Ck.First()) == List.append(&2, U32, Ss.a(), List.append(&2, U32, Ss.b(), List.append(&2, U32, Ss.c(), Ss.d()))) : List<&2, U32>}:
   {==}
 
 def has.in(+f: F.Fix, +vals: F.Vals(), +x: U32, +v: Sx.Val, h: {Tr.Tree.get(Sx.Val, vals, x) == Some{v} : Maybe<&2, Sx.Val>}) -> F.Has(f, vals, x, v):
@@ -114,12 +115,12 @@ def vals.has.app(xs: List<&2, U32>, +ys: List<&2, U32>, +id: U32, +vals: F.Vals(
     case Con{_, rest} Tuple{a, b}:
       (a, vals.has.app(rest, ys, U32.inc(id), vals, b, hy))
 
-def vals.has.all() -> Vals.has(S.Made.ss(28n, Ck.First()), 92, Vals0()):
+def vals.has.all() -> Vals.has(S.Made.ss(Nu.n28(), Ck.First()), 92, Vals0()):
   parts4(U32, ss => id => Vals.has(ss, id, Vals0()), xs => id => Ids.after(xs, id),
     +xs => +ys => +id => hx => hy => vals.has.app(xs, ys, id, Vals0(), hx, hy),
     +xs => +ys => +id => hx => hy => vals.has.app(xs, ys, id, Vals0(), hx, hy),
     +xs => +ys => +id => hx => hy => vals.has.app(xs, ys, id, Vals0(), hx, hy),
-    S.Made.ss(28n, Ck.First()), Ss.a(), Ss.b(), Ss.c(), Ss.d(), 92, 99, 106, 113, ss.parts.eq(), {==}, {==}, {==},
+    S.Made.ss(Nu.n28(), Ck.First()), Ss.a(), Ss.b(), Ss.c(), Ss.d(), 92, 99, 106, 113, ss.parts.eq(), {==}, {==}, {==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))),
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))),
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))),
@@ -142,7 +143,7 @@ def vt.ready.app(xs: List<&2, U32>, +ys: List<&2, U32>, +vt: F.Vals(),
     case Con{+s, rest} Tuple{a, b}:
       (a, vt.ready.app(rest, ys, Tr.Tree.set(Sx.Val, vt, s, Sp.Lit(0)), b, hy))
 
-def vt.ready.all(+lane: U32, +more: List<&2, Sx.Val>) -> Vt.ready(S.Made.ss(28n, Ck.First()), Made(lane, more)):
+def vt.ready.all(+lane: U32, +more: List<&2, Sx.Val>) -> Vt.ready(S.Made.ss(Nu.n28(), Ck.First()), Made(lane, more)):
   +v0 = Made(lane, more)
   +v1 = S.Cleared(Ss.a(), v0)
   +v2 = S.Cleared(Ss.b(), v1)
@@ -151,7 +152,7 @@ def vt.ready.all(+lane: U32, +more: List<&2, Sx.Val>) -> Vt.ready(S.Made.ss(28n,
     +xs => +ys => +vt => hx => hy => vt.ready.app(xs, ys, vt, hx, hy),
     +xs => +ys => +vt => hx => hy => vt.ready.app(xs, ys, vt, hx, hy),
     +xs => +ys => +vt => hx => hy => vt.ready.app(xs, ys, vt, hx, hy),
-    S.Made.ss(28n, Ck.First()), Ss.a(), Ss.b(), Ss.c(), Ss.d(), v0, v1, v2, v3, ss.parts.eq(), {==}, {==}, {==},
+    S.Made.ss(Nu.n28(), Ck.First()), Ss.a(), Ss.b(), Ss.c(), Ss.d(), v0, v1, v2, v3, ss.parts.eq(), {==}, {==}, {==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))),
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))),
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))),
@@ -166,13 +167,13 @@ def ready.join(ss: List<&2, U32>, +id: U32, +f: F.Fix, +vals: F.Vals(), +vt: F.V
       (has.in(f, vals, id, Sp.Var(s, Tt.Ty.word()), a),
         (c, ready.join(rest, U32.inc(id), f, vals, Tr.Tree.set(Sx.Val, vt, s, Sp.Lit(0)), b, d)))
 
-def ready(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> S.Ready(S.Made.ss(28n, Ck.First()), Var0(), Ck.Fix(a, lane, more, t), Vals(), Made(lane, more)):
+def ready(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> S.Ready(S.Made.ss(Nu.n28(), Ck.First()), Var0(), Ck.Fix(a, lane, more, t), Vals(), Made(lane, more)):
   +ev0 : {Var0() == 92 : U32} = {==}
-  %Equal.sym(U32, Var0(), 92, ev0) : S.Ready(S.Made.ss(28n, Ck.First()), _, Ck.Fix(a, lane, more, t), Vals(), Made(lane, more))
-  %Equal.sym(F.Vals(), Vals(), Vals0(), vals.is()) : S.Ready(S.Made.ss(28n, Ck.First()), 92, Ck.Fix(a, lane, more, t), _, Made(lane, more))
-  ready.join(S.Made.ss(28n, Ck.First()), 92, Ck.Fix(a, lane, more, t), Vals0(), Made(lane, more), vals.has.all(), vt.ready.all(lane, more))
+  %Equal.sym(U32, Var0(), 92, ev0) : S.Ready(S.Made.ss(Nu.n28(), Ck.First()), _, Ck.Fix(a, lane, more, t), Vals(), Made(lane, more))
+  %Equal.sym(F.Vals(), Vals(), Vals0(), vals.is()) : S.Ready(S.Made.ss(Nu.n28(), Ck.First()), 92, Ck.Fix(a, lane, more, t), _, Made(lane, more))
+  ready.join(S.Made.ss(Nu.n28(), Ck.First()), 92, Ck.Fix(a, lane, more, t), Vals0(), Made(lane, more), vals.has.all(), vt.ready.all(lane, more))
 
-def slots(+lane: U32, +more: List<&2, Sx.Val>) -> E.Slots(S.Made.ss(28n, Ck.First()), S.Zeros(28n), Clear(lane, more)):
+def slots(+lane: U32, +more: List<&2, Sx.Val>) -> E.Slots(S.Made.ss(Nu.n28(), Ck.First()), S.Zeros(Nu.n28()), Clear(lane, more)):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))
 
 def number(+lane: U32, +more: List<&2, Sx.Val>) -> {Tr.Tree.get(Sx.Val, Clear(lane, more), 12) == Some{Number(lane, more)} : Maybe<&2, Sx.Val>}:
@@ -276,7 +277,7 @@ def base.is(-u: Unit) -> {Ln.Code.base(Ck.Code()) == Base.zero() : F.Vals()}:
       Equal.cong(List<&2, U32>, F.Vals(), ks => Base.of(ks), Tt.Shader.ks(Ma.Machine.shader()), Ks.KS(), Ks.shader.ks())))
 
 def fix.open(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) ->
-  {Ck.Fix(a, lane, more, t) == F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t} : F.Fix}:
+  {Ck.Fix(a, lane, more, t) == F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t} : F.Fix}:
   {==}
 
 def fix.c.of(+c: Ln.Code, +a: U32, +ids: Sh.Ids, +n0: U32, +ss: List<&2, U32>, +nx: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) ->
@@ -292,22 +293,22 @@ def fix.ids.of(+c: Ln.Code, +a: U32, +ids: Sh.Ids, +n0: U32, +ss: List<&2, U32>,
   {==}
 
 def fix.c(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {F.Fix.c(Ck.Fix(a, lane, more, t)) == Ck.Code() : Ln.Code}:
-  Equal.trans(Ln.Code, F.Fix.c(Ck.Fix(a, lane, more, t)), F.Fix.c(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}), Ck.Code(),
-    Equal.cong(F.Fix, Ln.Code, f => F.Fix.c(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, fix.open(a, lane, more, t)),
-    fix.c.of(Ck.Code(), a, Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t))
+  Equal.trans(Ln.Code, F.Fix.c(Ck.Fix(a, lane, more, t)), F.Fix.c(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}), Ck.Code(),
+    Equal.cong(F.Fix, Ln.Code, f => F.Fix.c(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, fix.open(a, lane, more, t)),
+    fix.c.of(Ck.Code(), a, Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t))
 
 def fix.n0(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {F.Fix.n0(Ck.Fix(a, lane, more, t)) == 120 : U32}:
   Equal.trans(U32, F.Fix.n0(Ck.Fix(a, lane, more, t)), Ck.Label(), 120,
-    Equal.trans(U32, F.Fix.n0(Ck.Fix(a, lane, more, t)), F.Fix.n0(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}), Ck.Label(),
-      Equal.cong(F.Fix, U32, f => F.Fix.n0(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, fix.open(a, lane, more, t)),
-      fix.n0.of(Ck.Code(), a, Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t)),
+    Equal.trans(U32, F.Fix.n0(Ck.Fix(a, lane, more, t)), F.Fix.n0(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}), Ck.Label(),
+      Equal.cong(F.Fix, U32, f => F.Fix.n0(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, fix.open(a, lane, more, t)),
+      fix.n0.of(Ck.Code(), a, Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t)),
     Ck.label.is())
 
 def fix.ids(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {F.Fix.ids(Ck.Fix(a, lane, more, t)) == Ks.Ids0() : Sh.Ids}:
   Equal.trans(Sh.Ids, F.Fix.ids(Ck.Fix(a, lane, more, t)), Ck.Ids(), Ks.Ids0(),
-    Equal.trans(Sh.Ids, F.Fix.ids(Ck.Fix(a, lane, more, t)), F.Fix.ids(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}), Ck.Ids(),
-      Equal.cong(F.Fix, Sh.Ids, f => F.Fix.ids(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t}, fix.open(a, lane, more, t)),
-      fix.ids.of(Ck.Code(), a, Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), lane, more, t)),
+    Equal.trans(Sh.Ids, F.Fix.ids(Ck.Fix(a, lane, more, t)), F.Fix.ids(F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}), Ck.Ids(),
+      Equal.cong(F.Fix, Sh.Ids, f => F.Fix.ids(f), Ck.Fix(a, lane, more, t), F.Fix{Ck.Code(), a, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t}, fix.open(a, lane, more, t)),
+      fix.ids.of(Ck.Code(), a, Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), lane, more, t)),
     Ck.ids.is())
 
 def fix.base(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {Ln.Code.base(F.Fix.c(Ck.Fix(a, lane, more, t))) == Base.zero() : F.Vals()}:
@@ -358,12 +359,12 @@ def var.ids.app.p(+xs: List<&2, U32>, +ys: List<&2, U32>, st: K.P2(U32, U32), hx
     case (+j, +id) hx0 hy0:
       var.ids.app(xs, ys, j, id, hx0, hy0)
 
-def var.ids.all() -> Var.ids.ok(S.Made.ss(28n, Ck.First()), 0, 92):
+def var.ids.all() -> Var.ids.ok(S.Made.ss(Nu.n28(), Ck.First()), 0, 92):
   parts4(K.P2(U32, U32), ss => st => VarIdsP(ss, st), xs => st => VarIdsStep(xs, st),
     +xs => +ys => +st => hx => hy => var.ids.app.p(xs, ys, st, hx, hy),
     +xs => +ys => +st => hx => hy => var.ids.app.p(xs, ys, st, hx, hy),
     +xs => +ys => +st => hx => hy => var.ids.app.p(xs, ys, st, hx, hy),
-    S.Made.ss(28n, Ck.First()), Ss.a(), Ss.b(), Ss.c(), Ss.d(), (0, 92), (7, 99), (14, 106), (21, 113), ss.parts.eq(), {==}, {==}, {==},
+    S.Made.ss(Nu.n28(), Ck.First()), Ss.a(), Ss.b(), Ss.c(), Ss.d(), (0, 92), (7, 99), (14, 106), (21, 113), ss.parts.eq(), {==}, {==}, {==},
     (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))))),
     (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))))),
     (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))))),
@@ -386,8 +387,8 @@ def vars.join(ss: List<&2, U32>, +j: U32, +id: U32, +f: F.Fix, +vals: F.Vals(), 
           (%Equal.sym(U32, F.Fix.n0(f), 120, en) : {U32.is_lt(id, _) == True{} : Bool}; hlt))),
         vars.join(rest, U32.inc(j), U32.inc(id), f, vals, vals0, ei, en, ev, b, r))
 
-def vars(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> F.Vars(S.Made.ss(28n, Ck.First()), 0, Ck.Fix(a, lane, more, t), Vals()):
-  vars.join(S.Made.ss(28n, Ck.First()), 0, 92, Ck.Fix(a, lane, more, t), Vals(), Vals0(),
+def vars(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> F.Vars(S.Made.ss(Nu.n28(), Ck.First()), 0, Ck.Fix(a, lane, more, t), Vals()):
+  vars.join(S.Made.ss(Nu.n28(), Ck.First()), 0, 92, Ck.Fix(a, lane, more, t), Vals(), Vals0(),
     fix.ids(a, lane, more, t), fix.n0(a, lane, more, t), vals.is(), vals.has.all(), var.ids.all())
 
 def has.from.base(+f: F.Fix, +vals1: F.Vals(), +vals2: F.Vals(), +x: U32, +v: Sx.Val,

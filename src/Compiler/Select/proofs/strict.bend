@@ -32,6 +32,7 @@ import ./rt_fields.bend as Rf
 import ./rt_norm.bend as Rn
 import ./done_spec.bend as Ds
 import ./strict_fields.bend as Sf
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The code of Rt.strict
 # ---------------------
@@ -267,7 +268,7 @@ def self.holds(+h: Sf.Given, +z: Gc.Tree, +w: Nt.Wd, hw: Ss.Here.holds(heap(h), 
   %Equal.sym(Ss.Here, Self(h), heap(h), self.eq(h)) : Ss.Here.holds(_, z, w)
   hw
 
-def top.low(+x: Ss.Fix, fine: Ss.Fix.fine(x), h: Sf.Given, live0: Sf.Ok(x, h)) -> Gc.Le(24n, Sf.Here.top(h)):
+def top.low(+x: Ss.Fix, fine: Ss.Fix.fine(x), h: Sf.Given, live0: Sf.Ok(x, h)) -> Gc.Le(Nu.n24(), Sf.Here.top(h)):
   match x fine h live0:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, _, _} Tuple{lv, _}:
       Sf.hp.low(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m0, r, g, new, old, lv)))
@@ -317,7 +318,7 @@ def odd.says(+x: Ss.Fix, h: Sf.Given, +live0: Sf.Ok(x, h), +b: Nat, +n: Nat, +r:
 def steps.most(+x: Ss.Fix, -h: Sf.Given, -z: Fl.Val, +n: Nat, -r: Nt.Res, g: Says(h, z, 1n+Rf.Bound(x, 15n), n, r)) -> Says(h, z, Ss.Helper.steps(x), n, r):
   match g:
     case Inl{(m, lt)}:
-      Inl{(m, K.lt.le.lt(n, 1n+Rf.Bound(x, 15n), Ss.Helper.steps(x), lt, Y.le.right(33n, 64n, Ss.Far(x), {==})))}
+      Inl{(m, K.lt.le.lt(n, 1n+Rf.Bound(x, 15n), Ss.Helper.steps(x), lt, Y.le.right(Nu.n33(), Nu.n64(), Ss.Far(x), {==})))}
     case Inr{o}:
       Inr{o}
 

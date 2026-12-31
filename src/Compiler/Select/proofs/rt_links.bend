@@ -30,6 +30,7 @@ import ./sim_val.bend as Sv
 import ./sim_pt.bend as Sp
 import ./sim_atoms.bend as Sa
 import ./rt_kit.bend as Rk
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The chain of pairs
 # ------------------
@@ -282,4 +283,4 @@ def link.step(x: Ss.Fix, +fine: Ss.Fix.fine(x), +need: Nat, h: Ss.Here, +live0: 
 def link.none(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h)) -> Linked(x, Fl.Split.room(), h, h, Fl.Val.lab{Pg.Program.name.unit()}, Nt.Wd.lab{Pg.Program.name.unit()}):
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      (live, ((Ah.keeps.refl(m, new, old), ({==}, (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.trans(Gc.Regs.hp(r), Gc.Regs.hp(r), Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), K.le.refl(Gc.Regs.hp(r)), L.lin([Gc.Regs.hp(r)], L.V{0n}, L.P{L.C{32n}, L.V{0n}}, Nil{}, Unit{}, {==})))))), ((K.le.refl(Gc.Regs.hp(r)), K.le.refl(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))), ((wrote.none(m, Gc.Regs.hp(r), Gc.Regs.hp(r)), Inl{({==}, {==})}), {==}))))
+      (live, ((Ah.keeps.refl(m, new, old), ({==}, (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.trans(Gc.Regs.hp(r), Gc.Regs.hp(r), Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), K.le.refl(Gc.Regs.hp(r)), L.lin([Gc.Regs.hp(r)], L.V{0n}, L.P{L.C{Nu.n32()}, L.V{0n}}, Nil{}, Unit{}, {==})))))), ((K.le.refl(Gc.Regs.hp(r)), K.le.refl(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))), ((wrote.none(m, Gc.Regs.hp(r), Gc.Regs.hp(r)), Inl{({==}, {==})}), {==}))))

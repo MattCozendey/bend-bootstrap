@@ -15,6 +15,7 @@ import ../../Flow/proofs/view.bend as Vf
 import ../impl.bend as Sl
 import ../../../Shared/proofs/u32.bend as U32
 import ../../Native/proofs/same.bend as Sam
+import ../../../Shared/proofs/nums.bend as Nu
 
 def nat(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
   K.eq.nat(a, b, h)
@@ -84,10 +85,10 @@ def prim(a: Nt.Prim, +b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> 
     +h0 => Nv.prim.at(4n, b, q => Sl.Prim.same(Nt.Prim.nat_pred{}, q), q => {Nt.Prim.nat_pred{} == q : Nt.Prim}, h0, {==}, +_ => {==}),
     +u1 => +h1 => prim.peel(8n, u1, Nv.prim.mask_f(4n, Bool, u => Sl.Prim.same(u, b), _ => False{}), u => {u == b : Nt.Prim}, h1, {==},
       +h0 => Nv.prim.at(8n, b, q => Sl.Prim.same(Nt.Prim.u32_sub{}, q), q => {Nt.Prim.u32_sub{} == q : Nt.Prim}, h0, {==}, +_ => {==}),
-      +u2 => +h2 => prim.peel(17n, u2, Nv.prim.mask_f(8n, Bool, Nv.prim.mask_f(4n, Bool, u => Sl.Prim.same(u, b), _ => False{}), _ => False{}), u => {u == b : Nt.Prim}, h2, {==},
-        +h0 => Nv.prim.at(17n, b, q => Sl.Prim.same(Nt.Prim.u32_shl{}, q), q => {Nt.Prim.u32_shl{} == q : Nt.Prim}, h0, {==}, +_ => {==}),
-        +u3 => +h3 => Nv.prim.at(18n, u3, Nv.prim.mask_f(17n, Bool, Nv.prim.mask_f(8n, Bool, Nv.prim.mask_f(4n, Bool, u => Sl.Prim.same(u, b), _ => False{}), _ => False{}), _ => False{}), u => {u == b : Nt.Prim}, h3, {==},
-          +h0 => Nv.prim.at(18n, b, q => Sl.Prim.same(Nt.Prim.u32_shr{}, q), q => {Nt.Prim.u32_shr{} == q : Nt.Prim}, h0, {==}, +_ => {==})))))
+      +u2 => +h2 => prim.peel(Nu.n17(), u2, Nv.prim.mask_f(8n, Bool, Nv.prim.mask_f(4n, Bool, u => Sl.Prim.same(u, b), _ => False{}), _ => False{}), u => {u == b : Nt.Prim}, h2, {==},
+        +h0 => Nv.prim.at(Nu.n17(), b, q => Sl.Prim.same(Nt.Prim.u32_shl{}, q), q => {Nt.Prim.u32_shl{} == q : Nt.Prim}, h0, {==}, +_ => {==}),
+        +u3 => +h3 => Nv.prim.at(Nu.n18(), u3, Nv.prim.mask_f(Nu.n17(), Bool, Nv.prim.mask_f(8n, Bool, Nv.prim.mask_f(4n, Bool, u => Sl.Prim.same(u, b), _ => False{}), _ => False{}), _ => False{}), u => {u == b : Nt.Prim}, h3, {==},
+          +h0 => Nv.prim.at(Nu.n18(), b, q => Sl.Prim.same(Nt.Prim.u32_shr{}, q), q => {Nt.Prim.u32_shr{} == q : Nt.Prim}, h0, {==}, +_ => {==})))))
 
 def op.pick.lt(+a1: Fl.Atom, +b1: Fl.Atom, +x1: Fl.Atom, +y1: Fl.Atom, r2: Nt.Rel, +a2: Fl.Atom, +b2: Fl.Atom, +x2: Fl.Atom, +y2: Fl.Atom, +h: {Sl.Op.same(Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, y1}, Fl.Op.pick{r2, a2, b2, x2, y2}) == True{} : Bool}) -> {Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, y1} == Fl.Op.pick{r2, a2, b2, x2, y2} : Fl.Op}:
   match r2:
@@ -201,15 +202,15 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.test{Nt.Rel.lt{}, +a1, +b1, +h1, +m1}: K.ff({Fl.Code.test{Nt.Rel.lt{}, a1, b1, h1, m1} == b : Fl.Code}, h)
     case Fl.Code.test{Nt.Rel.bit{}, +a1, +b1, +h1, +m1}: K.ff({Fl.Code.test{Nt.Rel.bit{}, a1, b1, h1, m1} == b : Fl.Code}, h)
     case Fl.Code.ret{+a1}:
-      Vf.code.at(17n, b, q => Sl.Code.same(Fl.Code.ret{a1}, q), q => {Fl.Code.ret{a1} == q : Fl.Code}, h, {==},
+      Vf.code.at(Nu.n17(), b, q => Sl.Code.same(Fl.Code.ret{a1}, q), q => {Fl.Code.ret{a1} == q : Fl.Code}, h, {==},
         a2 => h0 => (%atom(a1, a2, h0) : {Fl.Code.ret{a1} == Fl.Code.ret{_} : Fl.Code}; {==}))
     case Fl.Code.jump{+f1, +as1}:
-      Vf.code.at(21n, b, q => Sl.Code.same(Fl.Code.jump{f1, as1}, q), q => {Fl.Code.jump{f1, as1} == q : Fl.Code}, h, {==},
+      Vf.code.at(Nu.n21(), b, q => Sl.Code.same(Fl.Code.jump{f1, as1}, q), q => {Fl.Code.jump{f1, as1} == q : Fl.Code}, h, {==},
         f2 => as2 => h0 =>
           (%Sam.fn.eq(f1, f2, K.and.l(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Code.jump{f1, as1} == Fl.Code.jump{_, as2} : Fl.Code};
           %atoms(as1, as2, K.and.r(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Code.jump{f1, as1} == Fl.Code.jump{f1, _} : Fl.Code}; {==}))
     case Fl.Code.stuck{}:
-      Vf.code.at(23n, b, q => Sl.Code.same(Fl.Code.stuck{}, q), q => {Fl.Code.stuck{} == q : Fl.Code}, h, {==}, _ => {==})
+      Vf.code.at(Nu.n23(), b, q => Sl.Code.same(Fl.Code.stuck{}, q), q => {Fl.Code.stuck{} == q : Fl.Code}, h, {==}, _ => {==})
     case Fl.Code.open{+a1, +c1}: K.ff({Fl.Code.open{a1, c1} == b : Fl.Code}, h)
     case Fl.Code.split{+d1, +a1, +c1}: K.ff({Fl.Code.split{d1, a1, c1} == b : Fl.Code}, h)
     case Fl.Code.unpair{+a1, +c1}: K.ff({Fl.Code.unpair{a1, c1} == b : Fl.Code}, h)

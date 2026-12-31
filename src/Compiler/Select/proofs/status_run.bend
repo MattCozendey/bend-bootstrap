@@ -33,6 +33,7 @@ import ./status_valid.bend as Sv
 import ./start.bend as St
 import ./run_start.bend as Rst
 import ../../Runtime/program.bend as Rup
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The functions
 # -------------
@@ -428,7 +429,7 @@ def ends.main(~memory: Unit -> Lm.Memory, +n: Nat, +none: Bool, +i: List<&2, Wor
   Ended(none, Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
   %Equal.sym(Rup.Source, Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none), Rup.Source{Rt.Runtime.funs.of(Lm.Memory.layout(memory(Unit{}))), [Sv.Status.fun(none)], Nil{}}, Sv.status.eq(~Lm.Memory.layout(memory(Unit{})), none)) : Ended(none, Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), _), i, rs, max, oks), n, Bound(max, Bytes.len(i)))
   ends.text(~Lm.Memory.layout(memory(Unit{})), n, Lm.Memory.layout(memory(Unit{})), Lm.Memory.fine(memory(Unit{})), none, i, rs, max, oks, St.regs.main(~Lm.Memory.layout(memory(Unit{}))), {==},
-    (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), 65536n, St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most()))))
+    (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), Nu.n65536(), St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most()))))
 
 def only.of(-none: Bool, -e: Nt.End, -n: Nat, -b: Nat, h: Ended(none, e, n, b)) -> {e == Sp.Status.end(none) : Nt.End} | {e == Nt.End.memory{} : Nt.End} | {e == Nt.End.more{} : Nt.End}:
   match h:
@@ -459,14 +460,14 @@ def done.of(-none: Bool, -e: Nt.End, +n: Nat, +b: Nat, h: Ended(none, e, n, b), 
 def bound.le(+a: Nat, +c: Nat, +k: Nat, le: Gc.Le(a, c)) -> Gc.Le(Bound(a, k), Bound(c, k)):
   +x = Nat.mul(a, Nt.Page.words())
   +z = Nat.mul(c, Nt.Page.words())
-  K.le.mono(Run.steps(k), 1n+Gc.Steps(a), 1n+Gc.Steps(c), K.le.mono(65n, Nat.double(Nat.double(x)), Nat.double(Nat.double(z)), Ft.le.double(Nat.double(x), Nat.double(z), Ft.le.double(x, z, L.le.mul(a, c, Nt.Page.words(), le)))))
+  K.le.mono(Run.steps(k), 1n+Gc.Steps(a), 1n+Gc.Steps(c), K.le.mono(Nu.n65(), Nat.double(Nat.double(x)), Nat.double(Nat.double(z)), Ft.le.double(Nat.double(x), Nat.double(z), Ft.le.double(x, z, L.le.mul(a, c, Nt.Page.words(), le)))))
 
 def done.pages(~memory: Unit -> Lm.Memory, +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +few: Sp.Pages.fit(max), +oks: List<&2, Bool>) ->
   {Nt.Program.run(Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i)), Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks) == Sp.Status.end(none) : Nt.End} |
     {Nt.Program.run(Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i)), Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}:
   +n = Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i))
   done.of(none, Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks), n, Bound(max, Bytes.len(i)), ends.main(~memory, n, none, i, rs, max, oks, few),
-    bound.le(max, U32.to_nat(Gc.Pages.most()), Bytes.len(i), (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), 65536n, St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most())))))
+    bound.le(max, U32.to_nat(Gc.Pages.most()), Bytes.len(i), (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), Nu.n65536(), St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most())))))
 
 def Sp.a_status_ends(memory, none, i, rs):
   (Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i)), +max => +few => +oks => done.pages(~memory, none, i, rs, max, few, oks))

@@ -16,6 +16,7 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../Build/proofs/status_code.bend as Sc
 import ../../Build/proofs/status_most.bend as Sm
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Is() -> Data:
   List<&2, Em.Instr>
@@ -83,7 +84,7 @@ def Cheap(e: Nt.Exp, +n: Nat) -> Data:
     case Nt.Exp.loc{j}:
       {Nat.is_le(1n+Idx(j), n) == True{} : Bool}
     case Nt.Exp.load{Nt.Exp.loc{j}, i}:
-      K.P2({Nat.is_lt(i, 16n) == True{} : Bool}, {Nat.is_le(5n+Idx(j), n) == True{} : Bool})
+      K.P2({Nat.is_lt(i, Nu.n16()) == True{} : Bool}, {Nat.is_le(5n+Idx(j), n) == True{} : Bool})
     case Nt.Exp.imm{v}:
       {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}
     case Nt.Exp.if{o, +x, y, a, b}:
@@ -413,7 +414,7 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)
     case Nt.Wd.nat{+m}:
       wd.const(Em.Wd.put(Nt.Wd.nat{m}, Nil{}), Em.Wd.put(Nt.Wd.nat{m}, x), Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(m), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(m), Nil{}), Em.Wd.put(Nt.Wd.nat{m}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(m), x), Em.Wd.put(Nt.Wd.nat{m}, x), {==}), h)
     case Nt.Wd.word{+m, +y}:
-      wd.const(Em.Wd.put(Nt.Wd.word{m, y}, Nil{}), Em.Wd.put(Nt.Wd.word{m, y}, x), Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, 32n, y)}, x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, 32n, y)}, Nil{}), Em.Wd.put(Nt.Wd.word{m, y}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, 32n, y)}, x), Em.Wd.put(Nt.Wd.word{m, y}, x), {==}), h)
+      wd.const(Em.Wd.put(Nt.Wd.word{m, y}, Nil{}), Em.Wd.put(Nt.Wd.word{m, y}, x), Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, Nu.n32(), y)}, x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, Nu.n32(), y)}, Nil{}), Em.Wd.put(Nt.Wd.word{m, y}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, Nu.n32(), y)}, x), Em.Wd.put(Nt.Wd.word{m, y}, x), {==}), h)
     case Nt.Wd.u32{+y}:
       wd.const(Em.Wd.put(Nt.Wd.u32{y}, Nil{}), Em.Wd.put(Nt.Wd.u32{y}, x), Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{y}, x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{y}, Nil{}), Em.Wd.put(Nt.Wd.u32{y}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{y}, x), Em.Wd.put(Nt.Wd.u32{y}, x), {==}), h)
     case Nt.Wd.fun{+f}:
@@ -427,7 +428,7 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)
     case Nt.Wd.fwd{+a}:
       wd.const(Em.Wd.put(Nt.Wd.fwd{a}, Nil{}), Em.Wd.put(Nt.Wd.fwd{a}, x), Em.Hi(Em.Kind.fwd(), 0), Em.Eight(a), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.fwd(), 0), Em.Eight(a), Nil{}), Em.Wd.put(Nt.Wd.fwd{a}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.fwd(), 0), Em.Eight(a), x), Em.Wd.put(Nt.Wd.fwd{a}, x), {==}), h)
     case Nt.Wd.adr{+a}:
-      wd.const(Em.Wd.put(Nt.Wd.adr{a}, Nil{}), Em.Wd.put(Nt.Wd.adr{a}, x), U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), x, n, K.heads.eq(Em.Instr, Em.I64(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), Nil{}), Em.Wd.put(Nt.Wd.adr{a}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), x), Em.Wd.put(Nt.Wd.adr{a}, x), {==}), h)
+      wd.const(Em.Wd.put(Nt.Wd.adr{a}, Nil{}), Em.Wd.put(Nt.Wd.adr{a}, x), U32.shrn(U32.from_nat(a), Nu.n29()), U32.shln(U32.from_nat(a), 3n), x, n, K.heads.eq(Em.Instr, Em.I64(U32.shrn(U32.from_nat(a), Nu.n29()), U32.shln(U32.from_nat(a), 3n), Nil{}), Em.Wd.put(Nt.Wd.adr{a}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(U32.shrn(U32.from_nat(a), Nu.n29()), U32.shln(U32.from_nat(a), 3n), x), Em.Wd.put(Nt.Wd.adr{a}, x), {==}), h)
     case Nt.Wd.num{+m}:
       wd.const(Em.Wd.put(Nt.Wd.num{m}, Nil{}), Em.Wd.put(Nt.Wd.num{m}, x), 0, U32.from_nat(m), x, n, K.heads.eq(Em.Instr, Em.I64(0, U32.from_nat(m), Nil{}), Em.Wd.put(Nt.Wd.num{m}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(0, U32.from_nat(m), x), Em.Wd.put(Nt.Wd.num{m}, x), {==}), h)
     case Nt.Wd.slot{+a, +m}:
@@ -444,7 +445,7 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)
           wd.const(Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, x), Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), x), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, x), {==}), h)
 
 # the offset of one of the first 16 words of a cell
-def near(i: Nat, h: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(Em.Eight(i)), 1n) == True{} : Bool}:
+def near(i: Nat, h: {Nat.is_lt(i, Nu.n16()) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(Em.Eight(i)), 1n) == True{} : Bool}:
   match i:
     case 0n:
       {==}
@@ -499,7 +500,7 @@ def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> {N
     case Nt.Exp.loc{+j} Em.At{+t, _}:
       +i = Idx(j)
       +u = Lk.Uleb.room(t)
-      Li.lin([i, u, Z(c), n], [Li.Hy{4n, Li.Ex.v{1n}, Li.Ex.k{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 0)}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 1)}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.k{1n}}}}}}}}}}}}}}}}}}}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (five(t), (h, {==})))
+      Li.lin([i, u, Z(c), n], [Li.Hy{4n, Li.Ex.v{1n}, Li.Ex.k{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n100()}, Li.Ex.mul{3n, Li.Ex.v{0n}}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 0)}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 1)}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.k{1n}}}}}}}}}}}}}}}}}}}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (five(t), (h, {==})))
     case Nt.Exp.imm{_} _:
       match h:
     case Nt.Exp.reg{_} _:

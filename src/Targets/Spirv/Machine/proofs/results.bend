@@ -12,6 +12,7 @@ import ./tail.bend as T
 import ./step.bend as S
 import ./words.bend as W
 import ./values.bend as V
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # More operations that give a word
 # ================================
@@ -40,8 +41,8 @@ def zeros(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(18,
   +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (u, (w,
     {==}))
 
-def log(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(19, x1, x2, y1, y2, m, Me.Ones(O.Right(U32.or(U32.or(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), O.Right(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), 8n)), O.Right(U32.or(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), O.Right(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), 8n)), 16n)), 1n)), y2):
-  +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (U32.or(U32.or(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), O.Right(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), 8n)), O.Right(U32.or(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), O.Right(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), 8n)), 16n)), (w,
+def log(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(19, x1, x2, y1, y2, m, Me.Ones(O.Right(U32.or(U32.or(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), O.Right(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), 8n)), O.Right(U32.or(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), O.Right(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), 8n)), Nu.n16())), 1n)), y2):
+  +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (U32.or(U32.or(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), O.Right(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), 8n)), O.Right(U32.or(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), O.Right(U32.or(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), O.Right(U32.or(U32.or(x1, O.Right(x1, 1n)), O.Right(U32.or(x1, O.Right(x1, 1n)), 2n)), 4n)), 8n)), Nu.n16())), (w,
     {==}))
 
 def nat_add(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(20, x1, x2, y1, y2, m, Me.Pick(Me.Bit(U32.is_ge(U32.add(x1, y1), x1)), U32.add(x1, y1), 4294967295), Me.Pick(Me.Bit(U32.is_ge(U32.add(x1, y1), x1)), x2, 4294967295)):
@@ -57,7 +58,7 @@ def nat_sub(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(2
   +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (u, (w,
     {==}))
 
-def span(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(29, x1, x2, y1, y2, m, U32.or(O.Right(U32.sub(x1, y1), 3n), O.Left(U32.sub(U32.sub(x2, y2), Me.Bit(U32.is_lt(x1, y1))), 29n)), O.Right(U32.sub(U32.sub(x2, y2), Me.Bit(U32.is_lt(x1, y1))), 3n)):
+def span(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(29, x1, x2, y1, y2, m, U32.or(O.Right(U32.sub(x1, y1), 3n), O.Left(U32.sub(U32.sub(x2, y2), Me.Bit(U32.is_lt(x1, y1))), Nu.n29())), O.Right(U32.sub(U32.sub(x2, y2), Me.Bit(U32.is_lt(x1, y1))), 3n)):
   +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (U32.sub(U32.sub(x2, y2), Me.Bit(U32.is_lt(x1, y1))), (w,
     {==}))
 
@@ -65,7 +66,7 @@ def at(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(30, x1
   +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (U32.add(x1, y1), (w,
     {==}))
 
-def words(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(31, x1, x2, y1, y2, m, U32.or(O.Right(U32.add(x1, 7), 3n), O.Left(Me.Bit(U32.is_lt(U32.add(x1, 7), 7)), 29n)), 0):
+def words(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> V.Value(31, x1, x2, y1, y2, m, U32.or(O.Right(U32.add(x1, 7), 3n), O.Left(Me.Bit(U32.is_lt(U32.add(x1, 7), 7)), Nu.n29())), 0):
   +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (U32.add(x1, 7), (w,
     {==}))
 

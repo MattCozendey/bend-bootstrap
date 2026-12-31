@@ -15,6 +15,7 @@ import ../../../../Shared/proofs/half.bend as H
 import ./leb.bend as L
 import ./fixed.bend as Fx
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Operations of one byte
 # ----------------------
@@ -255,7 +256,7 @@ def Mask.bytes(m: Mask, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case Mask.no_u{}:
       U321.Put(255, U321.Put(255, U321.Put(255, U321.Put(255, U321.Put(255, U321.Put(119, r))))))
 
-def Mask.word(m: Mask) -> Word(64n):
+def Mask.word(m: Mask) -> Word(Nu.n64()):
   match m:
     case Mask.ones{}:
       H.W64(4294967295, 4294967295)

@@ -13,6 +13,7 @@ import ../../Flow/proofs/view.bend as Vf
 import ../../Runtime/proofs/gc_fits.bend as Fit
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
+import ../../../Shared/proofs/nums.bend as Nu
 
 def and.i(a: Bool, -b: Bool, h: Ss.T(a), g: Ss.T(b)) -> Ss.T(Bool.and(a, b)):
   K.and.i(a, b, h, g)
@@ -26,13 +27,13 @@ def and.r(a: Bool, -b: Bool, h: Ss.T(Bool.and(a, b))) -> Ss.T(b):
 # Numbers
 # -------
 
-def fits.in(+n: Nat, h: Ss.T(Nt.Nat.fits(n))) -> Ss.T(N.fits(32n, n)):
+def fits.in(+n: Nat, h: Ss.T(Nt.Nat.fits(n))) -> Ss.T(N.fits(Nu.n32(), n)):
   %N.u32.from(n) : Ss.T(Nat.is_eq(U32.to_nat(_), n))
   h
 
 # a smaller number fits too
 def fits.less(+a: Nat, +b: Nat, +l: Ss.T(Nat.is_le(a, b)), h: Ss.T(Nt.Nat.fits(b))) -> Ss.T(Nt.Nat.fits(a)):
-  Fit.fits.of(a, N.fits.le(32n, a, b, l, fits.in(b, h)))
+  Fit.fits.of(a, N.fits.le(Nu.n32(), a, b, l, fits.in(b, h)))
 
 def le.one(+n: Nat) -> Ss.T(Nat.is_le(n, 1n+n)):
   K.le.succ(n, n, K.le.refl(n))
@@ -85,8 +86,8 @@ def view.good(v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(
     case Fl.Val.u32{U32{_}}: {==}
     case Fl.Val.word{0n, _}: {==}
     case Fl.Val.word{1n+(+n), WCon{+b, _}}:
-      and.i(True{} && Re.Val.is_good(Fl.Val.bool(b), Re.Place.value{}), True{} && Nat.is_le(n, 32n) && True{}, bool.good(b), and.i(Nat.is_le(n, 32n), True{}, le.pred(n, 32n, h), {==}))
-    case Fl.Val.ctor{_, +vs}: and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), h)
+      and.i(True{} && Re.Val.is_good(Fl.Val.bool(b), Re.Place.value{}), True{} && Nat.is_le(n, Nu.n32()) && True{}, bool.good(b), and.i(Nat.is_le(n, Nu.n32()), True{}, le.pred(n, Nu.n32(), h), {==}))
+    case Fl.Val.ctor{_, +vs}: and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), h)
     case Fl.Val.lab{_}: {==}
     case Fl.Val.rfl{}: {==}
     case Fl.Val.opq{}: {==}
@@ -179,7 +180,7 @@ def fields.good(n: Nat, v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
 def of.good(t: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +h: Ss.T(List.good(t, 15n))) -> Ss.T(Re.Val.is_good(Fl.Norm.of(k, t), Re.Place.value{})):
   match t:
     case Some{+vs}:
-      and.i(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), K.le.lt(Fl.Val.length(vs), 16n, and.l(Nat.is_le(Fl.Val.length(vs), 15n), Re.Val.is_good(vs, Re.Place.fields{}), h)), and.r(Nat.is_le(Fl.Val.length(vs), 15n), Re.Val.is_good(vs, Re.Place.fields{}), h))
+      and.i(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), K.le.lt(Fl.Val.length(vs), Nu.n16(), and.l(Nat.is_le(Fl.Val.length(vs), 15n), Re.Val.is_good(vs, Re.Place.fields{}), h)), and.r(Nat.is_le(Fl.Val.length(vs), 15n), Re.Val.is_good(vs, Re.Place.fields{}), h))
     case None{}: {==}
 
 def Maybe.good(t: Maybe<&2, Fl.Val>) -> Bool:

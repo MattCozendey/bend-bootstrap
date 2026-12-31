@@ -5,6 +5,7 @@ import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../eval.bend as E
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Numbers of 32 bits below a power of two
 # =======================================
@@ -79,27 +80,27 @@ def above(j: Nat, w: Nat, +n: Nat, hj: Bo.True(Nat.is_lt(j, w)), h: Bo.True(N.fi
       %Equal.sym(Word(1n+p), N.from(1n+p, n), WCon{Q.odd(n), N.from(p, Q.half(n))}, Q.from.half(n, p)) : Bo.True(Cmp.is_lt(Word.cmp(1n+p, _, Bit(1n+i, 1n+p))))
       lt_fin(Q.odd(n), Word.cmp(p, N.from(p, Q.half(n)), Bit(i, p)), above(i, p, Q.half(n), hj, Q.fits.half(n, i, h)))
 
-def small(+j: Nat, +n: Nat, +k: U32, ek: {k == U32{Bit(j, 32n)} : U32}, hn: Bo.True(N.fits(32n, n)), h: Bo.True(U32.is_lt(U.U(n), k))) -> Bo.True(N.fits(j, n)):
-  below(j, 32n, n, hn, (%ek : Bo.True(Cmp.is_lt(U32.cmp(U32{N.from(32n, n)}, _))); (%N.u32.from(n) : Bo.True(Cmp.is_lt(U32.cmp(_, k))); h)))
+def small(+j: Nat, +n: Nat, +k: U32, ek: {k == U32{Bit(j, Nu.n32())} : U32}, hn: Bo.True(N.fits(Nu.n32(), n)), h: Bo.True(U32.is_lt(U.U(n), k))) -> Bo.True(N.fits(j, n)):
+  below(j, Nu.n32(), n, hn, (%ek : Bo.True(Cmp.is_lt(U32.cmp(U32{N.from(Nu.n32(), n)}, _))); (%N.u32.from(n) : Bo.True(Cmp.is_lt(U32.cmp(_, k))); h)))
 
-def small_lt(+j: Nat, +n: Nat, +k: U32, ek: {k == U32{Bit(j, 32n)} : U32}, hj: Bo.True(Nat.is_lt(j, 32n)), h: Bo.True(N.fits(j, n))) -> Bo.True(U32.is_lt(U.U(n), k)):
-  %Equal.sym(U32, k, U32{Bit(j, 32n)}, ek) : Bo.True(Cmp.is_lt(U32.cmp(U.U(n), _)))
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : Bo.True(Cmp.is_lt(U32.cmp(_, U32{Bit(j, 32n)})))
-  above(j, 32n, n, hj, h)
+def small_lt(+j: Nat, +n: Nat, +k: U32, ek: {k == U32{Bit(j, Nu.n32())} : U32}, hj: Bo.True(Nat.is_lt(j, Nu.n32())), h: Bo.True(N.fits(j, n))) -> Bo.True(U32.is_lt(U.U(n), k)):
+  %Equal.sym(U32, k, U32{Bit(j, Nu.n32())}, ek) : Bo.True(Cmp.is_lt(U32.cmp(U.U(n), _)))
+  %Equal.sym(U32, U.U(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : Bo.True(Cmp.is_lt(U32.cmp(_, U32{Bit(j, Nu.n32())})))
+  above(j, Nu.n32(), n, hj, h)
 
 # A double and a product
 # ----------------------
 
 def shl_u(+n: Nat) -> {U32.shl(U.U(n)) == U.U(Nat.double(n)) : U32}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.shl(_) == U.U(Nat.double(n)) : U32}
-  %Equal.sym(U32, U.U(Nat.double(n)), U32{N.from(32n, Nat.double(n))}, N.u32.from(Nat.double(n))) : {U32.shl(U32{N.from(32n, n)}) == _ : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, Word.shl(32n, N.from(32n, n)), N.from(32n, Nat.double(n)), Q.shl.one(32n, n))
+  %Equal.sym(U32, U.U(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {U32.shl(_) == U.U(Nat.double(n)) : U32}
+  %Equal.sym(U32, U.U(Nat.double(n)), U32{N.from(Nu.n32(), Nat.double(n))}, N.u32.from(Nat.double(n))) : {U32.shl(U32{N.from(Nu.n32(), n)}) == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Word.shl(Nu.n32(), N.from(Nu.n32(), n)), N.from(Nu.n32(), Nat.double(n)), Q.shl.one(Nu.n32(), n))
 
-def mul_u(+a: Nat, +b: Nat, ha: Bo.True(N.fits(32n, a))) -> {U32.mul(U.U(a), U.U(b)) == U.U(Nat.mul(a, b)) : U32}:
-  %Equal.sym(U32, U.U(a), U32{N.from(32n, a)}, N.u32.from(a)) : {U32.mul(_, U.U(b)) == U.U(Nat.mul(a, b)) : U32}
-  %Equal.sym(U32, U.U(b), U32{N.from(32n, b)}, N.u32.from(b)) : {U32.mul(U32{N.from(32n, a)}, _) == U.U(Nat.mul(a, b)) : U32}
-  %Equal.sym(U32, U.U(Nat.mul(a, b)), U32{N.from(32n, Nat.mul(a, b))}, N.u32.from(Nat.mul(a, b))) : {U32.mul(U32{N.from(32n, a)}, U32{N.from(32n, b)}) == _ : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, Word.mul(32n, N.from(32n, a), N.from(32n, b)), N.from(32n, Nat.mul(a, b)), U.mul(32n, a, b, ha))
+def mul_u(+a: Nat, +b: Nat, ha: Bo.True(N.fits(Nu.n32(), a))) -> {U32.mul(U.U(a), U.U(b)) == U.U(Nat.mul(a, b)) : U32}:
+  %Equal.sym(U32, U.U(a), U32{N.from(Nu.n32(), a)}, N.u32.from(a)) : {U32.mul(_, U.U(b)) == U.U(Nat.mul(a, b)) : U32}
+  %Equal.sym(U32, U.U(b), U32{N.from(Nu.n32(), b)}, N.u32.from(b)) : {U32.mul(U32{N.from(Nu.n32(), a)}, _) == U.U(Nat.mul(a, b)) : U32}
+  %Equal.sym(U32, U.U(Nat.mul(a, b)), U32{N.from(Nu.n32(), Nat.mul(a, b))}, N.u32.from(Nat.mul(a, b))) : {U32.mul(U32{N.from(Nu.n32(), a)}, U32{N.from(Nu.n32(), b)}) == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Word.mul(Nu.n32(), N.from(Nu.n32(), a), N.from(Nu.n32(), b)), N.from(Nu.n32(), Nat.mul(a, b)), U.mul(Nu.n32(), a, b, ha))
 
 def or_of(a: Bool, b: Bool, -G: Type, h: Bo.True(Bool.or(a, b)), f: Bo.True(a) -> G, g: Bo.True(b) -> G) -> G:
   match a:
@@ -108,20 +109,20 @@ def or_of(a: Bool, b: Bool, -G: Type, h: Bo.True(Bool.or(a, b)), f: Bo.True(a) -
     case False{}:
       g(h)
 
-def lt31(+n: Nat, h: Bo.True(N.fits(30n, n))) -> Bo.True(U32.is_lt(U.U(n), 2147483648)):
-  small_lt(31n, n, 2147483648, {==}, {==}, N.fits.more(30n, 1n, n, h))
+def lt31(+n: Nat, h: Bo.True(N.fits(Nu.n30(), n))) -> Bo.True(U32.is_lt(U.U(n), 2147483648)):
+  small_lt(Nu.n31(), n, 2147483648, {==}, {==}, N.fits.more(Nu.n30(), 1n, n, h))
 
-def one_fits(+j: Nat, +i: Nat, +a: Nat, +b: Nat, +j2: U32, +i2: U32, ej: {j2 == U32{Bit(j, 32n)} : U32}, ei: {i2 == U32{Bit(i, 32n)} : U32}, ha: Bo.True(N.fits(32n, a)), hb: Bo.True(N.fits(32n, b)), +h: Bo.True(Bool.and(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2)))) -> Bo.True(N.fits(Nat.add(j, i), Nat.mul(a, b))):
+def one_fits(+j: Nat, +i: Nat, +a: Nat, +b: Nat, +j2: U32, +i2: U32, ej: {j2 == U32{Bit(j, Nu.n32())} : U32}, ei: {i2 == U32{Bit(i, Nu.n32())} : U32}, ha: Bo.True(N.fits(Nu.n32(), a)), hb: Bo.True(N.fits(Nu.n32(), b)), +h: Bo.True(Bool.and(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2)))) -> Bo.True(N.fits(Nat.add(j, i), Nat.mul(a, b))):
   U.fits.mul(j, i, a, b, small(j, a, j2, ej, ha, Kt.and.l(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2), h)), small(i, b, i2, ei, hb, Kt.and.r(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2), h)))
 
-def mul_fits(+a: Nat, +b: Nat, +ha: Bo.True(N.fits(32n, a)), +hb: Bo.True(N.fits(32n, b)), h: Bo.True(E.Fast.fits(U.U(a), U.U(b)))) -> Bo.True(N.fits(30n, Nat.mul(a, b))):
-  or_of(Bool.and(U32.is_lt(U.U(a), 32768), U32.is_lt(U.U(b), 32768)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1024), U32.is_lt(U.U(b), 1048576)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152)))), Bo.True(N.fits(30n, Nat.mul(a, b))), h,
+def mul_fits(+a: Nat, +b: Nat, +ha: Bo.True(N.fits(Nu.n32(), a)), +hb: Bo.True(N.fits(Nu.n32(), b)), h: Bo.True(E.Fast.fits(U.U(a), U.U(b)))) -> Bo.True(N.fits(Nu.n30(), Nat.mul(a, b))):
+  or_of(Bool.and(U32.is_lt(U.U(a), 32768), U32.is_lt(U.U(b), 32768)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1024), U32.is_lt(U.U(b), 1048576)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152)))), Bo.True(N.fits(Nu.n30(), Nat.mul(a, b))), h,
     x => one_fits(15n, 15n, a, b, 32768, 32768, {==}, {==}, ha, hb, x),
-    y => or_of(Bool.and(U32.is_lt(U.U(a), 1024), U32.is_lt(U.U(b), 1048576)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152))), Bo.True(N.fits(30n, Nat.mul(a, b))), y,
-      x => one_fits(10n, 20n, a, b, 1024, 1048576, {==}, {==}, ha, hb, x),
-      y2 => or_of(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152)), Bo.True(N.fits(30n, Nat.mul(a, b))), y2,
-        x => one_fits(20n, 10n, a, b, 1048576, 1024, {==}, {==}, ha, hb, x),
-        x => one_fits(9n, 21n, a, b, 512, 2097152, {==}, {==}, ha, hb, x))))
+    y => or_of(Bool.and(U32.is_lt(U.U(a), 1024), U32.is_lt(U.U(b), 1048576)), Bool.or(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152))), Bo.True(N.fits(Nu.n30(), Nat.mul(a, b))), y,
+      x => one_fits(10n, Nu.n20(), a, b, 1024, 1048576, {==}, {==}, ha, hb, x),
+      y2 => or_of(Bool.and(U32.is_lt(U.U(a), 1048576), U32.is_lt(U.U(b), 1024)), Bool.and(U32.is_lt(U.U(a), 512), U32.is_lt(U.U(b), 2097152)), Bo.True(N.fits(Nu.n30(), Nat.mul(a, b))), y2,
+        x => one_fits(Nu.n20(), 10n, a, b, 1048576, 1024, {==}, {==}, ha, hb, x),
+        x => one_fits(9n, Nu.n21(), a, b, 512, 2097152, {==}, {==}, ha, hb, x))))
 
 # The smaller one
 # ---------------
@@ -142,6 +143,6 @@ def common_go(c: Bool, +a: Nat, +b: Nat, +e: {Nat.is_lt(1n+a, 1n+b) == c : Bool}
     case False{}:
       Common{b, Nat.sub(a, b), 0n, {==}, Equal.cong(Nat, Nat, x => 1n+x, Nat.add(b, Nat.sub(a, b)), a, Kt.le.sub(b, a, Kt.lt.not(a, b, e))), Kt.add.zero(1n+b)}
 
-def common(+a: Nat, +b: Nat, +ha: Bo.True(N.fits(32n, 1n+a)), +hb: Bo.True(N.fits(32n, 1n+b))) -> Common<1n+a, 1n+b, U32.min(U.U(1n+a), U.U(1n+b))>:
+def common(+a: Nat, +b: Nat, +ha: Bo.True(N.fits(Nu.n32(), 1n+a)), +hb: Bo.True(N.fits(Nu.n32(), 1n+b))) -> Common<1n+a, 1n+b, U32.min(U.U(1n+a), U.U(1n+b))>:
   %Equal.sym(U32, U32.min(U.U(1n+a), U.U(1n+b)), Bool.pick(U32, U32.is_lt(U.U(1n+a), U.U(1n+b)), U.U(1n+a), U.U(1n+b)), pick_min(U.U(1n+a), U.U(1n+b))) : Common<1n+a, 1n+b, _>
   common_go(U32.is_lt(U.U(1n+a), U.U(1n+b)), a, b, (%Kt.lt.cmp(1n+a, 1n+b) : {_ == U32.is_lt(U.U(1n+a), U.U(1n+b)) : Bool}; Equal.cong(Cmp, Bool, x => Cmp.is_lt(x), Nat.cmp(1n+a, 1n+b), U32.cmp(U.U(1n+a), U.U(1n+b)), Equal.sym(Cmp, U32.cmp(U.U(1n+a), U.U(1n+b)), Nat.cmp(1n+a, 1n+b), U.cmp(1n+a, 1n+b, ha, hb)))))

@@ -16,6 +16,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../spec.bend as Sp
 import ../../../../Compiler/Build/proofs/kit.bend as K
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -207,7 +208,7 @@ def label.home(h: Nt.Home, +u: Nat) -> {Sp.Name.home(Label(h, u)) == h : Nt.Home
 def at.none(b: Bool, +x: U32, +n: Nat, -f: Nat -> Maybe<&2, Nat>, h: @+m: Nat -> {f(m) == None{} : Maybe<&2, Nat>}) -> {Sp.Name.number.at(b, x, n, f) == None{} : Maybe<&2, Nat>}:
   match b:
     case True{}:
-      h(Nat.add(Nat.sub(U32.to_nat(x), 48n), Nat.mul(n, 10n)))
+      h(Nat.add(Nat.sub(U32.to_nat(x), Nms.n48()), Nat.mul(n, 10n)))
     case False{}:
       {==}
 
@@ -238,9 +239,9 @@ def Value(ds: List<&2, U32>, n: Nat) -> Nat:
     case Nil{}:
       n
     case Con{d, rest}:
-      Nat.add(Nat.sub(U32.to_nat(d), 48n), Nat.mul(Value(rest, n), 10n))
+      Nat.add(Nat.sub(U32.to_nat(d), Nms.n48()), Nat.mul(Value(rest, n), 10n))
 
-def digit.number(t: Ten, +r: Bs(), +n: Nat) -> {Sp.Name.number(By.Put(Ten.digit(t), r), n) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t)), 48n), Nat.mul(n, 10n))) : Maybe<&2, Nat>}:
+def digit.number(t: Ten, +r: Bs(), +n: Nat) -> {Sp.Name.number(By.Put(Ten.digit(t), r), n) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t)), Nms.n48()), Nat.mul(n, 10n))) : Maybe<&2, Nat>}:
   match t:
     case T0{}:
       {==}
@@ -269,8 +270,8 @@ def digits.number(ds: List<&2, U32>, +r: Bs(), +n: Nat, h: Tens(ds)) -> {Sp.Name
       {==}
     case Con{+d, +rest}:
       ((+t, e), b) = h
-      %e : {Sp.Name.number(Lk.Digits.put(rest, By.Put(_, r)), n) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(_), 48n), Nat.mul(Value(rest, n), 10n))) : Maybe<&2, Nat>}
-      Equal.trans(Maybe<&2, Nat>, Sp.Name.number(Lk.Digits.put(rest, By.Put(Ten.digit(t), r)), n), Sp.Name.number(By.Put(Ten.digit(t), r), Value(rest, n)), Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t)), 48n), Nat.mul(Value(rest, n), 10n))),
+      %e : {Sp.Name.number(Lk.Digits.put(rest, By.Put(_, r)), n) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(_), Nms.n48()), Nat.mul(Value(rest, n), 10n))) : Maybe<&2, Nat>}
+      Equal.trans(Maybe<&2, Nat>, Sp.Name.number(Lk.Digits.put(rest, By.Put(Ten.digit(t), r)), n), Sp.Name.number(By.Put(Ten.digit(t), r), Value(rest, n)), Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t)), Nms.n48()), Nat.mul(Value(rest, n), 10n))),
         digits.number(rest, By.Put(Ten.digit(t), r), n, b), digit.number(t, r, Value(rest, n)))
 
 def value.ten(t: Ten, +rest: List<&2, U32>, h: {Value(Lk.Digits.next(rest), 0n) == 1n+Value(rest, 0n) : Nat}) -> {Value(Lk.Digits.next(Con{Ten.digit(t), rest}), 0n) == 1n+Value(Con{Ten.digit(t), rest}, 0n) : Nat}:

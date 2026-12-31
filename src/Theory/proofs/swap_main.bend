@@ -28,6 +28,7 @@ import ./swap_test.bend as ST
 import ./swap_vals.bend as SV
 import ./swap_program.bend as SG
 import ./swap_session.bend as SE
+import ../../Shared/proofs/nums.bend as Nu
 
 # The test of main
 # ================
@@ -179,7 +180,7 @@ def run_conv(n: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{
 
 # a type converts with its form
 def form(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term) -> TD.ConvD<ds, T, Fo.Type.form(bk, T)>:
-  run_conv(64n, ds, live, bk, sub, T)
+  run_conv(Nu.n64(), ds, live, bk, sub, T)
 
 # Forms that the test reads
 # -------------------------
@@ -444,8 +445,8 @@ def fits.def(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(ds, 
   match m:
     case None{}: K.ff(Fits(ds), h)
     case Some{Bk.Def{+n, +M, +v, +o}}:
-      +bk = {Fo.Book.reach(256n, Fo.Term.refs(M, Nil{}), ds, Nil{}) : List<&2, Bk.Def>}
-      +sub = {sub_reach(256n, Fo.Term.refs(M, Nil{}), ds, Nil{}, Unit{}) : Sub(bk, ds)}
+      +bk = {Fo.Book.reach(Nu.n256(), Fo.Term.refs(M, Nil{}), ds, Nil{}) : List<&2, Bk.Def>}
+      +sub = {sub_reach(Nu.n256(), Fo.Term.refs(M, Nil{}), ds, Nil{}, Unit{}) : Sub(bk, ds)}
       fits.type(Fo.Type.form(bk, M), ds, live, bk, sub, n, M, v, o, e, type_closed(ds, M, v, RT.looked(ds, ds, typed, Pg.Program.name.main(), Bk.Def{n, M, v, o}, e)), form(ds, live, bk, sub, M), h)
 
 # Claim.fits

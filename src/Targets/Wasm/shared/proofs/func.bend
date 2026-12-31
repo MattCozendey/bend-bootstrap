@@ -19,6 +19,7 @@ import ./reads.bend as Rs
 import ./index.bend as I
 import ./parts.bend as P
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Sizes
 # -----
@@ -33,7 +34,7 @@ def skips.le(+s: List<&2, Word(8n)>, +m: List<&2, Word(8n)>, h: R.Skips(s, m)) -
   K.le.add(len(m), j)
 
 # a count of k items, when so many bytes follow
-def count(+k: Nat, +r: List<&2, Word(8n)>, +h: {N.fits(32n, k) == True{} : Bool}, +g: {Nat.is_le(k, len(r)) == True{} : Bool}) ->
+def count(+k: Nat, +r: List<&2, Word(8n)>, +h: {N.fits(Nu.n32(), k) == True{} : Bool}, +g: {Nat.is_le(k, len(r)) == True{} : Bool}) ->
   {Dc.Wasm.decode.count(L.Uleb(U32.from_nat(k), r)) == L.Got(Nat, k, r) : Maybe<&2, Dc.Wasm.Decoded<Nat>>}:
   %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<U32>>, Dc.Wasm.decode.u32(L.Uleb(U32.from_nat(k), r)), L.Got(U32, U32.from_nat(k), r), L.u32(U32.from_nat(k), r)) :
     {Dc.Wasm.decode.bind(U32, Nat, _, n => s => Dc.Wasm.decode.count.if(Dc.Wasm.has(s, n), n, s)) == L.Got(Nat, k, r) : Maybe<&2, Dc.Wasm.Decoded<Nat>>}
@@ -74,7 +75,7 @@ def sized.le.r(+c: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> {Nat.is_le(len
   K.le.trans(len(r), len(P.app(c, r)), len(Sized(c, r)), app.le.r(c, r), skips.le(Sized(c, r), P.app(c, r), R.skip.uleb(U32.from_nat(len(c)), P.app(c, r))))
 
 # the count of c's bytes, then c
-def sized(-A: Data, -k: List<&2, Word(8n)> -> List<&2, Word(8n)> -> Maybe<&2, Dc.Wasm.Decoded<A>>, +c: List<&2, Word(8n)>, +r: List<&2, Word(8n)>, +h: {N.fits(32n, len(c)) == True{} : Bool}) ->
+def sized(-A: Data, -k: List<&2, Word(8n)> -> List<&2, Word(8n)> -> Maybe<&2, Dc.Wasm.Decoded<A>>, +c: List<&2, Word(8n)>, +r: List<&2, Word(8n)>, +h: {N.fits(Nu.n32(), len(c)) == True{} : Bool}) ->
   {Dc.Wasm.decode.bind(Nat, A, Dc.Wasm.decode.count(Sized(c, r)), n => s => Dc.Wasm.decode.bind(List<&2, Word(8n)>, A, Dc.Wasm.decode.take(n, s), k)) == k(c, r) : Maybe<&2, Dc.Wasm.Decoded<A>>}:
   %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Nat>>, Dc.Wasm.decode.count(Sized(c, r)), L.Got(Nat, len(c), P.app(c, r)), count(len(c), P.app(c, r), h, app.le(c, r))) :
     {Dc.Wasm.decode.bind(Nat, A, _, n => s => Dc.Wasm.decode.bind(List<&2, Word(8n)>, A, Dc.Wasm.decode.take(n, s), k)) == k(c, r) : Maybe<&2, Dc.Wasm.Decoded<A>>}
@@ -241,7 +242,7 @@ def Fns.ok(fs: List<&2, Fn>) -> Bool:
 def fn.sized(+f: Fn, +r: List<&2, Word(8n)>) -> {L.Uleb(U32.from_nat(len(Fn.body(f, Nil{}))), Fn.body(f, r)) == Sized(Fn.body(f, Nil{}), r) : List<&2, Word(8n)>}:
   Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, b => L.Uleb(U32.from_nat(len(Fn.body(f, Nil{}))), b), Fn.body(f, r), P.app(Fn.body(f, Nil{}), r), body.app(f, r))
 
-def entry(+f: Fn, +r: List<&2, Word(8n)>, +k: Nat, +h: {Fn.ok(f) == True{} : Bool}, +e: {N.fits(32n, len(Fn.body(f, Nil{}))) == True{} : Bool}, +g: {Nat.is_le(len(Fn.body(f, Nil{})), k) == True{} : Bool}) ->
+def entry(+f: Fn, +r: List<&2, Word(8n)>, +k: Nat, +h: {Fn.ok(f) == True{} : Bool}, +e: {N.fits(Nu.n32(), len(Fn.body(f, Nil{}))) == True{} : Bool}, +g: {Nat.is_le(len(Fn.body(f, Nil{})), k) == True{} : Bool}) ->
   {Dc.Wasm.decode.code(k, Sized(Fn.body(f, Nil{}), r)) == L.Got(Dc.Wasm.Code, Fn.code(f), r) : Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>}:
   +b = Fn.body(f, Nil{})
   Equal.trans(Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>, Dc.Wasm.decode.code(k, Sized(b, r)), Dc.Wasm.decode.whole(Dc.Wasm.Code, Dc.Wasm.decode.func(k, b), r), L.Got(Dc.Wasm.Code, Fn.code(f), r),
@@ -250,7 +251,7 @@ def entry(+f: Fn, +r: List<&2, Word(8n)>, +k: Nat, +h: {Fn.ok(f) == True{} : Boo
 
 # the functions fs, then r. lim: how many bytes there are at most, which 32
 # bits hold
-def codes(fs: List<&2, Fn>, +r: List<&2, Word(8n)>, +k: Nat, +lim: Nat, +h: {Fns.ok(fs) == True{} : Bool}, +e: {N.fits(32n, lim) == True{} : Bool},
+def codes(fs: List<&2, Fn>, +r: List<&2, Word(8n)>, +k: Nat, +lim: Nat, +h: {Fns.ok(fs) == True{} : Bool}, +e: {N.fits(Nu.n32(), lim) == True{} : Bool},
   +g: {Nat.is_le(len(Fns.bytes(fs, r)), lim) == True{} : Bool}, +l: {Nat.is_le(lim, k) == True{} : Bool}) ->
   {Dc.Wasm.decode.items(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, k, List.length(&2, Fn, fs), Fns.bytes(fs, r)) == L.Got(List<&2, Dc.Wasm.Code>, Fns.codes(fs), r) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Dc.Wasm.Code>>>}:
   match fs:
@@ -265,7 +266,7 @@ def codes(fs: List<&2, Fn>, +r: List<&2, Word(8n)>, +k: Nat, +lim: Nat, +h: {Fns
       %Equal.sym(List<&2, Word(8n)>, Fns.bytes(Con{f, rest}, r), Sized(b, m), q) :
         {Dc.Wasm.decode.items(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, k, 1n+List.length(&2, Fn, rest), _) == L.Got(List<&2, Dc.Wasm.Code>, Con{Fn.code(f), Fns.codes(rest)}, r) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Dc.Wasm.Code>>>}
       %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>, Dc.Wasm.decode.code(k, Sized(b, m)), L.Got(Dc.Wasm.Code, Fn.code(f), m),
-        entry(f, m, k, K.and.l(Fn.ok(f), Fns.ok(rest), h), N.fits.le(32n, len(b), lim, lb, e), K.le.trans(len(b), lim, k, lb, l))) :
+        entry(f, m, k, K.and.l(Fn.ok(f), Fns.ok(rest), h), N.fits.le(Nu.n32(), len(b), lim, lb, e), K.le.trans(len(b), lim, k, lb, l))) :
         {Dc.Wasm.decode.bind(Dc.Wasm.Code, List<&2, Dc.Wasm.Code>, _, x => s => Dc.Wasm.decode.cons(Dc.Wasm.Code, x, Dc.Wasm.decode.items(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, k, List.length(&2, Fn, rest), s))) ==
           L.Got(List<&2, Dc.Wasm.Code>, Con{Fn.code(f), Fns.codes(rest)}, r) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Dc.Wasm.Code>>>}
       Equal.cong(Maybe<&2, Dc.Wasm.Decoded<List<&2, Dc.Wasm.Code>>>, Maybe<&2, Dc.Wasm.Decoded<List<&2, Dc.Wasm.Code>>>, u => Dc.Wasm.decode.cons(Dc.Wasm.Code, Fn.code(f), u),

@@ -21,6 +21,7 @@ import ./store_ops.bend as Op
 import ./store_mat.bend as Ma
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Successors, and the pair that is one
 # ====================================
@@ -60,7 +61,7 @@ def low_or(d: Nat, w: Nat, x: Word(w), y: Word(w), h: Bo.True(B.Low(d, w, Word.o
 def fits_or(+d: Nat, x: U32, y: U32, h: {B.Fits(d, U32.or(x, y)) == True{} : Bool}) -> K.P2({B.Fits(d, x) == True{} : Bool}, {B.Fits(d, y) == True{} : Bool}):
   match x y:
     case U32{x} U32{y}:
-      low_or(d, 32n, x, y, h)
+      low_or(d, Nu.n32(), x, y, h)
 
 def lt_plus(q: Nat, +i: Nat, +d: Nat, h: {Nat.is_lt(i, d) == True{} : Bool}) -> {Nat.is_lt(Nat.add(q, i), Nat.add(q, d)) == True{} : Bool}:
   match q:
@@ -75,15 +76,15 @@ def sum_lt(+a: Nat, +b: Nat, +p: Nat, h: {Nat.is_lt(a, p) == True{} : Bool}, g: 
     (%Equal.sym(Nat, Nat.add(a, p), Nat.add(p, a), K.add.comm(a, p)) : {Nat.is_le(_, Nat.add(p, p)) == True{} : Bool};
      K.le.mono(p, a, p, K.lt.weak(a, p, h))))
 
-def pow_fits(+d: Nat, h: {Nat.is_le(1n+d, 32n) == True{} : Bool}) -> Bo.True(N.fits(32n, P.Pow(d))):
-  %K.le.sub(1n+d, 32n, h) : Bo.True(N.fits(_, P.Pow(d)))
-  N.fits.more(1n+d, Nat.sub(32n, 1n+d), P.Pow(d), Kp.pow_fits_go(d))
+def pow_fits(+d: Nat, h: {Nat.is_le(1n+d, Nu.n32()) == True{} : Bool}) -> Bo.True(N.fits(Nu.n32(), P.Pow(d))):
+  %K.le.sub(1n+d, Nu.n32(), h) : Bo.True(N.fits(_, P.Pow(d)))
+  N.fits.more(1n+d, Nat.sub(Nu.n32(), 1n+d), P.Pow(d), Kp.pow_fits_go(d))
 
 # the sum of two numbers of d bits
 type Sum<-n: U32, -k: U32, -d: Nat> is Data:
   Sum{e: {U32.to_nat(U32.add(n, k)) == Nat.add(U32.to_nat(n), U32.to_nat(k)) : Nat}, l: {Nat.is_lt(U32.to_nat(U32.add(n, k)), P.Pow(1n+d)) == True{} : Bool}}
 
-def sum_go(+n: U32, +k: U32, +d: Nat, hd: {Nat.is_le(2n+d, 32n) == True{} : Bool}, +l: {Nat.is_lt(Nat.add(U32.to_nat(n), U32.to_nat(k)), P.Pow(1n+d)) == True{} : Bool}) -> Sum<n, k, d>:
+def sum_go(+n: U32, +k: U32, +d: Nat, hd: {Nat.is_le(2n+d, Nu.n32()) == True{} : Bool}, +l: {Nat.is_lt(Nat.add(U32.to_nat(n), U32.to_nat(k)), P.Pow(1n+d)) == True{} : Bool}) -> Sum<n, k, d>:
   +a = U32.to_nat(n)
   +b = U32.to_nat(k)
   +e: {U32.to_nat(U32.add(n, k)) == Nat.add(a, b) : Nat} =
@@ -93,29 +94,29 @@ def sum_go(+n: U32, +k: U32, +d: Nat, hd: {Nat.is_le(2n+d, 32n) == True{} : Bool
      U321.to.from(Nat.add(a, b), P.fits_below(Nat.add(a, b), P.Pow(1n+d), l, pow_fits(1n+d, hd))))
   Sum{e, (%Equal.sym(Nat, U32.to_nat(U32.add(n, k)), Nat.add(a, b), e) : {Nat.is_lt(_, P.Pow(1n+d)) == True{} : Bool}; l)}
 
-def sum(+n: U32, +k: U32, +d: Nat, hd: {Nat.is_le(2n+d, 32n) == True{} : Bool}, hn: {B.Fits(d, n) == True{} : Bool}, hk: {B.Fits(d, k) == True{} : Bool}) -> Sum<n, k, d>:
+def sum(+n: U32, +k: U32, +d: Nat, hd: {Nat.is_le(2n+d, Nu.n32()) == True{} : Bool}, hn: {B.Fits(d, n) == True{} : Bool}, hk: {B.Fits(d, k) == True{} : Bool}) -> Sum<n, k, d>:
   sum_go(n, k, d, hd, sum_lt(U32.to_nat(n), U32.to_nat(k), P.Pow(d), B.nat_fits(d, n, hn), B.nat_fits(d, k, hk)))
 
 # below 2^d
-def one_lt(+d: Nat, +x: U32, g: {Nat.is_lt(d, 32n) == True{} : Bool}, h: {Nat.is_lt(U32.to_nat(x), P.Pow(d)) == True{} : Bool}) -> {U32.is_lt(x, U32{Si.One(d, 32n)}) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_lt(x, U32{Si.One(d, 32n)}), Nat.is_lt(U32.to_nat(x), U32.to_nat(U32{Si.One(d, 32n)})), Nn.lt.to(x, U32{Si.One(d, 32n)})) : Bo.True(_)
-  %Equal.sym(Nat, U32.to_nat(U32{Si.One(d, 32n)}), P.Pow(d), Si.one_nat(d, 32n, g)) : {Nat.is_lt(U32.to_nat(x), _) == True{} : Bool}
+def one_lt(+d: Nat, +x: U32, g: {Nat.is_lt(d, Nu.n32()) == True{} : Bool}, h: {Nat.is_lt(U32.to_nat(x), P.Pow(d)) == True{} : Bool}) -> {U32.is_lt(x, U32{Si.One(d, Nu.n32())}) == True{} : Bool}:
+  %Equal.sym(Bool, U32.is_lt(x, U32{Si.One(d, Nu.n32())}), Nat.is_lt(U32.to_nat(x), U32.to_nat(U32{Si.One(d, Nu.n32())})), Nn.lt.to(x, U32{Si.One(d, Nu.n32())})) : Bo.True(_)
+  %Equal.sym(Nat, U32.to_nat(U32{Si.One(d, Nu.n32())}), P.Pow(d), Si.one_nat(d, Nu.n32(), g)) : {Nat.is_lt(U32.to_nat(x), _) == True{} : Bool}
   h
 
 type Joined<-n: U32, -k: U32> is Data:
   Joined{e: {U32.to_nat(U32.add(n, k)) == Nat.add(U32.to_nat(n), U32.to_nat(k)) : Nat}, l: {U32.is_lt(U32.add(n, k), 2147483648) == True{} : Bool}}
 
-def joined_sum(+n: U32, +k: U32, s: Sum<n, k, 29n>) -> Joined<n, k>:
+def joined_sum(+n: U32, +k: U32, s: Sum<n, k, Nu.n29()>) -> Joined<n, k>:
   match s:
     case Sum{e, l}:
-      Joined{e, one_lt(31n, U32.add(n, k), {==}, K.lt.le.lt(U32.to_nat(U32.add(n, k)), P.Pow(30n), P.Pow(31n), l, Kp.pow_le(30n, 31n, {==})))}
+      Joined{e, one_lt(Nu.n31(), U32.add(n, k), {==}, K.lt.le.lt(U32.to_nat(U32.add(n, k)), P.Pow(Nu.n30()), P.Pow(Nu.n31()), l, Kp.pow_le(Nu.n30(), Nu.n31(), {==})))}
 
-def joined_two(+n: U32, +k: U32, p: K.P2({B.Fits(29n, n) == True{} : Bool}, {B.Fits(29n, k) == True{} : Bool})) -> Joined<n, k>:
+def joined_two(+n: U32, +k: U32, p: K.P2({B.Fits(Nu.n29(), n) == True{} : Bool}, {B.Fits(Nu.n29(), k) == True{} : Bool})) -> Joined<n, k>:
   (hn, hk) = p
-  joined_sum(n, k, sum(n, k, 29n, {==}, hn, hk))
+  joined_sum(n, k, sum(n, k, Nu.n29(), {==}, hn, hk))
 
 def joined(+n: U32, +k: U32, h: {U32.is_lt(U32.or(n, k), 536870912) == True{} : Bool}) -> Joined<n, k>:
-  joined_two(n, k, fits_or(29n, n, k, Si.fits_one(29n, U32.or(n, k), {==}, h)))
+  joined_two(n, k, fits_or(Nu.n29(), n, k, Si.fits_one(Nu.n29(), U32.or(n, k), {==}, h)))
 
 def le_add(a: Nat, +b: Nat, h: {Nat.add(a, b) == 0n : Nat}) -> {a == 0n : Nat}:
   match a:
@@ -261,7 +262,7 @@ def whole_older(-c: St.Ctx, -w: Mg.Rows, -m: St.M, kn: Mk.Knows<St.Ctx.checks(c)
   match kn o:
     case Mk.Knows{+x, +e} R.Whole{next, eo, op, nx, _, _}:
       %e : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))))
-      K.and.l(Bool.or(x, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)),
+      K.and.l(Bool.or(x, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, Nu.n27()), 24)), S.Ref.is_closed(b)),
         (%Equal.sym(Bool, x, St.Ctx.checks(c), e) : Bo.True(St.Parts.ok(_, mm, a, b, cc)); op))
 
 # what a row says of its parts

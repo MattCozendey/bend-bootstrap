@@ -29,6 +29,7 @@ import ./num_known.bend as Kn
 import ./homes.bend as Hm
 import ./homes_find.bend as Fd
 import ./laid.bend as La
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -179,7 +180,7 @@ def U(x: U32) -> Nat:
 def nat.lt(a: U32, b: U32) -> {U32.is_lt(a, b) == Nat.is_lt(U(a), U(b)) : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Word.cmp(32n, x, y), Nat.cmp(U(U32{x}), U(U32{y})), Q.cmp.to(32n, x, y))
+      Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Word.cmp(Nms.n32(), x, y), Nat.cmp(U(U32{x}), U(U32{y})), Q.cmp.to(Nms.n32(), x, y))
 
 def max.l.if(b: Bool, +x: U32, +y: U32, e: {Nat.is_lt(U(x), U(y)) == b : Bool}) -> {Nat.is_le(U(x), U(Bool.pick(U32, b, y, x))) == True{} : Bool}:
   match b:

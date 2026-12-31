@@ -20,6 +20,7 @@ import ./gc_free.bend as Fe
 import ./gc_ensure.bend as En
 import ./gc_need.bend as Nd
 import ./gc_reach.bend as Re
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The end of a collection
 # -----------------------
@@ -75,7 +76,7 @@ def Asks(+y: Rt.Layout, lq: Sp.Lim, +a: Nat, +top: Nat, +full: Nat, +end: Nat) -
       Sp.Alt(Sp.And(Sp.Le(a, a0), Sp.Le(top, full)), Sp.Regs.ready(y, Nat.add(a, top), end))
 
 # such a memory has the room too
-def ready.room(+n: Nat, +s: Nat, +old: Nat, +a: Nat, +top: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(a, top), Nat.add(a, top)), Nat.add(Nat.mul(2n, Nat.add(n, s)), 126n)), Nat.add(old, end)), +ot: Sp.Le(old, top)) -> Sp.Le(Nat.add(s, Nat.add(a, top)), end):
+def ready.room(+n: Nat, +s: Nat, +old: Nat, +a: Nat, +top: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(a, top), Nat.add(a, top)), Nat.add(Nat.mul(2n, Nat.add(n, s)), Nu.n126())), Nat.add(old, end)), +ot: Sp.Le(old, top)) -> Sp.Le(Nat.add(s, Nat.add(a, top)), end):
   +t = {L.P{L.V{3n}, L.V{4n}} : L.E}
   L.lin([n, s, old, a, top, end], L.P{L.V{1n}, t}, L.V{5n}, [L.F{L.P{L.P{t, t}, Fe.Again.sum(0n, 1n)}, L.P{L.V{2n}, L.V{5n}}}, L.F{L.V{2n}, L.V{4n}}], (h, (ot, Unit{})), {==})
 
@@ -93,7 +94,7 @@ def roomy(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +a: Nat, +top: Nat, +full: Nat,
     case Sp.Lim.none{} _ _ _:
       Unit{}
     case Sp.Lim.most{+l, +a0} _ Tuple{e, f} Inl{Tuple{fa, ft}}:
-      Inr{(e, Nd.need.room(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(40n, l)), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full, f, top, a, ft, fa))}
+      Inr{(e, Nd.need.room(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(Nu.n40(), l)), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full, f, top, a, ft, fa))}
     case Sp.Lim.most{_, _} p _ Inr{h}:
       Inl{(%p : Sp.Le(Nat.add(Rt.Layout.spare(y), Nat.add(a, top)), _); ready.room(Rt.Layout.nursery(y), Rt.Layout.spare(y), Rt.Layout.old(y), a, top, end, h, ot) : Sp.Le(Nat.add(Rt.Layout.spare(y), Nat.add(a, top)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words())))}
 

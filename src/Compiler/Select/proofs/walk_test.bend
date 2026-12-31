@@ -22,6 +22,7 @@ import ./sim_make.bend as Mk
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Flow/proofs/view.bend as Fv
+import ../../../Shared/proofs/nums.bend as Nu
 
 def None1() -> Maybe<&2, Nt.Wd>:
   Some{Nt.Wd.none{}}
@@ -200,7 +201,7 @@ def number.no(v: Fl.Val, h: {Fl.Val.is_term(v) == False{} : Bool}) -> {Fl.Val.nu
 
 # the word of a value
 def whole.vs(w: Nt.Wd, whole: Ss.T(Nd.Wd.is_whole(w))) -> Vs(w):
-  Nv.wd.at.f(21n, Nt.Sort, w,
+  Nv.wd.at.f(Nu.n21(), Nt.Sort, w,
     u => Bool.pick(Nt.Sort, Nd.Wd.is_whole(u), Nt.Wd.sort(u), Nt.Sort.value{}),
     _ => Nt.Sort.value{},
     u => r => Ss.T(Nd.Wd.is_whole(u)) -> {Bool.pick(Nt.Sort, Nd.Wd.is_whole(u), Nt.Wd.sort(u), Nt.Sort.value{}) == r : Nt.Sort} -> Vs(u),

@@ -12,6 +12,7 @@ import ./meaning.bend as Mg
 import ./array.bend as Ar
 import ./places.bend as P
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A walk over the terms of a body
 # ===============================
@@ -404,7 +405,7 @@ def spent_same(-us: Lf.Leaf<U32>, -us2: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, e: {u ==
     case Spent.last{ex, e2}: %Equal.sym(U32, P.At(U32, us, U.U(v)), 1, ex) : Tr(Al(_, 1n+n)); al_last(n, (%P.with_same(U32, u, U.U(v), 0) : Tr(Al(_, n)); %Equal.sym(Lf.Leaf<U32>, u, us, e) : Tr(Al(At(P.With(U32, _, U.U(v), 0), v), n)); %e2 : Tr(Al(At(_, v), n)); h : Tr(Al(0, n))))
     case Spent.many{k, ex, e2}: %Equal.sym(Nat, U32.to_nat(P.At(U32, us, U.U(v))), 1n+1n+k, ex) : Tr(Lv.Quan.allows(Mg.Quan.up(_), 1n+n)); {==}
 
-def spent_other(+d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Lf.Leaf<U32>, -us2: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d, u), +v: Nat, +v2: Nat, hv: Tr(Nat.is_lt(v, P.Pow(d))), hv2: Tr(Nat.is_lt(v2, P.Pow(d))), ne: Fa(Nat.is_eq(v, v2)), p: Spent<us, v, us2>) -> {At(us2, v2) == At(us, v2) : U32}:
+def spent_other(+d: Nat, +hd: Tr(N.fits(Nu.n32(), P.Pow(d))), -us: Lf.Leaf<U32>, -us2: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d, u), +v: Nat, +v2: Nat, hv: Tr(Nat.is_lt(v, P.Pow(d))), hv2: Tr(Nat.is_lt(v2, P.Pow(d))), ne: Fa(Nat.is_eq(v, v2)), p: Spent<us, v, us2>) -> {At(us2, v2) == At(us, v2) : U32}:
   match p:
     case Spent.last{ex, e2}: %Equal.sym(Lf.Leaf<U32>, us2, P.With(U32, us, U.U(v), 0), e2) : {At(_, v2) == At(us, v2) : U32}; %e : {At(P.With(U32, _, U.U(v), 0), v2) == At(_, v2) : U32}; P.with_other(U32, d, u, v, v2, 0, fu, hd, hv, hv2, ne)
     case Spent.many{k, ex, e2}: Equal.cong(Lf.Leaf<U32>, U32, x => At(x, v2), us2, us, e2)
@@ -440,7 +441,7 @@ def taken_fu(+d: Nat, -q: Bk.Quan, -us: Lf.Leaf<U32>, -us2: Lf.Leaf<U32>, +u: Lf
     case Taken.dead{h, e2}: fu
     case Taken.live{h, p}: spent_fu(d, us, us2, u, fu, v, p)
 
-def use_al(b: Bool, +d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Lf.Leaf<U32>, -us2: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d, u), +v: Nat, +v2: Nat, +i: Nat, +n: Nat,
+def use_al(b: Bool, +d: Nat, +hd: Tr(N.fits(Nu.n32(), P.Pow(d))), -us: Lf.Leaf<U32>, -us2: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d, u), +v: Nat, +v2: Nat, +i: Nat, +n: Nat,
   hv: Tr(Nat.is_lt(v, P.Pow(d))), hv2: Tr(Nat.is_lt(v2, P.Pow(d))), eb: {Nat.is_eq(v, v2) == b : Bool}, p: Spent<us, v, us2>, h: Tr(Al(At(us2, v2), n))
 ) -> Tr(Al(At(us, v2), Nat.add(Uses(Bk.Term.Var{i}, 1n+Nat.add(v, i), v2), n))):
   match b:
@@ -455,7 +456,7 @@ def use_al(b: Bool, +d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Lf.Leaf<U32>, 
       %spent_other(d, hd, us, us2, u, e, fu, v, v2, hv, hv2, ne, p) : Tr(Al(_, n))
       h
 
-def take_al(+d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Lf.Leaf<U32>, -us2: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d, u), +v: Nat, +v2: Nat, +i: Nat, +n: Nat,
+def take_al(+d: Nat, +hd: Tr(N.fits(Nu.n32(), P.Pow(d))), -us: Lf.Leaf<U32>, -us2: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d, u), +v: Nat, +v2: Nat, +i: Nat, +n: Nat,
   hv: Tr(Nat.is_lt(v, P.Pow(d))), hv2: Tr(Nat.is_lt(v2, P.Pow(d))), -q: Bk.Quan, p: Taken<q, us, v, us2>, h: Tr(Al(At(us2, v2), n))
 ) -> Tr(Al(At(us, v2), Nat.add(Opt(Ev.Quan.live(q), Nat.is_lt(v2, 1n+Nat.add(v, i)), Bk.Term.Var{i}, 1n+Nat.add(v, i), v2), n))):
   match p:
@@ -463,7 +464,7 @@ def take_al(+d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Lf.Leaf<U32>, -us2: Lf
     case Taken.live{hq, p}: %Equal.sym(Bool, Ev.Quan.live(q), True{}, hq) : Tr(Al(At(us, v2), Nat.add(Opt(_, Nat.is_lt(v2, 1n+Nat.add(v, i)), Bk.Term.Var{i}, 1n+Nat.add(v, i), v2), n))); use_al(Nat.is_eq(v, v2), d, hd, us, us2, u, e, fu, v, v2, i, n, hv, hv2, {==}, p, h)
 
 # before a binder at the level l
-def bind_al(b: Bool, +d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, +e: {u == us : Lf.Leaf<U32>}, fu: P.Full(U32, d, u), +l: Nat, +q: U32, +f: Bk.Term, +rest: Items, +v: Nat,
+def bind_al(b: Bool, +d: Nat, +hd: Tr(N.fits(Nu.n32(), P.Pow(d))), -us: Lf.Leaf<U32>, +u: Lf.Leaf<U32>, +e: {u == us : Lf.Leaf<U32>}, fu: P.Full(U32, d, u), +l: Nat, +q: U32, +f: Bk.Term, +rest: Items, +v: Nat,
   hl: Tr(Nat.is_lt(l, P.Pow(d))), hv: Tr(Nat.is_lt(v, P.Pow(d))), le: Tr(Its.le(rest, l)), eb: {Nat.is_eq(l, v) == b : Bool},
   h: Tr(Al(At(P.With(U32, us, U.U(l), q), v), Nat.add(Uses(f, 1n+l, v), Cnt(rest, v))))
 ) -> Tr(Al(At(us, v), Nat.add(Under(Nat.is_lt(v, l), f, l, v), Cnt(rest, v)))):
@@ -511,7 +512,7 @@ def mat_uses(-k: Mg.Name, +h: Bk.Term, +m: Bk.Term, +l: Nat, +v: Nat, +r: Nat) -
   two_uses(Nat.is_lt(v, l), Bk.Term.Mat{k, h, m}, h, m, l, v, r, {==})
 
 # each variable has no more uses in the items than its quantity allows
-def allowed(-d: Nat, -us: Lf.Leaf<U32>, -its: Items, t: Trace<d, us, its>, +d1: Nat, +ed: {d1 == d : Nat}, +hd: Tr(N.fits(32n, P.Pow(d1))), +u: Lf.Leaf<U32>, +e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d1, u), +v: Nat, +hv: Tr(Nat.is_lt(v, P.Pow(d1)))) -> Tr(Al(At(us, v), Cnt(its, v))):
+def allowed(-d: Nat, -us: Lf.Leaf<U32>, -its: Items, t: Trace<d, us, its>, +d1: Nat, +ed: {d1 == d : Nat}, +hd: Tr(N.fits(Nu.n32(), P.Pow(d1))), +u: Lf.Leaf<U32>, +e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d1, u), +v: Nat, +hv: Tr(Nat.is_lt(v, P.Pow(d1)))) -> Tr(Al(At(us, v), Cnt(its, v))):
   match t:
     case Tr.nil{e2}: %Equal.sym(Items, its, Nil{}, e2) : Tr(Al(At(us, v), Cnt(_, v))); %e : Tr(Al(At(_, v), 0n)); al_zero(Mg.Quan.up(U32.to_nat(At(u, v))))
     case Tr.var{+l, g, +top, +i, +w, +rest, +us2, e2, el, hw, +p, t}: %Equal.sym(Items, its, Con{It.term{l, g, top, Bk.Term.Var{i}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v))); %sym(l, 1n+Nat.add(w, i), el) : Tr(Al(At(us, v), Nat.add(Uses(Bk.Term.Var{i}, _, v), Cnt(rest, v)))); use_al(Nat.is_eq(w, v), d1, hd, us, us2, u, e, fu, w, v, i, Cnt(rest, v), (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(w, P.Pow(_))); hw : Tr(Nat.is_lt(w, P.Pow(d1)))), hv, {==}, p, allowed(d, us2, rest, t, d1, ed, hd, spent_u(us, us2, u, w, p), spent_e(us, us2, u, e, w, p), spent_fu(d1, us, us2, u, fu, w, p), v, hv))
@@ -671,7 +672,7 @@ def let_go(-a: Bool, -b: Bool, -n: Bool, -R: Data, ha: Tr(a), hb: Tr(b), +h: Ar.
 def let_live(-a: Bool, -b: Bool, ha: Tr(a), live: Bool, -l: Nat, -g: Lv.Guard, -x: Bk.Term, -rest: Items, +h: Ar.Both<Tr(b), AllLive(Live.if(live, l, g, x, rest))>) -> Ar.Both<Tr(Bool.and(Bool.and(a, Lv.Bool.or_else(Bool.not(live), u => Lv.Term.live(x, g, True{}))), b)), AllLive(rest)>:
   let_go(a, b, Lv.Bool.or_else(Bool.not(live), u => Lv.Term.live(x, g, True{})), AllLive(rest), ha, fst(Tr(b), AllLive(Live.if(live, l, g, x, rest)), h), needed(live, l, g, x, rest, snd(Tr(b), AllLive(Live.if(live, l, g, x, rest)), h)))
 
-def lives(-d: Nat, -us: Lf.Leaf<U32>, -its: Items, t: Trace<d, us, its>, +d1: Nat, +ed: {d1 == d : Nat}, +hd: Tr(N.fits(32n, P.Pow(d1))), +u: Lf.Leaf<U32>, +e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d1, u)) -> AllLive(its):
+def lives(-d: Nat, -us: Lf.Leaf<U32>, -its: Items, t: Trace<d, us, its>, +d1: Nat, +ed: {d1 == d : Nat}, +hd: Tr(N.fits(Nu.n32(), P.Pow(d1))), +u: Lf.Leaf<U32>, +e: {u == us : Lf.Leaf<U32>}, +fu: P.Full(U32, d1, u)) -> AllLive(its):
   match t:
     case Tr.nil{e2}: %Equal.sym(Items, its, Nil{}, e2) : AllLive(_); Unit{}
     case Tr.var{+l, g, +top, +i, +w, +rest, +us2, e2, el, hw, +p, t}: %Equal.sym(Items, its, Con{It.term{l, g, top, Bk.Term.Var{i}}, rest}, e2) : AllLive(_); Ar.Both{{==}, lives(d, us2, rest, t, d1, ed, hd, spent_u(us, us2, u, w, p), spent_e(us, us2, u, e, w, p), spent_fu(d1, us, us2, u, fu, w, p))}

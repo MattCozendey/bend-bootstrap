@@ -27,6 +27,7 @@ import ./read_tokname.bend as Tn
 import ./read_tokmore.bend as Tm
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # A def
 # =====
@@ -46,8 +47,8 @@ def put_full(m: St.M, +dn: Nat, +k: U32, -x: S.Def, f: P.Full(S.Def, dn, St.Worl
     case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, +defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
       P.with_full(S.Def, dn, defs, k, x, f)
 
-def room_more(+q: Nat, +fl: Bo.True(Nu.fits(32n, q)), h: Bo.True(U32.is_lt(U.U(q), R.DEFS()))) -> Bo.True(Nu.fits(32n, 1n+q)):
-  Equal.trans(Bool, Nu.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), Nu.fits(32n, 1n+q), Q.below.top(q, fl)), Q.lt.trans(U.U(q), R.DEFS(), 4294967295, h, {==}))
+def room_more(+q: Nat, +fl: Bo.True(Nu.fits(Nms.n32(), q)), h: Bo.True(U32.is_lt(U.U(q), R.DEFS()))) -> Bo.True(Nu.fits(Nms.n32(), 1n+q)):
+  Equal.trans(Bool, Nu.fits(Nms.n32(), 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), Nu.fits(Nms.n32(), 1n+q), Q.below.top(q, fl)), Q.lt.trans(U.U(q), R.DEFS(), 4294967295, h, {==}))
 
 type Put<-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -m: St.M, -d: Nat> is Data:
   Put{ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m)}
@@ -63,7 +64,7 @@ def tm_solid(-N: Mg.Names, no: St.NamesOk<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term,
       Si.old(N, no, w, t, T, p, o)
 
 def env_put(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, p: Put<N, ds, w, m, d>, tb: Rn.Tb<n, l, N, dn>, fd: P.Full(S.Def, dn, St.World.defs(St.M.w(m))),
-  ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds))), fi: Rr.Firsts<N, w>, sd: Fr.Solid(ds), kn: Rt.KnOk(kp, N, w)) -> Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>:
+  ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: Bo.True(Nu.fits(Nms.n32(), List.length(&2, Bk.Def, ds))), fi: Rr.Firsts<N, w>, sd: Fr.Solid(ds), kn: Rt.KnOk(kp, N, w)) -> Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>:
   match p:
     case Put{ok, pl}:
       Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}
@@ -71,7 +72,7 @@ def env_put(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -m: St.M, -n: Da.NM, -l:
 def put_ok(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
   +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: Bo.True(Mg.Names.has(N, k)), g: {Mg.Names.get(N, k) == K : Mg.Name},
   pt: Ss.Tm<N, w, t, T>, pb: Ss.Tm<N, w, b, v>, ct: Bo.True(S.Ref.is_closed(t)), cb: Bo.True(S.Ref.is_closed(b)),
-  ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds))), pl: Rr.Plain(m), lt: Bo.True(U32.is_lt(count, R.DEFS()))) ->
+  ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: Bo.True(Nu.fits(Nms.n32(), List.length(&2, Bk.Def, ds))), pl: Rr.Plain(m), lt: Bo.True(U32.is_lt(count, R.DEFS()))) ->
   Put<N, Con{Bk.Def{K, T, v, o}, ds}, w, Ov.With.def(m, k, Dx(count, t, b, o)), d>:
   match pt pb:
     case Ss.Tm{pt, nt} Ss.Tm{pb, nb}:

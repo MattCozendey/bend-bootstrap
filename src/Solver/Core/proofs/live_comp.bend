@@ -15,6 +15,7 @@ import ./subst.bend as Su
 import ./live_rel.bend as R
 import ./kind_view.bend as Kv
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # How an argument compares to a column
 # ====================================
@@ -66,7 +67,7 @@ def Open(+N: Mg.Names, ds: Ctx.Defs(), i: Nat, +g: L.Guard, k: Nat) -> Lv.Guard:
 
 # the way of the kind k
 def Way(+k: Nat, +x: U32, +g: L.Guard, +l: U32, +j: U32, +p: L.Path) -> Nat:
-  Bool.pick(Nat, L.Is.go(Bool.pick(Nat, Nat.is_eq(k, 23n), 0n, Bool.pick(Nat, Nat.is_eq(k, 15n), 1n, 2n)), x, g, l, j, p), 0n, Bool.pick(Nat, Nat.is_eq(k, 4n), 2n, 1n))
+  Bool.pick(Nat, L.Is.go(Bool.pick(Nat, Nat.is_eq(k, Nu.n23()), 0n, Bool.pick(Nat, Nat.is_eq(k, 15n), 1n, 2n)), x, g, l, j, p), 0n, Bool.pick(Nat, Nat.is_eq(k, 4n), 2n, 1n))
 
 def way_is(+x: U32, +g: L.Guard, +l: U32, +j: U32, +p: L.Path) -> {L.Piece.way(x, g, l, j, p) == Way(Mg.Knd(x), x, g, l, j, p) : Nat}:
   %is_k(x, 23) : {L.Piece.way(x, g, l, j, p) == Bool.pick(Nat, L.Is.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, Nat.is_eq(Mg.Knd(x), 15n), 1n, 2n)), x, g, l, j, p), 0n, Bool.pick(Nat, Nat.is_eq(Mg.Knd(x), 4n), 2n, 1n)) : Nat}
@@ -92,7 +93,7 @@ def at_not_piece(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -n: Nat, -j
 
 # the kinds that are no piece
 def bare_go(+k: Nat, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +g: L.Guard, -n: Nat, -j: U32, -p: L.Path, +x: U32, +X: Bk.Term,
-  h: R.Fa(Bool.or(Nat.is_eq(k, 23n), Bool.or(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n)))), v: Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(k), k, X)
+  h: R.Fa(Bool.or(Nat.is_eq(k, Nu.n23()), Bool.or(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n)))), v: Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(k), k, X)
 ) -> R.Fa(At(c, i, g, n, j, p, X)):
   at_not_piece(St.Ctx.N(c), St.Ctx.ds(c), i, g, n, U32.to_nat(j), R.pth(p), X, Kv.not_piece_viewed(k, St.Ctx.N(c), w, x, X, h, v))
 
@@ -106,12 +107,12 @@ def or_no_r(a: Bool, -b: Bool, h: R.Fa(Bool.or(a, b))) -> R.Fa(b):
     case True{}: K.ft(R.Fa(b), h)
     case False{}: h
 
-def way_other(+k: Nat, -x: U32, -g: L.Guard, -l: U32, -j: U32, -p: L.Path, +h: R.Fa(Bool.or(Nat.is_eq(k, 23n), Bool.or(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n))))) -> {Way(k, x, g, l, j, p) == 1n : Nat}:
-  +e23 = or_no_l(Nat.is_eq(k, 23n), Bool.or(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n)), h)
-  +r = or_no_r(Nat.is_eq(k, 23n), Bool.or(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n)), h)
+def way_other(+k: Nat, -x: U32, -g: L.Guard, -l: U32, -j: U32, -p: L.Path, +h: R.Fa(Bool.or(Nat.is_eq(k, Nu.n23()), Bool.or(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n))))) -> {Way(k, x, g, l, j, p) == 1n : Nat}:
+  +e23 = or_no_l(Nat.is_eq(k, Nu.n23()), Bool.or(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n)), h)
+  +r = or_no_r(Nat.is_eq(k, Nu.n23()), Bool.or(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n)), h)
   +e15 = or_no_l(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n), r)
   +e4 = or_no_r(Nat.is_eq(k, 15n), Nat.is_eq(k, 4n), r)
-  %Equal.sym(Bool, Nat.is_eq(k, 23n), False{}, e23) : {Bool.pick(Nat, L.Is.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, Nat.is_eq(k, 15n), 1n, 2n)), x, g, l, j, p), 0n, Bool.pick(Nat, Nat.is_eq(k, 4n), 2n, 1n)) == 1n : Nat}
+  %Equal.sym(Bool, Nat.is_eq(k, Nu.n23()), False{}, e23) : {Bool.pick(Nat, L.Is.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, Nat.is_eq(k, 15n), 1n, 2n)), x, g, l, j, p), 0n, Bool.pick(Nat, Nat.is_eq(k, 4n), 2n, 1n)) == 1n : Nat}
   %Equal.sym(Bool, Nat.is_eq(k, 15n), False{}, e15) : {Bool.pick(Nat, L.Is.go(Bool.pick(Nat, _, 1n, 2n), x, g, l, j, p), 0n, Bool.pick(Nat, Nat.is_eq(k, 4n), 2n, 1n)) == 1n : Nat}
   %Equal.sym(Bool, Nat.is_eq(k, 4n), False{}, e4) : {Bool.pick(Nat, _, 2n, 1n) == 1n : Nat}
   {==}
@@ -120,9 +121,9 @@ def piece_15(-c: St.Ctx, -i: Nat, +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n:
   match v:
     case Mg.View0{+ok, eq, _}: %Equal.sym(Bk.Term, X, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(x))}, eq) : AtW(Way(15n, x, g, l, j, p), At(c, i, g, n, j, p, _)); at_w(L.Is.go(1n, x, g, l, j, p), At(c, i, g, n, j, p, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(x))}), at_lab(c, i, no, g, n, l, x, j, p, ho, K.and.r(S.Ref.is_closed(x), Mg.Names.has(St.Ctx.N(c), S.Ref.at(x)), K.and.r(Bool.not(Mg.Ref.is_new(x)), Bool.and(S.Ref.is_closed(x), Mg.Names.has(St.Ctx.N(c), S.Ref.at(x))), ok))))
 
-def piece_23(-c: St.Ctx, -i: Nat, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +p: L.Path, +x: U32, -X: Bk.Term, +hu: R.Under(g, n, l), v: Mg.View0<St.Ctx.N(c), x, 23n, X>) -> AtW(Way(23n, x, g, l, j, p), At(c, i, g, n, j, p, X)):
+def piece_23(-c: St.Ctx, -i: Nat, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +p: L.Path, +x: U32, -X: Bk.Term, +hu: R.Under(g, n, l), v: Mg.View0<St.Ctx.N(c), x, Nu.n23(), X>) -> AtW(Way(Nu.n23(), x, g, l, j, p), At(c, i, g, n, j, p, X)):
   match v:
-    case Mg.View0{_, eq, _}: %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}, eq) : AtW(Way(23n, x, g, l, j, p), At(c, i, g, n, j, p, _)); at_w(L.Tag.is(L.Guard.tag(g, l, S.Ref.at(x)), j, p), At(c, i, g, n, j, p, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}), (%at_var(St.Ctx.N(c), St.Ctx.ds(c), i, g, n, U32.to_nat(j), R.pth(p), U32.to_nat(S.Ref.at(x))) : R.Bl(L.Tag.is(L.Guard.tag(g, l, S.Ref.at(x)), j, p), _); var_piece(St.Ctx.N(c), St.Ctx.ds(c), i, g, n, l, j, p, S.Ref.at(x), hu)))
+    case Mg.View0{_, eq, _}: %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}, eq) : AtW(Way(Nu.n23(), x, g, l, j, p), At(c, i, g, n, j, p, _)); at_w(L.Tag.is(L.Guard.tag(g, l, S.Ref.at(x)), j, p), At(c, i, g, n, j, p, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}), (%at_var(St.Ctx.N(c), St.Ctx.ds(c), i, g, n, U32.to_nat(j), R.pth(p), U32.to_nat(S.Ref.at(x))) : R.Bl(L.Tag.is(L.Guard.tag(g, l, S.Ref.at(x)), j, p), _); var_piece(St.Ctx.N(c), St.Ctx.ds(c), i, g, n, l, j, p, S.Ref.at(x), hu)))
 
 def piece_kp(+k: Nat, kp: Kv.KPiece<k>, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +p: L.Path, +x: U32, +X: Bk.Term, +hu: R.Under(g, n, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)),
   v: Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(k), k, X)
@@ -131,7 +132,7 @@ def piece_kp(+k: Nat, kp: Kv.KPiece<k>, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +no: S
     case Kv.KP.k0{+e}: %Equal.sym(Nat, k, 0n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); Empty.absurd(AtW(Way(0n, x, g, l, j, p), At(c, i, g, n, j, p, X)), (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
     case Kv.KP.k4{e}: %Equal.sym(Nat, k, 4n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); Unit{}
     case Kv.KP.k15{+e}: %Equal.sym(Nat, k, 15n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); piece_15(c, i, no, g, n, l, j, p, x, X, ho, (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
-    case Kv.KP.k23{+e}: %Equal.sym(Nat, k, 23n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); piece_23(c, i, g, n, l, j, p, x, X, hu, (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
+    case Kv.KP.k23{+e}: %Equal.sym(Nat, k, Nu.n23(), e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); piece_23(c, i, g, n, l, j, p, x, X, hu, (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
     case Kv.KP.k24{+j0, +e}: %Equal.sym(Nat, k, 24n+j0, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); Empty.absurd(AtW(Way(24n+j0, x, g, l, j, p), At(c, i, g, n, j, p, X)), (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
     case Kv.KP.other{+h}: %Equal.sym(Nat, Way(k, x, g, l, j, p), 1n, way_other(k, x, g, l, j, p, h)) : AtW(_, At(c, i, g, n, j, p, X)); bare_go(k, c, w, i, g, n, j, p, x, X, h, v)
 

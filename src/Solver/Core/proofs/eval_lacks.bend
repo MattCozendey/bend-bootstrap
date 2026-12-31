@@ -16,6 +16,7 @@ import ./store_is.bend as Si
 import ./subst_terms.bend as Tm
 import ./check_types.bend as Ty
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The tables of the walk
 # ----------------------
@@ -117,7 +118,7 @@ def closed_gone(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, +X: Bk.Term,
       Gone{o, {==}, imp_and(o, Mg.Term.lacks(X, i), closed_lacks(c, w, t, X, pt, h, i))}
 
 # the variable t is not i
-def var_lacks(-N: Mg.Names, +t: U32, -X: Bk.Term, +i: Nat, q: Bo.False(Nat.is_eq(U32.to_nat(S.Ref.at(t)), i)), v: Mg.View0<N, t, 23n, X>) -> Bo.True(Mg.Term.lacks(X, i)):
+def var_lacks(-N: Mg.Names, +t: U32, -X: Bk.Term, +i: Nat, q: Bo.False(Nat.is_eq(U32.to_nat(S.Ref.at(t)), i)), v: Mg.View0<N, t, Nu.n23(), X>) -> Bo.True(Mg.Term.lacks(X, i)):
   match v:
     case Mg.View0{_, eq, _}:
       %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(t))}, eq) : Bo.True(Mg.Term.lacks(_, i))
@@ -129,11 +130,11 @@ def var_gone(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, +X: Bk.Term, +p
     case 0n True{}:
       Gone{False{}, {==}, {==}}
     case 0n False{}:
-      Gone{o, {==}, imp_and(o, Mg.Term.lacks(X, i), var_lacks(St.Ctx.N(c), t, X, i, eq, Mg.Is.view(St.Ctx.N(c), w, t, X, pt, 23n, Equal.cong(U32, Nat, y => U32.to_nat(y), S.Ref.kind(t), 23, Nq.eq.of(S.Ref.kind(t), 23, h)))))}
+      Gone{o, {==}, imp_and(o, Mg.Term.lacks(X, i), var_lacks(St.Ctx.N(c), t, X, i, eq, Mg.Is.view(St.Ctx.N(c), w, t, X, pt, Nu.n23(), Equal.cong(U32, Nat, y => U32.to_nat(y), S.Ref.kind(t), 23, Nq.eq.of(S.Ref.kind(t), 23, h)))))}
     case 1n+_ True{}:
       Gone{False{}, {==}, {==}}
     case 1n+_ False{}:
-      Gone{o, {==}, imp_and(o, Mg.Term.lacks(X, i), var_lacks(St.Ctx.N(c), t, X, i, eq, Mg.Is.view(St.Ctx.N(c), w, t, X, pt, 23n, Equal.cong(U32, Nat, y => U32.to_nat(y), S.Ref.kind(t), 23, Nq.eq.of(S.Ref.kind(t), 23, h)))))}
+      Gone{o, {==}, imp_and(o, Mg.Term.lacks(X, i), var_lacks(St.Ctx.N(c), t, X, i, eq, Mg.Is.view(St.Ctx.N(c), w, t, X, pt, Nu.n23(), Equal.cong(U32, Nat, y => U32.to_nat(y), S.Ref.kind(t), 23, Nq.eq.of(S.Ref.kind(t), 23, h)))))}
 
 # a row that the walk does not open
 def other_gone(n: Nat, +m: St.M, -P: Bool, +o: Bool, +i: Nat) -> Gone<m, P, E.Lacks.go(n, E.Lacks{1n, 0n, S.View{St.st(m), 0, 0, 0, 0}, o}, i)>:

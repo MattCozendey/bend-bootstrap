@@ -19,6 +19,7 @@ import ./laws.bend as La
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -148,13 +149,13 @@ def held(r: Co.Hold<Ob.Obj>, +ds: List<&2, Nt.Home>, +st: Eng()) -> {State(Co.Re
 def doubt(d: Co.Doubt, +ss: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Eng()) -> {State(En.Reach.doubt(d, ss, hs, k, ts, st)) == st : Eng()}:
   match d:
     case Co.Doubt{_, +qs, +ds}:
-      held(En.Hold.all(ds, En.Engine.users(st), En.Hold.go(32n, Co.Hold{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, qs, ts})), ds, st)
+      held(En.Hold.all(ds, En.Engine.users(st), En.Hold.go(Nu.n32(), Co.Hold{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, qs, ts})), ds, st)
 
 # FACT: this part of the search does not touch the engine
 def lose(w: Walk(), +ls: List<&2, Nt.Home>, +ss: List<&2, Nt.Home>) -> {State(En.Reach.lose(w, ls, ss)) == State(w) : Eng()}:
   match w:
     case Wk.Walk{_, +hs, +k, +ts, +st}:
-      doubt(En.Doubt.go(32n, hs, Co.Doubt{ls, Hm.Homes.none(Unit), Nil{}}), ss, hs, k, ts, st)
+      doubt(En.Doubt.go(Nu.n32(), hs, Co.Doubt{ls, Hm.Homes.none(Unit), Nil{}}), ss, hs, k, ts, st)
 
 # The search
 # ----------

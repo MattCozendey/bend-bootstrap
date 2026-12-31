@@ -10,6 +10,7 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../Code/impl.bend as Cd
 import ../../Link/spec.bend as Ls
 import ./rt_len.bend as Rln
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Ws.labs(ws: List<&2, Cd.Word32>) -> Nat:
   Rln.Ws.m(0n, ws)
@@ -30,10 +31,10 @@ def bodies.labs.con(b: Cd.Body, +rest: List<&2, Cd.Body>) ->
 def out.body.labs(o: Cd.Out, +f: Nt.Fn, +k: Nat) -> {Body.labs(Cd.Out.body(o, f, k)) == Out.labs(o) : Nat}:
   Rln.out.body.m(0n, o, f, k)
 
-def rt.labs.bound(+y: Rt.Layout) -> {Nat.is_le(Rln.Funs.m(0n, Rt.Runtime.funs.of(y)), 2000n) == True{} : Bool}:
+def rt.labs.bound(+y: Rt.Layout) -> {Nat.is_le(Rln.Funs.m(0n, Rt.Runtime.funs.of(y)), Nu.n2000()) == True{} : Bool}:
   {==}
 
 def rt.labs.le(+y: Rt.Layout) ->
-  {Nat.is_le(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), 2000n) == True{} : Bool}:
-  K.le.trans(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), Rln.Funs.m(0n, Rt.Runtime.funs.of(y)), 2000n,
+  {Nat.is_le(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), Nu.n2000()) == True{} : Bool}:
+  K.le.trans(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), Rln.Funs.m(0n, Rt.Runtime.funs.of(y)), Nu.n2000(),
     Rln.funs.m.le(0n, Rt.Runtime.funs.of(y)), rt.labs.bound(y))

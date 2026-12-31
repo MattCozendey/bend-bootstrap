@@ -6,6 +6,7 @@ import ../../../Shared/proofs/half.bend as H
 import ../../../Shared/order.bend as Ord
 import ../../../Shared/proofs/order.bend as Ord1
 import ../label.bend as Lb
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The order of names
 # ==================
@@ -38,14 +39,14 @@ def Name() -> Data:
   List<&2, Word(8n)>
 
 # a byte is the lowest 8 bits of its number
-def byte.low(+a: Word(8n)) -> {Sd.Word.low(8n, 24n, H.bits(Sd.Byte.to_u32(a))) == a : Word(8n)}:
-  %Equal.sym(Word(32n), Sd.Word.pad(8n, 24n, a), W.cat(8n, 24n, a, Word.zero(24n)), W.pad.cat(8n, 24n, a)) : {Sd.Word.low(8n, 24n, _) == a : Word(8n)}
-  W.low.cat(8n, 24n, a, Word.zero(24n))
+def byte.low(+a: Word(8n)) -> {Sd.Word.low(8n, Nu.n24(), H.bits(Sd.Byte.to_u32(a))) == a : Word(8n)}:
+  %Equal.sym(Word(Nu.n32()), Sd.Word.pad(8n, Nu.n24(), a), W.cat(8n, Nu.n24(), a, Word.zero(Nu.n24())), W.pad.cat(8n, Nu.n24(), a)) : {Sd.Word.low(8n, Nu.n24(), _) == a : Word(8n)}
+  W.low.cat(8n, Nu.n24(), a, Word.zero(Nu.n24()))
 
 def byte.eq(+a: Word(8n), +b: Word(8n), h: {Sd.Byte.to_u32(a) == Sd.Byte.to_u32(b) : U32}) -> {a == b : Word(8n)}:
   %byte.low(a) : {_ == b : Word(8n)}
-  %byte.low(b) : {Sd.Word.low(8n, 24n, H.bits(Sd.Byte.to_u32(a))) == _ : Word(8n)}
-  Equal.cong(U32, Word(8n), u => Sd.Word.low(8n, 24n, H.bits(u)), Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), h)
+  %byte.low(b) : {Sd.Word.low(8n, Nu.n24(), H.bits(Sd.Byte.to_u32(a))) == _ : Word(8n)}
+  Equal.cong(U32, Word(8n), u => Sd.Word.low(8n, Nu.n24(), H.bits(u)), Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), h)
 
 def name.eq(j: Name(), k: Name(), h: {Lb.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Name()}:
   match j k:

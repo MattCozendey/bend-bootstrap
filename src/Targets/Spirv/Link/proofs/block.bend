@@ -20,6 +20,7 @@ import ./buffers.bend as Bf
 import ./rel.bend as Re
 import ./decode.bend as De
 import ./state.bend as St
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Linked instruction blocks in buffer 3
 # =====================================
@@ -202,7 +203,7 @@ def wd.ref.is_const(w: Nt.Wd) -> Sigma<&2, &2, Cd.Word32, wl => Sigma<&2, &2, Cd
     case Nt.Wd.nat{n}:
       (Cd.Word32.k{U32.from_nat(n)}, (Cd.Word32.k{Wo.High(Wo.Kind.nat(), 16)}, {==}))
     case Nt.Wd.word{+n, w0}:
-      (Cd.Word32.k{U32{Sd.Word.resize(n, 32n, w0)}}, (Cd.Word32.k{Wo.High(Wo.Kind.word(n), 16)}, {==}))
+      (Cd.Word32.k{U32{Sd.Word.resize(n, Nu.n32(), w0)}}, (Cd.Word32.k{Wo.High(Wo.Kind.word(n), 16)}, {==}))
     case Nt.Wd.u32{w0}:
       (Cd.Word32.k{U32{w0}}, (Cd.Word32.k{Wo.High(Wo.Kind.u32(), 16)}, {==}))
     case Nt.Wd.fun{f}:
@@ -216,7 +217,7 @@ def wd.ref.is_const(w: Nt.Wd) -> Sigma<&2, &2, Cd.Word32, wl => Sigma<&2, &2, Cd
     case Nt.Wd.fwd{a}:
       (Cd.Word32.k{Cd.Low8(a)}, (Cd.Word32.k{Wo.High(Wo.Kind.fwd(), 0)}, {==}))
     case Nt.Wd.adr{+a}:
-      (Cd.Word32.k{U32.shln(U32.from_nat(a), 3n)}, (Cd.Word32.k{U32.shrn(U32.from_nat(a), 29n)}, {==}))
+      (Cd.Word32.k{U32.shln(U32.from_nat(a), 3n)}, (Cd.Word32.k{U32.shrn(U32.from_nat(a), Nu.n29())}, {==}))
     case Nt.Wd.num{n}:
       (Cd.Word32.k{U32.from_nat(n)}, (Cd.Word32.k{0}, {==}))
     case Nt.Wd.slot{a, n}:

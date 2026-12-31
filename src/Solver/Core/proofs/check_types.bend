@@ -17,6 +17,7 @@ import ./eval.bend as El
 import ./check_base.bend as B
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Types in their weak heads
 # =========================
@@ -201,7 +202,7 @@ type FunGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Fun, -R: Bk.Term> is Data:
 
 def fun_row(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T: Bk.Term, +es: Ctx.Terms(), +pe: Su.Env(c, w, e, es),
-  +cv: Su.Covers(T, es), eT: {R == Ev.Term.subst(T, es, 0n) : Bk.Term}, r: Row2<c, w, m, t, 17n, T>
+  +cv: Su.Covers(T, es), eT: {R == Ev.Term.subst(T, es, 0n) : Bk.Term}, r: Row2<c, w, m, t, Nu.n17(), T>
 ) -> FunGot<c, w, m, Ch.Fun.view(S.Row.view(St.st(m), t), e), R>:
   match r:
     case Row2{+n, +a, +b, +d, +X, +Y, ev, px, py, ko, +eq}:
@@ -218,7 +219,7 @@ def fun_if(
 ) -> FunGot<c, w, m, Ch.Fun.if(b, St.st(m), t, e), R>:
   match b p:
     case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
-      fun_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 17n, kind_is(t, 17, eb), {==}))
+      fun_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, Nu.n17(), kind_is(t, 17, eb), {==}))
     case False{} _:
       FunGot.no{w, m, S.RFL(), Nil{}, Ch.Cod.at{False{}, S.RFL(), Nil{}}, Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), valued_tight(c, w, S.RFL(), Bk.Term.Rfl{}, Sl.is_rfl(c, w), {==})}
 
@@ -257,7 +258,7 @@ type SigGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Sig, -R: Bk.Term> is Data:
 
 def sig_row(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T: Bk.Term, +es: Ctx.Terms(), +pe: Su.Env(c, w, e, es),
-  +cv: Su.Covers(T, es), eT: {R == Ev.Term.subst(T, es, 0n) : Bk.Term}, r: Row2<c, w, m, t, 18n, T>
+  +cv: Su.Covers(T, es), eT: {R == Ev.Term.subst(T, es, 0n) : Bk.Term}, r: Row2<c, w, m, t, Nu.n18(), T>
 ) -> SigGot<c, w, m, Ch.Sig.view(S.Row.view(St.st(m), t), e), R>:
   match r:
     case Row2{+n, +a, +b, +d, +X, +Y, ev, px, py, ko, +eq}:
@@ -274,7 +275,7 @@ def sig_if(
 ) -> SigGot<c, w, m, Ch.Sig.if(b, St.st(m), t, e), R>:
   match b p:
     case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
-      sig_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 18n, kind_is(t, 18, eb), {==}))
+      sig_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, Nu.n18(), kind_is(t, 18, eb), {==}))
     case False{} _:
       SigGot.no{w, m, False{}, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
 

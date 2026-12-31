@@ -22,6 +22,7 @@ import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The walk of the live check
 # ==========================
@@ -335,13 +336,13 @@ def use_of(-c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, -w: Mg.Rows, +m: St.M, +ok:
 # New variables
 # -------------
 
-def lt_uses(+d: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), +l: U32, h: R.Tr(U32.is_lt(l, U.U(P.Pow(d))))) -> R.Tr(Nat.is_lt(U32.to_nat(l), P.Pow(d))):
+def lt_uses(+d: Nat, +hd: R.Tr(N.fits(Nu.n32(), P.Pow(d))), +l: U32, h: R.Tr(U32.is_lt(l, U.U(P.Pow(d))))) -> R.Tr(Nat.is_lt(U32.to_nat(l), P.Pow(d))):
   %U321.to.from(P.Pow(d), hd) : R.Tr(Nat.is_lt(U32.to_nat(l), _))
   %R.lt_u(l, U.U(P.Pow(d))) : R.Tr(_)
   h
 
-def inc_level(+d: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), +l: U32, +h: R.Tr(U32.is_lt(l, U.U(P.Pow(d))))) -> {U32.to_nat(U32.inc(l)) == 1n+U32.to_nat(l) : Nat}:
-  Cl.inc_to(l, N.fits.le(32n, 1n+U32.to_nat(l), P.Pow(d), K.lt.le(U32.to_nat(l), P.Pow(d), lt_uses(d, hd, l, h)), hd))
+def inc_level(+d: Nat, +hd: R.Tr(N.fits(Nu.n32(), P.Pow(d))), +l: U32, +h: R.Tr(U32.is_lt(l, U.U(P.Pow(d))))) -> {U32.to_nat(U32.inc(l)) == 1n+U32.to_nat(l) : Nat}:
+  Cl.inc_to(l, N.fits.le(Nu.n32(), 1n+U32.to_nat(l), P.Pow(d), K.lt.le(U32.to_nat(l), P.Pow(d), lt_uses(d, hd, l, h)), hd))
 
 def bind_no(-c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, -w: Mg.Rows, -m: St.M, -p: Nat, -us: Lf.Leaf<U32>, -es: Ens, -s: S.St, z: Sl.Halted<c, w, m, s>) -> Step<c, d, most, i, w, m, p, L.Walk.no(s, Ar.arr(U32, us)), us, es>:
   match z:
@@ -424,7 +425,7 @@ def bound(+depth: U32, +k: Nat, -l: U32, e: {U32.to_nat(U32.inc(l)) == 1n+U32.to
   Equal.trans(Nat, U32.to_nat(U32.inc(l)), 1n+U32.to_nat(l), Nat.add(U32.to_nat(depth), 1n+k), e,
     (%Equal.sym(Nat, U32.to_nat(l), Nat.add(U32.to_nat(depth), k), h) : {1n+_ == Nat.add(U32.to_nat(depth), 1n+k) : Nat}; Equal.sym(Nat, Nat.add(U32.to_nat(depth), 1n+k), 1n+Nat.add(U32.to_nat(depth), k), K.add.succ(U32.to_nat(depth), k))))
 
-def guard_bind(-c: St.Ctx, +d: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), -most: Nat, -p: Nat, +g: L.Guard, +k: Nat, +l: U32, +h: R.Tr(U32.is_lt(l, U.U(P.Pow(d)))), y: GuardOk<St.Ctx.N(c), d, most, p, g, k, l>) -> GuardOk<St.Ctx.N(c), d, most, p, g, 1n+k, U32.inc(l)>:
+def guard_bind(-c: St.Ctx, +d: Nat, +hd: R.Tr(N.fits(Nu.n32(), P.Pow(d))), -most: Nat, -p: Nat, +g: L.Guard, +k: Nat, +l: U32, +h: R.Tr(U32.is_lt(l, U.U(P.Pow(d)))), y: GuardOk<St.Ctx.N(c), d, most, p, g, k, l>) -> GuardOk<St.Ctx.N(c), d, most, p, g, 1n+k, U32.inc(l)>:
   match y:
     case GuardOk{hu, ho, hn, hm, hl}:
       GuardOk{bound(R.Gdepth(g), k, l, inc_level(d, hd, l, h), hu), ho, hn, hm,
@@ -435,7 +436,7 @@ def le_inc(es: Ens, +l: U32, e: {U32.to_nat(U32.inc(l)) == 1n+U32.to_nat(l) : Na
   le_up(es, U32.to_nat(l), h)
 
 # the body of a binder at the front
-def add_bind(-c: St.Ctx, +d: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), -most: Nat, -w: Mg.Rows, -p: Nat, +l: U32, +g: L.Guard, +k: Nat, -t: U32, -T: Bk.Term, +es: Ens,
+def add_bind(-c: St.Ctx, +d: Nat, +hd: R.Tr(N.fits(Nu.n32(), P.Pow(d))), -most: Nat, -w: Mg.Rows, -p: Nat, +l: U32, +g: L.Guard, +k: Nat, -t: U32, -T: Bk.Term, +es: Ens,
   pt: St.Is(c, w, t, T), x: TermOk<T, 1n+U32.to_nat(l)>, y: GuardOk<St.Ctx.N(c), d, most, p, g, k, l>, +r: Rest(c, d, most, w, p, U32.to_nat(l), es), +h: R.Tr(U32.is_lt(l, U.U(P.Pow(d))))) ->
   EsOk(c, d, most, w, p, Con{En.term{U32.inc(l), g, 1n+k, True{}, False{}, t, T}, es}):
   +e = inc_level(d, hd, l, h)
@@ -578,7 +579,7 @@ def WkOne(+u: WkH, top2: Bool, a: U32, X: Bk.Term) -> En:
 def mkH(d: Nat, most: Nat, p: Nat, l: U32, g: L.Guard, kk: Nat, top: Bool, leaf: Bool, t: U32, rest: Ens) -> WkH:
   WkH{d, most, p, l, g, kk, top, leaf, t, rest}
 
-def mkE(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -us: Lf.Leaf<U32>, -d: Nat, -most: Nat, -p: Nat, -l: U32, -g: L.Guard, -kk: Nat, -rest: Ens, hd: R.Tr(N.fits(32n, P.Pow(d))), ok: St.Ok<c, w, m>, fu: P.Full(U32, d, us), gg: GuardOk<St.Ctx.N(c), d, most, p, g, kk, l>, gr: Rest(c, d, most, w, p, U32.to_nat(l), rest)) -> WkE<c, w, m, us, d, most, p, l, g, kk, rest>:
+def mkE(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -us: Lf.Leaf<U32>, -d: Nat, -most: Nat, -p: Nat, -l: U32, -g: L.Guard, -kk: Nat, -rest: Ens, hd: R.Tr(N.fits(Nu.n32(), P.Pow(d))), ok: St.Ok<c, w, m>, fu: P.Full(U32, d, us), gg: GuardOk<St.Ctx.N(c), d, most, p, g, kk, l>, gr: Rest(c, d, most, w, p, U32.to_nat(l), rest)) -> WkE<c, w, m, us, d, most, p, l, g, kk, rest>:
   WkE{hd, ok, fu, gg, gr}
 
 def t_id(T: Bk.Term) -> Bk.Term:
@@ -740,7 +741,7 @@ def level_at(+l: U32, +x: U32, +h: R.Tr(Nat.is_le(1n+U32.to_nat(x), U32.to_nat(l
   +n = U32.to_nat(l)
   %R.u_to(l) : {U32.sub(_, U32.inc(x)) == U.U(Nat.sub(n, 1n+U32.to_nat(x))) : U32}
   %R.u_to(U32.inc(x)) : {U32.sub(U.U(n), _) == U.U(Nat.sub(n, 1n+U32.to_nat(x))) : U32}
-  %Equal.sym(Nat, U32.to_nat(U32.inc(x)), 1n+U32.to_nat(x), Cl.inc_to(x, N.fits.le(32n, 1n+U32.to_nat(x), n, h, Dou.fits.u32(l)))) : {U32.sub(U.U(n), U.U(_)) == U.U(Nat.sub(n, 1n+U32.to_nat(x))) : U32}
+  %Equal.sym(Nat, U32.to_nat(U32.inc(x)), 1n+U32.to_nat(x), Cl.inc_to(x, N.fits.le(Nu.n32(), 1n+U32.to_nat(x), n, h, Dou.fits.u32(l)))) : {U32.sub(U.U(n), U.U(_)) == U.U(Nat.sub(n, 1n+U32.to_nat(x))) : U32}
   U.sub(n, 1n+U32.to_nat(x), h)
 
 def level_is(+n: Nat, +i: Nat, h: R.Tr(Nat.is_le(1n+i, n))) -> {n == 1n+Nat.add(Nat.sub(n, 1n+i), i) : Nat}:
@@ -761,7 +762,7 @@ def term_lo(-T: Bk.Term, -l: Nat, x: TermOk<T, l>) -> R.Tr(Nat.is_le(Mg.Term.loo
     case TermOk{lo, be}:
       lo
 
-def term_23(-c: St.Ctx, -i: Nat, -w: Mg.Rows, +m: St.M, +us: Lf.Leaf<U32>, +u: WkH, +env: WkEnv(c, w, m, us, u), -T: Bk.Term, +eq: {T == Bk.Term.Var{U32.to_nat(S.Ref.at(WkT(u)))} : Bk.Term}, +ek: {U.U(23n) == S.Ref.kind(WkT(u)) : U32}, +gt: TermOk<T, WkL(u)>, lok: WkLeaf(u)) -> WkGo(c, i, w, m, us, u, T):
+def term_23(-c: St.Ctx, -i: Nat, -w: Mg.Rows, +m: St.M, +us: Lf.Leaf<U32>, +u: WkH, +env: WkEnv(c, w, m, us, u), -T: Bk.Term, +eq: {T == Bk.Term.Var{U32.to_nat(S.Ref.at(WkT(u)))} : Bk.Term}, +ek: {U.U(Nu.n23()) == S.Ref.kind(WkT(u)) : U32}, +gt: TermOk<T, WkL(u)>, lok: WkLeaf(u)) -> WkGo(c, i, w, m, us, u, T):
   match u env:
     case WkH{+d, +most, +p, +l, +g, +kk, +top, +leaf, +t, +rest} WkE{+hd, +ok, +fu, +gg, +gr}:
       +u0 = mkH(d, most, p, l, g, kk, top, leaf, t, rest)
@@ -769,8 +770,8 @@ def term_23(-c: St.Ctx, -i: Nat, -w: Mg.Rows, +m: St.M, +us: Lf.Leaf<U32>, +u: W
       +T2 = t_id(Bk.Term.Var{U32.to_nat(x)})
       +lo = term_lo(T2, U32.to_nat(l), term_is(T, T2, U32.to_nat(l), eq, gt))
       +v = Nat.sub(U32.to_nat(l), 1n+U32.to_nat(x))
-      +hf = wk_front_no(u0, T2, 23n, ek, {==}, lok)
-      on_way(c, i, w, m, us, u0, 23n, 0n, T, T2, eq, ek, {==},
+      +hf = wk_front_no(u0, T2, Nu.n23(), ek, {==}, lok)
+      on_way(c, i, w, m, us, u0, Nu.n23(), 0n, T, T2, eq, ek, {==},
         (%Equal.sym(U32, U32.sub(l, U32.inc(x)), U.U(v), level_at(l, x, lo)) : Step<c, d, most, i, w, m, p, L.Use.of(St.st(m), Ar.arr(U32, us), _, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, T2}, rest}>;
         use_of(c, d, most, i, w, m, ok, p, us, fu, v, rest, R.snd(R.Tr(Es.le(rest, U32.to_nat(l))), EsOk(c, d, most, w, p, rest), gr), Con{En.term{l, g, kk, top, leaf, t, T2}, rest},
           us2 => s => y => St.May.yes{Ar.Both{Lt.Tr.var{U32.to_nat(l), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), top, U32.to_nat(x), v, its(St.Ctx.N(c), St.Ctx.ds(c), i, rest), us2, {==}, level_is(U32.to_nat(l), U32.to_nat(x), lo),
@@ -956,23 +957,23 @@ def term_at_go(k: Nat, -c: St.Ctx, -i: Nat, -w: Mg.Rows, +m: St.M, +us: Lf.Leaf<
     case 16n Mg.View0{ok1, +eq, cu0}:
       Rf.free_no(S.Ref.at(WkT(u)), (%eq : R.Tr(Mg.Term.below(_, 0n)); term_be(T, WkL(u), gt)), WkGo(c, i, w, m, us, u, T))
     case 17n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
-      term_noop(c, i, w, m, us, u, env, 17n, T, Bk.Term.All{Mg.Quan.of(mm), X, Y}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
+      term_noop(c, i, w, m, us, u, env, Nu.n17(), T, Bk.Term.All{Mg.Quan.of(mm), X, Y}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
     case 18n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
-      term_noop(c, i, w, m, us, u, env, 18n, T, Bk.Term.Sig{Mg.Quan.of(mm), X, Y}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
+      term_noop(c, i, w, m, us, u, env, Nu.n18(), T, Bk.Term.Sig{Mg.Quan.of(mm), X, Y}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
     case 19n Mg.View1{+mm, +a, +b, +e, +X, r, +px, +eq}:
-      term_noop(c, i, w, m, us, u, env, 19n, T, Bk.Term.Typ{X}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
+      term_noop(c, i, w, m, us, u, env, Nu.n19(), T, Bk.Term.Typ{X}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
     case 20n Mg.ViewL{+ks, ok1, p1, +eq}:
-      term_noop(c, i, w, m, us, u, env, 20n, T, Bk.Term.Enu{ks}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
+      term_noop(c, i, w, m, us, u, env, Nu.n20(), T, Bk.Term.Enu{ks}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
     case 21n Mg.View3{+mm, +a, +b, +e, +X, +Y, +Z, r, +px, +py, +pz, +eq}:
-      term_noop(c, i, w, m, us, u, env, 21n, T, Bk.Term.Eql{X, Y, Z}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
+      term_noop(c, i, w, m, us, u, env, Nu.n21(), T, Bk.Term.Eql{X, Y, Z}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
     case 22n Mg.View0{ok1, +eq, cu0}:
-      term_noop(c, i, w, m, us, u, env, 22n, T, Bk.Term.Rfl{}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
+      term_noop(c, i, w, m, us, u, env, Nu.n22(), T, Bk.Term.Rfl{}, eq, ek, {==}, {==}, {==}, {==}, Unit{}, lok)
     case 23n Mg.View0{ok1, +eq, cu0}:
       term_23(c, i, w, m, us, u, env, T, eq, ek, gt, lok)
     case 24n+j v:
       Empty.absurd(WkGo(c, i, w, m, us, u, T), v)
 
-def term_at(k: Nat, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: Nat, +us: Lf.Leaf<U32>, +fu: P.Full(U32, d, us), +l: U32, +g: L.Guard, +kk: Nat, +top: Bool, +leaf: Bool, +t: U32, +rest: Ens, +gg: GuardOk<St.Ctx.N(c), d, most, p, g, kk, l>, +gr: Rest(c, d, most, w, p, U32.to_nat(l), rest), +no: St.NamesOk<St.Ctx.N(c)>, +T: Bk.Term, +ek: {U.U(k) == S.Ref.kind(t) : U32}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T), +gt: TermOk<T, U32.to_nat(l)>, +lok: Leaf.ok(leaf, top, t),
+def term_at(k: Nat, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(Nu.n32(), P.Pow(d))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: Nat, +us: Lf.Leaf<U32>, +fu: P.Full(U32, d, us), +l: U32, +g: L.Guard, +kk: Nat, +top: Bool, +leaf: Bool, +t: U32, +rest: Ens, +gg: GuardOk<St.Ctx.N(c), d, most, p, g, kk, l>, +gr: Rest(c, d, most, w, p, U32.to_nat(l), rest), +no: St.NamesOk<St.Ctx.N(c)>, +T: Bk.Term, +ek: {U.U(k) == S.Ref.kind(t) : U32}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T), +gt: TermOk<T, U32.to_nat(l)>, +lok: Leaf.ok(leaf, top, t),
   hq: St.May<m, Asked(Bool.and(top, L.Ref.may_call(t)), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), T, Rf.Tk(t))>
 ) -> Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, T}, rest}>:
   term_at_go(k, c, i, w, m, us, WkH{d, most, p, l, g, kk, top, leaf, t, rest}, WkE{hd, ok, fu, gg, gr}, no, T, ek, v, gt, lok, hq)

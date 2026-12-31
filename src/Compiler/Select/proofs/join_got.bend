@@ -17,6 +17,7 @@ import ./join_env.bend as E
 import ./join_sym.bend as Y
 import ../../Flow/proofs/view.bend as Fv
 import ../../Native/proofs/view.bend as Nv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Cells
 # -----
@@ -302,7 +303,7 @@ def half.go(+a: Fl.Atom, +c: Fl.Atom, +b: Fl.Atom, +i: Nat, +g: Fl.Val, +x: U32,
       q
 
 def half.prim(p: Nt.Prim, +a: Fl.Atom, +c: Fl.Atom, +ks: List<&2, Sl.Known>, +b: Fl.Atom, +i: Nat, +g: Fl.Val, +x: U32, +k: Y.Knowns(ks, g), +e: {Sl.Known.at(ks, b) == Some{Fl.Op.prim{p, a, c}} : Maybe<&2, Fl.Op>}, +n: {Fl.Val.at(g, i) == Some{Fl.Val.u32{x}} : E.Mv()}, h: E.T(Sl.Op.is_half(Some{Fl.Op.prim{p, a, c}}, Fl.Atom.loc{i}))) -> Halved(b, g, x):
-  Nv.prim.at.f(18n, Data, p,
+  Nv.prim.at.f(Nu.n18(), Data, p,
     it => E.T(Sl.Op.is_half(Some{Fl.Op.prim{it, a, c}}, Fl.Atom.loc{i})),
     _ => {False{} == True{} : Bool},
     it => result => @+e: {Sl.Known.at(ks, b) == Some{Fl.Op.prim{it, a, c}} : Maybe<&2, Fl.Op>} -> @h: result -> Halved(b, g, x),

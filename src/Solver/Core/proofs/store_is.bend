@@ -20,6 +20,7 @@ import ./store_keep.bend as Kp
 import ./store_grow.bend as Gr
 import ../../../Shared/proofs/u32.bend as U321
 import ./kind_view.bend as Kv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What a number says of its term
 # ==============================
@@ -108,13 +109,13 @@ def zero_nat(+x: U32, h: {U32.to_nat(x) == 0n : Nat}) -> {x == 0 : U32}:
 
 def inc_nat(+x: U32, h: Bo.True(U32.is_lt(x, 4294967290))) -> {U32.to_nat(U32.inc(x)) == 1n+U32.to_nat(x) : Nat}:
   +q = U32.to_nat(x)
-  +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, Gr.nat_ok(x))),
+  +f = Equal.trans(Bool, N.fits(Nu.n32(), 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(Nu.n32(), 1n+q), Q.below.top(q, Gr.nat_ok(x))),
     (%Equal.sym(U32, U.U(q), x, Gr.back(x)) : Bo.True(U32.is_lt(_, 4294967295)); Q.lt.trans(x, 4294967290, 4294967295, h, {==})))
   %Gr.back(x) : {U32.to_nat(U32.inc(_)) == 1n+q : Nat}
   U321.to.from(1n+q, f)
 
 # a variable needs an index
-def var_no(-G: Type, -N: Mg.Names, +t: U32, +ok: Bo.True(Mg.Leaf.ok(N, 23n, t)), h: Bo.True(U32.is_zero(S.Ref.loose(t)))) -> G:
+def var_no(-G: Type, -N: Mg.Names, +t: U32, +ok: Bo.True(Mg.Leaf.ok(N, Nu.n23(), t)), h: Bo.True(U32.is_zero(S.Ref.loose(t)))) -> G:
   +p = Bool.not(Mg.Ref.is_new(t))
   +q = U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3))
   +r = U32.is_lt(S.Ref.at(t), S.LEVELS())
@@ -149,7 +150,7 @@ def tight_row(-w: Mg.Rows, +t: U32, -T: Bk.Term, +m: U32, -a: U32, -b: U32, -c: 
 def leaf_tight(-N: Mg.Names, +t: U32, k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: Bo.True(Mg.Leaf.ok(N, k, t)), h: Bo.True(S.Ref.is_closed(t))) -> {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat}:
   Kv.on_form0_eq(k, k => Bo.True(Mg.Leaf.ok(N, k, t)) -> {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat}, f,
     _ => {==}, _ => {==}, _ => {==}, _ => {==}, _ => {==},
-    ok => var_no({Mg.Term.loose(Mg.Leaf(N, 23n, S.Ref.at(t))) == 0n : Nat}, N, t, ok, closed_zero(t, h)))(ok)
+    ok => var_no({Mg.Term.loose(Mg.Leaf(N, Nu.n23(), S.Ref.at(t))) == 0n : Nat}, N, t, ok, closed_zero(t, h)))(ok)
 
 def tight_leaf(-N: Mg.Names, +t: U32, k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: Bo.True(Mg.Leaf.ok(N, k, t)), h: {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat}) -> Bo.True(S.Ref.is_closed(t)):
   Kv.on_form0_eq(k, k => Bo.True(Mg.Leaf.ok(N, k, t)) -> {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat} -> Bo.True(S.Ref.is_closed(t)), f,
@@ -288,7 +289,7 @@ def leaf_old(-N: Mg.Names, +t: U32, +k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: B
     ok => solid_get(N, no, S.Ref.at(t), K.and.r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok))),
     ok => {==},
     ok => {==},
-    ok => Ar.no(Bo.True(Mg.Term.below(Mg.Leaf(N, 16n, S.Ref.at(t)), 0n)), Equal.trans(Bool, False{}, Mg.Ref.is_new(t), True{}, Equal.sym(Bool, Mg.Ref.is_new(t), False{}, h), K.and.r(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok))),
+    ok => Ar.no(Bo.True(Mg.Term.below(Mg.Leaf(N, Nu.n16(), S.Ref.at(t)), 0n)), Equal.trans(Bool, False{}, Mg.Ref.is_new(t), True{}, Equal.sym(Bool, Mg.Ref.is_new(t), False{}, h), K.and.r(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok))),
     ok => {==},
     ok => {==})(ok)
 
@@ -340,11 +341,11 @@ def one_nat(d: Nat, w: Nat, h: Bo.True(Nat.is_lt(d, w))) -> {N.to(w, One(d, w)) 
     case 1n++e 1n++p:
       Equal.cong(Nat, Nat, n => Nat.double(n), N.to(p, One(e, p)), P.Pow(e), one_nat(e, p, h))
 
-def fits_one(+d: Nat, +x: U32, g: Bo.True(Nat.is_lt(d, 32n)), h: Bo.True(U32.is_lt(x, U32{One(d, 32n)}))) -> Bo.True(B.Fits(d, x)):
-  B.fits_nat(d, x, (%one_nat(d, 32n, g) : Bo.True(Nat.is_lt(U32.to_nat(x), _)); Q.lt.nat(x, U32{One(d, 32n)}, h)))
+def fits_one(+d: Nat, +x: U32, g: Bo.True(Nat.is_lt(d, Nu.n32())), h: Bo.True(U32.is_lt(x, U32{One(d, Nu.n32())}))) -> Bo.True(B.Fits(d, x)):
+  B.fits_nat(d, x, (%one_nat(d, Nu.n32(), g) : Bo.True(Nat.is_lt(U32.to_nat(x), _)); Q.lt.nat(x, U32{One(d, Nu.n32())}, h)))
 
 def shape_lt(+x: U32, h: Bo.True(U32.is_lt(x, 16777216))) -> B.Shape24<x>:
-  B.shape24(x, fits_one(24n, x, {==}, h), B.bits(x))
+  B.shape24(x, fits_one(Nu.n24(), x, {==}, h), B.bits(x))
 
 def not_new(-t: U32, h: Bo.False(Mg.Ref.is_new(t))) -> Bo.True(Bool.not(Mg.Ref.is_new(t))):
   %Equal.sym(Bool, Mg.Ref.is_new(t), False{}, h) : Bo.True(Bool.not(_))

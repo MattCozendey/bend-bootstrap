@@ -11,6 +11,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../impl.bend as Ma
 import ./checks.bend as Ck
 import ./start.bend as St
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Lane startup definitions and quiet-step combinator
 # ==================================================
@@ -36,4 +37,4 @@ def Begin(+n: U32, more: List<&2, Sx.Val>, turns: Nat) -> Ln.Lane:
 
 # whether the number is not 0
 def Other(n: U32) -> Bool:
-  I.Int.is_ne(32n, Me.Word.of(n), Word.zero(32n))
+  I.Int.is_ne(Nu.n32(), Me.Word.of(n), Word.zero(Nu.n32()))

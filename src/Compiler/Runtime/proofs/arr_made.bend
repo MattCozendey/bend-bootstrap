@@ -29,6 +29,7 @@ import ../../../Shared/proofs/half.bend as H
 import ./arr_tree.bend as At
 import ./arr_room.bend as Ar
 import ./arr_seal.bend as Ase
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The results
 # -----------
@@ -155,21 +156,21 @@ def rows.le(n: Nat, +r: Nat, +c: Nat, +h: Sp.Le(r, c)) -> Sp.Le(Nat.mul(n, r), N
     case 1n+(+p):
       L.lin([r, c, Nat.mul(p, r), Nat.mul(p, c)], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{3n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], (h, (rows.le(p, r, c, h), Unit{})), {==})
 
-def four.times(n: Nat) -> {Nat.mul(n, 16n) == Gn.Nat.twice(4n, n) : Nat}:
+def four.times(n: Nat) -> {Nat.mul(n, Nu.n16()) == Gn.Nat.twice(4n, n) : Nat}:
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.cong(Nat, Nat, x => Nat.add(16n, x), Nat.mul(p, 16n), Gn.Nat.twice(4n, p), four.times(p))
+      Equal.cong(Nat, Nat, x => Nat.add(Nu.n16(), x), Nat.mul(p, Nu.n16()), Gn.Nat.twice(4n, p), four.times(p))
 
 # rows of at most eight words
 def ask.le(+r: Nat, +n: Nat, +x: Nat, +few: Sp.Le(r, 8n), +h: Sp.Le(1n+n, x)) -> Sp.Le(A.Block.size(r, n), Gn.Nat.twice(5n, x)):
   +y = Gn.Nat.twice(4n, x)
   %Equal.sym(Nat, Nat.double(y), Nat.add(y, y), double.two(y)) : Sp.Le(A.Block.size(r, n), _)
   %four.times(x) : Sp.Le(A.Block.size(r, n), Nat.add(_, _))
-  +b = {rows.le(n, r, 16n, K.le.trans(r, 8n, 16n, few, {==})) : Sp.Le(Nat.mul(n, r), Nat.mul(n, 16n))}
-  +d = {Am.mul.le(1n+n, x, 16n, h) : Sp.Le(Nat.mul(1n+n, 16n), Nat.mul(x, 16n))}
-  L.lin([Nat.mul(n, r), Nat.mul(n, 16n), Nat.mul(x, 16n)], L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.V{2n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{16n}, L.V{1n}}, L.V{2n}}], (b, (d, Unit{})), {==})
+  +b = {rows.le(n, r, Nu.n16(), K.le.trans(r, 8n, Nu.n16(), few, {==})) : Sp.Le(Nat.mul(n, r), Nat.mul(n, Nu.n16()))}
+  +d = {Am.mul.le(1n+n, x, Nu.n16(), h) : Sp.Le(Nat.mul(1n+n, Nu.n16()), Nat.mul(x, Nu.n16()))}
+  L.lin([Nat.mul(n, r), Nat.mul(n, Nu.n16()), Nat.mul(x, Nu.n16())], L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.V{2n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{Nu.n16()}, L.V{1n}}, L.V{2n}}], (b, (d, Unit{})), {==})
 
 def small(+k: Nat, +d: Nat, +x: U32, +y: U32, h: Sp.Le(k, d), e: {U32.to_nat(x) == Nt.Flat.size(d) : Nat}, c: {H.carry(1, x) == False{} : Bool}, g: {U32.add(1, x) == y : U32}) -> Sp.Le(1n+Nt.Flat.size(k), U32.to_nat(y)):
   %g : Sp.Le(1n+Nt.Flat.size(k), U32.to_nat(_))
@@ -182,12 +183,12 @@ def ask.of(+r: Nat, +n: Nat, +a: U32, +b: U32, +few: Sp.Le(r, 8n), +f: {Gn.Twice
   +x = U32.to_nat(a)
   K.le.trans(A.Block.size(r, n), Gn.Nat.twice(5n, x), U32.to_nat(b), ask.le(r, n, x, few, h), (%Gn.lit.twice(5n, a, f) : Sp.Le(_, U32.to_nat(b)); Gn.lit.le(Gn.Twice(5n, a), b, t)))
 
-def four() -> {An.Pow(23n) == 8388608 : U32}:
+def four() -> {An.Pow(Nu.n23()) == 8388608 : U32}:
   {==}
 
-def four.nat() -> {U32.to_nat(8388608) == Nt.Flat.size(23n) : Nat}:
-  %four() : {U32.to_nat(_) == Nt.Flat.size(23n) : Nat}
-  An.pow.nat(23n, {==})
+def four.nat() -> {U32.to_nat(8388608) == Nt.Flat.size(Nu.n23()) : Nat}:
+  %four() : {U32.to_nat(_) == Nt.Flat.size(Nu.n23()) : Nat}
+  An.pow.nat(Nu.n23(), {==})
 
 def five.carry() -> {H.carry(1, 8388608) == False{} : Bool}:
   {==}
@@ -211,4 +212,4 @@ def sh.most(+t: A.Sh, h: A.Sh.fine(t)) -> Sp.And(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.S
       x
 
 def ask(+t: A.Sh, +k: Nat, +sh: A.Sh.fine(t), +deep: Sp.Le(k, Nt.Flat.depth())) -> Sp.Le(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), U32.to_nat(Sp.Ask.most())):
-  ask.of(A.Sh.r(t), Nt.Flat.size(k), 8388609, Sp.Ask.most(), L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), ask.fits(), ask.most(), small(k, 23n, 8388608, 8388609, deep, four.nat(), five.carry(), five()))
+  ask.of(A.Sh.r(t), Nt.Flat.size(k), 8388609, Sp.Ask.most(), L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), ask.fits(), ask.most(), small(k, Nu.n23(), 8388608, 8388609, deep, four.nat(), five.carry(), five()))

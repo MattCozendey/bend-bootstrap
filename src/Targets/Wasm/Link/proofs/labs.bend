@@ -19,6 +19,7 @@ import ./uses.bend as Us
 import ../../shared/proofs/code.bend as C
 import ./low.bend as Lo
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Labels
 # ------
@@ -87,8 +88,8 @@ def ptr.fit(-t: Nt.Cell, -d: Bool, -u: Bool, +a: Nat, h: {Nt.Nat.fits8(a) == Tru
 def const.ok(w: Nt.Wd, +n: Nu.Nums, h: {Nt.Wd.is_const(w) == True{} : Bool}, g: Wd.labs(n, w)) -> Re.Ok(n, w):
   match w:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw820}:
-      +hh = {h : {Nat.is_lt(0n, c) && Nat.is_lt(c, 16n) && Nt.Nat.fits8(a) == True{} : Bool}}
-      (ptr.fit(Nt.Cell.ctor{k, c}, d, uw820, a, K.and.r(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)), (g, (K.and.l(Nat.is_lt(0n, c), Nat.is_lt(c, 16n), K.and.l(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)), K.and.r(Nat.is_lt(0n, c), Nat.is_lt(c, 16n), K.and.l(Nat.is_lt(0n, c) && Nat.is_lt(c, 16n), Nt.Nat.fits8(a), hh)))))
+      +hh = {h : {Nat.is_lt(0n, c) && Nat.is_lt(c, Nms.n16()) && Nt.Nat.fits8(a) == True{} : Bool}}
+      (ptr.fit(Nt.Cell.ctor{k, c}, d, uw820, a, K.and.r(Nat.is_lt(0n, c) && Nat.is_lt(c, Nms.n16()), Nt.Nat.fits8(a), hh)), (g, (K.and.l(Nat.is_lt(0n, c), Nat.is_lt(c, Nms.n16()), K.and.l(Nat.is_lt(0n, c) && Nat.is_lt(c, Nms.n16()), Nt.Nat.fits8(a), hh)), K.and.r(Nat.is_lt(0n, c), Nat.is_lt(c, Nms.n16()), K.and.l(Nat.is_lt(0n, c) && Nat.is_lt(c, Nms.n16()), Nt.Nat.fits8(a), hh)))))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw821}:
       (some.fit(Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw821}), Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw821}, {==}, h), Unit{})
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw822}:

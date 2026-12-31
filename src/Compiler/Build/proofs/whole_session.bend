@@ -27,6 +27,7 @@ import ../../../Theory/proofs/run_rewrite.bend as RW
 import ../../../Theory/proofs/swap_main.bend as SM
 import ../../../Shared/proofs/kit.bend as K
 import ./whole_halt.bend as H
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A pair
 # ------
@@ -209,12 +210,12 @@ def halt.sig(S: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == T
 # the compiler checks before Code.whole) gives the bytes of its whole. SM.sub_reach gives Sub(bk, es) for this bk
 def session.halt(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +C: Bk.Term,
   +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool},
-  +hk: {F.Halt.is_type(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), Fo.Type.form(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool}, +i: List<&2, Word(8n)>, +u: Bk.Term,
+  +hk: {F.Halt.is_type(Fo.Book.reach(Nu.n256(), Fo.Term.refs(C, Nil{}), es, Nil{}), Fo.Type.form(Fo.Book.reach(Nu.n256(), Fo.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool}, +i: List<&2, Word(8n)>, +u: Bk.Term,
   +pu: TD.TypedD<es, Nil{}, u, Ev.Term.inst(C, Pg.Program.bytes(i))>, +o: List<&2, Word(8n)>,
   h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   +h = h
-  +bk = Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{})
-  +sub = SM.sub_reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}, Unit{})
+  +bk = Fo.Book.reach(Nu.n256(), Fo.Term.refs(C, Nil{}), es, Nil{})
+  +sub = SM.sub_reach(Nu.n256(), Fo.Term.refs(C, Nil{}), es, Nil{}, Unit{})
   %halt.sig(Fo.Type.form(bk, C), es, live, bk, sub, u, H.at_closed(es, live, bk, sub, u, C, Pg.Program.bytes(i), hc, pu), hk, o, h) : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
   h
 

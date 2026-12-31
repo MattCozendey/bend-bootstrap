@@ -36,6 +36,7 @@ import ../../shared/proofs/code.bend as C
 import ../../Model/shared/shared/syntax.bend as Sx
 import ./ops_view.bend as Vw
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # A Bool
 # ------
@@ -71,7 +72,7 @@ def snoc.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.snoc{}, x, y)
 
 # a value is no bytes of the host
 def whole(x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, v: {Ct.is_value(x) == True{} : Bool}, w: Re.Is(n, x, hx, lx)) -> Re.Whole(n, x, hx, lx):
-  Nv.wd.at.f2(18n, 20n, Type, x, u => Re.Is(n, u, hx, lx), u => Re.Whole(n, u, hx, lx),
+  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Type, x, u => Re.Is(n, u, hx, lx), u => Re.Whole(n, u, hx, lx),
     u => T => {Ct.is_value(u) == True{} : Bool} -> T -> Re.Whole(n, u, hx, lx),
     _ => _ => r => r, {==},
     +ws => +pg => v1 => _ => K.ff(Re.Whole(n, Nt.Wd.flat{ws, pg}, hx, lx), v1),
@@ -94,7 +95,7 @@ def midk.run(k: Oc.MidK, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.El
     case Oc.MidK.none{}: Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
 
 def prim.mid(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Pc.Runs(p, Em.Prim.mid(q, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Oc.Prim.Mid(q, hx, lx), st}):
-  Nv.prim.at.f(99n, Pc.Is(), q, z => Em.Prim.mid(z, ps), z => Oc.MidK.code(Oc.Prim.mid.k(z), ps),
+  Nv.prim.at.f(Nms.n99(), Pc.Is(), q, z => Em.Prim.mid(z, ps), z => Oc.MidK.code(Oc.Prim.mid.k(z), ps),
     z => xs => Pc.Runs(p, xs, Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Oc.Prim.Mid(z, hx, lx), st}),
     +z => midk.run(Oc.Prim.mid.k(z), p, ps, hx, lx, st, h, l, r), {==}, Unit{})
 
@@ -157,7 +158,7 @@ def mid.by(k: OpMidK, -o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, 
 def mid(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), g: Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)),
   +e: {Nt.Op.run(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> Pc.Runs(p, Em.Op.mid(o, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Oc.Mid(o, x, hx, lx), st}):
   +z = {Prefix{p, ps, x, y, hx, lx, st, h, l, w} : Prefix}
-  Nv.op.at.f(99n, Type, o, u => Prefix.Need(z, u), u => OpMidK.Need(Op.mid.k(u), z, u),
+  Nv.op.at.f(Nms.n99(), Type, o, u => Prefix.Need(z, u), u => OpMidK.Need(Op.mid.k(u), z, u),
     _ => T => T, +u => mid.by(Op.mid.k(u), u, p, ps, x, y, hx, lx, st, h, l, w, r, m, rx), {==}, Unit{})(g, e)
 
 def prim.fin(q: Nt.Prim, +x: Nt.Wd, +y: Nt.Wd, frame: Oc.Step(Nt.Op.prim{q}, x, y)) ->

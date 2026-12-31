@@ -21,6 +21,7 @@ import ../../../../Compiler/Flat/proofs/bytes.bend as By
 import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bw
 import ./bytes_piece.bend as Pi
 import ./bytes_fits.bend as Fi
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
@@ -35,7 +36,7 @@ def Near(e: Nt.Exp, +n: Nat, +l: Nat, +r: Nat) -> Data:
     case Nt.Exp.loc{+j}:
       K.P2(Lt(j, l), {Nat.is_le(1n+Nat.min(Pi.Idx(j), r), n) == True{} : Bool})
     case Nt.Exp.load{Nt.Exp.loc{+j}, i}:
-      K.P2(Lt(j, l), K.P2(Lt(i, 16n), {Nat.is_le(5n+Nat.min(Pi.Idx(j), r), n) == True{} : Bool}))
+      K.P2(Lt(j, l), K.P2(Lt(i, Nu.n16()), {Nat.is_le(5n+Nat.min(Pi.Idx(j), r), n) == True{} : Bool}))
     case Nt.Exp.imm{v}:
       {Nat.is_le(Pi.Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}
     case _:
@@ -43,7 +44,7 @@ def Near(e: Nt.Exp, +n: Nat, +l: Nat, +r: Nat) -> Data:
 
 def near.elim(-P: Nt.Exp -> Type, e: Nt.Exp, -n: Nat, -l: Nat, -r: Nat, h: Near(e, n, l, r),
   fl: @+j: Nat -> Lt(j, l) -> {Nat.is_le(1n+Nat.min(Pi.Idx(j), r), n) == True{} : Bool} -> P(Nt.Exp.loc{j}),
-  fd: @+j: Nat -> @+i: Nat -> Lt(j, l) -> Lt(i, 16n) -> {Nat.is_le(5n+Nat.min(Pi.Idx(j), r), n) == True{} : Bool} -> P(Nt.Exp.load{Nt.Exp.loc{j}, i}),
+  fd: @+j: Nat -> @+i: Nat -> Lt(j, l) -> Lt(i, Nu.n16()) -> {Nat.is_le(5n+Nat.min(Pi.Idx(j), r), n) == True{} : Bool} -> P(Nt.Exp.load{Nt.Exp.loc{j}, i}),
   fi: @+v: Nt.Wd -> {Nat.is_le(Pi.Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool} -> P(Nt.Exp.imm{v})) -> P(e):
   match e:
     case Nt.Exp.loc{+j}:
@@ -324,7 +325,7 @@ def know.cheap(k: By.Know, s: Fa.Sym, -n: Nat, -es: List<&2, Nt.Exp>, -l: Nat, -
 def near.loc(+l: Nat, +r: Nat) -> Near(Nt.Exp.loc{l}, 1n+r, 1n+l, r):
   (K.le.lt(l, 1n+l, K.le.refl(1n+l)), Mx.min.r(Pi.Idx(l), r))
 
-def near.load(+l: Nat, +i: Nat, +r: Nat, h: Lt(i, 16n)) -> Near(Nt.Exp.load{Nt.Exp.loc{l}, i}, 5n+r, 1n+l, r):
+def near.load(+l: Nat, +i: Nat, +r: Nat, h: Lt(i, Nu.n16())) -> Near(Nt.Exp.load{Nt.Exp.loc{l}, i}, 5n+r, 1n+l, r):
   (K.le.lt(l, 1n+l, K.le.refl(1n+l)), (h, Mx.min.r(Pi.Idx(l), r)))
 
 # While the function stays in its class z, the price is the real one

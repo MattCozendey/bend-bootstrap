@@ -19,6 +19,7 @@ import ../../Native/impl.bend as Nt
 import ../../Prims/spec.bend as Ps
 import ../../Face/impl.bend as Fc
 import ./den.bend as D
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Numbers as terms
 # ----------------
@@ -75,7 +76,7 @@ def val.word(n: Nat, w: Word(n)) -> {Sp.Val.of(Ps.T.word(n, w)) == D.K.word(n, w
 def val.u32(x: U32) -> {Sp.Val.of(Ps.T.u32(x)) == D.K.u32(x) : Cd.Val}:
   match x:
     case U32{+w}:
-      Equal.cong(Cd.Val, Cd.Val, z => D.K.ctor(Nt.Name.u32(), D.K.one(z)), Sp.Val.of(Ps.T.word(32n, w)), D.K.word(32n, w), val.word(32n, w))
+      Equal.cong(Cd.Val, Cd.Val, z => D.K.ctor(Nt.Name.u32(), D.K.one(z)), Sp.Val.of(Ps.T.word(Nu.n32(), w)), D.K.word(Nu.n32(), w), val.word(Nu.n32(), w))
 
 # they are Data of Q1 pairs
 def is_q1(t: Bk.Term) -> Bool:
@@ -183,7 +184,7 @@ def dat.word(n: Nat, w: Word(n)) -> Dat(Ps.T.word(n, w)):
 def dat.u32(x: U32) -> Dat(Ps.T.u32(x)):
   match x:
     case U32{+w}:
-      %Equal.sym(Bool, is_q1(Ps.T.word(32n, w)), True{}, dat.word(32n, w)) : {_ && True{} == True{} : Bool}
+      %Equal.sym(Bool, is_q1(Ps.T.word(Nu.n32(), w)), True{}, dat.word(Nu.n32(), w)) : {_ && True{} == True{} : Bool}
       {==}
 
 # Comparisons
@@ -316,7 +317,7 @@ def word.rev(n: Nat, a: Word(n), b: Word(n)) -> {Word.cmp(n, b, a) == rev(Word.c
 def u32.rev(a: U32, b: U32) -> {U32.cmp(b, a) == rev(U32.cmp(a, b)) : Cmp}:
   match a b:
     case U32{+x} U32{+y}:
-      word.rev(32n, x, y)
+      word.rev(Nu.n32(), x, y)
 
 # What the optimizer computes
 # ---------------------------
@@ -632,12 +633,12 @@ def r.byte_is_eq(+v: Word(8n), +w: Word(8n)) -> Pr(rel(Nt.Rel.eq{}, False{}, Fal
 # The bits of a U32, then a U32
 # -----------------------------
 
-def val.parts(+v: Word(32n), +u: U32) -> {Sp.Val.of(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))) == Pair.of(D.K.word(32n, v), D.K.u32(u)) : Cd.Val}:
-  %val.word(32n, v) : {Sp.Val.of(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))) == Pair.of(_, D.K.u32(u)) : Cd.Val}
-  %val.u32(u) : {Sp.Val.of(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))) == Pair.of(Sp.Val.of(Ps.T.word(32n, v)), _) : Cd.Val}
+def val.parts(+v: Word(Nu.n32()), +u: U32) -> {Sp.Val.of(Ps.T.both(Ps.T.word(Nu.n32(), v), Ps.T.u32(u))) == Pair.of(D.K.word(Nu.n32(), v), D.K.u32(u)) : Cd.Val}:
+  %val.word(Nu.n32(), v) : {Sp.Val.of(Ps.T.both(Ps.T.word(Nu.n32(), v), Ps.T.u32(u))) == Pair.of(_, D.K.u32(u)) : Cd.Val}
+  %val.u32(u) : {Sp.Val.of(Ps.T.both(Ps.T.word(Nu.n32(), v), Ps.T.u32(u))) == Pair.of(Sp.Val.of(Ps.T.word(Nu.n32(), v)), _) : Cd.Val}
   {==}
 
-def dat.parts(+v: Word(32n), +u: U32) -> Dat(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))):
-  %Equal.sym(Bool, is_q1(Ps.T.word(32n, v)), True{}, dat.word(32n, v)) : {_ && (is_q1(Ps.T.u32(u)) && True{}) == True{} : Bool}
+def dat.parts(+v: Word(Nu.n32()), +u: U32) -> Dat(Ps.T.both(Ps.T.word(Nu.n32(), v), Ps.T.u32(u))):
+  %Equal.sym(Bool, is_q1(Ps.T.word(Nu.n32(), v)), True{}, dat.word(Nu.n32(), v)) : {_ && (is_q1(Ps.T.u32(u)) && True{}) == True{} : Bool}
   %Equal.sym(Bool, is_q1(Ps.T.u32(u)), True{}, dat.u32(u)) : {_ && True{} == True{} : Bool}
   {==}

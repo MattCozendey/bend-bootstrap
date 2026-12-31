@@ -7,6 +7,7 @@ import ./tree.bend as Tt
 import ./meaning.bend as Me
 import ./steps.bend as Sp
 import ./spot.bend as Pl
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The operations of SPIR-V are those of a shader
 # ==============================================
@@ -35,14 +36,14 @@ def Gives(is_test: Bool, o: Sh.Bin, +x: U32, +y: U32) -> Maybe<&2, Sx.Val>:
     case False{}:
       Lits(Me.Bin.eval(o, x, y))
 
-def div.no(b: Bool, -x: Word(32n), -k: Nat) -> {Vl.Int.shift.if(32n, b, Sx.Opc.UDiv{}, x, k) == None{} : Maybe<&2, Word(32n)>}:
+def div.no(b: Bool, -x: Word(Nu.n32()), -k: Nat) -> {Vl.Int.shift.if(Nu.n32(), b, Sx.Opc.UDiv{}, x, k) == None{} : Maybe<&2, Word(Nu.n32())>}:
   match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def mod.no(b: Bool, -x: Word(32n), -k: Nat) -> {Vl.Int.shift.if(32n, b, Sx.Opc.UMod{}, x, k) == None{} : Maybe<&2, Word(32n)>}:
+def mod.no(b: Bool, -x: Word(Nu.n32()), -k: Nat) -> {Vl.Int.shift.if(Nu.n32(), b, Sx.Opc.UMod{}, x, k) == None{} : Maybe<&2, Word(Nu.n32())>}:
   match b:
     case True{}:
       {==}
@@ -50,16 +51,16 @@ def mod.no(b: Bool, -x: Word(32n), -k: Nat) -> {Vl.Int.shift.if(32n, b, Sx.Opc.U
       {==}
 
 # what an operation on integers gives, when nothing else would
-def only(m: Maybe<&2, Word(32n)>, -s: Maybe<&2, Word(32n)>, h: {s == None{} : Maybe<&2, Word(32n)>}) ->
+def only(m: Maybe<&2, Word(Nu.n32())>, -s: Maybe<&2, Word(Nu.n32())>, h: {s == None{} : Maybe<&2, Word(Nu.n32())>}) ->
   {Maybe.or(&2, Sx.Val, Vl.Val.of_word32(m), Maybe.or(&2, Sx.Val, Vl.Val.of_bool(None{}), Vl.Val.of_word32(s))) == Lits(Me.Of(m)) : Maybe<&2, Sx.Val>}:
   match m:
     case Some{w}:
       {==}
     case None{}:
-      %Equal.sym(Maybe<&2, Word(32n)>, s, None{}, h) : {Vl.Val.of_word32(_) == None{} : Maybe<&2, Sx.Val>}
+      %Equal.sym(Maybe<&2, Word(Nu.n32())>, s, None{}, h) : {Vl.Val.of_word32(_) == None{} : Maybe<&2, Sx.Val>}
       {==}
 
-def shifted(m: Maybe<&2, Word(32n)>) -> {Vl.Val.of_word32(m) == Lits(Me.Of(m)) : Maybe<&2, Sx.Val>}:
+def shifted(m: Maybe<&2, Word(Nu.n32())>) -> {Vl.Val.of_word32(m) == Lits(Me.Of(m)) : Maybe<&2, Sx.Val>}:
   match m:
     case Some{w}:
       {==}
@@ -76,9 +77,9 @@ def bin(o: Sh.Bin, x: U32, y: U32, -t: Sx.Ty, -exact: Bool) ->
     case Sh.Bin.mul{} U32{+a} U32{+b}:
       {==}
     case Sh.Bin.div{} U32{+a} U32{+b}:
-      only(I.Int.div_u(32n, a, b), Vl.Int.shift(32n, Sx.Opc.UDiv{}, a, Word.to_nat(32n, b)), div.no(Nat.is_lt(Word.to_nat(32n, b), 32n), a, Word.to_nat(32n, b)))
+      only(I.Int.div_u(Nu.n32(), a, b), Vl.Int.shift(Nu.n32(), Sx.Opc.UDiv{}, a, Word.to_nat(Nu.n32(), b)), div.no(Nat.is_lt(Word.to_nat(Nu.n32(), b), Nu.n32()), a, Word.to_nat(Nu.n32(), b)))
     case Sh.Bin.mod{} U32{+a} U32{+b}:
-      only(I.Int.rem_u(32n, a, b), Vl.Int.shift(32n, Sx.Opc.UMod{}, a, Word.to_nat(32n, b)), mod.no(Nat.is_lt(Word.to_nat(32n, b), 32n), a, Word.to_nat(32n, b)))
+      only(I.Int.rem_u(Nu.n32(), a, b), Vl.Int.shift(Nu.n32(), Sx.Opc.UMod{}, a, Word.to_nat(Nu.n32(), b)), mod.no(Nat.is_lt(Word.to_nat(Nu.n32(), b), Nu.n32()), a, Word.to_nat(Nu.n32(), b)))
     case Sh.Bin.and{} U32{+a} U32{+b}:
       {==}
     case Sh.Bin.or{} U32{+a} U32{+b}:
@@ -86,9 +87,9 @@ def bin(o: Sh.Bin, x: U32, y: U32, -t: Sx.Ty, -exact: Bool) ->
     case Sh.Bin.xor{} U32{+a} U32{+b}:
       {==}
     case Sh.Bin.shl{} U32{+a} U32{+b}:
-      shifted(Vl.Int.shift(32n, Sx.Opc.ShiftLeftLogical{}, a, Word.to_nat(32n, b)))
+      shifted(Vl.Int.shift(Nu.n32(), Sx.Opc.ShiftLeftLogical{}, a, Word.to_nat(Nu.n32(), b)))
     case Sh.Bin.shr{} U32{+a} U32{+b}:
-      shifted(Vl.Int.shift(32n, Sx.Opc.ShiftRightLogical{}, a, Word.to_nat(32n, b)))
+      shifted(Vl.Int.shift(Nu.n32(), Sx.Opc.ShiftRightLogical{}, a, Word.to_nat(Nu.n32(), b)))
     case Sh.Bin.eq{} U32{+a} U32{+b}:
       {==}
     case Sh.Bin.ne{} U32{+a} U32{+b}:

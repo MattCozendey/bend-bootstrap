@@ -31,6 +31,7 @@ import ./code_look.bend as Lo
 import ./code_rfl.bend as Rf
 import ../../Code/proofs/view.bend as Vc
 import ./view_dr.bend as Vd
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The code after the split
 # ------------------------
@@ -45,7 +46,7 @@ def Finds(-l: Nat, -G: Cd.Code -> Type) -> Type:
 def looks.use(c: Cd.Code, -l: Nat, -G: Cd.Code -> Type, e: R.True(Dr.Code.is_mat(c, l)), f: Finds(l, G)) -> G(c):
   Vc.code.at(9n, c, c0 => Dr.Code.is_mat(c0, l), G, e, {==},
     a1 => b1 => d1 => e1 => Vc.code.at(9n, d1, d0 => Dr.Code.is_mat(Cd.Code.con{a1, b1, d0}, l), d0 => G(Cd.Code.con{a1, b1, d0}), e1, {==},
-      a2 => b2 => d2 => e2 => Vc.code.at(17n, d2, d0 => Dr.Code.is_mat(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d0}}, l), d0 => G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d0}}), e2, {==},
+      a2 => b2 => d2 => e2 => Vc.code.at(Nu.n17(), d2, d0 => Dr.Code.is_mat(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d0}}, l), d0 => G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d0}}), e2, {==},
         a => j => h => m => e3 => Vc.atom.at(0n, a, a0 => Dr.Code.is_mat(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a0, j, h, m}}}, l),
           a0 => G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a0, j, h, m}}}), e3, {==},
           i => e4 => f(a1, b1, a2, b2, i, j, h, m, e4)))))
