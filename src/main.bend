@@ -218,6 +218,7 @@ import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
 import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
 import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
 import ./Targets/Spirv/Link/proofs/lane_floor.bend as LaneFloor
+import ./Targets/Spirv/Link/proofs/valid_lane.bend as LaneValid
 import ./Targets/Spirv/Link/proofs/ins_hop.bend as LaneHop
 import ./Targets/Spirv/Link/proofs/ins_walk.bend as LaneWalk
 import ./Targets/Spirv/Link/proofs/ins_turns.bend as LaneTurns
@@ -273,6 +274,11 @@ import ./Targets/Spirv/Build/proofs/lanes_halt_places.bend as LanesHaltPlaces
 import ./Targets/Spirv/Build/proofs/lanes_halt_trees.bend as LanesHaltTrees
 import ./Targets/Spirv/Build/proofs/lanes_halt_real.bend as LanesHaltReal
 import ./Targets/Spirv/Build/proofs/lanes_quits.bend as LanesQuits
+import ./Targets/Spirv/Build/proofs/lanes_turns.bend as LanesTurnsText
+import ./Targets/Spirv/Build/proofs/lanes_pushes.bend as LanesPushes
+import ./Targets/Spirv/Link/proofs/ruled_ins_step.bend as RuledSteps
+import ./Compiler/Native/proofs/checked.bend as NativeChecked
+import ./Targets/Spirv/Machine/proofs/host/other.bend as OtherTurn
 import ./Compiler/Native/proofs/passes.bend as NativePasses
 import ./Compiler/Native/proofs/hop.bend as NativeHop
 import ./Targets/Spirv/Machine/proofs/group_quits.bend as LaneQuitsProof

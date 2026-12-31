@@ -36,7 +36,7 @@ def HopRun(+nf: Nat, +c: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +ev: Env, +oks: 
 ''')
 for n in ('Cal.bank','Cal.pc','Cal.vs'): H[n]=''
 H['EnvOk']=qual('''def EnvOk(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat) -> Data:
-  K.P2({U32.is_lt(Env.most(ev), 65536) == True{} : Bool},
+  K.P2({Md.Has.host(Env.most(ev)) == Re.Nums.has_host(Env.n(ev)) : Bool},
     K.P2(Env.pe(ev, m), Li.Le(Nat.add(d, 1n+Cal.sp(cl)), 15n)))
 
 # the machine is before the return of the word w
@@ -150,7 +150,7 @@ def eo(name,ret,pat,res): H['env_ok.'+name]=qual(f'''def env_ok.{name}(+ev: Env,
   {pat} = eo
   {res}
 ''')
-eo('most','{U32.is_lt(Env.most(ev), 65536) == True{} : Bool}','(hm, _)','hm')
+eo('most','{Md.Has.host(Env.most(ev)) == Re.Nums.has_host(Env.n(ev)) : Bool}','(hm, _)','hm')
 eo('pe','Env.pe(ev, m)','(_, (hpe, _))','hpe')
 eo('hd_sp','Li.Le(Nat.add(d, 1n+Cal.sp(cl)), 15n)','(_, (_, hd))','hd')
 H['env_ok.same3']=qual('''def env_ok.same3(+ev: Env, +cl: Cal, +m: Mm.Buffers, +m1: Mm.Buffers, +d: Nat,
@@ -158,29 +158,29 @@ H['env_ok.same3']=qual('''def env_ok.same3(+ev: Env, +cl: Cal, +m: Mm.Buffers, +
   (hm, (hpe, hd)) = eo
   (hm, (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Env.ms(ev), m, m1, s3, hpe), hd))
 ''')
-NST='Nt.State{ws2, gs_r2, pg2, U32.to_nat(Env.most(ev)), tail}'
+NST='Nt.State{ws2, gs_r2, pg2, Md.Max(Env.most(ev)), tail}'
 H['ExecOut']=qual('''def HopEnd(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +oks: List<&2, Bool>) -> Type:
   Sigma<&2, &1, Nt.Wd, w_out => Sigma<&2, &1, List<&2, Nt.Wd>, ws2 => Sigma<&2, &1, List<&2, Nt.Wd>, gs_r2 => Sigma<&2, &1, Nat, pg2 =>
     Sigma<&2, &1, Nat, k => Sigma<&2, &1, Mm.Buffers, m2 => Sigma<&2, &1, List<&2, Maybe<&2, Nat>>, gs2 =>
       Ce.P2T(
         K.P2(L.Le(k, bound),
           K.P2(Gw.GrantsKept(Mch.gs(mc), gs2),
-            K.P2(Ss.OpenAllTrue(Mch.gs(mc), oks),
+            K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks),
               K.P2(Bl.Same3(Mch.m(mc), m2), K.P2(Spent(w_out, nf, k), There(w_out, ev, cl, St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))))))),
         @+tail: List<&2, Bool> ->
           {HopRun(nf, body, vs, st, ev, List.append(&2, Bool, oks, tail)) ==
-           Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, U32.to_nat(Env.most(ev)), tail}} : Nt.Res})>>>>>>>
+           Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, Md.Max(Env.most(ev)), tail}} : Nt.Res})>>>>>>>
 
 def HopWrong(+nf: Nat, +ev: Env, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +oks: List<&2, Bool>) -> Data:
-  K.P2(Ss.OpenAllTrue(Mch.gs(mc), oks), {HopRun(nf, body, vs, st, ev, oks) == Nt.Res.wrong{} : Nt.Res})
+  K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks), {HopRun(nf, body, vs, st, ev, oks) == Nt.Res.wrong{} : Nt.Res})
 
 def HopMore(+nf: Nat, +ev: Env, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +oks: List<&2, Bool>) -> Data:
-  K.P2(Ss.OpenAllTrue(Mch.gs(mc), oks), K.P2({HopRun(nf, body, vs, st, ev, oks) == Nt.Res.more{} : Nt.Res},
+  K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks), K.P2({HopRun(nf, body, vs, st, ev, oks) == Nt.Res.more{} : Nt.Res},
     Sigma<&2, &2, Nat, k => Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on => Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
       K.P2(L.Le(nf, k), K.P2({Md.Rest.reqs(r_on) == Env.qs(ev) : Md.Bytes()}, {Sure.Steps(k, Mch.cfg(mc), Env.most(ev)) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}))>>>>>))
 
 def HopTrap(+bound: Nat, +nf: Nat, +ev: Env, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +oks: List<&2, Bool>) -> Data:
-  K.P2(Ss.OpenAllTrue(Mch.gs(mc), oks), K.P2({HopRun(nf, body, vs, st, ev, oks) == Nt.Res.trap{} : Nt.Res},
+  K.P2(Ic.OpenAllTrue(Md.Has.host(Env.most(ev)), Mch.gs(mc), oks), K.P2({HopRun(nf, body, vs, st, ev, oks) == Nt.Res.trap{} : Nt.Res},
     Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), Hs.Stop(Mch.cfg(mc), k, Oc.Outcome.no_result{}, Env.qs(ev), Env.most(ev)))>))
 
 def ExecOut(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch) -> Type:
@@ -189,7 +189,7 @@ def ExecOut(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<
       Either<&2, &1, HopMore(nf, ev, body, vs, st, mc, oks),
         Either<&2, &1, HopTrap(bound, nf, ev, body, vs, st, mc, oks), HopEnd(bound, nf, ev, cl, body, vs, st, mc, oks)>>>>
 ''')
-SIA=lambda vs,m:f'Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), {vs}, Cal.saved(cl), bank, {m}, Env.most(ev)'
+SIA=lambda vs,m:f'Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), Md.Max(Env.most(ev)), {vs}, Cal.saved(cl), bank, {m}, Env.most(ev)'
 STR='Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}'
 H['out.ret']=qual('''def out.end(+b1: Nat, +bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +w_out: Nt.Wd, +k: Nat, +m2: Mm.Buffers,
   +hle: L.Le(b1, bound), +hk: L.Le(k, b1), s3: Bl.Same3(Mch.m(mc), m2),
@@ -197,7 +197,7 @@ H['out.ret']=qual('''def out.end(+b1: Nat, +bound: Nat, +nf: Nat, +ev: Env, +cl:
   sp: Spent(w_out, nf, k), th: There(w_out, ev, cl, St{St.ws(st), St.gs_r(st), St.pg(st)}, m2, Mch.gs(mc), Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   (Nil{}, Inr{Inr{Inr{(w_out, (St.ws(st), (St.gs_r(st), (St.pg(st), (k, (m2, (Mch.gs(mc),
-    ((K.le.trans(k, b1, bound, hk, hle), (Gw.grants.kept.same(Mch.gs(mc)), (Ss.open_all_true.nil(Mch.gs(mc)), (s3, (sp, th))))),
+    ((K.le.trans(k, b1, bound, hk, hle), (Gw.grants.kept.same(Mch.gs(mc)), (Is.open_all_true.nil(Env.most(ev), Mch.gs(mc)), (s3, (sp, th))))),
      er))))))))}}})
 
 # before the return of w, after b steps at most
@@ -214,7 +214,7 @@ def ret.before(+ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +
   +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, True{}, t, r1)), Cd.Out.count(r1))
   +ins0 : Cd.Instr = Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}
   +hb1a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, Env.n(ev), m1, pc1, kc1) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, Env.n(ev), m1, pc1, kc1); hb1)
-  +hsi1 = Is.state_inv.of_exp(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), vs, vs, Cal.saved(cl), bank, Mch.m(mc), m1, Env.most(ev), sm1, hi1, hsi)
+  +hsi1 = Is.state_inv.of_exp(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), Md.Max(Env.most(ev)), vs, vs, Cal.saved(cl), bank, Mch.m(mc), m1, Env.most(ev), sm1, hi1, hsi)
   +he1 = Is.ref_holds.of_match(re, Env.n(ev), Env.top(ev), 1n+Cal.sp(cl), bank, we, el, eh, m1, Sp.inv.room(Env.n(ev), Env.top(ev), Env.two(ev), St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank, m1, hi1), hsp,
     Is.ref_bound.mono(re, Cd.Exp.next(e, True{}, t), Env.top(ev), hut, rbe), rwe, rme, nae)
   (k1, (m1, (hk1, (s3_1, (bank, (vs, (pc1, (kc1, (re, (Ex.Out.xs(r), (hsi1, (hb1a, (he1, at1)))))))))))))
@@ -252,13 +252,13 @@ def none.split(b: Bool, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +
       +t = Nv.Wds.length(vs)
       +tr = FixTr(t, q0)
       none.true(ev, cl, bank, vs, w, st, mc, q0, Ex.JumpTarget(pc, Cd.Out.count(tr), Cd.Out.count(FixP1(q0))), k1, m1, hk1, s3_1,
-        Is.state_inv.of_exp(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Cal.saved(cl), bank, Mch.m(mc), m1, Env.most(ev), sm1, hi1, hsi), at1,
+        Is.state_inv.of_exp(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), Md.Max(Env.most(ev)), Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Cal.saved(cl), bank, Mch.m(mc), m1, Env.most(ev), sm1, hi1, hsi), at1,
         Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), FixP1(q0))(Env.n(ev))(m1)(pc)(kc)(Bl.block.same3(Ex.Out.xs(tr), Env.n(ev), Mch.m(mc), m1, pc, kc, s3_1, hb)))
     case False{} Tuple{+k1, Tuple{+m1, Tuple{+hk1, Tuple{+s3_1, Tuple{sm1, Tuple{_, Tuple{_, Tuple{hi1, at1}}}}}}}}:
       +t = Nv.Wds.length(vs)
       +tr = FixTr(t, q0)
       none.false(ev, cl, bank, Nt.Wds.snoc(vs, w), st, mc, q0, Ex.JumpTarget(pc, Cd.Out.count(tr), Cd.Out.count(q0)), k1, m1, hk1, s3_1,
-        Is.state_inv.of_exp(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Cal.saved(cl), bank, Mch.m(mc), m1, Env.most(ev), sm1, hi1, hsi), at1,
+        Is.state_inv.of_exp(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), Md.Max(Env.most(ev)), Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Cal.saved(cl), bank, Mch.m(mc), m1, Env.most(ev), sm1, hi1, hsi), at1,
         Ex.peel.trans(tr, FixP1(q0), q0, Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), FixP1(q0)), Ex.peel.put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))(Env.n(ev))(m1)(pc)(kc)(
           Bl.block.same3(Ex.Out.xs(tr), Env.n(ev), Mch.m(mc), m1, pc, kc, s3_1, hb)))
 
@@ -294,7 +294,7 @@ def swap_ret(p):
       +hsp = env_ok.hsp(ev, cl, Mch.m(mc), d, eo)
       ret.done(nf, e, we, r, ev, cl, bank, vs, st, mc, eve,
         ret.before(ev, cl, bank, vs, st, mc, pc, e, we, t, r, hsp, hsi,
-          Is.exp.need.of_code(e, True{}, t, r1, Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), Nil{}, vs, Cal.saved(cl), bank, we, Mch.cfg(mc), Mch.m(mc), pc, kc, 4294967295, '''+STR+''', Env.most(ev), t,
+          Is.exp.need.of_code(e, True{}, t, r1, Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), Md.Max(Env.most(ev)), Nil{}, vs, Cal.saved(cl), bank, we, Mch.cfg(mc), Mch.m(mc), pc, kc, 4294967295, '''+STR+''', Env.most(ev), t,
             Ic.state_inv.gs8('''+SIA('vs','Mch.m(mc)')+''', hsi), K.le.refl(t), hvs_top, htop_o, hsp, env_ok.bools(ev), env_ok.inj(ev, cl, Mch.m(mc), d, eo), hve,
             K.p2.fst(Ex.ExpOk(Is.ScrubExp(e), Env.n(ev)), Is.InstrWordsOk(Ex.Out.xs(r), Env.n(ev)), Is.need.ok.one(e, True{}, t, Ma.Op.return{}, Cd.Ref.any{}, 0, Cd.Word32.k{0}, r, Env.n(ev), t, env_ok.bools(ev), hve, hiw)), eve,
             Ic.state_inv.inv('''+SIA('vs','Mch.m(mc)')+''', hsi), hb, at)))
@@ -314,12 +314,17 @@ H['exec.ret.of']=qual(RETDONE)+qual(re.sub(r'(?<![\w.])InsRun\(','HopRun(',swap_
 def jump_true(n,p):
     F='f' if 'jump' in n else 'g'
     p=p.replace('+ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)','+ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)')
+    # the end is at the place of the function: what may stand before its code comes with the next function
+    c='f' if F=='f' else 'g'; b0='Ct.Exps.budget(es)' if F=='f' else 'b1'
+    x=p.index('          j2 : Is.JumpOut5('); y=p.index('          with.jump5(',x); p=p[:x]+p[y:]
+    p=re.sub(r'with\.jump5\(Nat\.add\('+re.escape(b0)+r', 2n\)',lambda _:'with.jump5('+b0,p).replace('ws_args, st, to_'+c+', mc,','ws_args, st, at_'+c+', mc,')
+    p=re.sub(r'(?<![\w.])j2,','jo,',p).replace('=> hl_'+c+' =>','=> _ =>')
     i=p.rindex('              +eo1 : EnvOk('); j=p.rindex('              out.lift('); k=p.rindex('                +oks =>'); l=p.rindex('                go_callee(')
     b1='Ct.Exps.budget(es)' if F=='f' else 'b1'; bg='body_f' if F=='f' else 'body_g'; I_='Nt.Ins.jump{f, es}' if F=='f' else 'Nt.Ins.goto{e, es}'; at='at_f' if F=='f' else 'at_g'; hpl='hpl_f' if F=='f' else 'hpl_g'
     er=p[k:l].rstrip()
     assert er.endswith(','); er=er[:-1]
     er=er.replace('InsRun(p, %s, ws_args, st, ev, oks)'%bg,'Ho.tail(p, %s, ws_args, I.St.nt(st, ev, oks))'%F)
-    hle='K.le.add(%s, FnBound(p, Env.fs(ev)))'%b1
+    hle='K.le.trans(%s, Nat.add(%s, 2n), Nat.add(Nat.add(%s, 2n), FnBound(p, Env.fs(ev))), K.le.add(%s, 2n), K.le.add(Nat.add(%s, 2n), FnBound(p, Env.fs(ev))))'%((b1,)*5)
     return p[:i]+f'''              out.end({b1}, InsBound(1n+p, {I_}, Env.fs(ev)), 1n+p, ev, cl, {I_}, vs, st, mc, Nt.Wd.flat{{Con{{Nt.Wd.fun{{{F}}}, ws_args}}, 1n+p}}, k1, m1,
                 {hle}, hk1, s3_1,
 {er},

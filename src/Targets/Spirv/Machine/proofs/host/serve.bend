@@ -132,7 +132,7 @@ def high(b0: Bool, b1: Bool, b2: Bool, w: Word(Nu.n29()), +m: Mm.Buffers, +a: U3
 # The others
 # ----------
 
-def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
+def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool}) ->
   Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match b0 b1 b2:
     case False{} False{} False{}:
@@ -150,6 +150,8 @@ def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U3
     case False{} False{} True{}:
       +x = Sv.Spirv.answer(gs)
       +most = Sv.Spirv.Host.most(h)
+      %Equal.sym(Maybe<&2, Mm.Buffers>, M.Granted(Mm.Buffers.settle(ds), a, n, x, most), Sv.Spirv.grow(Mm.Buffers.settle(ds), a, n, x, most), M.granted.host(Mm.Buffers.settle(ds), a, n, x, most, sm)) :
+        Rel(h, order, ts, Sv.Spirv.serve(4, h, ds, a, n, order, ts, gs, xs, qs), M.Next.if(_, M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}))
       %Equal.sym(Maybe<&2, Mm.Buffers>, Sv.Spirv.grow(Mm.Buffers.settle(ds), a, n, x, most), Se.Still(Sv.Spirv.grow(ds, a, n, x, most)), Se.grow(ds, a, n, x, most)) :
         Rel(h, order, ts, Sv.Spirv.serve(4, h, ds, a, n, order, ts, gs, xs, qs), M.Next.if(_, M.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs}))
       next(Sv.Spirv.grow(ds, a, n, x, most), h, order, ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs)
@@ -160,19 +162,19 @@ def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U3
     case True{} True{} True{}:
       Inl{{==}}
 
-def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(Nu.n29()), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), e: {Zero(Nu.n29(), w) == z : Bool}) ->
+def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(Nu.n29()), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool}, e: {Zero(Nu.n29(), w) == z : Bool}) ->
   Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match z:
     case True{}:
       %Equal.sym(Word(Nu.n29()), w, Word.zero(Nu.n29()), zero.is(Nu.n29(), w, e)) :
         Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, _}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, _}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))
-      low(b0, b1, b2, h, ds, a, n, order, ts, gs, xs, qs)
+      low(b0, b1, b2, h, ds, a, n, order, ts, gs, xs, qs, sm)
     case False{}:
       Inl{high(b0, b1, b2, w, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h), e)}
 
 # LAW: the two are the same for each status
-def serve(s: U32, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
+def serve(s: U32, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool}) ->
   Rel(h, order, ts, Sv.Spirv.serve(s, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(s, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match s:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, +w}}}}:
-      by(Zero(Nu.n29(), w), b0, b1, b2, w, h, ds, a, n, order, ts, gs, xs, qs, {==})
+      by(Zero(Nu.n29(), w), b0, b1, b2, w, h, ds, a, n, order, ts, gs, xs, qs, sm, {==})

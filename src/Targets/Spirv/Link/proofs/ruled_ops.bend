@@ -4,6 +4,18 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Shared/f32.bend as F32
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/host/quiet.bend as Qu
+import ../../Machine/proofs/host/rule.bend as Rl
+import ../../../../Book/impl.bend as Bk
+import ../../../shared/word.bend as Wo
+import ./ops_base.bend as Ob
+import ../impl.bend as Lk
+import ../../../../Shared/proofs/u32.bend as U
+import ./ops_tag.bend as Ot
+import ../../Machine/proofs/operand.bend as O
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Shader/impl.bend as Sh
+import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/nums.bend as Nu
 import ../../Machine/proofs/tests.bend as Ts
 import ../../Machine/proofs/step.bend as S
 import ../../Model/shared/memory.bend as Mm
@@ -306,6 +318,116 @@ def jump_two(+n: Re.Nums, +f: Cd.Word32) -> Plain(Re.Op.here(n, Ma.Op.jump_two{}
   jump_two.same(Re.Op.here(n, Ma.Op.jump_two{}, f), Jm.either(f, n, Ma.Op.jump_two{}, {==}))
 
 # the test Ma.Op.lt and the one that is not
-def less(+neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: S.Ins(m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
-  h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Qu.Turns(two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
-  (Qu.other(m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i, below(neg)), Ts.turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, i, h, t))
+def less(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: S.Ins(m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
+  h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Rl.Turns(ru, two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
+  (Rl.fine.other(ru, two, pc, fp, alt, sp, acc, m, Qu.other(m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i, below(neg))), Ts.turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, i, h, t))
+
+# A cell that the rule allows
+# ---------------------------
+
+# a frame is made only where the rule says so
+def Cell.ok(ru: Rl.Rule, t: Nt.Cell, +h: Nat) -> Bool:
+  match t:
+    case Nt.Cell.frame{}:
+      Rl.Rule.has(ru, Cd.Low8(h))
+    case _:
+      True{}
+
+# the high half rh is not one of a pointer to a frame
+def No.frame(+rh: U32) -> Data:
+  {Rl.Kind.is(Me.Bin.eval(Sh.Bin.shr{}, rh, 7)) == False{} : Bool}
+
+def label.if(b: Bool, +x: U32, +k: {U32.is_lt(63, x) == True{} : Bool}, +e: {U32.is_eq(x, Wo.Kind.frame()) == b : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      K.ft({True{} == False{} : Bool}, Equal.sym(Bool, False{}, True{}, (%U.u32.eq(x, Wo.Kind.frame(), e) : {U32.is_lt(63, _) == True{} : Bool}; k)))
+    case False{}:
+      {==}
+
+def label.no(+x: U32, +k: {U32.is_lt(63, x) == True{} : Bool}) -> {U32.is_eq(x, Wo.Kind.frame()) == False{} : Bool}:
+  label.if(U32.is_eq(x, Wo.Kind.frame()), x, k, {==})
+
+def quan(q: Bk.Quan, d: Bool) -> No.frame(Wo.High(Wo.Kind.pair(q), Cd.Ptr.flags(d, True{}, 2n))):
+  match q d:
+    case Bk.Quan.Q0{} True{}:
+      {==}
+    case Bk.Quan.Q0{} False{}:
+      {==}
+    case Bk.Quan.Q1{} True{}:
+      {==}
+    case Bk.Quan.Q1{} False{}:
+      {==}
+    case Bk.Quan.Q2{} True{}:
+      {==}
+    case Bk.Quan.Q2{} False{}:
+      {==}
+
+def is.high(d: Bool, +k: U32, +m: Nat, +x: {O.Right(Wo.High(k, Cd.Ptr.flags(d, True{}, m)), 7n) == k : U32}, +e: {U32.is_eq(k, Wo.Kind.frame()) == False{} : Bool}) -> No.frame(Wo.High(k, Cd.Ptr.flags(d, True{}, m))):
+  %Equal.sym(U32, O.Right(Wo.High(k, Cd.Ptr.flags(d, True{}, m)), 7n), k, x) : {Rl.Kind.is(Some{_}) == False{} : Bool}
+  e
+
+def ctor.at(n: Re.Nums, +k: List<&2, Word(8n)>, +m: Nat, +d: Bool, +x: U32, at: Re.Label.at(n, k, x), +hm: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> No.frame(Re.Number(n, Cd.Word32.high{k, Cd.Ptr.flags(d, True{}, m)})):
+  match n at:
+    case Re.Nums{+ps, +ls, +ms} Tuple{+e, Tuple{+lo, +hi}}:
+      %Equal.sym(U32, Lk.Label.of(k, ls), x, e) : No.frame(Wo.High(_, Cd.Ptr.flags(d, True{}, m)))
+      is.high(d, x, m, Ob.high.shr7(x, Cd.Ptr.flags(d, True{}, m), Ot.label.fits25(ps, ls, ms, k, x, (e, (lo, hi))), Ot.ptr.flags.fits7(d, True{}, m, hm)), label.no(x, lo))
+
+def ctor(+n: Re.Nums, +k: List<&2, Word(8n)>, +m: Nat, +d: Bool, lb: Re.Label(n, k), +hm: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> No.frame(Re.Number(n, Cd.Word32.high{k, Cd.Ptr.flags(d, True{}, m)})):
+  (+x, at) = lb
+  ctor.at(n, k, m, d, x, at, hm)
+
+def con(d: Bool) -> No.frame(Wo.High(Wo.Kind.con(), Cd.Ptr.flags(d, True{}, 2n))):
+  match d:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def fun(d: Bool) -> No.frame(Wo.High(Wo.Kind.fun(), Cd.Ptr.flags(d, True{}, 0n))):
+  match d:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def exp(d: Bool) -> No.frame(Wo.High(Wo.Kind.exp(), Cd.Ptr.flags(d, True{}, 0n))):
+  match d:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def good.no(+ru: Rl.Rule, +rl: U32, +rh: U32, +e: No.frame(rh)) -> {Rl.Good(ru, rl, rh) == True{} : Bool}:
+  %Equal.sym(Bool, Rl.Kind.is(Me.Bin.eval(Sh.Bin.shr{}, rh, 7)), False{}, e) : {Bool.or(Bool.not(_), Rl.Rule.has(ru, rl)) == True{} : Bool}
+  {==}
+
+def good.word(n: Re.Nums, +ru: Rl.Rule, +h: Nat, +x: U32, +e: No.frame(x)) -> {Rl.Good(ru, Cd.Low8(h), Re.Number(n, Cd.Word32.k{x})) == True{} : Bool}:
+  match n:
+    case Re.Nums{_, _, _}:
+      good.no(ru, Cd.Low8(h), x, e)
+
+# the pointer to the new cell
+def high.no(t: Nt.Cell, +n: Re.Nums, +d: Bool, +h: Nat, +ru: Rl.Rule, hd: Re.Held(n, t), hq: {Cell.ok(ru, t, h) == True{} : Bool}) -> {Rl.Good(ru, Cd.Low8(h), Re.Number(n, Cd.Ptr.high(t, d, True{}))) == True{} : Bool}:
+  match t hd hq:
+    case Nt.Cell.ctor{+k, +m} Tuple{+lb, Tuple{_, +hm}} _:
+      good.no(ru, Cd.Low8(h), Re.Number(n, Cd.Word32.high{k, Cd.Ptr.flags(d, True{}, m)}), ctor(n, k, m, d, lb, hm))
+    case Nt.Cell.pair{+q} _ _:
+      good.word(n, ru, h, Wo.High(Wo.Kind.pair(q), Cd.Ptr.flags(d, True{}, 2n)), quan(q, d))
+    case Nt.Cell.con{} _ _:
+      good.word(n, ru, h, Wo.High(Wo.Kind.con(), Cd.Ptr.flags(d, True{}, 2n)), con(d))
+    case Nt.Cell.fun{} _ _:
+      good.word(n, ru, h, Wo.High(Wo.Kind.fun(), Cd.Ptr.flags(d, True{}, 0n)), fun(d))
+    case Nt.Cell.exp{} _ _:
+      good.word(n, ru, h, Wo.High(Wo.Kind.exp(), Cd.Ptr.flags(d, True{}, 0n)), exp(d))
+    case Nt.Cell.frame{} _ g:
+      Rl.made.has(Bool.not(Rl.Kind.is(Me.Bin.eval(Sh.Bin.shr{}, Re.Number(n, Cd.Ptr.high(Nt.Cell.frame{}, d, True{})), 7))), Rl.Rule.has(ru, Cd.Low8(h)), g)
+
+# rl and rh are the pointer to the cell
+def good(+n: Re.Nums, +t: Nt.Cell, +d: Bool, +h: Nat, +ru: Rl.Rule, +rl: U32, +rh: U32, +hd: Re.Held(n, t), +hq: {Cell.ok(ru, t, h) == True{} : Bool}, +el: {rl == Cd.Low8(h) : U32}, +eh: {rh == Re.Number(n, Cd.Ptr.high(t, d, True{})) : U32}) -> {Rl.Good(ru, rl, rh) == True{} : Bool}:
+  %Equal.sym(U32, rl, Cd.Low8(h), el) : {Rl.Good(ru, _, rh) == True{} : Bool}
+  %Equal.sym(U32, rh, Re.Number(n, Cd.Ptr.high(t, d, True{})), eh) : {Rl.Good(ru, Cd.Low8(h), _) == True{} : Bool}
+  high.no(t, n, d, h, ru, hd, hq)
+
+def held(+n: Re.Nums, +t: Nt.Cell, +d: Bool, +h: Nat, +lo: U32, +hi: U32, r: Re.Whole(n, Nt.Wd.ptr{t, d, h, True{}}, lo, hi)) -> Re.Held(n, t):
+  ((_, s), _) = r
+  s

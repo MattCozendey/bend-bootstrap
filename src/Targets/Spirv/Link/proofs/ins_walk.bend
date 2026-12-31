@@ -6,6 +6,7 @@
 # word, then the machine is before the return with this word (Finished); when it is a trap, then the machine says so to the host (Failed). oks is the same for all of these ends, so what the machine did so far stays true of the run.
 
 import Base
+import ./valid.bend as Va
 import ../../../../Shared/proofs/max.bend as Mx
 import ../../../shared/outcome.bend as Oc
 import ../../../../Shared/proofs/kit.bend as K
@@ -15,6 +16,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/program.bend as Rp
+import ../../tuning.bend as Tune
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
@@ -43,10 +45,13 @@ import ./grow.bend as Gw
 import ./control.bend as Ct
 import ./session.bend as Ss
 import ./ins_step.bend as Is
+import ./lead.bend as Ld
+import ./layout.bend as Ly
 import ../../../../Shared/proofs/nums.bend as Nu
 import ./ins.bend as I
 import ../../../../Compiler/Native/proofs/hop.bend as Ho
 import ./ins_hop.bend as H
+import ../../Model/impl.bend as Sv
 import ../../../../Compiler/Native/proofs/passes.bend as P
 
 # Ends of a walk
@@ -89,7 +94,7 @@ def Got(a: Aim, +ev: I.Env, +mc: I.Mch) -> Data:
       Failed(ev, mc)
 
 def Walks(+nf: Nat, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +mc: I.Mch) -> Type:
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(I.Mch.gs(mc), oks), @+a: Aim -> To(a, H.HopRun(nf, b, us, st, ev, oks), I.Env.fs(ev)) -> Got(a, ev, mc))>
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), I.Mch.gs(mc), oks), @+a: Aim -> To(a, H.HopRun(nf, b, us, st, ev, oks), I.Env.fs(ev)) -> Got(a, ev, mc))>
 
 # Runs with no end
 # ----------------
@@ -324,18 +329,19 @@ def ends.of(w: Nt.Wd, +ev: I.Env, +st: I.St, +m: Mm.Buffers, +gs: List<&2, Maybe
 
 def si.in(+ev: I.Env, +f: Nt.Fn, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +m: Mm.Buffers, h: H.SI(ev, H.Low(), bank, vs, st, m)) -> H.SI(I.Env.at(ev, f), H.Low(), bank, vs, st, m):
   (hi, rest) = h
-  (Al.inv.like(I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), U32.to_nat(I.Env.most(ev)), Nil{}}, vs, H.Cal.saved(H.Low()), bank,
+  (Al.inv.like(I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nil{}}, vs, H.Cal.saved(H.Low()), bank,
     I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), Re.Marks.at(I.Env.ms(ev), f), Al.like.at(I.Env.ms(ev), f), m, hi), rest)
 
 def si.back(+ev: I.Env, +f: Nt.Fn, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +m: Mm.Buffers, h: H.SI(I.Env.at(ev, f), H.Low(), bank, vs, st, m)) -> H.SI(ev, H.Low(), bank, vs, st, m):
   (hi, rest) = h
-  (Al.inv.like(I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), U32.to_nat(I.Env.most(ev)), Nil{}}, vs, H.Cal.saved(H.Low()), bank,
+  (Al.inv.like(I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nil{}}, vs, H.Cal.saved(H.Low()), bank,
     I.Env.ps(ev), I.Env.ls(ev), Re.Marks.at(I.Env.ms(ev), f), I.Env.ms(ev), Al.like.back(I.Env.ms(ev), f), m, hi), rest)
 
 def pe.in(+ev: I.Env, +f: Nt.Fn, +m: Mm.Buffers, h: I.Env.pe(ev, m)) -> I.Env.pe(I.Env.at(ev, f), m):
   (hv, (h8, (h24, (hl, (hk, (hb, (hd, hin))))))) = h
   +bs = Ls.Source.bodies(I.Env.c(ev))
-  (hv, (h8, (h24, (hl, (hk, (Al.bodies.labels.like(bs, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), Re.Marks.at(I.Env.ms(ev), f), hb),
+  +eh = Re.host.at(I.Env.ms(ev), f)
+  ((%eh : {Va.Program.is_valid(_, Rp.Source.program(~Tune.layout(), I.Env.c(ev)), I.Env.ds(ev)) == True{} : Bool}; hv), (h8, (h24, (hl, (hk, (Al.bodies.labels.like(bs, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), Re.Marks.at(I.Env.ms(ev), f), hb),
     (hd, Al.source.like(I.Env.c(ev), f, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), m, hin))))))))
 
 def place.back(g: Nt.Fn, +ev: I.Env, +f: Nt.Fn, +a: U32, h: Re.Place.at(I.Env.n(I.Env.at(ev, f)), g, a)) -> Re.Place.at(I.Env.n(ev), g, a):
@@ -419,16 +425,16 @@ def reached.eta(+f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: I.Env, +st: I.St, +mc: I.M
   r
 
 def walk.join(+nf: Nat, +p: Nat, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st2: I.St, +b0: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +mc: I.Mch, +k: Nat, +m2: Mm.Buffers, +gs2: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
-  +e: {Code(f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +ho: Ss.OpenAllTrue(I.Mch.gs(mc), oks1), +s3: Bl.Same3(I.Mch.m(mc), m2), +hg: Gw.GrantsKept(I.Mch.gs(mc), gs2),
+  +e: {Code(f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +ho: Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), I.Mch.gs(mc), oks1), +s3: Bl.Same3(I.Mch.m(mc), m2), +hg: Gw.GrantsKept(I.Mch.gs(mc), gs2),
   +r: Reached(f, us, ev, st2, mc),
   er: @+tl: List<&2, Bool> -> {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks1, tl)) == Ho.tail(p, f, us, I.St.nt(st2, ev, tl)) : Nt.Res}, sub: Walks(p, b, us, st2, ev, I.Mch.step(mc, ev, k, m2, gs2))) -> Walks(nf, b0, vs, st, ev, mc):
   (+oks2, (ho2, go)) = sub
-  (List.append(&2, Bool, oks1, oks2), (Ss.open_all_true.app(I.Mch.gs(mc), gs2, oks1, oks2, hg, ho, ho2), +a => h =>
+  (List.append(&2, Bool, oks1, oks2), (I.open_all.app(I.Env.most(ev), I.Mch.gs(mc), gs2, oks1, oks2, hg, ho, ho2), +a => h =>
     tail(a, p, f, us, b, st2, ev, mc, k, m2, gs2, oks2, e, s3, hg, reached.eta(f, us, ev, st2, mc, r),
       To.cong(a, I.Env.fs(ev), H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks1, oks2)), Ho.tail(p, f, us, I.St.nt(st2, ev, oks2)), er(oks2), h), go(a))))
 
 def walk.next(co: Maybe<&2, Nt.Ins>, +nf: Nat, +p: Nat, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +st2: I.St, +b0: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +mc: I.Mch, +k: Nat, +m2: Mm.Buffers, +gs2: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
-  +e: {Code(f, us, I.Env.fs(ev)) == co : Maybe<&2, Nt.Ins>}, +en: {nf == 1n+p : Nat}, +pe: I.Env.pe(ev, I.Mch.m(mc)), +ho: Ss.OpenAllTrue(I.Mch.gs(mc), oks1), +s3: Bl.Same3(I.Mch.m(mc), m2), +hg: Gw.GrantsKept(I.Mch.gs(mc), gs2), +sp: L.Le(nf, Nat.add(k, p)),
+  +e: {Code(f, us, I.Env.fs(ev)) == co : Maybe<&2, Nt.Ins>}, +en: {nf == 1n+p : Nat}, +pe: I.Env.pe(ev, I.Mch.m(mc)), +ho: Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), I.Mch.gs(mc), oks1), +s3: Bl.Same3(I.Mch.m(mc), m2), +hg: Gw.GrantsKept(I.Mch.gs(mc), gs2), +sp: L.Le(nf, Nat.add(k, p)),
   +c: H.Comes(f, us, ev, H.Low(), st2, m2, gs2, Sure.Steps(k, I.Mch.cfg(mc), I.Env.most(ev))),
   er: @+tl: List<&2, Bool> -> {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks1, tl)) == Ho.tail(p, f, us, I.St.nt(st2, ev, tl)) : Nt.Res}, ih: Later(nf, ev)) -> Walks(nf, b0, vs, st, ev, mc):
   match co:
@@ -442,7 +448,7 @@ def walk.next(co: Maybe<&2, Nt.Ins>, +nf: Nat, +p: Nat, +f: Nt.Fn, +us: List<&2,
         ih(p)(en)(f)(us)(b)(st2)(I.Mch.step(mc, ev, k, m2, gs2))(Ss.prog_env.same3(I.Env.c(ev), I.Env.ds(ev), I.Env.top(ev), I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), I.Mch.m(mc), m2, s3, pe))(e)(c))
 
 def walk.tail(+nf: Nat, +p: Nat, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +st2: I.St, +b0: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +mc: I.Mch, +k: Nat, +m2: Mm.Buffers, +gs2: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
-  sp: K.P2({nf == 1n+p : Nat}, L.Le(nf, Nat.add(k, p))), +pe: I.Env.pe(ev, I.Mch.m(mc)), +ho: Ss.OpenAllTrue(I.Mch.gs(mc), oks1), +s3: Bl.Same3(I.Mch.m(mc), m2), +hg: Gw.GrantsKept(I.Mch.gs(mc), gs2),
+  sp: K.P2({nf == 1n+p : Nat}, L.Le(nf, Nat.add(k, p))), +pe: I.Env.pe(ev, I.Mch.m(mc)), +ho: Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), I.Mch.gs(mc), oks1), +s3: Bl.Same3(I.Mch.m(mc), m2), +hg: Gw.GrantsKept(I.Mch.gs(mc), gs2),
   +c: H.Comes(f, us, ev, H.Low(), st2, m2, gs2, Sure.Steps(k, I.Mch.cfg(mc), I.Env.most(ev))),
   er: @+tl: List<&2, Bool> -> {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks1, tl)) == Ho.tail(p, f, us, I.St.nt(st2, ev, tl)) : Nt.Res}, ih: Later(nf, ev)) -> Walks(nf, b0, vs, st, ev, mc):
   (+en, +le) = sp
@@ -450,19 +456,19 @@ def walk.tail(+nf: Nat, +p: Nat, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +st2: I.St, +b
 
 # the run up to the next function is over. f0: the function that ran
 def walk.end(+nf: Nat, +f0: Nt.Fn, +b0: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +mc: I.Mch, +ws2: List<&2, Nt.Wd>, +gs_r2: List<&2, Nt.Wd>, +pg2: Nat, +k: Nat, +m2: Mm.Buffers, +gs2: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>, +w: Nt.Wd,
-  +pe: I.Env.pe(ev, I.Mch.m(mc)), +ho: Ss.OpenAllTrue(I.Mch.gs(mc), oks), +s3: Bl.Same3(I.Mch.m(mc), m2), +hg: Gw.GrantsKept(I.Mch.gs(mc), gs2), sp: H.Spent(w, nf, k), wh: Where(w, I.Env.at(ev, f0), I.St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(k, I.Mch.cfg(mc), I.Env.most(ev))),
-  er: @+tl: List<&2, Bool> -> {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks, tl)) == Nt.Res.ret{w, Nt.State{ws2, gs_r2, pg2, U32.to_nat(I.Env.most(ev)), tl}} : Nt.Res}, ih: Later(nf, ev)) -> Walks(nf, b0, vs, st, ev, mc):
+  +pe: I.Env.pe(ev, I.Mch.m(mc)), +ho: Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), I.Mch.gs(mc), oks), +s3: Bl.Same3(I.Mch.m(mc), m2), +hg: Gw.GrantsKept(I.Mch.gs(mc), gs2), sp: H.Spent(w, nf, k), wh: Where(w, I.Env.at(ev, f0), I.St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(k, I.Mch.cfg(mc), I.Env.most(ev))),
+  er: @+tl: List<&2, Bool> -> {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks, tl)) == Nt.Res.ret{w, Nt.State{ws2, gs_r2, pg2, Md.Max(I.Env.most(ev)), tl}} : Nt.Res}, ih: Later(nf, ev)) -> Walks(nf, b0, vs, st, ev, mc):
   match wh:
     case Inl{Tuple{+v, Tuple{+us, Tuple{+ew, bf}}}}:
       (oks, (ho, +a => h => to.done(a, I.Env.fs(ev), v, I.St{ws2, gs_r2, pg2}, ev, mc, Nil{}, us,
-        To.cong(a, I.Env.fs(ev), H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks, Nil{})), Nt.Res.ret{Nt.Wd.flat{Con{v, us}, 0n}, Nt.State{ws2, gs_r2, pg2, U32.to_nat(I.Env.most(ev)), Nil{}}},
-          (%Equal.sym(Nt.Wd, Nt.Wd.flat{Con{v, us}, 0n}, w, ew) : {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks, Nil{})) == Nt.Res.ret{_, Nt.State{ws2, gs_r2, pg2, U32.to_nat(I.Env.most(ev)), Nil{}}} : Nt.Res}; er(Nil{})),
+        To.cong(a, I.Env.fs(ev), H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks, Nil{})), Nt.Res.ret{Nt.Wd.flat{Con{v, us}, 0n}, Nt.State{ws2, gs_r2, pg2, Md.Max(I.Env.most(ev)), Nil{}}},
+          (%Equal.sym(Nt.Wd, Nt.Wd.flat{Con{v, us}, 0n}, w, ew) : {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks, Nil{})) == Nt.Res.ret{_, Nt.State{ws2, gs_r2, pg2, Md.Max(I.Env.most(ev)), Nil{}}} : Nt.Res}; er(Nil{})),
           (%Equal.sym(List<&2, Bool>, List.append(&2, Bool, oks, Nil{}), oks, K.app.nil(Bool, oks)) : To(a, H.HopRun(nf, b0, vs, st, ev, _), I.Env.fs(ev)); h)),
         (k, (m2, (gs2, (f0, (s3, (hg, bf)))))))))
     case Inr{Tuple{+f, Tuple{+us, Tuple{+p, Tuple{+ew, +cm}}}}}:
       walk.tail(nf, p, f, us, I.St{ws2, gs_r2, pg2}, b0, vs, st, ev, mc, k, m2, gs2, oks, (%Equal.sym(Nt.Wd, Nt.Wd.flat{Con{Nt.Wd.fun{f}, us}, 1n+p}, w, ew) : H.Spent(_, nf, k); sp), pe, ho, s3, hg,
         comes.back(f, us, ev, f0, I.St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(k, I.Mch.cfg(mc), I.Env.most(ev)), cm),
-        +tl => (%Equal.sym(Nt.Wd, Nt.Wd.flat{Con{Nt.Wd.fun{f}, us}, 1n+p}, w, ew) : {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks, tl)) == Nt.Res.ret{_, Nt.State{ws2, gs_r2, pg2, U32.to_nat(I.Env.most(ev)), tl}} : Nt.Res}; er(tl)), ih)
+        +tl => (%Equal.sym(Nt.Wd, Nt.Wd.flat{Con{Nt.Wd.fun{f}, us}, 1n+p}, w, ew) : {H.HopRun(nf, b0, vs, st, ev, List.append(&2, Bool, oks, tl)) == Nt.Res.ret{_, Nt.State{ws2, gs_r2, pg2, Md.Max(I.Env.most(ev)), tl}} : Nt.Res}; er(tl)), ih)
 
 def walk.done(+bound: Nat, +nf: Nat, +f0: Nt.Fn, +b0: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +mc: I.Mch, +pe: I.Env.pe(ev, I.Mch.m(mc)), res: H.ExecOut(bound, nf, I.Env.at(ev, f0), H.Low(), b0, vs, st, mc), ih: Later(nf, ev)) -> Walks(nf, b0, vs, st, ev, mc):
   match res:
@@ -475,23 +481,77 @@ def walk.done(+bound: Nat, +nf: Nat, +f0: Nt.Fn, +b0: Nt.Ins, +vs: List<&2, Nt.W
     case Tuple{+oks, Inr{Inr{Inr{Tuple{+w, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k, Tuple{+m2, Tuple{+gs2, Tuple{Tuple{_, Tuple{+hg, Tuple{+ho, Tuple{+s3, Tuple{sp, th}}}}}, er}}}}}}}}}}}}:
       walk.end(nf, f0, b0, vs, st, ev, mc, ws2, gs_r2, pg2, k, m2, gs2, oks, w, pe, ho, s3, hg, sp, ends.of(w, I.Env.at(ev, f0), I.St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(k, I.Mch.cfg(mc), I.Env.most(ev)), th), er, ih)
 
+# the machine is at the word at + 1 of the code of f: it comes to the word to + 1, where the code of its body starts, in two steps at most
+def Led(+us: List<&2, Nt.Wd>, +bank: Bool, +st: I.St, +ev: I.Env, +mc: I.Mch, +to: U32) -> Data:
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => K.P2(Bl.Same3(I.Mch.m(mc), m2), K.P2(H.SI(ev, H.Low(), bank, us, st, m2), H.AtF(ev, H.Low(), bank, I.Mch.step(mc, ev, k, m2, I.Mch.gs(mc)), U32.add(to, 1))))>>
+
+def led.go(+d: U32, +us: List<&2, Nt.Wd>, +bank: Bool, +st: I.St, +ev: I.Env, +mc: I.Mch, +at0: U32, +si: H.SI(ev, H.Low(), bank, us, st, I.Mch.m(mc)),
+  h: Ct.GoStep(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nil{}}, us, H.Cal.saved(H.Low()), bank, U32.add(U32.add(at0, 1), d), I.Mch.cfg(mc), I.Mch.m(mc), 4294967295, Sp.Streams{I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev)}, I.Env.most(ev))) -> Led(us, bank, st, ev, mc, U32.add(at0, d)):
+  (+k, (+m2, (_, (+s3, (s125, (hi2, at2)))))) = h
+  (k, (m2, (s3, (Is.state_inv.of_same125(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), us, us, H.Cal.saved(H.Low()), H.Cal.saved(H.Low()), bank, bank, I.Mch.m(mc), m2, I.Env.most(ev), s125, hi2, si),
+    (%Ld.swap(at0, d) : H.AtF(ev, H.Low(), bank, I.Mch.step(mc, ev, k, m2, I.Mch.gs(mc)), _); at2)))))
+
+def led.on(+i: Nat, +d: U32, +us: List<&2, Nt.Wd>, +bank: Bool, +st: I.St, +ev: I.Env, +mc: I.Mch, +at0: U32, +hi4: Li.Le(1n+i, I.Env.top(ev)), +hvs: Li.Le(Nv.Wds.length(us), I.Env.top(ev)), hf: Ly.Skip(i, d, I.Mch.m(mc), U32.add(at0, 1)),
+  +si: H.SI(ev, H.Low(), bank, us, st, I.Mch.m(mc)), at: H.AtF(ev, H.Low(), bank, mc, U32.add(at0, 1))) -> Led(us, bank, st, ev, mc, U32.add(at0, d)):
+  led.go(d, us, bank, st, ev, mc, at0, si,
+    Ld.step(i, d, I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), Nt.State{I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nil{}}, us, H.Cal.saved(H.Low()), bank, I.Mch.cfg(mc), I.Mch.m(mc), U32.add(at0, 1), 4294967295, Sp.Streams{I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev)}, I.Env.most(ev), hi4,
+      Ic.state_inv.gs8(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), us, H.Cal.saved(H.Low()), bank, I.Mch.m(mc), I.Env.most(ev), si), hvs, {==},
+      Ic.state_inv.inv(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), us, H.Cal.saved(H.Low()), bank, I.Mch.m(mc), I.Env.most(ev), si), hf, at))
+
+def led(+f: Nt.Fn, +us: List<&2, Nt.Wd>, +bank: Bool, +st: I.St, +ev: I.Env, +mc: I.Mch, +at0: U32, +to: U32, +h4: Li.Le(4n, I.Env.top(ev)), +hvs: Li.Le(Nv.Wds.length(us), I.Env.top(ev)), hl: Ly.Lead(f, I.Mch.m(mc), at0, to),
+  +si: H.SI(ev, H.Low(), bank, us, st, I.Mch.m(mc)), +at: H.AtF(ev, H.Low(), bank, mc, U32.add(at0, 1))) -> Led(us, bank, st, ev, mc, to):
+  match hl:
+    case Inl{e}:
+      %Equal.sym(U32, to, at0, e) : Led(us, bank, st, ev, mc, _)
+      (0n, (I.Mch.m(mc), ({==}, (si, at))))
+    case Inr{Inl{Tuple{_, Tuple{hf, e}}}}:
+      %Equal.sym(U32, to, U32.add(at0, 8), e) : Led(us, bank, st, ev, mc, _)
+      led.on(3n, 8, us, bank, st, ev, mc, at0, h4, hvs, Ld.front.skip(I.Mch.m(mc), U32.add(at0, 1), hf), si, at)
+    case Inr{Inr{Tuple{+i, Tuple{l, Tuple{_, Tuple{hf, e}}}}}}:
+      %Equal.sym(U32, to, U32.add(at0, 4), e) : Led(us, bank, st, ev, mc, _)
+      led.on(i, 4, us, bank, st, ev, mc, at0, K.le.trans(1n+i, 4n, I.Env.top(ev), l, h4), hvs, hf, si, at)
+
+def kept.if(b: Bool, +gs: List<&2, Maybe<&2, Nat>>, e: {Sv.Spirv.grants(gs) == b : Bool}) -> Bool.pick(Data, b, {Sv.Spirv.grants(gs) == True{} : Bool}, Unit):
+  match b:
+    case True{}:
+      e
+    case False{}:
+      Unit{}
+
+def kept(+gs: List<&2, Maybe<&2, Nat>>) -> Gw.GrantsKept(gs, gs):
+  kept.if(Sv.Spirv.grants(gs), gs, {==})
+
+def walks.after(+nf: Nat, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +mc: I.Mch, +k: Nat, +m2: Mm.Buffers, +s3: Bl.Same3(I.Mch.m(mc), m2), h: Walks(nf, b, us, st, ev, I.Mch.step(mc, ev, k, m2, I.Mch.gs(mc)))) -> Walks(nf, b, us, st, ev, mc):
+  (+oks, (ho, go)) = h
+  (oks, (ho, +a => x => got.after(a, ev, mc, k, m2, I.Mch.gs(mc), s3, kept(I.Mch.gs(mc)), go(a)(x))))
+
 # the code of f is there
-def walk.code(+nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch, +pe: I.Env.pe(ev, I.Mch.m(mc)), +f0: Nt.Fn, +ar: Nat,
+def walk.body(+nf: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch, +pe: I.Env.pe(ev, I.Mch.m(mc)), +ar: Nat, +bank: Bool, +to: U32, +ear: {ar == Nv.Wds.length(us) : Nat},
+  +hvi: {Va.Ins.is_valid(Re.Nums.has_host(I.Env.n(I.Env.at(ev, f))), b, ar, I.Env.fs(ev), I.Env.ds(ev), Nt.Fn.depth(f, I.Env.ds(ev))) == True{} : Bool}, +htop: I.BTop(ev, Cd.Ins.code(b, ar, Cd.Out{0, ar, Nil{}})), +hiw: I.Iwo(I.Env.at(ev, f), Cd.Ins.code(b, ar, Cd.Out{0, ar, Nil{}})),
+  +hb: I.Blk(I.Env.at(ev, f), Cd.Ins.code(b, ar, Cd.Out{0, ar, Nil{}}), I.Mch.m(mc), U32.add(to, 1), I.ProgBodyKc(b, ar, to)), h: Led(us, bank, st, ev, mc, to), ih: Later(nf, ev)) -> Walks(nf, b, us, st, ev, mc):
+  (+k, (+m2, (+s3, (+si, +at)))) = h
+  +m = I.Mch.m(mc)
+  +mc2 = I.Mch.step(mc, ev, k, m2, I.Mch.gs(mc))
+  +d = Nt.Fn.depth(f, I.Env.ds(ev))
+  +pe2 = Ss.prog_env.same3(I.Env.c(ev), I.Env.ds(ev), I.Env.top(ev), I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), m, m2, s3, pe)
+  +hd : Li.Le(Nat.add(d, 1n), 15n) = Li.le([d], [Li.Two{Li.E.v{0n}, Li.E.k{14n}}], Li.E.a{Li.E.v{0n}, Li.E.k{1n}}, Li.E.k{15n}, (I.fn.depth.le14(f, I.Env.ds(ev)), Unit{}), {==})
+  walks.after(nf, b, us, st, ev, mc, k, m2, s3,
+    walk.done(I.InsBound(nf, b, I.Env.fs(ev)), nf, f, b, us, st, ev, mc2, pe2,
+      H.exec.ins(nf, b, Cd.Out{0, Nv.Wds.length(us), Nil{}}, I.Env.at(ev, f), H.Low(), bank, us, st, mc2, U32.add(to, 1), I.ProgBodyKc(b, Nv.Wds.length(us), to), d,
+        ((%Re.host.at(I.Env.ms(ev), f) : {Md.Has.host(I.Env.most(ev)) == _ : Bool}; hm), (pe.in(ev, f, m2, pe2), hd)), I.prog_body.code_ok(I.Env.at(ev, f), m, m2, f, ar, b, to, us, s3, ear, hvi, htop, hiw, hb), si.in(ev, f, bank, us, st, m2, si), at), ih))
+
+def walk.code(+nf: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch, +pe: I.Env.pe(ev, I.Mch.m(mc)), +f0: Nt.Fn, +ar: Nat,
   +hfind: {Nt.Fun.find(I.Env.fs(ev), f) == Some{Nt.Fun{f0, ar, b}} : Maybe<&2, Nt.Fun>}, +ear: {ar == Nv.Wds.length(us) : Nat}, h: H.Comes(f, us, ev, H.Low(), st, I.Mch.m(mc), I.Mch.gs(mc), I.Mch.cfg(mc)), ih: Later(nf, ev)) -> Walks(nf, b, us, st, ev, mc):
   (+bank, (+at0, (+pl, (+si, +at)))) = h
   +m = I.Mch.m(mc)
-  +d = Nt.Fn.depth(f, I.Env.ds(ev))
-  I.with.prog_body(ev, m, f, f0, ar, b, Walks(nf, b, us, st, ev, mc), I.lookup.prog_env(ev, m, f, f0, ar, b, pe, hfind),
-    +at_f => +hpl => _ => +hvi => +htop => +hiw => _ => +hb =>
+  I.with.prog_lead(ev, m, f, f0, ar, b, Walks(nf, b, us, st, ev, mc), I.lookup.prog_env(ev, m, f, f0, ar, b, pe, hfind),
+    +at_f => +hpl => +hlt => +hvi => +htop => +hiw => _ => +to => hl => +hb =>
       +eat = I.place.at.unique(I.Env.n(ev), f, at0, at_f, pl, hpl)
-      +hd : Li.Le(Nat.add(d, 1n), 15n) = Li.le([d], [Li.Two{Li.E.v{0n}, Li.E.k{14n}}], Li.E.a{Li.E.v{0n}, Li.E.k{1n}}, Li.E.k{15n}, (I.fn.depth.le14(f, I.Env.ds(ev)), Unit{}), {==})
-      walk.done(I.InsBound(nf, b, I.Env.fs(ev)), nf, f, b, us, st, ev, mc, pe,
-        H.exec.ins(nf, b, Cd.Out{0, Nv.Wds.length(us), Nil{}}, I.Env.at(ev, f), H.Low(), bank, us, st, mc, U32.add(at_f, 1), I.ProgBodyKc(b, Nv.Wds.length(us), at_f), d,
-          (hm, (pe.in(ev, f, m, pe), hd)),
-          I.prog_body.code_ok(I.Env.at(ev, f), m, m, f, ar, b, at_f, us, {==}, ear, hvi, htop, hiw, hb), si.in(ev, f, bank, us, st, m, si),
-          (%eat : H.AtF(I.Env.at(ev, f), H.Low(), bank, mc, U32.add(_, 1)); at)), ih))
+      +hvs = I.le2.fst(Nv.Wds.length(us), I.Env.top(ev), Nv.Wds.length(us), Nu.n32768(), I.args.bounds(ev, ar, b, us, ear, hlt, htop))
+      walk.body(nf, ev, hm, f, us, b, st, mc, pe, ar, bank, to, ear, hvi, htop, hiw, hb,
+        led(f, us, bank, st, ev, mc, at_f, to, I.prog_env.top4(ev, m, pe), hvs, hl, si, (%eat : H.AtF(ev, H.Low(), bank, mc, U32.add(_, 1)); at)), ih))
 
-def walk.arity(ok: Bool, +nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch, +pe: I.Env.pe(ev, I.Mch.m(mc)), +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins,
+def walk.arity(ok: Bool, +nf: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch, +pe: I.Env.pe(ev, I.Mch.m(mc)), +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins,
   +eok: {Nat.is_eq(ar, Nv.Wds.length(us)) == ok : Bool}, +hfind: {Nt.Fun.find(I.Env.fs(ev), f) == Some{Nt.Fun{f0, ar, body}} : Maybe<&2, Nt.Fun>}, +e: {Nt.Fun.code.if(ok, body) == Some{b} : Maybe<&2, Nt.Ins>},
   h: H.Comes(f, us, ev, H.Low(), st, I.Mch.m(mc), I.Mch.gs(mc), I.Mch.cfg(mc)), ih: Later(nf, ev)) -> Walks(nf, b, us, st, ev, mc):
   match ok:
@@ -500,7 +560,7 @@ def walk.arity(ok: Bool, +nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 6
     case False{}:
       K.none.some(Nt.Ins, Walks(nf, b, us, st, ev, mc), b, e)
 
-def walk.find(d: Maybe<&2, Nt.Fun>, +nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch, +pe: I.Env.pe(ev, I.Mch.m(mc)),
+def walk.find(d: Maybe<&2, Nt.Fun>, +nf: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch, +pe: I.Env.pe(ev, I.Mch.m(mc)),
   +ed: {Nt.Fun.find(I.Env.fs(ev), f) == d : Maybe<&2, Nt.Fun>}, +e: {Nt.Fun.code(d, Nv.Wds.length(us)) == Some{b} : Maybe<&2, Nt.Ins>},
   h: H.Comes(f, us, ev, H.Low(), st, I.Mch.m(mc), I.Mch.gs(mc), I.Mch.cfg(mc)), ih: Later(nf, ev)) -> Walks(nf, b, us, st, ev, mc):
   match d:
@@ -510,7 +570,7 @@ def walk.find(d: Maybe<&2, Nt.Fun>, +nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.
       K.none.some(Nt.Ins, Walks(nf, b, us, st, ev, mc), b, e)
 
 # FACT walk: see the top of the file. nf: the steps that Native has. The machine is before the first instruction of f, its code is there, and the host gives fewer than 65536 pages
-def walk(nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}) -> Goes(nf, ev):
+def walk(nf: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}) -> Goes(nf, ev):
   match nf:
     case 0n:
       +f => +us => +b => +st => +mc => +pe => +e => h => walk.find(Nt.Fun.find(I.Env.fs(ev), f), 0n, ev, hm, f, us, b, st, mc, pe, {==}, e, h, +p => en => K.zero.succ(Goes(p, ev), p, en))

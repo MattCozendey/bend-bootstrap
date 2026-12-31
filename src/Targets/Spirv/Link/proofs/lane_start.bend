@@ -43,7 +43,7 @@ def Quiet(+two: U32, +v: Mm.Buffers) -> Data:
 # the memory, the registers and the arrays of Native are there. The words of the arrays that nobody uses are 0
 def Holds(+ev: I.Env, +st: I.St, +v: Mm.Buffers) -> Data:
   K.P2(St.Is(I.Env.n(ev), I.St.nt(st, ev, Nil{}), v), K.P2(Ce.FlatZero(v, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(I.St.ws(st), Nt.Flat.at())))),
-    K.P2(Gw.SizeBound(v, 1, I.Env.most(ev)), K.P2(Gw.SizeBound(v, 2, I.Env.most(ev)), K.P2(Li.Le(1n, I.St.pg(st)), Li.Le(Nv.Wds.length(I.St.gs_r(st)), 8n))))))
+    K.P2(Gw.SizeBound(v, 1, I.Env.most(ev)), K.P2(Gw.SizeBound(v, 2, I.Env.most(ev)), K.P2(Li.Le(1n, I.St.pg(st)), St.Regs(I.St.gs_r(st)))))))
 
 def Stands(+ev: I.Env, +st: I.St, +v: Mm.Buffers) -> Data:
   K.P2(Slice(I.Env.top(ev), v), K.P2(Quiet(I.Env.two(ev), v), Holds(ev, st, v)))

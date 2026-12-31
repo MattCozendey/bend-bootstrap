@@ -192,7 +192,7 @@ def ends.next(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Oc.Outcome, +j: Nat
     case (+u, (+y, (+d, (+os, (p, go))))):
       ends.step(n, words, g, most, o, j, k, lt, ts, x, f, enough, ih, u, y, d, os, p, go)
 
-def ends.whole(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +o: Oc.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +enough: L.Le(Lw.Bound(n, Lw.Peak(g, ts)), f), ih: Ih(n, words, g, most, o),
+def ends.whole(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +o: Oc.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +enough: L.Le(Lw.Bound(n, Lw.Peak(g, ts)), f), ih: Ih(n, words, g, most, o),
   +one: {Sv.Spirv.control(Mm.Buffers.settle(ds), 1) == 0 : U32}, +j: Nat, +s: Me.St, +k: Nat,
   p1: K.P2(L.Le(j, 1n+Sv.Spirv.turn(ts)), {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))) == Some{s} : Maybe<&2, Me.St>}),
   p2: K.P2({n == 1n+Nat.add(j, k) : Nat}, K.P2({M.Steps(1n+j, M.On(M.Load(M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))), 1n+Sv.Spirv.turn(ts), R.Later(ts, gs, xs, qs)), most) == M.Over(Some{s}, R.Later(ts, gs, xs, qs), most) : M.Cfg}, {M.Steps(k, M.Over(Some{s}, R.Later(ts, gs, xs, qs), most), most) == M.Cfg.end{o} : M.Cfg}))) -> {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == o : Oc.Outcome}:
@@ -201,7 +201,7 @@ def ends.whole(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single()
       ends.next(n, words, g, most, o, j, k, (%Equal.sym(Nat, n, 1n+Nat.add(j, k), d) : L.Le(1n+k, _); K.le.right(j, k)), ts, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), f,
         (%d : L.Le(Lw.Bound(_, Lw.Peak(g, ts)), f); enough), ih, R.both(words, g, most, few, some, ds, order, ts, gs, xs, qs, j, s, k, M.Cfg.end{o}, one, a, run, e))
 
-def ends.at(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +o: Oc.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +enough: L.Le(Lw.Bound(n, Lw.Peak(g, ts)), f), ih: Ih(n, words, g, most, o),
+def ends.at(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +o: Oc.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +enough: L.Le(Lw.Bound(n, Lw.Peak(g, ts)), f), ih: Ih(n, words, g, most, o),
   h: R.Goes(n, Sv.Spirv.turn(ts), Mm.Buffers.settle(ds), R.Later(ts, gs, xs, qs), most, M.Cfg.end{o})) -> {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == o : Oc.Outcome}:
   match h:
     case (_, Inr{(_, on)}):
@@ -214,7 +214,7 @@ def model(+n: Nat, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spir
   R.model(n, Mm.Buffers.settle(ds), ts, gs, xs, qs, most, M.Cfg.end{o}, {==}, e)
 
 # by the most steps that the model may still take
-def ends(l: Nat, +n: Nat, +le: L.Le(n, l), +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +o: Oc.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}), most) == M.Cfg.end{o} : M.Cfg}, +enough: L.Le(Lw.Bound(n, Lw.Peak(g, ts)), f)) ->
+def ends(l: Nat, +n: Nat, +le: L.Le(n, l), +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +o: Oc.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}), most) == M.Cfg.end{o} : M.Cfg}, +enough: L.Le(Lw.Bound(n, Lw.Peak(g, ts)), f)) ->
   {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == o : Oc.Outcome}:
   match l:
     case 0n:
@@ -287,7 +287,7 @@ def long.not(+t: Nat, +l: Nat, +n: Nat, +a: L.Le(2n+Nat.add(t, l), n), +b: L.Le(
 def long.rest(+t: Nat, +l: Nat, +j: Nat, +k: Nat, +a: L.Le(2n+Nat.add(t, l), 1n+Nat.add(j, k)), +b: L.Le(j, 1n+t)) -> L.Le(l, k):
   Li.lin([t, l, j, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}], Li.Ex.v{1n}, Li.Ex.v{3n}, {==}, (a, (b, {==})))
 
-def goes.whole(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +long: L.Le(Lw.Long(1n+f, ts), n), ih: Goes(f, words, g, most, c),
+def goes.whole(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +long: L.Le(Lw.Long(1n+f, ts), n), ih: Goes(f, words, g, most, c),
   +one: {Sv.Spirv.control(Mm.Buffers.settle(ds), 1) == 0 : U32}, +j: Nat, +s: Me.St, +k: Nat,
   p1: K.P2(L.Le(j, 1n+Sv.Spirv.turn(ts)), {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))) == Some{s} : Maybe<&2, Me.St>}),
   p2: K.P2({n == 1n+Nat.add(j, k) : Nat}, K.P2({M.Steps(1n+j, M.On(M.Load(M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))), 1n+Sv.Spirv.turn(ts), R.Later(ts, gs, xs, qs)), most) == M.Over(Some{s}, R.Later(ts, gs, xs, qs), most) : M.Cfg}, {M.Steps(k, M.Over(Some{s}, R.Later(ts, gs, xs, qs), most), most) == c : M.Cfg}))) ->
@@ -298,7 +298,7 @@ def goes.whole(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw
         long.rest(Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Sv.Spirv.Round, ts)), j, k, (%d : L.Le(2n+Nat.add(Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Sv.Spirv.Round, ts))), _); long), a), ih,
         R.both(words, g, most, few, some, ds, order, ts, gs, xs, qs, j, s, k, c, one, a, run, e))
 
-def goes.at(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +long: L.Le(Lw.Long(1n+f, ts), n), ih: Goes(f, words, g, most, c), h: R.Goes(n, Sv.Spirv.turn(ts), Mm.Buffers.settle(ds), R.Later(ts, gs, xs, qs), most, c)) ->
+def goes.at(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +long: L.Le(Lw.Long(1n+f, ts), n), ih: Goes(f, words, g, most, c), h: R.Goes(n, Sv.Spirv.turn(ts), Mm.Buffers.settle(ds), R.Later(ts, gs, xs, qs), most, c)) ->
   {Sv.Spirv.go(1n+f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Oc.Outcome.not_done{} : Oc.Outcome}:
   match h:
     case (_, Inr{(b, _)}):
@@ -317,7 +317,7 @@ def goes.none(+words: Nat, +g: U32, +most: U32, +ds: Mm.Buffers, +order: List<&2
   %On.host(words, g, most) : {Sv.Spirv.go(0n, Sv.Spirv.dispatch(_, ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Oc.Outcome.not_done{} : Oc.Outcome}
   begins(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), g, most, ds, order, ts, gs, xs, qs, Lw.Host(words, g, most), R.only(ds, one))
 
-def goes(f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}), most) == c : M.Cfg}, +long: L.Le(Lw.Long(f, ts), n)) ->
+def goes(f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}), most) == c : M.Cfg}, +long: L.Le(Lw.Long(f, ts), n)) ->
   {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Oc.Outcome.not_done{} : Oc.Outcome}:
   match f:
     case 0n:
@@ -338,9 +338,9 @@ def run.is(+f: Nat, +h: Sv.Spirv.Host, +code: List<&2, U32>, +order: List<&2, Na
   e: {Sv.Spirv.go(f, Sv.Spirv.dispatch(h, Sv.Spirv.first(code), order, turns, grows, ins, Nil{}), h) == o : Oc.Outcome}) -> {Lw.Run(f, h, code, order, turns, grows, ins) == o : Oc.Outcome}:
   e
 
-def Lw.ends(words, groups, most, code, order, turns, grows, ins, k, f, o, few, some, e, enough):
+def Lw.ends(words, groups, most, code, order, turns, grows, ins, k, f, o, few, some, small, e, enough):
   run.is(f, Lw.Host(words, groups, most), code, order, turns, grows, ins, o,
-    ends(k, k, K.le.refl(k), words, groups, most, few, some, o, Sv.Spirv.first(code), order, turns, grows, ins, Nil{}, f,
+    ends(k, k, K.le.refl(k), words, groups, most, few, (some, small), o, Sv.Spirv.first(code), order, turns, grows, ins, Nil{}, f,
       (%Equal.sym(Mm.Buffers, Mm.Buffers.settle(Sv.Spirv.first(code)), Sv.Spirv.first(code), first(code)) : {M.Steps(k, M.Next(_, M.Rest{turns, grows, ins, Nil{}}), most) == M.Cfg.end{o} : M.Cfg}; e), enough))
 
 def early.of(+f: Nat, +g: Nat, +x: Sv.Spirv.Next, +h: Sv.Spirv.Host, +o: Oc.Outcome, e: {Sv.Spirv.go(Nat.add(f, g), x, h) == o : Oc.Outcome}, m: {Sv.Spirv.go(f, x, h) == Oc.Outcome.not_done{} : Oc.Outcome} | {Sv.Spirv.go(Nat.add(f, g), x, h) == Sv.Spirv.go(f, x, h) : Oc.Outcome}) ->
@@ -356,12 +356,12 @@ def early.run(+f: Nat, +g: Nat, +h: Sv.Spirv.Host, +code: List<&2, U32>, +order:
   {Lw.Run(f, h, code, order, turns, grows, ins) == o : Oc.Outcome} | {Lw.Run(f, h, code, order, turns, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}:
   early.of(f, g, Sv.Spirv.dispatch(h, Sv.Spirv.first(code), order, turns, grows, ins, Nil{}), h, o, e, Fu.more(f, g, Sv.Spirv.dispatch(h, Sv.Spirv.first(code), order, turns, grows, ins, Nil{}), h))
 
-def Lw.early(words, groups, most, code, order, turns, grows, ins, k, f, o, few, some, e):
+def Lw.early(words, groups, most, code, order, turns, grows, ins, k, f, o, few, some, small, e):
   early.run(f, Lw.Bound(k, Lw.Peak(groups, turns)), Lw.Host(words, groups, most), code, order, turns, grows, ins, o,
-    Lw.ends(words, groups, most, code, order, turns, grows, ins, k, Nat.add(f, Lw.Bound(k, Lw.Peak(groups, turns))), o, few, some, e, K.le.right(f, Lw.Bound(k, Lw.Peak(groups, turns)))))
+    Lw.ends(words, groups, most, code, order, turns, grows, ins, k, Nat.add(f, Lw.Bound(k, Lw.Peak(groups, turns))), o, few, some, small, e, K.le.right(f, Lw.Bound(k, Lw.Peak(groups, turns)))))
 
-def Lw.goes_on(words, groups, most, code, order, turns, grows, ins, f, vs, m, b, r, few, some, e):
+def Lw.goes_on(words, groups, most, code, order, turns, grows, ins, f, vs, m, b, r, few, some, small, e):
   run.is(f, Lw.Host(words, groups, most), code, order, turns, grows, ins, Oc.Outcome.not_done{},
-    goes(f, Lw.Long(f, turns), words, groups, most, few, some, M.Cfg.on{vs, m, b, r}, {==}, Sv.Spirv.first(code), order, turns, grows, ins, Nil{},
+    goes(f, Lw.Long(f, turns), words, groups, most, few, (some, small), M.Cfg.on{vs, m, b, r}, {==}, Sv.Spirv.first(code), order, turns, grows, ins, Nil{},
       (%Equal.sym(Mm.Buffers, Mm.Buffers.settle(Sv.Spirv.first(code)), Sv.Spirv.first(code), first(code)) : {M.Steps(Lw.Long(f, turns), M.Next(_, M.Rest{turns, grows, ins, Nil{}}), most) == M.Cfg.on{vs, m, b, r} : M.Cfg}; e),
       K.le.refl(Lw.Long(f, turns))))

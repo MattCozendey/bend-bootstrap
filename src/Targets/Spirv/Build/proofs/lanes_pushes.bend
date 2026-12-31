@@ -1,0 +1,195 @@
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/impl.bend as Ma
+import ../../Machine/proofs/run.bend as R
+import ../../Machine/proofs/turn_same.bend as Ts
+import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/sure.bend as Su
+import ../../Machine/proofs/host/may.bend as May
+import ../../Machine/proofs/host/turns.bend as Tu
+import ../../Machine/proofs/host/serve.bend as Sr
+import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/numop.bend as Q
+import ../../Machine/proofs/wait.bend as Wa
+import ../../Shader/impl.bend as Sh
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/host/quiet.bend as Qu
+import ../../Machine/proofs/host/other.bend as Ot
+import ./lanes_now.bend as N
+
+# The forks that the steps of the model push
+# ==========================================
+#
+# Turn.half of ./lanes_now.bend looks after each turn whether the machine pushed a fork, and at which pointer. LEMMA quiet: steps that make no cell (../../Machine/proofs/host/quiet.bend) push none.
+# LEMMA once: when only the last one makes a cell, there is at most the one of this turn.
+
+def Cfg.half(d: Md.Cfg) -> N.Halfs():
+  match d:
+    case Md.Cfg.on{+vs, +m, _, _}:
+      N.Turn.half(vs, m)
+    case _:
+      Nil{}
+
+# after the turn from c to d. The end of a dispatch is no turn
+def Run.push(run: Maybe<&2, U32>, +d: Md.Cfg) -> N.Halfs():
+  match run:
+    case Some{0}:
+      Nil{}
+    case Some{_}:
+      Cfg.half(d)
+    case None{}:
+      Nil{}
+
+def Cfg.push(c: Md.Cfg, +d: Md.Cfg) -> N.Halfs():
+  match c:
+    case Md.Cfg.on{vs, _, _, _}:
+      Run.push(Me.At(U32, vs, 0, 0), d)
+    case _:
+      Nil{}
+
+# of the first k steps from c on, the first one first
+def Pushes(k: Nat, +c: Md.Cfg, +most: U32) -> N.Halfs():
+  match k:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      List.append(&2, N.Half, Cfg.push(c, Md.Step(c, most)), Pushes(p, Md.Step(c, most), most))
+
+def pushes.add(j: Nat, +k: Nat, +c: Md.Cfg, +most: U32) -> {Pushes(Nat.add(j, k), c, most) == List.append(&2, N.Half, Pushes(j, c, most), Pushes(k, Md.Steps(j, c, most), most)) : N.Halfs()}:
+  match j:
+    case 0n:
+      {==}
+    case 1n++p:
+      +d = Md.Step(c, most)
+      +a = Cfg.push(c, d)
+      %Equal.sym(N.Halfs(), List.append(&2, N.Half, List.append(&2, N.Half, a, Pushes(p, d, most)), Pushes(k, Md.Steps(p, d, most), most)), List.append(&2, N.Half, a, List.append(&2, N.Half, Pushes(p, d, most), Pushes(k, Md.Steps(p, d, most), most))), K.app.assoc(N.Half, a, Pushes(p, d, most), Pushes(k, Md.Steps(p, d, most), most))) :
+        {List.append(&2, N.Half, a, Pushes(Nat.add(p, k), d, most)) == _ : N.Halfs()}
+      Equal.cong(N.Halfs(), N.Halfs(), z => List.append(&2, N.Half, a, z), Pushes(Nat.add(p, k), d, most), List.append(&2, N.Half, Pushes(p, d, most), Pushes(k, Md.Steps(p, d, most), most)), pushes.add(p, k, d, most))
+
+# No cell, no fork
+# ----------------
+
+def and.no(p: Maybe<&2, U32>) -> {N.Turn.is_fork(Maybe.bind(&2, U32, U32, p, b => Me.Bin.eval(Sh.Bin.and{}, 0, b))) == False{} : Bool}:
+  match p:
+    case Some{+x}:
+      %Equal.sym(U32, U32.and(0, x), 0, Wa.zero.and(x)) : {N.Turn.is_fork(Some{_}) == False{} : Bool}
+      {==}
+    case None{}:
+      {==}
+
+def code.no(b: Bool, +n: U32, +p: Maybe<&2, U32>, +e: {U32.is_eq(n, 49) == b : Bool}, h: {Bool.not(b) == True{} : Bool}) ->
+  {N.Turn.is_fork(Maybe.bind(&2, U32, U32, Me.Bin.eval(Sh.Bin.eq{}, n, 49), +x => Maybe.bind(&2, U32, U32, p, y => Me.Bin.eval(Sh.Bin.and{}, x, y)))) == False{} : Bool}:
+  match b:
+    case True{}:
+      K.ff({N.Turn.is_fork(Maybe.bind(&2, U32, U32, Me.Bin.eval(Sh.Bin.eq{}, n, 49), +x => Maybe.bind(&2, U32, U32, p, y => Me.Bin.eval(Sh.Bin.and{}, x, y)))) == False{} : Bool}, h)
+    case False{}:
+      %Equal.sym(Bool, U32.is_eq(n, 49), False{}, e) : {N.Turn.is_fork(Maybe.bind(&2, U32, U32, Some{Me.Bit(_)}, +x => Maybe.bind(&2, U32, U32, p, y => Me.Bin.eval(Sh.Bin.and{}, x, y)))) == False{} : Bool}
+      and.no(p)
+
+def fork.no(a: Maybe<&2, U32>, +p: Maybe<&2, U32>, h: {Ot.Not(a) == True{} : Bool}) ->
+  {N.Turn.is_fork(Maybe.bind(&2, U32, U32, Maybe.bind(&2, U32, U32, a, +n => Maybe.bind(&2, U32, U32, Some{49}, k => Me.Bin.eval(Sh.Bin.eq{}, n, k))), +x => Maybe.bind(&2, U32, U32, p, y => Me.Bin.eval(Sh.Bin.and{}, x, y)))) == False{} : Bool}:
+  match a:
+    case Some{+n}:
+      code.no(U32.is_eq(n, 49), n, p, {==}, h)
+    case None{}:
+      {==}
+
+# after a turn whose operation makes no cell
+def half.no(+ws: List<&2, U32>, +u: Mm.Buffers, h: Ot.After(Me.St{ws, u})) -> {N.Turn.half(ws, u) == Nil{} : N.Halfs()}:
+  %Equal.sym(Bool, N.Turn.is_fork(Me.Exp.eval(N.Turn.forks(), 0, ws, u)), False{}, fork.no(Me.At(U32, ws, Ma.Code(), 0), Me.Exp.eval(Ma.And(G.IsFrame(Ma.V(Ma.RH())), G.Flags(Ma.V(Ma.RL()))), 0, ws, u), h)) : {N.Half.if(_, ws) == Nil{} : N.Halfs()}
+  {==}
+
+def on.no(e: R.End(), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +o: {Qu.Turn.other(vs, m) == True{} : Bool}, +run: {R.Run(Ma.Turn(), 0, 0, vs, m) == e : R.End()}) -> {Cfg.half(Md.On(e, b, r)) == Nil{} : N.Halfs()}:
+  match e:
+    case Some{Me.St{+ws, +u}}:
+      half.no(ws, u, Ot.other(vs, m, Me.St{ws, u}, o, run))
+    case None{}:
+      {==}
+
+def turn.no(b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +o: {Qu.Turn.other(vs, m) == True{} : Bool}) -> {Cfg.half(Md.Turn(b, vs, m, r)) == Nil{} : N.Halfs()}:
+  match b:
+    case 0n:
+      {==}
+    case 1n++p:
+      on.no(R.Run(Ma.Turn(), 0, 0, vs, m), vs, m, p, r, o, {==})
+
+# a word that is not zero: the machine takes a turn
+def Cases.word(n: Nat, +h: N.Halfs(), +o: Bool) -> Sr.Cases(n, _ => K.P2({h == h : N.Halfs()}, {o == o : Bool})):
+  match n:
+    case 0n: {==}
+    case 1n+p: (r => ({==}, {==}), Cases.word(p, h, o))
+
+def another(w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +d: Md.Cfg, z: {Sr.Zero(Nu.n32(), w) == False{} : Bool}) -> K.P2({Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, {Qu.Run.other(Some{U32{w}}, vs, m) == Qu.Turn.other(vs, m) : Bool}):
+  Sr.lowest(Nu.n32(), x => K.P2({Run.push(Some{U32{x}}, d) == Cfg.half(d) : N.Halfs()}, {Qu.Run.other(Some{U32{x}}, vs, m) == Qu.Turn.other(vs, m) : Bool}), w, z, Cases.word(Nu.n32(), Cfg.half(d), Qu.Turn.other(vs, m)))
+
+def word.no(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, +o: {Qu.Run.other(Some{U32{w}}, vs, m) == True{} : Bool}) ->
+  {Run.push(Some{U32{w}}, Md.Step.on(Some{U32{w}}, vs, m, b, r, most)) == Nil{} : N.Halfs()}:
+  match z:
+    case True{}:
+      %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : {Run.push(Some{U32{_}}, Md.Step.on(Some{U32{_}}, vs, m, b, r, most)) == Nil{} : N.Halfs()}
+      {==}
+    case False{}:
+      +d = Md.Turn(b, vs, m, r)
+      +q = another(w, vs, m, d, e)
+      +e1 = K.p2.fst({Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, {Qu.Run.other(Some{U32{w}}, vs, m) == Qu.Turn.other(vs, m) : Bool}, q)
+      +e2 = K.p2.snd({Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, {Qu.Run.other(Some{U32{w}}, vs, m) == Qu.Turn.other(vs, m) : Bool}, q)
+      %Equal.sym(Md.Cfg, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), d, Tu.another(w, vs, m, b, r, most, e)) : {Run.push(Some{U32{w}}, _) == Nil{} : N.Halfs()}
+      %Equal.sym(N.Halfs(), Run.push(Some{U32{w}}, d), Cfg.half(d), e1) : {_ == Nil{} : N.Halfs()}
+      turn.no(b, vs, m, r, (%e2 : {_ == True{} : Bool}; o))
+
+def run.no(x: Maybe<&2, U32>, +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +o: {Qu.Run.other(x, vs, m) == True{} : Bool}) -> {Run.push(x, Md.Step.on(x, vs, m, b, r, most)) == Nil{} : N.Halfs()}:
+  match x:
+    case Some{U32{+w}}:
+      word.no(Sr.Zero(Nu.n32(), w), w, vs, m, b, r, most, {==}, o)
+    case None{}:
+      {==}
+
+def push.no(c: Md.Cfg, +most: U32, +o: {Qu.Cfg.other(c) == True{} : Bool}) -> {Cfg.push(c, Md.Step(c, most)) == Nil{} : N.Halfs()}:
+  match c:
+    case Md.Cfg.on{+vs, +m, +b, +r}:
+      run.no(Me.At(U32, vs, 0, 0), vs, m, b, r, most, o)
+    case Md.Cfg.end{_}:
+      {==}
+    case Md.Cfg.bad{}:
+      {==}
+
+# Steps that make no cell
+# -----------------------
+
+def Sound(c: Md.Cfg) -> Data:
+  {Tu.is_bad(c) == False{} : Bool}
+
+# they are steps of ./sure.bend, and push nothing
+def None.pushed(+k: Nat, +c: Md.Cfg, +most: U32) -> Data:
+  K.P2({Qu.Steps(k, c, most) == Su.Steps(k, c, most) : Md.Cfg}, {Pushes(k, c, most) == Nil{} : N.Halfs()})
+
+def stuck(k: Nat, +most: U32) -> {Qu.Steps(k, Md.Cfg.bad{}, most) == Md.Cfg.bad{} : Md.Cfg}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+p:
+      stuck(p, most)
+
+# the first step is bad, or it is the step of the model
+def first(ok: Bool, +p: Nat, +c: Md.Cfg, +most: U32, k: May.Case(Su.Step(c, most), Md.Step(c, most), May.Cfg.may(c)), +e: {Qu.Cfg.other(c) == ok : Bool}, h: Sound(Qu.Steps(p, Su.Turn.if(ok, Su.Step(c, most)), most)),
+  ih: @+d: Md.Cfg -> Sound(Qu.Steps(p, d, most)) -> None.pushed(p, d, most)) -> K.P2({Qu.Steps(p, Su.Turn.if(ok, Su.Step(c, most)), most) == Su.Steps(p, Su.Step(c, most), most) : Md.Cfg}, {Pushes(1n+p, c, most) == Nil{} : N.Halfs()}):
+  match ok k:
+    case False{} _:
+      K.ft(K.P2({Qu.Steps(p, Md.Cfg.bad{}, most) == Su.Steps(p, Su.Step(c, most), most) : Md.Cfg}, {Pushes(1n+p, c, most) == Nil{} : N.Halfs()}), (%stuck(p, most) : Sound(_); h))
+    case True{} Inl{+b}:
+      K.ft(K.P2({Qu.Steps(p, Su.Step(c, most), most) == Su.Steps(p, Su.Step(c, most), most) : Md.Cfg}, {Pushes(1n+p, c, most) == Nil{} : N.Halfs()}), (%stuck(p, most) : Sound(_); (%b : Sound(Qu.Steps(p, _, most)); h)))
+    case True{} Inr{Tuple{+b, _}}:
+      +q = ih(Su.Step(c, most))(h)
+      +e1 = K.p2.fst({Qu.Steps(p, Su.Step(c, most), most) == Su.Steps(p, Su.Step(c, most), most) : Md.Cfg}, {Pushes(p, Su.Step(c, most), most) == Nil{} : N.Halfs()}, q)
+      +e2 = K.p2.snd({Qu.Steps(p, Su.Step(c, most), most) == Su.Steps(p, Su.Step(c, most), most) : Md.Cfg}, {Pushes(p, Su.Step(c, most), most) == Nil{} : N.Halfs()}, q)
+      (e1, (%Equal.sym(N.Halfs(), Cfg.push(c, Md.Step(c, most)), Nil{}, push.no(c, most, e)) : {List.append(&2, N.Half, _, Pushes(p, Md.Step(c, most), most)) == Nil{} : N.Halfs()};
+        (%b : {Pushes(p, _, most) == Nil{} : N.Halfs()}; e2)))
+
+def none(k: Nat, +c: Md.Cfg, +most: U32, h: Sound(Qu.Steps(k, c, most))) -> None.pushed(k, c, most):
+  match k h:
+    case 0n _:
+      ({==}, {==})
+    case 1n++p h0:
+      first(Qu.Cfg.other(c), p, c, most, May.step.case(c, most), {==}, h0, +d => g => none(p, d, most, g))

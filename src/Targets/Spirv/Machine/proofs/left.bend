@@ -10,7 +10,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ./together.bend as T
 import ./touched.bend as To
 import ./writes.bend as W
-import ./may.bend as My
+import ./may_answer.bend as My
 
 # A word that no touch writes is left as it was
 # =============================================
