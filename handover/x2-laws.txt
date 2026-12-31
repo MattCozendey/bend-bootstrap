@@ -1,0 +1,41 @@
+X2 AND THE FOUR LAWS OF A PROGRAM WITH LANES. Track link3, 2026-12-31, on wip/lanesbase 2b7d948f6. B = src/Targets/Spirv/Build/proofs.
+PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 28,233 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged. src/main.bend does not import these files yet.
+WHAT THIS MEANS: the laws of the tracks fit together as they are written there. It does NOT mean that they are true: each premise is a statement, and stand-ins are Unit or 0.
+
+THE FILES, from the leaves up
+ lanes_loop.bend       a run of the host by dispatches: any invariant, one number of steps for a known number of dispatches, and an end that another proof knows
+ lanes_x2.bend         the invariant: the place (first, boots, works), the session, the buffers, how many dispatches are left
+ lanes_x2_laws.bend    the statements that the tracks prove
+ lanes_x2_step.bend    a step = a dispatch and the host's answer
+ lanes_x2_works.bend, lanes_x2_boots.bend    a dispatch in the places works and boots
+ lanes_x2_session.bend, lanes_x2_ends.bend   the session from turn to turn; the ends of a run are those of Flow
+ lanes_x2_host.bend, lanes_x2_talk.bend, lanes_x2_serve.bend    the host in the places works and boots, for each status
+ lanes_x2_join.bend    any number of dispatches
+ lanes_x2_start.bend   the first Next of a driver, and the number of dispatches from a trace
+ lanes_x2_right.bend   safe, ends, fits, and right through lanes_four.bend
+
+THE PREMISES OF right, WITH THEIR OWNERS
+ Data
+  Decodes(w, m)            the bytes are the two modules and the code                              simoutput has the lemma (two_modules.bend shaders); validity of the two real shaders: lanesslice
+  Made.fine(m, q)          the lanes run the blocks of q; at most 256 registers; Built (STAND-IN)   what Build/group.bend makes: lanesslice, simspirv
+ Laws, lanes_x2_laws.bend
+  Module.law               what the host starts for the module of many lanes, n * r <= b           lanesslice (needs a count by the kind of a pass)
+  Works.law                X1 with Asked, the sizes, the rank, one more epoch, Room                 simrow and lanescells; rank simrole; Room codec
+  Works.host.law           the host after it                                                       codec; rank simrole
+  Boots.law                a dispatch between two turns, with the first call in it                  lanesorder, simfacts
+  Boots.host.law           the host after it, sizes and the module stay                            lanesorder; the sizes codec
+  Done.law                 after the last call of a turn                                           lanesorder, rolecall
+  Right.law                not a premise of right: the tracks take it from Legal                   lanesmajor
+ Laws, lanes_x2_join.bend and lanes_x2_start.bend
+  First.law, First.host.law, First.start.law    the first module, also when it stays alone for ever    lanesorder, lanesslice
+  Fit.law                  with the memory of the law an input has fewer than 2^32 bytes            codec; a fact of numbers
+ Stand-ins in the texts: First (Unit), Room (Unit), Rank (Unit), Built (Unit), Cap, Done.steps, First.steps, Alone.steps (0). With a real text in their place only the statements change; the proofs above do not look inside them.
+
+MISFITS FOUND ON THE WAY, all told to the owners
+ 1 lanes_first.bend gave a last dispatch of 0 lanes; X1 needs 1. Repaired by lanesslice (r = 0, w = 1n).
+ 2 The rank and the state must speak of the same hidden a (simrole). Now one fact, Work.
+ 3 X1 needs M.Right many times for each lane, but a proof is used once. Now the premise is Legal (Data), and each track takes the closed law as often as it wants.
+ 4 The first call and the end of the turn can be in one dispatch. Now a case of Booted (lanesorder agrees).
+ 5 EnoughMemory needs: no status 5 between two turns with a free driver. The text of lanesorder 15138b740 allows 5 always: that is not enough for `fits`. OPEN, told.
+ 6 A program that stays in the first module for ever has no state of the lanes: the loop takes the theorem of today there (Lo.Known).
+ 7 The number of dispatches may depend on the program, the pages and the run, not on the rounds, grants and order of the driver.
