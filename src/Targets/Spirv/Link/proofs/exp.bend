@@ -82,7 +82,7 @@ def Out.top(o: Cd.Out) -> Nat:
 
 def Nums.ls(n: Re.Nums) -> Lb.Labels:
   match n:
-    case Re.Nums{_, ls}:
+    case Re.Nums{_, ls, +ms}:
       ls
 
 def u32.inc.add(+x: U32) -> {U32.inc(x) == U32.add(x, 1) : U32}:
@@ -157,7 +157,7 @@ def jump.trans(+pc: U32, +a: U32, +b: U32, +c: U32) -> {JumpTarget(JumpTarget(pc
 
 def number.k(n: Re.Nums, +x: U32) -> {Re.Number(n, Cd.Word32.k{x}) == x : U32}:
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       {==}
 
 def jump.far(+n: Re.Nums, +pc: U32, +k: U32, +r: Cd.Out) ->
@@ -3526,7 +3526,7 @@ def ctor.ptr.not_packed.lbl(n: Re.Nums, +k: Re.Bs(), +m: Nat, +dd: Bool, +u: Boo
   hlbl: Re.Label(n, k)) ->
   {BaseTest.eval(BaseTest.kind{}, xl, xh, 0, 64) == False{} : Bool}:
   match n ehi hlbl:
-    case Re.Nums{+ps, +ls} +ehi0 Tuple{+lbl, +lat}:
+    case Re.Nums{+ps, +ls, +ms} +ehi0 Tuple{+lbl, +lat}:
       +eg = K.p2.fst({Lk.Label.of(k, ls) == lbl : U32}, K.P2({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}), lat)
       +hbounds = K.p2.snd({Lk.Label.of(k, ls) == lbl : U32}, K.P2({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}), lat)
       +h63 = K.p2.fst({U32.is_lt(63, lbl) == True{} : Bool}, {U32.is_lt(lbl, 16777216) == True{} : Bool}, hbounds)
@@ -3648,10 +3648,10 @@ def word.kind.lt64(+p: Nat, hle: Li.Le(1n+p, Nms.n32())) ->
 def bool.ctor.is(b: Bool, n: Re.Nums, hb: Ln.Bools(Nums.ls(n))) ->
   Re.Is(n, Nt.Wd.ctor{Nt.Name.bool(b)}, 0, Me.Pick(Bool.to_u32(b), Wo.Word.true(), Wo.Word.false())):
   match b n hb:
-    case False{} Re.Nums{+ps, +ls} Tuple{+hf, _}:
+    case False{} Re.Nums{+ps, +ls, +ms} Tuple{+hf, _}:
       (({==}, (64, (hf, ({==}, {==})))), ({==},
         (%Equal.sym(U32, Lk.Label.of(Nt.Name.bool(False{}), ls), 64, hf) : {Wo.Word.false() == Wo.High(_, 16) : U32}; {==})))
-    case True{} Re.Nums{+ps, +ls} Tuple{_, +ht}:
+    case True{} Re.Nums{+ps, +ls, +ms} Tuple{_, +ht}:
       (({==}, (65, (ht, ({==}, {==})))), ({==},
         (%Equal.sym(U32, Lk.Label.of(Nt.Name.bool(True{}), ls), 65, ht) : {Wo.Word.true() == Wo.High(_, 16) : U32}; {==})))
 

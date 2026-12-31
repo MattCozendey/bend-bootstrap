@@ -165,7 +165,7 @@ def r5.write.buf(+m: Mm.Buffers, +b0: U32, +j0: U32, +v0: U32, +m2: Mm.Buffers,
 
 def re.lo.k(n: Re.Nums, +x: U32, +h: Cd.Word32) -> {Re.Lo(n, Cd.Ref.const{Cd.Word32.k{x}, h}) == x : U32}:
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       {==}
 
 def step.trans.of(+k1: Nat, +k2: Nat, +j1: Nat, +n: Re.Nums, +top: Nat, +two: U32, +s2: Nt.State, +vs2: List<&2, Nt.Wd>,
@@ -2026,7 +2026,7 @@ def flat.zero.has.of(n: Re.Nums, +m: Mm.Buffers, +j: Nat,
   hz: K.P2({BufWord(m, 2, St.At(j)) == Word.zero(Nms.n32()) : Word(Nms.n32())}, {BufWord(m, 2, U32.add(St.At(j), 1)) == Word.zero(Nms.n32()) : Word(Nms.n32())})) ->
   St.Has(n, Nt.Flat.word(), m, 2, j):
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       (in0, in1) = hin
       (z0, z1) = hz
       (0, (0, ((({==}, Unit{}), ({==}, {==})), (buf.word.zero.read(m, 2, St.At(j), in0, z0), buf.word.zero.read(m, 2, U32.add(St.At(j), 1), in1, z1)))))
@@ -2755,28 +2755,28 @@ def ptr.flags.and16(d: Bool, u: Bool, m: Nat, hm: {Nat.is_lt(m, Nms.n16()) == Tr
 def ptr.high.and16(n: Re.Nums, t: Nt.Cell, +d: Bool, +u: Bool, hh: Re.Held(n, t)) ->
   {U32.and(Re.Number(n, Cd.Ptr.high(t, d, u)), 16) == Bool.pick(U32, d, 16, 0) : U32}:
   match n t hh:
-    case Re.Nums{_, +ls} Nt.Cell.ctor{+k, +m} Tuple{_, Tuple{_, hm}}:
+    case Re.Nums{_, +ls, +ms} Nt.Cell.ctor{+k, +m} Tuple{_, Tuple{_, hm}}:
       Equal.trans(U32, U32.and(Wo.High(Lk.Label.of(k, ls), Cd.Ptr.flags(d, u, m)), 16),
         U32.and(Cd.Ptr.flags(d, u, m), 16), Bool.pick(U32, d, 16, 0),
         high.and16(Lk.Label.of(k, ls), Cd.Ptr.flags(d, u, m)),
         ptr.flags.and16(d, u, m, hm))
-    case Re.Nums{_, _} Nt.Cell.pair{+q} _:
+    case Re.Nums{_, _, _} Nt.Cell.pair{+q} _:
       Equal.trans(U32, U32.and(Wo.High(Wo.Kind.pair(q), Cd.Ptr.flags(d, u, 2n)), 16),
         U32.and(Cd.Ptr.flags(d, u, 2n), 16), Bool.pick(U32, d, 16, 0),
         high.and16(Wo.Kind.pair(q), Cd.Ptr.flags(d, u, 2n)), ptr.flags.and16(d, u, 2n, {==}))
-    case Re.Nums{_, _} Nt.Cell.con{} _:
+    case Re.Nums{_, _, _} Nt.Cell.con{} _:
       Equal.trans(U32, U32.and(Wo.High(Wo.Kind.con(), Cd.Ptr.flags(d, u, 2n)), 16),
         U32.and(Cd.Ptr.flags(d, u, 2n), 16), Bool.pick(U32, d, 16, 0),
         high.and16(Wo.Kind.con(), Cd.Ptr.flags(d, u, 2n)), ptr.flags.and16(d, u, 2n, {==}))
-    case Re.Nums{_, _} Nt.Cell.fun{} _:
+    case Re.Nums{_, _, _} Nt.Cell.fun{} _:
       Equal.trans(U32, U32.and(Wo.High(Wo.Kind.fun(), Cd.Ptr.flags(d, u, 0n)), 16),
         U32.and(Cd.Ptr.flags(d, u, 0n), 16), Bool.pick(U32, d, 16, 0),
         high.and16(Wo.Kind.fun(), Cd.Ptr.flags(d, u, 0n)), ptr.flags.and16(d, u, 0n, {==}))
-    case Re.Nums{_, _} Nt.Cell.exp{} _:
+    case Re.Nums{_, _, _} Nt.Cell.exp{} _:
       Equal.trans(U32, U32.and(Wo.High(Wo.Kind.exp(), Cd.Ptr.flags(d, u, 0n)), 16),
         U32.and(Cd.Ptr.flags(d, u, 0n), 16), Bool.pick(U32, d, 16, 0),
         high.and16(Wo.Kind.exp(), Cd.Ptr.flags(d, u, 0n)), ptr.flags.and16(d, u, 0n, {==}))
-    case Re.Nums{_, _} Nt.Cell.frame{} _:
+    case Re.Nums{_, _, _} Nt.Cell.frame{} _:
       Equal.trans(U32, U32.and(Wo.High(Wo.Kind.frame(), Cd.Ptr.flags(d, u, 0n)), 16),
         U32.and(Cd.Ptr.flags(d, u, 0n), 16), Bool.pick(U32, d, 16, 0),
         high.and16(Wo.Kind.frame(), Cd.Ptr.flags(d, u, 0n)), ptr.flags.and16(d, u, 0n, {==}))
@@ -2790,57 +2790,57 @@ def wd.flagged.bit4(w: Nt.Wd, n: Re.Nums, +lo: U32, +hi: U32,
   hf: {Nt.Wd.is_flagged(w) == True{} : Bool}, hr: Re.Is(n, w, lo, hi)) ->
   {U32.and(hi, 16) == Bool.pick(U32, Nt.Wd.is_data(w), 16, 0) : U32}:
   match w n hf hr:
-    case Nt.Wd.ptr{+t, +d, _, +u} Re.Nums{+ps, +ls} _ Tuple{Tuple{_, hh}, Tuple{_, ehi}}:
-      %Equal.sym(U32, hi, Re.Number(Re.Nums{ps, ls}, Cd.Ptr.high(t, d, u)), ehi) : {U32.and(_, 16) == Bool.pick(U32, d, 16, 0) : U32}
-      ptr.high.and16(Re.Nums{ps, ls}, t, d, u, hh)
-    case Nt.Wd.ctor{+k} Re.Nums{_, +ls} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.ptr{+t, +d, _, +u} Re.Nums{+ps, +ls, +ms} _ Tuple{Tuple{_, hh}, Tuple{_, ehi}}:
+      %Equal.sym(U32, hi, Re.Number(Re.Nums{ps, ls, ms}, Cd.Ptr.high(t, d, u)), ehi) : {U32.and(_, 16) == Bool.pick(U32, d, 16, 0) : U32}
+      ptr.high.and16(Re.Nums{ps, ls, ms}, t, d, u, hh)
+    case Nt.Wd.ctor{+k} Re.Nums{_, +ls, +ms} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Lk.Label.of(k, ls), 16), ehi) : {U32.and(_, 16) == 16 : U32}
       high.and16(Lk.Label.of(k, ls), 16)
-    case Nt.Wd.odd{+k} Re.Nums{_, +ls} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.odd{+k} Re.Nums{_, +ls, +ms} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Lk.Label.of(k, ls), 0), ehi) : {U32.and(_, 16) == 0 : U32}
       high.and16(Lk.Label.of(k, ls), 0)
-    case Nt.Wd.lab{_} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.lab{_} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.lab(), 16), ehi) : {U32.and(_, 16) == 16 : U32}
       {==}
-    case Nt.Wd.rfl{} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.rfl{} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.rfl(), 16), ehi) : {U32.and(_, 16) == 16 : U32}
       {==}
-    case Nt.Wd.opq{} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.opq{} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.opq(), 0), ehi) : {U32.and(_, 16) == 0 : U32}
       {==}
-    case Nt.Wd.nil{} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.nil{} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.nil(), 0), ehi) : {U32.and(_, 16) == 0 : U32}
       {==}
-    case Nt.Wd.nat{_} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.nat{_} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.nat(), 16), ehi) : {U32.and(_, 16) == 16 : U32}
       {==}
-    case Nt.Wd.word{+m, _} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.word{+m, _} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.word(m), 16), ehi) : {U32.and(_, 16) == 16 : U32}
       high.and16(Wo.Kind.word(m), 16)
-    case Nt.Wd.u32{_} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.u32{_} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.u32(), 16), ehi) : {U32.and(_, 16) == 16 : U32}
       {==}
-    case Nt.Wd.fun{_} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.fun{_} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.fun(), 0), ehi) : {U32.and(_, 16) == 0 : U32}
       {==}
-    case Nt.Wd.exp{_} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.exp{_} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.exp(), 0), ehi) : {U32.and(_, 16) == 0 : U32}
       {==}
     case Nt.Wd.none{} _ hf0 _:
       K.ff({U32.and(hi, 16) == 0 : U32}, hf0)
-    case Nt.Wd.hdr{+m, _} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.hdr{+m, _} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High.hdr(m), ehi) : {U32.and(_, 16) == 0 : U32}
       high.and16(U32.or(15, U32.shln(U32.from_nat(m), 6n)), 0)
-    case Nt.Wd.fwd{_} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.fwd{_} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(Wo.Kind.fwd(), 0), ehi) : {U32.and(_, 16) == 0 : U32}
       {==}
-    case Nt.Wd.adr{+a} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.adr{+a} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, U32.shrn(U32.from_nat(a), Nms.n29()), ehi) : {U32.and(_, 16) == 0 : U32}
       shr29.and16(U32.from_nat(a))
-    case Nt.Wd.num{_} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.num{_} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, 0, ehi) : {U32.and(_, 16) == 0 : U32}
       {==}
-    case Nt.Wd.arr{_, +s, +k, +u} Re.Nums{_, _} _ Tuple{_, Tuple{_, ehi}}:
+    case Nt.Wd.arr{_, +s, +k, +u} Re.Nums{_, _, _} _ Tuple{_, Tuple{_, ehi}}:
       %Equal.sym(U32, hi, Wo.High(U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k))), Bool.pick(U32, u, 80, 16)), ehi) : {U32.and(_, 16) == 16 : U32}
       Equal.trans(U32, U32.and(Wo.High(U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k))), Bool.pick(U32, u, 80, 16)), 16),
         U32.and(Bool.pick(U32, u, 80, 16), 16), 16,
@@ -2904,17 +2904,17 @@ def high.add16.flags(+k: U32, m: Nat, hm: {Nat.is_lt(m, Nms.n16()) == True{} : B
 def ptr.high.add.true(n: Re.Nums, t: Nt.Cell, hh: Re.Held(n, t)) ->
   {U32.add(Re.Number(n, Cd.Ptr.high(t, False{}, True{})), 16) == Re.Number(n, Cd.Ptr.high(t, True{}, True{})) : U32}:
   match n t hh:
-    case Re.Nums{_, +ls} Nt.Cell.ctor{+k, +m} Tuple{_, Tuple{_, hm}}:
+    case Re.Nums{_, +ls, +ms} Nt.Cell.ctor{+k, +m} Tuple{_, Tuple{_, hm}}:
       high.add16.flags(Lk.Label.of(k, ls), m, hm)
-    case Re.Nums{_, _} Nt.Cell.pair{+q} _:
+    case Re.Nums{_, _, _} Nt.Cell.pair{+q} _:
       high.add16.flags(Wo.Kind.pair(q), 2n, {==})
-    case Re.Nums{_, _} Nt.Cell.con{} _:
+    case Re.Nums{_, _, _} Nt.Cell.con{} _:
       high.add16.flags(Wo.Kind.con(), 2n, {==})
-    case Re.Nums{_, _} Nt.Cell.fun{} _:
+    case Re.Nums{_, _, _} Nt.Cell.fun{} _:
       high.add16.flags(Wo.Kind.fun(), 0n, {==})
-    case Re.Nums{_, _} Nt.Cell.exp{} _:
+    case Re.Nums{_, _, _} Nt.Cell.exp{} _:
       high.add16.flags(Wo.Kind.exp(), 0n, {==})
-    case Re.Nums{_, _} Nt.Cell.frame{} _:
+    case Re.Nums{_, _, _} Nt.Cell.frame{} _:
       high.add16.flags(Wo.Kind.frame(), 0n, {==})
 
 def ptr.high.add(+n: Re.Nums, +t: Nt.Cell, d: Bool, hh: Re.Held(n, t)) ->
@@ -3082,7 +3082,7 @@ def adr.is.zero.hi.of(n: Re.Nums, +a: Nat,
   efit: {Nt.Nat.fits(a) == True{} : Bool}, eshr: {U32.shrn(U32.from_nat(a), Nms.n29()) == 0 : U32}) ->
   Re.Is(n, Nt.Wd.adr{a}, Cd.Low8(a), 0):
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       ((Equal.cong(Bool, Maybe<&2, Nt.Wd>, b => Nt.Op.fit(b, Nt.Wd.adr{a}), Nt.Nat.fits(a), True{}, efit), Unit{}),
        ({==}, Equal.sym(U32, U32.shrn(U32.from_nat(a), Nms.n29()), 0, eshr)))
 
@@ -3097,7 +3097,7 @@ def adr.is.zero.hi(+n: Re.Nums, +a: Nat, +hf8: {N.fits(Nms.n32(), Q.times2(3n, a
 def adr.hi.zero(n: Re.Nums, +h: Nat, +lo0: U32, +hi0: U32, +hf8_1: {N.fits(Nms.n32(), Q.times2(3n, h)) == True{} : Bool},
   rh0: Re.Is(n, Nt.Wd.adr{h}, lo0, hi0)) -> {hi0 == 0 : U32}:
   match n rh0:
-    case Re.Nums{_, _} Tuple{_, Tuple{_, ehi}}:
+    case Re.Nums{_, _, _} Tuple{_, Tuple{_, ehi}}:
       Equal.trans(U32, hi0, U32.shrn(U32.from_nat(h), Nms.n29()), 0, ehi,
         K.p2.fst({U32.shrn(Su.U(h), Nms.n29()) == 0 : U32}, {U32.shln(Su.U(h), 3n) == Su.U(Q.times2(3n, h)) : U32}, Ei.small(h, hf8_1)))
 
@@ -3198,7 +3198,7 @@ def wds.set.fits31(+ws: List<&2, Nt.Wd>, +k: Nat, +w: Nt.Wd, +q: Nat,
 def hp.read.of(n: Re.Nums, +h: Nat, +lo: U32, +hi: U32, +m: Mm.Buffers,
   hr: Re.Is(n, Nt.Wd.adr{h}, lo, hi), rlo: F.At(m, 0, 16, lo)) -> F.At(m, 0, 16, Cd.Low8(h)):
   match n hr:
-    case Re.Nums{_, _} Tuple{_, Tuple{elo, _}}:
+    case Re.Nums{_, _, _} Tuple{_, Tuple{elo, _}}:
       (%elo : F.At(m, 0, 16, _); rlo)
 
 def hp.read(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
@@ -3690,7 +3690,7 @@ def ptr.is.of(n: Re.Nums, +t: Nt.Cell, +d: Bool, +h: Nat,
   hh: Re.Held(n, t), +hf8: {N.fits(Nms.n32(), Q.times2(3n, h)) == True{} : Bool}) ->
   Re.Is(n, Nt.Wd.ptr{t, d, h, True{}}, Cd.Low8(h), Re.Number(n, Cd.Ptr.high(t, d, True{}))):
   match n hh:
-    case Re.Nums{_, _} hh0:
+    case Re.Nums{_, _, _} hh0:
       ((Equal.cong(Bool, Maybe<&2, Nt.Wd>, b => Nt.Op.fit(b, Nt.Wd.ptr{t, d, h, True{}}), Nt.Nat.fits8(h), True{}, fits.to.fits8(h, hf8)), hh0), ({==}, {==}))
 
 def new.body.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
@@ -4079,7 +4079,7 @@ def fields.put.step(vals: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +w
 def adr.is.of(n: Re.Nums, +h: Nat, +hlo: U32, +hhi: U32, hrh0: Re.Is(n, Nt.Wd.adr{h}, hlo, hhi)) ->
   Re.Is(n, Nt.Wd.adr{h}, Cd.Low8(h), U32.shrn(U32.from_nat(h), Nms.n29())):
   match n hrh0:
-    case Re.Nums{_, _} Tuple{hok, Tuple{_, _}}:
+    case Re.Nums{_, _, _} Tuple{hok, Tuple{_, _}}:
       (hok, ({==}, {==}))
 
 def hp.is.adr(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,

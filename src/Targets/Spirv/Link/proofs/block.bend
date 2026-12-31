@@ -94,32 +94,32 @@ def block.same3(xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buf
 def link.words.app(ws: List<&2, Cd.Word32>, n: Re.Nums, +r: List<&2, U32>) ->
   {De.Link.words(ws, n, r) == List.append(&2, U32, De.Link.words(ws, n, Nil{}), r) : List<&2, U32>}:
   match ws n:
-    case Nil{} Re.Nums{_, _}:
+    case Nil{} Re.Nums{_, _, _}:
       {==}
-    case Con{+w, +rest} Re.Nums{+ps, +ls}:
+    case Con{+w, +rest} Re.Nums{+ps, +ls, +ms}:
       Equal.cong(List<&2, U32>, List<&2, U32>, t => Con{Lk.Word32.number(w, ps, ls), t},
         Lk.Words.link(rest, ps, ls, r), List.append(&2, U32, Lk.Words.link(rest, ps, ls, Nil{}), r),
-        link.words.app(rest, Re.Nums{ps, ls}, r))
+        link.words.app(rest, Re.Nums{ps, ls, ms}, r))
 
 def link.append(ws: List<&2, Cd.Word32>, +rs: List<&2, Cd.Word32>, n: Re.Nums, +tl: List<&2, U32>) ->
   {De.Link.words(List.append(&2, Cd.Word32, ws, rs), n, tl) == De.Link.words(ws, n, De.Link.words(rs, n, tl)) : List<&2, U32>}:
   match ws n:
-    case Nil{} Re.Nums{_, _}:
+    case Nil{} Re.Nums{_, _, _}:
       {==}
-    case Con{+w, +rest} Re.Nums{+ps, +ls}:
+    case Con{+w, +rest} Re.Nums{+ps, +ls, +ms}:
       Equal.cong(List<&2, U32>, List<&2, U32>, t => Con{Lk.Word32.number(w, ps, ls), t},
         Lk.Words.link(List.append(&2, Cd.Word32, rest, rs), ps, ls, tl), Lk.Words.link(rest, ps, ls, Lk.Words.link(rs, ps, ls, tl)),
-        link.append(rest, rs, Re.Nums{ps, ls}, tl))
+        link.append(rest, rs, Re.Nums{ps, ls, ms}, tl))
 
 def link.len(ws: List<&2, Cd.Word32>, n: Re.Nums, +r: List<&2, U32>) ->
   {List.length(&2, U32, De.Link.words(ws, n, r)) == Nat.add(List.length(&2, Cd.Word32, ws), List.length(&2, U32, r)) : Nat}:
   match ws n:
-    case Nil{} Re.Nums{_, _}:
+    case Nil{} Re.Nums{_, _, _}:
       {==}
-    case Con{_, +rest} Re.Nums{+ps, +ls}:
+    case Con{_, +rest} Re.Nums{+ps, +ls, +ms}:
       Equal.cong(Nat, Nat, k => 1n+k,
         List.length(&2, U32, Lk.Words.link(rest, ps, ls, r)), Nat.add(List.length(&2, Cd.Word32, rest), List.length(&2, U32, r)),
-        link.len(rest, Re.Nums{ps, ls}, r))
+        link.len(rest, Re.Nums{ps, ls, ms}, r))
 
 def u32.add.succ(+pc: U32, +k: Nat) -> {U32.add(U32.add(pc, 1), U32.from_nat(k)) == U32.add(pc, U32.from_nat(1n+k)) : U32}:
   %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(U32.add(pc, 1), _) == U32.add(pc, U32.from_nat(1n+k)) : U32}
@@ -164,7 +164,7 @@ def const.arg(+lo: Cd.Word32, +hi: Cd.Word32, +rest: List<&2, U32>, +n: Re.Nums,
   hk: De.Code(De.Link.words([lo, hi], n, rest), m, kc)) ->
   O.Arg(O.Mode.const{}, at, e, pc, fp, m, Re.Number(n, lo), Re.Number(n, hi)):
   match n hk:
-    case Re.Nums{+ps, +ls} Tuple{h0, Tuple{h1, _}}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{h0, Tuple{h1, _}}:
       (%Equal.sym(U32, U32.add(pc, at), kc, eq) : F.At(m, 3, _, Lk.Word32.number(lo, ps, ls)); h0,
        %Equal.sym(U32, U32.add(pc, at), kc, eq) : F.At(m, 3, U32.add(_, 1), Lk.Word32.number(hi, ps, ls)); h1)
 

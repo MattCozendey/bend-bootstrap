@@ -376,12 +376,12 @@ def step.move.snoc.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: Lis
 
 def none.is(n: Re.Nums) -> Re.Is(n, Nt.Wd.none{}, 4294967295, 4294967295):
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       (({==}, Unit{}), ({==}, {==}))
 
 def num.is(n: Re.Nums, +k: Nat, +hk: {N.fits(Nms.n32(), k) == True{} : Bool}) -> Re.Is(n, Nt.Wd.num{k}, U32.from_nat(k), 0):
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       +ef : {Nt.Nat.fits(k) == True{} : Bool} = Equal.trans(Bool, Nt.Nat.fits(k), N.fits(Nms.n32(), k), True{}, Wp.nat.fits.eq(k), hk)
       ((Equal.cong(Bool, Maybe<&2, Nt.Wd>, b => Nt.Op.fit(b, Nt.Wd.num{k}), Nt.Nat.fits(k), True{}, ef), Unit{}), ({==}, {==}))
 
@@ -1872,19 +1872,19 @@ def mode.words.tail(x: Cd.Ref, +at: U32, +ws: List<&2, Cd.Word32>, n: Re.Nums, +
   hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, at), ws), n, Nil{}), m, kc)) ->
   De.Code(De.Link.words(ws, n, Nil{}), m, U32.add(kc, Cd.Mode.size(Cd.Ref.mode(x, at)))):
   match x n hk:
-    case Cd.Ref.local{_} Re.Nums{_, _} h0:
+    case Cd.Ref.local{_} Re.Nums{_, _, _} h0:
       %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(ws, n, Nil{}), m, _)
       h0
-    case Cd.Ref.const{_, _} Re.Nums{_, _} Tuple{_, Tuple{_, hrest}}:
+    case Cd.Ref.const{_, _} Re.Nums{_, _, _} Tuple{_, Tuple{_, hrest}}:
       %De.add.two(kc) : De.Code(De.Link.words(ws, n, Nil{}), m, _)
       hrest
-    case Cd.Ref.cell{_, _} Re.Nums{_, _} h0:
+    case Cd.Ref.cell{_, _} Re.Nums{_, _, _} h0:
       %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(ws, n, Nil{}), m, _)
       h0
-    case Cd.Ref.reg{_} Re.Nums{_, _} h0:
+    case Cd.Ref.reg{_} Re.Nums{_, _, _} h0:
       %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(ws, n, Nil{}), m, _)
       h0
-    case Cd.Ref.any{} Re.Nums{_, _} h0:
+    case Cd.Ref.any{} Re.Nums{_, _, _} h0:
       %Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc)) : De.Code(De.Link.words(ws, n, Nil{}), m, _)
       h0
 
@@ -2251,7 +2251,7 @@ def dec.ins0(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   rx: RefVal(x, xv, top, cs, bank, pc, U32.sub(kc, pc), m1)) ->
   S.Ins(m1, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 1, De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), 44, U32.from_nat(xv), 0, 65536, 0):
   match n hb rx:
-    case Re.Nums{+ps, +ls} Tuple{hc, Tuple{hk, _}} Tuple{+px, Tuple{+hpm, Tuple{+hpe, hxa}}}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{hc, Tuple{hk, _}} Tuple{+px, Tuple{+hpm, Tuple{+hpe, hxa}}}:
       +at = U32.sub(kc, pc)
       +mx = Cd.Ref.mode(x, at)
       +sx = Cd.Mode.size(mx)
@@ -2261,15 +2261,15 @@ def dec.ins0(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
       +ev = De.Mode.e(mx)
       +ee : {U32.or(0, U32.or(ev, 0)) == ev : U32} =
         Equal.trans(U32, U32.or(0, U32.or(ev, 0)), U32.or(ev, 0), ev, H.u32.zero.or(U32.or(ev, 0)), H.u32.or.zero(ev))
-      +hk_y = mode.words.tail(x, at, [Cd.Word32.k{65536}, Cd.Word32.k{0}], Re.Nums{ps, ls}, m1, kc, hk)
-      +hy = Bl.const.arg(Cd.Word32.k{65536}, Cd.Word32.k{0}, Nil{}, Re.Nums{ps, ls}, m1, a2, U32.or(0, U32.or(ev, 0)), pc, fp, U32.add(kc, sx),
+      +hk_y = mode.words.tail(x, at, [Cd.Word32.k{65536}, Cd.Word32.k{0}], Re.Nums{ps, ls, ms}, m1, kc, hk)
+      +hy = Bl.const.arg(Cd.Word32.k{65536}, Cd.Word32.k{0}, Nil{}, Re.Nums{ps, ls, ms}, m1, a2, U32.or(0, U32.or(ev, 0)), pc, fp, U32.add(kc, sx),
         Bl.u32.sub.cancel.off(pc, kc, sx), hk_y)
       +hx2 : O.Arg(px, De.Mode.a(mx), U32.or(0, U32.or(ev, 0)), pc, fp, m1, U32.from_nat(xv), 0) =
         (%Equal.sym(U32, U32.or(0, U32.or(ev, 0)), ev, ee) : O.Arg(px, De.Mode.a(mx), _, pc, fp, m1, U32.from_nat(xv), 0); hxa)
       +hfe : {N.fits(Nms.n20(), U32.to_nat(U32.or(0, U32.or(ev, 0)))) == True{} : Bool} =
         (%Equal.sym(U32, U32.or(0, U32.or(ev, 0)), ev, ee) : {N.fits(Nms.n20(), U32.to_nat(_)) == True{} : Bool}; hpe)
       +ins = De.instr(m1, pc, fp, Ma.Op.lt{}, mx, my, 0, Cd.Word32.k{U32.shln(U32.sub(inc.n(12n, rc), inc.n(1n, rc)), 2n)}, Nil{},
-        Re.Nums{ps, ls}, px, O.Mode.const{}, U32.from_nat(xv), 0, 65536, 0, hpm, {==}, hfe, hc, hx2, hy)
+        Re.Nums{ps, ls, ms}, px, O.Mode.const{}, U32.from_nat(xv), 0, 65536, 0, hpm, {==}, hfe, hc, hx2, hy)
       %ee : S.Ins(m1, pc, fp, 1, _, 44, U32.from_nat(xv), 0, 65536, 0)
       %grow.far0(rc) : S.Ins(m1, pc, fp, 1, U32.or(0, U32.or(ev, 0)), _, U32.from_nat(xv), 0, 65536, 0)
       ins
@@ -2283,7 +2283,7 @@ def dec.ins1(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   rx: RefVal(x, xv, top, cs, bank, pc1, U32.add(U32.sub(kc1, pc1), 0), m1)) ->
   S.Ins(m1, pc1, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 7, De.Mode.e(Cd.Ref.mode(x, U32.add(U32.sub(kc1, pc1), 0))), U32.from_nat(t), U32.from_nat(pv), 0, U32.from_nat(xv), 0):
   match n hb1 rx:
-    case Re.Nums{+ps, +ls} Tuple{hc, _} Tuple{+py, Tuple{+hym, Tuple{+hye, hya}}}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{hc, _} Tuple{+py, Tuple{+hym, Tuple{+hye, hya}}}:
       +at = U32.sub(kc1, pc1)
       +mx = Cd.Ref.mode(Cd.Ref.reg{p}, at)
       +a2 = U32.add(at, 0)
@@ -2299,7 +2299,7 @@ def dec.ins1(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
       +hfe : {N.fits(Nms.n20(), U32.to_nat(U32.or(0, U32.or(0, ev)))) == True{} : Bool} =
         (%Equal.sym(U32, U32.or(0, U32.or(0, ev)), ev, ee) : {N.fits(Nms.n20(), U32.to_nat(_)) == True{} : Bool}; hye)
       +ins = De.instr(m1, pc1, fp, Ma.Op.add{}, mx, my, 0, Cd.Word32.k{U32.from_nat(t)}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.reg{}, py, U32.from_nat(pv), 0, U32.from_nat(xv), 0, {==}, hym, hfe, hc, hx, hy2)
+        Re.Nums{ps, ls, ms}, O.Mode.reg{}, py, U32.from_nat(pv), 0, U32.from_nat(xv), 0, {==}, hym, hfe, hc, hx, hy2)
       %ee : S.Ins(m1, pc1, fp, 7, _, U32.from_nat(t), U32.from_nat(pv), 0, U32.from_nat(xv), 0)
       ins
 
@@ -2310,7 +2310,7 @@ def dec.ins2(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hlt: W.Holds(m1, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), lv, 0)) ->
   S.Ins(m1, pc2, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 1, 0, 36, lv, 0, 65536, 0):
   match n hb2:
-    case Re.Nums{+ps, +ls} Tuple{hc, Tuple{hk, _}}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{hc, Tuple{hk, _}}:
       +sp = Fr.Depth(cs)
       +fp = Fr.Fp(sp, top, bank)
       +at = U32.sub(kc2, pc2)
@@ -2318,10 +2318,10 @@ def dec.ins2(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
       +my = Cd.Ref.mode(Cd.Const(65536, 0), U32.add(at, 0))
       +hx : O.Arg(O.Mode.local{}, U32.from_nat(t), 0, pc2, U32.from_nat(fp), m1, lv, 0) =
         (%St.at.place(t, fp) : O.Two(m1, 0, _, lv, 0); hlt)
-      +hy = Bl.const.arg(Cd.Word32.k{65536}, Cd.Word32.k{0}, Nil{}, Re.Nums{ps, ls}, m1, U32.add(at, 0), 0, pc2, U32.from_nat(fp), kc2,
+      +hy = Bl.const.arg(Cd.Word32.k{65536}, Cd.Word32.k{0}, Nil{}, Re.Nums{ps, ls, ms}, m1, U32.add(at, 0), 0, pc2, U32.from_nat(fp), kc2,
         Equal.trans(U32, U32.add(pc2, U32.add(at, 0)), U32.add(kc2, 0), kc2, Bl.u32.sub.cancel.off(pc2, kc2, 0), H.u32.add.zero(kc2)), hk)
       +ins = De.instr(m1, pc2, U32.from_nat(fp), Ma.Op.lt{}, mx, my, 0, Cd.Word32.k{U32.shln(U32.sub(inc.n(10n, rc), inc.n(1n, rc)), 2n)}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.local{}, O.Mode.const{}, lv, 0, 65536, 0, {==}, {==}, {==}, hc, hx, hy)
+        Re.Nums{ps, ls, ms}, O.Mode.local{}, O.Mode.const{}, lv, 0, 65536, 0, {==}, {==}, {==}, hc, hx, hy)
       %grow.far2(rc) : S.Ins(m1, pc2, U32.from_nat(fp), 1, 0, _, lv, 0, 65536, 0)
       ins
 
@@ -2334,7 +2334,7 @@ def dec.ins3(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hlt: W.Holds(m1, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), lv, 0)) ->
   S.Ins(m1, pc3, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 1, 0, 20, U32.from_nat(qv), 0, lv, 0):
   match n hb3:
-    case Re.Nums{+ps, +ls} Tuple{hc, _}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{hc, _}:
       +fp = Fr.Fp(Fr.Depth(cs), top, bank)
       +at = U32.sub(kc3, pc3)
       +mx = Cd.Ref.mode(Cd.Ref.reg{q}, at)
@@ -2344,7 +2344,7 @@ def dec.ins3(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
       +hy : O.Arg(O.Mode.local{}, U32.from_nat(t), 0, pc3, U32.from_nat(fp), m1, lv, 0) =
         (%St.at.place(t, fp) : O.Two(m1, 0, _, lv, 0); hlt)
       +ins = De.instr(m1, pc3, U32.from_nat(fp), Ma.Op.lt{}, mx, my, 0, Cd.Word32.k{U32.shln(U32.sub(inc.n(9n, rc), inc.n(4n, rc)), 2n)}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.reg{}, O.Mode.local{}, U32.from_nat(qv), 0, lv, 0, {==}, {==}, {==}, hc, hx, hy)
+        Re.Nums{ps, ls, ms}, O.Mode.reg{}, O.Mode.local{}, U32.from_nat(qv), 0, lv, 0, {==}, {==}, {==}, hc, hx, hy)
       %grow.far3(rc) : S.Ins(m1, pc3, U32.from_nat(fp), 1, 0, _, U32.from_nat(qv), 0, lv, 0)
       ins
 
@@ -2357,7 +2357,7 @@ def dec.ins4(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hq: W.Holds(m1, 0, St.At(q_nat), U32.from_nat(qv), 0)) ->
   S.Ins(m1, pc4, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 8, 0, U32.from_nat(1n+t), lv, 0, U32.from_nat(qv), 0):
   match n hb4:
-    case Re.Nums{+ps, +ls} Tuple{hc, _}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{hc, _}:
       +fp = Fr.Fp(Fr.Depth(cs), top, bank)
       +at = U32.sub(kc4, pc4)
       +mx = Cd.Ref.mode(Cd.Ref.local{t}, at)
@@ -2367,7 +2367,7 @@ def dec.ins4(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
       +hy : O.Arg(O.Mode.reg{}, q, 0, pc4, U32.from_nat(fp), m1, U32.from_nat(qv), 0) =
         (%Equal.sym(U32, O.Left(U32.add(q, 0), 1n), St.At(q_nat), eq) : O.Two(m1, 0, _, U32.from_nat(qv), 0); hq)
       De.instr(m1, pc4, U32.from_nat(fp), Ma.Op.sub{}, mx, my, 0, Cd.Word32.k{U32.from_nat(1n+t)}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.local{}, O.Mode.reg{}, lv, 0, U32.from_nat(qv), 0, {==}, {==}, {==}, hc, hx, hy)
+        Re.Nums{ps, ls, ms}, O.Mode.local{}, O.Mode.reg{}, lv, 0, U32.from_nat(qv), 0, {==}, {==}, {==}, hc, hx, hy)
 
 def dec.ins5(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
@@ -2376,16 +2376,16 @@ def dec.ins5(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hlt1: W.Holds(m1, 0, St.At(Nat.add(1n+t, Fr.Fp(Fr.Depth(cs), top, bank))), need_u, 0)) ->
   S.Ins(m1, pc5, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 70, 0, 4, b, 0, need_u, 0):
   match n hb5:
-    case Re.Nums{+ps, +ls} Tuple{hc, Tuple{hk, _}}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{hc, Tuple{hk, _}}:
       +fp = Fr.Fp(Fr.Depth(cs), top, bank)
       +at = U32.sub(kc5, pc5)
       +mx = Cd.Ref.mode(Cd.Const(b, 0), at)
       +my = Cd.Ref.mode(Cd.Ref.local{1n+t}, U32.add(at, 2))
-      +hx = Bl.const.arg(Cd.Word32.k{b}, Cd.Word32.k{0}, Nil{}, Re.Nums{ps, ls}, m1, at, 0, pc5, U32.from_nat(fp), kc5, Bl.u32.sub.cancel(pc5, kc5), hk)
+      +hx = Bl.const.arg(Cd.Word32.k{b}, Cd.Word32.k{0}, Nil{}, Re.Nums{ps, ls, ms}, m1, at, 0, pc5, U32.from_nat(fp), kc5, Bl.u32.sub.cancel(pc5, kc5), hk)
       +hy : O.Arg(O.Mode.local{}, U32.from_nat(1n+t), 0, pc5, U32.from_nat(fp), m1, need_u, 0) =
         (%St.at.place(1n+t, fp) : O.Two(m1, 0, _, need_u, 0); hlt1)
       De.instr(m1, pc5, U32.from_nat(fp), Ma.Op.host{}, mx, my, 0, Cd.Word32.k{4}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.const{}, O.Mode.local{}, b, 0, need_u, 0, {==}, {==}, {==}, hc, hx, hy)
+        Re.Nums{ps, ls, ms}, O.Mode.const{}, O.Mode.local{}, b, 0, need_u, 0, {==}, {==}, {==}, hc, hx, hy)
 
 def dec.ins6(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
@@ -2394,14 +2394,14 @@ def dec.ins6(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   r4: Ov.Reads(m1, 0, 4, q2_u), r5: Ov.Reads(m1, 0, 5, 0)) ->
   S.Ins(m1, pc6, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 58, 0, q, q2_u, 0, De.Pack(58, 3, 1, 0), 2):
   match n hb6:
-    case Re.Nums{+ps, +ls} Tuple{+hc, _}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{+hc, _}:
       +fp = U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank))
       +at = U32.sub(kc6, pc6)
       +mx = Cd.Ref.mode(Cd.Ref.reg{2}, at)
       +my = Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, 0))
       +hy = Bl.any.arg(De.Pack(58, 3, 1, 0), 2, 0, q, m1, 0, pc6, fp, hc)
       De.instr(m1, pc6, fp, Ma.Op.set{}, mx, my, 0, Cd.Word32.k{q}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.reg{}, O.Mode.const{}, q2_u, 0, De.Pack(58, 3, 1, 0), 2, {==}, {==}, {==}, hc, (r4, r5), hy)
+        Re.Nums{ps, ls, ms}, O.Mode.reg{}, O.Mode.const{}, q2_u, 0, De.Pack(58, 3, 1, 0), 2, {==}, {==}, {==}, hc, (r4, r5), hy)
 
 def dec.ins7(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +p: U32, +q: U32, +q_nat: Nat, +q2_u: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
@@ -2412,7 +2412,7 @@ def dec.ins7(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hlt: W.Holds(m1, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), lv, 0)) ->
   S.Ins(m1, pc7, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 129, 0, 16, q2_u, 0, lv, 0):
   match n hb7:
-    case Re.Nums{+ps, +ls} Tuple{hc, _}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{hc, _}:
       +fp = Fr.Fp(Fr.Depth(cs), top, bank)
       +at = U32.sub(kc7, pc7)
       +mx = Cd.Ref.mode(Cd.Ref.reg{q}, at)
@@ -2422,7 +2422,7 @@ def dec.ins7(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
       +hy : O.Arg(O.Mode.local{}, U32.from_nat(t), 0, pc7, U32.from_nat(fp), m1, lv, 0) =
         (%St.at.place(t, fp) : O.Two(m1, 0, _, lv, 0); hlt)
       +ins = De.instr(m1, pc7, U32.from_nat(fp), Ma.Op.no{Ma.Op.lt{}}, mx, my, 0, Cd.Word32.k{U32.shln(U32.sub(inc.n(5n, rc), inc.n(1n, rc)), 2n)}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.reg{}, O.Mode.local{}, q2_u, 0, lv, 0, {==}, {==}, {==}, hc, hx, hy)
+        Re.Nums{ps, ls, ms}, O.Mode.reg{}, O.Mode.local{}, q2_u, 0, lv, 0, {==}, {==}, {==}, hc, hx, hy)
       %grow.far7(rc) : S.Ins(m1, pc7, U32.from_nat(fp), 129, 0, _, q2_u, 0, lv, 0)
       ins
 
@@ -2434,7 +2434,7 @@ def dec.ins8(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hp: W.Holds(m1, 0, St.At(p_nat), U32.from_nat(pv), 0)) ->
   S.Ins(m1, pc8, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 6, 0, U32.from_nat(d), U32.from_nat(pv), 0, De.Pack(6, 3, 1, 0), p):
   match n hb8:
-    case Re.Nums{+ps, +ls} Tuple{+hc, _}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{+hc, _}:
       +fp = U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank))
       +at = U32.sub(kc8, pc8)
       +mx = Cd.Ref.mode(Cd.Ref.reg{p}, at)
@@ -2443,7 +2443,7 @@ def dec.ins8(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
         (%Equal.sym(U32, O.Left(U32.add(p, 0), 1n), St.At(p_nat), ep) : O.Two(m1, 0, _, U32.from_nat(pv), 0); hp)
       +hy = Bl.any.arg(De.Pack(6, 3, 1, 0), p, 0, U32.from_nat(d), m1, 0, pc8, fp, hc)
       De.instr(m1, pc8, fp, Ma.Op.move{}, mx, my, 0, Cd.Word32.k{U32.from_nat(d)}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.reg{}, O.Mode.const{}, U32.from_nat(pv), 0, De.Pack(6, 3, 1, 0), p, {==}, {==}, {==}, hc, hx, hy)
+        Re.Nums{ps, ls, ms}, O.Mode.reg{}, O.Mode.const{}, U32.from_nat(pv), 0, De.Pack(6, 3, 1, 0), p, {==}, {==}, {==}, hc, hx, hy)
 
 def dec.ins9(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +p: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
@@ -2452,7 +2452,7 @@ def dec.ins9(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hlt: W.Holds(m1, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), lv, 0)) ->
   S.Ins(m1, pc9, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 58, 0, p, lv, 0, De.Pack(58, 0, 1, 0), U32.from_nat(t)):
   match n hb9:
-    case Re.Nums{+ps, +ls} Tuple{+hc, _}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{+hc, _}:
       +fp = Fr.Fp(Fr.Depth(cs), top, bank)
       +at = U32.sub(kc9, pc9)
       +mx = Cd.Ref.mode(Cd.Ref.local{t}, at)
@@ -2461,7 +2461,7 @@ def dec.ins9(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
         (%St.at.place(t, fp) : O.Two(m1, 0, _, lv, 0); hlt)
       +hy = Bl.any.arg(De.Pack(58, 0, 1, 0), U32.from_nat(t), 0, p, m1, 0, pc9, U32.from_nat(fp), hc)
       De.instr(m1, pc9, U32.from_nat(fp), Ma.Op.set{}, mx, my, 0, Cd.Word32.k{p}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.local{}, O.Mode.const{}, lv, 0, De.Pack(58, 0, 1, 0), U32.from_nat(t), {==}, {==}, {==}, hc, hx, hy)
+        Re.Nums{ps, ls, ms}, O.Mode.local{}, O.Mode.const{}, lv, 0, De.Pack(58, 0, 1, 0), U32.from_nat(t), {==}, {==}, {==}, hc, hx, hy)
 
 def dec.ins10(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +d: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
@@ -2469,7 +2469,7 @@ def dec.ins10(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hb10: Bl.Block(GrowTail10(d, rc, rxs), n, m1, pc10, kc10)) ->
   S.Ins(m1, pc10, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 61, 0, 8, De.Pack(61, 1, 1, 0), 0, De.Pack(61, 1, 1, 0), 0):
   match n hb10:
-    case Re.Nums{+ps, +ls} Tuple{+hc, _}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{+hc, _}:
       +fp = U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank))
       +at = U32.sub(kc10, pc10)
       +mx = Cd.Ref.mode(Cd.Ref.any{}, at)
@@ -2477,7 +2477,7 @@ def dec.ins10(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
       +w3 = U32.shln(U32.sub(inc.n(2n, rc), rc), 2n)
       +ha = Bl.any.arg(De.Pack(61, 1, 1, 0), 0, 0, w3, m1, 0, pc10, fp, hc)
       +ins = De.instr(m1, pc10, fp, Ma.Op.go{}, mx, my, 0, Cd.Word32.k{w3}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.const{}, O.Mode.const{}, De.Pack(61, 1, 1, 0), 0, De.Pack(61, 1, 1, 0), 0, {==}, {==}, {==}, hc, ha, ha)
+        Re.Nums{ps, ls, ms}, O.Mode.const{}, O.Mode.const{}, De.Pack(61, 1, 1, 0), 0, De.Pack(61, 1, 1, 0), 0, {==}, {==}, {==}, hc, ha, ha)
       %grow.far10(rc) : S.Ins(m1, pc10, fp, 61, 0, _, De.Pack(61, 1, 1, 0), 0, De.Pack(61, 1, 1, 0), 0)
       ins
 
@@ -2487,15 +2487,15 @@ def dec.ins11(n: Re.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool,
   hb11: Bl.Block(GrowTail11(d, rxs), n, m1, pc11, kc11)) ->
   S.Ins(m1, pc11, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 6, 0, U32.from_nat(d), 4294967295, 4294967295, De.Pack(6, 1, 1, 0), U32.sub(kc11, pc11)):
   match n hb11:
-    case Re.Nums{+ps, +ls} Tuple{+hc, Tuple{hk, _}}:
+    case Re.Nums{+ps, +ls, +ms} Tuple{+hc, Tuple{hk, _}}:
       +fp = U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank))
       +at = U32.sub(kc11, pc11)
       +mx = Cd.Ref.mode(Cd.None64(), at)
       +my = Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, 2))
-      +hx = Bl.const.arg(Cd.Word32.k{4294967295}, Cd.Word32.k{4294967295}, Nil{}, Re.Nums{ps, ls}, m1, at, 0, pc11, fp, kc11, Bl.u32.sub.cancel(pc11, kc11), hk)
+      +hx = Bl.const.arg(Cd.Word32.k{4294967295}, Cd.Word32.k{4294967295}, Nil{}, Re.Nums{ps, ls, ms}, m1, at, 0, pc11, fp, kc11, Bl.u32.sub.cancel(pc11, kc11), hk)
       +hy = Bl.any.arg(De.Pack(6, 1, 1, 0), at, 0, U32.from_nat(d), m1, 0, pc11, fp, hc)
       De.instr(m1, pc11, fp, Ma.Op.move{}, mx, my, 0, Cd.Word32.k{U32.from_nat(d)}, Nil{},
-        Re.Nums{ps, ls}, O.Mode.const{}, O.Mode.const{}, 4294967295, 4294967295, De.Pack(6, 1, 1, 0), at, {==}, {==}, {==}, hc, hx, hy)
+        Re.Nums{ps, ls, ms}, O.Mode.const{}, O.Mode.const{}, 4294967295, 4294967295, De.Pack(6, 1, 1, 0), at, {==}, {==}, {==}, hc, hx, hy)
 
 # 5c. Preserving HoldsQ (buffer size + q_reg) and executing shared Grow.put tails
 

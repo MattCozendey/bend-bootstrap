@@ -497,7 +497,7 @@ def Mode.e(x: Cd.Mode) -> U32:
 
 def Link.words(ws: List<&2, Cd.Word32>, n: Re.Nums, r: List<&2, U32>) -> List<&2, U32>:
   match n:
-    case Re.Nums{ps, ls}:
+    case Re.Nums{ps, ls, +ms}:
       Lk.Words.link(ws, ps, ls, r)
 
 def add.two(+pc: U32) -> {U32.add(U32.add(pc, 1), 1) == U32.add(pc, 2) : U32}:
@@ -517,7 +517,7 @@ def instr(+m: Mm.Buffers, +pc: U32, +fp: U32, +o: Ma.Op, mx: Cd.Mode, my: Cd.Mod
   hy: O.Arg(q, Mode.a(my), U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))), pc, fp, m, yl, yh)) ->
   S.Ins(m, pc, fp, Ma.Op.number(o), U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))), Re.Number(n, d), xl, xh, yl, yh):
   match mx my n:
-    case Cd.Mode{+mv, +av, +iv, _} Cd.Mode{+lv, +bv, +jv, _} Re.Nums{+ps, +ls}:
+    case Cd.Mode{+mv, +av, +iv, _} Cd.Mode{+lv, +bv, +jv, _} Re.Nums{+ps, +ls, +ms}:
       (h0, hc1) = hc
       (h1, hc2) = hc1
       (h2, hc3) = hc2

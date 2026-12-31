@@ -52,7 +52,7 @@ def End.fn() -> Nt.Fn:
 
 # their code has 100 words and 50 words, from the word 5 on
 def Nums() -> Lr.Nums:
-  Lr.Nums{Pl.Places.add(Pl.Places.add(Pl.Places.none(), Lk.Fn.key(Fn()), 100), Lk.Fn.key(End.fn()), 50), Lb.Labels.none()}
+  Lr.Nums{Pl.Places.add(Pl.Places.add(Pl.Places.none(), Lk.Fn.key(Fn()), 100), Lk.Fn.key(End.fn()), 50), Lb.Labels.none(), Nil{}}
 
 def Prog() -> N.Prog:
   N.Prog{Nil{}, Nums(), Tune.layout(), 4n, 8n, Nil{}}

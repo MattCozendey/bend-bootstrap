@@ -40,7 +40,7 @@ import ./lanes_enter.bend as E
 # ----------
 
 def Names() -> Lr.Nums:
-  Lr.Nums{Pl.Places.add(Pl.Places.none(), Lk.Fn.key(Nre.Fork()), 9), Lb.Labels.none()}
+  Lr.Nums{Pl.Places.add(Pl.Places.none(), Lk.Fn.key(Nre.Fork()), 9), Lb.Labels.none(), Nil{}}
 
 # where the function starts
 def At() -> U32:

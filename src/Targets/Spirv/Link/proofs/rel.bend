@@ -18,13 +18,20 @@ import ../../../../Shared/proofs/nums.bend as Nu
 def Bs() -> Data:
   List<&2, Word(8n)>
 
-# the places of the functions, and the numbers of the labels
+# What the headers of the frames of a function say: whether a frame of it is a fork, and whether the call beside goes on under a frame of it
+type Mark is Data:
+  Mark{f: Nt.Fn, fork: Bool, beside: Bool}
+
+def Marks() -> Data:
+  List<&2, Mark>
+
+# the places of the functions, the numbers of the labels, and the marks of the forks
 type Nums is Data:
-  Nums{ps: Pl.Places, ls: Lb.Labels}
+  Nums{ps: Pl.Places, ls: Lb.Labels, ms: Marks()}
 
 def Number(n: Nums, w: Cd.Word32) -> U32:
   match n:
-    case Nums{ps, ls}:
+    case Nums{ps, ls, _}:
       Lk.Word32.number(w, ps, ls)
 
 # the halves of the constant w
@@ -48,7 +55,7 @@ def Hi(n: Nums, r: Cd.Ref) -> U32:
 # the label k has a number, above the kinds that are fixed and below those of arrays
 def Label.at(n: Nums, +k: Bs(), +x: U32) -> Data:
   match n:
-    case Nums{_, ls}:
+    case Nums{_, ls, _}:
       K.P2({Lk.Label.of(k, ls) == x : U32}, K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, 16777216) == True{} : Bool}))
 
 def Label(+n: Nums, +k: Bs()) -> Data:
@@ -57,7 +64,7 @@ def Label(+n: Nums, +k: Bs()) -> Data:
 # the function f has a place
 def Place.at(n: Nums, +f: Nt.Fn, +x: U32) -> Data:
   match n:
-    case Nums{ps, _}:
+    case Nums{ps, _, _}:
       {Pl.Places.get(ps, Lk.Fn.key(f), 5) == Some{x} : Maybe<&2, U32>}
 
 def Place(+n: Nums, +f: Nt.Fn) -> Data:

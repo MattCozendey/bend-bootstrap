@@ -972,14 +972,14 @@ def prog_env.funs_props.of(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Re.
        (%Equal.sym(List<&2, Cd.Body>, FunsBodies(Ic.Program.funs(c)), List.append(&2, Cd.Body, b, a), efun) : Ly.BodiesIn(_, n, m);
         bin.app.i(b, a, n, m, bin.app.r(a, b, n, m, hbi_ab), bin.app.l(a, b, n, m, hbi_ab))))))
 
-def prog_env.funs_props(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers,
-  henv: Ic.ProgEnv(c, ds, top, ps, ls, m)) ->
+def prog_env.funs_props(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
+  henv: Ic.ProgEnv(c, ds, top, ps, ls, ms, m)) ->
   K.P2({Nt.Fun.all_valid(Ic.Program.funs(c), Ic.Program.funs(c), ds) == True{} : Bool},
     K.P2(Pk.BodiesLocalsLe(FunsBodies(Ic.Program.funs(c)), top),
-      K.P2(Ln.BodiesLabels(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls}),
-        Ly.BodiesIn(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls}, m)))):
+      K.P2(Ln.BodiesLabels(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls, ms}),
+        Ly.BodiesIn(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls, ms}, m)))):
   (hval, (_, (_, (hloc, (_, (hlab, (_, hbi))))))) = henv
-  prog_env.funs_props.of(c, ds, top, Re.Nums{ps, ls}, m, hval, hloc, hlab, hbi, source.bodies.split(c))
+  prog_env.funs_props.of(c, ds, top, Re.Nums{ps, ls, ms}, m, hval, hloc, hlab, hbi, source.bodies.split(c))
 
 def prog_env.lookup.run(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
@@ -993,13 +993,13 @@ def prog_env.lookup.run(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n
   prog_env.lookup.of(fs, ds, top, n, m, f, f0, arity, body,
     fun.find.props(fs, fs, ds, top, n, m, f, f0, arity, body, hv, hloc, hlab, hbi, hfind))
 
-def prog_env.lookup(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers,
+def prog_env.lookup(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
-  henv: Ic.ProgEnv(c, ds, top, ps, ls, m),
+  henv: Ic.ProgEnv(c, ds, top, ps, ls, ms, m),
   hfind: {Nt.Fun.find(Ic.Program.funs(c), f) == Some{Nt.Fun{f0, arity, body}} : Maybe<&2, Nt.Fun>}) ->
-  K.P2({f0 == f : Nt.Fn}, ProgBody(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls}, m, f, arity, body)):
-  prog_env.lookup.run(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls}, m, f, f0, arity, body, hfind,
-    prog_env.funs_props(c, ds, top, ps, ls, m, henv))
+  K.P2({f0 == f : Nt.Fn}, ProgBody(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls, ms}, m, f, arity, body)):
+  prog_env.lookup.run(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls, ms}, m, f, f0, arity, body, hfind,
+    prog_env.funs_props(c, ds, top, ps, ls, ms, m, henv))
 
 def prog_env.any_takes.of(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers, +k: Nat,
   ha: {Nt.Fun.any_takes(fs, k) == True{} : Bool},
@@ -1011,12 +1011,12 @@ def prog_env.any_takes.of(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, 
   (hv, (hloc, _)) = hfp
   fun.any_takes.bound(fs, fs, ds, top, k, hv, hloc, ha)
 
-def prog_env.any_takes(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers, +k: Nat,
-  henv: Ic.ProgEnv(c, ds, top, ps, ls, m),
+def prog_env.any_takes(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +k: Nat,
+  henv: Ic.ProgEnv(c, ds, top, ps, ls, ms, m),
   ha: {Nt.Fun.any_takes(Ic.Program.funs(c), k) == True{} : Bool}) ->
   K.P2({Nat.is_lt(k, Nt.Fun.limit()) == True{} : Bool}, Li.Le(k, top)):
-  prog_env.any_takes.of(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls}, m, k, ha,
-    prog_env.funs_props(c, ds, top, ps, ls, m, henv))
+  prog_env.any_takes.of(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls, ms}, m, k, ha,
+    prog_env.funs_props(c, ds, top, ps, ls, ms, m, henv))
 
 # Section 3b: Wd.is_const -> Re.Ok, Cell.fits -> Re.Held, and ScrubExp/ScrubTest -> ExpOk/TestOk
 # ----------------------------------------------------------------------------------------------
@@ -2575,7 +2575,7 @@ def instr_words_ok.fields_is(s: Nt.Special, +m: Nat, +xr: Cd.Ref, +h: U32, +k: U
 
 def bool.label.false(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Re.Label(n, Nt.Name.bool(False{})):
   match n hb:
-    case Re.Nums{_, _} Tuple{hfalse, _}: (64, (hfalse, ({==}, {==})))
+    case Re.Nums{_, _, _} Tuple{hfalse, _}: (64, (hfalse, ({==}, {==})))
 
 def step_need.hi_lab(+xr: Cd.Ref, +wl: Cd.Word32, +lab: Re.Bs(), +u: U32, +r: Cd.Out, +n: Re.Nums,
   p: K.P2(RefWordsOk(xr, n), K.P2(RefWordsOk(Cd.Ref.const{wl, Cd.Word32.high{lab, u}}, n), InstrWordsOk(Ex.Out.xs(r), n)))) ->
@@ -6525,10 +6525,10 @@ def any.arg.of_mode(mx: Cd.Mode, n: Re.Nums, +op: Ma.Op, +d: Cd.Word32, +m: Mm.B
     U32.or(U32.or(Ma.Op.number(op), U32.shln(De.Mode.m(mx), 8n)), U32.or(U32.shln(1, 10n), U32.shln(U32.or(0, U32.or(De.Mode.e(mx), 0)), 12n))),
     De.Mode.a(mx)):
   match mx n hc:
-    case Cd.Mode{+m0, +a0, +i0, _} Re.Nums{+ps0, +ls0} hc0:
+    case Cd.Mode{+m0, +a0, +i0, _} Re.Nums{+ps0, +ls0, +ms} hc0:
       +ee = U32.or(0, U32.or(i0, 0))
       +w0 = U32.or(U32.or(Ma.Op.number(op), U32.shln(m0, 8n)), U32.or(U32.shln(1, 10n), U32.shln(ee, 12n)))
-      Bl.any.arg(w0, a0, 0, Re.Number(Re.Nums{ps0, ls0}, d), m, ee, pc, U32.from_nat(fp), hc0)
+      Bl.any.arg(w0, a0, 0, Re.Number(Re.Nums{ps0, ls0, ms}, d), m, ee, pc, U32.from_nat(fp), hc0)
 
 def decode.ins.one.of(+op: Ma.Op, +x: Cd.Ref, +d: Cd.Word32, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat,
   +xl: U32, +xh: U32, +nax: Ex.NotAny(x),
@@ -7516,7 +7516,7 @@ def refval.const.of(n: Re.Nums, +xv: Nat, +top: Nat, +cs: List<&2, Fr.Saved>, +b
   hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(Cd.Const(U32.from_nat(xv), 0), at_i), extra), n, Nil{}), m1, kc_i)) ->
   Gw.RefVal(Cd.Const(U32.from_nat(xv), 0), xv, top, cs, bank, pc_i, at_i, m1):
   match n hk:
-    case Re.Nums{_, _} Tuple{hlo, Tuple{hhi, _}}:
+    case Re.Nums{_, _, _} Tuple{hlo, Tuple{hhi, _}}:
       (O.Mode.const{}, ({==}, ({==},
         (%Equal.sym(U32, U32.add(pc_i, at_i), kc_i, eat) : O.Two(m1, 3, _, U32.from_nat(xv), 0); (hlo, hhi)))))
 
