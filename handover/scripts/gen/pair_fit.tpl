@@ -376,6 +376,11 @@ def heard(s: Say(), -m: Maybe<&2, Say()>, -b: Bs(), a: WordIn(b, s), h: Spoken(b
     case Ro.Say.welcome{_} _:
       h
 
+def Has.user(x: As9.Has) -> Maybe<&2, Say()>:
+  match x:
+    case As9.Has{_, u}:
+      u
+
 def says(ss: List<&2, Say()>, +l: L.Link, -b: Bs(), a: Alls(b, ss), h: Spoken(b, L.Side.user(L.Link.side(l, L.Who.one{})))) -> Spoken(b, L.Side.user(L.Link.side(L.Link.says(ss, l), L.Who.one{}))):
   match ss a:
     case Nil{} _:
@@ -383,7 +388,7 @@ def says(ss: List<&2, Say()>, +l: L.Link, -b: Bs(), a: Alls(b, ss), h: Spoken(b,
     case Con{+s, +rest} Tuple{x, y}:
       +m = {L.Link.say(s, l) : L.Link}
       +u = {L.Side.user(L.Link.side(l, L.Who.one{})) : Maybe<&2, Say()>}
-      says(rest, m, b, y, (%Equal.sym(Maybe<&2, Say()>, L.Side.user(L.Link.side(m, L.Who.one{})), As9.heard(s, u), Equal.cong(As9.Has, Maybe<&2, Say()>, z => Ph1.Has.user(z), As9.its(m), As9.Has{I.asked(l), As9.heard(s, u)}, As9.say(s, l))) : Spoken(b, _); heard(s, u, b, x, h)))
+      says(rest, m, b, y, (%Equal.sym(Maybe<&2, Say()>, L.Side.user(L.Link.side(m, L.Who.one{})), As9.heard(s, u), Equal.cong(As9.Has, Maybe<&2, Say()>, z => Has.user(z), As9.its(m), As9.Has{I.asked(l), As9.heard(s, u)}, As9.say(s, l))) : Spoken(b, _); heard(s, u, b, x, h)))
 
 def there.fits(-names: L.Supply, -b: Bs(), y: L.Body, h: There(b, y)) -> Sz9.Body.fits(Ne.Heap{names, b}, y):
   match y h:

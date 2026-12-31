@@ -35,6 +35,7 @@ import ./told_seat.bend as Te
 import ./asks.bend as As
 import ./pair_state.bend as Ps
 import ./pair_parts.bend as Pp
+import ./pair_fit.bend as Pf
 import ./pair_keep.bend as Kp
 import ./pair_p_small.bend as Pm
 
@@ -482,10 +483,10 @@ def Row.k(q: Row) -> Nat:
 
 # x: the row with its names
 def took(x: Ne.Says<T.Bytes()>, +f: R.Fix, +q: Row, +a: Ro.Talk, +b: Ro.Talk, +ew: {W.wait(Row.u(q)) == Ro.Wait.none{} : Ro.Wait}, +em: {R.Fix.main(f) == L.Link.main(R.Fix.l0(f)) : Bool}, +ea: {L.Link.ask(R.Fix.l0(f)) == None{} : Maybe<&2, L.Body>}, nd: Su.Fa(R.Fix.main(f) && I.s.dead(R.Fix.l0(f), L.Who.one{})),
-  sa: Ps.Seat(R.Fix.l0(f), R.Fix.d(f), L.Who.one{}, a), sb: Ps.Seat(R.Fix.l0(f), R.Fix.d(f), L.Who.two{}, b), +eu: {L.Side.user(L.Link.side(R.Fix.l0(f), L.Who.one{})) == None{} : Maybe<&2, Ro.Say<L.Body>>}, hn: Named(x, Row.k(q)), hf: Ps.Fits(Ps.Dues.all(Row.n(q)), Row.k(q)), hs: Ps.Small(Row.n(q), R.Fix.l0(f)), h: Sl.Took(f, a, Row.u(q), L.Link.next(R.Fix.l0(f), Row.ps(q)), x)) ->
+  sa: Ps.Seat(R.Fix.l0(f), R.Fix.d(f), L.Who.one{}, a), sb: Ps.Seat(R.Fix.l0(f), R.Fix.d(f), L.Who.two{}, b), +eu: {L.Side.user(L.Link.side(R.Fix.l0(f), L.Who.one{})) == None{} : Maybe<&2, Ro.Say<L.Body>>}, hn: Named(x, Row.k(q)), hf: Ps.Fits(Ps.Dues.all(Row.n(q)), Row.k(q)), hs: Ps.Small(Row.n(q), R.Fix.l0(f)), kw: Pf.Worded(Sl.heap.of(x), Sl.said(x, L.Link.next(R.Fix.l0(f), Row.ps(q)))), h: Sl.Took(f, a, Row.u(q), L.Link.next(R.Fix.l0(f), Row.ps(q)), x)) ->
   Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), Row.n(q)}, Row.u(q), Sl.said(x, L.Link.next(R.Fix.l0(f), Row.ps(q))), Sl.heap.of(x), a, b):
-  match x h:
-    case Ne.Says{Ne.Heap{+names, +bs}, +ss} Tuple{+d, Tuple{+z, Tuple{+o, Tuple{tk, Tuple{+st, Tuple{+be, wd}}}}}}:
+  match x kw h:
+    case Ne.Says{Ne.Heap{+names, +bs}, +ss} kw Tuple{+d, Tuple{+z, Tuple{+o, Tuple{tk, Tuple{+st, Tuple{+be, wd}}}}}}:
       +l = {R.Fix.l0(f) : L.Link}
       +p = {L.Link.next(l, Row.ps(q)) : L.Link}
       +m = {L.Link.says(ss, p) : L.Link}
@@ -496,10 +497,16 @@ def took(x: Ne.Says<T.Bytes()>, +f: R.Fix, +q: Row, +a: Ro.Talk, +b: Ro.Talk, +e
         (%Equal.sym(Maybe<&2, Ro.Say<L.Body>>, L.Side.user(L.Link.side(p, L.Who.one{})), None{}, Equal.trans(Maybe<&2, Ro.Say<L.Body>>, L.Side.user(L.Link.side(p, L.Who.one{})), L.Side.user(L.Link.side(l, L.Who.one{})), None{}, Equal.cong(L.Side, Maybe<&2, Ro.Say<L.Body>>, z1 => L.Side.user(z1), L.Link.side(p, L.Who.one{}), L.Link.side(l, L.Who.one{}), Sy.next.side(l, Row.ps(q), L.Who.one{})), eu)) : Ps.Le(Sz.Word.size(_), Row.k(q)); K.le.of_zero(Row.k(q)))}) : Its(m, Row.k(q))}
       +ia = {K.p2.fst({I.asked(m) == Nil{} : L.Us()}, Ps.Le(Sz.Word.size(L.Side.user(L.Link.side(m, L.Who.one{}))), Row.k(q)), i) : {I.asked(m) == Nil{} : L.Us()}}
       +iu = {K.p2.snd({I.asked(m) == Nil{} : L.Us()}, Ps.Le(Sz.Word.size(L.Side.user(L.Link.side(m, L.Who.one{}))), Row.k(q)), i) : Ps.Le(Sz.Word.size(L.Side.user(L.Link.side(m, L.Who.one{}))), Row.k(q))}
-      Tuple{d, Tuple{R.Fix.g(f), Tuple{z, Tuple{o, Tuple{state(f, y, a, b, Row.ps(q), em, {==}, ea, nd, sa, sb, ew, ia, r, tk, st, be, wd), small(Row.n(q), l, m, Row.k(q), r, ea, iu, hf, hs)}}}}}
+      Tuple{d, Tuple{R.Fix.g(f), Tuple{z, Tuple{o, Tuple{state(f, y, a, b, Row.ps(q), em, {==}, ea, nd, sa, sb, ew, ia, r, tk, st, be, wd), Tuple{small(Row.n(q), l, m, Row.k(q), r, ea, iu, hf, hs), kw}}}}}}
 
-def hears(+f: R.Fix, +n: Ps.Dues, +a: Ro.Talk, +b: Ro.Talk, +ss: List<&2, Ro.Say<T.Bytes()>>, +ps: List<&2, L.Who>, +u: Ro.Talk, +cs: List<&2, Ro.Claim>, h: Ps.Start(f, a, b), hs: Ps.Small(n, R.Fix.l0(f)), +e: {Ro.Says.hear(ss, R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f)) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>}, hc: Ro.Claims.hold(R.Fix.r(f), cs), hf: Ps.Fits(Ps.Dues.all(n), Ro.size(Ro.Says.bytes(ss))),
-  room: Sr.Ends(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Sl.heap(f), Nil{}}), L.Link.next(R.Fix.l0(f), ps))) ->
+# the supply after the row is not full
+def no.full(x: Ne.Says<T.Bytes()>, +l: L.Link, h: Sr.Ends(x, l)) -> Pf.NoFull(x):
+  match x h:
+    case Ne.Says{Ne.Heap{_, _}, _} Tuple{a, _}:
+      a
+
+def hears(+f: R.Fix, +n: Ps.Dues, +a: Ro.Talk, +b: Ro.Talk, +ss: List<&2, Ro.Say<T.Bytes()>>, +ps: List<&2, L.Who>, +u: Ro.Talk, +cs: List<&2, Ro.Claim>, h: Ps.Start(f, a, b), hs: Ps.Small(n, R.Fix.l0(f)), +hv: Su.Free(~T.Bytes(), R.Fix.names(f), R.Fix.b(f)), +e: {Ro.Says.hear(ss, R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f)) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>}, hc: Ro.Claims.hold(R.Fix.r(f), cs), hf: Ps.Fits(Ps.Dues.all(n), Ro.size(Ro.Says.bytes(ss))),
+  +room: Sr.Ends(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Sl.heap(f), Nil{}}), L.Link.next(R.Fix.l0(f), ps))) ->
   Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, u, Sl.said(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Sl.heap(f), Nil{}}), L.Link.next(R.Fix.l0(f), ps)), Sl.heap.of(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Sl.heap(f), Nil{}})), a, b):
   match h:
     case Tuple{Tuple{tk, Tuple{+st, Tuple{+em, Tuple{+nd, Tuple{+sa, sb}}}}}, Tuple{+eu, +wa}}:
@@ -507,6 +514,8 @@ def hears(+f: R.Fix, +n: Ps.Dues, +a: Ro.Talk, +b: Ro.Talk, +ss: List<&2, Ro.Say
       +k = {Ro.size(Ro.Says.bytes(ss)) : Nat}
       took(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Sl.heap(f), Nil{}}), f, Row{n, ps, u, k}, a, b, none(Ro.Says.hear(ss, R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f)), u, cs, e, over(ss, R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f))), em, asked.none(l, a, R.Fix.t(f), wa), nd, sa, sb, eu,
         names.low(ss, Ne.Says{Sl.heap(f), Nil{}}, k, shorts(ss, k, K.le.refl(k)), Unit{}), hf, hs,
+        Pf.hear(ss, R.Fix.names(f), R.Fix.b(f), L.Link.next(l, ps), Equal.trans(Maybe<&2, Ro.Say<L.Body>>, L.Side.user(L.Link.side(L.Link.next(l, ps), L.Who.one{})), L.Side.user(L.Link.side(l, L.Who.one{})), None{}, Equal.cong(L.Side, Maybe<&2, Ro.Say<L.Body>>, z => L.Side.user(z), L.Link.side(L.Link.next(l, ps), L.Who.one{}), L.Link.side(l, L.Who.one{}), Sy.next.side(l, ps, L.Who.one{})), eu), hv,
+          no.full(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Sl.heap(f), Nil{}}), L.Link.next(l, ps), room)),
         Sy.says(Unit{})(f)(a)(ss)(ps)(u)(cs)(em)(st)(waiting(l, R.Fix.d(f), a, sa))(Tuple{wa, (%Equal.sym(Maybe<&2, Ro.Say<L.Body>>, L.Side.user(L.Link.side(l, L.Who.one{})), None{}, eu) : Ln.Speaks(Sl.first(f, a), _); Unit{})})(eu)(nd)(tk)(e)(hc)(Sr.room(ss, R.Fix.names(f), R.Fix.b(f), L.Link.next(l, ps), room)))
 
 def ends.swap(a: Bool, b: Bool, h: {(a || b) == False{} : Bool}) -> K.P2({b == False{} : Bool}, {a == False{} : Bool}):
@@ -525,9 +534,9 @@ def hear.of(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: R
   room: Pp.Free(Sl.said(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}}), L.Link.next(l, ps)), Sl.heap.of(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}})))) ->
   Pp.Good(e, u, Sl.said(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}}), L.Link.next(l, ps)), Sl.heap.of(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}})), a, b):
   match e h k:
-    case Pp.Env{+r, +main, +ns, +n} Ne.Heap{+names, +bs} Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{x, y}}}}}:
+    case Pp.Env{+r, +main, +ns, +n} Ne.Heap{+names, +bs} Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{Tuple{Tuple{x1, Tuple{Tuple{x2, Tuple{x3, Tuple{Tuple{+hv, x4}, x5}}}, x6}}, x7}, Tuple{y, _}}}}}}:
       +f = {R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs} : R.Fix}
-      hears(f, n, a, b, ss, ps, u, cs, x, y, he, hc, hf, ends(L.Link.next(l, ps), Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Ne.Heap{names, bs}, Nil{}}), room))
+      hears(f, n, a, b, ss, ps, u, cs, Tuple{Tuple{x1, Tuple{Tuple{x2, Tuple{x3, Tuple{Tuple{hv, x4}, x5}}}, x6}}, x7}, y, hv, he, hc, hf, ends(L.Link.next(l, ps), Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{Ne.Heap{names, bs}, Nil{}}), room))
 
 # LAW
 def hear() -> Pp.Hear(Unit{}):

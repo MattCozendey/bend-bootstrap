@@ -32,6 +32,7 @@ import ./roles.bend as Rk
 import ./sizes.bend as Sz
 import ./pair_state.bend as Ps
 import ./pair_parts.bend as Pp
+import ./pair_fit.bend as Pf
 import ./pair_keep.bend as Kp
 import ./pair_quiet.bend as Pq
 import ./pair_p_quiet.bend as Pn
@@ -315,16 +316,46 @@ def lead(+e: Pp.Env, w: L.Who, h: {Pp.leads(e, w) == False{} : Bool}) -> {Pd.Lea
     case L.Who.out{}:
       Pd.no.and(Pp.Env.main(e))
 
+# The word and its bytes
+# ----------------------
+
+def See.user(x: See) -> Maybe<&2, Ro.Say<L.Body>>:
+  match x:
+    case See{_, u, _, _}:
+      u
+
+def user.see(+l: L.Link, +m: L.Link, e: {see(m) == see(l) : See}) -> {L.Side.user(L.Link.side(m, L.Who.one{})) == L.Side.user(L.Link.side(l, L.Who.one{})) : Maybe<&2, Ro.Say<L.Body>>}:
+  Equal.cong(See, Maybe<&2, Ro.Say<L.Body>>, z => See.user(z), see(m), see(l), e)
+
+def sized(d: Ps.Dues, -h: Sz.Heap(), +l: L.Link, +m: L.Link, +e: {see(m) == see(l) : See}, k: Ps.Sized(d, h, l)) -> Ps.Sized(d, h, m):
+  match k:
+    case Tuple{a, b}:
+      Tuple{small(d, l, m, e, a), Pf.same(h, l, m, user.see(l, m, e), b)}
+
+def fits.died(w: L.Who, -h: Sz.Heap(), +l: L.Link, +m: L.Link, r: Rk.is.role(w), +q: R.Quiet(l, m, w), eu: {L.Side.user(L.Link.side(m, w)) == None{} : Maybe<&2, Ro.Say<L.Body>>}, k: Pf.Worded(h, l)) -> Pf.Worded(h, m):
+  match w:
+    case L.Who.one{}:
+      Pf.quiet(h, m, eu)
+    case L.Who.two{}:
+      Pf.same(h, l, m, user.see(l, m, from.quiet(l, m, L.Who.two{}, {==}, Kp.quiet.calm(l, m, L.Who.two{}, q))), k)
+    case L.Who.out{}:
+      Empty.absurd(Pf.Worded(h, m), r)
+
+def sized.died(+w: L.Who, +d: Ps.Dues, -h: Sz.Heap(), +l: L.Link, +m: L.Link, +r: Rk.is.role(w), +q: R.Quiet(l, m, w), +eu: {L.Side.user(L.Link.side(m, w)) == None{} : Maybe<&2, Ro.Say<L.Body>>}, ew: {L.Side.wait(L.Link.side(m, w)) == L.Wait.none{} : L.Wait}, k: Ps.Sized(d, h, l)) -> Ps.Sized(d, h, m):
+  match k:
+    case Tuple{a, b}:
+      Tuple{small.died(w, d, l, m, r, q, eu, ew, a), fits.died(w, h, l, m, r, q, eu, b)}
+
 # The parts
 # ---------
 
-def out(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +m: L.Link, x: Ps.Mid(Kp.to(f, m), a, b), y: Ps.Small(n, m)) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), m, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
+def out(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +m: L.Link, x: Ps.Mid(Kp.to(f, m), a, b), y: Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, m)) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), m, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
   Tuple{R.Fix.d(f), Tuple{R.Fix.g(f), Tuple{R.Fix.h(f), Tuple{R.Fix.a(f), Tuple{(%ew : Ps.Mid(R.Fix{R.Fix.r(f), R.Fix.main(f), R.Fix.t(f), m, _, R.Fix.d(f), R.Fix.g(f), R.Fix.h(f), R.Fix.a(f), R.Fix.ns(f), R.Fix.names(f), R.Fix.b(f)}, a, b); x), y}}}}}
 
-def act.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Small(n, R.Fix.l0(f))) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), Pp.act.link(L.Link.act(R.Fix.l0(f), w)), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
+def act.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f))) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), Pp.act.link(L.Link.act(R.Fix.l0(f), w)), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
   match x:
     case Tuple{+fl, x}:
-      out(f, a, b, n, ew, Pp.act.link(L.Link.act(R.Fix.l0(f), w)), Pn.act(f, a, b, w, x), small(n, R.Fix.l0(f), Pp.act.link(L.Link.act(R.Fix.l0(f), w)), act.see(R.Fix.l0(f), w), y))
+      out(f, a, b, n, ew, Pp.act.link(L.Link.act(R.Fix.l0(f), w)), Pn.act(f, a, b, w, x), sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f), Pp.act.link(L.Link.act(R.Fix.l0(f), w)), act.see(R.Fix.l0(f), w), y))
 
 def act.of(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, k: Pp.Good(e, t, l, h, a, b)) -> Pp.Good(e, t, Pp.act.link(L.Link.act(l, w)), h, a, b):
   match e h k:
@@ -336,10 +367,10 @@ def act.of(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro
 def act() -> Pp.Act(Unit{}):
   +e => +t => +l => +h => +a => +b => +w => k => act.of(e, t, l, h, a, b, w, k)
 
-def wakes.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +c: U32, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Small(n, R.Fix.l0(f))) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), L.Link.wake(R.Fix.l0(f), c), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
+def wakes.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +c: U32, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f))) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), L.Link.wake(R.Fix.l0(f), c), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
   match x:
     case Tuple{+fl, x}:
-      out(f, a, b, n, ew, L.Link.wake(R.Fix.l0(f), c), Pn.wake(f, a, b, c, x), small(n, R.Fix.l0(f), L.Link.wake(R.Fix.l0(f), c), wake.if(I.c.open(R.Fix.l0(f), c), f, c, {==}, fl), y))
+      out(f, a, b, n, ew, L.Link.wake(R.Fix.l0(f), c), Pn.wake(f, a, b, c, x), sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f), L.Link.wake(R.Fix.l0(f), c), wake.if(I.c.open(R.Fix.l0(f), c), f, c, {==}, fl), y))
 
 def wakes.of(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, +c: U32, k: Pp.Good(e, t, l, h, a, b)) -> Pp.Good(e, t, L.Link.wake(l, c), h, a, b):
   match e h k:
@@ -351,10 +382,10 @@ def wakes.of(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: 
 def wakes() -> Pp.Wake(Unit{}):
   +e => +t => +l => +h => +a => +b => +c => k => wakes.of(e, t, l, h, a, b, c, k)
 
-def give.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +k: U32, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Small(n, R.Fix.l0(f))) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), L.Link.give_up(R.Fix.l0(f), w, k), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
+def give.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +k: U32, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f))) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), L.Link.give_up(R.Fix.l0(f), w, k), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
   match x:
     case Tuple{+fl, x}:
-      out(f, a, b, n, ew, L.Link.give_up(R.Fix.l0(f), w, k), Pn.give(f, a, b, w, k, x), small(n, R.Fix.l0(f), L.Link.give_up(R.Fix.l0(f), w, k), kept.see(f, L.Link.give_up(R.Fix.l0(f), w, k), Ec.give.up(R.Fix.l0(f), w, k, Rw.base(f), Nil{}, 0n, 0n, fl)), y))
+      out(f, a, b, n, ew, L.Link.give_up(R.Fix.l0(f), w, k), Pn.give(f, a, b, w, k, x), sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f), L.Link.give_up(R.Fix.l0(f), w, k), kept.see(f, L.Link.give_up(R.Fix.l0(f), w, k), Ec.give.up(R.Fix.l0(f), w, k, Rw.base(f), Nil{}, 0n, 0n, fl)), y))
 
 def give.of(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +k: U32, j: Pp.Good(e, t, l, h, a, b)) -> Pp.Good(e, t, L.Link.give_up(l, w, k), h, a, b):
   match e h j:
@@ -366,10 +397,10 @@ def give.of(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: R
 def give() -> Pp.Give(Unit{}):
   +e => +t => +l => +h => +a => +b => +w => +k => j => give.of(e, t, l, h, a, b, w, k, j)
 
-def clean.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Small(n, R.Fix.l0(f))) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), L.Link.clean(R.Fix.l0(f)), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
+def clean.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f))) -> Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), L.Link.clean(R.Fix.l0(f)), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
   match x:
     case Tuple{+fl, x}:
-      out(f, a, b, n, ew, L.Link.clean(R.Fix.l0(f)), Pn.clean(f, a, b, x), small(n, R.Fix.l0(f), L.Link.clean(R.Fix.l0(f)), kept.see(f, L.Link.clean(R.Fix.l0(f)), Rn.clean(R.Fix.l0(f), Rw.base(f), Nil{}, 0n, 0n, fl)), y))
+      out(f, a, b, n, ew, L.Link.clean(R.Fix.l0(f)), Pn.clean(f, a, b, x), sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f), L.Link.clean(R.Fix.l0(f)), kept.see(f, L.Link.clean(R.Fix.l0(f)), Rn.clean(R.Fix.l0(f), Rw.base(f), Nil{}, 0n, 0n, fl)), y))
 
 def clean.of(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, k: Pp.Good(e, t, l, h, a, b)) -> Pp.Good(e, t, L.Link.clean(l), h, a, b):
   match e h k:
@@ -382,7 +413,7 @@ def clean() -> Pp.Clean(Unit{}):
   +e => +t => +l => +h => +a => +b => k => clean.of(e, t, l, h, a, b, k)
 
 # w: the role that ended
-def fell.small(+f: R.Fix, +n: Ps.Dues, +w: L.Who, +r: Rk.is.role(w), +hl: {Pd.Lead(R.Fix.main(f), w) == False{} : Bool}, +fl: Kp.Stood(f, R.Fix.l0(f)), +e: {R.Fix.main(f) == L.Link.main(R.Fix.l0(f)) : Bool}, y: Ps.Small(n, R.Fix.l0(f))) -> Ps.Small(n, L.Link.died(R.Fix.l0(f), w)):
+def fell.small(+f: R.Fix, +n: Ps.Dues, +w: L.Who, +r: Rk.is.role(w), +hl: {Pd.Lead(R.Fix.main(f), w) == False{} : Bool}, +fl: Kp.Stood(f, R.Fix.l0(f)), +e: {R.Fix.main(f) == L.Link.main(R.Fix.l0(f)) : Bool}, y: Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f))) -> Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, L.Link.died(R.Fix.l0(f), w)):
   +l = {R.Fix.l0(f) : L.Link}
   +m = {L.Link.died(l, w) : L.Link}
   +d = {R.Fix.d(f) : I.Items()}
@@ -394,21 +425,21 @@ def fell.small(+f: R.Fix, +n: Ps.Dues, +w: L.Who, +r: Rk.is.role(w), +hl: {Pd.Le
   +fm = {Pd.fine.of(l, w, m, d, g, R.Fix.h(f), x) : Kp.Stood(f, m)}
   +q = {Pd.quiet.of(R.Fix.r(f), l, m, d, w, Pd.ends(R.Fix.r(f), l, w, d, g, R.Fix.h(f), hw, hu, fl)) : R.Quiet(l, m, w)}
   +em = {Equal.trans(Bool, R.Fix.main(f), L.Link.main(l), L.Link.main(m), e, Equal.sym(Bool, L.Link.main(m), L.Link.main(l), Kp.main.eq(l, m, w, q))) : {R.Fix.main(f) == L.Link.main(m) : Bool}}
-  small.died(w, n, l, m, r, q, Pd.user.none(L.Side.user(L.Link.side(m, w)), I.s.waits_user(m, w) && Bool.not(I.s.runs(m, w)), Pd.word.no(m, d, g, w, Pd.lead.eq(f, m, w, em, hl), Kp.stood.spots(f, m, fm))), wait.over(l, w, m, d, g, R.Fix.h(f), x), y)
+  sized.died(w, n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, l, m, r, q, Pd.user.none(L.Side.user(L.Link.side(m, w)), I.s.waits_user(m, w) && Bool.not(I.s.runs(m, w)), Pd.word.no(m, d, g, w, Pd.lead.eq(f, m, w, em, hl), Kp.stood.spots(f, m, fm))), wait.over(l, w, m, d, g, R.Fix.h(f), x), y)
 
 def fell.main(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, h: Ps.Mid(f, a, b)) -> {R.Fix.main(f) == L.Link.main(R.Fix.l0(f)) : Bool} & Ps.Mid(f, a, b):
   match h:
     case Tuple{Tuple{t, Tuple{x, Tuple{+e, y}}}, z}:
       Tuple{e, Tuple{Tuple{t, Tuple{x, Tuple{e, y}}}, z}}
 
-def fell.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +r: Rk.is.role(w), +hl: {Pd.Lead(R.Fix.main(f), w) == False{} : Bool}, +fl: Kp.Stood(f, R.Fix.l0(f)), x: {R.Fix.main(f) == L.Link.main(R.Fix.l0(f)) : Bool} & Ps.Mid(f, a, b), y: Ps.Small(n, R.Fix.l0(f))) ->
+def fell.at(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +r: Rk.is.role(w), +hl: {Pd.Lead(R.Fix.main(f), w) == False{} : Bool}, +fl: Kp.Stood(f, R.Fix.l0(f)), x: {R.Fix.main(f) == L.Link.main(R.Fix.l0(f)) : Bool} & Ps.Mid(f, a, b), y: Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f))) ->
   Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), L.Link.died(L.Link.taken(R.Fix.l0(f), w), w), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
   match x:
     case Tuple{+e, x}:
       %Equal.sym(L.Link, L.Link.died(L.Link.taken(R.Fix.l0(f), w), w), L.Link.died(R.Fix.l0(f), w), died.taken(R.Fix.l0(f), w)) : Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), _, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b)
       out(f, a, b, n, ew, L.Link.died(R.Fix.l0(f), w), Pd.died(f, a, b, w, r, hl, x), fell.small(f, n, w, r, hl, fl, e, y))
 
-def fell.split(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +r: Rk.is.role(w), +hl: {Pd.Lead(R.Fix.main(f), w) == False{} : Bool}, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Small(n, R.Fix.l0(f))) ->
+def fell.split(+f: R.Fix, +n: Ps.Dues, +ew: {R.Fix.w(f) == L.Who.out{} : L.Who}, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +r: Rk.is.role(w), +hl: {Pd.Lead(R.Fix.main(f), w) == False{} : Bool}, x: Kp.Stood(f, R.Fix.l0(f)) & Ps.Mid(f, a, b), y: Ps.Sized(n, Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, R.Fix.l0(f))) ->
   Pp.Good(Pp.Env{R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), n}, R.Fix.t(f), L.Link.died(L.Link.taken(R.Fix.l0(f), w), w), Ne.Heap{R.Fix.names(f), R.Fix.b(f)}, a, b):
   match x:
     case Tuple{+fl, x}:

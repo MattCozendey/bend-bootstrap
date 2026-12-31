@@ -49,6 +49,7 @@ import ./pair_look.bend as Pl9
 import ./pair_free.bend as Pr9
 import ./dues.bend as Du9
 import ./sizes.bend as Sz9
+import ./pair_fit.bend as Pf9
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
 
@@ -464,7 +465,8 @@ def begin(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +u: Ps9.Dues, +l: L.Link, +m: 
         Tuple{Equal.trans(Bool, main, L.Link.main(l), L.Link.main(n), hm, Equal.sym(Bool, L.Link.main(n), L.Link.main(l), Equal.trans(Bool, L.Link.main(n), L.Link.main(m), L.Link.main(l), gone.main(m), em))),
         Tuple{(%Equal.sym(Bool, I.s.dead(n, L.Who.one{}), I.s.dead(l, L.Who.one{}), Pl9.dead.eq(l, n, L.Who.one{}, s1)) : Su9.Fa(main && _); hd), Tuple{Lt.rl.looks(m, n, d, L.Who.one{}, a, q, ra), Lt.rl.looks(m, n, d, L.Who.two{}, b, q, rb)}}}}},
         Tuple{Equal.trans(Spoken(), L.Side.user(L.Link.side(n, L.Who.one{})), L.Side.user(L.Link.side(l, L.Who.one{})), None{}, Pl9.user.eq(l, n, L.Who.one{}, s1), user.none(L.Side.user(L.Link.side(l, L.Who.one{})), hu)), knows.asked(l, n, a, v, s1, hu, en, k)}},
-        small(u, l, n, Equal.trans(Nat, L.Link.cap(n), L.Link.cap(m), L.Link.cap(l), gone.cap(m), ec), s1, en, sm)}}}}}
+        Tuple{small(u, l, n, Equal.trans(Nat, L.Link.cap(n), L.Link.cap(m), L.Link.cap(l), gone.cap(m), ec), s1, en, sm),
+          Pf9.quiet(Ne.Heap{nm, c}, n, Equal.trans(Spoken(), L.Side.user(L.Link.side(n, L.Who.one{})), L.Side.user(L.Link.side(l, L.Who.one{})), None{}, Pl9.user.eq(l, n, L.Who.one{}, s1), user.none(L.Side.user(L.Link.side(l, L.Who.one{})), hu)))}}}}}}
 
 def flags(+l: L.Link, +m: L.Link, +w: L.Who, +s: Pl9.Same(l, m, w)) -> Pp9.Flags(l, m, w):
   Tuple{Pl9.runs.eq(l, m, w, s), Pl9.dead.eq(l, m, w, s)}
@@ -562,7 +564,7 @@ def say.at(h: Pp9.Heap(), +r: Ro.Run, +main: Bool, +ns: Bo.Names, +u: Ps9.Dues, 
 
 def say.env(e: Pp9.Env, h: Pp9.Heap(), cv: Ps9.Covers(Pp9.Env.d(e)), +t: Ro.Talk, +l: L.Link, +a: Ro.Talk, +b: Ro.Talk, +is_last: Bool, k: Pp9.Good(e, t, l, h, a, b), +hu: {I.s.word(l, L.Who.one{}) == False{} : Bool}) -> Pp9.Sent(e, t, l, h, a, b, L.Link.out_of(l, is_last)):
   match e h cv k:
-    case Pp9.Env{+r, +main, +ns, +u} Ne.Heap{+names, +b0} cv Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{Tuple{Tuple{tok, Tuple{Tuple{+fl, Tuple{+hb, Tuple{Tuple{hf, hs}, Tuple{ht, aw}}}}, Tuple{hm, Tuple{hd, Tuple{ra, rb}}}}}, Tuple{Tuple{hw, Tuple{hn, _}}, ho}}, sm}}}}}:
+    case Pp9.Env{+r, +main, +ns, +u} Ne.Heap{+names, +b0} cv Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{Tuple{Tuple{tok, Tuple{Tuple{+fl, Tuple{+hb, Tuple{Tuple{hf, hs}, Tuple{ht, aw}}}}, Tuple{hm, Tuple{hd, Tuple{ra, rb}}}}}, Tuple{Tuple{hw, Tuple{hn, _}}, ho}}, Tuple{sm, _}}}}}}:
       +ev = {Ec.evict(l, L.Who.out{}, Wa.plain(d, g, Ph9.H(z)), Nil{}, 0n, 0n, fl) : K.P2(Pr9.Fine(AFTER(l), d, g, z), Ec.Gave(l, AFTER(l), L.Who.out{}, Ec.given(Ec.turned(l, L.Who.out{}))))}
       +gv = {K.p2.snd(Pr9.Fine(AFTER(l), d, g, z), Ec.Gave(l, AFTER(l), L.Who.out{}, Ec.given(Ec.turned(l, L.Who.out{}))), ev) : Ec.Gave(l, AFTER(l), L.Who.out{}, Ec.given(Ec.turned(l, L.Who.out{})))}
       say.at(Ne.Heap.free(~T.Bytes(), L.Link.gone(AFTER(l)), Ne.Heap{names, b0}), r, main, ns, u, t, l, is_last, names, b0, d, g, z, o, a, b, {==}, tok, fl, K.p2.fst(Pr9.Fine(AFTER(l), d, g, z), Ec.Gave(l, AFTER(l), L.Who.out{}, Ec.given(Ec.turned(l, L.Who.out{}))), ev), gv,
