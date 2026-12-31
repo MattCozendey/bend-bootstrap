@@ -32,6 +32,7 @@ import ./lanes_fresh.bend as Fr
 import ./lanes_areas.bend as Ae
 import ./lanes_links.bend as Ln
 import ./lanes_checkpoint.bend as Ck
+import ./lanes_ground_start.bend as Eg
 
 # The state before
 # ----------------
@@ -120,6 +121,10 @@ def Cells.next(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(),
 # there is memory for the pieces: pg pages are there
 def Fits(+top: Nat, +w: U32, +le: U32, +ep: U32, +cl: U32, +pg: U32) -> Data:
   Gc.And({U32.is_ne(Pt.Most(w, le, ep), 0) == True{} : Bool}, {U32.is_ge(pg, Pt.Need(Page.of(top), cl, Pt.Most(w, le, ep), Pt.Piece.of(cl))) == True{} : Bool})
+
+# the first checkpoint, for the proofs that go on with it: the call c with the words ws at a, in the memory h, and what the machine v has of it. b: where the checkpoint ends
+def Begun(+two: Nat, +n: Lr.Nums, +y: Rt.Layout, +m: H.Mem(), +c: Ss.Call, +h: Ss.Here, +b: Nat, +fx: U32, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Nat, a => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Gc.And(Eg.Comes(n, y, m, c, top, a, fx, ws), Ss.Here.all(h, Ss.Call.trees(c), ws)), Eg.Made(v, two, b, a, fx, from, to, top, full))))
 
 def Fix.layout(q: Ss.Fix) -> Rt.Layout:
   match q:
