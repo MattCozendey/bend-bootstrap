@@ -1,0 +1,20 @@
+--- src/Targets/Spirv/Model/host/src/machine.rs	2026-12-31 04:49:05.809265580 +0000
++++ probe/src/machine.rs	2026-12-31 08:36:22.547217194 +0000
+@@ -463,6 +463,17 @@
+         std::ptr::copy_nonoverlapping(h.at, c.as_mut_ptr() as *mut u8, SEEN_WORDS * 4);
+         let ms = t.elapsed().as_secs_f64() * 1e3;
+         tally.dispatches += 1;
++        if let Ok(two) = std::env::var("PROBE") {
++            let two: u64 = two.parse().unwrap();
++            let pitch = 256 + 32 * two;
++            let n = (round.groups as u64).min(8).min(h.bufs[0].pages * 16384 / pitch);
++            let b = h.read(0, 0, n * pitch * 4)?;
++            let w = |l: u64, i: u64| { let k = ((l * pitch + i) * 4) as usize; u32::from_le_bytes(b[k..k + 4].try_into().unwrap()) };
++            let rel = 128 + 32 * two;
++            let mut line = format!("{} st{} m{} | own{} stops{} left{} sp{} mode{} ent{} fc{} rip{} start{} hp{} old{} top{} |", tally.dispatches, w(0, 0), w(0, 1), w(0, 11), w(0, 12), w(0, 13), w(0, 9), w(0, rel + 49), w(0, rel + 20), w(0, rel + 44), w(0, rel + 45), w(0, 40) >> 10, w(0, 16) >> 10, w(0, 42) >> 10, w(0, 24) >> 10);
++            for l in 1..n { line += &format!(" {}:s{}e{}f{}j{}sp{}c{}k{}", l, w(l, rel + 17), w(l, rel + 20), w(l, rel + 44), w(l, rel + 21), w(l, 9), w(l, rel + 88), w(l, 24).wrapping_sub(w(l, 54)) >> 10); }
++            eprintln!("{line}");
++        }
+         tally.busy += ms;
+         tally.offered |= c[OFFER] != 0;
+         if o.stats {
