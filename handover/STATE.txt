@@ -1,0 +1,32 @@
+STATE of wip/lanesorder, 31 December 21:15 UTC. Base: wip/lanesbase 2415c22c4 is merged in. B = src/Targets/Spirv/Build/proofs. "holds" = own small book, 0 refused, 0 unknown.
+GOAL
+ 1. Stay: in each dispatch every lane stays in its part of the memory (a deal), so the lanes never race and their order does not matter. From the law of ONE lane to Stay.law of a dispatch.
+ 2. The first module (one lane, no pieces): its state between dispatches and its way to the module of all lanes (lanes_boots*, lanes_solo*).
+DONE, on this base
+ lanes_stay_one 3406      Deal.law, Out.law (statements), Start, Past, `mine`: what a lane may touch is as at the start of the dispatch
+ lanes_stay_lane 4149     LAW lane: One.law from Start, Decide, Back, Turn (each kind q), End. Each of them = the law of lanes_lane.bend plus Mine and "the passes stay in zs"
+ lanes_stay_dispatch 4426 LAW dispatch: a dispatch from One.law for each lane, Rest.laws, Close.law, Deal.law
+ lanes_stay_deal 3630 LAW out (Out.law) and LAW deal (Deal.law from Places.law(R))
+ lanes_stay_words 1320    `pass`: for any kind on the view of its lane, lists js ks (written) and rs hs (read) in the zones give its touches
+ lanes_far_plain 3057     N.Within.far(Some n) gives N.Within, the same for Between.lanes
+ lanes_stay_real 3379 (premises on a real state), lanes_main_stay, lanes_over, lanes_saved 3417, lanes_boots 3665, boots_last, boots_deal, solo_turns, solo_first, solo_host, solo_real, solo_early 2002 (loop of a dispatch before control has slices)
+ lanes_track 1347 is the file of wip/simsteps, by path
+OPEN
+ a. Places.law(R) of lanes_stay_deal, and the texts of R, Mine, Asks. Nobody has got the exact law yet: it goes to each owner ONCE, after these texts stand (owners by kind: lane-law-split.txt and the messages of the supervisor).
+ b. Refused by the new texts of the base, mine: lanes_since (4 defs), solo_break, solo_came, solo_call, solo_serve, solo_goes, solo_on, solo_state (1), boots_act (rests.*, quiet.*: Lane.free, Lanes.now) and by it boots_host/kept/real and solo, arrives_real (call, arrives). Causes: N.Break.next has 2 arguments and
+    a break without a question is no step any more; Turned asks Unmarked; Since asks Inside or Sure = 0 for a turn without a fork; new clauses of a lane without work.
+ c. Next.law of solo_call (from Turns.law / Meets.law of simsteps, turnsend); Early: a dispatch and the host from raw buffers; Ahead.law.
+ d. Asked by simfacts: Turned and Looked of lanes_boots shall also say that the words 1 and 2 of control stay (S.Words.both(2n, u, 0, 1n, w, 0, 1n)). True: only the host writes the word 2. Not done yet.
+ e. Refused, not mine: Machine/proofs/group_ok (ok.after, a limit of the core) and group_starts, on the shader e22babc7e.
+NEXT
+ 1. R in a new file B/lanes_stay_places.bend. For N.Mid.on with cells cs: Ld.Places(y, shown, Lo.Notes(notes, Lo.Lanes{tasks of a, echoes, gone, pieces}, bank), lanes) of lanes_deal and lanes_owners, and then EACH WORD OF THE MEMORY THAT NO PLACE HAS is the first lane's:
+    Free(n, ps) = the words p < n with Spots.miss(ps, Spot{p, 1}). (It grows its old space there, and reads the words of the checkpoint there.) For N.Mid.stop: Free(n, Nil), all of it. N.Mid.off is not possible at o = 0. echoes: from the word At.echo of each slice; a note of a piece is of its lane.
+ 2. Places.law(R) from S.Cells.fine (`apart` of lanes_owners) and N.Cells.real; code = size of the buffer 3, arr = size of the buffer 2.
+ 3. Mine(h)(zs)(x): there are cells cs1, those of the START changed by this lane only, for which the lane's own clauses hold when it saves at x (Tasks.own and Slot.own of lanes_rest_all.bend), and all places of cs1 that the lane has or sees are in zs. NOT the cells of the state: an earlier lane of the
+    same dispatch may have shown a cell since, and this lane may not read it. So an owner proves his step for ANY cells and uses it twice. Asks: the same before the lane decides. Then send the law, then b.
+TRAPS
+ - J.Writes gives no touches (it says only what differs after): use the lists of lanes_stay_words. A cell shown in this dispatch is not readable for a later lane of it.
+ - Early on a view of the first slice is false at the start of the program (control has one page): speak of the raw buffers. Count.zero is false between the writes of the words 20 and 27: Early.count.
+ - A template (`~`) that nothing uses is not judged. A missing verdict line is no pass. Take no version of lanes_track before Since with N.Sure.
+HOW
+ bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME      (or .../Machine/proofs/NAME), three at a time. It must say "N found, 0 refused, 0 unknown" and no "NOT IN THE BOOK". Never chkdefs, Lean or the bend binary. The whole book was not judged here.
