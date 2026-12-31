@@ -31,6 +31,8 @@ ARRAYS IN A BLOCK (tag 16), IN WORK. The last commit with all proofs is 2dfa4b12
   which goes to a folder beside src, is compiled with tools/compile.ts (REACH=1) and bin/seed.wasm, and runs as a WASM module. NOT run: elements that are opq, odd or a function (they give none), real programs.
 - Broken proofs, all others hold: valid_block (by.names, read.ok, next.ok, leaf.label: other places of functions, new calls), block_one.found.of, read_code.no10 and no11 (one more test), and the two that are the real
   work: block_leaf.arr.no and read_code.no16 said that an array gives none.
+- STOPPED ON block.valid (valid_block_spec.bend): its text names a depth of calls for each function (Block.depths), and 15 functions more do not fit it. By hand from the code: next, push and last would go from 2 to 4, read,
+  ctor and bits from 2 to 5, and 15 depths come in. That changes the text of a law, so the supervisor decides. The four laws on blocks do not name these depths.
 - Lemmas to use: Runtime/proofs/arr_seal, arr_take, arr_made (a new block), arr_hold (Flat, Keeps, Grows), arr_get (an element of the newest version).
 
 CAPTURED VALUES (tags 10, 11): blocked. Native code has no test and no operation that says which function a word or a header has. The supervisor was asked: a new Native test, or a test in each function of a role, or none.
