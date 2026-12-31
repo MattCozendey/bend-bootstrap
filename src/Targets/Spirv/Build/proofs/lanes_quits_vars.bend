@@ -28,6 +28,16 @@ def rel(+two: Nat, +vs: Vs(), h: Ef.Has(vs, G.Rel(), Ar.Real(Ar.Wrd{1n, 0}, Ln.A
   %Ev.rel(two) : Ef.Has(vs, G.Rel(), _)
   h
 
+def based(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), fx: Ef.Fix(l, two, b, w, vs)) -> Ef.Has(vs, G.Base(), Ln.Start(l, two)):
+  match fx:
+    case Tuple{_, Tuple{ba, _}}:
+      ba
+
+def reled(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), fx: Ef.Fix(l, two, b, w, vs)) -> Ef.Has(vs, G.Rel(), Fd.Rl(two)):
+  match fx:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{rl, _}}}}:
+      rel(two, vs, rl)
+
 # what the save asks for, and Base
 def Knows(+l: Nat, +two: Nat, +b: Bool, +ys: Vs(), +fc: U32, +ready: U32, +me: U32, +as: U32) -> Data:
   Gc.And(F.Known(ys, Fd.Rl(two), Me.Bit(b), fc, ready, 1, me, as), Ef.Has(ys, G.Base(), Ln.Start(l, two)))
