@@ -41,6 +41,12 @@ import ../../../shared/place.bend as Pl
 import ../../../../Compiler/Select/impl.bend as Slt
 import ../../Link/impl.bend as Lk
 import ../../tuning.bend as Tn
+import ../../Code/impl.bend as Cd
+import ../../../../Shared/proofs/num.bend as Nu
+import ../../../../Shared/proofs/nums.bend as Nms
+import ../../../../Shared/proofs/numop.bend as Q
+import ../../Machine/proofs/fetch.bend as Fe
+import ../../Link/proofs/block.bend as Bl
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../Link/proofs/frames.bend as Fr
@@ -879,15 +885,78 @@ def Own.place(own: Maybe<&2, S.Own>, +v: Mm.Buffers, +two: Nat) -> Data:
     case Some{_}:
       S.Link.is(v, two, G.At.echo(), 0)
 
-# the lane l has the task, and goes on with it
-# THE WAY BACK. The first lane went back to the checkpoint, the program is alone, and in j turns the lane comes to the start of the call c. The runtime first loads the words of the call, which
-# stand in the memory (Back.go of ../../Machine/group.bend, Back.fn of ../../../../Compiler/Runtime/lanes.bend): so this way is before the call, and no walk from the call leads to it
+# THE WAY BACK
+# ------------
+#
+# The first lane went back to the checkpoint, the program is alone, and in j turns the lane comes to the start of the call c. The runtime first loads the words of the call, which stand in the memory (Back.go of ../../Machine/group.bend,
+# Back.fn of ../../../../Compiler/Runtime/lanes.bend): so this way is before the call, and no walk from the call leads to it. The state names the place in this function, and not only that some turns lead to the call: so each turn is a known one,
+# and what it reads is in the text.
+
+# the word i of the call goes to the local 2
+def Loads.moves(+i: Nat) -> Cd.Instr:
+  Cd.Instr{Ma.Op.move{}, Cd.Ref.cell{0n, i}, Cd.Ref.any{}, 0, Cd.Word32.k{2}}
+
+# the instructions for 1 + k words from the word i on, of ar words in all
+def Loads.code(k: Nat, +i: Nat, +ar: U32) -> List<&2, Cd.Instr>:
+  match k:
+    case 0n:
+      [Loads.moves(i), Cd.Instr{Ma.Op.goto_one{}, Cd.Ref.local{1n}, Cd.Ref.local{2n}, U32.from_nat(i), Cd.Word32.k{ar}}]
+    case 1n:
+      Con{Cd.Instr{Ma.Op.arg{}, Cd.Ref.cell{0n, i}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, Loads.code(0n, 1n+i, ar)}
+    case 2n+j:
+      Con{Loads.moves(1n+i), Con{Cd.Instr{Ma.Op.arg_two{}, Cd.Ref.cell{0n, i}, Cd.Ref.local{2n}, 0, Cd.Word32.k{U32.from_nat(i)}}, Loads.code(j, 2n+i, ar)}}
+
+# The call is one deep. The first frame of this depth has the two locals of the function, and the words of the call go to the second one, which is the frame of the next function
+def Loads.frame(+tp: Nat) -> Nat:
+  Fr.Fp(1n, tp, False{})
+
+def Loads.next(+tp: Nat) -> Nat:
+  Fr.Fp(1n, tp, True{})
+
+# the words of the call: ar words from the word a on
+def Loads.words(+m: List<&2, Nt.Wd>, +a: Nat, +ar: U32) -> List<&2, Nt.Wd>:
+  Hp.Mem.words(U32.to_nat(ar), m, a)
+
+# what the turns need, and leave as it was. a: where these words are; fw: the place of the next function, which has ar of them; hf: the high half of its name. s and m: the memory of the lane
+def Loads.keep(+nn: Lr.Nums, +ms: Lw.Marks(), +m: List<&2, Nt.Wd>, +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +v: Mm.Buffers) -> Data:
+  Gc.And(Fr.Room(v, tp), Gc.And(Calm(v), Gc.And({Me.Read(v, 0, Ls.At(Loads.frame(tp))) == Some{Cd.Low8(a)} : Maybe<&2, U32>}, Gc.And(W.Holds(v, 0, Ls.At(1n+Loads.frame(tp)), fw, hf), Gc.And(Fe.At(v, 3, fw, ar), Gc.And(Ls.Words(Loads.words(m, a, ar), nn, v, 1, a),
+    Gc.And(S.Space.at(nn, v, s), Gc.And(Gc.And(Highs.zero(v), Ls.Has(nn, Nt.Wd.adr{Space.old(s)}, v, 0, 28n)), Gc.And(Ground.frame(0n, nn, tp, v), Gc.And(S.Arrays.at(0n, nn, v, m, s), Lw.Words(m, nn, ms, v, 1, 0n)))))))))))
+
+# which instruction is next: xs are the ones to come, and i words are there. Each takes one turn. Either the 2 + k instructions for 1 + k more words, or all of these but the first one: then the local 2 has the word h
+def Loads.place(+j: Nat, +k: Nat, +i: Nat, +ar: U32, +xs: List<&2, Cd.Instr>, +nn: Lr.Nums, +m: List<&2, Nt.Wd>, +tp: Nat, +a: Nat, +v: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And({j == 2n+k : Nat}, {xs == Loads.code(k, i, ar) : List<&2, Cd.Instr>}),
+    Gc.And({j == 1n+k : Nat}, Hp.Ex(Nat, h => Gc.And({Con{Loads.moves(h), xs} == Loads.code(k, i, ar) : List<&2, Cd.Instr>}, Ls.Has(nn, Nt.Mem.get(m, Nat.add(h, a)), v, 0, 2n+Loads.frame(tp))))))
+
+# the machine x is in this function, j turns before the call c
+def Loads.at(+j: Nat, +nn: Lr.Nums, +ms: Lw.Marks(), +tp: Nat, +two: Nat, +c: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space) -> Data:
+  match cs:
+    case S.Cells{+m, +shown, _, _}:
+      Hp.Ex(Nat, a => Hp.Ex(U32, fw => Hp.Ex(U32, hf => Hp.Ex(U32, ar => Hp.Ex(Nat, k => Hp.Ex(Nat, i => Hp.Ex(U32, pc => Hp.Ex(List<&2, Cd.Instr>, xs => Hp.Ex(U32, kc =>
+        Gc.And(Gc.And({x == S.Cpu{pc, U32.from_nat(Loads.frame(tp)), U32.from_nat(Loads.next(tp)), 1, 4294967295} : S.Cpu}, Gc.And({w == Call.word(c, Loads.words(m, a, ar)) : Nt.Wd}, Lr.Place.at(nn, Ss.Call.fn(c), fw))),
+          Gc.And(Gc.And({two == Nat.double(tp) : Nat}, Gc.And(Gc.Le(3n, tp), Gc.And(Gc.Le(U32.to_nat(ar), tp), Gc.And(Gc.Le(U32.to_nat(ar), 41n), Gc.And({Nat.add(k, 1n+i) == U32.to_nat(ar) : Nat}, {Nu.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}))))),
+            Gc.And(Gc.And(S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), Loads.words(m, a, ar)), Gc.And(S.Space.is_tight(s), Ah.Flats(m, Pages.most()))),
+              Gc.And(Loads.keep(nn, ms, m, s, tp, a, fw, hf, ar, v), Gc.And(Ls.Words(Hp.Mem.words(i, m, a), nn, v, 0, Loads.next(tp)), Gc.And(Bl.Block(xs, nn, v, pc, kc), Loads.place(j, k, i, ar, xs, nn, m, tp, a, v))))))))))))))))
+
+# j turns before the call c, or at it
+def Loads.way(j: Nat, +nn: Lr.Nums, +ms: Lw.Marks(), +tp: Nat, +two: Nat, +c: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space) -> Data:
+  match j:
+    case 0n:
+      Call.at(nn, ms, tp, 0n, c, w, x, v, cs, s)
+    case 1n+(+i):
+      Loads.at(1n+i, nn, ms, tp, two, c, w, x, v, cs, s)
+
+# u is what the lane left, and v is now. In the dispatch in which the first lane goes back, the other lanes go on and write cells of their own. The memory m of the way back ends with the checkpoint (lanes_home_memory.bend), and these turns read
+# no word of the memory behind it: so only the words of m are the same, with the arrays, the code, and control from the registers on
+def Loads.same(+m: List<&2, Nt.Wd>, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Data:
+  Gc.And(S.Words.both(Nat.double(List.length(&2, Nt.Wd, m)), u, 1, 0n, v, 1, 0n), Gc.And(Sc.Buffer.same(u, v, 2), Gc.And(Sc.Buffer.same(u, v, 3), S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), u, 0, 16n, v, 0, 16n))))
+
+# the lane l has the task, and is on this way
 def Lane.comes.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   match g:
     case Prog{_, +n, +y, +top, +two, +ms}:
-      Gc.And(Gc.And({l == 0n : Nat}, Gc.And({own == None{} : Maybe<&2, S.Own>}, {es == Nil{} : List<&2, S.Entry>})), Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Asked(i, l, Far.to{j},
-        Gc.And(Gc.And(S.Cpu.saved(x, v), Gc.And(S.View.same(0n, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool})))))), Gc.And(Gc.And(Scan.none(u, two), Steps(j, two, x, u, z, w)),
-          Gc.And(Gc.And(Call.at(n, ms, top, 0n, c, k, z, w, cs, s), Room.keeps(S.Cells.mem(cs), s, 24n)), Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s))))))))))))
+      Gc.And(Gc.And({l == 0n : Nat}, Gc.And({own == None{} : Maybe<&2, S.Own>}, {es == Nil{} : List<&2, S.Entry>})), Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Asked(i, l, Far.to{j},
+        Gc.And(Gc.And(S.Cpu.saved(x, v), Gc.And(Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool})))))), Gc.And(Gc.And(Scan.none(u, two), Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
+          Gc.And(Room.keeps(S.Cells.mem(cs), s, 24n), Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s))))))))))
 
 def Lane.comes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   Lane.comes.far(None{}, g, l, own, c, es, cs, s, v)

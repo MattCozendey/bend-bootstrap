@@ -200,7 +200,7 @@ def goes.words(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.
 
 def comes.words(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.comes(g, l, own, c, es, cs, p, v)) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Offers.at(es, v, N.Prog.two(g), Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))):
   match g h:
-    case N.Prog{_, _, _, _, +two, _} Tuple{Tuple{_, Tuple{+e1, +e2}}, Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, a7}}}}}}}}}}:
+    case N.Prog{_, _, _, _, +two, _} Tuple{Tuple{_, Tuple{+e1, +e2}}, Tuple{+x, Tuple{+o, Tuple{+j, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, a7}}}}}}}}:
       %Equal.sym(Maybe<&2, S.Own>, own, None{}, e1) : Gc.And(N.Entries.count(v, two, S.Own.count(_), es), S.Offers.at(es, v, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(_))))))
       %Equal.sym(Le.Es(), es, Nil{}, e2) : Gc.And(N.Entries.count(v, two, 0n, _), S.Offers.at(_, v, two, Gr.U(64n)))
       words.of(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, p, a7)

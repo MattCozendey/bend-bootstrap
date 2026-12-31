@@ -23,8 +23,8 @@ def comes(i: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss
   match i g l h:
     case None{} N.Prog{_, _, _, _, _, _} _ h:
       h
-    case Some{_} N.Prog{_, _, _, _, _, _} 0n Tuple{a, Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+j, Tuple{+k, Tuple{_, b}}}}}}}}:
-      (a, (x, (z, (u, (w, (j, (k, b)))))))
+    case Some{_} N.Prog{_, _, _, _, _, _} 0n Tuple{a, Tuple{+x, Tuple{+u, Tuple{+j, Tuple{+k, Tuple{_, b}}}}}}:
+      (a, (x, (u, (j, (k, b)))))
     case Some{_} N.Prog{_, _, _, _, _, _} 1n+_ h:
       h
 
