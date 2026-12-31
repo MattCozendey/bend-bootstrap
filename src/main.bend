@@ -117,6 +117,7 @@ import ./Targets/shared/roles/proofs/role_round.bend as RolesRound
 import ./Targets/shared/roles/proofs/hook_source.bend as RolesHookSource
 import ./Targets/shared/roles/proofs/helper_answer.bend as RolesHelperAnswer
 import ./Targets/shared/roles/proofs/answer_law.bend as RolesAnswerLaw
+import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
 import ./Targets/shared/roles/proofs/frames_over.bend as RolesFramesOver
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
