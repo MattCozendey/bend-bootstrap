@@ -1,6 +1,6 @@
 // leak.ts KIND SECONDS SEED [PAGES]: random runs of leak.bend on a host that says LEAK when the first lane counts more pages of arrays than their memory has (host_ready.patch, .cache/lanes/spvleak). With PAGES: the
 // most pages, stepped by hand; a run that ends without memory where one lane has enough is BAD. From .cache/lanes
-import { writeFileSync } from "node:fs"; const [kind, secs, seed, pages] = process.argv.slice(2); let x = Number(seed); const end = Date.now() + 1000 * Number(secs), I = `/tmp/leak.${seed}`; const env = { ...process.env, CHECK: "1" };
+import { writeFileSync } from "node:fs"; const [kind, secs, seed, pages] = process.argv.slice(2); let x = Number(seed!.replace(/\D/g, "")); const end = Date.now() + 1000 * Number(secs), I = `/tmp/leak.${seed}`; const env = { ...process.env, CHECK: "1" };
 const rnd = (n: number) => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x % n; }; let runs = 0, leak = 0, bad = 0, most = 0, right = 0, oom = 0;
 while (Date.now() < end) { const v = [3 + rnd(5), [50, 300, 1000, 3000, 9000][rnd(5)]!, rnd(1e6), rnd(4)]; writeFileSync(I, new Uint8Array(new Uint32Array(v).buffer)); const lim = pages ? ["--max-pages", `${Number(pages) + rnd(60)}`] : [];
   const one = (a: string[]) => Bun.spawnSync(["./spvhost", "--groups", "1", "--turns", "5000", ...a, "leak.one.spirv", I], { stdout: "pipe", stderr: "ignore" }), w = one([]);
