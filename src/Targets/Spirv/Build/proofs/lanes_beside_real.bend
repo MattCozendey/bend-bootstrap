@@ -188,12 +188,12 @@ def walks(+t: Bool, +j: U32, +r: U32) -> J.Walks(Vars(t, r), Buffers.of(t, j), S
 # LEMMA: all premises of Beside.none.law hold when the record says 3
 def none() -> J.Beside.Gone(None{}, Offers(), Nil{}, Vars(False{}, 0), Buffers.of(False{}, 3), Jr.Names(), Marks(), 8n, Cells.of(False{}, 3), Space(), 0):
   Bn.none.law()(0n)(None{})(Offers())(Nil{})(8n)(Offer())(Nil{})(Vars(False{}, 0))(Buffers.of(False{}, 3))(Jr.Names())(Marks())(8n)(Cells.of(False{}, 3))(Space())(8208)(KH())(8208)(KH())(0)(0)({==})({==})(({==}, {==}))(stands.of(False{}, 3))(
-    offered(3, 0))(({==}, (24n, ({==}, {==}))))({==})({==})({==})({==})(Inl{{==}})(kept(3))(walks(False{}, 3, 0))({==})({==})({==})
+    offered(3, 0))(({==}, (24n, ({==}, ({==}, {==})))))({==})({==})({==})({==})(Inl{{==}})(kept(3))(walks(False{}, 3, 0))({==})({==})({==})
 
 # LEMMA: all premises of Beside.alone.law hold when it says nothing yet
 def alone() -> J.Beside.Taken([J.Beside.Self(8n, Offer(), Beside(), Nil{})], 0n, Vars(False{}, 0), Buffers.of(False{}, 0), Jr.Names(), Marks(), 8n, Cells.of(False{}, 0), Space()):
   Ba.alone.law()(0n)(Offers())(Nil{})(8n)(Offer())(Beside())(Nil{})(Vars(False{}, 0))(Buffers.of(False{}, 0))(Jr.Names())(Marks())(8n)(Cells.of(False{}, 0))(Space())(8208)(KH())(8208)(KH())(0)(0)(0)({==})({==})(({==}, {==}))(({==}, {==}))(stands.of(False{}, 0))(
-    offered(0, 0))(({==}, (24n, ({==}, {==}))))({==})({==})({==})({==})({==})({==})({==})(kept(0))(walks(False{}, 0, 0))(frame.of(False{}, 0))({==})({==})({==})({==})({==})(
+    offered(0, 0))(({==}, (24n, ({==}, ({==}, {==})))))({==})({==})({==})({==})({==})({==})({==})(kept(0))(walks(False{}, 0, 0))(frame.of(False{}, 0))({==})({==})({==})({==})({==})(
       (0, (0, (0, (0, (8224, (2104832, (2104832, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))))))))))))
 
 # LEMMA: all premises of Beside.gets.law hold when it says 2, and also when only the ready bit of the lane says so
@@ -202,7 +202,7 @@ def Gets(+j: U32, +r: U32) -> Type:
 
 def gets.of(+j: U32, +r: U32, here: J.Beside.Here(j, r, 0n), +says: S.Note.is(Buffers.of(False{}, j), 8n, 2, j), +bit: S.Vars.has(Vars(False{}, r), G.Ready(), r)) -> Gets(j, r):
   Bg.gets.law()(0n)(None{})(Offers())(Nil{})(8n)(Offer())(Beside())(Nil{})(Vars(False{}, r))(Buffers.of(False{}, j))(Jr.Names())(Marks())(8n)(Cells.of(False{}, j))(Space())(8208)(KH())(8208)(KH())(0)(j)(r)(32n)(7)(0)(Lo(Head.under()))({==})({==})(({==}, {==}))(({==}, {==}))(
-    stands.of(False{}, j))(offered(j, r))(({==}, (24n, ({==}, {==}))))({==})({==})({==})(Inl{{==}})({==})((({==}, {==}), ((4096, ({==}, {==})), ((4096, ({==}, {==})), ((4096, ({==}, {==})), (4096, ({==}, {==})))))))(kept(j))(walks(False{}, j, r))(frame.of(False{}, j))(says)(bit)(here)({==})({==})({==})
+    stands.of(False{}, j))(offered(j, r))(({==}, (24n, ({==}, ({==}, {==})))))({==})({==})({==})(Inl{{==}})({==})((({==}, {==}), ((4096, ({==}, {==})), ((4096, ({==}, {==})), ((4096, ({==}, {==})), (4096, ({==}, {==})))))))(kept(j))(walks(False{}, j, r))(frame.of(False{}, j))(says)(bit)(here)({==})({==})({==})
 
 def gets.word() -> Gets(2, 0):
   gets.of(2, 0, {==}, {==}, {==})

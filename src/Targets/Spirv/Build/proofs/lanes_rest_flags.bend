@@ -48,7 +48,7 @@ def one(+ids: Re.Nats(), +a: U32, +b: U32, +id: Nat, +i: U32, +k: Nat, +j: U32, 
       Inl{Inr{(%Equal.sym(U32, i, b, e) : No(U32.is_eq(_, j)); Q.eq.sym(j, b, False{}, n))}}
 
 def Calm(+x: U32) -> Data:
-  No(U32.is_eq(x, 2))
+  Gc.Alt({x == 0 : U32}, {x == 3 : U32})
 
 def Zero(+x: U32) -> Data:
   {x == 0 : U32}

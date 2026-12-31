@@ -185,7 +185,7 @@ def way.num(+m: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +vs: List<&2, U32>, +v: M
   +fd = Td2.found(m, b, 1n, z)
   (Nt.Wd.num{1n}, (Nt.Wd.num{z}, ((%Equal.sym(St.Stores(), At.Cs(vs, b, 1n), Td2.Cs(b, 1n, z), At.cs(vs, b, 1n)) : Lw.Words(m1, n, ms, St.After(_, v), 1, 0n);
       Td2.words(m, b, 1n, z, c0, x0, n, ms, v, q, fq, pg, At.long(b, q, le), {==}, Td2.small(z, hz), e0, f0, x)),
-    k => h => (Wa.fst({Nt.Mem.get(m1, b) == Nt.Wd.num{1n} : Nt.Wd}, {Nt.Mem.get(m1, Td2.Late(b)) == Nt.Wd.num{z} : Nt.Wd}, fd), (z, (Wa.snd({Nt.Mem.get(m1, b) == Nt.Wd.num{1n} : Nt.Wd}, {Nt.Mem.get(m1, Td2.Late(b)) == Nt.Wd.num{z} : Nt.Wd}, fd), hz))))))
+    k => h => (Wa.fst({Nt.Mem.get(m1, b) == Nt.Wd.num{1n} : Nt.Wd}, {Nt.Mem.get(m1, Td2.Late(b)) == Nt.Wd.num{z} : Nt.Wd}, fd), (z, (Wa.snd({Nt.Mem.get(m1, b) == Nt.Wd.num{1n} : Nt.Wd}, {Nt.Mem.get(m1, Td2.Late(b)) == Nt.Wd.num{z} : Nt.Wd}, fd), (hz, {==})))))))
 
 def way.of(+m: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +vs: List<&2, U32>, +v: Mm.Buffers, +b: Nat, +q: Nat, +le: Nl.Long(b, q), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), x: Lw.Words(m, n, ms, v, 1, 0n), a1: Split(Nt.Mem.get(m, b)), a2: Split(Nt.Mem.get(m, Td2.Late(b)))) -> Way(m, n, ms, vs, v, b):
   match a1 a2:
