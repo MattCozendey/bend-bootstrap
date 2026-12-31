@@ -56,7 +56,7 @@ def Count(+g: Nat, +xs: List<&2, U32>) -> Data:
 def Goal({bv}{PP}) -> Data:
   Hp.Ex(Lo.End, e => Hp.Ex(Nat, kk => Hp.Ex(Mm.Buffers, ds => Hp.Ex(Nat, g => Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, cs => Hp.Ex(List<&2, U32>, ws2 => Hp.Ex(Mm.Buffers, es => Gc.And({{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == Some{{Me.St{{ws2, es}}}} : Maybe<&2, Me.St>}},
     Gc.And(Gc.And(Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh)))),
-      Gc.And(Gc.And(Count(g, xs), Gc.And({{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}, Lw.Wrote(Lw.Last.places(), two, a, cs, es))), Gc.And(L.Has.all({VG}, ws),
+      Gc.And(Gc.And(Gc.And(Count(g, xs), L.Room(ws)), Gc.And({{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}, Lw.Wrote(Lw.Last.places(), two, a, cs, es))), Gc.And(L.Has.all({VG}, ws),
         Gc.Alt(Gc.And({{Ow.End.runs(e) == False{{}} : Bool}}, La.Quits(ws, cs, ws2, es)), Gc.And({{Ow.End.runs(e) == True{{}} : Bool}}, La.Tops(ws, cs, ws2, es, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Ow.End.runs(e), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b)))))))))))))))
 
 def Law() -> Type:
@@ -192,7 +192,7 @@ def starting(+two: Nat, +a: Nat, +b: Bool, +f: Nat, +k: Nat, +lt: U32, +fx: U32,
       Lw.start.of(two, Lw.Space.end(two, a), 0, ws, bs, ws1, ds, m, rel(two, ws, l), s, ak, run)
 
 '''
-out+=f'''def end.of({bv}{PP}, {mid}{wk}+cb: S.Control.is(cs, G.Reg.base(), Lw.Space.end(two, a)), +n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh))), {wh}, h: La.Ended({EA})) -> Goal({ba}{PA}):
+out+=f'''def end.of({bv}{PP}, {mid}{wk}+cb: S.Control.is(cs, G.Reg.base(), Lw.Space.end(two, a)), +n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh))), {wh.replace('+cg: Count(g, xs)','+cg: Gc.And(Count(g, xs), L.Room(ws))')}, h: La.Ended({EA})) -> Goal({ba}{PA}):
   match h:
     case (+ws2, (+es, (+run, alt))):
       (e, (kk, (ds, (g, (ws, (cs, (ws2, (es, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs), T.Code(De.Last(), 0, ws, cs), Some{{Me.St{{ws2, es}}}}, rr, run), ((n, cs1), ((cg, (mk, lasting(two, a, f, g, k, Lo.End.mode(e, m), Ow.End.runs(e), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b, ws, cs, ws2, es, cb, run, hv))), (hv, alt))))))))))))
@@ -201,7 +201,7 @@ def end.last({bv}{PP}, {mid}{wk}{hyp}, {wh}, +le: Li.Le(Nat.add(f, g), 31n), +rm
   match l:
     case (+ph, +al2):
       +pt = {{(sm, (n, (le, mk))) : La.Path(two, bs, ds, cs, e, kk, g, f)}}
-      end.of({ba}{PA}, {mida}{wka}base.of(k, o0, o1, wt, ph, two, a, cs, al2), n, cs1, cg, mk, hv, rr, La.ended(Ow.End.runs(e), ws, cs, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b, ph, sa,
+      end.of({ba}{PA}, {mida}{wka}base.of(k, o0, o1, wt, ph, two, a, cs, al2), n, cs1, (cg, rm), mk, hv, rr, La.ended(Ow.End.runs(e), ws, cs, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b, ph, sa,
         Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, G.Reg.start()), Me.Read(bs, 0, G.Reg.start()), Some{{sa}}, La.control(two, bs, ds, cs, e, kk, g, f, G.Reg.start(), {{==}}, {{==}}, K.p2.snd(La.Control.free(e, two, G.Reg.base()), La.Control.free(e, two, G.Reg.start()), La.frees(e, two)), pt), hst), hs, hk,
         Equal.trans(Maybe<&2, U32>, Me.Read(cs, 2, 0), Me.Read(bs, 2, 0), Some{{x}}, La.memory(two, bs, ds, cs, e, kk, g, f, 2, 0, {{==}}, pt), hx), sm, rm, gi, u, uw, al2, hv))
 
