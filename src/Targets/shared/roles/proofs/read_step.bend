@@ -45,7 +45,7 @@ def RowAt(bs: Bytes(), +all: Bytes(), +i: Nat) -> Data:
 
 # where the reader is: bs are the bytes that are left, of j words
 def Where(+c: St.Ctx, +i: Nat, +bs: Bytes(), +j: Nat) -> Data:
-  Gc.And(RowAt(bs, St.C.all(c), i), Gc.And({Nat.add(By.len(bs), i) == St.C.e(c) : Nat}, Gc.And(Gc.Le(St.C.e(c), By.len(St.C.all(c))), Gc.And({By.len(bs) == Nat.mul(8n, j) : Nat}, Gc.And(Gc.Le(2n, St.C.a(c)), I.Cond(St.C.u(c), {S.Cells.are_known(Cs(bs)) == True{} : Bool}))))))
+  Gc.And(RowAt(bs, St.C.all(c), i), Gc.And({Nat.add(By.len(bs), i) == St.C.e(c) : Nat}, Gc.And(Gc.Le(St.C.e(c), By.len(St.C.all(c))), Gc.And({By.len(bs) == Nat.mul(8n, j) : Nat}, Gc.And(Rc.Low(c), I.Cond(St.C.u(c), {S.Cells.are_known(Cs(bs)) == True{} : Bool}))))))
 
 def Got(+st: B.Stack(), +cs: B.Cells()) -> Gd.Got():
   Some{B.Got{st, cs}}

@@ -64,15 +64,23 @@ def low(+c: St.Ctx, +k: Nat, h: Gc.Le(k, St.C.end(c))) -> {Nt.Nat.fits(k) == Tru
 # Where the word is
 # -----------------
 
+# the address of the row is above the first two, or all of the row is below the word for the children
+def Low(+c: St.Ctx) -> Data:
+  Gc.Alt(Gc.Le(2n, St.C.a(c)), Gc.And(Gc.Le(Nat.add(St.C.rows(c), St.C.a(c)), Bl.Kids.at()), Gc.Le(31n, St.C.end(c))))
+
 # the row is in the memory, the word is at the place i of it, and the next value goes to sp
 def Eights(+all: List<&2, Word(8n)>, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n)) -> Data:
   Gc.And({By.at(all, 0n+i) == Some{b0} : Maybe<&2, Word(8n)>}, Gc.And({By.at(all, 1n+i) == Some{b1} : Maybe<&2, Word(8n)>}, Gc.And({By.at(all, 2n+i) == Some{b2} : Maybe<&2, Word(8n)>}, Gc.And({By.at(all, 3n+i) == Some{b3} : Maybe<&2, Word(8n)>}, Gc.And({By.at(all, 4n+i) == Some{b4} : Maybe<&2, Word(8n)>}, Gc.And({By.at(all, 5n+i) == Some{b5} : Maybe<&2, Word(8n)>}, Gc.And({By.at(all, 6n+i) == Some{b6} : Maybe<&2, Word(8n)>}, {By.at(all, 7n+i) == Some{b7} : Maybe<&2, Word(8n)>})))))))
 
 def Site(+c: St.Ctx, +i: Nat, +sp: Nat, +m: I.Mem(), +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n)) -> Data:
-  Gc.And(By.words(St.C.all(c), m, St.C.a(c)), Gc.And({Nat.is_eq(i, St.C.e(c)) == False{} : Bool}, Gc.And(Gc.Le(2n, St.C.a(c)), Gc.And(Gc.Le(8n+i, By.len(St.C.all(c))), Gc.And(Eights(St.C.all(c), i, b0, b1, b2, b3, b4, b5, b6, b7), Gc.And(Gc.Le(2n, sp), Gc.Le(1n+sp, St.C.end(c))))))))
+  Gc.And(By.words(St.C.all(c), m, St.C.a(c)), Gc.And({Nat.is_eq(i, St.C.e(c)) == False{} : Bool}, Gc.And(Low(c), Gc.And(Gc.Le(8n+i, By.len(St.C.all(c))), Gc.And(Eights(St.C.all(c), i, b0, b1, b2, b3, b4, b5, b6, b7), Gc.And(Gc.Le(2n, sp), Gc.Le(1n+sp, St.C.end(c))))))))
 
-def fit(+c: St.Ctx, +k: Nat, +two: Gc.Le(2n, St.C.a(c)), +le: Gc.Le(1n+k, By.len(St.C.all(c)))) -> {Nt.Nat.fits(1n+k) == True{} : Bool}:
-  W.place.fits(k, St.C.a(c), St.C.end(c), cap.is(c), two, K.le.trans(Nat.add(Nt.Byte.words(1n+k), St.C.a(c)), Nat.add(St.C.rows(c), St.C.a(c)), St.C.end(c), L.le.right(Nt.Byte.words(1n+k), St.C.rows(c), St.C.a(c), Gb.words.mono(1n+k, By.len(St.C.all(c)), le)), St.row.end(c)))
+def fit(+c: St.Ctx, +k: Nat, two: Low(c), +le: Gc.Le(1n+k, By.len(St.C.all(c)))) -> {Nt.Nat.fits(1n+k) == True{} : Bool}:
+  match two:
+    case Inl{+x}:
+      W.place.fits(k, St.C.a(c), St.C.end(c), cap.is(c), x, K.le.trans(Nat.add(Nt.Byte.words(1n+k), St.C.a(c)), Nat.add(St.C.rows(c), St.C.a(c)), St.C.end(c), L.le.right(Nt.Byte.words(1n+k), St.C.rows(c), St.C.a(c), Gb.words.mono(1n+k, By.len(St.C.all(c)), le)), St.row.end(c)))
+    case Inr{Tuple{+x, +y}}:
+      W.place.fits(k, 2n, St.C.end(c), cap.is(c), {==}, L.lin([Nt.Byte.words(1n+k), St.C.rows(c), St.C.a(c), St.C.end(c)], L.P{L.V{0n}, L.C{2n}}, L.V{3n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.C{29n}}, L.F{L.C{31n}, L.V{3n}}], (Gb.words.mono(1n+k, By.len(St.C.all(c)), le), (x, (y, Unit{}))), {==}))
 
 
 def right.of(x: U32, -e: Maybe<&2, Nt.Wd>, h: {e == Some{S.Wd.u32(x)} : Maybe<&2, Nt.Wd>}) -> {Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shrn{}}, e, Some{Nt.Wd.nat{8n}}) == Some{S.Wd.u32(U32.shrn(x, 8n))} : Maybe<&2, Nt.Wd>}:
