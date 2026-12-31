@@ -185,12 +185,21 @@ def Offer.same(sent: Pa.Offer, real: Pa.Offer) -> Data:
     case Pa.Offer{+f, vs, +hs} Pa.Offer{+g, us, +ks}:
       Gc.And({f == g : Nt.Fn}, Gc.And({hs == ks : Nc.Holes()}, Levels.same(vs, us)))
 
+# u is the call that the place x needs after k steps, or x is a frame that gets stuck before it needs one, with its values that go over
+# (Offer.is_needed and Offer.is_stuck of role.bend, with u itself)
+def Place.has(+bs: List<&2, Fl.Block>, x: Pa.Place, +k: Nat, +u: Pa.Offer) -> Data:
+  match x u:
+    case Pa.Place{Fl.Frame{+f, +vs}, +gs} Pa.Offer{+g, +us, +hs}:
+      Gc.Alt({Pa.Place.offer(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}) == Some{Pa.Offer{g, us, hs}} : Maybe<&2, Pa.Offer>},
+        Gc.And(Gc.And({f == g : Nt.Fn}, {Ro.Holes.are_in(gs, hs) == True{} : Bool}), Gc.And({us == Ro.Values.left(vs, hs, 1n) : Fl.Val},
+          {Ro.Step.sticks(k, bs, Fl.Step.ret(bs, Fl.Val.opq{}, [Fl.Frame{f, vs}]), hs) == True{} : Bool})))
+
 # the offer h waits for the frame f of the run r
 def Held.fine(+cs: List<&2, Cu.Cut>, r: Ro.Run, +f: Fl.Frame, h: Held) -> Data:
   match r f h:
     case Ro.Run{+q, _, +i, +rs} Fl.Frame{+u, +vs} Held{+g, +path, +k, +real, Th.Mine{+o, _}}:
       Gc.And(C.Cuts.has(cs, u, g, Fl.Val.length(vs)), Gc.And({Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{u, vs}, [0n]}} : Maybe<&2, Pa.Place>},
-        Gc.And({Pa.Place.offer(k, Fs.Prog.blocks(q), Pa.Place{Fl.Frame{u, vs}, [0n]}) == Some{real} : Maybe<&2, Pa.Offer>}, Offer.same(o, real))))
+        Gc.And(Place.has(Fs.Prog.blocks(q), Pa.Place{Fl.Frame{u, vs}, [0n]}, k, real), Offer.same(o, real))))
 
 def Rows.fine(+cs: List<&2, Cu.Cut>, +r: Ro.Run, rs: List<&2, Row>) -> Data:
   match rs:
@@ -637,13 +646,12 @@ def Work.all(uss: List<&2, Ro.Table(Pa.Offer)>, +r: Role, +t: Ro.Talk, +st: Nt.S
     case Con{+us, rest}:
       Gc.And(Gc.Alt(Works.wrong(r, us), Work.is_at(r, t, st, us)), Work.all(rest, r, t, st))
 
-# Offer.is_real of u, for which o stands, as Data and without Fs.Safe
+# Offer.is_real, as Data and without Fs.Safe: the run has the call u itself, and o stands for it
 def Offer.stands(r: Ro.Run, +o: Pa.Offer, +u: Pa.Offer) -> Data:
   match r:
     case Ro.Run{+q, _, +i, +rs}:
       +bs = Fs.Prog.blocks(q)
-      Hp.Ex(Pa.Path, path => Hp.Ex(Nat, k => Gc.And({Fs.Prog.is_ok(q) == True{} : Bool},
-        Gc.And({Maybe.bind(&2, Pa.Place, Pa.Offer, Pa.Path.fork(bs, path, i, rs), x => Pa.Place.offer(k, bs, x)) == Some{u} : Maybe<&2, Pa.Offer>}, Offer.same(o, u)))))
+      Hp.Ex(Pa.Path, path => Hp.Ex(Pa.Place, x => Hp.Ex(Nat, k => Gc.And({Pa.Path.fork(bs, path, i, rs) == Some{x} : Maybe<&2, Pa.Place>}, Gc.And(Place.has(bs, x, k, u), Offer.same(o, u))))))
 
 # each call stands for one that the program needs. The claims of the rows say it
 def Works.stand(+run: Ro.Run, work: Ro.Table(Pa.Offer)) -> Data:
