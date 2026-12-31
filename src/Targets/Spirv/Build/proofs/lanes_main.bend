@@ -9,7 +9,7 @@
 #   Open.law     W3, F2                before the first lane, each offer of the board has its lane
 #   Lane.law     W1 W3 W4 W5 W6, C, F  a lane that has its turn
 #   Alone.law    the same, W8          and each lane that is alone ends
-#   Right        lanesmajor            the program is not wrong, and no call beside of one of its offers is wrong on all frames (lanes_jump_tasks.bend). The state says of each offer that it is one of the program
+#   Right        live.right of lanes_live_proof   the program is right (lanes_live.bend). The state says of each task that it is of the program
 #   Rest.law     W2                    a lane that takes no part
 #   Close.law    proven, lanes_close   and after the last lane it is the state between two dispatches again
 
@@ -36,7 +36,7 @@ import ../../Machine/proofs/together_goal.bend as Tg
 import ../../Machine/proofs/together_order.bend as Or
 import ../../Machine/proofs/together_law.bend as Tl
 import ./lanes_state.bend as S
-import ./lanes_offer_real.bend as Of
+import ./lanes_live.bend as V
 import ./lanes_now.bend as N
 import ./lanes_jump_tasks.bend as J
 
@@ -115,11 +115,11 @@ def Turn.w(t: N.Turn) -> Nat:
 # The premises
 # ------------
 
-# What is true of a program that is right, from the start of the turn on: the program is never wrong, and a call beside of one of its offers is not one that is wrong on all frames
+# what is true of a program that is right, from the start of the turn on
 def Right(t: N.Turn) -> Type:
   match t:
     case N.Turn{+g, _, +s, _, _, _}:
-      J.Right(N.Prog.blocks(g), s)
+      V.Right(N.Prog.blocks(g), s)
 
 # the lane l has its turn after those before it
 def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
