@@ -166,7 +166,7 @@ def out.like(o: Cd.Out, +g: Nt.Fn, +k: Nat, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.L
   match o h:
     case Cd.Out{+c, +top, +xs} Tuple{+at, Tuple{hp, hc}}:
       (at, (hp, (%Equal.sym(Re.Marks(), Re.Marks.at(Re.Marks.at(ms, f), g), Re.Marks.at(ms, g), at.at(ms, f, g)) :
-        De.Code(De.Link.words(Re.Body.here(Re.Nums{ps, ls, _}, Ly.Body.ws(Cd.Out.body(Re.Out.here(Re.Nums{ps, ls, _}, Cd.Out{c, top, xs}), g, k))), Re.Nums{ps, ls, _}, Nil{}), m, at); hc)))
+        Ly.Codes(g, Re.Nums{ps, ls, _}, m, at, Re.Body.here(Re.Nums{ps, ls, _}, Ly.Body.ws(Cd.Out.body(Re.Out.here(Re.Nums{ps, ls, _}, Cd.Out{c, top, xs}), g, k)))); hc)))
 
 def fun.like(x: Nt.Fun, +f: Nt.Fn, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ly.BodyIn(Re.Nums{ps, ls, ms}, m, Ly.Fun.here(Re.Nums{ps, ls, ms}, x))) ->
   Ly.BodyIn(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, Ly.Fun.here(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, x)):
