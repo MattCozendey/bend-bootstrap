@@ -30,10 +30,18 @@ STATE 2026-12-31, THE PARTS OF LANE.LAW (M = src/Targets/Spirv/Machine/proofs, B
      The parts: M/learn_step, learn_walk, learn_pass (words); B/lanes_chain (a word that holds frames points to the first one, and so on to the bottom frame); B/lanes_stack (the same in the buffer: Ls.Stack); B/lanes_few (a stack has
      no more frames than the memory has words, so the count fits); B/lanes_learned (the memory with the entries); B/lanes_learn_cut (the turns ended first: 24 blank words); B/lanes_learn_top (Learn.end with Top).
      M/pass_slice.bend `lifted`: a late pass (Learn or Park) that is proven on the view of a lane is the pass on its slice.
+ back    THE WAY BACK IS DONE, from the words that the state gives to the lane at its call beside. B/lanes_back_whole.bend `whole` (3511 found, 0 refused): from the stage 11 (Backs), 1 + p passes on the slice of the first lane; behind them
+     both Home (B/lanes_place_slice.bend: what is in the slice and in the cells) and Waiting (B/lanes_waiting.bend: Join 1, the last entry with the phase 5, the frames that are watched, Room.now, Space.at, all words of a memory of now).
+     Parts: lanes_back_place (the clauses of N.Root.parks as words), lanes_back_last (the exact run up to Clean), lanes_back_clean, lanes_back_top (Top), lanes_looks (a memory that says only what the lane may see: the buffers of now have
+     ALL of its words; of use to every track), lanes_back_memory, lanes_back_waits, lanes_back_arrives, lanes_back_idle (the lane turns back from work of its own: the link 17 is 1 or 4).
+     Named premises, asked of lanescells for N.Root.parks: the list of the watched frames in the place (Listed); the high halves of the count and the limit are 0 (High in lanes_back_memory); the first four words of the memory.
+     The jump that comes next is Beside again: packet gives gets and alone from Waiting. No state is Saved between the way back and that jump, so Back.law ends behind the jump.
+ C7      lanes_clean_code.bend on the final code: to and full hold an address with both halves, also past 2^32.
+ arrays  handover/lanesheap/parked_arrays.txt: the fault that wip/stop dd27accc4 repairs.
 OPEN, in this order
  1. Turn.law(Deed.learns{}): a) and b) ARE DONE: B/lanes_learn_begins `begins`, B/lanes_learn_turn `turn` (the whole Group.turn that begins the walk), B/lanes_learns_slice `passes`, `all`, and B/lanes_learns_pass `learns` (3182 found, 0 refused): from the head of that turn to Tracks, all as passes of the slice. B/lanes_learn_before `inv` (1027) and lanes_learn_kind `kind` (1637): what Deed.of == learns says; B/lanes_learn_bottom (1320): the walk may begin at the bottom frame; B/lanes_learn_deed `learns` (3538): all of it from the kind. c of these lemmas is the call that the jump goes to, not the one the lane is in; c) THE JUMP COMES AGAIN, in the next pass. It always
     does, also with no turn left: Group.turn does a turn and then sets Run to 0. So the law ends behind this jump, at the start of the next call d. There the state can say it: N.Lane.goes says what the lane noted since its call, and the frames
     that Learn found were there before the call. In the middle, between walk and jump, no Saved holds. For c the lemma about a jump has to begin at J.Tracks in the memory as it is now, and not at Works.
- 2. Park as one law with Park.look: packet has Look.law (B/lanes_park.bend). Its Has.all of Back.law is the first premise of `home` (Returning). Then Back.law and Turn.law(Deed.parks{}) of B/lanes_lane.bend.
+ 2. Back.law: `whole`, then the jump from Waiting (packet), then what is Saved. Then Turn.law(Deed.parks{}) of B/lanes_lane.bend: the turn with Park, then `away` of B/lanes_place_slice.bend.
     e <= 8 at Park: Fc <= 8 always, and Ent = Fc in F (Join is not 0). Asked in 36 runs, never false.
  3. The whole book (the supervisor judges the joined tree).
