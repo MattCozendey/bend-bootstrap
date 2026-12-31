@@ -69,7 +69,7 @@ def ask.to(-B: Data, -l: L.Link, -m: L.Link, -k: U32, -q: L.Call -> Maybe<&2, B>
   {==}
 
 def ask.edit.at(-B: Data, m: Maybe<&2, L.Call>, +l: L.Link, +c: U32, f: L.Call -> L.Call, +k: U32, -q: L.Call -> Maybe<&2, B>, h: {I.call(l, c) == m : Maybe<&2, L.Call>},
-  e: @-x: L.Call -> {q(f(x)) == q(x) : Maybe<&2, B>}) ->
+  e: @+x: L.Call -> {q(f(x)) == q(x) : Maybe<&2, B>}) ->
   {ask(B, L.Link.edit.if(Maybe.is_some(&2, L.Call, m), l, c, f(Maybe.default(&2, L.Call, m, L.Call.none()))), k, q) == ask(B, l, k, q) : Maybe<&2, B>}:
   match m:
     case Some{+x}:
