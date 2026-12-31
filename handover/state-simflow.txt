@@ -185,7 +185,7 @@ LANES, PIECE D (done, small book 3337 of 3337): src/Targets/Spirv/Build/proofs/l
   OPEN, track lanesmajor: Live of the blocks of p from K, and that a frame that waits is at such a call.
   Live is the text of lanes_live.bend (track lanesmajor) now, and its live.right gives Right. lanes_joined.bend: 3384 of 3384.
 
-LANES, RUNS.PAST (done, small book 1076 of 1076): src/Targets/Spirv/Build/proofs/lanes_past.bend
+LANES, RUNS.PAST (done, small book 1405 of 1405): src/Targets/Spirv/Build/proofs/lanes_past.bend
   at       the watched words of N.Task.words, for a call that does not enter the frame of the own work
   stays    the last watched word is not the word of the frames of the call  ->  Runs.past(bs, own, c, es, [])
   forgets  the last watched frame is a noted one, and the lane forgets it   ->  Runs.past(bs, own, c, es, [])
@@ -196,6 +196,8 @@ LANES, RUNS.PAST (done, small book 1076 of 1076): src/Targets/Spirv/Build/proofs
   frees      a call that gives no value to a frame, and goes on: Runs.past(bs, own, c, es, []), or its step gives a value to its frames, and this is Jump.values
   back.stays KL is not Watch (Back.past of lanes_jumps.bend, proven): each entry stays. From J.Last, Lw.Words, the watched words, and Up
   back.pops  the lane forgets its last note or entry (Popped of lanes_jumps.bend): es = as ++ more, and Runs.past(bs, own, c, as, more)
+  jump       all in one, for link3: N.Task.words at the call c and Did (what the code did: no Back, another frame, or Popped) give one J.Jump k with J.Jump.task(k) the task, Which (runs with the
+             entries as, or values) and Asks(k). asks.all takes Asks to J.Jump.asks for any other tasks and values
   OPEN: the code of Back does Popped (Back.pops.law) and Back.enters.law, track simspirv. The place in the join of Lane.law, track link3.
   A stuck call: Fr.Far keeps it out. A helper at the first call of its work: that is Jump.enters.
   THE ORDER Up ON REAL RUNS: handover/trials/lanes (from wip/trials 81bda305, with one more clause in look.rs). After each dispatch, for each lane that runs and is not in the runtime,
