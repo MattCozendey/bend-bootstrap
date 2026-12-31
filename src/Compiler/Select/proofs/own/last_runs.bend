@@ -98,7 +98,7 @@ def With.deep(+l: Ls.Lane(), +r: Gc.Regs, +pg: Nat, +us: Words()) -> Dp.Deep():
 # LEMMA starts: from the input of last_alloc.bend
 def starts(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +us: Words(), +fs: Funs(), +linked: Gc.Funs.in(W.Funs(y), fs), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +ws: Words(),
   +fl: Nt.Wd, +same: Bf.Since(With(l, r, Hp.Eng.pages(g), us), m, fl), input: Dp.Input.is(Ls.at(l, r, Hp.Eng.pages(g)), y, lq, max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old}), +free: Ss.T(Ts.Tree.is_free(z))) ->
-  Sigma<&1, &1, Nt.Wd, w => Sigma<&1, &1, Ss.Here, h => Sigma<&1, &1, TsN.Begun(With.deep(l, r, Hp.Eng.pages(g), us), y, lq, max, fl, z, i, h, w), b =>
+  Sigma<&1, &1, Nt.Wd, w => Sigma<&1, &1, Ss.Here, h => Sigma<&1, &1, TsN.Begun(With.deep(l, r, Hp.Eng.pages(g), us), y, lq, max, fl, Hp.Eng.oks(g), z, i, h, w), b =>
     Sigma<&1, &1, (@+p: Nat -> {Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), Ow.state(With(l, r, Hp.Eng.pages(g), us), m, r, g), fs) == Nt.Ins.run(p, Ts.Turn.code(), [w], SsQ.Here.state(With(l, r, Hp.Eng.pages(g), us), h), fs) : Nt.Res}), u =>
       (@+p: Nat -> Gc.Lt(p, 2n+List.length(&2, Word(8n), i)) -> {Ts.Turn.run(p, a, List.length(&2, Word(8n), i), Ow.state(With(l, r, Hp.Eng.pages(g), us), m, r, g), fs) == Nt.Res.more{} : Nt.Res})>>>>:
   TsN.begins(With.deep(l, r, Hp.Eng.pages(g), us), y, fine, fs, Bf.lane(y, fine, fs, linked), lq, max, m, r, g, new, old, z, i, a, ws, fl, same, input, free)

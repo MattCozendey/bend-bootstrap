@@ -83,9 +83,9 @@ def past.free(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +p: R.Places, r: Gc.Regs,
 # -------
 
 def side.ends(-y: Rt.Layout, +max: Nat, -q: R.Places, -us: Words(), -ks: Spots(), -w: Nat, -x: Nat, -m: Words(), -r: Gc.Regs, +g: Hp.Eng, -new: Spots(), -old: Spots(), -zs: Gc.Tree, side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs)) ->
-  Gc.And({Gc.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Gc.And(En.Engine(g), Gc.And(Gc.Le(Nat.mul(max, Nt.Page.words()), Lg.Most(g)), Unit))):
-  (_, (_, (_, ((+end, (+eng, _)), (_, (+em, _)))))) = side
-  (end, (eng, ((%em : Gc.Le(Nat.mul(_, Nt.Page.words()), Lg.Most(g)); K.le.refl(Lg.Most(g))), Unit{})))
+  Gc.And({Gc.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Gc.And(En.Engine(g), Gc.And(Gc.Le(Nat.mul(max, Nt.Page.words()), Lg.Most(g)), Gc.And(Unit, Gc.And(Gc.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Unit))))):
+  (_, (_, (_, ((+end, (+eng, +le)), (_, (+em, _)))))) = side
+  (end, (eng, ((%em : Gc.Le(Nat.mul(_, Nt.Page.words()), Lg.Most(g)); K.le.refl(Lg.Most(g))), (Unit{}, (le, Unit{})))))
 
 def live.of(-A: Data, -B: Data, -C: Data, a: Gc.And(A, C), b: B) -> Gc.And(Gc.And(A, B), C):
   (x, z) = a
