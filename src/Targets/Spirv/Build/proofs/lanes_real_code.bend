@@ -31,7 +31,7 @@ import ./lanes_fresh_code.bend as Fc
 import ./lanes_real.bend as R
 
 def Names() -> Lr.Nums:
-  Lr.Nums{Pl.Places.none(), Lb.Labels.none()}
+  Lr.Nums{Pl.Places.none(), Lb.Labels.none(), Nil{}}
 
 # where the words behind the machine start: 128 + 32 * 8
 def Rel() -> U32:
