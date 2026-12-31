@@ -178,7 +178,7 @@ def knowns(k: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffer
 def Paged(+e: U32, +ks: S.Cells, +p: U32, +k: U32, +c: U32, +l: Nat, +w: U32) -> Data:
   Gc.Alt(Gc.And(N.Board.epoch(w, U32.sub(e, 1)), S.Yes(U32.is_lt(0, e))),
     Gc.And(Gc.Alt(Gc.Le(1n+l, U32.to_nat(k)), {U32.and(w, 1) == 0 : U32}), Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+l) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+l) == Some{s} : Maybe<&2, S.Space>},
-      Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(U32.and(U32.shrn(w, 5n), 2047)), N.Page.words()), N.Spot.start(N.Piece.spot(l, p, c)))))))))
+      Gc.And(Gc.Le(U32.to_nat(U32.and(U32.shrn(w, 5n), 2047)), N.Piece.pages(c)), Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(U32.and(U32.shrn(w, 5n), 2047)), N.Page.words()), N.Spot.start(N.Piece.spot(l, p, c))))))))))
 
 def paged(+cs: Mm.Buffers, +two: Nat, +i: Nat, +q: U32, +w: U32, -X: U32 -> Data, h: Hp.Ex(Mm.Buffers, u => Gc.And(S.View.of(cs, i, two, u), Gc.And(S.Link.is(u, two, q, w), X(w))))) -> Hp.Ex(U32, w => Gc.And(N.Lane.link(cs, two, i, q, w), X(w))):
   match h:
@@ -212,8 +212,8 @@ def root.idle(+g: N.Prog, +ts: A.Tasks(), +ks: S.Cells, +b: Bool, +r: Bool, +v: 
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{Tuple{a, Tuple{+x, Tuple{a1, a2}}}}:
-      Inr{(Q.link(b, r, N.Prog.two(g), v, u, 17n, 0, m, {==}, {==}, a), (x, (a1, L.idle(N.Prog.nums(g), b, r, N.Prog.two(g), v, u, x, m, a2))))}
+    case Inr{Tuple{a, Tuple{+no, Tuple{+x, Tuple{a1, a2}}}}}:
+      Inr{(Q.link(b, r, N.Prog.two(g), v, u, 17n, 0, m, {==}, {==}, a), (A.none(b, r, N.Prog.two(g), v, u, m, no), (x, (a1, L.idle(N.Prog.nums(g), b, r, N.Prog.two(g), v, u, x, m, a2)))))}
 
 def check.regs(+y: Rt.Layout, +b: Bool, +r: Bool, +two: Nat, h: Ss.Here, +v: Mm.Buffers, +u: Mm.Buffers, +k: List<&2, Nt.Wd>, +e: Nat, +m: Q.Sim(b, r, two, v, u), x: N.Check.regs(y, two, h, v, k, e)) -> N.Check.regs(y, two, h, u, k, e):
   match h x:
@@ -241,19 +241,43 @@ def rests(ss: List<&2, S.Lane>, +y: Rt.Layout, +b: Bool, +r: Bool, +two: Nat, +v
     case Con{S.Lane{_, _}, _} Inr{Tuple{+x, Tuple{a, c}}}:
       Inr{(x, (Q.link(b, r, two, v, u, 100n, x, m, {==}, {==}, a), c))}
 
+def room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +e: Nat, +m: Q.Sim(b, r, two, v, u), h: N.Root.room(ck, ss, y, two, v, e)) -> N.Root.room(ck, ss, y, two, u, e):
+  match ck ss h:
+    case Some{_} Con{S.Lane{_, S.Space{_, _, _, _, _, _}}, _} Tuple{+x, Tuple{a, c}}:
+      (x, (Q.link(b, r, two, v, u, 100n, x, m, {==}, {==}, a), c))
+    case Some{_} Nil{} _:
+      Unit{}
+    case None{} _ _:
+      Unit{}
+
+# a program that made no offer yet, and one that asked for the memory of the pieces
+def new(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +z: U32, +m: Q.Sim(b, r, two, v, u), h: N.New.now(v, two, z)) -> N.New.now(u, two, z):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{Tuple{a, Tuple{Tuple{c, d}, Tuple{e, f}}}}:
+      Inr{(Q.link(b, r, two, v, u, 124n, 0, m, {==}, {==}, a), ((Q.link(b, r, two, v, u, 20n, 0, m, {==}, {==}, c), Q.link(b, r, two, v, u, 21n, 0, m, {==}, {==}, d)), (Q.link(b, r, two, v, u, 44n, 0, m, {==}, {==}, e), Q.link(b, r, two, v, u, 45n, 0, m, {==}, {==}, f))))}
+
+def asked(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +z: U32, +m: Q.Sim(b, r, two, v, u), h: N.Asked.now(v, two, z)) -> N.Asked.now(u, two, z):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{Tuple{+x, Tuple{+n, Tuple{+k, Tuple{Tuple{a, c}, d}}}}}:
+      Inr{(x, (n, (k, ((Q.link(b, r, two, v, u, 55n, x, m, {==}, {==}, a), Q.link(b, r, two, v, u, 57n, n, m, {==}, {==}, c)), d))))}
+
 def memory(+g: N.Prog, +q: Ss.Fix, +ks: S.Cells, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +z: U32, +ck: Maybe<&2, Ss.Call>, +m: Q.Sim(b, r, N.Prog.two(g), v, u), h: N.Memory.now(g, q, ks, v, z, ck)) -> N.Memory.now(g, q, ks, u, z, ck):
   match h:
-    case ((+e, (a1, (a2, (a3, (a4, a5))))), c):
-      ((e, (check.at(g, q, ks, b, r, v, u, ck, e, m, a1), (a2, (hole(b, r, N.Prog.two(g), v, u, e, z, ks, m, a3), (Q.link(b, r, N.Prog.two(g), v, u, 127n, 0, m, {==}, {==}, a4), rests(N.Cells.lanes(ks), N.Prog.layout(g), b, r, N.Prog.two(g), v, u, z, ck, e, m, a5)))))), c)
+    case ((+e, (a1, (a2, (a3, (a4, (a5, a6)))))), c):
+      ((e, (check.at(g, q, ks, b, r, v, u, ck, e, m, a1), (a2, (hole(b, r, N.Prog.two(g), v, u, e, z, ks, m, a3), (Q.link(b, r, N.Prog.two(g), v, u, 127n, 0, m, {==}, {==}, a4), (rests(N.Cells.lanes(ks), N.Prog.layout(g), b, r, N.Prog.two(g), v, u, z, ck, e, m, a5), room(ck, N.Cells.lanes(ks), N.Prog.layout(g), b, r, N.Prog.two(g), v, u, e, m, a6))))))), c)
 
 # A stop
 # ------
 
 def halts(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), h: N.Halts.at(g, q, c, ck, v)) -> N.Halts.at(g, q, c, ck, u):
   match h:
-    case Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, a4}, Tuple{a5, a6}}}}}}}}}:
+    case Tuple{Tuple{p0, +no}, Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, a4}, Tuple{a5, a6}}}}}}}}}}:
       +two = {N.Prog.two(g) : Nat}
-      (x, (z, (o, (w, (j, (a1, (a2, ((L.saved(z, b, r, two, v, u, m, a3), T.status(w, v, u, Q.status(b, r, two, v, u, m), a4)), (L.view.same(0n, b, r, two, w, v, u, m, a5), L.scan.same(b, r, two, w, v, u, m, a6))))))))))
+      ((Q.link(b, r, two, v, u, 119n, 0, m, {==}, {==}, p0), A.none(b, r, two, v, u, m, no)), (x, (z, (o, (w, (j, (a1, (a2, ((L.saved(z, b, r, two, v, u, m, a3), T.status(w, v, u, Q.status(b, r, two, v, u, m), a4)), (L.view.same(0n, b, r, two, w, v, u, m, a5), L.scan.same(b, r, two, w, v, u, m, a6)))))))))))
 
 def halts.seen(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Bool, +r: Bool, +v: Mm.Buffers, +cs: Mm.Buffers, h: N.Halts.at(g, q, c, ck, v), z: Q.Seen(b, r, 0n, N.Prog.two(g), v, cs)) -> Hp.Ex(Mm.Buffers, u => Gc.And(S.View.of(cs, 0n, N.Prog.two(g), u), N.Halts.at(g, q, c, ck, u))):
   match z:
