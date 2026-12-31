@@ -179,14 +179,17 @@ def Exp.refused() -> Nt.Exp:
   Rt.W(Nt.Wd.fun{Nt.Fn.rt{Sl.Rt.done()}})
 
 # start the call w, a function of Read.call; or say that a call which can not be read has no value.
-# The argument is the value that is not there
-def Ins.start(+w: Nt.Exp) -> Nt.Ins:
-  +k = Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}})
-  Ma.Low.put(Busy.at(), Rt.N(1n), Rt.If1(Nt.Test.fun{}, w, Nt.Ins.goto{Sl.Exp.code(w), [w, Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()}), k]}, Rt.Go(Sl.Rt.done(), [Exp.refused(), k])))
+# The argument is the value that is not there, and the hook waits for the value of the call. l: the
+# next local
+def Ins.start(+w: Nt.Exp, l: Nat) -> Nt.Ins:
+  Ma.Low.put(Busy.at(), Rt.N(1n), Rt.If1(Nt.Test.fun{}, w,
+    Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{2n, Cu.Hook.fn()}), Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}})],
+      Nt.Ins.goto{Sl.Exp.code(w), [w, Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()}), Rt.L(l)]}},
+    Nt.Ins.jump{Cu.Hook.fn(), [Exp.refused(), Rt.W(Nt.Wd.nil{})]}))
 
-# v, k: the call that runs is done, with the value v. It stands for Rt.done of the runtime
-def Fun.done(+b: Nat) -> Nt.Fun:
-  Sl.Fun.of(4n, Nt.Fn.rt{Sl.Rt.done()}, 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{4n, Nt.Fn.rt{Sl.Rt.done()}}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n)],
+# the hook v, k: the call that runs is done, with the value v
+def Fun.reply(+b: Nat) -> Nt.Fun:
+  Sl.Fun.of(4n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{4n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n)],
     Nt.Ins.set{Nt.Reg.next(), Rt.L(2n), Ma.Low.put(Busy.at(), Rt.N(0n), Ma.Low.put(Done.at(), Exp.inc(Ma.Low.get(Done.at())),
       Rt.Eq(Ma.Low.get(Done.at()), Rt.N(Done.most()), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]), Rt.Go(Code.next(b), []))))}})
 
@@ -276,7 +279,7 @@ def Fun.next(+b: Nat, +s: Ss.Slots) -> Nt.Fun:
   Sl.Fun.of(2n, Nt.Fn.rt{Code.next(b)}, 0n, Rt.Eq(Ma.Low.get(First.at()), Rt.N(0n), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]),
     Nt.Ins.let{Rt.Op1(Nt.Op.u32_of_num{}, Rt.Sub(Ma.Low.get(First.at()), Rt.N(1n))), Nt.Ins.let{Ss.Slot.ticket(Rt.L(0n)), Nt.Ins.let{Ss.Slot.state(s, i), Nt.Ins.let{Ss.Slot.value(s, i),
       Ma.Low.put(First.at(), after, Ss.Slot.free(Code.slots(b), i, Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []),
-        Ma.Low.put(Ticket.at(), Rt.L(0n), Ins.start(w)))))}}}}))
+        Ma.Low.put(Ticket.at(), Rt.L(0n), Ins.start(w, 5n)))))}}}}))
 
 # The commands of a row
 # ---------------------
@@ -398,7 +401,7 @@ def Alloc.first(+c: Nt.Ins, y: Rt.Layout) -> Nt.Ins:
 def Fun.role(f: Nt.Fun, +b: Nat, y: Rt.Layout) -> Nt.Fun:
   match f:
     case Nt.Fun{+g, n, +c}:
-      Bool.pick(Nt.Fun, Nt.Fn.is_eq(g, Nt.Fn.rt{Rt.Rt.run()}), Fun.run(b), Bool.pick(Nt.Fun, Nt.Fn.is_eq(g, Nt.Fn.rt{Sl.Rt.done()}), Fun.done(b), Nt.Fun{g, n, Bool.pick(Nt.Ins, Nt.Fn.is_eq(g, Nt.Fn.rt{Rt.Rt.alloc()}), Alloc.first(c, y), c)}))
+      Bool.pick(Nt.Fun, Nt.Fn.is_eq(g, Nt.Fn.rt{Rt.Rt.run()}), Fun.run(b), Nt.Fun{g, n, Bool.pick(Nt.Ins, Nt.Fn.is_eq(g, Nt.Fn.rt{Rt.Rt.alloc()}), Alloc.first(c, y), c)})
 
 def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout) -> List<&2, Nt.Fun>:
   match fs:
@@ -415,15 +418,15 @@ def Role.funs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, ps: List<&2, Part>) -> List
       List.append(&2, Nt.Fun, Cm.Commands.funs(Cm.Ways{Code.values(b), Code.codec(b), Code.block(b), Code.slots(b), s}), List.append(&2, Nt.Fun, Ss.Slots.funs(Code.slots(b), s),
         List.append(&2, Nt.Fun, Ms.Message.funs(Code.tell(b), Code.codec(b)), List.append(&2, Nt.Fun, Co.Collect.funs(Code.alloc(b), y), Bl.Block.funs(Code.block(b), ns, Read.call(b)))))))))
 
-# hs: the homes of the program, with the one of the cuts cs
+# hs: the homes of the role, which has the cuts cs
 def Worker.of(~memory: Rt.Layout, st: List<&2, Nt.Fun>, hs: List<&2, Nt.Part>, cs: List<&2, Cu.Cut>, +b: Nat, +ns: Nm.Names) -> Rup.Source:
   Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, Cuts.parts(cs, ns))), hs}
 
-def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, b: Nat, ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
+def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, +b: Nat, ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
   match few:
     case True{}:
       +cs = Cu.Parts.cuts(ps, 0n, Cu.End.call{})
-      Some{Worker.of(~memory, st, Cu.Parts.funs(~limits, List.append(&2, Fs.Part, ps, [Fs.Part{Cu.Home.cuts(), Cu.Cuts.blocks(cs)}])), cs, b, ns)}
+      Some{Worker.of(~memory, st, Cu.Homes.role(~limits, Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(cs), Fun.reply(b)), cs, b, ns)}
     case False{}:
       None{}
 

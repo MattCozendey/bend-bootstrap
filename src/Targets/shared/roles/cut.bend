@@ -16,20 +16,28 @@ import ../../../Compiler/shared.bend as Cfg
 # helper found.
 
 type End is Data:
-  # f gives the value of B
-  End.value{f: Nt.Fn}
+  # the hook gives the value of B
+  End.value{}
   End.call{}
+
+# The hook is a function that each role has in place of the block with this name. In Flow the block is
+# stuck: so a run is right up to it, and what comes after it is said of the role
+def Home.hook() -> Nt.Home:
+  Nt.Home.def{Nt.Side.value{}, Nil{}}
+
+def Hook.fn() -> Nt.Fn:
+  Nt.Home.fn(Home.hook(), 0n)
 
 def End.code(e: End, g: Nt.Fn, as: List<&2, Fl.Atom>, d: Fl.Code) -> Fl.Code:
   match e:
-    case End.value{f}:
-      Fl.Code.push{g, as, Fl.Code.app{False{}, Fl.Atom.imm{Fl.Val.fun{f, Fl.Val.nil{}}}, Fl.Atom.imm{Fl.Val.opq{}}}}
+    case End.value{}:
+      Fl.Code.push{g, as, Fl.Code.app{False{}, Fl.Atom.imm{Fl.Val.fun{Hook.fn(), Fl.Val.nil{}}}, Fl.Atom.imm{Fl.Val.opq{}}}}
     case End.call{}:
       d
 
 def End.way(e: End) -> Fl.Way:
   match e:
-    case End.value{_}:
+    case End.value{}:
       Fl.Way.frame{}
     case End.call{}:
       Fl.Way.fun{False{}}
@@ -101,8 +109,8 @@ type Cut is Data:
 # only a main says which values go over
 def End.mask(e: End, c: Fl.Code, +n: Nat) -> U32:
   match e:
-    case End.value{f}:
-      Mask.of(Nat.sub(n, 1n), c, n, End.value{f})
+    case End.value{}:
+      Mask.of(Nat.sub(n, 1n), c, n, End.value{})
     case End.call{}:
       0
 
@@ -129,12 +137,13 @@ def Block.cut(b: Fl.Block, g: Nt.Fn, +e: End) -> Maybe<&2, Cut>:
     case _:
       None{}
 
-# the home of these blocks. No def has this name
+# the home of these blocks
 def Home.cuts() -> Nt.Home:
   Nt.Home.def{Nt.Side.call{}, Nil{}}
 
-def Parts.are_apart(ps: List<&2, Fs.Part>) -> Bool:
-  Bool.not(Fs.Parts.has(ps, Home.cuts()))
+# no def has the name of the home of the cuts, or that of the hook. These two differ in their sides
+def Parts.are_apart(+ps: List<&2, Fs.Part>) -> Bool:
+  Bool.not(Fs.Parts.has(ps, Home.cuts())) && Bool.not(Fs.Parts.has(ps, Home.hook()))
 
 def Cuts.add(c: Maybe<&2, Cut>, +u: Nat, more: Nat -> List<&2, Cut>) -> List<&2, Cut>:
   match c:
@@ -176,3 +185,7 @@ def Parts.funs(~limits: Cfg.Limits, ps: List<&2, Fs.Part>) -> List<&2, Nt.Part>:
       Nil{}
     case Con{Fs.Part{h, bs}, rest}:
       Con{Nt.Part{h, Sl.Home.funs(~limits, bs)}, Parts.funs(~limits, rest)}
+
+# the homes of a role: those of the program, the one of the cuts, and the hook f
+def Homes.role(~limits: Cfg.Limits, hs: List<&2, Nt.Part>, bs: List<&2, Fl.Block>, f: Nt.Fun) -> List<&2, Nt.Part>:
+  List.append(&2, Nt.Part, hs, [Nt.Part{Home.cuts(), Sl.Home.funs(~limits, bs)}, Nt.Part{Home.hook(), [f]}])
