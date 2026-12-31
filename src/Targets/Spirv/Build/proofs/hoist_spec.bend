@@ -13,6 +13,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
 import ../group.bend as Gb
+import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ../../../../Shared/bittree.bend as Bt
 
 # Programs
@@ -215,20 +216,12 @@ def State.vals(s: Fl.State) -> Fl.Val:
     case Fl.State{_, e, _}:
       e
 
-# bs are the blocks of the home h
-def Parts.have(ps: List<&2, Fs.Part>, +h: Nt.Home, +bs: List<&2, Fl.Block>) -> Data:
-  match ps:
-    case Nil{}:
-      Empty
-    case Con{Fs.Part{+g, +cs}, rest}:
-      Either<&2, &2, Sigma<&2, &2, {g == h : Nt.Home}, _ => {cs == bs : List<&2, Fl.Block>}>, Parts.have(rest, h, bs)>
-
 # d is the code c of the start or of the runtime, whose frames stay; or c is in a block of a home, and d is c as hoisting writes it
 def Same.code(p: Fs.Prog, +c: Fl.Code, +d: Fl.Code) -> Data:
   match p:
     case Fs.Prog{_, +ps}:
-      Either<&2, &2, Sigma<&2, &2, {Code.is_framed(c, Nt.Home.rt{}, Nil{}) == True{} : Bool}, _ => {c == d : Fl.Code}>,
-        Sigma<&2, &2, Nt.Home, +h => Sigma<&2, &2, List<&2, Fl.Block>, +bs => Sigma<&2, &2, Parts.have(ps, h, bs), _ => Sigma<&2, &2, {Code.is_framed(c, h, bs) == True{} : Bool}, _ => {Gb.Code.hoist(c, Home.hoists(bs)) == d : Fl.Code}>>>>>
+      Either<&2, &2, Sigma<&2, &2, List<&2, Fl.Block>, +bs => Sigma<&2, &2, {Code.is_framed(c, Nt.Home.rt{}, bs) == True{} : Bool}, _ => {c == d : Fl.Code}>>,
+        Sigma<&2, &2, Nt.Home, +h => Sigma<&2, &2, List<&2, Fl.Block>, +bs => Sigma<&2, &2, J.Among(ps, h, bs), _ => Sigma<&2, &2, {Code.is_framed(c, h, bs) == True{} : Bool}, _ => {Gb.Code.hoist(c, Home.hoists(bs)) == d : Fl.Code}>>>>>
 
 def State.code(s: Fl.State) -> Fl.Code:
   match s:
