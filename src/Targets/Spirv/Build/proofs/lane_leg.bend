@@ -27,6 +27,8 @@ import ../../../../Compiler/Runtime/proofs/lane_reserve.bend as Rv
 import ../../../../Compiler/Runtime/proofs/lane_code.bend as Lc
 import ../../../../Compiler/Native/proofs/leg.bend as Leg
 import ../../../../Compiler/Select/proofs/leg_run.bend as Lr
+import ../../../../Compiler/Select/proofs/sim_run.bend as Sr
+import ../../../../Compiler/Select/proofs/rt_kit.bend as Rk
 
 def none.ends(+p: Nat, +ls: List<&2, Nt.Wd>, +j: Nat, +v: Nt.Wd, +d: Nt.Ins, t: Nt.State, +fs: List<&2, Nt.Fun>, +at: {Nt.Wds.get(ls, j) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}) ->
   {Leg.run(1n+p, Rt.If1(Nt.Test.none{}, Rt.L(j), Rt.Ret(v), d), ls, t, fs) == Leg.done(v, t) : Nt.Res}:
@@ -162,3 +164,31 @@ def ends.all(+p: Nat, +k: Nat, +n: Nat, +ws: Lc.Words(), +len: {Nv.Wds.length(ws
       ends.store(p, k, n, ls, m, r, g, us, fs, w, j, end, pg, K.le.trans(1n+w, base, end, L.le.right(1n, Rl.Watch.back(), w, {==}), be), two, res, Lc.watch.adr(us, base, 0n, w, {==}, end, c, be, eb), at,
         ends.call(p, k, Rt.Rt.reserve(), [Rt.Add(Rt.N(n), Rt.L(3n+n))], Lc.Code.saved(n), ws, a, f, Lc.Locals(w, j, Nil{}), Lm.St(Nt.Wds.set(m, w, Nt.Wd.num{j}), r, g, us), fs, [Nt.Wd.num{Nat.add(j, n)}], v, t, res,
           Ps.one(Nt.Exp.op.run(Nt.Op.add{}, Some{Nt.Wd.num{n}}, Nt.Wds.get(ls, 3n+n)), Nt.Wd.num{Nat.add(j, n)}, Lc.all.exp(ls, 3n+n, n, j, fj, at)), reserve, next))))
+
+# With no steps left
+# ------------------
+
+def zero.store(+n: Nat, +ls: Lc.Words(), +m: Lc.Words(), r: Sp.Regs, +g: Hp.Eng, +us: Lc.Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +j: Nat, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Sp.Le(1n+w, end), +two: Sp.Le(2n, w),
+  +e: {Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), 0n)}}) == Some{Nt.Wd.adr{w}} : Lc.May()}, +at: {Nt.Wds.get(ls, 3n+n) == Some{Nt.Wd.num{j}} : Lc.May()}) -> {Nt.Ins.run(0n, Lc.Code.count(n), ls, Lm.St(m, r, g, us), fs) == Nt.Res.more{} : Nt.Res}:
+  match r:
+    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +en, +nx}:
+      +rg = {Sp.Regs{hp, lim, from, to, top, full, en, nx} : Sp.Regs}
+      Rk.run.store(0n, Rl.Watch.at(0n), 0n, Rt.L(3n+n), Lc.Code.reserve(n), ls, Lm.St(m, rg, g, us), fs, w, Nt.Wd.num{j}, Lm.St(Nt.Wds.set(m, w, Nt.Wd.num{j}), rg, g, us),
+        (%Equal.sym(Lc.May(), Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), 0n)}}), Some{Nt.Wd.adr{w}}, e) : {Nt.Wd.plus(_, 0n) == Some{w} : Maybe<&2, Nat>}; {==}), at, Lc.store(m, rg, g, us, end, w, Nt.Wd.num{j}, pg, le, two))
+
+def zero.let(+e: Nt.Exp, +d: Nt.Ins, +ws: Lc.Words(), +a: Nat, +f: Nt.Fn, +xs: Lc.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +w: Nt.Wd, +h: {Nt.State.exp(s, e, Lc.Ls(ws, a, f, xs)) == Some{w} : Lc.May()}, next: {Nt.Ins.run(0n, d, Lc.Ls(ws, a, f, Nt.Wds.snoc(xs, w)), s, fs) == Nt.Res.more{} : Nt.Res}) ->
+  {Nt.Ins.run(0n, Nt.Ins.let{e, d}, Lc.Ls(ws, a, f, xs), s, fs) == Nt.Res.more{} : Nt.Res}:
+  Equal.trans(Nt.Res, Nt.Ins.run(0n, Nt.Ins.let{e, d}, Lc.Ls(ws, a, f, xs), s, fs), Nt.Ins.run(0n, d, Nt.Wds.snoc(Lc.Ls(ws, a, f, xs), w), s, fs), Nt.Res.more{}, Sr.run.let(0n, e, d, Lc.Ls(ws, a, f, xs), s, fs, w, h),
+    (%Equal.sym(Lc.Words(), Nt.Wds.snoc(Lc.Ls(ws, a, f, xs), w), Lc.Ls(ws, a, f, Nt.Wds.snoc(xs, w)), Lc.snoc(ws, a, f, xs, w)) : {Nt.Ins.run(0n, d, _, s, fs) == Nt.Res.more{} : Nt.Res}; next))
+
+def zero(+n: Nat, +ws: Lc.Words(), +len: {Nv.Wds.length(ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +w: Nat, +all: Nat, +x: Nat, +m: Lc.Words(), +r: Sp.Regs, +g: Hp.Eng, +us: Lc.Words(), +fs: List<&2, Nt.Fun>, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end),
+  +be: Sp.Le(Nat.add(Rl.Watch.back(), w), end), +two: Sp.Le(2n, w), +eb: {Nt.Wds.get(us, 11n) == Some{Nt.Wd.adr{Nat.add(Rl.Watch.back(), w)}} : Lc.May()}, +marks: Lc.Marks(m, w, all, x), +hx: Sp.Le(x, 64n), +hn: Sp.Le(n, Nat.sub(64n, x))) ->
+  {Nt.Ins.run(0n, Lc.Code.all(n), Lc.Ls(ws, a, f, Nil{}), Lm.St(m, r, g, us), fs) == Nt.Res.more{} : Nt.Res}:
+  +s = Lm.St(m, r, g, us)
+  +j = Lc.Keep(x, n, all)
+  +base = Nat.add(Rl.Watch.back(), w)
+  +xs = {[Nt.Wd.adr{1n+w}] : Lc.Words()}
+  +ls = Lc.Ls(ws, a, f, Lc.Locals(w, j, Nil{}))
+  zero.let(Rl.Watch.at(1n), Nt.Ins.let{Lc.Watch.most(n), Lc.Code.count(n)}, ws, a, f, Nil{}, s, fs, Nt.Wd.adr{1n+w}, Lc.watch.exp(m, r, g, us, Lc.Ls(ws, a, f, Nil{}), 1n, 1n+w, Lc.watch.adr(us, base, 1n, 1n+w, K.add.succ(959n, w), end, c, be, eb)),
+    zero.let(Lc.Watch.most(n), Lc.Code.count(n), ws, a, f, xs, s, fs, Nt.Wd.num{j}, Lc.keep.exp(m, r, g, us, Lc.Ls(ws, a, f, xs), n, w, all, x, end, pg, c, be, eb, marks, hx, hn),
+      zero.store(n, ls, m, r, g, us, fs, w, j, end, pg, K.le.trans(1n+w, base, end, L.le.right(1n, Rl.Watch.back(), w, {==}), be), two, Lc.watch.adr(us, base, 0n, w, {==}, end, c, be, eb), Lc.At(ws, n, a, f, 1n, Lc.Locals(w, j, Nil{}), len))))
