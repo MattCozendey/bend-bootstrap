@@ -59,10 +59,10 @@ def kept.right(-t: Tn.Turn(), -us: Tn.Turns(), -la: Ec.Last<Ob.Obj, Lk.Linked>, 
   r
 
 # what turn_of.bend asks of a program that passed the test. es: its edits, x: its turn
-def tested.good(+es: List<&2, Be.Edit<Ob.Obj>>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +la: Ec.Last<Ob.Obj, Lk.Linked>, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +g: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +t: Tn.Turn(), +us: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, +k: Nat, +l: Lk.Linked, +os: List<&2, Nt.Home>, +kept: La.Kept.in(Con{t, us}, la, Op.run(h, n), Op.Seed.runtime(Ob.Obj, n)),
-  q: K.P2(Tu.Fair(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), K.P2(La.Program(G.Reg.edits(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds), La.Stay(G.Reg.edits(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), Ec.Last{l, hs, k, Ob.Obj.homes(rt, Nil{}), os, Ec.Picked.empty()}, Op.run(g, n))))) ->
+def tested.all(+es: List<&2, Be.Edit<Ob.Obj>>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +la: Ec.Last<Ob.Obj, Lk.Linked>, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +g: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +t: Tn.Turn(), +us: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, +k: Nat, +l: Lk.Linked, +os: List<&2, Nt.Home>, +kept: La.Kept.in(Con{t, us}, la, Op.run(h, n), Op.Seed.runtime(Ob.Obj, n)),
+  +fair: Tu.Fair(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), +prog: La.Program(G.Reg.edits(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds),
+  +stay: La.Stay(G.Reg.edits(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), Ec.Last{l, hs, k, Ob.Obj.homes(rt, Nil{}), os, Ec.Picked.empty()}, Op.run(g, n))) ->
   Of.Good(n, ds, Op.run(g, n), Tu.Turn{rt, es, En.Engine.users(Op.run(g, n)), En.Last.odd(la)}, Con{t, us}, hs, k, l, os):
-  (+fair, (+prog, +stay)) = q
   +x = {Tu.Turn{rt, es, En.Engine.users(Op.run(g, n)), En.Last.odd(la)} : Tn.Turn()}
   +was = Tn.Turns.homes(Con{t, us})
   +now = G.Reg.edits(Ob.Obj, es, was)
@@ -70,6 +70,13 @@ def tested.good(+es: List<&2, Be.Edit<Ob.Obj>>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, 
   +f = Op.Seed.fuel(Ob.Obj, n)
   ((fair, (Mk.makes(es, was, was, Te.turns.is(Con{t, us}), fair, now, {==}, hs, ss, f, ds, Mk.reached(now, hs, ss, f, ds, prog)), Mk.own(x, Op.Seed.runtime(Ob.Obj, n), f, ds, er))), (kept.right(t, us, la, Op.run(h, n), Op.Seed.runtime(Ob.Obj, n), kept),
     (next.told(t, us, la, Op.run(h, n), n, x, kept, {==}, used(now, n, g, l, hs, k, ss, os, stay)), (prog, stay))))
+
+def tested.good(+es: List<&2, Be.Edit<Ob.Obj>>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +la: Ec.Last<Ob.Obj, Lk.Linked>, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +g: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +t: Tn.Turn(), +us: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, +k: Nat, +l: Lk.Linked, +os: List<&2, Nt.Home>, +kept: La.Kept.in(Con{t, us}, la, Op.run(h, n), Op.Seed.runtime(Ob.Obj, n)),
+  q: K.P2(Tu.Fair(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), K.P2(La.Program(G.Reg.edits(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds), La.Stay(G.Reg.edits(Ob.Obj, es, Tn.Turns.homes(Con{t, us})), Ec.Last{l, hs, k, Ob.Obj.homes(rt, Nil{}), os, Ec.Picked.empty()}, Op.run(g, n))))) ->
+  Of.Good(n, ds, Op.run(g, n), Tu.Turn{rt, es, En.Engine.users(Op.run(g, n)), En.Last.odd(la)}, Con{t, us}, hs, k, l, os):
+  (fair, r1) = q
+  (prog, stay) = r1
+  tested.all(es, hs, la, n, h, g, ds, t, us, rt, er, k, l, os, kept, fair, prog, stay)
 
 # no program is there after no turns
 def none.rank(-r: Nat, -p: Nat, -G: Type, a: {r == 0n : Nat}, b: {r == 1n+p : Nat}) -> G:

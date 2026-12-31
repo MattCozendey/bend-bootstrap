@@ -184,6 +184,14 @@ def right.is(ts: Tn.Turns(), +rt: Ob.Obj, r: Tt.Right(ts, rt), +told: Tt.Told(ts
       (_, (_, told2)) = told
       (fair, ((%fits.is(t, us, rt) : {_ == True{} : Bool}; fits), (told.chosen(t, us, rt, told), right.is(us, rt, more, told2))))
 
+def asked.fair(-t: Tn.Turn(), -us: Tn.Turns(), -rt: Ob.Obj, a: Tt.Asked(t, us, rt)) -> Tu.Fair(Ob.Obj, Tn.Turn.edits(t), Tn.Turns.homes(us)):
+  (fair, _) = a
+  fair
+
+def told.rest(-t: Tn.Turn(), -us: Tn.Turns(), -rt: Ob.Obj, told: Tt.Told(Con{t, us}, rt)) -> Tt.Told(us, rt):
+  (_, (_, more)) = told
+  more
+
 # A compile
 # ---------
 
@@ -204,12 +212,10 @@ def ends(c: La.Tried(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds:
   match c:
     case Co.Compiled{+qs, +st, +ok}:
       (+g, (+la, (+t, (+us, (e1, (ek, (a, (eq, (eo, (asked, (right, (+told, (er, (eh, (ew, kept))))))))))))))) = e
-      (fair, _) = asked
-      (_, (_, told2)) = told
       +rt = Op.Seed.runtime(Ob.Obj, n)
       (g, (la, (t, (us, (e1, (ek, (a, (Equal.trans(List<&2, Lk.Patch>, qs, Tu.Out.patches(Lk.Linked, Lk.Patch, Tt.Out(t, us, rt)), Tn.Turn.patches(t, us), eq, patches.is(t, us, rt)),
         (Equal.trans(Bool, ok, Tu.Out.fits(Lk.Linked, Lk.Patch, Tt.Out(t, us, rt)), Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo, fits.is(t, us, rt)),
-          (fair, (told.chosen(t, us, rt, told), (right.is(us, rt, right, told2), (er, (eh, (ew, kept)))))))))))))))
+          (asked.fair(t, us, rt, asked), (told.chosen(t, us, rt, told), (right.is(us, rt, right, told.rest(t, us, rt, told)), (er, (eh, (ew, kept)))))))))))))))
 
 # FACT: a compile is one turn more, or the first one of a program from nothing
 def compile.turn(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, same: Op.Same(Ob.Obj, Lk.Linked, ds, h), +ts: Tn.Turns(), kept: La.Kept(n, h, ts)) -> Ends(En.Engine.try(Op.run(h, n)), n, h, ds, ts):

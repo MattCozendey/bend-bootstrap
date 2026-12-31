@@ -26,6 +26,7 @@ import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/proofs/turns.bend as Tu
 import ./makes.bend as Mk
 import ./facts.bend as Fa
+import ../../../Compiler/Build/impl.bend as Bd
 
 # the operations after the engine was asked for the homes as have the same book
 def asks.same(-O: Data, -L: Data, +as: List<&2, Nt.Home>, +h: Op.Ops(O, L), +ds: List<&2, Bk.Def>, e: Op.Same(O, L, ds, h)) -> Op.Same(O, L, ds, Op.asks(O, L, as, h)):
@@ -59,7 +60,10 @@ def fresh.of(w: Wk.Walk<En.Engine, Ob.Obj>, +l: Lk.Linked, +n: Op.Seed<Ob.Obj>, 
   +eb: {Op.book(Ob.Obj, Lk.Linked, c) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, +ec: Of.Asks(Ob.Obj, Lk.Linked, c, h), q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, c, ds, Ob.Obj.homes(rt, Nil{}))>) -> La.Ends(La.Compiled.walked(w, l, rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):
   match w:
     case Wk.Walk{_, +hs, +k, +xs, +st}:
-      (+as, (+e, (+fair, (+prog, +had)))) = q
+      (+as, r1) = q
+      (+e, r2) = r1
+      (+fair, r3) = r2
+      (+prog, had) = r3
       +es = Be.Edits.new(Ob.Obj, xs, hs, Nil{})
       +us = En.Engine.users(st)
       +t = {Tu.Turn{rt, es, us, Nil{}} : Tn.Turn()}
