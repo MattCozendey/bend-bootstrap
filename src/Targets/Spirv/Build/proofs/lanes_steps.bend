@@ -65,7 +65,7 @@ def shape(n: Nat, +m: Nat, xs: List<&2, U32>, h: {List.length(&2, U32, xs) == Na
 
 # LEMMA: a list of so many variables has each of the machine's
 def room(+vs: List<&2, U32>, h: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}) -> Le.Room(vs):
-  %shape(84n, 3n, vs, h) : Le.Room(_)
+  %shape(85n, 2n, vs, h) : Le.Room(_)
   {==}
 
 # Words that are there
