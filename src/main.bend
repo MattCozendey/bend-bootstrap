@@ -103,6 +103,7 @@ import ./Compiler/Runtime/proofs/lane_majored.bend as LaneMajored
 import ./Compiler/Runtime/proofs/lane_sweep.bend as LaneSweep
 import ./Compiler/Runtime/proofs/lane_scan.bend as LaneScan
 import ./Compiler/Runtime/proofs/lane_gathered.bend as LaneGathered
+import ./Compiler/Runtime/proofs/lane_gather.bend as LaneGather
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_apart.bend as LanesApart
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
@@ -147,6 +148,12 @@ import ./Targets/shared/roles/proofs/work_one.bend as RolesWorkOne
 import ./Targets/shared/roles/proofs/helper_step.bend as RolesHelperStep
 import ./Targets/shared/roles/proofs/next_law.bend as RolesNextLaw
 import ./Targets/shared/roles/proofs/work_blocks.bend as RolesWorkBlocks
+import ./Targets/shared/roles/proofs/main_far.bend as RolesMainFar
+import ./Targets/shared/roles/proofs/main_paid.bend as RolesMainPaid
+import ./Targets/shared/roles/proofs/main_pulse.bend as RolesMainPulse
+import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
+import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
+import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
@@ -216,7 +223,6 @@ import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
-import ./Targets/shared/roles/proofs/main_step.bend as MainStepP
 import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
 import ./Targets/shared/roles/proofs/main_end.bend as MainEndProof
 import ./Targets/shared/roles/proofs/names_law.bend as NamesLawProof

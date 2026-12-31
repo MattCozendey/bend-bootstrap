@@ -200,11 +200,19 @@ def Main.is_of(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: 
       Gc.And(Gc.And(Run.good(~limits, Ro.Run{q, p, i, rs}), {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}),
         Gc.And({r == Rf.Main.role(~memory, ~limits, q, src, Gc.Lim.none{}, max) : Sa.Role}, Gc.And(Rf.Role.fine(r), Gc.And(Ms.Main.built(Main.made(~memory, q), names, r), Me.Main.fits(r, Ro.Run{q, p, i, rs}, Tu.pays())))))
 
+# a value for a frame is Now.give, also when the frame has an offer. Call.done is the value of the turn, so no frame waits then
+def Now.is_placed(c: Sa.Now, rs: List<&2, Sa.Row>) -> Data:
+  match c rs:
+    case Sa.Now.call{Ss.Call.done{_}} Con{_, _}:
+      Empty
+    case _ _:
+      Unit
+
 # the program goes on with m steps, further than a
 def Main.goes(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, +b: Nat, +n: Nat, +e: Nt.Res) -> Type:
   Sigma<Sa.Place, p => Sigma<Sa.Now, c => Sigma<List<&2, Sa.Row>, rs => Sigma<Ss.Go, o => Sigma<List<&2, Nt.Wd>, ws => Sigma<Ss.Here, h => Sigma<Nat, m =>
     {e == Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} & Fuel(b, n, m) & Far.less(a, Runs.far(p, c, rs)) &
-      Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) & Th.Mines.right(run, Sa.Rows.mines(rs))>>>>>>>
+      Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) & Now.is_placed(c, rs) & Th.Mines.right(run, Sa.Rows.mines(rs))>>>>>>>
 
 # the cut of a frame goes on with m steps, further than a. j: its offer, whose value y is there
 def Main.cut(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, +b: Nat, +n: Nat, +e: Nt.Res) -> Type:
