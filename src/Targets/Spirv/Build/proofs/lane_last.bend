@@ -9,7 +9,6 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -28,14 +27,12 @@ import ../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/done_ends.bend as De
 import ../../../../Compiler/Select/proofs/rel.bend as Re
-import ../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../Compiler/Select/proofs/own/deep.bend as Dp
 import ../../../../Compiler/Select/proofs/own/last.bend as Ls
 import ../../../../Compiler/Select/proofs/own/last_runs.bend as Lr
 import ../../../../Compiler/Select/proofs/own/own_done_later.bend as DlN
 import ./lanes_block.bend as Bl
 import ./lane_here.bend as He
-import ./lane_tight.bend as Ti
 import ./lanes_apart.bend as Ap
 
 def Words() -> Data:

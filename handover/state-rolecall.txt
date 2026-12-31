@@ -90,6 +90,19 @@ DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (
   1 (done) Rt.alloc, Rt.run and Rt.input. The first call after them is Rt.start or an application: Block.law.
   2 (done) own/last_runs 4450: LEMMA ends (Rt.done in the functions of a lane, with its registers) and LEMMA starts (Rt.run after last_alloc's allocs, up to the code of Rt.turn). From lane_ends 1324 (R.run on the functions
    that the end of a turn reaches) and begin_found 908. own_turn_* ask now only for the three functions Rt.run, Rt.input, Rt.turn (1740). No block of the program matters for them.
-  3 the runs of Native as turns of the slice: Turns.law, turnsend.
-  4 Done.law from 1 to 3 with lanes_road, once the text says: a turn of a walk starts with the status 0, the host leaves the status 0, an answer that is not read yet stays (lanescells).
+  3 (done, but for the premises) THE THREE WAYS OF THE MACHINE, from turnsend's follows (Link/proofs/ins_turns.bend), for any answers of the host, with oks that fit to them:
+     Link/proofs/lane_ways.bend 7283: FACT way, follows for the run of Native itself.
+     Build/proofs/lane_done_way.bend 10852: FACT ends, from the call of Rt.done to before the return of its status (ok, more, none, or memory), with what it says to the host in the memory.
+     Build/proofs/lane_alloc_way.bend 11220: FACT allocs, through Rt.alloc, to before the return of the address, or of none when there is no more memory.
+     Build/proofs/lane_run_way.bend 9382: FACT first, through Rt.run to the first call of the turn, or stuck as Flow is. Premise coded: this call has a code (FACT coming of lane_next.bend gives it).
+     own/begin_walk.bend 1817: what the run passes from Rt.turn on, it passes from Rt.run on.
+   THEY SAY NOTHING OF A LANE YET: their premises H.Comes and I.Env.pe allow 8 registers (StateInv of Link/proofs/contracts.bend) and only valid code (Exp.is_valid: a register below 8), and a lane has 20. This is hole 1 of turnsend's
+   state. When the link allows them (workroom), judge the three files again: their text needs no change. Hole 2, the pages, is about a helper only.
+  4 Done.law. What is left between the ways and the Road of lanes_boots.bend:
+     a from the state of the lanes (N.Works.now at Call.done) to Side of lane_here.bend and H.Comes; and back, from the first call to B.Arrives.
+     b from steps of host/walk.bend (Hw.Walk: turns of Ma.Turn and gaps) to turns of the first lane in a group (Road.at), for each change that Near allows between two of them: the ways are for answers that are known at the start (gs), and
+       the Road is a tree over all answers.
+     c the code of Fn.turn around the three calls (Turn.out of Link/impl.bend): it asks for the input, says the status, and goes on.
+     d the bound: Done.steps of lanes_done_steps.bend counts steps of Native; that it is enough for turns of the machine is not proven.
+     lanes_road.bend has what puts the parts together (Stretch, road.on).
  A TRAP OF SMALL BOOKS: the front end says "an application past its head's known type" for a second use of the template Vf.val.con.rec (done_ask.bend, list.of) in a book with Rt.output. ../done_ends.bend itself has no small book for this reason.

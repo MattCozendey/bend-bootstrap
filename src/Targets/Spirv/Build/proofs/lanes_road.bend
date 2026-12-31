@@ -4,13 +4,11 @@
 # So the number of steps in Done.law of lanes_boots.bend may be a bound: LAW longer, LAW longer.by. LAW road.on: a road is made of parts, each of which says where it ends.
 
 import Base
-import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
-import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_state.bend as S
