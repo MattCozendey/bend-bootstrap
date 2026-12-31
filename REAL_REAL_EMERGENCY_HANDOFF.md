@@ -14,7 +14,7 @@ Words used here:
 
 ## 0. State and how to go on
 
-**State of 2026-12-31, 21:20 UTC.** The main session updates this section with every push.
+**State of 2026-12-31, 21:15 UTC.** The main session updates this section with every push.
 
 ### In one minute
 
@@ -129,7 +129,7 @@ CI is red because `frozen/laws.txt` has the old names, the binaries in `bin/` ar
 | `right` (the last theorem) | proven from the laws above, 41,507. In repair: the limit of the memory (`x.max`) must be free for each lane (65,536 pages for the first one, the end of its piece for each other) | `link3` |
 | Finished, only to be joined | valid code (`wip/rolemsg` `ef389a414`), `Module.law` (`wip/lanesslice` `7973938b6`) | `codec` |
 
-**No STATE file yet** (asked for at 21:03 UTC): `packet`, `packet2`, `link3`, `linkgo`, `spirv`, `simfacts`. Until it is there, the last commit messages of the branch and the older `handover/state-<track>.txt` say where the track stands.
+**No own STATE file when this was written** (asked for twice; look at the head of the branch first): `link3`, `linkgo`, `simfacts` have an older `handover/state-<track>.txt`. `packet`, `packet2` and `spirv` have none: read the table above and the commit messages of the branch (`git log origin/wip/<track>`). The `STATE.txt` on `wip/packet2` is the one of `simrole`.
 
 ### How to check
 
