@@ -702,6 +702,8 @@ import ./Targets/Spirv/Build/proofs/lanes_sure_real.bend as SpirvLanesSureReal
 import ./Targets/Spirv/Build/proofs/lanes_went_ends.bend as SpirvLanesWentEnds
 import ./Targets/Spirv/Build/proofs/lanes_went_still.bend as SpirvLanesWentStill
 import ./Targets/Spirv/Build/proofs/seen_far/all.bend as SpirvAllFile
+import ./Targets/Spirv/Build/proofs/lane_law_shown.bend as SpirvLaneLawShown
+import ./Targets/Spirv/Build/proofs/lane_watches.bend as SpirvLaneWatches
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
