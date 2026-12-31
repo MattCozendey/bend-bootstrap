@@ -44,7 +44,7 @@ def next.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Fu
 def reply.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.reply(b, Tu.pays()), 14n, fs, ds):
   F.one(Wo.Fun.reply(b, Tu.pays()), 14n, [N.J{10n}, N.J{51n}, N.J{50n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))
 
 def finish.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.finish(b, z), 14n, fs, ds):
@@ -69,7 +69,7 @@ def cancel.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.
 def pack.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Wo.Fun.pack(b), 14n, fs, ds):
   F.one(Wo.Fun.pack(b), 14n, [N.C{0n}, N.C{105n}, N.C{0n}, N.C{109n}, N.J{55n}, N.J{55n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))
 
 def handle.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.handle(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 3n, fs, ds):

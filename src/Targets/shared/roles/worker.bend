@@ -209,9 +209,10 @@ def Ins.start(+w: Nt.Exp, l: Nat) -> Nt.Ins:
       Nt.Ins.goto{Sl.Exp.code(w), [w, Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()}), Rt.L(l)]}},
     Nt.Ins.jump{Cu.Hook.fn(), [Exp.refused(), Rt.W(Nt.Wd.nil{})]}))))
 
-# the hook v, k: the call that runs is done, with the value v, which may have so many words
+# the hook v, k: the call that runs is done, with the value v, which may have so many words: at most
+# Value.words(). Each word of the frame is a value, as a collection can come before the step ends
 def Fun.reply(+b: Nat, pays: Py.Pays) -> Nt.Fun:
-  Sl.Fun.of(5n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n), Ma.Exp.halves(Py.Pays.gain(pays), Exp.made())],
+  Sl.Fun.of(5n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n), Rt.Op1(Nt.Op.u32_of_num{}, Ma.Exp.least(Ma.Exp.halves(Py.Pays.gain(pays), Exp.made()), Value.words()))],
     Nt.Ins.set{Nt.Reg.next(), Rt.L(2n), Ma.Low.put(Busy.at(), Rt.N(0n), Ma.Low.put(Done.at(), Exp.inc(Ma.Low.get(Done.at())),
       Rt.Eq(Ma.Low.get(Done.at()), Rt.N(Done.most()), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]), Rt.Go(Code.next(b), []))))}})
 
@@ -387,7 +388,7 @@ def Fun.pack(+b: Nat) -> Nt.Fun:
   +ready = {Words.store([Cd.Exp.u32(4), ticket, key], Exp.back(h, 3n), 0n, Words.store([Exp.address(p), Exp.length(x), Cd.Exp.u32(2), key, Cd.Exp.u32(0)], e, 0n,
     Rt.Go(Code.pack(b), [Nt.Exp.load{w, 1n}, Exp.back(h, 3n), Rt.Plus(e, Rt.N(5n)), Rt.Plus(p, Rt.Op1(Nt.Op.words{}, x)), m, Exp.inc(k)]))) : Nt.Ins}
   Rt.Def(Code.pack(b), 6n, Rt.If1(Nt.Test.nil{}, w, end, Ins.ensure(p, Nat.add(4n, Nat.mul(3n, Value.words())), 6n,
-    Bl.Block.write.most(Code.block(b), p, Nt.Exp.load{w, 3n}, Value.words(), Ma.Exp.least(Nt.Exp.load{w, 4n}, Value.words()), Rt.If1(Nt.Test.none{}, x, none, ready)))))
+    Bl.Block.write.most(Code.block(b), p, Nt.Exp.load{w, 3n}, Value.words(), Rt.Op1(Nt.Op.num{}, Nt.Exp.load{w, 4n}), Rt.If1(Nt.Test.none{}, x, none, ready)))))
 
 # p, n: a step with the row in the n bytes at p
 def Fun.run(b: Nat) -> Nt.Fun:
