@@ -466,28 +466,6 @@ def apart.if(q: Bool, +t: U32, +e: {U32.is_eq(U32.sub(t, 1920), U32.sub(t, 2)) =
 def apart(+t: U32) -> {U32.is_eq(U32.sub(t, 1920), U32.sub(t, 2)) == False{} : Bool}:
   apart.if(U32.is_eq(U32.sub(t, 1920), U32.sub(t, 2)), t, {==})
 
-# how a write of Top went
-def Wrote(+i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers) -> Data:
-  Hp.Ex(U32, j => Hp.Ex(U32, x => Hp.Ex(Mm.Buffers, ds => Gc.And({Lv.Eval(i, n, us, bs) == Some{j} : Maybe<&2, U32>}, Gc.And({Lv.Eval(e, n, us, bs) == Some{x} : Maybe<&2, U32>}, Gc.And({Me.Write(bs, 1, j, x) == Some{ds} : Maybe<&2, Mm.Buffers>}, Lv.Ran(d, n, us, ds, ws, cs)))))))
-
-def wrote.three(+i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +j: U32, +x: U32, vi: {Lv.Eval(i, n, us, bs) == Some{j} : Maybe<&2, U32>}, ve: {Lv.Eval(e, n, us, bs) == Some{x} : Maybe<&2, U32>}, s: Sigma<Mm.Buffers, ds => {Me.Write(bs, 1, j, x) == Some{ds} : Maybe<&2, Mm.Buffers>} & Lv.Ran(d, n, us, ds, ws, cs)>) -> Wrote(i, e, d, n, us, bs, ws, cs):
-  match s:
-    case (+ds, (w, r)):
-      (j, (x, (ds, (vi, (ve, (w, r))))))
-
-def wrote.two(+i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +j: U32, vi: {Lv.Eval(i, n, us, bs) == Some{j} : Maybe<&2, U32>}, s: Sigma<U32, x => {Lv.Eval(e, n, us, bs) == Some{x} : Maybe<&2, U32>} & {Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, 1, j, x), ds => Lv.Run(d, n, us, ds)) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}>) -> Wrote(i, e, d, n, us, bs, ws, cs):
-  match s:
-    case (+x, (ve, h)):
-      wrote.three(i, e, d, n, us, bs, ws, cs, j, x, vi, ve, Ro.bind.split(Mm.Buffers, Me.St, Me.Write(bs, 1, j, x), ds => Lv.Run(d, n, us, ds), Me.St{ws, cs}, h))
-
-def wrote.one(+i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, s: Sigma<U32, j => {Lv.Eval(i, n, us, bs) == Some{j} : Maybe<&2, U32>} & {Maybe.bind(&2, U32, Me.St, Lv.Eval(e, n, us, bs), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, 1, j, x), ds => Lv.Run(d, n, us, ds))) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}>) -> Wrote(i, e, d, n, us, bs, ws, cs):
-  match s:
-    case (+j, (vi, h)):
-      wrote.two(i, e, d, n, us, bs, ws, cs, j, vi, Ro.bind.split(U32, Me.St, Lv.Eval(e, n, us, bs), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, 1, j, x), ds => Lv.Run(d, n, us, ds)), Me.St{ws, cs}, h))
-
-def wrote(+i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, r: Lv.Ran(Sh.Code.put{1, i, e, d}, n, us, bs, ws, cs)) -> Wrote(i, e, d, n, us, bs, ws, cs):
-  wrote.one(i, e, d, n, us, bs, ws, cs, Ro.bind.split(U32, Me.St, Lv.Eval(i, n, us, bs), +j => Maybe.bind(&2, U32, Me.St, Lv.Eval(e, n, us, bs), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, 1, j, x), ds => Lv.Run(d, n, us, ds))), Me.St{ws, cs}, r))
-
 def base.at(+k: U32, +j: U32, +n: U32, +us: Vs(), +bs: Mm.Buffers, s: Sigma<U32, t => {Lv.Eval(First(), n, us, bs) == Some{t} : Maybe<&2, U32>} & {Some{U32.sub(t, k)} == Some{j} : Maybe<&2, U32>}>) -> Hp.Ex(U32, t => Gc.And({Lv.Eval(First(), n, us, bs) == Some{t} : Maybe<&2, U32>}, {U32.sub(t, k) == j : U32})):
   match s:
     case (+t, (e, h)):
@@ -512,19 +490,19 @@ def topped.join(+n: U32, +us: Vs(), +ws: Vs(), +b2: Mm.Buffers, +cs: Mm.Buffers,
       %Equal.sym(Mm.Buffers, cs, b2, Lv.after(Seven(), Lv.Fact.all{b2}, n, us, b2, ws, cs, {==}, r, {==})) : Topped(n, ws, _)
       (e, (Lv.after(Seven(), Lv.Fact.exp{G.V(G.Ent()), n, b2, Some{e}}, n, us, b2, ws, cs, {==}, r, he), (t, (f, w))))
 
-def topped.two(+n: U32, +us: Vs(), +b0: Mm.Buffers, +b1: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +e: U32, +j: U32, +vj: {Lv.Eval(Place(1920), n, us, b0) == Some{j} : Maybe<&2, U32>}, +he: Is(us, G.Ent(), e), +w1: {Me.Write(b0, 1, j, e) == Some{b1} : Maybe<&2, Mm.Buffers>}, s: Wrote(Place(2), Keeps(), Seven(), n, us, b1, ws, cs)) -> Topped(n, ws, cs):
+def topped.two(+n: U32, +us: Vs(), +b0: Mm.Buffers, +b1: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +e: U32, +j: U32, +vj: {Lv.Eval(Place(1920), n, us, b0) == Some{j} : Maybe<&2, U32>}, +he: Is(us, G.Ent(), e), +w1: {Me.Write(b0, 1, j, e) == Some{b1} : Maybe<&2, Mm.Buffers>}, s: Lv.Wrote(1, Place(2), Keeps(), Seven(), n, us, b1, ws, cs)) -> Topped(n, ws, cs):
   match s:
     case (+i, (+k, (+b2, (+vi, (+vk, (+w2, +r)))))):
       topped.join(n, us, ws, b2, cs, e, he, r, two(n, us, b0, b1, b2, ws, cs, e, j, i, k, w1, w2, vk, vi, r, base.at(1920, j, n, us, b0, Ro.bind.split(U32, U32, Lv.Eval(First(), n, us, b0), a => Some{U32.sub(a, 1920)}, j, vj))), seven(n, us, b2, ws, cs, e, he, rm, r))
 
-def topped.one(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), s: Wrote(Place(1920), G.V(G.Ent()), Ma.Put(1, Place(2), Keeps(), Seven()), n, us, bs, ws, cs)) -> Topped(n, ws, cs):
+def topped.one(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), s: Lv.Wrote(1, Place(1920), G.V(G.Ent()), Ma.Put(1, Place(2), Keeps(), Seven()), n, us, bs, ws, cs)) -> Topped(n, ws, cs):
   match s:
     case (+j, (+e, (+b1, (+vj, (+he, (+w1, r)))))):
-      topped.two(n, us, bs, b1, ws, cs, rm, e, j, vj, he, w1, wrote(Place(2), Keeps(), Seven(), n, us, b1, ws, cs, r))
+      topped.two(n, us, bs, b1, ws, cs, rm, e, j, vj, he, w1, Lv.wrote(1, Place(2), Keeps(), Seven(), n, us, b1, ws, cs, r))
 
 # LEMMA
 def facts(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), r: Lv.Ran(Top(), n, us, bs, ws, cs)) -> Topped(n, ws, cs):
-  topped.one(n, us, bs, ws, cs, rm, wrote(Place(1920), G.V(G.Ent()), Ma.Put(1, Place(2), Keeps(), Seven()), n, us, bs, ws, cs, r))
+  topped.one(n, us, bs, ws, cs, rm, Lv.wrote(1, Place(1920), G.V(G.Ent()), Ma.Put(1, Place(2), Keeps(), Seven()), n, us, bs, ws, cs, r))
 
 # LEMMA. Top a second time changes nothing
 def again(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), r: Lv.Ran(Top(), n, us, bs, ws, cs)) -> Stays(Top(), n, ws, cs):

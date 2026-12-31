@@ -266,6 +266,7 @@ import ./Targets/Spirv/Machine/proofs/host/walk.bend as HostWalkProof
 import ./Targets/Spirv/Machine/proofs/names.bend as SpirvMachineNames
 import ./Targets/Spirv/Machine/proofs/leaves.bend as SpirvMachineLeaves
 import ./Targets/Spirv/Machine/proofs/top_twice.bend as SpirvMachineTopTwice
+import ./Targets/Spirv/Machine/proofs/pass_end.bend as SpirvMachinePassEnd
 import ./Targets/Spirv/Build/proofs/lanes_halt_after.bend as LanesHaltAfter
 import ./Targets/Spirv/Build/proofs/lanes_halt_between.bend as LanesHaltBetween
 import ./Targets/Spirv/Build/proofs/lanes_halt_again.bend as LanesHaltAgain

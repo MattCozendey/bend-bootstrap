@@ -563,3 +563,54 @@ def held.move(+m: Mm.Buffers, +m2: Mm.Buffers, +b: U32, +a: U32, +x: U32, +e: {M
   match h:
     case (+d, (f, r)):
       (d, (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, b), Mm.Buffers.at(m, b), Some{d}, e, f), r))
+
+# A write, and what comes behind it
+# ---------------------------------
+
+def Wrote(+b: U32, +i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers) -> Data:
+  Hp.Ex(U32, j => Hp.Ex(U32, x => Hp.Ex(Mm.Buffers, ds => Gc.And({Eval(i, n, us, bs) == Some{j} : Maybe<&2, U32>}, Gc.And({Eval(e, n, us, bs) == Some{x} : Maybe<&2, U32>}, Gc.And({Me.Write(bs, b, j, x) == Some{ds} : Maybe<&2, Mm.Buffers>}, Ran(d, n, us, ds, ws, cs)))))))
+
+def wrote.three(+b: U32, +i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +j: U32, +x: U32, vi: {Eval(i, n, us, bs) == Some{j} : Maybe<&2, U32>}, ve: {Eval(e, n, us, bs) == Some{x} : Maybe<&2, U32>}, s: Sigma<Mm.Buffers, ds => {Me.Write(bs, b, j, x) == Some{ds} : Maybe<&2, Mm.Buffers>} & Ran(d, n, us, ds, ws, cs)>) -> Wrote(b, i, e, d, n, us, bs, ws, cs):
+  match s:
+    case (+ds, (w, r)):
+      (j, (x, (ds, (vi, (ve, (w, r))))))
+
+def wrote.two(+b: U32, +i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +j: U32, vi: {Eval(i, n, us, bs) == Some{j} : Maybe<&2, U32>}, s: Sigma<U32, x => {Eval(e, n, us, bs) == Some{x} : Maybe<&2, U32>} & {Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, x), ds => Run(d, n, us, ds)) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}>) -> Wrote(b, i, e, d, n, us, bs, ws, cs):
+  match s:
+    case (+x, (ve, h)):
+      wrote.three(b, i, e, d, n, us, bs, ws, cs, j, x, vi, ve, Ro.bind.split(Mm.Buffers, Me.St, Me.Write(bs, b, j, x), ds => Run(d, n, us, ds), Me.St{ws, cs}, h))
+
+def wrote.one(+b: U32, +i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, s: Sigma<U32, j => {Eval(i, n, us, bs) == Some{j} : Maybe<&2, U32>} & {Maybe.bind(&2, U32, Me.St, Eval(e, n, us, bs), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, x), ds => Run(d, n, us, ds))) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}>) -> Wrote(b, i, e, d, n, us, bs, ws, cs):
+  match s:
+    case (+j, (vi, h)):
+      wrote.two(b, i, e, d, n, us, bs, ws, cs, j, vi, Ro.bind.split(U32, Me.St, Eval(e, n, us, bs), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, x), ds => Run(d, n, us, ds)), Me.St{ws, cs}, h))
+
+def wrote(+b: U32, +i: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, r: Ran(Sh.Code.put{b, i, e, d}, n, us, bs, ws, cs)) -> Wrote(b, i, e, d, n, us, bs, ws, cs):
+  wrote.one(b, i, e, d, n, us, bs, ws, cs, Ro.bind.split(U32, Me.St, Eval(i, n, us, bs), +j => Maybe.bind(&2, U32, Me.St, Eval(e, n, us, bs), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, x), ds => Run(d, n, us, ds))), Me.St{ws, cs}, r))
+
+# A question, and what comes behind it
+# ------------------------------------
+
+# the code that comes when the first question of c has the answer q
+def Code.arm(q: Bool, c: Sh.Code) -> Sh.Code:
+  match c:
+    case Sh.Code.if{_, a, b, _}:
+      Bool.pick(Sh.Code, q, a, b)
+    case _:
+      Sh.Code.end{}
+
+def Chose(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers) -> Data:
+  Hp.Ex(U32, x => Hp.Ex(Vs(), vs => Hp.Ex(Mm.Buffers, ds => Gc.And({Eval(t, n, us, bs) == Some{x} : Maybe<&2, U32>}, Gc.And({Arm(U32.is_ne(x, 0), a, b, n, us, bs) == Some{Me.St{vs, ds}} : Maybe<&2, Me.St>}, Ran(d, n, vs, ds, ws, cs))))))
+
+def chose.two(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +x: U32, v: {Eval(t, n, us, bs) == Some{x} : Maybe<&2, U32>}, s: Sigma<Vs(), vs => Sigma<Mm.Buffers, ds => {Arm(U32.is_ne(x, 0), a, b, n, us, bs) == Some{Me.St{vs, ds}} : Maybe<&2, Me.St>} & Ran(d, n, vs, ds, ws, cs)>>) -> Chose(t, a, b, d, n, us, bs, ws, cs):
+  match s:
+    case (+vs, (+ds, (h, r))):
+      (x, (vs, (ds, (v, (h, r)))))
+
+def chose.one(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, s: Sigma<U32, x => {Eval(t, n, us, bs) == Some{x} : Maybe<&2, U32>} & {Me.St.then(Arm(U32.is_ne(x, 0), a, b, n, us, bs), vs => ds => Run(d, n, vs, ds)) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}>) -> Chose(t, a, b, d, n, us, bs, ws, cs):
+  match s:
+    case (+x, (v, h)):
+      chose.two(t, a, b, d, n, us, bs, ws, cs, x, v, Ro.then.split(Arm(U32.is_ne(x, 0), a, b, n, us, bs), vs => ds => Run(d, n, vs, ds), Me.St{ws, cs}, h))
+
+def chose(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, r: Ran(Sh.Code.if{t, a, b, d}, n, us, bs, ws, cs)) -> Chose(t, a, b, d, n, us, bs, ws, cs):
+  chose.one(t, a, b, d, n, us, bs, ws, cs, Ro.bind.split(U32, Me.St, Eval(t, n, us, bs), x => Me.St.then(Arm(U32.is_ne(x, 0), a, b, n, us, bs), vs => ds => Run(d, n, vs, ds)), Me.St{ws, cs}, r))
