@@ -36,7 +36,7 @@ import ./main_mark.bend as Mm
 import ./main_goes.bend as Mg
 import ./main_rests.bend as Mr
 import ./main_act.bend as Mac
-import ./main_law.bend as Ml
+import ./main_ways.bend as Ml
 import ./main_go.bend as Go
 import ./turn_open.bend as To
 

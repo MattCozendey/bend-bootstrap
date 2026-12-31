@@ -37,7 +37,7 @@ import ./main_mark.bend as Mm
 import ./main_goes.bend as Mg
 import ./main_rests.bend as Mr
 import ./main_act.bend as Mac
-import ./main_law.bend as Ml
+import ./main_ways.bend as Ml
 import ./main_go.bend as Go
 import ./turn_open.bend as To
 import ../../../../Compiler/shared.bend as Cfg
@@ -130,17 +130,12 @@ def Join.steps(r: St.Role) -> Nat:
   match r:
     case St.Role{Ss.Fix{_, _, +max, _, _}, _, _, s, _, _}: Nat.add(Gc.Steps(max), 2n+Join.few(Sl2.Slots.most(s), max))
 
-def far.join(p: St.Place, +v: Fl.Val, +f: Fl.Frame, +j: St.Held, +rs: List<&2, St.Row>) -> {Sb.Runs.far(p, St.Now.give{v}, Con{St.Row{f, Some{j}}, rs}) == Sb.Offers.far(p) : Sb.Far}:
-  match p:
-    case St.Place{_, _, _, _, _, _}: {==}
-
 def join.of(+names: B.Names, +y0: Rt.Layout, +pays: Py.Pays, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +hp: Mm.Pays.fine(pays), +h0: Has(names, y0, pays, max, st, ps, gs, b, cs, q, run), +t: Ro.Talk, +p: St.Place, +v: Fl.Val, +f: Fl.Frame, +j: St.Held, +rs: List<&2, St.Row>, +o: Ss.Go, +ws: T.Mem(), +h: Ss.Here,
   runs: St.Main.runs(Ch.Of(y0, max, st, ps, gs, b, cs, q), run, p, St.Now.give{v}, Con{St.Row{f, Some{j}}, rs}, t, o, ws, h), mr: Th.Mines.right(run, St.Rows.mines(Con{St.Row{f, Some{j}}, rs})), +n: Nat) ->
-  Sb.Main.next(names, Ch.Of(y0, max, st, ps, gs, b, cs, q), run, t, Sb.Offers.far(p), Join.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), gs)):
+  Sb.Main.next(names, Ch.Of(y0, max, st, ps, gs, b, cs, q), run, t, Sb.Runs.far(p, St.Now.give{v}, Con{St.Row{f, Some{j}}, rs}), Join.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), gs)):
   match h0:
     case Tuple{Tuple{+fine, Tuple{+in, +same}}, Tuple{Tuple{_, Tuple{_, +linked}}, +asks}}:
       +c = Sl2.Slots.most(Sl2.Slots.of(y0))
-      %far.join(p, v, f, j, rs) : Sb.Main.next(names, Ch.Of(y0, max, st, ps, gs, b, cs, q), run, t, _, Join.steps(Ch.Of(y0, max, st, ps, gs, b, cs, q)), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), gs))
       Mo.join(names, y0, max, st, ps, gs, b, pays, hp, cs, q, run, t, p, v, f, j, rs, asks, linked, fine, in, same, Join.few(c, max), K.le.add(4n+c, 8n+max), L.le.up(4n+c, 8n+max), o, ws, h, n, runs, mr)
 
 # Act.law
@@ -170,7 +165,7 @@ def far.act(p: St.Place, +c: Ss.Call) -> {Ml.At.far(p, 1n) == Sb.Rests.far(p, St
   match p:
     case St.Place{_, _, _, _, _, _}: {==}
 
-def far.waits(p: St.Place, +v: Fl.Val) -> {Ml.At.far(p, 1n) == Sb.Rests.far(p, St.Rest.waits{v}) : Sb.Far}:
+def far.waits(p: St.Place, +v: Fl.Val) -> {Ml.At.far(p, 4n) == Sb.Rests.far(p, St.Rest.waits{v}) : Sb.Far}:
   match p:
     case St.Place{_, _, _, _, _, _}: {==}
 
@@ -265,7 +260,7 @@ def is.has(+names: B.Names, +y0: Rt.Layout, +ns: Nm.Names, +max: Nat, +st: List<
 def Joins(+y0: Rt.Layout, +ns: Nm.Names, +names: B.Names, +run: Ro.Run, +r: St.Role) -> Type:
   Is(y0, ns, names, r, run) -> @+t: Ro.Talk -> @+p: St.Place -> @+v: Fl.Val -> @+f: Fl.Frame -> @+j: St.Held -> @+rs: List<&2, St.Row> -> @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here ->
     St.Main.runs(r, run, p, St.Now.give{v}, Con{St.Row{f, Some{j}}, rs}, t, o, ws, h) -> Th.Mines.right(run, St.Rows.mines(Con{St.Row{f, Some{j}}, rs})) ->
-    @+n: Nat -> Sb.Main.next(names, r, run, t, Sb.Offers.far(p), Join.steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)))
+    @+n: Nat -> Sb.Main.next(names, r, run, t, Sb.Runs.far(p, St.Now.give{v}, Con{St.Row{f, Some{j}}, rs}), Join.steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)))
 
 def join.role(+y0: Rt.Layout, +ns: Nm.Names, +names: B.Names, +run: Ro.Run, +r: St.Role, +hi: Is(y0, ns, names, r, run)) -> Joins(y0, ns, names, run, r):
   by.forms(z => Joins(y0, ns, names, run, z), r, y0, forms(y0, ns, names, r, run, hi), +max => +st => +ps => +gs => +b => +cs => +q => +g => +t => +p => +v => +f => +j => +rs => +o => +ws => +h => runs => mr => +n =>
