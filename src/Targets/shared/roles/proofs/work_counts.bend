@@ -34,41 +34,22 @@ import ./main_mark.bend as Mm
 def Len(ds: List<&2, Th.Call>) -> Nat:
   List.length(&2, Th.Call, ds)
 
-# the frame at the bottom of the memory, which Rt.run writes at the start of each step
-def Bottom(+m: T.Mem()) -> Data:
-  {Hp.Mem.words(2n, m, Rt.Bottom.frame()) == Tb.Bottom.words() : T.Mem()}
-
 # the calls of ds are done in this step, which has place for one more; and so many collections there were
 def Steps(+ds: List<&2, Th.Call>, +m: T.Mem()) -> Data:
-  Hp.Ex(Nat, j => Gc.And({Nt.Mem.get(m, 34n) == Nt.Wd.num{Len(ds)} : Nt.Wd}, Gc.And(Gc.Le(1n+Len(ds), Wo.Done.most()), Gc.And({Nt.Mem.get(m, 35n) == Nt.Wd.num{j} : Nt.Wd}, Gc.And(Mm.Small(j), Bottom(m))))))
+  Gc.And(Gc.And({Nt.Mem.get(m, 34n) == Nt.Wd.num{Len(ds)} : Nt.Wd}, Gc.Lt(Len(ds), Wo.Done.most())), Hp.Ex(Nat, j => Gc.And({Nt.Mem.get(m, 35n) == Nt.Wd.num{j} : Nt.Wd}, Gc.Lt(j, Wo.Turns.most()))))
 
 # the call made k words up to the last collection, and those from the address e to Reg.hp
 def Makes(+m: T.Mem(), +r: Gc.Regs) -> Data:
-  Hp.Ex(Nat, k => Hp.Ex(Nat, e => Gc.And(Gc.And({Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}, Mm.Small(k)), Gc.And({Nt.Mem.get(m, 39n) == Nt.Wd.adr{e} : Nt.Wd}, Gc.Le(e, Gc.Regs.hp(r))))))
+  Gc.And(Hp.Ex(Nat, k => Gc.And({Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}, St.Small(k))), Hp.Ex(Nat, e => Gc.And({Nt.Mem.get(m, 39n) == Nt.Wd.adr{e} : Nt.Wd}, Gc.Le(e, Gc.Regs.hp(r)))))
 
-# WHAT WORK.RUNS NEEDS TOO
-def Work.counts(+ds: List<&2, Th.Call>, h: Ss.Here) -> Data:
-  match h:
-    case Ss.Here{+m, +r, _, _, _}: Gc.And(Steps(ds, m), Makes(m, r))
+# FACT: they are the counts of state.bend
+def counts.of(+ds: List<&2, Th.Call>, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), sp: Steps(ds, m), mk: Makes(m, r)) -> St.Counts.at(ds, Ss.Here{m, r, g, new, old}):
+  match sp mk:
+    case Tuple{a, b} Tuple{_, c}: (a, (b, c))
 
-# The bottom frame
-# ----------------
-
-def bottom.keep(+m: T.Mem(), +new: Ke.Spots(), +old: Ke.Spots(), +n: T.Mem(), +new2: Ke.Spots(), +old2: Ke.Spots(), k: Ah.Keeps(m, new, old, n, new2, old2), b: Bottom(m)) -> Bottom(n):
-  ((_, (_, (_, (_, e)))), _) = k
-  Equal.trans(T.Mem(), Hp.Mem.words(2n, n, Rt.Bottom.frame()), Hp.Mem.words(2n, m, Rt.Bottom.frame()), Tb.Bottom.words(), e, b)
-
-def bottom.word(+m: T.Mem(), +b: Bottom(m), -i: Nat) -> {Nt.Mem.get(Hp.Mem.words(2n, m, Rt.Bottom.frame()), i) == Nt.Mem.get(Tb.Bottom.words(), i) : Nt.Wd}:
-  Equal.cong(T.Mem(), Nt.Wd, ws => Nt.Mem.get(ws, i), Hp.Mem.words(2n, m, Rt.Bottom.frame()), Tb.Bottom.words(), b)
-
-# FACT: it holds no frames
-def bottom.holds(+m: T.Mem(), +new: Ke.Spots(), +old: Ke.Spots(), +b: Bottom(m)) -> Ah.Holds(Re.Frames.tree(Nil{}), m, new, old, Tu.Turn.frame()):
-  +hdr = {Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}} : Nt.Wd}
-  +e0 = {bottom.word(m, b, 0n) : {Nt.Mem.get(m, 2n) == hdr : Nt.Wd}}
-  +e1 = {bottom.word(m, b, 1n) : {Nt.Mem.get(m, 3n) == Nt.Wd.none{} : Nt.Wd}}
-  Inl{Hk.cell.out(Nt.Cell.frame{}, False{}, Re.Pair.trees(Gc.Tree.leaf{hdr}, Gc.Tree.leaf{Nt.Wd.none{}}), m, new, old, Rt.Bottom.frame(), False{},
-    ((%Equal.sym(Nt.Wd, Nt.Mem.get(m, 2n), hdr, e0) : {Nt.Op.size.of(Nt.Cell.frame{}, _) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Op.size.of(Nt.Cell.frame{}, Nt.Mem.get(m, 2n)) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}), ({==},
-      Inr{Inr{({==}, ({==}, ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m, 2n), hdr, e0), ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m, 3n), Nt.Wd.none{}, e1), ({==}, Unit{})))))))}})))}
+def counts.steps(-ds: List<&2, Th.Call>, -m: T.Mem(), -r: Gc.Regs, -g: Hp.Eng, -new: Ke.Spots(), -old: Ke.Spots(), h: St.Counts.at(ds, Ss.Here{m, r, g, new, old})) -> Steps(ds, m):
+  (a, (b, _)) = h
+  (a, b)
 
 # Other words
 # -----------
@@ -77,10 +58,10 @@ def bottom.holds(+m: T.Mem(), +new: Ke.Spots(), +old: Ke.Spots(), +b: Bottom(m))
 def Same(+m: T.Mem(), +n: T.Mem(), +i: Nat) -> Data:
   {Nt.Mem.get(n, i) == Nt.Mem.get(m, i) : Nt.Wd}
 
-def steps.keep(+ds: List<&2, Th.Call>, +m: T.Mem(), +n: T.Mem(), +e34: Same(m, n, 34n), +e35: Same(m, n, 35n), +b2: Bottom(n), h: Steps(ds, m)) -> Steps(ds, n):
+def steps.keep(+ds: List<&2, Th.Call>, +m: T.Mem(), +n: T.Mem(), +e34: Same(m, n, 34n), +e35: Same(m, n, 35n), h: Steps(ds, m)) -> Steps(ds, n):
   match h:
-    case Tuple{+j, Tuple{d, Tuple{few, Tuple{t, Tuple{sm, _}}}}}:
-      (j, (Equal.trans(Nt.Wd, Nt.Mem.get(n, 34n), Nt.Mem.get(m, 34n), Nt.Wd.num{Len(ds)}, e34, d), (few, (Equal.trans(Nt.Wd, Nt.Mem.get(n, 35n), Nt.Mem.get(m, 35n), Nt.Wd.num{j}, e35, t), (sm, b2)))))
+    case Tuple{Tuple{d, few}, Tuple{+j, Tuple{t, sm}}}:
+      ((Equal.trans(Nt.Wd, Nt.Mem.get(n, 34n), Nt.Mem.get(m, 34n), Nt.Wd.num{Len(ds)}, e34, d), few), (j, (Equal.trans(Nt.Wd, Nt.Mem.get(n, 35n), Nt.Mem.get(m, 35n), Nt.Wd.num{j}, e35, t), sm)))
 
 def busy.keep(run: List<&2, Th.Call>, +m: T.Mem(), +n: T.Mem(), +e32: Same(m, n, 32n), +e33: Same(m, n, 33n), h: Th.Busy.has(run, m)) -> Th.Busy.has(run, n):
   match run h:
@@ -103,7 +84,3 @@ def has.keep(t: Ro.Talk, +cs: List<&2, Cu.Cut>, +run: List<&2, Th.Call>, +ds: Li
 def has.call(t: Ro.Talk, +cs: List<&2, Cu.Cut>, +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +qs: Th.Nexts(), +ss: Th.Seens(), +m: T.Mem(), h: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m)) -> {Ro.Table.get(~Pa.Offer, St.Talk.work(t), k) == Some{o} : Maybe<&2, Pa.Offer>}:
   match t h:
     case Ro.Talk{_, _, _, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{e, _}, _}, _}}}}: e
-
-def steps.bottom(-ds: List<&2, Th.Call>, -m: T.Mem(), h: Steps(ds, m)) -> Bottom(m):
-  (_, (_, (_, (_, (_, b))))) = h
-  b
