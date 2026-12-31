@@ -11,7 +11,7 @@ DONE on this base (found, refused, by our own solver):
 DONE on the older base (hash 8ef6276af), not judged again here: lanes_turn_keeps 876, lanes_save_keeps 662, lanes_save_quiet 775 (the save lemma, for Lens.law), lanes_joins_law 3669 (simflow holds this file; do not change it).
 OPEN, owner restroot:
  lanes_rest_first.bend holds (1586): Pieces.law, Read.law, asked, new, echo, Idle.law (with N.Cells.real as a premise).
- lanes_rest_boards.bend: edited half (Read.law with Lines, Pages.law with the cells); NOT checked. `due` lacks N.Lane.waits, `taken` in the others lacks N.Read.wide.
+ lanes_rest_boards.bend holds (1596) without the proof of Deal.law. That proof goes to the new file lanes_rest_due.bend, with `waits` (N.Lane.waits), being written. Deal.law now also wants Cells.real, Pieces.are, Class.now, Read.pieces.
  lanes_rest_all, _whole, _join: old text, do not hold on this base.
 OPEN, owner lanesproof: Own.place, Lane.comes, Root.parks, Task.due (lanes_rest_parks, _waits), N.Lane.gathers in Tasks.law, the join.
 NEXT
@@ -21,4 +21,4 @@ NEXT
 TRAPS
  A match names its values in the order of the parameters. {Nil == Con ..} and {1n+i == 0n} are not Empty for our solver: use K.ff/K.ft with Equal.cong to a Bool. A template that nothing uses is not in the book and so NOT checked. `bend` is a submodule: never commit it. Never change a law, a premise or a .md file without a yes.
 HOW. One file: `bun tools/bend-synth/preflight.ts FILE`, then `bun tools/check.ts FILE.bend` in the root ("the solver finds N of N defs"). Only one check at a time (15 GB). No whole book.
-LAST CHECK: lanes_rest_first 1586, lanes_rest_opens 1003, lanes_rest_others 1699 found, 0 refused (Lanes.law, Echo.law, Echo.first and Opens.law, with the premises r < 2 and Links.boards(ls)).
+LAST CHECK: lanes_rest_boards 1596, lanes_rest_first 1586, lanes_rest_opens 1003, lanes_rest_others 1699 found, 0 refused (Lanes.law, Echo.law, Echo.first and Opens.law, with the premises r < 2 and Links.boards(ls)).
