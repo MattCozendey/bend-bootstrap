@@ -4,8 +4,7 @@
 # FACT ends: from a lane at the call of Rt.done, whatever the host answers, the machine comes before the return of the status that the turn ends with, or before that of no more memory; what it says to the host is then in the
 # memory. From ./lane_last.bend and `way` of ../../Link/proofs/lane_ways.bend. The number of steps is Ds.Done.steps, so no premise says that Native has enough of them.
 #
-# NOT YET FOR A LANE: the link allows 8 registers (StateInv of ../../Link/proofs/contracts.bend, and Exp.is_valid in ProgEnv), and a lane has more. Until the link allows them, the premises h and pe are false for a program for
-# lanes, so the FACT says nothing of it. The text needs no change then.
+# The premises h and pe allow the registers of a lane (Regs of ../../Link/proofs/state.bend, Reg.is_valid of ../../Link/proofs/valid.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -33,7 +32,8 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/walk.bend as Hw
 import ../../Link/proofs/cells.bend as Ce
-import ../../Link/proofs/session.bend as Sx
+import ../../Link/proofs/contracts.bend as Ic
+import ../../Link/proofs/rel.bend as Lr9
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_hop.bend as H
 import ../../Link/proofs/ins_walk.bend as Wk
@@ -49,6 +49,12 @@ def Words() -> Data:
 # where the walk begins: the variables vs and the buffers v, and what the host does from there on
 type Begin is Data:
   Begin{ev: I.Env, vs: Hw.Vs(), v: Mm.Buffers, b: Nat, ts: Tu.Rounds(), gs: Tu.Grants()}
+
+# the answers oks of the engine are those of the host
+def Fits(a: Begin, +oks: List<&2, Bool>) -> Data:
+  match a:
+    case Begin{+ev, _, _, _, _, +gs}:
+      Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks)
 
 # the machine comes before the return of the word w, in the state s
 def Last(a: Begin, +w: Nt.Wd, +s: Nt.State) -> Data:
@@ -130,13 +136,13 @@ def ended.of(+T: Begin, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +k
   (l, ({==}, goal.of(T, l, y, max, us, v, n, enough, r0, r, e, go, goal)))
 
 # what the machine does, with answers oks that fit to those of the host
-def Out(+T: Begin, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +m: Words(), +pg: Nat, +v: Fl.Val, +gs: Tu.Grants()) -> Data:
-  Hp.Ex(List<&2, Bool>, oks => Gc.And(Sx.OpenAllTrue(gs, oks), Hp.Ex(Ls.Lane(), l => Gc.And({Ls.rec(l) == La.Rec(q, ks, w, m, Eng(pg, max, oks)) : Ls.Rec}, Ended(T, l, Lr.Bare(y, max), us, v)))))
+def Out(+T: Begin, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +m: Words(), +pg: Nat, +v: Fl.Val) -> Data:
+  Hp.Ex(List<&2, Bool>, oks => Gc.And(Fits(T, oks), Hp.Ex(Ls.Lane(), l => Gc.And({Ls.rec(l) == La.Rec(q, ks, w, m, Eng(pg, max, oks)) : Ls.Rec}, Ended(T, l, Lr.Bare(y, max), us, v)))))
 
-def out.of(+ev: I.Env, +vs: Hw.Vs(), +v0: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == U32.to_nat(I.Env.most(ev)) : Nat}, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +pg: Nat, +new: He.Spots(), +old: He.Spots(), +zs: Gc.Tree,
+def out.of(+ev: I.Env, +vs: Hw.Vs(), +v0: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == Md.Max(I.Env.most(ev)) : Nat}, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +pg: Nat, +new: He.Spots(), +old: He.Spots(), +zs: Gc.Tree,
   +low: Gc.Le(Nu.n24(), w), +side: Side(y, max, q, us, ks, w, x, m, r, pg, Nil{}, new, old, zs), +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(ev)), +n: Nat, +v: Fl.Val, +enough: Gc.Le(Ds.Done.steps(max, v), n), +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +ws: Words(),
   +seen: Bl.Sees.each(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})), m, new, old, ks, ws), +c: Nt.Ins, +e: {Wk.Code(Nt.Fn.rt{0n}, ws, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>},
-  h: Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Sx.OpenAllTrue(gs, oks), Wa.Ways(n, ev, ws, c, I.St{m, Regs(r, us), pg}, vs, v0, b, ts, gs, oks))>) -> Out(Begin{ev, vs, v0, b, ts, gs}, y, max, q, us, ks, w, m, pg, v, gs):
+  h: Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), Wa.Ways(n, ev, ws, c, I.St{m, Regs(r, us), pg}, vs, v0, b, ts, gs, oks))>) -> Out(Begin{ev, vs, v0, b, ts, gs}, y, max, q, us, ks, w, m, pg, v):
   (+oks, (ho, go)) = h
   +g = {Eng(pg, max, oks) : Hp.Eng}
   +s = Lm.St(m, r, g, us)
@@ -146,9 +152,9 @@ def out.of(+ev: I.Env, +vs: Hw.Vs(), +v0: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(),
     La.ends(y, fine, wide, max, q, us, ks, w, x, m, r, g, new, old, zs, low, side.oks(y, max, q, us, ks, w, x, m, r, pg, Nil{}, oks, new, old, zs, side), I.Env.fs(ev), linked, n, v, good, ws, seen))))
 
 # FACT ends
-def ends(+ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +vs: Hw.Vs(), +v0: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == U32.to_nat(I.Env.most(ev)) : Nat},
+def ends(+ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Lr9.Nums.has_host(I.Env.n(ev)) : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +vs: Hw.Vs(), +v0: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == Md.Max(I.Env.most(ev)) : Nat},
   +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +pg: Nat, +new: He.Spots(), +old: He.Spots(), +zs: Gc.Tree, +low: Gc.Le(Nu.n24(), w), +side: Side(y, max, q, us, ks, w, x, m, r, pg, Nil{}, new, old, zs), +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(ev)), +v: Fl.Val,
   +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +ws: Words(), +seen: Bl.Sees.each(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})), m, new, old, ks, ws), +c: Nt.Ins, +e: {Wk.Code(Nt.Fn.rt{0n}, ws, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, +pe: I.Env.pe(ev, v0),
-  h: H.Comes(Nt.Fn.rt{0n}, ws, ev, H.Low(), I.St{m, Regs(r, us), pg}, v0, gs, Hw.Start(vs, v0, b, ts, gs, I.Env.qs(ev)))) -> Out(Begin{ev, vs, v0, b, ts, gs}, y, max, q, us, ks, w, m, pg, v, gs):
+  h: H.Comes(Nt.Fn.rt{0n}, ws, ev, H.Low(), I.St{m, Regs(r, us), pg}, v0, gs, Hw.Start(vs, v0, b, ts, gs, I.Env.qs(ev)))) -> Out(Begin{ev, vs, v0, b, ts, gs}, y, max, q, us, ks, w, m, pg, v):
   +n = Ds.Done.steps(max, v)
   out.of(ev, vs, v0, b, ts, gs, y, fine, wide, max, em, q, us, ks, w, x, m, r, pg, new, old, zs, low, side, linked, n, v, K.le.refl(n), good, ws, seen, c, e, Wa.way(n, ev, hm, hx, Nt.Fn.rt{0n}, ws, c, I.St{m, Regs(r, us), pg}, vs, v0, b, ts, gs, pe, e, h))
