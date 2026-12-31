@@ -249,9 +249,9 @@ def Run(+m: Nat, +cs: Mm.Buffers) -> Mst():
 def Works(+m: Nat, +cs: Mm.Buffers) -> Mst():
   Me.St.then(Md.Load(cs), vs => bs => Tn.Loop(m, vs, bs))
 
-# the dispatch ends, and leaves the buffers u for the host. The Way is shorter
+# the dispatch ends, and leaves the buffers u for the host. The Way is shorter. It wrote no word of control behind its machine (Tail), and not the program (`machine` of ../../Machine/proofs/code_kept.bend)
 def Ends(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +m: Nat, +cs: Mm.Buffers) -> Type:
-  Sigma<B.Vars(), ws => Sigma<Mm.Buffers, u => {Run(m, cs) == Some{Me.St{ws, u}} : Mst()} & Sigma<Nat, j => Gc.Le(1n+j, k) & Sh.Asked(j, d, o, g, fx, s, r, w, xs, u)>>>
+  Sigma<B.Vars(), ws => Sigma<Mm.Buffers, u => Gc.And({Run(m, cs) == Some{Me.St{ws, u}} : Mst()}, Fr.Tail(N.Prog.two(g), cs, u)) & Sigma<Nat, j => Gc.Le(1n+j, k) & Sh.Asked(j, d, o, g, fx, s, r, w, xs, u)>>>
 
 # the lane is at the first call, with i turns after the next one, and n passes of the loop. v: its view. It wrote no word of control behind its machine, in no slice (Tail)
 def Comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w: Nat, +m: Nat, +cs: Mm.Buffers) -> Type:
@@ -281,10 +281,11 @@ def stops.of(+j: Nat, +k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix
   (b1, b2) = sa
   (+u, (e, (+vw, t2))) = h
   +two = N.Prog.two(g)
+  +tl = {Bh.both.trans(Nat.sub(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), Sl.Slice.links(two)), cs, cs2, u, Sl.Slice.links(two), t, t2) : Fr.Tail(two, cs, u)}
   +x = Saves(y, w)
   +b = {Bh.both.trans(128n, v, w, x, Sl.Slice.links(two), b1, sv) : Behind(two, v, x)}
   +st2 = {moved(y, w, 0, q, near(y, w, 0, {==}, {==}, {==}, {==}, {==}, g5), st) : S.Control.is(x, 0, q)}
-  (ws, (u, (run(m, cs, vs, ws, cs2, u, a, l, e), (j, (le, (x, (y, (((vw, saved(y, w, g5)), ((blank(two, v, x, b, bl), Fr.rest(g, r, 0, n0, cs, u, Bh.both.trans(Nat.sub(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), Sl.Slice.links(two)), cs, cs2, u, Sl.Slice.links(two), t, t2), (x, vw), rs)),
+  (ws, (u, ((run(m, cs, vs, ws, cs2, u, a, l, e), tl), (j, (le, (x, (y, (((vw, saved(y, w, g5)), ((blank(two, v, x, b, bl), Fr.rest(g, r, 0, n0, cs, u, tl, (x, vw), rs)),
     ((q, (st2, kept.saves(Tn.Asked(q), y, w, g5, kept))), (memory.saves(y, w, memory(v, w, b2, mem)), count.saves(y, w, g5, c))))),
       (%Equal.sym(U32, Sv.Spirv.control(x, 0), q, Bh.control(x, 0, q, st2)) : So.Way(j, d, g, fx, s, Bh.Keep(_), o, xs, y, x); way(j, d, g, fx, s, Tn.Asked(q), o, xs, y, y, w, f, g5, wy))))))))))
 

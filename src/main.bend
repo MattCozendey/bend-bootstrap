@@ -246,6 +246,7 @@ import ./Targets/Spirv/Build/proofs/lanes_arrives_real.bend as LanesArrivesReal
 import ./Targets/Spirv/Build/proofs/lanes_solo_on.bend as LanesSoloOn
 import ./Targets/Spirv/Build/proofs/lanes_solo_goes.bend as LanesSoloGoes
 import ./Targets/Spirv/Build/proofs/lanes_solo_kept.bend as LanesSoloKept
+import ./Targets/Spirv/Machine/proofs/code_kept.bend as LanesCodeKept
 import ./Targets/Spirv/Build/proofs/lanes_solo_state.bend as LanesSoloState
 import ./Targets/Spirv/Build/proofs/lanes_solo_call_real.bend as LanesSoloCallReal
 import ./Targets/Spirv/Build/proofs/lanes_since.bend as LanesSince
