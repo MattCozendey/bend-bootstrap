@@ -12,8 +12,8 @@ import ./last.bend as Ls
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Flow/impl.bend as Fl
-import ../../../Flow/spec.bend as Fs
 import ../done_spec.bend as Ds
+import ../../../Flow/spec.bend as Fs
 import ../../../Runtime/impl.bend as Rt
 import ../rel.bend as Re
 

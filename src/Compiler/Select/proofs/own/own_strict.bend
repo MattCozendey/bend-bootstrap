@@ -2,9 +2,9 @@
 
 import Base
 import ./sim_spec.bend as SsQ
+import ../sim_spec.bend as Ss
 import ../../../Runtime/impl.bend as Rt
 import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ./rt_fields.bend as RfQ
@@ -16,18 +16,18 @@ import ../../impl.bend as Sl
 import ../rt_fields.bend as Rf
 import ../../../../Book/impl.bend as Bk
 import ./own_done_spec.bend as DsN
-import ../../../Flow/impl.bend as Fl
-import ../sim_val.bend as Sv
 import ../strict_fields.bend as Sf
+import ../../../Flow/impl.bend as Fl
 import ../done_spec.bend as Ds
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../sim_val.bend as Sv
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./own_sim_heap.bend as ShN
 import ./own_strict_fields.bend as SfN
 import ./sim_heap.bend as ShQ
-import ../../../Runtime/proofs/gc_lin.bend as L
-import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/gc_fits.bend as Ft
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_ops.bend as O
 import ../rt_norm.bend as Rn
 import ../../../../Shared/proofs/nums.bend as Nu

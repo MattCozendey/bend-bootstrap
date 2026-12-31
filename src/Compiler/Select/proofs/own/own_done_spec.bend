@@ -1,10 +1,10 @@
 # done_spec.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own_done.py
 
 import Base
-import ../../../Native/impl.bend as Nt
 import ../sim_spec.bend as Ss
-import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ../../../Flow/impl.bend as Fl
@@ -84,20 +84,3 @@ def Ended(+own9: Ls.Lane(), +x: Ss.Fix, t: Fs.Turn, +r: Nt.Res) -> Data:
       Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res})
     case _:
       Empty
-
-law ends:
-  for +own9: Ls.Lane()
-  for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
-  for +v: Fl.Val
-  for +good: Ss.T(Ss.Call.is_good(Ss.Call.done{v}))
-  for +h: Ss.Here
-  for +live: Ls.Here.tight(own9, x, h)
-  for +ws: List<&2, Nt.Wd>
-  for +holds: SsQ.Here.all(Ls.own(own9), h, Ss.Call.trees(Ss.Call.done{v}), ws)
-  for +asks: Ss.Call.asks(x, Ss.Call.done{v})
-  for +o: Ss.Go
-  for +names: {Ss.Go.fn(o) == Some{Ss.Call.fn(Ss.Call.done{v})} : Maybe<&2, Nt.Fn>}
-  for +n: Nat
-  Gc.Alt(Ss.Ends.more(Me9.Done.steps(Ss.Fix.max(x), v), n, Ss.Go.run(n, o, ws, SsQ.Here.state(Ls.own(own9), h), Ss.Fix.fs(x))), Gc.Alt(Me9.Ends.full(x, Ss.Go.run(n, o, ws, SsQ.Here.state(Ls.own(own9), h), Ss.Fix.fs(x))),
-    Ended(own9, x, Fs.Val.turn(v), Ss.Go.run(n, o, ws, SsQ.Here.state(Ls.own(own9), h), Ss.Fix.fs(x)))))

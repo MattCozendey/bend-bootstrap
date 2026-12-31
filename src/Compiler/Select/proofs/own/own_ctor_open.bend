@@ -1,12 +1,12 @@
 # ctor_open.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own_done.py
 
 import Base
+import ../sim_spec.bend as Ss
 import ../../../Flow/impl.bend as Fl
 import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
-import ../rel.bend as Re
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../rel.bend as Re
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ./sim_spec.bend as SsQ
@@ -15,24 +15,24 @@ import ../ctor_open.bend as Me9
 import ../../../Flow/proofs/view.bend as Fv
 import ../sim_seen.bend as Sk
 import ../../impl.bend as Sl
-import ../rt_fields.bend as Rf
-import ../../../Runtime/proofs/gc_ops.bend as O
-import ../../../Runtime/proofs/gc_lin.bend as L
 import ../sim_arm.bend as Sm
+import ../../../Runtime/proofs/gc_ops.bend as O
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../Runtime/proofs/gc_lin.bend as L
+import ../rt_fields.bend as Rf
 import ./sim_arm.bend as SmQ
 import ../../../../Shared/shared.bend as Sd
 import ./sim_heap.bend as ShQ
 import ./own_strict_fields.bend as SfN
-import ../done_spec.bend as Ds
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../done_spec.bend as Ds
 import ./own_done_spec.bend as DsN
 import ../../../Runtime/impl.bend as Rt
 import ./own_sim_heap.bend as ShN
 import ./rt_fields.bend as RfQ
 import ./own_strict.bend as StN
-import ../sim_run.bend as Sr
 import ../strict_fields.bend as Sf
+import ../sim_run.bend as Sr
 import ./rt_kit.bend as RkQ
 import ../done_read.bend as Dr
 import ./sim_val.bend as SvQ

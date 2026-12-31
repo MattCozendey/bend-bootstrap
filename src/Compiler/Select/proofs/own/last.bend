@@ -161,11 +161,14 @@ def end.eq(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: H
   (_, (e, _)) = live
   e
 
+def end.is(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old)) -> {Sp.Regs.end(r) == Ow.Top(g) : Nat}:
+  Equal.trans(Nat, Sp.Regs.end(r), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), Ow.Top(g), end.eq(l, y, lq, max, r, g, new, old, live), Equal.sym(Nat, Ow.Top(g), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), Ow.pages(g)))
+
 # LEMMA: gc_heap.bend, store
 def store(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old), +a: Nat, +w: Nt.Wd, +le: Sp.Lt(a, Sp.Regs.end(r)), +no: {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}) ->
   {Nt.State.store(Ow.state(own(l), m, r, g), a, w) == Some{Ow.state(own(l), Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}:
   Ow.store(at(l, r), y, lq, max, m, r, g, new, old, block(l, y, lq, max, r, g, new, old, live), a, w,
-    (%Equal.trans(Nat, Sp.Regs.end(r), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), Ow.Top(g), end.eq(l, y, lq, max, r, g, new, old, live), Equal.sym(Nat, Ow.Top(g), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), Ow.pages(g))) : Sp.Lt(a, _); le), no)
+    (%end.is(l, y, lq, max, r, g, new, old, live) : Sp.Lt(a, _); le), no)
 
 # The free words
 # --------------
@@ -401,7 +404,7 @@ def ended.live(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +
 
 # LEMMA: the memory reaches past the bottom frame
 def end.low(+l: Lane(), +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(4n, Sp.Regs.end(r)):
-  %Equal.sym(Nat, Sp.Regs.end(r), Ow.Top(g), Equal.trans(Nat, Sp.Regs.end(r), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), Ow.Top(g), end.eq(l, y, lq, max, r, g, new, old, live), Equal.sym(Nat, Ow.Top(g), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), Ow.pages(g)))) : Sp.Le(4n, _)
+  %Equal.sym(Nat, Sp.Regs.end(r), Ow.Top(g), end.is(l, y, lq, max, r, g, new, old, live)) : Sp.Le(4n, _)
   L.fst(Sp.Le(4n, Ow.Top(g)), Sp.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(at(l, r), y, fine, lq, max, r, g, new, old, block(l, y, lq, max, r, g, new, old, live)))
 
 # there is no memory for the bytes: nothing is known of it then. This may be for any lane

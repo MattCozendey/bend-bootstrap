@@ -27,6 +27,9 @@ def bare(t):
     t=re.sub(r'(?<![\w.])Gr\.live\.pages\(y',r'Ls.end.eq(own9, y',t)
     t=t.replace('Ah.Flats(','Ow.Flats(Ls.own(own9), ')
     t=re.sub(r'(?<![\w.])(Ds\.)?Ends\.full\(x, ','Ls.Full(',t)
+    if 'Do.' in t or 'Me9.' in t:
+        t=re.sub(r'(?<![\w.])Rt\.Exp\.free\(','Le.Exp.free(own9, ',t)
+        t=re.sub(r'(?<![\w.])Me9\.(Out|Ask|Open|Done)\.code\(Me9\.Layout',r'Le.\1.code(own9, Me9.Layout',t).replace('Me9.Free.at(','Le.Free.at(own9, ').replace('Me9.ask.turn(','Le.turn(').replace('Da.ask.read(','Lk.ask.read(')
     while True:
         m=re.search(r'(?<![\w.])\w+\.need\.\w+\(',t)
         if not m: break
@@ -70,5 +73,10 @@ OVER={
  ('done_grow','grow.split'): lambda t: t.replace('s: Grows(','s: Lg.Grows(').replace(call(t,'ensure.any('),'runs(p)'),
  ('done_grow','grow.goes'): lambda t: t.replace('ensure.grows(','Lg.grows(').replace(', '+call(t,'need.room('),''),
  ('done_grow','put.goes'): lambda t: t.replace(call(t,'free.two(') if 'PN.free.two(' not in t else call(t,'PN.free.two('),'Ls.two(own9'+R8+')'),
+ ('done_ends','frame'): lambda t: t.replace(call(t,'past.free('),'Le.past(own9, y, layout, q, max, r, g, new, old, Ls.live.out(own9, y, q, max, st, ps, m, r, g, new, old, live), room)').replace('Tuple{+live, +room}','Tuple{+live, +room}'),
+ ('done_ends','keep.state'): lambda t: t.replace('Hp.set.next(m, r, g, w)','Le.keep.state(own9, m, r, g, w)'),
+ ('done_ends','keep.live'): lambda t: t.replace('Hp.next(y, q, max, r, g, new, old, ','Le.keep.live(own9, y, q, max, r, g, new, old, '),
+ ('done_ends','free.exp'): lambda t: t.replace('Hp.free(y, layout, q, max, m, r, g, new, old, ','Le.exp(own9, y, layout, q, max, m, r, g, new, old, '),
 }
+drop|={('done_spec','ends')}|{('done_ends',n) for n in ('past.free','call.goal','Ds.ends')}
 drop|={('strict_fields','hp.low'),('strict_fields','cells.low'),('done_put','free.two'),('done_slot','zero.keeps')}|{('done_grow',n) for n in ('ensure.code','ensure.any','Grows','ensure.grows','ensure.named','need.room')}

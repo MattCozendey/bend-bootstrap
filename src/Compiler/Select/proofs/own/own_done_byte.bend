@@ -3,22 +3,22 @@
 import Base
 import ./rt_fields.bend as RfQ
 import ./sim_spec.bend as SsQ
-import ../../../Native/impl.bend as Nt
 import ../sim_spec.bend as Ss
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ./own_done_spec.bend as DsN
 import ../../../Flow/impl.bend as Fl
 import ../done_spec.bend as Ds
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../done_byte.bend as Me9
 import ../sim_run.bend as Sr
 import ./rt_kit.bend as RkQ
 import ./own_byte.bend as BtN
 import ../../../Runtime/impl.bend as Rt
-import ../rel.bend as Re
 import ../../impl.bend as Sl
+import ../rel.bend as Re
 import ./own_ctor_open.bend as CoN
 import ../sim_val.bend as Sv
 

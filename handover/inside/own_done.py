@@ -83,6 +83,8 @@ for f in files:
             if h in imp: used.setdefault(h,imp[h])
         used['Ow']=RP+'own_heap.bend'; used['Dp9']=OUT+'deep.bend'
         if 'Lr.' in t: used['Lr']=OUT+'last_read.bend'
+        if 'Lk.' in t: used['Lk']=OUT+'last_ask.bend'
+        if 'Le.' in t: used['Le']=OUT+'last_code.bend'
         if 'Lg.' in t: used['Lg']=OUT+'last_grow.bend'
         if last((f,n)): used['Ls']=OUT+'last.bend'
         for h,g in {'Gce9':RP+'gc_cells.bend','Hp':RP+'gc_heap.bend','L':RP+'gc_lin.bend','K':root+'Shared/proofs/kit.bend'}.items():
