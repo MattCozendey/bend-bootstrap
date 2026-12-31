@@ -49,6 +49,14 @@ import ./Front/Gate/proof.bend as GateProof
 import ./Front/Load/proofs.bend as LoadProof
 import ./Demand/proof.bend as DemandProof
 import ./front.bend as Front
+import ./Targets/Pair/Model/proofs/alone.bend as Checked0
+import ./Targets/Pair/Model/proofs/launch.bend as Checked1
+import ./Targets/Pair/link.bend as Checked2
+import ./Targets/Pair/proofs/owed.bend as Checked3
+import ./Targets/Pair/proofs/packet.bend as Checked4
+import ./Targets/Pair/proofs/slots.bend as Checked5
+import ./Targets/Pair/role.bend as Checked6
+import ./Targets/Wasm/Model/proofs/steps.bend as Checked7
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
