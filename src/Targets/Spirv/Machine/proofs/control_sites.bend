@@ -338,17 +338,6 @@ def small.if(x: Bool, +j: Nat, +e: {Nat.is_le(j, 128n) == x : Bool}, h: Yes(Ct.W
 def small.of(+j: Nat, h: Yes(Ct.Word.own(C.Who(C.Links(0n, False{}, 64), j), 1n))) -> Yes(Nat.is_le(j, 128n)):
   small.if(Nat.is_le(j, 128n), j, {==}, h)
 
-def two.of(+c: U32, g: {c == 2 : U32}, h: Yes(Bool.not(U32.is_eq(c, 2)))) -> {False{} == True{} : Bool}:
-  Equal.trans(Bool, False{}, Bool.not(U32.is_eq(2, 2)), True{}, {==}, (%g : Yes(Bool.not(U32.is_eq(_, 2))); h))
-
-def not.two(+c: U32, x: Bool, +e: {Nat.is_eq(U32.to_nat(c), 2n) == x : Bool}, h: Yes(Bool.not(U32.is_eq(c, 2)))) -> Yes(Bool.not(x)):
-  match x:
-    case False{}:
-      {==}
-    case True{}:
-      +g = Equal.trans(U32, c, Gr.U(U32.to_nat(c)), 2, Equal.sym(U32, Gr.U(U32.to_nat(c)), c, is.u(c)), Equal.cong(Nat, U32, z => Gr.U(z), U32.to_nat(c), 2n, K.eq.nat(U32.to_nat(c), 2n, e)))
-      two.of(c, g, h)
-
 def less.nat(+c: U32, h: Yes(U32.is_lt(c, 128))) -> Yes(Nat.is_lt(U32.to_nat(c), 128n)):
   %Nt.lt.to(c, 128) : Yes(_)
   h
@@ -360,10 +349,10 @@ def rel.in(+two: Nat, +k: Nat, h: Yes(Nat.is_le(k, 128n))) -> Yes(Nat.is_le(Nat.
 def reg.at(+l: Nat, +two: Nat, +b: Bool, +w: U32, +v: Bool, +c: U32, +j: U32, +f: Fits(two), +o: Yes(Nat.is_lt(l, 64n)), +h: Yes(Ct.Reg.own(c)), e: {U32.add(Gr.U(Nat.mul(l, C.Size(two))), c) == j : U32}) -> Zoned(l, two, b, w, T.Touch{v, 0, j}):
   +a = Nat.mul(l, C.Size(two))
   +k = U32.to_nat(c)
-  +less = less.nat(c, K.and.l(U32.is_lt(c, 128), Bool.not(U32.is_eq(c, 2)), h))
+  +less = less.nat(c, K.and.l(U32.is_lt(c, 128), Bool.not(C.Common(k)), h))
   %e : Zoned(l, two, b, w, T.Touch{v, 0, _})
   Co.regs(l, two, b, w, k, v, U32.add(Gr.U(a), c), word.nat(a, c, room(l, two, k, f, o, K.le.trans(k, 128n, C.Size(two), K.lt.weak(k, 128n, less), K.le.add(128n, Nat.add(128n, Nat.mul(32n, two)))))), o, less,
-    not.two(c, Nat.is_eq(k, 2n), {==}, K.and.r(U32.is_lt(c, 128), Bool.not(U32.is_eq(c, 2)), h)))
+    K.and.r(U32.is_lt(c, 128), Bool.not(C.Common(k)), h))
 
 # the word c of the links of the slice m, as a number
 def link.nat(+m: Nat, +two: Nat, +c: U32, +f: Fits(two), +o: Yes(Nat.is_lt(m, 64n)), +less: Yes(Nat.is_le(U32.to_nat(c), 128n))) ->

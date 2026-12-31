@@ -236,8 +236,8 @@ def busy(+x: Bool, +y: Bool, +f: Gc.Alt({x == False{} : Bool}, S.Yes(y)), -A: Da
 
 def piece(+g: N.Prog, +e: U32, +l: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +x: Bool, +y: Bool, +f: Gc.Alt({x == False{} : Bool}, S.Yes(y)), h: N.Piece.now(g, e, l, cs, bs, v, p, k, c, x)) -> N.Piece.now(g, e, l, cs, bs, v, p, k, c, y):
   match cs h:
-    case S.Cells{_, _, _, _} Inl{(a, (+s, (b, d)))}:
-      Inl{(a, (s, (b, busy(x, y, f, N.Space.idle(N.Prog.nums(g), v, s), d))))}
+    case S.Cells{_, _, _, _} Inl{(a, (+s, (b, (i, d))))}:
+      Inl{(a, (s, (b, (i, busy(x, y, f, N.Space.idle(N.Prog.nums(g), v, s), d)))))}
     case S.Cells{_, _, _, _} Inr{a}:
       Inr{a}
 

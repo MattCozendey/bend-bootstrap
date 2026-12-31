@@ -26,7 +26,7 @@ def eight(+n: Nat, +h: {Nu.fits(Nm.n29(), n) == True{} : Bool}) -> A.Fits(n):
 
 # all that ./lanes_areas.bend asks of the state
 def stands() -> A.Stands(Tune.layout(), Re.Mem(), Re.Shown(), Re.Notes(), [S.Lane{0n, Re.Root()}, S.Lane{1n, Re.Help()}]):
-  A.stands(Tune.layout(), Re.Mem(), Re.Shown(), Re.Notes(), [S.Lane{0n, Re.Root()}, S.Lane{1n, Re.Help()}], Re.Bs(), Re.cells(), Re.places(), (({==}, {==}), (({==}, {==}), Unit{})), eight(U32.to_nat(139264), {==}))
+  A.stands(Tune.layout(), Re.Mem(), Re.Shown(), Re.Notes(), [S.Lane{0n, Re.Root()}, S.Lane{1n, Re.Help()}], Re.Bs(), Re.cells(), Re.places(), (({==}, {==}), (({==}, {==}), Unit{})), eight(U32.to_nat(140288), {==}))
 
 # the lane 1 finishes, with its value in the frame at 72
 def finish() -> Ar.Areas.fine(F.Areas(Ln.Halves(8n), Re.Id(), 72n)):
@@ -43,7 +43,7 @@ def Notes.left() -> List<&2, Gc.Spot>:
 def left() -> A.Stands(Tune.layout(), Re.Mem(), Re.Shown(), Notes.left(), [S.Lane{0n, Re.Root()}, S.Lane{1n, Re.Help()}]):
   (((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), (({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{})),
     (({==}, (({==}, Unit{}), (({==}, ({==}, ({==}, Unit{}))), ({==}, ({==}, ({==}, Unit{})))))), {==})),
-    ((({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))))))), ((({==}, {==}), (({==}, {==}), Unit{})), eight(U32.to_nat(139264), {==}))))
+    ((({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))))))), ((({==}, {==}), (({==}, {==}), Unit{})), eight(U32.to_nat(140288), {==}))))
 
 # the lane 1 goes on in that place, with two entries. The frame that gets the value is the shown one
 def adopt() -> Ar.Areas.fine(X.Areas(Ln.Halves(8n), Re.Id(), 2010n, 8256n, 64n, 2000n, [X.Ent{Ar.Num{1}, Ar.Num{2}, Ar.Num{3}, Ar.Num{4}}, X.Ent{Ar.Num{1}, Ar.Num{2}, Ar.Num{3}, Ar.Num{4}}])):
