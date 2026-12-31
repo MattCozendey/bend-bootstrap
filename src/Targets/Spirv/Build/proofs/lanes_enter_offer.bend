@@ -120,9 +120,15 @@ def Turn.w(t: N.Turn) -> Nat:
     case N.Turn{_, _, _, _, _, w}:
       w
 
+# the lane l has no work and nothing to say, and its memory is idle or not made
+def Waits(t: N.Turn, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+  match t:
+    case N.Turn{+g, _, _, _, +e, _}:
+      N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, l, cs, bs)
+
 # the lane l has the task that enters the frame of the offer f, and the board of the lane j says its record as the offer k
 def Task(+t: N.Turn, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task>, +j: Nat, +k: Nat, +id: Nat, +f: S.Offer, +fs: S.Frames()) -> Data:
-  Gc.And(N.Task.in(ts, S.Task.new(id, f, fs, l)), Gc.And(S.Record.at(cs, id, S.Offer.frame(f), fs), Bt.Slot.is(bs, N.Turn.two(t), j, Bt.Place(U32.is_eq(N.Other(Turn.r(t)), 1), 1n+k), S.Bytes(id))))
+  Gc.And(Waits(t, l, cs, bs), Gc.And(N.Task.in(ts, S.Task.new(id, f, fs, l)), Gc.And(S.Record.at(cs, id, S.Offer.frame(f), fs), Bt.Slot.is(bs, N.Turn.two(t), j, Bt.Place(U32.is_eq(N.Other(Turn.r(t)), 1), 1n+k), S.Bytes(id)))))
 
 def lane.of(xs: List<&2, Nat>) -> Nat:
   match xs:
@@ -146,18 +152,19 @@ def Got(+t: N.Turn, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task
 def Read(+t: N.Turn, +xs: Xs(), +bs: Mm.Buffers) -> Data:
   Bt.Shown(xs, 0n, bs, N.Turn.two(t), U32.is_eq(N.Other(Turn.r(t)), 1), Turn.e(t))
 
-def due.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +m: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task>, +xs: Xs(), +ys: Xs(), +i: Nat, +h: Nat, +j: Nat, +k: Nat, +id: Nat, +f: S.Offer, +fs: S.Frames(), +sx: Read(N.Turn{g, q, s, r, e, w}, xs, bs), +sy: Read(N.Turn{g, q, s, r, e, w}, ys, bs),
+def due.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +m: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task>, +xs: Xs(), +ys: Xs(), +i: Nat, +h: Nat, +j: Nat, +k: Nat, +id: Nat, +f: S.Offer, +fs: S.Frames(), +wa: N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, m, cs, bs), +sx: Read(N.Turn{g, q, s, r, e, w}, xs, bs), +sy: Read(N.Turn{g, q, s, r, e, w}, ys, bs),
   +a: A.Takes(xs, l, i, h), +in: N.Task.in(ts, S.Task.new(id, f, fs, m)), +la: {S.Tasks.lanes([S.Task.new(id, f, fs, m)]) == [l] : List<&2, Nat>}, +rc: S.Record.at(cs, id, S.Offer.frame(f), fs), +tk: A.Takes(ys, m, j, k), +sl: Bt.Slot.is(bs, N.Prog.two(g), j, Bt.Place(U32.is_eq(N.Other(r), 1), 1n+k), S.Bytes(id))) -> Got(N.Turn{g, q, s, r, e, w}, l, cs, bs, ts, i, h):
   +t0 = {N.Turn{g, q, s, r, e, w} : N.Turn}
   +ml = {head.eq(m, l, la) : {m == l : Nat}}
   +tk2 = {(%ml : A.Takes(ys, _, j, k); tk) : A.Takes(ys, l, j, k)}
+  +wa2 = {(%ml : N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, _, cs, bs); wa) : N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, l, cs, bs)}
   +in2 = {(%ml : N.Task.in(ts, S.Task.new(id, f, fs, _)); in) : N.Task.in(ts, S.Task.new(id, f, fs, l))}
-  (id, (f, (fs, moved(t0, l, cs, bs, ts, i, h, j, k, id, f, fs, same(xs, ys, bs, N.Prog.two(g), U32.is_eq(N.Other(r), 1), e, l, i, h, j, k, sx, sy, a, tk2), (in2, (rc, sl))))))
+  (id, (f, (fs, moved(t0, l, cs, bs, ts, i, h, j, k, id, f, fs, same(xs, ys, bs, N.Prog.two(g), U32.is_eq(N.Other(r), 1), e, l, i, h, j, k, sx, sy, a, tk2), (wa2, (in2, (rc, sl)))))))
 
 def due(t: N.Turn, u: S.Task, +o: Nat, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task>, +xs: Xs(), +i: Nat, +h: Nat, +sx: Read(t, xs, bs), +a: A.Takes(xs, l, i, h), +in: N.Task.in(ts, u), +la: {S.Tasks.lanes([u]) == [l] : List<&2, Nat>}, d: N.Task.due(t, o, cs, bs, u)) -> Got(t, l, cs, bs, ts, i, h):
   match t u d:
-    case N.Turn{+g, +q, +s, +r, +e, +w} S.Task{Some{S.Own{+id, +f, +fs}}, S.Hand.runs{+m}, +p, +es} Tuple{_, Tuple{+eu, Tuple{+rc, Tuple{+ys, Tuple{+j, Tuple{+k, Tuple{_, Tuple{+sy, Tuple{_, Tuple{+tk, +sl}}}}}}}}}}:
-      due.of(g, q, s, r, e, w, l, m, cs, bs, ts, xs, ys, i, h, j, k, id, f, fs, sx, sy, a, (%eu : N.Task.in(ts, _); in), (%eu : {S.Tasks.lanes([_]) == [l] : List<&2, Nat>}; la), rc, tk, sl)
+    case N.Turn{+g, +q, +s, +r, +e, +w} S.Task{Some{S.Own{+id, +f, +fs}}, S.Hand.runs{+m}, +p, +es} Tuple{Tuple{_, +wa}, Tuple{+eu, Tuple{+rc, Tuple{+ys, Tuple{+j, Tuple{+k, Tuple{_, Tuple{+sy, Tuple{_, Tuple{+tk, +sl}}}}}}}}}}:
+      due.of(g, q, s, r, e, w, l, m, cs, bs, ts, xs, ys, i, h, j, k, id, f, fs, wa, sx, sy, a, (%eu : N.Task.in(ts, _); in), (%eu : {S.Tasks.lanes([_]) == [l] : List<&2, Nat>}; la), rc, tk, sl)
     case N.Turn{+g, +q, +s, +r, +e, +w} S.Task{None{}, _, _, _} z:
       Empty.absurd(Got(N.Turn{g, q, s, r, e, w}, l, cs, bs, ts, i, h), z)
     case N.Turn{+g, +q, +s, +r, +e, +w} S.Task{Some{S.Own{_, _, _}}, S.Hand.leaves{_}, _, _} z:
