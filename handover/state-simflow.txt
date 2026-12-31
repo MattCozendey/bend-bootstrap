@@ -226,6 +226,12 @@ LANES, BACK, NOTE, PUSHED (done). Statements: lanes_jumps.bend. The base is 2b7d
 
 TURN.LAW for notes, pushes, pops, skips and joins (lanes_lane.bend, text of simrow d42c1d5b)
   DONE    lanes_kinds.bend, 1105 of 1105: from Deed.of(n, x) == q, what each test said: is.pushes, is.notes, is.pops, is.skips, is.joins (which instruction, no Due, Soon, Learn or late value, a frame, Join, Watch, Phase)
+  DONE    lanes_joins.bend joins, 1515 of 1515, and lanes_pops.bend pops, 2592 of 2592: from the marked return on, all of Jumps (and Top.late). Before is Back (Jo.before), Back, the operation, Top.
+          They give the run, the words that are written, the variables that are set, and Tracks for the task with the entries as they are then
+          Jo.tracks: Tracks whatever other variables are set. lanes_popped.bend 2312 of 2312 is changed: Held says that other variables may change between Back and Top (P.Idle); Back.pops.law is as it was
+  PREMISES, to be given from the turn: Jo.Returns (the words of the instruction, no late value, no Learn, a frame), Jo.Moves (the run of goto_one from there, Goes 1, no Due, no Soon: is.joins and is.pops of
+          lanes_kinds have the last ones as answers), in lanes_pops Goes too (goto_one sets only Goto.vars and writes no buffer)
+  NEXT    skips (Back forgets the entry because Join is on, and may look at the frame again), then notes and pushes from note.law and pushed.law with the same steps; then G.Group.turn as in lanes_turn_marked of simsteps
   NEEDS   from simwasm: a walk gets one turn longer, and one turn of the walk is one of the lane on what it sees (lanes_walk_more, lanes_own_view, lanes_own_notes on wip/simwasm)
           from nobody yet: the clauses of the OTHER lanes stay when this lane writes in its cells. N.Lane.goes of each lane names the whole memory (S.View.same), so its walk must be run on the changed memory. Each
           Turn.law whose turn writes a cell needs it
