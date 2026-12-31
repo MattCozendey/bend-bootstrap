@@ -23,32 +23,13 @@ import ./questions.bend as Q
 import ./places.bend as P
 import ./words_board.bend as Wb
 import ./marks.bend as M
+import ./shown.bend as Sw
 
 # A lane gives the offers that others take
 # ========================================
 
 def Xs() -> Data:
   List<&2, U32>
-
-# The word of its own board
-# -------------------------
-
-def Word.at(+xs: Xs(), +m: Nat, +i: Nat, +bs: Mm.Buffers, +two: Nat, +b: Bool, +e: U32) -> Type:
-  Sigma<U32, w => Bt.Slot.is(bs, two, Nat.add(m, i), Bt.Place(b, 0n), w) & {Gr.Nth(i, xs) == Bt.Counted(w, e) : U32}>
-
-def word.next(+xs: Xs(), +x: U32, +m: Nat, +i: Nat, +bs: Mm.Buffers, +two: Nat, +b: Bool, +e: U32, h: Word.at(xs, 1n+m, i, bs, two, b, e)) -> Word.at(Con{x, xs}, m, 1n+i, bs, two, b, e):
-  match h:
-    case (+w, (s, c)):
-      (w, ((%Equal.sym(Nat, Nat.add(m, 1n+i), 1n+Nat.add(m, i), K.add.succ(m, i)) : Bt.Slot.is(bs, two, _, Bt.Place(b, 0n), w); s), c))
-
-def word.at(i: Nat, xs: Xs(), +m: Nat, +bs: Mm.Buffers, +two: Nat, +b: Bool, +e: U32, h: Bt.Shown(xs, m, bs, two, b, e), g: Li.Le(1n+i, List.length(&2, U32, xs))) -> Word.at(xs, m, i, bs, two, b, e):
-  match i xs h:
-    case +i Nil{} _:
-      K.ff(Word.at(Nil{}, m, i, bs, two, b, e), g)
-    case 0n Con{+x, +rest} Tuple{(+w, (s, c)), _}:
-      (w, ((%Equal.sym(Nat, Nat.add(m, 0n), m, K.add.zero(m)) : Bt.Slot.is(bs, two, _, Bt.Place(b, 0n), w); s), c))
-    case 1n+(+i) Con{+x, +rest} Tuple{_, more}:
-      word.next(rest, x, m, i, bs, two, b, e, word.at(i, rest, 1n+m, bs, two, b, e, more, g))
 
 # What the lane knows
 # -------------------
@@ -307,7 +288,7 @@ def given.if(q: Bool, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two
          %Equal.sym(Nat, A.Open(Bt.Counted(w, e)), 0n, open.no(p, w, open.small(w), h)) : {Nat.min(_, Nat.sub(A.Frees(xs), A.Opens(A.First(l, xs)))) == 0n : Nat}; {==}), mk, run)
 
 def given.word(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +b: Bool, +e: U32, +xs: Xs(), +f: Nat, +r: L.Room(vs), +kn: L.Has.all(Kn(l, two, b, xs, f), vs), +len: Li.Le(List.length(&2, U32, xs), 64n),
-    +inn: Li.Le(1n+l, List.length(&2, U32, xs)), +o4: Li.Le(A.Open(Gr.Nth(l, xs)), 4n), +ep: Bt.Slot.is(bs, two, l, 47n, e), +mk: {Bt.Marked(A.Gives(xs, l), f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>}, h: Word.at(xs, 0n, l, bs, two, b, e)) ->
+    +inn: Li.Le(1n+l, List.length(&2, U32, xs)), +o4: Li.Le(A.Open(Gr.Nth(l, xs)), 4n), +ep: Bt.Slot.is(bs, two, l, 47n, e), +mk: {Bt.Marked(A.Gives(xs, l), f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>}, h: Sw.Word.at(xs, 0n, l, bs, two, b, e)) ->
     Out(vs, bs, cs, l, f, A.Gives(xs, l)):
   match h:
     case (+w, (+s, +nw)):
@@ -331,4 +312,4 @@ def result(+vs: Xs(), +cs: Mm.Buffers, +bs: Mm.Buffers, +l: Nat, +f: Nat, +g: Na
 def marks() -> Bt.Marks():
   +vs => +bs => +two => +l => +b => +e => +xs => +f => +cs => +len => +inn => +o4 => _ => +k => +bo => fc => sh => mk =>
     result(vs, cs, bs, l, f, A.Gives(xs, l), given.word(vs, bs, cs, l, two, b, e, xs, f, Fs.room(vs, bs, two, l, b, e, k), known(vs, bs, l, two, b, e, xs, f, k, bo, fc), len, K.lt.le(l, List.length(&2, U32, xs), inn), o4, epoch(vs, bs, l, two, b, e, k), mk,
-      word.at(l, xs, 0n, bs, two, b, e, sh, K.lt.le(l, List.length(&2, U32, xs), inn))))
+      Sw.word.at(l, xs, 0n, bs, two, b, e, sh, K.lt.le(l, List.length(&2, U32, xs), inn))))
