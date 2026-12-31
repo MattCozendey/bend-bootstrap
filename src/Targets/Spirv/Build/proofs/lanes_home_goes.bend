@@ -52,9 +52,9 @@ def Zeros(js: List<&2, U32>, +bs: Mm.Buffers) -> Data:
     case Con{+j, rest}:
       Gc.And(S.Control.is(bs, j, 0), Zeros(rest, bs))
 
-# the high halves of the registers, and the words of N.Calm
+# the high halves of the registers, and the words of N.Calm. Back.go writes the two of to and full (23 and 27) itself
 def Highs() -> List<&2, U32>:
-  [1, 5, 17, 19, 21, 23, 25, 27, 41, 43, 45, 51, 55, 57]
+  [1, 5, 17, 19, 21, 25, 41, 43, 45, 51, 55, 57]
 
 # the word of the arrays, when they are empty: a is where they end, or 0, and p how many pages they have
 def Blank(+a: Nat, +p: Nat) -> Nt.Wd:
