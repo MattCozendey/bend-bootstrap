@@ -7,14 +7,14 @@ import ./sim_spec.bend as Ss9Q
 import ./sim_atoms.bend as Sa9Q
 import ../../../../../Compiler/Select/proofs/own/sim_atoms.bend as SaQ
 import ../../../../../Compiler/Select/proofs/own/sim_heap.bend as ShQ
-import ../../../../../Compiler/Select/proofs/sim_prim.bend as Own9
-import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_prim.bend as Own9
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
+import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ./sim_test.bend as St9Q
 import ../../../../../Compiler/Select/proofs/own/sim_test.bend as StQ

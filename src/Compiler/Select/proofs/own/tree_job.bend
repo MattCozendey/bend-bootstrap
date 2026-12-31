@@ -3,13 +3,13 @@
 import Base
 import ../tree_job.bend as Me9
 import ./sim_spec.bend as SsQ
+import ../walk_val.bend as W
 import ../rel.bend as Re
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../tree_up.bend as Tup
-import ../../../../Shared/proofs/num.bend as N
-import ../walk_val.bend as W
-import ../sim_spec.bend as Ss
 import ../tree_kit.bend as Tk
+import ../sim_spec.bend as Ss
+import ../../../../Shared/proofs/num.bend as N
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./tree_spec.bend as TsQ
 import ../../../Flow/impl.bend as Fl

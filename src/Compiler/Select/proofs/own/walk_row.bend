@@ -2,27 +2,27 @@
 
 import Base
 import ../walk_row.bend as Me9
-import ../../../Runtime/proofs/arr_spec.bend as A
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/arr_spec.bend as A
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/gc_lin.bend as L
-import ../../../Runtime/proofs/arr_row.bend as Aw
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/gc_cells.bend as Ce
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../Native/proofs/view.bend as Nv
+import ../../../Runtime/proofs/arr_row.bend as Aw
 import ../../../Runtime/impl.bend as Rt
+import ../../../Native/proofs/view.bend as Nv
 import ../../../Runtime/proofs/gc_size.bend as Gs
 import ../../../Runtime/proofs/gc_list.bend as Gl
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/arr_shape.bend as Ash
-import ../sim_spec.bend as Ss
 import ../sim_node.bend as Nd
+import ../sim_spec.bend as Ss
 import ./sim_spec.bend as SsQ
-import ../rel.bend as Re
 import ../../../Flow/impl.bend as Fl
+import ../rel.bend as Re
 import ../sim_make.bend as Sm
 import ./sim_node.bend as NdQ
 

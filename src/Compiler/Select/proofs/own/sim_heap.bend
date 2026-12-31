@@ -2,17 +2,17 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Flow/impl.bend as Fl
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Flow/spec.bend as Fs
-import ../sim_spec.bend as Ss
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/impl.bend as Rt
+import ../../../Flow/impl.bend as Fl
+import ../../../Flow/spec.bend as Fs
+import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../sim_spec.bend as Ss
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../sim_heap.bend as Me9
-import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Native/proofs/view.bend as Nv
 
 def live.out(+own9: Ow.Own, -y: Rt.Layout, -q: Gc.Lim, -max: Nat, -st: List<&2, Fl.Block>, -ps: List<&2, Fs.Part>, -m: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>,

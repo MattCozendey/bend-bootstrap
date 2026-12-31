@@ -3,20 +3,20 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../sim_flat.bend as Me9
-import ../../../Runtime/proofs/arr_spec.bend as A
-import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_spec.bend as Ss
-import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Runtime/proofs/arr_spec.bend as A
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/arr_state.bend as As
 import ../../../Runtime/impl.bend as Rt
 import ./sim_heap.bend as ShQ
 import ../../../Flow/impl.bend as Fl
 import ../../../Flow/spec.bend as Fs
-import ../sim_heap.bend as Sh
 import ../../../../Shared/proofs/kit.bend as K
+import ../sim_heap.bend as Sh
 
 def After(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +xs: List<&2, A.Blk>) -> Data:
   Hp.Ex(Ss.Here, k => Gc.And({t == SsQ.Here.state(own9, k) : Nt.State}, Gc.And(SsQ.Here.live(own9, x, k), Gc.And(SsQ.Here.after(own9, 0n, h, k), Ah.Dir.of(Me9.Here.mem(k), xs)))))
@@ -26,7 +26,7 @@ def live.after(own9: Ow.Own, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, 
   match own9 live:
     case Ow.Own.all{} live0:
       Me9.live.after(y, q, max, r, p, a, oks, ans, new, old, live0, d)
-    case Ow.Own.lane{_, _, _, _, _, _} live0:
+    case Ow.Own.lane{_, _, _, _, _, _, _, _} live0:
       live0
 
 def goes.of(+own9: Ow.Own, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +p: Nat, +a: Nat, +oks: List<&2, Bool>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,

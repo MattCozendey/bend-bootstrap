@@ -5,12 +5,12 @@ import ./walk_fast.bend as FaQ
 import ../walk_new.bend as Me9
 import ./walk_test.bend as WxQ
 import ../../../Flow/impl.bend as Fl
-import ../../../../Shared/proofs/nums.bend as Nu
-import ../sim_spec.bend as Ss
-import ../../../../Shared/proofs/kit.bend as K
-import ../walk_test.bend as Wx
 import ../../../Native/impl.bend as Nt
+import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/kit.bend as K
 import ../sim_val.bend as Sv
+import ../sim_spec.bend as Ss
+import ../walk_test.bend as Wx
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./sim_spec.bend as SsQ

@@ -3,14 +3,14 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../sim_val.bend as Me9
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_spec.bend as Ss
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../sim_heap.bend as Sh
-import ../../../../Shared/proofs/kit.bend as K
 import ./sim_heap.bend as ShQ
 
 def leaf.word(+own9: Ow.Own, h: Ss.Here, +u: Nt.Wd, +w: Nt.Wd, holds: SsQ.Here.holds(own9, h, Gc.Tree.leaf{u}, w)) -> {w == u : Nt.Wd}:

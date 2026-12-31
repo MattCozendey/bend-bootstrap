@@ -3,12 +3,12 @@
 import Base
 import ../tree_size.bend as Me9
 import ./sim_spec.bend as SsQ
-import ../tree_spec.bend as Ts
 import ../../../Flow/impl.bend as Fl
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_spec.bend as Ss
-import ../tree_kit.bend as Tk
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../tree_kit.bend as Tk
+import ../tree_spec.bend as Ts
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../impl.bend as Sl
 import ../rel.bend as Re
@@ -19,8 +19,8 @@ import ../walk_val.bend as W
 import ../../../Runtime/impl.bend as Rt
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/kit.bend as K
-import ../tree_view.bend as Tv
 import ../tree_flow.bend as Tf
+import ../tree_view.bend as Tv
 import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/leaf.bend as Lf
 import ./tree_view.bend as TvQ

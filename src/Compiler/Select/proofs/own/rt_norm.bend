@@ -1,24 +1,24 @@
 # rt_norm.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own.py
 
 import Base
-import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Runtime/proofs/gc_lin.bend as L
+import ../../../Runtime/impl.bend as Rt
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../rt_fields.bend as Rf
-import ../../../Runtime/impl.bend as Rt
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_spec.bend as SsQ
 import ./sim_heap.bend as ShQ
 import ./sim_pt.bend as SpQ
-import ../sim_spec.bend as Ss
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../Native/impl.bend as Nt
-import ../../impl.bend as Sl
-import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../rel.bend as Re
+import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../impl.bend as Sl
 import ../../../Flow/spec.bend as Fs
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../Flow/impl.bend as Fl
+import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
 import ./rt_fields.bend as RfQ
 import ../../../Runtime/proofs/gc_size.bend as Gz
 import ../../../Runtime/proofs/gc_layout.bend as Y
@@ -26,12 +26,12 @@ import ../../../Flow/proofs/view.bend as Fv
 import ../rt_norm.bend as Me9
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ./rt_kit.bend as RkQ
-import ../../../Runtime/proofs/gc_ops.bend as O
 import ../rt_kit.bend as Rk
+import ../../../Runtime/proofs/gc_ops.bend as O
 import ../sim_run.bend as Sr
 import ./sim_val.bend as SvQ
-import ../sim_pt.bend as Sp
 import ../sim_val.bend as Sv
+import ../sim_pt.bend as Sp
 import ../../../../Book/impl.bend as Bk
 import ../sim_heap.bend as Sh
 

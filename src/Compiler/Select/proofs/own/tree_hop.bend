@@ -4,21 +4,21 @@ import Base
 import ./sim_spec.bend as SsQ
 import ../tree_hop.bend as Me9
 import ./sim_heap.bend as ShQ
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_heap.bend as Sh
 import ../sim_spec.bend as Ss
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../sim_heap.bend as Sh
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ./rt_kit.bend as RkQ
 import ./rt_norm.bend as RnQ
+import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_ops.bend as O
 import ../../../Runtime/proofs/arr_write.bend as Aw
-import ../../../Runtime/impl.bend as Rt
 import ../rt_kit.bend as Rk
 
 def hop.live(+own9: Ow.Own, x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 8n)) -> SsQ.Here.live(own9, x, Me9.Hop(h)):

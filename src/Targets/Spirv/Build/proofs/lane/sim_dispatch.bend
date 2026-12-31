@@ -3,16 +3,16 @@
 import Base
 import ./sim_round.bend as Rd9Q
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
-import ../../../../../Compiler/Select/proofs/sim_dispatch.bend as Own9
-import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
+import ../../../../../Compiler/Select/proofs/sim_dispatch.bend as Own9
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ./sim_rkit.bend as Rk9Q
 import ../../../../../Compiler/Select/proofs/own/sim_test.bend as StQ
 import ../../../../../Compiler/Select/proofs/own/sim_env.bend as SeQ
-import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 import ../../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 import ../../../../../Compiler/Select/proofs/own/sim_end.bend as SnQ
 
 def Runs(+own9: Ow.Own, +gs: Cl.Funs(), r: Own9.Run, c: Nt.Ins) -> Data:

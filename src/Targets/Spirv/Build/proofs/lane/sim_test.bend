@@ -9,11 +9,11 @@ import ../../../../../Compiler/Select/proofs/own/sim_end.bend as SnQ
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
 import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../shared/roles/proofs/closed.bend as Cl
-import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
+import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
 import ../../../../../Compiler/Select/proofs/sim_val.bend as Sv
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/impl.bend as Sl
@@ -21,8 +21,8 @@ import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Select/proofs/sim_test.bend as Own9
-import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Compiler/Flow/proofs/view.bend as Fv
+import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Compiler/Select/proofs/own/sim_val.bend as SvQ
 
 def with.one(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: SpQ.At(own9, x, p, room), +b: Fl.Atom, fits: Ss.T(Fl.Atom.fits(b)), +s: Fl.State, +l: Ph.Inner(s), -f: Fl.Val -> Fl.Step, -r: Nt.Res,

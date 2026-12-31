@@ -4,19 +4,19 @@ import Base
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./sim_spec.bend as Ss9Q
 import ./sim_test.bend as St9Q
-import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
+import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../shared/roles/proofs/closed.bend as Cl
-import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/sim_end.bend as SnQ
 import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Select/proofs/own/sim_call.bend as Own9Q
 import ./sim_end.bend as Sn9Q
-import ../../../../../Compiler/Select/proofs/sim_call.bend as Own9
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
+import ../../../../../Compiler/Select/proofs/sim_call.bend as Own9
 
 def call.ret(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -y: Nat, -k: Nat, +p: Nat, -t: Fl.Step, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +i: Ss.Here,
   a: {Nt.State.exps(SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, b: {Gc.Fn.run(p, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), fs) == Nt.Res.ret{w, SsQ.Here.state(own9, i)} : Nt.Res},

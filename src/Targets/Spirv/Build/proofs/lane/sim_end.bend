@@ -3,9 +3,9 @@
 import Base
 import ./sim_spec.bend as Ss9Q
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph

@@ -3,14 +3,14 @@
 import Base
 import ./sim_node.bend as NdQ
 import ./sim_spec.bend as SsQ
-import ../../../Runtime/proofs/arr_spec.bend as A
-import ../sim_flat.bend as Sf
-import ../sim_spec.bend as Ss
 import ../../../Native/impl.bend as Nt
+import ../sim_spec.bend as Ss
+import ../sim_flat.bend as Sf
+import ../../../Runtime/proofs/arr_spec.bend as A
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./sim_flat.bend as SfQ
 import ../../../Runtime/proofs/arr_dir.bend as Ad
 import ../../../Runtime/proofs/arr_made.bend as Am
@@ -18,8 +18,8 @@ import ../sim_node.bend as Nd
 import ../../../Runtime/proofs/gc_steps.bend as Gt
 import ./sim_heap.bend as ShQ
 import ./walk_row.bend as RwQ
-import ../rel.bend as Re
 import ../../../Flow/impl.bend as Fl
+import ../rel.bend as Re
 import ../sim_make.bend as Sm
 import ../../../Runtime/proofs/arr_new.bend as Aw
 

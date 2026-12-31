@@ -10,8 +10,8 @@ import ../rel.bend as Re
 import ../sim_atoms.bend as Me9
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../Flow/impl.bend as Fl
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./sim_call.bend as ScQ
 import ./sim_end.bend as SnQ

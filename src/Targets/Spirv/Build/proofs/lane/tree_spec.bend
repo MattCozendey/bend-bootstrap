@@ -5,15 +5,15 @@ import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./sim_spec.bend as Ss9Q
 import ./fine.bend as HvQ
 import ../../../../../Compiler/Select/proofs/own/tree_spec.bend as Own9Q
+import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../shared/roles/proofs/any/fine.bend as Hv
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Select/proofs/tree_spec.bend as Own9
 import ../../../../../Compiler/Select/impl.bend as Sl
-import ../../../../../Compiler/Select/proofs/rel.bend as Re
-import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../shared/roles/proofs/closed.bend as Cl
-import ../../../../shared/roles/proofs/any/fine.bend as Hv
-import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 
 def size(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +n: Nat) -> Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss9Q.Helper.run(own9, gs, x, n, Sl.Rt.tree.size(), [w, Own9.Wu(1)], h)), {Ss9Q.Helper.run(own9, gs, x, n, Sl.Rt.tree.size(), [w, Own9.Wu(1)], h) == Nt.Res.ret{Own9.Size.wd(Fl.Val.size(v)), SsQ.Here.state(own9, h)} : Nt.Res}):

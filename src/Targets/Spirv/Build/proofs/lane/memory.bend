@@ -2,27 +2,27 @@
 
 import Base
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../shared/roles/proofs/any/memory.bend as Me9
 import ../../../../../Compiler/Select/proofs/own/rt_kit.bend as RkQ
-import ../../../../../Compiler/Select/proofs/done_slot.bend as Dz
-import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
-import ../../../../../Compiler/Select/proofs/rt_kit.bend as Rk
-import ../../../../../Compiler/Select/proofs/sim_memory.bend as Sm
 import ../../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../../Compiler/Select/proofs/rt_kit.bend as Rk
+import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
+import ../../../../../Compiler/Select/proofs/done_slot.bend as Dz
+import ../../../../../Compiler/Select/proofs/sim_memory.bend as Sm
 import ../../../../../Compiler/Select/proofs/own/sim_test.bend as StQ
-import ../../../../../Compiler/Select/impl.bend as Sl
+import ../../../../../Compiler/Select/proofs/done_loop.bend as Do
 import ../../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../../../Program/impl.bend as Pg
-import ../../../../../Compiler/Select/proofs/done_loop.bend as Do
+import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../../Compiler/Runtime/proofs/gc_mem.bend as M
 import ../../../../../Shared/proofs/kit.bend as K
+import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ./fine.bend as HvQ
 
 def Runs(+own9: Ow.Own, +gs: Cl.Funs(), +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here) -> Nt.Res:

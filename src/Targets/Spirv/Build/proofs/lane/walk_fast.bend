@@ -2,18 +2,18 @@
 
 import Base
 import ./sim_spec.bend as Ss9Q
-import ../../../../../Compiler/Select/proofs/walk_fast.bend as Own9
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/walk_fast.bend as Own9
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./sim_end.bend as Sn9Q
+import ../../../../../Compiler/Select/proofs/sim_node.bend as Nd
 import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
-import ../../../../../Compiler/Select/proofs/sim_node.bend as Nd
 import ../../../../../Compiler/Select/proofs/own/sim_end.bend as SnQ
 import ../../../../../Compiler/Select/proofs/own/sim_node.bend as NdQ
 import ../../../../../Compiler/Select/proofs/own/walk_fast.bend as Own9Q
