@@ -31,6 +31,7 @@ import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
+import ./lanes_ground_turn.bend as Gt
 import ./lanes_links.bend as Ln
 import ./lanes_make_numbers.bend as Mn
 import ./lanes_ground.bend as E
@@ -197,8 +198,9 @@ def with.check(+y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest:
   (_, (_, (_, +al))) = rr
   (+eb, _) = li
   (+pp, +te) = pg
-  ((+pa1, _), (+sd, (+cl, (+re, +np)))) = ke
+  ((+pa1, _), (+sd, (+cl, (+re, +ot)))) = ke
   (+lg, +nz) = gl
+  +np = Gt.past.left(notes, S.Spaces.spans(rest, y), b, ot)
   +hc = {Mn.class(c0, lt) : Mn.Class(c0)}
   +nu = {room.nursery(y, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, two, bu, d, b, c0, lc, rm) : Gc.Le(Nat.add(N.Nursery.words(c0), b), Nat.add(Rt.Layout.spare(y), lim))}
   +ob = {T.check.room(bk, nn, y, tp, two, ms, fx, m, bu, Some{d}, b, ck) : Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b)}

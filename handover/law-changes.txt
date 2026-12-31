@@ -202,9 +202,30 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Who makes it: the way back: Goes.law of lanes_home_goes.bend SAYS MORE now, N.Root.aside in the place of N.Root.back (goes, lanes_home_goes_proof), by Aside.law of lanes_home_aside.bend. The end of a lane: stood and stood.first of
          lanes_still_stood.bend (stood has the premise that the queue of the first lane, Lined, stays; the older `new` of lanes_still_end does not hold on the base and is not touched). The end of the last lane: new and lane of lanes_stood.bend
          give Root.new from Root.stood.
-    OPEN for the maker of a stop (Halts.law of the kinds that stop): Others.past. The state "on" says of a lane from 1 on that start and old are at b or behind it (Spaces.past), and that its places are apart from [old, b). It does not say that its
-         watched frames (base - W) are not below old(y). It is so in the machine: they lie in the piece of the lane, and the pieces are behind b. So Check.kept needs one more clause, or a fact about the first page of the pieces.
+    Who makes a stop takes Others.past from the state "on": see J2.
     Judged with it, 0 refused: lanes_now 3154, lanes_lane 3534, lanes_lane_call 3500, lanes_fewer_state 2229, lanes_stood 1643, lanes_far_plain 3097, lanes_still_stood 2020, lanes_close 3338, lanes_next_opens 3304, lanes_own_state 3296,
     lanes_own_law 4496, lanes_rest_off 2153, lanes_joins_off 4553, lanes_quits_state 2371, lanes_stay_places 3284, lanes_lane_quiet 4378, lanes_enter_runs 7083, lanes_left_read_law 5845, lanes_saved 3461, lanes_home_aside 1305,
     lanes_home_goes_proof 3279, lanes_home_goes_real 3391, lanes_home_again 2096, lanes_home_real 1955.
     lanes_end_root, lanes_end_few and lanes_end_joins have the same refused defs as the base without J1 (6, 6, 10), and no new one. lanes_end_helper makes no book, as on the base before. No whole book is judged.
+ J2 Check.kept, with a checkpoint: MORE IS SAID.
+    old  ... & Notes.past(notes, b)
+    new  ... & Others.past(y, b, cs)                   the notes, and all places of the lanes from 1 on, begin at the word b or behind it
+    Why  The clause said it of start and old of these lanes (Spaces.past), and of their watched frames (base - W) only that they are apart from [old, b). A lane 1 with base <= old(y) fits that text, and then its frames are in the words
+         that the stop of the first lane reads (the bottom frame), and in the first 2 * b words that the way back needs (E4, clause 3). In the machine they lie in the piece of the lane, and the pieces begin at b or behind it.
+    Who makes it (proven, no premise): lanes_make_shown none.kept and some.kept (no lane from 1 on yet, and all pieces are notes behind b). Who keeps it: a turn of a lane from 1 on, others.past of lanes_rest_past (its new places are its
+         old ones or notes); a turn after which the places stay, others.past of lanes_ground_turn. For it Goes of lanes_ground_turn says one thing more, Tails.go (Lanes.go for the lanes behind the first one); goes of lanes_goes proves it.
+    Real states: lanes_real_offer (a lane 1 with a piece), lanes_make_real.
+ J3 Mid.off, Open.off, Off.with, Off.but: MORE IS SAID of the pieces.
+    old  Read.pieces(bs, two, Other(r), p, k, c, cs)
+    new  Old.pieces(bs, two, Other(r), p, k, c, cs) = Read.pieces(..) & Ex m. Pieces.are(bs, two, m, p, k, c, cs)
+    Why  A lane from 1 on works on in the old epoch, and its next turn keeps the clauses on the pieces only if p, k and c are those of the words base, many and class (tasks, lanes and reads of lanes_rest_join take it). Read.pieces has the
+         board alone. The mode m is open: the word At.mode is stop or off by then, and with one lane alone there are no pieces (the second case of Pieces.are).
+    Is it so in the machine? Halt and Back.go of group.bend write none of base, many, class. Only Pieces.want, Pieces.make and Pieces.answer do, and they do not come behind them in this dispatch, as Run is 0.
+    Who keeps it: the end of each lane, pieces of lanes_still_stood. WHO MAKES IT IS OPEN: the turn of the first lane that goes from "on" to "off" (Halts.law, Ends of the first lane); it has Pieces.are of "on" with the same p, k, c.
+    Judged with J2 and J3, 0 refused: lanes_now 3155, lanes_ground_turn 1381, lanes_goes 1460, _forks 1475, _runs 1666, _skips 1623, lanes_rest_past 1222, lanes_rest_memory 1896, lanes_rest_join 4263, lanes_rest_root 1137, lanes_rest_all 2157,
+    lanes_rest_whole 2145, lanes_rest_off 2155, lanes_make 1185, _shown 390, _ends 2402, _proof 2538, _real 2747, _ground 1130, lanes_real_offer 2894, lanes_stands_home 1026, lanes_stands_now 2671, lanes_halt_state 2671, lanes_joins_step 3258,
+    lanes_joins_on 2216, lanes_joins_off 4571, lanes_room 1888, lanes_room_state 2010, lanes_room_rest 3237, lanes_lane 3535, lanes_lane_call 3501, lanes_lane_quiet 4379, lanes_fewer_state 2230, lanes_far_plain 3098, lanes_close 3339,
+    lanes_quits_state 2372, lanes_next_opens 3305, lanes_enter_runs 7084, lanes_left_read_law 5846, lanes_left_shared 2729, lanes_saved 3462, lanes_stay_places 3285, lanes_still_first 2080, lanes_still_stood 2040, lanes_stood 1643,
+    lanes_own_state 3297, lanes_own_law 4497, lanes_decide_rests 4687, lanes_went 1032, lanes_home_goes_proof 3280.
+    lanes_end_root, _few, _joins: 6, 6, 10 refused, the same as without it.
+    Repaired on the way: lanes of lanes_first was refused on the base since Status.right (lanes_first 3256 now).
