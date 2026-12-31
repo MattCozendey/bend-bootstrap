@@ -257,15 +257,15 @@ def before.slide(+ws: Sp.Tree, +m1: Words(), +m2: Words(), +ns: Spots(), +rest: 
   Sh.sees.gc(ws, m2, ns, rest, js, c, Sp.At.list{t}, Sh.turn(ws, m2, ns, rest, js, o, b, top, Lw.fit.down(ns, b, base, top, bt, fit), shut, Sp.At.list{t}, see))
 
 # the slide of a lane, from the memory m2 to m3
-def Slid(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +b: Nat, +t: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: Words(), +fs: List<&2, Nt.Fun>, +ns: Spots(), +rest: Spots(), +js: Spots(), +ks: Spots(), +xs: Sp.Tree, +zs: Sp.Tree, +fl: Nt.Wd, +m2: Words()) -> Data:
-  Hp.Ex(Words(), m3 => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.slide()}, [Nt.Wd.adr{t}, Nt.Wd.adr{M.Dest(y, b)}], Lm.St(m2, M.Regs.major(start, lim, b, t, top, full, end, next), g, us), fs) ==
-    Nt.Res.ret{Nt.Wd.num{0n}, Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, us)} : Nt.Res}, M.Slid.is(y, b, t, ns, rest, js, ks, xs, zs, fl, m2, m3)))
+def Slid(+k: Nat, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +b: Nat, +t: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: Words(), +fs: List<&2, Nt.Fun>, +ns: Spots(), +rest: Spots(), +js: Spots(), +ks: Spots(), +xs: Sp.Tree, +zs: Sp.Tree, +fl: Nt.Wd, +m2: Words()) -> Data:
+  Hp.Ex(Words(), m3 => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.slide()}, [Nt.Wd.adr{t}, Nt.Wd.adr{M.Dest(z, b, o)}], Lm.St(m2, M.Regs.major(start, lim, b, t, top, full, end, next), g, us), fs) ==
+    Nt.Res.ret{Nt.Wd.num{0n}, Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, us)} : Nt.Res}, M.Slid.is(z, o, b, t, ns, rest, js, ks, xs, zs, fl, m2, m3)))
 
-def slid(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +b: Nat, +t: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: Words(), +fs: List<&2, Nt.Fun>, +ns: Spots(), +rest: Spots(), +js: Spots(), +ks: Spots(), +xs: Sp.Tree, +zs: Sp.Tree, +fl: Nt.Wd, +m2: Words(), +q: R.Places, +placed: R.Placed(us, q),
-  +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Ls.Slide.fun()} : Maybe<&2, Nt.Fun>}, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +o: Nat, +o2: Nat, +hi: Nat, +fd: Sp.Le(4n, M.Dest(y, b)), +od: Sp.Le(o, M.Dest(y, b)), +dt: Sp.Le(M.Dest(y, b), t), +te: Sp.Le(top, end), +eh: Sp.Le(end, hi),
-  +base: Nat, +tb: Sp.Le(t, base), +fit: Sp.Spots.fit(ns, base, top), +shut: Yo.Shut(rest, o2, M.Dest(y, b)), +out: Outside(ks, o, hi), +sj: Sh.Sub(js, ks), +hx: Sp.Holds.list(xs, m2, ns, Kp.app(rest, js), t), +hz: Sp.Holds.list(zs, m2, ns, Kp.app(rest, js), t), +sum: {Nat.add(Sp.Tree.count(zs), t) == top : Nat}, +nz: Sp.Le(Sp.Tree.count(xs), Sp.Tree.count(zs)),
-  +f2: {Nt.Mem.get(m2, Nt.Flat.at()) == fl : Nt.Wd}, +fuel: Sp.Le(1n+Sp.Tree.count(zs), k)) -> Slid(k, y, start, lim, b, t, top, full, end, next, g, us, fs, ns, rest, js, ks, xs, zs, fl, m2):
-  +d = M.Dest(y, b)
+def slid(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +b: Nat, +t: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: Words(), +fs: List<&2, Nt.Fun>, +ns: Spots(), +rest: Spots(), +js: Spots(), +ks: Spots(), +xs: Sp.Tree, +zs: Sp.Tree, +fl: Nt.Wd, +m2: Words(), +q: R.Places, +placed: R.Placed(us, q),
+  +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Ls.Slide.fun()} : Maybe<&2, Nt.Fun>}, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +o2: Nat, +hi: Nat, +fd: Sp.Le(4n, M.Dest(z, b, o)), +od: Sp.Le(o, M.Dest(z, b, o)), +dt: Sp.Le(M.Dest(z, b, o), t), +te: Sp.Le(top, end), +eh: Sp.Le(end, hi),
+  +base: Nat, +tb: Sp.Le(t, base), +fit: Sp.Spots.fit(ns, base, top), +shut: Yo.Shut(rest, o2, M.Dest(z, b, o)), +out: Outside(ks, o, hi), +sj: Sh.Sub(js, ks), +hx: Sp.Holds.list(xs, m2, ns, Kp.app(rest, js), t), +hz: Sp.Holds.list(zs, m2, ns, Kp.app(rest, js), t), +sum: {Nat.add(Sp.Tree.count(zs), t) == top : Nat}, +nz: Sp.Le(Sp.Tree.count(xs), Sp.Tree.count(zs)),
+  +f2: {Nt.Mem.get(m2, Nt.Flat.at()) == fl : Nt.Wd}, +fuel: Sp.Le(1n+Sp.Tree.count(zs), k)) -> Slid(k, start, lim, o, z, b, t, top, full, end, next, g, us, fs, ns, rest, js, ks, xs, zs, fl, m2):
+  +d = M.Dest(z, b, o)
   +x = Nat.sub(t, d)
   +cz = Sp.Tree.count(zs)
   +m3 = Dl.Slid(cz, x, d, t, top, m2)
@@ -284,20 +284,20 @@ def slid(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +b: Nat, +t: Nat, +top:
 # The code from the scan on
 # -------------------------
 
-def slide.args(+y: Rt.Layout, +b: Nat, +t: Nat) -> {Nt.Wds.cons(Some{Nt.Wd.adr{t}}, Nt.Wds.cons(M.Dest.exp(y, b), Some{Nil{}})) == Some{[Nt.Wd.adr{t}, Nt.Wd.adr{M.Dest(y, b)}]} : Maybe<&2, Words()>}:
-  %Equal.sym(Maybe<&2, Nt.Wd>, M.Dest.exp(y, b), Some{Nt.Wd.adr{M.Dest(y, b)}}, M.dest.exp(y, b)) : {Nt.Wds.cons(Some{Nt.Wd.adr{t}}, Nt.Wds.cons(_, Some{Nil{}})) == Some{[Nt.Wd.adr{t}, Nt.Wd.adr{M.Dest(y, b)}]} : Maybe<&2, Words()>}
+def slide.args(+us: Words(), +b: Nat, +d: Nat, +t: Nat, e: {M.Dest.exp(us, b) == Some{Nt.Wd.adr{d}} : Maybe<&2, Nt.Wd>}) -> {Nt.Wds.cons(Some{Nt.Wd.adr{t}}, Nt.Wds.cons(M.Dest.exp(us, b), Some{Nil{}})) == Some{[Nt.Wd.adr{t}, Nt.Wd.adr{d}]} : Maybe<&2, Words()>}:
+  %Equal.sym(Maybe<&2, Nt.Wd>, M.Dest.exp(us, b), Some{Nt.Wd.adr{d}}, e) : {Nt.Wds.cons(Some{Nt.Wd.adr{t}}, Nt.Wds.cons(_, Some{Nil{}})) == Some{[Nt.Wd.adr{t}, Nt.Wd.adr{d}]} : Maybe<&2, Words()>}
   {==}
 
-def scan.wrap(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +r: Nat, +n: Nat, +a: Nat, +t: Nat, +b: Nat, +w5: Nt.Wd, +w6: Nt.Wd, +m1: Words(), +start: Nat, +lim: Nat, +to: Nt.Wd, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: Words(), +vs: Words(), +xs: Sp.Tree,
+def scan.wrap(+f: Bool, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +r: Nat, +n: Nat, +a: Nat, +t: Nat, +b: Nat, +w5: Nt.Wd, +w6: Nt.Wd, +m1: Words(), +start: Nat, +lim: Nat, +d: Nat, +to: Nt.Wd, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +us: Words(), +vs: Words(), +xs: Sp.Tree,
   +c: Ft.Cap(Sp.Pages.most(), end), +nt: Sp.Le(Nat.add(n, t), end), +m2: Words(), +top: Nat, +m3: Words(),
   +run1: {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.scan()}, [Nt.Wd.adr{t}], Lm.St(m1, M.Regs.major(start, lim, b, t, Nat.add(n, t), full, end, next), g, M.With.gaps(us)), fs) == Nt.Res.ret{Nt.Wd.num{0n}, Lm.St(m2, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us))} : Nt.Res},
-  +run2: {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.slide()}, [Nt.Wd.adr{t}, Nt.Wd.adr{M.Dest(y, b)}], Lm.St(m2, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us)), fs) == Nt.Res.ret{Nt.Wd.num{0n}, Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us))} : Nt.Res},
-  low: M.Ends(y, q, lq, fl, dn, ks, was, g, xs, a, vs, M.Code.low(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6, Nt.Wd.num{0n}, Nt.Wd.num{0n}], Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us)), fs)) ->
-  M.Ends(y, q, lq, fl, dn, ks, was, g, xs, a, vs, M.Code.scan(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6], Lm.St(m1, Sp.Regs{start, lim, Nt.Wd.adr{b}, to, t, full, end, next}, g, us), fs):
+  +ed: {M.Dest.exp(M.With.gaps(us), b) == Some{Nt.Wd.adr{d}} : Maybe<&2, Nt.Wd>}, +run2: {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.slide()}, [Nt.Wd.adr{t}, Nt.Wd.adr{d}], Lm.St(m2, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us)), fs) == Nt.Res.ret{Nt.Wd.num{0n}, Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us))} : Nt.Res},
+  low: M.Ends(f, y, q, lq, fl, dn, ks, was, g, xs, a, vs, M.Code.low(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6, Nt.Wd.num{0n}, Nt.Wd.num{0n}], Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us)), fs)) ->
+  M.Ends(f, y, q, lq, fl, dn, ks, was, g, xs, a, vs, M.Code.scan(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6], Lm.St(m1, Sp.Regs{start, lim, Nt.Wd.adr{b}, to, t, full, end, next}, g, us), fs):
   (+e, (rest, got)) = low
   (e, ((Nt.Wd.adr{Nat.add(n, t)}, (O.plus(t, n, Ft.below(Nat.add(n, t), end, c, nt)), (Nt.Wd.adr{t}, ({==}, (Nt.Wd.num{0n}, ({==},
     ([Nt.Wd.adr{t}], (Nt.Wd.num{0n}, (Lm.St(m2, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us)), ({==}, (run1,
-      ([Nt.Wd.adr{t}, Nt.Wd.adr{M.Dest(y, b)}], (Nt.Wd.num{0n}, (Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us)), (slide.args(y, b, t), (run2, rest)))))))))))))))), got))
+      ([Nt.Wd.adr{t}, Nt.Wd.adr{d}], (Nt.Wd.num{0n}, (Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us)), (slide.args(M.With.gaps(us), b, d, t, ed), (run2, rest)))))))))))))))), got))
 
 # The whole part
 # --------------
@@ -306,14 +306,14 @@ def scan.wrap(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn
 def Fixed(+y: Rt.Layout, +lq: Sp.Lim, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat) -> Data:
   Sp.And(Sp.Layout.fine(y), Sp.And(Linked(y, f0, fs), Sp.And(Lm.Few(lq, Sp.Tree.count(xs)), Sp.And(Lm.Asked(lq, a), Sp.Le(a, U32.to_nat(Sp.Ask.most()))))))
 
-# where all is: the old space of the lane goes from o to t; its cells ys from b on move to M.Dest(y, b); its cells rest stay; the shown cells ks are not between o and hi, which
+# where all is: the old space of the lane goes from o to t; its cells ys from b on move to M.Dest(z, b, o); its cells rest stay; the shown cells ks are not between o and hi, which
 # the memory never passes. There are k steps for each word
-def Here(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +dn: Bool, +ks: Spots(), +us: Words(), +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +hi: Nat, +ys: Spots(), +rest: Spots()) -> Data:
-  +q2 = {R.Places{start, lim, M.Olds(y, b, o)} : R.Places}
-  Sp.And(R.Placed(us, R.Places{start, lim, o}), Sp.And(Lm.Alone(lq, y, q2), Sp.And(Lm.Places.fine(y, q2, end), Sp.And({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Rm.Enough(g, k),
-    Sp.And(Sp.And(Sp.And(Sp.Le(4n, o), Sp.Le(4n, M.Olds(y, b, o))), Sp.And(Sp.Le(o, M.Dest(y, b)), Sp.Le(M.Dest(y, b), t))), Sp.And(Sp.And(Sp.Le(o, b), Sp.Le(b, t)), Sp.And(Sp.And(Yo.Shut(rest, o, b), Yo.Shut(rest, M.Olds(y, b, o), M.Dest(y, b))),
-      Sp.And(Sp.Spots.fit(ys, b, t), Sp.And(M.Fresh(dn, M.Olds(y, b, o), M.Dest(y, b)), Sp.And(Sp.Le(Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), end),
-        Sp.And(Sp.And(M.Counted(lq, y, ys, Sp.Tree.count(xs), b, o, t), Sp.And(Re.Bound(y, lq, g, full), Mj.Later(y, lq, b, a, t, end))), Sp.And(Sp.And(Outside(ks, o, hi), Sp.Le(end, hi)), Sp.And(Sh.Cells(ks), Sh.High(ks))))))))))))))))
+def Here(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +dn: Bool, +ks: Spots(), +us: Words(), +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +hi: Nat, +ys: Spots(), +rest: Spots()) -> Data:
+  +q2 = {R.Places{start, lim, M.Olds(z, b, o)} : R.Places}
+  Sp.And(R.Placed(us, R.Places{start, lim, o}), Sp.And(Sp.And(Lm.Alone(lq, y, q2), M.Slides(us, z)), Sp.And(Lm.Places.fine(y, q2, end), Sp.And({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Rm.Enough(g, k),
+    Sp.And(Sp.And(Sp.And(Sp.Le(4n, o), Sp.Le(4n, M.Olds(z, b, o))), Sp.And(Sp.Le(o, M.Dest(z, b, o)), Sp.Le(M.Dest(z, b, o), t))), Sp.And(Sp.And(Sp.Le(o, b), Sp.Le(b, t)), Sp.And(Sp.And(Yo.Shut(rest, o, b), Yo.Shut(rest, M.Olds(z, b, o), M.Dest(z, b, o))),
+      Sp.And(Sp.Spots.fit(ys, b, t), Sp.And(M.Fresh(dn, M.Olds(z, b, o), M.Dest(z, b, o)), Sp.And(Sp.Le(Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), end),
+        Sp.And(Sp.And(M.Counted(lq, y, ys, Sp.Tree.count(xs), b, o, z, t), Sp.And(Re.Bound(y, lq, g, full), Mj.Later(y, lq, b, a, t, end))), Sp.And(Sp.And(Outside(ks, o, hi), Sp.Le(end, hi)), Sp.And(Sh.Cells(ks), Sh.High(ks))))))))))))))))
 
 # what the roots at t see in m1
 def Roots(+ks: Spots(), +was: Lm.Was, +m1: Words(), +xs: Sp.Tree, +t: Nat, +fl: Nt.Wd, +ys: Spots(), +rest: Spots(), +js: Spots()) -> Data:
@@ -334,25 +334,26 @@ def old.get(+us: Words(), +start: Nat, +lim: Nat, +o: Nat, h: R.Placed(us, R.Pla
   e
 
 # the slide is done
-def go.slid(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: Fixed(y, lq, f0, fs, xs, a), +us: Words(), +g: Hp.Eng, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +hi: Nat, +ys: Spots(), +rest: Spots(), +here: Here(k, y, start, lim, o, lq, dn, ks, us, g, xs, a, b, t, full, end, hi, ys, rest), +r: Nat, +to: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +sp: Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), +m1: Words(), +js: Spots(), +ro: Roots(ks, was, m1, xs, t, fl, ys, rest, js), +m2: Words(), +top: Nat, +ns: Spots(), +zs: Sp.Tree,
+def go.slid(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: Fixed(y, lq, f0, fs, xs, a), +us: Words(), +g: Hp.Eng, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +hi: Nat, +ys: Spots(), +rest: Spots(), +here: Here(k, y, start, lim, o, z, lq, dn, ks, us, g, xs, a, b, t, full, end, hi, ys, rest), +r: Nat, +to: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +sp: Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), +m1: Words(), +js: Spots(), +ro: Roots(ks, was, m1, xs, t, fl, ys, rest, js), +m2: Words(), +top: Nat, +ns: Spots(), +zs: Sp.Tree,
   +run1: {Sp.Fn.run(1n+k, Nt.Fn.rt{Rt.Rt.scan()}, [Nt.Wd.adr{t}], Lm.St(m1, M.Regs.major(start, lim, b, t, Nat.add(Sp.Tree.count(xs), t), full, end, next), g, M.With.gaps(us)), fs) == Nt.Res.ret{Nt.Wd.num{0n}, Lm.St(m2, M.Regs.major(start, lim, b, t, top, full, end, next), g, M.With.gaps(us))} : Nt.Res},
   +new: Dn.Heap.new(M.Zone.of(b, t, ys, Kp.app(rest, js), xs, fl, m1), m2, top, ns, zs), +sm: Sh.Stays(ks, m1, m2),
-  sl: Slid(1n+k, y, start, lim, b, t, top, full, end, next, g, M.With.gaps(us), fs, ns, rest, js, ks, xs, zs, fl, m2)) ->
-  M.Ends(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, was, g, xs, a, M.With.old(M.With.gaps(us), M.Olds(y, b, o)), M.Code.scan(y), 1n+k, [Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6],
+  sl: Slid(1n+k, start, lim, o, z, b, t, top, full, end, next, g, M.With.gaps(us), fs, ns, rest, js, ks, xs, zs, fl, m2)) ->
+  M.Ends(M.Near(y, a, t, M.Dest(z, b, o)), y, R.Places{start, lim, M.Olds(z, b, o)}, lq, fl, dn, ks, was, g, xs, a, M.With.old(M.With.gaps(us), M.Olds(z, b, o)), M.Code.scan(y), 1n+k, [Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6],
     Lm.St(m1, Sp.Regs{start, lim, Nt.Wd.adr{b}, to, t, full, end, next}, g, us), fs):
   (+fine, ((+old, +new0), (+few, (+asks, +ask)))) = fx
-  (+placed, (+al, (+pf, (+pg, (+ok, (+enough, (((+fo, +fo2), (+od, +dt)), ((+ob, +bt), ((+shut, +shut2), (+fy, (+fr, (+he, ((+co, (+bd, +lt)), ((+out, +eh), (+ck, +hk))))))))))))))) = here
+  (+placed, ((+al, +ez), (+pf, (+pg, (+ok, (+enough, (((+fo, +fo2), (+od, +dt)), ((+ob, +bt), ((+shut, +shut2), (+fy, (+fr, (+he, ((+co, (+bd, +lt)), ((+out, +eh), (+ck, +hk))))))))))))))) = here
   (jj, (+st, (_, _))) = ro
   (_, (_, (_, (+fit, (_, (+tens, _)))))) = new
   (+m3, (+run2, +si)) = sl
   +n = Sp.Tree.count(xs)
-  +d = M.Dest(y, b)
-  +o2 = M.Olds(y, b, o)
+  +d = M.Dest(z, b, o)
+  +o2 = M.Olds(z, b, o)
   +q2 = {R.Places{start, lim, o2} : R.Places}
   +u1 = M.With.gaps(us)
   +vs = M.With.old(u1, o2)
   +c = En.cap.of(g, end, ok, pg)
   +pl1 = M.placed.gaps(us, R.Places{start, lim, o}, placed)
+  +ez1 = {M.slides.gaps(us, z, ez) : M.Slides(u1, z)}
   +ntop = Wr.fit.le(ns, Nat.add(n, t), top, fit)
   +te = K.le.trans(top, Nat.add(Mk.Size(ys), Nat.add(n, t)), end, tens, he)
   +tt = K.le.trans(t, Nat.add(n, t), top, L.le.up(n, t), ntop)
@@ -361,21 +362,22 @@ def go.slid(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim
   +eu = Equal.trans(Nat, Nat.add(u, t), Nat.add(t, u), top, K.add.comm(u, t), tu)
   +ud = K.le.trans(Nat.add(u, d), top, end, (%eu : Sp.Le(Nat.add(u, d), _); K.le.mono(u, d, t, dt)), te)
   +od2 = L.fst(Sp.Le(o2, d), Sp.Le(d, d), Wr.aged.from(rest, o2, d, d, Yo.shut.aged(rest, o2, d, shut2)))
-  +bf = M.after.slide(y, start, lim, o, lq, fl, dn, ks, was, m1, u1, g, xs, a, asks, few, b, t, full, end, next, ys, rest, js, (pl1, (al, (pf, (pg, (ok, ((fo2, dt), (shut2, (jj, ((hk, st), (fr, (he, (co, (bd, lt))))))))))))), m2, top, ns, zs, new, sm, m3, si)
+  +bf = M.after.slide(y, start, lim, o, z, lq, fl, dn, ks, was, m1, u1, g, xs, a, asks, few, b, t, full, end, next, ys, rest, js, (pl1, (al, (pf, (pg, (ok, ((fo2, dt), (shut2, (jj, ((hk, st), (fr, (he, (co, (bd, lt))))))))))))), m2, top, ns, zs, new, sm, m3, si)
   +placed2 = {M.placed.old(u1, start, lim, o, o2, pl1) : R.Placed(vs, q2)}
-  +rs = M.Low.rest(y, b, o, u, full, end, next)
-  +rm = Lm.room.run(k, y, fine, q2, lq, fl, dn, ks, was, fs, found.room(y, fs, new0), d, a, ask, m3, rs, g, vs, M.Own(y, b, t, ns, rest), xs, bf, spare.end(y, fine, end, g, pg, sp), Mj.steps.max(g, k, enough),
+  +rs = M.Low.rest(y, z, b, o, u, full, end, next)
+  +rm = Lm.room.run(k, y, fine, q2, lq, fl, dn, ks, was, fs, found.room(y, fs, new0), d, a, ask, m3, rs, g, vs, M.Own(z, o, b, t, ns, rest), xs, bf, spare.end(y, fine, end, g, pg, sp), Mj.steps.max(g, k, enough),
     Lm.ensures.of(y, lq, k, vs, f0, fs, Fu.ensure(y, f0, old), Mj.fine.grow(y, fine), +e => +mm => +rr => +gg => lane.run(8n, k, [Nt.Wd.adr{e}], mm, rr, gg, vs, q2, placed2, y, f0, fs, (old, new0), {==})), Mm.le.or(Nat.add(a, start), lim))
-  scan.wrap(1n+k, y, q2, lq, fl, dn, ks, was, fs, r, n, a, t, b, w5, w6, m1, start, lim, to, full, end, next, g, us, vs, xs, c, K.le.trans(Nat.add(n, t), top, end, ntop, te), m2, top, m3, run1, run2,
-    M.major.low(1n+k, y, start, lim, o, lq, fl, dn, ks, was, fs, r, n, a, t, b, w5, w6, Nt.Wd.num{0n}, Nt.Wd.num{0n}, m3, top, full, end, next, g, u1, xs, c, Mj.fine.slack(y, fine), tt, te, ud, od2, old.get(u1, start, lim, o, pl1), rm))
+  scan.wrap(M.Near(y, a, t, M.Dest(z, b, o)), 1n+k, y, q2, lq, fl, dn, ks, was, fs, r, n, a, t, b, w5, w6, m1, start, lim, d, to, full, end, next, g, us, vs, xs, c, K.le.trans(Nat.add(n, t), top, end, ntop, te), m2, top, m3, run1, M.dest.exp(u1, z, b, o, old.get(u1, start, lim, o, pl1), ez1), run2,
+    M.ends.map(Lm.Short(y, q2, a, rs), M.Near(y, a, t, M.Dest(z, b, o)), y, q2, lq, fl, dn, ks, was, g, xs, a, vs, M.Code.low(y), 1n+k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6, Nt.Wd.num{0n}, Nt.Wd.num{0n}], Lm.St(m3, M.Regs.major(start, lim, b, t, top, full, end, next), g, u1), fs, x => M.near.of(y, a, t, d, u, end, (%Equal.sym(Nat, Nat.add(u, t), top, eu) : Sp.Le(_, end); te), x),
+      M.major.low(1n+k, y, start, lim, o, z, lq, fl, dn, ks, was, fs, r, n, a, t, b, w5, w6, Nt.Wd.num{0n}, Nt.Wd.num{0n}, m3, top, full, end, next, g, u1, xs, c, Mj.fine.slack(y, fine), tt, te, ud, od2, old.get(u1, start, lim, o, pl1), ez1, rm)))
 
 # the scan is done
-def go.scanned(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: Fixed(y, lq, f0, fs, xs, a), +us: Words(), +g: Hp.Eng, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +hi: Nat, +ys: Spots(), +rest: Spots(), +here: Here(k, y, start, lim, o, lq, dn, ks, us, g, xs, a, b, t, full, end, hi, ys, rest), +r: Nat, +to: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +sp: Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), +m1: Words(), +js: Spots(), +ro: Roots(ks, was, m1, xs, t, fl, ys, rest, js),
+def go.scanned(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: Fixed(y, lq, f0, fs, xs, a), +us: Words(), +g: Hp.Eng, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +hi: Nat, +ys: Spots(), +rest: Spots(), +here: Here(k, y, start, lim, o, z, lq, dn, ks, us, g, xs, a, b, t, full, end, hi, ys, rest), +r: Nat, +to: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +sp: Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), +m1: Words(), +js: Spots(), +ro: Roots(ks, was, m1, xs, t, fl, ys, rest, js),
   sc: Scanned(1n+k, start, lim, b, t, full, end, next, g, M.With.gaps(us), fs, ys, Kp.app(rest, js), ks, xs, fl, m1)) ->
-  M.Ends(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, was, g, xs, a, M.With.old(M.With.gaps(us), M.Olds(y, b, o)), M.Code.scan(y), 1n+k, [Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6],
+  M.Ends(M.Near(y, a, t, M.Dest(z, b, o)), y, R.Places{start, lim, M.Olds(z, b, o)}, lq, fl, dn, ks, was, g, xs, a, M.With.old(M.With.gaps(us), M.Olds(z, b, o)), M.Code.scan(y), 1n+k, [Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6],
     Lm.St(m1, Sp.Regs{start, lim, Nt.Wd.adr{b}, to, t, full, end, next}, g, us), fs):
   (+fine, ((+old, +new0), (+few, (+asks, +ask)))) = fx
-  (+placed, (+al, (+pf, (+pg, (+ok, (+enough, (((+fo, +fo2), (+od, +dt)), ((+ob, +bt), ((+shut, +shut2), (+fy, (+fr, (+he, ((+co, (+bd, +lt)), ((+out, +eh), (+ck, +hk))))))))))))))) = here
+  (+placed, ((+al, +ez), (+pf, (+pg, (+ok, (+enough, (((+fo, +fo2), (+od, +dt)), ((+ob, +bt), ((+shut, +shut2), (+fy, (+fr, (+he, ((+co, (+bd, +lt)), ((+out, +eh), (+ck, +hk))))))))))))))) = here
   ((+cj, (+cl, +sj)), (_, (+f1, _))) = ro
   (+m2, (+top, (+ns, (+zs, (+run1, ((+f2, (+hx, (+hz, (+fit, (+sum, (+tens, +more)))))), (+sm, +le))))))) = sc
   +n = Sp.Tree.count(xs)
@@ -390,16 +392,16 @@ def go.scanned(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.
   +bb = K.le.trans(b, t, base, bt, tb)
   +bx = before.slide(xs, m1, m2, ns, rest, js, ks, o, b, t, base, top, fo, ob, bb, fit, shut, cj, cl, sj, hk, sm, hx)
   +bz = before.slide(zs, m1, m2, ns, rest, js, ks, o, b, t, base, top, fo, ob, bb, fit, shut, cj, cl, sj, hk, sm, hz)
-  go.slid(k, y, start, lim, o, lq, fl, dn, ks, was, f0, fs, xs, a, fx, us, g, b, t, full, end, next, hi, ys, rest, here, r, to, w5, w6, sp, m1, js, ro, m2, top, ns, zs, run1, (f2, (hx, (hz, (fit, (sum, (tens, more)))))), sm,
-    slid(1n+k, y, start, lim, b, t, top, full, end, next, g, M.With.gaps(us), fs, ns, rest, js, ks, xs, zs, fl, m2, R.Places{start, lim, o}, M.placed.gaps(us, R.Places{start, lim, o}, placed), found.slide(y, fs, new0), pg, c, o, M.Olds(y, b, o), hi, K.le.trans(4n, o, M.Dest(y, b), fo, od), od, dt, te, eh,
+  go.slid(k, y, start, lim, o, z, lq, fl, dn, ks, was, f0, fs, xs, a, fx, us, g, b, t, full, end, next, hi, ys, rest, here, r, to, w5, w6, sp, m1, js, ro, m2, top, ns, zs, run1, (f2, (hx, (hz, (fit, (sum, (tens, more)))))), sm,
+    slid(1n+k, y, start, lim, o, z, b, t, top, full, end, next, g, M.With.gaps(us), fs, ns, rest, js, ks, xs, zs, fl, m2, R.Places{start, lim, o}, M.placed.gaps(us, R.Places{start, lim, o}, placed), found.slide(y, fs, new0), pg, c, M.Olds(z, b, o), hi, K.le.trans(4n, o, M.Dest(z, b, o), fo, od), od, dt, te, eh,
       base, tb, fit, shut2, out, sj, bx, bz, sum, nz, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m1, Nt.Flat.at()), fl, Lws.flat(m2, Lws.Low{m1, 2n}, f2), f1), enough.words(g, k, cz, end, ok, pg, enough, cze)))
 
 # the roots are at t
-def go.roots(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: Fixed(y, lq, f0, fs, xs, a), +us: Words(), +g: Hp.Eng, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +hi: Nat, +ys: Spots(), +rest: Spots(), +here: Here(k, y, start, lim, o, lq, dn, ks, us, g, xs, a, b, t, full, end, hi, ys, rest), +r: Nat, +to: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +sp: Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), +m1: Words(), +js: Spots(), +ro: Roots(ks, was, m1, xs, t, fl, ys, rest, js)) ->
-  M.Ends(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, was, g, xs, a, M.With.old(M.With.gaps(us), M.Olds(y, b, o)), M.Code.scan(y), 1n+k, [Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6],
+def go.roots(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: Fixed(y, lq, f0, fs, xs, a), +us: Words(), +g: Hp.Eng, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +hi: Nat, +ys: Spots(), +rest: Spots(), +here: Here(k, y, start, lim, o, z, lq, dn, ks, us, g, xs, a, b, t, full, end, hi, ys, rest), +r: Nat, +to: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +sp: Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), +m1: Words(), +js: Spots(), +ro: Roots(ks, was, m1, xs, t, fl, ys, rest, js)) ->
+  M.Ends(M.Near(y, a, t, M.Dest(z, b, o)), y, R.Places{start, lim, M.Olds(z, b, o)}, lq, fl, dn, ks, was, g, xs, a, M.With.old(M.With.gaps(us), M.Olds(z, b, o)), M.Code.scan(y), 1n+k, [Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6],
     Lm.St(m1, Sp.Regs{start, lim, Nt.Wd.adr{b}, to, t, full, end, next}, g, us), fs):
   (+fine, ((+old, +new0), (+few, (+asks, +ask)))) = fx
-  (+placed, (+al, (+pf, (+pg, (+ok, (+enough, (((+fo, +fo2), (+od, +dt)), ((+ob, +bt), ((+shut, +shut2), (+fy, (+fr, (+he, ((+co, (+bd, +lt)), ((+out, +eh), (+ck, +hk))))))))))))))) = here
+  (+placed, ((+al, +ez), (+pf, (+pg, (+ok, (+enough, (((+fo, +fo2), (+od, +dt)), ((+ob, +bt), ((+shut, +shut2), (+fy, (+fr, (+he, ((+co, (+bd, +lt)), ((+out, +eh), (+ck, +hk))))))))))))))) = here
   ((+cj, (+cl, +sj)), (_, (+f1, +see))) = ro
   +n = Sp.Tree.count(xs)
   +c = En.cap.of(g, end, ok, pg)
@@ -407,7 +409,7 @@ def go.roots(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Li
   +se = Rm.enough.end(1n+k, end, Nat.mul(Hp.Eng.max(g), Nt.Page.words()), Mj.steps.up(g, k, enough), Rm.end.most(g, end, ok, pg))
   +fuel = L.lin([t, ens, k, end], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{2n}}, L.V{0n}}, [L.F{L.V{1n}, L.V{3n}}, L.F{L.P{L.C{4n}, L.V{3n}}, L.P{L.C{1n}, L.V{2n}}}], (he, (se, Unit{})), {==})
   +u1 = M.With.gaps(us)
-  go.scanned(k, y, start, lim, o, lq, fl, dn, ks, was, f0, fs, xs, a, fx, us, g, b, t, full, end, next, hi, ys, rest, here, r, to, w5, w6, sp, m1, js, ro,
+  go.scanned(k, y, start, lim, o, z, lq, fl, dn, ks, was, f0, fs, xs, a, fx, us, g, b, t, full, end, next, hi, ys, rest, here, r, to, w5, w6, sp, m1, js, ro,
     two.scans(1n+k, start, lim, b, t, full, end, next, g, u1, fs, f0, ys, rest, Kp.app(rest, js), ks, xs, fl, m1,
       one.scan(1n+k, y, start, lim, b, t, full, end, next, g, f0, old, ys, rest, js, xs, fl, m1, pg, c, o, hi, fo, ob, bt, eh, fy, shut, outside.sub(js, ks, o, hi, out, sj), cj, see, f1, he, fuel),
       one.scan(1n+k, y, start, lim, b, t, full, end, next, g, f0, old, ys, rest, ks, xs, fl, m1, pg, c, o, hi, fo, ob, bt, eh, fy, shut, out, ck, Sh.widen(xs, m1, ys, rest, js, ks, sj, Sp.At.list{t}, see), f1, he, fuel),

@@ -323,18 +323,26 @@ def enters.if(ok: Bool, +n: Nat, +k: Nat, +bs: M.Bs(), +c: Fl.Code, +vs: Fl.Val,
 def enters(+k: Nat, +bs: M.Bs(), +f: Nt.Fn, +n: Nat, +c: Fl.Code, +vs: Fl.Val, +hs: Nc.Holes(), d: {Fl.Block.find(bs, f) == Some{Fl.Block{f, Fl.Way.frame{}, n, c}} : Maybe<&2, Fl.Block>}, h: Sk.Sticks(k, bs, Fl.Step.ret(bs, Fl.Val.opq{}, [Fl.Frame{f, vs}]), hs)) -> Entered(n, k, bs, c, vs, hs):
   enters.if(Nat.is_eq(n, 1n+Fl.Val.length(vs)), n, k, bs, c, vs, hs, {==}, (%d : Sk.Sticks(k, bs, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, vs}, Nil{}), hs); h))
 
-def sticks.on(+bs: M.Bs(), +cs: M.Bs(), +k: Nat, +vs: Fl.Val, +hs: Nc.Holes(), +g: Nt.Fn, +z: {Ro.Holes.are_in([0n], hs) == True{} : Bool}, +n: Nat, +c: Fl.Code, +c2: Fl.Code, +x: {Cu.Code.cut(c, n, [0n], Cu.End.call{}) == Some{c2} : Maybe<&2, Fl.Code>},
-  +d2: {Fl.Block.find(cs, g) == Some{Fl.Block{g, Fl.Way.fun{False{}}, n, c2}} : Maybe<&2, Fl.Block>}, a: Entered(n, k, bs, c, vs, hs), +m: Nat) -> V.Fine(Fl.State.run(m, cs, Ha.Start(cs, g, Ro.Values.left(vs, hs, 1n)))):
-  (+l, h) = a
+# the cut gets stuck on all frames
+def cut.stuck(+bs: M.Bs(), +cs: M.Bs(), +k: Nat, +vs: Fl.Val, +hs: Nc.Holes(), +z: {Ro.Holes.are_in([0n], hs) == True{} : Bool}, +n: Nat, +c: Fl.Code, +c2: Fl.Code, +x: {Cu.Code.cut(c, n, [0n], Cu.End.call{}) == Some{c2} : Maybe<&2, Fl.Code>},
+  +l: {n == 1n+Fl.Val.length(vs) : Nat}, h: Sk.Sticks(k, bs, Wa.St(c, Fl.Val.con{Fl.Val.opq{}, vs}, Nil{}), hs), +fs: Ac.Fs()) -> Cy.Stuck(cs, c2, Fl.Val.con{Ha.Nothing(), Ro.Values.left(vs, hs, 1n)}, fs):
   +us = {Ro.Values.left(vs, hs, 1n) : Fl.Val}
   +e0 = {K.and.l(Nc.Holes.has(hs, 0n), True{}, z) : {Nc.Holes.has(hs, 0n) == True{} : Bool}}
   +e1 = {Equal.cong(Nat, Nat, n0 => 1n+n0, Fl.Val.length(vs), Fl.Val.length(us), left.len(vs, hs, 1n)) : {1n+Fl.Val.length(vs) == 1n+Fl.Val.length(us) : Nat}}
   +l2 = {Equal.trans(Nat, n, 1n+Fl.Val.length(vs), 1n+Fl.Val.length(us), l, e1) : {n == 1n+Fl.Val.length(us) : Nat}}
-  %Equal.sym(Fl.Step, Ha.Start(cs, g, us), H.Hooked(c2, us, Ha.Nothing()), begins(cs, g, us, n, c2, d2, l2)) : V.Fine(Fl.State.run(m, cs, _))
-  stuck.fine(m, cs, H.Hooked(c2, us, Ha.Nothing()), Cy.stuck(k, bs, cs, c, [0n], hs, Fl.Val.con{Ha.Nothing(), us}, c2, Nil{}, [V.Hook()], Hs.in.zero(hs, z), (%l2 : {Cu.Code.cut(c, _, [0n], Cu.End.call{}) == Some{c2} : Maybe<&2, Fl.Code>}; x),
+  Cy.stuck(k, bs, cs, c, [0n], hs, Fl.Val.con{Ha.Nothing(), us}, c2, Nil{}, fs, Hs.in.zero(hs, z), (%l2 : {Cu.Code.cut(c, _, [0n], Cu.End.call{}) == Some{c2} : Maybe<&2, Fl.Code>}; x),
     St.same(k, bs, c, hs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Ha.Nothing(), us}, Nil{}, Nil{},
       A.same.of(hs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Ha.Nothing(), us}, (e1, +i => q => none.same(vs, hs, i, e0, q))),
-      Te.terms.of(True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Ha.Nothing(), us}, +i => _ => t => none.term(vs, hs, i, t)), h)))
+      Te.terms.of(True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Ha.Nothing(), us}, +i => _ => t => none.term(vs, hs, i, t)), h))
+
+def sticks.on(+bs: M.Bs(), +cs: M.Bs(), +k: Nat, +vs: Fl.Val, +hs: Nc.Holes(), +g: Nt.Fn, +z: {Ro.Holes.are_in([0n], hs) == True{} : Bool}, +n: Nat, +c: Fl.Code, +c2: Fl.Code, +x: {Cu.Code.cut(c, n, [0n], Cu.End.call{}) == Some{c2} : Maybe<&2, Fl.Code>},
+  +d2: {Fl.Block.find(cs, g) == Some{Fl.Block{g, Fl.Way.fun{False{}}, n, c2}} : Maybe<&2, Fl.Block>}, a: Entered(n, k, bs, c, vs, hs), +m: Nat) -> V.Fine(Fl.State.run(m, cs, Ha.Start(cs, g, Ro.Values.left(vs, hs, 1n)))):
+  (+l, h) = a
+  +us = {Ro.Values.left(vs, hs, 1n) : Fl.Val}
+  +e1 = {Equal.cong(Nat, Nat, n0 => 1n+n0, Fl.Val.length(vs), Fl.Val.length(us), left.len(vs, hs, 1n)) : {1n+Fl.Val.length(vs) == 1n+Fl.Val.length(us) : Nat}}
+  +l2 = {Equal.trans(Nat, n, 1n+Fl.Val.length(vs), 1n+Fl.Val.length(us), l, e1) : {n == 1n+Fl.Val.length(us) : Nat}}
+  %Equal.sym(Fl.Step, Ha.Start(cs, g, us), H.Hooked(c2, us, Ha.Nothing()), begins(cs, g, us, n, c2, d2, l2)) : V.Fine(Fl.State.run(m, cs, _))
+  stuck.fine(m, cs, H.Hooked(c2, us, Ha.Nothing()), cut.stuck(bs, cs, k, vs, hs, z, n, c, c2, x, l, h, [V.Hook()]))
 
 # FACT: the frame f with the values vs gets stuck before its call, and g is its cut. So the helper that starts g is never wrong
 def sticks(+bs: M.Bs(), +cs: M.Bs(), +k: Nat, +f: Nt.Fn, +vs: Fl.Val, +hs: Nc.Holes(), +g: Nt.Fn, +z: {Ro.Holes.are_in([0n], hs) == True{} : Bool}, u: Ha.Runs(bs, cs, f, g),

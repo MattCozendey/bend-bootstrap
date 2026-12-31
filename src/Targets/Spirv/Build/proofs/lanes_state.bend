@@ -14,11 +14,13 @@
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/calls.bend as Nc
+import ../../../../Compiler/Native/proofs/value.bend as Nv
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Compiler/Runtime/proofs/arr_spec.bend as Ar
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Shared/proofs/lin.bend as Li
@@ -29,6 +31,7 @@ import ../../Shader/proofs/shader.bend as S
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/slice.bend as Sc
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../Link/proofs/frames.bend as Fr
@@ -151,9 +154,10 @@ type All is Data:
 def Comes(+bs: Blocks(), +s: Fl.Step, +t: Fl.Step) -> Type:
   Sigma<Nat, n => {Fl.State.run(n, bs, s) == t : Fl.Step}>
 
-# and never takes one of the frames fs on its way
+# and takes none of the frames fs before its last step. The last one may take them: the call of Rt.eval with a function on the frames fs gives this
+# function to them in its first step, and a helper is at this call for some turns
 def Comes.above(+bs: Blocks(), +s: Fl.Step, +t: Fl.Step, +fs: Frames()) -> Type:
-  Sigma<Nat, n => {Fl.State.run(n, bs, s) == t : Fl.Step} & Ss.Above(n, bs, s, fs)>
+  Sigma<Nat, n => {Fl.State.run(n, bs, s) == t : Fl.Step} & Ss.Above(Nat.sub(n, 1n), bs, s, fs)>
 
 # js are some frames on the frames fs
 def On(+js: Frames(), +fs: Frames()) -> Type:
@@ -165,6 +169,17 @@ def Offer.enter(o: Offer, fs: Frames()) -> Ss.Call:
     case Offer{f, _}:
       Ss.Give.call(Fl.Val.opq{}, Con{f, fs})
 
+# the frames that are there until the task goes on. A task that waits goes on with the frame of the call beside, so it has only those below
+def Point.stay(p: Point) -> Frames():
+  match p:
+    case Point.call{c}:
+      Call.frames(c)
+    case Point.waits{_, _, _, fs}:
+      fs
+
+def Beside.go(+r: Nc.Beside, +fs: Frames()) -> Fl.Step:
+  Nc.Beside.start(r, Nc.Beside.values(r), Nc.Beside.frames(r, fs))
+
 # The program came to the point p from its start s. Work for an offer enters its frame with a hole, or runs its call beside,
 # on frames that it never takes: so its value is that of the call, whatever is below
 def Task.comes(+bs: Blocks(), +s: Fl.Step, own: Maybe<&2, Own>, +p: Point) -> Type:
@@ -174,7 +189,7 @@ def Task.comes(+bs: Blocks(), +s: Fl.Step, own: Maybe<&2, Own>, +p: Point) -> Ty
     case Some{Own{_, +o, +fs}}:
       +b = Offer.beside(o)
       +gs = Nc.Beside.frames(b, fs)
-      Either<{p == Point.call{Offer.enter(o, fs)} : Point}, Comes.above(bs, Nc.Beside.start(b, Nc.Beside.values(b), gs), Point.step(bs, p), gs)>
+      Offer.fine(bs, o) & Either<{p == Point.call{Offer.enter(o, fs)} : Point}, Comes.above(bs, Beside.go(b, fs), Point.step(bs, p), gs) & On(Point.stay(p), gs)>
 
 # where a task starts
 def Task.start(+bs: Blocks(), s: Fl.Step, own: Maybe<&2, Own>) -> Fl.Step:
@@ -190,12 +205,11 @@ def Entry.fine(+bs: Blocks(), +s: Fl.Step, +p: Point, e: Entry) -> Type:
   match e:
     case Entry{_, +o, Phase.self{+r}, +fs}:
       +gs = Nc.Beside.frames(r, fs)
-      +t = Nc.Beside.start(r, Nc.Beside.values(r), gs)
-      Offer.fine(bs, o) & Nc.Beside.is_like(Offer.beside(o), r) & Comes(bs, s, t) & Comes.above(bs, t, Point.step(bs, p), gs)
+      Offer.fine(bs, o) & Nc.Beside.is_like(Offer.beside(o), r) & Comes(bs, s, Beside.go(r, fs)) & Comes.above(bs, Beside.go(r, fs), Point.step(bs, p), gs) & On(Point.stay(p), gs)
     case Entry.closed{+f, +fs}:
-      On(Point.frames(p), Con{f, fs})
+      On(Point.stay(p), Con{f, fs})
     case Entry{_, +o, _, +fs}:
-      Offer.fine(bs, o) & On(Point.frames(p), Con{Offer.frame(o), fs})
+      Offer.fine(bs, o) & On(Point.stay(p), Con{Offer.frame(o), fs})
 
 def Entry.under(e: Entry) -> Frames():
   match e:
@@ -204,14 +218,24 @@ def Entry.under(e: Entry) -> Frames():
     case Entry{_, _, _, fs}:
       fs
 
-# from the outer one on; n: how many frames there are below the one before
+# How many frames the next entry has below its own, at least: for a call that the task runs itself also those that wait for it. Else an entry could be
+# one of the frames between, and a value could come back past the call
+def Entry.depth(e: Entry) -> Nat:
+  match e:
+    case Entry{_, _, Phase.self{r}, fs}:
+      List.length(&2, Fl.Frame, Nc.Beside.frames(r, fs))
+    case Entry{_, _, _, fs}:
+      1n+List.length(&2, Fl.Frame, fs)
+    case Entry.closed{_, fs}:
+      1n+List.length(&2, Fl.Frame, fs)
+
+# from the outer one on
 def Entries.fine(es: List<&2, Entry>, +bs: Blocks(), +s: Fl.Step, +p: Point, +n: Nat) -> Type:
   match es:
     case Nil{}:
       Unit
     case Con{+e, rest}:
-      +m = List.length(&2, Fl.Frame, Entry.under(e))
-      {Nat.is_le(n, m) == True{} : Bool} & Entry.fine(bs, s, p, e) & Entries.fine(rest, bs, s, p, 1n+m)
+      {Nat.is_le(n, List.length(&2, Fl.Frame, Entry.under(e))) == True{} : Bool} & Entry.fine(bs, s, p, e) & Entries.fine(rest, bs, s, p, Entry.depth(e))
 
 def Own.depth(own: Maybe<&2, Own>) -> Nat:
   match own:
@@ -220,15 +244,15 @@ def Own.depth(own: Maybe<&2, Own>) -> Nat:
     case Some{Own{_, o, fs}}:
       List.length(&2, Fl.Frame, Nc.Beside.frames(Offer.beside(o), fs))
 
-# a task that waits is one of a frame like that of the offer; and the hand is right
+# The frames of a task that waits are good: it goes on with them, and others get offers of them
 def Point.suits(+bs: Blocks(), p: Point, h: Hand) -> Type:
   match p h:
     case Point.call{+c} Hand.runs{_}:
       {Ss.Call.is_good(c) == True{} : Bool}
-    case Point.waits{_, +o, +r, _} Hand.runs{_}:
+    case Point.waits{_, _, _, _} Hand.runs{_}:
       Empty
-    case Point.waits{_, +o, +r, _} _:
-      Offer.fine(bs, o) & Nc.Beside.is_like(Offer.beside(o), r)
+    case Point.waits{_, +o, +r, +fs} _:
+      Offer.fine(bs, o) & Nc.Beside.is_like(Offer.beside(o), r) & {Re.Frames.are_good(Nc.Beside.frames(r, fs)) == True{} : Bool}
     case _ _:
       Empty
 
@@ -244,12 +268,17 @@ def Tasks.fine(ts: List<&2, Task>, +bs: Blocks(), +s: Fl.Step) -> Type:
     case Con{t, rest}:
       Task.fine(bs, s, t) & Tasks.fine(rest, bs, s)
 
+# The value may be a list, as a call may give one to a frame: Flow asks only the last value of a run to be a term. That it is good is what the task that
+# takes it needs
+def Said.one(+bs: Blocks(), +o: Offer, +y: Fl.Val) -> Type:
+  Offer.fine(bs, o) & Nc.Beside.gives(bs, Offer.beside(o), y) & {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}
+
 def Said.fine(ss: List<&2, Said>, +bs: Blocks()) -> Type:
   match ss:
     case Nil{}:
       Unit
     case Con{Said{_, +o, +y}, rest}:
-      Offer.fine(bs, o) & Nc.Beside.gives(bs, Offer.beside(o), y) & {Fl.Val.is_term(y) == True{} : Bool} & Said.fine(rest, bs)
+      Said.one(bs, o, y) & Said.fine(rest, bs)
 
 # One task has each thing
 # -----------------------
@@ -360,6 +389,62 @@ def All.once(a: All) -> Data:
       Gc.And(Tasks.lead(ts), Gc.And(Tasks.help(Tasks.rest(ts)), Gc.And(Yes(Nats.once(Tasks.lanes(ts))),
         Gc.And(Yes(Nats.once(List.append(&2, Nat, Tasks.owns(ts), Said.ids(ss)))), Yes(Nats.once(Tasks.wants(ts)))))))
 
+# an offer and its number
+type Named is Data:
+  Named{id: Nat, o: Offer}
+
+def Own.named(own: Maybe<&2, Own>, r: List<&2, Named>) -> List<&2, Named>:
+  match own:
+    case None{}:
+      r
+    case Some{Own{id, o, _}}:
+      Con{Named{id, o}, r}
+
+def Point.named(p: Point, r: List<&2, Named>) -> List<&2, Named>:
+  match p:
+    case Point.waits{id, o, _, _}:
+      Con{Named{id, o}, r}
+    case _:
+      r
+
+def Entries.named(es: List<&2, Entry>, r: List<&2, Named>) -> List<&2, Named>:
+  match es:
+    case Nil{}:
+      r
+    case Con{Entry{id, o, _, _}, rest}:
+      Con{Named{id, o}, Entries.named(rest, r)}
+    case Con{Entry.closed{_, _}, rest}:
+      Entries.named(rest, r)
+
+def Tasks.named(ts: List<&2, Task>, r: List<&2, Named>) -> List<&2, Named>:
+  match ts:
+    case Nil{}:
+      r
+    case Con{Task{own, _, p, es}, rest}:
+      Own.named(own, Point.named(p, Entries.named(es, Tasks.named(rest, r))))
+
+def Saids.named(ss: List<&2, Said>) -> List<&2, Named>:
+  match ss:
+    case Nil{}:
+      Nil{}
+    case Con{Said{id, o, _}, rest}:
+      Con{Named{id, o}, Saids.named(rest)}
+
+def Named.agrees(xs: List<&2, Named>, +id: Nat, +o: Offer) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{Named{+j, +u}, rest}:
+      Gc.And(Gc.Alt({Nat.is_eq(j, id) == False{} : Bool}, {u == o : Offer}), Named.agrees(rest, id, o))
+
+# who speaks of the offer with one number speaks of the same offer
+def Named.agree(xs: List<&2, Named>) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{Named{+id, +o}, +rest}:
+      Gc.And(Named.agrees(rest, id, o), Named.agree(rest))
+
 def Check.comes(+bs: Blocks(), +s: Fl.Step, ck: Maybe<&2, Ss.Call>) -> Type:
   match ck:
     case None{}:
@@ -371,7 +456,7 @@ def Check.comes(+bs: Blocks(), +s: Fl.Step, ck: Maybe<&2, Ss.Call>) -> Type:
 def All.fine(+bs: Blocks(), +s: Fl.Step, +a: All) -> Type:
   match a:
     case All{+ts, +ss, +ck}:
-      Tasks.fine(ts, bs, s) & Said.fine(ss, bs) & All.once(All{ts, ss, ck}) & Check.comes(bs, s, ck)
+      Tasks.fine(ts, bs, s) & Said.fine(ss, bs) & All.once(All{ts, ss, ck}) & Named.agree(Tasks.named(ts, Saids.named(ss))) & Check.comes(bs, s, ck)
 
 # Who goes on
 # -----------
@@ -521,9 +606,9 @@ def Holds.all(+m: List<&2, Nt.Wd>, +y: Lay, +shown: List<&2, Gc.Spot>, zs: Gc.Tr
     case _ _:
       Empty
 
-# what everybody can read
+# what everybody can read. The word itself is none of an array either
 def Holds.shown(+m: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +z: Gc.Tree, +a: Nat) -> Data:
-  Holds(m, Lay{Nil{}, Nil{}}, shown, z, Nt.Mem.get(m, a))
+  Gc.And({Gc.Wd.is_arr(Nt.Mem.get(m, a)) == False{} : Bool}, Holds(m, Lay{Nil{}, Nil{}}, shown, z, Nt.Mem.get(m, a)))
 
 # The memory of a lane
 # --------------------
@@ -544,8 +629,14 @@ def Space.fit(+y: Rt.Layout, s: Space) -> Data:
       Gc.And(Gc.Le(Rt.Layout.start(y), base), Gc.Alt(
         Gc.And({l == lim : Nat}, Gc.And(Gc.Spots.fit(new, start, hp), Gc.And(Gc.Le(hp, Nat.add(Rt.Layout.spare(y), lim)),
           Gc.And(Gc.Regs.aged(from, to, olds, old, top), Gc.Le(top, end))))),
-        Gc.And(Gc.Le(old, l), Gc.And({new == Nil{} : List<&2, Gc.Spot>}, Gc.And(Gc.Regs.aged(from, to, olds, old, hp),
-          Gc.And(Gc.Le(hp, Nat.add(Rt.Layout.spare(y), l)), Gc.Le(Nat.add(Rt.Layout.spare(y), l), end)))))))
+        Gc.And({Nat.is_eq(l, lim) == False{} : Bool}, Gc.And(Gc.Le(start, Nat.add(Rt.Layout.spare(y), lim)), Gc.And(Gc.Le(old, l), Gc.And({new == Nil{} : List<&2, Gc.Spot>}, Gc.And(Gc.Regs.aged(from, to, olds, old, hp),
+          Gc.And(Gc.Le(hp, Nat.add(Rt.Layout.spare(y), l)), Gc.Le(Nat.add(Rt.Layout.spare(y), l), end)))))))))
+
+# at a call there are no words past the room: only a function takes some of the spare ones
+def Space.is_tight(s: Space) -> Data:
+  match s:
+    case Space{_, _, _, _, Gc.Regs{hp, l, _, _, _, _, _, _}, _}:
+      Gc.Le(hp, l)
 
 def Watch.words() -> Nat:
   960n
@@ -562,7 +653,8 @@ def Space.watch(s: Space, +i: Nat) -> Nat:
     case Space{_, _, base, _, _, _}:
       Nat.add(Nat.sub(base, 959n), i)
 
-# m: the memory; shown: the shown cells; notes: the words in between that are no cells: records, what a lane had when it left, the parked place.
+# m: the memory; shown: the shown cells; notes: the words in between that are no cells: records, what a lane had when it left, the parked place, and the
+# piece of each lane that was not there yet in this epoch, which Fresh takes out of them.
 # ss: the memory of each lane that has some, with its number
 type Cells is Data:
   Cells{m: List<&2, Nt.Wd>, shown: List<&2, Gc.Spot>, notes: List<&2, Gc.Spot>, ss: List<&2, Lane>}
@@ -607,21 +699,103 @@ def Spaces.of(ss: List<&2, Lane>, +l: Nat) -> Maybe<&2, Space>:
     case Con{Lane{k, s}, rest}:
       Bool.pick(Maybe<&2, Space>, Nat.is_eq(k, l), Some{s}, Spaces.of(rest, l))
 
+# The bottom frame and the word of the arrays
+def Low.words() -> Gc.Spot:
+  Gc.Spot{0n, 4n}
+
+def Spots.below(xs: List<&2, Gc.Spot>, +a: Nat) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{b, n}, rest}:
+      Gc.And(Gc.Le(Nat.add(b, n), a), Spots.below(rest, a))
+
+# the old space of the first lane, the first one of ss, is behind all that the others have and all that is shown: so the memory grows at its end
+def Cells.last(+y: Rt.Layout, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, ss: List<&2, Lane>) -> Data:
+  match ss:
+    case Con{Lane{l, Space{_, _, _, +old, _, _}}, +rest}:
+      Gc.And({l == 0n : Nat}, Gc.And(Spots.below(shown, old), Gc.And(Spots.below(notes, old), Spots.below(Spaces.spans(rest, y), old))))
+    case Nil{}:
+      Empty
+
 # EACH WORD OF THE MEMORY has one lane that may write it, or nobody writes it. A note has one too: Notes below
 def Cells.fine(+y: Rt.Layout, c: Cells) -> Data:
   match c:
     case Cells{_, +shown, +notes, +ss}:
-      Gc.And(Spaces.fit(ss, y), Yes(Spots.are_apart(List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, Spaces.spans(ss, y))))))
+      Gc.And(Spaces.fit(ss, y), Gc.And(Cells.last(y, shown, notes, ss),
+        Yes(Spots.are_apart(Con{Low.words(), List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, Spaces.spans(ss, y)))}))))
+
+# What a lane did to the memory is the list of its writes: this is Data, so a proof can use it for each cell
+type Put is Data:
+  Put{a: Nat, w: Nt.Wd}
+
+# m after the writes vs
+def Puts.on(vs: List<&2, Put>, m: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
+  match vs:
+    case Nil{}:
+      m
+    case Con{Put{a, w}, rest}:
+      Puts.on(rest, Nt.Wds.set(m, a, w))
+
+# the n words from a on are in one of the places ps
+def In(ps: List<&2, Gc.Spot>, +a: Nat, +n: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Empty
+    case Con{Gc.Spot{+x, +k}, rest}:
+      Gc.Alt(Gc.And(Gc.Le(x, a), Gc.Le(Nat.add(n, a), Nat.add(k, x))), In(rest, a, n))
+
+def Puts.in(vs: List<&2, Put>, +ls: List<&2, Gc.Spot>) -> Data:
+  match vs:
+    case Nil{}:
+      Unit
+    case Con{Put{+a, _}, rest}:
+      Gc.And(In(ls, a, 1n), Puts.in(rest, ls))
+
+# k is m after some writes in the places ls
+def Wrote(+m: List<&2, Nt.Wd>, +k: List<&2, Nt.Wd>, +ls: List<&2, Gc.Spot>) -> Data:
+  Hp.Ex(List<&2, Put>, vs => Gc.And({k == Puts.on(vs, m) : List<&2, Nt.Wd>}, Puts.in(vs, ls)))
+
+# The memory as the lane l sees it. Only the first lane has arrays: for the others the word of the arrays says that there is none
+def Mem.of(l: Nat, +m: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
+  match l:
+    case 0n:
+      m
+    case 1n+_:
+      Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.raw{Nil{}})
+
+# where the lane l may write: the first one also the word of the arrays
+def Lane.spans(l: Nat, +y: Rt.Layout, +s: Space) -> List<&2, Gc.Spot>:
+  match l:
+    case 0n:
+      Con{Gc.Spot{Nt.Flat.at(), 1n}, Space.spans(y, s)}
+    case 1n+_:
+      Space.spans(y, s)
 
 # Words
 # -----
 #
 # n: the places and labels of the program (../../Link/proofs/rel.bend). A word of Native has 64 bits: two words of a buffer.
 
-# v: the buffers as the lane l sees them. Its slice is its control
-def View.of(+bs: Mm.Buffers, +l: Nat, +two: Nat, +v: Mm.Buffers) -> Type:
-  (@+i: Nat -> Yes(Nat.is_lt(i, Sl.Slice.size(two))) -> {Me.Read(v, 0, Gr.U(i)) == Me.Read(bs, 0, Gr.U(Nat.add(Nat.mul(l, Sl.Slice.size(two)), i))) : Maybe<&2, U32>}) &
-    (@+b: U32 -> {U32.is_eq(b, 0) == False{} : Bool} -> {Mm.Buffers.at(v, b) == Mm.Buffers.at(bs, b) : Maybe<&2, Mm.Buffer>})
+# v: the buffers as the lane l sees them. Its slice is its control, and ends where the slice ends
+def View.of(+bs: Mm.Buffers, +l: Nat, +two: Nat, +v: Mm.Buffers) -> Data:
+  Sc.View(v, bs, Gr.U(Nat.mul(l, Sl.Slice.size(two))), Sl.Slice.size(two))
+
+# the n words from the word i of the buffer b of u on are those of the buffer c of v from the word j on
+def Words.both(n: Nat, +u: Mm.Buffers, +b: U32, +i: Nat, +v: Mm.Buffers, +c: U32, +j: Nat) -> Data:
+  match n:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And({Me.Read(u, b, Gr.U(Nat.add(i, p))) == Me.Read(v, c, Gr.U(Nat.add(j, p))) : Maybe<&2, U32>}, Words.both(p, u, b, i, v, c, j))
+
+# the first n words of the buffer b are 0
+def Words.zero(n: Nat, +v: Mm.Buffers, +b: U32) -> Data:
+  match n:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And({Me.Read(v, b, Gr.U(p)) == Some{0} : Maybe<&2, U32>}, Words.zero(p, v, b))
 
 # the word i behind the machine of the slice, M(i) of ../../Machine/group.bend
 def Link(+v: Mm.Buffers, +two: Nat, +i: U32) -> Maybe<&2, U32>:
@@ -785,13 +959,22 @@ def Space.lay(s: Space) -> Lay:
     case Space{_, _, _, _, _, y}:
       y
 
-# the machine is at the start of the function of the call c, one call deep, with its words, in the memory s. top: the words of a frame
-def Call.at(+n: Lr.Nums, +top: Nat, +c: Ss.Call, x: Cpu, +v: Mm.Buffers, +cs: Cells, +s: Space) -> Data:
+# The arrays, and the pages that the host gave, are of the first lane. Another lane sees no array: it reads 0 in place of the first words of their buffer, and
+# gives up at any other one.
+def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
+  match l s:
+    case 0n Space{_, _, _, _, +r, _}:
+      Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(v, 1, 16n, p))))
+    case 1n+_ _:
+      Words.zero(17n, v, 2)
+
+# the machine of the lane l is at the start of the function of the call c, one call deep, with its words, in the memory s. top: the words of a frame
+def Call.at(+n: Lr.Nums, +top: Nat, +l: Nat, +c: Ss.Call, x: Cpu, +v: Mm.Buffers, +cs: Cells, +s: Space) -> Data:
   match x cs:
     case Cpu{+pc, +fp, +alt, +sp, +acc} Cells{+m, +shown, _, _}:
       Hp.Ex(Bool, bank => Hp.Ex(U32, at => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Gc.And({sp == 1 : U32}, Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, {alt == Gr.U(Fr.Alt(1n, top, bank)) : U32})),
         Gc.And(Lr.Place.at(n, Ss.Call.fn(c), at), Gc.And({pc == U32.inc(at) : U32},
-          Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(Holds.all(m, Space.lay(s), shown, Ss.Call.trees(c), ws), Gc.And(Ls.Words(m, n, v, 1, 0n), Space.at(n, v, s))))))))))
+          Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(Holds.all(m, Space.lay(s), shown, Ss.Call.trees(c), ws), Gc.And(Ls.Words(m, n, v, 1, 0n), Gc.And(Space.at(n, v, s), Gc.And(Space.is_tight(s), Arrays.at(l, n, v, m, s))))))))))))
 
 # What a lane watches
 # -------------------
@@ -882,14 +1065,13 @@ def Task.words(own: Maybe<&2, Own>, +es: List<&2, Entry>, +xs: List<&2, Noted>, 
       Gc.And(Link.is(v, two, 44, Gr.U(k)), Gc.And(Link.is(v, two, 20, Gr.U(Nat.add(k, List.length(&2, Noted, xs)))), Gc.And(Own.at(o, v, two), Gc.And(Offers.at(es, v, two, Gr.U(Nat.add(64n, Nat.double(Own.count(o))))),
         Watched.at(Watched.own(o, enters, Watched.entries(es, Watched.noted(xs))), m, Space.lay(s), shown, Space.watch(s, 0n))))))
 
-# m and k have the same words outside of the cells ps
-def Mem.outside(+m: List<&2, Nt.Wd>, +k: List<&2, Nt.Wd>, +ps: List<&2, Gc.Spot>) -> Type:
-  @+a: Nat -> Yes(Spots.miss(ps, Gc.Spot{a, 1n})) -> {Nt.Mem.get(m, a) == Nt.Mem.get(k, a) : Nt.Wd}
-
-# u and v are the same for a lane that goes on: the cells, the arrays and the code, and its control from the registers on
-def View.same(+u: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Type:
-  (@+b: U32 -> @+i: U32 -> {U32.is_eq(b, 0) == False{} : Bool} -> {Me.Read(u, b, i) == Me.Read(v, b, i) : Maybe<&2, U32>}) &
-    (@+i: Nat -> Yes(Nat.is_le(16n, i)) -> Yes(Nat.is_lt(i, Sl.Slice.links(two))) -> {Me.Read(u, 0, Gr.U(i)) == Me.Read(v, 0, Gr.U(i)) : Maybe<&2, U32>})
+# u and v are the same for the lane l that goes on: the cells, the code, and its control from the registers on; for the first lane also the arrays
+def View.same(l: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Data:
+  match l:
+    case 0n:
+      Gc.And(Sc.Shared.same(u, v), Words.both(Nat.sub(Sl.Slice.links(two), 16n), u, 0, 16n, v, 0, 16n))
+    case 1n+_:
+      Gc.And(Sc.Buffer.same(u, v, 1), Gc.And(Sc.Buffer.same(u, v, 3), Words.both(Nat.sub(Sl.Slice.links(two), 16n), u, 0, 16n, v, 0, 16n)))
 
 def Cells.with(c: Cells, m: List<&2, Nt.Wd>) -> Cells:
   match c:
@@ -901,11 +1083,12 @@ def Cells.mem(c: Cells) -> List<&2, Nt.Wd>:
     case Cells{m, _, _, _}:
       m
 
-# whether the task is on its way to its call beside, in the frame of its offer
+# whether c is the enter of the frame of the offer: this frame with a hole, on the frames below the offer. A program has Val.opq as a value too (a type is one), so a call that gives Val.opq to a frame inside the work is another call:
+# it has more frames below it (lanes_own.bend)
 def Call.is_own(o: Maybe<&2, Own>, c: Ss.Call) -> Bool:
   match o c:
-    case Some{Own{_, _, _}} Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, _}, _}:
-      True{}
+    case Some{Own{_, Offer{Fl.Frame{f, vs}, _}, fs}} Ss.Call.block{h, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, ws}, rs}:
+      Bool.and(Nt.Fn.is_eq(h, f), Bool.and(Nv.Val.same(ws, vs), Nat.is_eq(List.length(&2, Fl.Frame, rs), List.length(&2, Fl.Frame, fs))))
     case _ _:
       False{}
 
@@ -914,43 +1097,42 @@ type Prog is Data:
   Prog{bs: Blocks(), n: Lr.Nums, y: Rt.Layout, top: Nat, two: Nat}
 
 # THE LANE of the view v RUNS a task that made the call c: j turns ago it was at c, and s was its memory, as c.ss says too
-def Lane.runs(+g: Prog, +own: Maybe<&2, Own>, +c: Ss.Call, +es: List<&2, Entry>, +cs: Cells, +s: Space, +v: Mm.Buffers) -> Type:
+def Lane.runs(+g: Prog, +l: Nat, +own: Maybe<&2, Own>, +c: Ss.Call, +es: List<&2, Entry>, +cs: Cells, +s: Space, +v: Mm.Buffers) -> Type:
   match g:
     case Prog{+bs, +n, +y, +top, +two}:
       Sigma<Cpu, x => Sigma<Cpu, z => Sigma<Mm.Buffers, u => Sigma<Mm.Buffers, w => Sigma<List<&2, Nt.Wd>, m => Sigma<Nat, j =>
-        Call.at(n, top, c, x, u, Cells.with(cs, m), s) & Turns(j, Gr.U(two), x, u, z, w) & Cpu.saved(z, v) & View.same(w, v, two) & Mem.outside(m, Cells.mem(cs), Space.spans(y, s)) &
-          Sigma<List<&2, Noted>, xs => Noted.fine(xs, bs, c) & Task.words(own, es, xs, Call.is_own(own, c), v, two, cs, s)>>>>>>>
+        Call.at(n, top, l, c, x, u, Cells.with(cs, m), s) & Turns(j, Gr.U(two), x, u, z, w) & Cpu.saved(z, v) & View.same(l, w, v, two) & Wrote(m, Mem.of(l, Cells.mem(cs)), Lane.spans(l, y, s)) &
+          Sigma<List<&2, Noted>, xs => Noted.fine(xs, bs, c) & Task.words(own, es, xs, Call.is_own(own, c), v, two, Cells.with(cs, m), s)>>>>>>>
 
 # the machine is about to make the jump that starts the call r of a task: one more turn, and it is at a call that Flow comes to from the start of r
-def Lane.jumps(+g: Prog, +r: Nc.Beside, +fs: Frames(), +x: Cpu, +u: Mm.Buffers, +cs: Cells, +s: Space) -> Type:
+def Lane.jumps(+g: Prog, +l: Nat, +r: Nc.Beside, +fs: Frames(), +x: Cpu, +u: Mm.Buffers, +cs: Cells, +s: Space) -> Type:
   match g:
-    case Prog{+bs, +n, _, +top, +two}:
+    case Prog{+bs, +n, +y, +top, +two}:
       +gs = Nc.Beside.frames(r, fs)
-      Sigma<Ss.Call, c => Sigma<Cpu, z => Sigma<Mm.Buffers, w => Comes.above(bs, Nc.Beside.start(r, Nc.Beside.values(r), gs), Ss.Call.step(bs, c), gs) &
-        Turns(1n, Gr.U(two), x, u, z, w) & Call.at(n, top, c, z, w, cs, s)>>>
+      Sigma<Ss.Call, c => Sigma<Cpu, z => Sigma<Mm.Buffers, w => Comes.above(bs, Beside.go(r, fs), Ss.Call.step(bs, c), gs) & On(Call.frames(c), gs) & {Ss.Call.is_good(c) == True{} : Bool} &
+        Turns(1n, Gr.U(two), x, u, z, w) & Call.at(n, top, l, c, z, w, Cells.with(cs, Mem.of(l, Cells.mem(cs))), s)>>>
 
 # a lane that said it leaves its task, in the last dispatch
-def Lane.leaves(+g: Prog, +r: Nc.Beside, +fs: Frames(), +id: Nat, +k: Nat, +cs: Cells, +s: Space, +v: Mm.Buffers) -> Type:
+def Lane.leaves(+g: Prog, +l: Nat, +r: Nc.Beside, +fs: Frames(), +id: Nat, +k: Nat, +cs: Cells, +s: Space, +v: Mm.Buffers) -> Type:
   match g:
     case Prog{_, _, _, _, +two}:
-      Sigma<Cpu, x => Cpu.saved(x, v) & Lane.jumps(g, r, fs, x, v, cs, s) & Link.is(v, two, 17, 4) & Link.is(v, two, 21, 1) & Link.is(v, two, 20, Gr.U(1n+k)) &
-        Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), Bytes(id)) & Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(k))), 5)>
+      Sigma<Cpu, x => Sigma<Mm.Buffers, u => View.same(l, u, v, two) & Cpu.saved(x, v) & Lane.jumps(g, l, r, fs, x, u, cs, s) & Link.is(v, two, 17, 4) & Link.is(v, two, 21, 1) & Link.is(v, two, 20, Gr.U(1n+k)) &
+        Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), Bytes(id)) & Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(k))), 5)>>
 
 # The place that the first lane has parked is in shown memory, from the word a on: the two frames of its depth, the 16 words of its offers, the 16 of
 # their frames, and Ent, Fc, Ripe, Ready, Fp, Alt, Acc and Pc. u: the buffers with all of this where it was
-def Parked.at(+g: Prog, +a: Nat, x: Cpu, +u: Mm.Buffers, +v: Mm.Buffers) -> Type:
+def Parked.at(+g: Prog, +a: Nat, x: Cpu, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
   match g x:
     case Prog{_, _, _, _, +two} Cpu{+pc, +fp, +alt, +sp, +acc}:
       +at = Nat.add(a, two)
-      (@+i: Nat -> Yes(Nat.is_lt(i, Nat.double(two))) -> {Me.Read(u, 0, Gr.U(Nat.add(Nat.add(128n, Nat.double(two)), i))) == Me.Read(v, 1, Gr.U(Nat.add(Nat.double(a), i))) : Maybe<&2, U32>}) &
-        (@+i: Nat -> Yes(Nat.is_lt(i, 16n)) -> {Link(u, two, Gr.U(Nat.add(64n, i))) == Me.Read(v, 1, Gr.U(Nat.add(Nat.double(at), i))) : Maybe<&2, U32>}) &
-        Note.is(v, at, 36, fp) & Note.is(v, at, 37, alt) & Note.is(v, at, 38, acc) & Note.is(v, at, 39, pc) & {sp == 1 : U32}
+      Gc.And(Words.both(Nat.double(two), u, 0, Nat.add(128n, Nat.double(two)), v, 1, Nat.double(a)), Gc.And(Words.both(16n, u, 0, Nat.add(Sl.Slice.links(two), 64n), v, 1, Nat.double(at)),
+        Gc.And(Note.is(v, at, 36, fp), Gc.And(Note.is(v, at, 37, alt), Gc.And(Note.is(v, at, 38, acc), Gc.And(Note.is(v, at, 39, pc), {sp == 1 : U32}))))))
 
 def Root.parks(+g: Prog, +r: Nc.Beside, +fs: Frames(), +id: Nat, +cs: Cells, +s: Space, +v: Mm.Buffers) -> Type:
   match g cs:
     case Prog{_, _, _, _, +two} Cells{_, _, +notes, _}:
       Sigma<Nat, a => Sigma<Cpu, x => Sigma<Mm.Buffers, u => Link.is(v, two, G.At.park(), Bytes(a)) & Link.is(v, two, G.At.wait(), Bytes(id)) & Gc.Spots.has(notes, a, Nat.add(24n, two)) &
-        Parked.at(g, a, x, u, v) & Lane.jumps(g, r, fs, x, u, cs, s)>>>
+        Parked.at(g, a, x, u, v) & Lane.jumps(g, 0n, r, fs, x, u, cs, s)>>>
 
 # All lanes
 # ---------
@@ -970,11 +1152,11 @@ def Task.at(+g: Prog, +cs: Cells, +bs: Mm.Buffers, +b: U32, +e: U32, +t: Task) -
   match g cs t:
     case Prog{+ps, +n, +y, +top, +two} Cells{+m, +shown, +notes, +ss} Task{+own, Hand.runs{+l}, Point.call{+c}, +es}:
       Records.at(es, Cells{m, shown, notes, ss}) & Sigma<Mm.Buffers, v => View.of(bs, l, two, v) & Link.is(v, two, G.At.epoch(), e) & Link.is(v, two, 17, Doing(l, own)) &
-        Sigma<Space, s => {Spaces.of(ss, l) == Some{s} : Maybe<&2, Space>} & Lane.runs(Prog{ps, n, y, top, two}, own, c, es, Cells{m, shown, notes, ss}, s, v)>>
+        Sigma<Space, s => {Spaces.of(ss, l) == Some{s} : Maybe<&2, Space>} & Lane.runs(Prog{ps, n, y, top, two}, l, own, c, es, Cells{m, shown, notes, ss}, s, v)>>
     case Prog{+ps, +n, +y, +top, +two} Cells{+m, +shown, +notes, +ss} Task{+own, Hand.leaves{+l}, Point.waits{+id, +o, +r, +fs}, +es}:
       Record.at(Cells{m, shown, notes, ss}, id, Offer.frame(o), fs) & Records.at(es, Cells{m, shown, notes, ss}) &
         Sigma<Mm.Buffers, v => View.of(bs, l, two, v) & Link.is(v, two, G.At.epoch(), e) & Left.at(Cells{m, shown, notes, ss}, v, b, Task{own, Hand.leaves{l}, Point.waits{id, o, r, fs}, es}) &
-          Sigma<Space, s => {Spaces.of(ss, l) == Some{s} : Maybe<&2, Space>} & Lane.leaves(Prog{ps, n, y, top, two}, r, fs, id, Nat.add(Own.count(own), List.length(&2, Entry, es)), Cells{m, shown, notes, ss}, s, v)>>
+          Sigma<Space, s => {Spaces.of(ss, l) == Some{s} : Maybe<&2, Space>} & Lane.leaves(Prog{ps, n, y, top, two}, l, r, fs, id, Nat.add(Own.count(own), List.length(&2, Entry, es)), Cells{m, shown, notes, ss}, s, v)>>
     case _ +c Task{+own, Hand.left{}, Point.waits{+id, +o, +r, +fs}, +es}:
       Record.at(c, id, Offer.frame(o), fs) & Records.at(es, c) & Left.at(c, bs, b, Task{own, Hand.left{}, Point.waits{id, o, r, fs}, es})
     case Prog{+ps, +n, +y, +top, +two} Cells{+m, +shown, +notes, +ss} Task{None{}, Hand.parks{}, Point.waits{+id, +o, +r, +fs}, +es}:
@@ -997,12 +1179,22 @@ def Tasks.at(ts: List<&2, Task>, +g: Prog, +cs: Cells, +bs: Mm.Buffers, +b: U32,
 def Class(l: Nat) -> U32:
   U32.from_nat(U32.log2(Gr.U(l)))
 
-# b is the bank that the next dispatch reads. Each lane finds it by the parity of its own dispatches, and what the first lane counted for those that were
-# not there. lanes: how many slices there are
-def Banks.fine(+bs: Mm.Buffers, +two: Nat, +b: U32) -> Type:
-  Link.is(bs, two, G.At.parity(), b) & Yes(U32.is_lt(b, 2)) &
-    (@+l: Nat -> Yes(Nat.is_lt(0n, l)) -> Yes(Nat.is_lt(l, U32.to_nat(G.Lanes()))) -> Sigma<Mm.Buffers, v => View.of(bs, l, two, v) &
-      Sigma<U32, x => Sigma<U32, y => Link.is(v, two, G.At.parity(), x) & Link.is(bs, two, U32.add(G.At.away(), Class(l)), y) & {U32.xor(x, y) == b : U32}>>>)
+# the lane l finds the bank b by the parity of its own dispatches, and what the first lane counted for those that were not there
+def Bank.of(+bs: Mm.Buffers, +two: Nat, +b: U32, +l: Nat) -> Data:
+  Hp.Ex(Mm.Buffers, v => Gc.And(View.of(bs, l, two, v), Hp.Ex(U32, x => Hp.Ex(U32, y => Gc.And(Link.is(v, two, G.At.parity(), x),
+    Gc.And(Link.is(bs, two, U32.add(G.At.away(), Class(l)), y), {U32.xor(x, y) == b : U32}))))))
+
+# the lanes from 1 to k
+def Banks.of(k: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Bank.of(bs, two, b, 1n+p), Banks.of(p, bs, two, b))
+
+# b is the bank that the next dispatch reads, for each lane that there can be
+def Banks.fine(+bs: Mm.Buffers, +two: Nat, +b: U32) -> Data:
+  Gc.And(Link.is(bs, two, G.At.parity(), b), Gc.And(Yes(U32.is_lt(b, 2)), Banks.of(Nat.sub(U32.to_nat(G.Lanes()), 1n), bs, two, b)))
 
 # all lanes hear of the epoch e in the next dispatch. No lane knows a later one
 def Epoch.fine(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32) -> Data:
@@ -1074,17 +1266,54 @@ def Nats.start(ids: List<&2, Nat>, +xs: List<&2, Nat>) -> Data:
 def Board.ids.fine(x: Board, +ts: List<&2, Task>, +l: Nat) -> Data:
   match x:
     case Board{free, ids, _, _}:
-      Gc.And(Nats.start(ids, Tasks.offers(ts, l)), Gc.Alt({free == False{} : Bool}, Yes(Bool.not(Nats.has(Tasks.lanes(ts), l)))))
+      Gc.And(Gc.And(Gc.Le(List.length(&2, Nat, ids), 4n), Nats.start(ids, Tasks.offers(ts, l))), Gc.Alt({free == False{} : Bool}, Yes(Bool.not(Nats.has(Tasks.lanes(ts), l)))))
 
 # a lane of this epoch that was in the last dispatch shows no offer but those of its task, and says that it is free only when it has no task
-def Board.fine(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +ts: List<&2, Task>, +l: Nat) -> Type:
-  Sigma<Mm.Buffers, v => View.of(bs, l, two, v) & Sigma<U32, w => Link.is(v, two, U32.add(109, U32.mul(5, b)), w) &
-    ({U32.shrn(w, 16n) == U32.and(e, 65535) : U32} -> Sigma<Board, x => {w == Board.word(x, e) : U32} & Board.ids.fine(x, ts, l) &
-      Board.records(Board.offers(x), v, two, U32.add(110, U32.mul(5, b)))>)>>
+def Board.fine(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +ts: List<&2, Task>, +l: Nat) -> Data:
+  Hp.Ex(Mm.Buffers, v => Gc.And(View.of(bs, l, two, v), Hp.Ex(U32, w => Gc.And(Link.is(v, two, U32.add(109, U32.mul(5, b)), w),
+    Gc.Alt({U32.is_eq(U32.shrn(w, 16n), U32.and(e, 65535)) == False{} : Bool}, Hp.Ex(Board, x => Gc.And({w == Board.word(x, e) : U32}, Gc.And(Board.ids.fine(x, ts, l),
+      Board.records(Board.offers(x), v, two, U32.add(110, U32.mul(5, b)))))))))))
+
+# the first k lanes
+def Boards.of(k: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +ts: List<&2, Task>) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Board.fine(bs, two, b, e, ts, p), Boards.of(p, bs, two, b, e, ts))
 
 # w: how many lanes were in the last dispatch
-def Boards.fine(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +ts: List<&2, Task>, +w: Nat) -> Type:
-  Link.is(bs, two, U32.add(G.At.width(), b), Gr.U(w)) & (@+l: Nat -> Yes(Nat.is_lt(l, w)) -> Board.fine(bs, two, b, e, ts, l))
+def Boards.fine(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +ts: List<&2, Task>, +w: Nat) -> Data:
+  Gc.And(Link.is(bs, two, U32.add(G.At.width(), b), Gr.U(w)), Boards.of(w, bs, two, b, e, ts))
+
+# The mode
+# --------
+#
+# The first lane reads the board only in Mode.many. So in each other mode nobody may take an offer of it: the program is the only task, it has no offer, and no other
+# lane shows in this epoch that it is free or that it has offers. Each way out of Mode.many begins a new epoch
+
+# the lane l shows nothing in the epoch e. 29: the bits of a free lane and of its offers
+def Board.is_quiet(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +l: Nat) -> Data:
+  Hp.Ex(Mm.Buffers, v => Gc.And(View.of(bs, l, two, v), Hp.Ex(U32, w => Gc.And(Link.is(v, two, U32.add(109, U32.mul(5, b)), w),
+    Gc.Alt({U32.is_eq(U32.shrn(w, 16n), U32.and(e, 65535)) == False{} : Bool}, {U32.and(w, 29) == 0 : U32})))))
+
+# the lanes from 1 to k
+def Boards.are_quiet(k: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Board.is_quiet(bs, two, b, e, 1n+p), Boards.are_quiet(p, bs, two, b, e))
+
+def Tasks.are_one(ts: List<&2, Task>) -> Data:
+  match ts:
+    case Con{Task{None{}, _, _, Nil{}}, Nil{}}:
+      Unit
+    case _:
+      Empty
+
+def Mode.fine(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +ts: List<&2, Task>, +w: Nat) -> Data:
+  Hp.Ex(U32, x => Gc.And(Link.is(bs, two, G.At.mode(), x), Gc.Alt({x == G.Mode.many() : U32}, Gc.And(Tasks.are_one(ts), Boards.are_quiet(Nat.sub(w, 1n), bs, two, b, e)))))
 
 # The checkpoint
 # --------------
@@ -1096,7 +1325,7 @@ def Check.regs(+y: Rt.Layout, +two: Nat, h: Ss.Here, +v: Mm.Buffers, +m: List<&2
       {hp == Rt.Layout.start(y) : Nat} & {lim == Rt.Layout.lim(y) : Nat} & {new == Nil{} : List<&2, Gc.Spot>} &
         Link.is(v, two, U32.add(G.At.back(), 2), Bytes(Gc.Wd.place(from))) & Link.is(v, two, U32.add(G.At.back(), 3), Bytes(Gc.Wd.place(to))) &
           Link.is(v, two, U32.add(G.At.back(), 4), Bytes(top)) & Link.is(v, two, U32.add(G.At.back(), 5), Bytes(full)) &
-            (@+a: Nat -> Yes(Nat.is_le(Rt.Layout.old(y), a)) -> Yes(Nat.is_lt(a, top)) -> {Nt.Mem.get(m, a) == Nt.Mem.get(k, a) : Nt.Wd})
+            {Hp.Mem.words(Nat.sub(top, Rt.Layout.old(y)), m, Rt.Layout.old(y)) == Hp.Mem.words(Nat.sub(top, Rt.Layout.old(y)), k, Rt.Layout.old(y)) : List<&2, Nt.Wd>}
 
 # The words of the call are where one lane has them, and a state of one lane with them and with the registers that are kept keeps the memory laws: so the run of one
 # lane goes on from there, whatever the lanes did. x: that run
@@ -1113,5 +1342,5 @@ def Check.at(+g: Prog, +q: Ss.Fix, +cs: Cells, +v: Mm.Buffers, ck: Maybe<&2, Ss.
 def All.at(+g: Prog, +q: Ss.Fix, +s: Fl.Step, +a: All, +cs: Cells, +w: Nat, +bs: Mm.Buffers) -> Type:
   match g a:
     case Prog{+ps, +n, +y, +top, +two} All{+ts, +ss, +ck}:
-      All.fine(ps, s, All{ts, ss, ck}) & Cells.fine(y, cs) & Sigma<U32, b => Sigma<U32, e => Banks.fine(bs, two, b) & Epoch.fine(bs, two, b, e) & Boards.fine(bs, two, b, e, ts, w) &
+      All.fine(ps, s, All{ts, ss, ck}) & Cells.fine(y, cs) & Sigma<U32, b => Sigma<U32, e => Banks.fine(bs, two, b) & Epoch.fine(bs, two, b, e) & Boards.fine(bs, two, b, e, ts, w) & Mode.fine(bs, two, b, e, ts, w) &
         Tasks.at(ts, Prog{ps, n, y, top, two}, cs, bs, b, e) & Saids.at(ss, n, cs, bs, b) & Check.at(Prog{ps, n, y, top, two}, q, cs, bs, ck)>>

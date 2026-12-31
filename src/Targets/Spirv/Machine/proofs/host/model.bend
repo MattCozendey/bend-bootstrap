@@ -23,6 +23,18 @@ def Bytes() -> Data:
 type Rest is Data:
   Rest{rounds: List<&2, Sv.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes(), reqs: Bytes()}
 
+# the input and the responses that the host still has
+def Rest.ins(r: Rest) -> Bytes():
+  match r:
+    case Rest{_, _, xs, _}:
+      xs
+
+# the requests so far, the last first
+def Rest.reqs(r: Rest) -> Bytes():
+  match r:
+    case Rest{_, _, _, qs}:
+      qs
+
 # in a dispatch, with the variables vs, the buffers m and at most b turns more; at the end; or where the
 # specs define nothing
 type Cfg is Data:

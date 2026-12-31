@@ -170,15 +170,31 @@ def get.lim(+us: Words(), q: R.Places, h: R.Placed(us, q)) -> {Nt.Wds.get(us, 9n
     case R.Places{_, _, _} Tuple{_, Tuple{e, _}}:
       e
 
+# the run up to Rt.reserve.from, when new cells go to the nursery
+def run.nursery(+k: Nat, +us: Words(), +q: R.Places, +placed: R.Placed(us, q), +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve()}) == Some{Reserve.fun()} : Maybe<&2, Nt.Fun>}, +n: Nat, +m: Words(),
+  +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +e: {lim == Lm.Lim(q) : Nat}) ->
+  {Reserve(1n+k, n, m, Sp.Regs{hp, lim, from, to, top, full, end, next}, g, us, fs) == From(k, n, m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end, next}, g, us, fs) : Nt.Res}:
+  +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+  +res = From(k, n, m, rg, g, us, fs)
+  %e : {Reserve(1n+k, n, m, rg, g, us, fs) == From(k, n, m, Sp.Regs{hp, _, from, to, top, full, end, next}, g, us, fs) : Nt.Res}
+  D.fun.run(Reserve.fun(), k, [Nt.Wd.num{n}], Lm.St(m, rg, g, us), fs, res, found, {==}, Inl{(test.lim(m, hp, lim, from, to, top, full, end, next, g, us, q, n, True{}, get.lim(us, q, placed), (%Equal.sym(Nat, lim, Lm.Lim(q), e) : {Nat.is_eq(_, Lm.Lim(q)) == True{} : Bool}; K.eq.refl(Lm.Lim(q)))),
+    ([Nt.Wd.num{n}], ({==}, {==})))})
+
+# and when they go to a room
+def run.room(+k: Nat, +us: Words(), +q: R.Places, +placed: R.Placed(us, q), +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve()}) == Some{Reserve.fun()} : Maybe<&2, Nt.Fun>}, +n: Nat, +m: Words(),
+  +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +ne: {Nat.is_eq(lim, Lm.Lim(q)) == False{} : Bool}) ->
+  {Reserve(1n+k, n, m, Sp.Regs{hp, lim, from, to, top, full, end, next}, g, us, fs) == From(k, n, m, Sp.Regs{Lm.Start(q), Lm.Lim(q), from, to, hp, full, end, next}, g, us, fs) : Nt.Res}:
+  +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+  +st = Lm.Start(q)
+  D.fun.run(Reserve.fun(), k, [Nt.Wd.num{n}], Lm.St(m, rg, g, us), fs, From(k, n, m, Sp.Regs{st, Lm.Lim(q), from, to, hp, full, end, next}, g, us, fs), found, {==}, Inr{(test.lim(m, hp, lim, from, to, top, full, end, next, g, us, q, n, False{}, get.lim(us, q, placed), ne),
+      (Nt.Wd.adr{hp}, ({==}, (Nt.Wd.adr{st}, (get.start(us, q, placed), (Nt.Wd.adr{Lm.Lim(q)}, (get.lim(us, q, placed), ([Nt.Wd.num{n}], ({==}, {==})))))))))})
+
 def pre.nursery(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +al: Lm.Alone(lq, y, q), +us: Words(), +placed: R.Placed(us, q), +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve()}) == Some{Reserve.fun()} : Maybe<&2, Nt.Fun>}, +n: Nat, +m: Words(),
   +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Spots(), +old: Spots(), +e: {lim == Lm.Lim(q) : Nat}, +fn: Sp.Spots.fit(new, Lm.Start(q), hp), +ho: Sp.Le(hp, Nat.add(Rt.Layout.spare(y), Lm.Lim(q))), +fo: Sp.Regs.aged(from, to, old, Lm.Old(q), top), +te: Sp.Le(top, end),
   +b: Sp.Lim.bounds(y, lq, Sp.Regs{hp, lim, from, to, top, full, end, next})) ->
   Hp.Ex(Rs.Pre, p => Sp.And(Pre.is(y, q, lq, new, old, from, to, full, end, p), {Reserve(1n+k, n, m, Sp.Regs{hp, lim, from, to, top, full, end, next}, g, us, fs) == From(k, n, m, Pre.regs(q, p, Sp.Regs{hp, lim, from, to, top, full, end, next}), g, us, fs) : Nt.Res})):
   +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
-  +res = From(k, n, m, rg, g, us, fs)
-  (Rs.Pre{hp, top}, ((fn, (ho, (fo, (te, rooted.nursery(y, fine, q, lq, hp, lim, from, to, top, full, end, next, al, b, Wr.fit.le(new, Lm.Start(q), hp, fn), ho))))), (%e : {Reserve(1n+k, n, m, rg, g, us, fs) == From(k, n, m, Sp.Regs{hp, _, from, to, top, full, end, next}, g, us, fs) : Nt.Res};
-    D.fun.run(Reserve.fun(), k, [Nt.Wd.num{n}], Lm.St(m, rg, g, us), fs, res, found, {==}, Inl{(test.lim(m, hp, lim, from, to, top, full, end, next, g, us, q, n, True{}, get.lim(us, q, placed), (%Equal.sym(Nat, lim, Lm.Lim(q), e) : {Nat.is_eq(_, Lm.Lim(q)) == True{} : Bool}; K.eq.refl(Lm.Lim(q)))),
-      ([Nt.Wd.num{n}], ({==}, {==})))}) : {Reserve(1n+k, n, m, rg, g, us, fs) == From(k, n, m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end, next}, g, us, fs) : Nt.Res})))
+  (Rs.Pre{hp, top}, ((fn, (ho, (fo, (te, rooted.nursery(y, fine, q, lq, hp, lim, from, to, top, full, end, next, al, b, Wr.fit.le(new, Lm.Start(q), hp, fn), ho))))), run.nursery(k, us, q, placed, fs, found, n, m, hp, lim, from, to, top, full, end, next, g, e)))
 
 def pre.room(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +al: Lm.Alone(lq, y, q), +us: Words(), +placed: R.Placed(us, q), +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve()}) == Some{Reserve.fun()} : Maybe<&2, Nt.Fun>}, +n: Nat, +m: Words(),
   +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ne: {Nat.is_eq(lim, Lm.Lim(q)) == False{} : Bool}, +hs: Sp.Le(Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q))), +en: {new == Nil{} : Spots()}, +fo: Sp.Regs.aged(from, to, old, Lm.Old(q), hp),
@@ -187,8 +203,7 @@ def pre.room(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq
   +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
   +st = Lm.Start(q)
   (Rs.Pre{st, hp}, (((%Equal.sym(Spots(), new, Nil{}, en) : Sp.Spots.fit(_, st, st); K.le.refl(st)), (hs, (fo, (K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te), rooted.room(y, fine, q, lq, hp, lim, from, to, top, full, end, next, al, b, hs, x))))),
-    D.fun.run(Reserve.fun(), k, [Nt.Wd.num{n}], Lm.St(m, rg, g, us), fs, From(k, n, m, Sp.Regs{st, Lm.Lim(q), from, to, hp, full, end, next}, g, us, fs), found, {==}, Inr{(test.lim(m, hp, lim, from, to, top, full, end, next, g, us, q, n, False{}, get.lim(us, q, placed), ne),
-      (Nt.Wd.adr{hp}, ({==}, (Nt.Wd.adr{st}, (get.start(us, q, placed), (Nt.Wd.adr{Lm.Lim(q)}, (get.lim(us, q, placed), ([Nt.Wd.num{n}], ({==}, {==})))))))))})))
+    run.room(k, us, q, placed, fs, found, n, m, hp, lim, from, to, top, full, end, next, g, ne)))
 
 # outside of a stop, the old space of a lane lies behind its nursery
 def pre.of(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +al: Lm.Alone(lq, y, q), +us: Words(), +placed: R.Placed(us, q), +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve()}) == Some{Reserve.fun()} : Maybe<&2, Nt.Fun>}, +n: Nat, +m: Words(),
@@ -256,7 +271,7 @@ def from.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +us: Words(), +es
       Inl{(h, (end1, (D.fun.run(From.fun(), k, [Nt.Wd.num{n}], Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end, next}, g, us), fs, Nt.Res.ret{Nt.Wd.adr{top}, Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, Nat.add(n, top), full, end1, next}, h, us)}, found, {==},
           (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(n, top)}, (O.plus(top, n, sum.fit(n, top, end, c, few, te)), ([Nt.Wd.adr{Arg(Lm.Start(q), hp, n, top)}], (Nt.Wd.num{0n}, (Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end1, next}, h, us), (from.exp(us, Lm.Start(q), hp, n, top, end, es, c, few, te, sh, he), (run,
             Inr{({==}, (Nt.Wd.adr{Nat.add(n, top)}, ({==}, (Nt.Wd.adr{top}, ({==}, {==})))))})))))))))), (pg1, (gr, (up, le))))))}
-    case Inr{(+h, (+end1, (+run, why)))}:
+    case Inr{(+h, (+end1, (+run, (_, why))))}:
       Inr{(h, (Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end1, next}, (D.fun.run(From.fun(), k, [Nt.Wd.num{n}], Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end, next}, g, us), fs, Nt.Res.ret{Nt.Wd.none{}, Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end1, next}, h, us)}, found, {==},
           (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(n, top)}, (O.plus(top, n, sum.fit(n, top, end, c, few, te)), ([Nt.Wd.adr{Arg(Lm.Start(q), hp, n, top)}], (Nt.Wd.none{}, (Lm.St(m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end1, next}, h, us), (from.exp(us, Lm.Start(q), hp, n, top, end, es, c, few, te, sh, he), (run,
             Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))})))))))))), why)))}
@@ -266,18 +281,23 @@ def Before(+y: Rt.Layout, +q: R.Places) -> Data:
   Sp.Le(Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q))
 
 def from.run(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq: Sp.Lim, +al: Lm.Alone(lq, y, q), +us: Words(), +placed: R.Placed(us, q), +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +linked: W.Linked(y, f0, fs), +n: Nat, +few: Lm.Few(lq, n), +m: Words(), p: Rs.Pre, r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(),
-  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +enough: Rm.Enough(g, k), +b: Re.Bound(y, lq, g, Rs.Regs.full(r)), +bo: Before(y, q), +pre: Pre.is(y, q, lq, new, old, Rs.Regs.from(r), Rs.Regs.to(r), Rs.Regs.full(r), Sp.Regs.end(r), p)) ->
+  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +enough: Rm.Enough(g, k), +b: Re.Bound(y, lq, g, Rs.Regs.full(r)), +pre: Pre.is(y, q, lq, new, old, Rs.Regs.from(r), Rs.Regs.to(r), Rs.Regs.full(r), Sp.Regs.end(r), p), +hi: Sp.Le(Rs.Pre.hp(p), Sp.Regs.end(r))) ->
   Kept(y, q, lq, p, n, m, r, g, us, From(1n+k, n, m, Pre.regs(q, p, r), g, us, fs)):
   (+lold, +lnew) = linked
-  match p r pg b pre:
-    case Rs.Pre{+hp, +top} Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} +pg0 +b0 Tuple{+fn, Tuple{+ho, Tuple{+fo, Tuple{+te, +rt}}}}:
+  match p r pg b pre hi:
+    case Rs.Pre{+hp, +top} Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} +pg0 +b0 Tuple{+fn, Tuple{+ho, Tuple{+fo, Tuple{+te, +rt}}}} +he:
       +c = En.cap.of(g, end, ok, pg0)
       +sh = Wr.fit.le(new, Lm.Start(q), hp, fn)
       +ot = Wr.old.le(from, to, old, Lm.Old(q), top, fo)
-      +he = K.le.trans(hp, Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), end, ho, K.le.trans(Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), end, bo, K.le.trans(Lm.Old(q), top, end, ot, te)))
       from.of(k, y, q, lq, us, get.start(us, q, placed), fs, found.from(y, fs, lnew), n, m, hp, hp0, lim0, from, to, top, top0, full, end, next, g, c, Lm.few.ask(lq, n, few), te, sh, he,
         Lm.ensures.of(y, lq, k, us, f0, fs, Fu.ensure(y, f0, lold), Mj.fine.grow(y, fine), +e => +mm => +rr => +gg => W.lane.run(8n, k, [Nt.Wd.adr{e}], mm, rr, gg, us, q, placed, y, f0, fs, (lold, lnew), {==}),
           Arg(Lm.Start(q), hp, n, top), m, Sp.Regs{hp, Lm.Lim(q), from, to, top, full, end, next}, g, pg0, ok, Mj.steps.max(g, k, enough), roomy(y, q, lq, g, n, top, hp, full, end, al, few, pg0, b0, rt, fine, sh, ho, ot)))
+
+# outside of a stop, the nursery is before the old space
+def nursery.end(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +new: Spots(), +old: Spots(), +from: Nt.Wd, +to: Nt.Wd, +full: Nat, +end: Nat, p: Rs.Pre, +bo: Before(y, q), pre: Pre.is(y, q, lq, new, old, from, to, full, end, p)) -> Sp.Le(Rs.Pre.hp(p), end):
+  match p pre:
+    case Rs.Pre{+hp, +top} Tuple{_, Tuple{+ho, Tuple{+fo, Tuple{+te, _}}}}:
+      K.le.trans(hp, Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), end, ho, K.le.trans(Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), end, bo, K.le.trans(Lm.Old(q), top, end, Wr.old.le(from, to, old, Lm.Old(q), top, fo), te)))
 
 # LEMMA RESERVE, from a state between two functions, outside of a stop
 def Reserved(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +k: Nat, +n: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +us: Words(), +new: Spots(), +old: Spots(), +fs: List<&2, Nt.Fun>) -> Data:
@@ -288,7 +308,7 @@ def reserved(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq
   h: Hp.Ex(Rs.Pre, p => Sp.And(Pre.is(y, q, lq, new, old, Rs.Regs.from(r), Rs.Regs.to(r), Rs.Regs.full(r), Sp.Regs.end(r), p), {Reserve(2n+k, n, m, r, g, us, fs) == From(1n+k, n, m, Pre.regs(q, p, r), g, us, fs) : Nt.Res}))) -> Reserved(y, q, lq, 2n+k, n, m, r, g, us, new, old, fs):
   (+p, (+pre, run)) = h
   (p, (pre, (%Equal.sym(Nt.Res, Reserve(2n+k, n, m, r, g, us, fs), From(1n+k, n, m, Pre.regs(q, p, r), g, us, fs), run) : Kept(y, q, lq, p, n, m, r, g, us, _);
-    from.run(k, y, fine, q, lq, al, us, placed, f0, fs, linked, n, few, m, p, r, g, new, old, pg, ok, enough, b, bo, pre))))
+    from.run(k, y, fine, q, lq, al, us, placed, f0, fs, linked, n, few, m, p, r, g, new, old, pg, ok, enough, b, pre, nursery.end(y, q, lq, new, old, Rs.Regs.from(r), Rs.Regs.to(r), Rs.Regs.full(r), Sp.Regs.end(r), p, bo, pre)))))
 
 def reserve.run(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +wide: Wide(y), +q: R.Places, +lq: Sp.Lim, +al: Lm.Alone(lq, y, q), +us: Words(), +placed: R.Placed(us, q), +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +linked: W.Linked(y, f0, fs), +n: Nat, +few: Lm.Few(lq, n), +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(),
   +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +enough: Rm.Enough(g, k), +b: Re.Bound(y, lq, g, Rs.Regs.full(r)), +bs: Sp.Lim.bounds(y, lq, r), +bo: Before(y, q), +fit: Lm.Fit(y, q, r, new, old), +so: Sp.Le(Lm.Start(q), Rm.Top(r))) -> Reserved(y, q, lq, 2n+k, n, m, r, g, us, new, old, fs):
