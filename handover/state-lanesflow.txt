@@ -21,14 +21,10 @@ STATE (written by the track lanesflow)
  lanes_offer_real.bend: Entry.real, New.real: each offer that a lane takes is one of the program, when the own offer of each task is one. S has no word for this yet: Own.real.
  lanes_far.bend: Goes.far: a call goes on by Flow with only what the law block says. "A hop stays inside one block" is FALSE for Array.new: Fun.fast (Select/impl.bend) makes a
    flat array in one step, and Flow calls itself for each half. Use Goes.far for a task that is past the call beside, and for the program.
- OPEN: lanes_hop.bend, Frame.hop: stated, NOT PROVEN, not imported in main.bend. For the block of a frame the hop is inside one block. Needed where a lane enters the frame of an offer
-   (Goes.on from Offer.enter, Waits.fine). The way to the proof: Ss.Path is built at four places only (Select/proofs/sim_end ends.step, sim_rkit run.none, sim_tail twice, walk_fast ends.back).
-   A copy of Path and Ends with Goes in it (as in lanes_hop.bend), used by the files sim_* in place of Ss.Ends, goes through all but walk_fast; there and at the law block it is made weak
-   again, so the law keeps its text. This changes about 25 files of Select/proofs by name only, and only the whole book can judge it (the small books of sim_code and sim_block do not
-   build: the shaker puts a def before its use).
+ lanes_hop.bend, Frame.hop DONE: the law block for a block of kind frame, with Flow in this block all the time. Proof: lanes_hop_proof.bend, small book 8339 of 8339. It stands on inside/, copies of the
+   defs of Select/proofs that say something of Ends (handover/inside/how.txt). 464,482 bytes. NOT imported in src/main.bend: the supervisor decides, for the size of the whole book.
  OPEN: F4 for a table with both versions of a hoisted block, when stop has written them: End.fine and Over.fine hold for each list of blocks, but each step of All.fine needs that Flow with
    one version does what Flow with the other one does.
  lanes_quiet_only.bend: Quiet.only: a helper in a frame without a call beside is wrong or stuck only when the owner is, with any value that comes.
  lanes_names.bend: Prog.once and Home.once (a block that stands in a program that is_ok, or in a home, is the one that Flow finds), Flag.finds (so the flag 1 is of the block that runs),
    Hoist.names (the hoist keeps the names of a home), Frame.fun (the function of the block of a frame is Block.fun, never Fun.fast).
- Frame.hop: do not touch the files of Select/proofs (the supervisor). Asked lanescells if Lane.law needs it: not if it goes through the code of the frame one instruction after another.
