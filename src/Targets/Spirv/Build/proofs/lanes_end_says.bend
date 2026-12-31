@@ -144,14 +144,24 @@ def epoch(+r: Er.Rep, +fb: Bool, +n: Nat, +hn: Gc.Le(n, 4n)) -> N.Board.epoch(Wo
 def Known(+cs: Mm.Buffers, +two: Nat, +l: Nat, +c: Bool, +e: U32) -> Data:
   Hp.Ex(U32, x => Gc.And(Head(cs, two, l, c, x), N.Board.epoch(x, e)))
 
-def known.of(+r: Er.Rep, +l: Nat, +two: Nat, +cs: Mm.Buffers, +fb: Bool, +sm: Sw.Small(two), +hf: {Rep.full(r) == Me.Bit(fb) : U32}, +hq: Gc.Le(U32.to_nat(Rep.pages(r)), 64n), +al: After(r, l, two, cs), +s: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, l, two, u)>, h: Four(Rep.offers(r))) -> Known(cs, two, l, Bool.not(Er.Rep.bank(r)), Rep.epoch(r)):
+# the first word of the board, for the bank c, in any buffers
+def Headed(+r: Er.Rep, +l: Nat, +two: Nat, +cs: Mm.Buffers, +c: Bool, +fb: Bool) -> Data:
+  Hp.Ex(Nat, n => Gc.And({Rep.offers(r) == U32.from_nat(n) : U32}, Gc.And(Gc.Le(n, 4n), Head(cs, two, l, c, Word.of(r, fb, n)))))
+
+def headed.of(+r: Er.Rep, +l: Nat, +two: Nat, +cs: Mm.Buffers, +fb: Bool, +sm: Sw.Small(two), +hf: {Rep.full(r) == Me.Bit(fb) : U32}, +hq: Gc.Le(U32.to_nat(Rep.pages(r)), 64n), +al: After(r, l, two, cs), +s: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, l, two, u)>, h: Four(Rep.offers(r))) -> Headed(r, l, two, cs, Bool.not(Er.Rep.bank(r)), fb):
   match h:
     case (+n, (+ho, +hn)):
-      (Word.of(r, fb, n), (seen(r, l, two, cs, fb, n, sm, hf, hq, ho, hn, al, s), epoch(r, fb, n, hn)))
+      (n, (ho, (hn, seen(r, l, two, cs, fb, n, sm, hf, hq, ho, hn, al, s))))
 
 # LEMMA
-def known(+r: Er.Rep, +l: Nat, +two: Nat, +cs: Mm.Buffers, +fb: Bool, +sm: Sw.Small(two), +hf: {Rep.full(r) == Me.Bit(fb) : U32}, +hq: Gc.Le(U32.to_nat(Rep.pages(r)), 64n), +al: After(r, l, two, cs), +s: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, l, two, u)>) -> Known(cs, two, l, Bool.not(Er.Rep.bank(r)), Rep.epoch(r)):
-  known.of(r, l, two, cs, fb, sm, hf, hq, al, s, four(r))
+def headed(+r: Er.Rep, +l: Nat, +two: Nat, +cs: Mm.Buffers, +fb: Bool, +sm: Sw.Small(two), +hf: {Rep.full(r) == Me.Bit(fb) : U32}, +hq: Gc.Le(U32.to_nat(Rep.pages(r)), 64n), +al: After(r, l, two, cs), +s: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, l, two, u)>) -> Headed(r, l, two, cs, Bool.not(Er.Rep.bank(r)), fb):
+  headed.of(r, l, two, cs, fb, sm, hf, hq, al, s, four(r))
+
+# LEMMA
+def known(+r: Er.Rep, +l: Nat, +two: Nat, +cs: Mm.Buffers, +c: Bool, +fb: Bool, h: Headed(r, l, two, cs, c, fb)) -> Known(cs, two, l, c, Rep.epoch(r)):
+  match h:
+    case (+n, (_, (+hn, a))):
+      (Word.of(r, fb, n), (a, epoch(r, fb, n, hn)))
 
 # the lane is not free, and offers nothing
 def quiet.word(+r: Er.Rep, +fb: Bool, +fr: {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}) -> {U32.and(Word.of(r, fb, 0n), 29) == 0 : U32}:
@@ -167,8 +177,11 @@ def quiet.of(+cs: Mm.Buffers, +two: Nat, +l: Nat, +c: Bool, +e: U32, +x: U32, h:
       (v, (vw, (x, (i, Inr{(a, b)}))))
 
 # LEMMA
-def quiet(+r: Er.Rep, +l: Nat, +two: Nat, +cs: Mm.Buffers, +fb: Bool, +sm: Sw.Small(two), +hf: {Rep.full(r) == Me.Bit(fb) : U32}, +hq: Gc.Le(U32.to_nat(Rep.pages(r)), 64n), +fr: {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}, +ho: {Rep.offers(r) == 0 : U32}, +al: After(r, l, two, cs), +s: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, l, two, u)>) -> N.Board.quiet(cs, two, Me.Bit(Bool.not(Er.Rep.bank(r))), Rep.epoch(r), l):
-  quiet.of(cs, two, l, Bool.not(Er.Rep.bank(r)), Rep.epoch(r), Word.of(r, fb, 0n), seen(r, l, two, cs, fb, 0n, sm, hf, hq, ho, {==}, al, s), epoch(r, fb, 0n, {==}), quiet.word(r, fb, fr))
+def quiet(+r: Er.Rep, +l: Nat, +two: Nat, +cs: Mm.Buffers, +c: Bool, +fb: Bool, +fr: {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}, +no: {Rep.offers(r) == 0 : U32}, h: Headed(r, l, two, cs, c, fb)) -> N.Board.quiet(cs, two, Me.Bit(c), Rep.epoch(r), l):
+  match h:
+    case (+n, (+ho, (+hn, a))):
+      +e = {Of.same(n, 0n, K.le.trans(n, 4n, 9n, hn, {==}), {==}, Equal.trans(U32, U32.from_nat(n), Rep.offers(r), 0, Equal.sym(U32, Rep.offers(r), U32.from_nat(n), ho), no)) : {n == 0n : Nat}}
+      quiet.of(cs, two, l, c, Rep.epoch(r), Word.of(r, fb, 0n), (%e : Head(cs, two, l, c, Word.of(r, fb, _)); a), epoch(r, fb, 0n, {==}), quiet.word(r, fb, fr))
 
 # The pages, and whether there is a piece
 # ---------------------------------------
@@ -202,12 +215,9 @@ def right.few(+q: U32, +ks: S.Cells, +i: Nat, +p: U32, +c: U32, h: Pg.Right(q, k
     case (a, _):
       a
 
-def pages.of(+r: Er.Rep, +i: Nat, +two: Nat, +cs: Mm.Buffers, +ks: S.Cells, +p: U32, +k: U32, +c: U32, +fb: Bool, +sm: Sw.Small(two), +hf: {Rep.full(r) == Me.Bit(fb) : U32}, +hq: Pg.Right(Rep.pages(r), ks, i, p, c), +h64: Gc.Le(U32.to_nat(Rep.pages(r)), 64n), fr: Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}), +al: After(r, 1n+i, two, cs), +s: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, 1n+i, two, u)>, h: Four(Rep.offers(r))) -> N.Board.pages(cs, two, Me.Bit(Bool.not(Er.Rep.bank(r))), Rep.epoch(r), ks, p, k, c, i):
-  match h:
-    case (+n, (+ho, +hn)):
-      +x = {Word.of(r, fb, n) : U32}
-      (x, (seen(r, 1n+i, two, cs, fb, n, sm, hf, h64, ho, hn, al, s), Inr{(free.word(r, fb, n, hn, Gc.Le(1n+i, U32.to_nat(k)), fr), right.word(Rep.pages(r), x, ks, i, p, c, pages.word(r, fb, n, hn, h64), hq))}))
-
 # LEMMA
-def pages(+r: Er.Rep, +i: Nat, +two: Nat, +cs: Mm.Buffers, +ks: S.Cells, +p: U32, +k: U32, +c: U32, +fb: Bool, +sm: Sw.Small(two), +hf: {Rep.full(r) == Me.Bit(fb) : U32}, +hq: Pg.Right(Rep.pages(r), ks, i, p, c), fr: Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}), +al: After(r, 1n+i, two, cs), +s: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, 1n+i, two, u)>) -> N.Board.pages(cs, two, Me.Bit(Bool.not(Er.Rep.bank(r))), Rep.epoch(r), ks, p, k, c, i):
-  pages.of(r, i, two, cs, ks, p, k, c, fb, sm, hf, hq, right.few(Rep.pages(r), ks, i, p, c, hq), fr, al, s, four(r))
+def pages(+r: Er.Rep, +i: Nat, +two: Nat, +cs: Mm.Buffers, +cb: Bool, +ks: S.Cells, +p: U32, +k: U32, +c: U32, +fb: Bool, +hq: Pg.Right(Rep.pages(r), ks, i, p, c), fr: Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}), h: Headed(r, 1n+i, two, cs, cb, fb)) -> N.Board.pages(cs, two, Me.Bit(cb), Rep.epoch(r), ks, p, k, c, i):
+  match h:
+    case (+n, (_, (+hn, a))):
+      +x = {Word.of(r, fb, n) : U32}
+      (x, (a, Inr{(free.word(r, fb, n, hn, Gc.Le(1n+i, U32.to_nat(k)), fr), right.word(Rep.pages(r), x, ks, i, p, c, pages.word(r, fb, n, hn, right.few(Rep.pages(r), ks, i, p, c, hq)), hq))}))
