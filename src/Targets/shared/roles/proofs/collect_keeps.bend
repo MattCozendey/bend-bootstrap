@@ -21,6 +21,7 @@ import ../../../../Compiler/Runtime/proofs/gc_ensure.bend as En
 import ../../../../Compiler/Runtime/proofs/gc_reach.bend as Re
 import ../../../../Compiler/Runtime/proofs/gc_room.bend as Rm
 import ../../../../Compiler/Runtime/proofs/gc_major.bend as Mj
+import ../../../../Compiler/Runtime/proofs/gc_gather.bend as Ga
 import ../../../../Compiler/Runtime/proofs/gc_reserve.bend as Rs
 import ../../../../Compiler/Runtime/proofs/gc_tidy.bend as Ti
 import ../../../../Compiler/Runtime/proofs/gc_olds.bend as Gw
@@ -169,3 +170,81 @@ def done.goes(+y: Rt.Layout, +s: Ss.Slots, +m: Ws(), +g: Hp.Eng, +ws: Ws(), +w: 
   (b, (m2, (rg, (h2, (end, (run, ((f2, En.cap.of(h2, end, f3, f2)), ((vb, (%ey : Sp.Le(Nat.add(_, b), end); f8)), (used.of(y, m, ws, w, n, top, v, u, K.le.trans(32n, v, Rt.Layout.start(y), l32, vv), st, m2, low, us),
     (cs, (es, (Al.fit.keep(y, rg, Nil{}, cs, w2, f1), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.keep(rg, w2)), end, Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), Al.end.keep(rg, w2), f2), (f3, (f4, (Al.room.keep(rg, w2, a, f6), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m3, Nt.Flat.at()), Lws.Low.flat(fl), ef) : A.Flat.is(_, es, Hp.Eng.max(g)); fe),
       (Ch.after.of(xs, z, vs, ds, es, m2, cs, b, p, v, u, {==}, kc, vb, Ch.split(xs, z, vs, ys, ds, es, ls, sm, m2, cs, b, f5)), lows.of(y, s, m, ws, w, n, top, u, two, vv, st, m2, p, low)))))))))))))))))))
+
+# The second call
+# ---------------
+
+# how it ends, with n roots
+def Second(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +m: Ws(), +g: Hp.Eng, +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +n: Nat) -> Data:
+  Sp.Alt(Stop(y, g, Ti.Tidy(k, at, n, a, Rs.Regs.full(r1), Cr.St(Ch.Rooted(m, ws, Sp.Regs.next(r1), Sp.Tree.count(xs), at, Ss.Slots.values(s), Sp.Tree.count(vs)), r1, h), fs)),
+    Done(y, s, m, g, xs, z, vs, ds, a, Ti.Tidy(k, at, n, a, Rs.Regs.full(r1), Cr.St(Ch.Rooted(m, ws, Sp.Regs.next(r1), Sp.Tree.count(xs), at, Ss.Slots.values(s), Sp.Tree.count(vs)), r1, h), fs)))
+
+def second.got(+y: Rt.Layout, +s: Ss.Slots, +m: Ws(), +g: Hp.Eng, +ws: Ws(), +w: Nt.Wd, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +top: Nat, +sl: Slots(y, s, m, Sp.Tree.count(vs)), +st: Sp.Le(Rt.Layout.start(y), top), +ls: Ch.Listed(xs), +res: Nt.Res, +fl: Lws.Low, +ys: Sp.Tree,
+  e: Rm.Got, +run: {res == Rm.Got.res(e) : Nt.Res}, got: Rm.Got.is(y, Lq(), fl, False{}, g, ys, a, e), low: Ti.Stays(y, Ch.Rooted(m, ws, w, Sp.Tree.count(xs), top, Ss.Slots.values(s), Sp.Tree.count(vs)), e), kp: Ke.Flat.kept(Lws.Low.flat(fl), Hp.Eng.max(g), ds, Ch.Roots(xs, z, vs), ys)) ->
+  Sp.Alt(Stop(y, g, res), Done(y, s, m, g, xs, z, vs, ds, a, res)):
+  match e run got low kp:
+    case Rm.Got.goes{+b, +m2, +rg, +h2, +cs} +run got low kp:
+      Inr{done.goes(y, s, m, g, ws, w, xs, z, vs, ds, a, top, sl, st, ls, res, b, m2, rg, h2, cs, run, fl, ys, got, low, kp)}
+    case Rm.Got.full{+m2, +rg, +h2} +run Tuple{gr, Tuple{_, why}} _ _:
+      Inl{(h2, (Cr.St(m2, rg, h2), (run, (Rs.eng.of(m2, rg, h2), (gr, why)))))}
+
+def second.of(+y: Rt.Layout, +s: Ss.Slots, +m: Ws(), +g: Hp.Eng, +h: Hp.Eng, +gr: En.Grown(g, h), +ws: Ws(), +w: Nt.Wd, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +top: Nat, +sl: Slots(y, s, m, Sp.Tree.count(vs)), +st: Sp.Le(Rt.Layout.start(y), top), +ls: Ch.Listed(xs), +res: Nt.Res,
+  ga: Ti.Got.kept(y, Lq(), Hp.Eng.max(h), ds, h, Ch.Roots(xs, z, vs), a, Ch.Rooted(m, ws, w, Sp.Tree.count(xs), top, Ss.Slots.values(s), Sp.Tree.count(vs)), res)) -> Sp.Alt(Stop(y, g, res), Done(y, s, m, g, xs, z, vs, ds, a, res)):
+  (+e, (+fl, (+ys, (run, (got, (low, kp)))))) = ga
+  second.got(y, s, m, g, ws, w, xs, z, vs, ds, a, top, sl, st, ls, res, fl, ys, e, run, Rm.got.back(y, Lq(), fl, False{}, g, h, ys, a, e, gr, got), low, (%Re.max.later(g, h, gr) : Ke.Flat.kept(Lws.Low.flat(fl), _, ds, Ch.Roots(xs, z, vs), ys); kp))
+
+# Both
+# ----
+
+def flat.same(+m: Ws(), +ws: Ws(), +w: Nt.Wd, +n: Nat, +top: Nat, +v: Nat, +u: Nat, +le: Sp.Le(2n, top)) -> {Nt.Mem.get(Ch.Rooted(m, ws, w, n, top, v, u), Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}:
+  Equal.cong(Ws(), Nt.Wd, ws => Nt.Mem.get(ws, 0n), Hp.Mem.words(1n, Ch.Rooted(m, ws, w, n, top, v, u), 1n), Hp.Mem.words(1n, m, 1n), Ch.rooted.low(1n, 1n, m, ws, w, n, top, v, u, le))
+
+def much.up(+g: Hp.Eng, +k: Nat, +h: Ti.Much(g, k)) -> Ti.Much(g, 2n+k):
+  K.le.trans(8n+Nat.double(Nat.double(Nat.mul(Hp.Eng.max(g), Nt.Page.words()))), k, 2n+k, h, L.le.up(2n, k))
+
+def out.of(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +fine: Sp.Layout.fine(y), +ok: En.Engine(g), +much: Ti.Much(g, k),
+  +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +arr: Arrays(m, g, xs, z, vs, ds), +sl: Slots(y, s, m, Sp.Tree.count(vs)), +asks: Asks(Sp.Tree.count(Ch.Roots(xs, z, vs)), a),
+  p: Rs.Pre, pre: Rs.Pre.is(y, Lq(), new, old, Rs.Regs.from(r), Rs.Regs.to(r), Rs.Regs.full(r), Sp.Regs.end(r), p),
+  kept: Rs.Kept(y, Lq(), p, Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs)), m, r, g, Rs.Reserve(4n+k, Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs)), m, r, g, fs))) -> Out(y, s, k, fs, m, r, g, ws, xs, z, vs, ds, a):
+  match r hold arr sl asks p pre kept:
+    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{+hx, Tuple{+hz, +hv}} Tuple{+flat, +valid} Tuple{+us, Tuple{+l32, +vt}} Tuple{+few, +small} Rs.Pre{+hp, +top} Tuple{+fn, Tuple{+ho, Tuple{+fo, _}}} Inl{Tuple{+h, Tuple{+end1, Tuple{+run, Tuple{+pg1, Tuple{+gr, Tuple{_, +ge}}}}}}}:
+      +n = Sp.Tree.count(xs)
+      +u = Sp.Tree.count(vs)
+      +size = Cm.Size(n, u)
+      +v = Ss.Slots.values(s)
+      +lo = Rt.Layout.old(y)
+      +rs = Ch.Roots(xs, z, vs)
+      +es = {size.eq(xs, z, vs) : {Sp.Tree.count(rs) == size : Nat}}
+      +r1 = {Sp.Regs{hp, Rt.Layout.lim(y), from, to, Nat.add(size, top), full, end1, next} : Sp.Regs}
+      +ok1 = Re.engine.later(g, h, gr, ok)
+      +ot = Wr.old.le(from, to, old, lo, top, fo)
+      +so = K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y))
+      +st = K.le.trans(Rt.Layout.start(y), lo, top, so, ot)
+      +four = K.le.trans(4n, Rt.Layout.start(y), top, Mj.fine.start(y, fine), st)
+      +uv = K.le.trans(Nat.add(u, v), Rt.Layout.start(y), top, vt, st)
+      +nt = K.le.trans(Nat.add(size, top), Ga.Gather.arg(y, hp, size, top), end1, L.le.up(Nat.sub(hp, Rt.Layout.start(y)), Nat.add(size, top)), ge)
+      +ages = Wr.old.aged(from, to, old, lo, top, fo)
+      +hr = Ch.rooted.holds(m, new, old, ws, next, top, v, xs, z, vs, hx, hz, hv, four, uv, ((Rt.Layout.start(y), (hp, (fn, K.le.trans(hp, lo, top, ho, ot)))), (lo, (Sp.Wd.place(from), ages))))
+      +m1 = Ch.Rooted(m, ws, next, n, top, v, u)
+      +gt = {(%Equal.sym(Nat, Sp.Tree.count(rs), size, es) : Sp.Le(Ga.Gather.arg(y, hp, _, top), end1); ge) : Sp.Le(Ga.Gather.arg(y, hp, Sp.Tree.count(rs), top), end1)}
+      Inr{(top, (r1, (h, (end1, (run, ((pg1, En.cap.of(h, end1, ok1, pg1)), ((uv, nt),
+        (%es : Second(y, s, 4n+k, fs, m, g, ws, xs, z, vs, ds, a, top, Sp.Regs{hp, Rt.Layout.lim(y), from, to, Nat.add(_, top), full, end1, next}, h, _);
+          second.of(y, s, m, g, h, gr, ws, next, xs, z, vs, ds, a, top, (us, (l32, vt)), st, Ch.listed.of(xs, m, new, old, ws, hx), Ti.Tidy(4n+k, top, Sp.Tree.count(rs), a, full, Cr.St(m1, Sp.Regs{hp, Rt.Layout.lim(y), from, to, Nat.add(Sp.Tree.count(rs), top), full, end1, next}, h), fs),
+            Cl.gathered.regs(y, Lq(), 4n+k, ds, top, full, a, m1, hp, from, to, Nat.add(Sp.Tree.count(rs), top), full, end1, next, h, rs, fs, old, top, fo,
+              Ti.tidy.run(k, y, Lq(), Nt.Mem.get(m, Nt.Flat.at()), ds, fs, rs, a, (fine, (core, (few, (Unit{}, small)))), top, full, m1, Sp.Wd.place(from), Sp.Wd.place(to), hp, full, end1, next, h, new, old, pg1, ok1, Cl.much.later(g, h, k, gr, much), fn, ages, ho, gt, Unit{}, Unit{}, hr,
+                flat.same(m, ws, next, n, top, v, u, K.le.trans(2n, 4n, top, {==}, four)), (%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), Re.max.later(g, h, gr)) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, _); flat), valid, K.le.refl(full))))))))))))}
+    case _ _ _ _ _ _ _ Inr{Tuple{+h, Tuple{+t, Tuple{run, Tuple{e, Tuple{gr, Tuple{_, why}}}}}}}:
+      Inl{(h, (t, (run, (e, (gr, why)))))}
+
+def out.pre(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +fine: Sp.Layout.fine(y), +ok: En.Engine(g), +much: Ti.Much(g, k),
+  +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +arr: Arrays(m, g, xs, z, vs, ds), +sl: Slots(y, s, m, Sp.Tree.count(vs)), +asks: Asks(Sp.Tree.count(Ch.Roots(xs, z, vs)), a), h: Rs.Reserved(y, Lq(), 4n+k, Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs)), m, r, g, new, old, fs)) -> Out(y, s, k, fs, m, r, g, ws, xs, z, vs, ds, a):
+  (+p, (pre, kept)) = h
+  out.of(y, s, k, fs, core, m, r, g, new, old, ws, xs, z, vs, ds, a, fine, ok, much, hold, arr, sl, asks, p, pre, kept)
+
+# LEMMA: a collection of a role
+def out.run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, heap: Heap(y, r, g, new, old, k),
+  +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +arr: Arrays(m, g, xs, z, vs, ds), +sl: Slots(y, s, m, Sp.Tree.count(vs)), +asks: Asks(Sp.Tree.count(Ch.Roots(xs, z, vs)), a)) -> Out(y, s, k, fs, m, r, g, ws, xs, z, vs, ds, a):
+  (+fine, (+fit, (+pg, (+ok, +much)))) = heap
+  +few = {L.fst(Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs))), Sp.Le(a, U32.to_nat(Sp.Ask.most())), asks) : Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs)))}
+  out.pre(y, s, k, fs, core, m, r, g, new, old, ws, xs, z, vs, ds, a, fine, ok, much, hold, arr, sl, asks,
+    Rs.reserve.run(2n+k, y, fine, Lq(), fs, core, Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs)), (%size.eq(xs, z, vs) : Gc.Few(Lq(), _); few), m, r, g, new, old, pg, ok, Ti.enough.much(g, 2n+k, much.up(g, k, much)), Unit{}, fit, Unit{}))
