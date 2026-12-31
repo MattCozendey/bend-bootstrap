@@ -139,7 +139,7 @@ def same.b(+d: Fl.Code, +e: Fl.Val, +u: Fl.Val, +hs: Nc.Holes(), +ok: Bool, n: {
 # both environments have the values of the frame
 def push.go(ok: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +g0: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(),
   +ws: Fl.Val, +ws2: Fl.Val, +s: A.Same(hs, e, u), ts: Te.Terms(g, e, u), +p: {Is.b(d, e, hs) == ok : Bool}, +q: {Fl.Atom.vals(e, as) == Some{ws} : A.MV()}, +q2: {Fl.Atom.vals(u, as) == Some{ws2} : A.MV()},
-  h: {Pushed(ok, Some{ws}, m, bs, g0, as, d, e, hs, js) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walked(1n+m, bs, hs, g, Fl.Code.push{g0, as, d}, u, js2, b):
+  h: {Pushed(ok, Some{ws}, m, bs, g0, as, d, e, hs, js) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walks(1n+m, bs, hs, g, Fl.Code.push{g0, as, d}, u, js2, b):
   match ok:
     case True{}:
       Inr{(Nc.Beside{d, u, hs, Fl.Frame{g0, ws2}, Nc.Holes.frame(as, hs), js2},
@@ -155,7 +155,7 @@ def push.go(ok: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside,
 
 def push.got(+m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +g0: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(),
   +ws: Fl.Val, w: Te.Got(Fl.Atom.vals(u, as)), +s: A.Same(hs, e, u), ts: Te.Terms(g, e, u), +q: {Fl.Atom.vals(e, as) == Some{ws} : A.MV()},
-  h: {Pushed(Is.b(d, e, hs), Some{ws}, m, bs, g0, as, d, e, hs, js) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walked(1n+m, bs, hs, g, Fl.Code.push{g0, as, d}, u, js2, b):
+  h: {Pushed(Is.b(d, e, hs), Some{ws}, m, bs, g0, as, d, e, hs, js) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walks(1n+m, bs, hs, g, Fl.Code.push{g0, as, d}, u, js2, b):
   (+ws2, q2) = w
   push.go(Is.b(d, e, hs), m, bs, g, b, g0, as, d, hs, e, u, js, js2, ws, ws2, s, ts, {==}, q, q2, h, ih)
 
@@ -171,12 +171,12 @@ def vals.got(+e: Fl.Val, +u: Fl.Val, +as: List<&2, Fl.Atom>, +ws: Fl.Val, +n: {F
 
 def push.walk(v: A.MV(), +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +g0: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(),
   +s: A.Same(hs, e, u), ts: Te.Terms(g, e, u), +q: {Fl.Atom.vals(e, as) == v : A.MV()}, h: {Pushed(Is.b(d, e, hs), v, m, bs, g0, as, d, e, hs, js) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) ->
-  Wa.Walked(1n+m, bs, hs, g, Fl.Code.push{g0, as, d}, u, js2, b):
+  Wa.Walks(1n+m, bs, hs, g, Fl.Code.push{g0, as, d}, u, js2, b):
   match v:
     case Some{+ws}:
       push.got(m, bs, g, b, g0, as, d, hs, e, u, js, js2, ws, vals.got(e, u, as, ws, A.same.length(hs, e, u, s), q), s, ts, q, h, ih)
     case None{}:
-      K.none.some(Nc.Beside, Wa.Walked(1n+m, bs, hs, g, Fl.Code.push{g0, as, d}, u, js2, b), b,
+      K.none.some(Nc.Beside, Wa.Walks(1n+m, bs, hs, g, Fl.Code.push{g0, as, d}, u, js2, b), b,
         Equal.trans(Wa.MB(), None{}, Pushed(Is.b(d, e, hs), None{}, m, bs, g0, as, d, e, hs, js), Some{b},
           Equal.sym(Wa.MB(), Pushed(Is.b(d, e, hs), None{}, m, bs, g0, as, d, e, hs, js), None{}, pushed.none(Is.b(d, e, hs), m, bs, g0, as, d, e, hs, js)), h))
 
@@ -222,7 +222,7 @@ def not.terms(g: Bool, +o: Fl.Op, +e: Fl.Val, +u: Fl.Val, +ts: Te.Terms(g, e, u)
 def cell.go(fu: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +o: Fl.Op, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), +v: Fl.Val, +w: Fl.Val,
   +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u), +p: A.F(Nc.Op.is_there(o, hs)), +c: A.T(Nc.Op.is_cell(o)), +fe: A.T(Fl.Op.is_fine(o, e)), +hv: {Fl.Op.run(o, e) == Some{v} : A.MV()}, +hw: {Fl.Op.run(o, u) == Some{w} : A.MV()},
   +q: {Fl.Op.is_fine(o, u) == fu : Bool}, h: {Nc.Beside.find(m, bs, Wa.St(d, Fl.Val.append(e, A.One(v)), js), Con{Fl.Val.length(e), hs}) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) ->
-  Wa.Walked(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b):
+  Wa.Walks(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b):
   match fu:
     case True{}:
       Wa.walked.up(m, bs, hs, Con{Fl.Val.length(e), hs}, g, Fl.Code.op{o, d}, u, js2, d, Fl.Val.append(u, A.One(w)), js2, b,
@@ -231,30 +231,29 @@ def cell.go(fu: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside,
         ih(d, Con{Fl.Val.length(e), hs}, Fl.Val.append(e, A.One(v)), Fl.Val.append(u, A.One(w)), js, js2, A.same.cell(hs, e, u, v, w, s),
           Te.terms.cell(g, e, u, v, w, A.same.length(hs, e, u, s), ts, Te.cell.term(e, u, o, v, w, hv, hw, c, q)), h))
     case False{}:
-      Inl{(not.terms(g, o, e, u, ts, c, fe, q), +fs => (%Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{Fl.Code.op{o, d}, u, Wa.On(js2, fs)}), Fl.Step.wrong{}, cell.step(bs, o, d, u, Wa.On(js2, fs), False{}, Some{w}, q, hw)) : {Fl.State.run(m, bs, _) == Fl.Step.wrong{} : Fl.Step};
-        Wa.run.wrong(m, bs)))}
+      Inl{(not.terms(g, o, e, u, ts, c, fe, q), +fs => ((js2, {==}), (True{}, cell.step(bs, o, d, u, Wa.On(js2, fs), False{}, Some{w}, q, hw))))}
 
 def cell.got(+m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +o: Fl.Op, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), +v: Fl.Val, w: Te.Got(Fl.Op.run(o, u)),
   +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u), +p: A.F(Nc.Op.is_there(o, hs)), +c: A.T(Nc.Op.is_cell(o)), +fe: A.T(Fl.Op.is_fine(o, e)), +hv: {Fl.Op.run(o, e) == Some{v} : A.MV()},
   h: {Nc.Beside.find(m, bs, Wa.St(d, Fl.Val.append(e, A.One(v)), js), Con{Fl.Val.length(e), hs}) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) ->
-  Wa.Walked(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b):
+  Wa.Walks(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b):
   (+x, hw) = w
   cell.go(Fl.Op.is_fine(o, u), m, bs, g, b, o, d, hs, e, u, js, js2, v, x, s, ts, p, c, fe, hv, hw, {==}, h, ih)
 
 def cell.walk(fe: Bool, me: A.MV(), +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +o: Fl.Op, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(),
   +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u), +p: A.F(Nc.Op.is_there(o, hs)), +c: A.T(Nc.Op.is_cell(o)), +q: {Fl.Op.is_fine(o, e) == fe : Bool}, +r: {Fl.Op.run(o, e) == me : A.MV()},
-  h: {Nc.Beside.find(m, bs, Cell(fe, me, d, e, js), Con{Fl.Val.length(e), hs}) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walked(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b):
+  h: {Nc.Beside.find(m, bs, Cell(fe, me, d, e, js), Con{Fl.Val.length(e), hs}) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walks(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b):
   match fe me:
     case True{} Some{+v}:
       cell.got(m, bs, g, b, o, d, hs, e, u, js, js2, v, Te.cell.got(e, u, o, v, A.same.length(hs, e, u, s), c, r), s, ts, p, c, q, r, h, ih)
     case True{} None{}:
-      Wa.not.found(Wa.Walked(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==},
+      Wa.not.found(Wa.Walks(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==},
         Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
     case False{} Some{+v}:
-      Wa.not.found(Wa.Walked(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==},
+      Wa.not.found(Wa.Walks(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==},
         Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
     case False{} None{}:
-      Wa.not.found(Wa.Walked(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==},
+      Wa.not.found(Wa.Walks(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), Nc.Beside.find(m, bs, Fl.Step.wrong{}, Con{Fl.Val.length(e), hs}), b, {==},
         Wa.find.wrong(m, bs, Con{Fl.Val.length(e), hs}), h)
 
 # The walk
@@ -339,16 +338,16 @@ def stops(c: Fl.Code, +m: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +e: Fl.
       {==}
 
 def plain.walk(t: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), +q: {Ac.Head(c, hs) == t : Bool}, n: A.T(Stops(c)),
-  +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u), h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walked(1n+m, bs, hs, g, c, u, js2, b):
+  +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u), h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walks(1n+m, bs, hs, g, c, u, js2, b):
   match t:
     case True{}:
       Wa.act.walk(Wa.Does(bs, c, hs, e, q), m, bs, g, b, c, hs, e, u, js, js2, q, {==}, s, ts, h, ih)
     case False{}:
-      Wa.not.found(Wa.Walked(1n+m, bs, hs, g, c, u, js2, b), Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), b, {==}, stops(c, m, bs, hs, e, js, q, n), h)
+      Wa.not.found(Wa.Walks(1n+m, bs, hs, g, c, u, js2, b), Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs), b, {==}, stops(c, m, bs, hs, e, js, q, n), h)
 
 def op.walk(t: Bool, cell: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +o: Fl.Op, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(),
   +q: {Nc.Op.is_there(o, hs) == t : Bool}, +c: {Nc.Op.is_cell(o) == cell : Bool}, +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u), h: {Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs) == Some{b} : Wa.MB()},
-  ih: Wa.Walk(m, bs, g, b)) -> Wa.Walked(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b):
+  ih: Wa.Walk(m, bs, g, b)) -> Wa.Walks(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b):
   match t cell:
     case True{} True{}:
       Wa.act.walk(Wa.Does(bs, Fl.Code.op{o, d}, hs, e, q), m, bs, g, b, Fl.Code.op{o, d}, hs, e, u, js, js2, q, {==}, s, ts, h, ih)
@@ -359,11 +358,11 @@ def op.walk(t: Bool, cell: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b:
         Wa.found.on(Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), Nc.Beside.find(m, bs, Cell(Fl.Op.is_fine(o, e), Fl.Op.run(o, e), d, e, js), Con{Fl.Val.length(e), hs}), b,
           cell.find(m, bs, o, d, e, hs, js, Fl.Val.length(e), Cell(Fl.Op.is_fine(o, e), Fl.Op.run(o, e), d, e, js), {==}, q, c, cell.step(bs, o, d, e, js, Fl.Op.is_fine(o, e), Fl.Op.run(o, e), {==}, {==})), h), ih)
     case False{} False{}:
-      Wa.not.found(Wa.Walked(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b), Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), b, {==},
+      Wa.not.found(Wa.Walks(1n+m, bs, hs, g, Fl.Code.op{o, d}, u, js2, b), Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), Nc.Beside.find(1n+m, bs, Wa.St(Fl.Code.op{o, d}, e, js), hs), b, {==},
         stops(Fl.Code.op{o, d}, m, bs, hs, e, js, q, (%Equal.sym(Bool, Nc.Op.is_cell(o), False{}, c) : A.T(Bool.not(_)); {==})), h)
 
 def code.walk(c: Fl.Code, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u),
-  h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walked(1n+m, bs, hs, g, c, u, js2, b):
+  h: {Nc.Beside.find(1n+m, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}, ih: Wa.Walk(m, bs, g, b)) -> Wa.Walks(1n+m, bs, hs, g, c, u, js2, b):
   match c:
     case Fl.Code.op{+o, +d}:
       op.walk(Nc.Op.is_there(o, hs), Nc.Op.is_cell(o), m, bs, g, b, o, d, hs, e, u, js, js2, {==}, {==}, s, ts, h, ih)
@@ -415,10 +414,14 @@ def code.walk(c: Fl.Code, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Bes
       plain.walk(Ac.Head(Fl.Code.stuck{}, hs), m, bs, g, b, Fl.Code.stuck{}, hs, e, u, js, js2, {==}, {==}, s, ts, h, ih)
 
 # b is found with the values e: then with u the program gets wrong, or comes to a call like b
-def walk(k: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u),
-  h: {Nc.Beside.find(k, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}) -> Wa.Walked(k, bs, hs, g, c, u, js2, b):
+def walks(k: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u),
+  h: {Nc.Beside.find(k, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}) -> Wa.Walks(k, bs, hs, g, c, u, js2, b):
   match k:
     case 0n:
-      K.none.some(Nc.Beside, Wa.Walked(0n, bs, hs, g, c, u, js2, b), b, h)
+      K.none.some(Nc.Beside, Wa.Walks(0n, bs, hs, g, c, u, js2, b), b, h)
     case 1n+(+m):
-      code.walk(c, m, bs, g, b, hs, e, u, js, js2, s, ts, h, +c2 => +hs2 => +e2 => +u2 => +ks => +ks2 => s2 => ts2 => h2 => walk(m, bs, g, b, c2, hs2, e2, u2, ks, ks2, s2, ts2, h2))
+      code.walk(c, m, bs, g, b, hs, e, u, js, js2, s, ts, h, +c2 => +hs2 => +e2 => +u2 => +ks => +ks2 => s2 => ts2 => h2 => walks(m, bs, g, b, c2, hs2, e2, u2, ks, ks2, s2, ts2, h2))
+
+def walk(+k: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), s: A.Same(hs, e, u), ts: Te.Terms(g, e, u),
+  h: {Nc.Beside.find(k, bs, Wa.St(c, e, js), hs) == Some{b} : Wa.MB()}) -> Wa.Walked(k, bs, hs, g, c, u, js2, b):
+  Wa.walks.walked(k, bs, hs, g, c, u, js2, b, walks(k, bs, g, b, c, hs, e, u, js, js2, s, ts, h))
