@@ -317,3 +317,25 @@ def start(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, 
       +mj = mem.at(two, sa, x, o, bs, i, j, sm, fs, start.reg(two, sa, bs, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, ce), t, me)
       out.of(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, vs, bs, k, hr, al, tw, sh, sa, wb, ep, x, o, i, j, De.starts(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, bs, code, fi, r, ha, wd, he), fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, me, heard.miss(two, i, j, hr, al, tw, Yo.Ask.num(k), sh, fs, p), mj,
         Bg2.begun(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, k, hr, al, tw, sh, sa, wb, ep, x, o, i, j, fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, mj))
+
+# The loop goes on from there
+# ---------------------------
+
+def Finish(+m: Nat, +ws: Vs(), +cs: Mm.Buffers) -> Mst():
+  Il.Finish(m, 0, ws, cs)
+
+def finish.step(+m: Nat, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +r: S.Vars.has(us, Ma.Run(), 1), +e: {Me.Code.run(Re.Loop(), 0, 0, 0, us, bs) == Some{Me.St{ws, ds}} : Mst()}) -> {Finish(1n+m, us, bs) == Finish(m, ws, ds) : Mst()}:
+  Equal.cong(Mst(), Mst(), x => Me.St.then(x, a => b => Me.Code.run(Il.Close(), 0, 0, 0, a, b)), Bp.Loop(1n+m, us, bs), Bp.Loop(m, ws, ds), Bp.step(m, us, bs, ws, ds, r, e))
+
+def begins.of(+m: Nat, +vs: Vs(), +bs: Mm.Buffers, +us: Vs(), +ws: Vs(), +ds: Mm.Buffers, +e0: {T.Code(G.Group.start(), 0, vs, bs) == Some{Me.St{us, bs}} : Mst()}, +r: S.Vars.has(us, Ma.Run(), 1), +e: {First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}) -> {Me.St.then(T.Code(G.Group.start(), 0, vs, bs), a => b => Finish(1n+m, a, b)) == Finish(m, ws, ds) : Mst()}:
+  +e1 = {(%e0 : {Me.St.then(_, a => b => Me.Code.run(Re.Loop(), 0, 0, 0, a, b)) == Some{Me.St{ws, ds}} : Mst()}; e) : {Me.Code.run(Re.Loop(), 0, 0, 0, us, bs) == Some{Me.St{ws, ds}} : Mst()}}
+  %Equal.sym(Mst(), T.Code(G.Group.start(), 0, vs, bs), Some{Me.St{us, bs}}, e0) : {Me.St.then(_, a => b => Finish(1n+m, a, b)) == Finish(m, ws, ds) : Mst()}
+  finish.step(m, us, bs, ws, ds, r, e1)
+
+# LEMMA. The run from the start on, with one pass less
+def begins(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, v: Vals, +m: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +code: {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +sm: Sw.Small(two), +r: L.Room(vs), +ha: L.Has.all(V.Un(De.Before(two, b, q, tn, w, 0, 0, 0, pc, kp, ax, sp, ac), RS(two)), vs), +e: {First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}, h: Given(two, b, q, tn, w, pc, kp, ax, sp, ac, v, bs)) ->
+  {Me.St.then(T.Code(G.Group.start(), 0, vs, bs), a => b => Finish(1n+m, a, b)) == Finish(m, ws, ds) : Mst()}:
+  match v h:
+    case Vals{+se, +rd, +cl, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +k, +hr, +al, +tw, +sh, +sa, +wb, +ep, +x, +o} Tuple{+wd, Tuple{+he, _}}:
+      +us = {L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs) : Vs()}
+      begins.of(m, vs, bs, us, ws, ds, De.starts(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, bs, code, Ln.fine(two, sm), r, ha, wd, he), V.known(De.Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), us, Ma.Run(), A.Num{1}, RS(two), De.began(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, r, ha), {==}), e)
