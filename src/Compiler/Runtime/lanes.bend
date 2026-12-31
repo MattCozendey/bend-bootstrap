@@ -37,7 +37,8 @@ def Reg.lim() -> Nat:
 def Reg.base() -> Nat:
   19n
 
-# the words before the first nursery that hold the frames that the machine watches: how many, then the pointers
+# the words before the first nursery that hold the frames that the machine watches: how many, then the pointers. The last one of these words says how much
+# fewer than 64 words a collection may keep, with those of the function: one lane alone keeps 40, as its proof counts
 def Watch.back() -> Nat:
   960n
 
@@ -124,16 +125,22 @@ def Ins.at(c: Nt.Ins, +y: Rt.Layout) -> Nt.Ins:
     case Nt.Ins.trap{}:
       Nt.Ins.trap{}
 
-# Rt.collect of n words, which also keeps the frames that the machine watches, and says where they are then
+# how many of the frames a collection of n words keeps: all, or the first ones, as many as may be
+def Watch.most(+n: Nat) -> Nt.Exp:
+  +all = {Nt.Exp.load{Watch.at(0n), 0n} : Nt.Exp}
+  +most = {Rt.Sub(Rt.Sub(Rt.N(64n), Nt.Exp.load{Watch.at(959n), 0n}), Rt.N(n)) : Nt.Exp}
+  Nt.Exp.if{Nt.Test.lt{}, most, all, most, all}
+
+# Rt.collect of n words, which also keeps the frames that the machine watches, and says how many there are and where they are then
 def Collect.code(+n: Nat) -> Nt.Ins:
   +t = Rt.L(2n+n)
   +m = Rt.L(3n+n)
   +r = Rt.L(4n+n)
   +q = Rt.L(6n+n)
-  Nt.Ins.let{Watch.at(1n), Nt.Ins.let{Nt.Exp.load{Watch.at(0n), 0n}, Nt.Ins.call{Rt.Rt.reserve(), [Rt.Add(Rt.N(n), m)],
+  Nt.Ins.let{Watch.at(1n), Nt.Ins.let{Watch.most(n), Nt.Ins.store{Watch.at(0n), 0n, m, Nt.Ins.call{Rt.Rt.reserve(), [Rt.Add(Rt.N(n), m)],
     Rt.If1(Nt.Test.none{}, r, Rt.Ret(Nt.Status.memory()), Rt.Ins.save(n, r, 0n, Nt.Ins.call{Rt.Rt.copy(), [t, Rt.Plus(r, Rt.N(n)), m],
       Nt.Ins.call{Rt.Rt.tidy(), [r, Rt.Add(Rt.N(n), m), Rt.L(n), Rt.Reg(Nt.Reg.full())], Rt.If1(Nt.Test.none{}, q, Rt.Ret(Nt.Status.memory()),
-        Nt.Ins.call{Rt.Rt.copy(), [Rt.Plus(q, Rt.N(n)), t, m], Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, q, 0n)}})}}))}}}
+        Nt.Ins.call{Rt.Rt.copy(), [Rt.Plus(q, Rt.N(n)), t, m], Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, q, 0n)}})}}))}}}}
 
 # Rt.slide, for an old space with the memory of other lanes behind it: a pointer past its end stays as it is. x, y: move
 # the words from x on to y, and each pointer to them by as much

@@ -604,12 +604,12 @@ def Entry.done(i: Sh.Exp) -> Sh.Exp:
 # Entries
 # -------
 
-# what the last entry is, after a change of them; the collector reads how many there are
+# what the last entry is, after a change of them; the collector reads how many there are, and how many words it may keep (Compiler/Runtime/lanes.bend)
 def Top() -> Sh.Code:
-  Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(1920)), V(Ent()), Ma.Let(Aged(), Pick(Ma.Lt(V(Ent()), V(Aged())), V(Ent()), V(Aged())), Ma.Let(Fc(), Pick(Ma.Lt(V(Ent()), V(Fc())), V(Ent()), V(Fc())), Ma.Let(Ripe(), Pick(Ma.Lt(V(Ent()), V(Ripe())), V(Ent()), V(Ripe())),
+  Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(1920)), V(Ent()), Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(2)), Pick(Ma.Join(V(Me()), Ma.Join(Ma.Eq(V(Mode()), K(Mode.many())), Ma.Eq(V(Mode()), K(Mode.stop())))), K(0), K(24)), Ma.Let(Aged(), Pick(Ma.Lt(V(Ent()), V(Aged())), V(Ent()), V(Aged())), Ma.Let(Fc(), Pick(Ma.Lt(V(Ent()), V(Fc())), V(Ent()), V(Fc())), Ma.Let(Ripe(), Pick(Ma.Lt(V(Ent()), V(Ripe())), V(Ent()), V(Ripe())),
     Ma.Let(Spec(), Ma.Or0(Ma.Ge(V(Ent()), V(Spec())), V(Spec())), Ma.Let(Ready(), Ma.And(V(Ready()), Ma.Sub(Ma.Shift(Sh.Bin.shl{}, K(1), Pick(Ma.Lt(V(Ent()), K(8)), V(Ent()), K(8))), K(1))),
     Ma.Let(Watch(), None32(), Ma.Let(Phase(), K(0), When(V(Ent()), Ma.Let(Watch(), Sh.Exp.at{1, Root(Ma.Sub(V(Ent()), K(1)))},
-      When(Ma.Eq(V(Ent()), V(Fc())), Ma.Let(Phase(), M(Last(1)), Ma.End()))))))))))))
+      When(Ma.Eq(V(Ent()), V(Fc())), Ma.Let(Phase(), M(Last(1)), Ma.End())))))))))))))
 
 # Top, once at the end of this turn: most changes are the last thing that a turn has to do with the entries
 def Tops() -> Sh.Code:
@@ -953,11 +953,11 @@ def Settle() -> Sh.Code:
   When(Ma.And(Ma.And(V(On()), Ma.Eq(V(Flat()), K(0))), Ma.And(Ma.Eq(Reg(18), Reg(Reg.lim())), Cramped(Reg(Reg.start())))),
     Sh.Code.if{Nursery.fits(), Nursery.next(), Seq(Short(), When(V(Me()), GiveUp())), Ma.End()})
 
-# a lane has collected, and goes on
+# a lane has collected, and goes on with the entries that the collection has kept
 def Collected() -> Sh.Code:
-  Seq(When(Ma.Ne(V(Mode()), K(Mode.stop())), Sh.Code.if{V(Me()), Hold(K(At.count()), Ma.Add(M(K(At.count())), K(1)), Ma.End()), Bump(Host.own(), K(1), Ma.End()), Ma.End()}),
+  Ma.Let(Ent(), Sh.Exp.at{1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(1920))}, Seq(When(Ma.Ne(V(Mode()), K(Mode.stop())), Sh.Code.if{V(Me()), Hold(K(At.count()), Ma.Add(M(K(At.count())), K(1)), Ma.End()), Bump(Host.own(), K(1), Ma.End()), Ma.End()}),
     Seq(When(Ma.Eq(V(Mode()), K(Mode.stop())), Ma.Put(0, K(Reg.start()), K(Start.bytes()), Ma.Put(0, K(16), K(Start.bytes()), Ma.Put(0, K(18), K(Lim.bytes()), Ma.Put(0, K(Reg.lim()), K(Lim.bytes()), Hold(K(At.full()), K(0), Mode.put(Mode.none(), Ma.End()))))))),
-      Seq(When(Ma.And(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Bare()), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Reg(Reg.lim())))), Pieces.make()), Seq(Settle(), Tops()))))
+      Seq(When(Ma.And(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Bare()), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Reg(Reg.lim())))), Pieces.make()), Seq(Settle(), Tops())))))
 
 # whether the hook has put something else in place of the instruction
 def Changed() -> Sh.Exp:
@@ -1232,9 +1232,9 @@ def Made() -> Sh.Exp:
   Ma.Eq(M(K(At.made())), Ma.Add(M(K(At.epoch())), K(1)))
 
 # the memory of a helper that starts for the first time in this epoch. The memory of a new piece was used before, so the word that says how
-# many frames are watched gets its high half here
+# many frames are watched and the one that says how many words a collection may not keep get their high halves here
 def Fresh() -> Sh.Code:
-  Seq(When(Ma.Eq(Made(), K(0)), Hold(K(At.made()), Ma.Add(M(K(At.epoch())), K(1)), Ma.Put(0, K(Reg.start()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(0, K(Reg.base()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(1, Ma.Sub(Ma.Shr(Ma.Add(V(Lo()), K(Start.bytes())), 2), K(1919)), K(0), Ma.Put(0, K(Reg.old()), Ma.Add(V(Lo()), K(Helper.old())), Ma.Put(0, K(Reg.lim()), Ma.Add(V(Lo()), K(U32.sub(Helper.old(), 512))), Ma.End()))))))),
+  Seq(When(Ma.Eq(Made(), K(0)), Hold(K(At.made()), Ma.Add(M(K(At.epoch())), K(1)), Ma.Put(0, K(Reg.start()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(0, K(Reg.base()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(1, Ma.Sub(Ma.Shr(Ma.Add(V(Lo()), K(Start.bytes())), 2), K(1919)), K(0), Ma.Put(1, Ma.Sub(Ma.Shr(Ma.Add(V(Lo()), K(Start.bytes())), 2), K(1)), K(0), Ma.Put(0, K(Reg.old()), Ma.Add(V(Lo()), K(Helper.old())), Ma.Put(0, K(Reg.lim()), Ma.Add(V(Lo()), K(U32.sub(Helper.old(), 512))), Ma.End())))))))),
     Ma.Put(0, K(28), Ma.Add(V(Lo()), Ma.Shl(V(Piece()), 16)), Ma.End()))
 
 # enter the frame of the record T, with a hole
