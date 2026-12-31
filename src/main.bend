@@ -338,6 +338,7 @@ import ./Targets/Pair/proofs/pair_right.bend as PairRightLaw
 import ./Targets/Pair/proofs/roles_right.bend as PairRolesRight
 import ./Targets/Pair/proofs/ship_right.bend as PairShipRight
 import ./Targets/Pair/proofs/coord_same.bend as PairCoordSame
+import ./Targets/Pair/proofs/trusted.bend as PairTrusted
 import ./Targets/shared/roles/proofs/work_law.bend as RolesWorkLaw
 import ./Targets/shared/roles/proofs/work_stuck.bend as RolesWorkStuck
 import ./Targets/shared/roles/proofs/work_all.bend as RolesWorkAll
