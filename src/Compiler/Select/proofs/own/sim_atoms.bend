@@ -20,8 +20,7 @@ import ../../../Native/proofs/view.bend as Nv
 import ./sim_val.bend as SvQ
 import ./sim_env.bend as SeQ
 import ../sim_env.bend as Se
-import ./sim_heap.bend as ShQ
-import ./sim_test.bend as StQ
+import ./frames_good.bend as SgQ
 
 def at.live(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, pt, a)) -> SsQ.Here.live(own9, x, Sp.Pt.h(pt)):
   match at:
@@ -33,7 +32,7 @@ def at.good(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, 
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{ge, _}}}}}}:
       ge
 
-def at.top(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, pt, a)) -> Ss.T(Re.Frames.are_good(Sp.Pt.fs(pt))):
+def at.top(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, pt, a)) -> Ss.T(SgQ.Frames.good(own9, Sp.Pt.fs(pt))):
   match at:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, gs}}}}}}:
       gs
@@ -79,7 +78,7 @@ def atoms.con(+own9: Ow.Own, +p: Sp.Pt, +a: Fl.Atom, +rest: List<&2, Fl.Atom>, +
       %e3 : Atoms.word(own9, p, Con{a, rest}, _)
       words.con(own9, p, a, rest, u, us, one(u, e1), more(us, e2))
 
-def atoms.word(+own9: Ow.Own, as: List<&2, Fl.Atom>, +p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -room: Nat, +at: SpQ.At(own9, x, p, room), +fits: Ss.T(Fl.Atoms.fit(as)), +vs: Fl.Val, e: {Fl.Atom.vals(Sp.Pt.e(p), as) == Some{vs} : Maybe<&2, Fl.Val>}) -> Atoms.word(own9, p, as, vs):
+def atoms.word(+own9: Ow.Own, as: List<&2, Fl.Atom>, +p: Sp.Pt, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), -room: Nat, +at: SpQ.At(own9, x, p, room), +fits: Ss.T(Fl.Atoms.fit(as)), +vs: Fl.Val, e: {Fl.Atom.vals(Sp.Pt.e(p), as) == Some{vs} : Maybe<&2, Fl.Val>}) -> Atoms.word(own9, p, as, vs):
   match as:
     case Nil{}:
       %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, e) : Atoms.word(own9, p, Nil{}, _)
