@@ -212,7 +212,7 @@ def regs0() -> N.Check.regs(Layout(), 8n, Here(), Bs(Again()), Mem(), U32.to_nat
   ({==}, ({==}, ({==}, ({==}, (again.b444(), (again.b445(), (again.b446(), (again.b447(), {==}))))))))
 
 def check() -> N.Check.at(Prog(), Fix(), Cells(), Bs(Again()), Some{C()}, U32.to_nat(270336)):
-  (Here(), (U32.to_nat(263169), (5, ([Ro.Bottom()], ((again.b508(), again.place()), (again.b442(), (reads(Again(), 443, 5, {==}), ({==}, ({==}, (tight(), (bottom(), (Unit{}, (regs0(), ((({==}, {==})), ({==}, {==})))))))))))))))
+  (Here(), (U32.to_nat(263169), (5, ([Ro.Bottom()], ((again.b508(), again.place()), (again.b442(), (reads(Again(), 443, 5, {==}), ({==}, ({==}, (tight(), (bottom(), (Unit{}, (regs0(), (({==}, ({==}, {==})), ({==}, {==})))))))))))))))
 
 def regs() -> S.Space.at(Ro.Nums(), Bs(Again()), Own()):
   ((adr(Again(), 8n, 270336, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(Again(), 9n, 303040, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(Again(), 10n, 303104, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(Again(), 11n, 303168, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(Again(), 12n, 303106, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(Again(), 13n, 303168, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(Again(), 14n, 319488, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(Again(), 15n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), Unit{})))))))),

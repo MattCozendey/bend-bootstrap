@@ -129,8 +129,8 @@ def Paged(+y: Rt.Layout, +m: Words(), +end: Nat) -> Data:
 # LEMMA: all of it is the memory of a stop at the call c
 def stop(+bs: S.Blocks(), +nn: Lr.Nums, +y: Rt.Layout, +tp: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +m: Words(), +cs: Mm.Buffers, +ks: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o0: Nat, +o: Nat, +z: Nat, +gaps: Nat, +r0: Gc.Regs, +hp: Nat, +l: Nat, +top: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +old: Spots(), +b: Nat, +x: U32,
   +four: Gc.Le(4n, Rt.Layout.start(y)), +up: Gc.Le(Rt.Layout.start(y), o), +sides: Hi.Sides(ks, Rt.Layout.start(y), o), +closed: Sh.Closed(Hi.Low(ks, o), Hi.Low(ks, o), m), +pl: N.Halted.places(y, Hi.Low(ks, o), new, Hi.Olds(ks, old, o), start, lim, base, o, z, gaps, Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}), +h: Held(m, c, ws, xs, ks, start, lim, base, o0, r0, new, old),
-  +ma: Machine(N.Prog{bs, nn, y, tp, two, ms}, q, d, m, cs, start, lim, base, o, z, gaps, Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}, b, x), +pg: Paged(y, m, end), +fr: N.Halted.from(Some{d}, y, b, x, o, z)) -> N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, q, c, Some{d}, ws, m, cs):
+  +ma: Machine(N.Prog{bs, nn, y, tp, two, ms}, q, d, m, cs, start, lim, base, o, z, gaps, Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}, b, x), +pg: Paged(y, m, end), +fr: N.Halted.from(Some{d}, y, b, x, o, z), +ps: Gc.Le(b, start)) -> N.Halted.memory(N.Prog{bs, nn, y, tp, two, ms}, q, c, Some{d}, ws, m, cs):
   (+re, (+ar, (+ck, +la))) = ma
   (+fl, +pp) = pg
   (Hi.Low(ks, o), (new, (Hi.Olds(ks, old, o), (Gc.Regs{hp, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top, 0n, end, next}, (start, (lim, (base, (o, (z, (gaps, (xs, (b, (x, ((pl, (re, (ar, (fl, (pp, Unit{}))))),
-    (held(y, m, c, ws, xs, ks, start, lim, base, o0, o, z, gaps, r0, hp, l, top, end, next, new, old, four, up, sides, closed, pl, h), (ck, (la, fr)))))))))))))))))
+    (held(y, m, c, ws, xs, ks, start, lim, base, o0, o, z, gaps, r0, hp, l, top, end, next, new, old, four, up, sides, closed, pl, h), (ck, (la, (fr, ps))))))))))))))))))
