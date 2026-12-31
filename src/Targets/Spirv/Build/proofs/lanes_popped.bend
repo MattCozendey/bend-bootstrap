@@ -61,6 +61,7 @@ import ./lanes_topped.bend as Td2
 import ../../Machine/proofs/board_text.bend as Bt
 import ./lanes_note_law.bend as Nl
 import ./lanes_atop.bend as At
+import ../../Link/proofs/frames.bend as Pg
 import ../../Machine/impl.bend as Ma
 
 # The statement
@@ -243,3 +244,147 @@ def finish(+q: Bool, +o: Bool, +id: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S
       Equal.trans(Nt.Wd, Nt.Mem.get(m1, b), Nt.Mem.get(m, b), Nt.Wd.num{c0}, same(q, o, id, m, shown, notes, ss, lane, start, lim, b, old, r, y, p, of, fine, wh, 0n, {==}), e0),
       Equal.trans(Nt.Wd, Nt.Mem.get(m1, Td2.Late(b)), Nt.Mem.get(m, Td2.Late(b)), Nt.Wd.num{x0}, same(q, o, id, m, shown, notes, ss, lane, start, lim, b, old, r, y, p, of, fine, wh, 959n, {==}), f0),
       At.top(c, k, J.Offered(own, as), v2, v1, n, two, start, lim, b, old, r, y, p, r2, hc, hk, fq, pg1, le, he1, Le.knows(zs, vs, G.Fc(), Gr.U(k), room, {==}, hf), hr1, hsp1, At.ends(c, own, as, v1, two, hown1, hoff1))))
+
+# Which entry goes
+# ----------------
+
+# a list that is not empty has a last one
+def Snoc.offers(+xs: List<&2, S.Entry>) -> Data:
+  Hp.Ex(List<&2, S.Entry>, ys => Hp.Ex(S.Entry, z => {xs == List.append(&2, S.Entry, ys, [z]) : List<&2, S.Entry>}))
+
+def snoc.offers.more(+x: S.Entry, +rest: List<&2, S.Entry>, h: Snoc.offers(rest)) -> Snoc.offers(Con{x, rest}):
+  (+ys, (+z, +e)) = h
+  (Con{x, ys}, (z, Equal.cong(List<&2, S.Entry>, List<&2, S.Entry>, r => Con{x, r}, rest, List.append(&2, S.Entry, ys, [z]), e)))
+
+def snoc.offers(rest: List<&2, S.Entry>, +x: S.Entry) -> Snoc.offers(Con{x, rest}):
+  match rest:
+    case Nil{}:
+      (Nil{}, (x, {==}))
+    case Con{+y, +more}:
+      snoc.offers.more(x, Con{y, more}, snoc.offers(more, y))
+
+def Snoc.forks(+xs: List<&2, S.Noted>) -> Data:
+  Hp.Ex(List<&2, S.Noted>, ys => Hp.Ex(S.Noted, z => {xs == List.append(&2, S.Noted, ys, [z]) : List<&2, S.Noted>}))
+
+def snoc.forks.more(+x: S.Noted, +rest: List<&2, S.Noted>, h: Snoc.forks(rest)) -> Snoc.forks(Con{x, rest}):
+  (+ys, (+z, +e)) = h
+  (Con{x, ys}, (z, Equal.cong(List<&2, S.Noted>, List<&2, S.Noted>, r => Con{x, r}, rest, List.append(&2, S.Noted, ys, [z]), e)))
+
+def snoc.forks(rest: List<&2, S.Noted>, +x: S.Noted) -> Snoc.forks(Con{x, rest}):
+  match rest:
+    case Nil{}:
+      (Nil{}, (x, {==}))
+    case Con{+y, +more}:
+      snoc.forks.more(x, Con{y, more}, snoc.forks(more, y))
+
+def entries.snoc.len(as: List<&2, S.Entry>, +e: S.Entry) -> {List.length(&2, S.Entry, List.append(&2, S.Entry, as, [e])) == 1n+List.length(&2, S.Entry, as) : Nat}:
+  match as:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, S.Entry, List.append(&2, S.Entry, rest, [e])), 1n+List.length(&2, S.Entry, rest), entries.snoc.len(rest, e))
+
+def offered.snoc(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +e: S.Entry) -> {J.Offered(own, List.append(&2, S.Entry, as, [e])) == 1n+J.Offered(own, as) : Nat}:
+  %Equal.sym(Nat, List.length(&2, S.Entry, List.append(&2, S.Entry, as, [e])), 1n+List.length(&2, S.Entry, as), entries.snoc.len(as, e)) : {Nat.add(S.Own.count(own), _) == 1n+J.Offered(own, as) : Nat}
+  K.add.succ(S.Own.count(own), List.length(&2, S.Entry, as))
+
+def entries.snoc.watch(as: List<&2, S.Entry>, +e: S.Entry) -> {S.Watched.entries(List.append(&2, S.Entry, as, [e]), Nil{}) == List.append(&2, S.Frames(), S.Watched.entries(as, Nil{}), [S.Entry.watch(e)]) : List<&2, S.Frames()>}:
+  match as:
+    case Nil{}:
+      {==}
+    case Con{+a, +rest}:
+      Equal.cong(List<&2, S.Frames()>, List<&2, S.Frames()>, x => Con{S.Entry.watch(a), x}, S.Watched.entries(List.append(&2, S.Entry, rest, [e]), Nil{}), List.append(&2, S.Frames(), S.Watched.entries(rest, Nil{}), [S.Entry.watch(e)]), entries.snoc.watch(rest, e))
+
+def watched.snoc(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +e: S.Entry) -> {Nl.Watched(own, List.append(&2, S.Entry, as, [e]), Nil{}) == List.append(&2, S.Frames(), Nl.Watched(own, as, Nil{}), [S.Entry.watch(e)]) : List<&2, S.Frames()>}:
+  %Equal.sym(List<&2, S.Frames()>, S.Watched.entries(List.append(&2, S.Entry, as, [e]), Nil{}), List.append(&2, S.Frames(), S.Watched.entries(as, Nil{}), [S.Entry.watch(e)]), entries.snoc.watch(as, e)) : {S.Watched.own(own, False{}, _) == List.append(&2, S.Frames(), Nl.Watched(own, as, Nil{}), [S.Entry.watch(e)]) : List<&2, S.Frames()>}
+  Nl.own.app(own, S.Watched.entries(as, Nil{}), S.Entry.watch(e))
+
+# the frames before the last one
+def fewer(xs: List<&2, S.Frames()>, +x: S.Frames(), +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +a: Nat, h: S.Watched.at(List.append(&2, S.Frames(), xs, [x]), m, y, shown, a)) -> S.Watched.at(xs, m, y, shown, a):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{_, +rest} Tuple{p, more}:
+      (p, fewer(rest, x, m, y, shown, 1n+a, more))
+
+# the record of an entry; one that is closed has none
+def Rec(e: S.Entry) -> Nat:
+  match e:
+    case S.Entry.closed{_, _}:
+      0n
+    case S.Entry{id, _, _, _}:
+      id
+
+def At64(+i: Nat) -> U32:
+  Gr.U(Nat.add(64n, Nat.double(i)))
+
+def last.offer.more(+rest: List<&2, S.Entry>, +e: S.Entry, +v: Mm.Buffers, +two: Nat, +i: Nat, -P: Data, x: P, h: Gc.And(S.Offers.at(rest, v, two, At64(1n+i)), S.Link.is(v, two, At64(Nat.add(1n+i, List.length(&2, S.Entry, rest))), S.Bytes(Rec(e))))) -> Gc.And(Gc.And(P, S.Offers.at(rest, v, two, U32.add(At64(i), 2))), S.Link.is(v, two, At64(Nat.add(i, 1n+List.length(&2, S.Entry, rest))), S.Bytes(Rec(e)))):
+  (a, b) = h
+  ((x, (%Equal.sym(U32, U32.add(At64(i), 2), At64(1n+i), At.word.next(i)) : S.Offers.at(rest, v, two, _); a)),
+    (%Equal.sym(Nat, Nat.add(i, 1n+List.length(&2, S.Entry, rest)), 1n+Nat.add(i, List.length(&2, S.Entry, rest)), K.add.succ(i, List.length(&2, S.Entry, rest))) : S.Link.is(v, two, At64(_), S.Bytes(Rec(e))); b))
+
+# LEMMA: the words of the last offer, and those of the others
+def last.offer(as: List<&2, S.Entry>, e: S.Entry, +v: Mm.Buffers, +two: Nat, +i: Nat, h: S.Offers.at(List.append(&2, S.Entry, as, [e]), v, two, At64(i))) -> Gc.And(S.Offers.at(as, v, two, At64(i)), S.Link.is(v, two, At64(Nat.add(i, List.length(&2, S.Entry, as))), S.Bytes(Rec(e)))):
+  match as e h:
+    case Nil{} S.Entry.closed{_, _} Tuple{Tuple{x, _}, _}:
+      (Unit{}, (%Equal.sym(Nat, Nat.add(i, 0n), i, K.add.zero(i)) : S.Link.is(v, two, At64(_), 0); x))
+    case Nil{} S.Entry{+id, _, _, _} Tuple{Tuple{x, _}, _}:
+      (Unit{}, (%Equal.sym(Nat, Nat.add(i, 0n), i, K.add.zero(i)) : S.Link.is(v, two, At64(_), S.Bytes(id)); x))
+    case Con{S.Entry.closed{_, _}, +rest} +e0 Tuple{x, more}:
+      last.offer.more(rest, e0, v, two, i, Gc.And(S.Link.is(v, two, At64(i), 0), S.Link.is(v, two, U32.inc(At64(i)), 4)), x, last.offer(rest, e0, v, two, 1n+i, (%At.word.next(i) : S.Offers.at(List.append(&2, S.Entry, rest, [e0]), v, two, _); more)))
+    case Con{S.Entry{+id, _, +p, _}, +rest} +e0 Tuple{x, more}:
+      last.offer.more(rest, e0, v, two, i, Gc.And(S.Link.is(v, two, At64(i), S.Bytes(id)), S.Link.is(v, two, U32.inc(At64(i)), S.Phase.number(p))), x, last.offer(rest, e0, v, two, 1n+i, (%At.word.next(i) : S.Offers.at(List.append(&2, S.Entry, rest, [e0]), v, two, _); more)))
+
+def kept.last(as: List<&2, S.Entry>, +e: S.Entry, +notes: H.Spots(), +v: Mm.Buffers, h: Kept(List.append(&2, S.Entry, as, [e]), notes, v)) -> Kept.one(e, notes, v):
+  match as h:
+    case Nil{} Tuple{x, _}:
+      x
+    case Con{_, +rest} Tuple{_, more}:
+      kept.last(rest, e, notes, v, more)
+
+def dropped.last(as: List<&2, S.Entry>, +id: Nat, +of: S.Offer, +ph: S.Phase, +fs: S.Frames(), +b: U32) -> J.Word.in(J.Dropped(List.append(&2, S.Entry, as, [S.Entry{id, of, ph, fs}]), b), Td.Half(id, b)):
+  match as:
+    case Nil{}:
+      Inl{{==}}
+    case Con{S.Entry.closed{_, _}, +rest}:
+      dropped.last(rest, id, of, ph, fs, b)
+    case Con{S.Entry{_, _, _, _}, +rest}:
+      Inr{dropped.last(rest, id, of, ph, fs, b)}
+
+def told.last(as: List<&2, S.Entry>, +id: Nat, +of: S.Offer, +ph: S.Phase, +fs: S.Frames(), +o: Bool) -> S.In(Told.spots(List.append(&2, S.Entry, as, [S.Entry{id, of, ph, fs}])), Td.Place(o, id), 1n):
+  match as:
+    case Nil{}:
+      Td.in.own(o, id)
+    case Con{S.Entry.closed{_, _}, +rest}:
+      told.last(rest, id, of, ph, fs, o)
+    case Con{S.Entry{_, _, _, _}, +rest}:
+      Inr{told.last(rest, id, of, ph, fs, o)}
+
+# How far the buffer reaches
+# --------------------------
+
+def size(+q: Nat, +fq: Wa.Fits16(q)) -> {U32.mul(U32.from_nat(q), 16384) == Gr.U(Q.times2(14n, q)) : U32}:
+  Pg.u32.mul.page(q, fq)
+
+def pages.same(+v: Mm.Buffers, +p: Nat, +q: Nat, +fp: Wa.Fits16(p), +fq: Wa.Fits16(q), +a: Wa.Pages(v, p), +b: Wa.Pages(v, q)) -> {Q.times2(13n, p) == Q.times2(13n, q) : Nat}:
+  +x = Q.times2(14n, p)
+  +y = Q.times2(14n, q)
+  +fx = {Fn.small(Nu.n30(), x, {==}, D0.fits.times2(14n, Nu.n16(), p, fp)) : {N.fits(Nu.n32(), x) == True{} : Bool}}
+  +fy = {Fn.small(Nu.n30(), y, {==}, D0.fits.times2(14n, Nu.n16(), q, fq)) : {N.fits(Nu.n32(), y) == True{} : Bool}}
+  +e = {Equal.trans(U32, Gr.U(x), U32.mul(U32.from_nat(p), 16384), Gr.U(y), Equal.sym(U32, U32.mul(U32.from_nat(p), 16384), Gr.U(x), size(p, fp)),
+    Equal.trans(U32, U32.mul(U32.from_nat(p), 16384), U32.mul(U32.from_nat(q), 16384), Gr.U(y), K.some.inj(U32, U32.mul(U32.from_nat(p), 16384), U32.mul(U32.from_nat(q), 16384), Equal.trans(Maybe<&2, U32>, Some{U32.mul(U32.from_nat(p), 16384)}, W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, Equal.sym(Maybe<&2, U32>, W.Size(v, 1), Some{U32.mul(U32.from_nat(p), 16384)}, a), b)), size(q, fq))) : {Gr.U(x) == Gr.U(y) : U32}}
+  +d = {K.eq.nat(x, y, Equal.trans(Bool, Nat.is_eq(x, y), U32.is_eq(Gr.U(x), Gr.U(y)), True{}, Equal.sym(Bool, U32.is_eq(Gr.U(x), Gr.U(y)), Nat.is_eq(x, y), Fn.eq(x, y, fx, fy)), (%e : {U32.is_eq(Gr.U(x), _) == True{} : Bool}; Q.eq.same(Gr.U(x))))) : {x == y : Nat}}
+  %T.half.double(Q.times2(13n, p)) : {_ == Q.times2(13n, q) : Nat}
+  %T.half.double(Q.times2(13n, q)) : {Q.half(Nat.double(Q.times2(13n, p))) == _ : Nat}
+  %Equal.sym(Nat, Nat.double(Q.times2(13n, p)), x, Q.times2.out(13n, p)) : {Q.half(_) == Q.half(Nat.double(Q.times2(13n, q))) : Nat}
+  %Equal.sym(Nat, Nat.double(Q.times2(13n, q)), y, Q.times2.out(13n, q)) : {Q.half(x) == Q.half(_) : Nat}
+  Equal.cong(Nat, Nat, z => Q.half(z), x, y, d)
+
+def reach(+v: Mm.Buffers, +id: Nat, +q: Nat, +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), h: J.Reaches(v, 5n+id)) -> Td.Long(id, q):
+  (+p, (+fp, (+pp, +le))) = h
+  %pages.same(v, p, q, fp, fq, pp, pg) : Gc.Le(6n+id, _)
+  le
+
+def fits(+id: Nat, +q: Nat, +fq: Wa.Fits16(q), +le: Td.Long(id, q)) -> {N.fits(Nu.n32(), Nat.mul(8n, id)) == True{} : Bool}:
+  %Equal.sym(Nat, Nat.mul(8n, id), Q.times2(3n, id), T.eight(id)) : {N.fits(Nu.n32(), _) == True{} : Bool}
+  D0.fits.times2(3n, Nu.n29(), id, N.fits.le(Nu.n29(), id, Q.times2(13n, q), K.le.trans(id, 6n+id, Q.times2(13n, q), K.le.right(6n, id), le), D0.fits.times2(13n, Nu.n16(), q, fq)))
