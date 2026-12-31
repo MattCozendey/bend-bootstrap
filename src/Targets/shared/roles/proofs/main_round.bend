@@ -283,17 +283,47 @@ def round(~limits: Cfg.Limits, +names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(), +b: 
 # A block of the program
 # ----------------------
 
+# when c is a block, c0 is this block with no frames
+def Same.block(c: Ss.Call, +c0: Ss.Call) -> Data:
+  match c:
+    case Ss.Call.block{+f, +w, +vs, _}:
+      {c0 == Ss.Call.block{f, w, vs, Nil{}} : Ss.Call}
+    case _:
+      Unit
+
+def base.same(+b: Nat, n0: Sa.Now, rs: Nc.Rows(), h: Sp.Now.is_call(n0, rs)) -> Same.block(Sa.Now.on(n0, Sa.Rows.role(b, rs)), Nc.Base.call(n0, rs)):
+  match n0 rs h:
+    case Sa.Now.call{Ss.Call.done{+v}} +rs0 h:
+      Empty.absurd(Same.block(Sa.Now.on(Sa.Now.call{Ss.Call.done{v}}, Sa.Rows.role(b, rs0)), Ss.Call.done{v}), h)
+    case Sa.Now.call{Ss.Call.block{_, _, _, _}} _ _:
+      {==}
+    case Sa.Now.call{Ss.Call.eval{_, _}} _ _:
+      Unit{}
+    case Sa.Now.call{Ss.Call.apply{_, _, _, _}} _ _:
+      Unit{}
+    case Sa.Now.call{Ss.Call.call{_, _, _, _, _}} _ _:
+      Unit{}
+    case Sa.Now.give{+v} Nil{} h:
+      Empty.absurd(Same.block(Sa.Now.on(Sa.Now.give{v}, Nil{}), Ss.Call.done{v}), h)
+    case Sa.Now.give{_} Con{Sa.Row{Fl.Frame{_, _}, None{}}, _} _:
+      {==}
+    case Sa.Now.give{+v} Con{Sa.Row{Fl.Frame{+f, +vs}, Some{+j}}, +rest} h:
+      Empty.absurd(Same.block(Sa.Now.on(Sa.Now.give{v}, Sa.Rows.role(b, Con{Sa.Row{Fl.Frame{f, vs}, Some{j}}, rest})), Ss.Call.done{v}), h)
+
+def block.base(+b: Nat, +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +fs: M.Fs(), +n0: Sa.Now, +rs: Nc.Rows(), +ic: Sp.Now.is_call(n0, rs), ec: {Sa.Now.on(n0, Sa.Rows.role(b, rs)) == Ss.Call.block{f, w, vs, fs} : Ss.Call}) -> {Nc.Base.call(n0, rs) == Ss.Call.block{f, w, vs, Nil{}} : Ss.Call}:
+  (%ec : Same.block(_, Nc.Base.call(n0, rs)); base.same(b, n0, rs, ic))
+
 # the main offers the call d, in a heap after h0
 def Offers(+g: Kx.Gs, +h0: Ss.Here, +x: Ss.Fix, +d: Ss.Call, +m: Nat, +e: Nt.Res) -> Data:
   Hp.Ex(Nc.Wds(), xs => Hp.Ex(Ss.Here, h => Gc.And(Kx.Offered(g, d, m, xs, Ss.Here.state(h), e), Gc.And(Ss.Here.tight(x, h), Gc.And(Ss.Here.all(h, Ss.Call.trees(d), xs), Gc.And(Ss.T(Ss.Call.is_good(d)), Si.Since(x, h0, h)))))))
 
 # what is said of an offer: s0 is the end of the block, which calls d
 def Offer.from(+names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +t: Ro.Talk, +p: Sa.Place, +bk: Nat, +ns: Nm.Names, +cuts: List<&2, Cu.Cut>) -> Type:
-  @+n0: Sa.Now -> @+rs: Nc.Rows() -> @+ic: Sp.Now.is_call(n0, rs) -> Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)) -> @+h0: Ss.Here -> @+r0: Nc.Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0) -> @+cs2: List<&2, Cu.Cut> -> @+mid: Hs.Mid(cs2, cuts) ->
+  @+n0: Sa.Now -> @+rs: Nc.Rows() -> @+ic: Sp.Now.is_call(n0, rs) -> Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)) -> Vm.Right(Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs)))) -> @+f: Nt.Fn -> @+w: Fl.Way -> @+vs: Fl.Val -> @+eb: {Nc.Base.call(n0, rs) == Ss.Call.block{f, w, vs, Nil{}} : Ss.Call} -> @+h0: Ss.Here -> @+r0: Nc.Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0) -> @+cs2: List<&2, Cu.Cut> -> @+mid: Hs.Mid(cs2, cuts) ->
   @+k0: Nat -> @+s0: Fl.State -> @+d: Ss.Call -> @+n: Nat -> @+m: Nat -> @+e: Nt.Res -> @+ph: Ss.Path(k0, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), Sa.Now.on(n0, Sa.Rows.role(b, rs))), s0) -> @+st: {Fl.State.step(Ss.Fix.bs(x), s0) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step} ->
   @+tl: {Ss.Tail.call(s0) == Some{d} : Maybe<&2, Ss.Call>} -> @+fu: Rd.Fuel(n, 1n, m) -> @+of: Offers(Kx.Gs{gs, b, bk, Ma.Cuts.waits(cs2, ns), Nil{}}, h0, x, d, m, e) -> Sp.Main.offers(names, Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e)
 
-def block.ends(~limits: Cfg.Limits, +names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +t: Ro.Talk, +p: Sa.Place, +n0: Sa.Now, +rs: Nc.Rows(), +own: M.Bs(), +kn: Known(~limits, x, b, s, q, own), +ic: Sp.Now.is_call(n0, rs), right: Vm.Right(Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs)))), mr: Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)), +h0: Ss.Here, +r0: Nc.Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0), +n: Nat, +e: Nt.Res, +bk: Nat, +ns: Nm.Names, +cuts: List<&2, Cu.Cut>, +cs2: List<&2, Cu.Cut>, +mid: Hs.Mid(cs2, cuts),
+def block.ends(~limits: Cfg.Limits, +names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +t: Ro.Talk, +p: Sa.Place, +n0: Sa.Now, +rs: Nc.Rows(), +own: M.Bs(), +kn: Known(~limits, x, b, s, q, own), +ic: Sp.Now.is_call(n0, rs), right: Vm.Right(Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs)))), mr: Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)), +h0: Ss.Here, +r0: Nc.Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0), +n: Nat, +e: Nt.Res, +bk: Nat, +ns: Nm.Names, +cuts: List<&2, Cu.Cut>, +cs2: List<&2, Cu.Cut>, +mid: Hs.Mid(cs2, cuts), +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +eb: {Nc.Base.call(n0, rs) == Ss.Call.block{f, w, vs, Nil{}} : Ss.Call},
   offer: Offer.from(names, x, gs, b, s, cs, q, w0, i, us, t, p, bk, ns, cuts), h: Kx.Ends(Kx.Gs{gs, b, bk, Ma.Cuts.waits(cs2, ns), Nil{}}, h0, x, Sn.Code.steps(x), 1n, n, Ss.Call.step(Ss.Fix.bs(x), Sa.Now.on(n0, Sa.Rows.role(b, rs))), e)) -> Out(names, Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), Few(x), n, e):
   match h:
     case Inl{w}:
@@ -307,14 +337,14 @@ def block.ends(~limits: Cfg.Limits, +names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(),
     case Inr{Inr{Inr{Inr{Tuple{+k0, Tuple{+s0, Tuple{+d, Tuple{+m, Tuple{+ph, Tuple{+st, Tuple{+tl, Tuple{+fu, Tuple{+o, Tuple{+xs, Tuple{+h2, Tuple{Inl{er}, Tuple{+nm, +hs}}}}}}}}}}}}}}}}}:
       goes(~limits, names, x, gs, b, s, cs, q, w0, i, us, t, p, n0, rs, own, kn, ic, right, mr, h0, r0, k0, s0, d, n, m, e, ph, Inl{tl}, (fu, (o, (xs, (h2, (er, (nm, hs)))))))
     case Inr{Inr{Inr{Inr{Tuple{+k0, Tuple{+s0, Tuple{+d, Tuple{+m, Tuple{+ph, Tuple{+st, Tuple{+tl, Tuple{+fu, Tuple{+o, Tuple{+xs, Tuple{+h2, Tuple{Inr{+of}, Tuple{+nm, +hs}}}}}}}}}}}}}}}}}:
-      wide(names, Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, Few(x), n, e, {==}, Inr{offer(n0)(rs)(ic)(mr)(h0)(r0)(cs2)(mid)(k0)(s0)(d)(n)(m)(e)(ph)(st)(tl)(fu)((xs, (h2, (of, hs))))})
+      wide(names, Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, Few(x), n, e, {==}, Inr{offer(n0)(rs)(ic)(mr)(right)(f)(w)(vs)(eb)(h0)(r0)(cs2)(mid)(k0)(s0)(d)(n)(m)(e)(ph)(st)(tl)(fu)((xs, (h2, (of, hs))))})
 
 # FACT
 def block(~limits: Cfg.Limits, +names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +t: Ro.Talk, +p: Sa.Place, +n0: Sa.Now, +rs: Nc.Rows(), +own: M.Bs(), +kn: Known(~limits, x, b, s, q, own), +ic: Sp.Now.is_call(n0, rs), right: Vm.Right(Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs)))), mr: Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)), +h0: Ss.Here, +r0: Nc.Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0), +n: Nat, +e: Nt.Res, +bk: Nat, +ns: Nm.Names, +cuts: List<&2, Cu.Cut>, offer: Offer.from(names, x, gs, b, s, cs, q, w0, i, us, t, p, bk, ns, cuts),
   +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +fs: M.Fs(), +ec: {Sa.Now.on(n0, Sa.Rows.role(b, rs)) == Ss.Call.block{f, w, vs, fs} : Ss.Call}, h: Mc.Block.does(x, gs, b, bk, ns, cuts, f, w, vs, fs, h0, n, e)) -> Out(names, Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), Few(x), n, e):
   (+c2, (+cs2, (+st, (+mid, z)))) = h
   +es = {Equal.trans(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), Sa.Now.on(n0, Sa.Rows.role(b, rs))), Ss.Call.step(Ss.Fix.bs(x), Ss.Call.block{f, w, vs, fs}), Fl.Step.next{Fl.State{c2, vs, fs}}, Equal.cong(Ss.Call, Fl.Step, z0 => Ss.Call.step(Ss.Fix.bs(x), z0), Sa.Now.on(n0, Sa.Rows.role(b, rs)), Ss.Call.block{f, w, vs, fs}, ec), st) : {Ss.Call.step(Ss.Fix.bs(x), Sa.Now.on(n0, Sa.Rows.role(b, rs))) == Fl.Step.next{Fl.State{c2, vs, fs}} : Fl.Step}}
-  block.ends(~limits, names, x, gs, b, s, cs, q, w0, i, us, t, p, n0, rs, own, kn, ic, right, mr, h0, r0, n, e, bk, ns, cuts, cs2, mid, offer,
+  block.ends(~limits, names, x, gs, b, s, cs, q, w0, i, us, t, p, n0, rs, own, kn, ic, right, mr, h0, r0, n, e, bk, ns, cuts, cs2, mid, f, w, vs, block.base(b, f, w, vs, fs, n0, rs, ic, ec), offer,
     (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), Sa.Now.on(n0, Sa.Rows.role(b, rs))), Fl.Step.next{Fl.State{c2, vs, fs}}, es) : Kx.Ends(Kx.Gs{gs, b, bk, Ma.Cuts.waits(cs2, ns), Nil{}}, h0, x, Sn.Code.steps(x), 1n, n, _, e); z))
 
 # The code before the block, and the next call at the same place
