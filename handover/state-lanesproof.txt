@@ -7,9 +7,9 @@ TASKS, in this order:
  Statement first for each, pushed, a few lines to me and to stop. If hoist or Bulk is wrong for some program, that is the most important report; do not change the code of the lanes yourself, tell stop.
  The lanes are not used by the product yet; no law of today changes.
 
-STATE OF THE TRACK lanesproof, 2026-12-31, after the merge of lanesheap f1dcdf5d (newer than the task list above)
+STATE OF THE TRACK lanesproof, 2026-12-31, after the merges of lanesheap f1dcdf5d and lanesmajor 6ffec66d (newer than the task list above)
 
-WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). The state after the merge of f1dcdf5d: running, its result is not in this file.
+WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 117,283 of 117,283. d02f2665: 117,424 of 117,424. After the merge of 6ffec66d, with Turn, Row and M4: running, its result is not in this file.
 
 1. Blocks.hoist, F1 (Build/proofs). CLOSED: no premise is left.
  hoist_spec.bend   the statement: Turns.follow (runs) and Blocks.stay (a block that is not touched). Premise: Prog.is_framed.
@@ -24,9 +24,19 @@ WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). The state af
  Link/proofs/slide_spec.bend      Slide.means: the steps on the halves of the cells are the rounds of the code on the words. PROVEN: slide_word, slide_cells, slide_means.
  Link/proofs/slide_code.bend      turn: one turn of the shader is min(8, c) rounds of Slide.code (Slide.turn, Slide.means and slide.step of lane_slide.bend). asks.heap: in a right heap no word stops the code. PROVEN.
  Link/proofs/slide_real.bend      a state that meets the premises.
- OPEN: the same for Scan (the steps of bulk_spec.bend against Fun.scan, Fun.follow, Fun.move, Fun.copy), and Scan.turn.
+ Compiler/Runtime/proofs/scan_steps.bend   the steps on the words (S.Pass), and the statement Scan.code. scan_code.bend: Rt.scan, Rt.follow, Rt.move and Rt.copy do these steps. PROVEN.
+ Compiler/Runtime/proofs/scan_heap.bend    in a right heap (In.Inv) no word stops a step, and the steps end (fines). PROVEN.
+ Link/proofs/scan_spec.bend       Scan.means: the steps of bulk_spec.bend on the halves are those on the words. PROVEN: scan_word, scan_look, scan_cases, scan_means; a real state: scan_real.
+ Link/proofs/turn_spec.bend       Turn: one turn of Gr.Scan.bulk is d steps, but for the words after the first 8 of a cell. The statement says that the code ends, that nothing else changes, that a turn does something, and that a scan that is over goes on
+                                  to the next instruction. PROVEN: turn_vars, turn_mem, turn_copy, turn_ctl, turn_rest, turn_words, turn_move, turn_find, turn_bulk; two real states: turn_real.
+ Link/proofs/turn_row.bend        Row: the same with all steps that are left. Each turn takes from what is left, and the last one leaves with the words of the end. PROVEN.
+ Link/proofs/turn_heap.bend       the premise of Row holds in a right heap, and Rt.scan ends with the same words. PROVEN.
+ Scan.turn of bulk_spec.bend is NOT proven and nothing needs it: Turn takes its place. So the steps B.Scan and Scan.means serve no proof but their own.
+ NOT DONE: what happens between two turns (Group.turn), and that a scan begins with 0 in At.follow and At.copy (C7, W1).
 3. Found by reading Clean: register 17 (word 34) stays too low when a request for pages of lane 0's lent work is dropped before its answer. Told to stop and to the supervisor. Not run.
-4. After Scan: M4 (the writer from the end on gives the same bytes), then B2 (the supervisor).
+4. M4, Build/proofs/back.bend: a program with two modules has the bytes of Sh.Dispatch.words and Words.bytes. PROVEN.
+5. Two versions of a block: Build/proofs/both_spec.bend, statements only (Both.swap, Both.follow). NOT PROVEN and not in the book. The proof waits for the commit of stop that the supervisor names.
+6. B2 (the change of the module): not begun. The state file of lanesslice has it too.
 
 FILES OF OTHER TRACKS THAT THIS ONE CHANGED, for the review at the end (no law changed):
  Compiler/Drive/proofs/prog_run, prog_land, prog_opt, prog_part, prog_whole; Compiler/Flat/proofs/whole_plain; Targets/Spirv/Build/group.bend (Atom.is_early, Atoms.are_early, Hoists.all, Hoists.of); src/main.bend (imports).
