@@ -29,6 +29,10 @@ def Reg.old() -> Nat:
 def Reg.gaps() -> Nat:
   14n
 
+# the end of the room for cells in the nursery
+def Reg.lim() -> Nat:
+  17n
+
 # the words before the nursery that hold the frames that the machine watches: how many, then the pointers
 def Watch.back() -> Nat:
   960n
@@ -37,21 +41,19 @@ def Watch.at(i: Nat) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.minus{}, Nt.Exp.reg{Reg.start()}, Nt.Exp.imm{Nt.Wd.num{Nat.sub(Watch.back(), i)}}}
 
 # the address a as a place in the memory of the lane
-def Place.if(is_start: Bool, is_lim: Bool, is_old: Bool, a: Nat, room: Nat) -> Nt.Exp:
+def Place.if(is_start: Bool, is_lim: Bool, is_old: Bool, a: Nat) -> Nt.Exp:
   match is_start is_lim is_old:
     case True{} _ _:
       Nt.Exp.reg{Reg.start()}
     case _ True{} _:
-      Rt.Plus(Nt.Exp.reg{Reg.start()}, Rt.N(room))
+      Nt.Exp.reg{Reg.lim()}
     case _ _ True{}:
       Nt.Exp.reg{Reg.old()}
     case _ _ _:
       Rt.A(a)
 
 def Place.of(+y: Rt.Layout, +a: Nat) -> Nt.Exp:
-  +s = Rt.Layout.start(y)
-  +l = Rt.Layout.lim(y)
-  Place.if(Nat.is_eq(a, s), Nat.is_eq(a, l), Nat.is_eq(a, Rt.Layout.old(y)), a, Nat.sub(l, s))
+  Place.if(Nat.is_eq(a, Rt.Layout.start(y)), Nat.is_eq(a, Rt.Layout.lim(y)), Nat.is_eq(a, Rt.Layout.old(y)), a)
 
 def Exp.at(e: Nt.Exp, +y: Rt.Layout) -> Nt.Exp:
   match e:
@@ -175,6 +177,13 @@ def Major.code(+y: Rt.Layout) -> Nt.Ins:
             Nt.Ins.set{Nt.Reg.full(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, Rt.Plus(Rt.Plus(top, Rt.Op1(Nt.Op.half{}, u)), slack), Rt.Reg(Nt.Reg.full())},
               Rt.Go(Rt.Rt.room(), [Rt.L(4n), Rt.L(2n)])}}}}}}}}}})}}}
 
+# Rt.room, for the nursery of this lane
+def Room.code(+y: Rt.Layout) -> Nt.Ins:
+  Rt.Lt(Rt.Span(Nt.Exp.reg{Reg.start()}, Nt.Exp.reg{Reg.lim()}), Rt.L(1n),
+    Nt.Ins.call{Rt.Rt.ensure(), [Rt.Plus(Rt.Plus(Rt.Reg(Nt.Reg.top()), Rt.L(1n)), Rt.N(Rt.Layout.spare(y)))], Rt.If1(Nt.Test.none{}, Rt.L(2n), Rt.Ret(Nt.Wd.none{}),
+      Nt.Ins.set{Nt.Reg.hp(), Rt.Reg(Nt.Reg.top()), Nt.Ins.set{Nt.Reg.lim(), Rt.Plus(Rt.Reg(Nt.Reg.top()), Rt.L(1n)), Nt.Ins.ret{Rt.L(0n)}}})},
+    Nt.Ins.ret{Rt.L(0n)})
+
 # the function that goes on, from a checkpoint, in a function of n words
 def Back.fn(n: Nat) -> Nat:
   Nat.add(4100n, n)
@@ -194,6 +203,8 @@ def Code.of(u: Nat, c: Nt.Ins, +y: Rt.Layout) -> Nt.Ins:
       Slide.code()
     case 15n:
       Gather.code(y)
+    case 16n:
+      Room.code(y)
     case 17n:
       Major.code(y)
     case _:

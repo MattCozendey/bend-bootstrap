@@ -60,6 +60,12 @@ WHAT FAILED, AND TRICKS
    compile_group.bend in its place judges the lane module with the gate unchanged.
 
 NEWS, newest first (this part rules over the text above)
+2026-12-31, after the join commit 328554e (book 96,651 of 96,651, holds merge/main-line 7e62974):
+ The plan for the 4 gate failures was sent to the supervisor; part A (offers to any free lane, for chain) waits for a yes. Do not start part R before A to C are done.
+ IN WORK, part B: the end of the nursery is a register, so helpers have a small one (Helper.nursery). 8 lanes, dispatches with 2 MiB / 256 KiB / 64 KiB:
+ keep11 3037 / 3037 / 5097, work8 513 / 568 / 729, bitonic12 2532 / 2565 / 2652. All results right. 256 KiB is set. The pieces still have 64 pages. This text is not judged by the whole book.
+ OPEN TOO: compile steps of count with both modules 1264.2 M, main 1120.3 M (limit 2%); bitonic is under main.
+
 2026-12-31, tasks 2 to 5 (llvmpipe only, no GPU):
  WHAT IS BUILT: pieces on demand behind the top of lane 0, epoch in two banks, stop, checkpoint, way back; both modules in one file with status 7. The text is at the head of Machine/group.bend.
  A power of two of lanes takes part, since the bank of the epoch is the parity of the dispatches, and lane 0 counts it for classes 2^k .. 2^(k+1)-1 that are away.

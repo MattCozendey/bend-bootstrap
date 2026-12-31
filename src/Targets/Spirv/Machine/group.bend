@@ -276,9 +276,12 @@ def Lanes() -> U32:
 def Spare.pages() -> U32:
   128
 
-# the words of the nursery of each lane, and how much its old space may grow before it moves
+# the words of the nursery of the first lane and of each other one, and how much an old space may grow before it moves
 def Nursery() -> U32:
   262144
+
+def Helper.nursery() -> U32:
+  32768
 
 def Slack() -> U32:
   65536
@@ -400,6 +403,9 @@ def Reg.old() -> U32:
 def Reg.gaps() -> U32:
   44
 
+def Reg.lim() -> U32:
+  50
+
 # registers with the pages of the memory: that the program uses, and that it has
 def Pages.used() -> U32:
   32
@@ -413,6 +419,10 @@ def Start.bytes() -> U32:
 
 def Old.bytes() -> U32:
   U32.add(Start.bytes(), U32.shln(Nursery(), 3n))
+
+# where the old space of another lane starts in its piece
+def Helper.old() -> U32:
+  U32.add(Start.bytes(), U32.shln(Helper.nursery(), 3n))
 
 def Lim.bytes() -> U32:
   U32.sub(Old.bytes(), 512)
@@ -661,7 +671,7 @@ def Collected() -> Sh.Code:
   Seq(When(Ma.Ne(V(Mode()), K(Mode.stop())), Sh.Code.if{V(Me()), Hold(K(At.count()), Ma.Add(M(K(At.count())), K(1)), Ma.End()), Bump(Host.own(), K(1), Ma.End()), Ma.End()}),
     Sh.Code.if{Ma.Eq(V(Phase()), K(4)), Seq(Freeze(Reg(24)), Hold(K(18), Ma.Y(), Hold(K(19), Ma.YH(), Hold(K(17), K(2), Ma.Let(Taken(), K(1), Ma.Let(Ma.Run(), K(0), Ma.End())))))),
       Seq(When(Ma.Eq(V(Mode()), K(Mode.stop())), Mode.put(Mode.none(), Ma.End())),
-        Seq(When(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Ma.Add(Reg(Reg.start()), K(U32.sub(Lim.bytes(), Start.bytes())))))),
+        Seq(When(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Reg(Reg.lim())))),
           Sh.Code.if{Bare(), Pieces.make(), When(Ma.Ne(Free(), K(0)), Seq(Freeze(Reg(24)), Ma.Let(Ripe(), V(Ent()), Ma.End()))), Ma.End()}), Top())), Ma.End()})
 
 # whether the hook has put something else in place of the instruction
@@ -708,12 +718,12 @@ def Arrays(+c: Sh.Code) -> Sh.Code:
 
 # a helper gets no more pages than it has. The first lane goes back to its checkpoint in place of an end without memory
 def Asked(+c: Sh.Code) -> Sh.Code:
-  Sh.Code.if{V(Me()), Sh.Code.if{Ma.Eq(V(Ma.PD()), K(4)), Hold(K(At.full()), K(1), Ma.Put(0, K(4), K(0), Ma.Put(0, K(5), K(0), Ma.End()))), GiveUp(), Ma.End()},
+  Sh.Code.if{V(Me()), Sh.Code.if{Ma.Eq(V(Ma.PD()), K(4)), Ma.Put(0, K(4), K(0), Ma.Put(0, K(5), K(0), Ma.End())), GiveUp(), Ma.End()},
     Sh.Code.if{Ma.And(Ma.Eq(V(Ma.PD()), K(5)), Ma.Join(Ma.Eq(V(Mode()), K(Mode.many())), Ma.Eq(V(Mode()), K(Mode.stop())))), Back.go(), c, Ma.End()}, Ma.End()}
 
 # the work of a helper that ends in another way than with its value has no result
 def Return(+c: Sh.Code) -> Sh.Code:
-  Sh.Code.if{Safe(), Alone(c), c, Ma.End()}
+  Sh.Code.if{Ma.And(Safe(), Ma.Ne(V(Me()), K(0))), Hold(K(At.full()), K(1), GiveUp()), c, Ma.End()}
 
 # one of these three operations, which goes on with the frame l, h: at once when it has nothing to do with forks, as is
 # most often so, else Jumps does it. also: when else this operation has to do with them
@@ -788,8 +798,8 @@ def Made() -> Sh.Exp:
 
 # the memory of a helper that starts: all that it showed in this epoch stays
 def Fresh() -> Sh.Code:
-  Seq(When(Ma.Eq(Made(), K(0)), Hold(K(At.made()), Ma.Add(M(K(At.epoch())), K(1)), Ma.Put(0, K(Reg.start()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(0, K(Reg.old()), Ma.Add(V(Lo()), K(Old.bytes())), Ma.End())))),
-    Ma.Let(U0(), Reg(Reg.start()), Ma.Let(T2(), Reg(Reg.old()), Word.put(16, V(U0()), Word.put(18, Ma.Add(V(U0()), K(U32.shln(U32.sub(Nursery(), 64), 3n))),
+  Seq(When(Ma.Eq(Made(), K(0)), Hold(K(At.made()), Ma.Add(M(K(At.epoch())), K(1)), Ma.Put(0, K(Reg.start()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(0, K(Reg.old()), Ma.Add(V(Lo()), K(Helper.old())), Ma.Put(0, K(Reg.lim()), Ma.Add(V(Lo()), K(U32.sub(Helper.old(), 512))), Ma.End()))))),
+    Ma.Let(U0(), Reg(Reg.start()), Ma.Let(T2(), Reg(Reg.old()), Word.put(16, V(U0()), Word.put(18, Reg(Reg.lim()),
       Word.put(20, V(T2()), Word.put(24, V(T2()), Ma.Let(T2(), Ma.Add(V(T2()), K(U32.shln(Slack(), 3n))), Word.put(22, V(T2()), Word.put(26, V(T2()),
         Word.put(28, Ma.Add(V(Lo()), K(U32.shln(Helper.pages(), 16n))), Ma.End())))))))))))
 
@@ -844,7 +854,7 @@ def Tell(+i: U32) -> Sh.Code:
 
 # what this lane says to its parent, as in Heard
 def Report() -> Sh.Code:
-  Ma.Let(U0(), Ma.Or0(Made(), Ma.Shr(Ma.Add(Ma.Sub(Reg(Reg.old()), Ma.Add(V(Lo()), K(Old.bytes()))), K(65535)), 16)),
+  Ma.Let(U0(), Ma.Or0(Made(), Ma.Shr(Ma.Add(Ma.Sub(Reg(Reg.old()), Ma.Add(V(Lo()), K(Helper.old()))), K(65535)), 16)),
     Ma.Let(T2(), Ma.Join(Ma.Ne(Ma.Add(M(K(At.full())), Used.full()), K(0)), Ma.Ge(V(U0()), K(Full.pages()))),
       Ma.Let(T2(), Ma.Join(M(K(17)), Ma.Join(Ma.Shl(V(T2()), 2), Ma.Join(Ma.Shl(Ma.Add(V(U0()), Used.pages()), 3), Ma.Shl(M(K(At.epoch())), 16)))),
         Ma.Let(T(), Ma.Add(V(Rel()), Ma.Add(K(8), Ma.Shl(Pr.Peer.write(V(Pr.Peer.parent_bit())), 2))),
