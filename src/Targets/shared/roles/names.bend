@@ -3,6 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Code/impl.bend as Cd
 import ../../../Compiler/Flow/impl.bend as Fl
 import ../../../Compiler/Flow/spec.bend as Fs
 import ../label.bend as Lb
@@ -146,11 +147,12 @@ def Code.labels(c: Fl.Code, s: Keys()) -> Keys():
       s
 
 # those that a program can have besides the ones of its blocks: from an input, from numbers,
-# from arrays and from pairs
+# from arrays and from pairs. The last two are the quantities that Code.unpair binds
 def Labels.known() -> List<&2, Name()>:
   [Nt.Name.bool(False{}), Nt.Name.bool(True{}), Pg.Program.name.nil(), Pg.Program.name.con(), Pg.Program.name.unit(),
     Nt.Name.zero(), Nt.Name.succ(), Nt.Name.u32(), Pg.Program.name.wnil(), Pg.Program.name.wcon(),
-    Fl.Name.leaf(), Fl.Name.node(), Nt.Name.tuple(), Nt.Name.lt(), Nt.Name.eq(), Nt.Name.gt()]
+    Fl.Name.leaf(), Fl.Name.node(), Nt.Name.tuple(), Nt.Name.lt(), Nt.Name.eq(), Nt.Name.gt(),
+    Cd.Name.quan(False{}), Cd.Name.quan(True{})]
 
 # Frames
 # ------
@@ -213,10 +215,26 @@ def Prog.names(p: Fs.Prog) -> Names:
 def Labels.are_few(ls: Lb.Labels) -> Bool:
   Nat.is_lt(List.length(&2, Name(), Lb.Labels.others(ls)), U32.to_nat(8388608))
 
+# whether a name can say the number of f: it has 32 bits there (Number.name)
+def Fn.is_small(f: Nt.Fn) -> Bool:
+  match f:
+    case Nt.Fn.rt{u}:
+      Nat.is_le(u, U32.to_nat(4294967295))
+    case Nt.Fn.def{_, _, u}:
+      Nat.is_le(u, U32.to_nat(4294967295))
+
+def Fns.are_small(fs: List<&2, Nt.Fn>) -> Bool:
+  match fs:
+    case Nil{}:
+      True{}
+    case Con{f, rest}:
+      Fn.is_small(f) && Fns.are_small(rest)
+
+# whether no two labels, and no two frames, have one number
 def Names.are_few(ns: Names) -> Bool:
   match ns:
-    case Names{ls, gs, _, _}:
-      Labels.are_few(ls) && Labels.are_few(gs)
+    case Names{ls, gs, _, fs}:
+      Labels.are_few(ls) && (Labels.are_few(gs) && Fns.are_small(fs))
 
 def Number.of(+k: Name(), ls: Lb.Labels) -> U32:
   Lb.Label.number(Nm.Name.hash(k), k, ls)

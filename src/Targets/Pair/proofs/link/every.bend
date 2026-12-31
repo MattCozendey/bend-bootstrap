@@ -38,12 +38,13 @@ def All(n: Nat, -P: U32 -> Data, +bs: Bits()) -> Data:
     case 1n+(+m):
       K.P2(All(m, P, Con{False{}, bs}), All(m, P, Con{True{}, bs}))
 
-# A type of its own, so that two of them are compared by their properties. Without it a checker looks at all 2^32 proofs
-type Table<-P: U32 -> Data> is Data:
-  Table{all: All(Nu.n32(), P, Nil{})}
+# A type of its own, so that two of them are compared by their properties. Without it a checker looks at all 2^32
+# proofs. n is 32, but a variable where a table is made and opened, since the same P can be written in two ways there
+type Table<-n: Nat, -P: U32 -> Data> is Data:
+  Table{all: All(n, P, Nil{})}
 
 def Every(-P: U32 -> Data) -> Data:
-  Table<P>
+  Table<Nu.n32(), P>
 
 def all.out(n: Nat, -P: U32 -> Data, xs: Bits(), +bs: Bits(), h: All(n, P, bs)) -> P(U32{of(Nu.n32(), onto(n, xs, bs))}):
   match n xs h:
@@ -56,11 +57,52 @@ def all.out(n: Nat, -P: U32 -> Data, xs: Bits(), +bs: Bits(), h: All(n, P, bs)) 
     case 1n+(+m) Con{True{}, rest} Tuple{_, y}:
       all.out(m, P, rest, Con{True{}, bs}, y)
 
-# the property of one number
+# The bits of a word, the highest one first and then r; and the lowest one first and then bs
+def high(n: Nat, w: Word(n), r: Bits()) -> Bits():
+  match n w:
+    case 0n _:
+      r
+    case 1n+m WCon{b, rest}:
+      high(m, rest, Con{b, r})
+
+def low(n: Nat, w: Word(n), bs: Bits()) -> Bits():
+  match n w:
+    case 0n _:
+      bs
+    case 1n+m WCon{b, rest}:
+      Con{b, low(m, rest, bs)}
+
+def onto.high(n: Nat, w: Word(n), +k: Nat, +r: Bits(), +bs: Bits()) -> {onto(Nat.add(n, k), high(n, w, r), bs) == onto(k, r, low(n, w, bs)) : Bits()}:
+  match n w:
+    case 0n _:
+      {==}
+    case 1n+(+m) WCon{+b, +rest}:
+      %K.add.succ(m, k) : {onto(_, high(m, rest, Con{b, r}), bs) == onto(k, r, Con{b, low(m, rest, bs)}) : Bits()}
+      onto.high(m, rest, 1n+k, Con{b, r}, bs)
+
+def of.low(n: Nat, w: Word(n)) -> {of(n, low(n, w, Nil{})) == w : Word(n)}:
+  match n w:
+    case 0n WNil{}:
+      {==}
+    case 1n+(+m) WCon{+b, +rest}:
+      Equal.cong(Word(m), Word(1n+m), x => WCon{b, x}, of(m, low(m, rest, Nil{})), rest, of.low(m, rest))
+
+def of.high(+n: Nat, +w: Word(n)) -> {of(n, onto(n, high(n, w, Nil{}), Nil{})) == w : Word(n)}:
+  %of.low(n, w) : {of(n, onto(n, high(n, w, Nil{}), Nil{})) == _ : Word(n)}
+  Equal.cong(Bits(), Word(n), x => of(n, x), onto(n, high(n, w, Nil{}), Nil{}), low(n, w, Nil{}),
+    (%K.add.zero(n) : {onto(_, high(n, w, Nil{}), Nil{}) == low(n, w, Nil{}) : Bits()}; onto.high(n, w, 0n, Nil{}, Nil{})))
+
+def table.out(+n: Nat, -P: U32 -> Data, t: Table<n, P>, +xs: Bits()) -> P(U32{of(Nu.n32(), onto(n, xs, Nil{}))}):
+  match t:
+    case Table{h}:
+      all.out(n, P, xs, Nil{}, h)
+
+# the property of one number. The bits are taken one by one: a checker writes out a pattern of 32 bits again in each of its types
 def out(-P: U32 -> Data, h: Every(P), k: U32) -> P(k):
-  match h k:
-    case Table{+h} U32{WCon{+h0, WCon{+h1, WCon{+h2, WCon{+h3, WCon{+h4, WCon{+h5, WCon{+h6, WCon{+h7, WCon{+h8, WCon{+h9, WCon{+h10, WCon{+h11, WCon{+h12, WCon{+h13, WCon{+h14, WCon{+h15, WCon{+h16, WCon{+h17, WCon{+h18, WCon{+h19, WCon{+h20, WCon{+h21, WCon{+h22, WCon{+h23, WCon{+h24, WCon{+h25, WCon{+h26, WCon{+h27, WCon{+h28, WCon{+h29, WCon{+h30, WCon{+h31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      all.out(Nu.n32(), P, [h31, h30, h29, h28, h27, h26, h25, h24, h23, h22, h21, h20, h19, h18, h17, h16, h15, h14, h13, h12, h11, h10, h9, h8, h7, h6, h5, h4, h3, h2, h1, h0], Nil{}, h)
+  match k:
+    case U32{+w}:
+      %of.high(Nu.n32(), w) : P(U32{_})
+      table.out(Nu.n32(), P, h, high(Nu.n32(), w, Nil{}))
 
 # c: all that the proof f needs, and h: what it knows of it
 def all.in(~C: Data, ~H: C -> Data, ~P: C -> U32 -> Data, ~f: @+c: C -> @+h: H(c) -> @+k: U32 -> P(c)(k), n: Nat, +c: C, +h: H(c), +bs: Bits()) -> All(n, P(c), bs):
@@ -70,8 +112,11 @@ def all.in(~C: Data, ~H: C -> Data, ~P: C -> U32 -> Data, ~f: @+c: C -> @+h: H(c
     case 1n+(+m):
       Tuple{all.in(~C, ~H, ~P, ~f, m, c, h, Con{False{}, bs}), all.in(~C, ~H, ~P, ~f, m, c, h, Con{True{}, bs})}
 
+def table.in(~C: Data, ~H: C -> Data, ~P: C -> U32 -> Data, ~f: @+c: C -> @+h: H(c) -> @+k: U32 -> P(c)(k), +n: Nat, +c: C, +h: H(c)) -> Table<n, P(c)>:
+  Table{all.in(~C, ~H, ~P, ~f, n, c, h, Nil{})}
+
 def in(~C: Data, ~H: C -> Data, ~P: C -> U32 -> Data, ~f: @+c: C -> @+h: H(c) -> @+k: U32 -> P(c)(k), +c: C, +h: H(c)) -> Every(P(c)):
-  Table{all.in(~C, ~H, ~P, ~f, Nu.n32(), c, h, Nil{})}
+  table.in(~C, ~H, ~P, ~f, Nu.n32(), c, h)
 
 # A use with real arguments
 def real.at(+c: U32, +h: Unit, +k: U32) -> {U32.is_eq(c, k) == U32.is_eq(c, k) : Bool}:

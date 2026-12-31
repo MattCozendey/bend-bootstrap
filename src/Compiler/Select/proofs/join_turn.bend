@@ -44,41 +44,41 @@ def hold(+g: Fl.Val, +a: Fl.Atom) -> E.Hold(Fl.Atom.val(g, a), g, a):
 def same(~limits: Cfg.Limits, c: Fl.Code, +p: Fs.Prog, +ok: En.Ok(p), +e: Fl.Val, +F: Y.Frs()) -> Rn.Seg(~limits, p, Ba.At(c, e, F), Ba.At(c, e, F)):
   match c:
     case Fl.Code.op{+o, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.op{o, c}, e, F}, Fl.State{Fl.Code.op{o, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.op{o, c}, e, F}, Fl.State{Fl.Code.op{o, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.push{+f, +l, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.push{f, l, c}, e, F}, Fl.State{Fl.Code.push{f, l, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.push{f, l, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.push{f, l, c}, e, F}, Fl.State{Fl.Code.push{f, l, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.push{f, l, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.open{+a, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.open{a, c}, e, F}, Fl.State{Fl.Code.open{a, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.open{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.open{a, c}, e, F}, Fl.State{Fl.Code.open{a, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.open{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.split{+q, +a, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.split{q, a, c}, e, F}, Fl.State{Fl.Code.split{q, a, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.split{q, a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.split{q, a, c}, e, F}, Fl.State{Fl.Code.split{q, a, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.split{q, a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.unpair{+a, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.unpair{a, c}, e, F}, Fl.State{Fl.Code.unpair{a, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.unpair{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.unpair{a, c}, e, F}, Fl.State{Fl.Code.unpair{a, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.unpair{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.pair{+q, +a, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.pair{q, a, c}, e, F}, Fl.State{Fl.Code.pair{q, a, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.pair{q, a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.pair{q, a, c}, e, F}, Fl.State{Fl.Code.pair{q, a, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.pair{q, a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.data{+a, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.data{a, c}, e, F}, Fl.State{Fl.Code.data{a, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.data{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.data{a, c}, e, F}, Fl.State{Fl.Code.data{a, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.data{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.rfl{+a, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.rfl{a, c}, e, F}, Fl.State{Fl.Code.rfl{a, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.rfl{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.rfl{a, c}, e, F}, Fl.State{Fl.Code.rfl{a, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.rfl{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.mat{+a, +k, +c, +d}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.mat{a, k, c, d}, e, F}, Fl.State{Fl.Code.mat{a, k, c, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.mat{a, k, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.mat{a, k, c, d}, e, F}, Fl.State{Fl.Code.mat{a, k, c, d}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.mat{a, k, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.norm{+a, +c}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.norm{a, c}, e, F}, Fl.State{Fl.Code.norm{a, c}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.norm{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.norm{a, c}, e, F}, Fl.State{Fl.Code.norm{a, c}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.norm{a, c}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.arm{+a, +k, +r, +c, +o, +d}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.arm{a, k, r, c, o, d}, e, F}, Fl.State{Fl.Code.arm{a, k, r, c, o, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.arm{a, k, r, c, o, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.arm{a, k, r, c, o, d}, e, F}, Fl.State{Fl.Code.arm{a, k, r, c, o, d}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.arm{a, k, r, c, o, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.more{+a, +c, +d}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.more{a, c, d}, e, F}, Fl.State{Fl.Code.more{a, c, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.more{a, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.more{a, c, d}, e, F}, Fl.State{Fl.Code.more{a, c, d}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.more{a, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.num{+t, +a, +c, +d}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.num{t, a, c, d}, e, F}, Fl.State{Fl.Code.num{t, a, c, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.num{t, a, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.num{t, a, c, d}, e, F}, Fl.State{Fl.Code.num{t, a, c, d}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.num{t, a, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.test{+r, +a, +b, +c, +d}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.test{r, a, b, c, d}, e, F}, Fl.State{Fl.Code.test{r, a, b, c, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.test{r, a, b, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.test{r, a, b, c, d}, e, F}, Fl.State{Fl.Code.test{r, a, b, c, d}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.test{r, a, b, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.len{+a, +c, +d}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.len{a, c, d}, e, F}, Fl.State{Fl.Code.len{a, c, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.len{a, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.len{a, c, d}, e, F}, Fl.State{Fl.Code.len{a, c, d}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.len{a, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.at{+a, +b, +b2, +c, +d}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.at{a, b, b2, c, d}, e, F}, Fl.State{Fl.Code.at{a, b, b2, c, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.at{a, b, b2, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.at{a, b, b2, c, d}, e, F}, Fl.State{Fl.Code.at{a, b, b2, c, d}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.at{a, b, b2, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F}, Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F}, Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.stuck{}:
-      Rn.last.do(~limits, p, Fl.State{Fl.Code.stuck{}, e, F}, Fl.State{Fl.Code.stuck{}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.stuck{}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(~limits, p, Fl.State{Fl.Code.stuck{}, e, F}, Fl.State{Fl.Code.stuck{}, e, F}, {==}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.stuck{}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.ret{+a}:
       La.ret(~limits, p, ok, e, e, F, a, a, hold(e, a))
     case Fl.Code.eval{+a}:
@@ -97,7 +97,7 @@ def same.step(~limits: Cfg.Limits, s: Fl.Step, +p: Fs.Prog, +ok: En.Ok(p)) -> Rn
     case Fl.Step.next{Fl.State{+c, +e, +F}}:
       same(~limits, c, p, ok, e, F)
     case Fl.Step.done{+v}:
-      Inr{(0n, (0n, (Inl{{==}}, {==})))}
+      Inr{(0n, (0n, (Inl{{==}}, ({==}, (Unit{}, {==})))))}
     case Fl.Step.stuck{}:
       Rn.seg.stuck(~limits, p)
     case Fl.Step.wrong{}:
@@ -254,7 +254,7 @@ def step(~limits: Cfg.Limits, +p: Fs.Prog, +m: Nat, +s: Fl.Step, +t: Fl.Step, k:
   match k:
     case Inl{w}:
       Inl{w}
-    case Inr{Tuple{+i, Tuple{+j, Tuple{r, +l}}}}:
+    case Inr{Tuple{+i, Tuple{+j, Tuple{r, Tuple{+l, _}}}}}:
       rest(~limits, p, m, s, t, i, j, l, go(Fl.State.run(1n+i, Js.Raw(p), s), Fl.State.run(1n+j, Js.Mid(~limits, p), t), r))
 
 def goes(~limits: Cfg.Limits, n: Nat, +p: Fs.Prog, +ok: En.Ok(p), +s: Fl.Step, +t: Fl.Step, r: Rn.R(~limits, p, s, t)) -> Goal(~limits, p, n, s, t):

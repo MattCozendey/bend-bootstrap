@@ -2,7 +2,8 @@
 # ========================================================================
 #
 # The name of a function has the number of its block as a U32 (../names.bend, Fn.name). So two frames of one def, 2^32
-# blocks apart, have one name, and one number: no list of names can tell them apart. Small says that no number is so large.
+# blocks apart, have one name, and one number: no list of names can tell them apart. Small says that no number is so large,
+# and the build of a role tests it (Nm.Names.are_few).
 
 import Base
 import ../../../../Shared/shared.bend as Sd
@@ -20,24 +21,16 @@ import ../../proofs/label_laws.bend as Ll
 import ../../proofs/label_names.bend as O
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/double.bend as Db
+import ../../../../Shared/proofs/u32.bend as U
 import ../names.bend as Nm
 import ../cut.bend as Cu
 import ../../../../Session/Server/proofs/wire.bend as R
 import ./names_fine.bend as Nf
+import ./names_spec.bend as Ns
 import ./call_spec.bend as C
 
 def Fns() -> Data:
   List<&2, Nt.Fn>
-
-# the numbers of the frames fs, as the law of a pair reads them
-def Funcs.of(fs: Fns(), +ns: Nm.Names) -> List<&2, B.Func>:
-  match fs:
-    case Nil{}: Nil{}
-    case Con{+f, rest}: Con{B.Func{Nm.Names.frame(ns, f), f}, Funcs.of(rest, ns)}
-
-def Names.funcs(ns: Nm.Names) -> List<&2, B.Func>:
-  match ns:
-    case Nm.Names{+ls, +gs, +ks, +fs}: Funcs.of(fs, Nm.Names{ls, gs, ks, fs})
 
 # A name says its function
 # ------------------------
@@ -266,13 +259,13 @@ def find.if(b: Bool, +g: Nt.Fn, +f: Nt.Fn, +x: U32, +y: U32, -r: Maybe<&2, Nt.Fn
     case False{} Inl{+x1}: K.ft({r == Some{f} : Maybe<&2, Nt.Fn>}, Equal.trans(Bool, True{}, U32.is_eq(y, y), False{}, Equal.sym(Bool, U32.is_eq(y, y), True{}, Nf.eq.refl(y)), (%x1 : {U32.is_eq(_, y) == False{} : Bool}; e)))
     case False{} Inr{x1}: x1
 
-def find(js: Fns(), +t: T(), +ls: Lb.Labels, +ks: List<&2, Nm.Name()>, +fs: Fns(), +f: Nt.Fn, +few: Few(t), +pf: In(t, Nm.Fn.name(f)), +ff: Fn.fits(f), i: All.in(js, t), s: Small(js), h: Has(js, f)) -> {B.Funcs.find(Funcs.of(js, Named(t, ls, ks, fs)), Frame(t, f)) == Some{f} : Maybe<&2, Nt.Fn>}:
+def find(js: Fns(), +t: T(), +ls: Lb.Labels, +ks: List<&2, Nm.Name()>, +fs: Fns(), +f: Nt.Fn, +few: Few(t), +pf: In(t, Nm.Fn.name(f)), +ff: Fn.fits(f), i: All.in(js, t), s: Small(js), h: Has(js, f)) -> {B.Funcs.find(Ns.Funcs.of(js, Named(t, ls, ks, fs)), Frame(t, f)) == Some{f} : Maybe<&2, Nt.Fn>}:
   match js i s h:
     case Nil{} _ _ e: Empty.absurd({None{} == Some{f} : Maybe<&2, Nt.Fn>}, e)
     case Con{+g, +rest} Tuple{+pg, _} Tuple{+fg, _} Inl{+e}:
-      find.if(U32.is_eq(Frame(t, g), Frame(t, f)), g, f, Frame(t, g), Frame(t, f), B.Funcs.find(Funcs.of(rest, Named(t, ls, ks, fs)), Frame(t, f)), {==}, x => frame.same(t, g, f, few, pg, pf, fg, ff, x), Inl{Equal.cong(Nt.Fn, U32, z => Frame(t, z), g, f, e)})
+      find.if(U32.is_eq(Frame(t, g), Frame(t, f)), g, f, Frame(t, g), Frame(t, f), B.Funcs.find(Ns.Funcs.of(rest, Named(t, ls, ks, fs)), Frame(t, f)), {==}, x => frame.same(t, g, f, few, pg, pf, fg, ff, x), Inl{Equal.cong(Nt.Fn, U32, z => Frame(t, z), g, f, e)})
     case Con{+g, +rest} Tuple{+pg, i1} Tuple{+fg, s1} Inr{x1}:
-      find.if(U32.is_eq(Frame(t, g), Frame(t, f)), g, f, Frame(t, g), Frame(t, f), B.Funcs.find(Funcs.of(rest, Named(t, ls, ks, fs)), Frame(t, f)), {==}, x => frame.same(t, g, f, few, pg, pf, fg, ff, x), Inr{find(rest, t, ls, ks, fs, f, few, pf, ff, i1, s1, x1)})
+      find.if(U32.is_eq(Frame(t, g), Frame(t, f)), g, f, Frame(t, g), Frame(t, f), B.Funcs.find(Ns.Funcs.of(rest, Named(t, ls, ks, fs)), Frame(t, f)), {==}, x => frame.same(t, g, f, few, pg, pf, fg, ff, x), Inr{find(rest, t, ls, ks, fs, f, few, pf, ff, i1, s1, x1)})
 
 # The cuts are cuts of frames
 # ---------------------------
@@ -282,11 +275,11 @@ def Cuts.in(cs: List<&2, Cu.Cut>, +fs: Fns()) -> Data:
     case Nil{}: Unit
     case Con{Cu.Cut{f, _, _, _}, rest}: Gc.And(Has(fs, f), Cuts.in(rest, fs))
 
-def find.at(+t: T(), +ls: Lb.Labels, +ks: List<&2, Nm.Name()>, +fs: Fns(), +f: Nt.Fn, +few: Few(t), +i: All.in(fs, t), +s: Small(fs), +h: Has(fs, f), p: Gc.And(In(t, Nm.Fn.name(f)), Fn.fits(f))) -> {B.Funcs.find(Funcs.of(fs, Named(t, ls, ks, fs)), Frame(t, f)) == Some{f} : Maybe<&2, Nt.Fn>}:
+def find.at(+t: T(), +ls: Lb.Labels, +ks: List<&2, Nm.Name()>, +fs: Fns(), +f: Nt.Fn, +few: Few(t), +i: All.in(fs, t), +s: Small(fs), +h: Has(fs, f), p: Gc.And(In(t, Nm.Fn.name(f)), Fn.fits(f))) -> {B.Funcs.find(Ns.Funcs.of(fs, Named(t, ls, ks, fs)), Frame(t, f)) == Some{f} : Maybe<&2, Nt.Fn>}:
   (+a, +b) = p
   find(fs, t, ls, ks, fs, f, few, a, b, i, s, h)
 
-def named.of(cs: List<&2, Cu.Cut>, +t: T(), +ls: Lb.Labels, +ks: List<&2, Nm.Name()>, +fs: Fns(), +few: Few(t), +i: All.in(fs, t), +s: Small(fs), h: Cuts.in(cs, fs)) -> C.Cuts.named(cs, Named(t, ls, ks, fs), Funcs.of(fs, Named(t, ls, ks, fs))):
+def named.of(cs: List<&2, Cu.Cut>, +t: T(), +ls: Lb.Labels, +ks: List<&2, Nm.Name()>, +fs: Fns(), +few: Few(t), +i: All.in(fs, t), +s: Small(fs), h: Cuts.in(cs, fs)) -> C.Cuts.named(cs, Named(t, ls, ks, fs), Ns.Funcs.of(fs, Named(t, ls, ks, fs))):
   match cs h:
     case Nil{} _: Unit{}
     case Con{Cu.Cut{+f, _, _, _}, +rest} Tuple{+a, b}: (find.at(t, ls, ks, fs, f, few, i, s, a, has.at(fs, t, f, i, s, a)), named.of(rest, t, ls, ks, fs, few, i, s, b))
@@ -442,17 +435,17 @@ def Names.small(ns: Nm.Names) -> Data:
   match ns:
     case Nm.Names{_, _, _, fs}: Small(fs)
 
-def seen.named(n: Nm.Seen, +cs: List<&2, Cu.Cut>, few: Names.few(Nm.Names.of(n)), small: Names.small(Nm.Names.of(n)), i: Seen.in(n), h: Cuts.seen(cs, n)) -> C.Cuts.named(cs, Nm.Names.of(n), Names.funcs(Nm.Names.of(n))):
+def seen.named(n: Nm.Seen, +cs: List<&2, Cu.Cut>, few: Names.few(Nm.Names.of(n)), small: Names.small(Nm.Names.of(n)), i: Seen.in(n), h: Cuts.seen(cs, n)) -> C.Cuts.named(cs, Nm.Names.of(n), Ns.Names.funcs(Nm.Names.of(n))):
   match n few small i h:
     case Nm.Seen{+ls, +gs, +fs} +few1 +small1 +i1 h1: named.of(cs, gs, Lb.Labels.more(Unit, ls, Lb.Labels.none()), Nm.Keys.names(ls, Nil{}), fs, few1, i1, small1, seen.cuts(cs, ls, gs, fs, h1))
 
 def blocks.named(+bs: List<&2, Fl.Block>, +n: Nm.Seen, +cs: List<&2, Cu.Cut>, +few: Names.few(Nm.Names.of(Nm.Seen.blocks(bs, n))), +small: Names.small(Nm.Names.of(Nm.Seen.blocks(bs, n))), +i: Seen.in(n), h: All.of(cs, bs)) ->
-  C.Cuts.named(cs, Nm.Names.of(Nm.Seen.blocks(bs, n)), Names.funcs(Nm.Names.of(Nm.Seen.blocks(bs, n)))):
+  C.Cuts.named(cs, Nm.Names.of(Nm.Seen.blocks(bs, n)), Ns.Names.funcs(Nm.Names.of(Nm.Seen.blocks(bs, n)))):
   seen.named(Nm.Seen.blocks(bs, n), cs, few, small, seen.blocks(bs, n, i), cuts.seen(cs, bs, n, h))
 
 # FACT: the premise named of the law call.read (call_laws.bend), for the cuts of a program
 def prog(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +e: Cu.End, +few: Names.few(Nm.Prog.names(Fs.Prog{st, ps})), +small: Names.small(Nm.Prog.names(Fs.Prog{st, ps}))) ->
-  C.Cuts.named(Cu.Parts.cuts(ps, 0n, e), Nm.Prog.names(Fs.Prog{st, ps}), Names.funcs(Nm.Prog.names(Fs.Prog{st, ps}))):
+  C.Cuts.named(Cu.Parts.cuts(ps, 0n, e), Nm.Prog.names(Fs.Prog{st, ps}), Ns.Names.funcs(Nm.Prog.names(Fs.Prog{st, ps}))):
   +cs = Cu.Parts.cuts(ps, 0n, e)
   +b0 = Fs.Parts.blocks(ps)
   +b1 = {Con{Fl.Rt.thunk(), List.append(&2, Fl.Block, st, b0)} : List<&2, Fl.Block>}
@@ -478,11 +471,41 @@ def top.nat() -> {U32.to_nat(8388608) == 1n+Word.to_nat(23n, Ones(23n)) : Nat}:
   %top.next() : {U32.to_nat(_) == 1n+Word.to_nat(23n, Ones(23n)) : Nat}
   Equal.trans(Nat, Word.to_nat(32n, Word.inc(32n, Top())), 1n+Word.to_nat(32n, Top()), 1n+Word.to_nat(23n, Ones(23n)), N.inc.nat(32n, Top()), Equal.cong(Nat, Nat, n => 1n+n, Word.to_nat(32n, Top()), Word.to_nat(23n, Ones(23n)), N.to.pad(23n, 9n, Ones(23n))))
 
+# with any number t in the place of the large one: a proof with the number itself makes the kernel count to it
+def lt.fits.of(+n: Nat, +w: Nat, +t: Nat, +x: Word(w), +e: {t == 1n+N.to(w, x) : Nat}, h: {Nat.is_lt(n, t) == True{} : Bool}) -> {N.fits(w, n) == True{} : Bool}:
+  N.fits.le(w, n, N.to(w, x), K.lt.le(n, 1n+N.to(w, x), (%e : {Nat.is_lt(n, _) == True{} : Bool}; h)), Db.fits.to(w, x))
+
 def lt.fits(+n: Nat, +h: {Nat.is_lt(n, U32.to_nat(8388608)) == True{} : Bool}) -> {N.fits(23n, n) == True{} : Bool}:
-  +l = {(%top.nat() : {Nat.is_lt(n, _) == True{} : Bool}; h) : {Nat.is_lt(n, 1n+Word.to_nat(23n, Ones(23n))) == True{} : Bool}}
-  N.fits.le(23n, n, Word.to_nat(23n, Ones(23n)), K.lt.le(n, 1n+Word.to_nat(23n, Ones(23n)), l), Db.fits.to(23n, Ones(23n)))
+  lt.fits.of(n, 23n, U32.to_nat(8388608), Ones(23n), top.nat(), h)
 
 # FACT: a role is built only for a program with few frames
 def names.few(ns: Nm.Names, h: {Nm.Names.are_few(ns) == True{} : Bool}) -> Names.few(ns):
   match ns h:
-    case Nm.Names{+ls, +gs, _, _} e: lt.fits(List.length(&2, Nm.Name(), Lb.Labels.others(gs)), K.and.r(Nm.Labels.are_few(ls), Nm.Labels.are_few(gs), e))
+    case Nm.Names{+ls, +gs, _, +fs} e: lt.fits(List.length(&2, Nm.Name(), Lb.Labels.others(gs)), K.and.l(Nm.Labels.are_few(gs), Nm.Fns.are_small(fs), K.and.r(Nm.Labels.are_few(ls), Nm.Labels.are_few(gs) && Nm.Fns.are_small(fs), e)))
+
+def u32.fits(x: U32) -> {N.fits(32n, U32.to_nat(x)) == True{} : Bool}:
+  match x:
+    case U32{+w}: Db.fits.to(32n, w)
+
+def small.nat(+u: Nat, +h: {Nat.is_le(u, U32.to_nat(4294967295)) == True{} : Bool}) -> Fits(u):
+  U.to.from(u, N.fits.le(32n, u, U32.to_nat(4294967295), h, u32.fits(4294967295)))
+
+def small.fn(f: Nt.Fn, h: {Nm.Fn.is_small(f) == True{} : Bool}) -> Fn.fits(f):
+  match f h:
+    case Nt.Fn.rt{+u} e: small.nat(u, e)
+    case Nt.Fn.def{_, _, +u} e: small.nat(u, e)
+
+def small.all(fs: Fns(), +h: {Nm.Fns.are_small(fs) == True{} : Bool}) -> Small(fs):
+  match fs h:
+    case Nil{} _: Unit{}
+    case Con{+f, +rest} +e: (small.fn(f, K.and.l(Nm.Fn.is_small(f), Nm.Fns.are_small(rest), e)), small.all(rest, K.and.r(Nm.Fn.is_small(f), Nm.Fns.are_small(rest), e)))
+
+# FACT: and one with small numbers
+def names.small(ns: Nm.Names, h: {Nm.Names.are_few(ns) == True{} : Bool}) -> Names.small(ns):
+  match ns h:
+    case Nm.Names{+ls, +gs, _, +fs} e: small.all(fs, K.and.r(Nm.Labels.are_few(gs), Nm.Fns.are_small(fs), K.and.r(Nm.Labels.are_few(ls), Nm.Labels.are_few(gs) && Nm.Fns.are_small(fs), e)))
+
+# FACT: so the law reads each frame of the cuts of a role that is built
+def built(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +e: Cu.End, +few: {Nm.Names.are_few(Nm.Prog.names(Fs.Prog{st, ps})) == True{} : Bool}) ->
+  C.Cuts.named(Cu.Parts.cuts(ps, 0n, e), Nm.Prog.names(Fs.Prog{st, ps}), Ns.Names.funcs(Nm.Prog.names(Fs.Prog{st, ps}))):
+  prog(st, ps, e, names.few(Nm.Prog.names(Fs.Prog{st, ps}), few), names.small(Nm.Prog.names(Fs.Prog{st, ps}), few))

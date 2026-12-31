@@ -161,6 +161,20 @@ def has.store(-d: Dn(), -z: Bool, -xs: P.Fs(), -m0: R.Names(), -f: Fs(), h: Fu.H
 def pack.order(+hs: Rl.Objects(), +lst: Ch.Reg(), +count: Nat, +rt: Fs(), +st: Fs(), +c: Ch.Cached<hs, lst>) -> Od.Ord(Rl.Objects.pack(hs, count, List.append(&2, Cd.Body, rt, st)), Sr.Prog(lst, rt, st)):
   Ch.pack.flat(hs, lst, count, Od.Cat(rt, st), c)
 
+def if.true(+p: Rl.Update, +q: Rl.Update) -> {Ct.If(~Rl.Update, True{}, u => p, u => q) == p : Rl.Update}:
+  {==}
+
+def install.is(+u: Rl.Update, +ps: Pl.Places, +ls: Lb.Labels, +t: Ed.Bodies.Tree(), +ot: Nat, +empty: Bool, +most: U32) -> {Ed.Step.install(u, ps, ls, t, ot, empty, Lk.Box{}, most) == PackStep(u, ps, ls, t, ot, empty, most) : St.Out()}:
+  {==}
+
+# FACT: the step of a pack, where q is what the turn makes without one
+def packed.step(+xs: Fs(), +start: Fs(), +hs: Rl.Objects(), +q: Rl.Update, +ps: Pl.Places, +ls: Lb.Labels, +t: Ed.Bodies.Tree(), +ot: Nat, +empty: Bool, +most: U32) ->
+  {Ed.Step.install(Ct.If(~Rl.Update, True{}, u => Rl.Update.pack(Lk.Box{}, start, hs, xs), u => q), ps, ls, t, ot, empty, Lk.Box{}, most) == PackStep(Sk.Update(xs, start, hs), ps, ls, t, ot, empty, most) : St.Out()}:
+  +p = Rl.Update.pack(Lk.Box{}, start, hs, xs)
+  %install.is(Sk.Update(xs, start, hs), ps, ls, t, ot, empty, most) : {Ed.Step.install(Ct.If(~Rl.Update, True{}, u => Rl.Update.pack(Lk.Box{}, start, hs, xs), u => q), ps, ls, t, ot, empty, Lk.Box{}, most) == _ : St.Out()}
+  Equal.cong(Rl.Update, St.Out(), v => Ed.Step.install(v, ps, ls, t, ot, empty, Lk.Box{}, most), Ct.If(~Rl.Update, True{}, u => Rl.Update.pack(Lk.Box{}, start, hs, xs), u => q), Sk.Update(xs, start, hs),
+    Equal.trans(Rl.Update, Ct.If(~Rl.Update, True{}, u => Rl.Update.pack(Lk.Box{}, start, hs, xs), u => q), Rl.Update.pack(Lk.Box{}, start, hs, xs), Sk.Update(xs, start, hs), if.true(Rl.Update.pack(Lk.Box{}, start, hs, xs), q), Sk.update.is(xs, start, hs)))
+
 def fits.case(d: Dn(), c: Bool, +ec: {Sl.Packs(d) == c : Bool}, +cs: R.Cells(), +count: Nat, +os: Lc.Ops(), +top: Nat, +st: Fs(), +hs: Rl.Objects(), +rt: Fs(), +most: U32, +lst: Ch.Reg(), +cached: Ch.Cached<hs, lst>, +fine: Sn.Fine(Sr.Prog(lst, rt, st)),
   plain: {c == False{} : Bool} -> {Ff.Fit(Sl.Next(d, cs, count, os, top, st, hs, rt, most)) == Ff.Asks(Sr.Prog(lst, rt, st), most) : Bool}, stop: {Se.Is.dup(d) == True{} : Bool} -> {Ff.Asks(Sr.Prog(lst, rt, st), most) == False{} : Bool}) ->
   {Ff.Fit(Sl.Next(d, cs, count, os, top, st, hs, rt, most)) == Ff.Asks(Sr.Prog(lst, rt, st), most) : Bool}:
@@ -177,6 +191,7 @@ def fits.case(d: Dn(), c: Bool, +ec: {Sl.Packs(d) == c : Bool}, +cs: R.Cells(), 
       +real = Sn.fine.real(xs, Sn.fine.order(Sr.Prog(lst, rt, st), xs, Od.sym(xs, Sr.Prog(lst, rt, st), o), fine))
       %Equal.sym(Bool, Sl.Packs(Rl.Relocation{Rl.Store{names, cl, t, n}, js}), True{}, ec) :
         {Ff.Fit(Ed.Step.install(Ct.If(~Rl.Update, _, u => Rl.Update.pack(Lk.Box{}, st, hs, xs), u => Rl.Update.of(Rl.Relocation{Rl.Store{names, cl, t, n}, js}, st, hs, False{}, count)), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, Lk.Box{}, most)) == Ff.Asks(Sr.Prog(lst, rt, st), most) : Bool}
+      %Equal.sym(St.Out(), Ed.Step.install(Ct.If(~Rl.Update, True{}, u => Rl.Update.pack(Lk.Box{}, st, hs, xs), u => Rl.Update.of(Rl.Relocation{Rl.Store{names, cl, t, n}, js}, st, hs, False{}, count)), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, Lk.Box{}, most), PackStep(Sk.Update(xs, st, hs), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most), packed.step(xs, st, hs, Rl.Update.of(Rl.Relocation{Rl.Store{names, cl, t, n}, js}, st, hs, False{}, count), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most)) : {Ff.Fit(_) == Ff.Asks(Sr.Prog(lst, rt, st), most) : Bool}
       Equal.trans(Bool, Ff.Fit(PackStep(Sk.Update(xs, st, hs), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most)), Ff.Asks(xs, most), Ff.Asks(Sr.Prog(lst, rt, st), most),
         Sk.pack.fits(xs, st, hs, Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most, Mr.real.sized(xs, real), Mr.real.full(xs, real)), asks.order(xs, Sr.Prog(lst, rt, st), most, o))
 
@@ -194,11 +209,16 @@ def stands.case(d: Dn(), c: Bool, +ec: {Sl.Packs(d) == c : Bool}, +cs: R.Cells()
       +d0 : Dn() = Rl.Relocation{Rl.Store{names, cl, t, n}, js}
       +back = Equal.sym(Bool, Sl.Packs(d0), True{}, ec)
       +g : {Ff.Fit(PackStep(Sk.Update(xs, st, hs), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most)) == True{} : Bool} =
-        (%ec : {Ff.Fit(Ed.Step.install(Ct.If(~Rl.Update, _, u => Rl.Update.pack(Lk.Box{}, st, hs, xs), u => Rl.Update.of(d0, st, hs, False{}, count)), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, Lk.Box{}, most)) == True{} : Bool}; h)
-      %back : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, Ed.Step.install(Ct.If(~Rl.Update, _, u => Rl.Update.pack(Lk.Box{}, st, hs, xs), u => Rl.Update.of(d0, st, hs, False{}, count)), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, Lk.Box{}, most)),
+        (%packed.step(xs, st, hs, Rl.Update.of(Rl.Relocation{Rl.Store{names, cl, t, n}, js}, st, hs, False{}, count), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most) : {Ff.Fit(_) == True{} : Bool};
+         %ec : {Ff.Fit(Ed.Step.install(Ct.If(~Rl.Update, _, u => Rl.Update.pack(Lk.Box{}, st, hs, xs), u => Rl.Update.of(Rl.Relocation{Rl.Store{names, cl, t, n}, js}, st, hs, False{}, count)), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, Lk.Box{}, most)) == True{} : Bool}; h)
+      %back : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, Ed.Step.install(Ct.If(~Rl.Update, _, u => Rl.Update.pack(Lk.Box{}, st, hs, xs), u => Rl.Update.of(Rl.Relocation{Rl.Store{names, cl, t, n}, js}, st, hs, False{}, count)), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, Lk.Box{}, most)),
         True{}, st, hs, Sr.Prog(lst, rt, st)>
+      %Equal.sym(St.Out(), Ed.Step.install(Ct.If(~Rl.Update, True{}, u => Rl.Update.pack(Lk.Box{}, st, hs, xs), u => Rl.Update.of(Rl.Relocation{Rl.Store{names, cl, t, n}, js}, st, hs, False{}, count)), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, Lk.Box{}, most), PackStep(Sk.Update(xs, st, hs), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most), packed.step(xs, st, hs, Rl.Update.of(Rl.Relocation{Rl.Store{names, cl, t, n}, js}, st, hs, False{}, count), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most)) : St.Stand<Tu.Out.linked(Ed.Linked, Ed.Patch, _), True{}, st, hs, Sr.Prog(lst, rt, st)>
       stand.order(Tu.Out.linked(Ed.Linked, Ed.Patch, PackStep(Sk.Update(xs, st, hs), Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most)), True{}, st, hs, xs, Sr.Prog(lst, rt, st),
         pack.stands(xs, st, hs, Sa.Slots.places(cs), Lc.Run(os), M.Slots(cs), top, False{}, most, Sn.fine.order(Sr.Prog(lst, rt, st), xs, Od.sym(xs, Sr.Prog(lst, rt, st), o), fine), g), o)
+
+def prog.is(+es: Fe.Es(), +g: Ch.Reg(), +rt: Fs(), +st: Fs()) -> {Sr.Prog(G.Reg.edits(Fs(), es, g), rt, st) == Se.New(es, g, rt, st) : Fs()}:
+  {==}
 
 # FACT: the next step fits exactly when the fresh program does
 def step.fits(-l: Ed.Linked, +r: Ed.Runtime, +es: Fe.Es(), +most: U32, +g: Ch.Reg(), +st0: Fs(), +hs: Rl.Objects(), +cached: Ch.Cached<Rl.Objects.edit(es, hs), G.Reg.edits(Fs(), es, g)>, +given: Se.Given<es, g, Ed.Runtime.rt(r), Ed.Runtime.start(r)>,
@@ -216,9 +236,10 @@ def step.fits(-l: Ed.Linked, +r: Ed.Runtime, +es: Fe.Es(), +most: U32, +g: Ch.Re
       +fine = Se.ready.fine(es, g, rt, st1, given)
       %e : {Ff.Fit(Ed.Linked.step(_, r, es, most)) == Ff.Asks(bs, most) : Bool}
       %Equal.sym(St.Out(), Ed.Linked.step(St.Linked(cs, names, cl, count, os, st0, hs, bs0), r, es, most), Sl.Next(d, cs, count, os, top, st1, hs1, rt, most), step.next(cs, names, cl, count, os, st0, hs, bs0, r, es, most)) : {Ff.Fit(_) == Ff.Asks(bs, most) : Bool}
+      %prog.is(es, g, rt, st1) : {Ff.Fit(Sl.Next(d, cs, count, os, top, st1, hs1, rt, most)) == Ff.Asks(_, most) : Bool}
       fits.case(d, Sl.Packs(d), {==}, cs, count, os, top, st1, hs1, rt, most, lst, cached, fine,
-        c => St.made.fits(Sl.Next(d, cs, count, os, top, st1, hs1, rt, most), False{}, st1, hs1, bs, most, Se.plain(False{}, cs, names, cl, count, small, row, tr, reals, thin, top, g, rt, st0, st1, es, ord, room, given, os, agree, hs1, most, Sn.free.oks(bs, fine), c)),
-        a => not.true(Ff.Asks(bs, most), b => K.sym_trans(Bool, Se.Is.dup(d), True{}, False{}, a, has.store(d, False{}, R.Frags(cs), Sa.Names.of(cs), Ff.Whole(bs), Se.fits.has(cs, names, cl, count, small, row, tr, reals, thin, top, g, rt, st0, st1, es, ord, room, given, most, b)))))
+        c => (%Equal.sym(Fs(), Sr.Prog(lst, rt, st1), bs, prog.is(es, g, rt, st1)) : {Ff.Fit(Sl.Next(d, cs, count, os, top, st1, hs1, rt, most)) == Ff.Asks(_, most) : Bool}; St.made.fits(Sl.Next(d, cs, count, os, top, st1, hs1, rt, most), False{}, st1, hs1, bs, most, Se.plain(False{}, cs, names, cl, count, small, row, tr, reals, thin, top, g, rt, st0, st1, es, ord, room, given, os, agree, hs1, most, Sn.free.oks(bs, fine), c))),
+        a => (%Equal.sym(Fs(), Sr.Prog(lst, rt, st1), bs, prog.is(es, g, rt, st1)) : {Ff.Asks(_, most) == False{} : Bool}; not.true(Ff.Asks(bs, most), b => K.sym_trans(Bool, Se.Is.dup(d), True{}, False{}, a, has.store(d, False{}, R.Frags(cs), Sa.Names.of(cs), Ff.Whole(bs), Se.fits.has(cs, names, cl, count, small, row, tr, reals, thin, top, g, rt, st0, st1, es, ord, room, given, most, b))))))
 
 def stands.if(-l: Ed.Linked, +r: Ed.Runtime, +es: Fe.Es(), +most: U32, +g: Ch.Reg(), +st0: Fs(), +hs: Rl.Objects(), +cached: Ch.Cached<Rl.Objects.edit(es, hs), G.Reg.edits(Fs(), es, g)>, +given: Se.Given<es, g, Ed.Runtime.rt(r), Ed.Runtime.start(r)>,
   s: St.Stand<l, True{}, st0, hs, Sr.Prog(g, Ed.Runtime.rt(r), st0)>, +h: {Ff.Fit(Ed.Linked.step(l, r, es, most)) == True{} : Bool}, +asks: {Ff.Asks(Se.New(es, g, Ed.Runtime.rt(r), Ed.Runtime.start(r)), most) == True{} : Bool}) ->
