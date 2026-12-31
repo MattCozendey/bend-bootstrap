@@ -161,18 +161,27 @@ def Said.goes_on(F: List<&2, T.Bytes()> -> X.P() -> Type, rs: List<&2, T.Bytes()
     case Some{H.Pulse.end{_, _}}: Unit
     case None{}: Empty
 
-# F: what holds of the pair each time before it starts its roles, with the responses that are left. places: only the helper gets calls
+# a role that runs does not write where it may not
+def Runs.fine(+x: X.P(), +w: L.Who) -> Data:
+  {Bool.not(L.Side.runs(L.Link.side(link(x), w))) || Maybe.is_some(&2, H.Pulse<I.X>, step(x, w)) == True{} : Bool}
+
+# the pair after it started its roles
+def started(+x: X.P()) -> X.P():
+  N.Both.one(~I.X, ~I.X, N.Both.two(~I.X, ~I.X, cleaned(x)))
+
+# F: what holds of the pair each time before it starts its roles, with the responses that are left. places: only the helper gets calls.
+# A proof uses F(rs)(x) once: for a take or for the start
 def Facts(-F: List<&2, T.Bytes()> -> X.P() -> Type) -> Type:
-  # (1) the step of a role that runs is fair: its message has a meaning, and its spots can be read. D3, D4, D5
-  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> F(rs)(x) -> {L.Side.runs(L.Link.side(link(x), w)) == True{} : Bool} -> Pulse.is_fair(w, step(x, w))) &
-  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> @+is_lost: Bool -> F(rs)(x) -> Took.keeps(F(rs), take(x, w, is_lost))) &
-  # (2) each body of a row that starts is in the heap. D5
-  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) -> Launch.is_there(L.Link.launch(link(cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
-    Launch.is_there(L.Link.launch(link(N.Both.two(~I.X, ~I.X, cleaned(x))), L.Who.one{}), N.Both.heap(~I.X, ~I.X, x))) &
-  # (3) a step gives each body up once
-  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) -> He.Once(gone(x))) &
-  # (4) after a message the asked body is in the heap, or something goes on. D6
-  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) -> Said.goes_on(F, rs, N.Both.say(~I.X, ~I.X, x, Nil{}, False{})))
+  # (1) the step of a role that runs is fair: its message has a meaning, and its spots can be read (D3, D4, D5). After the take F holds again
+  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> @+is_lost: Bool -> F(rs)(x) ->
+    ({L.Side.runs(L.Link.side(link(x), w)) == True{} : Bool} -> Pulse.is_fair(w, step(x, w))) & Took.keeps(F(rs), take(x, w, is_lost))) &
+  # (2) each body of a row that starts is in the heap (D5), the steps that start are fine, and the pair gives each body up once.
+  # (3) After the message the asked body is in the heap, or something goes on (D6), and F holds after the next row
+  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) ->
+    Launch.is_there(L.Link.launch(link(cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
+    Launch.is_there(L.Link.launch(link(N.Both.two(~I.X, ~I.X, cleaned(x))), L.Who.one{}), N.Both.heap(~I.X, ~I.X, x)) &
+    Runs.fine(started(x), L.Who.one{}) & Runs.fine(started(x), L.Who.two{}) & He.Once(gone(x)) &
+    Said.goes_on(F, rs, N.Both.say(~I.X, ~I.X, x, Nil{}, False{})))
 
 # the pair at its begin has F
 def Begins(F: List<&2, T.Bytes()> -> X.P() -> Type, +a: I.X, +b: I.X, +i: T.Bytes(), +rs: List<&2, T.Bytes()>) -> Type:

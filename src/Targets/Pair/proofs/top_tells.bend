@@ -12,11 +12,11 @@ import ./top_flags.bend as F
 
 def with_flags(p: F.Flags, ps: List<&2, L.Who>) -> F.Flags:
   match p:
-    case F.Flags{a, b, c, _}: F.Flags{a, b, c, ps}
+    case F.Flags{a, b, c, _, main}: F.Flags{a, b, c, ps, main}
 
 def places(p: F.Flags) -> List<&2, L.Who>:
   match p:
-    case F.Flags{_, _, _, ps}: ps
+    case F.Flags{_, _, _, ps, _}: ps
 
 # m has the flags of l, and the places ps
 def G(-l: L.Link, -m: L.Link, -ps: List<&2, L.Who>) -> Data:
@@ -24,15 +24,15 @@ def G(-l: L.Link, -m: L.Link, -ps: List<&2, L.Who>) -> Data:
 
 def flags.same(p: F.Flags) -> {with_flags(p, places(p)) == p : F.Flags}:
   match p:
-    case F.Flags{_, _, _, _}: {==}
+    case F.Flags{_, _, _, _, _}: {==}
 
 def flags.twice(p: F.Flags, -ps: List<&2, L.Who>, -qs: List<&2, L.Who>) -> {with_flags(with_flags(p, ps), qs) == with_flags(p, qs) : F.Flags}:
   match p:
-    case F.Flags{_, _, _, _}: {==}
+    case F.Flags{_, _, _, _, _}: {==}
 
 def flags.at(p: F.Flags, -ps: List<&2, L.Who>) -> {places(with_flags(p, ps)) == ps : List<&2, L.Who>}:
   match p:
-    case F.Flags{_, _, _, _}: {==}
+    case F.Flags{_, _, _, _, _}: {==}
 
 def g.after(-l: L.Link, -m: L.Link, -n: L.Link, -ps: List<&2, L.Who>, a: G(l, m, ps), b: F.E(m, n)) -> G(l, n, ps):
   Equal.trans(F.Flags, F.flags(n), F.flags(m), with_flags(F.flags(l), ps), b, a)

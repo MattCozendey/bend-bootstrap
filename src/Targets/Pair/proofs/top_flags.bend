@@ -1,5 +1,5 @@
-# What each step of a link leaves alone: who runs, who is dead, and the places
-# ============================================================================
+# What each step of a link leaves alone: who runs, who is dead, the places, and whether the pair is main
+# =====================================================================================================
 #
 # For any link. Only a launch, a take, the end of a role and an offer change them.
 
@@ -13,7 +13,7 @@ type Flag is Data:
   Flag{runs: Bool, dead: Bool}
 
 type Flags is Data:
-  Flags{one: Flag, two: Flag, out: Flag, places: List<&2, L.Who>}
+  Flags{one: Flag, two: Flag, out: Flag, places: List<&2, L.Who>, main: Bool}
 
 def flag(s: L.Side) -> Flag:
   match s:
@@ -21,7 +21,7 @@ def flag(s: L.Side) -> Flag:
 
 def flags(l: L.Link) -> Flags:
   match l:
-    case L.Link{_, _, _, _, _, _, one, two, out, places, _, _, _, _}: Flags{flag(one), flag(two), flag(out), places}
+    case L.Link{main, _, _, _, _, _, one, two, out, places, _, _, _, _}: Flags{flag(one), flag(two), flag(out), places, main}
 
 def E(-l: L.Link, -m: L.Link) -> Data:
   {flags(m) == flags(l) : Flags}
@@ -46,9 +46,9 @@ def ask(l: L.Link, -q: Maybe<&2, L.Body>) -> E(l, L.Link.with_ask(l, q)):
 
 def set(l: L.Link, w: L.Who, -s: L.Side, e: {flag(s) == flag(L.Link.side(l, w)) : Flag}) -> E(l, L.Link.set(l, w, s)):
   match l w:
-    case L.Link{_, _, _, _, _, _, one, two, out, places, _, _, _, _} L.Who.one{}: Equal.cong(Flag, Flags, z => Flags{z, flag(two), flag(out), places}, flag(s), flag(one), e)
-    case L.Link{_, _, _, _, _, _, one, two, out, places, _, _, _, _} L.Who.two{}: Equal.cong(Flag, Flags, z => Flags{flag(one), z, flag(out), places}, flag(s), flag(two), e)
-    case L.Link{_, _, _, _, _, _, one, two, out, places, _, _, _, _} L.Who.out{}: Equal.cong(Flag, Flags, z => Flags{flag(one), flag(two), z, places}, flag(s), flag(out), e)
+    case L.Link{main, _, _, _, _, _, one, two, out, places, _, _, _, _} L.Who.one{}: Equal.cong(Flag, Flags, z => Flags{z, flag(two), flag(out), places, main}, flag(s), flag(one), e)
+    case L.Link{main, _, _, _, _, _, one, two, out, places, _, _, _, _} L.Who.two{}: Equal.cong(Flag, Flags, z => Flags{flag(one), z, flag(out), places, main}, flag(s), flag(two), e)
+    case L.Link{main, _, _, _, _, _, one, two, out, places, _, _, _, _} L.Who.out{}: Equal.cong(Flag, Flags, z => Flags{flag(one), flag(two), z, places, main}, flag(s), flag(out), e)
 
 def Fs(-s: L.Side, -t: L.Side) -> Data:
   {flag(t) == flag(s) : Flag}

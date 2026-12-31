@@ -12,15 +12,15 @@ import ./top_rows.bend as Rw
 
 def at(p: F.Flags, w: L.Who) -> F.Flag:
   match p w:
-    case F.Flags{a, _, _, _} L.Who.one{}: a
-    case F.Flags{_, b, _, _} L.Who.two{}: b
-    case F.Flags{_, _, c, _} L.Who.out{}: c
+    case F.Flags{a, _, _, _, _} L.Who.one{}: a
+    case F.Flags{_, b, _, _, _} L.Who.two{}: b
+    case F.Flags{_, _, c, _, _} L.Who.out{}: c
 
 def put(p: F.Flags, w: L.Who, f: F.Flag) -> F.Flags:
   match p w:
-    case F.Flags{_, b, c, ps} L.Who.one{}: F.Flags{f, b, c, ps}
-    case F.Flags{a, _, c, ps} L.Who.two{}: F.Flags{a, f, c, ps}
-    case F.Flags{a, b, _, ps} L.Who.out{}: F.Flags{a, b, f, ps}
+    case F.Flags{_, b, c, ps, main} L.Who.one{}: F.Flags{f, b, c, ps, main}
+    case F.Flags{a, _, c, ps, main} L.Who.two{}: F.Flags{a, f, c, ps, main}
+    case F.Flags{a, b, _, ps, main} L.Who.out{}: F.Flags{a, b, f, ps, main}
 
 def Flag.runs(f: F.Flag) -> Bool:
   match f:
