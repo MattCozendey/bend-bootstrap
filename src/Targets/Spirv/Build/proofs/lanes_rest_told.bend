@@ -1,7 +1,7 @@
 # What stays of the state: one word that the state names
 # ======================================================
 #
-# For ./lanes_rest_boards.bend. LEMMA word: a turn of the lane l writes none of the words Told.links() of ./lanes_rest.bend, in the slice of any lane, also in its own. LEMMA slot, link and first say so of a word that has a value.
+# For ./lanes_rest_boards.bend. LEMMA word: a turn of the lane l writes none of the words Bank.links() of ./lanes_rest.bend, in the slice of any lane, also in its own. LEMMA slot, link and first say so of a word that has a value.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -40,9 +40,9 @@ def No(b: Bool) -> Data:
 
 # what the clauses on control need of Re.Step
 def Pre(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Re.Room(N.Prog.two(g)), Gc.And(Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Re.Links.miss(ls), Re.Links.fine(ls))))
+  Gc.And(Re.Room(N.Prog.two(g)), Gc.And(Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Re.Links.boards(ls), Re.Links.fine(ls))))
 
-def pre(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), miss: Re.Links.miss(ls)) -> Pre(g, l, rs, ls, gone, cs, u, w):
+def pre(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), miss: Re.Links.boards(ls)) -> Pre(g, l, rs, ls, gone, cs, u, w):
   match st:
     case Tuple{Tuple{_, r}, Tuple{k, Tuple{_, Tuple{_, Tuple{m, _}}}}}:
       (r, (k, (miss, m)))
@@ -91,10 +91,10 @@ def ok(xs: List<&2, U32>, +i: U32, +g: Yes(Oks(xs)), h: Yes(Re.Told.has(xs, i)))
       ok.if(U32.is_eq(x, i), x, i, Re.Told.has(rest, i), {==}, K.and.l(Ok(U32.to_nat(x)), Oks(rest), g), h, t => ok(rest, i, K.and.r(Ok(U32.to_nat(x)), Oks(rest), g), t))
 
 def Named(+q: U32) -> Data:
-  Yes(Re.Told.has(Re.Told.links(), q))
+  Yes(Re.Told.has(Re.Bank.links(), q))
 
 def fine(+q: U32, h: Named(q)) -> Yes(Ok(U32.to_nat(q))):
-  ok(Re.Told.links(), q, {==}, h)
+  ok(Re.Bank.links(), q, {==}, h)
 
 def below(+q: U32, h: Named(q)) -> Gc.Le(1n+U32.to_nat(q), 128n):
   K.and.l(Nat.is_le(1n+U32.to_nat(q), 128n), Aparts(Kept(), U32.to_nat(q)), fine(q, h))
@@ -199,14 +199,14 @@ def nat.eq(+q: U32, +c: U32, +e: {Nat.is_eq(U32.to_nat(q), U32.to_nat(c)) == Tru
   Dv.U32.nat(q)
 
 # a word that the state names is not one that it does not name
-def ne.if(b: Bool, +q: U32, +c: U32, +e: {Nat.is_eq(U32.to_nat(q), U32.to_nat(c)) == b : Bool}, +h: Named(q), +n: No(Re.Told.has(Re.Told.links(), c))) -> No(b):
+def ne.if(b: Bool, +q: U32, +c: U32, +e: {Nat.is_eq(U32.to_nat(q), U32.to_nat(c)) == b : Bool}, +h: Named(q), +n: No(Re.Told.has(Re.Bank.links(), c))) -> No(b):
   match b:
     case False{}:
       {==}
     case True{}:
-      Equal.trans(Bool, True{}, Re.Told.has(Re.Told.links(), c), False{}, (%nat.eq(q, c, e) : {True{} == Re.Told.has(Re.Told.links(), _) : Bool}; Equal.sym(Bool, Re.Told.has(Re.Told.links(), q), True{}, h)), n)
+      Equal.trans(Bool, True{}, Re.Told.has(Re.Bank.links(), c), False{}, (%nat.eq(q, c, e) : {True{} == Re.Told.has(Re.Bank.links(), _) : Bool}; Equal.sym(Bool, Re.Told.has(Re.Bank.links(), q), True{}, h)), n)
 
-def miss.no(ls: List<&2, U32>, +i: U32, +a: Nat, +two: Nat, +q: U32, +e: {U32.to_nat(i) == At(a, two, U32.to_nat(q)) : Nat}, +h: Named(q), f: Re.Links.miss(ls)) -> No(Has(Re.Link.zones(ls, a, two), i)):
+def miss.no(ls: List<&2, U32>, +i: U32, +a: Nat, +two: Nat, +q: U32, +e: {U32.to_nat(i) == At(a, two, U32.to_nat(q)) : Nat}, +h: Named(q), f: Re.Links.boards(ls)) -> No(Has(Re.Link.zones(ls, a, two), i)):
   match ls f:
     case Nil{} _:
       {==}
@@ -251,7 +251,7 @@ def app.no(xs: Zo.Zones(), +ys: Zo.Zones(), +i: U32, h: No(Has(xs, i)), +g: No(H
     case Con{+x, +rest}:
       app.if(Zo.Zone.has(x, T.Touch{True{}, 0, i}), Has(rest, i), Has(List.append(&2, Zo.Zone, rest, ys), i), h, r => app.no(rest, ys, i, r, g))
 
-def zones.no(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +i: U32, +q: U32, +e: {U32.to_nat(i) == At(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g), U32.to_nat(q)) : Nat}, +h: Named(q), +m: Re.Links.miss(ls)) -> No(Has(Re.Zones(g, l, cs, rs, ls, gone), i)):
+def zones.no(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +i: U32, +q: U32, +e: {U32.to_nat(i) == At(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g), U32.to_nat(q)) : Nat}, +h: Named(q), +m: Re.Links.boards(ls)) -> No(Has(Re.Zones(g, l, cs, rs, ls, gone), i)):
   +two = N.Prog.two(g)
   +a = Nat.mul(l, Sl.Slice.size(two))
   +ps = S.Spaces.spans(Re.Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g))
@@ -270,7 +270,7 @@ def link.in(+two: Nat, +q: Nat, h: Gc.Le(1n+q, 128n)) -> Gc.Le(1n+Nat.add(Sl.Sli
 def Place(+two: Nat, +k: Nat, +q: U32) -> U32:
   Gr.U(At(Nat.mul(k, Sl.Slice.size(two)), two, U32.to_nat(q)))
 
-def word.if(b: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +q: U32, +hk: Gc.Le(1n+k, 64n), +hq: Named(q), +e: {Nat.is_eq(k, l) == b : Bool}, +room: Re.Room(N.Prog.two(g)), +ks: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +m: Re.Links.miss(ls), +fi: Re.Links.fine(ls)) -> Sp.Same(u, w, 0, Place(N.Prog.two(g), k, q)):
+def word.if(b: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +q: U32, +hk: Gc.Le(1n+k, 64n), +hq: Named(q), +e: {Nat.is_eq(k, l) == b : Bool}, +room: Re.Room(N.Prog.two(g)), +ks: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +m: Re.Links.boards(ls), +fi: Re.Links.fine(ls)) -> Sp.Same(u, w, 0, Place(N.Prog.two(g), k, q)):
   match b:
     case False{}:
       +two = N.Prog.two(g)

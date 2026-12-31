@@ -122,9 +122,9 @@ def Told.has(xs: List<&2, U32>, +i: U32) -> Bool:
     case Con{x, rest}:
       Bool.or(U32.is_eq(x, i), Told.has(rest, i))
 
-# the lane l keeps what it still has to say (104, 105), or had nothing to say before
+# the lane l keeps what it still has to say (104, 105) and the epoch of it, or had nothing to say before
 def Echo.over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +u: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, {Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}), N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), 0))
+  Gc.Alt(Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, Gc.And({Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}, {Told.has(ls, G.At.epoch()) == False{} : Bool})), N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), 0))
 
 # the lane l with its memory, when it has one
 def Lanes.only(ss: List<&2, S.Lane>, +l: Nat) -> List<&2, S.Lane>:
@@ -211,16 +211,27 @@ def Room(+two: Nat) -> Data:
 def Gone.right(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
   Gc.Alt({gone == Nil{} : Spots()}, Piece.gone(l, g, gone, cs, u))
 
-def Links.miss(ls: List<&2, U32>) -> Data:
+# the turn writes none of the words xs
+def Links.apart(ls: List<&2, U32>, +xs: List<&2, U32>) -> Data:
   match ls:
     case Nil{}:
       Unit
     case Con{+i, rest}:
-      Gc.And({Told.has(Told.links(), i) == False{} : Bool}, Links.miss(rest))
+      Gc.And({Told.has(xs, i) == False{} : Bool}, Links.apart(rest, xs))
 
-# the words of a lane that others read also after its turn: the epoch and its boards
+def Links.miss(+ls: List<&2, U32>) -> Data:
+  Links.apart(ls, Told.links())
+
+# Those of the banks and the boards alone. A turn that begins an epoch, or that stops the lanes, writes others of Told.links(), but none of these
+def Bank.links() -> List<&2, U32>:
+  [48, 50, 51, 52, 53, 82, 83, 90, 91, 92, 93, 94, 95, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118]
+
+def Links.boards(+ls: List<&2, U32>) -> Data:
+  Links.apart(ls, Bank.links())
+
+# the words of a lane that others read also after its turn: its boards
 def Shared.links() -> List<&2, U32>:
-  [47, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118]
+  [109, 110, 111, 112, 113, 114, 115, 116, 117, 118]
 
 # they are in the slice, and none is one of these
 def Links.fine(ls: List<&2, U32>) -> Data:
@@ -242,7 +253,7 @@ def Ends.right(l: Nat, +g: N.Prog, +cs2: S.Cells, +w: Mm.Buffers) -> Data:
 def Memory.fits(+w: Mm.Buffers) -> Data:
   Hp.Ex(U32, n => Gc.And({W.Size(w, 1) == Some{n} : Maybe<&2, U32>}, Gc.Le(U32.to_nat(n), 1073741824n)))
 
-# THE PREMISE OF ALL LAWS. A law that reads the words of the first lane, or what lanes before l say, has Links.miss too, so a turn that writes such a word can still use the other laws. rs, ls and gone are Nil for a turn that stays in its call
+# THE PREMISE OF ALL LAWS. A law that reads the words of the first lane has Links.miss too, one on the boards or the banks Links.boards, so a turn that writes such a word can still use the other laws. rs, ls and gone are Nil for a turn that stays in its call
 def Step(+g: N.Prog, +l: Nat, +rs: Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Gc.Le(1n+l, 64n), Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Gc.And(Gone.right(l, g, gone, cs, u), Recs.now(rs, cs, u, w)), Gc.And(Links.fine(ls), Gc.And(Ends.right(l, g, cs2, w), Memory.fits(w)))))))
 
