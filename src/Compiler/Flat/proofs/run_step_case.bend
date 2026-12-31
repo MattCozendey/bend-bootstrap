@@ -198,7 +198,7 @@ def way.stop(+k: List<&2, Word(8n)>, +r0: Nat, +h1: Cd.Code, +m1: Cd.Code, +hc: 
   +g: Bool, +b0: N.Below(R.Cx.env(x), g, fs, kf), +j0: Nat, +y: Cd.Val, +u: Fl.Val, +e2: {Fl.Atom.val(env, Fl.Atom.loc{j0}) == Some{u} : Maybe<&2, Fl.Val>}, +tu: R.True(Fl.Val.is_term(u)), +st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}) == Cd.Step.case(y, k, r0, h1, m1, xs, kf) : Cd.Step},
   +w: Fl.Val, +ew: {Fl.Val.norm(u) == Some{w} : Maybe<&2, Fl.Val>}, +ea: {Fl.Step.arm(w, k, r0, hc, Fl.Code.stuck{}, mc, Fl.Val.snoc(env, w), fs) == Fl.Step.next{Fl.State{Fl.Code.stuck{}, Fl.Val.snoc(env, w), fs}} : Fl.Step}, +ek: {Cd.Step.case(y, k, r0, h1, m1, xs, kf) == Cd.Step.stuck{} : Cd.Step}) ->
   N.Runs(p, x, n0, q, Fl.State{Fa.Code.or(hc, mc, ch => cm => Fl.Code.norm{Fl.Atom.loc{j0}, Fl.Code.arm{Fl.Atom.loc{n}, k, r0, ch, Fl.Code.stuck{}, cm}}), env, fs}):
-  +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}), Cd.Step.case(y, k, r0, h1, m1, xs, kf), Cd.Step.stuck{}, st, ek)), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)) : N.Halts(x, fs)}
+  +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}), Cd.Step.case(y, k, r0, h1, m1, xs, kf), Cd.Step.stuck{}, st, ek)), Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.case{a, k, r0, h1, m1}, xs, kf, e))) : N.Halts(x, fs)}
   Sk.or.stuck(hc, mc, ch => cm => Fl.Code.norm{Fl.Atom.loc{j0}, Fl.Code.arm{Fl.Atom.loc{n}, k, r0, ch, Fl.Code.stuck{}, cm}}, p, x, n0, q, env, fs, stk, two.steps(hc, mc, k, r0, j0, n, w, Fl.State{Fl.Code.stuck{}, Fl.Val.snoc(env, w), fs}, p, x, n0, q, env, fs, s, u, e2, tu, ew, ea, Sk.stuck.runs(p, x, n0, q, Fl.Val.snoc(env, w), fs, stk)))
 
 # The normal form
@@ -300,7 +300,7 @@ def norm.some(w: Maybe<&2, Fl.Val>, -F: Type, facts: F, +k: List<&2, Word(8n)>, 
       norm.ok(w1, F, facts, k, r0, h1, m1, hc, mc, p, x, ls, n, g, n0, q, env, fs, m, a, xs, kf, l, e, i, s, b0, j0, y, u, e2, tu, st, ew, few, cy, h, kh, km)
     case None{}:
       +c = {Fl.Code.arm{Fl.Atom.loc{n}, k, r0, hc, Fl.Code.stuck{}, mc} : Fl.Code}
-      +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}), Cd.Step.case(y, k, r0, h1, m1, xs, kf), Cd.Step.stuck{}, st, Ts.case.none(y, k, r0, h1, m1, xs, kf, h))), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)) : N.Halts(x, fs)}
+      +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}), Cd.Step.case(y, k, r0, h1, m1, xs, kf), Cd.Step.stuck{}, st, Ts.case.none(y, k, r0, h1, m1, xs, kf, h))), Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.case{a, k, r0, h1, m1}, xs, kf, e))) : N.Halts(x, fs)}
       Sk.or.stuck(hc, mc, ch => cm => Fl.Code.norm{Fl.Atom.loc{j0}, Fl.Code.arm{Fl.Atom.loc{n}, k, r0, ch, Fl.Code.stuck{}, cm}}, p, x, n0, q, env, fs, stk, Kt.end(p, x, n0, q, Fl.State{Fl.Code.norm{Fl.Atom.loc{j0}, c}, env, fs},
         (Equal.trans(Fl.Step, Fl.State.step(Nil{}, Fl.State{Fl.Code.norm{Fl.Atom.loc{j0}, c}, env, fs}), Fl.Step.bind(Fl.Val.norm(u), c, env, fs), Fl.Step.stuck{}, Ap.norm.step(Fl.Atom.loc{j0}, c, env, fs, Nil{}, u, e2, tu),
           Equal.cong(Maybe<&2, Fl.Val>, Fl.Step, z => Fl.Step.bind(z, c, env, fs), Fl.Val.norm(u), None{}, ew)), stk)))
@@ -334,7 +334,7 @@ def case.at(at: Fl.Atom, -F: Type, facts: F, +k: List<&2, Word(8n)>, +r0: Nat, +
     case Fl.Atom.loc{+j0}:
       case.val(F, facts, k, r0, h1, m1, hc, mc, p, x, ls, n, g, n0, q, env, fs, m, a, xs, kf, l, e, i, s, b0, j0, y, st, few, ty, Op.term.val(Fl.Atom.loc{j0}, R.Cx.env(x), env, y, i1, ty), f => kh(f)(Unit{}), f => km(f)(Unit{}))
     case Fl.Atom.imm{+v}:
-      Sk.stuck.runs(p, x, n0, q, env, fs, (Sk.stuck.now(x, m, Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}), Cd.Step.case(y, k, r0, h1, m1, xs, kf), Cd.Step.stuck{}, st, pair.none(y, k, r0, h1, m1, xs, kf, Ap.imm.none(R.Cx.env(x), v, y, i1)))), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)))
+      Sk.stuck.runs(p, x, n0, q, env, fs, (Sk.stuck.now(x, m, Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.case{a, k, r0, h1, m1}, xs, kf}), Cd.Step.case(y, k, r0, h1, m1, xs, kf), Cd.Step.stuck{}, st, pair.none(y, k, r0, h1, m1, xs, kf, Ap.imm.none(R.Cx.env(x), v, y, i1)))), Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.case{a, k, r0, h1, m1}, xs, kf, e))))
 
 # LEMMA. hc, mc: the codes of the block for the two ways; facts: what only one of them uses
 def case.right(-F: Type, facts: F, +a: Cd.Atom, +k: List<&2, Word(8n)>, +r0: Nat, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +ka: R.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), +few: R.True(Nat.is_lt(r0, Nms.n16())), +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>,
