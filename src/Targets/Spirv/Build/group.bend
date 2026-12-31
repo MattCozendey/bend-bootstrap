@@ -735,8 +735,8 @@ def Program.code.go(ok: Bool, forks: Bool, +bs: List<&2, Cd.Body>, +n: U32) -> M
     case False{}:
       None{}
 
-def Program.code(+bs: List<&2, Cd.Body>, forks: Bool, +top: Nat) -> Maybe<&2, List<&2, U32>>:
-  Program.code.go(Nat.is_le(top, U32.to_nat(16777215)), forks, bs, U32.from_nat(top))
+def Program.code(+bs: List<&2, Cd.Body>, forks: Bool, +top: Nat, +most: U32) -> Maybe<&2, List<&2, U32>>:
+  Program.code.go(Nat.is_le(top, U32.to_nat(Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215))), forks, bs, U32.from_nat(top))
 
 # Modules
 # -------
@@ -788,21 +788,25 @@ def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
 
 # In a pass the first lane copies 8 words of its frames when it parks, and all passes of a dispatch must fit in the steps that a lane has. So there are many lanes only
 # when the largest function has at most 256 values. Then the pages of all slices are far from 2^32 too
-def Bodies.bytes.of(+many: Bool, bs: List<&2, Cd.Body>, top: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(many, ws), Program.code(bs, many, top))
+def Bodies.bytes.of(+many: Bool, bs: List<&2, Cd.Body>, top: Nat, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(many, ws), Program.code(bs, many, top, most))
 
-def Bodies.bytes.in(forks: Bool, +bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
+def Bodies.bytes.in(forks: Bool, +bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
   +top = Lk.Bodies.top(bs, 8n)
-  Bodies.bytes.of(Bool.and(forks, Nat.is_le(top, 256n)), bs, top)
+  Bodies.bytes.of(Bool.and(forks, Nat.is_le(top, 256n)), bs, top, most)
 
-def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Bodies.bytes.in(Bodies.fork(bs), Bodies.bulk(bs))
+def Bodies.bytes(+bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  Bodies.bytes.in(Bodies.fork(bs), Bodies.bulk(bs), most)
 
+# first with the optimizer and few values, then without it and with as many as a driver allows, as ./impl.bend does
 def Fast(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Maybe<&2, List<&2, Word(8n)>>:
-  Bodies.bytes(Book.bodies(rs, ds, kn))
+  Bodies.bytes(Book.bodies(rs, ds, kn), Bui.Locals.few())
+
+def Plain(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Maybe<&2, List<&2, Word(8n)>>:
+  Bodies.bytes(Book.bodies(rs, ds, kn), Bui.Locals.most())
 
 def Status(rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
-  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes(Bui.Funs.bodies(rs, Bui.Funs.bodies(Tb.Status.funs(s), Nil{}))), Nil{})
+  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes(Bui.Funs.bodies(rs, Bui.Funs.bodies(Tb.Status.funs(s), Nil{})), Bui.Locals.few()), Nil{})
 
 def Own.funs(o: Bd.Own) -> List<&2, Nt.Fun>:
   match o:
@@ -810,4 +814,4 @@ def Own.funs(o: Bd.Own) -> List<&2, Nt.Fun>:
       Rl.Runtime.funs(Layout())
 
 def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Tb.Bytes.build(~Tune.limits(), ~Bd.Own, ~List<&2, Nt.Fun>, ~Own.funs, ~Fast, ~Fast, ~Status, Bd.Own{}, 1000n, p)
+  Tb.Bytes.build(~Tune.limits(), ~Bd.Own, ~List<&2, Nt.Fun>, ~Own.funs, ~Fast, ~Plain, ~Status, Bd.Own{}, 1000n, p)
