@@ -11,6 +11,7 @@
 #   Halts.law, Wants.law, Shows.law     what may come then
 
 import Base
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -24,6 +25,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/passes.bend as Pa
 import ../../Machine/proofs/board_text.bend as Bt
+import ../../Machine/proofs/group.bend as Sl
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
@@ -140,11 +142,52 @@ def Opens(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +z: Me.St) -
 def Lane.vars(+h: L.Here, +z: Me.St) -> Data:
   Gc.And(Gc.And(L.Known(h, z), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), z)), Gc.And(L.Wants(L.Here.l(h), L.Here.two(h), z), Gc.And(L.Var(z, G.Stage(), 0), Gc.And(L.Var(z, Ma.Run(), 1), Gc.And(L.Var(z, G.Fail(), 0), Gc.And(L.Var(z, G.Taken(), 0), L.Learns(z)))))))
 
+# The frame that the lane watches, and its phase, are those of the last entry when the pass is over. Either Top looks at them at the end of this pass (Again); or it has looked at them just now; or the jump left them, and they are
+# those of some passes ago, as L.Watches says it. y: that state, x: where this pass begins
+def Same.four(+y: Me.St, +z: Me.St) -> Data:
+  Gc.And(L.Same.var(y, z, G.Ent()), Gc.And(L.Same.var(y, z, G.Fc()), Gc.And(L.Same.var(y, z, G.Watch()), L.Same.var(y, z, G.Phase()))))
+
+def Runs.test(+n: U32, +x: Me.St) -> Data:
+  Hp.Ex(U32, a => Gc.And({Me.Exp.eval(Pa.Test(), n, C.St.vs(x), C.St.bs(x)) == Some{a} : Maybe<&2, U32>}, {U32.is_ne(a, 0) == True{} : Bool}))
+
+def Since.then(+n: U32, +z: Me.St) -> Data:
+  Hp.Ex(Nat, j => Hp.Ex(Me.St, y => Hp.Ex(Me.St, x => Gc.And(L.Passes(j, n, y, x), Gc.And(Runs.test(n, x), Gc.And({L.Run(Pa.Pass(), n, x) == L.Does(After.code(), n, z) : Maybe<&2, Me.St>}, Gc.And(L.Stays(G.Top(), n, y), Same.four(y, z))))))))
+
+def Looks(+n: U32, +z: Me.St) -> Data:
+  Gc.Alt(L.Var(z, G.Again(), 1), Gc.And(L.Var(z, G.Again(), 0), Gc.Alt(L.Stays(G.Top(), n, z), Since.then(n, z))))
+
+# from y to x, and from x to z
+def same.var(+y: Me.St, +x: Me.St, +z: Me.St, +i: U32, p: L.Same.var(y, x, i), q: L.Same.var(x, z, i)) -> L.Same.var(y, z, i):
+  match p q:
+    case Tuple{+a, Tuple{+ya, +xa}} Tuple{+b, Tuple{+xb, +zb}}:
+      (a, (ya, (%Equal.sym(U32, a, b, K.some.inj(U32, a, b, Equal.trans(Maybe<&2, U32>, Some{a}, Me.At(U32, C.St.vs(x), i, 0), Some{b}, Equal.sym(Maybe<&2, U32>, Me.At(U32, C.St.vs(x), i, 0), Some{a}, xa), xb))) : L.Var(z, i, _); zb)))
+
+def same.four(+y: Me.St, +x: Me.St, +z: Me.St, p: Same.four(y, x), q: Same.four(x, z)) -> Same.four(y, z):
+  match p q:
+    case Tuple{a1, Tuple{a2, Tuple{a3, a4}}} Tuple{b1, Tuple{b2, Tuple{b3, b4}}}:
+      (same.var(y, x, z, G.Ent(), a1, b1), (same.var(y, x, z, G.Fc(), a2, b2), (same.var(y, x, z, G.Watch(), a3, b3), same.var(y, x, z, G.Phase(), a4, b4))))
+
+def looks.of(+n: U32, +x: Me.St, +z: Me.St, +run: L.Var(x, Ma.Run(), 1), w: L.Watches(n, x), +e: {L.Run(Pa.Pass(), n, x) == L.Does(After.code(), n, z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z)) -> Looks(n, z):
+  match w:
+    case (+j, (+y, (ps, (st, f)))):
+      Inr{(a, Inr{(j, (y, (x, (ps, ((1, (run, {==})), (e, (st, same.four(y, x, z, f, s))))))))})}
+
+# FOR A JUMP THAT CHANGES NO ENTRY
+def looks(+h: L.Here, +x: Me.St, +z: Me.St, w: L.Works(h, x), +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(After.code(), L.Here.n(h), z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z)) -> Looks(L.Here.n(h), z):
+  match w:
+    case ((_, (+run, (_, w))), _):
+      looks.of(L.Here.n(h), x, z, run, w, e, a, s)
+
+# where the end of the pass writes the values of the jump (Given of ../../Machine/impl.bend): one or two of them, in the frames of the lane
+def Slot(+two: Nat, +z: Me.St) -> Data:
+  Hp.Ex(U32, a => Hp.Ex(U32, b => Hp.Ex(Nat, i => Gc.And(Gc.And(L.Var(z, Ma.To(), a), L.Var(z, Ma.PD(), b)), Gc.And({Me.Bin.eval(Sh.Bin.shl{}, U32.add(a, b), 1) == Some{Gr.U(i)} : Maybe<&2, U32>}, Gc.And(Gc.Le(64n, i),
+    Gc.Alt(Gc.And(L.Var(z, Ma.Many.var(), 1), Gc.Le(2n+i, Sl.Slice.links(two))), Gc.And(L.Var(z, Ma.Many.var(), 2), Gc.Le(4n+i, Sl.Slice.links(two))))))))))
+
 # THE STATE BEHIND THE OPERATION
 def Called(+h: L.Here, +z: Me.St) -> Type:
-  Lane.vars(h, z) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
-    Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(L.Here.t(h), b) & Gc.And({C.St.bs(y) == C.St.bs(z) : Mm.Buffers}, Gc.And(Opens(L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)),
-      Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(We.Since(L.Here.t(h), L.Here.most(h), b, i, C.St.bs(w)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), L.Here.a(h), L.Here.j(h), L.Here.bs(h), b, i, C.St.bs(w)))))))>>>>
+  Gc.And(Lane.vars(h, z), Gc.And(Looks(L.Here.n(h), z), Slot(L.Here.two(h), z))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
+    Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(L.Here.t(h), b) & Gc.And(Opens(L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)),
+      Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(We.Since(L.Here.t(h), L.Here.most(h), b, i, C.St.bs(w)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), L.Here.a(h), L.Here.j(h), L.Here.bs(h), b, i, C.St.bs(w))))))>>>>
 
 # The laws
 # --------
