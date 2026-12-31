@@ -17,3 +17,18 @@
                 } }
                 is("pops: a record is behind the bottom frame", r >= 32, format!("lane {l} entry {i}: {r:#x}"));
             } }
+// Tracks of lanes_jumps.bend, at the same place. None is false in 12 runs on 4f8f42c5: the seven above, and work_even 7:8, work_chain 11:8, work_four 13:8, keep 40:8, work8 60:8 (500 s). The OLD TEXT is false in most
+            // Tracks of lanes_jumps.bend. es: the entries from own to 45, at most 8; ds: those before 44; os: the rest; xs: from there to 20
+            let all = ripe.min(8);
+            hit(if fc == all { "tracks: 44 is all offers" } else { "tracks: 44 is less than all offers" }, String::new());
+            is("tracks, OLD TEXT: 44 is own + all offers", fc == all, format!("lane {l}: {fc} {ripe}"));
+            is("tracks: own <= 44 <= all offers", own <= fc && fc <= all, format!("lane {l}: own {own} 44 {fc} 45 {ripe} 20 {ent}"));
+            is("tracks: 45 is all offers, or 8 .. 20 when there are 8", ripe == all || all == 8 && 8 <= ripe && ripe <= ent, format!("lane {l}: {ripe} {ent}"));
+            is("tracks: no open one in ds", (own..fc).all(|i| !open(i)), format!("lane {l}: {fc}"));
+            is("tracks: each of os is open or closed", (fc..all).all(|i| open(i) || rec(i) == 0 && phase(i) == 4), format!("lane {l}: {fc} {all}"));
+            is("tracks: each of ds has a record and the phase 1 or 2, or is closed", (own..fc).all(|i| rec(i) != 0 && matches!(phase(i), 1 | 2) || rec(i) == 0 && phase(i) == 4), format!("lane {l}: {:?}", (own..fc).map(|i| (rec(i), phase(i))).collect::<Vec<_>>()));
+            if own == 1 { is("tracks: the own work has the phase 3, and its record is the word 102", phase(0) == 3 && rec(0) == m(l, 102), format!("lane {l}: {} {:#x} {:#x}", phase(0), rec(0), m(l, 102))) }
+            is("tracks: 21 is 0 or 1", m(l, 21) < 2, format!("lane {l}: {}", m(l, 21)));
+            is("tracks: at most 24 entries", ent <= 24, format!("lane {l}: {ent}"));
+            // Tracks of lanes_jumps.bend. es: the entries from own to 45, at most 8; ds: those before 44; os: the rest; xs: from there to 20
+            let all = ripe.min(8);

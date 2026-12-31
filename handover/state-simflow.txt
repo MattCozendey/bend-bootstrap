@@ -220,3 +220,13 @@ LANES, BACK, NOTE, PUSHED (done). Statements: lanes_jumps.bend. The base is 2b7d
   FILES  lanes_top.bend the run of Top; lanes_topped.bend its memory; lanes_atop.bend `top` and `tops.of`: the task of a lane after Top, from ANY change of its entries;
          lanes_pop.bend the run of Pop and Drop; lanes_told.bend the memory after Drop; lanes_note_law.bend only places and lists now
   lanes_past.bend 1415 of 1415: jump takes N.Noted.fine of the state, no premise Up. lanes_joined 3387 of 3387
+  MEASURED (base 4f8f42c5)  the new Tracks as clauses of the reader (handover/pops-clauses.rs): none false in 12 runs, also with 7 to 60 turns for each dispatch; each output right. The old text is false in
+               99300 states of work8 60:8 and in 11791 of 15148 of work8 500:8. In the modes none and asked, where the first lane is alone, it was read too: none false.
+               The reader sees words between two dispatches. Watch, Phase and On are no words, so Last is not measured: it is what Top is proven to do.
+
+TURN.LAW for notes, pushes, pops, skips and joins (lanes_lane.bend, text of simrow d42c1d5b)
+  DONE    lanes_kinds.bend, 1105 of 1105: from Deed.of(n, x) == q, what each test said: is.pushes, is.notes, is.pops, is.skips, is.joins (which instruction, no Due, Soon, Learn or late value, a frame, Join, Watch, Phase)
+  NEEDS   from simwasm: a walk gets one turn longer, and one turn of the walk is one of the lane on what it sees (lanes_walk_more, lanes_own_view, lanes_own_notes on wip/simwasm)
+          from nobody yet: the clauses of the OTHER lanes stay when this lane writes in its cells. N.Lane.goes of each lane names the whole memory (S.View.same), so its walk must be run on the changed memory. Each
+          Turn.law whose turn writes a cell needs it
+
