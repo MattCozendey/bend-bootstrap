@@ -101,6 +101,11 @@ def Slide.rest(vs: List<&2, U32>) -> List<&2, U32>:
 def Local(+fp: U32, i: U32) -> U32:
   O.Left(U32.add(fp, i), 1n)
 
+# the local i of the frame fp is not a register that the collector uses: no write to it changes one
+def Local.is_free(+fp: U32, +i: U32) -> Bool:
+  +w = Local(fp, i)
+  Bool.not(Bool.or(U32.is_eq(w, 20), Bool.or(U32.is_eq(w, 22), U32.is_eq(w, 24))))
+
 # control says so: the locals x and y, Reg.to and Reg.top
 def Slide.has(+m: Mm.Buffers, +fp: U32, +x: U32, +y: U32, +to: U32, +top: U32) -> Data:
   K.P2(K.P2({Me.Read(m, 0, Local(fp, 0)) == Some{x} : Maybe<&2, U32>}, {Me.Read(m, 0, Local(fp, 1)) == Some{y} : Maybe<&2, U32>}),
@@ -115,7 +120,7 @@ def Slide.locals(m: Mm.Buffers, +fp: U32, +x: U32, +y: U32) -> Maybe<&2, Mm.Buff
 # instruction after this one; s: the state of the function after the steps, which the cells must have room for
 def Slide.turn() -> Type:
   @+vs: List<&2, U32> -> @+m: Mm.Buffers -> @+m2: Mm.Buffers -> @+s: Mm.Buffers -> @+fp: U32 -> @+pc: U32 -> @+next: U32 -> @+x: U32 -> @+y: U32 -> @+x2: U32 -> @+y2: U32 -> @+to: U32 -> @+top: U32 ->
-  @has: Slide.has(m, fp, x, y, to, top) -> @vars: K.P2(V(vs, Ma.Fp(), fp), K.P2(V(vs, Ma.Pc(), pc), V(vs, Ma.Next(), next))) -> @size: {Nat.is_lt(U32.to_nat(Gr.Vars()), List.length(&2, U32, vs)) == True{} : Bool} ->
+  @free: {Bool.and(Local.is_free(fp, 0), Local.is_free(fp, 1)) == True{} : Bool} -> @has: Slide.has(m, fp, x, y, to, top) -> @vars: K.P2(V(vs, Ma.Fp(), fp), K.P2(V(vs, Ma.Pc(), pc), V(vs, Ma.Next(), next))) -> @size: {Nat.is_lt(U32.to_nat(Gr.Vars()), List.length(&2, U32, vs)) == True{} : Bool} ->
   @steps: {Slide.steps(8n, Slide{m, x, y}, to, top) == Some{Slide{s, x2, y2}} : Maybe<&2, Slide>} -> @locals: {Slide.locals(s, fp, x2, y2) == Some{m2} : Maybe<&2, Mm.Buffers>} ->
     Sigma<&2, &2, List<&2, U32>, +ws => K.P2({R.Run(Gr.Slide.bulk(), 0, 0, vs, m) == Some{Me.St{ws, m2}} : R.End()}, K.P2({Slide.rest(ws) == Slide.rest(vs) : List<&2, U32>}, V(ws, Ma.Next(), Bool.pick(U32, U32.is_lt(x2, top), pc, next))))>
 
@@ -253,6 +258,7 @@ def Scan.end(+vs: List<&2, U32>, +ws: List<&2, U32>, +m: Mm.Buffers, +m2: Mm.Buf
 # find 0 in the words of the slice: k is Scan.kept{0, a, b, 0} then
 def Scan.turn() -> Type:
   @+vs: List<&2, U32> -> @+m: Mm.Buffers -> @+fp: U32 -> @+rel: U32 -> @+pc: U32 -> @+from: U32 -> @+to: U32 -> @+old: U32 -> @+top: U32 -> @+end: U32 -> @+x: U32 -> @+k: Scan.kept -> @+s0: Scan ->
+  @free: {Bool.and(Local.is_free(fp, 0), Bool.and(U32.is_lt(24, U32.add(rel, Gr.At.follow())), Bool.and(U32.is_lt(rel, U32.add(rel, 128)), Bool.not(Bool.and(U32.is_ge(Local(fp, 0), rel), U32.is_lt(Local(fp, 0), U32.add(rel, 128))))))) == True{} : Bool} ->
   @has: Scan.has(m, fp, rel, from, to, top, x, k) -> @fits: Scan.fits(from, to, old, top, end, k) -> @sized: Scan.sized(m, from, to) ->
   @vars: K.P2(V(vs, Ma.Fp(), fp), K.P2(V(vs, Gr.Rel(), rel), V(vs, Ma.Pc(), pc))) -> @size: {Nat.is_lt(U32.to_nat(Gr.Vars()), List.length(&2, U32, vs)) == True{} : Bool} ->
   @start: {Scan.after(k, m, top, x) == Some{s0} : Maybe<&2, Scan>} -> @run: {Maybe.is_some(&2, Me.St, R.Run(Gr.Scan.bulk(), 0, 0, vs, m)) == True{} : Bool} ->
