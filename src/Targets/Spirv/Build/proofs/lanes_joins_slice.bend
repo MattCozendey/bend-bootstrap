@@ -47,8 +47,15 @@ def Mu() -> Data:
 def At0(+j: U32) -> T.Touch:
   T.Touch{True{}, 0, j}
 
-def Keeps(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Sa.Keeps(Jk.Thin(Jk.Start(l, two), two), u, w)
+# the zones of ./lanes_joins_keeps.bend, and the places ps of the lane in the memory
+def Zones(+a: Nat, +two: Nat, +ps: Re.Spots()) -> Zo.Zones():
+  List.append(&2, Zo.Zone, Jk.Thin(a, two), Sa.Spots(ps))
+
+def zones.no(+a: Nat, +two: Nat, +ps: Re.Spots(), +j: U32, +n: No(Zo.Zones.have(Jk.Thin(a, two), At0(j)))) -> No(Zo.Zones.have(Zones(a, two, ps), At0(j))):
+  Wo.app(Jk.Thin(a, two), Sa.Spots(ps), At0(j), n, Wo.spots.no(ps, j))
+
+def Keeps(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Sa.Keeps(Zones(Jk.Start(l, two), two, ps), u, w)
 
 # where the word is
 # -----------------
@@ -106,19 +113,19 @@ def high.no(+a: Nat, +two: Nat, +i: U32, +j: U32, +e: {U32.to_nat(j) == Nat.add(
 # The words that stay
 # -------------------
 
-def Views(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Re.Room(two)), Gc.And(Keeps(l, two, u, w), Gc.And(S.View.of(u, l, two, v), S.View.of(w, l, two, x))))
+def Views(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Re.Room(two)), Gc.And(Keeps(l, two, ps, u, w), Gc.And(S.View.of(u, l, two, v), S.View.of(w, l, two, x))))
 
 def view.at(+l: Nat, +two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, Sl.Slice.size(two)), h: S.View.of(u, l, two, v)) -> {Me.Read(v, 0, Gr.U(p)) == Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(p))) : Mu()}:
   (a, _) = h
   Sc.words.at(Sl.Slice.size(two), v, u, Ko.Start(l, two), p, K.le.lt(p, Sl.Slice.size(two), hp), a)
 
-def word(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, Sl.Slice.size(two)), +n: No(Zo.Zones.have(Jk.Thin(Jk.Start(l, two), two), At0(U32.add(Ko.Start(l, two), Gr.U(p))))), h: Views(l, two, u, w, v, x)) -> {Me.Read(x, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
+def word(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, Sl.Slice.size(two)), +n: No(Zo.Zones.have(Jk.Thin(Jk.Start(l, two), two), At0(U32.add(Ko.Start(l, two), Gr.U(p))))), h: Views(l, two, ps, u, w, v, x)) -> {Me.Read(x, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
   (_, (k, (a, b))) = h
   +j = {U32.add(Ko.Start(l, two), Gr.U(p)) : U32}
-  K.trans3(Mu(), Me.Read(x, 0, Gr.U(p)), Me.Read(w, 0, j), Me.Read(u, 0, j), Me.Read(v, 0, Gr.U(p)), view.at(l, two, w, x, p, hp, b), V.same.read(u, w, 0, j, Pl.keeps(Jk.Thin(Jk.Start(l, two), two), u, w, 0, j, n, k, {==})), Equal.sym(Mu(), Me.Read(v, 0, Gr.U(p)), Me.Read(u, 0, j), view.at(l, two, u, v, p, hp, a)))
+  K.trans3(Mu(), Me.Read(x, 0, Gr.U(p)), Me.Read(w, 0, j), Me.Read(u, 0, j), Me.Read(v, 0, Gr.U(p)), view.at(l, two, w, x, p, hp, b), V.same.read(u, w, 0, j, Pl.keeps(Zones(Jk.Start(l, two), two, ps), u, w, 0, j, zones.no(Jk.Start(l, two), two, ps, j, n), k, {==})), Equal.sym(Mu(), Me.Read(v, 0, Gr.U(p)), Me.Read(u, 0, j), view.at(l, two, u, v, p, hp, a)))
 
-def room(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, h: Views(l, two, u, w, v, x)) -> Gc.And(Gc.Le(1n+l, 64n), Re.Room(two)):
+def room(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, h: Views(l, two, ps, u, w, v, x)) -> Gc.And(Gc.Le(1n+l, 64n), Re.Room(two)):
   (a, _) = h
   a
 
@@ -127,45 +134,45 @@ def small(+two: Nat, +p: Nat, +h: Low(p)) -> Gc.Le(1n+p, Sl.Slice.size(two)):
   K.le.trans(1n+p, 128n, Sl.Slice.size(two), K.le.trans(1n+p, 64n, 128n, b, {==}), K.le.trans(128n, Sl.Slice.links(two), Sl.Slice.size(two), K.le.add(128n, Nat.mul(32n, two)), K.le.right(128n, Sl.Slice.links(two))))
 
 # LEMMA: a word of the machine
-def low(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: Nat, +hp: Low(p), +h: Views(l, two, u, w, v, x)) -> {Me.Read(x, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
-  +r = {room(l, two, u, w, v, x, h) : Gc.And(Gc.Le(1n+l, 64n), Re.Room(two))}
-  word(l, two, u, w, v, x, p, small(two, p, hp), low.no(Jk.Start(l, two), two, p, U32.add(Ko.Start(l, two), Gr.U(p)), Oz.place(l, two, p, K.p2.fst(Gc.Le(1n+l, 64n), Re.Room(two), r), small(two, p, hp), K.p2.snd(Gc.Le(1n+l, 64n), Re.Room(two), r)), hp), h)
+def low(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: Nat, +hp: Low(p), +h: Views(l, two, ps, u, w, v, x)) -> {Me.Read(x, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
+  +r = {room(l, two, ps, u, w, v, x, h) : Gc.And(Gc.Le(1n+l, 64n), Re.Room(two))}
+  word(l, two, ps, u, w, v, x, p, small(two, p, hp), low.no(Jk.Start(l, two), two, p, U32.add(Ko.Start(l, two), Gr.U(p)), Oz.place(l, two, p, K.p2.fst(Gc.Le(1n+l, 64n), Re.Room(two), r), small(two, p, hp), K.p2.snd(Gc.Le(1n+l, 64n), Re.Room(two), r)), hp), h)
 
 # LEMMA: a link
-def link(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +i: U32, +hi: Gc.Le(1n+U32.to_nat(i), 128n), +n: No(Zo.Zones.have(Wo.Rel(), At0(i))), +h: Views(l, two, u, w, v, x)) -> {S.Link(x, two, i) == S.Link(v, two, i) : Mu()}:
-  +r = {room(l, two, u, w, v, x, h) : Gc.And(Gc.Le(1n+l, 64n), Re.Room(two))}
+def link(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +i: U32, +hi: Gc.Le(1n+U32.to_nat(i), 128n), +n: No(Zo.Zones.have(Wo.Rel(), At0(i))), +h: Views(l, two, ps, u, w, v, x)) -> {S.Link(x, two, i) == S.Link(v, two, i) : Mu()}:
+  +r = {room(l, two, ps, u, w, v, x, h) : Gc.And(Gc.Le(1n+l, 64n), Re.Room(two))}
   +p = Nat.add(Sl.Slice.links(two), U32.to_nat(i))
   +hp = {Sx.in.slice(two, U32.to_nat(i), hi) : Gc.Le(1n+p, Sl.Slice.size(two))}
   +a = Jk.Start(l, two)
   %Equal.sym(U32, U32.add(Gr.U(Sl.Slice.links(two)), i), Gr.U(p), Wo.link.nat(two, i)) : {Me.Read(x, 0, _) == Me.Read(v, 0, _) : Mu()}
-  word(l, two, u, w, v, x, p, hp, high.no(a, two, i, U32.add(Ko.Start(l, two), Gr.U(p)), Equal.trans(Nat, U32.to_nat(U32.add(Ko.Start(l, two), Gr.U(p))), Nat.add(a, p), Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), Oz.place(l, two, p, K.p2.fst(Gc.Le(1n+l, 64n), Re.Room(two), r), hp, K.p2.snd(Gc.Le(1n+l, 64n), Re.Room(two), r)),
+  word(l, two, ps, u, w, v, x, p, hp, high.no(a, two, i, U32.add(Ko.Start(l, two), Gr.U(p)), Equal.trans(Nat, U32.to_nat(U32.add(Ko.Start(l, two), Gr.U(p))), Nat.add(a, p), Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), Oz.place(l, two, p, K.p2.fst(Gc.Le(1n+l, 64n), Re.Room(two), r), hp, K.p2.snd(Gc.Le(1n+l, 64n), Re.Room(two), r)),
     Equal.sym(Nat, Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), Nat.add(a, p), K.add.assoc(a, Sl.Slice.links(two), U32.to_nat(i)))), n), h)
 
-def links(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +i: U32, +y: U32, +hi: Gc.Le(1n+U32.to_nat(i), 128n), +n: No(Zo.Zones.have(Wo.Rel(), At0(i))), +h: Views(l, two, u, w, v, x), +e: S.Link.is(v, two, i, y)) -> S.Link.is(x, two, i, y):
-  Equal.trans(Mu(), S.Link(x, two, i), S.Link(v, two, i), Some{y}, link(l, two, u, w, v, x, i, hi, n, h), e)
+def links(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +i: U32, +y: U32, +hi: Gc.Le(1n+U32.to_nat(i), 128n), +n: No(Zo.Zones.have(Wo.Rel(), At0(i))), +h: Views(l, two, ps, u, w, v, x), +e: S.Link.is(v, two, i, y)) -> S.Link.is(x, two, i, y):
+  Equal.trans(Mu(), S.Link(x, two, i), S.Link(v, two, i), Some{y}, link(l, two, ps, u, w, v, x, i, hi, n, h), e)
 
-def zero(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: Nat, +hp: Low(p), +y: U32, +h: Views(l, two, u, w, v, x), +e: Cc.Read(v, Gr.U(p), y)) -> Cc.Read(x, Gr.U(p), y):
-  Equal.trans(Mu(), Me.Read(x, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), Some{y}, low(l, two, u, w, v, x, p, hp, h), e)
+def zero(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: Nat, +hp: Low(p), +y: U32, +h: Views(l, two, ps, u, w, v, x), +e: Cc.Read(v, Gr.U(p), y)) -> Cc.Read(x, Gr.U(p), y):
+  Equal.trans(Mu(), Me.Read(x, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), Some{y}, low(l, two, ps, u, w, v, x, p, hp, h), e)
 
 # What the state says of each lane
 # --------------------------------
 
-def status(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Views(l, two, u, w, v, x), s: N.Status.right(v)) -> N.Status.right(x):
-  zero(l, two, u, w, v, x, 0n, (Inl{{==}}, {==}), 0, h, s)
+def status(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Views(l, two, ps, u, w, v, x), s: N.Status.right(v)) -> N.Status.right(x):
+  zero(l, two, ps, u, w, v, x, 0n, (Inl{{==}}, {==}), 0, h, s)
 
-def full(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Views(l, two, u, w, v, x), s: N.Full.right(two, v)) -> N.Full.right(two, x):
+def full(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Views(l, two, ps, u, w, v, x), s: N.Full.right(two, v)) -> N.Full.right(two, x):
   match s:
     case Inl{a}:
-      Inl{links(l, two, u, w, v, x, G.At.full(), 0, {==}, {==}, h, a)}
+      Inl{links(l, two, ps, u, w, v, x, G.At.full(), 0, {==}, {==}, h, a)}
     case Inr{a}:
-      Inr{links(l, two, u, w, v, x, G.At.full(), 1, {==}, {==}, h, a)}
+      Inr{links(l, two, ps, u, w, v, x, G.At.full(), 1, {==}, {==}, h, a)}
 
-def blank(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +n: Lr.Nums, +t: Nt.Wd, +h: Views(l, two, u, w, v, x), s: Fc.Blank(n, v, t)) -> Fc.Blank(n, x, t):
+def blank(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +n: Lr.Nums, +t: Nt.Wd, +h: Views(l, two, ps, u, w, v, x), s: Fc.Blank(n, v, t)) -> Fc.Blank(n, x, t):
   (a, (b, ((c1, (c2, (c3, (c4, (c5, c6))))), (d1, (d2, (d3, (d4, d5))))))) = s
-  (Cc.has.kept(n, t, v, x, 15n, low(l, two, u, w, v, x, 30n, (Inr{{==}}, {==}), h), low(l, two, u, w, v, x, 31n, (Inr{{==}}, {==}), h), a), (Cc.has.kept(n, Nt.Wd.num{0n}, v, x, 22n, low(l, two, u, w, v, x, 44n, (Inr{{==}}, {==}), h), low(l, two, u, w, v, x, 45n, (Inr{{==}}, {==}), h), b),
-    ((zero(l, two, u, w, v, x, 17n, (Inr{{==}}, {==}), 0, h, c1), (zero(l, two, u, w, v, x, 19n, (Inr{{==}}, {==}), 0, h, c2), (zero(l, two, u, w, v, x, 21n, (Inr{{==}}, {==}), 0, h, c3), (zero(l, two, u, w, v, x, 23n, (Inr{{==}}, {==}), 0, h, c4), (zero(l, two, u, w, v, x, 25n, (Inr{{==}}, {==}), 0, h, c5), zero(l, two, u, w, v, x, 27n, (Inr{{==}}, {==}), 0, h, c6)))))),
-      (zero(l, two, u, w, v, x, 29n, (Inr{{==}}, {==}), 0, h, d1), (zero(l, two, u, w, v, x, 41n, (Inr{{==}}, {==}), 0, h, d2), (zero(l, two, u, w, v, x, 43n, (Inr{{==}}, {==}), 0, h, d3), (zero(l, two, u, w, v, x, 51n, (Inr{{==}}, {==}), 0, h, d4), zero(l, two, u, w, v, x, 55n, (Inr{{==}}, {==}), 0, h, d5))))))))
+  (Cc.has.kept(n, t, v, x, 15n, low(l, two, ps, u, w, v, x, 30n, (Inr{{==}}, {==}), h), low(l, two, ps, u, w, v, x, 31n, (Inr{{==}}, {==}), h), a), (Cc.has.kept(n, Nt.Wd.num{0n}, v, x, 22n, low(l, two, ps, u, w, v, x, 44n, (Inr{{==}}, {==}), h), low(l, two, ps, u, w, v, x, 45n, (Inr{{==}}, {==}), h), b),
+    ((zero(l, two, ps, u, w, v, x, 17n, (Inr{{==}}, {==}), 0, h, c1), (zero(l, two, ps, u, w, v, x, 19n, (Inr{{==}}, {==}), 0, h, c2), (zero(l, two, ps, u, w, v, x, 21n, (Inr{{==}}, {==}), 0, h, c3), (zero(l, two, ps, u, w, v, x, 23n, (Inr{{==}}, {==}), 0, h, c4), (zero(l, two, ps, u, w, v, x, 25n, (Inr{{==}}, {==}), 0, h, c5), zero(l, two, ps, u, w, v, x, 27n, (Inr{{==}}, {==}), 0, h, c6)))))),
+      (zero(l, two, ps, u, w, v, x, 29n, (Inr{{==}}, {==}), 0, h, d1), (zero(l, two, ps, u, w, v, x, 41n, (Inr{{==}}, {==}), 0, h, d2), (zero(l, two, ps, u, w, v, x, 43n, (Inr{{==}}, {==}), 0, h, d3), (zero(l, two, ps, u, w, v, x, 51n, (Inr{{==}}, {==}), 0, h, d4), zero(l, two, ps, u, w, v, x, 55n, (Inr{{==}}, {==}), 0, h, d5))))))))
 
-def made(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +k: U32, +h: Views(l, two, u, w, v, x), s: N.Made.before(v, two, k)) -> N.Made.before(x, two, k):
+def made(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +k: U32, +h: Views(l, two, ps, u, w, v, x), s: N.Made.before(v, two, k)) -> N.Made.before(x, two, k):
   (+y, (a, b)) = s
-  (y, (links(l, two, u, w, v, x, G.At.made(), y, {==}, {==}, h, a), b))
+  (y, (links(l, two, ps, u, w, v, x, G.At.made(), y, {==}, {==}, h, a), b))

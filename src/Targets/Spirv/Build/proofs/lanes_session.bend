@@ -115,9 +115,9 @@ def Start(+code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Gr
 
 # out of memory before the first turn; or at the first turn, after k steps with the memory m, the words of the lanes are as More of ./lanes_boot.bend says, and from there the machine does what the source says
 def Runs(+c: Rp.Source, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32) -> Data:
-  Either<&2, &2, Bt.BootOom.of(91n, Start(code, rounds, grows, i, rs), Nil{}, most),
+  Either<&2, &2, K.P2(Bt.BootOom.of(91n, Start(code, rounds, grows, i, rs), Nil{}, most), Lo.Is.oom(Lk2.Said(bs, forks, ms, most, grows))),
     Sigma<&2, &2, Ln.Grants(), gs => Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m => K.P2(K.P2(L.Le(k, 91n), K.P2(Bl.Same3(Sv.Spirv.first(code), m), Lo.More(Lk2.Nums(bs, forks, ms), m, Bg.Slices.pages(U32.from_nat(Lk2.Top(bs)))))),
-      Ss.SessionOut(Ss.TurnsBound(rs, Fb(c, nf)), nf, Prog(c), i, rs, Nil{}, Lo.Regs(), Rt.Start.pages(~Tune.layout()), Sure.Steps(k, Start(code, rounds, grows, i, rs), most), gs, Nil{}, most))>>>>
+      K.P2(Lo.Said(Lk2.Said(bs, forks, ms, most, grows), gs, most), Ss.SessionOut(Ss.TurnsBound(rs, Fb(c, nf)), nf, Prog(c), i, rs, Nil{}, Lo.Regs(), Rt.Start.pages(~Tune.layout()), Sure.Steps(k, Start(code, rounds, grows, i, rs), most), gs, Nil{}, most)))>>>>
 
 def turn.plain(+nn: Re.Nums) -> {Re.Body.here(nn, Ly.Body.ws(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n))) == Ly.Body.ws(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)) : List<&2, Cd.Word32>}:
   {==}
@@ -192,16 +192,16 @@ def runs.on(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms:
   h: Lk2.Starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most)) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
   match h:
     case Tuple{_, Inl{oom}}: Inl{oom}
-    case Tuple{Tuple{_, hp}, Inr{Tuple{+gs, Tuple{+k, Tuple{+m, Tuple{Tuple{hk, Tuple{+s3, Tuple{s2, Tuple{+z1, Tuple{z2, Tuple{r5, Tuple{inv, hat}}}}}}}, more}}}}}}:
+    case Tuple{Tuple{_, hp}, Inr{Tuple{+gs, Tuple{sd, Tuple{+k, Tuple{+m, Tuple{Tuple{hk, Tuple{+s3, Tuple{s2, Tuple{+z1, Tuple{z2, Tuple{r5, Tuple{inv, hat}}}}}}}, more}}}}}}}:
       +nn = Lk2.Nums(bs, forks, ms)
       +a = Sv.Spirv.first(code)
       +v = valid.funs(Re.Marks.has_host(ms), c, ds, valid)
       Inr{(gs, (k, (m, ((hk, (s3, more)),
-        goes(c, ds, bs, forks, ms, nf, i, rs, most, Sure.Steps(k, Start(code, rounds, grows, i, rs), most), m, gs, hh, hm, t24, hp,
+        (sd, goes(c, ds, bs, forks, ms, nf, i, rs, most, Sure.Steps(k, Start(code, rounds, grows, i, rs), most), m, gs, hh, hm, t24, hp,
           Ss.env.same3(c, ds, Lk2.Top(bs), Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, a, m, s3, env),
           Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), nn, a, m, U32.add(Lk2.TurnAt(bs, forks), 1), U32.add(U32.add(Lk2.TurnAt(bs, forks), 1), 76), s3, bl),
           (inv, (r5, (Ss.flat_zero.of.none(m, Mm.Buffers.at(m, 2), {==}, s2), (Ss.size_most.to.bound(m, 1, most, hm, z1), (Ss.size_most.to.bound(m, 2, most, hm, z2), ({==}, ({==}, Unit{}))))))), hat,
-          K.p2.fst(Found(c, Rt.Rt.alloc(), 1n), Found(c, Rt.Rt.run(), 2n), v), K.p2.snd(Found(c, Rt.Rt.alloc(), 1n), Found(c, Rt.Rt.run(), 2n), v))))))}
+          K.p2.fst(Found(c, Rt.Rt.alloc(), 1n), Found(c, Rt.Rt.run(), 2n), v), K.p2.snd(Found(c, Rt.Rt.alloc(), 1n), Found(c, Rt.Rt.run(), 2n), v)))))))}
 
 def runs.at(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32, +code: List<&2, U32>,
   +hh: {Re.Marks.has_host(ms) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk2.Top(bs)) == True{} : Bool}, +valid: {Va.Program.is_valid(Re.Marks.has_host(ms), Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms),

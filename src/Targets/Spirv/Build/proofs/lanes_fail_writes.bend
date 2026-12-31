@@ -2,7 +2,7 @@
 # ===============================================
 #
 # GiveUp of ../../Machine/group.bend is the only code of a turn that sets Fail. This file goes through the text of a turn, on all its ways at once: a state says what a way has done so far (St), and Flow gives the states
-# after a code. LEMMA sound: a run ends in one of them. So the text alone says this (LEMMA turn.wrote): when a turn of a lane, on its slice, ends from Fail 0 with another Fail, then it wrote no more than the words 4 and 5 of its slice and one link (87),
+# after a code. LEMMA sound: a run ends in one of them. So the text alone says this (LEMMA turn.wrote): when a turn of a lane, on its slice, ends from Fail 0 with another Fail, then it wrote no more than one link (87),
 # and the variables that the save reads are as before the turn (Clean). The one other way is the end of a collection, a goto with the first word 1920 (Settle): t0 leaves it out, and it is a case of its own.
 
 import Base
@@ -375,7 +375,7 @@ def both(-P: Type, +o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Xs(), +v: M
 # ----------------------------------------------
 
 def Words(+b: U32, +rl: U32) -> Zo.Zones():
-  [Zo.Zone{True{}, 0, U32.to_nat(U32.add(b, 4)), 1n}, Zo.Zone{True{}, 0, U32.to_nat(U32.add(b, 5)), 1n}, Zo.Zone{True{}, 0, U32.to_nat(U32.add(b, U32.add(rl, G.At.full()))), 1n}]
+  [Zo.Zone{True{}, 0, U32.to_nat(U32.add(b, U32.add(rl, G.At.full()))), 1n}]
 
 def Is.link(e: Sh.Exp, +i: U32) -> Bool:
   match e:
@@ -395,7 +395,7 @@ def Is.link(e: Sh.Exp, +i: U32) -> Bool:
       False{}
 
 def Is.word(+e: Sh.Exp) -> Bool:
-  Is.k(e, 4) || (Is.k(e, 5) || Is.link(e, G.At.full()))
+  Is.link(e, G.At.full())
 
 # as the lane finds them, in its slice
 def Is.own(e: Sh.Exp) -> Bool:
@@ -454,44 +454,21 @@ def here(+a: Nat) -> Yes(Nat.is_le(a, a) && Nat.is_lt(a, Nat.add(a, 1n))):
   %Equal.sym(Nat, Nat.add(a, 1n), 1n+a, K.add.comm(a, 1n)) : Yes(Nat.is_le(a, a) && Nat.is_lt(a, _))
   K.and.i(Nat.is_le(a, a), Nat.is_lt(a, 1n+a), K.le.refl(a), K.le.lt(a, 1n+a, K.le.refl(1n+a)))
 
-def three.a(a: Bool, +b: Bool, +c: Bool, h: Yes(a)) -> Yes(a || (b || (c || False{}))):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff(Yes(b || (c || False{})), h)
-
-def three.b(a: Bool, b: Bool, +c: Bool, h: Yes(b)) -> Yes(a || (b || (c || False{}))):
-  match a b h:
-    case True{} _ _:
-      {==}
-    case False{} True{} _:
-      {==}
-    case False{} False{} h:
-      K.ff(Yes(c || False{}), h)
-
-def three.c(a: Bool, b: Bool, c: Bool, h: Yes(c)) -> Yes(a || (b || (c || False{}))):
-  match a b c h:
-    case True{} _ _ _:
-      {==}
-    case False{} True{} _ _:
-      {==}
-    case False{} False{} True{} _:
-      {==}
-    case False{} False{} False{} h:
-      h
-
 # whether the word j is the one word x
 def At(+x: U32, +j: U32) -> Bool:
   Nat.is_le(U32.to_nat(x), U32.to_nat(j)) && Nat.is_lt(U32.to_nat(j), Nat.add(U32.to_nat(x), 1n))
 
+def alone(a: Bool, h: Yes(a)) -> Yes(a || False{}):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
 def writes.of(+e: Sh.Exp, +b: U32, +rl: U32, +n: U32, +vs: Xs(), +v: Mm.Buffers, +z: U32, +a: S.Vars.has(vs, G.Rel(), rl), h: Yes(Is.word(e)), +g: Ev(e, n, vs, v, z)) -> Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, z))):
-  +x = U32.add(b, 4)
-  +y = U32.add(b, 5)
   +w = U32.add(b, U32.add(rl, G.At.full()))
-  or.case(Is.k(e, 4), Is.k(e, 5) || Is.link(e, G.At.full()), Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, z))), h, p => (%Equal.sym(U32, z, 4, is.k(e, 4, n, vs, v, z, p, g)) : Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, _))); three.a(At(x, x), At(y, x), At(w, x), here(U32.to_nat(x)))),
-    k => or.case(Is.k(e, 5), Is.link(e, G.At.full()), Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, z))), k, p => (%Equal.sym(U32, z, 5, is.k(e, 5, n, vs, v, z, p, g)) : Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, _))); three.b(At(x, y), At(y, y), At(w, y), here(U32.to_nat(y)))),
-      p => (%Equal.sym(U32, z, U32.add(rl, G.At.full()), is.link(e, G.At.full(), rl, n, vs, v, z, a, p, g)) : Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, _))); three.c(At(x, w), At(y, w), At(w, w), here(U32.to_nat(w))))))
+  %Equal.sym(U32, z, U32.add(rl, G.At.full()), is.link(e, G.At.full(), rl, n, vs, v, z, a, h, g)) : Yes(Tt.Writes(Words(b, rl), 0, U32.add(b, _)))
+  alone(At(w, w), here(U32.to_nat(w)))
 
 def writes.op(+o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +b: U32, +rl: U32, +n: U32, +vs: Xs(), +v: Mm.Buffers, +z: U32, +a: S.Vars.has(vs, G.Rel(), rl), +c: S.Vars.has(vs, G.Base(), b), +h: Yes(Is.add(o) && (Is.var(x, G.Base()) && Is.word(y))), g: Ev(Sh.Exp.op{o, x, y}, n, vs, v, z)) -> Yes(Tt.Writes(Words(b, rl), 0, z)):
   +h1 = K.and.r(Is.add(o), Is.var(x, G.Base()) && Is.word(y), h)
