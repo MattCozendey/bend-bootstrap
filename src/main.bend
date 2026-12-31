@@ -55,6 +55,7 @@ import ./Targets/Pair/proofs/low_halts.bend as PairHaltsProof
 import ./Targets/Pair/proofs/erase.bend as PairEraseProof
 import ./Targets/shared/roles/main.bend as RoleMain
 import ./Targets/shared/roles/worker.bend as RoleWorker
+import ./Targets/Pair/tuning.bend as PairTuning
 import ./Targets/shared/roles/proofs/field_write.bend as RoleFieldProof
 import ./Targets/Spirv/Build/group.bend as LaneBuild
 import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
@@ -89,6 +90,7 @@ import ./Targets/Pair/proofs/link/evict.bend as PairEvictProof
 import ./Targets/Pair/proofs/link/cut_go.bend as PairCutProof
 import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Targets/Pair/proofs/link/row_go.bend as PairRowProof
+import ./Targets/Pair/live.bend as PairLive
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
@@ -116,6 +118,7 @@ import ./Targets/Spirv/proofs/roles_valid.bend as SpirvRolesValid
 import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
+import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
 import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
 import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet
 import ./Targets/shared/roles/proofs/more_run.bend as RolesMoreRun
