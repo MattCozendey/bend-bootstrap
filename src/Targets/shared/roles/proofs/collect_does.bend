@@ -199,3 +199,7 @@ def both.of(-P: Nt.Res -> Data, +plain: Bool, +k: Nat, +j: Nat, +xs: Sp.Tree, +z
       +u = Sp.Tree.count(vs)
       goes.on(P, plain, 4n+k, j, n, pf, s, room, v, c, d, ls, el, m, r, g, ws, fs, u, fine, a, us, l32, es, puts, rooms, top, r1, h, end, ends, pl, run1, b, m2, rg, h2, end2, ends2, pl2, us2, run2,
         goes(top, b, Cr.Loaded(m2, Nat.add(n, b), Ss.Slots.values(s), u), rg, h2, Nt.Mem.get(m2, Nat.add(n, b)), end2, ends2, Cm.placed.first(n, u, b, end2, L.snd(Sp.Le(Nat.add(u, Ss.Slots.values(s)), b), Sp.Le(Nat.add(Cm.Size(n, u), b), end2), pl2)), new))
+
+def heap.engine(-y: Rt.Layout, -r: Sp.Regs, -g: Hp.Eng, -new: Ch.Spots(), -old: Ch.Spots(), -k: Nat, h: Ck.Heap(y, r, g, new, old, k)) -> En.Engine(g):
+  (_, (_, (_, (ok, _)))) = h
+  ok
