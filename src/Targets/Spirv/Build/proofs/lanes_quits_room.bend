@@ -15,6 +15,7 @@ import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/group.bend as Sl
+import ../../Shader/proofs/meaning.bend as Me
 import ../../Code/impl.bend as Cd
 import ../../Machine/proofs/passes_count.bend as Pc
 import ../../Machine/proofs/slice.bend as Sc
@@ -22,15 +23,18 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_apart.bend as Ap
 import ./lanes_clean_code.bend as Cc
+import ./lanes_joins_slice.bend as Js
 import ./lanes_links.bend as Ln
 import ./lanes_quits_slice.bend as Qi
 import ./lanes_quits_zones.bend as Qz
 import ./lanes_rest.bend as Re
 import ./lanes_rest_clear.bend as Cl
 import ./lanes_rest_held.bend as Hd
+import ./lanes_rest_idle.bend as Id
 import ./lanes_rest_places.bend as Pl
 import ./lanes_rest_seen.bend as Sn
 import ./lanes_room.bend as Ro2
+import ./lanes_room_rest.bend as Rr2
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_told_words.bend as Tw
@@ -95,16 +99,46 @@ def idle(s: S.Space, +l: Nat, +two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w:
 # The room
 # --------
 
-def rests.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(N.Prog.layout(g))), +of: Ap.Of(ss, l, s), +fit: S.Space.fit(N.Prog.layout(g), s),
+# x sees the memory w, and has the registers
+def rests.at(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(N.Prog.layout(g))), +of: Ap.Of(ss, l, s),
   +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}), +r: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), +k: Sa.Keeps(Re.Zones(g, l, Bare(m, shown, notes), rs, Qz.Links(), Nil{}), u, w),
-  +a: S.View.of(u, l, N.Prog.two(g), v), +b: S.View.of(w, l, N.Prog.two(g), x), +h: Qi.Views(l, N.Prog.two(g), ks, u, w, v, x), +e: Nat, +nx: Nt.Wd, +id: N.Space.idle(N.Prog.nums(g), v, Ro2.Grown(s, e, nx)), +co: Ro2.Counts(N.Prog.nums(g), v, s)) ->
-  Gc.And(Ap.Of(N.Cells.lanes(Ro2.Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx)), l, Ro2.Grown(s, e, nx)), N.Room.rests(N.Prog.nums(g), Ro2.Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx), x, Ro2.Grown(s, e, nx))):
+  +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1), +e: Nat, +nx: Nt.Wd, +id: N.Space.idle(N.Prog.nums(g), x, Ro2.Grown(s, e, nx)), +co: Ro2.Counts(N.Prog.nums(g), v, s)) -> N.Room.rests(N.Prog.nums(g), Ro2.Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx), x, Ro2.Grown(s, e, nx)):
   +y = N.Prog.layout(g)
   +n = N.Prog.nums(g)
-  +two = N.Prog.two(g)
-  +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
-  +z = Sl.Slice.size(two)
-  +ev = {Tk.same.one(v, u, Tk.shared.at(v, u, Ln.Start(l, two), z, a)) : Sc.Buffer.same(v, u, 1)}
-  +ex = {Tk.same.one(x, w, Tk.shared.at(x, w, Ln.Start(l, two), z, b)) : Sc.Buffer.same(x, w, 1)}
+  +fit = {Rr2.space.fit(y, m, shown, notes, ss, l, s, of, fine) : S.Space.fit(y, s)}
   +f = {Sn.move(Nat.double(960n), u, w, v, x, 1, Nat.double(Ro2.First(s)), ev, ex, frame.of(g, l, rs, m, shown, notes, ss, s, u, w, of, fine, r, k, Hd.parts(g, m, shown, notes, ss, u, fine, re))) : Frame(s, v, x)}
-  (Ro2.there(rs, cs, l, s, e, nx), Ro2.rests(n, y, rs, cs, u, w, x, l, s, e, nx, ws, of, fit, fine, r, idle(Ro2.Grown(s, e, nx), l, two, ks, u, w, v, x, n, h, id), counts(n, y, s, v, x, Ro2.based(y, s, ws, fit), f, co)))
+  Ro2.rests(n, y, rs, S.Cells{m, shown, notes, ss}, u, w, x, l, s, e, nx, ws, of, fit, fine, r, id, counts(n, y, s, v, x, Ro2.based(y, s, ws, fit), f, co))
+
+# the first 64 words of the first lane are the machine
+def view.low(k: Nat, +y: Mm.Buffers, +w: Mm.Buffers, +z: Nat, +le: Gc.Le(k, z), +h: Sc.Words.same(z, y, w, 0)) -> S.Words.both(k, y, 0, 0n, w, 0, 0n):
+  match k le:
+    case 0n _:
+      Unit{}
+    case 1n++p +le:
+      ((%Gr.zero.l(Gr.U(p)) : {Me.Read(y, 0, Gr.U(p)) == Me.Read(w, 0, _) : Maybe<&2, U32>}; Sc.words.at(z, y, w, 0, p, K.le.lt(p, z, le), h)), view.low(p, y, w, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), le), h))
+
+def Views(+g: N.Prog, +l: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers) -> Data:
+  Qi.Views(l, N.Prog.two(g), ks, u, w, v, x)
+
+# LEMMA: what the lane l sees
+def rests(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(N.Prog.layout(g))), +of: Ap.Of(ss, l, s),
+  +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}), +r: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), +k: Sa.Keeps(Re.Zones(g, l, Bare(m, shown, notes), rs, Qz.Links(), Nil{}), u, w),
+  +a: S.View.of(u, l, N.Prog.two(g), v), +b: S.View.of(w, l, N.Prog.two(g), x), +h: Views(g, l, ks, u, w, v, x), +e: Nat, +nx: Nt.Wd, +id: N.Space.idle(N.Prog.nums(g), v, Ro2.Grown(s, e, nx)), +co: Ro2.Counts(N.Prog.nums(g), v, s)) -> N.Room.rests(N.Prog.nums(g), Ro2.Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx), x, Ro2.Grown(s, e, nx)):
+  +two = N.Prog.two(g)
+  +z = Sl.Slice.size(two)
+  rests.at(g, l, rs, m, shown, notes, ss, s, u, w, v, x, ws, of, fine, re, r, k, Tk.same.one(v, u, Tk.shared.at(v, u, Ln.Start(l, two), z, a)), Tk.same.one(x, w, Tk.shared.at(x, w, Ln.Start(l, two), z, b)), e, nx,
+    idle(Ro2.Grown(s, e, nx), l, two, ks, u, w, v, x, N.Prog.nums(g), h, id), co)
+
+def first.idle(+two: Nat, s: S.Space, +n: Lr.Nums, +x: Mm.Buffers, +w: Mm.Buffers, b: S.View.of(w, 0n, two, x), g: N.Space.idle(n, x, s)) -> N.Space.idle(n, w, s):
+  match b:
+    case Tuple{+c, _}:
+      Id.idle.space(s, x, w, view.low(64n, x, w, Sl.Slice.size(two), Js.small(two, 63n, (Inr{{==}}, {==})), c), n, g)
+
+# LEMMA: the first lane, on the whole memory
+def rests.first(+g: N.Prog, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(N.Prog.layout(g))), +of: Ap.Of(ss, 0n, s),
+  +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}), +r: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), +k: Sa.Keeps(Re.Zones(g, 0n, Bare(m, shown, notes), rs, Qz.Links(), Nil{}), u, w),
+  +a: S.View.of(u, 0n, N.Prog.two(g), v), +b: S.View.of(w, 0n, N.Prog.two(g), x), +h: Views(g, 0n, ks, u, w, v, x), +e: Nat, +nx: Nt.Wd, +id: N.Space.idle(N.Prog.nums(g), v, Ro2.Grown(s, e, nx)), +co: Ro2.Counts(N.Prog.nums(g), v, s)) -> N.Room.rests(N.Prog.nums(g), Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 0n, s, e, nx), w, Ro2.Grown(s, e, nx)):
+  +two = N.Prog.two(g)
+  +z = Sl.Slice.size(two)
+  rests.at(g, 0n, rs, m, shown, notes, ss, s, u, w, v, w, ws, of, fine, re, r, k, Tk.same.one(v, u, Tk.shared.at(v, u, Ln.Start(0n, two), z, a)), {==}, e, nx,
+    first.idle(two, Ro2.Grown(s, e, nx), N.Prog.nums(g), x, w, b, idle(Ro2.Grown(s, e, nx), 0n, two, ks, u, w, v, x, N.Prog.nums(g), h, id)), co)

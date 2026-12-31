@@ -79,9 +79,13 @@ def room(d: M.Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers, f: M.Fits(d, two, w, bs
 def Thin(+l: Nat, +two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Sa.Keeps(Qh.Zones(l, two, ks), u, w)
 
+# cells without a lane: the save writes no word of the lane's space
+def Bare() -> S.Cells:
+  S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}
+
 # what the lane sees behind its save: v the slice before it, y the one behind it
 def Saves(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Tk.Turn(L.Save.code(), Gr.U(l), ys, v, ds, us, y, w, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g))), Gc.And(Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), Gc.And(Sa.Keeps(Qz.Zones(g, l, cs, id, es, b, w), yb, w), Thin(l, N.Prog.two(g), Sw2.Notes(es, b, id), yb, w))))
+  Gc.And(Tk.Turn(L.Save.code(), Gr.U(l), ys, v, ds, us, y, w, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g))), Gc.And(Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), Gc.And(Gc.And(Sa.Keeps(Qz.Zones(g, l, cs, id, es, b, w), yb, w), Sa.Keeps(Qz.Zones(g, l, Bare(), id, es, b, w), yb, w)), Thin(l, N.Prog.two(g), Sw2.Notes(es, b, id), yb, w))))
 
 def Done(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers) -> Data:
   Hp.Ex(Vs(), us => Hp.Ex(Mm.Buffers, y => Hp.Ex(Mm.Buffers, w => Saves(g, l, cs, id, es, b, yb, ys, ds, v, us, y, w))))
@@ -103,7 +107,7 @@ def ran.on(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +vs:
     case Tuple{+w, Tuple{+d, _}}:
       +two = N.Prog.two(g)
       +t = {(Qk.local(), (s2, (run, d))) : Tk.Turn(L.Save.code(), Gr.U(l), ys, v, ds, us, y, w, Ln.Start(l, two), Sl.Slice.size(two))}
-      (us, (y, (w, (t, (lf, (Qz.keeps(g, l, cs, id, es, b, vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, ri, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf)), Qh.keeps(l, two, Sw2.Notes(es, b, id), vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf))))))))
+      (us, (y, (w, (t, (lf, ((Qz.keeps(g, l, cs, id, es, b, vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, ri, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf)), Qz.keeps(g, l, Bare(), id, es, b, vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, ri, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf))), Qh.keeps(l, two, Sw2.Notes(es, b, id), vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf))))))))
 
 # the save runs on what the lane sees, so it runs
 def ran(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +vs: Vs(), +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +us: Vs(), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +ri: Fd.Records.in(es, b, v),
