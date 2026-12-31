@@ -27,31 +27,31 @@ import ./steps.bend as Sp
 
 # the stretches that one turn can have
 def Wide(+z: Nat) -> Nat:
-  Nat.mul(1n+z, 3n)
+  Nat.mul(1n+z, 6n)
 
 # w: how many turns can come
 def Left(+w: Nat, +z: Nat, a: Sp.Far) -> Nat:
   match a:
-    case Sp.Far{t, m, k}: Nat.add(Nat.mul(Nat.sub(w, t), Wide(z)), Nat.add(Nat.mul(Nat.sub(z, m), 3n), Nat.sub(2n, k)))
+    case Sp.Far{t, m, k}: Nat.add(Nat.mul(Nat.sub(w, t), Wide(z)), Nat.add(Nat.mul(Nat.sub(z, m), 6n), Nat.sub(5n, k)))
 
 # the places that a chain has
 def Within(+w: Nat, +z: Nat, a: Sp.Far) -> Data:
   match a:
-    case Sp.Far{t, m, k}: Gc.And(Gc.Le(t, w), Gc.And(Gc.Le(m, z), Gc.Le(k, 2n)))
+    case Sp.Far{t, m, k}: Gc.And(Gc.Le(t, w), Gc.And(Gc.Le(m, z), Gc.Le(k, 5n)))
 
 # one more of c is gone
 def drop(+c: Nat, +i: Nat, +j: Nat, +x: Nat, +lt: Gc.Lt(i, j), +le: Gc.Le(j, x)) -> Gc.Le(Nat.add(c, Nat.mul(Nat.sub(x, j), c)), Nat.mul(Nat.sub(x, i), c)):
   Ne.mul.up(1n+Nat.sub(x, j), Nat.sub(x, i), c, Ne.sub.less(x, i, j, K.lt.le.lt(i, j, x, lt, le), lt))
 
-def rest.most(+z: Nat, +m: Nat, +k: Nat) -> Gc.Le(1n+Nat.add(Nat.mul(Nat.sub(z, m), 3n), Nat.sub(2n, k)), Wide(z)):
-  L.lin([Nat.mul(Nat.sub(z, m), 3n), Nat.sub(2n, k), Nat.mul(z, 3n)], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.C{3n}, L.V{2n}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.C{2n}}],
-    (Ne.mul.up(Nat.sub(z, m), z, 3n, K.sub.le(z, m)), (K.sub.le(2n, k), Unit{})), {==})
+def rest.most(+z: Nat, +m: Nat, +k: Nat) -> Gc.Le(1n+Nat.add(Nat.mul(Nat.sub(z, m), 6n), Nat.sub(5n, k)), Wide(z)):
+  L.lin([Nat.mul(Nat.sub(z, m), 6n), Nat.sub(5n, k), Nat.mul(z, 6n)], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.C{6n}, L.V{2n}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.C{5n}}],
+    (Ne.mul.up(Nat.sub(z, m), z, 6n, K.sub.le(z, m)), (K.sub.le(5n, k), Unit{})), {==})
 
 def turn.less(+c: Nat, +x: Nat, +y: Nat, +r: Nat, +s: Nat, +h: Gc.Le(Nat.add(c, x), y), +g: Gc.Le(1n+r, c)) -> Gc.Le(1n+Nat.add(x, r), Nat.add(y, s)):
   L.lin([c, x, y, r, s], L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}, L.P{L.V{2n}, L.V{4n}}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{0n}}], (h, (g, Unit{})), {==})
 
-def step.less(+c: Nat, +x: Nat, +y: Nat, +r: Nat, +s: Nat, +h: Gc.Le(Nat.add(3n, x), y), +g: Gc.Le(r, 2n)) -> Gc.Le(1n+Nat.add(c, Nat.add(x, r)), Nat.add(c, Nat.add(y, s))):
-  L.lin([c, x, y, r, s], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{3n}}}}, L.P{L.V{0n}, L.P{L.V{2n}, L.V{4n}}}, [L.F{L.P{L.C{3n}, L.V{1n}}, L.V{2n}}, L.F{L.V{3n}, L.C{2n}}], (h, (g, Unit{})), {==})
+def step.less(+c: Nat, +x: Nat, +y: Nat, +r: Nat, +s: Nat, +h: Gc.Le(Nat.add(6n, x), y), +g: Gc.Le(r, 5n)) -> Gc.Le(1n+Nat.add(c, Nat.add(x, r)), Nat.add(c, Nat.add(y, s))):
+  L.lin([c, x, y, r, s], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{3n}}}}, L.P{L.V{0n}, L.P{L.V{2n}, L.V{4n}}}, [L.F{L.P{L.C{6n}, L.V{1n}}, L.V{2n}}, L.F{L.V{3n}, L.C{5n}}], (h, (g, Unit{})), {==})
 
 def kind.less(+c: Nat, +x: Nat, +r: Nat, +s: Nat, +h: Gc.Le(1n+r, s)) -> Gc.Le(1n+Nat.add(c, Nat.add(x, r)), Nat.add(c, Nat.add(x, s))):
   L.lin([c, x, r, s], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{3n}}}, [L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], (h, Unit{}), {==})
@@ -60,14 +60,14 @@ def kind.less(+c: Nat, +x: Nat, +r: Nat, +s: Nat, +h: Gc.Le(1n+r, s)) -> Gc.Le(1
 def left.less(+w: Nat, +z: Nat, a: Sp.Far, b: Sp.Far, p: Within(w, z, b), h: Sp.Far.less(a, b)) -> Gc.Le(1n+Left(w, z, b), Left(w, z, a)):
   match a b p h:
     case Sp.Far{+t, +m, +k} Sp.Far{+u, +n, +j} Tuple{+pt, _} Inl{+lt}:
-      turn.less(Wide(z), Nat.mul(Nat.sub(w, u), Wide(z)), Nat.mul(Nat.sub(w, t), Wide(z)), Nat.add(Nat.mul(Nat.sub(z, n), 3n), Nat.sub(2n, j)), Nat.add(Nat.mul(Nat.sub(z, m), 3n), Nat.sub(2n, k)), drop(Wide(z), t, u, w, lt, pt), rest.most(z, n, j))
+      turn.less(Wide(z), Nat.mul(Nat.sub(w, u), Wide(z)), Nat.mul(Nat.sub(w, t), Wide(z)), Nat.add(Nat.mul(Nat.sub(z, n), 6n), Nat.sub(5n, j)), Nat.add(Nat.mul(Nat.sub(z, m), 6n), Nat.sub(5n, k)), drop(Wide(z), t, u, w, lt, pt), rest.most(z, n, j))
     case Sp.Far{+t, +m, +k} Sp.Far{+u, +n, +j} Tuple{_, Tuple{+pm, _}} Inr{Tuple{+e, Inl{+lt}}}:
       %e : Gc.Le(1n+Left(w, z, Sp.Far{_, n, j}), Left(w, z, Sp.Far{t, m, k}))
-      step.less(Nat.mul(Nat.sub(w, t), Wide(z)), Nat.mul(Nat.sub(z, n), 3n), Nat.mul(Nat.sub(z, m), 3n), Nat.sub(2n, j), Nat.sub(2n, k), drop(3n, m, n, z, lt, pm), K.sub.le(2n, j))
+      step.less(Nat.mul(Nat.sub(w, t), Wide(z)), Nat.mul(Nat.sub(z, n), 6n), Nat.mul(Nat.sub(z, m), 6n), Nat.sub(5n, j), Nat.sub(5n, k), drop(6n, m, n, z, lt, pm), K.sub.le(5n, j))
     case Sp.Far{+t, +m, +k} Sp.Far{+u, +n, +j} Tuple{_, Tuple{_, +pk}} Inr{Tuple{+e, Inr{Tuple{+f, +lt}}}}:
       %e : Gc.Le(1n+Left(w, z, Sp.Far{_, n, j}), Left(w, z, Sp.Far{t, m, k}))
       %f : Gc.Le(1n+Left(w, z, Sp.Far{t, _, j}), Left(w, z, Sp.Far{t, m, k}))
-      kind.less(Nat.mul(Nat.sub(w, t), Wide(z)), Nat.mul(Nat.sub(z, m), 3n), Nat.sub(2n, j), Nat.sub(2n, k), Ne.sub.less(2n, k, j, K.lt.le.lt(k, j, 2n, lt, pk), lt))
+      kind.less(Nat.mul(Nat.sub(w, t), Wide(z)), Nat.mul(Nat.sub(z, m), 6n), Nat.sub(5n, j), Nat.sub(5n, k), Ne.sub.less(5n, k, j, K.lt.le.lt(k, j, 5n, lt, pk), lt))
 
 # FACT: later than a later place
 def less.trans(a: Sp.Far, b: Sp.Far, c: Sp.Far, h: Sp.Far.less(a, b), g: Sp.Far.less(b, c)) -> Sp.Far.less(a, c):
