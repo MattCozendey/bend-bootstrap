@@ -1,4 +1,4 @@
-TRACK lanesslice, branch wip/lanesslice. 31 December 2026, 21:06 UTC. Base merged: wip/lanesbase 2415c22c4 (merge 899192655). MP = src/Targets/Spirv/Machine/proofs, BP = src/Targets/Spirv/Build/proofs.
+TRACK lanesslice, branch wip/lanesslice. 31 December 2026, 21:50 UTC. Base merged: wip/lanesbase 2415c22c4 (merge 899192655). MP = src/Targets/Spirv/Machine/proofs, BP = src/Targets/Spirv/Build/proofs.
 GOAL
  1 Decide.law(Way.away) of BP/lanes_lane.bend: the first lane, its program parked, decides in one pass; it lands in Works, Over or Backs. The cases: handover/away/table.txt.
  2 Before that, done: Module.law of BP/lanes_x2_laws.bend (wip/link3): from a start of the machine the two modules run as the lanes say, within the steps that they have.
@@ -6,7 +6,7 @@ GOAL
 DONE, found with 0 refused as small books. On this base:
  MP: work_away 1008, work_away_left 1116, took_lane 1610, took_same 379, group_long 894, together_law 1134, together_try 1942, two_power 130, host/fresh 412.
  BP: lanes_linked 2553, lanes_linker_takes 685, lanes_real_book 5051, lanes_session 8101, lanes_main_proof 4072. Link/proofs/fronts 758.
- MP: work_away_end 799 (the last question of the pass, after the look). On other trees: lanes_away_law `away` 5169 (wip/packet2 159308193 + wip/lanesboard 43b894d5c, both on the base). handover/module: Module.law 8030, lanes_x2_right 41,497 (wip/link3 9048cfd3f + lanes_x2.patch). handover/realrun: superseded by lanes_real_compiled.bend of wip/rolemsg ef389a414.
+ MP: work_away_end 799 (after the look), work_away_pass 1314: for the parked first lane the pass from the second half of Work.start to its end: `idles` (cases 1 2), `works` (8 9 10), `waits` (6 7), `again` (3 4 5). On other trees: lanes_away_law `away` 5169 (wip/packet2 159308193 + wip/lanesboard 43b894d5c, both on the base). handover/module: Module.law 8030, lanes_x2_right 41,497 (wip/link3 9048cfd3f + lanes_x2.patch). handover/realrun: superseded by lanes_real_compiled.bend of wip/rolemsg ef389a414.
 REFUSED on this base: nothing of this track (group_ids.bend made anew, new weights in took_cut.bend and took_real.bend, after 36028414d).
 OPEN
  Runs.law and After.law of BP/lanes_away_law.bend (named premises of `away`): how the pass runs; the state after it. Owner: this track.
@@ -16,7 +16,9 @@ OPEN
 NEXT
  1 (done) the numbers of the new shader. After each change of group.bend: compile handover/tools/lane_constants.bend anew, see the head of lane_constants.ts, then put the list into MP/group_ids.bend.
  2 Merge wip/lanesboard and wip/packet2 after each has merged the base; judge lanes_away_law.
- 3 Runs.law: join BP/lanes_owner_pass.bend decides.of (packet2, up to Work.start), MP/takes_run.bend works (first half), MP/work_away.bend rests/works and work_away_left.bend none/value (second half), BP/lanes_owner_last.bend ended (Lates, Top). Enter for l = 0 is still to write.
+ 3 Runs.law, what is left: the front, which gives `Seconds` and the variables that work_away_pass.bend asks for. BP/lanes_owner_pass.bend decides.of (packet2: Pa.Pass comes to T.Code(De.Rest(), ..)), then MP/takes_run.bend works (Stays: with MP/work_start.bend goes
+   it is Seconds; Enters: case 11, Enter for l = 0 is still to write, then `at`). Behind case 3 and 8, when Lands says Run 1: BP/lanes_owner_last.bend ended (packet2: Lates, Top), and lanes_first_watches, lanes_first_stays, lanes_first_known for Knows.
+   What the lane reads is best a named premise Reads.law, as in BP/lanes_left_law.bend.
    Then After.law with quiet/tail of wip/lanesmajor 18d88da2c, saved, keeps, sizes (handover/orchestrator/base.txt on wip/orchestrator).
 TRAPS
  The link here is the new one (workroom caf90af89: Ls.Counts has a first argument True{}); the base has the old one until codec joins 6f51692f7. Files of the base on the old link may be refused here.
