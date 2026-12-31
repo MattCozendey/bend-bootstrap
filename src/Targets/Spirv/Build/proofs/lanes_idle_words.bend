@@ -44,6 +44,7 @@ import ../../Machine/proofs/epoch.bend as Ep
 import ../../Machine/peers.bend as Pr
 import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/slice.bend as Sc
+import ../../Machine/proofs/park_pass.bend as Pp
 import ./lanes_links.bend as Ln
 import ./lanes_idle_run.bend as Ru
 import ./lanes_idle_board.bend as Rb
@@ -215,3 +216,61 @@ def got(+m: Maybe<&2, Me.St>, +b: Bool, +v0: U32, +v1: U32, +v2: U32, +v3: U32, 
   match x y:
     case Tuple{+ws, Tuple{+ds, Tuple{+run, Tuple{+al, Tuple{_, +kp}}}}} Tuple{+us, Tuple{+es, Tuple{+go, Tuple{_, Tuple{_, Tuple{+k2, _}}}}}}:
       (ws, (ds, (run, ((V.find(Ie.Words(v0, v1, v2, v3, v4, 0, en, jo, sp, 0, rd, U32.xor(q48, 1), ct, y0, b, w, 0, fl, ep, old, Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep), o1, o2, o3, o4), 1n, 17, Ar.Num{0}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, left.n0(b, v0, v1, v2, v3, v4, en, jo, sp, rd, q48, ct, y0, w, fl, ep, old, p, l, two, o1, o2, o3, o4)), (V.find(Ie.Words(v0, v1, v2, v3, v4, 0, en, jo, sp, 0, rd, U32.xor(q48, 1), ct, y0, b, w, 0, fl, ep, old, Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep), o1, o2, o3, o4), 1n, 44, Ar.Num{0}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, left.n1(b, v0, v1, v2, v3, v4, en, jo, sp, rd, q48, ct, y0, w, fl, ep, old, p, l, two, o1, o2, o3, o4)), (V.find(Ie.Words(v0, v1, v2, v3, v4, 0, en, jo, sp, 0, rd, U32.xor(q48, 1), ct, y0, b, w, 0, fl, ep, old, Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep), o1, o2, o3, o4), 1n, 45, Ar.Num{0}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, left.n2(b, v0, v1, v2, v3, v4, en, jo, sp, rd, q48, ct, y0, w, fl, ep, old, p, l, two, o1, o2, o3, o4)), (V.find(Ie.Words(v0, v1, v2, v3, v4, 0, en, jo, sp, 0, rd, U32.xor(q48, 1), ct, y0, b, w, 0, fl, ep, old, Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep), o1, o2, o3, o4), 1n, 47, Ar.Num{ep}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, left.n3(b, v0, v1, v2, v3, v4, en, jo, sp, rd, q48, ct, y0, w, fl, ep, old, p, l, two, o1, o2, o3, o4)), (((%Ie.same.buffers(ws, us, ds, es, m, run, go) : {Me.Read(_, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 1n, 104)) == Some{0} : Maybe<&2, U32>}; Equal.trans(Maybe<&2, U32>, Me.Read(es, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 1n, 104)), Me.Read(bs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 1n, 104)), Some{0}, k2, K.p2.fst({Me.Read(bs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 1n, 104)) == Some{0} : Maybe<&2, U32>}, {Ar.Has(Ln.Areas(Ln.Halves(two)), 1n, 104) == True{} : Bool}, h))), {==}), (V.find(Ie.Words(v0, v1, v2, v3, v4, 0, en, jo, sp, 0, rd, U32.xor(q48, 1), ct, y0, b, w, 0, fl, ep, old, Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep), o1, o2, o3, o4), 1n, 86, Ar.Num{Rt.Rec(w, 11n)}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, left.n5(b, v0, v1, v2, v3, v4, en, jo, sp, rd, q48, ct, y0, w, fl, ep, old, p, l, two, o1, o2, o3, o4)), (V.find(Ie.Words(v0, v1, v2, v3, v4, 0, en, jo, sp, 0, rd, U32.xor(q48, 1), ct, y0, b, w, 0, fl, ep, old, Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep), o1, o2, o3, o4), 0n, 0, Ar.Num{y0}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, left.n6(b, v0, v1, v2, v3, v4, en, jo, sp, rd, q48, ct, y0, w, fl, ep, old, p, l, two, o1, o2, o3, o4)), (V.find(Ie.Words(v0, v1, v2, v3, v4, 0, en, jo, sp, 0, rd, U32.xor(q48, 1), ct, y0, b, w, 0, fl, ep, old, Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep), o1, o2, o3, o4), 1n, 48, Ar.Num{U32.xor(q48, 1)}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, left.n7(b, v0, v1, v2, v3, v4, en, jo, sp, rd, q48, ct, y0, w, fl, ep, old, p, l, two, o1, o2, o3, o4)), (V.find(Ie.Words(v0, v1, v2, v3, v4, 0, en, jo, sp, 0, rd, U32.xor(q48, 1), ct, y0, b, w, 0, fl, ep, old, Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep), o1, o2, o3, o4), 1n, Rt.Board(b), Ar.Num{Rt.Said(Rt.Free(Gr.U(l), 0, 0, fl, p), 0, Rt.Full(Gr.U(l), fl), Rt.Pages(Gr.U(l), Rt.Rec(w, 11n), ep, old, Dt.Low(p, Gr.U(l), Y.Pages(p))), ep)}, Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds, al, left.n8(b, v0, v1, v2, v3, v4, en, jo, sp, rd, q48, ct, y0, w, fl, ep, old, p, l, two, o1, o2, o3, o4)), Unit{}))))))))), kp))))
+
+# The premises that say where a word is
+# -------------------------------------
+
+def ins(b: Bool, +two: Nat, +a0: U32, +a1: U32, +a2: U32, +a3: U32, +a4: U32, +q45: U32, +q20: U32, +q21: U32, +q22: U32, +q44: U32, +q103: U32, +q48: U32, +ct: U32, +y0: U32, +w: Rt.Recs, +fl: U32, +ep: U32, +old: U32, +o0: U32, +o1: U32, +o2: U32, +o3: U32, +o4: U32) -> L.Yes(Ap.Ins(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), Ln.Areas(Ln.Halves(two)))):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def echo.free(b: Bool, +two: Nat, +a0: U32, +a1: U32, +a2: U32, +a3: U32, +a4: U32, +q45: U32, +q20: U32, +q21: U32, +q22: U32, +q44: U32, +q103: U32, +q48: U32, +ct: U32, +y0: U32, +w: Rt.Recs, +fl: U32, +ep: U32, +old: U32, +o0: U32, +o1: U32, +o2: U32, +o3: U32, +o4: U32) -> L.Yes(Ie.Free(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), 1n, 104, Ln.Areas(Ln.Halves(two)))):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def count.max(+a: Nat, +l: Nat, +l64: Li.Le(1n+l, 64n)) -> Li.Le(Nat.add(a, l), Nat.add(a, 64n)):
+  Li.lin([a, l], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.k{64n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{64n}}, {==}, (l64, {==}))
+
+# the word j is before the counts
+def not.count(+two: Nat, +l: Nat, +j: Nat, +f: Fits(two), +l64: Li.Le(1n+l, 64n), +h: Li.Le(1n+j, Nat.mul(64n, Sl.Slice.size(two)))) -> {Wr.Apart(0, Ie.Count.at(Gr.U(Nat.mul(l, Sl.Slice.size(two))), Gr.U(l), Gr.U(two)), 0, Gr.U(j)) == True{} : Bool}:
+  +a = Nat.mul(64n, Sl.Slice.size(two))
+  +c = Nat.add(Nat.mul(64n, Sl.Slice.size(two)), l)
+  %Equal.sym(U32, Ie.Count.at(Gr.U(Nat.mul(l, Sl.Slice.size(two))), Gr.U(l), Gr.U(two)), Gr.U(c), count.is(two, l)) : {Wr.Apart(0, _, 0, Gr.U(j)) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(Gr.U(j), Gr.U(c)), False{}, Pp.other.word(j, c, fits.all(two, f, j, K.le.trans(j, a, Nat.add(a, 64n), K.le.trans(j, 1n+j, a, K.le.succ(j, j, K.le.refl(j)), h), K.le.add(a, 64n))), fits.all(two, f, c, count.max(a, l, l64)), Ap.less.ne(Nat.is_eq(j, c), j, c, {==}, K.le.trans(1n+j, a, c, h, K.le.add(a, l))))) :
+    {Bool.not(U32.is_eq(0, 0)) || Bool.not(_) == True{} : Bool}
+  {==}
+
+def miss.far(+two: Nat, +l: Nat, +b: Bool, +a0: U32, +a1: U32, +a2: U32, +a3: U32, +a4: U32, +q45: U32, +q20: U32, +q21: U32, +q22: U32, +q44: U32, +q103: U32, +q48: U32, +ct: U32, +y0: U32, +w: Rt.Recs, +fl: U32, +ep: U32, +old: U32, +o0: U32, +o1: U32, +o2: U32, +o3: U32, +o4: U32, +f30: Fits(two), +l1: Li.Le(1n, l), +l64: Li.Le(1n+l, 64n), +j: Nat, +o: Ap.Out(l, two, j), +hj: Li.Le(1n+j, Nat.mul(64n, Sl.Slice.size(two)))) -> Rr.Miss(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0, Gr.U(j)):
+  +a = Nat.mul(64n, Sl.Slice.size(two))
+  Ap.misses(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), l, two, j, slice.fits(two, l, f30, l64), fits.all(two, f30, j, K.le.trans(j, a, Nat.add(a, 64n), K.le.trans(j, 1n+j, a, K.le.succ(j, j, K.le.refl(j)), hj), K.le.add(a, 64n))), o, ins(b, two, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, fl, ep, old, o0, o1, o2, o3, o4))
+
+def miss.count(+two: Nat, +l: Nat, +b: Bool, +a0: U32, +a1: U32, +a2: U32, +a3: U32, +a4: U32, +q45: U32, +q20: U32, +q21: U32, +q22: U32, +q44: U32, +q103: U32, +q48: U32, +ct: U32, +y0: U32, +w: Rt.Recs, +fl: U32, +ep: U32, +old: U32, +o0: U32, +o1: U32, +o2: U32, +o3: U32, +o4: U32, +f30: Fits(two), +l1: Li.Le(1n, l), +l64: Li.Le(1n+l, 64n)) -> Rr.Miss(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0, Ie.Count.at(Gr.U(Nat.mul(l, Sl.Slice.size(two))), Gr.U(l), Gr.U(two))):
+  %Equal.sym(U32, Ie.Count.at(Gr.U(Nat.mul(l, Sl.Slice.size(two))), Gr.U(l), Gr.U(two)), Gr.U(Nat.add(Nat.mul(64n, Sl.Slice.size(two)), l)), count.is(two, l)) : Rr.Miss(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0, _)
+  Ap.misses(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), l, two, Nat.add(Nat.mul(64n, Sl.Slice.size(two)), l), slice.fits(two, l, f30, l64), fits.all(two, f30, Nat.add(Nat.mul(64n, Sl.Slice.size(two)), l), count.max(Nat.mul(64n, Sl.Slice.size(two)), l, l64)), count.out(two, l, l64), ins(b, two, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, fl, ep, old, o0, o1, o2, o3, o4))
+
+def slice.most(+two: Nat) -> Li.Le(Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two))):
+  K.le.add(Sl.Slice.size(two), Nat.mul(63n, Sl.Slice.size(two)))
+
+# the word of the first lane that goes with the bank
+def told.at(+two: Nat, +b: Bool, +c: Nat, +x: U32, +e: {x == Gr.U(Nat.add(c, A.One(b))) : U32}) -> {U32.add(Gr.U(Nat.double(Ln.Halves(two))), x) == Gr.U(Nat.add(Sl.Slice.links(two), Nat.add(c, A.One(b)))) : U32}:
+  %Equal.sym(U32, x, Gr.U(Nat.add(c, A.One(b))), e) : {U32.add(Gr.U(Nat.double(Ln.Halves(two))), _) == Gr.U(Nat.add(Sl.Slice.links(two), Nat.add(c, A.One(b)))) : U32}
+  root(two, Nat.add(c, A.One(b)))
+
+def miss.piece(+two: Nat, +l: Nat, +b: Bool, +a0: U32, +a1: U32, +a2: U32, +a3: U32, +a4: U32, +q45: U32, +q20: U32, +q21: U32, +q22: U32, +q44: U32, +q103: U32, +q48: U32, +ct: U32, +y0: U32, +w: Rt.Recs, +fl: U32, +ep: U32, +old: U32, +o0: U32, +o1: U32, +o2: U32, +o3: U32, +o4: U32, +f30: Fits(two), +l1: Li.Le(1n, l), +l64: Li.Le(1n+l, 64n)) -> Rr.Miss(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0, Ie.Piece.at(Ln.Halves(two), b)):
+  +i = Nat.add(Sl.Slice.links(two), Nat.add(52n, A.One(b)))
+  +h = links.in(two, Nat.add(52n, A.One(b)), bank.in(b, 52n, {==}))
+  %Equal.sym(U32, Ie.Piece.at(Ln.Halves(two), b), Gr.U(i), told.at(two, b, 52n, U32.add(G.At.pieces(), Me.Bit(b)), at.pieces(b))) : Rr.Miss(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, b, w, 0, fl, ep, old, o0, o1, o2, o3, o4), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0, _)
+  miss.far(two, l, b, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, fl, ep, old, o0, o1, o2, o3, o4, f30, l1, l64, i, before(two, l, i, l1, h), K.le.trans(1n+i, Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), h, slice.most(two)))
+
+def more.in(+m: Nat, +i: Nat, +z: Nat, +h: Li.Le(1n+i, z)) -> Li.Le(1n+Nat.add(m, i), Nat.add(m, z)):
+  Li.lin([m, i, z], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, {==}, (h, {==}))
+
+def not.echo(+two: Nat, +l: Nat, +f30: Fits(two), +l1: Li.Le(1n, l), +l64: Li.Le(1n+l, 64n)) -> {Wr.Apart(0, Ie.Count.at(Gr.U(Nat.mul(l, Sl.Slice.size(two))), Gr.U(l), Gr.U(two)), 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 1n, 104)) == True{} : Bool}:
+  %Equal.sym(U32, Ar.Addr(Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), 1n, 104), Gr.U(Nat.add(Nat.mul(l, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), 104n))), Ln.place(two, l, Ln.Halves(two), 104n, Ln.halves(two))) : {Wr.Apart(0, Ie.Count.at(Gr.U(Nat.mul(l, Sl.Slice.size(two))), Gr.U(l), Gr.U(two)), 0, _) == True{} : Bool}
+  not.count(two, l, Nat.add(Nat.mul(l, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), 104n)), f30, l64, K.le.trans(1n+Nat.add(Nat.mul(l, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), 104n)), Nat.add(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.size(two)), Nat.mul(64n, Sl.Slice.size(two)), more.in(Nat.mul(l, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), 104n), Sl.Slice.size(two), links.in(two, 104n, {==})), slice.in(two, l, l64)))
