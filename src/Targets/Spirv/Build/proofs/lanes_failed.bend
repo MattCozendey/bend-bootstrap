@@ -420,11 +420,14 @@ def Failed(+v: Mm.Buffers, +u: Mm.Buffers, +q: Bool, +end: U32, +two: Nat, +id: 
 
 # STATEMENT. The task has the own work id and the offers es, and has failed. The run goes on with Rest: the lane has no entry, its own record says 3 in the bank of the next dispatch, each record that it drops says that
 # nobody needs it, no word of the memory became 2 (a value), and each other word is as it was
-def Failed.law() -> Type:
+def Failed.of(+d: Sh.Code) -> Type:
   @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+v: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+id: Nat -> @+o: S.Offer -> @+fs: S.Frames() -> @+es: List<&2, S.Entry> -> @+k: Nat -> @+b: U32 -> @+ready: U32 -> @+fail: U32 -> @+me: U32 -> @+aside: U32 -> @+end: U32 ->
     {U32.is_ne(F.Fails(B.Fail(B.Is.wrong(me, aside, end), fail), me, aside), 0) == True{} : Bool} -> Sw.Small(two) -> Le.Room(vs) -> F.Known(vs, Rl(two), b, Gr.U(k), ready, fail, me, aside) -> S.View.of(bs, l, two, v) -> S.Control.is(v, 0, end) ->
       S.Own.at(Some{S.Own{id, o, fs}}, v, two) -> S.Offers.at(es, v, two, Gr.U(66n)) -> Gc.Le(1n+List.length(&2, S.Entry, es), 8n) -> Gc.Le(k, 1n+List.length(&2, S.Entry, es)) -> Records.in(es, b, v) -> {N.fits(Nu.n32(), End(id)) == True{} : Bool} -> W.In(v, 1, Sy.Note.at(id, b)) ->
-        Hp.Ex(Mm.Buffers, u => Gc.And({R.Run(G.Group.end(), 0, 0, vs, v) == R.Run(B.Rest(), 0, 0, Le.Puts(F.Vars(), B.Vars(B.Is.wrong(me, aside, end), vs)), u) : R.End()}, Failed(v, u, B.Is.wrong(me, aside, end), end, two, id, es, b, Gr.U(k), ready)))
+        Hp.Ex(Mm.Buffers, u => Gc.And({R.Run(B.Ends(d), 0, 0, vs, v) == R.Run(d, 0, 0, Le.Puts(F.Vars(), B.Vars(B.Is.wrong(me, aside, end), vs)), u) : R.End()}, Failed(v, u, B.Is.wrong(me, aside, end), end, two, id, es, b, Gr.U(k), ready)))
+
+def Failed.law() -> Type:
+  Failed.of(B.Rest())
 
 def link.in(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +i: Nat, h: Sigma<&2, &2, U32, x => S.Link.is(v, two, Gr.U(i), x)>) -> W.In(v, 0, U32.add(Rl(two), Gr.U(i))):
   match h:
@@ -512,10 +515,10 @@ def is.eight(+n: Nat, e: {n == 8n : Nat}) -> {Nat.is_eq(n, 8n) == True{} : Bool}
 def own.room(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +id: Nat, +b: U32, +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), wn: W.In(v, 1, Sy.Note.at(id, b))) -> F.Own.room(Rl(two), id, b, v):
   (wn, (link.in(bs, two, l, v, U32.to_nat(G.At.echo()), Ln.there(bs, two, l, v, U32.to_nat(G.At.echo()), {==}, sm, vw)), (link.in(bs, two, l, v, U32.to_nat(U32.inc(G.At.echo())), Ln.there(bs, two, l, v, U32.to_nat(U32.inc(G.At.echo())), {==}, sm, vw)), link.in(bs, two, l, v, 17n, Ln.there(bs, two, l, v, 17n, {==}, sm, vw)))))
 
-def with.places(+vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: List<&2, S.Entry>, +k: Nat, +b: U32, +ready: U32, +fail: U32, +me: U32, +aside: U32, +end: U32, +f: {U32.is_ne(F.Fails(B.Fail(B.Is.wrong(me, aside, end), fail), me, aside), 0) == True{} : Bool}, +sm: Sw.Small(two), +r: Le.Room(vs), +kn: F.Known(vs, Rl(two), b, Gr.U(k), ready, fail, me, aside), +hc: S.Control.is(v, 0, end),
+def with.places(+d: Sh.Code, +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: List<&2, S.Entry>, +k: Nat, +b: U32, +ready: U32, +fail: U32, +me: U32, +aside: U32, +end: U32, +f: {U32.is_ne(F.Fails(B.Fail(B.Is.wrong(me, aside, end), fail), me, aside), 0) == True{} : Bool}, +sm: Sw.Small(two), +r: Le.Room(vs), +kn: F.Known(vs, Rl(two), b, Gr.U(k), ready, fail, me, aside), +hc: S.Control.is(v, 0, end),
     +ho: S.Own.at(Some{S.Own{id, o, fs}}, v, two), +n8: Gc.Le(1n+List.length(&2, S.Entry, es), 8n), +le: Gc.Le(k, 1n+List.length(&2, S.Entry, es)), +rm: Records.in(es, b, v), +hi: {N.fits(Nu.n32(), End(id)) == True{} : Bool}, +w: F.Own.room(Rl(two), id, b, v),
     h: Hp.Ex(Lv.Ones(), ds => Gc.And({P.Count(List.append(&2, Lv.One, P.Ones(Some{S.Own{id, o, fs}}, es), ds)) == 8n : Nat}, Lv.Entries.at(List.append(&2, Lv.One, P.Ones(Some{S.Own{id, o, fs}}, es), ds), v, two, 0n)))) ->
-      Hp.Ex(Mm.Buffers, u => Gc.And({R.Run(G.Group.end(), 0, 0, vs, v) == R.Run(B.Rest(), 0, 0, Le.Puts(F.Vars(), B.Vars(B.Is.wrong(me, aside, end), vs)), u) : R.End()}, Failed(v, u, B.Is.wrong(me, aside, end), end, two, id, es, b, Gr.U(k), ready))):
+      Hp.Ex(Mm.Buffers, u => Gc.And({R.Run(B.Ends(d), 0, 0, vs, v) == R.Run(d, 0, 0, Le.Puts(F.Vars(), B.Vars(B.Is.wrong(me, aside, end), vs)), u) : R.End()}, Failed(v, u, B.Is.wrong(me, aside, end), end, two, id, es, b, Gr.U(k), ready))):
   match h:
     case (+ds, (+c, +at)):
       +q = B.Is.wrong(me, aside, end)
@@ -527,9 +530,12 @@ def with.places(+vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +id: Nat, +o: S.O
       +hn = {(%Equal.sym(Nat, Nat.add(P.Count(ds), Nat.add(List.length(&2, S.Entry, es), 1n)), 8n, cat.len(es, ds, c)) : Li.Le(_, 8n); {==}) : Li.Le(Nat.add(P.Count(ds), Nat.add(List.length(&2, S.Entry, es), 1n)), 8n)}
       +ro = {(give.no(D.Is.dropped(D.Slot{S.Bytes(id), 3}, 0, 0, Gr.U(k), ready), v, D.Place(S.Bytes(id), b), own.stays(id, 0, Gr.U(k), ready)), rooms.es(es, ds, 1n, b, Gr.U(k), ready, v, rm, rooms.rest(ds, Nat.add(List.length(&2, S.Entry, es), 1n), k, b, ready, v, hk, le1, hn))) : D.Rooms(ss, 0, b, 0, Gr.U(k), ready, v)}
       (F.After(ss, Rl(two), id, b, Gr.U(k), ready, B.Mem(q, v)),
-        (B.gives.back()(vs)(v)(two)(id)(b)(Gr.U(k))(ready)(fail)(me)(aside)(end)(ss)(f)(sm)(r)(kn)(hc)(Equal.trans(Nat, List.length(&2, D.Slot, ss), P.Count(ws), 8n, P.slots.count(ws), c))(P.slots(ws, v, two, is.eight(P.Count(ws), c), at))(ro)(own.link(id, o, fs, v, two, ho))(bytes(id, hi))(w),
+        (B.gives.back.of(d)(vs)(v)(two)(id)(b)(Gr.U(k))(ready)(fail)(me)(aside)(end)(ss)(f)(sm)(r)(kn)(hc)(Equal.trans(Nat, List.length(&2, D.Slot, ss), P.Count(ws), 8n, P.slots.count(ws), c))(P.slots(ws, v, two, is.eight(P.Count(ws), c), at))(ro)(own.link(id, o, fs, v, two, ho))(bytes(id, hi))(w),
           finish(v, q, end, two, sm, hc, id, es, ds, k, b, ready, hk, le1, hn, i, hi, rm, B.rooms(ss, 0, q, v, b, Gr.U(k), ready, i, ro), B.own(q, v, Rl(two), id, b, i, w))))
 
-def failed() -> Failed.law():
+def failed.of(+d: Sh.Code) -> Failed.of(d):
   +vs => +bs => +v => +two => +l => +id => +o => +fs => +es => +k => +b => +ready => +fail => +me => +aside => +end => +f => +sm => +r => +kn => +vw => +hc => +ho => +hs => +n8 => +le => +rm => +hi => +wn =>
-    with.places(vs, v, two, id, o, fs, es, k, b, ready, fail, me, aside, end, f, sm, r, kn, hc, ho, n8, le, rm, hi, own.room(bs, two, l, v, id, b, sm, vw, wn), P.places()(bs)(two)(l)(v)(Some{S.Own{id, o, fs}})(es)(sm)(vw)(ho)(hs)(n8))
+    with.places(d, vs, v, two, id, o, fs, es, k, b, ready, fail, me, aside, end, f, sm, r, kn, hc, ho, n8, le, rm, hi, own.room(bs, two, l, v, id, b, sm, vw, wn), P.places()(bs)(two)(l)(v)(Some{S.Own{id, o, fs}})(es)(sm)(vw)(ho)(hs)(n8))
+
+def failed() -> Failed.law():
+  failed.of(B.Rest())
