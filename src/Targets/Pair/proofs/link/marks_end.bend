@@ -12,6 +12,7 @@ import ./every.bend as Ev
 import ./atoms.bend as At
 import ./marks.bend as Ma
 import ./marks_ops.bend as Mo
+import ./keys.bend as Ks
 
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -196,8 +197,8 @@ def not.lives(a: Bool, -b: Bool, h: So(Tt.so(a, b)), e: {b == False{} : Bool}) -
 def take(+v: L.Who, +l: L.Link, +c: U32, +h: Ma.Marks(v, l), g: {L.Call.is_open(L.Link.call(l, c)) == False{} : Bool}, a: K.P2({L.Link.calls(taken(l, c)) == Tr.Tree.del(~L.Call, L.Link.calls(l), c) : Ma.Calls()}, {Ma.near(taken(l, c), v) == Ma.near(l, v) : L.Marks()})) -> Mo.Kept(v, l, taken(l, c)):
   match a:
     case Tuple{e, +f}:
-      Tuple{f, (%Equal.sym(Ma.Calls(), L.Link.calls(taken(l, c)), Tr.Tree.del(~L.Call, L.Link.calls(l), c), e) : Ma.Table(v, _, Ma.near(taken(l, c), v)); %Equal.sym(L.Marks(), Ma.near(taken(l, c), v), Ma.near(l, v), f) : Ma.Table(v, Tr.Tree.del(~L.Call, L.Link.calls(l), c), _);
-        Ma.table.del(v, L.Link.calls(l), Ma.near(l, v), c, h, not.lives(Ma.lives(v, L.Link.calls(l), c), Ma.live(v, L.Link.call(l, c)), Mo.there(I.call(l, c), v), closed.live(L.Link.call(l, c), v, g))))}
+      Tuple{f, (%Equal.sym(Ma.Calls(), L.Link.calls(taken(l, c)), Tr.Tree.del(~L.Call, L.Link.calls(l), c), e) : K.P2(Ma.Table(v, _, Ma.near(taken(l, c), v)), Ks.Fit(Unit, Ma.near(taken(l, c), v))); %Equal.sym(L.Marks(), Ma.near(taken(l, c), v), Ma.near(l, v), f) : K.P2(Ma.Table(v, Tr.Tree.del(~L.Call, L.Link.calls(l), c), _), Ks.Fit(Unit, _));
+        Tuple{Ma.table.del(v, L.Link.calls(l), Ma.near(l, v), c, Ma.table(v, l, h), not.lives(Ma.lives(v, L.Link.calls(l), c), Ma.live(v, L.Link.call(l, c)), Mo.there(I.call(l, c), v), closed.live(L.Link.call(l, c), v, g))), Ma.fit(v, l, h)})}
 
 def tidy.is(b: Bool, l: L.Link, -c: U32, -x: L.Call) -> {Bool.pick(L.Link, b, L.Answer.lose(L.Call.answer(x), L.Link.lose(taken(l, c), L.Call.node(x))), l) == L.Link.tidy.if(b, l, c, x) : L.Link}:
   match b l:

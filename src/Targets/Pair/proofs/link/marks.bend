@@ -14,6 +14,7 @@ import ./inv.bend as I
 import ./every.bend as Ev
 import ./atoms.bend as At
 import ./tables.bend as Tb
+import ./keys.bend as Ks
 
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -38,9 +39,19 @@ def Table(+v: L.Who, +cs: Calls(), +ms: L.Marks()) -> Data:
 def near(l: L.Link, v: L.Who) -> L.Marks():
   L.Side.near(L.Link.side(l, v))
 
-# LAW: what holds between the steps, for each side v
+# LAW: what holds between the steps, for each side v. The tree of the marks has no number that is too long, so its first number is a mark
 def Marks(+v: L.Who, +l: L.Link) -> Data:
-  Table(v, L.Link.calls(l), near(l, v))
+  K.P2(Table(v, L.Link.calls(l), near(l, v)), Ks.Fit(Unit, near(l, v)))
+
+def table(-v: L.Who, -l: L.Link, h: Marks(v, l)) -> Table(v, L.Link.calls(l), near(l, v)):
+  match h:
+    case Tuple{a, _}:
+      a
+
+def fit(-v: L.Who, -l: L.Link, h: Marks(v, l)) -> Ks.Fit(Unit, near(l, v)):
+  match h:
+    case Tuple{_, a}:
+      a
 
 # The tables
 # ----------

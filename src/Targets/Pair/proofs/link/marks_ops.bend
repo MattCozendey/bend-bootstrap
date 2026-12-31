@@ -11,6 +11,7 @@ import ./inv.bend as I
 import ./every.bend as Ev
 import ./atoms.bend as At
 import ./marks.bend as Ma
+import ./keys.bend as Ks
 
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -37,7 +38,7 @@ def self(-v: L.Who, -l: L.Link, h: Ma.Marks(v, l)) -> Kept(v, l, l):
 
 # the same calls and the same marks
 def same(+v: L.Who, +l: L.Link, +m: L.Link, +e: {L.Link.calls(m) == L.Link.calls(l) : Ma.Calls()}, +f: {Ma.near(m, v) == Ma.near(l, v) : L.Marks()}, h: Ma.Marks(v, l)) -> Kept(v, l, m):
-  Tuple{f, (%Equal.sym(Ma.Calls(), L.Link.calls(m), L.Link.calls(l), e) : Ma.Table(v, _, Ma.near(m, v)); %Equal.sym(L.Marks(), Ma.near(m, v), Ma.near(l, v), f) : Ma.Table(v, L.Link.calls(l), _); h)}
+  Tuple{f, (%Equal.sym(Ma.Calls(), L.Link.calls(m), L.Link.calls(l), e) : K.P2(Ma.Table(v, _, Ma.near(m, v)), Ks.Fit(Unit, Ma.near(m, v))); %Equal.sym(L.Marks(), Ma.near(m, v), Ma.near(l, v), f) : K.P2(Ma.Table(v, L.Link.calls(l), _), Ks.Fit(Unit, _)); h)}
 
 # Sides
 # -----
@@ -166,7 +167,7 @@ def there(m: Maybe<&2, L.Call>, +v: L.Who) -> So(Tt.so(I.there(L.Call, m, x => M
 
 # a mark says that its call lives
 def marked(+v: L.Who, +l: L.Link, +c: U32, h: Ma.Marks(v, l)) -> So(Tt.so(L.Dict.has(~Unit, Ma.near(l, v), c), Ma.live(v, L.Link.call(l, c)))):
-  Ma.so.then(L.Dict.has(~Unit, Ma.near(l, v), c), Ma.lives(v, L.Link.calls(l), c), Ma.live(v, L.Link.call(l, c)), Ev.out(k => Ma.At(v, L.Link.calls(l), Ma.near(l, v), k), h, c), there(I.call(l, c), v))
+  Ma.so.then(L.Dict.has(~Unit, Ma.near(l, v), c), Ma.lives(v, L.Link.calls(l), c), Ma.live(v, L.Link.call(l, c)), Ev.out(k => Ma.At(v, L.Link.calls(l), Ma.near(l, v), k), Ma.table(v, l, h), c), there(I.call(l, c), v))
 
 def put.near(l: L.Link, -c: U32, -y: L.Call, v: L.Who) -> {Ma.near(L.Link.put(l, c, y), v) == Ma.near(l, v) : L.Marks()}:
   match l v:
@@ -178,8 +179,8 @@ def put.near(l: L.Link, -c: U32, -y: L.Call, v: L.Who) -> {Ma.near(L.Link.put(l,
       {==}
 
 def put.any(+v: L.Who, +l: L.Link, +c: U32, +y: L.Call, +h: Ma.Marks(v, l), +g: So(Tt.so(L.Dict.has(~Unit, Ma.near(l, v), c), Ma.live(v, y)))) -> Kept(v, l, L.Link.put(l, c, y)):
-  Tuple{put.near(l, c, y, v), (%Equal.sym(L.Marks(), Ma.near(L.Link.put(l, c, y), v), Ma.near(l, v), put.near(l, c, y, v)) : Ma.Table(v, L.Link.calls(L.Link.put(l, c, y)), _);
-    %Equal.sym(Ma.Calls(), L.Link.calls(L.Link.put(l, c, y)), Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), At.put.calls(l, c, y)) : Ma.Table(v, _, Ma.near(l, v)); Ma.table.put(v, L.Link.calls(l), Ma.near(l, v), c, y, h, g))}
+  Tuple{put.near(l, c, y, v), (%Equal.sym(L.Marks(), Ma.near(L.Link.put(l, c, y), v), Ma.near(l, v), put.near(l, c, y, v)) : K.P2(Ma.Table(v, L.Link.calls(L.Link.put(l, c, y)), _), Ks.Fit(Unit, _));
+    %Equal.sym(Ma.Calls(), L.Link.calls(L.Link.put(l, c, y)), Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), At.put.calls(l, c, y)) : K.P2(Ma.Table(v, _, Ma.near(l, v)), Ks.Fit(Unit, Ma.near(l, v))); Tuple{Ma.table.put(v, L.Link.calls(l), Ma.near(l, v), c, y, Ma.table(v, l, h), g), Ma.fit(v, l, h)})}
 
 # the same call with something else that says nothing of its life
 def put(+v: L.Who, +l: L.Link, +c: U32, +y: L.Call, +h: Ma.Marks(v, l), e: {Ma.live(v, L.Link.call(l, c)) == Ma.live(v, y) : Bool}) -> Kept(v, l, L.Link.put(l, c, y)):
@@ -274,15 +275,15 @@ def far(b: Bool, +v: L.Who, +l: L.Link, +p: L.Link, +c: U32, +y: L.Call, +w: L.W
   match b:
     case True{}:
       +q = {who.eq(w, v, e) : {w == v : L.Who}}
-      %Equal.sym(Ma.Calls(), L.Link.calls(L.Link.far(p, w, c)), L.Link.calls(p), At.set.calls(p, w, L.Side.with_near(L.Link.side(p, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(p, w)), c)))) : Ma.Table(v, _, Ma.near(L.Link.far(p, w, c), v))
-      %Equal.sym(Ma.Calls(), L.Link.calls(p), Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), ec) : Ma.Table(v, _, Ma.near(L.Link.far(p, w, c), v))
-      %Equal.sym(L.Who, w, v, q) : Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), Ma.near(L.Link.far(p, _, c), v))
-      %Equal.sym(L.Marks(), Ma.near(L.Link.far(p, v, c), v), Tr.Tree.del(~Unit, Ma.near(p, v), c), far.same(p, v, c)) : Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), _)
-      %Equal.sym(L.Marks(), Ma.near(p, v), Ma.near(l, v), en) : Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), Tr.Tree.del(~Unit, _, c))
-      Ma.table.cut(v, L.Link.calls(l), Ma.near(l, v), c, y, h)
+      %Equal.sym(Ma.Calls(), L.Link.calls(L.Link.far(p, w, c)), L.Link.calls(p), At.set.calls(p, w, L.Side.with_near(L.Link.side(p, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(p, w)), c)))) : K.P2(Ma.Table(v, _, Ma.near(L.Link.far(p, w, c), v)), Ks.Fit(Unit, Ma.near(L.Link.far(p, w, c), v)))
+      %Equal.sym(Ma.Calls(), L.Link.calls(p), Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), ec) : K.P2(Ma.Table(v, _, Ma.near(L.Link.far(p, w, c), v)), Ks.Fit(Unit, Ma.near(L.Link.far(p, w, c), v)))
+      %Equal.sym(L.Who, w, v, q) : K.P2(Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), Ma.near(L.Link.far(p, _, c), v)), Ks.Fit(Unit, Ma.near(L.Link.far(p, _, c), v)))
+      %Equal.sym(L.Marks(), Ma.near(L.Link.far(p, v, c), v), Tr.Tree.del(~Unit, Ma.near(p, v), c), far.same(p, v, c)) : K.P2(Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), _), Ks.Fit(Unit, _))
+      %Equal.sym(L.Marks(), Ma.near(p, v), Ma.near(l, v), en) : K.P2(Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), Tr.Tree.del(~Unit, _, c)), Ks.Fit(Unit, Tr.Tree.del(~Unit, _, c)))
+      Tuple{Ma.table.cut(v, L.Link.calls(l), Ma.near(l, v), c, y, Ma.table(v, l, h)), Ks.fit.del(~Unit, Ma.near(l, v), c, Ma.fit(v, l, h))}
     case False{}:
-      %Equal.sym(Ma.Calls(), L.Link.calls(L.Link.far(p, w, c)), L.Link.calls(p), At.set.calls(p, w, L.Side.with_near(L.Link.side(p, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(p, w)), c)))) : Ma.Table(v, _, Ma.near(L.Link.far(p, w, c), v))
-      %Equal.sym(Ma.Calls(), L.Link.calls(p), Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), ec) : Ma.Table(v, _, Ma.near(L.Link.far(p, w, c), v))
-      %Equal.sym(L.Marks(), Ma.near(L.Link.far(p, w, c), v), Ma.near(p, v), far.other(p, w, c, v, e)) : Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), _)
-      %Equal.sym(L.Marks(), Ma.near(p, v), Ma.near(l, v), en) : Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), _)
-      Ma.table.put(v, L.Link.calls(l), Ma.near(l, v), c, y, h, no.mark(L.Dict.has(~Unit, Ma.near(l, v), c), L.Who.is_same(w, v), Ma.live(v, y), g, e))
+      %Equal.sym(Ma.Calls(), L.Link.calls(L.Link.far(p, w, c)), L.Link.calls(p), At.set.calls(p, w, L.Side.with_near(L.Link.side(p, w), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(p, w)), c)))) : K.P2(Ma.Table(v, _, Ma.near(L.Link.far(p, w, c), v)), Ks.Fit(Unit, Ma.near(L.Link.far(p, w, c), v)))
+      %Equal.sym(Ma.Calls(), L.Link.calls(p), Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), ec) : K.P2(Ma.Table(v, _, Ma.near(L.Link.far(p, w, c), v)), Ks.Fit(Unit, Ma.near(L.Link.far(p, w, c), v)))
+      %Equal.sym(L.Marks(), Ma.near(L.Link.far(p, w, c), v), Ma.near(p, v), far.other(p, w, c, v, e)) : K.P2(Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), _), Ks.Fit(Unit, _))
+      %Equal.sym(L.Marks(), Ma.near(p, v), Ma.near(l, v), en) : K.P2(Ma.Table(v, Tr.Tree.add(~L.Call, L.Link.calls(l), c, y), _), Ks.Fit(Unit, _))
+      Tuple{Ma.table.put(v, L.Link.calls(l), Ma.near(l, v), c, y, Ma.table(v, l, h), no.mark(L.Dict.has(~Unit, Ma.near(l, v), c), L.Who.is_same(w, v), Ma.live(v, y), g, e)), Ma.fit(v, l, h)}
