@@ -533,6 +533,14 @@ def queue.push(q: L.Queue, +c: U32, +j: U32) -> {I.in_queue(L.Queue.push(q, c), 
     case L.Queue{+todo, +late}:
       pick.or(U32.is_eq(c, j), I.has(todo, j), I.has(late, j))
 
+# a question that does not see what is pushed
+def push.any(x: L.Side, -f: Bool, -w: L.What, -u: U32, -q: L.Side -> Bool,
+  e: @-a: L.View -> @-b: L.Dict(U32) -> @-c: L.Dict(U32) -> @-d: L.Marks() -> @-g: Nat -> @-h: L.Wait -> @-i: L.Marks() -> @-j: L.Marks() -> @-k: L.Us() -> @-m: Maybe<&2, Ro.Say<L.Body>> -> @-n: L.Us() -> @-o: L.Queue -> @-o2: L.Queue -> @-o3: L.Queue -> @-p: Bool -> @-r: Bool -> 
+    {q(L.Side.push(L.Side{a, b, c, d, g, h, i, j, k, m, n, L.News{o, o2, o3}, p, r}, f, w, u)) == q(L.Side{a, b, c, d, g, h, i, j, k, m, n, L.News{o, o2, o3}, p, r}) : Bool}) -> {q(L.Side.push(x, f, w, u)) == q(x) : Bool}:
+  match x:
+    case L.Side{a, b, c, d, g, h, i, j, k, m, n, L.News{o, o2, o3}, p, r}:
+      e(a)(b)(c)(d)(g)(h)(i)(j)(k)(m)(n)(o)(o2)(o3)(p)(r)
+
 def push.answer(s: L.Side, -f: Bool, +c: U32, +j: U32) -> {I.in_queue(I.answers(L.Side.news(L.Side.push(s, f, L.What.answer{}, c))), j) == Tt.pick(U32.is_eq(c, j), True{}, I.in_queue(I.answers(L.Side.news(s)), j)) : Bool}:
   match s:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, L.News{a, _, _}, _, _}:
