@@ -130,11 +130,14 @@ def last(q: Lr.Places, +a: Nat) -> {Lr.Adr.if(False{}, False{}, True{}, a, q) ==
     case Lr.Places{_, _, _}:
       {==}
 
+def old.start(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> Sp.Le(1n+Rt.Layout.start(y), Rt.Layout.old(y)):
+  (_, (+sp, (+sn, _))) = fine
+  L.lin([Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{1n}, L.V{2n}}, L.F{L.V{2n}, L.V{1n}}], (K.le.trans(1n, Nu.n32(), Rt.Layout.spare(y), {==}, sp), (sn, Unit{})), {==})
+
 # the number of the old space is no other place of the layout
 def old.put(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Lr.Places) -> {Lr.Adr.put(Rt.Layout.old(y), y, q) == Old(q) : Nat}:
-  (_, (+sp, (+sn, _))) = fine
   +o = Rt.Layout.old(y)
-  +so = {L.lin([Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{1n}, L.V{2n}}, L.F{L.V{2n}, L.V{1n}}], (K.le.trans(1n, Nu.n32(), Rt.Layout.spare(y), {==}, sp), (sn, Unit{})), {==}) : Sp.Le(1n+Rt.Layout.start(y), o)}
+  +so = old.start(y, fine)
   %Equal.sym(Bool, Nat.is_eq(o, Rt.Layout.start(y)), False{}, eq.not(o, Rt.Layout.start(y), so)) : {Lr.Adr.if(_, Nat.is_eq(o, Rt.Layout.lim(y)), Nat.is_eq(o, o), o, q) == Old(q) : Nat}
   %Equal.sym(Bool, Nat.is_eq(o, Rt.Layout.lim(y)), False{}, eq.not(o, Rt.Layout.lim(y), Wr.lim.lt(y, fine))) : {Lr.Adr.if(False{}, _, Nat.is_eq(o, o), o, q) == Old(q) : Nat}
   %Equal.sym(Bool, Nat.is_eq(o, o), True{}, K.eq.refl(o)) : {Lr.Adr.if(False{}, False{}, _, o, q) == Old(q) : Nat}
