@@ -139,7 +139,7 @@ def points.vars(o: Li.Other, +left0: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U3
   match o:
     case Li.Other{+next, +code, +pe, +pa, +pb, +pd, +xl, +xh, +yl, +yh, +rl0, +rh0, +many, +to, +ok, +u, +w, +fs, +fe, +fm}:
       +vs : List<&2, U32> = [1, left0, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl0, rh0, many, to, ok, u, w, fs, fe, fm]
-      points.if(Su.Turn.may(vs, m), Md.Turn(b, vs, m, r), rl, rh, points.turn(b, vs, m, r, rl, rh, h(1)(left0)(next)(code)(pe)(pa)(pb)(pd)(xl)(xh)(yl)(yh)(rl0)(rh0)(many)(to)(ok)(u)(w)(fs)(fe)(fm)))
+      points.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r), rl, rh, points.turn(b, vs, m, r, rl, rh, h(1)(left0)(next)(code)(pe)(pa)(pb)(pd)(xl)(xh)(yl)(yh)(rl0)(rh0)(many)(to)(ok)(u)(w)(fs)(fe)(fm)))
 
 # after a turn that comes and gives a pointer
 def points(+c: Md.Cfg, +left0: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +rl: U32, +rh: U32, l: Li.Live(c, T.Kept{1, left0, pc, fp, alt, sp, two, acc, m}, b, r), h: Gives(two, pc, fp, alt, sp, acc, m, rl, rh)) -> Points(Su.Step(c, most), rl, rh):
