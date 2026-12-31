@@ -6,8 +6,10 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as Li
@@ -212,10 +214,140 @@ def room.root(+g: N.Prog, +e: U32, +ts: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.
     case Inr{(_, (+s, (eq, z)))}:
       Inr{(s, (eq, z))}
 
+def class.same(+bs: Mm.Buffers, +two: Nat, +c: U32, +l: S.Link.is(bs, two, G.At.class(), c), h: N.Root.now(bs, two)) -> Gc.Le(U32.to_nat(c), 3n):
+  match h:
+    case (_, (+x, (a, b))):
+      +e = {K.some.inj(U32, x, c, Equal.trans(Maybe<&2, U32>, Some{x}, S.Link(bs, two, G.At.class()), Some{c}, Equal.sym(Maybe<&2, U32>, S.Link(bs, two, G.At.class()), Some{x}, a), l)) : {x == c : U32}}
+      K.lt.le(U32.to_nat(c), 4n, (%Na.lt.to(c, 4) : S.Yes(_); (%e : S.Yes(U32.is_lt(_, 4)); b)))
+
+# what the first lane, and each lane on its board, said of the pieces
+def Told(+g: N.Prog, +b: U32, +e: U32, +w0: Nat, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
+  Gc.And(S.Yes(U32.is_lt(b, 2)), Gc.And(N.Boards.pages(Nat.sub(w0, 1n), bs, N.Prog.two(g), b, e, cs, p, k, c), Hp.Ex(U32, m => Gc.And(S.Link.is(bs, N.Prog.two(g), U32.add(G.At.pieces(), b), N.Pieces.word(m, p, k, c)), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c, cs), N.Root.now(bs, N.Prog.two(g)))))))
+
+def pages.if(q: Bool, +k: Nat, +i: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +cs: S.Cells, +p: U32, +n: U32, +c: U32, +eq: {Nat.is_eq(i, k) == q : Bool}, a: N.Board.pages(bs, two, b, e, cs, p, n, c, k), h: Gc.Le(1n+i, 1n+k), next: Gc.Le(1n+i, k) -> N.Board.pages(bs, two, b, e, cs, p, n, c, i)) -> N.Board.pages(bs, two, b, e, cs, p, n, c, i):
+  match q:
+    case True{}:
+      %Equal.sym(Nat, i, k, K.eq.nat(i, k, eq)) : N.Board.pages(bs, two, b, e, cs, p, n, c, _)
+      a
+    case False{}:
+      next(K.lt.le(i, k, K.lt.before(i, k, K.le.lt(i, 1n+k, h), eq)))
+
+def pages.at(k: Nat, +i: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +cs: S.Cells, +p: U32, +n: U32, +c: U32, a: N.Boards.pages(k, bs, two, b, e, cs, p, n, c), h: Gc.Le(1n+i, k)) -> N.Board.pages(bs, two, b, e, cs, p, n, c, i):
+  match k a:
+    case 0n _:
+      K.ff(N.Board.pages(bs, two, b, e, cs, p, n, c, i), h)
+    case 1n+(+q) Tuple{x, +more}:
+      pages.if(Nat.is_eq(i, q), q, i, bs, two, b, e, cs, p, n, c, {==}, x, h, z => pages.at(q, i, bs, two, b, e, cs, p, n, c, more, z))
+
+def free.low(w: U32) -> {As.Free(U32.and(w, 1)) == As.Free(w) : Bool}:
+  match w:
+    case U32{WCon{True{}, _}}: {==}
+    case U32{WCon{False{}, _}}: {==}
+
+def free.none(-X: Data, +w: U32, h: {U32.and(w, 1) == 0 : U32}, f: {As.Free(w) == True{} : Bool}) -> X:
+  K.ff(X, Equal.trans(Bool, False{}, As.Free(w), True{}, Equal.sym(Bool, As.Free(w), False{}, Equal.trans(Bool, As.Free(w), As.Free(U32.and(w, 1)), False{}, Equal.sym(Bool, As.Free(U32.and(w, 1)), As.Free(w), free.low(w)), Equal.cong(U32, Bool, z => As.Free(z), U32.and(w, 1), 0, h))), f))
+
+def piece.alt(-P: Data, +x: U32, +e: U32, +cs: S.Cells, +p: U32, +n: U32, +c: U32, +i: Nat, +fr: {As.Free(Bt.Counted(x, e)) == True{} : Bool}, a: Gc.Alt(Gc.And(Gc.And(N.Board.epoch(x, U32.sub(e, 1)), S.Yes(U32.is_lt(0, e))), N.Piece.free(i, cs, p, n, c)),
+  Gc.And(Gc.And(N.Board.epoch(x, e), Gc.Alt(Gc.Le(1n+i, U32.to_nat(n)), Gc.And({U32.and(x, 1) == 0 : U32}, {U32.and(U32.shrn(x, 5n), 2047) == 0 : U32}))), P))) -> Gc.Le(1n+i, U32.to_nat(n)):
+  match a:
+    case Inl{((+q, _), _)}:
+      K.ff(Gc.Le(1n+i, U32.to_nat(n)), (%Equal.sym(U32, 0, Bt.Counted(x, e), B.counted.no(x, e, q)) : {As.Free(_) == True{} : Bool}; fr))
+    case Inr{((_, Inl{b}), _)}:
+      b
+    case Inr{((+q, Inr{(z, _)}), _)}:
+      free.none(Gc.Le(1n+i, U32.to_nat(n)), x, z, (%Equal.sym(U32, x, Bt.Counted(x, e), B.counted.yes(x, e, q)) : {As.Free(_) == True{} : Bool}; fr))
+
+def sub.none(a: Nat) -> {Nat.sub(a, 0n) == a : Nat}:
+  match a:
+    case 0n: {==}
+    case 1n+_: {==}
+
+# the board of the lane l says that it is free
+def DueAt(+l: Nat, +bs: Mm.Buffers, +g: N.Prog, +b: U32, +e: U32) -> Data:
+  Hp.Ex(U32, w => Gc.And(Bt.Slot.is(bs, N.Prog.two(g), l, Bt.Place(U32.is_eq(b, 1), 0n), w), {As.Free(Bt.Counted(w, e)) == True{} : Bool}))
+
+def due.at(+bs: Mm.Buffers, +g: N.Prog, +b: U32, +e: U32, +l: Nat, +x: U32, +fr: {As.Free(x) == True{} : Bool}, sh: At(x, bs, N.Prog.two(g), U32.is_eq(b, 1), e, Nat.add(l, 0n))) -> DueAt(l, bs, g, b, e):
+  match sh:
+    case (+w, (+sl, +ex)):
+      (w, ((%K.add.zero(l) : Bt.Slot.is(bs, N.Prog.two(g), _, Bt.Place(U32.is_eq(b, 1), 0n), w); sl), (%ex : {As.Free(_) == True{} : Bool}; fr)))
+
+# a lane that is free on its board has a piece
+def piece.there(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +cs: S.Cells, +p: U32, +n: U32, +c: U32, +i: Nat, +w: U32, sm: Sw.Small(two), +hb: S.Yes(U32.is_lt(b, 2)), +sl: Bt.Slot.is(bs, two, 1n+i, Bt.Place(U32.is_eq(b, 1), 0n), w), +fr: {As.Free(Bt.Counted(w, e)) == True{} : Bool}, h: N.Board.pages(bs, two, b, e, cs, p, n, c, i)) -> Gc.Le(1n+i, U32.to_nat(n)):
+  match sm h:
+    case Tuple{+f, _} Tuple{+x, Tuple{Tuple{+v, Tuple{+vw, +lk}}, a}}:
+      +y = U32.is_eq(b, 1)
+      +ij = Bt.Place(y, 0n)
+      +lb = {(%Equal.sym(U32, Me.Bit(y), b, Br.bit.of(b, hb)) : S.Link.is(v, two, U32.add(109, U32.mul(5, _)), x); lk) : S.Link.is(v, two, U32.add(109, U32.mul(5, Me.Bit(y))), x)}
+      +ex = {one(bs, two, 1n+i, ij, w, x, sl, Sw.link.slot(bs, 1n+i, two, v, ij, x, f, vw, (%B.place.zero(y) : S.Link.is(v, two, _, x); lb))) : {w == x : U32}}
+      piece.alt(Gc.And(Gc.Le(U32.to_nat(U32.and(U32.shrn(x, 5n), 2047)), N.Piece.pages(c)), Gc.Alt({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == Some{s} : Maybe<&2, S.Space>}, Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(U32.and(U32.shrn(x, 5n), 2047)), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c)))))))),
+        x, e, cs, p, n, c, i, (%ex : {As.Free(Bt.Counted(_, e)) == True{} : Bool}; fr), a)
+
+# the lane 1 + i has its place in the piece, or the piece is a note
+def Placed(+i: Nat, +y: Rt.Layout, +cs: S.Cells, +p: U32, +c: U32) -> Data:
+  Gc.Alt(N.Notes.have(N.Cells.notes(cs), N.Piece.spot(i, p, c)), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == Some{s} : Maybe<&2, S.Space>}, N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(y, s), N.Space.last(s)))))
+
+def never(i: Nat, -X: Data, h: Gc.Le(1n+i, i)) -> X:
+  match i:
+    case 0n:
+      K.ff(X, h)
+    case 1n+q:
+      never(q, X, h)
+
+def noted(-X: Data, +n: U32, +i: Nat, +le: Gc.Le(1n+i, U32.to_nat(n)), h: Gc.Alt(Gc.Le(1n+U32.to_nat(n), 1n+i), X)) -> X:
+  match h:
+    case Inl{a}:
+      never(i, X, K.le.trans(1n+i, U32.to_nat(n), i, le, a))
+    case Inr{x}:
+      x
+
+def placed.now(+g: N.Prog, +e: U32, +i: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +n: U32, +c: U32, +busy: Bool, +le: Gc.Le(1n+i, U32.to_nat(n)), h: N.Piece.now(g, e, i, cs, bs, v, p, n, c, busy)) -> Placed(i, N.Prog.layout(g), cs, p, c):
+  match cs h:
+    case S.Cells{_, _, _, _} Inl{(_, (+s, (eq, (has, _))))}:
+      Inr{(s, (eq, has))}
+    case S.Cells{_, _, +notes, _} Inr{(_, (_, a))}:
+      Inl{noted(N.Notes.have(notes, N.Piece.spot(i, p, c)), n, i, le, a)}
+
+def placed.free(+y: Rt.Layout, +i: Nat, cs: S.Cells, +p: U32, +n: U32, +c: U32, +le: Gc.Le(1n+i, U32.to_nat(n)), h: N.Piece.free(i, cs, p, n, c)) -> Placed(i, y, cs, p, c):
+  match cs h:
+    case S.Cells{_, _, +notes, _} Tuple{_, a}:
+      Inl{noted(N.Notes.have(notes, N.Piece.spot(i, p, c)), n, i, le, a)}
+
+def placed(+i: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +le: Gc.Le(1n+i, U32.to_nat(n)), h: One(i, t, g, e, o, ts, said, cs, bs, p, n, c)) -> Placed(i, N.Prog.layout(g), cs, p, c):
+  match h:
+    case (+v, (_, Inl{(_, (_, f))})):
+      placed.free(N.Prog.layout(g), i, cs, p, n, c, le, f)
+    case (+v, (_, Inr{(_, (_, (_, (_, pc))))})):
+      placed.now(g, e, i, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+i), le, pc)
+
+def due.of(+i: Nat, +g: N.Prog, +b: U32, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +n: U32, +c: U32, +le: Gc.Le(1n+i, U32.to_nat(n)), +w: S.Link.is(bs, N.Prog.two(g), U32.add(G.At.pieces(), b), N.Pieces.word(m, p, n, c)), h: N.Pieces.are(bs, N.Prog.two(g), m, p, n, c, cs), +rn: N.Root.now(bs, N.Prog.two(g)), pl: Placed(i, N.Prog.layout(g), cs, p, c)) ->
+  N.Due.piece(1n+i, N.Prog.layout(g), N.Prog.two(g), b, cs, bs):
+  match h:
+    case Inl{(+eq, (_, (_, (+l, (most, k63)))))}:
+      (p, (n, (c, ((%eq : S.Link.is(bs, N.Prog.two(g), U32.add(G.At.pieces(), b), N.Pieces.word(_, p, n, c)); w), ((le, (k63, class.same(bs, N.Prog.two(g), c, l, rn))), (most, pl))))))
+    case Inr{(_, (+z, _))}:
+      K.ff(N.Due.piece(1n+i, N.Prog.layout(g), N.Prog.two(g), b, cs, bs), (%z : Gc.Le(1n+i, U32.to_nat(_)); le))
+
+def before.one(w0: Nat, +i: Nat, h: Gc.Le(2n+i, w0)) -> Gc.Le(1n+i, Nat.sub(w0, 1n)):
+  match w0:
+    case 0n:
+      K.ff(Gc.Le(1n+i, Nat.sub(0n, 1n)), h)
+    case 1n+(+q):
+      %Equal.sym(Nat, Nat.sub(q, 0n), q, sub.none(q)) : Gc.Le(1n+i, _)
+      h
+
+def due(l: Nat, +t: N.Turn, +g: N.Prog, +b: U32, +e: U32, +w0: Nat, +ts: List<&2, S.Task>, +vs: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +sm: Sw.Small(N.Prog.two(g)), +l0: Gc.Le(1n+l, w0), +l1: Gc.Le(1n+l, N.Lanes.most()), sh: DueAt(l, bs, g, b, e),
+  la: N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), t, g, e, w0, ts, vs, cs, bs, p, n, c), h: Told(g, b, e, w0, cs, bs, p, n, c)) -> N.Due.piece(l, N.Prog.layout(g), N.Prog.two(g), b, cs, bs):
+  match l sh h:
+    case 0n _ _:
+      Unit{}
+    case 1n+(+i) Tuple{+w, Tuple{sl, fr}} Tuple{+hb, Tuple{pg, Tuple{+m, Tuple{pw, Tuple{pl, rn}}}}}:
+      +le = {piece.there(bs, N.Prog.two(g), b, e, cs, p, n, c, i, w, sm, hb, sl, fr, pages.at(Nat.sub(w0, 1n), i, bs, N.Prog.two(g), b, e, cs, p, n, c, pg, before.one(w0, i, l0))) : Gc.Le(1n+i, U32.to_nat(n))}
+      due.of(i, g, b, cs, bs, m, p, n, c, le, pw, pl, rn, placed(i, t, g, e, w0, ts, vs, cs, bs, p, n, c, le, lane.at(63n, i, t, g, e, w0, ts, vs, cs, bs, p, n, c, la, l1)))
+
 # what the state says of all lanes before the first one has its turn
 def Rooms(+g: N.Prog, +b: U32, +e: U32, +ts: List<&2, S.Task>, +vs: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +xs: List<&2, U32>) -> Data:
   Hp.Ex(N.Turn, t => Hp.Ex(Nat, w0 => Hp.Ex(U32, p => Hp.Ex(U32, n => Hp.Ex(U32, c => Gc.And(Gc.And(Sw.Small(N.Prog.two(g)), Gc.And(Gc.Le(List.length(&2, U32, xs), w0), Gc.Le(w0, N.Lanes.most()))), Gc.And(N.Lines(w0, 0n, bs, N.Prog.two(g), b, e),
-    Gc.And(N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), t, g, e, w0, ts, vs, cs, bs, p, n, c), N.Root.idle(g, ts, cs, bs)))))))))
+    Gc.And(N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), t, g, e, w0, ts, vs, cs, bs, p, n, c), Gc.And(N.Root.idle(g, ts, cs, bs), Told(g, b, e, w0, cs, bs, p, n, c))))))))))
 
 def nth.in(l: Nat, xs: List<&2, U32>, h: {As.Free(Gr.Nth(l, xs)) == True{} : Bool}) -> Gc.Le(1n+l, List.length(&2, U32, xs)):
   match l xs:
@@ -235,10 +367,11 @@ def room(l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>
       room.one(i, t, g, e, o, ts, said, cs, bs, p, n, c, no, lane.at(63n, i, t, g, e, o, ts, said, cs, bs, p, n, c, a, le))
 
 # LEMMA: the lane l that the boards say is free, and that no task has, waits
-def waits(+g: N.Prog, +b: U32, +e: U32, +ts: List<&2, S.Task>, +vs: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +xs: List<&2, U32>, +l: Nat, +fr: {As.Free(Gr.Nth(l, xs)) == True{} : Bool}, +no: {S.Nats.has(S.Tasks.lanes(ts), l) == False{} : Bool}, sh: N.Shows(xs, bs, N.Prog.two(g), b, e), h: Rooms(g, b, e, ts, vs, cs, bs, xs)) ->
-  N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, l, cs, bs):
+def waits(+g: N.Prog, +b: U32, +e: U32, +ts: List<&2, S.Task>, +vs: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +xs: List<&2, U32>, +l: Nat, +fr: {As.Free(Gr.Nth(l, xs)) == True{} : Bool}, +no: {S.Nats.has(S.Tasks.lanes(ts), l) == False{} : Bool}, +sh2: N.Shows(xs, bs, N.Prog.two(g), b, e), h: Rooms(g, b, e, ts, vs, cs, bs, xs)) ->
+  N.Lane.waits(N.Prog.nums(g), N.Prog.layout(g), N.Prog.two(g), b, e, l, cs, bs):
   match h:
-    case (+t, (+w0, (+p, (+n, (+c, ((sm, (+lw, +wm)), (ln, (la, rt)))))))):
+    case (+t, (+w0, (+p, (+n, (+c, ((+sm, (+lw, +wm)), (ln, (+la, (rt, tl))))))))):
       +l0 = K.le.trans(1n+l, List.length(&2, U32, xs), w0, nth.in(l, xs, fr), lw)
-      (still.of(bs, N.Prog.two(g), b, e, l, xs, w0, sm, fr, shown.at(xs, 0n, l, bs, N.Prog.two(g), U32.is_eq(b, 1), e, sh, fr), lined.at(w0, 0n, l, bs, N.Prog.two(g), b, e, ln, l0)),
-        room(l, t, g, e, w0, ts, vs, cs, bs, p, n, c, no, K.le.trans(1n+l, w0, N.Lanes.most(), l0, wm), la, rt))
+      (still.of(bs, N.Prog.two(g), b, e, l, xs, w0, sm, fr, shown.at(xs, 0n, l, bs, N.Prog.two(g), U32.is_eq(b, 1), e, sh2, fr), lined.at(w0, 0n, l, bs, N.Prog.two(g), b, e, ln, l0)),
+        (room(l, t, g, e, w0, ts, vs, cs, bs, p, n, c, no, K.le.trans(1n+l, w0, N.Lanes.most(), l0, wm), la, rt),
+          due(l, t, g, b, e, w0, ts, vs, cs, bs, p, n, c, sm, l0, K.le.trans(1n+l, w0, N.Lanes.most(), l0, wm), due.at(bs, g, b, e, l, Gr.Nth(l, xs), fr, shown.at(xs, 0n, l, bs, N.Prog.two(g), U32.is_eq(b, 1), e, sh2, fr)), la, tl)))
