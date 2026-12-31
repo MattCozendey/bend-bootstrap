@@ -58,7 +58,7 @@ def word.in(+m: Mm.Buffers, +i: U32, h: W.In(m, 0, i)) -> Sigma<&2, &2, U32, x =
   word.of(m, i, W.in.of(Mm.Buffers.at(m, 0), i, n, e, l))
 
 # control has the word i
-def word(+m: Mm.Buffers, +i: U32, g: Lo.Big(m), l: Ov.Yes(U32.is_lt(i, 16383))) -> Sigma<&2, &2, U32, x => Ov.Reads(m, 0, i, x)>:
+def word(+m: Mm.Buffers, +i: U32, g: Lo.Big(m), l: Ov.Yes(U32.is_lt(i, 127))) -> Sigma<&2, &2, U32, x => Ov.Reads(m, 0, i, x)>:
   word.in(m, i, Lo.big.in(m, i, g, l))
 
 def kept.move(+c: Md.Cfg, +d: Md.Cfg, +z: T.Kept, +b: Nat, +q: Md.Rest, e: {c == d : Md.Cfg}, l: Li.Live(d, z, b, q)) -> Li.Live(c, z, b, q):

@@ -16,6 +16,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Machine/group.bend as G
+import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/pieces_text.bend as Pt
 import ../../Machine/proofs/floats/common.bend as Fc
@@ -311,13 +312,49 @@ def and.le(a: U32, b: U32) -> {U32.is_le(U32.and(a, b), b) == True{} : Bool}:
       %Equal.sym(Word(Nm.n32()), Word.and(Nm.n32(), x, y), Word.and(Nm.n32(), y, x), and.comm(Nm.n32(), x, y)) : {Cmp.is_le(Word.cmp(Nm.n32(), _, y)) == True{} : Bool}
       Ro.word.and.le(Nm.n32(), y, x)
 
+# as Pt.Most, far from the end of the epochs
+def Few(+w: U32, +le: U32) -> U32:
+  U32.and(U32.sub(w, 1), O.Right(U32.sub(G.Lanes(), 1), U32.to_nat(U32.and(le, 31))))
+
+def double.out(a: Nat, b: Nat, h: Gc.Le(Nat.double(a), Nat.double(b))) -> Gc.Le(a, b):
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+_:
+      {==}
+    case 1n+_ 0n:
+      h
+    case 1n+p 1n+q:
+      double.out(p, q, h)
+
+def times2.out(k: Nat, +a: Nat, +b: Nat, h: Gc.Le(T(k, a), T(k, b))) -> Gc.Le(a, b):
+  match k:
+    case 0n:
+      h
+    case 1n+p:
+      double.out(a, b, times2.out(p, Nat.double(a), Nat.double(b), h))
+
+# as many pages when there are as many words
+def words.out(+a: Nat, +b: Nat, h: Gc.Le(W(a), W(b))) -> Gc.Le(a, b):
+  times2.out(13n, a, b, (%Fm.mul.times2(13n, a) : Gc.Le(_, T(13n, b)); %Fm.mul.times2(13n, b) : Gc.Le(W(a), _); h))
+
 # no more pieces than other lanes
-def most.few(+w: U32, +le: U32) -> Gc.Le(U32.to_nat(Pt.Most(w, le)), 63n):
+def few(+w: U32, +le: U32) -> Gc.Le(U32.to_nat(Few(w, le)), 63n):
   +j = U32.to_nat(U32.and(le, 31))
   +r = O.Right(Gr.U(63n), j)
-  K.le.trans(U32.to_nat(Pt.Most(w, le)), U32.to_nat(r), 63n, (%Na.le.to(Pt.Most(w, le), r) : {_ == True{} : Bool}; and.le(U32.sub(w, 1), r)),
+  K.le.trans(U32.to_nat(Few(w, le)), U32.to_nat(r), 63n, (%Na.le.to(Few(w, le), r) : {_ == True{} : Bool}; and.le(U32.sub(w, 1), r)),
     (%Equal.sym(U32, r, Gr.U(Q.halved(j, 63n)), right(j, 63n, {==})) : Gc.Le(U32.to_nat(_), 63n);
      K.le.trans(U32.to_nat(Gr.U(Q.halved(j, 63n))), Q.halved(j, 63n), 63n, (%Equal.sym(Nat, U32.to_nat(Gr.U(Q.halved(j, 63n))), Q.halved(j, 63n), Pc.to.u(Q.halved(j, 63n), Nu.fits.le(Nm.n32(), Q.halved(j, 63n), 63n, Bo.halved.le(j, 63n), {==}))) : Gc.Le(_, Q.halved(j, 63n)); K.le.refl(Q.halved(j, 63n))), Bo.halved.le(j, 63n))))
+
+def few.pick(b: Bool, +x: U32, h: Gc.Le(U32.to_nat(x), 63n)) -> Gc.Le(U32.to_nat(Me.Pick(Me.Bit(b), x, 0)), 63n):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def most.few(+w: U32, +le: U32, +ep: U32) -> Gc.Le(U32.to_nat(Pt.Most(w, le, ep)), 63n):
+  few.pick(U32.is_lt(ep, 4294967288), Few(w, le), few(w, le))
 
 # what else the first lane needs, in pages
 def Spare(+c: U32) -> Nat:

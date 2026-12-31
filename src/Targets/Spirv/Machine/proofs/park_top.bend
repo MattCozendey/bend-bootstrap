@@ -317,10 +317,14 @@ def quiet.when(+t: Sh.Exp, +a: Sh.Code, +n: U32, +vs: Vals(), +v: Mm.Buffers, s:
   +q = U32.is_ne(x, 0)
   quiet.eq(G.When(t, a), Ps.Arm(q, a, Ma.End()), n, vs, vs, v, Pw.way(t, a, Ma.End(), n, vs, v, x, q, ex, {==}), quiet.arm(q, a, n, vs, v, h))
 
-def last.word(+n: U32, +two: Nat, +e: Nat, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +he: Ps.Held(vs, G.Ent(), Gr.U(e)), +r: Po.Slice(two, v)) -> Quiet(Ma.Let(G.Phase(), G.M(G.Last(1)), Ma.End()), n, vs, v):
+# a lane has up to 24 entries; only the first 8 of them can be offers
+def ent.in(+two: Nat, +e: Nat, +le: Li.Le(e, 24n)) -> Li.Le(1n+Po.L(two, Nat.add(63n, Ps.Two(e))), Sl.Slice.size(two)):
+  Po.link.lt(two, Nat.add(63n, Ps.Two(e)), Li.lin([e], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.k{24n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{63n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}}, Li.Ex.k{128n}, {==}, (le, {==})))
+
+def last.word(+n: U32, +two: Nat, +e: Nat, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +he: Ps.Held(vs, G.Ent(), Gr.U(e)), +r: Po.Slice(two, v)) -> Quiet(Ma.Let(G.Phase(), G.M(G.Last(1)), Ma.End()), n, vs, v):
   +y = Gr.U(Po.L(two, Nat.add(63n, Ps.Two(e))))
   +x = Pw.Val(Me.Read(v, 0, y))
-  (Me.With(U32, vs, G.Phase(), 0, x), Tu.set.of(G.Phase(), G.M(G.Last(1)), Ma.End(), n, vs, v, x, Pr.word(Ma.Add(G.V(G.Rel()), G.Last(1)), n, vs, v, 0, y, x, Po.last.at(vs, v, n, two, e, 63n, hr, he), Pw.read.some(v, 0, y, Po.slice.in(two, v, r, Po.L(two, Nat.add(63n, Ps.Two(e))), Po.ent.in(two, e, le))))))
+  (Me.With(U32, vs, G.Phase(), 0, x), Tu.set.of(G.Phase(), G.M(G.Last(1)), Ma.End(), n, vs, v, x, Pr.word(Ma.Add(G.V(G.Rel()), G.Last(1)), n, vs, v, 0, y, x, Po.last.at(vs, v, n, two, e, 63n, hr, he), Pw.read.some(v, 0, y, Po.slice.in(two, v, r, Po.L(two, Nat.add(63n, Ps.Two(e))), ent.in(two, e, le))))))
 
 def less.one(+p: Nat) -> {Me.Bin.eval(Sh.Bin.sub{}, Gr.U(1n+p), 1) == Some{Gr.U(p)} : Maybe<&2, U32>}:
   %K.add.comm(p, 1n) : {Some{U32.sub(Gr.U(_), 1)} == Some{Gr.U(p)} : Maybe<&2, U32>}
@@ -337,15 +341,15 @@ def root.sub(+b: Nat, +r: Nat, +p: Nat, e: {Pw.Note0(b) == Nat.add(r, 1918n) : N
   %Gr.add.nat(y, 1918n) : {Some{U32.sub(_, 1918)} == Some{Gr.U(y)} : Maybe<&2, U32>}
   Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.sub(U32.add(Gr.U(y), 1918), 1918), Gr.U(y), Gr.forth(Gr.U(y), 1918))
 
-def root.lt(+r: Nat, +p: Nat, h: Li.Le(1n+p, 8n)) -> Li.Le(1n+Nat.add(r, Ps.Two(p)), Nat.add(r, 16n)):
-  Li.lin([r, p], [Li.Hy{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.k{8n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{16n}}, {==}, (h, {==}))
+def root.lt(+r: Nat, +p: Nat, h: Li.Le(1n+p, 24n)) -> Li.Le(1n+Nat.add(r, Ps.Two(p)), Nat.add(r, 48n)):
+  Li.lin([r, p], [Li.Hy{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.k{24n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{48n}}, {==}, (h, {==}))
 
 def eq.some(+n: U32, +vs: Vals(), +v: Mm.Buffers, +e: U32, +he: Ps.Held(vs, G.Ent(), e), s: Su.Some.of(Me.At(U32, vs, G.Fc(), 0))) -> Su.Some.of(Me.Exp.eval(Ma.Eq(G.V(G.Ent()), G.V(G.Fc())), n, vs, v)):
   (+x, +hx) = s
   (Me.Bit(U32.is_eq(e, x)), Pw.op(Sh.Bin.eq{}, G.V(G.Ent()), G.V(G.Fc()), n, vs, v, e, x, Me.Bit(U32.is_eq(e, x)), he, hx, {==}))
 
 # the root of the entry p is there
-def root.word(+n: U32, +vs: Vals(), +v: Mm.Buffers, +b: Nat, +r: Nat, +p: Nat, +fb: Pc.Fits(Nat.mul(8n, b)), +hb: {Me.Read(v, 0, 54) == Some{Gr.U(Nat.mul(8n, b))} : Maybe<&2, U32>}, +er: {Pw.Note0(b) == Nat.add(r, 1918n) : Nat}, +he: Ps.Held(vs, G.Ent(), Gr.U(1n+p)), +ro: Pw.Room(v, 1, Nat.add(r, 16n)), +lt: Li.Le(1n+p, 8n)) -> Su.Some.of(Me.Exp.eval(Watch.exp(), n, vs, v)):
+def root.word(+n: U32, +vs: Vals(), +v: Mm.Buffers, +b: Nat, +r: Nat, +p: Nat, +fb: Pc.Fits(Nat.mul(8n, b)), +hb: {Me.Read(v, 0, 54) == Some{Gr.U(Nat.mul(8n, b))} : Maybe<&2, U32>}, +er: {Pw.Note0(b) == Nat.add(r, 1918n) : Nat}, +he: Ps.Held(vs, G.Ent(), Gr.U(1n+p)), +ro: Pw.Room(v, 1, Nat.add(r, 48n)), +lt: Li.Le(1n+p, 24n)) -> Su.Some.of(Me.Exp.eval(Watch.exp(), n, vs, v)):
   +i = Ma.Sub(G.V(G.Ent()), G.K(1))
   +s = Ma.Shr(G.Reg(54), 2)
   +y = Nat.add(r, Ps.Two(p))
@@ -355,16 +359,16 @@ def root.word(+n: U32, +vs: Vals(), +v: Mm.Buffers, +b: Nat, +r: Nat, +p: Nat, +
     Pw.op(Sh.Bin.sub{}, Ma.Add(s, Ma.Shl(i, 1)), G.K(1918), n, vs, v, Gr.U(z), 1918, Gr.U(y),
       Pw.op(Sh.Bin.add{}, s, Ma.Shl(i, 1), n, vs, v, Gr.U(Pw.Note0(b)), Gr.U(Ps.Two(p)), Gr.U(z), Pw.op(Sh.Bin.shr{}, G.Reg(54), G.K(2), n, vs, v, Gr.U(Nat.mul(8n, b)), 2, Gr.U(Pw.Note0(b)), Pr.word(G.K(54), n, vs, v, 0, 54, Gr.U(Nat.mul(8n, b)), {==}, hb), {==}, Pw.quarter(b, fb)),
         Pw.op(Sh.Bin.shl{}, i, G.K(1), n, vs, v, Gr.U(p), 1, Gr.U(Ps.Two(p)), Pw.op(Sh.Bin.sub{}, G.V(G.Ent()), G.K(1), n, vs, v, Gr.U(1n+p), 1, Gr.U(p), he, {==}, less.one(p)), {==}, Pw.twice(p)), Pw.sum(Pw.Note0(b), Ps.Two(p))), {==}, root.sub(b, r, p, er)),
-    Pw.read.some(v, 1, Gr.U(y), Pw.room.in(v, 1, Nat.add(r, 16n), ro, y, root.lt(r, p, lt)))))
+    Pw.read.some(v, 1, Gr.U(y), Pw.room.in(v, 1, Nat.add(r, 48n), ro, y, root.lt(r, p, lt)))))
 
 def watches.go(+n: U32, +vs: Vals(), +v: Mm.Buffers, s: Su.Some.of(Me.Exp.eval(Watch.exp(), n, vs, v)), h: @+x: U32 -> Quiet(Phases(), n, Me.With(U32, vs, G.Watch(), 0, x), v)) -> Quiet(Ma.Let(G.Watch(), Watch.exp(), Phases()), n, vs, v):
   (+x, +ex) = s
   quiet.eq(Ma.Let(G.Watch(), Watch.exp(), Phases()), Phases(), n, vs, Me.With(U32, vs, G.Watch(), 0, x), v, Tu.set.of(G.Watch(), Watch.exp(), Phases(), n, vs, v, x, ex), h(x))
 
-def phases(+n: U32, +two: Nat, +e: Nat, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +he: Ps.Held(vs, G.Ent(), Gr.U(e)), +rv: Le.Room(vs), +r: Po.Slice(two, v)) -> Quiet(Phases(), n, vs, v):
+def phases(+n: U32, +two: Nat, +e: Nat, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +he: Ps.Held(vs, G.Ent(), Gr.U(e)), +rv: Le.Room(vs), +r: Po.Slice(two, v)) -> Quiet(Phases(), n, vs, v):
   quiet.when(Ma.Eq(G.V(G.Ent()), G.V(G.Fc())), Ma.Let(G.Phase(), G.M(G.Last(1)), Ma.End()), n, vs, v, eq.some(n, vs, v, Gr.U(e), he, Su.var.sure(Me.At(U32, vs, G.Fc(), 0), Le.there(vs, G.Fc(), rv, {==}))), last.word(n, two, e, vs, v, le, hr, he, r))
 
-def watches(e: Nat, +n: U32, +two: Nat, +b: Nat, +r: Nat, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +he: Ps.Held(vs, G.Ent(), Gr.U(e)), +rv: Le.Room(vs), +r0: Po.Slice(two, v), +fb: Pc.Fits(Nat.mul(8n, b)), +hb: {Me.Read(v, 0, 54) == Some{Gr.U(Nat.mul(8n, b))} : Maybe<&2, U32>}, +er: {Pw.Note0(b) == Nat.add(r, 1918n) : Nat}, +ro: Pw.Room(v, 1, Nat.add(r, 16n))) -> Quiet(Watches(), n, vs, v):
+def watches(e: Nat, +n: U32, +two: Nat, +b: Nat, +r: Nat, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +he: Ps.Held(vs, G.Ent(), Gr.U(e)), +rv: Le.Room(vs), +r0: Po.Slice(two, v), +fb: Pc.Fits(Nat.mul(8n, b)), +hb: {Me.Read(v, 0, 54) == Some{Gr.U(Nat.mul(8n, b))} : Maybe<&2, U32>}, +er: {Pw.Note0(b) == Nat.add(r, 1918n) : Nat}, +ro: Pw.Room(v, 1, Nat.add(r, 48n))) -> Quiet(Watches(), n, vs, v):
   match e:
     case 0n:
       (vs, Pw.way(G.V(G.Ent()), Ma.Let(G.Watch(), Watch.exp(), Phases()), Ma.End(), n, vs, v, 0, False{}, he, {==}))
@@ -377,7 +381,7 @@ def watches(e: Nat, +n: U32, +two: Nat, +b: Nat, +r: Nat, +vs: Vals(), +v: Mm.Bu
 
 # where Top writes, and what it reads
 def Tops(+two: Nat, +b: Nat, +r: Nat, +v: Mm.Buffers) -> Data:
-  K.P2(K.P2(W.In(v, 1, Before(b, 1920)), W.In(v, 1, Before(b, 2))), K.P2(K.P2(Pc.Fits(Nat.mul(8n, b)), {Pw.Note0(b) == Nat.add(r, 1918n) : Nat}), K.P2(Pw.Room(v, 1, Nat.add(r, 16n)), {Me.Read(v, 0, 54) == Some{Gr.U(Nat.mul(8n, b))} : Maybe<&2, U32>})))
+  K.P2(K.P2(W.In(v, 1, Before(b, 1920)), W.In(v, 1, Before(b, 2))), K.P2(K.P2(Pc.Fits(Nat.mul(8n, b)), {Pw.Note0(b) == Nat.add(r, 1918n) : Nat}), K.P2(Pw.Room(v, 1, Nat.add(r, 48n)), {Me.Read(v, 0, 54) == Some{Gr.U(Nat.mul(8n, b))} : Maybe<&2, U32>})))
 
 def full.put(+two: Nat, +us: Le.Sets(), +vs: Vals(), +v: Mm.Buffers, +j: U32, +x: U32, k: Full(two, us, vs, v), +hi: W.In(v, 1, j)) -> Full(two, us, vs, St.Do(v, 1, j, x)):
   ((hv, (hk, (r, t))), hu) = k
@@ -387,7 +391,7 @@ def tops.put(+two: Nat, +b: Nat, +r: Nat, +v: Mm.Buffers, +j: U32, +x: U32, h: T
   ((h1, h2), (hn, (ro, hb))) = h
   +u = St.Do(v, 1, j, x)
   +sz = St.do.size(v, 1, j, x, 1, hi)
-  ((W.in.move(v, u, 1, Before(b, 1920), sz, h1), W.in.move(v, u, 1, Before(b, 2), sz, h2)), (hn, (Pw.room.do(v, 1, j, x, 1, Nat.add(r, 16n), ro, hi), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 54), Me.Read(v, 0, 54), Some{Gr.U(Nat.mul(8n, b))}, Pp.stays(v, 1, j, x, 0, 54, hi, {==}), hb))))
+  ((W.in.move(v, u, 1, Before(b, 1920), sz, h1), W.in.move(v, u, 1, Before(b, 2), sz, h2)), (hn, (Pw.room.do(v, 1, j, x, 1, Nat.add(r, 48n), ro, hi), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 54), Me.Read(v, 0, 54), Some{Gr.U(Nat.mul(8n, b))}, Pp.stays(v, 1, j, x, 0, 54, hi, {==}), hb))))
 
 # Top ran: these are the variables, and only two words of the memory are new
 def Topped.of(+n: U32, +b: Nat, +e: Nat, +us: Le.Sets(), +vs: Vals(), +v: Mm.Buffers) -> Data:
@@ -411,12 +415,12 @@ def rel.full(+two: Nat, +us: Le.Sets(), +vs: Vals(), +v: Mm.Buffers, k: Full(two
   ((_, ((_, (hr, _)), (r, _))), _) = k
   (hr, r)
 
-def top.watch(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), t: Tops(two, b, r, v), h: K.P2(Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), Po.Slice(two, v)), +he: Ps.Held(vs, G.Ent(), Gr.U(e)), +rv: Le.Room(vs)) -> Quiet(Watches(), n, vs, v):
+def top.watch(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), t: Tops(two, b, r, v), h: K.P2(Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), Po.Slice(two, v)), +he: Ps.Held(vs, G.Ent(), Gr.U(e)), +rv: Le.Room(vs)) -> Quiet(Watches(), n, vs, v):
   (_, ((+fb, +er), (+ro, +hb))) = t
   (+hr, +r0) = h
   watches(e, n, two, b, r, vs, v, le, hr, he, rv, r0, fb, hb, er, ro)
 
-def top.four(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +k: U32, +ws: Vals(), +le: Li.Le(e, 8n), +t: Tops(two, b, r, Topped(b, e, k, v)), +f: {Me.Code.run(G.Top(), n, 0, 0, vs, v) == Me.Code.run(C4(), n, 0, 0, ws, Topped(b, e, k, v)) : Maybe<&2, Me.St>},
+def top.four(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +k: U32, +ws: Vals(), +le: Li.Le(e, 24n), +t: Tops(two, b, r, Topped(b, e, k, v)), +f: {Me.Code.run(G.Top(), n, 0, 0, vs, v) == Me.Code.run(C4(), n, 0, 0, ws, Topped(b, e, k, v)) : Maybe<&2, Me.St>},
   s: Sigma<&2, &2, Vals(), zs => K.P2({Me.Code.run(C4(), n, 0, 0, ws, Topped(b, e, k, v)) == Me.Code.run(Watches(), n, 0, 0, zs, Topped(b, e, k, v)) : Maybe<&2, Me.St>}, Full(two, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), zs, Topped(b, e, k, v)))>) -> Topped.of(n, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
   (+zs, (+g, +kz)) = s
   +u = Topped(b, e, k, v)
@@ -430,14 +434,14 @@ def sure.of(+two: Nat, +us: Le.Sets(), +vs: Vals(), +v: Mm.Buffers, +n: U32, +x:
   (+h, _) = k
   Su.sure(x, n, vs, v, Sw.E0(), 0n, two, h, o)
 
-def top.three(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +k: U32, +le: Li.Le(e, 8n), +t: Tops(two, b, r, Topped(b, e, k, v)), +f: {Me.Code.run(G.Top(), n, 0, 0, vs, v) == Me.Code.run(Seven(), n, 0, 0, vs, Topped(b, e, k, v)) : Maybe<&2, Me.St>},
+def top.three(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +k: U32, +le: Li.Le(e, 24n), +t: Tops(two, b, r, Topped(b, e, k, v)), +f: {Me.Code.run(G.Top(), n, 0, 0, vs, v) == Me.Code.run(Seven(), n, 0, 0, vs, Topped(b, e, k, v)) : Maybe<&2, Me.St>},
   s: Sigma<&2, &2, Vals(), ws => K.P2({Me.Code.run(Seven(), n, 0, 0, vs, Topped(b, e, k, v)) == Me.Code.run(C4(), n, 0, 0, ws, Topped(b, e, k, v)) : Maybe<&2, Me.St>}, Full(two, Four(Gr.U(e), fc, rp, rd), ws, Topped(b, e, k, v)))>) -> Topped.of(n, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
   (+ws, (+g, +kw)) = s
   +u = Topped(b, e, k, v)
   top.four(n, two, b, r, e, fc, rp, rd, vs, v, k, ws, le, t, Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Top(), n, 0, 0, vs, v), Me.Code.run(Seven(), n, 0, 0, vs, u), Me.Code.run(C4(), n, 0, 0, ws, u), f, g),
     fours(n, two, Gr.U(e), fc, rp, rd, ws, u, kw, sure.of(two, Four(Gr.U(e), fc, rp, rd), ws, u, n, Spec.exp(), kw, {==})))
 
-def top.puts(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), +k0: Full(two, Four(Gr.U(e), fc, rp, rd), vs, v), +t0: Tops(two, b, r, v), +w1: W.In(v, 1, Before(b, 1920)), +w2: W.In(St.Do(v, 1, Before(b, 1920), Gr.U(e)), 1, Before(b, 2)), fw: Few(e, fc, rp), +fb: Pc.Fits(Nat.mul(8n, b)), +hb: {Me.Read(v, 0, 54) == Some{Gr.U(Nat.mul(8n, b))} : Maybe<&2, U32>}, s: Su.Some.of(Me.Exp.eval(Keeps(), n, vs, St.Do(v, 1, Before(b, 1920), Gr.U(e))))) -> Topped.of(n, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
+def top.puts(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), +k0: Full(two, Four(Gr.U(e), fc, rp, rd), vs, v), +t0: Tops(two, b, r, v), +w1: W.In(v, 1, Before(b, 1920)), +w2: W.In(St.Do(v, 1, Before(b, 1920), Gr.U(e)), 1, Before(b, 2)), fw: Few(e, fc, rp), +fb: Pc.Fits(Nat.mul(8n, b)), +hb: {Me.Read(v, 0, 54) == Some{Gr.U(Nat.mul(8n, b))} : Maybe<&2, U32>}, s: Su.Some.of(Me.Exp.eval(Keeps(), n, vs, St.Do(v, 1, Before(b, 1920), Gr.U(e))))) -> Topped.of(n, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
   (+l1, +l2) = fw
   (+k, +ek) = s
   +us = Four(Gr.U(e), fc, rp, rd)
@@ -451,14 +455,14 @@ def top.puts(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, 
       Tu.put.of(1, Place(2), Keeps(), Seven(), n, vs, u1, Before(b, 2), k, place.at(n, vs, u1, b, 2, fb, Equal.trans(Maybe<&2, U32>, Me.Read(u1, 0, 54), Me.Read(v, 0, 54), Some{Gr.U(Nat.mul(8n, b))}, Pp.stays(v, 1, Before(b, 1920), Gr.U(e), 0, 54, w1, {==}), hb)), ek, w2)),
     sevens(n, two, Gr.U(e), fc, rp, rd, vs, u2, ku, sure.of(two, us, vs, u2, n, Clip(G.Aged()), ku, {==}), l1, l2))
 
-def top.go(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), +k: Full(two, Four(Gr.U(e), fc, rp, rd), vs, v), +t: Tops(two, b, r, v), t1: Tops(two, b, r, v), fw: Few(e, fc, rp)) -> Topped.of(n, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
+def top.go(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), +k: Full(two, Four(Gr.U(e), fc, rp, rd), vs, v), +t: Tops(two, b, r, v), t1: Tops(two, b, r, v), fw: Few(e, fc, rp)) -> Topped.of(n, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
   ((+w1, +w2), ((+fb, _), (_, +hb))) = t1
   +u1 = St.Do(v, 1, Before(b, 1920), Gr.U(e))
   +us = Four(Gr.U(e), fc, rp, rd)
   top.puts(n, two, b, r, e, fc, rp, rd, vs, v, le, k, t, w1, W.in.move(v, u1, 1, Before(b, 2), St.do.size(v, 1, Before(b, 1920), Gr.U(e), 1, w1), w2), fw, fb, hb, sure.of(two, us, vs, u1, n, Keeps(), full.put(two, us, vs, v, Before(b, 1920), Gr.U(e), k, w1), {==}))
 
 # LEMMA: Top runs. With no more offers than entries, their numbers stay
-def top(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), +k: Full(two, Four(Gr.U(e), fc, rp, rd), vs, v), +t: Tops(two, b, r, v), fw: Few(e, fc, rp)) -> Topped.of(n, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
+def top(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), +k: Full(two, Four(Gr.U(e), fc, rp, rd), vs, v), +t: Tops(two, b, r, v), fw: Few(e, fc, rp)) -> Topped.of(n, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
   top.go(n, two, b, r, e, fc, rp, rd, vs, v, le, k, t, t, fw)
 
 # Clean and Top
@@ -479,17 +483,17 @@ def clean.low(+n: U32, +two: Nat, +vs: Vals(), +v: Mm.Buffers, +ws: Vals(), +ds:
 
 def tops.move(+two: Nat, +b: Nat, +r: Nat, +v: Mm.Buffers, +ds: Mm.Buffers, h: Tops(two, b, r, v), +sz: {W.Size(ds, 1) == W.Size(v, 1) : Maybe<&2, U32>}, lo: {Me.Read(ds, 0, 54) == Me.Read(v, 0, 54) : Maybe<&2, U32>}) -> Tops(two, b, r, ds):
   ((h1, h2), (hn, (ro, hb))) = h
-  ((W.in.move(v, ds, 1, Before(b, 1920), sz, h1), W.in.move(v, ds, 1, Before(b, 2), sz, h2)), (hn, (Sw.room.move(v, ds, 1, Nat.add(r, 16n), sz, ro), Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 54), Me.Read(v, 0, 54), Some{Gr.U(Nat.mul(8n, b))}, lo, hb))))
+  ((W.in.move(v, ds, 1, Before(b, 1920), sz, h1), W.in.move(v, ds, 1, Before(b, 2), sz, h2)), (hn, (Sw.room.move(v, ds, 1, Nat.add(r, 48n), sz, ro), Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 54), Me.Read(v, 0, 54), Some{Gr.U(Nat.mul(8n, b))}, lo, hb))))
 
 def four.same(+e: U32, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +ws: Vals(), h: Le.Has.all(Four(e, fc, rp, rd), vs), s: Su.Same(Stay(), vs, ws)) -> Le.Has.all(Four(e, fc, rp, rd), ws):
   (_, (s1, (s2, (s3, (s4, _))))) = s
   has.same(Four(e, fc, rp, rd), vs, ws, h, (s1, (s2, (s3, (s4, Unit{})))))
 
-def last.of(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), +h: Sw.Slice(two, vs, v), +hu: Le.Has.all(Four(Gr.U(e), fc, rp, rd), vs), +t: Tops(two, b, r, v), +fw: Few(e, fc, rp), c: Cleaned(Su.Sized{1}, n, two, vs, v)) -> Lasted(n, two, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
+def last.of(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), +h: Sw.Slice(two, vs, v), +hu: Le.Has.all(Four(Gr.U(e), fc, rp, rd), vs), +t: Tops(two, b, r, v), +fw: Few(e, fc, rp), c: Cleaned(Su.Sized{1}, n, two, vs, v)) -> Lasted(n, two, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
   (+ws, (+ds, (+f, (+hw, (+sm, +sz))))) = c
   last.end(n, two, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v, ws, ds, f,
     top(n, two, b, r, e, fc, rp, rd, ws, ds, le, (hw, four.same(Gr.U(e), fc, rp, rd, vs, ws, hu, sm)), tops.move(two, b, r, v, ds, t, sz, clean.low(n, two, vs, v, ws, ds, f, h)), fw))
 
 # LEMMA: Clean and Top run after the way back
-def last(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 8n), +h: Sw.Slice(two, vs, v), +hu: Le.Has.all(Four(Gr.U(e), fc, rp, rd), vs), +t: Tops(two, b, r, v), +fw: Few(e, fc, rp)) -> Lasted(n, two, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
+def last(+n: U32, +two: Nat, +b: Nat, +r: Nat, +e: Nat, +fc: U32, +rp: U32, +rd: U32, +vs: Vals(), +v: Mm.Buffers, +le: Li.Le(e, 24n), +h: Sw.Slice(two, vs, v), +hu: Le.Has.all(Four(Gr.U(e), fc, rp, rd), vs), +t: Tops(two, b, r, v), +fw: Few(e, fc, rp)) -> Lasted(n, two, b, e, Four(Gr.U(e), fc, rp, U32.and(rd, Mask(Gr.U(e)))), vs, v):
   last.of(n, two, b, r, e, fc, rp, rd, vs, v, le, h, hu, t, fw, clean(n, two, vs, v, h))
