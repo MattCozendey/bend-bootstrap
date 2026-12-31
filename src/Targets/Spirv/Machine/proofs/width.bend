@@ -132,13 +132,20 @@ def floor.in(k: Nat, +n: Nat, +p1: Li.Le(1n, n), a: {Floors(k) == True{} : Bool}
 def Most(q: Bool, +n: Nat) -> U32:
   Bool.pick(U32, q, Gr.U(n), 64)
 
+# computed with no variable: with one, the kernel computes each part again wherever it stands
+def floors.all() -> {Floors(64n) == True{} : Bool}:
+  {==}
+
+def floor.top() -> {Floor(64) == Gr.U(64n) : U32}:
+  {==}
+
 def floor(q: Bool, +n: Nat, +p1: Li.Le(1n, n), +f: {N.fits(Nu.n32(), n) == True{} : Bool}, +e: {Nat.is_lt(n, 64n) == q : Bool}) -> {Floor(Most(q, n)) == Gr.U(T.Wide(n)) : U32}:
   match q:
     case True{}:
-      floor.in(64n, n, p1, {==}, K.lt.weak(n, 64n, e))
+      floor.in(64n, n, p1, floors.all(), K.lt.weak(n, 64n, e))
     case False{}:
       %Equal.sym(Nat, T.Wide(n), 64n, wide.big(n, f, K.lt.not(n, 64n, e))) : {Floor(64) == Gr.U(_) : U32}
-      {==}
+      floor.top()
 
 # The code
 # --------
@@ -152,6 +159,13 @@ def op(+o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Xs(), +bs: Mm.Buffers, 
 def set(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +x: U32, h: {Me.Exp.eval(e, n, vs, bs) == Some{x} : Maybe<&2, U32>}) -> {Me.Code.run(Sh.Code.set{i, e, d}, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, Me.With(U32, vs, i, 0, x), bs) : Maybe<&2, Me.St>}:
   %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, n, vs, bs), Some{x}, h) : {Maybe.bind(&2, U32, Me.St, _, y => Me.Code.run(d, n, 0, 0, Me.With(U32, vs, i, 0, y), bs)) == Me.Code.run(d, n, 0, 0, Me.With(U32, vs, i, 0, x), bs) : Maybe<&2, Me.St>}
   {==}
+
+# the same, with the code and the variables under their own names: the kernel then compares names and runs nothing
+def let(+i: U32, +e: Sh.Exp, +d: Sh.Code, +c: Sh.Code, +n: U32, +vs: Xs(), +ws: Xs(), +bs: Mm.Buffers, +x: U32, ec: {c == Sh.Code.set{i, e, d} : Sh.Code}, ew: {Me.With(U32, vs, i, 0, x) == ws : Xs()}, h: {Me.Exp.eval(e, n, vs, bs) == Some{x} : Maybe<&2, U32>}) ->
+    {Me.Code.run(c, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, ws, bs) : Maybe<&2, Me.St>}:
+  %Equal.sym(Sh.Code, c, Sh.Code.set{i, e, d}, ec) : {Me.Code.run(_, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, ws, bs) : Maybe<&2, Me.St>}
+  %ew : {Me.Code.run(Sh.Code.set{i, e, d}, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, _, bs) : Maybe<&2, Me.St>}
+  set(i, e, d, n, vs, bs, x, h)
 
 def end(m: Maybe<&2, Me.St>) -> {Me.St.then(m, ws => cs => Some{Me.St{ws, cs}}) == m : Maybe<&2, Me.St>}:
   match m:
@@ -247,6 +261,9 @@ def up(+n: Nat, +size: U32, +l: U32, +bs: Mm.Buffers, +x: U32, +k: U32, +e: {Me.
   +vs = With.w(n, size, x)
   op(Sh.Bin.or{}, G.V(G.Vars()), Ma.Shr(G.V(G.Vars()), k), l, vs, bs, x, O.Right(x, U32.to_nat(k)), Up(x, U32.to_nat(k)), {==}, op(Sh.Bin.shr{}, G.V(G.Vars()), G.K(k), l, vs, bs, x, k, O.Right(x, U32.to_nat(k)), {==}, {==}, e), {==})
 
+def again(+n: Nat, +size: U32, +x: U32, +y: U32) -> {Me.With(U32, With.w(n, size, x), G.Vars(), 0, y) == With.w(n, size, y) : Xs()}:
+  {==}
+
 def floors(+n: Nat, +size: U32, +l: U32, +bs: Mm.Buffers, +x: U32, +d: Sh.Code) -> {Me.Code.run(G.Floor(G.Vars(), d), l, 0, 0, With.w(n, size, x), bs) == Me.Code.run(d, l, 0, 0, With.w(n, size, Floor(x)), bs) : Maybe<&2, Me.St>}:
   +v = G.Vars()
   +x1 = Up(x, 1n)
@@ -263,16 +280,19 @@ def floors(+n: Nat, +size: U32, +l: U32, +bs: Mm.Buffers, +x: U32, +d: Sh.Code) 
   +r1 = Me.Code.run(d2, l, 0, 0, With.w(n, size, x1), bs)
   +r2 = Me.Code.run(d3, l, 0, 0, With.w(n, size, x2), bs)
   +r3 = Me.Code.run(d4, l, 0, 0, With.w(n, size, x3), bs)
-  Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Floor(v, d), l, 0, 0, With.w(n, size, x), bs), r1, last, set(v, e1, d2, l, With.w(n, size, x), bs, x1, up(n, size, l, bs, x, 1, Wo.shr(x, 1))),
-    Equal.trans(Maybe<&2, Me.St>, r1, r2, last, set(v, e2, d3, l, With.w(n, size, x1), bs, x2, up(n, size, l, bs, x1, 2, Wo.shr(x1, 2))),
-      Equal.trans(Maybe<&2, Me.St>, r2, r3, last, set(v, e3, d4, l, With.w(n, size, x2), bs, x3, up(n, size, l, bs, x2, 4, Wo.shr(x2, 4))),
-        set(v, e4, d, l, With.w(n, size, x3), bs, Floor(x), op(Sh.Bin.shr{}, Ma.Add(G.V(v), G.K(1)), G.K(1), l, With.w(n, size, x3), bs, U32.add(x3, 1), 1, Floor(x), {==}, {==}, Wo.shr(U32.add(x3, 1), 1))))))
+  Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Floor(v, d), l, 0, 0, With.w(n, size, x), bs), r1, last, let(v, e1, d2, G.Floor(v, d), l, With.w(n, size, x), With.w(n, size, x1), bs, x1, {==}, again(n, size, x, x1), up(n, size, l, bs, x, 1, Wo.shr(x, 1))),
+    Equal.trans(Maybe<&2, Me.St>, r1, r2, last, let(v, e2, d3, d2, l, With.w(n, size, x1), With.w(n, size, x2), bs, x2, {==}, again(n, size, x1, x2), up(n, size, l, bs, x1, 2, Wo.shr(x1, 2))),
+      Equal.trans(Maybe<&2, Me.St>, r2, r3, last, let(v, e3, d4, d3, l, With.w(n, size, x2), With.w(n, size, x3), bs, x3, {==}, again(n, size, x2, x3), up(n, size, l, bs, x2, 4, Wo.shr(x2, 4))),
+        let(v, e4, d, d4, l, With.w(n, size, x3), With.w(n, size, Floor(x)), bs, Floor(x), {==}, again(n, size, x3, Floor(x)), op(Sh.Bin.shr{}, Ma.Add(G.V(v), G.K(1)), G.K(1), l, With.w(n, size, x3), bs, U32.add(x3, 1), 1, Floor(x), {==}, {==}, Wo.shr(U32.add(x3, 1), 1))))))
 
 def wide.le(+n: Nat) -> Li.Le(T.Wide(n), 64n):
   Mx.min.l(64n, Nat.pow(2n, U32.log2(Gr.U(n))))
 
 def In(+d: Sh.Code) -> Sh.Code:
   G.When(Ma.Lt(Sh.Exp.lane{}, G.Width()), T.Body(d))
+
+def began(+n: Nat, +size: U32) -> {With.w(n, size, Gr.U(T.Wide(n))) == T.Began(n, size) : Xs()}:
+  {==}
 
 def widens.of(+n: Nat, +size: U32, +two: Nat, +bs: Mm.Buffers, +l: Nat, +d: Sh.Code, +hl: Li.Le(1n+l, n), +p1: Li.Le(1n, n), +f: {N.fits(Nu.n32(), n) == True{} : Bool}, +hs: Li.Le(Need(two), U32.to_nat(size)), +got: {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}) ->
     {Me.Code.run(G.Group.wide(d), Gr.U(l), 0, 0, T.Vars(n, size), bs) == Bool.pick(Maybe<&2, Me.St>, Nat.is_lt(l, T.Wide(n)), Me.Code.run(T.Body(d), Gr.U(l), 0, 0, T.Began(n, size), bs), Some{Me.St{T.Began(n, size), bs}}) : Maybe<&2, Me.St>}:
@@ -286,11 +306,11 @@ def widens.of(+n: Nat, +size: U32, +two: Nat, +bs: Mm.Buffers, +l: Nat, +d: Sh.C
   +r1 = Me.Code.run(c1, u, 0, 0, Vs(n, size), bs)
   +r2 = Me.Code.run(fl, u, 0, 0, With.w(n, size, x), bs)
   +r3 = Me.Code.run(In(d), u, 0, 0, T.Began(n, size), bs)
-  +e5 = {(%floor(q, n, p1, f, {==}) : {r2 == Me.Code.run(In(d), u, 0, 0, With.w(n, size, _), bs) : Maybe<&2, Me.St>}; floors(n, size, u, bs, x, In(d))) : {r2 == r3 : Maybe<&2, Me.St>}}
+  +e5 = {(%began(n, size) : {r2 == Me.Code.run(In(d), u, 0, 0, _, bs) : Maybe<&2, Me.St>}; %floor(q, n, p1, f, {==}) : {r2 == Me.Code.run(In(d), u, 0, 0, With.w(n, size, _), bs) : Maybe<&2, Me.St>}; floors(n, size, u, bs, x, In(d))) : {r2 == r3 : Maybe<&2, Me.St>}}
   +fo = {N.fits.le(Nu.n32(), l, n, K.le.trans(l, 1n+l, n, K.le.succ(l, l, K.le.refl(l)), hl), f) : {N.fits(Nu.n32(), l) == True{} : Bool}}
   +fw = {N.fits.le(Nu.n32(), w, 64n, wide.le(n), {==}) : {N.fits(Nu.n32(), w) == True{} : Bool}}
-  Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Group.wide(d), u, 0, 0, T.Vars(n, size), bs), r1, want, set(G.On(), Room.exp(), c1, u, T.Vars(n, size), bs, 1, on(n, size, u, two, bs, got, hs)),
-    Equal.trans(Maybe<&2, Me.St>, r1, r2, want, set(G.Vars(), Most.exp(), fl, u, Vs(n, size), bs, x, most(n, size, u, bs, f)),
+  Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Group.wide(d), u, 0, 0, T.Vars(n, size), bs), r1, want, let(G.On(), Room.exp(), c1, G.Group.wide(d), u, T.Vars(n, size), Vs(n, size), bs, 1, {==}, {==}, on(n, size, u, two, bs, got, hs)),
+    Equal.trans(Maybe<&2, Me.St>, r1, r2, want, let(G.Vars(), Most.exp(), fl, c1, u, Vs(n, size), With.w(n, size, x), bs, x, {==}, {==}, most(n, size, u, bs, f)),
       Equal.trans(Maybe<&2, Me.St>, r2, r3, want, e5,
         when(Ma.Lt(Sh.Exp.lane{}, G.Width()), T.Body(d), u, T.Began(n, size), bs, Nat.is_lt(l, w), Equal.cong(Bool, Maybe<&2, U32>, b => Some{Me.Bit(b)}, U32.is_lt(u, Gr.U(w)), Nat.is_lt(l, w), lt.word(l, w, fo, fw))))))
 
