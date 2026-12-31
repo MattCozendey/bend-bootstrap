@@ -57,7 +57,7 @@ def Reads(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers
 def Recs.right(+rs: Re.Recs(), +l: Nat, +a: S.All, +u: Mm.Buffers) -> Data:
   +ts = N.All.tasks(a)
   +said = S.Said.ids(N.All.said(a))
-  Gc.And(Re.Recs.harmless(rs, List.append(&2, Nat, S.Tasks.owns(Re.Tasks.but(ts, l)), S.Tasks.wants(Re.Tasks.but(ts, l))), u), Gc.And(Re.Recs.known(rs, List.append(&2, Nat, S.Tasks.wants(ts), said)),
+  Gc.And(Re.Recs.harmless(rs, List.append(&2, Nat, S.Tasks.owns(Re.Tasks.but(ts, l)), S.Tasks.wants(Re.Tasks.but(ts, l))), u), Gc.And(Re.Recs.known(rs, List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), said))),
     Gc.And(Rr.Values(rs, said), Gc.And(Rr.Quiets(rs, S.Tasks.wants(ts)), Rr.Zeros(rs, List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)))))))
 
 # all these numbers are records among the notes
