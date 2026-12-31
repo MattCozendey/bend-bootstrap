@@ -54,10 +54,10 @@ def end.no(-G: Type, +j: Nat, +p: Fs.Prog, +r: Fl.Step, +e: Fl.State, +o: {Rk.is
   K.ft(G, (%h : {Rk.is_next(_) == False{} : Bool}; (%Equal.sym(Fl.Step, Fl.State.run(j, Bs(p), r), r, M.run.end(j, Bs(p), r, o)) : {Rk.is_next(_) == False{} : Bool}; o)))
 
 # the block comes to its end in j steps from r
-def runs.here(r: Fl.Step, +j: Nat, +p: Fs.Prog, -x: R.Cx, +n: Nat, +q: Nat, +e: Fl.State, h: {Fl.State.run(j, Bs(p), r) == Fl.Step.next{e} : Fl.Step}, w: R.Ever(x, Fs.Run.words(j, Bs(p), r)), g: N.End.right(e, x, n, q)) -> Lv.Here(r, p, x):
+def runs.here(r: Fl.Step, +j: Nat, +p: Fs.Prog, -x: R.Cx, +n: Nat, +q: Nat, +e: Fl.State, h: {Fl.State.run(j, Bs(p), r) == Fl.Step.next{e} : Fl.Step}, w: R.Ever(x, Fs.Run.words(j, Bs(p), r)), i: R.True(N.Inner(j, Bs(p), r)), g: N.End.right(e, x, n, q)) -> Lv.Here(r, p, x):
   match r:
     case Fl.Step.next{+t}:
-      (n, (q, (True{}, (j, (e, (h, (w, g)))))))
+      (n, (q, (True{}, (j, (e, (h, ((w, i), g)))))))
     case Fl.Step.done{+v}:
       end.no(Lv.Here(Fl.Step.done{v}, p, x), j, p, Fl.Step.done{v}, e, {==}, h)
     case Fl.Step.stuck{}:
@@ -97,21 +97,21 @@ def right.here(~limits: Cfg.Limits, r: Fl.Step, +p: Fs.Prog, +x: R.Cx, +w: L.Who
       h
 
 def runs.step(~limits: Cfg.Limits, j: Nat, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, +e: Fl.State,
-  h: {Fl.State.run(j, Bs(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step}, v: R.Ever(x, Fs.Run.words(j, Bs(p), Fl.Step.next{s})), g: N.End.right(e, x, n, q)) -> Lv.Here(Fl.State.step(Bs(p), s), p, x):
+  h: {Fl.State.run(j, Bs(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step}, v: R.Ever(x, Fs.Run.words(j, Bs(p), Fl.Step.next{s})), iv: R.True(N.Inner(j, Bs(p), Fl.Step.next{s})), g: N.End.right(e, x, n, q)) -> Lv.Here(Fl.State.step(Bs(p), s), p, x):
   match j:
     case 0n:
       right.here(~limits, Fl.State.step(Bs(p), s), p, x, w, real, n, q,
         S.end.step(p, x, L.whole.has(~limits, p, R.Cx.env(x), w), real, s, i, n, q, (%Equal.sym(Fl.State, s, e, next.inj(s, e, h)) : N.End.right(_, x, n, q); g)))
     case 1n+(+k):
       runs.here(Fl.State.step(Bs(p), s), k, p, x, n, q, e, h,
-        Rk.ever.le(x, Fs.Run.words(k, Bs(p), Fl.State.step(Bs(p), s)), Nat.max(Fs.State.words(s), Fs.Run.words(k, Bs(p), Fl.State.step(Bs(p), s))), Rk.max.r(Fs.State.words(s), Fs.Run.words(k, Bs(p), Fl.State.step(Bs(p), s))), v), g)
+        Rk.ever.le(x, Fs.Run.words(k, Bs(p), Fl.State.step(Bs(p), s)), Nat.max(Fs.State.words(s), Fs.Run.words(k, Bs(p), Fl.State.step(Bs(p), s))), Rk.max.r(Fs.State.words(s), Fs.Run.words(k, Bs(p), Fl.State.step(Bs(p), s))), v), K.and.r(N.State.stays(s), N.Inner(k, Bs(p), Fl.State.step(Bs(p), s)), iv), g)
 
 def alt.step(~limits: Cfg.Limits, b: Bool, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, h: R.Data.if(b, N.Runs(p, x, n, q, s), S.Evals.at(s, x, n))) ->
   Lv.Here(Fl.State.step(Bs(p), s), p, x):
   match b:
     case True{}:
-      (+j, (+e, (a, (v, g)))) = h
-      runs.step(~limits, j, s, p, x, w, real, i, n, q, e, a, v, g)
+      (+j, (+e, (a, ((v, k), g)))) = h
+      runs.step(~limits, j, s, p, x, w, real, i, n, q, e, a, v, k, g)
     case False{}:
       right.here(~limits, Fl.State.step(Bs(p), s), p, x, w, real, n, 0n, S.eval.step(p, x, L.whole.has(~limits, p, R.Cx.env(x), w), real, s, i, n, h))
 

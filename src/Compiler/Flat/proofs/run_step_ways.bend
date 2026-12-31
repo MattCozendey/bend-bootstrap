@@ -131,11 +131,11 @@ def mat.lab(b: Bool, -F: Type, facts: F, +k: List<&2, Word(8n)>, +h1: Cd.Code, +
     case True{}:
       +h = {kh(facts)(hr) : N.Runs(p, x, n0, q, Fl.State{hc, env, fs})}
       Sk.or.first(hc, mc, ch => cm => Fl.Code.mat{Fl.Atom.loc{t}, k, ch, cm}, p, x, n0, q, env, fs, env, fs, h, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}, Fl.State{hc, env, fs},
-        (%eb : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}) == Fl.Step.pick(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, h), z => z)
+        (%eb : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}) == Fl.Step.pick(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, {==}, h), z => z)
     case False{}:
       +h = {km(facts)(hr) : N.Runs(p, x, n0, q, Fl.State{mc, env, fs})}
       Sk.or.second(hc, mc, ch => cm => Fl.Code.mat{Fl.Atom.loc{t}, k, ch, cm}, p, x, n0, q, env, fs, env, fs, h, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}, Fl.State{mc, env, fs},
-        (%eb : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}) == Fl.Step.pick(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, h), z => z)
+        (%eb : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}) == Fl.Step.pick(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, {==}, h), z => z)
 
 # the block has the value u at run time
 def mat.val(-F: Type, facts: F, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +t: Nat, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
