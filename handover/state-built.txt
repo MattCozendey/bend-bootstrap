@@ -10,7 +10,7 @@ STATE
 DONE, as stated in steps.bend, for WASM and SPIR-V: Main.built.law and Work.built.law (built.bend), Safe.law (run_safe.bend).
 DONE besides: cut_entry.bend (on cut_holes.bend): an entry of the table of the cuts of a main gives Block.is_cut with all holes of its offer, for Held.fine. hook_free.bend: no code of the program of a book pushes the hook.
 DONE too: cut_own.bend: Cuts.own, no cut has the function of the hook, for each program and with no premise. 912 of 912 defs of the book of what it reaches.
-VERDICT: the whole book of src/main.bend at 1d2e7d4b, 116234 of 116234 defs. It has built, run_safe, cut_entry and hook_free. Not in it: cut_own, and the new text of Never.
+VERDICT: the whole book of src/main.bend at 91c932e0, 116807 of 116807 defs. It has all files of this track.
 frames_over.bend of wip/simflow (df2f9cb9) with its four tests taken from hook_free.bend: 784 of 784 defs of the book of what it reaches.
 DONE too: hook_found.bend: the functions of a role have its own hook under the name of the hook (Fun.answer, Fun.reply). 6665 of 6665 defs of its small book.
 NOW: Never.law (never.bend is owned by this track). Its text has the premises apart (27a14871; handover/never-apart shows why) and fine (e675c707: the proof needs a well formed q). Kinds.law is simrole's.
