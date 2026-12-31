@@ -217,3 +217,26 @@ def get.same(~V: Data, +t: Tr.Tree<Maybe<&2, V>>, +i: Nat, +v: V) ->
 def get.other(~V: Data, +t: Tr.Tree<Maybe<&2, V>>, +i: Nat, +j: Nat, +v: V, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
   {Tn.Tree.nat.get(~V, Tn.Tree.nat.add(~V, t, i, v), j) == Tn.Tree.nat.get(~V, t, j) : Maybe<&2, V>}:
   nat.other(~Maybe<&2, V>, ~None{}, t, i, j, Some{v}, ne)
+
+# LAW: a second put at a number replaces the first
+def nat.again(~A: Data, ~z: A, +t: Tr.Tree<A>, +i: Nat, +x: A, +y: A) ->
+  {Tn.Tree.nat.set(~A, ~z, Tn.Tree.nat.set(~A, ~z, t, i, x), i, y) == Tn.Tree.nat.set(~A, ~z, t, i, y) : Tr.Tree<A>}:
+  +w = way(1n+i, i)
+  %Equal.sym(Tr.Tree<A>, Tn.Tree.nat.set(~A, ~z, Tn.Tree.nat.set(~A, ~z, t, i, x), i, y), Tp.set(A, w, Tn.Tree.nat.set(~A, ~z, t, i, x), y, z), set.of(~A, ~z, Tn.Tree.nat.set(~A, ~z, t, i, x), i, y)) :
+    {_ == Tn.Tree.nat.set(~A, ~z, t, i, y) : Tr.Tree<A>}
+  %Equal.sym(Tr.Tree<A>, Tn.Tree.nat.set(~A, ~z, t, i, x), Tp.set(A, w, t, x, z), set.of(~A, ~z, t, i, x)) : {Tp.set(A, w, _, y, z) == Tn.Tree.nat.set(~A, ~z, t, i, y) : Tr.Tree<A>}
+  %Equal.sym(Tr.Tree<A>, Tn.Tree.nat.set(~A, ~z, t, i, y), Tp.set(A, w, t, y, z), set.of(~A, ~z, t, i, y)) : {Tp.set(A, w, Tp.set(A, w, t, x, z), y, z) == _ : Tr.Tree<A>}
+  Tp.set.again(A, w, t, x, y, z)
+
+# LAW: at two numbers, the order does not count
+def nat.swap(~A: Data, ~z: A, +t: Tr.Tree<A>, +i: Nat, +j: Nat, +x: A, +y: A, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
+  {Tn.Tree.nat.set(~A, ~z, Tn.Tree.nat.set(~A, ~z, t, i, x), j, y) == Tn.Tree.nat.set(~A, ~z, Tn.Tree.nat.set(~A, ~z, t, j, y), i, x) : Tr.Tree<A>}:
+  +v = way(1n+i, i)
+  +w = way(1n+j, j)
+  +s = Tn.Tree.nat.set(~A, ~z, t, i, x)
+  +u = Tn.Tree.nat.set(~A, ~z, t, j, y)
+  %Equal.sym(Tr.Tree<A>, Tn.Tree.nat.set(~A, ~z, s, j, y), Tp.set(A, w, s, y, z), set.of(~A, ~z, s, j, y)) : {_ == Tn.Tree.nat.set(~A, ~z, u, i, x) : Tr.Tree<A>}
+  %Equal.sym(Tr.Tree<A>, Tn.Tree.nat.set(~A, ~z, u, i, x), Tp.set(A, v, u, x, z), set.of(~A, ~z, u, i, x)) : {Tp.set(A, w, s, y, z) == _ : Tr.Tree<A>}
+  %Equal.sym(Tr.Tree<A>, s, Tp.set(A, v, t, x, z), set.of(~A, ~z, t, i, x)) : {Tp.set(A, w, _, y, z) == Tp.set(A, v, u, x, z) : Tr.Tree<A>}
+  %Equal.sym(Tr.Tree<A>, u, Tp.set(A, w, t, y, z), set.of(~A, ~z, t, j, y)) : {Tp.set(A, w, Tp.set(A, v, t, x, z), y, z) == Tp.set(A, v, _, x, z) : Tr.Tree<A>}
+  Tp.set.swap(A, v, w, t, x, y, z, way.apart(i, j, ne))

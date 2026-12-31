@@ -497,6 +497,75 @@ def mon.get.other(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
     case 1n++p WCon{False{}, +r} WCon{True{}, _} Bt.MonTree.leaf{_}: mon.get.none(M, V, p, r)
     case 1n++p WCon{True{}, +r} WCon{False{}, _} Bt.MonTree.leaf{_}: mon.get.none(M, V, p, r)
 
+def mon.get.join_sparse(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
+  +p: Nat, bit: Bool, +r: Word(p), lo: Bt.MonTree<M, V>, hi: Bt.MonTree<M, V>) ->
+  {Bt.MonTree.get(M, V, 1n+p, WCon{bit, r}, Bt.MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, lo, hi)) ==
+    Bt.MonTree.get(M, V, 1n+p, WCon{bit, r}, Bt.MonTree.join(~M, ~V, ~z, ~of_leaf, ~op, lo, hi)) : Maybe<&2, V>}:
+  match bit lo hi:
+    case False{} Bt.MonTree.none{} Bt.MonTree.none{}:
+      Equal.sym(Maybe<&2, V>, Bt.MonTree.get(M, V, p, r, Bt.MonTree.none{}), None{}, mon.get.none(M, V, p, r))
+    case True{} Bt.MonTree.none{} Bt.MonTree.none{}:
+      Equal.sym(Maybe<&2, V>, Bt.MonTree.get(M, V, p, r, Bt.MonTree.none{}), None{}, mon.get.none(M, V, p, r))
+    case _ Bt.MonTree.none{} Bt.MonTree.leaf{_}: {==}
+    case _ Bt.MonTree.none{} Bt.MonTree.node{_, _, _}: {==}
+    case _ Bt.MonTree.leaf{_} _: {==}
+    case _ Bt.MonTree.node{_, _, _} _: {==}
+
+def mon.get.del(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
+  d: Nat, k: Word(d), t: Bt.MonTree<M, V>) ->
+  {Bt.MonTree.get(M, V, d, k, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, d, k, t)) == None{} : Maybe<&2, V>}:
+  match d k t:
+    case 0n WNil{} _: {==}
+    case 1n++p WCon{False{}, +r} Bt.MonTree.node{_, +lo, +hi}:
+      Equal.trans(Maybe<&2, V>,
+        Bt.MonTree.get(M, V, 1n+p, WCon{False{}, r}, Bt.MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, lo), hi)),
+        Bt.MonTree.get(M, V, p, r, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, lo)), None{},
+        mon.get.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, p, False{}, r, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, lo), hi),
+        mon.get.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, lo))
+    case 1n++p WCon{True{}, +r} Bt.MonTree.node{_, +lo, +hi}:
+      Equal.trans(Maybe<&2, V>,
+        Bt.MonTree.get(M, V, 1n+p, WCon{True{}, r}, Bt.MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, lo, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, hi))),
+        Bt.MonTree.get(M, V, p, r, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, hi)), None{},
+        mon.get.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, p, True{}, r, lo, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, hi)),
+        mon.get.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, hi))
+    case 1n+_ WCon{False{}, _} Bt.MonTree.none{}: {==}
+    case 1n+_ WCon{True{}, _} Bt.MonTree.none{}: {==}
+    case 1n+_ WCon{False{}, _} Bt.MonTree.leaf{_}: {==}
+    case 1n+_ WCon{True{}, _} Bt.MonTree.leaf{_}: {==}
+
+def mon.get.del.other(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
+  d: Nat, j: Word(d), k: Word(d), t: Bt.MonTree<M, V>,
+  h: {Cmp.is_eq(Word.cmp(d, j, k)) == False{} : Bool}) ->
+  {Bt.MonTree.get(M, V, d, j, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, d, k, t)) ==
+    Bt.MonTree.get(M, V, d, j, t) : Maybe<&2, V>}:
+  match d j k t:
+    case 0n WNil{} WNil{} t0:
+      K.ft({None{} == Bt.MonTree.get(M, V, 0n, WNil{}, t0) : Maybe<&2, V>}, h)
+    case 1n++p WCon{False{}, +r} WCon{False{}, +s} Bt.MonTree.node{_, +lo, +hi}:
+      Equal.trans(Maybe<&2, V>,
+        Bt.MonTree.get(M, V, 1n+p, WCon{False{}, r}, Bt.MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, s, lo), hi)),
+        Bt.MonTree.get(M, V, p, r, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, s, lo)), Bt.MonTree.get(M, V, p, r, lo),
+        mon.get.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, p, False{}, r, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, s, lo), hi),
+        mon.get.del.other(~M, ~V, ~z, ~of_leaf, ~op, p, r, s, lo, cmp.rest(False{}, Word.cmp(p, r, s), h)))
+    case 1n++p WCon{True{}, +r} WCon{True{}, +s} Bt.MonTree.node{_, +lo, +hi}:
+      Equal.trans(Maybe<&2, V>,
+        Bt.MonTree.get(M, V, 1n+p, WCon{True{}, r}, Bt.MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, lo, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, s, hi))),
+        Bt.MonTree.get(M, V, p, r, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, s, hi)), Bt.MonTree.get(M, V, p, r, hi),
+        mon.get.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, p, True{}, r, lo, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, s, hi)),
+        mon.get.del.other(~M, ~V, ~z, ~of_leaf, ~op, p, r, s, hi, cmp.rest(True{}, Word.cmp(p, r, s), h)))
+    case 1n++p WCon{False{}, +r} WCon{True{}, +s} Bt.MonTree.node{_, +lo, +hi}:
+      mon.get.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, p, False{}, r, lo, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, s, hi))
+    case 1n++p WCon{True{}, +r} WCon{False{}, +s} Bt.MonTree.node{_, +lo, +hi}:
+      mon.get.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, p, True{}, r, Bt.MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, s, lo), hi)
+    case 1n+_ WCon{False{}, _} WCon{False{}, _} Bt.MonTree.none{}: {==}
+    case 1n+_ WCon{False{}, _} WCon{True{}, _} Bt.MonTree.none{}: {==}
+    case 1n+_ WCon{True{}, _} WCon{False{}, _} Bt.MonTree.none{}: {==}
+    case 1n+_ WCon{True{}, _} WCon{True{}, _} Bt.MonTree.none{}: {==}
+    case 1n+_ WCon{False{}, _} WCon{False{}, _} Bt.MonTree.leaf{_}: {==}
+    case 1n+_ WCon{False{}, _} WCon{True{}, _} Bt.MonTree.leaf{_}: {==}
+    case 1n+_ WCon{True{}, _} WCon{False{}, _} Bt.MonTree.leaf{_}: {==}
+    case 1n+_ WCon{True{}, _} WCon{True{}, _} Bt.MonTree.leaf{_}: {==}
+
 def mon.measure.join_sparse(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
   hzz: {op(z, z) == z : M}, lo: Bt.MonTree<M, V>, hi: Bt.MonTree<M, V>) ->
   {Bt.MonTree.measure(~M, ~V, ~z, ~of_leaf, Bt.MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, lo, hi)) ==
