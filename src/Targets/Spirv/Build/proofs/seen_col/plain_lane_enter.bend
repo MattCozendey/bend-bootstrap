@@ -192,7 +192,7 @@ def collector(+own9: Gv9.Low, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.W
 
 def collect(+own9: Gv9.Low, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks: Me0.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +zs: Gc.Tree, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +xs: Gc.Tree, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: Me0.Words(), +side: He0.Side(own9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +given: Me0.Given(y, fs, x, xs, zs), +holds: Lo.Holds.all(xs, m, new, old, ks, ws), +en: {Gc.Tree.count(xs) == n0 : Nat}, +len: {Nv.Wds.length(ws) == n0 : Nat}, +small: Gc.Le(1n+a, U32.to_nat(Gc.Ask.most())), +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +ds: Me0.Blks(), +ys: Gc.Tree, +vs: Gc.Tree, +fl: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), +rx: A.Rep(ds, xs, ys), +rz: A.Rep(ds, zs, vs), +sx: Lc.Sees.all(ys, m, new, old, ks, ws), +sz: He.Seen(ks, w, x, m, new, old, vs), +sk9: Sh.Sub(Gv9.Low.shut(own9), ks)) -> Ls0.Collected(own9, far, y, q, Gc.Lim.none{}, ks, us, fs, w, x, m, r, g, ws, ys, vs, 1n+a, f, ds):
   (+place, (_, (+fit, ((+end, (+eng, +least)), ((+fo, _), (+em, _)))))) = side
-  ((+fine, (+wide, (+lin, +has))), ((_, +hx), (+pure, +pz))) = given
+  ((+fine, (+wide, (+lin, +has))), ((_, +hx), (+pure, (+pz, _)))) = given
   (_, (+mk, +sv)) = sz
   +ey = {Me0.ys.count(m, new, old, ks, ws, ys, n0, len, sx) : {Gc.Tree.count(ys) == n0 : Nat}}
   +hn = {(%Equal.sym(Nat, Gc.Tree.count(ys), n0, ey) : Gc.Le(_, Nu.n40()); Me0.few.words(y, fs, x, xs, zs, n0, en, given)) : Gc.Le(Gc.Tree.count(ys), Nu.n40())}
