@@ -256,6 +256,7 @@ import ./Targets/Spirv/Machine/proofs/spots.bend as LaneSpots
 import ./Targets/Spirv/Machine/proofs/spots_far.bend as LaneSpotsFar
 import ./Targets/Spirv/Machine/proofs/group_back.bend as LaneBackProof
 import ./Targets/Spirv/Machine/proofs/host/walk.bend as HostWalkProof
+import ./Targets/Spirv/Build/proofs/lanes_halt_after.bend as LanesHaltAfter
 import ./Targets/Spirv/Build/proofs/lanes_halt_cells.bend as LanesHaltCells
 import ./Targets/Spirv/Build/proofs/lanes_halt_moves.bend as LanesHaltMoves
 import ./Targets/Spirv/Build/proofs/lanes_halt_into.bend as LanesHaltInto
