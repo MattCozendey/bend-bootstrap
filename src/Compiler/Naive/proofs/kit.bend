@@ -311,6 +311,28 @@ def Step.frames(s: Cd.Step) -> Maybe<&2, List<&2, Cd.Frame>>:
     case _:
       None{}
 
+def After.rest(t: Bool, xs: Maybe<&2, Cd.Val>, +fs: List<&2, Cd.Frame>) -> List<&2, Cd.Frame>:
+  match xs:
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.con{_, rest}}}:
+      Cd.Step.apply.rest(t, rest, fs)
+    case _:
+      fs
+
+# the frames of a call that the state t makes: an apply pushes one for its other arguments
+def State.after(+kd: List<&2, Cd.Def>, t: Cd.State) -> List<&2, Cd.Frame>:
+  match t:
+    case Cd.State{Cd.Code.apply{b, _, p}, +e, +fs}:
+      After.rest(b, Cd.Atom.val(kd, e, p), fs)
+    case Cd.State{_, _, fs}:
+      fs
+
+def Step.after(+kd: List<&2, Cd.Def>, s: Cd.Step) -> Maybe<&2, List<&2, Cd.Frame>>:
+  match s:
+    case Cd.Step.next{t}:
+      Some{State.after(kd, t)}
+    case _:
+      None{}
+
 def halt.of(u: Cd.Step, fs: List<&2, Cd.Frame>, r: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match u:
     case Cd.Step.stuck{}:
@@ -322,7 +344,7 @@ def halt.of(u: Cd.Step, fs: List<&2, Cd.Frame>, r: Maybe<&2, List<&2, Cd.Frame>>
 def halt(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> Maybe<&2, List<&2, Cd.Frame>>:
   match n s:
     case 1n+(+m) Cd.Step.next{+t}:
-      halt.of(Cd.State.step(kd, t), State.frames(t), halt(m, kd, Cd.State.step(kd, t)))
+      halt.of(Cd.State.step(kd, t), State.after(kd, t), halt(m, kd, Cd.State.step(kd, t)))
     case _ _:
       None{}
 
@@ -390,7 +412,7 @@ def halt.run(i: Nat, +j: Nat, +kd: List<&2, Cd.Def>, a: Cd.Step, -b: Cd.Step, -f
       %Equal.sym(Cd.Step, a0, b, e) : {halt(j, kd, _) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}
       g
     case 1n+(+p) Cd.Step.next{+t}:
-      halt.skip(Cd.State.step(kd, t), State.frames(t), Nat.add(p, j), kd, fs, halt.run(p, j, kd, Cd.State.step(kd, t), b, fs, e, g))
+      halt.skip(Cd.State.step(kd, t), State.after(kd, t), Nat.add(p, j), kd, fs, halt.run(p, j, kd, Cd.State.step(kd, t), b, fs, e, g))
     case 1n+_ Cd.Step.done{+v}:
       halt.done(j, kd, v, Some{fs}, (%Equal.sym(Cd.Step, Cd.Step.done{v}, b, e) : {halt(j, kd, _) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}; g))
     case 1n+_ Cd.Step.stuck{}:
@@ -399,8 +421,8 @@ def halt.run(i: Nat, +j: Nat, +kd: List<&2, Cd.Def>, a: Cd.Step, -b: Cd.Step, -f
       halt.wrong(j, kd, Some{fs}, (%Equal.sym(Cd.Step, Cd.Step.wrong{}, b, e) : {halt(j, kd, _) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}; g))
 
 # one step
-def dead.one(+kd: List<&2, Cd.Def>, +t: Cd.State, +e: {Cd.State.run(1n, kd, Cd.Step.next{t}) == Cd.Step.stuck{} : Cd.Step}, m: {Sp.State.words(kd, t) == None{} : Maybe<&2, Nat>}) -> KH(kd, Cd.Step.next{t}, State.frames(t)):
-  (1n, (one(kd, t, Cd.Step.stuck{}, e, m), (%Equal.sym(Cd.Step, Cd.State.step(kd, t), Cd.Step.stuck{}, e) : {halt.of(_, State.frames(t), None{}) == Some{State.frames(t)} : Maybe<&2, List<&2, Cd.Frame>>}; {==})))
+def dead.one(+kd: List<&2, Cd.Def>, +t: Cd.State, +e: {Cd.State.run(1n, kd, Cd.Step.next{t}) == Cd.Step.stuck{} : Cd.Step}, m: {Sp.State.words(kd, t) == None{} : Maybe<&2, Nat>}) -> KH(kd, Cd.Step.next{t}, State.after(kd, t)):
+  (1n, (one(kd, t, Cd.Step.stuck{}, e, m), (%Equal.sym(Cd.Step, Cd.State.step(kd, t), Cd.Step.stuck{}, e) : {halt.of(_, State.after(kd, t), None{}) == Some{State.after(kd, t)} : Maybe<&2, List<&2, Cd.Frame>>}; {==})))
 
 # The machine's own run
 # ---------------------

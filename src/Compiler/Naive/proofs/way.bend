@@ -808,7 +808,7 @@ def wy.in(w: Wy, +ds: List<&2, Bk.Def>, +ok: Ok(w, ds), +top: Fms(), +f: Cd.Fram
 type Reach<-ds: List<&2, Bk.Def>, -n: Nat, -u: Cd.Step> is Data:
   Reach.far{m: Nat, d: Nat, w: Wy, ok: Ok(w, ds), le: {Nat.add(d, 1n+m) == n : Nat}, q: {Cd.State.run(m, Nv.Book.code(ds), den(ds, w)) == u : Cd.Step}}
   Reach.on{i: Nat, w: Wy, ok: Ok(w, ds), live: {Kp.is_stuck(den(ds, w)) == False{} : Bool}, h: {Ca.calm(i, Nv.Book.code(ds), u) == True{} : Bool}, q: {Cd.State.run(i, Nv.Book.code(ds), u) == den(ds, w) : Cd.Step}}
-  Reach.last{i: Nat, L: Fms(), lf: Ls<ds, L>, h: {Ca.calm(i, Nv.Book.code(ds), u) == True{} : Bool}, q: {K.Step.frames(Cd.State.run(i, Nv.Book.code(ds), u)) == Some{L} : Kf.MF()}}
+  Reach.last{i: Nat, L: Fms(), lf: Ls<ds, L>, h: {Ca.calm(i, Nv.Book.code(ds), u) == True{} : Bool}, q: {K.Step.after(Nv.Book.code(ds), Cd.State.run(i, Nv.Book.code(ds), u)) == Some{L} : Kf.MF()}}
   Reach.stuck{q: {Cd.Step.stuck{} == u : Cd.Step}}
   Reach.done{v: Cd.Val, q: {Cd.Step.done{v} == u : Cd.Step}}
 
@@ -829,10 +829,10 @@ def reach.goes(+n: Nat, +j: Nat, c: Kp.Cut<n, 1n+j>, +ds: List<&2, Bk.Def>, +s: 
 def LastAt(+ds: List<&2, Bk.Def>, +n: Nat, +s: Cd.Step, -t: Cd.Step) -> Type:
   @+i: Nat -> @+j: Nat -> @+le: {Nat.add(j, 1n+i) == n : Nat} -> {Cd.State.run(i, Nv.Book.code(ds), t) == Cd.State.run(n, Nv.Book.code(ds), s) : Cd.Step} -> R(ds, n, s)
 
-def reach.last(+n: Nat, +j: Nat, c: Kp.Cut<n, j>, +ds: List<&2, Bk.Def>, +s: Cd.Step, -t: Cd.Step, +L: Fms(), lf: Ls<ds, L>, h: {Ca.calm(j, Nv.Book.code(ds), s) == True{} : Bool}, f: {K.Step.frames(Cd.State.run(j, Nv.Book.code(ds), s)) == Some{L} : Kf.MF()}, q: {Cd.State.run(1n+j, Nv.Book.code(ds), s) == t : Cd.Step}, far: LastAt(ds, n, s, t)) -> R(ds, n, s):
+def reach.last(+n: Nat, +j: Nat, c: Kp.Cut<n, j>, +ds: List<&2, Bk.Def>, +s: Cd.Step, -t: Cd.Step, +L: Fms(), lf: Ls<ds, L>, h: {Ca.calm(j, Nv.Book.code(ds), s) == True{} : Bool}, f: {K.Step.after(Nv.Book.code(ds), Cd.State.run(j, Nv.Book.code(ds), s)) == Some{L} : Kf.MF()}, q: {Cd.State.run(1n+j, Nv.Book.code(ds), s) == t : Cd.Step}, far: LastAt(ds, n, s, t)) -> R(ds, n, s):
   match c:
     case Kp.Cut.le{+i, +e}:
-      Reach.last{i, L, lf, calm.at(n, i, j, Nv.Book.code(ds), s, e, h), (%Equal.sym(Cd.Step, Cd.State.run(i, Nv.Book.code(ds), Cd.State.run(n, Nv.Book.code(ds), s)), Cd.State.run(j, Nv.Book.code(ds), s), Kp.run.split(n, i, j, Nv.Book.code(ds), s, e)) : {K.Step.frames(_) == Some{L} : Kf.MF()}; f)}
+      Reach.last{i, L, lf, calm.at(n, i, j, Nv.Book.code(ds), s, e, h), (%Equal.sym(Cd.Step, Cd.State.run(i, Nv.Book.code(ds), Cd.State.run(n, Nv.Book.code(ds), s)), Cd.State.run(j, Nv.Book.code(ds), s), Kp.run.split(n, i, j, Nv.Book.code(ds), s, e)) : {K.Step.after(Nv.Book.code(ds), _) == Some{L} : Kf.MF()}; f)}
     case Kp.Cut.gt{+i, +e}:
       far(i, j, e, (%q : {Cd.State.run(i, Nv.Book.code(ds), _) == Cd.State.run(n, Nv.Book.code(ds), s) : Cd.Step}; Kp.run.split(1n+j, i, n, Nv.Book.code(ds), s, (%K.add_succ(j, i) : {_ == n : Nat}; e))))
 
@@ -894,14 +894,151 @@ def on.in(-u: Cd.Step, +w: Wy, +ds: List<&2, Bk.Def>, +ok: Ok(w, ds), live: {Kp.
     case Ca.Keep.wrong{p}:
       Empty.absurd(Got(ds, f, rest), wy.fine(w, ds, ok, (%q : {_ == Cd.Step.wrong{} : Cd.Step}; p)))
 
-def last.in(-u: Cd.Step, +L: Fms(), +ds: List<&2, Bk.Def>, lf: Ls<ds, L>, +f: Cd.Frame, +rest: Fms(), +q: {K.Step.frames(u) == Some{L} : Kf.MF()}, k: Ca.Keep<u, f, rest>) -> Got(ds, f, rest):
+# the frames of a call have those of the state
+def Aft(-L: Fms(), -top: Fms(), -f: Cd.Frame, -rest: Fms()) -> Data:
+  Sigma<&2, &2, Fms(), t2 => {Some{L} == Some{List.append(&2, Cd.Frame, t2, Con{f, rest})} : Kf.MF()}>
+
+def rest.aft(b: Bool, xs: Cd.Val, +top: Fms(), +f: Cd.Frame, +rest: Fms()) -> Aft(Cd.Step.apply.rest(b, xs, List.append(&2, Cd.Frame, top, Con{f, rest})), top, f, rest):
+  match xs:
+    case Cd.Val.con{+x, +y}:
+      (Con{Cd.Frame{Cd.Code.apply{b, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, Cd.Val.con{Cd.Val.con{x, y}, Cd.Val.nil{}}}, top}, {==})
+    case Cd.Val.lab{_}:
+      (top, {==})
+    case Cd.Val.rfl{}:
+      (top, {==})
+    case Cd.Val.opq{}:
+      (top, {==})
+    case Cd.Val.tup{_, _, _}:
+      (top, {==})
+    case Cd.Val.fun{_, _, _}:
+      (top, {==})
+    case Cd.Val.exp{_, _}:
+      (top, {==})
+    case Cd.Val.pap{_, _, _}:
+      (top, {==})
+    case Cd.Val.nil{}:
+      (top, {==})
+
+def args.aft(b: Bool, xs: Maybe<&2, Cd.Val>, +top: Fms(), +f: Cd.Frame, +rest: Fms()) -> Aft(K.After.rest(b, xs, List.append(&2, Cd.Frame, top, Con{f, rest})), top, f, rest):
+  match xs:
+    case None{}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.con{_, +r}}}:
+      rest.aft(b, r, top, f, rest)
+    case Some{Cd.Val.lab{_}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.lab{_}}}:
+      (top, {==})
+    case Some{Cd.Val.rfl{}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.rfl{}, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.rfl{}}}:
+      (top, {==})
+    case Some{Cd.Val.opq{}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.opq{}, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.opq{}}}:
+      (top, {==})
+    case Some{Cd.Val.tup{_, _, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.tup{_, _, _}, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.tup{_, _, _}}}:
+      (top, {==})
+    case Some{Cd.Val.fun{_, _, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.fun{_, _, _}, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.fun{_, _, _}}}:
+      (top, {==})
+    case Some{Cd.Val.exp{_, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.exp{_, _}, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.exp{_, _}}}:
+      (top, {==})
+    case Some{Cd.Val.pap{_, _, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.pap{_, _, _}, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.pap{_, _, _}}}:
+      (top, {==})
+    case Some{Cd.Val.nil{}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.nil{}, _}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.nil{}}}:
+      (top, {==})
+    case Some{Cd.Val.con{Cd.Val.con{_, _}, _}}:
+      (top, {==})
+
+def after.of(c: Cd.Code, +kd: List<&2, Cd.Def>, +e: Cd.Val, +top: Fms(), +f: Cd.Frame, +rest: Fms()) -> Aft(K.State.after(kd, Cd.State{c, e, List.append(&2, Cd.Frame, top, Con{f, rest})}), top, f, rest):
+  match c:
+    case Cd.Code.apply{+b, _, +p}:
+      args.aft(b, Cd.Atom.val(kd, e, p), top, f, rest)
+    case Cd.Code.ret{_}:
+      (top, {==})
+    case Cd.Code.lit{_}:
+      (top, {==})
+    case Cd.Code.eval{_}:
+      (top, {==})
+    case Cd.Code.app{_, _, _}:
+      (top, {==})
+    case Cd.Code.call{_, _}:
+      (top, {==})
+    case Cd.Code.jump{_}:
+      (top, {==})
+    case Cd.Code.push{_, _, _}:
+      (top, {==})
+    case Cd.Code.tup{_, _, _, _}:
+      (top, {==})
+    case Cd.Code.con{_, _, _}:
+      (top, {==})
+    case Cd.Code.clo{_, _, _, _}:
+      (top, {==})
+    case Cd.Code.exp{_, _, _}:
+      (top, {==})
+    case Cd.Code.pap{_, _, _, _}:
+      (top, {==})
+    case Cd.Code.open{_, _}:
+      (top, {==})
+    case Cd.Code.split{_, _, _}:
+      (top, {==})
+    case Cd.Code.unpair{_, _}:
+      (top, {==})
+    case Cd.Code.data{_, _}:
+      (top, {==})
+    case Cd.Code.mat{_, _, _, _}:
+      (top, {==})
+    case Cd.Code.case{_, _, _, _, _}:
+      (top, {==})
+    case Cd.Code.rfl{_, _}:
+      (top, {==})
+    case Cd.Code.min{_, _}:
+      (top, {==})
+    case Cd.Code.cut{_, _}:
+      (top, {==})
+    case Cd.Code.more{_, _, _}:
+      (top, {==})
+    case Cd.Code.stuck{}:
+      (top, {==})
+
+def last.on(-u: Cd.Step, +L: Fms(), +ds: List<&2, Bk.Def>, lf: Ls<ds, L>, +c: Cd.Code, +e: Cd.Val, +top: Fms(), +f: Cd.Frame, +rest: Fms(), +q: {K.Step.after(Nv.Book.code(ds), u) == Some{L} : Kf.MF()}, p: {u == F.On(c, e, top, f, rest) : Cd.Step},
+  h: Aft(K.State.after(Nv.Book.code(ds), Cd.State{c, e, List.append(&2, Cd.Frame, top, Con{f, rest})}), top, f, rest)) -> Got(ds, f, rest):
+  (+top2, +e2) = h
+  ls.in(L, ds, top2, f, rest, lf, Kf.some.inj(L, List.append(&2, Cd.Frame, top2, Con{f, rest}), (%q : {_ == Some{List.append(&2, Cd.Frame, top2, Con{f, rest})} : Kf.MF()};
+    Equal.trans(Kf.MF(), K.Step.after(Nv.Book.code(ds), u), K.Step.after(Nv.Book.code(ds), F.On(c, e, top, f, rest)), Some{List.append(&2, Cd.Frame, top2, Con{f, rest})}, Equal.cong(Cd.Step, Kf.MF(), z => K.Step.after(Nv.Book.code(ds), z), u, F.On(c, e, top, f, rest), p), e2))))
+
+def last.in(-u: Cd.Step, +L: Fms(), +ds: List<&2, Bk.Def>, lf: Ls<ds, L>, +f: Cd.Frame, +rest: Fms(), +q: {K.Step.after(Nv.Book.code(ds), u) == Some{L} : Kf.MF()}, k: Ca.Keep<u, f, rest>) -> Got(ds, f, rest):
   match k:
     case Ca.Keep.on{+c, +e, +top, p}:
-      ls.in(L, ds, top, f, rest, lf, Kf.some.inj(L, List.append(&2, Cd.Frame, top, Con{f, rest}), (%q : {_ == Some{List.append(&2, Cd.Frame, top, Con{f, rest})} : Kf.MF()}; Equal.cong(Cd.Step, Kf.MF(), z => K.Step.frames(z), u, F.On(c, e, top, f, rest), p))))
+      last.on(u, L, ds, lf, c, e, top, f, rest, q, p, after.of(c, Nv.Book.code(ds), e, top, f, rest))
     case Ca.Keep.stuck{p}:
-      K.halt.no(Got(ds, f, rest), L, (%p : {K.Step.frames(_) == Some{L} : Kf.MF()}; q))
+      K.halt.no(Got(ds, f, rest), L, (%p : {K.Step.after(Nv.Book.code(ds), _) == Some{L} : Kf.MF()}; q))
     case Ca.Keep.wrong{p}:
-      K.halt.no(Got(ds, f, rest), L, (%p : {K.Step.frames(_) == Some{L} : Kf.MF()}; q))
+      K.halt.no(Got(ds, f, rest), L, (%p : {K.Step.after(Nv.Book.code(ds), _) == Some{L} : Kf.MF()}; q))
 
 def Walk(-g: Nat, +ds: List<&2, Bk.Def>, -f: Cd.Frame, -rest: Fms()) -> Type:
   @+m: Nat -> @+w: Wy -> @ok: Ok(w, ds) -> @le: {Nat.is_le(1n+m, g) == True{} : Bool} -> @+c: Cd.Code -> @+e: Cd.Val -> @+top: Fms() -> @q: {Cd.State.run(m, Nv.Book.code(ds), den(ds, w)) == F.On(c, e, top, f, rest) : Cd.Step} -> Got(ds, f, rest)
@@ -951,7 +1088,7 @@ def fine.at(+g: Nat, +n: Nat, le: {Nat.is_le(n, g) == True{} : Bool}, +ds: List<
       wy.fine(w, ds, ok, Equal.trans(Cd.Step, den(ds, w), Cd.State.run(i, Nv.Book.code(ds), u), Cd.Step.wrong{}, Equal.sym(Cd.Step, Cd.State.run(i, Nv.Book.code(ds), u), den(ds, w), p),
         (%Equal.sym(Cd.Step, u, Cd.Step.wrong{}, q) : {Cd.State.run(i, Nv.Book.code(ds), _) == Cd.Step.wrong{} : Cd.Step}; F.run.wrong(i, Nv.Book.code(ds)))))
     case Reach.last{+i, +L, _, _, p}:
-      K.halt.no(Empty, L, (%F.run.wrong(i, Nv.Book.code(ds)) : {K.Step.frames(_) == Some{L} : Kf.MF()}; (%q : {K.Step.frames(Cd.State.run(i, Nv.Book.code(ds), _)) == Some{L} : Kf.MF()}; p)))
+      K.halt.no(Empty, L, (%F.run.wrong(i, Nv.Book.code(ds)) : {K.Step.after(Nv.Book.code(ds), _) == Some{L} : Kf.MF()}; (%q : {K.Step.after(Nv.Book.code(ds), Cd.State.run(i, Nv.Book.code(ds), _)) == Some{L} : Kf.MF()}; p)))
     case Reach.stuck{p}:
       K.ff(Empty, Equal.cong(Cd.Step, Bool, z => Bool.not(Kp.is_stuck(z)), Cd.Step.stuck{}, Cd.Step.wrong{}, Equal.trans(Cd.Step, Cd.Step.stuck{}, u, Cd.Step.wrong{}, p, q)))
     case Reach.done{+v, p}:

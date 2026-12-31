@@ -144,7 +144,7 @@ def PA(-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, -g: Gh.G, -t: B
 
 # the same, with the frames before the last step
 def PN(-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, -g: Gh.G, -t: Bool, -q: Bk.Quan, -x: Gh.G, -xs: List<&2, Pd.AI>, -fs: List<&2, S.Fr>) -> Data:
-  Ca.Last(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.apply(Nv.Book.code(ds), t, Gh.val(Nv.Sigs.of(ds), g), N.ar(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), Pd.plx(Nv.Sigs.of(ds), xs)), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kfs(Nv.Sigs.of(ds), fs, kf))
+  Ca.Last(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.apply(Nv.Book.code(ds), t, Gh.val(Nv.Sigs.of(ds), g), N.ar(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), Pd.plx(Nv.Sigs.of(ds), xs)), S.kfs(Nv.Sigs.of(ds), fs, kf)), Cd.Step.apply.rest(t, Pd.plx(Nv.Sigs.of(ds), xs), S.kfs(Nv.Sigs.of(ds), fs, kf)))
 
 # the call of g with x, which is dead or no raw value
 def ap.cal(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, +hf: S.FsOk(fs, ds), +g: Gh.G, hg: {Gh.full(g) == True{} : Bool}, hw: Gh.wf(g, ds), +t: Bool, +q: Bk.Quan, +x: Gh.G, +xs: List<&2, Pd.AI>,
@@ -156,14 +156,16 @@ def ap.cal(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +fs: List<&
   +ee = {Equal.trans(Cd.Step, Cd.Step.apply(Nv.Book.code(ds), t, Gh.val(Nv.Sigs.of(ds), g), N.ar(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), Pd.plx(Nv.Sigs.of(ds), xs)), S.kfs(Nv.Sigs.of(ds), fs, kf)), Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), Cd.Step.apply.rest(t, Pd.plx(Nv.Sigs.of(ds), xs), S.kfs(Nv.Sigs.of(ds), fs, kf))),
         Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs2, kf)), ap.step(Nv.Book.code(ds), q, t, h, Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), Pd.plx(Nv.Sigs.of(ds), xs), S.kfs(Nv.Sigs.of(ds), fs, kf)),
         Equal.cong(List<&2, Cd.Frame>, Cd.Step, z => Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), z), Cd.Step.apply.rest(t, Pd.plx(Nv.Sigs.of(ds), xs), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kfs(Nv.Sigs.of(ds), fs2, kf), apfs.k(t, xs, Nv.Sigs.of(ds), fs, kf))) : {Cd.Step.apply(Nv.Book.code(ds), t, Gh.val(Nv.Sigs.of(ds), g), N.ar(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), Pd.plx(Nv.Sigs.of(ds), xs)), S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs2, kf)) : Cd.Step}}
-  S.Res.go{S.Cf.cal{g, q, x, fs2}, nf, (hg, hw, ap.ok1(q, t, Gh.full(x), h, hx), hxw, apfs.ok(t, xs, fs, ds, hxs, hf)), w, Bd.bl(w, ds, s, S.Cf.cal{g, q, x, fs2}, kf, b0),
+  +hf2 = {apfs.ok(t, xs, fs, ds, hxs, hf) : S.FsOk(fs2, ds)}
+  +n3 = {(%apfs.k(t, xs, Nv.Sigs.of(ds), fs, kf) : Ca.Last(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, S.Cf.cal{g, q, x, fs2}, kf), _); (%ee : Ca.Last(Nv.Book.code(ds), S.kst(ds, s, kf), _, Cd.Step.apply.rest(t, Pd.plx(Nv.Sigs.of(ds), xs), S.kfs(Nv.Sigs.of(ds), fs, kf))); n1)) : Ca.Last(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, S.Cf.cal{g, q, x, fs2}, kf), S.kfs(Nv.Sigs.of(ds), fs2, kf))}
+  S.Res.go{S.Cf.cal{g, q, x, fs2}, nf, (hg, hw, ap.ok1(q, t, Gh.full(x), h, hx), hxw, hf2), w, Bd.bl(w, ds, s, S.Cf.cal{g, q, x, fs2}, kf, b0),
     K.ke.eq(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.apply(Nv.Book.code(ds), t, Gh.val(Nv.Sigs.of(ds), g), N.ar(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), Pd.plx(Nv.Sigs.of(ds), xs)), S.kfs(Nv.Sigs.of(ds), fs, kf)), Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs2, kf)), w,
       ee, k0),
     rv.same(ds, s, fs, hf, El.Term.spine(Pd.agx(xs), t2), ea, et, 1n+S.fw(fs2), 1n,
       Equal.trans(Nat, S.mw(s), S.aw(t, Con{Pd.AI{t, q, x}, xs}, S.fw(fs)), 3n+S.fw(fs2), ew, Equal.trans(Nat, S.aw(t, Con{Pd.AI{t, q, x}, xs}, S.fw(fs)), 3n+S.aw(t, xs, S.fw(fs)), 3n+S.fw(fs2), ap.w1(q, t, h, t, x, xs, S.fw(fs)),
         Equal.cong(Nat, Nat, n => 3n+n, S.aw(t, xs, S.fw(fs)), S.fw(fs2), apfs.fw(t, xs, fs)))),
-      S.al(fs2), apfs.al(t, xs, fs), Cx.plugs(S.cx(fs2), t2), apfs.tm(t, xs, fs, t2)), (fs, (hf, S.near.last(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, S.Cf.cal{g, q, x, fs2}, kf), S.kfs(Nv.Sigs.of(ds), fs, kf), (%ee : Ca.Last(Nv.Book.code(ds), S.kst(ds, s, kf), _, S.kfs(Nv.Sigs.of(ds), fs, kf)); n1)))),
-    S.mid.fr(ds, kf, S.kst(ds, s, kf), S.kst(ds, S.Cf.cal{g, q, x, fs2}, kf), fs, hf, (%ee : Ca.Last(Nv.Book.code(ds), S.kst(ds, s, kf), _, S.kfs(Nv.Sigs.of(ds), fs, kf)); n1))}
+      S.al(fs2), apfs.al(t, xs, fs), Cx.plugs(S.cx(fs2), t2), apfs.tm(t, xs, fs, t2)), (fs2, (hf2, S.near.last(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, S.Cf.cal{g, q, x, fs2}, kf), S.kfs(Nv.Sigs.of(ds), fs2, kf), n3))),
+    S.mid.fr(ds, kf, S.kst(ds, s, kf), S.kst(ds, S.Cf.cal{g, q, x, fs2}, kf), fs2, hf2, n3)}
 
 # x is raw, and runs
 def ap.run(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, +hf: S.FsOk(fs, ds), +g: Gh.G, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +q: Bk.Quan, +x: Gh.G, +xs: List<&2, Pd.AI>,

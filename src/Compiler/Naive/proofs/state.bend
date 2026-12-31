@@ -553,7 +553,7 @@ def Rm(-w: Nat, -ds: List<&2, Bk.Def>, -t: Bk.Term, +kf: List<&2, Cd.Frame>) -> 
 
 # the frames when the machine goes on from s to u, by its last step
 def Near(-kd: List<&2, Cd.Def>, -s: Cd.Step, -u: Cd.Step, -fs: List<&2, Cd.Frame>) -> Data:
-  Sigma<&2, &2, Nat, m => K.P2({K.Step.frames(Cd.State.run(m, kd, s)) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}, {Cd.State.run(1n+m, kd, s) == u : Cd.Step})>
+  Sigma<&2, &2, Nat, m => K.P2({K.Step.after(kd, Cd.State.run(m, kd, s)) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}, {Cd.State.run(1n+m, kd, s) == u : Cd.Step})>
 
 def run.last(+i: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, +t: Cd.State, e: {Cd.State.run(i, kd, s) == Cd.Step.next{t} : Cd.Step}) -> {Cd.State.run(1n+i, kd, s) == Cd.State.step(kd, t) : Cd.Step}:
   %K.add_zero(i) : {Cd.State.run(1n+_, kd, s) == Cd.State.step(kd, t) : Cd.Step}
@@ -566,10 +566,10 @@ def near.last(-kd: List<&2, Cd.Def>, -s: Cd.Step, -u: Cd.Step, -fs: List<&2, Cd.
   (j, (_, g)) = h
   (j, g)
 
-def near.of(+kd: List<&2, Cd.Def>, +s: Cd.Step, +t: Cd.State, -w: Nat, p: K.KP(kd, s, Cd.Step.next{t}, w)) -> Near(kd, s, Cd.State.step(kd, t), K.State.frames(t)):
+def near.of(+kd: List<&2, Cd.Def>, +s: Cd.Step, +t: Cd.State, -w: Nat, p: K.KP(kd, s, Cd.Step.next{t}, w)) -> Near(kd, s, Cd.State.step(kd, t), K.State.after(kd, t)):
   (+i, e) = p
   +r = {K.run.of(i, kd, s, Cd.Step.next{t}, w, e) : {Cd.State.run(i, kd, s) == Cd.Step.next{t} : Cd.Step}}
-  (i, ((%Equal.sym(Cd.Step, Cd.State.run(i, kd, s), Cd.Step.next{t}, r) : {K.Step.frames(_) == Some{K.State.frames(t)} : Maybe<&2, List<&2, Cd.Frame>>}; {==}), run.last(i, kd, s, t, r)))
+  (i, ((%Equal.sym(Cd.Step, Cd.State.run(i, kd, s), Cd.Step.next{t}, r) : {K.Step.after(kd, _) == Some{K.State.after(kd, t)} : Maybe<&2, List<&2, Cd.Frame>>}; {==}), run.last(i, kd, s, t, r)))
 
 # a call can be stuck at once. The frames before it are right too
 def Lands(s2: Cf, -ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step) -> Data:

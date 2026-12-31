@@ -59,7 +59,7 @@ def Stays(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
 
 # the same, but for the last step. fs: the frames before it
 def Last(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step, -fs: List<&2, Cd.Frame>) -> Data:
-  Sigma<&2, &2, Nat, j => K.P2({calm(j, kd, s) == True{} : Bool}, K.P2({K.Step.frames(Cd.State.run(j, kd, s)) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}, {Cd.State.run(1n+j, kd, s) == t : Cd.Step}))>
+  Sigma<&2, &2, Nat, j => K.P2({calm(j, kd, s) == True{} : Bool}, K.P2({K.Step.after(kd, Cd.State.run(j, kd, s)) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}, {Cd.State.run(1n+j, kd, s) == t : Cd.Step}))>
 
 def At.words(p: K.At) -> Nat:
   match p:
@@ -272,8 +272,8 @@ def last.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, +b: Cd.Step, -c: Cd.Step, -fs
   (+i, (h1, +e)) = h
   (+j, (g1, (g2, e2))) = g
   (Nat.add(i, j), (calm.add(i, j, kd, a, h1, (%Equal.sym(Cd.Step, Cd.State.run(i, kd, a), b, e) : {calm(j, kd, _) == True{} : Bool}; g1)),
-    ((%Equal.sym(Cd.Step, Cd.State.run(Nat.add(i, j), kd, a), Cd.State.run(j, kd, Cd.State.run(i, kd, a)), K.run_add(i, j, kd, a)) : {K.Step.frames(_) == Some{fs} : MF()};
-      (%Equal.sym(Cd.Step, Cd.State.run(i, kd, a), b, e) : {K.Step.frames(Cd.State.run(j, kd, _)) == Some{fs} : MF()}; g2)),
+    ((%Equal.sym(Cd.Step, Cd.State.run(Nat.add(i, j), kd, a), Cd.State.run(j, kd, Cd.State.run(i, kd, a)), K.run_add(i, j, kd, a)) : {K.Step.after(kd, _) == Some{fs} : MF()};
+      (%Equal.sym(Cd.Step, Cd.State.run(i, kd, a), b, e) : {K.Step.after(kd, Cd.State.run(j, kd, _)) == Some{fs} : MF()}; g2)),
     (%K.add_succ(i, j) : {Cd.State.run(_, kd, a) == c : Cd.Step};
       (%Equal.sym(Cd.Step, Cd.State.run(Nat.add(i, 1n+j), kd, a), Cd.State.run(1n+j, kd, Cd.State.run(i, kd, a)), K.run_add(i, 1n+j, kd, a)) : {_ == c : Cd.Step};
         (%Equal.sym(Cd.Step, Cd.State.run(i, kd, a), b, e) : {Cd.State.run(1n+j, kd, _) == c : Cd.Step}; e2))))))
@@ -282,7 +282,7 @@ def last.cons(+kd: List<&2, Cd.Def>, +t: Cd.State, -fs: List<&2, Cd.Frame>, z: {
   (+j, (h1, (h2, h3))) = r
   (1n+j, (both(Bool.not(State.pops(kd, t)), calm(j, kd, Cd.State.step(kd, t)), calm.at(t, kd, z), h1), (h2, h3)))
 
-def last.next(u: Cd.Step, +m: Nat, +kd: List<&2, Cd.Def>, +t: Cd.State, +fs: List<&2, Cd.Frame>, +eu: {Cd.State.step(kd, t) == u : Cd.Step}, z: {is_zero(words.or(Sp.State.words(kd, t))) == True{} : Bool}, h: {K.halt.of(u, K.State.frames(t), K.halt(m, kd, Cd.State.step(kd, t))) == Some{fs} : MF()},
+def last.next(u: Cd.Step, +m: Nat, +kd: List<&2, Cd.Def>, +t: Cd.State, +fs: List<&2, Cd.Frame>, +eu: {Cd.State.step(kd, t) == u : Cd.Step}, z: {is_zero(words.or(Sp.State.words(kd, t))) == True{} : Bool}, h: {K.halt.of(u, K.State.after(kd, t), K.halt(m, kd, Cd.State.step(kd, t))) == Some{fs} : MF()},
   ih: {K.halt(m, kd, Cd.State.step(kd, t)) == Some{fs} : MF()} -> Last(kd, Cd.State.step(kd, t), Cd.Step.stuck{}, fs)) -> Last(kd, Cd.Step.next{t}, Cd.Step.stuck{}, fs):
   match u:
     case Cd.Step.stuck{}:
@@ -498,7 +498,7 @@ def calm.cons(+kd: List<&2, Cd.Def>, +t: Cd.State, -fs: List<&2, Cd.Frame>, z: {
   (+j, (h1, (h2, h3))) = r
   (1n+j, (both(Bool.not(State.pops(kd, t)), calm(j, kd, Cd.State.step(kd, t)), z, h1), (h2, h3)))
 
-def calm.next(u: Cd.Step, +m: Nat, +kd: List<&2, Cd.Def>, +t: Cd.State, -fs: List<&2, Cd.Frame>, +eu: {Cd.State.step(kd, t) == u : Cd.Step}, z: {Bool.not(State.pops(kd, t)) == True{} : Bool}, h: {K.halt.of(u, K.State.frames(t), K.halt(m, kd, Cd.State.step(kd, t))) == Some{fs} : MF()},
+def calm.next(u: Cd.Step, +m: Nat, +kd: List<&2, Cd.Def>, +t: Cd.State, -fs: List<&2, Cd.Frame>, +eu: {Cd.State.step(kd, t) == u : Cd.Step}, z: {Bool.not(State.pops(kd, t)) == True{} : Bool}, h: {K.halt.of(u, K.State.after(kd, t), K.halt(m, kd, Cd.State.step(kd, t))) == Some{fs} : MF()},
   ih: {K.halt(m, kd, Cd.State.step(kd, t)) == Some{fs} : MF()} -> Last(kd, Cd.State.step(kd, t), Cd.Step.stuck{}, fs)) -> Last(kd, Cd.Step.next{t}, Cd.Step.stuck{}, fs):
   match u:
     case Cd.Step.stuck{}:

@@ -104,7 +104,7 @@ def hs.run(n: Nat, j: Nat, +kd: List<&2, Cd.Def>, +t: Cd.State, -fs: Fms(), h: {
     case 1n+(+m) 0n:
       hs.zero(Hs<kd, Cd.State.run(1n+m, kd, Cd.Step.next{t}), fs>, kd, t, fs, h)
     case 1n+(+m) 1n+(+i):
-      hs.next(Cd.State.step(kd, t), K.State.frames(t), m, i, kd, fs, h, +t2 => h2 => hs.run(m, i, kd, t2, fs, h2))
+      hs.next(Cd.State.step(kd, t), K.State.after(kd, t), m, i, kd, fs, h, +t2 => h2 => hs.run(m, i, kd, t2, fs, h2))
 
 def hs.at(+n: Nat, s: Cd.Step, +j: Nat, +kd: List<&2, Cd.Def>, -fs: Fms(), h: {K.halt(j, kd, s) == Some{fs} : MF()}) -> Hs<kd, Cd.State.run(n, kd, s), fs>:
   match s:
@@ -125,12 +125,12 @@ def halts.run(+n: Nat, +ds: List<&2, Bk.Def>, +s: Cd.Step, +gs: List<&2, S.Fr>, 
       Kept.stuck{e}
 
 # the frames before a last step that is stuck
-def near.at(x: Cd.Step, +m: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, +fs: Fms(), +ex: {Cd.State.run(m, kd, s) == x : Cd.Step}, ef: {K.Step.frames(x) == Some{fs} : MF()}, es: {Cd.State.run(1n+m, kd, s) == Cd.Step.stuck{} : Cd.Step}) -> K.KG(kd, s, fs):
+def near.at(x: Cd.Step, +m: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, +fs: Fms(), +ex: {Cd.State.run(m, kd, s) == x : Cd.Step}, ef: {K.Step.after(kd, x) == Some{fs} : MF()}, es: {Cd.State.run(1n+m, kd, s) == Cd.Step.stuck{} : Cd.Step}) -> K.KG(kd, s, fs):
   match x:
     case Cd.Step.next{+t}:
       +e1 = {Equal.trans(Cd.Step, Cd.State.step(kd, t), Cd.State.run(1n+m, kd, s), Cd.Step.stuck{}, Equal.sym(Cd.Step, Cd.State.run(1n+m, kd, s), Cd.State.step(kd, t), S.run.last(m, kd, s, t, ex)), es) : {Cd.State.step(kd, t) == Cd.Step.stuck{} : Cd.Step}}
       (Nat.add(m, 1n), K.halt.run(m, 1n, kd, s, Cd.Step.next{t}, fs, ex,
-        (%Equal.sym(Cd.Step, Cd.State.step(kd, t), Cd.Step.stuck{}, e1) : {K.halt.of(_, K.State.frames(t), None{}) == Some{fs} : MF()}; ef)))
+        (%Equal.sym(Cd.Step, Cd.State.step(kd, t), Cd.Step.stuck{}, e1) : {K.halt.of(_, K.State.after(kd, t), None{}) == Some{fs} : MF()}; ef)))
     case Cd.Step.done{+v}:
       K.halt.no(K.KG(kd, s, fs), fs, ef)
     case Cd.Step.stuck{}:
