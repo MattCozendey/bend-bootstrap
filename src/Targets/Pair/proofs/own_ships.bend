@@ -12,7 +12,7 @@ import ../instances.bend as I
 import ../low.bend as Lo
 import ../steps.bend as St
 import ../top.bend as To
-import ./raw_fall.bend as Rf
+import ../Model/raw_fall.bend as Rf
 import ./own_links.bend as Re
 import ./own_loop.bend as Rr
 

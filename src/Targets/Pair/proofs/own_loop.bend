@@ -15,7 +15,7 @@ import ../Model/follows.bend as F
 import ../Model/raw_loop.bend as Rl
 import ../instances.bend as I
 import ../low.bend as Lo
-import ./raw_fall.bend as Rf
+import ../Model/raw_fall.bend as Rf
 import ./low_host.bend as Ho
 import ./low_limit.bend as Li
 import ./own_links.bend as Re
