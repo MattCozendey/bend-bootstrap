@@ -245,3 +245,127 @@ def whole(+p: R.Fix, +x: Ru.Cur, +ps: List<&2, Tl.Piece>, +ns: Nn.Notes(), +last
   match h:
     case Tuple{+s, Tuple{+rd, hn}}:
       ran(p, x, ps, ns, last, q, e, next, s, kn, no, under.next(Ru.Cur.t(x), s, u => Ro.Notes.are_right(ns, R.Fix.r(p), R.Fix.main(p), u, v => Tl.Ends(last, R.Fix.r(p), R.Fix.main(p), q, v, next)), hn), Ru.run(ps, p, x, s, e, sz, nh, rd, g))
+
+# The law
+# -------
+
+def self(+p: R.Fix) -> S.Since(p, p):
+  Tuple{Tuple{{==}, Tuple{Wo.others.self(R.Fix.d(p), R.Fix.l0(p), R.Fix.w(p)), Tuple{S.older.few(R.Fix.l0(p), R.Fix.l0(p), R.Fix.w(p), R.older.calls(R.Fix.l0(p), R.Fix.l0(p), {==})), S.fewer.self(R.Fix.b(p))}}}, Tuple{{==}, {==}}}
+
+# the state before the first word, with this heap
+def first(+f: R.Fix, +names: L.Supply, +b: L.Dict(T.Bytes())) -> Ru.Cur:
+  Ru.Cur{R.Fix.t(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)), R.Fix.d(f), R.Fix.g(f), R.Fix.h(f), R.Fix.a(f), names, b}
+
+def finish(+f: R.Fix, +names: L.Supply, +b: L.Dict(T.Bytes()), +ps: List<&2, Tl.Piece>, +last: Ro.Last, +m: L.Link, +hp: Ru.Heap(), -next: Nn.Talks(), +si: S.Since(f, Ru.at(f, first(f, names, b))), h: Whole(Ru.at(f, first(f, names, b)), ps, last, m, hp, next)) -> Tl.Told(f, last, Tl.Now{m, Ru.after(ps, hp)}, next):
+  match h:
+    case Tuple{Ru.Cur{+t, +l, +d, +g, +h0, +a, +nm, +bs}, Tuple{Tuple{+e1, +e2}, Tuple{n3, Tuple{tk, Tuple{cl, Tuple{st, Tuple{aw, Tuple{wt, Tuple{bz, re}}}}}}}}}:
+      +z = {Ru.Cur{t, l, d, g, h0, a, nm, bs} : Ru.Cur}
+      +p = {Ru.at(f, first(f, names, b)) : R.Fix}
+      %e1 : Tl.Told(f, last, Tl.Now{_, Ru.after(ps, hp)}, next)
+      %e2 : Tl.Told(f, last, Tl.Now{l, _}, next)
+      Tuple{t, Tuple{d, Tuple{h0, Tuple{a, Tuple{g, Tuple{n3, Tuple{tk, Tuple{closed(last, f, first(f, names, b), z, si, cl), Tuple{st, Tuple{aw, Tuple{wt,
+        Tuple{S.beside.then(R.Fix.w(f), R.Fix.d(f), R.Fix.l0(f), R.Fix.b(f), R.Fix.d(p), R.Fix.l0(p), b, d, l, bs, since.beside(f, p, si), bz), re}}}}}}}}}}}}
+
+def goes(+f: R.Fix, +names: L.Supply, +b: L.Dict(T.Bytes()), +ps: List<&2, Tl.Piece>, +ns: Nn.Notes(), +last: Ro.Last, +q: Tl.Body(), +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +hs: Nt.Still(f), +hu: {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>},
+  +pe: Te.Pending(last, q, e, Ru.at(f, first(f, names, b))), sz: Tl.Sized.all(ps), room: Tl.Room(Tl.Now{link.end(f, ns, last, e, L.Link.parts(Ru.said(ps, Ne.Heap{names, b}), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ru.after(ps, Ne.Heap{names, b})}),
+  h: Tl.Right(Tl.Message{ps, ns, last, q}, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), next), g: Ru.Good(f, Ru.at(f, first(f, names, b)), e)) ->
+  Tl.Told(f, last, Tl.Now{link.end(f, ns, last, e, L.Link.parts(Ru.said(ps, Ne.Heap{names, b}), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ru.after(ps, Ne.Heap{names, b})}, next):
+  match room g:
+    case Tuple{+no, +nh} Tuple{tk, Tuple{n, Tuple{+si, hp}}}:
+      +x = {first(f, names, b) : Ru.Cur}
+      +p = {Ru.at(f, x) : R.Fix}
+      +kn = {Tuple{Nt.still(f, x, hs, si), Tuple{Equal.trans(Maybe<&2, Ro.Say<L.Body>>, L.Side.user(L.Link.side(R.Fix.l0(p), R.Fix.w(f))), L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))), None{}, word.same(f, p, si), hu), pe}} : Known(p, last, q, e)}
+      finish(f, names, b, ps, last, link.end(f, ns, last, e, L.Link.parts(Ru.said(ps, Ne.Heap{names, b}), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ne.Heap{names, b}, next, si,
+        whole(p, x, ps, ns, last, q, e, next, kn, sz, nh, no, Tuple{tk, Tuple{n, Tuple{self(p), hp}}}, h))
+
+def ran.still(+f: R.Fix, +hm: Rc.Mains(f), h: Tl.Ran(f)) -> K.P2(Nt.Still(f), {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}):
+  match h:
+    case Tuple{hu, Tuple{_, Tuple{_, Tuple{hw, Tuple{_, Tuple{hq, ho}}}}}}:
+      Tuple{Tuple{hm, Tuple{hw, Tuple{ho, hq}}}, hu}
+
+def heaped(+f: R.Fix, h: Tl.Stands(f)) -> Tl.Heaped(f):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{a, _}}}:
+      a
+
+def first.good(-f: R.Fix, -x: Ru.Cur, -e: Maybe<&2, L.Body>, -hp: Ru.Heap(), h: Fi.First(f, x, e, hp)) -> Ru.Good(f, Ru.at(f, x), e):
+  match h:
+    case Tuple{_, g}:
+      g
+
+# as the pair names it
+def named(+f: R.Fix, +ps: List<&2, Tl.Piece>, +ns: Nn.Notes(), +last: Ro.Last, +e: Maybe<&2, L.Body>, +hp: Ru.Heap()) -> {Tl.now.parts(Tl.parts(ps, Ne.Parts{hp, Nil{}}), R.Fix.l0(f), R.Fix.w(f), ns, last, e) == Tl.Now{link.end(f, ns, last, e, L.Link.parts(Ru.said(ps, hp), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ru.after(ps, hp)} : Tl.Now}:
+  Equal.cong(Ne.Parts<T.Bytes()>, Tl.Now, z => Tl.now.parts(z, R.Fix.l0(f), R.Fix.w(f), ns, last, e), Tl.parts(ps, Ne.Parts{hp, Nil{}}), Ne.Parts{Ru.after(ps, hp), Ru.said(ps, hp)}, Ru.parts.is(ps, hp))
+
+# a message without a request
+def plain(+f: R.Fix, +ps: List<&2, Tl.Piece>, +ns: Nn.Notes(), +last: Ro.Last, +q: Tl.Body(), -next: Nn.Talks(), +hm: Rc.Mains(f), +hs: Tl.Stands(f), +hr: Tl.Ran(f), sz: Tl.Sized.all(ps), tk: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)), pe: Te.Pending(last, q, None{}, Ru.at(f, first(f, R.Fix.names(f), R.Fix.b(f)))),
+  room: Tl.Room(Tl.now.parts(Tl.parts(ps, Ne.Parts{Tl.heap(f), Nil{}}), R.Fix.l0(f), R.Fix.w(f), ns, last, None{})), h: Tl.Right(Tl.Message{ps, ns, last, q}, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), next)) ->
+  Tl.Told(f, last, Tl.now.parts(Tl.parts(ps, Ne.Parts{Tl.heap(f), Nil{}}), R.Fix.l0(f), R.Fix.w(f), ns, last, None{}), next):
+  +k = {ran.still(f, hm, hr) : K.P2(Nt.Still(f), {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>})}
+  +n = {Tl.Now{link.end(f, ns, last, None{}, L.Link.parts(Ru.said(ps, Tl.heap(f)), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ru.after(ps, Tl.heap(f))} : Tl.Now}
+  +m = {Tl.now.parts(Tl.parts(ps, Ne.Parts{Tl.heap(f), Nil{}}), R.Fix.l0(f), R.Fix.w(f), ns, last, None{}) : Tl.Now}
+  +en = {named(f, ps, ns, last, None{}, Tl.heap(f)) : {m == n : Tl.Now}}
+  %Equal.sym(Tl.Now, m, n, en) : Tl.Told(f, last, _, next)
+  goes(f, R.Fix.names(f), R.Fix.b(f), ps, ns, last, q, None{}, next, K.p2.fst(Nt.Still(f), {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, k), K.p2.snd(Nt.Still(f), {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, k), pe, sz,
+    (%en : Tl.Room(_); room), h, first.good(f, Fi.bare(f), None{}, Tl.heap(f), Fi.plain(f, heaped(f, hs), Sd.start(f, hm, hs, hr, tk))))
+
+def taken.ask(l: L.Link, w: L.Who, -s: L.Side) -> {L.Link.ask(L.Link.set(l, w, s)) == L.Link.ask(l) : Maybe<&2, L.Body>}:
+  match l w:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+
+# the first state has room for the request
+def asks.at(+f: R.Fix, +ps: List<&2, Tl.Piece>, +ns: Nn.Notes(), +a: Nat, +n: Nat, +bs: T.Bytes(), -next: Nn.Talks(), +k: K.P2(Nt.Still(f), {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}), +ha: {L.Link.ask(R.Fix.l0(f)) == None{} : Maybe<&2, L.Body>}, sz: Tl.Sized.all(ps), +hn: {Ro.size(bs) == n : Nat},
+  room: Tl.Room(Tl.Now{link.end(f, ns, Ro.Last.ask{Ro.Spot{a, n}}, Some{L.Body{L.Supply.next(R.Fix.names(f)), n}}, L.Link.parts(Ru.said(ps, Ru.more(Tl.heap(f), bs)), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ru.after(ps, Ru.more(Tl.heap(f), bs))}),
+  h: Tl.Right(Tl.Message{ps, ns, Ro.Last.ask{Ro.Spot{a, n}}, Some{bs}}, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), next), +he: Tl.Heaped(f), st: Sd.Started(f)) ->
+  Tl.Told(f, Ro.Last.ask{Ro.Spot{a, n}}, Tl.Now{link.end(f, ns, Ro.Last.ask{Ro.Spot{a, n}}, Some{L.Body{L.Supply.next(R.Fix.names(f)), n}}, L.Link.parts(Ru.said(ps, Ru.more(Tl.heap(f), bs)), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ru.after(ps, Ru.more(Tl.heap(f), bs))}, next):
+  match room:
+    case Tuple{+no, +nh}:
+      +i = {L.Supply.next(R.Fix.names(f)) : U32}
+      +e = {Some{L.Body{i, n}} : Maybe<&2, L.Body>}
+      +nf = {Gb.not_full(T.Bytes(), Tl.heap(f), Ru.after(ps, Ru.more(Tl.heap(f), bs)), Gb.then(T.Bytes(), Tl.heap(f), Ru.more(Tl.heap(f), bs), Ru.after(ps, Ru.more(Tl.heap(f), bs)), Ru.more.on(Tl.heap(f), bs), Ru.after.on(ps, Ru.more(Tl.heap(f), bs))), nh) : Su.Fa(Ne.Heap.is_full(T.Bytes(), Tl.heap(f)))}
+      goes(f, L.Supply.take(R.Fix.names(f)), Tr.Tree.add(~T.Bytes(), R.Fix.b(f), i, bs), ps, ns, Ro.Last.ask{Ro.Spot{a, n}}, Some{bs}, e, next, K.p2.fst(Nt.Still(f), {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, k), K.p2.snd(Nt.Still(f), {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, k),
+        Tuple{Equal.trans(Maybe<&2, L.Body>, L.Link.ask(L.Link.taken(R.Fix.l0(f), R.Fix.w(f))), L.Link.ask(R.Fix.l0(f)), None{}, taken.ask(R.Fix.l0(f), R.Fix.w(f), L.Side.with_runs(L.Link.side(R.Fix.l0(f), R.Fix.w(f)), False{})), ha), Fi.reads(f, bs, n, hn)}, sz, Tuple{no, nh}, h,
+        (%hn : Ru.Good(f, Ru.at(f, Fi.filled(f, bs)), Some{L.Body{i, _}}); first.good(f, Fi.filled(f, bs), Some{L.Body{i, Ro.size(bs)}}, Ru.more(Tl.heap(f), bs), Fi.with(f, bs, nf, he, st))))
+
+# main asks
+def asks(+f: R.Fix, +ps: List<&2, Tl.Piece>, +ns: Nn.Notes(), +a: Nat, +n: Nat, +bs: T.Bytes(), -next: Nn.Talks(), +hm: Rc.Mains(f), +hs: Tl.Stands(f), +hr: Tl.Ran(f), +ha: {L.Link.ask(R.Fix.l0(f)) == None{} : Maybe<&2, L.Body>}, sz: Tl.Sized.all(ps), +hn: {Ro.size(bs) == n : Nat}, tk: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)),
+  room: Tl.Room(Tl.now.parts(Tl.parts(ps, Ne.Parts{Ru.more(Tl.heap(f), bs), Nil{}}), R.Fix.l0(f), R.Fix.w(f), ns, Ro.Last.ask{Ro.Spot{a, n}}, Some{L.Body{L.Supply.next(R.Fix.names(f)), n}})), h: Tl.Right(Tl.Message{ps, ns, Ro.Last.ask{Ro.Spot{a, n}}, Some{bs}}, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), next)) ->
+  Tl.Told(f, Ro.Last.ask{Ro.Spot{a, n}}, Tl.now.parts(Tl.parts(ps, Ne.Parts{Ru.more(Tl.heap(f), bs), Nil{}}), R.Fix.l0(f), R.Fix.w(f), ns, Ro.Last.ask{Ro.Spot{a, n}}, Some{L.Body{L.Supply.next(R.Fix.names(f)), n}}), next):
+  +last = {Ro.Last.ask{Ro.Spot{a, n}} : Ro.Last}
+  +i = {L.Supply.next(R.Fix.names(f)) : U32}
+  +e = {Some{L.Body{i, n}} : Maybe<&2, L.Body>}
+  +names = {L.Supply.take(R.Fix.names(f)) : L.Supply}
+  +b = {Tr.Tree.add(~T.Bytes(), R.Fix.b(f), i, bs) : L.Dict(T.Bytes())}
+  +hp = {Ne.Heap{names, b} : Ru.Heap()}
+  +k = {ran.still(f, hm, hr) : K.P2(Nt.Still(f), {L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>})}
+  +en = {named(f, ps, ns, last, e, hp) : {Tl.now.parts(Tl.parts(ps, Ne.Parts{hp, Nil{}}), R.Fix.l0(f), R.Fix.w(f), ns, last, e) == Tl.Now{link.end(f, ns, last, e, L.Link.parts(Ru.said(ps, hp), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ru.after(ps, hp)} : Tl.Now}}
+  %Equal.sym(Tl.Now, Tl.now.parts(Tl.parts(ps, Ne.Parts{hp, Nil{}}), R.Fix.l0(f), R.Fix.w(f), ns, last, e), Tl.Now{link.end(f, ns, last, e, L.Link.parts(Ru.said(ps, hp), R.Fix.w(f), L.Link.taken(R.Fix.l0(f), R.Fix.w(f)))), Ru.after(ps, hp)}, en) : Tl.Told(f, last, _, next)
+  asks.at(f, ps, ns, a, n, bs, next, k, ha, sz, hn, (%en : Tl.Room(_); room), h, heaped(f, hs), Sd.start(f, hm, hs, hr, tk))
+
+# a request without bytes is not right
+def lost(+f: R.Fix, -ps: List<&2, Tl.Piece>, +ns: Nn.Notes(), +s: Ro.Spot, -next: Nn.Talks(), -G: Type, h: Tl.Right(Tl.Message{ps, ns, Ro.Last.ask{s}, None{}}, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), next)) -> G:
+  match h:
+    case Tuple{+u, Tuple{_, hn}}:
+      no.request(R.Fix.r(f), R.Fix.main(f), s, next, G, notes.end(ns, R.Fix.r(f), R.Fix.main(f), Nn.under(R.Fix.t(f), u), v => Tl.Ends(Ro.Last.ask{s}, R.Fix.r(f), R.Fix.main(f), None{}, v, next),
+        under.next(R.Fix.t(f), u, v => Ro.Notes.are_right(ns, R.Fix.r(f), R.Fix.main(f), v, x => Tl.Ends(Ro.Last.ask{s}, R.Fix.r(f), R.Fix.main(f), None{}, x, next)), hn)))
+
+# LAW: when a role that ran says a right message, the link after it is right for the talk after it, and the others see nothing of it
+def told(+f: R.Fix, m: Tl.Message, -next: Nn.Talks(), +hm: Rc.Mains(f), +hs: Tl.Stands(f), +hr: Tl.Ran(f), hq: Tl.Quiet(m, R.Fix.l0(f)), sz: Tl.Sized(m), tk: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)), room: Tl.Room(Tl.now(m, R.Fix.l0(f), R.Fix.w(f), Tl.heap(f))), h: Tl.Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), next)) ->
+  Tl.Told(f, Tl.Message.last(m), Tl.now(m, R.Fix.l0(f), R.Fix.w(f), Tl.heap(f)), next):
+  match m hq sz:
+    case Tl.Message{+ps, +ns, Ro.Last.ask{Ro.Spot{+a, +n}}, Some{+bs}} +ha Tuple{sp, +hn}:
+      asks(f, ps, ns, a, n, bs, next, hm, hs, hr, ha, sp, hn, tk, room, h)
+    case Tl.Message{+ps, +ns, Ro.Last.ask{Ro.Spot{+a, +n}}, None{}} _ _:
+      lost(f, ps, ns, Ro.Spot{a, n}, next, Tl.Told(f, Ro.Last.ask{Ro.Spot{a, n}}, Tl.now(Tl.Message{ps, ns, Ro.Last.ask{Ro.Spot{a, n}}, None{}}, R.Fix.l0(f), R.Fix.w(f), Tl.heap(f)), next), h)
+    case Tl.Message{+ps, +ns, Ro.Last.go{}, +q} _ +sp:
+      plain(f, ps, ns, Ro.Last.go{}, q, next, hm, hs, hr, sp, tk, Unit{}, room, h)
+    case Tl.Message{+ps, +ns, Ro.Last.wait{+ts}, +q} _ +sp:
+      plain(f, ps, ns, Ro.Last.wait{ts}, q, next, hm, hs, hr, sp, tk, Unit{}, room, h)
+
+def proven(-u: Unit) -> Tl.Law(u):
+  +f => +m => next => +hm => +hs => +hr => hq => sz => tk => room => h => told(f, m, next, hm, hs, hr, hq, sz, tk, room, h)
