@@ -288,3 +288,182 @@ def gone(+q: Nat, +n: U32, +two: Nat, +a: Nat, +r: Nat, +xs: Le.Sets(), +w: U32,
   (Tu.Out.vars(ws, c), (Po.D(m, Po.L(two, 17n), 0), (run.gone(n, two, a, c, ws, v, gc, fi, lt, ed, rm),
     (+b => +x => +fx => ox => Am.do.word(m, v, 0, i7, 0, b, Gr.U(x), link.in(two, m, slice.rooms(two, a, m, rm)), link.in(two, v, slice.rooms(two, a, v, rw)), Am.moved.leaves(8n, True{}, two, a, c, v, rw, fn, b, x, fx, ox)),
       gone.bufs(q, two, a, r, xs, w, u, ds, m, g, rs, rm, fy, en, h, l, nm, Tu.Out.vars(ws, c), gone.vars(two, a, ws, c, rv, hu))))))
+
+# Park, and all passes
+# --------------------
+
+# a word of the memory that is not in the place
+def Beside(+two: Nat, +a: Nat, +x: Nat) -> Data:
+  Either<&2, &2, Li.Le(1n+x, Pr.Note1(two, a)), Li.Le(Nat.add(Pr.Note1(two, a), 40n), x)>
+
+# STATEMENT. Park runs in this turn. Then q passes and a last one, and the others may write before each of them
+def Sent(+q: Nat, +n: U32, +two: Nat, +a: Nat, +r: Nat, +e: Nat, +w: U32, +xs: Le.Sets(), +vs: Vals(), +v: Mm.Buffers) -> Type:
+  Sigma<Vals(), ws => Sigma<Mm.Buffers, ds => Sigma<U32, pc => {Me.Code.run(G.Show(), n, 0, 0, vs, Pk.Done(xs, two, a, r, e, w, v)) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>} & {Me.Code.run(G.Park(), n, 0, 0, vs, v) == Some{Me.St{Sw.Ended(ws, a, pc), ds}} : Maybe<&2, Me.St>} &
+    (@+x: Nat -> Pc.Fits(x) -> Beside(two, a, x) -> {Me.Read(ds, 1, Gr.U(x)) == Me.Read(v, 1, Gr.U(x)) : MU()}) &
+    (@+g0: Mm.Buffers -> Am.Others(two, a, ds, g0) -> Am.Passes(q, True{}, n, two, a, v1 => u1 => Gone(n, two, a, r, xs, w, Pk.Head1(two, a, e, w, v), ds, v1, u1), Sw.Ended(ws, a, pc), g0))>>>
+
+# what Park finds
+def Leaving(+q: Nat, +two: Nat, +a: Nat, +b: Nat, +r: Nat, +e: Nat, +w: U32, +xs: Le.Sets(), +vs: Vals(), +v: Mm.Buffers) -> Data:
+  K.P2(K.P2(Po.Before(vs, v, two, e, w, a, b), K.P2(Le.Has.all(xs, vs), Le.Room(vs))), K.P2(K.P2(Pr.Nums(two, a, b, r), K.P2(Pk.Away(two, a, r), Li.Le(e, 8n))), K.P2(K.P2(Pk.Memory(two, a, r, v), {Me.Read(v, 3, 4) == Some{Gr.U(two)} : MU()}), Ro.Ends(q, two))))
+
+def off.outs(+x: Nat, +y: Nat, h: Either<&2, &2, Li.Le(1n+y, x), Li.Le(Nat.add(x, 40n), y)>) -> Either<&2, &2, Li.Le(1n+y, Nat.add(x, 32n)), Li.Le(Nat.add(x, 40n), y)>:
+  match h:
+    case Inl{g}:
+      Inl{K.le.trans(1n+y, x, Nat.add(x, 32n), g, K.le.add(x, 32n))}
+    case Inr{g}:
+      Inr{g}
+
+def off.ents(+x: Nat, +y: Nat, h: Either<&2, &2, Li.Le(1n+y, x), Li.Le(Nat.add(x, 40n), y)>) -> Either<&2, &2, Li.Le(1n+y, Nat.add(x, 0n)), Li.Le(Nat.add(x, 16n), y)>:
+  match h:
+    case Inl{g}:
+      Inl{K.le.trans(1n+y, x, Nat.add(x, 0n), g, K.le.add(x, 0n))}
+    case Inr{g}:
+      Inr{K.le.trans(Nat.add(x, 16n), Nat.add(x, 40n), y, K.le.mono(x, 16n, 40n, {==}), g)}
+
+def off.roots(+x: Nat, +y: Nat, h: Either<&2, &2, Li.Le(1n+y, x), Li.Le(Nat.add(x, 40n), y)>) -> Either<&2, &2, Li.Le(1n+y, Nat.add(Nat.add(x, 16n), 0n)), Li.Le(Nat.add(Nat.add(x, 16n), 16n), y)>:
+  match h:
+    case Inl{g}:
+      Inl{K.le.trans(1n+y, x, Nat.add(Nat.add(x, 16n), 0n), g, K.le.trans(x, Nat.add(x, 16n), Nat.add(Nat.add(x, 16n), 0n), K.le.add(x, 16n), K.le.add(Nat.add(x, 16n), 0n)))}
+    case Inr{g}:
+      Inr{K.le.trans(Nat.add(Nat.add(x, 16n), 16n), Nat.add(x, 40n), y, Pk.note.low(x, 16n, {==}), g)}
+
+# LEMMA: Park writes to no other word of the memory
+def beside(+xs: Le.Sets(), +two: Nat, +a: Nat, +r: Nat, +e: Nat, +w: U32, +v: Mm.Buffers, +h: Pk.Memory(two, a, r, v), +le: Li.Le(e, 8n), +g: Re.Fill(xs, 32n, 40n), +x: Nat, +fx: Pc.Fits(x), +o: Beside(two, a, x)) -> {Me.Read(Pk.Done(xs, two, a, r, e, w, v), 1, Gr.U(x)) == Me.Read(v, 1, Gr.U(x)) : MU()}:
+  +y = Gr.U(x)
+  +t = Pr.Note1(two, a)
+  +v1 = Pk.Head1(two, a, e, w, v)
+  +v2 = Pk.Entered(two, a, r, e, w, v)
+  +v3 = Pk.Said(xs, two, a, r, e, w, v)
+  +m1 = Pk.memory.head(two, a, r, e, w, v, h, le)
+  Equal.trans(MU(), Me.Read(Pk.Done(xs, two, a, r, e, w, v), 1, y), Me.Read(v3, 1, y), Me.Read(v, 1, y), Pk.note.free(two, a, r, v3, Gr.U(Nat.mul(8n, Pk.Next(two, a))), Pk.memory.said(xs, two, a, r, e, w, v, h, le, g), y),
+    Equal.trans(MU(), Me.Read(v3, 1, y), Me.Read(v2, 1, y), Me.Read(v, 1, y), Re.outs.stays(xs, two, a, 32n, 40n, v2, Pk.place.of(two, a, r, v2, Pk.memory.rows(True{}, two, a, r, v1, m1)), 1, x, fx, g, Inr{off.outs(t, x, o)}),
+      Equal.trans(MU(), Me.Read(v2, 1, y), Me.Read(v1, 1, y), Me.Read(v, 1, y), Tw.stays(16n, 16n, Pr.Ents(True{}, two, a), Pr.Roots(True{}, two, a, r), 0n, v1, Pk.tracks(True{}, two, a, r, v1, m1), 1, x, fx, {==}, Inr{off.ents(t, x, o)}, Inr{off.roots(t, x, o)}),
+        Po.head.buf(two, e, w, a, v, Pk.slice.of(two, a, r, v, h), le, y))))
+
+# LEMMA: nor to the table
+def head.table(+two: Nat, +e: Nat, +w: U32, +a: Nat, +v: Mm.Buffers, +h: Po.Slice(two, v), +le: Li.Le(e, 8n), +y: U32) -> {Me.Read(Po.Head(two, e, w, a, v), 3, y) == Me.Read(v, 3, y) : MU()}:
+  +v1 = Po.Step1(two, e, v)
+  +v2 = Po.Step2(two, e, w, v)
+  +v3 = Po.Step3(two, e, w, v)
+  +x1 = Po.L(two, Nat.add(63n, Ps.Two(e)))
+  Equal.trans(MU(), Me.Read(Po.Head(two, e, w, a, v), 3, y), Me.Read(v3, 3, y), Me.Read(v, 3, y), Pp.stays(v3, 0, Gr.U(Po.L(two, 119n)), Gr.U(Nat.mul(8n, a)), 3, y, Po.slice.in(two, v3, Po.slice3(two, e, w, v, h, le), Po.L(two, 119n), Po.link.lt(two, 119n, {==})), {==}),
+    Equal.trans(MU(), Me.Read(v3, 3, y), Me.Read(v2, 3, y), Me.Read(v, 3, y), Pp.stays(v2, 0, Gr.U(Po.L(two, 121n)), 0, 3, y, Po.slice.in(two, v2, Po.slice2(two, e, w, v, h, le), Po.L(two, 121n), Po.link.lt(two, 121n, {==})), {==}),
+      Equal.trans(MU(), Me.Read(v2, 3, y), Me.Read(v1, 3, y), Me.Read(v, 3, y), Pp.stays(v1, 0, Gr.U(Po.L(two, 120n)), w, 3, y, Po.slice.in(two, v1, Po.slice1(two, e, v, h, le), Po.L(two, 120n), Po.link.lt(two, 120n, {==})), {==}),
+        Pp.stays(v, 0, Gr.U(x1), 5, 3, y, Po.slice.in(two, v, h, x1, Po.ent.in(two, e, le)), {==}))))
+
+def table(+xs: Le.Sets(), +two: Nat, +a: Nat, +r: Nat, +e: Nat, +w: U32, +v: Mm.Buffers, +h: Pk.Memory(two, a, r, v), +le: Li.Le(e, 8n), +g: Re.Fill(xs, 32n, 40n)) -> {Me.Read(Pk.Done(xs, two, a, r, e, w, v), 3, 4) == Me.Read(v, 3, 4) : MU()}:
+  +v1 = Pk.Head1(two, a, e, w, v)
+  +v2 = Pk.Entered(two, a, r, e, w, v)
+  +v3 = Pk.Said(xs, two, a, r, e, w, v)
+  +m1 = Pk.memory.head(two, a, r, e, w, v, h, le)
+  Equal.trans(MU(), Me.Read(Pk.Done(xs, two, a, r, e, w, v), 3, 4), Me.Read(v3, 3, 4), Me.Read(v, 3, 4), Pp.stays(v3, 0, Gr.U(16n), Gr.U(Nat.mul(8n, Pk.Next(two, a))), 3, 4, Po.slice.in(two, v3, Pk.slice.of(two, a, r, v3, Pk.memory.said(xs, two, a, r, e, w, v, h, le, g)), 16n, Po.low.in(two, 16n, {==})), {==}),
+    Equal.trans(MU(), Me.Read(v3, 3, 4), Me.Read(v2, 3, 4), Me.Read(v, 3, 4), Re.outs.stays(xs, two, a, 32n, 40n, v2, Pk.place.of(two, a, r, v2, Pk.memory.rows(True{}, two, a, r, v1, m1)), 3, 4n, {==}, g, Inl{{==}}),
+      Equal.trans(MU(), Me.Read(v2, 3, 4), Me.Read(v1, 3, 4), Me.Read(v, 3, 4), Tw.stays(16n, 16n, Pr.Ents(True{}, two, a), Pr.Roots(True{}, two, a, r), 0n, v1, Pk.tracks(True{}, two, a, r, v1, m1), 3, 4n, {==}, {==}, Inl{{==}}, Inl{{==}}),
+        head.table(two, e, w, a, v, Pk.slice.of(two, a, r, v, h), le, 4))))
+
+def fine.of(+two: Nat, +a: Nat, +b: Nat, +r: Nat, h: Pr.Nums(two, a, b, r)) -> Ro.Fine(two, a):
+  ((fa, _), (_, +fs)) = h
+  (fa, (fs, N.fits.le(Nu.n32(), Nat.add(8n, Ps.Two(two)), Sl.Slice.size(two), Li.lin([two], Nil{}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}}, {==}, {==}), fs)))
+
+def rooms.of(+two: Nat, +a: Nat, +r: Nat, +v: Mm.Buffers, h: Pk.Memory(two, a, r, v)) -> Pp.Rooms(v, two, a):
+  (hs, (hp, _)) = h
+  (hs, (%K.add.assoc(Pw.Note0(a), Ps.Two(two), 40n) : Pw.Room(v, 1, _); hp))
+
+def place.fits(+two: Nat, +a: Nat, +r: Nat, +v: Mm.Buffers, h: Pk.Memory(two, a, r, v)) -> Pc.Fits(Nat.add(Pr.Note1(two, a), 40n)):
+  (_, ((_, (_, (_, (_, f)))), _)) = h
+  f
+
+def place.end(+two: Nat, +a: Nat, +r: Nat, +v: Mm.Buffers, h: Pk.Memory(two, a, r, v)) -> Pw.Room(v, 1, Pp.NoteEnd(two, a)):
+  K.p2.snd(Pw.Room(v, 0, Sl.Slice.size(two)), Pw.Room(v, 1, Pp.NoteEnd(two, a)), rooms.of(two, a, r, v, h))
+
+def middle(+q: Nat, +two: Nat, h: Ro.Ends(q, two)) -> Ro.Middle(q, 0n, two):
+  (l, _) = h
+  (%Equal.sym(Nat, Nat.add(Ro.Words(q), 0n), Ro.Words(q), K.add.zero(Ro.Words(q))) : Li.Le(1n+_, Ps.Two(two)); l)
+
+def goes.link(+two: Nat, +a: Nat, +vs: Vals(), +v: Mm.Buffers, h: Ro.Goes(True{}, vs, two, a, 0n, v)) -> {Me.Read(v, 0, Gr.U(Po.L(two, 119n))) == Some{Gr.U(Nat.mul(8n, a))} : MU()}:
+  (_, (_, (_, (_, e)))) = h
+  e
+
+# the variables after Show
+def Vars.of(s: Me.St) -> Vals():
+  match s:
+    case Me.St{ws, _}:
+      ws
+
+def shown.here(+n: U32, +two: Nat, +vs: Vals(), +z: Mm.Buffers, +ws: Vals(), +ds: Mm.Buffers, e: {Me.Code.run(G.Show(), n, 0, 0, vs, z) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, r: Sw.Shown(Su.Link{119n}, n, two, vs, z)) -> K.P2(Sw.Slice(two, ws, ds), {Me.At(U32, ws, Ma.Two(), 0) == Me.At(U32, vs, Ma.Two(), 0) : MU()}):
+  (+us, (+es, (+f, (h, ((s1, _), _))))) = r
+  %K.some.inj(Me.St, Me.St{us, es}, Me.St{ws, ds}, Equal.trans(Maybe<&2, Me.St>, Some{Me.St{us, es}}, Me.Code.run(G.Show(), n, 0, 0, vs, z), Some{Me.St{ws, ds}}, Equal.sym(Maybe<&2, Me.St>, Me.Code.run(G.Show(), n, 0, 0, vs, z), Some{Me.St{us, es}}, f), e)) :
+    K.P2(Sw.Slice(two, Vars.of(_), Sw.Bufs(_)), {Me.At(U32, Vars.of(_), Ma.Two(), 0) == Me.At(U32, vs, Ma.Two(), 0) : MU()})
+  (h, s1)
+
+def ended.sets(+a: Nat, +pc: U32) -> Le.Sets():
+  [Le.Known{G.Again(), 1}, Le.Known{G.Taken(), 1}, Le.Known{Ma.Many.var(), 0}, Le.Known{Ma.Next(), pc}, Le.Known{G.CH(), 0}, Le.Known{G.Stage(), 10}, Le.Known{G.Join(), 0}, Le.Known{G.Ent(), 0}, Le.Known{G.Aside(), Gr.U(Nat.mul(8n, a))}]
+
+def ended.has(+two: Nat, +a: Nat, +pc: U32, +ws: Vals(), +ds: Mm.Buffers, +ht: Ps.Held(ws, Ma.Two(), Gr.U(two)), h: Sw.Slice(two, ws, ds)) -> K.P2(Le.Has.all(Idle(two, a), Sw.Ended(ws, a, pc)), Le.Room(Sw.Ended(ws, a, pc))):
+  ((_, +rv), ((_, (+hr, _)), _)) = h
+  (Le.looks(Idle(two, a), ended.sets(a, pc), ws, rv, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (ht, (hr, Unit{}))))))))), Le.room.puts(ended.sets(a, pc), ws, rv))
+
+def before.two(+vs: Vals(), +v: Mm.Buffers, +two: Nat, +e: Nat, +w: U32, +a: Nat, +b: Nat, h: Po.Before(vs, v, two, e, w, a, b)) -> K.P2(Ps.Held(vs, Ma.Two(), Gr.U(two)), Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two)))):
+  ((h1, (h2, _)), _) = h
+  (h1, h2)
+
+def pc.of(+e: Nat, +f: U32, +rp: U32, +rd: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +vs: Vals(), h: Le.Has.all(Pk.Eight(e, f, rp, rd, fp, al, ac, pc), vs)) -> Ps.Held(vs, Ma.Pc(), pc):
+  (_, (_, (_, (_, (_, (_, (_, (h8, _)))))))) = h
+  h8
+
+# the links of the buffers that Show finds, and leaves
+def links.done(+xs: Le.Sets(), +two: Nat, +a: Nat, +r: Nat, +e: Nat, +w: U32, +v: Mm.Buffers, +h: Pk.Memory(two, a, r, v), +le: Li.Le(e, 8n), +g: Re.Fill(xs, 32n, 40n)) -> Links(two, a, w, Pk.Done(xs, two, a, r, e, w, v)):
+  +z = Pk.Done(xs, two, a, r, e, w, v)
+  +u = Pk.Head1(two, a, e, w, v)
+  +y9 = Po.L(two, 119n)
+  +y0 = Po.L(two, 120n)
+  +hs = Pk.slice.of(two, a, r, v, h)
+  (Equal.trans(MU(), Me.Read(z, 0, Gr.U(y9)), Me.Read(u, 0, Gr.U(y9)), Some{Gr.U(Nat.mul(8n, a))}, Pk.slice.kept(xs, two, a, r, e, w, v, h, le, g, y9, Po.link.lt(two, 119n, {==}), Pt.eq.flip(y9, 16n, Po.low.off(two, 119n, 16n, {==}))), Po.head.park(two, e, w, a, v, hs, le)),
+    Equal.trans(MU(), Me.Read(z, 0, Gr.U(y0)), Me.Read(u, 0, Gr.U(y0)), Some{w}, Pk.slice.kept(xs, two, a, r, e, w, v, h, le, g, y0, Po.link.lt(two, 120n, {==}), Pt.eq.flip(y0, 16n, Po.low.off(two, 120n, 16n, {==}))), Po.head.wait(two, e, w, a, v, hs, le)))
+
+# the state between Park and the first pass
+def Parted(+n: U32, +two: Nat, +a: Nat, +r: Nat, +e: Nat, +w: U32, +xs: Le.Sets(), +vs: Vals(), +v: Mm.Buffers, +ws: Vals(), +ds: Mm.Buffers, +pc: U32) -> Data:
+  K.P2(K.P2({Me.Code.run(G.Show(), n, 0, 0, vs, Pk.Done(xs, two, a, r, e, w, v)) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, {Me.Code.run(G.Park(), n, 0, 0, vs, v) == Some{Me.St{Sw.Ended(ws, a, pc), ds}} : Maybe<&2, Me.St>}),
+    K.P2(K.P2(Halfway(two, a, r, xs, Pk.Head1(two, a, e, w, v), ds), Links(two, a, w, ds)), K.P2(Ro.Goes(True{}, Sw.Ended(ws, a, pc), two, a, 0n, ds), K.P2(Le.Has.all(Idle(two, a), Sw.Ended(ws, a, pc)), Le.Room(Sw.Ended(ws, a, pc))))))
+
+def parted.of(+n: U32, +two: Nat, +a: Nat, +r: Nat, +e: Nat, +w: U32, +xs: Le.Sets(), +vs: Vals(), +v: Mm.Buffers, +g: Re.Fill(xs, 32n, 40n), +h: Pk.Memory(two, a, r, v), +aw: Pk.Away(two, a, r), +le: Li.Le(e, 8n), +hs: Sw.Slice(two, vs, Pk.Done(xs, two, a, r, e, w, v)), +ht: Ps.Held(vs, Ma.Two(), Gr.U(two)),
+  +pk: {Me.Code.run(G.Park(), n, 0, 0, vs, v) == Me.Code.run(Po.Fin(), n, 0, 0, vs, Pk.Done(xs, two, a, r, e, w, v)) : Maybe<&2, Me.St>}, f: Sw.Fined(n, two, a, vs, Pk.Done(xs, two, a, r, e, w, v))) -> Sigma<&2, &2, Vals(), ws => Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, pc => Parted(n, two, a, r, e, w, xs, vs, v, ws, ds, pc)>>>:
+  (+ws, (+ds, (+f1, (+pc, (+f2, +go))))) = f
+  +z = Pk.Done(xs, two, a, r, e, w, v)
+  +sh = {shown.here(n, two, vs, z, ws, ds, f1, Su.calm(G.Show(), n, Sw.E0(), 0n, two, Su.Link{119n}, Sw.Stay(), vs, z, hs, {==}, {==})) : K.P2(Sw.Slice(two, ws, ds), {Me.At(U32, ws, Ma.Two(), 0) == Me.At(U32, vs, Ma.Two(), 0) : MU()})}
+  +ld = {links.done(xs, two, a, r, e, w, v, h, le, g) : Links(two, a, w, z)}
+  +y9 = Gr.U(Po.L(two, 119n))
+  +y0 = Gr.U(Po.L(two, 120n))
+  (ws, (ds, (pc, ((f1, Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Park(), n, 0, 0, vs, v), Me.Code.run(Po.Fin(), n, 0, 0, vs, z), Some{Me.St{Sw.Ended(ws, a, pc), ds}}, pk, f2)),
+    ((halfway(xs, n, two, a, r, e, w, vs, v, ws, ds, f1, hs, h, aw, le, g),
+      (goes.link(two, a, Sw.Ended(ws, a, pc), ds, go), Equal.trans(MU(), Me.Read(ds, 0, y0), Me.Read(z, 0, y0), Some{w}, Sw.wait(n, two, vs, z, ws, ds, f1, hs), K.p2.snd({Me.Read(z, 0, y9) == Some{Gr.U(Nat.mul(8n, a))} : MU()}, {Me.Read(z, 0, y0) == Some{w} : MU()}, ld)))),
+      (go, ended.has(two, a, pc, ws, ds, Equal.trans(MU(), Me.At(U32, ws, Ma.Two(), 0), Me.At(U32, vs, Ma.Two(), 0), Some{Gr.U(two)}, K.p2.snd(Sw.Slice(two, ws, ds), {Me.At(U32, ws, Ma.Two(), 0) == Me.At(U32, vs, Ma.Two(), 0) : MU()}, sh), ht), K.p2.fst(Sw.Slice(two, ws, ds), {Me.At(U32, ws, Ma.Two(), 0) == Me.At(U32, vs, Ma.Two(), 0) : MU()}, sh))))))))
+
+def sent.of(+q: Nat, +n: U32, +two: Nat, +a: Nat, +r: Nat, +e: Nat, +w: U32, +xs: Le.Sets(), +vs: Vals(), +v: Mm.Buffers, +g: Re.Fill(xs, 32n, 40n), +h: Pk.Memory(two, a, r, v), +le: Li.Le(e, 8n), +hs: Sw.Slice(two, vs, Pk.Done(xs, two, a, r, e, w, v)), +fi: Ro.Fine(two, a), +en: Ro.Ends(q, two),
+  p: Sigma<&2, &2, Vals(), ws => Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, pc => Parted(n, two, a, r, e, w, xs, vs, v, ws, ds, pc)>>>) -> Sent(q, n, two, a, r, e, w, xs, vs, v):
+  (+ws, (+ds, (+pc, ((+f1, +f2), ((+hw, +l), (+go, (+hu, +rv))))))) = p
+  +z = Pk.Done(xs, two, a, r, e, w, v)
+  +fy = {place.fits(two, a, r, v, h) : Pc.Fits(Nat.add(Pr.Note1(two, a), 40n))}
+  +fn = {N.fits.le(Nu.n32(), Pr.Note1(two, a), Nat.add(Pr.Note1(two, a), 40n), K.le.add(Pr.Note1(two, a), 40n), fy) : Pc.Fits(Pr.Note1(two, a))}
+  +es = Sw.Ended(ws, a, pc)
+  +rs = {Am.rooms.goes(True{}, es, two, a, 0n, ds, go) : Pp.Rooms(ds, two, a)}
+  (ws, (ds, (pc, (f1, (f2, (+x => +fx => +o => Equal.trans(MU(), Me.Read(ds, 1, Gr.U(x)), Me.Read(z, 1, Gr.U(x)), Me.Read(v, 1, Gr.U(x)), Sw.mem(n, two, vs, z, ws, ds, f1, hs, Gr.U(x)), beside(xs, two, a, r, e, w, v, h, le, g, x, fx, o)),
+    +g0 => +ot => Am.passes(q, True{}, n, two, a, v1 => u1 => Gone(n, two, a, r, xs, w, Pk.Head1(two, a, e, w, v), ds, v1, u1), Idle(two, a), 0n, es, g0, ds, Am.goes.others(True{}, es, two, a, 0n, ds, g0, go, ot), fi, K.p2.fst(Am.Near(two, a, g0, ds), Am.Kin(ds, g0), ot), rs, fn, middle(q, two, en), hu, rv, {==},
+      +c1 => +vs1 => +v1 => t => gone(q, n, two, a, r, xs, w, Pk.Head1(two, a, e, w, v), ds, g0, c1, vs1, v1, g, rs, fi, fy, en, hw, l, t))))))))
+
+# LEMMA away: the lane gives its place away
+def away(+q: Nat, +n: U32, +two: Nat, +a: Nat, +b: Nat, +r: Nat, +e: Nat, +w: U32, +f: U32, +rp: U32, +rd: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +vs: Vals(), +v: Mm.Buffers, h: Leaving(q, two, a, b, r, e, w, Pk.Eight(e, f, rp, rd, fp, al, ac, pc), vs, v)) ->
+  Sent(q, n, two, a, r, e, w, Pk.Eight(e, f, rp, rd, fp, al, ac, pc), vs, v):
+  ((+hb, (+hx, +rv)), ((+nu, (+aw, +le)), ((+hm, +h4), +en))) = h
+  +xs = Pk.Eight(e, f, rp, rd, fp, al, ac, pc)
+  +g = {Pk.eight.fill(e, f, rp, rd, fp, al, ac, pc) : Re.Fill(xs, 32n, 40n)}
+  +z = Pk.Done(xs, two, a, r, e, w, v)
+  +md = {Pk.memory.done(xs, two, a, r, e, w, v, hm, le, g) : Pk.Memory(two, a, r, z)}
+  +tr = {before.two(vs, v, two, e, w, a, b, hb) : K.P2(Ps.Held(vs, Ma.Two(), Gr.U(two)), Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))))}
+  +ht = {K.p2.fst(Ps.Held(vs, Ma.Two(), Gr.U(two)), Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), tr) : Ps.Held(vs, Ma.Two(), Gr.U(two))}
+  +hr = {K.p2.snd(Ps.Held(vs, Ma.Two(), Gr.U(two)), Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), tr) : Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two)))}
+  +hs = {(({==}, rv), ((Unit{}, (hr, Unit{})), (Pk.slice.of(two, a, r, z, md), Equal.trans(MU(), Me.Read(z, 3, 4), Me.Read(v, 3, 4), Some{Gr.U(two)}, table(xs, two, a, r, e, w, v, hm, le, g), h4)))) : Sw.Slice(two, vs, z)}
+  +ld = {links.done(xs, two, a, r, e, w, v, hm, le, g) : Links(two, a, w, z)}
+  sent.of(q, n, two, a, r, e, w, xs, vs, v, g, hm, le, hs, fine.of(two, a, b, r, nu), en,
+    parted.of(n, two, a, r, e, w, xs, vs, v, g, hm, aw, le, hs, ht, Pk.parks(vs, n, v, two, a, b, r, e, w, f, rp, rd, fp, al, ac, pc, hb, nu, hm, le, hx),
+      Sw.fin(n, two, a, vs, z, pc, pc.of(e, f, rp, rd, fp, al, ac, pc, vs, hx), ht, hs, K.p2.fst({Me.Read(z, 0, Gr.U(Po.L(two, 119n))) == Some{Gr.U(Nat.mul(8n, a))} : MU()}, {Me.Read(z, 0, Gr.U(Po.L(two, 120n))) == Some{w} : MU()}, ld), place.end(two, a, r, z, md))))
