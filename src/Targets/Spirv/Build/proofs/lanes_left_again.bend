@@ -7,6 +7,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
+import ../../Machine/proofs/again.bend as Ag
 import ../../Machine/proofs/areas.bend as A
 import ../../Machine/proofs/areas_eval.bend as V
 import ../../Machine/proofs/areas_run.bend as R
@@ -28,9 +29,11 @@ import ../../Machine/proofs/top_again.bend as Ta
 import ../../Machine/proofs/top_text.bend as To
 import ../../Machine/proofs/work_whole_text.bend as X2
 import ./lanes_decide_left.bend as Dl
+import ./lanes_lane.bend as Ln
 import ./lanes_left_pass.bend as Lp
 import ./lanes_left_quiet.bend as Lq
 import ./lanes_state.bend as S
+import ./lanes_top_phase.bend as Tp
 
 # The whole pass of a lane that left and works again
 # ==================================================
@@ -60,10 +63,10 @@ def Found(i: Lp.Words, j: Tops, +vs: Xs(), +bs: Mm.Buffers) -> Data:
 def Holds(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +fs: V.Facts(), +rs: A.Areas()) -> L.Sets():
   Con{L.Known{G.Goes(), 0}, Con{L.Known{G.Again(), 0}, Con{L.Known{G.Stage(), 0}, Con{L.Known{Ma.Run(), 1}, Con{L.Known{G.Flat(), 0}, Con{L.Known{G.Lo(), Dt.Low(p, Gr.U(l), Y.Pages(p))}, Con{L.Known{G.Join(), jo}, Con{L.Known{G.Turns(), tn}, Con{L.Known{Ma.Two(), Gr.U(two)}, Con{L.Known{G.On(), 1}, Con{L.Known{G.Mode(), G.Mode.none()}, Con{L.Known{G.Piece(), Y.Pages(p)}, V.Un(fs, rs)}}}}}}}}}}}}
 
-# THE END. Late.var is 0, or 1 when an entry has its result: the lane has nothing to learn. Top changes nothing now
+# THE END. Late.var is 0, or 1 when an entry has its result: the lane has nothing to learn. Top changes nothing now, and the phase is that of the last entry
 def Ready(+n: U32, +vs: Xs(), +bs: Mm.Buffers, +kn: L.Sets()) -> Data:
   Hp.Ex(Xs(), ys => Hp.Ex(Mm.Buffers, cs => Gc.And({Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, Gc.And(L.Has.all(kn, ys), Gc.And(Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)),
-    Gc.And({T.Code(G.Top(), n, ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, {List.length(&2, U32, ys) == List.length(&2, U32, vs) : Nat}))))))
+    Gc.And({T.Code(G.Top(), n, ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, Gc.And({List.length(&2, U32, ys) == List.length(&2, U32, vs) : Nat}, Ag.Still(G.Group.slice(Ln.Phase.code()), n, ys, cs))))))))
 
 def Done(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   match i:
@@ -136,13 +139,25 @@ def extra(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +s
     case Tuple{+k15, Tuple{+k16, Tuple{+k1, Tuple{+k2, Tuple{+k3, Tuple{+k4, Tuple{+k5, Tuple{+k6, Tuple{+k7, Tuple{+k8, Tuple{+k9, Tuple{+k10, Tuple{+k11, Tuple{+k12, Tuple{+k13, Tuple{+k14, Tuple{+g1, Tuple{+g2, Tuple{+g3, Tuple{+g4, Tuple{+g5, Tuple{+g6, Tuple{+g7, Tuple{+g8, _}}}}}}}}}}}}}}}}}}}}}}}}:
       ((k3, (k1, (k13, (hf, (k5, (k2, (k6, (k9, (k8, Unit{}))))))))), (g1, (g2, (g3, (g4, (g5, (g6, (g7, (g8, Unit{})))))))))
 
+def many(+m: Nat, +hd: Le2.Heard, +lf: Bool, +y: U32, +t: U32, +x: U32, h: X2.Fits(X2.Does.left{m, hd, lf, y, t, x})) -> Gc.Le(1n, m):
+  (a, _) = h
+  a
+
 def few(+m: Nat, +hd: Le2.Heard, +lf: Bool, +y: U32, +t: U32, +x: U32, h: X2.Fits(X2.Does.left{m, hd, lf, y, t, x})) -> {Nat.is_le(m, 8n) == True{} : Bool}:
   (_, a) = h
   a
 
+def phased(m: Nat, +links: Nat, +a: Nat, +s: U32, +me: U32, +md: U32, +ag: U32, +fc: U32, +rp: U32, +sp: U32, +rd: U32, +o0: U32, +o1: U32, +w: A.Val, +ph: A.Val, +t: U32, +vs: Xs(), +cs: Mm.Buffers, h1: Gc.Le(1n, m), +h8: Gc.Le(m, 8n), +fi: A.Areas.fine(To.Areas(links, a)), +r: L.Room(vs), +ha: L.Has.all(V.Un(To.Facts(s, m, me, md, ag, fc, rp, sp, rd), To.Areas(links, a)), vs), +ac: V.All(To.Words(m, o0, o1, w, ph), To.Areas(links, a), s, cs)) ->
+    Ag.Still(G.Group.slice(Ln.Phase.code()), t, L.Puts(Tp.Sets(m, links, a, w, ph, ag, fc, rp, sp, rd), vs), cs):
+  match m h1 h8 ha ac:
+    case 0n h1 _ _ _:
+      K.ff(Ag.Still(G.Group.slice(Ln.Phase.code()), t, L.Puts(Tp.Sets(0n, links, a, w, ph, ag, fc, rp, sp, rd), vs), cs), h1)
+    case 1n+(+k) _ +h8 +ha +ac:
+      Tp.topped(k, links, a, s, me, md, ag, fc, rp, sp, rd, o0, o1, w, ph, t, vs, cs, h8, fi, r, ha, ac)
+
 # the end
 def ended(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +se: U32, +rd: U32, +fc: Nat, +rp: U32, +f: U32, +w: U32, +hd: Le2.Heard, +lf: Bool, +y: U32, +t: U32, +x: U32, +o: Nat, +own: Nat, +rv: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +sa: U32, +a: Nat, +o0: U32, +o1: U32, +wa: A.Val, +ph: A.Val, +vs: Xs(), +bs: Mm.Buffers, +vz: Xs(), +ws: Xs(), +one: {Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs) == T.Code(Dt.Rest(), Gr.U(l), vz, bs) : Maybe<&2, Me.St>}, +en: Le.Enough(vs), +n: {List.length(&2, U32, ws) == List.length(&2, U32, vs) : Nat}, +rw: L.Room(ws), +hk: L.Has.all(Con{L.Known{G.Goes(), 0}, Con{L.Known{G.Again(), 0}, Con{L.Known{G.Flat(), 0}, Con{L.Known{G.Late.var(), 0}, Lp.Then(two, l, tn, b, p, m, jo, se, rp, rv, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), Lg.Rs(Y.Halves(two), o, own))}}}}, ws),
-    +ft2: A.Areas.fine(To.Areas(Y.Halves(two), a)), +n8: {Nat.is_le(m, 8n) == True{} : Bool}, g: Lt.Turned(vz, bs, ws, Y.Halves(two), o, own, At(l, two), Gr.U(l), b, Gr.U(l), w, m, hd, lf, y, t, x, Gr.U(fc), rv, 0, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, sa, 0, G.Mode.none(), U32.from_nat(m), rp, se, a, o0, o1, wa, ph)) -> Ready(Gr.U(l), vs, bs, Holds(two, l, tn, b, p, m, jo, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), Lg.Rs(Y.Halves(two), o, own))):
+    +ft2: A.Areas.fine(To.Areas(Y.Halves(two), a)), +n8: {Nat.is_le(m, 8n) == True{} : Bool}, +n1: Gc.Le(1n, m), g: Lt.Turned(vz, bs, ws, Y.Halves(two), o, own, At(l, two), Gr.U(l), b, Gr.U(l), w, m, hd, lf, y, t, x, Gr.U(fc), rv, 0, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, sa, 0, G.Mode.none(), U32.from_nat(m), rp, se, a, o0, o1, wa, ph)) -> Ready(Gr.U(l), vs, bs, Holds(two, l, tn, b, p, m, jo, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), Lg.Rs(Y.Halves(two), o, own))):
   match g:
     case Tuple{+c0, Tuple{_, Tuple{+tp, Tuple{+tw, Tuple{+tf, Tuple{+cs, Tuple{+go, Tuple{Tuple{_, Tuple{_, Tuple{_, +ac}}}, _}}}}}}}}:
       +w1 = Lt.After(Y.Halves(two), o, own, ws)
@@ -161,8 +176,8 @@ def ended(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +s
         (late.var(ys, D.Lates(8n, 0n, [D.Seen{r0, p0, 0}, D.Seen{r1, p1, 0}, D.Seen{r2, p2, 0}, D.Seen{r3, p3, 0}, D.Seen{r4, p4, 0}, D.Seen{r5, p5, 0}, D.Seen{r6, p6, 0}, D.Seen{r7, p7, 0}], Gr.U(fc), rv, 0), ly, late.all(8n, 0n, [D.Seen{r0, p0, 0}, D.Seen{r1, p1, 0}, D.Seen{r2, p2, 0}, D.Seen{r3, p3, 0}, D.Seen{r4, p4, 0}, D.Seen{r5, p5, 0}, D.Seen{r6, p6, 0}, D.Seen{r7, p7, 0}], Gr.U(fc), rv, 0, Inl{{==}})),
           (Ta.again(Y.Halves(two), a, At(l, two), m, Gr.U(l), G.Mode.none(), U32.from_nat(m), Gr.U(fc), rp, se, rv, o0, o1, wa, ph, Gr.U(l), w2, c0, Lt.nine(m, 8n, n8), ft2, rm2, tf, tw, ys, cs, {==}, ac,
               Equal.trans(Maybe<&2, Me.St>, T.Code(G.Top(), Gr.U(l), w2, c0), T.Code(Dt.Rest(), Gr.U(l), vz, bs), Some{Me.St{ys, cs}}, Equal.sym(Maybe<&2, Me.St>, T.Code(Dt.Rest(), Gr.U(l), vz, bs), T.Code(G.Top(), Gr.U(l), w2, c0), tp), go)),
-            Equal.trans(Nat, List.length(&2, U32, ys), List.length(&2, U32, w2), List.length(&2, U32, vs), Lp.length(us, w2), Equal.trans(Nat, List.length(&2, U32, w2), List.length(&2, U32, w1), List.length(&2, U32, vs), Lp.length([L.Known{G.Late.var(), D.Lates(8n, 0n, [D.Seen{r0, p0, 0}, D.Seen{r1, p1, 0}, D.Seen{r2, p2, 0}, D.Seen{r3, p3, 0}, D.Seen{r4, p4, 0}, D.Seen{r5, p5, 0}, D.Seen{r6, p6, 0}, D.Seen{r7, p7, 0}], Gr.U(fc), rv, 0)}, L.Known{G.Flat(), 0}], w1),
-              Equal.trans(Nat, List.length(&2, U32, w1), List.length(&2, U32, ws), List.length(&2, U32, vs), Lp.length(V.Un(Lg.Sets(), Lg.Rs(Y.Halves(two), o, own)), ws), n)))))))))
+            (Equal.trans(Nat, List.length(&2, U32, ys), List.length(&2, U32, w2), List.length(&2, U32, vs), Lp.length(us, w2), Equal.trans(Nat, List.length(&2, U32, w2), List.length(&2, U32, w1), List.length(&2, U32, vs), Lp.length([L.Known{G.Late.var(), D.Lates(8n, 0n, [D.Seen{r0, p0, 0}, D.Seen{r1, p1, 0}, D.Seen{r2, p2, 0}, D.Seen{r3, p3, 0}, D.Seen{r4, p4, 0}, D.Seen{r5, p5, 0}, D.Seen{r6, p6, 0}, D.Seen{r7, p7, 0}], Gr.U(fc), rv, 0)}, L.Known{G.Flat(), 0}], w1),
+              Equal.trans(Nat, List.length(&2, U32, w1), List.length(&2, U32, ws), List.length(&2, U32, vs), Lp.length(V.Un(Lg.Sets(), Lg.Rs(Y.Halves(two), o, own)), ws), n))), phased(m, Y.Halves(two), a, At(l, two), Gr.U(l), G.Mode.none(), U32.from_nat(m), Gr.U(fc), rp, se, rv, U32.from_nat(m), To.Keeps(Gr.U(l), G.Mode.none()), wa, ph, Gr.U(l), w2, cs, n1, n8, ft2, rm2, tf, ac))))))))
 
 def lanes(+two: Nat, +l: Nat, +b: Bool, +w: U32, +ws: Xs(), +bs: Mm.Buffers, +fi: A.Areas.fine(Y.Areas(two)), +rw: L.Room(ws), +m: Nat, +hd: Le2.Heard, +lf: Bool, +y: U32, +t: U32, +x: U32, +o: Nat, +own: Nat, +hw: S.Link.is(bs, two, U32.add(G.At.width(), Me.Bit(b)), w), h: L.Has.all(V.Un(X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), Lg.Rs(Y.Halves(two), o, own)), ws)) -> {V.Num(Le2.Lanes(), Gr.U(l), ws, bs) == Some{w} : Maybe<&2, U32>}:
   (_, (_, (+a2, (+a3, (+a4, _))))) = h
@@ -181,7 +196,7 @@ def goes(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +se
       +ha = K.p2.snd(L.Has.all(Lt.Extra(0, G.Mode.none(), Gr.U(fc), rv, 0, U32.from_nat(m), rp, se), ws), L.Has.all(V.Un(X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), Lg.Rs(Y.Halves(two), o, own)), ws), ex)
       +e0 = K.p2.fst(L.Has.all(Lt.Extra(0, G.Mode.none(), Gr.U(fc), rv, 0, U32.from_nat(m), rp, se), ws), L.Has.all(V.Un(X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), Lg.Rs(Y.Halves(two), o, own)), ws), ex)
       +hw2 = lanes(two, l, b, w, ws, bs, fi, rw, m, hd, lf, y, t, x, o, own, hw, ha)
-      ended(two, l, tn, b, p, m, jo, se, rd, fc, rp, f, w, hd, lf, y, t, x, o, own, rv, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, sa, a, o0, o1, wa, ph, vs, bs, vz, ws, one, en, n2, rw, hk, ft2, few(m, hd, lf, y, t, x, ft), Lt.turns(vz, bs, ws, Y.Halves(two), o, own, At(l, two), Gr.U(l), b, Gr.U(l), w, m, hd, lf, y, t, x, Gr.U(fc), rv, 0, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, sa, 0, G.Mode.none(), U32.from_nat(m), rp, se, a, o0, o1, wa, ph, (e, (Lp.lent(Gr.U(l), ne), (ft, ((no, hx), (hw2, (fa, (rw, (ha, al)))))))), (e0, (hs, (ne, ((fi, ft2), (((rs, {==}), wd), ht)))))))
+      ended(two, l, tn, b, p, m, jo, se, rd, fc, rp, f, w, hd, lf, y, t, x, o, own, rv, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, sa, a, o0, o1, wa, ph, vs, bs, vz, ws, one, en, n2, rw, hk, ft2, few(m, hd, lf, y, t, x, ft), many(m, hd, lf, y, t, x, ft), Lt.turns(vz, bs, ws, Y.Halves(two), o, own, At(l, two), Gr.U(l), b, Gr.U(l), w, m, hd, lf, y, t, x, Gr.U(fc), rv, 0, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, sa, 0, G.Mode.none(), U32.from_nat(m), rp, se, a, o0, o1, wa, ph, (e, (Lp.lent(Gr.U(l), ne), (ft, ((no, hx), (hw2, (fa, (rw, (ha, al)))))))), (e0, (hs, (ne, ((fi, ft2), (((rs, {==}), wd), ht)))))))
 
 def words(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +se: U32, +rd: U32, +fc: Nat, +rp: U32, +f: U32, +bw: U32, +w: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +v0: U32, +v1: U32, +v2: U32, +v3: U32, +v4: U32, +v5: U32, +v6: U32, +v7: U32, +bs: Mm.Buffers, h: Dl.Told(two, l, tn, b, p, m, jo, se, rd, Gr.U(fc), rp, f, bw, w, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, v0, v1, v2, v3, v4, v5, v6, v7, bs)) -> V.All(D.Words(r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), D.Areas(Y.Halves(two)), At(l, two), bs):
   (_, (_, (a, _))) = h
