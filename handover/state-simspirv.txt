@@ -215,4 +215,17 @@ NAMES IN A PROGRAM FOR LANES, on wip/lanesbase 3fad10b31. Our solver, small book
   Asked(q) IS NOT IN THE STATE YET: (1) Fits: no test of the compiler asks it (handover/new_room.bend; asked of stop). (2) Fews: less than 2^20 blocks in a home; Blocks.are_low allows 2^20 exactly.
   Module is empty for a real lane until is_valid allows the registers 12 to 23 (workroom).
   OPEN: lanesflow's files take Ss.Fix.fine by name.
-WAY.ENTERS, as far as it is: Machine/proofs/enter_ends.bend (956), Build/proofs/lanes_takes_on.bend (1521, lemma takes). Open: the start of the decision, the premises from the state, Saved.
+WAY.ENTERS (Decide.law), mine; lanesboard has nothing of it. On wip/lanesboard 6189a7f29. All 0 refused, 0 unknown, small books.
+  The code, all of it:
+    Machine/proofs/enter_ends   956   behind Enter, Work.start gives Run 1 and nothing else
+    lanes_takes_on             1521   takes: from X.First to the end of Top, on the slice
+    lanes_decide_enter         1906   pass: the whole pass of stage 9
+    lanes_enter_way             976   Way.of == enters says X.Goes for the boards that were read
+    lanes_enter_from           1260   from the boards to Enter, with the record of the offer in T
+    lanes_enter_begin           498   `first` and `later` as the premise Begin of Enter.law
+  With the state:
+    lanes_enter_pass           2652   entered: Enter.law and Enter.top.law, one after the other, on the slice: Tracks, Cpu, Trees, what was written (Done)
+  OPEN, all from the state Before(h, ..) of Decides: (1) the offer: the word of the board is the record of an open offer, with its frame (Opens.now, Board.now). (2) the memory of the lane: the premises of first and later, and
+  J.Stands (Lanes.now, Piece.now). (3) Quiet: nobody has given the record up, and Enter does not write there. (4) the state after it: Saved with the task on this lane; the frame for the other lanes is lanes_still*.bend of simrow.
+  No example with written words for `entered` yet; those of its two laws are in lanes_enter_real.bend.
+MARKS: Module(n, ms, ..) is to be used with a leading Mark.at (rolemsg: Loaded lacks it; env of lane_named_bridge.bend is for any list).
