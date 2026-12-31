@@ -178,7 +178,11 @@ def server.tells(+o: Bd.Own, +n: Nat, +t: Nat, +before: List<&2, Sp.Bytes()>, +o
   tells.as(Sp.Replies.last(A.Answers(qs, m, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}})), Op.Seed.runtime(Ob.Obj, s), rt, Op.Seed.fuel(Ob.Obj, s), n, b, Sp.Side.of(value), k, {==}, {==},
     Q.all.told(before, quiet, t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only))
 
-def tells() -> G.Server.tells(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, ~(o => n => ds => Wa.Fast(o, n, ds)), ~Wa.Has, ~Wa.Live):
+# Wa.Fast with a name for a ~ argument: a function in place there is written out, and that is a whole compile
+def Fast(o: Bd.Own, n: Nat, ds: Sp.Book()) -> Bool:
+  Wa.Fast(o, n, ds)
+
+def tells() -> G.Server.tells(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, ~Fast, ~Wa.Has, ~Wa.Live):
   +o => +n => +t => +before => +on => +quiet => +only => +value => +k =>
   +b = Sp.Requests.book(before, Nil{})
   tells.shared(Sp.Replies.last(Sp.Server.serves(t, o, n, Sp.Requests.log(before, quiet, value, k))), o, Sp.Used(Bui.Own.runtime(o), n, b), b, Sp.Side.of(value), k,

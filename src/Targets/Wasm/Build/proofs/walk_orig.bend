@@ -315,17 +315,29 @@ def status.fits() -> {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj
   %status.word() : {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), _), Nil{})) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), _)} : Maybe<&2, List<&2, Word(8n)>>}
   St.own.module(Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{}), St.runtime.few(), St.rest.little(False{}))
 
-def Origins(~rs: List<&2, Nt.Fun>) -> Type:
-  Or.Origin(~Nu.Part,
-    ~(n => ds => Bui.Book.build(Ob.Obj.of(rs), n, ds)),
-    ~(c => n => ds => ps => Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds))),
-    ~(c => n => ds => ps => {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool}),
-    ~(c => n => ds => ps => Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps})),
-    ~(c => n => ds => ps => w => {Sp.Module.functions(w) ==
-      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}))
+# The parts of the shared statement (Targets/shared/origin.bend) for the real runtime. They have names: a template writes its arguments
+# out, and a function in place among them, with the whole runtime in it, takes all memory of our compiler
+def Origin.own(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>) -> Ob.Obj:
+  Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))
 
-def origins(~rs: List<&2, Nt.Fun>, known: Numbers(), fits: {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), Nt.Status.memory()), Nil{})) == Some{Bui.Status.module(Ob.Obj.of(rs), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}) -> Origins(~rs):
-  +n => +ds => right.law(rs, n, ds, right(rs, n, ds, known, fits))
+def Origin.build(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)
+
+def Origin.made(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, ps: List<&2, Nu.Part>) -> Type:
+  Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds))
+
+def Origin.unique(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, ps: List<&2, Nu.Part>) -> Type:
+  {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Origin.own(c, n, ds)}]) == True{} : Bool}
+
+def Origin.placed(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, ps: List<&2, Nu.Part>) -> Type:
+  Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Origin.own(c, n, ds), ps)), Con{Pt.Part{Nt.Home.rt{}, Origin.own(c, n, ds)}, ps})
+
+def Origin.matches(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, ps: List<&2, Nu.Part>, w: List<&2, Word(8n)>) -> Type:
+  {Sp.Module.functions(w) == Some{Sp.Linked.functions(Nu.Parts.linked(Origin.own(c, n, ds), ps), Origin.own(c, n, ds), ps)} : Maybe<&2, List<&2, Sp.Function>>}
+
+# FACT: the law below, as a use of the statement for any target
+def origins() -> Or.Origin(~Nu.Part, ~Origin.build, ~Origin.made, ~Origin.unique, ~Origin.placed, ~Origin.matches):
+  +n => +ds => right.law(Rt.Runtime.funs(~Tune.layout()), n, ds, right(Rt.Runtime.funs(~Tune.layout()), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits()))
 
 # Recover the original existential witnesses without reducing a concrete runtime.
 def wasm.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h:
@@ -343,14 +355,6 @@ def wasm.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h:
   (c, (ps, (a, (b, (d, e))))) = h
   (c, (ps, (a, (b, (d, e)))))
 
-def wasm.origins(~rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, known: Numbers(), fits: {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), Nt.Status.memory()), Nil{})) == Some{Bui.Status.module(Ob.Obj.of(rs), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}) -> & c: Sp.Tried -> & ps: List<&2, Nu.Part> ->
-  Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
-    {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
-    Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Pt.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
-    {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) ==
-      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}:
-  wasm.law(rs, n, ds, origins(~rs, known, fits)(n, ds))
-
 # LAW
 def Sp.every_function_has_the_right_origin(n, ds):
-  wasm.origins(~Rt.Runtime.funs(~Tune.layout()), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits())
+  wasm.law(Rt.Runtime.funs(~Tune.layout()), n, ds, origins()(n, ds))
