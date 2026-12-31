@@ -37,11 +37,17 @@ import ../../Link/proofs/alike.bend as Al
 import ../../Link/proofs/contracts.bend as Ic
 import ./lanes_program.bend as Pr
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Shared/bittree.bend as Bt
+import ../../../../Compiler/Select/forks.bend as Fk
+import ../group.bend as Bg
+import ../../../../Compiler/Native/calls.bend as Nc
+import ../../Code/impl.bend as Cd
+import ../../../../Compiler/Flow/spec.bend as Fs
+import ./lanes_bodies.bend as Bo
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 import ./lanes_block.bend as Bl
-import ./lanes_follow.bend as Fo
 import ./lanes_turns.bend as Tu
 
 def Words() -> Data:
@@ -178,3 +184,90 @@ def first(+c: Ss.Call, +ds: List<&2, Nat>, +top: Nat, +n: Lr.Nums, +ms: Lr.Marks
       words.link(Gc.Regs.words(r), n, ms, v, 0, 8n, (%en : St.Words(Gc.Regs.words(r), _, v, 0, 8n); rr)), (words.link(us, n, ms, v, 0, 16n, (%en : St.Words(us, _, v, 0, 16n); b1)), (b2, b3)), words.link(m, n, ms, v, 1, 0n, mm),
       (%Equal.sym(Bool, Lr.Marks.has_host(ms), True{}, host) : St.Counts(_, v, 1, Nu.n16(), pages); d), arrays.link(Nt.Mem.get(m, Nt.Flat.at()), n, ms, v, (%en : St.Arrays(Nt.Mem.get(m, Nt.Flat.at()), _, v); fl)), z0, s1, s2, one),
     (pe, (bank, (at, (words.link(ws, n, ms, v, 0, Fr.Fp(1n, top, bank), (%en : St.Words(ws, _, v, 0, Fr.Fp(1n, top, bank)); wx)), ((%en : Lr.Place.at(_, Ss.Call.fn(c), at); pl), cpu.of(pc, fp, alt, sp, acc, U32.inc(at), Gr.U(Fr.Fp(1n, top, bank)), Gr.U(Fr.Alt(1n, top, bank)), e2, f1, f2, e1, e3)))))))
+
+# A program has a host
+# --------------------
+
+def Host(+ms: Lr.Marks()) -> Data:
+  {Lr.Marks.has_host(ms) == True{} : Bool}
+
+def host.words(ws: List<&2, Cd.Word32>, +c: Nt.Fn, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>, +r: Lr.Marks(), +h: Host(r)) -> Host(Lw.Words.marks(ws, c, t, u, gs, r)):
+  match ws:
+    case Nil{}:
+      h
+    case Con{Cd.Word32.k{_}, Nil{}}:
+      h
+    case Con{Cd.Word32.label{_}, Nil{}}:
+      h
+    case Con{Cd.Word32.high{_, _}, Nil{}}:
+      h
+    case Con{Cd.Word32.fn{_}, Nil{}}:
+      h
+    case Con{Cd.Word32.k{_}, Con{Cd.Word32.k{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.k{_}, Con{Cd.Word32.label{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.k{_}, Con{Cd.Word32.high{_, _}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.k{_}, Con{Cd.Word32.fn{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.label{_}, Con{Cd.Word32.k{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.label{_}, Con{Cd.Word32.label{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.label{_}, Con{Cd.Word32.high{_, _}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.label{_}, Con{Cd.Word32.fn{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.high{_, _}, Con{Cd.Word32.k{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.high{_, _}, Con{Cd.Word32.label{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.high{_, _}, Con{Cd.Word32.high{_, _}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.high{_, _}, Con{Cd.Word32.fn{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.fn{_}, Con{Cd.Word32.k{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.fn{_}, Con{Cd.Word32.label{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.fn{_}, Con{Cd.Word32.high{_, _}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+    case Con{Cd.Word32.fn{_}, Con{Cd.Word32.fn{_}, +rest}}:
+      host.words(rest, c, t, u, gs, r, h)
+
+def host.body(ws: List<&2, Cd.Word32>, +c: Nt.Fn, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>, +r: Lr.Marks(), +h: Host(r)) -> Host(Lw.Body.marks(ws, c, t, u, gs, r)):
+  match ws:
+    case Nil{}:
+      h
+    case Con{_, +rest}:
+      host.words(rest, c, t, u, gs, r, h)
+
+def host.bodies(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud()) -> Host(Lw.Bodies.marks(bs, t, u)):
+  match bs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Body{+f, _, _, +ws}, +rest}:
+      host.body(ws, f, t, u, Fk.Frames.first(t, f), Lw.Bodies.marks(rest, t, u), host.bodies(rest, t, u))
+
+def host.app(a: Lr.Marks(), +b: Lr.Marks(), h: Host(a), +k: Host(b)) -> Host(List.append(&2, Lr.Mark, a, b)):
+  match a h:
+    case Nil{} _:
+      k
+    case Con{Lr.Mark.at{_}, +rest} h0:
+      host.app(rest, b, h0, k)
+    case Con{Lr.Mark.lane{}, _} h0:
+      K.ff(Host(List.append(&2, Lr.Mark, a, b)), h0)
+    case Con{Lr.Mark{_, _, _, _}, +rest} h0:
+      host.app(rest, b, h0, k)
+
+def host.homes(hs: Bo.Homes()) -> Host(Bo.Homes.marks(hs)):
+  match hs:
+    case Nil{}:
+      {==}
+    case Con{Bo.Home{_, +bs, +t, +u}, +rest}:
+      host.app(Lw.Bodies.marks(bs, t, u), Bo.Homes.marks(rest), host.bodies(bs, t, u), host.homes(rest))
+
+# LEMMA
+def host.program(+y: Rt.Layout, +st: S.Blocks(), +ps: List<&2, Fs.Part>) -> Host(Pr.Marks(y, st, ps)):
+  host.homes(Pr.Homes(ps, y, st))
