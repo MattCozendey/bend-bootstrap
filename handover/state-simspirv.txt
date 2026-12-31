@@ -229,9 +229,10 @@ WAY.ENTERS (Decide.law), mine; lanesboard has nothing of it. On wip/lanesboard 6
     lanes_enter_again           858   again: a lane that worked before in this epoch has its room again, with no cell (the premise Has of Enter.law). lanes_enter_again_real 991: the premises on a real state
     lanes_enter_first          1546   first: a lane whose piece was a note has it as its memory; the notes lose the piece, the cells get a lane. lanes_enter_first_real 1624: the lemma used on a real state
     lanes_enter_counted        1992   Top gives Room.now(m, s, 1) as soon as the two words that count are numbers (Counted of Enter.top.law asks a small number, which a new piece has not)
+    lanes_enter_quiet           763   Enter writes neither the word 9 nor the word 10 of the record: Quiet of lanes_enter_pass, from the places (note.front of lanes_areas) and the word before
   OPEN, all from the state Before(h, ..) of Decides: (1) done.
   MISSING IN THE STATE: Task.due has to say of the lane that its words 17, 44, 45 are 0 and that its room is idle (or not made in this epoch). A lane with a due task counts as busy, so nobody asks it. Sent to lanescells.
   MISSING TOO: that these two words are numbers for a made lane with no task or a due one (Ex k. Room.now(m, s, k)), sent to lanescells.
-  (2) the memory of the lane: done, both cases; the premises of `first` and `later` of the code are still to be read from Lanes.now and Piece.now. (3) Quiet: nobody has given the record up, and Enter does not write there. (4) the state after it: Saved with the task on this lane; the frame for the other lanes is lanes_still*.bend of simrow.
+  (2) the memory of the lane: done, both cases; the premises of `first` and `later` of the code are still to be read from Lanes.now and Piece.now. (3) Quiet: done but for the premise that the word is 0 before. MISSING IN THE STATE: nothing speaks of the words 9 and 10 of a record. Sent to lanescells. (4) the state after it: Saved with the task on this lane; the frame for the other lanes is lanes_still*.bend of simrow.
   No example with written words for `entered` yet; those of its two laws are in lanes_enter_real.bend.
 MARKS: Module(n, ms, ..) is to be used with a leading Mark.at (rolemsg: Loaded lacks it; env of lane_named_bridge.bend is for any list).
