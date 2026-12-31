@@ -304,3 +304,177 @@ def then(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(t
       +gv = {big.back(ns, v, Fs.big(two, w, Bx.On(ns, v), f, vv)) : Lo.Big(v)}
       Inr{(Then(ms, ns), (then.owns(ms, ns, o, p), (%Equal.sym(Mm.Buffers, Bx.On(Then(ms, ns), e), Bx.On(ns, Bx.On(ms, e)), then.on(ms, ns, e)) : S.View.of(w, 0n, two, _);
         view.then(Sl.Slice.size(two), Bx.On(ns, Bx.On(ms, e)), Bx.On(ns, v), w, ons(ns, Bx.On(ms, e), v, Sl.Slice.size(two), gd, gv, p, vw), vv))))}
+
+# An answer of the host, or more memory
+# -------------------------------------
+
+def At(+e: Mm.Buffers, +v: Mm.Buffers, +b: U32) -> Data:
+  {Mm.Buffers.at(e, b) == Mm.Buffers.at(v, b) : MB()}
+
+def size.at(+e: Mm.Buffers, +v: Mm.Buffers, +b: U32, +q: At(e, v, b), +x: Mu(), h: {W.Size(v, b) == x : Mu()}) -> {W.Size(e, b) == x : Mu()}:
+  Equal.trans(Mu(), W.Size(e, b), W.Size(v, b), x, Equal.cong(MB(), Mu(), a => W.Size.of(a), Mm.Buffers.at(e, b), Mm.Buffers.at(v, b), q), h)
+
+def words.at(n: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +i: Nat, +q: At(e, v, b), h: S.Words.both(n, v, b, i, w, b, i)) -> S.Words.both(n, e, b, i, w, b, i):
+  match n h:
+    case 0n _:
+      Unit{}
+    case 1n++p Tuple{x, r}:
+      +k = {Gr.U(Nat.add(i, p)) : U32}
+      (Equal.trans(Mu(), Me.Read(e, b, k), Me.Read(v, b, k), Me.Read(w, b, k), Equal.cong(MB(), Mu(), d => W.Read.at(d, k), Mm.Buffers.at(e, b), Mm.Buffers.at(v, b), q), x), words.at(p, e, v, w, b, i, q, r))
+
+def longer(+e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +q: At(e, v, b), h: N.Longer(v, w, b)) -> N.Longer(e, w, b):
+  (+n, (s, x)) = h
+  (n, (size.at(e, v, b, q, Some{n}, s), words.at(U32.to_nat(n), e, v, w, b, 0n, q, x)))
+
+def are(+e: Mm.Buffers, +v: Mm.Buffers, +b: U32, +p: U32, +q: At(e, v, b), h: N.Pages.are(v, b, p)) -> N.Pages.are(e, b, p):
+  (l, s) = h
+  (l, size.at(e, v, b, q, Some{U32.mul(p, 16384)}, s))
+
+def are.two(+e: Mm.Buffers, +v: Mm.Buffers, +b: U32, +p: U32, +q1: At(e, v, 1), +q2: At(e, v, 2), t: Gc.Alt({b == 1 : U32}, {b == 2 : U32}), +h: N.Pages.are(v, b, p)) -> N.Pages.are(e, b, p):
+  match t:
+    case Inl{+a}:
+      %Equal.sym(U32, b, 1, a) : N.Pages.are(e, _, p)
+      are(e, v, 1, p, q1, (%a : N.Pages.are(v, _, p); h))
+    case Inr{+a}:
+      %Equal.sym(U32, b, 2, a) : N.Pages.are(e, _, p)
+      are(e, v, 2, p, q2, (%a : N.Pages.are(v, _, p); h))
+
+def answers(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), +q1: At(e, v, 1), +q2: At(e, v, 2), a: N.Answer.puts(v, w)) -> N.Answer.puts(e, w):
+  match a:
+    case Inl{a}:
+      Inl{high(two, e, v, 0n, 0, {==}, {==}, h, a)}
+    case Inr{Tuple{w5, Inl{Tuple{+b, Tuple{c3, Tuple{+tw, Tuple{said, Tuple{+p, Tuple{w4, Tuple{l, Tuple{+y, Tuple{+p0, Tuple{c4, Tuple{r, x}}}}}}}}}}}}}}:
+      Inr{(w5, Inl{(b, (high(two, e, v, 3n, b, {==}, {==}, h, c3), (tw, (said, (p, (w4, (l, (y, (p0, (high(two, e, v, 4n, y, {==}, {==}, h, c4), (are.two(e, v, b, p0, q1, q2, tw, r), x)))))))))))})}
+    case Inr{Tuple{w5, Inr{Tuple{w4, Tuple{a1, a2}}}}}:
+      Inr{(w5, Inr{(w4, (Equal.trans(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(v, 1), Mm.Buffers.at(e, 1), a1, Equal.sym(MB(), Mm.Buffers.at(e, 1), Mm.Buffers.at(v, 1), q1)), Equal.trans(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(v, 2), Mm.Buffers.at(e, 2), a2, Equal.sym(MB(), Mm.Buffers.at(e, 2), Mm.Buffers.at(v, 2), q2))))})}
+
+def open(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +h: Qu.Rides(two, e, v), a: N.Status.open(v)) -> N.Status.open(e):
+  match a:
+    case Inl{a}:
+      Inl{high(two, e, v, 0n, 0, {==}, {==}, h, a)}
+    case Inr{a}:
+      Inr{high(two, e, v, 0n, 4, {==}, {==}, h, a)}
+
+def page(+e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +b: U32, r: {Me.Read(e, 0, i) == Me.Read(v, 0, i) : Mu()}, a: N.Page.puts(v, w, i, b)) -> N.Page.puts(e, w, i, b):
+  match a:
+    case Inl{a}:
+      Inl{Equal.trans(Mu(), Me.Read(w, 0, i), Me.Read(v, 0, i), Me.Read(e, 0, i), a, Equal.sym(Mu(), Me.Read(e, 0, i), Me.Read(v, 0, i), r))}
+    case Inr{a}:
+      Inr{a}
+
+def breaks.of(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v), p: N.Break.puts(v, w, two), q: Sc.Shared.same(e, v)) -> N.Break.puts(e, w, two):
+  (z0, (b, ((an, (+x, (+y, ((a1, a2), kn)))), (op, (m, (n, (p1, (p2, (l1, (l2, c3)))))))))) = p
+  (+q1, (+q2, +q3)) = q
+  +fs = A.size.fits(two, f)
+  +d = Nat.sub(Sl.Slice.size(two), 39n)
+  (z0, (Bh.both.trans(23n, e, v, w, 11n, both(23n, two, e, v, 11n, fs, {==}, {==}, h), b), ((answers(two, e, v, w, h, q1, q2, an), (x, (y, ((are(e, v, 1, x, q1, a1), a2), kn)))), (open(two, e, v, h, op),
+    (Bh.both.trans(3n, e, v, w, 35n, both(3n, two, e, v, 35n, fs, {==}, {==}, h), m), (Bh.both.trans(d, e, v, w, 39n, both(d, two, e, v, 39n, fs, {==}, (%Equal.sym(Nat, Nat.add(39n, d), Sl.Slice.size(two), K.le.sub(39n, Sl.Slice.size(two), {==})) : Gc.Le(_, Sl.Slice.size(two)); K.le.refl(Sl.Slice.size(two))), h), n),
+      (page(e, v, w, 34, 1, read(two, e, v, 34n, {==}, {==}, h), p1), (page(e, v, w, 38, 2, read(two, e, v, 38n, {==}, {==}, h), p2), (longer(e, v, w, 1, q1, l1), (longer(e, v, w, 2, q2, l2), Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(e, 3), c3, Equal.sym(MB(), Mm.Buffers.at(e, 3), Mm.Buffers.at(v, 3), q3))))))))))))
+
+# LEMMA
+def breaks(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v), p: N.Break.puts(v, w, two)) -> N.Break.puts(e, w, two):
+  breaks.of(two, e, v, w, f, h, p, at(two, e, v, h))
+
+def one.of(+e: Mm.Buffers, +v: Mm.Buffers, h: Sc.Shared.same(e, v)) -> At(e, v, 1):
+  (a, _) = h
+  a
+
+def one(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +h: Qu.Rides(two, e, v)) -> At(e, v, 1):
+  one.of(e, v, at(two, e, v, h))
+
+def grown(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), a: N.Break.grown(v, w)) -> N.Break.grown(e, w):
+  (z0, (+p, (+q, ((a1, a2), l)))) = a
+  (high(two, e, v, 0n, 0, {==}, {==}, h, z0), (p, (q, ((are(e, v, 1, p, one(two, e, v, h), a1), a2), l))))
+
+# LEMMA
+def next(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +la: Bool, +b: Bool, +h: Qu.Rides(two, e, v), a: N.Break.next(la, v, w, b)) -> N.Break.next(la, e, w, b):
+  match a:
+    case Inl{Tuple{a, x}}:
+      Inl{(high(two, e, v, 0n, 4, {==}, {==}, h, a), x)}
+    case Inr{Tuple{a, Tuple{x, Inl{r}}}}:
+      Inr{(grown(two, e, v, w, h, a), (x, Inl{r}))}
+    case Inr{Tuple{a, Tuple{x, Inr{r}}}}:
+      Inr{(grown(two, e, v, w, h, a), (x, Inr{Bh.both.trans(3n, e, v, w, 3n, three(two, e, v, h), r)}))}
+
+# The end of a dispatch with no question
+# --------------------------------------
+
+# the status is 0 already
+def Zero(+m: Mm.Buffers) -> Mm.Buffers:
+  Sv.Spirv.with_control(m, 0, 0)
+
+def zero.if(b: Bool, +m: Mm.Buffers, +j: U32, +e: {U32.is_eq(j, 0) == b : Bool}, +i0: W.In(m, 0, 0), +st: S.Control.is(m, 0, 0)) -> {Me.Read(m, 0, j) == Me.Read(Zero(m), 0, j) : Mu()}:
+  match b:
+    case False{}:
+      Equal.sym(Mu(), Me.Read(Zero(m), 0, j), Me.Read(m, 0, j), Wh.kept(m, 0, 0, j, i0, e))
+    case True{}:
+      %Equal.sym(U32, j, 0, Q.eq.of(j, 0, e)) : {Me.Read(m, 0, _) == Me.Read(Zero(m), 0, _) : Mu()}
+      Equal.trans(Mu(), Me.Read(m, 0, 0), Some{0}, Me.Read(Zero(m), 0, 0), st, Equal.sym(Mu(), Me.Read(Zero(m), 0, 0), Some{0}, Bh.zero.read(m, i0)))
+
+def zero.words(n: Nat, +m: Mm.Buffers, +i0: W.In(m, 0, 0), +st: S.Control.is(m, 0, 0)) -> Sc.Words.same(n, m, Zero(m), Gr.U(0n)):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      ((%Equal.sym(U32, U32.add(Gr.U(0n), Gr.U(p)), Gr.U(p), Fv.zero.add(Gr.U(p))) : {Me.Read(m, 0, Gr.U(p)) == Me.Read(Zero(m), 0, _) : Mu()}; zero.if(U32.is_eq(Gr.U(p), 0), m, Gr.U(p), {==}, i0, st)), zero.words(p, m, i0, st))
+
+def zero.at(+m: Mm.Buffers, +b: U32, +o: No(U32.is_eq(b, 0))) -> At(m, Zero(m), b):
+  Equal.sym(MB(), Mm.Buffers.at(Zero(m), b), Mm.Buffers.at(m, b), Bh.other(m, 0, 0, b, o))
+
+def Regs(z: S.Cpu, +t: U32) -> Bl.Marks():
+  match z:
+    case S.Cpu{pc, fp, alt, sp, acc}:
+      [Bl.Mark{6, pc}, Bl.Mark{7, fp}, Bl.Mark{8, alt}, Bl.Mark{9, sp}, Bl.Mark{10, acc}, Bl.Mark{2, t}]
+
+def regs.owns(z: S.Cpu, +t: U32) -> Qu.Owns(Regs(z, t)):
+  match z:
+    case S.Cpu{_, _, _, _, _}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))
+
+def regs.on(z: S.Cpu, +t: U32, +v: Mm.Buffers) -> {Bx.On(Regs(z, t), v) == Sv.Spirv.with_control(Fs.Saves(z, v), 2, t) : Mm.Buffers}:
+  match z:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc}:
+      +m1 = Sv.Spirv.with_control(v, 6, pc)
+      +m2 = Sv.Spirv.with_control(m1, 7, fp)
+      +m3 = Sv.Spirv.with_control(m2, 8, alt)
+      +m4 = Sv.Spirv.with_control(m3, 9, sp)
+      +m5 = Sv.Spirv.with_control(m4, 10, acc)
+      %puts(v, 6, pc) : {Bx.On([Bl.Mark{7, fp}, Bl.Mark{8, alt}, Bl.Mark{9, sp}, Bl.Mark{10, acc}, Bl.Mark{2, t}], _) == Sv.Spirv.with_control(m5, 2, t) : Mm.Buffers}
+      %puts(m1, 7, fp) : {Bx.On([Bl.Mark{8, alt}, Bl.Mark{9, sp}, Bl.Mark{10, acc}, Bl.Mark{2, t}], _) == Sv.Spirv.with_control(m5, 2, t) : Mm.Buffers}
+      %puts(m2, 8, alt) : {Bx.On([Bl.Mark{9, sp}, Bl.Mark{10, acc}, Bl.Mark{2, t}], _) == Sv.Spirv.with_control(m5, 2, t) : Mm.Buffers}
+      %puts(m3, 9, sp) : {Bx.On([Bl.Mark{10, acc}, Bl.Mark{2, t}], _) == Sv.Spirv.with_control(m5, 2, t) : Mm.Buffers}
+      %puts(m4, 10, acc) : {Bx.On([Bl.Mark{2, t}], _) == Sv.Spirv.with_control(m5, 2, t) : Mm.Buffers}
+      %puts(m5, 2, t) : {_ == Sv.Spirv.with_control(m5, 2, t) : Mm.Buffers}
+      {==}
+
+def sized(+two: Nat, +cs: Mm.Buffers, +m: Mm.Buffers, h: S.View.of(cs, 0n, two, m)) -> {W.Size(m, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}:
+  (_, (s, _)) = h
+  s
+
+# LEMMA. The registers z are saved, the status is 0, and t turns come after the next one
+def quiet(+two: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +t: U32, +f: A.Fits(two), +g5: Fs.Wrote5(z, v), +h: S.View.of(cs, 0n, two, Fs.Saves(z, v)), +st: S.Control.is(v, 0, 0)) -> Qu.Rides(two, v, Sv.Spirv.with_control(Zero(Fs.Saves(z, v)), 2, t)):
+  +m = Fs.Saves(z, v)
+  +i0 = {A.in.view(m, cs, two, 0, {==}, f, h) : W.In(m, 0, 0)}
+  +g = {Fs.big(two, cs, m, f, h) : Lo.Big(m)}
+  +g2 = {Lo.big.move(m, Zero(m), g, size.put(m, 0, 0, g, {==})) : Lo.Big(Zero(m))}
+  +s0 = {Equal.trans(Mu(), Me.Read(m, 0, 0), Me.Read(v, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(v, 0, 0), Me.Read(m, 0, 0), Fs.near(z, v, 0, {==}, {==}, {==}, {==}, {==}, g5)), st) : S.Control.is(m, 0, 0)}
+  Inr{(Regs(z, t), (regs.owns(z, t), (%Equal.sym(Mm.Buffers, Bx.On(Regs(z, t), v), Sv.Spirv.with_control(m, 2, t), regs.on(z, t, v)) : S.View.of(Sv.Spirv.with_control(Zero(m), 2, t), 0n, two, _);
+    A.first.word(Zero(m), m, Sl.Slice.size(two), 2, t, Lo.wrote(m, 2, t, g, {==}), Lo.wrote(Zero(m), 2, t, g2, {==}), (zero.words(Sl.Slice.size(two), m, i0, s0), (sized(two, cs, m, h), (zero.at(m, 1, {==}), (zero.at(m, 2, {==}), zero.at(m, 3, {==})))))))))}
+
+# The words behind the machine
+# ----------------------------
+
+def both.sym(n: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat, h: S.Words.both(n, v, 0, i, u, 0, i)) -> S.Words.both(n, u, 0, i, v, 0, i):
+  match n h:
+    case 0n _:
+      Unit{}
+    case 1n++p Tuple{x, r}:
+      +k = {Gr.U(Nat.add(i, p)) : U32}
+      (Equal.sym(Mu(), Me.Read(v, 0, k), Me.Read(u, 0, k), x), both.sym(p, v, u, i, r))
+
+# LEMMA. e, w: before and after the turn of the walk; v, u: those of the lane
+def links(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v), +g: Qu.Rides(two, w, u), b: S.Words.both(128n, e, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two))) -> S.Words.both(128n, v, 0, Sl.Slice.links(two), u, 0, Sl.Slice.links(two)):
+  +o = Sl.Slice.links(two)
+  +fs = A.size.fits(two, f)
+  +le = {(%K.add.comm(128n, o) : Gc.Le(_, Sl.Slice.size(two)); K.le.refl(Sl.Slice.size(two))) : Gc.Le(Nat.add(o, 128n), Sl.Slice.size(two))}
+  Bh.both.trans(128n, v, e, u, o, both.sym(128n, e, v, o, both(128n, two, e, v, o, fs, {==}, le, h)), Bh.both.trans(128n, e, w, u, o, b, both(128n, two, w, u, o, fs, {==}, le, g)))
