@@ -159,7 +159,7 @@ def E.words(+x: Env) -> Nat:
 def Env.fine(+x: Env) -> Data:
   Gc.And(Gc.And(Gc.Layout.fine(E.y(x)), Gc.And(Gc.Le(E.top(x), Rt.Layout.start(E.y(x))), Gc.Le(E.top(x), Rt.Layout.old(E.y(x))))),
     Gc.And(Gc.And({E.c(x) == U32.to_nat(Ss.Slots.count()) : Nat}, {E.k(x) == Nu.Room() : Nat}),
-      Gc.And(R.Place(E.a(x), E.c(x), E.end(x), E.g(x)), Gc.And(S.Room(E.all(x), E.e(x), E.end(x), E.g(x)), Gc.And(Gc.Le(E.top(x), E.e(x)), Gc.Le(Nat.add(E.words(x), E.e(x)), Gc.Regs.hp(E.r(x))))))))
+      Gc.And(R.Place(E.a(x), E.c(x), E.end(x), E.g(x)), Gc.And(S.Room(E.all(x), E.e(x), E.end(x), E.g(x)), Gc.And(Gc.Le(E.top(x), E.e(x)), Gc.And(Gc.Le(Nat.add(E.words(x), E.e(x)), Gc.Regs.hp(E.r(x))), Gc.Le(1n+Rt.Layout.start(E.y(x)), Gc.Regs.hp(E.r(x)))))))))
 
 def fine.layout(+x: Env, h: Env.fine(x)) -> Gc.Layout.fine(E.y(x)): ((a, _), _) = h; a
 def fine.start(+x: Env, h: Env.fine(x)) -> Gc.Le(E.top(x), Rt.Layout.start(E.y(x))): ((_, (a, _)), _) = h; a
@@ -169,7 +169,8 @@ def fine.numbers(+x: Env, h: Env.fine(x)) -> {E.k(x) == Nu.Room() : Nat}: (_, ((
 def fine.place(+x: Env, h: Env.fine(x)) -> R.Place(E.a(x), E.c(x), E.end(x), E.g(x)): (_, (_, (a, _))) = h; a
 def fine.room(+x: Env, h: Env.fine(x)) -> S.Room(E.all(x), E.e(x), E.end(x), E.g(x)): (_, (_, (_, (a, _)))) = h; a
 def fine.past(+x: Env, h: Env.fine(x)) -> Gc.Le(E.top(x), E.e(x)): (_, (_, (_, (_, (a, _))))) = h; a
-def fine.row(+x: Env, h: Env.fine(x)) -> Gc.Le(Nat.add(E.words(x), E.e(x)), Gc.Regs.hp(E.r(x))): (_, (_, (_, (_, (_, a))))) = h; a
+def fine.row(+x: Env, h: Env.fine(x)) -> Gc.Le(Nat.add(E.words(x), E.e(x)), Gc.Regs.hp(E.r(x))): (_, (_, (_, (_, (_, (a, _)))))) = h; a
+def fine.some(+x: Env, h: Env.fine(x)) -> Gc.Le(1n+Rt.Layout.start(E.y(x)), Gc.Regs.hp(E.r(x))): (_, (_, (_, (_, (_, (_, a)))))) = h; a
 
 def place.low(+a: Nat, +c: Nat, +end: Nat, +g: Hp.Eng, h: R.Place(a, c, end, g)) -> Gc.Le(32n, a):
   (_, (_, (a1, _))) = h
