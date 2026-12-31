@@ -176,7 +176,24 @@ def lim.at(q: Bool, +u: Nat, +lm: Nat, +h: Gc.Le(64n, u)) -> {Bool.pick(U32, q, 
     case False{}:
       {==}
 
-def end.at(g: Bool, +u: Nat, +en: Nat, +h: Mn.Near(u)) -> {Bool.pick(U32, g, O.Left(Sc.Up(S.Bytes(u)), 16n), S.Bytes(en)) == S.Bytes(At(g, Mn.W(Mn.Pages(u)), en)) : U32}:
+# a new nursery ends at u, which must be in 4 GB only when the lane takes it
+def Need(q: Bool, +u: Nat) -> Data:
+  match q:
+    case True{}:
+      Mn.Near(u)
+    case False{}:
+      Unit
+
+def need.and(q: Bool, g: Bool, +u: Nat, h: Need(q, u)) -> Need(Bool.and(q, g), u):
+  match q g:
+    case True{} True{}:
+      h
+    case True{} False{}:
+      Unit{}
+    case False{} _:
+      Unit{}
+
+def end.at(g: Bool, +u: Nat, +en: Nat, +h: Need(g, u)) -> {Bool.pick(U32, g, O.Left(Sc.Up(S.Bytes(u)), 16n), S.Bytes(en)) == S.Bytes(At(g, Mn.W(Mn.Pages(u)), en)) : U32}:
   match g:
     case True{}:
       %Equal.sym(U32, Sc.Up(S.Bytes(u)), Gr.U(Mn.Pages(u)), Mn.up(u, h)) : {O.Left(_, 16n) == S.Bytes(Mn.W(Mn.Pages(u))) : U32}
@@ -184,7 +201,7 @@ def end.at(g: Bool, +u: Nat, +en: Nat, +h: Mn.Near(u)) -> {Bool.pick(U32, g, O.L
     case False{}:
       {==}
 
-def used.at(g: Bool, +u: Nat, +pu: Nat, +h: Mn.Near(u)) -> {Bool.pick(U32, g, Sc.Up(S.Bytes(u)), Gr.U(pu)) == Gr.U(At(g, Mn.Pages(u), pu)) : U32}:
+def used.at(g: Bool, +u: Nat, +pu: Nat, +h: Need(g, u)) -> {Bool.pick(U32, g, Sc.Up(S.Bytes(u)), Gr.U(pu)) == Gr.U(At(g, Mn.Pages(u), pu)) : U32}:
   match g:
     case True{}:
       Mn.up(u, h)
@@ -228,7 +245,7 @@ def start.at(b: Bool, q: Bool, +hp: Nat, +st: Nat, +tp: Nat) -> {Bool.pick(U32, 
 
 # LAW: its registers, in words of the memory
 def regs(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +rel: U32, +cs: St.Stores(), +bs: Mm.Buffers, +hp: Nat, +x: U32, +tp: Nat, +en: Nat, +pu: Nat, +al: U32, +st: Nat, +lm: Nat, +np: Nat, +nb: U32, +enb: {nb == S.Bytes(Mn.W(np)) : U32}, +e: {U32.is_eq(x, S.Bytes(lm)) == b : Bool}, +f: Sc.Beyond(rel),
-  +near: Mn.Near(Far(np, At(b, tp, hp))), +big: Gc.Le(64n, Far(np, At(b, tp, hp))), h: Sc.Regs(cs, bs, S.Bytes(hp), x, S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm))) ->
+  +near: Need(q, Far(np, At(b, tp, hp))), +big: Gc.Le(64n, Far(np, At(b, tp, hp))), h: Sc.Regs(cs, bs, S.Bytes(hp), x, S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm))) ->
   Sc.Regs(Sc.Shown(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs, S.Bytes(Start(b, q, hp, st, tp)), S.Bytes(Lim(b, q, hp, tp, lm, np)), S.Bytes(Top(b, q, hp, tp, np)), S.Bytes(End(b, q, g, hp, tp, en, np)), Gr.U(Used(b, q, g, hp, tp, pu, np)), al,
     S.Bytes(Start(b, q, hp, st, tp)), S.Bytes(Lim(b, q, hp, tp, lm, np))):
   +o = At(b, tp, hp)
@@ -238,8 +255,8 @@ def regs(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool,
   %start.at(b, q, hp, st, tp) : Sc.Regs(ds, bs, _, S.Bytes(Lim(b, q, hp, tp, lm, np)), S.Bytes(Top(b, q, hp, tp, np)), S.Bytes(End(b, q, g, hp, tp, en, np)), Gr.U(Used(b, q, g, hp, tp, pu, np)), al, _, S.Bytes(Lim(b, q, hp, tp, lm, np)))
   %lim.at(q, u, lm, big) : Sc.Regs(ds, bs, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), _, S.Bytes(Top(b, q, hp, tp, np)), S.Bytes(End(b, q, g, hp, tp, en, np)), Gr.U(Used(b, q, g, hp, tp, pu, np)), al, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), _)
   %bytes.at(q, u, o) : Sc.Regs(ds, bs, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)), _, S.Bytes(End(b, q, g, hp, tp, en, np)), Gr.U(Used(b, q, g, hp, tp, pu, np)), al, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)))
-  %end.at(Bool.and(q, g), u, en, near) : Sc.Regs(ds, bs, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)), Bool.pick(U32, q, S.Bytes(u), S.Bytes(o)), _, Gr.U(Used(b, q, g, hp, tp, pu, np)), al, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)))
-  %used.at(Bool.and(q, g), u, pu, near) : Sc.Regs(ds, bs, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)), Bool.pick(U32, q, S.Bytes(u), S.Bytes(o)), Bool.pick(U32, Bool.and(q, g), O.Left(Sc.Up(S.Bytes(u)), 16n), S.Bytes(en)), _, al, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)))
+  %end.at(Bool.and(q, g), u, en, need.and(q, g, u, near)) : Sc.Regs(ds, bs, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)), Bool.pick(U32, q, S.Bytes(u), S.Bytes(o)), _, Gr.U(Used(b, q, g, hp, tp, pu, np)), al, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)))
+  %used.at(Bool.and(q, g), u, pu, need.and(q, g, u, near)) : Sc.Regs(ds, bs, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)), Bool.pick(U32, q, S.Bytes(u), S.Bytes(o)), Bool.pick(U32, Bool.and(q, g), O.Left(Sc.Up(S.Bytes(u)), 16n), S.Bytes(en)), _, al, Bool.pick(U32, q, S.Bytes(o), Sc.Free(b, S.Bytes(hp), S.Bytes(st))), Bool.pick(U32, q, U32.sub(S.Bytes(u), 512), S.Bytes(lm)))
   Sc.show.regs(b, q, g, t, m, b3, b0, rel, cs, bs, S.Bytes(hp), x, S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm), nb, S.Bytes(o), S.Bytes(u), bytes.at(b, tp, hp), eu, e, f, h)
 
 # What the buffers say
@@ -348,7 +365,7 @@ def top.is(+b: Bool, +np: Nat, +hp: Nat, +tp: Nat, +nb: U32, +e: {nb == S.Bytes(
 
 # LAW: Show leaves the memory with no cell in the registers
 def show.at(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +n: Lr.Nums, +t9: Nat, +rel: U32, +cs: St.Stores(), +bs: Mm.Buffers, +hp: Nat, +x: U32, +tp: Nat, +en: Nat, +pu: Nat, +al: U32, +st: Nat, +lm: Nat, +base: Nat, +np: Nat, +nb: U32, +next: Nt.Wd, +enb: {nb == S.Bytes(Mn.W(np)) : U32},
-  +e: {U32.is_eq(x, S.Bytes(lm)) == b : Bool}, +f: Sc.Beyond(rel), +pl: Sc.Places(bs, rel), +t0: St.There(cs, bs), +near: Mn.Near(Far(np, At(b, tp, hp))), +big: Gc.Le(64n, Far(np, At(b, tp, hp))), h: Sc.Regs(cs, bs, S.Bytes(hp), x, S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm)), re: Rest(n, cs, bs, base, next), +sk: Slack(t9, Top(b, q, hp, tp, np)),
+  +e: {U32.is_eq(x, S.Bytes(lm)) == b : Bool}, +f: Sc.Beyond(rel), +pl: Sc.Places(bs, rel), +t0: St.There(cs, bs), +near: Need(q, Far(np, At(b, tp, hp))), +big: Gc.Le(64n, Far(np, At(b, tp, hp))), h: Sc.Regs(cs, bs, S.Bytes(hp), x, S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm)), re: Rest(n, cs, bs, base, next), +sk: Slack(t9, Top(b, q, hp, tp, np)),
   ne: Nears(t9, Start(b, q, hp, st, tp), Lim(b, q, hp, tp, lm, np), base, Top(b, q, hp, tp, np), End(b, q, g, hp, tp, en, np))) ->
   S.Space.at(n, St.After(Sc.Shown(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), Showed(b, q, g, t9, hp, st, lm, tp, en, base, np, next)):
   +ds = Sc.Shown(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs)
