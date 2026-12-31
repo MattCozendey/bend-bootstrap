@@ -39,7 +39,7 @@ def Xs() -> Data:
   List<&2, U32>
 
 # c: whether the next dispatch reads the bank 1. This one reads the other one
-def H(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: Nat, +us: Mm.Buffers) -> La.Here:
+def H(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers) -> La.Here:
   La.Here{N.Turn{g, q, s, Me.Bit(c), e, w}, d, l, w0, most, a, j, us}
 
 def Start(+k: Nat, +two: Nat, +b: Bool, +vs: Xs(), +bs: Mm.Buffers) -> Data:
@@ -64,7 +64,7 @@ def forgot(+bs: Mm.Buffers, +two: Nat, +l: Nat, +sm: Sw.Small(two), h: N.Lane.li
 # All parts
 # ---------
 
-def start.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: Nat, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +en: Le.Enough(vs), +sl: Se.Small(1n+k), +sm: Sw.Small(N.Prog.two(g)), +st: Bt.Vars.has(vs, G.Stage(), 9), +ru: Bt.Vars.has(vs, Ma.Run(), 1), +bk: Bt.Vars.has(vs, G.Bank(), Me.Bit(Bool.not(c))), +tn: U32, +c2: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +c4: {Me.Read(bs, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Maybe<&2, U32>},
+def start.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +en: Le.Enough(vs), +sl: Se.Small(1n+k), +sm: Sw.Small(N.Prog.two(g)), +st: Bt.Vars.has(vs, G.Stage(), 9), +ru: Bt.Vars.has(vs, Ma.Run(), 1), +bk: Bt.Vars.has(vs, G.Bank(), Me.Bit(Bool.not(c))), +tn: U32, +c2: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +c4: {Me.Read(bs, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Maybe<&2, U32>},
     +hf: Ag.Still(La.Fixed.code(), Gr.U(1n+k), vs, bs), +hw: Ag.Still(G.Group.slice(La.Words.code(1n+k)), Gr.U(1n+k), vs, bs), +sy: Lw.Says(Gr.U(1n+k), Me.St{vs, bs}), +sa: Lh.Says(bs, N.Prog.two(g), 1n+k), z: La.Zeros([G.Fail(), G.Goes(), G.Again(), G.Taken(), G.Wish(), G.Flat(), G.Late.var()], Me.St{vs, bs}), l: La.Loaded(H(g, q, s, c, e, w, d, 1n+k, w0, most, a, j, us), Me.St{vs, bs})) -> Start(k, N.Prog.two(g), Bool.not(c), vs, bs):
   match z l:
     case Tuple{+z1, Tuple{+z2, Tuple{+z3, Tuple{_, Tuple{+z5, Tuple{+z6, Tuple{+z7, _}}}}}}} Inl{+hl}:
@@ -72,7 +72,7 @@ def start.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d
     case Tuple{+z1, Tuple{+z2, Tuple{+z3, Tuple{_, Tuple{+z5, Tuple{+z6, Tuple{+z7, _}}}}}}} Inr{Tuple{+f, _}}:
       Empty.absurd(Start(k, N.Prog.two(g), Bool.not(c), vs, bs), forgot(bs, N.Prog.two(g), 1n+k, sm, f, sa))
 
-def zeros(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: Nat, +us: Mm.Buffers, +x: Me.St, h: La.Fresh(H(g, q, s, c, e, w, d, l, w0, most, a, j, us), x)) -> La.Zeros([G.Fail(), G.Goes(), G.Again(), G.Taken(), G.Wish(), G.Flat(), G.Late.var()], x):
+def zeros(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +x: Me.St, h: La.Fresh(H(g, q, s, c, e, w, d, l, w0, most, a, j, us), x)) -> La.Zeros([G.Fail(), G.Goes(), G.Again(), G.Taken(), G.Wish(), G.Flat(), G.Late.var()], x):
   (_, (_, z)) = h
   z
 
@@ -81,7 +81,7 @@ def bank(+c: Bool, +vs: Xs(), h: Bt.Vars.has(vs, G.Bank(), N.Other(Me.Bit(c)))) 
   h
 
 # LEMMA
-def start(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: Nat, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +hk: Gc.Le(2n+k, 64n), +gv: Gv.Given(N.Prog.two(g), w, bs), +way: {La.Way.of(H(g, q, s, c, e, w, d, 1n+k, w0, most, a, j, us), Me.St{vs, bs}) == La.Way.leaves{} : La.Way}, +st: Bt.Vars.has(vs, G.Stage(), 9), +ru: Bt.Vars.has(vs, Ma.Run(), 1),
+def start(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +hk: Gc.Le(2n+k, 64n), +gv: Gv.Given(N.Prog.two(g), w, bs), +way: {La.Way.of(H(g, q, s, c, e, w, d, 1n+k, w0, most, a, j, us), Me.St{vs, bs}) == La.Way.leaves{} : La.Way}, +st: Bt.Vars.has(vs, G.Stage(), 9), +ru: Bt.Vars.has(vs, Ma.Run(), 1),
     +fr: La.Fresh(H(g, q, s, c, e, w, d, 1n+k, w0, most, a, j, us), Me.St{vs, bs}), +kn: La.Known(H(g, q, s, c, e, w, d, 1n+k, w0, most, a, j, us), Me.St{vs, bs}), +lo: La.Loaded(H(g, q, s, c, e, w, d, 1n+k, w0, most, a, j, us), Me.St{vs, bs}), +ep: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e)) -> Start(k, N.Prog.two(g), Bool.not(c), vs, bs):
   match gv kn ep:
     case Tuple{+sm, Tuple{_, Tuple{+c4, Tuple{Tuple{+tn, +c2}, _}}}} Tuple{+hf, Tuple{+hw, Tuple{+bk, _}}} Tuple{+v, Tuple{+vw, _}}:

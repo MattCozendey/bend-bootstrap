@@ -12,6 +12,7 @@ import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_left_found.bend as Lf
+import ./lanes_left_watch.bend as Wa
 import ./lanes_takes_on.bend as Tk
 import ./lanes_told_entries.bend as Te
 
@@ -29,7 +30,7 @@ def Nothing(+bs: Mm.Buffers, +id: Nat) -> Data:
 
 def gone(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +owns: List<&2, Nat>, +wants: List<&2, Nat>, +said: List<&2, Nat>, h: N.Lane.gone(two, v, bs, notes, owns, wants, said)) -> Hp.Ex(Nat, j => Hp.Ex(Nat, id => Gc.And(Lf.Left(bs, v, two, notes, j, id), Nothing(bs, id)))):
   match h:
-    case Tuple{+a17, Tuple{_, Tuple{+id, Tuple{+k, Tuple{+h8, Tuple{+a20, Tuple{+ai, Tuple{+sp, Tuple{_, Tuple{_, Tuple{+no, Tuple{_, Tuple{+fl, Tuple{+a44, +en}}}}}}}}}}}}}}:
+    case Tuple{+a17, Tuple{_, Tuple{+id, Tuple{+k, Tuple{+h8, Tuple{+a20, Tuple{+ai, Tuple{+sp, Tuple{_, Tuple{_, Tuple{+no, Tuple{_, Tuple{+fl, Tuple{Tuple{+a44, _}, +en}}}}}}}}}}}}}}:
       (k, (id, (((h8, a17), ((a20, a44), (ai, (sp, (en, fl))))), no)))
 
 # The task is there
@@ -83,11 +84,32 @@ def no.own(+c: S.Cells, +v: Mm.Buffers, +b: U32, +l: Nat, +id: Nat, +o: S.Offer,
     case S.Cells{_, _, _, _} h:
       h
 
+# THE REGISTERS of a lane that leaves: where its room starts, and its watched frames. A named premise, until N.Lane.leaves says it
+def Regs.law() -> Type:
+  @+g: N.Prog -> @+l: Nat -> @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+r: Nc.Beside -> @+fs: S.Frames() -> @+id: Nat -> @+cs: S.Cells -> @+s: S.Space -> @+v: Mm.Buffers -> N.Lane.leaves(g, l, own, es, r, fs, id, cs, s, v) -> Wa.Regs(N.Prog.nums(g), v, s)
+
+# its own work, and its memory. id: the record that it waits for
+def Mine(+g: N.Prog, +own: Maybe<&2, S.Own>, +l: Nat, +id: Nat, +cs: S.Cells, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Nat, i => Hp.Ex(S.Offer, o => Hp.Ex(S.Frames(), fs => Hp.Ex(S.Space, s => Gc.And({own == Some{S.Own{i, o, fs}} : Maybe<&2, S.Own>}, Gc.And(S.Link.is(v, N.Prog.two(g), 102, S.Bytes(i)), Gc.And({Nat.is_eq(i, id) == False{} : Bool},
+    Gc.And({S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Wa.Regs(N.Prog.nums(g), v, s)))))))))
+
+def own.link(+v: Mm.Buffers, +two: Nat, +i: Nat, +o1: S.Offer, +f1: S.Frames(), +es: List<&2, S.Entry>, +id: Nat, h: N.Waits.at(v, two, Some{S.Own{i, o1, f1}}, es, id)) -> S.Link.is(v, two, 102, S.Bytes(i)):
+  match h:
+    case Tuple{_, Tuple{Tuple{_, Tuple{_, +a}}, _}}:
+      a
+
+def wait.of(+two: Nat, +v: Mm.Buffers, +w: S.Own, +es: List<&2, S.Entry>, +id: Nat, +n: U32, h: Gc.And(S.Link.is(v, two, 17, 4), Gc.And(Gc.And(S.Link.is(v, two, 20, n), S.Link.is(v, two, 44, n)), N.Waits.at(v, two, Some{w}, es, id)))) -> N.Waits.at(v, two, Some{w}, es, id):
+  (_, (_, a)) = h
+  a
+
 # LEMMA. b: the bank in which the lane said that it leaves
-def there(+g: N.Prog, +b: Bool, +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, own: Maybe<&2, S.Own>, +l: Nat, +id: Nat, +o: S.Offer, +r: Nc.Beside, +fs: S.Frames(), +es: List<&2, S.Entry>, h: N.Task.leaves(g, Me.Bit(b), e, said, cs, bs, S.Task{own, S.Hand.leaves{l}, S.Point.waits{id, o, r, fs}, es})) ->
-    Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), Lf.Left(bs, v, N.Prog.two(g), N.Cells.notes(cs), 1n+List.length(&2, S.Entry, es), id)))):
+def there(regs: Regs.law(), +g: N.Prog, +b: Bool, +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, own: Maybe<&2, S.Own>, +l: Nat, +id: Nat, +o: S.Offer, +r: Nc.Beside, +fs: S.Frames(), +es: List<&2, S.Entry>, h: N.Task.leaves(g, Me.Bit(b), e, said, cs, bs, S.Task{own, S.Hand.leaves{l}, S.Point.waits{id, o, r, fs}, es})) ->
+    Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(Lf.Left(bs, v, N.Prog.two(g), N.Cells.notes(cs), 1n+List.length(&2, S.Entry, es), id), Mine(g, own, l, id, cs, v)))):
   match own h:
     case None{} Tuple{_, Tuple{_, Tuple{+v, Tuple{_, Tuple{_, Tuple{Tuple{+la, _}, _}}}}}}:
-      Empty.absurd(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), Lf.Left(bs, v, N.Prog.two(g), N.Cells.notes(cs), 1n+List.length(&2, S.Entry, es), id)))), no.own(cs, v, Me.Bit(b), l, id, o, r, fs, es, la))
-    case Some{+w} Tuple{+re, Tuple{+rs, Tuple{+v, Tuple{+vw, Tuple{Tuple{+ep, _}, Tuple{Tuple{+la, +f0}, Tuple{+s, Tuple{_, +ll}}}}}}}}:
-      (v, (vw, (ep, parts(g, b, l, w, es, r, fs, id, cs, s, bs, v, vw, Te.spot.of(cs, id, S.Offer.frame(o), fs, re), rs, left.says(cs, v, Me.Bit(b), w, l, id, o, r, fs, es, la), f0, lane(g, l, w, es, r, fs, id, cs, s, v, ll)))))
+      Empty.absurd(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(Lf.Left(bs, v, N.Prog.two(g), N.Cells.notes(cs), 1n+List.length(&2, S.Entry, es), id), Mine(g, None{}, l, id, cs, v)))), no.own(cs, v, Me.Bit(b), l, id, o, r, fs, es, la))
+    case Some{S.Own{+i, +o1, +f1}} Tuple{Tuple{+re, +ne}, Tuple{+rs, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{Tuple{+la, +f0}, Tuple{+s, Tuple{+sp, +ll}}}}}}}}:
+      +w = {S.Own{i, o1, f1} : S.Own}
+      +pa = lane(g, l, w, es, r, fs, id, cs, s, v, ll)
+      (v, (vw, (parts(g, b, l, w, es, r, fs, id, cs, s, bs, v, vw, Te.spot.of(cs, id, S.Offer.frame(o), fs, re), rs, left.says(cs, v, Me.Bit(b), w, l, id, o, r, fs, es, la), f0, pa),
+        (i, (o1, (f1, (s, ({==}, (own.link(v, N.Prog.two(g), i, o1, f1, es, id, wait.of(N.Prog.two(g), v, w, es, id, Gr.U(2n+List.length(&2, S.Entry, es)), pa)), (ne, (sp, regs(g)(l)(Some{w})(es)(r)(fs)(id)(cs)(s)(v)(ll))))))))))))

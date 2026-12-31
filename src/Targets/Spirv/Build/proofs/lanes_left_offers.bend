@@ -26,7 +26,7 @@ def goes(+m: Nat, own: Maybe<&2, S.Own>, p: S.Point, +es: List<&2, S.Entry>, +g:
     case Some{_} S.Point.waits{_, _, _, _} a:
       a
 
-def lent(m: Nat, +g: N.Prog, +e: U32, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), m), a: N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, m, cs, bs)) -> Empty:
+def lent(m: Nat, +g: N.Prog, +b: U32, +e: U32, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), m), a: N.Lane.waits(N.Prog.nums(g), N.Prog.layout(g), N.Prog.two(g), b, e, m, cs, bs)) -> Empty:
   match m a:
     case 0n Tuple{Tuple{+v, Tuple{+vw, Tuple{+d, _}}}, _}:
       Lh.never(Empty, bs, N.Prog.two(g), 0n, v, 0, sm, vw, d, {==}, sa)
@@ -38,7 +38,7 @@ def due(+m: Nat, own: Maybe<&2, S.Own>, +p: S.Point, +es: List<&2, S.Entry>, +g:
     case None{} a:
       a
     case Some{S.Own{_, _, _}} Tuple{Tuple{_, +a}, _}:
-      lent(m, g, e, cs, bs, sm, sa, a)
+      lent(m, g, N.Other(r), e, cs, bs, sm, sa, a)
 
 def parks(own: Maybe<&2, S.Own>, +m: Nat, +p: S.Point, +es: List<&2, S.Entry>, +g: N.Prog, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, a: N.Task.parks(g, said, cs, bs, S.Task{own, S.Hand.runs{m}, p, es})) -> Empty:
   match own a:

@@ -133,7 +133,7 @@ def is.one(c: Bool) -> {U32.is_eq(N.Other(Me.Bit(c)), 1) == Bool.not(c) : Bool}:
     case False{}:
       {==}
 
-def read(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: Nat, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, h: La.Boarded(De.H(g, q, s, c, e, w, d, 1n+k, w0, most, a, j, us), Me.St{vs, bs})) -> Lb.Read(k, N.Prog.two(g), Bool.not(c), e, vs, bs, w0):
+def read(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, h: La.Boarded(De.H(g, q, s, c, e, w, d, 1n+k, w0, most, a, j, us), Me.St{vs, bs})) -> Lb.Read(k, N.Prog.two(g), Bool.not(c), e, vs, bs, w0):
   match h:
     case Inl{+x}:
       Inl{x}
