@@ -28,7 +28,7 @@ import ./stop_no.bend as So
 # --------------------
 
 type Mid is Data:
-  Mid{d: I.Items(), g: I.Ranks(), h: Re.Held, zs: L.Us(), rs: L.Us(), os: L.Us(), ps: L.Us(), bs: L.Us(), ov: Maybe<&2, L.Who>, di: Maybe<&2, L.Who>}
+  Mid{d: I.Items(), g: I.Ranks(), h: Re.Held, zs: L.Us(), rs: L.Us(), os: L.Us(), ps: L.Us(), bs: L.Us(), ov: Maybe<&2, L.Who>, di: I.Due}
 
 def Mid.d(q: Mid) -> I.Items():
   match q:
@@ -75,7 +75,7 @@ def Mid.ov(q: Mid) -> Maybe<&2, L.Who>:
     case Mid{_, _, _, _, _, _, _, _, ov, _}:
       ov
 
-def Mid.di(q: Mid) -> Maybe<&2, L.Who>:
+def Mid.di(q: Mid) -> I.Due:
   match q:
     case Mid{_, _, _, _, _, _, _, _, _, di}:
       di
